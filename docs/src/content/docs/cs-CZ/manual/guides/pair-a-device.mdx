@@ -1,52 +1,44 @@
 ---
-title: Spárujte zařízení
-description: Spáruj telefon (nebo druhý prohlížeč či desktop) se serverem Control Center, ať flotilu sleduješ na dálku.
+title: Aplikace pro telefon a párování zařízení
+description: Spáruj telefon nebo jiného klienta pomocí QR kódu, zapni upozornění a schvaluj akce, chatuj a kontroluj PR na cestách.
 slug: cs-CZ/prirucka/navody/parovani-zarizeni
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Spáruj telefon, druhý prohlížeč nebo jinou desktopovou aplikaci se svým serverem. Jak spojení funguje a jaký má model zabezpečení, viz [Vzdálené ovládání a mobil](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/).
+Spáruj telefon, druhý prohlížeč nebo jiný desktop v **Nastavení → Vy → Vaše zařízení** (vyžaduje se desktopová aplikace nebo webová aplikace; spárovaný telefon nemůže párovat ani odvolávat zařízení).
 
-## Předpoklady
+Na telefonu nic instalovat nemusíš: QR kód otevře webovou aplikaci **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) nebo tvůj vlastní `cc-remote`).
 
-- Desktopový nebo webový klient připojený k tvému serveru a nastavený pracovní prostor. Spárovaný telefon nemůže párovat ani odvolávat zařízení.
-- Server dosažitelný ze zařízení, které páruješ. Ve stejné síti to funguje samo; z větší dálky provoz vede přes relé. Pokud panel místo QR nebo přihlašovacích údajů odpoví **Nedostupné**, nejdřív zveřejni cestu: **Sdílet tento server** v **Nastavení → Server → Připojení a stav**, nebo `--public-url` serveru (viz [Spuštění headless serveru](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)).
-- U telefonu nic neinstaluješ. QR otevře webovou aplikaci **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) ve výchozím stavu, nebo tvoji vlastní kopii z obrazu `cc-remote`).
+## Spárování zařízení
 
-## Krok 1: Otevři panel párování
+1. Otevři **Nastavení → Vy → Vaše zařízení** a klikni na **Spárovat nového klienta**.
+2. Zadej štítek (např. `My phone`), zvol **Telefon**, **Webový prohlížeč** nebo **Desktopová aplikace** a klikni na **Spárovat**.
+   - **Telefon:** naskenuj QR kód (nebo zkopíruj odkaz). Potvrď **Připojit k tomuto serveru?** po kontrole otisku.
+   - **Prohlížeč / desktop:** otevři odkaz, nebo ho vlož do pole **Vložit párovací odkaz** (případně zadej ID zařízení a párovací klíč).
+3. Pokud panel hlásí **Nedostupné**, zapni **Sdílet tento server** v **Nastavení → Server → Připojení a stav**, nebo nastav `--public-url` na `cc_server`.
 
-Otevři **Nastavení → Vy → Vaše zařízení**. Vypisuje klienty spárované s tvým účtem na tomto serveru.
-
-## Krok 2: Spáruj nového klienta
-
-V záhlaví stránky klikni na **Spárovat nového klienta**, dej mu popisek (např.
-„Můj telefon“), vyber typ — **Webový prohlížeč**, **Desktopová aplikace** nebo
-**Telefon** — a klikni na **Spárovat**.
-
-- U **telefonu** se objeví QR kód. Naskenuj ho kamerou telefonu, nebo odkaz zkopíruj a otevři v libovolném prohlížeči. Namíří aplikaci Remote na tvůj server a veze pověření.
-- U **prohlížeče** nebo **desktopu** místo toho zkopíruj zobrazený odkaz (nebo id zařízení a párovací klíč) do nového klienta. Otevři odkaz v prohlížeči, nebo ho v desktopové aplikaci vlož do **Vložit párovací odkaz**.
-
-Než telefon cokoli uloží, zeptá se **Připojit k tomuto serveru?** Porovnej otisk serveru s důvěryhodným zdrojem, než potvrdíš.
-
-:::caution[Naskenovaný QR udělí přístup hned]
-Krok čekání na schválení tu není: vydané zařízení je aktivní od okamžiku vytvoření. S QR i s párovacím klíčem zacházej jako s heslem a odvolej všechno, co jsi předat nechtěl.
+:::caution[Zacházej s párovacími odkazy jako s hesly]
+Naskenovaný QR kód uděluje přístup okamžitě bez dalšího schvalování. Přihlašovací údaje vyprší po **30 dní**. Použij **Přejmenovat** nebo **Odvolat** (ukončí aktivní relace během několika sekund) v **Nastavení → Vy → Vaše zařízení**.
 :::
 
-Chceš-li telefon používat odteď dál, viz [Používání Control Center v telefonu](/cs-CZ/prirucka/navody/pouziti-telefonu/).
+## Použití aplikace pro telefon (Remote)
 
-## Správa spárovaných zařízení
+Přidej stránku na **domovskou obrazovku** telefonu z nabídky prohlížeče (na iOS/iPadOS je to nutné kvůli oznámením). Telefon přepíná pracovní prostory nezávisle na desktopu a nemá terminály, editory ani stanice.
 
-V **Nastavení → Vy → Vaše zařízení** můžeš zařízení **Přejmenovat**, nebo **Odvolat**, když mu už nedůvěřuješ, například u ztraceného telefonu. Odvolání během několika sekund ukončí jeho živou relaci a nedá se vzít zpět; zařízení znovu spáruj, když ho chceš obnovit.
+Spodní záložky: **Doručená pošta**, **Tickety**, **Chat**, **PRs**, **Kalendář** a **Novinky**.
 
-Přihlašovací údaje vypršejí 30 dní po vydání, ať jsou vydány tady, nebo příkazem `cc_server pair`. Spáruj znovu, čímž vydáš nové.
+- **Zapni oznámení:** klepni na ikonu nastavení → **Oznámení na pozadí → Povolit oznámení**, pak vyber kategorie (**Agenti**, **Zprávy**, **Tickety**, **Pull requesty**, **Kalendář**, **Počítače**). Pro dočasné ztišení použij **Pozastavit upozornění na tomto zařízení**. Upozornění neobsahují text zpráv a vyžadují HTTPS.
+- **Doručená pošta:** odpovídej na karty **Vyžadováno schválení** (**Schválit**, **Zakázat** nebo **Schválit na 8 hodin**), odpovídej na karty **Otázka pro vás**, oprav zablokované přihlašovací údaje a přejdi na PR.
+- **Chat:** čti a zahajuj konverzace, posílej přílohy, řaď, uprav a usměrňuj zprávy ve frontě (**Usměrnit hned**) a ovládej běhy (**Zastavit běh**, **Pozastavit na dalším tahu**, **Pokračovat**, **Průběh a kontext**).
+- **Tickety a PR:** vytvářej, aktualizuj a přiřazuj tickety; čti diffy PR, zanechávej inline komentáře, odpovídej ve vláknech, schvaluj nebo žádej změny a slučuj.
+- **Nabídka nastavení:** dále otevírá **Plány** (schval celé nebo vybrané kroky), **Řízené cíle** (spusť plány s **Opakování**), **Plány**, **Oprávnění a audit**, **Připojení a přihlašovací údaje**, a **Odpojit toto zařízení**.
 
 ## Související návody
 
-- [Používání Control Center v telefonu](/cs-CZ/prirucka/navody/pouziti-telefonu/)
-- [Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/): aby byl server vůbec dosažitelný
-- [Připojte se ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/): namiř na něj plného klienta
+- [Provozujte vlastní server a pracovní uzly flotily](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
+- [Doručená pošta, oznámení a zpravodajský kanál](/cs-CZ/prirucka/navody/trideni-dorucene-posty/)
 
 ## Související koncepty
 
-- [Vzdálené ovládání a mobil](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/)
-- [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/)
+- [Mobil, chatové mosty a vzdálený přístup](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/)
+- [Architektura a nasazení](/cs-CZ/prirucka/koncepty/architektura/)

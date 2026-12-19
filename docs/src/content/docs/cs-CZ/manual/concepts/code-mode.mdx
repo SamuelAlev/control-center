@@ -1,106 +1,43 @@
 ---
-title: Režim kódu
-description: Jak agent napíše krátký skript, který volá své nástroje, místo aby je volal jeden po druhém, kdy to běh umí, jak se skript čte v konverzaci a jak je omezen a zaznamenán.
+title: Kontext nástrojů a režim kódu
+description: Proč agenti vidí nahoře malou přímou sadu nástrojů, jak mezipaměť promptů zůstává teplá a jak skripty v režimu kódu volají nástroje bezpečně v uzamčeném procesu.
 slug: cs-CZ/prirucka/koncepty/rezim-kodu
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-Agent obvykle volá své nástroje jeden po druhém. Každé volání je jedno kolo modelu: agent požádá o volání, výsledek se vrátí do jeho kontextu a agent ho přečte, než požádá o další. U práce, která je většinou mechanická, jako čtení dvaceti souborů, aby našel tři podstatné, nebo kontrola každého otevřeného ticketu na jeden štítek, se většina těchto kol a většina toho kontextu spotřebuje na výsledky, které agent zahodí.
+Posílat všech ~200 nástrojů Control Center při každém tahu plýtvá tokeny a zhoršuje přesnost modelu (přesnost výběru klesá nad ~30–50 nástrojů kvůli překrývajícím se popisům). Control Center řeší obojí **malou přímou sadou nástrojů**, **načítáním šetrným k mezipaměti** a **režimem kódu (`repl`)**.
 
-Režim kódu je jeden nástroj, `repl`. Pomocí něj agent napíše krátký skript v JavaScriptu, který volá jeho další nástroje, prochází smyčkou, filtruje a spojuje jejich výsledky a vrací jen to, co potřebuje. Jedno volání `repl` může nahradit práci desítek kol nástrojů a do kontextu se dostane jen odpověď skriptu.
+## Přímé nástroje, nástroje jen pro skript a odložené nástroje
 
-Každý běh má `repl`, když server umí spouštět skripty. Není co zapínat: viz [Kdy má běh `repl`](#kdy-má-běh-repl).
+1. **Přímá sada (~15 nástrojů):** základní nástroje pro soubory a shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` a výstupní slovesa režimu — vždy se posílají celé.
+2. **Nástroje jen pro skript (když je `repl` k dispozici):** volají se uvnitř skriptů JavaScript přes `tools.<name>(args)`. Jejich schémata se nikdy nedostanou do promptu modelu, což šetří tokeny a mezivýsledky zůstávají mimo kontext.
+3. **Odložené nástroje (načítají se až při prvním použití):** nástroje, které skripty nesmějí volat (schvalování, delegace, dovednosti, politika, `eval`, `compact`), se objeví jen jménem a načtou se na požádání přes `search_tools` (vestavěný harness) nebo prvním přímým voláním. S `--tool-deferral=off` je odložení vypnuto, ale nástroje jen pro skript zůstávají jen pro skript.
 
-## Co skript umí
+Externí klienti MCP vždy vidí úplný `tools/list` (jen běhy agentů spuštěné Control Center dostávají zkrácený povrch `repl`).
 
-Skript je prostý JavaScript, napsaný jako tělo asynchronní funkce, takže `await` a `return` fungují na nejvyšší úrovni. Každé volání `repl` spustí nový, prázdný interpret.
+## Cache promptů
 
-- **Volání nástrojů.** `await tools.read({ path: "README.md" })` zavolá nástroj a vrátí jeho výsledek, nebo skončí chybou, pokud volání selže nebo je zamítnuto. Nezávislá volání mohou běžet současně přes `Promise.allSettled`.
-- **Hledání nástrojů.** `searchTools(query)` a `describeTool(name)` najdou libovolný nástroj, který skript smí volat, včetně nástrojů připojených serverů MCP.
-- **Vrácení výsledků.** Agentovi se vrátí jen to, co skript vrátí nebo vypíše.
-- **Uchovávání hodnot.** `store(key, value)` a `load(key)` uchovávají malé JSON hodnoty mezi skripty stejné konverzace a agenta. Skript také může stránkovat historií konverzace a dřívějšími výstupy nástrojů.
-- **Zeptat se člověka.** `await tools.ask_user({ question, options })` položí otázku a čeká na odpověď.
+Mezipaměti promptů poskytovatelů se shodují přesně podle bajtových prefixů (čtení stojí ~10 % čerstvých tokenů a šetří limity rychlosti u Anthropic). Aby zásahy zůstávaly vysoké, harness **pouze připojuje**: nové zprávy na konec a nově načtená schémata nástrojů *až za* cachovaný blok nástrojů. Nástroje a systémový prompt se drží v mezipaměti hodinu; podagenti stejného tvaru rozkládají svůj start, aby sourozenci četli záznam mezipaměti prvního potomka místo jeho opětovného vytváření.
 
-Skript nemá přístup k souborovému systému, síti, procesům, modulům ani prostředí: nelze použít `fetch`, `require`, `import` ani `process`. Jediná cesta ven je volání nástroje a každé volání nástroje prochází stejnými kontrolami jako volání, které agent provedl přímo. Volání nástrojů, která skript již provedl, se nevrátí zpět, když skript poté selže.
+## Režim kódu (`repl`)
 
-Úplný seznam toho, co skript má, je v [referenci `repl`](/cs-CZ/prirucka/referencni-prirucka/nastroje-agentu/#repl--spusťte-skript-který-volá-vaše-nástroje).
+Když skriptový běhač serveru projde kontrolou zamčení při spuštění, každý běh dostane **`repl`**: prostý skript v JavaScriptu (`await` a `return` na nejvyšší úrovni), který smyčkuje, filtruje, spouští paralelní volání nástrojů `Promise.allSettled`, ukládá malé hodnoty JSON (`store`/`load`), vyhledává nástroje (`searchTools`/`describeTool`) a vrací jen to, co agent potřebuje.
 
-## Které nástroje agent volá přímo
+- **Stejné kontroly, žádné obejití:** skripty nemají `fetch`, `fs`, `require`, `import` ani `process`. Každé vnořené volání `tools.<name>()` projde stejným filtrem režimu, ochranným pravidlem a výzvou ke schválení jako přímé volání (karty ukazují **Z skriptu, který agent spouští** s **Zobrazit skript**).
+- **Limity proti záplavě:** nejvýše **10** schválení a **10** dotazů na skript. Odmítnutím jednoho volání se odmítnou všechna zbývající volání s bránou v tomto skriptu.
+- **Žádné ztracené nástroje při selhání:** když server nemůže spouštět skripty z infrastrukturního důvodu, běh na zbytek svého života načítá tyto nástroje až při prvním použití (bez rozšíření oprávnění).
+- **Úplný auditní záznam:** každý skript se zapíše dříve, než se spustí, a objeví se pod **Observabilita → Spuštění kódu** (zdroj, výstup, CPU a paměť a každé vnořené volání s redigovanými argumenty).
 
-Agent volá malou přímou sadu podle jména (nástroje pro soubory a shell, otázky, subagenty, kontrolní seznam, hledání v paměti, zprávy a vlastní slovesa svého režimu) plus `repl`. Každý další nástroj se dosáhne jedním ze dvou způsobů:
+## Jak jsou skripty omezeny (`cc_codemode`)
 
-- **Jen ze skriptu**, když ho skript smí volat. Jeho popis se nikdy nedostane k modelu, takže nestojí nic v promptu. Pokud je přesto zavolán přímo, odpoví, jak ho zavolat ze skriptu.
-- **Načte se až při prvním použití**, když skript tento nástroj volat nesmí: nástroje, které spouštějí nebo posílají zprávy jiným během agentů, rozhodují o schváleních, mění politiku nebo dovednosti, mažou nebo automatizují části Control Center, uchovávají vlastní stav (`eval`) nebo přepisují konverzaci (`checkpoint`, `rewind`, `compact`). Agent vidí jméno a zavoláním se nástroj načte.
+Skripty nikdy neběží uvnitř `cc_server`. Každý běží v samostatném procesu `cc_codemode` QuickJS-NG, který se zamkne *dříve*, než načte skript: seccomp a limity zdrojů v Linuxu, výchozí zamítavý profil Seatbelt na macOS nebo AppContainer a job object na Windows. Nemá žádné proměnné prostředí, žádné přihlašovací údaje a žádný přístup k souborům ani síti — jeho jediný kanál vede zpět na server.
 
-[Kontext nástrojů a cachování promptu](/cs-CZ/prirucka/koncepty/kontext-nastroju/) vysvětluje, proč je přímá sada malá a stejná s `repl` i bez něj. Přesné seznamy jsou v referencích [nástrojů MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/#přímé-jen-ze-skriptu-nebo-načtené-při-prvním-použití) a [vestavěných nástrojů agenta](/cs-CZ/prirucka/referencni-prirucka/nastroje-agentu/#všechny-nástroje).
+## Související návody
 
-Režim kódu nikdy nepřidá nástroj, který režim konverzace nepovoluje. Nejprve se použije filtr nástrojů režimu a skript smí volat jen to, co zbude.
+- [Poskytovatelé modelů a adaptéry](/cs-CZ/prirucka/navody/adaptery/#doladění-kontextu-nástrojů-a-cache-promptů)
+- [Náklady, pozorovatelnost a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/)
 
-## Kdy má běh `repl`
+## Související koncepty
 
-Běh má `repl`, když skriptový runner serveru prošel kontrolou uzamčení ([Jak jsou skripty omezeny](#jak-jsou-skripty-omezeny)). Žádné nastavení to nemění. Běh `repl` nemá, když runner na stroji serveru nedokáže sám sebe uzamknout, na veřejném demu, když běh nepatří k žádnému workspace, nebo když nelze přečíst nebo zapsat limity workspace či záznam běhu. Takový běh volá všechny své nástroje přímo.
-
-Režim kódu funguje pro běhy vestavěného agenta i pro agenty, které se k nástrojům Control Center dostávají přes jeho koncový bod MCP, například Claude Code. Na tomto koncovém bodu dostane `repl` jen běh, který spustil Control Center; každý jiný klient dostane všechny nástroje kromě `repl`.
-
-**Nastavení → Pracovní prostor → Režim kódu** ukazuje **Nedostupné** s důvodem serveru, když tento server nemůže spouštět skripty, a **Zobrazit spuštění kódu** otevře skripty, které proběhly.
-
-### Když skripty nemohou běžet
-
-Běh nikdy neztratí nástroj jen proto, že server nemůže spouštět jeho skripty. Když server odmítne skript z důvodu, který není důvodem samotného skriptu (skripty nejsou dostupné, na volné místo nebylo uvolněno místo včas, jeho záznam nelze zapsat, nebo se runner nedokáže spustit ani samouzamknout), běh přestane skripty používat po zbytek svého života:
-
-- běh vestavěného agenta si ponechá `repl` a každý nástroj, ke kterému se dostal jen ze skriptu, se nyní načte až při prvním použití;
-- běh na endpointu MCP dostane seznam nástrojů se všemi nástroji a bez `repl` a jeho klient je informován, že se seznam změnil.
-
-Tyto nástroje procházejí stejným filtrem režimu, guardraily a schváleními jako dřív. Skript, který selže vlastní vinou, tím, že vyhodí chybu, vyčerpá limit nebo mu bude volání zamítnuto, nic nemění.
-
-Když runner nenastartuje z důvodu, který není důvodem skriptu, server zopakuje svou kontrolu uzamčení nejvýš jednou za minutu a podle výsledku skripty buď zastaví, nebo znovu povolí. Jen kontrola, která selhala při startu serveru, vyžaduje restart.
-
-## Limity
-
-Každý skript běží pod limity času, procesorového času, paměti, volání nástrojů, současných volání a výstupu, který agent čte. Správce workspace je upraví v **Nastavení → Pracovní prostor → Režim kódu** (**Upravit limity**); agent může pro jeden skript požádat o méně, nikdy o více. Čas, který skript stráví čekáním na člověka, se nepočítá. Vlastník serveru omezuje, kolik skriptů běží současně a kolik paměti jeden smí použít, a žádný workspace ani jeden běh se subagenty nemůže obsadit všechna místa. Výchozí hodnoty a rozsahy jsou v [referenci `repl`](/cs-CZ/prirucka/referencni-prirucka/nastroje-agentu/#limity).
-
-## Schválení a otázky
-
-Volání nástroje ze skriptu se kontroluje přesně jako přímé volání: filtr nástrojů režimu, [guardraily akcí](/cs-CZ/prirucka/koncepty/guardraily/), výzva ke schválení a vlastní kontroly nástroje. Skript nemůže udělat nic, co agent nemohl udělat tím, že by nástroj zavolal sám.
-
-Když volání skriptu potřebuje schválení, karta schválení nese text **Z skriptu, který agent spouští** a **Zobrazit skript** otevře skript v konverzaci. Aby vás skript nezahlcoval kartami:
-
-- jeden skript může požádat o schválení nejvýše 10krát a položit nejvýše 10 otázek;
-- jakmile odmítnete jedno z jeho volání, jeho pozdější volání, která potřebují schválení, se zamítnou bez dotazu.
-
-U běhů vestavěného agenta výzvy ke schválení, které vyvolají příkazy spuštěné skriptem, například push do gitu, se počítají do stejného limitu a po odmítnutí se zastaví stejně.
-
-V běhu vestavěného agenta se schválení nástroje externího serveru MCP nepamatuje: každé volání se ptá znovu, pokud autonomie prostoru není nastavena na **Jednat volně**.
-
-Pokud skript skončí dřív, než odpovíte, karta se stáhne a odpověď dodaná až potom neschvaluje nic.
-
-## V konverzaci
-
-Volání `repl` se v konverzaci zobrazí jako jeden řádek s popisem skriptu. Po rozbalení se ukáže skript, jeho výstup a volání nástrojů, která skript provedl, pod **Volání nástrojů**.
-
-Volání jsou uspořádána tak, jak je skript napsán: **Smyčka**, callback **Pro každé**, volání běžící **Paralelně**, každá větev větvení a každá **Funkce** tvoří skupinu se stavem, v jakém jejich volání dosud skončila. Volání, ke kterému se skript ještě nedostal, ukáže **Ve frontě** a volání, které přeskočil, ukáže **Přeskočeno**. Dlouhé skupiny složí svůj střed, ale každé běžící, neúspěšné nebo zamítnuté volání nechají na očích. Volání, které aplikace nedokáže umístit, například to v callbacku `then`, je uvedeno pod **Volání neumístěná ve skriptu**. Jakmile skript skončí, **Otevřít záznam** otevře jeho úplný záznam.
-
-## Záznam
-
-Každý spuštěný skript se zaznamená ve svém pracovním prostoru ještě před startem a záznam se dokončí, když skončí. **Observabilita → Spuštění kódu** je vypíše od nejnovějšího, filtrované podle výsledku, běhu nebo agenta. Záznam ukazuje:
-
-- skript, jeho výstup a jeho konzoli;
-- kdy začal, jak dlouho trval, čas procesoru a nejvyšší využitou paměť a zda běžel přes vestavěného agenta, nebo přes externího;
-- jak to skončilo, prostými slovy;
-- každé volání nástroje v pořadí s výsledkem, zda bylo povoleno, schváleno člověkem nebo zamítnuto, jak dlouho se člověk rozhodoval, jeho argumenty (tajné údaje odstraněny) a velikost jeho výsledku. Samotný výsledek se neuchovává.
-
-Pokud server zastaví, zatímco skript běží, záznam se při dalším startu serveru uzavře a o tom to řekne. Záznamy se uchovávají spolu s během: smazání běhu nebo jeho prostoru smaže i je. Členové vidí záznamy prostorů, které mohou otevřít.
-
-## Jak jsou skripty omezeny
-
-Skripty nikdy neběží uvnitř serveru. Každý skript běží ve vlastním procesu, malém programu dodávaném se serverem, `cc_codemode`, který spouští JavaScript v enginu QuickJS-NG. Dřív než přečte skript, program se uzamkne pomocí vlastních mechanismů operačního systému: na Linuxu filtrem systémových volání a limity zdrojů, na macOS sandboxovým profilem, který je ve výchozím stavu zamítavý, na Windows AppContainerem a job objectem. Poté nemůže otevírat soubory, používat síť, spouštět procesy ani vidět jiné programy. Startuje bez proměnných prostředí a nedrží žádné přihlašovací údaje; jeho jediným kanálem je server, který odpovídá na jeho volání nástrojů.
-
-Server ověří uzamčení při svém startu. Pokud se uzamčení na daném počítači neuplatní, například uvnitř kontejneru, jehož bezpečnostní profil odmítne jeden z kroků, server tam nespouští žádné skripty. Skript nikdy neběží s menším omezením. Uzamčení pro Windows zatím nebylo na Windows spuštěno.
-
-Co uzamčení kryje a co ne, popisuje [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/#skripty-v-režimu-kódu).
-
-## Viz také
-
-- [Kontext nástrojů a cache promptů](/cs-CZ/prirucka/koncepty/kontext-nastroju/): proč je přímá sada malá a stejná, s `repl` i bez něj.
-- [Vestavěné nástroje agentů](/cs-CZ/prirucka/referencni-prirucka/nastroje-agentu/#repl--spusťte-skript-který-volá-vaše-nástroje): vstup nástroje `repl`, co má skript a jeho limity.
-- [CLI `cc_server`](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/#režim-kódu): limity, které nastavuje vlastník serveru.
+- [Jak fungují agenti](/cs-CZ/prirucka/koncepty/model-agentu/)
+- [Reference k MCP a vestavěným nástrojům agenta](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/)

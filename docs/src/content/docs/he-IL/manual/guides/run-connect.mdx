@@ -1,206 +1,69 @@
 ---
-title: הפעלת שרת Connect
-description: הפעילו Control Center Connect משלכם מתמונת cc-connect ב-Docker, או הרכיבו אותו בתוך cc_server, כך ששרתיכם יכניסו אנשים דרך אפליקציות ספק שאתם רשמתם.
+title: הפעלת Control Center Connect בשרת עצמי
+description: הרצה עצמית של שירות הכניסה Connect האופציונלי עם Docker או בהרכבה בתוך cc_server, כך שכמה שרתים יחלקו אפליקציות ספק.
 slug: he-IL/מדריך-למשתמש/מדריכים-מעשיים/הפעלת-שרת-connect
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect מפעיל את הכניסות לספקים (GitHub, Google Calendar, Linear ו-Slack) עבור שרתים שלא רשמו אפליקציות משלהם. הפעילו Connect משלכם כאשר כמה שרתים צריכים לחלוק קבוצה אחת של אפליקציות שנשארת אצלכם. מה ש-Connect יכול לראות ומה לא יכול לראות מתואר ב[מדריך הייחוס של Connect](/he-IL/מדריך-למשתמש/עזר/connect/).
+**Control Center Connect** מטפל בכניסות של ספקים (GitHub, Google Calendar, Linear, Slack) עבור שרתים שלא רשמו אפליקציות משלהם. הפעילו מופע Connect משלכם כאשר כמה שרתים צריכים לחלוק קבוצה אחת של אפליקציות OAuth. (לשרת יחיד, **הגדרות ← שרת ← כניסה מאוחדת ← אפליקציות ספק** פשוט יותר.)
 
-:::note[ייתכן שלא תצטרכו אותו]
-שרת יכול לרשום אפליקציות משלו במקום זאת: **הגדרות ← שרת ← כניסה מאוחדת ← אפליקציות ספק**, שם **יצירת אפליקציית GitHub שלי** מגדירה את GitHub בצעד אחד.
-:::
+כל משתני הסביבה ואירועי האבטחה מתוארים ב[מדריך הייחוס של Control Center Connect](/he-IL/מדריך-למשתמש/עזר/connect/).
 
-## דרישות מקדימות
+## הגדרת Connect ב-Docker
 
-- כתובת **HTTPS** ציבורית ל-Connect, כמו `https://connect.example.com`, שעומדת מאחורי
-  פרוקסי שמסיים TLS. `http` רגיל מתקבל רק ב-loopback
-- Docker, או `cc_server` שאפשר להפעיל מחדש עם משתני סביבה נוספים
-- הרשאה לרשום אפליקציות אצל כל ספק שתרצו לשרת
-- השרתים שישתמשו בו, ובעליהם בהישג יד: לכל שרת יש מזהה התקנה (install id) שמוסיפים
-  לרשימת ההיתרים של Connect
+1. **בחרו כתובת HTTPS קבועה** (`CONNECT_PUBLIC_URL`, לדוגמה `https://connect.example.com`). הפניות הספק, אישורים חתומים ומזהי ההתקנה קשורים אליה.
+2. **רשמו את אפליקציות הספק** שתרצו (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **אפליקציית GitHub:** כתובת החזרה `<base>/oauth/github/callback`, כתובת הגדרה `<base>/oauth/github/setup` (**הפניה מחדש בעדכון** מופעל; **בקשת הרשאת משתמש במהלך ההתקנה** כבוי; **פג תוקף אסימוני הרשאת משתמש** מופעל). הרשאות: מטא-נתונים/בדיקות/Actions/סטטוסי commit/חברי ארגון (קריאה), תוכן/בקשות משיכה/בעיות (קריאה וכתיבה).
+   - **Google:** לקוח OAuth מסוג Web application עם כתובת החזרה `<base>/oauth/google/callback` ו-Google Calendar API מופעל.
+   - **Linear:** אפליקציית OAuth עם `<base>/oauth/linear/callback` ו-`<base>/oauth/linear_app/callback` (מזהה לקוח בלבד).
+   - **Slack:** הפניות `<base>/oauth/slack_oidc/callback` ו-`<base>/oauth/slack/callback`, אירועים `<base>/v1/hooks/slack/events`, פקודות slash `<base>/v1/hooks/slack/commands`, רוטציית אסימונים מופעלת.
+3. **אספו מזהי התקנה:** בכל `cc_server`, בחרו **שימוש בשרת Connect מותאם** תחת **הגדרות ← שרת ← כניסה מאוחדת** (או הריצו `cc_server connect enable --url <base> && cc_server connect status`) והעתיקו את **Install id** שלו.
+4. **יצירת מפתח seal** (אובדן המפתח מנתק את כל המשתמשים):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **הפעילו את הקונטיינר** (הצמידו תג גרסה בייצור; הגדירו `CONNECT_TRUST_PROXY` מאחורי פרוקסי והעבירו `Origin` ו-`Sec-Fetch-Site` ללא שינוי; בדיקת המוכנות היא `/readyz`):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## צעד 1: בחרו את הכתובת
+אמתו עם **בדוק** בכרטיס Connect של כל שרת (`cc_server connect status` אמור להציג `Health ok`). כדי לאפשר כתיבות סקירת בוט מעבר לסקירות AI שפורסמו, הוסיפו מזהי התקנה ל-`CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
 
-בחרו עכשיו את הכתובת ושמרו אותה. הפניות הספקים, פרטי הגישה המוצפנים ומזהה ההתקנה של כל שרת קשורים ל-`CONNECT_PUBLIC_URL`, ולכן שינוי שלו בהמשך פירושו רישום מחדש של ההפניות וכניסה מחדש של כל אדם.
+## הרכבת Connect בתוך `cc_server`
 
-## צעד 2: רשמו את אפליקציות הספקים
+הציבו את משתני `CONNECT_*` ואת `CC_SERVER_CONNECT_HOST=on` בקובץ `.env` של השרת (לעולם לא מיוצאים לסביבת ה-shell) והפעילו מחדש. Connect מוגש ב-`<server>/connect` (דורש `CONNECT_ALLOWED_INSTALLS`, כולל השרת המארח עצמו; לעולם לא מורכב במצב הדגמה).
 
-רשמו רק את הספקים שתרצו לשרת. ספק שמשתני הסביבה שלו לא שלמים לא נכלל, והשרתים רואים אותו כלא זמין. `<base>` שלהלן הוא `CONNECT_PUBLIC_URL` שלכם.
+## הפעלת Connect
 
-| ספק            | רישום                                                                                                                                                                                                                                                                 | שמרו                                    |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **GitHub App** | Callback URL ‏`<base>/oauth/github/callback`. Setup URL ‏`<base>/oauth/github/setup` עם **Redirect on update** פעיל. השאירו את **Request user authorization (OAuth) during installation** כבוי: כשהוא פעיל, GitHub מתעלם מכתובת ההתקנה. השאירו את **Expire user authorization tokens** פעיל | App id, slug, client id, client secret, private key |
-| **Google**     | OAuth client מסוג **Web application** עם redirect URI ‏`<base>/oauth/google/callback`, ו-Google Calendar API מופעל                                                                                                                                                  | Client id, client secret                |
-| **Linear**     | OAuth application עם callback URLs ‏`<base>/oauth/linear/callback` ו-`<base>/oauth/linear_app/callback`                                                                                                                                                             | Client id בלבד                          |
-| **Slack**      | Redirect URLs ‏`<base>/oauth/slack_oidc/callback` ו-`<base>/oauth/slack/callback`. Event Subscriptions בכתובת ‏`<base>/v1/hooks/slack/events` (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). Slash commands בכתובת ‏`<base>/v1/hooks/slack/commands`. Token rotation פעיל | App id, client id, client secret, signing secret |
-
-תנו ל-GitHub App את הרשאות המאגר האלה: **Metadata** לקריאה, **Contents** לקריאה וכתיבה, **בקשות משיכה** לקריאה וכתיבה, **Issues** לקריאה וכתיבה, ו-**בדיקות**, **פעולות** ו-**Commit statuses** לקריאה. הוסיפו ל-organization את **Members** לקריאה, עבור בקשות סקירה של צוותים. אפשר להשאיר את ה-Webhooks כבויים: השרתים שואלים את Connect באופן תקופתי. צרו מפתח פרטי בהגדרות ה-App, ושמרו את הקובץ כסוד, כמו מפתח האטימה.
-
-כל שרת ב-Connect שלכם חולק את הבוט של ה-App, ו-Connect מפרסם בשמו של הבוט, עבור כולם, סקירות AI שפורסמו (כולל אישורים) והערות סקירה ([הבוט המשותף](/he-IL/מדריך-למשתמש/עזר/connect/#הבוט-המשותף)). כתיבות סקירה אחרות בשם הבוט דורשות את מזהה ההתקנה של השרת ב-`CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
-
-## צעד 3: אספו את מזהי ההתקנה
-
-Connect עונה רק לשרתים שברשימת ההיתרים שלו. בכל שרת, הפנו אותו אל Connect שלכם, ואז
-קראו את מזהה ההתקנה שלו:
-
-1. עברו אל **הגדרות ← שרת ← כניסה מאוחדת**, פתחו את הכרטיס **Control Center Connect**
-   ובחרו **שימוש בשרת Connect מותאם**
-2. הזינו את הכתובת שלכם ושמרו. הכרטיס מציג את **Install id** של השרת
-
-מהטרמינל במארח השרת, אותו דבר נראה כך:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` מדפיס את מזהה ההתקנה. הוא מציג `install_blocked` עד שמבצעים את צעד 5, וזה צפוי. לשרת יש מזהה התקנה שונה לכל כתובת של Connect.
-
-## צעד 4: צרו מפתח אטימה
-
-Connect מצפין כל פרטי גישה שהוא מחזיר באמצעות **מפתח אטימה** (seal key). צרו מפתח
-אחד ושמרו אותו כקובץ סודי:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-אובדן מפתח האטימה ינתק את כולם: אי אפשר לפתוח אף אטם בלעדיו.
-
-## צעד 5: הפעילו את הקונטיינר
-
-כל גרסה מפרסמת את `ghcr.io/samuelalev/cc-connect` עם הוכחת מקור (build provenance).
-בסביבת ייצור, נעצו תג גרסה.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-הפנו את פרוקסי ההפוך שלכם לפורט `8790`, והגדירו את `CONNECT_TRUST_PROXY` למספר הפרוקסים שלפני Connect. הפרוקסי חייב להעביר את `Origin` ואת `Sec-Fetch-Site` ללא שינוי. הפנו את בדיקת המוכנות של המתזמר ל-`/readyz`. כל המשתנים מופיעים ב[מדריך התצורה](/he-IL/מדריך-למשתמש/עזר/connect/#תצורת-שרת-connect).
-
-Connect מסרב לעלות (קוד יציאה `78`) כאשר התצורה שלו פתוחה, לא בטוחה או חצי גמורה, ומדפיס איזה משתנה שגוי.
-
-נקודת ביקורת: בכל שרת, **בדוק** בכרטיס של Connect מציג "Connect פועל.", ו-**Where each sign-in runs** מציין את **התחבר** עבור כל ספק שרשמתם. `cc_server connect status` מדפיס `Health      ok` ואת אותם מסלולים.
-
-## הרכבת Connect בתוך cc_server
-
-שרת יכול להריץ את Connect בעצמו במקום קונטיינר נפרד.
-
-1. שימו את משתני `CONNECT_*` בקובץ `.env` של השרת, כמו בצעד 5.
-   השרת מסרב לעלות כאשר סוד של Connect מיוצא בסביבה שלו
-2. הוסיפו `CC_SERVER_CONNECT_HOST=on`
-3. הפעילו מחדש את השרת. היומן שלו מדפיס `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-Connect זמין אז ב-`<server>/connect`:
-
-- `CONNECT_PUBLIC_URL` ברירת המחדל היא מקור הכתובת הציבורית של השרת ועוד `/connect`.
-  הגדירו אותו במפורש מאחורי פרוקסי. הנתיב חייב להיות בדיוק `/connect`, והוא חייב
-  להיות HTTPS אלא אם הוא loopback
-- `CONNECT_ALLOWED_INSTALLS` עדיין נדרש, כולל עבור השרת המארח עצמו
-- שרת הדמו לעולם אינו מרכיב אותו
-
-רשמו את הפניות הספקים מול `https://<server>/connect`, ואז הפנו את השרתים (כולל
-המארח) לכתובת הזו כמו בצעד 3.
-
-## הרצת יותר ממופע אחד
-
-מופע אחד עם `CONNECT_STATE=memory` מספיק לרוב הארגונים. כמה מופעים מאחורי כתובת אחת דורשים `CONNECT_STATE=redis` ו-`CONNECT_BINDINGS=firestore`. תיקיית `CONNECT_DATA_DIR` משותפת לא תעבוד: ה-Connect הראשון נועל אותה.
-
-## החלפת סוד של ספק
-
-אף אחד לא מתנתק:
-
-1. צרו את הסוד החדש אצל הספק, ושמרו את הישן
-2. העבירו את הערך הישן ל-`NAME_PREVIOUS`, שימו את החדש ב-`NAME`, והעלו את
-   `CONNECT_<LANE>_SECRET_GENERATION`. קבצים מורכבים נקלטים תוך 30 שניות
-3. המתינו עד שהכניסות יתחדשו, ואז מחקו את הסוד הישן אצל הספק והסירו את `NAME_PREVIOUS`
-
-כדי להחליף מפתח אטימה, הוסיפו קודם רשומה חדשה של `cc-connect-config seal-key` בראש
-`CONNECT_SEAL_KEYS`, והשאירו את הרשומה הישנה עד שהאטמים שלה התחדשו.
-
-בעל שרת מחליף בעצמו את מפתח ההתקנה של השרת שלו באפליקציה; ראו [החלפת מפתח ההתקנה](/he-IL/מדריך-למשתמש/עזר/connect/#החלפת-מפתח-ההתקנה).
-
-## החלפת אפליקציה
-
-שרתים זוכרים את מזהי האפליקציה והלקוח ש-Connect שלכם הכריז עליהם בפעם הראשונה
-שבה השתמשו בו. אם תחליפו אפליקציה, לכרטיס Connect של כל שרת יופיע **Connect's apps
-changed**, והכניסות דרך Connect ייעצרו עד שהבעלים שלו ילחץ על **Trust new apps**.
-הודיעו לבעלי השרתים לפני המעבר, כדי שידעו שההנחיה באה מכם.
-
-## חסימת שרת
-
-הוסיפו את מזהה ההתקנה שלו ל-`CONNECT_DENY_INSTALLS` והפעילו מחדש. הבעלים שלו יראה "Connect חסם את מזהה ההתקנה של השרת הזה. פנו למי שמפעיל את שרת ה-Connect שלכם.", וכל כניסה דרך Connect בשרת תיעצר. אסימונים שכבר נמסרו פגים מעצמם: תוך 8 שעות לאסימונים של אדם, ותוך שעה לאסימונים של בוט.
-
-## קבלת התראות על תקיפות
-
-1. הגדירו את `CONNECT_SENTRY_DSN` והוסיפו ב-Sentry כלל התראה לבעיות חדשות. Sentry מקבל מה קרה ובאיזו תדירות, לעולם לא את השרת, הכתובת או החשבון
-2. הגדירו את `CONNECT_LOG_PUSH_URL` כדי לשמור כל שורת יומן במאגר יומנים משלכם, כך שתוכלו לברר אחר כך מי עמד מאחורי האירוע. שמרו את המאגר הזה מחוץ לחשבון שמארח את Connect
-
-אירועים שכדאי להגדיר להם התראה מפורטים תחת [אירועי יומן אבטחה](/he-IL/מדריך-למשתמש/עזר/connect/#אירועי-יומן-אבטחה).
-
-## פתרון תקלות
-
-### שרת מדווח ש-Connect חסם אותו
-
-מזהה ההתקנה שלו אינו ב-`CONNECT_ALLOWED_INSTALLS`, הוא נמצא ב-`CONNECT_DENY_INSTALLS`, או שפרש בהחלפת מפתח.
-המזהה משתנה כאשר הבעלים שלו מחליף את המפתח; בקשו את החדש.
-
-### כל הכניסות לספק אחד נכשלות
-
-אחד ממשתני הסביבה שלו עשוי להיות חסר, ולכן Connect השמיט את המסלול. בדקו את יומן ההפעלה. GitHub צריך את חמשתם: app id, slug, client id, client secret ו-private key; Google צריך גם client id וגם secret.
-
-### כניסות נכשלות עם אי התאמה בהפניה
-
-ההפניה שנרשמה אצל הספק אינה תואמת ל-`CONNECT_PUBLIC_URL` במדויק. השוו את הסכמה,
-המארח, הפורט והנתיב `/connect` עבור Connect מורכב.
-
-### המשך בדף ההסכמה מציג "הקישור הזה פג תוקף"
-
-אם היומן מציג `oauth.done_refused` עם הסיבה `origin` או `no_origin`, הפרוקסי מסיר את `Origin` או את `Sec-Fetch-Site`, או ש-`CONNECT_PUBLIC_URL` אינו הכתובת שבה משתמשים הדפדפנים של האנשים.
-
-### ביקורות AI אינן מאשרות, או שביקורות גדולות מדווחות ככושלות
-
-אם סקירה של **Ship** על בקשת משיכה שלא השתנתה, שפתח אדם, מתפרסמת כהערה, או אם סקירה גדולה מדווחת ככושלת למרות שהיא מופיעה ב-GitHub, עדכנו את Connect שלכם לגרסה של השרת.
-
-### כולם נאלצו להתחבר מחדש
-
-מפתח האטימה השתנה או אבד, שרת החליף את המפתח שלו, או שנתוני שרת שוחזרו על מכונה
-אחרת. פרטי גישה אטומים נפתחים רק עבור ההתקנה וה-Connect שיצרו אותם.
+- **מופעים מרובים:** השתמשו ב-`CONNECT_STATE=redis` וב-`CONNECT_BINDINGS=firestore` (אל תשתפו את `CONNECT_DATA_DIR`).
+- **סיבוב סודות ספק בלי להתנתק:** העבירו את הערך הישן ל-`NAME_PREVIOUS`, שימו את החדש ב-`NAME`, והעלו את `CONNECT_<LANE>_SECRET_GENERATION` (קבצים מורכבים נקלטים תוך 30 שניות).
+- **סיבוב מפתחות seal:** הוסיפו מפתח חדש בתחילת `CONNECT_SEAL_KEYS` ושמרו על הישן עד שהחתימות מתרעננות.
+- **החלפת אפליקציה:** מנהלי השרתים רואים **האפליקציות של Connect השתנו** וצריכים ללחוץ על **לסמוך על האפליקציות החדשות**.
+- **חסימת שרת:** הוסיפו את מזהה ההתקנה שלו ל-`CONNECT_DENY_INSTALLS` והפעילו מחדש (טוקנים קיימים פגים תוך 8 שעות למשתמשים ותוך שעה לבוטים).
+- **התרעות:** הגדירו `CONNECT_SENTRY_DSN` (ספירות אנונימיות) ואת `CONNECT_LOG_PUSH_URL` (מאגר יומן הביקורת).
 
 ## מדריכים קשורים
 
-- [יצירת GitHub App](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/github-app/)
-- [הפעלת שרת ללא ממשק](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/הפעלת-שרת-ללא-ממשק/)
-- [חיבור לוח שנה](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/חיבור-לוח-שנה/)
+- [GitHub, GitLab ו-Bitbucket](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/חיבור-מארח-קוד/)
+- [אירוח עצמי של שרת ועובדי צי](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/הפעלת-שרת-ללא-ממשק/)
+- [פגישות ויומן](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/הקלטת-פגישה/)
 
-## עזר קשור
+## מושגים קשורים
 
-- [Control Center Connect](/he-IL/מדריך-למשתמש/עזר/connect/)
-- [`cc_server` CLI](/he-IL/מדריך-למשתמש/עזר/cc-server-cli/)
+- [מדריך Control Center Connect](/he-IL/מדריך-למשתמש/עזר/connect/)
+- [מדריך ה-CLI של cc_server וגיבויים](/he-IL/מדריך-למשתמש/עזר/cc-server-cli/)

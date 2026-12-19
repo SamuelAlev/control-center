@@ -1,41 +1,50 @@
 ---
-title: Arkitektur
-description: Slik er Control Center bygget opp, hvor dataene og legitimasjonen din ligger, og hva som forlater serveren.
-dateModified: 2026-09-19
+title: Arkitektur og utrulling
+description: Én hodeløs server driver tynne skrivebords-, web- og telefonklienter — hvor dataene dine ligger, hva som forlater verten, og måter å rulle ut på.
 slug: nb-NO/handbok/konsepter/arkitektur
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Én server, tynne klienter
+Control Center består av én hodeløs server (**`cc_server`**) og tynne klienter som viser tilstanden og videresender handlinger. Selv om du lukker alle klienter, fortsetter agenter, pipelines og tidsplaner å kjøre.
 
-Control Center er én hodeløs server, `cc_server`, og klienter som viser den. Serveren har alle databasene, kjører alle agenter, pipelines og tidsplaner, og gjør alle kall til GitHub, Linear, Google og modelleverandørene. Skrivebordsappen, nettappen og telefonen viser bare serverens tilstand og videresender det du gjør. Lukk alle klienter, og arbeidet fortsetter; åpne en annen, og du ser samme tilstand. [Drift og klienter](/nb-NO/handbok/konsepter/drift/) dekker måtene å kjøre den på.
+## Hvor dataene og legitimasjonen din ligger
 
-## Dine data
+- **Database for hele serveren (`global.db`):** personer, parede enheter og listen over arbeidsområder.
+- **Databaser per arbeidsområde (`<id>/workspace.db`):** agenter, repoer, områder, saker, dokumenter, minne, pipelines, logger og tilganger — sikkerhetskopieres, eksporteres eller slettes som én enhet.
+- **Legitimasjon lagret på serveren:** GitHub-, GitLab-, Bitbucket-, Linear-, Google- og modellleverandørlegitimasjonen din blir på serveren (klienter lagrer bare sin egen enhetsparingslegitimasjon).
+- **Ingen implisitt arbeidsområde:** hver forespørsel oppgir sin `workspace_id` og sjekker medlemskap med en gang.
 
-Serveren har en liten, serveromfattende database (personer, sammenkoblede enheter og listen over arbeidsområder) og én database per [arbeidsområde](/nb-NO/handbok/konsepter/arbeidsomrader/), i sin egen mappe sammen med arbeidsområdets worktrees og filer, slik at et arbeidsområde sikkerhetskopieres, eksporteres eller slettes som én enhet.
+## Skrivebord, web og telefon
 
-Ingen økt har et «gjeldende arbeidsområde»: hver forespørsel nevner arbeidsområdet den gjelder for, og serveren sjekker medlemskapet og rollen din i det arbeidsområdet ved hver enkelt. To personer, eller to av dine egne enheter, kan arbeide i ulike arbeidsområder på samme server samtidig.
+| Klient | Rolle | Er vert for en server? |
+| --- | --- | :---: |
+| **Skrivebordsapp** (macOS, Windows, Linux) | Hel app + systemvarsler, fokuspille, LAN-oppdagelse, leser i appen (macOS/Windows), opptak av kalenderhendelser | Valgfritt (**Kjør i denne appen**) |
+| **Webapp** ([app.usectrl.dev](https://app.usectrl.dev) eller selvhostet) | Samme grensesnitt i en nettleser (tar opp møter via mikrofon + delt fane/skjerm med lyd) | Nei |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) eller selvhostet) | Installerbar telefonapp for innboks, godkjenninger, chat, saker, PR-er, planer, mål (uten terminaler/editorer/rigger) | Nei |
+| **MCP-klienter** | Editorer/CLI-er som kaller `/mcp` og `/sse` | Nei |
+| **Flåtearbeidere** (`cc_worker`) | Tilstandsløse utførere som leier jobber (ikke i sandkasse; vanlige agentkjøringer blir på `cc_server`) | Nei |
 
-Endringer når alle tilkoblede klienter mens de skjer. Når to personer redigerer samme felt, vinner den siste skrivingen serveren mottar. Hvem som er pålogget og hvor de er, vises live, men lagres aldri.
+### Måter å rulle ut på
 
-## Din legitimasjon
-
-Dine pålogginger til GitHub, GitLab, Bitbucket, Linear og Google lagres på serveren under din konto, slik at hver enhet du bruker deler dem, og ingen andre medlemmer kan lese dem. Leverandørnøkler og pålogginger for modeller lagres der også. En klient lagrer bare sin egen enhetslegitimasjon for hver server den kobler til.
-
-## Agentkjøringer
-
-Agenter kjører på serverens maskin, inne i operativsystemets sandkasse der en finnes. Hver samtale jobber i sin egen kopi av arbeidsområdets repositorier, slik at agenter aldri berører din checkout eller hverandres. Hver handling en agent tar, går gjennom arbeidsområdets [sikkerhetsregler](/nb-NO/handbok/konsepter/tillatelsesregler/). Se [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/).
+- **På skrivebordet ditt:** velg **Kjør i denne appen** (kjører `cc_server` på loopback; stopper når du avslutter).
+- **Alltid-på-server:** kjør `cc_server` på en hjemmeserver, VM eller Docker-vert slik at arbeidet kjører døgnet rundt og teammedlemmer deler det (krever `wss://` med pålitelig TLS utover loopback).
+- **Begge deler:** skrivebordsapper har en serverliste under **Innstillinger → Server → Tilkobling og status** og bytter direkte uten å starte på nytt.
 
 ## Hva som forlater serveren
 
-- Kall til forgene, sporingssystemene, kalendrene og modelleverandørene du kobler til.
-- Pålogginger gjennom [Control Center Connect](/nb-NO/handbok/referanse/connect/), hvis serveren bruker den i stedet for sine egne leverandørapper.
-- Kryptert trafikk gjennom reléet, når en telefon ikke kan nå serveren direkte. Reléet kan ikke lese den.
-- Nedlastinger serveren gjør for seg selv: modeller på enheten, kodeeditoren, modellpriser, utgivelsesnotater og nyhetsstrømmene dine.
-- [Bruksanalyse](/nb-NO/handbok/referanse/bruksanalyse/), bare hvis serverens eier slår den på.
+- API-kall til kodeverter, sporingssystemer, kalendere og modelleverandører du konfigurerer.
+- Pålogginger gjennom [Control Center Connect](/nb-NO/handbok/referanse/connect/) (hvis aktivert i stedet for egne apper).
+- Ende-til-ende-kryptert relétrafikk når en telefon ikke kan koble til direkte.
+- Nedlastinger serveren gjør selv: lokale ML-modeller, kodeeditorens ressurser, modellpriser, utgivelsesnotater og RSS-nyhetsstrømmene dine.
+- Valgfri [bruksanalyse](/nb-NO/handbok/referanse/bruksanalyse/) (av med mindre serverens eier slår den på).
+
+## Relaterte veiledninger
+
+- [Installasjon](/nb-NO/handbok/installer/)
+- [Driv en server og flåtearbeidere selv](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)
+- [Telefonapp og enhetsparing](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)
 
 ## Beslektede konsepter
 
-- [Drift og klienter](/nb-NO/handbok/konsepter/drift/): klientene og hvor hver del kjører
-- [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/): hvordan isolasjon håndheves
-- [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/): hva som skjer når du sender en melding til en agent
+- [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/)
+- [Mobil, chatbroer og fjerntilgang](/nb-NO/handbok/konsepter/fjernstyring/)

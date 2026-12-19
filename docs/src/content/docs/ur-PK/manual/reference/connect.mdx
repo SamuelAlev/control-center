@@ -1,295 +1,46 @@
 ---
 title: Control Center Connect کا حوالہ
-description: Connect کیا دیکھتا ہے اور کیا کبھی نہیں دیکھتا، تین modes، ایک workspace کا اپنا انتخاب، install identity، sealed credentials، configuration پر اعتماد، اور ہر setting، operation اور status code۔
+description: Connect کیا دیکھتا ہے اور کیا کبھی نہیں دیکھتا، موڈز، فی ورک اسپیس اوور رائیڈز، محفوظ کردہ کریڈینشلز، آپریشنز، اسٹیٹس کوڈز، ماحول کے متغیرات، اور سیکیورٹی ایونٹس۔
 slug: ur-PK/ہدایت-نامہ/حوالہ/connect
-sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
+sourceHash: 0c526a958f56aa7389f20650f35a5f3e8f830c6f
 ---
 
-Control Center Connect ان سرورز کے لیے provider sign-ins چلاتا ہے جنہوں نے اپنی apps رجسٹر نہیں کیں۔ ایک سرور یا تو Control Center کے hosted Connect کو استعمال کرتا ہے، یا اس Connect کو جسے اس کی تنظیم چلاتی ہے ([Connect سرور چلائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/connect-سرور-چلائیں/))، یا کوئی نہیں۔ انتخاب **ترتیبات → سرور → سنگل سائن آن → Control Center Connect** میں، `cc_server connect` کمانڈ میں، یا `CC_CONNECT_URL` میں ہوتا ہے۔ ایک workspace اس کی پیروی کرتا ہے، جب تک کوئی ایڈمن **ترتیبات → ورک اسپیس → انٹیگریشنز** کے تحت اس workspace کے لیے کوئی اور انتخاب نہ کرے ([ہر workspace کا اپنا انتخاب](#ہر-workspace-کا-اپنا-انتخاب))۔
+Connect ان سرورز کے لیے OAuth سائن ان (`github`، `google`، `linear`، `linear_app`، `slack`) اور Klipy GIF تلاش (`klipy`) ہینڈل کرتا ہے جن کی اپنی فراہم کنندہ ایپس نہیں ہیں۔ **ترتیبات → سرور → سنگل سائن آن** پر، `cc_server connect` سے، یا `CC_CONNECT_URL` (`hosted` \| `off` \| URL) سے سیٹ کریں۔
 
-## لینیں
+## موڈز اور فی ورک اسپیس اوور رائیڈ
 
-**اپنی ایپس استعمال کریں** کے تحت (یا کسی کے انتخاب سے پہلے) ایک lane سرور کی اپنی app پر چلتی ہے جب وہ مکمل طور پر configured ہو؛ ورنہ وہ unavailable ہے۔ Control Center's apps یا custom Connect کے ساتھ، Connect وہ ہر lane چلاتا ہے جو وہ فراہم کرتا ہے: سرور کی اپنی apps محفوظ رہتی ہیں مگر استعمال نہیں ہوتیں، نہ sign-ins کے لیے، نہ سرور automation کے لیے، نہ اس status کے لیے جو سرور رپورٹ کرتا ہے۔ جس workspace نے اپنا انتخاب کیا ہو وہ ہر lane اسی انتخاب کے مطابق چلاتا ہے۔
+- **سرور کے موڈز:** `unset`، `hosted` (`https://connect.usectrl.dev`، Ed25519-سائن شدہ کنفیگ)، `custom` (HTTPS یا loopback `http`، پہلے استعمال پر ایپ/کلائنٹ IDs پن کرتا ہے)، `off` (صرف اپنی ایپس)۔
+- **فی ورک اسپیس اوور رائیڈ** (**ترتیبات → ورک اسپیس → انٹیگریشنز**): `inherit` (*اس سرور جیسا*)، `hosted`، `own` (کبھی سرور/Connect پر فال بیک نہیں کرتا)، `custom` (صرف عوامی HTTPS؛ اگر `CC_CONNECT_URL` سرور کو لاک کرے تو بلاک)۔
 
-| Lane         | اپنی app کی ضرورت                                  | Connect کے ذریعے                                              |
-| ------------ | ------------------------------------------------ | --------------------------------------------------------- |
-| `github`     | App id، private key، client id اور client secret   | لوگ مشترکہ GitHub App میں sign in کرتے ہیں                     |
-| `google`     | Client id اور client secret                        | لوگ Google Calendar جوڑتے ہیں                                   |
-| `linear`     | Client id                                          | لوگ Linear میں sign in کرتے ہیں                                 |
-| `linear_app` | Client id                                          | workspace admin Linear app actor جوڑتا ہے                       |
-| `slack`      | workspace کی اپنی Slack app کنکشن                  | workspace admin Slack کو مشترکہ Slack app سے جوڑتا ہے            |
-| `klipy`      | `KLIPY_APP_KEY`                                    | GIF search، Connect کے ذریعے proxy ہوتی ہے                       |
+## Connect کیا دیکھتا ہے بمقابلہ کیا کبھی نہیں دیکھتا
 
-جزوی طور پر configured اپنی app اس کی lane کو error بنا دیتی ہے، کبھی خاموشی سے Connect کی طرف fall back نہیں ہوتی۔ **اپنی ایپس استعمال کریں** پر ایک workspace کبھی سرور کی apps یا کسی Connect سے نہیں گزرتا، کسی بھی provider کے لیے۔ سرور کا Connect انتخاب بدلنے سے کوئی ایسا workspace sign out نہیں ہوتا جس نے اپنا انتخاب کیا ہو۔
+| دیکھتا ہے | کبھی نہیں دیکھتا |
+| --- | --- |
+| انسٹال ID، درخواست کے دستخط، سیل کے اندر opaque ورک اسپیس ID | سورس کوڈ، ریپو کا مواد، diffs، وہ PR متن جو پوسٹ نہیں ہو رہا |
+| بوٹ کے طور پر پوسٹ کیا گیا ریویو/تبصرہ متن (صرف میموری میں، کبھی محفوظ یا لاگ نہیں) | ٹکٹس، ٹرانسکرپٹس، ورک اسپیس DB کا مواد |
+| سائن ان کے دوران اکاؤنٹ، 1-ریپو GitHub ٹوکن کے لیے ہدف ریپو | سرور ایپ کے راز، آرام کی حالت میں ریفریش ٹوکنز، Linear کے راز |
+| Slack ٹیم بائنڈنگ، ایونٹ حوالہ جات، سلیش کمانڈ متن، Klipy کوئری | Slack پیغام کا متن (آنے پر ضائع)، پاس ورڈز، پیئرنگ/LLM کلیدیں |
 
-## Connect کیا دیکھتا ہے اور کیا کبھی نہیں دیکھتا
+سائن ان کی عارضی درخواستیں اور nonces **10 منٹ** میں ختم ہو جاتے ہیں (5 غلط کوڈز سائن ان ختم کر دیتے ہیں)؛ 1-ریپو GitHub ٹوکن ≤8 گھنٹے تک رہتے ہیں؛ بوٹ ٹوکن ≤1 گھنٹہ۔
 
-| Connect دیکھتا ہے                                                                                  | Connect کبھی نہیں دیکھتا                                                                 |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| سرور کا install id اور request signatures                                                | source code، repository contents یا diffs                             |
-| وہ متن اور فائل پاتھ جو ریویوز، ریویو تبصرے اور جوابات بوٹ کے طور پر پوسٹ کرتا ہے، صرف میموری میں: کبھی محفوظ یا لاگ نہیں ہوتے | وہ pull request متن جسے پوسٹ کرنے کو نہیں کہا گیا                              |
-| sign-in کے دوران وہ provider account جس نے sign in کیا                                              | tickets، transcripts یا workspace database میں کوئی بھی چیز                              |
-| کون سا workspace کسی credential کا ہے، seal کے اندر ایک opaque id کے طور پر                          | سرور کے اپنے app secrets: وہ کبھی سرور سے باہر نہیں جاتے                |
-| وہ repository جس کے لیے ایک one-repository GitHub token جاری ہوتا ہے                                 | at rest refresh tokens: وہ صرف ان seals کے اندر ہوتے ہیں جو سرور رکھتا ہے                 |
-| سرور سے منسلک Slack team                                                                           | Linear secrets: سرور Linear کا code خود exchange کرتا ہے                                  |
-| GIF search terms، جب وہ Klipy proxy کرتا ہے                                                         | passwords، pairing keys یا model provider keys                                              |
-| Slack event references (team، channel، message id) اور slash-command text                           | Slack message text: Connect اسے پہنچتے ہی drop کر دیتا ہے اور سرور خود Slack سے message پڑھتا ہے |
+- **انسٹال شناخت:** 32-بائٹ `connect_install_key` ہر Connect کے لیے Ed25519 کلید (RFC 9421 دستخط) اخذ کرتی ہے اور 26 حروف کی **انسٹال ID**۔
+- **مشترکہ بوٹ:** ہر سرور ریپو پڑھ اور تبصرہ کر سکتا ہے اور شائع شدہ AI ریویوز پوسٹ کر سکتا ہے (**Ship** کی منظوری دیتا ہے، اہم **Block** پر تبدیلیوں کی درخواست کرتا ہے؛ کبھی PRs پش یا کھولتا نہیں، نہ ہی ایجنٹ کے کھولے ہوئے PRs منظور کرتا ہے)۔ دیگر بوٹ ریویو رائٹس کے لیے `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` درکار ہے۔
+- **آپریشنز:** سرور کا مالک (`connect.{status, configure, test, confirmPins, rotateKey}`)، ورک اسپیس (`workspaceConnect.{status, set, test, confirmPins}`)، صارف (`oauth.{lanes, begin, status, complete, connections, disconnect}`)۔
+- **اسٹیٹس کوڈز:** `hosted_unprovisioned`، `signature`، `rollback`، `unreachable`، `install_blocked`، `pins_changed`، `protocol`۔
 
-Connect تیار کیے گئے sign-ins، nonces اور caches کو زیادہ سے زیادہ 10 منٹ، اور گھنٹہ وار استعمال کے counters کو زیادہ سے زیادہ دو گھنٹے رکھتا ہے۔ ایک فرد کے طور پر جاری ہونے والا one-repository GitHub token اُس sign-in سے سیل شدہ رہتا ہے جس نے اسے مانگا، جب تک وہ ختم نہ ہو (زیادہ سے زیادہ 8 گھنٹے)، تاکہ Connect اسے دوبارہ دے سکے اور disconnect پر منسوخ کر سکے۔ اس کے صرف دیرپا ریکارڈز Slack bindings ہیں (ہر Slack team کس سرور سے منسلک ہے) اور retired install ids، اور، ids کی بجائے digests کے طور پر، وہ سرور اور accounts جنہوں نے sign in کیا۔ errors میں صرف ایک code ہوتا ہے، provider کا response کبھی نہیں۔ logs install ids کو صرف keyed hashes کے طور پر ریکارڈ کرتے ہیں، اور GitHub token کو صرف وہ `hashed_token` جو GitHub کا organization audit log اس کے لیے دکھاتا ہے، تاکہ کوئی organization owner دونوں کو ملا سکے۔
+## Connect سرور ماحول کے متغیرات
 
-## موڈز
+کوئی بھی راز `NAME_FILE` قبول کرتا ہے (≤30 سیکنڈ میں دوبارہ لوڈ ہوتا ہے)؛ **dual** رازوں میں `NAME_PREVIOUS` / `NAME_PREVIOUS_FILE` بھی قبول ہوتے ہیں۔ غلط کنفیگ `78` کے ساتھ باہر نکلتی ہے۔
 
-| Mode     | Setting                          | رویہ                                                                                                              |
-| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Unset    | نیا سرور                        | کوئی lane Connect استعمال نہیں کرتی۔ onboarding سرور owner سے انتخاب کرنے کو کہتا ہے                                 |
-| `hosted` | **Control Center کی ایپس استعمال کریں**    | `https://connect.usectrl.dev`، offline-signed configuration کے ساتھ۔ سرور کی اپنی apps استعمال نہیں ہوتیں                                                |
-| `custom` | **اپنا Connect سرور استعمال کریں**  | HTTPS URL پر Connect (صرف loopback پر `http`)، پہلے استعمال پر trusted ہو جاتا ہے۔ سرور کی اپنی apps استعمال نہیں ہوتیں                                    |
-| `off`    | **اپنی ایپس استعمال کریں**              | کوئی lane Connect استعمال نہیں کرتی۔ صرف اپنی apps لوگوں کو sign in کراتی ہیں                                       |
-
-سرور کے environment یا `.env` میں `CC_CONNECT_URL` انتخاب کو lock کرتا ہے: `hosted`، `off`، یا ایک Connect URL۔ پھر Settings lock دکھاتی ہے اور اسے بدل نہیں سکتی۔
-
-سرور زیادہ سے زیادہ ہر 10 منٹ میں Connect کی configuration پڑھتا ہے، اور ہر call کے لیے زیادہ سے زیادہ 5 سیکنڈ انتظار کرتا ہے۔ جب Connect تک رسائی نہ ہو تو آخری درست configuration استعمال ہوتی رہتی ہے اور Settings اسے stale نشان زد کرتی ہے۔
-
-## ہر workspace کا اپنا انتخاب
-
-**ترتیبات → ورک اسپیس → انٹیگریشنز → Control Center Connect** سرور کے انتخاب کو ایک workspace کے لیے بدل دیتا ہے۔ ہر رکن اسے اور ہر sign-in کہاں چلتا ہے یہ دیکھتا ہے؛ صرف workspace کا ایڈمن اسے بدلتا ہے۔
-
-| انتخاب                          | رویہ                                                                                                                                          |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **اس سرور جیسا**                | ڈیفالٹ۔ workspace وہی چلاتا ہے جو سرور کے مالک نے چنا ہے؛ آپشن اس کا نام دیتا ہے                                                             |
-| **Control Center کی ایپس استعمال کریں** | Control Center کا hosted Connect، چاہے سرور کچھ بھی استعمال کرے                                                                       |
-| **اپنی ایپس استعمال کریں**      | صرف workspace کی اپنی ایپس: اس کی GitHub App، Google client، Linear application، Klipy key اور Slack app۔ جس provider کی اپنی نہ ہو وہ یہاں بند ہے؛ جزوی ایپ setup کی غلطی ہے |
-| **اپنا Connect سرور استعمال کریں** | ایک HTTPS پتے پر Connect جسے workspace نام دیتا ہے۔ نجی یا مقامی نیٹ ورک کے پتے رد ہوتے ہیں                                                |
-
-- **اس سرور جیسا** کے علاوہ کوئی بھی انتخاب ہر فرد کے GitHub اور Linear sign-ins کو workspace کے اپنے ایک slot میں رکھتا ہے، تاکہ وہ سرور بھر کے sign-ins کے ساتھ کبھی مل نہ جائیں
-- تبدیلی سے پہلے پوچھا جاتا ہے: workspace میں سب کو GitHub، Linear اور Google Calendar میں نئی ایپس کے ذریعے دوبارہ sign in کرنا ہوتا ہے
-- workspace کا اپنا Slack app کنکشن ہر انتخاب کے تحت کام کرتا ہے؛ **⁨Slack⁩ میں Control Center شامل کریں** انتخاب کی پیروی کرتا ہے
-- `CC_CONNECT_URL` workspaces کو اپنا Connect رکھنے سے بھی روکتا ہے: وہ سرور کی پیروی کر سکتے ہیں یا اپنی ایپس استعمال کر سکتے ہیں
-- workspace کا اپنا custom Connect صرف اسی workspace کے لیے پہلی بار استعمال پر trusted ہوتا ہے: وہاں **نئی ایپس پر بھروسہ کریں** کبھی سرور یا کسی دوسرے workspace کے بھروسے کو نہیں بدلتا
-
-## انسٹال کی شناخت
-
-| Item             | یہ کیا ہے                                                                                                                      |
-| -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Install key      | سرور کی secrets فائل میں 32-byte seed (`connect_install_key`)، device pairing keys سے الگ                                       |
-| Per-Connect key  | ایک Ed25519 key جو seed اور Connect کے پتے سے اخذ ہوتی ہے۔ Connect کی ہر request اسی سے sign ہوتی ہے (RFC 9421)                    |
-| Install id       | اس public key سے اخذ شدہ 26 characters۔ Settings اور `cc_server connect status` میں دکھائی دیتا ہے                                |
-
-ایک ہی سرور کا ہر Connect پتے کے لیے مختلف install id ہوتا ہے۔ id صرف اس وقت بدلتا ہے جب key rotate ہو۔
-
-## مختوم اسناد
-
-Connect کے ذریعے sign-in ایک **credential seal** واپس دیتا ہے: ایک encrypted blob جسے صرف وہی Connect کھول سکتا ہے جس نے اسے بنایا۔ یہ provider، Connect کے پتے، install id، workspace، provider account، app اور secret generation سے منسلک ہوتا ہے۔
-
-- سرور seal اور وہ install id محفوظ کرتا ہے جس کے لیے یہ seal ہوا۔ access tokens memory میں رہتے ہیں
-- refresh کے لیے سرور seal واپس بھیجتا ہے اور نیا access token اور نیا seal وصول کرتا ہے
-- جس seal کا install id یا Connect پتہ اب مطابقت نہ رکھتا ہو وہ اگلی بار پڑھنے پر حذف ہو جاتا ہے، اور وہ شخص دوبارہ sign in کرتا ہے۔ یہ key rotation کے بعد، کسی دوسرے Connect پر منتقلی کے بعد، یا کسی دوسرے سرور پر بحال شدہ data directory کے بعد ہوتا ہے
-- وہ seal جسے Connect نہیں کھول سکتا `access_denied` کے ساتھ مسترد ہوتا ہے
-
-## GitHub انسٹالز
-
-مشترکہ GitHub App کا installation کسی بھی سرور سے استعمال ہو سکتا ہے۔ Connect کوئی ریکارڈ نہیں رکھتا کہ کون سا سرور اسے استعمال کر سکتا ہے۔
-
-- **ترتیبات → ورک اسپیس → انٹیگریشنز** میں **GitHub ایپ انسٹال کریں** ایپ کا GitHub پر انسٹال صفحہ کھولتا ہے
-- ایک repository کے token کے لیے ضروری ہے کہ app repository کے owner پر انسٹال ہو اور sign in کرنے والے شخص کو اس repository تک رسائی ہو۔ یہ اس شخص کا اپنا token ہے، اس کے role تک محدود، اس سے زیادہ کبھی نہیں
-- ایک organization GitHub پر Control Center کو محدود کرتی ہے: installation ہٹا کر، repositories محدود کر کے، یا شخص کو ہٹا کر
-- جو تنظیم GitHub کی IP allow list نافذ کرتی ہے وہ hosted Connect استعمال نہیں کر سکتی، کیونکہ اس کے پتے مقرر نہیں۔ وہ اس کے بجائے اپنی GitHub App رجسٹر کرتی ہے، اپنے سرورز پر یا اس Connect پر جو وہ چلاتی ہے
-- **منقطع کریں** صرف اسی sign-in کو منسوخ کرتا ہے: Connect اپنا refresh token ایک بار استعمال کرتا ہے اور جو واپس آئے اسے حذف کرتا ہے، اپنا user token اور وہ one-repository tokens حذف کرتا ہے جو اس کے لیے جاری کیے گئے تھے۔ اس کے seal کی کوئی بھی نقل، کہیں بھی رکھی ہو، کام کرنا بند کر دیتی ہے۔ شخص کے دوسرے سرورز اور workspaces پر sign-ins کام کرتے رہتے ہیں۔ Control Center کو کسی GitHub اکاؤنٹ سے مکمل طور پر ہٹانے کے لیے، GitHub میں **ترتیبات → Applications → Authorized GitHub Apps → Revoke** کے تحت اسے منسوخ کریں
-
-### مشترکہ بوٹ
-
-App کے بوٹ (`as: app`) کے طور پر جاری ہونے والے tokens ہر اُس سرور کے لیے GitHub پر ایک ہی بوٹ دکھاتے ہیں جو ایک ہی Connect استعمال کرتا ہے: GitHub ان سرورز میں فرق نہیں کر سکتا۔
-
-- ہر سرور بوٹ سے پڑھنے اور تبصرے کرنے دے سکتا ہے: `read`، `review` اور `comment` (issues اور pull requests پر تبصرے، labels، assignees اور reactions)
-- ہر سرور کے لیے Connect خود بوٹ کے طور پر پوسٹ کرتا ہے: فیصلے کے ساتھ شائع شدہ AI ریویو، اِن لائن ریویو تبصرے، ریویو تھریڈ میں جوابات اور ریویو تبصرے پر 👀 دعویٰ۔ پہلے یہ جانچتا ہے کہ درخواست کرنے والا شخص ریپوزٹری میں پش کر سکتا ہے یا نہیں
-- شائع شدہ AI ریویو **Ship** پر منظور کرتا ہے اور کسی اہم نتیجے کے ساتھ **Block** پر تبدیلیوں کی درخواست کرتا ہے؛ باقی ہر چیز ایک تبصرہ ہے، جو بوٹ کا پہلے کا فیصلہ بھی واپس لے لیتا ہے۔ بوٹ وہ pull request کبھی منظور نہیں کرتا جو کسی ایجنٹ نے کھولی ہو۔ مشترکہ Connect پر منظوری کسی بھی ایسے سرور سے آ سکتی ہے جہاں پش کرنے کی اہلیت رکھنے والا کوئی شخص سائن ان ہو، اس لیے بوٹ کو کسی برانچ کے لازمی ریویورز میں شامل نہ کریں، یا اپنی GitHub ایپ استعمال کریں۔ باقی ہر خودکار منظوری رد کی جاتی ہے
-- بوٹ کے طور پر کوئی اور ریویو تحریر (`bot`، جو pull requests لکھتا ہے)، جیسے ریویور کی درخواست، صرف اُن سرورز کے لیے اجازت یافتہ ہے جنہیں Connect آپریٹر `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` میں فہرست میں ڈالتا ہے۔ ہر دوسرے سرور کو `needs_requester` کا جواب ملتا ہے اور وہ تبدیلی ذمہ دار شخص کے اپنے token پر، اُس کے نام سے کرتا ہے
-- push کرنا، branch بنانا اور pull request کھولنا (`write`) کبھی مشترکہ بوٹ کے طور پر جاری نہیں ہوتے۔ وہ ہمیشہ درخواست کرنے والے کے اپنے sign-in کو استعمال کرتے ہیں
-- اپنی GitHub App رکھنے والا سرور یا ورک اسپیس یہ سب کچھ بوٹ کے طور پر رکھتا ہے، ریویوز سمیت
-
-### تنظیم کے مالکان اور اراکین کو کیا جاننا چاہیے
-
-- جس سرور پر کوئی سائن ان ہو وہ اس شخص کا App user token رکھتا ہے، ایسی کالز کے لیے جو صرف وہی شخص کر سکتا ہے: ہر token زیادہ سے زیادہ 8 گھنٹے، جب تک وہ disconnect نہ کرے تب تک تجدید ہوتی رہتی ہے۔ یہ اس شخص کے طور پر ہر اُس repository پر عمل کر سکتا ہے جہاں مشترکہ App انسٹال ہو اور جہاں وہ رسائی رکھتا ہو۔ Connect کسی retire شدہ یا رد شدہ install کے لیے سرور کو مستقل طور پر کاٹ سکتا ہے، لیکن جو token پہلے دیا جا چکا ہو وہ ختم ہونے تک درست رہتا ہے۔
-- مشترکہ GitHub App کو کسی تنظیم پر انسٹال کرنا ہر Control Center سرور کے لیے رضامندی ہے جہاں کوئی رکن سائن ان ہو، کسی ایک سرور کے لیے نہیں
-- ہوسٹڈ Connect اپنی seal کلید اور مشترکہ GitHub ایپ کی نجی کلید ماحول کے ویری ایبلز میں رکھتا ہے، کسی ایسے key vault میں نہیں جو صرف دستخط یا ڈی کرپٹ کرتا ہو
-- جو تنظیم اپنی حد چاہتی ہے وہ اپنی GitHub App رجسٹر کرتی ہے اور اپنا Connect چلاتی ہے ([Connect سرور چلائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/connect-سرور-چلائیں/))، یا اپنے سرورز پر App کنفیگر کرتی ہے
-
-## Configuration پر اعتماد
-
-| Connect | سرور اپنی configuration پر کیسے اعتماد کرتا ہے                                                                                                                                                                                                                          |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Hosted  | build میں compile شدہ keys کے خلاف Ed25519 signature verify کرتا ہے۔ اس سے کم epoch کو مسترد کرتا ہے جو اس نے سب سے زیادہ دیکھا (`rollback`)                                                                                                                 |
-| Custom  | پہلے استعمال پر GitHub app id اور client id، Google اور Linear client ids، اور Slack app اور client ids کو pin کرتا ہے۔ تبدیلی Connect sign-ins کو روک دیتی ہے (`pins_changed`) جب تک سرور owner **نئی ایپس پر بھروسہ کریں** نہ دبائے                                              |
-
-## عملیات
-
-سرور کی Connect settings صرف سرور owner کے لیے ہیں۔
-
-| Operation             | کیا کرتا ہے                                                                                    |
-| --------------------- | -------------------------------------------------------------------------------------- |
-| `connect.status`      | Mode، URL، lock، install id، health، configuration epoch، اور ہر lane کا source                   |
-| `connect.configure`   | `hosted`، `custom` (`url` کے ساتھ) یا `off` سیٹ کرتا ہے                                       |
-| `connect.test`        | configuration دوبارہ fetch کرتا ہے اور health رپورٹ کرتا ہے                                    |
-| `connect.confirmPins` | custom Connect کے تبدیل شدہ identifiers قبول کرتا ہے                                            |
-| `connect.rotateKey`   | نیا install key اور نیا install id بناتا ہے (`force` اسے بدل دیتا ہے، حتیٰ کہ جب کوئی Connect پرانی کلید ختم نہ کر سکا ہو)؛ دیکھیں [install key بدلنا](#install-key-rotate-کرنا)            |
-
-ایک workspace کے اپنے انتخاب کی اپنی operations ہیں، ہر ایک workspace کا نام لیتا ہے:
-
-| Operation                      | کون                | کیا کرتا ہے                                                                         |
-| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
-| `workspaceConnect.status`      | کوئی بھی رکن       | انتخاب، وہ کیا بنتا ہے، health اور ہر provider کا source۔ Install id اور زیرِ التوا pins صرف ایڈمنز کے لیے |
-| `workspaceConnect.set`         | workspace ایڈمن    | `inherit`، `hosted`، `custom` (`url` کے ساتھ) یا `own` سیٹ کرتا ہے                  |
-| `workspaceConnect.test`        | workspace ایڈمن    | workspace کی Connect configuration دوبارہ fetch کرتا ہے اور health رپورٹ کرتا ہے   |
-| `workspaceConnect.confirmPins` | workspace ایڈمن    | workspace کے custom Connect کے تبدیل شدہ identifiers قبول کرتا ہے                   |
-
-sign-ins خود `oauth.lanes`، `oauth.begin`، `oauth.status`، `oauth.complete`، `oauth.connections` اور `oauth.disconnect` استعمال کرتے ہیں۔ شخص ہمیشہ وہی caller ہوتا ہے جو sign in ہے۔
-
-## Connect کے ذریعے sign-in
-
-1. سرور Connect سے lane شروع کرنے کو کہتا ہے اور provider کا authorize URL وصول کرتا ہے، جسے وہ دکھانے سے پہلے جانچتا ہے۔ GitHub ہمیشہ اپنا account picker دکھاتا ہے
-2. شخص browser میں منظوری دیتا ہے۔ provider شخص کو Connect پر واپس بھیجتا ہے
-3. Connect دکھاتا ہے کہ سائن ان شروع کرنے والا سرور شخص کے طور پر کیا کر سکے گا، اور کتنی دیر کے لیے، اور شخص سے جاری رکھنے کو تبھی کہتا ہے جب اُس نے سائن ان خود شروع کیا ہو۔ یہ بھی بتاتا ہے کہ براؤزر اُس نیٹ ورک سے مختلف نیٹ ورک پر ہے یا نہیں جہاں سے سائن ان شروع ہوا تھا۔ **منسوخ** سائن ان ختم کرتا ہے: provider کا code کبھی استعمال نہیں ہوتا۔
-4. **جاری رکھیں** کے بعد Connect ایک 8-character code اور ایک `control-center://oauth-done` link دکھاتا ہے۔ جس کے پاس code پہنچے اسے ابھی منظور کی گئی رسائی مل جاتی ہے، اس لیے یہ صرف اُسی جگہ جانا چاہیے جہاں سائن ان شروع ہوا
-5. شخص code کو app میں ٹائپ کرتا ہے، یا link پر جاتا ہے۔ سرور code اور request کے اپنے ثبوت کے ساتھ sign-in claim کرتا ہے
-
-سائن ان 10 منٹ میں ختم ہو جاتا ہے۔ پانچ غلط codes اسے ختم کر دیتے ہیں۔ وہ link جو یہ ایپ شروع نہیں کرتی **یہ سائن اِن یہاں سے شروع نہیں ہوا** کے ساتھ رد ہوتا ہے۔ Connect کی [حدوں](#configuration-logs-اور-حدیں) میں سے کسی ایک سے آگے کی کال `rate_limited` کے ساتھ رد ہوتی ہے، اور سرور بعد میں دوبارہ کوشش کرتا ہے، بغیر کسی کو سائن آؤٹ کیے۔ شخص کی حد سے آگے کا سائن ان GitHub پر واپس لے لیا جاتا ہے اور رد ہو جاتا ہے۔
-
-## Install key rotate کرنا
-
-سرور کی سیکرٹس فائل لیک ہونے کا امکان ہو تو اسے بدلیں۔ یہ صرف سرور کا مالک کر سکتا ہے، اور صرف ایپ میں:
-
-1. **ترتیبات → سرور → سنگل سائن آن** کھولیں اور **Control Center Connect** کارڈ پر **کلید بدلیں** دبائیں، پھر تصدیق کریں
-2. اگر **Connect پرانی کلید ختم نہیں کر سکا** ظاہر ہو، تو ایک بار دوبارہ کوشش کریں جب Connect قابلِ رسائی ہو، یا **پھر بھی بدلیں** دبائیں
-3. اپنے حسبِ ضرورت Connect کے ساتھ، اس کے آپریٹر کو allowlist کے لیے نیا **انسٹال آئی ڈی** بھیجیں
-
-کلید بدلتے وقت:
-
-- ہر lane سے سب کو sign out کر دیتا ہے جو اس Connect کے ذریعے چلتی ہے۔ ہر Connect سرور کے لیے جس کے ساتھ پرانی کلید استعمال ہوئی تھی، سرور وہاں سے رکھے ہوئے GitHub اور Slack sign-ins منسوخ کرتا ہے (Google sign-in کے پاس منسوخ کرنے کو کچھ نہیں ہوتا اور وہ خود ختم ہو جاتا ہے)
-- ان میں سے ہر Connect سرور پر پرانا install id retire کرتا ہے، پرانی کلید سے دستخط شدہ اور اُس ایک credential seal سے ثابت شدہ جو سرور اس Connect سے رکھتا ہے۔ اس کے بعد Connect پرانی کلید والی ہر درخواست رد کرتا ہے، اس لیے اس سرور سے لیا گیا seal یا پرانی کلید کی نقل بے کار ہے، اور پرانے id سے منسلک Slack workspaces آزاد ہو جاتے ہیں تاکہ دوبارہ جڑ سکیں۔ جو tokens پہلے ہی جاری ہو چکے ہیں وہ ختم ہونے تک درست رہتے ہیں (بوٹ token کے لیے ایک گھنٹہ، کسی شخص کے لیے آٹھ گھنٹے)۔ جس Connect سرور کا کوئی seal اس کے پاس نہ ہو، اسے retire کرنے کو کچھ نہیں ہوتا اور وہ چھوڑ دیا جاتا ہے
-- پھر سرور کو نئی install key اور نیا install id دیتا ہے
-- اگر کوئی Connect سرور تک نہ پہنچے، یا پرانا id retire کرنے سے انکار کرے، تو کلید بدلنے سے پہلے رک جاتا ہے۔ **پھر بھی بدلیں** کلید ہر حال میں بدل دیتا ہے؛ تب پرانا install id اس Connect پر اپنے tokens ختم ہونے تک قابلِ استعمال رہتا ہے، GitHub کے لیے زیادہ سے زیادہ 8 گھنٹے
-- سرور کی اپنی apps کے ذریعے sign-ins کو اپنی حالت پر چھوڑ دیتا ہے
-
-## اسٹیٹس کوڈز
-
-| Code                   | مطلب                                                                 |
-| ---------------------- | -------------------------------------------------------------------- |
-| `hosted_unprovisioned` | اس build میں hosted configuration key نہیں ہے                        |
-| `signature`            | hosted configuration اپنی signature check میں ناکام ہوئی             |
-| `rollback`             | Connect نے وہ configuration پیش کی جو سرور پہلے دیکھ چکا تھا اس سے پرانی ہے |
-| `unreachable`          | سرور Connect تک نہیں پہنچ سکتا                                         |
-| `install_blocked`      | Connect یہ install id allow نہیں کرتا، یا یہ retire ہو چکا ہے                                  |
-| `pins_changed`         | custom Connect نے مختلف app identifiers کا اعلان کیا                    |
-| `protocol`             | Connect نے ایسے format میں جواب دیا جسے یہ سرور نہیں سمجھتا               |
-
-## Connect سرور کی ترتیب
-
-وہ Connect جو آپ چلاتے ہیں ([Connect سرور چلائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/connect-سرور-چلائیں/)) اپنی ہر ترتیب ایک ماحولیاتی متغیر سے لیتا ہے۔ کوئی بھی راز اس کے بجائے ایک mounted فائل سے آ سکتا ہے: `NAME` کی جگہ `NAME_FILE` مقرر کریں (دونوں مقرر کرنے سے انکار کیا جاتا ہے)۔ Connect فائل کو زیادہ سے زیادہ ہر 30 سیکنڈ بعد دوبارہ پڑھتا ہے اور آخری درست قدر رکھتا ہے۔ **دوہرا** نشان زدہ رازوں کے لیے کلید بدلنے کے دوران `NAME_PREVIOUS` (یا `NAME_PREVIOUS_FILE`) بھی قبول ہوتا ہے۔
-
-Connect اس وقت شروع ہونے سے انکار کرتا ہے (exit code `78`) جب اس کی ترتیب کھلی، غیر محفوظ یا ادھوری ہو، اور بتاتا ہے کہ کون سا متغیر غلط ہے۔ جس فراہم کنندہ کے متغیرات نامکمل ہوں وہ اپنی ترتیب سے نکال دیا جاتا ہے اور `provider_unavailable` کا جواب دیتا ہے۔
-
-### پتہ اور رسائی
-
-| Variable                        | Default   | مطلب                                                                                                                             |
-| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECT_PUBLIC_URL`            | لازمی     | معیاری عوامی URL۔ HTTPS، یا loopback پر `http`۔ راستہ mount کی نشاندہی کرتا ہے۔ کوئی query یا fragment نہیں                       |
-| `CONNECT_ALLOWED_INSTALLS` | لازمی | کاما سے الگ کیے گئے انسٹال آئی ڈیز۔ `*` صرف دستخط شدہ ترتیب کے ساتھ قبول ہے |
-| `CONNECT_DENY_INSTALLS`         |           | وہ install ids جو اجازت ہونے کے باوجود مسترد ہوں                                                                                 |
-| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | عددی GitHub owner ids۔ مقرر ہونے پر repository tokens صرف انہی owners کی repositories کے لیے جاری ہوتے ہیں۔ یہ کسی کے sign in کو محدود نہیں کرتا: اس Connect کے استعمال کی اجازت والا شخص پھر بھی اپنا App user token وصول کرتا ہے۔ صرف ایک organization کی خدمت کے لیے، App کو اسی تک نجی رکھیں |
-| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |  | وہ انسٹال آئی ڈیز جن میں ایپ کا بوٹ شائع شدہ AI ریویو، ریویو تبصروں اور جوابات کے علاوہ ریویو کی دوسری تحریریں کر سکتا ہے۔ پہلے سے طے شدہ طور پر خالی؛ `*` سے انکار کیا جاتا ہے، اور ہر آئی ڈی کا بھی اجازت یافتہ ہونا لازمی ہے |
-| `CONNECT_HOST`، `CONNECT_PORT`  | `0.0.0.0`، `8790` | bind پتہ اور port                                                                                                                 |
-| `CONNECT_TRUST_PROXY`           | `0`       | `X-Forwarded-For` میں قابلِ اعتماد proxy hops (0 تا 8)۔ صرف فی پتہ حدوں، sign-in page کے نیٹ ورک اشارے اور لاگ شدہ پتے کے لیے استعمال ہوتا ہے۔ proxy کے پیچھے `0` ہر کلائنٹ کو proxy شمار کرتا ہے، اور log ایک بار یہ بتاتا ہے |
-
-### فراہم کنندہ کی لینیں
-
-| Variable                        | Default   | مطلب                                                                                                                             |
-| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| `CONNECT_GITHUB_APP_ID`، `CONNECT_GITHUB_APP_SLUG`، `CONNECT_GITHUB_CLIENT_ID` |         | GitHub App                                                                  |
-| `CONNECT_GITHUB_CLIENT_SECRET`                                              |         | secret، dual                                                                |
-| `CONNECT_GITHUB_APP_PRIVATE_KEY`                                            |         | Secret۔ App کی private key (PEM)                                            |
-| `CONNECT_GOOGLE_CLIENT_ID`، `CONNECT_GOOGLE_CLIENT_SECRET`                  |         | Google client۔ secret dual ہے                                               |
-| `CONNECT_LINEAR_CLIENT_ID`                                                  |         | Linear application۔ کوئی secret نہیں                                        |
-| `CONNECT_SLACK_APP_ID`، `CONNECT_SLACK_CLIENT_ID`                           |         | Slack app                                                                   |
-| `CONNECT_SLACK_CLIENT_SECRET`، `CONNECT_SLACK_SIGNING_SECRET`               |         | secrets، dual                                                               |
-| `CONNECT_KLIPY_APP_KEY`                                                     |         | Klipy GIF search key۔ secret، dual                                          |
-| `CONNECT_KLIPY_MODE`                                                        | `proxy` | `proxy` key کو Connect میں رکھتا ہے؛ `key` اسے سرورز کو دیتا ہے            |
-| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`     | GitHub، Google اور Slack: وہ generation جو نئی seals میں درج ہوتی ہے         |
-| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`     | GitHub، Google اور Slack: پرانی seals کو دوبارہ sign in کرنا ہوگا            |
-| `CONNECT_<LANE>_ACCEPTS_NEW` | `true` | GitHub، Google، Linear اور Slack: `false` نئے سائن ان روکتا ہے جبکہ موجودہ سائن ان ریفریش ہوتے رہتے ہیں |
-
-### seals، state اور storage
-
-| Variable                        | Default   | مطلب                                                                                                                             |
-| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` یا `gcp-kms`                                                                                       |
-| `CONNECT_SEAL_KEYS`                                       |                            | secret، `local` کے لیے لازمی۔ کاما سے جدا `kid:key` entries، نئی سب سے پہلے؛ پرانی entries اب بھی decrypt ہوتی ہیں |
-| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`، `gcp-kms` کے لیے لازمی                                    |
-| `CONNECT_STATE`                                           | `memory`                   | ایک instance کے لیے `memory`، کئی کے لیے `redis`۔ ایک پُر memory store نئے sign-ins اور درخواستوں کو مسترد کرتا ہے، بجائے اس کے کہ کوئی زندہ entry بھول جائے |
-| `CONNECT_REDIS_URL`                                       |                            | secret۔ `redis://` یا `rediss://`۔ Redis 6.2 یا بعد کا، `maxmemory-policy noeviction` کے ساتھ، دونوں startup پر جانچے جاتے ہیں |
-| `CONNECT_REDIS_CA_FILE`                                   |                            | `rediss://` کے لیے CA bundle                                                                               |
-| `CONNECT_BINDINGS`                                        | `file`                     | Slack team bindings کہاں رہتے ہیں: `file` یا `firestore`                                          |
-| `CONNECT_DATA_DIR`                                        | `data` (image میں `/data`) | `bindings.json` اور `sightings.txt` رکھتا ہے۔ ایک Connect اسے لاک کرتا ہے: اسی directory پر دوسرا Connect شروع نہیں ہوتا |
-| `CONNECT_FIRESTORE_PROJECT`، `CONNECT_FIRESTORE_DATABASE` | `(default)` database       | `CONNECT_BINDINGS=firestore` کے لیے۔ جب Firestore جواب نہ دے تو Connect شروع نہیں ہوتا |
-
-### configuration، logs اور حدیں
-
-| Variable                        | Default   | مطلب                                                                                                                             |
-| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| `CONNECT_SIGNED_CONFIG_FILE` |  | آف لائن دستخط شدہ ترتیب، جیسی ہے ویسی پیش کی جاتی ہے اور ہر 30 سیکنڈ بعد دوبارہ پڑھی جاتی ہے۔ Control Center کے ہوسٹڈ Connect میں استعمال ہوتی ہے |
-| `CONNECT_SIGNED_CONFIG` |  | وہی دستخط شدہ ترتیب اندرونی طور پر، شروع ہونے پر ایک بار پڑھی جاتی ہے۔ دونوں مقرر کرنے سے انکار کیا جاتا ہے |
-| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | وہ keys جن کے خلاف signed configuration verify ہو                                                    |
-| `CONNECT_CONFIG_EPOCH`                  | `1`                | وہ epoch جو ایک self-hosted Connect کی configuration تیار کرتا ہے                                    |
-| `CONNECT_LOG_HMAC_KEY`                  | ہر process کے لیے random | secret۔ اسے سیٹ کریں تاکہ install ids کی جگہ استعمال ہونے والے tags restarts اور instances کے درمیان مستحکم رہیں |
-| `CONNECT_SENTRY_DSN`                    |                    | secret۔ ایک https Sentry DSN جس پر error lines اور security signals رپورٹ ہوتی ہیں: error type، stack frames، route اور request id، کبھی message، body یا header نہیں |
-| `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Sentry environment |
-| `CONNECT_LOG_PUSH_URL` | | ایک `https` پتہ جس پر ہر log line بیچوں (batches) میں بھی پوسٹ ہوتی ہے۔ سادہ `http` صرف loopback یا `.internal` host پر |
-| `CONNECT_LOG_PUSH_AUTHORIZATION` | | secret۔ ہر batch کے ساتھ بھیجا جانے والا `Authorization` header، جیسے `Basic …` یا `Bearer …` |
-| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` ہر batch کے لیے ایک array پوسٹ کرتا ہے، `ndjson` ہر log line کے لیے ایک line |
-| `CONNECT_VERSION`، `CONNECT_IMAGE_DIGEST` |                  | `/v1/version` کے ذریعے رپورٹ ہوتے ہیں                                                                |
-| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | فی install درخواستیں                                                                                 |
-| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | فی پتہ درخواستیں (IPv6 پتہ فی /64 شمار ہوتا ہے)                                                      |
-| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | پورے instance کے لیے درخواستیں                                                                      |
-| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600`              | فی پتہ Slack event اور command deliveries، باقی درخواستوں سے الگ شمار ہوتی ہیں |
-| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100`          | پورے instance کے لیے Slack event اور command deliveries |
-| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | فی team Slack events                                                                                 |
-| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | فی install GIF searches                                                                              |
-| `CONNECT_RATE_KLIPY_IP_PER_MINUTE`      | `240`              | فی پتہ GIF searches، تمام servers میں |
-| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60`               | فی پتہ شروع کیے گئے sign-ins |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30`         | فی GitHub account، ایک server پر، جاری کیے گئے GitHub tokens (sign-ins، refreshes، repository tokens) |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × اوپر کی قدر (`120`) | وہی، ہر GitHub account کے لیے تمام servers پر |
-| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600`             | فی پتہ جاری کیے گئے GitHub tokens |
-| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500`      | پوری ایپ کے لیے نئے GitHub sign-ins |
-| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120`     | فی server bot tokens |
-| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240`     | فی مانگنے والا GitHub account، تمام servers پر bot tokens |
-| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000`          | پوری ایپ کے لیے bot tokens |
-| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500`        | پوری ایپ کے لیے refreshes اور repository tokens۔ نئے sign-ins کی اپنی حد اوپر ہے |
-| `CONNECT_GITHUB_TOKEN_CAP_WARN`         | `10`               | live repository tokens جو ایک GitHub account رکھ سکتا ہے، اس سے پہلے کہ Connect warning لاگ کرے |
-| `CONNECT_RATE_RETIRE_IP_PER_HOUR`       | `10`               | فی پتہ retire کیے گئے install ids (IPv6 کے لیے فی /48) |
-
-ہر انسٹال، ہر پتے اور ہر انسٹینس کی درخواست کی حدیں ہر انسٹینس کے حساب سے شمار ہوتی ہیں؛ باقی حدیں state store کے ذریعے مشترک ہوتی ہیں۔
-
-### ہیلتھ اینڈ پوائنٹس
-
-| راستہ | جواب |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `/healthz` | پروسیس جواب دیتا ہے۔ امیج کا ہیلتھ چیک (`cc-connect --healthcheck`) اسے جانچتا ہے |
-| `/readyz` | state اور binding stores جواب دیتے ہیں، اور Redis، اگر استعمال ہو، اب بھی `maxmemory-policy noeviction` کے ساتھ چلتا ہے |
-| `/v1/version` | پروٹوکول، ورژن اور امیج ڈائجسٹ |
-
-### سیکیورٹی لاگ ایونٹس
-
-| ایونٹ | سطح | مطلب |
-| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
-| `security.refusals` | خرابی | ایک ہی قسم کا انکار بار بار ہوا۔ ایسا بلاک یا ریٹائر شدہ سرور جو اب بھی کال کرے، یا غلط کنفرم کوڈز سے ضائع ہونے والا سائن ان، فوراً شمار ہوتے ہیں؛ خراب دستخط، replays اور ایک یکدم اضافے کے بعد ختم شدہ حدیں |
-| `security.install_first_seen` | انتباہ | ایک سرور نے کسی کو پہلی بار سائن ان کیا |
-| `security.account_new_install` | خرابی | ایک اکاؤنٹ جو ایک سرور پر پہلے سے سائن ان تھا، دوسرے پر سائن ان ہوا: کسی شخص کو کسی اجنبی کے سرور کی منظوری دینے پر دھوکا دیا گیا، یا کسی شخص کے پاس دو سرور ہیں |
-| `security.sightings_unrecorded` | انتباہ، خرابی | پہلا سائن ان ریکارڈ نہیں ہو سکا (store ناکام ہوا، یا 200,000 digests رکھتا ہے)۔ سائن ان پھر بھی ہو گیا |
-| `oauth.done_refused` | انتباہ | رضامندی کے صفحے کا جواب مسترد ہوا۔ وجہ `origin` یا `no_origin` کا مطلب ہے کہ proxy نے `Origin` یا `Sec-Fetch-Site` ہٹا دیا، یا `CONNECT_PUBLIC_URL` وہ پتہ نہیں جو براؤزر استعمال کرتے ہیں |
-
-نئے اور معلوم کو الگ کرنے کے لیے، Connect `sightings.txt` میں install ids اور account ids کے digests رکھتا ہے، خود ids کبھی نہیں۔
+- **پتہ اور رسائی:** `CONNECT_PUBLIC_URL` *(لازمی)*، `CONNECT_ALLOWED_INSTALLS` *(لازمی)*، `CONNECT_DENY_INSTALLS`، `CONNECT_GITHUB_ALLOWED_OWNERS`، `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`، `CONNECT_HOST` (`0.0.0.0`)، `CONNECT_PORT` (`8790`)، `CONNECT_TRUST_PROXY` (`0`–`8`)۔
+- **فراہم کنندہ لینز:** `CONNECT_GITHUB_{APP_ID, APP_SLUG, CLIENT_ID, CLIENT_SECRET*, APP_PRIVATE_KEY}`، `CONNECT_GOOGLE_{CLIENT_ID, CLIENT_SECRET*}`، `CONNECT_LINEAR_CLIENT_ID`، `CONNECT_SLACK_{APP_ID, CLIENT_ID, CLIENT_SECRET*, SIGNING_SECRET*}`، `CONNECT_KLIPY_{APP_KEY*, MODE=proxy|key}`، `CONNECT_<LANE>_{SECRET_GENERATION, MIN_SEAL_GENERATION, ACCEPTS_NEW}`۔ *(`*` = دوہرا راز۔)*
+- **سیلز اور حالت:** `CONNECT_SEAL_BACKEND` (`local`\|`gcp-kms`)، `CONNECT_SEAL_KEYS`، `CONNECT_KMS_KEY`، `CONNECT_STATE` (`memory`\|`redis`)، `CONNECT_REDIS_URL`، `CONNECT_REDIS_CA_FILE`، `CONNECT_BINDINGS` (`file`\|`firestore`)، `CONNECT_DATA_DIR` (`/data`)، `CONNECT_FIRESTORE_{PROJECT, DATABASE}`۔
+- **کنفیگ، لاگز اور حدیں:** `CONNECT_SIGNED_CONFIG[_FILE]`, `CONNECT_CONFIG_PUBLIC_KEYS`, `CONNECT_CONFIG_EPOCH` (`1`), `CONNECT_LOG_HMAC_KEY`, `CONNECT_SENTRY_{DSN, ENVIRONMENT}`, `CONNECT_LOG_PUSH_{URL, AUTHORIZATION, FORMAT=json|ndjson}`, `CONNECT_{VERSION, IMAGE_DIGEST}` اور `CONNECT_RATE_*` حدیں (پہلے سے طے شدہ: فی انسٹال `600/m`، فی IP `300/m`، عالمی `500/s`، Slack hook `600/m` IP / `100/s` عالمی / `600/m` ٹیم، Klipy `120/m` انسٹال / `240/m` IP، لاگ ان `60/10m` IP، GitHub tokens `30/h` اکاؤنٹ-انسٹال / `120/h` اکاؤنٹ / `600/h` IP / `500/h` ایکسچینج / `1500/h` اوپری حد، بوٹ ٹوکن جاری کرنا `120/h` انسٹال / `240/h` اکاؤنٹ / `3000/h` اوپری حد، ریٹائر `10/h` IP)۔
+- **صحت کے اینڈ پوائنٹس:** `/healthz`, `/readyz`, `/v1/version`۔
+- **سیکیورٹی لاگ ایونٹس:** `security.refusals`, `security.install_first_seen`, `security.account_new_install`, `security.sightings_unrecorded`, `oauth.done_refused`۔
 
 ## مزید دیکھیں
 
-- [Connect سرور چلائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/connect-سرور-چلائیں/)
-- [GitHub App بنائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/github-app/)
-- [`cc_server` CLI](/ur-PK/ہدایت-نامہ/حوالہ/cc-server-cli/)
+- [Control Center Connect ہوسٹ کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/connect-سرور-چلائیں/)
+- [GitHub، GitLab اور Bitbucket](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/کوڈ-ہوسٹ-جوڑیں/)
+- [`cc_server` CLI اور بیک اپ کا حوالہ](/ur-PK/ہدایت-نامہ/حوالہ/cc-server-cli/)

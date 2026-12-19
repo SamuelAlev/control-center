@@ -1,79 +1,48 @@
 ---
 title: Bygg din första pipeline
-description: Skapa en pipeline, ge den ett rum och ett agentsteg, och starta en körning.
+description: Skapa en enkel pipeline med två steg, spara den och kör den manuellt.
 slug: sv-SE/handbok/guider/forsta-pipeline
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Det här bygger du
+import { Steps } from '@astrojs/starlight/components';
 
-När du är klar med den här guiden har du:
+**Vad du bygger:** ett sparat arbetsflöde som öppnar en konversation i ditt repositorium och kör en kontroll av kodkvalitet med en agent varje gång du startar det.
 
-- En sparad pipeline som öppnar ett samtal i ett av dina arkiv och skickar in en agent i det
-- En slutförd körning, med agentens arbete synligt steg för steg
+**Förkunskaper:** [Starta din första agent](/sv-SE/handbok/guider/forsta-agent/) slutförd, med en konfigurerad agent och ett registrerat repositorium.
 
-Förkunskaper: [Starta din första agent](/sv-SE/handbok/guider/forsta-agent/) slutförd, så att du har en agent med en adapter och en modell, och ett arkiv kopplat till arbetsytan.
+<Steps>
 
-## Steg 1: Skapa en pipeline
+1. **Skapa pipelinen**
 
-1. Gå till **Inställningar → Arbetsyta → Pipelines**
-2. Klicka på **Ny pipeline**
-3. Tryck på **Byt namn** (pennan bredvid titeln) och ge den namnet `code_quality_check`
+   Gå till **Inställningar → Arbetsyta → Pipelines**, klicka på **Ny pipeline**, klicka på pennan (**Byt namn**) och ge den namnet `code_quality_check`.
 
-**Kontrollpunkt.** Canvasen innehåller en utlösare **Manuell körning**. Den är redan aktiverad, så pipelinen kan startas för hand.
+   Canvasen startar med en utlösare **Manuell körning** som redan är aktiverad.
 
-## Steg 2: Öppna ett samtal
+2. **Lägg till steget Öppna konversation**
 
-Agentsteg fungerar i ett rum som körningen öppnar först.
+   Dra **Öppna samtal** från **Nodbibliotek** till canvasen och koppla utgången från **Manuell körning** till den. Markera noden, välj ditt repositorium under **Arkiv att klona** och ange dess standardgren (till exempel `main`) i **Gren (standard)**.
 
-1. Dra **Öppna samtal** från **Nodbibliotek** till canvasen
-2. Dra från utgångsporten på högra kanten av **Manuell körning** till den nya noden
-3. Markera **Öppna samtal** och välj under **Arkiv att klona** ditt arkiv, och skriv in dess standardgren, till exempel `main`, i **Gren (standard)**
+3. **Lägg till steget Anpassad prompt**
 
-**Kontrollpunkt.** En tråd går från **Manuell körning** till **Öppna samtal**.
+   Dra **Anpassad prompt** till canvasen och koppla **Öppna samtal** till den. Markera noden och ange:
+   - **Agent:** din agent från föregående guide
+   - **Promptmall:** `Review the code in this repository for quality issues. List what you find.`
 
-## Steg 3: Lägg till agentsteget
+4. **Spara**
 
-1. Dra **Anpassad prompt** till canvasen
-2. Dra från utgångsporten på **Öppna samtal** till den
-3. Markera **Anpassad prompt** och ange:
-   - **Agent**: din agent från föregående guide
-   - **Promptmall**: ”Granska koden i det här arkivet efter kvalitetsproblem. Lista vad du hittar.”
+   Klicka på **Spara** i sidhuvudet. Etiketten **Osparade ändringar** försvinner.
 
-**Kontrollpunkt.** Fältet **Yta** på noden visar **Öppnat av Öppna samtal**.
+5. **Kör och följ**
 
-## Steg 4: Spara
+   Klicka på **Pipelines** i sidofältet, klicka på **Kör pipeline**, välj `code_quality_check` och klicka på **Kör pipeline** i formuläret.
 
-Tryck på **Spara** i redigerarens sidhuvud.
+   Klicka på steget **Anpassad prompt** i körningsgrafen för att följa **Agentaktivitet** i realtid och läsa den slutliga **Utdata** när den är klar.
 
-**Kontrollpunkt.** Texten **Osparade ändringar** försvinner.
-
-## Steg 5: Kör den
-
-1. Klicka på **Pipelines** i sidofältet
-2. Klicka på **Kör pipeline** i sidhuvudet
-3. Välj `code_quality_check` i vänsterlisten
-4. Klicka på **Kör pipeline** i formuläret – din pipeline deklarerar inga indata, så det finns inget att fylla i
-
-**Kontrollpunkt.** En toast bekräftar att körningen startade och Control Center öppnar körningens detaljsida.
-
-## Steg 6: Övervaka agenten
-
-Klicka på steget **Anpassad prompt** i grafen för att öppna dess panel:
-
-- **Agentaktivitet** visar agentens körning, med ett liveflöde över vad den läser och skriver
-- **Utdata** innehåller det den skickade in när den är klar
-
-**Kontrollpunkt.** Varje steg visas som slutfört och stegets utdata innehåller agentens granskning.
+</Steps>
 
 ## Sammanfattning
 
-Du skapade en pipeline, gav den ett rum i ditt arkiv, lade till ett agentsteg, sparade den, startade en körning och såg agenten arbeta.
+Du byggde, sparade och körde ett arbetsflöde som går att upprepa. Större pipelines lägger till grenar, parallella steg, loopar och mänskliga godkännandeportar, som alla följer samma mönster med steg och kopplingar.
 
-Pipelines blir mycket större än så här – villkorade routrar, parallella grenar, join-noder, for-each-utspridning, mänskliga grindar – men formen ändras aldrig: steg i en DAG som skickar vidare tillstånd.
-
-**Nästa:** [Koppla Slack till din arbetsyta](/sv-SE/handbok/guider/forsta-chattbrygga/), den sista guiden i serien.
-
-- [Ställ in pipelinetriggers](/sv-SE/handbok/how-to-guider/pipelinetriggers/) för att starta pipelines från händelser eller ett schema
-- [Pipelines och automatisering](/sv-SE/handbok/koncept/pipelines/) för modellen bakom
-- [Pipeline-stegtyper](/sv-SE/handbok/referens/pipeline-steg/) för varje stegtyp
+**Nästa:** utforska [Steg-för-steg-guider](/sv-SE/handbok/how-to-guider/) för vardagliga uppgifter, eller läs [Pipelines och utlösare](/sv-SE/handbok/how-to-guider/skapa-pipeline/) för att köra pipelines automatiskt enligt scheman och händelser.

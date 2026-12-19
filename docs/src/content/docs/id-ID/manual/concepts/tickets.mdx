@@ -1,60 +1,50 @@
 ---
-title: Tiket dan delegasi
-description: Mengapa tiket melacak pekerjaan tanpa mengirimkannya, bagaimana delegasi dijaga, dan apa yang dicakup cermin penyedia serta apa yang tidak.
+title: Tiket, pipeline, dan orkestrasi
+description: Bagaimana pekerjaan mengalir dari tiket tunggal dan delegasi agen yang terjaga ke pipeline DAG yang dapat diulang dan orkestrasi seluruh tim yang disetujui.
 slug: id-ID/panduan-pengguna/konsep/tiket
-sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
+sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
 ---
 
-Tiket adalah unit pekerjaan yang dilacak Control Center: sebuah judul, isi, status, pemilik, dan posisi dalam sebuah pohon. Tiket bukan objek yang dieksekusi agen. Pekerjaan agen hidup di percakapan, dan keluaran terstruktur sebuah run berada di log run.
+Control Center menawarkan tiga cara untuk mengatur pekerjaan, bergantung pada seberapa jelas langkahnya:
 
-## Penugasan mencatat kepemilikan; tidak mengirim apa pun
+| Jika Anda ingin…                                     | Gunakan                                                       |
+| --- | --- |
+| Lacak satu tugas atau serahkan ke satu agen | **Tiket** (dan pesan di sebuah space) |
+| Jalankan proses yang sudah Anda kenal, dengan cara yang sama setiap kali | **Pipeline** |
+| Nyatakan tujuan besar dan biarkan tim mengusulkan rencananya | **Orkestrasi** |
 
-Menugaskan tiket kepada agen menuliskan siapa pemiliknya dan menerbitkan **Tiket ditugaskan** sebagai [peristiwa domain](/id-ID/panduan-pengguna/referensi/peristiwa-domain/#tiket). Itu tidak memulai run apa pun. Jika Anda ingin agen tertentu mengerjakan sebuah tiket, Anda memintanya di percakapan, atau langkah pipeline mengirimkannya, atau agen lain mendelegasikannya kepadanya.
+## Tiket dan delegasi
 
-Dua hal bereaksi terhadap penugasan. Tiket yang ditugaskan kepada sebuah **tim** membangunkan pemimpin tim dengan daftar anggotanya, sehingga pemimpin dapat menyerahkan pekerjaan kepada anggota. Dan setiap pipeline dengan pemicu **Tiket ditugaskan** akan dimulai.
+Sebuah **tiket** mencatat pekerjaan (judul, status, pemilik, prioritas, tautan, hierarki), bukan eksekusi. Menugaskan tiket kepada agen mencatat kepemilikan tanpa memulai run. (Menugaskan kepada **tim** membangunkan pemimpin, dan pemicu pipeline **Tiket ditugaskan** dapat dimulai secara otomatis.)
 
-## Cermin dan lapisan tambahan
+- **Cermin + lapisan tumpang:** untuk pelacak yang disinkronkan seperti Linear, vendor memiliki *cermin* (judul, deskripsi, prioritas, status, label, URL); Control Center memiliki *lapisan* (penugasan, delegasi, tautan space, induk, proyek, PR yang ditautkan). Penghapusan hanya bersifat lokal, sehingga tiket yang disinkronkan dapat muncul kembali pada sinkronisasi berikutnya.
+- **Pagar pengaman siklus hidup:** agen harus mengikuti `backlog → open → inProgress → inReview → done` (ditambah `blocked`, `failed`, `cancelled`). Manusia dapat memilih status apa pun dengan bebas, termasuk membuka kembali tiket yang sudah selesai.
+- **Delegasi terjaga:** `delegate_task`, `delegate_ticket`, dan `ask_agent` menjalankan pemeriksaan sisi server: kedalaman rantai maksimum **3**, tanpa siklus, otonomi yang didelegasikan ≤ otonomi pendelegasi, dan amplop anggaran bersama. Saat tiket anak diselesaikan, agen pendelegasi akan bangun kembali.
 
-Sebuah tiket dapat sepenuhnya lokal atau didukung oleh pelacak eksternal seperti Linear, dan keduanya berada dalam satu baris yang sama.
+## Pipeline (alur kerja yang dapat diulang)
 
-**Cermin** (judul, deskripsi, prioritas, label, status, serta kunci dan URL milik pelacak) menjadi milik pelacak ketika tiket bersifat remote, dan penyegaran menulis ulangnya. **Lapisan tambahan** (penugasan, delegasi, tautan space, induk, proyek, dan pull request tertaut) hanya milik Control Center: pelacak tidak mengetahuinya dan penyegaran tidak pernah menyentuhnya. Pemisahan itulah yang membuat sinkronisasi menjadi aman.
+Sebuah **pipeline** adalah graf langkah yang disimpan; sebuah **run** adalah satu eksekusi dengan state bersama, biaya, dan kemampuan dilanjutkan di seluruh restart server.
 
-Tiket Control Center adalah yang utama untuk penghapusan: menghapus tiket bersifat **lokal saja**, sehingga tiket yang didukung penyedia yang Anda hapus dapat muncul kembali pada sinkronisasi berikutnya.
+- **Jenis langkah vs isi:** *jenis* mengatur penjadwalan (setelah semua berhasil, setelah semua selesai, atau pada cabang router); *isi* adalah pekerjaannya (prompt agen, skrip bash, komentar PR, gerbang persetujuan, tujuan).
+- **Ruang & state:** langkah **Open conversation** membuat checkout bersama untuk langkah agen berikutnya (setiap langkah mendapat percakapan bernama sendiri). Langkah meneruskan data melalui kantong state bersama dengan placeholder `{{key}}` dan reducer, bukan saling memanggil secara langsung.
+- **Pemicu:** manual, jadwal, webhook, atau 24 peristiwa domain. Pemicu non-manual berjalan tanpa orang (sehingga mengaktifkannya biasanya memerlukan admin ruang kerja). Delapan dari 14 pipeline bawaan dikirim dalam keadaan nonaktif — **sakelar pipeline, bukan pemicu, yang menyalakannya**.
+- **Bawaan:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup`, dan `skill_analysis` selalu aktif; `workspace_backup` aktif secara default; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, dan `pr_digest` dikirim dalam keadaan nonaktif.
+- **Cadangan kegagalan:** langkah yang ditangguhkan >24 jam (kecuali persetujuan orkestrasi dan tujuan) serta langkah non-idempoten yang terganggu oleh restart akan gagal alih-alih dijalankan ulang secara membabi buta. Percobaan ulang menggunakan backoff linear atau eksponensial sebelum `continueOnFail` berlaku.
 
-## Graf siklus hidup mengikat agen, bukan Anda
+## Orkestrasi (rencanakan sekali, jalankan secara deterministik)
 
-Status berjalan `backlog → open → inProgress → inReview → done`, dengan
-`blocked` sebagai putaran samping dan `failed` / `cancelled` sebagai status
-terminal lainnya.
+Ketika Anda memberi orkestrator (biasanya `ceo`) tujuan besar, ia mengembalikan usulan terstruktur: **tujuan** yang dinyatakan ulang, **peran** (yang sudah ada atau perekrutan baru), **DAG sub-tiket**, **riset/diskusi** opsional, **sintesis**, dan **anggaran**, yang berpangkal pada tiket induk dan space bersama.
 
-Grafik transisi hanya diberlakukan untuk agen dan otomasi, sehingga agen yang bingung tidak dapat memundurkan tiket keluar dari status akhir. Manusia dapat memindahkan tiket ke status mana pun yang tercantum di pemilih, termasuk membuka kembali tiket yang sudah selesai. Grafik ini adalah pagar pengaman bagi otomasi, bukan aturan tentang bagaimana pekerjaan boleh berjalan. Lihat [Siklus hidup tiket](/id-ID/panduan-pengguna/referensi/siklus-hidup-tiket/).
+- **Agen merencanakan, manusia menyetujui:** tidak ada alat agen untuk menyetujui rencana. Setelah disetujui di Plan Studio, fungsi deterministik mengubahnya menjadi pipeline sungguhan (nol panggilan LLM), merekrut peran baru ke dalam **tim**, menempatkan tiket induk di bawah **proyek**, dan memulai run yang bertindak atas nama Anda.
+- **Plafon anggaran:** sebelum setiap langkah baru, server memeriksa pengeluaran terhadap anggaran. Saat mencapai batas, run ditahan (langkah yang sedang berjalan diselesaikan) sampai peminta mengklik **Naikkan batas**.
 
-## Delegasi yang dijaga
+## Panduan terkait
 
-Delegasi adalah saat agen membuat pekerjaan untuk agen lain, dan di situlah hak istimewa dapat bocor, sehingga penjaganya berjalan di server, bukan di dalam instruksi prompt. Setiap serah terima (`delegate_task`, `delegate_ticket`, `ask_agent`) melewati pemeriksaan yang sama sebelum apa pun dibuat:
+- [Tiket dan proyek](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/)
+- [Pipeline dan pemicu](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
+- [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/)
 
-- **Kedalaman**: rantai yang lebih dalam dari 3 agen ditolak
-- **Siklus**: serah terima kembali ke agen yang sudah ada dalam rantai, atau ke agen yang sedang menunggu pendelegasi, ditolak
-- **Plafon otonomi**: otonomi delegasi dalam space tidak boleh melebihi otonomi pendelegasi
-- **Amplop anggaran**: delegasi menghabiskan sisa anggaran hard-stop pendelegasi dan tidak dapat menciptakan lebih banyak
+## Konsep terkait
 
-Penolakan sampai ke agen pendelegasi beserta alasannya. Ketika tiket yang didelegasikan selesai, gagal, atau dibatalkan, agen yang mendelegasikannya dibangunkan dalam percakapan tempat ia mendelegasikan.
-
-## Hierarki, tautan, dan proyek
-
-Sebuah tiket dapat memiliki induk dan sub-issue, serta dapat memblokir, terkait dengan, atau menduplikasi tiket lain. Menghapus induk membuat sub-issue-nya menjadi tiket tingkat teratas.
-
-**Proyek** adalah pengelompokan tiket dalam cakupan ruang kerja menuju tujuan
-bersama. Proyek hanya milik Control Center dan tidak pernah disinkronkan ke
-penyedia eksternal.
-
-## Lihat juga
-
-- [Pipeline dan otomatisasi](/id-ID/panduan-pengguna/konsep/pipeline/): peristiwa tiket dapat memicu sebuah pipeline
-- [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/): dari mana DAG sub-tiket berasal
-- [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/): kepada siapa sebuah tiket ditugaskan
-- [Peristiwa domain](/id-ID/panduan-pengguna/referensi/peristiwa-domain/#tiket): peristiwa siklus hidup tiket
-- [Siklus hidup tiket](/id-ID/panduan-pengguna/referensi/siklus-hidup-tiket/): status, kolom, transisi, relasi
-- [Buat dan kelola tiket](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/)
-- [Delegasikan pekerjaan ke agen](/id-ID/panduan-pengguna/panduan-praktis/delegasikan-tiket/)
-- [Atur pekerjaan dengan proyek](/id-ID/panduan-pengguna/panduan-praktis/proyek/)
+- [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/)
+- [Referensi langkah pipeline dan peristiwa domain](/id-ID/panduan-pengguna/referensi/langkah-pipeline/)

@@ -1,44 +1,24 @@
 ---
-title: Använd MCP-servern
-description: Peka en extern MCP-klient mot Control Centers verktygsserver, skicka dess bearer-token och ge dina agenter verktygen från andra MCP-servrar.
+title: Anslut MCP-klienter och -servrar
+description: Exponera Control Centers verktyg över MCP för externa editorer och CLI:er, och koppla externa MCP-servrar för arbetsytan eller personliga MCP-servrar till dina agenter.
 slug: sv-SE/handbok/how-to-guider/mcp-server
-sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
+sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
 ---
 
-Den här guiden visar hur du ansluter en extern MCP-klient (Claude Code, en editor, MCP Inspector) till Control Centers egen verktygsserver, och hur du ansluter andra MCP-servrar vars verktyg dina agenter får.
+Control Center fungerar på **båda sidor** av MCP: den exponerar sitt egna verktygsregister för externa klienter (som Claude Code eller editorer) och ansluter till MCP-servrar från tredje part så att dina agenter kan använda deras verktyg.
 
-## Hitta slutpunkten
+Konfigurera båda under **Inställningar → Server → MCP-servrar**.
 
-MCP-ytan delar den huvudsakliga `cc_server`-lyssnaren. Det finns ingen separat
-MCP-port.
+## Exponera Control Center för externa MCP-klienter
 
-| Slutpunkt | Metod    | Syfte                                                    |
-| -------- | -------- | -------------------------------------------------------- |
-| `/mcp`    | `POST`   | Streamable HTTP-transport – det här är vad en klient talar |
-| `/mcp`    | `DELETE` | Avsluta en session                                       |
-| `/sse`    | `GET`    | Server-sent-aviseringsström                              |
+MCP-slutpunkten delar huvudporten för `cc_server` (standard `9030`, bunden till loopback om den inte startas med `--bind any`):
 
-Så en standardinstallation lokalt ligger på `http://127.0.0.1:9030/mcp`.
+- `POST /mcp` (Streamable HTTP) / `DELETE /mcp` (avsluta session)
+- `GET /sse` (server-sent-notifieringar)
 
-1. Gå till **Inställningar → Server → MCP-servrar**
-2. Läs kortet **MCP-server** – det visar om den körs eller är stoppad och vilken
-   port den lyssnar på
-
-Ytan är aktiverad som standard. Endast serverägaren ser token och kan starta eller stoppa slutpunkten.
-
-Servern binder till loopback som standard, så slutpunkten nås bara från maskinen som `cc_server` kör på, om du inte startade den med `--bind any`. Skicka sedan token från den andra maskinen och adressera servern med dess publika värdnamn.
-
-## Hämta token
-
-Varje begäran behöver serverns MCP-token, från vilken maskin som helst, även från loopback. Servern skapar den första gången den startar, och den kan inte stängas av.
-
-1. Gå till **Inställningar → Server → MCP-servrar** och hitta raden **Autentiseringstoken**
-2. Tryck på **Visa token** och kopiera den
-3. För att ersätta den trycker du på **Rotera token**. Varje klient som fortfarande använder den gamla avvisas tills du ger den den nya
-
-## Anslut en klient
-
-Peka din klient mot Streamable HTTP-slutpunkten och skicka token som `Authorization: Bearer <token>` i varje begäran, `GET /sse` inkluderad. En token i URL:en godtas inte.
+1. Öppna **Inställningar → Server → MCP-servrar** och kontrollera att **MCP-server** körs.
+2. Som **serverägare** klickar du på **Visa token** under **Autentiseringstoken** och kopierar den (**Rotera token** ogiltigförklarar gamla klienter).
+3. Lägg till den i din klient med `Authorization: Bearer <token>` (token i URL:er avvisas):
 
 ```json
 {
@@ -52,99 +32,30 @@ Peka din klient mot Streamable HTTP-slutpunkten och skicka token som `Authorizat
 }
 ```
 
-För en icke-interaktiv Claude Code-körning anger du konfigurationen explicit:
+För Claude Code: `claude --mcp-config /path/to/mcp.json --strict-mcp-config`.
 
-```bash
-claude --mcp-config /path/to/mcp.json --strict-mcp-config
-```
+Varje verktyg med arbetsytans omfång kräver `workspace_id` (från `/workspaces/<workspace_id>/…`). Slutpunkten nekar webbläsarförfrågningar från andra ursprung (`403`), okända `Host`-huvuden (`403`), `POST`-kroppar som inte är JSON (`415`) och saknade eller felaktiga token (`401`). Lägesstyrning och skyddsregler gäller som vanligt; under **Verktygsgodkännande** väljer serverägaren **Fråga alltid**, **Godkänn skrivningar automatiskt** eller **Godkänn allt automatiskt**.
 
-Kontrollpunkt: be klienten lista sina verktyg. Du bör se Control Centers verktyg för ärenden, ytor, minne, kodgraf och granskning.
+## Anslut externa MCP-servrar för dina agenter
 
-Slutpunkten avvisar, innan den tittar på token, allt som en webbsida kan ha skickat:
+Verktyg från anslutna servrar visas för både den inbyggda harnessen och Claude Code som `mcp__<name>__<tool>` (med samma skyddsregler och godkännanden). De exponeras aldrig för den externa MCP-token eller för parkopplade enheter.
 
-| Begäran | Svar |
-| ----------------------------------------------------------------------- | ------ |
-| En `Origin`-header som inte är en sida på den här maskinen (`http://localhost`, `http://127.0.0.1` eller `http://[::1]`, vilken port som helst) | `403`, "Cross-origin requests are not accepted" |
-| En `Host`-header som varken är denna lyssnares loopback-adress och port eller serverns publika värdnamn | `403`, "Unknown host" |
-| En `POST` vars brödtext inte är `application/json` | `415` |
-| Ingen token, eller fel token | `401` |
+- **Arbetsytans MCP-servrar (administratörer):** delas av alla agentkörningar i den här arbetsytan.
+- **Dina MCP-servrar (alla medlemmar):** privata för dig i arbetsytan; endast körningar du startar får dem (åsidosätter en arbetsytesserver med samma namn).
 
-## Begränsa varje anrop till en arbetsyta
-
-Varje verktyg som rör arbetsytespecifik data kräver `workspace_id`; ett anrop utan det avvisas:
-
-```json
-{
-  "workspace_id": "acme",
-  "title": "Fix login bug",
-  "priority": "high"
-}
-```
-
-Id:t är det som står i webbläsarens eller appens URL: `/workspaces/<workspace_id>/…`. De enda undantagen är verktyg som spänner över arbetsytor, till exempel `list_workspaces` och nyhetsflödesverktygen, som arbetar mot serverägarens flöden. Repo-verktyg kontrollerar dessutom att repot är länkat till den arbetsytan.
-
-## Vet vad ytan vägrar
-
-- **Lägesstyrning.** Ett anrop som nämner ett samtal kontrolleras mot det samtalets [läge](/sv-SE/handbok/koncept/lagen/). En agent kan inte kringgå sitt läge genom att utelämna samtalet: läget slås upp från dess aktiva körning.
-- **Skyddsräcken och bekräftelse.** Skrivverktyg går genom samma [åtgärdspolicy](/sv-SE/handbok/how-to-guider/konfigurera-racken/) som resten av produkten, och vissa frågar en person innan de körs.
-- **Verktygsgodkännande.** Serverägaren väljer, under **Verktygsgodkännande** på samma sida, vilka anrop till Control Centers egna verktyg, via den här slutpunkten eller av dess agenter, som körs utan att fråga: **Fråga alltid**, **Godkänn skrivningar automatiskt** eller **Godkänn allt automatiskt**. Läsningar är alltid tillåtna. MCP-servrar inne i en körning följer den körningens åtgärdspolicy.
-
-`tools/list` annonserar hela katalogen. Se [MCP-verktyg](/sv-SE/handbok/referens/mcp-verktyg/).
-
-## MCP-servrar som agenterna använder
-
-Den andra riktningen är MCP-servrar som Control Center ansluter till och ger till de agenter den kör. Du ställer in dem under **Inställningar → Server → MCP-servrar**, på två nivåer: för hela arbetsytan, eller för dig själv. Oavsett nivå ansluter Control Center till servern själv och skickar dess verktyg till körningen, så att det inbyggda harnesset och Claude Code får samma verktyg och samma godkännandefrågor. Verktyg visas som `mcp__<name>__<tool>`.
-
-### MCP-servrar för arbetsytan
-
-Arbetsytans administratörer lägger till dessa under **MCP-servrar för arbetsytan**. Varje agentkörning på arbetsytan får deras verktyg, och körningar på andra arbetsytor gör det inte.
-
-1. Välj **Lägg till server** och ge den ett kort namn: bokstäver, siffror, `-` och `_`, upp till 24 tecken.
-2. Välj **Transporttyp**:
-   - **Kommando:** ett körbart program och dess argument, plus eventuella miljövariabler som behövs.
-   - **HTTP** eller **SSE:** webbadressen, plus eventuella headers som behövs, till exempel `Authorization: Bearer …`.
-3. Spara. Kontrollpunkt: MCP-servern visar **Ansluten** med ett antal verktyg.
-
-Värden för miljövariabler och headers lagras som hemligheter och visas aldrig igen. För att ändra ett värde ersätter du det; för att ta bort det tar du bort namnet.
-
-Ett kommando körs på MCP-serverns maskin som serverns egen användare, så det startar inte förrän serverägaren godkänner det. Tills dess står det **Väntar på godkännande**. En URL-server fungerar direkt men når bara publika adresser tills serverägaren godkänner den, vilket också tillåter `localhost` och privata nätverk. När serverägaren sparar en MCP-server räknas det som godkännande. Om någon annan ändrar hur en MCP-server startar eller var den ansluter behövs nytt godkännande. Att slå på eller av en MCP-server behåller godkännandet.
-
-### Dina egna MCP-servrar
-
-Varje medlem lägger till sina egna i **Dina MCP-servrar**, med samma formulär. I den här arbetsytan är de bara dina: andra medlemmar ser dem inte, och en server du loggar in på agerar som du.
-
-- Bara körningar du startar i den här arbetsytan får deras verktyg, både inbyggda harness-körningar och Claude Code-körningar. En annan medlems körning, automation som ingen startat, och dina körningar i andra arbetsytor får ingen av dem.
-- Din egen MCP-server kan ha samma namn som en MCP-server för arbetsytan. I dina körningar är det din som används.
-- Din egen MCP-server nås via URL och kan bara nå publika adresser. Bara serverägaren kan lägga till en egen server som kör ett kommando.
-
-Varken egna eller arbetsytans MCP-servrar skickas till MCP-token eller till parkopplade enheter.
-
-### Logga in på en MCP-server
-
-En MCP-server med URL som ber om inloggning visar **Behöver auktorisering**.
-
-1. Välj **Logga in** på servern. Webbläsaren öppnar serverns egna inloggningssida.
-2. Godkänn begäran där. Webbläsaren går tillbaka till Control Center och visar en kod.
-3. Skriv in koden i appen. Kontrollpunkt: MCP-servern visar **Ansluten**.
-
-Att logga in på en MCP-server för arbetsytan kräver en administratör för arbetsytan, och varje körning i arbetsytan agerar sedan som kontot som loggade in. Att logga in på din egen server påverkar bara dina körningar. Att ta bort en server tar även bort dess inloggning.
-
-## Felsökning
-
-### Klienten ser inga verktyg
-
-- Kontrollera att kortet **MCP-server** säger att den körs
-- Kontrollera att porten matchar din `cc_server`-port
-- I Claude Code: kontrollera att du skickade med `--mcp-config` och
-  `--strict-mcp-config`
+1. Klicka på **Lägg till server** och ge den ett kort namn: bokstäver, siffror, `-` och `_`, upp till 24 tecken. Välj sedan **Transporttyp**:
+   - **Kommando:** körbar fil, argument och hemliga miljövariabler (körs på serverns värd; kräver att **serverägaren** godkänner innan start, och visar **Väntar på godkännande** tills dess).
+   - **HTTP / SSE:** URL och hemliga headers (offentliga URL:er fungerar direkt; `localhost` och privata IP-adresser kräver godkännande av **serverägaren**). Personliga medlemsservrar är endast URL-baserade om du inte är serverägaren.
+2. Spara och kontrollera att den visar **Ansluten** med ett antal verktyg. Hemligheter kan bara skrivas in och visas aldrig igen.
+3. **OAuth-inloggning:** om en URL-server visar **Behöver auktorisering** klickar du på **Logga in**, godkänner i webbläsaren och klistrar in den returnerade koden. (Administratörer loggar in på arbetsytans servrar för alla körningar; personliga inloggningar gäller endast dina körningar.)
 
 ## Relaterade guider
 
-- [Konfigurera räcken](/sv-SE/handbok/how-to-guider/konfigurera-racken/)
-- [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/)
-- [MCP-verktyg](/sv-SE/handbok/referens/mcp-verktyg/)
+- [Modellleverantörer och adaptrar](/sv-SE/handbok/how-to-guider/adapters/)
+- [Räcken och sandlådepolicyer](/sv-SE/handbok/how-to-guider/konfigurera-racken/)
+- [Självhosta en server och arbetarnoder](/sv-SE/handbok/how-to-guider/kor-headless-server/)
 
 ## Relaterade koncept
 
-- [Arkitektur](/sv-SE/handbok/koncept/arkitektur/)
-- [Verktygskontext och promptcachning](/sv-SE/handbok/koncept/verktygskontext/)
+- [MCP- och inbyggda agentverktyg (referens)](/sv-SE/handbok/referens/mcp-verktyg/)
+- [Verktygskontext och kodläge](/sv-SE/handbok/koncept/kodlage/)

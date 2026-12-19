@@ -1,72 +1,54 @@
 ---
-title: Triage peti masuk anda
-description: Kerjakan peti masuk bersepadu — selesaikan apa yang menyekat anda, semak apa yang menunggu anda dan jejak PR anda sendiri.
+title: Peti masuk, pemberitahuan, dan suapan berita
+description: Susun kelulusan dan permintaan tarik dalam peti masuk, laraskan peraturan pemberitahuan dan waktu senyap, dan ikuti suapan RSS/Atom.
 slug: ms-MY/manual-pengguna/panduan-cara/triage-peti-masuk
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-Peti masuk mengumpulkan segala-galanya yang menyekat anda atau secara eksplisit meminta anda: kelulusan ejen yang tertunda, segerak tiket yang gagal, matlamat dan cadangan yang menunggu keputusan, serta setiap pull request yang melibatkan anda sebagai penyemak atau pengarang.
+Tiga permukaan membantu anda kekal peka tentang kerja tanpa gangguan: **Peti masuk** anda (apa yang memerlukan tindakan sekarang), **Pemberitahuan** (amaran merentas desktop, web, dan telefon), dan **Suapan berita** peribadi anda (bacaan RSS/Atom).
 
-## Buka peti masuk
+## Susun peti masuk anda
 
-1. Klik **Peti masuk** dalam bar sisi. Lencananya mengira kelulusan ejen yang
-   tertunda, segerak yang gagal dan PR terbuka yang menunggu semakan anda.
-2. Atau tekan <kbd>⌘K</kbd> dan jalankan perintah navigasi **Peti masuk**.
+Klik **Peti masuk** dalam bar sisi (atau tekan `Cmd/Ctrl+K` → **Peti masuk**). Lencananya mengira kelulusan ejen yang tertunggak, penyegerakan yang gagal, dan PR yang menunggu semakan anda.
 
-## Baca peti masuk
+- **Jalur perlu perhatian anda:** memaparkan pengesahan ejen yang tertunggak, penyegerakan tiket yang gagal, matlamat yang memerlukan semakan atau jawapan, dan cadangan penambahbaikan — paling mendesak dahulu. Klik **Semakan** atau **Terbuka** pada setiap kad; kad akan hilang secara automatik apabila diselesaikan.
+- **Bahagian permintaan tarik:** **Memerlukan semakan anda** (termasuk permintaan semakan pasukan), **Dipulangkan kepada anda**, **Diluluskan**, **Draf**, **Menunggu penyemak**, **Mencantum dan baru dicantum**, dan **Menunggu pengarang**. PR daripada GitHub, GitLab, dan Bitbucket muncul bersama.
+- **Tapis pantas:** tekan `f` (di luar medan teks) untuk menapis mengikut status, pengarang, penyemak, repo, tarikh, atau cepat untuk disemak. Lipat bahagian yang tidak anda nilaikan. Penapis peti masuk kekal bebas daripada baris gilir PR.
+- **Tindakan:** klik mana-mana baris untuk membuka bangku kerja PR, atau muat semula dari bar alat untuk meninjau semula setiap forge.
 
-Bar **Memerlukan perhatian anda** yang dipin berada di atas pull request, paling mendesak dahulu, kemudian yang paling lama menunggu. Di bawahnya, PR dikumpulkan mengikut perkara seterusnya yang berlaku: **Memerlukan semakan anda**, **Dipulangkan kepada anda**, **Diluluskan**, **Draf**, **Menunggu penyemak**, **Mencantum dan baru dicantum**, **Menunggu pengarang**. Bahagian teratas ialah apa yang memerlukan _anda_; selebihnya ialah tempat PR _anda_ berada. **Memerlukan semakan anda** termasuk PR yang masih meminta pasukan yang anda sertai.
+## Konfigurasikan pemberitahuan
 
-PR daripada setiap forge dalam ruang kerja berada dalam bahagian yang sama. Forge yang tidak berfungsi atau tidak disambungkan tidak mengganggu yang selebihnya; lihat [Sambung hos kod](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/#ruang-kerja-bercampur). **Anda sudah mengejar semuanya** hanya muncul apabila peti masuk boleh mempercayai kekosongannya. Jika tidak, ia menyatakan mengapa ia mungkin salah, contohnya **Tidak dapat mengesahkan akaun GitHub anda** atau **GitHub mungkin tergendala**.
+Pemberitahuan muncul dalam **loceng** (200 terakhir setiap ruang kerja, dengan status baca yang diselaraskan), sebagai **amaran OS desktop** dengan bunyi, dan sebagai **amaran telefon** melalui apl Remote (lihat [Apl telefon dan pemasangan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)).
 
-## Kosongkan jalur perhatian
+Buka **Tetapan → Anda → Pemberitahuan** untuk menogol kategori merentas **Ejen** (`Agent finished`, `Agent needs attention`), **Pull request** (diterbitkan, digabungkan, sebutan, permintaan semakan, pemeriksaan, benang, peringatan), **Mesej** (sebutan), **Tiket** (ditugaskan, status berubah), **Kalendar** (`Meeting starting soon`, `Calendar disconnected`), dan **Mesin** (`Enclosure updates`).
 
-Setiap kad jalur mempunyai satu tindakan seterusnya:
+- **Jawab kelulusan daripada pemberitahuan (desktop):** amaran **Ejen memerlukan perhatian** sensitif masa, memaparkan butang **Luluskan** / **Tolak** secara langsung, mengingatkan anda pada 3, 10, 25, dan 45 minit jika tidak dijawab, dan hilang apabila dikendalikan.
+- **Senyapkan repo:** klik **Senyapkan repositori ini** pada pemberitahuan PR dalam loceng (buat asal di bawah **Repositori disenyapkan**).
+- **Waktu senyap & bunyi:** di bawah **Jadual**, hidupkan **Waktu senyap** (lalai 22:00–08:00) dan tetapkan **Masa amaran awal** mesyuarat (5–30 minit, lalai 5). Di bawah **Bunyi**, pilih nada dan kelantangan. **Mesyuarat akan bermula tidak lama lagi** dan **PR diterbitkan** adalah **mendesak** dan menembusi waktu senyap dan mod fokus.
+- **Kawalan loceng:** gunakan **Tanda semua sebagai dibaca**, **Kosongkan semua**, atau tindakan menu setiap item. Membuka loceng tidak menandakan item sebagai dibaca secara automatik.
 
-1. Jika sesuatu kad ialah pengesahan ejen yang tertunda, klik **Semak** — anda
-   mendarat dalam ruang ejen itu dengan pengesahannya yang tertunda. Luluskan
-   atau tolak di situ (lihat [Sembang dengan
-   ejen](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/)).
-2. Jika kad menyatakan **Segerak gagal** bagi sesuatu vendor, klik **Terbuka** — anda mendarat pada **Tetapan → Ruang kerja → Integrasi**, yang kad **Kesihatan segerak**nya menunjukkan segerak terakhir setiap sambungan dan menawarkan **Segerak sekarang**.
-3. Jika kad menyebut **Matlamat menunggu kajian** atau **Matlamat memerlukan anda**, klik **Semakan** — anda sampai ke halaman matlamat, tempat anda meluluskannya, menyambungnya semula atau menjawab apa yang ditunggunya (lihat [Kejar matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)). Hanya matlamat yang boleh anda tindakkan disenaraikan.
-4. Jika kad menyebut **Penambahbaikan dicadangkan**, klik **Semak** — anda sampai ke cadangan itu, tempat anda menerima atau menolaknya.
-3. Kad hilang dengan sendirinya sebaik sahaja keadaan asasnya selesai (ejen dijawab, segerak pulih, matlamat meneruskan, cadangan diputuskan) — tiada apa-apa yang perlu dibuang secara manual.
+:::tip[Tip macOS]
+Tetapkan gaya amaran Control Center kepada **Kekal** dalam **Tetapan Sistem macOS → Pemberitahuan** supaya kad kelulusan kekal kelihatan sehingga anda bertindak.
+:::
 
-## Tapis kepada apa yang menyekat
+<details>
+<summary>Bila pemberitahuan ditindas atau senyap</summary>
 
-1. Tekan <kbd>f</kbd> (tanpa medan teks difokuskan) untuk membuka menu penapis,
-   atau klik butang penapis pada bar alat.
-2. Pilih mana-mana gabungan status, pengarang, penyemak, kandungan, pemilik/nama
-   repo, tetingkap tarikh, atau pantas untuk disemak. Kiraan fasit dalam menu
-   menunjukkan berapa banyak item peti masuk yang dipadankan oleh setiap
-   pilihan.
-3. Penapis aktif muncul sebagai cip dalam bar di atas senarai; klik ✕ pada
-   sesuatu cip untuk menggugurkan kriteria itu.
-4. Gunakan rel kiri untuk melompat antara bahagian, dan klik pengepala bahagian untuk menguncupkan yang tidak anda triage (contohnya **Draf** semasa mengosongkan semakan).
+Amaran desktop dilangkau jika pemberitahuan atau kategorinya dimatikan, anda sudah melihat skrin itu, mod fokus mempunyai **Sekat pemberitahuan** dihidupkan (kecuali mendesak), atau waktu senyap aktif (kecuali mendesak). Loceng masih merekodkannya. Matlamat dan jadual yang selesai secara normal tiba secara senyap (loceng sahaja, tanpa bunyi). Mesej sembang manusia yang tidak disebut tidak sekali-kali memberitahu, dan dalam ruang kongsi, balasan ejen memberi ping kepada sesiapa yang memulakan larian itu.
 
-Penapis di sini adalah bebas daripada baris gilir PR — menyempitkan peti masuk
-tidak pernah mengubah penapis baris gilir itu dan sebaliknya.
+</details>
 
-## Bertindak ke atas item PR
+## Susun suapan berita anda
 
-1. Klik mana-mana baris untuk membuka halaman butiran PR.
-2. Jika PR berada dalam **Memerlukan semakan anda**, semak ia dan hantar
-   keputusan anda — lihat [Semak dan cantumkan
-   PR](/ms-MY/manual-pengguna/panduan-cara/semak-dan-cantumkan-pr/).
-3. Jika PR berada dalam **Dipulangkan kepada anda** (perubahan diminta atau CI
-   gagal), hantar pembetulan daripada checkout anda atau serahkan susulan itu
-   kepada ejen.
-4. Jika PR berada dalam **Diluluskan**, cantumkannya daripada halaman butiran.
-5. Jika anda lebih suka mewakilkan semakan daripada melakukannya sendiri, lihat [Hantar ejen penyemak](/ms-MY/manual-pengguna/panduan-cara/hantar-ejen-penyemak/).
+**Suapan berita** anda adalah peribadi kepada anda dan mengikuti anda merentas setiap ruang kerja dan peranti (14 suapan dibenihkan pada penggunaan pertama).
 
-Peti masuk dikemas kini secara langsung. Jika anda mengesyaki data basi, klik kawalan muat semula pada bar alat untuk menyemak setiap forge yang disambungkan sekarang.
+1. Klik **Suapan berita** dalam bar sisi untuk bertukar antara **Semua**, **Belum dibaca**, dan **Disimpan**, tapis mengikut sumber atau cari, dan tukar susun atur grid atau senarai. Membuka artikel menandakannya sebagai dibaca; ikon penanda menyimpannya.
+2. Buka **Tetapan → Anda → Suapan berita** untuk **Tambah suapan** (URL RSS/Atom, nama, dan `User-Agent` tersuai secara pilihan). Suapan pada rangkaian peribadi atau setempat ditolak.
+3. Klik **Muat semula semua** pada bila-bila masa (muat semula automatik setiap 30 minit). Togol suapan dimatikan untuk menjedanya, atau padam dan tambah semula untuk menyuntingnya.
+4. **Pembaca terbina dalam (desktop macOS/Windows):** **Buka artikel dalam apl** dan **Sekat iklan, penjejak & sepanduk kuki** dihidupkan secara lalai. Muat semula senarai penapis di bawah **Senarai penapis**, atau senarai putih tapak yang rosak di bawah **Tapak dipercayai**. Pada Linux dan web, artikel dibuka dalam pelayar anda.
 
 ## Panduan berkaitan
 
-- [Semak dan cantumkan PR](/ms-MY/manual-pengguna/panduan-cara/semak-dan-cantumkan-pr/)
-- [Sembang dengan ejen](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/)
-- [Hantar ejen penyemak](/ms-MY/manual-pengguna/panduan-cara/hantar-ejen-penyemak/)
-
-## Konsep berkaitan
-
-- [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/)
+- [Peribadikan apl](/ms-MY/manual-pengguna/panduan-cara/modus-fokus/)
+- [Semak dan cantumkan pull request](/ms-MY/manual-pengguna/panduan-cara/semak-dan-cantumkan-pr/)
+- [Apl telefon dan penggandingan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)

@@ -1,27 +1,19 @@
 ---
 title: Hướng dẫn
-description: Các bài học có hướng dẫn, từ đầu đến cuối, đưa bạn đi qua những bề mặt chính của Control Center trong lần đầu tiên.
+description: Bốn bài học ngắn, có hướng dẫn, bao gồm không gian làm việc, agent, pull request và pipeline.
 slug: vi-VN/so-tay/huong-dan
-sourceHash: 831fd8da1307c38862d5e4b9bd979bc9556d431c
+sourceHash: bbced7bcbceec4858892c05e08ef409c3f2e58db
 ---
 
-Hướng dẫn là những **bài học**. Mỗi bài đưa bạn đi trọn vẹn từ đầu đến cuối qua một việc có thật, trên một lộ trình duy nhất, không phải quyết định gì trên đường đi.
+Mỗi bài hướng dẫn đi qua một quy trình làm việc thực tế từ đầu đến cuối. Hãy làm theo thứ tự; mỗi bài xây dựng trên bài trước.
 
-Hãy làm theo thứ tự này — mỗi bài đều giả định bạn đã làm bài trước.
+1. [Không gian làm việc đầu tiên của bạn](/vi-VN/so-tay/huong-dan/khong-gian-lam-viec-dau-tien/) — tạo một không gian làm việc, thêm một kho mã và xác nhận các không gian làm việc luôn tách biệt
+2. [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/) — tạo một agent, giao cho nó một tác vụ trong một space và kiểm tra nhật ký lượt chạy của nó
+3. [Xem xét pull request đầu tiên](/vi-VN/so-tay/huong-dan/pr-dau-tien/) — đọc diff, để lại bình luận nội tuyến, phê duyệt và hợp nhất
+4. [Xây dựng pipeline đầu tiên](/vi-VN/so-tay/huong-dan/quy-trinh-dau-tien/) — nối các bước thành một pipeline có thể lặp lại và chạy nó
 
-1. [Không gian làm việc đầu tiên của bạn](/vi-VN/so-tay/huong-dan/khong-gian-lam-viec-dau-tien/) — tạo một không gian làm việc, thêm một kho mã và xem mô hình cô lập
-2. [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/) — gán cho một agent adapter và mô hình, rồi đưa nó vào việc
-3. [Xem xét pull request đầu tiên](/vi-VN/so-tay/huong-dan/pr-dau-tien/) — đọc diff, bình luận và merge
-4. [Xây dựng quy trình đầu tiên](/vi-VN/so-tay/huong-dan/quy-trinh-dau-tien/) — nối các bước thành một DAG và chạy nó
-
-Hai bài nữa đứng độc lập; hãy làm một trong hai khi bạn đã có một không gian làm việc
-hoạt động được.
-
-- [Nối Slack với không gian làm việc](/vi-VN/so-tay/huong-dan/cau-chat-dau-tien/) — điều khiển agent từ một luồng Slack
-- [Cho đội ngũ đăng nhập bằng SSO](/vi-VN/so-tay/huong-dan/sso/) — kết nối một nhà cung cấp danh tính và chạy trọn một lần đăng nhập từ đầu đến cuối
+Để thiết lập Slack và SSO, xem các hướng dẫn chuyên biệt: [Slack và cầu nối trò chuyện](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-slack/) và [Đăng nhập một lần (SSO & SCIM)](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-oidc/).
 
 :::note[Trước khi bắt đầu]
-Hãy cài đặt Control Center trước — xem [Cài đặt](/vi-VN/so-tay/cai-dat/). Nếu bạn chỉ muốn
-con đường ngắn nhất có thể để có một agent đang chạy, hãy đi theo [bắt đầu nhanh](/vi-VN/so-tay/bat-dau-nhanh/)
-rồi quay lại đây sau.
+Hãy cài đặt Control Center trước ([Cài đặt](/vi-VN/so-tay/cai-dat/)). Nếu bạn chỉ muốn con đường nhanh nhất để có một agent đang chạy, hãy dùng [Bắt đầu nhanh](/vi-VN/so-tay/bat-dau-nhanh/) thay thế.
 :::

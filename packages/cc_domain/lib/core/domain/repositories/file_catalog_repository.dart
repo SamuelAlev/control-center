@@ -37,6 +37,16 @@ abstract interface class FileCatalogRepository {
   /// Tombstones only an unclaimed draft owned by [userId]. Safe to repeat.
   Future<void> discard(String workspaceId, String userId, String fileId);
 
+  /// Tombstones every unclaimed upload of [path] made before
+  /// [uploadedBefore], whoever sent it. For a file that documents held: it
+  /// was nobody's draft, so there is no one member to let go of it. An
+  /// upload newer than that stays, since its document may not be saved yet.
+  Future<void> releaseDrafts(
+    String workspaceId,
+    String path, {
+    required DateTime uploadedBefore,
+  });
+
   /// Only after a completed explicit discard, under the blob hash lock.
   /// Bytes the upload did not create (it deduplicated against existing
   /// content) are never eligible, and neither are bytes any live catalog row

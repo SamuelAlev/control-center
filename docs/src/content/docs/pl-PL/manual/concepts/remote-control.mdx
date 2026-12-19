@@ -1,48 +1,42 @@
 ---
-title: Zdalne sterowanie i mobile
-description: Jak telefon dociera do Twojego serwera przez bezpośrednie lub brokerskie połączenia szyfrowane end-to-end, oraz warstwowy model dostępu, który utrzymuje ten zasięg wąskim.
+title: Telefon, mostki czatów i zdalny dostęp
+description: Jak sparowane telefony docierają do Twojego serwera przez bezpośrednie lub przekaźnikowe połączenia szyfrowane end-to-end, a mostki Slack łączą się wychodząco bez otwierania portów.
 slug: pl-PL/podrecznik/koncepcje/zdalne-sterowanie
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Zdalne sterowanie** paruje Twój telefon z Twoim `cc_server` przy użyciu aplikacji towarzyszącej **[Remote](https://remote.usectrl.dev/)** pod adresem remote.usectrl.dev, dzięki czemu możesz zatwierdzać, śledzić i sterować agentami, segregować zgłoszenia i recenzować pull requesty z dala od biurka. Co można tam zrobić, opisuje [Używanie Control Center na telefonie](/pl-PL/podrecznik/poradniki/uzywaj-telefonu/). Ta strona wyjaśnia, jak działa połączenie i co je zabezpiecza.
+Control Center pozwala pracować poza komputerem na dwa zdalne sposoby: przez **zdalną aplikację na telefon** i **mostek czatu Slack**. Oba zostały zbudowane tak, by Twój serwer pozostał prywatny i nie wymagał otwartych portów przychodzących.
 
-## Jak telefon łączy się z serwerem
+## Zdalne sterowanie i aplikacja mobilna
 
-Parowanie niesie **deskryptor połączenia**: każdą ścieżkę do serwera (LAN, tailnet, publiczny `wss://`, przekaźnik) oraz odcisk tożsamości serwera. Telefon próbuje ich wszystkich i używa najlepszej, do której może dotrzeć. Gdy żadna nie jest osiągalna, przechodzi przez **przekaźnik**: serwer dołącza do pokoju dostępnego na zaproszenie u pośrednika przekaźnika, a sparowani klienci dołączają do niego krótkotrwałymi tokenami dostępu.
+Gdy sparujesz telefon (**Ustawienia → Ty → Twoje urządzenia**), kod QR zawiera **fragment** adresu URL (`https://<pwa-host>/#<payload>`) z każdą osiągalną ścieżką (LAN, tailnet, publiczny `wss://`, przekaźnik), identyfikatorem urządzenia, kluczem parowania i 30-dniowym terminem ważności. Przeglądarki nigdy nie wysyłają fragmentów URL do hosta.
 
-Każda sesja, bezpośrednia lub przekazywana przez przekaźnik, jest szyfrowana od końca do końca między telefonem a serwerem. Przekaźnik przekazuje rekordy, których nie może odszyfrować, choć widzi adresy IP, rozmiary i czas i może porzucać lub opóźniać ruch. Serwer i usługi, z którymi się komunikuje, nadal widzą Twoją treść, a szyfrowanie w czasie przesyłu nie szyfruje danych zapisanych na serwerze.
+- **Najpierw bezpośrednio, potem przekaźnik:** telefon wybiera najlepszą dostępną ścieżkę. Gdy żadna nie jest osiągalna, obie strony dołączają do pokoju **przekaźnika** dostępnego po zaproszeniu, który przekazuje ramki **szyfrowane end-to-end** (przekaźnik widzi adresy IP, rozmiary i czas, nigdy jawnego tekstu).
+- **Przypinanie odcisku palca:** telefon potwierdza i przypina tożsamość serwera przy pierwszym połączeniu, odrzucając przyszłe niezgodności.
+- **Uwierzytelniony ≠ zaufany:**
+  - Każde żądanie nadal sprawdza **członkostwo w obszarze roboczym** i **uprawnienia do repozytoriów**.
+  - Telefony to **niższy poziom klienta**: zarządzanie urządzeniami, kopie zapasowe i eksporty, SSO, serwery MCP, środowiska, zarządzanie flotą i przejęcie są zablokowane niezależnie od roli.
+  - Dostęp MCP z telefonu jest ograniczony do małej listy dozwolonych zgłoszeń, agentów i przestrzeni.
+  - **Limity żądań:** 120 wywołań/min (30 modyfikacji) wspólnie dla wszystkich urządzeń użytkownika. Odwołanie urządzenia zrywa aktywne sesje w ciągu kilku sekund.
+  - Powiadomienia push w tle nie zawierają żadnego tekstu wiadomości.
 
-## Link parowania
+*(Uwaga: linki QR do telefonu i linki `cc_server pair --client-url` dla przeglądarki i komputera mają różne formaty i nie są wymienne.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Mostki czatów (Slack)
 
-Ładunek jedzie we **fragmencie** adresu URL, czyli w części po `#`, której przeglądarki nie wysyłają do hosta strony. Zawiera deskryptor połączenia, nowy identyfikator urządzenia, klucz parowania i czas wygaśnięcia. Telefon zapisuje parowanie na urządzeniu i usuwa fragment z paska adresu. Kod samej aplikacji może odczytać fragment, więc korzystaj z zaufanego hosta aplikacji i traktuj link jak sekret.
+Mostek Slack czyni Slacka żywą powierzchnią Twojego obszaru roboczego bez hostowania publicznego webhooka:
 
-Istnieją dwa kształty linku i **nie są wymienne**. Kod QR, wyświetlany w **Ustawienia → Ty → Twoje urządzenia**, to pełny deskryptor opisany wyżej, dla aplikacji Remote. `cc_server pair --client-url` wypisuje prostszy link (adres serwera, identyfikator urządzenia i klucz) dla klientów **webowego** i **desktopowego**. Oba poświadczenia wygasają po 30 dniach, a ogólnoserwerowe zasady wieku urządzenia i limitu bezczynności mogą je zakończyć wcześniej.
+- **Tylko połączenia wychodzące:** Twoja własna aplikacja Slack używa **Socket Mode**; współdzielona aplikacja Control Center kieruje odwołania przez Connect i odpytuje je metodą long-polling. Nic nie łączy się z Twoim serwerem.
+- **Tożsamość i członkostwo przy każdym zdarzeniu:** użytkownicy niepowiązani, nieczłonkowie i role tylko do odczytu (`viewer`/`guest`) są odrzucani z wyjaśnieniem w wątku. Powiązanie następuje przez jednorazowy kod w wiadomości prywatnej lub zweryfikowane dopasowanie e-maila i nigdy nie zastępuje członkostwa.
+- **Polecenia tworzą szkice, osoby tworzą:** `/cc ticket` tworzy tylko prywatny szkic w Ustawieniach, dopóki nadawca go nie potwierdzi.
+- **Echo i projekt kart:** wiadomości przychodzące mają znacznik pochodzenia, dzięki czemu nie wracają z powrotem; jedna żywa **karta zadania** aktualizuje się w miejscu nad odpowiedzią (strumieniowanie wymaga płatnej funkcji Slacka Agents & AI Apps; w przeciwnym razie odpowiedzi są wysyłane w całości). Dane uwierzytelniające bota znajdują się obok bazy danych obszaru roboczego (są wykluczone z kopii zapasowych bazy).
 
-Przy pierwszym użyciu telefon prosi o potwierdzenie serwera, a następnie przypina jego odcisk. Serwer, którego tożsamość później się zmieni, zostaje odrzucony; sparuj ponownie przez zaufany kanał, jeśli naprawdę go wymieniłeś.
+## Powiązane poradniki
 
-## Model dostępu
+- [Aplikacja na telefon i parowanie urządzeń](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/)
+- [Slack i mostki czatów](/pl-PL/podrecznik/poradniki/integracja-slack/)
 
-Sparowane urządzenie jest **uwierzytelnione, ale niezaufane**. Kilka niezależnych kontroli nie pozwala, by ujawnione parowanie stało się pełną kontrolą nad serwerem:
+## Powiązane koncepcje
 
-- **Członkostwo to granica.** Parowanie dowodzi, jakim urządzeniem jesteś. To, co wolno Ci czytać lub zmieniać, wynika z Twojej roli w obszarze roboczym, którego nazwa jest w każdym żądaniu, sprawdzanej przy każdym wywołaniu, oraz z Twoich uprawnień do repozytoriów przy wszystkim, co pokazuje kod. Urządzenie, którego użytkownik nie jest członkiem, zostaje odrzucone z komunikatem „Nie jest członkiem tego obszaru roboczego”.
-- **Telefon to niższy poziom.** Operacje zastrzeżone dla pełnych klientów są odrzucane dla telefonu, niezależnie od roli użytkownika: zarządzanie sparowanymi urządzeniami, kopie zapasowe i eksporty, logowanie jednokrotne, serwery MCP, środowiska, sterowanie procesami i flotą oraz przejęcie działającego agenta.
-- **Kilka narzędzi MCP.** Jeśli telefon wywołuje narzędzia MCP, oferowana jest tylko krótka lista dozwolonych narzędzi zgłoszeń, agentów, przestrzeni i wiadomości.
-- **Limity szybkości na osobę.** Ruch zdalny jest ograniczony do 120 wywołań na minutę, z czego 30 to zmiany, wspólnie dla wszystkich urządzeń jednej osoby.
-- **Odwołanie na żywo.** Odwołanie urządzenia zamyka jego otwarte sesje w ciągu kilku sekund.
-
-## Aktualizacje na żywo
-
-Sparowany telefon otrzymuje te same aktualizacje na żywo co komputer: nowe wiadomości agentów, zgłoszenia przypisane do Ciebie i oczekujące zatwierdzenia. Serwer przekazuje zdarzenie tylko dla obszaru roboczego, którego jesteś członkiem. Po włączeniu powiadomień w tle telefon dostaje alerty także wtedy, gdy aplikacja jest zamknięta; nie zawierają one treści wiadomości.
-
-## Zobacz też
-
-- [Używanie Control Center na telefonie](/pl-PL/podrecznik/poradniki/uzywaj-telefonu/)
-- [Sparuj urządzenie](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/)
-- [Wdrażanie i klienci](/pl-PL/podrecznik/koncepcje/wdrazanie/): gdzie telefon plasuje się wśród klientów
-- [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/): zakres ustalany przy każdym wywołaniu, na którym się to opiera
-- [Wieloosobowość — tożsamość, członkostwo i obecność](/pl-PL/podrecznik/koncepcje/wieloosobowosc/): role, członkostwo i uprawnienia do repozytoriów
+- [Architektura i wdrożenie](/pl-PL/podrecznik/koncepcje/architektura/)
+- [Uprawnienia, role i SSO](/pl-PL/podrecznik/koncepcje/autoryzacja/)

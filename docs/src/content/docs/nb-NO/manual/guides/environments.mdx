@@ -1,26 +1,21 @@
 ---
-title: Sett opp miljøer
-description: Gi hvert område og hver pull request sin egen kjørende stack, med compose, en egen CLI, overvåkede prosesser eller en skrivebordsapp.
+title: Utviklingsmiljøer og lokale porter
+description: Definer en kjørende stack for hvert område og hver pull request, og videresend terminalporter til maskinen din, nettlesere, Android eller utviklingsdomener.
 slug: nb-NO/handbok/slik-gjor-du/miljoer
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-Et **miljø** er den kjørende stacken til et område: tjenestene en gren trenger, isolert fra alle andre områder, synlig i sidefeltet og tilgjengelig for agenter. Pull requests får også et, fordi en PR allerede har sitt eget område.
+Et **miljø** gir hvert område (og hver pull request) egne kjørende tjenester, utviklingsservere, oppgaver eller skrivebordsapp. For ad hoc-utviklingsservere som startes i en terminal, gjør **portvideresending** dem tilgjengelige for maskinen din, den innesluttede nettleseren, Android-emulatoren eller LAN uten kollisjoner.
 
-En administrator for arbeidsområdet skriver en **definisjon** én gang. Medlemmer klikker deretter **Start** i delen **Miljø** i sidefeltet til et område eller en PR. Definisjoner ligger i databasen til arbeidsområdet, så en funksjonsgren endrer aldri hva Control Center kjører, selv om verktøyene fortsatt kjører koden i grenen.
+Hvert definisjonsfelt og hver grense står i [Miljøer og rig](/nb-NO/handbok/referanse/miljoer/).
 
-Hvert felt, hver komponenttype og hver grense står i [referansen for miljødefinisjoner](/nb-NO/handbok/referanse/miljoer/).
+## Sett opp en miljødefinisjon
 
-## Før du begynner
+En arbeidsområdeadministrator skriver definisjonen én gang (serverens eier må lagre eller godkjenne definisjoner som kjører på verten; administratorer kan lagre definisjoner som bare kjører i VM-er).
 
-- Å skrive en definisjon krever en arbeidsområdeadministrator. En definisjon som kjører noe på serververten (vertsplassering, en sjekk som kjører en kommando, eller en `provision`- eller `archive`-oppgave), kan bare lagres eller godkjennes av [serdeieren](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier). En administrator kan lagre en som kjører helt i en VM.
-- Å starte, stoppe eller starte på nytt et miljø krever skrivetilgang til alle repoer i spacet.
-
-## Opprett en definisjon
-
-1. Åpne **Innstillinger → Arbeidsområde → Miljøer**, eller klikk **Sett opp miljø** i **Miljø**-seksjonen til et space som ikke har ett.
-2. Klikk **Ny definisjon**, og deretter **Tom definisjon** eller **Utkast fra repo**. Et utkast søker gjennom repoet etter compose-filer, en `Procfile` og `package.json`-skript, og du går gjennom resultatet.
-3. Fyll ut skjemaet, eller bruk fanen **JSON**. En enkel compose-repo trenger så mye:
+1. Åpne **Innstillinger → Arbeidsområde → Miljøer** (eller klikk **Sett opp miljø** i sidepanelet til et område).
+2. Klikk **Ny definisjon** → **Tom definisjon** eller **Utkast fra repo** (skanner automatisk compose-filer, `Procfile` og `package.json`-skript).
+3. Rediger skjemaet eller fanen **JSON**. En minimal compose-definisjon ser slik ut:
 
    ```jsonc
    {
@@ -31,70 +26,50 @@ Hvert felt, hver komponenttype og hver grense står i [referansen for miljødefi
    }
    ```
 
-   Alt annet har en standardverdi: compose-filen blir funnet, alle tjenester kjører, porter tildeles, HTTP-endepunkter oppdages, og miljøet får navn etter grenen. Referansen har [eksempler](/nb-NO/handbok/referanse/miljoer/#eksempler) for et CLI-verktøy, en pnpm-monorepo og en skrivebordsapp.
-4. Lagre. Et felt redaktøren ikke kan godta, listes under **Rett opp dette før du lagrer**, med sin sti.
-5. Klikk **Kjør test**. Det starter et engangsmiljø, venter til det er klart og ødelegger det.
+4. Klikk **Lagre**, og deretter **Kjør test** for å starte, verifisere og rive ned en engangskopi.
 
-For å beholde en definisjon i et repo, bruk **Koble til en repofil**, knytt hver av filens roller til et repo i arbeidsområdet under **Roller i denne filen**, og klikk **Koble til og godkjenn**. Control Center leser filen bare fra standardgrenen, og kjører bare den godkjente versjonen. En nyere versjon viser **Oppdatering tilgjengelig** og endrer ingenting før noen klikker **Godkjenn denne versjonen**. **Overstyringer for arbeidsområdet** endrer rollebindinger eller andre felt for dette arbeidsområdet; filens egen tekst er skrivebeskyttet der.
+**Behold definisjoner i repoet ditt:** klikk **Koble til en repofil**, knytt hver rolle til et arbeidsområderepo under **Roller i denne filen**, og klikk **Koble til og godkjenn**. Control Center leser bare standardgrenen og kjører bare den godkjente versjonen, til noen klikker **Godkjenn denne versjonen**.
 
-### Godkjenn en definisjon som kjører på serveren
-
-En definisjon som kjører på verten, venter til gjeldende servereier har lagret eller godkjent den. Inntil da ser medlemmer «Serveieren har ikke godkjent dette miljøet ennå, så det kan ikke kjøre på denne serveren.». Som serveier ser du «Kjører på denne serveren. Godkjenn den for å la den starte.» under raden, med **Godkjenn**, og **Gjennomgå og godkjenn** på et miljø som er holdt tilbake.
-
-En arbeidsområdeadministrator som lagrer en slik definisjon, blir avvist med «Bare serveieren kan lagre eller godkjenne et miljø som kjører på serververten. En arbeidsområdeadministrator kan bruke ett som kjører i en rigg.»
+:::note[Godkjenning på verten, forks og VM-er]
+- **Kjøring på verten:** definisjoner som kjører på serververten venter til den gjeldende **servereieren** klikker **Godkjenn**.
+- **Fork-PR-er:** `compose`- og `task`-definisjoner kjører forks i en microVM som standard; andre krever administratorgodkjenning per start (sett `policy.forkPrs` til å overstyre eller `deny`).
+- **Plassering i VM:** sett `"placement": "rig"` (eller **Placement → In a VM**) for `compose`- og `task`-stacks uten Docker-tilgang på verten (bare offentlige registre).
 
 ## Start og bruk et miljø
 
-1. I et space eller en PR åpner du **Miljø**-seksjonen i sidepanelet og klikker **Start**. Hvis definisjonen har valg, velger du dem i skjemaet.
-2. Se komponentene komme opp. En komponent som trenger deg, viser **Handling kreves** (se nedenfor).
-3. Åpne et endepunkt med **Åpne i fane**, **Kopier URL** eller **Åpne i Browser (VM)**. URL-er ser ut som `http://web--fix-login--shop.localhost:7355` og trenger ingen oppføringer i hosts-filen.
-4. Jobb med en komponent fra raden: **Logger** åpner loggene i en fane, **Start på nytt** starter den på nytt, **Åpne** åpner terminalen til en prosess, **Kjør** kjører en oppgave og **Exec** kjører en kommando i en tjeneste.
-5. Klikk **Stopp** når du er ferdig, eller **Ødelegg** for å fjerne miljøet og dataene. **Flere miljøhandlinger** har også **Oppdater**, **Tilbakestill data** og, for administratorer, **Rediger definisjon**.
+I sidepanelet til et område eller en PR åpner du **Miljø** og klikker **Start** (krever skrivetilgang til områdets repoer).
 
-Et inaktivt miljø stopper etter 4 timer som standard. Hver space-terminal får miljøets porter og URL-er som `CC_ENV_*`-variabler.
+- Endepunkter får automatiske `*.localhost`-URL-er (som `http://web--fix-login--shop.localhost:7355`) med **Åpne i fane**, **Kopier URL** og **Åpne i Browser (VM)**.
+- Handlinger per komponent: **Logger**, **Start på nytt**, **Åpne** (terminal), **Kjør** (oppgave) og **Exec**.
+- Klikk **Stopp** eller **Ødelegg** når du er ferdig (**Flere miljøhandlinger** har **Oppdater**, **Tilbakestill data** og **Rediger definisjon**). Inaktive miljøer stopper etter 4 timer som standard.
+- Terminaler får `CC_ENV_*`-variabler for porter og URL-er. Agenter bruker `cc-env`- og `environment_*`-verktøy (kommandoer på verten faller under sikkerhetsreglene **Kjør kommandoer på verten**).
+- **Handling kreves:** hvis et verktøy trenger et svar på oppsett, pålogging eller Docker, følg ledeteksten i terminalen eller klikk **Prøv på nytt**. Agentstarter åpner aldri interaktive terminaler.
 
-### Når det står Handling kreves
+### Oppsettskript og skrivebordsapper
 
-Verktøyet venter på en person og er ikke ødelagt:
+- Legg til en `task` med `"when": ["provision"]` eller `["archive"]` for å kjøre oppsett og nedrivning for hvert worktree (også uten å starte et miljø). En mislykket `provision`-oppgave gjør at oppsettet av området feiler.
+- Legg til en `app`-komponent som peker direkte på en ferdig bygget skrivebordsbinær (ikke `open -a`; gi macOS **Skjermopptak** og **Tilgjengelighet** tilgang én gang; støttes ikke på Windows). Bruk **Åpne** eller **Bygg på nytt og åpne igjen**; agenter styrer den via `app_use`.
 
-- **Dette må settes opp på serveren**: verktøyet trenger et svar, for eksempel et `sudo`-passord. Hvis definisjonen tillater det, åpnes en **Miljøoppsett**-terminalfane for den som trykte **Start**; svar der, så fortsetter starten. Ellers klikker du **Kjør i terminal**, kjører kommandoen og deretter **Prøv på nytt**.
-- **Du må logge inn**: kjør innloggingskommandoen verktøyet viser, og klikk deretter **Prøv på nytt**.
-- **Noe dette trenger er ikke tilgjengelig**: start det som mangler, for eksempel Docker, og klikk deretter **Prøv på nytt**.
+## Videresend porter fra en terminal
 
-En start gjort av en agent åpner aldri en terminal; den venter på deg.
+Når du starter en utviklingsserver (`pnpm dev`, `python -m http.server 8000`) i et områdes **Terminal (VM)** eller terminal på verten, får pluggikonet øverst til høyre i terminalen en prikk. Klikk på det for å administrere videresendinger for området (`3000 → 3000`: gjesteporten til venstre, lokal port til høyre).
 
-## Kjør oppsettskript for repoet
+- **Denne datamaskinen:** klikk **Kopier lokal URL** (`http://localhost:<right-hand port>`, bare loopback).
+- **Browser (VM):** åpne `localhost:<left-hand port>` (eller den omkartlagte høyre porten) i samme samtale. Bind aldri `--host` / LAN-IP for nettleseren i VM-en.
+- **Android-emulator:** når du åpner områdets fane **Android**, kjøres `adb reverse` automatisk for den porten (å bytte område endrer målet for den delte emulatoren). iOS-simulatoren deler Mac-loopback direkte.
+- **Lokalt nettverk:** `…` → **Del på lokalt nettverk** eksponerer `<server-ip>:<random port>` (**Bare lokalt** tilbakestiller).
+- **HTTPS-utviklingsdomene:** `…` → **Sett et nettleserdomene (.test)** kobler et unikt `.test`- eller `.localhost`-navn til Browser (VM) med et gyldig sertifikat (`https://myapp.test`).
+- **Manuelle videresendinger og automatisk videresending:** slå av **Videresend porter automatisk** eller klikk **Legg til port** for å beholde en fast kobling etter omstart.
 
-For å kjøre oppsett og opprydding med hvert worktree i et repo, selv i spaces der ingen starter et miljø, legger du til en `task` med `"when": ["provision"]` eller `["archive"]`. En definisjon som bare har slike oppgaver, trenger ingen ankerrolle. En `provision`-oppgave som feiler, gjør at oppsettet av spacet feiler. Se [worktree-oppgaver](/nb-NO/handbok/referanse/miljoer/#utløsere-for-oppgaver).
-
-## La agenter bruke det
-
-Agenter i spacet kan sjekke, starte og stoppe miljøet, lese logger og kjøre oppgaver via `cc-env` eller `environment_*`-verktøyene. De handler bare på miljøet i sitt eget space og får aldri Docker-socketen. Kommandoer som kjører på verten, faller under **Kjør kommandoer på verten** i [sikkerhetsregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/), som spør først som standard. Be agenter lese endepunkter fra `environment_status` i stedet for å gjette en URL.
-
-## Kjør pull requests fra forks
-
-Koden i en fork er ikke betrodd. Som standard kjører en definisjon med bare `compose`- og `task`-komponenter stacken til en fork i en microVM uten forespørsel, og enhver annen definisjon krever en administrator for hver start. Sett `policy.forkPrs` for å endre det, eller til `deny` for å avvise forks. [Pull requests fra forks](/nb-NO/handbok/referanse/miljoer/#pull-requests-fra-forker) lister hva som endres for en fork.
-
-## Kjør stacken i en VM
-
-Sett `"placement": "rig"` (**Plassering → I en VM** i skjemaet) for å kjøre en definisjon med bare `compose`- og `task`-komponenter i en dedikert microVM for hvert space, uten Docker-socket fra verten. Gjester er arm64 på Apple Silicon, og bilder må komme fra et offentlig register. Se [Riggplassering](/nb-NO/handbok/referanse/miljoer/#rig-plassering).
-
-## Kjør en skrivebordsapp
-
-1. Legg til en `app`-komponent der `command` er den bygde binærfilen. Start den direkte: med `open -a` vises appen som mislykket rett etter oppstart.
-2. På en macOS-server gir du Control Center **Skjermopptak** og **Tilgjengelighet** én gang i Systeminnstillinger. Serveren trenger en grafisk økt; skrivebordsapper kjører ikke på Windows.
-3. Klikk **Åpne** på appens rad. **Bygg på nytt og åpne igjen** kjører dens `prepare`-oppgave og appen på nytt.
-
-Agenter styrer appens vinduer med `app_use`, som bare når prosessene i dette miljøet. Agentstarter spør først som standard, og agentens inndata stopper mens en person har kontrollen.
+Å endre videresendinger krever skrivetilgang til områdets repoer; medlemmer med bare lesetilgang kan fortsatt se dem.
 
 ## Relaterte veiledninger
 
-- [Bruk områder](/nb-NO/handbok/slik-gjor-du/omrader/)
-- [Videresend porter fra en terminal](/nb-NO/handbok/slik-gjor-du/vm-porter/)
-- [Gi en agent en maskin å teste på](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/)
-- [Konfigurer tillatelsesregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)
+- [Test på engangsmaskiner (rigs)](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/)
+- [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
+- [Tillatelsesregler og sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)
 
 ## Beslektede konsepter
 
-- [Autorisering](/nb-NO/handbok/konsepter/autorisasjon/): hvem som kan lagre, godkjenne og starte
-- [Rigger og kabinetter](/nb-NO/handbok/konsepter/stasjoner/)
+- [Rigs (engangsmaskiner)](/nb-NO/handbok/konsepter/stasjoner/)
+- [Referanse for miljøer og rigs](/nb-NO/handbok/referanse/miljoer/)

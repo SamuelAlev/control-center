@@ -1,142 +1,89 @@
 ---
-title: Slash příkazy
-description: Každý příkaz, který můžeš napsat do composeru, co dělá a kde běží.
+title: Slash příkazy, zkratky a trasy
+description: Slash příkazy composeru, magická klíčová slova, klávesové zkratky, poznámky k přístupnosti a každou URL trasu aplikace.
 slug: cs-CZ/prirucka/referencni-prirucka/slash-prikazy
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-Příkazy, které se píšou do composeru prostoru. Padají do tří skupin podle toho, kde účinkují, a ten rozdíl je podstatný: **místní** příkaz neputuje jako zpráva, takže se neobjeví v přepisu a k agentovi se nedostane.
+## Slash příkazy
 
-| Kde běží      | Co to znamená                                                                                              |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Místní**    | Zpracuje ho klient (nebo operace na serveru, kterou spustí klient). Příkaz neputuje jako zpráva, takže ho žádný agent neuvidí. |
-| **Vedlejší**  | Jedno volání modelu na serveru o konverzaci. Konverzace se nemění.                                         |
-| **Odeslání**  | Nastaví režim nebo pokyn pro běh, který zpráva spustí.                                                     |
+**Místní** běží v klientu (žádný agent to nevidí); **Vedlejší** spustí jedno volání modelu pouze pro čtení bez změny historie; **Odeslání** nastaví režim a pokyny pro běh.
 
----
+| Příkaz | Rozsah | Co dělá |
+| --- | --- | --- |
+| `/plan [request]` | Místní → odeslání | Přepne konverzaci do režimu **Plán** pouze pro čtení (volitelný prompt se spustí okamžitě) |
+| `/goal [flags] <objective>` | Odeslání | Spustí trvalý cíl (`--budget`, `--max`, `--days`, `--check`, `--checker`, `--fresh`, `--unattended wait\|assume`; holý text otevře rozhovor). Pozastavení a zastavení jsou na kartě cíle, ne jako slash příkazy |
+| `/loop [every <interval>] [flags] <prompt>` | Odeslání | Naplánuje opakované probuzení začínající hned (min. 60 s; bez `every` pro samostatně řízené 1–60 min). Příznaky: `--max`, `--days` (výchozí 30), `--budget` |
+| `/schedule <when> [flags] <prompt>` | Odeslání | Naplánuje pozdější probuzení (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Stejné příznaky jako `/loop` |
+| `/refine` | Odeslání | Stručná revize pouze pro čtení, která navrhuje vylepšení pod **Paměť → Vylepšení** (max. 1 / 20 min na konverzaci) |
+| `/vibe [task]` | Odeslání (vestavěný) | Režim režiséra: nástroje jen pro čtení a 5 pracovních příkazů, které spouštějí paralelní editory |
+| `/compact` | Lokálně → server | Shrne starší historii do zhuštěného kontextu (počkej, až odpověď skončí) |
+| `/shake [tool_output\|images\|all]` | Lokálně → server | Zahodí staré výstupy nástrojů a snímky obrazovky bez volání modelu (výchozí `tool_output`) |
+| `/context [agent]` | Lokálně | Otevře kartu průzkumníka kontextu (`Context · <name>`) zobrazující cenu tokenů po vrstvách |
+| `/handoff [focus]` | Vedlejší | Vygeneruje předávací dokument pro studený start |
+| `/btw <question>` | Vedlejší | Odpoví na vedlejší otázku, aniž by se přidala do přepisu |
+| `/tree` | Lokálně | Otevře navigátor větví, ze kterého lze pokračovat nebo rozdvojit dřívější zprávu |
+| `/export` | Lokálně | Uloží soběstačný HTML přepis (`Documents/ControlCenter/exports/`, nebo stažení) |
+| `/dump` | Lokálně | Zkopíruje přepis jako Markdown do schránky (uvažování vynecháno) |
+| `/todo [subcommand]` | Lokálně | Otevře nebo spravuje kontrolní seznam (`append`, `start`, `done`, `drop`/`rm`, `edit`, `copy`, `export`, `import`) |
+| `/skill:<name> [args]` | Odeslání (vestavěný) | Použije nainstalovanou dovednost pracovního prostoru (nebo `/skill:<repo>:<name>` pro dovednosti repozitáře) |
+| `/<custom> [args]` | Odeslání (vestavěný) | Spustí příkaz v Markdownu z `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` nebo `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-## Řízení běhu
+**Magická klíčová slova (vestavěný harness, samostatně malými písmeny mimo bloky kódu):** `ultrathink` (nejvyšší úroveň uvažování pro odpověď), `orchestrate` (paralelní delegování + ověřování).
 
-### `/plan`
+## Klávesové zkratky
 
-**Místní → odeslání.** Zapne na konverzaci režim Plan: worktree jen pro čtení a plocha nástrojů zastropovaná na `read`. Holé `/plan` režim jen přepne a jako zpráva neputuje; když za ním je text, běh spustí zbytek řádku.
+Stiskni `?` v aplikaci pro přehled zkratek. `Cmd` = `⌘` na macOS, `Ctrl` na Windows/Linuxu. *(Webové prohlížeče si vyhrazují `Cmd/Ctrl` + `T`, `W`, `N`, `1–9`.)*
 
-### `/goal [flags] <objective>`
+| Rozsah | Zkratka | Akce |
+| --- | --- | --- |
+| **Globální** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | Paleta příkazů / přehled zkratek / Nastavení |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | Zpět / znovu (mimo textová pole) |
+| | `Cmd/Ctrl+Shift+T` | Přepnout motiv (mimo karty prostoru a PR, kde znovu otevře zavřenou kartu) |
+| | `Cmd/Ctrl+Shift+Alt+F` | Přepnout režim soustředění |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | Přepínač / předchozí / další / pracovní prostor 1–9 |
+| **Doručená pošta a seznam PR** | `F` / `R` / `Enter` | Nabídka filtrů / obnovení (seznam PR) / otevření vybraného PR |
+| **Detail PR a prostoru** | `Cmd/Ctrl+P` / `W` / `Shift+T` | Přejít na soubor / zavřít kartu / znovu otevřít zavřenou kartu (až 20) |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | Otevřít editor / přepnout postranní panel / diktování / nový prostor |
+| | `J` / `K` / `Enter` | Další / předchozí prostor nebo odeslání zprávy (editor zpráv) |
+| **Prohlížeč diffů** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Další / předchozí soubor / označit jako zobrazený / sbalit / seznam souborů / hledat (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
+| **Výběr pracovního prostoru** | `Cmd/Ctrl+N` / `Enter` | Nový pracovní prostor / otevřít vybraný |
+| **Nastavení** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Hledání / další / předchozí stránka / nový agent nebo repozitář / znovu prohledat adaptéry |
+| **Kanál novinek** | `J` / `K` / `Enter` / `S` / `R` | Další / předchozí / otevřít / přidat do záložek / obnovit |
+| **Profily** | `R` / `/` / `Cmd/Ctrl+F` | Obnovit / přejít na hledání |
 
-**Odeslání.** Spustí trvalý cíl: agent pracuje na cíli po segmentech, napříč restarty, dokud server neověří, že je hotovo, dokud ho osoba neuzavře, nebo dokud nedosáhne limitu. Viz [Usilujte o cíl](/cs-CZ/prirucka/navody/usilujte-o-cil/).
+**Přístupnost:** plná navigace klávesnicí (Tab/šipky/Home/End), `Escape` zavírá nabídky a dialogy, `Shift+F10` otevírá kontextové nabídky, `F6` přesune fokus na nejnovější oznámení, respektuje se omezení pohybu a systémové nastavení velikosti textu, na ploše funguje gesto dvěma prsty zpět a vpřed.
 
-Napsání `/goal` s textem nejdřív otevře **rozhovor o cíli** — krátký průchod, který se ptá na kritéria úspěchu, která umí hodnotitel rozhodnout bez vlastního úsudku, na kontroly, které musí projít, hranice rozsahu a podmínky zastavení, a pak nabídne samostatného ověřovatele, čerstvé segmenty a odpovídání na vlastní otázky. Na každém kroku je **Přeskočit a spustit jak je napsáno**.
+## Mapa tras
 
-Příznaky mohou být kdekoli ve zprávě: `--budget <dollars>` (rozpočet cíle, výchozích 50), `--max <N>` (strop segmentů), `--days <N>` (termín), `--check "<command>"` (až 5), `--checker <agent>`, `--fresh` a `--unattended wait|assume`; [Spuštění cíle](/cs-CZ/prirucka/navody/usilujte-o-cil/#spuštění-cíle) popisuje, co každý z nich dělá. Neznámý nebo opakovaný příznak se odmítne a návrh zůstane v editoru. Sekce `## Success criteria`, `## Boundaries`, `## Stop conditions` a `## Checks` se stanou kontraktem cíle.
+**Bez předpony:** `/splash`, `/onboarding`, `/workspaces`, `/workspaces/:workspaceId` (→ `/inbox`).
 
-`/goal pause`, `/goal resume` a `/goal drop` nejsou slash příkazy. Pozastavení, obnovení a zastavení jsou na kartě cíle v panelu **Obecné** konverzace a na záložce cíle.
+**Trasy pracovního prostoru** (pod `/workspaces/:workspaceId`):
 
-### `/loop [every <interval>] [flags] <prompt>`
+| Cesta | Parametry | Obrazovka |
+| --- | --- | --- |
+| `/inbox` | — | Sjednocená doručená pošta |
+| `/spaces`, `/spaces/:spaceId` | `?m=`, `?tab=` | Prostory a hluboký odkaz na zprávu nebo kartu |
+| `/documents`, `/mine`, `/shared`, `/trash`, `/:documentId` | — | Dokumenty a plátna |
+| `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tickety a projekty |
+| `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Seznam PR, editor, pracovní plocha |
+| `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Seznam pipeline, spouštěč, detail běhu |
+| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
+| `/meetings`, `/record`, `/:meetingId` | — | Seznam schůzek, nahrávání, zápis |
+| `/calendar`, `/calendar/:eventId` | — | Zobrazení kalendáře a detail události |
+| `/newsfeed`, `/newsfeed/article/:articleId` | — | Kanály a čtečka |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Využití, Analýzy, Živě, Kvalita, skripty |
+| `/users/:login`, `/teams/:organization/:slug` | — | Profily uživatelů a týmů na GitHubu |
+| `/api-keys` | — | Klíče API (pouze URL) |
 
-**Odeslání.** Vytvoří plán, který agenta probudí s promptem hned a pak znovu: v každém intervalu (nejméně 60 sekund), nebo bez `every` po prodlevě, kterou agent pokaždé zvolí (1 až 60 minut). `--max <N>` omezí počet běhů, `--days <N>` ho ukončí (výchozích 30 dní), `--budget <dollars>` omezí jeho útratu. Viz [Plány a probuzení](/cs-CZ/prirucka/navody/plany-a-probuzeni/).
+**Trasy nastavení** (`/settings` → `/settings/you/profile`):
 
-### `/schedule <when> [flags] <prompt>`
-
-**Odeslání.** Vytvoří plán, který agenta probudí později: `in 2h`, `at 09:00` (nejbližší takový čas v časovém pásmu pracovního prostoru), `at <ISO time>` nebo `cron "0 9 * * 1-5"` (uvozovky jsou volitelné). Přijímá stejné `--max`, `--days` a `--budget` jako `/loop`. Čeká na svůj první čas.
-
-### `/refine`
-
-**Odeslání.** Požádá o krátkou kontrolu jen pro čtení nad prací v konverzaci, která může navrhnout vylepšení paměti, politik, poznámek agenta nebo dovedností. Návrhy čekají na záložce **Vylepšení** v [**Nastavení → Pracovní prostor → Paměť**](/cs-CZ/prirucka/navody/sprava-pameti/#rozhodni-o-vylepšeních), dokud je někdo nepřijme. Nejvýš jedna kontrola na konverzaci každých 20 minut.
-
-`/goal`, `/loop`, `/schedule` a `/refine` působí jen ve zprávě, kterou napíšete sami, na obou adaptérech; z agenta, pipeline nebo probuzení je stejný text obyčejnou zprávou. `/goal`, `/loop` nebo `/schedule`, které nelze přečíst, ponechá váš návrh a řádek nad textem v editoru říká, co je špatně.
-
-### `/vibe [task]`
-
-**Odeslání. Jen vestavěný harness.** Promění relaci v **ředitele**: její vlastní nástroje klesnou na `read` plus pět sloves pro workery a úpravy dělají workeři na pozadí. Viz [Řiďte workery na pozadí](/cs-CZ/prirucka/navody/rizeni-workeru-na-pozadi/).
-
----
-
-## Správa kontextu
-
-### `/compact`
-
-**Místní → server.** Složí starší historii do ukotveného souhrnu a pokračuje na zkompaktovaném kontextu. Nebere žádný argument. Dokud agent ještě pracuje, odmítne se s hláškou „Agent ještě pracuje. Zkompaktuj, až tah skončí.“
-
-### `/shake [target]`
-
-**Místní → server.** Zahodí těžký obsah **bez** souhrnu: žádné volání modelu, každé slovo zůstane a vyprázdní se jen ten objem, který by stejně nikdo nečetl znovu.
-
-| Parametr      | Zahodí                                    |
-| ------------- | --------------------------------- |
-| `tool_output` | Starší výsledky nástrojů, ve kterých se nic nestalo (výchozí) |
-| `images`      | Staré snímky obrazovky, text u nich zůstane |
-| `all`         | Obojí                                     |
-
-### `/context [agent]`
-
-**Místní.** Otevře průzkumník kontextu agenta téhle konverzace na vlastní záložce: každý segment a část jeho kontextového okna — systémový prompt, skilly, kontextové soubory, schémata nástrojů, historie a obrázky — s cenou každé části a s doslovným obsahem za ní.
-
-V prostoru s **víc než jedním agentem** holé `/context` otevře okno, které právě čte ukazatel využití kontextu v záhlaví prostoru — toho agenta, který tu pracoval naposled, tedy toho, jehož zpráva je dole v proudu — a záložka se jmenuje `Context · <name>`, aby bylo vidět, čí je. Jiného přepneš jménem: `/context qa` (`@` je volitelné). Napsané jméno se musí shodovat přesně.
-
----
-
-## Dotazy ke konverzaci
-
-Tyto příkazy spotřebují jedno volání modelu a **konverzaci nikdy nezmění**.
-
-### `/handoff [focus]`
-
-**Vedlejší.** Napíše dokument předání pro toho, kdo práci bere bez předchozího kontextu: co je úkol, co se zjistilo, co zbývá.
-
-### `/btw <question>`
-
-**Vedlejší.** Odpoví na otázku k dosavadní práci a otázku ani odpověď do přepisu nepřidá.
-
----
-
-## Navigace a export
-
-### `/tree`
-
-**Místní.** Otevře navigátor větví: kde se konverzace rozvětvila, na které cestě právě je a jak se vrátit k té, kterou jsi opustil. Viz [Větvení konverzace](/cs-CZ/prirucka/navody/vetveni-konverzace/).
-
-### `/export`
-
-**Místní.** Zapíše konverzaci do soběstačného souboru HTML: sbalitelné karty nástrojů, žádný soubor stylů, žádný skript, žádný hostitel obrázků. V desktopové aplikaci skončí v `Documents/ControlCenter/exports/`, na webu se stáhne.
-
-### `/dump`
-
-**Místní.** Zkopíruje přepis do schránky jako markdown, s voláními nástrojů ve sbalitelných blocích. Uvažování se vynechá.
-
----
-
-## Všechno ostatní
-
-### `/todo [subcommand]`
-
-**Místní.** Ukáže a upraví trvalý seznam úkolů konverzace. Holé `/todo` otevře editor. Podpříkazy: `append`, `start`, `done`, `drop` (alias `rm`), `edit`, `copy`, `export`, `import`.
-
-### `/skill:<name> [args]`
-
-**Odeslání. Jen vestavěný harness.** Použije nainstalovanou dovednost.
-
-### `/<your-command> [args]`
-
-**Odeslání. Jen vestavěný harness.** Libovolný soubor markdown v repozitáři pod `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` nebo `.opencode/commands`. Vnořené `foo/bar.md` je dostupné i jako `foo:bar`.
-
-Šablony: `$1`, `$@`, `$@[start:length]` a `$ARGUMENTS`; když zástupný znak chybí, argumenty se připojí k tělu. Tělo příkazu nahradí tvoji zprávu; frontmatter jako `allowed-tools` nebo `model` nemění model běhu ani plochu nástrojů. Příkazy z repozitáře se v automatickém doplňování editoru nezobrazují.
-
----
-
-## Magická klíčová slova
-
-Nejde o příkazy. Na vestavěném harnessu samostatné slovo malými písmeny kdekoli v promptu připojí k tomu tahu skrytý pokyn.
-
-| Slovo         | Účinek                                                             |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | Maximální úsilí uvažování na ten tah                               |
-| `orchestrate` | Deleguj nezávislou práci paralelně a ověř každou fázi              |
-
-`orchestrate,` sedí; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` a `orchestrate()` ne; slova uvnitř ohrazených bloků kódu, úseků kódu na řádku a sekcí XML se ignorují.
+- **Vy:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
+- **Pracovní prostor:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Server:** `connection`, `sso` *(vlastník)*, `providers` (`?adapter=`), `mcp` *(vlastník/správci)*, `voice`, `rigs`, `sandbox`, `people` *(vlastník)*, `audit` *(vlastník/správci)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Viz také
 
-- [Chatujte s agentem](/cs-CZ/prirucka/navody/chat-s-agentem/)
-- [Používejte režim plánu](/cs-CZ/prirucka/navody/rezim-planu/)
-- [Usilujte o cíl](/cs-CZ/prirucka/navody/usilujte-o-cil/)
-- [Historie konverzací](/cs-CZ/prirucka/koncepty/historie-konverzaci/)
+- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
+- [Přizpůsob si aplikaci](/cs-CZ/prirucka/navody/rezim-soustredeni/)
+- [Pracovní prostory a společná práce](/cs-CZ/prirucka/koncepty/pracovni-prostory/)

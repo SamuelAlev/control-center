@@ -1,84 +1,78 @@
 ---
-title: Bir toplantıyı kaydetme ve özetleme
-description: Bir görüşmeyi kaydedin, transkriptini alın ve bunu notlara, eylem öğelerine ve kararlara dönüştürün.
+title: Toplantılar ve takvim
+description: Yerel transkripsiyon ve konuşmacı etiketleriyle görüşmeleri kaydedin, eylem öğelerini bilete dönüştürün ve Google Calendar ile eşitleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/toplanti-kaydetme
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Nasıl çalıştığı için [Toplantılar ve transkripsiyon](/tr-TR/kilavuz/kavramlar/toplantilar/) sayfasına bakın.
+Toplantıları doğrudan Control Center içinde kaydederek konuşmacı etiketli bir transkript, yapılandırılmış notlar, eylem öğeleri ve kararlar elde edin. Olay programınızı görmek, RSVP yanıtı vermek, etkinlik oluşturmak ya da taşımak ve tek tıkla katılıp kaydetmek için **Google Calendar**’ı bağlayın.
 
-## Başlamadan önce
+## Bir toplantıyı kaydedin
 
-- **Konuşma modelini bekleyin, ardından sunucuyu yeniden başlatın.** Sunucu, seçili konuşma modelini ilk açılışta indirir ancak yalnızca başlangıçta devreye alır. Bu olmadan kayıt, `Could not start recording on the host: …` hatasıyla başarısız olur. Farklı bir model seçmek için **Ayarlar → Sunucu → Ses ve toplantı modelleri** yoluna gidin; bu da yeniden başlatma gerektirir.
-- İlk kayıtta işletim sisteminiz sorduğunda **mikrofon** iznini verin.
-- **macOS 14.4+** üzerinde sistem sesi için sürücü gerekmez, ancak işletim sistemi ikinci kez bir _ses yakalama_ izni ister. Bu izni reddetmek başlatmayı `System-audio capture permission denied.` hatasıyla düşürür. macOS 14.4 öncesinde sistem sesi yakalama yoktur.
-- **Linux**’ta `parecord` (pulseaudio-utils) ya da `pw-record` (pipewire) `PATH` üzerinde olmalıdır. İkisi de yoksa başlatma `No system-audio capture tool found` hatasıyla başarısız olur.
+### İlk kaydınızdan önce
 
-:::caution[Toplantı sesinizin gittiği yer]
-Kayıt ve transkripsiyon sunucu makinesinde çalışır, ancak yazılı çıktı sıradan bir ajan çalıştırmasıdır: tam transkript ve notlarınız, özetleyen ajanın kullandığı model sağlayıcısına gider. Transkript makineden çıkmamalıysa o ajanı yerel bir sağlayıcıya yönlendirin.
+- **Konuşma modeli:** sunucu konuşma modelinizi ilk açılışta indirir ve başlangıçta yükler. **Ayarlar → Sunucu → Ses ve toplantı modelleri** altından bir model seçin (değiştirdikten sonra yeniden başlatın).
+- **İşletim sistemi izinleri:** ilk kayıtta mikrofon iznini verin. **macOS 14.4+** üzerinde sistem sesi için ikinci *ses yakalama* isteğini onaylayın. **Linux**’ta `parecord` (`pulseaudio-utils`) ya da `pw-record` (`pipewire`) kurun.
+
+:::note[Gizlilik]
+Ses yakalama ve transkripsiyon sunucu makinesinde yerel olarak çalışır. Özetleme, transkripti ve notlarınızı özetleyen ajanın model sağlayıcısına gönderir; transkriptlerin makinede kalması gerekiyorsa bu ajanı yerel bir modele yönlendirin.
 :::
 
-## Kaydı başlatma
+### Yakalayın ve özetleyin
 
-1. Kenar çubuğunda **Toplantılar**’ı açın.
-2. **Toplantı kaydet** düğmesine tıklayın.
+1. Kenar çubuğunda **Toplantılar**’ı açın ve **Toplantı kaydet**’e tıklayın.
+   - Masaüstünde sistem sesi otomatik yakalanır. Tarayıcıda, sesi açık olarak bir sekmeyi ya da ekranı paylaşın (Safari, Firefox ve macOS tam ekran paylaşımları sistem sesini çoğu zaman içermez).
+2. Görüşme sırasında **Notlarınız** bölümüne kaba notlar yazın, özetin biçimini belirlemek için bir **Şablon** seçin, **Duraklat/Devam et** ile duraklatıp devam ettirin ya da masaüstünde kayan araç çubuğunu **Ayır** ile ayırın. Canlı transkript **Siz** ile **Diğerleri**’ni etiketler.
+3. **Durdur ve özetle**’ye tıklayın. Konuşmacılar ayrılıp özetlenirken toplantı **İşleniyor** durumunu gösterir, ardından **Tamamlandı** olur.
 
-Kayıt hemen başlar ve mikrofonunuzun yanında diğer katılımcıları taşıyan sistem sesini de yakalar.
+**Toplantıları otomatik algıla** açıkken (**Ayarlar → Siz → Ses**), masaüstü uygulaması etkin takvim etkinliklerini ya da çalışan görüşme uygulamalarını (Zoom, Webex) algılar, **Toplantı algılandı → Toplantı kaydet** seçeneğini sunar ve görüşmenin bittiği göründüğünde sorar.
 
-Tarayıcıda sistem sesi, ses içeren bir ekran paylaşımı olmalıdır. Bir tarayıcı sekmesini (ya da tüm ekranınızı) paylaşın ve seçicide sekme veya sistem sesini açın. Safari, Firefox ve macOS’te tam ekran paylaşımı çoğu zaman bunu sağlayamaz.
+### Yazıyı gözden geçirin
 
-### Uygulamanın kaydı önermesine izin verin
+Şu işlemler için **Notlar**, **Transkript**, **Eylem öğeleri** ve **Kararlar** sekmelerini açın:
 
-**Toplantıları otomatik algıla** açıkken (varsayılan; **Ayarlar → Siz → Ses** altında), masaüstü uygulamasının **Toplantılar** sayfası, bağlı takviminizdeki bir etkinlik şu anda sürüyorsa ya da Zoom veya Webex gibi bir konferans uygulaması çalışıyorsa **Toplantı algılandı** gösterir. Başlatmak için **Toplantı kaydet** ya da **Kapat** düğmesine tıklayın. Kayıt sırasında görüşme bitmiş gibi göründüğünde uygulama bir kez "This meeting looks over. Stop recording?" diye sorar.
+- **Konuşmacıları yeniden adlandırın** (ve gelecekteki toplantılarda otomatik etiketlenmeleri için bir ses profili kaydedin).
+- **Oynat** ile sesi dinleyin, **Düzenle** ile alanları değiştirin, eylem öğelerini işaretleyin ya da **Dışa aktar**’a tıklayarak (Markdown dosyası ya da pano) dışa aktarın.
+- Herhangi bir eylem öğesinde **Bilet oluştur**’a tıklayarak, bir ajana devredebileceğiniz bağlantılı bir bilet açın.
+- **Etkinliğe bağla** ya da **Özeti yeniden çalıştır** (yalnızca masaüstünde; işlenen bir toplantıyı iptal etmek de öyledir).
 
-## Toplantı sırasında
+## Google Calendar’ı bağlayın
 
-- **Notlarınız** bölümüne **kaba notlar** alın. Bunlar sonradan özet ajanına verilir; bu yüzden transkriptin kaçırabileceği her şeyi not edin.
-- **Şablon** satırından **not şablonunu seçin**. Bu, toplantının özetini şekillendirir ve sonraki bir yeniden çalıştırma aynı şablonu kullanır.
-- **Duraklat** ve **Sürdür**. Duraklatılmışken ses yok sayılır.
-- **Ayır** seçeneği, küçük bir kayıt araç çubuğunu diğer pencerelerinizin üzerinde yüzdürür (masaüstü). Kayıt sürerken başka bir uygulamaya geçtiğinizde de kendiliğinden ayrılır. Kaydı bitirmek için durdur düğmesini basılı tutun.
-- Canlı transkript, sözlerinizi **Siz**, görüşmedeki herkesi **Diğerleri** olarak etiketler.
+Takvim hesapları tek bir çalışma alanına ve tek bir üyeye aittir ve her iki dakikada bir eşitlenir.
 
-:::note[Çok sessiz bir konuşmacının transkripti çıkmayabilir]
-Eşik değerini hiç aşmayan ses atlanır; bu yüzden soluk ya da uzaktaki bir konuşmacı hiç transkript üretmeyebilir. Başkaları konuşurken mikrofonunuz sessiz kalırsa ekran mikrofonunuzun kapalı olabileceği uyarısını verir.
-:::
+1. Kenar çubuğunda **Takvim**’i açın ve **Takvim hesabı ekle**’ye tıklayın (ayrıca **Ayarlar → Siz → Profil → Google Calendar** altında da).
+2. **Google Calendar’ı bağla**’ya tıklayın, hesabınızı seçin ve takvim erişimini onaylayın.
+3. Sunucunuz **Control Center Connect** kullanıyorsa tarayıcıda gösterilen 8 karakterlik kodu girin (ya da `control-center://` bağlantısının bunu tamamlamasına izin verin). Sunucunun kendi Google uygulaması kullanılıyorsa pencere kendiliğinden kapanır.
 
-## Durdurma ve özetleme
+Birden fazla Google hesabını birleştirmek için tekrarlayın; tek tek takvimleri kenar çubuğundan gizleyin.
 
-1. **Durdur ve özetle**’ye tıklayın.
-2. Konuşmacılar ayrılırken ve özet yazılırken toplantı **İşleniyor** olarak işaretlenmiş halde açılır.
-3. Özet hazır olduğunda kendiliğinden **Tamamlandı** durumuna geçer.
+### Takvimden etkinlikleri yönetin ve kaydedin
 
-## Yazılı çıktıyı inceleme
+- **Ayırın:** zaman ızgarasında (hafta/gün/ay) sürükleyin ya da **+** düğmesine tıklayın.
+- **Taşıyın / boyutlandırın:** bir etkinliği ya da alt kenarını sürükleyin (yalnızca sahibi ya da düzenleyeni olduğunuz etkinlikler).
+- **Yanıtlayın / silin:** bir etkinliği açıp **Evet / Belki / Hayır** seçeneğinden birine ya da çöp kutusu simgesine tıklayın.
+- **Katılın ve kaydedin (masaüstü):** bir takvim etkinliğini açın (ya da **Toplantı yakında başlıyor** uyarısına tıklayın) ve görüşme bağlantısını açmak, kaydı başlatmak ve toplantıyı otomatik bağlamak için **Katıl ve kaydet**’e tıklayın.
 
-Toplantıda **Notlar**, **Transkript**, **Eylem öğeleri** ve **Kararlar** sekmeleri bulunur. Buradan şunları yapabilirsiniz:
+<details>
+<summary>Yeniden bağlayın, bağlantıyı kesin ya da kendi Google OAuth istemcinizi kullanın</summary>
 
-- **Konuşmacıları yeniden adlandırın**: `Person 1` gibi bir adı gerçek bir adla değiştirin; tek bir satır ya da tüm toplantı için. İstendiğinde ses profilini kaydedin; böylece konuşmacı sonraki toplantılarda otomatik olarak adlandırılır.
-- Oynatma çubuğundan kaydı **Oynat**.
-- Başlığı, notları, eylem öğelerini ve kararları **Düzenle**, eylem öğelerini tamamladıkça işaretleyin.
-- Bir eylem öğesinden **Bilet oluştur**: bu, başlığı eylem öğesi olan yeni bir bilet açar ve öğeyi satıra bağlar. Bileti biletin kendisinden bir ajana atayın (bkz. [İşi ajanlara devretme](/tr-TR/kilavuz/nasil-yapilir/biletleri-devretme/)).
-- Toplantıyı bir takvim etkinliğine eklemek için **Etkinliğe bağla**.
-- Yeni bir geçiş için, örneğin konuşmacıları yeniden adlandırdıktan sonra **Özeti yeniden çalıştır**.
-- **Dışa aktar** seçeneğiyle toplantıyı Markdown olarak bir dosyaya ya da panoya aktarın.
+Google erişimi iptal ederse ya da sunucunun Google istemcisi ya da Connect anahtarı değişirse **Yeniden bağlan** uyarısı görünür. Yeniden yetkilendirmek için **Yeniden bağlan**’a tıklayın. Eşitlenmiş etkinlikleri ve saklanan kimlik bilgilerini silmek için takvim kenar çubuğunda **Bağlantıyı kes**’i kullanın.
 
-**Özeti yeniden çalıştır** ve işlenen bir toplantıyı durdurmak yalnızca masaüstünde kullanılabilir.
+**Kendi Google istemcinizi kullanın (sunucu sahibi):**
+1. [Google Cloud Console](https://console.cloud.google.com/apis/credentials) üzerinde **Google Calendar API**’yi etkinleştirin ve `calendar.events`, `calendar.calendarlist.readonly`, `openid` ile `email` kapsamlarıyla OAuth’u yapılandırın (uygulama doğrulanmamışken kendinizi test kullanıcısı olarak ekleyin).
+2. **Web uygulaması** OAuth istemcisi oluşturun ve tam yönlendirme URI’sini **Ayarlar → Sunucu → Tek oturum açma → Sağlayıcı uygulamaları → Google → Callback URL’leri** bölümünden kopyalayın (`<server origin>/oauth/google/callback`).
+3. Buraya **İstemci id** ve **İstemci gizli anahtarı** değerlerini yapıştırın ya da sunucunun `.env` dosyasına `GOOGLE_OAUTH_CLIENT_ID` ve `GOOGLE_OAUTH_CLIENT_SECRET` değerlerini yerleştirin (kabuk ortamında asla dışa aktarılmaz; Docker’da `/app/bin/.env` yoluna bağlayın).
 
-Masaüstü uygulamasında oynatma ve diğer tüm uygulama sesleri, **Ayarlar → Siz → Ses** bölümünde seçilen **Çıkış aygıtı**na gider.
+**Bir çalışma alanının kendi Google istemcisi (çalışma alanı yöneticisi):** **Ayarlar → Çalışma alanı → Entegrasyonlar → Control Center Connect** altında **Kendi uygulamalarımı kullan** seçeneğini seçin, **Uygula**’ya tıklayın ve ardından **Google Calendar uygulaması** kartını doldurun. **Kendi uygulamalarımı kullan** seçeneği o çalışma alanı için GitHub, Linear ve GIF aramasını da değiştirir.
 
-## Doğrudan bir takvim etkinliğinden kaydetme
-
-[Bir takvim bağladıysanız](/tr-TR/kilavuz/nasil-yapilir/takvim-baglama/), elle başlatmayı atlayabilirsiniz. Bu yalnızca masaüstünde çalışır.
-
-1. Etkinliği **Takvim**’den açın.
-2. **Katıl ve kaydet**’e tıklayın. Katılım bağlantısı olmayan bir etkinlikte bunun yerine **Toplantı kaydet** görünür.
-
-Control Center, görüşme bağlantısını tarayıcınızda açar, kaydı başlatır ve etkinliğe bağlar. **Toplantı yakında başlıyor** bildirimi de aynı **Toplantıya katıl** ve **Katıl ve kaydet** eylemlerini sunar.
+</details>
 
 ## İlgili kılavuzlar
 
-- [Bir Google Calendar bağlama](/tr-TR/kilavuz/nasil-yapilir/takvim-baglama/)
-- [İşi ajanlara devretme](/tr-TR/kilavuz/nasil-yapilir/biletleri-devretme/)
+- [Biletler ve projeler](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/)
+- [Gelen kutusu, bildirimler ve haber akışı](/tr-TR/kilavuz/nasil-yapilir/gelen-kutusu-triyaji/)
+- [Control Center Connect'i barındırın](/tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma/)
 
 ## İlgili kavramlar
 
-- [Toplantılar ve transkripsiyon](/tr-TR/kilavuz/kavramlar/toplantilar/)
+- [Toplantılar ve takvim](/tr-TR/kilavuz/kavramlar/toplantilar/)

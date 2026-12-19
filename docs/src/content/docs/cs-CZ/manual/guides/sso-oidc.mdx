@@ -1,75 +1,61 @@
 ---
-title: Připojte poskytovatele OpenID Connect
-description: Napoj libovolného vydavatele OIDC — Pocket ID, Keycloak, Auth0, Zitadel — k přihlášení do Control Center.
+title: Jednotné přihlášení (SSO a SCIM)
+description: Připoj OpenID Connect nebo SAML 2.0 (Okta, Keycloak, Auth0, Zitadel, Pocket ID), ověř konfigurace ve svém prohlížeči a zřizuj uživatele přes SCIM.
 slug: cs-CZ/prirucka/navody/sso-oidc
-sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
+sourceHash: 139759286499902692087cc3f168f6af2b64dffa
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Funguje jakýkoli vydavatel s certifikací OIDC: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace a další postupují stejnými kroky.
+Vlastníci serveru nastavují jednotné přihlášení v **Nastavení → Server → Jednotné přihlášení**.
 
-## Předpoklady
+## Připojení OpenID Connect (OIDC)
 
-- Poskytovatel OIDC, u kterého můžeš založit klienta. Poznamenej si jeho **client id** a **URL vydavatele** (základ, pod kterým leží dokument `.well-known/openid-configuration`), plus jeho **client secret**, pokud je klient důvěrný. Veřejný klient s PKCE ho nepotřebuje; někteří poskytovatelé mu říkají „SPA“ nebo „native“
-- URL vydavatele musí být **https** (`http` jen pro `localhost`, `127.0.0.1` nebo `::1`)
-- Jsi **vlastník serveru**
+Funguje s libovolným vydavatelem OIDC (Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace). URL vydavatele musí být `https` (`http` je povoleno na `localhost`/`127.0.0.1`/`::1`).
 
-## Postup
-
-1. Otevři **Nastavení → Server → Jednotné přihlášení** a přepni na
-   **OpenID Connect**.
-2. Vyplň **URL vydavatele** a **Client ID** a **Client secret (volitelné)**, pokud ho poskytovatel vydal.
-3. U poskytovatele zaregistruj na tom klientovi přesměrování `https://<your-server>/oidc/callback` a povol rozsahy `openid profile email`.
-4. Když skupiny chodí v jiném claimu než `groups`, nastav název
-   **Claim skupin**. Skupiny namapuj na role, když chceš (SSO nikdy
-   neudělí roli vlastníka).
-5. Pokud už lidé na tomto serveru mají účty, nejdřív potvrď jejich adresy: viz [Jak přihlášení páruje existující účty](#jak-se-přihlášení-páruje-s-existujícími-účty).
-6. Zvol politiku členství (**Přidat uživatele do každého pracovního prostoru při prvním přihlášení**, nebo vyžadovat pozvánky do každého pracovního prostoru zvlášť), zapni **Použít OpenID Connect k přihlášení** a stiskni **Uložit připojení**.
-7. Stiskni **Otestovat připojení**. Ověří discovery dokument vydavatele, tedy všechno kromě cesty tam a zpět v prohlížeči. Abys ověřil i registraci klienta, použij [kontrolu níže](#zkontroluj-konfiguraci-z-téhle-stránky).
-8. Vyzkoušej přihlášení: obrazovka připojení na webu ukáže **Přihlásit se přes OpenID Connect**, nebo otevři přímo `https://<your-server>/oidc/login`.
-9. Volitelně: aby byl SSO jediný způsob přihlášení, vypni na kartě **Ruční párování** volbu **Povolit ruční párování (kódy pozvánek a párovací klíče)**. Server to odmítne, dokud není aktivní žádné připojení SSO.
-
-Prohlížeče uživatelů se musí dostat na server; vydavatel ho nikdy nevolá. Výjimkou je [Provisionování přes SCIM](/cs-CZ/prirucka/navody/sso-scim/).
-
-## Jak se přihlášení páruje s existujícími účty
-
-Přihlášení najde existující účet podle jeho připnuté SSO identity, nebo podle e-mailové adresy, kterou ručí jak poskytovatel (`email_verified: true`), tak účet. Adresa, kterou někdo zadal ve svém profilu nebo v pozvánce, se nikde neshoduje, takže je nejdřív potvrď: otevři **Nastavení → Server → Lidé** a u každého řádku označeného **E-mail nepotvrzen** použij **Potvrdit e-mail**. Jinak každý z těchto lidí dostane při prvním přihlášení přes SSO druhý účet, nebo bude odmítnut, pokud je vypnuté **Provisionovat neznámé uživatele při prvním přihlášení**. Úplná pravidla jsou v [referenci SSO](/cs-CZ/prirucka/referencni-prirucka/sso/#přiřazení-účtů).
-
-Někteří poskytovatelé `email_verified` vynechávají; Microsoft Entra ID ho ve výchozím stavu vynechává. U takového poskytovatele prvním přihlášením nikdy nemůže najít existující účet podle e-mailu. Buď nech první přihlášení účet vytvořit, nebo nastav poskytovatele, aby posílal `email_verified`, a adresy potvrď.
-
-## Zkontroluj konfiguraci z téhle stránky
-
-Kontrola níž běží v prohlížeči. Discovery dokument tvého vydavatele
-stáhne přímo, takže ho tenhle web neuvidí, a uplatní pravidla serveru:
-vydavatel na https, který se shoduje s dokumentem, endpointy na vlastním
-originu vydavatele, PKCE S256 a metoda ověření na token endpointu, kterou
-typ klienta potřebuje. S client ID a adresou serveru umí otevřít zkušební
-přihlášení, které ukáže, jestli jsou klient a jeho redirect URI
-zaregistrované. Na client secret se nikdy neptá.
+1. V části **OpenID Connect** zadej **URL vydavatele**, **Client ID** a volitelně **Client secret** (prázdné pole ponechá uložený tajný klíč; u veřejných klientů PKCE ho vynech).
+2. U svého poskytovatele zaregistruj přesměrování `https://<your-server>/oidc/callback` s rozsahy `openid profile email`.
+3. Volitelně nastav **Claim skupin** (výchozí `groups`) a namapuj skupiny na role v pracovním prostoru (SSO nikdy nemůže udělit roli `owner`).
+4. Nejdřív potvrď e-maily stávajících uživatelů (**Nastavení → Server → Lidé → Potvrdit e-mail**), aby nevznikaly duplicitní účty (viz [Párování účtů](#přiřazení-účtů)).
+5. Zvol zásady členství (**Přidat uživatele do každého pracovního prostoru při prvním přihlášení**, nebo vyžadovat pozvánky), zapni **Použít OpenID Connect k přihlášení**, klikni na **Uložit připojení** a spusť **Otestovat připojení**.
+6. Otestuj přihlášení na `https://<your-server>/oidc/login`. Volitelně vypni **Povolit ruční párování** na kartě **Ruční párování**, až bude SSO v provozu.
 
 <SsoCheck kind="oidc" />
 
-## Řešení potíží
+## Připojení SAML 2.0 (např. Okta)
 
-### Přihlášení selže při výměně tokenů
+1. Zůstaň na **SAML** v **Nastavení → Server → Jednotné přihlášení**.
+2. Vlož kompletní `EntityDescriptor` XML svého IdP do **XML metadat IdP** a klikni na **Otestovat připojení**.
+3. Klikni na **Kopírovat metadata SP** a zaregistruj tyto údaje u svého IdP:
+   - **ACS URL:** `https://<your-server>/saml/acs`
+   - **Entity ID:** `https://<your-server>/saml` (pin **SP entity ID**, pokud uživatelé přistupují přes více URL)
+4. Zvol zásady členství a zřizování, potvrď e-maily stávajících uživatelů, zapni **Použít SAML k přihlášení** a klikni na **Uložit připojení**.
+5. Otestuj v anonymním okně na `https://<your-server>/saml/login`.
 
-Protokol serveru pojmenuje chybu poskytovatele. `invalid_client` téměř vždy znamená, že klient je důvěrný a jeho secret chybí nebo je špatný: vlož ho do **Client secret (volitelné)**, nebo u poskytovatele nastav klienta jako veřejného. Když pole při uložení necháš prázdné, uložený secret se zachová.
+<SsoCheck kind="saml" />
 
-### Někdo dostal po zapnutí SSO druhý účet
+*(Obě kontroly běží zcela ve tvém prohlížeči a nikdy nevidí klientské tajné klíče.)*
 
-Adresa jejich existujícího účtu nebyla potvrzena, nebo poskytovatel neposlal `email_verified: true`. Nový účet je připnutý k jejich SSO identitě, takže je to ten účet, který jejich přihlášení od teď používají. Potvrď adresy dřív, než se přihlásí další člověk.
+## Přiřazení účtů
 
-### „Tento účet je už propojený s jinou identitou SSO“
+Přihlášení se shoduje s existujícím účtem podle jeho připnuté identity SSO nebo podle e-mailu, který ověřil **zároveň** IdP (`email_verified: true`) i Control Center (**Nastavení → Server → Lidé → Potvrdit e-mail**). Poskytovatelé jako Microsoft Entra ID hodnotu `email_verified` standardně neposílají. Nastav ji, nebo nech účet vytvořit až prvním přihlášením.
 
-Přihlášení našlo účet podle jeho ověřeného e-mailu, ale ten účet je už připnutý k jinému subjektu nebo jinému vydavateli: jinému uživateli u poskytovatele, stejnému člověku u nového poskytovatele, nebo účtu, který SCIM vytvořil pod vlastním identifikátorem. Přihlas se identitou, ke které byl účet poprvé propojen.
+## Zřizování a odebírání pomocí SCIM
+
+Použij SCIM (Okta, Entra ID apod.), aby odchod uživatele u IdP okamžitě odebral přístup do Control Center. Vyžaduje **veřejně dostupnou HTTPS** URL serveru (servery pouze s relé nemohou přijímat push z SCIM).
+
+1. Na kartě **Provisionování uživatelů (SCIM)** zkopíruj **Endpoint SCIM** (`https://<your-server>/scim/v2/Users`) a klikni na **Vygenerovat token** (zobrazí se jen jednou; nové vygenerování okamžitě zneplatní starý).
+2. Nastav u IdP `Authorization: Bearer <token>` a jako ID uživatele `userName` (e-mail). Vynech `externalId`, pokud to jde (neshoda `externalId` vyvolá hlášku *„Tento účet je již propojen s jinou identitou SSO“*; pokud se tomu nelze vyhnout, vypni vytváření uživatelů v IdP a nech účty vytvářet SSO při prvním přihlášení).
+3. Odešli jednoho testovacího uživatele a před nasazením ověř jeho přihlášení přes SSO.
+
+**Odebírání (`active: false` / `DELETE`):** odmítne, pokud uživatel vlastní pracovní prostor (nejdřív předej vlastnictví); jinak zruší všechny relace zařízení během několika sekund, odebere všechna členství v pracovních prostorech a účet deaktivuje. Reaktivace účtu obnoví jen přihlášení, ne členství. *(Push skupin vrací `501`, mapování skupin běží při přihlášení.)*
 
 ## Související návody
 
-- [Přihlaste svůj tým přes SSO](/cs-CZ/prirucka/tutorialy/sso/)
-- [Provisioning uživatelů přes SCIM](/cs-CZ/prirucka/navody/sso-scim/)
+- [Členové a přístup do pracovního prostoru](/cs-CZ/prirucka/navody/sprava-clenu/)
+- [Provozujte vlastní server a pracovní uzly flotily](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
 
 ## Související koncepty
 
-- [Jednotné přihlášení](/cs-CZ/prirucka/koncepty/jednotne-prihlaseni/)
-- [Referenční příručka SSO](/cs-CZ/prirucka/referencni-prirucka/sso/)
+- [Oprávnění, role a SSO](/cs-CZ/prirucka/koncepty/autorizace/)
+- [Reference Sandboxů, SSO a mostu chatu](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/#konfigurace-sso)

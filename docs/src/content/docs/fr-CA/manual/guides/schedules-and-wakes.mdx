@@ -1,92 +1,72 @@
 ---
-title: Planifications et relances
-description: Relancer un agent plus tard, selon une planification ou quand quelque chose se produit, voir ce qui attend, et ce qui se passe au redémarrage ou à une limite d’utilisation.
+title: Planifications et relances sur événement
+description: Relancez les agents plus tard selon un intervalle, un cron ou un événement de dépôt plutôt que par scrutation, et gérez les relances en attente et les limites.
 slug: fr-CA/manuel/guides/planifications-relances
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Un agent ne dort pas et n’interroge pas sans cesse pendant qu’il attend. Lui, ou vous, met en place une **relance** : une demande durable de démarrer ou de poursuivre l’exécution de l’agent dans une conversation, à un moment donné ou quand quelque chose se produit. Les relances sont conservées dans la base de données de l’espace de travail, donc elles survivent à un redémarrage.
+Les agents ne dorment jamais et ne scrutent rien en attendant. Vous ou l’agent planifiez plutôt une **relance** : une entrée durable en base de données qui démarre ou poursuit une exécution à une heure donnée ou lorsqu’un événement survient, et qui survit aux redémarrages du serveur.
 
-## Planifier vous-même un agent
+## Créer une planification
 
-Tapez l’une de ces commandes dans la zone de saisie d’une conversation :
+Saisissez `/loop` (démarre immédiatement) ou `/schedule` (attend son heure) dans n’importe quel champ de saisie :
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` sans `every` est à rythme libre : après chaque exécution, l’agent choisit le délai suivant, de 1 à 60 minutes. Toutes les formes sont décrites dans [Commandes slash](/fr-CA/manuel/reference/commandes-slash/).
+- `--max <N>` plafonne les exécutions ; `--days <N>` définit la durée (30 par défaut, 365 au maximum) ; `--budget <dollars>` plafonne le total des dépenses (par défaut `$50` ou la valeur par défaut de l’espace de travail).
+- `HH:MM` et cron utilisent le fuseau horaire de l’espace de travail ; les horodatages ISO sans décalage utilisent UTC. Le champ de saisie affiche un aperçu de l’heure de déclenchement et valide avant l’envoi.
 
-- `--max <N>` plafonne les exécutions, `--days <N>` termine la planification après ce nombre de jours (30 par défaut, 365 au maximum), et `--budget <dollars>` plafonne ce que la planification peut dépenser au total (sinon le budget par défaut de l’espace de travail, 50 dollars au départ).
-- `/loop` lance sa première exécution immédiatement. `/schedule` attend l’heure prévue. Les heures `HH:MM` et cron sont lues dans le fuseau horaire de l’espace de travail; une heure ISO sans décalage est lue en UTC.
+Vous pouvez aussi en créer une visuellement sous **Paramètres → Espace de travail → Planifications → Nouvelle planification** (également disponible pour mettre en pause, reprendre ou supprimer sur le **téléphone**, où **Répéter** lance une invite récurrente).
 
-Le composeur vous aide à les rédiger. Une ligne au-dessus de votre texte relit la commande : quand elle se déclenche, quand elle se termine et ce qui manque encore. Si vous appuyez sur Entrée pour une commande qui ne peut pas être lue, cette ligne indique ce qui ne va pas, et votre brouillon reste.
+## Surveillances d’événements définies par les agents
 
-Vous pouvez aussi créer une planification sous **Paramètres → Espace de travail → Planifications** avec **Nouvelle planification** : choisissez l’espace, la conversation et l’agent, quand elle se déclenche, ce à partir de quoi chaque exécution démarre, une fin, un plafond d’exécutions et un plafond de coût.
-
-## Ce que les agents mettent en place
-
-Les agents utilisent l’outil `wake_me` pour les mêmes choses, et pour les surveillances :
+Les agents utilisent `wake_me` pour les planifications (30 jours au maximum, 7 par défaut) et pour les **surveillances**, `list_wakes` pour les inspecter et `cancel_wake` pour les retirer :
 
 | Surveillance | Se déclenche quand |
 | --- | --- |
-| `on:pr_checks` | Les vérifications de la demande de tirage de l’espace se terminent |
-| `on:pr_review` | La demande de tirage de l’espace reçoit une révision ou une réponse |
-| `on:pr_merged` | La demande de tirage de l’espace est fusionnée |
-| `on:environment` | Une tâche de l’environnement de l’espace se termine, ou l’environnement devient prêt |
-| `on:ticket:<id>` | Un ticket se règle |
-| `on:pipeline_run:<id>` | Une exécution de pipeline se termine |
+| `on:pr_checks` | Les vérifications de PR se terminent (accepte `owner/repo#N`) |
+| `on:pr_review` | La PR reçoit une revue ou une réponse |
+| `on:pr_merged` | La PR est fusionnée |
+| `on:environment` | Une tâche de l’environnement de l’espace se termine ou l’environnement devient prêt |
+| `on:ticket:<id>` | Le ticket atteint un état final |
+| `on:pipeline_run:<id>` | L’exécution du pipeline se termine |
 
-- Une surveillance de demande de tirage écoute la demande de tirage de l’espace, ou une demande de tirage qu’elle nomme (`on:pr_checks:acme/shop-ui#12`).
-- Les actions propres de l’agent ne déclenchent pas ses surveillances.
-- La planification d’un agent doit avoir un plafond d’exécutions ou une fin. Elle se termine après 7 jours par défaut et 30 au maximum.
-- Un agent liste ce qu’il a en attente avec `list_wakes`, et annule ce qu’il a lui-même planifié avec `cancel_wake`.
-- Avec le harnais intégré, un agent peut aussi lancer une commande [en arrière-plan](/fr-CA/manuel/reference/outils-agent/#bash-en-arrière-plan) et être réveillé à sa sortie.
+Les actions propres d’un agent ne déclenchent jamais ses surveillances. Sur le harnais intégré, les commandes `bash` en arrière-plan relancent aussi l’agent lorsqu’elles se terminent.
 
-## Voir ce qui attend
+## Inspecter et contrôler les relances
 
-**Dans la conversation.** Lorsque des relances attendent un agent, une puce dans l’en-tête de l’espace indique combien (**2 relances**, ou **1 retenue**) et ouvre la liste; la section **Relance** du panneau **Général** affiche la même liste. Chaque relance indique d’où elle vient (**Objectif**, **Planification**, **Surveillance**, **Réponse d’un agent**, **Limite réinitialisée**, **Reprise**, …), à quel moment elle est due et pourquoi elle est retenue.
+- **Dans une conversation :** cliquez sur la puce des relances dans l’en-tête de l’espace (par ex. `2 wakes` / `1 held`) ou ouvrez **Général → Relances**.
+  - **Livrer maintenant / Reprendre :** seule la personne au nom de laquelle la relance agit.
+  - **Annuler la relance :** toute personne qui a accès à l’espace.
+- **Page des planifications** (**Paramètres → Espace de travail → Planifications**) : affiche les planifications et les surveillances selon leur statut (avec les trois prochains horaires cron). Toute personne qui a accès à l’espace peut **Pause** ou **Supprimer**; seul le propriétaire (ou l’administrateur, pour les planifications d’agents sans propriétaire) peut **Reprendre** ou **Prolonger**.
 
-| Bouton | Effet | Qui peut |
-| --- | --- | --- |
-| **Livrer maintenant** | Livre tout de suite une relance en attente | Seule la personne pour qui agit la relance |
-| **Reprendre** | Libère une relance retenue | Seule la personne pour qui agit la relance |
-| **Annuler la relance** | L’annule | Toute personne ayant accès à l’espace |
+Les exécutions planifiées ne se fondent jamais dans un tour déjà en cours (les déclenchements pendant qu’un tour est occupé sont ignorés silencieusement, sauf configuration d’attente) et n’envoient aucune notification si elles se terminent sans erreur sans mentionner quelqu’un.
 
-**La page Planifications.** **Paramètres → Espace de travail → Planifications** liste chaque planification et surveillance que vous pouvez voir, regroupées par état; une planification cron affiche ses trois prochaines heures dans votre fuseau horaire.
+## Redémarrages, arrêts et limites d’utilisation
 
-| Action | Qui peut |
-| --- | --- |
-| **Pause**, **Supprimer** | Toute personne ayant accès à l’espace |
-| **Reprendre**, **Prolonger** | Seul son propriétaire (un admin de l’espace de travail pour une planification créée par un agent sans personne) |
-
-Sur le téléphone, **Répéter** sur l’écran des objectifs démarre une consigne répétée (toutes les x minutes ou heures, ou au rythme choisi) avec un plafond de coût et une fin, et l’écran **Planifications** met en pause, reprend et supprime les planifications.
-
-## Comment une planification s’exécute
-
-- L’exécution d’une planification ne rejoint jamais une exécution déjà en cours. Si l’agent est occupé quand une planification à heure fixe se déclenche, ce déclenchement est sauté discrètement, à moins que la planification attende que l’agent soit libre.
-- Une exécution démarrée par une planification ou une surveillance qui se termine sans problème ne vous avertit pas, à moins qu’elle ne mentionne quelqu’un.
-
-## Arrêt, redémarrage et limites d’utilisation
-
-- **Arrêter.** Appuyer sur **Arrêter** sur l’exécution d’un agent retient ses relances en attente (celles qui n’appartiennent pas à un objectif) et les messages que vous avez mis en file pour lui. Elles attendent **Reprendre** ou **Envoyer les messages retenus**.
-- **Un redémarrage du serveur.** Une exécution que vous avez lancée vous-même n’est pas relancée d’elle-même : elle laisse un réveil en attente **Reprise**, et elle continue quand vous appuyez sur **Reprendre**.
-- **Une limite d’utilisation du fournisseur.** Quand une exécution s’arrête à la limite d’utilisation d’un fournisseur et que le fournisseur indique quand elle se réinitialise (dans les 7 jours), l’exécution est mise en pause. Une exécution que le serveur a démarrée, comme un segment d’objectif ou l’exécution d’une planification, reprend d’elle-même 30 secondes après la réinitialisation. Une exécution que vous avez démarrée attend votre décision : la conversation affiche **Mis en pause à** la **limite d’utilisation du fournisseur. La limite se réinitialise à** et l’heure, avec **Reprendre** (vous seul) et **Annuler** (toute personne de l’espace).
+- **Bouton d’arrêt :** retient les relances en attente qui ne sont pas des objectifs ainsi que les messages de guidage en file d’attente, jusqu’à ce que vous cliquiez sur **Reprendre** ou sur **Envoyer les messages retenus**.
+- **Redémarrage du serveur :** les exécutions lancées par un utilisateur et interrompues laissent une relance **Reprise** retenue en attente de **Reprendre** (elles ne redémarrent jamais sans y être invitées).
+- **Limite d’utilisation du fournisseur :** les exécutions lancées par le serveur reprennent automatiquement 30 s après la réinitialisation (si celle-ci intervient dans les 7 jours); les exécutions lancées par un utilisateur se mettent en pause avec **Reprendre** ou **Annuler**.
 
 ## Limites de l’espace de travail
 
-Un admin de l’espace de travail règle les limites sur cette même page, sous la liste :
+Les administrateurs configurent les valeurs par défaut sous **Paramètres → Espace de travail → Planifications** :
 
-- **Limites des planifications** : combien de planifications actives ou en pause un agent peut détenir dans une conversation (10), dans l’espace de travail (50) et dans tout l’espace de travail (500) ; le plafond de coût par défaut d’une planification (50 dollars) ; et le fuseau horaire qu’utilisent les planifications cron et le récapitulatif quotidien (UTC au départ).
-- **Quand personne ne répond** : combien de temps une exécution lancée par le serveur attend la réponse ou l’approbation d’une personne (72 heures par défaut), et l’heure du résumé quotidien. Voir [Quand personne ne répond](/fr-CA/manuel/guides/poursuivre-objectif/#quand-personne-ne-répond).
+- **Limites des planifications :** plafonds de planifications actives et suspendues par conversation (`10`), par agent (`50`), par espace de travail (`500`), plafond de coût par défaut (`$50`) et fuseau horaire (`UTC`).
+- **Sans réponse :** délai d’expiration des approbations et des questions pour les exécutions lancées par le serveur (**72 heures** par défaut, entre 1 h et 7 j) et heure du condensé quotidien.
 
-## Voir aussi
+## Guides connexes
 
-- [Poursuivre un objectif](/fr-CA/manuel/guides/poursuivre-objectif/)
-- [Agents en collaboration](/fr-CA/manuel/guides/agents-en-collaboration/)
-- [Commandes slash](/fr-CA/manuel/reference/commandes-slash/)
-- [Outils de relance et d’objectif](/fr-CA/manuel/reference/outils-mcp/#outils-de-relance-et-dobjectif)
+- [Objectifs de longue durée](/fr-CA/manuel/guides/poursuivre-objectif/)
+- [Exécuter des agents en parallèle et ensemble](/fr-CA/manuel/guides/agents-en-parallele/)
+- [Pipelines et déclencheurs](/fr-CA/manuel/guides/creer-pipeline/)
+
+## Concepts connexes
+
+- [Comment fonctionnent les agents](/fr-CA/manuel/concepts/modele-agent/)

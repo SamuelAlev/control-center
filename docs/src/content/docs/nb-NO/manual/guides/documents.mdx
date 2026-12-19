@@ -1,71 +1,58 @@
 ---
-title: Skriv dokumenter og lerreter
-description: Lag Markdown-dokumenter og lerretstavler, legg dem i hverandre og del dem, gjenopprett en tidligere versjon og gi ett til en agent.
+title: Dokumenter og lerreter
+description: Skriv Markdown-dokumenter, skisser på whiteboard-lerreter, organiser undersider, del med personer eller agenter, og gjenopprett historikk.
 slug: nb-NO/handbok/slik-gjor-du/dokumenter
-sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+sourceHash: 497ca77ab73e7fc3459e03b0bce515ed64b5480f
 ---
 
-**Dokumenter** i sidepanelet inneholder arbeidsområdets tekstdokumenter og lerretstavler. Et dokument er privat for deg til du deler det, og en arbeidsområdeadministrator kan heller ikke åpne det. Dokumenter finnes i skrivebords- og webappene.
+Bruk **Dokumenter** i sidepanelet til å skrive spesifikasjoner, notater og planer i Markdown, eller skisser arkitektur og flyt på whiteboard-**lerreter**. Dokumenter er tilgjengelige i skrivebords- og nettappene.
 
-## Opprett et dokument
+Nye dokumenter er private for deg til du deler dem (selv arbeidsområdeadministratorer kan ikke åpne dem).
+
+## Opprett et dokument eller lerret
 
 1. Åpne **Dokumenter** i sidepanelet.
-2. Klikk **Ny** og velg **Nytt dokument** eller **Nytt lerret**.
-3. Klikk på tittelen for å gi nytt navn, og på ikonet ved siden av for å velge et ikon eller en emoji.
+2. Klikk **Nye** og velg **Nytt dokument** eller **Nytt lerret**.
+3. Klikk tittelen for å gi nytt navn, og ikonet ved siden av for å velge et ikon eller en emoji.
 
-Endringer lagres mens du skriver. Når noen andre endrer det samme dokumentet samtidig, velger du mellom **Behold min versjon** og **Last inn nyeste versjon**.
-
-Fanene i huben er **Nylig**, **Mine dokumenter** og **Delt med meg**. Søk matcher titler og tekst. **Pin to Documents** i et dokuments `…`-meny holder det øverst i huben for deg; **Favorite** gir det en stjerne.
+Endringer lagres automatisk. Hvis to personer redigerer samtidig, velger du **Behold min versjon** eller **Last inn nyeste versjon**. Bla gjennom **Nylig**, **Mine dokumenter** og **Delt med meg**, eller bruk **Pin to Documents** og **Favorite** fra `…`-menyen.
 
 ## Skriv et tekstdokument
 
 - Bytt mellom **Rediger**, **Del** og **Forhåndsvisning** i verktøylinjen.
-- Skriv `/` for overskrifter, lister, avkrysningslister, kodeblokker, sitater, innrammede merknader, tabeller og skillelinjer.
-- Legg til et bilde med **Insert image**, ved å slippe en fil på redigeringsflaten eller, i skrivebordsappen, ved å lime den inn.
+- Skriv `/` for å sette inn overskrifter, lister, sjekklister, kodeblokker, sitater, fremhevingsblokker, tabeller og skillelinjer.
+- Legg til bilder med **Insert image**, dra og slipp, eller lim inn (skrivebord).
 
-## Tegn på et lerret
+## Skisser på et lerret
 
-Et lerret er en hvitetavle med figurer, piler, linjer, tekst, frihåndstegning og bilder. Velg elementer for å stilisere, justere, gruppere, låse eller koble dem.
+Et lerret støtter former, piler, linjer, tekst, frihåndstegning, farger (**Fyll**), gruppering, justering, låsing og lenker.
 
-For å eksportere en tavle åpner du `…`-menyen → **Last ned** og velger **Export PNG (.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** eller **Download Markdraw (.markdraw)**. Et tekstdokument lastes ned som Markdown.
+- Slipp et bilde, en video eller en PDF (opptil 24 MB) direkte på tavlen. Videoer spilles av innebygd, og PDF-filer blar du gjennom der de ligger.
+- Bruk **Innbygging** for å vise en levende nettside i en ramme.
+- Eksporter fra `…` → **Last ned** som **PNG**, **SVG**, **PDF** eller **JSON Canvas** (`.canvas`). Tekstdokumenter eksporteres som Markdown.
 
-## Organiser sider
+## Organiser, gjenopprett og slett
 
-- **Add page** under et dokuments tittel, eller **Add document page** i `…`-menyen, oppretter en underside. Sider kan legges i hverandre opptil 16 nivåer.
-- **Move to** legger et dokument under et annet, eller tilbake til **My documents (top level)**. **Remove from parent document** gjør det siste i ett steg.
-- **Dupliser** lager en kopi av et dokument.
+- **Undersider:** klikk **Add page** under en tittel (eller **Add document page** i `…`) for å nøste opptil 16 nivåer. Undersider arver tilgang til visning og redigering fra overordnet dokument; deling og sletting forblir hos deres egne eiere.
+- **Flytt og dupliser:** bruk **Move to** (eller **Remove from parent document**) og **Dupliser**.
+- **Versjonshistorikk:** åpne `…` → **Show document history**, forhåndsvis en hvilken som helst revisjon, og klikk **Restore revision** (lagres som en ny revisjon, ingenting går tapt).
+- **Slett og gjenopprett:** **Slett** flytter et dokument til **Nylig slettet** (tilgjengelig fra hovedmenyen). Gjenopprett det der, eller **Slett permanent**.
 
-En underside kan åpnes og redigeres av alle som kan åpne og redigere overordnet dokument. Deling og sletting holdes hos dens egne eiere.
-
-## Gjenopprett en tidligere versjon
-
-1. Åpne `…`-menyen → **Show document history**.
-2. Velg en revisjon for å forhåndsvise den, sammen med hvem som laget den.
-3. Klikk **Restore revision**. Det gamle innholdet kommer tilbake som en ny revisjon, så ingenting går tapt. Du trenger redigeringstilgang.
-
-## Del et dokument
+## Del med teammedlemmer og agenter
 
 1. Klikk **Del** på dokumentet.
-2. Velg en person, en agent eller et team, velg **Leser**, **Redigerer** eller **Eier**, og legg dem til. Et team kan være leser eller redigerer, ikke eier.
-3. For å åpne det for alle, slå på **Workspace members** og velg visning eller redigering. Arbeidsområdets agenter er med.
+2. Legg til en person, agent eller team som **Leser**, **Redigerer** eller **Eier** (team kan settes til Leser eller Redigerer).
+3. Eller slå på **Workspace members** (inkluderer agenter i arbeidsområdet) for tilgang til visning eller redigering.
 
-Bare en eier deler, flytter eller sletter et dokument, og den siste eieren kan ikke fjernes. **Kopier lenke** kopierer en lenke som åpner dokumentet for alle som har tilgang. For hva hver rolle tillater, se [Deling av dokumenter, mapper og spaces](/nb-NO/handbok/konsepter/autorisasjon/#deling-av-dokumenter-mapper-og-områder).
+Bruk **Kopier lenke** for å dele en direkte lenke. Bare eiere deler, flytter eller sletter et dokument, og den siste eieren kan ikke fjernes.
 
-## Slett og gjenopprett et dokument
-
-**Slett** i `…`-menyen flytter et dokument til **Nylig slettet**, som du finner fra hubens meny (**View recently deleted documents**). Dets eiere kan **Gjenopprett** det derfra, eller **Slett permanent**, som også sletter historikken og ikke kan angres. En gjenopprettet underside der overordnet dokument er borte, kommer tilbake på øverste nivå.
-
-## Gi et dokument til en agent
-
-Skriv `@` i skriveboksen og velg et dokument for å legge det ved meldingen din. Agenten får teksten; et lerret sendes som et bilde til en agent hvis modell leser bilder, og ellers som kilde.
-
-Agenter kan også liste, lese, opprette, redigere og slette dokumenter selv, men bare de som er delt med dem. Et dokument en agent oppretter, eies av den og av personen som startet kjøringen. Se [Dokumentverktøy](/nb-NO/handbok/referanse/mcp-verktoy/#dokumentverktøy).
+For å gi et dokument til en agent i samtalen, skriv `@` i meldingsfeltet og legg det ved. Tekstdokumenter sendes som Markdown; lerreter sendes som et bilde hvis agentens modell leser bilder, ellers som rå kilde. Agenter kan også lese, opprette, redigere og slette dokumenter som er delt med dem (se [MCP og innebygde verktøy for agenter](/nb-NO/handbok/referanse/mcp-verktoy/#ferdigheter-planer-artefakter-og-dokumenter)).
 
 ## Relaterte veiledninger
 
-- [Bruk områder](/nb-NO/handbok/slik-gjor-du/omrader/)
-- [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/)
+- [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
+- [Ferdigheter og minne for arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-skills/)
 
 ## Beslektede konsepter
 
-- [Autorisering](/nb-NO/handbok/konsepter/autorisasjon/)
+- [Tillatelser, roller og SSO](/nb-NO/handbok/konsepter/autorisasjon/)

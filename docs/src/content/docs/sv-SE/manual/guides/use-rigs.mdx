@@ -1,130 +1,62 @@
 ---
-title: Ge en agent en maskin att testa på
-description: Ge en agent en tillfällig webbläsare, ett skrivbord, en Android-emulator eller en iOS-simulator – med livevy och kontroller du kan ta över.
+title: Testa på tillfälliga maskiner (stationer)
+description: Ge agenter en tillfällig webbläsare, ett Linux-skrivbord, en Android-emulator, en iOS-simulator eller en terminal-VM som du kan titta på och ta över live.
 slug: sv-SE/handbok/how-to-guider/anvand-stationer
-sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
+sourceHash: 955f7ebad2aab5faca958418f1e3bb966f240305
 ---
 
-En **station** är en tillfällig maskin som en agent öppnar när den faktiskt behöver prova något: läsa in en sida, klicka runt i en skrivbordsapp, trycka runt på en telefon. Du kan se den arbeta i realtid och ta över kontrollen när du vill. Varför stationer är byggda på det här sättet beskrivs i [Stationer och hölje](/sv-SE/handbok/koncept/stationer/).
+En **station** är en tillfällig maskin som en agent öppnar för att testa programvara på riktigt: läsa in en webbapp, klicka igenom ett skrivbordsgränssnitt eller trycka runt i ett mobilbygge. Du kan titta live och ta kontrollen när som helst.
 
-## Ställ in det en gång
+## Engångskonfiguration
 
-Stationer körs på maskinen som är värd för `cc_server` – samma maskin, inte den du tittar på. **Inställningar → Server → Stationer** visar vad din server kan starta och varje maskin som kör just nu.
+Stationer körs på datorn där `cc_server` är värd. Kontrollera tillgänglighet och körande maskiner under **Inställningar → Server → Stationer**.
 
-| Yta | Körs på | Förberedelse |
-|---|---|---|
-| **Terminal (VM)** | En microVM som startar en pinnad Ubuntu-avbildning | Ingen – avbildningen hämtas automatiskt vid första användningen |
-| **Webbläsare (VM)** | En microVM som startar en pinnad Debian-avbildning med Chromium, Firefox eller WebKit installerat vid första användningen | Ingen – samma |
-| **Dator (VM)** | QEMU med en Linux-skrivbordsavbildning som levereras med Chromium, Firefox, WebKit och en CLI-baslinje av GitHub-hostad-runner-typ | Installera QEMU (`brew install qemu`) och **Hämta** eller **Importera** sedan en skrivbordsavbildning under **Inställningar → Server → Stationer** |
-| **Android** | Googles Android-emulator | Installera Android SDK, skapa en AVD och starta den (nedan) |
-| **iOS-simulator** | CoreSimulator på server-Macen | Installera Xcode och den begärda iOS-körtiden och installera sedan automatiseringsbryggan under **Inställningar → Server → Stationer** |
+| Maskin | Körs på | Konfiguration |
+| --- | --- | --- |
+| **Terminal (VM)** | Ubuntu microVM | Ingen (hämtas automatiskt vid första användningen) |
+| **Webbläsare (VM)** | Debian-microVM (Chromium, Firefox, WebKit) | Ingen (hämtas automatiskt vid första användningen) |
+| **Dator (VM)** | QEMU Linux-skrivbord | `brew install qemu`, sedan **Hämta** eller **Importera** en avbildning i stationsinställningarna |
+| **Android** | Android-emulator | Installera Android SDK, skapa och starta en AVD (exportera `ANDROID_HOME` vid behov) |
+| **iOS-simulator** | CoreSimulator (macOS) | Installera Xcode och körtiden, klicka sedan på **Installera brygga för iOS-automatisering** |
 
-Vid första starten av varje typ laddas dess avbildning ner. Senare maskiner startar på några sekunder.
+## Öppna och styr en maskin
 
-För **Android** installerar du Android Studio (eller kommandoradsverktygen för SDK). Lägg till en virtuell enhet i **Device Manager** och starta den. Sidan Stationer rapporterar då Android som tillgängligt, eller talar om vilket steg som saknas. Om du startar `cc_server` från ett skal som inte ser SDK:t exporterar du det:
+1. I en yta eller på en PR-sida öppnar du redigerarens `+`-meny → **Datorer**.
+2. Välj **Dator**, **Chromium**, **Firefox**, **WebKit**, **Android**, **iOS-simulator** eller **Terminal**.
+3. Klicka på **Starta maskinen**.
 
-```sh
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-```
+Flikar startar aldrig automatiskt vid återställning av layouten. När du stänger en flik frågas du om den ska fortsätta köra eller stängas av. Standardfliken för webbläsare, Android och iOS delar maskin med `browser_use`, `mobile_use` och `ios_use` (extra flikar öppnar separata jämförelsemaskiner). Be agenter att installera `.apk`- eller simulator-`.app`-byggen direkt från arbetskopian.
 
-För **iOS** måste servern köras på macOS med Xcode och en installerad iOS Simulator-runtime. Som serverägare trycker du på **Installera brygga för iOS-automatisering** på sidan Stationer.
+Medan du har kontrollen (**Du har kontrollen**) kan agenter fortfarande ta skärmbilder, men åtgärder som ändrar något nekas. Klicka på **Stoppa maskinen** när du är klar.
 
-## Öppna en maskin
+:::note[Vem som kan titta och styra]
+Att titta kräver läsåtkomst till ytans repositorier. Att styra kräver skrivåtkomst (medlemmar med endast läsrättigheter ser **Endast visning**). Personliga terminalmaskiner eller maskiner med dina egna kodvärdsinloggningar kan endast styras av dig (och av körningar som agerar för dig).
+:::
 
-1. I en yta eller på en PR-sida öppnar du `+`-menyn i redigeraren.
-2. Under **Datorer** väljer du **Dator**, **Chromium**, **Firefox**, **WebKit**, **Android** eller **iOS-simulator**.
-3. Tryck på **Starta maskinen**. Fliken visar varje uppstartssteg.
+## Urklipp och filer
 
-Fliken är avgränsad till samtalet, och det är agentverktyget också. En
-Chromium-, Firefox- eller WebKit-flik och `browser_use`, Android och
-`mobile_use`, eller iOS-simulatorn och `ios_use` adresserar samma
-standardmaskin. Ytterligare platser i gränssnittet är separata
-jämförelsemaskiner; agentverktyg använder alltid standardmaskinen.
+- **Kopiera / klistra in:** använd `Cmd+C`/`Cmd+V` på macOS (`Ctrl+C` skickar fortfarande avbrott till skal) eller `Ctrl+C`/`Ctrl+V` på Windows/Linux. Inklistring *in* är tillåten som standard; kopiering *ut* frågar efter behörighet (10 minuters tillstånd eller **Tillåt alltid** under **Inställningar → Server → Stationer → Åtkomst till urklipp**).
+- **Dra in filer:** Webbläsare (VM) levererar en riktig sidsläppning; Dator (VM) sparar till `~/Drops` och kopierar sökvägarna; terminaler kopierar filen (eller den inklistrade bilden) och skriver in dess sökväg.
+- **Dra filer ut:** fungerar från Dator (VM) (dra utanför canvasen eller kopiera filen i filhanteraren).
 
-För att testa en mobilbuild ber du agenten installera den: `mobile_use` tar en `.apk` och `ios_use` en simulatorkatalog `.app`, båda från worktreen.
+## Nätverksåtkomst och egna avbildningar
 
-En stationsflik startar aldrig en maskin av sig själv, inte ens när din layout återställs. När du stänger fliken frågar den om maskinen ska fortsätta köra eller stängas av.
+- **Webbläsarutgång:** webbläsar-VM:er når som standard bara produktens webbplats. Arbetsytans administratörer kan tillåta stagingvärdar (`api.example.com`, `*.example.com`) under **Inställningar → Server → Stationer → Webbläsarutgång (den här arbetsytan)**.
+- **Tillåt alla värdar:** serverägaren kan klicka på sköldikonen (**Webbplatsbehörigheter → Tillåt alla värdar → Starta om utan begränsningar**) på en station (kasserar okommitterat gästtillstånd).
+- **Egna avbildningar:** administratörer kan åsidosätta avbildningarna för Terminal (VM) och Chromium Browser (VM) under **Egna avbildningar (den här arbetsytan)** med digest-fästa Docker Hub- eller GHCR-referenser (`@sha256:…`).
 
-## Styr maskinen
+## Terminal (VM) och livscykel
 
-Canvasen är din att skriva och klicka i så snart ingen annan håller exklusiv kontroll – eller när du gör det. Medan du håller låset visar statusetiketten **Du har kontrollen**, agenten kan fortfarande ta skärmbilder, och servern nekar dess muterande åtgärder. Allt du gör registreras mot ditt namn.
+Avskilda terminaler visar brickan **Avskild VM**, blockerar värdåtkomst, nekar utgående nätverk som standard, tillåter `git push` endast för terminaler du själv öppnat (agentstationer hämtar endast) och importerar gästcommits till `refs/rigs/<id>/*` på begäran utan att flytta din gren.
 
-Tryck på **Stoppa maskinen** när du är klar.
-
-### Vem kan titta och vem kan styra
-
-En maskin som öppnats i en yta följer ytans repon, på samma sätt som ytan själv gör (se [Ytor följer sina repon](/sv-SE/handbok/koncept/auktorisering/#ytor-följer-sina-repon)):
-
-- **Titta på den** kräver läsåtkomst till ytan: en läsbehörighet på varje repo som ytan exponerar, och din egen forge-inloggning kan läsa vart och ett av dem. Att titta omfattar listan över maskiner, skärmen, ljudet, webbläsarens tillstånd, dess portar samt att läsa dess urklipp och filer.
-- **Styra den** kräver också en [skrivbehörighet](/sv-SE/handbok/koncept/auktorisering/#ändring-av-kod-kräver-skrivbehörighet) på de repon. Att styra omfattar att öppna en maskin i ytan, skriva och klicka, ta kontrollen, starta, stoppa och stänga den, vidarebefordra dess portar, skriva till dess urklipp, släppa filer på den och använda mikrofonen.
-
-Med enbart läsrättighet visar maskinen **Endast visning**. En maskin som inte tillhör någon yta når ingen worktree, och varje medlem i arbetsytan kan titta på och styra den.
-
-En maskin som bär en persons egna inloggningar är deras att styra: deras terminalmaskin, eller vilken maskin som helst som öppnats för dem och vars nätverksåtkomst når en forge. Bara den personen, och agentkörningar som agerar för dem ensam, kan styra den. Arbetsytans administratörer och serverägaren åsidosätter inte detta. Andra som ytan släpper in kan fortfarande titta på den. Någon annans terminalmaskin visas inte alls för dig, precis som deras terminalsessioner.
-
-## Flytta in och ut innehåll
-
-**Kopiering och inklistring.** Tryck på kopieringskombinationen över canvasen, och vad maskinen än kopierade – text, en bild, en lista med filer – hamnar i ditt urklipp. Inklistring skickar ditt åt andra hållet. I macOS är kombinationen ⌘C/⌘V; ⌃C når fortfarande ett gästskal som en avbrytning. I Windows och Linux använder du ⌃C/⌃V.
-
-Inklistring i en station tillåts som standard. Kopiering ut ur en station frågar
-först – ett beviljande i tio minuter, eller **Tillåt alltid** under
-**Inställningar → Server → Stationer → Urklippsåtkomst**. De två riktningarna är
-oberoende och följer dig, inte arbetsytan.
-
-**Dra in filer.** Släpp dem var som helst på canvasen.
-
-- I **Webbläsare (VM)** tar sidan emot en *riktig* släpphändelse vid den punkt
-  där du släpper, så en uppladdningszon beter sig precis som den skulle göra med
-  en lokal fil.
-- På **Dator (VM)** hamnar filerna i `~/Drops` och deras sökvägar läggs på maskinens urklipp, så ⌃V klistrar in dem i en filhanterare eller ett uppladdningsfält.
-- I en **terminal** kopieras filen in och dess sökväg skrivs vid prompten, redo
-  att skickas till ett kommando. Att klistra in en *bild* i en terminal gör
-  samma sak: den sparas i maskinen och du får sökvägen.
-
-**Dra ut filer** fungerar från Dator (VM). Börja dra en fil inuti maskinen, för pekaren ut ur canvasen, och den blir en riktig dragning på ditt skrivbord. Att kopiera filer i maskinens filhanterare och klistra in på din sida fungerar också. Webbläsare (VM) erbjuder inte detta.
-
-## Låt en webbläsare nå fler värdar
-
-En webbläsarstation når bara produktsidan tills du tillåter fler.
-
-- För att låta varje webbläsarmaskin i arbetsytan nå din stagingsajt eller en annan värd lägger en arbetsytans administratör till den under **Inställningar → Server → Stationer → Utgående trafik i webbläsare (den här arbetsytan)**, en per rad: `api.example.com` eller `*.example.com`. Nya maskiner får listan.
-- För att öppna en maskin för alla värdar använder serverägaren **Tillåt alla värdar** (skölden i maskinens verktygsfält, eller i webbläsarens meny för **Webbplatsbehörigheter**), och därefter **Starta om utan begränsningar**. Omstarten kasserar ocommittat arbete inuti maskinen. Det här fungerar på alla avskilda stationer.
-
-Samma meny för **Webbplatsbehörigheter** besvarar en sida som ber om kamera, mikrofon, plats, aviseringar eller andra webbplatsbehörigheter. En agent kan besvara dem också.
-
-## Terminaler inuti en station
-
-Terminalerna i en yta eller på en PR-sida kan köra inuti en station i stället för på serverns egen maskin: välj **Terminal** under **Datorer** i `+`-menyn. Panelen visar en **Avskild VM**-bricka.
-
-- Ingenting du kör når värden, och nätverket nekar som standard.
-- `git push` fungerar i en terminal du öppnat, med din egen åtkomst till forge. En station som en agent öppnat kan hämta men inte pusha.
-- En återställd avskild terminal visar **Öppna skalet** i stället för att starta vid uppstart.
-- Din worktree på värden förblir den auktoritativa källan. Commits du gör inuti en station hämtas tillbaka in i `refs/rigs/<id>/*` när du ber om det – de flyttar aldrig din gren.
-- En Linux-gäst kan inte bygga för macOS eller köra `xcodebuild`. Välj den inbyggda backenden för det.
-
-En utvecklingsserver i Terminal (VM) vidarebefordras automatiskt till din maskin: se [Vidarebefordra portar från en terminal](/sv-SE/handbok/how-to-guider/vm-portar/).
-
-## Använd din egen avbildning
-
-En arbetsytans administratör kan peka Terminal (VM) och Chromium-webbläsare (VM) mot andra avbildningar under **Inställningar → Server → Stationer → Anpassade avbildningar (den här arbetsytan)**, till exempel för att förinstallera ditt projekts verktygskedja. Nya maskiner plockar upp den; igångvarande behåller sina. Referensen måste vara en registeravbildning. Fäst den vid en digest (`@sha256:…`) och värd den på Docker Hub eller GitHub Container Registry, vars nedladdningsvärdar släpps igenom automatiskt. Vad en avbildning måste innehålla finns i [stationsreferensen](/sv-SE/handbok/referens/stationer/#inställningar-per-arbetsyta).
-
-## När en station försvinner
-
-- **Overksam**: efter 15 minuter utan att något händer parkeras en webbläsar-, skrivbords- eller mobilstation och vaknar vid nästa åtgärd. En avskild terminal väntar 45 minuter. Efter dubbla inaktivitetsfönstret stängs den.
-- **Tidsgräns**: varje station har en hård livstid som den inte kan förlänga.
-- **Minne**: om servern behöver plats för en ny station stänger den den minst nyligen använda. En station som någon styr, tittar på eller har en terminal öppen i tas aldrig.
-
-När en avskild station stängs kastas dess disk. Att stänga en Android-station
-kopplar loss från värdemulatorn – den tar inte bort den. En iOS-station tar bort
-den CoreSimulator-enhet den skapade. För tillbaka allt du vill behålla först.
+Stationer parkeras efter **15 min** overksamhet (45 min för terminaler), stängs efter dubbelt så lång tid och vräks i minst-nyligen-använd-ordning vid minnestryck (aldrig medan de bevakas eller styrs). När de stängs rensas VM-diskarna, Android kopplas loss från värdens emulator och iOS tar bort den tillfälliga simulatorenheten.
 
 ## Relaterade guider
 
-- [Vidarebefordra portar från en terminal](/sv-SE/handbok/how-to-guider/vm-portar/)
-- [Konfigurera miljöer](/sv-SE/handbok/how-to-guider/miljoer/)
-- [Konfigurera räcken](/sv-SE/handbok/how-to-guider/konfigurera-racken/): **Styr en avskild miljö (station)** är en åtgärdsklass som du kan ställa in på tillåt, fråga först eller neka.
+- [Utvecklingsmiljöer och lokala portar](/sv-SE/handbok/how-to-guider/miljoer/)
+- [Räcken och sandlådepolicyer](/sv-SE/handbok/how-to-guider/konfigurera-racken/)
 
 ## Relaterade koncept
 
-- [Riggar och inneslutningar](/sv-SE/handbok/koncept/stationer/)
-- [Referens för stationer](/sv-SE/handbok/referens/stationer/)
+- [Stationer (engångsmaskiner)](/sv-SE/handbok/koncept/stationer/)
+- [Referens för miljöer och stationer](/sv-SE/handbok/referens/miljoer/#stationer)

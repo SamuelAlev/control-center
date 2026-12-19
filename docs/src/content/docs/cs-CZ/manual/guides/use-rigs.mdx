@@ -1,128 +1,62 @@
 ---
-title: Dejte agentovi stroj na testování
-description: Dej agentovi jednorázový prohlížeč, plochu, emulátor Androidu nebo simulátor iOS — sleduješ ho živě a řízení můžeš převzít.
+title: Testování na jednorázových strojích (stanicích)
+description: Dej agentům jednorázový prohlížeč, plochu Linuxu, emulátor Androidu, simulátor iOS nebo terminálovou VM, kterou můžeš sledovat a živě převzít.
 slug: cs-CZ/prirucka/navody/pouziti-stanic
-sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
+sourceHash: 955f7ebad2aab5faca958418f1e3bb966f240305
 ---
 
-**Stanice** je jednorázový stroj, který agent otevře, když má něco opravdu vyzkoušet: načíst stránku, proklikat desktopovou aplikaci, proťukat telefon. Sleduješ ho v reálném čase a řízení převezmeš, kdykoli chceš. Proč jsou stanice postavené právě takto, je popsáno v [Stanice a izolovaná prostředí](/cs-CZ/prirucka/koncepty/stanice/).
+**Stanice** je jednorázový stroj, který agent otevře, aby skutečně otestoval software: načetl webovou aplikaci, proklikal desktopové rozhraní nebo vyzkoušel mobilní sestavení. Můžeš ho sledovat živě a kdykoli převzít řízení.
 
-## Připrav to jednou
+## Jednorázové nastavení
 
-Stanice běží na stroji, na kterém běží `cc_server` — na něm, ne na stroji, na který se díváš. **Nastavení → Server → Stanice** ukazuje, co tvůj server dokáže spustit, a každý stroj, který právě běží.
+Stanice běží na stroji, kde hostuje `cc_server`. Dostupnost a běžící stroje zkontroluj v **Nastavení → Server → Stanice**.
 
-| Plocha | Běží na | Příprava |
-|---|---|---|
-| **Terminal (VM)** | microVM, které naběhne z připnutého obrazu Ubuntu | Nic — obraz se při prvním použití stáhne sám |
-| **Browser (VM)** | microVM z připnutého obrazu Debianu; Chromium, Firefox nebo WebKit se doinstalují při prvním použití | Nic — stejně |
-| **Počítač (VM)** | QEMU s obrazem linuxové plochy, který veze Chromium, Firefox, WebKit a základní sadu CLI jako runner hostovaný na GitHubu | Nainstaluj QEMU (`brew install qemu`), pak v **Nastavení → Server → Stanice** použij **Stáhnout** nebo **Importovat** u obrazu plochy |
-| **Android** | emulátor Androidu od Googlu | Nainstaluj Android SDK, vytvoř AVD a spusť ho (níže) |
-| **Simulátor iOS** | CoreSimulator na Macu serveru | Nainstaluj Xcode a požadovaný runtime iOS, pak v **Nastavení → Server → Stanice** nainstaluj můstek pro automatizaci |
+| Stroj | Běží na | Nastavení |
+| --- | --- | --- |
+| **Terminál (VM)** | Ubuntu microVM | Nic (stáhne se při prvním použití) |
+| **Prohlížeč (VM)** | Debian microVM (Chromium, Firefox, WebKit) | Nic (stáhne se při prvním použití) |
+| **Počítač (VM)** | QEMU s linuxovou plochou | `brew install qemu`, poté **Stáhnout** nebo **Importovat** obraz v nastavení stanic |
+| **Android** | Emulátor Androidu | Nainstaluj Android SDK, vytvoř a spusť AVD (případně exportuj `ANDROID_HOME`) |
+| **Simulátor iOS** | CoreSimulator (macOS) | Nainstaluj Xcode a runtime, pak klikni na **Nainstalovat můstek pro automatizaci iOS** |
 
-Při prvním spuštění každého druhu se stáhne jeho obraz; další stroje naběhnou během několika sekund.
+## Otevření a ovládání stroje
 
-U **Android** nainstaluj Android Studio (nebo nástroje SDK pro příkazovou řádku), přidej virtuální zařízení v **Device Manager** a spusť ho. Stránka Stanice pak ohlásí Android jako dostupný, nebo řekne, který krok chybí. Pokud spouštíš `cc_server` z shellu, který nevidí SDK, exportuj ho:
+1. V prostoru nebo na stránce PR otevři v editoru nabídku `+` → **Počítače**.
+2. Vyber **Počítač**, **Chromium**, **Firefox**, **WebKit**, **Android**, **Simulátor iOS** nebo **Terminál**.
+3. Klikni na **Spustit stroj**.
 
-```sh
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-```
+Karty se nikdy nespouštějí automaticky při obnovení rozložení. Zavření karty se zeptá, zda ponechat běh, nebo vypnout. Výchozí karta prohlížeče, Androidu nebo iOS sdílí stroj s `browser_use`, `mobile_use` a `ios_use` (další karty otevřou samostatné porovnávací stroje). Agenty požádej, aby nainstalovali sestavení `.apk` nebo simulátorové `.app` přímo z worktree.
 
-U **iOS** musí server běžet na macOS s nainstalovaným Xcode a runtime iOS Simulatoru. Jako vlastník serveru na stránce Stanice stiskni **Nainstalovat můstek pro automatizaci iOS**.
+Dokud máš řízení (**Máte řízení**), mohou agenti stále pořizovat snímky obrazovky, ale měnící akce jsou odmítnuty. Až skončíš, klikni na **Zastavit stroj**.
 
-## Otevři stroj
+:::note[Kdo může sledovat a ovládat]
+Sledování vyžaduje čtení přístupu k repozitářům prostoru, ovládání vyžaduje zápis (členové jen pro čtení vidí **Pouze sledování**). Osobní terminálové stroje nebo stroje s tvými vlastními přihlášeními k hostiteli kódu může ovládat jen ty (a běhy jednající za tebe).
+:::
 
-1. V prostoru nebo na stránce PR otevři menu `+` editoru.
-2. V sekci **Počítače** vyber **Počítač**, **Chromium**, **Firefox**, **WebKit**, **Android** nebo **Simulátor iOS**.
-3. Stiskni **Spustit stroj**. Záložka ukazuje každou fázi spouštění.
+## Schránka a soubory
 
-Karta patří ke konverzaci a nástroj agenta taky. Karta Chromium, Firefox nebo
-WebKit a `browser_use`, Android a `mobile_use`, nebo **Simulátor iOS** a
-`ios_use` míří na stejný výchozí stroj. Další pozice v rozhraní jsou
-samostatné stroje na srovnání; nástroje agenta berou vždy ten výchozí.
+- **Kopírování / vkládání:** na macOS použij `Cmd+C`/`Cmd+V` (`Ctrl+C` stále posílá přerušení do shellů), na Windows a Linuxu `Ctrl+C`/`Ctrl+V`. Vkládání *dovnitř* je ve výchozím stavu povoleno; kopírování *ven* se ptá (10minutové povolení, nebo **Vždy povolit** v **Nastavení → Server → Stanice → Přístup do schránky**).
+- **Přetažení souborů dovnitř:** Prohlížeč (VM) doručí skutečné přetažení na stránku; Počítač (VM) uloží soubor do `~/Drops` a zkopíruje cesty; terminály zkopírují soubor (nebo vložený obrázek) a napíšou jeho cestu.
+- **Přetažení souborů ven:** funguje z Počítače (VM) (přetažení mimo plátno nebo kopírování ve správci souborů).
 
-Pro test mobilního buildu požádej agenta, aby ho nainstaloval: `mobile_use` přijímá `.apk` a `ios_use` adresář simulátoru `.app`, obojí z worktree.
+## Přístup k síti a vlastní obrazy
 
-Záložka stanice nikdy nespustí stroj sama od sebe, ani když se obnoví tvoje rozložení. Zavření záložky se tě zeptá, jestli stroj nechat běžet, nebo ho vypnout.
+- **Prohlížečový výstup:** prohlížečové VM se ve výchozím nastavení dostanou jen na web produktu. Správci pracovního prostoru mohou povolit staging hostitele (`api.example.com`, `*.example.com`) v **Nastavení → Server → Stanice → Prohlížečový výstup (tento pracovní prostor)**.
+- **Povolit všechny hosty:** vlastník serveru může na jedné stanici kliknout na ikonu štítu (**Oprávnění webu → Povolit všechny hosty → Restartovat bez omezení**). Zahodí se neuložený stav hosta.
+- **Vlastní obrazy:** správci mohou přepsat obrazy Terminal (VM) a Chromium Browser (VM) v části **Vlastní obrazy (tento pracovní prostor)** pomocí odkazů na Docker Hub nebo GHCR připnutých na digest (`@sha256:…`).
 
-## Řiď stroj
+## Terminál (VM) a životní cyklus
 
-Na plátno píšeš a klikáš, kdykoli výhradní řízení nedrží nikdo jiný — a taky když ho držíš ty. Dokud ten zámek držíš, stavový štítek říká **Máte řízení**, agent pořád pořizuje snímky a server jeho akce měnící stav odmítne. Všechno, co uděláš, se zapíše pod tvým jménem.
+Uzavřené terminály zobrazují odznak **Izolované VM**, blokují přístup k hostiteli, ve výchozím nastavení odmítají odchozí síť, povolují `git push` jen pro terminály, které jsi sám otevřel (agentské stanice jen stahují), a na žádost importují commity z hosta zpět do `refs/rigs/<id>/*`, aniž by přesunuly tvou větev.
 
-Až skončíš, stiskni **Zastavit stroj**.
-
-### Kdo může sledovat a kdo ovládat
-
-Stroj otevřený v prostoru se řídí repozitáři prostoru stejně jako samotný prostor (viz [Prostory se řídí svými repozitáři](/cs-CZ/prirucka/koncepty/autorizace/#prostory-se-řídí-svými-repozitáři)):
-
-- **Sledování** vyžaduje čtecí přístup k prostoru: čtecí přidělení ke každému repozitáři, který prostor vystavuje, a tvé vlastní přihlášení k hostiteli kódu, které každý z nich může číst. Sledování pokrývá seznam strojů, obraz, zvuk, stav prohlížeče, jeho porty a čtení jeho schránky a souborů.
-- **Ovládání** navíc vyžaduje [zápisové přidělení](/cs-CZ/prirucka/koncepty/autorizace/#změna-kódu-vyžaduje-zápisové-přidělení) k těm repozitářům. Ovládání pokrývá otevření stroje v prostoru, psaní a klikání, převzetí řízení, spuštění, zastavení a zavření stroje, předávání jeho portů, zápis do jeho schránky, puštění souborů na něj a použití mikrofonu.
-
-S pouhým čtecím přístupem stroj ukazuje **Pouze sledování**. Stroj, který nepatří k žádnému prostoru, nedosáhne na žádný worktree a každý člen pracovního prostoru ho může sledovat i ovládat.
-
-Stroj, který nese vlastní přihlášení jedné osoby, je jen její k ovládání: její terminálový stroj nebo jakýkoli stroj otevřený pro ni, jehož síťový přístup dosáhne na hostitele kódu. Ovládat ho může jen tato osoba a běhy agentů, které jednají jen za ni. Správci pracovního prostoru ani vlastník serveru to nepřebijí. Ostatní, které prostor připouští, ho mohou sledovat dál. Terminálový stroj někoho jiného se ti vůbec nezobrazí, stejně jako jeho terminálové relace.
-
-## Dovnitř a ven
-
-**Kopírování a vkládání.** Stiskni nad plátnem kombinaci pro kopírování a to, co stroj zkopíroval — text, obrázek, seznam souborů — skončí na tvé schránce. Vložení pošle tvou schránku opačným směrem. Na macOS je kombinace ⌘C/⌘V; ⌃C dál dorazí do shellu hosta jako přerušení. Na Windows a Linuxu použij ⌃C/⌃V.
-
-Vložení do stanice je ve výchozím stavu povolené. Kopírování ven ze stanice
-se nejdřív zeptá — povolení na deset minut, nebo **Vždy povolit** v
-**Nastavení → Server → Stanice → Přístup ke schránce**. Oba směry jsou
-nezávislé a patří k tobě, ne k pracovnímu prostoru.
-
-**Soubory dovnitř.** Pusť je kdekoli na plátno.
-
-- Na **Browser (VM)** dostane stránka v místě, kde pustíš, *skutečné*
-  přetažení, takže zóna nahrání se chová stejně jako u místního souboru.
-- U **Počítače (VM)** se soubory uloží do `~/Drops` a jejich cesty se dají na schránku stroje, takže ⌃V je vloží do správce souborů nebo do pole pro nahrání.
-- Na **terminálu** se soubor zkopíruje dovnitř a jeho cesta se napíše na
-  výzvu, připravená k předání příkazu. Vložení *obrázku* do terminálu udělá
-  totéž: uloží se ve stroji a dostaneš cestu.
-
-**Soubory ven** fungují z Počítače (VM). Začni soubor přetahovat uvnitř stroje, vyveď ukazatel z plátna a na tvé ploše z toho bude skutečné přetažení — pusť ho ve Finderu nebo v Průzkumníkovi. Kopírování ve správci souborů stroje a vložení na tvé straně funguje taky. Browser (VM) to nenabízí.
-
-## Nech prohlížeč dosáhnout na další hostitele
-
-Prohlížečová stanice dosáhne jen na web produktu, dokud něco dalšího nepovolíš.
-
-- Aby každý prohlížečový stroj pracovního prostoru dosáhl na tvůj staging nebo jiného hostitele, správce pracovního prostoru ho přidá v **Nastavení → Server → Stanice → Odchozí přístup prohlížeče (tento pracovní prostor)**, jeden na řádek: `api.example.com` nebo `*.example.com`. Nové stroje dostanou seznam.
-- Aby jeden stroj otevřel přístup ke všem hostitelům, vlastník serveru použije **Povolit všechny hostitele** (štít na panelu nástrojů stroje nebo v menu prohlížeče **Oprávnění webu**), pak **Restartovat bez omezení**. Restart zahodí nepotvrzenou práci uvnitř stroje. Funguje to na každé izolované stanici.
-
-Stejné menu **Oprávnění webu** odpovídá na stránku, která žádá o kameru, mikrofon, polohu, oznámení nebo jiná oprávnění webu. Odpovědět na ně může i agent.
-
-## Terminály ve stanici
-
-Terminály v prostoru nebo na stránce PR mohou běžet ve stanici místo na vlastním stroji serveru: v menu `+` vyber v sekci **Počítače** možnost **Terminál**. Panel ukazuje odznak **Izolované VM**.
-
-- Nic, co spustíš, se nedostane na hostitele a síť je ve výchozím stavu zakázaná.
-- `git push` funguje v terminálu, který jsi otevřel, s tvým vlastním přístupem k hostiteli kódu. Stanice, kterou otevřel agent, může stahovat, ale ne odesílat.
-- Obnovený izolovaný terminál ukazuje **Otevřít shell** místo spuštění při startu.
-- Worktree na hostiteli zůstává zdrojem pravdy. Commity, které uděláš uvnitř stanice, se na požádání přenesou do `refs/rigs/<id>/*`; tvou větev nikdy nepohnou.
-- Linuxová stanice neumí sestavit pro macOS ani spustit `xcodebuild`. Pro to vyber nativní backend.
-
-Dev server v Terminál (VM) se automaticky přesměruje na tvůj počítač: viz [Přesměrování portů z terminálu](/cs-CZ/prirucka/navody/porty-vm/).
-
-## Použij vlastní obraz
-
-Správce pracovního prostoru může nasměrovat Terminál (VM) a Chromium Browser (VM) na jiné obrazy v **Nastavení → Server → Stanice → Vlastní obrazy (tento pracovní prostor)**, například aby měly předinstalovaný toolchain tvého projektu. Nové stroje ho převezmou; běžící si ponechají svůj. Odkaz musí být obraz z registru. Připni ho digestem (`@sha256:…`) a hostuj ho na Docker Hubu nebo GitHub Container Registry, jejichž stahovací servery se povolí automaticky. Co obraz musí obsahovat, je v [referenci stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/#nastavení-na-úrovni-pracovního-prostoru).
-
-## Když stanice zmizí
-
-- **Nečinný**: po 15 minutách, kdy se nic neděje, se stanice prohlížeče, plochy nebo mobilu zaparkuje a při další akci se probudí. Izolovaný terminál čeká 45 minut. Po dvojnásobku okna nečinnosti se zavře.
-- **Časový limit**: každá stanice má pevný strop životnosti, který nemůže prodloužit.
-- **Paměť**: když server potřebuje místo na novou stanici, zavře tu, která se nepoužívala nejdéle. Stanici, kterou někdo řídí, sleduje, nebo v ní má otevřený terminál, nesejme.
-
-Když se izolovaná stanice zavře, její disk se zahodí. Zavření stanice Androidu
-ji od emulátoru na hostiteli odpojí a emulátor nesmaže. Stanice iOS smaže
-zařízení CoreSimulator, které vytvořila. Nejdřív si odnes, co si chceš nechat.
+Stanice se po **15 min** nečinnosti uspávají (u terminálů 45 min), po dvojnásobku tohoto okna se zavírají a při nedostatku paměti se vyřazují podle nejdéle nepoužívané (nikdy ty, které se sledují nebo ovládají). Po zavření se disky VM vymažou, Android se odpojí od emulátoru na hostiteli a iOS smaže dočasné simulátorové zařízení.
 
 ## Související návody
 
-- [Přesměrujte porty z terminálu](/cs-CZ/prirucka/navody/porty-vm/)
-- [Nastavení prostředí](/cs-CZ/prirucka/navody/prostredi/)
-- [Nastavte guardraily](/cs-CZ/prirucka/navody/nastaveni-guardrailu/): **Ovládat izolované prostředí (stanici)** je třída akce, kterou můžeš nastavit na Povolit, Nejdřív se zeptat nebo Zakázat.
+- [Vývojová prostředí a místní porty](/cs-CZ/prirucka/navody/prostredi/)
+- [Guardraily a zásady sandboxu](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)
 
 ## Související koncepty
 
-- [Rigy a ohrady](/cs-CZ/prirucka/koncepty/stanice/)
-- [Reference stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/)
+- [Stanice (jednorázové stroje)](/cs-CZ/prirucka/koncepty/stanice/)
+- [Reference k prostředím a stanicím](/cs-CZ/prirucka/referencni-prirucka/prostredi/#stanice)

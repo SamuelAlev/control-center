@@ -1,142 +1,89 @@
 ---
-title: Comenzi slash
-description: Fiecare comandă pe care o poți tasta în composer, ce face și unde rulează.
+title: Comenzi slash, scurtături și rute
+description: Comenzi slash din compozitor, cuvinte-cheie magice, scurtături de la tastatură, note de accesibilitate și fiecare rută URL a aplicației.
 slug: ro-RO/manual/referinta/comenzi-slash
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-Comenzi tastate în composerul unui spațiu. Ele se împart în trei grupuri după locul unde își fac efectul, iar diferența contează: o comandă **locală** nu circulă niciodată ca mesaj, așa că nu apare în transcript și nu ajunge la niciun agent.
+## Comenzi slash
 
-| Unde rulează | Ce înseamnă                                                                    |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Local**     | Gestionată în client (sau printr-o operație de server inițiată de client). Comanda nu circulă niciodată ca mesaj, deci niciun agent nu o vede. |
-| **Lateral**      | Un singur apel de model pe partea de server despre conversație. Conversația nu este modificată. |
-| **Trimitere**  | Setează un mod sau o directivă pentru rularea pe care o pornește mesajul.                            |
+**Local** rulează în client (niciun agent nu o vede); **Lateral** rulează un singur apel de model doar pentru citire, fără a modifica istoricul; **Trimitere** setează modul și directivele pentru rulare.
 
----
+| Comandă | Domeniu | Ce face |
+| --- | --- | --- |
+| `/plan [request]` | Local → trimitere | Comută conversația în modul **Plan**, doar pentru citire (promptul opțional rulează imediat) |
+| `/goal [flags] <objective>` | Trimitere | Pornește un obiectiv durabil (`--budget`, `--max`, `--days`, `--check`, `--checker`, `--fresh`, `--unattended wait\|assume`; textul simplu deschide interviul). Pauza și oprirea se fac din cardul obiectivului, nu prin comenzi slash |
+| `/loop [every <interval>] [flags] <prompt>` | Trimitere | Programează o trezire recurentă care pornește acum (minimum 60 s; omite `every` pentru 1–60 min auto-reglate). Opțiuni: `--max`, `--days` (implicit 30), `--budget` |
+| `/schedule <when> [flags] <prompt>` | Trimitere | Programează o trezire ulterioară (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Aceleași opțiuni ca la `/loop` |
+| `/refine` | Trimitere | Scurtă revizuire doar de citire care propune îmbunătățiri sub **Memorie → Îmbunătățiri** (maximum 1 la 20 de minute per conversație) |
+| `/vibe [task]` | Trimitere (integrată) | Mod director: instrumente doar de citire + 5 verbe de worker care pornesc editori în paralel |
+| `/compact` | Local → server | Rezumă istoricul mai vechi într-un context compactat (așteaptă până se termină tura) |
+| `/shake [tool_output\|images\|all]` | Local → server | Elimină rezultatele vechi ale instrumentelor și capturile de ecran fără apeluri de model (implicit `tool_output`) |
+| `/context [agent]` | Local | Deschide fila explorator de context (`Context · <name>`), care arată costul în token-i pe fiecare strat |
+| `/handoff [focus]` | Lateral | Generează un document de predare pentru un start de la zero |
+| `/btw <question>` | Lateral | Răspunde la o întrebare laterală fără să o adaugi în transcriere |
+| `/tree` | Local | Deschide navigatorul de ramuri ca să continui de la un mesaj anterior sau să creezi o ramură din el |
+| `/export` | Local | Salvează transcrierea HTML autonomă (`Documents/ControlCenter/exports/` sau descărcare) |
+| `/dump` | Local | Copiază transcrierea ca Markdown în clipboard (raționamentul este omis) |
+| `/todo [subcommand]` | Local | Deschide sau gestionează lista de verificare (`append`, `start`, `done`, `drop`/`rm`, `edit`, `copy`, `export`, `import`) |
+| `/skill:<name> [args]` | Trimitere (integrată) | Aplică o abilitate instalată în spațiul de lucru (sau `/skill:<repo>:<name>` pentru abilitățile depozitelor) |
+| `/<custom> [args]` | Trimitere (integrată) | Rulează comanda Markdown din `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` sau `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-## Dirijarea unei rulări
+**Cuvinte magice (integrate în harness, scrise cu minuscule, separat, în afara blocurilor de cod):** `ultrathink` (efort maxim de raționament pentru tură), `orchestrate` (delegare în paralel + verificare).
 
-### `/plan`
+## Scurtături de tastatură
 
-**Local → trimitere.** Armează modul plan pe conversație: un worktree complet doar în citire și o suprafață de instrumente limitată la `read`. Un `/plan` simplu doar comută modul și nu circulă niciodată ca mesaj; cu o cerere, restul liniei este ceea ce pornește rularea.
+Apasă `?` în aplicație pentru fișa cu scurtături. `Cmd` = `⌘` pe macOS, `Ctrl` pe Windows/Linux. *(Browserele web rezervă `Cmd/Ctrl` + `T`, `W`, `N`, `1–9`.)*
 
-### `/goal [flags] <objective>`
+| Domeniu | Scurtătură | Acțiune |
+| --- | --- | --- |
+| **Global** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | Paleta de comenzi / fișa de scurtături / Setări |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | Anulează / refă (în afara câmpurilor de text) |
+| | `Cmd/Ctrl+Shift+T` | Comută tema (în afara filelor de spațiu și PR, unde redeschide o filă închisă) |
+| | `Cmd/Ctrl+Shift+Alt+F` | Comută modul focus |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | Comutator / anterior / următorul / spațiul de lucru 1–9 |
+| **Cutia de intrare și lista PR** | `F` / `R` / `Enter` | Meniul de filtre / reîmprospătare (lista PR) / deschide PR-ul selectat |
+| **Detaliile PR și spațiul** | `Cmd/Ctrl+P` / `W` / `Shift+T` | Mergi la fișier / închide fila / redeschide fila închisă (până la 20) |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | Deschide editorul / comută bara laterală / dictare / spațiu nou |
+| | `J` / `K` / `Enter` | Spațiul următor / anterior sau trimite mesajul (compozitor) |
+| **Vizualizatorul de diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Fișierul următor / anterior / marchează ca vizualizat / restrânge / lista fișierelor / caută (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
+| **Selectorul de spații de lucru** | `Cmd/Ctrl+N` / `Enter` | Spațiu de lucru nou / deschide selectatul |
+| **Setări** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Caută / pagina următoare / anterioară / agent sau depozit nou / rescanează adaptoarele |
+| **Flux de știri** | `J` / `K` / `Enter` / `S` / `R` | Următorul / anterior / deschide / salvează / reîmprospătează |
+| **Profiluri** | `R` / `/` / `Cmd/Ctrl+F` | Reîmprospătează / mută focusul pe căutare |
 
-**Trimitere.** Pornește un obiectiv durabil: agentul lucrează la obiectiv în segmente, peste repornirile serverului, până când serverul îl verifică drept terminat, o persoană îl închide sau atinge o limită. Vezi [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/).
+**Accesibilitate:** navigare completă de la tastatură (Tab/săgeți/Home/End), `Escape` închide meniurile și dialogurile, `Shift+F10` deschide meniurile contextuale, `F6` mută focusul pe cea mai nouă notificare, sunt respectate mișcarea redusă și scalarea textului din sistem, iar pe desktop glisarea cu două degete înapoi/înainte.
 
-Tastarea `/goal` cu text mai întâi deschide **interviul de clarificare a obiectivului** — o trecere scurtă care cere criterii de succes pe care un evaluator le poate tranșa fără judecată, verificările care trebuie să treacă, limitele de scop și condițiile de oprire, apoi oferă un verificator separat, segmente pornite de la zero și răspunsul la propriile întrebări. Fiecare pas oferă **Sari și rulează așa cum e scris**.
+## Harta rutelor
 
-Flagurile pot sta oriunde în mesaj: `--budget <dollars>` (bugetul obiectivului, implicit 50), `--max <N>` (un plafon de segmente), `--days <N>` (un termen limită), `--check "<command>"` (până la 5), `--checker <agent>`, `--fresh` și `--unattended wait|assume`; [Pornește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/#pornește-un-obiectiv) explică ce face fiecare. Un flag necunoscut sau repetat este refuzat, iar schița rămâne în compunere. Secțiunile `## Success criteria`, `## Boundaries`, `## Stop conditions` și `## Checks` devin contractul obiectivului.
+**Fără prefix:** `/splash`, `/onboarding`, `/workspaces`, `/workspaces/:workspaceId` (→ `/inbox`).
 
-`/goal pause`, `/goal resume` și `/goal drop` nu sunt comenzi slash. Pauza, reluarea și oprirea se găsesc pe cardul obiectivului din panoul **General** al conversației și pe fila obiectivului.
+**Rutele spațiului de lucru** (sub `/workspaces/:workspaceId`):
 
-### `/loop [every <interval>] [flags] <prompt>`
+| Cale | Parametri | Ecran |
+| --- | --- | --- |
+| `/inbox` | — | Cutia de intrare unificată |
+| `/spaces`, `/spaces/:spaceId` | `?m=`, `?tab=` | Spații și link direct către mesaj sau filă |
+| `/documents`, `/mine`, `/shared`, `/trash`, `/:documentId` | — | Documente și canvas-uri |
+| `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tichete și proiecte |
+| `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Lista PR-urilor, compozitorul, bancul de lucru |
+| `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Lista pipeline-urilor, lansatorul, detaliul rulării |
+| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
+| `/meetings`, `/record`, `/:meetingId` | — | Lista întâlnirilor, înregistratorul, rezumatul întâlnirii |
+| `/calendar`, `/calendar/:eventId` | — | Vizualizările calendarului și detaliul evenimentului |
+| `/newsfeed`, `/newsfeed/article/:articleId` | — | Fluxuri și cititor |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Utilizare, Analize, Live, Calitate, scripturi |
+| `/users/:login`, `/teams/:organization/:slug` | — | Profiluri de utilizator și de echipă GitHub |
+| `/api-keys` | — | Chei API (doar URL) |
 
-**Trimitere.** Creează un program care trezește agentul cu promptul acum și apoi din nou: la fiecare interval (cel puțin 60 de secunde) sau, fără `every`, după o întârziere pe care agentul o alege de fiecare dată (de la 1 la 60 de minute). `--max <N>` plafonează rulările, `--days <N>` îl încheie (implicit 30 de zile), `--budget <dollars>` plafonează cheltuiala lui. Vezi [Programe și treziri](/ro-RO/manual/ghiduri-practice/programe-si-treziri/).
+**Rutele setărilor** (`/settings` → `/settings/you/profile`):
 
-### `/schedule <when> [flags] <prompt>`
-
-**Trimitere.** Creează un program care trezește agentul mai târziu: `in 2h`, `at 09:00` (următorul astfel de moment în fusul orar al spațiului de lucru), `at <ISO time>` sau `cron "0 9 * * 1-5"` (ghilimelele sunt opționale). Acceptă aceleași `--max`, `--days` și `--budget` ca `/loop`. Așteaptă până la primul lui moment.
-
-### `/refine`
-
-**Trimitere.** Cere o revizuire scurtă, doar în citire, a muncii din conversație, care poate propune îmbunătățiri ale memoriei, politicilor, notițelor de agent sau abilităților. Propunerile așteaptă pe fila **Îmbunătățiri** din [**Setări → Spațiu de lucru → Memorie**](/ro-RO/manual/ghiduri-practice/gestioneaza-memoria/#decide-asupra-îmbunătățirilor) până când cineva le acceptă. Cel mult o revizuire per conversație la fiecare 20 de minute.
-
-`/goal`, `/loop`, `/schedule` și `/refine` acționează doar într-un mesaj pe care îl scrii tu, pe oricare adaptor; dintr-un agent, dintr-un pipeline sau dintr-o trezire același text este un mesaj obișnuit. Un `/goal`, `/loop` sau `/schedule` care nu poate fi citit păstrează schița ta, iar o linie deasupra textului din compozitor spune ce nu este în regulă.
-
-### `/vibe [task]`
-
-**Trimitere. Doar harness-ul integrat.** Transformă sesiunea într-un **director**: propriile instrumente coboară la `read` plus cinci verbe pentru workeri, iar workerii din fundal fac editările. Vezi [Dirijează workerii din fundal](/ro-RO/manual/ghiduri-practice/dirijeaza-workeri-din-fundal/).
-
----
-
-## Gestionarea contextului
-
-### `/compact`
-
-**Local → server.** Pliază istoricul mai vechi într-un rezumat ancorat și continuă pe contextul compactat. Nu primește niciun argument. Cât timp un agent încă lucrează, este refuzată cu mesajul „Un agent încă lucrează. Compactează când se încheie tura.”
-
-### `/shake [target]`
-
-**Local → server.** Elimină conținutul greu **fără** a rezuma: niciun apel de model, fiecare cuvânt păstrat, doar volumul pe care oricum nimeni nu l-ar fi recitit este golit.
-
-| Țintă        | Elimină                             |
-| ------------- | --------------------------------- |
-| `tool_output` | Rezultate de instrument mai vechi, fără evenimente (implicit) |
-| `images`      | Capturi de ecran vechi, păstrându-le textul |
-| `all`         | Ambele                              |
-
-### `/context [agent]`
-
-**Local.** Deschide exploratorul de context pentru agentul acestei conversații într-o filă proprie: fiecare segment și parte a ferestrei lui de context — prompt de sistem, abilități, fișiere de context, scheme de instrumente, istoric și imagini — cu cât costă fiecare și conținutul exact din spatele lor.
-
-Într-un spațiu cu **mai mult de un agent**, un `/context` simplu deschide fereastra pe care o citește contorul de context din antet — agentul care a lucrat ultima dată aici, adică cel al cărui mesaj se află la baza traseului — iar fila este etichetată `Context · <name>`, ca să spună al cui este. Numește alt agent ca să comuți: `/context qa` (`@` este opțional). Un nume tastat trebuie să se potrivească exact.
-
----
-
-## Întrebări despre conversație
-
-Acestea consumă un apel de model și **nu schimbă niciodată conversația**.
-
-### `/handoff [focus]`
-
-**Lateral.** Scrie un document de predare pentru cine preia munca de la zero: care este sarcina, ce s-a aflat, ce rămâne.
-
-### `/btw <question>`
-
-**Lateral.** Răspunde la o întrebare despre munca de până acum fără să adauge întrebarea sau răspunsul în transcript.
-
----
-
-## Navigare și export
-
-### `/tree`
-
-**Local.** Deschide navigatorul de ramuri: unde s-a bifurcat conversația, pe ce cale se află acum și cum revii la una pe care ai părăsit-o. Vezi [Ramifică o conversație](/ro-RO/manual/ghiduri-practice/ramifica-conversatie/).
-
-### `/export`
-
-**Local.** Scrie conversația într-un fișier HTML autonom — carduri de instrument pliabile, fără foaie de stil, fără script, fără gazdă de imagini. Ajunge în `Documents/ControlCenter/exports/` pe desktop și se descarcă pe web.
-
-### `/dump`
-
-**Local.** Copiază transcriptul în clipboard ca markdown, cu apelurile de instrument în blocuri pliabile. Raționamentul este lăsat deoparte.
-
----
-
-## Toate celelalte
-
-### `/todo [subcommand]`
-
-**Local.** Vizualizează și editează lista de todo-uri persistată a conversației. Un `/todo` simplu deschide editorul. Subcomenzi: `append`, `start`, `done`, `drop` (alias `rm`), `edit`, `copy`, `export`, `import`.
-
-### `/skill:<name> [args]`
-
-**Trimitere. Doar harness-ul integrat.** Aplică o abilitate instalată.
-
-### `/<your-command> [args]`
-
-**Trimitere. Doar harness-ul integrat.** Orice fișier markdown din `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` sau `.opencode/commands` din repo. Un `foo/bar.md` imbricat este accesibil și ca `foo:bar`.
-
-Șablonare: `$1`, `$@`, `$@[start:length]` și `$ARGUMENTS`; fără niciun loc de completare, argumentele sunt adăugate la corpul comenzii. Corpul comenzii înlocuiește mesajul tău; elementele din frontmatter, precum `allowed-tools` sau `model`, nu schimbă modelul sau suprafața de instrumente a rulării. Comenzile din repo nu apar în autocompletarea compozitorului.
-
----
-
-## Cuvinte magice
-
-Nu sunt comenzi. Pe harness-ul integrat, un cuvânt independent scris cu litere mici, oriunde într-un prompt, atașează o instrucțiune ascunsă pentru acel tur.
-
-| Cuvânt          | Efect                                                             |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | Efort de raționament maxim pentru tur                              |
-| `orchestrate` | Delegă munca independentă în paralel și verifică fiecare fază        |
-
-`orchestrate,` se potrivește; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` și `orchestrate()` nu, iar cuvintele din blocurile de cod delimitate, din codul inline și din secțiunile XML sunt ignorate.
+- **Tu:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
+- **Spațiu de lucru:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Server:** `connection`, `sso` *(proprietar)*, `providers` (`?adapter=`), `mcp` *(proprietar/administratori)*, `voice`, `rigs`, `sandbox`, `people` *(proprietar)*, `audit` *(proprietar/administratori)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Vezi și
 
-- [Discută cu un agent](/ro-RO/manual/ghiduri-practice/discuta-cu-agent/)
-- [Folosește modul plan](/ro-RO/manual/ghiduri-practice/modul-plan/)
-- [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)
-- [Istoricul conversațiilor](/ro-RO/manual/concepte/istoricul-conversatiilor/)
+- [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/)
+- [Personalizează aplicația](/ro-RO/manual/ghiduri-practice/modul-focus/)
+- [Spații de lucru și multiplayer](/ro-RO/manual/concepte/spatii-de-lucru/)

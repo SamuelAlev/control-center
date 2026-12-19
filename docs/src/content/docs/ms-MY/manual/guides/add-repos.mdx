@@ -1,98 +1,73 @@
 ---
-title: Tambah repositori ke ruang kerja
-description: Daftarkan checkout Git ke dalam ruang kerja supaya ejen boleh bekerja padanya.
+title: Tambah repositori dan cari kod
+description: Daftarkan repositori Git ke dalam ruang kerja, cari simbol dengan graf kod, dan jalankan refaktor struktur yang selamat.
 slug: ms-MY/manual-pengguna/panduan-cara/tambah-repositori
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Menambah repositori daripada folder pelayan memerlukan pemilik pelayan; mengalih keluarnya memerlukan admin ruang kerja. Repo adalah **berskop ruang kerja**: checkout yang sama yang didaftarkan dalam dua ruang kerja menjadi dua repositori bebas.
+Mendaftarkan repositori menjadikannya tersedia kepada ruang, ejen, semakan PR, dan graf kod. Repositori tergolong dalam satu ruang kerja — mendaftarkan folder yang sama dalam dua ruang kerja mencipta dua salinan bebas.
 
-## Sebelum anda bermula
+## Tambah repositori
 
-Folder hanya boleh didaftarkan jika ketiga-tiga syarat ini dipenuhi:
+Setiap folder mesti berada pada mesin pelayan (di dalam `--repo-roots`, lalai kepada direktori home pengguna pelayan), menjadi **pepohon kerja Git**, dan mempunyai remote **`origin`** yang menunjuk ke `github.com`, `gitlab.com`, atau `bitbucket.org`.
 
-1. Ia berada di dalam **worktree Git**.
-2. Worktree itu mempunyai **remote `origin`**.
-3. Remote `origin` itu menunjuk ke **hos kod yang disokong**: github.com, gitlab.com atau bitbucket.org.
+1. Buka **Tetapan → Ruang kerja → Repositori** dan klik **Tambah repositori**.
+2. Semak imbas folder pelayan (checkout ditanda), tandai satu atau lebih repositori, dan daftarkannya secara berkelompok.
+3. Seret baris untuk menetapkan susunan paparan yang digunakan di seluruh aplikasi.
 
-Apa-apa selain itu ditolak pada masa pendaftaran dengan mesej yang eksplisit: "Folder is not inside a git work tree.", "No `origin` remote configured for this repository." atau "The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).". Tiada mod setempat sahaja.
+Pendaftaran memulakan pengindeksan kod secara automatik. Klik **Indeks kod** pada mana-mana baris pada bila-bila masa untuk mengindeks semula.
 
-Folder itu juga mesti berada pada mesin yang menghoskan `cc_server`, di dalam salah satu direktori `--repo-roots` pelayan tersebut. Senarai benarkan itu lalainya ialah direktori utama pengguna pelayan, dan menyemak imbas melebihi sesuatu root ditolak. Menyemak imbas folder pelayan hanya ditawarkan kepada [pemilik pelayan](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan), kerana ia menyenaraikan fail mesin itu sendiri. Orang lain melihat "Pemilik pelayan menambah repositori daripada folder pelayan." di tempat butang **Tambah repositori** akan berada.
+:::note[Siapa boleh memautkan dan mengalih keluar repo]
+Memautkan folder di luar storan ruang kerja memerlukan **pemilik pelayan**; admin ruang kerja boleh memautkan folder dalam storan ruang kerja dan mengalih keluar repo (memadam indeks, geran, dan token automasi yang disimpan tanpa menyentuh fail pada cakera). Membaca kod memerlukan kedua-dua geran ruang kerja *dan* akses forge dengan akaun anda sendiri. Lihat [Kebenaran, peranan dan SSO](/ms-MY/manual-pengguna/konsep/kebenaran/).
+:::
 
-Tempat checkout itu boleh berada bergantung pada siapa yang memautkannya:
+<details>
+<summary>Folder yang diimport, memautkan semula, dan ralat lazim</summary>
 
-- **Di dalam storan ruang kerja itu** pada pelayan: mana-mana admin ruang kerja.
-- **Di tempat lain pada cakera pelayan**: hanya [pemilik pelayan](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan), kerana hanya mereka boleh menunjuk pelayan kepada fail mesin itu sendiri. Orang lain melihat "Hanya pemilik pelayan boleh memautkan folder di luar storan ruang kerja ini."
-- **Folder data pelayan**, atau apa-apa di dalamnya: tidak sama sekali.
+- **Folder luaran belum disahkan:** ruang kerja yang diimport menunjukkan **Sahkan** / **Sahkan semua** untuk pemilik pelayan sebelum folder tersebut dibuka atau diindeks.
+- **Repo yang dinamakan semula atau dipindahkan:** pautan menjejak ID forge kekal dan dikemas kini secara automatik. Jika repo telah dipadam dan digantikan dengan yang lain, trafik akan terhenti sehingga pentadbir mengklik **Pautkan semula**.
+- **"Tiada apa wujud pada laluan ini"** / **"Folder ini tidak boleh digunakan"**: pindahkan atau pulihkan folder, atau alih keluar dan tambah semula.
+- **"Tidak dapat mengesahkan akses forge anda"**: kegagalan forge sementara; cuba semula sebentar lagi.
 
-`origin` checkout mestilah repositori yang anda pautkan. Folder yang `origin`-nya menamakan repositori lain ditolak dengan "Asal git folder itu ialah repositori yang berbeza."
+</details>
 
-Anda juga perlu log masuk ke forge repositori itu, dan akaun forge anda sendiri mesti boleh melihat repositori itu.
+## Cari kod dengan graf kod
 
-## Daftarkan checkout
+Graf kod menghuraikan simbol dan tepi panggilan merentas **20 bahasa pengaturcaraan** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, dan Ada), dengan melangkau fail `.gitignore` dan kod Dart yang dijana. Pasang model embedding di bawah **Tetapan → Pelayan → Penyelenggaraan → Carian semantik** untuk carian mengikut maksud (jika tidak, carian hanya kata kunci).
 
-1. Buka **Tetapan → Ruang kerja → Repositori**.
-2. Klik **Tambah repositori**. Dialog itu menyemak imbas sistem fail **pelayan**, bukan milik anda.
-3. Navigasi dalam root yang dikonfigurasikan pada pelayan. Folder yang merupakan checkout git akan ditandakan.
-4. Tandakan mana-mana bilangan folder. Pilihan itu kekal semasa anda bernavigasi, jadi anda boleh mengumpulkan checkout daripada beberapa folder.
-5. Daftarkan kesemuanya dalam satu kelompok.
+Anda mencapai alat ini dengan meminta ejen:
 
-Satu pilihan yang gagal tidak sekali-kali menggugurkan baki kumpulan; setiap laluan yang ditolak menunjukkan ralatnya sendiri.
+| Alat | Fungsinya |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Cari simbol menggunakan carian `hybrid` (lalai), `keyword`, atau `semantic` |
+| `code_symbol(workspace_id, repo_id, name)` | Cari nama simbol yang tepat |
+| `code_callers(workspace_id, symbol_id, limit?)` | Senaraikan simbol yang memanggil yang ini |
+| `code_callees(workspace_id, symbol_id, limit?)` | Senaraikan simbol yang bergantung pada yang ini |
+| `code_impact(workspace_id, symbol_id, depth?)` | Tunjukkan semua yang terjejas apabila simbol diubah (`depth` 1–6, lalai 2) |
 
-Mendaftarkan checkout memulakan pengindeksan untuk graf kod. Butang **Indeks kod** pada setiap baris menjalankan semula pengindeks, dengan kemajuan dan kawalan batal sementara ia berjalan. Lihat [Cari kod dengan graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/).
+Setiap salinan ruang diindeks secara berasingan di latar belakang, dan hasil usang daripada fail yang dipadam ditapis secara automatik.
 
-Seret pemegang pada baris untuk menyusun semula senarai; setiap senarai repo dalam aplikasi mengikut susunan itu.
+## Refaktor secara struktur (`ast_grep` dan `ast_edit`)
 
-## Folder yang belum digunakan oleh pelayan
+Untuk kod-mod (codemod) yang luas atau migrasi API, ejen memadankan kod mengikut bentuk sintaks dan bukannya teks (mengabaikan rentetan dan ulasan) merentas 20 bahasa yang sama:
 
-Repositori yang folder-nya berada di luar storan ruang kerja dan tidak dipautkan oleh pemilik pelayan, seperti yang berada dalam ruang kerja yang diimport, menunjukkan "Folder ini berada di luar storan ruang kerja. Sahkan bahawa pelayan ini dibenarkan menggunakannya." di bawah barisnya. Sehingga pemilik pelayan mengklik **Sahkan** pada baris itu (atau **Sahkan semua** di atas senarai), ia kekal disenaraikan tetapi tidak dibuka, diperuntukkan atau diindeks. Perkara yang sama berlaku apabila pautan simbolik telah mengalihkan checkout ke tempat lain. Jika anda bukan pemilik, minta mereka.
+1. **Cari dahulu:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` memadankan satu nod AST (nama berulang mesti memadankan kod yang sama).
+   - `$$$NAME` memadankan satu runut adik-beradik (argumen atau penyataan).
+   - `$_` memadankan apa-apa secara tanpa nama.
+2. **Sediakan penulisan semula:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` memulangkan cadangan dengan `edit_id` dan fail yang disentuh tanpa menyunting cakera.
+3. **Terima atau buang:** `resolve(edit_id: "edit_1", action: "accept")` (semua-atau-tiada — jika mana-mana fail berubah sejak disediakan, keseluruhan suntingan ditolak dan mesti dijalankan semula).
+4. **Sahkan dengan pengkompil:** `lsp(action: "diagnostics", file: "*")` menjalankan penyemak projek (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Betulkan pautan GitHub
-
-Ikon pautan pada baris mengedit nama pemilik GitHub dan nama repositori bagi repo. Anda jarang memerlukannya: pautan mengikut id kekal repositori pada forge, jadi penamaan semula atau pemindahan diikuti secara automatik. Menukar repositori forge yang dirujuk oleh pautan memerlukan admin ruang kerja, disemak terhadap forge dengan log masuk admin itu sendiri.
-
-Jika laluan itu kemudian menamakan repositori **lain** (yang asal dipadam dan dicipta semula, atau dialihkan dan digantikan oleh yang lain), Control Center berhenti menghantar apa-apa kepadanya: tiada token, tolakan, komen atau permintaan. Baris itu dan PR repositori memaparkan "_repo_ kini menunjuk kepada repositori yang berbeza" sehingga admin ruang kerja mengklik **Pautkan semula**.
-
-## Siapa boleh membuka kod
-
-Geran repositori sahaja tidak membuka fail repositori. Untuk membuka fail, diff, carian atau terminal untuknya, ahli memerlukan geran Control Center dan log masuk forge mereka sendiri mesti boleh membaca repositori itu. Admin ruang kerja tidak dikecualikan; pemilik pelayan dikecualikan. Lihat [Kod mengikut forge](/ms-MY/manual-pengguna/konsep/kebenaran/#kod-mengikut-forge).
-
-Peraturan yang sama memutuskan siapa yang boleh membuka ruang yang menggunakan repositori itu. Lihat [Ruang mengikut repositorinya](/ms-MY/manual-pengguna/konsep/kebenaran/#ruang-mengikut-repositorinya). Untuk memberi geran repositori kepada ahli, lihat [Jemput dan urus ahli](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/).
-
-## Buang repositori
-
-1. Buka **Tetapan → Ruang kerja → Repositori**.
-2. Klik ikon tong sampah pada baris itu.
-3. Sahkan "Buang repositori dari ruang kerja?"
-
-Checkout pada cakera tidak disentuh. Membuang repositori memerlukan admin ruang kerja. Ia memadam indeks kod repositori, setiap geran ahli padanya dan kelayakan forge yang disimpan untuk repositori itu, seperti token automasi GitLab atau Bitbucket. Checkout yang sama yang didaftarkan dalam ruang kerja lain tidak terjejas.
-
-## Penyelesaian masalah
-
-### Saya mempunyai geran tetapi repositori berkata akaun saya tidak dapat membacanya
-
-Akaun forge anda sendiri tidak dapat membaca repositori itu, jadi Control Center menyimpan kodnya daripada anda walaupun ruang kerja memberikannya. Log masuk ke forge dalam **Tetapan → Anda → Profil → Hos kod** jika anda belum berbuat demikian, atau minta pemilik repositori di forge untuk akses. Repositori dibuka sebaik sahaja akaun forge anda boleh membacanya.
-
-### "Tiada apa-apa di laluan ini pada pelayan lagi"
-
-Folder itu telah dialihkan atau dipadam pada mesin pelayan. Letakkannya semula, atau minta admin ruang kerja membuang repositori itu dengan **Buang** dalam notis dan menambahkannya semula daripada folder semasanya.
-
-### "Folder ini tidak boleh digunakan sebagai repositori"
-
-Folder yang disimpan ialah folder data pelayan itu sendiri, sesuatu di dalamnya, atau folder storan ruang kerja itu sendiri. Tiada satu pun daripadanya boleh menjadi repositori. Admin ruang kerja membuangnya dengan **Buang** dalam notis, kemudian menambah semula repositori itu daripada folder checkout sebenar.
-
-### "Tidak dapat mengesahkan akses forge anda"
-
-Control Center tidak dapat menghubungi forge untuk menyemak bahawa akaun anda boleh membaca repositori itu, jadi ia menolak dan bukannya meneka. Cuba lagi sebentar nanti.
+Gunakan `lsp_rename` untuk penamaan semula simbol yang sedar rujukan, `search`/`search_files` untuk rentetan biasa atau nama fail, dan `code_impact` untuk jejari impak.
 
 ## Panduan berkaitan
 
-- [Cari kod dengan graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/)
-- [Jemput dan urus ahli](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/)
-- [Jalankan ejen secara selari](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
-- [Sediakan integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/)
-- [Ruang kerja pertama anda](/ms-MY/manual-pengguna/tutorial/ruang-kerja-pertama/)
+- [Ahli dan akses ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/)
+- [Jalankan ejen secara selari dan bersama](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
+- [Sambungkan klien dan pelayan MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/)
 
 ## Konsep berkaitan
 
-- [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/)
+- [Memori dan kepintaran kod](/ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan/)
+- [Ruang kerja dan berbilang pemain](/ms-MY/manual-pengguna/konsep/ruang-kerja/)

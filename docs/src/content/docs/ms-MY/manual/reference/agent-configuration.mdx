@@ -1,155 +1,86 @@
 ---
-title: Konfigurasi ejen
-description: Setiap medan pada entiti ejen dan enum yang digunakannya.
+title: Konfigurasi ejen dan kitaran hayat tiket
+description: Medan entiti ejen, enum, tetapan .agents/harness.json, cangkuk shell, keadaan langsung, serta peralihan dan medan status tiket.
 slug: ms-MY/manual-pengguna/rujukan/konfigurasi-ejen
-sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
+sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 ---
-
-Untuk panduan langkah demi langkah mencipta atau mengedit ejen dalam aplikasi, lihat [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/).
 
 ## Medan entiti ejen
 
-| Medan                   | Jenis                  | Wajib | Penerangan                                                                                                                                                                                          |
-| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | `String`               | Ya    | Pengecam unik ejen                                                                                                                                                                                  |
-| `name`                  | `String`               | Ya    | Pengecam pendek untuk @-sebutan                                                                                                                                                                     |
-| `title`                 | `String`               | Ya    | Tajuk peranan yang boleh dibaca manusia                                                                                                                                                             |
-| `agentMdPath`           | `String`               | Ya    | Laluan mutlak ke fail definisi `.md` ejen                                                                                                                                                           |
-| `workspaceId`           | `String`               | Ya    | Ruang kerja pemilik (bukan nol)                                                                                                                                                                     |
-| `reportsTo`             | `String?`              | Tidak | Id ejen induk                                                                                                                                                                                       |
-| `skills`                | `AgentSkills`          | Ya    | Set pengecam kemahiran                                                                                                                                                                              |
-| `persona`               | `String?`              | Tidak | Arahan tingkah laku dalam bentuk teks bebas                                                                                                                                                         |
-| `systemPrompt`          | `String?`              | Tidak       | Arahan tambahan, ditambah pada prompt yang dihimpunkan sebagai bahagian "Arahan ejen". Tidak menggantikan baki prompt                                                                       |
-| `adapterId`             | `String?`              | Tidak       | Id penyesuai inferens: `cc-harness` (Control Center, terbina dalam) atau `claude-code`. Nilai null berjalan pada `cc-harness`                                                                                          |
-| `modelId`               | `String?`              | Tidak | Id model dalam penyesuai itu                                                                                                                                                                        |
-| `strictMode`            | `bool`                 | Tidak    | Lalai `false`. Dipaparkan sebagai **Semakan identiti ketat**. Ditulis ke baris dan ke `AGENTS.md` ejen; tiada apa yang membacanya semasa larian                                                              |
-| `effort`                | `String?`              | Tidak | Id tahap penaakulan (cth. `'low'`, `'xhigh'`), bersumber daripada `thinkingLevels` model yang dipilih                                                                                               |
-| `contextSize`           | `int?`                 | Tidak    | Saiz tetingkap konteks maksimum, dalam token. Harness terbina mengehadkan tetingkapnya di sini; bagi Claude Code, id model menentukan tetingkap dan inilah yang diukur oleh meter konteks               |
-| `role`                  | `AgentRole?`           | Tidak | Peranan ejen                                                                                                                                                                                        |
-| `monthlyBudgetMicros`    | `int`                  | Tidak | Had perbelanjaan bulanan dalam mikrodolar (lalai `0`, tanpa had)                                                                                                                                           |
-| `silenceTimeoutMinutes` | `int?`                 | Tidak    | Pengatasan tamat masa senyap dalam minit; mesti null atau dalam 1–240                                                                                                                                       |
-| `maxConcurrentTasks`    | `int`                  | Tidak | Lalai `1`. Angka kapasiti yang dilaporkan oleh model kehadiran (kiraan sedang berjalan dan beratur dibandingkan dengannya)                                                                          |
-| `visibility`            | `AgentVisibility`      | Tidak | Lalai `workspace`                                                                                                                                                                                   |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Tidak    | Status tadbir urus (lalai `active`). Ditulis oleh hentian keras belanjawan dan dipaparkan pada carta organisasi serta senarai kehadiran                                                                             |
-| `budgetPolicyId`        | `String?`              | Tidak | Id polisi belanjawan bersama; apabila null, `monthlyBudgetMicros` terpakai secara langsung                                                                                                            |
-| `createdAt`             | `DateTime`             | Ya    | Cap masa penciptaan                                                                                                                                                                                 |
-
-`name` dan `title` mesti kedua-duanya tidak kosong. Borang ejen tiada medan untuk `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` atau `maxConcurrentTasks`.
-
-## Enum AgentRole
-
-| Peranan    | Label    | Penerangan                       |
-| ---------- | -------- | ------------------------------------ |
-| `ceo`      | CEO      | Hala tuju strategik dan tadbir urus   |
-| `coder`    | Coder    | Menulis dan menyemak kod              |
-| `reviewer` | Reviewer | Semakan PR dan kod                    |
-| `qa`       | QA       | Pengujian dan jaminan kualiti    |
-| `designer` | Designer | Reka bentuk UX/UI                     |
-| `security` | Security | Penilaian kerentanan                  |
-| `devops`   | DevOps   | Infrastruktur dan penerapan      |
-| `pm`       | PM       | Keperluan dan penentuan keutamaan     |
-| `general`  | General  | Tujuan am, tiada kepakaran khusus     |
-
-## Enum AgentVisibility
-
-| Nilai      | Penerangan                                                                             |
-| ----------- | ------------------------------------------------------- |
-| `workspace` | Lalai; nilai tersimpan yang tidak dikenali dan null dihuraikan kepadanya |
-| `private`   | Peribadi kepada pengguna yang mencipta                  |
-
-## Enum AgentLifecycleStatus
-
-| Nilai      | Penerangan                                                                             |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `active`   | Lalai. Satu-satunya status yang menerima kebangkitan (wake)                                  |
-| `paused`   | Ditetapkan oleh hentian keras belanjawan. Mesej yang anda hantar masih diteruskan; kebangkitan menunggu, selama paling lama 7 hari |
-| `archived` | Bersara dan tersembunyi daripada senarai aktif. Kebangkitannya dilangkau                              |
-
-## Kebenaran
-
-Ejen tidak membawa bendera kebenaran. Push, membuka dan menerbitkan pull request, menulis ke penjejak dan keluar rangkaian ialah kelas tindakan (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) yang diselesaikan oleh [guardrail](/ms-MY/manual-pengguna/konsep/guardrail/) pada skop ruang kerja, ejen atau ruang.
-
-## AgentSkills
-
-Set pengecam kemahiran yang tidak boleh diubah dan tidak peka huruf besar-kecil.
-
-```
-{'flutter', 'dart', 'rest-api'}
-```
-
-## Tetapan harness
-
-Pada harness terbina, fail `.agents/harness.json` menala larian. Fail itu dibaca daripada direktori kerja larian dahulu, kemudian daripada folder ejen sendiri (`agents/<slug>/`); fail pertama yang dijumpai dipakai, dan fail yang tidak boleh dihuraikan memberikan nilai lalai. Semua kunci adalah pilihan.
-
-| Kunci | Nilai | Kesan |
+| Medan | Jenis | Nota |
 | --- | --- | --- |
-| `streamRules` | Senarai `{pattern, reminder}` | Apabila output strim model sepadan dengan ungkapan biasa `pattern`, giliran itu ditinggalkan dan dimulakan semula dengan `reminder` ditambah sebagai mesej sistem. Setiap peraturan dicetuskan paling banyak sekali bagi setiap larian |
-| `advisor.enabled` | `true` / `false` (lalai) | Menghidupkan model kedua yang menyemak kemajuan larian |
-| `advisor.model` | Id model | Model penasihat, yang disediakan oleh pembekal larian. Lalai kepada model larian itu sendiri |
-| `advisor.everyTurns` | Nombor bulat, sekurang-kurangnya 1 (lalai `3`) | Sekerap mana, dalam giliran yang memanggil alat, penasihat diminta |
-| `advisor.instructions` | Teks | Ditambah pada arahan penasihat |
-| `compaction.policy` | `current` (lalai), `masking`, `hybrid` | `masking` menggantikan hasil alat yang lapuk dengan pemegang yang boleh dibaca semula oleh ejen, dan hanya meringkaskan apabila itu tidak mencukupi; `hybrid` menyembunyikan dan meringkaskan |
-| `compaction.snapshots` | `true` / `false` (lalai) | Melipat sejarah lama menjadi imej dan bukannya ringkasan apabila model membaca imej |
-| `toolExecution.maxParallel` | Nombor bulat (lalai `4`) | Bilangan terbanyak panggilan alat dijalankan serentak |
-| `toolExecution.overlapReadOnly` | `true` / `false` (lalai) | Memulakan panggilan alat baca sahaja semasa model masih menstrim |
+| `id`, `workspaceId` | `String` | ID unik dan ruang kerja pemilik (wajib) |
+| `name`, `title` | `String` | ID sebutan `@` ringkas dan tajuk peranan (wajib, tidak kosong) |
+| `agentMdPath` | `String` | Laluan ke fail definisi `.md` ejen |
+| `reportsTo` | `String?` | ID ejen induk |
+| `skills` | `AgentSkills` | Set ID kemahiran tidak berubah yang tidak sensitif huruf besar-kecil |
+| `persona`, `systemPrompt` | `String?` | Persona tingkah laku dan **Arahan ejen** yang ditambah |
+| `adapterId`, `modelId` | `String?` | `cc-harness` (lalai jika null) atau `claude-code`; ID model |
+| `effort` | `String?` | ID tahap penaakulan (daripada `thinkingLevels` model) |
+| `contextSize` | `int?` | Token konteks maksimum (mengehadkan terbina dalam; mengukur Claude Code) |
+| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
+| `visibility` | `AgentVisibility` | `workspace` (lalai) atau `private` |
+| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (lalai), `paused` (henti bajet; menunggu ≤7 hari), `archived` |
+| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Had bulanan dalam mikrodolar (`0` = tanpa had) atau dasar kongsi |
+| `silenceTimeoutMinutes` | `int?` | Pengatasan (`1–240`) |
+| `maxConcurrentTasks` | `int` | Lalai `1` (kapasiti kehadiran) |
+| `strictMode` | `bool` | Disimpan sebagai **Semakan identiti ketat**; tidak digunakan semasa larian |
+| `createdAt` | `DateTime` | Cap masa penciptaan |
 
-Blok `hooks` dalam fail ini diabaikan; cangkuk hanya dibaca daripada folder cangkuk pelayan (di bawah).
+**`AgentLiveState` terbitan (urutan isihan):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, hanya per-larian) → `succeeded` (4, hanya per-larian) → `idle` (5) → `neverRun` (6).
 
-## Cangkuk shell
+## `.agents/harness.json` (harness terbina dalam)
 
-Cangkuk shell membolehkan pemilik pelayan menjalankan skripnya sendiri di sekeliling sesuatu larian ejen: sekali pada permulaan sesi, sebelum setiap panggilan alat, selepas setiap panggilan alat, apabila ejen akan menamatkan gilirannya, dan sebelum pemadatan. Hanya pemilik pelayan yang menyediakannya, secara manual, pada mesin pelayan. Tiada tetapan dalam apl dan tiada operasi yang menulisnya.
+Dimuat daripada direktori kerja larian dahulu, kemudian `agents/<slug>/` (semua kunci adalah pilihan; `hooks` dalam fail ini diabaikan):
 
-Bagi ejen, cangkuk berada dalam folder sendirinya di bawah direktori data pelayan:
+| Kunci | Lalai | Kesan |
+| --- | --- | --- |
+| `streamRules` | `[]` | `[{pattern, reminder}]`: membatalkan dan memulakan semula giliran sekali jika output sepadan dengan regex |
+| `advisor.enabled` / `model` / `everyTurns` / `instructions` | `false` / larian / `3` / — | Model penasihat sekunder yang menyemak kemajuan |
+| `compaction.policy` | `current` | `current`, `masking`, atau `hybrid` |
+| `compaction.snapshots` | `false` | Lipat sejarah lama menjadi imej penglihatan |
+| `toolExecution.maxParallel` / `overlapReadOnly` | `4` / `false` | Alat serentak maksimum; mula alat baca sahaja di tengah strim |
 
-```text
-<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
-```
+## Cangkuk shell (pemilik pelayan sahaja)
 
-`<agent slug>` ialah nama folder ejen dalam ruang kerja (`agents/<slug>/`).
+Diletakkan secara manual di `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (skrip boleh laku dengan shebang, tamat masa 30 saat, dikurung dalam kotak pasir tanpa sebarang kelayakan):
 
-`hooks.json` memetakan mana-mana daripada lima kunci kepada skrip, mengikut laluan relatif kepada folder cangkuk:
+| Kunci | Bila | Kelakuan kod keluar |
+| --- | --- | --- |
+| `sessionStart` | Permulaan larian | Pemerhatian sahaja |
+| `preTool` | Sebelum setiap alat | **Tutup-gagal:** `0` membenarkan; selain itu menafikan (memaksa pelaksanaan alat secara bersiri) |
+| `postTool` | Selepas setiap alat | Pemerhatian sahaja |
+| `stop` | Penamatan giliran | **Buka-gagal:** `2` + stdout (≤2,000 aksara, maks 3×) meneruskan larian; juga disambungkan pada Claude Code |
+| `preCompact` | Sebelum pemadatan | `0` menambah stdout (≤1,000 aksara) pada fokus; juga disambungkan pada Claude Code |
 
-| Kunci          | Bila ia berjalan              | Maksud kod keluarnya                                           |
-| -------------- | ------------------------- | -------------------------------------------------------------- |
-| `sessionStart` | Sekali, apabila larian bermula | Tiada apa-apa; cangkuk hanya memerhati                         |
-| `preTool`      | Sebelum setiap panggilan alat | `0` membenarkan panggilan alat; apa-apa lain menafikannya     |
-| `postTool`     | Selepas setiap panggilan alat | Tiada apa-apa; cangkuk hanya memerhati                         |
-| `stop` | Apabila ejen akan menamatkan gilirannya | `2` dengan teks pada stdout mengekalkan larian dengan teks itu; apa-apa lain membenarkan giliran tamat |
-| `preCompact` | Sebelum pemadatan | `0`: stdout-nya ditambah kepada apa yang sepatutnya dikekalkan oleh ringkasan |
+## Kitaran hayat tiket
 
-- Setiap skrip dimulakan sebagai boleh laku sendiri, tanpa shell dan tanpa argumen, jadi ia mesti boleh dilaksanakan dan bermula dengan baris shebang. Ia menerima peristiwa sebagai JSON pada stdin: nama peristiwa, dan untuk cangkuk alat, nama alat dengan argumennya (`preTool`) atau hasilnya (`postTool`).
-- Cangkuk berjalan sebagai salah satu proses alat larian, dalam direktori ejen untuk larian itu. Apabila pelayan mengasingkan ejen dalam kotak pasir, ia berjalan di dalam kotak pasir larian itu. Ia mendapat persekitaran minimum dan tiada kelayakan larian: tiada token forge atau pembekal dan tiada akses gerbang.
-- Setiap cangkuk mempunyai 30 saat. Output `sessionStart`, `preTool` dan `postTool` dibaca dan dibuang.
-- `preTool` gagal tertutup. Kod keluar bukan sifar, tamat masa atau skrip yang tidak dapat dimulakan menafikan panggilan alat itu.
-- Laluan yang mutlak, hilang, atau yang keluar daripada folder cangkuk (pautan diselesaikan) ditolak, dan log larian menyatakan cangkuk mana yang ditolak dan sebabnya. Cangkuk `preTool` yang ditolak atau tidak boleh dibaca menafikan setiap panggilan alat sehingga ia dibetulkan.
+### Status dan alias
 
-### Cangkuk stop dan preCompact
+Disimpan dalam camelCase (null dihuraikan sebagai `open`): `backlog`, `open` (`todo`, `ready`, `pending`, `new`), `inProgress` (`doing`, `started`, `active`, `wip`), `blocked` (`stuck`), `inReview` (`review`, `reviewing`), `done` (`closed`, `complete`, `completed`, `finished`), `failed` (`error`, `errored`), `cancelled` (`canceled`, `abandoned`, `dropped`).
 
-- `stop` menerima `event: "stop"`, mesej terakhir ejen (`last_message`), `stop_hook_active` (benar apabila henti ini mengikuti kesinambungan yang dicetuskan oleh cangkuk) dan `block_count` (berapa kali ia telah mengekalkan larian setakat ini, bermula dari 0). Untuk mengekalkan larian, ia keluar dengan `2` dan mencetak apa yang sepatutnya dilakukan ejen seterusnya. Teks itu, dipotong kepada 2,000 aksara, sampai kepada ejen sebagai mesej sistem.
-- Cangkuk `stop` mengekalkan larian paling banyak 3 kali dalam sesuatu larian. Selepas itu ia tidak dijalankan semula, dan giliran tamat.
-- `stop` gagal terbuka. Tamat masa, skrip yang tidak dapat dimulakan, sebarang keluaran selain `2`, atau keluaran `2` tanpa apa-apa pada stdout membenarkan giliran tamat, supaya cangkuk yang rosak tidak dapat mengekalkan larian terbuka.
-- `preCompact` menerima `event: "pre_compact"`. Stdout-nya, dipotong kepada 1,000 aksara, ditambah kepada fokus pemadatan. Skrip yang gagal tidak menambah apa-apa.
+### Peralihan yang dibenarkan (ejen dan automasi sahaja; manusia boleh melompat dengan bebas)
 
-Cangkuk shell terpakai pada harness terbina. Pada Claude Code, cangkuk `stop` dan `preCompact` juga dijalankan: cangkuk `Stop` dan `PreCompact` Claude Code sendiri meminta pelayan, dan pelayan menjalankan skrip pemilik dengan cara yang sama. Tiga kunci yang lain terpakai pada harness terbina sahaja. Cangkuk `preTool` atau `postTool` yang dikonfigurasi menjadikan larian memanggil alatnya satu demi satu.
+| Daripada | Sasaran yang dibenarkan (ditambah diri sendiri) |
+| --- | --- |
+| `backlog`    | `open`, `cancelled`                                  |
+| `open`       | `inProgress`, `blocked`, `cancelled`                 |
+| `inProgress` | `blocked`, `inReview`, `done`, `failed`, `cancelled` |
+| `blocked`    | `inProgress`, `cancelled`                            |
+| `inReview`   | `inProgress`, `done`, `failed`, `cancelled`          |
+| `done` / `failed` / `cancelled` | Terminal (tiada tepi keluar) |
 
-## AgentLiveState (terbitan)
+### Keutamaan, pembekal, asal dan hubungan
 
-Tidak disimpan. Tujuh nilai, mengikut susunan senarai itu:
-
-| Keadaan     | `sortPriority` | Syarat                                                                                                              |
-| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `running`   | 0              | Mana-mana log larian berstatus `running`                                                                            |
-| `blocked`   | 1              | Keaktifan larian terbaharu ialah `blocked`, `stalled` atau `looping`                                                |
-| `failed`    | 2              | Status larian terbaharu ialah `error`, atau keaktifannya `failed` atau `dead`                                       |
-| `queued`    | 3              | Satu larian dihantar tetapi tidak dilaksanakan — tersekat di belakang larian lain bagi ejen yang sama, atau sudah ditulis tetapi belum dimulakan |
-| `succeeded` | 4              | Larian itu selesai dengan jayanya                                                                                   |
-| `idle`      | 5              | Ejen pernah berjalan sebelum ini dan tiada apa-apa yang sedang berjalan                                             |
-| `neverRun`  | 6              | Tiada log larian wujud                                                                                              |
-
-`queued` dan `succeeded` hanya **untuk setiap larian sahaja**, dipaparkan dalam pokok larian sesuatu perbualan. Keadaan senarai bagi sesuatu ejen sentiasa `neverRun`, `running`, `failed`, `blocked` atau `idle`.
+- **Keutamaan (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
+- **Pembekal:** `local` (lalai), `linear` (cermin jauh); `jira` dan `clickup` dipaparkan sebagai akan datang. Penyegerakan GitHub Issues disimpan sebagai `provider: local` + `originKind: externalSync`.
+- **Asal:** `manual` (lalai), `externalSync` (tarikan vendor). Diisytiharkan atau tidak digunakan: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Hubungan:** tepi tersimpan `blocks`, `relates_to`, `duplicate_of` (serta `parentTicketId`) menerbitkan `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
+- **Titik kawalan mutasi:** `TicketWorkflowService` menyemak pemilikan ruang kerja (`WorkspaceMismatchException`), menggunakan cubaan semula `version` secara optimistik, dan menguatkuasakan peralihan melainkan dipaksa.
+- **Medan cermin berbanding lapisan:** cermin (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) berbanding lapisan (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
 
 ## Lihat juga
 
 - [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
-- [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/)
-- [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/)
+- [Tiket dan projek](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/)
+- [Langkah pipeline dan peristiwa domain](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/)

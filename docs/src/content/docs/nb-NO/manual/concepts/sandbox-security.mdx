@@ -1,148 +1,57 @@
 ---
-title: Sandkasse og sikkerhet
-description: Hva som faktisk begrenser en agent i Control Center i dag, hvor langt OS-sandkassen rekker, og hvilke grenser som holder på en vert uten backend.
+title: Sandkasser og sikkerhetsbarrierer
+description: Hvordan uavhengige inneslutningslag begrenser en agents skadeomfang, hvordan den samlede policymotoren for tillat, spør og avvis fungerer, og hvordan pushes går gjennom Control Center.
 slug: nb-NO/handbok/konsepter/sandkasse-og-sikkerhet
-sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
+sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
 ---
 
-En agent leser filer, kjører skallkommandoer og kaller eksterne API-er på dine
-vegne. Feilen du bryr deg om, er sjelden vond vilje — det er en agent som leser
-feil sti og skriver om arbeidskopien din, eller en som pusher en gren du ikke
-hadde rukket å gjennomgå. Så spørsmålet produktet må svare på, er ikke «er
-agenten til å stole på», men «hvor stor er skadradiusen når den tar feil».
+Sikkerhetsspørsmålet for KI-agenter er ikke *«er agenten til å stole på?»* — det er *«hvor stort er skadeomfanget når den gjør en feil?»* Control Center svarer på det med **uavhengige lag**, slik at de andre lagene fortsatt holder hvis ett ikke er tilgjengelig.
 
-Control Center svarer på det i lag, og lagene er uavhengige med vilje. Mangler
-ett, holder de andre fortsatt. Det betyr noe, for det ytterste laget —
-OS-sandkassen — er det eneste som er betinget: det avhenger av at verten tilbyr
-en backend, og på Windows gjør ingen det. Der den mangler, kjører ikke serveren stille alles agenter uten den.
+## OS-sandkasser ved oppstart
 
-## Agenter på en vert uten sandkasse
+Ved oppstart velger `cc_server` én modus for hele serveren:
 
-Serveren avgjør én gang ved oppstart hvordan agenter kjører på maskinen, og beholder den avgjørelsen til den startes på nytt:
+- **I sandkasse (`sandbox=native`):** pakker skallkommandoer og verktøyprosesser inn i vertens OS-sandkasse (Seatbelt på macOS; bubblewrap på Linux/WSL2 — merk at native utsending på Linux foreløpig feiler lukket; se [referansen](/nb-NO/handbok/referanse/sandkasse-backender/#sandkasse-backender)).
+- **Av (`--sandbox off`):** serverens eier lar eksplisitt alle medlemmers agenter kjøre uten begrensninger på verten.
+- **Utilgjengelig (`sandbox=unavailable`):** verten har ingen backend (Windows, eller Linux uten `bwrap`/`socat`). Bare kjøringer som **servereieren** står ansvarlig for, starter; alle andre avvises før legitimasjon utstedes.
 
-- **Med sandkasse.** Verten har en backend (Seatbelt på macOS, bubblewrap på Linux og WSL2), og sandkassen er på. Hver kjøring pakkes inn.
-- **Av.** Serverens eier startet serveren med `--sandbox off`. Alle medlemmers agenter kjører uten avgrensning på denne maskinen. Det er eierens valg for alle som bruker serveren, ikke en innstilling for én kjøring.
-- **Utilgjengelig.** Sandkassen er på, men verten har ingen backend. En kjøring starter bare når personen som er ansvarlig for den, er [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier): personen som ba om den, eller for en tidsplan, webhook eller annen automatisering, personen den er knyttet til. Alles andres kjøringer avvises før et legitimasjonstoken utstedes eller en prosess starter, med «Denne serveren har ingen sandkasse, så bare eieren kan kjøre agenter her. Eieren kan installere sandkassen eller slå av sandkassing for alle.»
+Målsjekker kjører i en engangssandkasse (stopper hvis ingen finnes); målgjennomganger kjører alltid skrivebeskyttet, uten `bash`, web eller underagenter.
 
-Grunnen er eierskap av maskinen. En agent uten sandkasse kan gjøre alt serverens brukerkonto kan gjøre, så bare den som eier den kontoen, kjører en, med mindre de bestemmer noe annet for alle. En Windows-server er alltid i det utilgjengelige tilfellet. Linux har en egen detalj, dekket i [sandkasse-backendreferansen](/nb-NO/handbok/referanse/sandkasse-backender/#linux-bubblewrap): native utsending feiler lukket der for øyeblikket, selv med bubblewrap installert.
+## Forsvarslag som alltid er på
 
-Samme regel dekker de mindre tingene som starter en prosess for deg:
+Selv uten en OS-sandkasse holder fem grenser på hver vert:
 
-- **En pull requests visuelle kontroll**, som kjører pull requestens egne gullfilstester, kjører i sandkassen, ubegrenset under `--sandbox off`, og uten sandkasse bare for forespørsler serverens eier står ansvarlig for.
-- **Verktøyprosesser og `bash`** i en kjøring faller aldri tilbake til verten. Hvis serveren er satt til å pakke agenter inn i sandkasse, men det ikke finnes noen sandkasse å gi en kjøring, avvises de.
-- **Et måls sjekker** kjøres i en engangssandkasse over samtalens worktree, innesluttet på samme måte som agentens egen `bash`. Uten sandkasse kjøres de ikke, og målet stopper for en person; under `--sandbox off` kjøres de slik agentens `bash` gjør.
-- **Et måls gjennomgang** kjøres skrivebeskyttet: bare lesing, worktrees montert skrivebeskyttet, ingen `bash`, ingen underagenter, ingen nett.
+1. **Isolerte repokopier:** hvert område jobber i sitt eget arbeidstre med kopi ved skriving (eller `git worktree` på Windows), aldri i den registrerte checkouten din.
+2. **Begrensning av filverktøyenes stier:** innebygde filverktøy løser stier (inkludert symlinker) mot arbeidstreet og vedleggene, og blokkerer skriving utenfor dem.
+3. **Verktøyflaten i moduser:** skrivebeskyttede moduser (`plan`, `review`, `orchestrate`) fjerner endrende verktøy og avviser endrende skallkommandoer helt.
+4. **Samlede sikkerhetsrammer:** hvert endrende verktøykall og skriptkall går gjennom én policymotor (tillat / spør først / avvis). Ubesvarte forespørsler avvises automatisk.
+5. **Formidlet legitimasjon og renset miljø:** GitHub-tokener med skrivebeskyttet tilgang per kjøring, som tilbakekalles ved avslutning, pluss fjernede `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
-## Hva som faktisk begrenser en agent
+## Pushes går gjennom agentkjøringens gateway
 
-Fem ting begrenser en agentkjøring på alle verter, med eller uten sandkasse. Ingen av dem er en kjernegrense; alle er reelle.
+En agents `git` har null legitimasjon, og `gh`-tokenet er skrivebeskyttet. Hver GitHub-push går gjennom `cc_server`s **agentkjøringens gateway**, som sjekker målreferansene mot **Push til en remote** (slik at *«avvis pushes til `main`»* gjelder selv om et skript prøver å skjule kommandoen), og videresender bare med et serverlagret token for et repo der det ansvarlige medlemmet har skrivetilgang. Avviste pushes vises direkte i git-utdata: `! [remote rejected] main -> main (Control Center policy: …)`.
 
-**Sin egen copy-on-write-worktree.** Hver samtale får sin egen arbeidskopi av hvert tilkoblede repo (en `git worktree` på Windows). Det registrerte repoet du la til i arbeidsområdet, er ikke katalogen agenten jobber i. To samtaler som berører samme repo, kan ikke se hverandres endringer, og ingen av dem redigerer arbeidskopien din.
+## Sikkerhetsrammer: én policymotor, 18 handlingsklasser
 
-**Stibegrensning i den innebygde agentens filverktøy.** De løser opp hver sti mot kjøringens arbeidskatalog, samtalens worktrees og områdets vedlegg, og avviser alt som havner utenfor, også symbolske lenker. Det er derfor en agent ikke kan bruke `write` mot `~/.ssh`, selv uten sandkasse i bildet.
+Hvert endrende verktøy knyttes til én eller flere av 18 lukkede handlingsklasser (evaluert på tvers av **Område > Agent > Arbeidsområde > Modusforhåndsinnstilling > Innebygd standard**; spesifisitet vinner først, og den mest restriktive vinner ved likhet):
 
-**Modusens verktøyflate.** En samtales [modus](/nb-NO/handbok/konsepter/moduser/)
-avgjør hvilke verktøy som i det hele tatt materialiseres for kjøringen. I
-skrivebeskyttede moduser (`plan`, `review`, `orchestrate`) er de muterende
-verktøyene rett og slett ikke i registeret, og kommandopolicyen for disse
-modusene nekter hver muterende kommando kontant — `git commit`, `git push`,
-`npm install`, `docker` og resten — i stedet for å spørre om dem. Et verktøy
-som ikke finnes, kan ikke kalles, og det er en sterkere garanti enn et verktøy
-som finnes og er underlagt en sperre.
-
-**De enhetlige tillatelsesreglene for handlinger.** Hvert muterende verktøy
-deklarerer hvilke effektklasser det kan produsere, og policy-motoren avgjør hver
-av dem til tillat, spør først eller nekt før kallet kjører. Et `prompt` uten
-tilkoblet godkjenner løses til _nektet_ — et spørsmål ingen kan svare på, er
-aldri et ja. Se [Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/)
-for hvordan regler løses.
-
-**Formidlet legitimasjon og et sanert miljø.** Legitimasjon utstedes ved hver oppstart og tilbakekalles når kjøringen avsluttes, og GitHub-tokenet en kjøring har, kan lese, men ikke pushe (se «Pusher går gjennom Control Center» nedenfor). Den innebygde agentens `bash`, og Claude Code inne i sandkassen, starter med et miljø tømt for injeksjonsvariablene til dynamiske lenkere og tolker (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` og deres slektninger). Claude Code uten sandkasse arver serverens miljø.
-
-### Der grensene tynnes ut
-
-Den innebygde agentens filverktøy kjører inne i serverprosessen, så ingen sandkasse kan pakke dem inn: bare `bash` går gjennom sandkassen. Grensen for dem er stikontrollen ovenfor.
-
-Der ingen backend pakker inn `bash` (hver kjøring under `--sandbox off`, og eierens egne kjøringer på en vert uten en), er kommandopolicyen det eneste som står mellom en skallkommando og resten av disken. I `chat`-modus avviser den hardt privilegieeskalering, ødeleggelse av system og disk, og rømning fra container eller navneområde, og spør først om historieskrivinger (`git reset --hard`, `git clean`), pakkeinstallasjoner og publiseringer, `docker run` og endringer i GitHub CLI-utgivelser, repositorier, hemmeligheter og arbeidsflyter. Alt som står på ingen av listene, kjøres. Kjeder, rørledninger og underskall sjekkes én kommando om gangen, og det strengeste svaret vinner.
-
-Claude Code er tilfellet der sandkassen bærer mest. Den startes med `--dangerously-skip-permissions`, fordi et ikke-interaktivt `claude -p` ellers ville blokkert for alltid på sin egen ledetekst. Før dens `Bash`-, filskrive- og nettverktøy kjører, spør en hook Control Centers regler; dens lesinger ses aldri. Der det finnes en backend, kjører hele CLI-en i sandkassen; der ingen finnes, begrenser ingenting hva den leser.
-
-## Pusher går gjennom Control Center
-
-Det finnes ingen tillatelsesflagg per agent. Om en agent får opprette en commit,
-pushe, åpne en pull request, skrive til et oppfølgingssystem eller nå
-nettverket, avgjøres av [tillatelsesreglene](/nb-NO/handbok/konsepter/tillatelsesregler/) —
-tillat, spør først eller nekt — og de samme reglene gjelder uansett hvilken
-adapter som kjører agenten.
-
-En push er handlingen som må holde selv mot en agent som prøver å omgå en regel, så den håndheves gjennom det agenten har, ikke gjennom det den kjører. Kjøringens `git` har ingen legitimasjon, og tokenet `gh` får for sitt eget repo, kan bare lese. Hver GitHub-push går til **agentkjøringsgatewayen** på `cc_server`, som leser hvilke refs pushen oppdaterer, spør regelen **Push til en remote** (så «nekt push til `main`» gjelder), og først da videresender pushen med et token agenten aldri ser. Gatewayen videresender bare til et repo koblet til arbeidsområdet der personen kjøringen handler for, har skrivetilgang. En avvist push vises i gits egen utdata:
-
-```text
- ! [remote rejected] main -> main (Control Center policy: …)
-```
-
-Hentinger går også gjennom gatewayen, på GitHub, GitLab og Bitbucket, med en legitimasjon kjøringen aldri ser. En henting spør ingen, og bare et avslag på **Bruk nettverket** avviser den.
-
-Andre skallkommandoer møter en mykere port. Kommandolinjer fra den innebygde agentens `bash` og Claude Codes `Bash` klassifiseres og sjekkes mot regelen de hører inn under: `git commit` og slektninger er **Opprett en commit**, pakkeinstallasjoner er **Installer en pakke**, og `curl` og `wget` er **Bruk nettverket**. `gh pr`- og `gh issue`-skrivinger fungerer ikke i en kjøring, der tokenet bare kan lese, og agenten blir henvist til Control Centers egne verktøy, som spør regelen for pull requests og sakssystemet. En agent som er fast bestemt på å skjule en kommando (`eval`, en skriptfil, et rått API-kall), kan komme forbi klassifisereren. Pusher avhenger ikke av den.
-
-Ingen API-nøkkel for sakssystemet legges i en sandkasse. Regelen **Bruk nettverket** leses én gang, når kjøringen starter: et avslag slår nettverket i sandkassen av, mens tillat og spør først lar det være på, og agentens `web_fetch` og `web_search` spør fortsatt per kall.
-
-## Repositorier en agent bare kan lese
-
-En agentkjøring kan bare endre sjekkutene av repositorier som personen den handler for, har [skrivetilgangen](/nb-NO/handbok/konsepter/autorisasjon/#endring-av-kode-krever-skrivetilgang) på. Arbeidsområdeadministratorer har den på hvert koblede repositorium. En kjøring ingen ba om, for eksempel en tidsplan eller en annen automatisering, bedømmes av den samme ansvarlige personen som automatiseringens token er avgrenset til.
-
-I et område med et repo som den personen bare kan lese, kan agenten fortsatt lese og søke i repoet, men den kan ikke endre filene. Filverktøyene avviser med en melding som begynner med `<repo> is read-only for this run`, og inne i en sandkasse er arbeidskopien skrivebeskyttet for alle prosesser, så en skallkommando som skriver dit, mislykkes med «Operation not permitted». Det gjelder også `git commit` og et bygg eller en test som skriver utdata inne i arbeidskopien.
-
-Dette avgjøres én gang, når kjøringen starter. En endring i tilgangen gjelder først neste kjøring, og det samme gjelder et repositorium lagt til i området under en kjøring.
-
-Der serverens eier har slått av sandkassen, avvises bare agentens egne filverktøy og Claude Codes skrivverktøy, og skallkommandoer kan fortsatt endre arbeidskopien. Ingenting kan pushes uten skrivetilgangen uansett, fordi hver push sjekkes mot den.
-
-## Hva sandkassen tilfører, og hvor den stopper
-
-På Linux bygger `bubblewrap` et monteringsnavneområde, så agenten faktisk bare ser det som ble bundet inn i det. På macOS starter Seatbelt-profilen fra «allow» og skjærer ut nekt, fordi en helt standard-nekt-profil gjør et interaktivt skall ubrukelig: agenten kan fortsatt _lese_ mesteparten av verten, og dine registrerte arbeidskopier beskyttes av eksplisitte skrive- og omdøpingsnekt i stedet for av usynlighet. Begge er isolasjon på navneromsnivå, ikke en sikkerhetsgrense i kjernen. Når arbeidet krever det, bruk en [stasjon](/nb-NO/handbok/konsepter/stasjoner/).
-
-På alle backender:
-
-- En kjøring ser sin egen arbeidskatalog, samtalens worktrees, agentens konfigurasjon (skrivebeskyttet) og områdets vedlegg (skrivebeskyttet). En annen agents katalog, serverens datakatalog, dens databaser og hemmeligheter er aldri tilgjengelige.
-- Dine registrerte arbeidskopier, hemmelighetsfiler (`~/.ssh`, `~/.aws`, sky- og forge-legitimasjon) og skallets oppstartsfiler kan ikke skrives til.
-- En kjøring kan ikke legge til eller erstatte en kommando i mappene serveren kjører programmer fra, så globale installasjoner mislykkes med «Operation not permitted», mens prosjektlokale installasjoner og `npx`-lignende kjøringer fortsetter å fungere. Se [Serverens kommandomapper](/nb-NO/handbok/referanse/sandkasse-backender/#serverens-kommandomapper).
-- Nettverket når bare en liste over domener (modelltilbydere, git-hosting, pakkeregistre), og aldri endepunkter for skymetadata.
-- På macOS kjører ingenting under hjemmemappen din, unntatt installerte verktøykjeder, kjøringens egne worktrees og mapper du har godkjent, og programmer en kjøring bygger, kjører fra sin private midlertidige katalog. Første gang en agent trenger et program fra en annen mappe, får du et kort; avgjørelsene vises under [**Innstillinger → Server → Sandkasse**](/nb-NO/handbok/slik-gjor-du/sandkassepolicyer/#gjennomgå-og-tilbakekall-kjørbare-tillatelser).
-
-En blokkert operasjon vises i kjøringens transkripsjon, og sier hva som ble forsøkt og hva som ble blokkert. Den kommer fra sandkassen, ikke fra en tillatelsesregel.
-
-Terminalen som serveren er vert for, åpner vertens skall bare for serverens
-[eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier). Alle andre får en
-sandkassert terminal, med en agents begrensninger, i arbeidsområdets egne
-kataloger. Bare personen som åpnet en terminal, kan skrive i den, lese den eller
-lukke den.
-
-## Skript i kodemodus
-
-[Kodemodus](/nb-NO/handbok/konsepter/kodemodus/#hvordan-skript-er-innesperret)-skript er ikke avhengige av agentsandkassen i det hele tatt: hvert kjører i sin egen prosess, `cc_codemode`, som låser seg selv før den leser skriptet.
-
-| Vert | Det kjøreren pålegger seg selv |
+| Standard | Handlingsklasser |
 | --- | --- |
-| Linux | En tillatelsesliste for systemkall (seccomp) som lar den lite mer enn lese inndataene, skrive utdataene, styre sitt eget minne, lese klokker og avslutte; ingen nye privilegier og ingen capabilities; ingen kjernedumper; ingen filskriving, ingen nye prosesser og høyst tre åpne filer; 3 GiB adresserom; en hard grense for prosessortid. Landlock legges til der kjernen har det. |
-| macOS | En sandkasseprofil som avviser alt som standard, og som også avviser prosessinformasjon, sjekker om filer finnes, system- og maskinvareinformasjon og de tilhørende kjernekallene; ingen kjernedumper, ingen filskriving og en hard grense for prosessortid. |
-| Windows | En ny AppContainer for hvert skript, i et jobbobjekt som tillater én prosess, 3 GiB minne og ingen brukergrensesnitt, med dynamisk kode, barneprosesser og win32k-kall slått av. **Ennå ikke testet på Windows.** |
+| **Spør først** | `fileDelete`, `gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `hostExecution`, `controlPlaneWrite`, `runStart` |
+| **Spør alltid** *(`Allow` er ikke tillatt)* | `controlPlaneDelete`, `automationChange` |
+| **Tillat** *(stoler på sandkassen)* | `fileWriteOutsideWorktree`, `gitCommit`, `networkEgress`, `secretAccess`, `packageInstall`, `processSpawn`, `workspaceMutation`, `enclosureControl` |
 
-Dette dekker ikke: et skript kan fortsatt gjøre alt kjøringens verktøy tillater, fordi verktøykallene er ekte verktøykall. På macOS kan det fortsatt finne ut om en prosess-ID finnes. En feil i JavaScript-motoren eller kjernen blir innesperret av låsingen, ikke utelukket av den.
-
-## Bekreftelser kommer fra tillatelsesreglene, ikke fra sandkassen
-
-Sandkassen har ingen godkjenningsvei. Når du ser en bekreftelse i et område (godkjenn denne pushen, godkjenn denne slettingen), ble den reist av motoren for tillatelsesregler eller kommandopolicyen _før_ handlingen nådde kjøretiden. Derfor er et spørsmål uten tilkoblet godkjenner også et avslag: avgjørelsen tas før noe kjører.
-
-## Relaterte konsepter
-
-- [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/): skript som kaller verktøy, og kjøreren som innesperrer dem
-- [Stasjoner og isolerte miljøer](/nb-NO/handbok/konsepter/stasjoner/): trinnet over sandkassen — når arbeidet trenger en hel engangsmaskin med en kjernegrense, ikke en innpakket prosess
-- [Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/): policylaget over OS-gulvet og hvor godkjenninger faktisk kommer fra
-- [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/): hvor isolasjonen passer inn i utsendingsflyten
-- [Moduser](/nb-NO/handbok/konsepter/moduser/): hvordan en modus snevrer inn verktøyflaten og kommandopolicyen
-- [Sandkasse-backender](/nb-NO/handbok/referanse/sandkasse-backender/): backendene og konfigurasjonen deres
+- **Argumentbegrensninger:** regler kan matche stier (`repos/**`, `!**/.env`), git-referanser (`['**', '!main']`), verter (`*.internal`), kommandoprefikser, nøyaktige verktøy eller antall slettinger. Begrensede regler slår ubegrensede i samme omfang.
+- **Kontrollplanklasser:** verktøy som endrer Control Center selv krever et menneske bak kjøringen, bare den personen (eller en administrator) kan godkjenne, og `controlPlaneDelete` / `automationChange` kan aldri settes til **Tillat**.
+- **Stående godkjenninger (`Approve for 8 hours`):** skriver avgrensede, smale, utløpende regler (f.eks. `feature/**` i ett område). De hopper over forespørsler, men aldri avvisninger.
+- **Autonomivriden:** profil per (område, agent) (`Propose only`, `Act with approval`, `Act freely`), lagt oppå den samme motoren.
 
 ## Relaterte guider
 
-- [Konfigurer sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/sandkassepolicyer/): sjekk om kjøringer er i sandkasse, og gjennomgå kjørbare tillatelser
-- [Kjør agentdiagnostikk](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/): hva den diagnostiske sjekken dekker
+- [Tillatelsesregler og sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)
+- [Tillatelser, roller og SSO](/nb-NO/handbok/konsepter/autorisasjon/)
+
+## Relaterte konsepter
+
+- [Rigs (engangsmaskiner)](/nb-NO/handbok/konsepter/stasjoner/)
+- [Sandkasser, SSO og referanse for chatbroer](/nb-NO/handbok/referanse/sandkasse-backender/)

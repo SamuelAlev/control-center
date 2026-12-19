@@ -1,189 +1,56 @@
 ---
-title: Authorization — who may do what, and how you prove it
-description: The roles, repository grants and per-object sharing behind Control Center's access decisions, the server owner's place above them, and the audit trails every decision lands in.
+title: Permissions, roles, and SSO
+description: How workspace roles, repository grants, object sharing, the server owner boundary, SSO subject pinning, and audit trails work together.
 ---
 
-Control Center answers two authorization questions, and they are genuinely
-different. **"May this person call this operation?"** is about humans, roles
-and repositories. **"May this agent cause this effect?"** is about actions,
-arguments and blast radius — that one is [Guardrails](/manual/concepts/guardrails/).
+Control Center separates two questions: **"May this person do this?"** (this page) and **"May this agent cause this effect?"** ([Sandboxes and guardrails](/manual/concepts/sandbox-security/)). Every check runs on the server; clients only hide unavailable buttons.
 
-This page is the first question, plus the record both of them leave behind.
-Every decision is made on the server; a client only hides controls that would
-be refused.
+## Workspace roles and custom roles
 
-## Roles
-
-Five built-in roles, **owner, admin, member, viewer, guest**, set what a
-person may do in a workspace (see
-[Manage members](/manual/guides/manage-members/#change-a-role-or-repository-access)).
-Ownership is a single seat per workspace, handed over explicitly with
-**Transfer ownership**; single sign-on deprovisioning refuses a workspace
-owner, so transfer first.
-
-**Custom roles are subtractive.** A custom role names a base preset (`admin`,
-`member`, `viewer` or `guest` — never `owner`) and a set of permissions
-REMOVED from it — "admin, but cannot manage members". It can never grant more
-than its base. The app has no editor for custom roles yet: a role is created
-through the server's `roles.upsert` operation, and the members list can then
-assign it.
-
-Underneath roles sit **per-repo grants** (`none` / `read` / `review` /
-`write`, see [Changing code needs the write grant](#changing-code-needs-the-write-grant)):
-workspace membership never silently out-privileges the forge. Every
-surface that exposes code checks them — including the ones that reach code
-sideways, like a terminal or an editor session opened on a space's worktree.
+Five built-in roles govern each workspace: **owner** (one seat, explicit transfer), **admin**, **member**, **viewer**, and **guest**. Custom roles (created via `roles.upsert`) are **subtractive** — they start from a base preset (`admin`, `member`, `viewer`, or `guest`) and remove permissions, never adding them.
 
 ## Code follows the forge
 
-A grant alone does not open a repository's code. To see its files, diffs or
-search results, or to open a terminal on it, a member needs the Control Center
-grant **and** their own forge sign-in must be able to read the repository.
-Workspace admins are not exempt; the server owner is, because the checkout is
-on their machine. A repository with no forge remote needs only the grant.
+Membership alone never exposes code:
 
-- When an admin grants a repository to someone whose forge account cannot read
-  it, the grant is saved and the admin sees a warning.
-- When the forge cannot be reached to check, the answer is no, never a guess:
-  the person sees "Couldn't confirm your GitHub access. Try again." (with
-  their forge's name) and tries again later.
-- Pull requests and everything made from them follow the same rule.
+- **Read access** requires a Control Center repository grant (`read` / `review` / `write`) **and** read access via the member's own forge sign-in (admins too; only the server owner is exempt). If the forge is unreachable, access fails closed.
+- **Review** adds PR approvals/reviews; **Write** adds editing files, syncing PR heads, committing, pushing, stacks, and driving mutating agent runs.
+- **Spaces follow their repositories:** a space (and its messages, logs, search results, notifications, and rigs) is visible only to members who can read every repo attached to it. A space with zero repos is open to the whole workspace.
 
-### Changing code needs the write grant
+## Object-level sharing
 
-A repository grant has three levels, and each includes the one before it:
-
-- **read**: see the repository's files, diffs and search results, provided your
-  own forge sign-in can read it too.
-- **review**: read, plus approving, requesting changes and the other review
-  actions on its pull requests.
-- **write**: review, plus changing the code and driving agent runs that write
-  to the repository. Changing the code covers saving or reverting files in the
-  editor, syncing a worktree to its pull request's head, committing and pushing,
-  publishing a branch, and the stack actions that cut, check out or publish a
-  part.
-
-Every push made for a person, by them or by an agent run they asked for, checks their write grant on that repository at the moment of the push, on GitHub, GitLab and Bitbucket alike. Publishing a stack checks every repository in the stack before it pushes any of them.
-
-A refusal names the grant that is missing. Without read access the app says
-"You don't have read access to this repository. A workspace admin can grant it."
-With read but not write it says "You can read this repository but not change it. A workspace admin can grant write access."
-
-### Spaces follow their repositories
-
-What agents wrote about code follows the code. A space's content (its
-messages, transcripts and tool output, search results, run logs, todos,
-activity and notifications) carries the code of the repositories it works on,
-so a space opens only for a member who holds a read grant on, and whose own
-forge sign-in can read, every repository the space uses. Those are the
-repositories selected for it, or all of the workspace's repositories when the
-space has no selection recorded. A space created with no repositories is open
-to every member.
-
-A space someone cannot open is not listed for them anywhere, including search,
-run logs, todos, activity and notifications. Workspace admins hold every grant
-but are not exempt from the forge half; the server owner is.
-
-For a conversation everyone should be able to read, create the space with no
-repositories, or only with repositories everyone can read.
-
-## Sharing documents, folders and spaces
-
-Some things are shared one at a time, with a role on that one object:
-
-- **Documents** are private to their creator until shared. **Viewer** reads,
-  **Editor** also changes, **Owner** also shares and deletes. A document can be
-  shared with people, agents, teams or every workspace member.
-- **Sidebar folders** are private to their creator until shared with people or
-  the whole workspace, with the same three roles. A folder's role passes down
-  to the spaces filed in it (see
-  [Share a folder](/manual/guides/spaces/#share-a-folder)).
-- **A private space** is open only to the people seated in it. Its owner seats
-  others and deletes it. A workspace admin can hand it over or delete it, but
-  cannot read it.
-
-Sharing never stands in for the repository half: a space with repositories
-still needs the reader's grant and forge read on each of them. When a member
-is removed, the admin names who takes over the documents only they owned.
+- **Documents & sidebar folders:** private until shared as **Viewer**, **Editor**, or **Owner** (folder roles cascade to filed spaces, though repo access still applies).
+- **Private spaces:** open only to seated members. Workspace admins can reassign or delete them, never read them.
 
 ## The server owner
 
-The person who set the server up is its **owner**. The server records them
-once, at first start, and nothing sent over the network changes that. A
-workspace admin, or a workspace owner, is not the server owner: anyone can be
-given a workspace, but the server's machine has one owner.
+The **server owner** is recorded once at first boot and represents control over the host machine — a workspace admin or workspace owner is *not* the server owner. Only the server owner can:
 
-**Nothing runs on the server's own machine outside a sandbox unless the server
-owner started it or approved that kind of host execution.** Concretely, only
-the server owner can:
+- Create workspaces, run host shells, open the embedded/native code editor, or browse folders outside workspace storage.
+- Save/approve host-execution environments or run agents on a server with no sandbox (`--sandbox off`).
+- Add command-based personal MCP servers or approve command/private-network workspace MCP servers.
+- Confirm email addresses for SSO matching, manage install-wide SSO/providers/MCP token/Connect/whole-install backups, and see/stop all running agent processes.
 
-- Create a workspace. Everyone else sees a screen asking them to have the
-  owner create one or a workspace admin invite them.
-- Open the host shell in the server-hosted terminal. Everyone else gets a
-  sandboxed terminal, with an agent's limits, in the workspace's own
-  directories.
-- Open the embedded code editor. It runs as the server's own user, with its
-  terminal, tasks and extensions.
-- Open a pull request or a conversation's worktree in a native editor. The
-  editor starts on the server's own screen, as the server's user.
-- Save or approve an [environment](/manual/reference/environments/#who-can-save-a-definition) definition
-  that runs anything on the host: host placement, a check that runs a
-  command, or a provision or archive task.
-- Run agents on a server whose machine has no sandbox. Everyone else's runs
-  are refused there, unless the owner started the server with `--sandbox off`,
-  which runs every member's agents unconfined (see
-  [Agents on a host without a sandbox](/manual/concepts/sandbox-security/#agents-on-a-host-without-a-sandbox)).
-- Link a repository checkout that lives outside the workspace's own storage,
-  confirm one linked before that rule, and browse the server's folders when
-  adding a repository (see [Add repositories](/manual/guides/add-repos/)).
-- See and stop every running agent process on the server. Everyone else sees
-  and stops only live agent runs in workspaces they belong to.
-- Add an MCP server of their own that runs a command on the server's machine.
-  Everyone else's own servers are reached by URL (see
-  [Your own servers](/manual/guides/mcp-server/#your-own-servers)).
-- Approve a workspace MCP server that runs a command on the server's machine
-  or reaches its private network (see
-  [Workspace servers](/manual/guides/mcp-server/#workspace-servers)).
-- Confirm a person's email address, so single sign-on can match it (see
-  [Connect an OpenID Connect provider](/manual/guides/sso-oidc/#how-sign-ins-match-existing-accounts)).
-- Change install-wide settings: SSO, provider credentials, the MCP endpoint
-  and its token, model management, Connect, and whole-install backups.
+## Single sign-on (SAML 2.0 & OIDC)
 
-## The audit trail
+Both protocols run **browser-mediated** (the IdP doesn't need to reach your server; only SCIM calls inward) and issue a standard device credential:
 
-Every guardrail decision, **allow and deny**, is appended to a per-workspace,
-hash-chained audit trail, shown as
-**Authorization audit trail** on **Settings → Workspace → Agent permissions**.
-Each entry records who acted, the person it acted for, the action, the
-decision and **the rule that decided**, so it answers "what did this agent
-actually do, and who authorized it?", not only "what did we block?".
+- **Verification:** SAML validates IdP signature, audience, destination, validity window, and replay protection (unsolicited IdP-initiated responses off by default). OIDC fetches claims directly from the token endpoint over TLS.
+- **Subject pinning:** first login pins the immutable identity (`issuer` + NameID / `sub`). Later logins with a recycled email from another subject are refused. Existing accounts match only when *both* the IdP and Control Center verify the email.
+- **SCIM & group mapping:** group-to-role mapping runs at login (SSO can never grant `owner`). SCIM deprovisioning revokes all sessions immediately, removes memberships, and marks the account deactivated (refuses workspace owners).
 
-Entries are chained: each one's hash covers the previous one's, so editing,
-deleting or reordering any row breaks every hash after it. **Verify chain**
-re-derives the whole thing and names the first link that does not hold.
+## Two tamper-evident audit trails
 
-The trail is kept 180 days. Older entries are replaced by a checkpoint that
-carries the last removed entry's hash, so what remains still verifies.
-
-### The audit log
-
-**Settings → Server → Audit log** answers a different question: who changed
-what, where, and how it ended. It reads two trails in one table. The server
-owner sees the server's own operations (server settings, SSO, backups and the
-like), recorded with the names of their arguments but never their values.
-Each workspace admin sees the activity of every workspace they administer.
-Filter by **Actor**, **Workspace**, **Outcome** (**Succeeded**, **Denied**,
-**Failed**) and **Time**, or search; refusals appear as **Denied**. The page is
-shown only to the server owner and workspace admins.
-
-## Related concepts
-
-- [Guardrails](/manual/concepts/guardrails/): what an agent may do, and the rules behind each decision
-- [Sandbox and security](/manual/concepts/sandbox-security/): what holds an agent run on the server's machine
-- [Workspaces](/manual/concepts/workspaces/): the boundary every role and grant lives in
+- **Authorization audit trail (**Settings → Workspace → Agent permissions**):** hash-chained log of every guardrail decision (allow and deny) showing actor, action, decision, and deciding rule. **Verify chain** detects any edit/delete; kept **180 days** with checkpoint hashes.
+- **Audit log (**Settings → Server → Audit log**):** server owner sees server ops (argument names only, no values); workspace admins see workspace activity. Filter by **Actor**, **Workspace**, **Outcome**, and **Time**.
 
 ## Related guides
 
-- [Manage members](/manual/guides/manage-members/): roles and repository access
-- [Write documents and canvases](/manual/guides/documents/#share-a-document): share a document
-- [Configure guardrails](/manual/guides/configure-guardrails/)
+- [Members and workspace access](/manual/guides/manage-members/)
+- [Single sign-on (SSO & SCIM)](/manual/guides/sso-oidc/)
+- [Guardrails and sandbox policies](/manual/guides/configure-guardrails/)
+
+## Related concepts
+
+- [Workspaces and multiplayer](/manual/concepts/workspaces/)
+- [Sandboxes and guardrails](/manual/concepts/sandbox-security/)

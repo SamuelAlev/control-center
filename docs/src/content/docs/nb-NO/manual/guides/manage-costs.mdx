@@ -1,67 +1,64 @@
 ---
-title: Administrer kostnader
-description: Se hva agentene dine bruker, sett et tak på en autonom kjøring og kutt tokenbruken.
+title: Kostnader, observabilitet og diagnostikk
+description: Følg og sett grenser for agentforbruk, inspiser levende kjøringer og skriptlogger, og feilsøk agenter som ikke starter.
 slug: nb-NO/handbok/slik-gjor-du/administrer-kostnader
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Hver agentkjøring registrerer tokenene sine og en beregnet kostnad. Prisene kommer fra models.dev-katalogen; en modell katalogen ikke kan prise, for eksempel en lokal modell, registrerer **$0**, mens tokentallene fortsatt registreres.
+Åpne **Observabilitet** fra bunnen av sidepanelet for å inspisere bruk, kostnader, levende agenter, kvalitetsevalueringer og kjøringer i kodemodus (leser de 2 000 nyeste kjøringene på serveren). Priser hentes fra models.dev (modeller uten pris og lokale modeller registreres med **$0**).
 
-## Se hva du bruker
+**Bruksbrikken** i tittellinjen viser også levende kvotevinduer for abonnementer og forhåndsbetalte saldoer på tvers av tilkoblede kontoer.
 
-### Observabilitet
+## Faner for observabilitet
 
-Åpne **Observabilitet** fra bunnen av sidepanelet. Fanen **Bruk** viser tokentotaler og aktivitet over tid. Fanen **Innsikt** er hovedvisningen for kostnad:
-
-- Diagrammer for aktivitet og kostnad, og fordeling av kostnad mellom hovedagenten, underagentene og rådgiveren
-- Agentene med høyest kostnad (de ti øverste, med en bryter for alle). Velg én for å filtrere resten av fanen til den agenten
-
-De andre fanene, og hvilke kjøringer hubben leser, finnes i [Les om Observabilitet](/nb-NO/handbok/slik-gjor-du/observability/).
-
-### Bruk av leverandørabonnement
-
-Bruksbrikken i tittellinjen viser hvor mye av hvert tilkoblet leverandørabonnement du har brukt, eller gjenværende saldo på en forhåndsbetalt konto. Åpne den for å se bruksvinduene for hver konto og når de tilbakestilles. En leverandørs side under **Innstillinger → Server → Modellleverandører** og traypanelet viser det samme.
-
-### Kjøringene til én enkelt agent
-
-**Innstillinger → Arbeidsområde → Agenter** → velg en agent → **Logger** viser kjøringene dens. Denne fanen viser ingen kostnad; bruk tabellen per agent på fanen **Innsikt** til det.
-
-## Sett et tak på en autonom kjøring
-
-Disse kjøringene har et kostnadstak. En kjøring du starter ved å sende en melding, har ikke det.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Kjøring | Tak |
+| Fane | Hva den viser |
 | --- | --- |
-| Et segment i et mål | 5 dollar, eller det som er igjen av målets budsjett hvis det er mindre |
-| Et mål | 50 dollar med mindre du oppgir `--budget <dollars>` |
-| Gjennomgangen av et mål | 2 dollar, eller det som er igjen, belastet målet |
-| En kjøring en tidsplan eller overvåking starter | 5 dollar; tidsplanen stopper ved sin egen kostnadsgrense (50 dollar med mindre du oppgir `--budget`, eller arbeidsområdets standard) |
-| Gjennomgangen etter et mål, eller `/refine` | 1 dollar |
+| **Bruk** | Totalt antall tokens, aktive rekker, aktivitetskalender for ett år (Daglig / Ukentlig / Kumulativ), trender for 7 og 30 dager, og modellfordeling |
+| **Innsikt** | Kostnadsdiagrammer filtrert etter tidsrom/agent/modell/status/rolle, **Kostnad etter rolle** (hoved / underagent / rådgiver), **Tokenmodell (5 akser)**, agenter med høyest forbruk, kjøringsliste og antall frustrasjonssignaler (bare lokalt) |
+| **Live** | Kjørende agenter med levende transkripsjon og **Avslutt agent**, flåte med **Workere** og **Jobber**, samt lokale **Konfigurerte grenser** / mål (kun veiledende, de stopper ikke kjøringer) |
+| **Kvalitet** | Evalueringskampanjer for ferdigheter, referansemåling for nylige kjøringer (suksessrate, **Kostnad / oppgave**, forsøk, kopierbar Markdown-rapport) og evalueringssuiter |
+| **Kodekjøringer** | Knapp øverst til høyre som viser alle [kodemodus](/nb-NO/handbok/konsepter/kodemodus/)-skript, som kan filtreres etter utfall, kjøring eller agent |
 
-- En kjøring med tak stopper når den prisede kostnaden når taket.
-- Et mål som treffer budsjettet sitt, stopper ved **Budsjett brukt opp** og fortsetter bare med et høyere budsjett, som bare personen som startet det, kan gi.
-- En pipeline-kjøring holdt ved orkestreringens tak venter til den som ba om den, trykker **Øk grensen** på pipeline-kjøringens side.
+## Sett grenser for autonom bruk og kutt tokenforbruket
 
-## Kutt tokenbruken
+Interaktive chatteturer har ingen hard grense. Autonome kjøringer håndhever disse grensene:
 
-- **Komprimer en lang samtale.** Skriv `/compact` for å slå sammen eldre historikk til et sammendrag. Se [Samtalehistorikk](/nb-NO/handbok/konsepter/samtalehistorikk/).
-- **Velg innsatsnivået.** En agents **Resonneringsinnsats** (**Innstillinger → Arbeidsområde → Agenter**) tilbyr nivåene modellen publiserer.
-- **Velg modell per agent.** En triage-agent kan kjøre på en billig modell mens en arkitekturagent kjører på en dyr en.
-- **Se etter kjøringer med uvanlig høye tokentall.** Åpne transkripsjonen til alt uvanlig i kjørelisten under **Innsikt**. Vanlige årsaker er en lang systemprompt eller persona, en samtale som burde vært komprimert, og en oppgave som burde vært delt i flere.
+| Kjøringstype | Standard grense |
+| --- | --- |
+| Mål (`--budget <dollars>`) | $50 totalt ($5 per segment, $2 per gjennomgang belastet målet) |
+| Tidsplan- / overvåkingskjøring | $5 per kjøring; $50 tak for tidsplanen (eller `--budget` / arbeidsområdets standard) |
+| Gjennomgang etter mål eller `/refine` | $1 |
+
+Når en kjøring med grense når taket, stopper den (**Budsjett brukt opp** for mål; **Øk grensen** for pipeline-kjøringer som står i en orkestreringsgrense).
+
+**For å redusere tokenbruk:** kjør `/compact` på lange samtaler, senk **Resonneringsinnsats** per agent, bruk billigere modeller for triage- og syntesisagenter, og inspiser avvikende transkripsjoner i **Innsikt**.
+
+## Diagnostiser en agent
+
+Arbeid ovenfra og ned når en agent ikke svarer eller feiler:
+
+1. **Kjørelogger:** åpne **Innstillinger → Arbeidsområde → Agenter → `<agent>` → Logger → Vis** for den rå hendelsesstrømmen (**Stopp** / **Avslutt kjørende** styrer kjøringer som pågår).
+   - *Ingen kjøringer:* meldingen nevnte ikke agenten riktig med `@`; sjekk steg 2.
+   - *Umiddelbar feil:* oppstartsfeil, manglende legitimasjon, eller *«Denne serveren har ingen sandkasse, så bare eieren kan kjøre agenter her»* (se [Retningslinjer og sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)).
+   - *Sitter fast i kjøring:* stopp den og sjekk **Avansert → Tidsavbrudd ved stillhet (minutter)**.
+2. **Backend-sjekk:** **Innstillinger → Server → Modelleverandører → Oppdagede kjørere**. Klikk **Oppdater** for å sjekke `PATH` på serververten på nytt. (Apper startet fra grafisk grensesnitt kan gå glipp av oppføringer i `PATH` som bare finnes i skallet.)
+3. **Serverhelse:** **Innstillinger → Server → Tilkobling og status**, eller `curl http://localhost:9030/healthz`.
+4. **Vertsdiagnostikk:** **Innstillinger → Server → Vedlikehold → Diagnostikk og personvern** viser sandkasse-backendene, status for embedding-modellen og **Loggnivå**.
+
+### Vanlige løsninger
+
+- **Kan ikke pushe eller åpne en PR:** `Control Center policy: …` betyr at en retningslinje nektet det, eller at en godkjenning utløp (**Innstillinger → Arbeidsområde → Agenttillatelser**). Legitimasjonsfeil betyr at GitHub ikke er koblet til, eller at GitHub-appen ikke er installert på det repoet.
+- **Serveren starter ikke:** manglende native bibliotek eller kjører for kodemodus (ingen degradert reserveløsning). Installer på nytt, eller kjør `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Kodemodus er utilgjengelig (`repl` mangler):** sjekk **Innstillinger → Arbeidsområde → Kodemodus** eller `code_mode=…`-linjen i oppstartsloggen.
+- **Handling stille nektet:** ubesvarte godkjenninger nektes automatisk ved tidsavbrudd.
 
 ## Relaterte veiledninger
 
-- [Les om Observabilitet](/nb-NO/handbok/slik-gjor-du/observability/)
-- [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
-- [Administrer adaptere og modeller](/nb-NO/handbok/slik-gjor-du/adaptere/)
-- [Diagnostiser en agent](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/)
-- [Agentkonfigurasjon](/nb-NO/handbok/referanse/agentkonfigurasjon/)
+- [Modelleverandører og adaptere](/nb-NO/handbok/slik-gjor-du/adaptere/)
+- [Langvarige mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)
+- [Tillatelsesregler og sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)
 
 ## Relaterte konsepter
 
-- [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/)
+- [Verktøykontekst og kodemodus](/nb-NO/handbok/konsepter/kodemodus/)
+- [Evals og kvalitet](/nb-NO/handbok/konsepter/evals-og-kvalitet/)

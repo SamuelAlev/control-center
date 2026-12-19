@@ -1,13 +1,13 @@
 ---
 title: Introduction
-description: Control Center est le poste de pilotage du développement logiciel multiagents.
+description: Control Center réunit agents IA, revues de code, tickets, documents et réunions dans un seul espace de travail.
 slug: fr-CA/manuel
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center vous donne la mainmise sur une flotte d’agents de codage IA. Lancez des agents, regardez-les travailler en temps réel, examinez leurs PR et gérez vos dépôts, espaces de travail et intégrations — depuis une application de bureau native, un navigateur ou votre téléphone.
+Control Center est un espace de travail dans lequel vous et les agents IA réalisez du travail ensemble. Discutez avec les agents, suivez les tickets, rédigez des documents, enregistrez des réunions, examinez des demandes de tirage et automatisez des flux de travail en plusieurs étapes, depuis votre bureau, un navigateur ou votre téléphone.
 
 <div className="docs-start not-content">
   <LinkButton href="/fr-CA/manuel/demarrage-express/" icon="right-arrow">Démarrage express</LinkButton>
@@ -16,30 +16,48 @@ Control Center vous donne la mainmise sur une flotte d’agents de codage IA. La
 
 ## Ce que vous pouvez faire
 
-- **Envoyez des messages aux agents** : les espaces sont le moyen principal de piloter la flotte. Mentionnez un agent avec @, et il travaille dans sa propre copie de vos dépôts, si bien que plusieurs agents peuvent coder et réviser en parallèle sans toucher à votre checkout
-- **Orchestrez les grandes demandes** : donnez un objectif à l’orchestrateur, approuvez une fois le plan d’équipe qu’il propose, et un [pipeline](/fr-CA/manuel/concepts/pipelines/) généré l’exécute
-- **Examinez et fusionnez les PR** grâce à une visionneuse de différences intégrée, à des commentaires en ligne et à une révision assistée par IA
-- **Confiez des machines jetables aux agents** : un [rig](/fr-CA/manuel/guides/utiliser-rigs/) est une VM jetable (un navigateur, un bureau, un téléphone ou un terminal en enceinte) que l’agent pilote pendant que vous le regardez en direct et pouvez reprendre la main.
-- **Automatisez des flux de travail** avec des pipelines en DAG déclenchés par des événements ou des planifications
-- **Gérez les connaissances** avec une mémoire, des faits et des politiques propres à l’espace de travail
-- **Suivez le travail** avec des tickets neutres à l’égard du fournisseur, des projets et la délégation
-- **Enregistrez vos réunions** avec la capture, la transcription et la diarisation sur vos propres machines, puis leur résumé en notes, en tâches et en décisions
-- **Suivez votre journée** avec la synchronisation Google Calendar, les RSVP, les alertes de réunion et l’action « Enregistrer et lier »
-- **Agissez depuis votre téléphone** : [associez-le](/fr-CA/manuel/guides/associer-appareil/) à votre serveur pour répondre aux approbations, suivre et orienter les conversations, trier les tickets et réviser les PR, avec des notifications lorsque quelque chose attend votre action.
-- **Pilotez les agents depuis Slack** : reliez un espace de travail à une application de clavardage et mentionnez le robot, répondez dans un fil Slack ou créez un ticket au moyen d’une commande slash — par une connexion sortante, de sorte qu’aucun point de terminaison public n’est nécessaire
-- **Intégrez** GitHub, GitLab, Bitbucket, Linear, Slack et Google Calendar, et accédez aux outils propres à Control Center depuis d’autres agents via MCP
+<CardGrid>
+  <LinkCard
+    title="Travailler dans les espaces"
+    href="/fr-CA/manuel/guides/espaces/"
+    description="Discutez avec vos coéquipiers et les agents sur un même sujet. Les modifications de code se font dans une copie isolée de votre dépôt, de sorte que vos fichiers locaux restent intacts."
+  />
+  <LinkCard
+    title="Documents, tickets et réunions"
+    href="/fr-CA/manuel/guides/gerer-tickets/"
+    description="Rédigez des documents Markdown et des tableaux blancs, gérez les tickets, synchronisez Google Agenda et enregistrez des réunions avec identification des intervenants et résumés."
+  />
+  <LinkCard
+    title="Examiner les demandes de tirage"
+    href="/fr-CA/manuel/guides/examiner-et-fusionner-pr/"
+    description="Inspectez les diffs, lancez des revues de code par IA, commentez en ligne et fusionnez les demandes de tirage GitHub, GitLab ou Bitbucket sans changer d’onglet."
+  />
+  <LinkCard
+    title="Automatiser et orchestrer"
+    href="/fr-CA/manuel/guides/plan-studio/"
+    description="Transformez les grandes demandes en plans approuvés, fixez des objectifs de longue durée ou exécutez des pipelines déclenchés par des événements ou par une planification."
+  />
+</CardGrid>
 
-## Vous n’êtes pas obligé de l’installer
+Vous pouvez aussi confier aux agents des machines virtuelles jetables (**rigs**) pour tester des applications en direct, piloter les agents depuis **Slack**, agir sur les approbations depuis votre **téléphone** et connecter des outils externes via **MCP**.
 
-La même application s’exécute dans votre navigateur à l’adresse [app.usectrl.dev](https://app.usectrl.dev). Chaque client n’est qu’un afficheur léger au-dessus d’un serveur qui détient vos données et fait le travail : le bureau peut exécuter ce serveur pour vous, tandis que l’application Web se connecte à celui que vous exploitez. Voir [Installer](/fr-CA/manuel/installer/#lutiliser-dans-votre-navigateur) et [Déploiement et clients](/fr-CA/manuel/concepts/deploiement/).
+## Démarrer selon votre rôle
 
-## Prochaines étapes
+- **Nouveau sur Control Center (chefs de produit, designers ou toute autre personne) :** suivez le [Démarrage express](/fr-CA/manuel/demarrage-express/), puis explorez [Espaces](/fr-CA/manuel/guides/espaces/), [Documents](/fr-CA/manuel/guides/documents/) et [Réunions](/fr-CA/manuel/guides/enregistrer-reunion/).
+- **Développeurs :** [Ajoutez des dépôts et recherchez dans le code](/fr-CA/manuel/guides/ajouter-des-depots/), [Exécutez des agents en parallèle](/fr-CA/manuel/guides/agents-en-parallele/) et [Examinez les demandes de tirage](/fr-CA/manuel/guides/examiner-et-fusionner-pr/).
+- **Administrateurs et auto-hébergeurs :** [Auto-hébergez un serveur](/fr-CA/manuel/guides/executer-serveur-sans-interface/), [Configurez les garde-fous](/fr-CA/manuel/guides/configurer-garde-fous/) et [Configurez l’authentification unique](/fr-CA/manuel/guides/sso-oidc/).
+
+## Application de bureau ou navigateur ?
+
+Utilisez l’application de bureau pour la configuration la plus simple (elle exécute le serveur pour vous), ou ouvrez [app.usectrl.dev](https://app.usectrl.dev) dans votre navigateur et connectez-vous à un serveur que vous exécutez. Vos données restent sur votre serveur dans les deux cas. Voir [Installer](/fr-CA/manuel/installer/) et [Architecture et déploiement](/fr-CA/manuel/concepts/architecture/).
+
+## Explorer le manuel
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Installer" href="/fr-CA/manuel/installer/" description="Téléchargements, configuration requise et emplacement d’exécution du serveur." />
-  <LinkCard title="Démarrage express" href="/fr-CA/manuel/demarrage-express/" description="Le chemin complet le plus court vers un agent qui travaille sur votre dépôt." />
-  <LinkCard title="Tutoriels" href="/fr-CA/manuel/tutoriels/" description="Des leçons plus longues, à suivre dans l’ordre, à commencer par votre premier espace de travail." />
-  <LinkCard title="Guides pratiques" href="/fr-CA/manuel/guides/" description="Des recettes pour une tâche à la fois : ajouter des dépôts, configurer des garde-fous ou associer votre téléphone." />
-  <LinkCard title="Concepts" href="/fr-CA/manuel/concepts/" description="Pourquoi le produit fonctionne comme il le fait, à commencer par le déploiement et les clients." />
-  <LinkCard title="Référence" href="/fr-CA/manuel/reference/" description="Des tableaux complets pour les routes, les outils MCP, les raccourcis clavier et la CLI du serveur." />
+  <LinkCard title="Installer" href="/fr-CA/manuel/installer/" description="Téléchargements, configuration requise et premier lancement." />
+  <LinkCard title="Démarrage express" href="/fr-CA/manuel/demarrage-express/" description="Lancez votre premier agent sur un vrai dépôt en cinq minutes." />
+  <LinkCard title="Tutoriels" href="/fr-CA/manuel/tutoriels/" description="Quatre courtes leçons pratiques, dans l’ordre." />
+  <LinkCard title="Guides pratiques" href="/fr-CA/manuel/guides/" description="Recettes pas à pas regroupées par flux de travail." />
+  <LinkCard title="Concepts" href="/fr-CA/manuel/concepts/" description="Brèves explications sur le fonctionnement de Control Center." />
+  <LinkCard title="Référence" href="/fr-CA/manuel/reference/" description="Commandes, outils, réglages, raccourcis et glossaire." />
 </div>

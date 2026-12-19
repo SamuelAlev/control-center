@@ -4,6 +4,7 @@ import 'package:cc_domain/features/settings/domain/model_control.dart';
 import 'package:control_center/core/infrastructure/speech/dictation_controller.dart';
 import 'package:control_center/core/infrastructure/speech/voice_model_control.dart';
 import 'package:control_center/shared/widgets/composer/voice/voice_button.dart';
+import 'package:control_center/shared/widgets/composer/voice/voice_level_bars.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +38,11 @@ class _SlowStartDictation extends DictationController {
     return true;
   }
 
+  /// The host pushed text: settled [transcript], tentative [interim].
+  void hear({String transcript = '', String interim = ''}) {
+    state = state.copyWith(transcript: transcript, interim: interim);
+  }
+
   @override
   Future<String> stopAndDrain() async {
     stops++;
@@ -54,6 +60,7 @@ class _HoldToTalk extends DictationHoldToTalkNotifier {
 void main() {
   late _SlowStartDictation dictation;
   late List<String> finals;
+  late List<String> partials;
   late ValueNotifier<bool> shown;
 
   Future<void> pumpButton(WidgetTester tester) async {
@@ -61,6 +68,7 @@ void main() {
     // test's fake-async zone completes on the real event loop, after the test.
     dictation = _SlowStartDictation();
     finals = <String>[];
+    partials = <String>[];
     shown = ValueNotifier<bool>(true);
     addTearDown(shown.dispose);
     await tester.pumpWidget(
@@ -84,6 +92,8 @@ void main() {
                       onPartial: (text, {required isFinal}) {
                         if (isFinal) {
                           finals.add(text);
+                        } else {
+                          partials.add(text);
                         }
                       },
                     )
@@ -104,6 +114,33 @@ void main() {
     await hold.up();
     await tester.pump();
   }
+
+  testWidgets('the press itself turns the button into the recording control, '
+      'and the words being spoken reach the field', (tester) async {
+    await pumpButton(tester);
+    expect(find.byType(VoiceLevelBars), findsNothing);
+
+    final hold = await tester.startGesture(
+      tester.getCenter(find.byType(VoiceButton)),
+    );
+    await tester.pump();
+    // The microphone has not opened yet; the control already shows.
+    expect(dictation.starts, 0);
+    expect(find.byType(VoiceLevelBars), findsOneWidget);
+
+    dictation.opened.complete();
+    await tester.pump();
+    await tester.pump();
+    dictation.hear(interim: 'fix the');
+    await tester.pump();
+    dictation.hear(transcript: 'Fix the bug.', interim: 'and add');
+    await tester.pump();
+    expect(partials, ['', 'fix the', 'Fix the bug. and add']);
+
+    await hold.up();
+    await tester.pumpAndSettle();
+    expect(find.byType(VoiceLevelBars), findsNothing);
+  });
 
   testWidgets(
     'a hold released before the mic opens stops the session once it opens',

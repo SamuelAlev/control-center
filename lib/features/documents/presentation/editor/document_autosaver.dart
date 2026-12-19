@@ -275,13 +275,14 @@ class DocumentAutosaver extends ChangeNotifier {
     _conflict = false;
     _error = null;
     final previous = _draining;
-    return _draining = (() async {
-      await previous;
-      await _drain(overwrite: true);
-    })().whenComplete(() {
-      _draining = null;
-      _notify();
-    });
+    return _draining =
+        (() async {
+          await previous;
+          await _drain(overwrite: true);
+        })().whenComplete(() {
+          _draining = null;
+          _notify();
+        });
   }
 
   /// Resolves a [DocumentSaveStatus.conflict] in favor of the server: the

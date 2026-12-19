@@ -1,94 +1,42 @@
 ---
-title: Focusmodus en klanklandschappen gebruiken
-description: Start een getimede focussessie met een zwevende aftel-pil en onderdrukte meldingen, en geef vorm aan het adaptieve klanklandschap dat eronder speelt.
-dateModified: 2026-08-17
+title: De app personaliseren
+description: Pas thema's, lettertypen, editorkleuren, focusmodus, geluidslandschappen en het gedrag van de menubalk of het opstarten aan.
 slug: nl-NL/handleiding/gidsen/focusmodus
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-Een focussessie is een tijdblok waarin Control Center niet-dringende meldingen onderdrukt en een aftelpil boven je andere vensters laat zweven. Een klanklandschap is een eindeloos ambient-spoor dat je server live synthetiseert op basis van de sfeer die je kiest, het weer waar je bent en het tijdstip van de dag. Standaard begint het met een focussessie.
+Persoonlijke voorkeuren staan onder **Instellingen → Jij**. Weergave-instellingen synchroniseren tussen apparaten (behalve regelafbreking in diffs en lettertypebestanden die van schijf zijn toegevoegd); instellingen van de desktop-app blijven per apparaat.
 
-:::note[Alleen op desktop]
-De zwevende pil en de mini-speler van het klanklandschap zijn desktopvensters, en de webapp toont geen systeemmeldingen. Een focussessie heeft daar dus niets om te tonen of te onderdrukken. Het klanklandschap speelt ook in de webapp af.
-:::
+## Thema, taal, lettertypen en editor
 
-## Een focussessie starten
+Open **Instellingen → Jij → Weergave**:
 
-1. Klik onderaan de zijbalk op **Focussessie starten**
-2. Typ in het dialoogvenster een optioneel **Doel**
-3. Kies een **Duur**: 25m, 50m, 1h, 1h 30m of 2h. De standaardwaarde is 50m en je
-   laatste keuze wordt onthouden
-4. Laat **Meldingen blokkeren** aan om niet-dringende meldingen te dempen, of zet het uit om alleen de timer te houden.
-5. Druk op **Starten**
+- **Thema & taal:** kies **Systeem**, **Licht** of **Donker**, en je UI-taal. Druk buiten een ruimte- of PR-tab op `Cmd/Ctrl+Shift+T` om te wisselen tussen licht en donker.
+- **Typografie:** kies **App-lettertype** en **Codelettertype** uit **Populair**, **Google Fonts**, **Systeemlettertypen** of **Uit bestand toevoegen**. Zet **Ligaturen van het codelettertype** aan voor glyphs zoals `=>` en `!=`.
+- **Diffs & Markdown:** kies **Afbreken** of **Horizontaal scrollen** voor lange regels in diffs, stel de Markdown-**Tabgrootte** in (`2`, `4`, `8`) en stel **Editor → Auto save** in (**Uit**, **Na een vertraging** of **Bij focuswijziging**).
+- **VS Code-thema:** plak een VS Code-kleurthema-JSON onder **Editorthema** en klik op **Thema importeren** om de kleuren van je editor te matchen (**Thema wissen** zet het terug).
+- **Snel zoeken:** druk op `Cmd/Ctrl+,` om Instellingen te openen, op `/` om elke instelling te zoeken en op `J`/`K` om tussen pagina's te bewegen.
 
-De zijbalkregel toont nu de resterende minuten, de pil verschijnt boven je andere vensters en, met **Starten met focusmodus** aan, begint het klanklandschap te spelen.
+## Focusmodus en geluidslandschappen
 
-Je kunt een sessie ook starten vanuit ⌘K (**Focussessie starten**), vanuit het menu in de menubalk of het trayvenster, of met **⌘⇧⌥F**, dat meteen een sessie start met je onthouden duur en zonder doel.
+Focussessies blokkeren niet-urgente meldingen achter een zwevende aftelpil (desktop) en kunnen automatisch een adaptief **geluidslandschap** op de achtergrond afspelen (desktop en web).
 
-## De zwevende pil lezen
+- **Een focussessie starten:** klik onderaan de zijbalk op **Focussessie starten**, voeg optioneel een **Doel** toe, kies een duur (`25m`, `50m`, `1h`, `1h 30m`, `2h`), laat **Meldingen blokkeren** aan en druk op **Starten**. (Of druk op `Cmd/Ctrl+Shift+Alt+F` / gebruik `Cmd/Ctrl+K` / de menubalk.)
+- **Zwevende pil:** sleep hem waar je wilt; houd de muis erboven voor **Pauzeren / Hervatten** en **Voltooien**. Als je de pil sluit, loopt de timer door (heropen hem via de zijbalk met **Naar balk minimaliseren**). Alleen **Vergadering begint zo** en **PR gepubliceerd** breken door.
+- **Een sessie beëindigen:** klik op **Voltooien** op de pil, op **Focussessie beëindigen** in de zijbalk, druk op `Cmd/Ctrl+Shift+Alt+F` of sluit de app af.
+- **Klanklandschappen:** klik onderaan de zijbalk op **Klanklandschappen**, kies **Focus**, **Stijging**, **Ontspanning** of **Slaap** en druk op **Afspelen**. Pas de live mix aan op het vlak **Afstemming** (**Zacht–Energiek** / **Ruimtelijk–Helder**), stel het **Volume** in of klik op **Speler losmaken**. Zet **Starten met focusmodus** uit om ze onafhankelijk te laten draaien. *(Vereist `libmpv` op Linux.)*
 
-De pil toont de resterende tijd, je doel en een voortgangsbalk, en je kunt hem overal naartoe slepen. Beweeg de muisaanwijzer erover voor **Pauzeren** / **Hervatten** en **Complete**.
+## Menubalk, systeemvak en opstarten (desktop)
 
-Als je de pil sluit, blijft de sessie doorlopen. Klik op de minuten in de zijbalk en kies **Naar balk minimaliseren** om hem terug te halen.
+Open **Instellingen → Jij → Desktop-app**:
 
-## Weten wat er onderdrukt wordt
-
-Terwijl een sessie loopt met **Meldingen blokkeren** aan, vallen alle meldingen weg behalve **Vergadering begint zo** en **PR gepubliceerd**. Onderdrukte meldingen worden later niet alsnog afgeleverd. De bel registreert ze wel. Zie [Meldingen instellen](/nl-NL/handleiding/gidsen/meldingen/).
-
-## Een sessie beëindigen
-
-Elk van deze acties beëindigt de sessie:
-
-- Klik op de minuten in de zijbalk en kies **Focussessie beëindigen**
-- Druk op **Complete** op de pil
-- Druk op **⌘⇧⌥F**
-- Kies **Exit focus mode** in ⌘K
-- Laat de timer aflopen
-
-Meldingen worden meteen hervat en het klanklandschap stopt.
-
-Een sessie duurt één app-run: als je Control Center afsluit, eindigt ze. Alleen je duur en je keuze voor **Meldingen blokkeren** worden onthouden.
-
-## Een klanklandschap afspelen
-
-1. Klik onderaan de zijbalk op **Klanklandschappen**
-2. Kies een **Sfeer**: **Focus**, **Stijging**, **Ontspanning** of **Slaap**
-3. Druk op **Afspelen**
-
-**Speelt nu af** benoemt de scène: het weer, de temperatuur en de locatie. De locatie komt van je apparaat als je dat toestaat, anders van de netwerklocatie van de server. Klik op **Weer vernieuwen** om het opnieuw op te halen.
-
-| Sfeer       | Geluid                                                                        |
-| ----- | --------------------------------------------------------- |
-| Focus | Rustige, alerte ambiance met een lage puls, bedoeld als achtergrond bij werk |
-| Stijging | Opgewekte melodie met een zachte puls, voor als werk zwaar voelt |
-| Ontspanning | Warmere, meer consonante pads, geen beat                                      |
-| Slaap       | Lage drones met bijna geen events, diepe reverb                               |
-
-Wisselen van sfeer tijdens het afspelen wijzigt het geluid zonder te stoppen.
-
-## Het geluid vormgeven
-
-- **Afstemming** (Focus, Stijging en Ontspanning): sleep de puck. Horizontaal loopt van **Zacht** naar **Energiek**, verticaal van **Ruimtelijk** naar **Helder**. Dubbeltik om terug te zetten; pijltjestoetsen verschuiven hem. Je afstemming wordt per sfeer onthouden. Slaap heeft geen afstemmingspad.
-- **Volume**: staat los van het systeemvolume en wordt onthouden.
-
-## De mini-speler losmaken
-
-Terwijl een klanklandschap speelt, biedt het dialoogvenster Klanklandschappen **Speler losmaken** aan. Dat laat een klein venster altijd bovenop zweven met afspelen/pauzeren, de scène en een knop **Terug naar app**. Alleen de sluitknop haalt het weg.
-
-## Ze samen gebruiken
-
-**Starten met focusmodus** in het dialoogvenster Klanklandschappen, standaard aan, koppelt de twee: een focussessie starten start het klanklandschap als er niets speelt, en het beëindigen van de sessie stopt het, ook als je het zelf hebt gestart. Zet het uit om ze onafhankelijk te houden.
-
-Het klanklandschap wordt na een herstart van de app nooit vanzelf hervat. Open het dialoogvenster en klik op **Afspelen**.
-
-## Problemen oplossen
-
-### Er is geen item Klanklandschappen
-
-Op Linux speelt de desktopapp audio af via libmpv. Zonder die installatie is het item verborgen.
+- **Tonen in de menubalk / het systeemvak** (standaard aan; vereist AppIndicator op GNOME): klik om van werkruimte te wisselen, controleer goedkeuringen onder **Wacht op jou**, spring naar live gesprekken, bekijk providergebruik of start de focusmodus. Klik met de rechtermuisknop om af te sluiten.
+- **Wanneer je het venster sluit:** kies **Laten doorlopen** (standaard; houdt agents en meldingen actief) of **Stoppen**. Op Windows/Linux vereist doorlopen het systeemvakpictogram.
+- **Opstarten:** zet **Open bij inloggen** aan en eventueel **Op de achtergrond starten**. Geef macOS-toestemming voor Control Center in **Inlogobjecten** als daarom gevraagd wordt.
+- **Onthouden werkruimten:** beheer welke werkruimte standaard opent voor externe links naar repo's die in meerdere werkruimten geregistreerd zijn. Klik op **Vergeten** om opnieuw gevraagd te worden.
+- **Apparaatstandaarden herstellen:** zet systeemvak, sluitgedrag en opstarten op de achtergrond terug zonder **Open bij inloggen** aan te raken.
 
 ## Gerelateerde gidsen
 
-- [Meldingen configureren](/nl-NL/handleiding/gidsen/meldingen/)
-- [De app in de menubalk houden](/nl-NL/handleiding/gidsen/desktop-app/)
-- [Sneltoetsen](/nl-NL/handleiding/referentie/sneltoetsen/)
+- [Postvak, meldingen en nieuwsfeed](/nl-NL/handleiding/gidsen/postvak-in-trieren/)
+- [Slash-commando's, sneltoetsen en routes](/nl-NL/handleiding/referentie/slash-commandos/#sneltoetsen)

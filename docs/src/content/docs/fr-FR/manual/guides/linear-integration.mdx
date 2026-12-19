@@ -1,134 +1,50 @@
 ---
-title: Configurer l’intégration Linear
-description: Connectez-vous à Linear, connectez l’automatisation Linear d’un espace de travail et choisissez Linear comme fournisseur de tickets pour les nouveaux tickets.
+title: Linear et les trackers externes
+description: Connectez-vous à Linear pour vos actions personnelles et l’automatisation de l’espace de travail, ou conservez les tickets en local dans Control Center.
 slug: fr-FR/manuel/guides/integration-linear
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-Linear a deux identités dans Control Center, et toutes deux passent par une connexion dans le navigateur : la vôtre, pour ce que vous faites, et l’application Control Center de l’espace de travail, pour ce que font les agents et les pipelines. Vous n’avez besoin d’aucune des deux pour les tickets tenus dans Control Center même ; voir [Créer et gérer des tickets](/fr-FR/manuel/guides/gerer-tickets/).
+Par défaut, les tickets restent en local dans Control Center (**Local**). Pour utiliser **Linear**, connectez à la fois votre connexion personnelle (pour les actions que vous effectuez) et l’automatisation de l’espace de travail (pour la synchronisation, les pipelines et les agents). Jira et ClickUp figurent dans les réglages, mais ne sont pas encore disponibles.
 
-## Prérequis
+## Activer Linear pour un espace de travail
 
-- Le serveur peut connecter les personnes à Linear : via Control Center Connect,
-  ou avec l’application Linear propre au serveur
-  ([Enregistrer votre propre application Linear](#enregistrer-votre-propre-application-linear)).
-  Le propriétaire du serveur fait ce choix dans **Paramètres → Serveur →
-  Authentification unique**
-- Un administrateur de l’espace de travail, pour choisir Linear comme
-  fournisseur de tickets et pour connecter l’automatisation Linear
+1. Un administrateur de l’espace de travail ouvre **Paramètres → Espace de travail → Intégrations → Tickets** et définit le **Fournisseur de tickets** sur **Linear**.
+2. Cliquez sur **Connecter Linear pour l’automatisation** et approuvez l’application pour votre espace de travail Linear dans le navigateur (les tickets et commentaires automatisés apparaissent comme Control Center, et non comme une personne).
 
-## Choisir Linear pour l’espace de travail
+Si le navigateur affiche un code de 8 caractères (Control Center Connect), saisissez-le dans la boîte de dialogue ou laissez le lien `control-center://` se terminer automatiquement.
 
-1. Allez dans **Paramètres → Espace de travail → Intégrations** et repérez la carte
-   **Tickets**
-2. Réglez **Fournisseur de tickets** sur **Linear**
+## Se connecter personnellement
 
-Les tickets que vous créez à partir de ce moment sont des tickets Linear. **Local** conserve les tickets dans la base de données de ce serveur et masque les lignes Linear. Jira et ClickUp sont listés mais pas encore disponibles.
+1. Ouvrez **Paramètres → Vous → Profil → Tickets**.
+2. Cliquez sur **Se connecter à Linear** et approuvez dans votre navigateur.
 
-## Se connecter à Linear
+Vos actions sur Linear utilisent toujours votre connexion personnelle (aucun repli vers quelqu’un d’autre). Elle fonctionne dans tous les espaces de travail, sauf si un espace utilise ses propres applications de connexion. Les agents écrivent dans Linear via les outils Control Center, qui consultent d’abord le garde-fou **Écrire dans un outil de suivi externe**.
 
-Votre connexion Linear se trouve dans **Paramètres → Vous → Profil**, sur la carte **Tickets** :
+<details>
+<summary>Enregistrer votre propre application OAuth Linear (serveur ou espace de travail)</summary>
 
-1. Cliquez sur **Se connecter à Linear**
-2. Approuvez dans votre navigateur
-3. Avec l’application propre au serveur, la boîte de dialogue le remarque
-   d’elle-même. Via Connect, saisissez le code de 8 caractères affiché par le
-   navigateur, ou laissez-le ouvrir Control Center via le lien
-   `control-center://`
+**À l’échelle du serveur (propriétaire du serveur, sous `Use my own apps`) :**
+1. Créez une application OAuth sur [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new).
+2. Ajoutez les deux URL de rappel depuis **Paramètres → Serveur → Authentification unique → Applications fournisseur → Linear** : `<server origin>/oauth/linear/callback` et `<server origin>/oauth/linear_app/callback`.
+3. Collez l’**Identifiant client** (utilise PKCE, sans secret client). Vous pouvez éventuellement ajouter une **Clé API de service** (`LINEAR_API_KEY` dans le `.env` du serveur, jamais exportée dans l’environnement du shell) comme authentification d’automatisation de secours.
 
-Tout ce que vous faites dans Linear depuis Control Center s’exécute avec cette
-connexion et rien d’autre. Si vous n’êtes pas connecté, l’application vous
-invite à vous connecter plutôt que d’agir sous l’identité de quelqu’un d’autre.
+**Un seul espace de travail (administrateur) :** dans **Paramètres → Espace de travail → Intégrations → Control Center Connect**, sélectionnez **Utiliser mes propres applications**, cliquez sur **Appliquer**, puis remplissez la carte **Linear app** avec ses URL de rappel et son **Identifiant client** (ainsi que la **Clé API de service** facultative). Modifier l’identifiant client déconnecte tout le monde de cet espace de travail de Linear et désactive l’automatisation.
 
-La connexion fonctionne dans chaque espace de travail du serveur, sauf si un espace de travail dispose de ses propres applications de connexion : cet espace conserve alors une connexion Linear propre. La carte indique laquelle s’applique.
+</details>
 
-## Connecter l’automatisation Linear
+## Corrections courantes
 
-La ligne **Automatisation Linear**, sur la carte **Tickets** dans **Paramètres → Espace de travail → Intégrations**, correspond à l’application Control Center de
-l’espace de travail dans Linear. La synchronisation des tickets, les pipelines et
-les agents écrivent avec elle, si bien que les tickets et commentaires
-automatisés apparaissent au nom de Control Center plutôt que d’une personne.
-
-1. Un administrateur de l’espace de travail clique sur **Connecter Linear pour
-   l’automatisation**
-2. Il approuve l’application pour l’espace Linear dans le navigateur, comme
-   ci-dessus
-
-La ligne indique alors « Connecté à _votre espace Linear_ ». Seuls les
-administrateurs de l’espace de travail peuvent la connecter ou la déconnecter.
-
-Les agents écrivent les tickets via les outils propres à Control Center, qui interrogent d’abord la règle **Écrire dans un outil de suivi externe**.
-
-## Enregistrer votre propre application Linear
-
-Utilisez votre propre application lorsque vous avez choisi **Utiliser mes propres applications** ; sous Connect, l’application du serveur et la clé d’API du service restent enregistrées mais inutilisées.
-
-1. Créez une application OAuth sur
-   [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
-2. Ajoutez, à l’identique, les deux URL de rappel que **Paramètres → Serveur →
-   Authentification unique → Applications fournisseur → Linear** affiche sous
-   **URL de rappel** : `<server origin>/oauth/linear/callback` et
-   `<server origin>/oauth/linear_app/callback`
-3. Collez l’**Identifiant client** dans le bloc Linear
-
-Il n’y a pas de secret client : le serveur se connecte avec PKCE.
-
-Le même bloc accepte une **Clé API de service** facultative. C’est
-l’identifiant Linear propre au serveur, pour l’automatisation dans les espaces
-de travail qui n’ont pas connecté l’automatisation Linear. Conservez-la dans
-**Paramètres** ou dans le fichier `.env` du serveur sous `LINEAR_API_KEY` : le
-serveur refuse de démarrer lorsque `LINEAR_API_KEY` est exporté dans
-l’environnement de son processus.
-
-## Donner à un espace de travail sa propre application Linear
-
-Un espace de travail peut se connecter à Linear via une application qui lui est
-propre, au lieu de celle du serveur. Seul un administrateur ou le propriétaire de
-l’espace de travail peut la configurer.
-
-1. Créez une application OAuth Linear comme indiqué ci-dessus
-2. Allez dans **Paramètres → Espace de travail → Intégrations**. Sur la carte **Control Center Connect**, choisissez **Utiliser mes propres applications** puis cliquez sur **Appliquer**
-3. Sous Tickets, la carte **Application Linear** apparaît. Ajoutez à l’identique, à l’application Linear, les deux URL de rappel affichées sous **URL de rappel** sur cette carte
-4. Collez son **Identifiant client**, et éventuellement une **Clé API de service** pour l’automatisation de cet espace de travail
-
-L’application de l’espace de travail répond alors à chaque demande de connexion et
-d’automatisation Linear de cet espace, quelle que soit la façon dont le serveur
-connecte les personnes. Elle ne se rabat jamais sur l’application du serveur ni sur
-Connect : tant qu’aucun identifiant client n’est renseigné, Linear est désactivé
-dans cet espace de travail, et la carte indique ce qui manque. Sa clé API de
-service n’est utilisée qu’ici ; sans elle, la synchronisation nécessite
-**Connecter Linear pour l’automatisation**.
-
-Changer les applications de connexion de l’espace de travail, ou modifier son identifiant client, déconnecte de Linear toutes les personnes de cet espace de travail et met fin à son automatisation. Elles se reconnectent via la nouvelle application.
-
-## Dépannage
-
-### La ligne Linear indique que la connexion n’est pas configurée
-
-Le serveur n’a ni application Linear propre ni Connect. Le propriétaire du
-serveur choisit l’un ou l’autre dans **Paramètres → Serveur → Authentification
-unique**. Lorsque l’espace de travail utilise ses propres applications, la ligne
-indique à la place que sa configuration n’est pas terminée : un administrateur de
-l’espace de travail renseigne l’identifiant client sur la carte **Application Linear**
-dans **Paramètres → Espace de travail → Intégrations**.
-
-### La synchronisation des tickets échoue avec une erreur d’authentification
-
-L’espace de travail n’a aucune automatisation Linear connectée et le serveur n’a
-aucune clé API de service : la synchronisation n’a donc aucun identifiant. Un
-administrateur de l’espace de travail clique sur **Connecter Linear pour
-l’automatisation**.
-
-### La connexion de l’automatisation indique que l’espace Linear est connecté ailleurs
-
-L’application Control Center de cet espace Linear est déjà connectée à un autre
-serveur Control Center.
+- **« Connexion non configurée » :** le propriétaire du serveur doit choisir Connect ou enregistrer une application Linear sous **Paramètres → Serveur → Authentification unique** (ou l’administrateur de l’espace de travail termine la carte **Linear app**).
+- **Erreur d’authentification de synchronisation :** cliquez sur **Connecter Linear pour l’automatisation** sous **Paramètres → Espace de travail → Intégrations**.
+- **« L’espace de travail Linear est connecté ailleurs » :** l’application Control Center de cet espace de travail Linear est déjà liée à un autre serveur.
 
 ## Guides connexes
 
-- [Créer et gérer des tickets](/fr-FR/manuel/guides/gerer-tickets/)
-- [Configurer l’intégration GitHub](/fr-FR/manuel/guides/integration-github/)
+- [Tickets et projets](/fr-FR/manuel/guides/gerer-tickets/)
+- [GitHub, GitLab et Bitbucket](/fr-FR/manuel/guides/connecter-hebergeur-de-code/)
+- [Héberger Control Center Connect](/fr-FR/manuel/guides/executer-serveur-connect/)
 
 ## Concepts connexes
 
-- [Tickets et délégation](/fr-FR/manuel/concepts/tickets/)
+- [Tickets, pipelines et orchestration](/fr-FR/manuel/concepts/tickets/)

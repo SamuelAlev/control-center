@@ -1,330 +1,46 @@
 ---
 title: Reference Control Center Connect
-description: Co Connect vidí a co nikdy, tři režimy, vlastní volba pracovního prostoru, identita instalace, zapečetěná pověření, důvěra v konfiguraci a každé nastavení, operace a stavový kód.
+description: Co Connect vidí a co nikdy nevidí, režimy, nastavení po jednotlivých pracovních prostorech, zapečetěná pověření, operace, stavové kódy, proměnné prostředí a bezpečnostní události.
 slug: cs-CZ/prirucka/referencni-prirucka/connect
-sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
+sourceHash: 0c526a958f56aa7389f20650f35a5f3e8f830c6f
 ---
 
-Control Center Connect provádí přihlášení k poskytovatelům pro servery, které
-si nezaregistrovaly vlastní aplikace. Server používá buď hostovaný Connect od
-Control Center, Connect, který provozuje jeho organizace
-([Spusťte server Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)),
-nebo žádný. Volba leží v **Nastavení → Server → Jednotné přihlášení → Control
-Center Connect**, v `cc_server connect` nebo v `CC_CONNECT_URL`. Pracovní prostor ji následuje, pokud admin pro něj nezvolí jinou v **Nastavení → Pracovní prostor → Integrace** ([Volba pro každý pracovní prostor](#volba-pro-každý-pracovní-prostor)).
+Connect vyřizuje přihlášení přes OAuth (`github`, `google`, `linear`, `linear_app`, `slack`) a vyhledávání GIFů Klipy (`klipy`) pro servery bez vlastních aplikací poskytovatelů. Nastavuje se v **Nastavení → Server → Jednotné přihlášení**, příkazem `cc_server connect`, nebo proměnnou `CC_CONNECT_URL` (`hosted` \| `off` \| URL).
 
-## Dráhy
+## Režimy a nastavení pro jednotlivé pracovní prostory
 
-Každý poskytovatel je dráha. Při **Použít vlastní aplikace** (nebo dřív, než si někdo vybere) dráha běží na vlastní aplikaci serveru, když je úplně nastavená, jinak není dostupná. S Control Center nebo vlastním Connect obsluhuje Connect každou dráhu, kterou nabízí: vlastní aplikace serveru zůstávají uložené, ale nepoužijí se ani pro přihlášení, ani pro automatizaci serveru, ani pro stav, který server hlásí. Pracovní prostor, který zvolil vlastní volbu, běží na každé dráze podle té volby.
+- **Režimy serveru:** `unset`, `hosted` (`https://connect.usectrl.dev`, konfigurace podepsaná Ed25519), `custom` (HTTPS nebo loopback `http`, připne ID aplikací a klientů při prvním použití), `off` (jen vlastní aplikace).
+- **Nastavení pro jednotlivý pracovní prostor** (**Nastavení → Pracovní prostor → Integrace**): `inherit` (*Stejné jako tento server*), `hosted`, `own` (nikdy nepřechází na server ani Connect), `custom` (jen veřejné HTTPS; blokováno, pokud `CC_CONNECT_URL` zamyká server).
 
-| Dráha        | Vlastní aplikace potřebuje                      | Přes Connect                                                  |
-| ------------ | ------------------------------------------------ | --------------------------------------------------------- |
-| `github`     | App id, soukromý klíč, client id a client secret | Lidé se přihlašují ke sdílené GitHub App                     |
-| `google`     | Client id a client secret                       | Lidé připojují Google Calendar                                |
-| `linear`     | Client id                                       | Lidé se přihlašují k Linear                                   |
-| `linear_app` | Client id                                       | Admin pracovního prostoru připojí aktéra aplikace Linear      |
-| `slack`      | Spojení vlastní aplikace Slack pracovního prostoru | Admin pracovního prostoru připojí Slack ke sdílené aplikaci Slack |
-| `klipy`      | `KLIPY_APP_KEY`                                 | Hledání GIF přes proxy Connect                                |
+## Co Connect vidí a co nikdy nevidí
 
-Vlastní aplikace, která je nastavená jen částečně, z dráhy udělá chybu, nikdy
-tichý přechod na Connect. Pracovní prostor na **Použít vlastní aplikace** nikdy nejde přes aplikace serveru ani přes jakýkoli Connect, u žádného poskytovatele. Změna volby Connect na serveru nikoho neodhlásí z pracovního prostoru, který zvolil vlastní volbu.
+| Vidí | Nikdy nevidí |
+| --- | --- |
+| ID instalace, podpisy požadavků, neprůhledné ID pracovního prostoru uvnitř zapečetění | Zdrojový kód, obsah repozitářů, diffy, text PR, který se nezveřejňuje |
+| Text revize nebo komentáře zveřejněný jako bot (jen v paměti, nikdy neukládaný ani nelogovaný) | Tickety, přepisy, obsah databáze pracovního prostoru |
+| Účet během přihlášení, cílový repozitář pro token GitHubu s jedním repozitářem | Tajné hodnoty aplikací serveru, obnovovací tokeny v úložišti, tajné hodnoty Linear |
+| Vazba na tým Slacku, odkazy na události, text slash příkazu, dotaz Klipy | Text zpráv Slacku (zahozen po příjmu), hesla, klíče párování a LLM |
 
-## Co Connect vidí a co nikdy
+Rozpracovaná přihlášení a nonce vyprší po **10 min** (5 špatných kódů přihlášení ukončí); tokeny GitHubu pro jeden repozitář žijí ≤8 h; tokeny bota ≤1 h.
 
-| Connect vidí                                                                                  | Connect nikdy nevidí                                                  |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| ID instalace serveru a podpisy požadavků                                                      | Zdrojový kód, obsah repozitářů nebo diffy                             |
-| Texty a cesty souborů revizí, komentářů k revizím a odpovědí, které zveřejňuje jako bot, jen v paměti: nikdy se neukládají ani nezapisují do logu | Text pull requestu, který nemá zveřejnit                              |
-| Účet u poskytovatele, který se přihlásil, během přihlášení                                    | Tickety, přepisy ani nic v databázi pracovního prostoru               |
-| Ke kterému pracovnímu prostoru pověření patří, jako neprůhledné id uvnitř pečetě              | Tajemství vlastních aplikací serveru: nikdy neopouštějí server               |
-| Repozitář, pro který se vydává token GitHubu pro jediný repozitář                             | Obnovovací tokeny v klidu: existují jen uvnitř pečetí, které drží server |
-| Tým Slacku vázaný na server                                                                    | Tajemství Linear: kód od Linear vyměňuje server sám                  |
-| Hledané výrazy GIF, když dělá proxy pro Klipy                                                 | Hesla, párovací klíče ani klíče poskytovatelů modelů                  |
-| Odkazy na události Slacku (tým, kanál, id zprávy) a text slash příkazů                        | Text zpráv Slacku: Connect ho při příchodu zahodí a server si zprávu přečte ze Slacku sám |
+- **Identita instalace:** 32bajtový `connect_install_key` odvodí Ed25519 klíč pro každý Connect (podpisy RFC 9421) a 26znakové **ID instalace**.
+- **Sdílený bot:** každý server může číst a komentovat a zveřejňovat publikované AI revize (schvaluje **Ship**, u kritického **Block** žádá o změny; nikdy nepushuje, neotevírá PR ani neschvaluje PR otevřené agenty). Ostatní zápisy revizí bota vyžadují `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
+- **Operace:** vlastník serveru (`connect.{status, configure, test, confirmPins, rotateKey}`), pracovní prostor (`workspaceConnect.{status, set, test, confirmPins}`), uživatel (`oauth.{lanes, begin, status, complete, connections, disconnect}`).
+- **Stavové kódy:** `hosted_unprovisioned`, `signature`, `rollback`, `unreachable`, `install_blocked`, `pins_changed`, `protocol`.
 
-Rozpracovaná přihlášení, nonce a mezipaměti drží Connect nejvýš 10 minut a
-hodinová počítadla použití nejvýš dvě hodiny. Token GitHubu pro jediný repozitář
-vydaný jako člověk zůstává zaznamenaný, zapečetěný k přihlášení, které o něj
-požádalo, dokud nevyprší (nejvýš 8 hodin), takže ho Connect může znovu vydat
-a odvolat při odpojení. Jediné trvalé záznamy jsou vazby Slacku (ke kterému
-serveru je vázaný každý tým Slacku), vyřazená ID instalací a jako hashe namísto ID také servery a účty, které se přihlásily. Chyby nesou kód,
-nikdy odpověď poskytovatele. Logy zapisují ID instalací jen jako klíčované hashe
-a token GitHubu jen jako `hashed_token`, který pro něj ukazuje auditní log
-organizace na GitHubu, takže vlastník organizace může obě položky spárovat.
+## Proměnné prostředí serveru Connect
 
-## Režimy
+Každé tajemství přijímá `NAME_FILE` (načítá se znovu do 30 s); **duální** tajemství přijímají také `NAME_PREVIOUS` a `NAME_PREVIOUS_FILE`. Neplatná konfigurace ukončí proces s kódem `78`.
 
-| Režim    | Nastavení                   | Chování                                                                                                  |
-| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Nenastaveno | Čerstvý server           | Žádná dráha Connect nepoužívá. Onboarding vyzve vlastníka serveru k volbě                                |
-| `hosted` | **Použít aplikace Control Center** | `https://connect.usectrl.dev`, s offline podepsanou konfigurací. Vlastní aplikace serveru se nepoužijí                                   |
-| `custom` | **Použít vlastní server Connect** | Connect na URL s HTTPS (`http` jen na loopbacku), důvěryhodný od prvního použití. Vlastní aplikace serveru se nepoužijí                   |
-| `off`    | **Použít vlastní aplikace** | Žádná dráha Connect nepoužívá. Lidi přihlašují jen vlastní aplikace                                      |
-
-`CC_CONNECT_URL` v prostředí serveru nebo v `.env` volbu zamkne: `hosted`,
-`off` nebo URL Connect. Nastavení pak zámek ukáže a volbu změnit nemůže.
-
-Server čte konfiguraci Connect nejvýš každých 10 minut a na každé volání čeká
-nejvýš 5 sekund. Když je Connect nedostupný, zůstává v platnosti poslední dobrá
-konfigurace a Nastavení ji označí jako zastaralou.
-
-## Volba pro každý pracovní prostor
-
-**Nastavení → Pracovní prostor → Integrace → Control Center Connect** přepíše volbu serveru pro jeden pracovní prostor. Každý člen vidí volbu a to, kde běží každé přihlášení; měnit ji smí jen admin pracovního prostoru.
-
-| Volba | Chování |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Stejné jako tento server** | Výchozí. Pracovní prostor běží na tom, co zvolil vlastník serveru; volba to pojmenuje |
-| **Použít aplikace Control Center** | Hostovaný Connect od Control Center, ať server používá cokoli |
-| **Použít vlastní aplikace** | Jen vlastní aplikace pracovního prostoru: jeho GitHub App, klient Google, aplikace Linear, klíč Klipy a aplikace Slack. Poskytovatel bez ní tu není dostupný; částečně vyplněná je chyba nastavení |
-| **Použít vlastní server Connect** | Connect na adrese HTTPS, kterou pracovní prostor zadá. Adresy v privátní nebo lokální síti jsou odmítnuty |
-
-- Každá volba jiná než **Stejné jako tento server** drží přihlášení ke GitHubu a Linear každého člověka v pozici patřící pracovnímu prostoru, takže se nemíchají s těmi na úrovni serveru
-- Přepnutí se nejdřív zeptá: všichni v pracovním prostoru se znovu přihlásí ke GitHubu, Linear a Google Calendar přes nové aplikace
-- Vlastní připojení aplikace Slack pracovního prostoru funguje při každé volbě; **Přidat Control Center do Slacku** volbu následuje
-- `CC_CONNECT_URL` také zamkne pracovní prostory, aby neměly vlastní Connect: mohou následovat server nebo použít vlastní aplikace
-- Vlastní Connect pracovního prostoru se důvěřuje při prvním použití jen pro ten pracovní prostor: **Důvěřovat novým aplikacím** tam nikdy nemění, čemu důvěřuje server nebo jiný pracovní prostor
-
-## Identita instalace
-
-| Položka        | Co to je                                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Instalační klíč | 32bajtové semínko v souboru secrets serveru (`connect_install_key`), oddělené od párovacích klíčů zařízení      |
-| Klíč pro daný Connect | Klíč Ed25519 odvozený ze semínka a adresy Connect. Každý požadavek na Connect se jím podepisuje (RFC 9421) |
-| ID instalace   | 26 znaků odvozených z toho veřejného klíče. Ukazuje ho Nastavení a `cc_server connect status`                   |
-
-Tentýž server má pro každou adresu Connect jiné ID instalace. ID se změní jen
-při výměně klíče.
-
-## Zapečetěná pověření
-
-Přihlášení přes Connect vrátí **pečeť pověření**: zašifrovaný blob, který umí
-otevřít jen Connect, který ho vytvořil. Je vázaná na poskytovatele, adresu
-Connect, ID instalace, pracovní prostor, účet u poskytovatele, aplikaci
-a generaci tajemství.
-
-- Server uloží pečeť a ID instalace, pro které byla zapečetěná. Přístupové
-  tokeny zůstávají v paměti
-- Při obnově server pečeť pošle zpět a dostane nový přístupový token a novou
-  pečeť
-- Pečeť, jejíž ID instalace nebo adresa Connect už nesedí, se při dalším čtení
-  smaže a ten člověk se přihlásí znovu. Stane se to po výměně klíče, po
-  přechodu na jiný Connect nebo po obnovení datového adresáře na jiný server
-- Pečeť, kterou Connect otevřít nedokáže, se odmítne s `access_denied`
-
-## Instalace GitHubu
-
-Instalaci sdílené GitHub App může použít každý server. Connect nevede záznam o
-tom, který server ji smí používat.
-
-- **Nainstalovat aplikaci GitHub** v **Nastavení → Pracovní prostor → Integrace** otevře stránku instalace aplikace na GitHubu.
-- Token pro jediný repozitář potřebuje aplikaci nainstalovanou u vlastníka
-  repozitáře a přístup přihlášené osoby k tomu repozitáři. Je to vlastní token
-  té osoby, omezený na její roli, nikdy víc
-- Organizace omezuje Control Center na GitHubu: odebráním instalace, zúžením jejích
-  repozitářů nebo odebráním osoby
-- Organizace, která vynucuje seznam povolených IP adres GitHubu, nemůže použít hostovaný Connect, jehož adresy nejsou pevné. Místo něj zaregistruje vlastní GitHub App, na svých serverech nebo na Connectu, který provozuje
-- **Odpojit** odvolá jen toto přihlášení: Connect spotřebuje obnovovací token jednou a smaže to, co tím dostane, smaže svůj uživatelský token a tokeny pro jeden repozitář, které pro něj vydal. Kopie jeho pečeti kdekoli uložená přestane fungovat. Přihlášení téhož člověka na jiných serverech a v jiných pracovních prostorech dál funguje. Chcete-li Control Center z účtu na GitHubu odebrat úplně, odvolejte ho na GitHubu v **Nastavení → Aplikace → Autorizované aplikace GitHub → Odvolat**
-
-### Sdílený bot
-
-Tokeny vydané jako bot App (`as: app`) ukazují na GitHubu stejného bota pro každý server, který používá stejný Connect: GitHub ty servery nerozliší.
-
-- Každý server smí botovi číst a komentovat: `read`, `review` a `comment` (komentáře, štítky, přiřazené osoby a reakce u issues a pull requestů)
-- Pro každý server zveřejňuje Connect jako bot sám: zveřejněnou AI revizi s jejím verdiktem, inline komentáře k revizi, odpovědi ve vlákně revize a značku 👀 na komentáři k revizi. Nejdřív ověří, že člověk, který to požádal, může do repozitáře pushovat.
-- Zveřejněná AI revize schválí při **Ship** a vyžádá změny při **Block** s kritickým nálezem; cokoli jiného je komentář, který také stáhne dřívější verdikt bota. Bot nikdy neschválí pull request, který otevřel agent. Na sdíleném Connectu může schválení přijít z jakéhokoli serveru, kde se přihlásil někdo, kdo může pushovat, takže bota nezařazujte mezi povinné revizory větve, nebo použijte vlastní GitHub App. Každé jiné automatické schválení je odmítnuto.
-- Jakákoli jiná zápisová revize jako bot (`bot`, který zapisuje do pull requestů), například žádost o revizora, je povolena jen pro servery, které provozovatel Connectu uvede v `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`. Každý jiný server dostane odpověď `needs_requester` a změnu provede přes vlastní token odpovědného člověka, pod jeho jménem.
-- Push, vytvoření větve a otevření pull requestu (`write`) se nikdy nevydávají jako sdílený bot. Vždy používají vlastní přihlášení žadatele
-- Server nebo pracovní prostor s vlastní GitHub App si bota pro všechno z toho ponechá, včetně revizí
-
-### Co by měli vlastníci a členové organizace vědět
-
-- Server, na kterém se někdo přihlásil, drží jeho uživatelský token App pro volání, která může provést jen daný člověk: až 8 hodin na token, obnovovaný, dokud se neodpojí. Může jednat jeho jménem v každém repozitáři, na který je sdílená App nainstalovaná a který dosáhne. Connect může server odříznout nadobro (vyřazená nebo zamítnutá instalace), ale token, který už byl vydán, platí až do vypršení.
-- Instalace sdílené GitHub App v organizaci dává souhlas pro každý server Control Center, na který se kterýkoli člen přihlásí, ne pro jeden server
-- Hostovaný Connect drží svůj zapečetěcí klíč a privátní klíč sdílené GitHub App v proměnných prostředí, ne v trezoru klíčů, který jen podepisuje nebo dešifruje.
-- Organizace, která chce vlastní hranici, zaregistruje vlastní GitHub App a provozuje vlastní Connect ([Spusťte server Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)), nebo nakonfiguruje App na vlastních serverech
-
-## Důvěra v konfiguraci
-
-| Connect  | Jak server důvěřuje jeho konfiguraci                                                                                                      |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Hostovaný | Ověří podpis Ed25519 proti klíčům zakompilovaným do sestavení. Odmítne epochu nižší, než jakou už viděl (`rollback`)                     |
-| Vlastní  | Při prvním použití si připne app id a client id GitHubu, client id Google a Linear a app id a client id Slacku. Změna pozastaví přihlášení přes Connect (`pins_changed`), dokud vlastník serveru nestiskne **Důvěřovat novým aplikacím** |
-
-## Operace
-
-Nastavení Connect na serveru smí měnit jen vlastník serveru.
-
-| Operace               | Co dělá                                                                                |
-| --------------------- | -------------------------------------------------------------------------------------- |
-| `connect.status`      | Režim, URL, zámek, ID instalace, stav, epocha konfigurace a zdroj každé dráhy          |
-| `connect.configure`   | Nastaví `hosted`, `custom` (s `url`) nebo `off`                                        |
-| `connect.test`        | Znovu stáhne konfiguraci a ohlásí stav                                                 |
-| `connect.confirmPins` | Přijme změněné identifikátory vlastního Connect                                        |
-| `connect.rotateKey`   | Vystaví nový instalační klíč a nové ID instalace (`force` ho nahradí, i když Connect nemohl starý vyřadit); viz [Vyměňte instalační klíč](#výměna-instalačního-klíče) |
-
-Vlastní volba pracovního prostoru má vlastní operace, každá pojmenovává pracovní prostor:
-
-| Operace | Kdo | Co dělá |
-| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
-| `workspaceConnect.status` | Kterýkoli člen | Volba, na co se přeloží, stav a zdroj každého poskytovatele. ID instalace a čekající připnutí jen pro adminy |
-| `workspaceConnect.set` | Admin pracovního prostoru | Nastaví `inherit`, `hosted`, `custom` (s `url`) nebo `own` |
-| `workspaceConnect.test` | Admin pracovního prostoru | Znovu stáhne konfiguraci Connect pracovního prostoru a ohlásí stav |
-| `workspaceConnect.confirmPins` | Admin pracovního prostoru | Přijme změněné identifikátory vlastního Connect pracovního prostoru |
-
-Samotná přihlášení používají `oauth.lanes`, `oauth.begin`, `oauth.status`,
-`oauth.complete`, `oauth.connections` a `oauth.disconnect`. Člověkem je vždy
-přihlášený volající.
-
-## Přihlášení přes Connect
-
-1. Server požádá Connect o spuštění dráhy a dostane autorizační URL
-   poskytovatele, kterou si ověří, než ji ukáže. GitHub vždy ukáže výběr účtu
-2. Člověk to schválí v prohlížeči. Poskytovatel se vrátí na Connect
-3. Connect ukáže, co bude moci server, který přihlášení spustil, dělat jako člověk, a jak dlouho, a požádá o pokračování, jen pokud přihlášení spustili sami. Také řekne, když je prohlížeč na jiné síti, než ze které přihlášení začalo. **Zrušit** přihlášení ukončí: kód poskytovatele se nikdy nepoužije.
-4. Po **Pokračovat** ukáže Connect 8místný kód a odkaz `control-center://oauth-done`.
-   Kdo kód dostane, dostane přístup, který se právě schválil, takže ho posílejte
-   jen tam, kde přihlášení začalo
-5. Člověk kód opíše do aplikace, nebo otevře odkaz. Server si přihlášení
-   vyzvedne s tím kódem a s vlastním důkazem požadavku
-
-Přihlášení vyprší po 10 minutách. Pět chybných kódů ho ukončí. Odkaz, který tahle aplikace nezahájila, se odmítne hláškou **Přihlášení nebylo zahájeno zde**. Volání za jedním z [limitů](#konfigurace-logy-a-limity) Connectu se odmítne s `rate_limited` a server to zkusí později, aniž by kohokoli odhlásil. Přihlášení nad limit člověka se na GitHubu vrátí zpět a odmítne se.
-
-## Výměna instalačního klíče
-
-Vyměňte ho, když mohl uniknout soubor s tajemstvími serveru. Může to jen vlastník serveru, a jen v aplikaci:
-
-1. Otevřete **Nastavení → Server → Jednotné přihlášení** a na kartě **Control Center Connect** stiskněte **Vyměnit klíč**, pak potvrďte.
-2. Pokud se objeví **Connect nemohl vyřadit starý klíč**, zkuste to jednou znovu, až bude Connect dosažitelný, nebo stiskněte **Otočit i tak**.
-3. U vlastního Connectu pošlete jeho provozovateli nové **ID instalace** pro seznam povolených.
-
-Při výměně:
-
-- Odhlásí všechny ze všech drah, které běží přes Connect. U každého serveru Connect, se kterým se starý klíč používal, server z něj odvolá přihlášení ke GitHubu a Slacku, která tam drží (přihlášení přes Google nemá co odvolat a vyprší)
-- Vyřadí staré ID instalace u každého z těchto serverů Connect, podepsané starým klíčem a doložené jednou pečetí, kterou server od toho Connectu drží. Od té chvíle Connect odmítne každý požadavek se starým klíčem, takže pečeť nebo kopie starého klíče odsud je k ničemu, a týmy Slacku vázané na staré ID se uvolní, aby se mohly znovu připojit. Tokeny, které už byly vydány, platí až do vypršení (hodinu u bot tokenu, osm hodin u tokenu člověka). Server, který od Connectu nemá žádnou pečeť, nemá co vyřazovat a přeskočí ho
-- Pak dá serveru nový instalační klíč a nové ID instalace
-- Zastaví se před přepnutím klíčů, když Connect server nejde dosáhnout nebo odmítne vyřadit staré ID. **Otočit i tak** přepne klíče bez ohledu na to; staré ID instalace pak u daného Connectu zůstane použitelné, dokud nevyprší jeho tokeny, u GitHubu nejvýš 8 hodin.
-- Přihlášení přes vlastní aplikace serveru nechá být
-
-## Stavové kódy
-
-| Kód                    | Význam                                                               |
-| ---------------------- | -------------------------------------------------------------------- |
-| `hosted_unprovisioned` | Tohle sestavení nemá klíč hostované konfigurace                      |
-| `signature`            | Hostovaná konfigurace neprošla kontrolou podpisu                     |
-| `rollback`             | Connect obsloužil starší konfiguraci, než jakou server už viděl      |
-| `unreachable`          | Server na Connect nedosáhne                                          |
-| `install_blocked`      | Connect toto ID instalace nepovoluje, nebo bylo vyřazeno             |
-| `pins_changed`         | Vlastní Connect ohlásil jiné identifikátory aplikací                 |
-| `protocol`             | Connect odpověděl ve tvaru, kterému tento server nerozumí            |
-
-## Konfigurace serveru Connect
-
-Connect, který provozujete ([Spuštění serveru Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)), bere každé nastavení z proměnné prostředí. Libovolné tajemství může místo toho přijít ze připojeného souboru: nastavte `NAME_FILE` namísto `NAME` (nastavení obojího se odmítne). Connect znovu čte soubor nejvýš každých 30 sekund a drží poslední dobrou hodnotu. Tajemství označená **dual** přijímají během výměny také `NAME_PREVIOUS` (nebo `NAME_PREVIOUS_FILE`).
-
-Connect se odmítne spustit (návratový kód `78`), když je jeho konfigurace otevřená, nebezpečná nebo rozpracovaná, a vypíše, která proměnná je špatně. Poskytovatel, jehož proměnné jsou neúplné, se vynechá z konfigurace a odpoví `provider_unavailable`.
-
-### Adresa a přístup
-
-| Proměnná                        | Výchozí   | Význam                                                                                                                           |
-| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECT_PUBLIC_URL`            | povinná   | Kanonická veřejná URL. HTTPS, nebo `http` jen na loopbacku. Cesta znamená vestavbu. Bez query a fragmentu                        |
-| `CONNECT_ALLOWED_INSTALLS`      | povinné  | Čárkou oddělená id instalací. `*` je přijato jen spolu s podepsanou konfigurací                                           |
-| `CONNECT_DENY_INSTALLS`         |           | ID instalací, která se odmítnou, i když jsou povolená                                                                            |
-| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | Číselná id vlastníků na GitHubu. Když je nastavené, tokeny repozitářů se vydávají jen pro repozitáře, které vlastní. Nelimituje, kdo se přihlásí: člověk, který smí tento Connect používat, dostane pořád svůj vlastní uživatelský token App. Chceš-li obsluhovat jen jednu organizaci, drž App jen pro ni              |
-| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |      | Id instalací, u kterých smí bot App provádět zápisy revizí jiné než zveřejněná AI review, komentáře k revizím a odpovědi. Ve výchozím stavu prázdné; `*` se odmítne a každé id musí být také povolené |
-| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | Adresa a port, na které se váže                                                                                          |
-| `CONNECT_TRUST_PROXY`           | `0`       | Důvěryhodné skoky proxy v `X-Forwarded-For` (0 až 8). Použije se jen pro limity na adresu, pro síťovou nápovědu na přihlašovací stránce a pro zalogovanou adresu. Za proxy `0` počítá každého klienta jako proxy a log to jednou řekne                                |
-
-### Dráhy poskytovatelů
-
-| Proměnná                        | Výchozí   | Význam                                                                                                                           |
-| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |      | GitHub App                                                                  |
-| `CONNECT_GITHUB_CLIENT_SECRET`                                              |         | Tajemství, dual                                                             |
-| `CONNECT_GITHUB_APP_PRIVATE_KEY` |         | Tajemství. Soukromý klíč App (PEM) |
-| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |         | Klient Google. Tajemství je dual                                            |
-| `CONNECT_LINEAR_CLIENT_ID`                                                  |         | Aplikace Linear. Bez tajemství                                              |
-| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |         | Aplikace Slack                                                              |
-| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |         | Tajemství, dual                                                             |
-| `CONNECT_KLIPY_APP_KEY`                                                     |         | Klíč Klipy pro hledání GIF. Tajemství, dual                                 |
-| `CONNECT_KLIPY_MODE`                                                        | `proxy` | `proxy` drží klíč v Connect; `key` ho předá serverům                        |
-| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`     | GitHub, Google a Slack: generace zapisovaná do nových pečetí                |
-| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`     | GitHub, Google a Slack: se staršími pečetěmi se je nutné přihlásit znovu    |
-| `CONNECT_<LANE>_ACCEPTS_NEW`                                                | `true`  | GitHub, Google, Linear a Slack: `false` zastaví nová přihlášení, zatímco stávající se dál obnovují |
-
-### Pečetě, stav a úložiště
-
-| Proměnná                        | Výchozí   | Význam                                                                                                                           |
-| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` nebo `gcp-kms`                                                                                     |
-| `CONNECT_SEAL_KEYS`                                       |                            | Tajemství, povinné pro `local`. Položky `kid:key` oddělené čárkou, nejnovější první; starší pořád dešifrují |
-| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`, povinné pro `gcp-kms`                                    |
-| `CONNECT_STATE`                                           | `memory`                   | `memory` pro jednu instanci, `redis` pro několik. Plné paměťové úložiště odmítne nová přihlášení a požadavky, místo aby zapomnělo živý záznam                                                           |
-| `CONNECT_REDIS_URL`                                       |                            | Tajemství. `redis://` nebo `rediss://`. Redis 6.2 nebo novější s `maxmemory-policy noeviction`, obojí se ověří při startu                                                                     |
-| `CONNECT_REDIS_CA_FILE`                                   |                            | Balík CA pro `rediss://`                                                                                   |
-| `CONNECT_BINDINGS`                                        | `file`                     | Kde leží vazby týmů Slacku: `file` nebo `firestore`                                                        |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` v obrazu)  | Obsahuje `bindings.json` a `sightings.txt`. Zamyká ho jeden Connect: druhý nad stejným adresářem nenastartuje |
-| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | databáze `(default)`       | Pro `CONNECT_BINDINGS=firestore`. Connect nenastartuje, když Firestore neodpovídá                                                                           |
-
-### Konfigurace, logy a limity
-
-| Proměnná                        | Výchozí   | Význam                                                                                                                           |
-| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| `CONNECT_SIGNED_CONFIG_FILE`            |                    | Konfigurace podepsaná offline, podávaná beze změny a znovu čtená každých 30 sekund. Používá ji hostovaný Connect v Control Center |
-| `CONNECT_SIGNED_CONFIG`                 |                    | Stejná podepsaná konfigurace vložená přímo, načtená jednou při startu. Nastavení obojího se odmítne |
-| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Klíče, proti kterým se podepsaná konfigurace musí ověřit                                            |
-| `CONNECT_CONFIG_EPOCH`                  | `1`                | Epocha konfigurace, kterou generuje Connect hostovaný u tebe                                        |
-| `CONNECT_LOG_HMAC_KEY`                  | náhodný pro každý proces | Tajemství. Nastav ho, aby značky zastupující ID instalací zůstaly stejné napříč restarty a instancemi |
-| `CONNECT_SENTRY_DSN` |  | Tajemství. https DSN Sentry, kam se hlásí chybové řádky a bezpečnostní signály: typ chyby, rámce zásobníku, trasa a id požadavku, nikdy zpráva, tělo ani hlavička |
-| `CONNECT_SENTRY_ENVIRONMENT` | `self-hosted` | Prostředí Sentry |
-| `CONNECT_LOG_PUSH_URL` | | Adresa `https`, na kterou se každý řádek logu posílá také, po dávkách. Prosté `http` jen na lokální adrese nebo na hostiteli `.internal` |
-| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Tajemství. Hlavička `Authorization` posílaná s každou dávkou, například `Basic …` nebo `Bearer …` |
-| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` posílá jedno pole na dávku, `ndjson` jeden řádek na každý řádek logu |
-| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Hlásí je `/v1/version`                                                                              |
-| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Požadavky na instalaci                                                                              |
-| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Požadavky na adresu (adresa IPv6 se počítá na /64)                                                                                 |
-| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | Požadavky na celou instanci                                                                           |
-| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600` | Doručení událostí a příkazů Slacku na adresu, počítané odděleně od ostatních požadavků |
-| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100` | Doručení událostí a příkazů Slacku pro celou instanci |
-| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | Události Slacku na tým                                                                              |
-| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | Hledání GIF na instalaci                                                                            |
-| `CONNECT_RATE_KLIPY_IP_PER_MINUTE` | `240` | Hledání GIF na adresu, napříč servery |
-| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60` | Zahájená přihlášení na adresu |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30` | GitHub tokeny vydané jednomu účtu GitHubu na jednom serveru (přihlášení, obnovení, tokeny repozitářů) |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × výše (`120`) | Totéž pro účet GitHubu napříč všemi servery |
-| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600` | GitHub tokeny vydané na adresu |
-| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500` | Nová přihlášení GitHubem pro celou aplikaci |
-| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120` | Tokeny bota na server |
-| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240` | Tokeny bota na žádající účet GitHubu, napříč servery |
-| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000` | Tokeny bota pro celou aplikaci |
-| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500` | Obnovení a tokeny repozitářů pro celou aplikaci. Nová přihlášení mají vlastní limit výše |
-| `CONNECT_GITHUB_TOKEN_CAP_WARN` | `10` | Živé tokeny repozitářů, které může mít jeden účet GitHubu, než Connect zaloguje varování |
-| `CONNECT_RATE_RETIRE_IP_PER_HOUR` | `10` | Vyřazená ID instalací na adresu (pro IPv6 na /48) |
-
-Limity požadavků na instalaci, na adresu a na instanci se počítají pro každou instanci; ostatní se sdílejí přes úložiště stavu.
-
-### Endpointy stavu
-
-| Cesta         | Odpovídá                                                                                          |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `/healthz`    | Proces odpovídá. Health check kontejnerového obrazu (`cc-connect --healthcheck`) ho ověřuje              |
-| `/readyz`     | Úložiště stavu a vazeb odpovídají a Redis, pokud se používá, stále běží s `maxmemory-policy noeviction` |
-| `/v1/version` | Protokol, verze a digest obrazu                                                                |
-
-### Bezpečnostní události v logu
-
-| Událost                        | Úroveň | Znamená                                                                                                      |
-| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
-| `security.refusals`            | error | Jeden druh odmítnutí se opakuje. Zablokovaný nebo vyřazený server, který dál volá, nebo přihlášení vypálené chybnými potvrzovacími kódy se počítá hned; chybné podpisy, replaye a vyčerpané limity až po nárazu |
-| `security.install_first_seen`  | warn  | Server přihlásil někoho poprvé                                                             |
-| `security.account_new_install` | error | Účet, který se už přihlásil na jednom serveru, se přihlásil na jiném: člověk nalákaný k schválení cizího serveru, nebo člověk se dvěma servery |
-| `security.sightings_unrecorded` | warn, error | První přihlášení nešlo zaznamenat (úložiště selhalo, nebo drží 200 000 otisků). Přihlášení proběhlo |
-| `oauth.done_refused`           | warn  | Odpověď ze stránky souhlasu byla odmítnuta. Důvod `origin` nebo `no_origin` znamená, že proxy zahodila `Origin` nebo `Sec-Fetch-Site`, nebo že `CONNECT_PUBLIC_URL` není adresa, kterou prohlížeče používají |
-
-Aby Connect poznal nové od známých, drží v `sightings.txt` hashe ID instalací a ID účtů, nikdy samotná ID.
+- **Adresa a přístup:** `CONNECT_PUBLIC_URL` *(povinné)*, `CONNECT_ALLOWED_INSTALLS` *(povinné)*, `CONNECT_DENY_INSTALLS`, `CONNECT_GITHUB_ALLOWED_OWNERS`, `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`, `CONNECT_HOST` (`0.0.0.0`), `CONNECT_PORT` (`8790`), `CONNECT_TRUST_PROXY` (`0`–`8`).
+- **Dráhy poskytovatelů:** `CONNECT_GITHUB_{APP_ID, APP_SLUG, CLIENT_ID, CLIENT_SECRET*, APP_PRIVATE_KEY}`, `CONNECT_GOOGLE_{CLIENT_ID, CLIENT_SECRET*}`, `CONNECT_LINEAR_CLIENT_ID`, `CONNECT_SLACK_{APP_ID, CLIENT_ID, CLIENT_SECRET*, SIGNING_SECRET*}`, `CONNECT_KLIPY_{APP_KEY*, MODE=proxy|key}`, `CONNECT_<LANE>_{SECRET_GENERATION, MIN_SEAL_GENERATION, ACCEPTS_NEW}`. *(`*` = duální tajemství.)*
+- **Zapečetění a stav:** `CONNECT_SEAL_BACKEND` (`local`\|`gcp-kms`), `CONNECT_SEAL_KEYS`, `CONNECT_KMS_KEY`, `CONNECT_STATE` (`memory`\|`redis`), `CONNECT_REDIS_URL`, `CONNECT_REDIS_CA_FILE`, `CONNECT_BINDINGS` (`file`\|`firestore`), `CONNECT_DATA_DIR` (`/data`), `CONNECT_FIRESTORE_{PROJECT, DATABASE}`.
+- **Konfigurace, logy a limity:** `CONNECT_SIGNED_CONFIG[_FILE]`, `CONNECT_CONFIG_PUBLIC_KEYS`, `CONNECT_CONFIG_EPOCH` (`1`), `CONNECT_LOG_HMAC_KEY`, `CONNECT_SENTRY_{DSN, ENVIRONMENT}`, `CONNECT_LOG_PUSH_{URL, AUTHORIZATION, FORMAT=json|ndjson}`, `CONNECT_{VERSION, IMAGE_DIGEST}` a limity `CONNECT_RATE_*` (výchozí na instalaci `600/m`, na IP `300/m`, globálně `500/s`, Slack hook `600/m` IP / `100/s` globálně / `600/m` tým, Klipy `120/m` instalace / `240/m` IP, přihlášení `60/10m` IP, tokeny GitHubu `30/h` účet-instalace / `120/h` účet / `600/h` IP / `500/h` výměna / `1500/h` strop, mintování botů `120/h` instalace / `240/h` účet / `3000/h` strop, retire `10/h` IP).
+- **Koncové body stavu:** `/healthz`, `/readyz`, `/v1/version`.
+- **Události bezpečnostního logu:** `security.refusals`, `security.install_first_seen`, `security.account_new_install`, `security.sightings_unrecorded`, `oauth.done_refused`.
 
 ## Viz také
 
-- [Spusťte server Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)
-- [Vytvořte GitHub App](/cs-CZ/prirucka/navody/github-app/)
-- [CLI `cc_server`](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/)
+- [Hostování Control Center Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)
+- [GitHub, GitLab a Bitbucket](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/)
+- [Reference CLI `cc_server` a zálohování](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/)

@@ -1,146 +1,57 @@
 ---
-title: Sandbox a zabezpečení
-description: Co dnes agenta v Control Center skutečně omezuje, kam až sahá sandbox operačního systému a které hranice drží na hostiteli bez backendu.
+title: Sandboxy a ochranné mechanismy
+description: Jak nezávislé vrstvy izolace omezují dosah škod, které může agent způsobit, jak funguje jednotný engine politik (povolit, zeptat se, zakázat) a jak pushe procházejí přes Control Center.
 slug: cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni
-sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
+sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
 ---
 
-Agent čte soubory, spouští příkazy shellu a volá externí API za tebe. Selhání,
-na kterém záleží, málokdy je zlý úmysl. Je to agent, který špatně přečte cestu
-a přepíše tvůj pracovní checkout, nebo který odešle větev, kterou jsi ještě
-neměl zkontrolovanou. Otázka, na kterou produkt musí odpovědět, tedy není
-„je agent důvěryhodný“, ale „jaký je dosah, když se splete“.
+Bezpečnostní otázka u agentů AI nezní *„je agent důvěryhodný?“*, ale *„jaký je dosah škod, když udělá chybu?“* Control Center na ni odpovídá **nezávislými vrstvami**, takže když jedna není dostupná, ostatní stále drží.
 
-Control Center na to odpovídá vrstvami a vrstvy jsou nezávislé schválně. Když
-jedna chybí, ostatní pořád drží. Na tom záleží, protože vnější vrstva, sandbox
-operačního systému, je jediná podmíněná: záleží na tom, jestli hostitel backend
-nabídne, a na Windows ho nenabídne žádný. Kde chybí, server agenty všech tiše nespustí bez něj.
+## Sandboxing operačního systému při startu
 
-## Agenti na hostiteli bez sandboxu
+Při startu vybere `cc_server` jeden režim pro celý server:
 
-Server rozhodne jednou při startu, jak na jeho stroji běží agenti, a toto rozhodnutí drží až do restartu:
+- **V sandboxu (`sandbox=native`):** obaluje shellové příkazy a procesy nástrojů do sandboxu operačního systému hostitele (Seatbelt na macOS; bubblewrap na Linuxu/WSL2 — pozor, nativní odesílání na Linuxu v současnosti selhává uzavřeně; viz [reference](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/#backendy-sandboxu)).
+- **Vypnuto (`--sandbox off`):** vlastník serveru výslovně spouští agenty všech členů na hostiteli bez omezení.
+- **Nedostupné (`sandbox=unavailable`):** hostitel nemá žádný backend (Windows nebo Linux bez `bwrap`/`socat`). Spustit se dají jen běhy, za které odpovídá **vlastník serveru**; všichni ostatní jsou odmítnuti dříve, než se vystaví přihlašovací údaje.
 
-- **V sandboxu.** Hostitel má backend (Seatbelt na macOS, bubblewrap na Linuxu a WSL2) a sandbox je zapnutý. Každý běh je obalený.
-- **Vypnuto.** Vlastník serveru spustil server s `--sandbox off`. Agenti všech členů běží na tom stroji bez omezení. Je to volba vlastníka pro všechny, kdo server používají, ne nastavení jednoho běhu.
-- **Nedostupné.** Sandbox je zapnutý, ale hostitel nemá backend. Běh startuje jen tehdy, když za něj odpovídá člověk, který je [vlastníkem serveru](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru): ten, kdo o běh požádal, nebo u plánu, webhooku nebo jiné automatizace ten, ke kterému je navázaná. Běh kohokoli jiného se odmítne dřív, než se vydá pověření nebo začne proces, s hláškou „Tento server nemá sandbox, takže zde agenty může spouštět jen jeho vlastník. Vlastník může sandbox nainstalovat nebo sandboxing vypnout pro všechny.“
+Kontroly cíle běží uvnitř jednorázového sandboxu (pokud žádný neexistuje, zastaví se); revize cíle vždy běží jen pro čtení bez `bash`, webu nebo podagentů.
 
-Důvod je vlastnictví stroje. Agent bez omezení může dělat cokoli, co smí uživatelský účet serveru, takže ho spouští jen člověk, který ten účet vlastní, pokud nerozhodne jinak pro všechny. Windows server je vždy v případu nedostupný. Linux má vlastní zvláštnost, popsanou v [referenci backendů sandboxu](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/#linux-bubblewrap): nativní spouštění tam právě teď selhává uzavřeně, i když je `bubblewrap` nainstalovaný.
+## Obranné vrstvy, které jsou vždy aktivní
 
-Stejné pravidlo platí pro menší věci, které za tebe spouští proces:
+I bez sandboxu operačního systému drží na každém hostiteli pět hranic:
 
-- **Vizuální kontrola pull requestu**, která spustí vlastní referenční testy pull requestu, běží v sandboxu, bez omezení pod `--sandbox off` a bez sandboxu jen u požadavků, za které ručí vlastník serveru.
-- **Procesy nástrojů a `bash`** v běhu se nikdy nevracejí na hostitele. Pokud je server nastaven tak, aby agenty obaloval sandboxem, ale běhu sandbox dát nemůže, jsou odmítnuty.
-- **Kontroly cíle** běží v jednorázovém sandboxu nad pracovním stromem konverzace, omezeny stejně jako `bash` agenta. Bez sandboxu neběží a cíl čeká na osobu; při `--sandbox off` běží stejně jako `bash` agenta.
-- **Kontrola cíle** běží jen pro čtení: pouze čtení, pracovní stromy připojené jen pro čtení, žádný `bash`, žádní subagenti, žádný web.
+1. **Izolované kopie repozitářů:** každý prostor pracuje ve vlastním pracovním stromu typu copy-on-write (nebo `git worktree` ve Windows), nikdy v zaregistrované kopii.
+2. **Omezení cest u nástrojů pro soubory:** vestavěné nástroje pro soubory překládají cesty (včetně symbolických odkazů) vůči pracovnímu stromu a přílohám a blokují zápisy mimo ně.
+3. **Nástroje režimu:** režimy jen pro čtení (`plan`, `review`, `orchestrate`) odeberou měnicí nástroje a měnicí příkazy shellu zakážou úplně.
+4. **Jednotná ochranná pravidla:** každé volání měnicího nástroje a každé volání skriptu prochází jedním enginem politik (povolit / nejdřív se zeptat / zakázat). Nezodpovězené výzvy se automaticky zamítnou.
+5. **Zprostředkované přihlašovací údaje a vyčištěné proměnné prostředí:** tokeny GitHub jen pro čtení pro každé spuštění, které se při ukončení odvolávají, a odstraněné `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
-## Co agenta skutečně omezuje
+## Pushe procházejí přes bránu běhu agenta
 
-Pět věcí ohraničuje běh agenta na každém hostiteli, se sandboxem i bez něj. Žádná z nich není hranicí jádra, ale všechny jsou skutečné.
+Agentův `git` nemá žádné přihlašovací údaje a jeho token `gh` je jen pro čtení. Každý push na GitHub prochází přes **bránu běhu agenta** v `cc_server`, která kontroluje cílové reference podle pravidla **Odeslat na remote** (takže *„zakázat pushe do `main`“* platí, i když se skript pokusí příkaz skrýt) a přeposílá jen s tokenem drženým na serveru, a to pro repozitář, ke kterému má odpovědný člen zápisový přístup. Zamítnuté pushe se objeví přímo ve výstupu gitu: `! [remote rejected] main -> main (Control Center policy: …)`.
 
-**Vlastní copy-on-write worktree.** Každá konverzace dostane vlastní checkout každého propojeného repozitáře (na Windows `git worktree`). Registrovaný repozitář, který jste přidali do pracovního prostoru, není adresář, ve kterém agent pracuje. Dvě konverzace nad stejným repozitářem si navzájem nevidí úpravy a ani jedna neupravuje váš checkout.
+## Ochranná pravidla: jeden engine politik, 18 tříd akcí
 
-**Omezení cest v souborových nástrojích vestavěného agenta.** Nástroje rozřeší každou cestu vůči pracovnímu adresáři běhu, worktreím konverzace a přílohám prostoru a odmítnou cokoli, co skončí mimo, včetně symlinků. Proto agent nemůže `write` do `~/.ssh`, ani když běží bez sandboxu.
+Každý měnicí nástroj se mapuje na jednu nebo více z 18 uzavřených tříd akcí (vyhodnocuje se napříč **Prostor > Agent > Pracovní prostor > Předvolba režimu > Vestavěný výchozí**; přednost má nejužší shoda, při shodě rozhoduje nejpřísnější):
 
-**Plocha nástrojů režimu.** [Režim](/cs-CZ/prirucka/koncepty/rezimy/) konverzace
-rozhoduje, které nástroje se pro běh vůbec sestaví. V režimech jen pro čtení
-(`plan`, `review`, `orchestrate`) mutující nástroje v registru prostě nejsou
-a politika příkazů shellu v těchto režimech každý mutující příkaz rovnou
-zamítne, `git commit`, `git push`, `npm install`, `docker` a zbytek, a neptá
-se na ně. Nástroj, který tam není, se zavolat nedá, a to je silnější záruka
-než nástroj, který tam je a jen se hlídá.
-
-**Sjednocené guardraily akcí.** Každý mutující nástroj deklaruje třídy efektů,
-které umí způsobit, a motor politik každou vyhodnotí na allow, prompt nebo
-deny, než se volání spustí. `prompt` bez připojeného schvalovatele se
-vyhodnotí jako _denied_: otázka, na kterou nikdo nemůže odpovědět, není nikdy
-ano. Viz [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/) pro model
-rozhodování.
-
-**Pověření od brokera a očištěné prostředí.** Pověření se vydávají při každém spuštění a odeberou se, když běh skončí. Token GitHub, který běh drží, umí číst, ale ne pushovat — viz „Push jde přes Control Center“ níže. Vestavěný `bash` agenta a Claude Code uvnitř sandboxu startují s prostředím, z něhož jsou odstraněné proměnné pro injekci dynamického linkeru a interpretu (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` a jim podobné). Claude Code bez sandboxu dědí prostředí serveru.
-
-### Kde ty hranice řídnou
-
-Souborové nástroje vestavěného agenta běží uvnitř procesu serveru, takže je žádný sandbox obalit nemůže: přes sandbox jde jen `bash`. Jejich hranicí je kontrola cesty výše.
-
-Tam, kde žádný backend neobaluje `bash` (každý běh pod `--sandbox off` a běhy vlastníka na hostiteli bez něj), je pravidlo příkazů jediná věc mezi shellovým příkazem a zbytkem disku. V režimu `chat` natvrdo zakazuje eskalaci oprávnění, ničení systému a disku a únik z kontejneru nebo jmenného prostoru a před provedením se ptá na přepisování historie (`git reset --hard`, `git clean`), instalace balíčků a publikování, `docker run` a změny vydání, repozitářů, tajných údajů a workflow v GitHub CLI. Cokoli mimo oba seznamy běží. Řetězy, roury a podshelly se kontrolují po jednom příkazu a platí nejpřísnější odpověď.
-
-Claude Code je případ, kde sandbox nese nejvíc. Spouští se s `--dangerously-skip-permissions`, protože by se jinak neinteraktivní `claude -p` navždy zablokovalo na vlastním dotazu. Předtím, než se spustí jeho nástroje `Bash`, zápis souborů a web, hook se zeptá pravidel Control Center; jeho čtení se nikdy nezachytí. Kde backend existuje, běží celé CLI v sandboxu; kde žádný není, nic neomezuje, co čte.
-
-## Push jde přes Control Center
-
-Příznaky oprávnění pro jednotlivé agenty neexistují. Jestli agent smí vytvořit
-commit, pushovat, otevřít pull request, zapisovat do trackeru nebo sahat na
-síť, rozhodují [guardraily](/cs-CZ/prirucka/koncepty/guardraily/) — povolit, nejdřív se
-zeptat nebo zakázat — a stejná pravidla platí bez ohledu na to, který adaptér
-agenta spouští.
-
-Push je akce, která musí platit i proti agentovi, který se snaží pravidlo obejít, takže se vynucuje tím, co agent drží, ne tím, co spouští. `git` běhu nedrží žádné pověření a token, který jeho `gh` dostane pro vlastní repozitář, jen čte. Každý push na GitHub jde na **bránu běhů agentů** na `cc_server`, která zjistí, které refy push aktualizuje, zeptá se pravidla **Odeslat na remote** (takže platí i „zakázat push na `main`“) a teprve pak push předá na token, který agent nikdy neuvidí. Brána předává jen do repozitáře propojeného s pracovním prostorem, na kterém má osoba, za kterou běh jedná, zápisové oprávnění. Odmítnutý push se ukáže ve výstupu samotného gitu:
-
-```text
- ! [remote rejected] main -> main (Control Center policy: …)
-```
-
-Fetch jde také přes bránu, a to na GitHub, GitLab i Bitbucket, s pověřením, které běh nikdy neuvidí. Fetch se na nikoho neptá a odmítne ho jen zákaz v **Přístup k síti**.
-
-Ostatní shellové příkazy narazí na měkčí bránu. Příkazové řádky z vestavěného `bash` agenta a z `Bash` Claude Code se zařadí a porovnají s odpovídajícím pravidlem: `git commit` a jemu podobné jsou **Vytvořit commit**, instalace balíčků **Nainstalovat balíček**, `curl` a `wget` **Přístup k síti**. Zápisy přes `gh pr` a `gh issue` v běhu nefungují, protože jeho token jen čte, a agent je nasměrován na vlastní nástroje Control Center, které se ptají pravidel pro pull requesty a tracker. Agent odhodlaný příkaz skrýt (`eval`, soubor se skriptem, přímé volání API) může klasifikátor obejít. Pushe na tom nezávisí.
-
-Do sandboxu se neumisťuje žádný klíč k ticketingovému API. Pravidlo **Přístup k síti** se přečte jednou, při startu běhu: zákaz vypne síť sandboxu, zatímco povolit a zeptat se nejdřív ji ponechají zapnutou, a vestavěné `web_fetch` a `web_search` agenta se stále ptají při každém volání.
-
-## Repozitáře, které agent může jen číst
-
-Běh agenta smí měnit jen checkouty těch repozitářů, na které má osoba, za kterou jedná, [zápisové přidělení](/cs-CZ/prirucka/koncepty/autorizace/#změna-kódu-vyžaduje-zápisové-přidělení). Správci pracovního prostoru ho mají na každém propojeném repozitáři. Běh, o který nikdo nepožádal, například plán nebo jiná automatizace, se posuzuje podle stejné odpovědné osoby, ke které je navázaný token automatizace.
-
-V prostoru s repozitářem, který ta osoba jen může číst, agent takový repozitář čte a prohledává, ale nemůže měnit jeho soubory. Jeho nástroje pro soubory odmítnou se zprávou začínající `<repo> is read-only for this run`, a uvnitř sandboxu je checkout pro každý proces jen pro čtení, takže shellový příkaz, který tam zapisuje, selže hláškou „Operation not permitted“. Patří sem i `git commit` a build nebo test, který zapisuje svůj výstup do checkoutu.
-
-Toto se rozhodne jednou, na začátku běhu. Změna přidělení se projeví až v dalším běhu agenta, stejně jako repozitář přidaný do prostoru během běhu.
-
-Tam, kde vlastník serveru sandbox vypnul, se odmítnou jen nástroje agenta pro soubory a zápisové nástroje Claude Code a shellové příkazy mohou checkout změnit i tak. Pushnout se ale bez zápisového přidělení nedá nikdy, protože každý push se proti němu kontroluje.
-
-## Co sandbox přidává a kde končí
-
-Na Linuxu `bubblewrap` postaví jmenný prostor pro připojení, takže agent skutečně vidí jen to, co do něj bylo připojeno. Na macOS profil Seatbelt začíná od „allow“ a vyjímá zákazy, protože profil zakázaný ve výchozím stavu úplně by interaktivní shell znepoužitelnil: agent může stále _číst_ většinu hostitele a vaše registrované checkouty jsou chráněné výslovnými zákazy zápisu a přejmenování, ne neviditelností. Obojí je izolace na úrovni jmenného prostoru, ne bezpečnostní hranice jádra. Kde práce něco takového potřebuje, použijte [stanici](/cs-CZ/prirucka/koncepty/stanice/).
-
-Na každém backendu:
-
-- Běh vidí svůj pracovní adresář, worktreey konverzace, konfiguraci svého agenta (jen pro čtení) a přílohy prostoru (jen pro čtení). Adresář jiného agenta, datový adresář serveru, jeho databáze a tajné údaje nejsou nikdy dosažitelné.
-- Vaše registrované checkouty, soubory s tajnými údaji (`~/.ssh`, `~/.aws`, přihlašovací údaje ke cloudu a forge) a startovací soubory shellu nejde zapisovat.
-- Běh nemůže do složek, ze kterých server spouští programy, přidat nebo nahradit příkaz, takže globální instalace selžou hláškou „Operation not permitted“, zatímco lokální instalace v projektu a spouštění ve stylu `npx` dál fungují. Viz [Složky příkazů serveru](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/#složky-příkazů-serveru).
-- Síť dosáhne jen na seznam povolených domén (poskytovatelé modelů, hostingy gitu, registry balíčků) a nikdy na koncové body metadat cloudu.
-- Na macOS se pod vaší domovskou složkou nespustí nic kromě nainstalovaných toolchainů, vlastních worktreí běhu a složek, které jste schválili; programy, které běh sestaví, běží ze svého soukromého dočasného adresáře. Když agent poprvé potřebuje program z jiné složky, zobrazí se vám karta; rozhodnutí jsou uvedena v [**Nastavení → Server → Sandbox**](/cs-CZ/prirucka/navody/politiky-sandboxu/#kontrola-a-odvolání-spustitelných-povolení).
-
-Zablokovaná operace se objeví v přepisu běhu a pojmenuje, co se zkoušelo a co bylo zablokováno. Pochází ze sandboxu, ne z pravidla guardrailu.
-
-Terminál hostovaný na serveru otevírá hostitelský shell jen pro
-[vlastníka serveru](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru). Ostatní dostanou terminál v sandboxu s omezeními agenta, v adresářích
-vlastního pracovního prostoru. Do terminálu může psát, číst z něj nebo ho zavřít
-jen člověk, který ho otevřel.
-
-## Skripty v režimu kódu
-
-Skripty [režimu kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/#jak-jsou-skripty-omezeny) na sandboxu agenta vůbec nezávisí: každý běží ve vlastním procesu, `cc_codemode`, který se zamkne ještě předtím, než přečte skript.
-
-| Hostitel | Co runner aplikuje sám na sebe |
+| Výchozí | Třídy akcí |
 | --- | --- |
-| Linux | Seznam povolených systémových volání (seccomp), který mu ponechá o málo víc než čtení vstupu, zápis výstupu, správu vlastní paměti, čtení hodin a ukončení; bez nových oprávnění a bez capabilities; bez výpisů paměti (core dumps); bez zápisu do souborů, bez nových procesů a nejvýše tři otevřené soubory; 3 GiB adresního prostoru; pevný limit času procesoru. Landlock se přidá tam, kde ho jádro má. |
-| macOS | Sandboxový profil s výchozím zamítnutím, který také odmítá informace o procesech, kontroly existence souborů, systémové a hardwarové informace a související volání jádra; bez výpisů paměti (core dumps), bez zápisu do souborů a s pevným limitem času procesoru. |
-| Windows | Nový AppContainer pro každý skript, v jobu, který povoluje jeden proces, 3 GiB paměti a bez uživatelského rozhraní, se zakázanými dynamickým kódem, dětskými procesy a voláními win32k. **Zatím nespuštěno na Windows.** |
+| **Nejdřív se zeptat** | `fileDelete`, `gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `hostExecution`, `controlPlaneWrite`, `runStart` |
+| **Vždy se ptá** *(`Allow` nelze použít)* | `controlPlaneDelete`, `automationChange` |
+| **Povolit** *(spoléhá na sandbox)* | `fileWriteOutsideWorktree`, `gitCommit`, `networkEgress`, `secretAccess`, `packageInstall`, `processSpawn`, `workspaceMutation`, `enclosureControl` |
 
-Co to nepokrývá: skript může dělat cokoli, co dovolují nástroje běhu, protože jeho volání nástrojů jsou skutečná volání nástrojů; na macOS se stále může dozvědět, zda existuje identifikátor procesu; a chyba v enginu JavaScriptu nebo v jádře je uzamčením omezena, ne jím vyloučena.
-
-## Potvrzení přicházejí z guardrailů, ne ze sandboxu
-
-Sandbox nemá cestu ke schválení. Když v prostoru uvidíte potvrzení (schválit tento push, schválit toto smazání), vyvolal ho motor guardrailů nebo politika příkazů _ještě předtím_, než akce vůbec dorazila k běhovému prostředí. Proto je otázka bez připojeného schvalovatele zamítnutím: rozhodnutí padne dřív, než cokoli poběží.
-
-## Související koncepty
-
-- [Režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/): skripty, které volají nástroje, a runner, který je omezuje
-- [Stanice a izolovaná prostředí](/cs-CZ/prirucka/koncepty/stanice/): stupeň nad sandboxem, když práce potřebuje celý jednorázový stroj s hranicí jádra, ne obalený proces
-- [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/): vrstva politiky nad spodní hranicí operačního systému a místo, odkud schválení skutečně přicházejí
-- [Životní cyklus odeslání agenta](/cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani/): kam izolace zapadá do toku odeslání
-- [Režimy](/cs-CZ/prirucka/koncepty/rezimy/): jak režim zužuje plochu nástrojů a politiku příkazů
-- [Backendy sandboxu](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/): backendy a jejich konfigurace
+- **Omezení argumentů:** pravidla mohou odpovídat cestám (`repos/**`, `!**/.env`), gitovým referencím (`['**', '!main']`), hostitelům (`*.internal`), předponám příkazů, přesným nástrojům nebo počtům smazání. Omezená pravidla mají přednost před neomezenými ve stejném rozsahu.
+- **Třídy řídicí roviny:** nástroje, které mění samotný Control Center, vyžadují člověka, který za během stojí; schválit je může jen tato osoba (nebo správce); a `controlPlaneDelete` / `automationChange` nelze nikdy nastavit na **Povolit**.
+- **Trvalá schválení (`Approve for 8 hours`):** zapisují úzká pravidla s rozsahem a platností (např. `feature/**` v jednom prostoru). Přeskakují výzvy, nikdy nezakazují.
+- **Volič autonomie:** profil pro dvojici (prostor, agent) (`Propose only`, `Act with approval`, `Act freely`) vrstvený stejným enginem.
 
 ## Související návody
 
-- [Nastavte politiky sandboxu](/cs-CZ/prirucka/navody/politiky-sandboxu/): ověřte, zda jsou běhy v sandboxu, a zkontrolujte udělená oprávnění ke spustitelným souborům
-- [Diagnostikujte agenta](/cs-CZ/prirucka/navody/diagnostika-agenta/): co kontroly diagnostiky pokrývají
+- [Guardraily a zásady sandboxu](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)
+- [Oprávnění, role a SSO](/cs-CZ/prirucka/koncepty/autorizace/)
+
+## Související koncepty
+
+- [Stanice (jednorázové stroje)](/cs-CZ/prirucka/koncepty/stanice/)
+- [Reference k sandboxům, SSO a chatovým mostům](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/)

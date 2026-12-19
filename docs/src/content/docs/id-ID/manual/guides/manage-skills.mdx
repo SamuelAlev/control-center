@@ -1,101 +1,65 @@
 ---
-title: Instal dan kelola skill
-description: Pasang dan perbarui skill ruang kerja melalui gerbang pemindaian, lalu bandingkan revisi tersimpan dengan evaluasi skill yang beranggaran.
+title: Skill dan memori ruang kerja
+description: Pasang, pindai, dan evaluasi skill agen yang dapat digunakan ulang, serta tinjau atau koreksi fakta, kebijakan, dan usulan perbaikan yang diingat agen.
 slug: id-ID/panduan-pengguna/panduan-praktis/kelola-skill
-sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
+sourceHash: 64322514a0de65664948bcf949ba63662711c567
 ---
 
-Skill berada di **Pengaturan → Ruang kerja → Skill**, dalam dua tab: **Terpasang** (skill ruang kerja ini, termasuk editor **Skill baru**) dan **Sumber** (repositori GitHub tempat memasang). Skill yang Anda pasang hanya milik ruang kerja ini.
+**Skill** memberi agen instruksi yang dapat digunakan ulang untuk tugas khusus. **Memori** menyimpan apa yang dipelajari agen tentang ruang kerja Anda sebagai fakta yang dapat dicari, kebijakan aktif, dan catatan kerja.
 
-Repositori sumber tidak tepercaya: nama, deskripsi, dan jumlah bintangnya ditulis oleh siapa pun yang memilikinya. Setiap pemasangan dan setiap penyimpanan melewati pemindaian antivirus sebelum apa pun mencapai disk atau prompt agen. Pemindaian yang lulus hanyalah pemeriksaan penerimaan, bukan bukti bahwa sebuah skill aman atau berguna. Lihat [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/#skill).
+## Pasang dan kelola skill
 
-## Tambahkan repositori skill
+Buka **Pengaturan → Ruang kerja → Skill** (**Terpasang** mencakup **Skill baru**; **Sumber** mencantumkan repositori GitHub). Skill bersifat terbatas ruang kerja, dan setiap pemasangan atau penyimpanan melewati pemindaian rantai pasokan terlebih dahulu (**Lulus**, **Peringatan**, atau **Dikarantina**; pemasangan yang dikarantina memerlukan centang override eksplisit; pemindaian yang lulus hanya pemeriksaan kelayakan, bukan jaminan).
 
-1. Buka **Pengaturan → Ruang kerja → Skill** dan beralihlah ke tab **Sumber**.
-2. Tekan **Tambah repositori**.
-3. Tempelkan URL repositori GitHub, misalnya `https://github.com/anthropics/skills`,
-   lalu konfirmasi.
+1. Pada **Sumber**, klik **Tambah repositori** dan tempel URL GitHub (mis. `https://github.com/anthropics/skills`). Skill berupa folder yang berisi `SKILL.md`.
+2. Klik kartu skill untuk meninjau README-nya, **Putusan pemindaian**, dan jumlah file, lalu klik **Pasang** (menyematkan commit di `skills-lock.json`).
+3. Klik **Perbarui** saat **Pembaruan tersedia** muncul (pembaruan yang dikarantina ditolak; pin Anda saat ini tetap).
+4. **Panggil** dari composer mana pun dengan `/skill:<name>` (skill ruang kerja atau agen) atau `/skill:<repo>:<name>` (skill terbatas repositori).
+5. **Copot** akan menghapus skill dan pin lock-nya. Menghapus repositori sumber tetap menyimpan skill yang sudah terpasang.
 
-Skill sebuah repositori adalah direktori yang berisi `SKILL.md`. Jika repositori tidak menampilkan skill, tidak ada direktori di dalamnya yang sesuai dengan konvensi itu.
-
-## Pasang skill
-
-1. Pilih repositori di rel, lalu klik kartu sebuah skill. Tampilan detail menunjukkan README-nya, **Putusan pemindaian** (**Lulus**, **Peringatan**, atau **Dikarantina**) beserta kapabilitas dan temuan di baliknya, serta jumlah file yang ditulisnya.
-2. Tekan **Pasang**.
-3. Untuk skill **Dikarantina**, tombol pasang tetap nonaktif sampai Anda mencentang **Saya paham risikonya — instal saja**. Penimpaan itu dicatat.
-
-Pratinjau memindai file yang tepat akan ditulis oleh pemasangan, sehingga putusan yang Anda lihat adalah putusan yang didapat pemasangan. Pemasangan menyematkan skill ke commit asalnya di `skills-lock.json`. Kartu yang bertanda **Nama sudah digunakan** berarti skill lain yang berbeda sudah memiliki nama itu secara lokal; copot pemasangan yang itu terlebih dahulu.
-
-## Perbarui skill dari waktu ke waktu
-
-Kartu menampilkan **Pembaruan tersedia** saat repositori sudah bergerak melewati commit yang Anda sematkan. Buka tampilan detail dan tekan **Perbarui**. Pembaruan melewati pemindaian yang sama; versi baru yang dikarantina akan ditolak dan versi yang Anda miliki tetap bertahan.
+:::note[Skill terbatas repositori]
+Repositori dapat menyertakan skill di `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/`, atau `skills/`. Agen otomatis memuat skill repositori aktif setelah lulus pemindaian yang sama (skill repositori yang dikarantina ditahan tanpa override).
+:::
 
 ## Evaluasi skill
 
-1. Buka **Pengaturan → Ruang kerja → Skill**, pilih skill yang terpasang, dan
-   simpan setiap perubahan. Di **Evaluasi skill**, periksa hash paketnya.
-2. Pilih **Mulai evaluasi**. Pilih **Kumpulan tugas** yang sesuai dengan tujuan skill dan sebuah **Adapter**: **Harness bawaan** menggunakan penyedia yang telah dikonfigurasi dan model yang mendukung alat; **Claude CLI** menggunakan akun Claude terkelola bawaan dan pengenal model yang konkret (masuk terlebih dahulu di **Pengaturan → Server → Penyedia model → Akun Claude Code**).
-3. Pilih **Perbandingan** dari tabel di bawah.
-4. Atur **Pengulangan per tugas** (1–20) dan **Anggaran (sen AS)**. Misalnya,
-   `100` berarti US$1. Pilih **Mulai evaluasi** untuk mengotorisasi pekerjaan
-   penyedia berbayar.
-5. Ikuti kampanyenya di **Observabilitas → Kualitas**, atau kembali melalui
-   **Buka Kualitas** di panel skill.
+Sebelum mengadopsi atau memperbarui skill, ukur apakah skill itu membantu:
 
-| Perbandingan | Gunakan untuk menjawab |
+1. Buka skill yang terpasang (simpan suntingan terlebih dahulu), periksa hash paket di bawah **Evaluasi skill**, dan klik **Mulai evaluasi**.
+2. Pilih **Kumpulan tugas**, **Adapter** (**Harness bawaan** atau **Claude CLI**), mode **Perbandingan**, **Pengulangan per tugas** (`1–20`), dan **Anggaran (sen AS)**.
+3. Lacak hasil di **Observabilitas → Kualitas**. Klik **Batalkan eksekusi** untuk berhenti lebih awal atau **Salin JSON yang disamarkan** untuk mengekspor bukti.
+
+| Perbandingan | Menjawab |
 | --- | --- |
-| **Tidak ada vs tersedia** | Apakah penemuan dan penggunaan skill ini secara normal meningkatkan hasil dibandingkan tidak memilikinya? |
-| **Sebelumnya vs saat ini** | Apakah pembaruan mempertahankan atau meningkatkan perilaku dibandingkan revisi yang ditangkap sebelumnya? |
-| **Muat paksa vs tidak ada** | Dapatkah kontennya membantu saat dimuat secara eksplisit? Ini mendiagnosis masalah pemuatan; ini tidak membuktikan penemuan normal. |
-| **Komposisi** | Apakah menambahkan kandidat membantu atau berbenturan dengan skill sekitar yang dipilih? Baseline mempertahankan inventaris sekitar yang sama tanpa kandidat. |
+| **Tidak ada vs tersedia** | Apakah penemuan normal skill ini meningkatkan hasil? |
+| **Sebelumnya vs saat ini** | Apakah suntingan meningkatkan revisi yang dievaluasi sebelumnya? |
+| **Muat paksa vs tidak ada** | Apakah konten membantu saat dimuat secara eksplisit? |
+| **Komposisi** | Apakah membantu atau bertentangan bersama skill latar lainnya? |
 
-**Sebelumnya vs saat ini** memerlukan hash paket dari riwayat kampanye. Evaluasi
-sebuah revisi sebelum menggantinya jika Anda ingin memakainya sebagai baseline;
-riwayat Git sembarang tidak diimpor.
+Pada paket langganan, anggaran adalah ambang berhenti pada penggunaan setara API; penyedia dengan kunci API mencadangkan biaya per panggilan di muka. Untuk mengevaluasi suntingan mendatang secara otomatis (nonaktif secara default), admin ruang kerja memilih kampanye dasar di bawah **Konfigurasi kebijakan pembaruan** dan mengaktifkan **Evaluasi pembaruan**.
 
-Pada langganan Claude atau Codex, anggaran adalah ambang berhenti atas penggunaan setara API, bukan batas tagihan: sebuah panggilan yang sedang berjalan dapat melampauinya, lalu tidak ada panggilan lanjutan yang dimulai. Anggaran kecil dapat membuat perbandingan menjadi parsial. Penyedia dengan kunci API memesan biaya setiap panggilan di muka dan dapat menolak mulai ketika satu panggilan memerlukan lebih dari anggaran; galatnya menyebut model dan minimumnya. Pilih model yang lebih murah atau naikkan anggarannya.
+## Tinjau dan koreksi memori ruang kerja
 
-Perubahan yang belum disimpan, hash yang tidak tersedia, dan mode demo hanya-baca menonaktifkan peluncuran. Server juga memeriksa akses ruang kerja/repositori, karantina pemindaian, kebijakan tindakan, dukungan model, harga, dan isolasi eksekusi. Selesaikan pemeriksaan yang gagal alih-alih melewatinya.
+Buka **Pengaturan → Ruang kerja → Memori** (agen menulis memori; Anda yang mengurasinya):
 
-### Baca, batalkan, dan ekspor
+- **Fakta:** cari dan saring berdasarkan jenis, cakupan (ruang kerja atau repositori), **Terbaru** / **Keyakinan**, atau **Digantikan**. Klik fakta untuk **Edit** atau **Hapus**.
+- **Kebijakan:** dikelompokkan per domain. Gunakan **Nonaktifkan** / **Aktifkan** (hanya kebijakan aktif yang masuk ke prompt), atau buka salah satu untuk mengedit aturan atau perannya, atau menghapusnya.
+- **Usulan perbaikan:** tinjau usulan yang dibuat setelah tujuan yang terverifikasi atau `/refine` (fakta, kebijakan, catatan agen, atau suntingan skill). Klik **Terima** atau **Tolak** (penerimaan dapat **Dikembalikan** jika tidak berubah sejak itu). Usulan skill dan kebijakan seluruh ruang kerja memerlukan admin ruang kerja; suntingan skill memerlukan **Jalankan evaluasi** terlebih dahulu.
+- **Graf pengetahuan:** peta visual domain, topik, fakta, dan kebijakan; aktifkan atau nonaktifkan kebijakan langsung dari panel samping.
 
-Hasil parsial, usang, dan yang belum diputuskan (**Tidak ada keputusan (bukti belum cukup)**) bukan rekomendasi untuk mengadopsi revisi. Buka percobaan individual untuk melihat pemuatan skill, peristiwa alat, galat, dan bukti verifikator. **Batalkan eksekusi** menghentikan pekerjaan yang mengantre atau aktif; percobaan yang sudah selesai tetap ada dan belanja yang sudah terpakai tidak dikembalikan. **Salin JSON yang disamarkan** menyalin ekspor bukti yang dibatasi. Lihat [Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/) untuk cara membaca buktinya.
+Untuk menyunting scratchpad kerja pribadi agen, buka **Pengaturan → Ruang kerja → Agen → `<agent>` → Memori**.
 
-### Evaluasi ulang setelah pembaruan
-
-Evaluasi ulang berbayar **nonaktif secara default**. Setelah mengevaluasi revisi saat ini, admin ruang kerja memilih sebuah kampanye di bawah **Konfigurasi kebijakan pembaruan** dan mengaktifkan **Evaluasi pembaruan**. Setiap perubahan konten berikutnya kemudian memulai run dengan anggaran menggunakan pengaturan kampanye tersebut. Mematikannya menghentikan run mendatang; **Batalkan eksekusi** menghentikan satu run yang sudah dimulai.
-
-## Copot skill, hapus repositori
-
-**Copot** (di tampilan detail skill yang terpasang, atau hapus di tab Terpasang) menghapus direktori skill dan pin kuncinya sekaligus.
-
-**Menghapus repositori** dari bilah hanya menghapus katalognya: skill yang Anda pasang darinya tetap terpasang dan tetap diperbarui.
-
-## Memanggil skill
-
-Skill dipanggil di bawah namespace-nya sendiri, sehingga tidak pernah bentrok
-dengan perintah slash bawaan (`/plan`, `/goal`, `/loop`, `/compact`):
-
-- `/skill:<name>` — skill yang terinstal di ruang kerja ini, atau yang
-  dilampirkan ke agen
-- `/skill:<repo>:<name>` — skill yang disertakan repo yang di-checkout di space
-  ini
-
-## Skill bercakupan repo
-
-Repositori yang sudah di-checkout dapat menyertakan skill-nya sendiri, di `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/`, atau `skills/`. Skill itu **tidak** dipasang melalui halaman ini. Agen hanya membawa skill repo tempatnya sedang bekerja; skill itu berganti saat agen berpindah. Skill repo melewati pemindaian yang sama; skill yang dikarantina ditahan, tanpa penimpaan.
-
-Lihat [Skill dengan cakupan
-repo](/id-ID/panduan-pengguna/konsep/model-agen/#skill-dengan-cakupan-repo) dan
-[Perintah slash](/id-ID/panduan-pengguna/referensi/perintah-slash/).
+:::note[Pencarian semantik]
+Agen memanggil `search_memory` untuk memeringkat fakta berdasarkan makna. Pasang model embedding di **Pengaturan → Server → Pemeliharaan → Pencarian semantik** *sebelum* agen menulis memori (fakta sebelumnya tidak di-embed secara otomatis).
+:::
 
 ## Panduan terkait
 
-- [Chat dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/)
 - [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
-- [Kelola memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-memori/): perubahan skill yang diusulkan agen
+- [Tujuan jangka panjang](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)
+- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
 
 ## Konsep terkait
 
-- [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/)
+- [Memori dan kecerdasan kode](/id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan/)
 - [Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/)

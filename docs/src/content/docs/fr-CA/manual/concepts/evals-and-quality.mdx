@@ -1,70 +1,44 @@
 ---
 title: Évaluations et qualité
-description: Les suites d'évaluation et les campagnes de skills épinglées à des révisions, et comment interpréter leurs preuves.
+description: Comment les suites d’évaluation à tâche unique et les campagnes de compétences épinglées à une révision mesurent le comportement des agents, et comment lire leurs preuves en toute sécurité.
 slug: fr-CA/manuel/concepts/evaluations-et-qualite
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Observabilité → Qualité** contient à la fois des suites d'évaluation à tâche
-unique et des campagnes de skills appariées. Une campagne de skills mesure un
-paquet tel qu'utilisé par un modèle et un harnais donnés, pas la qualité de son
-Markdown en soi.
+**Observabilité → Qualité** suit deux types de contrôles de qualité : les **suites d’évaluation** à tâche unique et les **campagnes d’évaluation de compétences** appariées.
 
 ## Suites d'évaluation
 
-Une **suite d'évaluation** est la définition, propre à un espace de travail, d'une
-tâche à exécuter contre un agent : un prompt, un agent et un mode cibles, une
-configuration facultative, une fixture facultative accompagnée d'un SHA épinglé
-et une liste de correcteurs. Les correcteurs sont déterministes d'abord ; un juge
-à grille d'évaluation LLM couvre ce que ces vérifications ne peuvent pas
-exprimer.
-
-Cinq suites de base s'amorcent à la création d'un espace de travail. Elles couvrent les propositions d'orchestration, une révision qui détecte un bogue introduit volontairement, le mode plan qui reste en lecture seule, le mode plan qui produit un plan et un aller-retour de ticket. Les espaces de travail plus anciens ne sont pas remplis rétroactivement.
-
-L’onglet Qualité liste chaque suite avec ses exécutions récentes. Le serveur ne peut pas exécuter une suite : **Exécuter** se termine par « Impossible d’exécuter la suite ».
+Un test reproductible pour un agent est **une suite d’évaluation** : elle définit l’invite, l’agent et le mode cibles, une fixture facultative à un SHA épinglé, et des évaluateurs (contrôles déterministes d’abord, juge à rubrique LLM pour le reste). Les nouveaux espaces de travail reçoivent cinq suites de départ couvrant les propositions d’orchestration, les revues de détection de bogues, le mode plan en lecture seule, la sortie de plan et les allers-retours de tickets. *(Remarque : le serveur ne peut pas encore exécuter les suites directement — cliquer sur **Exécuter** affiche `"Couldn't run the suite"`.)*
 
 ## Campagnes de skills
 
-Une campagne compare deux bras sous la même tâche et la même configuration
-d'exécution. Le candidat est absent, normalement disponible, chargé
-explicitement, ou comparé à une révision antérieure ou à un inventaire fixe de
-skills ambiants. Ces options répondent à des questions différentes ; le
-chargement forcé est un diagnostic, pas une note de découverte normale. Le
-[guide des skills](/fr-CA/manuel/guides/gerer-skills/#évaluer-un-skill) explique
-comment choisir une comparaison et autoriser une exécution budgétée.
+Une **campagne de compétences** mesure si un paquet de compétences aide réellement un modèle et un harnais précis sur un corpus de tâches, épinglée au **hachage du paquet entier** (`SKILL.md`, scripts, références, ressources) plus le corpus, l’adaptateur, le fournisseur et le modèle. Modifier un fichier de la compétence invalide les preuves antérieures.
 
-Les preuves appartiennent à une **empreinte du paquet entier** exacte : `SKILL.md`, métadonnées, scripts, références et ressources. Le serveur épingle aussi le corpus, l’adaptateur, le fournisseur et le modèle. Modifier une référence invalide les preuves actuelles même si `SKILL.md` est inchangé. Un alias de modèle consigne ce qui a été demandé, pas des poids immuables du fournisseur.
-
-Chaque tentative reçoit un contexte, un état de foyer et de fixture neufs. Les bras appariés utilisent la même politique et les mêmes conditions de tâche, hormis l'intervention de skill déclarée. L'absence de cible signifie que les métadonnées et les fichiers du candidat sont indisponibles, pas que toutes les instructions d'arrière-plan ou tous les skills ont été retirés.
-
-La progression survit aux reconnexions ; l’annulation conserve les résultats partiels, et un redémarrage marque le travail inachevé comme interrompu plutôt que de répéter silencieusement des appels facturés.
+- **Bras appariés :** compare le candidat *absent*, *disponible*, *chargement forcé* (diagnostic seulement), *précédent contre actuel* ou *composition* à une référence identique, avec un contexte, un répertoire personnel et une fixture neufs pour chaque tentative.
+- **Neuf corpus fournis :** tâches pilotes locales couvrant l’utilité, l’aiguillage, la sécurité, le transfert et la composition (et non un benchmark public).
+- **Progression et reprise :** survit aux reconnexions ; l’annulation conserve les résultats partiels ; les redémarrages du serveur marquent les travaux inachevés comme *interrompus* plutôt que de redépenser silencieusement des crédits.
 
 ## Lire les preuves avec prudence
 
-- **Les résultats décident de l’exactitude.** Des vérificateurs indépendants contrôlent les artefacts et le comportement qui en résulte, pas l’affirmation de l’agent qu’il a réussi.
-- **Charger et être utile sont deux choses différentes.** La lecture d’un fichier ne prouve pas que le modèle a suivi ses instructions ; l’accès non observable reste inconnu.
-- **Conservez la base de référence appariée.** Une exécution réussie du candidat seule n’établit pas un bénéfice. Comptez les skills ignorés, les tentatives échouées et leurs coûts ; ne gardez pas seulement le meilleur essai.
-- **Les répétitions ne sont pas de nouvelles tâches.** De petits échantillons, une couverture manquante, une dérive d’identité et des dépenses inconnues ne peuvent justifier l’adoption d’une révision. Une campagne terminée peut rester non concluante ; l’absence de gain démontré n’est pas une preuve d’équivalence ni de régression.
-- **Examinez les régressions individuelles.** Les gains agrégés ne doivent pas masquer une tâche compromise ni un effet secondaire non autorisé. Une analyse de sécurité, la sûreté à l’exécution et l’utilité constituent des preuves distinctes.
-- **Ne regroupez pas des résultats incompatibles.** Un autre modèle, harnais, politique, fixture ou combinaison de skills est une autre configuration.
+- **Les résultats l’emportent sur les affirmations :** des vérificateurs indépendants contrôlent les artefacts produits et le comportement, et non l’auto-évaluation de l’agent.
+- **Chargement ≠ utilité :** lire un fichier de compétence ne prouve pas que le modèle l’a suivi.
+- **Répétitions ≠ nouvelles tâches :** de petits échantillons, des exécutions partielles ou des dépenses inconnues produisent *Aucune décision (preuves insuffisantes)* — ne traitez jamais des résultats non concluants comme une preuve de sécurité ou d’amélioration.
+- **Examinez les régressions individuelles :** les gains agrégés peuvent masquer des tâches compromises ou des effets secondaires. Les analyses de sécurité, la sûreté à l’exécution et l’utilité sont trois contrôles distincts.
+- **Ne regroupez jamais des configurations incompatibles :** les résultats ne valent que pour le modèle, le harnais, la politique, la fixture et l’ensemble de compétences exacts testés.
 
-Les corpus de tâches livrés sont neuf pilotes rédigés localement, qui couvrent l’utilité, le routage et la sûreté pour quelques familles de skills, ainsi que le transfert et la composition sur données réservées. Choisissez celui qui correspond à l’objectif du skill. Ce ne sont pas un benchmark public, ni une preuve qu’un skill installé est utile.
+## Confinement et limites
 
-## Limites d'exécution et de preuves
+- Pris en charge sur le **harnais intégré** et **Claude CLI** (ni sur les travailleurs de flotte ni sous Windows).
+- Chaque tentative s’exécute dans un invité confiné, sans réseau et sans accès hors de sa fixture ; sans confinement, l’exécution est refusée (macOS n’impose pas de quota de mémoire strict ; Linux exige bubblewrap).
+- Les exports de preuves sont caviardés et plafonnés (`256 KiB` par tentative, `16 MiB` par export). Les contrôles de sécurité synthétiques ne contournent pas la mise en quarantaine et ne certifient pas une compétence comme sûre.
 
-- Les adaptateurs **harnais intégré** et **Claude CLI** sont pris en charge. Les workers de flotte et Windows ne le sont pas.
-- Chaque tentative s’exécute dans un invité confiné, sans réseau et sans accès hors de sa fixture ; les identifiants des fournisseurs restent sur le serveur. Un hôte sans confinement refuse de s’exécuter plutôt que de se replier sur un shell d’hôte. macOS **n’impose pas de quota de mémoire strict** ; Linux exige bubblewrap.
-- Claude CLI s’exécute avec ses propres outils et ses skills ambiants désactivés, et n’atteint l’invité que par le pont de Control Center. Une version de CLI ou une surface d’outils modifiée invalide la tentative.
-- Les preuves d’une tentative sont expurgées et plafonnées à 256 Kio ; un export est plafonné à 16 Mio et n’est pas une rediffusion complète des sources privées.
-- Les contrôles de sûreté synthétiques ne prouvent pas une résistance à une exfiltration réelle, ne lèvent pas une quarantaine et ne certifient pas qu’un skill est sûr.
+## Guides connexes
+
+- [Compétences et mémoire de l’espace de travail](/fr-CA/manuel/guides/gerer-skills/)
+- [Coûts, observabilité et diagnostics](/fr-CA/manuel/guides/gerer-couts/)
 
 ## Concepts connexes
 
-- [Le modèle d'agent](/fr-CA/manuel/concepts/modele-agent/) : la configuration
-  qu'épingle une suite
-- [Bac à sable et sécurité](/fr-CA/manuel/concepts/bac-a-sable-et-securite/) : le confinement et
-  les limites d'autorité
-- [Garde-fous](/fr-CA/manuel/concepts/garde-fous/) : le réglage d'autonomie
-- [Gérer les coûts et les budgets](/fr-CA/manuel/guides/gerer-couts/) : les
-  dépenses consignées en parallèle d'une exécution
-- [Lire l’observabilité](/fr-CA/manuel/guides/observabilite/) : où se trouve l’onglet **Qualité**
+- [Comment fonctionnent les agents](/fr-CA/manuel/concepts/modele-agent/)
+- [Bacs à sable et garde-fous](/fr-CA/manuel/concepts/bac-a-sable-et-securite/)

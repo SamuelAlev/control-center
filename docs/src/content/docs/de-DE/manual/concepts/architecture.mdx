@@ -1,41 +1,50 @@
 ---
-title: "Architektur"
-description: Wie Control Center aufgebaut ist, wo deine Daten und Zugangsdaten liegen und was den Server verlässt.
-dateModified: 2026-09-19
+title: Architektur und Bereitstellung
+description: Ein kopfloser Server treibt schlanke Desktop-, Web- und Telefon-Clients an — wo deine Daten liegen, was den Host verlässt und wie du bereitstellen kannst.
 slug: de-DE/handbuch/konzepte/architektur
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Ein Server, schlanke Clients
+Control Center besteht aus einem kopflosen Server (**`cc_server`**) und schlanken Clients, die seinen Zustand anzeigen und Aktionen weiterleiten. Schließt du alle Clients, laufen Agenten, Pipelines und Zeitpläne weiter.
 
-Control Center ist ein Server ohne Oberfläche, `cc_server`, und Clients, die ihn darstellen. Der Server hält jede Datenbank, betreibt jeden Agenten, jede Pipeline und jeden Zeitplan und macht jeden Aufruf an GitHub, Linear, Google und die Modellanbieter. Die Desktop-App, die Web-App und das Telefon zeigen nur den Zustand des Servers an und leiten weiter, was du tust. Schließt du alle Clients, läuft die Arbeit weiter; öffnest du einen anderen, siehst du denselben Zustand. [Bereitstellung und Clients](/de-DE/handbuch/konzepte/bereitstellung/) beschreibt die Wege, ihn zu betreiben.
+## Wo deine Daten und Zugangsdaten liegen
 
-## Deine Daten
+- **Serverweite Datenbank (`global.db`):** Personen, gekoppelte Geräte und die Liste der Arbeitsbereiche.
+- **Datenbanken pro Arbeitsbereich (`<id>/workspace.db`):** Agenten, Repositories, Bereiche, Tickets, Dokumente, Gedächtnis, Pipelines, Logs und Berechtigungen. Sie werden als Einheit gesichert, exportiert oder gelöscht.
+- **Auf dem Server gehaltene Zugangsdaten:** deine GitHub-, GitLab-, Bitbucket-, Linear-, Google- und Modellanbieter-Zugangsdaten bleiben auf dem Server (Clients speichern nur ihre eigenen Geräte-Kopplungsdaten).
+- **Kein impliziter Arbeitsbereich:** jede Anfrage nennt ihre `workspace_id` und prüft die Mitgliedschaft sofort.
 
-Der Server hält eine kleine serverweite Datenbank (Personen, gekoppelte Geräte, die Liste der Arbeitsbereiche) und eine Datenbank je [Arbeitsbereich](/de-DE/handbuch/konzepte/arbeitsbereiche/) in einem eigenen Ordner, zusammen mit den Worktrees und Dateien dieses Arbeitsbereichs. So wird ein Arbeitsbereich als Einheit gesichert, exportiert oder gelöscht.
+## Desktop, Web und Telefon
 
-Keine Sitzung hat einen „aktuellen Arbeitsbereich“: Jede Anfrage nennt den Arbeitsbereich, für den sie bestimmt ist, und der Server prüft deine Mitgliedschaft und Rolle darin bei jeder einzelnen. Zwei Personen oder zwei deiner eigenen Geräte können auf demselben Server gleichzeitig in verschiedenen Arbeitsbereichen arbeiten.
+| Client | Rolle | Hostet einen Server? |
+| --- | --- | :---: |
+| **Desktop-App** (macOS, Windows, Linux) | Vollständige App mit Betriebssystem-Benachrichtigungen, Fokus-Pille, LAN-Erkennung, In-App-Reader (macOS/Windows), Aufnahme von Kalenderterminen | Optional (**In dieser App ausführen**) |
+| **Web-App** ([app.usectrl.dev](https://app.usectrl.dev), oder selbst gehostet) | Dieselbe Oberfläche im Browser (zeichnet Besprechungen über Mikrofon sowie geteilten Tab oder Bildschirm mit Ton auf) | Nein |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), oder selbst gehostet) | Installierbare Telefon-App für Eingang, Freigaben, Chat, Tickets, PRs, Pläne und Ziele (ohne Terminals, Editoren und Rigs) | Nein |
+| **MCP-Clients** | Editoren und CLIs, die `/mcp` und `/sse` aufrufen | Nein |
+| **Flottenarbeiter** (`cc_worker`) | Zustandslose Ausführer, die Jobs leasen (nicht in einer Sandbox; gewöhnliche Agentenläufe bleiben auf `cc_server`) | Nein |
 
-Änderungen erreichen jeden verbundenen Client, sobald sie geschehen. Bearbeiten zwei Personen dasselbe Feld, gewinnt der letzte Schreibvorgang, den der Server erhält. Wer online ist und wo, wird live angezeigt, aber nie gespeichert.
+### Wege der Bereitstellung
 
-## Deine Zugangsdaten
-
-Deine Anmeldungen bei GitHub, GitLab, Bitbucket, Linear und Google werden auf dem Server unter deinem Konto gespeichert, sodass jedes Gerät, das du nutzt, sie teilt und kein anderes Mitglied sie lesen kann. Auch Schlüssel und Anmeldungen für Modellanbieter werden dort gespeichert. Ein Client speichert nur seine eigene Geräte-Zugangsdaten für jeden Server, mit dem er sich verbindet.
-
-## Agent-Läufe
-
-Agenten laufen auf dem Rechner des Servers, innerhalb der Sandbox des Betriebssystems, wo es eine gibt. Jede Unterhaltung arbeitet in ihrer eigenen Kopie der Repositorys des Arbeitsbereichs, sodass Agenten nie deinen Checkout oder den eines anderen berühren. Jede Aktion eines Agenten läuft durch die [Guardrails](/de-DE/handbuch/konzepte/schutzregeln/) des Arbeitsbereichs. Siehe [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/).
+- **Auf deinem Desktop:** wähle **In dieser App ausführen** (startet `cc_server` auf Loopback und stoppt, wenn du die App beendest).
+- **Immer verfügbarer Server:** betreibe `cc_server` auf einem Heimserver, einer VM oder einem Docker-Host, damit Arbeit rund um die Uhr läuft und Teammitglieder sie teilen (jenseits von Loopback ist `wss://` mit vertrauenswürdigem TLS erforderlich).
+- **Beides:** Desktops führen eine Serverliste unter **Einstellungen → Server → Verbindung und Status** und wechseln live, ohne neu zu starten.
 
 ## Was den Server verlässt
 
-- Aufrufe an die Forges, Tracker, Kalender und Modellanbieter, die du verbindest.
-- Anmeldungen über [Control Center Connect](/de-DE/handbuch/referenz/connect/), falls der Server es statt seiner eigenen Anbieter-Apps nutzt.
-- Verschlüsselter Verkehr über das Relay, wenn ein Telefon den Server nicht direkt erreichen kann. Das Relay kann ihn nicht lesen.
-- Downloads, die der Server für sich selbst holt: Modelle auf dem Gerät, den Code-Editor, Modellpreise, Versionshinweise und deine Nachrichten-Feeds.
-- [Nutzungsanalysen](/de-DE/handbuch/referenz/nutzungsanalysen/), nur wenn der Server-Eigentümer sie einschaltet.
+- API-Aufrufe an Code-Hosts, Tracker, Kalender und Modellanbieter, die du konfigurierst.
+- Anmeldungen über [Control Center Connect](/de-DE/handbuch/referenz/connect/) (falls statt eigener Apps aktiviert).
+- Ende-zu-Ende-verschlüsselter Relay-Verkehr, wenn ein Telefon nicht direkt verbinden kann.
+- Selbst angestoßene Downloads: lokale ML-Modelle, Assets des Code-Editors, Modellpreise, Versionshinweise und deine RSS-Newsfeeds.
+- Optionale [Nutzungsanalysen](/de-DE/handbuch/referenz/nutzungsanalysen/) (aus, sofern der Server-Eigentümer sie nicht aktiviert).
+
+## Verwandte Anleitungen
+
+- [Installation](/de-DE/handbuch/installation/)
+- [Einen Server und Flottenarbeiter selbst hosten](/de-DE/handbuch/anleitungen/headless-server-betreiben/)
+- [Telefon-App und Geräte-Kopplung](/de-DE/handbuch/anleitungen/geraet-koppeln/)
 
 ## Verwandte Konzepte
 
-- [Bereitstellung und Clients](/de-DE/handbuch/konzepte/bereitstellung/): die Clients und wo jeder Teil läuft
-- [Arbeitsbereiche und Isolation](/de-DE/handbuch/konzepte/arbeitsbereiche/): wie die Isolation durchgesetzt wird
-- [Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/): was passiert, wenn du einem Agenten schreibst
+- [Arbeitsbereiche und Multiplayer](/de-DE/handbuch/konzepte/arbeitsbereiche/)
+- [Mobil, Chat-Brücken und Fernzugriff](/de-DE/handbuch/konzepte/fernsteuerung/)

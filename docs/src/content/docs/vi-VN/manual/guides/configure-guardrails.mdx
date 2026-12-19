@@ -1,84 +1,57 @@
 ---
-title: Cấu hình rào chắn
-description: Đặt quy tắc cho phép, hỏi trước và từ chối cho hành động của agent, kiểm thử chúng bằng công cụ thăm dò Nếu như và tinh chỉnh mức tự chủ theo từng space.
+title: Rào chắn và chính sách sandbox
+description: Đặt quy tắc cho phép, hỏi trước hoặc từ chối cho hành động của agent, áp dụng mẫu chính sách, kiểm thử quy tắc và kiểm tra sandbox của hệ điều hành trên máy chủ của bạn.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Rào chắn quyết định một hành động của agent được chạy, hỏi phê duyệt trước, hay bị từ chối. Chúng được thực thi phía máy chủ tại thời điểm công cụ được gọi, chứ không bao giờ bằng một chỉ dẫn trong prompt. Viết một quy tắc cần vai trò `admin`.
+Control Center thực thi hai lớp độc lập: **rào chắn** (quy tắc cho phép, hỏi trước và từ chối, được kiểm tra phía máy chủ ở mọi lệnh gọi công cụ) và **sandbox hệ điều hành** (Seatbelt trên macOS, bubblewrap trên Linux/WSL2) được cấu hình khi máy chủ khởi động.
 
-## Đặt quyết định cho một hành động
+## Cấu hình rào chắn hành động
 
-1. Vào **Cài đặt → Không gian làm việc → Quyền của agent**
-2. Chọn một phạm vi bằng điều khiển phân đoạn: **Không gian làm việc**, **Agent** (rồi chọn
-   agent), hoặc **Space** (rồi chọn space)
-3. Trên hàng của hành động, chọn **Cho phép**, **Hỏi trước** hoặc **Từ chối**
-4. Để bỏ một quy tắc bạn đã đặt, nhấn nút đặt lại xuất hiện ở cuối hàng đó
-   (**Xóa về kế thừa**) — quyết định sẽ quay về phạm vi rộng hơn
+Yêu cầu vai trò `admin`. Mở **Cài đặt → Không gian làm việc → Quyền của agent**:
 
-Mỗi hàng hiển thị thiết lập của nó đến từ đâu: **Phạm vi này**, **Kế thừa** hoặc **Mặc định tích hợp**. **Xóa không gian, pipeline và lần chạy** và **Thay đổi pipeline, trigger và lịch** không có **Cho phép**: một người phải trả lời từng mục. Các hành động và mặc định của chúng được liệt kê trong [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/#actionclass-một-hệ-phân-loại-đóng-có-chủ-đích).
+1. Chọn một phạm vi: **Không gian làm việc**, **Agent** hoặc **Space**. Phạm vi hẹp hơn sẽ thắng (**Space > Agent > Không gian làm việc > Mẫu chế độ > Mặc định**).
+2. Đặt từng hành động thành **Cho phép**, **Hỏi trước** hoặc **Từ chối** (nhấn **Xóa về kế thừa** để gỡ một ghi đè). Các lời nhắc **Hỏi trước** không được trả lời sẽ tự động bị từ chối.
+   - *Luôn hỏi:* **Xóa không gian, pipeline và lần chạy** và **Thay đổi pipeline, trigger và lịch** không bao giờ hiển thị **Cho phép**.
+3. **Mẫu:** trong **Mẫu chính sách**, áp dụng **Nghiêm ngặt**, **Cân bằng** hoặc **Thoáng** (tất cả đều từ chối đẩy lên `main`, `master`, `release/*` và `production`). Dùng **Sao chép chính sách** / **Dán chính sách** để sao chép giữa các không gian làm việc.
+4. **Công cụ thăm dò "Nếu như?":** kiểm tra một hành động cùng lệnh tùy chọn (ví dụ `git push origin main`), agent, space và chế độ để xem chính xác quyết định và quy tắc thắng.
 
-Phạm vi hẹp hơn thắng: một quy tắc **Space** thắng một quy tắc **Agent**, quy tắc này lại thắng một quy tắc **Không gian làm việc**, nên một **Cho phép** ở cấp không gian làm việc không ghi đè một **Từ chối** được đặt cho một space. Một **Hỏi trước** mà không có ai kết nối để trả lời sẽ bị từ chối.
+### Phê duyệt thường trực và núm tự chủ
 
-Điểm kiểm tra: đặt **Push lên remote** thành **Từ chối** ở phạm vi không gian làm
-việc, rồi chạy công cụ thăm dò Nếu như bên dưới trên `git push origin main`. Kết
-quả đọc là `deny` với nguồn `workspace`.
+- **Phê duyệt thường trực (`Approve for 8 hours`):** được giới hạn theo space và mục tiêu (ví dụ các nhánh `feature/**`). Xem lại hoặc **Thu hồi** chúng dưới hàng của hành động trong **Quyền của agent → Space**. Chúng không bao giờ ghi đè một **Từ chối**.
+- **Núm tự chủ:** trong **Quản lý người tham gia** của một space, đặt từng agent thành **Mặc định** (= Hành động khi được duyệt), **Chỉ đề xuất** (từ chối các hành động cần cổng kiểm soát), **Hành động khi được duyệt** hoặc **Hành động tự do** (bỏ qua các lời nhắc mặc định; các quy tắc **Hỏi trước** rõ ràng vẫn sẽ hỏi).
 
-## Bắt đầu từ một mẫu
+*Lưu ý:* **Truy cập mạng** được kiểm tra khi lượt chạy bắt đầu — **Từ chối** sẽ tắt mạng của sandbox. Các thao tác đọc tệp của Claude Code bỏ qua hook (chỉ bị giới hạn bởi sandbox của hệ điều hành).
 
-1. Ngay trên trang đó, dưới **Mẫu chính sách**, chọn **Nghiêm ngặt**, **Cân bằng**
-   hoặc **Thoáng** rồi nhấn **Áp dụng**
-2. Điều chỉnh từng hàng trong ma trận như trên
+## Kiểm tra sandbox hệ điều hành trên máy chủ
 
-Một mẫu ghi các quy tắc không gian làm việc thông thường, thay thế thiết lập không gian làm việc của bạn cho mỗi hành động mà nó nêu tên. Mọi mẫu đều từ chối push vào `main`, `master`, `release/*` và `production`. **Sao chép chính sách** và **Dán chính sách** chuyển các quy tắc của một không gian làm việc sang không gian làm việc khác.
+Mở **Cài đặt → Máy chủ → Bảo trì → Sandbox** (hiển thị backend của máy chủ; công tắc và bộ chọn ở đó chỉ là tùy chọn cục bộ của thiết bị), hoặc kiểm tra nhật ký khởi động của máy chủ:
 
-## Xem lại và thu hồi phê duyệt có thời hạn
+- `sandbox=native`: mọi lượt chạy đều được bọc trong sandbox của hệ điều hành.
+- `sandbox=unavailable`: máy chủ không có backend sandbox (Windows, hoặc Linux không có `bubblewrap`/`socat`). Chỉ các lượt chạy do **chủ sở hữu máy chủ** chịu trách nhiệm mới khởi động; mọi người khác bị từ chối với thông báo *"Máy chủ này không có sandbox, nên chỉ chủ sở hữu của nó mới có thể chạy agent ở đây."*
+- `sandbox=off`: khởi động với `--sandbox off` (`CC_SERVER_SANDBOX=off`). Mọi lượt chạy của thành viên đều bắt đầu không bị giới hạn trên máy chủ.
 
-Trả lời thẻ phê duyệt bằng **Phê duyệt trong 8 giờ** sẽ ghi một phê duyệt có thời hạn: một quy tắc cho phép cùng loại hành động đi qua mà không hỏi cho đến khi nó kết thúc.
+:::caution[Linux và WSL2]
+Khi bubblewrap đã được cài và sandbox đang bật, việc điều phối native hiện thất bại theo kiểu đóng (fail closed), kể cả với chủ sở hữu. Xem [Tài liệu tham chiếu về sandbox, SSO và cầu nối chat](/vi-VN/so-tay/tham-chieu/backend-sandbox/#backend-sandbox).
+:::
 
-1. Vào **Cài đặt → Không gian làm việc → Quyền của agent** và chọn phạm vi. Phê duyệt được ghi cho space mà câu hỏi xuất phát từ đó, nên chọn **Space** rồi chọn space đó
-2. Dưới hàng của hành động, đọc mục đó: nó cho phép gì (ví dụ, push tới các nhánh khớp `feature/**`), ai đã cấp và khi nào nó kết thúc
-3. Để kết thúc ngay, trỏ tới mục đó và nhấn **Thu hồi**. Agent sẽ hỏi lại từ hành động tiếp theo của nó
+## Cấp quyền thực thi (macOS)
 
-Phê duyệt có thời hạn không bao giờ ghi đè **Từ chối**: nếu bạn đặt một hành động thành **Từ chối** trong khi một phê duyệt như vậy đang chạy, mục của nó hiển thị **không có hiệu lực khi bị từ chối** cho đến khi nó kết thúc hoặc bạn thu hồi nó.
+Trên macOS, chạy các tệp nhị phân từ thư mục home ngoài toolchain và worktree sẽ hiện một lời nhắc và lưu **Cho phép** hoặc **Bị chặn** cho không gian làm việc. Xem lại hoặc **Thu hồi** các quyết định trong **Cài đặt → Máy chủ → Sandbox → Cấp quyền thực thi** (quản trị viên có thể thu hồi).
 
-## Kiểm thử một quy tắc bằng công cụ thăm dò Nếu như
+## Xử lý sự cố
 
-1. Trên cùng trang đó, cuộn tới **Nếu như?**
-2. Chọn một **Hành động**
-3. Tùy chọn điền **Lệnh (tùy chọn)** (ví dụ `git push origin main`),
-   **Agent (tùy chọn)**, **Không gian (tùy chọn)** và **Chế độ**
-4. Đọc kết quả: quyết định, lý do và **Nguồn:**
-
-Trình thăm dò chạy cùng bộ phân giải mà các agent chạy, nên câu trả lời là chính xác. Chọn một chế độ chỉ đọc để thấy lớp **Preset chế độ**, mà ma trận không hiển thị.
-
-## Đặt nút tự chủ của một space
-
-1. Mở space
-2. Mở **Quản lý người tham gia** từ tiêu đề của space
-3. Dưới **Tự chủ** trên hàng của agent, chọn **Mặc định**, **Chỉ đề xuất**,
-   **Hành động khi được duyệt** hoặc **Hành động tự do**
-
-**Chỉ đề xuất** từ chối mọi hành động bị kiểm soát, và agent đề xuất nó trong một tin nhắn thay thế. **Hành động tự do** chỉ bỏ qua các câu hỏi mà không quy tắc nào yêu cầu; một quy tắc **Hỏi trước** vẫn hỏi. **Mặc định** hoạt động như **Hành động khi được duyệt**.
-
-## Biết nơi rào chắn không vươn tới
-
-- **Việc đọc của Claude Code** không bao giờ đi qua rào chắn. Các lệnh shell, ghi tệp
-  và lời gọi web của nó thì có, còn các push của nó đi qua cổng push giống như của mọi agent.
-- **Động từ đầu ra của chính một chế độ** (`submit_plan`, `propose_orchestration`)
-  không bị **Chỉ đề xuất** chặn, nên chế độ vẫn có thể bàn giao.
-- **Không có sandbox**, các quy tắc này là toàn bộ cơ chế thực thi, không phải lớp thứ hai.
-  Kiểm tra bạn đang ở trường hợp nào bằng
-  [Cấu hình chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/#kiểm-tra-xem-các-lượt-chạy-agent-của-bạn-có-được-sandbox-không).
+- **Đẩy bị từ chối bất ngờ:** `Control Center policy: …` nghĩa là một quy tắc đã từ chối hoặc hết thời gian chờ; `… is not linked to this workspace` nghĩa là đích chưa được liên kết; thiếu thông tin xác thực để đẩy mã nghĩa là hãy đăng nhập GitHub, cài GitHub App, hoặc kiểm tra quyền ghi của thành viên.
+- **Lượt chạy bị từ chối với "no sandbox":** trên Linux, hãy cài `bubblewrap socat` (xem lưu ý ở trên); trên Windows, hoặc để cho phép mọi thành viên chạy không bị giới hạn, chỉ chủ sở hữu máy chủ mới có thể truyền `--sandbox off`.
 
 ## Hướng dẫn liên quan
 
-- [Cấu hình chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/)
-- [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
-- [Quản lý adapter và mô hình](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/)
+- [Tạo và cấu hình agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
+- [Chi phí, khả năng quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
+- [Tự lưu trữ máy chủ và worker fleet](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)
 
 ## Khái niệm liên quan
 
-- [Rào chắn — một chính sách cho mọi hành động biến đổi](/vi-VN/so-tay/khai-niem/rao-chan/)
-- [Chế độ](/vi-VN/so-tay/khai-niem/che-do/)
-- [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)
+- [Sandbox và rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)
+- [Sandbox, SSO và tham chiếu cầu nối chat](/vi-VN/so-tay/tham-chieu/backend-sandbox/)

@@ -1,207 +1,69 @@
 ---
-title: Connect 서버 실행
-description: cc-connect Docker 이미지로 자체 Control Center Connect를 실행하거나 cc_server 안에 마운트해, 서버들이 직접 등록한 프로바이더 앱으로 사람들을 로그인시키도록 합니다.
+title: Control Center Connect 호스팅
+description: Docker로 또는 cc_server 안에 마운트해 선택적 Connect 로그인 서비스를 직접 호스팅하고, 여러 서버가 프로바이더 앱을 공유하도록 하세요.
 slug: ko-KR/매뉴얼/사용-가이드/connect-서버-실행
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect는 자체 앱을 등록하지 않은 서버를 위해 프로바이더 로그인(GitHub, Google Calendar, Linear, Slack)을 실행합니다. 여러 서버가 직접 보유한 앱 한 벌을 함께 써야 할 때 자체 Connect를 실행하세요. Connect가 볼 수 있는 것과 볼 수 없는 것은 [Connect 레퍼런스](/ko-KR/매뉴얼/레퍼런스/connect/)에 나와 있습니다.
+**Control Center Connect**는 자체 앱을 등록하지 않은 서버를 위해 프로바이더 로그인(GitHub, Google Calendar, Linear, Slack)을 처리합니다. 여러 서버가 OAuth 앱 한 벌을 공유해야 한다면 자체 Connect 인스턴스를 실행하세요. (서버가 하나라면 **설정 → 서버 → 싱글 사인온 → 프로바이더 앱**이 더 간단합니다.)
 
-:::note[필요하지 않을 수도 있습니다]
-서버 하나가 대신 자체 앱을 등록할 수도 있습니다. **설정 → 서버 → 싱글 사인온 → 프로바이더 앱**에서 하며, **내 GitHub 앱 만들기**는 한 단계로 GitHub를 설정합니다.
-:::
+모든 환경 변수와 보안 이벤트는 [Control Center Connect 레퍼런스](/ko-KR/매뉴얼/레퍼런스/connect/)에 있습니다.
 
-## 사전 요구 사항
+## Docker에서 Connect 설정하기
 
-- TLS를 종료하는 프록시 뒤에 있는, `https://connect.example.com` 같은 Connect용
-  공개 **HTTPS** 주소. 일반 `http`는 루프백에서만 허용됩니다
-- Docker, 또는 추가 환경 변수를 넣어 재시작할 수 있는 `cc_server`
-- 제공하려는 각 프로바이더에 앱을 등록할 권한
-- 이를 사용할 서버들과 그 소유자. 각 서버에는 Connect의 허용 목록에 추가할 설치
-  ID가 있습니다
+1. **영구 HTTPS URL을 고르세요**(`CONNECT_PUBLIC_URL`, 예: `https://connect.example.com`). 프로바이더 리디렉션, 봉인된 자격 증명, 설치 ID는 모두 이 URL에 묶입니다.
+2. 원하는 **프로바이더 앱을 등록하세요**(`<base>` = `CONNECT_PUBLIC_URL`):
+   - **GitHub 앱:** 콜백 `<base>/oauth/github/callback`, 설정 `<base>/oauth/github/setup`(**업데이트 시 리디렉션** 켜기, **설치 중 사용자 권한 요청** 끄기, **사용자 권한 토큰 만료** 켜기). 권한: 메타데이터/체크/Actions/커밋 상태/조직 멤버(읽기), 콘텐츠/PR/이슈(읽기 및 쓰기).
+   - **Google:** 리디렉션 `<base>/oauth/google/callback`을 가진 웹 앱 OAuth 클라이언트와 사용 설정된 Google Calendar API.
+   - **Linear:** 콜백 `<base>/oauth/linear/callback`과 `<base>/oauth/linear_app/callback`을 가진 OAuth 앱(클라이언트 ID만).
+   - **Slack:** 리디렉션 `<base>/oauth/slack_oidc/callback`과 `<base>/oauth/slack/callback`, 이벤트 `<base>/v1/hooks/slack/events`, 슬래시 명령 `<base>/v1/hooks/slack/commands`, 토큰 순환 켜기.
+3. **설치 ID 수집:** 각 `cc_server`에서 **설정 → 서버 → 싱글 사인온** 아래의 **사용자 지정 Connect 서버 사용**을 고르거나(또는 `cc_server connect enable --url <base> && cc_server connect status`를 실행한 뒤), 그 **설치 ID**를 복사하세요.
+4. **봉인 키를 생성하세요**(잃어버리면 모든 사용자가 로그아웃됩니다):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **컨테이너를 시작하세요**(운영 환경에서는 버전 태그를 고정하고, 프록시 뒤에서는 `CONNECT_TRUST_PROXY`를 설정하고 `Origin`과 `Sec-Fetch-Site`를 그대로 전달하세요. 준비 상태 확인 경로는 `/readyz`입니다):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## 1단계: 주소 정하기
+각 서버의 Connect 카드에서 **테스트**로 확인하세요(`cc_server connect status`에 `Health ok`가 표시되어야 합니다). 게시된 AI 리뷰 이상으로 봇의 리뷰 쓰기를 허용하려면 설치 ID를 `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`에 추가하세요.
 
-지금 URL을 정하고 계속 유지하세요. 프로바이더 리디렉션, 봉인된 자격 증명, 각 서버의 설치 ID는 모두 `CONNECT_PUBLIC_URL`에 묶여 있습니다. 나중에 바꾸면 리디렉션을 다시 등록하고 모두가 다시 로그인해야 합니다.
+## `cc_server` 안에 Connect 마운트하기
 
-## 2단계: 프로바이더 앱 등록
+`CONNECT_*` 변수와 `CC_SERVER_CONNECT_HOST=on`을 서버의 `.env` 파일에 넣고(셸 환경에 export하지 마세요) 다시 시작하세요. Connect는 `<server>/connect`에서 제공됩니다(`CONNECT_ALLOWED_INSTALLS`가 필요하며, 호스팅하는 서버 자신도 포함해야 합니다. 데모 모드에서는 절대 마운트하지 않습니다).
 
-제공하려는 프로바이더만 등록하세요. 변수가 불완전한 프로바이더는 제외되며, 서버에는 사용할 수 없는 것으로 보입니다. 아래의 `<base>`는 `CONNECT_PUBLIC_URL`입니다.
+## Connect 운영하기
 
-| 프로바이더     | 등록할 것                                                                                                                                                                                                                                                          | 보관할 것                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **GitHub App** | 콜백 URL `<base>/oauth/github/callback`. 설정 URL `<base>/oauth/github/setup`에 **Redirect on update**를 켭니다. **Request user authorization (OAuth) during installation**은 꺼 둡니다. 켜면 GitHub가 설정 URL을 무시합니다. **Expire user authorization tokens**는 켜 둡니다 | 앱 ID, 슬러그, 클라이언트 ID, 클라이언트 시크릿, 비공개 키 |
-| **Google**     | 리디렉션 URI `<base>/oauth/google/callback`을 가진 **웹 애플리케이션** 유형의 OAuth 클라이언트. Google Calendar API를 사용 설정합니다                                                                                                                              | 클라이언트 ID, 클라이언트 시크릿                 |
-| **Linear**     | 콜백 URL `<base>/oauth/linear/callback`과 `<base>/oauth/linear_app/callback`을 가진 OAuth 애플리케이션                                                                                                                                                              | 클라이언트 ID만                                  |
-| **Slack**      | 리디렉션 URL `<base>/oauth/slack_oidc/callback`과 `<base>/oauth/slack/callback`. Event Subscriptions는 `<base>/v1/hooks/slack/events`(`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). 슬래시 명령은 `<base>/v1/hooks/slack/commands`. 토큰 회전을 켭니다 | 앱 ID, 클라이언트 ID, 클라이언트 시크릿, 서명 시크릿 |
-
-GitHub App에는 다음 저장소 권한을 부여합니다. **Metadata** 읽기, **Contents** 읽기 및 쓰기, **풀 리퀘스트** 읽기 및 쓰기, **Issues** 읽기 및 쓰기, **검사**, **작업**, **Commit statuses** 읽기입니다. 팀 리뷰 요청을 위해 조직 **Members** 읽기를 추가합니다. 웹훅은 꺼 두어도 됩니다. 서버가 폴링합니다. App 설정에서 비공개 키를 생성하고, 봉인 키와 마찬가지로 그 파일을 시크릿으로 보관하세요.
-
-Connect의 모든 서버는 App의 봇을 공유하며, Connect는 게시된 AI 리뷰(승인 포함)와 리뷰 댓글을 모든 서버를 대신해 이 봇 이름으로 올립니다([공유 봇](/ko-KR/매뉴얼/레퍼런스/connect/#공유-봇)). 봇 이름으로 하는 그 밖의 리뷰 작성에는 서버의 설치 ID를 `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`에 넣어야 합니다.
-
-## 3단계: 설치 ID 모으기
-
-Connect는 허용 목록에 있는 서버에만 응답합니다. 각 서버에서 내 Connect를 가리키게
-한 뒤 설치 ID를 읽습니다.
-
-1. **설정 → 서버 → 싱글 사인온**으로 이동해 **Control Center Connect** 카드를 열고
-   **사용자 지정 Connect 서버 사용**을 고릅니다
-2. URL을 입력하고 저장합니다. 카드에 서버의 **설치 ID**가 표시됩니다
-
-서버 호스트의 터미널에서는 다음과 같이 합니다.
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status`는 설치 ID를 출력합니다. 5단계를 마칠 때까지는 `install_blocked`가 표시되며, 이는 예상된 동작입니다. 서버는 Connect 주소마다 서로 다른 설치 ID를 가집니다.
-
-## 4단계: 봉인 키 만들기
-
-Connect는 돌려주는 모든 자격 증명을 봉인 키로 암호화합니다. 키를 하나 만들어 시크릿
-파일로 보관하세요.
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-봉인 키를 잃으면 모두가 로그아웃됩니다. 봉인 키 없이는 어떤 봉인도 열 수 없습니다.
-
-## 5단계: 컨테이너 시작
-
-모든 릴리스는 빌드 출처 증명과 함께 `ghcr.io/samuelalev/cc-connect`를 게시합니다.
-프로덕션에서는 버전 태그를 고정하세요.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-리버스 프록시가 포트 `8790`을 가리키도록 하고, `CONNECT_TRUST_PROXY`를 Connect 앞에 있는 프록시 수로 설정하세요. 프록시는 `Origin`과 `Sec-Fetch-Site`를 변경하지 않고 그대로 전달해야 합니다. 오케스트레이터의 준비 상태 점검은 `/readyz`를 가리키도록 하세요. 모든 변수는 [구성 레퍼런스](/ko-KR/매뉴얼/레퍼런스/connect/#connect-서버-구성)에 있습니다.
-
-구성이 열려 있거나, 안전하지 않거나, 반쯤 완성되어 있으면 Connect는 시작을 거부하고(종료 코드 `78`) 어떤 변수가 잘못되었는지 출력합니다.
-
-확인 지점: 각 서버에서 Connect 카드의 **테스트**를 누르면 "Connect가 작동 중입니다."가 표시되고, **각 로그인이 실행되는 곳**에는 등록한 모든 프로바이더에 대해 **연결**이 표시됩니다. `cc_server connect status`는 `Health      ok`와 같은 레인을 출력합니다.
-
-## cc_server 안에 Connect 마운트하기
-
-별도의 컨테이너 대신 서버가 Connect를 직접 호스팅할 수 있습니다.
-
-1. 5단계처럼 `CONNECT_*` 변수를 서버의 `.env` 파일에 넣습니다.
-   Connect 시크릿이 서버의 환경에 export되어 있으면 서버는 시작을 거부합니다.
-2. `CC_SERVER_CONNECT_HOST=on`을 추가합니다
-3. 서버를 재시작합니다. 로그에 `embedded Connect at <url>`이 출력됩니다
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-그러면 Connect는 `<server>/connect`에서 제공됩니다.
-
-- `CONNECT_PUBLIC_URL`의 기본값은 서버 공개 URL의 오리진에 `/connect`를 붙인 것입니다.
-  프록시 뒤에서는 명시적으로 설정하세요. 경로는 정확히 `/connect`여야 하며, 루프백이
-  아니라면 HTTPS여야 합니다
-- 호스팅하는 서버 자신을 포함해 `CONNECT_ALLOWED_INSTALLS`는 여전히 필요합니다
-- 데모 서버는 결코 이를 마운트하지 않습니다
-
-프로바이더 리디렉션을 `https://<server>/connect` 기준으로 등록한 뒤, 3단계처럼
-서버들(호스팅하는 서버 포함)이 그 URL을 가리키게 하세요.
-
-## 인스턴스 여러 개 실행
-
-대부분의 조직에는 `CONNECT_STATE=memory` 인스턴스 하나면 충분합니다. 한 주소 뒤에 여러 인스턴스를 두려면 `CONNECT_STATE=redis`와 `CONNECT_BINDINGS=firestore`가 필요합니다. 공유 `CONNECT_DATA_DIR`은 동작하지 않습니다. 먼저 시작된 Connect가 이를 잠그기 때문입니다.
-
-## 프로바이더 시크릿 교체
-
-아무도 로그아웃되지 않습니다.
-
-1. 프로바이더에서 새 시크릿을 만들고 이전 시크릿은 남겨 둡니다
-2. 이전 값을 `NAME_PREVIOUS`로 옮기고, 새 값을 `NAME`에 넣은 뒤,
-   `CONNECT_<LANE>_SECRET_GENERATION`을 올립니다. 마운트된 파일은 30초 안에
-   반영됩니다
-3. 로그인이 갱신될 때까지 기다린 뒤, 프로바이더에서 이전 시크릿을 삭제하고
-   `NAME_PREVIOUS`를 제거합니다
-
-봉인 키를 교체하려면 새 `cc-connect-config seal-key` 항목을 `CONNECT_SEAL_KEYS`의 맨
-앞에 넣고, 이전 항목은 그 봉인들이 갱신될 때까지 남겨 둡니다.
-
-서버 소유자는 앱에서 자신의 서버 설치 키를 교체합니다. [설치 키 교체](/ko-KR/매뉴얼/레퍼런스/connect/#설치-키-교체)를 참고하세요.
-
-## 앱 변경
-
-서버는 내 Connect를 처음 사용할 때 Connect가 알린 앱 ID와 클라이언트 ID를 기억합니다.
-앱을 교체하면 모든 서버의 Connect 카드에 **Connect 앱이 변경되었습니다**가 표시되고,
-서버 소유자가 **새 앱 신뢰**를 누를 때까지 Connect를 통한 로그인이 일시 중지됩니다.
-전환하기 전에 서버 소유자들에게 알려, 그 안내가 내 것임을 알 수 있게 하세요.
-
-## 서버 차단
-
-그 서버의 설치 ID를 `CONNECT_DENY_INSTALLS`에 추가하고 재시작합니다. 그 서버의 소유자에게는 "Connect가 이 서버의 설치 ID를 차단했습니다. Connect 서버 운영자에게 문의하세요."가 표시되고, 그 서버의 모든 Connect 로그인이 중단됩니다. 이미 발급된 토큰은 스스로 만료됩니다. 사람의 토큰은 8시간 이내, 봇의 토큰은 1시간 이내에 만료됩니다.
-
-## 공격 알림 받기
-
-1. `CONNECT_SENTRY_DSN`을 설정하고 Sentry에서 새 이슈에 대한 알림 규칙을 추가합니다. Sentry는 무슨 일이 얼마나 자주 일어났는지만 받으며, 서버, 주소, 계정은 결코 받지 않습니다
-2. `CONNECT_LOG_PUSH_URL`을 설정해 모든 로그 줄을 직접 운영하는 로그 저장소에 보관하면, 나중에 그 이벤트 뒤에 있던 서버, 주소, 계정을 찾아볼 수 있습니다. 그 저장소는 Connect를 호스팅하는 계정 바깥에 두어야 합니다
-
-알림을 받을 만한 이벤트는 [보안 로그 이벤트](/ko-KR/매뉴얼/레퍼런스/connect/#보안-로그-이벤트)에 나열되어 있습니다.
-
-## 문제 해결
-
-### 서버에 Connect가 자신을 차단했다고 표시됩니다
-
-그 서버의 설치 ID가 `CONNECT_ALLOWED_INSTALLS`에 없거나 `CONNECT_DENY_INSTALLS`에 있거나, 키 교체로 폐기되었습니다. 소유자가 키를 교체하면 ID가 바뀝니다. 새 ID를 요청하세요.
-
-### 한 프로바이더의 모든 로그인이 실패합니다
-
-변수 중 하나가 없을 수 있어서 Connect가 그 레인을 뺐습니다. 시작 로그를 확인하세요. GitHub에는 앱 ID, 슬러그, 클라이언트 ID, 클라이언트 시크릿, 비공개 키 다섯 가지가 모두 필요하고, Google에는 클라이언트 ID와 시크릿이 둘 다 필요합니다.
-
-### 로그인이 리디렉션 불일치로 실패합니다
-
-프로바이더에 등록한 리디렉션이 `CONNECT_PUBLIC_URL`과 정확히 일치하지 않습니다.
-스킴, 호스트, 포트, 그리고 마운트된 Connect라면 `/connect` 경로를 비교하세요.
-
-### 동의 페이지에서 계속하면 "이 링크는 만료되었습니다"가 표시됩니다
-
-로그에 `oauth.done_refused`가 이유 `origin` 또는 `no_origin`과 함께 나타나면, 프록시가 `Origin` 또는 `Sec-Fetch-Site`를 제거하고 있거나, `CONNECT_PUBLIC_URL`이 사람들의 브라우저가 사용하는 주소가 아닌 것입니다.
-
-### AI 리뷰가 승인되지 않거나, 큰 리뷰가 실패로 보고됩니다
-
-사람이 연 변경되지 않은 풀 리퀘스트에 대한 **Ship** 리뷰가 댓글로 게시되거나, GitHub에 나타나는데도 큰 리뷰가 실패로 보고되면, Connect를 서버 버전으로 업데이트하세요.
-
-### 모두가 다시 로그인해야 했습니다
-
-봉인 키가 바뀌었거나 사라졌거나, 서버가 키를 교체했거나, 서버의 데이터가 다른 머신에
-복원되었습니다. 봉인된 자격 증명은 그것을 만든 설치와 Connect에서만 열립니다.
+- **여러 인스턴스:** `CONNECT_STATE=redis`와 `CONNECT_BINDINGS=firestore`를 사용하세요(`CONNECT_DATA_DIR`은 공유하지 마세요).
+- **로그아웃 없이 프로바이더 시크릿 교체:** 이전 값을 `NAME_PREVIOUS`로 옮기고, 새 값을 `NAME`에 넣은 뒤, `CONNECT_<LANE>_SECRET_GENERATION`을 올리세요(마운트된 파일은 30초 안에 다시 로드됩니다).
+- **봉인 키 교체:** `CONNECT_SEAL_KEYS` 앞에 새 키를 추가하고, 봉인이 새로 고쳐질 때까지 이전 키를 유지하세요.
+- **앱 교체:** 서버 소유자에게 **Connect 앱이 변경되었습니다** 알림이 표시되며, **새 앱 신뢰**를 클릭해야 합니다.
+- **서버 차단:** 해당 설치 ID를 `CONNECT_DENY_INSTALLS`에 추가하고 다시 시작하세요(기존 토큰은 사용자의 경우 8시간, 봇의 경우 1시간 안에 만료됩니다).
+- **알림:** `CONNECT_SENTRY_DSN`(익명화된 집계)과 `CONNECT_LOG_PUSH_URL`(감사 로그 저장소)을 설정하세요.
 
 ## 관련 가이드
 
-- [GitHub App 만들기](/ko-KR/매뉴얼/사용-가이드/github-app/)
-- [헤드리스 서버 실행](/ko-KR/매뉴얼/사용-가이드/헤드리스-서버-실행/)
-- [Google Calendar 연결](/ko-KR/매뉴얼/사용-가이드/캘린더-연결/)
+- [GitHub, GitLab, Bitbucket](/ko-KR/매뉴얼/사용-가이드/코드-호스트-연결/)
+- [서버와 플릿 워커 직접 호스팅](/ko-KR/매뉴얼/사용-가이드/헤드리스-서버-실행/)
+- [미팅 및 캘린더](/ko-KR/매뉴얼/사용-가이드/회의-녹화/)
 
-## 관련 레퍼런스
+## 관련 개념
 
-- [Control Center Connect](/ko-KR/매뉴얼/레퍼런스/connect/)
-- [`cc_server` CLI](/ko-KR/매뉴얼/레퍼런스/cc-server-cli/)
+- [Control Center Connect 레퍼런스](/ko-KR/매뉴얼/레퍼런스/connect/)
+- [cc_server CLI 및 백업 레퍼런스](/ko-KR/매뉴얼/레퍼런스/cc-server-cli/)

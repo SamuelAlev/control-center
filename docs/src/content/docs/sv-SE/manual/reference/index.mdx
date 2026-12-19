@@ -1,38 +1,27 @@
 ---
 title: Referens
-description: Kompletta, sakliga kataloger – rutter, verktyg, händelser, genvägar, enumtyper och termer.
+description: Korta uppslagstabeller för kommandon, genvägar, rutter, verktyg, konfiguration, CLI-flaggor, sandlådor, Connect, användningsstatistik och termer.
 slug: sv-SE/handbok/referens
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-Referenssidorna beskriver **vad som finns**, uttömmande och utan kommentarer. Använd
-dem för att slå upp något när du redan vet vad du söker: ett exakt verktygsnamn,
-en stegtyp, en statusövergång, en rutt, en genväg.
+Använd dessa sidor för att slå upp ett exakt kommando, en flagga, ett verktygsnamn, en händelse, en rutt eller en gräns. För förklaringar, se [Koncept](/sv-SE/handbok/koncept/); för steg-för-steg-guider, se [Praktiska guider](/sv-SE/handbok/how-to-guider/).
 
-## Produktens yta
+## Vardagligt uppslag
 
-- [MCP-verktyg](/sv-SE/handbok/referens/mcp-verktyg/) — varje verktyg som MCP-servern registrerar, per familj
-- [Inbyggda agentverktyg](/sv-SE/handbok/referens/agentverktyg/): de verktyg den inbyggda harnessen ger en agent, med varje operation och dess argument
-- [Slash-kommandon](/sv-SE/handbok/referens/slash-kommandon/) — inbyggda kommandon i composern, `/skill:` och användarkommandon
-- [Routkarta](/sv-SE/handbok/referens/routkarta/) — varje skärm och URL:en som når den
-- [Tangentbordsgenvägar](/sv-SE/handbok/referens/tangentbordsgenvagar/) — hela registret över tangentbindningar
-- [Domänhändelser](/sv-SE/handbok/referens/domanhandelser/) — de händelser som kan starta en pipeline och vad var och en bär
-- [Stationer](/sv-SE/handbok/referens/stationer/) — varje stationsyta, åtgärdsverb, livscykeltillstånd, port och standardvärde
-- [Miljödefinition](/sv-SE/handbok/referens/miljoer/) — varje fält, komponenttyp, slutkod och gräns för en miljö
+- [Slash-kommandon, genvägar och rutter](/sv-SE/handbok/referens/slash-kommandon/) — kommandon i meddelandefältet, tangentbordsgenvägar, tillgänglighet och app-URL:er
+- [Ordlista](/sv-SE/handbok/referens/ordlista/) — vanliga förklaringar av Control Center-termer på enkel svenska
 
-## Konfiguration
+## Verktyg och konfiguration
 
-- [Agentkonfiguration](/sv-SE/handbok/referens/agentkonfiguration/) — varje fält på en agent och vad som läser det
-- [Pipeline-stegtyper](/sv-SE/handbok/referens/pipeline-steg/) — stegtyper, nycklar i kroppen, konfiguration och resultat
-- [`cc_server` CLI](/sv-SE/handbok/referens/cc-server-cli/) — varje flagga, miljövariabel, underkommando och sökväg i datakatalogen
-- [Control Center Connect](/sv-SE/handbok/referens/connect/) — vad Connect ser, dess lägen, installationsidentitet, sigill och statuskoder
-- [Säkerhetskopia, export och import](/sv-SE/handbok/referens/sakerhetskopia/) — ögonblicksbildens layout, varje säkerhetskopieringsåtgärd och överföringsväg
-- [Sandlådebackends](/sv-SE/handbok/referens/sandladebackends/) — exekveringsbackends och deras tillgänglighet
-- [SSO-konfiguration](/sv-SE/handbok/referens/sso/) — slutpunkter, operationer och felkoder
-- [Chattbrygga](/sv-SE/handbok/referens/chattbrygga/) — leverantörer, kommandon, inloggningsuppgifter och operationer
-- [Användningsstatistik](/sv-SE/handbok/referens/anvandningsstatistik/) — reglaget för att välja att delta, varje händelse och egenskap och det som aldrig skickas
+- [MCP och inbyggda agentverktyg](/sv-SE/handbok/referens/mcp-verktyg/) — hela MCP-registret plus inbyggda verktyg i agentramverket
+- [Agentkonfiguration och ärendets livscykel](/sv-SE/handbok/referens/agentkonfiguration/) — agentfält, `.agents/harness.json`, aktiva tillstånd och ärendeövergångar
+- [Pipeline-steg och domänhändelser](/sv-SE/handbok/referens/pipeline-steg/) — nodtyper, kroppar, villkor, utlösare och händelsenyttolaster
+- [Miljöer och stationer](/sv-SE/handbok/referens/miljoer/) — JSON-schema för miljöer, komponenttyper, variabler, stationsgränssnitt och portar
 
-## Modeller
+## Server, säkerhet och integrationer
 
-- [Ärendelivscykel](/sv-SE/handbok/referens/arendelivscykel/) — statusar, övergångar och arbetsflödesmotorn
-- [Ordlista](/sv-SE/handbok/referens/ordlista/) — domänvokabulären som används i hela handboken
+- [`cc_server`-CLI och säkerhetskopior](/sv-SE/handbok/referens/cc-server-cli/) — CLI-flaggor, miljövariabler, underkommandon, datakatalogens struktur och validering av säkerhetskopior
+- [Sandlådor, SSO och chattbrygga](/sv-SE/handbok/referens/sandladebackends/) — OS-sandlådebackends, SAML/OIDC/SCIM-slutpunkter och fel samt Slack-appens behörigheter
+- [Control Center Connect](/sv-SE/handbok/referens/connect/) — hur Connect är uppbyggt, konfigurationsvariabler, sigill och säkerhetshändelser
+- [Användningsstatistik](/sv-SE/handbok/referens/anvandningsstatistik/) — reglaget för att välja att delta, händelser, egenskaper och vad som aldrig skickas

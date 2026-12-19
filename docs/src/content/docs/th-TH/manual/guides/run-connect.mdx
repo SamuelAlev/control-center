@@ -1,189 +1,69 @@
 ---
-title: รันเซิร์ฟเวอร์ Connect
-description: รัน Control Center Connect ของคุณเองจากอิมเมจ cc-connect ของ Docker หรือเมาต์ไว้ภายใน cc_server เพื่อให้เซิร์ฟเวอร์ของคุณทำให้คนลงชื่อเข้าใช้ผ่านแอปผู้ให้บริการที่คุณลงทะเบียนไว้
+title: โฮสต์ Control Center Connect
+description: โฮสต์บริการ Connect ที่ไม่บังคับเอง ด้วย Docker หรือ mount ไว้ใน cc_server เพื่อให้หลายเซิร์ฟเวอร์ใช้แอปผู้ให้บริการร่วมกัน
 slug: th-TH/คู่มือ/วิธีทำ/รันเซิร์ฟเวอร์-connect
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect ดำเนินการลงชื่อเข้าใช้ผู้ให้บริการ (GitHub, Google Calendar, Linear, Slack) ให้กับเซิร์ฟเวอร์ที่ยังไม่ได้ลงทะเบียนแอปของตัวเอง รันของคุณเองเมื่อหลายเซิร์ฟเวอร์ควรใช้ชุดแอปเดียวกันที่อยู่กับคุณ สิ่งที่ Connect มองเห็นและมองไม่เห็นอยู่ใน [เอกสารอ้างอิง Connect](/th-TH/คู่มือ/อ้างอิง/connect/)
+**Control Center Connect** จัดการการลงชื่อเข้าใช้ของผู้ให้บริการ (GitHub, Google Calendar, Linear, Slack) สำหรับเซิร์ฟเวอร์ที่ไม่ได้ลงทะเบียนแอปของตัวเอง รันอินสแตนซ์ Connect ของคุณเองเมื่อหลายเซิร์ฟเวอร์ควรใช้ชุดแอป OAuth ชุดเดียวกัน (สำหรับเซิร์ฟเวอร์เดียว **การตั้งค่า → เซิร์ฟเวอร์ → ลงชื่อเข้าใช้ครั้งเดียว → แอปผู้ให้บริการ** จะง่ายกว่า)
 
-:::note[คุณอาจไม่จำเป็นต้องใช้]
-เซิร์ฟเวอร์เดียวสามารถลงทะเบียนแอปของตัวเองแทนได้: ใน **การตั้งค่า → เซิร์ฟเวอร์ → ลงชื่อเข้าใช้ครั้งเดียว → แอปผู้ให้บริการ** ซึ่ง **สร้างแอป GitHub ของฉัน** จะตั้งค่า GitHub ในขั้นตอนเดียว
-:::
+ตัวแปรสภาพแวดล้อมและเหตุการณ์ด้านความปลอดภัยทั้งหมดอยู่ใน [เอกสารอ้างอิง Control Center Connect](/th-TH/คู่มือ/อ้างอิง/connect/)
 
-## ข้อกำหนดเบื้องต้น
+## ตั้งค่า Connect ด้วย Docker
 
-- ที่อยู่ **HTTPS** สาธารณะสำหรับ Connect เช่น `https://connect.example.com` อยู่หลังพร็อกซีที่ยุติ TLS เท่านั้น `http` ธรรมดาใช้ได้เฉพาะบน loopback
-- Docker หรือ `cc_server` ที่คุณสามารถรีสตาร์ตพร้อมตัวแปรสภาพแวดล้อมเพิ่มเติมได้
-- สิทธิ์ในการลงทะเบียนแอปกับผู้ให้บริการทุกรายที่คุณต้องการให้บริการ
-- เซิร์ฟเวอร์ที่จะใช้งาน และเจ้าของเซิร์ฟเวอร์ที่คุณติดต่อได้ตลอดเวลา: เซิร์ฟเวอร์แต่ละตัวมี id การติดตั้งที่ต้องถูกเพิ่มในรายการอนุญาตของ Connect
+1. **เลือก URL HTTPS ถาวร** (`CONNECT_PUBLIC_URL` เช่น `https://connect.example.com`) การเปลี่ยนเส้นทางของผู้ให้บริการ ข้อมูลรับรองที่ปิดผนึก และ id การติดตั้งจะผูกกับ URL นี้
+2. **ลงทะเบียนแอปผู้ให้บริการ** ที่ต้องการ (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **GitHub App:** callback `<base>/oauth/github/callback`, setup `<base>/oauth/github/setup` (**เปลี่ยนเส้นทางเมื่ออัปเดต** เปิด; **ขอการอนุญาตของผู้ใช้ระหว่างการติดตั้ง** ปิด; **ให้โทเค็นการอนุญาตของผู้ใช้หมดอายุ** เปิด) สิทธิ์: Metadata/Checks/Actions/Commit statuses/Org members (อ่าน), Contents/PRs/Issues (อ่านและเขียน)
+   - **Google:** ไคลเอนต์ OAuth แบบ Web application ที่มี redirect `<base>/oauth/google/callback` และเปิดใช้ Google Calendar API
+   - **Linear:** แอป OAuth ที่มี `<base>/oauth/linear/callback` และ `<base>/oauth/linear_app/callback` (เฉพาะ client ID)
+   - **Slack:** การเปลี่ยนเส้นทาง `<base>/oauth/slack_oidc/callback` และ `<base>/oauth/slack/callback` เหตุการณ์ `<base>/v1/hooks/slack/events` คำสั่ง slash `<base>/v1/hooks/slack/commands` เปิดการหมุนเวียนโทเค็น
+3. **รวบรวม id การติดตั้ง:** บน `cc_server` แต่ละตัว เลือก **ใช้เซิร์ฟเวอร์ Connect ที่กำหนดเอง** ภายใต้ **การตั้งค่า → เซิร์ฟเวอร์ → ลงชื่อเข้าใช้ครั้งเดียว** (หรือรัน `cc_server connect enable --url <base> && cc_server connect status`) แล้วคัดลอก **id การติดตั้ง** ของมัน
+4. **สร้างคีย์ปิดผนึก** (หากคีย์หาย ทุกคนจะถูกออกจากระบบ):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **เริ่มคอนเทนเนอร์** (ตรึงแท็กเวอร์ชันในงานจริง ตั้งค่า `CONNECT_TRUST_PROXY` เมื่ออยู่หลังพร็อกซี และส่งต่อ `Origin` และ `Sec-Fetch-Site` โดยไม่เปลี่ยนแปลง การตรวจความพร้อมคือ `/readyz`):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## ขั้นตอนที่ 1: เลือกที่อยู่
+ตรวจสอบด้วย **ทดสอบ** บนการ์ด Connect ของเซิร์ฟเวอร์แต่ละตัว (`cc_server connect status` ควรแสดง `Health ok`) หากต้องการอนุญาตให้บอทเขียนการรีวิวเกินกว่ารีวิว AI ที่เผยแพร่แล้ว ให้เพิ่ม id การติดตั้งลงใน `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`
 
-เลือก URL ตอนนี้แล้วเก็บไว้ การเปลี่ยนเส้นทางของผู้ให้บริการ ข้อมูลรับรองที่ปิดผนึก และ id การติดตั้งของแต่ละเซิร์ฟเวอร์ ผูกกับ `CONNECT_PUBLIC_URL` ดังนั้นการเปลี่ยนภายหลังหมายถึงต้องลงทะเบียนการเปลี่ยนเส้นทางใหม่ และทุกคนต้องลงชื่อเข้าใช้อีกครั้ง
+## ติดตั้ง Connect ภายใน `cc_server`
 
-## ขั้นตอนที่ 2: ลงทะเบียนแอปของผู้ให้บริการ
+วางตัวแปร `CONNECT_*` พร้อม `CC_SERVER_CONNECT_HOST=on` ไว้ในไฟล์ `.env` ของเซิร์ฟเวอร์ (ห้ามส่งออกในสภาพแวดล้อมของเชลล์) แล้วรีสตาร์ต Connect ให้บริการที่ `<server>/connect` (ต้องใช้ `CONNECT_ALLOWED_INSTALLS` ซึ่งรวมเซิร์ฟเวอร์โฮสต์เองด้วย และจะไม่ถูก mount ในโหมดสาธิต)
 
-ลงทะเบียนเฉพาะผู้ให้บริการที่คุณต้องการให้บริการ ผู้ให้บริการที่ตัวแปรไม่ครบจะถูกตัดออก และเซิร์ฟเวอร์จะเห็นว่ามันใช้ไม่ได้ ใน `<base>` ด้านล่างคือ `CONNECT_PUBLIC_URL` ของคุณ
+## ดำเนินการ Connect
 
-| ผู้ให้บริการ   | ลงทะเบียน                                                                                                                                                                                                                                                              | เก็บไว้                                  |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **GitHub App** | Callback URL `<base>/oauth/github/callback` Setup URL `<base>/oauth/github/setup` และเปิด **Redirect on update** ปล่อย **Request user authorization (OAuth) during installation** ให้ปิดไว้: เมื่อเปิด GitHub จะไม่สนใจ Setup URL เปิด **Expire user authorization tokens** ไว้ | App id, slug, client id, client secret, a private key |
-| **Google**     | OAuth client ชนิด **Web application** โดยมี redirect URI คือ `<base>/oauth/google/callback` และเปิดใช้ Google Calendar API                                                                                                                                              | client id, client secret                 |
-| **Linear**     | แอป OAuth ที่มี callback URL คือ `<base>/oauth/linear/callback` และ `<base>/oauth/linear_app/callback`                                                                                                                                                                  | เฉพาะ client id                         |
-| **Slack**      | Redirect URL `<base>/oauth/slack_oidc/callback` และ `<base>/oauth/slack/callback` Event Subscriptions อยู่ที่ `<base>/v1/hooks/slack/events` (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`) Slash command อยู่ที่ `<base>/v1/hooks/slack/commands` เปิด token rotation | App id, client id, client secret, signing secret |
-
-ให้สิทธิ์ที่เก็บของ GitHub App ดังนี้: **Metadata** อ่าน, **Contents** อ่านและเขียน, **Pull request** อ่านและเขียน, **Issues** อ่านและเขียน, **การตรวจ**, **การกระทำ** และ **Commit statuses** อ่าน เพิ่ม **สมาชิก** ของ organization เป็นการอ่านสำหรับคำขอรีวิวของทีม Webhook จะปิดไว้ก็ได้: เซิร์ฟเวอร์จะทำการโพลล์ สร้างคีย์ส่วนตัวในการตั้งค่าของ App แล้วเก็บไฟล์เป็นความลับ เช่นเดียวกับคีย์การปิดผนึก
-
-ทุกเซิร์ฟเวอร์บน Connect ของคุณใช้บอตของ App ร่วมกัน และ Connect จะโพสต์การรีวิวด้วย AI ที่เผยแพร่แล้ว (รวมการอนุมัติ) และความคิดเห็นในการรีวิวในฐานะบอตนั้นสำหรับทุกเซิร์ฟเวอร์ ([บอตที่ใช้ร่วมกัน](/th-TH/คู่มือ/อ้างอิง/connect/#บอทที่ใช้ร่วมกัน)) การเขียนการรีวิวอื่นในฐานะบอตต้องใช้ id การติดตั้งของเซิร์ฟเวอร์ใน `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`
-
-## ขั้นตอนที่ 3: รวบรวม id การติดตั้ง
-
-Connect จะตอบเฉพาะเซิร์ฟเวอร์ที่อยู่ในรายการอนุญาต บนเซิร์ฟเวอร์แต่ละตัว ให้ชี้ไปยัง Connect ของคุณ แล้วอ่าน id การติดตั้งของมัน:
-
-1. ไปที่ **การตั้งค่า → เซิร์ฟเวอร์ → ลงชื่อเข้าใช้ครั้งเดียว** เปิดการ์ด **Control Center Connect** และเลือก **ใช้เซิร์ฟเวอร์ Connect ที่กำหนดเอง**
-2. ป้อนที่อยู่ของคุณแล้วบันทึก การ์ดจะแสดง **id การติดตั้ง** ของเซิร์ฟเวอร์
-
-ในเทอร์มินัลของโฮสต์เซิร์ฟเวอร์ ขั้นตอนเดียวกันเป็นดังนี้:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` พิมพ์ id การติดตั้ง จะแสดง `install_blocked` จนกว่าจะทำขั้นตอนที่ 5 เสร็จ ซึ่งเป็นสิ่งที่คาดไว้ เซิร์ฟเวอร์แต่ละตัวมี id การติดตั้งต่างกันสำหรับแต่ละที่อยู่ Connect
-
-## ขั้นตอนที่ 4: สร้างคีย์การปิดผนึก
-
-Connect จะเข้ารหัสข้อมูลรับรองทุกชิ้นที่ส่งกลับด้วยคีย์การปิดผนึก สร้างหนึ่งคีย์และเก็บไว้เป็นไฟล์ลับ:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-การทำคีย์การปิดผนึกหายจะทำให้ทุกคนต้องออกจากระบบ: หากไม่มีคีย์นี้ จะเปิดการปิดผนึกใด ๆ ไม่ได้
-
-## ขั้นตอนที่ 5: เริ่มคอนเทนเนอร์
-
-ทุกการเผยแพร่จะเผยแพร่ `ghcr.io/samuelalev/cc-connect` พร้อมหลักฐานต้นทางของการสร้าง ในระบบโปรดักชันให้ปักแท็กเวอร์ชันไว้
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-ชี้ reverse proxy ของคุณไปที่พอร์ต `8790` และตั้ง `CONNECT_TRUST_PROXY` เป็นจำนวนพร็อกซีที่อยู่หน้า Connect พร็อกซีต้องส่ง `Origin` และ `Sec-Fetch-Site` ผ่านโดยไม่เปลี่ยนแปลง ชี้การตรวจความพร้อมของ orchestrator ไปที่ `/readyz` ทุกตัวแปรอยู่ใน [เอกสารอ้างอิงการตั้งค่า](/th-TH/คู่มือ/อ้างอิง/connect/#การกำหนดค่าเซิร์ฟเวอร์-connect)
-
-Connect จะปฏิเสธการเริ่มทำงาน (รหัสออก `78`) เมื่อการตั้งค่าเปิดกว้าง ไม่ปลอดภัย หรือตั้งค่าไว้ไม่สมบูรณ์ และจะพิมพ์ว่าตัวแปรใดผิด
-
-จุดตรวจสอบ: บนเซิร์ฟเวอร์แต่ละตัว **ทดสอบ** บนการ์ด Connect จะขึ้นว่า “Connect is working.” และ **การลงชื่อเข้าใช้แต่ละแบบทำงานที่ใด** จะระบุ **เชื่อมต่อ** สำหรับผู้ให้บริการทุกรายที่คุณลงทะเบียนไว้ `cc_server connect status` จะพิมพ์ `Health      ok` และช่องทางเดียวกัน
-
-## การโฮสต์ Connect ภายใน cc_server
-
-เซิร์ฟเวอร์สามารถโฮสต์ Connect เองได้ แทนที่จะใช้คอนเทนเนอร์แยกต่างหาก
-
-1. ใส่ตัวแปร `CONNECT_*` ไว้ในไฟล์ `.env` ของเซิร์ฟเวอร์ ตามขั้นตอนที่ 5
-   เซิร์ฟเวอร์จะปฏิเสธการเริ่มทำงานเมื่อมีข้อมูลลับของ Connect ถูก export ไว้ในสภาพแวดล้อมของมัน
-2. เพิ่ม `CC_SERVER_CONNECT_HOST=on`
-3. รีสตาร์ตเซิร์ฟเวอร์ บันทึกของมันจะพิมพ์ `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-จากนั้น Connect จะให้บริการที่ `<server>/connect`:
-
-- `CONNECT_PUBLIC_URL` มีค่าเริ่มต้นเป็นต้นทางของ URL สาธารณะของเซิร์ฟเวอร์บวก `/connect` เมื่ออยู่หลังพร็อกซี ให้ตั้งค่านี้อย่างชัดเจน เส้นทางต้องเป็น `/connect` เท่านั้น และต้องใช้ HTTPS เว้นแต่จะเป็น loopback
-- `CONNECT_ALLOWED_INSTALLS` ยังจำเป็นอยู่ รวมถึงสำหรับเซิร์ฟเวอร์ที่โฮสต์มันเองด้วย
-- เซิร์ฟเวอร์ demo จะไม่ mount มันเด็ดขาด
-
-ลงทะเบียนการเปลี่ยนเส้นทางของผู้ให้บริการด้วย `https://<server>/connect` แล้วชี้เซิร์ฟเวอร์แต่ละตัว (รวมถึงตัวที่โฮสต์มันด้วย) ไปยังที่อยู่นั้นตามที่อธิบายในขั้นตอนที่ 3
-
-## การรันหลายอินสแตนซ์
-
-อินสแตนซ์เดียวที่มี `CONNECT_STATE=memory` เพียงพอสำหรับองค์กรส่วนใหญ่ หลายอินสแตนซ์หลังที่อยู่เดียวกันต้องใช้ `CONNECT_STATE=redis` และ `CONNECT_BINDINGS=firestore` การใช้ `CONNECT_DATA_DIR` ร่วมกันใช้ไม่ได้: Connect ตัวแรกจะล็อกไว้
-
-## การหมุนเวียนคีย์ของผู้ให้บริการ
-
-จะไม่มีใครถูกออกจากระบบ:
-
-1. สร้างคีย์ใหม่ที่ผู้ให้บริการ และเก็บคีย์เก่าไว้
-2. ย้ายค่าเก่าไปยัง `NAME_PREVIOUS` วางค่าใหม่ใน `NAME` และเพิ่ม `CONNECT_<LANE>_SECRET_GENERATION` ไฟล์ที่ mount ไว้จะถูกอ่านภายใน 30 วินาที
-3. รอให้การลงชื่อเข้าใช้แต่ละรายการรีเฟรช จากนั้นลบคีย์เก่าที่ผู้ให้บริการ และนำ `NAME_PREVIOUS` ออก
-
-ในการหมุนเวียนคีย์การปิดผนึก ให้วางรายการ `cc-connect-config seal-key` ใหม่ไว้หน้าสุดของ `CONNECT_SEAL_KEYS` และเก็บรายการเก่าไว้จนกว่าการปิดผนึกทั้งหมดจะรีเฟรชแล้ว
-
-เจ้าของเซิร์ฟเวอร์หมุนเวียนคีย์การติดตั้งของเซิร์ฟเวอร์ตัวเองในแอป ดู [หมุนเวียนคีย์การติดตั้ง](/th-TH/คู่มือ/อ้างอิง/connect/#การหมุนเวียนคีย์การติดตั้ง)
-
-## การเปลี่ยนแอป
-
-เซิร์ฟเวอร์จะจดจำ id แอปและ client id ที่ Connect ของคุณประกาศในการใช้งานครั้งแรก หากคุณเปลี่ยนแอปใด การ์ด Connect ของแต่ละเซิร์ฟเวอร์จะแสดง **แอปของ Connect เปลี่ยนแปลงแล้ว** และการลงชื่อเข้าใช้ผ่าน Connect จะถูกระงับจนกว่าเจ้าของจะคลิก **เชื่อถือแอปใหม่** แจ้งเจ้าของเซิร์ฟเวอร์ทุกคนก่อนสลับ เพื่อให้พวกเขารู้ว่าคำเตือนนี้มาจากคุณ
-
-## การบล็อกเซิร์ฟเวอร์
-
-เพิ่ม id การติดตั้งของมันลงใน `CONNECT_DENY_INSTALLS` แล้วรีสตาร์ต เจ้าของจะเห็นข้อความ “Connect บล็อกรหัสการติดตั้งของเซิร์ฟเวอร์นี้ ติดต่อผู้ดูแลเซิร์ฟเวอร์ Connect ของคุณ” และการลงชื่อเข้าใช้ Connect ทั้งหมดบนเซิร์ฟเวอร์นั้นจะหยุดทำงาน โทเค็นที่ออกไปแล้วจะหมดอายุเองภายใน 8 ชั่วโมงสำหรับของบุคคล และ 1 ชั่วโมงสำหรับของบอต
-
-## รับการแจ้งเตือนเมื่อมีการโจมตี
-
-1. ตั้งค่า `CONNECT_SENTRY_DSN` และเพิ่มกฎการแจ้งเตือนใน Sentry สำหรับปัญหาใหม่ Sentry จะได้รับข้อมูลว่าเกิดอะไรขึ้นและบ่อยแค่ไหน ไม่เคยได้รับข้อมูลเซิร์ฟเวอร์ ที่อยู่ หรือบัญชี
-2. ตั้งค่า `CONNECT_LOG_PUSH_URL` เพื่อเก็บทุกบรรทัดบันทึกไว้ในที่เก็บบันทึกของคุณเอง เพื่อให้ย้อนดูภายหลังได้ว่าเหตุการณ์นั้นมาจากใคร เก็บที่เก็บบันทึกนั้นไว้นอกบัญชีที่โฮสต์ Connect
-
-เหตุการณ์ที่ควรแจ้งเตือนแสดงอยู่ภายใต้ [เหตุการณ์ในบันทึกความปลอดภัย](/th-TH/คู่มือ/อ้างอิง/connect/#เหตุการณ์บันทึกความปลอดภัย)
-
-## การแก้ปัญหา
-
-### เซิร์ฟเวอร์แจ้งว่า Connect บล็อกมัน
-
-id การติดตั้งของมันไม่อยู่ใน `CONNECT_ALLOWED_INSTALLS` อยู่ใน `CONNECT_DENY_INSTALLS` หรือถูกยกเลิกโดยการหมุนเวียนคีย์ id นี้จะเปลี่ยนเมื่อเจ้าของหมุนเวียนคีย์ ให้ขอ id ใหม่จากพวกเขา
-
-### การลงชื่อเข้าใช้ทั้งหมดไปยังผู้ให้บริการหนึ่งล้มเหลว
-
-ตัวแปรบางตัวของมันอาจหายไป Connect จึงตัดช่องทางนั้นออก ให้ตรวจสอบบันทึกการเริ่มทำงาน GitHub ต้องการทั้งห้ารายการ ได้แก่ App id, slug, client id, client secret และ private key ส่วน Google ต้องการทั้ง client id และ secret
-
-### การลงชื่อเข้าใช้ล้มเหลวเนื่องจาก redirect ไม่ตรงกัน
-
-redirect ที่ลงทะเบียนกับผู้ให้บริการไม่ตรงกับ `CONNECT_PUBLIC_URL` ทุกตัวอักษร ให้ตรวจสอบโปรโตคอล โฮสต์ พอร์ต และเส้นทาง `/connect` ของ Connect ที่ mount ไว้
-
-### การดำเนินการต่อในหน้ายินยอมจะแสดง “ลิงก์นี้หมดอายุแล้ว”
-
-หากบันทึกแสดง `oauth.done_refused` พร้อมเหตุผล `origin` หรือ `no_origin` แสดงว่าพร็อกซีทิ้ง `Origin` หรือ `Sec-Fetch-Site` หรือ `CONNECT_PUBLIC_URL` ไม่ใช่ที่อยู่ที่เบราว์เซอร์ของผู้คนใช้
-
-### การรีวิวด้วย AI ไม่อนุมัติ หรือรายการขนาดใหญ่ถูกรายงานว่าล้มเหลว
-
-หากการรีวิว **Ship** ของ pull request ที่ไม่มีการเปลี่ยนแปลงซึ่งมีคนเปิดไว้ ถูกโพสต์เป็นความคิดเห็น หรือการรีวิวขนาดใหญ่ถูกรายงานว่าล้มเหลวทั้งที่ปรากฏบน GitHub ให้อัปเดต Connect ของคุณเป็นเวอร์ชันของเซิร์ฟเวอร์
-
-### ทุกคนต้องลงชื่อเข้าใช้อีกครั้ง
-
-คีย์การปิดผนึกเปลี่ยนแปลงหรือหาย เซิร์ฟเวอร์เครื่องหนึ่งหมุนเวียนคีย์ของมัน หรือข้อมูลของเซิร์ฟเวอร์เครื่องหนึ่งถูกกู้คืนไปยังอีกเครื่องหนึ่ง ข้อมูลรับรองที่ปิดผนึกจะเปิดได้เฉพาะสำหรับการติดตั้งและ Connect ที่สร้างมันเท่านั้น
+- **หลายอินสแตนซ์:** ใช้ `CONNECT_STATE=redis` และ `CONNECT_BINDINGS=firestore` (อย่าใช้ `CONNECT_DATA_DIR` ร่วมกัน)
+- **หมุนเวียนความลับของผู้ให้บริการโดยไม่ออกจากระบบ:** ย้ายค่าเดิมไปยัง `NAME_PREVIOUS` ใส่ค่าใหม่ใน `NAME` และเพิ่มค่า `CONNECT_<LANE>_SECRET_GENERATION` (ไฟล์ที่ mount ไว้จะโหลดใหม่ภายใน 30 วินาที)
+- **หมุนเวียนคีย์ปิดผนึก:** เพิ่มคีย์ใหม่ไว้ด้านหน้าใน `CONNECT_SEAL_KEYS` และเก็บคีย์เดิมไว้จนกว่าการปิดผนึกจะรีเฟรช
+- **การแทนที่แอป:** ผู้ดูแลเซิร์ฟเวอร์จะเห็น **แอปของ Connect เปลี่ยนไป** และต้องคลิก **เชื่อถือแอปใหม่**
+- **บล็อกเซิร์ฟเวอร์:** เพิ่ม id การติดตั้งของเซิร์ฟเวอร์นั้นลงใน `CONNECT_DENY_INSTALLS` แล้วรีสตาร์ต (โทเค็นที่มีอยู่จะหมดอายุภายใน 8 ชั่วโมงสำหรับผู้ใช้ และ 1 ชั่วโมงสำหรับบอท)
+- **การแจ้งเตือน:** ตั้งค่า `CONNECT_SENTRY_DSN` (จำนวนที่ไม่ระบุตัวตน) และ `CONNECT_LOG_PUSH_URL` (ที่เก็บบันทึกการตรวจสอบ)
 
 ## คู่มือที่เกี่ยวข้อง
 
-- [สร้าง GitHub App](/th-TH/คู่มือ/วิธีทำ/github-app/)
-- [รันเซิร์ฟเวอร์แบบไม่มีส่วนติดต่อ](/th-TH/คู่มือ/วิธีทำ/รันเซิร์ฟเวอร์แบบไม่มีส่วนติดต่อ/)
-- [เชื่อมต่อ Google Calendar](/th-TH/คู่มือ/วิธีทำ/เชื่อมต่อปฏิทิน/)
+- [GitHub, GitLab และ Bitbucket](/th-TH/คู่มือ/วิธีทำ/เชื่อมต่อโฮสต์โค้ด/)
+- [โฮสต์เซิร์ฟเวอร์และเวิร์กเกอร์ฟลีตเอง](/th-TH/คู่มือ/วิธีทำ/รันเซิร์ฟเวอร์แบบไม่มีส่วนติดต่อ/)
+- [การประชุมและปฏิทิน](/th-TH/คู่มือ/วิธีทำ/บันทึกการประชุม/)
 
-## อ้างอิงที่เกี่ยวข้อง
+## แนวคิดที่เกี่ยวข้อง
 
-- [Control Center Connect](/th-TH/คู่มือ/อ้างอิง/connect/)
-- [อ้างอิง cc_server CLI](/th-TH/คู่มือ/อ้างอิง/cc-server-cli/)
+- [อ้างอิง Control Center Connect](/th-TH/คู่มือ/อ้างอิง/connect/)
+- [เอกสารอ้างอิง cc_server CLI และการสำรองข้อมูล](/th-TH/คู่มือ/อ้างอิง/cc-server-cli/)

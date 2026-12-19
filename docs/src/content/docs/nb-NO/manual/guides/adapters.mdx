@@ -1,151 +1,75 @@
 ---
-title: Administrer adaptere og modeller
-description: Koble til modellleverandører, velg modellen en agent kjører på, og sjekk hvilke kjører-CLI-er som finnes på serververten.
+title: Modelleverandører og adaptere
+description: Koble til LLM-leverandører, bytt mellom det innebygde kjøremiljøet og Claude Code, roter kontoer, og finjuster verktøykontekst og prompt-caching.
 slug: nb-NO/handbok/slik-gjor-du/adaptere
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Alt dette ligger på én side: **Innstillinger → Server → Modellleverandører**.
+Alt oppsett av kjørere og leverandører ligger under **Innstillinger → Server → Modellleverandører**. Legitimasjon er globalt for serveren (delt på tvers av arbeidsområder), og deteksjon sjekker alltid **serververts** `PATH`.
 
-## Hva en adapter er
+## Adaptere kontra leverandører
 
-En adapter er _kjøreren_ som utfører en agenttur. Det finnes to:
+Det finnes to **adaptere** (agentkjørere):
 
-| Adapter                   | CLI      | Transport                                                      |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (built-in) | ingen    | Agentløkke i samme prosess, snakker med leverandører over HTTP |
-| Claude Code               | `claude` | `claude -p --output-format stream-json`                        |
+| Adapter | CLI | Passer best til |
+| --- | --- | --- |
+| **Control Center (built-in)** | Ingen (kjører i serveren) | Full håndhevelse av moduser, pause og gjenoppta, kodemodus, alle leverandører |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Bruk av et Claude Pro/Max-abonnement eller eksisterende Claude CLI-oppsett |
 
-Cursor, Codex, Anthropic, OpenAI og resten er **leverandører** på den innebygde adapteren, ikke egne CLI-er. Det du _kan_ legge til, er en annen leverandør — et hvilket som helst endepunkt som er kompatibelt med OpenAI eller Anthropic.
-
-:::note[Oppdagelsen undersøker serveren, ikke maskinen din]
-Kortet **Oppdagede kjørere** viser hva `cc_server` fant på `PATH` til _serververten_. Installer CLI-en på maskinen som kjører `cc_server`.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini og andre er **leverandører** som kobles til den innebygde adapteren.
 
 ## Koble til en modellleverandør
 
-Den innebygde adapteren trenger minst én tilkoblet leverandør før den kan kjøre.
+Under **Leverandører og modeller** klikker du på en leverandørrad for å koble til:
 
-1. Gå til **Innstillinger → Server → Modellleverandører**
-2. Rull ned til **Leverandører og modeller**
-3. Finn leverandøren din og koble den til:
+- **OAuth / innlogging i nettleser:** Kimi Code (enhetskode; fastprisabonnement), eller OpenAI, Codex (ChatGPT Plus/Pro) og Cursor (OAuth eller API-nøkkel).
+- **API-nøkkel:** Anthropic (kun API-nøkkel; bruk Claude Code for Pro/Max), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API).
+- **Egendefinert leverandør (Ollama, LM Studio, vLLM, privat):** under **Egendefinerte leverandører → Legg til leverandør** skriver du inn et navn, API-type (OpenAI- eller Anthropic-kompatibel), base-URL (f.eks. `http://localhost:11434/v1`) og eventuell API-nøkkel.
 
-| Leverandør                                                                                               | Slik kobler du til                                                                                                            |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | API-nøkkel. Et Claude Pro/Max-abonnement er ikke en pålogging til Anthropic-API-et — bruk Claude Code-adapteren for den ordningen |
-| OpenAI, Codex, Cursor                                                                                    | OAuth-pålogging i nettleseren, eller en API-nøkkel. Codex er ChatGPT Plus/Pro via Codex Responses-backenden, ikke en CLI-prosess som startes |
-| Kimi Code                                                                                                | Bare OAuth i nettleseren — en enhetskodeflyt. Det er en fastprisordning, så den har ingen pris per token                      |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | API-nøkkel                                                                                                                    |
+For å begrense en leverandør for ett arbeidsområde, slår du av bryteren **tillat**.
 
-Kontroll: merket på raden endres til **Tilkoblet**, og når du utvider den, viser
-den modellene leverandøren tilbyr, hver med pris per million tokens og
-kontekstvindu.
+Tildel en adapter og modell per agent under **Innstillinger → Arbeidsområde → Agenter**. Priser og kontekstvinduer kommer fra [models.dev](https://models.dev) (ikke-oppførte modeller kjører fortsatt med ukjent pris). Forhåndsopprettede agenter i nye arbeidsområder starter uten innstilling og faller tilbake til Anthropics innebygde standard inntil de konfigureres.
 
-Leverandørlegitimasjon er **global på verten**: én tilkobling betjener hvert arbeidsområde på installasjonen. For å erstatte en, logg av eller fjern nøkkelen på raden og koble til på nytt.
+## Roter mellom flere kontoer
 
-### Legg til en egendefinert leverandør
+Legg til flere innlogginger med **Legg til konto** (under **Claude Code-kontoer**) eller **Legg til en annen konto** (OAuth-leverandører). Når to eller flere finnes, velger du strategi for **Rotasjon**:
 
-Bruk dette for Ollama, LM Studio, vLLM eller en privat utplassering.
+- **Festet:** starter alltid med den første; de andre er reserve.
+- **Rundgang:** går videre for hver utsending.
+- **Én om gangen:** bruk opp én konto før du går videre.
 
-1. Under **Leverandører og modeller**, under **Egendefinerte leverandører**,
-   trykker du **Legg til leverandør**
-2. Fyll inn et **navn**, velg **API-type** (OpenAI-kompatibel eller
-   Anthropic-kompatibel) og oppgi **Base-URL** (for eksempel
-   `http://localhost:11434/v1`)
-3. Legg til en **API-nøkkel** hvis endepunktet trenger det, og trykk deretter
-   **Legg til leverandør**
+Oppbrukte kontoer viser **ute av kvote til** tilbakestilling og hoppes over automatisk. Overstyr rotasjon per agent på fanen **Kontoer** (**Tilbakestill til arbeidsområdets kontoer** gjenoppretter arven).
 
-## Velg en modell for en agent
+### Claude Code-kontoer og komprimering
 
-1. Gå til **Innstillinger → Arbeidsområde → Agenter** og velg agenten
-2. På fanen **Innstillinger** velger du **adapteren**
-3. Velg **modellen** fra rullegardinmenyen ved siden av
+Control Center oppretter isolerte konfigurasjonsmapper for hver Claude Code-konto og skriver ut kommandoen `claude auth login` som skal kjøres på serveren. Under **Komprimering** setter du **Komprimer automatisk etter** (terskel i tokens) og **Komprimer inaktive samtaler** for å komprimere før prompt-cachene utløper.
 
-For den innebygde adapteren lister nedtrekkslisten modellene til hver tilkoblet leverandør, så en tom nedtrekksliste betyr at ingenting er tilkoblet ennå. Priser og kontekstvinduer hentes fra [models.dev](https://models.dev); en modell som mangler der, kjører fortsatt, med ukjent pris.
-
-:::note[En agent uten adapter kjører på den innebygde løkken]
-Agentene et nytt arbeidsområde får ved oppstart, har ingen adapter og ingen modell. De kjører på **Control Center (built-in)** med Anthropics standardmodell, og feiler derfor med `No credential for provider "anthropic"` til du kobler til Anthropic eller setter adapteren og modellen deres. Onboarding setter kjøreren du velger på hver agent som finnes da; arbeidsområder som opprettes senere, starter uten verdi.
+:::note[Lokale felt]
+**Ekstra argumenter** og **Miljøvariabler** per adapter forblir på enheten din og sendes ikke til serverkjøringer. Legg legitimasjon under **Modellleverandører** i stedet.
 :::
 
-## Roter over flere kontoer
+### Innholdssyntetisator
 
-Legg flere kontoer til en kjører, så går Control Center videre til neste når en konto går tom for kvote eller innloggingen feiler.
+Den innebygde agenten **Innholdssyntetisator** skriver samtaletitler, `/btw`-svar, `/handoff`-dokumenter og `/goal`-intervjuer. Gi den en liten, rask modell, rediger personaen for å justere tone og lengde, eller slett den for å deaktivere disse funksjonene.
 
-1. Legg til kontoene. For Claude Code trykker du **Legg til konto** under **Claude Code-kontoer** på Claude Code-kjøreren, én gang per innlogging. For en leverandør du logger på i nettleseren, trykker du **Legg til en annen konto** på raden sin
-2. Med to eller flere kontoer vises en kontroll for **Rotasjon** under dem, med én rad per konto. Inntil du endrer noe, brukes alle kontoer i den rekkefølgen som vises. Fjern haken for en konto for å utelate den, sorter resten med **Flytt opp** og **Flytt ned**, og velg:
+## Juster verktøykontekst og prompt-caching
 
-| Rotasjon | Effekt |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Festet** | Start alltid på den første kontoen. De andre forblir som reserve hvis den feiler |
-| **Round robin** | Fordel kjøringer på tvers av kontoene, og gå videre til neste ved hver utsending |
-| **Én om gangen** | Tøm den første kontoen før du tar i den neste |
+For detaljer om hvorfor agenter bare laster inn et utvalg verktøy per forespørsel, se [Verktøykontekst og kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
 
-Dette er arbeidsområdets rotasjon. For å gi én agent sin egen, åpne agenten under **Innstillinger → Arbeidsområde → Agenter** og bruk fanen **Kontoer**; den arver arbeidsområdets kontoer inntil du endrer noe, og **Tilbakestill til arbeidsområdets kontoer** går tilbake.
-
-En konto som går tom for kvote, viser **ute av kvote til** et tidspunkt og hoppes over til da. Titler, `/btw`-svar og `/goal`-intervjuer bruker de samme kontoene som agenten som skriver dem.
-
-## Tilpass titler og sammendrag
-
-Agenten **Content synthesizer** skriver teksten Control Center genererer rundt en samtale: tittelen, svar på `/btw`, `/handoff`-dokumenter og `/goal`-målintervjuet. Den kjører én fullføring uten verktøy hver gang, med egen adapter og modell, så gi den en liten, rask modell.
-
-Rediger **persona** til agenten i **Innstillinger → Arbeidsområde → Agenter** for å endre hvordan teksten leses — tittellengde, språk, tone og eksemplene den følger. Svarformatet hver funksjon tolker (en tittel på én linje, målets seksjoner) er fast og brukes etter personaen din. Slett agenten for å slå av disse funksjonene; den blir ikke gjenskapt automatisk.
-
-## Installer en kjører-CLI
-
-Den innebygde adapteren krever ingen installasjon. For Claude Code installerer du
-CLI-en **på serververten** med verktøyets egen pakkebehandler, for eksempel:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Trykk deretter **Oppdater** øverst på siden. Hver oppdagede rad viser den
-utløste versjonen og stien.
-
-Claude Code-pålogginger listes under **Claude Code-kontoer** på Claude Code-adapteren. Control Center oppretter konfigurasjonsmappen for hver konto på serveren og gir deg kommandoen `claude auth login` å kjøre der; den logger aldri inn for deg.
-
-Under **Komprimering** på samme kjører setter **Komprimer automatisk etter** tokenantallet der Claude Code komprimerer en samtale (tomt bruker Claude Codes standard). **Komprimer inaktive samtaler** komprimerer en lang samtale rett før prompt-bufferen utløper, så det koster mindre å gå tilbake til den; hver komprimering bruker planen din.
-
-:::caution[Ekstra argumenter og miljøvariabler blir på denne enheten]
-Hver adapterrad tilbyr et felt for **Ekstra argumenter** og en dialog for **Miljøvariabler**. Disse verdiene lagres på enheten din og når aldri serveren, så kjøringer bruker dem ikke. Legg leverandørnøkler på siden Modellleverandører i stedet.
-:::
-
-## Begrens hvilke leverandører et arbeidsområde kan bruke
-
-1. Under **Leverandører og modeller** slår du av **Tillat**-bryteren på en
-   leverandørrad
-
-Modellene dens faller ut av katalogen for det aktive arbeidsområdet. Slår du bryteren på igjen, tillates den igjen.
-
-## Feilsøking
-
-### En kjører vises som ikke funnet
-
-- Sjekk at CLI-en ligger på `PATH` til **serververten**, ikke bare på din
-- En skrivebordsapp som startes fra et grafisk grensesnitt, starter serveren sin
-  med en minimal `PATH`; en CLI som er installert på en sti bare skallet kjenner,
-  kan være usynlig for den
-- Trykk **Oppdater** etter installasjonen
-
-### Rullegardinmenyen for modeller er tom
-
-- Adapteren er den innebygde, og ingen leverandør er tilkoblet — koble til én
-  under **Leverandører og modeller**
-- Eller leverandøren er tilkoblet, men avvist av arbeidsområdets styringsbryter
-
-### En modell kjører, men prisen vises som ukjent
-
-Den aktive modellisten inneholder id-en; pris og kontekst kommer fra models.dev.
-En helt ny modell, eller en fra en egendefinert leverandør, har ingen
-katalogoppføring ennå.
+- **Inspiser prompten:** klikk på indikatoren for kontekstbruk i samtaleoverskriften → **Se mer** (eller kjør `/context`). Sjekk **Verktøydefinisjoner** / **MCP- og dynamiske verktøy** (direkte sett) og **Verktøy lastet ved behov** (utsatt indeks; tom når `--tool-deferral=off`).
+- **Rett opp dårlige verktøyvalg:** åpne kjøringsloggen (**Agenter → Logger → Vis**) og søk etter `[harness] loaded N deferred tool(s)`:
+  - *Ingenting logget og agenten påsto at verktøyet manglet:* promptproblem — be den søke.
+  - *Søk logget, ingenting lastet:* gjenfinningsfeil — legg til rikere synonymnøkkelord i MCP-verktøyets beskrivelse.
+  - *Feil verktøy valgt:* beskrivelsene ser for like ut — slå dem sammen eller skill dem tydelig fra hverandre.
+- **Hold cache-treffraten høy:** sjekk **Observerbarhet → Innsikt → Cache-treffrate**. Unngå å bytte modell eller resonneringsinnsats midt i en samtale, komprimer grundig heller enn ofte, og hold tidsstempler ute av statiske instruksjoner.
 
 ## Relaterte veiledninger
 
-- [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
-- [Diagnostiser en agent](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/)
-- [Administrer kostnader](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
+- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
+- [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
+- [Koble til MCP-klienter og -servere](/nb-NO/handbok/slik-gjor-du/mcp-server/)
 
 ## Relaterte konsepter
 
-- [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/)
-- [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/)
+- [Slik fungerer agenter](/nb-NO/handbok/konsepter/agentmodell/)
+- [Verktøykontekst og kodemodus](/nb-NO/handbok/konsepter/kodemodus/)

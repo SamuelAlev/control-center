@@ -1,111 +1,78 @@
 ---
-title: Revisar y fusionar una PR
-description: Abre el banco de trabajo de una PR, lee el diff, deja comentarios en línea, envía una revisión y fusiona.
+title: Revisar y fusionar PR
+description: Inspecciona diffs, gestiona pilas de PR, envía revisiones, ejecuta revisiones de código con IA, habla con @usectrl en GitHub y fusiona.
 slug: es-MX/manual/guias/revisar-y-fusionar-pr
-sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
+sourceHash: 95d5d8f527b19db77df0fbcdab6627d9c783be31
 ---
 
-## Abrir el banco de trabajo de la PR
+Abre **Pull requests** en la barra lateral para revisar y fusionar PR abiertas de GitHub, GitLab y Bitbucket en un solo banco de trabajo. Solo ves las PR que tu cuenta del host de código puede leer.
 
-1. Ve a **Pull requests** en la barra lateral
-2. Selecciona una PR de la lista
+Selecciona varias filas de PR para **Cerrar**, **Asignar a…**, **Pedir revisión…** o (en GitHub) **Crear pila** para ramas encadenadas.
 
-La lista agrupa las PRs abiertas por repositorio: elige uno en la barra de la izquierda, y reduce la lista con el botón de filtro y **Opciones de visualización**.
+## Leer el diff y enviar una revisión
 
-Para actuar sobre varios pull requests a la vez, marca sus filas (la casilla del encabezado de la columna de un repositorio las marca todas) y elige una acción en la barra que aparece: **Cerrar**, **Asignar a…** o **Pedir revisión…**. En GitHub, **Crear pila** agrupa dos o más pull requests de un mismo repositorio cuyas ramas se encadenan, cada una basada en la anterior.
+Abre una PR y cambia a la pestaña **Diff**:
 
-Solo ves una PR si tu propio inicio de sesión en la forja puede leer su repositorio; consulta [El código sigue a la forja](/es-MX/manual/conceptos/autorizacion/#el-código-sigue-a-la-forja).
+- `j` / `k` pasan entre archivos, `c` contrae o expande, `t` enfoca el árbol de archivos, `v` marca un archivo como visto y avanza, y `Cmd/Ctrl+F` busca en todo el diff.
+- En GitHub, un escudo marca los archivos de los que eres propietario mediante `CODEOWNERS` (filtra a **Solo los archivos de los que soy propietario del código**).
+- **Comentarios en línea:** haz clic en el margen de una línea (o en `+` de un encabezado de archivo). En GitHub y GitLab, elige **Añadir un solo comentario** (se publica de inmediato) o **Iniciar una revisión** / **Añadir a la revisión** (se agrupa hasta que envíes). Bitbucket publica de inmediato.
+- **Enviar una revisión:** haz clic en **Revisar** en el panel lateral (oculto en tus propias PR o en PR cerradas), escribe un resumen opcional y haz clic en **Solicitar cambios**, **Comentario** o **Aprobar**. Para aprobar sin cuerpo, haz clic en **Aprobar** en tu fila dentro de **Revisores**. Enviar es irreversible.
 
-### Abrir una PR desde la pila de un espacio
+## Fusionar y gestionar verificaciones fallidas
 
-El panel **Control de código fuente** de un espacio lista sus PRs vinculadas y las que coinciden por rama en **Pull requests**, agrupadas por repositorio. Cuando la rama base de una PR es la rama head de la PR anterior, aparecen en una pila plegable, numerada desde la PR de abajo (1) hacia la punta. **Publicar la pila** aparece ahí cuando al menos una parte aún no tiene PR.
+Haz clic en **Merge** en el panel lateral (requiere permiso de escritura en una PR abierta y no borrador), elige **squash**, **merge commit** o **rebase** (en Bitbucket, rebase equivale a fast-forward), edita el mensaje del commit, revisa las advertencias y confirma. Fusionar no se puede deshacer.
 
-Para construir una pila tú mismo, haz commit de la parte actual, abre el menú de ramas del encabezado del repositorio en **Control de código fuente** y elige **Empezar la siguiente parte**. La nueva rama empieza en tu último commit, y los commits posteriores solo llegan a ella. El mismo menú lista las partes en **Pila** para cambiar entre ellas; haz commit o descarta tus cambios antes. **Publicar la pila**, debajo del `+` de **Pull requests**, sube cada parte y abre un pull request en borrador para cada una que no tenga uno, basado cada uno en la parte de abajo.
+- **Conflictos:** el botón dice **Resolver conflictos** y ofrece **Pedir a la IA que resuelva los conflictos**.
+- **Reglas de rama:** aparece **Saltar requisitos y fusionar** cuando no se cumplen las reglas (el host de código decide si puedes saltarlas).
+- **Verificaciones fallidas:** **Volver a ejecutar** reintenta los trabajos fallidos de GitHub Actions (requiere permiso de escritura de Actions en la GitHub App); **Corregir todo con un agente** redacta un prompt en el chat de la PR.
 
-En el encabezado de la PR, el distintivo de pila (un icono de capas con el número de PRs de la pila) abre **Pull requests apiladas**, un selector de las partes publicadas de la pila, de abajo hacia arriba.
+## Abrir PR y crear pilas
 
-### Hacer commit y push desde Control de código fuente
+- **Nueva PR:** haz clic en **Nueva PR** en la lista de PR (o en **+** → **Crear pull request** en el panel **Control de código fuente** de un espacio).
+- **Pilas:** en el panel **Control de código fuente** de un espacio, haz commit de la parte 1, abre el menú de ramas y elige **Empezar la siguiente parte**. Cada rama nueva se construye sobre el commit anterior. Cambia de parte en **Pila** (haz commit o descarta los cambios antes). **Publicar la pila** envía todas las partes y abre PR borrador encadenadas.
+- **Commits y sincronización:** los commits hechos desde Control de código fuente se atribuyen a ti (firmados si configuraste una clave en **Ajustes → Tú → Commits**) y omiten los hooks locales de Git. **Obtener los últimos commits de la PR** actualiza el worktree de revisión cuando está limpio.
 
-Los commits son de tu autoría, y se firman si configuras una clave de firma en **Ajustes → Tú → Commits** (consulta [Configurar el crédito y la firma de commits](/es-MX/manual/guias/integracion-github/#configurar-el-crédito-de-commits-y-la-firma)).
+## Revisión con IA
 
-Los commits que se hacen aquí omiten los hooks de Git del repositorio; ejecuta tus comprobaciones tú mismo o en CI.
+Abre el menú de la PR en la barra de título, elige **Ask AI** y selecciona **Claro**, **Equilibrada** o **Exhaustiva** (el valor predeterminado del espacio de trabajo está en **Ajustes → Espacio de trabajo → General → Política del espacio de trabajo**). Control Center ejecuta el pipeline `pr_review` y abre la pestaña **Revisar**.
 
-Cambiar el código requiere una [concesión de escritura](/es-MX/manual/conceptos/autorizacion/#cambiar-código-requiere-la-concesión-de-escritura)
-sobre el repositorio: guardar o revertir archivos en el editor,
-**Obtener los últimos commits de la PR**, hacer commit y push, publicar una rama,
-y las acciones de la pila que cortan, hacen checkout o publican una parte. Con
-solo acceso de lectura o revisión ves los archivos y los diffs, y estas acciones
-responden «Puedes leer este repositorio, pero no modificarlo. Un administrador del espacio de trabajo puede conceder acceso de escritura.»
+- **Veredicto:** **Ship**, **Hold** o **Block**, calculado a partir de hallazgos estructurados (ver [Revisión de PR con IA](/es-MX/manual/conceptos/revision-con-ia/)). Las discrepancias entre revisores aparecen arriba; léelas primero.
+- **Actuar sobre los hallazgos:** **Enviar *n* hallazgos al agente** redacta un prompt de corrección en la rama de la PR; **Comentar *n* seleccionados** publica comentarios en línea sin veredicto.
+- **Desactualizada:** tras nuevos commits, haz clic en **Revisar de nuevo** para revisar solo los cambios nuevos.
+- **Publicar en GitHub:** haz clic en **Publicar en GitHub** para publicar una sola revisión del bot (**Ship** aprueba, **Block** solicita cambios en casos críticos, los demás comentan).
 
-**Obtener los últimos commits de la PR** trae el worktree de revisión a los commits más recientes de la PR. Confirma o descarta tus cambios primero: un worktree con cambios sin confirmar no se sincroniza.
+### Despachar revisores personalizados o automatizar en PR nuevas
 
-### Abre una nueva PR
+- **Herramienta MCP:** llama a `dispatch_reviewers(space_id, workspace_id, reviewers: [{ role, scope?, prompt_override? }], concurrency?)` dentro de un espacio de revisión. La concurrencia predeterminada viene de **Revisores en paralelo** (`3`) en **Ajustes → Espacio de trabajo → General**.
+- **Paso de pipeline:** conecta en paralelo nodos **Reviewer (prompt)** hacia un nodo **Consolidate (join)**.
+- **Activación automática:** arrastra **PR externa abierta** a `pr_review` (no uses **PR publicada** para `pr_review`, porque no tiene `repo_full_name` ni `pr_number`).
 
-**Nueva PR** en la lista de pull requests, o **Crear pull request** bajo el `+` de **Pull requests** en el panel **Control de código fuente** de un espacio, abre un formulario. Elige las ramas base y de comparación, escribe un título y una descripción, y haz clic en **Crear pull request** o **Crear como borrador**. Desde un espacio compara la rama del espacio; publica primero la rama si la forja aún no la ha visto. El panel Control de código fuente solo lo ofrece para un repositorio en una forja cuya rama tenga cambios o commits por delante de su base y que todavía no tenga una pull request.
+## Habla con `@usectrl` desde PR de GitHub
 
-## Leer el diff
+Con la GitHub App instalada en el repositorio y tu cuenta de GitHub conectada (se requiere rol de escritura y permiso de push; cualquier otra persona se ignora en silencio), puedes controlar Control Center directamente desde una conversación de PR, sin necesidad de webhook:
 
-Abre la pestaña **Diff** para ver todo el diff de la PR de una vez, con un árbol
-de archivos para saltar entre archivos.
+- Agrega la etiqueta **`ai-review`** una vez por PR para activar una revisión (reacción 👀, sin comentario).
+- Responde directamente en cualquier hilo en línea del bot (no hace falta `@mention` para las preguntas).
+- Escribe cualquier comando:
 
-- Presiona `j` / `k` para pasar de un archivo a otro, `c` para contraer o
-  expandir el archivo enfocado, `t` para devolver la barra lateral al árbol de
-  archivos y `⌘F` para buscar en todo el diff (`Enter` / `Shift+Enter` recorren
-  las coincidencias).
-- Presiona `v` para marcar el archivo enfocado como visto, y el cursor avanza al siguiente archivo.
-- En GitHub, un escudo marca los archivos de los que eres propietario según el `CODEOWNERS` del repositorio, por tu usuario o por uno de tus equipos. El menú de filtro del árbol de archivos lo reduce a **Solo los archivos de los que soy propietario del código**.
-
-## Dejar comentarios en línea
-
-1. Toca el margen de una fila de código para abrir un compositor anclado a esa
-   línea, o usa el botón `+` del encabezado de un archivo para un comentario a
-   nivel de archivo
-2. Escribe tus comentarios en Markdown
-3. Envía
-
-En GitHub y GitLab el compositor ofrece dos envíos: **Añadir un solo comentario** publica de inmediato, e **Iniciar una revisión** / **Añadir a la revisión** pone el comentario en cola en una revisión pendiente que se envía con **Aprobar**, **Solicitar cambios** o **Comentar**. Bitbucket no tiene agrupación de revisiones pendientes, así que ahí cada envío publica de inmediato.
-
-Para comentar en la PR en conjunto, usa el campo **Dejar un comentario...** debajo de la línea de tiempo de Resumen.
-
-## Enviar una revisión
-
-1. Presiona **Revisar** en la barra lateral de la PR (se oculta en tus propias PRs y en una PR cerrada o fusionada)
-2. Escribe el cuerpo de la revisión
-3. Presiona **Solicitar cambios**, **Comentar** o **Aprobar**
-
-Para aprobar sin cuerpo, usa **Aprobar** en tu propia fila de **Revisores**.
-
-:::caution[El envío es irreversible]
-Una revisión enviada se publica en el host de código. Desde Control Center no se puede retirar un envío.
-:::
-
-## Fusionar
-
-El botón **Merge** aparece cuando tienes acceso de escritura y la PR está abierta y no es un borrador. Dice **Resolver conflictos** cuando la rama entra en conflicto con su base, y **Saltar requisitos y fusionar** cuando la PR no cumple las reglas de su rama; el host de código decide si tu cuenta puede saltarlas.
-
-1. Presiona **Merge** para abrir el panel flotante de fusión
-2. Elige un método de fusión: **squash**, **merge commit** o **rebase** (squash
-   es el predeterminado). Bitbucket no tiene una fusión con rebase real, así que
-   rebase se corresponde con su estrategia fast-forward y falla en una rama
-   divergente
-3. Para squash y merge commit, edita el título y la descripción del commit precargados
-4. Lee las advertencias, como las comprobaciones que fallan o las revisiones pendientes. No te bloquean.
-5. Presiona el botón de fusión del panel flotante para confirmar
-
-Fusionar es irreversible y no tiene forma de deshacerlo.
-
-Cuando la rama entra en conflicto, el panel emergente enumera en su lugar los archivos en conflicto, y **Pedir a la IA que resuelva los conflictos** se los entrega a un agente en el chat de la PR.
-
-## Actuar sobre las comprobaciones que fallan
-
-**Volver a ejecutar** vuelve a iniciar un trabajo de GitHub Actions fallido o cancelado del último commit; necesita acceso de escritura al repositorio y una GitHub App con acceso de lectura y escritura a Actions. **Corregir todo con un agente** escribe en el compositor de la PR un prompt sobre cada comprobación que falla, para que lo envíes.
-
-## Entregar la PR a los agentes revisores
-
-**Ask AI** en el menú de la PR inicia una revisión con IA de una PR abierta, al nivel de revisión que elijas. Consulta [Usar la revisión con IA](/es-MX/manual/guias/revision-con-ia/) para ver qué hace la revisión y cómo publicar sus hallazgos.
+| Comentario | Acción |
+| --- | --- |
+| `@usectrl review` | Revisión incremental de los commits nuevos (o revisión completa si aún no existe) |
+| `@usectrl full review` | Revisa toda la PR |
+| `@usectrl remember <rule>` | Guarda una regla de revisión del repositorio (`remember src/api/**: <rule>` la limita a una ruta) |
+| `@usectrl ignore [reason]` / `dismiss` | Descarta un hallazgo en su hilo (👎 en el comentario también lo descarta) |
+| `@usectrl resolve` | Marca un hallazgo como resuelto en su hilo |
+| `@usectrl summary` | Reescribe el comentario de resumen de la PR |
+| `@usectrl fix <what>` | Pide al agente que proponga una corrección mínima |
+| `@usectrl <question>` | Haz una pregunta; se responde en el espacio de revisión de la PR y se publica de vuelta |
 
 ## Guías relacionadas
 
-- [Usar revisión impulsada por IA](/es-MX/manual/guias/revision-con-ia/)
-- [Despachar agentes revisores](/es-MX/manual/guias/despachar-revisores/)
-- [Conectar un host de código](/es-MX/manual/guias/conectar-host-de-codigo/)
+- [GitHub, GitLab y Bitbucket](/es-MX/manual/guias/conectar-host-de-codigo/)
+- [Bandeja de entrada, notificaciones y novedades](/es-MX/manual/guias/clasificar-bandeja-de-entrada/)
+- [Pipelines y disparadores](/es-MX/manual/guias/crear-pipeline/)
+
+## Conceptos relacionados
+
+- [Revisión de pull requests con IA](/es-MX/manual/conceptos/revision-con-ia/)
+- [Permisos, roles y SSO](/es-MX/manual/conceptos/autorizacion/)

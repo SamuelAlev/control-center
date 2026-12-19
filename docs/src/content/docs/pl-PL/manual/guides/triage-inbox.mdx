@@ -1,73 +1,54 @@
 ---
-title: Przeglądaj skrzynkę
-description: Pracuj ze wspólną skrzynką — usuwaj to, co Cię blokuje, recenzuj to, co na Ciebie czeka, i śledź własne PR-y.
+title: Skrzynka, powiadomienia i newsfeed
+description: Przeglądaj zatwierdzenia i pull requesty w skrzynce, dostrajaj reguły powiadomień i godziny ciszy oraz śledź kanały RSS/Atom.
 slug: pl-PL/podrecznik/poradniki/przeglad-skrzynki
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-Skrzynka zbiera wszystko, co Cię blokuje lub wprost prosi o Ciebie: oczekujące zatwierdzenia agentów, nieudane synchronizacje zgłoszeń, cele i propozycje czekające na decyzję oraz każdy pull request, w którym występujesz jako recenzent lub autor.
+Trzy miejsca pomagają utrzymać kontrolę nad pracą bez hałasu: Twoja **Skrzynka** (to, co wymaga działania teraz), **Powiadomienia** (alerty na komputerze, w przeglądarce i na telefonie) oraz osobisty **Newsfeed** (czytanie RSS/Atom).
 
-## Otwórz skrzynkę
+## Przeglądaj skrzynkę
 
-1. Kliknij **Skrzynka** na pasku bocznym. Jej plakietka zlicza oczekujące
-   zatwierdzenia agentów, nieudane synchronizacje i otwarte PR-y czekające na
-   Twoją recenzję.
-2. Albo naciśnij <kbd>⌘K</kbd> i uruchom polecenie nawigacji **Skrzynka**.
+Kliknij **Skrzynka** na pasku bocznym (albo naciśnij `Cmd/Ctrl+K` → **Skrzynka**). Jej znacznik liczy oczekujące zatwierdzenia agentów, nieudane synchronizacje i PR-y czekające na Twoją recenzję.
 
-## Przeglądanie skrzynki
+- **Pasek „Wymaga uwagi”:** pokazuje oczekujące potwierdzenia agentów, nieudane synchronizacje zgłoszeń, cele wymagające recenzji lub odpowiedzi oraz propozycje usprawnień — od najpilniejszych. Kliknij **Recenzja** albo **Otwórz** na każdej karcie; karty znikają automatycznie po rozwiązaniu.
+- **Sekcje pull requestów:** **Czeka na Twoją recenzję** (wraz z prośbami o recenzję zespołu), **Zwrócone do Ciebie**, **Zatwierdzony**, **Szkice**, **Oczekujące na recenzentów**, **Scalane i ostatnio scalone** oraz **Oczekujące na autora**. PR-y z GitHuba, GitLaba i Bitbucketa pojawiają się razem.
+- **Szybkie filtrowanie:** naciśnij `f` (poza polem tekstowym), aby filtrować według statusu, autora, recenzenta, repozytorium, daty lub łatwych do przejrzenia. Zwijaj sekcje, których nie przeglądasz. Filtry skrzynki są niezależne od kolejki PR.
+- **Działaj:** kliknij dowolny wiersz, aby otworzyć stanowisko PR, albo odśwież z paska narzędzi, aby ponownie odpytać wszystkie hosty kodu.
 
-Przypięty pasek **Wymaga Twojej uwagi** znajduje się nad pull requestami, od najpilniejszych, a potem od najdłużej czekających. Poniżej PR-y są pogrupowane według tego, co dzieje się dalej: **Czeka na Twoją recenzję**, **Zwrócone do Ciebie**, **Zatwierdzony**, **Szkice**, **Oczekujące na recenzentów**, **Scalane i ostatnio scalone**, **Oczekujące na autora**. Górne sekcje to te, które wymagają _Ciebie_; reszta to miejsce, w którym stoją _Twoje_ PR-y. **Czeka na Twoją recenzję** obejmuje PR-y, które nadal żądają recenzji zespołu, do którego należysz.
+## Skonfiguruj powiadomienia
 
-Pull requesty ze wszystkich forge w obszarze roboczym trafiają do tych samych sekcji. Forge, który nie działa albo nie jest połączony, nie psuje reszty; zobacz [Połącz hosta kodu](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/#mieszane-obszary-robocze). **Jesteś na bieżąco** pojawia się tylko wtedy, gdy skrzynka może ufać swojej pustce. W przeciwnym razie mówi, dlaczego może być błędna, na przykład **Nie udało się potwierdzić Twojego konta GitHub** albo **GitHub może mieć awarię**.
+Powiadomienia pojawiają się w **dzwonku** (ostatnie 200 na obszar roboczy, z synchronizowanym stanem przeczytania), jako **alerty systemowe na komputerze** z dźwiękiem oraz jako **alerty na telefonie** przez aplikację Remote (zobacz [Aplikacja na telefon i parowanie urządzeń](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/)).
 
-## Wyczyść pasek uwagi
+Otwórz **Ustawienia → Ty → Powiadomienia**, aby przełączać kategorie w **Agenci** (`Agent finished`, `Agent needs attention`), **Pull requesty** (opublikowane, scalone, wzmianki, prośby o recenzję, kontrole, wątki, przypomnienia), **Wiadomości** (wzmianki), **Zgłoszenia** (przypisane, zmiana statusu), **Kalendarz** (`Meeting starting soon`, `Calendar disconnected`) i **Maszyny** (`Enclosure updates`).
 
-Każda karta paska ma jedną następną akcję:
+- **Odpowiadaj na zatwierdzenia z powiadomień (na komputerze):** alerty **Agent wymaga uwagi** są pilne, od razu pokazują przyciski **Zatwierdź** / **Odmów**, przypominają o sobie po 3, 10, 25 i 45 minutach bez odpowiedzi i znikają po obsłużeniu.
+- **Wycisz repozytorium:** kliknij **Wycisz to repozytorium** w powiadomieniu o PR w dzwonku (cofnij w **Wyciszone repozytoria**).
+- **Godziny ciszy i dźwięk:** w sekcji **Harmonogram** włącz **Godziny ciszy** (domyślnie 22:00–08:00) i ustaw **Czas wyprzedzenia alertu** spotkania (5–30 min, domyślnie 5). W sekcji **Dźwięk** wybierz ton i głośność. **Spotkanie wkrótce się rozpocznie** i **Opublikowano PR** są **pilne** i przebijają się przez godziny ciszy oraz tryb skupienia.
+- **Sterowanie dzwonkiem:** użyj **Oznacz wszystkie jako przeczytane**, **Wyczyść wszystko** albo akcji z menu przy każdym elemencie. Otwarcie dzwonka nie oznacza elementów jako przeczytanych automatycznie.
 
-1. Jeśli karta to oczekujące potwierdzenie agenta, kliknij **Recenzuj** —
-   trafiasz do przestrzeni tego agenta z jego oczekującym potwierdzeniem.
-   Zatwierdź lub odrzuć je tam (zobacz
-   [Czatuj z agentem](/pl-PL/podrecznik/poradniki/czat-z-agentem/)).
-2. Jeśli karta mówi **Nie udało się zsynchronizować** dla danego dostawcy, kliknij **Otwarty** — trafiasz do **Ustawienia → Obszar roboczy → Integracje**, gdzie karta **Stan synchronizacji** pokazuje ostatnią synchronizację każdego połączenia i oferuje **Synchronizuj teraz**.
-3. Jeśli karta mówi **Cel czeka na recenzję** albo **Cel potrzebuje osoby**, kliknij **Recenzja** — trafisz na stronę celu, gdzie go zatwierdzasz, wznawiasz albo odpowiadasz na to, na co czeka (zob. [Realizuj cel](/pl-PL/podrecznik/poradniki/realizuj-cel/)). Wyświetlane są tylko cele, na które możesz działać.
-4. Jeśli karta mówi **Zaproponowano usprawnienie**, kliknij **Recenzuj** — trafisz na propozycję, gdzie ją akceptujesz albo odrzucasz.
-3. Karty znikają samodzielnie, gdy tylko leżący u ich podstaw stan się rozwiąże (agent dostanie odpowiedź, synchronizacja wróci do zdrowia, cel przejdzie dalej, propozycja zostanie rozstrzygnięta) — nie ma nic do ręcznego odrzucania.
+:::tip[Wskazówka dla macOS]
+Ustaw styl alertów Control Center na **Trwałe** w **Ustawienia systemowe macOS → Powiadomienia**, aby karty zatwierdzeń były widoczne, dopóki nie zareagujesz.
+:::
 
-## Przefiltruj do tego, co blokuje
+<details>
+<summary>Kiedy powiadomienia są wyciszone lub w trybie ciszy</summary>
 
-1. Naciśnij <kbd>f</kbd> (gdy żadne pole tekstowe nie ma fokusu), aby otworzyć
-   menu filtrów, albo kliknij przycisk filtra na pasku narzędzi.
-2. Wybierz dowolną kombinację statusu, autora, recenzentów, treści, właściciela
-   lub nazwy repozytorium, okien dat albo szybkości recenzji. Liczniki faset
-   w menu pokazują, do ilu pozycji w skrzynce pasuje każda opcja.
-3. Aktywne filtry pojawiają się jako chipy na pasku nad listą; kliknij ✕ na
-   chipie, aby usunąć to kryterium.
-4. Użyj paska sekcji po lewej, aby przeskakiwać między sekcjami, i kliknij nagłówek sekcji, aby zwinąć tę, której nie przeglądasz (na przykład **Szkice** podczas czyszczenia recenzji).
+Alerty na komputerze są pomijane, jeśli powiadomienia lub ich kategoria są wyłączone, jeśli już oglądasz ten ekran, jeśli tryb skupienia ma włączone **Blokuj powiadomienia** (poza pilnymi) albo gdy aktywne są godziny ciszy (poza pilnymi). Dzwonek nadal je zapisuje. Cele i harmonogramy, które kończą się normalnie, docierają po cichu (tylko dzwonek, bez dźwięku). Wiadomości czatu od ludzi bez wzmianki nigdy nie powiadamiają, a w przestrzeniach współdzielonych odpowiedzi agentów powiadamiają osobę, która rozpoczęła to uruchomienie.
 
-Filtry w tym miejscu są niezależne od kolejki PR-ów — zawężanie skrzynki nigdy
-nie zmienia filtrów kolejki i odwrotnie.
+</details>
 
-## Działaj na pozycji PR-a
+## Kuruj swój newsfeed
 
-1. Kliknij dowolny wiersz, aby otworzyć stronę szczegółów PR-a.
-2. Jeśli PR jest w **Czeka na Twoją recenzję**, zrecenzuj go i prześlij swoją
-   decyzję — zobacz
-   [Zrecenzuj i scal PR](/pl-PL/podrecznik/poradniki/recenzja-i-scalanie-pr/).
-3. Jeśli PR jest w **Zwrócone do Ciebie** (poproszono o zmiany albo CI
-   zawiodło), wypchnij poprawki ze swojego checkoutu lub przekaż dalszą pracę
-   agentowi.
-4. Jeśli PR jest w **Zatwierdzone**, scal go ze strony szczegółów.
-5. Jeśli wolisz delegować recenzję zamiast robić ją samodzielnie, zobacz
-   [Wyślij agentów-recenzentów](/pl-PL/podrecznik/poradniki/wysylanie-agentow-recenzentow/).
+Twój **Newsfeed** jest prywatny i podąża za Tobą przez wszystkie obszary robocze i urządzenia (przy pierwszym użyciu dodawanych jest 14 kanałów).
 
-Skrzynka aktualizuje się na żywo. Jeśli podejrzewasz nieaktualne dane, kliknij kontrolkę odświeżania na pasku narzędzi, aby teraz sprawdzić każdy połączony forge.
+1. Kliknij **Newsfeed** na pasku bocznym, aby przełączać się między **Wszystkie**, **Nieprzeczytane** i **Zapisane**, filtrować według źródła lub wyszukiwać oraz przełączać układ siatki i listy. Otwarcie artykułu oznacza go jako przeczytany; zakładka go zapisuje.
+2. Otwórz **Ustawienia → Ty → Newsfeed**, aby **Dodaj kanał** (adres URL RSS/Atom, nazwa i opcjonalny własny `User-Agent`). Kanały w sieciach prywatnych lub lokalnych są odrzucane.
+3. Kliknij **Odśwież wszystko** w dowolnym momencie (automatyczne odświeżanie co 30 minut). Wyłącz kanał, aby go wstrzymać, albo usuń i dodaj ponownie, aby go edytować.
+4. **Wbudowany czytnik (komputer z macOS/Windows):** **Otwieraj artykuły w aplikacji** oraz **Blokuj reklamy, trackery i banery cookie** są domyślnie włączone. Odśwież listy filtrów w sekcji **Filtruj listy** albo dodaj do listy dozwolonych uszkodzone witryny w sekcji **Zaufane witryny**. W Linuksie i w wersji webowej artykuły otwierają się w przeglądarce.
 
 ## Powiązane poradniki
 
-- [Zrecenzuj i scal PR](/pl-PL/podrecznik/poradniki/recenzja-i-scalanie-pr/)
-- [Czatuj z agentem](/pl-PL/podrecznik/poradniki/czat-z-agentem/)
-- [Wyślij agentów-recenzentów](/pl-PL/podrecznik/poradniki/wysylanie-agentow-recenzentow/)
-
-## Powiązane koncepcje
-
-- [Cykl życia wysyłania agentów](/pl-PL/podrecznik/koncepcje/cykl-zycia-wysylania/)
+- [Spersonalizuj aplikację](/pl-PL/podrecznik/poradniki/tryb-skupienia/)
+- [Zrecenzuj i scal pull requesty](/pl-PL/podrecznik/poradniki/recenzja-i-scalanie-pr/)
+- [Aplikacja na telefon i parowanie urządzeń](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/)

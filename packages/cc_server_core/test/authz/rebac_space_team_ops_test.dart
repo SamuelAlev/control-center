@@ -901,6 +901,7 @@ void main() {
       'meeting.watchActionItems',
       'meeting.watchDecisions',
       'meeting.watchSpeakers',
+      'meeting.watchLiveText',
     ];
 
     test(

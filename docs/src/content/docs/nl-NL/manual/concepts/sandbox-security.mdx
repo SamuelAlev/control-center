@@ -1,144 +1,57 @@
 ---
-title: Sandbox en beveiliging
-description: Wat een agent in Control Center vandaag daadwerkelijk beperkt, hoe ver de OS-sandbox reikt en welke grenzen standhouden op een host die geen backend heeft.
+title: Sandboxes en beveiliging
+description: Hoe onafhankelijke insluitingslagen de schade-radius van een agent beperken, hoe de geïntegreerde allow/ask/deny-beleidsengine werkt en hoe pushes via Control Center verlopen.
 slug: nl-NL/handleiding/concepten/sandbox-en-beveiliging
-sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
+sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
 ---
 
-Een agent leest bestanden, draait shellopdrachten en roept externe API's aan
-namens jou. De fout waar je je zorgen over maakt is zelden kwaadwilligheid — het
-is een agent die een pad verkeerd leest en je werkcheckout herschrijft, of een
-die een branch pusht die je nog niet klaar had gereviewd. De vraag die het
-product dus moet beantwoorden is niet “is de agent te vertrouwen”, maar “hoe
-groot is het impactbereik als hij het mis heeft”.
+De beveiligingsvraag voor AI-agenten is niet *"is de agent betrouwbaar?"*, maar *"wat is de schade-radius als hij een fout maakt?"* Control Center beantwoordt die met **onafhankelijke lagen**, zodat als er één niet beschikbaar is, de andere nog steeds standhouden.
 
-Control Center antwoordt daarop in lagen, en de lagen zijn bewust onafhankelijk.
-Ontbreekt er één, dan houden de andere nog stand. Dat is belangrijk, want de
-buitenste laag — de OS-sandbox — is de enige voorwaardelijke: hij hangt ervan af
-of de host een backend biedt, en op Windows doet geen enkele host dat. Waar hij ontbreekt, voert de server de agents van iedereen niet stilzwijgend zonder hem uit.
+## OS-sandboxing bij opstarten
 
-## Agents op een host zonder sandbox
+Bij het opstarten kiest `cc_server` één modus voor de hele server:
 
-De server beslist één keer bij het opstarten hoe agents op zijn machine draaien, en houdt die beslissing tot hij herstart:
+- **Gesandboxed (`sandbox=native`):** omhult shellcommando's en toolprocessen in de OS-sandbox van de host (Seatbelt op macOS; bubblewrap op Linux en WSL2 — let op: native dispatch op Linux faalt momenteel gesloten; zie [referentie](/nl-NL/handleiding/referentie/sandboxbackends/#sandboxbackends)).
+- **Uit (`--sandbox off`):** de servereigenaar laat de agenten van elk lid expliciet ongeïsoleerd op de host draaien.
+- **Niet beschikbaar (`sandbox=unavailable`):** de host heeft geen backend (Windows, of Linux zonder `bwrap` en `socat`). Alleen runs waarvoor de **servereigenaar** verantwoordelijk is, starten; alle anderen worden geweigerd voordat er inloggegevens worden aangemaakt.
 
-- **Gesandboxed.** De host heeft een backend (Seatbelt op macOS, bubblewrap op Linux en WSL2) en de sandbox staat aan. Elke run wordt omhuld.
-- **Uit.** De servereigenaar heeft de server met `--sandbox off` gestart. De agents van elk lid draaien op deze machine zonder sandbox. Dat is de keuze van de eigenaar voor iedereen die de server gebruikt, geen instelling voor één run.
-- **Niet beschikbaar.** De sandbox staat aan, maar de host heeft geen backend. Een run start alleen wanneer de persoon die er verantwoordelijk voor is de [eigenaar](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder) van de server is: de persoon die erom vroeg, of voor een schema, webhook of andere automatisering de persoon waaraan die is gebonden. Bij alle anderen wordt de run geweigerd voordat een credential wordt geminted of een proces start, met "Deze server heeft geen sandbox, dus alleen de serverbeheerder kan hier agents uitvoeren. De beheerder kan de sandbox installeren of sandboxing voor iedereen uitzetten."
+Doelcontroles draaien in een eenmalige sandbox (ze stoppen als er geen is); doelbeoordelingen draaien altijd alleen-lezen, zonder `bash`, web of subagents.
 
-De reden is het eigendom van de machine. Een agent zonder sandbox kan alles wat het serveraccount van de server kan, dus draait alleen de persoon die dat account bezit er een, tenzij die voor iedereen anders beslist. Een Windows-server bevindt zich altijd in het geval niet beschikbaar. Linux heeft een eigen bijzonderheid, behandeld in de [sandboxbackends-referentie](/nl-NL/handleiding/referentie/sandboxbackends/#linux-bubblewrap): native dispatch faalt daar momenteel gesloten, zelfs met bubblewrap geïnstalleerd.
+## Altijd-actieve verdedigingslagen
 
-Dezelfde regel geldt voor de kleinere dingen die voor je een proces starten:
+Zelfs zonder OS-sandbox houden vijf grenzen op elke host stand:
 
-- **De visuele controle van een pull request**, die de eigen golden-tests van de pull request draait, draait in de sandbox, ongeconfineerd onder `--sandbox off`, en zonder sandbox alleen voor verzoeken waarvoor de serverbeheerder verantwoordelijk is.
-- **Toolprocessen en `bash`** in een run vallen nooit terug op de host. Als de server agents in een sandbox wil draaien maar er voor een run geen sandbox beschikbaar is, worden ze geweigerd.
-- **De controles van een doel** draaien in een eenmalige sandbox over de worktree van het gesprek, begrensd zoals de eigen `bash` van de agent. Zonder sandbox draaien ze niet en wacht het doel op een persoon; onder `--sandbox off` draaien ze zoals de `bash` van de agent doet.
-- **De review van een doel** draait alleen-lezen: alleen lezen, worktrees alleen-lezen gekoppeld, geen `bash`, geen subagents, geen web.
+1. **Geïsoleerde repokopieën:** elke ruimte werkt in haar eigen copy-on-write-worktree (of `git worktree` op Windows), nooit in je geregistreerde checkout.
+2. **Padinsluiting van bestandstools:** ingebouwde bestandstools lossen paden op (inclusief symlinks) ten opzichte van de worktree en bijlagen, en blokkeren schrijfacties daarbuiten.
+3. **Tooloppervlak per modus:** alleen-lezen modi (`plan`, `review`, `orchestrate`) verwijderen muterende tools en weigeren muterende shellcommando's volledig.
+4. **Geïntegreerde guardrails:** elke muterende toolaanroep en scriptaanroep gaat door één beleidsengine (toestaan / eerst vragen / weigeren). Onbeantwoorde vragen worden automatisch geweigerd.
+5. **Via een broker verstrekte inloggegevens en opgeschoonde omgeving:** alleen-lezen GitHub-tokens per run, ingetrokken bij afsluiten, plus gestripte `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
-## Wat een agent daadwerkelijk beperkt
+## Pushes lopen via de agent-run-gateway
 
-Vijf dingen begrenzen een agentrun op elke host, met of zonder sandbox. Geen ervan is een kernelgrens; alle vijf zijn ze reëel.
+De `git` van een agent heeft nul inloggegevens, en zijn `gh`-token is alleen-lezen. Elke GitHub-push loopt via de **agent-run-gateway** van `cc_server`. Die controleert de doelrefs tegen **Naar een remote pushen** (dus *"pushes naar `main` weigeren"* blijft gelden, ook als een script het commando probeert te verbergen) en stuurt alleen door met een door de server bewaard token voor een repository waarop het verantwoordelijke lid schrijfrechten heeft. Geweigerde pushes verschijnen direct in de git-uitvoer: `! [remote rejected] main -> main (Control Center policy: …)`.
 
-**Zijn eigen copy-on-write-worktree.** Elk gesprek krijgt zijn eigen checkout van elke gekoppelde repo (een `git worktree` op Windows). De geregistreerde repository die je aan de werkruimte hebt toegevoegd, is niet de map waarin de agent werkt. Twee gesprekken die dezelfde repo aanraken, kunnen elkaars wijzigingen niet zien, en geen van beide bewerkt jouw checkout.
+## Guardrails: één beleidsengine, 18 actieklassen
 
-**Padbeperking in de bestandstools van de ingebouwde agent.** Ze herleiden elk pad tegen de werkmap van de run, de worktrees van het gesprek en de bijlagen van de ruimte, en weigeren alles wat daarbuiten valt, inclusief symlinks. Daarom kan een agent zelfs zonder sandbox in beeld niet met `write` naar `~/.ssh` schrijven.
+Elke muterende tool wordt gekoppeld aan een of meer van de 18 gesloten actieklassen (geëvalueerd over **Ruimte > Agent > Werkruimte > Modus-preset > Ingebouwde standaard**; specificiteit wint eerst, de strengste beslist bij gelijkspel):
 
-**Het tooloppervlak van de modus.** De [modus](/nl-NL/handleiding/concepten/modi/)
-van een gesprek bepaalt welke tools überhaupt voor de run worden
-gematerialiseerd. In de alleen-lezen-modi (`plan`, `review`, `orchestrate`) staan
-de muteerende tools simpelweg niet in het register en weigert het
-shell-opdrachtbeleid voor die modi elke muteerende opdracht onmiddellijk — `git commit`,
-`git push`, `npm install`, `docker` en de rest — in plaats van erom te vragen. Een tool die er niet is, kan niet worden aangeroepen, en dat is een
-sterkere garantie dan een tool die er wel is en achter een poort zit.
-
-**De uniforme actiebeveiligingen.** Elke muteerende tool verklaart welke
-effectklassen hij kan veroorzaken, en de policy-engine herleidt elk daarvan naar
-toestaan, eerst vragen of weigeren voordat de aanroep draait. Een `prompt` zonder
-verbonden goedkeurder wordt _geweigerd_ — een vraag die niemand kan beantwoorden
-is nooit een ja. Zie [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/)
-voor het herleidingsmodel.
-
-**Inloggegevens via de broker en een gesaneerde omgeving.** Inloggegevens worden per start aangemaakt en ingetrokken zodra de run eindigt, en het GitHub-token van een run kan lezen maar niet pushen — zie "Pushes lopen via Control Center" hieronder. De `bash` van de ingebouwde agent en Claude Code in de sandbox starten met een omgeving waaruit de injectievariabelen van de dynamische linker en interpreters zijn verwijderd (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` en hun verwanten). Claude Code zonder sandbox erft de omgeving van de server.
-
-### Waar die grenzen dunner worden
-
-De bestandstools van de ingebouwde agent draaien in het serverproces, dus geen sandbox kan ze omhullen: alleen `bash` gaat door de sandbox. Hun grens is de padcontrole hierboven.
-
-Waar geen backend `bash` omhult (elke run onder `--sandbox off`, en de eigen runs van de eigenaar op een host zonder backend), is het opdrachtbeleid het enige dat tussen een shellcommando en de rest van de schijf staat. In de modus `chat` weigert het hard bij privilege-escalatie, vernietiging van systeem en schijf en het ontsnappen uit een container of namespace, en het vraagt eerst bij herschrijving van de geschiedenis (`git reset --hard`, `git clean`), pakketinstallaties en publicaties, `docker run` en wijzigingen van GitHub CLI-releases, repositories, geheimen en workflows. Alles wat op geen van beide lijsten staat, wordt uitgevoerd. Ketens, pijplijnen en subshells worden één opdracht tegelijk gecontroleerd, en het strengste antwoord wint.
-
-Claude Code is het geval waarin de sandbox het meeste gewicht draagt. Het wordt gestart met `--dangerously-skip-permissions`, omdat een niet-interactieve `claude -p` anders eeuwig zou blokkeren op zijn eigen prompt. Voordat zijn `Bash`-, bestandsschrijf- en webtools draaien, vraagt een hook de regels van Control Center; zijn leesacties worden nooit gezien. Waar een backend bestaat, draait de hele CLI binnen de sandbox; waar er geen is, beperkt niets wat hij leest.
-
-## Pushes lopen via Control Center
-
-Er zijn geen machtigingsvlaggen per agent. Of een agent een commit mag maken,
-mag pushen, een pull request mag openen, naar een tracker mag schrijven of het
-netwerk mag bereiken, beslissen de [beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/) —
-toestaan, eerst vragen of weigeren — en dezelfde regels gelden welke adapter de
-agent ook draait.
-
-Een push is de actie die stand moet houden, zelfs tegen een agent die een regel probeert te omzeilen. Daarom wordt hij afgedwongen via wat de agent bezit, niet via wat hij uitvoert. De `git` van een run heeft geen inloggegevens, en het token dat zijn `gh` krijgt voor de eigen repository kan alleen lezen. Elke GitHub-push gaat naar de **agentrun-gateway** op `cc_server`, die leest welke refs de push bijwerkt, de regel **Naar een remote pushen** raadpleegt (dus "pushes naar `main` weigeren" geldt) en de push pas daarna doorstuurt met een token dat de agent nooit ziet. De gateway stuurt alleen door naar een repository die aan de werkruimte is gekoppeld, waarin de persoon voor wie de run handelt de schrijfgrant heeft. Een geweigerde push verschijnt in de eigen uitvoer van git:
-
-```text
- ! [remote rejected] main -> main (Control Center policy: …)
-```
-
-Ook fetches gaan via de gateway, naar GitHub, GitLab en Bitbucket, met een inloggegeven dat de run nooit ziet. Een fetch vraagt niemand, en alleen een weigering op **Toegang tot het netwerk** houdt hem tegen.
-
-Andere shellopdrachten krijgen een zachtere poort. Opdrachtregels van de `bash` van de ingebouwde agent en van de `Bash` van Claude Code worden geclassificeerd en tegen de bijbehorende regel gecontroleerd: `git commit` en consorten vallen onder **Een commit maken**, pakketinstallaties onder **Een pakket installeren**, `curl` en `wget` onder **Toegang tot het netwerk**. Schrijfacties met `gh pr` en `gh issue` werken niet in een run, waarvan het token alleen leest, en de agent wordt doorverwezen naar de tools van Control Center, die de regels voor pull requests en trackers raadplegen. Een agent die vastbesloten is een opdracht te verbergen (`eval`, een scriptbestand, een directe API-aanroep), kan langs de classificatie komen. Pushes zijn daar niet van afhankelijk.
-
-Er wordt geen API-sleutel voor een tracker in een sandbox geplaatst. De regel **Toegang tot het netwerk** wordt één keer gelezen, wanneer de run start: een weigering zet het netwerk van de sandbox uit, terwijl toestaan en eerst vragen het aan laten. De `web_fetch` en `web_search` van de ingebouwde agent vragen nog steeds per aanroep.
-
-## Repositories die een agent alleen kan lezen
-
-Een agentrun mag alleen de checkouts wijzigen van repositories waarop de persoon voor wie hij handelt de [schrijfgrant](/nl-NL/handleiding/concepten/autorisatie/#code-wijzigen-vereist-de-schrijfgrant) heeft. Werkruimtebeheerders hebben die op elke gekoppelde repository. Een run waar niemand om heeft gevraagd, zoals een schema of andere automatisering, wordt beoordeeld door dezelfde verantwoordelijke persoon waaraan zijn automatiseringstoken is gebonden.
-
-In een space met een repository die die persoon alleen kan lezen, kan de agent die repository nog steeds lezen en doorzoeken, maar kan hij de bestanden ervan niet wijzigen. Zijn bestandstools weigeren met een melding die begint met `<repo> is read-only for this run`, en binnen een sandbox is de checkout voor elk proces alleen-lezen, dus een shellcommando dat daar schrijft, mislukt met "Operation not permitted". Dat geldt ook voor `git commit` en een build of test die zijn uitvoer binnen de checkout schrijft.
-
-Dit wordt één keer beslist, wanneer de run start. Een wijziging van een grant werkt pas bij de volgende run van de agent, en dat geldt ook voor een repository die tijdens een run aan de space wordt toegevoegd.
-
-Waar de serverbeheerder de sandbox heeft uitgezet, worden alleen de bestandstools van de agent zelf en de schrijftools van Claude Code geweigerd, en shellcommando's kunnen de checkout nog steeds wijzigen. Er kan in beide gevallen niets zonder de schrijfgrant worden gepusht, omdat elke push tegen die grant wordt gecontroleerd.
-
-## Wat de sandbox toevoegt en waar hij stopt
-
-Op Linux bouwt `bubblewrap` een mount-namespace, dus de agent ziet werkelijk alleen wat erin is gebonden. Op macOS begint het Seatbelt-profiel bij "allow" en snijdt er weigeringen uit, omdat een volledig standaard-weigerend profiel een interactieve shell onbruikbaar maakt: de agent kan nog steeds het grootste deel van de host _lezen_, en je geregistreerde checkouts worden beschermd door expliciete schrijf- en rename-weigeringen in plaats van door onzichtbaarheid. Beide zijn isolatie op namespaceniveau, geen kernelbeveiligingsgrens. Wanneer het werk dat nodig heeft, gebruik je een [rig](/nl-NL/handleiding/concepten/rigs/).
-
-Op elke backend:
-
-- Een run ziet zijn eigen werkmap, de worktrees van het gesprek, de configuratie van zijn agent (alleen-lezen) en de bijlagen van de ruimte (alleen-lezen). De map van een andere agent, de datamap van de server, zijn databases en geheimen zijn nooit bereikbaar.
-- Je geregistreerde checkouts, geheimenbestanden (`~/.ssh`, `~/.aws`, cloud- en forge-inloggegevens) en de opstartbestanden van de shell kunnen niet worden geschreven.
-- Een run kan geen commando toevoegen of vervangen in de mappen waaruit de server programma's draait, dus globale installaties mislukken met "Operation not permitted", terwijl lokale installaties in het project en `npx`-achtige runs blijven werken. Zie [De commandomappen van de server](/nl-NL/handleiding/referentie/sandboxbackends/#de-commandomappen-van-de-server).
-- Het netwerk bereikt alleen een allowlist van domeinen (modelproviders, git-hosting, pakketregisters), en nooit de metadata-eindpunten van de cloud.
-- Op macOS draait niets onder je thuismap behalve geïnstalleerde toolchains, de eigen worktrees van de run en mappen die je hebt goedgekeurd, en programma's die een run bouwt, draaien vanuit zijn eigen tijdelijke map. De eerste keer dat een agent een programma uit een andere map nodig heeft, krijg je een kaart; de beslissingen staan onder [**Instellingen → Server → Sandbox**](/nl-NL/handleiding/gidsen/sandboxbeleid/#uitvoeringsrechten-bekijken-en-intrekken).
-
-Een geblokkeerde bewerking verschijnt in het transcript van de run, met de naam van wat is geprobeerd en wat is geblokkeerd. Die komt van de sandbox, niet van een beveiligingsregel.
-
-De door de server gehoste terminal opent de hostshell alleen voor de [eigenaar](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder) van de server. Iedereen anders krijgt een gesandboxde terminal, met de beperkingen van een agent, in de eigen mappen van de werkruimte. Alleen wie een terminal heeft geopend, kan erin typen, hem lezen of sluiten.
-
-## Scripts in codemodus
-
-Scripts van de [codemodus](/nl-NL/handleiding/concepten/codemodus/#hoe-scripts-zijn-ingesperd) zijn helemaal niet afhankelijk van de sandbox van de agent: elk draait in een eigen proces, `cc_codemode`, dat zichzelf vergrendelt voordat het het script leest.
-
-| Host | Wat de runner op zichzelf toepast |
+| Standaard | Actieklassen |
 | --- | --- |
-| Linux | Een allowlist van systeemaanroepen (seccomp) die het weinig meer laat dan lezen van zijn invoer, schrijven naar zijn uitvoer, zijn eigen geheugen beheren, klokken lezen en afsluiten; geen nieuwe privileges en geen capabilities; geen core dumps; geen bestandsschrijfacties, geen nieuwe processen en hooguit drie open bestanden; 3 GiB adresruimte; een harde limiet op processortijd. Landlock wordt erbij gezet waar de kernel dat ondersteunt. |
-| macOS | Een standaard-geweigerd sandboxprofiel dat ook procesinformatie, controles op bestandsbestaan, systeem- en hardware-informatie en de bijbehorende kernelaanroepen weigert; geen core dumps, geen bestandsschrijfacties en een harde limiet op processortijd. |
-| Windows | Een nieuwe AppContainer voor elk script, in een job dat één proces toestaat, 3 GiB geheugen en geen gebruikersinterface, met dynamische code, kindprocessen en win32k-aanroepen uitgeschakeld. **Nog niet op Windows getest.** |
+| **Eerst vragen** | `fileDelete`, `gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `hostExecution`, `controlPlaneWrite`, `runStart` |
+| **Vraagt altijd** *(geen `Allow` mogelijk)* | `controlPlaneDelete`, `automationChange` |
+| **Toestaan** *(vertrouwt op sandbox)* | `fileWriteOutsideWorktree`, `gitCommit`, `networkEgress`, `secretAccess`, `packageInstall`, `processSpawn`, `workspaceMutation`, `enclosureControl` |
 
-Wat dit niet dekt: een script kan nog alles doen wat de tools van de run toestaan, omdat zijn toolaanroepen echte toolaanroepen zijn; op macOS kan het nog altijd te weten komen of een proces-id bestaat; en een fout in de JavaScript-engine of de kernel wordt door de afsluiting ingeperkt, niet uitgesloten.
-
-## Bevestigingen komen van de beveiligingen, niet van de sandbox
-
-De sandbox heeft geen goedkeuringspad. Wanneer je een bevestiging ziet in een ruimte — keur deze push goed, keur deze verwijdering goed — is die opgeworpen door de beveiligingsengine of het opdrachtbeleid van de harness, _voordat_ de actie de runtime bereikte. Daarom is een vraag zonder verbonden goedkeurder ook een weigering: de beslissing wordt genomen voordat er iets draait.
-
-## Gerelateerde concepten
-
-- [Codemodus](/nl-NL/handleiding/concepten/codemodus/): scripts die tools aanroepen, en de runner die ze insluit
-- [Rigs en omhullingen](/nl-NL/handleiding/concepten/rigs/): de stap boven de sandbox — wanneer het werk een hele wegwerp-VM nodig heeft met een kernelgrens, niet een omhuld proces
-- [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/): de beleidslaag boven de ondergrens van het besturingssysteem en waar goedkeuringen echt vandaan komen
-- [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/): waar isolatie past in de dispatchstroom
-- [Modi](/nl-NL/handleiding/concepten/modi/): hoe een modus het tooloppervlak en het opdrachtbeleid verkleint
-- [Sandboxbackends](/nl-NL/handleiding/referentie/sandboxbackends/): de backends en hun configuratie
+- **Argumentbeperkingen:** regels kunnen matchen op paden (`repos/**`, `!**/.env`), git-refs (`['**', '!main']`), hosts (`*.internal`), commandoprefixen, exacte tools of verwijderaantallen. Beperkte regels winnen van onbeperkte regels binnen dezelfde scope.
+- **Controlevlakklassen:** tools die Control Center zelf wijzigen, vereisen een mens achter de run; alleen die persoon (of een beheerder) kan goedkeuren, en `controlPlaneDelete` en `automationChange` kunnen nooit op **Toestaan** worden gezet.
+- **Vaste goedkeuringen (`Approve for 8 hours`):** schrijven smalle, tijdelijke regels met beperkte scope (bijv. `feature/**` in één ruimte). Ze slaan prompts over, nooit weigeringen.
+- **Autonomieknop:** profiel per (ruimte, agent) (`Propose only`, `Act with approval`, `Act freely`), gelaagd met dezelfde engine.
 
 ## Gerelateerde gidsen
 
-- [Sandboxbeleid configureren](/nl-NL/handleiding/gidsen/sandboxbeleid/): controleren of runs in een sandbox draaien en uitvoerbare toekenningen nalopen
-- [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/): wat de diagnostiek allemaal controleert
+- [Beveiligingsregels en sandboxbeleid](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)
+- [Rechten, rollen en SSO](/nl-NL/handleiding/concepten/autorisatie/)
+
+## Gerelateerde concepten
+
+- [Rigs (wegwerpmachines)](/nl-NL/handleiding/concepten/rigs/)
+- [Sandboxes, SSO en referentie voor chatbruggen](/nl-NL/handleiding/referentie/sandboxbackends/)

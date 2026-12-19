@@ -1,14 +1,26 @@
 import 'dart:typed_data';
 
 /// One transcription update for an in-progress dictation (PRD 25 §2). The host
-/// runs a rolling-window transcriber and pushes a window's text as it finalizes;
-/// [isFinal] marks the last update after the session stops.
+/// runs a rolling-window transcriber. While a window is being spoken it pushes
+/// the window's text so far several times a second ([isInterim]), each update
+/// replacing the one before; when the window is cut it pushes the settled
+/// text, which replaces the tentative one for good. [isFinal] marks the last
+/// update after the session stops.
 class DictationPartial {
   /// Creates a [DictationPartial].
-  const DictationPartial({required this.text, this.isFinal = false});
+  const DictationPartial({
+    required this.text,
+    this.isInterim = false,
+    this.isFinal = false,
+  });
 
   /// The transcribed text of this window (already trimmed/de-hallucinated).
+  /// Empty on an [isInterim] update that withdraws the tentative text.
   final String text;
+
+  /// Whether [text] is the tentative reading of the window still being
+  /// spoken, to be replaced by the next update.
+  final bool isInterim;
 
   /// Whether this is the terminal update (the session stopped and drained).
   final bool isFinal;
@@ -18,7 +30,7 @@ class DictationPartial {
 ///
 /// The client captures the mic (16 kHz mono PCM16) and streams frames to the
 /// host, which runs the SAME windowed transcriber the meeting recorder uses and
-/// pushes back finalized windows via [watchPartials]. The thin client owns no
+/// pushes back tentative and settled windows via [watchPartials]. The thin client owns no
 /// ASR model — dictation runs over RPC exactly like meeting recording. The
 /// owning workspace is injected by the host from the session binding, never a
 /// parameter.

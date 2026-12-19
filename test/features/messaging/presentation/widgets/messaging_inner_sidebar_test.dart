@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
@@ -18,9 +19,12 @@ import 'package:control_center/features/identity/providers/identity_providers.da
 import 'package:control_center/features/messaging/presentation/ide/ide_editor_chrome.dart';
 import 'package:control_center/features/messaging/presentation/ide/ide_rig_host.dart';
 import 'package:control_center/features/messaging/presentation/widgets/conversations_sidebar_section.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_flyout.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folder_glyph.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folders_list.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_height_reveal.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_hover_card.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_pr_card_list.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_pr_subtitle.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_adornments.dart';
@@ -624,6 +628,98 @@ void main() {
       await tester.pumpWidget(Container());
     });
 
+    testWidgets('a rest on a space row raises the flyout beside the sidebar; '
+        'it then follows the pointer, and a sweep raises nothing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: _commonOverrides(
+            spaces: [_space, _spaceB],
+            pullRequests: {
+              _space.id: [_pullRequest(761)],
+            },
+          ),
+          child: _wrap(_router(spacesRoute(_workspaceId))),
+        ),
+      );
+      addTearDown(() => tester.pumpWidget(Container()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final card = find.byType(SpaceHoverCard);
+      Finder row(String name) => find.ancestor(
+        of: find.text(name),
+        matching: find.byType(SpaceFlyoutTarget),
+      );
+      String shownName() => tester.widget<SpaceHoverCard>(card).name;
+      const short = Duration(milliseconds: 200);
+      expect(short, lessThan(kSpaceFlyoutDwell));
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+
+      // A sweep: each row restarts the wait, so the time on the first row
+      // never counts for the second.
+      await mouse.moveTo(tester.getCenter(row('Dev Team')));
+      await tester.pump(short);
+      await mouse.moveTo(tester.getCenter(row('Ops')));
+      await tester.pump(short);
+      expect(card, findsNothing);
+
+      // Resting there raises it.
+      await tester.pump(kSpaceFlyoutDwell);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(card, findsOneWidget);
+      expect(shownName(), 'Ops');
+      // The panel's caption size, not the row's text style carried over.
+      expect(
+        DefaultTextStyle.of(
+          tester.element(find.byType(SpaceHoverCard)),
+        ).style.fontSize,
+        CcTypography.caption.fontSize,
+      );
+      // Beside the sidebar with air between, level with its row, never on it.
+      final ops = tester.getRect(row('Ops'));
+      final panel = tester.getRect(
+        find.ancestor(of: card, matching: find.byType(DecoratedBox)).first,
+      );
+      expect(panel.left, greaterThanOrEqualTo(ops.right + kSpaceFlyoutGap));
+      expect(panel.top, closeTo(ops.top, 0.5));
+
+      // Up already: the next row takes it at once and it slides there.
+      await mouse.moveTo(tester.getCenter(row('Dev Team')));
+      await tester.pump();
+      expect(card, findsOneWidget);
+      expect(shownName(), 'Dev Team');
+      // The name's own tooltip and the pull request line's stay away.
+      expect(find.byType(SpacePrCardList), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 40));
+      final dev = tester.getRect(row('Dev Team'));
+      double top() => tester
+          .getRect(
+            find.ancestor(of: card, matching: find.byType(DecoratedBox)).first,
+          )
+          .top;
+      expect(top(), inExclusiveRange(dev.top, ops.top), reason: 'mid-slide');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(top(), closeTo(dev.top, 0.5));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Dev Team'), findsNWidgets(2));
+
+      // Off the list it goes, and the next row waits again.
+      await mouse.moveTo(Offset.zero);
+      await tester.pump(kSpaceFlyoutLinger);
+      await tester.pump();
+      expect(card, findsNothing);
+      await mouse.moveTo(tester.getCenter(row('Ops')));
+      await tester.pump(short);
+      expect(card, findsNothing);
+      await mouse.moveTo(Offset.zero);
+      await tester.pump(const Duration(seconds: 1));
+      expect(card, findsNothing);
+    });
+
     testWidgets('folder overflow only activates when hovered, like spaces', (
       tester,
     ) async {
@@ -670,7 +766,25 @@ void main() {
       await tester.pump();
       expect(_overflowTriggerWash(tester).a, 0);
       final spaceMenuX = tester.getCenter(_overflowTrigger()).dx;
-      expect(folderMenuX, closeTo(spaceMenuX, 0.5));
+      // The folder's caret keeps the end column, a space row's overflow axis;
+      // the folder's own overflow sits one column in from it.
+      final caretX = tester
+          .getCenter(
+            find.descendant(
+              of: find.widgetWithText(CcSidebarItem, 'Planning'),
+              matching: find.byIcon(AppIcons.chevronDown),
+            ),
+          )
+          .dx;
+      expect(caretX, closeTo(spaceMenuX, 0.5));
+      expect(
+        folderMenuX,
+        closeTo(spaceMenuX - kSpaceSidebarTrailingControl, 0.5),
+      );
+      // An empty folder has no caret: its overflow takes the end column.
+      await mouse.moveTo(tester.getCenter(find.text('Delivery')));
+      await tester.pump();
+      expect(tester.getCenter(_overflowTrigger()).dx, closeTo(spaceMenuX, 0.5));
       await mouse.moveTo(tester.getCenter(_overflowTrigger()));
       await tester.pump();
       expect(_overflowTriggerWash(tester).a, closeTo(0.16, 0.001));
@@ -2219,7 +2333,7 @@ void main() {
 
     for (final direction in TextDirection.values) {
       testWidgets('a folder row mirrors in ${direction.name}: glyph at the '
-          'start, pin and shared marks at the end', (tester) async {
+          'start, pin before the name, shared mark at the end', (tester) async {
         final fixture = _FolderServerFixture([
           _folder(
             'one',
@@ -2264,17 +2378,136 @@ void main() {
         // Start is the right edge in RTL.
         final sign = direction == TextDirection.rtl ? -1 : 1;
         expect(sign * (name - glyph), greaterThan(0), reason: 'glyph at start');
-        for (final mark in [pinned, shared]) {
-          expect(
-            sign * (tester.getCenter(mark).dx - name),
-            greaterThan(0),
-            reason: 'mark at end',
-          );
-        }
+        final pin = tester.getCenter(pinned).dx;
+        expect(sign * (pin - glyph), greaterThan(0), reason: 'pin after glyph');
+        expect(
+          sign * (tester.getRect(find.text('Planning')).center.dx - pin),
+          greaterThan(0),
+          reason: 'pin before name',
+        );
+        expect(
+          tester
+              .getRect(pinned)
+              .overlaps(tester.getRect(find.text('Planning'))),
+          isFalse,
+        );
+        expect(
+          sign * (tester.getCenter(shared).dx - name),
+          greaterThan(0),
+          reason: 'shared mark at end',
+        );
         expect(find.text('Dev Team'), findsOneWidget);
+
+        // With the overflow revealed, the caret is still the end-most thing
+        // on the row and nothing covers a mark or the caret.
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        addTearDown(mouse.removePointer);
+        await mouse.moveTo(tester.getCenter(find.text('Planning')));
+        await tester.pump();
+        final caret = find.descendant(
+          of: row,
+          matching: find.byIcon(AppIcons.chevronDown),
+        );
+        final dots = find.ancestor(
+          of: _overflowTrigger(),
+          matching: find.byType(CcTappable),
+        );
+        final rects = [
+          for (final finder in [pinned, shared, dots.first, caret])
+            tester.getRect(finder),
+        ];
+        // The overflow comes first, then the shared mark, then the caret.
+        expect(
+          sign * (rects[1].center.dx - rects[2].center.dx),
+          greaterThan(0),
+          reason: 'overflow before the shared mark',
+        );
+        for (var i = 0; i < rects.length - 1; i++) {
+          expect(
+            sign * (rects.last.center.dx - rects[i].center.dx),
+            greaterThan(0),
+            reason: 'caret at the far end',
+          );
+          for (var j = i + 1; j < rects.length; j++) {
+            expect(rects[i].overlaps(rects[j]), isFalse, reason: '$i over $j');
+          }
+        }
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('a folder row says open or closed, and its caret toggles it '
+        'with the overflow revealed', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ..._commonOverrides(spaces: [_space]),
+            spaceFoldersProvider(_workspaceId).overrideWithValue([
+              _folder('one', 'Planning', ['g-1']),
+              _folder('two', 'Delivery', const []),
+            ]),
+          ],
+          child: _wrap(_router(spacesRoute(_workspaceId))),
+        ),
+      );
+      addTearDown(() => tester.pumpWidget(Container()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final handle = tester.ensureSemantics();
+      await tester.pump();
+      Tristate expandedOf(String name) => tester
+          .getSemantics(
+            find.descendant(
+              of: find.widgetWithText(CcSidebarItem, name),
+              matching: find.byType(CcTappable),
+            ),
+          )
+          .flagsCollection
+          .isExpanded;
+      expect(expandedOf('Planning'), Tristate.isTrue);
+      // An empty folder discloses nothing.
+      expect(expandedOf('Delivery'), Tristate.none);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.text('Planning')));
+      await tester.pump();
+      expect(_overflowTrigger(), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.widgetWithText(CcSidebarItem, 'Planning'),
+          matching: find.byIcon(AppIcons.chevronDown),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Dev Team'), findsNothing);
+      expect(expandedOf('Planning'), Tristate.isFalse);
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+
+      // By keyboard: the row, then its overflow, which shows while focused
+      // and carries its name.
+      for (var i = 0; i < 40 && _overflowTrigger().evaluate().isEmpty; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      expect(_overflowTrigger(), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+      final focused = tester.getSemantics(
+        find.ancestor(
+          of: _overflowTrigger(),
+          matching: find.byType(CcTappable),
+        ),
+      );
+      expect(focused.label, l10n.spaceFolderActions);
+      expect(focused.flagsCollection.isFocused, Tristate.isTrue);
+      handle.dispose();
+    });
 
     testWidgets('long-press on the space row does not archive or open a menu', (
       tester,

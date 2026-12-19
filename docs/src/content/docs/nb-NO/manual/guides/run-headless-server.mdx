@@ -1,25 +1,15 @@
 ---
-title: Kjør en headless server
-description: Kjør den headless binærfilen for cc_server eller Docker-imaget, par en klient til den og gjør den tilgjengelig.
-dateModified: 2026-11-08
+title: Driv en egen server og flåtearbeidere
+description: Kjør cc_server via Docker eller binærfil, par skrivebords- og nettklienter, og koble eventuelt til cc_worker-flåteutførere.
 slug: nb-NO/handbok/slik-gjor-du/kjor-headless-server
-sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
+sourceHash: 375a89ad3f83ba91bdf165709e5a527cbaa53f18
 ---
 
-Kjør `cc_server` på en maskin som står på hele tiden, og koble deg deretter til den fra skrivebordet, en nettleser eller telefonen. Serveren kjører headless på macOS, Linux og Windows.
+Kjør `cc_server` på en maskin som alltid er på, slik at agenter fortsetter å kjøre når laptopen sover, og teamkolleger deler én server. Koble til fra skrivebordsappen, nettleseren ([app.usectrl.dev](https://app.usectrl.dev)) eller telefonen.
 
-## Kjør i Docker (forhåndsbygde imager)
+## Kjør med Docker (anbefalt)
 
-Hver utgivelse publiserer en selvhostet stakk med fire GHCR-imager — backend-en, de to statiske tynne klientene og det valgfrie paringsreléet — pluss den valgfrie påloggingstjenesten `cc-connect` ([Kjør en Connect-server](/nb-NO/handbok/slik-gjor-du/kjor-connect-server/)). En selvhostet installasjon trenger ingen utsjekking av kildekoden. Fest en versjonstagg (`ghcr.io/samuelalev/<image>:0.0.20`) eller følg `latest`.
-
-| Image                                     | Hva det er                                   | Publiserer       |
-| ------------------------------------------------- | -------------------------------------------- | ---------------- |
-| `ghcr.io/samuelalev/cc-server`            | Backend-en: database, agenter, MCP, webhooker | `-p 9030:9030`   |
-| `ghcr.io/samuelalev/cc-webapp`            | Nettklienten (statisk nginx)                 | `-p 8080:8080`   |
-| `ghcr.io/samuelalev/cc-remote`            | Telefonfølgeappen (PWA, statisk nginx)       | `-p 8081:8080`   |
-| `ghcr.io/samuelalev/cc-signaling-server`  | Det krypterte tilkoblingsreléet (valgfritt)  | `-p 8788:8788`   |
-
-Hele stakken som en compose-fil:
+Fest en versjonstagg (f.eks. `:0.0.20`) eller bruk `:latest`. All tilstand ligger i `/data`.
 
 ```yaml
 services:
@@ -36,7 +26,7 @@ services:
     image: ghcr.io/samuelalev/cc-remote:latest
     ports: ["8081:8080"]
     restart: unless-stopped
-  signaling:
+  signaling: # optional fallback relay when clients cannot reach server directly
     image: ghcr.io/samuelalev/cc-signaling-server:latest
     ports: ["8788:8788"]
     restart: unless-stopped
@@ -45,147 +35,80 @@ volumes:
   cc_data:
 ```
 
-Før du eksponerer noe av dette utenfor loopback:
-
-- **`cc-server`-imaget leveres med `CC_SERVER_INSECURE=1`** slik at det kan binde `0.0.0.0`. Legg en TLS-avsluttende omvendt proxy (Caddy, Traefik, nginx eller en Cloudflare Tunnel) foran det, eller monter et sertifikat, sett `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` og fjern `CC_SERVER_INSECURE`. Hvert flagg har en miljøvariabel du kan sette med `docker run -e …` eller `environment:`. På en plattform som injiserer `PORT` (Render, Fly), lytter imaget på den.
-- **`/data` er den eneste tilstanden.** Ta sikkerhetskopi av volumet, så er containeren utbyttbar.
-- **Leverandørhemmeligheter hører hjemme i en montert `.env`, aldri i `-e`.**
-  Serveren nekter å starte når `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`,
-  `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` eller en `SLACK_*SECRET*` ligger
-  i prosessmiljøet. Monter filen skrivebeskyttet på `/app/bin/.env`
-  (`-v /secure/cc.env:/app/bin/.env:ro`), eller konfigurer appene i
-  Innstillinger.
-- **Par en klient fra inne i imaget** før den første tilkoblingen (se [Par en klient](#par-en-klient)):
-
+**Før du eksponerer serveren utenfor loopback:**
+- Sett en TLS-reverse-proxy (Caddy, Traefik, nginx, Cloudflare Tunnel) foran, **eller** monter sertifikater (`CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`) og fjern `CC_SERVER_INSECURE`.
+- Oppbevar leverandørhemmeligheter (`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, `SLACK_*SECRET*`) i en montert skrivebeskyttet `/app/bin/.env`, **aldri** `-e` (serveren nekter å starte hvis de er eksportert i miljøet).
+- Par din første klient:
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **Signaleringsreléet er en reserveløsning.** En telefon bruker en direkte vei (LAN, tailnet eller `wss://`) når en er tilgjengelig. Hopp over reléet hvis klientene dine alltid når serveren direkte.
+## Kjør binærfilen og start serveren
 
-## Bygg fra kildekoden
-
-Du trenger [Dart SDK](https://dart.dev/get-dart) via [fvm](https://fvm.app), dette repositoryet og verktøykjeden for native kode som staging-skriptet krever (Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake og en C++-kompilator). Fra roten av repositoryet:
+Last ned et frittstående arkiv ([Installer](/nb-NO/handbok/installer/)), eller bygg fra kildekode (`scripts/natives/build_natives.sh && scripts/build_server.sh`).
 
 ```bash
-scripts/natives/build_natives.sh
-scripts/build_server.sh
-```
-
-De native bibliotekene er påkrevd: en server bygget uten dem nekter å starte og navngir det manglende biblioteket. Bruk `scripts/build_server.sh` i stedet for en naken `dart build cli`, som utelater medieverktøyene serveren trenger. Den kjørbare filen havner i `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`; kommandoene nedenfor forutsetter at denne mappen er på `PATH`. Et ferdigbygd [frittstående serverarkiv](/nb-NO/handbok/installer/#frittstående-server) fungerer på samme måte.
-
-## Par en klient
-
-En ny datamappe har ingen paret enhet, så lag en med underkommandoen `pair`. Den kan kjøres før første oppstart eller mot en server som kjører:
-
-```bash
+# Mint a pairing key (30-day expiry; add --host <ip/dns> --client-url https://app.usectrl.dev for a web QR)
 cc_server pair --data-dir ./data --port 9030
-```
 
-Den skriver ut tre verdier du limer inn i en klients tilkoblingsskjema:
-
-```
-Connect a thin client (paste into its connect form):
-  Server      ws://localhost:9030/rpc
-  Device id   web-client
-  Pairing key <a freshly generated key>
-```
-
-Oppgi `--host` med adressen en annen maskin skal ringe til, siden `localhost` ikke er tilgjengelig derfra. Med `--client-url` skriver den også ut en QR-kode som kan skannes fra terminalen, og som åpner nettklienten ferdig utfylt:
-
-```bash
-cc_server pair --data-dir ./data --port 9030 \
-  --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
-```
-
-Enheten tilhører serverens eier. Paring oppretter aldri et arbeidsområde: eierens klient oppretter det første under onboarding. Legitimasjonen utløper etter 30 dager; kjør `pair` på nytt for samme `--device` for å utstede en ny. Alle `pair`-flaggene står i [CLI-referansen](/nb-NO/handbok/referanse/cc-server-cli/#pair).
-
-:::caution[Denne QR-koden er ikke telefon-QR-koden]
-`--client-url` bygger en lenke for **nettklienten**. **Remote**-telefonappen trenger en QR-kode utstedt fra **Innstillinger → Deg → Dine enheter** i en klient som kjører. Se [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/).
-:::
-
-Hold paringsnøkkelen hemmelig. Ved første tilkobling sjekker du serverens fingeravtrykk mot en pålitelig kilde. En klient nekter en server hvis identitet senere endres, så par på nytt gjennom en pålitelig kanal hvis du erstatter serveren.
-
-## Start serveren
-
-På loopback, som er alt en klient på samme maskin trenger:
-
-```bash
+# Local loopback only
 cc_server --data-dir ./data --port 9030
-```
 
-For å nå den fra en annen maskin, bind alle grensesnitt. En binding utenfor
-loopback uten TLS blir **avvist ved oppstart** (`Refusing to bind non-loopback address … without TLS`), så oppgi et sertifikat:
-
-```bash
+# Public with TLS (non-loopback refuses to start without TLS or --insecure)
 cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
-```
 
-Eller avslutt TLS i en omvendt proxy på et klarert privat nettverk og start serveren med `--insecure` bak den:
-
-```bash
+# Behind a TLS-terminating reverse proxy
 cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` påvirker bare den ytre lytteren: klientøktene er alltid ende-til-ende-kryptert. Bak en proxy, NAT eller tunnel setter du `--public-url` til adressen klientene ringer; den står som standard på den lokale bindingen. For en tunnel serveren administrerer selv, se `--tunnel` i [CLI-referansen](/nb-NO/handbok/referanse/cc-server-cli/#rekkevidde-og-tls), eller slå på **Del denne serveren** i **Innstillinger → Server → Tilkobling og status**.
+Bruk `DART_VM_OPTIONS=--new_gen_semi_max_size=8` under systemd eller launchd for å holde minnebruken i ro lav. Sjekk oppstartslinjen `cc_server exposure:` for `bind`, `tls`, `relay`, `tunnel`, `owner` og `sandbox=native|off|unavailable`.
 
-Serveren kjører til `SIGINT`/`SIGTERM`. Legg den under systemd eller launchd med `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, som holder ned minnebruken i ro.
+- **Valg av pålogging:** kjør `cc_server connect status|enable --url …|disable`, eller sett `CC_CONNECT_URL` (`hosted`, `off`, eller URL).
+- **Webopprinnelse:** hvis du selvhoster `cc-webapp`, legg til dens opprinnelse i `--allowed-origins` (standard er `https://app.usectrl.dev` + loopback).
+- **Endepunkter:** `GET /healthz` er offentlig. `POST /mcp` og `GET /sse` krever alltid `Authorization: Bearer <token>`.
 
-### Les oppstartslinjene
+## Koble til skrivebords- eller nettklienter
 
-Linjen som starter med `cc_server exposure:` viser hvor langt serveren kan nås (`bind`, `tls`, `relay`, `tunnel`), om en serverens eier er registrert (`owner`), og hvordan agenter kjører på denne maskinen (`sandbox`):
+- **Ny skrivebords- eller nettapp:** klikk **Koble til en server**, skriv inn `ws(s)://…/rpc`-URL-en pluss enten en **invitasjonskode** eller **enhets-ID og paringsnøkkel** (under **Bruk en paringsnøkkel**). Eller bruk **Lim inn en paringslenke** (viser en forhåndsvisning av serveren før du kobler til).
+- **Legg til eller bytt servere på skrivebordet:** åpne **Innstillinger → Server → Tilkobling og status → Legg til server** (inkluderer LAN- og tailnet-oppdagelse), og klikk **Bytt** (direkte, uten omstart).
 
-- `sandbox=native`: hver agentkjøring pakkes inn i OS-sandkassen.
-- `sandbox=off`: du startet serveren med `--sandbox off`, så alles agenter kjører uten begrensninger på denne maskinen.
-- `sandbox=unavailable`: verten har ingen sandkasse-backend (Windows, eller Linux uten `bwrap` og `socat`), så bare agentkjøringer serverens eier står ansvarlig for, starter. Alle andres kjøringer avvises med «Denne serveren har ingen sandkasse, så bare eieren kan kjøre agenter her.»
+:::note[Vanlige tilkoblingsfeil]
+- **Nettleser blokkert:** legg til dens opprinnelse i `--allowed-origins`.
+- **Serveridentiteten endret seg:** klienten fester serverens fingeravtrykk. Verifiser utenfor båndet før du parer på nytt.
+- **Port i bruk:** stopp en lokal skrivebordsserver, eller send en annen `--port`.
+- **Ikke medlem av dette arbeidsområdet:** be en arbeidsområdeadministrator om en invitasjon.
+:::
 
-Se [Konfigurer sandkasse-policyer](/nb-NO/handbok/slik-gjor-du/sandkassepolicyer/#sjekk-om-agentkjøringene-dine-er-sandkasset).
+## Koble til en flåtearbeider (`cc_worker`)
 
-## Koble til en klient
+Flåtearbeidere kjører leide jobber uten å beholde varig tilstand. Bygg fra samme utgivelse som `cc_server`:
 
-- **Skrivebordsappen**: på førstegangsskjermen klikker du **Koble til en server**, eller legger til serveren senere under **Innstillinger → Server → Tilkobling og status**. Se [Koble til en ekstern server](/nb-NO/handbok/slik-gjor-du/koble-til-ekstern-server/).
-- **Nettklient**: åpne [app.usectrl.dev](https://app.usectrl.dev) (eller din egen kopi av nettbygget), klikk **Koble til en server**, og skriv inn server-URL-en og, under **Bruk en paringsnøkkel**, enhets-id-en og paringsnøkkelen.
-- **Telefon**: par **Remote**-appen fra en klient som kjører. Se [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/).
+:::note[Gjeldende omfang]
+Vanlig agentutsending bruker ikke flåtearbeidere. Arbeidere kjører en `agentRun`-jobbs `CC_JOB_COMMAND` (uten sandkasse) i en frisk klone. `pipelineStep`, `codeIndex` og `goldenRender` kjører en `git`-probe, og `benchmark` og `evalBatch` støttes ikke.
+:::
 
-`cc_server` leverer ingen nettbunt (`GET /` gir 404). Host nettklienten selv på en hvilken som helst HTTPS-vert (`cc-webapp`-imaget gjør dette) og legg til opprinnelsen i `--allowed-origins`; standarden tillater bare `https://app.usectrl.dev`, pluss loopback. Hvis du bygger nettbunten for hånd i stedet for med `scripts/build_web.sh`, legger du editorens ressursfiler på plass etterpå med `node tool/stage_resource_assets.mjs build/web`.
-
-## Velg hvordan folk logger inn
-
-Den første klienten som kobler til som servereier, blir spurt om hvordan denne
-serveren logger inn folk på GitHub, Google Calendar og Linear: **Bruk appene til
-Control Center**, **Bruk mine egne apper** eller **Bruk en egen Connect-server**.
-Fra terminalen er det samme valget:
-
-```bash
-cc_server connect status --data-dir ./data
-cc_server connect enable --url https://connect.example.com --data-dir ./data
-cc_server connect disable --data-dir ./data
-```
-
-`CC_CONNECT_URL` (`hosted`, `off` eller en URL) i serverens miljø eller `.env` låser valget i stedet. Med **Bruk mine egne apper** registrerer du hver leverandør under **Innstillinger → Server → Enkel pålogging → Leverandørapper**; **Opprett min GitHub-app** setter opp GitHub i ett trinn. Se [Opprett GitHub-appen](/nb-NO/handbok/slik-gjor-du/github-app/) og [Control Center Connect](/nb-NO/handbok/referanse/connect/).
-
-Pålogginger via Connect trenger ingen offentlig adresse. Pålogginger via serverens egne apper sender nettleseren tilbake til serveren, så sett `--public-url` til en adresse som folks nettlesere kan nå. En arbeidsområdeadministrator kan overstyre valget for ett arbeidsområde under **Innstillinger → Arbeidsområde → Integrasjoner**.
-
-## Før du eksponerer porten
-
-- **MCP krever tokenet sitt.** Hver forespørsel til `POST /mcp` eller `GET /sse`, også fra loopback, må sende `Authorization: Bearer <token>`. Serverens eier leser og roterer det i **Innstillinger → Server → MCP-servere**. Se [Bruk MCP-serveren](/nb-NO/handbok/slik-gjor-du/mcp-server/).
-- **`GET /healthz` er offentlig.** Den rapporterer serverens id, navn, identitetsfingeravtrykk og versjon til alle som kan nå porten.
-
-Alle flagg, miljøvariabler og underkommandoer står i [`cc_server` CLI-referansen](/nb-NO/handbok/referanse/cc-server-cli/). Ukjente flagg ignoreres stille, så sjekk oppstartslinjene når et flagg ser ut til å ikke ha noen effekt.
+1. **Bygg:** `cd apps/cc_worker && fvm dart build cli` (binærfilen ligger på `build/cli/<os_arch>/bundle/bin/cc_worker`).
+2. **Par:** `cc_server pair --data-dir <dir> --device my-worker --label "Build box"` og lagre nøkkelen i en fil med begrenset tilgang.
+3. **Kjør:**
+   ```bash
+   ./build/cli/<os_arch>/bundle/bin/cc_worker \
+     --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
+   ```
+   Valgfrie flagg: `--name`, `--max-jobs <n>` (standard `4`), og `CC_WORKER_CACHE` for klonemappen.
+4. **Administrer:** åpne **Observerbarhet → Live → Arbeidere** for å **Tøm**, **Fortsett**, **Tilbakekall** eller **Fjern** arbeidere, og inspiser **Jobber**.
 
 ## Relaterte guider
 
-- [Koble til en ekstern server](/nb-NO/handbok/slik-gjor-du/koble-til-ekstern-server/)
-- [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)
-- [Kjør en flåteworker](/nb-NO/handbok/slik-gjor-du/kjor-fleet-worker/)
+- [Telefonapp og enhetsparing](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)
 - [Sikkerhetskopier og gjenopprett](/nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett/)
-- [Kjør en Connect-server](/nb-NO/handbok/slik-gjor-du/kjor-connect-server/)
+- [Vær vert for Control Center Connect](/nb-NO/handbok/slik-gjor-du/kjor-connect-server/)
+- [Koble til MCP-klienter og -servere](/nb-NO/handbok/slik-gjor-du/mcp-server/)
 
 ## Relaterte konsepter
 
-- [Drift og klienter](/nb-NO/handbok/konsepter/drift/)
-- [Fjernstyring og mobil](/nb-NO/handbok/konsepter/fjernstyring/)
+- [Arkitektur og utrulling](/nb-NO/handbok/konsepter/arkitektur/)
+- [cc_server-CLI og sikkerhetskopiering](/nb-NO/handbok/referanse/cc-server-cli/)

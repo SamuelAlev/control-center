@@ -1,91 +1,50 @@
 ---
-title: 设置 Linear 集成
-description: 在服务器上存储 Linear API 密钥，让智能体可以调用 Linear，并为新工单选择 Linear 作为工单服务商。
+title: Linear 与外部跟踪器
+description: 连接 Linear 以执行个人操作和工作区自动化，或将工单保留在 Control Center 本地。
 slug: zh-CN/手册/操作指南/linear-集成
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-Control Center 中的 Linear 有两种身份，两者都是浏览器登录：你自己的身份，用于你所做的操作；以及工作区的 Control Center 应用，用于智能体和流水线所做的操作。对于保存在 Control Center 自身中的工单，你两者都不需要；参见[创建和管理工单](/zh-CN/手册/操作指南/管理工单/)。
+默认情况下，工单保存在 Control Center 本地（**本地**）。要使用 **Linear**，需要同时连接你的个人登录（用于你执行的操作）和工作区自动化（用于同步、流水线和智能体）。设置中列出了 Jira 和 ClickUp，但目前尚不可用。
 
-## 前提条件
+## 为工作区启用 Linear
 
-- 服务器可以让人们登录 Linear：通过 Control Center Connect，或使用服务器自己的 Linear 应用（[注册你自己的 Linear 应用](#注册你自己的-linear-应用)）。由服务器所有者在 **设置 → 服务器 → 单点登录** 中选择
-- 工作区管理员，用于选择 Linear 作为工单服务商，以及连接 Linear 自动化
+1. 工作区管理员打开 **设置 → 工作区 → 集成 → 工单系统**，并将 **工单服务商** 设为 **Linear**。
+2. 点击 **连接 Linear 用于自动化**，并在浏览器中为你的 Linear 工作区批准该应用（自动化的问题和评论将显示为 Control Center，而不是某个人）。
 
-## 为工作区选择 Linear
+如果浏览器显示 8 个字符的代码（Control Center Connect），请将其输入对话框，或让 `control-center://` 链接自动完成。
 
-1. 前往 **设置 → 工作区 → 集成**，找到**工单系统**卡片
-2. 将**工单服务商**设为 **Linear**
+## 个人登录
 
-此后你创建的工单都是 Linear 工单。**本地**会把工单保存在该服务器自己的数据库中，并隐藏 Linear 相关的行。Jira 和 ClickUp 已列出，但暂不可用。
+1. 打开 **设置 → 你 → 个人资料 → 工单**。
+2. 点击 **登录 Linear**，并在浏览器中批准。
 
-## 登录 Linear
+你自己的 Linear 操作始终使用你的个人登录（不会回退到其他任何人）。除非工作区使用自己的登录应用，否则它在所有工作区中通用。智能体通过 Control Center 工具写入 Linear，这些工具会先检查 **写入外部跟踪器** 护栏。
 
-你自己的 Linear 登录位于**设置 → 你 → 个人资料**中的**工单系统**卡片上：
+<details>
+<summary>注册你自己的 Linear OAuth 应用（服务器或工作区）</summary>
 
-1. 点击**登录 Linear**
-2. 在浏览器中批准
-3. 使用服务器自己的应用时，对话框会自行察觉登录完成。通过 Connect 时，输入浏览器显示的 8 位代码，或让它通过 `control-center://` 链接打开 Control Center
+**服务器范围（服务器所有者，在 `Use my own apps` 下）：**
+1. 在 [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new) 创建 OAuth 应用。
+2. 从 **设置 → 服务器 → 单点登录 → 提供商应用 → Linear** 中添加两个回调 URL：`<server origin>/oauth/linear/callback` 和 `<server origin>/oauth/linear_app/callback`。
+3. 粘贴 **客户端 ID**（使用 PKCE，无需客户端密钥）。可选择添加 **服务 API 密钥**（服务器 `.env` 中的 `LINEAR_API_KEY`，绝不会在 shell 环境中导出），作为备用的自动化认证。
 
-你在 Control Center 中对 Linear 做的任何操作，都只使用这次登录，别无其他。如果你尚未登录，应用会要求你登录，而不会冒充别人行事。
+**仅限一个工作区（管理员）：** 在 **设置 → 工作区 → 集成 → Control Center Connect** 下，选择 **使用我自己的应用**，点击 **应用**，然后在 **Linear 应用** 卡片中填写其回调 URL 和 **客户端 ID**（以及可选的 **服务 API 密钥**）。更改客户端 ID 会使该工作区中的所有人退出 Linear，并断开自动化连接。
 
-该登录在服务器上的每个工作区中都可使用，除非某个工作区有自己的登录应用：该工作区会保留自己的 Linear 登录，卡片会说明适用哪一种。
+</details>
 
-## 连接 Linear 自动化
+## 常见问题
 
-**Linear 自动化**这一行位于**设置 → 工作区 → 集成**中的**工单系统**卡片上，代表工作区的 Control Center 应用在 Linear 中的身份。工单同步、流水线和智能体都用它写入，因此自动化创建的议题和评论会显示为 Control Center，而不是某个人。
-
-1. 工作区管理员点击**连接 Linear 用于自动化**
-2. 他们在浏览器中，按上述方式为 Linear 工作区批准该应用
-
-之后这一行会显示“已连接到 _你的 Linear 工作区_”。只有工作区管理员可以连接或断开它。
-
-智能体通过 Control Center 自己的工具写工单，这些工具会先询问**写入外部跟踪器**规则。
-
-## 注册你自己的 Linear 应用
-
-选择**使用我自己的应用**时，使用你自己的应用；在 Connect 下，服务器的应用和服务 API 密钥仍会保存，但不再使用。
-
-1. 在 [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new) 创建一个 OAuth 应用
-2. 把 **设置 → 服务器 → 单点登录 → 提供商应用 → Linear** 在**回调 URL**下显示的两个回调 URL 原样添加进去：`<server origin>/oauth/linear/callback` 与 `<server origin>/oauth/linear_app/callback`
-3. 把**客户端 ID**粘贴到 Linear 区块中
-
-没有客户端密钥：服务器使用 PKCE 登录。
-
-同一区块还可以填写一个可选的**服务 API 密钥**。它是服务器自己的 Linear 凭据，供尚未连接 Linear 自动化的工作区用于自动化。请把它保存在**设置**中，或服务器的 `.env` 文件里的 `LINEAR_API_KEY` 中：当 `LINEAR_API_KEY` 被导出到服务器的进程环境中时，服务器会拒绝启动。
-
-## 为一个工作区提供自己的 Linear 应用
-
-工作区可以改用自己的应用登录 Linear，而不使用服务器的。只有工作区管理员或所有者可以设置。
-
-1. 按上文步骤创建一个 Linear OAuth 应用
-2. 前往 **设置 → 工作区 → 集成**。在 **Control Center Connect** 卡片上选择**使用我自己的应用**，然后点击**应用**
-3. 在**工单**下会出现 **Linear 应用**卡片。将该卡片在**回调 URL**下显示的两个回调 URL 原样添加到 Linear 应用中
-4. 粘贴它的**客户端 ID**，并可选择为此工作区的自动化填入**服务 API 密钥**
-
-此工作区的应用会响应此工作区中所有 Linear 登录与自动化请求，无论服务器以何种方式让人登录。它绝不会回退到服务器的应用或 Connect：在设置客户端 ID 之前，此工作区的 Linear 处于关闭状态，该行会说明缺少什么。其服务 API 密钥只在这里使用；没有它，同步就需要**连接 Linear 用于自动化**。
-
-切换工作区的登录应用，或更改工作区的客户端 ID，会让该工作区中的所有人从 Linear 退出登录，并断开其自动化。他们需通过新应用重新登录。
-
-## 故障排查
-
-### Linear 这一行提示登录未设置
-
-服务器既没有自己的 Linear 应用，也没有 Connect。服务器所有者可以在 **设置 → 服务器 → 单点登录** 中选择其一。当工作区使用自己的应用时，该行会改为显示设置尚未完成：工作区管理员需在 **设置 → 工作区 → 集成** 的 **Linear 应用**卡片中添加客户端 ID。
-
-### 工单同步因认证错误而失败
-
-该工作区没有连接 Linear 自动化，而服务器也没有服务 API 密钥，因此同步没有可用的凭据。工作区管理员点击**连接 Linear 用于自动化**即可解决。
-
-### 连接自动化时提示该 Linear 工作区已在别处连接
-
-该 Linear 工作区的 Control Center 应用已经连接到了另一台 Control Center 服务器。
+- **“尚未设置登录”：** 服务器所有者需要在 **设置 → 服务器 → 单点登录** 下选择 Connect，或注册 Linear 应用（或工作区管理员完成 **Linear 应用** 卡片）。
+- **同步认证错误：** 在 **设置 → 工作区 → 集成** 下点击 **连接 Linear 用于自动化**。
+- **“Linear 工作区已在其他地方连接”：** 该 Linear 工作区的 Control Center 应用已关联到另一台服务器。
 
 ## 相关指南
 
-- [创建和管理工单](/zh-CN/手册/操作指南/管理工单/)
-- [设置 GitHub 集成](/zh-CN/手册/操作指南/github-集成/)
+- [工单与项目](/zh-CN/手册/操作指南/管理工单/)
+- [GitHub、GitLab 与 Bitbucket](/zh-CN/手册/操作指南/连接代码托管/)
+- [托管 Control Center Connect](/zh-CN/手册/操作指南/运行-connect-服务器/)
 
 ## 相关概念
 
-- [工单与委派](/zh-CN/手册/概念/工单/)
+- [工单、流水线与编排](/zh-CN/手册/概念/工单/)

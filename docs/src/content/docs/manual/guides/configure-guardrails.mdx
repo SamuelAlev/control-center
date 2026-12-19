@@ -1,107 +1,55 @@
 ---
-title: Configure guardrails
-description: Set allow, ask-first and deny rules for agent actions, test them with the what-if probe and tune per-space autonomy.
+title: Guardrails and sandbox policies
+description: Set allow, ask-first, or deny rules for agent actions, apply policy templates, test rules, and check OS sandboxing on your server.
 ---
 
-Guardrails decide whether an agent's action runs, asks for approval first, or
-is refused. They are enforced server-side at the point the tool is called,
-never by an instruction in a prompt. Writing a rule needs the `admin` role.
+Control Center enforces two independent layers: **guardrails** (allow / ask first / deny rules checked server-side on every tool call) and the **OS sandbox** (Seatbelt on macOS, bubblewrap on Linux/WSL2) configured at server boot.
 
-## Set a decision for an action
+## Configure action guardrails
 
-1. Go to **Settings → Workspace → Agent permissions**
-2. Pick a scope with the segmented control: **Workspace**, **Agent** (then choose
-   the agent), or **Space** (then choose the space)
-3. On the row for the action, pick **Allow**, **Ask first** or **Deny**
-4. To drop a rule you set, press the reset button that appears at the end of that
-   row (**Clear to inherited**) — the decision falls back to the wider scope
+Requires the `admin` role. Open **Settings → Workspace → Agent permissions**:
 
-Each row shows where its setting comes from: **This scope**, **Inherited** or
-**Built-in default**. **Delete spaces, pipelines and runs** and **Change
-pipelines, triggers and schedules** offer no **Allow**: a person answers each
-one. The actions and their defaults are listed in
-[Guardrails](/manual/concepts/guardrails/#actionclass-a-deliberately-closed-taxonomy).
+1. Pick a scope: **Workspace**, **Agent**, or **Space**. Narrower scopes win (**Space > Agent > Workspace > Mode preset > Default**).
+2. Set each action to **Allow**, **Ask first**, or **Deny** (click **Clear to inherited** to remove an override). Unanswered **Ask first** prompts deny automatically.
+   - *Always asks:* **Delete spaces, pipelines and runs** and **Change pipelines, triggers and schedules** never offer **Allow**.
+3. **Templates:** under **Policy templates**, apply **Strict**, **Balanced**, or **Permissive** (all deny pushes to `main`, `master`, `release/*`, and `production`). Use **Copy policy** / **Paste policy** to copy across workspaces.
+4. **What if? probe:** test an action + optional command (e.g. `git push origin main`), agent, space, and mode to see the exact decision and winning rule.
 
-The narrower scope wins: a **Space** rule beats an **Agent** rule, which beats
-a **Workspace** rule, so an **Allow** at the workspace does not override a
-**Deny** set for a space. An **Ask first** with nobody connected to answer is
-denied.
+### Standing approvals and autonomy dial
 
-Checkpoint: set **Push to a remote** to **Deny** at the workspace scope, then run
-the what-if probe below on `git push origin main`. The result reads `deny` with
-source `workspace`.
+- **Standing approvals (`Approve for 8 hours`):** scoped to the space and target (e.g. `feature/**` branches). Review or **Revoke** them under the action's row at **Agent permissions → Space**. They never override a **Deny**.
+- **Autonomy dial:** in a space's **Manage participants**, set each agent to **Default** (= Act with approval), **Propose only** (refuses gated actions), **Act with approval**, or **Act freely** (skips default prompts; explicit **Ask first** rules still ask).
 
-## Start from a template
+*Note:* **Access the network** is checked at run start — **Deny** disables the sandbox network. Claude Code's file reads bypass hooks (bounded only by the OS sandbox).
 
-1. On the same page, under **Policy templates**, pick **Strict**, **Balanced**
-   or **Permissive** and press **Apply**
-2. Adjust single rows in the matrix as above
+## Check OS sandboxing on the server
 
-A template writes ordinary workspace rules, replacing your workspace setting for
-each action it names. Every template denies pushes to `main`, `master`,
-`release/*` and `production`. **Copy policy** and **Paste policy** move a
-workspace's rules to another workspace.
+Open **Settings → Server → Maintenance → Sandboxing** (shows the server host's backend; the toggle/picker there are local device preferences only), or check the server startup log:
 
-## Review and revoke standing approvals
+- `sandbox=native`: every run is wrapped in the OS sandbox.
+- `sandbox=unavailable`: host has no backend (Windows, or Linux without `bubblewrap`/`socat`). Only runs accountable to the **server owner** start; everyone else is refused with *"This server has no sandbox, so only its owner can run agents here."*
+- `sandbox=off`: started with `--sandbox off` (`CC_SERVER_SANDBOX=off`). Every member's runs start unconfined on the host.
 
-Answering an approval card with **Approve for 8 hours** writes a standing
-approval: a rule that lets the same kind of action through without asking until
-it ends.
+:::caution[Linux and WSL2]
+With bubblewrap installed and the sandbox on, native dispatch currently fails closed (even for the owner). See [Sandboxes, SSO, and chat bridge reference](/manual/reference/sandbox-backends/#sandbox-backends).
+:::
 
-1. Go to **Settings → Workspace → Agent permissions** and pick the scope. An
-   approval is written for the space the question came from, so pick **Space**
-   and then that space
-2. Under the action's row, read the entry: what it allows (for example, pushes
-   to branches matching `feature/**`), who gave it and when it ends
-3. To end it now, point at the entry and press **Revoke**. Agents ask again from
-   their next action on
+## Executable grants (macOS)
 
-A standing approval never overrides **Deny**: if you set an action to **Deny**
-while one is running, its entry reads **not in effect while denied** until it
-ends or you revoke it.
+On macOS, running binaries from home-directory folders outside toolchains/worktrees prompts once and saves **Allowed** or **Blocked** for the workspace. Review or **Revoke** decisions under **Settings → Server → Sandbox → Executable grants** (admins revoke).
 
-## Test a rule with the what-if probe
+## Troubleshooting
 
-1. On the same page, scroll to **What if?**
-2. Pick an **Action**
-3. Optionally fill in **Command (optional)** (for example `git push origin main`),
-   **Agent (optional)**, **Space (optional)** and **Mode**
-4. Read the result: the decision, the reason and **Source:**
-
-The probe runs the same resolver the agents run against, so the answer is
-exact. Pick a read-only mode to see the **Mode preset** layer, which the matrix
-does not show.
-
-## Set a space's autonomy dial
-
-1. Open the space
-2. Open **Manage participants** from the space header
-3. Under **Autonomy** on the agent's row, pick **Default**, **Propose only**,
-   **Act with approval** or **Act freely**
-
-**Propose only** refuses every gated action, and the agent proposes it in a
-message instead. **Act freely** skips only the questions no rule asked; an
-**Ask first** rule still asks. **Default** behaves as **Act with approval**.
-
-## Know where guardrails do not reach
-
-- **Claude Code's reads** never pass through the guard. Its shell commands,
-  file writes and web calls do, and its pushes go through the push gateway like
-  every agent's.
-- **A mode's own output verb** (`submit_plan`, `propose_orchestration`) is not
-  blocked by **Propose only**, so the mode can still deliver.
-- **Without a sandbox**, these rules are the whole enforcement, not a second
-  line. Check which case you are in with
-  [Configure sandbox policies](/manual/guides/sandbox-policies/#check-whether-your-agent-runs-are-sandboxed).
+- **Push refused unexpectedly:** `Control Center policy: …` means a rule denied it or timed out; `… is not linked to this workspace` means an unlinked target; missing push credential means sign in to GitHub, install the GitHub App, or check the member's write grant.
+- **Run refused with "no sandbox":** on Linux install `bubblewrap socat` (see caveat above); on Windows or to allow all members unconfined, only the server owner can pass `--sandbox off`.
 
 ## Related guides
 
-- [Configure sandbox policies](/manual/guides/sandbox-policies/)
-- [Create and configure an agent](/manual/guides/create-agent/)
-- [Manage adapters and models](/manual/guides/adapters/)
+- [Create and configure agents](/manual/guides/create-agent/)
+- [Costs, observability, and diagnostics](/manual/guides/manage-costs/)
+- [Self-host a server and fleet workers](/manual/guides/run-headless-server/)
 
 ## Related concepts
 
-- [Guardrails — one policy for every mutating action](/manual/concepts/guardrails/)
-- [Modes](/manual/concepts/modes/)
-- [Sandbox and security](/manual/concepts/sandbox-security/)
+- [Sandboxes and guardrails](/manual/concepts/sandbox-security/)
+- [Sandboxes, SSO, and chat bridge reference](/manual/reference/sandbox-backends/)

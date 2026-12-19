@@ -1,52 +1,44 @@
 ---
-title: Een apparaat koppelen
-description: Koppel je telefoon (of een tweede browser of desktop) aan je Control Center-server, zodat je de fleet op afstand kunt volgen.
+title: Telefoonapp en apparaten koppelen
+description: Koppel je telefoon of een andere client met een QR-code, schakel meldingen in en keur acties goed, chat en beoordeel PR's onderweg.
 slug: nl-NL/handleiding/gidsen/apparaat-koppelen
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Koppel een telefoon, een tweede browser of een andere desktopapp aan je server. Zie [Afstandsbediening en mobiel](/nl-NL/handleiding/concepten/afstandsbediening/) voor hoe de koppeling werkt en welk beveiligingsmodel erbij hoort.
+Koppel je telefoon, een tweede browser of een andere desktop via **Instellingen → Jij → Je apparaten** (de desktop- of webapp is vereist; een gekoppelde telefoon kan geen apparaten koppelen of intrekken).
 
-## Vereisten
+Op je telefoon hoeft niets te worden geïnstalleerd: de QR-code opent de webapp **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) of je zelf gehoste `cc-remote`).
 
-- Een desktop- of webclient die met je server is verbonden, en een werkruimte die is ingesteld. Een gekoppelde telefoon kan geen apparaten koppelen of intrekken.
-- De server is bereikbaar vanaf het apparaat dat je koppelt. Op hetzelfde netwerk werkt dit gewoon; verder weg draagt de relay het verkeer. Als het paneel **Niet bereikbaar** antwoordt in plaats van een QR-code of inloggegevens, publiceer dan eerst een route: **Deze server delen** bij **Instellingen → Server → Verbinding en status**, of de `--public-url` van de server (zie [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/)).
-- Voor een telefoon: niets te installeren. De QR opent de **Remote**-webapp ([remote.usectrl.dev](https://remote.usectrl.dev/) standaard, of je eigen kopie uit de `cc-remote`-image).
+## Een apparaat koppelen
 
-## Stap 1: Het koppelingspaneel openen
+1. Open **Instellingen → Jij → Je apparaten** en klik op **Een nieuwe client koppelen**.
+2. Voer een label in (bijvoorbeeld `My phone`), kies **Telefoon**, **Webbrowser** of **Desktop-app** en klik op **Koppelen**.
+   - **Telefoon:** scan de QR-code (of kopieer de link). Bevestig **Verbinding maken met deze server?** nadat je de vingerafdruk hebt gecontroleerd.
+   - **Browser / desktop:** open de link of plak die in **Een koppelingslink plakken** (of voer het apparaat-id en de koppelingssleutel in).
+3. Als het paneel **Niet bereikbaar** toont, schakel dan **Deze server delen** in onder **Instellingen → Server → Verbinding en status** of stel `--public-url` in op `cc_server`.
 
-Open **Instellingen → Jij → Je apparaten**. Die lijst toont de clients die aan je account op deze server zijn gekoppeld.
-
-## Stap 2: Een nieuwe client koppelen
-
-Klik op **Een nieuwe client koppelen** in de paginakop, geef hem een label (bijv.
-"Mijn telefoon"), kies het type — **Webbrowser**, **Desktop-app** of **Telefoon**
-— en klik op **Koppelen**.
-
-- Voor een **telefoon** verschijnt een QR-code. Scan die met de camera van de telefoon, of kopieer de link en open hem in een willekeurige browser. Hij wijst de Remote-app naar je server en bevat de referentie.
-- Voor een **browser** of **desktop** kopieer je in plaats daarvan de getoonde link (of het apparaat-id en de koppelingssleutel) naar de nieuwe client. Open de link in een browser, of plak hem in de desktopapp bij **Een koppelingslink plakken**.
-
-De telefoon vraagt **Verbinding maken met deze server?** voordat hij iets opslaat. Controleer de vingerafdruk van de server bij een betrouwbare bron voordat je bevestigt.
-
-:::caution[Een gescande QR geeft onmiddellijk toegang]
-Er is geen goedkeuringsstap: een aangemaakt apparaat is actief vanaf het moment dat het wordt aangemaakt. Behandel de QR en de koppelingssleutel als een wachtwoord, en trek alles in dat je niet bedoelde uit te delen.
+:::caution[Behandel koppelingslinks als wachtwoorden]
+Een gescande QR-code geeft meteen toegang zonder extra goedkeuring. Inloggegevens verlopen na **30 dagen**. Gebruik **Naam wijzigen** of **Intrekken** (beëindigt actieve sessies binnen enkele seconden) onder **Instellingen → Jij → Je apparaten**.
 :::
 
-Om de telefoon vanaf nu te gebruiken, zie [Control Center op je telefoon gebruiken](/nl-NL/handleiding/gidsen/gebruik-op-telefoon/).
+## De telefoonapp gebruiken (Remote)
 
-## Gekoppelde apparaten beheren
+Voeg de pagina via het browsermenu toe aan het **beginscherm** van je telefoon (vereist op iOS/iPadOS voor meldingen). De telefoon wisselt onafhankelijk van je desktop van werkruimte en heeft geen terminals, editors of rigs.
 
-Via **Instellingen → Jij → Je apparaten** kun je een apparaat **Naam wijzigen** of **Intrekken** dat je niet meer vertrouwt, zoals een verloren telefoon. Intrekken beëindigt de actieve sessie binnen enkele seconden en kan niet ongedaan worden; koppel het apparaat opnieuw om het te herstellen.
+Tabbladen onderaan: **Postvak in**, **Tickets**, **Chat**, **PR's**, **Agenda** en **Nieuws**.
 
-Inloggegevens verlopen 30 dagen nadat ze zijn uitgegeven, of ze nu hier zijn aangemaakt of met `cc_server pair`. Koppel opnieuw om een nieuwe uit te geven.
+- **Meldingen inschakelen:** tik op het instellingenpictogram → **Achtergrondmeldingen → Meldingen inschakelen** en kies daarna categorieën (**Agenten**, **Berichten**, **Tickets**, **Pull requests**, **Agenda**, **Machines**). Gebruik **Waarschuwingen op dit apparaat pauzeren** om tijdelijk te dempen. Waarschuwingen bevatten geen berichttekst en vereisen HTTPS.
+- **Postvak in:** beantwoord kaarten **Goedkeuring vereist** (**Goedkeuren**, **Weigeren** of **Goedkeuren voor 8 uur**), reageer op kaarten **Vraag voor jou**, los geblokkeerde inloggegevens op en ga naar PR's.
+- **Chat:** lees en start gesprekken, verstuur bijlagen, zet berichten in de wachtrij, sorteer ze opnieuw, bewerk ze of stuur ze bij (**Nu bijsturen**), en bedien runs (**Run stoppen**, **Pauzeren bij volgende beurt**, **Hervatten**, **Voortgang en context**).
+- **Tickets en PR's:** maak tickets aan, werk ze bij en wijs ze toe; lees PR-diffs, plaats inline-opmerkingen, reageer op threads, keur goed of vraag wijzigingen aan, en voeg samen.
+- **Instellingenmenu:** opent ook **Plannen** (hele of geselecteerde stappen goedkeuren), **Begeleide doelen** (**Herhalen**-schema's starten), **Schema's**, **Machtigingen en controlelog**, **Verbindingen en inloggegevens** en **Dit apparaat loskoppelen**.
 
 ## Gerelateerde gidsen
 
-- [Control Center op je telefoon gebruiken](/nl-NL/handleiding/gidsen/gebruik-op-telefoon/)
-- [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/): zorg ervoor dat de server überhaupt bereikbaar is
-- [Verbinden met een externe server](/nl-NL/handleiding/gidsen/externe-server-verbinden/): wijs er een volledige client naar
+- [Een server en fleet-workers zelf hosten](/nl-NL/handleiding/gidsen/headless-server-draaien/)
+- [Postvak, meldingen en nieuwsfeed](/nl-NL/handleiding/gidsen/postvak-in-trieren/)
 
 ## Gerelateerde concepten
 
-- [Afstandsbediening en mobiel](/nl-NL/handleiding/concepten/afstandsbediening/)
-- [Deployment en clients](/nl-NL/handleiding/concepten/deployment/)
+- [Mobiel, chatbruggen en afstandsbediening](/nl-NL/handleiding/concepten/afstandsbediening/)
+- [Architectuur en uitrol](/nl-NL/handleiding/concepten/architectuur/)

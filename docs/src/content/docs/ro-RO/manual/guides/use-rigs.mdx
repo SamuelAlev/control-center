@@ -1,131 +1,62 @@
 ---
-title: Oferă unui agent o mașină pe care să testeze
-description: Oferă unui agent un browser, un desktop, un emulator Android sau un Simulator iOS de unică folosință — urmărite live, cu controale pe care le poți prelua.
+title: Testează pe mașini de unică folosință (stații)
+description: Oferă agenților un browser, un desktop Linux, un emulator Android, un Simulator iOS sau o mașină virtuală de terminal, de unică folosință, pe care o poți urmări și prelua live.
 slug: ro-RO/manual/ghiduri-practice/foloseste-statii
-sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
+sourceHash: 955f7ebad2aab5faca958418f1e3bb966f240305
 ---
 
-O **stație** este o mașină de unică folosință pe care un agent o deschide când trebuie să încerce efectiv ceva: să încarce o pagină, să dea clic prin aplicația de desktop, să atingă un telefon. O poți urmări cum lucrează în timp real și îi poți prelua controalele oricând vrei. Motivul pentru care stațiile sunt construite așa este descris în [Stații și incinte](/ro-RO/manual/concepte/statii/).
+O **stație** este o mașină de unică folosință pe care un agent o deschide ca să testeze software-ul în condiții reale: încarcă o aplicație web, navighează printr-o interfață desktop sau atinge o versiune mobilă. Poți urmări live și preia controlul oricând.
 
-## Configurează o dată
+## Configurare o singură dată
 
-Stațiile rulează pe mașina care găzduiește `cc_server` — aceeași mașină, nu cea la care te uiți. **Setări → Server → Stații** arată ce poate porni serverul tău și fiecare mașină care rulează acum.
+Stațiile rulează pe mașina care găzduiește `cc_server`. Verifică disponibilitatea și mașinile în funcțiune sub **Setări → Server → Stații**.
 
-| Suprafață | Rulează pe | Configurare |
-|---|---|---|
-| **Terminal (VM)** | Un microVM care pornește o imagine Ubuntu fixată | Nimic — imaginea este descărcată automat la prima utilizare |
-| **Browser (VM)** | Un microVM care pornește o imagine Debian fixată, cu Chromium, Firefox sau WebKit instalat la prima utilizare | Nimic — la fel |
-| **Computer (VM)** | QEMU cu o imagine de desktop Linux care include Chromium, Firefox, WebKit și un set de bază de CLI de tip runner găzduit de GitHub | Instalează QEMU (`brew install qemu`), apoi **Descarcă** sau **Importă** o imagine de desktop în **Setări → Server → Stații** |
-| **Android** | Emulatorul Android de la Google | Instalează Android SDK, creează un AVD și pornește-l (mai jos) |
-| **Simulator iOS** | CoreSimulator pe Mac-ul serverului | Instalează Xcode și runtime-ul iOS solicitat, apoi instalează puntea de automatizare în **Setări → Server → Stații** |
+| Mașină | Rulează pe | Configurare |
+| --- | --- | --- |
+| **Terminal (VM)** | microVM Ubuntu | Nimic (se descarcă automat la prima utilizare) |
+| **Browser (VM)** | microVM Debian (Chromium, Firefox, WebKit) | Nimic (se descarcă automat la prima utilizare) |
+| **Computer (VM)** | Desktop Linux QEMU | `brew install qemu`, apoi **Descarcă** sau **Importă** o imagine în setările pentru stații |
+| **Android** | Emulator Android | Instalează Android SDK, creează și pornește un AVD (exportă `ANDROID_HOME` dacă este nevoie) |
+| **Simulator iOS** | CoreSimulator (macOS) | Instalează Xcode și runtime-ul, apoi dă clic pe **Instalează puntea de automatizare iOS** |
 
-Prima pornire a fiecărui tip descarcă imaginea; mașinile următoare pornesc în câteva secunde.
+## Deschide și controlează o mașină
 
-Pentru **Android**, instalează Android Studio (sau uneltele SDK din linia de comandă), adaugă un dispozitiv virtual în **Device Manager** și pornește-l. Pagina Stații arată atunci Android ca disponibil sau îți spune ce pas lipsește. Dacă pornești `cc_server` dintr-un shell care nu vede SDK-ul, exportă-l:
+1. Într-un spațiu sau pe o pagină PR, deschide meniul `+` al editorului → **Mașini**.
+2. Alege **Computer**, **Chromium**, **Firefox**, **WebKit**, **Android**, **Simulator iOS** sau **Terminal**.
+3. Dă clic pe **Pornește mașina**.
 
-```sh
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-```
+Filele nu pornesc niciodată automat la restaurarea aspectului. Închiderea unei file întreabă dacă mașina trebuie să rămână în funcțiune sau să se oprească. Fila implicită pentru browser, Android sau iOS împarte mașina cu `browser_use`, `mobile_use` și `ios_use` (filele suplimentare deschid mașini separate de comparație). Cere agenților să instaleze build-urile `.apk` sau `.app` pentru simulator direct din worktree.
 
-Pentru **iOS**, serverul trebuie să ruleze pe macOS, cu Xcode și un runtime iOS Simulator instalate. Ca proprietar al serverului, apasă **Instalează puntea de automatizare iOS** pe pagina Stații.
+Cât timp ții controlul (**Ai controlul**), agenții pot în continuare să facă capturi de ecran, dar acțiunile care modifică starea sunt refuzate. Dă clic pe **Oprește mașina** când ai terminat.
 
-## Deschide o mașină
+:::note[Cine poate urmări și controla]
+Urmărirea necesită acces de citire la depozitele spațiului; controlul necesită acces de scriere (membrii cu acces doar la citire văd **Doar vizualizare**). Mașinile terminal personale sau cele care au conectările tale la forge pot fi controlate doar de tine (și de rulările care acționează în numele tău).
+:::
 
-1. Într-un spațiu sau pe o pagină de PR, deschide meniul `+` al editorului.
-2. Sub **Mașini**, alege **Computer**, **Chromium**, **Firefox**, **WebKit**, **Android** sau **Simulator iOS**.
-3. Apasă **Pornește mașina**. Fila arată fiecare etapă a pornirii.
+## Clipboard și fișiere
 
-Fila este limitată la conversație, la fel și instrumentul agentului. O filă
-Chromium, Firefox sau WebKit și `browser_use`, Android și `mobile_use` sau
-Simulator iOS și `ios_use` se adresează aceleiași mașini implicite. Sloturile
-suplimentare din interfață sunt mașini de comparație separate; instrumentele
-agentului folosesc întotdeauna mașina implicită.
+- **Copiere și lipire:** folosește `Cmd+C`/`Cmd+V` pe macOS (`Ctrl+C` trimite în continuare întreruperea către shell-uri) sau `Ctrl+C`/`Ctrl+V` pe Windows/Linux. Lipirea *în* este permisă implicit; copierea *în afară* cere confirmare (acordare de 10 minute sau **Permiteți întotdeauna** sub **Setări → Server → Stații → Acces la clipboard**).
+- **Trage fișiere înăuntru:** Browser (VM) livrează o lăsare reală de fișier în pagină; Computer (VM) salvează în `~/Drops` și copiază căile; terminalele copiază fișierul (sau imaginea lipită) și tastează calea lui.
+- **Trage fișiere afară:** funcționează din Computer (VM) (trage în afara zonei de afișare sau copiază în managerul de fișiere).
 
-Pentru a testa o versiune mobilă, cere agentului să o instaleze: `mobile_use` primește un `.apk`, iar `ios_use` un director `.app` de simulator, ambele din worktree.
+## Acces la rețea și imagini personalizate
 
-O filă de stație nu pornește niciodată singură o mașină, nici atunci când aspectul tău este restaurat. Închiderea filei întreabă dacă mașina să rămână pornită sau să fie oprită.
+- **Egress din browser:** mașinile virtuale de browser ajung implicit doar la site-ul produsului. Administratorii spațiului de lucru pot adăuga pe lista de permise gazdele de staging (`api.example.com`, `*.example.com`) la **Setări → Server → Stații → Egress din browser (acest spațiu de lucru)**.
+- **Permite toate gazdele:** proprietarul serverului poate da clic pe pictograma scut (**Permisiuni site → Permite toate gazdele → Repornește fără restricții**) pentru o stație (renunță la starea necomisă a invitatului).
+- **Imagini personalizate:** administratorii pot înlocui imaginile pentru Terminal (VM) și Chromium Browser (VM) la **Imagini personalizate (acest spațiu de lucru)**, folosind referințe Docker Hub sau GHCR fixate prin digest (`@sha256:…`).
 
-## Condu mașina
+## Terminal (VM) și ciclul de viață
 
-Canvasul este al tău, pentru a tasta și a da clic în el oricând nu deține altcineva controlul exclusiv — sau când îl deții tu. Cât timp deții acea blocare, eticheta de stare afișează **Ai controlul**, agentul poate face în continuare capturi de ecran, iar serverul îi refuză acțiunile care modifică starea. Tot ce faci este consemnat pe numele tău.
+Terminalele izolate afișează un badge **VM izolată**, blochează accesul la gazdă, refuză implicit traficul de ieșire în rețea, permit `git push` doar pentru terminalele deschise de tine (stațiile agenților fac doar fetch) și importă la cerere commit-urile invitatului înapoi în `refs/rigs/<id>/*`, fără să-ți mute ramura.
 
-Apasă **Oprește mașina** când ai terminat.
-
-### Cine poate privi și cine poate conduce
-
-O mașină deschisă într-un spațiu urmează depozitele acelui spațiu, la fel cum o face și spațiul însuși (vezi [Spațiile urmează depozitele lor](/ro-RO/manual/concepte/autorizare/#spațiile-urmează-repository-urile-lor)):
-
-- **Privitul** necesită acces de citire la spațiu: un grant de citire pe fiecare depozit pe care îl expune spațiul și autentificarea ta în forge capabilă să le citească pe toate. Privitul acoperă lista de mașini, ecranul, sunetul, starea browserului, porturile ei și citirea clipboardului și a fișierelor ei.
-- **Conducerea** necesită și un [grant de scriere](/ro-RO/manual/concepte/autorizare/#modificarea-codului-necesită-grantul-de-scriere) pe acele depozite. Conducerea acoperă deschiderea unei mașini din spațiu, tastarea și clicurile, preluarea controlului, pornirea, oprirea și închiderea ei, redirecționarea porturilor, scrierea în clipboardul ei, depunerea de fișiere pe ea și folosirea microfonului.
-
-Doar cu acces de citire, mașina afișează **Doar vizualizare**. O mașină care nu aparține niciunui spațiu nu ajunge la niciun worktree, iar fiecare membru al spațiului de lucru o poate privi și conduce.
-
-O mașină care poartă propriile autentificări ale unei persoane este a ei de condus: terminalul ei de mașină sau orice mașină deschisă pentru ea al cărei acces la rețea ajunge la un forge. Doar acea persoană și rulările de agent care acționează doar în numele ei pot conduce mașina. Administratorii spațiului de lucru și proprietarul serverului nu fac excepție de la asta. Ceilalți pe care îi admite spațiul pot în continuare să o urmărească. Terminalul altcuiva nu apare deloc pentru tine, la fel ca sesiunile lui de terminal.
-
-## Mută lucruri înăuntru și în afară
-
-**Copiere și lipire.** Apasă combinația de copiere peste canvas și orice a copiat mașina — text, o imagine, o listă de fișiere — ajunge în clipboardul tău. Lipirea trimite al tău în cealaltă direcție. Pe macOS combinația este ⌘C/⌘V; ⌃C ajunge în continuare la un shell din invitat ca întrerupere. Pe Windows și Linux folosește ⌃C/⌃V.
-
-Lipirea într-o stație este permisă implicit. Copierea dintr-o stație cere întâi
-confirmare — o autorizare de zece minute, sau **Permiteți întotdeauna** în
-**Setări → Server → Stații → Acces la clipboard**. Cele două direcții sunt
-independente și te urmează pe tine, nu spațiul de lucru.
-
-**Trage fișiere înăuntru.** Depune-le oriunde pe canvas.
-
-- Pe **Browser (VM)**, pagina primește o depunere *reală* în punctul în care
-  dai drumul, așa că o zonă de încărcare se comportă exact ca pentru un fișier
-  local.
-- Pe **Computer (VM)**, fișierele ajung în `~/Drops`, iar căile lor merg în clipboardul mașinii, așa că ⌃V le lipește într-un manager de fișiere sau într-un câmp de încărcare.
-- Pe un **terminal**, fișierul este copiat înăuntru și calea lui este tastată
-  la prompt, gata de transmis unei comenzi. Lipirea unei *imagini* într-un
-  terminal face același lucru: este salvată în mașină și primești calea.
-
-**Tragerea fișierelor în afară** funcționează din Computer (VM). Începe să tragi un fișier în interiorul mașinii, du pointerul în afara canvasului și devine o tragere reală pe desktopul tău. Copierea fișierelor în managerul de fișiere al mașinii și lipirea pe partea ta funcționează și ea. Browser (VM) nu oferă asta.
-
-## Permite unui browser să ajungă la mai multe gazde
-
-O stație de tip browser ajunge doar la site-ul produsului până când permiți mai multe.
-
-- Pentru a permite fiecărei mașini de browser din spațiul de lucru să ajungă la site-ul tău de staging sau la altă gazdă, un administrator al spațiului de lucru o adaugă la **Setări → Server → Stații → Ieșire browser (acest spațiu de lucru)**, câte una pe linie: `api.example.com` sau `*.example.com`. Mașinile noi primesc lista.
-- Ca să deschizi o mașină către orice gazdă, proprietarul serverului folosește **Permite toate gazdele** (scutul din bara de instrumente a mașinii sau din meniul **Permisiuni ale site-ului** al unui browser), apoi **Repornește fără restricții**. Repornirea elimină lucrul nesalvat din mașină. Asta funcționează pe orice stație izolată.
-
-Același meniu **Permisiuni ale site-ului** răspunde unei pagini care cere camera, microfonul, locația, notificările sau alte permisiuni de site. Un agent le poate răspunde și el.
-
-## Terminale în interiorul unei stații
-
-Terminalele dintr-un spațiu sau de pe o pagină de PR pot rula într-o stație în loc de pe mașina proprie a serverului: alege **Terminal** sub **Mașini** din meniul `+`. Panoul afișează o insignă **VM izolată**.
-
-- Nimic din ce rulezi nu ajunge la gazdă, iar rețeaua este refuzată implicit.
-- `git push` funcționează într-un terminal deschis de tine, cu accesul tău la forge. O stație deschisă de un agent poate face fetch, dar nu push.
-- Un terminal izolat restaurat afișează **Deschide shell-ul** în loc să pornească la lansare.
-- Worktree-ul tău de pe gazdă rămâne sursa de adevăr. Commit-urile pe care le faci în interiorul unei stații sunt aduse înapoi în `refs/rigs/<id>/*` când ceri; nu îți mută niciodată ramura.
-- Un invitat Linux nu poate compila pentru macOS și nu poate rula `xcodebuild`. Alege backend-ul nativ pentru asta.
-
-Un server de dezvoltare din Terminal (VM) este redirecționat automat către mașina ta: vezi [Redirecționează porturi dintr-un terminal](/ro-RO/manual/ghiduri-practice/redirectionare-porturi/).
-
-## Folosește propria imagine
-
-Un administrator al spațiului de lucru poate indica Terminal (VM) și browserul Chromium (VM) către alte imagini din **Setări → Server → Stații → Imagini personalizate (acest spațiu de lucru)**, de exemplu pentru a preinstala lanțul de unelte al proiectului tău. Mașinile noi îl preiau; cele care rulează își păstrează imaginea. Referința trebuie să fie o imagine din registry. Fixeaz-o după digest (`@sha256:…`) și găzduiește-o pe Docker Hub sau GitHub Container Registry, ale căror gazde de descărcare sunt admise automat. Ce trebuie să conțină o imagine este în [referința pentru stații](/ro-RO/manual/referinta/statii/#setări-per-spațiu-de-lucru).
-
-## Când o stație dispare
-
-- **Inactiv**: după 15 minute fără nimic în curs, o stație de browser, desktop sau mobil se parchează și se trezește la următoarea acțiune. Un terminal izolat așteaptă 45 de minute. După dublul ferestrei de inactivitate, se închide.
-- **Limită de timp**: fiecare stație are o durată de viață strictă pe care nu o poate prelungi.
-- **Memorie**: dacă serverul are nevoie de loc pentru o stație nouă, o închide pe cea mai puțin utilizată recent. O stație pe care cineva o conduce, o privește sau în care are deschis un terminal nu este niciodată luată.
-
-Când o stație izolată se închide, discul ei este aruncat. Închiderea unei
-stații Android se detașează de emulatorul de pe gazdă — nu îl șterge. O stație
-iOS șterge dispozitivul CoreSimulator pe care l-a creat. Adu înapoi mai întâi
-orice vrei să păstrezi.
+Stațiile intră în repaus după **15 min** de inactivitate (45 de minute pentru terminale), se închid după dublul acestei ferestre și sunt evacuate, cel mai puțin recent folosite, sub presiune de memorie (niciodată cât sunt urmărite sau conduse). La închidere, discurile VM-urilor sunt șterse, Android se detașează de emulatorul gazdei, iar pe iOS se șterge dispozitivul simulator temporar.
 
 ## Ghiduri conexe
 
-- [Redirecționează porturi dintr-un terminal](/ro-RO/manual/ghiduri-practice/redirectionare-porturi/)
-- [Configurarea mediilor](/ro-RO/manual/ghiduri-practice/medii/)
-- [Configurează guardrail-urile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/): **Conduce un mediu izolat (stație)** este o clasă de acțiuni pe care o poți seta să permită, să întrebe întâi sau să refuze
+- [Medii de dezvoltare și porturi locale](/ro-RO/manual/ghiduri-practice/medii/)
+- [Politici de guardrail și sandbox](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)
 
 ## Concepte conexe
 
-- [Rig-uri și incinte](/ro-RO/manual/concepte/statii/)
-- [Referința stațiilor](/ro-RO/manual/referinta/statii/)
+- [Stații (mașini de unică folosință)](/ro-RO/manual/concepte/statii/)
+- [Referința mediilor și a stațiilor](/ro-RO/manual/referinta/medii/#stații)

@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Detail screen hosting a Text Markdown WYSIWYG document or Markdraw Canvas.
+/// Detail screen hosting a Text Markdown WYSIWYG document or a Canvas board.
 class DocumentDetailScreen extends ConsumerWidget {
   /// Creates a [DocumentDetailScreen].
   const DocumentDetailScreen({

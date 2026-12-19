@@ -1,44 +1,24 @@
 ---
-title: MCP sunucusunu kullanma
-description: Harici bir MCP istemcisini Control Center’ın araç sunucusuna yöneltin, taşıyıcı token’ını gönderin ve ajanlarınıza diğer MCP sunucularının araçlarını verin.
+title: MCP istemcilerini ve sunucularını bağlama
+description: Control Center'ın araçlarını MCP üzerinden harici düzenleyicilere ve CLI'lara açın; harici çalışma alanı veya kişisel MCP sunucularını ajanlarınıza bağlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu
-sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
+sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
 ---
 
-Bu kılavuz, harici bir MCP istemcisini (Claude Code, bir düzenleyici, MCP Inspector) Control Center’ın kendi araç sunucusuna nasıl bağlayacağınızı ve ajanlarınızın araçlarını aldığı diğer MCP sunucularını nasıl bağlayacağınızı gösterir.
+Control Center, MCP'nin **iki tarafında da** çalışır: kendi araç kaydını harici istemcilere (Claude Code veya düzenleyiciler gibi) sunar ve ajanlarınızın araçlarını kullanabilmesi için üçüncü taraf MCP sunucularına bağlanır.
 
-## Uç noktayı bulma
+Her ikisini de **Ayarlar → Sunucu → MCP sunucuları** altında yapılandırın.
 
-MCP yüzeyi, ana `cc_server` dinleyicisini paylaşır. Ayrı bir MCP portu yoktur.
+## Control Center'ı harici MCP istemcilerine açma
 
-| Uç nokta | Yöntem   | Amaç                                                     |
-| -------- | -------- | -------------------------------------------------------- |
-| `/mcp`   | `POST`   | Streamable HTTP taşıması — bir istemcinin konuştuğu şey budur |
-| `/mcp`   | `DELETE` | Bir oturumu sonlandırır                                  |
-| `/sse`   | `GET`    | Sunucudan gönderilen bildirim akışı                      |
+MCP uç noktası ana `cc_server` bağlantı noktasını paylaşır (varsayılan `9030`; `--bind any` ile başlatılmadıkça yalnızca loopback'e bağlanır):
 
-Yani varsayılan bir yerel kurulum `http://127.0.0.1:9030/mcp` adresindedir.
+- `POST /mcp` (Streamable HTTP) / `DELETE /mcp` (oturumu sonlandır)
+- `GET /sse` (sunucu tarafından gönderilen bildirimler)
 
-1. **Ayarlar → Sunucu → MCP sunucuları** sayfasına gidin
-2. **MCP sunucusu** kartını okuyun — kart, sunucunun çalışıyor mu durduruldu mu
-   olduğunu ve dinlediği portu gösterir
-
-Yüzey varsayılan olarak açıktır. Yalnızca sunucu sahibi token’ı görebilir ve uç noktayı başlatabilir ya da durdurabilir.
-
-Sunucu varsayılan olarak loopback’e bağlanır; bu yüzden `--bind any` ile başlatmadığınız sürece uç noktaya yalnızca `cc_server`’ın çalıştığı makineden erişilebilir. Ardından token’ı başka bir makineden, sunucuya genel ana makine adıyla hitap ederek gönderin.
-
-## Token’ı alın
-
-Her isteğin, loopback dahil her makineden, sunucunun MCP token’ını göndermesi gerekir. Sunucu token’ı ilk kez başladığında oluşturur ve kapatılamaz.
-
-1. **Ayarlar → Sunucu → MCP sunucuları** bölümünde **Kimlik doğrulama token'ı**
-   satırını bulun
-2. **Token’ı göster** düğmesine basın ve kopyalayın
-3. Değiştirmek için **Token’ı yenile** düğmesine basın. Her eski token’ı kullanan istemci, ona yeni token’ı verene kadar reddedilir
-
-## Bir istemci bağlama
-
-İstemcinizi Streamable HTTP uç noktasına yöneltin ve token’ı her istekte, `GET /sse` dahil, `Authorization: Bearer <token>` olarak gönderin. URL içindeki bir token kabul edilmez.
+1. **Ayarlar → Sunucu → MCP sunucuları** bölümünü açın ve **MCP sunucusu**'nun çalıştığını doğrulayın.
+2. **Sunucu sahibi** olarak **Kimlik doğrulama token'ı** altındaki **Token'ı göster**'e tıklayıp kopyalayın (**Token'ı yenile** eski istemcileri geçersiz kılar).
+3. Token'ı istemcinize `Authorization: Bearer <token>` ile ekleyin (URL içindeki token'lar reddedilir):
 
 ```json
 {
@@ -52,99 +32,30 @@ Her isteğin, loopback dahil her makineden, sunucunun MCP token’ını gönderm
 }
 ```
 
-Claude Code’un etkileşimsiz çalıştırması için yapılandırmayı açıkça belirtin:
+Claude Code için: `claude --mcp-config /path/to/mcp.json --strict-mcp-config`.
 
-```bash
-claude --mcp-config /path/to/mcp.json --strict-mcp-config
-```
+Çalışma alanı kapsamındaki her araç `workspace_id` gerektirir (`/workspaces/<workspace_id>/…` yolundan alınır). Uç nokta, siteler arası tarayıcı isteklerini (`403`), tanınmayan `Host` başlıklarını (`403`), JSON olmayan `POST` gövdelerini (`415`) ve eksik veya hatalı token'ları (`401`) reddeder. Mod kapıları ve korumalar normal şekilde uygulanır; **Araç onayı** altında sunucu sahibi **Her zaman sor**, **Yazmaları otomatik onayla** veya **Tümünü otomatik onayla** seçeneğini belirler.
 
-Kontrol noktası: istemciden araçlarını listelemesini isteyin. Control Center’ın biletler, alanlar, bellek, kod grafiği ve inceleme araçlarını görmelisiniz.
+## Ajanlarınız için harici MCP sunucularını bağlama
 
-Uç nokta, token’a bakmadan önce, bir web sayfasının gönderebileceği her şeyi reddeder:
+Bağlı sunuculardaki araçlar, hem yerleşik harness'e hem de Claude Code'a `mcp__<name>__<tool>` olarak görünür (aynı korumalar ve onaylarla). Bunlar harici MCP token'ına veya eşleştirilmiş cihazlara hiçbir zaman sunulmaz.
 
-| İstek | Yanıt |
-| ----------------------------------------------------------------------- | ------ |
-| Bu makinedeki bir sayfa olmayan bir `Origin` başlığı (`http://localhost`, `http://127.0.0.1` ya da `http://[::1]`, herhangi bir port) | `403`, "Kaynaklar arası istekler kabul edilmez" |
-| Bu dinleyicinin loopback adresi ve portu ile sunucunun genel ana makine adı dışında kalan bir `Host` başlığı | `403`, "Bilinmeyen ana makine" |
-| `application/json` olmayan bir gövdeye sahip `POST` | `415` |
-| Token yok ya da yanlış | `401` |
+- **Çalışma alanı MCP sunucuları (yöneticiler):** bu çalışma alanındaki her ajan çalıştırması tarafından paylaşılır.
+- **Sizin MCP sunucularınız (herhangi bir üye):** bu çalışma alanında yalnızca size özeldir; yalnızca sizin başlattığınız çalıştırmalar bunları alır (aynı ada sahip bir çalışma alanı sunucusunun yerini alır).
 
-## Her çağrıyı bir çalışma alanına kapsamlandırma
-
-Çalışma alanı kapsamlı verilere dokunan her araç `workspace_id` gerektirir; bu değer olmadan yapılan bir çağrı reddedilir:
-
-```json
-{
-  "workspace_id": "acme",
-  "title": "Fix login bug",
-  "priority": "high"
-}
-```
-
-Bu kimlik, tarayıcınızın veya uygulamanızın URL’sindeki kimliktir: `/workspaces/<workspace_id>/…`. Tek istisnalar, çalışma alanlarını kapsayan araçlardır; örneğin `list_workspaces` ve haber akışı araçları. Bunlar sunucu sahibinin akışları üzerinde çalışır. Depoya özgü araçlar ayrıca, deponun o çalışma alanına bağlı olduğunu denetler.
-
-## Yüzeyin neyi reddedeceğini bilme
-
-- **Mod kapılaması.** Bir çağrı bir konuşmayı adlandırıyorsa, o konuşmanın [modu](/tr-TR/kilavuz/kavramlar/modlar/) ile denetlenir. Bir ajan konuşmayı atlayarak modundan kaçamaz: mod, etkin çalıştırmasından bulunur.
-- **Koruma önlemleri ve onay.** Değiştiren araçlar, ürünün geri kalanıyla aynı [eylem politikasından](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/) geçer ve bazıları çalıştırılmadan önce bir kişiye sorar.
-- **Araç onayı.** Sunucu sahibi, aynı sayfada **Araç onayı** altında, bu uç nokta üzerinden ya da ajanları aracılığıyla Control Center’ın kendi araçlarının hangi çağrılarının sormadan çalışacağını seçer: **Her zaman sor**, **Yazmaları otomatik onayla** veya **Tümünü otomatik onayla**. Okumalara her zaman izin verilir. Bir çalıştırma içindeki MCP sunucuları, o çalıştırmanın eylem politikasını izler.
-
-`tools/list` tüm kataloğu duyurur. Bkz. [MCP araçları](/tr-TR/kilavuz/referans/mcp-araclari/).
-
-## Ajanlarınızın kullandığı MCP sunucuları
-
-Diğer yön, Control Center’ın bağlandığı ve çalıştırdığı ajanlara sunduğu MCP sunucularıdır. Bunları **Ayarlar → Sunucu → MCP sunucuları** altında, iki düzeyde: tüm çalışma alanı için ya da yalnızca kendiniz için ayarlarsınız. Her iki durumda da Control Center sunucunun kendisine bağlanır ve araçlarını çalıştırmaya iletir; böylece yerleşik harness ve Claude Code aynı araçları ve aynı onay istemlerini alır. Araçlar `mcp__<name>__<tool>` biçiminde görünür.
-
-### Çalışma alanı sunucuları
-
-Çalışma alanı yöneticileri bunları **Çalışma alanı MCP sunucuları** bölümüne ekler. Çalışma alanındaki her ajan çalıştırması bu araçları alır; diğer çalışma alanlarındaki çalıştırmalar almaz.
-
-1. **Sunucu ekle**’yi seçin ve kısa bir ad verin: harfler, rakamlar, `-` ve `_`, en fazla 24 karakter.
-2. **Taşıma**’yı seçin:
-   - **Komut:** bir çalıştırılabilir dosya ve argümanları, ayrıca gereken ortam değişkenleri.
-   - **HTTP** veya **SSE:** URL ve `Authorization: Bearer …` gibi gereken üstbilgiler.
-3. Kaydedin. Kontrol: sunucu araç sayısıyla birlikte **Bağlı** durumunu gösterir.
-
-Ortam değişkeni ve üstbilgi değerleri gizli olarak saklanır ve bir daha gösterilmez. Bir değeri değiştirmek için yenisiyle değiştirin; kaldırmak için adı silin.
-
-Komut, sunucu makinesinde sunucunun kendi kullanıcısı olarak çalışır; bu yüzden sunucu sahibi onaylayana kadar başlamaz. O zamana kadar **Onay bekleniyor** görünür. URL sunucusu hemen çalışır, ancak sunucu sahibi onaylayana kadar yalnızca genel adreslere erişebilir; onay ayrıca `localhost` ve özel ağlara izin verir. Sunucu sahibi bir sunucuyu kaydettiğinde bu onay sayılır. Başka biri sunucunun nasıl başladığını ya da nereye bağlandığını değiştirirse yeniden onay gerekir. Sunucuyu açıp kapatmak onayını korur.
-
-### Kendi sunucularınız
-
-Her üye, aynı formu kullanarak **Kendi MCP sunucularınız** bölümüne kendi sunucusunu ekler. Bu sunucular bu çalışma alanında yalnızca o kişiye aittir: diğer üyeler bunları görmez ve oturum açtığınız bir sunucu sizin adınıza işlem yapar.
-
-- Yalnızca bu çalışma alanında başlattığınız çalıştırmalar bu sunucuların araçlarını alır; yerleşik harness çalıştırmaları da Claude Code çalıştırmaları da aynı şekilde. Başka bir üyenin çalıştırması, kimsenin başlatmadığı otomasyon ve diğer çalışma alanlarındaki çalıştırmalarınız hiçbirini almaz.
-- Sunucunuzun adı bir çalışma alanı sunucusuyla aynı olabilir. Çalıştırmalarınızda sizin sunucunuz kullanılır.
-- Kendi sunucunuza URL ile erişilir ve yalnızca herkese açık adreslere ulaşabilir. Komut çalıştıran kendi sunucusunu yalnızca sunucu sahibi ekleyebilir.
-
-Ne kendi sunucularınız ne de çalışma alanı sunucuları MCP belirtecine ya da eşlenmiş cihazlara sunulur.
-
-### Sunucuya oturum açma
-
-Oturum açmanızı isteyen bir URL sunucusu **Yetkilendirme gerekli** durumunu gösterir.
-
-1. Sunucuda **Oturum aç**’ı seçin. Tarayıcınız sunucunun kendi oturum açma sayfasını açar.
-2. Bu sayfada isteği onaylayın. Tarayıcı Control Center’a geri döner ve bir kod gösterir.
-3. Kodu uygulamaya yazın. Kontrol: sunucu **Bağlı** durumunu gösterir.
-
-Çalışma alanı sunucusunda oturum açmak için çalışma alanı yöneticisi gerekir ve çalışma alanındaki her çalıştırma, oturum açan hesap adına çalışır. Kendi sunucunuzda oturum açmak yalnızca sizin çalıştırmalarınızı etkiler. Bir sunucuyu kaldırmak oturum açmasını da kaldırır.
-
-## Sorun giderme
-
-### İstemci hiç araç görmüyor
-
-- **MCP sunucusu** kartının çalışıyor gösterdiğini kontrol edin
-- Portun `cc_server` portunuzla eşleştiğini kontrol edin
-- Claude Code’da `--mcp-config` ve `--strict-mcp-config` seçeneklerini
-  geçtiğinizi kontrol edin
+1. **Sunucu ekle**'yi seçin ve kısa bir ad verin: harfler, rakamlar, `-` ve `_`, en fazla 24 karakter; ardından **Taşıma**'yı seçin:
+   - **Komut:** çalıştırılabilir dosya, argümanlar ve gizli ortam değişkenleri (sunucu ana makinesinde çalışır; başlamadan önce **sunucu sahibi** onayı gerekir, onay gelene kadar **Onay bekleniyor** görünür).
+   - **HTTP / SSE:** URL ve gizli başlıklar (genel URL'ler hemen çalışır; `localhost` veya özel IP'ler **sunucu sahibi** onayı gerektirir). Kişisel üye sunucuları, sunucu sahibi değilseniz yalnızca URL ile tanımlanabilir.
+2. Kaydedin ve bir araç sayısıyla **Bağlı** olarak göründüğünü doğrulayın. Gizli bilgiler yalnızca yazılabilir; bir daha gösterilmez.
+3. **OAuth oturum açma:** bir URL sunucusu **Yetkilendirme gerekli** gösterirse **Oturum aç**'a tıklayın, tarayıcıda onaylayın ve dönen kodu yapıştırın. (Yöneticiler çalışma alanı sunucularında tüm çalıştırmalar için oturum açar; kişisel oturum açmalar yalnızca sizin çalıştırmalarınızı kapsar.)
 
 ## İlgili kılavuzlar
 
-- [Korumaları yapılandırma](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)
-- [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
-- [MCP araçları](/tr-TR/kilavuz/referans/mcp-araclari/)
+- [Model sağlayıcıları ve adaptörler](/tr-TR/kilavuz/nasil-yapilir/adaptorler/)
+- [Korumalar ve sandbox politikaları](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)
+- [Bir sunucuyu ve filo çalışanlarını kendiniz barındırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
 
 ## İlgili kavramlar
 
-- [Mimari](/tr-TR/kilavuz/kavramlar/mimari/)
-- [Araç bağlamı ve istem önbellekleme](/tr-TR/kilavuz/kavramlar/arac-baglami/)
+- [MCP ve yerleşik ajan araçları başvurusu](/tr-TR/kilavuz/referans/mcp-araclari/)
+- [Araç bağlamı ve kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/)

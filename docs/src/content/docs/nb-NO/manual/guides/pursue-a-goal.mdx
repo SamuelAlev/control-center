@@ -1,127 +1,71 @@
 ---
-title: Forfølg et mål
-description: Gi en agent et mål den arbeider videre på over kjøringer og omstarter, definer hva ferdig betyr, og avgjør når den er ferdig.
+title: Langvarige mål
+description: Gi en agent et mål den forfølger på tvers av avgrensede kjøringer og omstarter, til kontroller og gjennomgang bekrefter at det er ferdig.
 slug: nb-NO/handbok/slik-gjor-du/forfolg-et-mal
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-Et mål er arbeid en agent holder på med til hva ferdig betyr er oppfylt. Agenten arbeider i **segmenter**: avgrensede kjøringer som serveren starter etter hverandre, på tvers av omstarter, til målet er verifisert, en person lukker det, eller det når en grense. Agenten kan ikke lukke et mål ved å si at den er ferdig.
+Et **mål** er arbeid en agent fortsetter med på tvers av avgrensede kjøringer (**segmenter**) og serveromstarter, til verifiseringskontroller og en gjennomgang bekrefter at det er ferdig, en person lukker det, eller en grense er nådd. En agent kan ikke lukke et mål bare ved å hevde at det er ferdig.
 
 ## Start et mål
 
-Skriv `/goal` og målet i samtalens skrivefelt:
+Skriv `/goal` i skrivefeltet i en samtale (bare `/goal` åpner et veiledet intervju):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Skriver du `/goal` med tekst først, åpnes målintervjuet. Hvert steg kan hoppes over.
-
 | Flagg | Betydning |
 | --- | --- |
-| `--budget <dollars>` | Hva hele målet kan bruke. 50 dollar som standard |
-| `--max <N>` | Flest segmenter målet kan ta. Ingen grense som standard |
-| `--days <N>` | En frist, så mange dager fra nå |
-| `--check "<command>"` | En kommando som må bestå før målet kan fullføres, kjøres i worktree. Gjenta for flere, høyst 5 |
-| `--checker <agent>` | En annen agent som gjennomgår påstanden om at målet er ferdig, etter navn eller id |
-| `--fresh` | Start hvert segment uten samtalens historikk, kun fra målet og dets notater |
-| `--unattended wait` eller `--unattended assume` | Hva som skjer med agentens spørsmål når ingen svarer (se [Når ingen svarer](#når-ingen-svarer)) |
+| `--budget <dollars>` | Totalt utgiftstak (standard `$50`) |
+| `--max <N>` | Maks antall segmenter (standard ubegrenset) |
+| `--days <N>` | En frist i dager fra nå |
+| `--check "<cmd>"` | Kommando som må bestå før målet kan fullføres (maks 5; kjøres i worktree-sandkassen) |
+| `--checker <agent>` | En egen agent som gjennomgår påstanden om at målet er ferdig (navn eller id) |
+| `--fresh` | Start hvert segment kun fra målnotatene, uten samtalehistorikk |
+| `--unattended wait` \| `assume` | Om den skal pause ved ubesvarte spørsmål, eller anta etter 10 minutter |
 
-- Et ukjent flagg, et gjentatt flagg, en ugyldig verdi og mer enn 5 sjekker avvises. Utkastet ditt blir stående, og linjen over det sier hvorfor.
-- En agent arbeider med ett mål om gangen i et arbeidsområde. Et nytt `/goal` for samme agent avvises mens det første er aktivt.
+Ett aktivt mål per agent per arbeidsområde. Du kan ta med strukturerte seksjoner (`## Success criteria` opptil 12, `## Boundaries`, `## Stop conditions` og `## Checks` — opptil 5, 300 s som standard / 1 800 s maks, eller `environment task <name>`).
 
-### Hva ferdig betyr
+## Hvordan et mål går videre og avsluttes
 
-Målet kan ha seksjoner som blir målets kontrakt:
+Etter hvert segment sjekker serveren fremdriften:
 
-```text
-/goal make the importer handle files over 2 GB
+- **Gjorde fremdrift:** starter neste segment.
+- **Venter på en vekking den satte opp** (tidsplan, overvåking, spørsmål eller delegert sak): venter på den.
+- **Ingen fremdrift (3 på rad):** settes på pause (*Ingen fremdrift i de siste segmentene*).
+- **Mislyktes (3 på rad):** målet mislykkes.
+- **Spurte en person:** settes på pause (**Trenger en person**).
+- **Nådde en leverandørs bruksgrense** (med tilbakestillingstid innen 7 dager): settes på pause uten å telles som et forsøk, og gjenopptas 30 s etter tilbakestilling.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+Når agenten kaller `complete_goal` med bevis:
 
-## Boundaries
-- Don't change the public API
+1. **Kontroller kjører** i en sandkasse (aldri direkte på verten; finnes ingen sandkasse, stopper målet og venter på en person).
+2. **En gjennomgang vurderer** resultatet (målets kontrollør, områdets kontrollør, eller agenten selv — selvgjennomgang merkes **Verifisert av seg selv**). Å bruke en kontrollør hos en annen leverandør unngår blinde flekker.
+3. **Vurdering:** *Ferdig* fullfører målet. *Ikke ferdig* sender funnene tilbake til agenten (etter 3 avvisninger eller en usikker vurdering venter målet på deg).
 
-## Stop conditions
-- A migration would drop data
+## Følge med, styre og regler uten tilsyn
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Følg med på fremdriften på kortet **Mål** i panelet **Generelt**, den fulle fanen **Mål** (**Nå**, **Hva ferdig betyr**, **Verifisering**, **Tidsplaner og vekkinger**), eller i **Innboks**.
 
-- **Suksesskriterier**: høyst 12, hver på høyst 300 tegn.
-- **Sjekker**: høyst 5. En sjekk kjøres i worktree eller som en navngitt oppgave i områdets [miljø](/nb-NO/handbok/slik-gjor-du/miljoer/). Hver har 300 sekunder som standard og høyst 1,800.
-
-Et mål uten kriterier lar agenten avgjøre når den er ferdig, og et mål uten sjekk stoler bare på gjennomgang.
-
-## Hvordan et mål fortsetter
-
-Etter hvert segment avgjør serveren hva som kommer neste, ut fra hva segmentet gjorde:
-
-- **Det gjorde fremdrift.** Neste segment starter.
-- **Den venter på noe den satte i gang**: en tidsplan, en overvåking, et spørsmål til en annen agent eller en delegert sak. Målet venter på det.
-- **Det gjorde ingen fremdrift.** Etter 3 segmenter uten fremdrift settes målet på pause: **Ingen fremdrift i de siste segmentene.**
-- **Det mislyktes.** Etter 3 mislykkede forsøk på rad mislykkes målet.
-- **Den spurte en person.** Målet holder til noen svarer: **Trenger en person**.
-
-Målet stopper også ved budsjettet (**Budsjett brukt opp**), segmentgrensen eller fristen.
-
-## Når agenten sier at den er ferdig
-
-Agenten hevder at målet er ferdig, med bevis for hvert kriterium. Deretter:
-
-1. **Serveren kjører sjekkene** i en sandkasse, aldri direkte på serverens maskin. Uten sandkasse på serveren stopper målet med **Ingen sandkasse er tilgjengelig for å kjøre sjekkene.**
-2. **Kontrollagenten ser på resultatet**, når alle sjekkene er bestått, eller når det ikke finnes noen. Kontrollagenten er målets kontrollør, ellers områdets kontrollør, ellers målets egen agent. Den svarer at målet er ferdig, at det ikke er ferdig, eller at den ikke kan avgjøre det.
-3. **Ferdig**: målet fullføres. **Ikke ferdig**: agenten får kontrollagentens funn og fortsetter å arbeide. Etter 3 runder som ikke er ferdig, eller når kontrollagenten ikke kan avgjøre det, venter målet på deg: **Venter på gjennomgang: den sier at den er ferdig, og ingenting har bekreftet det**.
-
-En kontrollagent hos en annen leverandør enn målets agent deler sjeldnere dens blinde flekker. Uten en egen kontrollagent gjennomgår agenten sitt eget arbeid, og målet registrerer **Verifisert av seg selv (ingen egen kontrollagent)**.
-
-## Følg et mål
-
-- **I samtalen**: målkortet i **Mål**-delen av **Generelt**-panelet viser hva som holder det tilbake, segmentet, forbruk mot budsjettet, tid igjen, hva ferdig betyr, sjekkene og siste dom.
-- **Målfanen**: åpne kortet for å se målet som en fane i området, med **Nå**, **Hva ferdig betyr**, **Verifisering** (påstanden, hver sjekk med utdata, gjennomgangen per kriterium) og **Tidsplaner og vekkinger**.
-- **Innboksen**: et mål som venter på gjennomgang eller trenger deg, vises der.
-
-## Endre eller stopp et mål
-
-| Handling | Hvem kan |
-| --- | --- |
-| **Sett mål på pause**, **Stopp mål** | Alle med tilgang til området |
-| **Fortsett mål**, **Øk budsjett** | Bare personen som startet målet (en arbeidsområdeadministrator for et mål ingen startet) |
-| **Godkjenn fullføring** | Alle med tilgang til området, mens målet venter på gjennomgang. Et mål en pipeline startet: bare personen som startet den kjøringen (en arbeidsområdeadministrator når ingen gjorde det) |
-
-- **Godkjenn fullføring** avslutter målet som ferdig på ditt ord. Målet registrerer **Lukket av en person uten bestått sjekk**.
-
-## Når ingen svarer
-
-Når et segment stiller en person et spørsmål eller ber om en godkjenning, og ingen svarer, venter forespørselen 72 timer som standard. Deretter regnes en godkjenning som avslått, et spørsmål som ubesvart, og målet settes på pause: **Et spørsmål eller en godkjenningsforespørsel til en person ble ubesvart.** En arbeidsområdeadministrator setter tiden (1 time til 7 dager) under **Innstillinger → Arbeidsområde → Tidsplaner → Når ingen svarer**.
-
-Med `--unattended assume` sier agenten hva den antar, og fortsetter etter 10 minutter uten svar, når stoppvilkårene tillater det.
-
-## Bruksgrenser og omstarter
-
-- **En leverandørs bruksgrense.** Når et segment stopper ved en leverandørs bruksgrense, og leverandøren sier når den nullstilles (innen 7 dager), settes målet på pause uten å telle som et mislykket forsøk: **Pauset ved bruksgrensen · fortsetter** et tidspunkt. Det fortsetter 30 sekunder etter nullstillingen.
+- **Pause / Stopp:** alle med tilgang til området.
+- **Gjenoppta / Hev budsjett:** personen som startet målet (eller arbeidsområdeadministratoren for mål uten eier).
+- **Godkjenn fullføring:** alle med tilgang til området mens det venter på gjennomgang (forespørrer/admin for mål startet av en pipeline). Registrerer *Lukket av en person uten bestått kontroll*.
+- **Når ingen svarer:** serverstartede kjøringer venter **72 timer** som standard (admin setter 1 t–7 d under **Innstillinger → Arbeidsområde → Tidsplaner**), og avvises eller settes på pause. Med `--unattended assume` oppgir agenten en antagelse etter 10 minutter hvis stoppbetingelsene tillater det.
 
 ## Forbedringer etter et mål
 
-Etter at et mål består verifisering, kan en kort skrivebeskyttet gjennomgang (høyst 1 dollar) foreslå forbedringer: et minnefaktum, en policy, et notat om agenten, eller en endring i en skill. Skriv `/refine` for å be om samme gjennomgang av samtalens arbeid.
+Etter at verifiseringen består (eller ved `/refine`), kan en kort gjennomgang som bare leser (maks `$1`) foreslå minnefakta, retningslinjer, agentnotater eller ferdighetsendringer under **Innstillinger → Arbeidsområde → Minne → Forbedringer**. Ingenting endres før det godtas. Ferdighetsendringer og arbeidsområdepolicyer krever en administrator, og ferdighetsendringer krever en evaluering først.
 
-Forslagene vises under **Innstillinger → Arbeidsområde → Minne**, på fanen **Forbedringer**.
+Mål kan også kjøre i pipelines med steget **Pursue a goal** (`goal.pursue`).
 
-- Et forslag endrer ingenting før noen godtar det.
-- En endring i en skill, eller i en policy for hele arbeidsområdet, krever en arbeidsområdeadministrator (**En administrator avgjør**).
-- En skill-endring krever en evaluering først: trykk **Kjør evaluering** for å sammenligne den med gjeldende skill.
+## Relaterte veiledninger
 
-## I en pipeline
+- [Tidsplaner og hendelsesbaserte vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/)
+- [Ferdigheter og minne for arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-skills/)
+- [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
 
-En pipeline kan starte et mål med steget **Pursue a goal** (`goal.pursue`). Steget venter til målet slutter, og gir videre sammendraget og dommen. Se [Pipeline-stegtyper](/nb-NO/handbok/referanse/pipeline-steg/).
+## Beslektede konsepter
 
-## Se også
-
-- [Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/)
-- [Agenter som samarbeider](/nb-NO/handbok/slik-gjor-du/agenter-samarbeider/)
-- [Administrer kostnader](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
-- [Skråstrekkommandoer](/nb-NO/handbok/referanse/skrastrekkommandoer/)
+- [Slik fungerer agenter](/nb-NO/handbok/konsepter/agentmodell/)
+- [Sandkasser og tillatelsesregler](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)

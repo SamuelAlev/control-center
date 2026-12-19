@@ -1,124 +1,94 @@
 ---
-title: Usa gli spazi
-description: Crea spazi, imposta la modalità di una conversazione, gestisci partecipanti e autonomia, apri conversazioni e thread e organizza gli spazi in cartelle.
+title: Spazi e conversazioni
+description: Crea stanze per persone e agenti, chatta, guida gli agenti in esecuzione, menziona i colleghi con @ e dirama le conversazioni.
 slug: it-IT/manuale/guide/spazi
-sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
+sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ---
 
-Uno **spazio** è la superficie di messaggistica in Control Center: una stanza con ambito di spazio di lavoro, con uno o più partecipanti (tu e/o agenti), che possiede un worktree copy-on-write per ogni repo per cui è stato creato.
+Uno **spazio** è una stanza in cui tu, i tuoi colleghi e gli agenti AI lavorate insieme su un unico argomento. Se alleghi dei repository, lo spazio ottiene una copia isolata di ogni repo (estratta in `repos/<name>/`), così gli agenti non toccano mai i tuoi file locali. Lascia i repository deselezionati per il lavoro non legato al codice, come specifiche, ricerche o pianificazione.
 
 ## Crea uno spazio
 
-1. Vai su **Spazi**
-2. Fai clic sul pulsante **+** accanto al titolo Spazi
-3. Dai un **nome**
-4. Facoltativamente, aggiungi agenti dallo spazio di lavoro
-5. Se lo spazio di lavoro ha dei repo, scegli per quali questo spazio prepara i
-   worktree. Sono tutti selezionati per impostazione predefinita; deselezionando
-   ogni repo si crea uno spazio senza nulla estratto
-6. Facoltativamente scegli una **Cartella**
-7. Fai clic su **Crea**
+1. Fai clic su **+** accanto a **Spazi** nella barra laterale.
+2. Dai un nome allo spazio, facoltativamente aggiungi agenti e scegli una **Cartella**.
+3. In **Repository da includere**, mantieni i repository necessari per questo argomento (sono tutti selezionati per impostazione predefinita; deseleziona tutti per una stanza generale).
+4. Fai clic su **Crea**.
 
-I repo che scegli decidono anche chi può aprire lo spazio. Solo i membri che
-hanno l'accesso in lettura su tutti e la cui autenticazione al forge può leggerli
-tutti vedono lo spazio e tutto ciò che contiene: messaggi, risultati di ricerca,
-log delle esecuzioni, to-do, attività e notifiche. Uno spazio senza repo è
-aperto a ogni membro. Per una conversazione che tutto lo spazio di lavoro deve
-poter leggere, deseleziona ogni repo, oppure tieni solo repo che tutti possono
-leggere. Vedi [Gli spazi seguono i loro repository](/it-IT/manuale/concetti/autorizzazione/#gli-spazi-seguono-i-loro-repository).
+Mentre lo spazio prepara le copie dei repository, i messaggi che invii vengono accodati in ordine e inviati quando sono pronti. Usa **Vedi registri** per controllare i **Log di configurazione** oppure **Riprova** se la configurazione non riesce.
 
-Solo un agente risponde a un messaggio, quindi uno spazio senza agenti non avvia nulla: il composer lo segnala e conserva il tuo messaggio finché non menzioni un agente con @, che lo aggiunge allo spazio e invia il messaggio.
-
-Ogni repo viene estratto in `repos/<name>/` all'interno dello spazio. Le skill di un repo sono raggiungibili dal composer come `/skill:<repo>:<name>`. Vedi [Skill con ambito di repository](/it-IT/manuale/concetti/modello-agenti/#skill-con-ambito-di-repository).
-
-### Mentre lo spazio viene configurato
-
-Un nuovo spazio estrae i suoi repository prima che gli agenti possano lavorarci. I messaggi che invii nel frattempo attendono e partono quando è pronto. **Vedi registri** apre i **Log di configurazione** dello spazio, mentre la configurazione è in corso o dopo che è fallita; **Riprova** avvia di nuovo una configurazione fallita o interrotta.
-
-Uno spazio avviato da un ticket lavora su un branch denominato dal **Modello di nome del branch** dello spazio di lavoro, che un amministratore imposta in **Impostazioni → Spazio di lavoro → Generale** (predefinito `{type}/{ticket-key}-{slug}`).
-
-## Imposta la modalità di una conversazione
-
-Una nuova conversazione parte in modalità **Agente**. Cambiala dal menu a discesa della modalità, all'estrema sinistra della barra degli strumenti del composer, oppure premi Maiusc+Tab per alternare tra modalità piano e agente.
-
-La modalità è memorizzata sulla conversazione, quindi lo stesso agente può trovarsi in modalità piano in una conversazione e in modalità agente in un'altra, nello stesso spazio. Il menu a discesa cambia solo la conversazione nel cui composer stai scrivendo.
-
-:::caution[Fai attenzione al badge di applicazione]
-Accanto al menu a discesa della modalità compare un badge quando gli agenti dello spazio girano su un adapter che non è in grado di applicare la modalità che hai scelto. Solo l'harness integrato di Control Center filtra la superficie degli strumenti e sottopone a un gate ogni chiamata.
+:::note[Chi può vedere uno spazio]
+Solo i membri che possono leggere tutti i repository collegati a uno spazio possono aprirlo. Uno spazio senza repository è accessibile a tutti i membri dello spazio di lavoro. Vedi [Permessi, ruoli e SSO](/it-IT/manuale/concetti/autorizzazione/#il-codice-segue-la-forge).
 :::
 
-Vedi [Modalità](/it-IT/manuale/concetti/modalita/) per il modello completo.
+## Chatta e guida gli agenti
 
-## Gestisci i partecipanti e l'autonomia per agente
+Scrivi nel campo di composizione e premi Invio.
 
-Fai clic sull'icona delle persone nell'intestazione dello spazio per aprire **Gestisci partecipanti**. Per ogni agente già presente nello spazio puoi rimuoverlo, oppure impostarne l'**Autonomia** per questo spazio: **Predefinito**, **Solo proposta**, **Agisci con approvazione** o **Agisci liberamente**.
+- **Bozze e incollaggi lunghi:** premi `Cmd/Ctrl+Shift+E` (o il pulsante di espansione) per più spazio. Gli incollaggi molto lunghi diventano allegati di testo; `Cmd/Ctrl+Shift+V` incolla in linea.
+- **Dettatura:** fai clic sul microfono o premi `Cmd/Ctrl+Shift+D` (attivazione oppure **Tieni premuto per parlare** in **Impostazioni → Tu → Audio**).
+- **Comandi slash:** digita `/` per `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` e altri. Vedi [Comandi slash, scorciatoie e percorsi](/it-IT/manuale/riferimento/comandi-slash/).
+- **Modifica un messaggio inviato:** passa il mouse su un messaggio per modificarlo. Scegli **Torna lì** per annullare messaggi e modifiche ai file (reversibile), oppure **Invia come nuovo messaggio**.
 
-Il quadrante dell'autonomia è per (spazio, agente), quindi un agente di cui ti
-fidi in una stanza può essere tenuto a sola proposta in un'altra.
+Mentre un agente è già in esecuzione, il testo semplice diventa una **scheda di guida** in coda, inserita al successivo confine di turno. Fai clic su **Guida** per inviarla prima delle altre schede, oppure su **Interrompi e invia** (quando nessun agente può accettare la guida) per interrompere e inviare subito. I messaggi che contengono un `@mention` o iniziano con `/` non guidano mai; vengono sempre inviati normalmente.
 
-## Apri una conversazione
+Per fermare ogni agente della conversazione, svuota il campo di composizione e fai clic sul pulsante **stop**. Per fermarne solo uno, usa la sua scheda attività oppure **Osservabilità → Live**. L'arresto trattiene le schede di guida in attesa (**Invia i messaggi trattenuti**) e i risvegli (fai clic sul chip dei risvegli nell'intestazione oppure su **Riprendi tutti** in **Generale → Risvegli**).
 
-Uno spazio ospita più conversazioni contemporaneamente, ciascuna con la propria cronologia, le proprie sessioni di agenti e la propria modalità, tutte che condividono i worktree dello spazio. Usane una per svolgere lavoro in parallelo con lo stesso agente e lo stesso worktree.
+### Approvazioni e domande
 
-**Nuova conversazione** si trova nel menu di nuova scheda dell'editor e crea una conversazione senza titolo; l'agente Content synthesizer la nomina in base al primo messaggio.
+- **Approvazioni:** quando un'azione richiede un permesso, sopra il campo di composizione compare una scheda di approvazione: **Approva**, **Nega** oppure **Approva per 8 ore** (limitata a questo spazio). Le esecuzioni che avvii attendono 1 ora prima del rifiuto automatico; quelle avviate dal server attendono 72 ore per impostazione predefinita.
+- **Domande:** gli agenti chiedono con una scheda numerata. Usa **Continua** (`Cmd/Ctrl+Enter`) per le selezioni multiple o le risposte scritte, oppure **Salta** per lasciare che l'agente scelga un valore predefinito.
+- **Artefatti:** gli output pubblicati (markdown, tabelle, grafici, diagrammi, codice, JSON) compaiono come schede. Fai clic su **Apri in una scheda** oppure sfoglia **Artefatti**, dove puoi anche ripristinare le revisioni precedenti.
 
-Chiudendo la scheda di una conversazione la archivi, a meno che non sia l'ultima conversazione attiva dello spazio o un agente vi stia ancora lavorando. Premi Cmd+Maiusc+T (Ctrl+Maiusc+T su Windows e Linux) per riaprire la scheda appena chiusa, oppure scegli **Conversazioni archiviate** nel menu di nuova scheda per recuperarne una più vecchia.
+### Chiedi a un agente di modificare Control Center
 
-Lo stato di lettura appartiene a ciascuna conversazione, e a te: leggere una conversazione lascia le altre dello spazio non lette, e se un altro membro la legge non la cancella per te.
+In un'esecuzione che hai avviato, puoi chiedere in linguaggio naturale: *"crea uno spazio privato per il refactoring della fatturazione con api-server"*, oppure chiedere di rinominare o archiviare gli spazi, arrestare o riprendere le esecuzioni o gestire pipeline e pianificazioni. L'agente agisce con i tuoi permessi e chiede approvazione (eliminare o modificare automazioni non presidiate chiede sempre ogni volta, senza l'opzione di 8 ore).
 
-## Avvia un thread
+## Menziona agenti e colleghi con @
 
-Passa il mouse su un messaggio e scegli **Avvia discussione**. Si apre una
-conversazione ancorata a quel messaggio: l'ancora inizializza il contesto
-dell'agente della nuova conversazione con una riga e la cronologia della
-conversazione madre **non** viene copiata.
+Digita `@` per completare automaticamente agenti o colleghi, oppure scrivi direttamente il nome:
 
-Una volta che un thread ha risposte, il messaggio a cui è agganciato mostra chi ha parlato, il numero di risposte e quando è arrivata l'ultima. Fai clic su quella riga per aprire la scheda del thread. I thread non si annidano mai, ed eliminare il messaggio di ancoraggio elimina il thread.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Organizza gli spazi in cartelle
+- **Agenti:** gli agenti menzionati entrano automaticamente nello spazio ed eseguono in parallelo. Senza un `@mention`, Control Center sceglie l'ultimo che ha risposto, il proprietario della conversazione o il primo agente di primo livello.
+- **Corrispondenza del nome:** corrispondenza esatta o per prefisso, senza distinzione tra maiuscole e minuscole (`@arch` corrisponde a `architect`). Le menzioni nel campo di composizione si fermano a trattini, punti o spazi, quindi assegna agli agenti un nome di una sola parola o con trattini bassi. Un `@alice` nudo senza attività non avvia nulla.
+- **Colleghi:** qualsiasi `@token` che non corrisponde a un agente notifica quel membro dello spazio di lavoro senza avviare un'esecuzione di agente.
+- **Menzioni da agente a agente:** quando il turno di un agente termina correttamente, fino a tre `@mentions` esatti (mantenendo i trattini) risvegliano quegli agenti con limite di profondità 3 e senza cicli (`A → B → A`). Per passaggi di consegna affidabili al di fuori dello spazio, gli agenti usano `send_to_agent`, `ask_agent` o `delegate_task`.
 
-Le cartelle raggruppano gli spazi nella barra laterale secondo ciò che serve al tuo lavoro: un progetto, una funzionalità, un repository, un ramo. Fai clic con il tasto destro su una parte vuota dell'elenco e scegli **Nuova cartella**, oppure trascina uno spazio su un altro. Uno spazio sta in una sola cartella alla volta, ed è lo stesso per chiunque possa vedere la cartella.
+## Conversazioni, thread e modalità
 
-Fai clic con il tasto destro su una cartella (o usa il controllo che compare al passaggio del mouse) per:
+Un solo spazio contiene più **conversazioni** che condividono le stesse copie dei repository. Usa il menu `+` dell'editor → **Nuova conversazione** per eseguire argomenti in parallelo. Chiudere una scheda la archivia (`Cmd/Ctrl+Shift+T` oppure **Conversazioni archiviate** la ripristina).
 
-- **Fissa cartella** per tenerla in cima alla lista.
-- **Rinomina cartella** o **Personalizza…** per assegnarle un'icona, un'emoji o un monogramma di una, due o tre lettere,
-  e un colore.
-- **Condividi…** per aprirla alle persone o a tutto lo spazio di lavoro.
-- **Sposta su** / **Sposta giù** per riordinarla.
-- **Elimina cartella**. I suoi spazi restano, senza cartella, a meno che tu non selezioni la casella che elimina anche quelli.
+Passa il mouse su un messaggio e scegli **Avvia discussione** per avviare una conversazione non annidata ancorata a quel messaggio, senza copiare la cronologia madre.
 
-### Condividi una cartella
+Imposta la **modalità** di una conversazione dal lato sinistro della barra degli strumenti di composizione (`Shift+Tab` alterna Agent/Plan). Un badge avvisa se l'adattatore dell'agente non può applicare la modalità scelta.
 
-Una nuova cartella è privata per te. Condividerla assegna a una persona, o a tutti i membri dello spazio di lavoro, un ruolo sulla cartella, e il ruolo si estende agli spazi inseriti al suo interno:
+## Dirama, duplica o esporta una conversazione
 
-| Ruolo nella cartella | Nella cartella | Negli spazi della cartella |
-|---|---|---|
-| Lettore | La vede | Li legge |
-| Editor | Rinomina, personalizza, inserisce e rimuove spazi | Li legge e vi scrive |
-| Proprietario | Inoltre la condivide e la elimina | Li legge e vi scrive |
+Esegui `/tree` per vedere l'albero dei messaggi (il ramo attivo è contrassegnato come **Su questo ramo**):
 
-Inserire uno spazio privato in una cartella condivisa lo apre quindi alle persone della cartella, perciò serve il diritto di condividere quello spazio. Rimuoverlo dalla cartella, o eliminare la cartella, glielo toglie di nuovo. Una cartella non apre mai il codice: uno spazio con repository richiede comunque l'[accesso ai repository](/it-IT/manuale/concetti/autorizzazione/#gli-spazi-seguono-i-loro-repository) personale di ciascun lettore.
+- **Continua da qui:** sposta il puntatore così il tuo messaggio successivo prova una nuova direzione senza perdere i messaggi precedenti. I file del repository restano intatti.
+- **Duplica in una nuova conversazione:** copia la cronologia fino a quel punto in una nuova conversazione nello stesso spazio.
+- **Torna lì:** nasconde i messaggi successivi e riporta i file del repository a quel turno (reversibile con **Annulla ripristino**).
 
-### Ordina la barra laterale
+Esporta qualsiasi trascrizione con `/export` (HTML autonomo con schede degli strumenti comprimibili) oppure con `/dump` (copia il Markdown negli appunti).
 
-Il pulsante di ordinamento sopra l'elenco ordina gli spazi, all'interno di ogni cartella e sotto di esse, per **Ultimo messaggio utente**, **Data di creazione** o **Manuale**. Spostare uno spazio su o giù passa a **Manuale**, partendo dall'ordine visibile sullo schermo. L'ordinamento, le cartelle fissate e l'ordine delle cartelle sono solo tuoi e ti seguono tra i dispositivi; i colleghi mantengono i propri.
+## Gestisci i partecipanti e le cartelle della barra laterale
 
-### Lascia che un agente le organizzi
+Fai clic sull'icona delle persone nell'intestazione dello spazio (**Gestisci partecipanti**) per aggiungere o rimuovere agenti oppure per impostare l'**Autonomia** di ciascun agente in questo spazio: **Predefinito**, **Solo proposta**, **Agisci con approvazione** o **Agisci liberamente**.
 
-Chiedi a un agente in una qualsiasi conversazione, per esempio «raggruppa i miei spazi per repository e fissa la cartella release», e la barra laterale si aggiorna mentre lavora. Un agente agisce con i tuoi diritti sulle cartelle e con due limiti propri: non condivide mai una cartella, e non può fare uno spostamento che cambierebbe chi può leggere uno spazio. Queste decisioni restano di tua competenza.
-
-## Spazi agente-agente
-
-Gli spazi che gli agenti aprono per parlarsi tra loro sono separati nella barra laterale sotto **Agenti**, compressi per impostazione predefinita e mostrati in attenuazione. Non incrementano mai il tuo badge dei non letti.
+Raggruppa gli spazi in **Cartelle** facendo clic destro sull'elenco della barra laterale (**Nuova cartella**) oppure trascinando uno spazio su un altro. Fai clic destro su una cartella per fissarla, rinominarla, personalizzarla (icona, emoji, monogramma e colore), riordinarla, eliminarla oppure **Condividi…** (Visualizzatore, Editor o Proprietario; i ruoli della cartella si applicano anche agli spazi contenuti, anche se resta valido l'accesso ai repository). Ordina gli spazi per **Ultimo messaggio utente**, **Data di creazione** o **Manuale**.
 
 ## Guide correlate
 
-- [Chatta con un agente](/it-IT/manuale/guide/chatta-con-agente/)
-- [Menziona gli agenti con @](/it-IT/manuale/guide/menziona-agenti/)
-- [Usa la modalità piano](/it-IT/manuale/guide/modalita-piano/)
+- [Esegui agenti in parallelo e insieme](/it-IT/manuale/guide/agenti-in-parallelo/)
+- [Modalità piano e Plan Studio](/it-IT/manuale/guide/plan-studio/)
+- [Documenti e canvas](/it-IT/manuale/guide/documenti/)
+- [Ticket e progetti](/it-IT/manuale/guide/gestisci-ticket/)
 
 ## Concetti correlati
 
-- [Modalità](/it-IT/manuale/concetti/modalita/)
-- [Ponti di chat](/it-IT/manuale/concetti/ponti-di-chat/): come un thread di Slack diventa uno spazio
+- [Come funzionano gli agenti](/it-IT/manuale/concetti/modello-agenti/)
+- [Spazi di lavoro e multiplayer](/it-IT/manuale/concetti/spazi-di-lavoro/)

@@ -1,229 +1,80 @@
 ---
 title: Hacer copia de seguridad y restaurar
-description: Crea una instantánea de la instalación, mueve un espacio de trabajo entre máquinas, restaura un espacio de trabajo o todos ellos y guarda copias en otro sitio.
+description: Crea instantáneas de la instalación en vivo, programa copias de seguridad del espacio de trabajo, mueve espacios de trabajo entre servidores y sincroniza copias fuera del host.
 slug: es-ES/manual/guias/copia-de-seguridad-y-restauracion
-sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
+sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
 ---
 
-Todo esto está en **Ajustes → Servidor → Mantenimiento**, en **Copia de seguridad y restauración**. Lo que contiene cada artefacto, cada límite y cada rechazo está en la [referencia de copias de seguridad](/es-ES/manual/referencia/copia-de-seguridad/).
+Gestiona las instantáneas y los traslados en **Ajustes → Servidor → Mantenimiento → Copia de seguridad y restauración** (app de escritorio o web; no disponible en móviles). El diseño de las instantáneas, los límites y las reglas de validación están en [Referencia de la CLI de cc_server y de copias de seguridad](/es-ES/manual/referencia/cc-server-cli/#copia-de-seguridad-exportación-e-importación).
 
-## Requisitos previos
+- **Instantáneas de la instalación:** propietario del servidor.
+- **Exportación del espacio de trabajo y descarga de copias:** administrador del espacio de trabajo (**eliminar** requiere ser propietario).
+- **Restaurar un espacio de trabajo (desde cualquier origen):** el propietario del servidor, que además debe ser propietario de ese espacio de trabajo.
 
-- La aplicación de escritorio o la web. Un teléfono emparejado no puede hacer nada de esto.
-- Instantáneas de la instalación: el [propietario del servidor](/es-ES/manual/conceptos/autorizacion/#el-propietario-del-servidor).
-- Exportar un espacio de trabajo y listar o descargar sus copias de seguridad programadas:
-  **administrador** de ese espacio de trabajo. Eliminar una de sus copias: **propietario**.
-- Restaurar un espacio de trabajo, desde cualquier origen: el propietario del servidor,
-  que además debe ser propietario de ese espacio de trabajo.
-
-:::caution[Las copias de seguridad solo guardan bases de datos, sin cifrar]
-Una copia de seguridad no tiene `secrets.json` (claves de emparejamiento, inicios de sesión de proveedores, secretos de webhooks, ajustes de SSO) ni ninguno de los archivos junto a las bases de datos, como las imágenes pegadas. Nada se cifra en reposo. Guarda las copias descargadas con la misma privacidad que el espacio de trabajo, y consulta [Copiar las copias de seguridad fuera de la máquina](#copiar-las-copias-de-seguridad-fuera-de-la-máquina) para el resto.
+:::caution[Solo bases de datos, sin cifrar]
+Las copias contienen solo bases de datos SQLite, **no** `secrets.json` (claves de emparejamiento, inicios de sesión de proveedores, SSO, webhooks), imágenes pegadas (`blobs/`), `chat_credentials/`, `skills/`, `agents/` ni `meetings/`. Guárdalas en privado y copia esas carpetas por separado si reconstruyes un host.
 :::
 
-## Crear una instantánea de toda la instalación
+## Crear instantáneas y programar copias de seguridad
 
-1. En **Instantáneas de la instalación**, pulsa **Crear copia ahora**.
-2. El aviso indica el directorio escrito en el host del servidor, y la
-   instantánea aparece al principio de la lista.
+- **Instalación completa (en vivo, sin tiempo de inactividad):** en **Instantáneas de la instalación**, haz clic en **Crear copia ahora** (los directorios se guardan en `<dataDir>/backups/`). Expande cualquier fila para **Descargar** (`.zip`) o **Eliminar instantánea** (las filas marcadas como **Última copia válida** piden confirmación).
+- **Copias de seguridad programadas del espacio de trabajo:** activa o personaliza el pipeline integrado **Copia de seguridad del espacio de trabajo** en **Ajustes → Espacio de trabajo → Pipelines** (se ejecuta los domingos a las 03:00 UTC, con una retención de 30 días por defecto). Gestiona las copias en **Copias de seguridad programadas**.
 
-El servidor sigue funcionando; no hace falta detener a los agentes. Las instantáneas solo se toman cuando lo pides. Una instantánea que aparece como **Sin verificar** nunca terminó, es anterior a las sumas de comprobación o dejó fuera algún espacio de trabajo (su fila dice entonces **_n_ espacios de trabajo no capturados**). Sus archivos de espacio de trabajo aún se pueden restaurar uno a uno.
+## Mover o restaurar un espacio de trabajo
 
-## Programar copias de seguridad del espacio de trabajo
+- **Traslado entre servidores:** en el origen, ve a **Datos del espacio de trabajo → Descargar** (`.db`). En el destino, crea o elige un espacio de trabajo y sube el archivo en **Restaurar desde este dispositivo → Elegir un archivo y subirlo** (máximo 8 GiB; para archivos más grandes, copia el archivo al servidor e introduce la ruta en **Archivo de base de datos del espacio de trabajo → Importar**).
+- **Restaurar desde una instantánea:** expande una instantánea en **Instantáneas de la instalación**, elige el espacio de trabajo y haz clic en **Restaurar**. (Para un espacio de trabajo eliminado, importa `<snapshot>/<old-id>/workspace.db` en un espacio de trabajo nuevo.)
+- **Espacio de trabajo dañado:** un espacio de trabajo que no supera la comprobación de integridad pasa a solo lectura en **Requiere tu atención**; restáuralo desde la **Última copia válida**.
 
-Abre **Ajustes → Espacio de trabajo → Pipelines** y busca **Workspace backup**. Se ejecuta todos los domingos a las 03:00 UTC: **Back up workspace** y, después, **Delete backups older than** (30 días por defecto). Cambia los días de retención en ese nodo o desactiva la programación. Una ejecución perdida se pone al día una sola vez cuando el servidor vuelve.
-
-## Encontrar y restaurar una copia de seguridad programada
-
-**Copias de seguridad programadas** tiene una fila por espacio de trabajo. Despliégala para ver cada copia, de la más reciente a la más antigua, con **Restaurar**, **Descargar**, **Copiar ruta** y **Eliminar**. Al eliminar, se te pide que escribas el nombre del espacio de trabajo.
-
-Las copias de un espacio de trabajo eliminado se conservan hasta que el propietario del servidor las borre; aparecen marcadas como **Espacio de trabajo eliminado** y no tienen **Restaurar**. Para recuperar una, descárgala, crea un espacio de trabajo y sube el archivo como se indica en [Mover un espacio de trabajo a otra instalación](#mover-un-espacio-de-trabajo-a-otra-instalación).
-
-## Eliminar una instantánea de la instalación
-
-Despliega la instantánea en **Instantáneas de la instalación** y usa **Eliminar instantánea**. Se elimina todo el directorio del servidor; descárgalo antes si necesitas una copia. Una instantánea marcada como **Última copia válida** contiene la única copia buena de un espacio de trabajo dañado, y al eliminarla se te pide que lo confirmes.
-
-## Recoger una copia en tu propia máquina
-
-Las rutas que muestra la página están en la máquina que ejecuta `cc_server`. Para llevar un archivo a la máquina en la que estás, pulsa **Descargar**:
-
-- junto a un espacio de trabajo, en **Datos del espacio de trabajo**, para un único archivo `.db`,
-- junto a una instantánea en **Instantáneas de la instalación**, para un `.zip` de la
-  instantánea,
-- junto a una copia de seguridad programada, para su archivo `.db`.
-
-En el escritorio eliges dónde se guarda el archivo; en la web va a las descargas del navegador.
-
-## Mover un espacio de trabajo a otra instalación
-
-1. En el servidor de **origen**, **Ajustes → Servidor → Mantenimiento → Datos del espacio de trabajo**, despliega el espacio de trabajo y pulsa **Descargar**.
-2. En el servidor de **destino**, crea (o elige) el espacio de trabajo que lo va a recibir.
-3. Despliega ese espacio de trabajo y, en **Restaurar desde este dispositivo**, pulsa **Elegir un archivo y subirlo**. Elige el `.db` que descargaste.
-
-Si el servidor es la máquina en la que estás, **Guardar en el servidor** en el origen e **Importar**, con la ruta del archivo en **Archivo de base de datos del espacio de trabajo** en el destino, hacen lo mismo sin el viaje de ida y vuelta.
-
-:::caution[La importación lo sustituye todo]
-Importar sustituye todo lo que contiene ahora el espacio de trabajo de destino. La base de datos que sustituye se conserva en **Copias de seguridad programadas** con un nombre que termina en `-pre-restore`; restaura esa para volver atrás.
-:::
-
-Tras la importación:
-
-- Revisa **Retenidos de las copias restauradas** en la parte superior de la página. Un archivo restaurado no puede conceder nada en este servidor por sí mismo: **Aceptar** vuelve a conceder un permiso retenido, y **Descartar** lo quita.
-- Aprueba de nuevo las definiciones de entorno que se ejecutan en el host.
-- Vuelve a comprobar la pertenencia: los ids de usuario de otra instalación no se resuelven aquí.
-- Vuelve a conectar los bots de chat y los proveedores, y guarda de nuevo cada disparador de webhook y cada conexión de sincronización de tickets. Cada uno recibe una URL nueva que dar al remitente.
-
-## Restaurar un espacio de trabajo desde una instantánea
-
-1. En **Instantáneas de la instalación**, despliega la instantánea que quieras.
-2. Busca la fila del espacio de trabajo y pulsa **Restaurar**.
-3. Confirma. Todo lo que ese espacio de trabajo haya hecho desde que se tomó la instantánea se pierde.
-
-Una fila que dice **Ya no está en este servidor** tiene **Restaurar** desactivado. Crea un espacio de trabajo y, después, en **Datos del espacio de trabajo**, introduce `<snapshot path>/<old workspace id>/workspace.db` en su campo **Archivo de base de datos del espacio de trabajo** y pulsa **Importar**. La instantánea desplegada muestra su **Ruta en el servidor**, y el título de la fila es el id del espacio de trabajo antiguo.
-
-## Restaurar un espacio de trabajo dañado
-
-Un espacio de trabajo cuya base de datos no supera la comprobación de integridad pasa a solo lectura, y los miembros ven **Este espacio de trabajo es de solo lectura**. El propietario del servidor lo ve en **Requiere tu atención** en esta página. Restáuralo desde la copia de seguridad marcada como **Última copia válida**, como se describe más arriba, para volver a hacerlo editable.
+Cada importación guarda la base de datos sustituida en **Copias de seguridad programadas** con un nombre que termina en `-pre-restore`. Tras importar, revisa **Retenidos de las copias restauradas** (vuelve a aprobar permisos o entornos de host), vuelve a comprobar las membresías y reconecta los bots de chat, los proveedores, los webhooks y la sincronización de tickets.
 
 ## Restaurar toda la instalación
 
-No hay ningún botón para esto: sustituye las bases de datos que el servidor en ejecución tiene abiertas.
+Detén `cc_server` (o cierra la app de escritorio), copia `global.db` y cada `<id>/workspace.db` de la instantánea a `$DATA_DIR`, **elimina cualquier archivo `-wal` y `-shm` obsoleto** y reinicia. En un host nuevo, restaura también `secrets.json`.
 
-1. **Detén `cc_server`.** Si usas la aplicación de escritorio con su servidor integrado, cierra la aplicación.
-2. Copia el contenido de la instantánea sobre el directorio de datos. La estructura de la instantánea refleja la activa, así que es una copia sin más:
+## Copiar las copias de seguridad fuera del host
 
-   ```bash
-   # macOS default; see the CLI reference for other platforms
-   DATA_DIR="$HOME/Library/Application Support/control-center"
-   SNAPSHOT="$DATA_DIR/backups/2026-07-28T09-12-33-000Z"
-
-   cp "$SNAPSHOT/global.db" "$DATA_DIR/global.db"
-   for d in "$SNAPSHOT"/*/; do
-     id=$(basename "$d")
-     mkdir -p "$DATA_DIR/$id"
-     cp "$d/workspace.db" "$DATA_DIR/$id/workspace.db"
-   done
-   ```
-
-3. Elimina los archivos `-wal` y `-shm` que estén junto a las bases de datos que has sustituido. Pertenecen a los archivos antiguos y uno obsoleto junto a una base de datos restaurada es un riesgo de corrupción.
-4. Vuelve a iniciar el servidor.
-
-En un host **nuevo**, restaura también `secrets.json` desde donde lo guardaste; sin él, hay que volver a configurar los dispositivos emparejados, los inicios de sesión con proveedores y los ajustes de SSO.
-
-## Copiar las copias de seguridad fuera de la máquina
-
-Una instantánea en el mismo disco que la base de datos te protege de una importación mala, no del disco. Nada en Control Center envía una copia a ningún sitio.
-
-### Sincronizar las instantáneas
-
-Las instantáneas nunca cambian una vez escritas, así que cualquier herramienta de sincronización las maneja. Excluye `transfer/`, un banco de trabajo para descargas y subidas en curso:
+Nunca sincronices directamente los archivos de base de datos en uso; sincroniza instantáneas inmutables (excluyendo `transfer/`):
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
 
-# To another host over ssh
-rsync -a --delete --exclude 'transfer/' \
-  "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
-
-# To object storage
-aws s3 sync --exclude 'transfer/*' \
-  "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
-
-# Or with deduplication, encryption and its own retention
+rsync -a --exclude 'transfer/' "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
+aws s3 sync --exclude 'transfer/*' "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
 restic backup --exclude 'transfer' "$DATA_DIR/backups"
-```
 
-`--delete` refleja tu limpieza local en el remoto. Quítalo si quieres que el remoto
-conserve instantáneas durante más tiempo que el host.
-
-:::danger[No sincronices nunca las bases de datos activas directamente]
-No apuntes rsync, `aws s3 sync` ni un agente de copia de seguridad a nivel de archivo a `global.db` o `<workspaceId>/workspace.db` mientras el servidor está en ejecución: la copia puede perder en silencio escrituras recientes o no abrirse en absoluto. Copia una **instantánea** o crea una con `VACUUM INTO`, como se indica abajo.
-:::
-
-### Incluir lo que deja fuera una instantánea
-
-Para reconstruir la instalación y no solo sus datos, copia también estos. Son archivos normales, seguros de copiar mientras el servidor está en ejecución:
-
-```bash
-rsync -a \
-  "$DATA_DIR/secrets.json" \
-  backup-host:/srv/control-center-backups/config/
-
-rsync -a --relative \
-  "$DATA_DIR"/./*/chat_credentials \
-  "$DATA_DIR"/./*/blobs \
-  "$DATA_DIR"/./*/skills \
-  "$DATA_DIR"/./*/agents \
+# Also back up secrets & sidecar files:
+rsync -a "$DATA_DIR/secrets.json" backup-host:/srv/control-center-backups/config/
+rsync -a --relative "$DATA_DIR"/./*/{chat_credentials,blobs,skills,agents} \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` contiene todas las claves de emparejamiento, credenciales de proveedores y ajustes de SSO de la instalación. Guárdalo al menos tan protegido como el host del servidor. Añade `meetings/` si guardas grabaciones de reuniones.
+<details>
+<summary>Instantánea programada en el host con cron, VACUUM INTO y comprobación de integridad</summary>
 
-### Programar una instantánea de toda la instalación fuera de la aplicación
-
-No hay ningún comando de la CLI para una instantánea. Un temporizador en el host puede usar `VACUUM INTO` sobre las bases de datos activas:
+Escribe fuera de `<dataDir>/backups/` para que la app no la liste como no verificada:
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
 DATA_DIR="${CC_SERVER_DATA_DIR:-$HOME/.local/share/control-center}"
 DEST="/srv/control-center-snapshots/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 mkdir -p "$DEST"
-
 sqlite3 "$DATA_DIR/global.db" "VACUUM INTO '$DEST/global.db'"
-
 for db in "$DATA_DIR"/*/workspace.db; do
   id=$(basename "$(dirname "$db")")
   mkdir -p "$DEST/$id"
   sqlite3 "$db" "VACUUM INTO '$DEST/$id/workspace.db'"
 done
+sqlite3 "$DEST/global.db" 'PRAGMA integrity_check;'  # expects: ok
 ```
 
-Ejecútalo como el usuario propietario del directorio de datos, desde cron o un temporizador de systemd, y sincroniza `DEST` fuera del host después. `VACUUM INTO` necesita SQLite 3.27 o posterior. Escríbelo **fuera** de `<dataDir>/backups/`, o la aplicación lo mostrará como una instantánea no verificada.
-
-### Purgar instantáneas antiguas de toda la instalación
-
-Para una política de retención en el host, omite los directorios que no son instantáneas de la instalación:
-
-```bash
-find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
-  ! -name exports ! -name transfer ! -name workspace-backups \
-  -mtime +30 -exec rm -rf {} +
-```
-
-Comprueba la salida de una ejecución con `-print` antes de añadir `-exec`. Conserva más de una: la última copia de seguridad suele tener también el problema.
-
-## Comprobar que una copia de seguridad es buena
-
-Comprobación rápida: el archivo se abre y sus páginas están intactas:
-
-```bash
-sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
-```
-
-Comprobación real: en una instalación que no sea de producción, importa un archivo de espacio de trabajo en un espacio de trabajo temporal y busca los espacios, tickets y mensajes que esperas. Hazlo al configurar las copias de seguridad y cada vez que cambies dónde se guardan.
-
-## Solución de problemas
-
-| Síntoma                                                                  | Causa y solución                                                                                                            |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| «El servidor lo rechazó. Descargar un espacio de trabajo requiere el rol de admin del espacio de trabajo. Restaurar uno requiere el propietario del servidor, que además debe ser propietario de ese espacio de trabajo. Una instantánea completa requiere el propietario del servidor.» | Tu rol no basta; consulta [Requisitos previos](#requisitos-previos) |
-| «Las transferencias de archivos aún no están configuradas para esta conexión. Vuelve a conectarte al servidor para descargar o subir una copia de seguridad.» | Vuelve a conectarte al servidor y prueba de nuevo |
-| «Solo el propietario del servidor puede restaurar copias de seguridad. Aún puedes descargarlas.» | Descarga la copia de seguridad y pide al propietario del servidor que la restaure |
-| «Este servidor no ofrece copias de seguridad.» | Un servidor de demostración: las copias de seguridad no están disponibles |
-| «El archivo supera el tamaño que acepta el servidor.»                    | Las subidas tienen un límite de 8 GiB. Pon el archivo en el host del servidor e introduce su ruta en **Archivo de base de datos del espacio de trabajo**                 |
-| Una restauración se rechaza y no se sustituye nada | El mensaje indica qué comprobación ha fallado ([todas las comprobaciones](/es-ES/manual/referencia/copia-de-seguridad/#validación-de-workspaceimport)). Usa otra copia o actualiza antes el servidor |
-| Los webhooks dejan de llegar tras mover un espacio de trabajo a otro servidor | Guarda de nuevo cada disparador de webhook y cada conexión de sincronización de tickets en el servidor nuevo, y luego dale al remitente la nueva URL |
-| Una instalación restaurada no tiene credenciales del host de código ni de SSO | `secrets.json` no está en una instantánea. Restáuralo desde donde lo guardaras, o vuelve a conectar los proveedores                     |
-| A un espacio de trabajo restaurado le faltan las imágenes pegadas | Copia también `<workspaceId>/blobs/` |
+</details>
 
 ## Guías relacionadas
 
-- [Ejecutar un servidor headless](/es-ES/manual/guias/ejecutar-servidor-headless/): de dónde viene el directorio de datos
-- [Conectar a un servidor remoto](/es-ES/manual/guias/conectar-servidor-remoto/): conexiones directas frente a las que pasan por el relé
+- [Alojar tú mismo un servidor y workers de flota](/es-ES/manual/guias/ejecutar-servidor-headless/)
+- [Miembros y acceso al espacio de trabajo](/es-ES/manual/guias/gestionar-miembros/)
 
-## Conceptos y referencia relacionados
+## Conceptos relacionados
 
-- [Copia de seguridad, exportación e importación](/es-ES/manual/referencia/copia-de-seguridad/): cada operación, ruta, campo y límite
-- [Espacios de trabajo y aislamiento](/es-ES/manual/conceptos/espacios-de-trabajo/): por qué un espacio de trabajo es un solo archivo
-- [`cc_server` CLI](/es-ES/manual/referencia/cc-server-cli/): la estructura del directorio de datos
+- [Espacios de trabajo y multijugador](/es-ES/manual/conceptos/espacios-de-trabajo/)
+- [Referencia de la CLI cc_server y de copias de seguridad](/es-ES/manual/referencia/cc-server-cli/#copia-de-seguridad-exportación-e-importación)

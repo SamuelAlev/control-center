@@ -1,138 +1,75 @@
 ---
-title: Zarządzaj adapterami i modelami
-description: Połącz dostawców modeli, wybierz model, na którym działa agent, i sprawdź, jakie CLI runnerów agenta ma host serwera.
+title: Dostawcy modeli i adaptery
+description: Łącz dostawców LLM, przełączaj się między wbudowanym harnessem a Claude Code, rotuj konta oraz dostrajaj kontekst narzędzi i buforowanie promptów.
 slug: pl-PL/podrecznik/poradniki/adaptery
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Wszystko to znajduje się na jednej stronie: **Ustawienia → Serwer → Dostawcy modeli**.
+Cała konfiguracja runnerów i dostawców znajduje się w **Ustawienia → Serwer → Dostawcy modeli**. Dane uwierzytelniające są globalne dla serwera (współdzielone między obszarami roboczymi), a wykrywanie zawsze sprawdza `PATH` **hosta serwera**.
 
-## Czym jest adapter
+## Adaptery a dostawcy
 
-Adapter to _runner_, który wykonuje turę agenta. Są dwa:
+Są dwa **adaptery** (runnery agentów):
 
-| Adapter                   | CLI      | Transport                                           |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (built-in) | brak     | Pętla agenta w procesie, komunikuje się z dostawcami przez HTTP |
-| Claude Code               | `claude` | `claude -p --output-format stream-json`             |
+| Adapter | CLI | Najlepszy do |
+| --- | --- | --- |
+| **Control Center (built-in)** | Brak (działa w serwerze) | Pełne egzekwowanie trybów, wstrzymywanie i wznawianie, tryb kodu, wszyscy dostawcy |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Korzystanie z subskrypcji Claude Pro/Max lub istniejącej konfiguracji CLI Claude |
 
-Cursor, Codex, Anthropic, OpenAI i reszta to **dostawcy** wbudowanego adaptera, a nie osobne CLI. Co _można_ dodać, to kolejny dostawca — dowolny punkt końcowy zgodny z OpenAI albo z Anthropic.
-
-:::note[Wykrywanie sonduje serwer, a nie Twój komputer]
-Karta **Wykryte runnery** wylicza, co `cc_server` znalazł w `PATH` na _hoście serwera_. Zainstaluj CLI na maszynie, na której działa `cc_server`.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini i inni są **dostawcami** podłączonymi do wbudowanego adaptera.
 
 ## Połącz dostawcę modeli
 
-Wbudowany adapter potrzebuje co najmniej jednego połączonego dostawcy, zanim zacznie działać.
+W sekcji **Dostawcy i modele** kliknij wiersz dostawcy, aby go połączyć:
 
-1. Przejdź do **Ustawienia → Serwer → Dostawcy modeli**
-2. Przewiń do **Dostawcy i modele**
-3. Znajdź swojego dostawcę i połącz go:
+- **Logowanie OAuth / w przeglądarce:** Kimi Code (kod urządzenia; plan ryczałtowy), OpenAI, Codex (ChatGPT Plus/Pro) oraz Cursor (OAuth lub klucz API).
+- **Klucz API:** Anthropic (tylko klucz API; do Pro/Max użyj Claude Code), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API).
+- **Dostawca niestandardowy (Ollama, LM Studio, vLLM, prywatny):** w **Dostawcy niestandardowi → Dodaj dostawcę** podaj nazwę, typ API (zgodny z OpenAI lub Anthropic), bazowy URL (np. `http://localhost:11434/v1`) i opcjonalny klucz API.
 
-| Dostawca                                                                                                 | Jak połączyć                                                                                                                  |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | Klucz API. Subskrypcja Claude Pro/Max to nie to samo co logowanie do API Anthropic — dla tego planu użyj adaptera Claude Code |
-| OpenAI, Codex, Cursor                                                                                    | Logowanie OAuth w przeglądarce albo klucz API. Codex to ChatGPT Plus/Pro przez backend Codex Responses, a nie uruchamiane CLI |
-| Kimi Code                                                                                                | Wyłącznie OAuth w przeglądarce — przepływ z kodem urządzenia. To plan ryczałtowy, więc nie ma ceny za token                   |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | Klucz API                                                                                                                     |
+Aby ograniczyć dostawcę dla jednego obszaru roboczego, wyłącz jego przełącznik **Zezwól**.
 
-Punkt kontrolny: plakietka wiersza zmienia się na „Połączono", a po rozwinięciu wiersz wylicza modele obsługiwane przez tego dostawcę — każdy z ceną za milion tokenów i oknem kontekstu.
+Przypisz adapter i model dla każdego agenta w **Ustawienia → Obszar roboczy → Agenci**. Ceny i okna kontekstu pochodzą z [models.dev](https://models.dev) (niewymienione modele nadal działają, ale z nieznaną ceną). Agenci zasiani w nowych obszarach roboczych startują bez ustawień i do momentu konfiguracji korzystają z wbudowanego domyślnego modelu Anthropic.
 
-Poświadczenia dostawców są **globalne dla hosta**: jedno połączenie obsługuje każdy obszar roboczy w instalacji. Aby je zastąpić, wyloguj się albo usuń klucz w jego wierszu i połącz ponownie.
+## Rotacja między wieloma kontami
 
-### Dodaj dostawcę własnego
+Dodaj dodatkowe loginy przyciskiem **Dodaj konto** (w sekcji **Konta Claude Code**) lub **Dodaj kolejne konto** (dostawcy OAuth). Gdy będą co najmniej dwa, w polu **Rotacja** wybierz strategię:
 
-Użyj tego dla Ollama, LM Studio, vLLM albo prywatnego wdrożenia.
+- **Przypięte:** zawsze startuje od pierwszego; pozostałe są zapasowe.
+- **Kolejno (round robin):** przesuwa się przy każdym wysłaniu.
+- **Jedno naraz:** wyczerpuje jedno konto, zanim przejdzie do następnego.
 
-1. W **Dostawcy i modele**, pod **Dostawcy własni**, naciśnij **Dodaj dostawcę**
-2. Wpisz **Nazwę**, wybierz **Typ API** (zgodny z OpenAI albo zgodny z Anthropic) i podaj **Bazowy URL** (na przykład
-   `http://localhost:11434/v1`)
-3. Dodaj **Klucz API**, jeśli punkt końcowy go wymaga, a następnie naciśnij **Dodaj dostawcę**
+Wyczerpane konta pokazują **brak limitu do** resetu i są pomijane automatycznie. Rotację możesz nadpisać dla każdego agenta na jego karcie **Konta** (**Przywróć konta obszaru roboczego** przywraca dziedziczenie).
 
-## Wybierz model dla agenta
+### Konta Claude Code i kompaktowanie
 
-1. Przejdź do **Ustawienia → Obszar roboczy → Agenci** i wybierz agenta
-2. Na karcie **Ustawienia** wybierz **Adapter**
-3. Wybierz **Model** z listy rozwijanej obok
+Control Center tworzy izolowane katalogi konfiguracyjne dla każdego konta Claude Code i wypisuje na serwerze polecenie `claude auth login` do uruchomienia. W sekcji **Kompaktowanie** ustaw **Kompaktuj automatycznie po** (próg tokenów) oraz **Kompaktuj nieaktywne rozmowy**, aby kompaktować przed wygaśnięciem pamięci podręcznej promptów.
 
-W przypadku wbudowanego adaptera lista rozwijana pokazuje modele wszystkich połączonych dostawców, więc pusta lista oznacza, że nic jeszcze nie jest połączone. Ceny i okna kontekstu pochodzą z [models.dev](https://models.dev); model, którego tam brakuje, nadal działa, ale z nieznaną ceną.
-
-:::note[Agent bez adaptera działa we wbudowanej pętli]
-Agenci, których zasila nowy obszar roboczy, nie mają adaptera ani modelu. Działają w **Control Center (built-in)** z domyślnym modelem Anthropic, więc kończą się błędem `No credential for provider "anthropic"`, dopóki nie połączysz Anthropic albo nie ustawisz ich adaptera i modelu. Onboarding ustawia wybrany runner na każdym agencie, który istnieje w tym momencie; obszary robocze utworzone później zaczynają bez ustawienia.
+:::note[Pola tylko lokalne]
+**Dodatkowe argumenty** i **Zmienne środowiskowe** dla poszczególnych adapterów pozostają na Twoim urządzeniu i nie są wysyłane do uruchomień na serwerze. Dane uwierzytelniające wpisuj zamiast tego w **Dostawcy modeli**.
 :::
 
-## Rotacja między kilkoma kontami
+### Syntezator treści
 
-Jeśli podłączysz do runnera więcej niż jedno konto, Control Center przechodzi do następnego, gdy konto wyczerpie limit lub jego logowanie się nie powiedzie.
+Domyślny agent **Syntezator treści** pisze tytuły rozmów, odpowiedzi `/btw`, dokumenty `/handoff` oraz wywiady `/goal`. Przydziel mu mały, szybki model, edytuj jego personę, aby dostroić ton i długość, albo usuń go, aby wyłączyć te funkcje.
 
-1. Dodaj konta. Dla Claude Code naciśnij **Dodaj konto** pod **Konta Claude Code** na runnerze Claude Code, raz na każde logowanie. Dla dostawcy, do którego logujesz się w przeglądarce, naciśnij **Dodaj kolejne konto** w jego wierszu
-2. Przy dwóch lub więcej kontach pod nimi pojawia się kontrolka **Rotacja** z jednym wierszem na konto. Dopóki czegoś nie zmienisz, używane jest każde konto, w pokazanej kolejności. Odznacz konto, aby je pominąć, uporządkuj resztę przyciskami **Przesuń w górę** i **Przesuń w dół** i wybierz:
+## Dostrajanie kontekstu narzędzi i buforowania promptów
 
-| Rotacja           | Efekt                                                                         |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Przypięty**     | Zawsze zaczynaj od pierwszego konta. Pozostałe zostają jako zapas, jeśli ono zawiedzie |
-| **Round robin**   | Rozkładaj uruchomienia na konta, przechodząc do następnego przy każdym wysłaniu |
-| **Jedno naraz**   | Wyczerp pierwsze konto, zanim użyjesz następnego                              |
+Szczegóły dotyczące tego, dlaczego agenci ładują na każde żądanie tylko podzbiór narzędzi, znajdziesz w [Kontekst narzędzi i tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/).
 
-To jest rotacja obszaru roboczego. Aby dać jednemu agentowi własną, otwórz agenta w **Ustawienia → Obszar roboczy → Agenci** i użyj jego karty **Konta**; dziedziczy konta obszaru roboczego, dopóki czegoś nie zmienisz, a przycisk **Przywróć konta obszaru roboczego** przywraca dziedziczenie.
-
-Konto, które wyczerpie limit, pokazuje **wyczerpany limit do** z czasem i jest pomijane do tego momentu. Tytuły, odpowiedzi `/btw` i rozmowy `/goal` używają tych samych kont co agent, który je pisze.
-
-## Personalizacja tytułów i podsumowań
-
-Agent **Content synthesizer** pisze tekst, który Control Center generuje wokół rozmowy: tytuł, odpowiedzi `/btw`, dokumenty `/handoff` i wywiad o celu `/goal`. Za każdym razem wykonuje jedno dopełnienie bez narzędzi, na własnym adapterze i modelu, więc przydziel mu mały, szybki model.
-
-Edytuj jego **personę** w **Ustawienia → Obszar roboczy → Agenci**, aby zmienić sposób, w jaki brzmi ten tekst: długość tytułu, język, ton, przykłady, których się trzyma. Format odpowiedzi, który każda funkcja analizuje (jednowierszowy tytuł, sekcje celu), jest stały i stosowany po Twojej personie. Usuń agenta, aby wyłączyć te funkcje; nie zostanie on przywrócony automatycznie.
-
-## Zainstaluj CLI runnera
-
-Wbudowany adapter nie wymaga instalacji. Dla Claude Code zainstaluj jego CLI **na hoście serwera** za pomocą menedżera pakietów tego narzędzia, na przykład:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Następnie naciśnij **Odśwież** u góry strony. Każdy wykryty wiersz pokazuje ustaloną wersję i ścieżkę.
-
-Logowania Claude Code są wymienione w **Konta Claude Code** na runnerze Claude Code. Control Center tworzy katalog konfiguracji każdego konta na serwerze i podaje polecenie `claude auth login` do uruchomienia tam; nigdy nie loguje się za Ciebie.
-
-W sekcji **Kompaktowanie** na tym samym runnerze **Kompaktuj automatycznie po** ustawia liczbę tokenów, po której Claude Code kompaktuje rozmowę (puste pole oznacza domyślną wartość Claude Code). **Kompaktuj nieaktywne rozmowy** kompaktuje długą rozmowę tuż przed wygaśnięciem jej cache promptu, dzięki czemu powrót do niej kosztuje mniej; każde kompaktowanie zużywa Twój plan.
-
-:::caution[Dodatkowe argumenty i zmienne środowiskowe zostają na tym urządzeniu]
-Każdy wiersz adaptera oferuje pole **Dodatkowe argumenty** i okno **Zmienne środowiskowe**. Te wartości są przechowywane na Twoim urządzeniu i nigdy nie docierają do serwera, więc uruchomienia ich nie używają. Klucze dostawców umieść zamiast tego na stronie Dostawcy modeli.
-:::
-
-## Ogranicz, których dostawców może używać obszar roboczy
-
-1. W **Dostawcy i modele** wyłącz przełącznik **Zezwól** w wierszu dostawcy
-
-Jego modele znikają z katalogu aktywnego obszaru roboczego. Ponowne włączenie przełącznika znowu na to pozwala.
-
-## Rozwiązywanie problemów
-
-### Runner jest oznaczony jako nieznaleziony
-
-- Sprawdź, czy CLI jest w `PATH` **hosta serwera**, a nie tylko w Twoim
-- Aplikacja desktopowa uruchomiona z poziomu GUI startuje swój serwer z minimalnym `PATH`; CLI zainstalowane w ścieżce dostępnej tylko z powłoki może być dla niej niewidoczne
-- Po instalacji naciśnij **Odśwież**
-
-### Lista rozwijana modeli jest pusta
-
-- Adapter jest wbudowany i żaden dostawca nie jest połączony — połącz jednego w **Dostawcy i modele**
-- Albo dostawca jest połączony, ale zablokowany przełącznikiem zarządzania w tym obszarze roboczym
-
-### Model działa, ale cena jest nieznana
-
-Bieżąca lista modeli niesie identyfikator; cena i kontekst pochodzą z models.dev. Całkiem nowy model albo model od dostawcy własnego nie ma jeszcze wpisu w katalogu.
+- **Sprawdź prompt:** kliknij wskaźnik zużycia kontekstu w nagłówku rozmowy → **Zobacz więcej** (lub uruchom `/context`). Sprawdź **Definicje narzędzi** / **Narzędzia MCP i dynamiczne** (zestaw bezpośredni) oraz **Narzędzia ładowane na żądanie** (indeks odroczony; pusty, gdy `--tool-deferral=off`).
+- **Napraw złe wybory narzędzi:** otwórz dziennik uruchomienia (**Agenci → Logi → Widok**) i wyszukaj `[harness] loaded N deferred tool(s)`:
+  - *Nic nie zapisano w dzienniku, a agent zgłosił brak narzędzia:* problem z promptem — poleć mu wyszukanie narzędzia.
+  - *Wyszukiwanie zapisane w dzienniku, nic nie załadowano:* chybienie wyszukiwania — dodaj do opisu narzędzia MCP bogatsze słowa kluczowe będące synonimami.
+  - *Wybrano złe narzędzie:* opisy są zbyt podobne — połącz je albo wyraźnie je rozróżnij.
+- **Utrzymuj wysoki współczynnik trafień cache:** sprawdź **Obserwowalność → Analizy → Współczynnik trafień cache**. Unikaj przełączania modeli lub poziomu rozumowania w trakcie rozmowy, kompaktuj raczej głęboko niż często i trzymaj znaczniki czasu poza statycznymi instrukcjami.
 
 ## Powiązane poradniki
 
-- [Utwórz i skonfiguruj agenta](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
-- [Diagnozuj agenta](/pl-PL/podrecznik/poradniki/diagnostyka-agenta/)
-- [Zarządzaj kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
+- [Utwórz i skonfiguruj agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
+- [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
+- [Połącz klientów i serwery MCP](/pl-PL/podrecznik/poradniki/serwer-mcp/)
 
 ## Powiązane koncepcje
 
-- [Model agentów](/pl-PL/podrecznik/koncepcje/model-agentow/)
-- [Cykl życia wysyłania agentów](/pl-PL/podrecznik/koncepcje/cykl-zycia-wysylania/)
+- [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/)
+- [Kontekst narzędzi i tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/)

@@ -1,78 +1,60 @@
 ---
 title: Bắt đầu nhanh
-description: Cài đặt Control Center, cấu hình một agent và xem nó làm việc trên kho mã của bạn.
+description: Cài đặt Control Center và gửi tác vụ đầu tiên cho một AI agent trong năm phút.
 slug: vi-VN/so-tay/bat-dau-nhanh
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-Đây là con đường hoàn chỉnh ngắn nhất từ con số không tới một agent đang chạy trên chính mã của bạn. Hãy làm theo đúng thứ tự; mỗi bước đều phụ thuộc vào bước trước đó.
+import { Steps } from '@astrojs/starlight/components';
 
-Bạn cần Git, một tài khoản GitHub và hoặc một tài khoản nhà cung cấp mô hình (Anthropic, OpenAI, Codex, Cursor, Kimi Code, hay bất kỳ nhà cung cấp nào có khóa API) hoặc Claude Code CLI đã được cài đặt sẵn. Mọi thứ còn lại sẽ được thiết lập trong quá trình làm.
+Làm theo các bước sau để đi từ một lần cài đặt mới đến một agent làm việc trên kho mã của bạn.
 
-## Bước 1: Cài đặt và khởi chạy
+**Bạn cần có:** Git, một tài khoản GitHub (hoặc GitLab/Bitbucket), và một trong hai: tài khoản nhà cung cấp mô hình (Anthropic, OpenAI, Codex, Cursor, Kimi Code, hoặc một khóa API) hoặc Claude Code CLI đã cài cục bộ.
 
-Cài đặt Control Center như mô tả trong [Cài đặt](/vi-VN/so-tay/cai-dat/), rồi mở nó.
-
-Ở lần khởi chạy đầu tiên, ứng dụng desktop hiển thị **Chào mừng đến với Control Center**. Chọn **Chạy trong ứng dụng này**. Control Center tự khởi động một máy chủ trên máy này; bảng **Hoạt động của máy chủ** hiển thị tiến trình của nó, rồi thiết lập ban đầu mở ra.
-
-:::note[Không muốn cài đặt gì cả?]
-Ứng dụng này cũng chạy trong trình duyệt tại [app.usectrl.dev](https://app.usectrl.dev), nhưng một tab trình duyệt không thể lưu trữ máy chủ, nên bạn tự chạy một máy chủ. Xem [Cài đặt](/vi-VN/so-tay/cai-dat/#dùng-trong-trình-duyệt-của-bạn).
+:::tip[Tham gia máy chủ của đồng đội?]
+Hãy nhờ họ gửi liên kết mời hoặc liên kết ghép nối, nhấp **Dán liên kết ghép nối** trong lần khởi chạy đầu tiên, rồi chuyển tới **Bước 5**.
 :::
 
-## Bước 2: Đi qua quá trình thiết lập ban đầu
+<Steps>
 
-Thiết lập ban đầu chạy các bước theo thứ tự. Trên một desktop tự chạy máy chủ của nó, bạn là chủ sở hữu máy chủ, nên bạn sẽ thấy tất cả các bước:
+1. **Cài đặt và khởi chạy**
 
-1. **Bạn**: chọn tên người dùng của bạn.
-2. **Đăng nhập**: chọn cách máy chủ này đăng nhập người dùng vào GitHub, Google Calendar và Linear — **Dùng ứng dụng của Control Center**, **Dùng ứng dụng của riêng tôi**, hoặc **Dùng máy chủ Connect tùy chỉnh**. Với ứng dụng riêng, **Tạo ứng dụng GitHub của tôi** thiết lập GitHub chỉ trong một bước. Bạn có thể đổi điều này sau trong **Cài đặt → Máy chủ → Đăng nhập một lần**.
-3. **Kết nối**: đăng nhập vào GitHub, hoặc dán một token GitLab hoặc Bitbucket.
-4. **Không gian làm việc**: đặt tên cho không gian làm việc đầu tiên và tùy chọn chọn một logo. Việc tạo nó sẽ gieo tạo sẵn sáu agent — một CEO cùng `qa`, `architect`, `engineer`, `librarian` và `content-synthesizer` — và các quy trình tích hợp sẵn.
-5. **Sandbox**: ghi lại một tùy chọn sandbox. Dù chọn cách nào bạn cũng có thể tiếp tục.
-6. **Bộ điều hợp**: chọn adapter và mô hình mà agent sẽ mặc định dùng. Chọn **Control Center (built-in)**, rồi dùng trình chọn nhà cung cấp hiện ra để đăng nhập vào một nhà cung cấp mô hình — danh sách mô hình vẫn trống cho tới khi có một nhà cung cấp được kết nối. Lựa chọn của bạn được áp dụng cho mọi agent được tạo sẵn.
-7. **Giọng nói (tùy chọn)**: cài một mô hình giọng nói chạy trên thiết bị để đọc chính tả, hoặc bỏ qua bước này.
+   Tải và mở ứng dụng (xem [Cài đặt](/vi-VN/so-tay/cai-dat/)). Ở màn hình **Chào mừng đến với Control Center**, chọn **Chạy trong ứng dụng này**. Bảng **Hoạt động của máy chủ** theo dõi quá trình khởi động, sau đó thiết lập ban đầu sẽ mở ra.
 
-Sau đó Control Center mở hộp thư của không gian làm việc.
+2. **Hoàn tất thiết lập ban đầu**
 
-:::note[Điều gì giới hạn một lượt chạy của agent]
-Các lệnh của agent chạy trong sandbox hệ điều hành của máy chủ khi có sẵn. Mỗi cuộc trò chuyện làm việc trên bản sao riêng của các kho mã của bạn. Xem [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/) để biết mỗi nền tảng hỗ trợ những gì.
-:::
+   - **Bạn:** chọn tên người dùng của bạn.
+   - **Đăng nhập:** chọn **Dùng ứng dụng của Control Center** (nhanh nhất), **Dùng ứng dụng của riêng tôi** (có sẵn **Tạo ứng dụng GitHub của tôi** chỉ trong một bước), hoặc **Dùng máy chủ Connect tùy chỉnh**.
+   - **Kết nối:** đăng nhập GitHub, hoặc dán token GitLab hoặc Bitbucket.
+   - **Không gian làm việc:** đặt tên cho không gian làm việc đầu tiên. Không gian này khởi tạo sẵn sáu agent (`ceo`, `qa`, `architect`, `engineer`, `librarian` và `content-synthesizer`) cùng các pipeline tích hợp sẵn.
+   - **Sandbox:** chọn tùy chọn sandbox của bạn.
+   - **Adapter:** chọn **Control Center (built-in)** và đăng nhập vào một nhà cung cấp mô hình để danh sách mô hình hiện ra. Lựa chọn của bạn áp dụng cho cả sáu agent được tạo sẵn.
+   - **Giọng nói (tùy chọn):** cài một mô hình giọng nói chạy trên thiết bị để đọc chính tả, hoặc bỏ qua bước này.
 
-## Bước 3: Thêm một kho mã
+3. **Thêm kho mã**
 
-Mở **Cài đặt → Không gian làm việc → Kho lưu trữ** và nhấp **Thêm kho lưu trữ**.
+   Mở **Cài đặt → Không gian làm việc → Kho lưu trữ** và nhấp **Thêm kho lưu trữ**. Duyệt các thư mục trên máy chủ, chọn một checkout Git có `origin` trỏ tới GitHub, GitLab hoặc Bitbucket, rồi đăng ký nó.
 
-Hộp thoại duyệt qua các thư mục trên máy đang chạy máy chủ, bắt đầu từ thư mục home của người dùng. Đánh dấu checkout của bạn và đăng ký nó. Nó phải là một checkout git có remote `origin` trỏ tới github.com, gitlab.com hoặc bitbucket.org.
+4. **Kiểm tra mô hình của agent**
 
-## Bước 4: Kiểm tra bộ điều hợp và mô hình của agent
+   Mở **Cài đặt → Không gian làm việc → Agent**, chọn `engineer`, rồi xác nhận **Adapter** và **Mô hình** đã được điền. (Các agent trong những không gian làm việc khác mà bạn tạo sau này sẽ bắt đầu trống và cần đặt cả hai.)
 
-Vào **Cài đặt → Không gian làm việc → Agent** và chọn agent `engineer`. Trên tab **Cài đặt**, kiểm tra rằng **Bộ điều hợp** và **Mô hình** hiển thị những gì bạn đã chọn trong thiết lập ban đầu. Các agent trong một không gian làm việc bạn tạo sau này sẽ bắt đầu mà không có chúng: hãy đặt cả hai ở đây và nhấn **Lưu thay đổi**.
+5. **Gửi một tác vụ**
 
-## Bước 5: Gửi cho agent một tác vụ
+   Trên thanh bên, nhấp **+** bên cạnh **Không gian**, đặt tên cho space, thêm `engineer` trong **Thêm agent**, rồi nhấp **Tạo**. Nhập một tác vụ nhỏ cho kho mã của bạn và nhấn Enter.
 
-1. Trong thanh bên, tìm mục **Không gian** và nhấp nút **+**.
-2. Đặt tên cho space, thêm agent `engineer` trong **Thêm agent** rồi tạo nó.
-3. Gõ một tác vụ cụ thể, nhỏ đối với kho mã bạn đã đăng ký và nhấn Enter.
+   Control Center cấp cho space một bản sao cô lập riêng của kho mã. Bản checkout cục bộ của bạn không bao giờ bị đụng tới.
 
-Control Center cấp cho cuộc trò chuyện này bản sao riêng của các kho mã trong không gian làm việc và điều phối lượt chạy. Bản checkout nguồn của bạn không bao giờ bị đụng tới.
+6. **Theo dõi khi chạy**
 
-## Bước 6: Xem nó làm việc
+   Nút gửi sẽ đổi thành nút dừng trong khi agent truyền luồng lập luận, lời gọi công cụ và chỉnh sửa của nó. Khi xong, mở **Cài đặt → Không gian làm việc → Agent → `engineer` → Nhật ký** để xem tóm tắt lần chạy, thời lượng và trạng thái.
 
-Bạn sẽ thấy, theo thứ tự:
-
-- Nút gửi của trình soạn biến thành nút dừng, vì một agent đang làm việc trong cuộc hội thoại này
-- Phần suy luận, các lệnh gọi công cụ và văn bản của agent truyền phát vào bản ghi hội thoại
-- Nút gửi trở lại khi lượt chạy kết thúc
-
-Sau đó mở **Cài đặt → Không gian làm việc → Agent**, chọn agent và kiểm tra tab **Nhật ký**: một hàng lượt chạy, kèm trạng thái, thời lượng và bộ điều hợp mà nó đã chạy trên đó.
-
-Đó là vòng lặp. Mọi thứ khác trong Control Center — đánh giá pull request, quy trình, phiếu, cuộc họp, Slack — đều dựng trên nó.
+</Steps>
 
 ## Các bước tiếp theo
 
-- [Không gian làm việc đầu tiên của bạn](/vi-VN/so-tay/huong-dan/khong-gian-lam-viec-dau-tien/): cùng nội dung nhưng chậm rãi hơn, kèm giải thích về mô hình cô lập
-- [Xem xét pull request đầu tiên](/vi-VN/so-tay/huong-dan/pr-dau-tien/): đưa nhánh của một agent đi qua bước xem xét và merge
-- [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/): một agent được cấu thành từ những gì
-- [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/): phần còn lại của biểu mẫu agent
-- [Chạy một điều phối](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-dieu-phoi/): một mục tiêu, một lần phê duyệt, một quy trình được sinh ra
-- [Ghép nối điện thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/): theo dõi đội máy từ bất cứ đâu
-- [Triển khai và máy khách](/vi-VN/so-tay/khai-niem/trien-khai/): các máy khách desktop, web và điện thoại liên hệ với máy chủ ra sao
+- [Không gian làm việc đầu tiên của bạn](/vi-VN/so-tay/huong-dan/khong-gian-lam-viec-dau-tien/): đi qua không gian làm việc từ từ và xem cách cô lập hoạt động
+- [Xem xét pull request đầu tiên](/vi-VN/so-tay/huong-dan/pr-dau-tien/): đọc diff, bình luận và merge
+- [Space và cuộc hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/): luồng, @-mention, chế độ và phân nhánh
+- [Chế độ Plan và Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/): biến các yêu cầu lớn thành kế hoạch đã được phê duyệt
+- [Ứng dụng điện thoại và ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/): điều khiển agent và phê duyệt hành động khi đang di chuyển

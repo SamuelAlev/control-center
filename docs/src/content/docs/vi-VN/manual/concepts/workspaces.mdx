@@ -1,69 +1,49 @@
 ---
-title: Không gian làm việc và cô lập
-description: Vì sao một không gian làm việc là ranh giới cô lập cứng, những gì nằm bên trong nó, những gì được chia sẻ trên toàn máy chủ và cách không gian làm việc được tạo, xóa và di chuyển.
+title: Không gian làm việc và đa người dùng
+description: Vì sao mỗi dự án sống trong cơ sở dữ liệu cô lập riêng, cách con người và agent cùng cộng tác như những tác nhân ngang hàng, và sự hiện diện khác với dữ liệu đã lưu như thế nào.
 slug: vi-VN/so-tay/khai-niem/khong-gian-lam-viec
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Không gian làm việc là gì?
-
-Không gian làm việc là tenant cô lập cấp cao nhất trong Control Center. Nó nhóm agent, kho lưu trữ, space, phiếu, bộ nhớ, quy trình và thành viên vào một ngữ cảnh có ranh giới. Mọi thứ xảy ra bên trong một không gian làm việc đều ở lại trong đó.
-
-Một không gian làm việc thường tương ứng với một dự án hoặc một cơ sở mã. Bạn có thể có các không gian làm việc riêng cho "api-service", "frontend-v2" và "infrastructure".
+Một **không gian làm việc** là ranh giới bao quanh một dự án hoặc một codebase (ví dụ `api-service` hoặc `frontend-v2`). Mọi thứ bên trong nó, gồm agent, kho mã, space, tài liệu, phiếu, bộ nhớ, pipeline và thành viên, đều hoàn toàn tách biệt khỏi mọi không gian làm việc khác.
 
 ## Một không gian làm việc, một cơ sở dữ liệu
 
-Mỗi không gian làm việc giữ dữ liệu của nó trong tệp cơ sở dữ liệu riêng trên máy chủ: agent, kho lưu trữ, space và các cuộc trò chuyện của chúng, ticket và dự án, bộ nhớ, pipeline và các lần chạy của chúng, trạng thái pull request, nhật ký chạy, thành viên, lời mời và quyền được cấp trên kho lưu trữ. Thư mục của nó trên máy chủ cũng chứa những thứ không phải dòng cơ sở dữ liệu, như worktree của space, tệp agent và skill, và thông tin xác thực bot chat. Chỉ mục mã và bộ nhớ đệm dữ liệu forge nằm cạnh cơ sở dữ liệu dưới dạng các tệp riêng; cả hai đều được dựng lại khi thiếu và bị loại khỏi bản sao lưu.
+Trên đĩa, mỗi không gian làm việc có một tệp cơ sở dữ liệu SQLite và một thư mục riêng trên máy chủ. Chỉ mục mã và cache của forge nằm cạnh cơ sở dữ liệu và tự động dựng lại (và được loại khỏi bản sao lưu).
 
-Vì ranh giới là một tệp, cô lập là cấu trúc chứ không phải một bộ lọc mà ai đó phải nhớ áp dụng. Mọi thao tác đều nêu rõ không gian làm việc mà nó tác động; trên máy chủ không có “không gian làm việc hiện tại” ngầm định. Một ID thuộc về không gian làm việc khác bị từ chối, không bao giờ bị trả lời một cách lặng lẽ. Agent trong một không gian làm việc không thể nhắn tin cho agent trong không gian làm việc khác, không đọc bộ nhớ của không gian làm việc khác hay xem ticket của nó.
+Vì cô lập được thực thi bằng các tệp riêng biệt thay vì bộ lọc truy vấn, mọi thao tác máy chủ đều yêu cầu một `workspace_id` tường minh. Một agent trong không gian làm việc này không bao giờ có thể đọc bộ nhớ của không gian làm việc khác, nhắn tin cho agent của nó, hay xem phiếu của nó. Thêm cùng một thư mục kho mã vào hai không gian làm việc sẽ tạo ra hai bản sao độc lập.
 
-Kho lưu trữ được thêm theo từng không gian làm việc. Đăng ký cùng một bản checkout trong hai không gian làm việc sẽ tạo ra hai kho lưu trữ độc lập, mỗi kho có chỉ mục mã và quyền riêng. Xem [Thêm kho lưu trữ vào không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/).
+**Những gì vẫn dùng chung toàn máy chủ:** danh sách không gian làm việc, tài khoản, tùy chọn và thiết bị đã ghép đôi của người dùng, bảng tin cá nhân của bạn, hàng đợi công việc fleet, và các thiết lập trên toàn bộ cài đặt (ngưỡng SSO và trần chính sách được quản lý).
 
-## Thành viên, không phải khóa ghép nối, mới là thứ cấp quyền truy cập
+## Tạo, xuất và xóa không gian làm việc
 
-Việc giữ một thông tin xác thực thiết bị xác thực một _thiết bị_. Nó không cấp quyền cho bất cứ thứ gì bên trong một không gian làm việc. Mọi thao tác trong không gian làm việc đều kiểm tra vai trò của bên gọi trong không gian làm việc đó, và các thao tác để lộ mã còn kiểm tra thêm quyền truy cập kho lưu trữ của bên gọi. Một khóa ghép nối hợp lệ nhưng không có tư cách thành viên sẽ nhận `Not a member of this workspace`.
+Chỉ **chủ sở hữu máy chủ** mới tạo được không gian làm việc (quản trị viên không gian làm việc thì không). Người tạo trở thành **chủ sở hữu** của không gian làm việc. Mỗi không gian làm việc mới bắt đầu với sáu agent được gieo sẵn (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), các pipeline tích hợp sẵn và các bộ đánh giá khởi đầu.
 
-Xem [Đa người chơi](/vi-VN/so-tay/khai-niem/da-nguoi-dung/) để biết về vai trò và sự hiện diện, và [Mời và quản lý thành viên](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/) để biết cách làm.
+Vì không gian làm việc là một tệp cơ sở dữ liệu duy nhất, việc xuất và di chuyển nó chỉ là sao chép tệp (chỉ cơ sở dữ liệu; xem [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/)). Chỉ **chủ sở hữu** không gian làm việc mới có thể xóa không gian làm việc.
 
-## Máy chủ chia sẻ gì giữa các không gian làm việc
+## Con người và agent là những tác nhân ngang hàng
 
-Một số thứ thực sự dùng chung toàn máy chủ và nằm ngoài mọi không gian làm việc:
+Mọi hành động (tin nhắn, phiếu, đánh giá, kế hoạch, nhật ký kiểm toán) đều ghi nhận một người cụ thể hoặc một agent cụ thể, không bao giờ là một tài khoản chung chung dùng chung.
 
-- danh sách không gian làm việc, với tên, logo và chủ sở hữu của từng cái;
-- con người, tùy chọn của họ và các thiết bị đã ghép nối: một người là một tài khoản
-  trên mọi không gian làm việc;
-- bảng tin, theo từng người, nên một nguồn cấp bạn thêm sẽ theo bạn vào mọi không gian làm việc;
-- hàng đợi fleet giao các job cho worker;
-- cài đặt toàn bản cài đặt như kết nối SSO và chính sách hành động được quản lý,
-  chỉ có thể siết chặt rào chắn của một không gian làm việc.
+- **Khóa ghép đôi và tư cách thành viên:** khóa ghép đôi xác thực một *thiết bị*; **tư cách thành viên không gian làm việc** (và quyền truy cập kho mã) quyết định người dùng đó được xem và làm gì.
+- **Hai làn cộng tác:**
+  - **Hiện diện trực tiếp (chỉ trong bộ nhớ):** ai đang trực tuyến, họ đang ở đâu, và các chỉ báo đang gõ sẽ hết hạn sau vài nhịp heartbeat bị lỡ, và không bao giờ được lưu xuống đĩa. Vị trí tôn trọng khả năng hiển thị của kho mã.
+  - **Bản ghi bền vững (cơ sở dữ liệu):** tin nhắn, phiếu và ghi chú giải quyết các chỉnh sửa đồng thời theo **thứ tự nhận tại máy chủ** (ai ghi sau cùng thắng; chỉnh sửa phiếu được gộp theo từng trường).
 
-Phân tích chỉ hiển thị một không gian làm việc tại một thời điểm; bộ chọn và bộ chuyển không gian làm việc là những nơi duy nhất liệt kê nhiều không gian làm việc.
+## Theo dõi, điều hướng, tiếp quản và giao lại
 
-## Tạo một không gian làm việc
+- **Theo dõi:** nhấp vào avatar của đồng đội để theo dõi góc nhìn của họ cho đến khi bạn điều hướng đi nơi khác hoặc chuyển không gian làm việc.
+- **Điều hướng:** gửi tin nhắn cho một agent đang chạy sẽ xếp hàng chờ đến ranh giới lượt tiếp theo thay vì dừng lượt chạy. (Điều hướng lượt chạy của người khác cần quyền ghi kho mã.)
+- **Tiếp quản:** tạm dừng mọi lượt chạy đang hoạt động trong cuộc hội thoại tại ranh giới lượt sạch tiếp theo (lượt chạy Claude Code thì dừng ngay) và chặn các lượt chạy mới qua các lần khởi động lại, để bạn có thể chỉnh sửa worktree một cách an toàn.
+- **Giao lại:** tiếp tục các lượt chạy đã tạm dừng cùng một bản tóm tắt những gì đã thay đổi trong worktree (người đang giữ quyền hoặc quản trị viên không gian làm việc).
 
-Chỉ [chủ sở hữu máy chủ](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ) mới có thể tạo một không gian làm việc. Quản trị viên hoặc chủ sở hữu không gian làm việc không thể tạo thêm một cái khác. Ai chưa ở trong không gian làm việc nào sẽ thấy **Bạn chưa ở trong không gian làm việc nào**, thông báo yêu cầu họ nhờ chủ sở hữu máy chủ tạo một cái, hoặc nhờ quản trị viên không gian làm việc mời họ.
+## Hướng dẫn liên quan
 
-Người tạo trở thành chủ sở hữu của không gian làm việc. Mỗi không gian làm việc mới sau đó được khởi tạo với:
-
-- một **agent CEO** cùng năm chuyên gia, `qa`, `architect`, `engineer`,
-  `librarian` và `content-synthesizer`, báo cáo cho CEO;
-- các **pipeline tích hợp sẵn** và trigger của chúng;
-- các **bộ đánh giá khởi đầu**.
-
-Các agent được khởi tạo không có adapter hay mô hình nào được đặt. Chọn từng agent tại **Cài đặt → Không gian làm việc → Agent**. Xem [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/).
-
-## Xóa, xuất và di chuyển
-
-Chỉ **chủ sở hữu** không gian làm việc mới có thể xóa nó. Xóa sẽ loại bỏ ngay cơ sở dữ liệu và thư mục của không gian làm việc và không thể hoàn tác. Các bản sao lưu theo lịch của không gian làm việc vẫn được giữ lại để chủ sở hữu máy chủ thu thập hoặc xóa.
-
-Vì một không gian làm việc là một tệp, việc di chuyển nó là một thao tác trên tệp: quản trị viên xuất một bản sao nhất quán trong khi máy chủ vẫn chạy, và chủ sở hữu máy chủ nhập nó vào cài đặt này hoặc một cài đặt khác. Bản sao lưu, bản xuất và bản nhập chỉ mang cơ sở dữ liệu, không mang phần còn lại của thư mục không gian làm việc. Xem [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/) và [Những gì bản sao lưu không chứa](/vi-VN/so-tay/tham-chieu/sao-luu/#ảnh-chụp-không-chứa-những-gì).
+- [Thành viên và quyền truy cập không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/)
+- [Space và hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
+- [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/)
 
 ## Khái niệm liên quan
 
-- [Đa người dùng và hiện diện](/vi-VN/so-tay/khai-niem/da-nguoi-dung/): tư cách thành viên, vai trò và quyền cấp repo — nửa truy cập của cô lập
-- [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/): agent thuộc đúng một không gian làm việc
-- [Bộ nhớ và tri thức](/vi-VN/so-tay/khai-niem/bo-nho-va-tri-thuc/): bộ nhớ thuộc phạm vi không gian làm việc
-- [Kiến trúc](/vi-VN/so-tay/khai-niem/kien-truc/): các cơ sở dữ liệu nằm ở đâu trong phân tách máy khách/máy chủ
-- [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/): tạo ảnh chụp, di chuyển một không gian làm việc, giữ các bản sao ở nơi khác
-- [Sao lưu, xuất và nhập](/vi-VN/so-tay/tham-chieu/sao-luu/): mọi thao tác, tuyến, trường manifest và giới hạn
-- [Thêm kho mã vào không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/): đăng ký một bản checkout vào một không gian làm việc
+- [Quyền, vai trò và SSO](/vi-VN/so-tay/khai-niem/uy-quyen/)
+- [Kiến trúc và triển khai](/vi-VN/so-tay/khai-niem/kien-truc/)

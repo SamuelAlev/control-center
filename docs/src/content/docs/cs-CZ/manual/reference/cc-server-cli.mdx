@@ -1,276 +1,78 @@
 ---
-title: CLI cc_server
-description: Všechny příznaky, proměnné prostředí, podpříkazy a cesty v datovém adresáři headless serveru.
+title: CLI cc_server a zálohy
+description: Příznaky CLI, proměnné prostředí, podpříkazy, kódy ukončení, rozvržení datového adresáře, formát snímku zálohy, validace a přenosové trasy.
 slug: cs-CZ/prirucka/referencni-prirucka/cc-server-cli
-sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
+sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
 ---
 
-Každý příznak procesu se zadává příznakem CLI nebo proměnnou prostředí. Vyhraje příznak, pak prostředí, pak soubor `.env`, pak výchozí hodnota. Výjimkou jsou přihlašovací údaje poskytovatelů; viz [Aplikace poskytovatelů a Connect](#aplikace-poskytovatelů-a-connect).
+Příznaky CLI přebíjejí proměnné prostředí, ty přebíjejí `.env` a ten přebíjí výchozí hodnoty. **Neznámé příznaky se tiše ignorují** (kromě neplatných hodnot `--code-mode-*`, které ukončí proces s kódem `78`).
 
-:::caution[Neznámé příznaky se tiše ignorují]
-Parser argumentů je ruční a přeskočí všechno, co nezná, takže překlep (`--tls-key-file`, `--bindany`) nevyvolá chybu. Server prostě naběhne s výchozí hodnotou. Když příznak jako by nic nedělal, podívej se na řádky logu při startu. [Příznak režimu kódu](#režim-kódu) s hodnotou, kterou nepřijímá, je jiný případ: server odmítne nastartovat.
-:::
+## Příznaky CLI
 
-## Jádro
-
-| Příznak                  | Proměnná                        | Výchozí                               | Význam                                                                                                                      |
-| --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `--data-dir`    | `CC_SERVER_DATA_DIR`   | adresář dat aplikace pro uživatele podle OS (viz níže) | Databáze, tajemství, modely a mezipaměť médií                                                             |
+| Příznak | Proměnná prostředí | Výchozí | Význam |
+| --- | --- | --- | --- |
+| `--data-dir` | `CC_SERVER_DATA_DIR` | adresář dat aplikace podle OS | Databáze, tajemství, modely a média |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                           | TCP port (`0` = dočasný)                                                                                       |
-| `--bind`        | `CC_SERVER_BIND`       | `loopback`                                       | `loopback`, nebo `any`/`all`/`0.0.0.0` pro každé rozhraní (chce TLS nebo `--insecure`)                        |
-| `--repo-roots`  | `CC_SERVER_REPO_ROOTS` | domovský adresář uživatele serveru               | Základní adresáře oddělené čárkami, které klient smí procházet při registraci repozitáře. Procházení nad kořenem se odmítne |
-| `--log-level`   | `CC_SERVER_LOG_LEVEL`  | `warning`                                        | `debug`, `info`, `warning` nebo `error`. Řádky bootování a ready se tisknou vždy                               |
-| `--server-name` | `CC_SERVER_NAME`       | hostname stroje                                  | Jméno ve výběrech, při objevování a na plochách párování                                                      |
+| `--bind` | `CC_SERVER_BIND` | `loopback` | `loopback` nebo `any`/`all`/`0.0.0.0` (vyžaduje TLS nebo `--insecure`) |
+| `--repo-roots` | `CC_SERVER_REPO_ROOTS` | domovský adresář serveru | Oddělené čárkou kořeny repozitářů, které lze procházet |
+| `--log-level` | `CC_SERVER_LOG_LEVEL` | `warning` | `debug`, `info`, `warning`, `error` |
+| `--server-name` | `CC_SERVER_NAME` | název počítače | Název zobrazovaný ve výběrech a při objevování |
+| `--tls-cert` / `--tls-key` | `CC_SERVER_TLS_CERT` / `_KEY` | nenastaveno | PEM cert a klíč pro `wss://` v procesu |
+| `--insecure` | `CC_SERVER_INSECURE` | vypnuto | Nešifrovaná vazba mimo loopback (jen za proxy, která ukončuje TLS) |
+| `--public-url` | `CC_SERVER_PUBLIC_URL` | odvozeno | Inzerovaná URL RPC (nastav za proxy, NAT nebo tunelem) |
+| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev` | Povolené originy prohlížeče pro `/rpc` |
+| `--web-client-url` | `CC_SERVER_WEB_CLIENT_URL` | nenastaveno | Origin hostovaného webového klienta pro přesměrování SSO |
+| `--signaling-url` | `CC_SERVER_SIGNALING_URL` | `wss://signaling.usectrl.dev` | Relé pro spárované telefony |
+| `--mdns` | `CC_SERVER_MDNS` | `auto` | Objevování v LAN (`auto`, `on`, `off`) |
+| `--tunnel` (`-binary`, `-sha256`, `-args`) | `CC_SERVER_TUNNEL*` | `off` | `off`, `cloudflared`, `ngrok`, `tailscale` |
+| `--sandbox` | `CC_SERVER_SANDBOX` | `on` | `on` (nativní nebo jen pro vlastníka) \| `off` (bez omezení pro všechny) |
+| `--code-index` / `-defer` | `CC_SERVER_CODE_INDEX*` | `on` / `15` | Indexování na pozadí a zpoždění při startu (0–300 s) |
+| `--tool-deferral` | `CC_SERVER_TOOL_DEFERRAL` | `on` | Odkládá schémata vestavěných nástrojů harnessu, která nejsou přímá |
+| `--credential-gate` | `CC_SERVER_CREDENTIAL_GATE` | `900` | Sekundy čekání na opravu přihlašovacího údaje (0–3600) |
+| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2×cores)` | Současně běžící skripty `repl` (1–64; hodnota mimo 1–64 ukončí proces s kódem `78`) |
+| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | Maximální halda skriptu v MiB (16–1024) |
 
-## Dosažitelnost a TLS
+## Proměnné prostředí poskytovatelů a běhu
 
-| Příznak                  | Proměnná                        | Výchozí                               | Význam                                                                                                                      |
-| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--tls-cert`        | `CC_SERVER_TLS_CERT`        | nenastaveno                   | Řetěz certifikátů PEM. Když je nastavený spolu s klíčem, obsluhuje `wss://` v procesu                                                                       |
-| `--tls-key`         | `CC_SERVER_TLS_KEY`         | nenastaveno                   | Privátní klíč PEM odpovídající certifikátu                                                                                                                   |
-| `--insecure`        | `CC_SERVER_INSECURE`        | vypnuto                       | Povolí nešifrovanou vazbu mimo loopback. Jen za proxy, která ukončuje TLS, v důvěryhodné síti. Když je nastavené TLS, ignoruje se                            |
-| `--public-url`      | `CC_SERVER_PUBLIC_URL`      | odvozená z vazby              | RPC URL, kterou tenhle server inzeruje spárovaným klientům. **Za proxy, NAT nebo tunelem ji nastav výslovně.** Výchozí hodnota je jen odhad místní vazby    |
-| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev`     | Originy prohlížeče oddělené čárkami, které smějí volat `/rpc` napříč originy. Loopback i nativní klienti mají přístup vždy                                 |
-| `--web-client-url`  | `CC_SERVER_WEB_CLIENT_URL`  | nenastaveno                   | Origin hostovaného webového klienta, kam se vracejí callbacky jednotného přihlášení                                                                         |
-| `--signaling-url`   | `CC_SERVER_SIGNALING_URL`   | `wss://signaling.usectrl.dev` | Relé, ke kterému se tenhle server připojí, aby na něj telefon dosáhl bez přímé cesty                                                                        |
-| `--mdns`            | `CC_SERVER_MDNS`            | `auto`                        | Inzerce v LAN: `auto` (jen při vazbě mimo loopback), `on`, `off`. Objevování inzeruje jen existenci. K připojení pořád potřebuješ párování                  |
-| `--tunnel`          | `CC_SERVER_TUNNEL`          | `off`                         | Spravovaný poskytovatel tunelu: `off`, `cloudflared`, `ngrok`, `tailscale`. Veřejné vystavení se zapíná výslovně                                             |
-| `--tunnel-binary`   | `CC_SERVER_TUNNEL_BINARY`   | vyřešená z `PATH`             | Výslovná cesta k binárce tunelu                                                                                                                              |
-| `--tunnel-sha256`   | `CC_SERVER_TUNNEL_SHA256`   | nenastaveno                   | Očekávaný SHA-256 té binárky, ověřený před každým spuštěním                                                                                                  |
-| `--tunnel-args`     | `CC_SERVER_TUNNEL_ARGS`     | prázdné                       | Další argumenty volání tunelu, oddělené čárkami                                                                                                              |
+Tajné hodnoty označené **Jen `.env`** způsobí ukončení s kódem `78`, pokud jsou exportovány v prostředí procesu (v Dockeru je připoj na `/app/bin/.env`):
 
-## Indexování a běh
+- **Vlastní aplikace poskytovatelů (`.env` / Nastavení):** `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` *(jen `.env`, jeden řádek s `\n`)*, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` *(jen `.env`)*, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` *(jen `.env`)*, `LINEAR_CLIENT_ID`, `LINEAR_API_KEY` *(jen `.env`)*, `KLIPY_APP_KEY`, `CC_CONNECT_URL` (`hosted`\|`off`\|URL), `CC_SERVER_CONNECT_HOST=on`. *(Každá `SLACK_*SECRET*` proměnná exportovaná v prostředí také ukončí proces s kódem `78`.)*
+- **Další proměnné prostředí:** `CC_SERVER_MANAGED_POLICY` (JSON strop), `JIRA_BASE_URL`/`JIRA_EMAIL`/`JIRA_API_TOKEN`, `CLICKUP_API_TOKEN`, `DO_NOT_TRACK`, `CC_ANALYTICS_DEBUG=1`, `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, `CC_EXIT_WITH_PARENT=1`, `CC_NATIVE_LIB_DIR`, `CC_MEDIA_TOOLS_DIR`, `CC_CODEMODE_RUNNER`.
 
-| Příznak                  | Proměnná                        | Výchozí                               | Význam                                                                                                                      |
-| ------------------------ | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `--sandbox`              | `CC_SERVER_SANDBOX`             | `on`                                  | `on` obalí běhy agentů nativním sandboxem OS hostitele a na hostiteli bez něj startují jen běhy vlastníka serveru. `off` spustí agenty všech členů bez omezení na tomto hostiteli. Viz níže |
-| `--code-index`           | `CC_SERVER_CODE_INDEX`          | `on`                                  | Nouzový vypínač indexování grafu kódu na pozadí. `off` naběhne čistě, bez nového sestavení                                  |
-| `--code-index-defer`     | `CC_SERVER_CODE_INDEX_DEFER`    | `15`                                  | Sekundy, o které se první průchod indexu pozdrží po řádku ready (oříznuto na 0–300)                                         |
-| `--tool-deferral`        | `CC_SERVER_TOOL_DEFERRAL`       | `on`                                  | Jestli běhy harnessu posílají malou přímou sadu nástrojů plus jmenný index a zbytek načtou při prvním použití. Viz níže     |
-| `--credential-gate`      | `CC_SERVER_CREDENTIAL_GATE`     | `900`                                 | Sekundy, po které běh zůstane pozastavený a čeká, než člověk opraví přihlašovací údaj, který ho neumí obsloužit (oříznuto na 0–3600). Viz níže |
-| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2 × cores)` | Skripty režimu kódu běžící na serveru současně, bez těch, které čekají na člověka, 1–64. Viz níže |
-| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | Nejvíce paměti, kterou smí použít jeden skript, 16–1024 MiB. Vyšší limit paměti pracovního prostoru se na něj sníží |
+## Podpříkazy a kódy ukončení
 
-## Aplikace poskytovatelů a Connect
+- `cc_server` — běží, dokud nedostane `SIGINT` nebo `SIGTERM`
+- `cc_server pair [--device <id>] [--label <str>] [--host <ip/dns>] [--client-url <url>]` — vytvoří 30denní klíč zařízení (bezpečné za běhu; `--client-url` vytiskne QR kód webu nebo desktopu, *ne* QR kód telefonu)
+- `cc_server connect [status|enable [--url <url>]|disable]` — spravuje volbu Connect
+- `cc_server update [--apply] [--force] [--allow-downgrade]` — aktualizuje samostatný archiv
+- `cc_server --version` / `--help` (`agent-run` je interní)
 
-Žádné sestavení přihlašovací údaje poskytovatelů neveze. Každý poskytovatel
-běží na vlastní aplikaci serveru jen při **Použít vlastní aplikace**, když je úplně nastavená, jinak není dostupný; s Control Center Connect zapnutým běží přes Connect každý poskytovatel a vlastní aplikace zůstávají uložené, ale nepoužité. Vlastní aplikace se
-nastavují v **Nastavení → Server → Jednotné přihlášení → Aplikace
-poskytovatelů**, nebo se jednou naplní ze souboru `.env` serveru. Příznaky pro
-ně neexistují: secret na příkazovém řádku je čitelný přes `ps`.
-
-| Proměnná                       | Význam                                                                                        |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `GITHUB_APP_ID`                | Id GitHub App serveru                                                                         |
-| `GITHUB_APP_PRIVATE_KEY`       | Její soukromý klíč, na jednom řádku s escapováním `\n`. **Jen `.env`**                       |
-| `GITHUB_CLIENT_ID`             | Její client id, pro přihlašování lidí                                                         |
-| `GITHUB_CLIENT_SECRET`         | Její client secret. **Jen `.env`**                                                            |
-| `GOOGLE_OAUTH_CLIENT_ID`       | Klient Google serveru typu Web application                                                    |
-| `GOOGLE_OAUTH_CLIENT_SECRET`   | Jeho secret. **Jen `.env`**                                                                   |
-| `LINEAR_CLIENT_ID`             | Aplikace Linear serveru (PKCE, bez secretu)                                                   |
-| `LINEAR_API_KEY`               | Servisní klíč Linear pro automatizaci. **Jen `.env`**                                         |
-| `KLIPY_APP_KEY`                | Vlastní klíč Klipy serveru pro hledání GIF, použitý jen při **Použít vlastní aplikace**          |
-| `CC_CONNECT_URL`               | `hosted`, `off` nebo URL Connect. Volbu Connect napevno zamkne; Nastavení ji pak nezmění      |
-| `CC_SERVER_CONNECT_HOST`       | `on` připojí Control Center Connect na `<server>/connect`, nastavený proměnnými `CONNECT_*`. Viz [Spusťte server Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/#vestav-connect-do-cc_server) |
-
-Soubor `.env` se čte z pracovního adresáře serveru, ze složky vedle
-spustitelného souboru nebo z checkoutu zdrojů nad ní; v Dockeru ho připoj na
-`/app/bin/.env`. Server **odmítne nastartovat** (exit kód `78`), když je
-`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`,
-`LINEAR_API_KEY` nebo kterékoli `SLACK_*SECRET*` exportované v prostředí jeho
-procesu, kde by ho přečetl každý podřízený proces. Naplnění z `.env` proběhne
-pro každé pole jednou, takže pozdější úpravu v Nastavení restart nevrátí.
-Prázdná hodnota se čte jako nenastavená.
-
-Žádné pověření hostitele kódu nepochází z prostředí: GitHub, GitLab i Bitbucket
-jednají vždy přes vlastní přihlášení nebo token člena, případně přes tokeny GitHub
-App omezené na jeden repozitář.
-
-### `--sandbox`
-
-Server při startu jednou prozkoumá hostitele a běh příkazů agenta obalí
-nativním sandboxem OS, když je backend k dispozici: `sandbox-exec` (Seatbelt)
-na macOS, `bwrap` a `socat` na Linuxu a WSL2. Rozhodnutí se učiní jednou a platí
-až do restartu serveru. Existují tři výsledky, každý se ukáže na řádku vystavení
-při startu:
-
-| `sandbox=`    | Kdy                                                                              | Čí běhy agentů startují                                                                                                                                                 |
-| ------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| `native`      | Backend je k dispozici a `--sandbox` je `on`                                     | Běhy všech, obalené                                                                                                                                                     |
-| `off`         | `--sandbox off`                                                                  | Běhy všech, bez omezení na tomto hostiteli                                                                                                                              |
-| `unavailable` | `--sandbox on` a žádný backend (Windows, nebo Linux bez `bwrap` a `socat`)       | Jen běhy, za které odpovídá vlastník serveru, bez omezení. Ostatní se odmítnou hláškou „Tento server nemá sandbox, takže zde agenty může spouštět jen jeho vlastník.“ |
-
-Pro automatizaci je odpovědná osoba ta, ke které je automatizace navázaná.
-Když není zaznamenán žádný vlastník serveru, na hostiteli `unavailable`
-nestartuje žádný běh. Na Linuxu a WSL2 s nainstalovaným bubblewrapem nativní
-spouštění právě teď selhává uzavřeně pro každý běh; viz
-[Backendy sandboxu](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/#linux-bubblewrap).
-
-`--sandbox off` spustí agenty každého člena bez omezení na tomhle stroji. Použijte ho na hostiteli, kde se samotný profil sandboxu chová špatně, nebo když chcete, aby členové mohli spouštět agenty na hostiteli bez backendu. Server za chodu v tomto režimu zapisuje varování.
-
-### `--tool-deferral`
-
-Běhy vestavěného harnessu posílají malou přímou sadu definic nástrojů plus jmenný index zbytku, jehož schémata se načtou při prvním použití, nebo se volají ze skriptu `repl`. Odložené nástroje jdou pořád volat podle jména a `search_tools` je najde podle záměru. Viz [Kontext nástrojů a cache promptů](/cs-CZ/prirucka/koncepty/kontext-nastroju/).
-
-`--tool-deferral off` pošle definici každého připuštěného nástroje předem, s tím rozdílem, že běh s `repl` pořád volá ze skriptů ty nástroje, které skript volat smí. Použijte ho pro model, který dvouúrovňovou plochu zvládá špatně. Týká se jen vestavěného harnessu.
-
-### `--credential-gate`
-
-Běh, jehož přihlašovací údaj poskytovatele chybí nebo je vyčerpaný, se **pozastavuje**, místo aby selhal. Operátor dostane výzvu, ať ho opraví, a když to udělá, běh pokračuje. Výchozí lhůta je 900 sekund (15 minut), oříznutá na 0–3600. Když lhůta vyprší, běh selže se zprávou, se kterou by selhal i tak.
-
-`--credential-gate=0` vypne pozastavování: špatný přihlašovací údaj ukončí tah hned.
-
-### Režim kódu
-
-[Režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/) umožňuje agentovi spustit JavaScriptový skript, který volá jeho nástroje. Žádný příznak ho nezapíná ani nevypíná: každý běh dostane nástroj `repl`, když server umí spouštět skripty, a veřejný demo server žádné nespouští.
-
-Skripty běží v `cc_codemode`, programu dodávaném se serverem v `bin/codemode/`. Server bez něj nenastartuje: vypíše jeden řádek s názvem chybějící věci a skončí s návratovým kódem `78`. Při startu spustí samotestování uzamčení programu a vypíše jeden řádek (ztlumí ho jen `--log-level error`):
-
-```text
-cc_server: code_mode=available (cc_codemode 0.1.0 quickjs-ng 0.16.2 protocol 2; 16 scripts at once, at most 12 per workspace; up to 64 more runners kept for scripts waiting on a person; heap at most 1024 MiB per script)
-cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl tool; scripts never run without full lockdown
-```
-
-`unavailable` znamená, že program se na tomto hostiteli nemůže uzamknout, například v kontejneru, jehož bezpečnostní profil odmítne jeden z jeho kroků, nebo že nejde o release sestavení. Server běží normálně, žádný běh nedostane `repl` a stránka nastavení režimu kódu pracovního prostoru ukáže důvod.
-
-Pokud program později nenastartuje z důvodu, který není na straně skriptu, server znovu spustí self-test, nejvýše jednou za minutu, a podle toho, jak se výsledek mění, vypíše řádek `unavailable`, nebo `available`. Běhy mezitím nedostanou `repl` ([Kdy skripty nemohou běžet](/cs-CZ/prirucka/koncepty/rezim-kodu/#když-skripty-nemohou-běžet)). Jen self-test, který selhal už při startu, potřebuje restart.
-
-`--code-mode-max-processes` omezuje skripty běžící současně napříč všemi pracovními prostory (výchozí dvojnásobek procesorových jader, nejvýše 16; přijímá hodnoty 1–64). Při limitu 2 nebo více smí jeden pracovní prostor použít nejvýše limit zmenšený o jeho čtvrtinu. Skript čekající na schválení nebo odpověď člověka uvolní své místo jinému skriptu; takto čekajících skriptů se zachová nejvýše čtyřnásobek limitu. `--code-mode-max-heap-mb` je nejvíce paměti, kterou smí použít jeden skript.
-
-Hodnota, kterou tyto příznaky nepřijímají (číslo mimo rozsah nebo něco, co není číslo), zastaví server při startu (návratový kód `78`) se zprávou, která jmenuje přijímané hodnoty. Nikdy se nebere jako výchozí.
-
-## Podpříkazy
-
-| Příkaz                          | Co dělá                                                                                                          |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `cc_server`                                   | Běží, dokud nepřijde `SIGINT`/`SIGTERM`                                                             |
-| `cc_server pair`                              | Vystaví zařízení a vypíše jeho id a párovací klíč. Jde to i proti datovému adresáři, který server už obsluhuje. Běžící server zařízení vezme bez restartu |
-| `cc_server connect <command>`                 | Ukáže nebo změní, který Control Center Connect tento server používá, aniž by ho spustil            |
-| `cc_server update`                            | Zkontroluje, stáhne a ověří novější samostatné vydání                                               |
-| `cc_server --version`, `-v`                   | Vypíše verzi sestavení a git SHA. Stejná identita, kterou inzerují `/healthz` a handshake RPC |
-| `cc_server --help`, `-h`                      | Vypíše způsob použití                                                                                  |
-| `cc_server agent-run`                         | Interní: klient, který v sandboxu běhu spouštějí shimy agenta. Není určen k přímému použití            |
-
-### `pair`
-
-| Příznak        | Výchozí                                                   | Význam                                                                                                                                                               |
-| -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device`     | `web-client`                                              | Id zařízení. Platforma se z něj odvodí: `desktop` nebo `desktop-…` založí řádek počítače, `ios`, `ios-…`, `iphone…`, `android` nebo `android-…` řádek telefonu; cokoli jiného se bere jako web |
-| `--label`      | název platformy plus hostname tohohle stroje              | Zobrazované jméno v seznamu zařízení                                                                                                                                 |
-| `--host`       | `localhost`, nebo `<this-host>` při vazbě na každé rozhraní | Hostitel vložený do vypsané URL. Nastav ho na IP v LAN nebo hostitele tunelu, na kterého klient opravdu zavolá                                                     |
-| `--client-url` | nenastaveno                                               | Origin hostovaného **webového** klienta. Přidá naskenovatelný deep link a QR v terminálu                                                                            |
-
-`pair` bere také jádrové příznaky `--data-dir`, `--port` a `--bind`: vyberou datový adresář k zápisu a tvar vypsané URL serveru (`ws` na loopbacku, `wss` při `--bind any`). Zařízení patří vlastníkovi serveru; na čerstvém datovém adresáři `pair` zaznamená vlastníka. Opakované `pair` pro stejné `--device` otočí jeho klíč. Pověření vystavené tady expiruje po 30 dnech, stejně jako párování v aplikaci.
-
-:::caution[QR z `--client-url` není QR telefonu]
-`pair --client-url` vyplní formulář připojení **webového** klienta (URL
-serveru, id zařízení a klíč ve fragmentu URL). Telefon se páruje jiným
-payloadem, vystaveným z panelu párování v aplikaci: úplný deskriptor spojení
-serveru plus expirace. Nejdou zaměnit. Viz [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/).
-:::
-
-### `connect`
-
-Čte a zapisuje stejná nastavení jako karta **Control Center Connect** v **Nastavení → Server → Jednotné přihlášení**, z datového adresáře. Běžící server změnu převezme při příštím použití Connectu.
-
-| Příkaz                          | Co dělá                                                                                                          |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `cc_server connect status`      | Vypíše režim, URL, jestli ho `CC_CONNECT_URL` zamyká, ID instalace, stav a zdroj každé dráhy (`own`, `connect` nebo `off`) |
-| `cc_server connect enable`      | Použije hostovaný Connect od Control Center                                                                      |
-| `cc_server connect enable --url <url>` | Použije vlastní Connect na té URL (HTTPS, nebo `http` na loopbacku)                                      |
-| `cc_server connect disable`     | Přestane Connect používat. Lidi přihlašují jen vlastní aplikace serveru                                           |
-
-Bez příkazu je výchozí `status`. Každý příkaz bere `--data-dir`.
-`CC_CONNECT_URL` přebije cokoli, co tyto příkazy uloží. Neznámý příkaz skončí
-s `64`. Režimy, identitu instalace a stavové kódy popisuje
-[Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/).
-
-### `update`
-
-`--apply` nahradí instalaci. Odmítne se, dokud na nastaveném portu ještě
-odpovídá server, pokud nepředáš `--force`. `--allow-downgrade` povolí starší
-vydání.
-
-U instalací, které nevlastní, příkaz rovnou odmítne a místo chyby dá vysvětlení:
-
-| Prostředí                              | Pozná se podle                          | Co řekne                                                |
-| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
-| Vestavěný server aplikace pro počítač  | `CC_EMBEDDED=1` nebo `CC_BOOTSTRAP_DEVICE_ID` | Aktualizuj aplikaci. Instalátor vymění celý strom |
-| Checkout zdrojů přes `dart run`        | cesta skriptu končí na `.dart`          | Aktualizuj ho gitem                                     |
-| Docker                                 | značky kontejneru                       | Stáhni novější obraz                                    |
-
-## Další proměnné prostředí
-
-Tyto nemají příznak. Prvních pět může pocházet i ze souboru `.env`; zbylé musí být v procesovém prostředí.
-
-| Proměnná                | Účinek                                                                                                                                      |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_SERVER_MANAGED_POLICY` | Cesta k souboru JSON s [pravidly spravované politiky akcí](/cs-CZ/prirucka/koncepty/guardraily/#spravovaná-vrstva), která žádný pracovní prostor nemůže zmírnit |
-| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | Stránka Jira a účet, které používá synchronizace ticketů |
-| `CLICKUP_API_TOKEN`        | Osobní token ClickUpu, který používá synchronizace ticketů |
-| `DO_NOT_TRACK`             | Jakákoli hodnota kromě prázdné, `0` nebo `false` zastaví vlastní [analytiku použití](/cs-CZ/prirucka/referencni-prirucka/analytika-pouzivani/) serveru, i když je celoserverový přepínač zapnutý. Klienti se dál řídí přepínačem |
-| `CC_ANALYTICS_DEBUG=1`     | Umožní ladicím a profilovacím sestavením odesílat analytiku použití, pro testování |
-| `DART_VM_OPTIONS`          | Nastavte na `--new_gen_semi_max_size=8` pro server, který spouštíte ručně nebo ze servisní jednotky; ušetří asi 25 MB paměti v klidu. Aplikace pro počítač a kontejnerový obraz ji nastavují |
-| `CC_EXIT_WITH_PARENT=1`    | Server skončí, když rodičovský proces zavře zápisový konec roury stdin. Aplikace pro počítač ji nastavuje, aby pád aplikace nenechal osiřelý server; nastavte ji sami, jen když `cc_server` řídíte jako podřízený proces |
-| `CC_NATIVE_LIB_DIR`        | Kde hledat nativní knihovny, místo balíčku |
-| `CC_MEDIA_TOOLS_DIR`       | Kde hledat přiložené mediální nástroje, místo `bin/media/` |
-| `CC_CODEMODE_RUNNER`       | Cesta k runneru režimu kódu, místo `bin/codemode/` |
-
-## Návratové kódy
-
-| Kód | Význam |
-| ---- | ---------------------------------------------------------------------------------------------------------- |
-| `0`  | Čisté ukončení nebo příkaz, který uspěl |
-| `1`  | Port je už obsazený (jiný `cc_server`, často vlastní server aplikace pro počítač), `connect` odmítl hodnotu, nebo `update` neproběhl |
-| `64` | Neznámý příkaz `connect` |
-| `70` | Jakákoli jiná chyba před připraveností serveru, nebo příkaz, který selhal |
-| `78` | Odmítnuto: hodnota, kterou server nepřijímá, chybějící nativní knihovna, vyexportované tajemství poskytovatele, nepoužitelné `CC_CONNECT_URL` nebo datový adresář |
+**Kódy ukončení:** `0` OK, `1` port obsazen / odmítnuto / aktualizace přeskočena, `64` neznámý podpříkaz `connect`, `70` selhání spuštění nebo příkazu, `78` neplatná konfigurace / chybějící nativní knihovna nebo `cc_codemode` / exportované tajemství / špatný datový adresář.
 
 ## Rozložení datového adresáře
 
-Výchozí datový adresář je `~/Library/Application Support/control-center` na
-macOS, `%APPDATA%\control-center` na Windows a `$XDG_DATA_HOME/control-center`
-(jinak `~/.local/share/control-center`) jinde. `.cc_server` relativní k cwd se
-použije jen tehdy, když se nevyřeší domovský adresář ani adresář dat aplikace.
+Výchozí: `~/Library/Application Support/control-center` (macOS), `%APPDATA%\control-center` (Windows), `$XDG_DATA_HOME/control-center` (Linux). Udržováno s právy `0700`.
 
-Server drží datový adresář soukromý pro svůj vlastní účet (`0700`). Odmítne se spustit (exit kód `78`), když to nedokáže, když je `global.db` poškozená nebo ji zapsala novější verze, nebo když nejde přečíst jeho soubor identity.
+- **Jádro:** `global.db`, `server_identity.json`, `secrets.json` (`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
+- **Na pracovní prostor (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(znovu se sestavuje)*, `cache.db` *(znovu se sestavuje)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
-| Cesta                             | Obsah                                                                           |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `global.db`                       | Registr pracovních prostorů, uživatelé, spárovaná zařízení, kanál novinek a fronta flotily |
-| `server_identity.json`            | Identitní klíč serveru, za otiskem, který klienti připínají. Jeho ztráta přinutí každého klienta znovu se spárovat |
-| `<workspaceId>/workspace.db`      | Jedna databáze na pracovní prostor: agenti, prostory, tickety, paměť |
-| `<workspaceId>/code_index.db`     | Graf kódu daného pracovního prostoru. Když chybí, znovu se sestaví, nikdy se nezálohuje |
-| `<workspaceId>/cache.db`          | Zahazovatelné mezipaměti tohoto pracovního prostoru. Nikdy se nezálohují |
-| `<workspaceId>/blobs/`            | Nahrané soubory a obrázky |
-| `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | Dvě nejnovější kopie databáze z doby před aktualizací, která změnila její formát |
-| `<workspaceId>/chat_credentials/` | Tokeny chatbotů jako prosté JSON, aby šly s pracovním prostorem                |
-| `secrets.json`                    | Párovací klíče, instalační klíč Connect, aplikace poskytovatelů, přihlášení lidí (zapečetěná, když vznikla přes Connect), tajemství webhooků, SSO (`0600`) |
-| `backups/<timestamp>/`            | Jeden snímek instalace: `manifest.json`, `global.db` a kopie každého pracovního prostoru |
-| `backups/workspace-backups/<workspaceId>/<timestamp>/` | Zálohy jednoho pracovního prostoru |
-| `backups/exports/`                | Exporty jednoho pracovního prostoru, `<workspaceId>-<timestamp>.db`             |
-| `backups/transfer/`               | Odkladiště stahování a nahrávání záloh. Uklidí ho trasa, která ho zapisuje     |
-| `models/`                         | Embeddingové, diarizační a řečové modely na zařízení                            |
-| `models_dev/`                     | Mezipaměť cen modelů a kontextových oken |
-| `logs/`                           | Rotující log serveru |
-| `claude-accounts/`                | Přihlášení do Claude Code, jeden adresář na každé |
-| `code-server/<workspaceId>/`      | Stav vestavěného editoru code-server |
-| `_agent_hooks/<workspaceId>/<agent>/` | Shellové hooky agenta, které vlastník serveru píše ručně. Viz [Konfigurace agenta](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/#shell-hooky) |
-| `wip_rescues/`                    | Nezapsaná práce zachycená předtím, než byl odstraněn worktree konverzace |
-| `media_cache/`, `font_cache/`, `filter_lists/` | Mezipaměti, které server při chybění znovu stáhne |
-| `codemode/` | Vývojová kopie runneru režimu kódu, nainstalovaná skriptem `scripts/natives/build_codemode.sh`; vydané balíčky ji nesou v `bin/codemode/` |
-| `meetings/<meetingId>/`           | Uchovaný zvuk schůzek                                                          |
-| `rigs/images/`                    | Importované obrazy disků stanic (QEMU v aplikaci pro počítač)                  |
-| `rigs/smolvm/<rigId>/`            | Běhový stav microVM každé stanice (tajemství brokera, `0600`)                  |
-| `rigs/smolvm-packs/`              | Předem rozbalené balíky strojů. Cache, díky které jsou opakované starty stanic rychlé |
-| `rigs/tls/`                       | Certifikační autorita vývojové domény pro HTTPS stanic (klíče `0600`)          |
-| `rigs/run/<rigId>/`               | Overlaye QEMU, seed obrazy a klíče každého VM (`0600`)                         |
+## Zálohy, export a import
+
+Všechny zálohy používají živý SQLite `VACUUM INTO` a obsahují **jen databáze, nešifrované** (nikdy `secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/` ani `meetings/`).
+
+| Artefakt | Cesta | Operace (jen desktop a web; telefon blokován) |
+| --- | --- | --- |
+| **Snímek instalace** | `backups/<timestamp>/` (`manifest.json` formát `2`, `global.db`, `<id>/workspace.db`) | `server.backupNow`, `listBackups`, `deleteBackup`, `listOrphanedBackups`, `deleteOrphanedBackup` *(vlastník serveru)* |
+| **Záloha pracovního prostoru** | `backups/workspace-backups/<id>/<timestamp>/workspace.db` (výchozí týdenně, 30 dní) | `workspace.listBackups` *(správce)*, `deleteBackup` *(vlastník)* |
+| **Export pracovního prostoru** | `backups/exports/<id>-<timestamp>.db` | `workspace.export` *(správce)* |
+| **Import / podržení** | Přemapuje na cílový pracovní prostor; starou DB uloží jako `<timestamp>-pre-restore` | `workspace.import`, `importHolds.list`, `importHolds.resolve` *(vlastník serveru + vlastník pracovního prostoru)* |
+
+**Odmítnutí `import.*`:** `missing_source`, `damaged` (neprojde `quick_check`), `checksum_mismatch`, `newer_schema`, `foreign_file`, `schema_mismatch`, `route_conflict`. Přijaté importy zadržují schválení prostředí hostitele, pravidla povolit a vyzvat, granty pro exec, granty přístupu k repozitářům nad `read`, role nad `member` a odpovídající pozvánky, dokud je vlastník nezkontroluje.
+
+**Šifrované přenosové trasy** (podepsané uvnitř tunelu klienta; `426` na veřejném HTTP; `413` nad **8 GiB**): `GET /backup/workspace?w&d&s`, `GET /backup/snapshot?n&d&s` (`.zip`), `GET /backup/stored?w&n&d&s`, `POST /backup/restore?w&d&s`.
 
 ## Viz také
 
-- [Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/) — postup nastavení, ke kterému tyhle příznaky patří
-- [Spusťte worker flotily](/cs-CZ/prirucka/navody/spusteni-workeru-flotily/) — samostatná binárka `cc_worker`, která se u tohohle serveru registruje
-- [Záloha a obnovení](/cs-CZ/prirucka/navody/zaloha-a-obnoveni/) — zkopírování tohohle adresáře někam do bezpečí
-- [Záloha, export a import](/cs-CZ/prirucka/referencni-prirucka/zaloha/) — rozložení snímku a každá operace zálohy
-- [Připojte se ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/) — namíření klienta na jeden
-- [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/) — proč server vlastní všechno
+- [Provozujte vlastní server a pracovní uzly flotily](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
+- [Záloha a obnovení](/cs-CZ/prirucka/navody/zaloha-a-obnoveni/)
+- [Reference Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/)

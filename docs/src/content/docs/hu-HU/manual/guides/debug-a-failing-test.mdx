@@ -1,107 +1,58 @@
 ---
-title: Sikertelen teszt hibakeresése ügynökkel
-description: Állíttasson töréspontot egy ügynökkel, indítson hibakereső alatt, és olvasson ki egy valódi veremkeretet a print utasítások beszúrása helyett.
+title: Kód hibakeresése és adatok feltárása
+description: Ügynökök valódi hibakereső (DAP) alatt vizsgálhatnak hibákat, vagy állapotmegőrző Python/JavaScript-elemzést futtathatnak beágyazott diagramokkal.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/sikertelen-teszt-hibakeresese
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-A `debug` eszköz valódi Debug Adapter Protocol-munkamenetet vezet. Egy megállított keret megmutatja az összes helyi változót és minden hívót, az ügynök pedig kifejezést értékelhet ki a keret saját hatókörében, míg egy print utasítás csak arra a kérdésre válaszol, amelyet futtatás előtt eszébe jutott feltenni.
+Ha a print utasítások nem elegendők, az ügynökök két interaktív futtatókörnyezeti eszközt használhatnak a beépített harnessen: a **`debug`** eszközt (valódi Debug Adapter Protocol-munkamenet) és az **`eval`** eszközt (tartós, notebookszerű értelmező).
 
-## Mielőtt elkezdené
+## Hibás teszt vagy hiba hibakeresése (`debug`)
 
-Az adapter csak akkor indul el, ha a munkapéldányban megvan a projektjelölő **és** feloldható az adapter binárisa. Kérje meg az ügynököt, hogy ellenőrizze:
+Kérjen meg egy ügynököt, hogy állítson be töréspontot, és vizsgálja az élő veremkereteket naplózás helyett:
 
-```
-debug(op: "adapters")
-```
+> A `compute` függvény a `bin/main.dart`-ban rossz értéket ad vissza. Állítson töréspontot a `product` értékét hozzárendelő sorra, indítsa el hibakereső alatt, és mondja meg, mennyi valójában `a` és `b`.
 
-Azzal válaszol, amit talált, vagy megmagyarázza, melyik fél hiányzik.
+### Támogatott adapterek
+
+Az ügynök a `debug(op: "adapters")` hívással ellenőrzi az elérhetőséget. A projektjelölőnek és az adapter binárisnak is léteznie kell (Pythonnál a homokozós futtatások a `.venv/bin` / `venv/bin` könyvtárat ellenőrzik a `$PATH` előtt).
 
 | Nyelv          | Adapter                      | Jelölő                                          | Telepítés                          |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Az SDK-val érkezik — nincs teendő  |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Az SDK részeként érkezik |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Az LLVM-mel érkezik                |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Az LLVM részeként érkezik |
 | Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-Sandboxolt futtatásnál a `debugpy` keresése a projekt `.venv/bin` vagy `venv/bin` könyvtárában történik, a `$PATH` előtt; sandbox nélkül csak a `$PATH`-on.
+### Tipikus munkafolyamat
 
-## Először állítsa be a töréspontot, majd indítson
+1. **Töréspontok beállítása** (indítás előtt vagy után): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Megnyitás** (vagy `attach` a futtatás egyik továbbított portjához): `debug(op: "launch", program: "bin/main.dart")`. Ha a program megállás nélkül kilép, a töréspont nem kötődött (üres sor, komment vagy le nem fordított sor).
+3. **Vizsgálat:** `stack`, `scopes(frame_id)`, `variables(reference)` és `evaluate(expression, frame_id)`. Léptetés a `continue`, `step_over`, `step_in`, `step_out` vagy `pause` paranccsal.
+4. **Lezárás:** mindig hívja meg a `debug(op: "terminate")` parancsot a portok és zárak felszabadításához. A munkamenetek 30 perc után vagy a szerver leállításakor automatikusan lezárulnak (beszélgetésenként egy munkamenet).
 
-A töréspontok a munkamenet léte **előtt** is beállíthatók. Kérje meg az ügynököt valami ilyesmire:
+Kimeneti korlátok: hatókörönként 50 gyermek, értékenként 400 karakter és 30 veremkeret.
 
-> A `compute` függvény a `bin/main.dart`-ban rossz értéket ad vissza. Állítson töréspontot arra a sorra, amely a `product` értékét adja, indítsa el hibakereső alatt, és mondja meg, mennyi valójában `a` és `b`.
+## Adatok feltárása tartós kernelben (`eval`)
 
-Nagyjából ezt fogja futtatni:
+Az `eval` eszköz a hívások között megtartja a változókat, az importokat és a betöltött DataFrame-eket – ideális CSV-k, naplók vagy API-adatcsomagok elemzéséhez anélkül, hogy minden alkalommal újra be kellene tölteni őket.
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+> Töltse be a `data/runs.csv` fájlt, és mondja meg az ügynökönkénti p95 időtartamot. Ezután ábrázolja az ügynökönkénti átlagos időtartamot.
 
-Az indítás jelenti, hol állt meg:
+- **Notebook-viselkedés:** az utolsó kifejezés automatikusan kiíródik, a pandas DataFrame-ek táblázatként jelennek meg, a `matplotlib` ábrák pedig beágyazott képként (cellánként legfeljebb 4).
+- **Python 3 mágikus parancsok:** a `%pip install x`, `%cd path`, `!command`, `%%bash` és `%%timeit` Jupyter-telepítés nélkül is működik.
+- **Visszaállítás:** az `eval(code: "...", reset: true, description: "Start fresh")` eldobja az állapotot, és tiszta lappal indul.
+- **Futtatás helye:** a beszélgetés egyik meglévő, nem push-oló Linux-terminál-állomásán belül, különben a futtatás homokozójában a szerveren (új állomást soha nem indít).
+- **Megjegyzés:** az `eval` cellák nem hívhatnak Control Center-eszközöket; ha eszközökön kell ciklust futtatni, használjon [`repl`](/hu-HU/kezikonyv/fogalmak/kodmod/) szkripteket.
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
-
-:::caution[Ha inkább azt jelenti, hogy a program kilépett]
-A töréspont nem kötődött be. Egy üres sor, egy megjegyzés vagy egy olyan sor, amely nem kerül bele a buildbe, nem tud töréspontot hordozni. Ha egy élő munkameneten hívja a `breakpoints` műveletet, az jelenti, hogy a beállítottak közül hány került ténylegesen elhelyezésre.
-:::
-
-## A keret olvasása
-
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
-
-Aztán lépkedjen bele:
-
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
-
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
-
-A gyermekekkel rendelkező objektum `[expand: reference N]` jelzést ad. Ha valami nem látható lokális változóként:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-A továbblépéshez az ügynök a `continue`, `step_over`, `step_in`, `step_out` vagy `pause` parancsot használja.
-
-## Csatlakozás egy már futó folyamathoz
-
-Egy beragadt folyamathoz, nem egy éppen indítotthoz:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-A portnak a futtatás saját továbbított portjai közül kell lennie; minden más portot elutasítunk.
-
-## Befejezés
-
-```
-debug(op: "terminate")
-```
-
-Mindig zárja le a munkamenetet: a megállított folyamat megtart mindent, amit birtokol, például egy portot, zárat vagy adatbázis-kapcsolatot. A munkamenet 30 perc után vagy a szerver leállításakor magától véget ér, és beszélgetésenként egy van belőle: a második `launch` addig el lesz utasítva, amíg az első véget nem ér.
-
-A kimenet korlátos: hatókörönként 50 gyermek, értékenként 400 karakter és 30 veremkeret.
-
-## Kapcsolódó fogalmak
-
-- [Kódintelligencia](/hu-HU/kezikonyv/fogalmak/kodintelligencia/)
+Korlátok: egyszerre egy cella kernelenként, korlátos kimenet (az elejét és a végét megtartja), és a futtatás végén véget ér.
 
 ## Kapcsolódó útmutatók
 
-- [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/)
-- [Beépített ügynökeszközök](/hu-HU/kezikonyv/referencia/ugynokeszkozok/#debug--hibakereső-vezérlése): minden `debug` művelet és argumentum
+- [Tesztelés eldobható gépeken (állomásokon)](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/)
+- [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
+
+## Kapcsolódó fogalmak
+
+- [Memória és kódintelligencia](/hu-HU/kezikonyv/fogalmak/memoria-es-tudas/)
+- [Eszközkontextus és kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/)

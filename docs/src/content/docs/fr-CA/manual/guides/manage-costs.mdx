@@ -1,67 +1,64 @@
 ---
-title: Gérer les coûts
-description: Voyez ce que dépensent vos agents, plafonnez une exécution autonome et réduisez la consommation de jetons.
+title: Coûts, observabilité et diagnostic
+description: Suivez et plafonnez les dépenses des agents, consultez les exécutions en direct et les journaux de scripts, et dépannez les agents qui ne démarrent pas.
 slug: fr-CA/manuel/guides/gerer-couts
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Chaque exécution d’agent enregistre ses jetons et un coût estimé. Les prix proviennent du catalogue de models.dev ; un modèle que le catalogue ne peut pas évaluer, comme un modèle local, enregistre **0 $** tandis que ses nombres de jetons sont tout de même enregistrés.
+Ouvrez **Observabilité** dans le pied de la barre latérale pour consulter l’utilisation, les coûts, les agents en direct, les évaluations de qualité et les exécutions du mode code (lit les 2 000 exécutions les plus récentes sur le serveur). Les prix proviennent de models.dev (les modèles sans prix et les modèles locaux enregistrent **0 $**).
 
-## Voir ce que vous dépensez
+La **pastille d’utilisation** de la barre de titre affiche aussi les fenêtres de quota des forfaits en direct et les soldes prépayés des comptes connectés.
 
-### Observabilité
+## Onglets d’observabilité
 
-Ouvrez **Observabilité** depuis le pied de la barre latérale. L’onglet **Utilisation** affiche les totaux de jetons et l’activité dans le temps. L’onglet **Aperçu** est la principale vue des coûts :
-
-- Graphiques d’activité et de coût, et répartition du coût entre l’agent principal, ses sous-agents et son conseiller
-- Les agents qui coûtent le plus cher (les dix premiers, avec une bascule pour tous les afficher). Sélectionnez-en un pour filtrer le reste de l’onglet sur cet agent
-
-Les autres onglets, et les exécutions que lit le hub, sont décrits dans [Lire l’observabilité](/fr-CA/manuel/guides/observabilite/).
-
-### Utilisation des forfaits fournisseurs
-
-La puce d’utilisation dans la barre de titre indique la part utilisée de chaque forfait de fournisseur connecté, ou le solde restant sur un compte prépayé. Ouvrez-la pour voir les fenêtres d’utilisation de chaque compte et leurs dates de réinitialisation. La page d’un fournisseur sous **Paramètres → Serveur → Fournisseurs de modèles** et le panneau de la barre d’état affichent les mêmes informations.
-
-### Les exécutions d’un seul agent
-
-**Paramètres → Espace de travail → Agents** → sélectionnez un agent → **Journaux** affiche ses exécutions. Cet onglet n’affiche aucun coût ; utilisez pour cela le tableau par agent de l’onglet **Aperçu**.
-
-## Plafonner une exécution autonome
-
-Ces exécutions ont un plafond de dépenses. Une exécution que vous démarrez en envoyant un message n’en a pas.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Exécution | Plafond |
+| Onglet | Ce qu’il affiche |
 | --- | --- |
-| Un segment d’objectif | 5 dollars, ou ce qui reste du budget de l’objectif si c’est moins |
-| Un objectif | 50 dollars, sauf si vous passez `--budget <dollars>` |
-| La révision d’un objectif | 2 dollars, ou ce qui reste, imputés à l’objectif |
-| Une exécution démarrée par une planification ou une surveillance | 5 dollars ; la planification s’arrête à son propre plafond de coût (50 dollars, sauf si vous passez `--budget`, ou la valeur par défaut de l’espace de travail) |
-| La révision après un objectif, ou `/refine` | 1 dollar |
+| **Utilisation** | Jetons totaux, séries d’activité, calendrier d’activité d’un an (quotidien / hebdomadaire / cumulé), tendances sur 7 et 30 jours, et répartition par modèle |
+| **Aperçu** | Graphiques de coûts filtrés par plage, agent, modèle, statut ou rôle, **Coût par rôle** (principal / sous-agent / conseiller), **Modèle de jetons (5 axes)**, principaux agents, liste des exécutions et compteurs locaux des signaux de frustration |
+| **En direct** | Agents en cours d’exécution avec transcription en direct et **Arrêter l’agent**, **Exécuteurs** et **Travaux** de la flotte, ainsi que les **Limites configurées** et objectifs d’utilisation locaux (consultatifs seulement : ils n’arrêtent pas les exécutions) |
+| **Qualité** | Campagnes d’évaluation des compétences, analyse comparative des exécutions récentes (taux de réussite, **Coût / tâche**, essais, rapport Markdown copiable) et suites d’évaluation |
+| **Exécutions de code** | Bouton en haut à droite listant chaque script du [mode code](/fr-CA/manuel/concepts/mode-code/), filtrable par résultat, exécution ou agent |
 
-- Une exécution plafonnée s’arrête lorsque ses dépenses tarifées atteignent le plafond.
-- Un objectif qui atteint son budget s’arrête à **Budget épuisé** et ne reprend qu’avec un budget plus élevé, que seule la personne qui l’a démarré peut accorder.
-- Une exécution de pipeline retenue au plafond de son orchestration attend que son demandeur appuie sur **Relever le plafond** sur la page de l’exécution du pipeline.
+## Plafonner les dépenses autonomes et réduire la consommation de jetons
 
-## Réduire la consommation de jetons
+Les tours de discussion interactifs n'ont pas de plafond strict. Les exécutions autonomes appliquent les limites suivantes :
 
-- **Compactez une longue conversation.** Saisissez `/compact` pour replier l’historique ancien dans un résumé. Consultez [Historique de conversation](/fr-CA/manuel/concepts/historique-des-conversations/).
-- **Choisissez le niveau d’effort.** L’**Effort de raisonnement** d’un agent (**Paramètres → Espace de travail → Agents**) propose les niveaux que publie son modèle.
-- **Choisissez le modèle par agent.** Un agent de tri peut utiliser un modèle économique, tandis qu’un agent d’architecture utilise un modèle coûteux.
-- **Recherchez les exécutions aux nombres de jetons démesurés.** Ouvrez la transcription de toute exécution inhabituelle dans la liste des exécutions de l’**Aperçu**. Les causes courantes sont un prompt système ou une persona trop long, une conversation qui aurait dû être compactée, et une tâche qui aurait dû être divisée en plusieurs.
+| Type d'exécution | Plafond par défaut |
+| --- | --- |
+| Objectif (`--budget <dollars>`) | 50 $ au total (5 $ par segment, 2 $ par revue imputés à l'objectif) |
+| Exécution de planification ou de surveillance | 5 $ par exécution ; plafond de planification de 50 $ (ou `--budget` / valeur par défaut de l'espace de travail) |
+| Revue après objectif ou `/refine` | 1 $ |
+
+Lorsqu'une exécution plafonnée atteint sa limite, elle s'arrête (**Budget épuisé** pour les objectifs ; **Relever le plafond** pour les pipelines suspendus à un plafond d'orchestration).
+
+**Pour réduire la consommation de jetons :** exécutez `/compact` sur les longues conversations, réduisez l'**Effort de raisonnement** de chaque agent, utilisez des modèles moins coûteux pour les agents de tri et de synthèse, et examinez les transcriptions atypiques dans **Aperçu**.
+
+## Diagnostiquer un agent
+
+Procédez du haut vers le bas lorsqu'un agent ne répond pas ou échoue :
+
+1. **Journaux d'exécution :** ouvrez **Paramètres → Espace de travail → Agents → `<agent>` → Journaux → Afficher** pour voir le flux brut des événements (**Arrêter** / **Arrêter l'exécution** gèrent les exécutions en cours).
+   - *Aucune exécution :* le message n'a pas correctement mentionné l'agent avec `@` ; vérifiez l'étape 2.
+   - *Erreur immédiate :* échec du lancement, identifiant manquant, ou *« Ce serveur n'a pas de bac à sable, donc seul son propriétaire peut exécuter des agents ici »* (voir [Garde-fous et politiques de bac à sable](/fr-CA/manuel/guides/configurer-garde-fous/)).
+   - *Bloqué en cours d'exécution :* arrêtez-la, puis vérifiez **Avancé → Délai de silence (minutes)**.
+2. **Sonde du backend :** **Paramètres → Serveur → Fournisseurs de modèles → Runners détectés**. Cliquez sur **Actualiser** pour relancer la détection du `PATH` de l'hôte du serveur. (Les applications lancées depuis l'interface graphique peuvent ignorer les entrées `PATH` propres au shell.)
+3. **Santé du serveur :** **Paramètres → Serveur → Connexion et état**, ou `curl http://localhost:9030/healthz`.
+4. **Diagnostics de l'hôte :** **Paramètres → Serveur → Maintenance → Diagnostics et confidentialité** indique les backends de bac à sable offerts par cet hôte, l'état du modèle d'embedding et le **Niveau de journalisation**.
+
+### Correctifs courants
+
+- **Impossible de pousser ou d'ouvrir une PR :** `Control Center policy: …` signifie qu'une règle de garde-fou a refusé l'action ou qu'une approbation a expiré (**Paramètres → Espace de travail → Autorisations des agents**). Les erreurs d'identifiants signifient que GitHub n'est pas connecté ou que l'application GitHub n'est pas installée sur ce dépôt.
+- **Le serveur ne démarre pas :** bibliothèque native ou exécuteur du mode code manquant (aucun mode de repli dégradé). Réinstallez, ou exécutez `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Mode code indisponible (`repl` manquant) :** vérifiez **Paramètres → Espace de travail → Mode code** ou la ligne de journal de démarrage `code_mode=…`.
+- **Action refusée silencieusement :** les approbations sans réponse sont automatiquement refusées à l'expiration du délai.
 
 ## Guides connexes
 
-- [Lire l’observabilité](/fr-CA/manuel/guides/observabilite/)
-- [Créer et configurer un agent](/fr-CA/manuel/guides/creer-agent/)
-- [Gérer les adaptateurs et les modèles](/fr-CA/manuel/guides/adaptateurs/)
-- [Diagnostiquer un agent](/fr-CA/manuel/guides/diagnostiquer-agent/)
-- [Configuration des agents](/fr-CA/manuel/reference/configuration-des-agents/)
+- [Fournisseurs de modèles et adaptateurs](/fr-CA/manuel/guides/adaptateurs/)
+- [Objectifs de longue durée](/fr-CA/manuel/guides/poursuivre-objectif/)
+- [Politiques de garde-fous et de bac à sable](/fr-CA/manuel/guides/configurer-garde-fous/)
 
 ## Concepts connexes
 
-- [Cycle de vie du lancement d’un agent](/fr-CA/manuel/concepts/cycle-de-vie-du-lancement/)
+- [Contexte des outils et mode code](/fr-CA/manuel/concepts/mode-code/)
+- [Évaluations et qualité](/fr-CA/manuel/concepts/evaluations-et-qualite/)

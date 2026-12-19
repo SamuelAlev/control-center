@@ -1,113 +1,58 @@
 ---
-title: Autorizare — cine poate face ce și cum o dovedești
-description: Rolurile, accesele la depozite și partajarea pe obiecte din spatele deciziilor de acces ale Control Center, locul proprietarului serverului deasupra lor și jurnalele de audit în care ajunge fiecare decizie.
+title: Permisiuni, roluri și SSO
+description: Cum lucrează împreună rolurile din spațiul de lucru, acordările pe depozite, partajarea pe obiecte, granița proprietarului serverului, fixarea subiectului SSO și jurnalele de audit.
 slug: ro-RO/manual/concepte/autorizare
-sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
+sourceHash: 208d76b6c94b60584a7b746a57340991686c391e
 ---
 
-Control Center răspunde la două întrebări de autorizare, iar ele sunt cu adevărat
-diferite. **„Poate această persoană să apeleze această operațiune?”** ține de oameni,
-roluri și repository-uri. **„Poate acest agent să producă acest efect?”** ține de
-acțiuni, argumente și raza de impact — aceea este
-[Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/).
+Control Center separă două întrebări: **„Poate această persoană să facă asta?”** (această pagină) și **„Poate acest agent să provoace acest efect?”** ([Sandboxuri și guardrail-uri](/ro-RO/manual/concepte/sandbox-si-securitate/)). Fiecare verificare rulează pe server; clienții doar ascund butoanele indisponibile.
 
-Această pagină tratează prima întrebare, plus înregistrarea pe care o lasă în urmă amândouă. Fiecare decizie se ia pe server; un client ascunde doar comenzile care ar fi refuzate oricum.
+## Roluri în spațiul de lucru și roluri personalizate
 
-## Roluri
-
-Cinci roluri predefinite, **Proprietar, Admin, Membru, Vizualizator, Invitat**, stabilesc ce poate face o persoană într-un spațiu de lucru (vezi [Gestionarea membrilor](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/#schimbă-un-rol-sau-accesul-la-depozite)). Proprietatea este un singur loc per spațiu de lucru, cedat explicit prin **Transferă proprietatea**; deprovisionarea prin single sign-on refuză un proprietar de spațiu de lucru, așa că transferă mai întâi.
-
-**Rolurile personalizate sunt substractive.** Un rol personalizat numește o presetare de bază (`admin`, `member`, `viewer` sau `guest` — niciodată `owner`) și un set de permisiuni ELIMINATE din ea — „admin, dar nu poate gestiona membri”. Nu poate acorda niciodată mai mult decât baza sa. Aplicația nu are încă un editor pentru rolurile personalizate: un rol se creează prin operațiunea `roles.upsert` a serverului, iar lista membrilor îi poate atribui apoi rolul.
-
-Sub roluri stau **permisiunile per repo** (`none` / `read` / `review` /
-`write`, vezi [Modificarea codului necesită grantul de scriere](#modificarea-codului-necesită-grantul-de-scriere)):
-apartenența la spațiul de lucru nu depășește niciodată în silență
-privilegiile forge-ului. Fiecare suprafață care expune cod le verifică — inclusiv
-cele care ajung la cod pe ocolite, cum ar fi un terminal sau o sesiune de editor
-deschisă pe worktree-ul unui spațiu.
+Cinci roluri integrate guvernează fiecare spațiu de lucru: **proprietar** (un singur loc, transfer explicit), **admin**, **membru**, **vizualizator** și **oaspete**. Rolurile personalizate (create prin `roles.upsert`) sunt **doar prin reducere** — pornesc de la un preset de bază (`admin`, `member`, `viewer` sau `guest`) și elimină permisiuni, niciodată nu adaugă.
 
 ## Codul urmează forge-ul
 
-Un grant singur nu deschide codul unui repository. Ca să vadă fișierele, diff-urile sau rezultatele căutării lui ori să deschidă un terminal pe el, un membru are nevoie de grantul Control Center **și** autentificarea lui în forge trebuie să poată citi repository-ul. Administratorii spațiului de lucru nu sunt scutiți; proprietarul serverului este, pentru că checkout-ul se află pe mașina lui. Un repository fără remote de forge are nevoie doar de grant.
+Apartenența singură nu expune niciodată codul:
 
-- Când un administrator acordă un repository cuiva al cărui cont din forge nu îl poate citi, grantul este salvat, iar administratorul vede un avertisment.
-- Când forge-ul nu poate fi contactat ca să verifice, răspunsul este nu, niciodată o presupunere: persoana vede „Nu s-a putut confirma accesul tău la GitHub. Încearcă din nou.” (cu numele forge-ului ei) și încearcă mai târziu.
-- Pull request-urile și tot ce se face din ele urmează aceeași regulă.
+- **Accesul de citire** necesită un acord Control Center pe depozit (`read` / `review` / `write`) **și** acces de citire prin propria autentificare la forge a membrului (și administratorii; doar proprietarul serverului este exceptat). Dacă forge-ul este inaccesibil, accesul eșuează închis.
+- **Revizuire** adaugă aprobări și revizuiri de PR-uri; **Scrie** adaugă editarea fișierelor, sincronizarea capetelor PR-urilor, commit-uri, push-uri, stive și rularea agenților care modifică.
+- **Spațiile urmează depozitele lor:** un spațiu (și mesajele, jurnalele, rezultatele căutării, notificările și stațiile lui) este vizibil doar membrilor care pot citi fiecare depozit atașat la el. Un spațiu fără depozite este deschis întregului spațiu de lucru.
 
-### Modificarea codului necesită grantul de scriere
+## Partajare la nivel de obiect
 
-Un grant pe repository are trei niveluri, iar fiecare include nivelul dinaintea lui:
-
-- **citire**: vezi fișierele, diff-urile și rezultatele căutării repository-ului, cu condiția ca autentificarea ta în forge să îl poată citi și ea.
-- **revizuire**: citire, plus aprobarea, cererea de modificări și celelalte acțiuni de revizuire asupra pull request-urilor lui.
-- **scriere**: revizuire, plus modificarea codului și conducerea rulărilor de agent care scriu în repository. Modificarea codului acoperă salvarea sau anularea fișierelor în editor, sincronizarea unui worktree cu capul pull request-ului, commit-ul și push-ul, publicarea unui branch și acțiunile de stack care taie, fac checkout sau publică o parte.
-
-Fiecare push făcut pentru o persoană, fie de ea, fie de o rulare de agent cerută de ea, verifică grantul ei de scriere pe repository-ul respectiv în momentul push-ului, pe GitHub, GitLab și Bitbucket deopotrivă. Publicarea unui stack verifică fiecare repository din stack înainte să împingă oricare dintre ele.
-
-Un refuz numește grantul care lipsește. Fără acces de citire, aplicația spune „Nu ai acces de citire la acest depozit. Un administrator al spațiului de lucru îl poate acorda.” Cu citire, dar fără scriere, spune „Poți citi acest depozit, dar nu îl poți modifica. Un administrator al spațiului de lucru poate acorda accesul de scriere.”
-
-### Spațiile urmează repository-urile lor
-
-Ce au scris agenții despre cod urmează codul. Conținutul unui spațiu (mesajele, transcrierile și ieșirea uneltelor, rezultatele căutării, jurnalele de rulare, todo-urile, activitatea și notificările) poartă codul repository-urilor cu care lucrează, deci un spațiu se deschide doar pentru un membru care are un grant de citire pe fiecare repository pe care îl folosește spațiul și a cărui autentificare proprie în forge poate citi fiecare asemenea repository. Acestea sunt repository-urile selectate pentru spațiu sau toate repository-urile spațiului de lucru, când nu este înregistrată nicio selecție. Un spațiu creat fără repository-uri este deschis pentru fiecare membru.
-
-Un spațiu pe care cineva nu îl poate deschide nu este listat pentru el nicăieri, inclusiv în căutare, jurnalele de rulare, todo-uri, activitate și notificări. Administratorii spațiului de lucru dețin fiecare grant, dar nu sunt scutiți de jumătatea din forge; proprietarul serverului este.
-
-Pentru o conversație pe care toți ar trebui să o poată citi, creează spațiul fără repository-uri sau doar cu repository-uri pe care toți le pot citi.
-
-## Partajarea documentelor, dosarelor și spațiilor
-
-Unele lucruri se partajează câte unul, cu un rol pe obiectul respectiv:
-
-- **Documente** sunt private pentru creatorul lor până la partajare. **Vizualizator** citește, **Editor** modifică, de asemenea, iar **Proprietar** partajează și șterge. Un document poate fi partajat cu persoane, agenți, echipe sau cu fiecare membru al spațiului de lucru.
-- **Dosarele din bara laterală** sunt private pentru creatorul lor până când sunt partajate cu persoane sau cu
-  întregul spațiu de lucru, cu aceleași trei roluri. Rolul unui dosar se transmite spațiilor așezate în el
-  (vezi [Partajarea unui dosar](/ro-RO/manual/ghiduri-practice/spatii/#partajează-un-dosar)).
-- **Un spațiu privat** este deschis doar persoanelor așezate în el. Proprietarul lui adaugă alte persoane și
-  îl șterge. Un administrator al spațiului de lucru îl poate preda sau șterge, dar nu îl poate citi.
-
-Partajarea nu ține locul jumătății care ține de depozite: un spațiu cu depozite are nevoie în continuare de acordarea de cititor și de accesul de citire la platforma de cod pentru fiecare dintre ele. Când un membru este eliminat, administratorul numește cine preia documentele pe care doar el le deținea.
+- **Documente și dosare din bara laterală:** private până sunt partajate ca **Vizualizator**, **Editor** sau **Proprietar** (rolurile de dosar se extind la spațiile așezate în ele, dar accesul la depozit se aplică în continuare).
+- **Spații private:** deschise doar membrilor cu loc. Administratorii spațiului de lucru le pot reatribui sau șterge, dar nu le pot citi niciodată.
 
 ## Proprietarul serverului
 
-Persoana care a configurat serverul este **proprietarul** lui. Serverul o înregistrează o singură dată, la prima pornire, iar nimic trimis prin rețea nu schimbă asta. Un administrator sau un proprietar al unui spațiu de lucru nu este proprietarul serverului: oricine poate primi un spațiu de lucru, dar mașina serverului are un singur proprietar.
+**Proprietarul serverului** este înregistrat o singură dată, la prima pornire, și reprezintă controlul asupra mașinii gazdă. Un administrator de spațiu de lucru sau un proprietar de spațiu de lucru *nu* este proprietarul serverului. Doar proprietarul serverului poate:
 
-**Nimic nu rulează pe mașina serverului în afara unui sandbox, dacă proprietarul serverului nu l-a pornit sau nu a aprobat acel fel de execuție pe gazdă.** Concret, doar proprietarul serverului poate:
+- Să creeze spații de lucru, să ruleze shell-uri pe gazdă, să deschidă editorul de cod încorporat sau nativ ori să navigheze prin dosare în afara stocării spațiilor de lucru.
+- Să salveze sau să aprobe medii de execuție pe gazdă ori să ruleze agenți pe un server fără sandbox (`--sandbox off`).
+- Să adauge servere MCP personale bazate pe comenzi sau să aprobe servere MCP ale spațiului de lucru bazate pe comenzi sau pe rețea privată.
+- Să confirme adresele de e-mail pentru potrivirea SSO, să administreze SSO-ul la nivel de instalare, furnizorii, tokenul MCP, Connect și backupurile întregii instalări și să vadă și să oprească toate procesele de agenți în rulare.
 
-- Să creeze un spațiu de lucru. Ceilalți văd un ecran care le cere să îi ceară proprietarului să creeze unul sau unui administrator al spațiului de lucru să îi invite.
-- Să deschidă shell-ul gazdei în terminalul găzduit pe server. Ceilalți primesc un terminal în sandbox, cu limitele unui agent, în directoarele spațiului de lucru.
-- Să deschidă editorul de cod încorporat. Rulează ca utilizatorul propriu al serverului, cu terminalul, sarcinile și extensiile lui.
-- Să deschidă un pull request sau worktree-ul unei conversații într-un editor nativ. Editorul pornește pe ecranul serverului, ca utilizatorul serverului.
-- Să salveze sau să aprobe o definiție de [mediu](/ro-RO/manual/referinta/medii/#cine-poate-salva-o-definiție) care rulează ceva pe gazdă:
-  plasare pe gazdă, o verificare care rulează o comandă sau o sarcină de provizionare ori de arhivare.
-- Să ruleze agenți pe un server a cărui mașină nu are sandbox. Rulările celorlalți sunt refuzate acolo, dacă proprietarul nu a pornit serverul cu `--sandbox off`, caz în care agenții fiecărui membru rulează fără izolare (vezi [Agenții pe o gazdă fără sandbox](/ro-RO/manual/concepte/sandbox-si-securitate/#agenți-pe-o-gazdă-fără-sandbox)).
-- Să lege un checkout de repository care se află în afara spațiului de stocare al spațiului de lucru, să confirme unul legat înainte de această regulă și să răsfoiască folderele serverului când adaugă un repository (vezi [Adaugă repository-uri](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/)).
-- Să vadă și să oprească fiecare proces de agent aflat în rulare pe server. Ceilalți văd și opresc doar rulările live ale agenților din spațiile de lucru din care fac parte.
-- Adaugă un server MCP propriu care rulează o comandă pe mașina serverului. Serverele proprii ale celorlalți membri se conectează prin URL (vezi [Serverele tale proprii](/ro-RO/manual/ghiduri-practice/server-mcp/#serverele-tale-proprii)).
-- Aprobă un server MCP al spațiului de lucru care rulează o comandă pe mașina serverului sau ajunge la rețeaua lui privată (vezi [Servere din spațiul de lucru](/ro-RO/manual/ghiduri-practice/server-mcp/#servere-din-spațiul-de-lucru)).
-- Să confirme adresa de e-mail a unei persoane, ca autentificarea unică să o poată potrivi (vezi [Conectează un furnizor OpenID Connect](/ro-RO/manual/ghiduri-practice/sso-oidc/#cum-se-potrivesc-autentificările-cu-conturile-existente)).
-- Să schimbe setările la nivel de instalare: SSO, credențialele providerilor, endpoint-ul MCP
-  și tokenul lui, gestionarea modelelor, Connect și backupurile întregii instalări.
+## Autentificare unică (SAML 2.0 și OIDC)
 
-## Jurnalul de audit
+Ambele protocoale rulează **prin browser** (IdP-ul nu trebuie să ajungă la serverul tău; doar apelurile SCIM vin spre interior) și emit un credențial standard de dispozitiv:
 
-Fiecare decizie a garanțiilor, **permis și refuzat**, se adaugă la un jurnal de audit pentru fiecare spațiu de lucru, cu lanț de hash-uri, afișat ca **Jurnal de audit al autorizărilor** în **Setări → Spațiu de lucru → Permisiuni agent**. Fiecare înregistrare consemnează cine a acționat, în numele cui a acționat, acțiunea, decizia și **regula care a decis**, astfel încât răspunde la întrebarea „ce a făcut de fapt acest agent și cine l-a autorizat?”, nu doar „ce am blocat?”.
+- **Verificare:** SAML validează semnătura IdP-ului, audiența, destinația, fereastra de validitate și protecția împotriva reluării (răspunsurile neinvitate inițiate de IdP sunt dezactivate implicit). OIDC preia revendicările direct de la endpoint-ul de token prin TLS.
+- **Fixarea subiectului:** prima autentificare fixează identitatea imuabilă (`issuer` + NameID / `sub`). Autentificările ulterioare cu o adresă de e-mail reciclată de la alt subiect sunt refuzate. Conturile existente se potrivesc doar când *atât* IdP-ul, cât și Control Center verifică e-mailul.
+- **SCIM și maparea grupurilor:** maparea grup-rol rulează la autentificare (SSO nu poate acorda niciodată `owner`). Deprovizionarea SCIM revocă imediat toate sesiunile, elimină apartenențele și marchează contul ca dezactivat (refuză proprietarii de spațiu de lucru).
 
-Înregistrările sunt înlănțuite: hash-ul fiecăreia îl acoperă pe cel al precedentei, astfel încât editarea, ștergerea sau reordonarea oricărui rând rupe fiecare hash de după el. **Verifică lanțul** rederivă totul și numește prima verigă care nu se susține.
+## Două jurnale de audit rezistente la modificări
 
-Jurnalul se păstrează 180 de zile. Înregistrările mai vechi sunt înlocuite cu un punct de control care poartă hash-ul ultimei înregistrări eliminate, astfel încât ce rămâne se verifică în continuare.
-
-### Jurnalul de audit
-
-**Setări → Server → Jurnal de audit** răspunde la o altă întrebare: cine a schimbat ce, unde și cum s-a încheiat. Citește două jurnale într-un singur tabel. Proprietarul serverului vede operațiunile proprii ale serverului (setările serverului, SSO, backupurile și altele asemenea), consemnate cu numele argumentelor lor, dar niciodată cu valorile lor. Fiecare administrator de spațiu de lucru vede activitatea fiecărui spațiu de lucru pe care îl administrează. Filtrează după **Utilizator**, **Spațiu de lucru**, **Rezultat** (**Reușit**, **Refuzat**, **Eșuat**) și **Oră** sau caută; refuzurile apar ca **Refuzat**. Pagina este afișată doar proprietarului serverului și administratorilor de spațiu de lucru.
-
-## Concepte conexe
-
-- [Garanții](/ro-RO/manual/concepte/guardrail-uri/): ce poate face un agent și regulile din spatele fiecărei decizii
-- [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/): ce ține o rulare de agent pe mașina serverului
-- [Spații de lucru](/ro-RO/manual/concepte/spatii-de-lucru/): granița în care trăiesc toate rolurile și acordările
+- **Jurnalul de autorizare** (**Setări → Spațiu de lucru → Permisiuni agent**): jurnal cu hash înlănțuit al fiecărei decizii de garanție, permisă sau refuzată, care arată actorul, acțiunea, decizia și regula care a decis. **Verifică lanțul** detectează orice editare sau ștergere; se păstrează **180 de zile**, cu hash-uri de punct de control.
+- **Jurnalul de audit** (**Setări → Server → Jurnal de audit**): proprietarul serverului vede operațiunile serverului (doar numele argumentelor, fără valori); administratorii spațiului de lucru văd activitatea spațiului. Filtrează după **Utilizator**, **Spațiu de lucru**, **Rezultat** și **Oră**.
 
 ## Ghiduri conexe
 
-- [Gestionarea membrilor](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/): roluri și acces la depozite
-- [Scrie documente și tablouri](/ro-RO/manual/ghiduri-practice/documente/#partajează-un-document): partajează un document
-- [Configurează guardrail-urile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)
+- [Membri și accesul la spațiul de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/)
+- [Autentificare unică (SSO și SCIM)](/ro-RO/manual/ghiduri-practice/sso-oidc/)
+- [Politici de guardrail și sandbox](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)
+
+## Concepte conexe
+
+- [Spații de lucru și multiplayer](/ro-RO/manual/concepte/spatii-de-lucru/)
+- [Sandboxuri și guardrail-uri](/ro-RO/manual/concepte/sandbox-si-securitate/)

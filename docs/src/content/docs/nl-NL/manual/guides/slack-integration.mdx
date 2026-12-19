@@ -1,182 +1,86 @@
 ---
-title: Slack-integratie instellen
-description: Verbind Slack met een Control Center-werkruimte, via de gedeelde Control Center-app of een eigen app, zodat leden agenten vanuit Slack aansturen.
+title: Slack en chatbruggen
+description: Verbind Slack zonder publieke URL, koppel accounts van leden, pas de bot aan en stuur agenten aan of maak ticketconcepten vanuit threads.
 slug: nl-NL/handleiding/gidsen/slack-integratie
-sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
+sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
 ---
 
-Voor een begeleide eerste kennismaking zie [Slack koppelen aan je werkruimte](/nl-NL/handleiding/zelfstudies/eerste-chatbrug/).
+Koppel een werkruimte aan **Slack**, zodat teamleden `@`-vermeldingen van agenten kunnen gebruiken, antwoorden in threads kunnen volgen en tickets rechtstreeks vanuit Slack als concept kunnen opstellen. De koppeling maakt *uitgaand* verbinding via Socket Mode, dus je server heeft **geen publieke URL, tunnel of open poort** nodig.
 
-## Vereisten
+Vereist een werkruimte-`owner` of `admin` plus de rechten om Slack-apps te installeren.
 
-- De rol `owner` of `admin` in de Control Center-werkruimte — een chat-app verbinden is een wijziging van de werkruimte-instellingen
-- De bevoegdheid om apps te maken en te installeren in de Slack-workspace
-- Niets is publiek bereikbaar: de server heeft geen inkomende poort, tunnel of domein nodig
+## Optie 1: gedeelde Control Center-app (snelst)
 
-## Gedeelde app of je eigen app
+Beschikbaar wanneer de werkruimte **Control Center Connect** gebruikt met Slack ingeschakeld.
 
-Een werkruimte draait altijd op precies één van beide.
+1. Open **Instellingen → Werkruimte → Integraties → Chatbruggen**.
+2. Klik op **Toevoegen aan Slack**, meld je aan, kies je Slack-werkruimte en keur goed. (De eerste installatie moet door een Slack-beheerder of -eigenaar worden goedgekeurd.)
+3. Voer de browsercode in het dialoogvenster in als daarom wordt gevraagd, of laat de omleiding voltooien.
 
-| Modus                          | Vereist                                                                                                        | Je krijgt                                                                                     |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **Gedeelde Control Center-app** | De aanmeldapps van de werkruimte lopen via Control Center Connect (de keuze van de server onder **Instellingen → Server → Single sign-on**, of die van de werkruimte zelf onder **Instellingen → Werkruimte → Integraties**) en Connect bedient Slack | Eén klik en een Slack-aanmelding. Geen app om te maken, geen token om te plakken, niets om te roteren |
-| **Je eigen app**               | Een Slack-app in je Slack-workspace, gemaakt op een van de drie manieren hieronder                            | Je eigen botnaam, beschrijvingen en slash-commando, te bewerken vanuit Control Center         |
+*Opmerking:* elke Slack-werkruimte is op een moment met één Control Center-server verbonden. De gedeelde app bewaart bij Connect geen berichtentekst (alleen verwijzingen), en **Bot aanpassen** is niet beschikbaar.
 
-Om van modus te wisselen verbreek je de verbinding en verbind je op de andere manier.
+## Optie 2: je eigen Slack-app
 
-### De gedeelde Control Center-app toevoegen
+Gebruik je eigen app om de botnaam, beschrijvingen en de slash-opdracht aan te passen.
 
-1. Ga naar **Instellingen → Werkruimte → Integraties** en scrol naar de kaart **Chatbruggen**
-2. Zoek in het Slack-blok de rij **Control Center toevoegen aan Slack** en klik op **Toevoegen aan Slack**
-3. Je browser opent Slack. Meld je aan met Slack, kies de Slack-workspace en keur de installatie goed
-4. Toont de browser een code, voer die dan in in de dialoog die Control Center open liet staan. Stuurt de browser je zelf terug naar de app, dan hoef je niets te typen
-5. Een melding noemt de Slack-workspace waaraan de app is toegevoegd, en het Slack-blok toont dat de verbinding op de gedeelde Control Center-app draait
+1. Open **Instellingen → Werkruimte → Integraties → Chatbruggen** en kies **Maak de app voor mij** (aanbevolen):
+   - **Begeleid (bewerkbaar vanuit Control Center):** plak een configuratie-refreshtoken voor de app (`xoxe-…`) van [api.slack.com/apps](https://api.slack.com/apps), pas de naam en opdracht aan en klik op **App maken**.
+   - **Vooraf ingevuld in Slack maken:** klik op **Maken in Slack** om Slack te openen met de scopes, events, Socket Mode en `/cc` al ingevuld.
+   - **Handmatig:** maak zelf een app met Socket Mode ingeschakeld (lege request-URL's), een schrijfbaar tabblad **App Home → Messages**, de slash-opdracht `/cc` en de scopes en events in [Sandboxes, SSO en referentie voor chatbruggen](/nl-NL/handleiding/referentie/sandboxbackends/#chatbrug).
+2. Genereer in Slack een **App-Level Token** (`xapp-…` met `connections:write`) onder **Basic Information**, installeer daarna de app met **Install App** en kopieer de **Bot User OAuth Token** (`xoxb-…`).
+3. Klik op **Verbind Slack** (of **Inloggegevens plakken**), voer `xoxb-…`, `xapp-…` en eventueel `xoxe-…` in en klik op **Verbinden**.
 
-Alleen een werkruimtebeheerder kan de app toevoegen, en de persoon die bij de eerste verbinding van een Slack-werkruimte in Slack goedkeurt, moet een beheerder of eigenaar van die Slack-werkruimte zijn. De rij zegt waarom hij niet kan starten als de aanmeldapps van deze werkruimte eigen apps zijn in plaats van Connect, als je Connect geen Slack-app heeft, of als deze werkruimte al een eigen Slack-app heeft verbonden.
+## Testen en de bot uitnodigen
 
-Zo verschilt hij van je eigen app:
+Wacht tot de statustag **Live** toont en doe dan in Slack het volgende:
 
-- Connect houdt alleen een verwijzing bij naar elk Slack-bericht, niet de tekst ervan. De tekst van een slash-commando gaat wel door Connect, en daarom maakt [`/cc ticket`](#ticketconcepten-maken-vanuit-slack) alleen een concept
-- De naam, beschrijvingen en het slash-commando van de bot zijn die van de gedeelde app. Er is geen **Bot aanpassen**
-- Een Slack-werkruimte is tegelijk met maar één Control Center-server verbonden. Het toevoegen van de app vanaf een tweede server wordt geweigerd met «Deze Slack-werkruimte is al met een andere Control Center-server verbonden.» Koppel de werkruimte los op de eerste server voordat je hem verplaatst
+1. Voer `/invite @your-bot-name` uit in een kanaal.
+2. Vermeld `@your-bot-name` met een taak (bijvoorbeeld `@your-bot-name summarize the open PRs`).
+3. Er verschijnt een antwoord in de Slack-thread en in Control Center verschijnt een bijbehorende ruimte (met **View in Control Center**).
 
-### Je eigen app: drie manieren om hem te krijgen
+Antwoorden buiten DM's activeren alleen bij `@mentions` of binnen threads die de bot al bezit.
 
-| Weg                 | Jij levert                            | Control Center doet                                                                                                          |
-| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Begeleid**        | Een app-configuratietoken (`xoxe-…`)  | Maakt de app met de juiste scopes, gebeurtenissen, Socket Mode en het slash-commando; geeft je de twee stappen waarvoor Slack geen API heeft |
-| **Maken in Slack**  | Niets                                 | Opent Slack met dezelfde configuratie al ingevuld; jij kiest een workspace en bevestigt                                        |
-| **Handmatig**       | De tokens van de afgeronde app        | Controleert ze en verbindt                                                                                                    |
+## Je Slack-account koppelen
 
-Alleen het begeleide traject laat de app ook vanuit Control Center bewerkbaar, en daarmee kun je [De chatbot aanpassen](/nl-NL/handleiding/gidsen/chatbot-aanpassen/) gebruiken. Dat kun je later alsnog instellen door opnieuw te verbinden met een app-configuratietoken.
+Elk lid koppelt één keer per werkruimte zijn of haar Slack-identiteit, zodat acties als die persoon worden uitgevoerd:
 
-## Optie A: Control Center de app laten maken
+- **Met een code:** open **Instellingen → Jij → Profiel → Gekoppelde chataccounts**, klik op **Mijn Slack-account koppelen**, stuur de eenmalige code van 6 tekens (verloopt na **15 minuten**) als DM naar de bot en klik in het dialoogvenster op **Bevestigen**. (Werkt alleen in DM's voor volledige Slack-leden.)
+- **Automatische e-mailkoppeling:** als je geverifieerde Control Center-e-mailadres (ingesteld via SSO/SCIM of bevestigd door de servereigenaar) overeenkomt met je Slack-e-mailadres en je al lid bent van de werkruimte, gebeurt de koppeling automatisch.
 
-1. Genereer op [api.slack.com/apps](https://api.slack.com/apps) een paar app-configuratietokens en kopieer het **refresh**-token (`xoxe-…`)
-2. Ga in Control Center naar **Instellingen → Werkruimte → Integraties** en scrol naar de kaart **Chatbruggen**
-3. Klik in het Slack-blok op **Maak de app voor mij**
-4. Plak het token, pas de appnaam, botnaam, beschrijvingen en het slash-commando aan, en klik op **App maken**
-5. Volg de twee resterende stappen die het dialoogvenster toont, elk als een link naar Slack:
-   - **Basic Information → App-Level Tokens**: genereer een token met de scope `connections:write` (`xapp-…`)
-   - **Install App**: installeer de app in de Slack-workspace en kopieer het **Bot User OAuth Token** (`xoxb-…`)
-6. Klik op **Inloggegevens plakken** en ga verder met [Verbinden](#verbinden)
-
-Het configuratietoken roteert bij elk gebruik. Control Center slaat de geroteerde waarde meteen op, dus je hoeft hem nooit meer te plakken.
-
-## Optie B: hem in Slack maken, vooraf ingevuld
-
-1. Ga in Control Center naar **Instellingen → Werkruimte → Integraties** en scrol naar de kaart **Chatbruggen**
-2. Klik in het Slack-blok op **Maak de app voor mij**
-3. Pas de appnaam, botnaam, beschrijvingen en het slash-commando aan — die gaan mee met de link
-4. Klik op **Maken in Slack**. Je browser opent de app-aanmaakpagina van Slack met de configuratie al ingevuld
-5. Kies de Slack-werkruimte en bevestig
-6. Volg terug in Control Center de twee resterende stappen die het dialoogvenster toont:
-   - **Basic Information → App-Level Tokens**: genereer een token met de scope `connections:write` (`xapp-…`)
-   - **Install App**: installeer de app in de Slack-workspace en kopieer het **Bot User OAuth Token** (`xoxb-…`)
-7. Klik op **Inloggegevens plakken** en ga verder met [Verbinden](#verbinden)
-
-## Optie C: de app zelf bouwen
-
-Maak een app aan op [api.slack.com/apps](https://api.slack.com/apps) en richt hem in met:
-
-- **Socket Mode** ingeschakeld en elke request-URL leeg
-- De bottokenbereiken en bot-gebeurtenissen die staan vermeld in [Slack-app-vereisten](/nl-NL/handleiding/referentie/chatbrug/#vereisten-voor-de-slack-app). Zonder `message.channels` en `message.groups` komen antwoorden in een overgebrachte thread nooit aan
-- Een slash-commando, standaard `/cc` (elke naam werkt)
-- **App Home**: het tabblad Messages ingeschakeld en schrijfbaar, zodat leden de bot een DM kunnen sturen
-- Een app-level token met `connections:write`, installeer daarna de app en kopieer het bot user OAuth-token
-
-## Verbinden
-
-Zo bereiken de tokens van je eigen app Control Center. De gedeelde app heeft hier niets van nodig.
-
-1. Ga naar **Instellingen → Werkruimte → Integraties** en scrol naar de kaart **Chatbruggen**
-2. Klik in het Slack-blok op **Slack verbinden**
-3. Vul de velden in:
-
-| Veld                                      | Waarde   | Waar het in Slack staat                                    |
-| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Bot-token** | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token |
-| **App-token**                             | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **App-configuratietoken (optioneel)** | `xoxe-…` | Het paar app-configuratietokens op api.slack.com/apps |
-
-4. Klik op **Verbinden**
-
-Control Center controleert het bot-token bij Slack voordat er iets wordt opgeslagen, zodat een typefout meteen wordt gemeld. Een verkeerd app-token verschijnt even later als verbindingsfout in dezelfde rij.
-
-Verbinden activeert ook opnieuw elke eerder overgebrachte Slack-thread, zodat een nieuwe verbinding bestaande gesprekken voortzet.
-
-## Controleren
-
-De Slack-rij toont een statuslabel: **Live**, **Verbinden…**, **Verbindingsfout** (met daarnaast de fout van Slack zelf) of **Niet verbonden**. Zo controleer je de hele keten:
-
-1. Nodig de bot in Slack uit in een kanaal: `/invite @your-bot-name`
-2. Vermeld hem met een verzoek
-3. Er verschijnt een antwoord in de Slack-thread en in Control Center verschijnt een bijbehorende ruimte
-
-Elk lid dat de brug wil gebruiken, koppelt daarna zijn eigen account — zie [Je Slack-account koppelen](/nl-NL/handleiding/gidsen/chataccount-koppelen/).
-
-Een eerste vermelding in een kanaal maakt het gesprek aan en kloont de repositories waarin de agent werkt, wat even kan duren bij een grote repository. De kaart boven het antwoord toont elke installatiestap, daarna opent **View in Control Center** het gesprek in de desktopapp.
+Beheerders beheren de ledenlijst en kunnen iedereen ontkoppelen onder **Instellingen → Werkruimte → Integraties → Chatbruggen → Gekoppelde accounts**.
 
 ## Ticketconcepten maken vanuit Slack
 
-Elk gekoppeld lid met een schrijvende rol kan vanuit Slack een ticket voorstellen:
+Elk gekoppeld lid met een schrijvende rol kan dit uitvoeren:
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Tekst vóór de `|` is de titel, de tekst erna de beschrijving. De bot antwoordt dat hij een concept van het ticket heeft gemaakt. Er wordt nog niets aangemaakt: het concept wacht op je in **Instellingen → Jij → Profiel → Ticketconcepten uit de chat**, waar je de titel en beschrijving kunt corrigeren en daarna op **Ticket aanmaken** of **Negeren** klikt.
+Dit maakt een privé **concept** dat klaarstaat onder **Instellingen → Jij → Profiel → Ticketconcepten uit chat** (klik op **Ticket aanmaken** of **Negeren**). Concepten verlopen na 1 dag of bij een herstart van de server.
 
-- Alleen het lid dat het commando uitvoerde, ziet het concept
-- Een concept dat je laat liggen, wordt na een dag verwijderd, en een herstart van de server verwijdert alle concepten
+## Bot aanpassen, tokens roteren of de verbinding verbreken
 
-## Een token roteren
+- **Bot aanpassen** (eigen app met alleen een `xoxe-…`-token): bewerk de appnaam (1–35), botnaam (1–80), korte beschrijving (≤140), DM-intro (≤300), slash-opdracht (`a–z 0–9 _ -`, ≤32) en de DM-schakelaar. Als de rechten wijzigen, klik je op **App opnieuw installeren** wanneer daarom wordt gevraagd.
+- **Tokens roteren:** open het verbindingsvenster en plak de nieuwe `xoxb-…`- en `xapp-…`-waarden.
+- **Verbinding verbreken:** klik op **Verbinding verbreken** (alleen beheerders). Bestaande threads via de brug en gekoppelde accounts blijven behouden bij opnieuw verbinden.
 
-Dit geldt voor je eigen app. Plak de nieuwe waarde opnieuw in het verbindingsdialoogvenster en klik op **Verbinden**. De twee verplichte tokens moeten bij elke verbinding aanwezig zijn; het optionele app-configuratietoken behoudt zijn opgeslagen waarde als je het vak leeg laat.
+<details>
+<summary>Problemen oplossen</summary>
 
-## Verbinding verbreken
+- **`Connection error`:** controleer `invalid_auth` / `token_revoked` (plak de tokens opnieuw) of `missing_scope` (voeg de scope toe, installeer opnieuw in Slack en verbind opnieuw).
+- **Bot negeert vermeldingen:** controleer of `/invite @bot` is uitgevoerd, of het account is gekoppeld, of de rol `member` of hoger is (niet `viewer` of `guest`) en of de werkruimte minstens één agent heeft.
+- **Volledige antwoorden in plaats van streaming:** de streaming-API van Slack vereist Agents & AI Apps op een betaald abonnement. Berichten van meer dan 40.000 tekens worden afgekapt bij 39.000 met een link naar het volledige transcript.
 
-Klik in de Slack-rij op **Verbinding verbreken** (alleen beheerders). De verbinding sluit en de inloggegevens worden vergeten. Bij de gedeelde app verwijdert Control Center ook de bot uit de Slack-werkruimte, zodat die met een andere server verbonden kan worden.
-
-Overgebrachte Slack-threads en gekoppelde accounts blijven behouden: opnieuw verbinden van dezelfde app herstelt elke overgebrachte Slack-thread.
-
-## Problemen oplossen
-
-### De rij zegt "Verbindingsfout"
-
-Lees de fout die naast het label staat. Een geweigerd inloggegeven (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) stopt de brug totdat je de tokens opnieuw plakt in het verbindingsdialoogvenster.
-
-Een fout `missing_scope` betekent dat de app is geïnstalleerd met minder scopes dan de brug nodig heeft. Voeg de ontbrekende scope toe, installeer de app in Slack opnieuw en verbind daarna opnieuw.
-
-### De bot antwoordt niet op een vermelding
-
-- **Zit de bot in het kanaal?** Slack bezorgt kanaalberichten alleen aan apps die lid zijn. Voer `/invite @your-bot-name` uit
-- **Ben je gekoppeld?** Een niet-gekoppeld lid krijgt in die Slack-thread een antwoord dat uitlegt hoe het moet koppelen. Zie [Je Slack-account koppelen](/nl-NL/handleiding/gidsen/chataccount-koppelen/)
-- **Ben je lid van de werkruimte met een schrijvende rol?** Een `viewer` of `guest` krijgt te horen dat de rol alleen-lezen is
-- **Heeft de werkruimte agenten?** Een nieuw gesprek wekt de CEO-agent van de werkruimte, of de eerste agent, op. Zonder agenten wordt het bericht opgeslagen, maar is er niemand die het kan beantwoorden
-
-### In een kanaal antwoordt hij wel, maar gewone berichten negeert hij
-
-Dat is de bedoeling. Buiten een DM handelt de brug alleen bij een bericht dat de bot vermeldt, of bij een antwoord in een Slack-thread die hij al bezit.
-
-### Antwoorden komen als één groot bericht binnen in plaats van als stream
-
-De rij zegt "Live streamen staat uit voor deze Slack-app — antwoorden komen als één bericht." De streamende antwoorden van Slack vereisen de functie Agents & AI Apps in een betaald abonnement; als Slack die weigert, plaatst de brug voor de rest van de levensduur van die verbinding hele antwoorden. Hetzelfde geldt voor de taakkaart boven het antwoord. Het volledige transcript staat altijd in Control Center.
-
-### "Control Center heeft een app-configuratietoken nodig om de bot te bewerken"
-
-De rij **Bot aanpassen** is uitgeschakeld omdat de verbinding geen app-configuratietoken heeft, wat te verwachten is bij een app die met de hand of via **Maken in Slack** is gemaakt. Genereer een tokenpaar op api.slack.com/apps en verbind opnieuw met het token ingevuld.
-
-### Een lang antwoord wordt afgekapt
-
-Slack beperkt een enkel bericht tot 40.000 tekens, dus de brug kapt af bij 39.000 en voegt een verwijzing naar Control Center toe. De volledige tekst staat altijd in het transcript van de ruimte.
+</details>
 
 ## Gerelateerde gidsen
 
-- [Je Slack-account koppelen](/nl-NL/handleiding/gidsen/chataccount-koppelen/)
-- [De chatbot aanpassen](/nl-NL/handleiding/gidsen/chatbot-aanpassen/)
-- [Chatbrug](/nl-NL/handleiding/referentie/chatbrug/)
+- [Tickets en projecten](/nl-NL/handleiding/gidsen/tickets-beheren/)
+- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
+- [Leden en werkruimtetoegang](/nl-NL/handleiding/gidsen/leden-beheren/)
 
 ## Gerelateerde concepten
 
-- [Chatbruggen](/nl-NL/handleiding/concepten/chatbruggen/)
+- [Mobiel, chatbruggen en afstandsbediening](/nl-NL/handleiding/concepten/afstandsbediening/)
+- [Sandboxes, SSO en referentie voor chatbruggen](/nl-NL/handleiding/referentie/sandboxbackends/#chatbrug)

@@ -1,75 +1,61 @@
 ---
-title: Anslut en OpenID Connect-leverantör
-description: Koppla valfri OIDC-utfärdare – Pocket ID, Keycloak, Auth0, Zitadel – till inloggningen i Control Center.
+title: Enkel inloggning (SSO och SCIM)
+description: Anslut OpenID Connect eller SAML 2.0 (Okta, Keycloak, Auth0, Zitadel, Pocket ID), validera konfigurationerna i din webbläsare och provisionera användare med SCIM.
 slug: sv-SE/handbok/how-to-guider/sso-oidc
-sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
+sourceHash: 139759286499902692087cc3f168f6af2b64dffa
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Alla OIDC-certifierade utfärdare fungerar: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace och andra följer samma steg.
+Serverägare konfigurerar enkel inloggning under **Inställningar → Server → Enkel inloggning**.
 
-## Förutsättningar
+## Anslut OpenID Connect (OIDC)
 
-- En OIDC-leverantör där du kan skapa en klient. Notera dess **klient-ID** och dess **utfärdar-URL** (basen som dokumentet `.well-known/openid-configuration` ligger under), plus dess **klienthemlighet** om det är en konfidentiell klient. En publik klient med PKCE behöver ingen; vissa leverantörer kallar den ”SPA” eller ”native”
-- Utfärdar-URL:en måste vara **https** (`http` endast för `localhost`, `127.0.0.1` eller `::1`)
-- Du är **serverägare**
+Fungerar med vilken OIDC-utfärdare som helst (Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace). Utfärdar-URL:en måste vara `https` (`http` tillåts på `localhost`/`127.0.0.1`/`::1`).
 
-## Steg
-
-1. Öppna **Inställningar → Server → Enkel inloggning** och växla till
-   **OpenID Connect**.
-2. Fyll i **Utfärdar-URL** och **Klient-ID**, och **Klienthemlighet (valfritt)** när leverantören utfärdade en sådan.
-3. Registrera redirect-URL:en `https://<your-server>/oidc/callback` på den klienten hos leverantören, och tillåt scopen `openid profile email`.
-4. Om dina grupper ligger under ett annat claim än `groups` anger du
-   namnet i **Gruppclaim**; mappa grupper till roller om du vill (SSO kan
-   aldrig ge ägarrollen).
-5. Om folk redan har konton på den här servern, bekräfta deras adresser först: se [Så matchar inloggningar befintliga konton](#hur-inloggningar-matchar-befintliga-konton).
-6. Välj medlemskapspolicyn (**Lägg till användare i varje arbetsyta vid första inloggningen**, eller kräv inbjudningar per arbetsyta), slå på **Använd OpenID Connect för inloggning** och tryck på **Spara anslutning**.
-7. Tryck på **Testa anslutning**. Den kontrollerar utfärdarens discovery-dokument, allt utom rundturen via webbläsaren. För att även kontrollera klientregistreringen, använd [kontrollverktyget nedan](#kontrollera-din-konfiguration-från-den-här-sidan).
-8. Logga in: anslutningsskärmen i webben visar **Logga in med OpenID Connect**, eller öppna `https://<your-server>/oidc/login` direkt.
-9. Valfritt: för att göra SSO till enda inloggningssätt, stäng av **Tillåt manuell parkoppling (inbjudningskoder och parkopplingsnycklar)** på kortet **Manuell parkoppling**. Servern vägrar så länge ingen SSO-anslutning är aktiv.
-
-Användarnas webbläsare måste nå servern; utfärdaren anropar aldrig den. [SCIM-provisionering](/sv-SE/handbok/how-to-guider/sso-scim/) är undantaget.
-
-## Hur inloggningar matchar befintliga konton
-
-En inloggning hittar ett befintligt konto via dess fästa SSO-identitet, eller via en e-postadress som både leverantören (`email_verified: true`) och kontot intygar. En adress som någon skrivit i sin egen profil eller i en inbjudan matchar ingenting, så bekräfta dem först: öppna **Inställningar → Server → Personer** och använd **Bekräfta e-post** på varje rad som är märkt **E-post ej bekräftad**. Annars får var och en av dessa personer ett andra konto vid sin första SSO-inloggning, eller nekas om **Provisionera okända användare vid första inloggningen** är avstängd. Alla regler finns i [SSO-referensen](/sv-SE/handbok/referens/sso/#kontomatchning).
-
-Vissa leverantörer utelämnar `email_verified`; Microsoft Entra ID gör det som standard. Med en sådan leverantör kan en första inloggning aldrig hitta ett befintligt konto via e-post. Antingen låter du den första inloggningen skapa kontot, eller konfigurerar leverantören att skicka `email_verified` och bekräftar adresserna.
-
-## Kontrollera din konfiguration från den här sidan
-
-Kontrollverktyget nedan körs i din webbläsare. Det hämtar utfärdarens
-discovery-dokument direkt, så den här siten ser det aldrig, och tillämpar
-serverns regler: en https-utfärdare som matchar dokumentet, endpointerna på
-utfärdarens egen origin, PKCE S256 och den token-autentiseringsmetod som din
-klienttyp behöver. Med ett klient-ID och en serveradress kan det öppna en
-testinloggning som visar om klienten och dess redirect-URI är registrerade.
-Det frågar aldrig efter klienthemligheten.
+1. Under **OpenID Connect** anger du **Utfärdar-URL**, **Klient-ID** och valfri **Klienthemlighet** (ett tomt fält behåller den lagrade hemligheten; utelämna den för publika PKCE-klienter).
+2. Registrera redirect-URL:en `https://<your-server>/oidc/callback` hos din leverantör, med scopen `openid profile email`.
+3. Valfritt kan du ange **Gruppclaim** (standard `groups`) och koppla grupper till arbetsytans roller (SSO kan aldrig ge rollen `owner`).
+4. Bekräfta befintliga användares e-post först (**Inställningar → Server → Personer → Bekräfta e-post**) så att de inte får dubbla konton (se [Kontomatchning](#kontomatchning)).
+5. Välj medlemskapspolicy (**Lägg till användare i varje arbetsyta vid första inloggningen**, eller kräv inbjudningar per arbetsyta), aktivera **Använd OpenID Connect för inloggning**, klicka på **Spara anslutning** och kör **Testa anslutning**.
+6. Testa en inloggning på `https://<your-server>/oidc/login`. Du kan eventuellt inaktivera **Tillåt manuell parkoppling** på kortet **Manuell parkoppling** när SSO är igång.
 
 <SsoCheck kind="oidc" />
 
-## Felsökning
+## Anslut SAML 2.0 (t.ex. Okta)
 
-### En inloggning misslyckas vid tokenutbytet
+1. Stanna kvar på **SAML** under **Inställningar → Server → Enkel inloggning**.
+2. Klistra in din IdP:s kompletta `EntityDescriptor`-XML i **IdP-metadata XML** och klicka på **Testa anslutning**.
+3. Klicka på **Kopiera SP-metadata** och registrera följande hos din IdP:
+   - **ACS URL:** `https://<your-server>/saml/acs`
+   - **Entity ID:** `https://<your-server>/saml` (ange **SP entity ID** om användarna når via flera URL:er)
+4. Välj medlemskaps- och provisioneringspolicyer, bekräfta befintliga användares e-post, aktivera **Använd SAML för inloggning** och klicka på **Spara anslutning**.
+5. Testa i ett privat fönster på `https://<your-server>/saml/login`.
 
-Serverloggen anger leverantörens fel. `invalid_client` betyder nästan alltid att klienten är konfidentiell och att hemligheten saknas eller är fel: klistra in den i **Klienthemlighet (valfritt)**, eller gör klienten publik hos leverantören. Om fältet lämnas tomt vid sparande behålls den sparade hemligheten.
+<SsoCheck kind="saml" />
 
-### Någon fick ett andra konto efter att SSO slogs på
+*(Båda kontrollerna körs helt i din webbläsare och ser aldrig klienthemligheter.)*
 
-Deras befintliga kontos adress var inte bekräftad, eller så skickade leverantören inte `email_verified: true`. Det nya kontot fästs vid deras SSO-identitet, så det är det som deras inloggningar använder från och med nu. Bekräfta adresser innan nästa person loggar in.
+## Kontomatchning
 
-### "Kontot är redan kopplat till en annan SSO-identitet"
+En inloggning matchar ett befintligt konto antingen med dess fästa SSO-identitet eller med en e-post som verifierats av **både** IdP:n (`email_verified: true`) och Control Center (**Inställningar → Server → Personer → Bekräfta e-post**). Leverantörer som Microsoft Entra ID utelämnar `email_verified` som standard – konfigurera det eller låt första inloggningen skapa kontot.
 
-Inloggningen matchade ett konto via dess verifierade e-post, men det kontot är redan fäst vid ett annat subjekt eller en annan utfärdare: en annan användare hos leverantören, samma person under en ny leverantör, eller ett konto som SCIM skapade under sin egen identifierare. Logga in med den identitet som kontot först kopplades till.
+## Provisionera och avprovisionera med SCIM
+
+Använd SCIM (Okta, Entra ID m.fl.) så att IdP-offboarding omedelbart återkallar åtkomsten till Control Center. Kräver en **publikt nåbar HTTPS**-serveradress (servrar som endast nås via relä kan inte ta emot SCIM-push).
+
+1. På kortet **Användarprovisionering (SCIM)** kopierar du **SCIM-endpoint** (`https://<your-server>/scim/v2/Users`) och klickar på **Generera token** (visas en gång; om du genererar om ogiltigförs den gamla direkt).
+2. Konfigurera din IdP med `Authorization: Bearer <token>` och `userName` (e-post) som användar-ID. Utelämna `externalId` om möjligt (en `externalId`-avvikelse utlöser *"Det här kontot är redan länkat till en annan SSO-identitet"* – om det inte går att undvika, inaktivera skapandet av användare i IdP och låt SSO skapa konton vid första inloggningen).
+3. Skicka en testanvändare och verifiera dennes SSO-inloggning innan ni rullar ut.
+
+**Avprovisionering (`active: false` / `DELETE`):** vägrar om användaren äger en arbetsyta (överför ägarskapet först); annars återkallar den alla enhetssessioner inom några sekunder, tar bort alla arbetsytemedlemskap och inaktiverar kontot. Återaktivering återställer endast inloggningen, inte medlemskapen. *(Gruppuppdateringar via push ger `501`, gruppmappningen körs vid inloggning.)*
 
 ## Relaterade guider
 
-- [Logga in ditt team med SSO](/sv-SE/handbok/guider/sso/)
-- [Provisionera användare med SCIM](/sv-SE/handbok/how-to-guider/sso-scim/)
+- [Medlemmar och arbetsytetillgång](/sv-SE/handbok/how-to-guider/hantera-medlemmar/)
+- [Självhosta en server och arbetarnoder](/sv-SE/handbok/how-to-guider/kor-headless-server/)
 
 ## Relaterade koncept
 
-- [Enkel inloggning (SSO)](/sv-SE/handbok/koncept/sso/)
-- [Referens för SSO-konfiguration](/sv-SE/handbok/referens/sso/)
+- [Behörigheter, roller och SSO](/sv-SE/handbok/koncept/auktorisering/)
+- [Sandlådor, SSO och referens för chattbryggor](/sv-SE/handbok/referens/sandladebackends/#sso-konfiguration)

@@ -1,219 +1,69 @@
 ---
-title: Uruchom serwer Connect
-description: Uruchom własny Control Center Connect z obrazu Docker cc-connect albo zamontuj go wewnątrz cc_server, aby Twoje serwery logowały ludzi przez zarejestrowane przez Ciebie aplikacje dostawców.
+title: Hostuj Control Center Connect
+description: Hostuj samodzielnie opcjonalną usługę logowania Connect w Dockerze albo zamontowaną wewnątrz cc_server, aby wiele serwerów współdzieliło aplikacje dostawców.
 slug: pl-PL/podrecznik/poradniki/uruchamianie-serwera-connect
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect obsługuje logowania do dostawców (GitHub, Google Calendar, Linear, Slack) dla serwerów, które nie zarejestrowały własnych aplikacji. Uruchom własny, gdy kilka serwerów ma współdzielić jeden zestaw aplikacji, który pozostaje u Ciebie. Co Connect widzi, a czego nie, opisano w [dokumentacji Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/).
+**Control Center Connect** obsługuje logowania do dostawców (GitHub, Google Calendar, Linear, Slack) dla serwerów, które nie rejestrują własnych aplikacji. Uruchom własną instancję Connect, gdy kilka serwerów ma współdzielić jeden zestaw aplikacji OAuth. (Dla jednego serwera prostsze jest **Ustawienia → Serwer → Logowanie jednokrotne → Aplikacje dostawców**.)
 
-:::note[Możesz tego nie potrzebować]
-Pojedynczy serwer może zamiast tego zarejestrować własne aplikacje: **Ustawienia → Serwer → Logowanie jednokrotne → Aplikacje dostawców**, gdzie **Utwórz moją aplikację GitHub** konfiguruje GitHuba w jednym kroku.
-:::
+Wszystkie zmienne środowiskowe i zdarzenia bezpieczeństwa opisano w [dokumentacji referencyjnej Control Center Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/).
 
-## Wymagania wstępne
+## Konfiguracja Connect w Dockerze
 
-- Publiczny adres **HTTPS** dla Connect, na przykład
-  `https://connect.example.com`, za proxy terminującym TLS. Zwykłe `http` jest
-  akceptowane tylko na loopbacku
-- Docker albo `cc_server`, który możesz zrestartować z dodatkowymi zmiennymi
-  środowiskowymi
-- Uprawnienia do rejestrowania aplikacji u każdego dostawcy, którego chcesz
-  obsługiwać
-- Serwery, które będą z niego korzystać, wraz z ich właścicielami: każdy ma
-  identyfikator instalacji, który dodajesz do listy dozwolonych Connect
+1. **Wybierz stały adres HTTPS** (`CONNECT_PUBLIC_URL`, np. `https://connect.example.com`). Przekierowania dostawców, zapieczętowane dane logowania i identyfikatory instalacji są z nim powiązane.
+2. **Zarejestruj aplikacje dostawców**, których potrzebujesz (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **Aplikacja GitHub:** callback `<base>/oauth/github/callback`, setup `<base>/oauth/github/setup` (**Redirect on update** włączone; **Request user authorization during installation** wyłączone; **Expire user authorization tokens** włączone). Uprawnienia: Metadata/Checks/Actions/Commit statuses/Org members (odczyt), Contents/PRs/Issues (odczyt i zapis).
+   - **Google:** klient OAuth typu Web app z przekierowaniem `<base>/oauth/google/callback` i włączonym Google Calendar API.
+   - **Linear:** aplikacja OAuth z `<base>/oauth/linear/callback` i `<base>/oauth/linear_app/callback` (tylko identyfikator klienta).
+   - **Slack:** przekierowania `<base>/oauth/slack_oidc/callback` i `<base>/oauth/slack/callback`, zdarzenia `<base>/v1/hooks/slack/events`, polecenia ukośnikowe `<base>/v1/hooks/slack/commands`, rotacja tokenów włączona.
+3. **Zbierz identyfikatory instalacji:** na każdym `cc_server` wybierz **Użyj własnego serwera Connect** w **Ustawienia → Serwer → Logowanie jednokrotne** (albo uruchom `cc_server connect enable --url <base> && cc_server connect status`) i skopiuj jego **Identyfikator instalacji**.
+4. **Wygeneruj klucz pieczęci** (jego utrata wyloguje wszystkich):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **Uruchom kontener** (w produkcji przypnij znacznik wersji; za proxy ustaw `CONNECT_TRUST_PROXY` i przekazuj `Origin` oraz `Sec-Fetch-Site` bez zmian; sprawdzenie gotowości to `/readyz`):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## Krok 1: Wybierz adres
+Sprawdź przyciskiem **Test** na karcie Connect każdego serwera (`cc_server connect status` powinno pokazać `Health ok`). Aby zezwolić na zapisy recenzji bota poza opublikowanymi recenzjami AI, dodaj identyfikatory instalacji do `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
 
-Wybierz adres URL teraz i zachowaj go. Przekierowania dostawców, zapieczętowane poświadczenia i identyfikator instalacji każdego serwera są powiązane z `CONNECT_PUBLIC_URL`, więc późniejsza zmiana oznacza ponowną rejestrację przekierowań i ponowne logowanie każdej osoby.
+## Montaż Connect wewnątrz `cc_server`
 
-## Krok 2: Zarejestruj aplikacje dostawców
+Umieść zmienne `CONNECT_*` oraz `CC_SERVER_CONNECT_HOST=on` w pliku `.env` serwera (nigdy nie eksportowane w środowisku powłoki) i uruchom ponownie. Connect działa pod `<server>/connect` (wymaga `CONNECT_ALLOWED_INSTALLS`, w tym samego hostującego serwera; nigdy nie jest montowany w trybie demo).
 
-Rejestruj tylko dostawców, których chcesz obsługiwać. Dostawca z niekompletnymi zmiennymi zostaje pominięty, a serwery widzą go jako niedostępnego. `<base>` poniżej to Twój `CONNECT_PUBLIC_URL`.
+## Obsługa Connect
 
-| Dostawca       | Zarejestruj                                                                                                                                                                                                                                                          | Zachowaj                                |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **Aplikacja GitHub** | Callback URL `<base>/oauth/github/callback`. Setup URL `<base>/oauth/github/setup` z włączonym **Redirect on update**. Pozostaw wyłączone **Request user authorization (OAuth) during installation**: gdy jest włączone, GitHub ignoruje setup URL. Pozostaw włączone **Expire user authorization tokens** | Identyfikator aplikacji, slug, identyfikator klienta, sekret klienta, klucz prywatny |
-| **Google**     | Klient OAuth typu **Web application** z URI przekierowania `<base>/oauth/google/callback` i włączonym Google Calendar API                                                                                                                                            | Identyfikator klienta, sekret klienta   |
-| **Linear**     | Aplikacja OAuth z adresami URL wywołania zwrotnego `<base>/oauth/linear/callback` i `<base>/oauth/linear_app/callback`                                                                                                                                              | Tylko identyfikator klienta             |
-| **Slack**      | Redirect URLs `<base>/oauth/slack_oidc/callback` i `<base>/oauth/slack/callback`. Event Subscriptions pod `<base>/v1/hooks/slack/events` (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). Slash commands pod `<base>/v1/hooks/slack/commands`. Włączona rotacja tokenów | Identyfikator aplikacji, identyfikator klienta, sekret klienta, signing secret |
-
-Przyznaj GitHub App te uprawnienia repozytorium: **Metadata** odczyt, **Contents** odczyt i zapis, **Pull requesty** odczyt i zapis, **Issues** odczyt i zapis, **Sprawdzenia**, **Akcje** i **Commit statuses** odczyt. Dodaj odczyt **Members** organizacji na potrzeby próśb o recenzję zespołu. Webhooki mogą pozostać wyłączone: serwery odpytują. Wygeneruj klucz prywatny w ustawieniach aplikacji i zachowaj plik jako sekret, jak klucz pieczęci.
-
-Każdy serwer w Twoim Connect współdzieli bota aplikacji, a Connect publikuje recenzje AI (łącznie z zatwierdzeniami) i komentarze recenzji jako ten bot dla wszystkich z nich ([wspólny bot](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/#wspólny-bot)). Pozostałe zapisy recenzji jako bot wymagają identyfikatora instalacji serwera w `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
-
-## Krok 3: Zbierz identyfikatory instalacji
-
-Connect odpowiada tylko serwerom z listy dozwolonych. Na każdym serwerze wskaż
-mu swój Connect, a potem odczytaj jego identyfikator instalacji:
-
-1. Przejdź do **Ustawienia → Serwer → Logowanie jednokrotne**, otwórz kartę
-   **Control Center Connect** i wybierz **Użyj własnego serwera Connect**
-2. Wpisz swój adres URL i zapisz. Karta pokazuje **Identyfikator instalacji**
-   serwera
-
-Z terminala na hoście serwera to samo wygląda tak:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` wypisuje identyfikator instalacji. Do ukończenia kroku 5 pokazuje `install_blocked`, co jest oczekiwane. Serwer ma inny identyfikator instalacji dla każdego adresu Connect.
-
-## Krok 4: Utwórz klucz pieczęci
-
-Connect szyfruje każde poświadczenie, które oddaje, kluczem pieczęci. Utwórz go
-i przechowuj jako plik z sekretem:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-Utrata klucza pieczęci wylogowuje wszystkich: bez niego nie da się otworzyć
-żadnej pieczęci.
-
-## Krok 5: Uruchom kontener
-
-Każde wydanie publikuje `ghcr.io/samuelalev/cc-connect` z poświadczeniem
-pochodzenia kompilacji (build provenance). W środowisku produkcyjnym przypnij
-tag wersji.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-Skieruj reverse proxy na port `8790` i ustaw `CONNECT_TRUST_PROXY` na liczbę proxy przed Connect. Proxy musi przekazywać `Origin` i `Sec-Fetch-Site` bez zmian. Ustaw sprawdzanie gotowości orkiestratora na ścieżkę `/readyz`. Każda zmienna znajduje się w [dokumentacji konfiguracji](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/#konfiguracja-serwera-connect).
-
-Connect odmawia startu (kod wyjścia `78`), gdy jego konfiguracja jest otwarta, niebezpieczna albo niedokończona, i wypisuje, która zmienna jest błędna.
-
-Punkt kontrolny: na każdym serwerze **Test** na karcie Connect wyświetla „Connect działa.”, a **Gdzie odbywa się każde logowanie** wskazuje **Połącz** dla każdego zarejestrowanego dostawcy. `cc_server connect status` wypisuje `Health      ok` i te same ścieżki logowania.
-
-## Osadź Connect w cc_server
-
-Serwer może sam hostować Connect zamiast osobnego kontenera.
-
-1. Umieść zmienne `CONNECT_*` w pliku `.env` serwera, jak w kroku 5.
-   Serwer odmawia startu, gdy któryś z sekretów Connect jest wyeksportowany w jego środowisku
-2. Dodaj `CC_SERVER_CONNECT_HOST=on`
-3. Zrestartuj serwer. Jego dziennik wypisuje `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-Connect jest wtedy dostępny pod `<server>/connect`:
-
-- `CONNECT_PUBLIC_URL` domyślnie to źródło (origin) publicznego adresu URL
-  serwera plus `/connect`. Za proxy ustaw go jawnie. Jego ścieżka musi być
-  dokładnie `/connect` i musi to być HTTPS, chyba że to loopback
-- `CONNECT_ALLOWED_INSTALLS` jest nadal wymagane, również dla samego serwera
-  hostującego
-- Serwer demonstracyjny nigdy go nie montuje
-
-Zarejestruj przekierowania dostawców względem `https://<server>/connect`, a
-potem wskaż serwerom (łącznie z hostującym) ten adres URL, jak w kroku 3.
-
-## Uruchom więcej niż jedną instancję
-
-Jedna instancja z `CONNECT_STATE=memory` wystarcza w większości organizacji. Kilka instancji za jednym adresem wymaga `CONNECT_STATE=redis` i `CONNECT_BINDINGS=firestore`. Wspólny `CONNECT_DATA_DIR` nie działa: pierwszy Connect go blokuje.
-
-## Wymień sekret dostawcy
-
-Nikt nie zostaje wylogowany:
-
-1. Utwórz nowy sekret u dostawcy i zachowaj stary
-2. Przenieś starą wartość do `NAME_PREVIOUS`, nową wpisz w `NAME` i podnieś
-   `CONNECT_<LANE>_SECRET_GENERATION`. Zamontowane pliki są przejmowane w ciągu
-   30 sekund
-3. Poczekaj, aż logowania się odświeżą, potem usuń stary sekret u dostawcy
-   i usuń `NAME_PREVIOUS`
-
-Aby wymienić klucz pieczęci, umieść nowy wpis z `cc-connect-config seal-key`
-jako pierwszy w `CONNECT_SEAL_KEYS` i zachowaj stary wpis, dopóki jego pieczęcie
-się nie odświeżą.
-
-Właściciel serwera rotuje klucz instalacji swojego serwera w aplikacji; zobacz [Rotacja klucza instalacji](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/#wymień-klucz-instalacji).
-
-## Zmień aplikację
-
-Serwery zapamiętują identyfikatory aplikacji i klientów, które Twój Connect
-ogłosił przy pierwszym użyciu. Jeśli wymienisz aplikację, karta Connect każdego
-serwera pokaże **Aplikacje Connect zmieniły się**, a logowania przez Connect
-zostaną wstrzymane, dopóki właściciel nie naciśnie **Zaufaj nowym aplikacjom**.
-Powiadom właścicieli serwerów przed zmianą, aby wiedzieli, że ten komunikat
-pochodzi od Ciebie.
-
-## Zablokuj serwer
-
-Dodaj jego identyfikator instalacji do `CONNECT_DENY_INSTALLS` i zrestartuj. Jego właściciel zobaczy „Connect zablokował identyfikator instalacji tego serwera. Skontaktuj się z operatorem swojego serwera Connect.” i każde logowanie przez Connect na nim przestanie działać. Tokeny już wydane wygasają same: w ciągu 8 godzin w przypadku tokenów osoby i 1 godziny w przypadku tokenów bota.
-
-## Dowiedz się o atakach
-
-1. Ustaw `CONNECT_SENTRY_DSN` i dodaj w Sentry regułę alertu dla nowych problemów. Sentry otrzymuje informację, co się stało i jak często, nigdy serwera, adresu ani konta
-2. Ustaw `CONNECT_LOG_PUSH_URL`, aby przechowywać każdą linię logu we własnym magazynie logów, dzięki czemu później można sprawdzić, kto to był. Trzymaj ten magazyn poza kontem, na którym działa Connect
-
-Zdarzenia warte alertu są wymienione w [Zdarzenia dziennika bezpieczeństwa](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/#zdarzenia-dziennika-bezpieczeństwa).
-
-## Rozwiązywanie problemów
-
-### Serwer informuje, że Connect go zablokował
-
-Jego identyfikatora instalacji nie ma w `CONNECT_ALLOWED_INSTALLS`, jest w `CONNECT_DENY_INSTALLS` albo został wycofany przy wymianie klucza. Identyfikator zmienia się, gdy właściciel wymieni klucz; poproś o nowy.
-
-### Każde logowanie do jednego dostawcy się nie udaje
-
-Jednej z jego zmiennych może brakować, więc Connect pominął tę ścieżkę logowania. Sprawdź dziennik startowy. GitHub potrzebuje wszystkich pięciu: identyfikatora aplikacji, sluga, identyfikatora klienta, sekretu klienta i klucza prywatnego; Google potrzebuje zarówno identyfikatora klienta, jak i sekretu.
-
-### Logowania kończą się błędem niezgodności przekierowania
-
-Przekierowanie zarejestrowane u dostawcy nie zgadza się dokładnie
-z `CONNECT_PUBLIC_URL`. Porównaj schemat, host, port i ścieżkę `/connect`
-w przypadku zamontowanego Connect.
-
-### Kontynuowanie na stronie zgody pokazuje „Ten link wygasł”
-
-Jeśli dziennik pokazuje `oauth.done_refused` z przyczyną `origin` lub `no_origin`, proxy usuwa `Origin` lub `Sec-Fetch-Site`, albo `CONNECT_PUBLIC_URL` nie jest adresem, którego używają przeglądarki osób.
-
-### Recenzje AI nie zatwierdzają, a duże są zgłaszane jako nieudane
-
-Jeśli recenzja **Ship** niezmienionego pull requesta otwartego przez osobę pojawia się jako komentarz albo duża recenzja jest zgłaszana jako nieudana, mimo że widać ją na GitHubie, zaktualizuj swój Connect do wersji serwera.
-
-### Wszyscy musieli zalogować się ponownie
-
-Klucz pieczęci zmienił się lub zaginął, serwer wymienił swój klucz albo dane
-serwera zostały przywrócone na innej maszynie. Zapieczętowane poświadczenie
-otwiera się tylko dla instalacji i Connect, które je utworzyły.
+- **Wiele instancji:** użyj `CONNECT_STATE=redis` i `CONNECT_BINDINGS=firestore` (nie współdziel `CONNECT_DATA_DIR`).
+- **Rotacja sekretów dostawców bez wylogowania:** przenieś starą wartość do `NAME_PREVIOUS`, nową wpisz w `NAME` i zwiększ `CONNECT_<LANE>_SECRET_GENERATION` (zamontowane pliki przeładowują się w ciągu 30 s).
+- **Rotacja kluczy pieczęci:** dopisz nowy klucz na początku `CONNECT_SEAL_KEYS` i zachowaj stary, aż pieczęcie się odświeżą.
+- **Zamiana aplikacji:** właściciele serwera widzą **Aplikacje Connect zmieniły się** i muszą kliknąć **Zaufaj nowym aplikacjom**.
+- **Zablokuj serwer:** dodaj jego identyfikator instalacji do `CONNECT_DENY_INSTALLS` i uruchom ponownie (istniejące tokeny wygasają w ciągu 8 godz. dla użytkowników i 1 godz. dla botów).
+- **Alerty:** ustaw `CONNECT_SENTRY_DSN` (zanonimizowane liczniki) i `CONNECT_LOG_PUSH_URL` (magazyn dziennika audytu).
 
 ## Powiązane poradniki
 
-- [Utwórz GitHub App](/pl-PL/podrecznik/poradniki/github-app/)
-- [Uruchom serwer headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)
-- [Połącz Google Calendar](/pl-PL/podrecznik/poradniki/podlaczanie-kalendarza/)
+- [GitHub, GitLab i Bitbucket](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/)
+- [Samodzielne hostowanie serwera i węzłów floty](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)
+- [Spotkania i kalendarz](/pl-PL/podrecznik/poradniki/nagrywanie-spotkania/)
 
-## Powiązana dokumentacja referencyjna
+## Powiązane koncepcje
 
-- [Control Center Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/)
-- [CLI `cc_server`](/pl-PL/podrecznik/dokumentacja-referencyjna/cc-server-cli/)
+- [Dokumentacja Control Center Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/)
+- [Dokumentacja CLI cc_server i kopii zapasowych](/pl-PL/podrecznik/dokumentacja-referencyjna/cc-server-cli/)

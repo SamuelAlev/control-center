@@ -1,59 +1,50 @@
 ---
-title: Tichete și delegare
-description: De ce un tichet urmărește munca fără să o trimită, cum este protejată delegarea și ce deține și ce nu deține oglinda furnizorului.
+title: Tichete, pipeline-uri și orchestrare
+description: Cum curge munca de la tichete individuale și delegare cu gardă de siguranță a agenților până la pipeline-uri DAG repetabile și orchestrări aprobate ale întregii echipe.
 slug: ro-RO/manual/concepte/tichete
-sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
+sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
 ---
 
-Un tichet este unitatea de lucru pe care o urmărește Control Center: un titlu, un conținut, o stare, un proprietar și un loc într-un arbore. Nu este lucrul împotriva căruia execută agenții: munca agenților trăiește în conversații, iar rezultatul structurat al unei rulări trăiește în jurnalul rulării.
+Control Center oferă trei moduri de a organiza munca, în funcție de cât de clari sunt pașii:
 
-## Atribuirea înregistrează proprietatea; nu trimite nimic
+| Când vrei să…                                    | Folosește                                                 |
+| --- | --- |
+| Urmărești o singură sarcină sau o predai unui singur agent | **Tichete** (și mesajele dintr-un spațiu) |
+| Rulezi un proces pe care îl cunoști deja, la fel de fiecare dată | **Pipeline-uri** |
+| Spui un obiectiv mare și lași o echipă să propună planul | **Orchestrare** |
 
-Atribuirea unui tichet unui agent scrie cine îl deține și publică evenimentul de domeniu [**Tichet asignat**](/ro-RO/manual/referinta/evenimente-de-domeniu/#tichete). Nu pornește nicio rulare. Dacă vrei ca un anumit agent să lucreze la un tichet, îi ceri asta într-o conversație, un pas de pipeline îl trimite, sau alt agent îl deleghează.
+## Tichete și delegare
 
-Două lucruri reacționează totuși la o atribuire. Un tichet atribuit către o **echipă** îl trezește pe liderul acesteia, cu lista membrilor, ca să poată da munca unui membru. Și orice pipeline cu un declanșator **Tichet asignat** pornește.
+Un **tichet** înregistrează munca (titlu, stare, proprietar, prioritate, legături, ierarhie), nu execuția. Atribuirea unui tichet unui agent înregistrează proprietatea fără a porni o rulare. (Atribuirea unei **echipe** trezește liderul, iar un declanșator de pipeline **Tichet asignat** poate porni automat.)
 
-## Oglindă și suprapunere
+- **Oglindă + suprapunere:** pentru trackere sincronizate, cum ar fi Linear, furnizorul deține *oglinda* (titlu, descriere, prioritate, stare, etichete, URL); Control Center deține *suprapunerea* (atribuirea, delegarea, legătura cu spațiul, părintele, proiectul, PR-urile legate). Ștergerea este doar locală, deci tichetele sincronizate pot reapărea la următoarea sincronizare.
+- **Garduri ale ciclului de viață:** agenții trebuie să urmeze `backlog → open → inProgress → inReview → done` (plus `blocked`, `failed`, `cancelled`). Oamenii pot alege liber orice stare, inclusiv redeschiderea tichetelor finalizate.
+- **Delegare cu gardă:** `delegate_task`, `delegate_ticket` și `ask_agent` rulează verificări pe server: adâncime maximă a lanțului **3**, fără cicluri, autonomia delegatului ≤ autonomia delegatorului și un plic comun de buget. Când un tichet copil se încheie, agentul care a delegat este trezit.
 
-Un tichet poate fi pur local sau poate fi susținut de un tracker extern, precum Linear, iar pe un singur rând le poartă pe amândouă.
+## Pipeline-uri (fluxuri de lucru repetabile)
 
-**Oglinda** (titlu, descriere, prioritate, etichete, stare și cheia și URL-ul proprii ale tracker-ului) aparține tracker-ului când tichetul este la distanță, iar o reîmprospătare o rescrie. **Suprapunerea** (atribuire, delegare, legătura cu spațiul, părintele, proiectul, PR-urile legate) este doar în Control Center: tracker-ul nu știe nimic despre ea, iar o reîmprospătare nu o atinge niciodată. Această separare este ceea ce face sincronizarea sigură în principiu.
+Un **pipeline** este un graf salvat de pași; o **rulare** este o execuție cu stare comună, costuri și capacitatea de a continua după reporniri ale serverului.
 
-Tichetul din Control Center este cel principal la ștergere: ștergerea unui tichet este **doar locală**, așa că un tichet susținut de un furnizor pe care îl ștergi poate reapărea la următoarea sincronizare.
+- **Tipul pasului față de corp:** *tipul* controlează programarea (după ce toți au reușit, după ce toți au terminat sau pe o ramură a unui router); *corpul* este munca (prompt pentru agent, script bash, comentariu PR, poartă de aprobare, obiectiv).
+- **Camere și stare:** un pas **Open conversation** creează un checkout comun pentru pașii agenților de mai jos (fiecare pas își are propria conversație numită). Pașii transmit date printr-un sac de stare comun, prin substituenți `{{key}}` și reductori, în loc să se apeleze direct unul pe altul.
+- **Declanșatoare:** manual, programat, webhook sau 24 de evenimente de domeniu. Declanșatoarele care nu sunt manuale rulează fără o persoană (așa că activarea lor cere de obicei un admin de spațiu de lucru). Opt din cele 14 pipeline-uri încorporate sunt livrate dezactivate: **comutatorul pipeline-ului, nu declanșatorul, le pornește**.
+- **Încorporate:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` și `skill_analysis` sunt mereu active; `workspace_backup` este activat implicit; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` și `pr_digest` sunt livrate dezactivate.
+- **Plase de siguranță la eșec:** pașii suspendați mai mult de 24 de ore (cu excepția aprobărilor de orchestrare și a obiectivelor) și pașii neidempotenți întrerupți de o repornire eșuează în loc să se reruleze orbește. Reîncercările folosesc backoff liniar sau exponențial înainte să se aplice `continueOnFail`.
 
-## Graful ciclului de viață îi leagă pe agenți, nu pe tine
+## Orchestrare (plan o singură dată, rulare deterministă)
 
-Stările curg `backlog → open → inProgress → inReview → done`, cu `blocked` ca
-buclă laterală și `failed` / `cancelled` ca celelalte stări finale.
+Când dai unui orchestrator (de obicei `ceo`) un obiectiv mare, acesta returnează o propunere structurată: **obiectivul** reformulat, **roluri** (existente sau noi angajate), **DAG-ul de sub-tichete**, **cercetare/discuție** opțională, **sinteză** și un **buget**, ancorată de un tichet părinte și de un spațiu comun.
 
-Graful de tranziții este impus doar pentru agenți și automatizări, astfel încât un agent confuz nu poate duce un tichet înapoi dintr-o stare terminală. O persoană poate muta un tichet în orice stare pe care o arată selectorul, inclusiv redeschizând unul terminat. Graful este o barieră de protecție pentru automatizare, nu o regulă despre cum are voie munca să meargă. Vezi [Ciclul de viață al tichetului](/ro-RO/manual/referinta/ciclul-de-viata-al-tichetelor/).
+- **Agenții planifică, oamenii aprobă:** niciun instrument de agent nu poate aproba un plan. Odată aprobat în Plan Studio, o funcție deterministă îl transformă într-un pipeline real (zero apeluri LLM), angajează roluri noi într-o **echipă**, depune tichetul părinte sub un **proiect** și pornește rularea acționând în numele tău.
+- **Plafon de buget:** înainte de fiecare pas nou, serverul verifică cheltuielile față de buget. Când se atinge plafonul, rularea se oprește (pașii în curs se termină) până când solicitantul apasă **Mărește plafonul**.
 
-## Delegare protejată
+## Ghiduri conexe
 
-Delegarea este locul în care un agent creează muncă pentru un alt agent și locul în care privilegiile ar putea scăpa, așa că protecțiile rulează pe server, nu în instrucțiunile din prompt. Fiecare predare (`delegate_task`, `delegate_ticket`, `ask_agent`) trece prin aceleași verificări înainte ca ceva să fie creat:
+- [Tichete și proiecte](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/)
+- [Pipeline-uri și declanșatoare](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
+- [Modul plan și Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/)
 
-- **Adâncime**: un lanț mai adânc de 3 agenți este refuzat
-- **Ciclu**: o predare înapoi către un agent deja din lanț sau către unul care așteaptă după delegator este refuzată
-- **Plafon de autonomie**: autonomia delegatului în spațiu nu trebuie să depășească pe cea a delegatorului
-- **Anvelopă bugetară**: delegarea consumă bugetul rămas cu oprire forțată al delegatorului și nu poate crea mai mult
+## Concepte conexe
 
-Un refuz ajunge la agentul delegator cu motivul său. Când un tichet delegat se încheie, eșuează sau este anulat, agentul care l-a delegat este trezit în conversația din care a delegat.
-
-## Ierarhie, legături și proiecte
-
-Un tichet poate avea un părinte și sub-tichete și poate bloca, se poate lega de sau poate duplica alt tichet. Ștergerea unui părinte lasă sub-tichetele sale ca tichete de nivel superior.
-
-Un **proiect** este o grupare de tichete, limitată la spațiul de lucru, în jurul
-unui obiectiv comun. Proiectele există doar în Control Center și nu se
-sincronizează niciodată cu un furnizor extern.
-
-## Vezi și
-
-- [Pipeline-uri și automatizare](/ro-RO/manual/concepte/pipeline-uri/): evenimentele de tichet pot declanșa un pipeline
-- [Orchestrare](/ro-RO/manual/concepte/orchestrare/): de unde provine un DAG de sub-tichete
-- [Modelul agenților](/ro-RO/manual/concepte/modelul-agentilor/): cui i se atribuie un tichet
-- [Evenimente de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/#tichete): evenimentele ciclului de viață al tichetelor
-- [Ciclul de viață al tichetelor](/ro-RO/manual/referinta/ciclul-de-viata-al-tichetelor/): stări, câmpuri, tranziții, relații
-- [Creează și gestionează tichete](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/)
-- [Deleagă munca agenților](/ro-RO/manual/ghiduri-practice/deleaga-tichete/)
-- [Organizează munca cu proiecte](/ro-RO/manual/ghiduri-practice/proiecte/)
+- [Cum lucrează agenții](/ro-RO/manual/concepte/modelul-agentilor/)
+- [Referința pașilor de pipeline și a evenimentelor de domeniu](/ro-RO/manual/referinta/pasi-pipeline/)

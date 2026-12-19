@@ -1,78 +1,60 @@
 ---
 title: Hurtigstart
-description: Installer Control Center, konfigurer én agent og se den jobbe mot repoet ditt.
+description: Installer Control Center og send din første oppgave til en AI-agent på fem minutter.
 slug: nb-NO/handbok/hurtigstart
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-Dette er den korteste komplette veien fra ingenting til en agent som kjører mot din egen kode. Følg den i rekkefølge; hvert steg bygger på det forrige.
+import { Steps } from '@astrojs/starlight/components';
 
-Du trenger Git, en GitHub-konto og enten en konto hos en modellleverandør (Anthropic, OpenAI, Codex, Cursor, Kimi Code eller en hvilken som helst leverandør med en API-nøkkel) eller Claude Code-CLI-en ferdig installert. Alt annet settes opp underveis.
+Følg disse trinnene fra en ny installasjon til en agent som jobber med repoet ditt.
 
-## Steg 1: Installer og start
+**Du trenger:** Git, en GitHub- (eller GitLab/Bitbucket-) konto, og enten en konto hos en modellleverandør (Anthropic, OpenAI, Codex, Cursor, Kimi Code, eller en API-nøkkel) eller Claude Code-CLI-en installert lokalt.
 
-Installer Control Center som beskrevet i [Installer](/nb-NO/handbok/installer/), og åpne det.
-
-Ved første oppstart viser skrivebordsappen **Velkommen til Control Center**. Velg **Kjør i denne appen**. Control Center starter en egen server på denne maskinen; panelet **Serveraktivitet** viser fremdriften, og deretter åpnes onboarding.
-
-:::note[Vil du helst ikke installere noe?]
-Den samme appen kjører i nettleseren på [app.usectrl.dev](https://app.usectrl.dev), men en nettleserfane kan ikke være vert for serveren, så du må kjøre en selv. Se [Installer](/nb-NO/handbok/installer/#bruk-den-i-nettleseren) for nettleserveien.
+:::tip[Blir med på en kollegas server?]
+Spør dem om en invitasjons- eller paringslenke, klikk **Lim inn en paringslenke** ved første oppstart, og hopp til **Trinn 5**.
 :::
 
-## Steg 2: Gå gjennom onboarding
+<Steps>
 
-Onboarding kjører stegene sine i rekkefølge. På et skrivebord som kjører sin egen server er du serverens eier, så du ser dem alle:
+1. **Installer og start**
 
-1. **Deg**: velg brukernavnet ditt.
-2. **Pålogging**: velg hvordan denne serveren logger inn folk på GitHub, Google Calendar og Linear: **Bruk appene til Control Center**, **Bruk mine egne apper** eller **Bruk en egen Connect-server**. Med egne apper setter **Opprett min GitHub-app** opp GitHub i ett steg. Du kan endre dette senere under **Innstillinger → Server → Enkel pålogging**.
-3. **Koble til**: logg inn på GitHub, eller lim inn et GitLab- eller Bitbucket-token.
-4. **Arbeidsområde**: gi det første arbeidsområdet ditt et navn og velg eventuelt en logo. Å opprette det oppretter seks agenter: en CEO pluss `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer`, og de innebygde pipelinene.
-5. **Sandkasse**: registrerer et sandkassevalg. Begge valg lar deg fortsette.
-6. **Adapter**: velg adapteren og modellen agentene skal bruke som standard. Velg **Control Center (built-in)**, og bruk deretter leverandørvelgeren som dukker opp for å logge inn hos en modellleverandør; modellisten forblir tom til en er koblet til. Valget ditt settes på hver agent som opprettes.
-7. **Stemme (valgfritt)**: installer en talemodell på enheten for diktering, eller hopp over det.
+   Last ned og åpne appen (se [Installer](/nb-NO/handbok/installer/)). På skjermbildet **Velkommen til Control Center** velger du **Kjør i denne appen**. Panelet **Serveraktivitet** følger oppstarten, og deretter åpnes oppsettet.
 
-Deretter åpner Control Center innboksen for arbeidsområdet.
+2. **Fullfør oppsettet**
 
-:::note[Hva begrenser en agentkjøring]
-Agentkommandoer kjører i vertens sandkasse for operativsystemet der en finnes. Hver samtale jobber i sin egen kopi av repoene dine. Se [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/) for hva hver plattform støtter.
-:::
+   - **Du:** velg brukernavnet ditt.
+   - **Pålogging:** velg **Bruk appene til Control Center** (raskest), **Bruk mine egne apper** (ett-trinns **Opprett min GitHub-app** er tilgjengelig), eller **Bruk en egen Connect-server**.
+   - **Koble til:** logg inn på GitHub, eller lim inn et GitLab- eller Bitbucket-token.
+   - **Arbeidsområde:** gi det første arbeidsområdet ditt et navn. Det starter med seks agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer`) pluss innebygde pipelines.
+   - **Sandkasse:** velg din foretrukne sandkasseinnstilling.
+   - **Adapter:** velg **Control Center (built-in)** og logg inn hos en modellleverandør slik at modelllisten fylles. Valget ditt gjelder for alle de seks innebygde agentene.
+   - **Stemme (valgfritt):** installer en talemodell på enheten for diktering, eller hopp over det nå.
 
-## Steg 3: Legg til en repo
+3. **Legg til et repo**
 
-Gå til **Innstillinger → Arbeidsområde → Arkiv** og klikk **Legg til arkiv**.
+   Åpne **Innstillinger → Arbeidsområde → Arkiv** og klikk **Legg til arkiv**. Bla gjennom mappene på serveren, kryss av for en Git-kopi der `origin` peker til GitHub, GitLab eller Bitbucket, og registrer den.
 
-Dialogen blar gjennom mappene på maskinen som kjører serveren, og starter i brukerens hjemmekatalog. Kryss av for utsjekkingen din og registrer den. Det må være en git-utsjekking der `origin`-remoten peker til github.com, gitlab.com eller bitbucket.org.
+4. **Sjekk modellen til agenten din**
 
-## Steg 4: Sjekk agentens adapter og modell
+   Åpne **Innstillinger → Arbeidsområde → Agenter**, velg `engineer`, og bekreft at **Adapter** og **Modell** er fylt ut. (Agenter i arbeidsområder du oppretter senere starter tomme og må få begge satt.)
 
-Gå til **Innstillinger → Arbeidsområde → Agenter** og velg agenten `engineer`. På fanen **Innstillinger** kontrollerer du at **Adapter** og **Modell** viser det du valgte i onboarding. Agenter i et arbeidsområde du oppretter senere, starter uten dem: sett begge her og trykk **Lagre endringer**.
+5. **Send en oppgave**
 
-## Steg 5: Send en oppgave til agenten
+   I sidepanelet klikker du **+** ved siden av **Områder**, gir området et navn, legger til `engineer` under **Legg til agenter**, og klikker **Opprett**. Skriv en liten oppgave for repoet ditt og trykk Enter.
 
-1. I sidepanelet finner du **Områder**-delen og klikker **+**-knappen.
-2. Gi området et navn, legg til `engineer`-agenten under **Legg til agenter**, og opprett det.
-3. Skriv en konkret, liten oppgave mot repoet du registrerte, og trykk Enter.
+   Control Center gir området sin egen isolerte kopi av repoet ditt. Kildeutsjekkingen din blir aldri rørt.
 
-Control Center gir denne samtalen sin egen kopi av arbeidsområdets repoer og sender ut kjøringen. Kildeutsjekkingen din blir aldri rørt.
+6. **Se den kjøre**
 
-## Steg 6: Se den jobbe
+   Sendeknappen blir til en stoppknapp mens agenten strømmer resonnering, verktøykall og endringer. Når den er ferdig, åpner du **Innstillinger → Arbeidsområde → Agenter → `engineer` → Logger** for å se kjøringssammendraget, varigheten og statusen.
 
-Du skal se følgende, i denne rekkefølgen:
-
-- Send-knappen i skrivefeltet blir til en stopp-knapp, fordi en agent jobber i denne samtalen
-- Agentens resonnering, verktøykall og tekst strømmer inn i transkripsjonen
-- Send-knappen kommer tilbake når kjøringen er ferdig
-
-Åpne deretter **Innstillinger → Arbeidsområde → Agenter**, velg agenten og sjekk fanen **Logger**: én kjøringsrad, med status, varighet og adapteren den kjørte på.
-
-Det er løkken. Alt annet i Control Center – pull request-gjennomgang, pipelines, saker, møter, Slack – henger på den.
+</Steps>
 
 ## Neste steg
 
-- [Ditt første arbeidsområde](/nb-NO/handbok/veiledninger/forste-arbeidsomrade/): samme stoff, i roligere tempo, med isolasjonsmodellen forklart
-- [Gjennomgå din første pull request](/nb-NO/handbok/veiledninger/forste-pr/): ta en agents gren gjennom gjennomgang og sammenslåing
-- [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/): hva en agent består av
-- [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/): resten av agentskjemaet
-- [Kjør en orkestrering](/nb-NO/handbok/slik-gjor-du/kjor-orkestrering/): ett mål, én godkjenning, en generert pipeline
-- [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/): følg flåten hvor du enn er
-- [Drift og klienter](/nb-NO/handbok/konsepter/drift/): hvordan skrivebords-, nett- og telefonklientene forholder seg til serveren
+- [Ditt første arbeidsområde](/nb-NO/handbok/veiledninger/forste-arbeidsomrade/): gå gjennom arbeidsområder i ro og se hvordan isolasjonen fungerer
+- [Gjennomgå din første pull request](/nb-NO/handbok/veiledninger/forste-pr/): gjennomgå differ, kommenter direkte i koden, og slå sammen
+- [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/): tråder, @-omtaler, moduser og grener
+- [Planmodus og Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/): gjør store forespørsler om til en godkjent plan
+- [Telefonapp og enhetsparing](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/): styr agenter og godkjenn handlinger på farten

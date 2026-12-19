@@ -1,79 +1,63 @@
 ---
-title: Creează și configurează un agent
-description: Adaugă un agent într-un spațiu de lucru, dă-i un adaptor, un model, abilități și permisiuni și confirmă că rulează.
+title: Creează și configurează agenți
+description: Adaugă agenți personalizați, alege adaptorul și modelul, atașează abilități, setează permisiuni și grupează-i în echipe.
 slug: ro-RO/manual/ghiduri-practice/creeaza-agent
-sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
+sourceHash: 11a20a706fbae8aa591449591d0de3d013d20f17
 ---
 
-Fiecare spațiu de lucru este populat cu șase agenți — un CEO plus `qa`, `architect`, `engineer`, `librarian` și `content-synthesizer` — așa că de obicei ai agenți înainte să fi configurat vreunul.
+Fiecare spațiu de lucru nou pornește cu șase agenți: `ceo`, `qa`, `architect`, `engineer`, `librarian` și `content-synthesizer`. Îi poți personaliza sau poți crea oricâți agenți și echipe noi ai nevoie.
 
 ## Înainte de a începe
 
-- Agentul va avea nevoie de un backend. Fie conectezi un provider pentru harness-ul încorporat la **Setări → Server → Provideri de modele**, fie instalezi CLI-ul Claude Code pe mașina care găzduiește `cc_server`.
-- Dacă vrei ca agentul să poarte abilități, instalează-le mai întâi la **Setări → Spațiu de lucru → Abilități**. Formularul agentului îți permite doar să comuți abilitățile care există deja în spațiul de lucru.
+- Conectează un provider de modele la **Setări → Server → Provideri de modele** (sau instalează CLI-ul Claude Code pe mașina serverului).
+- Instalează abilitățile spațiului de lucru pe care vrei să le atașezi sub **Setări → Spațiu de lucru → Abilități**.
 
-## Adaugă agentul
+## Creează un agent
 
-1. Deschide **Setări → Spațiu de lucru → Agenți**.
-2. Dă clic pe **Nou**, lângă filtrul listei de agenți.
+1. Deschide **Setări → Spațiu de lucru → Agenți** și apasă **Noi**.
+2. Completează fila **Setări**:
+   - **Nume:** identificator scurt folosit după `@` (un singur cuvânt sau caractere de subliniere — mențiunile din compozitor se opresc la cratime, puncte sau spații).
+   - **Prompt de sistem:** instrucțiuni suplimentare opționale, adăugate la promptul agentului.
+   - **Raportează la:** legătură opțională în organigramă (nu afectează delegarea în echipă).
+   - **Adaptor și model:** alege **Control Center (built-in)** plus un model de la un provider conectat sau **Claude Code**, dacă CLI-ul acestuia este instalat pe server.
+   - **Abilități:** apasă pe cipuri pentru a comuta abilitățile spațiului de lucru. (Abilitățile limitate la depozit se încarcă automat; vezi [Cum funcționează agenții](/ro-RO/manual/concepte/modelul-agentilor/#skill-uri-limitate-la-repo).)
+   - **Avansat → Timeout de tăcere (minute):** oprește o rulare blocată după 1–240 de minute fără nicio ieșire (gol folosește valoarea implicită a modului).
+3. Apasă **Salvează modificările**.
 
-Un agent numit **Agent fără nume** este creat și selectat, cu fila **Setări** a panoului său de detalii deschisă.
+Pe un agent creat implicit, **Resetează la implicit** îi restabilește titlul, persona, abilitățile și linia de raportare originale, odată salvat. Pentru a elimina un agent, derulează până la **Zonă periculoasă** și apasă **Șterge**.
 
-## Dă-i un nume
-
-- **Nume** — identificatorul scurt folosit în mențiunile cu @, de exemplu `alice`. Folosește un singur cuvânt sau caractere de subliniere: o mențiune se oprește la o cratimă, un punct sau un spațiu, așa că un nume care conține unul dintre acestea nu poate fi menționat.
-- **Prompt de sistem** — instrucțiuni suplimentare opționale, injectate ca o secțiune „Agent instructions"; ele nu înlocuiesc restul promptului compus.
-- **Raportează către**: un alt agent. Acesta nu decide cui delegă un lider de echipă.
-
-Dă clic pe **Salvează modificările** din partea de jos a formularului. Pentru un agent populat, **Resetează la implicit** de lângă el readuce titlul, persona, competențele și linia de raportare populate; nimic nu se scrie până nu salvezi.
-
-## Dă-i un adaptor și un model
-
-Lista **Adaptor** arată rulerele pe care gazda serverului le are efectiv: **Control Center (built-in)** mereu, și **Claude Code** atunci când CLI-ul său a fost detectat pe gazda respectivă. Furnizorii de modele precum Anthropic, OpenAI sau Cursor se atașează adaptorului încorporat, nu sunt rulere separate.
-
-:::note[Un adaptor gol înseamnă bucla încorporată]
-Fără model setat nici el, agentul cere de la Anthropic valoarea implicită, așa că un agent complet nesetat rulează doar dacă ai conectat un cont Anthropic. Specialiștii populați nu vin cu niciunul dintre ele; setează-le pe amândouă pe orice agent pe care intenționezi să îl folosești.
+:::note[Adaptor implicit]
+Un agent fără adaptor revine la **Control Center (built-in)** folosind modelul implicit al Anthropic. Agenții creați implicit în spațiile de lucru suplimentare pornesc nesetați — alege un adaptor și un model înainte să-i rulezi.
 :::
 
-Pentru adaptorul încorporat, lista vine live de la furnizorii pe care i-ai conectat în **Setări → Server → Provideri de modele**, așa că un furnizor fără credențial stocat nu aduce niciun model.
+## Setează permisiunile
 
-## Adaugă abilități
+Agenții nu au comutatoare individuale de permisiuni. Regulile pentru commit, push, deschiderea PR-urilor, accesul la rețea și comenzile gazdei se află sub **Setări → Spațiu de lucru → Permisiuni agent**, unde poți limita orice regulă la un singur agent. Vezi [Guardrail-uri și politici de sandbox](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/).
 
-La **Abilități**, apasă pe un cip ca să activezi sau să dezactivezi o abilitate instalată în acest spațiu de lucru.
+## Construiește o echipă de agenți
 
-Aici nu alegi abilitățile proprii ale unui depozit. Vezi [Abilități limitate la depozit](/ro-RO/manual/concepte/modelul-agentilor/#skill-uri-limitate-la-repo).
+O **echipă** grupează agenți sub un **lider** care coordonează munca și deleagă subsarcini.
 
-## Ajustează rularea
+1. Deschide **Setări → Spațiu de lucru → Agenți**, apasă **Echipe** în antet și apasă **Adaugă echipă**.
+2. Introdu un **Nume echipă** și o **Descriere** opțională, apoi apasă **Creează**.
+3. Alege un **Lider** și, opțional, adaugă **Instrucțiuni de operare**, transmise cu fiecare sarcină rutată. (O echipă cu **Fără lider** rămâne inactivă.)
+4. Folosește **Adaugă membru** / **Elimină din echipă** pentru a gestiona lista de membri.
 
-- La **Avansat**:
-  - **Timeout de tăcere (minute)**: oprește o rulare după acest interval fără nicio ieșire (de la 1 la 240). Lasă-l gol pentru a folosi valoarea implicită pentru fiecare mod.
-
-## Acordă permisiuni
-
-Un agent nu are comutatoare de permisiuni proprii. Ce poate trimite, deschide, fuziona sau accesa stabilesc regulile de acțiune din **Setări → Spațiu de lucru → Permisiuni agent**, unde o regulă poate fi limitată la acest agent. Vezi [Configurează măsurile de protecție](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/).
+Trimite munca unei echipe fie făcând ca un agent să apeleze `assign_ticket` cu `team_id`-ul ei, fie printr-un nod **Team dispatch** din pipeline (`allParallel` trimite imediat fiecărui membru, `manager` trimite doar liderului). Echipele nu au spațiu propriu — adaugă membri într-un spațiu obișnuit dacă vrei o cameră comună.
 
 ## Verifică dacă rulează
 
-1. Deschide **Setări → Server → Provideri de modele** și confirmă că adaptorul pe care l-ai ales raportează o versiune instalată, nu „Negăsit". Apasă **Reîmprospătează** pentru a re-sonda — sondarea rulează pe mașina care găzduiește `cc_server`, nu pe mașina la care te uiți.
-2. Deschide un spațiu cu agentul și trimite-i un mesaj, sau menționează-l cu @ într-un spațiu existent.
-3. Revino la **Setări → Spațiu de lucru → Agenți**, selectează agentul și deschide fila **Jurnale**. Ar trebui să apară o rulare cu un ecuson de stare, o durată, o oră de începere și adaptorul folosit.
-
-Dacă nu apare nicio rulare, parcurge [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/).
-
-## Șterge un agent
-
-Selectează-l în listă. Pe fila **Setări**, derulează până la **Zonă periculoasă** din partea de jos a formularului și apasă **Șterge**.
+1. Confirmă că adaptorul raportează o versiune instalată (nu „Not found”) în **Setări → Server → Provideri de modele**; apasă **Reîmprospătează** pentru a reverifica mașina serverului.
+2. Trimite agentului un mesaj într-un spațiu și verifică fila **Jurnale** din **Setări → Spațiu de lucru → Agenți**. Dacă nu apare nimic, vezi [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/#diagnostichează-un-agent).
 
 ## Ghiduri conexe
 
-- [Rulează agenți în paralel](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
-- [Construiește o echipă de agenți](/ro-RO/manual/ghiduri-practice/construieste-echipa/)
-- [Gestionează adaptoarele și modelele](/ro-RO/manual/ghiduri-practice/adaptoare/)
-- [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/)
-- [Configurarea agenților](/ro-RO/manual/referinta/configurarea-agentilor/)
+- [Rulează agenți în paralel și împreună](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
+- [Furnizorii de modele și adaptorii](/ro-RO/manual/ghiduri-practice/adaptoare/)
+- [Skill-uri și memorie a spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/)
+- [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
 
 ## Concepte conexe
 
-- [Modelul agenților](/ro-RO/manual/concepte/modelul-agentilor/)
-- [Moduri](/ro-RO/manual/concepte/moduri/)
-- [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/)
+- [Cum lucrează agenții](/ro-RO/manual/concepte/modelul-agentilor/)
+- [Sandboxuri și guardrail-uri](/ro-RO/manual/concepte/sandbox-si-securitate/)

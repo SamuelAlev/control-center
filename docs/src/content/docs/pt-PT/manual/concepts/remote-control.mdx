@@ -1,48 +1,42 @@
 ---
-title: Controlo remoto e telemóvel
-description: Como o telemóvel chega ao seu servidor através de ligações diretas ou intermediadas com cifragem ponto a ponto, e o modelo de acesso em camadas que mantém esse alcance restrito.
+title: Telemóvel, pontes de chat e acesso remoto
+description: Como os telemóveis emparelhados chegam ao seu servidor através de ligações diretas ou retransmitidas, cifradas de ponta a ponta, e como as pontes do Slack se ligam para fora, sem portas abertas.
 slug: pt-PT/manual/conceitos/controlo-remoto
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**controlo remoto** associa o seu telemóvel ao seu `cc_server`, através da **[Remote](https://remote.usectrl.dev/)**, a aplicação complementar em remote.usectrl.dev, para que possa responder a aprovações, acompanhar e orientar agentes, triar tickets e rever pull requests longe da secretária. O que pode fazer aí está descrito em [Use o Control Center no seu telemóvel](/pt-PT/manual/guias/utilizar-telemovel/). Esta página explica como funciona a ligação e o que a mantém segura.
+O Control Center permite-lhe trabalhar longe do desktop através de duas superfícies remotas, a **aplicação de telemóvel remota** e a **ponte de chat do Slack**, ambas concebidas para que o seu servidor continue privado e não precise de portas de entrada abertas.
 
-## Como o telemóvel chega ao servidor
+## Controlo remoto e telemóvel
 
-Um emparelhamento transporta um **descritor de ligação**: todos os caminhos até ao servidor (LAN, tailnet, `wss://` público, relay) mais a impressão digital de identidade do servidor. O telemóvel experimenta-os e usa o melhor a que consegue chegar. Quando nenhum é acessível, passa por um **relay**: o servidor entra numa sala protegida por convite num broker de relay, e os clientes emparelhados entram nela com tokens de admissão de curta duração.
+Quando emparelha um telemóvel (**Definições → Você → Seus dispositivos**), o código QR incorpora um **fragmento** de URL (`https://<pwa-host>/#<payload>`) que contém todos os caminhos alcançáveis (LAN, tailnet, `wss://` pública, relay), um ID de dispositivo, uma chave de emparelhamento e uma validade de 30 dias. Os navegadores nunca enviam fragmentos de URL ao anfitrião.
 
-Cada sessão, direta ou por relay, é cifrada de ponta a ponta entre o telemóvel e o servidor. O relay encaminha registos que não consegue decifrar, embora veja endereços IP, tamanhos e tempos e possa descartar ou atrasar o tráfego. O servidor e os serviços com que comunica continuam a ver o seu conteúdo, e a cifragem em trânsito não cifra os dados guardados no servidor.
+- **Direto primeiro, relay como alternativa:** o telemóvel escolhe o melhor caminho acessível. Quando nenhum está acessível, ambos os lados entram numa sala de **relay** protegida por convite, que reencaminha tramas **cifradas de ponta a ponta** (o relay vê IPs, tamanhos e tempos, nunca texto simples).
+- **Fixação de impressão digital:** o telemóvel confirma e fixa a identidade do servidor no primeiro contacto, recusando discrepâncias futuras.
+- **Autenticado ≠ fiável:**
+  - Cada pedido continua a verificar a **pertença ao espaço de trabalho** e as **concessões de repositório**.
+  - Os telemóveis têm um **nível de cliente inferior**: gestão de dispositivos, cópias de segurança e exportações, SSO, servidores MCP, ambientes, controlo da frota e assumir o controlo ficam bloqueados, independentemente da função.
+  - O acesso MCP a partir do telemóvel está restringido a uma pequena lista de permissões de tickets, agentes e espaços.
+  - **Limites de pedidos:** 120 chamadas por minuto (30 alterações), partilhadas entre os dispositivos de um utilizador. Revogar um dispositivo termina as sessões ativas em poucos segundos.
+  - Os alertas push em segundo plano não levam qualquer texto de mensagem.
 
-## A ligação de emparelhamento
+*(Nota: as ligações QR do telemóvel e as ligações `cc_server pair --client-url` para web/desktop têm formatos diferentes e não são intercambiáveis.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Pontes de chat (Slack)
 
-A carga útil segue no **fragmento** do URL, a parte a seguir a `#` que os navegadores não enviam ao anfitrião da página. Transporta o descritor de ligação, um novo id de dispositivo, uma chave de emparelhamento e uma data de expiração. O telemóvel guarda o emparelhamento no dispositivo e remove o fragmento da barra de endereços. O próprio código da aplicação consegue ler o fragmento, por isso use um anfitrião de aplicação fidedigno e trate a ligação como um segredo.
+A ponte do Slack torna o Slack uma superfície ativa no seu espaço de trabalho sem alojar um webhook público:
 
-Existem duas formas de ligação e **não são intermutáveis**. O QR do telemóvel em **Definições → Você → Seus dispositivos** é o descritor completo acima, para a aplicação Remote. `cc_server pair --client-url` imprime uma ligação mais simples (URL do servidor, id do dispositivo e chave) para os clientes **web** e de **ambiente de trabalho**. Ambas as credenciais expiram ao fim de 30 dias, e as políticas globais do servidor de idade do dispositivo e de tempo limite por inatividade podem terminá-las mais cedo.
+- **Só de saída:** a sua própria aplicação Slack usa o **Socket Mode**; a aplicação partilhada do Control Center encaminha as referências através do Connect e faz long-polling. Nada se liga ao seu servidor.
+- **Identidade e pertença em cada evento:** utilizadores sem ligação, não membros e funções só de leitura (`viewer`/`guest`) são recusados, com uma explicação na própria thread. A ligação faz-se por um código único enviado por mensagem direta ou por correspondência de e-mail verificada, e nunca substitui a pertença.
+- **Os comandos rascunham, as pessoas criam:** `/cc ticket` só cria um rascunho privado nas Definições até o remetente o confirmar.
+- **Eco e desenho de cartões:** as mensagens recebidas levam uma etiqueta de proveniência para não voltarem a sair. Um único **cartão de tarefa** em tempo real é atualizado no lugar, por cima da resposta (o streaming exige a funcionalidade paga Agents & AI Apps do Slack; caso contrário, as respostas são publicadas por inteiro). As credenciais do bot ficam junto à base de dados do espaço de trabalho (excluídas das cópias de segurança da base de dados).
 
-Na primeira utilização, o telemóvel pede-lhe que confirme o servidor e fixa a respetiva impressão digital. Um servidor cuja identidade mude depois é recusado; volte a emparelhar através de um canal fidedigno se o tiver realmente substituído.
+## Guias relacionados
 
-## O modelo de acesso
+- [Aplicação para telemóvel e emparelhamento de dispositivos](/pt-PT/manual/guias/emparelhar-dispositivo/)
+- [Slack e pontes de chat](/pt-PT/manual/guias/integracao-slack/)
 
-Um dispositivo emparelhado é **autenticado, não fidedigno**. Várias verificações independentes impedem que um emparelhamento divulgado se torne controlo total do servidor:
+## Conceitos relacionados
 
-- **A pertença é a fronteira.** O emparelhamento prova qual é o seu dispositivo. O que pode ler ou alterar depende do seu papel no espaço de trabalho indicado em cada pedido, verificado em cada chamada, e das suas concessões de repositório para tudo o que mostre código. Um dispositivo cujo utilizador não é membro é recusado com «Não é membro deste espaço de trabalho».
-- **Um telemóvel é um nível inferior.** As operações reservadas aos clientes completos são recusadas a um telemóvel, seja qual for o papel do utilizador: gerir dispositivos emparelhados, cópias de segurança e exportações, single sign-on, servidores MCP, ambientes, controlo de processos e de frota, e assumir o controlo de um agente em execução.
-- **Poucas ferramentas MCP.** Se o telemóvel chamar ferramentas MCP, só é oferecida uma lista curta de ferramentas permitidas de tickets, agentes, espaços e mensagens.
-- **Limites de taxa por pessoa.** O tráfego remoto está limitado a 120 chamadas por minuto, 30 delas alterações, partilhado por todos os dispositivos de uma pessoa.
-- **Revogação em tempo real.** Revogar um dispositivo termina as suas sessões abertas em poucos segundos.
-
-## Atualizações em direto
-
-Um telemóvel emparelhado recebe as mesmas atualizações em tempo real que o ambiente de trabalho: novas mensagens de agentes, tickets atribuídos a si, aprovações pendentes. O servidor só encaminha um evento para um espaço de trabalho do qual é membro. Com as notificações em segundo plano ativadas, o telemóvel também recebe alertas enquanto a aplicação está fechada; estes não incluem o texto da mensagem.
-
-## Ver também
-
-- [Use o Control Center no seu telemóvel](/pt-PT/manual/guias/utilizar-telemovel/)
-- [Emparelhar um dispositivo](/pt-PT/manual/guias/emparelhar-dispositivo/)
-- [Implementação e clientes](/pt-PT/manual/conceitos/implementacao/): onde o telemóvel se situa entre os clientes
-- [Espaços de trabalho e isolamento](/pt-PT/manual/conceitos/espacos-de-trabalho/): o âmbito por chamada em que isto se apoia
-- [Multijogador — identidade, pertença e presença](/pt-PT/manual/conceitos/multijogador/): papéis, pertença e concessões por repo
+- [Arquitetura e implementação](/pt-PT/manual/conceitos/arquitetura/)
+- [Permissões, funções e SSO](/pt-PT/manual/conceitos/autorizacao/)

@@ -1,8 +1,8 @@
 ---
 title: Sözlük
-description: Control Center genelinde kullanılan temel terimlerin tanımları.
+description: Control Center genelinde kullanılan temel terimlerin sade dille tanımları.
 slug: tr-TR/kilavuz/referans/sozluk
-sourceHash: bd3739564c317365787770080b714b956a0a66b9
+sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,78 +12,78 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Çalışma alanı", "En üst düzey kiracı: ajanları, depoları, alanları, belgeleri, biletleri, belleği ve pipeline’ları kendi veritabanında yaşar; bu yüzden bir çalışma alanındaki hiçbir şey diğerinden görünmez. Uygulama içindeki her adres /workspaces/<id> ile başlar."],
-["Sunucu sahibi", "Sunucuyu kuran kişi. Yalnızca kendisi çalışma alanı oluşturur ve sunucunun kendi makinesinde, bir sandbox dışında herhangi bir şey çalıştırır; bir çalışma alanı yöneticisi sunucu sahibi değildir."],
-["Çalışma alanı rolü", "Bir üyenin bir çalışma alanında neler yapabileceği: sahip, yönetici, üye, görüntüleyici veya misafir. Erişimi veren, eşleştirilmiş bir cihaz değil, üyeliktir."],
-["Depo yetkisi", "Bir üyenin bir çalışma alanındaki tek bir depoya erişimi: yok, okuma, inceleme veya yazma. Sahipler ve yöneticiler yazma erişimine sahiptir; diğer üyeler yok ile başlar, bu yüzden üyelik, kod barındırıcının onlara göstermeyeceği kodu asla açmaz."],
-["Kullanıcı adı", "Sunucuda kendiniz için seçtiğiniz ve @ ile anmalar için kullanılan ad. GitHub’daki ya da başka bir sağlayıcıdaki oturum açma adınız değildir."],
-["Bağlı hesaplar", "GitHub, GitLab, Bitbucket, Linear, Google Takvim ve Slack’e yaptığınız kendi oturum açmalarınız; Ayarlar → Siz → Profil altında. Bunlar bir çalışma alanına değil, size aittir."],
-["Forge", "Bir kod barındırıcısı — GitHub, GitLab veya Bitbucket Cloud. Her deponun bir özelliği, origin uzak deposundan okunur; bir çalışma alanı üçünde de depo barındırabilir."],
-["Depo", "Tek bir çalışma alanına kaydedilmiş bir Git checkout’u. Origin uzak deposu desteklenen bir forge’u göstermelidir; aynı checkout’u ikinci bir çalışma alanına kaydetmek, ikinci ve bağımsız bir depo oluşturur."],
-["Yalıtılmış worktree", "Bir alanın üzerinde çalıştığı, kendi dalındaki depo kopyası. Ajanlar ve siz kopyayı düzenlersiniz; kaynak checkout hiçbir zaman değiştirilmez."],
-["Kod grafiği", "Bir deponun sembollerinin ve bunların nasıl bağlandığının dizini; kod araması, etki sorguları ve bir pull request’in dosyalarını inceleme için gruplamakta kullanılır."],
-["Commit kimliği", "Control Center üzerinden yapılan commit’lerin hangi adla yazıldığı. Sizin başlattığınız iş sizin adınızla commit edilir ve bir imza anahtarı ayarladıysanız imzalanır; bir zamanlama gibi kimsenin istemediği iş ise Control Center botunun adıyla commit edilir."],
-["Commit imzalama anahtarı", "Sunucunun Ayarlar → Siz → Commit’ler altında oluşturup sakladığı kendi SSH imzalama anahtarınız. Yalnızca commit’lerinizi imzalar; genel yarısını kod barındırıcı hesabınıza eklersiniz."],
-["Alan", "İnsanların ve ajanların tek bir konu üzerinde birlikte çalıştığı yer; konuşmalarının paylaştığı yalıtılmış worktree’lerle birlikte."],
-["Kenar çubuğu klasörü", "Kenar çubuğunda alanları gruplayan bir çalışma alanı klasörü. Paylaşılana kadar özeldir; verdiği rol (görüntüleyici, düzenleyici, sahip) içine kaydedilen alanlara aktarılır."],
-["Konuşma", "Bir alandaki, kendi geçmişi ve moduyla birlikte tek bir ileti akışı. Bir alanda birkaç konuşma olabilir ve hiçbiri ana konuşma değildir."],
-["Thread", "Aynı alandaki başka bir konuşmanın tek bir iletisine sabitlenmiş, yeni bir ajan bağlamıyla başlayan konuşma. Thread’ler iç içe geçmez."],
-["Mod", "Bir konuşmadaki ajanın nasıl çalıştığı: Agent, Plan veya Orchestrate; konuşma başına ayarlanır. İnceleme ajanları salt okunur bir inceleme modunda çalışır."],
-["Belge", "Çalışma alanının Belgeleri içinde, alt sayfaları, geçmişi ve canlı düzenlemesi olan bir Markdown sayfası. Paylaşılana kadar oluşturanına özeldir; ajanlar yalnızca kendileriyle paylaşılan belgeleri görür."],
-["Tuval", "Çizim, şekiller, oklar ve metin için bir beyaz tahta belgesi; diğer belgeler gibi paylaşılır."],
-["Takip et, yönlendir ve devral", "Takip, başka bir kişinin görünümünü siz başka yere gezinene kadar gösterir. Yönlendir, çalışan bir ajanı konuşmadan yeniden yönlendirir. Devral, ajanı bir tur sınırında duraklatır; böylece worktree’sini düzenleyebilirsiniz, ardından geri devredersiniz."],
-["Ajan", "Bir çalışma alanındaki, adı, talimatları, becerileri, bir adaptörü ve bir modeli olan bir yapay zekâ işçisi."],
-["Adaptör", "Bir ajanın turlarını yürüten çalıştırıcı: model sağlayıcılarıyla doğrudan konuşan Control Center (built-in) veya Claude Code. Anthropic, OpenAI ya da Cursor gibi sağlayıcılar yerleşik adaptöre bağlanır."],
-["Hesap havuzu", "Bir sağlayıcı ya da bir Claude Code çalıştırması için arasında dönüşümlü kullanılan iki veya daha fazla hesap: sabitlenmiş, round robin veya aynı anda yalnızca biri. Kotası dolan bir hesap, sıfırlanana kadar atlanır."],
-["Beceri", "Bir ajanın ihtiyaç duyduğunda yüklediği, yeniden kullanılabilir talimat paketi. GitHub’dan kurulan bir beceri bir commit’e sabitlenir ve her kurulum önce bir taramadan geçer."],
-["Ekip", "Bir liderle birlikte kalıcı bir ajan grubu. Bir ekibe atanan bir bilet, liderine gider."],
-["Çalıştırma", "Bir ajanın istemden sonuna kadar tek bir yürütmesi; kendi günlüğü, maliyeti ve dökümüyle birlikte."],
-["Uyandırma", "Bir nedeni ve adına hareket edilen kişiyle birlikte, bir ajanın çalıştırmasını başlatmak ya da sürdürmek için kalıcı bir istek. Sunucunun birisi yazmadan başlattığı her çalıştırma bir uyandırma olarak başlar; uyandırmalar yeniden başlatmadan sonra da kalır."],
-["Zamanlama", "Bir ajanı bir zamanda, bir aralıkta, bir cron ile ya da ajanın kendi temposunda uyandıran; bitişi, çalıştırma sınırı ve maliyet sınırı olan bir kural. /loop, /schedule veya Ayarlar → Çalışma alanı → Zamanlamalar ile oluşturulur."],
-["İzleme", "Bir şey olduğunda bir ajanı uyandıran kural: bir pull request’in kontrolleri biter, bir inceleme alır ya da birleştirilir, bir ortam görevi çıkar, bir bilet sonuçlanır ya da bir pipeline çalıştırması biter."],
-["Hedef", "Bir ajanın her çalıştırmada üzerinde durduğu; kontroller ve salt okunur bir inceleme işin bittiğini doğrulayana ya da bir kişi kapatana kadar sürdürdüğü iş. /goal ile başlatılır."],
-["Soru", "Bir ajanın bir eş ajana sorduğu soru; iletilmeden önce kaydedilir ve alanın Sorular bölümünde listelenir. Soran ajan, yanıtla ya da neden yanıt olmadığıyla bir kez uyandırılır."],
-["İyileştirme önerisi", "Doğrulanmış bir hedeften sonra ya da /refine üzerine bir incelemenin önerdiği; bellekte, bir politikada, bir ajan notunda ya da bir skill’de yapılacak değişiklik. Bir kişi kabul edene kadar hiçbir şey değişmez."],
-["Bellek", "Bir çalışma alanının öğrendikleri: kaynaklarıyla birlikte gerçekler ve ajanların izlediği politikalar. Ajanlar bunda arama yapar; siz bunu Ayarlar → Çalışma alanı → Bellek altında gözden geçirirsiniz."],
-["Plan Studio", "Bir planın düzenleyicisi: adımları bir grafik olarak, maliyet, süre ve risk tahminleriyle; hiçbir şey çalışmadan önce düzenlenip onaylanır."],
-["Orkestrasyon", "Bir ajanın bilet ve roller planına böldüğü büyük bir istek. Bir kişi planı onayladığında bir pipeline olarak çalışır."],
-["Pipeline", "Bir kez tanımlanan ve elle, bir tetikleyiciyle ya da bir zamanlamayla başlatılan adımlardan (ajan çalıştırmaları, betikler, koşullar) oluşan bir iş akışı. Her başlatma bir çalıştırmadır."],
-["Eylem sınıfı", "Bir araç çağrısının etkisinin türü; örneğin bir dosyayı silmek, göndermek, bir pull request açmak ya da ana makinede çalıştırmak. Korumalar, her sınıf için ona izin verilip verilmeyeceğine, önce sorulup sorulmayacağına ya da reddedilip reddedilmeyeceğine karar verir."],
-["Kalıcı onay", "Bir onay kartında 8 saat için Onayla dediğinizde geriye kalan şey: aynı dar eylem (bir dal, klasör, ana makine, komut veya araç) süresi dolana kadar sorulmadan izinlidir. Bunu Ayarlar → Çalışma alanı → Ajan izinleri altında geri alırsınız."],
-["Özerklik kadranı", "Alan başına ve ajan başına bir ayar: Yalnızca öner, Onayla ile uygula ya da Serbestçe uygula. Bu, o alandaki o ajan için korumaları ayarlar."],
-["Sandbox", "Bir ajanın komutlarının etrafındaki işletim sistemi düzeyindeki sınır: macOS’ta Seatbelt, Linux ve WSL2’de bubblewrap. Sunucunun hiçbiri olmadığında yalnızca sunucu sahibinin çalıştırmaları başlar."],
-["Ajan çalıştırma ağ geçidi", "Bir ajanın GitHub gönderimlerinin ve kendi depolarına yaptığı getirmelerin geçtiği sunucu uç noktası. Her gönderimi korumalarınıza göre denetler ve ajanın hiçbir zaman tutmadığı bir belirteçle gönderir."],
-["Rig", "Bir ajanın canlı olarak yönettiği, sizin izleyebileceğiniz ya da devralabileceğiniz tek kullanımlık bir makine: bir tarayıcı, bir Linux masaüstü, bir Android emülatörü, bir iOS Simulator’ı veya kapalı bir terminal."],
-["Enclosure", "VM destekli bir rig’in sınırı: kendi çekirdeği, atılabilir bir diski ve varsayılan olarak reddeden bir ağ. Mobil rig’ler tek kullanımlıktır ama ana makinenin ağını kullanır."],
-["Ortam", "Bir çalışma alanının, bir alanın worktree’si için başlatabileceği bir yığın tanımı (servisler, süreçler, görevler ve araçlar); ana makinede ya da bir rig’de. Ayarlar → Çalışma alanı → Ortamlar altında tanımlanır."],
-["Kod modu", "Çalıştırmanın diğer araçlarını çağıran bir JavaScript betiği çalıştıran repl aracı. Sunucu betik çalıştırabildiğinde her çalıştırmada bulunur; Ayarlar → Çalışma alanı → Kod modu sınırları belirler."],
-["Doğrudan araç", "Bir çalıştırmanın adıyla çağırdığı, şemasıyla birlikte her istekte bulunan araç: dosya ve kabuk araçları, ask_user, task, todo_write, search_memory, send_message ve modun kendi fiilleri."],
-["Yalnızca betik aracı", "Doğrudan kümenin dışında olan ve bir çalıştırmanın yalnızca bir betikten eriştiği araç; bu yüzden açıklaması modele asla ulaşmaz. Sunucu çalıştırmanın betiklerini çalıştıramadığında, bunun yerine ilk kullanımda yüklenir."],
-["İç içe çağrı", "Bir betiğin yaptığı bir araç çağrısı. Doğrudan bir çağrıyla aynı mod filtresinden, korumalardan ve onaylardan geçer."],
-["Kod modu runner’ı", "cc_codemode, kendini kilitledikten sonra tek bir betiği çalıştıran, sunucuyla birlikte paketlenmiş program. Bu program olmadan sunucu başlamaz."],
-["Kod çalıştırması", "Tek bir betiğin kaydı: kaynağı, çıktısı, sınırları ve yaptığı her araç çağrısı; Gözlemlenebilirlik → Kod çalıştırmaları altında listelenir."],
-["Gelen kutusu", "Çalışma alanının giriş sayfası: pull request’ler inceleme aşamalarına göre, bir de sizi bekleyen diğer her şey."],
-["İnceleme alanı", "Bir pull request’in yapay zekâ incelemesinin arkasındaki, pull request’in head’inde checkout edilmiş tek alan. Her inceleyici bulgularını oraya kaydeder."],
-["Bulgu", "Bir AI incelemecisinin kaydettiği tek bir sorun (bir inceleme düğümü olarak saklanır); bir tür, bir önem derecesi, bir dosya ve satır, bir güven ve isteğe bağlı bir düzeltme ile. Karar metinden değil bulgulardan hesaplanır."],
-["Önem derecesi", "Bir bulgunun ne kadar önemli olduğu: Critical, Major, Minor, Trivial veya Info. Araçlar bunu P0 (Critical) ile P3 (Trivial ve Info) arasında bir öncelik olarak alır."],
-["Uzlaşmaya hazır", "Başka bir inceleyicinin doğruladığı bir bulgu. Bir ajan kendi bulgusunu doğrulayamaz."],
-["İnceleme düzeyi", "Bir incelemenin ne kadar kapsamlı çalıştığı: hafif (tek inceleyici), dengeli (varsayılan) veya kapsamlı (her inceleyici, hiçbir bulgu düşürülmez). Hiçbir bulguyu asla silmez."],
-["İnceleme ekseni", "Bir incelemenin bir puanlama şeridi: doğruluk, güvenlik, test boşluğu, performans, görsel ya da API sözleşmesi. Başarısız olan kapılı bir eksen, yalnızca kararı daha ciddi hale getirebilir."],
-["Karar", "İncelemenin sonucu: Ship, Hold veya Block. %70 veya daha yüksek güvenle tutulan bir kritik bulgu Block sonucunu verir; diğer her kritik veya majör bulgu Hold sonucunu verir."],
-["Bilet", "Yerel olan ya da Linear, GitHub Issues, Jira Cloud veya ClickUp ile eşitlenen bir iş birimi; hiyerarşisi, bağlantıları ve bir kişi, bir ajan ya da bir ekip olabilen bir atanan kişiyle birlikte."],
-["Proje", "Kendi genel bakışı ve ilerlemesiyle, biletlerden oluşan yerel bir grup. Bir bilet sağlayıcısına eşitlenmez."],
-["Toplantı", "Makinenizde yazıya dökülen, konuşmacıları birbirinden ayrılmış ve notların, eylem maddelerinin ve kararların özetini içeren bir kayıt."],
-["Ses profili", "Bir çalışma alanındaki kayıtlar boyunca bir konuşmacıyı tanıyan, kaydedilmiş bir ses."],
-["Takvim etkinliği", "Bağlı bir Google Takvim’den eşitlenen bir kayıt. Bir toplantı bir kayıttır; bir etkinlik ise ait olabileceği randevudur."],
-["cc_server", "Verileri sahiplenen ve ajanları, pipeline’ları ve diğer her şeyi çalıştıran başsız sunucu. Masaüstü, web ve telefon uygulamaları yalnızca sunucunun sunduğunu görüntüler."],
-["Masaüstü uygulaması", "macOS, Windows ve Linux için uygulama. Kendi sunucusunu çalıştırır ya da başka bir yerdeki bir sunucuya bağlanır."],
-["Telefon uygulaması", "Sunucunuza bir QR kodla eşlenen telefon istemcisi. Sunucuya doğrudan ya da uçtan uca mühürlü bir röle üzerinden ulaşır; masaüstü uygulamasına göre daha az şey yapabilir."],
-["Röle", "Eşlenmiş bir cihazın trafiğini, sunucuya doğrudan ulaşamadığında taşıyan aracı. Yalnızca mühürlü çerçeveleri iletir ve bunları okuyamaz."],
-["Filo çalışanı", "cc_worker; bir sunucudan iş alıp çalıştıran bir makine. Kendine ait hiçbir veri tutmaz."],
-["Control Center Connect", "Kendi uygulamalarını kaydetmeyen sunucular için sağlayıcı oturum açmalarını (GitHub, Google, Linear, Slack) yürüten isteğe bağlı bir hizmet: Control Center tarafından barındırılır, kendiniz barındırırsınız ya da kapalıdır. Depo içeriklerini asla görmez."],
-["Oturum açma hattı", "Bir sağlayıcının tarayıcıdaki tek bir oturum açması: github, google, linear, linear_app ya da slack. Seçilen uygulama ya da Connect üzerinde çalışır ve asla diğerine geri dönmez."],
-["Kurulum kimliği", "Bir sunucunun tek bir Connect’e karşı kimliği; Connect sunucuları kimliğine göre izin listesine alır. Sunucunun kurulum anahtarını döndürmek kimliği değiştirir ve herkesin Connect oturumunu kapatır."],
-["Eval paketi", "Bir çalışma alanının ajan davranışına ilişkin testi: bir istem, hedef ajan ve mod ile değerlendiriciler. Her çalışma alanıyla birlikte beş başlangıç paketi gelir; Gözlemlenebilirlik → Kalite bunları listeler."],
+["Çalışma alanı", "Ajanları, depoları, alanları, belgeleri, biletleri, belleği ve pipeline’ları kendi veritabanında tutan yalıtılmış bir proje alanı. Uygulama içi adresler /workspaces/<id> ile başlar."],
+["Sunucu sahibi", "Sunucuyu ilk kuran kişi. Yalnızca o çalışma alanı oluşturur ve sandbox dışındaki ana makine yürütmesini onaylar ya da çalıştırır (çalışma alanı yöneticisinden farklıdır)."],
+["Çalışma alanı rolü", "Bir üyenin bir çalışma alanındaki yetki kademesi: sahip, yönetici, üye, görüntüleyici veya misafir."],
+["Depo yetkisi", "Bir çalışma alanı içinde depo bazında erişim: yok, okuma, inceleme veya yazma. Koda yine de kullanıcının kendi forge oturumunda okuma erişimi gerekir."],
+["Kullanıcı adı", "Sunucudaki takma adınız; @ ile anmalar için kullanılır (GitHub veya başka bir sağlayıcıdaki oturum açma adınızdan ayrıdır)."],
+["Bağlı hesaplar", "GitHub, GitLab, Bitbucket, Linear, Google Takvim ve Slack’teki kişisel oturum açmalarınız; Ayarlar → Siz → Profil altında."],
+["Forge", "Bir kod barındırıcı: GitHub, GitLab veya Bitbucket Cloud. Her depo için forge, origin uzak deposundan algılanır."],
+["Depo", "Bir çalışma alanına kaydedilmiş bir Git checkout’u. Aynı klasörü iki çalışma alanına kaydetmek iki bağımsız depo oluşturur."],
+["Yalıtılmış worktree", "Bir alana ait olan, bir deponun ayrı kopyası ve dalı. Yerel checkout’unuz hiçbir zaman değiştirilmez."],
+["Kod grafiği", "Kod arama, etki sorguları ve PR inceleme gruplarını oluşturmak için kullanılan bir sembol ve çağrı kenarı dizini."],
+["Commit kimliği", "Sizin başlattığınız işte commit’ler sizin adınıza yapılır (yapılandırıldıysa imzalanır); gözetimsiz otomasyon ise Control Center botunun adına commit eder."],
+["Commit imzalama anahtarı", "GitHub veya GitLab’de commit’lerinizi imzalamak için Ayarlar → Siz → Commit’ler altında sunucuda üretilen ve saklanan bir SSH imzalama anahtarı."],
+["Alan", "İnsanların ve ajanların tek bir konu üzerinde birlikte çalıştığı bir oda; konuşmaları arasında yalıtılmış depo kopyalarını paylaşır."],
+["Kenar çubuğu klasörü", "Kenar çubuğunda alanları gruplayan bir çalışma alanı klasörü. Paylaşılana kadar özeldir; klasör rolleri içine kaydedilen alanlara aktarılır."],
+["Konuşma", "Bir alan içinde, kendi geçmişi ve moduyla tek bir ileti akışı."],
+["Thread", "Başka bir konuşmadaki tek bir iletiye sabitlenmiş, iç içe geçmeyen ve taze bir ajan bağlamıyla başlayan konuşma."],
+["Mod", "Konuşma başına davranış: Ajan (yazılabilir), Plan (salt okunur), Orkestre et (salt okunur) veya sistemin ayarladığı İncele (salt okunur)."],
+["Belge", "Alt sayfaları, geçmişi ve canlı düzenlemesi olan bir Markdown sayfası. İnsanlarla, ajanlarla veya çalışma alanıyla paylaşılana kadar özeldir."],
+["Tuval", "Şekiller, oklar, çizimler, medya gömmeleri ve metin için bir beyaz tahta belgesi; diğer belgeler gibi paylaşılır."],
+["Takip et, yönlendir ve devral", "Takip, bir takım arkadaşının ekranını yansıtır. Yönlendir, çalışan bir ajan için yönlendirme sıraya koyar. Devral, çalıştırmaları duraklatır; böylece worktree’yi güvenle düzenleyebilirsiniz."],
+["Ajan", "Bir çalışma alanı içinde; adı, talimatları, becerileri, adaptörü ve modeli olan bir yapay zekâ işçisi."],
+["Adaptör", "Bir ajanı çalıştıran çalıştırıcı: Control Center (built-in) veya Claude Code."],
+["Hesap havuzu", "Bir sağlayıcı ya da Claude Code için birden çok oturum açma; sabitlenmiş, round robin veya aynı anda yalnızca biri olarak dönüşümlü kullanılır."],
+["Beceri", "GitHub’dan kurulduğunda (ya da bir deponun beceriler klasöründen yüklendiğinde) taranan ve bir commit’e sabitlenen, yeniden kullanılabilir talimat paketi."],
+["Ekip", "Bir lideri olan, adlandırılmış bir ajan grubu. Ekibe atanan biletler liderini uyandırır."],
+["Çalıştırma", "Bir ajanın istemden sonuna kadar tek bir yürütmesi; kendi dökümü, günlüğü ve maliyetiyle birlikte."],
+["Uyandırma", "Bir zamanda ya da olayda bir ajan çalıştırmasını başlatmak veya sürdürmek için kalıcı bir veritabanı isteği; sunucu yeniden başlatılsa da kalır."],
+["Zamanlama", "Bir ajanı bir aralıkla, cron ile, bir zamanda ya da kendi kendine ayarlanan gecikmeyle uyandıran; çalıştırma ve maliyet üst sınırları olan kural."],
+["İzleme", "Bir PR kontrolü, incelemesi veya birleştirmesi, ortam görevi, bilet ya da pipeline çalıştırması güncellendiğinde bir ajanı uyandıran kural."],
+["Hedef", "Kontroller ve salt okunur bir inceleme işi doğrulayana ya da bir kişi kapatana kadar, çalıştırmalar boyunca bir ajanın üzerinde durduğu iş."],
+["Soru", "Genel → Sorular altında izlenen bir eş ajan sorusu; sorduğu ajanı sonuçla bir kez uyandırır."],
+["İyileştirme önerisi", "Doğrulanmış bir hedefin ya da /refine komutunun ardından üretilen; bellek, politika, ajan notu veya beceri düzenlemesi önerisi. İnsan kabulü gerektirir."],
+["Bellek", "Çalışma alanına özgü bilgi: aranabilir olgular, her zaman enjekte edilen etkin politikalar ve özel ajan karalama alanları."],
+["Plan Studio", "Planları ve oynatma kılavuzlarını incelemek, tahmin etmek, karşılaştırmak, düzenlemek ve onaylamak için görsel grafik düzenleyicisi."],
+["Orkestrasyon", "Roller, alt biletler ve bir sentez adımına bölünmüş büyük bir hedef. Onaylandığında deterministik olarak bir pipeline’a dönüştürülür."],
+["Pipeline", "Ajan çalıştırmalarından, betiklerden, yönlendiricilerden ve onaylardan oluşan; elle ya da otomatik tetiklenen, yeniden kullanılabilir bir DAG iş akışı."],
+["Eylem sınıfı", "Koruma kurallarının izin verdiği, önce onay istediği veya reddettiği, 18 kapalı etki kategorisinden biri (ör. gitPush veya fileDelete)."],
+["Kalıcı onay", "Bir onay kartında 8 saatliğine onayla tıklandığında oluşturulan, geçici ve dar kapsamlı bir alan kuralı. Reddet kararını asla geçersiz kılmaz."],
+["Özerklik kadranı", "Her (alan, ajan) çifti için bir ayar: Varsayılan, Yalnızca öner, Onayla hareket et veya Serbest hareket et."],
+["Sandbox", "Ajan komutlarının etrafındaki işletim sistemi düzeyinde sınır (macOS’ta Seatbelt, Linux ve WSL2’de bubblewrap). Bir sandbox yoksa yalnızca sunucu sahibinin çalıştırmaları başlar."],
+["Ajan çalıştırma ağ geçidi", "Ajanların Git getirmelerini ve GitHub gönderimlerini aracılık eden, korumaları sunucunun tuttuğu belirteçlerle denetleyen sunucu uç noktası."],
+["Rig", "Bir ajanın canlı olarak yönettiği tek kullanımlık bir makine (tarayıcı, Linux masaüstü, Android, iOS Simulator veya terminal VM)."],
+["Enclosure", "Sanal makine destekli bir rig’in yalıtılmış sınırı: kendi çekirdeği, atılabilir diski ve varsayılan olarak reddeden ağı."],
+["Ortam", "Alan başına çalışan yığının (compose, CLI, process, task veya masaüstü uygulaması) çalışma alanı tanımı; ana makinede ya da bir rig’de."],
+["Kod modu", "Diğer araçları çağırmak ve ajanın yalnızca ihtiyaç duyduğu sonucu döndürmek için kilitli bir JavaScript betiği çalıştıran repl aracı."],
+["Doğrudan araç", "Tam şeması her istekte bulunan çekirdek araç (dosya ve kabuk araçları, ask_user, task, todo_write, search_memory, send_message, mod fiilleri)."],
+["Yalnızca betik aracı", "Kod modu kullanılabilir olduğunda yalnızca bir repl betiğinin içinden çağrılan araç (aksi halde ilk kullanımda yüklenir)."],
+["İç içe çağrı", "Bir repl betiği içinde yapılan araç çağrısı; doğrudan bir çağrıyla aynı mod filtresinden, korumalardan ve onay istemlerinden geçer."],
+["Kod modu runner’ı", "cc_codemode; repl betiklerini işletim sistemi kilidi içinde çalıştıran, birlikte gelen süreç."],
+["Kod çalıştırması", "Gözlemlenebilirlik → Kod çalıştırmaları altında, tek bir repl betiği için kaydedilen denetim kaydı."],
+["Gelen kutusu", "Bekleyen onayları, senkronizasyon sorunlarını, hedefleri ve dikkat isteyen pull request’leri gruplayan çalışma alanı başlangıç görünümü."],
+["İnceleme alanı", "Bir PR’ın yapay zekâ incelemesinin arkasındaki, PR’ın head commit’inde checkout edilmiş yalıtılmış alan."],
+["Bulgu", "Bir yapay zekâ inceleyicisinin (inceleme düğümü olarak) kaydettiği; tür, önem derecesi, konum, güven ve isteğe bağlı düzeltme içeren yapılandırılmış bir sorun."],
+["Önem derecesi", "Bulgu ağırlığı: Kritik (P0), Büyük (P1), Küçük (P2), Önemsiz (P3) veya Bilgi (P3)."],
+["Uzlaşmaya hazır", "Bir eş inceleyici tarafından doğrulanmış bulgu (ajanlar kendi bulgularını doğrulayamaz)."],
+["İnceleme düzeyi", "Yapay zekâ incelemesinin kapsamı: hafif, dengeli (varsayılan) veya kapsamlı. Bulguları asla silmez."],
+["İnceleme ekseni", "Yapay zekâ incelemesinde bir puanlama şeridi: doğruluk, güvenlik, test boşluğu, performans, görsel veya API sözleşmesi."],
+["Karar", "Yapay zekâ incelemesinin sonucu: Ship, Hold veya Block."],
+["Bilet", "İzlenen bir iş birimi (yerel veya Linear ile eşitlenen); hiyerarşisi, ilişkileri ve atanan kişisiyle."],
+["Proje", "Yalnızca yerel, tamamlanma ilerleme çubuğu olan bir bilet grubu."],
+["Toplantı", "Yerel olarak yazıya dökülmüş bir görüşme kaydı; konuşmacı etiketleri, notlar, eylem maddeleri ve kararlarla birlikte."],
+["Ses profili", "Bir çalışma alanındaki toplantılar boyunca bir konuşmacıyı tanıyan, kaydedilmiş bir ses izi."],
+["Takvim etkinliği", "Google Takvim’den eşitlenen bir randevu (bir toplantı kaydıyla bağlanabilir)."],
+["cc_server", "Tüm veritabanlarını, kimlik bilgilerini ve ajan yürütmesini sahiplenen başsız sunucu."],
+["Masaüstü uygulaması", "Yerel macOS, Windows ve Linux istemcisi. cc_server’ı yerel olarak barındırabilir ya da uzaktan bağlanabilir."],
+["Telefon uygulaması", "Mobil onaylar, sohbet, biletler ve PR’lar için eşlenmiş Remote web uygulaması (terminal, düzenleyici veya rig yok)."],
+["Röle", "Eşlenmiş telefon ile sunucu arasındaki, düz metni okumadan uçtan uca şifreli trafiği ileten yedek aracı."],
+["Filo çalışanı", "cc_worker; cc_server’dan iş kiralayan, durumsuz bir yürütücü."],
+["Control Center Connect", "Kaynak kodunu açığa çıkarmadan sağlayıcı oturum açmalarını (GitHub, Google, Linear, Slack) işleyen isteğe bağlı bir OAuth vekili."],
+["Oturum açma hattı", "Tek bir sağlayıcının tarayıcı oturum açma akışı: github, google, linear, linear_app veya slack."],
+["Kurulum kimliği", "Bir sunucunun, kurulum anahtarından türetilen Connect’e karşı kimliği."],
+["Eval paketi", "Bir istem, mod, isteğe bağlı fixture ve değerlendiricilerle tanımlanmış bir çalışma alanı ajan testi tanımı."],
 ];
 
 <StructuredData
@@ -103,169 +103,168 @@ export const glossaryTerms = [
 
 ## Çalışma alanları ve kişiler
 
-**Çalışma alanı**: Üst düzey kiracı: ajanları, depoları, alanları, belgeleri, biletleri, belleği ve pipeline’ları kendi veritabanında yaşar; dolayısıyla bir çalışma alanındaki hiçbir şey diğerinden görünmez. Uygulama içindeki her adres `/workspaces/<id>` ile başlar. Bkz. [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/).
+**Çalışma alanı**: Ajanları, depoları, alanları, belgeleri, biletleri, belleği ve pipeline’ları kendi veritabanında tutan yalıtılmış bir proje alanı. Uygulama içi adresler `/workspaces/<id>` ile başlar. Bkz. [Çalışma alanları ve çok kişili kullanım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/).
 
-**Sunucu sahibi**: Sunucuyu kuran kişi. Çalışma alanlarını yalnızca o oluşturur ve sunucunun kendi makinesinde bir sandbox dışında yalnızca o bir şey çalıştırabilir; çalışma alanı yöneticisi sunucu sahibi değildir. Bkz. [Sunucu sahibi](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi).
+**Sunucu sahibi**: Sunucuyu ilk kuran kişi. Yalnızca o çalışma alanı oluşturur ve sandbox dışındaki ana makine yürütmesini onaylar ya da çalıştırır (çalışma alanı yöneticisinden farklıdır). Bkz. [İzinler, roller ve SSO](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi).
 
-**Çalışma alanı rolü**: Bir çalışma alanında bir üyenin yapabileceklerini belirleyen rol: `owner`, `admin`, `member`, `viewer` ya da `guest`. Erişimi veren, eşlenmiş bir cihaz değil üyeliktir. Bkz. [Üyeleri yönetme](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/).
+**Çalışma alanı rolü**: Bir üyenin bir çalışma alanındaki yetki kademesi: `owner`, `admin`, `member`, `viewer` veya `guest`. Bkz. [Üyeler ve çalışma alanı erişimi](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/).
 
-**Depo yetkisi**: Bir üyenin bir çalışma alanındaki tek bir depoya erişimi: yok, okuma, inceleme ya da yazma. Sahipler ve yöneticiler yazma yetkisine sahiptir; diğer üyeler yok ile başlar, dolayısıyla üyelik, forge’un onlara göstermeyeceği kodu asla açmaz. Bkz. [Yetkilendirme](/tr-TR/kilavuz/kavramlar/yetkilendirme/).
+**Depo yetkisi**: Bir çalışma alanı içinde depo bazında erişim: `none`, `read`, `review` veya `write`. Koda yine de kullanıcının kendi forge oturumunda okuma erişimi gerekir. Bkz. [İzinler, roller ve SSO](/tr-TR/kilavuz/kavramlar/yetkilendirme/).
 
-**Kullanıcı adı**: Sunucuda kendiniz için seçtiğiniz ve @ anmaları için kullanılan ad. GitHub’daki ya da başka bir sağlayıcıdaki oturum açma adınız değildir.
+**Kullanıcı adı**: Sunucudaki takma adınız; `@` anmalarında kullanılır (GitHub veya başka bir sağlayıcıdaki oturum açma adınızdan ayrıdır).
 
-**Bağlı hesaplar**: GitHub, GitLab, Bitbucket, Linear, Google Takvim ve Slack’teki kendi oturum açmalarınız; **Ayarlar → Siz → Profil** altında. Bunlar bir çalışma alanına değil, size aittir. Bkz. [Bir kod barındırıcıyı bağlama](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/).
+**Bağlı hesaplar**: GitHub, GitLab, Bitbucket, Linear, Google Takvim ve Slack’teki kişisel oturum açmalarınız; **Ayarlar → Siz → Profil** altında. Bkz. [GitHub, GitLab ve Bitbucket](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/).
 
 ## Depolar ve kod
 
-**Forge**: Bir kod barındırıcı: GitHub, GitLab ya da Bitbucket Cloud. Her deponun forge’u `origin` uzak sunucusundan okunur ve bir çalışma alanı üçünün de depolarını barındırabilir. Bkz. [Bir kod barındırıcıyı bağlama](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/).
+**Forge**: Bir kod barındırıcı: GitHub, GitLab veya Bitbucket Cloud. Her deponun forge’u `origin` uzak deposundan algılanır. Bkz. [GitHub, GitLab ve Bitbucket](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/).
 
-**Depo**: Bir çalışma alanında kayıtlı bir Git kontrolü. Deponun `origin` uzak sunucusu desteklenen bir forge’u göstermelidir; aynı kontrolü ikinci bir çalışma alanına kaydetmek ikinci, bağımsız bir depo oluşturur. Bkz. [Depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/).
+**Depo**: Bir çalışma alanında kayıtlı bir Git kontrolü. Aynı klasörü iki çalışma alanına kaydetmek iki bağımsız depo oluşturur. Bkz. [Depo ekleme ve kod arama](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/).
 
-**Yalıtılmış çalışma ağacı**: Bir alanın üzerinde çalıştığı, kendi dalındaki depo kopyası. Ajanlar ve siz kopyayı düzenlersiniz; kaynak kontrol asla değişmez. Bkz. [Alanlar](/tr-TR/kilavuz/nasil-yapilir/alanlar/).
+**Yalıtılmış worktree**: Bir alana ait olan, bir deponun ayrı kopyası ve dalı. Yerel checkout’unuz hiçbir zaman değiştirilmez. Bkz. [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/).
 
-**Kod grafiği**: Bir deponun sembollerinin ve bunların nasıl bağlandığının dizini; kod arama, etki sorguları ve bir pull request’in dosyalarını inceleme için gruplamakta kullanılır. Bkz. [Kod zekâsı](/tr-TR/kilavuz/kavramlar/kod-zekasi/).
+**Kod grafiği**: Kod arama, etki sorguları ve PR inceleme gruplarını oluşturmak için kullanılan bir sembol ve çağrı kenarı dizini. Bkz. [Bellek ve kod zekâsı](/tr-TR/kilavuz/kavramlar/bellek-ve-bilgi/).
 
-**Commit kimliği**: Control Center üzerinden yapılan commit’lerin adına yazılan kimlik. Sizin başlattığınız iş sizin adınızla commit edilir; bir zamanlama gibi kimsenin istemediği iş Control Center botunun adıyla commit edilir. Bkz. [GitHub entegrasyonu](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/).
+**Commit kimliği**: Sizin başlattığınız işte commit’ler sizin adınıza yapılır (yapılandırıldıysa imzalanır); gözetimsiz otomasyon ise Control Center botunun adına commit eder. Bkz. [GitHub, GitLab ve Bitbucket](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/#commit-katkısı-ve-doğrulanmış-imzalama).
 
-**Commit imzalama anahtarı**: Sizin kendi SSH imzalama anahtarınız; sunucu tarafından **Ayarlar → Siz → Commit’ler** altında oluşturulur ve saklanır. Yalnızca commit’lerinizi imzalar; genel yarısını forge hesabınıza eklersiniz. Bkz. [GitHub entegrasyonu](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/).
+**Commit imzalama anahtarı**: GitHub veya GitLab’de commit’lerinizi imzalamak için **Ayarlar → Siz → Commit’ler** altında sunucuda üretilen ve saklanan bir SSH imzalama anahtarı.
 
-## Alanlar, sohbetler ve belgeler
+## Alanlar, konuşmalar ve belgeler
 
-**Alan**: İnsanların ve ajanların tek bir konu üzerinde birlikte çalıştığı, sohbetlerinin paylaştığı yalıtılmış worktree’lerle birlikte yer. Bkz. [Alanlar](/tr-TR/kilavuz/nasil-yapilir/alanlar/).
+**Alan**: İnsanların ve ajanların tek bir konu üzerinde birlikte çalıştığı, konuşmaları arasında yalıtılmış depo kopyalarını paylaşan bir oda. Bkz. [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/).
 
-**Kenar çubuğu klasörü**: Alanları kenar çubuğunda gruplayan bir çalışma alanı klasörü. Paylaşılana kadar özeldir; verdiği rol (görüntüleyici, düzenleyici ya da sahip) içine kaydedilen alanlara da iner. Bkz. [Alanları klasörlerde düzenleme](/tr-TR/kilavuz/nasil-yapilir/alanlar/#alanları-klasörlerde-düzenleyin).
+**Kenar çubuğu klasörü**: Kenar çubuğunda alanları gruplayan bir çalışma alanı klasörü. Paylaşılana kadar özeldir; klasör rolleri içine kaydedilen alanlara aktarılır.
 
-**Sohbet**: Bir alandaki, kendi geçmişi ve moduyla birlikte tek bir mesaj akışı. Bir alan birkaç sohbet barındırabilir ve hiçbiri ana sohbet değildir. Bkz. [Bir ajanla sohbet etme](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/).
+**Konuşma**: Bir alan içinde, kendi geçmişi ve moduyla tek bir ileti akışı.
 
-**Thread**: Aynı alandaki başka bir sohbetin tek bir iletisine sabitlenmiş, taze bir ajan bağlamıyla başlayan sohbet. Thread’ler iç içe geçmez. Bkz. [Alanlar](/tr-TR/kilavuz/nasil-yapilir/alanlar/).
+**Thread**: Başka bir konuşmadaki tek bir iletiye sabitlenmiş, iç içe geçmeyen ve taze bir ajan bağlamıyla başlayan konuşma.
 
-**Mod**: Bir sohbetteki ajanın nasıl çalıştığı: **Ajan**, **Plan** ya da **Orkestre et**; her sohbet için ayrı ayarlanır. İnceleyici ajanlar salt okunur bir inceleme modunda çalışır. Bkz. [Modlar](/tr-TR/kilavuz/kavramlar/modlar/).
+**Mod**: Konuşma başına davranış: **Ajan** (yazılabilir), **Plan** (salt okunur), **Orkestre et** (salt okunur) veya sistemin ayarladığı **İncele** (salt okunur). Bkz. [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/#konuşma-modları).
 
-**Belge**: Çalışma alanının **Belgeler** bölümünde, alt sayfaları, geçmişi ve canlı düzenlemesi olan bir Markdown sayfası. Paylaşılana kadar yalnızca oluşturanına görünür; ajanlar yalnızca kendileriyle paylaşılan belgeleri görür. Bkz. [Belgeler](/tr-TR/kilavuz/nasil-yapilir/belgeler/).
+**Belge**: Alt sayfaları, geçmişi ve canlı düzenlemesi olan bir Markdown sayfası. İnsanlarla, ajanlarla veya çalışma alanıyla paylaşılana kadar özeldir. Bkz. [Belgeler ve tuvaller](/tr-TR/kilavuz/nasil-yapilir/belgeler/).
 
-**Tuval**: Çizim, şekiller, oklar ve metin için bir beyaz tahta belgesi; diğer belgeler gibi paylaşılır. Bkz. [Belgeler](/tr-TR/kilavuz/nasil-yapilir/belgeler/).
+**Tuval**: Şekiller, oklar, çizimler, medya gömmeleri ve metin için bir beyaz tahta belgesi; diğer belgeler gibi paylaşılır.
 
-**Takip, yönlendirme ve devralma**: Takip, siz başka yere gidene kadar başka bir kişinin görünümünü gösterir. Yönlendirme, çalışan bir ajanı sohbetten yeniden yönlendirir. Devralma, ajanı bir tur sınırında duraklatır; böylece worktree’sini düzenleyebilirsiniz, ardından geri verirsiniz. Bkz. [Çok kişili kullanım](/tr-TR/kilavuz/kavramlar/cok-oyunculu/).
+**Takip et, yönlendir ve devral**: Takip, bir takım arkadaşının ekranını yansıtır. Yönlendir, çalışan bir ajan için yönlendirme sıraya koyar. Devral, çalıştırmaları duraklatır; böylece worktree’yi güvenle düzenleyebilirsiniz. Bkz. [Çalışma alanları ve çok kişili kullanım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/).
 
 ## Ajanlar ve çalıştırmalar
 
-**Ajan**: Bir çalışma alanındaki, adı, talimatları, becerileri, bir adaptörü ve bir modeli olan yapay zekâ işçisi. Bkz. [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/).
+**Ajan**: Bir çalışma alanı içinde; adı, talimatları, becerileri, adaptörü ve modeli olan bir yapay zekâ işçisi. Bkz. [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/).
 
-**Adaptör**: Bir ajanın turlarını yürüten çalıştırıcı: model sağlayıcılarıyla doğrudan konuşan **Control Center (built-in)** ya da **Claude Code**. Anthropic, OpenAI ya da Cursor gibi sağlayıcılar yerleşik adaptöre takılır. Bkz. [Adaptörleri ve modelleri yönetme](/tr-TR/kilavuz/nasil-yapilir/adaptorler/).
+**Adaptör**: Bir ajanı çalıştıran çalıştırıcı: **Control Center (built-in)** veya **Claude Code**. Bkz. [Model sağlayıcıları ve adaptörler](/tr-TR/kilavuz/nasil-yapilir/adaptorler/).
 
-**Hesap havuzu**: Bir sağlayıcı ya da Claude Code için, çalıştırmaların arasında döndüğü iki ya da daha fazla hesap: sabitlenmiş, sırayla ya da tek tek. Kotası biten bir hesap, sıfırlanana kadar atlanır. Bkz. [Birden çok hesap arasında döndürme](/tr-TR/kilavuz/nasil-yapilir/adaptorler/#birden-çok-hesapta-döndürme).
+**Hesap havuzu**: Bir sağlayıcı ya da Claude Code için birden çok oturum açma; sabitlenmiş, round robin veya aynı anda yalnızca biri olarak dönüşümlü kullanılır.
 
-**Beceri**: Bir ajanın gerektiğinde yüklediği, yeniden kullanılabilir talimat paketi. GitHub’dan kurulan bir beceri bir commit’e sabitlenir ve her kurulum önce bir taramadan geçer. Bkz. [Becerileri kurma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme/).
+**Beceri**: GitHub’dan kurulduğunda (ya da bir deponun beceriler klasöründen yüklendiğinde) taranan ve bir commit’e sabitlenen, yeniden kullanılabilir talimat paketi. Bkz. [Beceriler ve çalışma alanı belleği](/tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme/).
 
-**Ekip**: Bir lideri olan kalıcı bir ajan grubu. Bir ekibe atanan bir bilet liderine gider. Bkz. [Ekip kurma](/tr-TR/kilavuz/nasil-yapilir/ajan-ekibi-kurma/).
+**Ekip**: Bir lideri olan, adlandırılmış bir ajan grubu. Ekibe atanan biletler liderini uyandırır. Bkz. [Ajanları oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/#bir-ajan-ekibi-oluşturun).
 
-**Çalıştır**: Bir ajanın istemden sonuna kadar tek bir yürütmesi; kendi günlüğü, maliyeti ve dökümüyle birlikte. Bkz. [Ajan gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/).
+**Çalıştırma**: Bir ajanın istemden sonuna kadar tek bir yürütmesi; kendi dökümü, günlüğü ve maliyetiyle birlikte.
 
-**Uyandırma**: Bir ajanın çalıştırmasını başlatmak ya da sürdürmek için, bir neden ve adına hareket edilen kişiyle birlikte dayanıklı bir istek. Birisi yazmadan sunucunun başlattığı her çalıştırma bir uyandırma olarak başlar ve uyandırmalar yeniden başlatmadan sonra da kalır. Bkz. [Zamanlamalar ve uyandırmalar](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/).
+**Uyandırma**: Bir zamanda ya da olayda bir ajan çalıştırmasını başlatmak veya sürdürmek için kalıcı bir veritabanı isteği; sunucu yeniden başlatılsa da kalır. Bkz. [Zamanlamalar ve olay uyandırmaları](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/).
 
-**Zamanlama**: Bir ajanı bir zamanda, bir aralıkta, bir cron ile ya da ajanın kendi temposunda uyandıran; bitişi, çalıştırma sınırı ve maliyet sınırı olan bir kural. `/loop`, `/schedule` ya da **Ayarlar → Çalışma alanı → Zamanlamalar** ile oluşturulur. Bkz. [Zamanlamalar ve uyandırmalar](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/).
+**Zamanlama**: Bir ajanı bir aralıkla, cron ile, bir zamanda ya da kendi kendine ayarlanan gecikmeyle uyandıran, çalıştırma ve maliyet üst sınırları olan kural.
 
-**İzleme**: Bir şey olduğunda bir ajanı uyandıran kural: bir pull request’in kontrolleri biter, bir inceleme alır ya da birleştirilir, bir ortam görevi çıkar, bir bilet sonuçlanır ya da bir pipeline çalıştırması biter. Bkz. [Zamanlamalar ve uyandırmalar](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/).
+**İzleme**: Bir PR kontrolü, incelemesi veya birleştirmesi, ortam görevi, bilet ya da pipeline çalıştırması güncellendiğinde bir ajanı uyandıran kural.
 
-**Hedef**: Kontroller ve salt okunur bir inceleme işi tamamlandığını doğrulayana ya da bir kişi kapatana kadar, bir ajanın çalıştırma boyunca üzerinde çalıştığı iş. `/goal` ile başlatılır. Bkz. [Bir hedefi sürdürme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/).
+**Hedef**: Kontroller ve salt okunur bir inceleme işi doğrulayana ya da bir kişi kapatana kadar, çalıştırmalar boyunca bir ajanın üzerinde durduğu iş. Bkz. [Uzun süreli hedefler](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/).
 
-**Soru**: Bir ajanın bir eş ajana sorduğu soru; iletilmeden önce kaydedilir ve alanda **Sorular** altında listelenir. Soran ajan, yanıtla ya da neden yanıt olmadığıyla bir kez uyandırılır. Bkz. [Ajanların birlikte çalışması](/tr-TR/kilavuz/nasil-yapilir/birlikte-calisan-ajanlar/).
+**Soru**: **Genel → Sorular** altında izlenen bir eş ajan sorusu; sorduğu ajanı sonuçla bir kez uyandırır.
 
-**İyileştirme önerisi**: Doğrulanmış bir hedeften sonra ya da `/refine` üzerine bir incelemenin önerdiği; bellekte, bir politikada, bir ajan notunda ya da bir skill’de yapılacak değişiklik. Bir kişi kabul edene kadar hiçbir şeyi değiştirmez; bir skill değişikliği önce değerlendirilir. Bkz. [Bellek ve bilgi](/tr-TR/kilavuz/kavramlar/bellek-ve-bilgi/).
+**İyileştirme önerisi**: Doğrulanmış bir hedefin ya da `/refine` komutunun ardından üretilen; bellek, politika, ajan notu veya beceri düzenlemesi önerisi. İnsan kabulü gerektirir.
 
-**Bellek**: Bir çalışma alanının öğrendikleri: kaynaklarıyla birlikte olgular ve ajanların izlediği politikalar. Ajanlar onu arar; siz onu **Ayarlar → Çalışma alanı → Bellek** altında gözden geçirirsiniz. Bkz. [Belleği yönetme](/tr-TR/kilavuz/nasil-yapilir/bellegi-yonetme/).
+**Bellek**: Çalışma alanına özgü bilgi: aranabilir olgular, her zaman enjekte edilen etkin politikalar ve özel ajan karalama alanları. Bkz. [Bellek ve kod zekâsı](/tr-TR/kilavuz/kavramlar/bellek-ve-bilgi/).
 
-**Plan Studio**: Bir planın düzenleyicisi: adımları bir grafik olarak, maliyet, süre ve risk tahminleriyle birlikte gösterir. Hiçbir şey çalışmadan önce düzenlenir ve onaylanır. Bkz. [Plan Studio](/tr-TR/kilavuz/nasil-yapilir/plan-studio/).
+**Plan Studio**: Planları ve oynatma kılavuzlarını incelemek, tahmin etmek, karşılaştırmak, düzenlemek ve onaylamak için görsel grafik düzenleyicisi. Bkz. [Plan modu ve Plan Studio](/tr-TR/kilavuz/nasil-yapilir/plan-studio/).
 
-**Orkestrasyon**: Bir ajanın bir plan ve rol listesine böldüğü büyük bir istek. Bir kişi planı onayladığında bir pipeline olarak çalışır. Bkz. [Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/).
+**Orkestrasyon**: Roller, alt biletler ve bir sentez adımına bölünmüş büyük bir hedef. Onaylandığında deterministik olarak bir pipeline’a dönüştürülür.
 
-**Pipeline**: Adımlardan (ajan çalıştırmaları, betikler, koşullar) oluşan, bir kez tanımlanan ve elle, bir tetikleyicide ya da bir zamanlamada başlatılan bir iş akışı. Her başlatma bir çalıştırmadır. Bkz. [Pipeline’lar](/tr-TR/kilavuz/kavramlar/pipelinelar/).
+**Pipeline**: Ajan çalıştırmalarından, betiklerden, yönlendiricilerden ve onaylardan oluşan; elle ya da otomatik tetiklenen, yeniden kullanılabilir bir DAG iş akışı. Bkz. [Biletler, pipeline’lar ve orkestrasyon](/tr-TR/kilavuz/kavramlar/biletler/).
 
 ## Güvenlik ve makineler
 
-**Eylem sınıfı**: Bir araç çağrısının etkisinin türü: bir dosyayı silmek, göndermek, bir pull request açmak ya da ana makinede çalıştırmak gibi. Korumalar sınıf başına izin vermeye, önce sormaya ya da reddetmeye karar verir. Bkz. [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/).
+**Eylem sınıfı**: Koruma kurallarının izin verdiği, önce onay istediği veya reddettiği, 18 kapalı etki kategorisinden biri (ör. `gitPush` veya `fileDelete`). Bkz. [Sandbox’lar ve korumalar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/).
 
-**Süreli onay**: Bir onay kartındaki **8 saatliğine onayla** düğmesinin bıraktığı şey: aynı dar eylem (bir dal, klasör, ana makine, komut ya da araç) süresi dolana kadar sormadan izin verilir. **Ayarlar → Çalışma alanı → Ajan izinleri** altından iptal edersiniz. Bkz. [Korumaları yapılandırma](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/).
+**Kalıcı onay**: **8 saatliğine onayla** düğmesine onay kartında tıklandığında oluşturulan, geçici ve dar kapsamlı bir alan kuralı. Hiçbir zaman **Reddet**’i geçersiz kılmaz.
 
-**Özerklik düğmesi**: Alan başına, ajan başına bir ayar: **Yalnızca öner**, **Onayla hareket et** ya da **Serbest hareket et**. O alanda o ajan için korumaları ayarlar. Bkz. [Alanlar](/tr-TR/kilavuz/nasil-yapilir/alanlar/).
+**Özerklik kadranı**: Her (alan, ajan) çifti için bir ayar: **Varsayılan**, **Yalnızca öner**, **Onayla hareket et** veya **Serbest hareket et**.
 
-**Sandbox**: Bir ajanın komutlarının etrafındaki işletim sistemi düzeyinde sınırlama: macOS’ta Seatbelt, Linux ve WSL2’de bubblewrap. Sunucunun bir sandbox’ı olmadığı yerde yalnızca sunucu sahibinin çalıştırmaları başlar. Bkz. [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/).
+**Sandbox**: Ajan komutlarının etrafındaki işletim sistemi düzeyinde sınır (macOS’ta Seatbelt, Linux ve WSL2’de bubblewrap). Bir sandbox yoksa yalnızca sunucu sahibinin çalıştırmaları başlar.
 
-**Ajan çalıştırma geçidi**: Bir ajanın GitHub gönderimlerinin ve kendi depolarına getirmelerinin geçtiği sunucu uç noktası. Her göndermeyi korumalarınıza göre denetler ve ajanın hiçbir zaman tutmadığı bir belirteçle gönderir. Bkz. [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/).
+**Ajan çalıştırma ağ geçidi**: Ajanların Git getirmelerini ve GitHub gönderimlerini aracılık eden, korumaları sunucunun tuttuğu belirteçlerle denetleyen sunucu uç noktası.
 
-**Rig**: Bir ajanın canlı olarak sürdüğü, sizin izleyebileceğiniz ya da devralabileceğiniz tek kullanımlık bir makine: bir tarayıcı, bir Linux masaüstü, bir Android emülatörü, bir iOS Simulator ya da kapalı bir terminal. Bkz. [Rig’ler ve kapalı alanlar](/tr-TR/kilavuz/kavramlar/rigler/).
+**Rig**: Bir ajanın canlı olarak yönettiği tek kullanımlık bir makine (tarayıcı, Linux masaüstü, Android, iOS Simulator veya terminal VM). Bkz. [Rig’ler (tek kullanımlık makineler)](/tr-TR/kilavuz/kavramlar/rigler/).
 
-**Kapalı alan**: Sanal makine destekli bir rig’in sınırı: kendi çekirdeği, atılabilir bir diski ve varsayılan olarak reddeden bir ağ. Mobil rig’ler tek kullanımlıktır ama ana makinenin ağını kullanır. Bkz. [Rig’ler ve kapalı alanlar](/tr-TR/kilavuz/kavramlar/rigler/).
+**Enclosure**: Sanal makine destekli bir rig’in yalıtılmış sınırı: kendi çekirdeği, atılabilir diski ve varsayılan olarak reddeden ağı.
 
-**Ortam**: Bir çalışma alanının, bir alanın worktree’si için başlatabileceği bir yığının tanımı (hizmetler, süreçler, görevler ve araçlar); ana makinede ya da bir rig’de. **Ayarlar → Çalışma alanı → Ortamlar** altında tanımlanır. Bkz. [Ortam başvurusu](/tr-TR/kilavuz/referans/ortamlar/).
+**Ortam**: Bir çalışma alanının, alan başına çalışan yığın tanımı (compose, CLI, process, task veya masaüstü uygulaması); ana makinede ya da bir rig’de. Bkz. [Ortamlar ve rig’ler başvurusu](/tr-TR/kilavuz/referans/ortamlar/).
 
 ## Kod modu
 
-**Kod modu**: Bir çalıştırmanın diğer araçlarını çağıran ve yalnızca ajanın ihtiyaç duyduğunu döndüren bir JavaScript betiği çalıştıran `repl` aracı. Sunucu betik çalıştırabildiğinde her çalıştırmada bulunur; **Ayarlar → Çalışma alanı → Kod modu** sınırları belirler. Bkz. [Kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/).
+**Kod modu**: Diğer araçları çağırmak ve ajanın yalnızca ihtiyaç duyduğu sonucu döndürmek için kilitli bir JavaScript betiği çalıştıran `repl` aracı. Bkz. [Araç bağlamı ve kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/).
 
-**Doğrudan araç**: Her istekte şemasıyla birlikte bir çalıştırmanın adıyla çağırdığı araç: dosya ve kabuk araçları, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` ve modun kendi fiilleri. Bkz. [Kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/).
+**Doğrudan araç**: Tam şeması her istekte bulunan çekirdek araç (dosya ve kabuk araçları, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, mod fiilleri).
 
-**Yalnızca betik aracı**: Doğrudan kümenin dışında, bir çalıştırmanın yalnızca bir betikten ulaştığı araç; bu yüzden açıklaması modele hiç ulaşmaz. Sunucu çalıştırmanın betiklerini çalıştıramadığında bunun yerine ilk kullanımda yüklenir. Bkz. [Kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/).
+**Yalnızca betik aracı**: Kod modu kullanılabilir olduğunda yalnızca bir `repl` betiğinin içinden çağrılan bir araç (aksi halde ilk kullanımda yüklenir).
 
-**İç içe çağrı**: Bir betiğin yaptığı araç çağrısı. Doğrudan bir çağrıyla aynı mod filtresinden, korumalardan ve onaylardan geçer. Bkz. [Kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/).
+**İç içe çağrı**: Bir `repl` betiği içinde yapılan bir araç çağrısı; doğrudan bir çağrıyla aynı mod filtresinden, korumalardan ve onay istemlerinden geçer.
 
-**Kod modu runner’ı**: `cc_codemode`; kendini kilitledikten sonra tek bir betiği çalıştıran, sunucuyla birlikte paketlenen program. Bu program olmadan sunucu başlamaz. Bkz. [Kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/).
+**Kod modu runner’ı**: `cc_codemode`; `repl` betiklerini işletim sistemi kilidi içinde çalıştıran, birlikte gelen süreç.
 
-**Kod çalıştırması**: Tek bir betiğin kaydı: kaynağı, çıktısı, sınırları ve yaptığı her araç çağrısı; **Gözlemlenebilirlik → Kod çalıştırmaları** altında listelenir. Bkz. [Gözlemlenebilirlik](/tr-TR/kilavuz/nasil-yapilir/gozlemlenebilirlik/).
+**Kod çalıştırması**: **Gözlemlenebilirlik → Kod çalıştırmaları** altında, tek bir `repl` betiği için kaydedilen denetim kaydı.
 
 ## Pull request’ler ve inceleme
 
-**Gelen kutusu**: Çalışma alanının giriş sayfası: pull request’ler incelemedeki durumlarına göre, bir de sizi bekleyen her şey. Bkz. [Gelen kutusunu ayıklama](/tr-TR/kilavuz/nasil-yapilir/gelen-kutusu-triyaji/).
+**Gelen kutusu**: Bekleyen onayları, senkronizasyon sorunlarını, hedefleri ve dikkat isteyen pull request’leri gruplayan çalışma alanı başlangıç görünümü. Bkz. [Gelen kutusu, bildirimler ve haber akışı](/tr-TR/kilavuz/nasil-yapilir/gelen-kutusu-triyaji/).
 
-**İnceleme alanı**: Bir pull request’in yapay zekâ incelemesinin arkasındaki tek alan; pull request’in head’inde açılmış. Her inceleyici bulgularını orada kaydeder. Bkz. [Yapay zekâ incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/#pr-başına-tek-inceleme-alanı).
+**İnceleme alanı**: Bir PR’ın yapay zekâ incelemesinin arkasındaki, PR’ın head commit’inde checkout edilmiş yalıtılmış alan. Bkz. [Yapay zekâ pull request incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/).
 
-**Bulgu**: Bir yapay zekâ inceleyicisinin kaydettiği tek bir sorun (bir inceleme düğümü olarak saklanır); bir tür, bir önem derecesi, bir dosya ve satır, bir güven düzeyi ve isteğe bağlı bir düzeltme ile. Karar, nesre değil bulgulardan hesaplanır. Bkz. [Yapay zekâ incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/#i̇nceleme-düğümleri-bulgular-düz-metin-değil-veri).
+**Bulgu**: Bir yapay zekâ inceleyicisinin (inceleme düğümü olarak) kaydettiği; tür, önem derecesi, konum, güven ve isteğe bağlı düzeltme içeren yapılandırılmış bir sorun.
 
-**Önem derecesi**: Bir bulgunun ne kadar önemli olduğu: **Kritik**, **Büyük**, **Küçük**, **Önemsiz** ya da **Bilgi**. Araçlar bunu `P0` (Kritik) ile `P3` (Önemsiz ve Bilgi) arasında bir öncelik olarak alır. Bkz. [Yapay zekâ incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/#karar).
+**Önem derecesi**: Bulgu ağırlığı: **Kritik** (`P0`), **Büyük** (`P1`), **Küçük** (`P2`), **Önemsiz** (`P3`) veya **Bilgi** (`P3`).
 
-**Konsensüse hazır**: Başka bir inceleyicinin doğruladığı bir bulgu. Bir ajan kendi bulgusunu doğrulayamaz. Bkz. [Yapay zekâ incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/#akran-uzlaşması).
+**Uzlaşmaya hazır**: Bir eş inceleyici tarafından doğrulanmış bir bulgu (ajanlar kendi bulgularını doğrulayamaz).
 
-**İnceleme düzeyi**: Bir incelemenin ne kadar kapsamlı çalıştığı: `light` (tek inceleyici), `balanced` (varsayılan) ya da `thorough` (her inceleyici, hiçbir şey düşürülmeden). Hiçbir zaman bir bulguyu silmez. Bkz. [Yapay zekâ incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/#i̇nceleme-düzeyleri).
+**İnceleme düzeyi**: Yapay zekâ incelemesinin kapsamı: `light`, `balanced` (varsayılan) veya `thorough`. Bulguları asla silmez.
 
-**İnceleme ekseni**: Bir incelemenin bir puanlama şeridi: doğruluk, güvenlik, test boşluğu, performans, görsel ya da API sözleşmesi. Başarısız bir kapılı eksen, kararı yalnızca daha ağır hale getirebilir. Bkz. [Yapay zekâ incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/#i̇nceleme-eksenleri-ve-kapılar).
+**İnceleme ekseni**: Yapay zekâ incelemesinde bir puanlama şeridi: doğruluk, güvenlik, test boşluğu, performans, görsel veya API sözleşmesi.
 
-**Karar**: İncelemenin sonucu: **Ship**, **Hold** ya da **Block**. %70 ya da daha fazla güvenle tutulan bir kritik bulgu engeller; başka herhangi bir kritik ya da büyük bulgu bekletir. Bkz. [Yapay zekâ incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/#karar).
+**Karar**: Yapay zekâ incelemesinin sonucu: **Ship**, **Hold** veya **Block**.
 
 ## Biletler, toplantılar ve takvim
 
-**Bilet**: Yerel ya da Linear, GitHub Issues, Jira Cloud ya da ClickUp ile eşitlenen bir iş birimi; hiyerarşisi, bağlantıları ve bir atanan kişisi olan (bir kişi, bir ajan ya da bir ekip olabilir). Bkz. [Biletler](/tr-TR/kilavuz/kavramlar/biletler/).
+**Bilet**: İzlenen bir iş birimi (yerel ya da Linear ile eşitlenen); hiyerarşisi, ilişkileri ve bir atanan kişisi olan. Bkz. [Biletler ve projeler](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/).
 
-**Proje**: Kendi genel görünümü ve ilerlemesi olan, yerel bir bilet grubu. Bir ticketing sağlayıcısına eşitlenmez. Bkz. [Projeler](/tr-TR/kilavuz/nasil-yapilir/projeler/).
+**Proje**: Yalnızca yerel, tamamlanma ilerleme çubuğu olan bir bilet grubu.
 
-**Toplantı**: Makinenizde yazıya dökülen, konuşmacıları birbirinden ayrılmış ve notların, eylem maddelerinin ve kararların özetini içeren bir kayıt. Bkz. [Toplantılar](/tr-TR/kilavuz/kavramlar/toplantilar/).
+**Toplantı**: Konuşmacı etiketleriyle yerelde yazıya dökülmüş, kaydedilmiş bir görüşme; notları, eylem maddelerini ve kararları içerir. Bkz. [Toplantı ve takvim](/tr-TR/kilavuz/kavramlar/toplantilar/).
 
-**Ses profili**: Bir çalışma alanındaki kayıtlar boyunca bir konuşmacıyı tanıyan, kaydedilmiş bir ses. Bkz. [Toplantılar](/tr-TR/kilavuz/kavramlar/toplantilar/).
+**Ses profili**: Bir çalışma alanındaki toplantılar boyunca bir konuşmacıyı tanıyan, kaydedilmiş bir ses izi.
 
-**Takvim etkinliği**: Bağlı bir Google Takvim’den eşitlenen bir kayıt. Bir toplantı bir kayıttır; bir etkinlik ise ait olabileceği randevudur. Bkz. [Takvim](/tr-TR/kilavuz/kavramlar/takvim/).
+**Takvim etkinliği**: Google Takvim'den eşitlenen bir randevu (bir toplantı kaydına bağlanabilir).
 
 ## İstemciler ve dağıtım
 
-**cc_server**: Verileri sahiplenen ve ajanları, pipeline’ları ve diğer her şeyi çalıştıran başsız sunucu. Masaüstü, web ve telefon uygulamaları yalnızca sunucunun sunduğunu görüntüler. Bkz. [Mimari](/tr-TR/kilavuz/kavramlar/mimari/).
+**cc_server**: Tüm veritabanlarına, kimlik bilgilerine ve ajan yürütmesine sahip olan arayüzsüz sunucu. Bkz. [Mimari ve dağıtım](/tr-TR/kilavuz/kavramlar/mimari/).
 
-**Masaüstü uygulaması**: macOS, Windows ve Linux için uygulama. Kendi sunucusunu çalıştırır ya da başka bir yerdeki bir sunucuya bağlanır. Bkz. [Masaüstü uygulaması](/tr-TR/kilavuz/nasil-yapilir/masaustu-uygulamasi/).
+**Masaüstü uygulaması**: Yerel macOS, Windows ve Linux istemcisi. `cc_server`'ı yerelde barındırabilir veya uzaktan bağlanabilir.
 
-**Telefon uygulaması**: Sunucunuza bir QR kodla eşlenen telefon istemcisi. Sunucuya doğrudan ya da uçtan uca mühürlü bir röle üzerinden ulaşır; masaüstü uygulamasına göre daha az şey yapabilir. Bkz. [Telefonunuzu kullanma](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/).
+**Telefon uygulaması**: Mobil onaylar, sohbet, biletler ve PR'lar için eşleştirilmiş Remote web uygulaması (terminal, editör veya rig yok). Bkz. [Telefon uygulaması ve cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/).
 
-**Röle**: Eşlenmiş bir cihazın trafiğini, sunucuya doğrudan ulaşamadığında taşıyan aracı. Yalnızca mühürlü çerçeveleri iletir ve bunları okuyamaz. Bkz. [Uzaktan kontrol](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/).
+**Röle**: Eşleştirilmiş telefon ile sunucu arasında, düz metni okumadan uçtan uca şifrelenmiş trafiği ileten yedek aracı.
 
-**Filo çalışanı**: `cc_worker`; bir sunucudan iş alıp çalıştıran bir makine. Kendine ait hiçbir veri tutmaz. Bkz. [Bir filo çalışanı çalıştırma](/tr-TR/kilavuz/nasil-yapilir/filo-workeri-calistirma/).
+**Filo çalışanı**: `cc_worker`, `cc_server`'dan iş kiralayan durumsuz bir yürütücü.
 
-**Control Center Connect**: Kendi uygulamalarını kaydetmeyen sunucular için sağlayıcı oturum açmalarını (GitHub, Google, Linear, Slack) yürüten isteğe bağlı bir hizmet: Control Center tarafından barındırılır, kendiniz barındırırsınız ya da kapalıdır. Depo içeriklerini asla görmez. Bkz. [Control Center Connect](/tr-TR/kilavuz/referans/connect/).
+**Control Center Connect**: Sağlayıcı oturum açmalarını (GitHub, Google, Linear, Slack) depo kodunu açığa çıkarmadan yöneten isteğe bağlı bir OAuth proxy'si. Bkz. [Control Center Connect başvurusu](/tr-TR/kilavuz/referans/connect/).
 
-**Oturum açma hattı**: Bir sağlayıcının tarayıcıdaki tek bir oturum açması: `github`, `google`, `linear`, `linear_app` ya da `slack`. Kendi uygulamanızda ya da Connect üzerinde, hangisi seçildiyse orada çalışır ve asla diğerine geri dönmez. Bkz. [Control Center Connect](/tr-TR/kilavuz/referans/connect/).
+**Oturum açma hattı**: Tek bir sağlayıcının tarayıcı oturum açma akışı: `github`, `google`, `linear`, `linear_app` veya `slack`.
 
-**Kurulum kimliği**: Bir sunucunun tek bir Connect’e karşı kimliği; Connect sunucuları bu kimliğe göre izin listesine alır. Sunucunun kurulum anahtarını döndürmek kimliği değiştirir ve herkesin Connect oturumunu kapatır. Bkz. [Control Center Connect](/tr-TR/kilavuz/referans/connect/).
+**Kurulum kimliği**: Bir sunucunun Connect karşısındaki kimliği; kurulum anahtarından türetilir.
 
-**Eval paketi**: Bir çalışma alanının ajan davranışına ilişkin testi: bir istem, hedef ajan ve mod ile değerlendiriciler. Her çalışma alanıyla birlikte beş başlangıç paketi gelir; **Gözlemlenebilirlik → Kalite** bunları listeler. Bkz. [Değerlendirmeler ve kalite](/tr-TR/kilavuz/kavramlar/evaller-ve-kalite/).
+**Eval paketi**: Bir çalışma alanı ajanı için test tanımı; istem, mod, isteğe bağlı fixture ve değerlendiriciler içerir. Bkz. [Değerlendirmeler ve kalite](/tr-TR/kilavuz/kavramlar/evaller-ve-kalite/).
 
 ## Ayrıca bakınız
 
-- [Rota haritası](/tr-TR/kilavuz/referans/rota-haritasi/)
-- [Mimari](/tr-TR/kilavuz/kavramlar/mimari/)
-- [Çalışma alanları](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)
-- [Alan olayları](/tr-TR/kilavuz/referans/alan-olaylari/)
+- [Eğik çizgi komutları, kısayollar ve rotalar](/tr-TR/kilavuz/referans/slash-komutlari/)
+- [Mimari ve dağıtım](/tr-TR/kilavuz/kavramlar/mimari/)
+- [Çalışma alanları ve çok kullanıcılı çalışma](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)

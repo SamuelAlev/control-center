@@ -1,79 +1,48 @@
 ---
 title: Az első pipeline felépítése
-description: Hozzon létre egy pipeline-t, adjon neki egy teret és egy ügynök-lépést, majd indítson egy futtatást.
+description: Hozzon létre egy egyszerű, kétlépéses pipeline-t, mentse el, majd indítsa el kézzel.
 slug: hu-HU/kezikonyv/oktatoanyagok/elso-pipeline
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Mit fog felépíteni
+import { Steps } from '@astrojs/starlight/components';
 
-Az oktatóanyag végére a következőkkel rendelkezik:
+**Amit elkészít:** egy mentett munkafolyamat, amely beszélgetést nyit a tárolóján, és ügynökös kódminőség-ellenőrzést futtat, valahányszor elindítja.
 
-- Egy mentett pipeline, amely beszélgetést nyit az egyik tárolóján, és ügynököt indít bele
-- Egy befejezett futtatás, amelyben az ügynök munkája lépésenként látható
+**Előfeltételek:** elvégezte a [Az első ügynök indítása](/hu-HU/kezikonyv/oktatoanyagok/elso-ugynok/) oktatóanyagot, van konfigurált ügynöke és regisztrált tárolója.
 
-Előfeltétel: a [Az első ügynök elindítása](/hu-HU/kezikonyv/oktatoanyagok/elso-ugynok/) oktatóanyag elvégzése, így már rendelkezik egy ügynökkel, adapterrel és modellel, valamint a munkaterülethez csatolt tárolóval.
+<Steps>
 
-## 1. lépés: Pipeline létrehozása
+1. **Pipeline létrehozása**
 
-1. Nyissa meg a **Beállítások → Munkaterület → Pipeline-ok** pontot
-2. Kattintson az **Új pipeline** gombra
-3. Nyomja meg az **Átnevezés** gombot (a cím melletti ceruza) és nevezze el `code_quality_check`-nek
+   Lépjen a **Beállítások → Munkaterület → Pipeline-ok** menüpontra, kattintson az **Új pipeline** gombra, kattintson a ceruzára (**Átnevezés**), és nevezze el `code_quality_check` névre.
 
-**Ellenőrzési pont.** A vásznon egy **Kézi futtatás** indító látható. Ez már engedélyezve van, így a pipeline kézzel is elindítható.
+   A vászon már engedélyezett **Kézi futtatás** indítóval kezdődik.
 
-## 2. lépés: Beszélgetés megnyitása
+2. **Nyitott beszélgetés lépés hozzáadása**
 
-Az ügynök-lépések olyan térben dolgoznak, amelyet a futtatás először megnyit.
+   Húzza a **Nyitott beszélgetés** elemet a **Csomópontkönyvtárból** a vászonra, és kösse a **Kézi futtatás** kimeneti portját hozzá. Jelölje ki a csomópontot, válassza ki a tárolóját a **Klónozandó tárolók** alatt, majd az **Ág (alapértelmezett)** mezőbe írja be az alapértelmezett ágat (például `main`).
 
-1. Húzza az **Open conversation** elemet a **Csomópontkönyvtár** panelről a vászonra
-2. Húzzon a **Kézi futtatás** jobb szélén lévő kimeneti portjától az új csomópontra
-3. Válassza ki az **Open conversation** csomópontot, majd a **Klónozandó tárolók** alatt válassza ki a tárolóját, a **Ág (alapértelmezett)** mezőbe pedig írja be az alapértelmezett ágat, például `main`-t.
+3. **Egyéni prompt lépés hozzáadása**
 
-**Ellenőrzési pont.** Vezeték fut a **Kézi futtatás** és az **Open conversation** között.
+   Húzza az **Egyéni prompt** elemet a vászonra, és kösse hozzá a **Nyitott beszélgetés** elemet. Jelölje ki a csomópontot, és állítsa be:
+   - **Ügynök:** az előző oktatóanyagban létrehozott ügynöke
+   - **Prompt-sablon:** `Review the code in this repository for quality issues. List what you find.`
 
-## 3. lépés: Ügynök-lépés hozzáadása
+4. **Mentés**
 
-1. Húzza a **Custom prompt** elemet a vászonra
-2. Húzzon az **Open conversation** kimeneti portjától rá
-3. Válassza ki a **Custom prompt** elemet, és állítsa be a következőt:
-   - **Ügynök**: az előző oktatóanyagban létrehozott ügynök
-   - **Prompt sablon**: „Vizsgálja át ennek a tárolónak a kódját minőségi problémák szempontjából. Sorolja fel, amit talál.”
+   Kattintson a fejlécben a **Mentés** gombra. A **Mentetlen módosítások** felirat eltűnik.
 
-**Ellenőrzési pont.** A csomópont **Tér** mezőjében ez áll: **Open conversation nyitotta meg**.
+5. **Futtatás és figyelés**
 
-## 4. lépés: Mentés
+   Kattintson az oldalsávon a **Pipeline-ok** elemre, kattintson a **Pipeline futtatása** gombra, válassza ki a `code_quality_check` elemet, majd az űrlapon kattintson a **Pipeline futtatása** gombra.
 
-Nyomja meg a **Mentés** gombot a szerkesztő fejlécében.
+   Kattintson a futtatási gráf **Egyéni prompt** lépésére, hogy élőben kövesse az **Ügynöktevékenység** részt, a befejezés után pedig elolvashassa a végső **Kimenet** tartalmát.
 
-**Ellenőrzési pont.** A **Mentetlen módosítások** felirat eltűnik.
-
-## 5. lépés: Futtassa le
-
-1. Kattintson az oldalsáv **Pipeline-ok** elemére
-2. Nyomja meg a **Pipeline futtatása** gombot a fejlécben
-3. Válassza a `code_quality_check` elemet a bal oldali sávban
-4. Nyomja meg a **Pipeline futtatása** gombot az űrlapon — a pipeline nem deklarál bemenetet, így nincs mit kitölteni
-
-**Ellenőrzési pont.** Egy felugró értesítés igazolja, hogy a futtatás elindult, és a Control Center megnyitja a futtatás részletező oldalát.
-
-## 6. lépés: Az ügynök figyelése
-
-Kattintson a gráfon a **Custom prompt** lépésre a lépéspaneljének megnyitásához:
-
-- **Ügynöktevékenység** az ügynök futtatását mutatja, élő átirattal arról, mit olvas és ír
-- **Kimenet** tartalmazza, amit a befejezés után benyújtott
-
-**Ellenőrzési pont.** Minden lépés befejezettként jelenik meg, a kimenetük pedig az ügynök átnézését tartalmazza.
+</Steps>
 
 ## Összefoglaló
 
-Létrehozott egy pipeline-t, adott neki egy teret a tárolóján, hozzáadott egy ügynök-lépést, elmentette, elindított egy futtatást, és figyelte, ahogy az ügynök dolgozik.
+Egy ismételhető munkafolyamatot épített, mentett és futtatott. A nagyobb pipeline-ok elágazásokat, párhuzamos lépéseket, ciklusokat és emberi jóváhagyási kapukat adnak hozzá, mindezt ugyanazzal a lépés-és-összekötés mintával.
 
-A pipeline-ok ennél jóval nagyobbak is lehetnek — feltételes routerek, párhuzamos ágak, join-csomópontok, for-each szétosztás, emberi jóváhagyási kapuk —, de a szerkezet soha nem változik: lépések egy DAG-ban, állapotot adva tovább.
-
-**Következő:** [Slack összekötése a munkaterülettel](/hu-HU/kezikonyv/oktatoanyagok/elso-csevegohid/), az oktatóanyag-sorozat utolsó része.
-
-- [Pipeline-eseményindítók beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/) ahhoz, hogy eseményekből vagy ütemezésből indítson pipeline-okat
-- [Pipeline-ok és automatizálás](/hu-HU/kezikonyv/fogalmak/pipeline-ok/) a mögötte lévő modellhez
-- [Pipeline-lépésfajták](/hu-HU/kezikonyv/referencia/pipeline-lepesek/) minden lépéstípushoz
+**Következő:** nézze meg a [Útmutatók](/hu-HU/kezikonyv/gyakorlati-utmutatok/) részt a mindennapi feladatokhoz, vagy a [Pipeline-ok és triggerek](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/) részt, ha a pipeline-okat ütemezések és események alapján szeretné automatikusan futtatni.

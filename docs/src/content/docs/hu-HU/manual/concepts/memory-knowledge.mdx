@@ -1,93 +1,47 @@
 ---
-title: Memória és tudás
-description: Hogyan tárolja a Control Center az ügynöktudást, mi jut el valójában egy ügynök promptjába, és miért fail-open a memóriaolvasás.
+title: Memória és kódintelligencia
+description: Hogyan jut el a munkaterület memóriája (tények, szabályzatok, jegyzettömbök) az ügynöki promptokba, és hogyan egészítik ki egymást a kódgráf, az LSP, a szerkezeti keresés és a hibakereső.
 slug: hu-HU/kezikonyv/fogalmak/memoria-es-tudas
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## Mire való a memória
+A Control Center kétféle tartós tudatosságot ad az ügynököknek: **memóriát** (amit a csapata eldöntött és megtanult) és **kódintelligenciát** (amit a kódja definiál, hív és fordít).
 
-Memória nélkül minden ügynökbeszélgetés nulláról indul: ugyanazt a konvenciót
-kell újra elmagyarázni, ugyanazt a döntést újra megtárgyalni, ugyanazt a
-zsákutcát újra felfedezni. A memória a munkaterület szintű tároló, amely
-túléli a futásokat, és azért létezik, hogy az egyik ügynök által megtermelt
-tudás később egy másik számára megtalálható legyen.
+## Munkaterület-memória: tények, szabályzatok és jegyzettömbök
 
-Három rétege van, és ezek különböző kérdésekre válaszolnak:
+| Réteg | Cél | Hogyan jut el a promptba |
+| --- | --- | --- |
+| **Tények** | Megbízhatósági pontszámmal rendelkező tudás (konvenciók, eredmények, döntések) | A `search_memory` eszközzel keresve (plusz egy rövid kulcsszavas előszűrés a kiküldéskor) |
+| **Szabályzatok** | Az ügynököknek követniük kell a szabályokat, tartományonként csoportosítva | **Minden aktív szabályzat** szűrés nélkül bekerül minden kiküldésbe |
+| **Munkamemória** | Ügynökönkénti privát jegyzettömb | Szó szerint bekerül annak az ügynöknek a promptjába |
 
-1. **Tények** — mi igaz (egy konvenció, egy eredmény, egy döntés).
-2. **Szabályzatok** — mit kell tenniük velük az ügynököknek (egy normatív szabály).
-3. **Munkamemória** — mi van éppen folyamatban egy ügynöknél.
+- **Előzmények felülírás helyett:** egy tényt cáfoló új tény a régit felülírás helyett lecseréli, így megmarad az ellenőrizhető előzmény.
+- **Hatókör:** a tartományok vagy az egész munkaterületre vonatkoznak, vagy egyetlen repóra korlátozódnak (a repó-hatókörű tények az adott repón belül magasabb rangot kapnak).
+- **Kiküldési bevezető:** tartalmazza az összes aktív szabályzatot, az ügynök jegyzettömbjét, valamint legfeljebb 5 kulcsszóra illeszkedő tényt (~1200 karakter, csak 20 karakternél hosszabb feladatok esetén). Az ügynökök a `search_memory` eszközzel hibrid kulcsszavas és szemantikus visszakeresést végeznek (a szemantikus visszakeresés feltétele, hogy a beágyazási modell a tények írása *előtt* telepítve legyen).
+- **Ki ír:** az ügynökök a `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` és `harmonize_memory` eszközökkel írnak. Egy ellenőrzött cél vagy a `/refine` után a javasolt **fejlesztések** emberi jóváhagyásra várnak.
 
-A megkülönböztetés azért számít, mert különböző útvonalakon jutnak el az
-ügynökhöz. A tényeket kereséssel találjuk meg, a szabályzatokat a rendszer
-tolja az ügynök elé, a munkamemória pedig privát.
-
-## Tények
-
-A tény egy rövid tudásdarab egy domainben és témában, megbízhatósággal. A típusa dönti el, milyen gyorsan halványul az előhívásnál: egy időkorlátos vállalás gyorsan halványul, míg a személyről vagy egy kódbázisról szóló stabil tény nem. Az, aki kimondta, adja a megbízhatóság kiindulópontját (egy személy többet ér, mint egy ügynök következtetése), és ha újra megemlítik, az emelkedik.
-
-A tényeket soha nem szerkesztjük a helyükön, amikor ellentmondásba kerülnek.
-Egy tény írása konfliktusészlelést futtat az azonos domainű, azonos témájú
-tényekkel szemben, és felváltja a vesztest, közben rögzít egy konfliktussort.
-Az auditnapló a lényeg: mindig látod, mit tartottak igaznak korábban, és mi
-váltotta fel.
-
-## Szabályzatok
-
-A szabályzat a tényekből levezetett normatív szabály, amely egy munkaterülethez és egy domainhez tartozik, és vagy aktív, vagy nem.
-
-A munkaterület minden **aktív** szabályzata bekerül **minden** indításba, szűrés nélkül — nincs szűrés domain, szerep, feladat vagy tér szerint. Ezt érdemes tudni, mielőtt megírja a huszadik szabályzatát, mert a szabályzatok ugyanazért a kontextusablakért versenyeznek, mint a feladat. Egy szabályzat előírt szerepe azt írja le, kinek szól a szabály; nem akadályozza meg, hogy a szabály mindenki máshoz is eljusson.
-
-## Domainek
-
-Egy domain csoportosítja a tényeket és a szabályzatokat egy munkaterületen belül. Egy domain vagy munkaterület-szintű (`architecture`), vagy egyetlen tárolóra korlátozódik. Ugyanaz a név mindkét hatókörben két független tároló: egy tény, amely az egyik kódbázisra igaz, nem írja felül a munkaterület szintűt. Az előhívás előrébb sorolja a tárolóra korlátozott memóriát, ha az ügynök abban a tárolóban dolgozik; a többit nem szűri ki.
-
-## A hozzáférés-vezérlés olvasásnál fail-open
-
-A hozzáférési engedélyek egy ügynökszerepet és egy domaint a `none`, `read` vagy `write` értékre képeznek le.
-
-:::caution[A hiányzó engedély olvasást jelent, nem elutasítást]
-Ha egy szerephez és domainhez nincs engedély, a tényleges engedély **`read`**. Az egyetlen írás, amely engedélyt ellenőriz, a `propose_policy`, amelyhez `write` kell; a tényírásokat nem ellenőrzik. Ha érzékeny tartalmat tesz egy memóriadomainbe, az nem korlátozza, ki olvashatja, hacsak kifejezetten nem írt `none` engedélyt minden olyan szerepnek, amely nem láthatja. Engedélyekhez nincs felület; a `memory_access_grant.*` műveleteken keresztül állíthatók be.
+:::note[Memória-olvasási jogosultságok]
+A memóriaolvasás alapértelmezés szerint fail-open: a hiányzó `memory_access_grant.*` bejegyzések `read` jogosultságot kapnak, a szabályzatírás (`propose_policy`) viszont explicit `write` jogosultságot igényel. Ha egy szerepkörnek tilos egy tartomány olvasása, írjon explicit `none` jogosultságot.
 :::
 
-Az aszimmetria — lágy az olvasásnál, kemény a szabályzatírásnál — szándékos kompromisszum. A memória akkor a leghasznosabb, ha kering, és egy olvasási elutasítás inkább egy csendben kevesebbet tudó ügynököt eredményez, mint egyet, amelyik problémát jelez. A szabályzatírás elutasítása ezzel szemben hangos és korrigálható, ezért az érvényesítés ott van.
+## Kódintelligencia: négy egymást kiegészítő eszköz
 
-## Munkamemória
+| Mechanizmus | Milyen kérdésre válaszol | Miért létezik |
+| --- | --- | --- |
+| **Kódgráf** (tree-sitter) | Milyen szimbólumok léteznek, és mi függ tőlük? | Gyors, olcsó hatásterület-számítás 20 nyelven – nincs szükség típusellenőrzőre |
+| **Nyelvi szerver (LSP)** | Lefordul-e ez, és mi a típusa? | A `write`, `edit` és `apply_patch` köré van csomagolva, így szerkesztés után **csak az újonnan bevezetett** fordítóhibák jelennek meg azonnal |
+| **Szerkezeti keresés** (`ast_grep` / `ast_edit`) | Hol jelenik meg ez a szintaktikai *alakzat*? | A valódi nyelvtant elemzi (figyelmen kívül hagyja a sztringeket és a megjegyzéseket; az ismétlődő `$X` azonos kódra kell illeszkedjen). Az átírások javaslatként kerülnek előkészítésre, és **mindent vagy semmit** alapon véglegesítődnek |
+| **Hibakereső (DAP)** | Mi volt igaz pontosan itt, futásidőben? | A megállított veremkeretek egyszerre mutatják meg az összes lokális változót és hívót, elkerülve a kiíratásos hibakeresési ciklusokat (30 perc után automatikusan bezárul) |
 
-Minden ügynöknek van egy szabad szövegű jegyzetfüzete. Futásokon át megmarad, az adott ügynök számára privát, és minden indításnál bekerül a promptjába. Itt él az „épp félúton voltam az auth refaktorálásában” típusú állapot — az, amit érdemes átvinni a következő futásba, de nem érdemes tartós ténnyé előléptetni.
+A nyelvi szerverek csak egy beépített engedélyezési listáról indulhatnak (a projekten belüli binárisok, mint a `node_modules/.bin`, csak homokozón belül futnak), igény szerint, lustán indulnak, és üresjáratban leállnak.
 
-## Mi jut el valójában egy ügynök promptjába
+## Kapcsolódó útmutatók
 
-Indításkor a memóriapreambulum pontosan három dologból áll össze:
-
-- **A munkaterület minden aktív szabályzata**.
-- **Az ügynök saját munkamemóriája**, szó szerint.
-- **A feladathoz kulcsszóra illeszkedő tények rövid listája** — legfeljebb öt,
-  körülbelül 1,200 karakteres kereten belül, és csak akkor, ha a feladat
-  leírása legalább 20 karakter hosszú. A rövidebb feladatok egyáltalán nem
-  kapnak tényeket.
-
-A rövid lista a gyors indítás érdekében csak kulcsszó alapú. A preambulum azzal zárul, hogy az ügynök a `search_memory` segítségével ellenőrizze a lényeges elemeket, mert ott él a teljes előhívási modell. Ezen az útvonalon nem vesznek figyelembe hozzáférési engedélyeket.
-
-## Előhívás
-
-Az ügynöknek szánt `search_memory` eszköz kulcsszó, jelentés vagy mindkettő szerint keres (ez az alapértelmezett). Az összetett keresés a friss tényeket és a legjobb találatokhoz kapcsolódó tényeket is súlyozza, így olyan tényt is felszínre hozhat, amely úgy válaszol a kérdésre, hogy egyetlen szavát sem osztja meg vele, és szétosztja az eredményeket, hogy egy tény öt átfogalmazása ne szorítsa ki a négy különbözőt.
-
-:::note[A jelentésalapú előhívás mindaddig néma, amíg a modell nincs telepítve]
-Jelentés szerinti keresés csak akkor működik, ha az eszközön futó beágyazási modell már letöltődött, és az addig írt tények soha nem kapnak vektort.
-:::
-
-A Memória oldal keresőmezője egyszerűbb szűrő, így az, hogy a felületen „kerestem, de nem találtam”, nem bizonyíték arra, hogy az ügynök nem találja meg.
-
-## Ki írja a memóriát
-
-Az ügynökök írják a memóriát; az embereknek ezt át kell nézniük. Az ügynökök a `propose_fact` és a `propose_policy` segítségével javasolnak tényeket és szabályzatokat (a `supersede_fact` és a `supersede_policy` ezek helyettesítésére szolgál). A `remember` egy rövid életű elemet ír, amelyet a `consolidate_memory` később tényként előléptethet, a `record_observation` és az `update_my_notes` pedig a privát jegyzettömböt írja. A `consolidate_memory` egyesíti és ritkítja a tényeket, a `harmonize_memory` pedig összehangolja azokat a hiedelmeket, amelyek az ügynökök között eltértek; az ügynökök futtatják ezeket, időzítő nem indítja el őket.
-
-Egy ellenőrzött cél után, vagy amikor a `/refine` parancsot gépeli be, egy rövid átnézés **fejlesztéseket** javasolhat: tényt, szabályzatot, megjegyzést az ügynökről vagy készségváltoztatást. Ezek csak akkor lépnek érvénybe, ha valaki elfogadja őket. A memóriaböngészőben, a **Beállítások → Munkaterület → Memória** alatt javíthatja a memóriát és döntheti el a fejlesztéseket; lásd: [A munkaterületi memória kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/memoria-kezelese/).
+- [Készségek és munkaterületi memória](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/)
+- [Repók hozzáadása és kód keresése](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/)
+- [Kód hibakeresése és adatok feltárása](/hu-HU/kezikonyv/gyakorlati-utmutatok/sikertelen-teszt-hibakeresese/)
 
 ## Kapcsolódó fogalmak
 
-- [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/): a szerepek azok, amelyekre az engedélyek íródnak
-- [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/): a memória munkaterület szintű, és az adott munkaterület saját adatbázisfájljában él
-- [Munkaterület-memória kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/memoria-kezelese/): a memóriával való munka a gyakorlatban
+- [Munkaterületek és többszereplős működés](/hu-HU/kezikonyv/fogalmak/munkateruletek/)
+- [MI-átnézés pull requestekhez](/hu-HU/kezikonyv/fogalmak/mi-atnezes/)

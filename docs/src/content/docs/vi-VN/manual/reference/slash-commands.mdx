@@ -1,145 +1,89 @@
 ---
-title: Lệnh slash
-description: Mọi lệnh bạn có thể gõ trong trình soạn, nó làm gì và chạy ở đâu.
+title: Lệnh slash, phím tắt và tuyến
+description: Lệnh slash trong composer, từ khóa đặc biệt, phím tắt, ghi chú về khả năng truy cập và mọi tuyến URL của ứng dụng.
 slug: vi-VN/so-tay/tham-chieu/lenh-slash
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-Các lệnh được gõ trong trình soạn của một space. Chúng chia thành ba nhóm theo nơi chúng có hiệu lực, và sự khác biệt này rất quan trọng: một lệnh **cục bộ** không bao giờ được truyền đi dưới dạng tin nhắn, nên nó không xuất hiện trong bản ghi và cũng không tới được agent nào.
+## Lệnh slash
 
-| Nơi nó chạy       | Điều đó nghĩa là gì                                                                 |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Cục bộ**        | Được xử lý trong máy khách (hoặc một thao tác máy chủ do máy khách khởi tạo). Lệnh không bao giờ được truyền đi dưới dạng tin nhắn, nên không agent nào thấy nó. |
-| **Phía máy chủ**  | Một lần gọi mô hình phía máy chủ về cuộc hội thoại. Cuộc hội thoại không bị thay đổi. |
-| **Điều phối**     | Đặt một chế độ hoặc chỉ thị cho lượt chạy mà tin nhắn khởi động.                    |
+**Cục bộ** chạy trong client (không agent nào thấy); **Bên lề** chạy một lệnh gọi mô hình chỉ đọc mà không thay đổi lịch sử; **Điều phối** đặt chế độ và chỉ thị cho lần chạy.
 
----
+| Lệnh | Phạm vi | Chức năng |
+| --- | --- | --- |
+| `/plan [request]` | Cục bộ → điều phối | Chuyển cuộc hội thoại sang chế độ **Kế hoạch** chỉ đọc (prompt tùy chọn chạy ngay) |
+| `/goal [flags] <objective>` | Điều phối | Bắt đầu một mục tiêu bền vững (`--budget`, `--max`, `--days`, `--check`, `--checker`, `--fresh`, `--unattended wait\|assume`; văn bản thuần mở phỏng vấn). Tạm dừng và dừng nằm trên thẻ mục tiêu, không phải lệnh slash |
+| `/loop [every <interval>] [flags] <prompt>` | Điều phối | Lên lịch lượt đánh thức định kỳ bắt đầu ngay (tối thiểu 60 giây; bỏ `every` để tự điều chỉnh nhịp 1–60 phút). Cờ: `--max`, `--days` (mặc định 30), `--budget` |
+| `/schedule <when> [flags] <prompt>` | Điều phối | Lên lịch lượt đánh thức sau này (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Cùng cờ với `/loop` |
+| `/refine` | Điều phối | Đánh giá ngắn chỉ đọc, đề xuất cải tiến dưới **Bộ nhớ → Cải tiến** (tối đa 1 lần / 20 phút mỗi cuộc hội thoại) |
+| `/vibe [task]` | Điều phối (tích hợp sẵn) | Chế độ đạo diễn: công cụ chỉ đọc + 5 động từ worker tạo các editor chạy song song |
+| `/compact` | Cục bộ → server | Tóm tắt lịch sử cũ hơn thành ngữ cảnh đã nén (chờ đến khi lượt kết thúc) |
+| `/shake [tool_output\|images\|all]` | Cục bộ → server | Bỏ kết quả công cụ cũ / ảnh chụp màn hình mà không cần lần gọi mô hình nào (mặc định `tool_output`) |
+| `/context [agent]` | Cục bộ | Mở tab trình khám phá ngữ cảnh (`Context · <name>`) hiển thị chi phí token theo từng lớp |
+| `/handoff [focus]` | Phụ | Tạo tài liệu bàn giao khởi động nguội |
+| `/btw <question>` | Phụ | Trả lời một câu hỏi phụ mà không thêm vào bản ghi hội thoại |
+| `/tree` | Cục bộ | Mở trình điều hướng nhánh để tiếp tục hoặc rẽ nhánh từ một tin nhắn trước đó |
+| `/export` | Cục bộ | Lưu bản ghi hội thoại HTML tự đủ nội dung (`Documents/ControlCenter/exports/` hoặc tải xuống) |
+| `/dump` | Cục bộ | Sao chép bản ghi hội thoại dạng Markdown vào clipboard (bỏ phần suy luận) |
+| `/todo [subcommand]` | Cục bộ | Mở hoặc quản lý danh sách việc cần làm (`append`, `start`, `done`, `drop`/`rm`, `edit`, `copy`, `export`, `import`) |
+| `/skill:<name> [args]` | Điều phối (tích hợp sẵn) | Áp dụng một kỹ năng của workspace đã cài (hoặc `/skill:<repo>:<name>` cho kỹ năng của repo) |
+| `/<custom> [args]` | Điều phối (tích hợp sẵn) | Chạy lệnh Markdown trong `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` hoặc `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-## Điều hướng một lượt chạy
+**Từ khóa đặc biệt (harness tích hợp sẵn, viết thường đứng riêng ngoài khối code):** `ultrathink` (nỗ lực suy luận tối đa cho lượt), `orchestrate` (ủy thác song song + kiểm chứng).
 
-### `/plan`
+## Phím tắt bàn phím
 
-**Cục bộ → điều phối.** Bật chế độ kế hoạch cho cuộc hội thoại: một worktree hoàn toàn chỉ đọc và bề mặt công cụ bị giới hạn ở `read`. Một `/plan` trần chỉ đảo chế độ và không bao giờ được truyền đi dưới dạng tin nhắn; khi có prompt, phần còn lại của dòng chính là thứ khởi động lượt chạy.
+Nhấn `?` trong ứng dụng để xem bảng phím tắt. `Cmd` = `⌘` trên macOS, `Ctrl` trên Windows/Linux. *(Trình duyệt web giữ các tổ hợp `Cmd/Ctrl` + `T`, `W`, `N`, `1–9`.)*
 
-### `/goal [flags] <objective>`
+| Phạm vi | Phím tắt | Hành động |
+| --- | --- | --- |
+| **Toàn cục** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | Bảng lệnh / bảng phím tắt / Cài đặt |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | Hoàn tác / làm lại (ngoài các ô văn bản) |
+| | `Cmd/Ctrl+Shift+T` | Bật/tắt chủ đề (ngoài các tab space/PR, nơi nó mở lại tab đã đóng) |
+| | `Cmd/Ctrl+Shift+Alt+F` | Bật/tắt chế độ tập trung |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | Bộ chuyển đổi / trước / sau / không gian làm việc 1–9 |
+| **Hộp thư đến & danh sách PR** | `F` / `R` / `Enter` | Menu bộ lọc / làm mới (danh sách PR) / mở PR đang chọn |
+| **Chi tiết PR & Space** | `Cmd/Ctrl+P` / `W` / `Shift+T` | Đi tới tệp / đóng tab / mở lại tab đã đóng (tối đa 20) |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | Mở trình soạn thảo / bật/tắt thanh bên / nhập bằng giọng nói / space mới |
+| | `J` / `K` / `Enter` | Space tiếp theo / trước đó hoặc gửi tin nhắn (ô soạn thảo) |
+| **Trình xem diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Tệp tiếp theo / trước đó / đánh dấu đã xem / thu gọn / danh sách tệp / tìm (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
+| **Bộ chọn không gian làm việc** | `Cmd/Ctrl+N` / `Enter` | Không gian làm việc mới / mở mục đã chọn |
+| **Cài đặt** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Tìm kiếm / trang tiếp / trang trước / agent hoặc repo mới / quét lại bộ điều hợp |
+| **Bảng tin** | `J` / `K` / `Enter` / `S` / `R` | Tiếp / trước / mở / đánh dấu / làm mới |
+| **Hồ sơ** | `R` / `/` / `Cmd/Ctrl+F` | Làm mới / chuyển đến ô tìm kiếm |
 
-**Điều phối.** Bắt đầu một mục tiêu bền vững: agent làm việc với mục tiêu theo từng segment, qua các lần khởi động lại, cho đến khi máy chủ xác minh nó đã xong, một người đóng nó, hoặc nó chạm một giới hạn. Xem [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/).
+**Khả năng truy cập:** điều hướng bằng bàn phím đầy đủ (Tab/mũi tên/Home/End), `Escape` đóng menu/hộp thoại, `Shift+F10` mở menu ngữ cảnh, `F6` chuyển tiêu điểm đến thông báo mới nhất, tôn trọng chế độ giảm chuyển động và tỷ lệ chữ của hệ thống, vuốt hai ngón sang trái/phải để quay lại/tiến tới trên máy tính.
 
-Gõ `/goal` cùng văn bản trước sẽ mở **buổi phỏng vấn mục tiêu** — một lượt ngắn hỏi về tiêu chí thành công mà một bộ đánh giá có thể phân định mà không cần phán đoán, các kiểm chứng phải đạt, ranh giới phạm vi và các điều kiện dừng, rồi đề nghị một bộ kiểm tra riêng, các segment mới và việc để agent tự trả lời câu hỏi của chính nó. Mỗi bước đều đưa ra **Bỏ qua và chạy như đã viết**.
+## Bản đồ đường dẫn
 
-Các cờ có thể đứng ở bất cứ đâu trong tin nhắn: `--budget <dollars>` (ngân sách của mục tiêu, mặc định 50), `--max <N>` (giới hạn segment), `--days <N>` (hạn chót), `--check "<command>"` (tối đa 5), `--checker <agent>`, `--fresh` và `--unattended wait|assume`; [Bắt đầu một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/#bắt-đầu-một-mục-tiêu) cho biết mỗi cờ làm gì. Một cờ không rõ hoặc bị lặp sẽ bị từ chối và bản nháp vẫn nằm trong ô soạn. Các mục `## Success criteria`, `## Boundaries`, `## Stop conditions` và `## Checks` trở thành hợp đồng của mục tiêu.
+**Không có tiền tố:** `/splash`, `/onboarding`, `/workspaces`, `/workspaces/:workspaceId` (→ `/inbox`).
 
-`/goal pause`, `/goal resume` và `/goal drop` không phải là lệnh slash. Tạm dừng, tiếp tục và dừng nằm trên thẻ mục tiêu trong bảng **Chung** của cuộc hội thoại và trên tab của mục tiêu.
+**Đường dẫn của workspace** (dưới `/workspaces/:workspaceId`):
 
-### `/loop [every <interval>] [flags] <prompt>`
+| Đường dẫn | Tham số | Màn hình |
+| --- | --- | --- |
+| `/inbox` | — | Hộp thư đến hợp nhất |
+| `/spaces`, `/spaces/:spaceId` | `?m=`, `?tab=` | Space và liên kết sâu tới tin nhắn/tab |
+| `/documents`, `/mine`, `/shared`, `/trash`, `/:documentId` | — | Tài liệu & canvas |
+| `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Phiếu & dự án |
+| `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Danh sách PR, trình soạn thảo, bàn làm việc PR |
+| `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Danh sách pipeline, trình khởi chạy, chi tiết lần chạy |
+| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
+| `/meetings`, `/record`, `/:meetingId` | — | Danh sách cuộc họp, trình ghi âm, bản tổng hợp |
+| `/calendar`, `/calendar/:eventId` | — | Chế độ xem lịch và chi tiết sự kiện |
+| `/newsfeed`, `/newsfeed/article/:articleId` | — | Nguồn cấp & trình đọc |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Sử dụng, Phân tích, Trực tiếp, Chất lượng, script |
+| `/users/:login`, `/teams/:organization/:slug` | — | Hồ sơ người dùng và nhóm GitHub |
+| `/api-keys` | — | Khóa API (chỉ URL) |
 
-**Điều phối.** Tạo một lịch đánh thức agent với prompt ngay bây giờ rồi lặp lại: theo mỗi khoảng (tối thiểu 60 giây), hoặc, khi không có `every`, sau một khoảng trễ mà agent tự chọn mỗi lần (1 đến 60 phút). `--max <N>` giới hạn số lần chạy, `--days <N>` kết thúc nó (mặc định 30 ngày), `--budget <dollars>` giới hạn chi tiêu của nó. Xem [Lịch và lượt đánh thức](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/).
+**Đường dẫn cài đặt** (`/settings` → `/settings/you/profile`):
 
-### `/schedule <when> [flags] <prompt>`
-
-**Điều phối.** Tạo một lịch đánh thức agent sau này: `in 2h`, `at 09:00` (thời điểm tiếp theo như vậy trong múi giờ của không gian làm việc), `at <ISO time>` hoặc `cron "0 9 * * 1-5"` (dấu nháy kép không bắt buộc). Nhận cùng `--max`, `--days` và `--budget` như `/loop`. Nó chờ đến thời điểm đầu tiên của mình.
-
-### `/refine`
-
-**Điều phối.** Yêu cầu một đánh giá chỉ đọc ngắn về công việc của cuộc hội thoại, có thể đề xuất cải tiến cho bộ nhớ, chính sách, ghi chú của agent hoặc kỹ năng. Các đề xuất chờ ở tab **Cải tiến** của [**Cài đặt → Workspace → Bộ nhớ**](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-bo-nho/#quyết-định-về-các-cải-tiến) cho đến khi ai đó chấp nhận. Tối đa một đánh giá cho mỗi cuộc hội thoại mỗi 20 phút.
-
-`/goal`, `/loop`, `/schedule` và `/refine` chỉ hoạt động trong một tin nhắn do chính bạn gõ, trên cả hai adapter; từ một agent, một quy trình hoặc một lượt đánh thức, cùng nội dung đó là một tin nhắn thông thường. Một `/goal`, `/loop` hoặc `/schedule` không đọc được sẽ giữ lại bản nháp của bạn, và một dòng phía trên văn bản trong ô soạn cho biết điều gì sai.
-
-### `/vibe [task]`
-
-**Điều phối. Chỉ dành cho harness tích hợp.** Biến phiên làm việc thành một **người điều khiển**: công cụ của chính nó hạ xuống còn `read` cộng năm động từ worker, và các worker nền làm phần chỉnh sửa. Xem [Điều khiển worker nền](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-khien-worker-nen/).
-
----
-
-## Quản lý ngữ cảnh
-
-### `/compact`
-
-**Cục bộ → máy chủ.** Gộp lịch sử cũ hơn vào một bản tóm tắt được neo và tiếp tục trên ngữ cảnh đã nén. Lệnh không nhận đối số. Khi một agent vẫn đang làm việc, lệnh bị từ chối với thông báo “Một agent vẫn đang làm việc. Hãy nén khi lượt kết thúc.”
-
-### `/shake [target]`
-
-**Cục bộ → máy chủ.** Loại bỏ nội dung nặng **mà không** tóm tắt: không gọi mô hình, giữ lại mọi từ, chỉ khối lượng lớn mà không ai định đọc lại bị xóa trắng.
-
-| Đích          | Nội dung bị loại bỏ               |
-| ------------- | --------------------------------- |
-| `tool_output` | Kết quả công cụ cũ không có gì đáng chú ý (mặc định) |
-| `images`      | Ảnh chụp màn hình cũ, giữ lại phần văn bản của chúng |
-| `all`         | Cả hai                            |
-
-### `/context [agent]`
-
-**Cục bộ.** Mở trình khám phá ngữ cảnh cho agent của cuộc hội thoại này trong một tab
-riêng: mọi phân đoạn và phần của cửa sổ ngữ cảnh của nó — prompt hệ thống, skill,
-tệp ngữ cảnh, lược đồ công cụ, lịch sử và hình ảnh — cùng mức chi phí của từng phần và
-nội dung nguyên văn đằng sau nó.
-
-Trong một space có **nhiều hơn một agent**, một `/context` trần sẽ mở cửa sổ mà đồng hồ đo ngữ cảnh trên thanh tiêu đề đang đọc — tức agent nào làm việc ở đây gần nhất, cũng là agent có tin nhắn nằm ở cuối vệt hội thoại — và tab được dán nhãn `Context · <name>` để cho biết đó là của ai. Gõ tên một agent khác để chuyển: `/context qa` (dấu `@` là tùy chọn). Tên được gõ phải khớp chính xác.
-
----
-
-## Hỏi về cuộc hội thoại
-
-Các lệnh này tiêu tốn một lần gọi mô hình và **không bao giờ thay đổi cuộc hội thoại**.
-
-### `/handoff [focus]`
-
-**Phía máy chủ.** Viết một tài liệu chuyển giao cho bất kỳ ai tiếp nhận công việc từ đầu: nhiệm vụ là gì, đã học được gì, còn lại những gì.
-
-### `/btw <question>`
-
-**Phía máy chủ.** Trả lời một câu hỏi về công việc đến giờ mà không thêm câu hỏi hay câu trả lời vào bản ghi.
-
----
-
-## Điều hướng và xuất
-
-### `/tree`
-
-**Cục bộ.** Mở trình điều hướng nhánh: nơi cuộc hội thoại rẽ nhánh, nó đang ở đường nào và cách quay lại đường bạn đã rời bỏ. Xem [Nhánh một cuộc hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/nhanh-hoi-thoai/).
-
-### `/export`
-
-**Cục bộ.** Ghi cuộc hội thoại ra một tệp HTML khép kín — thẻ công cụ thu gọn được, không có stylesheet, không có script, không có máy chủ ảnh. Nằm trong `Documents/ControlCenter/exports/` trên máy tính để bàn và được tải xuống trên web.
-
-### `/dump`
-
-**Cục bộ.** Sao chép bản ghi vào clipboard dưới dạng markdown, với các lời gọi công cụ nằm trong khối thu gọn được. Phần suy luận không được đưa vào.
-
----
-
-## Mọi thứ còn lại
-
-### `/todo [subcommand]`
-
-**Cục bộ.** Xem và chỉnh sửa danh sách việc cần làm được lưu của cuộc hội thoại. Một `/todo` trần sẽ mở trình chỉnh sửa. Các lệnh con: `append`, `start`, `done`, `drop` (bí danh `rm`), `edit`, `copy`, `export`, `import`.
-
-### `/skill:<name> [args]`
-
-**Điều phối. Chỉ dành cho harness tích hợp.** Áp dụng một kỹ năng đã cài đặt.
-
-### `/<your-command> [args]`
-
-**Điều phối. Chỉ dành cho harness tích hợp.** Bất kỳ tệp markdown nào nằm trong `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` hoặc `.opencode/commands` trong kho mã. Một tệp lồng nhau `foo/bar.md` cũng gọi được bằng `foo:bar`.
-
-Thay thế mẫu: `$1`, `$@`, `$@[start:length]` và `$ARGUMENTS`; nếu không có placeholder nào, các đối số được nối vào cuối nội dung. Nội dung của lệnh thay thế tin nhắn của bạn; frontmatter như `allowed-tools` hoặc `model` không thay đổi mô hình hay bề mặt công cụ của lượt chạy. Các lệnh trong repo không xuất hiện trong gợi ý tự động hoàn thành của ô soạn.
-
----
-
-## Từ khóa ma thuật
-
-Không phải lệnh. Trên harness tích hợp, một từ viết thường đứng riêng ở bất kỳ đâu trong prompt sẽ gắn một chỉ dẫn ẩn cho lượt đó.
-
-| Từ            | Tác dụng                                                          |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | Nỗ lực suy luận tối đa cho lượt đó                                 |
-| `orchestrate` | Ủy thác công việc độc lập song song và xác minh từng giai đoạn      |
-
-`orchestrate,` khớp; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` và `orchestrate()` thì không, và các từ bên trong khối mã có hàng rào, mã nội tuyến và các phần XML đều bị bỏ qua.
+- **Bạn:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
+- **Không gian làm việc:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Máy chủ:** `connection`, `sso` *(chủ sở hữu)*, `providers` (`?adapter=`), `mcp` *(chủ sở hữu/quản trị viên)*, `voice`, `rigs`, `sandbox`, `people` *(chủ sở hữu)*, `audit` *(chủ sở hữu/quản trị viên)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Xem thêm
 
-- [Chat với một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/)
-- [Dùng chế độ kế hoạch](/vi-VN/so-tay/huong-dan-thuc-hanh/che-do-ke-hoach/)
-- [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)
-- [Lịch sử hội thoại](/vi-VN/so-tay/khai-niem/lich-su-hoi-thoai/)
+- [Space và hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
+- [Cá nhân hóa ứng dụng](/vi-VN/so-tay/huong-dan-thuc-hanh/che-do-tap-trung/)
+- [Không gian làm việc và cộng tác nhiều người](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/)

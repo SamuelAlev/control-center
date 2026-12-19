@@ -1,70 +1,52 @@
 ---
 title: Điều phối agent đầu tiên của bạn
-description: Tạo một agent, giao cho nó một space và một tác vụ rồi xem lượt chạy truyền về.
+description: Tạo một agent, gửi cho nó một tác vụ trong một space, và kiểm tra lượt chạy đã hoàn tất.
 slug: vi-VN/so-tay/huong-dan/agent-dau-tien
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## Bạn sẽ xây dựng gì
+import { Steps } from '@astrojs/starlight/components';
 
-Đến cuối hướng dẫn này, bạn sẽ có:
+**Bạn sẽ xây dựng:** một agent do chính bạn cấu hình, một space để trò chuyện với nó, và một lượt chạy đã hoàn tất trên bản sao cô lập của kho mã của bạn.
 
-- Một agent do chính bạn tạo và cấu hình
-- Một space nơi bạn và agent đó trò chuyện
-- Một lượt chạy đã hoàn tất, với công việc của agent nằm trong một worktree cách ly và một hàng trong nhật ký lượt chạy của agent
+**Điều kiện tiên quyết:** đã hoàn thành [Không gian làm việc đầu tiên của bạn](/vi-VN/so-tay/huong-dan/khong-gian-lam-viec-dau-tien/), với một kho mã đã đăng ký và ít nhất một nhà cung cấp mô hình đã được kết nối.
 
-Điều kiện tiên quyết: đã hoàn thành [Không gian làm việc đầu tiên của bạn](/vi-VN/so-tay/huong-dan/khong-gian-lam-viec-dau-tien/), nghĩa là không gian làm việc này đã có một kho mã được đăng ký và ít nhất một nhà cung cấp mô hình được kết nối.
+<Steps>
 
-## Bước 1: Tạo một agent
+1. **Tạo một agent**
 
-1. Mở **Cài đặt → Không gian làm việc → Agent**
-2. Nhấp **Mới**. Một agent tên “Agent chưa đặt tên” được tạo và được chọn sẵn trong danh sách; bạn cấu hình nó ngay tại chỗ.
-3. Trên tab **Cài đặt**, điền:
-   - **Tên**: một cái gì đó ngắn gọn, dễ nhớ, ví dụ `alice`. Đây là thứ bạn gõ sau `@`.
-   - **Tiêu đề**: việc nó làm, ví dụ “Kỹ sư backend”
-- **Bộ điều hợp**: `Control Center (built-in)`
-   - **Mô hình**: chọn từ danh sách mà nhà cung cấp đã kết nối cung cấp
-4. Nhấn **Lưu thay đổi**
+   Mở **Cài đặt → Không gian làm việc → Agent** và nhấn **Mới**. Trên tab **Cài đặt**, điền:
+   - **Tên:** một định danh ngắn dùng sau `@`, như `alice`
+   - **Chức danh:** ví dụ `Backend engineer`
+   - **Bộ điều hợp:** `Control Center (built-in)`
+   - **Mô hình:** bất kỳ mô hình nào từ nhà cung cấp đã kết nối của bạn
 
-**Điểm kiểm tra.** Hàng trong danh sách hiển thị tên agent của bạn và một vòng trạng thái rỗng.
+   Nhấn **Lưu thay đổi**. Agent xuất hiện trong danh sách với vòng trạng thái rỗng.
 
-## Bước 2: Khởi tạo một space
+2. **Tạo một space**
 
-1. Trong thanh bên, tìm mục **Không gian** và nhấp nút **+**
-2. Đặt tên cho space
-3. Trong **Thêm agent**, chọn agent bạn vừa tạo
-4. Trong **Repo cần đưa vào**, giữ repo bạn đã đăng ký được chọn
-5. Nhấp **Tạo**
+   Nhấn **+** cạnh **Không gian** trên thanh bên, đặt tên cho space, chọn agent mới trong **Thêm agent**, giữ kho mã được chọn trong **Repo cần đưa vào**, rồi nhấn **Tạo**.
 
-Space mở ra. Control Center chuẩn bị một bản sao của repo cho space này, trên nhánh riêng của nó. Bản checkout của bạn không bao giờ bị thay đổi.
+   Control Center chuẩn bị một bản sao riêng của repo trên nhánh riêng của nó. Bản checkout cục bộ của bạn không bao giờ bị thay đổi.
 
-## Bước 3: Gửi một tác vụ
+3. **Gửi một tác vụ**
 
-Gõ một tác vụ cụ thể, nhỏ nhắm vào repo bạn đã đăng ký. Việc có kết quả kiểm chứng được là tốt nhất: thêm một bài kiểm thử, sửa một lỗi lint, đổi tên một ký hiệu.
+   Nhập một tác vụ nhỏ, có thể kiểm chứng (như thêm một bài kiểm thử, sửa một cảnh báo lint hoặc đổi tên một ký hiệu) rồi nhấn Enter. Khi chỉ có một agent trong space, bạn không cần nhắc đến nó bằng `@`.
 
-Nhấn Enter. Với một agent duy nhất trong space, một tin nhắn thường sẽ đánh thức nó; bạn không cần `@`-mention nó.
+   Nút gửi sẽ đổi thành nút dừng trong khi agent truyền các suy nghĩ, lệnh gọi công cụ và chỉnh sửa của nó.
 
-**Điểm kiểm tra.** Nút gửi của ô soạn chuyển thành nút dừng, và phản hồi của agent bắt đầu hiện ra.
+4. **Kiểm tra nhật ký lượt chạy**
 
-## Bước 4: Xem nó làm việc
+   Nếu agent hỏi một câu, hãy trả lời ngay trong khung chat. Khi nó hoàn tất, mở **Cài đặt → Không gian làm việc → Agent**, chọn agent của bạn và mở **Nhật ký**.
 
-Cuộc hội thoại hiển thị lượt chạy khi nó diễn ra: phần suy luận của agent, từng lời gọi công cụ (đọc và ghi tệp, tìm kiếm, lệnh shell) cùng kết quả, và phần tóm tắt của nó.
+   Bạn sẽ thấy một hàng lượt chạy với trạng thái, thời lượng, các mốc thời gian và bộ điều hợp, và vòng tròn trong danh sách agent chuyển sang đặc.
 
-Nếu agent hỏi bạn điều gì, hãy trả lời trong cuộc hội thoại và nó sẽ tiếp tục.
+</Steps>
 
-## Bước 5: Kiểm tra kết quả
-
-1. Mở **Cài đặt → Không gian làm việc → Agent** và chọn agent của bạn
-2. Mở tab **Nhật ký**
-
-**Điểm kiểm tra.** Một hàng lượt chạy, hiển thị trạng thái, thời lượng, thời điểm bắt đầu và kết thúc cùng bộ điều hợp mà nó đã chạy trên đó. Vòng tròn trong danh sách agent giờ đã đặc.
-
-Khi bạn muốn công việc này thành một pull request, hãy yêu cầu agent trong cùng cuộc hội thoại mở một pull request. Nó sẽ xin phê duyệt của bạn trước khi push và một lần nữa trước khi mở pull request.
+Muốn biến kết quả thành một pull request? Hãy yêu cầu agent trong cùng cuộc hội thoại. Nó sẽ xin phê duyệt của bạn trước khi push và trước khi mở PR.
 
 ## Tóm tắt
 
-Bạn đã tạo một agent, cấu hình bộ điều hợp và mô hình cho nó, giao cho nó một space và một tác vụ rồi xem một lượt chạy thật hoàn tất trong một worktree cách ly mà không đụng tới bản checkout của bạn.
+Bạn đã tạo một agent, giao cho nó một space và một tác vụ thực tế, và xác nhận nó chạy an toàn trong bản sao riêng của kho mã.
 
-**Tiếp theo:** [Xem xét pull request đầu tiên](/vi-VN/so-tay/huong-dan/pr-dau-tien/) để tìm hiểu quy trình xem xét.
-
-Để biết thêm về agent: [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/). Để biết chi tiết về điều phối: [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/).
+**Tiếp theo:** [Xem xét pull request đầu tiên](/vi-VN/so-tay/huong-dan/pr-dau-tien/) để kiểm tra diff, bình luận và hợp nhất. Để biết thêm nền tảng, xem [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/).

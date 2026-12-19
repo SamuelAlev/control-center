@@ -1,123 +1,94 @@
 ---
-title: Gunakan space
-description: Buat space, atur mode percakapan, kelola peserta dan otonomi, buka percakapan dan thread, serta atur space dalam folder.
+title: Space dan percakapan
+description: Buat ruang untuk orang dan agen, chat, arahkan agen yang sedang berjalan, sebut rekan tim dengan @, dan cabangkan percakapan.
 slug: id-ID/panduan-pengguna/panduan-praktis/space
-sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
+sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ---
 
-Sebuah **space** adalah permukaan perpesanan di Control Center: sebuah ruangan bercakupan ruang kerja dengan satu atau beberapa peserta (Anda dan/atau agen), yang memiliki satu worktree copy-on-write untuk setiap repo tempatnya dibuat.
+**space** adalah ruang tempat Anda, rekan tim, dan agen AI bekerja bersama pada satu topik. Jika Anda melampirkan repositori, space mendapatkan salinan terisolasi sendiri dari setiap repo (di-checkout di bawah `repos/<name>/`) sehingga agen tidak pernah menyentuh file lokal Anda. Biarkan repositori tidak dicentang untuk pekerjaan non-kode seperti spesifikasi, riset, atau perencanaan.
 
 ## Buat space
 
-1. Buka **Ruang**
-2. Klik tombol **+** di samping judul Ruang
-3. Beri **nama**
-4. Secara opsional, tambahkan agen dari ruang kerja
-5. Jika ruang kerja memiliki repo, pilih repo mana yang worktree-nya disediakan
-   oleh space ini. Semua terpilih secara bawaan; membatalkan centang semua repo
-   akan membuat space tanpa apa pun yang di-checkout
-6. Opsional, pilih **Folder**
-7. Klik **Buat**
+1. Klik **+** di samping **Ruang** di bilah sisi.
+2. Beri nama space dan secara opsional tambahkan agen serta pilih **Folder**.
+3. Di bawah **Repo yang disertakan**, biarkan repo yang dibutuhkan topik ini tetap dicentang (semuanya dicentang secara default; hapus centang semua untuk ruang umum).
+4. Klik **Buat**.
 
-Repositori yang Anda pilih juga menentukan siapa yang dapat membuka space.
-Hanya anggota yang memegang izin baca di setiap repositori tersebut, dan yang
-akun forge-nya sendiri dapat membaca setiap repositori tersebut, yang dapat
-melihat space beserta isinya: pesan, hasil pencarian, log run, todo, aktivitas,
-dan notifikasi. Space tanpa repositori terbuka bagi setiap anggota. Untuk
-percakapan yang seharusnya dapat dibaca seluruh ruang kerja, batalkan centang
-semua repo, atau pertahankan hanya repo yang dapat dibaca semua orang. Lihat
-[Space mengikuti repositorinya](/id-ID/panduan-pengguna/konsep/otorisasi/#space-mengikuti-repositorinya).
+Selama space menyiapkan salinan repo-nya, pesan yang Anda kirim mengantre sesuai urutan dan dikirim setelah siap. Gunakan **Lihat log** untuk memeriksa **Log penyiapan** atau **Coba lagi** jika penyiapan gagal.
 
-Hanya agen yang menjawab pesan, jadi space tanpa agen tidak memulai apa pun: composer memberi tahu hal itu dan menyimpan pesan Anda sampai Anda @-menyebut agen, yang lalu menambahkannya ke space dan mengirim.
-
-Setiap repo di-checkout di `repos/<name>/` di dalam space. Skill yang disertakan repo dapat dijangkau dari composer sebagai `/skill:<repo>:<name>`. Lihat [Skill bercakupan repo](/id-ID/panduan-pengguna/konsep/model-agen/#skill-dengan-cakupan-repo).
-
-### Selama space disiapkan
-
-Space baru men-checkout repositorinya sebelum agen dapat bekerja di dalamnya. Pesan yang Anda kirim sementara itu menunggu dan dikirim setelah siap. **Lihat log** membuka **Log penyiapan** space, selama penyiapan berjalan atau setelah gagal; **Coba lagi** memulai ulang penyiapan yang gagal atau berhenti.
-
-Space yang dimulai dari sebuah tiket bekerja pada branch yang dinamai oleh **Templat nama branch** ruang kerja, yang diatur admin di **Pengaturan → Ruang kerja → Umum** (bawaan `{type}/{ticket-key}-{slug}`).
-
-## Atur mode percakapan
-
-Percakapan baru dimulai dalam mode **Agen**. Ubah dari dropdown mode di sisi paling kiri bilah alat composer, atau tekan Shift+Tab untuk beralih antara mode rencana dan agen.
-
-Mode disimpan pada percakapan, sehingga agen yang sama bisa berada dalam mode rencana di satu percakapan dan mode agen di percakapan lain, dalam space yang sama. Dropdown hanya mengubah percakapan yang penyusun pesannya sedang Anda pakai.
-
-:::caution[Perhatikan lencana penegakan]
-Lencana muncul di samping dropdown mode saat agen space berjalan pada adapter yang tidak dapat menegakkan mode yang Anda pilih. Hanya harness bawaan Control Center yang memfilter permukaan alat dan menggerbangi setiap panggilan.
+:::note[Siapa yang dapat melihat space]
+Hanya anggota yang dapat membaca setiap repositori yang dilampirkan ke sebuah space yang dapat membukanya. Space tanpa repositori terbuka untuk seluruh ruang kerja. Lihat [Izin, peran, dan SSO](/id-ID/panduan-pengguna/konsep/otorisasi/#kode-mengikuti-forge).
 :::
 
-Lihat [Mode](/id-ID/panduan-pengguna/konsep/mode/) untuk model selengkapnya.
+## Chat dan arahkan agen
 
-## Kelola peserta dan otonomi per agen
+Ketik di kolom pesan lalu tekan Enter.
 
-Klik ikon orang di header space untuk membuka **Kelola peserta**. Untuk setiap agen yang sudah ada di space, Anda dapat menghapusnya, atau mengatur **Otonomi**-nya untuk space ini: **Default**, **Hanya usulkan**, **Bertindak dengan persetujuan**, atau **Bertindak bebas**.
+- **Draf & tempelan panjang:** tekan `Cmd/Ctrl+Shift+E` (atau tombol perluas) untuk ruang lebih luas. Tempelan yang sangat panjang berubah menjadi lampiran teks; `Cmd/Ctrl+Shift+V` menempel secara inline.
+- **Dikte:** klik mikrofon atau tekan `Cmd/Ctrl+Shift+D` (alihkan atau **Tahan untuk bicara** di bawah **Pengaturan → Anda → Audio**).
+- **Perintah slash:** ketik `/` untuk `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:`, dan lainnya. Lihat [Perintah slash, pintasan, dan rute](/id-ID/panduan-pengguna/referensi/perintah-slash/).
+- **Edit pesan terkirim:** arahkan kursor ke pesan untuk mengeditnya. Pilih **Kembalikan ke sana** untuk mengembalikan pesan dan perubahan file (dapat dibatalkan), atau **Kirim sebagai pesan baru**.
 
-Tombol otonomi berlaku per (space, agen), sehingga agen yang Anda percayai di
-satu ruangan dapat dibatasi hanya untuk mengusulkan di ruangan lain.
+Saat agen sudah berjalan, teks biasa menjadi **kartu arahan** yang diantrekan dan disisipkan pada batas giliran berikutnya. Klik **Arahkan** untuk mengirimkannya di depan kartu lain, atau **Hentikan dan kirim** (saat tidak ada agen yang dapat menerima arahan) untuk menghentikan dan langsung mengirim. Pesan yang berisi `@mention` atau diawali `/` tidak pernah mengarahkan; pesan tersebut selalu dikirim seperti biasa.
 
-## Buka percakapan
+Untuk menghentikan semua agen dalam percakapan, kosongkan kolom pesan lalu klik tombol **berhenti**. Untuk menghentikan satu agen saja, gunakan tab aktivitasnya atau **Observability → Live**. Penghentian menahan kartu arahan yang tertunda (**Kirim pesan yang ditahan**) dan pengingat (klik chip pengingat di header atau **Lanjutkan semua** di **Umum → Pengingat**).
 
-Satu space menampung beberapa percakapan sekaligus, masing-masing dengan riwayat, sesi agen, dan modenya sendiri, yang semuanya berbagi worktree space. Gunakan satu percakapan untuk menjalankan pekerjaan paralel dengan agen dan worktree yang sama.
+### Persetujuan dan pertanyaan
 
-**Percakapan baru** ada di menu tab baru editor dan membuat percakapan tanpa judul; agen Content synthesizer menamainya setelah pesan pertama.
+- **Persetujuan:** saat suatu tindakan memerlukan izin, kartu persetujuan muncul di atas kolom pesan: **Setujui**, **Tolak**, atau **Setujui selama 8 jam** (berlaku untuk space ini). Run yang Anda mulai menunggu 1 jam sebelum ditolak otomatis; run yang dimulai server menunggu 72 jam secara default.
+- **Pertanyaan:** agen bertanya dengan kartu bernomor. Gunakan **Lanjutkan** (`Cmd/Ctrl+Enter`) untuk pilihan ganda atau balasan yang diketik, atau **Lewati** agar agen memilih nilai default.
+- **Artefak:** keluaran yang dipublikasikan (markdown, tabel, bagan, diagram, kode, JSON) muncul sebagai kartu. Klik **Buka di tab** atau telusuri **Artefak**, tempat Anda juga dapat memulihkan revisi sebelumnya.
 
-Menutup tab percakapan mengarsipkannya, kecuali jika itu percakapan aktif terakhir di space atau agen masih bekerja di dalamnya. Tekan Cmd+Shift+T (Ctrl+Shift+T di Windows dan Linux) untuk membuka kembali tab yang baru saja Anda tutup, atau pilih **Percakapan terarsip** di menu tab baru untuk memulihkan yang lebih lama.
+### Minta agen mengubah Control Center
 
-Status baca milik setiap percakapan, dan milik Anda: membaca satu percakapan membiarkan percakapan lain di space tetap belum dibaca, dan anggota lain yang membacanya tidak menghapusnya untuk Anda.
+Dalam run yang Anda mulai, Anda dapat meminta dengan bahasa biasa: *"buat space pribadi untuk refactor penagihan dengan api-server"*, atau meminta untuk mengganti nama/mengarsipkan space, menghentikan/melanjutkan run, atau mengelola pipeline dan jadwal. Agen bertindak dengan izin Anda dan meminta persetujuan (menghapus atau mengubah otomasi tanpa pengawasan selalu meminta setiap kali, tanpa opsi 8 jam).
 
-## Mulai thread
+## Sebut agen dan rekan tim dengan @
 
-Arahkan kursor ke pesan mana pun dan pilih **Mulai thread**. Tindakan itu membuka
-percakapan yang berjangkar pada pesan tersebut: jangkarnya menyemai konteks agen
-percakapan baru dengan satu baris dan riwayat induknya **tidak** disalin.
+Ketik `@` untuk melengkapi otomatis agen atau rekan tim, atau tulis namanya langsung:
 
-Setelah sebuah thread memiliki balasan, pesan tempat thread itu melekat menampilkan siapa yang telah berbicara, jumlah balasan, dan kapan balasan terakhir masuk. Klik baris itu untuk membuka tab thread. Thread tidak pernah bersarang, dan menghapus pesan jangkar akan menghapus thread.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Atur space dalam folder
+- **Agen:** agen yang disebut otomatis bergabung ke space dan berjalan paralel. Tanpa `@mention`, Control Center memilih responden terakhir, pemilik percakapan, atau agen tingkat atas pertama.
+- **Pencocokan nama:** pencocokan persis atau awalan yang tidak peka huruf besar-kecil (`@arch` cocok dengan `architect`). Sebutan di kolom pesan berhenti pada tanda hubung, titik, atau spasi, jadi beri nama agen dengan satu kata atau garis bawah. `@alice` tanpa tugas tidak memicu apa pun.
+- **Rekan tim:** `@token` apa pun yang tidak cocok dengan agen memberi notifikasi kepada anggota ruang kerja tersebut tanpa memulai run agen.
+- **Sebutan antaragen:** saat giliran agen selesai dengan baik, hingga tiga `@mentions` persis (dengan tanda hubung dipertahankan) membangunkan agen-agen tersebut dengan batas kedalaman 3 dan tanpa siklus (`A → B → A`). Untuk serah terima yang andal di luar space, agen menggunakan `send_to_agent`, `ask_agent`, atau `delegate_task`.
 
-Folder mengelompokkan space di sidebar sesuai kebutuhan kerja Anda: sebuah proyek, fitur, repositori, atau cabang. Klik kanan pada area kosong di daftar dan pilih **Folder baru**, atau seret satu space ke space lain. Sebuah space berada dalam satu folder dalam satu waktu, dan itu sama untuk semua orang yang bisa melihat folder tersebut.
+## Percakapan, thread, dan mode
 
-Klik kanan pada folder (atau gunakan kontrol yang muncul saat kursor diarahkan ke folder) untuk:
+Satu space menampung beberapa **percakapan** yang berbagi salinan repo yang sama. Gunakan menu `+` editor → **Percakapan baru** untuk menjalankan topik paralel. Menutup tab akan mengarsipkannya (`Cmd/Ctrl+Shift+T` atau **Percakapan terarsip** untuk memulihkannya).
 
-- **Sematkan folder** agar tetap berada di bagian atas daftar Anda.
-- **Ubah nama folder** atau **Sesuaikan…** untuk memberinya ikon, emoji, atau monogram dari satu hingga tiga huruf, dan warna.
-- **Bagikan…** untuk membukanya bagi orang atau seluruh ruang kerja.
-- **Pindahkan ke atas** / **Pindahkan ke bawah** untuk mengurutkan ulang.
-- **Hapus folder**. Space di dalamnya tetap ada, tanpa folder, kecuali Anda mencentang kotak yang juga menghapus space tersebut.
+Arahkan kursor ke pesan mana pun dan pilih **Mulai thread** untuk membuat percakapan tak bertingkat yang berjangkar pada pesan itu tanpa menyalin riwayat induk.
 
-### Bagikan folder
+Atur **mode** percakapan dari sisi kiri toolbar kolom pesan (`Shift+Tab` mengalihkan Agent/Plan). Lencana akan memperingatkan jika adapter agen tidak dapat menerapkan mode yang dipilih.
 
-Folder baru bersifat pribadi bagi Anda. Membagikannya memberi seseorang, atau setiap anggota ruang kerja, sebuah peran pada folder, dan peran itu berlaku juga untuk space yang berada di dalamnya:
+## Cabangkan, fork, atau ekspor percakapan
 
-| Peran di folder | Di dalam folder | Di dalam space-nya |
-|---|---|---|
-| Pembaca | Melihat folder | Membaca space |
-| Editor | Mengganti nama, menyesuaikan, memasukkan dan mengeluarkan space | Membaca dan memposting |
-| Pemilik | Juga membagikan dan menghapus folder | Membaca dan memposting |
+Jalankan `/tree` untuk melihat pohon pesan (cabang aktif ditandai **Di cabang ini**):
 
-Memasukkan space privat ke folder bersama karena itu akan membukanya bagi orang-orang di folder, sehingga Anda memerlukan hak untuk membagikan space tersebut. Mengeluarkannya, atau menghapus folder, akan menutupnya kembali bagi mereka. Folder tidak pernah membuka kode: space dengan repositori tetap memerlukan [akses repositori](/id-ID/panduan-pengguna/konsep/otorisasi/#space-mengikuti-repositorinya) milik setiap pembaca.
+- **Lanjutkan dari sini:** memindahkan penunjuk sehingga pesan berikutnya Anda mencoba arah baru tanpa kehilangan pesan lama. File repo Anda tetap tidak tersentuh.
+- **Fork ke percakapan baru:** menyalin riwayat sampai titik tersebut ke percakapan baru dalam space yang sama.
+- **Kembalikan ke sini:** menyembunyikan pesan setelahnya dan mengembalikan file repo ke giliran tersebut (dapat dibatalkan dengan **Batalkan pengembalian**).
 
-### Urutkan sidebar
+Ekspor transkrip apa pun dengan `/export` (HTML mandiri dengan kartu alat yang dapat diciutkan) atau `/dump` (menyalin Markdown ke clipboard Anda).
 
-Tombol urutan di atas daftar mengurutkan space, di dalam setiap folder dan di bawahnya, berdasarkan **Pesan pengguna terakhir**, **Waktu dibuat**, atau **Manual**. Memindahkan space ke atas atau ke bawah beralih ke **Manual**, mulai dari urutan yang tampak di layar. Pengurutan, folder yang disematkan, dan urutan folder hanya milik Anda dan mengikuti Anda di antara perangkat; rekan tim Anda menyimpan milik mereka sendiri.
+## Kelola peserta dan folder sidebar
 
-### Biarkan agen mengatur
+Klik ikon orang di header space (**Kelola peserta**) untuk menambah/menghapus agen atau mengatur **Otonomi** setiap agen di space ini: **Default**, **Hanya usulkan**, **Bertindak dengan persetujuan**, atau **Bertindak bebas**.
 
-Minta agen di percakapan mana pun, misalnya "kelompokkan space saya per repositori dan sematkan folder release", dan bilah sisi diperbarui saat agen bekerja. Agen bertindak dengan hak Anda atas folder, dengan dua batasan sendiri: ia tidak pernah membagikan folder, dan ia tidak dapat membuat pemindahan yang mengubah siapa yang dapat membaca sebuah space. Keputusan itu tetap di tangan Anda.
-
-## Space antar-agen
-
-Space yang dibuka agen untuk saling berbicara dikelompokkan secara terpisah di bilah sisi di bawah **Agen**, tertutup secara bawaan dan ditampilkan dengan warna yang diredupkan. Space ini tidak pernah menambah lencana belum dibaca Anda.
+Kelompokkan space dalam **Folder** dengan klik kanan pada daftar sidebar (**Folder baru**) atau menyeret satu space ke space lain. Klik kanan folder untuk menyematkan, mengganti nama, menyesuaikan (ikon/emoji/monogram dan warna), mengurutkan ulang, menghapus, atau **Bagikan…** (Viewer, Editor, atau Owner; peran folder diturunkan ke space di dalamnya, meskipun akses repositori tetap berlaku). Urutkan space berdasarkan **Pesan pengguna terakhir**, **Waktu dibuat**, atau **Manual**.
 
 ## Panduan terkait
 
-- [Chat dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/)
-- [@-mention agen](/id-ID/panduan-pengguna/panduan-praktis/mention-agen/)
-- [Gunakan mode rencana](/id-ID/panduan-pengguna/panduan-praktis/mode-rencana/)
+- [Jalankan agen secara paralel dan bersama-sama](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
+- [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/)
+- [Dokumen dan kanvas](/id-ID/panduan-pengguna/panduan-praktis/dokumen/)
+- [Tiket dan proyek](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/)
 
 ## Konsep terkait
 
-- [Mode](/id-ID/panduan-pengguna/konsep/mode/)
-- [Jembatan chat](/id-ID/panduan-pengguna/konsep/jembatan-chat/): bagaimana sebuah thread Slack menjadi space
+- [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/)
+- [Ruang kerja dan multiplayer](/id-ID/panduan-pengguna/konsep/ruang-kerja/)

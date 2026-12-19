@@ -1,85 +1,78 @@
 ---
-title: Nagraj i podsumuj spotkanie
-description: Nagraj rozmowę, otrzymaj transkrypt i zamień go na notatki, zadania i decyzje.
+title: Spotkania i kalendarz
+description: Nagrywaj rozmowy z lokalną transkrypcją i etykietami mówców, zamieniaj zadania w zgłoszenia i synchronizuj Kalendarz Google.
 slug: pl-PL/podrecznik/poradniki/nagrywanie-spotkania
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Zobacz [Spotkania i transkrypcja](/pl-PL/podrecznik/koncepcje/spotkania/), aby poznać zasadę działania.
+Nagrywaj spotkania bezpośrednio w Control Center, aby otrzymać transkrypt z etykietami mówców, uporządkowane notatki, zadania i decyzje. Połącz **Kalendarz Google**, aby zobaczyć swój harmonogram, odpowiadać na zaproszenia (RSVP), tworzyć i przenosić wydarzenia oraz dołączać i nagrywać jednym kliknięciem.
 
-## Zanim zaczniesz
+## Nagraj spotkanie
 
-- **Poczekaj na model mowy, a potem zrestartuj serwer.** Serwer pobiera wybrany model mowy przy pierwszym rozruchu, ale wczytuje go dopiero przy starcie. Bez niego nagrywanie kończy się błędem `Could not start recording on the host: …`. Aby wybrać inny model, przejdź do **Ustawienia → Serwer → Modele głosu i spotkań**; to także wymaga restartu.
-- Przyznaj uprawnienie do **mikrofonu**, gdy system zapyta o nie przy pierwszym
-  nagraniu.
-- W systemie **macOS 14.4+** dźwięk systemowy nie wymaga sterownika, ale system pyta drugi raz o uprawnienie do _przechwytywania dźwięku_. Odmowa kończy start błędem `System-audio capture permission denied.` Poniżej macOS 14.4 przechwytywanie dźwięku systemowego nie istnieje.
-- W systemie **Linux** w `PATH` musi znajdować się `parecord` (pulseaudio-utils) albo `pw-record` (pipewire). Bez któregokolwiek z nich start kończy się błędem `No system-audio capture tool found`.
+### Przed pierwszym nagraniem
 
-:::caution[Dokąd trafia dźwięk Twojego spotkania]
-Nagrywanie i transkrypcja działają na hoście serwera, ale opracowanie to zwykłe uruchomienie agenta: pełny transkrypt i twoje notatki trafiają do dostawcy modeli, którego używa agent podsumowujący. Jeśli transkrypt nie może opuścić maszyny, wskaż temu agentowi lokalnego dostawcę.
+- **Model mowy:** serwer pobiera model mowy przy pierwszym uruchomieniu i ładuje go przy starcie. Wybierz model w **Ustawienia → Serwer → Modele głosu i spotkań** (po zmianie uruchom ponownie).
+- **Uprawnienia systemu:** przy pierwszym nagraniu zezwól na dostęp do mikrofonu. Na **macOS 14.4+** zatwierdź drugi monit o *przechwytywanie dźwięku* dla dźwięku systemowego. Na **Linuksie** zainstaluj `parecord` (`pulseaudio-utils`) albo `pw-record` (`pipewire`).
+
+:::note[Prywatność]
+Przechwytywanie dźwięku i transkrypcja działają lokalnie na maszynie serwera. Podsumowanie wysyła transkrypt i twoje notatki do dostawcy modelu agenta podsumowującego — jeśli transkrypty mają zostać na maszynie, ustaw temu agentowi model lokalny.
 :::
 
-## Rozpocznij nagrywanie
+### Nagrywanie i podsumowanie
 
-1. Otwórz **Spotkania** na pasku bocznym.
-2. Kliknij **Nagraj spotkanie**.
+1. Otwórz **Spotkania** na pasku bocznym i kliknij **Nagraj spotkanie**.
+   - Na komputerze dźwięk systemowy jest przechwytywany automatycznie. W przeglądarce udostępnij kartę lub ekran z włączonym dźwiękiem (Safari, Firefox i udostępnianie pełnego ekranu na macOS często nie przesyłają dźwięku systemowego).
+2. Podczas rozmowy: szybko zapisz notatki w **Twoje notatki**, wybierz **Szablon**, który ukształtuje podsumowanie, użyj **Wstrzymaj/Wznów** albo **Odepnij** pływający pasek narzędzi (komputer). Transkrypt na żywo oznacza mówców jako **Ty** lub **Inni**.
+3. Kliknij **Zatrzymaj i podsumuj**. Spotkanie pokazuje **Przetwarzanie**, gdy mówcy są rozdzielani i podsumowywani, a potem przełącza się na **Gotowe**.
 
-Nagrywanie zaczyna się od razu i przechwytuje twój mikrofon oraz dźwięk systemowy, w którym słychać pozostałych uczestników.
+Gdy **Automatycznie wykrywaj spotkania** jest włączone (**Ustawienia → Ty → Dźwięk**), aplikacja desktopowa wykrywa aktywne wydarzenia kalendarza lub działające aplikacje rozmów (Zoom, Webex), proponuje **Wykryto spotkanie → Nagraj spotkanie** i pyta, gdy rozmowa wygląda na zakończoną.
 
-W przeglądarce dźwięk systemowy to udostępnianie ekranu, które musi zawierać dźwięk. Udostępnij kartę przeglądarki (albo cały ekran) i włącz dźwięk karty lub systemu w oknie wyboru. Safari, Firefox i udostępnianie pełnego ekranu w systemie macOS często nie potrafią go dostarczyć.
+### Przejrzyj opracowanie
 
-### Pozwól aplikacji zaproponować nagrywanie
+Otwórz karty **Notatki**, **Transkrypt**, **Zadania** i **Decyzje**, aby:
 
-Gdy opcja **Automatycznie wykrywaj spotkania** jest włączona (domyślnie w **Ustawienia → Ty → Dźwięk**), strona **Spotkania** w aplikacji desktopowej pokazuje **Wykryto spotkanie**, gdy trwa wydarzenie w połączonym kalendarzu albo działa aplikacja do konferencji, takiej jak Zoom czy Webex. Kliknij **Nagraj spotkanie**, aby zacząć, albo **Odrzuć**. Podczas nagrywania, gdy rozmowa wydaje się zakończona, pyta: "This meeting looks over. Stop recording?".
+- **Zmień nazwy mówców** (i zapisz profil głosu, aby automatycznie je oznaczać w kolejnych spotkaniach).
+- **Odtwórz** audio, **Edytuj** pola, zaznaczaj zadania lub kliknij **Eksportuj** (plik Markdown albo schowek).
+- Kliknij **Utwórz zgłoszenie** przy dowolnym zadaniu, aby zgłosić powiązane zgłoszenie, które możesz przekazać agentowi.
+- **Powiąż z wydarzeniem** albo **Ponów podsumowanie** (tylko na komputerze, tak samo jak anulowanie spotkania w toku).
 
-## W trakcie spotkania
+## Połącz Kalendarz Google
 
-- **Rób pobieżne notatki** w polu **Twoje notatki**. Są one przekazywane agentowi podsumowującemu później, więc zapisuj wszystko, co transkrypt może pominąć.
-- **Wybierz szablon notatek** w wierszu **Szablon**. Kształtuje on podsumowanie tego spotkania, a późniejsze ponowne uruchomienie używa tego samego szablonu.
-- **Wstrzymaj** i **Wznów**. Dźwięk jest ignorowany podczas wstrzymania.
-- **Odepnij** unosi mały pasek narzędzi nagrywania nad innymi oknami (na komputerze). Odpina się też samo, gdy w trakcie nagrywania przełączysz się na inną aplikację. Przytrzymaj jego przycisk zatrzymania, aby zakończyć nagrywanie.
-- Podgląd transkrypcji na żywo oznacza twoje słowa etykietą **Ty**, a wszystkich w rozmowie etykietą **Inni**.
+Konta kalendarza należą do jednego obszaru roboczego i jednego członka i synchronizują się co dwie minuty.
 
-:::note[Bardzo cichy mówca może nie zostać przepisany]
-Dźwięk, który nigdy nie przekracza progu ciszy, jest pomijany, więc słaby lub odległy mówca może nie dać żadnej transkrypcji. Jeśli mikrofon milczy, gdy inni mówią, ekran ostrzega, że mikrofon może być wyciszony.
-:::
+1. Otwórz **Kalendarz** na pasku bocznym i kliknij **Dodaj konto kalendarza** (także w **Ustawienia → Ty → Profil → Kalendarz Google**).
+2. Kliknij **Połącz Kalendarz Google**, wybierz konto i zatwierdź dostęp do kalendarza.
+3. Jeśli twój serwer używa **Control Center Connect**, wpisz 8-znakowy kod widoczny w przeglądarce (albo pozwól, by link `control-center://` wykonał to za ciebie). Przy własnej aplikacji Google serwera okno zamknie się automatycznie.
 
-## Zatrzymaj i podsumuj
+Powtórz, aby połączyć wiele kont Google; pojedyncze kalendarze można ukryć w pasku bocznym.
 
-1. Kliknij **Zatrzymaj i podsumuj**.
-2. Spotkanie się otwiera, oznaczone **Przetwarzanie**, podczas gdy mówcy są rozdzielani i pisane jest podsumowanie.
-3. Zmienia się na **Gotowe** samoczynnie, gdy podsumowanie jest gotowe.
+### Zarządzaj wydarzeniami i nagrywaj z Kalendarza
 
-## Przejrzyj opracowanie
+- **Zarezerwuj:** przeciągnij po siatce czasu (tydzień/dzień/miesiąc) albo kliknij **+**.
+- **Przenieś / zmień rozmiar:** przeciągnij wydarzenie lub jego dolną krawędź (tylko wydarzenia, których jesteś właścicielem lub organizatorem).
+- **RSVP / usuń:** otwórz wydarzenie, aby kliknąć **Tak / Może / Nie** albo ikonę kosza.
+- **Dołącz i nagraj (komputer):** otwórz wydarzenie kalendarza (albo kliknij alert **Spotkanie wkrótce się rozpocznie**) i kliknij **Dołącz i nagraj**, aby otworzyć link do rozmowy, rozpocząć nagrywanie i automatycznie powiązać spotkanie.
 
-Spotkanie ma karty **Notatki**, **Transkrypt**, **Zadania** i **Decyzje**. Stąd możesz:
+<details>
+<summary>Ponownie połącz, rozłącz lub użyj własnego klienta OAuth Google</summary>
 
-- **Zmień nazwy mówców**: zmień `Person 1` na prawdziwe imię, dla jednej wypowiedzi albo całego spotkania. Gdy zostaniesz o to poproszony, zapisz profil głosu, a mówca zostanie automatycznie nazwany w kolejnych spotkaniach.
-- **Odtwórz** nagranie z paska odtwarzania.
-- **Edytuj** tytuł, notatki, zadania i decyzje oraz odhaczaj zadania, gdy je wykonasz.
-- **Utwórz zgłoszenie** na podstawie zadania: tworzy nowe, nieprzypisane zgłoszenie z tytułem zadania i wiąże je z powrotem z tym wierszem. Przypisz je do agenta już z poziomu samego zgłoszenia (zobacz [Deleguj pracę agentom](/pl-PL/podrecznik/poradniki/delegowanie-zgloszen/)).
-- **Powiąż z wydarzeniem**, aby dołączyć spotkanie do wydarzenia w kalendarzu.
-- **Ponów podsumowanie**, aby uzyskać świeży przebieg, na przykład po zmianie nazw mówców.
-- **Eksportuj** spotkanie jako Markdown, do pliku lub do schowka.
+Jeśli Google cofnie dostęp albo zmieni się klient Google serwera lub klucz Connect, pojawi się baner **Połącz ponownie**. Kliknij **Połącz ponownie**, aby ponownie autoryzować. Użyj **Rozłącz** w pasku bocznym kalendarza, aby usunąć zsynchronizowane wydarzenia i zapisane dane logowania.
 
-**Ponów podsumowanie** i zatrzymanie przetwarzanego spotkania są dostępne tylko na komputerze.
+**Własny klient Google (administrator serwera):**
+1. W [konsoli Google Cloud](https://console.cloud.google.com/apis/credentials) włącz **Google Calendar API** i skonfiguruj OAuth z zakresami `calendar.events`, `calendar.calendarlist.readonly`, `openid` i `email` (dopóki aplikacja nie jest zweryfikowana, dodaj siebie jako użytkownika testowego).
+2. Utwórz klienta OAuth typu **Web application** i skopiuj dokładny URI przekierowania z **Ustawienia → Serwer → Logowanie jednokrotne → Aplikacje dostawców → Google → Adresy zwrotne** (`<server origin>/oauth/google/callback`).
+3. Wklej **Identyfikator klienta** i **Sekret klienta** tam, albo umieść `GOOGLE_OAUTH_CLIENT_ID` i `GOOGLE_OAUTH_CLIENT_SECRET` w pliku `.env` serwera (nigdy nie eksportowane w środowisku powłoki; w Dockerze zamontuj go pod `/app/bin/.env`).
 
-W aplikacji desktopowej odtwarzanie i wszystkie inne dźwięki aplikacji trafiają na **Urządzenie wyjściowe** wybrane w **Ustawienia → Ty → Audio**.
+**Własna aplikacja Google jednego obszaru roboczego (administrator obszaru):** w **Ustawienia → Obszar roboczy → Integracje → Control Center Connect** wybierz **Użyj własnych aplikacji**, kliknij **Zastosuj**, a następnie wypełnij kartę **Aplikacja Kalendarza Google**. Pamiętaj, że **Użyj własnych aplikacji** przełącza na tym obszarze również GitHub, Linear i wyszukiwanie GIF.
 
-## Nagraj bezpośrednio z wydarzenia w kalendarzu
-
-Jeśli [połączyłeś kalendarz](/pl-PL/podrecznik/poradniki/podlaczanie-kalendarza/), możesz pominąć ręczne rozpoczęcie. Ta opcja jest dostępna tylko na komputerze.
-
-1. Otwórz wydarzenie w **Kalendarz**.
-2. Kliknij **Dołącz i nagraj**. Wydarzenie bez linku do połączenia zamiast tego pokazuje **Nagraj spotkanie**.
-
-Control Center otwiera link do rozmowy w przeglądarce, uruchamia nagrywanie i wiąże je z wydarzeniem. Powiadomienie **Spotkanie wkrótce się rozpocznie** oferuje te same akcje: **Dołącz do spotkania** i **Dołącz i nagraj**.
+</details>
 
 ## Powiązane poradniki
 
-- [Połącz Google Calendar](/pl-PL/podrecznik/poradniki/podlaczanie-kalendarza/)
-- [Deleguj pracę agentom](/pl-PL/podrecznik/poradniki/delegowanie-zgloszen/)
+- [Zgłoszenia i projekty](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
+- [Skrzynka, powiadomienia i kanał aktualności](/pl-PL/podrecznik/poradniki/przeglad-skrzynki/)
+- [Hostuj Control Center Connect](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-connect/)
 
 ## Powiązane koncepcje
 
-- [Spotkania i transkrypcja](/pl-PL/podrecznik/koncepcje/spotkania/)
+- [Spotkania i kalendarz](/pl-PL/podrecznik/koncepcje/spotkania/)

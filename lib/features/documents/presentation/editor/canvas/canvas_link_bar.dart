@@ -1,26 +1,26 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_board.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_board_commands.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_board_media.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_chrome.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/utils/open_url.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' hide Element;
-import 'package:markdraw/markdraw.dart' hide TextAlign;
+import 'package:flutter/widgets.dart';
 
-/// The link bar beside a selected element: shows its link, edits it, or
-/// waits for the element the link should point to.
+/// The bar over a selected link node: its address, which opens in the
+/// browser, and a field to change it.
+///
+/// Only an `http` or `https` address is ever opened. A board is something
+/// an agent or another app may have written, and its link is not trusted
+/// to name any other kind of place.
 class CanvasLinkBar extends StatefulWidget {
   /// Creates a [CanvasLinkBar].
-  const CanvasLinkBar({
-    super.key,
-    required this.controller,
-    required this.canvasSize,
-  });
+  const CanvasLinkBar({super.key, required this.board});
 
-  /// The board's controller. The parent rebuilds this widget when it changes.
-  final MarkdrawController controller;
-
-  /// Size of the board on screen, for scrolling a linked element into view.
-  final Size canvasSize;
+  /// The board. The parent rebuilds this widget when it changes.
+  final CanvasBoard board;
 
   /// Width of the bar.
   static const double width = 320;
@@ -32,25 +32,27 @@ class CanvasLinkBar extends StatefulWidget {
 class _CanvasLinkBarState extends State<CanvasLinkBar> {
   final _text = TextEditingController();
   final _focus = FocusNode();
-  bool _wasEditing = false;
+  late bool _editing;
 
-  MarkdrawController get _canvas => widget.controller;
+  CanvasBoard get _board => widget.board;
 
-  Element? get _element {
-    final selected = _canvas.selectedElements;
-    return selected.length == 1 ? selected.first : null;
+  String get _url => _board.selectedLink?.url ?? '';
+
+  static bool _opens(String url) {
+    final uri = Uri.tryParse(url);
+    return uri != null &&
+        uri.host.isNotEmpty &&
+        (uri.isScheme('http') || uri.isScheme('https'));
   }
 
   @override
   void initState() {
     super.initState();
-    _syncEditing();
-  }
-
-  @override
-  void didUpdateWidget(CanvasLinkBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _syncEditing();
+    // A link just made has nothing to show yet: straight to the field.
+    _editing = !_opens(_url);
+    if (_editing) {
+      _startEditing();
+    }
   }
 
   @override
@@ -60,36 +62,25 @@ class _CanvasLinkBarState extends State<CanvasLinkBar> {
     super.dispose();
   }
 
-  /// Entering the editor loads the element's link and selects it.
-  void _syncEditing() {
-    final editing = _canvas.isLinkEditorEditing && !_canvas.linkToElementMode;
-    if (editing && !_wasEditing) {
-      final link = _element?.link ?? '';
-      _text
-        ..text = link
-        ..selection = TextSelection(baseOffset: 0, extentOffset: link.length);
-      _focus.requestFocus();
-    }
-    _wasEditing = editing;
+  void _startEditing() {
+    final url = _url;
+    _text
+      ..text = url
+      ..selection = TextSelection(baseOffset: 0, extentOffset: url.length);
+    _editing = true;
+    _focus.requestFocus();
   }
 
   void _close() {
-    _canvas
+    _board
       ..closeLinkEditor()
       ..keyboardFocusNode.requestFocus();
   }
 
-  void _setLink(String? link) {
-    final element = _element;
-    if (element != null) {
-      _canvas.setElementLink(element.id, link);
-    }
-    _close();
-  }
-
   void _save() {
-    final url = _text.text.trim();
-    _setLink(url.isEmpty ? null : url);
+    _board
+      ..setLink(_text.text)
+      ..keyboardFocusNode.requestFocus();
   }
 
   CanvasChip _chip(String label, IconData icon, VoidCallback onPressed) =>
@@ -101,10 +92,7 @@ class _CanvasLinkBarState extends State<CanvasLinkBar> {
       );
 
   Widget _buildInfo(AppLocalizations l10n, DesignSystemTokens t) {
-    final link = _element?.link ?? '';
-    // A link to another element stores its id, which says nothing to a
-    // reader; name what it is instead.
-    final toElement = link.startsWith('#');
+    final url = _url;
     return Row(
       children: [
         const SizedBox(width: AppSpacing.xs),
@@ -112,36 +100,37 @@ class _CanvasLinkBarState extends State<CanvasLinkBar> {
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: CcTappable(
-            onPressed: link.isEmpty
-                ? null
-                : () => _canvas.followLink(link, widget.canvasSize),
+            onPressed: _opens(url) ? () => openExternalUrl(url) : null,
             builder: (context, states) => Text(
-              toElement ? l10n.documentCanvasLinkedElement : link,
+              url,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               // RTL carve-out: a URL reads left to right.
-              textDirection: toElement ? null : TextDirection.ltr,
-              style:
-                  (toElement
-                          ? CcTypography.bodySm
-                          : CcFonts.code(textStyle: CcTypography.bodySm))
-                      .copyWith(
-                        color: t.accentText,
-                        decoration: states.contains(WidgetState.hovered)
-                            ? TextDecoration.underline
-                            : TextDecoration.none,
-                        decorationColor: t.accentText,
-                      ),
+              textDirection: TextDirection.ltr,
+              style: CcFonts.code(textStyle: CcTypography.bodySm).copyWith(
+                color: t.accentText,
+                decoration: states.contains(WidgetState.hovered)
+                    ? TextDecoration.underline
+                    : TextDecoration.none,
+                decorationColor: t.accentText,
+              ),
             ),
           ),
         ),
-        _chip(l10n.documentCanvasLinkEdit, AppIcons.pencil, () {
-          _canvas.openLinkEditor();
-        }),
+        if (!_board.readOnly)
+          CanvasChip(
+            label: l10n.documentCanvasToolEmbed,
+            icon: AppIcons.browser,
+            selected: _board.selectedLink?.embed ?? false,
+            tooltipPlacement: CcTooltipPlacement.top,
+            onPressed: () => _board.setLinkEmbedded(
+              embed: !(_board.selectedLink?.embed ?? false),
+            ),
+          ),
         _chip(
-          l10n.documentCanvasLinkRemove,
-          AppIcons.unlink,
-          () => _setLink(null),
+          l10n.documentCanvasLinkEdit,
+          AppIcons.pencil,
+          () => setState(_startEditing),
         ),
         _chip(l10n.close, AppIcons.x, _close),
       ],
@@ -149,44 +138,28 @@ class _CanvasLinkBarState extends State<CanvasLinkBar> {
   }
 
   Widget _buildEditor(AppLocalizations l10n) {
-    final hasLink = _text.text.isNotEmpty || _element?.link != null;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return Row(
       spacing: AppSpacing.xs,
       children: [
-        CallbackShortcuts(
-          bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
-          child: CcTextField(
-            controller: _text,
-            focusNode: _focus,
-            size: CcTextFieldSize.sm,
-            hintText: 'https://',
-            textStyle: CcFonts.code(textStyle: CcTypography.bodySm),
-            onSubmitted: (_) => _save(),
+        Expanded(
+          child: CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.escape): _close,
+            },
+            child: CcTextField(
+              controller: _text,
+              focusNode: _focus,
+              size: CcTextFieldSize.sm,
+              hintText: 'https://',
+              textStyle: CcFonts.code(textStyle: CcTypography.bodySm),
+              onSubmitted: (_) => _save(),
+            ),
           ),
         ),
-        Row(
-          children: [
-            CcButton(
-              variant: CcButtonVariant.ghost,
-              size: CcButtonSize.sm,
-              onPressed: _canvas.enterLinkToElementMode,
-              child: Text(l10n.documentCanvasLinkToElement),
-            ),
-            const Spacer(),
-            if (hasLink)
-              _chip(
-                l10n.documentCanvasLinkRemove,
-                AppIcons.unlink,
-                () => _setLink(null),
-              ),
-            const SizedBox(width: AppSpacing.xs),
-            CcButton(
-              size: CcButtonSize.sm,
-              onPressed: _save,
-              child: Text(l10n.save),
-            ),
-          ],
+        CcButton(
+          size: CcButtonSize.sm,
+          onPressed: _save,
+          child: Text(l10n.save),
         ),
       ],
     );
@@ -195,24 +168,11 @@ class _CanvasLinkBarState extends State<CanvasLinkBar> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final t = context.ds;
-    final Widget content;
-    if (_canvas.linkToElementMode) {
-      content = Row(
-        children: [
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(l10n.documentCanvasLinkPickElement)),
-          _chip(l10n.cancel, AppIcons.x, _close),
-        ],
-      );
-    } else if (_canvas.isLinkEditorEditing) {
-      content = _buildEditor(l10n);
-    } else {
-      content = _buildInfo(l10n, t);
-    }
     return SizedBox(
       width: CanvasLinkBar.width,
-      child: CanvasChromeSurface(child: content),
+      child: CanvasChromeSurface(
+        child: _editing ? _buildEditor(l10n) : _buildInfo(l10n, context.ds),
+      ),
     );
   }
 }

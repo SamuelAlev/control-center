@@ -1,83 +1,59 @@
 ---
-title: In Plan Studio arbeiten
-description: Prüfe, bearbeite, schätze, vergleiche und gib einen Plan im Editor von Plan Studio frei und führe parametrisierte Playbooks aus.
+title: Plan-Modus und Plan Studio
+description: Lass einen Agenten einen strukturierten Plan oder eine Orchestrierung des ganzen Teams vorschlagen, Kosten und Risiko in Plan Studio prüfen und mit einer einzigen Freigabe ausführen.
 slug: de-DE/handbuch/anleitungen/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Was Orchestrierungen und Plandokumente sind, steht unter [Orchestrierung](/de-DE/handbuch/konzepte/orchestrierung/) und [Planmodus nutzen](/de-DE/handbuch/anleitungen/planmodus/).
+Wenn eine Aufgabe zu groß oder riskant ist, um direkt mit Änderungen zu beginnen, bitte zuerst um einen Plan. Control Center hat zwei Planungs-Workflows, die beide in **Plan-Studio** geprüft werden:
 
-## Einen Plan öffnen
+- **Plan-Modus (`/plan`):** ein Agent recherchiert nur lesend und reicht einen schrittweisen Plan ein, der nach der Freigabe in derselben Unterhaltung ausgeführt wird.
+- **Orchestrierung (Modus `Orchestrate`):** ein Orchestrator (meist dein CEO-Agent) zerlegt ein großes Ziel in Rollen, Unterteilung in Tickets, optionale Recherche oder Diskussion und Synthese; mit der Freigabe wird daraus eine ausführbare Pipeline.
 
-Ein Plan gehört zu dem Gespräch, das ihn erzeugt hat: Drücke **Offen** an der Zeile des Plans im Gespräch, dann öffnet sich Plan Studio als Editor-Tab daneben.
+## Plan-Modus (`/plan`)
 
-Um alle Pläne zu sehen, wähle **Pläne** in der Befehlspalette (⌘K).
+Wechsle eine Unterhaltung über das Modus-Menü (unten links im Composer), mit `Shift+Tab` oder mit `/plan <request>` in den Modus **Plan**.
 
-Ein **Plandokument** öffnet sich schreibgeschützt, mit den klärenden Fragen, die der Agent gestellt hat, und den Antworten, die er erhalten hat, über dem Graphen. Du prüfst, schätzt ab und genehmigst oder lehnst es ab. Ein genehmigtes Dokument zeigt den Live-Zustand jedes Schritts.
+1. Der Agent liest Dateien und stellt Rückfragen, ohne etwas zu ändern.
+2. Er reicht eine strukturierte Plankarte im Chat ein (ein Lauf, der ohne `submit_plan` endet, hinterlässt eine sichtbare Warnung – lies diese und nicht nur das Abzeichen *abgeschlossen*).
+3. Klicke auf **Offen**, um den Plan in Plan Studio zu prüfen (er öffnet sich automatisch, wenn er innerhalb von 30 s eintrifft, während du zusiehst).
+4. **Überarbeiten:** antworte im Chat, während der Plan auf die Freigabe wartet, um Änderungen anzufordern.
+5. **Genehmigen:** klicke auf **Genehmigen und starten** (Chat) oder **Plan genehmigen** (Plan Studio). Die Unterhaltung wechselt zurück in den Modus **Agent** und führt jeden Schritt direkt im Thread aus.
 
-## Den DAG bearbeiten
+## Eine Orchestrierung ausführen
 
-Du kannst eine **Orchestrierung** bearbeiten, solange sie vorgeschlagen ist. Die Leinwand wird über die Tastatur gesteuert:
+1. Öffne oder lege einen Bereich mit einem **Anker-Ticket** an und wechsle optional den Modus der Unterhaltung auf **Orchestrieren**.
+2. Erwähne deinen Orchestrator mit `@` (z. B. `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Klicke auf **Offen** auf der Vorschlagskarte, um in Plan Studio zu prüfen, zu bearbeiten und zu schätzen.
+4. Klicke auf **Plan genehmigen** (erfordert Schreibzugriff auf die Repositories des Bereichs). Mit der Freigabe werden neue Rollen eingestellt, ein Team und ein Projekt angelegt und eine deterministische Pipeline gestartet, die in deinem Namen handelt.
+5. Verfolge den Fortschritt am Anker-Ticket, in der Planzeile des Bereichs oder auf der Seite **Pipelines**. Erreichen die Ausgaben das Budget des Plans, pausiert er, bis du auf **Grenze erhöhen** klickst. Beende die Orchestrierung früh mit **Orchestrierung abbrechen** / **Lauf abbrechen**.
 
-1. Drücke **n**, um einen Schritt hinzuzufügen. Er erscheint ausgewählt als „Neuer Schritt“; benenne ihn im Knoteninspektor rechts um.
-2. Drücke **e** auf dem Schritt, der zuerst laufen muss, und klicke dann den abhängigen Schritt (oder wähle ihn und drücke **Enter**), um eine Abhängigkeit zu verbinden.
-3. Drücke **x**, um die neueste Abhängigkeit des gewählten Schritts zu durchtrennen, oder schalte die exakten Abhängigkeiten im Abhängigkeitseditor des Knoteninspektors um.
-4. Drücke **Löschen**, um den gewählten Schritt zu entfernen.
+## In Plan Studio arbeiten
 
-Im Knoteninspektor bearbeitest du außerdem Beschreibung, Rolle und Ausgabeschema des Schritts. Bearbeitungen speichern sich nach einer kurzen Pause als neue Revision. Ein Validierungsfehler, der in der Freigabeleiste angezeigt wird, blockiert das Speichern, bis du ihn behebst.
+Öffne einen beliebigen Plan über seine Unterhaltungskarte oder drücke `Cmd/Ctrl+K` → **Pläne**. Plandokumente (aus `/plan`) öffnen sich schreibgeschützt; Vorschläge zu einer **Orchestrierung** lassen sich bearbeiten, solange sie vorgeschlagen sind:
 
-Recherche-, Diskussions- und Synthese-Schritte sind schreibgeschützt, und das gilt ebenso für jeden Schritt, dessen Arbeit bereits gelaufen ist.
+- **Graph bearbeiten (Tastatur):** `n` fügt einen Schritt hinzu, `e` verbindet eine Abhängigkeit (dann auf das Ziel klicken oder `Enter` drücken), `x` entfernt die neueste Abhängigkeit, und `Delete` löscht den ausgewählten Schritt. Beschreibungen, Rollen und Ausgabeschemas bearbeitest du im rechten Inspektor (Recherche-, Diskussions- und Synthese-Schritte sowie bereits ausgeführte Schritte sind schreibgeschützt).
+- **Kosten, Zeit und Risiko schätzen:** klicke in der Freigabeleiste auf **Schätzung** für Kosten- und Dauerbereiche pro Schritt sowie den Wirkungsradius (*„Noch kein Verlauf“* bedeutet unbekannt, nicht günstig).
+- **Diff und Versionen zurücksetzen:** öffne links **Versionen**, um Überarbeitungen zu vergleichen oder einen vorgeschlagenen Plan zurückzusetzen.
+- **Genehmigen oder fortsetzen:** **Plan genehmigen**, **Ablehnen**, **Knoten fortsetzen** (für einen pausierten Schritt) oder **Lauf abbrechen**. Auf dem **Telefon** kannst du einzelne Schritte genehmigen (**Ausgewählte genehmigen und ausführen**) und den Umfang später erweitern (**Weitere Schritte genehmigen**).
 
-Hat der Orchestrator den Plan überarbeitet, während du bearbeitest, wird dein Speichern mit „The plan moved on“ abgelehnt. Öffne die aktuelle Revision erneut und wiederhole deine Bearbeitung.
+## Ein Playbook ausführen
 
-## Kosten, Zeit und Risiko schätzen
+Ein **Playbook** ist eine gespeicherte Planvorlage mit Platzhaltern `{{param}}`:
 
-Drücke **Schätzen** in der Freigabeleiste.
+1. Klicke im Abschnitt **Playbooks** im Plan-Hub (oder drücke `Cmd/Ctrl+K`) bei einem Playbook auf **Ausführen**.
+2. Fülle die Parameter aus, wähle ein **Anker-Ticket** und klicke auf **Plan vorschlagen**.
 
-- Jeder Schritt bekommt ein Badge mit einem Kostenbereich und der Anzahl vergangener Läufe dahinter, oder „Noch kein Verlauf“, wenn seine Rolle noch nie gelaufen ist. Wähle einen Schritt für seinen Dauerbereich und Wirkungsradius (die Dateien und Symbole, die er berührt), oder „unbekannt“, wenn der Schritt keine nennt.
-
-Behandle „Noch kein Verlauf“ als „niemand weiß es“, nicht als „günstig“. Das Budget hält den Lauf auch an, sobald er ausgeführt wird; siehe [Orchestrierung](/de-DE/handbuch/konzepte/orchestrierung/#das-budget-hält-den-lauf-an).
-
-## Eine Revision mit einem früheren Vorschlag vergleichen
-
-Jede Bearbeitung und Revision durch den Orchestrator kommt in das Panel **Versionen** links an einem Orchestrierungsplan hinzu.
-
-1. Klicke auf eine Revision, um sie mit dem aktuellen Vorschlag zu vergleichen.
-2. Ist der Plan noch proposed, klicke das Zurückspulen-Symbol an einer Revision, um dorthin zurückzugehen.
-
-## Einen Plan genehmigen, ablehnen oder erweitern
-
-**Plan genehmigen** in der Freigabeleiste genehmigt jeden Schritt; **Ablehnen** verwirft den Plan. Das Genehmigen, das Speichern einer Revision, **Auswahl genehmigen** und **Knoten fortsetzen** brauchen Schreibzugriff auf die Repositories des Bereichs.
-
-Sobald eine Orchestrierung läuft, ändert sich die Leiste:
-
-- Hat ein Schritt mitten im Lauf angehalten, um nachzufragen, wähle ihn und
-  drücke **Knoten fortsetzen**, um ihn wieder aufzunehmen.
-- Drücke **Lauf abbrechen**, um die ganze Orchestrierung zu stoppen.
-
-**Knoten fortsetzen** und **Auswahl genehmigen** gehören der Person, für die der Lauf handelt (einem Admin des Arbeitsbereichs, wenn er für niemanden handelt). Ein ausgeführtes Plandokument bietet nur **Lauf abbrechen** an.
-
-Auf dem Telefon listet **Pläne** die Plandokumente des Arbeitsbereichs auf. Dort kannst du einen ganzen Plan genehmigen oder nur die Schritte, die du auswählst (**Auswahl genehmigen und ausführen**), und später weitere Schritte genehmigen (**Weitere Schritte genehmigen**).
-
-## Ein Playbook mit Parametern ausführen
-
-Ein Playbook ist eine gespeicherte Planvorlage mit Platzhaltern `{{param}}` im Ziel, in den Schritttiteln, in den Beschreibungen und in den Prompts.
-
-1. Drücke im Abschnitt **Playbooks** der Seite **Ausführen** am Playbook (oder wähle das Playbook in der ⌘K-Befehlspalette).
-2. Fülle die Parameter aus.
-3. Wähle das **Anker-Ticket**, gegen das der Plan vorgeschlagen wird, und drücke dann **Plan vorschlagen**.
-
-Ein Playbook auszuführen **schlägt** nur einen Plan vor. Er öffnet sich in Plan Studio als proposed, und nichts läuft, bis du ihn genehmigst.
-
-Agenten legen Playbooks mit den Tools `create_playbook` und `run_playbook` an und führen sie damit aus; siehe [Referenz der MCP-Tools](/de-DE/handbuch/referenz/mcp-tools/).
+Ein Playbook auszuführen schlägt nur einen Plan vor. Nichts wird ausgeführt, bis du ihn genehmigst.
 
 ## Verwandte Anleitungen
 
-- [Planmodus nutzen](/de-DE/handbuch/anleitungen/planmodus/): wie ein Agent mit `submit_plan` ein Plandokument erzeugt
-- [Eine Orchestrierung ausführen](/de-DE/handbuch/anleitungen/orchestrierung-ausfuehren/): der Lebenszyklus mit einmaliger Freigabe, von der Gesprächsseite
-- [Eine Pipeline erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/): wenn du Logik brauchst, die ein Playbook nicht ausdrücken kann
-- [Pipeline-Läufe überwachen](/de-DE/handbuch/anleitungen/pipelines-ueberwachen/): die Engine-Ansicht eines freigegebenen Plans
+- [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/)
+- [Pipelines und Auslöser](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
+- [Langlaufende Ziele](/de-DE/handbuch/anleitungen/ziel-verfolgen/)
+- [Tickets und Projekte](/de-DE/handbuch/anleitungen/tickets-verwalten/)
 
 ## Verwandte Konzepte
 
-- [Orchestrierung](/de-DE/handbuch/konzepte/orchestrierung/)
+- [Tickets, Pipelines und Orchestrierung](/de-DE/handbuch/konzepte/tickets/)
+- [Wie Agenten funktionieren](/de-DE/handbuch/konzepte/agentenmodell/)

@@ -1,79 +1,48 @@
 ---
 title: İlk pipeline’ınızı oluşturun
-description: Bir pipeline oluşturun, ona bir oda ve bir ajan adımı verin ve bir çalıştırma başlatın.
+description: Basit iki adımlı bir pipeline oluşturun, kaydedin ve elle çalıştırın.
 slug: tr-TR/kilavuz/ogreticiler/ilk-pipeline
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Neler oluşturacaksınız
+import { Steps } from '@astrojs/starlight/components';
 
-Bu öğreticinin sonunda şunlara sahip olacaksınız:
+**Ne oluşturacaksınız:** tetiklediğinizde deponuzda bir konuşma açan ve bir ajan kod kalitesi denetimi çalıştıran, kaydedilmiş bir iş akışı.
 
-- Depolarınızdan birinde bir konuşma açan ve bu konuşmaya bir ajan gönderen, kaydedilmiş bir pipeline
-- Ajanın işinin adım adım görünür olduğu, tamamlanmış bir çalıştırma
+**Ön koşullar:** yapılandırılmış bir ajanı ve kayıtlı bir depoyu olan [İlk ajanınızı gönderin](/tr-TR/kilavuz/ogreticiler/ilk-ajan/) öğreticisini tamamlamış olmalısınız.
 
-Ön koşullar: [İlk ajanınızı gönderin](/tr-TR/kilavuz/ogreticiler/ilk-ajan/) tamamlanmış olsun; böylece bir adaptörü ve modeli olan bir ajanınız ve çalışma alanına bağlı bir deponuz olur.
+<Steps>
 
-## 1. Adım: Bir pipeline oluşturun
+1. **Pipeline'ı oluşturun**
 
-1. **Ayarlar → Çalışma alanı → Pipelines** bölümüne gidin
-2. **Yeni pipeline**'a tıklayın
-3. **Yeniden adlandır**'a basın (başlığın yanındaki kalem) ve adını `code_quality_check` olarak verin
+   **Ayarlar → Çalışma alanı → Pipelines** bölümüne gidin, **Yeni pipeline** düğmesine tıklayın, kalem simgesine (**Yeniden adlandır**) tıklayın ve adını `code_quality_check` olarak verin.
 
-**Kontrol noktası.** Tuval bir **Elle çalıştırma** tetikleyicisi içerir. Zaten etkindir, böylece pipeline elle başlatılabilir.
+   Tuval, **Elle çalıştırma** tetikleyicisi zaten etkin olarak başlar.
 
-## 2. Adım: Bir konuşma açın
+2. **Konuşmayı aç adımını ekleyin**
 
-Ajan adımları, çalıştırmanın önce açtığı bir odada çalışır.
+   **Düğüm kitaplığı** bölümünden **Konuşmayı aç** öğesini tuvale sürükleyin ve **Elle çalıştırma** öğesinin çıkış portunu buna bağlayın. Düğümü seçin, **Klonlanacak depolar** altından deponuzu seçin ve **Dal (varsayılan)** alanına varsayılan dalını (ör. `main`) girin.
 
-1. **Düğüm kitaplığı**'ndan **Konuşmayı aç**'ı tuvale sürükleyin
-2. **Elle çalıştırma** düğümünün sağ kenarındaki çıkış portundan yeni düğüme sürükleyin
-3. **Konuşmayı aç** düğümünü seçin ve **Klonlanacak depolar** altında deponuzu seçin; **Dal (varsayılan)** alanına ise `main` gibi varsayılan dalı yazın
+3. **Özel istem adımı ekleyin**
 
-**Kontrol noktası.** **Elle çalıştırma** düğümünden **Konuşmayı aç** düğümüne bir kablo uzanır.
+   **Özel istem** öğesini tuvale sürükleyin ve **Konuşmayı aç** öğesini ona bağlayın. Düğümü seçin ve şunları ayarlayın:
+   - **Ajan:** önceki öğreticideki ajanınız
+   - **İstem şablonu:** `Review the code in this repository for quality issues. List what you find.`
 
-## 3. Adım: Ajan adımını ekleyin
+4. **Kaydet**
 
-1. Tuvale **Özel istem** sürükleyin
-2. **Konuşmayı aç** düğümünün çıkış portundan ona sürükleyin
-3. **Özel istem** düğümünü seçin ve şunları ayarlayın:
-   - **Ajan**: önceki öğreticiden gelen ajanınız
-   - **Prompt şablonu**: “Bu depodaki kodu kalite sorunları açısından inceleyin. Bulduklarınızı listeleyin.”
+   Başlıktaki **Kaydet** düğmesine tıklayın. **Kaydedilmemiş değişiklikler** etiketi kaybolur.
 
-**Kontrol noktası.** Düğümün **Alan** alanında **Konuşmayı aç tarafından açıldı** yazar.
+5. **Çalıştırın ve izleyin**
 
-## 4. Adım: Kaydedin
+   Kenar çubuğunda **Pipelines** öğesine tıklayın, **Pipeline çalıştır** düğmesine tıklayın, `code_quality_check` öğesini seçin ve formdaki **Pipeline çalıştır** düğmesine tıklayın.
 
-Düzenleyici başlığındaki **Kaydet**’e basın.
+   Çalıştırma grafiğindeki **Özel istem** adımına tıklayarak **Ajan etkinliğini** canlı izleyin ve tamamlandığında son **Çıktı** değerini okuyun.
 
-**Kontrol noktası.** **Kaydedilmemiş değişiklikler** yazısı kaybolur.
-
-## 5. Adım: Çalıştırın
-
-1. Kenar çubuğunda **Pipelines**’a tıklayın
-2. Başlıktaki **Pipeline çalıştır**’a tıklayın
-3. Sol raydan `code_quality_check` seçin
-4. Formdaki **Pipeline çalıştır**'a tıklayın — pipeline'ınız hiçbir girdi tanımlamadığı için doldurulacak bir şey yoktur
-
-**Kontrol noktası.** Bir bildirim, çalıştırmanın başladığını doğrular ve Control Center çalıştırma ayrıntısını açar.
-
-## 6. Adım: Ajanı izleyin
-
-Ayrıntı panelini açmak için grafikteki **Özel istem** adımına tıklayın:
-
-- **Ajan etkinliği**, ajanın çalışmasını ve okuduğu ve yazdığı şeylerin canlı dökümünü gösterir
-- **Çıktı**, bittiğinde gönderdiği şeyi tutar
-
-**Kontrol noktası.** Her adım tamamlandı olarak görünür ve adımın çıktısı ajanın incelemesini taşır.
+</Steps>
 
 ## Özet
 
-Bir pipeline oluşturdunuz, onu deponuz üzerinde bir odaya bağladınız, bir ajan adımı eklediniz, kaydettiniz, bir çalıştırma başlattınız ve ajanın çalışmasını izlediniz.
+Tekrarlanabilir bir iş akışı oluşturdunuz, kaydettiniz ve çalıştırdınız. Daha büyük pipeline'lar dallar, paralel adımlar, döngüler ve insan onay kapıları ekler; hepsi aynı adım-ve-bağlama düzenini izler.
 
-Pipeline’lar bundan çok daha büyük olabilir — koşullu yönlendiriciler, paralel dallar, birleştirme düğümleri, her öğe için dağıtım, insan kapıları — ama şekil asla değişmez: bir DAG içinde durum taşıyan adımlar.
-
-**Sonraki:** [Slack’i çalışma alanınıza bağlayın](/tr-TR/kilavuz/ogreticiler/ilk-sohbet-koprusu/), bu dizideki son öğretici.
-
-- [Pipeline tetikleyicilerini kurun](/tr-TR/kilavuz/nasil-yapilir/pipeline-tetikleyicileri/) — pipeline’ları olaylardan ya da bir zamanlamadan başlatmak için
-- Alttaki model için [Pipeline’lar ve otomasyon](/tr-TR/kilavuz/kavramlar/pipelinelar/)
-- Her adım türü için [Pipeline adım türleri](/tr-TR/kilavuz/referans/pipeline-adimlari/)
+**Sonraki:** günlük görevler için [Nasıl yapılır kılavuzlarına](/tr-TR/kilavuz/nasil-yapilir/) göz atın ya da pipeline'ları zamanlamalar ve olaylarda otomatik çalıştırmak için [Pipeline'lar ve tetikleyiciler](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/) sayfasına bakın.

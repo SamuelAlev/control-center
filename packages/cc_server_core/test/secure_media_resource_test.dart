@@ -36,6 +36,7 @@ void main() {
     late bool member;
     late int audioLookups;
     late int blobLookups;
+    late List<(int?, int)> pdfRenders;
     late int blobWrites;
     late List<int>? uploadedBytes;
     late String? uploadedType;
@@ -162,6 +163,7 @@ void main() {
       member = true;
       audioLookups = 0;
       blobLookups = 0;
+      pdfRenders = [];
       blobWrites = 0;
       uploadedBytes = null;
       uploadedType = null;
@@ -212,6 +214,25 @@ void main() {
               ? (file: blobFile, contentType: blobMime)
               : null;
         },
+        // A three-page PDF, whatever the blob: the route's checks are what
+        // is under test, not PDFium.
+        pdfPages:
+            ({
+              required file,
+              required page,
+              required maxDimension,
+              abandoned,
+            }) async {
+              pdfRenders.add((page, maxDimension));
+              if (page != null && page > 3) {
+                throw StateError('no such page');
+              }
+              return (
+                pageCount: 3,
+                bytes: page == null ? null : <int>[0xff, 0xd8, page],
+                contentType: page == null ? null : 'image/jpeg',
+              );
+            },
         blobPut:
             ({
               required String workspaceId,
@@ -486,6 +507,162 @@ void main() {
         expect(blobWrites, 1);
       },
     );
+
+    group('a file sent in pieces', () {
+      const id = 'upload-0123456789abcdef';
+      final payload = List<int>.generate(300 * 1024, (index) => index % 251);
+
+      Future<(int, Map<String, dynamic>?)> piece(
+        int offset,
+        List<int> data, {
+        String upload = id,
+        int? total,
+        String? signature,
+        bool abandon = false,
+      }) async {
+        final response = await remote.resources.request(
+          'POST',
+          blobPutUrl(signature: signature).replace(
+            queryParameters: {
+              ...blobPutUrl(signature: signature).queryParameters,
+              'u': upload,
+              if (abandon) 'x': '1',
+              if (!abandon) 'o': '$offset',
+              if (!abandon) 'n': '${total ?? payload.length}',
+            },
+          ),
+          headers: const {
+            'content-type': ['application/pdf'],
+            'x-cc-file-name': ['Pricing%202027.pdf'],
+          },
+          body: Stream<List<int>>.value(data),
+        );
+        final body = await bytes(response);
+        return (
+          response.statusCode,
+          body.isEmpty
+              ? null
+              : jsonDecode(utf8.decode(body)) as Map<String, dynamic>,
+        );
+      }
+
+      test('is stored once, whole, when its last piece lands', () async {
+        final (first, at) = await piece(0, payload.sublist(0, 100 * 1024));
+        expect(first, HttpStatus.accepted);
+        expect(at, {'offset': 100 * 1024});
+        expect(blobWrites, 0);
+        final (second, then) = await piece(
+          100 * 1024,
+          payload.sublist(100 * 1024, 200 * 1024),
+        );
+        expect(second, HttpStatus.accepted);
+        expect(then, {'offset': 200 * 1024});
+
+        final (last, receipt) = await piece(
+          200 * 1024,
+          payload.sublist(200 * 1024),
+        );
+        expect(last, HttpStatus.ok);
+        expect(receipt!['ref'], 'blob:sha256:$hash');
+        expect(receipt['file_id'], 'file-1');
+        expect(blobWrites, 1);
+        expect(uploadedBytes, payload);
+        expect(uploadedName, 'Pricing 2027.pdf');
+        expect(uploadedType, 'application/pdf');
+        expect(uploadedUserId, 'member-a');
+      });
+
+      test('a piece out of place is told where the upload stands, and the '
+          'upload goes on from there', () async {
+        await piece(0, payload.sublist(0, 100 * 1024));
+        // The answer to a piece was lost, and the client sends it again; or
+        // it skips ahead.
+        for (final offset in [0, 150 * 1024]) {
+          final (status, at) = await piece(
+            offset,
+            payload.sublist(offset, offset + 1024),
+          );
+          expect(status, HttpStatus.conflict);
+          expect(at, {'offset': 100 * 1024});
+        }
+        final (last, _) = await piece(100 * 1024, payload.sublist(100 * 1024));
+        expect(last, HttpStatus.ok);
+        expect(uploadedBytes, payload);
+
+        // Nothing is known of an upload that was never begun.
+        final (status, at) = await piece(
+          4096,
+          payload.sublist(4096, 8192),
+          upload: 'upload-never-begun-000',
+        );
+        expect(status, HttpStatus.conflict);
+        expect(at, {'offset': 0});
+        expect(blobWrites, 1);
+      });
+
+      test('let go of, it leaves nothing behind', () async {
+        await piece(0, payload.sublist(0, 100 * 1024));
+        final (gone, _) = await piece(0, const [0], abandon: true);
+        expect(gone, HttpStatus.noContent);
+        final (status, at) = await piece(
+          100 * 1024,
+          payload.sublist(100 * 1024),
+        );
+        expect(status, HttpStatus.conflict);
+        expect(at, {'offset': 0});
+        expect(blobWrites, 0);
+      });
+
+      test('is refused when it is malformed, too large, or longer than it '
+          'said', () async {
+        expect((await piece(0, const [1], upload: 'short')).$1, 400);
+        expect(
+          (await piece(0, const [1], upload: '../../etc/passwd-0000')).$1,
+          400,
+        );
+        expect((await piece(0, const [1], total: 0)).$1, 400);
+        expect(
+          (await piece(0, const [1], total: 24 * 1024 * 1024 + 1)).$1,
+          HttpStatus.requestEntityTooLarge,
+        );
+        // Said to be 10 bytes, sent 11: dropped, and gone.
+        expect((await piece(0, List.filled(11, 7), total: 10)).$1, 400);
+        expect((await piece(5, const [1], total: 10)).$2, {'offset': 0});
+        expect(blobWrites, 0);
+      });
+
+      test('needs the write signature and membership like a whole file, and '
+          'a member holds only so many at once', () async {
+        final (forged, _) = await piece(0, const [
+          1,
+          2,
+        ], signature: sign('blob:$workspace:$hash'));
+        expect(forged, HttpStatus.forbidden);
+
+        for (var i = 0; i < 4; i++) {
+          final (status, _) = await piece(0, const [
+            1,
+          ], upload: 'upload-held-open-000$i');
+          expect(status, HttpStatus.accepted);
+        }
+        final (fifth, _) = await piece(0, const [
+          1,
+        ], upload: 'upload-held-open-0004');
+        expect(fifth, HttpStatus.tooManyRequests);
+        // Letting one go makes room.
+        await piece(
+          0,
+          const [0],
+          upload: 'upload-held-open-0000',
+          abandon: true,
+        );
+        final (again, _) = await piece(0, const [
+          1,
+        ], upload: 'upload-held-open-0004');
+        expect(again, HttpStatus.accepted);
+        expect(blobWrites, 0);
+      });
+    });
 
     test('upload rejects absent or unsafe filename before writing', () async {
       for (final headers in <Map<String, List<String>>>[
@@ -1226,6 +1403,75 @@ void main() {
         await response.body.drain<void>();
         expect(credentialAsked, isEmpty);
         expect(seen.single.authorization, isNull);
+      });
+    });
+
+    group('a page of a stored PDF', () {
+      Uri pageUrl(Map<String, String> more, {String ws = workspace}) {
+        final base = blobUrl(ws: ws);
+        return base.replace(
+          queryParameters: {...base.queryParameters, ...more},
+        );
+      }
+
+      test('is served as a picture, rendered once at a size from the '
+          'ladder', () async {
+        final first = await get(pageUrl({'page': '2', 'px': '600'}));
+        expect(first.statusCode, HttpStatus.ok);
+        expect(first.headers['content-type']?.single, 'image/jpeg');
+        expect(first.headers['x-content-type-options']?.single, 'nosniff');
+        expect(await bytes(first), [0xff, 0xd8, 2]);
+        expect(pdfRenders, [(2, 1024)]);
+
+        // Every later viewer, and every width under the same rung, gets
+        // the kept render.
+        final again = await get(pageUrl({'page': '2', 'px': '900'}));
+        expect(await bytes(again), [0xff, 0xd8, 2]);
+        expect(pdfRenders, hasLength(1));
+
+        final large = await get(pageUrl({'page': '2', 'px': '99999'}));
+        expect(large.statusCode, HttpStatus.ok);
+        await large.body.drain<void>();
+        expect(pdfRenders.last, (2, 2048));
+      });
+
+      test('its page count is a small answer of its own', () async {
+        final response = await get(pageUrl({'pages': '1'}));
+        expect(response.statusCode, HttpStatus.ok);
+        expect(jsonDecode(utf8.decode(await bytes(response))), {'pages': 3});
+        expect(pdfRenders, [(null, 512)]);
+      });
+
+      test('a page that is not there, or not a number, is refused', () async {
+        expect(await status(pageUrl({'page': '9'})), HttpStatus.notFound);
+        expect(await status(pageUrl({'page': '0'})), HttpStatus.badRequest);
+        expect(await status(pageUrl({'page': 'x'})), HttpStatus.badRequest);
+        expect(pdfRenders, [(9, 1024)]);
+      });
+
+      test("nothing is rendered for another workspace's blob, or without "
+          'the blob signature', () async {
+        expect(
+          await status(pageUrl({'page': '1'}, ws: otherWorkspace)),
+          HttpStatus.forbidden,
+        );
+        expect(
+          await status(
+            blobUrl(signature: sign('blob:$workspace:${'0' * 64}')).replace(
+              queryParameters: {
+                ...blobUrl(
+                  signature: sign('blob:$workspace:${'0' * 64}'),
+                ).queryParameters,
+                'page': '1',
+              },
+            ),
+          ),
+          HttpStatus.forbidden,
+        );
+        member = false;
+        expect(await status(pageUrl({'pages': '1'})), HttpStatus.forbidden);
+        expect(pdfRenders, isEmpty);
+        expect(blobLookups, 0);
       });
     });
 

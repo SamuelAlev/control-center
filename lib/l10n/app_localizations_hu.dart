@@ -65,13 +65,35 @@ class AppLocalizationsHu extends AppLocalizations {
       'Indítsa újra az alkalmazást, hogy felvegye a legújabb szerverbuildet.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Frissítse a csatlakoztatott szervert, és indítsa újra a cc_server folyamatát.';
+
+  @override
   String get agentActivityWaiting => 'Várakozás a tevékenységre…';
 
   @override
   String get created => 'Létrehozva';
 
   @override
-  String get dictationStart => 'Diktálás indítása';
+  String dictationStart(String shortcut) {
+    return 'Diktálás indítása ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Diktálás leállítása ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Nyomva tartva beszélhet ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Engedje el a leállításhoz';
+
+  @override
+  String get dictationFinalizing => 'Befejezés…';
 
   @override
   String get dictationListening => 'Figyelés…';
@@ -1702,7 +1724,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Összeomlás-, hiba- és teljesítménydiagnosztika kerül elküldésre a hibák javításához (csak kiadási buildek).';
+      'Összeomlás-, hiba- és teljesítménydiagnosztika kerül elküldésre a hibák javításához.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1714,14 +1736,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Küldjön összeomlás-, hiba- és teljesítménydiagnosztikát, hogy gyorsabban javíthassuk a problémákat (csak kiadási buildek). Ezt bármikor módosíthatja: Beállítások → Adatvédelem.';
+      'Küldjön összeomlás-, hiba- és teljesítménydiagnosztikát, hogy gyorsabban javíthassuk a problémákat. Ezt bármikor módosíthatja: Beállítások → Adatvédelem.';
 
   @override
   String get usageAnalyticsTitle => 'Használati statisztikák megosztása';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'A szerver összes kliense álnevesített használati eseményeket küld (képernyők, műveletek, darabszámok), csak kiadási buildekben. Soha nem küld neveket, üzenettartalmat, fájlútvonalakat vagy e-mail-címeket.';
+      'A szerver összes kliense álnevesített használati eseményeket küld (képernyők, műveletek, darabszámok). Soha nem küld neveket, üzenettartalmat, fájlútvonalakat vagy e-mail-címeket.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1737,7 +1759,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Küldjön álnevesített használati eseményeket a szerver összes kliensétől, hogy lássuk, mely funkciók segítenek (csak kiadási buildek). Soha nem küld neveket, üzenettartalmat, fájlútvonalakat vagy e-mail-címeket. Ezt bármikor módosíthatja: Beállítások → Adatvédelem.';
+      'Küldjön álnevesített használati eseményeket a szerver összes kliensétől, hogy lássuk, mely funkciók segítenek. Soha nem küld neveket, üzenettartalmat, fájlútvonalakat vagy e-mail-címeket. Ezt bármikor módosíthatja: Beállítások → Adatvédelem.';
 
   @override
   String get blocked => 'Blokkolva';
@@ -12736,7 +12758,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'A futó cc_server $serverVersion, míg ez az alkalmazás $appVersion. Indítsa újra az alkalmazást, hogy felvegye a legújabb csomagolt szerverbuildet; fejlesztésben építse újra a `dart build cli` paranccsal az apps/cc_server mappában.';
+    return 'A futó cc_server $serverVersion, míg ez az alkalmazás $appVersion. Indítsa újra az alkalmazást, hogy felvegye a legújabb csomagolt szerverbuildet.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'A csatlakoztatott szerver régebbi, mint ez az alkalmazás';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'A csatlakoztatott cc_server $serverVersion, míg ez az alkalmazás $appVersion. Frissítse a szervert, és indítsa újra a cc_server folyamatát.';
   }
 
   @override
@@ -17065,6 +17096,73 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Kapcsolja be a tálcaikont, hogy a Control Center bezárt ablakkal is tovább fusson.';
+
+  @override
+  String get desktopSectionDictation => 'Diktálás bárhol';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Billentyűparancs';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Diktálás indításához nyomja meg bármely alkalmazásban, a szöveg beillesztéséhez a kurzor helyén pedig újra.';
+
+  @override
+  String get desktopDictationRecord => 'Billentyűparancs rögzítése';
+
+  @override
+  String get desktopDictationRecording => 'Nyomjon meg egy billentyűparancsot…';
+
+  @override
+  String get desktopDictationClear => 'Billentyűparancs eltávolítása';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Kombináljon módosítóbillentyűt betűvel, számjeggyel vagy szóközzel, vagy használjon funkcióbillentyűt.';
+
+  @override
+  String get desktopDictationReserved =>
+      'A rendszer vagy a legtöbb alkalmazás már használja ezt a kombinációt. Válasszon másikat.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Ez a rendszer nem engedi, hogy az alkalmazások billentyűparancsot tartsanak, ha másik alkalmazás van előtérben.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Control Center engedélyezése más alkalmazásokba való gépeléshez';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'A macOS az Akadálymentesítés engedélyt kéri, mielőtt egy alkalmazás más alkalmazásba írhatna. Enélkül a diktált szöveg vágólapra másolódik, és a beillesztés kézzel történik.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Engedély kérése';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'Ezen a rendszeren a diktált szöveg a vágólapra másolódik, és onnan beilleszthető.';
+
+  @override
+  String get dictationHudInserted => 'Beillesztve';
+
+  @override
+  String get dictationHudCopied =>
+      'Másolva. Illessze be oda, ahol szüksége van rá.';
+
+  @override
+  String get dictationHudNothingHeard => 'Nem hallatszott semmi';
+
+  @override
+  String get dictationHudCancel => 'Diktálás megszakítása';
+
+  @override
+  String get dictationHudStop => 'Leállítás és beillesztés';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return 'A(z) $shortcut már másik alkalmazás vagy a rendszer használja. Rögzítsen egy másik billentyűparancsot.';
+  }
 
   @override
   String get desktopSectionLogin => 'Indítás';
@@ -22573,7 +22671,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22668,6 +22766,59 @@ class AppLocalizationsHu extends AppLocalizations {
   String get documentCanvasToolLaser => 'Lézermutató';
 
   @override
+  String get documentCanvasToolFill => 'Kitöltés';
+
+  @override
+  String get documentCanvasToolEmbed => 'Beágyazás';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name túl nagy. A vászon legfeljebb $megabytes MB méretű fájlokat fogad.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fájl feltöltése folyamatban',
+      one: '$count fájl feltöltése folyamatban',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fájl feltöltve',
+      one: '$count fájl feltöltve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent / $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'Várakozik';
+
+  @override
+  String get documentCanvasUploadPaused => 'Szüneteltetve';
+
+  @override
+  String get documentCanvasUploadPause => 'Feltöltés szüneteltetése';
+
+  @override
+  String get documentCanvasUploadResume => 'Feltöltés folytatása';
+
+  @override
+  String get documentCanvasUploadCancel => 'Feltöltés megszakítása';
+
+  @override
   String get documentCanvasToolLock => 'Eszköz aktív marad rajzolás után';
 
   @override
@@ -22732,9 +22883,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get documentCanvasLink => 'Hivatkozás';
 
   @override
-  String get documentCanvasEditPoints => 'Pontok szerkesztése';
-
-  @override
   String get documentCanvasLock => 'Zárolás';
 
   @override
@@ -22753,19 +22901,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get documentCanvasOpacity => 'Átlátszóság';
 
   @override
-  String get documentCanvasFill => 'Kitöltés';
-
-  @override
   String get documentCanvasSolid => 'Tömör';
-
-  @override
-  String get documentCanvasFillHachure => 'Párhuzamos vonalkitöltés';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Keresztbe vonalkázás';
-
-  @override
-  String get documentCanvasFillZigzag => 'Cikkcakk';
 
   @override
   String get documentCanvasStrokeWidth => 'Vonalvastagság';
@@ -22792,18 +22928,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Pontozott';
 
   @override
-  String get documentCanvasSloppiness => 'Kézi jelleg';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Építész';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Művész';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Karikaturista';
-
-  @override
   String get documentCanvasEdges => 'Sarkok';
 
   @override
@@ -22813,16 +22937,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get documentCanvasRound => 'Kerekített';
 
   @override
-  String get documentCanvasBreakPolygon => 'Sokszög megnyitása';
-
-  @override
   String get documentCanvasArrowType => 'Nyíl típusa';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Éles könyök';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Kerekített könyök';
 
   @override
   String get documentCanvasArrowheadStart => 'Kezdő nyílhegy';
@@ -22843,32 +22961,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Háromszög';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Háromszög körvonal';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Kör';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Kör körvonal';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Rombusz körvonal';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Varjúláb: egy';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Varjúláb: sok';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Varjúláb: egy vagy sok';
-
-  @override
   String get documentCanvasFont => 'Betűtípus';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Kézírásos';
 
   @override
   String get documentCanvasFontNormal => 'Normál';
@@ -22901,20 +22994,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'Függőlegesen középre';
 
   @override
-  String get documentCanvasLinkToElement => 'Hivatkozás egy elemre';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Kattintson egy elemre a hivatkozáshoz';
-
-  @override
-  String get documentCanvasLinkedElement => 'Másik elem ezen a vásznon';
-
-  @override
   String get documentCanvasLinkEdit => 'Hivatkozás szerkesztése';
-
-  @override
-  String get documentCanvasLinkRemove => 'Hivatkozás eltávolítása';
 
   @override
   String get documentCanvasFindHint => 'Keresés a vásznon';

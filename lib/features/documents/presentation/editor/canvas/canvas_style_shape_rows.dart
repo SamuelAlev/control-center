@@ -1,41 +1,68 @@
+import 'package:cc_domain/features/documents/domain/canvas/canvas_style.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_board.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_chrome.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_option_icons.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_style_subject.dart';
 import 'package:control_center/l10n/app_localizations.dart';
-import 'package:control_center/shared/icons/app_icons.dart';
-import 'package:flutter/widgets.dart' hide Element;
-import 'package:markdraw/markdraw.dart' hide TextAlign;
+import 'package:flutter/widgets.dart';
 
-/// A named row of style options. The name is spoken, not drawn: the options
-/// draw what they do.
-class CanvasOptionRow extends StatelessWidget {
-  /// Creates a [CanvasOptionRow].
-  const CanvasOptionRow({
+/// One setting of the style panel: its name, and under it what sets it.
+class CanvasStyleSection extends StatelessWidget {
+  /// Creates a [CanvasStyleSection].
+  const CanvasStyleSection({
     super.key,
     required this.label,
-    required this.children,
+    required this.child,
   });
 
-  /// The property the row sets.
+  /// What the controls set.
   final String label;
 
-  /// The options.
-  final List<Widget> children;
+  /// The controls.
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
       label: label,
-      child: Wrap(
-        spacing: AppSpacing.xxs,
-        runSpacing: AppSpacing.xxs,
-        children: children,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.xs,
+        children: [
+          ExcludeSemantics(
+            child: Text(
+              label,
+              style: CcTypography.caption.copyWith(
+                color: context.ds.textSecondary,
+              ),
+            ),
+          ),
+          child,
+        ],
       ),
     );
   }
 }
 
-/// One drawn option in a [CanvasOptionRow].
+/// A row of style options, wrapping when the panel is narrower than it.
+class CanvasOptionRow extends StatelessWidget {
+  /// Creates a [CanvasOptionRow].
+  const CanvasOptionRow({super.key, required this.children});
+
+  /// The options.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.xs,
+    runSpacing: AppSpacing.xs,
+    children: children,
+  );
+}
+
+/// One option whose face is a small drawing of what it sets.
 class CanvasPaintedOption extends StatelessWidget {
   /// Creates a [CanvasPaintedOption].
   const CanvasPaintedOption({
@@ -46,16 +73,16 @@ class CanvasPaintedOption extends StatelessWidget {
     required this.painter,
   });
 
-  /// The option's name.
+  /// The option's accessible name and tooltip.
   final String label;
 
-  /// Whether it is the current value.
+  /// Whether this is the current value.
   final bool selected;
 
-  /// Applies the option.
+  /// Picks the option.
   final VoidCallback onPressed;
 
-  /// Draws the option in the given colour.
+  /// Builds the drawing, in the ink the option's state calls for.
   final CustomPainter Function(Color color) painter;
 
   @override
@@ -63,6 +90,7 @@ class CanvasPaintedOption extends StatelessWidget {
     return CanvasChip(
       label: label,
       selected: selected,
+      emphasis: CanvasChipEmphasis.option,
       onPressed: onPressed,
       tooltipPlacement: CcTooltipPlacement.start,
       glyph: (color) =>
@@ -71,176 +99,94 @@ class CanvasPaintedOption extends StatelessWidget {
   }
 }
 
-/// Fill, stroke width, stroke style, sloppiness and corner rows.
+/// The line settings of the style panel: width and pattern, and the corners
+/// of a box.
 class CanvasShapeStyleRows extends StatelessWidget {
-  /// Creates the rows for [style].
+  /// Creates a [CanvasShapeStyleRows].
   const CanvasShapeStyleRows({
     super.key,
-    required this.controller,
-    required this.style,
+    required this.board,
+    required this.subject,
   });
 
-  /// The board's controller.
-  final MarkdrawController controller;
+  /// The board the rows apply changes to.
+  final CanvasBoard board;
 
-  /// The style of the selection, or of the tool about to draw.
-  final ElementStyle style;
-
-  void _apply(ElementStyle change) => controller.applyStyleChange(change);
-
-  void _round() {
-    final selected = controller.selectedElements;
-    if (selected.isEmpty) {
-      _apply(
-        const ElementStyle(
-          roundness: Roundness.adaptive(value: 0),
-          hasRoundness: true,
-        ),
-      );
-      return;
-    }
-    controller
-      ..pushHistory()
-      ..applyResult(
-        CompoundResult([
-          for (final e in selected)
-            UpdateElementResult(
-              e.copyWith(
-                roundness: e is DiamondElement || e is LineElement
-                    ? const Roundness.proportional(value: 0)
-                    : const Roundness.adaptive(value: 0),
-              ),
-            ),
-        ]),
-      );
-  }
-
-  void _breakPolygon() {
-    final selected = controller.selectedElements;
-    if (selected.isEmpty) {
-      return;
-    }
-    controller
-      ..pushHistory()
-      ..applyResult(
-        PropertyPanelState.applyStyle(
-          selected,
-          const ElementStyle(canBreakPolygon: true),
-        ),
-      );
-  }
+  /// What is being styled.
+  final CanvasStyleSubject subject;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    const fills = ['solid', 'hachure', 'cross-hatch', 'zigzag'];
-    final fillLabels = [
-      l10n.documentCanvasSolid,
-      l10n.documentCanvasFillHachure,
-      l10n.documentCanvasFillCrossHatch,
-      l10n.documentCanvasFillZigzag,
-    ];
     // Stored width, and the width its icon is drawn at.
-    const widths = [(1.0, 1.0), (2.0, 2.0), (4.0, 3.5), (6.0, 5.0)];
-    final widthLabels = [
-      l10n.documentCanvasWidthThin,
-      l10n.documentCanvasWidthMedium,
-      l10n.documentCanvasWidthBold,
-      l10n.documentCanvasWidthExtraBold,
+    final widths = [
+      (1.0, 1.0, l10n.documentCanvasWidthThin),
+      (2.0, 2.0, l10n.documentCanvasWidthMedium),
+      (4.0, 3.5, l10n.documentCanvasWidthBold),
+      (6.0, 5.0, l10n.documentCanvasWidthExtraBold),
     ];
-    const strokes = ['solid', 'dashed', 'dotted'];
-    final strokeLabels = [
-      l10n.documentCanvasSolid,
-      l10n.documentCanvasStrokeDashed,
-      l10n.documentCanvasStrokeDotted,
+    final patterns = [
+      (CanvasStrokeStyle.solid, l10n.documentCanvasSolid),
+      (CanvasStrokeStyle.dashed, l10n.documentCanvasStrokeDashed),
+      (CanvasStrokeStyle.dotted, l10n.documentCanvasStrokeDotted),
     ];
-    const roughness = [0.0, 1.0, 3.0];
-    final roughnessLabels = [
-      l10n.documentCanvasSloppinessArchitect,
-      l10n.documentCanvasSloppinessArtist,
-      l10n.documentCanvasSloppinessCartoonist,
+    final corners = [
+      (CanvasCorners.sharp, l10n.documentCanvasSharp),
+      (CanvasCorners.round, l10n.documentCanvasRound),
     ];
-    final round = style.roundness != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.xs,
+      spacing: AppSpacing.md,
       children: [
-        CanvasOptionRow(
-          label: l10n.documentCanvasFill,
-          children: [
-            for (final (i, fill) in FillStyle.values.indexed)
-              CanvasPaintedOption(
-                label: fillLabels[i],
-                selected: style.fillStyle == fill,
-                onPressed: () => _apply(ElementStyle(fillStyle: fill)),
-                painter: (color) => FillStyleIcon(fills[i], color: color),
-              ),
-          ],
-        ),
-        CanvasOptionRow(
+        CanvasStyleSection(
           label: l10n.documentCanvasStrokeWidth,
-          children: [
-            for (final (i, (width, drawn)) in widths.indexed)
-              CanvasPaintedOption(
-                label: widthLabels[i],
-                selected: style.strokeWidth == width,
-                onPressed: () => _apply(ElementStyle(strokeWidth: width)),
-                painter: (color) => StrokeWidthIcon(drawn, color: color),
-              ),
-          ],
-        ),
-        CanvasOptionRow(
-          label: l10n.documentCanvasStrokeStyle,
-          children: [
-            for (final (i, stroke) in StrokeStyle.values.indexed)
-              CanvasPaintedOption(
-                label: strokeLabels[i],
-                selected: style.strokeStyle == stroke,
-                onPressed: () => _apply(ElementStyle(strokeStyle: stroke)),
-                painter: (color) => StrokeStyleIcon(strokes[i], color: color),
-              ),
-          ],
-        ),
-        CanvasOptionRow(
-          label: l10n.documentCanvasSloppiness,
-          children: [
-            for (final (i, value) in roughness.indexed)
-              CanvasPaintedOption(
-                label: roughnessLabels[i],
-                selected: style.roughness == value,
-                onPressed: () => _apply(ElementStyle(roughness: value)),
-                painter: (color) => RoughnessIcon(value, color: color),
-              ),
-          ],
-        ),
-        if (style.hasRoundness || style.canBreakPolygon)
-          CanvasOptionRow(
-            label: l10n.documentCanvasEdges,
+          child: CanvasOptionRow(
             children: [
-              if (style.hasRoundness) ...[
+              for (final (width, drawn, label) in widths)
                 CanvasPaintedOption(
-                  label: l10n.documentCanvasSharp,
-                  selected: !round,
+                  label: label,
+                  selected: subject.strokeWidth == width,
                   onPressed: () =>
-                      _apply(const ElementStyle(hasRoundness: true)),
-                  painter: (color) => RoundnessIcon(false, color: color),
-                ),
-                CanvasPaintedOption(
-                  label: l10n.documentCanvasRound,
-                  selected: round,
-                  onPressed: _round,
-                  painter: (color) => RoundnessIcon(true, color: color),
-                ),
-              ],
-              if (style.canBreakPolygon)
-                CanvasChip(
-                  label: l10n.documentCanvasBreakPolygon,
-                  icon: AppIcons.polygon,
-                  tooltipPlacement: CcTooltipPlacement.start,
-                  onPressed: _breakPolygon,
+                      board.applyStyle(CanvasStyleChange(strokeWidth: width)),
+                  painter: (color) =>
+                      CanvasLineIcon(color: color, width: drawn),
                 ),
             ],
+          ),
+        ),
+        CanvasStyleSection(
+          label: l10n.documentCanvasStrokeStyle,
+          child: CanvasOptionRow(
+            children: [
+              for (final (pattern, label) in patterns)
+                CanvasPaintedOption(
+                  label: label,
+                  selected: subject.strokeStyle == pattern,
+                  onPressed: () =>
+                      board.applyStyle(CanvasStyleChange(strokeStyle: pattern)),
+                  painter: (color) =>
+                      CanvasLineIcon(color: color, pattern: pattern),
+                ),
+            ],
+          ),
+        ),
+        if (subject.hasCorners)
+          CanvasStyleSection(
+            label: l10n.documentCanvasEdges,
+            child: CanvasOptionRow(
+              children: [
+                for (final (value, label) in corners)
+                  CanvasPaintedOption(
+                    label: label,
+                    selected: subject.corners == value,
+                    onPressed: () =>
+                        board.applyStyle(CanvasStyleChange(corners: value)),
+                    painter: (color) =>
+                        CanvasCornersIcon(color: color, corners: value),
+                  ),
+              ],
+            ),
           ),
       ],
     );

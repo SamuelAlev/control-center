@@ -1,211 +1,57 @@
 ---
-title: Backend sandbox
-description: Backend sandbox, tempat penerapannya, dan setiap objek nilai yang digunakan runtime sandbox.
+title: Sandbox, SSO, dan bridge chat
+description: Backend sandbox OS, terminal yang dihosting server, proxy egress, endpoint dan error SAML/OIDC/SCIM, serta spesifikasi chat bridge Slack.
 slug: id-ID/panduan-pengguna/referensi/backend-sandbox
-sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
+sourceHash: b1810ec7d23c2477bfcf09179e34cdde6202b61b
 ---
 
-Alasan setiap lapisan ada dijelaskan di [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/). Halaman ini mencantumkan apa yang dilakukan setiap backend dan bagaimana server memilihnya.
+## Backend sandbox
 
-## Postur
+Saat boot, `cc_server` memilih satu postur (dicetak sebagai `sandbox=<value>`): `native` (dibungkus), `off` (`--sandbox off`, tanpa pembatasan untuk semua), atau `unavailable` (selalu di Windows, dan di Linux tanpa `bwrap`/`socat`; hanya pemilik yang berjalan tanpa pembatasan, yang lain mendapat `sandbox_unavailable`). Alat file in-process bawaan berjalan di luar sandbox OS di setiap host.
 
-`cc_server` memutuskan sekali saat boot bagaimana agen berjalan di host ini, dan keputusan itu berlaku sampai server dimulai ulang.
-
-| Postur | Kapan | Run agen | Baris startup |
-| --- | --- | --- | --- |
-| `native` | Probe menemukan backend dan `--sandbox` tidak `off` | Setiap run dibungkus: CLI Claude Code serta proses `bash` dan alat milik agen bawaan | `agent sandbox ON` beserta catatan backend |
-| `off` | Pemilik server memulainya dengan `--sandbox off` | Setiap run anggota berjalan tanpa terkurung di host ini | `agent sandbox DISABLED by --sandbox off` |
-| `unavailable` | Sandbox aktif tetapi probe tidak menemukan backend (**selalu di Windows**, dan Linux atau WSL2 tanpa `bwrap` dan `socat`) | Hanya run yang orang penanggung jawabnya adalah [pemilik](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server) server yang dimulai, tanpa terkurung; run orang lain ditolak sebelum kredensial dibuat atau proses dimulai. Tanpa pemilik yang tercatat, tidak ada run yang dimulai | `no OS-native agent sandbox on this host` beserta saran instalasi |
-
-Baris eksposur yang dicetak saat startup membawa keputusan yang sama dengan `sandbox=native`, `sandbox=off` atau `sandbox=unavailable`. `GET /healthz` tidak membawa field sandbox.
-
-Run yang ditolak gagal dengan kode `sandbox_unavailable`. Aplikasi menampilkannya sebagai **Agen memerlukan sandbox di server ini**: "Server ini tidak memiliki sandbox, sehingga hanya pemiliknya yang dapat menjalankan agen di sini. Pemilik dapat memasang sandbox atau mematikan sandboxing untuk semua orang."
-
-`--sandbox` / `CC_SERVER_SANDBOX` menerima `on` (bawaan) atau `off`.
-
-Host tidak pernah menjadi fallback untuk server yang di-sandbox: jika tidak memiliki sandbox untuk diberikan kepada sebuah run, proses alat dan perintah `bash`-nya ditolak. Alat file dalam proses milik agen bawaan (read, write, edit, apply patch, search, find, search_files) berada di luar sandbox di setiap host.
-
-## Ringkasan backend
-
-| Backend     | Nilai     | Platform                                      | Ketersediaan                                                                                                      |
-| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| VM tertutup | `microvm` | macOS, Linux, Windows (hypervisor microVM)    | Digerbangi probe pada runtime microVM; berlaku untuk terminal interaktif — shell berjalan di dalam [rig](/id-ID/panduan-pengguna/konsep/rigs/), bukan di host |
-| Native      | `native`  | macOS (Seatbelt), Linux dan WSL2 (bubblewrap) | Diprobe saat boot; Linux menolak run yang memerlukan penolakan tulis berupa glob nama berkas, yang tidak dapat ditegakkan bubblewrap |
-| Tidak ada   | `none`    | Semua                                         | Default terminal; dispatch agen memakainya di bawah `--sandbox off`, dan untuk run milik pemilik sendiri bila tidak ada backend yang tersedia |
-
-**`microvm` adalah satu-satunya backend dengan batas kernel** — beban kerjanya benar-benar tidak berjalan di host. Memintanya secara eksplisit di host yang tidak dapat mem-boot VM akan gagal; hanya default yang tidak ditentukan yang turun ke `native`, dengan satu baris log yang menyatakannya. Backend aktual sesi diberi lencana, sehingga terminal tidak pernah mengklaim dirinya tertutup padahal berjalan di host. Siklus hidup, image, dan egress untuk VM itu sendiri dibahas di [referensi rigs](/id-ID/panduan-pengguna/referensi/rigs/).
-
-## Hasil probe
-
-Probe ini berjalan sekali, saat server boot.
-
-| Host                                   | `available` | Catatan / petunjuk                                                        |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
-| macOS                                  | `true`      | `sandbox-exec` (Seatbelt) — isolasi namespace, tanpa batas kernel         |
-| Linux atau WSL2 dengan `bwrap` dan `socat` | `true`  | bubblewrap — isolasi namespace, tanpa batas kernel                        |
-| Linux atau WSL2 tanpa salah satu alat  | `false`     | `requiresInstall: true`, dengan petunjuk pemasangan yang menyebutkan paket yang hilang |
-| Platform lain apa pun                  | `false`     | Sandbox native tidak ditawarkan di platform ini                           |
-
-## Backend native
-
-### macOS: Seatbelt
-
-Profil yang dihasilkan **permisif secara default** (`(allow default)`) dan memahat penolakannya, karena profil yang sepenuhnya menolak secara default membuat shell interaktif tidak dapat dipakai. Agen masih dapat membaca sebagian besar host; checkout terdaftar Anda dilindungi oleh penolakan tulis dan rename yang eksplisit, bukan oleh ketaknampakan.
-
-- **Pembacaan sistem berkas**: ditolak untuk jalur rahasia (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains`, dan sisanya dari himpunan tolak-baca), direktori data server, dan `.env`
-- **Penulisan sistem berkas**: diatur ulang ke tolak, lalu diizinkan secara eksplisit, dengan jalur wajib-tolak (berkas rc shell, `.git/hooks`, konfigurasi Claude, checkout yang dilindungi, konfigurasi global git) diblokir bahkan di dalam akar yang dapat ditulis. Penggantian nama dan penghapusan ditolak pada setiap jalur yang ditolak beserta leluhurnya, sehingga rename tidak dapat melewati penolakan tulis
-- **Proses**: biner yang selalu berbahaya tidak dapat dijalankan, dan tidak ada yang di bawah `$HOME` atau di direktori temp bersama yang dijalankan kecuali pohon instalasi toolchain yang dikenal (cache corepack, npx dan `pnpm dlx`, pengelola versi node, browser Playwright, rustup dan cargo, Go, fvm dan pub cache, pyenv, uv dan pipx, rbenv, sdkman, mise, asdf dan `~/.local/bin`), worktree milik run itu sendiri, folder yang disetujui di **Pengaturan → Server → Sandbox**, dan `TMPDIR` pribadi sesi di bawah `/private/tmp`, tempat program yang dibangunnya dapat dijalankan
-- **Jaringan**: dibatasi ke port proksi sesi, endpoint agen milik server sendiri, dan DNS; mendengarkan TCP ditolak. Unix socket hanya diizinkan di dalam `TMPDIR` pribadi sesi, sehingga SSH agent Anda dan socket lain tetap tidak dapat dijangkau
-- **Perintah server sendiri**: lihat [Folder perintah server](#folder-perintah-server)
-- **Berkas start-up**: setiap path home yang profilnya tolak-baca juga ditolak-tulis, dan berkas start-up shell serta sesi pengguna server (`.zshenv`, `.zlogin`, `.bash_login`, konfigurasi fish, unit pengguna systemd, entri autostart, dan sejenisnya) ditolak-tulis di setiap mode
-
-Persyaratan: `/usr/bin/sandbox-exec`, bagian dari setiap instalasi macOS.
-
-### Linux: bubblewrap
-
-- **Sistem berkas**: namespace mount dengan hanya jalur yang di-bind yang terlihat; direktori data server berupa direktori kosong yang tersembunyi
-- **Jaringan**: namespace jaringan yang tidak dibagi; lalu lintas mencapai proksi host melalui jembatan Unix socket `socat`
-- **Proses**: isolasi namespace PID
-- **Perintah server sendiri dan berkas start-up**: perlindungan yang sama seperti di macOS, dinyatakan sebagai bind bubblewrap. Belum diverifikasi di Linux, dan folder perintah yang hilang di sana masih dapat dibuat
-
-Persyaratan: `bubblewrap` dan `socat` terpasang (`sudo apt-get install bubblewrap socat` di Debian/Ubuntu), dan dukungan namespace kernel.
-
-Bubblewrap dapat menaungi jalur yang sudah ada tetapi tidak dapat melarang berkas `.env`, `*.key`, atau `*.pem` yang *baru* di dalam bind yang dapat ditulis. Kebijakan pengiriman standar memerlukan penolakan glob nama berkas ini, jadi pengiriman agen native saat ini **gagal-tertutup di Linux/WSL2 bahkan ketika probe menemukan bubblewrap**. Pengiriman itu tidak berjalan dengan kebijakan yang diam-diam lebih lemah.
-
-Dalam praktiknya, server Linux atau WSL2 menjalankan agen saat ini dengan salah satu dari dua cara. Dimulai dengan `--sandbox off`, ia menjalankan agen setiap anggota tanpa pembatasan. Tanpa bubblewrap atau `socat` yang terpasang, ia berstatus `unavailable` dan hanya menjalankan agen milik pemilik server, tanpa pembatasan. Dengan kedua alat terpasang dan sandbox aktif, setiap run gagal-tertutup, termasuk milik pemilik.
-
-## Folder perintah server
-
-Server menemukan, sekali saat start, setiap folder tempat ia menjalankan program: setiap entri `PATH`-nya, folder alat per-pengguna yang ia periksa (seperti `~/.local/bin`, `~/.bun/bin`, dan folder global npm, yarn, serta pnpm), dan folder asli di balik setiap tautan di sepanjang jalan (tautan manajer versi seperti `~/fvm/default` atau default fnm). Di dalam sandbox, agen tidak dapat menambah, mengganti, menghapus, atau mengganti nama perintah di folder-folder itu, tautan yang mengarah ke salah satunya, atau paket terpasang yang ditunjuk oleh perintah tertaut, dan tidak dapat mengganti nama folder di atasnya. Jika tidak, run yang di-sandbox dapat menanam program yang kemudian dimulai oleh server, atau orang, di luar sandbox.
-
-Yang berubah bagi sebuah run:
-
-- Instalasi global dari dalam run yang di-sandbox gagal dengan "Operation not permitted": `npm i -g`, `pnpm add -g`, `yarn global add`, `bun add -g`, `corepack enable`, `pipx install`, `uv tool install`, serta `cargo install`, `go install`, atau `dart pub global activate` bila folder bin-nya ada di `PATH` server.
-- Mengganti versi default gagal dengan cara yang sama (`fnm default`, `nvm alias default`, `fvm global`), begitu pula alat yang memperbarui dirinya sendiri di tempat.
-- Instalasi lokal proyek (`node_modules/.bin`), `npx`, `pnpm dlx`, manajer paket yang dikelola corepack, cache SDK, dan build normal tetap berfungsi.
-
-Untuk membuat alat global tersedia bagi agen, pasang di server itu sendiri, sebagai pengguna server, lalu mulai ulang server agar perintah baru juga dilindungi. Atau pasang di dalam proyek. Perintah yang dipasang setelah server dimulai hanya terlindungi penuh mulai start berikutnya.
-
-Diterapkan dan diuji di macOS. Di Linux, aturan yang sama berupa bind bubblewrap yang belum diverifikasi. Windows tidak memiliki sandbox.
-
-## Backend none
-
-Tanpa sandboxing. Proses berjalan langsung di host dengan akses sistem berkas, jaringan, dan proses milik host. `bash` bawaan agen tetap mendapat lingkungan yang disanitasi dan kebijakan perintah; Claude Code mewarisi lingkungan server. Pengiriman agen memakainya untuk setiap run di bawah `--sandbox off`, dan di host tanpa backend yang tersedia hanya untuk run milik pemilik server sendiri. Untuk terminal, ini adalah shell host, yang hanya boleh dibuka oleh pemilik server.
-
-## Terminal yang dihosting server
-
-Terminal yang dihosting server membuka shell host hanya untuk [pemilik](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server) server. Orang lain mendapat terminal yang di-sandbox, dengan batasan agen, di dalam direktori milik ruang kerja itu sendiri.
-
-Cara backend dipilih untuk sebuah sesi:
-
-| Diminta | Pemilik server | Orang lain |
+| Backend | Platform | Catatan |
 | --- | --- | --- |
-| Tidak ada | Backend default server | Default, dengan `none` diganti `native` |
-| `none` (shell host) | Shell host | Ditolak: shell host berjalan di server tanpa sandbox |
-| `native` | Sandbox native, profil pemilik | Sandbox native, profil agen |
-| `microvm` | VM tertutup | VM tertutup |
-| Nama yang tidak dikenal | Ditolak | Ditolak |
+| `microvm` | macOS, Linux, Windows | Batas kernel sejati (rig terminal, browser, dan komputer) |
+| `native` | macOS (`sandbox-exec` Seatbelt) | Default permisif dengan rahasia deny-read eksplisit, jalur deny-write wajib dan checkout asli, eksekusi terbatas di bawah `$HOME`, egress proxy hanya loopback |
+| `native` | Linux / WSL2 (`bubblewrap` + `socat`) | **Saat ini gagal tertutup** pada dispatch standar karena bwrap tidak dapat menolak glob `.env`/`*.key`/`*.pem` *baru* di dalam bind yang dapat ditulis |
+| `none` | Semua | Tanpa pembatasan (dipakai untuk `--sandbox off`, khusus pemilik pada `unavailable`, atau shell host pemilik) |
 
-- **Profil pemilik.** `$HOME` dan direktori kerja sesi dapat ditulis, jaringan terbuka, dan `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, serta `~/Library/Keychains` ditolak-baca.
-- **Profil agen.** Kebijakan yang sama dengan yang dijalankan agen di ruang kerja itu: penulisan tetap di direktori kerja, direktori run pribadi, `/tmp`, dan bagian `$HOME` yang boleh ditulis agen; rahasia ditolak-baca; jaringan memakai daftar izin egress agen; program hanya dijalankan dari direktori kerja dan toolchain yang terpasang.
-- Terminal hanya dibuka di dalam direktori milik ruang kerja. Direktori kerja di luar itu ditolak, tidak pernah diganti dengan yang lain.
-- Hanya orang yang membuka terminal yang dapat membaca, mengetik ke, mengubah ukuran, atau menutupnya. Bagi orang lain, idnya tampak tidak dikenal.
+- **Perlindungan folder perintah:** folder di `PATH` dan path manajer alat ditolak untuk penulisan di dalam sandbox, sehingga instalasi global (`npm i -g`, `pipx install`, `fnm default`) gagal di dalam run (gunakan instalasi lokal proyek, atau instal di host lalu mulai ulang).
+- **Terminal yang dihosting server:** hanya pemilik server yang mendapat `none` (shell host); yang lain mendapat profil agen `native`. Terminal hanya terlihat oleh anggota yang membukanya.
+- **Egress jaringan:** proxy HTTP/HTTPS + SOCKS5 per sesi di `127.0.0.1` menegakkan baseline terkurasi dan daftar izin GitHub (wildcard: `*.example.com` atau `bedrock.*.amazonaws.com` satu label; metadata cloud dan sink telemetri selalu ditolak). **Tolak** pada **Akses jaringan** memulai proxy dengan daftar izin kosong.
+- **Kolom `SandboxSpec` utama:** `sessionId`, `workspaceId`, `bindMounts`, `networkEnabled`, `egressAllowlist`, `guestWorkdir`, `mode`, `protectedPaths` (checkout terdaftar), `runnerStateDirs`, `execGrantRoots`, `toolDirs`, `loopbackPorts`, `environmentScope`, `superviseProcessGroup`. Peristiwa: `stdout`, `stderr`, `exit`, `starting`, `ready`, `killed`, `violation`.
 
-Token forge hanya-baca dan gateway push tidak berlaku untuk terminal.
+## Konfigurasi SSO
 
-## Egress jaringan
+Dikonfigurasi di **Pengaturan → Server → Single sign-on** atau melalui operasi RPC `sso.*` (hanya pemilik server).
 
-Saat sandbox diluncurkan, akses jaringan keluar ditegakkan oleh proksi di dalam `cc_server`, bukan oleh aturan firewall kernel. Run yang tidak di-sandbox tidak mendapatkan semua ini: proses yang dijalankannya menjangkau jaringan persis seperti pengguna server.
+- **Kolom SAML:** `enabled`, `idpMetadataXml`, `spEntityId`, `emailAttribute` (`email`), `displayNameAttribute` (`displayName`), `groupsAttribute` (`groups`), `clockSkewSeconds` (`90`), `allowIdpInitiated` (`false`), `wantResponseSigned` (`false`), `defaultRole` (`member`), `groupRoleMap` (tanpa `owner`), `autoMember` (`true`), `allowJit` (`true`).
+- **Kolom OIDC:** `enabled`, `issuer` (https atau loopback), `clientId`, `clientSecret` (disimpan `0600`), `groupsClaim` (`groups`), ditambah kolom peran dan keanggotaan bersama.
+- **Urutan pencocokan akun:** (1) `issuer` yang di-pin + NameID/`sub`, (2) email terverifikasi di *kedua* sisi (asersi SAML bertanda tangan dihitung terverifikasi; OIDC memerlukan `email_verified: true`; pemilik server memverifikasi melalui `users.vouchEmail`), (3) pembuatan JIT jika `allowJit` aktif.
+- **Endpoint:** `GET /saml/login`, `POST /saml/acs`, `POST /saml/claim`, `GET /saml/metadata`, `GET /oidc/login`, `GET /oidc/callback`, `GET /auth/providers` (CORS `*`), `/scim/v2/Users…` (Bearer), `/scim/v2/Groups` (`501` saat push), `/scim/v2/ServiceProviderConfig`.
+- **Operasi RPC (`sso.*`):** `getConfig`, `saveConfig`, `status`, `testConnection`, `spMetadata`, `setPairingEnabled`, `sessionPolicy`, `setSessionPolicy`, `scimRegenerateToken`.
+- **Kode error validasi SAML:** `signature`, `expired`, `audience`, `destination`, `request_match`, `issuer`, `recipient`, `malformed`, `status`, `invalid`, `internal`.
 
-- Setiap sesi yang di-sandbox mendapatkan pasangan proksi HTTP/HTTPS dan SOCKS5 sendiri di `127.0.0.1`, dan proses-prosesnya menerima `HTTP_PROXY`, `HTTPS_PROXY`, dan `ALL_PROXY`; git melalui SSH melewati proksi SOCKS. Di Linux proksi adalah satu-satunya jalan keluar; di macOS profil tidak mengizinkan apa pun selain itu.
-- Host tujuan setiap koneksi dicocokkan dengan daftar izin domain sesi; apa pun selain itu ditolak. Ada dua bentuk wildcard, masing-masing dengan tepat satu `*`: `*.example.com` di awal cocok dengan subdomain mana pun (termasuk `a.b.example.com`) tetapi tidak dengan apex-nya sendiri; `bedrock.*.amazonaws.com` dengan label di tengah cocok dengan tepat satu label (`bedrock.us-east-1.amazonaws.com`, bukan `bedrock.evil.attacker.amazonaws.com`).
-- Daftar izin adalah baseline yang dikurasi (penyedia LLM, hosting git, registry paket) plus domain GitHub. Daftar ini tidak dapat dikonfigurasi.
-- Daftar tolak tetap (endpoint metadata cloud, tujuan telemetri) diutamakan atas semua izin.
-- Dengan jaringan dimatikan, proksi tetap berjalan tetapi tidak mengizinkan apa pun. Dispatch mematikannya ketika aturan **Akses jaringan** diselesaikan menjadi **Tolak** saat run dimulai; **Izinkan** dan **Tanyakan dulu** membiarkannya tetap menyala.
+## Chat bridge
 
-## SandboxSpec
+Slack (`slack`) adalah satu-satunya penyedia: aplikasi sendiri menggunakan **Socket Mode** keluar (token bot `xoxb-`, token tingkat aplikasi `xapp-` dengan `connections:write`, token refresh konfigurasi `xoxe-` opsional); aplikasi bersama melakukan long-poll ke Connect.
 
-Spesifikasi yang diteruskan ke `SandboxPort.launch`:
+### Persyaratan aplikasi Slack
 
-| Bidang                | Tipe      | Deskripsi                                                                 |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionId`       | `String`                                    | Pengenal sesi yang stabil (biasanya id space)                                                                                               |
-| `workspaceId`     | `String`                                    | Id ruang kerja pemilik                                                                                                                      |
-| `agentId`         | `String?`                                   | Agen yang saat ini terikat ke sandbox, bila ada                                                                                             |
-| `bindMounts`      | `List<SandboxBindMount>`                    | Mount host→guest; sandbox hanya melihat jalur host yang terdaftar di sini                                                                   |
-| `networkEnabled`  | `bool` (default `true`)                     | Disetel saat pengiriman dari aturan egress jaringan (mati hanya bila aturan itu diselesaikan menjadi tolak). Bila mati, proksi per sesi tetap dimulai tetapi daftar izinnya kosong sehingga setiap koneksi keluar ditolak |
-| `egressAllowlist` | `List<String>` (default `[]`)               | Domain egress tambahan yang diizinkan; wildcard didukung (`*.example.com`, plus bentuk tengah satu label). Pengiriman tidak pernah mengisi ini, jadi run yang dibungkus mendapat baseline terkurasi plus domain GitHub |
-| `guestWorkdir`    | `String?`                                   | Direktori kerja default di dalam sandbox; panggilan `exec` individual dapat menimpanya                                                      |
-| `mode`            | `Mode` (default `chat`)                     | Memahat aturan tulis sistem berkas: `chat` membuat bind mount tetap dapat ditulis; `review`, `plan`, dan `orchestrate` bersifat hanya-baca    |
-| `protectedPaths`  | `List<String>` (default `[]`)               | Jalur host yang tidak boleh dapat ditulis di dalam sandbox, dalam mode apa pun                                                             |
-| `runnerStateDirs` | `List<String>` (default `[]`)               | Direktori host tempat runner menyimpan statusnya sendiri, dapat ditulis di setiap mode (yang berlaku saat ini adalah `CLAUDE_CONFIG_DIR` yang dikelola Control Center) |
-| `execGrantRoots`  | `List<String>` (default `[]`)               | Pohon direktori yang disetujui operator yang membuka kembali pemblokiran exec direktori yang dapat ditulis di macOS. Linux mengabaikannya — bwrap tidak memiliki pemblokiran exec `$HOME` untuk dibuka kembali |
-| `toolDirs`        | `List<String>` (default `[]`)               | Direktori alat yang ditulis server untuk run (signer git-nya, shim perintah lingkungannya): dapat dieksekusi, tidak pernah dapat ditulis             |
-| `loopbackPorts`   | `List<int>` (default `[]`)                  | Port loopback host yang dapat dijangkau sandbox apa pun pengaturan jaringannya: endpoint agen server sendiri dan gateway push                     |
-| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>` ketika space memiliki definisi lingkungan, sehingga proksi run itu mengizinkan hostname lingkungan tersebut             |
-| `superviseProcessGroup` | `bool` (default `false`)              | Menjalankan setiap `exec` dalam grup prosesnya sendiri, sehingga menghentikannya juga menghentikan semua yang dimulainya                                                       |
+- **Cakupan bot:** `app_mentions:read`, `assistant:write`, `channels:history`, `chat:write`, `commands`, `groups:history`, `im:history`, `users:read`, `users:read.email`.
+- **Peristiwa bot:** `app_home_opened`, `app_mention`, `message.channels`, `message.groups`, `message.im`.
+- **Pengaturan:** Socket Mode aktif, URL permintaan kosong, tab **App Home → Messages** yang dapat ditulis, `always_online`, perintah slash (`/cc` default: `/cc help`, `/cc ticket <title> | <description>`).
 
-`protectedPaths` berisi checkout repo terdaftar yang asli, yang diselesaikan per pengiriman dari repo milik ruang kerja. Agen bekerja secara eksklusif di worktree copy-on-write per percakapan, jadi yang asli tidak boleh dapat ditulis dari dalam sandbox — di macOS, izin tulis `$HOME` menyeluruh milik Seatbelt kalau tidak akan membuatnya tetap dapat ditulis melalui `bash`. Checkout itu bergabung ke himpunan tolak-tulis rahasia di setiap mode, termasuk `chat`.
+### Spesifikasi utama, penyimpanan, dan operasi RPC
 
-Setiap jalur tolak-baca dan tolak-tulis dikeluarkan dalam ejaan literalnya maupun ejaan yang sudah diselesaikan symlink-nya. Kernel mencocokkan aturan tolak terhadap jalur yang sudah diselesaikan, sehingga aturan yang ditulis terhadap jalur bersymlink tidak pernah aktif — dan di macOS itu adalah kasus umum, bukan kasus langka, karena `/tmp` diselesaikan menjadi `/private/tmp` dan `/var/folders/…` menjadi `/private/var/folders/…`. Entri yang memuat `*` atau `?` diperlakukan sebagai glob dan dibiarkan apa adanya; jalur yang tidak dapat diselesaikan dipertahankan seperti tertulis.
-
-## SandboxBindMount
-
-| Bidang                | Tipe      | Deskripsi                                                                 |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `hostPath`  | `String`                 | Jalur absolut di host                                                                                   |
-| `guestPath` | `String`                 | Jalur di dalam sandbox (pada sandbox native ini sama dengan `hostPath`; dipertahankan demi kesimetrisan adapter) |
-| `readOnly`  | `bool` (default `false`) | Mount hanya-baca bila true                                                                              |
-
-## SandboxHandle
-
-Dikembalikan oleh `SandboxPort.launch`:
-
-| Bidang                | Tipe      | Deskripsi                                                                 |
-| ----------- | ---------------------- | ------------------------------------------------------------------------ |
-| `sessionId` | `String`               | Pengenal sesi                                                            |
-| `backend`   | `SandboxBackend`       | Backend mana yang berjalan                                               |
-| `state`     | `SandboxState`         | Status siklus hidup                                                      |
-| `error`     | `Object?`              | Diisi bila `state` bernilai `error`                                      |
-| `details`   | `Map<String, Object?>` | Pembukuan privat adapter (direktori kerja, PID, jalur profil, dll.)      |
-
-### SandboxState
-
-| Status      | Deskripsi                                   |
-| ----------- | ------------------------------------------- |
-| `created`   | Spesifikasi dibuat tetapi VM belum dimulai  |
-| `warm`      | Berjalan dan siap mengeksekusi perintah     |
-| `active`    | Sedang mengeksekusi perintah                |
-| `suspended` | Dijeda / di-checkpoint ke disk untuk menghemat RAM |
-| `destroyed` | Dibongkar; handle tidak lagi valid          |
-| `error`     | Peluncuran gagal — lihat `SandboxHandle.error` |
-
-## Peristiwa sandbox
-
-| Jenis peristiwa | Deskripsi                                                    |
-| ----------- | ------------------------------------------------------------ |
-| `stdout`        | Keluaran standar dari sandbox                                |
-| `stderr`        | Galat standar dari sandbox                                   |
-| `exit`          | Proses sandbox berhenti (membawa `exitCode`)                 |
-| `starting`      | Sandbox sedang dimulai                                       |
-| `ready`         | Sandbox siap menerima panggilan exec                         |
-| `killed`        | Proses dihentikan oleh host (OOM, timeout, penghentian manual) |
-| `violation`     | Kebijakan sandbox dilanggar (membawa `SandboxViolation`)     |
-
-## SandboxViolation
-
-| Bidang                | Tipe      | Deskripsi                                                                 |
-| --------------------- | --------- | -------------------------------------------------------------------------- |
-| `action`              | `String`  | Verb yang ditolak (mis. `file-read*`, `network-outbound`)                 |
-| `target`              | `String`  | Jalur atau host yang menjadi target operasi yang ditolak                  |
-| `raw`                 | `String?` | Baris log mentah, berguna untuk penelusuran kesalahan                     |
-| `pid`                 | `int?`    | Proses yang ditolak, bila diketahui                                        |
-
-Pelanggaran muncul di transkrip run. macOS membacanya dari log sistem; Linux mengenali “Operation not permitted” dan “Permission denied” pada output galat sebuah perintah.
+- **Batas:** `39,000` karakter/pesan, `3,800` potongan stream, backoff maks `30s`, kode tautan `6` karakter / `15 min` / dalam memori / hanya DM, draf tiket `24 h` / `200` per ruang kerja / dalam memori, deduplikasi peristiwa `512`.
+- **Halaman bounce:** `GET /open/workspaces/<workspaceId>/(spaces|tickets)/<id>` → `control-center://…`.
+- **Batas profil bot:** `appName` 1–35, `botDisplayName` 1–80, `description` ≤140, `agentDescription` ≤300, `command` ≤32.
+- **Penyimpanan:** `<dataDir>/<workspaceId>/chat_credentials/<provider>.json` (hanya pemilik, dikecualikan dari cadangan basis data) + tabel ruang kerja `chat_space_links` dan `chat_user_links`.
+- **Operasi RPC (`chat.*`):** `providers`, `status`, `connect`, `disconnect`, `listUserLinks`, `beginUserLink`, `pendingUserLink`, `confirmUserLink`, `declineUserLink`, `unlinkUser`, `ticketDrafts`, `confirmTicketDraft`, `discardTicketDraft`, `createApp`, `setupLink`, `botProfile`, `updateBotProfile` (reaktif: `watchUserLinks`, `watchPendingUserLink`, `watchTicketDrafts`).
 
 ## Lihat juga
 
-- [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)
-- [Kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/)
-- [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/)
-- [CLI cc_server](/id-ID/panduan-pengguna/referensi/cli-cc-server/): flag `--sandbox`
+- [Guardrail dan kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)
+- [Masuk tunggal (SSO & SCIM)](/id-ID/panduan-pengguna/panduan-praktis/sso-oidc/)
+- [Jembatan Slack dan obrolan](/id-ID/panduan-pengguna/panduan-praktis/integrasi-slack/)

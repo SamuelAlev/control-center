@@ -1,96 +1,96 @@
 ---
 title: Installera
-description: Använd Control Center i webbläsaren eller installera skrivbordsappen, ställ in en agentbackend och välj var servern körs.
+description: Installera Control Center på macOS, Windows eller Linux, eller använd den i webbläsaren.
 slug: sv-SE/handbok/installera
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center kan köras på två sätt: som en **webbapp** på [app.usectrl.dev](https://app.usectrl.dev), utan något att hämta, eller som en **skrivbordsapp** som du installerar. Det är samma program. Skillnaden är var servern körs: skrivbordsappen kan köra en åt dig, webbappen kan inte.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Använd den i webbläsaren
+Control Center körs som en **skrivbordsapp** (som kan vara värd för servern åt dig) eller som en **webbapp** på [app.usectrl.dev](https://app.usectrl.dev) ansluten till en server du kör. Båda visar samma app.
 
-Öppna [app.usectrl.dev](https://app.usectrl.dev) och anslut den till en server som du kör:
+Ladda ned alla releaseartefakter från [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
 
-- **På din egen maskin**: starta `cc_server` och anslut till `ws://localhost:9030`. Inget certifikat eller någon tunnel behövs, och din data lämnar aldrig din maskin.
-- **På en annan maskin**: servern måste nås över `wss://` med ett betrott certifikat. Se [Kör en huvudlös server](/sv-SE/handbok/how-to-guider/kor-headless-server/).
+<Tabs>
+  <TabItem label="macOS">
+    **Kräver:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, ~200 MB diskutrymme (plus utrymme för lokala modeller och repokopior).
 
-Följ sedan [Anslut till en fjärrserver](/sv-SE/handbok/how-to-guider/anslut-fjarrserver/). Några funktioner kräver ett inbyggt fönster och förblir bara för skrivbordet; se [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/#klienterna).
+    Hämta `Control-Center-<version>-arm64.dmg`, öppna den och dra Control Center till **Program**. Den är signerad och notariserad av Apple.
 
-## Systemkrav för skrivbordsappen
+    Intel-Mac-datorer har ingen färdigbyggd nedladdning; se [Bygg från källkod](#build-from-source) nedan.
+  </TabItem>
+  <TabItem label="Windows">
+    **Kräver:** Windows 10+, x64 eller ARM64, Git, ~200 MB diskutrymme.
 
-| Krav        | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| OS-version  | macOS 13+ (Ventura)                                   | Windows 10+ | Ubuntu 22.04+ eller en annan distribution med glibc 2.35+ och GTK 3 |
-| Arkitektur  | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git         | Krävs                                                 | Krävs       | Krävs                                                      |
-| Diskutrymme | ~200 MB för appen, plus serverns datakatalog          | ~200 MB     | ~200 MB                                                    |
+    - **Installationsprogram (rekommenderas):** `Control-Center-<version>-x64-setup.exe` (eller `arm64-setup.exe`)
+    - **Portabel zip-fil:** `Control-Center-<version>-windows-x64.zip` (eller `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Kräver:** Ubuntu 22.04+, Debian 12+, Fedora 36+ eller valfri x86_64-distribution med glibc 2.35+ och GTK 3, Git, ~200 MB diskutrymme.
 
-Intel-Macar har ingen färdigbyggd nedladdning. [Bygg från källkod](#bygg-från-källkod) i stället.
+    - `Control-Center-<version>-x86_64.AppImage` (stöder [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-Serverns datakatalog växer större än appen: vid första start laddar den ner modellerna för inbäddningar, talare och tal på enheten (flera hundra megabyte), och varje agentsamtal får sin egen kopia av de repositorier det arbetar med. Mötesinspelning och diktering börjar fungera efter serverns nästa omstart, när talmodellen har laddats ner.
+    För ljud (mötesuppspelning, signaler, ljudlandskap och stationsljud) installerar du `libmpv` (`libmpv1` på Ubuntu 22.04, `libmpv2` på nyare Ubuntu/Debian, `mpv-libs` på Fedora). Utan det förblir ljudkontrollerna dolda.
+  </TabItem>
+  <TabItem label="Webbläsare">
+    Öppna [app.usectrl.dev](https://app.usectrl.dev) och anslut till din server:
 
-## Hämta
+    - **Samma maskin:** starta `cc_server` och anslut till `ws://localhost:9030` (inget certifikat behövs).
+    - **Annan maskin:** exponera servern över `wss://` med ett betrott certifikat. Se [Självhosta en server](/sv-SE/handbok/how-to-guider/kor-headless-server/).
 
-Varje artefakt nedan kommer från [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
+    Vissa funktioner på operativsystemnivå finns bara på skrivbordet; se [Arkitektur och driftsättning](/sv-SE/handbok/koncept/arkitektur/#skrivbord-webb-och-telefon).
+  </TabItem>
+  <TabItem label="Fristående server">
+    Använd de huvudlösa serverbinärerna eller containeravbildningarna för en maskin som alltid är igång:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (kräver glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - GHCR-avbildningar: `cc-server`, `cc-webapp` och `cc-remote`
 
-Hämta `Control-Center-<version>-arm64.dmg`, öppna den och dra Control Center till Program. Bygget är signerat och notariserat av Apple, så det öppnas normalt.
+    Se [Självhosta en server och arbetarnoder](/sv-SE/handbok/how-to-guider/kor-headless-server/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: en installerare per användare.
-- `Control-Center-<version>-windows-x64.zip`: en portabel zip.
-- `Control-Center-<version>-arm64-setup.exe`: en installerare per användare.
-- `Control-Center-<version>-windows-arm64.zip`: en portabel zip.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Båda körs på Ubuntu 22.04 eller nyare (Debian 12, Fedora 36 och senare). Ljud — mötesuppspelning, ljudlandskapet, riggljud och aviseringsklockor — kräver systemets libmpv (`libmpv1` på Ubuntu 22.04, `libmpv2` på nyare Ubuntu och Debian, `mpv-libs` på Fedora); utan det startar appen med de kontrollerna dolda.
-
-### Fristående server
-
-Varje version innehåller också headless-servern separat — `cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`, `cc_server-<version>-windows-arm64.zip` — vid sidan av avbildningarna `cc-server`, `cc-webapp` och `cc-remote` på GHCR. Se [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/).
-
-Linux-arkivet kräver glibc 2.35 eller nyare, precis som appen. På en äldre distribution kör du i stället `cc-server`-avbildningen.
+:::note[Lokala modellnedladdningar]
+Vid första start laddar servern ned lokala modeller för inbäddningar, talare och tal (flera hundra MB). Mötesinspelning och diktering aktiveras vid nästa omstart, efter att talmodellen har laddats ned.
+:::
 
 ## Första start
 
-Vid första starten visar skrivbordsappen **Välkommen till Control Center**. Inställningsknappen i hörnet ändrar språk och tema.
+På skärmen **Välkommen till Control Center** väljer du hur du vill börja (och använder inställningsikonen i hörnet för språk och tema):
 
-- **Kör i den här appen**: skrivbordsappen startar sin egen server på den här maskinen. Inget annat att konfigurera. Det är den konfiguration som [Snabbstart](/sv-SE/handbok/snabbstart/) utgår från.
-- **Anslut till en server**: anslut till en `cc_server` som körs någon annanstans med dess URL och en inbjudningskod eller parkopplingsnyckel. Se [Anslut till en fjärrserver](/sv-SE/handbok/how-to-guider/anslut-fjarrserver/).
-- **Klistra in en parkopplingslänk**: klistra in en inbjudnings- eller parkopplingslänk. Dialogen visar vilken server länken leder till och ansluter först när du klickar på **Anslut**.
+- **Kör i den här appen:** startar en lokal server på din dator. Bäst för att komma igång.
+- **Anslut till en server:** ange en fjärransluten `cc_server`-URL och antingen en inbjudningskod eller en parkopplingsnyckel.
+- **Klistra in en parkopplingslänk:** förhandsgranskar målservern och ansluter först när du klickar på **Anslut**.
 
-Medan servern startar, ansluter eller laddar ner sina modeller visar en flytande panel **Serveraktivitet** förloppet. Ett steg som misslyckas behåller sina **Tekniska detaljer** där, med **Försök igen** där det kan göras om. Du kan lägga till eller byta servrar senare under **Inställningar → Server → Anslutning och status**.
+Den flytande panelen **Serveraktivitet** visar uppstart och modellnedladdningar, med **Tekniska detaljer** och **Försök igen** om något misslyckas. Du kan byta server senare under **Inställningar → Server → Anslutning och status**.
 
-Knappen **Hjälp** längst ned i sidofältet öppnar **Tangentbordsgenvägar**, **Nyheter** (versionsanteckningarna), **Diagnostik och integritet**, **Skapa ett GitHub-ärende** för att rapportera ett problem, samt versionen, som öppnar **Om**.
+## Anslut en agentbackend och en kodvärd
 
-## Uppdateringar
-
-På macOS och Windows söker appen efter uppdateringar strax efter start och en gång om dagen, och avbryter aldrig en mötesinspelning. Om du vill söka nu använder du **Sök efter uppdateringar** i **Inställningar → Server → Underhåll**, under **Om**. På Linux öppnas sidan med versioner, och AppImage kan uppdateras på plats med [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). När du öppnar en ny version för första gången visar **Nyheter** dess versionsanteckningar. En fristående server uppdateras med `cc_server update`; en container genom att hämta en nyare avbildning.
-
-## Agentbackend
-
-Agenter körs genom en av två adaptrar. **Control Center (built-in)** kräver inget installerat: anslut en modellleverantör under **Inställningar → Server → Modellleverantörer**. **Claude Code** omsluter CLI:t `claude`, som måste finnas i `PATH` på maskinen som kör servern (`npm install -g @anthropic-ai/claude-code`). Se [Hantera adaptrar och modeller](/sv-SE/handbok/how-to-guider/adapters/).
-
-## GitHub-autentisering
-
-Din GitHub-inloggning lagras på servern under ditt konto, så alla enheter du loggar in från använder den. Onboarding frågar efter den; senare finns den under **Inställningar → Du → Profil**, i **Kodvärd**. GitLab och Bitbucket tar en personlig token på samma kort. Se [Konfigurera GitHub-integrationen](/sv-SE/handbok/how-to-guider/github-integration/) och [Anslut en kodvärd](/sv-SE/handbok/how-to-guider/anslut-kodvard/).
+- **Agentbackend:** **Control Center (built-in)** fungerar utan CLI-installation; logga bara in hos en modellleverantör under **Inställningar → Server → Modellleverantörer**. För att använda **Claude Code** installerar du CLI:t på servermaskinen (`npm install -g @anthropic-ai/claude-code`) och trycker på **Uppdatera**. Se [Modellleverantörer och adaptrar](/sv-SE/handbok/how-to-guider/adapters/).
+- **Kodvärd:** logga in på GitHub under introduktionen eller under **Inställningar → Du → Profil → Kodvärd**. GitLab och Bitbucket använder en personlig token på samma kort. Se [GitHub, GitLab och Bitbucket](/sv-SE/handbok/how-to-guider/anslut-kodvard/).
 
 ## Verifiera din konfiguration
 
-1. **Inställningar → Server → Modellleverantörer** listar båda adaptrarna. Claude Code visas som hittad om dess CLI finns i `PATH` på servervärden. Tryck på **Uppdatera** om den saknas.
-2. **Inställningar → Arbetsyta → Arkiv** listar den här arbetsytans repos, och **Lägg till arkiv** bläddrar i servervärdens mappar.
-3. **Inställningar → Arbetsyta → Agenter** listar de sex agenter som din första arbetsyta seedade, var och en med en **Adapter** och en **Modell**.
-4. **Inställningar → Server → Underhåll**, under **Diagnostik och integritet**, rapporterar vilka sandlådebackends den här värden erbjuder, inbäddningsmodellens status och loggning.
+1. **Inställningar → Server → Modellleverantörer** visar dina adaptrar (Claude Code visas som hittad när dess CLI finns i serverns `PATH`).
+2. **Inställningar → Arbetsyta → Arkiv** listar registrerade repositorier och låter dig bläddra bland serverns mappar.
+3. **Inställningar → Arbetsyta → Agenter** listar de sex seedade agenterna med deras adapter och modell.
+4. **Inställningar → Server → Underhåll → Diagnostik och integritet** visar stöd för sandlådor, status för inbäddningsmodellen och loggar.
 
-## Bygg från källkod
+Knappen **Hjälp** längst ned i sidofältet ger dig **Tangentbordsgenvägar**, **Nyheter**, **Diagnostik och integritet**, **Skapa ett GitHub-ärende** och **Om**.
 
-All Flutter- och Dart-kommandon går via [fvm](https://fvm.app). De inbyggda biblioteken krävs; en build utan dem startar inte.
+## Uppdateringar
+
+- **macOS och Windows:** kontrollerar automatiskt strax efter start och dagligen (avbryter aldrig en inspelning). Manuell kontroll: **Inställningar → Server → Underhåll → Om → Sök efter uppdateringar**.
+- **Linux:** öppnar releasesidan (eller uppdaterar AppImage via AppImageUpdate).
+- **Fristående server / Docker:** kör `cc_server update` eller hämta en nyare avbildning.
+
+<details>
+<summary>Bygg från källkod</summary>
+
+Alla Flutter- och Dart-kommandon går via [fvm](https://fvm.app). De inbyggda biblioteken krävs för att appen ska starta.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -103,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-På macOS kräver säker lagring att appen signeras av ett Apple-team; ett kostnadsfritt Apple-ID räcker, som beskrivs under [signering för lokal utveckling](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). För den huvudlösa servern kör du `scripts/build_server.sh` efter att de inbyggda biblioteken har lagts på plats. För webbklienterna använder du `scripts/build_web.sh` (`--target remote` för telefonappen).
+På macOS kräver säker lagring att appen signeras av ett Apple-team (ett kostnadsfritt Apple-ID räcker; se [signering för lokal utveckling](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)). Använd `scripts/build_server.sh` för den huvudlösa servern och `scripts/build_web.sh` (`--target remote` för telefonappen) för webbygg.
+
+</details>

@@ -1,278 +1,78 @@
 ---
-title: cc_server CLI
-description: Headless sunucunun her bayrağı, ortam değişkeni, alt komutu ve veri dizini yolu.
+title: cc_server CLI ve yedeklemeler
+description: CLI bayrakları, ortam değişkenleri, alt komutlar, çıkış kodları, veri dizini düzeni, yedek anlık görüntü biçimi, doğrulama ve aktarım rotaları.
 slug: tr-TR/kilavuz/referans/cc-server-cli
-sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
+sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
 ---
 
-Her süreç bayrağı bir CLI bayrağı ya da bir ortam değişkeni alır; önce bayrak, sonra ortam, sonra `.env` dosyası, en son varsayılan geçerlidir. Sağlayıcı kimlik bilgileri bunun istisnasıdır — bkz. [Sağlayıcı uygulamaları ve Connect](#sağlayıcı-uygulamaları-ve-connect).
+Öncelik sırası: CLI bayrakları, ortam değişkenleri, `.env` ve en son varsayılanlardır. **Bilinmeyen bayraklar sessizce yok sayılır** (geçersiz `--code-mode-*` değerleri hariç; bunlar `78` koduyla çıkar).
 
-:::caution[Bilinmeyen bayraklar sessizce yok sayılır]
-Bağımsız değişken ayrıştırıcı elle yazılmıştır ve tanımadığı her şeyi atlar; bu yüzden bir yazım hatası (`--tls-key-file`, `--bindany`) hata üretmez — sunucu yalnızca varsayılanla başlar. Bir bayrağın etkisi yokmuş gibi göründüğünde başlangıç günlük satırlarını denetleyin. Kabul etmediği bir değerle verilen [kod modu bayrağı](#kod-modu) farklıdır: sunucu başlamayı reddeder.
-:::
+## CLI bayrakları
 
-## Çekirdek
-
-| Bayrak                   | Ortam                           | Varsayılan                            | Anlam                                                                                                                                 |
-| --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `--data-dir`    | `CC_SERVER_DATA_DIR`   | işletim sisteminin kullanıcı başına uygulama verisi dizini (aşağıya bakın) | Veritabanları, sırlar, modeller ve önbelleğe alınmış medya                                                     |
+| Bayrak | Ortam değişkeni | Varsayılan | Anlamı |
+| --- | --- | --- | --- |
+| `--data-dir` | `CC_SERVER_DATA_DIR` | İşletim sisteminin kullanıcı başına uygulama verisi dizini | Veritabanları, sırlar, modeller ve medya |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                           | TCP bağlantı noktası (`0` = geçici)                                                                             |
-| `--bind`        | `CC_SERVER_BIND`       | `loopback`                                       | `loopback` ya da tüm arayüzler için `any`/`all`/`0.0.0.0` (TLS ya da `--insecure` gerektirir)                    |
-| `--repo-roots`  | `CC_SERVER_REPO_ROOTS` | sunucu kullanıcısının ana dizini                 | Bir istemcinin depo kaydederken göz atabileceği, virgülle ayrılmış temel dizinler. Bir kökün üstüne göz atmak reddedilir |
-| `--log-level`   | `CC_SERVER_LOG_LEVEL`  | `warning`                                        | `debug`, `info`, `warning` ya da `error`. Başlatma/hazır satırları her zaman yazdırılır                          |
-| `--server-name` | `CC_SERVER_NAME`       | makinenin ana makine adı                         | Seçicilerde, keşif ve eşleştirme yüzeylerinde gösterilen ad                                                     |
+| `--bind` | `CC_SERVER_BIND` | `loopback` | `loopback` veya tüm arayüzler için `any`/`all`/`0.0.0.0` (TLS veya `--insecure` gerektirir) |
+| `--repo-roots` | `CC_SERVER_REPO_ROOTS` | sunucu ana dizini | Virgülle ayrılmış, göz atılabilir depo kökleri |
+| `--log-level` | `CC_SERVER_LOG_LEVEL` | `warning` | `debug`, `info`, `warning`, `error` |
+| `--server-name` | `CC_SERVER_NAME` | makine adı | Seçicilerde ve keşifte gösterilen ad |
+| `--tls-cert` / `--tls-key` | `CC_SERVER_TLS_CERT` / `_KEY` | ayarlı değil | `wss://` için süreç içinde kullanılan PEM sertifikası ve anahtarı |
+| `--insecure` | `CC_SERVER_INSECURE` | kapalı | Şifresiz loopback dışı bağlantıya izin verir (yalnızca TLS sonlandıran bir proxy arkasında) |
+| `--public-url` | `CC_SERVER_PUBLIC_URL` | türetilmiş | Duyurulan RPC URL'si (proxy/NAT/tünel arkasında ayarlanır) |
+| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev` | `/rpc` için izin verilen tarayıcı kökenleri |
+| `--web-client-url` | `CC_SERVER_WEB_CLIENT_URL` | ayarlı değil | SSO yönlendirmeleri için barındırılan web istemcisinin kökeni |
+| `--signaling-url` | `CC_SERVER_SIGNALING_URL` | `wss://signaling.usectrl.dev` | Eşleştirilmiş telefonlar için röle aracısı |
+| `--mdns` | `CC_SERVER_MDNS` | `auto` | LAN keşfi (`auto`, `on`, `off`) |
+| `--tunnel` (`-binary`, `-sha256`, `-args`) | `CC_SERVER_TUNNEL*` | `off` | `off`, `cloudflared`, `ngrok`, `tailscale` |
+| `--sandbox` | `CC_SERVER_SANDBOX` | `on` | `on` (yerel veya yalnızca sahibe açık) \| `off` (herkes için sınırsız) |
+| `--code-index` / `-defer` | `CC_SERVER_CODE_INDEX*` | `on` / `15` | Arka plan dizinleme ve başlangıç gecikmesi (0–300 sn) |
+| `--tool-deferral` | `CC_SERVER_TOOL_DEFERRAL` | `on` | Doğrudan olmayan yerleşik harness araç şemalarını erteler |
+| `--credential-gate` | `CC_SERVER_CREDENTIAL_GATE` | `900` | Kimlik bilgisi düzeltmesi için bekleme süresi (saniye, 0–3600) |
+| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2×cores)` | Aynı anda çalışan `repl` betikleri (1–64; geçersizse `78` ile çıkar) |
+| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | Betik başına en fazla yığın (MiB, 16–1024) |
 
-## Erişilebilirlik ve TLS
+## Sağlayıcı ve çalışma zamanı ortam değişkenleri
 
-| Bayrak                   | Ortam                           | Varsayılan                            | Anlam                                                                                                                                 |
-| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--tls-cert`        | `CC_SERVER_TLS_CERT`        | ayarlı değil                  | PEM sertifika zinciri. Anahtarla birlikte ayarlandığında süreç içinde `wss://` sunar                                                                                          |
-| `--tls-key`         | `CC_SERVER_TLS_KEY`         | ayarlı değil                  | Sertifikayla eşleşen PEM özel anahtarı                                                                                                                                       |
-| `--insecure`        | `CC_SERVER_INSECURE`        | kapalı                        | Düz metin, loopback dışı bir bağlamaya izin verir. Yalnızca güvenilen bir ağda TLS sonlandıran bir proxy arkasında kullanın; TLS yapılandırıldığında yok sayılır             |
-| `--public-url`      | `CC_SERVER_PUBLIC_URL`      | bağlamadan türetilir          | Bu sunucunun eşleştirilmiş istemcilere duyurduğu RPC URL'si. **Bir proxy, NAT ya da tünel arkasındaysanız bunu açıkça ayarlayın** — varsayılan, yerel bağlamaya dair bir tahminden ibarettir |
-| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev`     | `/rpc` adresini çapraz kaynaktan arayabilecek, virgülle ayrılmış tarayıcı kaynakları. Loopback ve yerel istemcilere her zaman izin verilir                                    |
-| `--web-client-url`  | `CC_SERVER_WEB_CLIENT_URL`  | ayarlı değil                  | Tek oturum açma geri çağrılarının döndüğü barındırılan web istemcisinin kaynağı                                                                                               |
-| `--signaling-url`   | `CC_SERVER_SIGNALING_URL`   | `wss://signaling.usectrl.dev` | Doğrudan yolu olmayan bir telefonun bu sunucuya ulaşabilmesi için sunucunun katıldığı aktarma aracısı                                                                         |
-| `--mdns`            | `CC_SERVER_MDNS`            | `auto`                        | LAN duyurusu: `auto` (yalnızca loopback dışına bağlanıldığında), `on`, `off`. Keşif yalnızca varlığı duyurur — katılmak için yine de eşleştirme gerekir                      |
-| `--tunnel`          | `CC_SERVER_TUNNEL`          | `off`                         | Yönetilen tünel sağlayıcısı: `off`, `cloudflared`, `ngrok`, `tailscale`. Herkese açık erişim isteğe bağlıdır                                                                  |
-| `--tunnel-binary`   | `CC_SERVER_TUNNEL_BINARY`   | `PATH` üzerinden çözümlenir   | Açık tünel ikili yolu                                                                                                                                                        |
-| `--tunnel-sha256`   | `CC_SERVER_TUNNEL_SHA256`   | ayarlı değil                  | Bu ikiliden beklenen SHA-256; her başlatmadan önce doğrulanır                                                                                                                |
-| `--tunnel-args`     | `CC_SERVER_TUNNEL_ARGS`     | boş                           | Tünel çağrısı için virgülle ayrılmış ek bağımsız değişkenler                                                                                                                  |
+**Yalnızca `.env`** olarak işaretli sırlar süreç ortamında dışa aktarılırsa `78` ile çıkışa neden olur (Docker'da `/app/bin/.env` konumuna bağlayın):
 
-## Dizinleme ve çalışma zamanı
+- **Kendi sağlayıcı uygulamaları (`.env` / Ayarlar):** `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` *(yalnızca `.env`, `\n` içeren tek satır)*, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` *(yalnızca `.env`)*, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` *(yalnızca `.env`)*, `LINEAR_CLIENT_ID`, `LINEAR_API_KEY` *(yalnızca `.env`)*, `KLIPY_APP_KEY`, `CC_CONNECT_URL` (`hosted`\|`off`\|URL), `CC_SERVER_CONNECT_HOST=on`. *(Ortamda dışa aktarılan herhangi bir `SLACK_*SECRET*` de `78` ile çıkar.)*
+- **Diğer ortam değişkenleri:** `CC_SERVER_MANAGED_POLICY` (JSON tavanı), `JIRA_BASE_URL`/`JIRA_EMAIL`/`JIRA_API_TOKEN`, `CLICKUP_API_TOKEN`, `DO_NOT_TRACK`, `CC_ANALYTICS_DEBUG=1`, `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, `CC_EXIT_WITH_PARENT=1`, `CC_NATIVE_LIB_DIR`, `CC_MEDIA_TOOLS_DIR`, `CC_CODEMODE_RUNNER`.
 
-| Bayrak                   | Ortam                           | Varsayılan                            | Anlam                                                                                                                                 |
-| ------------------------ | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `--sandbox`              | `CC_SERVER_SANDBOX`             | `on`                                  | `on`, ajan çalıştırmalarını ana makinenin işletim sistemi sandbox'ına sarar; sandbox'ı olmayan bir ana makinede yalnızca sunucu sahibinin çalıştırmalarını başlatır. `off`, her üyenin ajanlarını bu ana makinede sınırlandırılmadan çalıştırır. Aşağıya bakın |
-| `--code-index`           | `CC_SERVER_CODE_INDEX`          | `on`                                  | Arka planda kod grafiği dizinlemesi için sahadaki kapatma anahtarı. `off` yeniden derleme olmadan temiz başlatır                        |
-| `--code-index-defer`     | `CC_SERVER_CODE_INDEX_DEFER`    | `15`                                  | Hazır bildiriminden sonra ilk dizin taramasının bekletileceği saniye (0–300 aralığına sınırlanır)                                     |
-| `--tool-deferral`        | `CC_SERVER_TOOL_DEFERRAL`       | `on`                                  | Harness çalıştırmalarının küçük bir doğrudan araç kümesi ile bir ad dizini gönderip kalanları ilk kullanımda yükleyip yüklemediği. Aşağıya bakın |
-| `--credential-gate`      | `CC_SERVER_CREDENTIAL_GATE`     | `900`                                 | Kendisine hizmet edemeyen bir kimlik bilgisini bir insanın düzeltmesini beklerken bir çalıştırmanın parkta kalacağı saniye (0–3600 aralığına sınırlanır). Aşağıya bakın |
-| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2 × cores)` | Bu sunucuda aynı anda çalışan kod modu betikleri, bir kişiyi bekleyenler sayılmadan, 1–64. Aşağıya bakın |
-| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | Bir betiğin kullanabileceği en fazla bellek, 16–1024 MiB. Bir çalışma alanının daha yüksek bellek sınırı buna indirilir |
+## Alt komutlar ve çıkış kodları
 
-## Sağlayıcı uygulamaları ve Connect
+- `cc_server` — `SIGINT`/`SIGTERM` alınana kadar sunucuyu çalıştırır
+- `cc_server pair [--device <id>] [--label <str>] [--host <ip/dns>] [--client-url <url>]` — 30 günlük aygıt anahtarı üretir (çalışırken güvenlidir; `--client-url` bir web/masaüstü QR kodu yazdırır, *telefon* QR kodu değil)
+- `cc_server connect [status|enable [--url <url>]|disable]` — Connect seçimini yönetir
+- `cc_server update [--apply] [--force] [--allow-downgrade]` — bağımsız arşivi günceller
+- `cc_server --version` / `--help` (`agent-run` dahilidir)
 
-Hiçbir derleme sağlayıcı kimlik bilgisi taşımaz. Control Center Connect açıkken Connect her sağlayıcıyı çalıştırır ve sunucunun kendi uygulamaları kayıtlı ama kullanılmadan kalır. **Kendi uygulamalarımı kullan** altında her sağlayıcı, tam olarak yapılandırılmışsa sunucunun kendi uygulamasında çalışır, değilse kullanılamaz. Bir çalışma alanının kendi uygulaması her iki durumda da kazanır. Kendi uygulamalar **Ayarlar →
-Sunucu → Tek oturum açma → Sağlayıcı uygulamaları** bölümünde ayarlanır ya da
-sunucunun `.env` dosyasından bir kez tohumlanır. Bunlar için bayrak yoktur:
-komut satırındaki bir gizli anahtar `ps` üzerinden okunabilir.
-
-| Değişken                       | Anlamı                                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `GITHUB_APP_ID`                | Sunucunun GitHub App kimliği                                                                    |
-| `GITHUB_APP_PRIVATE_KEY`       | Özel anahtarı, `\n` kaçışlarıyla tek satırda. **Yalnızca `.env`**                               |
-| `GITHUB_CLIENT_ID`             | Kişileri oturum açtırmak için istemci kimliği                                                   |
-| `GITHUB_CLIENT_SECRET`         | İstemci gizli anahtarı. **Yalnızca `.env`**                                                     |
-| `GOOGLE_OAUTH_CLIENT_ID`       | Sunucunun Google Web uygulaması istemcisi                                                       |
-| `GOOGLE_OAUTH_CLIENT_SECRET`   | Gizli anahtarı. **Yalnızca `.env`**                                                             |
-| `LINEAR_CLIENT_ID`             | Sunucunun Linear uygulaması (PKCE, gizli anahtar yok)                                           |
-| `LINEAR_API_KEY`               | Otomasyon için bir Linear hizmet anahtarı. **Yalnızca `.env`**                                  |
-| `KLIPY_APP_KEY`                | GIF araması için sunucunun kendi Klipy anahtarı; yalnızca **Kendi uygulamalarımı kullan** altında kullanılır       |
-| `CC_CONNECT_URL`               | `hosted`, `off` ya da bir Connect URL’si. Connect seçimini kilitler; Ayarlar artık onu değiştiremez |
-| `CC_SERVER_CONNECT_HOST`       | `on`, Control Center Connect’i `CONNECT_*` değişkenleriyle yapılandırılmış olarak `<server>/connect` adresine bağlar. Bkz. [Bir Connect sunucusu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma/#cc_server-içinde-connect-çalıştırma) |
-
-`.env` dosyası sunucunun çalışma dizininden, yürütülebilir dosyanın yanından ya
-da üstündeki bir kaynak kodu kopyasından okunur; Docker’da onu `/app/bin/.env`
-yoluna bağlayın. `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`,
-`GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` ya da herhangi bir
-`SLACK_*SECRET*` süreç ortamına dışa aktarıldığında, yani her alt sürecin
-okuyabileceği bir yerdeyken, sunucu **başlamayı reddeder** (çıkış kodu `78`).
-`.env` dosyasından tohumlama alan başına bir kez yapılır; böylece Ayarlar’da daha
-sonra yapılan bir düzenleme yeniden başlatmayla geri alınmaz. Boş bir değer ayarlı
-değil gibi okunur.
-
-Hiçbir forge kimlik bilgisi ortamdan gelmez: GitHub, GitLab ve Bitbucket hepsi bir
-üyenin kendi oturumu ya da token’ı üzerinden, ya da bununla sınırlı, depo başına GitHub
-App token’ları üzerinden çalışır.
-
-### `--sandbox`
-
-Sunucu, başlangıçta ana makineyi bir kez yoklar ve bir arka uç mevcutsa ajan
-komut yürütmesini işletim sisteminin yerel sandbox'ına sarar: macOS'ta
-`sandbox-exec` (Seatbelt), Linux ve WSL2'de `bwrap` ile `socat`. Karar bir kez
-verilir ve sunucu yeniden başlatılana kadar geçerli kalır. Başlangıç maruziyet
-satırında gösterilen üç sonuç vardır:
-
-| `sandbox=`    | Ne zaman                                | Kimin ajan çalıştırmaları başlar                                                 |
-| ------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| `native`      | Bir arka uç mevcutsa ve `--sandbox` `on` ise | Herkesinki, sarılmış                                                        |
-| `off`         | `--sandbox off`                         | Herkesinki, bu ana makinede sınırlandırılmadan                                   |
-| `unavailable` | `--sandbox on` ve arka uç yoksa (Windows ya da `bwrap` ve `socat` olmayan Linux) | Yalnızca çalıştırmadan sorumlu kişinin sunucu sahibi olduğu çalıştırmalar, sınırlandırılmadan. Diğerleri "Bu sunucuda sandbox yok, bu yüzden burada ajanları yalnızca sahibi çalıştırabilir." ile reddedilir. |
-
-Otomasyon için sorumlu kişi, otomasyonun bağlı olduğu kişidir. Kayıtlı bir sunucu
-sahibi yoksa `unavailable` bir ana makinede hiçbir çalıştırma başlamaz. `bubblewrap`
-kurulu Linux ve WSL2'de yerel gönderim şu anda her çalıştırmayı güvenli biçimde
-reddeder; bkz. [Sandbox arka uçları](/tr-TR/kilavuz/referans/sandbox-arka-uclari/#linux-bubblewrap).
-
-`--sandbox off` her üyenin ajanlarını bu makinede sınırlandırılmadan çalıştırır. Sandbox profilinin kendisinin kötü davrandığı bir ana makinede ya da üyelerin arka ucu olmayan bir ana makinede ajan çalıştırabilmesi için kullanın. Sunucu bu biçimde çalışırken bir uyarı günlükler.
-
-### `--tool-deferral`
-
-Yerleşik harness çalıştırmaları, küçük bir doğrudan araç tanımı kümesi ile kalanların yalnızca adlardan oluşan bir dizinini gönderir; bu araçlar şemalarını ilk kullanıldıklarında yükler ya da bir `repl` betiğinden çağrılır. Ertelenen araçlar baştan sona adlarıyla çağrılabilir kalır ve `search_tools` onları amaca göre bulur. Bkz. [Araç bağlamı ve istem önbelleği](/tr-TR/kilavuz/kavramlar/arac-baglami/).
-
-`--tool-deferral off` kabul edilen her aracın tanımını baştan gönderir; ancak `repl` olan bir çalıştırma, betiğin çağırabileceği araçları yine betiklerden çağırır. İki katmanlı yüzeyle kötü baş eden bir model için kullanın. Yalnızca yerleşik harness'ı etkiler.
-
-### `--credential-gate`
-
-Sağlayıcı kimlik bilgisi eksik ya da tükenmiş bir çalıştırma, başarısız kılmak yerine **park edilir**: operatöre bunu düzeltmesi için bir istem gösterilir ve operatör düzeltirse çalıştırma kaldığı yerden devam eder. Varsayılan süre 900 saniyedir (15 dakika) ve 0–3600 aralığına sınırlanır. Süre dolduğunda çalıştırma, zaten başarısız olacağı iletiyle başarısız olur.
-
-`--credential-gate=0` park etmeyi kapatır: hatalı bir kimlik bilgisi turu hemen sonlandırır.
-
-### Kod modu
-
-[Kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/), bir ajanın araçlarını çağıran bir JavaScript betiği çalıştırmasına izin verir. Bunu açıp kapatan bir bayrak yoktur: sunucu betik çalıştırabildiğinde her çalıştırma `repl` aracını alır; herkese açık bir demo sunucusu ise hiç betik çalıştırmaz.
-
-Betikler, `bin/codemode/` içinde sunucuyla birlikte paketlenmiş bir program olan `cc_codemode` içinde çalışır. Bu program olmadan sunucu başlamaz: eksik olanı adlandıran bir satır yazdırır ve `78` çıkış koduyla çıkar. Başlangıçta programın kilitleme öz-sınamasını çalıştırır ve tek bir satır yazdırır (yalnızca `--log-level error` ile susturulur):
-
-```text
-cc_server: code_mode=available (cc_codemode 0.1.0 quickjs-ng 0.16.2 protocol 2; 16 scripts at once, at most 12 per workspace; up to 64 more runners kept for scripts waiting on a person; heap at most 1024 MiB per script)
-cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl tool; scripts never run without full lockdown
-```
-
-`unavailable`, programın bu ana makinede kendini kilitleyemediği anlamına gelir; örneğin adımlarından birini reddeden bir güvenlik profiline sahip bir konteynerde ya da programın yayın derlemesi olmadığında. Sunucu normal çalışır, hiçbir çalıştırma `repl` almaz ve çalışma alanının kod modu ayarları nedeni gösterir.
-
-Program sonradan betiğin nedeni dışında bir nedenle başlayamazsa, sunucu öz testi yeniden çalıştırır (en fazla dakikada bir) ve sonuç değiştikçe `unavailable` ya da `available` satırını yazdırır; bu sırada çalıştırmalar `repl` almaz ([Betikler çalıştırılamadığında](/tr-TR/kilavuz/kavramlar/kod-modu/#betikler-çalıştırılamadığında)). Yalnızca başlangıçta başarısız olan bir öz test yeniden başlatma gerektirir.
-
-`--code-mode-max-processes`, tüm çalışma alanlarında aynı anda çalışan betikleri sınırlar (varsayılanı işlemci çekirdeği sayısının iki katı, en fazla 16; kabul edilen değer 1–64). Sınır 2 veya daha büyükse, bir çalışma alanı en fazla sınır eksi sınırın dörtte biri kadarını kullanabilir. Bir kişinin onayını ya da yanıtını bekleyen bir betik yerini başka bir betiğe bırakır; bu tür bekleyen betiklerden sınırın en fazla dört katı tutulur. `--code-mode-max-heap-mb`, tek bir betiğin kullanabileceği en yüksek bellektir.
-
-Bu bayrakların kabul etmediği bir değer (aralık dışı ya da hiç sayı olmayan bir değer), sunucuyu başlangıçta durdurur (çıkış kodu `78`) ve kabul edilen değerleri adlandıran bir mesaj verir. Asla varsayılan olarak okunmaz.
-
-## Alt komutlar
-
-| Komut                                  | Ne yapar                                                                                                         |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `cc_server`                                   | Sunucuyu `SIGINT`/`SIGTERM` gelene kadar çalıştırır                                                                                   |
-| `cc_server pair`                              | Bir cihaz sağlar ve kimliğini ve eşleştirme anahtarını yazdırır. Bir sunucunun hâlihazırda hizmet verdiği bir veri dizini karşısında güvenlidir — çalışan sunucu, yeniden başlatma olmadan cihazı alır |
-| `cc_server connect <command>`                 | Bu sunucunun hangi Control Center Connect’i kullandığını, sunucuyu başlatmadan gösterir ya da değiştirir                                |
-| `cc_server update`                            | Daha yeni bir bağımsız sürümü denetler, indirir ve doğrular                                                                            |
-| `cc_server --version`, `-v`                   | Derleme sürümünü ve git SHA'sını yazdırır — `/healthz` ve RPC el sıkışmasının duyurduğu kimliğin aynısı |
-| `cc_server --help`, `-h`                      | Kullanım bilgisini yazdırır                                                                         |
-| `cc_server agent-run`                         | Dahili: bir ajan çalıştırmasının shim'lerinin çalıştırma sandbox'ı içinde başlattığı istemci. Doğrudan kullanım için değildir |
-
-### `pair`
-
-| Bayrak         | Varsayılan                                                | Anlam                                                                                                                                                                |
-| -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device`     | `web-client`                                              | Cihaz kimliği. Platform bundan çıkarılır: `desktop` ya da `desktop-…` bir masaüstü satırı oluşturur; `ios`, `ios-…`, `iphone…`, `android` ya da `android-…` bir telefon satırı oluşturur; diğer her değer web olarak değerlendirilir |
-| `--label`      | platform adı artı bu makinenin ana makine adı             | Cihazlar listesinde görünen ad                                                                                                                                        |
-| `--host`       | `localhost` ya da herhangi bir arayüze bağlanıldığında `<this-host>` | Yazdırılan URL'ye gömülecek ana makine. Bir istemcinin gerçekte arayacağı LAN IP'sine ya da tünel ana makinesine ayarlayın                                 |
-| `--client-url` | ayarlı değil                                              | Barındırılan **web** istemcisinin kaynağı. Taranabilir bir derin bağlantı ve terminal QR kodu ekler                                                                   |
-
-`pair` ayrıca çekirdek `--data-dir`, `--port` ve `--bind` bayraklarını da kabul eder: bunlar yazılacak veri dizinini seçer ve yazdırılan sunucu URL'sini biçimlendirir (loopback'te `ws`, `--bind any` olduğunda `wss`). Cihaz sunucu sahibine aittir; yeni bir veri dizininde `pair`, sunucu sahibini kaydeder. Aynı `--device` için `pair` komutunu yeniden çalıştırmak anahtarını döndürür. Burada üretilen bir kimlik bilgisi, uygulama içi eşleştirmede olduğu gibi 30 gün sonra sona erer.
-
-:::caution[`--client-url` QR kodu telefon QR kodu değildir]
-`pair --client-url`, **web** istemcisinin bağlantı formunu doldurur (sunucu
-URL'si, cihaz kimliği ve URL parçasındaki anahtar). Telefon ise uygulama içi
-eşleştirme panelinden üretilen farklı bir yükle eşleşir — sunucunun tam bağlantı
-tanımlayıcısı ve bir son kullanma tarihi. İkisi birbirinin yerine kullanılamaz —
-bkz. [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/).
-:::
-
-### `connect`
-
-**Ayarlar → Sunucu → Tek oturum açma** içindeki **Control Center Connect** kartıyla aynı ayarları veri dizininden okur ve yazar. Çalışan bir sunucu bir değişikliği bir sonraki Connect kullanımında alır.
-
-| Komut                                  | Ne yapar                                                                                                         |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `cc_server connect status`             | Modu, URL’yi, `CC_CONNECT_URL` tarafından kilitlenip kilitlenmediğini, kurulum kimliğini, sağlığı ve her hattın kaynağını (`own`, `connect` ya da `off`) yazdırır |
-| `cc_server connect enable`             | Control Center’ın barındırdığı Connect’i kullanır                                                                |
-| `cc_server connect enable --url <url>` | O URL’deki özel bir Connect’i kullanır (HTTPS ya da loopback üzerinde `http`)                                    |
-| `cc_server connect disable`            | Connect kullanımını durdurur. Kişileri yalnızca sunucunun kendi uygulamaları oturum açtırır                     |
-
-Komut verilmezse varsayılan `status` olur. Her komut `--data-dir` kabul eder.
-`CC_CONNECT_URL`, bunların sakladığı her şeyi geçersiz kılar. Bilinmeyen bir komut
-`64` ile çıkar. Modlar, kurulum kimliği ve durum kodları için bkz.
-[Control Center Connect](/tr-TR/kilavuz/referans/connect/).
-
-### `update`
-
-`--apply` kurulumun yerini alır; yapılandırılmış bağlantı noktasında hâlâ bir
-sunucu yanıt veriyorsa, `--force` vermediğiniz sürece reddedilir.
-`--allow-downgrade` daha eski bir sürüme izin verir.
-
-Komut, sahibi olmadığı kurulumlar için hata yerine bir açıklamayla doğrudan
-reddeder:
-
-| Ortam                         | Neyle algılanır                             | Ne söyler                                                   |
-| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
-| Masaüstünün gömülü sunucusu   | `CC_EMBEDDED=1` ya da `CC_BOOTSTRAP_DEVICE_ID` | Bunun yerine uygulamayı güncelleyin — yükleyici ağacın tamamını değiştirir |
-| Bir `dart run` kaynak kopyası | betik yolu `.dart` ile biter                | git ile güncelleyin                                         |
-| Docker                        | kapsayıcı işaretleri                        | Daha yeni bir imaj çekin                                    |
-
-## Diğer ortam değişkenleri
-
-Bunların bayrağı yoktur. İlk beşi `.env` dosyasından da gelebilir; geri kalanı süreç ortamında bulunmalıdır.
-
-| Değişken                | Etki                                                                                                                                                                          |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_SERVER_MANAGED_POLICY` | Hiçbir çalışma alanının gevşetemeyeceği [yönetilen eylem politikası kurallarını](/tr-TR/kilavuz/kavramlar/korumalar/#yönetilen-katman) içeren bir JSON dosyasının yolu |
-| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | Bilet senkronizasyonunun kullandığı Jira sitesi ve hesabı                                                                         |
-| `CLICKUP_API_TOKEN`        | Bilet senkronizasyonunun kullandığı ClickUp kişisel token'ı                                                                                             |
-| `DO_NOT_TRACK`             | Boş, `0` ya da `false` dışındaki her değer, sunucu genelindeki anahtar açık olsa bile sunucunun kendi [kullanım analizini](/tr-TR/kilavuz/referans/kullanim-analizleri/) durdurur. İstemciler anahtarı yine izler |
-| `CC_ANALYTICS_DEBUG=1`     | Hata ayıklama ve profil derlemelerinin, test amacıyla, kullanım analizi göndermesine izin verir                                                                              |
-| `DART_VM_OPTIONS`          | Elle ya da bir hizmet birimi dosyasından başlattığınız bir sunucu için `--new_gen_semi_max_size=8` olarak ayarlayın; boşta yaklaşık 25 MB bellek tasarrufu sağlar. Masaüstü uygulaması ve konteyner imajı bunu ayarlar |
-| `CC_EXIT_WITH_PARENT=1`    | Sunucu, üst süreci stdin borusunu kapattığında çıkar. Masaüstü, çöken bir uygulamanın yetim bir sunucu bırakmaması için bunu ayarlar; bunu yalnızca `cc_server` sürecini bir alt süreç olarak siz denetliyorsanız kendiniz ayarlayın |
-| `CC_NATIVE_LIB_DIR`        | Paketteki yerine native kütüphanelerin aranacağı yer                                                                                |
-| `CC_MEDIA_TOOLS_DIR`       | `bin/media/` yerine paketlenmiş medya araçlarının aranacağı yer                                                                           |
-| `CC_CODEMODE_RUNNER`       | `bin/codemode/` yerine kod modu çalıştırıcısının yolu                                                                                     |
-
-## Çıkış kodları
-
-| Kod | Anlam |
-| ---- | ---------------------------------------------------------------------------------------------------------- |
-| `0`  | Temiz kapanış ya da başarılı olan bir komut                                                                |
-| `1`  | Port zaten kullanımda (başka bir `cc_server`, çoğunlukla masaüstünün kendisi), `connect` bir değeri reddetti ya da `update` gerçekleşmedi |
-| `64` | Bilinmeyen bir `connect` komutu                                                                               |
-| `70` | Sunucu hazır olmadan önceki diğer hatalar ya da başarısız olan bir komut                                      |
-| `78` | Reddedildi: sunucunun kabul etmediği bir değer, eksik bir native, dışa aktarılmış bir sağlayıcı sırrı, kullanılamayan bir `CC_CONNECT_URL` ya da veri dizini |
+**Çıkış kodları:** `0` başarılı, `1` bağlantı noktası kullanımda / reddedildi / güncelleme atlandı, `64` bilinmeyen `connect` alt komutu, `70` başlatma veya komut hatası, `78` geçersiz yapılandırma / eksik native kütüphane veya `cc_codemode` / dışa aktarılmış sır / hatalı veri dizini.
 
 ## Veri dizini düzeni
 
-Varsayılan veri dizini macOS'ta `~/Library/Application Support/control-center`,
-Windows'ta `%APPDATA%\control-center`, diğer yerlerde
-`$XDG_DATA_HOME/control-center` (yoksa `~/.local/share/control-center`) olur.
-Geçerli çalışma dizinine göreli bir `.cc_server` yalnızca hiçbir ev ya da
-uygulama verisi dizini çözümlenemediğinde kullanılır.
+Varsayılanlar: `~/Library/Application Support/control-center` (macOS), `%APPDATA%\control-center` (Windows), `$XDG_DATA_HOME/control-center` (Linux). `0700` izinleriyle tutulur.
 
-Sunucu veri dizinini kendi hesabına özel tutar (`0700`). Bunu yapamazsa, `global.db` hasarlıysa ya da daha yeni bir sürüm tarafından yazılmışsa veya kimlik dosyası okunamıyorsa başlamayı reddeder (çıkış kodu `78`).
+- **Çekirdek:** `global.db`, `server_identity.json`, `secrets.json` (`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
+- **Çalışma alanı başına (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(yeniden oluşturulur)*, `cache.db` *(yeniden oluşturulur)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
-| Yol                               | İçerik                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `global.db`                       | Çalışma alanı kaydı, kullanıcılar, eşleştirilmiş cihazlar, haber akışı ve filo kuyruğu |
-| `server_identity.json`            | Sunucunun kimlik anahtarı; istemcilerin sabitlediği parmak izinin arkasında durur. Bu dosya kaybolursa her istemci yeniden eşleşir |
-| `<workspaceId>/workspace.db`      | Çalışma alanı başına bir veritabanı — ajanlar, alanlar, biletler, bellek |
-| `<workspaceId>/code_index.db`     | Bu çalışma alanının kod grafiği. Eksikse yeniden oluşturulur, hiçbir zaman yedeklenmez |
-| `<workspaceId>/cache.db`          | Bu çalışma alanına ait geçici önbellekler. Asla yedeklenmez                           |
-| `<workspaceId>/blobs/`            | Yüklenen dosyalar ve görseller                                                       |
-| `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | Bir güncelleme biçimini değiştirmeden önceki veritabanının en yeni iki kopyası |
-| `<workspaceId>/chat_credentials/` | Sohbet botu belirteçleri, düz JSON olarak; böylece çalışma alanıyla birlikte taşınırlar |
-| `secrets.json`                    | Eşleştirme anahtarları, Connect kurulum anahtarı, sağlayıcı uygulamaları, kişilerin oturum açmaları (Connect üzerinden yapıldıysa mühürlü), webhook sırları, SSO (`0600`) |
-| `backups/<timestamp>/`            | Bir kurulum anlık görüntüsü — `manifest.json`, `global.db` ve her çalışma alanının bir kopyası |
-| `backups/workspace-backups/<workspaceId>/<timestamp>/` | Tek çalışma alanı yedekleri                                   |
-| `backups/exports/`                | Tek çalışma alanı dışa aktarımları, `<workspaceId>-<timestamp>.db`              |
-| `backups/transfer/`               | Yedek indirme ve yüklemeleri için hazırlık alanı; onu yazan rota tarafından temizlenir |
-| `models/`                         | Cihaz üzerindeki gömme, diarizasyon ve konuşma modelleri                        |
-| `models_dev/`                     | Önbelleğe alınmış model fiyatları ve bağlam pencereleri                                         |
-| `logs/`                           | Döndürülen sunucu günlüğü                                                         |
-| `claude-accounts/`                | Claude Code girişleri, her biri ayrı bir dizinde                                          |
-| `code-server/<workspaceId>/`      | Gömülü code-server düzenleyicisinin durumu                                        |
-| `_agent_hooks/<workspaceId>/<agent>/` | Sunucu sahibinin elle yazdığı ajan kabuk kancaları. Bkz. [Ajan yapılandırması](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/#shell-hookları) |
-| `wip_rescues/`                    | Bir konuşmanın çalışma ağacı kaldırılmadan önce yakalanan, commit edilmemiş işler          |
-| `media_cache/`, `font_cache/`, `filter_lists/` | Eksik olduklarında sunucunun yeniden getirdiği önbellekler                           |
-| `codemode/` | Kod modu runner'ının bir geliştirme kopyası, `scripts/natives/build_codemode.sh` ile kurulur; sürüm paketleri bunu `bin/codemode/` içinde taşır |
-| `meetings/<meetingId>/`           | Saklanan toplantı sesi                                                          |
-| `rigs/images/`                    | İçe aktarılmış rig disk imajları (QEMU masaüstü yüzeyi)                         |
-| `rigs/smolvm/<rigId>/`            | Rig başına microVM çalışma zamanı durumu (aracı sırrı, `0600`)                  |
-| `rigs/smolvm-packs/`              | Önceden çıkarılmış makine paketleri — rig'lerin tekrar açılışlarını hızlandıran önbellek |
-| `rigs/tls/`                       | Rig HTTPS'i için geliştirme alanı sertifika otoritesi (anahtarlar `0600`)       |
-| `rigs/run/<rigId>/`               | QEMU kaplamaları, tohum imajları ve VM başına anahtarlar (`0600`)               |
+## Yedekleme, dışa aktarma ve içe aktarma
+
+Tüm yedeklemeler canlı SQLite `VACUUM INTO` kullanır ve **yalnızca veritabanları içerir, şifresizdir** (asla `secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/` veya `meetings/` içermez).
+
+| Yapıt | Yol | İşlemler (yalnızca masaüstü/web; telefon engellenir) |
+| --- | --- | --- |
+| **Kurulum anlık görüntüsü** | `backups/<timestamp>/` (`manifest.json` biçimi `2`, `global.db`, `<id>/workspace.db`) | `server.backupNow`, `listBackups`, `deleteBackup`, `listOrphanedBackups`, `deleteOrphanedBackup` *(sunucu sahibi)* |
+| **Çalışma alanı yedeği** | `backups/workspace-backups/<id>/<timestamp>/workspace.db` (varsayılan olarak 30 gün, haftalık) | `workspace.listBackups` *(yönetici)*, `deleteBackup` *(sahip)* |
+| **Çalışma alanı dışa aktarımı** | `backups/exports/<id>-<timestamp>.db` | `workspace.export` *(yönetici)* |
+| **İçe aktarma / bekletmeler** | Hedef çalışma alanına yeniden anahtarlanır; eski veritabanını `<timestamp>-pre-restore` olarak kaydeder | `workspace.import`, `importHolds.list`, `importHolds.resolve` *(sunucu sahibi ve çalışma alanı sahibi)* |
+
+**`import.*` reddetmeleri:** `missing_source`, `damaged` (`quick_check` başarısız), `checksum_mismatch`, `newer_schema`, `foreign_file`, `schema_mismatch`, `route_conflict`. Kabul edilen içe aktarmalar, ana makine ortamı onaylarını, izin ver/sor eylem kurallarını, exec izinlerini, `read` üstündeki depo izinlerini, `member` üstündeki rolleri ve eşleşen davetleri sahip incelemesine kadar bekletir.
+
+**Şifreli aktarım rotaları** (istemci tüneli içinde imzalanır; herkese açık HTTP üzerinde `426`; **8 GiB** üzerinde `413`): `GET /backup/workspace?w&d&s`, `GET /backup/snapshot?n&d&s` (`.zip`), `GET /backup/stored?w&n&d&s`, `POST /backup/restore?w&d&s`.
 
 ## Ayrıca bakınız
 
-- [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/) — bu bayrakların ait olduğu kurulum tarifi
-- [Bir filo worker'ı çalıştırma](/tr-TR/kilavuz/nasil-yapilir/filo-workeri-calistirma/) — bu sunucuya kaydolan ayrı `cc_worker` ikilisi
-- [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/) — bu dizini güvenli bir yere kopyalama
-- [Yedekleme, dışa ve içe aktarma](/tr-TR/kilavuz/referans/yedekleme/) — anlık görüntü düzeni ve her yedekleme işlemi
-- [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/) — bir istemciyi ona yönlendirme
-- [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/) — sunucu neden her şeye sahiptir
+- [Bir sunucuyu ve filo çalışanlarını kendiniz barındırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
+- [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/)
+- [Control Center Connect referansı](/tr-TR/kilavuz/referans/connect/)

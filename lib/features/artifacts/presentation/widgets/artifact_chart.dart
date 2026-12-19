@@ -241,9 +241,15 @@ class ArtifactChart extends StatelessWidget {
         sideTitles: SideTitles(
           showTitles: true,
           reservedSize: 28,
+          // One tick per category: left to itself a line chart gets
+          // fractional x values, and two of them round to the same label.
+          interval: 1,
           getTitlesWidget: (value, _) {
             final i = value.round();
-            if (i < 0 || i >= categories.length || i % stride != 0) {
+            if (value != i ||
+                i < 0 ||
+                i >= categories.length ||
+                i % stride != 0) {
               return const SizedBox.shrink();
             }
             return Padding(

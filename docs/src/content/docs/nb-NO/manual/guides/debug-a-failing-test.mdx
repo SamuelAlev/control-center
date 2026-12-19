@@ -1,107 +1,58 @@
 ---
-title: Feilsøk en mislykket test med en agent
-description: La en agent sette et bruddpunkt, starte under en feilsøker og lese en ekte stakkramme i stedet for å legge til print-setninger.
+title: Feilsøk kode og utforsk data
+description: La agenter undersøke feil i en ekte feilsøker (DAP) eller kjøre tilstandsbevarende Python-/JavaScript-analyse med innebygde diagrammer.
 slug: nb-NO/handbok/slik-gjor-du/feilsok-mislykket-test
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-Verktøyet `debug` driver en ekte Debug Adapter Protocol-økt. En stoppet ramme viser hver lokal variabel, hver kallende ramme, og lar agenten evaluere et uttrykk i rammens eget omfang, der en print-setning bare svarer på spørsmålet du tenkte å stille før du kjørte.
+Når utskriftssetninger ikke er nok, har agenter to interaktive kjøretidsverktøy i det innebygde harnesset: **`debug`** (en ekte Debug Adapter Protocol-økt) og **`eval`** (en vedvarende tolk i notebook-stil).
 
-## Før du begynner
+## Feilsøk en mislykket test eller feil (`debug`)
 
-En adapter starter bare når utsjekkingen har prosjektmarkøren **og** adapterens binærfil finnes. Be agenten sjekke:
-
-```
-debug(op: "adapters")
-```
-
-Den svarer med det den fant, eller hvilken halvdel som mangler.
-
-| Språk           | Adapter                      | Markør                                          | Installasjon                       |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter  | `dart debug_adapter`         | `pubspec.yaml`                                   | Følger med SDK-en — ingenting å gjøre |
-| Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Følger med LLVM                    |
-| Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
-
-I en sandkasse-kjøring slås `debugpy` opp i prosjektets `.venv/bin` eller `venv/bin` før `$PATH`; uten sandkasse bare på `$PATH`.
-
-## Sett bruddpunktet først, og start deretter
-
-Bruddpunkter kan settes **før** en økt finnes. Be agenten om noe slikt som:
+Be en agent om å sette et bruddpunkt og inspisere levende stakkrammer i stedet for å spre logger rundt om i koden:
 
 > Funksjonen `compute` i `bin/main.dart` returnerer feil verdi. Sett et bruddpunkt på linjen som tilordner `product`, start den under feilsøkeren og fortell meg hva `a` og `b` faktisk er.
 
-Den vil kjøre omtrent:
+### Støttede adaptere
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+Agenten sjekker tilgjengelighet med `debug(op: "adapters")`. Både prosjektmarkøren og adapterbinæren må finnes (for Python sjekker kjøringer i sandkasse `.venv/bin` / `venv/bin` før `$PATH`).
 
-Oppstarten rapporterer hvor den stoppet:
+| Språk           | Adapter                      | Markør                                          | Installasjon                       |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Følger med SDK-en |
+| Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Følger med LLVM |
+| Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
+### Typisk arbeidsflyt
 
-:::caution[Hvis den i stedet rapporterer at programmet avsluttes]
-Bruddpunktet festet seg ikke. En linje som er tom, en kommentar, eller en linje som ikke er kompilert inn i bygget, kan ikke holde på ett. Å kalle `breakpoints` mot en levende økt rapporterer hvor mange av dem du satte som faktisk ble plassert.
-:::
+1. **Sett bruddpunkter** (før eller etter oppstart): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Åpne** (eller `attach` til en av kjøringens videresendte porter): `debug(op: "launch", program: "bin/main.dart")`. Hvis programmet avsluttes uten å stoppe, ble ikke bruddpunktet bundet (tom linje, kommentar eller ikke-kompilert linje).
+3. **Inspiser:** `stack`, `scopes(frame_id)`, `variables(reference)` og `evaluate(expression, frame_id)`. Ta steg med `continue`, `step_over`, `step_in`, `step_out` eller `pause`.
+4. **Avslutt:** kall alltid `debug(op: "terminate")` for å frigjøre porter og låser. Økter lukkes automatisk etter 30 minutter eller ved serverstopp (én økt per samtale).
 
-## Les rammen
+Grenser for utdata: 50 barn per omfang, 400 tegn per verdi, 30 stakkrammer.
 
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
+## Utforsk data i en vedvarende kjerne (`eval`)
 
-Gå deretter inn i den:
+Verktøyet `eval` beholder variabler, importer og innlastede DataFrames mellom kall, noe som er ideelt for å analysere CSV-filer, logger eller API-nyttelaster uten å laste inn på nytt hver gang.
 
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
+> Last inn `data/runs.csv` og fortell meg p95-varigheten per agent. Tegn deretter gjennomsnittlig varighet per agent.
 
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
+- **Notebook-oppførsel:** siste uttrykk skrives ut automatisk, pandas-DataFrames vises som tabeller, og `matplotlib`-figurer vises innebygd som bilder (opptil 4 per celle).
+- **Python 3-magikommandoer:** `%pip install x`, `%cd path`, `!command`, `%%bash` og `%%timeit` fungerer uten at Jupyter må installeres.
+- **Tilbakestill:** `eval(code: "...", reset: true, description: "Start fresh")` forkaster tilstanden og starter rent.
+- **Hvor den kjører:** i en eksisterende Linux-terminal-rig uten push i samtalen, ellers i kjøringens sandkasse på serveren (starter aldri en ny rig).
+- **Merk:** `eval`-celler kan ikke kalle Control Center-verktøy; bruk [`repl`](/nb-NO/handbok/konsepter/kodemodus/)-skript når du trenger å gå gjennom verktøy i en løkke.
 
-Et objekt med barn rapporterer `[expand: reference N]`. For alt som ikke er synlig som en lokal variabel:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-For å gå videre bruker agenten `continue`, `step_over`, `step_in`, `step_out` eller `pause`.
-
-## Koble til noe som allerede kjører
-
-For en prosess som har låst seg, i stedet for en du starter selv:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-Porten må være en av kjøringens egne videresendte porter; enhver annen port avvises.
-
-## Avslutt
-
-```
-debug(op: "terminate")
-```
-
-Avslutt alltid økten: en stoppet prosess beholder det den holder, for eksempel en port, en lås eller en databasetilkobling. En økt avsluttes av seg selv etter 30 minutter eller når serveren stopper, og det er én per samtale: en andre `launch` avvises til den første er avsluttet.
-
-Utdata er begrenset: 50 barn per omfang, 400 tegn per verdi og 30 stakkrammer.
-
-## Beslektede konsepter
-
-- [Kodeintelligens](/nb-NO/handbok/konsepter/kodeintelligens/)
+Grenser: én celle om gangen per kjerne, begrenset utdata (beholder start og slutt), avsluttes når kjøringen avsluttes.
 
 ## Relaterte veiledninger
 
-- [Diagnostiser en agent](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/)
-- [Innebygde agentverktøy](/nb-NO/handbok/referanse/agentverktoy/#debug--styr-en-feilsøker): hver `debug`-operasjon og hvert argument
+- [Test på engangsmaskiner (rigs)](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/)
+- [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
+
+## Beslektede konsepter
+
+- [Minne og kodeintelligens](/nb-NO/handbok/konsepter/minne-og-kunnskap/)
+- [Verktøykontekst og kodemodus](/nb-NO/handbok/konsepter/kodemodus/)

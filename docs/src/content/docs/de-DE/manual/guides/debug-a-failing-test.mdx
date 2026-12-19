@@ -1,107 +1,58 @@
 ---
-title: Einen fehlgeschlagenen Test mit einem Agenten debuggen
-description: Lass einen Agenten einen Haltepunkt setzen, unter dem Debugger starten und einen echten Stack-Frame lesen, statt Print-Anweisungen einzufügen.
+title: Code debuggen und Daten erkunden
+description: Lass Agenten Fehler unter einem echten Debugger (DAP) untersuchen oder zustandsbehaftete Python-/JavaScript-Analysen mit eingebetteten Diagrammen ausführen.
 slug: de-DE/handbuch/anleitungen/fehlgeschlagenen-test-debuggen
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-Das Tool `debug` steuert eine echte Sitzung des Debug Adapter Protocol. Ein angehaltener Frame zeigt jede lokale Variable und jeden Aufrufer und lässt den Agenten einen Ausdruck im eigenen Scope des Frames auswerten, wo eine Print-Anweisung nur die Frage beantwortet, die du dir vor dem Lauf überlegt hast.
+Wenn Print-Anweisungen nicht ausreichen, haben Agenten im eingebauten Harness zwei interaktive Laufzeitwerkzeuge: **`debug`** (eine echte Debug-Adapter-Protocol-Sitzung) und **`eval`** (ein persistenter Interpreter im Notebook-Stil).
 
-## Bevor du anfängst
+## Einen fehlgeschlagenen Test oder Fehler debuggen (`debug`)
 
-Ein Adapter startet nur, wenn der Checkout die Projektmarkierung **und** eine auflösbare Binärdatei des Adapters hat. Bitte den Agenten, das zu prüfen:
+Bitte einen Agenten, einen Haltepunkt zu setzen und die Stack-Frames live zu prüfen, statt Logs zu verteilen:
 
-```
-debug(op: "adapters")
-```
+> Die Funktion `compute` in `bin/main.dart` liefert den falschen Wert. Setze einen Haltepunkt auf die Zeile, die `product` zuweist, starte es unter dem Debugger, und sag mir, was `a` und `b` wirklich sind.
 
-Er antwortet mit dem, was er gefunden hat, oder nennt die fehlende Hälfte.
+### Unterstützte Adapter
+
+Der Agent prüft die Verfügbarkeit mit `debug(op: "adapters")`. Sowohl die Projektmarkierung als auch das Adapter-Binary müssen vorhanden sein (bei Python prüfen Sandbox-Läufe `.venv/bin` / `venv/bin` vor `$PATH`).
 
 | Sprache         | Adapter                      | Marker                                          | Installation                       |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter  | `dart debug_adapter`         | `pubspec.yaml`                                   | Kommt mit dem SDK — nichts zu tun  |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Kommt mit dem SDK |
 | Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Kommt mit LLVM                     |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Kommt mit LLVM |
 | Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-In einem Lauf mit Sandbox wird `debugpy` zuerst in `.venv/bin` oder `venv/bin` des Projekts gesucht, bevor `$PATH` geprüft wird; ohne Sandbox nur in `$PATH`.
+### Typischer Ablauf
 
-## Erst den Haltepunkt setzen, dann starten
+1. **Haltepunkte setzen** (vor oder nach dem Start): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Starten** (oder `attach` an einen der weitergeleiteten Ports des Laufs): `debug(op: "launch", program: "bin/main.dart")`. Wenn das Programm ohne Halt beendet wird, wurde der Haltepunkt nicht gebunden (Leerzeile, Kommentar oder nicht kompilierte Zeile).
+3. **Untersuchen:** `stack`, `scopes(frame_id)`, `variables(reference)` und `evaluate(expression, frame_id)`. Steuere mit `continue`, `step_over`, `step_in`, `step_out` oder `pause`.
+4. **Beenden:** rufe immer `debug(op: "terminate")` auf, um Ports und Sperren freizugeben. Sitzungen schließen nach 30 Minuten oder beim Stoppen des Servers automatisch (eine Sitzung pro Unterhaltung).
 
-Haltepunkte lassen sich **vor** dem Bestehen einer Sitzung setzen. Frag den Agenten etwa so:
+Ausgabegrenzen: 50 Kinder je Scope, 400 Zeichen je Wert und 30 Stack-Frames.
 
-> Die Funktion `compute` in `bin/main.dart` liefert den falschen Wert. Setze einen Haltepunkt auf die Zeile, die `product` zuweist, starte es unter dem Debugger und sag mir, was `a` und `b` wirklich sind.
+## Daten in einem persistenten Kernel erkunden (`eval`)
 
-Er führt ungefähr das aus:
+Das Werkzeug `eval` behält Variablen, Imports und geladene DataFrames über Aufrufe hinweg bei, ideal zum Analysieren von CSVs, Logs oder API-Payloads, ohne sie jedes Mal neu zu laden.
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+> Lade `data/runs.csv` und sag mir die p95-Dauer je Agent. Zeichne danach die durchschnittliche Dauer je Agent.
 
-Der Start meldet, wo er angehalten hat:
+- **Notebook-Verhalten:** der letzte Ausdruck wird automatisch ausgegeben, pandas-DataFrames werden als Tabellen dargestellt und `matplotlib`-Abbildungen werden inline als Bilder angezeigt (bis zu 4 pro Zelle).
+- **Python-3-Magics:** `%pip install x`, `%cd path`, `!command`, `%%bash` und `%%timeit` funktionieren ohne Jupyter-Installation.
+- **Zurücksetzen:** `eval(code: "...", reset: true, description: "Start fresh")` verwirft den Zustand und beginnt neu.
+- **Wo es läuft:** in einem bestehenden Linux-Terminal-Rig der Unterhaltung ohne Push, andernfalls in der Sandbox des Laufs auf dem Server (startet nie ein neues Rig).
+- **Hinweis:** `eval`-Zellen können keine Control-Center-Werkzeuge aufrufen; verwende [`repl`](/de-DE/handbuch/konzepte/code-modus/)-Skripte, wenn du über Werkzeuge iterieren möchtest.
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
-
-:::caution[Wenn er stattdessen meldet, dass das Programm beendet wurde]
-Der Haltepunkt hat nicht gebunden. Eine leere Zeile, ein Kommentar oder eine Zeile, die nicht in den Build kompiliert ist, kann keinen halten. Ein Aufruf von `breakpoints` an einer laufenden Sitzung meldet, wie viele der gesetzten tatsächlich platziert wurden.
-:::
-
-## Den Frame lesen
-
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
-
-Dann gehst du hinein:
-
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
-
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
-
-Ein Objekt mit Kindern meldet `[expand: reference N]`. Für alles, was nicht als lokale Variable sichtbar ist:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-Um weiterzugehen, nutzt der Agent `continue`, `step_over`, `step_in`, `step_out` oder `pause`.
-
-## An einen laufenden Prozess anhängen
-
-Für einen festgefahrenen Prozess, nicht für einen, den du selbst startest:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-Der Port muss einer der eigenen weitergeleiteten Ports des Laufs sein; jeder andere Port wird abgelehnt.
-
-## Beenden
-
-```
-debug(op: "terminate")
-```
-
-Beende die Sitzung immer: Ein angehaltener Prozess hält alles, was er hält, etwa einen Port, eine Sperre oder eine Datenbankverbindung. Eine Sitzung endet von selbst nach 30 Minuten oder wenn der Server stoppt, und es gibt eine pro Unterhaltung: Ein zweites `launch` wird abgelehnt, bis die erste endet.
-
-Die Ausgabe ist begrenzt: 50 Kinder je Scope, 400 Zeichen je Wert und 30 Stack-Frames.
-
-## Verwandte Konzepte
-
-- [Codeintelligenz](/de-DE/handbuch/konzepte/code-intelligenz/)
+Grenzen: eine Zelle gleichzeitig pro Kernel, begrenzte Ausgabe (Anfang und Ende bleiben erhalten), endet mit dem Lauf.
 
 ## Verwandte Anleitungen
 
-- [Einen Agenten diagnostizieren](/de-DE/handbuch/anleitungen/agent-diagnostizieren/)
-- [Eingebaute Agenten-Tools](/de-DE/handbuch/referenz/agenten-tools/#debug--einen-debugger-steuern): jede `debug`-Operation und jedes Argument
+- [Auf Wegwerfmaschinen (Rigs) testen](/de-DE/handbuch/anleitungen/rigs-nutzen/)
+- [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/)
+
+## Verwandte Konzepte
+
+- [Gedächtnis und Code-Intelligenz](/de-DE/handbuch/konzepte/gedaechtnis-und-wissen/)
+- [Tool-Kontext und Code-Modus](/de-DE/handbuch/konzepte/code-modus/)

@@ -1,109 +1,96 @@
 ---
 title: Installation
-description: Nutze Control Center im Browser oder installiere die Desktop-App, richte ein Agenten-Backend ein und wähle, wo der Server läuft.
+description: Installiere Control Center unter macOS, Windows, Linux oder nutze es im Browser.
 slug: de-DE/handbuch/installation
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center läuft auf zwei Wegen: als **Web-App** unter [app.usectrl.dev](https://app.usectrl.dev), ohne etwas herunterzuladen, oder als **Desktop-App**, die du installierst. Es ist dieselbe Anwendung. Der Unterschied ist, wo der Server läuft: Der Desktop kann einen für dich starten, die Web-App kann das nicht.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Im Browser nutzen
+Control Center läuft als **Desktop-App** (die den Server für dich hosten kann) oder als **Web-App** unter [app.usectrl.dev](https://app.usectrl.dev), verbunden mit einem Server, den du betreibst. Beide zeigen dieselbe App.
 
-Öffne [app.usectrl.dev](https://app.usectrl.dev) und verbinde es mit einem Server, den du betreibst:
+Lade jedes Release-Artefakt von [GitHub Releases](https://github.com/SamuelAlev/control-center/releases) herunter.
 
-- **Auf deinem eigenen Rechner**: Starte `cc_server` und verbinde dich mit `ws://localhost:9030`.
-  Es braucht kein Zertifikat und keinen Tunnel, und deine Daten verlassen deinen Rechner nie.
-- **Auf einem anderen Rechner**: Der Server muss über `wss://` mit einem vertrauenswürdigen Zertifikat erreichbar sein. Siehe [Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/).
+<Tabs>
+  <TabItem label="macOS">
+    **Voraussetzungen:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, ~200 MB Speicher (plus Platz für lokale Modelle und Repo-Kopien).
 
-Folge dann [Mit einem Remote-Server verbinden](/de-DE/handbuch/anleitungen/remote-server-verbinden/). Einige Funktionen brauchen ein natives Fenster und bleiben nur auf dem Desktop; siehe [Bereitstellung und Clients](/de-DE/handbuch/konzepte/bereitstellung/#die-clients).
+    Lade `Control-Center-<version>-arm64.dmg` herunter, öffne es und ziehe Control Center in den Ordner **Programme**. Die App ist von Apple signiert und notarisiert.
 
-## Systemanforderungen für den Desktop
+    Auf Intel-Macs gibt es keinen vorgefertigten Download; siehe [Aus dem Quellcode bauen](#build-from-source) weiter unten.
+  </TabItem>
+  <TabItem label="Windows">
+    **Voraussetzungen:** Windows 10+, x64 oder ARM64, Git, ~200 MB Speicher.
 
-| Voraussetzung | macOS                                                 | Windows     | Linux                                                                          |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| Betriebssystem | macOS 13+ (Ventura)                                  | Windows 10+ | Ubuntu 22.04+ oder eine andere Distribution mit glibc 2.35+ und GTK 3          |
-| Architektur   | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                                         |
-| Git           | Erforderlich                                          | Erforderlich | Erforderlich                                                                  |
-| Speicherplatz | ~200 MB für die App, plus das Datenverzeichnis des Servers | ~200 MB  | ~200 MB                                                                        |
+    - **Installationsprogramm (empfohlen):** `Control-Center-<version>-x64-setup.exe` (oder `arm64-setup.exe`)
+    - **Portable ZIP-Datei:** `Control-Center-<version>-windows-x64.zip` (oder `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Voraussetzungen:** Ubuntu 22.04+, Debian 12+, Fedora 36+ oder jede x86_64-Distribution mit glibc 2.35+ und GTK 3, Git, ~200 MB Speicher.
 
-Für Intel-Macs gibt es keinen vorgefertigten Download.
-[Baue stattdessen aus dem Quellcode](#aus-dem-quellcode-bauen).
+    - `Control-Center-<version>-x86_64.AppImage` (unterstützt [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-Das Datenverzeichnis des Servers wird größer als die App: Beim ersten Start lädt er die Modelle für Einbettungen, Sprecher und Sprache auf dem Gerät herunter (mehrere hundert Megabyte), und jede Agenten-Unterhaltung bekommt ihre eigene Kopie der Repositories, mit denen sie arbeitet. Meeting-Aufnahme und Diktat funktionieren nach dem nächsten Neustart des Servers, sobald das Sprachmodell heruntergeladen ist.
+    Für Ton (Besprechungswiedergabe, Signaltöne, Klanglandschaften, Rig-Audio) installiere `libmpv` (`libmpv1` unter Ubuntu 22.04, `libmpv2` unter neueren Ubuntu- und Debian-Versionen, `mpv-libs` unter Fedora). Ohne es bleiben die Audio-Steuerelemente ausgeblendet.
+  </TabItem>
+  <TabItem label="Browser">
+    Öffne [app.usectrl.dev](https://app.usectrl.dev) und verbinde dich mit deinem Server:
 
-## Herunterladen
+    - **Auf demselben Rechner:** starte `cc_server` und verbinde dich mit `ws://localhost:9030` (kein Zertifikat nötig).
+    - **Auf einem anderen Rechner:** stelle den Server über `wss://` mit einem vertrauenswürdigen Zertifikat bereit. Siehe [Einen Server selbst hosten](/de-DE/handbuch/anleitungen/headless-server-betreiben/).
 
-Jedes Artefakt unten kommt aus den
-[GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
+    Einige Funktionen auf Betriebssystemebene bleiben nur auf dem Desktop; siehe [Architektur und Bereitstellung](/de-DE/handbuch/konzepte/architektur/#desktop-web-und-telefon).
+  </TabItem>
+  <TabItem label="Eigenständiger Server">
+    Nutze die Headless-Server-Binaries oder Container-Images für einen immer aktiven Rechner:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (benötigt glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - GHCR-Images: `cc-server`, `cc-webapp` und `cc-remote`
 
-Lade `Control-Center-<version>-arm64.dmg` herunter, öffne es und ziehe Control Center in den Ordner Programme. Der Build ist von Apple signiert und notarisiert, deshalb öffnet er sich normal.
+    Siehe [Einen Server und Flotten-Worker selbst hosten](/de-DE/handbuch/anleitungen/headless-server-betreiben/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: ein Installer je Benutzer.
-- `Control-Center-<version>-windows-x64.zip`: ein portables Zip.
-- `Control-Center-<version>-arm64-setup.exe`: ein Installer je Benutzer.
-- `Control-Center-<version>-windows-arm64.zip`: ein portables Zip.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Beide laufen auf Ubuntu 22.04 oder neuer (Debian 12, Fedora 36 und später). Ton — Besprechungs-Wiedergabe, die Klanglandschaft, Rig-Audio und Benachrichtigungstöne — braucht das libmpv des Systems (`libmpv1` auf Ubuntu 22.04, `libmpv2` auf neuerem Ubuntu und Debian, `mpv-libs` auf Fedora); ohne die Bibliothek startet die App mit diesen Steuerelementen ausgeblendet.
-
-### Eigenständiger Server
-
-Jedes Release enthält den Headless-Server auch allein —
-`cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`,
-`cc_server-<version>-windows-arm64.zip` — neben den Images `cc-server`, `cc-webapp` und
-`cc-remote` auf GHCR. Siehe
-[Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/).
-
-Das Linux-Archiv braucht glibc 2.35 oder neuer, wie die App. Auf einer älteren Distribution nutze stattdessen das Image `cc-server`.
+:::note[Lokale Modell-Downloads]
+Beim ersten Start lädt der Server die lokalen Modelle für Einbettungen, Sprecher und Sprache herunter (mehrere hundert MB). Besprechungsaufnahme und Diktat werden nach dem nächsten Neustart aktiv, sobald das Sprachmodell heruntergeladen ist.
+:::
 
 ## Erster Start
 
-Beim ersten Start zeigt der Desktop **Willkommen bei Control Center**. Über die Einstellungsschaltfläche in der Ecke änderst du Sprache und Design.
+Wähle auf dem Bildschirm **Willkommen bei Control Center**, wie du starten möchtest (über das Einstellungssymbol in der Ecke änderst du Sprache und Design):
 
-- **In dieser App ausführen**: Der Desktop startet einen eigenen Server auf diesem Rechner. Sonst ist nichts einzurichten. Das ist die Einrichtung, von der der [Schnellstart](/de-DE/handbuch/schnellstart/) ausgeht.
-- **Mit einem Server verbinden**: Verbinde dich mit einem `cc_server`, der anderswo läuft, über seine URL und einen Einladungscode oder Kopplungsschlüssel. Siehe [Mit einem Remote-Server verbinden](/de-DE/handbuch/anleitungen/remote-server-verbinden/).
-- **Kopplungslink einfügen**: Füge einen Einladungs- oder Kopplungslink ein. Der Dialog
-  zeigt, zu welchem Server der Link führt, und verbindet erst, wenn du auf **Verbinden**
-  klickst.
+- **In dieser App ausführen:** startet einen lokalen Server auf deinem Rechner. Ideal für den Einstieg.
+- **Mit einem Server verbinden:** gib die URL eines entfernten `cc_server` plus einen Einladungscode oder Kopplungsschlüssel ein.
+- **Kopplungslink einfügen:** zeigt den Zielserver in einer Vorschau an und verbindet erst, wenn du auf **Verbinden** klickst.
 
-Während der Server startet, sich verbindet oder seine Modelle herunterlädt, zeigt ein schwebendes Panel **Serveraktivität** den Fortschritt. Ein fehlgeschlagener Schritt behält dort seine **Technischen Details**, mit **Erneut versuchen**, wo sich der Schritt wiederholen lässt. Du kannst später Server hinzufügen oder wechseln unter **Einstellungen → Server → Verbindung und Status**.
+Das schwebende Panel **Serveraktivität** zeigt Start und Modell-Downloads an, mit **Technischen Details** und **Erneut versuchen**, falls etwas fehlschlägt. Du kannst Server später unter **Einstellungen → Server → Verbindung und Status** hinzufügen oder wechseln.
 
-Die Schaltfläche **Hilfe** unten in der Seitenleiste öffnet **Tastenkürzel**, **Neuigkeiten** (die Versionshinweise), **Diagnose und Datenschutz**, **GitHub-Issue erstellen**, um ein Problem zu melden, und die Version, die **Über** öffnet.
+## Agenten-Backend und Code-Host anbinden
 
-## Aktualisierungen
-
-Unter macOS und Windows sucht die App kurz nach dem Start und einmal am Tag nach Updates und unterbricht nie eine Meeting-Aufnahme. Zum sofortigen Prüfen nutze **Nach Updates suchen** in **Einstellungen → Server → Wartung**, unter **Über**. Unter Linux öffnet sie die Seite mit den Releases, und das AppImage kann sich mit [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) direkt aktualisieren. Wenn du eine neue Version zum ersten Mal öffnest, zeigt **Neuigkeiten** ihre Versionshinweise. Ein eigenständiger Server aktualisiert sich mit `cc_server update`, ein Container, indem er ein neueres Image abruft.
-
-## Agenten-Backend
-
-Agenten laufen über einen von zwei Adaptern. **Control Center (built-in)** braucht keine Installation: Verbinde einen Modellanbieter unter **Einstellungen → Server → Modellanbieter**. **Claude Code** umschließt die `claude`-CLI, die auf dem `PATH` des Rechners liegen muss, auf dem der Server läuft (`npm install -g @anthropic-ai/claude-code`). Siehe [Adapter und Modelle verwalten](/de-DE/handbuch/anleitungen/adapter/).
-
-## GitHub-Authentifizierung
-
-Deine GitHub-Anmeldung wird auf dem Server unter deinem Konto gespeichert, sodass jedes Gerät, mit dem du dich anmeldest, sie nutzt. Das Onboarding fragt danach; später findest du sie unter **Einstellungen → Du → Profil**, im Bereich **Code-Hosting**. GitLab und Bitbucket nehmen auf derselben Karte ein persönliches Token entgegen. Siehe [GitHub-Integration einrichten](/de-DE/handbuch/anleitungen/github-integration/) und [Einen Code-Host verbinden](/de-DE/handbuch/anleitungen/code-host-verbinden/).
+- **Agenten-Backend:** **Control Center (built-in)** funktioniert ohne CLI-Installation; melde dich einfach unter **Einstellungen → Server → Modellanbieter** bei einem Modellanbieter an. Um **Claude Code** zu nutzen, installiere die CLI auf dem Server-Rechner (`npm install -g @anthropic-ai/claude-code`) und drücke **Aktualisieren**. Siehe [Modellanbieter und Adapter](/de-DE/handbuch/anleitungen/adapter/).
+- **Code-Hosting:** melde dich bei GitHub während des Onboardings oder unter **Einstellungen → Du → Profil → Code-Hosting** an. GitLab und Bitbucket verwenden ein persönliches Token auf derselben Karte. Siehe [GitHub, GitLab und Bitbucket](/de-DE/handbuch/anleitungen/code-host-verbinden/).
 
 ## Einrichtung prüfen
 
-1. **Einstellungen → Server → Modellanbieter** listet beide Adapter. Claude Code wird als verfügbar angezeigt, wenn seine CLI auf dem `PATH` des Server-Hosts liegt. Fehlt sie, drücke **Aktualisieren**.
-2. **Einstellungen → Arbeitsbereich → Repositorys** listet die Repos dieses
-   Arbeitsbereichs, und **Repository hinzufügen** durchsucht die Ordner des
-   Server-Hosts.
-3. **Einstellungen → Arbeitsbereich → Agenten** listet die sechs Agenten, die dein erster Arbeitsbereich angelegt hat, jeweils mit einem **Adapter** und einem **Modell**.
-4. **Einstellungen → Server → Wartung**, unter **Diagnose und Datenschutz**, meldet die
-   Sandbox-Backends, die dieser Host anbietet, den Zustand des Embedding-Modells
-   und das Logging.
+1. **Einstellungen → Server → Modellanbieter** zeigt deine Adapter an (Claude Code gilt als gefunden, wenn es im `PATH` des Servers liegt).
+2. **Einstellungen → Arbeitsbereich → Repositorys** listet die registrierten Repos auf und lässt dich Ordner des Servers durchsuchen.
+3. **Einstellungen → Arbeitsbereich → Agenten** listet die sechs angelegten Agenten mit jeweils Adapter und Modell auf.
+4. **Einstellungen → Server → Wartung → Diagnose und Datenschutz** zeigt die Sandbox-Unterstützung, den Status des Einbettungsmodells und die Logs.
 
-## Aus dem Quellcode bauen
+Die Schaltfläche **Hilfe** unten in der Seitenleiste bietet dir **Tastenkürzel**, **Neuigkeiten**, **Diagnose und Datenschutz**, **GitHub-Issue erstellen** und **Über**.
 
-Jeder Flutter- und Dart-Befehl läuft über [fvm](https://fvm.app). Die nativen Bibliotheken sind erforderlich; ein Build ohne sie startet nicht.
+## Aktualisierungen
+
+- **macOS und Windows:** sucht kurz nach dem Start und danach täglich nach Updates (unterbricht nie eine Aufnahme). Manuelle Prüfung: **Einstellungen → Server → Wartung → Über → Nach Updates suchen**.
+- **Linux:** öffnet die Releases-Seite (oder aktualisiere das AppImage über AppImageUpdate).
+- **Eigenständiger Server / Docker:** führe `cc_server update` aus oder ziehe ein neueres Image.
+
+<details>
+<summary>Aus dem Quellcode bauen</summary>
+
+Jeder Flutter- und Dart-Befehl läuft über [fvm](https://fvm.app). Native Bibliotheken sind für den Start der App erforderlich.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -116,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Unter macOS braucht der sichere Speicher eine App, die von einem Apple-Team signiert ist; eine kostenlose Apple ID reicht, wie unter [Signieren für die lokale Entwicklung](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos) beschrieben. Für den Headless-Server führe `scripts/build_server.sh` aus, nachdem du die nativen Bibliotheken bereitgestellt hast. Für die Web-Clients nutze `scripts/build_web.sh` (`--target remote` für die Telefon-App).
+Unter macOS erfordert der sichere Speicher eine Signatur mit einem Apple-Team (eine kostenlose Apple ID genügt; siehe [lokale Entwicklungssignatur](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)). Nutze `scripts/build_server.sh` für den Headless-Server und `scripts/build_web.sh` (`--target remote` für die Telefon-App) für Web-Builds.
+
+</details>

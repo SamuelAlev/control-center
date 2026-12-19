@@ -1,60 +1,50 @@
 ---
-title: Tickets et délégation
-description: Pourquoi un ticket suit le travail sans le lancer, comment la délégation est encadrée et ce que le miroir du fournisseur prend en charge ou non.
+title: Tickets, pipelines et orchestration
+description: Comment le travail progresse, des tickets isolés et de la délégation encadrée par un agent jusqu'aux pipelines DAG réutilisables et aux orchestrations approuvées pour toute une équipe.
 slug: fr-CA/manuel/concepts/tickets
-sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
+sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
 ---
 
-Un ticket est l’unité de travail que Control Center suit : un titre, un corps, un statut, un responsable et une place dans un arbre. Ce n’est pas l’objet contre lequel les agents travaillent : le travail des agents vit dans les conversations, et la sortie structurée d’une exécution vit dans le journal d’exécution.
+Control Center propose trois façons d'organiser le travail, selon la clarté des étapes :
 
-## L’attribution consigne la propriété ; elle ne lance rien
+| Quand vous voulez…                                  | Utilisez                                                  |
+| --- | --- |
+| Suivre une tâche ou la confier à un seul agent | **Tickets** (et messages dans un espace) |
+| Exécuter un processus connu, de la même manière à chaque fois | **Pipelines** |
+| Énoncer un grand objectif et laisser une équipe proposer le plan | **Orchestration** |
 
-Assigner un ticket à un agent enregistre qui en est responsable et publie un **Ticket assigné** [événement de domaine](/fr-CA/manuel/reference/evenements-de-domaine/#tickets). Cela ne démarre aucune exécution. Si vous voulez qu’un agent précis travaille sur un ticket, demandez-le-lui dans une conversation, ou une étape de pipeline le dispatche, ou un autre agent lui délègue le travail.
+## Tickets et délégation
 
-Deux choses réagissent à une assignation. Un ticket assigné à une **équipe** réveille le responsable de l’équipe avec sa liste de membres, afin qu’il puisse confier le travail à un membre. Et tout pipeline doté d’un déclencheur **Ticket assigné** démarre.
+Le suivi du travail se fait dans **un ticket**, qui consigne le titre, le statut, le propriétaire, la priorité, les liens et la hiérarchie, et non l'exécution. Assigner ce ticket à un agent enregistre la propriété sans lancer d'exécution. (Assigner un ticket à une **équipe** réveille le responsable, et un déclencheur de pipeline **Ticket assigné** peut démarrer automatiquement.)
 
-## Miroir et surcouche
+- **Miroir et couche superposée :** pour les outils synchronisés comme Linear, le fournisseur possède le *miroir* (titre, description, priorité, statut, étiquettes, URL) ; Control Center possède la *couche superposée* (assignation, délégation, lien vers l'espace, parent, projet, demandes de PR liées). La suppression est locale seulement, de sorte que les tickets synchronisés peuvent réapparaître lors de la prochaine synchronisation.
+- **Garde-fous du cycle de vie :** les agents doivent suivre `backlog → open → inProgress → inReview → done` (ainsi que `blocked`, `failed`, `cancelled`). Les humains peuvent choisir librement n'importe quel statut, y compris rouvrir des tickets terminés.
+- **Délégation encadrée :** `delegate_task`, `delegate_ticket` et `ask_agent` exécutent des vérifications côté serveur : profondeur maximale de chaîne **3**, aucun cycle, autonomie du délégué ≤ autonomie du délégant, et enveloppe budgétaire partagée. Lorsqu'un ticket enfant est réglé, l'agent délégant se réveille.
 
-Un ticket peut être purement local ou adossé à un outil de suivi externe comme Linear, et il porte les deux sur une même ligne.
+## Pipelines (flux de travail répétables)
 
-Le **miroir** (titre, description, priorité, libellés, statut ainsi que la clé et l’URL propres à l’outil de suivi) appartient à l’outil de suivi lorsque le ticket est distant, et un rafraîchissement le réécrit. La **surcouche** (assignation, délégation, lien d’espace, parent, projet, pull requests liées) est propre à Control Center : l’outil de suivi n’en sait rien, et un rafraîchissement ne la touche jamais. Cette séparation est ce qui rend la synchronisation sûre.
+Un graphe d'étapes enregistré constitue **un pipeline** ; une **exécution** est un passage unique avec un état partagé, des coûts et une reprise possible après le redémarrage du serveur.
 
-Le ticket de Control Center fait référence pour la suppression : la suppression d’un ticket est **purement locale**, de sorte qu’un ticket adossé à un fournisseur que vous supprimez peut réapparaître à la prochaine synchronisation.
+- **Type d'étape et corps :** le *type* contrôle l'ordonnancement (après la réussite de toutes, après la fin de toutes, ou sur une branche d'aiguillage) ; le *corps* est le travail (prompt d'agent, script bash, commentaire de PR, porte d'approbation, objectif).
+- **Salles et état :** une étape **Ouvrir la conversation** crée une copie de travail partagée pour les étapes d'agent en aval (chaque étape obtient sa propre conversation nommée). Les étapes se transmettent les données par un sac d'état partagé, via les marqueurs `{{key}}` et des réducteurs, plutôt que de s'appeler directement.
+- **Déclencheurs :** manuel, planifié, webhook ou l'un des 24 événements de domaine. Les déclencheurs non manuels s'exécutent sans personne (leur activation exige donc généralement un administrateur de l'espace de travail). Huit des 14 pipelines intégrés sont désactivés à la livraison : **l'interrupteur du pipeline, et non le déclencheur, les active**.
+- **Intégrés :** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` et `skill_analysis` sont toujours actifs ; `workspace_backup` est activé par défaut ; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` et `pr_digest` sont désactivés à la livraison.
+- **Filets de sécurité en cas d'échec :** les étapes suspendues depuis plus de 24 h (sauf les approbations d'orchestration et les objectifs) et les étapes non idempotentes interrompues par un redémarrage échouent au lieu d'être relancées aveuglément. Les nouvelles tentatives utilisent un recul linéaire ou exponentiel avant que `continueOnFail` ne s'applique.
 
-## Le graphe de cycle de vie lie les agents, pas vous
+## Orchestration (planifier une fois, exécuter de façon déterministe)
 
-Les statuts suivent `backlog → open → inProgress → inReview → done`, avec
-`blocked` comme boucle latérale et `failed` / `cancelled` comme autres états
-terminaux.
+Lorsque vous confiez un grand objectif à un orchestrateur (généralement `ceo`), celui-ci renvoie une proposition structurée : l'**objectif** reformulé, les **rôles** (existants ou nouvelles embauches), le **DAG de sous-tickets**, une **recherche et discussion** facultatives, une **synthèse** et **un budget**, ancrée sur un ticket parent et un espace partagé.
 
-Le graphe de transitions n’est appliqué qu’aux agents et à l’automatisation, de sorte qu’un agent confus ne peut pas faire reculer un ticket depuis un état terminal. Une personne peut faire passer un ticket à n’importe quel statut proposé par le sélecteur, y compris rouvrir un ticket terminé. Le graphe est un garde-fou pour l’automatisation, et non une règle sur la façon dont le travail a le droit de progresser. Voir [Cycle de vie des tickets](/fr-CA/manuel/reference/cycle-de-vie-des-tickets/).
+- **Les agents planifient, les humains approuvent :** aucun outil d'agent ne permet d'approuver un plan. Une fois approuvé dans Plan Studio, une fonction déterministe le convertit en un véritable pipeline (zéro appel de LLM), embauche les nouveaux rôles dans une **équipe**, classe le ticket parent dans **un projet**, et lance l'exécution en agissant en votre nom.
+- **Plafond budgétaire :** avant chaque nouvelle étape, le serveur vérifie les dépenses par rapport au budget. Au plafond, l'exécution se met en pause (les étapes en cours se terminent) jusqu'à ce que le demandeur clique sur **Relever le plafond**.
 
-## Délégation encadrée
+## Guides connexes
 
-La délégation est le moment où un agent crée du travail pour un autre agent, et c’est l’endroit où des privilèges pourraient fuir ; les garde-fous s’exécutent donc côté serveur, et non dans les instructions du prompt. Chaque transmission (`delegate_task`, `delegate_ticket`, `ask_agent`) passe les mêmes contrôles avant que quoi que ce soit ne soit créé :
+- [Tickets et projets](/fr-CA/manuel/guides/gerer-tickets/)
+- [Pipelines et déclencheurs](/fr-CA/manuel/guides/creer-pipeline/)
+- [Mode Plan et Plan Studio](/fr-CA/manuel/guides/plan-studio/)
 
-- **Profondeur** : une chaîne de plus de 3 agents est refusée
-- **Cycle** : un renvoi vers un agent déjà présent dans la chaîne, ou vers un agent qui attend le délégant, est refusé
-- **Plafond d’autonomie** : l’autonomie du délégué dans l’espace ne doit pas dépasser celle du délégant
-- **Enveloppe budgétaire** : la délégation dépense le budget restant à limite stricte du délégant et ne peut pas en créer davantage
+## Concepts connexes
 
-Un refus parvient à l’agent délégant avec sa raison. Lorsqu’un ticket délégué se termine, échoue ou est annulé, l’agent qui l’a délégué est réveillé dans la conversation d’où il l’avait délégué.
-
-## Hiérarchie, liens et projets
-
-Un ticket peut avoir un parent et des sous-tickets, et peut bloquer un autre ticket, lui être lié ou le dupliquer. La suppression d’un parent laisse ses sous-tickets comme tickets de premier niveau.
-
-Un **projet** est un regroupement de tickets à l’échelle d’un espace de travail,
-autour d’un objectif commun. Les projets n’existent que dans Control Center et
-ne se synchronisent jamais avec un fournisseur externe.
-
-## Voir aussi
-
-- [Pipelines et automatisation](/fr-CA/manuel/concepts/pipelines/) : les événements de ticket peuvent déclencher un pipeline
-- [Orchestration](/fr-CA/manuel/concepts/orchestration/) : d’où vient un DAG de sous-tickets
-- [Le modèle d’agent](/fr-CA/manuel/concepts/modele-agent/) : à qui un ticket est attribué
-- [Événements de domaine](/fr-CA/manuel/reference/evenements-de-domaine/#tickets) : les événements du cycle de vie des tickets
-- [Cycle de vie des tickets](/fr-CA/manuel/reference/cycle-de-vie-des-tickets/) : statuts, champs, transitions, relations
-- [Créer et gérer des tickets](/fr-CA/manuel/guides/gerer-tickets/)
-- [Déléguer du travail aux agents](/fr-CA/manuel/guides/deleguer-tickets/)
-- [Organiser le travail avec des projets](/fr-CA/manuel/guides/projets/)
+- [Comment fonctionnent les agents](/fr-CA/manuel/concepts/modele-agent/)
+- [Référence des étapes de pipeline et des événements de domaine](/fr-CA/manuel/reference/etapes-de-pipeline/)

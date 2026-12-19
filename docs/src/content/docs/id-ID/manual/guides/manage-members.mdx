@@ -1,67 +1,50 @@
 ---
-title: Undang dan kelola anggota
-description: Undang orang ke ruang kerja, atur peran dan akses repositori mereka, serahkan kepemilikan, dan hapus anggota.
+title: Anggota dan akses ruang kerja
+description: Undang rekan tim, atur peran dan akses per repositori, alihkan kepemilikan, hapus anggota, dan sesuaikan identitas ruang kerja Anda.
 slug: id-ID/panduan-pengguna/panduan-praktis/kelola-anggota
-sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+sourceHash: a69336659a532bf727ae089631f1053dcf9a6e50
 ---
 
-Anda harus menjadi admin ruang kerja untuk semua hal di halaman ini kecuali **Profil & identitas**. Anggota berada di **Pengaturan → Ruang kerja → Anggota**.
+Kelola anggota di **Pengaturan → Ruang kerja → Anggota** (memerlukan admin ruang kerja, kecuali **Profil & identitas**).
 
-## Undang seseorang
+## Undang rekan tim
 
-1. Buka **Pengaturan → Ruang kerja → Anggota** dan klik **Undang anggota**.
-2. Pilih **Peran**: **Anggota**, **Admin**, **Penampil**, atau **Tamu**.
-3. Pilih kapan undangan **Kedaluwarsa dalam**: **1 hari**, **7 hari**, atau **30 hari**.
-4. Di bawah **Akses repositori**, centang setiap repositori yang akan dibagikan dan pilih **Baca**, **Tinjau**, atau **Tulis**. Repositori yang tidak dicentang tetap tersembunyi dari mereka.
-5. Klik **Buat undangan**.
-6. Kirim **Tautan undangan** atau **Kode sekali pakai**, atau biarkan mereka memindai kode QR. Kode hanya ditampilkan sekali.
+1. Klik **Undang anggota**.
+2. Pilih **Peran** (`Member`, `Admin`, `Viewer`, atau `Guest`) dan masa berlaku (`1 day`, `7 days`, atau `30 days`).
+3. Di bawah **Akses repositori**, centang setiap repositori yang akan dibagikan dan pilih **Baca**, **Tinjau**, atau **Tulis** (repositori yang tidak dicentang tetap tersembunyi).
+4. Klik **Buat undangan** dan bagikan **Tautan undangan**, **Kode undangan** sekali pakai (ditampilkan sekali), atau kode QR.
 
-Orang tersebut membuka tautan, atau menempelkan kode ke **Kode undangan** saat mereka terhubung ke server Anda. Itu membuat akun mereka dan memasangkan perangkat mereka.
+Penukaran akan membuat akun mereka dan memasangkan perangkat mereka. Kelola atau **Cabut** undangan terbuka di bawah daftar anggota. Jika Anda melihat **Undangan mengarah ke alamat lokal**, ekspos server terlebih dahulu (lihat [Hosting mandiri server dan worker fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)).
 
-Jika dialog menampilkan **Undangan mengarah ke alamat lokal**, orang di mesin lain belum dapat menjangkau server Anda. Lihat [Pastikan server dapat dijangkau](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/#pastikan-server-dapat-dijangkau).
+## Peran dan akses repositori
 
-Undangan tetap tercantum di bawah daftar anggota beserta statusnya. **Cabut** membatalkan undangan yang masih terbuka.
+Ubah peran atau klik **Akses repo** pada baris anggota mana pun:
 
-## Ubah peran atau akses repositori
-
-Pada baris anggota, pilih peran baru dari menu peran, atau klik **Akses repo** untuk mengatur tingkat aksesnya per repositori.
-
-| Peran     | Boleh                                                                                                        |
+| Peran | Dapat melakukan |
 | --- | --- |
-| **Pemilik** | Semuanya, termasuk menghapus ruang kerja. Satu per ruang kerja. |
-| **Admin** | Mengelola anggota, undangan, pengaturan, dan operasi yang bersifat merusak. |
-| **Anggota** | Pekerjaan sehari-hari: pesan, tiket, run agen. |
-| **Penampil**, **Tamu** | Hanya baca. File yang tampak seperti rahasia, seperti `.env`, disembunyikan dari mereka. |
+| **Pemilik** | Semuanya, termasuk menghapus ruang kerja (satu per ruang kerja) |
+| **Admin** | Mengelola anggota, undangan, pengaturan, dan operasi yang bersifat merusak |
+| **Anggota** | Pekerjaan sehari-hari: chat, tiket, run agen |
+| **Penampil / Tamu** | Hanya baca; file yang tampak seperti rahasia (`.env`, dll.) disembunyikan |
 
-Hanya pemilik yang dapat mengubah peran admin lain. Akses repositori hanya membuka kode jika akun forge anggota itu sendiri juga dapat membaca repositori tersebut. Jika tidak bisa, akses disimpan dengan peringatan, misalnya "Tersimpan. Akun GitHub mereka belum dapat membaca repositori ini, sehingga repositori tetap tersembunyi dari mereka." Lihat [Otorisasi](/id-ID/panduan-pengguna/konsep/otorisasi/#kode-mengikuti-forge).
+Hanya pemilik yang dapat mengubah peran admin lain. Hak akses repositori hanya membuka kode jika akun forge anggota tersebut juga dapat membaca repo itu di GitHub/GitLab/Bitbucket.
 
-## Alihkan kepemilikan
+## Alihkan kepemilikan atau hapus anggota
 
-Pemilik menyerahkan ruang kerja kepada admin yang sudah ada: jadikan mereka **Admin** terlebih dahulu, lalu klik **Alihkan kepemilikan** pada baris mereka dan konfirmasi. Anda menjadi admin.
+- **Alihkan kepemilikan:** promosikan anggota yang ada menjadi **Admin**, lalu klik **Alihkan kepemilikan** pada barisnya (Anda menjadi admin).
+- **Hapus anggota:** klik **Hapus**. Akses langsung dicabut, run aktif dihentikan, pengingat yang tertunda dibatalkan, tujuan dijeda, dan pesan arahan yang antre dihapus. Jika mereka adalah satu-satunya pemilik dokumen apa pun, pilih **Pemilik baru** terlebih dahulu. Hanya pemilik yang dapat menghapus admin; pemilik harus mengalihkan kepemilikan sebelum keluar.
 
-## Hapus anggota
+## Profil & identitas ruang kerja
 
-Klik **Hapus** pada baris mereka dan konfirmasi. Mereka langsung kehilangan akses, beserta akses repositori mereka. Di ruang kerja ini:
-
-- run yang bertindak atas nama mereka dihentikan,
-- wake mereka yang tertunda dibatalkan dan goal aktif mereka dijeda,
-- pesan pengarah yang masih mengantre dari mereka dihapus.
-
-Jika mereka adalah satu-satunya pemilik dokumen mana pun, dialog meminta Anda memilih **Pemilik baru** untuk mereka; tanpa itu, penghapusan ditolak.
-
-Pemilik tidak dapat dihapus (alihkan kepemilikan terlebih dahulu), dan hanya pemilik yang dapat menghapus admin.
-
-## Atur profil Anda untuk ruang kerja ini
-
-**Pengaturan → Ruang kerja → Profil & identitas** memuat **Nama tampilan**, **Email**, **Nama penulis Git**, dan **Email penulis Git** Anda di ruang kerja ini. Kolom yang kosong menggunakan nilai dari akun Anda. Penulis Git hanya dipakai untuk commit Anda saat sign-in forge Anda tidak menyediakan alamat yang terverifikasi.
+Buka **Pengaturan → Ruang kerja → Profil & identitas** untuk mengganti **Nama tampilan**, **Email**, **Nama penulis Git**, dan **Email penulis Git** Anda untuk ruang kerja ini (kosong menggunakan default akun; penulis Git hanya dipakai saat forge Anda tidak menyediakan email terverifikasi).
 
 ## Panduan terkait
 
-- [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)
-- [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/)
-- [Tulis dokumen dan kanvas](/id-ID/panduan-pengguna/panduan-praktis/dokumen/)
+- [Tambahkan repositori dan cari kode](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/)
+- [Aplikasi ponsel dan pairing perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)
+- [Masuk tunggal (SSO & SCIM)](/id-ID/panduan-pengguna/panduan-praktis/sso-oidc/)
 
 ## Konsep terkait
 
-- [Otorisasi](/id-ID/panduan-pengguna/konsep/otorisasi/)
-- [Multiplayer](/id-ID/panduan-pengguna/konsep/multiplayer/)
+- [Izin, peran, dan SSO](/id-ID/panduan-pengguna/konsep/otorisasi/)
+- [Ruang kerja dan multiplayer](/id-ID/panduan-pengguna/konsep/ruang-kerja/)

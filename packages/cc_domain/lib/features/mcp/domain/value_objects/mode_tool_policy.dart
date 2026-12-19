@@ -44,7 +44,7 @@ class ModeToolPolicy {
     'revise_artifact',
     'list_artifacts',
     'get_artifact',
-    // Workspace documents (text + markdraw canvas), gated per-call by Zanzibar ReBAC.
+    // Workspace documents (text + canvas), gated per-call by Zanzibar ReBAC.
     'list_documents',
     'read_document',
     'create_document',

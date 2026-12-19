@@ -1,79 +1,63 @@
 ---
-title: Vytvořte a nakonfigurujte agenta
-description: Přidej agenta do pracovního prostoru, dej mu adaptér, model, skilly a oprávnění a ověř, že běží.
+title: Vytvoření a nastavení agentů
+description: Přidejte vlastní agenty, vyberte jejich adaptér a model, připojte dovednosti, nastavte oprávnění a seskupte je do týmů.
 slug: cs-CZ/prirucka/navody/vytvoreni-agenta
-sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
+sourceHash: 11a20a706fbae8aa591449591d0de3d013d20f17
 ---
 
-Každý pracovní prostor vznikne se šesti agenty — CEO a `qa`, `architect`, `engineer`, `librarian` a `content-synthesizer` — takže agenty obvykle máš dřív, než jsi nějakého nastavil.
+Každý nový pracovní prostor začíná šesti agenty: `ceo`, `qa`, `architect`, `engineer`, `librarian` a `content-synthesizer`. Můžete je upravit nebo vytvořit tolik nových agentů a týmů, kolik potřebujete.
 
 ## Než začneš
 
-- Agent potřebuje backend. Buď připoj poskytovatele pro vestavěný harness v **Nastavení → Server → Poskytovatelé modelů**, nebo na stroj, na kterém běží `cc_server`, nainstaluj CLI Claude Code.
-- Má-li agent nést skilly, nainstaluj je nejdřív v **Nastavení → Pracovní prostor → Dovednosti**. Formulář agenta umí jen přepínat skilly, které v pracovním prostoru už jsou.
+- Připojte poskytovatele modelů v části **Nastavení → Server → Poskytovatelé modelů** (nebo nainstalujte CLI Claude Code na počítač serveru).
+- Nainstalujte dovednosti pracovního prostoru, které chcete připojit, v části **Nastavení → Pracovní prostor → Dovednosti**.
 
-## Přidej agenta
+## Vytvoření agenta
 
-1. Otevři **Nastavení → Pracovní prostor → Agenti**.
-2. Klikni na **Nový** vedle filtru seznamu.
+1. Otevřete **Nastavení → Pracovní prostor → Agenti** a klikněte na **Nové**.
+2. Vyplňte kartu **Nastavení**:
+   - **Název:** krátký identifikátor použitý za `@` (jedno slovo nebo podtržítka — zmínky v editoru se zastaví u pomlček, teček nebo mezer).
+   - **Systémový prompt:** volitelné doplňující instrukce připojené k promptu agenta.
+   - **Nadřízený:** volitelná vazba v organizačním schématu (neovlivňuje delegování úkolů v týmu).
+   - **Adaptér a model:** zvolte **Control Center (built-in)** a model od připojeného poskytovatele, nebo **Claude Code**, pokud je jeho CLI nainstalováno na serveru.
+   - **Dovednosti:** kliknutím na štítky přepínáte dovednosti pracovního prostoru. (Dovednosti vázané na repozitář se načítají automaticky; viz [Jak agenti fungují](/cs-CZ/prirucka/koncepty/model-agentu/#skilly-vázané-na-repozitář).)
+   - **Pokročilé → Časový limit ticha (minuty):** zastavte uvíznutý běh po 1–240 minutách bez výstupu (prázdné pole použije výchozí hodnotu režimu).
+3. Klikněte na **Uložit změny**.
 
-Vytvoří se a vybere agent s názvem **Nepojmenovaný agent** a otevře se karta **Nastavení** jeho detailního panelu.
+U předvytvořeného agenta po uložení **Obnovit výchozí** obnoví jeho původní název, personu, dovednosti a řádek nadřízenosti. Chcete-li agenta odebrat, přejděte dolů na **Nebezpečná zóna** a klikněte na **Smazat**.
 
-## Pojmenuj ho
-
-- **Název** — krátký identifikátor pro zmínky přes @, například `alice`. Použij jedno slovo nebo podtržítka: zmínka končí u pomlčky, tečky nebo mezery, takže jméno, které je obsahuje, zmínit nejde.
-- **Systémový prompt** — volitelné další pokyny, vložené jako sekce „Agent instructions“. Zbytek složeného promptu nenahrazují.
-- **Nadřízený**: jiný agent. Neurčuje, na koho vedoucí týmu deleguje práci.
-
-Klikni na **Uložit změny** dole ve formuláři. U založeného agenta vrátí vedle něj tlačítko **Obnovit výchozí** původní název, roli, dovednosti a nadřízenost; nic se nezapíše, dokud neuložíš.
-
-## Dej mu adaptér a model
-
-Rozbalovací seznam **Adaptér** nabízí runnery, které má hostitel serveru opravdu k dispozici: vždy **Control Center (built-in)** a **Claude Code**, když se na tom hostiteli našlo jeho CLI. Poskytovatelé modelů jako Anthropic, OpenAI nebo Cursor se připojují k vestavěnému adaptéru, ne jako samostatné runnery.
-
-:::note[Prázdný adaptér znamená vestavěnou smyčku]
-Není-li nastavený ani model, požádá Anthropic o jeho výchozí, takže úplně nenastavený agent běží jen tehdy, když máš připojený účet Anthropic. Založení specialisté nemají nastavené ani jedno. U každého agenta, kterého chceš používat, nastav obojí.
+:::note[Výchozí adaptér]
+Agent bez adaptéru se vrátí k **Control Center (built-in)** s výchozím modelem Anthropic. Předvytvoření agenti v dalších pracovních prostorech začínají bez nastavení — před spuštěním vyberte adaptér a model.
 :::
 
-U vestavěného adaptéru se seznam bere živě od poskytovatelů připojených v **Nastavení → Server → Poskytovatelé modelů**, takže poskytovatel bez uloženého přihlašovacího údaje nepřidá žádný model.
+## Nastavení oprávnění
 
-## Přidej skilly
+Agenti nemají jednotlivé přepínače oprávnění. Pravidla pro commitování, pushování, otevírání PR, přístup k síti a příkazy hostitele jsou v části **Nastavení → Pracovní prostor → Oprávnění agentů**, kde můžete libovolné pravidlo omezit na jednoho agenta. Viz [Guardraily a politiky sandboxu](/cs-CZ/prirucka/navody/nastaveni-guardrailu/).
 
-V části **Dovednosti** klepni na štítek a přepni dovednost nainstalovanou v tomto pracovním prostoru.
+## Sestavení týmu agentů
 
-Dovednosti vlastní repozitáře tady nevybíráš. Viz [Dovednosti omezené na repozitář](/cs-CZ/prirucka/koncepty/model-agentu/#skilly-vázané-na-repozitář).
+**Tým** seskupuje agenty pod **vedoucím**, který koordinuje práci a deleguje dílčí úkoly.
 
-## Vylaď běh
+1. Otevřete **Nastavení → Pracovní prostor → Agenti**, v záhlaví klikněte na **Týmy** a klikněte na **Přidat tým**.
+2. Zadejte **Název týmu** a volitelně **Popis**, poté klikněte na **Vytvořit**.
+3. Vyberte **Vedoucího** a volitelně přidejte **Provozní pokyny**, které se předávají s každým směrovaným úkolem. (Tým s **Bez vedoucího** zůstává nečinný.)
+4. Pro správu členů použijte **Přidat člena** / **Odebrat z týmu**.
 
-- V části **Pokročilé**:
-  - **Časový limit ticha (minuty)**: ukonči běh, když tolik minut nepřijde žádný výstup (1 až 240). Nech pole prázdné, aby se použila výchozí hodnota daného režimu.
-
-## Přiděl oprávnění
-
-Agent nemá vlastní přepínače oprávnění. Co smí pushnout, otevřít, sloučit nebo kam dosáhnout, určují pravidla akcí v **Nastavení → Pracovní prostor → Oprávnění agentů**, kde jde pravidlo omezit na tohohle agenta. Viz [Nastavte ochranná pravidla](/cs-CZ/prirucka/navody/nastaveni-guardrailu/).
+Úkoly směrujte týmu buď tak, že agent zavolá `assign_ticket` s jeho `team_id`, nebo přes uzel pipeline **Odeslání týmu** (`allParallel` odešle úkol všem členům najednou; `manager` posílá jen vedoucímu). Týmy nemají vlastní prostor — pokud chcete sdílenou místnost, přidejte členy do běžného prostoru.
 
 ## Ověř, že běží
 
-1. Otevři **Nastavení → Server → Poskytovatelé modelů** a ověř, že zvolený adaptér hlásí nainstalovanou verzi, ne „Nenalezeno“. Klepni na **Obnovit** a sonda se spustí znovu. Běží na stroji, na kterém je `cc_server`, ne na stroji, na který se díváš.
-2. Otevři prostor s tím agentem a pošli mu zprávu, nebo ho v existujícím prostoru zmiň přes @.
-3. Vrať se do **Nastavení → Pracovní prostor → Agenti**, vyber agenta a otevři kartu **Protokoly**. Měl by se objevit běh s odznakem stavu, dobou trvání, časem začátku a adaptérem, který použil.
-
-Neobjeví-li se žádný běh, projdi [Diagnostikujte agenta](/cs-CZ/prirucka/navody/diagnostika-agenta/).
-
-## Smaž agenta
-
-Vyber ho v soupisce. Na kartě **Nastavení** sjeď k **Nebezpečná zóna** dole ve formuláři a klepni na **Smazat**.
+1. Ověřte, že adaptér hlásí nainstalovanou verzi (ne „Not found“) v části **Nastavení → Server → Poskytovatelé modelů**; kliknutím na **Obnovit** znovu prověřte počítač serveru.
+2. Pošlete agentovi zprávu v prostoru a zkontrolujte jeho kartu **Protokoly** v části **Nastavení → Pracovní prostor → Agenti**. Pokud se nic neobjeví, viz [Náklady, observability a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/#diagnostika-agenta).
 
 ## Související návody
 
-- [Spouštějte agenty paralelně](/cs-CZ/prirucka/navody/paralelni-agenti/)
-- [Sestavte tým agentů](/cs-CZ/prirucka/navody/sestaveni-tymu-agentu/)
-- [Spravujte adaptéry a modely](/cs-CZ/prirucka/navody/adaptery/)
-- [Diagnostikujte agenta](/cs-CZ/prirucka/navody/diagnostika-agenta/)
-- [Konfigurace agentů](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/)
+- [Spouštějte agenty paralelně a společně](/cs-CZ/prirucka/navody/paralelni-agenti/)
+- [Poskytovatelé modelů a adaptéry](/cs-CZ/prirucka/navody/adaptery/)
+- [Dovednosti a paměť pracovního prostoru](/cs-CZ/prirucka/navody/sprava-skillu/)
+- [Náklady, pozorovatelnost a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/)
 
 ## Související koncepty
 
-- [Model agentů](/cs-CZ/prirucka/koncepty/model-agentu/)
-- [Režimy](/cs-CZ/prirucka/koncepty/rezimy/)
-- [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)
+- [Jak fungují agenti](/cs-CZ/prirucka/koncepty/model-agentu/)
+- [Sandboxy a guardraily](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)

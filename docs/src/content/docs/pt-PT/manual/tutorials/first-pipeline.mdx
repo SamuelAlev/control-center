@@ -1,79 +1,48 @@
 ---
 title: Crie o seu primeiro pipeline
-description: Crie um pipeline, atribua-lhe uma sala e um passo de agente, e inicie uma execução.
+description: Crie um pipeline simples de dois passos, guarde-o e execute-o manualmente.
 slug: pt-PT/manual/tutoriais/primeiro-pipeline
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## O que vai criar
+import { Steps } from '@astrojs/starlight/components';
 
-No final deste tutorial, terá:
+**O que vai construir:** um fluxo de trabalho guardado que abre uma conversa no seu repositório e executa uma verificação de qualidade de código com um agente sempre que o acionar.
 
-- Um pipeline guardado que abre uma conversa num dos seus repositórios e despacha um agente nela
-- Uma execução concluída, com o trabalho do agente visível passo a passo
+**Pré-requisitos:** [Despache o seu primeiro agente](/pt-PT/manual/tutoriais/primeiro-agente/) concluído, com um agente configurado e um repositório registado.
 
-Pré-requisitos: [Despache o seu primeiro agente](/pt-PT/manual/tutoriais/primeiro-agente/) concluído, para ter um agente com um adaptador e um modelo, e um repositório ligado ao espaço de trabalho.
+<Steps>
 
-## Passo 1: Criar um pipeline
+1. **Crie o pipeline**
 
-1. Aceda a **Definições → Espaço de trabalho → Pipelines**
-2. Clique em **Novo pipeline**
-3. Prima **Renomear** (o lápis ao lado do título) e dê-lhe o nome `code_quality_check`
+   Aceda a **Definições → Espaço de trabalho → Pipelines**, clique em **Novo pipeline**, clique no lápis (**Renomear**) e dê-lhe o nome `code_quality_check`.
 
-**Ponto de verificação.** A tela tem um acionador **Execução manual**. Já está ativado, por isso o pipeline pode ser iniciado manualmente.
+   A tela começa com um acionador **Execução manual** já ativado.
 
-## Passo 2: Abrir uma conversa
+2. **Adicione um passo Open conversation**
 
-Os passos de agente funcionam numa sala que a execução abre primeiro.
+   Arraste **Open conversation** da **Biblioteca de nós** para a tela e ligue a porta de saída de **Execução manual** a ele. Selecione o nó, escolha o seu repositório em **Repositórios a clonar** e introduza o ramo predefinido (como `main`) em **Ramo (predefinido)**.
 
-1. Arraste **Open conversation** da **Biblioteca de nós** para a tela
-2. Arraste da porta de saída, no bordo direito de **Execução manual**, para o novo nó
-3. Selecione **Open conversation** e, em **Repositórios a clonar**, escolha o seu repositório e escreva o ramo predefinido, como `main`, em **Ramo (predefinido)**
+3. **Adicione um passo Custom prompt**
 
-**Ponto de verificação.** Uma linha liga **Execução manual** a **Open conversation**.
+   Arraste **Custom prompt** para a tela e ligue **Open conversation** a ele. Selecione o nó e defina:
+   - **Agente:** o seu agente do tutorial anterior
+   - **Modelo de prompt:** `Review the code in this repository for quality issues. List what you find.`
 
-## Passo 3: Adicionar o passo do agente
+4. **Guardar**
 
-1. Arraste **Custom prompt** para a tela
-2. Arraste da porta de saída de **Open conversation** para ele
-3. Selecione **Custom prompt** e defina:
-   - **Agente**: o seu agente do tutorial anterior
-   - **Modelo de prompt**: «Verifica o código deste repositório quanto a problemas de qualidade. Lista o que encontrares.»
+   Clique em **Guardar** no cabeçalho. A legenda **Alterações não guardadas** desaparece.
 
-**Ponto de verificação.** O campo **Espaço** do nó indica **Aberto por Open conversation**.
+5. **Execute e acompanhe**
 
-## Passo 4: Guardar
+   Clique em **Pipelines** na barra lateral, clique em **Executar pipeline**, selecione `code_quality_check` e clique em **Executar pipeline** no formulário.
 
-Prima **Guardar** no cabeçalho do editor.
+   Clique no passo **Custom prompt** no grafo de execução para acompanhar a **Atividade do agente** em direto e ler a **Saída** final quando terminar.
 
-**Ponto de verificação.** A legenda **Alterações não guardadas** desaparece.
-
-## Passo 5: Executar
-
-1. Clique em **Pipelines** na barra lateral
-2. Prima **Executar pipeline** no cabeçalho
-3. Escolha `code_quality_check` na barra lateral esquerda
-4. Prima **Executar pipeline** no formulário — o seu pipeline não declara entradas, por isso não há nada para preencher
-
-**Ponto de verificação.** Uma notificação temporária confirma que a execução arrancou e o Control Center abre o detalhe da execução.
-
-## Passo 6: Observar o agente
-
-Clique no passo **Custom prompt** do grafo para abrir o respetivo painel de detalhe:
-
-- **Atividade do agente** mostra a execução do agente, com uma transcrição em direto do que lê e escreve
-- **Saída** contém o que foi submetido quando termina
-
-**Ponto de verificação.** Todos os passos aparecem como concluídos e a saída do passo contém a revisão do agente.
+</Steps>
 
 ## Resumo
 
-Criou um pipeline, atribuiu-lhe uma sala no seu repositório, adicionou um passo de agente, guardou-o, iniciou uma execução e observou o agente a trabalhar.
+Criou, guardou e executou um fluxo de trabalho repetível. Pipelines maiores acrescentam ramificações, passos paralelos, ciclos e portas de aprovação humana, todos com o mesmo padrão de passos e ligações.
 
-Os pipelines tornam-se muito maiores do que isto — routers condicionais, ramos paralelos, nós de junção, fan-out de tipo for each, portões humanos —, mas a forma nunca muda: passos num DAG, a passar estado.
-
-**Seguinte:** [Ligue o Slack ao seu espaço de trabalho](/pt-PT/manual/tutoriais/primeira-ponte-de-chat/), o último tutorial desta sequência.
-
-- [Configurar disparadores de pipeline](/pt-PT/manual/guias/disparadores-de-pipeline/) para iniciar pipelines a partir de eventos ou de uma programação
-- [Pipelines e automatização](/pt-PT/manual/conceitos/pipelines/) para o modelo conceptual subjacente
-- [Tipos de passo de pipeline](/pt-PT/manual/referencia/passos-de-pipeline/) para cada tipo de passo
+**A seguir:** explore os [Guias práticos](/pt-PT/manual/guias/) para resolver tarefas do dia a dia, ou consulte [Pipelines e acionadores](/pt-PT/manual/guias/criar-pipeline/) para executar pipelines automaticamente em programações e eventos.

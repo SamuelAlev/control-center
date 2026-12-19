@@ -1,25 +1,15 @@
 ---
-title: Headless bir sunucu çalıştırma
-description: cc_server headless ikilisini ya da Docker imajını çalıştırın, ona bir istemci eşleştirin ve erişilebilir kılın.
-dateModified: 2026-11-08
+title: Bir sunucuyu ve filo çalışanlarını kendiniz barındırın
+description: cc_server’ı Docker ile ya da ikili dosyasıyla çalıştırın, masaüstü ve web istemcilerini eşleyin ve isteğe bağlı olarak cc_worker filo yürütücüleri ekleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma
-sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
+sourceHash: 375a89ad3f83ba91bdf165709e5a527cbaa53f18
 ---
 
-Sürekli açık kalan bir makinede `cc_server` çalıştırın, ardından masaüstünüzden, bir tarayıcıdan ya da telefonunuzdan ona bağlanın. Sunucu, macOS, Linux ya da Windows üzerinde headless çalışır.
+`cc_server`’ı sürekli açık bir makinede çalıştırın; böylece dizüstü bilgisayarınız uykudayken ajanlar çalışmaya devam eder ve ekip arkadaşlarınız tek bir sunucuyu paylaşır. Masaüstü uygulamasından, tarayıcıdan ([app.usectrl.dev](https://app.usectrl.dev)) ya da telefondan bağlanın.
 
-## Docker’da çalıştırma (hazır imajlar)
+## Docker ile çalıştırın (önerilen)
 
-Her sürüm, dört GHCR imajından oluşan ve kendi sunucunuzda barındırabileceğiniz bir yığın yayımlar — arka uç, iki statik ince istemci ve isteğe bağlı eşleştirme aktarıcısı — ayrıca isteğe bağlı `cc-connect` oturum açma hizmeti ([Bir Connect sunucusu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma/)). Kendi sunucunuzda barındırılan bir kurulum kaynak kodu kopyası gerektirmez. Bir sürüm etiketi sabitleyin (`ghcr.io/samuelalev/<image>:0.0.20`) ya da `latest` ile ilerleyin.
-
-| İmaj                                             | Ne olduğu                                     | Yayımladığı portlar |
-| ------------------------------------------------- | -------------------------------------------- | ---------------- |
-| `ghcr.io/samuelalev/cc-server`                    | Arka uç: veritabanı, ajanlar, MCP, webhook’lar | `-p 9030:9030`      |
-| `ghcr.io/samuelalev/cc-webapp`           | Web istemcisi (statik nginx)                  | `-p 8080:8080`      |
-| `ghcr.io/samuelalev/cc-remote`        | Telefon yardımcı PWA’sı (statik nginx)        | `-p 8081:8080`      |
-| `ghcr.io/samuelalev/cc-signaling-server`     | Şifrelenmiş bağlantı aktarıcısı (isteğe bağlı) | `-p 8788:8788`      |
-
-Tüm yığın, tek bir compose dosyası olarak:
+Bir sürüm etiketi sabitleyin (ör. `:0.0.20`) ya da `:latest` kullanın. Tüm durum `/data` içinde bulunur.
 
 ```yaml
 services:
@@ -36,7 +26,7 @@ services:
     image: ghcr.io/samuelalev/cc-remote:latest
     ports: ["8081:8080"]
     restart: unless-stopped
-  signaling:
+  signaling: # optional fallback relay when clients cannot reach server directly
     image: ghcr.io/samuelalev/cc-signaling-server:latest
     ports: ["8788:8788"]
     restart: unless-stopped
@@ -45,160 +35,80 @@ volumes:
   cc_data:
 ```
 
-Bunlardan herhangi birini loopback dışına açmadan önce:
-
-- **`cc-server` imajı `CC_SERVER_INSECURE=1` ile gelir**, böylece `0.0.0.0` adresine bağlanabilir.
-  Önüne TLS sonlandıran bir ters proxy (Caddy, Traefik, nginx ya da bir Cloudflare
-  Tunnel) koyun ya da bir sertifika bağlayın, `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`
-  değerlerini ayarlayın ve `CC_SERVER_INSECURE` değerini kaldırın. Her bayrağın,
-  `docker run -e …` ya da `environment:` ile ayarlayabileceğiniz bir ortam değişkeni vardır.
-  `PORT` değişkenini enjekte eden bir platformda (Render, Fly) imaj onu dinler.
-- **`/data` tek durumdur.** Birimi yedekleyin; o zaman kapsayıcı atılabilir olur.
-- **Sağlayıcı gizli anahtarları `-e` ile değil, bağlanmış bir `.env` dosyasında
-  durur.** `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`,
-  `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` ya da bir `SLACK_*SECRET*`
-  süreç ortamında olduğunda sunucu başlamayı reddeder. Dosyayı salt okunur
-  olarak `/app/bin/.env` yoluna bağlayın
-  (`-v /secure/cc.env:/app/bin/.env:ro`) ya da uygulamaları Ayarlar’da
-  yapılandırın.
-- **İlk bağlantıdan önce imajın içinden bir istemci eşleştirin** (bkz.
-  [Bir istemci eşleştirme](#bir-istemci-eşleştirin)):
-
+**Loopback dışına açmadan önce:**
+- Önüne bir TLS ters proxy’si koyun (Caddy, Traefik, nginx, Cloudflare Tunnel) **ya da** sertifikaları bağlayın (`CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`) ve `CC_SERVER_INSECURE` değerini kaldırın.
+- Sağlayıcı sırlarını (`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, `SLACK_*SECRET*`) salt okunur bağlanmış `/app/bin/.env` dosyasında tutun, **asla** `-e` ile değil (sunucu, süreç ortamında dışa aktarılmışlarsa başlamayı reddeder).
+- İlk istemcinizi eşleyin:
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **Sinyal aktarıcısı bir yedektir.** Bir telefon, erişilebilir olduğunda doğrudan bir yol (LAN,
-  tailnet ya da `wss://`) kullanır. İstemcileriniz her zaman sunucuya doğrudan erişiyorsa aktarıcıyı atlayın.
+## İkili dosyayı çalıştırın ve sunucuyu başlatın
 
-## Kaynaktan derleme
-
-Şunlara ihtiyacınız var: [fvm](https://fvm.app) üzerinden [Dart SDK](https://dart.dev/get-dart), bu depo ve hazırlama betiğinin istediği yerel araç zinciri (Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake ve bir C++ derleyicisi). Depo kökünden:
+Bağımsız bir arşiv indirin ([Kurulum](/tr-TR/kilavuz/kurulum/)) ya da kaynaktan derleyin (`scripts/natives/build_natives.sh && scripts/build_server.sh`).
 
 ```bash
-scripts/natives/build_natives.sh
-scripts/build_server.sh
-```
-
-Yerel kitaplıklar gereklidir: bunlar olmadan derlenmiş bir sunucu başlamayı reddeder ve eksik kitaplığı adlandırır. Ham bir `dart build cli` yerine `scripts/build_server.sh` kullanın; çünkü o, sunucunun ihtiyaç duyduğu medya araçlarını dışarıda bırakır. Çalıştırılabilir dosya `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server` konumuna düşer; aşağıdaki komutlar bu klasörün `PATH` üzerinde olduğunu varsayar. Önceden derlenmiş bir [bağımsız sunucu arşivi](/tr-TR/kilavuz/kurulum/#tek-başına-sunucu) da aynı şekilde çalışır.
-
-## Bir istemci eşleştirin
-
-Yeni bir veri dizininde eşleştirilmiş bir cihaz yoktur; bu yüzden `pair` alt komutuyla bir tane üretin. İlk başlatmadan önce ya da çalışan bir sunucuya karşı çalıştırılabilir:
-
-```bash
+# Mint a pairing key (30-day expiry; add --host <ip/dns> --client-url https://app.usectrl.dev for a web QR)
 cc_server pair --data-dir ./data --port 9030
-```
 
-İstemcinin bağlantı formuna yapıştıracağınız üç değer yazdırır:
-
-```
-Connect a thin client (paste into its connect form):
-  Server      ws://localhost:9030/rpc
-  Device id   web-client
-  Pairing key <a freshly generated key>
-```
-
-`--host` değerini, başka bir makinenin bağlanacağı adresle verin; çünkü `localhost` oradan erişilemez. `--client-url` ile birlikte, web istemcisini zaten doldurulmuş olarak açan bir terminal QR kodu da yazdırılır:
-
-```bash
-cc_server pair --data-dir ./data --port 9030 \
-  --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
-```
-
-Cihaz sunucu sahibine aittir. Eşleştirme asla bir çalışma alanı oluşturmaz: ilk çalışma alanını sahibin istemcisi ilk kurulum sırasında oluşturur. Kimlik bilgisi 30 gün sonra sona erer; yenisini vermek için aynı `--device` ile `pair` komutunu yeniden çalıştırın. Tüm `pair` bayrakları [CLI başvurusundadır](/tr-TR/kilavuz/referans/cc-server-cli/#pair).
-
-:::caution[Bu QR telefon QR’ı değildir]
-`--client-url`, **web istemcisi** için bir bağlantı oluşturur. **Remote** telefon uygulaması ise çalışan bir istemcide **Ayarlar → Siz → Cihazlarınız** yolundan üretilen bir QR kodu ister. Bkz. [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/).
-:::
-
-Eşleştirme anahtarını gizli tutun. İlk bağlantıda sunucunun parmak izini güvenilir bir kaynakla karşılaştırın; istemci, kimliği sonradan değişen bir sunucuyu reddeder. Bu yüzden sunucuyu değiştirirseniz güvenilir bir kanal üzerinden yeniden eşleştirin.
-
-## Sunucuyu başlatın
-
-Yalnızca loopback üzerinde; aynı makinedeki bir istemci için gereken tek şey budur:
-
-```bash
+# Local loopback only
 cc_server --data-dir ./data --port 9030
-```
 
-Ona başka bir makineden erişmek için tüm arayüzlere bağlanın. TLS olmadan
-loopback dışı bir bağlanma **başlangıçta reddedilir** (`Refusing to bind
-non-loopback address … without TLS`), bu yüzden bir sertifika sağlayın:
-
-```bash
+# Public with TLS (non-loopback refuses to start without TLS or --insecure)
 cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
-```
 
-Ya da güvenilir bir ağda TLS’i bir ters proxy’de sonlandırın ve onun arkasında sunucuyu `--insecure` ile başlatın:
-
-```bash
+# Behind a TLS-terminating reverse proxy
 cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` yalnızca dış dinleyiciyi etkiler: istemci oturumları her zaman uçtan uca şifrelidir. Bir proxy, NAT ya da tünelin arkasındayken `--public-url` değerini istemcilerin bağlandığı adrese ayarlayın; varsayılanı yerel bağlamadır. Sunucunun kendi yönettiği bir tünel için [CLI başvurusundaki](/tr-TR/kilavuz/referans/cc-server-cli/#erişilebilirlik-ve-tls) `--tunnel` seçeneğine bakın ya da **Ayarlar → Sunucu → Bağlantı ve durum** bölümünde **Bu sunucuyu paylaş** seçeneğini açın.
+Boşta RAM’i düşük tutmak için systemd ya da launchd altında `DART_VM_OPTIONS=--new_gen_semi_max_size=8` kullanın. Başlangıç satırındaki `cc_server exposure:` bölümünde `bind`, `tls`, `relay`, `tunnel`, `owner` ve `sandbox=native|off|unavailable` değerlerini denetleyin.
 
-Sunucu, `SIGINT`/`SIGTERM` gelene kadar çalışır. Boşta bellek kullanımını düşük tutan `DART_VM_OPTIONS=--new_gen_semi_max_size=8` ile onu systemd ya da launchd altına koyun.
+- **Oturum açma seçimi:** `cc_server connect status|enable --url …|disable` komutunu çalıştırın ya da `CC_CONNECT_URL` değerini ayarlayın (`hosted`, `off` ya da URL).
+- **Web kaynağı:** `cc-webapp` kendiniz barındırıyorsanız, kaynağını `--allowed-origins` değerine ekleyin (varsayılan `https://app.usectrl.dev` ve loopback).
+- **Uç noktalar:** `GET /healthz` herkese açıktır; `POST /mcp` ve `GET /sse` her zaman `Authorization: Bearer <token>` ister.
 
-### Başlangıç satırlarını okuyun
+## Masaüstü ya da web istemcilerini bağlayın
 
-`cc_server exposure:` ile başlayan satır, sunucuya ne kadar erişilebildiğini (`bind`, `tls`, `relay`, `tunnel`), bir sunucu sahibinin kayıtlı olup olmadığını (`owner`) ve bu makinede ajanların nasıl çalıştığını (`sandbox`) belirtir:
+- **Yeni masaüstü ya da web uygulaması:** **Bir sunucuya bağlan**’a tıklayın, `ws(s)://…/rpc` URL’sini ve ardından ya bir **davet kodu** ya da **cihaz kimliği + eşleştirme anahtarını** (**Eşleme anahtarı kullan** altında) girin. Ya da sunucuyu bağlamadan önce önizleyen **Eşleme bağlantısı yapıştır** seçeneğini kullanın.
+- **Masaüstünde sunucu ekleyin / değiştirin:** **Ayarlar → Sunucu → Bağlantı ve durum → Sunucu ekle** bölümünü açın (LAN/tailnet keşfini de içerir), ardından **Geç**’e tıklayın (canlı, yeniden başlatma gerekmez).
 
-- `sandbox=native`: her ajan çalıştırması işletim sistemi sandbox'ına sarılır.
-- `sandbox=off`: sunucuyu `--sandbox off` ile başlattınız, bu yüzden her üyenin
-  ajanları bu makinede sınırsız çalışır.
-- `sandbox=unavailable`: ana makinede sandbox arka ucu yok (Windows ya da `bwrap` ile
-  `socat` olmayan Linux), bu yüzden yalnızca sunucu sahibinin sorumlu olduğu ajan
-  çalıştırmaları başlar. Diğerlerinin çalıştırmaları "Bu sunucuda sandbox yok, bu
-  yüzden burada ajanları yalnızca sahibi çalıştırabilir." mesajıyla reddedilir.
+:::note[Yaygın bağlantı hataları]
+- **Tarayıcı engellendi:** kaynağını `--allowed-origins` değerine ekleyin.
+- **Sunucu kimliği değişti:** istemci sunucu parmak izini sabitler; yeniden eşleştirmeden önce bağlantı dışı yoldan doğrulayın.
+- **Bağlantı noktası kullanımda:** yerel masaüstü sunucusunu durdurun ya da başka bir `--port` verin.
+- **Bu çalışma alanının üyesi değilsiniz:** bir çalışma alanı yöneticisinden davet isteyin.
+:::
 
-Bkz. [Sandbox ilkelerini yapılandırma](/tr-TR/kilavuz/nasil-yapilir/sandbox-politikalari/#ajan-çalıştırmalarınızın-sandboxa-alınıp-alınmadığını-denetleme).
+## Bir filo çalışanı (`cc_worker`) ekleyin
 
-## Bir istemci bağlama
+Filo çalışanları, kalıcı durum tutmadan kiralanmış işleri yürütür. `cc_server` ile aynı sürümden derleyin:
 
-- **Masaüstü uygulaması**: ilk çalıştırma ekranında **Bir sunucuya bağlan**’a tıklayın ya da sunucuyu daha sonra **Ayarlar → Sunucu → Bağlantı ve durum** yolundan ekleyin. Bkz. [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/).
-- **Web istemcisi**: [app.usectrl.dev](https://app.usectrl.dev) adresini (ya da web paketinin kendi kopyanızı) açın, **Bir sunucuya bağlan**’a tıklayın ve sunucu URL’sini, ardından **Eşleme anahtarı kullan** altında cihaz kimliğini ve eşleştirme anahtarını girin.
-- **Telefon**: çalışan bir istemciden **Remote** uygulamasını eşleştirin. Bkz. [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/).
+:::note[Mevcut kapsam]
+Olağan ajan dağıtımı filo çalışanlarını kullanmaz. Çalışanlar, bir `agentRun` işinin `CC_JOB_COMMAND` değerini yeni bir klonda sandbox dışında çalıştırır; `pipelineStep`, `codeIndex` ve `goldenRender` bir `git` yoklaması çalıştırır; `benchmark` ve `evalBatch` desteklenmez.
+:::
 
-`cc_server` hiçbir web paketi sunmaz (`GET /` 404 döndürür). Web istemcisini herhangi bir HTTPS ana makinesinde kendiniz barındırın (`cc-webapp` imajı bunu yapar) ve onun kökenini `--allowed-origins` değerine ekleyin; varsayılan yalnızca `https://app.usectrl.dev` ve loopback’e izin verir. Web paketini `scripts/build_web.sh` yerine elle derlerseniz, düzenleyicinin kaynak dosyalarını sonradan `node tool/stage_resource_assets.mjs build/web` ile hazırlayın.
-
-## Oturum açma yolunu seçin
-
-Sunucu sahibi olarak bağlanan ilk istemciye, bu sunucunun kişileri GitHub,
-Google Calendar ve Linear’a nasıl oturum açtıracağı sorulur: **Control Center’ın
-uygulamalarını kullan**, **Kendi uygulamalarımı kullan** ya da **Özel bir Connect
-sunucusu kullan**. Terminalden aynı seçim şöyledir:
-
-```bash
-cc_server connect status --data-dir ./data
-cc_server connect enable --url https://connect.example.com --data-dir ./data
-cc_server connect disable --data-dir ./data
-```
-
-Bunun yerine sunucunun ortamındaki ya da `.env` dosyasındaki `CC_CONNECT_URL` (`hosted`, `off` ya da bir URL) seçimi sabitler. **Kendi uygulamalarımı kullan** ile her sağlayıcıyı **Ayarlar → Sunucu → Tek oturum açma → Sağlayıcı uygulamaları** altında kaydedin; **GitHub uygulamamı oluştur** GitHub’ı tek adımda kurar. Bkz. [GitHub App oluşturma](/tr-TR/kilavuz/nasil-yapilir/github-app/) ve [Control Center Connect](/tr-TR/kilavuz/referans/connect/).
-
-Connect üzerinden yapılan oturum açmalar genel bir adres gerektirmez. Sunucunun kendi uygulamaları üzerinden yapılan oturum açmalar tarayıcıyı sunucunun genel URL’sine geri döndürür; bu yüzden `--public-url` değerini kişilerin tarayıcılarının ulaşabileceği bir adrese ayarlayın. Bir çalışma alanı yöneticisi, **Ayarlar → Çalışma alanı → Entegrasyonlar** altında tek bir çalışma alanı için seçimi geçersiz kılabilir.
-
-## Bağlantı noktasını açmadan önce
-
-- **MCP belirtecine ihtiyaç vardır.** `POST /mcp` ya da `GET /sse` yapılan her istek, loopback dahil, `Authorization: Bearer <token>` göndermelidir. Sunucu sahibi bunu **Ayarlar → Sunucu → MCP sunucuları** bölümünde okur ve yeniden üretir. Bkz. [MCP sunucusunu kullanma](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/).
-- **`GET /healthz` herkese açıktır.** Bağlantı noktasına erişebilen herkese sunucunun kimliğini, adını, kimlik parmak izini ve sürümünü bildirir.
-
-Her bayrak, ortam değişkeni ve alt komut [`cc_server` CLI başvurusunda](/tr-TR/kilavuz/referans/cc-server-cli/) yer alır. Bilinmeyen bayraklar sessizce yok sayıldığı için bir bayrağın etkisi yokmuş gibi göründüğünde başlangıç satırlarını kontrol edin.
+1. **Derleyin:** `cd apps/cc_worker && fvm dart build cli` (ikili dosya `build/cli/<os_arch>/bundle/bin/cc_worker` konumunda).
+2. **Eşleyin:** `cc_server pair --data-dir <dir> --device my-worker --label "Build box"` komutunu çalıştırın ve anahtarı kısıtlı bir dosyaya kaydedin.
+3. **Çalıştırın:**
+   ```bash
+   ./build/cli/<os_arch>/bundle/bin/cc_worker \
+     --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
+   ```
+   İsteğe bağlı bayraklar: `--name`, `--max-jobs <n>` (varsayılan `4`), klon dizini için `CC_WORKER_CACHE`.
+4. **Yönetin:** **Gözlemlenebilirlik → Canlı → Çalışanlar** bölümünü açın; çalışanları **Boşalt**, **Sürdür**, **İptal et** ya da **Kaldır** ve **İşler**’i inceleyin.
 
 ## İlgili kılavuzlar
 
-- [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/)
-- [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)
-- [Bir filo worker’ı çalıştırma](/tr-TR/kilavuz/nasil-yapilir/filo-workeri-calistirma/)
+- [Telefon uygulaması ve cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)
 - [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/)
-- [Bir Connect sunucusu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma/)
+- [Control Center Connect'i barındırın](/tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma/)
+- [MCP istemcilerini ve sunucularını bağlayın](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/)
 
 ## İlgili kavramlar
 
-- [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/)
-- [Uzaktan kontrol ve mobil](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/)
+- [Mimari ve dağıtım](/tr-TR/kilavuz/kavramlar/mimari/)
+- [cc_server CLI ve yedekleme başvurusu](/tr-TR/kilavuz/referans/cc-server-cli/)

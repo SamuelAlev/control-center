@@ -1,148 +1,58 @@
 ---
-title: Autorisatie — wie wat mag doen, en hoe je dat aantoont
-description: De rollen, repositorytoegang en delen per object achter de toegangsbeslissingen van Control Center, de plaats van de eigenaar van de server daarboven, en de auditsporen waarin elke beslissing terechtkomt.
+title: Rechten, rollen en SSO
+description: Hoe werkruimterollen, repositorytoegangen, objectdeling, de grens van de servereigenaar, het vastzetten van het SSO-subject en auditsporen samenwerken.
 slug: nl-NL/handleiding/concepten/autorisatie
-sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
+sourceHash: 208d76b6c94b60584a7b746a57340991686c391e
 ---
 
-Control Center beantwoordt twee autorisatievragen, en die zijn wezenlijk
-verschillend. **“Mag deze persoon deze operatie aanroepen?”** gaat over mensen,
-rollen en repositories. **“Mag deze agent dit effect veroorzaken?”** gaat over
-acties, argumenten en impactbereik — die vraag staat bij
-[Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/).
+Control Center scheidt twee vragen: **„Mag deze persoon dit doen?“** (deze pagina) en **„Mag deze agent dit effect veroorzaken?“** ([Sandboxes en beveiligingsregels](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/)). Elke controle draait op de server; clients verbergen alleen niet-beschikbare knoppen.
 
-Deze pagina gaat over de eerste vraag, plus het spoor dat beide achterlaten. Elke beslissing wordt op de server genomen; een client verbergt alleen bedieningselementen die zouden worden geweigerd.
+## Werkruimterollen en aangepaste rollen
 
-## Rollen
-
-Vijf ingebouwde rollen, **Eigenaar, Beheerder, Lid, Kijker, Gast**, bepalen wat een persoon in een werkruimte mag doen (zie [Leden beheren](/nl-NL/handleiding/gidsen/leden-beheren/#rol-of-repositorytoegang-wijzigen)). Eigenaarschap is één plek per werkruimte, die expliciet wordt overgedragen met **Eigenaarschap overdragen**; SSO-deprovisionering weigert een eigenaar van een werkruimte, dus draag eerst over.
-
-**Aangepaste rollen zijn subtractief.** Een aangepaste rol noemt een basisvoorinstelling (`admin`, `member`, `viewer` of `guest` — nooit `owner`) en een set permissies die daarvan WORDEN VERWIJDERD — “admin, maar kan geen leden beheren”. Hij kan nooit meer toekennen dan zijn basis. De app heeft nog geen editor voor aangepaste rollen: een rol wordt aangemaakt via de serverbewerking `roles.upsert`, en daarna kan de ledenlijst die rol toewijzen.
-
-Onder de rollen zitten de **verleningen per repository** (`none` / `read` /
-`review` / `write`, zie [Code wijzigen vereist de schrijfgrant](#code-wijzigen-vereist-de-schrijfgrant)): lidmaatschap van een werkruimte geeft nooit stilzwijgend
-meer rechten dan de codehost. Elk oppervlak dat code toont, controleert ze —
-ook de oppervlakken die zijdelings bij de code komen, zoals een terminal of een
-editorsessie die op de worktree van een ruimte is geopend.
+Vijf ingebouwde rollen bepalen elke werkruimte: **eigenaar** (één zetel, expliciete overdracht), **beheerder**, **lid**, **kijker** en **gast**. Aangepaste rollen (aangemaakt via `roles.upsert`) zijn **aftrekkend** — ze beginnen bij een basispreset (`admin`, `member`, `viewer` of `guest`) en verwijderen rechten, voegen er nooit aan toe.
 
 ## Code volgt de codehost
 
-Een grant alleen opent de code van een repository niet. Om de bestanden, diffs
-of zoekresultaten te zien, of om een terminal erop te openen, heeft een lid de
-Control Center-grant **en** moet zijn eigen forge-aanmelding de repository kunnen
-lezen. Werkruimtebeheerders zijn niet vrijgesteld; de serverbeheerder wel, omdat
-de checkout op zijn machine staat. Een repository zonder forge-remote heeft alleen
-de grant nodig.
+Lidmaatschap alleen maakt nooit code zichtbaar:
 
-- Wanneer een beheerder een repository geeft aan iemand wiens forge-account die
-  niet kan lezen, wordt de grant opgeslagen en ziet de beheerder een waarschuwing.
-- Wanneer de forge niet bereikbaar is om het te controleren, is het antwoord nee,
-  nooit een gok: de persoon ziet "Je GitHub-toegang kon niet worden bevestigd. Probeer
-  het opnieuw." (met de naam van zijn forge) en probeert het later opnieuw.
-- Pull requests en alles wat daaruit is gemaakt, volgen dezelfde regel.
+- **Leestoegang** vereist een Control Center-repositorytoegang (`read` / `review` / `write`) **en** leestoegang via de eigen forge-aanmelding van het lid (ook beheerders; alleen de servereigenaar is vrijgesteld). Is de forge onbereikbaar, dan wordt de toegang geweigerd.
+- **Review** voegt PR-goedkeuringen/reviews toe; **Schrijven** voegt bestanden bewerken, PR-heads synchroniseren, committen, pushen, stacks en het aansturen van agentruns die wijzigingen doorvoeren toe.
+- **Ruimtes volgen hun repositories:** een ruimte (en haar berichten, logboeken, zoekresultaten, meldingen en rigs) is alleen zichtbaar voor leden die elke repo kunnen lezen die eraan is gekoppeld. Een ruimte zonder repo's staat open voor de hele werkruimte.
 
-### Code wijzigen vereist de schrijfgrant
+## Delen op objectniveau
 
-Een repositorygrant heeft drie niveaus, en elk niveau omvat het vorige:
-
-- **read**: de bestanden, diffs en zoekresultaten van de repository zien, mits je eigen forge-aanmelding die ook kan lezen.
-- **review**: lezen, plus goedkeuren, wijzigingen aanvragen en de andere reviewacties op de pull requests.
-- **write**: review, plus code wijzigen en agentruns aansturen die naar de repository schrijven. Code wijzigen omvat het opslaan of terugzetten van bestanden in de editor, een worktree synchroniseren met de head van zijn pull request, committen en pushen, een branch publiceren, en de stackacties die een deel afsnijden, uitchecken of publiceren.
-
-Elke push die voor een persoon wordt gedaan, door hemzelf of door een agentrun die hij heeft gevraagd, controleert zijn schrijfgrant op die repository op het moment van de push, bij GitHub, GitLab en Bitbucket gelijk. Het publiceren van een stack controleert elke repository in de stack voordat er een van wordt gepusht.
-
-Een weigering noemt de grant die ontbreekt. Zonder leestoegang toont de app "Je hebt geen leestoegang tot deze repository. Een werkruimtebeheerder kan die toekennen." Met lezen maar zonder schrijven staat er "Je kunt deze repository lezen maar niet wijzigen. Een werkruimtebeheerder kan schrijftoegang toekennen."
-
-### Ruimtes volgen hun repositories
-
-Wat agents over code hebben geschreven, volgt de code. De inhoud van een ruimte
-(haar berichten, transcripties en toolweergave, zoekresultaten, runlogs, todo's,
-activiteit en meldingen) draagt de code van de repositories waarmee ze werkt, dus
-een ruimte opent alleen voor een lid dat een leesgrant heeft op, en wiens eigen
-forge-aanmelding kan lezen, elke repository die de ruimte gebruikt. Dat zijn de
-repositories die ervoor zijn geselecteerd, of alle repositories van de werkruimte
-wanneer de ruimte geen selectie heeft vastgelegd. Een ruimte die zonder
-repositories is aangemaakt, is open voor elk lid.
-
-Een ruimte die iemand niet kan openen, wordt voor hem nergens getoond, ook niet in
-zoekopdrachten, runlogs, todo's, activiteit en meldingen. Werkruimtebeheerders
-hebben elke grant, maar zijn niet vrijgesteld van het forge-deel; de serverbeheerder
-wel.
-
-Maak voor een gesprek dat iedereen moet kunnen lezen de ruimte zonder repositories,
-of alleen met repositories die iedereen kan lezen.
-
-## Documenten, mappen en ruimtes delen
-
-Sommige dingen worden één voor één gedeeld, met een rol op dat ene object:
-
-- **Documenten** zijn privé voor hun maker totdat ze worden gedeeld. **Kijker** leest, **Editor** wijzigt ook, **Eigenaar** deelt ook en verwijdert. Een document kan worden gedeeld met personen, agents, teams of elk lid van de werkruimte.
-- **Mappen in de zijbalk** zijn privé voor hun maker totdat ze worden gedeeld met personen of de hele werkruimte, met dezelfde drie rollen. De rol van een map geldt door voor de ruimtes die erin zijn opgeslagen (zie [Een map delen](/nl-NL/handleiding/gidsen/ruimtes/#een-map-delen)).
-- **Een privéruimte** is alleen open voor de personen die erin zijn geplaatst. De eigenaar voegt anderen toe en verwijdert hem. Een beheerder van de werkruimte kan hem overdragen of verwijderen, maar kan hem niet lezen.
-
-Delen komt nooit in de plaats van het repositorydeel: een ruimte met repositories heeft nog steeds de repositorytoegang van de lezer en forge-leesrechten op elk ervan nodig. Wanneer een lid wordt verwijderd, noemt de beheerder wie de documenten overneemt die alleen dat lid bezat.
+- **Documenten en zijbalkmappen:** privé totdat ze worden gedeeld als **Kijker**, **Editor** of **Eigenaar** (de rollen van een map gelden door voor de ruimtes erin, al blijft de repotoegang van toepassing).
+- **Privéruimtes:** alleen open voor leden met een zetel. Werkruimtebeheerders kunnen ze opnieuw toewijzen of verwijderen, maar nooit lezen.
 
 ## De serverbeheerder
 
-De persoon die de server heeft ingesteld, is de **eigenaar**. De server legt dat
-één keer vast, bij de eerste start, en niets dat via het netwerk binnenkomt,
-verandert dat. Een werkruimtebeheerder, of een werkruimte-eigenaar, is niet de
-serverbeheerder: iedereen kan een werkruimte krijgen, maar de machine van de server
-heeft één eigenaar.
+De **servereigenaar** wordt één keer vastgelegd bij de eerste start en vertegenwoordigt de controle over de hostmachine — een werkruimtebeheerder of werkruimte-eigenaar is *niet* de servereigenaar. Alleen de servereigenaar kan:
 
-**Er draait niets op de eigen machine van de server buiten een sandbox, tenzij de
-serverbeheerder het heeft gestart of die soort hostuitvoering heeft goedgekeurd.**
-Concreet kan alleen de serverbeheerder:
+- Werkruimten aanmaken, hostshells draaien, de ingesloten/native codeeditor openen, of mappen buiten de werkruimteopslag doorbladeren.
+- Omgevingen voor hostuitvoering opslaan/goedkeuren, of agents draaien op een server zonder sandbox (`--sandbox off`).
+- Persoonlijke MCP-servers op basis van opdrachten toevoegen, of werkruimte-MCP-servers die opdrachten gebruiken of toegang tot het privénetwerk hebben goedkeuren.
+- E-mailadressen bevestigen voor SSO-matching, SSO, providers, de MCP-token, Connect en back-ups van de hele installatie beheren, en alle draaiende agentprocessen bekijken en stoppen.
 
-- Een werkruimte aanmaken. Iedereen anders ziet een scherm dat vraagt de eigenaar
-  er een te laten aanmaken of een werkruimtebeheerder hem uit te nodigen.
-- De hostshell openen in de op de server gehoste terminal. Iedereen anders krijgt
-  een sandboxterminal, met de beperkingen van een agent, in de eigen mappen van de
-  werkruimte.
-- De ingebedde codeeditor openen. Die draait als de eigen gebruiker van de server,
-  met zijn terminal, taken en extensies.
-- Een pull request of de worktree van een gesprek in een native editor openen. De
-  editor start op het scherm van de server zelf, als de gebruiker van de server.
-- Een [omgeving](/nl-NL/handleiding/referentie/omgevingen/#wie-een-definitie-kan-opslaan)-definitie opslaan of goedkeuren die iets op de host uitvoert: plaatsing op de host, een controle die een opdracht uitvoert, of een voorzien- of archiveertaak.
-- Agents draaien op een server waarvan de machine geen sandbox heeft. Andermans
-  runs worden daar geweigerd, tenzij de eigenaar de server met `--sandbox off` heeft
-  gestart, wat de agents van elk lid onbeperkt uitvoert (zie
-  [Agents op een host zonder sandbox](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/#agents-op-een-host-zonder-sandbox)).
-- Een repository-checkout koppelen die buiten de eigen opslag van de werkruimte ligt,
-  een koppeling bevestigen die van vóór die regel dateert, en de mappen van de server
-  doorbladeren bij het toevoegen van een repository (zie
-  [Repository's toevoegen](/nl-NL/handleiding/gidsen/repos-toevoegen/)).
-- Elk draaiend agentproces op de server zien en stoppen. Iedereen anders ziet en
-  stopt alleen live agentruns in werkruimtes waar hij lid van is.
-- Een eigen MCP-server toevoegen die een opdracht uitvoert op de machine van de server. Eigen servers van alle anderen worden via een URL bereikt (zie [Eigen servers](/nl-NL/handleiding/gidsen/mcp-server/#eigen-servers)).
-- Een MCP-server van de werkruimte goedkeuren die een opdracht op de machine van
-  de MCP-server uitvoert of het privénetwerk ervan bereikt (zie
-  [Servers van de werkruimte](/nl-NL/handleiding/gidsen/mcp-server/#servers-van-de-werkruimte)).
-- Het e-mailadres van een persoon bevestigen, zodat single sign-on het kan koppelen
-  (zie [Een OpenID Connect-provider verbinden](/nl-NL/handleiding/gidsen/sso-oidc/#hoe-inlogs-bestaande-accounts-koppelen)).
-- Installatiebrede instellingen wijzigen: SSO, inloggegevens van providers, het MCP-endpoint
-  en zijn token, modelbeheer, Connect en back-ups van de hele installatie.
+## Single sign-on (SAML 2.0 en OIDC)
 
-## Het auditlogboek
+Beide protocollen verlopen **via de browser** (de IdP hoeft je server niet te bereiken; alleen SCIM-aanroepen gaan naar binnen) en geven een standaard apparaatreferentie uit:
 
-Elke guardrail-beslissing, **toestaan en weigeren**, wordt toegevoegd aan een per werkruimte bijgehouden, hash-geketend auditlogboek, dat wordt getoond als **Auditlogboek van autorisaties** onder **Instellingen → Werkruimte → Agentmachtigingen**. Elke vermelding legt vast wie handelde, voor wie die persoon handelde, de actie, de beslissing en **de regel die de beslissing nam**, zodat het antwoord geeft op “wat heeft deze agent daadwerkelijk gedaan, en wie heeft dat toegestaan?”, en niet alleen op “wat hebben we geblokkeerd?”.
+- **Verificatie:** SAML controleert de IdP-handtekening, doelgroep, bestemming, geldigheidsperiode en replaybeveiliging (ongevraagde, door de IdP gestarte antwoorden staan standaard uit). OIDC haalt claims rechtstreeks over TLS op bij het tokeneindpunt.
+- **Subject-vastzetting:** de eerste aanmelding zet de onveranderlijke identiteit vast (`issuer` + NameID / `sub`). Latere aanmeldingen met een hergebruikt e-mailadres van een ander subject worden geweigerd. Bestaande accounts komen alleen overeen wanneer *zowel* de IdP als Control Center het e-mailadres verifiëren.
+- **SCIM en groepskoppeling:** koppeling van groep naar rol wordt bij het aanmelden uitgevoerd (SSO kan nooit `owner` toekennen). SCIM-deprovisioning trekt onmiddellijk alle sessies in, verwijdert lidmaatschappen en markeert het account als gedeactiveerd (weigert werkruimte-eigenaren).
 
-De vermeldingen zijn geketend: de hash van elke vermelding dekt die van de vorige, dus het bewerken, verwijderen of herordenen van een rij breekt elke hash daarna. **Keten verifiëren** leidt het geheel opnieuw af en noemt de eerste schakel die niet klopt.
+## Twee manipulatiebestendige auditsporen
 
-Het spoor wordt 180 dagen bewaard. Oudere vermeldingen worden vervangen door een controlepunt dat de hash van de laatst verwijderde vermelding draagt, zodat wat overblijft nog steeds kan worden geverifieerd.
-
-### Het auditlogboek
-
-**Instellingen → Server → Auditlogboek** beantwoordt een andere vraag: wie wat heeft gewijzigd, waar, en hoe het is afgelopen. Het leest twee sporen in één tabel. De eigenaar van de server ziet de eigen handelingen van de server (serverinstellingen, SSO, back-ups en dergelijke), vastgelegd met de namen van hun argumenten maar nooit met hun waarden. Elke beheerder van een werkruimte ziet de activiteit van elke werkruimte die hij beheert. Filter op **Persoon**, **Werkruimte**, **Resultaat** (**Geslaagd**, **Geweigerd**, **Mislukt**) en **Tijd**, of zoek; weigeringen verschijnen als **Geweigerd**. De pagina wordt alleen getoond aan de eigenaar van de server en aan beheerders van werkruimtes.
-
-## Gerelateerde concepten
-
-- [Guardrails](/nl-NL/handleiding/concepten/beveiligingen/): wat een agent mag doen, en de regels achter elke beslissing
-- [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/): wat een agentrun op de machine van de server in toom houdt
-- [Werkruimtes](/nl-NL/handleiding/concepten/werkruimtes/): de grens waarbinnen elke rol en elk recht geldt
+- **Autorisatie-audittrail (** Instellingen → Werkruimte → Agentrechten **):** een hashgeketend logboek van elke beveiligingsbeslissing (toegestaan en geweigerd) met de persoon, actie, beslissing en de bepalende regel. **Keten verifiëren** detecteert elke bewerking of verwijdering; bewaard **180 dagen** met controlepunt-hashes.
+- **Auditlogboek (** Instellingen → Server → Auditlogboek **):** de servereigenaar ziet serverbewerkingen (alleen argumentnamen, geen waarden); werkruimtebeheerders zien de werkruimteactiviteit. Filter op **Persoon**, **Werkruimte**, **Resultaat** en **Tijd**.
 
 ## Gerelateerde gidsen
 
-- [Leden beheren](/nl-NL/handleiding/gidsen/leden-beheren/): rollen en repositorytoegang
-- [Documenten en canvassen schrijven](/nl-NL/handleiding/gidsen/documenten/#een-document-delen): een document delen
-- [Beveiligingen configureren](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)
+- [Leden en werkruimtetoegang](/nl-NL/handleiding/gidsen/leden-beheren/)
+- [Single sign-on (SSO en SCIM)](/nl-NL/handleiding/gidsen/sso-oidc/)
+- [Beveiligingsregels en sandboxbeleid](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)
+
+## Gerelateerde concepten
+
+- [Werkruimtes en multiplayer](/nl-NL/handleiding/concepten/werkruimtes/)
+- [Sandboxes en beveiligingsregels](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/)

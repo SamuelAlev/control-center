@@ -1,26 +1,21 @@
 ---
-title: Ortamları kurma
-description: Her alana ve pull request'e compose, özel bir CLI, denetlenen süreçler veya masaüstü uygulamasıyla kendi çalışan yığınını verin.
+title: Geliştirme ortamları ve yerel portlar
+description: Her alan ve pull request için çalışan bir yığın tanımlayın; terminal portlarını makinenize, tarayıcılara, Android'e veya geliştirme alan adlarına yönlendirin.
 slug: tr-TR/kilavuz/nasil-yapilir/ortamlar
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-**Ortam**, bir alanın çalışan yığınıdır: bir dalın ihtiyaç duyduğu servisler, diğer tüm alanlardan yalıtılmış, kenar çubuğunda görünür ve ajanların erişebileceği biçimde. Pull request'ler de bir tane alır, çünkü bir PR'ın zaten kendi alanı vardır.
+Bir **ortam**, her alana (ve pull request'e) kendi çalışan hizmetlerini, geliştirme sunucularını, görevlerini ya da masaüstü uygulamasını verir. Terminalde başlatılan geçici geliştirme sunucuları için **port yönlendirme**, bunları çakışma olmadan makinenize, kapsüllenmiş tarayıcıya, Android emülatörüne veya LAN'a açar.
 
-Bir çalışma alanı yöneticisi bir kez **tanım** yazar. Üyeler ardından bir alanın veya PR'ın kenar çubuğundaki **Ortam** bölümünde **Başlat** düğmesine basar. Tanımlar çalışma alanının veritabanında durur, bu yüzden bir özellik dalı Control Center'ın ne çalıştırdığını asla değiştirmez; yine de araçlar o dalın kodunu çalıştırır.
+Her tanım alanı ve sınır, [Ortamlar ve rig'ler](/tr-TR/kilavuz/referans/ortamlar/) bölümünde yer alır.
 
-Her alan, bileşen türü ve sınır [ortam tanımı başvurusunda](/tr-TR/kilavuz/referans/ortamlar/) yer alır.
+## Bir ortam tanımı kurma
 
-## Başlamadan önce
+Bir çalışma alanı yöneticisi tanımı bir kez yazar (ana makinede çalışan tanımları sunucu sahibinin kaydetmesi ya da onaylaması gerekir; yöneticiler yalnızca VM'de çalışan tanımları kaydedebilir).
 
-- Ortam tanımı yazmak için çalışma alanı yöneticisi gerekir. Sunucu ana makinesinde bir şey çalıştıran bir tanım (ana makine yerleşimi, bir komut çalıştıran bir kontrol ya da bir `provision` veya `archive` görevi) yalnızca [sunucu sahibi](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) tarafından kaydedilebilir ya da onaylanabilir. Bir yönetici tamamen bir VM içinde çalışan bir tanımı kaydedebilir.
-- Bir ortamı başlatmak, durdurmak veya yeniden başlatmak, alandaki her depoya yazma erişimi gerektirir.
-
-## Tanım oluşturma
-
-1. **Ayarlar → Workspace → Ortamlar** sayfasını açın ya da **Ortam** bölümü olmayan bir alanda **Ortamı kur** seçeneğine tıklayın.
-2. **Yeni tanım** düğmesine, ardından **Boş tanım** veya **Depodan taslak oluştur** seçeneğine tıklayın. Taslak, depoda compose dosyaları, bir `Procfile` ve `package.json` betikleri arar; sonucu siz gözden geçirirsiniz.
-3. Formu doldurun veya **JSON** sekmesini kullanın. Düz bir compose deposu bu kadarını gerektirir:
+1. **Ayarlar → Workspace → Ortamlar** sayfasını açın ya da bir alanın kenar çubuğunda **Ortamı kur** seçeneğine tıklayın.
+2. **Yeni tanım** → **Boş tanım** ya da **Depodan taslak oluştur** seçeneğine tıklayın (compose dosyalarını, `Procfile` dosyasını ve `package.json` betiklerini otomatik tarar).
+3. Formu düzenleyin veya **JSON** sekmesini kullanın. En basit bir compose tanımı şöyle görünür:
 
    ```jsonc
    {
@@ -31,70 +26,51 @@ Her alan, bileşen türü ve sınır [ortam tanımı başvurusunda](/tr-TR/kilav
    }
    ```
 
-   Geri kalan her şeyin varsayılanı vardır: compose dosyası bulunur, tüm servisler çalışır, bağlantı noktaları atanır, HTTP uç noktaları algılanır ve ortam adını daldan alır. Başvuruda bir CLI aracı, bir pnpm monorepo'su ve bir masaüstü uygulaması için [örnekler](/tr-TR/kilavuz/referans/ortamlar/#örnekler) bulunur.
-4. Kaydedin. Düzenleyicinin kabul edemediği bir alan, yoluyla birlikte **Kaydetmeden önce bunları düzeltin** altında listelenir.
-5. **Testi çalıştır** düğmesine tıklayın. Tek kullanımlık bir ortam başlatır, hazır olmasını bekler ve onu yok eder.
+4. **Kaydet** düğmesine, ardından geçici bir kopyayı başlatmak, doğrulamak ve kaldırmak için **Testi çalıştır** düğmesine tıklayın.
 
-Bir tanımı bir depoda tutmak için **Depo dosyası bağla** seçeneğini kullanın, dosyanın her rolünü **Bu dosyadaki roller** altında bir çalışma alanı deposuna bağlayın ve **Bağla ve onayla** düğmesine tıklayın. Control Center dosyayı yalnızca varsayılan daldan okur ve yalnızca onaylanmış sürümü çalıştırır. Daha yeni bir sürüm **Güncelleme var** gösterir ve biri **Bu sürümü onayla** düğmesine tıklayana kadar hiçbir şeyi değiştirmez. **Çalışma alanı geçersiz kılmaları**, bu çalışma alanı için rol bağlamalarını ya da başka herhangi bir alanı değiştirir; dosyanın kendi metni orada salt okunurdur.
+**Tanımları deponuzda tutun:** **Depo dosyası bağla** seçeneğine tıklayın, her rolü **Bu dosyadaki roller** altında bir çalışma alanı deposuna bağlayın ve **Bağla ve onayla** düğmesine tıklayın. Control Center yalnızca varsayılan dalı okur ve biri **Bu sürümü onayla** düğmesine tıklayana kadar yalnızca onaylanmış sürümü çalıştırır.
 
-### Sunucuda çalışan bir tanımı onaylayın
-
-Ana makinede çalışan bir tanım, geçerli sunucu sahibi onu kaydedene ya da onaylayana kadar bekler. O zamana kadar üyeler “Sunucu sahibi bu ortamı henüz onaylamadığından bu sunucuda çalıştırılamaz.” mesajını görür. Sunucu sahibi olarak, satırının altında “Bu sunucuda çalışır. Başlaması için onaylayın.” mesajını ve **Onayla** düğmesini görürsünüz; beklemedeki bir ortamda ise **İncele ve onayla** düğmesi bulunur.
-
-Bu tür bir tanımı kaydetmeye çalışan bir çalışma alanı yöneticisi şu mesajla reddedilir: “Sunucu ana makinesinde çalışan bir ortamı yalnızca sunucu sahibi kaydedebilir ya da onaylayabilir. Çalışma alanı yöneticisi bir rig içinde çalışan bir ortamı kullanabilir.”
+:::note[Ana makine onayı, fork'lar ve VM'ler]
+- **Ana makine çalıştırması:** ana makinede çalışan tanımlar, geçerli **sunucu sahibi** **Onayla** düğmesine tıklayana kadar bekler.
+- **Fork PR'ları:** `compose` + `task` tanımları fork'ları varsayılan olarak bir microVM içinde çalıştırır; diğerleri her başlatmada yönetici onayı gerektirir (`policy.forkPrs` değerini geçersiz kılmak ya da `deny` ile reddetmek için ayarlayabilirsiniz).
+- **VM yerleşimi:** ana makine Docker erişimi olmayan `compose` + `task` yığınları için `"placement": "rig"` (ya da **Yerleşim → In a VM**) ayarlayın (yalnızca genel kayıt defterleri).
+:::
 
 ## Bir ortamı başlatın ve kullanın
 
-1. Bir alanda ya da PR'da kenar çubuğunun **Ortam** bölümünü açın ve **Başlat**'a tıklayın. Tanımın seçenekleri varsa formda onları seçin.
-2. Bileşenlerin ayağa kalkışını izleyin. Sizi bekleyen bir bileşen **İşlem gerekli** yazısını gösterir (aşağıya bakın).
-3. Bir uç noktayı **Sekmede aç**, **URL'yi kopyala** ya da **Browser (VM) içinde aç** ile açın. URL'ler `http://web--fix-login--shop.localhost:7355` gibi görünür ve hosts girişi gerektirmez.
-4. Bir bileşenle satırından çalışın: **Loglar** loglarını bir sekmede açar, **Yeniden başlat** onu yeniden başlatır, **Açık** bir sürecin terminalini açar, **Çalıştır** bir görevi çalıştırır ve **Exec** bir hizmette komut çalıştırır.
-5. İşiniz bittiğinde **Durdur**'a tıklayın ya da ortamı ve verilerini kaldırmak için **Yok et**'e tıklayın. **Diğer ortam işlemleri** ayrıca **Yenile**, **Verileri sıfırla** ve yöneticiler için **Tanımı düzenle** seçeneklerini de içerir.
+Bir alanın ya da PR'ın kenar çubuğunda **Ortam** öğesini açın ve **Başlat** düğmesine tıklayın (alanın depolarına yazma erişimi gerekir).
 
-Boşta kalan bir ortam varsayılan olarak 4 saat sonra durur. Her alan terminali, ortamın bağlantı noktalarını ve URL'lerini `CC_ENV_*` değişkenleri olarak alır.
+- Uç noktalar, **Sekmede aç**, **URL'yi kopyala** ve **Browser (VM) içinde aç** seçenekleriyle otomatik `*.localhost` URL'leri alır (örneğin `http://web--fix-login--shop.localhost:7355`).
+- Bileşen başına işlemler: **Loglar**, **Yeniden başlat**, **Açık** (terminal), **Çalıştır** (görev) ve **Exec**.
+- İş bittiğinde **Durdur** ya da **Yok et** düğmesine tıklayın (**Diğer ortam işlemleri** altında **Yenile**, **Verileri sıfırla** ve **Tanımı düzenle** bulunur). Boşta kalan ortamlar varsayılan olarak 4 saat sonra durur.
+- Terminaller `CC_ENV_*` port/URL değişkenlerini alır. Ajanlar `cc-env` / `environment_*` araçlarını kullanır (ana makinede çalıştırılan komutlar **Ana makinede komut çalıştır** korumalarına tabidir).
+- **Eylem gerekli:** bir araç kurulum yanıtı, oturum açma ya da Docker gerektiriyorsa terminal istemini izleyin ya da **Yeniden dene** düğmesine tıklayın. Ajan başlatmaları hiçbir zaman etkileşimli terminal açmaz.
 
-### “İşlem gerekli” yazdığında
+### Kurulum betikleri ve masaüstü uygulamaları
 
-Araç bozuk değil, bir kişiyi bekliyor:
+- Her worktree ile birlikte kurulum/kaldırma işlemini çalıştırmak için `"when": ["provision"]` ya da `["archive"]` içeren bir `task` ekleyin (bir ortam başlatmasanız bile). Başarısız bir `provision` görevi alan kurulumunu da başarısız yapar.
+- Doğrudan derlenmiş bir masaüstü ikili dosyasına işaret eden bir `app` bileşeni ekleyin (`open -a` değil; macOS'ta **Ekran Kaydı** ve **Erişilebilirlik** izinlerini bir kez verin; Windows'ta desteklenmez). **Aç** ya da **Yeniden derle ve aç** düğmesini kullanın; ajanlar bunu `app_use` ile yönetir.
 
-- **Bunun sunucuda kurulması gerekiyor**: araç bir yanıt bekliyor, örneğin bir `sudo` parolası. Tanım buna izin veriyorsa, **Başlat**'a basan kişi için bir **Ortam kurulumu** terminal sekmesi açılır; oradan yanıtlayın, başlatma kaldığı yerden devam eder. Aksi halde **Terminalde çalıştır**'a tıklayın, komutu çalıştırın, ardından **Yeniden dene**'ye tıklayın.
-- **Oturum açmanız gerekiyor**: araç tarafından gösterilen oturum açma komutunu çalıştırın, ardından **Yeniden dene**'ye tıklayın.
-- **Gereken bir şey kullanılamıyor**: Docker gibi eksik olanı başlatın, ardından **Yeniden dene**'ye tıklayın.
+## Bir terminalden port yönlendirme
 
-Bir ajanın başlattığı bir başlatma hiçbir terminal açmaz; sizi bekler.
+Bir alanın **Terminal (VM)** veya ana makine terminalinde bir geliştirme sunucusu başlattığınızda (`pnpm dev`, `python -m http.server 8000`), terminalin sağ üst köşesindeki fiş simgesinde bir nokta belirir. Alanın kapsamındaki yönlendirmeleri yönetmek için tıklayın (`3000 → 3000`: sol tarafta sanal makine içindeki port, sağ tarafta yerel port).
 
-## Depo kurulum betiklerini çalıştırın
+- **Bu bilgisayar:** **Yerel URL'yi kopyala** düğmesine tıklayın (`http://localhost:<right-hand port>`, yalnızca loopback).
+- **Browser (VM):** aynı konuşmada `localhost:<left-hand port>` (ya da yeniden eşlenen sağdaki port) adresini açın. VM tarayıcısı için asla `--host` ya da LAN IP bağlamayın.
+- **Android emülatörü:** alanın **Android** sekmesini açmak o port için otomatik olarak `adb reverse` çalıştırır (alan değiştirmek paylaşılan emülatörü yeniden hedefler). iOS Simulator, Mac loopback'ini doğrudan paylaşır.
+- **Yerel ağ:** `…` → **Yerel ağda paylaş** seçeneği `<server-ip>:<random port>` adresini açar (**Yalnızca yerel** geri alır).
+- **HTTPS geliştirme alan adı:** `…` → **Tarayıcı etki alanı ayarla (.test)** seçeneği, Browser (VM) içinde benzersiz bir `.test` ya da `.localhost` adını geçerli bir sertifikayla eşler (`https://myapp.test`).
+- **El ile yönlendirmeler ve otomatik yönlendirme:** **Portları otomatik yönlendir** seçeneğini kapatın ya da yeniden başlatmalar arasında sabit bir eşleme tutmak için **Port ekle** düğmesine tıklayın.
 
-Bir deponun her worktree'si için kurulum ve kaldırma işlemlerini, hiç kimsenin bir ortam başlatmadığı alanlarda bile çalıştırmak için `"when": ["provision"]` ya da `["archive"]` içeren bir `task` ekleyin. Yalnızca bu tür görevleri içeren bir tanım bir çapa rolü gerektirmez. Başarısız olan bir `provision` görevi alanın kurulumunu başarısız kılar. Bkz. [worktree görevleri](/tr-TR/kilavuz/referans/ortamlar/#görev-tetikleyicileri).
-
-## Ajanların kullanmasına izin verin
-
-Alandaki ajanlar, `cc-env` ya da `environment_*` araçları üzerinden ortamı kontrol edebilir, başlatabilir ve durdurabilir, logları okuyabilir ve görevleri çalıştırabilir. Yalnızca kendi alanlarının ortamı üzerinde işlem yaparlar ve asla Docker soketini almazlar. Ana makinede çalışan komutlar [korumalar](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/) sayfasındaki **Ana makinede komut çalıştır** altına girer; bu varsayılan olarak önce sorar. Ajanlara bir URL'yi tahmin etmek yerine uç noktaları `environment_status` üzerinden okumalarını söyleyin.
-
-## Fork'lardan gelen pull request'leri çalıştırın
-
-Bir fork'un kodu güvenilir değildir. Varsayılan olarak yalnızca `compose` ve `task` bileşenlerinden oluşan bir tanım, fork'un yığınını istem olmadan bir microVM içinde çalıştırır; diğer tanımlar ise her başlatma için bir yönetici gerektirir. Bunu değiştirmek ya da fork'ları reddetmek için `policy.forkPrs` ayarını yapın; değer `deny` olabilir. [Fork pull request'leri](/tr-TR/kilavuz/referans/ortamlar/#fork-pull-requestleri) bir fork için neyin değiştiğini listeler.
-
-## Yığını bir VM içinde çalıştırın
-
-Yalnızca `compose` ve `task` bileşenlerinden oluşan bir tanımı, ana makine Docker soketi olmadan, her alan için ayrı bir microVM içinde çalıştırmak için `"placement": "rig"` ayarlayın (formda **Placement → In a VM**). Konuklar Apple Silicon üzerinde arm64'tür ve imajlar herkese açık bir kayıt defterinden gelmelidir. Bkz. [Rig yerleşimi](/tr-TR/kilavuz/referans/ortamlar/#rig-yerleşimi).
-
-## Bir masaüstü uygulamasını çalıştırın
-
-1. Derlenmiş ikili dosyası `command` olan bir `app` bileşeni ekleyin. Doğrudan başlatın: `open -a` ile başlatıldığında uygulama, başlatmanın hemen ardından başarısız olarak görünür.
-2. macOS sunucusunda, Control Center'a Sistem Ayarları'ndan bir kez **Ekran Kaydı** ve **Erişilebilirlik** izni verin. Sunucu bir grafik oturumu gerektirir; masaüstü uygulamaları Windows'ta çalışmaz.
-3. Uygulamanın satırındaki **Aç**'a tıklayın. **Yeniden derle ve aç**, uygulamanın `prepare` görevini ve uygulamayı yeniden çalıştırır.
-
-Ajanlar uygulamanın pencerelerini `app_use` ile yönetir; bu yalnızca bu ortamın süreçlerine erişir. Ajan başlatmaları varsayılan olarak önce sorar ve bir kişi kontrolü eline aldığında ajan girdisi durur.
+Yönlendirmeleri değiştirmek için alanın depolarında yazma erişimi gerekir; yalnızca okuma yetkisi olan üyeler yine de bunları görüntüleyebilir.
 
 ## İlgili kılavuzlar
 
-- [Alanları kullanma](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
-- [Bir terminalden port yönlendirme](/tr-TR/kilavuz/nasil-yapilir/port-yonlendirme/)
-- [Bir ajana test için makine verme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/)
-- [Korumaları yapılandırma](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)
+- [Atılabilir makinelerde (rig'ler) test etme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/)
+- [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
+- [Korumalar ve sandbox politikaları](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)
 
 ## İlgili kavramlar
 
-- [Yetkilendirme](/tr-TR/kilavuz/kavramlar/yetkilendirme/): kimlerin kaydedebileceği, onaylayabileceği ve başlatabileceği
-- [Rig'ler ve kapsüller](/tr-TR/kilavuz/kavramlar/rigler/)
+- [Rig'ler (atılabilir makineler)](/tr-TR/kilavuz/kavramlar/rigler/)
+- [Ortamlar ve rig'ler başvurusu](/tr-TR/kilavuz/referans/ortamlar/)

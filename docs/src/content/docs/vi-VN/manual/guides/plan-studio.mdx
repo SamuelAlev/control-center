@@ -1,83 +1,59 @@
 ---
-title: Làm việc trong Plan Studio
-description: Xem xét, chỉnh sửa, ước tính, diff và phê duyệt một kế hoạch trong trình soạn thảo Plan Studio và chạy playbook có tham số.
+title: Chế độ kế hoạch và Plan Studio
+description: Để một agent đề xuất kế hoạch có cấu trúc hoặc điều phối toàn đội, xem chi phí và rủi ro trong Plan Studio, rồi phê duyệt một lần để chạy.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Để hiểu điều phối và tài liệu kế hoạch là gì, xem [Điều phối](/vi-VN/so-tay/khai-niem/dieu-phoi/) và [Dùng chế độ kế hoạch](/vi-VN/so-tay/huong-dan-thuc-hanh/che-do-ke-hoach/).
+Khi một tác vụ quá lớn hoặc rủi ro để bắt tay vào chỉnh sửa ngay, hãy yêu cầu kế hoạch trước. Control Center có hai quy trình lập kế hoạch, cả hai đều được xem xét trong **Studio kế hoạch**:
 
-## Mở một kế hoạch
+- **Chế độ kế hoạch (`/plan`):** một agent nghiên cứu ở chế độ chỉ đọc và gửi một kế hoạch từng bước, được thực thi trong cùng cuộc hội thoại sau khi được phê duyệt.
+- **Điều phối (chế độ `Orchestrate`):** một bộ điều phối (thường là agent CEO của bạn) chia một mục tiêu lớn thành các vai trò, phiếu con, nghiên cứu hoặc thảo luận tùy chọn, và tổng hợp. Phê duyệt sẽ chuyển nó thành một pipeline có thể chạy.
 
-Một kế hoạch thuộc về cuộc hội thoại đã tạo ra nó: nhấn **Mở** trên hàng của kế hoạch trong cuộc hội thoại, và Plan Studio sẽ mở ra dưới dạng một tab trình soạn thảo bên cạnh nó.
+## Chế độ kế hoạch (`/plan`)
 
-Để xem mọi kế hoạch, chọn **Kế hoạch** trong bảng lệnh (⌘K).
+Chuyển cuộc hội thoại sang chế độ **Kế hoạch** qua danh sách chế độ (góc dưới bên trái ô soạn thảo), `Shift+Tab`, hoặc `/plan <request>`.
 
-Một **tài liệu kế hoạch** mở ở chế độ chỉ đọc, với các câu hỏi làm rõ mà agent đã hỏi và các câu trả lời nó nhận được hiển thị phía trên đồ thị; bạn xem xét, ước lượng rồi phê duyệt hoặc từ chối nó, và một tài liệu đã được phê duyệt sẽ hiển thị trạng thái trực tiếp của từng bước.
+1. Agent đọc các tệp và hỏi các câu hỏi làm rõ mà không chỉnh sửa gì.
+2. Agent gửi một thẻ kế hoạch có cấu trúc trong trò chuyện (lần chạy kết thúc mà không có `submit_plan` sẽ đăng một cảnh báo hiển thị; hãy đọc cảnh báo đó, không chỉ nhãn *hoàn tất*).
+3. Nhấn **Mở** để xem trong Plan Studio (tự động mở nếu kế hoạch đến trong vòng 30 giây khi bạn đang theo dõi).
+4. **Chỉnh sửa:** trả lời trong trò chuyện khi kế hoạch đang chờ phê duyệt để yêu cầu thay đổi.
+5. **Phê duyệt:** nhấn **Phê duyệt và chạy** (trong trò chuyện) hoặc **Phê duyệt kế hoạch** (trong Plan Studio). Cuộc hội thoại chuyển lại sang chế độ **Agent** và chạy từng bước ngay trong luồng.
 
-## Chỉnh sửa DAG
+## Chạy một điều phối
 
-Có thể chỉnh sửa một **điều phối** khi nó đang được đề xuất. Canvas được điều khiển hoàn toàn bằng bàn phím:
+1. Mở hoặc tạo một space có **phiếu neo** và chuyển chế độ cuộc hội thoại sang **Điều phối** (tùy chọn).
+2. `@`-mention bộ điều phối của bạn (ví dụ `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Nhấn **Mở** trên thẻ đề xuất để xem xét, chỉnh sửa và ước tính trong Plan Studio.
+4. Nhấn **Phê duyệt kế hoạch** (cần quyền ghi vào các kho của space). Việc phê duyệt tuyển thêm các vai trò mới, tạo một nhóm và dự án, và khởi chạy một pipeline xác định hoạt động thay mặt bạn.
+5. Theo dõi tiến độ trên phiếu neo, hàng kế hoạch của space, hoặc trang lần chạy **Pipelines**. Nếu chi tiêu chạm ngân sách của kế hoạch, kế hoạch sẽ tạm dừng cho đến khi bạn nhấn **Tăng giới hạn**. Dừng sớm bằng **Hủy điều phối** / **Hủy lần chạy**.
 
-1. Nhấn **n** để thêm một bước. Bước đó xuất hiện ở trạng thái được chọn với tên "Bước mới"; hãy đổi tên nó trong trình kiểm tra ở bên phải.
-2. Nhấn **e** trên bước phải chạy trước, rồi nhấp vào bước phụ thuộc (hoặc chọn nó và nhấn **Enter**) để nối một phụ thuộc.
-3. Nhấn **x** để cắt phụ thuộc mới nhất của bước đang chọn, hoặc bật/tắt các phụ thuộc chính xác trong trình chỉnh sửa phụ thuộc của trình kiểm tra.
-4. Nhấn **Xóa** để xóa bước đang chọn.
+## Làm việc trong Plan Studio
 
-Trong trình kiểm tra, bạn cũng có thể chỉnh sửa mô tả, vai trò và lược đồ đầu ra của bước. Các chỉnh sửa được lưu thành một bản sửa đổi mới sau một khoảng dừng ngắn; một lỗi xác thực (hiển thị trên thanh phê duyệt) sẽ chặn việc lưu cho tới khi bạn sửa xong.
+Mở bất kỳ kế hoạch nào từ thẻ trong cuộc hội thoại hoặc nhấn `Cmd/Ctrl+K` → **Kế hoạch**. Tài liệu kế hoạch (từ `/plan`) mở ở chế độ chỉ đọc; các đề xuất **điều phối** có thể được chỉnh sửa khi đang được đề xuất:
 
-Các bước nghiên cứu, thảo luận và tổng hợp chỉ đọc, và cũng vậy với bất kỳ bước nào mà công việc của nó đã chạy xong.
+- **Chỉnh sửa đồ thị (bàn phím):** `n` thêm một bước, `e` nối một phụ thuộc (rồi nhấp vào đích hoặc nhấn `Enter`), `x` cắt phụ thuộc mới nhất, và `Delete` xóa bước đã chọn. Chỉnh sửa mô tả, vai trò và lược đồ đầu ra trong bảng thuộc tính bên phải (các bước nghiên cứu, thảo luận, tổng hợp và bước đã chạy đều chỉ đọc).
+- **Ước tính chi phí, thời gian và rủi ro:** nhấp **Ước tính** trong thanh phê duyệt để xem khoảng chi phí và thời lượng theo từng bước cùng phạm vi ảnh hưởng (*"Chưa có lịch sử"* nghĩa là chưa rõ, không phải là rẻ).
+- **So sánh và quay lại phiên bản:** mở **Phiên bản** ở bên trái để so sánh các bản sửa đổi hoặc quay lại một kế hoạch đề xuất.
+- **Phê duyệt hoặc tiếp tục:** **Phê duyệt kế hoạch**, **Từ chối**, **Tiếp tục nút** (với bước đang tạm dừng), hoặc **Hủy lần chạy**. Trên **điện thoại**, bạn có thể phê duyệt từng bước (**Phê duyệt các bước đã chọn và chạy**) và mở rộng sau (**Phê duyệt thêm bước**).
 
-Nếu bộ điều phối đã sửa đổi kế hoạch trong lúc bạn đang chỉnh sửa, lần lưu của bạn sẽ bị từ chối với thông báo "Kế hoạch đã được cập nhật". Hãy mở lại bản sửa đổi hiện tại và làm lại chỉnh sửa của bạn.
+## Chạy một kịch bản
 
-## Đọc các ước tính về chi phí, thời gian và rủi ro
+Một **kịch bản** là một mẫu kế hoạch đã lưu với các chỗ giữ `{{param}}`:
 
-Nhấn **Ước tính** trên thanh phê duyệt.
+1. Trong mục **Playbook** của trung tâm kế hoạch (hoặc `Cmd/Ctrl+K`), nhấp **Chạy** trên một kịch bản.
+2. Điền các tham số của nó, chọn một **Phiếu neo**, rồi nhấp **Đề xuất kế hoạch**.
 
-- Mỗi bước nhận một huy hiệu với khoảng chi phí và số lần chạy trước đó đằng sau nó, hoặc "Chưa có lịch sử" khi vai trò của bước chưa từng chạy. Chọn một bước để xem khoảng thời lượng và phạm vi ảnh hưởng (các tệp và ký hiệu mà nó chạm tới), hoặc "chưa rõ" khi bước không nêu tệp hay ký hiệu nào.
-
-Coi "Chưa có lịch sử" là "không ai biết", không phải "rẻ". Ngân sách cũng giữ lần chạy khi nó đang thực thi; xem [Điều phối](/vi-VN/so-tay/khai-niem/dieu-phoi/#ngân-sách-giữ-lần-chạy).
-
-## So sánh một bản sửa đổi với đề xuất trước đó
-
-Mọi chỉnh sửa và mọi bản sửa đổi do bộ điều phối thực hiện đều được thêm vào bảng **Phiên bản** ở bên trái của một kế hoạch điều phối.
-
-1. Nhấp vào một bản sửa đổi để so sánh nó với đề xuất hiện tại.
-2. Nếu kế hoạch vẫn đang được đề xuất, nhấp vào biểu tượng tua lại trên một bản sửa đổi để quay về bản đó.
-
-## Phê duyệt, từ chối hoặc mở rộng một kế hoạch
-
-**Phê duyệt kế hoạch** trong thanh phê duyệt sẽ phê duyệt mọi bước; **Từ chối** sẽ loại bỏ kế hoạch. Phê duyệt, lưu một bản sửa đổi, **Phê duyệt mục đã chọn** và **Tiếp tục nút** đều cần quyền ghi vào các kho mã của không gian.
-
-Khi một điều phối đang thực thi, thanh này thay đổi:
-
-- Nếu một bước dừng lại để hỏi giữa chừng, hãy chọn nó và nhấn **Tiếp tục nút**
-  để tiếp tục.
-- Nhấn **Hủy lần chạy** để dừng toàn bộ điều phối.
-
-**Tiếp tục nút** và **Phê duyệt mục đã chọn** thuộc về người mà lần chạy hành động thay (quản trị viên không gian làm việc khi nó không hành động thay ai). Một tài liệu kế hoạch đang thực thi chỉ cung cấp **Hủy lần chạy**.
-
-Trên điện thoại, **Kế hoạch** liệt kê các tài liệu kế hoạch của không gian làm việc. Tại đó bạn có thể phê duyệt cả một kế hoạch hoặc chỉ các bước bạn chọn (**Phê duyệt mục đã chọn và chạy**), và phê duyệt thêm các bước sau (**Phê duyệt các bước bổ sung**).
-
-## Chạy một playbook với tham số
-
-Một playbook là một mẫu kế hoạch đã lưu với các chỗ giữ `{{param}}` trong mục tiêu, tiêu đề bước, mô tả và prompt của nó.
-
-1. Trong mục **Playbook** của trung tâm, nhấn **Chạy** trên playbook (hoặc chọn playbook trong bảng lệnh ⌘K).
-2. Điền các tham số.
-3. Chọn **Phiếu neo** mà kế hoạch được đề xuất dựa trên đó, rồi nhấn **Đề xuất kế hoạch**.
-
-Chạy một playbook chỉ **đề xuất** một kế hoạch: kế hoạch mở trong Plan Studio ở trạng thái đề xuất và không có gì chạy cho tới khi bạn phê duyệt nó.
-
-Agent tạo và chạy playbook bằng các công cụ `create_playbook` và `run_playbook`; xem [tham chiếu công cụ MCP](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/).
+Chạy một playbook chỉ đề xuất một kế hoạch — không có gì chạy cho tới khi bạn phê duyệt nó.
 
 ## Hướng dẫn liên quan
 
-- [Dùng chế độ kế hoạch](/vi-VN/so-tay/huong-dan-thuc-hanh/che-do-ke-hoach/): cách một agent tạo ra một tài liệu kế hoạch bằng `submit_plan`
-- [Chạy một điều phối](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-dieu-phoi/): vòng đời phê duyệt một lần nhìn từ phía cuộc hội thoại
-- [Tạo quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/): khi bạn cần logic mà một playbook không thể diễn đạt
-- [Theo dõi lần chạy quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-doi-quy-trinh/): góc nhìn của engine về một kế hoạch đã được phê duyệt
+- [Space và hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
+- [Pipeline và trình kích hoạt](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
+- [Mục tiêu chạy dài hạn](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)
+- [Phiếu và dự án](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/)
 
 ## Khái niệm liên quan
 
-- [Điều phối](/vi-VN/so-tay/khai-niem/dieu-phoi/)
+- [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/)
+- [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)

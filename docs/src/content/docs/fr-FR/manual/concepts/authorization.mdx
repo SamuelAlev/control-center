@@ -1,107 +1,58 @@
 ---
-title: Autorisation — qui peut faire quoi, et comment vous le prouvez
-description: Les rôles, les autorisations de dépôt et le partage au cas par cas qui sous-tendent les décisions d’accès de Control Center, la place du propriétaire du serveur au-dessus d’eux, et les journaux d’audit où chaque décision est consignée.
+title: Permissions, rôles et SSO
+description: Comment les rôles d’espace de travail, les droits sur les dépôts, le partage d’objets, la frontière du propriétaire du serveur, l’épinglage des sujets SSO et les pistes d’audit fonctionnent ensemble.
 slug: fr-FR/manuel/concepts/autorisation
-sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
+sourceHash: 208d76b6c94b60584a7b746a57340991686c391e
 ---
 
-Control Center répond à deux questions d’autorisation, et elles sont réellement
-différentes. **« Cette personne peut-elle appeler cette opération ? »** porte
-sur les humains, les rôles et les dépôts. **« Cet agent peut-il provoquer cet
-effet ? »** porte sur les actions, les arguments et le rayon d’impact — cette
-question-là relève des [Garde-fous](/fr-FR/manuel/concepts/garde-fous/).
+Control Center distingue deux questions : **« Cette personne peut-elle faire ceci ? »** (cette page) et **« Cet agent peut-il provoquer cet effet ? »** ([Bac à sable et garde-fous](/fr-FR/manuel/concepts/bac-a-sable-et-securite/)). Chaque contrôle s’exécute sur le serveur ; les clients se contentent de masquer les boutons indisponibles.
 
-Cette page traite la première question, ainsi que la trace que l’une et l’autre laissent derrière elles. Chaque décision est prise sur le serveur ; un client se contente de masquer les commandes qui seraient refusées.
+## Rôles d’espace de travail et rôles personnalisés
 
-## Rôles
-
-Cinq rôles intégrés, **propriétaire, admin, membre, lecteur, invité**, définissent ce qu’une personne peut faire dans un espace de travail (voir [Gérer les membres](/fr-FR/manuel/guides/gerer-membres/#modifier-un-rôle-ou-laccès-aux-dépôts)). La propriété est un siège unique par espace de travail, transmis explicitement via **Transférer la propriété** ; le déprovisionnement par authentification unique (SSO) refuse tout propriétaire d’espace de travail, transférez donc d’abord.
-
-**Les rôles personnalisés sont soustractifs.** Un rôle personnalisé nomme un préréglage de base (`admin`, `member`, `viewer` ou `guest` — jamais `owner`) et un ensemble de permissions RETIRÉES de celui-ci — « admin, mais sans la gestion des membres ». Il ne peut jamais accorder davantage que sa base. L’application ne propose pas encore d’éditeur de rôles personnalisés : un rôle se crée par l’opération `roles.upsert` du serveur, puis la liste des membres peut lui attribuer ce rôle.
-
-Sous les rôles se trouvent les **attributions par dépôt** (`none` / `read` /
-`review` / `write`, voir [Changer du code exige l’autorisation d’écriture](#changer-du-code-exige-lautorisation-décriture)) : l’appartenance à un espace de travail ne confère jamais
-silencieusement plus de droits que la forge. Toutes les surfaces qui exposent du
-code les vérifient — y compris celles qui atteignent le code par la bande, comme
-un terminal ou une session d’éditeur ouverte sur l’arbre de travail d’un espace.
+Cinq rôles intégrés régissent chaque espace de travail : **propriétaire** (un seul siège, transfert explicite), **admin**, **un membre**, **lecteur** et **invité**. Les rôles personnalisés (créés via `roles.upsert`) sont **soustractifs** : ils partent d’un préréglage de base (`admin`, `member`, `viewer` ou `guest`) et retirent des permissions, sans jamais en ajouter.
 
 ## Le code suit la forge
 
-Une autorisation ne suffit pas à ouvrir le code d’un dépôt. Pour voir ses fichiers, ses diff ou ses résultats de recherche, ou pour ouvrir un terminal dessus, un membre a besoin de l’autorisation Control Center **et** sa propre connexion à la forge doit pouvoir lire le dépôt. Les administrateurs d’espace de travail ne sont pas exemptés. Le propriétaire du serveur l’est, puisque la copie de travail se trouve sur sa machine. Un dépôt sans distant de forge n’exige que l’autorisation.
+L’appartenance seule n’expose jamais le code :
 
-- Lorsqu’un administrateur accorde un dépôt à une personne dont le compte de forge ne peut pas le lire, l’autorisation est enregistrée et l’administrateur voit un avertissement.
-- Lorsque la forge est injoignable pour la vérification, la réponse est non, jamais une supposition. La personne voit « Impossible de confirmer votre accès à GitHub. Réessayez. » (avec le nom de sa forge) et réessaie plus tard.
-- Les demandes de tirage et tout ce qui en découle suivent la même règle.
+- **Accès en lecture** exige un droit sur le dépôt Control Center (`read` / `review` / `write`) **et** un accès en lecture via la propre connexion du membre auprès de la forge (administrateurs compris ; seul le propriétaire du serveur est exempté). Si la forge est injoignable, l’accès est refusé par défaut.
+- **Revue** ajoute les approbations et les revues de PR ; **Écrire** ajoute la modification de fichiers, la synchronisation des têtes de PR, les commits, les push, les piles et le pilotage des exécutions d’agents qui modifient l’état.
+- **Les espaces suivent leurs dépôts :** un espace (ainsi que ses messages, journaux, résultats de recherche, notifications et rigs) n’est visible que des membres pouvant lire chacun des dépôts qui lui sont rattachés. Un espace sans dépôt est ouvert à tout l’espace de travail.
 
-### Changer du code exige l’autorisation d’écriture
+## Partage au niveau des objets
 
-Une attribution de dépôt a trois niveaux, et chacun inclut le précédent :
-
-- **read** : voir les fichiers, les diff et les résultats de recherche du dépôt, à condition que votre propre connexion à la forge puisse aussi le lire.
-- **review** : read, plus l’approbation, la demande de modifications et les autres actions de revue sur ses demandes de tirage.
-- **write** : review, plus modifier le code et lancer les exécutions d’agents qui écrivent dans le dépôt. Modifier le code couvre l’enregistrement ou l’annulation de fichiers dans l’éditeur, la synchronisation d’un worktree sur la tête de la demande de tirage, la validation et le push, la publication d’une branche, et les actions sur les piles qui créent, extraient ou publient une partie.
-
-Chaque push effectué pour une personne, par elle-même ou par une exécution d’agent qu’elle a demandée, vérifie son autorisation d’écriture sur ce dépôt au moment du push, sur GitHub, GitLab et Bitbucket sans distinction. La publication d’une pile vérifie chaque dépôt de la pile avant de pousser l’un d’eux.
-
-Un refus nomme l’autorisation manquante. Sans accès en lecture, l’application affiche « Vous n'avez pas accès en lecture à ce dépôt. Un administrateur de l'espace de travail peut vous l'accorder. » Avec la lecture mais sans l’écriture, elle affiche « Vous pouvez lire ce dépôt, mais pas le modifier. Un administrateur de l'espace de travail peut accorder l'accès en écriture. »
-
-### Les espaces suivent leurs dépôts
-
-Ce que les agents ont écrit sur le code suit le code. Le contenu d’un espace (ses messages, ses transcriptions et sorties d’outils, ses résultats de recherche, ses journaux d’exécution, ses tâches, son activité et ses notifications) porte le code des dépôts sur lesquels il travaille. Un espace ne s’ouvre donc que pour un membre qui détient une autorisation de lecture sur chaque dépôt que l’espace utilise, et dont la propre connexion à la forge peut lire chacun de ces dépôts. Ce sont les dépôts sélectionnés pour lui, ou tous les dépôts de l’espace de travail lorsqu’aucune sélection n’est enregistrée. Un espace créé sans dépôt est ouvert à tous les membres.
-
-Un espace qu’une personne ne peut pas ouvrir n’est listé pour elle nulle part, y compris dans la recherche, les journaux d’exécution, les tâches, l’activité et les notifications. Les administrateurs d’espace de travail détiennent toutes les autorisations mais ne sont pas exemptés de la moitié forge. Le propriétaire du serveur, lui, l’est.
-
-Pour une conversation que tout le monde doit pouvoir lire, créez l’espace sans dépôt, ou seulement avec des dépôts que tout le monde peut lire.
-
-## Partager des documents, des dossiers et des espaces
-
-Certaines choses se partagent une à une, avec un rôle sur cet objet seul :
-
-- Les **Documents** sont privés pour leur créateur jusqu’au partage. **Lecteur** lit, **Éditeur** modifie aussi, **Responsable** partage et supprime aussi. Un document peut être partagé avec des personnes, des agents, des équipes ou tous les membres de l’espace de travail.
-- Les **dossiers de la barre latérale** sont privés pour leur créateur jusqu’à leur partage avec des personnes ou tout l’espace de travail, avec les mêmes trois rôles. Le rôle d’un dossier se transmet aux espaces classés dedans (voir [Partager un dossier](/fr-FR/manuel/guides/espaces/#partager-un-dossier)).
-- Un **espace privé** n’est ouvert qu’aux personnes qui y sont placées. Son propriétaire y ajoute d’autres personnes et le supprime. Un admin d’espace de travail peut le transmettre ou le supprimer, mais ne peut pas le lire.
-
-Le partage ne remplace jamais la partie dépôts : un espace contenant des dépôts a toujours besoin de la concession de lecteur et de la lecture forge sur chacun d’eux. Lorsqu’un membre est retiré, l’admin désigne qui reprend les documents dont il était seul propriétaire.
+- **Documents et dossiers de la barre latérale :** privés jusqu’à être partagés en tant que **Lecteur**, **Éditeur** ou **Responsable** (les rôles de dossier s’appliquent en cascade aux espaces classés, sans toutefois contourner l’accès aux dépôts).
+- **Espaces privés :** ouverts uniquement aux membres inscrits. Les administrateurs de l’espace de travail peuvent les réassigner ou les supprimer, mais jamais les lire.
 
 ## Le propriétaire du serveur
 
-La personne qui a installé le serveur en est le **propriétaire**. Le serveur l’enregistre une seule fois, au premier démarrage, et rien de ce qui arrive par le réseau ne modifie cela. Un administrateur d’espace de travail ou un propriétaire d’espace de travail n’est pas le propriétaire du serveur. Chacun peut recevoir un espace de travail, mais la machine du serveur n’a qu’un seul propriétaire.
+Le **propriétaire du serveur** est enregistré une fois au premier démarrage et représente le contrôle de la machine hôte. Un administrateur ou un propriétaire d’espace de travail n’est *pas* le propriétaire du serveur. Seul le propriétaire du serveur peut :
 
-**Rien ne s’exécute sur la machine du serveur hors d’un bac à sable, sauf si le propriétaire du serveur l’a lancé ou a approuvé ce type d’exécution sur l’hôte.** Concrètement, seul le propriétaire du serveur peut effectuer les actions suivantes.
+- Créer des espaces de travail, exécuter des shells sur l’hôte, ouvrir l’éditeur de code intégré ou natif, ou parcourir des dossiers en dehors du stockage des espaces de travail.
+- Enregistrer ou approuver des environnements d’exécution sur l’hôte, ou exécuter des agents sur un serveur sans bac à sable (`--sandbox off`).
+- Ajouter des serveurs MCP personnels basés sur une commande, ou approuver les serveurs MCP d’espace de travail basés sur une commande ou sur le réseau privé.
+- Confirmer les adresses e-mail pour la correspondance SSO, gérer à l’échelle de l’installation le SSO, les fournisseurs, le jeton MCP, Connect et les sauvegardes complètes de l’installation, et voir et arrêter tous les processus d’agents en cours d’exécution.
 
-- Créer un espace de travail. Les autres voient un écran leur demandant de faire créer un espace par le propriétaire ou de se faire inviter par un administrateur d’espace de travail.
-- Ouvrir le shell de l’hôte dans le terminal hébergé sur le serveur. Les autres obtiennent un terminal en bac à sable, avec les limites d’un agent, dans les dossiers propres à l’espace de travail.
-- Ouvrir l’éditeur de code intégré. Il s’exécute sous l’utilisateur propre au serveur, avec son terminal, ses tâches et ses extensions.
-- Ouvrir une demande de tirage ou l’arbre de travail d’une conversation dans un éditeur natif. L’éditeur démarre sur l’écran du serveur, sous l’utilisateur du serveur.
-- Enregistrer ou approuver une définition d’[environnement](/fr-FR/manuel/reference/environnements/#qui-peut-enregistrer-une-définition) qui exécute quoi que ce soit sur l’hôte : placement sur l’hôte, vérification qui lance une commande, ou tâche de provisionnement ou d’archivage.
-- Exécuter des agents sur un serveur dont la machine n’a pas de bac à sable. Les exécutions des autres y sont refusées, sauf si le propriétaire a lancé le serveur avec `--sandbox off`, ce qui exécute les agents de chaque membre sans confinement (voir [Agents sur un hôte sans bac à sable](/fr-FR/manuel/concepts/bac-a-sable-et-securite/#agents-sur-un-hôte-sans-bac-à-sable)).
-- Relier une copie de dépôt située hors du stockage propre à l’espace de travail, confirmer une copie reliée avant cette règle, et parcourir les dossiers du serveur lors de l’ajout d’un dépôt (voir [Ajouter des dépôts](/fr-FR/manuel/guides/ajouter-des-depots/)).
-- Voir et arrêter chaque processus d’agent en cours sur le serveur. Les autres voient et arrêtent seulement les exécutions d’agents en direct dans les espaces de travail auxquels ils appartiennent.
-- Ajouter un serveur MCP propre qui exécute une commande sur la machine du serveur. Les serveurs propres des autres sont joints par URL (voir [Vos propres serveurs](/fr-FR/manuel/guides/serveur-mcp/#vos-propres-serveurs)).
-- Approuver un serveur MCP de l’espace de travail qui exécute une commande sur la machine du serveur ou qui atteint son réseau privé (voir [Serveurs d’espace de travail](/fr-FR/manuel/guides/serveur-mcp/#serveurs-despace-de-travail)).
-- Confirmer l’adresse e-mail d’une personne, pour que l’authentification unique puisse la reconnaître (voir [Connecter un fournisseur OpenID Connect](/fr-FR/manuel/guides/sso-oidc/#comment-les-connexions-correspondent-aux-comptes-existants)).
-- Modifier les réglages à l’échelle de l’installation, comme SSO, les identifiants des fournisseurs, le point de terminaison MCP et son jeton, la gestion des modèles, Connect et les sauvegardes complètes de l’installation.
+## Authentification unique (SAML 2.0 et OIDC)
 
-## Le journal d’audit
+Les deux protocoles fonctionnent **via le navigateur** (le fournisseur d’identité n’a pas besoin d’atteindre votre serveur ; seuls les appels SCIM entrent) et délivrent un identifiant d’appareil standard :
 
-Chaque décision des garde-fous, **autorisée ou refusée**, est ajoutée à un journal d’audit par espace de travail, chaîné par hachage, affiché sous **Journal d'audit des autorisations** dans **Paramètres → Espace de travail → Autorisations des agents**. Chaque entrée consigne qui a agi, la personne pour laquelle il agissait, l’action, la décision et **la règle qui a décidé**, de sorte qu’elle répond à « qu’a réellement fait cet agent, et qui l’a autorisé ? », et pas seulement à « qu’avons-nous bloqué ? ».
+- **Vérification :** SAML valide la signature de l’IdP, l’audience, la destination, la fenêtre de validité et la protection contre le rejeu (les réponses non sollicitées initiées par l’IdP sont désactivées par défaut). OIDC récupère les revendications directement auprès du point de terminaison de jetons, en TLS.
+- **Épinglage du sujet :** la première connexion épingle l’identité immuable (`issuer` + NameID / `sub`). Les connexions ultérieures avec une adresse e-mail recyclée depuis un autre sujet sont refusées. Les comptes existants ne correspondent que si *à la fois* l’IdP et Control Center vérifient l’adresse e-mail.
+- **SCIM et correspondance des groupes :** la correspondance groupe-rôle s’exécute à la connexion (le SSO ne peut jamais accorder `owner`). La désactivation SCIM révoque immédiatement toutes les sessions, retire les appartenances et marque le compte comme désactivé (refuse les propriétaires d’espace de travail).
 
-Les entrées sont chaînées : le hachage de chacune couvre celui de la précédente, si bien que modifier, supprimer ou réordonner une ligne rompt tous les hachages qui suivent. **Vérifier la chaîne** recalcule la chaîne entière et nomme le premier maillon qui ne tient pas.
+## Deux pistes d’audit inviolables
 
-Le journal est conservé 180 jours. Les entrées plus anciennes sont remplacées par un point de contrôle qui porte le hachage de la dernière entrée retirée, de sorte que ce qui reste se vérifie encore.
-
-### Le journal d’audit
-
-**Paramètres → Serveur → Journal d’audit** répond à une autre question : qui a modifié quoi, où, et comment cela s’est terminé. Il lit deux pistes dans un seul tableau. Le propriétaire du serveur voit les opérations propres au serveur (réglages du serveur, SSO, sauvegardes et autres), consignées avec les noms de leurs arguments mais jamais leurs valeurs. Chaque admin d’espace de travail voit l’activité de chaque espace de travail qu’il administre. Filtrez par **Acteur**, **Espace de travail**, **Résultat** (**Réussi**, **Refusé**, **Failed**) et **Heure**, ou effectuez une recherche ; les refus apparaissent comme **Refusé**. La page n’est affichée qu’au propriétaire du serveur et aux admins d’espace de travail.
-
-## Concepts connexes
-
-- [Garde-fous](/fr-FR/manuel/concepts/garde-fous/) : ce qu’un agent peut faire, et les règles derrière chaque décision
-- [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/) : ce qui contient une exécution d’agent sur la machine du serveur
-- [Espaces de travail](/fr-FR/manuel/concepts/espaces-de-travail/) : la frontière dans laquelle vit chaque rôle et chaque concession
+- **Piste d’audit d’autorisation (** Paramètres → Espace de travail → Permissions des agents **):** journal à chaînage de hachage de chaque décision des garde-fous (autorisation et refus), indiquant l’acteur, l’action, la décision et la règle décisive. **Vérifier la chaîne** détecte toute modification ou suppression ; il est conservé **180 jours** avec des empreintes de points de contrôle.
+- **Journal d’audit (** Paramètres → Serveur → Journal d’audit **):** le propriétaire du serveur voit les opérations du serveur (noms des arguments seulement, sans valeurs) ; les administrateurs d’espace de travail voient l’activité de l’espace. Filtrer par **Acteur**, **Espace de travail**, **Résultat** et **Heure**.
 
 ## Guides pratiques
 
-- [Gérer les membres](/fr-FR/manuel/guides/gerer-membres/) : rôles et accès aux dépôts
-- [Rédiger des documents et des canevas](/fr-FR/manuel/guides/documents/#partager-un-document) : partager un document
-- [Configurer les garde-fous](/fr-FR/manuel/guides/configurer-garde-fous/)
+- [Membres et accès à l’espace de travail](/fr-FR/manuel/guides/gerer-membres/)
+- [Authentification unique (SSO et SCIM)](/fr-FR/manuel/guides/sso-oidc/)
+- [Politiques de garde-fous et de bac à sable](/fr-FR/manuel/guides/configurer-garde-fous/)
+
+## Concepts connexes
+
+- [Espaces de travail et multijoueur](/fr-FR/manuel/concepts/espaces-de-travail/)
+- [Bac à sable et garde-fous](/fr-FR/manuel/concepts/bac-a-sable-et-securite/)

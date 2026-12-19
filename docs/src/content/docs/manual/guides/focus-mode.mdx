@@ -1,119 +1,40 @@
 ---
-title: Use focus mode and soundscapes
-description: Run a timed focus session with a floating countdown pill and suppressed notifications, and shape the adaptive soundscape that plays under it.
-dateModified: 2026-08-17
+title: Personalize the app
+description: Customize themes, fonts, editor colors, focus mode, ambient soundscapes, and menu bar or startup behavior.
 ---
 
-A focus session is a timed block during which Control Center suppresses
-non-urgent notifications and floats a countdown pill over your other windows. A
-soundscape is an endless ambient track your server synthesizes live from the
-mood you pick, the weather where you are and the time of day. By default it
-starts with a focus session.
+Personal preferences live under **Settings → You**. Appearance settings sync across devices (except diff line wrapping and font files added from disk); Desktop app settings stay per device.
 
-:::note[Desktop only]
-The floating pill and the soundscape's mini player are desktop windows, and the
-web app shows no system notifications, so a focus session there has nothing to
-show or suppress. The soundscape plays in the web app too.
-:::
+## Theme, language, fonts, and editor
 
-## Start a focus session
+Open **Settings → You → Appearance**:
 
-1. Click **Start focus session** at the bottom of the sidebar
-2. In the dialog, type an optional **Goal**
-3. Pick a **Duration**: 25m, 50m, 1h, 1h 30m or 2h. The default is 50m and your
-   last choice is remembered
-4. Leave **Block notifications** on to silence non-urgent notifications, or turn it off to keep only the timer
-5. Press **Start**
+- **Theme & language:** choose **System**, **Light**, or **Dark**, and your UI language. Press `Cmd/Ctrl+Shift+T` outside a space/PR tab to flip light/dark.
+- **Typography:** pick **App font** and **Code font** from **Popular**, **Google fonts**, **System fonts**, or **Add from file**. Toggle **Code font ligatures** for glyphs like `=>` and `!=`.
+- **Diffs & Markdown:** choose **Wrap** or **Scroll horizontally** for long lines in diffs, set Markdown **Tab size** (`2`, `4`, `8`), and set **Editor → Auto save** (**Off**, **After a delay**, **On focus change**).
+- **VS Code theme:** paste a VS Code color-theme JSON under **Editor theme** and click **Import theme** to match your editor's colors (**Clear theme** resets).
+- **Quick find:** press `Cmd/Ctrl+,` to open Settings, `/` to search any setting, and `J`/`K` to move between pages.
 
-The sidebar entry now shows the minutes left, the pill appears over your other
-windows and, with **Start with focus mode** on, the soundscape starts playing.
+## Focus mode and soundscapes
 
-You can also start a session from ⌘K (**Start focus session**), from the menu bar
-or tray panel, or with **⌘⇧⌥F**, which starts one straight away with your
-remembered duration and no goal.
+Focus sessions block non-urgent alerts behind a floating countdown pill (desktop) and can automatically play an adaptive ambient **soundscape** (desktop and web).
 
-## Read the floating pill
+- **Start a focus session:** click **Start focus session** at the bottom of the sidebar, add an optional **Goal**, pick a duration (`25m`, `50m`, `1h`, `1h 30m`, `2h`), keep **Block notifications** on, and press **Start**. (Or press `Cmd/Ctrl+Shift+Alt+F` / use `Cmd/Ctrl+K` / menu bar.)
+- **Floating pill:** drag it anywhere; hover for **Pause / Resume** and **Complete**. Closing the pill keeps the timer running (reopen from the sidebar via **Minimize to bar**). Only **Meeting starting soon** and **PR published** break through.
+- **End a session:** click **Complete** on the pill, **End focus session** in the sidebar, press `Cmd/Ctrl+Shift+Alt+F`, or quit the app.
+- **Soundscapes:** click **Soundscapes** at the bottom of the sidebar, choose **Focus**, **Rise**, **Relax**, or **Sleep**, and press **Play**. Shape the live mix on the **Tune** pad (**Mellow–Energetic** / **Spacy–Bright**), set its **Volume**, or click **Pop out player**. Turn **Start with focus mode** off to run them independently. *(Requires `libmpv` on Linux.)*
 
-The pill shows the time left, your goal and a progress bar, and you can drag it
-anywhere. Hover it for **Pause** / **Resume** and **Complete**.
+## Menu bar, tray, and startup (desktop)
 
-If you close the pill, the session keeps running. Click the minutes in the
-sidebar and choose **Minimize to bar** to bring it back.
+Open **Settings → You → Desktop app**:
 
-## Know what gets suppressed
-
-While a session runs with **Block notifications** on, every notification is
-dropped except **Meeting starting soon** and **PR published**. Suppressed
-notifications are not delivered later. The bell still records them. See
-[Configure notifications](/manual/guides/notifications/).
-
-## End a session
-
-Any one of these ends it:
-
-- Click the minutes in the sidebar and choose **End focus session**
-- Press **Complete** on the pill
-- Press **⌘⇧⌥F**
-- Choose **Exit focus mode** in ⌘K
-- Let the timer run out
-
-Notifications resume immediately and the soundscape stops.
-
-A session lasts one app run: quitting Control Center ends it. Only your duration
-and **Block notifications** choice are remembered.
-
-## Play a soundscape
-
-1. Click **Soundscapes** at the bottom of the sidebar
-2. Pick a **Mood**: **Focus**, **Rise**, **Relax** or **Sleep**
-3. Press **Play**
-
-**Now playing** names the scene: the weather, the temperature and the location.
-The location comes from your device when you allow it, otherwise from the
-server's network location. Press **Refresh weather** to fetch it again.
-
-| Mood  | Sound                                                     |
-| ----- | --------------------------------------------------------- |
-| Focus | Gentle, alert ambience with a low pulse, to sit under work |
-| Rise  | Buoyant melody with a soft pulse, for when work feels heavy |
-| Relax | Warmer, more consonant pads, no beat                      |
-| Sleep | Low drones with almost no events, deep reverb             |
-
-Switching mood while playing changes the sound without stopping it.
-
-## Shape the sound
-
-- **Tune** (Focus, Rise and Relax): drag the puck. Horizontal runs from
-  **Mellow** to **Energetic**, vertical from **Spacy** to **Bright**.
-  Double-tap to reset; arrow keys nudge it. Your tune is remembered per mood.
-  Sleep has no tune pad.
-- **Volume**: separate from the system volume and remembered.
-
-## Pop out the mini player
-
-While a soundscape plays, the Soundscapes dialog offers **Pop out player**. It
-floats a small always-on-top player with play/pause, the scene and a **Return
-to app** button. Only its close button removes it.
-
-## Run them together
-
-**Start with focus mode**, in the Soundscapes dialog and on by default, links
-the two: starting a focus session starts the soundscape if nothing is playing,
-and ending the session stops it, even when you started it by hand. Turn it off
-to keep them independent.
-
-The soundscape never resumes on its own after you restart the app. Open the
-dialog and press **Play**.
-
-## Troubleshooting
-
-### There is no Soundscapes entry
-
-On Linux the desktop app plays audio through libmpv. Without it installed, the
-entry is hidden.
+- **Show in the menu bar / system tray** (on by default; requires AppIndicator on GNOME): click to switch workspaces, check **Needs you** approvals, jump to live conversations, view provider usage, or start focus mode. Right-click to quit.
+- **When you close the window:** choose **Keep running** (default; keeps agents and alerts active) or **Quit**. On Windows/Linux, keeping running requires the tray icon.
+- **Startup:** toggle **Open at login** and optionally **Start in the background**. On macOS, approve Control Center in **Login Items** if prompted.
+- **Remembered workspaces:** manage which workspace opens by default for external links to repos registered in multiple workspaces. Click **Forget** to be asked again.
+- **Restore device defaults:** resets tray, close behavior, and background startup without touching **Open at login**.
 
 ## Related guides
 
-- [Configure notifications](/manual/guides/notifications/)
-- [Keep the app in the menu bar](/manual/guides/desktop-app/)
-- [Keyboard shortcuts](/manual/reference/keyboard-shortcuts/)
+- [Inbox, notifications, and newsfeed](/manual/guides/triage-inbox/)
+- [Slash commands, shortcuts, and routes](/manual/reference/slash-commands/#keyboard-shortcuts)

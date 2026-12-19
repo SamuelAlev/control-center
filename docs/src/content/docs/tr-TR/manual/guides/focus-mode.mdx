@@ -1,94 +1,42 @@
 ---
-title: Odak modu ve ses manzaralarını kullanma
-description: Yüzen bir geri sayım kapsülü ve bastırılan bildirimlerle zamanlanmış bir odak oturumu yürütün, altında çalan uyarlanabilir ses manzarasını biçimlendirin.
-dateModified: 2026-08-17
+title: Uygulamayı kişiselleştirin
+description: Temaları, yazı tiplerini, düzenleyici renklerini, odak modunu, ortam seslerini, menü çubuğu ve başlangıç davranışını özelleştirin.
 slug: tr-TR/kilavuz/nasil-yapilir/odak-modu
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-Odak oturumu, Control Center’ın acil olmayan bildirimleri bastırdığı ve diğer pencerelerinizin üzerinde bir geri sayım kapsülü yüzdürdüğü zamanlanmış bir bloktur. Ses manzarası ise sunucunuzun seçtiğiniz ruh halinden, bulunduğunuz yerdeki hava durumundan ve günün saatinden canlı olarak sentezlediği sonsuz bir ortam parçasıdır. Varsayılan olarak bir odak oturumuyla başlar.
+Kişisel tercihler **Ayarlar → Siz** altında bulunur. Görünüm ayarları cihazlar arasında eşitlenir (diff satır kaydırma ve diske eklenen yazı tipi dosyaları hariç); masaüstü uygulaması ayarları ise cihaz başına kalır.
 
-:::note[Yalnızca masaüstünde]
-Yüzen kapsül ve ses manzarasının mini oynatıcısı masaüstü pencereleridir; web uygulaması sistem bildirimleri göstermez, bu yüzden orada bir odak oturumunun göstereceği ya da bastıracağı bir şey yoktur. Ses manzarası web uygulamasında da çalar.
-:::
+## Tema, dil, yazı tipleri ve düzenleyici
 
-## Odak oturumu başlatma
+**Ayarlar → Siz → Görünüm** bölümünü açın:
 
-1. Kenar çubuğunun altındaki **Odak oturumunu başlat**'a tıklayın
-2. İletişim kutusunda isteğe bağlı bir **Hedef** yazın.
-3. Bir **Süre** seçin: 25m, 50m, 1h, 1h 30m veya 2h. Varsayılan 50m’dir ve son
-   seçiminiz hatırlanır
-4. Acil olmayan bildirimleri susturmak için **Bildirimleri engelle** seçeneğini açık bırakın; yalnızca zamanlayıcıyı tutmak için kapatın.
-5. **Başlat**'a basın
+- **Tema ve dil:** **Sistem**, **Açık** veya **Koyu** seçeneğini ve arayüz dilinizi seçin. Bir alan/PR sekmesi dışındayken `Cmd/Ctrl+Shift+T` tuşlarına basarak açık ve koyu tema arasında geçiş yapın.
+- **Tipografi:** **Uygulama yazı tipi** ve **Kod yazı tipi** için **Popüler**, **Google Fonts**, **Sistem yazı tipleri** ya da **Dosyadan ekle** seçeneklerinden birini belirleyin. `=>` ve `!=` gibi glifler için **Kod yazı tipi ligatürleri** seçeneğini açın.
+- **Diff'ler ve Markdown:** diff'lerde uzun satırlar için **Kaydır** ya da **Yatay kaydır** seçeneğini belirleyin, Markdown **Sekme boyutu** değerini (`2`, `4`, `8`) ayarlayın ve **Editor → Auto save** seçeneğini (**Kapalı**, **Bir gecikmeden sonra**, **Odak değişince**) ayarlayın.
+- **VS Code teması:** **Düzenleyici teması** alanına bir VS Code renk teması JSON'u yapıştırın ve düzenleyicinizin renkleriyle eşleşmesi için **Temayı içe aktar** düğmesine tıklayın (**Temayı temizle** sıfırlar).
+- **Hızlı bulma:** Ayarları açmak için `Cmd/Ctrl+,` tuşlarına, herhangi bir ayarı aramak için `/` tuşuna basın ve sayfalar arasında geçiş yapmak için `J`/`K` tuşlarını kullanın.
 
-Kenar çubuğundaki giriş artık kalan dakikaları gösterir, yüzen kapsül diğer pencerelerinizin üzerinde belirir ve **Odak moduyla başlat** açıkken ses manzarası çalmaya başlar.
+## Odak modu ve ses ortamları
 
-Bir oturumu ayrıca ⌘K ile (**Odak oturumunu başlat**), menü çubuğundan ya da tepsi panelinden başlatabilir ya da **⌘⇧⌥F** kısayolunu kullanabilirsiniz; bu kısayol, hatırlanan süreyle ve hedefsiz bir oturumu hemen başlatır.
+Odak oturumları, yüzen bir geri sayım kapsülü (masaüstü) üzerinden acil olmayan uyarıları engeller ve (masaüstü ve web'de) otomatik olarak uyarlanabilir bir arka plan **ses ortamı** çalabilir.
 
-## Yüzen kapsülü okuma
+- **Bir odak oturumu başlatın:** kenar çubuğunun altındaki **Odak oturumunu başlat** düğmesine tıklayın, isteğe bağlı bir **Hedef** ekleyin, bir süre seçin (`25m`, `50m`, `1h`, `1h 30m`, `2h`), **Bildirimleri engelle** seçeneğini açık tutun ve **Başlat** düğmesine basın. (Ya da `Cmd/Ctrl+Shift+Alt+F` tuşlarına basın, `Cmd/Ctrl+K` kullanın veya menü çubuğunu kullanın.)
+- **Yüzen kapsül:** istediğiniz yere sürükleyin; **Duraklat / Devam et** ve **Tamamla** seçeneklerini görmek için üzerine gelin. Kapsülü kapatmak zamanlayıcıyı çalışır durumda tutar (kenar çubuğundan **Çubuğa küçült** ile yeniden açın). Yalnızca **Toplantı yakında başlıyor** ve **PR yayınlandı** bildirimleri araya girer.
+- **Oturumu bitirin:** kapsüldeki **Tamamla** düğmesine tıklayın, kenar çubuğundaki **Odak oturumunu bitir** seçeneğini kullanın, `Cmd/Ctrl+Shift+Alt+F` tuşlarına basın ya da uygulamadan çıkın.
+- **Ses ortamları:** kenar çubuğunun altındaki **Ses manzaraları** öğesine tıklayın, **Odak**, **Yükseliş**, **Rahatla** veya **Uyku** seçeneğini seçin ve **Oynat** düğmesine basın. Canlı karışımı **Ton** paneli üzerinde (**Mellow–Energetic** / **Spacy–Bright**) ayarlayın, **Ses düzeyi** değerini belirleyin ya da **Oynatıcıyı ayır** seçeneğine tıklayın. Bağımsız çalışmasını istiyorsanız **Odak moduyla başlat** seçeneğini kapatın. *(Linux'ta `libmpv` gerektirir.)*
 
-Kapsül kalan süreyi, hedefinizi ve bir ilerleme çubuğunu gösterir; onu istediğiniz yere sürükleyebilirsiniz. Üzerine gelerek **Duraklat** / **Sürdür** ve **Tamamla** seçeneklerine ulaşın.
+## Menü çubuğu, tepsi ve başlangıç (masaüstü)
 
-Kapsülü kapatırsanız oturum çalışmaya devam eder. Geri getirmek için kenar çubuğundaki dakikalara tıklayın ve **Çubuğa küçült** seçeneğini seçin.
+**Ayarlar → Siz → Masaüstü uygulaması** bölümünü açın:
 
-## Nelerin bastırıldığını bilme
-
-Bir oturum **Bildirimleri engelle** açıkken çalışırken, **Toplantı yakında başlıyor** ve **PR yayınlandı** dışındaki her bildirim bırakılır. Bastırılan bildirimler sonradan iletilmez. Zil yine de bunları kaydeder. Bkz. [Bildirimleri yapılandırma](/tr-TR/kilavuz/nasil-yapilir/bildirimler/).
-
-## Oturumu bitirme
-
-Bunlardan herhangi biri oturumu bitirir:
-
-- Kenar çubuğundaki dakikalara tıklayın ve **Odak oturumunu bitir**'i seçin
-- Kapsüldeki **Complete**’e basın
-- **⌘⇧⌥F** tuşlarına basın
-- ⌘K’da **Exit focus mode** seçeneğini seçin
-- Zamanlayıcının dolmasını bekleyin
-
-Bildirimler hemen yeniden başlar ve ses manzarası durur.
-
-Bir oturum tek bir uygulama çalışmasını kapsar: Control Center'dan çıkmak oturumu sonlandırır. Yalnızca süreniz ve **Bildirimleri engelle** tercihiniz hatırlanır.
-
-## Ses manzarası çalma
-
-1. Kenar çubuğunun altındaki **Ses manzaraları**'na tıklayın
-2. Bir **Ruh hali** seçin: **Odak**, **Yükseliş**, **Rahatla** veya **Uyku**
-3. **Oynat**’a basın
-
-**Şimdi çalıyor**, sahneyi adlandırır: hava durumu, sıcaklık ve konum. Konum, izin verirseniz cihazınızdan; aksi halde sunucunun ağ konumundan gelir. Yeniden almak için **Hava durumunu yenile**'ye basın.
-
-| Ruh hali | Ses                                                                                |
-| ----- | --------------------------------------------------------- |
-| Odak | İşin altında çalmak için, düşük nabızlı yumuşak ve uyanık bir ambiyans |
-| Yükseliş | İş ağırlaştığında işe yarayan, yumuşak nabızlı coşkulu bir melodi |
-| Rahatla  | Daha sıcak, daha uyumlu pad’ler, ritim yok                                         |
-| Uyku     | Neredeyse hiç olay içermeyen bas drone’lar, derin yankılanma                       |
-
-Çalarken ruh hali değiştirmek, sesi durdurmadan değiştirir.
-
-## Sesi biçimlendirme
-
-- **Ton** (Odak, Yükseliş ve Rahatla): topuzu sürükleyin. Yatay eksen **Yumuşak** ile **Enerjik** arasında, dikey eksen **Uzaysı** ile **Parlak** arasında uzanır. Sıfırlamak için iki kez dokunun; ok tuşları topuzu hafifçe kaydırır. Tonunuz ruh hali başına hatırlanır. Uyku için ton pedi yoktur.
-- **Ses düzeyi**: sistem sesinden ayrıdır ve hatırlanır.
-
-## Mini oynatıcıyı ayırma
-
-Bir ses manzarası çalarken, Ses manzaraları iletişim kutusunda **Oynatıcıyı ayır** seçeneği bulunur. Oynat/duraklat, sahne ve bir **Uygulamaya dön** düğmesi içeren, her zaman üstte duran küçük bir oynatıcı yüzdürür. Yalnızca kapatma düğmesi onu kaldırır.
-
-## İkisini birlikte çalıştırma
-
-**Odak moduyla başlat**, Ses manzaraları iletişim kutusunda ve varsayılan olarak açıktır; ikisini birbirine bağlar: bir odak oturumu başlatmak, hiçbir şey çalmıyorsa ses manzarasını başlatır, oturumu bitirmek ise elle başlattığınız durumda bile onu durdurur. Bağımsız tutmak için kapatın.
-
-Ses manzarası, uygulamayı yeniden başlattıktan sonra kendi kendine devam etmez. İletişim kutusunu açın ve **Oynat**'a basın.
-
-## Sorun giderme
-
-### Ses manzaraları girdisi yok
-
-Linux'ta masaüstü uygulaması ses çalmak için libmpv kullanır. Kurulu değilse girdi gizlenir.
+- **Menü çubuğunda / sistem tepsisinde göster** (varsayılan olarak açık; GNOME'da AppIndicator gerektirir): çalışma alanları arasında geçiş yapmak, **Sizi bekleyenler** onaylarını kontrol etmek, canlı konuşmalara gitmek, sağlayıcı kullanımını görüntülemek ya da odak modunu başlatmak için tıklayın. Çıkmak için sağ tıklayın.
+- **Pencereyi kapattığınızda:** **Çalışmaya devam et** (varsayılan; ajanları ve uyarıları etkin tutar) ya da **Çık** seçeneğini belirleyin. Windows ve Linux'ta çalışmaya devam etmek için tepsi simgesi gerekir.
+- **Başlangıç:** **Oturum açıldığında aç** seçeneğini açın ve isterseniz **Arka planda başlat** seçeneğini de açın. macOS'ta istenirse **Oturum açma öğeleri** bölümünde Control Center'ı onaylayın.
+- **Hatırlanan çalışma alanları:** birden fazla çalışma alanına kayıtlı depolara yönelik dış bağlantılar için varsayılan olarak hangi çalışma alanının açılacağını yönetin. Yeniden sorulmak için **Unut** düğmesine tıklayın.
+- **Cihaz varsayılanlarını geri yükleme:** **Oturum açıldığında aç** ayarına dokunmadan tepsi, kapatma davranışı ve arka planda başlatmayı sıfırlar.
 
 ## İlgili kılavuzlar
 
-- [Bildirimleri yapılandırma](/tr-TR/kilavuz/nasil-yapilir/bildirimler/)
-- [Uygulamayı menü çubuğunda tutun](/tr-TR/kilavuz/nasil-yapilir/masaustu-uygulamasi/)
-- [Klavye kısayolları](/tr-TR/kilavuz/referans/klavye-kisayollari/)
+- [Gelen kutusu, bildirimler ve haber akışı](/tr-TR/kilavuz/nasil-yapilir/gelen-kutusu-triyaji/)
+- [Slash komutları, kısayollar ve rotalar](/tr-TR/kilavuz/referans/slash-komutlari/#klavye-kısayolları)

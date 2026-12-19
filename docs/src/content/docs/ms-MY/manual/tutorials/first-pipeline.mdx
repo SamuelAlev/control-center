@@ -1,79 +1,48 @@
 ---
 title: Bina pipeline pertama anda
-description: Cipta pipeline, berikannya bilik dan langkah ejen, dan mulakan larian.
+description: Cipta pipeline dua langkah yang ringkas, simpannya, dan jalankannya secara manual.
 slug: ms-MY/manual-pengguna/tutorial/pipeline-pertama
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Apa yang akan anda bina
+import { Steps } from '@astrojs/starlight/components';
 
-Menjelang akhir tutorial ini, anda akan mempunyai:
+**Apa yang akan anda bina:** aliran kerja yang disimpan yang membuka perbualan pada repo anda dan menjalankan semakan kualiti kod ejen setiap kali anda mencetuskannya.
 
-- Pipeline tersimpan yang membuka perbualan pada salah satu repositori anda dan menghantar ejen ke dalamnya
-- Satu larian selesai, dengan kerja ejen kelihatan langkah demi langkah
+**Prasyarat:** [Hantar ejen pertama anda](/ms-MY/manual-pengguna/tutorial/ejen-pertama/) telah selesai, dengan ejen yang dikonfigurasi dan repositori yang didaftarkan.
 
-Prasyarat: [Hantar ejen pertama anda](/ms-MY/manual-pengguna/tutorial/ejen-pertama/) telah selesai, jadi anda mempunyai ejen dengan penyesuai dan model, serta repositori yang dipautkan kepada ruang kerja.
+<Steps>
 
-## Langkah 1: Cipta pipeline
+1. **Cipta pipeline**
 
-1. Pergi ke **Tetapan → Ruang kerja → Pipeline**
-2. Klik **Pipeline baharu**
-3. Tekan **Namakan semula** (pensel di sebelah tajuk) dan namakannya `code_quality_check`
+   Pergi ke **Tetapan → Ruang kerja → Pipeline**, klik **Pipeline baharu**, klik ikon pensel (**Namakan semula**), dan namakannya `code_quality_check`.
 
-**Titik semak.** Kanvas memuatkan satu pemicu **Larian manual**. Ia sudah didayakan, jadi pipeline itu boleh dimulakan secara manual.
+   Kanvas bermula dengan pencetus **Larian manual** yang sudah didayakan.
 
-## Langkah 2: Buka perbualan
+2. **Tambah langkah Open conversation**
 
-Langkah ejen berfungsi dalam bilik yang dibuka oleh larian terlebih dahulu.
+   Seret **Open conversation** dari **Pustaka nod** ke atas kanvas, dan sambungkan port output **Larian manual** kepadanya. Pilih nod itu, pilih repo anda di bawah **Repositori untuk diklon**, dan masukkan cawangan lalainya (seperti `main`) dalam **Cawangan (lalai)**.
 
-1. Seret **Open conversation** daripada **Pustaka nod** ke kanvas
-2. Seret dari port output di tepi kanan **Larian manual** ke nod baharu itu
-3. Pilih **Open conversation** dan, di bawah **Repositori untuk diklon**, pilih repositori anda dan taip cawangan lalainya, seperti `main`, dalam **Cawangan (lalai)**
+3. **Tambah langkah Custom prompt**
 
-**Titik semak.** Satu wayar menghubungkan **Larian manual** ke **Open conversation**.
+   Seret **Custom prompt** ke atas kanvas dan sambungkan **Open conversation** kepadanya. Pilih nod itu dan tetapkan:
+   - **Ejen:** ejen anda daripada tutorial sebelumnya
+   - **Templat prompt:** `Review the code in this repository for quality issues. List what you find.`
 
-## Langkah 3: Tambah langkah ejen
+4. **Simpan**
 
-1. Seret **Custom prompt** ke kanvas
-2. Seret dari port output **Open conversation** ke atasnya
-3. Pilih **Custom prompt** dan tetapkan:
-   - **Ejen**: ejen anda daripada tutorial sebelumnya
-   - **Templat prompt**: "Semak kod dalam repositori ini untuk isu kualiti. Senaraikan apa yang anda temui."
+   Klik **Simpan** dalam pengepala. Label **Perubahan belum disimpan** hilang.
 
-**Titik semak.** Medan **Ruang** bagi nod itu berbunyi **Dibuka oleh Open conversation**.
+5. **Jalankan dan pantau**
 
-## Langkah 4: Simpan
+   Klik **Pipeline** dalam bar sisi, klik **Jalankan pipeline**, pilih `code_quality_check`, dan klik **Jalankan pipeline** pada borang.
 
-Tekan **Simpan** dalam pengepala editor.
+   Klik langkah **Custom prompt** pada graf larian untuk memantau **Aktiviti ejen** secara langsung dan membaca **Output** akhir apabila ia selesai.
 
-**Titik semak.** Kapsyen **Perubahan belum disimpan** hilang.
-
-## Langkah 5: Jalankannya
-
-1. Klik **Pipeline** dalam bar sisi
-2. Klik **Jalankan pipeline** dalam pengepala
-3. Pilih `code_quality_check` dalam rel kiri
-4. Klik **Jalankan pipeline** pada borang — pipeline anda tidak mengisytiharkan sebarang input, jadi tiada apa-apa untuk diisi
-
-**Titik semak.** Satu toast mengesahkan larian telah bermula dan Control Center membuka butiran larian.
-
-## Langkah 6: Perhatikan ejen
-
-Klik langkah **Custom prompt** pada graf untuk membuka panelnya:
-
-- **Aktiviti ejen** menunjukkan larian ejen, dengan transkrip langsung tentang apa yang dibacanya dan ditulisnya
-- **Output** memegang apa yang dihantarnya sebaik sahaja ia selesai
-
-**Titik semak.** Setiap langkah menunjukkan status selesai dan outputnya mengandungi semakan ejen.
+</Steps>
 
 ## Ringkasan
 
-Anda mencipta pipeline, memberinya bilik pada repositori anda, menambah langkah ejen, menyimpannya, memulakan larian dan memerhatikan ejen bekerja.
+Anda telah membina, menyimpan, dan menjalankan aliran kerja yang boleh diulang. Pipeline yang lebih besar menambah cabang, langkah selari, gelung, dan pintu kelulusan manusia, semuanya mengikut corak langkah-dan-sambung yang sama.
 
-Pipeline boleh menjadi jauh lebih besar daripada ini — router bersyarat, cabang selari, nod gabungan, fan-out for-each, gerbang manusia — tetapi bentuknya tidak pernah berubah: langkah dalam DAG, menyampaikan keadaan.
-
-**Seterusnya:** [Jambatkan Slack ke ruang kerja anda](/ms-MY/manual-pengguna/tutorial/jambatan-sembang-pertama/), tutorial terakhir dalam turutan ini.
-
-- [Sediakan pencetus pipeline](/ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline/) untuk memulakan pipeline daripada acara atau jadual
-- [Pipeline dan automasi](/ms-MY/manual-pengguna/konsep/pipeline/) untuk model di sebaliknya
-- [Jenis langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/) untuk setiap jenis langkah
+**Seterusnya:** teroka [Panduan cara](/ms-MY/manual-pengguna/panduan-cara/) untuk menangani tugas harian, atau semak [Pipeline dan pencetus](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/) untuk menjalankan pipeline secara automatik mengikut jadual dan peristiwa.

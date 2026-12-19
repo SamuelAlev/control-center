@@ -1,48 +1,42 @@
 ---
-title: Afstandsbediening en mobiel
-description: Hoe de telefoon je server bereikt via directe of via een broker bemiddelde end-to-end-versleutelde verbindingen, en het gelaagde toegangsmodel dat dat bereik beperkt houdt.
+title: Mobiel, chatbruggen en toegang op afstand
+description: Hoe gekoppelde telefoons je server bereiken via directe of via relay gelopen end-to-end-versleutelde verbindingen, en hoe Slack-bruggen uitgaan zonder open poorten.
 slug: nl-NL/handleiding/concepten/afstandsbediening
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Afstandsbediening** koppelt je telefoon aan je `cc_server` met **[Remote](https://remote.usectrl.dev/)**, de companion-app op remote.usectrl.dev, zodat je goedkeuringen kunt beantwoorden, agents kunt volgen en sturen, tickets kunt triëren en pull requests kunt reviewen zonder achter je bureau te zitten. Wat je daar kunt doen, staat beschreven in [Control Center op je telefoon gebruiken](/nl-NL/handleiding/gidsen/gebruik-op-telefoon/). Deze pagina legt uit hoe de verbinding werkt en wat haar veilig houdt.
+Control Center laat je via twee externe oppervlakken werken buiten je desktop: de **Telefoonapp op afstand** en de **Slack-chatbrug**. Beide zijn zo gebouwd dat je server privé blijft en geen open inkomende poorten nodig heeft.
 
-## Hoe de telefoon de server bereikt
+## Afstandsbediening en mobiel
 
-Een koppeling bevat een **verbindingsdescriptor**: elk pad naar de server (LAN, tailnet, publieke `wss://`, relay) plus de identiteitsvingerafdruk van de server. De telefoon probeert ze en gebruikt de beste die bereikbaar is. Als geen ervan bereikbaar is, loopt hij via een **relay**: de server treedt toe tot een op uitnodiging afgeschermde kamer op een relaybroker, en gekoppelde clients treden daartoe toe met kortlevende toegangstokens.
+Wanneer je een telefoon koppelt (**Instellingen → Jij → Je apparaten**), bevat de QR-code een URL-**fragment** (`https://<pwa-host>/#<payload>`) met elk bereikbaar pad (LAN, tailnet, publieke `wss://`, relay), een apparaat-ID, een koppelsleutel en een vervaldatum van 30 dagen. Browsers sturen URL-fragmenten nooit naar de host.
 
-Elke sessie, direct of via relay, is end-to-end versleuteld tussen de telefoon en de server. De relay stuurt records door die hij niet kan ontsleutelen, maar hij ziet IP-adressen, groottes en timing en kan verkeer laten vallen of vertragen. De server en de diensten waarmee hij praat, zien nog steeds je inhoud, en versleuteling onderweg versleutelt geen gegevens die op de server zijn opgeslagen.
+- **Direct eerst, relay als terugval:** de telefoon kiest het beste bereikbare pad. Als geen pad bereikbaar is, voegen beide kanten zich toe aan een door uitnodiging afgeschermde **relay**-ruimte die **end-to-end versleutelde** frames doorstuurt (de relay ziet IP-adressen, groottes en timing, nooit platte tekst).
+- **Vingerafdrukvastlegging:** de telefoon bevestigt bij de eerste verbinding de identiteit van de server en legt die vast, en weigert latere afwijkingen.
+- **Geauthenticeerd ≠ vertrouwd:**
+  - Elk verzoek controleert nog steeds het **lidmaatschap van de werkruimte** en de **repositorytoegang**.
+  - Telefoons zijn een **lagere clientlaag**: apparaatbeheer, back-ups en exports, SSO, MCP-servers, omgevingen, vlootbeheer en overname zijn geblokkeerd, ongeacht de rol.
+  - MCP-toegang vanaf de telefoon is beperkt tot een kleine allowlist van tickets, agenten en ruimtes.
+  - **Snelheidslimieten:** 120 aanroepen per minuut (30 mutaties), gedeeld over de apparaten van één gebruiker. Een apparaat intrekken verbreekt actieve sessies binnen enkele seconden.
+  - Achtergrondmeldingen via push bevatten geen berichttekst.
 
-## De koppelingslink
+*(Let op: QR-links voor de telefoon en `cc_server pair --client-url`-links voor web en desktop hebben verschillende formaten en zijn niet onderling uitwisselbaar.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Chatbruggen (Slack)
 
-De payload reist mee in het **fragment** van de URL, het deel na `#` dat browsers niet naar de host van de pagina sturen. Het bevat de verbindingsdescriptor, een nieuwe apparaat-id, een koppelingssleutel en een vervaldatum. De telefoon slaat de koppeling op het apparaat op en verwijdert het fragment uit de adresbalk. De eigen code van de app kan het fragment lezen, dus gebruik een vertrouwde app-host en behandel de link als een geheim.
+De Slack-brug maakt Slack tot een live oppervlak op je werkruimte, zonder een publieke webhook te hosten:
 
-Er zijn twee linkvormen en ze zijn **niet uitwisselbaar**. De QR-code van de telefoon onder **Instellingen → Jij → Je apparaten** is de volledige verbindingsdescriptor hierboven, voor de Remote-app. `cc_server pair --client-url` drukt een eenvoudigere link af (serverurl, apparaat-id en sleutel) voor de **web**- en **desktop**-clients. Beide referenties verlopen na 30 dagen, en beleid voor apparaatleeftijd en inactiviteit op serverniveau kan ze eerder beëindigen.
+- **Alleen uitgaand:** je eigen Slack-app gebruikt **Socket Mode**; de gedeelde Control Center-app routeert verwijzingen via Connect en pollt ze met long polling. Niets maakt verbinding met je server.
+- **Identiteit en lidmaatschap bij elke gebeurtenis:** niet-gekoppelde gebruikers, niet-leden en rollen met alleen-lezen-toegang (`viewer`/`guest`) worden geweigerd, met uitleg in de thread. Koppelen gebeurt via een eenmalige code in een DM of via een geverifieerde e-mailmatch, en vervangt nooit het lidmaatschap.
+- **Commando's stellen concepten op, mensen maken aan:** `/cc ticket` maakt alleen een privéconcept in Instellingen totdat de afzender het bevestigt.
+- **Echo en kaartontwerp:** inkomende berichten dragen een herkomsttag zodat ze niet opnieuw naar buiten worden gestuurd. Eén live **taakkaart** wordt op zijn plek bijgewerkt boven het antwoord (streamen vereist de betaalde functie Agents & AI Apps van Slack; anders worden antwoorden in één keer geplaatst). Botreferenties staan naast de werkruimtedatabase (uitgesloten van databaseback-ups).
 
-Bij het eerste gebruik vraagt de telefoon je de server te bevestigen en legt daarna zijn vingerafdruk vast. Een server wiens identiteit later verandert, wordt geweigerd; koppel opnieuw via een vertrouwd kanaal als je hem echt hebt vervangen.
+## Gerelateerde gidsen
 
-## Het toegangsmodel
+- [Telefoonapp en apparaatkoppeling](/nl-NL/handleiding/gidsen/apparaat-koppelen/)
+- [Slack en chatbruggen](/nl-NL/handleiding/gidsen/slack-integratie/)
 
-Een gekoppeld apparaat is **geauthenticeerd, niet vertrouwd**. Verschillende onafhankelijke controles voorkomen dat een gelekte koppeling volledige controle over de server wordt:
+## Gerelateerde concepten
 
-- **Lidmaatschap is de grens.** De koppeling bewijst welk apparaat je bent. Wat je mag lezen of wijzigen, komt uit je rol in de werkruimte die elk verzoek noemt, bij elke aanroep gecontroleerd, en uit je repositorytoegangen voor alles wat code toont. Een apparaat waarvan de gebruiker geen lid is, wordt geweigerd met „Geen lid van deze werkruimte".
-- **Een telefoon is een lager niveau.** Bewerkingen die voor volledige clients zijn gereserveerd, worden voor een telefoon geweigerd, welke rol de gebruiker ook heeft: beheer van gekoppelde apparaten, back-ups en exports, single sign-on, MCP-servers, omgevingen, proces- en fleetbeheer, en het overnemen van een lopende agent.
-- **Weinig MCP-tools.** Als de telefoon MCP-tools aanroept, wordt alleen een korte toegestane lijst van ticket-, agent-, ruimte- en berichttools aangeboden.
-- **Snelheidslimieten per persoon.** Verkeer via de afstandsbediening is begrensd op 120 aanroepen per minuut, waarvan 30 wijzigingen, gedeeld over alle apparaten van één persoon.
-- **Directe intrekking.** Wanneer je een apparaat intrekt, vallen zijn open sessies binnen enkele seconden weg.
-
-## Live-updates
-
-Een gekoppelde telefoon ontvangt dezelfde live-updates als de desktop: nieuwe berichten van agenten, tickets die aan jou zijn toegewezen, goedkeuringen die wachten. De server stuurt een gebeurtenis alleen door voor een werkruimte waarvan je lid bent. Met achtergrondmeldingen ingeschakeld ontvangt de telefoon ook meldingen als de app gesloten is; die bevatten geen berichttekst.
-
-## Zie ook
-
-- [Control Center op je telefoon gebruiken](/nl-NL/handleiding/gidsen/gebruik-op-telefoon/)
-- [Een apparaat koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/)
-- [Deployment en clients](/nl-NL/handleiding/concepten/deployment/): waar de telefoon zich bevindt tussen de clients
-- [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/): het bereik per aanroep waarop dit leunt
-- [Multiplayer — identiteit, lidmaatschap en aanwezigheid](/nl-NL/handleiding/concepten/multiplayer/): rollen, lidmaatschap en reporechten
+- [Architectuur en uitrol](/nl-NL/handleiding/concepten/architectuur/)
+- [Rechten, rollen en SSO](/nl-NL/handleiding/concepten/autorisatie/)

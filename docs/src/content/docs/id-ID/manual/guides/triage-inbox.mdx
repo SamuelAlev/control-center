@@ -1,71 +1,54 @@
 ---
-title: Triage kotak masuk
-description: Kerjakan kotak masuk terpadu — bereskan apa yang memblokir Anda, tinjau apa yang menunggu Anda, dan pantau PR Anda sendiri.
+title: Kotak masuk, notifikasi, dan umpan berita
+description: Triage persetujuan dan pull request di kotak masuk, atur aturan notifikasi dan jam tenang, serta ikuti umpan RSS/Atom.
 slug: id-ID/panduan-pengguna/panduan-praktis/triage-kotak-masuk
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-Kotak masuk mengumpulkan semua hal yang memblokir Anda atau secara eksplisit meminta Anda: persetujuan agen yang tertunda, sinkronisasi tiket yang gagal, tujuan dan proposal yang menunggu keputusan, dan setiap pull request yang melibatkan Anda sebagai peninjau atau penulis.
+Tiga permukaan membantu Anda tetap mengikuti pekerjaan tanpa gangguan: **Kotak masuk** Anda (yang perlu tindakan sekarang), **Notifikasi** (peringatan di desktop, web, dan ponsel), dan **Umpan berita** pribadi Anda (membaca RSS/Atom).
 
-## Buka kotak masuk
+## Triage kotak masuk Anda
 
-1. Klik **Kotak masuk** di bilah sisi. Lencananya menghitung persetujuan agen
-   yang tertunda, sinkronisasi yang gagal, dan PR terbuka yang menunggu tinjauan
-   Anda.
-2. Atau tekan <kbd>⌘K</kbd> dan jalankan perintah navigasi **Kotak masuk**.
+Klik **Kotak masuk** di bilah sisi (atau tekan `Cmd/Ctrl+K` → **Kotak masuk**). Lencananya menghitung persetujuan agen yang tertunda, sinkronisasi yang gagal, dan PR yang menunggu tinjauan Anda.
 
-## Baca kotak masuk
+- **Strip perlu perhatian Anda:** menampilkan konfirmasi agen yang tertunda, sinkronisasi tiket yang gagal, tujuan yang memerlukan tinjauan/jawaban, dan usulan perbaikan, dengan yang paling mendesak di atas. Klik **Tinjau** atau **Terbuka** pada setiap kartu; kartu hilang otomatis setelah selesai.
+- **Bagian pull request:** **Perlu tinjauan Anda** (termasuk permintaan tinjauan tim), **Dikembalikan ke Anda**, **Disetujui**, **Draf**, **Menunggu peninjau**, **Sedang digabung dan baru saja digabung**, dan **Menunggu penulis**. PR dari GitHub, GitLab, dan Bitbucket muncul bersama.
+- **Filter cepat:** tekan `f` (di luar kolom teks) untuk memfilter berdasarkan status, penulis, peninjau, repo, tanggal, atau yang cepat ditinjau. Ciutkan bagian yang tidak sedang Anda triase. Filter kotak masuk tetap independen dari antrean PR.
+- **Tindak:** klik baris mana pun untuk membuka workbench PR, atau segarkan dari toolbar untuk memuat ulang semua forge.
 
-Bilah **Perlu perhatian Anda** yang disematkan berada di atas pull request, yang paling mendesak lebih dulu, lalu yang paling lama menunggu. Di bawahnya, PR dikelompokkan menurut apa yang terjadi berikutnya: **Perlu tinjauan Anda**, **Dikembalikan ke Anda**, **Disetujui**, **Draf**, **Menunggu peninjau**, **Sedang digabung dan baru saja digabung**, **Menunggu penulis**. Bagian paling atas adalah yang perlu _Anda_ tangani; sisanya menunjukkan posisi PR _Anda_. **Perlu tinjauan Anda** juga mencakup PR yang masih meminta tim yang Anda ikuti.
+## Atur notifikasi
 
-PR dari setiap forge di ruang kerja berada di bagian yang sama. Forge yang mati atau tidak terhubung tidak memengaruhi sisanya; lihat [Hubungkan host kode](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/#ruang-kerja-campuran). **Semua sudah dibaca** hanya muncul ketika kotak masuk dapat memercayai kekosongannya. Jika tidak, kotak masuk menjelaskan mengapa datanya mungkin keliru, misalnya **Tidak bisa mengonfirmasi akun GitHub Anda** atau **GitHub mungkin sedang down**.
+Notifikasi muncul di **lonceng** (200 terakhir per ruang kerja, status baca tersinkronisasi), sebagai **peringatan OS desktop** dengan suara, dan sebagai **peringatan ponsel** melalui aplikasi Remote (lihat [Aplikasi ponsel dan pemasangan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)).
 
-## Bersihkan strip perhatian
+Buka **Pengaturan → Anda → Notifikasi** untuk mengaktifkan atau menonaktifkan kategori di **Agen** (`Agent finished`, `Agent needs attention`), **Pull requests** (dipublikasikan, digabung, sebutan, permintaan tinjauan, pemeriksaan, thread, pengingat), **Pesan** (sebutan), **Tiket** (ditugaskan, status berubah), **Kalender** (`Meeting starting soon`, `Calendar disconnected`), dan **Mesin** (`Enclosure updates`).
 
-Setiap kartu di strip memiliki satu tindakan lanjutan:
+- **Jawab persetujuan dari notifikasi (desktop):** peringatan **Agen memerlukan perhatian** bersifat sensitif waktu, langsung menampilkan tombol **Setujui** / **Tolak**, mengingatkan Anda pada 3, 10, 25, dan 45 menit jika belum dijawab, dan hilang saat sudah ditangani.
+- **Bisukan repo:** klik **Bisukan repositori ini** pada notifikasi PR di lonceng (batalkan di bawah **Repositori yang dibisukan**).
+- **Jam tenang & suara:** di bawah **Jadwal**, aktifkan **Jam tenang** (default 22:00–08:00) dan atur **Waktu jeda peringatan** rapat (5–30 menit, default 5). Di bawah **Suara**, pilih nada dan volume. **Rapat segera dimulai** dan **PR dipublikasikan** bersifat **mendesak** dan tetap muncul pada jam tenang dan mode fokus.
+- **Kontrol lonceng:** gunakan **Tandai semua sudah dibaca**, **Hapus semua**, atau tindakan menu per item. Membuka lonceng tidak otomatis menandai item sebagai sudah dibaca.
 
-1. Jika sebuah kartu adalah konfirmasi agen yang tertunda, klik **Tinjau** —
-   Anda akan dibawa ke space agen tersebut dengan konfirmasi yang tertunda.
-   Setujui atau tolak di sana
-   (lihat [Chat dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/)).
-2. Jika sebuah kartu menyatakan **Sinkronisasi gagal** untuk suatu vendor, klik **Terbuka** — Anda akan sampai di **Pengaturan → Ruang kerja → Integrasi**, yang kartu **Kesehatan sinkronisasi**-nya menampilkan sinkronisasi terakhir setiap koneksi dan menawarkan **Sinkronkan sekarang**.
-3. Jika sebuah kartu menyatakan **Tujuan menunggu tinjauan** atau **Tujuan membutuhkan Anda**, klik **Tinjau** — Anda akan sampai di halaman tujuan, tempat Anda menyetujuinya, melanjutkannya, atau menjawab apa yang ditunggunya (lihat [Kejar tujuan](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)). Hanya tujuan yang boleh Anda tindak lanjuti yang ditampilkan.
-4. Jika sebuah kartu bertuliskan **Perbaikan diusulkan**, klik **Tinjau** — Anda akan sampai di usulan itu, tempat Anda menerima atau menolaknya.
-3. Kartu hilang dengan sendirinya begitu status yang mendasarinya terselesaikan (agen sudah dijawab, sinkronisasi pulih, tujuan bergerak maju, usulan diputuskan) — tidak ada yang perlu ditutup secara manual.
+:::tip[Tips macOS]
+Atur gaya peringatan Control Center ke **Persisten** di **Pengaturan Sistem macOS → Notifikasi** agar kartu persetujuan tetap terlihat sampai Anda bertindak.
+:::
 
-## Saring hingga yang memblokir
+<details>
+<summary>Saat notifikasi ditekan atau dalam mode senyap</summary>
 
-1. Tekan <kbd>f</kbd> (saat tidak ada kolom teks yang difokuskan) untuk membuka
-   menu filter, atau klik tombol filter di bilah alat.
-2. Pilih kombinasi apa pun dari status, penulis, reviewer, konten, pemilik/nama
-   repo, rentang tanggal, atau cepat ditinjau. Jumlah faset di menu menunjukkan
-   berapa banyak item kotak masuk yang cocok dengan setiap opsi.
-3. Filter aktif muncul sebagai chip di bilah di atas daftar; klik ✕ pada chip
-   untuk menghapus kriteria itu.
-4. Gunakan rel kiri untuk melompat antarbagian, dan klik tajuk bagian untuk menciutkan bagian yang tidak Anda triage (misalnya **Draf** saat membereskan tinjauan).
+Peringatan desktop dilewati jika notifikasi/kategorinya nonaktif, Anda sudah melihat layar tersebut, mode fokus mengaktifkan **Blokir notifikasi** (kecuali yang mendesak), atau jam tenang aktif (kecuali yang mendesak). Lonceng tetap mencatatnya. Tujuan/jadwal yang selesai secara normal datang dengan senyap (hanya lonceng, tanpa suara). Pesan chat manusia yang tidak menyebut seseorang tidak pernah memberi notifikasi, dan di space bersama, balasan agen memberi notifikasi kepada siapa pun yang memulai run tersebut.
 
-Filter di sini independen dari antrean PR — mempersempit kotak masuk tidak
-pernah mengubah filter antrean, dan sebaliknya.
+</details>
 
-## Bertindak atas item PR
+## Kurasi umpan berita Anda
 
-1. Klik baris mana pun untuk membuka halaman detail PR.
-2. Jika PR berada di **Perlu tinjauan Anda**, tinjau PR itu dan kirimkan
-   keputusan Anda — lihat
-   [Meninjau dan menggabungkan PR](/id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr/).
-3. Jika PR berada di **Dikembalikan ke Anda** (perubahan diminta atau CI gagal),
-   push perbaikan dari checkout Anda atau serahkan tindak lanjutnya kepada agen.
-4. Jika PR berada di **Disetujui**, gabungkan dari halaman detailnya.
-5. Jika Anda lebih suka mendelegasikan tinjauan daripada melakukannya sendiri, lihat [Kirim agen peninjau](/id-ID/panduan-pengguna/panduan-praktis/kirim-agen-peninjau/).
+**Umpan berita** Anda bersifat pribadi dan mengikuti Anda di setiap ruang kerja dan perangkat (14 feed disiapkan saat pertama kali digunakan).
 
-Kotak masuk diperbarui secara langsung. Jika Anda menduga datanya usang, klik kontrol segarkan di bilah alat untuk memeriksa setiap forge yang terhubung sekarang.
+1. Klik **Umpan berita** di bilah sisi untuk beralih antara **Semua**, **Belum dibaca**, dan **Disimpan**, memfilter berdasarkan sumber atau mencari, serta mengalihkan tata letak kisi dan daftar. Membuka artikel menandainya sebagai sudah dibaca; penanda menyimpannya.
+2. Buka **Pengaturan → Anda → Umpan berita** untuk **Tambah feed** (URL RSS/Atom, nama, dan `User-Agent` kustom opsional). Feed di jaringan privat/lokal ditolak.
+3. Klik **Segarkan semua** kapan saja (diperbarui otomatis setiap 30 menit). Nonaktifkan feed untuk menjedanya, atau hapus dan tambahkan kembali untuk mengeditnya.
+4. **Pembaca bawaan (desktop macOS/Windows):** **Buka artikel di aplikasi** dan **Blokir iklan, pelacak & banner cookie** aktif secara default. Segarkan daftar filter di bawah **Filter daftar**, atau masukkan situs yang rusak ke daftar izin di bawah **Situs tepercaya**. Di Linux dan web, artikel dibuka di browser Anda.
 
 ## Panduan terkait
 
-- [Meninjau dan menggabungkan PR](/id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr/)
-- [Chat dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/)
-- [Kirim agen peninjau](/id-ID/panduan-pengguna/panduan-praktis/kirim-agen-peninjau/)
-
-## Konsep terkait
-
-- [Siklus hidup pengiriman](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/)
+- [Personalisasi aplikasi](/id-ID/panduan-pengguna/panduan-praktis/mode-fokus/)
+- [Tinjau dan gabungkan pull request](/id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr/)
+- [Aplikasi ponsel dan pairing perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)

@@ -1,136 +1,97 @@
 ---
-title: Einen Code-Host verbinden
-description: Verbinde GitHub, GitLab oder Bitbucket, damit PR-Oberfläche, Repo-Registrierung und Agentenläufe funktionieren — ein Arbeitsbereich kann alle drei nutzen.
+title: GitHub, GitLab und Bitbucket
+description: Verbinde deine Code-Hosts (auch gemischt in einem Arbeitsbereich), richte die GitHub App ein, füge Automatisierungs-Tokens hinzu und konfiguriere die Commit-Signierung.
 slug: de-DE/handbuch/anleitungen/code-host-verbinden
-sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
+sourceHash: 523d365e7baadf97d8d5b3de8348fe1c86c7eb45
 ---
 
-Control Center arbeitet mit drei Code-Hosts — in der App heißen sie genau so: **GitHub**, **GitLab** und **Bitbucket Cloud**. Keiner davon ist die Vorgabe. Verbindest du einen, funktioniert alles; verbindest du mehrere, kann ein einzelner Arbeitsbereich Repos von allen gleichzeitig halten.
+Control Center unterstützt **GitHub**, **GitLab** und **Bitbucket Cloud** — auch gemischt innerhalb desselben Arbeitsbereichs. Der Code-Host (Forge) jedes Repositorys wird automatisch aus seinem `origin`-Remote erkannt.
 
-Der Code-Host ist eine Eigenschaft jedes **Repos** und wird beim Registrieren aus dem `origin`-Remote gelesen. Du wählst ihn nie selbst, und es gibt keine Einstellung je Arbeitsbereich, an der du etwas falsch machen kannst.
+## Mit deinem eigenen Konto anmelden
 
-## Einen Code-Host verbinden
+Öffne **Einstellungen → Du → Profil → Code-Hosting**:
 
-1. Öffne **Einstellungen → Du → Profil** (`/settings/you/profile`).
-2. Finde die Karte **Code-Hosting**. Jeder unterstützte Code-Host steht dort, verbunden oder nicht.
-3. Drücke bei **GitHub** auf **Bei GitHub anmelden**. Drücke bei **GitLab** oder **Bitbucket** auf **Token hinzufügen** und füge eines ein.
+| Code-Host | So verbindest du ihn | Token / Authentifizierung |
+| --- | --- | --- |
+| **GitHub** | Klicke auf **In GitHub anmelden** | Nur Browser-OAuth (gib den 8-stelligen Code ein, wenn du Connect verwendest; wird mit deiner eigenen App automatisch abgeschlossen) |
+| **GitLab** | Klicke auf **Token hinzufügen** | Persönliches Zugriffstoken mit dem Bereich `api` (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | Klicke auf **Token hinzufügen** | Atlassian-E-Mail-Adresse des Kontos + API-Token (`id.atlassian.com → Security → API tokens`) |
 
-GitHub dient nur zur Anmeldung; siehe [GitHub-Integration einrichten](/de-DE/handbuch/anleitungen/github-integration/). Alle Zugangsdaten gehören dir, werden auf dem Server aufbewahrt und auf jedem Gerät verwendet, auf dem du dich anmeldest. Ein GitLab- oder Bitbucket-Token funktioniert in jedem Arbeitsbereich auf dem Server; deine GitHub-Anmeldung ebenfalls, außer ein Arbeitsbereich hat eigene Anmelde-Apps, und dann nennt die Karte das.
+Deine persönliche Anmeldung wird auf dem Server gespeichert und auf jedem Gerät verwendet. Rotiere GitLab- und Bitbucket-Tokens mit **Token aktualisieren** oder entferne sie mit **Trennen**.
 
-Eine Zeile, die `Paused: this workspace's sign-in service changed` anzeigt, behält deine Anmeldung für den Fall, dass der Arbeitsbereich zurückwechselt, daher bietet sie keine Anmelde-Schaltfläche. Ist die Anmeldung gar nicht verfügbar, sagt die Zeile warum, und Administratoren bekommen eine Schaltfläche zu der Einstellung, die es behebt.
+:::note[Code folgt deinem Konto beim Code-Host]
+Um die PRs oder Dateien eines Repositorys zu sehen, brauchst du sowohl eine Freigabe für den Arbeitsbereich *als auch* Zugriff mit deinem eigenen Konto beim Code-Host. Verborgene Repositories zeigen eine Anzahl und den Grund (nicht angemeldet, fehlender Zugriff auf den Code-Host oder fehlende Freigabe für den Arbeitsbereich).
+:::
 
-### Welches Token welcher Code-Host braucht
+## Automatisierungs-Tokens im Hintergrund
 
-| Code-Host     | Token                                                                                                              | Wo du es anlegst                                       |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab**    | Ein persönliches Zugriffstoken mit `api`                                                                           | gitlab.com → User settings → Access tokens             |
-| **Bitbucket** | Ein Atlassian-API-Token plus die E-Mail deines Kontos                                                              | id.atlassian.com → Security → API tokens               |
+Unbeaufsichtigte Arbeit (PR-Abfragen, KI-Review-Kommentare, geplante Läufe) verwendet niemals das persönliche Token eines Mitglieds:
 
-Bitbucket authentifiziert mit deiner **Konto-E-Mail als Benutzername** und dem API-Token als Passwort, deshalb fragt der Bitbucket-Dialog nach beidem. Ein Bitbucket-**Zugriffstoken** für ein Repository, ein Projekt oder einen Arbeitsbereich gehört keiner Person, deshalb lehnt dieser Dialog es ab: Es ist stattdessen ein [Automatisierungstoken](#ein-automatisierungstoken-hinzufügen). Dasselbe gilt für ein GitLab-**Projekt**- oder **Gruppen-Zugriffstoken**: GitLab fragt vor dem Speichern, wem das Token gehört, und das Token eines Bots wird hier abgelehnt.
+- **GitHub:** verwendet die **GitHub-App** des Servers oder des Arbeitsbereichs (oder Control Center Connect).
+- **GitLab & Bitbucket:** Arbeitsbereich-Admins hinterlegen ein **Projekt-/Gruppen-Zugriffstoken** (GitLab: `read_api`, `read_repository` sowie `api`/`write_repository` für Schreibzugriffe) oder ein **Repository-/Projekt-/Arbeitsbereich-Zugriffstoken** (Bitbucket: Lesezugriff auf Repositories sowie Schreibzugriff auf PRs und Repositories) unter **Einstellungen → Arbeitsbereich → Repositorys** (pro Repository) oder unter **Einstellungen → Arbeitsbereich → Integrationen → Automatisierungs-Tokens** (ganzer Code-Host). Persönliche Tokens werden hier abgelehnt.
 
-Um ein Token zu rotieren, drücke **Token aktualisieren**, füge das neue ein und widerrufe dann das alte auf dem Code-Host. **Trennen** entfernt es aus jedem Arbeitsbereich.
+## Eine GitHub App einrichten (eigene Apps)
 
-### Hintergrundarbeit
+Wenn dein Server **Control Center Connect** verwendet, kannst du diesen Schritt überspringen — die gemeinsame App übernimmt die Anmeldung. Um deine eigene App zu verwenden (erforderlich, wenn unbeaufsichtigte Läufe pushen oder PRs öffnen sollen):
 
-Arbeit ohne eine Person dahinter (Abfragen von Pull Requests, KI-Review-Kommentare, geplante und Webhook-Läufe) braucht eigene Zugangsdaten:
+1. Öffne als **Server-Eigentümer** **Einstellungen → Server → Single Sign-on → Anbieter-Apps → GitHub**.
+2. Gib optional eine GitHub-**Organisation** ein und klicke auf **Meine GitHub-App erstellen**.
+3. Bestätige auf GitHub. Der Server speichert App-ID, privaten Schlüssel, Client-ID und Client-Secret automatisch (einmaliger Link, läuft nach 10 Minuten ab) und öffnet die Installationsseite.
+4. Wähle das Konto oder die Organisation, dem deine Repositories gehören, und entscheide dich für **Alle Repositories** oder wähle einzelne aus. (Admins können später unter **Einstellungen → Arbeitsbereich → Integrationen → Installationen der GitHub App** weitere Installationen hinzufügen.)
 
-- **GitHub** verwendet die GitHub App des Servers oder des Arbeitsbereichs oder Control Center Connect. Siehe [Für wen deine Zugangsdaten sprechen](/de-DE/handbuch/anleitungen/github-integration/#für-wen-dein-zugangsdatum-spricht).
-- **GitLab** und **Bitbucket** verwenden nur das **Automatisierungstoken** des Repos. Ohne eines pausiert die Hintergrundarbeit für das Repo, und der Hinweis zum Repo-Zugriff sagt das. Dein persönliches Token springt nie ein.
+**Eigene App eines Arbeitsbereichs (Admin):** Wähle unter **Einstellungen → Arbeitsbereich → Integrationen → Control Center Connect** die Option **Eigene Apps verwenden**, klicke auf **Anwenden** und fülle die Karte **GitHub-App** aus. Es wird nie auf die Server-App oder Connect zurückgegriffen.
 
-Arbeit, die ein Mitglied anfordert (ein Kommentar, ein Review, ein Merge Request eines Agenten, der für es geöffnet wurde), nutzt weiterhin das eigene Token dieses Mitglieds.
+<details>
+<summary>GitHub App manuell registrieren oder über .env vorbelegen</summary>
 
-## Ein Automatisierungstoken hinzufügen
+Erforderliche Berechtigungen: **Metadata** (Lesen), **Contents**, **Pull Requests**, **Issues** (Lesen und Schreiben), **Checks / Actions / Commit statuses / Organization members** (Lesen). Registriere die Callback-URL `<server origin>/oauth/github/callback` und lasse **Benutzer-Autorisierungstokens ablaufen lassen** aktiviert. Klicke auf **Testen**, nachdem du die App-ID, den privaten RSA-`.pem`-Schlüssel, die Client-ID und das Client-Secret eingefügt hast.
 
-Nur Administratoren des Arbeitsbereichs sehen Automatisierungstoken oder ändern sie. Jedes wird beim Speichern beim Code-Host geprüft: Ein Token, das als Person handelt, wird abgelehnt (ein persönliches GitLab-Token, ein Atlassian-API-Token oder jedes Bitbucket-Token, das sich als Konto einer Person anmeldet), ebenso eines, das das Repo, für das es gedacht ist, nicht lesen kann.
+Bei Installationen ohne Oberfläche wird einmalig aus der `.env`-Datei des Servers vorbelegt (exportiere Geheimnisse niemals in der Shell-Umgebung; bei Docker unter `/app/bin/.env` einbinden):
 
-- **Für ein Repo:** Öffne **Einstellungen → Arbeitsbereich → Repositorys**. Die Karte **Automatisierungstoken** listet jedes GitLab- und Bitbucket-Repo mit dem Bot, der dort handelt, **Nutzt das Token des Workspace** oder **Kein Token. Die Automatisierung ist hier pausiert.** Drücke in der Zeile des Repos auf **Token hinzufügen**.
-- **Für jedes Repo eines Code-Hosts:** Öffne **Einstellungen → Arbeitsbereich → Integrationen**, finde die Karte **Automatisierungstoken** und drücke in der Zeile GitLab oder Bitbucket auf **Token hinzufügen**. Repos, die das Token nicht lesen kann, werden nach dem Speichern genannt und bleiben pausiert.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-Das eigene Token des Repos hat Vorrang vor dem des Arbeitsbereichs. Ist die Hintergrundarbeit bereits pausiert, erhalten Administratoren **Token hinzufügen** außerdem direkt im Hinweis zum Repo-Zugriff. **Token aktualisieren** ersetzt ein Token; die Papierkorb-Schaltfläche entfernt es, und jedes Repo, das danach ohne Token dasteht, pausiert. Verweigert der Code-Host ein gespeichertes Token später (widerrufen oder abgelaufen), sagt seine Zeile das, und die Repos, die es abgedeckt hat, pausieren, bis du es ersetzt.
+</details>
 
-| Code-Host     | Automatisierungstoken | Wo du es anlegst |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab**    | Ein **Projekt**- oder **Gruppen-Zugriffstoken** mit `read_api` und `read_repository`; füge `api` und `write_repository` für Kommentare, Merge Requests und Pushes hinzu | Das Projekt bzw. die Gruppe → Einstellungen → Access tokens |
-| **Bitbucket** | Ein **Repository**-, **Projekt**- oder **Arbeitsbereichs-Zugriffstoken** mit Lesezugriff auf das Repository, plus Schreibzugriff auf Pull Requests für Kommentare und Pull Requests (Schreibzugriff auf das Repository für Pushes) | Das Repository, Projekt bzw. der Arbeitsbereich → Einstellungen → Access tokens |
+## Commit-Zuschreibung und verifizierte Signierung
 
-GitLab zeigt die Arbeit als Bot-Benutzer des Tokens; Bitbucket zeigt sie unter dem Namen des Zugriffstokens.
+Arbeit, die du startest, wird als **du** committet (unter deiner verifizierten E-Mail-Adresse beim Code-Host); geplante Läufe und Webhook-Läufe committen als **Control-Center-Bot** (niemals signiert).
 
-## Du siehst nur, was dein eigenes Konto sehen kann
+Öffne **Einstellungen → Du → Commits**:
 
-Ein Pull Request aus einem Repo erreicht dich nur, wenn deine Rolle im Arbeitsbereich das Repo erlaubt **und dein eigenes Konto auf diesem Code-Host es lesen kann**. Administratoren des Arbeitsbereichs und der Besitzer folgen derselben Regel. Sind einige Repos ausgeblendet, sagen Posteingang und PR-Warteschlange, wie viele und warum, ohne sie zu nennen:
+- Aktiviere **Control Center als Co-Autor nennen** (Admins legen den Standard für den Arbeitsbereich unter **Einstellungen → Arbeitsbereich → Allgemein** fest).
+- Klicke unter **Verifizierte Commits** auf **Signierschlüssel erstellen** und füge den öffentlichen SSH-Schlüssel als **Signierschlüssel** auf GitHub (**Einstellungen → SSH- und GPG-Schlüssel**) oder GitLab (**Einstellungen → SSH-Schlüssel**, Verwendungstyp **Signierung aktiv**) hinzu. Füge ihn **nicht** bei Bitbucket hinzu, wo SSH-Schlüssel auch als Anmeldeschlüssel dienen.
 
-- **Melde dich bei GitHub an, um Pull Requests aus 3 weiteren Repositorys zu sehen**: Du hast diesen Code-Host hier noch nicht verbunden. Melde dich an, dann erscheinen sie
-- **3 Repositorys sind ausgeblendet, weil dein GitHub-Konto sie nicht sieht**: Frag jemanden mit Zugriff auf dem Code-Host
-- **3 Repositorys sind ausgeblendet, weil du in diesem Arbeitsbereich keinen Zugriff darauf hast**: Frag einen Administrator des Arbeitsbereichs um Zugriff
-- **Dein Zugriff auf 3 weitere Repositorys wird geprüft…**: Wird kurz angezeigt, während Control Center prüft, was dein Konto lesen kann
+Der private Schlüssel bleibt auf dem Server; **Schlüssel löschen** beendet das Signieren sofort.
 
-Code folgt derselben Regel. Um Dateien, Diffs oder die Suche eines Repos zu öffnen oder ein Terminal darauf, brauchst du dessen Freigabe in diesem Arbeitsbereich, und dein eigenes Forge-Konto muss es lesen können; für Administratoren des Arbeitsbereichs gilt das ebenso, nur der Serverinhaber ist ausgenommen. Review-Bereiche und Pipeline-Läufe zu einem Pull Request, den du nicht sehen kannst, sind dir ebenfalls verborgen. Siehe [Code folgt dem Forge](/de-DE/handbuch/konzepte/autorisierung/#code-folgt-dem-code-host).
+## Funktionsvergleich der Code-Hosts
 
-## Gemischte Arbeitsbereiche
+Alle drei unterstützen das Auflisten und Öffnen von PRs, Diffs, Kommentaren im Code und auf oberster Ebene, Reviews, das Mergen und das Schließen (GitLab nennt sie Merge Requests).
 
-Control Center kennt dich **je Code-Host**, daher stimmen „braucht meine Prüfung“ und „von mir erstellt“ für jedes Repo. Ein Code-Host, der ausfällt, am Rate-Limit hängt oder nicht verbunden ist, lässt die anderen in Ruhe. Ein Repo, das der Server nicht mehr erreichen kann, fällt heraus, und der **Hinweis zum Repo-Zugriff** nennt es mit der Abhilfe: die GitHub App auf seiner Organisation installieren, das Repo zu den Repositories der App hinzufügen, eine pausierte Installation fortsetzen, das verantwortliche Mitglied sich erneut anmelden lassen oder ein Automatisierungstoken für ein GitLab- oder Bitbucket-Repo hinzufügen.
+| Funktion | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Ausstehende (gebündelte) Reviews | Ja | Ja | Nein |
+| Änderungen anfordern | Ja | Ja | Ja |
+| Review erneut anfordern / Threads auflösen / Status „angesehen“ synchronisieren | Ja | Nein | Nein |
+| Reaktionen / Team-Reviewer / Entwurfs-PRs / Labels | Ja | Ja | Nein |
+| CI-Status am PR | Ja | Ja | Ja |
+| In die Logs eines CI-Jobs einsteigen | Ja | Ja | Nein |
+| CI erneut ausführen / Konfliktlösung / PR-Stacks / Abfrage von Benachrichtigungen | Ja | Nein | Nein |
+| Serverseitige PR-Head-Ref | Ja | Ja | Nein |
 
-## Was jeder Code-Host kann
-
-Jeder Code-Host unterstützt die Kernschleife: Pull Requests auflisten und öffnen, Diffs lesen, inline und auf oberster Ebene kommentieren, ein Review abgeben, mergen und schließen. GitLab nennt einen Pull Request einen **Merge Request**. Darüber hinaus unterscheiden sich die Code-Hosts, und Control Center blendet aus, was ein Code-Host nicht kann:
-
-| Fähigkeit                                    | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Gebündelte (ausstehende) Reviews             |   ✓    |   ✓    |     —     |
-| Änderungen anfordern                         |   ✓    |   ✓    |     ✓     |
-| Review erneut anfordern           |   ✓    |   —    |     —     |
-| Kommentarstränge auflösen         |   ✓    |   —    |     —     |
-| „Angesehen“-Status pro Datei, synchronisiert |   ✓    |   —    |     —     |
-| Emoji-Reaktionen                             |   ✓    |   ✓    |     —     |
-| Team- oder Gruppen-Reviewer                  |   ✓    |   ✓    |     —     |
-| Vorgeschlagene Prüfer                        |   ✓    |   —    |     ✓     |
-| Entwurf / bereit für Review       |   ✓    |   ✓    |     —     |
-| Labels                            |   ✓    |   ✓    |     —     |
-| CI-Ergebnisse an einem PR                    |   ✓    |   ✓    |     ✓     |
-| Schritte und Logs eines CI-Jobs aufklappen   |   ✓    |   ✓    |     —     |
-| CI erneut ausführen              |   ✓    |   —    |     —     |
-| Merge-Konflikte auflösen          |   ✓    |   —    |     —     |
-| Gestapelte Pull Requests                     |   ✓    |   —    |     —     |
-| Vorlagen für die PR-Beschreibung             |   ✓    |   ✓    |     —     |
-| Abruf von Benachrichtigungen                 |   ✓    |   —    |     —     |
-| Ausführliche Nutzerprofile                   |   ✓    |   ✓    |     —     |
-| Serverseitige PR-Head-Ref                    |   ✓    |   ✓    |     —     |
-
-Fehlt eine Fähigkeit, baut die Funktion ehrlich ab:
-
-- Der **Status „angesehen“** funktioniert weiter, aber nur auf dem Gerät, auf dem du ihn gesetzt hast.
-- **Gebündelte Reviews** auf Bitbucket gehen Kommentar für Kommentar raus, Reviewer sehen sie also einzeln ankommen statt alle auf einmal.
-- **Keine PR-Head-Ref** auf Bitbucket heißt: Beim Auschecken eines Pull Requests wird der Quell-Branch über den Namen geholt, und das scheitert, sobald der Branch gelöscht ist.
-
-## Fehlersuche
-
-### Hintergrundarbeit an einem GitLab- oder Bitbucket-Repo ist pausiert
-
-Das Repo hat kein Automatisierungstoken, das es lesen kann. Ein Administrator des Arbeitsbereichs fügt eines für das Repo oder für den ganzen Arbeitsbereich hinzu; siehe [Ein Automatisierungstoken hinzufügen](#ein-automatisierungstoken-hinzufügen). Dein eigenes persönliches Token hebt die Pause nicht auf: Hintergrundarbeit nutzt nie das Token eines Mitglieds.
-
-### Ein GitLab- oder Bitbucket-Token wird angenommen, spätere Anfragen scheitern
-
-Beim Speichern wird das Konto hinter dem Token geprüft, nicht seine Berechtigungen. Prüfe die Berechtigungen und das Ablaufdatum des Tokens beim Code-Host. Bei Bitbucket gibst du deine E-Mail-Adresse des Atlassian-Kontos zusammen mit dem API-Token ein.
-
-### Ein Repo lässt sich nicht registrieren
-
-Zur Registrierung müssen alle drei gelten: Der Pfad liegt in einem Git-Arbeitsbaum, er hat ein `origin`-Remote, und dieses Remote zeigt auf github.com, gitlab.com oder bitbucket.org. Das `origin` muss außerdem das Repository sein, das du verknüpfst, und einen Ordner außerhalb des Speichers des Arbeitsbereichs kann nur der Serverinhaber verknüpfen. Siehe [Repos zu einem Arbeitsbereich hinzufügen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/).
-
-### Ich habe eine Freigabe, aber das Repository sagt, mein Konto kann es nicht lesen
-
-Dein eigenes Forge-Konto kann dieses Repository nicht lesen, daher bleibt sein Code für dich gesperrt, was der Arbeitsbereich auch freigibt. Melde dich unter **Code-Hosting** oben beim Forge an oder erhalte beim Forge Zugriff auf das Repository.
-
-### „Dein Forge-Zugriff konnte nicht bestätigt werden“
-
-Der Forge war zur Prüfung nicht erreichbar, daher hat Control Center abgelehnt, statt zu raten. Versuche es gleich noch einmal.
-
-### _repo_ zeigt jetzt auf ein anderes Repository
-
-Das Repository hinter diesem Pfad hat sich geändert: Es wurde gelöscht und neu angelegt oder verschoben und ersetzt. Control Center sendet ihm nichts, bis ein Administrator des Arbeitsbereichs im Hinweis oder in der Zeile des Repositorys auf **Neu verknüpfen** klickt. Eine einfache Umbenennung oder Übertragung wird von selbst nachverfolgt und zeigt diesen Hinweis nie.
+Klicke auf den Avatar eines GitHub-Nutzers oder -Teams, um dessen Profil und den PR-Verlauf im Arbeitsbereich zu öffnen (`/users/<login>`, `/teams/<org>/<team>`). Die Titelleiste zeigt außerdem einen Statusindikator, wenn GitHub, Claude, OpenAI oder Kimi Störungen melden.
 
 ## Verwandte Anleitungen
 
-- [Repos zu einem Arbeitsbereich hinzufügen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/)
-- [GitHub-Integration einrichten](/de-DE/handbuch/anleitungen/github-integration/)
-- [Einen PR prüfen und mergen](/de-DE/handbuch/anleitungen/pr-pruefen-und-mergen/)
-- [Deinen Posteingang triagieren](/de-DE/handbuch/anleitungen/posteingang-triagieren/)
+- [Repositories hinzufügen und Code durchsuchen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/)
+- [Pull-Requests prüfen und mergen](/de-DE/handbuch/anleitungen/pr-pruefen-und-mergen/)
+- [Control Center Connect hosten](/de-DE/handbuch/anleitungen/connect-server-betreiben/)
+
+## Verwandte Konzepte
+
+- [Berechtigungen, Rollen und SSO](/de-DE/handbuch/konzepte/autorisierung/)
+- [Referenz zu Control Center Connect](/de-DE/handbuch/referenz/connect/)

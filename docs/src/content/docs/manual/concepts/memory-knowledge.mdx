@@ -1,130 +1,45 @@
 ---
-title: Memory and knowledge
-description: How Control Center stores agent knowledge, what actually reaches an agent's prompt and why memory reads are fail-open.
+title: Memory and code intelligence
+description: How workspace memory (facts, policies, scratchpads) reaches agent prompts, and how the code graph, LSP, structural search, and debugger complement each other.
 ---
 
-## What memory is for
+Control Center gives agents two kinds of durable awareness: **memory** (what your team decided and learned) and **code intelligence** (what your code defines, calls, and compiles).
 
-Without memory, every agent conversation starts from zero: the same convention
-has to be re-explained, the same decision re-litigated, the same dead end
-re-explored. Memory is the workspace-scoped store that survives runs and it
-exists so that knowledge produced by one agent is findable by another later.
+## Workspace memory: facts, policies, and scratchpads
 
-It has three layers and they answer different questions:
+| Layer | Purpose | How it reaches the prompt |
+| --- | --- | --- |
+| **Facts** | Knowledge with a confidence score (conventions, outcomes, decisions) | Searched via `search_memory` (plus a small keyword shortlist at dispatch) |
+| **Policies** | Rules agents must follow, grouped by domain | **All active policies** are injected into every dispatch, unfiltered |
+| **Working memory** | Private per-agent scratchpad | Injected into that agent's prompt verbatim |
 
-1. **Facts** — what is true (a convention, an outcome, a decision).
-2. **Policies** — what agents must do about it (a normative rule).
-3. **Working memory** — what one agent was in the middle of.
+- **History over overwrites:** contradicting a fact supersedes the old one instead of overwriting it, keeping an audit trail.
+- **Scope:** domains are either workspace-wide or scoped to one repository (repo-scoped facts rank higher inside that repo).
+- **Dispatch preamble:** includes every active policy, the agent's scratchpad, and up to 5 keyword-matched facts (~1,200 chars, only for tasks ≥20 chars). Agents call `search_memory` for hybrid keyword + semantic recall (semantic recall requires the embedding model installed *before* facts are written).
+- **Who writes:** agents write via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory`, and `harmonize_memory`. After a verified goal or `/refine`, proposed **improvements** wait for human approval.
 
-The distinction matters because they reach the agent by different routes. Facts
-are searched. Policies are pushed. Working memory is private.
-
-## Facts
-
-A fact is a short piece of knowledge in a domain and topic, with a confidence.
-Its type decides how fast it fades at recall: a time-boxed commitment fades
-quickly while a stable fact about a person or a codebase does not. Who stated
-it seeds its confidence (a person counts more than an agent's inference), and
-mentioning it again raises it.
-
-Facts are never edited in place when they are contradicted. Writing a fact runs
-conflict detection against same-domain, same-topic facts and supersedes the
-loser, recording a conflict row. The audit trail is the point: you can always
-see what was believed before and what replaced it.
-
-## Policies
-
-A policy is a normative rule derived from facts, scoped to a workspace and
-domain, which is either active or not.
-
-Every **active** policy in the workspace is injected into **every** dispatch,
-unfiltered — no filtering by domain, role, task, or space. This is worth
-knowing before you write your twentieth policy, because policies compete for
-the same context window as the task. A policy's required role describes who the
-rule is aimed at; it does not stop the rule reaching everyone else.
-
-## Domains
-
-A domain groups facts and policies within a workspace. A domain is either
-workspace-wide (`architecture`) or scoped to one repository. The same name in
-both scopes is two independent stores: a fact that is true of one codebase does
-not overwrite the workspace-wide one. Recall ranks repo-scoped memory first when
-the agent is working in that repo; it does not filter the rest out.
-
-## Access control is fail-open for reads
-
-Access grants map an agent role and a domain to `none`, `read` or `write`.
-
-:::caution[A missing grant means read, not deny]
-When there is no grant for a role and domain, the effective permission is
-**`read`**. The one write that checks a grant is `propose_policy`, which needs
-`write`; fact writes are not checked. Putting sensitive content in a memory
-domain does not restrict who can read it unless you have explicitly written a
-`none` grant for every role that should not see it. There is no UI for grants;
-they are set over the `memory_access_grant.*` operations.
+:::note[Memory read permissions]
+Memory reads are fail-open by default: missing `memory_access_grant.*` entries default to `read`, while policy writes (`propose_policy`) require explicit `write`. Write an explicit `none` grant if a role must not read a domain.
 :::
 
-The asymmetry — soft on reads, hard on policy writes — is a deliberate trade.
-Memory is most useful when it circulates and a read denial produces an agent
-that silently knows less rather than one that reports a problem. A policy-write
-denial, by contrast, is loud and correctable, so that is where the enforcement
-sits.
+## Code intelligence: four complementary tools
 
-## Working memory
+| Mechanism | Question answered | Why it exists |
+| --- | --- | --- |
+| **Code graph** (tree-sitter) | What symbols exist and what depends on them? | Fast, cheap impact radius across 20 languages — no type checker needed |
+| **Language server (LSP)** | Does this compile, and what is its type? | Wrapped around `write`, `edit`, and `apply_patch` so **only newly introduced** compiler errors appear immediately after an edit |
+| **Structural search** (`ast_grep` / `ast_edit`) | Where does this syntax *shape* appear? | Parses the real grammar (ignores strings/comments; repeated `$X` must match identical code). Rewrites stage as proposals and commit **all-or-nothing** |
+| **Debugger (DAP)** | What was true right here at runtime? | Stopped stack frames reveal every local and caller at once, avoiding print-debug loops (auto-closes after 30 min) |
 
-Each agent has a free-text scratchpad. It persists across runs, is private to
-that agent and is injected into its prompt at every dispatch. It is where "I
-was halfway through refactoring auth" lives — the state that is worth carrying
-to the next run but not worth promoting to a durable fact.
+Language servers only launch from a built-in allowlist (project-local binaries like `node_modules/.bin` run only inside a sandbox), start lazily on demand, and shut down when idle.
 
-## What actually reaches an agent's prompt
+## Related guides
 
-At dispatch, the memory preamble is assembled from exactly three things:
-
-- **Every active workspace policy**.
-- **The agent's own working memory**, verbatim.
-- **A keyword-matched shortlist of facts** for this task — at most five, within
-  a ~1,200-character budget and only when the task description is at least 20
-  characters long. Shorter tasks get no facts at all.
-
-The shortlist is keyword-only to keep dispatch fast. The preamble closes by
-telling the agent to verify load-bearing items with `search_memory`, which is
-where the full recall model lives. No access grants are consulted on this path.
-
-## Recall
-
-The agent-facing `search_memory` tool searches by keyword, by meaning, or both
-(the default). The combined search also weighs recent facts and facts connected
-to the best matches, so it can surface a fact that answers the question without
-sharing any of its words, and it spreads the results so five restatements of
-one fact do not crowd out four different ones.
-
-:::note[Semantic recall is silent until the model is installed]
-Search by meaning only works once the on-device embedding model has been
-downloaded, and facts written before then never gain vectors.
-:::
-
-The search box on the Memory page is a simpler filter, so "I searched and did
-not find it" in the UI is not evidence the agent will not find it.
-
-## Who writes memory
-
-Agents write memory; people review it. Agents propose facts and policies with
-`propose_fact` and `propose_policy` (`supersede_fact` / `supersede_policy` to
-replace them). `remember` writes a short-lived item that `consolidate_memory`
-may later promote to a fact, and `record_observation` and `update_my_notes`
-write the private scratchpad. `consolidate_memory` merges and prunes facts and
-`harmonize_memory` reconciles beliefs that diverged across agents; agents run
-them, nothing runs them on a timer.
-
-After a verified goal, or when you type `/refine`, a short review may propose
-**improvements**: a fact, a policy, a note on the agent or a skill change. They
-apply only when someone accepts them. The memory browser at **Settings →
-Workspace → Memory** is where you correct memory and decide on improvements;
-see [Manage workspace memory](/manual/guides/manage-memory/).
+- [Skills and workspace memory](/manual/guides/manage-skills/)
+- [Add repositories and search code](/manual/guides/add-repos/)
+- [Debug code and explore data](/manual/guides/debug-a-failing-test/)
 
 ## Related concepts
 
-- [The agent model](/manual/concepts/agent-model/): roles are what grants are written against
-- [Workspaces and isolation](/manual/concepts/workspaces/): memory is workspace-scoped and lives in that workspace's own database file
-- [Manage workspace memory](/manual/guides/manage-memory/): working with memory in practice
+- [Workspaces and multiplayer](/manual/concepts/workspaces/)
+- [AI pull-request review](/manual/concepts/ai-review/)

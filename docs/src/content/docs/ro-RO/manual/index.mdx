@@ -1,13 +1,13 @@
 ---
 title: Introducere
-description: Control Center este cabina de comandă pentru dezvoltarea software cu mai mulți agenți.
+description: Control Center aduce laolaltă agenții AI, revizuirile de cod, tichetele, documentele și întâlnirile într-un singur spațiu de lucru.
 slug: ro-RO/manual
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center îți dă controlul asupra unei flote de agenți IA de programare. Pornește agenți, urmărește-i lucrând în timp real, revizuiește-le PR-urile și gestionează repo-uri, spații de lucru și integrări — dintr-o aplicație desktop nativă, dintr-un browser sau de pe telefon.
+Control Center este un spațiu de lucru în care tu și agenții AI livrați munca împreună. Discuți cu agenții, urmărești tichete, scrii documente, înregistrezi întâlniri, revizuiești pull request-uri și automatizezi fluxuri de lucru în mai mulți pași, de pe desktop, din browser sau de pe telefon.
 
 <div className="docs-start not-content">
   <LinkButton href="/ro-RO/manual/pornire-rapida/" icon="right-arrow">Pornire rapidă</LinkButton>
@@ -16,30 +16,48 @@ Control Center îți dă controlul asupra unei flote de agenți IA de programare
 
 ## Ce poți face
 
-- **Trimite mesaje agenților**: spațiile sunt modul principal de a dirija flota. Menționează un agent cu @ și acesta lucrează în propria copie a depozitelor tale, astfel încât mai mulți pot programa și revizui în paralel fără să atingă checkout-ul tău
-- **Orchestrează cererile mari**: dă orchestratorului un obiectiv, aprobă o singură dată planul întregii echipe pe care îl propune, iar un [pipeline](/ro-RO/manual/concepte/pipeline-uri/) generat îl rulează
-- **Revizuiește și îmbină PR-uri** cu un vizualizator de diff integrat, comentarii inline și revizuire bazată pe IA
-- **Oferă agenților mașini de unică folosință**: o [stație](/ro-RO/manual/ghiduri-practice/foloseste-statii/) este o mașină virtuală de unică folosință (un browser, un desktop, un telefon sau un terminal izolat) pe care agentul o conduce în timp ce tu urmărești în direct și poți prelua controlul
-- **Automatizează fluxurile de lucru** cu pipeline-uri bazate pe DAG, declanșate de evenimente sau de programări
-- **Gestionează cunoștințele** cu memorie, fapte și politici la nivel de spațiu de lucru
-- **Urmărește munca** cu tichete, proiecte și delegare, independent de furnizor
-- **Înregistrează întâlniri** cu captură, transcriere și diarizare pe propriile mașini, apoi rezumate în note, acțiuni și decizii
-- **Vezi-ți ziua** cu sincronizare Google Calendar, RSVP, alerte de întâlnire și înregistrare cu legare
-- **Acționează de pe telefon**: [asociază-l](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/) cu serverul tău pentru a răspunde la aprobări, a urmări și a dirija conversațiile, a sorta tichetele și a revizui PR-urile, cu notificări când ceva are nevoie de tine.
-- **Condu agenții din Slack**: conectează un spațiu de lucru la o aplicație de chat și menționează botul, răspunde într-un fir Slack sau deschide un tichet cu o comandă slash — printr-o conexiune către exterior, astfel încât nu este nevoie de niciun punct final public
-- **Integrează** cu GitHub, GitLab, Bitbucket, Linear, Slack și Google Calendar și ajunge la uneltele proprii Control Center din alți agenți prin MCP
+<CardGrid>
+  <LinkCard
+    title="Lucrează în spații"
+    href="/ro-RO/manual/ghiduri-practice/spatii/"
+    description="Discută cu colegii și cu agenții pe o singură temă. Modificările de cod se fac într-o copie izolată a depozitului tău, astfel că fișierele tale locale rămân în siguranță."
+  />
+  <LinkCard
+    title="Documente, tichete și întâlniri"
+    href="/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/"
+    description="Scrie documente și tablouri albe în Markdown, gestionează tichete, sincronizează Google Calendar și înregistrează întâlniri cu etichete pentru vorbitori și rezumate."
+  />
+  <LinkCard
+    title="Revizuiește pull request-uri"
+    href="/ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr/"
+    description="Inspectează diff-urile, rulează revizuiri de cod cu AI, comentează inline și îmbină pull request-uri GitHub, GitLab sau Bitbucket fără să schimbi filele."
+  />
+  <LinkCard
+    title="Automatizează și orchestrează"
+    href="/ro-RO/manual/ghiduri-practice/plan-studio/"
+    description="Transformă cererile mari în planuri aprobate, stabilește obiective de lungă durată sau rulează pipeline-uri declanșate de evenimente și de programe."
+  />
+</CardGrid>
 
-## Nu trebuie să-l instalezi
+Poți, de asemenea, să le oferi agenților mașini virtuale de unică folosință (**stații**) pentru a testa aplicații în timp real, să conduci agenții din **Slack**, să acționezi aprobările de pe **telefon** și să conectezi unelte externe prin **MCP**.
 
-Aceeași aplicație rulează în browserul tău la [app.usectrl.dev](https://app.usectrl.dev). Fiecare client este un randator subțire peste un server care deține datele tale și face lucrul: desktopul poate rula acel server pentru tine, în timp ce aplicația web se conectează la unul pe care îl rulezi tu. Vezi [Instalare](/ro-RO/manual/instalare/#folosește-o-în-browser) și [Implementare și clienți](/ro-RO/manual/concepte/implementare/).
+## Începe în funcție de rol
 
-## Pașii următori
+- **Nou în Control Center (manageri de produs, designeri sau oricine):** urmează [Pornire rapidă](/ro-RO/manual/pornire-rapida/), apoi explorează [Spațiile](/ro-RO/manual/ghiduri-practice/spatii/), [Documentele](/ro-RO/manual/ghiduri-practice/documente/) și [Întâlnirile](/ro-RO/manual/ghiduri-practice/inregistreaza-intalnire/).
+- **Dezvoltatori:** [Adaugă depozite și caută în cod](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/), [Rulează agenți în paralel](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/) și [Revizuiește pull request-uri](/ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr/).
+- **Administratori și cei care își găzduiesc serverul:** [Găzduiește un server propriu](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/), [Configurează guardrail-urile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/) și [Configurează SSO](/ro-RO/manual/ghiduri-practice/sso-oidc/).
+
+## Desktop sau browser?
+
+Folosește aplicația desktop pentru cea mai simplă configurare (ea rulează serverul pentru tine) sau deschide [app.usectrl.dev](https://app.usectrl.dev) în browser și conectează-te la un server pe care îl rulezi. Datele tale rămân pe serverul tău în ambele cazuri. Vezi [Instalare](/ro-RO/manual/instalare/) și [Arhitectură și implementare](/ro-RO/manual/concepte/arhitectura/).
+
+## Explorează manualul
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Instalare" href="/ro-RO/manual/instalare/" description="Descărcări, cerințe de sistem și unde rulează serverul." />
-  <LinkCard title="Pornire rapidă" href="/ro-RO/manual/pornire-rapida/" description="Cel mai scurt drum complet până la un agent care lucrează pe depozitul tău." />
-  <LinkCard title="Tutoriale" href="/ro-RO/manual/tutoriale/" description="Lecții mai lungi, în ordine, începând cu primul tău spațiu de lucru." />
-  <LinkCard title="Ghiduri" href="/ro-RO/manual/ghiduri-practice/" description="Rețete pentru câte o sarcină pe rând: adaugă depozite, configurează guardrail-uri sau asociază telefonul." />
-  <LinkCard title="Concepte" href="/ro-RO/manual/concepte/" description="De ce produsul funcționează așa cum funcționează, începând cu implementarea și clienții." />
-  <LinkCard title="Referință" href="/ro-RO/manual/referinta/" description="Tabele complete pentru rute, instrumente MCP, scurtături de tastatură și comanda serverului." />
+  <LinkCard title="Instalare" href="/ro-RO/manual/instalare/" description="Descărcări, cerințe de sistem și prima pornire." />
+  <LinkCard title="Pornire rapidă" href="/ro-RO/manual/pornire-rapida/" description="Rulează primul tău agent pe un depozit real în cinci minute." />
+  <LinkCard title="Tutoriale" href="/ro-RO/manual/tutoriale/" description="Patru lecții practice scurte, în ordine." />
+  <LinkCard title="Ghiduri practice" href="/ro-RO/manual/ghiduri-practice/" description="Rețete pas cu pas, grupate pe fluxuri de lucru." />
+  <LinkCard title="Concepte" href="/ro-RO/manual/concepte/" description="Explicații scurte despre modul în care funcționează Control Center." />
+  <LinkCard title="Referință" href="/ro-RO/manual/referinta/" description="Comenzi, unelte, setări, scurtături de tastatură și glosar." />
 </div>

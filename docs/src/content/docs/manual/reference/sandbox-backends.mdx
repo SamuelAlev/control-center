@@ -1,225 +1,55 @@
 ---
-title: Sandbox backends
-description: The sandbox backends, where they are applied and every value object the sandbox runtime uses.
+title: Sandboxes, SSO, and chat bridge
+description: OS sandbox backends, server-hosted terminals, egress proxies, SAML/OIDC/SCIM endpoints and errors, and Slack chat bridge specs.
 ---
 
-Why each layer exists is explained in
-[Sandbox and security](/manual/concepts/sandbox-security/). This page lists
-what each backend does and how the server chooses.
+## Sandbox backends
 
-## Postures
+At boot, `cc_server` selects one posture (printed as `sandbox=<value>`): `native` (wrapped), `off` (`--sandbox off`, unconfined for all), or `unavailable` (Windows always, Linux without `bwrap`/`socat`; owner-only unconfined, others get `sandbox_unavailable`). Built-in in-process file tools run outside the OS sandbox on every host.
 
-`cc_server` decides once at boot how agents run on this host, and the decision holds until it restarts.
-
-| Posture | When | Agent runs | Startup line |
-| --- | --- | --- | --- |
-| `native` | The probe found a backend and `--sandbox` is not `off` | Every run is wrapped: the Claude Code CLI and the built-in agent's `bash` and tool processes | `agent sandbox ON` plus the backend note |
-| `off` | The server owner started it with `--sandbox off` | Every member's runs start unconfined on this host | `agent sandbox DISABLED by --sandbox off` |
-| `unavailable` | The sandbox is on but the probe found no backend (**Windows always**, and Linux or WSL2 without `bwrap` and `socat`) | Only runs whose accountable person is the server [owner](/manual/concepts/authorization/#the-server-owner) start, unconfined; anyone else's is refused before a credential is minted or a process starts. With no owner recorded, nobody's run starts | `no OS-native agent sandbox on this host` plus the install hint |
-
-The exposure line printed at startup carries the same decision as `sandbox=native`, `sandbox=off` or `sandbox=unavailable`. `GET /healthz` carries no sandbox field.
-
-A refused run fails with the code `sandbox_unavailable`. The app shows it as **Agents need a sandbox on this server**: "This server has no sandbox, so only its owner can run agents here. The owner can install the sandbox or turn sandboxing off for everyone."
-
-`--sandbox` / `CC_SERVER_SANDBOX` accepts `on` (default) or `off`.
-
-The host is never a fallback for a sandboxed server: if it has no sandbox to give a run, its tool processes and `bash` commands are refused. The built-in agent's in-process file tools (read, write, edit, apply patch, search, find, search_files) are outside the sandbox on every host.
-
-## Backend overview
-
-| Backend     | Value     | Platform                                      | Availability                                                                                                      |
-| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Enclosed VM | `microvm` | macOS, Linux, Windows (microVM hypervisor)    | Probe-gated on the microVM runtime; applies to interactive terminals — the shell runs inside a [rig](/manual/concepts/rigs/), not on the host |
-| Native      | `native`  | macOS (Seatbelt), Linux and WSL2 (bubblewrap) | Probed at boot; Linux refuses a run requiring filename-glob write denies, which bubblewrap cannot enforce |
-| None        | `none`    | All                                           | The terminal's default; agent dispatch uses it under `--sandbox off`, and for the owner's own runs when no backend is available |
-
-**`microvm` is the one backend with a kernel boundary** — the workload
-genuinely does not run on the host. Asking for it explicitly on a host that
-cannot boot a VM fails; only an unspecified default steps down to `native`,
-with a log line saying so. The session's actual backend is badged, so a
-terminal never claims to be enclosed while running on the host. Lifecycle,
-images and egress for the VM itself are covered by the
-[rigs reference](/manual/reference/rigs/).
-
-## Probe results
-
-The probe runs once, at server boot.
-
-| Host                                   | `available` | Note / hint                                                               |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
-| macOS                                  | `true`      | `sandbox-exec` (Seatbelt) — namespace isolation, no kernel boundary       |
-| Linux or WSL2 with `bwrap` and `socat` | `true`      | bubblewrap — namespace isolation, no kernel boundary                      |
-| Linux or WSL2 missing either tool      | `false`     | `requiresInstall: true`, with an install hint naming the missing packages |
-| Any other platform                     | `false`     | Native sandbox is not offered on this platform                            |
-
-## Native backend
-
-### macOS: Seatbelt
-
-The generated profile is **permissive by default** (`(allow default)`) and carves out denies, because a fully deny-by-default profile makes an interactive shell unusable. An agent can still read most of the host; your registered checkouts are protected by explicit write and rename denials, not by invisibility.
-
-- **Filesystem reads**: denied for the secret paths (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` and the rest of the deny-read set), the server's data directory and `.env`
-- **Filesystem writes**: reset to deny, then explicit allows, with the mandatory-deny paths (shell rc files, `.git/hooks`, Claude config, protected checkouts, git's global configuration) blocked even inside a writable root. Renames and deletes are denied on every denied path and its ancestors, so a rename cannot bypass a write-deny
-- **Process**: the always-dangerous binaries cannot run, and nothing under `$HOME` or in the shared temp directories runs except known toolchain install trees (corepack, npx and `pnpm dlx` caches, node version managers, Playwright browsers, rustup and cargo, Go, fvm and the pub cache, pyenv, uv and pipx, rbenv, sdkman, mise, asdf and `~/.local/bin`), the run's own worktrees, folders approved in **Settings → Server → Sandbox**, and the session's private `TMPDIR` under `/private/tmp`, where programs it builds can run
-- **Network**: restricted to the session's proxy ports, the server's own agent endpoint and DNS; TCP listening is denied. Unix sockets are allowed only inside the session's private `TMPDIR`, so your SSH agent and other sockets stay unreachable
-- **The server's own commands**: see [The server's command folders](#the-servers-command-folders)
-- **Start-up files**: every home path the profile denies reading is also denied writing, and the start-up files of the server user's shells and sessions (`.zshenv`, `.zlogin`, `.bash_login`, fish config, systemd user units, autostart entries and the like) are write-denied in every mode
-
-Requirements: `/usr/bin/sandbox-exec`, part of every macOS install.
-
-### Linux: bubblewrap
-
-- **Filesystem**: a mount namespace with only the bound paths visible; the server's data directory is a hidden empty directory
-- **Network**: an unshared network namespace; traffic reaches the host proxies through `socat` Unix-socket bridges
-- **Process**: PID namespace isolation
-- **The server's own commands and start-up files**: the same protections as on macOS, expressed as bubblewrap binds. They are not verified on Linux yet, and a missing command folder there can still be created
-
-Requirements: `bubblewrap` and `socat` installed (`sudo apt-get install bubblewrap socat` on Debian/Ubuntu), and kernel namespace support.
-
-Bubblewrap can shadow an existing path but cannot forbid a *new* `.env`,
-`*.key` or `*.pem` file inside a writable bind. The standard dispatch policy
-requires these filename-glob denies, so native agent dispatch currently
-**fails closed on Linux/WSL2 even when the probe finds bubblewrap**. It does not
-run with a silently weaker policy.
-
-In practice a Linux or WSL2 server runs agents today in one of two ways.
-Started with `--sandbox off`, it runs every member's agents unconfined. Without
-bubblewrap or `socat` installed, it is `unavailable` and runs the server owner's
-agents alone, unconfined. With both tools installed and the sandbox on, every
-run fails closed, the owner's included.
-
-## The server's command folders
-
-The server finds, once at start, every folder it runs programs from: each entry of its `PATH`, the per-user tool folders it probes (such as `~/.local/bin`, `~/.bun/bin` and the npm, yarn and pnpm global folders), and the real folder behind every link on the way (version-manager links such as `~/fvm/default` or an fnm default). Inside a sandbox, an agent cannot add, replace, delete or rename a command in those folders, the link leading to one, or the installed package a linked command points into, and cannot rename the folders above them. Otherwise a sandboxed run could plant a program that the server, or the person, later starts outside the sandbox.
-
-What this changes for a run:
-
-- Global installs from inside a sandboxed run fail with "Operation not permitted": `npm i -g`, `pnpm add -g`, `yarn global add`, `bun add -g`, `corepack enable`, `pipx install`, `uv tool install`, and `cargo install`, `go install` or `dart pub global activate` when their bin folder is on the server's `PATH`.
-- Switching a default version fails the same way (`fnm default`, `nvm alias default`, `fvm global`), as does a tool updating itself in place.
-- Project-local installs (`node_modules/.bin`), `npx`, `pnpm dlx`, package managers managed by corepack, SDK caches and normal builds keep working.
-
-To make a global tool available to agents, install it on the server itself, as the server's user, and restart the server so the new command is protected too. Or install it in the project. A command installed after the server started is fully protected only from the next start.
-
-Enforced and tested on macOS. On Linux the same rules are bubblewrap binds that are not verified yet. Windows has no sandbox.
-
-## None backend
-
-No sandboxing. The process runs directly on the host with the host's filesystem, network and process access. The built-in agent's `bash` still gets a sanitized environment and the command policy; Claude Code inherits the server's environment. Agent dispatch uses it for every run under `--sandbox off`, and on a host with no available backend for the server owner's own runs only. For a terminal it is the host shell, which only the server owner may open.
-
-## Server-hosted terminal
-
-The server-hosted terminal opens the host shell only for the server's [owner](/manual/concepts/authorization/#the-server-owner). Everyone else gets a sandboxed terminal, with an agent's limits, in the workspace's own directories.
-
-How the backend is chosen for a session:
-
-| Asked for | Server owner | Anyone else |
+| Backend | Platform | Notes |
 | --- | --- | --- |
-| Nothing | The server's default backend | The default, with `none` replaced by `native` |
-| `none` (the host shell) | Host shell | Refused: the host shell runs on the server without a sandbox |
-| `native` | Native sandbox, owner profile | Native sandbox, agent profile |
-| `microvm` | Enclosed VM | Enclosed VM |
-| An unknown name | Refused | Refused |
+| `microvm` | macOS, Linux, Windows | True kernel boundary (terminal/browser/computer rigs) |
+| `native` | macOS (`sandbox-exec` Seatbelt) | Permissive default with explicit deny-read secrets, deny-write mandatory paths & original checkouts, restricted exec under `$HOME`, loopback-only proxy egress |
+| `native` | Linux / WSL2 (`bubblewrap` + `socat`) | **Currently fails closed** on standard dispatch because bwrap cannot deny *new* `.env`/`*.key`/`*.pem` globs inside writable binds |
+| `none` | All | No confinement (used for `--sandbox off`, owner-only on `unavailable`, or owner host shells) |
 
-- **Owner profile.** `$HOME` and the session's working directory are writable, the network is open, and `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` and `~/Library/Keychains` are read-denied.
-- **Agent profile.** The same policy an agent in that workspace runs under: writes stay in the working directory, a private run directory, `/tmp` and the parts of `$HOME` an agent may write; secrets are read-denied; the network is the agent egress allowlist; programs run only from the working directory and installed toolchains.
-- A terminal opens only inside the workspace's own directories. A working directory outside them is refused, never swapped for another.
-- Only the person who opened a terminal can read, type into, resize or close it. To anyone else its id looks unknown.
+- **Command-folder protection:** folders on `PATH` and tool manager paths are write-denied inside sandboxes, so global installs (`npm i -g`, `pipx install`, `fnm default`) fail inside runs (use project-local installs or install on the host and restart).
+- **Server-hosted terminals:** only the server owner gets `none` (host shell); everyone else gets `native` agent profile. Terminals are visible only to the member who opened them.
+- **Network egress:** per-session HTTP/HTTPS + SOCKS5 proxies on `127.0.0.1` enforce a curated baseline + GitHub allowlist (wildcards: `*.example.com` or single-label `bedrock.*.amazonaws.com`; cloud metadata & telemetry sinks always denied). **Deny** on **Access the network** starts proxies with an empty allowlist.
+- **Key `SandboxSpec` fields:** `sessionId`, `workspaceId`, `bindMounts`, `networkEnabled`, `egressAllowlist`, `guestWorkdir`, `mode`, `protectedPaths` (registered checkouts), `runnerStateDirs`, `execGrantRoots`, `toolDirs`, `loopbackPorts`, `environmentScope`, `superviseProcessGroup`. Events: `stdout`, `stderr`, `exit`, `starting`, `ready`, `killed`, `violation`.
 
-The read-only forge token and the push gateway do not apply to terminals.
+## SSO configuration
 
-## Network egress
+Configured under **Settings → Server → Single sign-on** or `sso.*` RPC ops (server owner only).
 
-When a sandbox is launched, outbound network access is enforced by proxies inside `cc_server`, not by kernel firewall rules. A run that is not sandboxed gets none of this: a process it spawns reaches the network exactly as the server user would.
+- **SAML fields:** `enabled`, `idpMetadataXml`, `spEntityId`, `emailAttribute` (`email`), `displayNameAttribute` (`displayName`), `groupsAttribute` (`groups`), `clockSkewSeconds` (`90`), `allowIdpInitiated` (`false`), `wantResponseSigned` (`false`), `defaultRole` (`member`), `groupRoleMap` (no `owner`), `autoMember` (`true`), `allowJit` (`true`).
+- **OIDC fields:** `enabled`, `issuer` (https or loopback), `clientId`, `clientSecret` (stored `0600`), `groupsClaim` (`groups`), plus shared role/membership fields.
+- **Account matching order:** (1) pinned `issuer` + NameID/`sub`, (2) verified email on *both* sides (SAML signed assertion counts as verified; OIDC requires `email_verified: true`; server owner verifies via `users.vouchEmail`), (3) JIT create if `allowJit` on.
+- **Endpoints:** `GET /saml/login`, `POST /saml/acs`, `POST /saml/claim`, `GET /saml/metadata`, `GET /oidc/login`, `GET /oidc/callback`, `GET /auth/providers` (CORS `*`), `/scim/v2/Users…` (Bearer), `/scim/v2/Groups` (`501` on push), `/scim/v2/ServiceProviderConfig`.
+- **RPC ops (`sso.*`):** `getConfig`, `saveConfig`, `status`, `testConnection`, `spMetadata`, `setPairingEnabled`, `sessionPolicy`, `setSessionPolicy`, `scimRegenerateToken`.
+- **SAML validation error codes:** `signature`, `expired`, `audience`, `destination`, `request_match`, `issuer`, `recipient`, `malformed`, `status`, `invalid`, `internal`.
 
-- Each sandboxed session gets its own HTTP/HTTPS and SOCKS5 proxy pair on `127.0.0.1`, and its processes receive `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`; git over SSH goes through the SOCKS proxy. On Linux the proxies are the only way out; on macOS the profile allows nothing else.
-- Each connection's target host is matched against the session's domain allowlist; anything else is denied. Two wildcard forms, each with exactly one `*`: a leading `*.example.com` matches any subdomain (including `a.b.example.com`) but not the apex itself; a middle-label `bedrock.*.amazonaws.com` matches exactly one label (`bedrock.us-east-1.amazonaws.com`, not `bedrock.evil.attacker.amazonaws.com`).
-- The allowlist is a curated baseline (LLM providers, git hosting, package registries) plus GitHub's domains. It is not configurable.
-- A fixed deny list (cloud metadata endpoints, telemetry sinks) takes precedence over all allows.
-- With the network off, the proxies still start but allow nothing. Dispatch turns it off when the **Access the network** rule resolves to **Deny** at run start; **Allow** and **Ask first** leave it on.
+## Chat bridge
 
-## SandboxSpec
+Slack (`slack`) is the sole provider: own app uses outbound **Socket Mode** (`xoxb-` bot token, `xapp-` app-level token with `connections:write`, optional `xoxe-` config refresh token); shared app long-polls Connect.
 
-The specification passed to `SandboxPort.launch`:
+### Slack app requirements
 
-| Field             | Type                                        | Description                                                                                                                                 |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionId`       | `String`                                    | Stable session identifier (typically the space id)                                                                                          |
-| `workspaceId`     | `String`                                    | Owning workspace id                                                                                                                         |
-| `agentId`         | `String?`                                   | Agent currently bound to the sandbox, if any                                                                                                |
-| `bindMounts`      | `List<SandboxBindMount>`                    | Host→guest mounts; the sandbox sees only the host paths listed here                                                                         |
-| `networkEnabled`  | `bool` (default `true`)                     | Set at dispatch from the network-egress rule (off only when it resolves to deny). When off, per-session proxies still start but the allowlist is empty so every outbound connection is refused |
-| `egressAllowlist` | `List<String>` (default `[]`)               | Extra allowed egress domains; wildcards supported (`*.example.com`, plus a one-label middle form). Dispatch never populates this, so a wrapped run gets the curated baseline plus GitHub domains |
-| `guestWorkdir`    | `String?`                                   | Default working directory inside the sandbox; individual `exec` calls can override it                                                       |
-| `mode`            | `Mode` (default `chat`)                     | Carves the filesystem write rules: `chat` keeps bind mounts writable; `review`, `plan` and `orchestrate` are read-only                      |
-| `protectedPaths`  | `List<String>` (default `[]`)               | Host paths that must never be writable inside the sandbox, in any mode                                                                      |
-| `runnerStateDirs` | `List<String>` (default `[]`)               | Host directories the runner keeps its own state in, writable in every mode (a Control-Center-managed `CLAUDE_CONFIG_DIR` is the current one) |
-| `execGrantRoots`  | `List<String>` (default `[]`)               | Operator-approved directory trees that re-open the writable-dir exec block on macOS. Linux ignores them — bwrap has no `$HOME` exec block to re-open |
-| `toolDirs`        | `List<String>` (default `[]`)               | Directories of tools the server writes for the run (its git signer, its environment command shims): executable, never writable             |
-| `loopbackPorts`   | `List<int>` (default `[]`)                  | Host loopback ports the sandbox reaches whatever the network setting: the server's own agent endpoint and push gateway                     |
-| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>` when the space has an environment definition, so the run's proxy admits that environment's hostnames             |
-| `superviseProcessGroup` | `bool` (default `false`)              | Runs each `exec` in its own process group, so stopping it stops everything it started                                                       |
+- **Bot scopes:** `app_mentions:read`, `assistant:write`, `channels:history`, `chat:write`, `commands`, `groups:history`, `im:history`, `users:read`, `users:read.email`.
+- **Bot events:** `app_home_opened`, `app_mention`, `message.channels`, `message.groups`, `message.im`.
+- **Settings:** Socket Mode on, empty request URLs, writable **App Home → Messages** tab, `always_online`, slash command (`/cc` default: `/cc help`, `/cc ticket <title> | <description>`).
 
-`protectedPaths` holds the original registered repo checkouts, resolved per dispatch from the workspace's repos. Agents work exclusively in per-conversation copy-on-write worktrees, so the originals must never be writable from inside the sandbox — on macOS, Seatbelt's blanket `$HOME` write allowance would otherwise leave them writable via `bash`. They join the secrets deny-write set in every mode, `chat` included.
+### Key specs, storage, and RPC ops
 
-Every deny-read and deny-write path is emitted in both its literal spelling and its symlink-resolved one. The kernel matches a deny rule against the resolved path, so a rule written against a symlinked path never fires — and on macOS that is the common case rather than the exotic one, since `/tmp` resolves to `/private/tmp` and `/var/folders/…` to `/private/var/folders/…`. Entries containing `*` or `?` are treated as globs and left alone; a path that does not resolve is kept as written.
-
-## SandboxBindMount
-
-| Field       | Type                     | Description                                                                                             |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `hostPath`  | `String`                 | Absolute path on the host                                                                               |
-| `guestPath` | `String`                 | Path inside the sandbox (with the native sandbox this equals `hostPath`; retained for adapter symmetry) |
-| `readOnly`  | `bool` (default `false`) | Mount read-only when true                                                                               |
-
-## SandboxHandle
-
-Returned by `SandboxPort.launch`:
-
-| Field       | Type                   | Description                                                              |
-| ----------- | ---------------------- | ------------------------------------------------------------------------ |
-| `sessionId` | `String`               | Session identifier                                                       |
-| `backend`   | `SandboxBackend`       | Which backend is running                                                 |
-| `state`     | `SandboxState`         | Lifecycle state                                                          |
-| `error`     | `Object?`              | Set when `state` is `error`                                              |
-| `details`   | `Map<String, Object?>` | Adapter-private bookkeeping (working directory, PID, profile path, etc.) |
-
-### SandboxState
-
-| State       | Description                                 |
-| ----------- | ------------------------------------------- |
-| `created`   | Spec created but the VM has not started yet |
-| `warm`      | Running and ready to exec commands          |
-| `active`    | Currently executing a command               |
-| `suspended` | Paused / checkpointed to disk to save RAM   |
-| `destroyed` | Torn down; the handle is no longer valid    |
-| `error`     | Launch failed — see `SandboxHandle.error`   |
-
-## Sandbox events
-
-| Event type  | Description                                                  |
-| ----------- | ------------------------------------------------------------ |
-| `stdout`    | Standard output from the sandbox                             |
-| `stderr`    | Standard error from the sandbox                              |
-| `exit`      | Sandbox process exited (carries `exitCode`)                  |
-| `starting`  | Sandbox is starting up                                       |
-| `ready`     | Sandbox is ready to accept exec calls                        |
-| `killed`    | Process killed by the host (OOM, timeout, manual stop)       |
-| `violation` | A sandbox policy was violated (carries a `SandboxViolation`) |
-
-## SandboxViolation
-
-| Field                 | Type      | Description                                                                |
-| --------------------- | --------- | -------------------------------------------------------------------------- |
-| `action`              | `String`  | The denied verb (e.g. `file-read*`, `network-outbound`)                    |
-| `target`              | `String`  | Path or host that was the target of the denied operation                   |
-| `raw`                 | `String?` | Raw log line, useful for debugging                                         |
-| `pid`                 | `int?`    | Process that was denied, when known                                        |
-
-Violations appear on the run's transcript. macOS reads them from the system log; Linux recognizes "Operation not permitted" and "Permission denied" on a command's error output.
+- **Limits:** `39,000` chars/message, `3,800` stream chunk, backoff max `30s`, link codes `6` chars / `15 min` / in-memory / DM-only, ticket drafts `24 h` / `200` per workspace / in-memory, event dedupe `512`.
+- **Bounce page:** `GET /open/workspaces/<workspaceId>/(spaces|tickets)/<id>` → `control-center://…`.
+- **Bot profile limits:** `appName` 1–35, `botDisplayName` 1–80, `description` ≤140, `agentDescription` ≤300, `command` ≤32.
+- **Storage:** `<dataDir>/<workspaceId>/chat_credentials/<provider>.json` (owner-only, excluded from DB backups) + workspace tables `chat_space_links` and `chat_user_links`.
+- **RPC ops (`chat.*`):** `providers`, `status`, `connect`, `disconnect`, `listUserLinks`, `beginUserLink`, `pendingUserLink`, `confirmUserLink`, `declineUserLink`, `unlinkUser`, `ticketDrafts`, `confirmTicketDraft`, `discardTicketDraft`, `createApp`, `setupLink`, `botProfile`, `updateBotProfile` (reactive: `watchUserLinks`, `watchPendingUserLink`, `watchTicketDrafts`).
 
 ## See also
 
-- [Sandbox security](/manual/concepts/sandbox-security/)
-- [Sandbox policies](/manual/guides/sandbox-policies/)
-- [Guardrails](/manual/concepts/guardrails/)
-- [cc_server CLI](/manual/reference/cc-server-cli/): the `--sandbox` flag
+- [Guardrails and sandbox policies](/manual/guides/configure-guardrails/)
+- [Single sign-on (SSO & SCIM)](/manual/guides/sso-oidc/)
+- [Slack and chat bridges](/manual/guides/slack-integration/)

@@ -1,78 +1,60 @@
 ---
 title: Gyors kezdés
-description: Telepítse a Control Centert, konfiguráljon egy ügynököt, és nézze, ahogy a repóján dolgozik.
+description: Állítsa be a Control Centert, és küldjön első feladatát egy AI-ügynöknek öt perc alatt.
 slug: hu-HU/kezikonyv/gyors-kezdes
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-Ez a legrövidebb teljes út attól, hogy semmije sincs, odáig, hogy egy ügynök a saját kódján dolgozik. Kövesse sorrendben; minden lépés az előzőre épül.
+import { Steps } from '@astrojs/starlight/components';
 
-Szüksége van a Gitre, egy GitHub-fiókra, valamint vagy egy modellszolgáltatói fiókra (Anthropic, OpenAI, Codex, Cursor, Kimi Code vagy bármely API-kulccsal rendelkező szolgáltató), vagy egy már telepített Claude Code CLI-re. Minden mást menet közben állítunk be.
+Kövesse az alábbi lépéseket, hogy a friss telepítéstől eljusson addig, hogy egy ügynök dolgozzon a repóján.
 
-## 1. lépés: Telepítés és indítás
+**Szükséges:** Git, GitHub- (vagy GitLab-/Bitbucket-) fiók, valamint vagy egy modellszolgáltatói fiók (Anthropic, OpenAI, Codex, Cursor, Kimi Code vagy egy API-kulcs), vagy a helyileg telepített Claude Code CLI.
 
-Telepítse a Control Centert a [Telepítés](/hu-HU/kezikonyv/telepites/) oldalon leírtak szerint, majd nyissa meg.
-
-Az első indításkor az asztali alkalmazás az **Üdvözli a Control Center** képernyőt jeleníti meg. Válassza a **Futtatás ebben az alkalmazásban** lehetőséget. A Control Center saját szervert indít ezen a gépen; a **Szervertevékenység** panel mutatja a haladását, majd megnyílik a bevezetés.
-
-:::note[Inkább nem telepítene semmit?]
-Ugyanez az alkalmazás fut a böngészőben az [app.usectrl.dev](https://app.usectrl.dev) címen, de a böngészőfül nem tud szervert futtatni, ezért egyet Önnek kell futtatnia. Lásd: [Telepítés](/hu-HU/kezikonyv/telepites/#használat-a-böngészőben).
+:::tip[Csatlakozik egy csapattárs szerveréhez?]
+Kérjen tőle meghívó- vagy párosítási hivatkozást, az első indításkor kattintson a **Párosítási hivatkozás beillesztése** gombra, majd ugorjon az **5. lépésre**.
 :::
 
-## 2. lépés: A bevezető végigvitele
+<Steps>
 
-A bevezetés lépései sorrendben futnak. Ha saját szervert futtató asztali gépet használ, Ön a szerver tulajdonosa, ezért mindegyiket látja:
+1. **Telepítés és indítás**
 
-1. **Ön**: válassza ki a felhasználónevét.
-2. **Bejelentkezés**: válassza ki, hogyan jelentkeztesse be ez a szerver az embereket a GitHubra, a Google Calendarba és a Linearbe — **A Control Center alkalmazásainak használata**, **Saját alkalmazások használata** vagy **Egyéni Connect-szerver használata**. Saját alkalmazásokkal a **Saját GitHub-alkalmazás létrehozása** egy lépésben beállítja a GitHubot. Ezt később a **Beállítások → Szerver → Egyszeri bejelentkezés** helyen módosíthatja.
-3. **Csatlakozás**: jelentkezzen be a GitHubra, vagy illesszen be egy GitLab- vagy Bitbucket-tokent.
-4. **Munkaterület**: nevezze el az első munkaterületét, és igény szerint válasszon logót. Létrehozásakor hat ügynök jön létre — egy CEO, valamint `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer` —, továbbá a beépített pipeline-ok.
-5. **Homokozó**: rögzít egy homokozóra vonatkozó beállítást. Bármelyik választással folytathatja.
-6. **Adapter**: válassza ki, melyik adapter és modell legyen az ügynökök alapértelmezése. Válassza a **Control Center (built-in)** lehetőséget, majd a megjelenő szolgáltatóválasztóval jelentkezzen be egy modellszolgáltatóhoz — a modellista üresen marad, amíg nincs csatlakoztatva szolgáltató. A választása minden létrehozott ügynökre vonatkozik.
-7. **Hang (opcionális)**: telepítsen egy eszközön futó beszédfelismerő modellt a diktáláshoz, vagy hagyja ki.
+   Töltse le és nyissa meg az alkalmazást (lásd: [Telepítés](/hu-HU/kezikonyv/telepites/)). Az **Üdvözli a Control Centert** képernyőn válassza a **Futtatás ebben az alkalmazásban** lehetőséget. A **Szervertevékenység** panel követi az indítást, majd megnyílik a bevezetés.
 
-Ezután a Control Center megnyitja a munkaterület beérkező üzeneteit.
+2. **Bevezetés befejezése**
 
-:::note[Mi korlátozza egy ügynökfuttatást]
-Az ügynökparancsok a gazdagép operációs rendszerének homokozójában futnak, ha van ilyen. Minden beszélgetés a repóinak saját másolatával dolgozik. Azt, hogy az egyes platformok mit támogatnak, a [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) oldal írja le.
-:::
+   - **Ön:** válassza ki a felhasználónevét.
+   - **Bejelentkezés:** válassza a **A Control Center alkalmazásainak használata** lehetőséget (ez a leggyorsabb), a **Saját alkalmazások használata** lehetőséget (egy lépésben elérhető a **Saját GitHub-alkalmazás létrehozása**), vagy az **Egyéni Connect-szerver használata** lehetőséget.
+   - **Csatlakozás:** jelentkezzen be GitHubra, vagy illesszen be egy GitLab- vagy Bitbucket-tokent.
+   - **Munkaterület:** nevezze el az első munkaterületét. Hat ügynökkel indul (`ceo`, `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer`), valamint a beépített pipeline-okkal.
+   - **Homokozó:** válassza ki a homokozási beállítását.
+   - **Adapter:** válassza a **Control Center (built-in)** lehetőséget, és jelentkezzen be egy modellszolgáltatóhoz, hogy a modelllista feltöltődjön. A választása mind a hat alapértelmezett ügynökre vonatkozik.
+   - **Hang (opcionális):** telepítsen egy eszközön futó beszédmodellt a diktáláshoz, vagy hagyja ki most.
 
-## 3. lépés: Tároló hozzáadása
+3. **Repó hozzáadása**
 
-Lépjen a **Beállítások → Munkaterület → Tárolók** menüpontra, és kattintson a **Tároló hozzáadása** gombra.
+   Nyissa meg a **Beállítások → Munkaterület → Tárolók** menüpontot, és kattintson a **Tároló hozzáadása** gombra. Böngéssze a mappákat a szerver gépén, jelöljön ki egy Git-checkoutot, amelynek `origin` címe a GitHubra, GitLabra vagy Bitbucketre mutat, majd regisztrálja.
 
-A párbeszédablak a szervert futtató gép mappáit böngészi, a felhasználója kezdőkönyvtárától kezdve. Jelölje be a checkoutját, és regisztrálja. Git-checkoutnak kell lennie, amelynek `origin` távoli tárolója a github.com, gitlab.com vagy bitbucket.org címre mutat.
+4. **Ellenőrizze az ügynöke modelljét**
 
-## 4. lépés: Ellenőrizze az ügynök adapterét és modelljét
+   Nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, válassza ki az `engineer` ügynököt, és ellenőrizze, hogy az **Adapter** és a **Modell** ki van-e töltve. (A később létrehozott munkaterületek ügynökei üresen indulnak; mindkettőt be kell állítani.)
 
-Lépjen a **Beállítások → Munkaterület → Ügynökök** menüpontra, és válassza ki az `engineer` ügynököt. A **Beállítások** fülön ellenőrizze, hogy az **Adapter** és a **Modell** azt mutatja-e, amit a bevezetésnél kiválasztott. A később létrehozott munkaterület ügynökei ezek nélkül indulnak: itt állítsa be mindkettőt, majd nyomja meg a **Módosítások mentése** gombot.
+5. **Küldjön egy feladatot**
 
-## 5. lépés: Küldjön feladatot az ügynöknek
+   Az oldalsávon kattintson a **+** gombra a **Terek** mellett, nevezze el a teret, az **Ügynökök hozzáadása** alatt adja hozzá az `engineer` ügynököt, majd kattintson a **Létrehozás** gombra. Írjon egy rövid feladatot a repójához, és nyomja meg az Entert.
 
-1. Az oldalsávon keresse meg a **Terek** szakaszt, és kattintson a **+** gombra.
-2. Adjon nevet a térnek, adja hozzá az `engineer` ügynököt az **Ügynökök hozzáadása** alatt, majd hozza létre.
-3. Írjon be egy konkrét, kis feladatot a regisztrált repóval kapcsolatban, és nyomja meg az Entert.
+   A Control Center a térnek a repó saját, elkülönített másolatát adja. Az Ön helyi checkoutja soha nem változik.
 
-A Control Center ehhez a beszélgetéshez a munkaterület repóiból saját másolatot ad, és elindítja a futtatást. A forrás checkoutjához soha nem nyúl.
+6. **Figyelje a futtatást**
 
-## 6. lépés: Nézze, ahogy dolgozik
+   Az elküldés gomb leállító gombbá változik, miközben az ügynök streameli az érvelését, eszközhívásait és szerkesztéseit. Amikor befejeződött, nyissa meg a **Beállítások → Munkaterület → Ügynökök → `engineer` → Naplók** menüpontot, ahol a futtatás összefoglalóját, időtartamát és állapotát látja.
 
-Sorrendben a következőket kell látnia:
-
-- A beviteli mező küldés gombja leállítás gombbá változik, mert egy ügynök dolgozik ebben a beszélgetésben
-- Az ügynök gondolatmenete, eszközhívásai és szövege streamelve bekerül az átiratba
-- A küldés gomb visszatér, amikor a futás véget ér
-
-Ezután nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, válassza ki az ügynököt, és nézze meg a **Naplók** lapot: egy futássor, rajta az állapotával, időtartamával és a használt adapterrel.
-
-Ez a ciklus. A Control Center minden más része — pull requestek átnézése, pipeline-ok, jegyek, megbeszélések, Slack — erre épül.
+</Steps>
 
 ## Következő lépések
 
-- [Az első munkaterületed](/hu-HU/kezikonyv/oktatoanyagok/elso-munkaterulet/): ugyanaz a terep, lassabban, az elszigetelési modell elmagyarázásával
-- [Az első pull request átnézése](/hu-HU/kezikonyv/oktatoanyagok/elso-pr/): vigyen végig egy ügynök ágát az átnézésen és az összefésülésen
-- [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/): miből áll egy ügynök
-- [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/): az ügynökűrlap többi része
-- [Orchestráció futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/orchestracio-futtatasa/): egy cél, egy jóváhagyás, egy generált pipeline
-- [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/): kövesse a flottát bárhonnan
-- [Telepítés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/): hogyan viszonyulnak az asztali, webes és telefonos kliensek a szerverhez
+- [Az első munkaterület](/hu-HU/kezikonyv/oktatoanyagok/elso-munkaterulet/): lassan végigvezet a munkaterületeken, és megmutatja, hogyan működik az elkülönítés
+- [Az első pull request átnézése](/hu-HU/kezikonyv/oktatoanyagok/elso-pr/): nézze át a diffeket, kommentáljon soronként, és olvassza össze
+- [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/): szálak, @-említések, módok és elágazás
+- [Tervmód és Tervstúdió](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/): nagy kéréseket jóváhagyott tervvé alakít
+- [Telefonos alkalmazás és eszközpárosítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/): irányítsa az ügynököket és hagyjon jóvá műveleteket útközben

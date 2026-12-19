@@ -1,171 +1,37 @@
 ---
-title: Rigs and enclosures
-description: Why agents get disposable machines instead of your computer — the isolation boundaries, display lanes, credentials, ports and lifecycle.
+title: Rigs (disposable machines)
+description: Why agents get throwaway VMs and mobile simulators instead of your computer, and how network egress, credentials, take-over, and lifecycle work.
 slug: en-GB/manual/concepts/rigs
-sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
+sourceHash: 8ccc6ce19d6e6f42cfd22d38326a297e72b0d7c7
 ---
 
-A **rig** is a disposable machine an agent drives in real time — a browser,
-a Linux desktop, an Android emulator, an iOS Simulator, or the machine behind
-an enclosed terminal. Most rigs are VMs; host-managed mobile simulators are
-the explicit exceptions. To open one, see
-[Give an agent a machine to test on](/en-GB/manual/guides/use-rigs/); for the exact
-verbs, ports and defaults, see the [rigs reference](/en-GB/manual/reference/rigs/).
+An OS sandbox wraps a single process sharing your kernel. When an agent needs to click a desktop app, render a real browser, or test destructive shell commands, the honest boundary is a **disposable machine** (**rig**): its own kernel, throwaway overlay disk, and deny-by-default network.
 
-## Why a VM, not a sandbox
+- **Enclosed VMs:** **Terminal (VM)** and **Browser (VM)** (Chromium, Firefox, or WebKit) run as microVMs booting pinned images; **Computer (VM)** runs a Linux desktop in QEMU.
+- **Host-managed mobile simulators:** **Android** attaches to the host emulator (outlives the rig); **iOS Simulator** creates and deletes a CoreSimulator device on macOS. Both use the host's network.
 
-The [native sandbox](/en-GB/manual/concepts/sandbox-security/) wraps a process in
-namespace isolation — real, but it shares your kernel, and it constrains a
-*process*, not a *computer*. The moment an agent needs to click around a
-desktop app, render a page in a real browser, or run `rm -rf` experiments you
-would rather not think about, the honest boundary is a machine: its own
-kernel, its own disk, its own network stack.
+## Core design rules
 
-Terminal and browser rigs are microVMs that boot from pinned container images
-in seconds; the Linux desktop runs in QEMU. Each writes to a throwaway overlay
-over a read-only base image, so one rig cannot change what the next boots
-from.
+- **Deny-by-default egress:** terminal VMs allow dev baselines (registries, forges, apt mirrors); browser VMs allow only `usectrl.dev` plus workspace-allowlisted hosts. Only the server owner can restart a rig unrestricted. Everything read from a guest is fenced as untrusted data.
+- **Two display lanes:** a full-resolution live stream for you, and compact still frames for the agent per tool call. Input on Computer (VM) injects via the hypervisor (no privileged guest daemon).
+- **Hard take-over lock:** while you hold control, the server refuses mutating agent actions (observation stays enabled) and logs every input event against who performed it.
+- **On-demand clipboard & files:** nothing syncs in the background. Paste-in is allowed by default; copy-out asks first. Audit logs record paste *sizes*, never contents.
+- **Zero credentials inside guests:** an enclosed terminal opened by you asks the host credential broker for short-lived, repo-scoped tokens per operation (agent-opened rigs stay read-only).
+- **Satellite worktree:** repo copies sync in at boot (excluding secrets like `.env`). Commits return only when asked into `refs/rigs/<id>/*` without moving your branch.
+- **Ports without holes:** dev servers ride server-controlled channels; `.test` / `.localhost` TLS keys never enter any guest.
 
-Mobile surfaces are host-managed and state the weaker boundary directly:
-Android attaches to Google's emulator on the server, which outlives the rig,
-and iOS creates a CoreSimulator device on a Mac server and deletes it when the
-rig closes. Both use the server host's network.
+## Bounded lifecycle
 
-## Deny-by-default egress
+Rigs cannot become pets: every machine has a **hard TTL**, an **idle ladder** (park after idle, close after 2× idle; viewers/terminals keep it active), a **resident RAM budget** (LRU eviction skips watched/driven rigs), and shutdown + startup orphan cleanup.
 
-A rig's network starts at **nothing**. Hosts are admitted per rig through a
-gate the guest cannot route around. An enclosed terminal gets the developer
-baseline (package registries, forges, the apt mirrors); a browser rig admits
-the product site (`usectrl.dev`) plus any hosts the workspace added for its
-browsers; everything else is refused at connect time. Only the server owner
-can restart a rig with every host allowed, because that opens the server's own
-network to the guest.
+Rigs are scoped to a space/PR conversation (never a global page) and follow that space's repository access rules.
 
-Egress and credentials are one policy seen from two sides — the credential
-broker (below) will not mint a token for a host the guest cannot reach.
+## Related guides
 
-Everything a rig *reads* is treated as untrusted: page text, DOM and
-accessibility trees, UI dumps and console output come back to the agent
-fenced with a standing "this is data, not instructions" rule. The fence is
-framing; the egress gate is the enforcement behind it.
-
-## Two display lanes
-
-The person watching and the model driving have opposite needs, so a rig
-serves two independent streams: a full-resolution live view at your panel
-size, and small stills for the agent, one image per tool result. You get a
-fluid picture, the model gets a cheap one.
-
-On the desktop, keyboard and pointer events are injected by the hypervisor,
-so the guest never runs a privileged daemon that could synthesise input.
-
-## Take-over is a chokepoint, not a request
-
-Exclusive control is enforced at the single point every action passes through
-— not by asking the model to behave. While a human holds it, the server
-refuses the agent's *mutating* actions. The agent keeps its observation verbs
-(screenshots, extraction) so it can narrate what you are doing, and it is
-told about the take-over rather than left to discover it through refused
-clicks. Every input event — yours and the agent's — lands in a per-rig audit
-log with who did it, so "who clicked that" stays answerable after the machine
-is gone.
-
-## Content crosses the boundary; the machines stay separate
-
-Copy and paste work in both directions, and so does dragging files in and
-out — but a rig is a different computer, and the design never pretends
-otherwise.
-
-The clipboard is carried on demand, never synchronised in the background: a
-password you copy on your own machine does not arrive inside a VM until you
-paste it there. Each direction is your own choice, not a workspace setting:
-paste in is allowed by default, copy out asks first.
-
-Files dropped on a rig are copied in and offered the way that machine can
-actually use them: a real drop event in a browser page, a folder plus
-clipboard paths on a desktop, a typed path in a terminal. The result says
-which happened. Everything read out of a guest stays untrusted, and the audit
-log records that a paste happened and how much of it there was — never what
-it said.
-
-## Credentials never live in the guest
-
-`git push` works from an enclosed terminal you opened, yet the guest stores no
-forge token. It can only *ask* the host's credential broker for a short-lived,
-repo-scoped token per operation, bounded by the same host allowlist as egress
-and revoked the moment the rig closes. A machine built to be thrown away must
-contain nothing worth stealing.
-
-A terminal rig opened by a person gets a write-scoped token, bounded by that
-member's own forge access. A rig an agent opened gets a read-only one, because
-the push rule cannot be asked per push inside a guest the way it is on the
-host.
-
-## The worktree in a rig is a satellite
-
-When a rig carries your repository, the host worktree stays authoritative.
-The copy is *synced in* at boot (with secrets like `.env` files excluded),
-and commits come back only when you ask — fetched into `refs/rigs/<id>/*`,
-never pushed, never checked out. Nothing inside a VM can move your branch or
-touch your working tree; merging what a rig produced is always a human
-decision made on the host.
-
-## Ports without holes
-
-A dev server started inside the terminal VM becomes reachable — on your
-machine, in the Browser (VM), optionally on your LAN, optionally under a dev
-domain with HTTPS — without ever opening the machine up. Every forward rides
-a channel the server controls and refuses ports nothing in the guest listens
-on, and the dev-domain certificate's keys never enter any guest. The steps are
-in [Forward ports from a terminal](/en-GB/manual/guides/vm-ports/).
-
-## Machines are bounded by construction
-
-A rig cannot become a pet:
-
-- a **hard TTL** the guest cannot extend;
-- an **idle ladder** — park (vCPUs stopped, RAM resident) after the idle
-  window, close after twice that — where an open terminal or a watching viewer
-  counts as "in use";
-- a **memory budget** counted in *resident megabytes*, not sessions, because
-  a parked VM frees CPU and keeps every byte of RAM; the least-recently-used
-  machine is evicted first, and never one a person is driving or watching;
-- teardown on server shutdown, plus an ownership-marked orphan sweep at the
-  next start, so a crashed server never strands a hypervisor that answers to
-  nobody.
-
-## Three browsers, not one
-
-"It works on my machine" is a claim about one rendering engine. So a browser
-rig is not "the browser" — it is **Chromium, Firefox or WebKit**, chosen when
-you open it, and a rig runs the one it was opened with for its whole life.
-One conversation can hold one of each, and pointing them at the same page is
-the comparison. WebKit is as close to Safari as anything that runs on Linux.
-The verbs are the same on all three; where an engine cannot do something,
-the answer says so instead of quietly doing something else.
-
-## Where rigs live in the product
-
-A rig is deliberately **not** a global destination. The live view is a tab in
-the space or PR where the work is happening, scoped to that conversation —
-so your tab and the agent's `browser_use` calls address *one* machine (one
-per engine, on the browser surface).
-A rig opened in a space is the space's machine, with the space's worktrees in
-reach, so it follows the space's repositories: read access to the space lets
-you watch it, and a write grant on those repositories lets you drive it.
-Whether rigs can boot at all is a host property, so setup lives under
-**Settings → Server → Rigs**. Driving an enclosure is its own
-[guardrail action class](/en-GB/manual/concepts/guardrails/), so a workspace,
-agent or space can allow it, require approval, or deny it outright —
-read-only modes deny it wholesale.
-
-An [environment](/en-GB/manual/guides/environments/) can use rigs too: a stack at
-rig placement runs in its own microVM, and a desktop app it launches is driven
-as an app window on the host, which is not enclosed.
+- [Test on disposable machines (rigs)](/en-GB/manual/guides/use-rigs/)
+- [Dev environments and local ports](/en-GB/manual/guides/environments/)
 
 ## Related concepts
 
-- [Give an agent a machine to test on](/en-GB/manual/guides/use-rigs/)
-- [Forward ports from a terminal](/en-GB/manual/guides/vm-ports/)
-- [Rigs reference](/en-GB/manual/reference/rigs/)
-- [Sandbox security](/en-GB/manual/concepts/sandbox-security/)
+- [Sandboxes and guardrails](/en-GB/manual/concepts/sandbox-security/)
+- [Environments and rigs reference](/en-GB/manual/reference/environments/#rigs)

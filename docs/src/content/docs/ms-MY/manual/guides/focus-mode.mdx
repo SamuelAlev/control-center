@@ -1,97 +1,42 @@
 ---
-title: Gunakan modus fokus dan landskap bunyi
-description: Jalankan sesi fokus bermasa dengan pil kira detik terapung dan pemberitahuan yang disenyapkan, serta bentuk landskap bunyi adaptif yang dimainkan di bawahnya.
-dateModified: 2026-08-17
+title: Peribadikan aplikasi
+description: Sesuaikan tema, fon, warna editor, modus fokus, landskap bunyi ambien, serta kelakuan bar menu atau permulaan.
 slug: ms-MY/manual-pengguna/panduan-cara/modus-fokus
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-Sesi fokus ialah blok bermasa semasa Control Center menyekat pemberitahuan tidak mendesak dan mengapungkan pil kiraan detik di atas tetingkap anda yang lain. Landskap bunyi ialah trek ambien tanpa henti yang pelayan anda sintesiskan secara langsung daripada mood yang anda pilih, cuaca di tempat anda dan waktu siang. Secara lalai, ia bermula dengan sesi fokus.
+Keutamaan peribadi disimpan di bawah **Tetapan → Anda**. Tetapan rupa disegerakkan merentasi peranti (kecuali pembalutan baris diff dan fail fon yang ditambah dari cakera); tetapan apl Desktop kekal bagi setiap peranti.
 
-:::note[Untuk desktop sahaja]
-Pil terapung dan pemain mini landskap bunyi ialah tetingkap desktop, dan apl web tidak memaparkan pemberitahuan sistem, jadi sesi fokus di sana tiada apa untuk dipaparkan atau disekat. Landskap bunyi tetap dimainkan dalam apl web.
-:::
+## Tema, bahasa, fon dan editor
 
-## Mulakan sesi fokus
+Buka **Tetapan → Anda → Rupa**:
 
-1. Klik **Mula sesi fokus** di bahagian bawah bar sisi
-2. Dalam dialog, taip **Matlamat** pilihan
-3. Pilih **Tempoh**: 25m, 50m, 1h, 1h 30m atau 2h. Lalai ialah 50m dan pilihan
-   terakhir anda diingati
-4. Biarkan **Sekat pemberitahuan** dihidupkan untuk menyenyapkan pemberitahuan tidak mendesak, atau matikannya untuk hanya mengekalkan pemasa
-5. Tekan **Mula**
+- **Tema & bahasa:** pilih **Sistem**, **Cerah** atau **Gelap**, dan bahasa UI anda. Tekan `Cmd/Ctrl+Shift+T` di luar tab ruang/PR untuk menukar cerah/gelap.
+- **Tipografi:** pilih **Fon apl** dan **Fon kod** daripada **Popular**, **Google fonts**, **Fon sistem** atau **Tambah dari fail**. Togol **Ligatur fon kod** untuk glif seperti `=>` dan `!=`.
+- **Diff & Markdown:** pilih **Balut** atau **Tatal mendatar** untuk baris panjang dalam diff, tetapkan **Saiz tab** Markdown (`2`, `4`, `8`), dan tetapkan **Editor → Simpan automatik** (**Mati**, **Selepas kelewatan**, **Apabila fokus berubah**).
+- **Tema VS Code:** tampal JSON tema warna VS Code di bawah **Tema editor** dan klik **Import tema** untuk memadankan warna editor anda (**Kosongkan tema** menetapkan semula).
+- **Cari pantas:** tekan `Cmd/Ctrl+,` untuk membuka Tetapan, `/` untuk mencari mana-mana tetapan, dan `J`/`K` untuk bergerak antara halaman.
 
-Entri bar sisi kini menunjukkan minit yang tinggal, pil muncul di atas tetingkap anda yang lain dan, dengan **Mula dengan modus fokus** dihidupkan, landskap bunyi mula dimainkan.
+## Modus fokus dan landskap bunyi
 
-Anda juga boleh memulakan sesi dari ⌘K (**Mula sesi fokus**), dari menu bar atau panel dulang, atau dengan **⌘⇧⌥F**, yang memulakan satu serta-merta dengan tempoh yang anda ingat dan tanpa matlamat.
+Sesi fokus menyekat amaran tidak mendesak di sebalik pil kira detik terapung (desktop) dan boleh memainkan **landskap bunyi** ambien adaptif secara automatik (desktop dan web).
 
-## Baca pil terapung
+- **Mulakan sesi fokus:** klik **Mula sesi fokus** di bahagian bawah bar sisi, tambah **Matlamat** pilihan, pilih tempoh (`25m`, `50m`, `1h`, `1h 30m`, `2h`), biarkan **Sekat pemberitahuan** dihidupkan, dan tekan **Mula**. (Atau tekan `Cmd/Ctrl+Shift+Alt+F` / gunakan `Cmd/Ctrl+K` / bar menu.)
+- **Pil terapung:** seret ke mana-mana sahaja; letakkan kursor untuk **Jeda / Sambung semula** dan **Selesai**. Menutup pil membiarkan pemasa terus berjalan (buka semula dari bar sisi melalui **Minimumkan ke bar**). Hanya **Mesyuarat akan bermula tidak lama lagi** dan **PR diterbitkan** yang menembusi.
+- **Tamatkan sesi:** klik **Selesai** pada pil, **Tamatkan sesi fokus** dalam bar sisi, tekan `Cmd/Ctrl+Shift+Alt+F`, atau keluar daripada apl.
+- **Landskap bunyi:** klik **Landskap bunyi** di bahagian bawah bar sisi, pilih **Fokus**, **Bangkit**, **Rehat** atau **Tidur**, dan tekan **Main**. Bentuk campuran langsung pada pad **Laraskan** (**Mellow–Energetic** / **Spacy–Bright**), laraskan **Volum**, atau klik **Keluarkan pemain**. Matikan **Mula dengan modus fokus** untuk menjalankannya secara berasingan. *(Memerlukan `libmpv` pada Linux.)*
 
-Pil menunjukkan masa yang tinggal, matlamat anda dan bar kemajuan, dan anda boleh menyeretnya ke mana-mana. Alih tetikus padanya untuk **Jeda** / **Sambung** dan **Selesai**.
+## Bar menu, dulang dan permulaan (desktop)
 
-Jika anda menutup pil, sesi terus berjalan. Klik minit dalam bar sisi dan pilih **Minimumkan ke bar** untuk membawanya kembali.
+Buka **Tetapan → Anda → Apl desktop**:
 
-## Ketahui apa yang disenyapkan
-
-Semasa sesi berjalan dengan **Sekat pemberitahuan** dihidupkan, setiap pemberitahuan digugurkan kecuali **Mesyuarat akan bermula tidak lama lagi** dan **PR diterbitkan**. Pemberitahuan yang disekat tidak dihantar kemudian. Loceng masih merekodkannya. Lihat [Konfigurasikan pemberitahuan](/ms-MY/manual-pengguna/panduan-cara/pemberitahuan/).
-
-## Tamatkan sesi
-
-Mana-mana satu daripada ini akan menamatkannya:
-
-- Klik minit dalam bar sisi dan pilih **Tamatkan sesi fokus**
-- Tekan **Selesaikan** pada pil
-- Tekan **⌘⇧⌥F**
-- Pilih **Keluar daripada modus fokus** dalam ⌘K
-- Biarkan pemasa habis
-
-Pemberitahuan disambung semula serta-merta dan landskap bunyi berhenti.
-
-Sesi berlangsung dalam satu larian apl: menutup Control Center menamatkannya. Hanya tempoh dan pilihan **Sekat pemberitahuan** anda diingati.
-
-## Mainkan landskap bunyi
-
-1. Klik **Landskap bunyi** di bahagian bawah bar sisi
-2. Pilih **Mood**: **Fokus**, **Bangkit**, **Rehat** atau **Tidur**
-3. Tekan **Main**
-
-**Sedang dimainkan** menamakan adegan: cuaca, suhu dan lokasi. Lokasi datang dari peranti anda apabila anda membenarkannya, jika tidak daripada lokasi rangkaian pelayan. Tekan **Muat semula cuaca** untuk mengambilnya semula.
-
-| Mood   | Bunyi                                                                                  |
-| ----- | --------------------------------------------------------- |
-| Fokus | Ambien lembut dan berwaspada dengan denyutan rendah, untuk berada di bawah kerja |
-| Bangkit | Melodi ceria dengan denyutan lembut, untuk saat kerja terasa berat |
-| Rehat  | Pad yang lebih hangat dan lebih konsonan, tanpa rentak                                 |
-| Tidur  | Drone rendah dengan hampir tiada peristiwa, reverb yang dalam                          |
-
-Menukar mood semasa dimainkan mengubah bunyi tanpa menghentikannya.
-
-## Bentukkan bunyi
-
-- **Laraskan** (Fokus, Bangkit dan Rehat): seret cakera itu. Mendatar berjalan dari
-  **Lembut** kepada **Bertenaga**, menegak dari **Luas** kepada **Cerah**.
-  Ketik dua kali untuk menetapkan semula; kekunci anak panah menggerakkan cakera itu sedikit. Laraskan anda diingati bagi setiap mood.
-  Mood Tidur tiada pad larasan.
-- **Volum**: berasingan daripada volum sistem dan diingati.
-
-## Keluarkan pemain mini
-
-Semasa landskap bunyi dimainkan, dialog Landskap bunyi menawarkan **Keluarkan pemain**. Ia mengapungkan pemain kecil yang sentiasa berada di atas dengan main/jeda, adegan dan butang **Kembali ke apl**. Hanya butang tutupnya yang mengeluarkannya.
-
-## Jalankan kedua-duanya bersama
-
-**Mula dengan modus fokus**, dalam dialog Landskap bunyi dan dihidupkan secara lalai, menghubungkan kedua-duanya: memulakan sesi fokus memulakan landskap bunyi jika tiada yang dimainkan, dan menamatkan sesi itu menghentikannya, walaupun anda memulakannya secara manual. Matikannya untuk mengekalkan kedua-duanya bebas.
-
-Landskap bunyi tidak pernah disambung semula sendiri selepas anda memulakan semula apl. Buka dialog dan tekan **Main**.
-
-## Penyelesaian masalah
-
-### Tiada entri Landskap bunyi
-
-Di Linux, apl desktop memainkan audio melalui libmpv. Tanpanya dipasang, entri itu disembunyikan.
+- **Tunjukkan dalam bar menu / dulang sistem** (dihidupkan secara lalai; memerlukan AppIndicator pada GNOME): klik untuk menukar ruang kerja, semak kelulusan **Menunggu anda**, lompat ke perbualan langsung, lihat penggunaan pembekal, atau mulakan modus fokus. Klik kanan untuk keluar.
+- **Apabila anda menutup tetingkap:** pilih **Teruskan berjalan** (lalai; memastikan ejen dan amaran kekal aktif) atau **Keluar**. Pada Windows/Linux, meneruskan berjalan memerlukan ikon dulang.
+- **Permulaan:** togol **Buka semasa log masuk** dan secara pilihan **Mulakan di latar belakang**. Pada macOS, luluskan Control Center dalam **Login Items** jika digesa.
+- **Ruang kerja yang diingati:** urus ruang kerja mana yang dibuka secara lalai untuk pautan luaran ke repo yang didaftarkan dalam berbilang ruang kerja. Klik **Lupakan** untuk ditanya semula.
+- **Pulihkan lalai peranti:** menetapkan semula kelakuan dulang, penutupan dan permulaan di latar belakang tanpa menyentuh **Buka semasa log masuk**.
 
 ## Panduan berkaitan
 
-- [Konfigurasikan pemberitahuan](/ms-MY/manual-pengguna/panduan-cara/pemberitahuan/)
-- [Kekalkan apl dalam bar menu](/ms-MY/manual-pengguna/panduan-cara/apl-desktop/)
-- [Pintasan papan kekunci](/ms-MY/manual-pengguna/rujukan/pintasan-papan-kekunci/)
+- [Peti masuk, pemberitahuan, dan suapan berita](/ms-MY/manual-pengguna/panduan-cara/triage-peti-masuk/)
+- [Perintah slash, pintasan dan laluan](/ms-MY/manual-pengguna/rujukan/perintah-slash/#pintasan-papan-kekunci)

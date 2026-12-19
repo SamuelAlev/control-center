@@ -1,69 +1,54 @@
 ---
-title: Phân loại hộp thư
-description: Làm việc với hộp thư hợp nhất — xử lý những gì chặn bạn, đánh giá những gì đang chờ bạn và theo dõi các PR của chính bạn.
+title: Hộp thư đến, thông báo và bảng tin
+description: Phân loại phê duyệt và pull request trong hộp thư đến, tinh chỉnh quy tắc thông báo và giờ yên tĩnh, rồi theo dõi các feed RSS/Atom.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/phan-loai-hop-thu
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-Hộp thư gom mọi thứ đang chặn bạn hoặc chủ động yêu cầu bạn: các phê duyệt agent đang chờ, các lần đồng bộ phiếu thất bại, mục tiêu và đề xuất đang chờ quyết định, và mọi pull request có bạn tham gia với vai trò người đánh giá hoặc tác giả.
+Ba khu vực giúp bạn theo kịp công việc mà không bị nhiễu: **Hộp thư** của bạn (những gì cần xử lý ngay), **Thông báo** (cảnh báo trên máy tính, web và điện thoại), và **Bảng tin** cá nhân của bạn (đọc RSS/Atom).
 
-## Mở hộp thư
+## Phân loại hộp thư đến của bạn
 
-1. Nhấp **Hộp thư** trên thanh bên. Huy hiệu của nó đếm số phê duyệt agent đang
-   chờ, số lần đồng bộ thất bại và số PR đang mở chờ bạn đánh giá.
-2. Hoặc nhấn <kbd>⌘K</kbd> và chạy lệnh điều hướng **Hộp thư**.
+Nhấp **Hộp thư** trên thanh bên (hoặc nhấn `Cmd/Ctrl+K` → **Hộp thư**). Huy hiệu của nó đếm số phê duyệt agent đang chờ, các đồng bộ thất bại và các PR đang chờ bạn đánh giá.
 
-## Đọc hộp thư
+- **Dải cần bạn chú ý:** hiển thị các xác nhận agent đang chờ, đồng bộ phiếu thất bại, mục tiêu cần đánh giá/trả lời và đề xuất cải tiến — khẩn cấp nhất lên đầu. Nhấp **Đánh giá** hoặc **Mở** trên mỗi thẻ; thẻ sẽ tự động biến mất khi đã được xử lý.
+- **Các mục pull request:** **Cần bạn đánh giá** (kể cả yêu cầu đánh giá của nhóm), **Được trả lại cho bạn**, **Đã duyệt**, **Bản nháp**, **Đang chờ người đánh giá**, **Đang gộp và vừa gộp**, và **Đang chờ tác giả**. PR từ GitHub, GitLab và Bitbucket xuất hiện cùng nhau.
+- **Lọc nhanh:** nhấn `f` (ngoài ô văn bản) để lọc theo trạng thái, tác giả, người đánh giá, kho mã, ngày, hoặc mục dễ đánh giá nhanh. Thu gọn các mục bạn không phân loại. Bộ lọc hộp thư đến độc lập với hàng đợi PR.
+- **Thao tác:** nhấp vào bất kỳ hàng nào để mở PR workbench, hoặc làm mới từ thanh công cụ để truy vấn lại mọi máy chủ mã.
 
-Dải **Cần bạn xử lý** được ghim phía trên các pull request, khẩn cấp nhất lên đầu, rồi đến những mục chờ lâu nhất. Bên dưới, các PR được nhóm theo việc tiếp theo sẽ xảy ra: **Cần bạn đánh giá**, **Được trả lại cho bạn**, **Đã duyệt**, **Bản nháp**, **Đang chờ người đánh giá**, **Đang gộp và vừa gộp**, **Đang chờ tác giả**. Các mục phía trên là những gì cần _bạn_; các mục còn lại cho biết PR của _bạn_ đang ở đâu. **Cần bạn đánh giá** bao gồm các PR vẫn yêu cầu một nhóm mà bạn thuộc về.
+## Cấu hình thông báo
 
-Các pull request từ mọi forge trong không gian làm việc nằm chung trong các mục này. Một forge bị lỗi hoặc chưa kết nối sẽ không ảnh hưởng đến phần còn lại; xem [Kết nối máy chủ mã](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/#không-gian-làm-việc-hỗn-hợp). **Bạn đã xem hết** chỉ hiển thị khi hộp thư có thể tin rằng nó trống. Nếu không, nó nêu lý do có thể không đúng, chẳng hạn **Không xác nhận được tài khoản GitHub của bạn** hoặc **GitHub có thể đang gặp sự cố**.
+Thông báo xuất hiện trong **chuông** (200 thông báo gần nhất mỗi không gian làm việc, trạng thái đã đọc được đồng bộ), dưới dạng **cảnh báo hệ điều hành trên máy tính** có âm thanh, và dưới dạng **cảnh báo trên điện thoại** qua ứng dụng Remote (xem [Ứng dụng điện thoại và ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/)).
 
-## Xử lý dải cần chú ý
+Mở **Cài đặt → Bạn → Thông báo** để bật/tắt các danh mục trong **Agent** (`Agent finished`, `Agent needs attention`), **Pull requests** (đã công bố, đã gộp, nhắc đến, yêu cầu đánh giá, kiểm tra, luồng, nhắc nhở), **Tin nhắn** (nhắc đến), **Phiếu** (được giao, trạng thái đã thay đổi), **Lịch** (`Meeting starting soon`, `Calendar disconnected`), và **Máy** (`Enclosure updates`).
 
-Mỗi thẻ trong dải có một hành động kế tiếp duy nhất:
+- **Trả lời phê duyệt từ thông báo (máy tính):** cảnh báo **Agent cần được chú ý** có tính thời gian, hiển thị trực tiếp nút **Phê duyệt** / **Từ chối**, nhắc bạn sau 3, 10, 25 và 45 phút nếu chưa trả lời, và tự đóng khi đã xử lý.
+- **Tắt thông báo kho mã:** nhấp **Tắt thông báo kho lưu trữ này** trên một thông báo PR trong chuông (hoàn tác trong **Kho lưu trữ đã tắt thông báo**).
+- **Giờ yên tĩnh & âm thanh:** trong **Lịch**, bật **Giờ yên tĩnh** (mặc định 22:00–08:00) và đặt **Thời gian báo trước** cho cuộc họp (5–30 phút, mặc định 5). Trong **Âm thanh**, chọn âm sắc và âm lượng. **Cuộc họp sắp bắt đầu** và **PR đã được công bố** là **khẩn cấp** và vượt qua giờ yên tĩnh cùng chế độ tập trung.
+- **Điều khiển chuông:** dùng **Đánh dấu tất cả đã đọc**, **Xóa tất cả**, hoặc các thao tác menu cho từng mục. Mở chuông không tự động đánh dấu các mục là đã đọc.
 
-1. Nếu một thẻ là xác nhận agent đang chờ, hãy nhấp **Đánh giá** — bạn đến space
-   của agent đó cùng xác nhận đang chờ của nó. Phê duyệt hoặc từ chối tại đó
-   (xem [Chat với một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/)).
-2. Nếu một thẻ ghi **Đồng bộ thất bại** cho một nhà cung cấp, hãy nhấp **Mở** — bạn sẽ đến **Cài đặt → Không gian làm việc → Tích hợp**, nơi thẻ **Tình trạng đồng bộ** hiển thị lần đồng bộ gần nhất của từng kết nối và có **Đồng bộ ngay**.
-3. Nếu một thẻ ghi **Mục tiêu đang chờ đánh giá** hoặc **Mục tiêu cần bạn**, hãy nhấp **Đánh giá** — bạn sẽ đến trang của mục tiêu, nơi bạn phê duyệt, tiếp tục hoặc trả lời điều nó đang chờ (xem [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)). Chỉ các mục tiêu bạn được phép xử lý mới được liệt kê.
-4. Nếu một thẻ ghi **Đã đề xuất cải tiến**, hãy bấm **Đánh giá** — bạn sẽ vào đề xuất, nơi bạn chấp nhận hoặc từ chối nó.
-3. Các thẻ tự biến mất khi trạng thái bên dưới được giải quyết (agent được trả lời, lần đồng bộ hồi phục, mục tiêu tiến tiếp, đề xuất được quyết định) — không có gì phải tự tay bỏ đi.
+:::tip[Mẹo macOS]
+Đặt kiểu cảnh báo của Control Center thành **Liên tục** trong **Cài đặt hệ thống macOS → Thông báo** để các thẻ phê duyệt luôn hiển thị cho đến khi bạn xử lý.
+:::
 
-## Lọc tới những gì đang chặn
+<details>
+<summary>Khi thông báo bị chặn hoặc im lặng</summary>
 
-1. Nhấn <kbd>f</kbd> (khi không có trường văn bản nào đang được chọn) để mở menu
-   lọc, hoặc nhấp nút lọc trên thanh công cụ.
-2. Chọn bất kỳ tổ hợp nào của trạng thái, tác giả, người đánh giá, nội dung, chủ
-   sở hữu/tên kho mã, khoảng ngày, hoặc dễ đánh giá nhanh. Số đếm theo khía cạnh
-   trong menu cho biết mỗi tùy chọn khớp với bao nhiêu mục trong hộp thư.
-3. Các bộ lọc đang bật xuất hiện dưới dạng chip trên thanh phía trên danh sách;
-   nhấp ✕ của một chip để bỏ tiêu chí đó.
-4. Dùng thanh bên trái để nhảy giữa các mục, và nhấp vào tiêu đề một mục để thu gọn mục bạn không phân loại (chẳng hạn **Bản nháp** trong lúc dọn các lượt đánh giá).
+Cảnh báo trên máy tính bị bỏ qua nếu thông báo hoặc danh mục đó đã tắt, bạn đang xem màn hình đó, chế độ tập trung đang bật **Chặn thông báo** (trừ khẩn cấp), hoặc giờ yên tĩnh đang hoạt động (trừ khẩn cấp). Chuông vẫn ghi lại chúng. Mục tiêu và lịch hoàn thành bình thường sẽ đến một cách yên lặng (chỉ trong chuông, không có âm thanh). Tin nhắn chat của con người không nhắc đến ai sẽ không bao giờ gây thông báo, và trong các space dùng chung, phản hồi của agent sẽ thông báo cho người đã khởi chạy lần chạy đó.
 
-Các bộ lọc ở đây độc lập với hàng đợi PR — thu hẹp hộp thư không bao giờ thay đổi
-bộ lọc của hàng đợi và ngược lại.
+</details>
 
-## Thao tác trên một mục PR
+## Quản lý bảng tin của bạn
 
-1. Nhấp vào bất kỳ hàng nào để mở trang chi tiết PR.
-2. Nếu PR nằm trong **Cần bạn đánh giá**, hãy đánh giá nó và gửi quyết định của
-   bạn — xem [Xem xét và merge một PR](/vi-VN/so-tay/huong-dan-thuc-hanh/xem-xet-va-merge-pr/).
-3. Nếu PR nằm trong **Được trả lại cho bạn** (có yêu cầu thay đổi hoặc CI thất
-   bại), hãy đẩy các bản sửa từ bản checkout của bạn hoặc giao phần việc tiếp
-   theo cho một agent.
-4. Nếu PR nằm trong **Đã duyệt**, hãy merge nó từ trang chi tiết.
-5. Nếu bạn muốn giao một lượt đánh giá cho người khác thay vì tự làm, xem [Điều phối agent đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-phoi-agent-danh-gia/).
+**Bảng tin** của bạn là riêng tư với bạn và đi theo bạn qua mọi không gian làm việc và thiết bị (14 feed được thêm sẵn khi sử dụng lần đầu).
 
-Hộp thư cập nhật trực tiếp. Nếu bạn nghi ngờ dữ liệu đã cũ, hãy nhấp vào điều khiển làm mới trên thanh công cụ để kiểm tra mọi máy chủ mã đã kết nối ngay bây giờ.
+1. Nhấp **Bảng tin** trên thanh bên để chuyển giữa **Tất cả**, **Chưa đọc** và **Đã lưu**, lọc theo nguồn hoặc tìm kiếm, và chuyển đổi bố cục lưới và danh sách. Mở một bài viết sẽ đánh dấu là đã đọc; dấu trang sẽ lưu nó.
+2. Mở **Cài đặt → Bạn → Bảng tin** để **Thêm feed** (URL RSS/Atom, tên và `User-Agent` tùy chỉnh nếu có). Các feed trên mạng riêng tư/cục bộ sẽ bị từ chối.
+3. Nhấp **Làm mới tất cả** bất cứ lúc nào (tự động làm mới mỗi 30 phút). Tắt một feed để tạm dừng, hoặc xóa và thêm lại để chỉnh sửa.
+4. **Trình đọc tích hợp (máy tính macOS/Windows):** **Mở bài viết trong ứng dụng** và **Chặn quảng cáo, trình theo dõi & banner cookie** được bật mặc định. Làm mới danh sách bộ lọc trong **Lọc danh sách**, hoặc đưa các trang bị lỗi vào danh sách cho phép trong **Trang tin cậy**. Trên Linux và web, bài viết mở trong trình duyệt của bạn.
 
 ## Hướng dẫn liên quan
 
-- [Xem xét và merge một PR](/vi-VN/so-tay/huong-dan-thuc-hanh/xem-xet-va-merge-pr/)
-- [Chat với một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/)
-- [Điều phối agent đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-phoi-agent-danh-gia/)
-
-## Khái niệm liên quan
-
-- [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/)
+- [Cá nhân hóa ứng dụng](/vi-VN/so-tay/huong-dan-thuc-hanh/che-do-tap-trung/)
+- [Xem xét và merge pull request](/vi-VN/so-tay/huong-dan-thuc-hanh/xem-xet-va-merge-pr/)
+- [Ứng dụng điện thoại và ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/)

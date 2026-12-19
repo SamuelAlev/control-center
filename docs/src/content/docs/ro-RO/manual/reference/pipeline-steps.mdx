@@ -1,383 +1,95 @@
 ---
-title: Pași de pipeline
-description: Referință pentru tipurile de pași ai pipeline-ului, biblioteca de noduri, cheile corpului pasului, configurația și rezultatele pașilor.
+title: Pași de pipeline și evenimente de domeniu
+description: Tipuri de pași, biblioteca de noduri, 34 de chei de corp, stările rulărilor, câmpurile de configurare, evenimentele declanșatoare și variabilele din payload.
 slug: ro-RO/manual/referinta/pasi-pipeline
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-Un pas de pipeline are două axe independente:
+## Tipuri de pași (`StepKind`)
 
-- **Tip** (`StepKind`) — cum _programează_ motorul pasul în raport cu trigger-ele sale.
-- **Cheie de corp** — ce corp înregistrat _execută_ munca pasului.
-
-## Tipuri de pași
-
-| Tip        | Semantica de programare                                                                                                                                                                                                                  |
-| ---------- | -------------------- |
-| `trigger`  | Un nod de start, câte unul pentru fiecare declanșator (manual, programare, webhook sau eveniment). Nu face nicio muncă; corpul lui este no-op-ul `pipeline.trigger`. O rulare intră prin startul care corespunde a ceea ce a pornit-o și ignoră firele celorlalți |
-| `listen`   | Rulează când au terminat toți pașii de intrare. Dacă un pas de intrare este sărit sau un router ia altă ramură, și acest pas este sărit. Editorul o numește **Pornește când: orice pas de intrare se termină**. |
-| `join`     | Rulează când fiecare pas pe care îl așteaptă a ajuns într-o stare terminală, inclusiv cei săriți. Editorul o numește **Pornește când: fiecare pas de intrare s-a terminat**. |
-| `router`   | Ramificare condiționată: corpul returnează o cheie de rută, doar muchia de ieșire cu acea cheie se declanșează, iar celelalte ramuri sunt sărite. |
-| `forEach`  | Programat ca `listen`. Corpul `flow.forEach` face iterarea; motorul nu creează un pas copil pentru fiecare element. |
-| `terminal` | Santinelă a planificatorului, fără corp. Rularea se încheie când se ajunge la un pas terminal printr-o ramură încheiată. Editorul îl adaugă și îl conectează pentru tine. |
+| Tip | Comportament |
+| --- | --- |
+| `trigger` | Nodul de start (`pipeline.trigger`, fără efect). Rularea intră doar în declanșatorul potrivit |
+| `listen` | Rulează când toți pașii de intrare s-au încheiat (sărit dacă vreun pas din amonte a fost sărit) |
+| `join` | Rulează când toți pașii de intrare ajung la orice stare terminală (inclusiv cei săriți) |
+| `router` | Returnează o cheie de rută; activează doar muchia de ieșire `routeKey` care se potrivește și le sare pe celelalte |
+| `forEach` | Programat ca `listen`; `flow.forEach` trimite o singură dată, cu promptele elementelor concatenate |
+| `terminal` | Marcaj de finalizare (adăugat automat de editor) |
 
 ## Bibliotecă de noduri
 
-Intrările din **Bibliotecă de noduri** ale editorului, cu tipul și corpul pe care le adaugă fiecare. Declanșatorii au secțiunea lor, **Declanșatori**; vezi [Configurează declanșatorii pipeline-ului](/ro-RO/manual/ghiduri-practice/triggere-pipeline/).
-
-| Id în paletă | Nume | Grup | Tip | Cheie de corp |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | Script bash                   | Cod          | listen   | `pipeline.bashScript` |
-| `bash.clonePr`           | Clonează ramura PR-ului       | Revizuire PR | listen   | `pipeline.bashScript` (script presetat: `gh pr view`, apoi `gh repo clone` al ramurii sursă) |
-| `messaging.createSpace`  | Deschide conversație          | Mesagerie    | listen   | `messaging.createSpace` |
-| `prReview.comment`       | Postează comentariu PR        | Revizuire PR | listen   | `prReview.comment` |
-| `prompt.reviewer`        | Revizuitor (prompt)           | Revizuire PR | listen   | `conversation.promptAgent` (preset pentru prompt de revizuitor) |
-| `prompt.join`            | Consolidare (join)            | Agenți       | join     | `conversation.promptAgent` (preset pentru prompt de consolidare) |
-| `prompt.custom`          | Prompt personalizat           | Agenți       | listen   | `conversation.promptAgent` |
-| `goal.pursue`            | Urmărește un obiectiv         | Agenți       | listen   | `goal.pursue` |
-| `messaging.postSpace`    | Postează în spațiu            | Mesagerie    | listen   | `messaging.postSpace` |
-| `pipeline.notify`        | Trimite notificare            | Mesagerie    | listen   | `pipeline.notify` |
-| `pipeline.condition`     | Condiție / comutator (router) | Flux și logică | router | `pipeline.condition` (preset comutator) |
-| `condition.fileExists`   | Dacă fișierul există (router) | Flux și logică | router | `pipeline.condition` (un predicat `fileExists`) |
-| `condition.anyOf`        | Orice fișier există (router SAU) | Flux și logică | router | `pipeline.condition` (`fileExists` pe mai multe căi) |
-| `condition.allOf`        | Toate condițiile (router ȘI) | Flux și logică | router | `pipeline.condition` (`and` de predicate `fileExists`) |
-| `team.dispatch`          | Trimitere către echipă        | Agenți       | listen   | `team.dispatch` |
-| `human.gate`             | Poartă de aprobare            | Flux și logică | listen | `human.gate` |
-| `flow.forEach`           | Pentru fiecare (hartă)        | Flux și logică | forEach | `flow.forEach` |
-| `flow.callPipeline`      | Apelează sub-pipeline         | Flux și logică | listen | `flow.callPipeline` |
-| `repos.cleanup`          | Curăță worktree-urile         | Flux și logică | listen | `repos.cleanup` |
-| `backup.workspace`       | Fă backup spațiului de lucru  | Flux și logică | listen | `backup.workspace` |
-| `backup.deleteOlderThan` | Șterge backup-urile mai vechi de | Flux și logică | listen | `backup.deleteOlderThan` |
-
-Cei doi pași bash sunt ascunși pe un server demo public. Doar un administrator de spațiu de lucru poate salva un pipeline cu un pas bash.
-
-## Corpuri de pași
-
-Există 34 de corpuri înregistrate, toate enumerate mai jos. Configurația se citește din `PipelineNodeConfig` al pasului (vezi mai jos), dacă nu se precizează altfel; „cheile de stare” se citesc din starea pipeline-ului sau din payload-ul declanșatorului la execuție. Salvarea unui pipeline al cărui pas numește un corp neînregistrat eșuează cu `Step "<id>" uses unknown body "<key>".`
-
-### `pipeline.trigger`
-
-Corpul no-op al unui nod `trigger`: se încheie imediat, ca motorul să se ramifice către ascultătorii acelui start. Fără configurație.
-
-### `pipeline.bashScript`
-
-Pas shell fără agent (`bash -c`). Marcajele `{{key}}` din script sunt substituite din stare + payload-ul de trigger, cu valori escapate pentru shell.
-
-| Câmp de configurare | Descriere                                                              |
-| ------------ | ------------------------------------------------ |
-| `script`            | Comandă shell de executat (obligatoriu)                            |
-| `outputKey`         | Cheia de stare care primește stdout-ul curățat la ieșirea cu cod 0 |
-
-Rulează în sandbox-ul sistemului de operare al gazdei, cu cwd `<cc_root>/pipelines/<pipelineRunId>/` (partajat de toți pașii bash ai unei rulări); pe o gazdă fără sandbox pasul eșuează. Directorul de date al serverului și fișierul `.env` nu pot fi citite, git și `gh` nu văd nicio configurație a gazdei, iar `GH_TOKEN` / `GITHUB_TOKEN` conțin un token `read` pentru un singur depozit doar când `repo_full_name` (din stare sau din payload-ul declanșatorului) numește un depozit GitHub legat de spațiul de lucru. Crearea sau editarea unui pipeline cu acest pas necesită un administrator de spațiu de lucru. Scrie și `<stepId>_runDir` în stare. Un cod de ieșire diferit de zero face pasul să eșueze, cu finalul stderr-ului.
-
-### `messaging.createSpace`
-
-Deschide spațiul în care lucrează pașii agentului din rulare și publică id-ul lui sub `outputKey` (cele încorporate și paleta folosesc `pipeline_space_id`). Pașii agentului se alătură unei camere și nu deschid niciuna, deci un pas de agent fără cameră eșuează la trimitere.
-
-| Câmp de configurare / extra | Descriere |
-| ----------------------------- | ----------- |
-| `repoIds`                     | Depozitele pentru checkout, ca `<repoId>` sau `<repoId>@<branch>`; sunt permise placeholder-ele `{{key}}`. Gol înseamnă niciunul |
-| `extras.allRepos`             | Fă checkout la fiecare depozit al spațiului de lucru |
-| `extras.agentIds`             | Agenții cu care se deschide camera |
-| `extras.spaceName`            | Numele camerei (implicit: eticheta nodului); acceptă `{{key}}` |
-| `extras.mode`                 | `chat`, `plan` sau `review` (implicit `review`): modul conversației permanente a camerei și al fiecărui flux pe care un pas îl deschide acolo fără să-și numească propriul mod |
-| `extras.createConversation`   | Deschide și o conversație cu nume (`extras.conversationTitle`), publicată ca `pipeline_conversation_id`. Implicit dezactivat |
-| `extras.awaitReady`           | Așteaptă checkout-ul; apoi scrie `repo_local_path` (un depozit) și `space_repo_paths` |
-| `extras.readyTimeoutMs`       | Cât timp se așteaptă checkout-ul (implicit 180 de secunde) |
-| `extras.pathOutputKey`        | Cheia de stare pentru calea de checkout, în locul lui `repo_local_path` |
-| `extras.spaceId`              | Refolosește un spațiu existent, în loc să deschidă unul nou |
-| `extras.pr`                   | Folosește spațiul propriu al pull request-ului, pentru pull request-ul numit de payload-ul declanșatorului |
-| `extras.hidden`               | Ține camera în afara barei laterale |
-
-Câmpul **Depozite de clonat** din editor tratează o selecție goală ca toate depozitele, în timp ce acest corp nu face checkout la niciunul decât dacă este setat `extras.allRepos`. Selectarea tuturor depozitelor fără o ramură scrisă salvează și ea o selecție goală.
-
-### `conversation.promptAgent`
-
-Nod generic de tip prompt și trimitere: redă promptul, trimite agentul în cameră și suspendă până când rularea se încheie. Payload-ul `submit_output` al agentului este colectat în stare sub `outputKey`. Un placeholder de prompt care nu se rezolvă la nimic face pasul să eșueze și numește cheile lipsă.
-
-| Câmp de configurare | Descriere                                                              |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`                  | UUID-ul agentului din spațiul de lucru care se trimite (obligatoriu) |
-| `prompt`                   | Text de instrucțiune; acceptă substituția `{{key}}` (obligatoriu) |
-| `outputKey`                | Cheia de stare pentru ieșirea colectată                       |
-| `outputSchema`             | Schema JSON pe care trebuie să o respecte ieșirea             |
-| `label`                    | Eticheta afișată pe pânză                                     |
-| `extras.spaceId`           | Camera: `{{pipeline_space_id}}` pentru camera proprie a rulării sau un id de spațiu existent (obligatoriu) |
-| `extras.conversationTitle` | Flux cu nume în interiorul acelei camere (opțional; fără el, tura ajunge în conversația permanentă a camerei) |
-| `extras.mode`              | Modul fluxului pe care îl deschide acest pas (`chat`, `plan` sau `review`). Fără el: modul camerei din camera proprie a rulării, altfel `review` |
-
-### `goal.pursue`
-
-Pornește un obiectiv durabil (vezi [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)) și se suspendă până când obiectivul se încheie. Editorul îl arată ca **Pursue a goal**.
-
-| Câmp de configurare | Descriere                                                              |
-| ---------------------- | ----------- |
-| `agentId` | Agentul care urmărește obiectivul (obligatoriu) |
-| `prompt` | Obiectivul; acceptă substituția `{{key}}` (obligatoriu) |
-| `outputKey` | Cheia de stare pentru rezultat (obligatoriu) |
-| `extras.spaceId` | Camera în care lucrează obiectivul (obligatoriu, ca orice pas de agent) |
-| `extras.budgetMicros` | Bugetul obiectivului în micro-dolari, de la 1 la 1.000.000.000 (obligatoriu) |
-| `extras.maxRuns` | Un plafon de segmente, de la 1 la 1.000 (opțional) |
-| `extras.deadlineHours` | Ore de la momentul în care pasul pornește obiectivul, de la 1 la 2.160 (opțional) |
-| `extras.contract` | Ce înseamnă terminat: criterii și verificări (opțional) |
-
-Rezultatul de sub `outputKey` este `{summary, verdict}`, unde `verdict` este verdictul revizorului cu elementele și preocupările lui, sau null.
-
-| Obiectivul | Pasul |
-| -------- | -------- |
-| terminat | se încheie cu succes |
-| eșuat, anulat sau buget epuizat | eșuează (`retry` și `continueOnFail` se aplică); un pas reîncercat pornește un obiectiv nou |
-| pus pe pauză, inclusiv când așteaptă revizuirea unei persoane | rămâne suspendat, scutit de verificarea de activitate de 24 de ore |
-
-Un obiectiv pornit de o rulare de pipeline este trecut în contul orchestrării acelei rulări, inclusiv revizuirea lui. Când rularea de pipeline este anulată, eșuează sau se încheie cât timp lucrează obiectivul, obiectivul este anulat.
-
-### `pipeline.condition`
-
-Corp de router — citește `config.extras`, evaluează o condiție și returnează `StepResult.route(key)`. Condițiile **nu** sunt expresii JavaScript; sunt acceptate două forme de redactare, în ordinea priorității:
-
-- **Arbore de predicate** (`extras.predicate`) — un arbore boolean care rutează `"true"` / `"false"`. Fiecare nod este o hartă cu un `type`:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — adevărat când oricare dintre căile listate există pe disc; `negate` îl inversează; `recursive` caută și în subdirectoare (sărind peste `.git`, `node_modules`, `build`, `.dart_tool`). Căile relative se rezolvă față de `state[baseKey]` (implicit `repo_local_path`), altfel față de directorul de spațiu de lucru al rulării.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operatorii `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; citește starea pipeline-ului, nu sistemul de fișiere.
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — grupuri booleene.
-  - `{"type": "not", "of": <predicate>}` — negație.
-- **Switch** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; rutează către primul caz pe care valoarea de stare îl conține fără a ține cont de majuscule, altfel către `default`.
-
-Muchiile care ies din nod poartă un `routeKey` care trebuie să corespundă cheii returnate. Cheia aleasă este scrisă și în stare ca `<stepId>_route`.
-
-### `prReview.comment`
-
-Publică constatările consolidate, sau propriul `extras.message` al pasului, ca un comentariu de revizuire pe PR, prin clientul GitHub de PR.
-
-| Cheie                   | Citită din                 | Descriere                                                    |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`        | Payload-ul declanșatorului | `owner/repo` (obligatoriu)                                   |
-| `pr_number`             | Payload-ul declanșatorului | Numărul PR-ului — int pozitiv sau șir numeric (obligatoriu)  |
-| `consolidated_findings` | Stare                      | Corpul comentariului când pasul nu are un `message`          |
-
-PR-ul vine doar din payload-ul declanșatorului rulării, niciodată dintr-o stare pe care un pas o poate rescrie în timpul rulării. @-mențiunile din textul publicat sunt neutralizate, astfel încât comentariul nu notifică pe nimeni.
-
-Un `message` își randează substituenții `{{key}}` astfel:
-
-- `repo_full_name`, `repo_owner`, `repo_name` și `pr_number` randează PR-ul pe care pasul postează.
-- `author` se randează din payload-ul declanșatorului, ca atare, doar când este un nume de utilizator valid pe forge; orice altceva face pasul să eșueze.
-- `consolidated_findings` se randează ca markdown brut, cu @-mențiunile neutralizate.
-- Orice altă valoare se randează ca text literal: pe o singură linie, cu caracterele de punctuație markdown escapate și @-mențiunile neutralizate.
-- Un substituent care nu se rezolvă la nimic face pasul să eșueze.
-
-Returnează `StepResult.terminal`, cu `comment_review_id` și `commented_at` în stare.
-
-### `messaging.postSpace`
-
-Postează un mesaj într-un spațiu de mesagerie.
-
-| Cheie de stare | Descriere                     |
-| ----------- | ------------------------------------------------- |
-| `space_id`     | Spațiul țintă (obligatoriu)                              |
-| `content`      | Corpul mesajului, citit textual din stare (obligatoriu)  |
-
-Scrie `posted_space_id` și `posted_at` în stare.
-
-### `pipeline.notify`
-
-Trimite o notificare când rulează pasul: persoanei care a pornit rularea sau, dacă nimeni nu a pornit-o (un eveniment, o programare sau un webhook), spațiului de lucru. Editorul o afișează ca **Trimite notificare**, cu câmpurile **Titlu** și **Mesaj**.
-
-| Câmp de configurare / extra | Descriere |
-| ----------------------- | ----------- |
-| `extras.title`          | Titlu; acceptă `{{key}}`. Revine la `label`, apoi la „Pipeline finalizat” |
-| `extras.body`           | Mesaj; acceptă `{{key}}`. Revine la `prompt` |
-| `extras.prTab`          | Deschide această filă a pull request-ului numit de `repo_owner` / `repo_name` (sau `repo_full_name`) și `pr_number`, dacă rularea îl conține |
-| `extras.includeSpaceId` | Leagă notificarea de `review_space_id` sau `space_id` din stare |
-
-Scrie `notified`, `title` și `body` în stare. O rulare de probă nu trimite nimic.
-
-### `team.dispatch`
-
-Trimite o echipă întreagă în loc de un singur agent, apoi suspendă până când rulările membrilor se încheie.
-
-| Câmp de configurare | Descriere                                                              |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                    | Echipa din spațiul de lucru care se trimite (obligatoriu; exclusivă mutual cu `agentId`)             |
-| `prompt`                                    | Textul obiectivului; acceptă substituția `{{key}}` (obligatoriu)                                     |
-| `dispatchMode`                              | `allParallel` (implicit — o sarcină per membru) sau `manager` (se trimite doar liderul, ca să coordoneze) |
-| `outputKey`                                 | Cheia de stare pentru ieșirile colectate ale membrilor                                               |
-| `outputSchema`, `label`, `extras.spaceId`   | Ca la `conversation.promptAgent`                                                                     |
-
-### `human.gate`
-
-Poartă de aprobare. Trimite agentul aprobator în cameră, cu promptul porții și un contract de ieșire `{decision, reason}`, apoi suspendă până când aprobatorul trimite prin `submit_output`.
-
-| Câmp de configurare | Descriere                                                              |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                   | Agentul aprobator (obligatoriu)                                                    |
-| `prompt`                    | Promptul porții (opțional; când lipsește, se folosește unul implicit)               |
-| `outputKey`                 | Cheia de stare pentru payload-ul `{decision, reason}` colectat (implicit în paletă `approval_decision`) |
-| `outputSchema`              | Implicit, o schemă de aprobare (`decision`: `approved` / `rejected`, `reason`)     |
-| `label`, `extras.spaceId`   | Ca la `conversation.promptAgent`                                                   |
-
-Un router de tip comutator din aval poate ramifica pe `decision`.
-
-### `flow.forEach`
-
-Mapare / fan-out peste o colecție de stare: redă promptul o dată pentru fiecare element, apoi trimite agentul **o singură dată**, cu acele prompturi concatenate (separator `---`), și suspendă până când acea rulare se încheie. O colecție goală se încheie imediat, cu o listă goală. Nu este o trimitere paralelă per element.
-
-| Câmp de configurare | Descriere                                                              |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | Agentul de trimis per element (obligatoriu)                            |
-| `prompt`             | Promptul per element; acceptă substituția `{{key}}` (obligatoriu)      |
-| `extras.iterableKey` | Cheia de stare care conține colecția (obligatoriu)                     |
-| `extras.itemKey`     | Cheia la care este legat elementul curent în prompt (implicit `item`)  |
-| `outputKey`          | Cheia de stare pentru ieșirea colectată (o singură trimitere, nu o listă) |
-| `extras.spaceId`     | Ca la `conversation.promptAgent`                               |
-
-### `flow.callPipeline`
-
-Rulează un alt pipeline ca rulare copil. Pasul suspendă până când copilul ajunge într-o stare terminală, apoi starea finală a copilului este fuzionată sub `outputKey`. Un copil eșuat sau anulat face ca pasul să eșueze.
-
-| Câmp de configurare | Descriere                                                              |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | Pipeline-ul copil de rulat (obligatoriu; un pipeline nu se poate apela pe sine) |
-| `inputKeys`         | Chei de stare copiate în payload-ul de trigger al copilului            |
-| `extras.inputs`     | Intrările copilului ca nume → șablon; un singur `{{key}}` trece valoarea neschimbată. Are prioritate față de `inputKeys` cu același nume |
-| `outputKey`         | Cheia de stare pentru starea finală fuzionată a copilului (valoarea implicită din paletă `subflow_result`) |
-
-### `repos.cleanup`
-
-Elimină worktree-urile izolate învechite; își alege modul din payload-ul de trigger. Respectă indicatorul `dryRun` al rulării.
-
-| Cheie de stare | Descriere                     |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                    | Eliberează worktree-urile acelui tichet                                               |
-| `repo_full_name` + `pr_number` | Eliberează worktree-ul efemer al editorului de PR                                     |
-| `space_id`                     | Desființează worktree-urile și folderul acelei conversații                            |
-| (niciuna dintre cele de mai sus) | Mătură spațiul de lucru: directoare dispărute, spații moarte, foldere orfane de conversații |
-
-`outputKey` (opțional) primește un șir rezumat.
-
-### `backup.workspace`
-
-Creează o copie de rezervă a spațiului de lucru curent și scrie calea copiei sub `outputKey`. Eșuează pe o gazdă fără copii de rezervă ale spațiului de lucru.
-
-### `backup.deleteOlderThan`
-
-Șterge copiile de rezervă ale acestui spațiu de lucru mai vechi de `extras.retentionDays` (un număr întreg pozitiv, implicit 30) și scrie ce a eliminat sub `outputKey`. Nu atinge niciodată copiile de rezervă ale altui spațiu de lucru.
-
-### `code.index`
-
-Indexare tree-sitter în fundal: parcurge un depozit și ingerează simbolurile și muchiile sale în graful de cod al spațiului de lucru, transmițând progresul în pas. O gramatică ce nu se încarcă face să eșueze pasul.
-
-| Cheie de stare | Descriere                     |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | Depozitul de indexat (obligatoriu)    |
-| `repo_local_path` | Calea locală a checkout-ului (obligatoriu) |
-
-### `skills.analyze`
-
-Rulează scanarea lanțului de aprovizionare al skill-urilor asupra skill-urilor instalate în spațiul de lucru și înregistrează fiecare verdict.
-
-### `meeting.inspect`
-
-Citește ce a lăsat în urmă înregistrarea unei întâlniri și scrie `meeting_has_audio`, `meeting_can_diarize` și `meeting_voice_profiles` în starea pentru routerele `meeting_summary`. Nu schimbă nimic.
-
-### `meeting.diarize`
-
-Diarizare offline a vorbitorilor. Citește audio păstrat al întâlnirii, îl grupează în vorbitori (`Person 1`, `Person 2`, …), reetichetează segmentele transcrierii și rescrie starea `transcript`; emite de asemenea `diarization_spans` pentru pasul paralel `meeting.updateTranscript`. Trece transcrierea mai departe nealterată când nu s-a păstrat niciun audio sau modelele nu sunt instalate.
-
-| Cheie de stare | Descriere                     |
-| ------------- | ----------------------------- |
-| `meeting_id`   | Întâlnirea de diarizat (obligatoriu) |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-Corpuri deterministe de persistare a rezumatului întâlnirii. Fiecare citește din stare `meeting_id` și payload-ul structurat `meeting_outcome` al pasului de agent (`{summary, enhancedNotes, actionItems[], decisions[]}`) și își scrie partea în propriul tabel — note, elemente de acțiune sau decizii. Rândurile salvate anterior nu sunt niciodată șterse într-o rulare degradată.
-
-### Alte corpuri incluse
-
-Acestea servesc pipeline-urile incluse și orchestrările generate.
-
-| Cheie de corp                      | Descriere                                                                                                                                                                                |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | Recunoaștere a vorbitorilor între întâlniri: potrivește vorbitorii diarizați cu profilurile vocale salvate și aplică automat potrivirile sigure. No-op fără profiluri/embedding-uri.      |
-| `meeting.updateTranscript`         | Aplică etichetele `Person N` din `diarization_spans` și fuzionează fragmentele per fereastră în replici per vorbitor, apoi persistă transcrierea curățată. No-op când diarizarea nu a produs nimic. |
-| `meeting.assemblePlayback`         | Asamblează pista de redare mixată a întâlnirii din fișierele WAV per canal păstrate. No-op când nu s-a păstrat niciun audio.                                                              |
-| `orchestration.markPhase`          | La finalul DAG-ului de lucru, scrie santinele de eșec pentru sub-tichetele fără ieșire și comută orchestrarea în `synthesizing`.                                                          |
-| `orchestration.persistDeliverable` | Scrie ieșirea sintezei în tichetul părinte, îl finalizează, publică livrabilul și marchează orchestrarea ca `completed`.                                                                  |
-| `orchestration.awaitApproval`      | Poartă de aprobare parțială: se încheie imediat când cheia de nod a pasului se află în setul aprobat al orchestrării, altfel suspendă până când o aprobare ulterioară o reia. Scutit de timeout-ul de 24 de ore pentru pașii suspendați. |
-| `prReview.prepareContext`          | Primul pas al revizuirii PR: încarcă `REVIEW.md` și regulile de cale, delimitează diff-ul în raport cu trecerile anterioare, rulează regulile statice de diff și decide ce revizori specialiști rulează. |
-| `prReview.coverage`                | Listează ce au citit și ce au găsit primii revizori și ce fișiere modificate nu a deschis nimeni și decide dacă rulează revizuirea de lacune. |
-| `prReview.collectDismissed`        | Listează constatările critice și majore respinse în această trecere și decide dacă rulează a doua verificare. |
-| `prReview.collectFindings`         | Listează fiecare constatare deschisă din spațiul de revizuire pentru liderul care verifică. |
-| `prReview.finalize`                | Ultimul pas al pipeline-ului de revizuire PR: sortează nodurile de revizuire acumulate în grupe de consens și calculează verdictul per PR. |
-
-## Stări ale rulărilor și pașilor
-
-| Stare          | Semnificație                                                                     |
-| ------------- | ------- |
-| **În așteptare** | Creat, încă nepornit                            |
-| **În coadă**    | Doar pentru rulări: ținută deoarece **Max. rulări paralele** al pipeline-ului este plin |
-| **În rulare** | Se execută                                        |
-| **Suspendat** | Se așteaptă un agent, o persoană, un obiectiv sau o rulare copil; pentru o rulare, este ținută și la plafonul de cost al orchestrării sale |
-| **Finalizat** | Terminat cu succes                                |
-| **Eșuat**     | S-a încheiat cu o eroare                          |
-| **Sărit**   | Doar pentru pași: un router a luat o altă ramură, un pas din amonte a fost sărit sau `runWhen` nu a fost îndeplinit |
-| **Anulat** | Oprit de o persoană sau de sistem |
-
-## Rezultate de pas
-
-Un corp de pas returnează un `StepResult`. Toate fabricile acceptă o hartă opțională `mutatedState`, fuzionată în starea pipeline-ului, cu excepția lui `failed`.
-
-| Fabrică                     | Semnătură                                                       | Descriere                                                                  |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | Încheiere normală; ascultătorii din aval sunt evaluați                     |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | Încheiere de router; selectează ramura din aval a cărei `routeKey` se potrivește |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | Suspendă până când se declanșează un anumit tip de eveniment de domeniu     |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | Suspendă până când toate sarcinile listate ajung într-o stare terminală    |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | Rularea pipeline-ului s-a încheiat — nu mai urmează pași                   |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | Pasul a eșuat cu un mesaj de eroare                                        |
-
-## StepRetryPolicy
-
-Comportamentul de reîncercare pentru un corp de nod care eșuează (`PipelineNodeConfig.retryPolicy`; null dezactivează reîncercările).
-
-| Câmp             | Tip                     | Descriere                                                                                                                             |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | Numărul total de încercări, inclusiv prima (3 = 1 încercare + 2 reîncercări); trebuie să fie ≥ 1 |
-| `backoff`        | `String` | `linear` sau `exponential` (implicit)                                              |
-| `initialDelayMs` | `int`    | Întârzierea înainte de prima reîncercare, în milisecunde; întârzierile ulterioare cresc conform `backoff` |
-
-## PipelineNodeConfig
-
-Configurația per nod, purtată în interiorul definiției pasului. Atât nodurile incluse, cât și cele personalizate au aceeași formă; fiecare corp citește doar câmpurile care îl interesează.
-
-| Câmp             | Tip                     | Descriere                                                                                                                             |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | Șablon de prompt cu substituție `{{key}}`                                                                                             |
-| `script`         | `String?`               | Corp de script Bash cu substituție `{{key}}`                                                                                          |
-| `agentId`        | `String?`               | UUID-ul agentului din spațiul de lucru de trimis                                                                                      |
-| `inputKeys`      | `List<String>`          | Chei de stare pe care acest nod le consumă ca intrare                                                                                 |
-| `repoIds`        | `List<String>`          | Depozitele pe care le extrage nodul `messaging.createSpace`. Salvarea lui pe un pas de agent este refuzată |
-| `outputKey`      | `String?`               | Cheia de stare sub care se scrie ieșirea acestui nod                                                                                  |
-| `label`          | `String?`               | Eticheta afișată pe pânză (implicit, ID-ul pasului)                                                                                   |
-| `outputSchema`   | `Map<String, dynamic>?` | Schema JSON (subset) pe care trebuie să o respecte valoarea de ieșire                                                                 |
-| `reducer`        | `String?`               | Strategia de fuzionare când ramuri paralele scriu aceeași `outputKey`: `append`, `mergeLists`, `mergeMaps`, `sum` sau `override` (implicit) |
-| `retryPolicy`    | `StepRetryPolicy?`      | Politica de reîncercare la eșecul corpului; null = o singură încercare                                                                |
-| `continueOnFail` | `bool`                  | Când este adevărat, un eșec terminal nu face rularea să eșueze; eroarea este pusă deoparte sub `state['_stepErrors'][stepId]`          |
-| `timeoutMs`      | `int?`                  | Timeout în timp real pentru corpul nodului, în milisecunde; null = fără timeout                                                       |
-| `teamId`         | `String?`               | Echipa de trimis (nodurile `team.dispatch`); exclusivă mutual cu `agentId`                                                            |
-| `dispatchMode`   | `String?`               | Modul de execuție al echipei: `allParallel` sau `manager`                                                                             |
-| `extras`         | `Map<String, dynamic>`  | Configurație liberă, specifică corpului (de ex. `iterableKey`, `pipelineId`, arbori de condiții)                                      |
-
-Extras pe care le respectă fiecare corp:
-
-| Cheie                    | Descriere |
-| ---------------------- | ----------- |
-| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. Pasul rulează doar când valoarea cheii se află în `in` (`null` în listă se potrivește cu o cheie lipsă); altfel este înregistrat ca sărit, cu `skippedOutput` scris sub `outputKey` și `skippedReason` afișat pe rulare |
-| `extras.failedOutput`  | Cu `continueOnFail`, textul lăsat sub `outputKey` când pasul eșuează, în locul lui `{failed: true, error: …}` |
-| `extras.idempotent`    | `false` marchează un pas al cărui efect secundar nu trebuie repetat: dacă serverul s-a oprit cât timp rula, rularea eșuează în loc să-l reruleze |
+| ID paletă | Nume | Tip | Cheie de corp |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Script Bash / Clonează ramura PR | `listen` | `pipeline.bashScript` *(doar administrator; în sandbox)* |
+| `messaging.createSpace` | Deschide conversația | `listen` | `messaging.createSpace` |
+| `prReview.comment` | Postează comentariu PR | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | Revizor / Personalizat / Consolidare | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | Urmărește un obiectiv | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | Postează în spațiu / Trimite notificare | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Routere (switch / fileExists) | `router` | `pipeline.condition` |
+| `team.dispatch` | Trimitere către echipă | `listen` | `team.dispatch` |
+| `human.gate` | Poartă de aprobare | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | Pentru fiecare / Apelează sub-pipeline | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | Curăță worktree-urile | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | Fă copie de rezervă / Șterge copiile de rezervă mai vechi | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## Configurările cheilor de corp ale pașilor
+
+- **`pipeline.bashScript`:** `script`, `outputKey`. Rulează în sandbox-ul sistemului de operare al gazdei (`<cc_root>/pipelines/<runId>/`); `GH_TOKEN` doar pentru citire dacă `repo_full_name` este setat; scrie `<stepId>_runDir`.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publică `pipeline_space_id`.
+- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Culege `submit_output`; eșuează la `{{key}}` nerezolvat.
+- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Scutit de timeout-ul de suspendare de 24 h.
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) sau `extras.switchKey` + `cases[]` + `default`.
+- **`prReview.comment`:** citește `repo_full_name`, `pr_number` (doar din payload-ul declanșatorului), `consolidated_findings` sau `extras.message` (`@`-mențiunile sunt neutralizate).
+- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
+- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (implicit `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (o singură trimitere concatenată).
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (fără auto-recursivitate).
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** curăță worktree-urile vechi (`ticket_id`, `repo_full_name`+`pr_number`, `space_id` sau o măturare completă), face backup și pruning (`extras.retentionDays`, implicit 30), indexare tree-sitter, scanare a abilităților.
+- **Corpuri interne:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+
+## Stările rulărilor și ale pașilor, rezultate și configurare
+
+- **Stări:** `Pending`, `Queued` (plafonul de concurență), `Running`, `Suspended` (plafon de 24 h, cu excepția aprobărilor de orchestrare și a obiectivelor), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Fabrici `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+
+## Evenimente de domeniu ale declanșatoarelor (24)
+
+Toate rulările primesc `workspace_id`, `pipeline_run_id`, `step_id` și `requested_by_user_id` (când este pornită de un utilizator). Evenimentele duplicate cât timp o rulare este activă sunt unificate (cu excepția `SpaceDeleted`, `SpaceArchived`, `EnvironmentProcessExited`).
+
+| Grup | Etichetă în selector | Tipul evenimentului | Variabile din payload |
+| --- | --- | --- | --- |
+| **PR-uri** | PR extern deschis | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| | PR publicat | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
+| | Starea PR-ului s-a schimbat *(filtrabil)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
+| | PR îmbinat | `PrMerged` | `pr_id`, `agent_id` |
+| | Capul PR-ului s-a schimbat | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
+| | Revizuirea a devenit învechită | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
+| **Tichete** | Tichet creat | `TicketCreated` | `ticket_id` |
+| | Starea tichetului s-a schimbat | `TicketStatusChanged` | `ticket_id`, `from`, `to` |
+| | Tichet atribuit | `TicketAssigned` | `ticket_id`, `ticket_title`, `ticket_body`, `ticket_url` |
+| | Tichet finalizat | `TicketCompleted` | `ticket_id` |
+| | Tichet eșuat | `TicketFailed` | `ticket_id`, `error_message` |
+| | Tichet anulat | `TicketCancelled` | `ticket_id` |
+| **Spații** | Mesaj primit | `MessageReceived` | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` |
+| | Spațiu șters / arhivat | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | Provizionarea spațiului s-a schimbat | `SpaceProvisioningChanged` | `space_id`, `status` |
+| **Mediu** | Starea mediului s-a schimbat | `EnvironmentStatusChanged` | `space_id`, `environment_id`, `status` |
+| | Mediu pregătit | `EnvironmentReady` | `space_id`, `environment_id`, `url` |
+| | Mediu distrus | `EnvironmentDestroyed` | `space_id`, `environment_id` |
+| | Proces de mediu încheiat | `EnvironmentProcessExited` | `space_id`, `environment_id`, `component_id`, `exit_code` |
+| **Spațiu de lucru** | Depozit adăugat | `RepoAdded` | `repo_id`, `repo_local_path`, `repo_name`, `analyze_architecture` |
+| | Abilitate actualizată | `SkillUpdated` | `slug`, `origin`, `computed_hash`, `scan_verdict` |
+| | Prag de buget depășit | `BudgetThresholdCrossed` | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` |
+| | Înregistrarea întâlnirii s-a oprit | `MeetingRecordingStopped` | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` |
+
+**Alte porniri:** Manual (intrări declarate; Depozitul setează `repo_id`, `repo_local_path`, `repo_full_name`, `repo_owner`, `repo_name`), Programare (`trigger_id`, `planned_at`), Webhook (`trigger_id`, `raw_body`, `payload`, `eventAction`).
+
+**Evenimente care nu sunt declanșatoare (doar pentru aplicație, alerte și trezirile):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, `Task*`, `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest`, `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`, `PrWatch*`, `PipelineRun*`, `PipelineNotificationRequested`, `TicketReassigned`, `TicketDetailsUpdated`, `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged`, `Workspace*`, `ImportedAuthorityAccepted`, `CalendarAuthExpired`, `MeetingStartingSoon`, `RigControlChanged`, `RigReaped`, `RigClosedEvent`.
 
 ## Vezi și
 
-- [Pipeline-uri](/ro-RO/manual/concepte/pipeline-uri/)
-- [Creează un pipeline](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
-- [Trigger-ele pipeline-urilor](/ro-RO/manual/ghiduri-practice/triggere-pipeline/)
-- [Rulează un pipeline](/ro-RO/manual/ghiduri-practice/ruleaza-pipeline/)
-- [Evenimente de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/): evenimentele declanșatoare și variabilele pe care le trimit
+- [Pipeline-uri și declanșatoare](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
+- [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/)
+- [Configurarea agenților și ciclul de viață al tichetelor](/ro-RO/manual/referinta/configurarea-agentilor/)

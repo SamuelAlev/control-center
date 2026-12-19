@@ -1,78 +1,60 @@
 ---
 title: Snabbstart
-description: Installera Control Center, konfigurera en agent och se den arbeta i ditt repo.
+description: Konfigurera Control Center och skicka din första uppgift till en AI-agent på fem minuter.
 slug: sv-SE/handbok/snabbstart
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-Det här är den kortaste kompletta vägen från noll till en agent som körs mot din egen kod. Följ den i ordning; varje steg bygger på det föregående.
+import { Steps } from '@astrojs/starlight/components';
 
-Du behöver Git, ett GitHub-konto och antingen ett konto hos en modellleverantör (Anthropic, OpenAI, Codex, Cursor, Kimi Code eller vilken leverantör som helst med en API-nyckel) eller Claude Code CLI redan installerat. Allt annat ställs in längs vägen.
+Följ dessa steg för att gå från en ny installation till en agent som arbetar i ditt repositorium.
 
-## Steg 1: Installera och starta
+**Du behöver:** Git, ett GitHub-konto (eller GitLab/Bitbucket) och antingen ett konto hos en modellleverantör (Anthropic, OpenAI, Codex, Cursor, Kimi Code eller en API-nyckel) eller Claude Code CLI installerat lokalt.
 
-Installera Control Center enligt beskrivningen i [Installera](/sv-SE/handbok/installera/) och öppna det sedan.
-
-Vid första starten visar skrivbordsappen **Välkommen till Control Center**. Välj **Kör i den här appen**. Control Center startar sin egen server på den här maskinen; panelen **Serveraktivitet** visar dess förlopp, och sedan öppnas onboarding.
-
-:::note[Vill du helst inte installera något?]
-Samma app körs i webbläsaren på [app.usectrl.dev](https://app.usectrl.dev), men en webbläsarflik kan inte vara värd för servern, så du kör en själv. Se [Installera](/sv-SE/handbok/installera/#använd-den-i-webbläsaren).
+:::tip[Ansluter du till en teammedlems server?]
+Be dem om en inbjudnings- eller parkopplingslänk, klicka på **Klistra in en parkopplingslänk** vid första start och hoppa direkt till **Steg 5**.
 :::
 
-## Steg 2: Gå igenom onboardingen
+<Steps>
 
-Onboarding kör sina steg i ordning. På en skrivbordsapp som kör sin egen server är du serverägaren, så du ser alla:
+1. **Installera och starta**
 
-1. **Du**: välj ditt användarnamn.
-2. **Inloggning**: välj hur den här servern loggar in personer på GitHub, Google Calendar och Linear: **Använd Control Centers appar**, **Använd mina egna appar** eller **Använd en egen Connect-server**. Med egna appar konfigurerar **Skapa min GitHub-app** GitHub i ett steg. Du kan ändra detta senare under **Inställningar → Server → Enkel inloggning**.
-3. **Anslut**: logga in på GitHub, eller klistra in en GitLab- eller Bitbucket-token.
-4. **Arbetsyta**: namnge din första arbetsyta och välj eventuellt en logotyp. När du skapar den seedas sex agenter — en CEO plus `qa`, `architect`, `engineer`, `librarian` och `content-synthesizer` — och de inbyggda pipelinerna.
-5. **Sandlåda**: registrerar en sandlådeinställning. Båda valen låter dig fortsätta.
-6. **Adapter**: välj den adapter och modell som agenter ska använda som standard. Välj **Control Center (built-in)** och använd sedan leverantörsväljaren som visas för att logga in hos en modellleverantör – modellistan förblir tom tills en är ansluten. Ditt val sätts på varje seedad agent.
-7. **Röst (valfritt)**: installera en talmodell på enheten för diktering, eller hoppa över steget.
+   Ladda ned och öppna appen (se [Installera](/sv-SE/handbok/installera/)). På **Välkommen till Control Center** väljer du **Kör i den här appen**. Panelen **Serveraktivitet** visar uppstarten, och sedan öppnas introduktionen.
 
-Control Center öppnar sedan inkorgen för din arbetsyta.
+2. **Slutför introduktionen**
 
-:::note[Vad begränsar en agentkörning]
-Agentkommandon körs i värdens OS-sandlåda där en sådan finns. Varje konversation arbetar i sin egen kopia av dina repositorier. Se [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/) för vad varje plattform stöder.
-:::
+   - **Du:** välj ditt användarnamn.
+   - **Inloggning:** välj **Använd Control Centers appar** (snabbast), **Använd mina egna appar** (ett steg, **Skapa min GitHub-app** finns tillgänglig) eller **Använd en egen Connect-server**.
+   - **Anslut:** logga in på GitHub eller klistra in en GitLab- eller Bitbucket-token.
+   - **Arbetsyta:** namnge din första arbetsyta. Den startar med sex agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian` och `content-synthesizer`) plus de inbyggda pipelinerna.
+   - **Sandlåda:** välj din inställning för sandlådor.
+   - **Adapter:** välj **Control Center (built-in)** och logga in hos en modellleverantör så att modellistan fylls i. Ditt val gäller alla sex seedade agenter.
+   - **Röst (valfritt):** installera en talmodell på enheten för diktering, eller hoppa över det.
 
-## Steg 3: Lägg till ett repo
+3. **Lägg till ett repositorium**
 
-Gå till **Inställningar → Arbetsyta → Arkiv** och klicka på **Lägg till arkiv**.
+   Öppna **Inställningar → Arbetsyta → Arkiv** och klicka på **Lägg till arkiv**. Bläddra bland mapparna på servermaskinen, markera en Git-checkout vars `origin` pekar på GitHub, GitLab eller Bitbucket och registrera den.
 
-Dialogen bläddrar bland mapparna på maskinen som kör servern, med start i dess användares hemkatalog. Markera din utcheckning och registrera den. Det måste vara en git-utcheckning vars `origin`-fjärr pekar på github.com, gitlab.com eller bitbucket.org.
+4. **Kontrollera din agents modell**
 
-## Steg 4: Kontrollera agentens adapter och modell
+   Öppna **Inställningar → Arbetsyta → Agenter**, välj `engineer` och kontrollera att **Adapter** och **Modell** är ifyllda. (Agenter i ytterligare arbetsytor som du skapar senare startar tomma och behöver att båda anges.)
 
-Gå till **Inställningar → Arbetsyta → Agenter** och välj agenten `engineer`. På fliken **Inställningar** kontrollerar du att **Adapter** och **Modell** visar det du valde i onboarding. Agenter i en arbetsyta som du skapar senare startar utan dem: ange båda här och tryck på **Spara ändringar**.
+5. **Skicka en uppgift**
 
-## Steg 5: Skicka en uppgift till agenten
+   Klicka på **+** bredvid **Ytor** i sidofältet, ge ytan ett namn, lägg till `engineer` under **Lägg till agenter** och klicka på **Skapa**. Skriv en liten uppgift för ditt repo och tryck på Enter.
 
-1. Leta upp avsnittet **Ytor** i sidofältet och klicka på **+**-knappen.
-2. Namnge ytan, lägg till agenten `engineer` under **Lägg till agenter** och skapa den.
-3. Skriv en konkret, liten uppgift mot repot du registrerade och tryck på Enter.
+   Control Center ger ytan en egen isolerad kopia av ditt repositorium. Din lokala utcheckning berörs aldrig.
 
-Control Center ger det här samtalet en egen kopia av arbetsytans repos och skickar i väg körningen. Din källkodsutcheckning rörs aldrig.
+6. **Se den köras**
 
-## Steg 6: Se den arbeta
+   Skicka-knappen blir en stoppknapp medan agenten strömmar sitt resonemang, sina verktygsanrop och sina ändringar. När den är klar öppnar du **Inställningar → Arbetsyta → Agenter → `engineer` → Loggar** för att se körningssammanfattningen, varaktigheten och statusen.
 
-Du bör se följande, i ordning:
-
-- Att skrivfältets skicka-knapp blir en stoppknapp, eftersom en agent arbetar i det här samtalet
-- Att agentens resonemang, verktygsanrop och text strömmar in i transkriptet
-- Att skicka-knappen kommer tillbaka när körningen tar slut
-
-Öppna sedan **Inställningar → Arbetsyta → Agenter**, välj agenten och kontrollera fliken **Loggar**: en körningsrad med status, varaktighet och adaptern den kördes på.
-
-Det är loopen. Allt annat i Control Center — pull request-granskning, pipelines, ärenden, möten, Slack — hänger på den.
+</Steps>
 
 ## Nästa steg
 
-- [Din första arbetsyta](/sv-SE/handbok/guider/forsta-arbetsyta/): samma stoff, i långsammare takt, med isoleringsmodellen förklarad
-- [Granska din första pull request](/sv-SE/handbok/guider/forsta-pr/): ta en agents gren genom granskning och sammanslagning
-- [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/): vad en agent består av
-- [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/): resten av agentformuläret
-- [Kör en orkestrering](/sv-SE/handbok/how-to-guider/kor-orkestrering/): ett mål, ett godkännande, en genererad pipeline
-- [Para din telefon](/sv-SE/handbok/how-to-guider/para-enhet/): följ flottan varifrån som helst
-- [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/): hur skrivbords-, webb- och telefonklienterna förhåller sig till servern
+- [Din första arbetsyta](/sv-SE/handbok/guider/forsta-arbetsyta/): gå igenom arbetsytor i lugn takt och se hur isoleringen fungerar
+- [Granska din första pull request](/sv-SE/handbok/guider/forsta-pr/): granska diffar, kommentera inline och slå ihop
+- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/): trådar, @-omnämnanden, lägen och grenar
+- [Planläge och Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/): gör stora önskemål till en godkänd plan
+- [Telefonapp och enhetsparkoppling](/sv-SE/handbok/how-to-guider/para-enhet/): styr agenter och godkänn åtgärder på farten

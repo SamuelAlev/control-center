@@ -1,28 +1,13 @@
 ---
-title: Run a headless server
-description: Run the cc_server headless binary or its Docker image, pair a client to it and make it reachable.
-dateModified: 2026-11-08
+title: Self-host a server and fleet workers
+description: Run cc_server via Docker or binary, pair and connect desktop/web clients, and optionally attach cc_worker fleet executors.
 ---
 
-Run `cc_server` on a machine that stays on, then connect to it from your desktop,
-a browser, or your phone. The server runs headless on macOS, Linux, or Windows.
+Run `cc_server` on an always-on machine so agents keep running when your laptop sleeps and teammates share one server. Connect from the desktop app, browser ([app.usectrl.dev](https://app.usectrl.dev)), or phone.
 
-## Run in Docker (prebuilt images)
+## Run with Docker (recommended)
 
-Every release publishes a self-hosted stack of four GHCR images — the backend,
-the two static thin clients and the optional pairing relay — plus the optional
-`cc-connect` sign-in service ([Run a Connect server](/manual/guides/run-connect/)).
-A self-hosted install needs no source checkout. Pin a version tag
-(`ghcr.io/samuelalev/<image>:0.0.20`) or ride `latest`.
-
-| Image                                             | What it is                                   | Publishes        |
-| ------------------------------------------------- | -------------------------------------------- | ---------------- |
-| `ghcr.io/samuelalev/cc-server`                    | The backend: database, agents, MCP, webhooks | `-p 9030:9030`   |
-| `ghcr.io/samuelalev/cc-webapp`           | The web client (static nginx)                | `-p 8080:8080`  |
-| `ghcr.io/samuelalev/cc-remote`        | The phone companion PWA (static nginx)       | `-p 8081:8080`  |
-| `ghcr.io/samuelalev/cc-signaling-server`     | The encrypted connection relay (optional)    | `-p 8788:8788`   |
-
-The whole stack as a compose file:
+Pin a version tag (e.g. `:0.0.20`) or use `:latest`. All state lives in `/data`.
 
 ```yaml
 services:
@@ -39,7 +24,7 @@ services:
     image: ghcr.io/samuelalev/cc-remote:latest
     ports: ["8081:8080"]
     restart: unless-stopped
-  signaling:
+  signaling: # optional fallback relay when clients cannot reach server directly
     image: ghcr.io/samuelalev/cc-signaling-server:latest
     ports: ["8788:8788"]
     restart: unless-stopped
@@ -48,200 +33,80 @@ volumes:
   cc_data:
 ```
 
-Before you expose any of this beyond loopback:
-
-- **The `cc-server` image ships `CC_SERVER_INSECURE=1`** so it can bind `0.0.0.0`.
-  Put a TLS-terminating reverse proxy (Caddy, Traefik, nginx or a Cloudflare
-  Tunnel) in front of it, or mount a certificate, set `CC_SERVER_TLS_CERT` /
-  `CC_SERVER_TLS_KEY` and unset `CC_SERVER_INSECURE`. Every flag has an
-  environment variable you can set with `docker run -e …` or `environment:`.
-  On a platform that injects `PORT` (Render, Fly), the image listens on it.
-- **`/data` is the only state.** Back up the volume and the container is disposable.
-- **Provider secrets go in a mounted `.env`, never `-e`.** The server refuses to
-  start when `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`,
-  `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` or a `SLACK_*SECRET*` is in its
-  process environment. Mount the file read-only at `/app/bin/.env`
-  (`-v /secure/cc.env:/app/bin/.env:ro`), or configure the apps in Settings.
-- **Pair a client from inside the image** before the first connection (see
-  [Pair a client](#pair-a-client)):
-
+**Before exposing beyond loopback:**
+- Put a TLS reverse proxy (Caddy, Traefik, nginx, Cloudflare Tunnel) in front, **or** mount certs (`CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`) and unset `CC_SERVER_INSECURE`.
+- Keep provider secrets (`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, `SLACK_*SECRET*`) in a mounted read-only `/app/bin/.env`, **never** `-e` (the server refuses to boot if they are exported in its environment).
+- Pair your first client:
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **The signaling relay is a fallback.** A phone uses a direct path (LAN,
-  tailnet or `wss://`) when one is reachable. Skip the relay if your clients
-  always reach the server directly.
+## Run the binary and start the server
 
-## Build from source
-
-You need the [Dart SDK](https://dart.dev/get-dart) through [fvm](https://fvm.app),
-this repository, and the native toolchain the staging script asks for (Rust/`cargo`,
-`meson`, `ninja`, `pkg-config`, `git`, CMake and a C++ compiler). From the repository root:
+Download a standalone archive ([Install](/manual/install/)) or build from source (`scripts/natives/build_natives.sh && scripts/build_server.sh`).
 
 ```bash
-scripts/natives/build_natives.sh
-scripts/build_server.sh
-```
-
-The native libraries are required: a server built without them refuses to start
-and names the missing library. Use `scripts/build_server.sh` rather than a bare
-`dart build cli`, which leaves out the media tools the server needs. The
-executable lands at `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`; the
-commands below assume that folder is on your `PATH`. A prebuilt
-[standalone server archive](/manual/install/#standalone-server) works the same way.
-
-## Pair a client
-
-A fresh data directory has no paired device, so mint one with the `pair`
-subcommand. It can run before the first start or against a running server:
-
-```bash
+# Mint a pairing key (30-day expiry; add --host <ip/dns> --client-url https://app.usectrl.dev for a web QR)
 cc_server pair --data-dir ./data --port 9030
-```
 
-It prints three values to paste into a client's connect form:
-
-```
-Connect a thin client (paste into its connect form):
-  Server      ws://localhost:9030/rpc
-  Device id   web-client
-  Pairing key <a freshly generated key>
-```
-
-Pass `--host` with the address another machine will dial, since `localhost` is
-not reachable from there. With `--client-url` it also prints a terminal QR that
-opens the web client already filled in:
-
-```bash
-cc_server pair --data-dir ./data --port 9030 \
-  --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
-```
-
-The device belongs to the server owner. Pairing never creates a workspace: the
-owner's client creates the first one during onboarding. The credential expires
-after 30 days; run `pair` again for the same `--device` to issue a fresh one.
-All `pair` flags are in the [CLI reference](/manual/reference/cc-server-cli/#pair).
-
-:::caution[This QR is not the phone QR]
-`--client-url` builds a link for the **web client**. The **Remote** phone app
-needs a QR minted from **Settings → You → Your devices** in a running client.
-See [Pair a device](/manual/guides/pair-a-device/).
-:::
-
-Keep the pairing key secret. On first connection, check the server's
-fingerprint against a trusted source; a client refuses a server whose identity
-later changes, so re-pair through a trusted channel if you replace the server.
-
-## Start the server
-
-On loopback, which is all a client on the same machine needs:
-
-```bash
+# Local loopback only
 cc_server --data-dir ./data --port 9030
-```
 
-To reach it from another machine, bind every interface. A non-loopback bind
-without TLS is **refused at startup** (`Refusing to bind non-loopback address …
-without TLS`), so supply a certificate:
-
-```bash
+# Public with TLS (non-loopback refuses to start without TLS or --insecure)
 cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
-```
 
-Or terminate TLS in a reverse proxy on a trusted network and start the server
-with `--insecure` behind it:
-
-```bash
+# Behind a TLS-terminating reverse proxy
 cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` only affects the outer listener: client sessions are always
-end-to-end encrypted. Behind a proxy, NAT or tunnel, set `--public-url` to the
-address clients dial; it defaults to the local bind. For a tunnel the server
-manages itself, see `--tunnel` in the [CLI reference](/manual/reference/cc-server-cli/#reachability-and-tls),
-or turn on **Share this server** in **Settings → Server → Connection & status**.
+Use `DART_VM_OPTIONS=--new_gen_semi_max_size=8` under systemd/launchd to keep idle RAM low. Check the startup line `cc_server exposure:` for `bind`, `tls`, `relay`, `tunnel`, `owner`, and `sandbox=native|off|unavailable`.
 
-The server runs until `SIGINT`/`SIGTERM`. Put it under systemd or launchd with
-`DART_VM_OPTIONS=--new_gen_semi_max_size=8`, which keeps its idle memory down.
+- **Sign-in choice:** run `cc_server connect status|enable --url …|disable` or set `CC_CONNECT_URL` (`hosted`, `off`, or URL).
+- **Web origin:** if self-hosting `cc-webapp`, add its origin to `--allowed-origins` (defaults to `https://app.usectrl.dev` + loopback).
+- **Endpoints:** `GET /healthz` is public; `POST /mcp` and `GET /sse` always require `Authorization: Bearer <token>`.
 
-### Read the startup lines
+## Connect desktop or web clients
 
-The line starting `cc_server exposure:` states how far the server can be reached
-(`bind`, `tls`, `relay`, `tunnel`), whether a server owner is recorded (`owner`)
-and how agents run on this machine (`sandbox`):
+- **Fresh desktop or web app:** click **Connect to a server**, enter the `ws(s)://…/rpc` URL plus either an **invite code** or **device id + pairing key** (under **Use a pairing key**). Or use **Paste a pairing link** (previews the server before connecting).
+- **Add / switch servers on desktop:** open **Settings → Server → Connection & status → Add server** (includes LAN/tailnet discovery), then click **Switch** (live, no restart).
 
-- `sandbox=native`: every agent run is wrapped in the OS sandbox.
-- `sandbox=off`: you started the server with `--sandbox off`, so every
-  member's agents run unconfined on this machine.
-- `sandbox=unavailable`: the host has no sandbox backend (Windows, or Linux
-  without `bwrap` and `socat`), so only agent runs the server owner is
-  accountable for start. Everyone else's runs are refused with "This server has no sandbox, so only its owner can run agents here."
+:::note[Common connection errors]
+- **Browser blocked:** add its origin to `--allowed-origins`.
+- **Server identity changed:** client pins the server fingerprint; verify out of band before re-pairing.
+- **Port in use:** stop any local desktop server or pass another `--port`.
+- **Not a member of this workspace:** ask a workspace admin for an invite.
+:::
 
-See [Configure sandbox policies](/manual/guides/sandbox-policies/#check-whether-your-agent-runs-are-sandboxed).
+## Attach a fleet worker (`cc_worker`)
 
-## Connect a client
+Fleet workers execute leased jobs without keeping durable state. Build from the same release as `cc_server`:
 
-- **Desktop app**: on the first-run screen click **Connect to a server**, or add the server later at **Settings → Server → Connection & status**. See [Connect to a remote server](/manual/guides/connect-remote-server/).
-- **Web client**: open [app.usectrl.dev](https://app.usectrl.dev) (or your own copy of the web build), click **Connect to a server**, and enter the server URL and, under **Use a pairing key**, the device id and pairing key.
-- **Phone**: pair the **Remote** app from a running client. See [Pair a device](/manual/guides/pair-a-device/).
+:::note[Current scope]
+Ordinary agent dispatch does not use fleet workers. Workers run an `agentRun` job's `CC_JOB_COMMAND` (un-sandboxed) in a fresh clone; `pipelineStep`, `codeIndex`, and `goldenRender` run a `git` probe; `benchmark` and `evalBatch` are unsupported.
+:::
 
-`cc_server` serves no web bundle (`GET /` returns 404). Host the web client
-yourself on any HTTPS host (the `cc-webapp` image does this) and add its origin
-to `--allowed-origins`; the default allows only `https://app.usectrl.dev`, plus
-loopback. If you build the web bundle by hand instead of with
-`scripts/build_web.sh`, stage the editor's resource files afterwards with
-`node tool/stage_resource_assets.mjs build/web`.
-
-## Choose how people sign in
-
-The first client to connect as the server owner is asked how this server signs
-people in to GitHub, Google Calendar and Linear: **Use Control Center's apps**,
-**Use my own apps**, or **Use a custom Connect server**. From the terminal, the
-same choice is:
-
-```bash
-cc_server connect status --data-dir ./data
-cc_server connect enable --url https://connect.example.com --data-dir ./data
-cc_server connect disable --data-dir ./data
-```
-
-`CC_CONNECT_URL` (`hosted`, `off` or a URL) in the server's environment or `.env`
-pins the choice instead. With **Use my own apps**, register each provider in
-**Settings → Server → Single sign-on → Provider apps**; **Create my GitHub App**
-sets up GitHub in one step. See [Create the GitHub App](/manual/guides/github-app/)
-and [Control Center Connect](/manual/reference/connect/).
-
-Sign-ins through Connect need no public address. Sign-ins through the server's
-own apps return the browser to the server, so set `--public-url` to an address
-people's browsers can reach. A workspace admin can override the choice for one
-workspace under **Settings → Workspace → Integrations**.
-
-## Before you expose the port
-
-- **MCP needs its token.** Every request to `POST /mcp` or `GET /sse`, loopback
-  included, must send `Authorization: Bearer <token>`. The server owner reads and
-  rotates it in **Settings → Server → MCP servers**. See [Use the MCP server](/manual/guides/mcp-server/).
-- **`GET /healthz` is public.** It reports the server's id, name, identity
-  fingerprint and version to anyone who can reach the port.
-
-Every flag, environment variable and subcommand is in the
-[`cc_server` CLI reference](/manual/reference/cc-server-cli/). Unknown flags are
-ignored silently, so check the startup lines when a flag seems to have no effect.
+1. **Build:** `cd apps/cc_worker && fvm dart build cli` (binary at `build/cli/<os_arch>/bundle/bin/cc_worker`).
+2. **Pair:** `cc_server pair --data-dir <dir> --device my-worker --label "Build box"` and save the key to a restricted file.
+3. **Run:**
+   ```bash
+   ./build/cli/<os_arch>/bundle/bin/cc_worker \
+     --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
+   ```
+   Optional flags: `--name`, `--max-jobs <n>` (default `4`), `CC_WORKER_CACHE` for clone directory.
+4. **Manage:** open **Observability → Live → Workers** to **Drain**, **Resume**, **Revoke**, or **Remove** workers and inspect **Jobs**.
 
 ## Related guides
 
-- [Connect to a remote server](/manual/guides/connect-remote-server/)
-- [Pair a device](/manual/guides/pair-a-device/)
-- [Run a fleet worker](/manual/guides/run-fleet-worker/)
+- [Phone app and device pairing](/manual/guides/pair-a-device/)
 - [Back up and restore](/manual/guides/back-up-and-restore/)
-- [Run a Connect server](/manual/guides/run-connect/)
+- [Host Control Center Connect](/manual/guides/run-connect/)
+- [Connect MCP clients and servers](/manual/guides/mcp-server/)
 
 ## Related concepts
 
-- [Deployment and clients](/manual/concepts/deployment/)
-- [Remote control and mobile](/manual/concepts/remote-control/)
+- [Architecture and deployment](/manual/concepts/architecture/)
+- [cc_server CLI and backups reference](/manual/reference/cc-server-cli/)

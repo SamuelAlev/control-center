@@ -1,65 +1,63 @@
 ---
-title: The agent model
-description: What an agent actually is in Control Center, which of its fields change behaviour and how the adapter it runs on decides what can be enforced.
+title: How agents work
+description: What makes up an agent, what happens from your message to the finished run, how conversation modes work, and how history is compacted and branched.
 slug: en-GB/manual/concepts/agent-model
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## What is an agent?
+An **agent** is a named AI teammate inside one workspace, with instructions, skills, an **adapter** (the runner), and a **model**. Agents have no separate permission toggles — [guardrails](/en-GB/manual/concepts/sandbox-security/) govern every action across all adapters.
 
-An agent is a named actor with a persona, a set of skills and an adapter to run on. Agents are principals in the same sense humans are: they author messages, own tickets, leave reviews and appear on the same roster. They are the things that do work.
+## The two adapters
 
-Each agent belongs to exactly one workspace.
+| Adapter | Enforces |
+| --- | --- |
+| **Control Center (built-in)** | Everything: mode-filtered tool surface, pause/resume/take-over, completion contracts, code mode, and every guardrail |
+| **Claude Code** (`claude` CLI) | Served MCP tools plus shell/write/web hooks through guardrails. Read tools bypass hooks (bounded only by the OS sandbox). Passed `--dangerously-skip-permissions` so non-interactive runs don't hang |
 
-The full field list is in the [agent configuration reference](/en-GB/manual/reference/agent-configuration/).
-
-## Skills
-
-Skills you install from a GitHub repository pass a supply-chain scan before anything reaches disk or a prompt, and are pinned to the commit they came from. See [install and manage skills](/en-GB/manual/guides/manage-skills/).
+Agents with no adapter set fall back to **Control Center (built-in)** (using Anthropic's default model until configured).
 
 ### Repo-scoped skills
 
-A repo can ship its own skills, in any of the conventional places (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). A space checks every linked repo out side by side under `repos/<name>/`, but an agent works in one repo at a time — so it carries **only that repo's** skills, and they swap when it moves.
+Besides skills installed in the workspace, a repository can ship its own under `.agents/skills/`, `.claude/skills/`, or `.opencode/skills/`. An agent carries only the active repo's skills (swapping when it *writes* under another `repos/<name>/`). Invoke any repo skill manually with `/skill:<repo>:<name>`.
 
-Which repo is active is inferred from the files the agent touches: writing a file under `repos/<name>/` makes that the active repo, while merely reading across repos does not, so chasing a symbol into a sibling service never swaps the set out from under a task.
+## From message to finished run (dispatch lifecycle)
 
-Naming a skill yourself is different: `/skill:<repo>:<name>` reaches any repo in the space.
+All agent execution happens on `cc_server` — clients only send actions and stream events back:
 
-Repo skills are loaded on both adapters and pass the same scan an installed skill does.
+1. **Prompt assembly:** layers agent identity, tool catalogue, system prompt, persona/team brief/skills, mode contract, wake context, memory preamble, and the current conversation's recent history (capped at 50,000 characters; inspect with `/context`).
+2. **Worktree setup:** ensures an isolated copy of each attached repository on its own branch (never touching your local checkout).
+3. **Identity & sandbox:** work a person starts commits as them (automation commits as the bot). Runs execute inside the OS sandbox where available (or refuse non-owners when unavailable).
+4. **Execution bounds:** there is **no turn ceiling**. Interactive chat runs have no cost cap; they end when the model finishes, you stop it, or the silence watchdog fires (`15 min` default; `10 min` in read-only modes; overridable `1–240 min`). Autonomous runs also stop at their budget cap.
+5. **Outcome:** a run that exits cleanly without a required deliverable (`submit_plan`, `propose_orchestration`) still records `completed`, but flags an empty/missing deliverable summary. Server restarts never count as failures.
 
-## Permissions
+*(Monthly agent budgets pause scheduled/goal wakes after spend crosses the ceiling; interactive messages you send still run.)*
 
-An agent carries no permission flags of its own. Whether it may commit, push, open a pull request, write to a tracker or reach the network is decided by the [action guardrails](/en-GB/manual/concepts/guardrails/) — allow, ask first or deny, at the workspace, agent or space scope — and the same rules apply whichever adapter runs it.
+## Conversation modes
 
-See [Sandbox and security](/en-GB/manual/concepts/sandbox-security/) for how that works, including what is and is not enforced at the filesystem level.
+**Modes belong to a conversation, not an agent.** Two tabs in the same space share code while running different modes:
 
-## The adapter decides what can be enforced
+| Mode | Writable? | Purpose |
+| --- | :---: | --- |
+| **Agent** (`chat`) | Yes | Normal coding, debugging, and questions |
+| **Plan** (`plan`) | No | Read-only research ending in `submit_plan` |
+| **Orchestrate** (`orchestrate`) | No | Read-only planning ending in `propose_orchestration` |
+| **Review** (`review`) | No | System-assigned for PR review conversations and pipeline steps |
 
-The single most consequential field on an agent is its adapter, because the adapter's transport determines how much of Control Center's policy is actually enforceable.
+Read-only modes keep network and secret defaults so research works, strip mutating tools on the built-in harness, and never block their own deliverable verb. (On Claude Code, non-chat modes pass `--permission-mode plan`, which is advisory — a badge warns beside the dropdown.)
 
-| Transport        | Adapters                  | What Control Center enforces                                                                                                                                                                                                                                               |
-| ---------------- | ------------------------- | ---------------------------- |
-| Built-in harness | Control Center (built-in) | Everything. The tool surface is _built_ from the mode, so a disallowed tool is invisible rather than merely denied; every call passes the approval gate and the action guardrails; the completion contract can nudge and then fail a run that ends without its deliverable |
-| Claude CLI       | Claude Code               | The `mcp__*` tools it is served, plus its shell, file-write and web tools, which a hook sends to the action rules before they run. Its own read tools run unseen, bounded only by the OS sandbox. It is launched with `--dangerously-skip-permissions`, because non-interactive `claude -p` would otherwise block on its own prompt |
+## Conversation history, compaction, and branching
 
-Both adapters take mid-run steering. **Only the built-in harness supports pause and resume (and therefore take-over), structural mode enforcement and the completion contract.**
+- **Compaction:** when context fills up (or on `/compact`), Control Center uses zero-cost **elision** (dropping old uneventful tool output) and **image shedding**, plus model-powered **summaries** (every message you wrote survives verbatim, with active goals/wakes re-attached). Built-in harness users can opt into `masking` or vision `snapshots` in `.agents/harness.json`.
+- **Resume:** built-in runs resume from the exact saved transcript (reasoning + tool bytes). Two agents in one conversation keep separate histories.
+- **Session tree:** every conversation is a message tree with a branch tip pointer. **Branching** moves the pointer (zero cost, files untouched); **forking** copies the branch into a new conversation; **`checkpoint` / `rewind`** rolls back an exploration cleanly.
 
-An agent with **no** adapter falls back to **Control Center (built-in)** — the loop inside the server, so there is no CLI to install — and its run log records `cc-harness`. Every seeded agent is created without an adapter or a model, so a fresh workspace's six agents all run there, on Anthropic's default model, until you set an adapter and model per agent.
+## Related guides
 
-## Where agents come from
-
-- **Seeded with the workspace.** Every workspace — not only the first — gets a CEO plus five specialists (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) reporting to it, created idempotently in the background when the workspace is created. See [Workspaces and isolation](/en-GB/manual/concepts/workspaces/).
-- **Added by hand** at Settings → Workspace → Agents.
-- **Hired by an approved orchestration**, for a role in the proposal that no existing agent fills. See [Orchestration](/en-GB/manual/concepts/orchestration/).
-
-## Live state
-
-An agent has no stored status. The values are listed in the [agent configuration reference](/en-GB/manual/reference/agent-configuration/#agentlivestate-derived).
+- [Create and configure agents](/en-GB/manual/guides/create-agent/)
+- [Spaces and conversations](/en-GB/manual/guides/spaces/)
+- [Model providers and adapters](/en-GB/manual/guides/adapters/)
 
 ## Related concepts
 
-- [Agent dispatch lifecycle](/en-GB/manual/concepts/dispatch-lifecycle/): what happens when an agent is actually run
-- [Modes](/en-GB/manual/concepts/modes/): the per-conversation setting that shapes an agent's tool surface
-- [Multiplayer](/en-GB/manual/concepts/multiplayer/): agents as principals, presence and the autonomy dial
-- [Sandbox and security](/en-GB/manual/concepts/sandbox-security/): what constrains a run today
-- [Agent configuration reference](/en-GB/manual/reference/agent-configuration/): the full field list
+- [Tool context and code mode](/en-GB/manual/concepts/code-mode/)
+- [Sandboxes and guardrails](/en-GB/manual/concepts/sandbox-security/)

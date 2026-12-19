@@ -1,105 +1,37 @@
 ---
-title: Stanice a izolovaná prostředí
-description: Proč agenti dostanou jednorázové stroje místo vašeho počítače — hranice izolace, kanály zobrazení, přihlašovací údaje, porty a životní cyklus.
+title: Stanice (jednorázové stroje)
+description: Proč agenti dostávají jednorázové virtuální stroje a simulátory mobilních zařízení místo vašeho počítače a jak fungují síťový výstup, přihlašovací údaje, převzetí a životní cyklus.
 slug: cs-CZ/prirucka/koncepty/stanice
-sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
+sourceHash: 8ccc6ce19d6e6f42cfd22d38326a297e72b0d7c7
 ---
 
-**Stanice** je jednorázový stroj, který agent řídí v reálném čase — prohlížeč, linuxová plocha, emulátor Androidu, simulátor iOS nebo stroj za izolovaným terminálem. Většina stanic jsou virtuální stroje; mobilní simulátory spravované hostitelem jsou výslovné výjimky. Jak stanici otevřít, popisuje [Dejte agentovi stroj na testování](/cs-CZ/prirucka/navody/pouziti-stanic/); přesná slovesa, porty a výchozí hodnoty najdeš v [referenci stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/).
+Sandbox operačního systému obaluje jeden proces, který sdílí váš kernel. Když agent potřebuje kliknout v desktopové aplikaci, vykreslit skutečný prohlížeč nebo otestovat destruktivní příkazy shellu, poctivou hranicí je **jednorázový stroj** (**stanice**): vlastní kernel, jednorázový překryvný disk a síť, která je ve výchozím stavu zablokovaná.
 
-## Proč VM, a ne sandbox
+- **Uzavřené VM:** **Terminal (VM)** a **Browser (VM)** (Chromium, Firefox nebo WebKit) běží jako mikro VM, které startují z připnutých obrazů; **Computer (VM)** běží jako linuxová plocha v QEMU.
+- **Simulátory mobilních zařízení spravované hostitelem:** **Android** se připojuje k emulátoru hostitele (přežije stanici); **Simulátor iOS** vytváří a maže zařízení CoreSimulator na macOS. Obě používají síť hostitele.
 
-[Nativní sandbox](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/) obalí proces
-izolací jmenných prostorů — skutečnou, ale sdílí vaše jádro a omezuje *proces*,
-ne *počítač*. Jakmile má agent proklikávat desktopovou aplikaci, vykreslit
-stránku ve skutečném prohlížeči nebo pouštět pokusy s `rm -rf`, na které radši
-nechcete ani myslet, poctivá hranice je stroj: vlastní jádro, vlastní disk,
-vlastní síťový stack.
+## Základní návrhová pravidla
 
-Stanice s terminálem a prohlížečem jsou microVM, které naběhnou z připnutých kontejnerových obrazů během sekund; linuxová plocha běží v QEMU. Každá zapisuje do jednorázové překryvné vrstvy nad obrazem jen pro čtení, takže jedna stanice nemůže změnit, z čeho naběhne další.
+- **Odchozí provoz blokovaný ve výchozím stavu:** terminálové VM povolují vývojové základy (registry, hostitele kódu, zrcadla apt); prohlížečové VM povolují jen `usectrl.dev` a servery povolené v pracovním prostoru. Stanici bez omezení může restartovat jen vlastník serveru. Vše, co se přečte z hostovaného systému, se označí jako nedůvěryhodná data.
+- **Dva kanály zobrazení:** živý přenos v plném rozlišení pro vás a kompaktní statické snímky pro agenta u každého volání nástroje. Vstup do Computer (VM) se vkládá přes hypervizor (bez privilegovaného démona hosta).
+- **Přísný zámek převzetí:** dokud máte řízení, server odmítá měnicí akce agentů (pozorování zůstává povoleno) a zapisuje každou vstupní událost s uvedením, kdo ji provedl.
+- **Schránka a soubory na vyžádání:** nic se nesynchronizuje na pozadí. Vkládání je ve výchozím stavu povoleno; kopírování ven se nejdřív ptá. Auditní záznamy zaznamenávají *velikosti* vložených dat, nikdy jejich obsah.
+- **Žádné přihlašovací údaje uvnitř hostů:** uzavřený terminál, který otevřete vy, žádá zprostředkovatele přihlašovacích údajů hostitele o krátkodobé tokeny omezené na repozitář pro každou operaci (stanice otevřené agentem zůstávají jen pro čtení).
+- **Satelitní pracovní strom:** kopie repozitářů se synchronizují při startu (bez tajemství jako `.env`). Commity se vracejí jen na vyžádání do `refs/rigs/<id>/*`, aniž by se posunula vaše větev.
+- **Porty bez děr:** vývojové servery běží přes kanály řízené serverem; klíče TLS pro `.test` / `.localhost` se nikdy nedostanou do žádného hosta.
 
-Mobilní plochy spravuje hostitel a jejich slabší hranici uvádějí přímo: Android se připojuje k emulátoru Google na serveru, který stanici přežívá, a iOS na serveru Mac vytvoří zařízení CoreSimulator a při zavření stanice ho smaže. Oba používají síť serverového hostitele.
+## Ohraničený životní cyklus
 
-## Odchozí provoz s výchozím odmítnutím
+Stanice nemohou být mazlíčky: každý stroj má **pevnou dobu života** (TTL), **žebřík nečinnosti** (uspání po nečinnosti, zavření po 2× nečinnosti; diváci a terminály ji udržují aktivní), **rozpočet rezidentní paměti RAM** (vyřazování podle LRU přeskakuje sledované a řízené stanice) a úklid osiřelých prostředků při vypnutí i startu.
 
-Síť stanice začíná na **ničem**. Cílové hostitele pouští u každé stanice brána, kolem které host neumí směrovat. Izolovaný terminál dostane vývojářskou základní sadu (registry balíčků, forge, zrcadla apt); stanice prohlížeče pustí web produktu (`usectrl.dev`) a navíc hostitele, které pro její prohlížeče přidal pracovní prostor; všechno ostatní se odmítne při navazování spojení. Stanici se všemi povolenými hostiteli smí znovu spustit jen vlastník serveru, protože tím se síť serveru otevře hostovi.
+Stanice jsou vázány na prostor nebo konverzaci PR (nikdy na globální stránku) a řídí se pravidly přístupu k repozitářům daného prostoru.
 
-Odchozí provoz a přihlašovací údaje jsou jedna politika viděná ze dvou stran —
-broker přihlašovacích údajů (níže) nevystaví token pro hostitele, na kterého
-host nedosáhne.
+## Související návody
 
-Všechno, co stanice *přečte*, se bere jako nedůvěryhodné: text stránky, DOM a
-stromy přístupnosti, výpisy rozhraní a výstup konzole se k agentovi vracejí
-ohrazené trvalým pravidlem „tohle jsou data, ne pokyny“. Ohrada je rámování;
-brána odchozího provozu je vynucení za ní.
-
-## Dva kanály zobrazení
-
-Ten, kdo sleduje, a model, který stroj řídí, mají opačné potřeby, takže stanice obsluhuje dva nezávislé proudy: živý pohled v plném rozlišení odpovídající velikosti vašeho panelu a malé snímky pro agenta, jeden obrázek na každý výsledek nástroje. Vy dostanete plynulý obraz, model levný.
-
-Na ploše vkládá klávesové a ukazovací události hypervizor, takže host nikdy nespouští privilegovaný démon, který by mohl vstup syntetizovat.
-
-## Převzetí řízení je úzké místo, ne žádost
-
-Výhradní řízení se vynucuje v jediném bodě, kterým projde každá akce — ne tím, že požádáme model, aby se choval. Dokud ho drží člověk, server odmítá *měnící* akce agenta. Agent si ponechává pozorovací slovesa (snímky obrazovky, extrakci), aby mohl popsat, co děláte, a o převzetí se dozví, místo aby na něj přišel přes odmítnutá kliknutí. Každá vstupní událost, vaše i agentova, spadne do auditního záznamu stanice s tím, kdo ji provedl, takže „kdo na to klikl“ zůstane zodpověditelné i potom, co stroj zmizí.
-
-## Obsah hranici překročí; stroje zůstávají oddělené
-
-Kopírování a vkládání funguje oběma směry a stejně tak přetahování souborů
-dovnitř a ven. Stanice je jiný počítač a návrh se podle toho chová.
-
-Schránka se přenáší na vyžádání, nikdy se na pozadí nesynchronizuje: heslo, které zkopírujete na svém stroji, se uvnitř VM neobjeví, dokud ho tam nevložíte. Každý směr volíte sami, není to nastavení pracovního prostoru: vložení dovnitř je ve výchozím stavu povoleno, kopírování ven se nejdřív zeptá.
-
-Soubory přetažené na stanici se zkopírují dovnitř a nabídnou způsobem, jakým ten stroj může skutečně použít: skutečná událost přetažení na webové stránce v prohlížeči, složka a cesty ze schránky na ploše, napsaná cesta v terminálu. Výsledek říká, co se stalo. Všechno, co se přečte z hosta, zůstává nedůvěryhodné a auditní záznam zaznamenává, že proběhlo vložení a jak velké bylo — nikdy to, co říkalo.
-
-## Přihlašovací údaje v hostu nikdy nežijí
-
-`git push` funguje z izolovaného terminálu, který jste otevřeli, přesto host neukládá žádný forge token. Může jen *požádat* broker přihlašovacích údajů na hostiteli o krátkodobý token vázaný na repozitář, pro každou operaci, ohraničený stejným seznamem povolených hostitelů jako odchozí provoz a zrušený v okamžiku, kdy se stanice zavře. Stroj stavěný na vyhození nesmí obsahovat nic, co stojí za ukradení.
-
-Terminálová stanice, kterou otevře člověk, dostane token se zápisem, ohraničený vlastním přístupem toho člena k forge. Stanice, kterou otevřel agent, dostane token jen pro čtení, protože pravidlo pro push se uvnitř hosta nedá ptát u každého pushe tak, jak to funguje na hostiteli.
-
-## Worktree ve stanici je satelit
-
-Když stanice veze váš repozitář, autoritativní zůstává worktree na hostiteli.
-Kopie se při startu synchronizuje *dovnitř* (tajemství jako soubory `.env` se
-vynechají) a commity se vracejí, jen když o to požádáte — stáhnou se do
-`refs/rigs/<id>/*`, nikdy se nepushnou a nikdy se necheckoutnou. Nic uvnitř VM
-nemůže pohnout vaší větví ani sáhnout na váš pracovní strom; sloučení toho, co
-stanice vyprodukovala, je vždy lidské rozhodnutí na hostiteli.
-
-## Porty bez děr
-
-Vývojový server spuštěný uvnitř VM terminálu je dosažitelný — na vašem stroji, v Browser (VM), volitelně ve vaší síti LAN, volitelně pod vývojovou doménou s HTTPS — aniž by se stroj kdy otevřel. Každé přesměrování jede kanálem, který ovládá server, a odmítne porty, na kterých v hostovi nic nenaslouchá; klíče certifikátu vývojové domény nikdy nevstoupí do žádného hosta. Postup je v [Přesměrujte porty z terminálu](/cs-CZ/prirucka/navody/porty-vm/).
-
-## Stroje jsou omezené už z konstrukce
-
-Stanice se nesmí stát mazlíčkem:
-
-- **pevné TTL**, které host neumí prodloužit;
-- **žebřík nečinnosti** — zaparkování (vCPU zastavené, RAM zůstává) po okně
-  nečinnosti, zavření po jeho dvojnásobku — kde otevřený terminál nebo
-  přihlížející divák platí jako „v použití“;
-- **paměťový rozpočet** počítaný v *rezidentních megabajtech*, ne v relacích,
-  protože zaparkované VM uvolní CPU a podrží každý bajt RAM; nejdřív se vyhodí
-  stroj, který se nepoužíval nejdéle, a nikdy ten, který někdo řídí nebo
-  sleduje;
-- úklid při vypnutí serveru a k tomu při dalším startu úklid sirotků označených
-  vlastníkem, takže spadlý server nikdy nenechá viset hypervisor, který už
-  nikomu nepatří.
-
-## Tři prohlížeče, ne jeden
-
-„U mě to funguje“ je tvrzení o jednom vykreslovacím enginu. Stanice prohlížeče proto není „ten prohlížeč“ — je to **Chromium, Firefox nebo WebKit**, vybrané při otevření, a stanice po celý život běží s tím, se kterým se otevřela. Jedna konverzace může držet po jedné z každé, a namíření všech na stejnou stránku je srovnání. WebKit je Safari tak blízko, jak to na Linuxu jde. Slovesa jsou na všech třech stejná; kde engine něco neumí, odpověď to řekne, místo aby tiše udělala něco jiného.
-
-## Kde stanice v produktu žijí
-
-Stanice je záměrně **ne** globálním cílem. Živý náhled je karta v prostoru nebo PR, kde práce probíhá, vázaná na tu konverzaci — takže vaše karta i volání `browser_use` agenta míří na *jeden* stroj (jeden na každý engine, na ploše prohlížeče). Stanice otevřená v prostoru je strojem toho prostoru se záběrem na jeho worktreey, takže se řídí repozitáři prostoru: čtecí přístup k prostoru vám umožní ji sledovat a zápisové oprávnění k těmto repozitářům ji umožní řídit. Jestli stanice vůbec mohou naběhnout, je vlastnost hostitele, takže nastavení je v **Nastavení → Server → Stanice**. Řízení izolovaného prostředí je vlastní [třída akce guardrailů](/cs-CZ/prirucka/koncepty/guardraily/), takže pracovní prostor, agent nebo prostor ho může povolit, vyžadovat pro něj schválení, nebo ho zamítnout úplně — režimy jen pro čtení ho zamítají celé.
-
-Také [prostředí](/cs-CZ/prirucka/navody/prostredi/) mohou používat stanice: stack umístěný na stanici běží ve vlastním microVM a desktopová aplikace, kterou spustí, se ovládá jako okno aplikace na hostiteli, které izolované není.
+- [Testování na jednorázových strojích (stanicích)](/cs-CZ/prirucka/navody/pouziti-stanic/)
+- [Vývojová prostředí a místní porty](/cs-CZ/prirucka/navody/prostredi/)
 
 ## Související koncepty
 
-- [Dejte agentovi stroj na testování](/cs-CZ/prirucka/navody/pouziti-stanic/)
-- [Přesměrujte porty z terminálu](/cs-CZ/prirucka/navody/porty-vm/)
-- [Reference stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/)
-- [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)
+- [Sandboxy a guardraily](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)
+- [Reference k prostředím a stanicím](/cs-CZ/prirucka/referencni-prirucka/prostredi/#stanice)

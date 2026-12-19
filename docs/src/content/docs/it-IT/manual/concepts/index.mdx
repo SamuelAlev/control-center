@@ -1,58 +1,30 @@
 ---
 title: Concetti
-description: Come funziona Control Center e perché è costruito così — le letture di approfondimento che stanno dietro alle guide.
+description: Brevi spiegazioni in linguaggio semplice su come funziona Control Center e sul perché.
 slug: it-IT/manuale/concetti
-sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
+sourceHash: 786f19ecb2a96b53d3093533031e70d682e5262b
 ---
 
-Queste pagine spiegano **come funziona Control Center e perché**. Quando vuoi portare a termine un'attività specifica, vai alle [guide pratiche](/it-IT/manuale/guide/); quando vuoi cercare qualcosa, vai al [riferimento](/it-IT/manuale/riferimento/).
+Queste pagine spiegano **come funziona Control Center e perché**. Per le attività passo passo, consulta le [guide pratiche](/it-IT/manuale/guide/); per i flag e le tabelle esatti, consulta il [riferimento](/it-IT/manuale/riferimento/).
 
-## Modello di base
+## Idee di base
 
-- [Spazi di lavoro e isolamento](/it-IT/manuale/concetti/spazi-di-lavoro/) — il confine del tenant e perché è imposto dalla struttura del database anziché dalla disciplina nelle query
-- [Il modello degli agenti](/it-IT/manuale/concetti/modello-agenti/): cos'è un agente, le sue skill e i suoi permessi, e ciò che il suo adapter può far rispettare
-- [Ciclo di vita dell'invio degli agenti](/it-IT/manuale/concetti/ciclo-di-vita-invio/): cosa accade dal tuo messaggio fino alla fine dell'esecuzione, e come viene registrata l'esecuzione
-- [Modalità](/it-IT/manuale/concetti/modalita/) — come `chat`, `plan`, `review` e `orchestrate` cambiano ciò che un agente può fare
-- [Contesto degli strumenti e cache dei prompt](/it-IT/manuale/concetti/contesto-strumenti/) — perché un agente vede solo un sottoinsieme dei suoi strumenti, come raggiunge gli altri e cosa mantiene calda la cache del provider
-- [Modalità codice](/it-IT/manuale/concetti/modalita-codice/) — agenti che scrivono un breve script che chiama i loro strumenti, i limiti in cui gira e come lo script viene isolato e registrato
-- [Intelligence del codice](/it-IT/manuale/concetti/intelligence-del-codice/) — il grafo del codice, il language server, la ricerca strutturale e il debugger
-- [Cronologia delle conversazioni](/it-IT/manuale/concetti/cronologia-conversazioni/) — persistenza, compattazione e ramificazione di una trascrizione
+- [Spazi di lavoro e multiplayer](/it-IT/manuale/concetti/spazi-di-lavoro/) — database per progetto, attori paritari, presenza in tempo reale rispetto ai dati salvati, e presa di controllo
+- [Come funzionano gli agenti](/it-IT/manuale/concetti/modello-agenti/) — adattatori, ciclo di dispatch, modalità, compattazione e alberi di sessione
+- [Memoria e intelligence del codice](/it-IT/manuale/concetti/memoria-e-conoscenza/) — fatti, policy, grafo del codice, LSP, ricerca strutturale e debugging
+- [Riunioni e calendario](/it-IT/manuale/concetti/riunioni/) — registrazione e trascrizione locali, il passaggio di riepilogo nel cloud e la sincronizzazione con Google Calendar
 
-## Sicurezza e controllo
+## Dirigere il lavoro e la qualità
 
-Ciò che un agente è autorizzato a toccare e chi lo decide.
+- [Ticket, pipeline e orchestrazione](/it-IT/manuale/concetti/ticket/) — ticket mirror e overlay, pipeline DAG e orchestrazioni approvate una sola volta
+- [Revisione IA delle pull request](/it-IT/manuale/concetti/revisione-ia/) — livelli di revisione, consenso tra pari, coorti per raggio d'impatto e polling di `@usectrl` senza webhook
+- [Eval e qualità](/it-IT/manuale/concetti/eval-e-qualita/) — suite di valutazione, campagne sulle skill fissate a una revisione e lettura prudente delle evidenze
+- [Contesto degli strumenti e modalità codice](/it-IT/manuale/concetti/modalita-codice/) — piccoli insiemi di strumenti diretti, cache dei prompt e script `repl` in sandbox
 
-- [Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/) — cosa limita davvero l'esecuzione di un agente oggi
-- [Guardrail](/it-IT/manuale/concetti/guardrail/) — un unico motore di policy per ogni azione che modifica lo stato, e come viene risolta una regola
-- [Autorizzazione](/it-IT/manuale/concetti/autorizzazione/): ruoli, concessioni sui repository, condivisione, il proprietario del server e la traccia di audit
-- [Rig e recinti](/it-IT/manuale/concetti/rig/) — perché gli agenti ricevono VM usa e getta invece della tua macchina, e quale sia davvero il confine
+## Sicurezza, architettura e portata
 
-## Dirigere il lavoro
-
-Trasformare un'intenzione in lavoro che si realizza.
-
-- [Ticket e delega](/it-IT/manuale/concetti/ticket/) — l'unità di lavoro indipendente dal fornitore che tutta la flotta condivide
-- [Pipeline e automazione](/it-IT/manuale/concetti/pipeline/) — flussi di lavoro DAG, trigger ed esecuzioni riprendibili
-- [Orchestrazione](/it-IT/manuale/concetti/orchestrazione/) — un obiettivo, un'approvazione, una pipeline generata
-- [Revisione IA](/it-IT/manuale/concetti/revisione-ia/) — come una PR diventa una PR revisionata: spazi di revisione, consenso tra pari, assi e il verdetto Ship/Hold/Block
-- [Conversazioni sulle PR](/it-IT/manuale/concetti/conversazioni-pr/) — rispondere a una menzione GitHub o all'etichetta `ai-review` direttamente dalla forge
-- [Memoria e conoscenza](/it-IT/manuale/concetti/memoria-e-conoscenza/) — fatti, policy e ciò che un agente può sapere
-- [Eval e qualità](/it-IT/manuale/concetti/eval-e-qualita/): suite di eval, campagne sulle skill e come leggerne le evidenze
-
-## Persone e portata
-
-Lavorare con altre persone e raggiungere la flotta da altrove.
-
-- [Multigiocatore e presenza](/it-IT/manuale/concetti/multigiocatore/) — persone e agenti come partecipanti alla pari e cosa regola l'accesso
-- [Accesso singolo](/it-IT/manuale/concetti/sso/) — accessi con SAML e OIDC
-- [Ponti di chat](/it-IT/manuale/concetti/ponti-di-chat/) — perché il ponte Slack si collega verso l'esterno e cosa autorizza un messaggio proveniente dalla chat
-- [Controllo remoto e mobile](/it-IT/manuale/concetti/controllo-remoto/) — come un telefono raggiunge il tuo server e il modello di sicurezza che lo circonda
-- [Riunioni e trascrizione](/it-IT/manuale/concetti/riunioni/): registrazione e trascrizione sulle tue macchine, e il riepilogo, l'unico passo che lascia l'host
-- [Calendario e pianificazione](/it-IT/manuale/concetti/calendario/) — sincronizzazione con Google Calendar e avvisi delle riunioni
-
-## Dietro le quinte
-
-La forma del sistema stesso.
-
-- [Architettura](/it-IT/manuale/concetti/architettura/): un unico server e client leggeri, dove vivono i tuoi dati e le credenziali e cosa esce dal server
-- [Deployment e client](/it-IT/manuale/concetti/deployment/) — come i client desktop, web e mobile si rapportano a un unico server
+- [Sandbox e guardrail](/it-IT/manuale/concetti/sandbox-e-sicurezza/) — sandboxing del sistema operativo, gateway di push, 18 classi di azione e autonomia
+- [Permessi, ruoli e SSO](/it-IT/manuale/concetti/autorizzazione/) — ruoli, concessioni sui repository, proprietario del server, pinning SAML/OIDC e tracce di audit
+- [Rig (macchine usa e getta)](/it-IT/manuale/concetti/rig/) — microVM, egress deny-by-default, credenziali tramite broker e cicli di vita limitati
+- [Mobile, bridge di chat e accesso remoto](/it-IT/manuale/concetti/controllo-remoto/) — abbinamento E2E cifrato, limiti del telefono e bridge Slack in uscita
+- [Architettura e deployment](/it-IT/manuale/concetti/architettura/) — un unico server, client leggeri, dove vivono i dati e cosa lascia l'host

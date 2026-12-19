@@ -1,77 +1,61 @@
 ---
-title: Een OpenID Connect-provider verbinden
-description: Koppel elke OIDC-issuer — Pocket ID, Keycloak, Auth0, Zitadel — aan het aanmelden bij Control Center.
+title: Single sign-on (SSO en SCIM)
+description: Verbind OpenID Connect of SAML 2.0 (Okta, Keycloak, Auth0, Zitadel, Pocket ID), valideer configuraties in je browser en voorzie gebruikers met SCIM.
 slug: nl-NL/handleiding/gidsen/sso-oidc
-sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
+sourceHash: 139759286499902692087cc3f168f6af2b64dffa
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Elke OIDC-gecertificeerde issuer werkt: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace en andere volgen dezelfde stappen.
+Servereigenaars configureren single sign-on onder **Instellingen → Server → Single sign-on**.
 
-## Vereisten
+## Verbind OpenID Connect (OIDC)
 
-- Een OIDC-provider waar je een client kunt aanmaken. Noteer de **client-id** en de **issuer-URL** (de basis waaronder het document `.well-known/openid-configuration` staat), plus het **clientsecret** als het een vertrouwelijke client is. Een publieke client met PKCE heeft er geen nodig; sommige providers noemen die «SPA» of «native»
-- De issuer-URL moet **https** zijn (`http` alleen voor `localhost`, `127.0.0.1` of `::1`)
-- Je bent de **servereigenaar**
+Werkt met elke OIDC-issuer (Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace). De issuer-URL moet `https` zijn (`http` is toegestaan op `localhost`, `127.0.0.1` en `::1`).
 
-## Stappen
-
-1. Open **Instellingen → Server → Single sign-on** en schakel over naar
-   **OpenID Connect**.
-2. Vul de **Issuer-URL** en het **Client-ID** in, en het **Clientsecret (optioneel)** wanneer de provider er een heeft uitgegeven.
-3. Registreer bij de provider de redirect `https://<your-server>/oidc/callback` op die client, en sta de scopes `openid profile email` toe.
-4. Als je groepen onder een andere claim dan `groups` vallen, stel je de
-   naam van de **Groepen-claim** in; koppel groepen aan rollen als je wilt
-   (SSO kan nooit de rol eigenaar verlenen).
-5. Als mensen al accounts op deze server hebben, bevestig dan eerst hun adressen: zie [Hoe aanmeldingen bestaande accounts koppelen](#hoe-inlogs-bestaande-accounts-koppelen).
-6. Kies het lidmaatschapsbeleid (**Gebruikers bij eerste login aan elke workspace toevoegen**, of per-werkruimte-uitnodigingen vereisen), zet **OpenID Connect gebruiken om aan te melden** aan en druk op **Verbinding opslaan**.
-7. Druk op **Verbinding testen**. Die controleert het discovery-document van de issuer, alles behalve de browserronde. Om ook de clientregistratie te controleren, gebruik je de [checker hieronder](#controleer-je-configuratie-vanaf-deze-pagina).
-8. Meld je aan: het verbindingsscherm van de webclient toont **Inloggen met OpenID Connect**, of open `https://<your-server>/oidc/login` direct.
-9. Optioneel: om SSO de enige toegang te maken, zet je **Handmatige koppeling toestaan (uitnodigingscodes en koppelingssleutels)** uit op de kaart **Handmatig koppelen**. De server weigert zolang er geen actieve SSO-verbinding is.
-
-Browsers van gebruikers moeten de server kunnen bereiken; de issuer roept hem nooit aan.
-[SCIM-voorziening](/nl-NL/handleiding/gidsen/sso-scim/) is de uitzondering.
-
-## Hoe inlogs bestaande accounts koppelen
-
-Een aanmelding zoekt een bestaand account op via zijn vastgezette SSO-identiteit, of via een e-mailadres dat zowel de provider (`email_verified: true`) als het account bevestigt. Een adres dat iemand in zijn of haar eigen profiel of op een uitnodiging heeft ingevuld, komt met niets overeen, dus bevestig die eerst: open **Instellingen → Server → Personen** en gebruik op elke rij met **E-mail niet bevestigd** de knop **E-mail bevestigen**. Anders krijgt elk van die personen bij de eerste SSO-aanmelding een tweede account, of wordt hij geweigerd wanneer **Onbekende gebruikers voorzien bij eerste login** uit staat. De volledige regels staan in de [SSO-referentie](/nl-NL/handleiding/referentie/sso/#accountkoppeling).
-
-Sommige providers laten `email_verified` weg; Microsoft Entra ID doet dat standaard. Bij zo'n provider kan een eerste aanmelding nooit een bestaand account op e-mail vinden. Laat de eerste aanmelding het account dan aanmaken, of stel de provider zo in dat hij `email_verified` verstuurt en bevestig de adressen.
-
-## Controleer je configuratie vanaf deze pagina
-
-De controle hieronder draait in je browser. Hij haalt het discovery-document
-van je issuer rechtstreeks op, dus deze site ziet het nooit, en past de regels
-van de server toe: een https-issuer die overeenkomt met het document,
-endpoints op de eigen origin van de issuer, PKCE S256 en de
-tokenauthenticatiemethode die je clienttype nodig heeft. Met een client-id en
-serveradres kan hij een testaanmelding openen die laat zien of de client en
-zijn redirect-URI geregistreerd zijn. Er wordt nooit om het clientsecret
-gevraagd.
+1. Voer onder **OpenID Connect** de **Issuer-URL**, de **Client-ID** en optioneel het **Client-secret** in (leeg laten behoudt het opgeslagen geheim; weglaten voor publieke PKCE-clients).
+2. Registreer bij je provider de redirect `https://<your-server>/oidc/callback` met de scopes `openid profile email`.
+3. Stel eventueel de **Groepen-claim** in (standaard `groups`) en koppel groepen aan werkruimterollen (SSO kan nooit `owner` toekennen).
+4. Bevestig eerst de e-mailadressen van bestaande gebruikers (**Instellingen → Server → Personen → E-mail bevestigen**), zodat zij geen dubbele accounts krijgen (zie [Accountkoppeling](#accountkoppeling)).
+5. Kies het lidmaatschapsbeleid (**Gebruikers bij eerste login aan elke workspace toevoegen**, of uitnodigingen per werkruimte vereisen), schakel **OpenID Connect gebruiken om aan te melden** in, klik op **Verbinding opslaan** en voer **Verbinding testen** uit.
+6. Test een aanmelding op `https://<your-server>/oidc/login`. Schakel eventueel **Handmatig koppelen toestaan** uit op de kaart **Handmatig koppelen** zodra SSO actief is.
 
 <SsoCheck kind="oidc" />
 
-## Problemen oplossen
+## Verbind SAML 2.0 (bijvoorbeeld Okta)
 
-### Een aanmelding mislukt bij de tokenuitwisseling
+1. Blijf onder **SAML** staan bij **Instellingen → Server → Single sign-on**.
+2. Plak de volledige `EntityDescriptor`-XML van je IdP in **IdP-metadata-XML** en klik op **Verbinding testen**.
+3. Klik op **SP-metadata kopiëren** en registreer deze gegevens bij je IdP:
+   - **ACS-URL:** `https://<your-server>/saml/acs`
+   - **Entity ID:** `https://<your-server>/saml` (zet de **SP-entiteits-id** vast als gebruikers via meerdere URL's toegang krijgen)
+4. Kies het lidmaatschaps- en provisioningbeleid, bevestig de e-mailadressen van bestaande gebruikers, schakel **SAML gebruiken om aan te melden** in en klik op **Verbinding opslaan**.
+5. Test in een privévenster op `https://<your-server>/saml/login`.
 
-Het serverlogboek noemt de fout van de provider. `invalid_client` betekent bijna altijd dat de client vertrouwelijk is en dat het geheim ontbreekt of onjuist is: plak het in **Clientsecret (optioneel)**, of maak de client publiek bij de provider. Een leeg veld bij opslaan behoudt het opgeslagen geheim.
+<SsoCheck kind="saml" />
 
-### Iemand kreeg een tweede account nadat SSO was aangezet
+*(Beide controles draaien volledig in je browser en zien nooit clientgeheimen.)*
 
-Het adres van hun bestaande account was niet bevestigd, of de provider heeft geen `email_verified: true` verstuurd. Het nieuwe account is vastgepind aan hun SSO-identiteit, dus dat is vanaf nu het account dat hun aanmeldingen gebruiken. Bevestig de adressen voordat de volgende persoon zich aanmeldt.
+## Accountkoppeling
 
-### "Dit account is al gekoppeld aan een andere SSO-identiteit"
+Een aanmelding koppelt aan een bestaand account via de vastgezette SSO-identiteit, of via een e-mailadres dat door **zowel** de IdP (`email_verified: true`) als door Control Center (**Instellingen → Server → Personen → E-mail bevestigen**) is geverifieerd. Providers zoals Microsoft Entra ID laten `email_verified` standaard weg: configureer dit, of laat de eerste aanmelding het account aanmaken.
 
-De aanmelding heeft een account gekoppeld via zijn geverifieerde e-mail, maar dat account is al vastgepind aan een ander subject of een andere issuer: een andere gebruiker bij de provider, dezelfde persoon onder een nieuwe provider, of een account dat SCIM onder zijn eigen identifier heeft aangemaakt. Meld je aan met de identiteit waaraan het account oorspronkelijk is gekoppeld.
+## Voorzien en intrekken met SCIM
+
+Gebruik SCIM (Okta, Entra ID, enzovoort), zodat het uit dienst zetten bij de IdP de toegang tot Control Center meteen intrekt. Vereist een **publiek bereikbare HTTPS**-serveradres (servers die alleen via de relay bereikbaar zijn, kunnen geen SCIM-pushes ontvangen).
+
+1. Kopieer op de kaart **Gebruikersvoorziening (SCIM)** het **SCIM-endpoint** (`https://<your-server>/scim/v2/Users`) en klik op **Token genereren** (eenmaal zichtbaar; opnieuw genereren maakt het oude token direct ongeldig).
+2. Configureer je IdP met `Authorization: Bearer <token>` en `userName` (e-mailadres) als gebruikers-ID. Laat `externalId` zo mogelijk weg (een `externalId`-mismatch geeft de melding *"Dit account is al gekoppeld aan een andere SSO-identiteit"*; is dat onvermijdelijk, schakel dan het aanmaken van gebruikers door de IdP uit en laat SSO accounts aanmaken bij de eerste aanmelding).
+3. Stuur één testgebruiker door en controleer zijn of haar SSO-aanmelding voordat je uitrolt.
+
+**Deprovisioning (`active: false` / `DELETE`):** wordt geweigerd als de gebruiker een werkruimte bezit (draag het eigendom eerst over); anders trekt het binnen enkele seconden alle apparaatsessies in, verwijdert het alle werkruimtelidmaatschappen en deactiveert het account. Heractiveren herstelt alleen de aanmelding, niet de lidmaatschappen. *(Groepspush geeft `501` terug; groepstoewijzing gebeurt bij aanmelden.)*
 
 ## Gerelateerde gidsen
 
-- [Meld je team aan met SSO](/nl-NL/handleiding/zelfstudies/sso/)
-- [Gebruikers provisioneren met SCIM](/nl-NL/handleiding/gidsen/sso-scim/)
+- [Leden en werkruimtetoegang](/nl-NL/handleiding/gidsen/leden-beheren/)
+- [Een server en fleet-workers zelf hosten](/nl-NL/handleiding/gidsen/headless-server-draaien/)
 
 ## Gerelateerde concepten
 
-- [Single sign-on](/nl-NL/handleiding/concepten/sso/)
-- [Referentie SSO-configuratie](/nl-NL/handleiding/referentie/sso/)
+- [Rechten, rollen en SSO](/nl-NL/handleiding/concepten/autorisatie/)
+- [Sandboxes, SSO en referentie voor chatbruggen](/nl-NL/handleiding/referentie/sandboxbackends/#sso-configuratie)

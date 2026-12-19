@@ -16,9 +16,9 @@
     }
   },
   "errorReportingTitle": "Compartir informes de fallas",
-  "errorReportingOnSubtitle": "Se envían diagnósticos de fallas, errores y rendimiento para ayudar a corregir errores (solo en versiones de producción).",
+  "errorReportingOnSubtitle": "Se envían diagnósticos de fallas, errores y rendimiento para ayudar a corregir errores.",
   "errorReportingOffSubtitle": "Los diagnósticos están desactivados. No se envía ningún informe de fallas ni de errores.",
-  "onboardingDiagnosticsSubtitle": "Envía diagnósticos de fallas, errores y rendimiento para ayudarnos a solucionar problemas más rápido (solo en versiones de producción). Puedes cambiar esto en cualquier momento en Ajustes → Privacidad.",
+  "onboardingDiagnosticsSubtitle": "Envía diagnósticos de fallas, errores y rendimiento para ayudarnos a solucionar problemas más rápido. Puedes cambiar esto en cualquier momento en Ajustes → Privacidad.",
   "meetingToolbarHoldToStop": "Mantén presionado para detener la grabación",
   "generalSectionComputers": "Computadoras",
   "generalComputersEmpty": "Ninguna computadora abierta",

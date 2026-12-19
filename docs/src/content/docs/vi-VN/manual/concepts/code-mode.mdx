@@ -1,106 +1,43 @@
 ---
-title: Chế độ code
-description: Cách một agent viết một tập lệnh ngắn gọi các công cụ của nó thay vì gọi từng cái một, khi nào một lần chạy có thể làm điều đó, cách một tập lệnh được đọc trong cuộc hội thoại, và cách nó được giới hạn và ghi lại.
+title: Công cụ ngữ cảnh và chế độ code
+description: Vì sao agent chỉ thấy một bộ công cụ trực tiếp nhỏ ngay từ đầu, cách bộ nhớ đệm prompt giữ ấm, và cách script chế độ code gọi công cụ một cách an toàn trong một tiến trình bị khóa chặt.
 slug: vi-VN/so-tay/khai-niem/che-do-code
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-Một agent thường gọi các công cụ của mình từng cái một. Mỗi lần gọi là một lượt của mô hình: agent yêu cầu lệnh gọi, kết quả trả về ngữ cảnh của nó, và agent đọc kết quả trước khi yêu cầu lệnh tiếp theo. Với công việc chủ yếu mang tính máy móc, chẳng hạn đọc hai mươi tệp để tìm ba tệp quan trọng hoặc kiểm tra mọi ticket đang mở xem có nhãn nào đó không, phần lớn các lượt đó và phần lớn ngữ cảnh đó được dùng cho những kết quả mà agent sẽ bỏ đi.
+Gửi tất cả ~200 công cụ của Control Center trong mỗi lượt sẽ lãng phí token và làm giảm độ chính xác của mô hình (độ chính xác khi chọn giảm sau khoảng 30–50 công cụ do mô tả chồng chéo). Control Center giải quyết cả hai bằng **một bộ công cụ trực tiếp nhỏ**, **tải thân thiện với bộ nhớ đệm prompt**, và **chế độ code (`repl`)**.
 
-Chế độ code chỉ gồm một công cụ, `repl`. Với nó, agent viết một tập lệnh JavaScript ngắn để gọi các công cụ khác, lặp qua, lọc và kết hợp kết quả của chúng, rồi chỉ trả về phần cần thiết. Một lệnh `repl` có thể làm công việc của hàng chục lượt công cụ, và chỉ câu trả lời của tập lệnh đi vào ngữ cảnh.
+## Công cụ trực tiếp, chỉ qua script và công cụ trì hoãn
 
-Mọi lần chạy đều có `repl` khi máy chủ có thể chạy tập lệnh. Không có gì để bật: xem [Khi một lần chạy có `repl`](#khi-một-lần-chạy-có-repl).
+1. **Bộ trực tiếp (~15 công cụ):** công cụ tệp và shell cốt lõi (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, và các động từ sản phẩm của chế độ — luôn được gửi đầy đủ.
+2. **Công cụ chỉ qua script (khi có `repl`):** được gọi bên trong script JavaScript qua `tools.<name>(args)`. Schema của chúng không bao giờ đến prompt của mô hình, tiết kiệm token và giữ các kết quả trung gian khỏi ngữ cảnh.
+3. **Công cụ trì hoãn (tải khi dùng lần đầu):** các công cụ mà script không được gọi (phê duyệt, ủy quyền, kỹ năng, chính sách, `eval`, `compact`) chỉ xuất hiện theo tên và được tải theo yêu cầu qua `search_tools` (harness tích hợp) hoặc lần gọi trực tiếp đầu tiên. Với `--tool-deferral=off`, việc trì hoãn tắt trong khi công cụ chỉ qua script vẫn chỉ qua script.
 
-## Tập lệnh có thể làm gì
+Client MCP bên ngoài luôn thấy toàn bộ `tools/list` (chỉ các lần chạy agent do Control Center khởi tạo mới nhận bề mặt `repl` đã được cắt gọn).
 
-Tập lệnh là JavaScript thuần, được viết như thân của một hàm async, nên `await` và `return` hoạt động ở cấp cao nhất. Mỗi lần gọi `repl` khởi động một trình thông dịch mới, trống.
+## Bộ nhớ đệm prompt
 
-- **Gọi công cụ.** `await tools.read({ path: "README.md" })` gọi một công cụ và trả về kết quả của nó, hoặc báo lỗi khi lệnh gọi thất bại hoặc bị từ chối. Các lệnh gọi độc lập có thể chạy cùng lúc bằng `Promise.allSettled`.
-- **Tìm công cụ.** `searchTools(query)` và `describeTool(name)` tra cứu bất kỳ công cụ nào tập lệnh có thể gọi, kể cả của các máy chủ MCP đã kết nối.
-- **Trả về kết quả.** Chỉ những gì tập lệnh trả về hoặc in ra mới quay lại agent.
-- **Lưu giá trị.** `store(key, value)` và `load(key)` giữ các giá trị JSON nhỏ giữa các tập lệnh của cùng một cuộc hội thoại và agent. Một tập lệnh cũng có thể phân trang qua lịch sử của cuộc hội thoại và các đầu ra công cụ trước đó.
-- **Hỏi người dùng.** `await tools.ask_user({ question, options })` đặt một câu hỏi và chờ câu trả lời.
+Bộ nhớ đệm prompt của nhà cung cấp khớp đúng tiền tố byte (đọc tốn khoảng 10% token mới và tiết kiệm giới hạn tốc độ trên Anthropic). Để giữ tỷ lệ trúng cao, harness **chỉ nối thêm**: tin nhắn mới ở cuối và schema công cụ mới được tải *sau* khối công cụ đã được cache. Công cụ và system prompt được cache trong một giờ; các subagent cùng dạng sẽ so le thời điểm khởi động để các subagent cùng nhóm đọc mục cache của subagent đầu tiên thay vì xây lại.
 
-Tập lệnh không có quyền truy cập hệ thống tệp, mạng, tiến trình, mô-đun hay môi trường: không có `fetch`, `require`, `import` hay `process`. Lối ra duy nhất là một lệnh gọi công cụ, và mọi lệnh gọi công cụ đều đi qua cùng các kiểm tra như một lệnh gọi do agent thực hiện trực tiếp. Các lệnh gọi công cụ mà một tập lệnh đã thực hiện sẽ không bị hoàn tác khi tập lệnh thất bại sau đó.
+## Chế độ code (`repl`)
 
-Danh sách đầy đủ những gì một tập lệnh có được nằm trong [tài liệu `repl`](/vi-VN/so-tay/tham-chieu/cong-cu-agent/#repl--chạy-một-tập-lệnh-gọi-các-công-cụ-của-bạn).
+Khi bộ chạy script của máy chủ vượt qua kiểm tra khóa cứng khi khởi động, mỗi lần chạy đều có **`repl`**: một script bất đồng bộ bằng JavaScript thuần (`await` và `return` ở cấp cao nhất) có thể lặp, lọc, chạy các lời gọi công cụ song song bằng `Promise.allSettled`, lưu các giá trị JSON nhỏ (`store`/`load`), tìm công cụ (`searchTools`/`describeTool`), và chỉ trả về những gì agent cần.
 
-## Những công cụ agent gọi trực tiếp
+- **Cùng kiểm tra, không có lối tắt:** script không có `fetch`, `fs`, `require`, `import`, hay `process`. Mọi lời gọi `tools.<name>()` lồng nhau đều đi qua đúng bộ lọc chế độ, rào chắn và hộp thoại phê duyệt như lời gọi trực tiếp (thẻ hiển thị **Từ một tập lệnh mà agent đang chạy** cùng **Hiện tập lệnh**).
+- **Giới hạn chống tràn:** tối đa **10** phê duyệt và **10** câu hỏi mỗi script. Từ chối một lời gọi sẽ từ chối mọi lời gọi có kiểm soát còn lại trong script đó.
+- **Không mất công cụ khi lỗi:** nếu máy chủ không thể khởi chạy script vì lý do hạ tầng, lần chạy sẽ quay về tải các công cụ đó khi dùng lần đầu cho phần còn lại của vòng đời (mà không nới rộng quyền).
+- **Bản ghi đầy đủ:** mọi script đều được ghi nhật ký trước khi khởi chạy và liệt kê dưới **Quan sát → Thực thi code** (nguồn, đầu ra, CPU/bộ nhớ, và mọi lời gọi lồng nhau với đối số đã che).
 
-Agent gọi một tập hợp trực tiếp nhỏ theo tên (công cụ tệp và shell, câu hỏi, agent con, danh sách kiểm tra, tìm kiếm bộ nhớ, tin nhắn và các động từ riêng của chế độ của nó), cộng với `repl`. Mọi công cụ khác được truy cập theo một trong hai cách:
+## Tập lệnh bị giam giữ như thế nào (`cc_codemode`)
 
-- **Chỉ từ tập lệnh**, khi một tập lệnh được phép gọi nó. Mô tả của nó không bao giờ đến được mô hình, nên nó không tốn gì trong prompt. Nếu vẫn bị gọi trực tiếp, nó sẽ trả lời bằng cách chỉ ra cách gọi nó từ một tập lệnh.
-- **Được nạp khi dùng lần đầu**, khi một tập lệnh không được phép gọi nó: các công cụ khởi động hoặc nhắn tin tới các lần chạy agent khác, quyết định phê duyệt, thay đổi chính sách hoặc kỹ năng, xóa hoặc tự động hóa một phần của Control Center, giữ trạng thái riêng của chúng (`eval`) hoặc viết lại cuộc hội thoại (`checkpoint`, `rewind`, `compact`). Agent thấy tên, và gọi nó sẽ nạp nó.
+Tập lệnh không bao giờ chạy bên trong `cc_server`. Mỗi script chạy trong một tiến trình `cc_codemode` QuickJS-NG riêng, tự khóa chặt *trước* khi đọc script: seccomp và giới hạn tài nguyên trên Linux, hồ sơ Seatbelt từ chối theo mặc định trên macOS, hoặc AppContainer và job object trên Windows. Nó không có biến môi trường, không có thông tin xác thực và không có quyền truy cập tệp hay mạng — kênh duy nhất của nó là quay về máy chủ.
 
-[Ngữ cảnh công cụ và bộ nhớ đệm prompt](/vi-VN/so-tay/khai-niem/ngu-canh-cong-cu/) giải thích vì sao tập hợp trực tiếp nhỏ và giống nhau dù có hay không có `repl`. Danh sách chính xác nằm trong các tài liệu [công cụ MCP](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/#trực-tiếp-chỉ-qua-script-hoặc-được-nạp-ở-lần-dùng-đầu-tiên) và [công cụ agent tích hợp](/vi-VN/so-tay/tham-chieu/cong-cu-agent/#tất-cả-công-cụ).
+## Hướng dẫn liên quan
 
-Chế độ code không bao giờ thêm một công cụ mà chế độ của cuộc hội thoại không cho phép. Bộ lọc công cụ của chế độ được áp dụng trước, và tập lệnh chỉ có thể gọi những gì còn lại.
+- [Nhà cung cấp mô hình và adapter](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/#điều-chỉnh-ngữ-cảnh-công-cụ-và-bộ-nhớ-đệm-prompt)
+- [Chi phí, khả năng quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
 
-## Khi một lần chạy có `repl`
+## Khái niệm liên quan
 
-Một lần chạy có `repl` khi trình chạy tập lệnh của máy chủ vượt qua kiểm tra khóa cứng của nó ([Cách các tập lệnh bị giới hạn](#tập-lệnh-bị-giam-giữ-như-thế-nào)). Không có cài đặt nào thay đổi điều đó. Một lần chạy vẫn không có `repl` khi trình chạy không thể tự khóa cứng trên máy của máy chủ, trên một bản demo công khai, khi lần chạy không thuộc về không gian làm việc nào, hoặc khi giới hạn của không gian làm việc hay nhật ký của lần chạy không thể đọc hoặc ghi. Một lần chạy như vậy gọi mọi công cụ của nó trực tiếp.
-
-Chế độ code hoạt động cho các lần chạy của agent tích hợp và cho các agent truy cập công cụ của Control Center qua endpoint MCP của nó, chẳng hạn Claude Code. Chỉ một lần chạy do Control Center khởi động mới nhận `repl` trên endpoint đó; mọi máy khách khác nhận mọi công cụ trừ `repl`.
-
-**Cài đặt → Không gian làm việc → Chế độ code** hiển thị **Không khả dụng** cùng lý do của máy chủ khi máy chủ này không thể chạy tập lệnh, còn **Xem các lần thực thi code** mở các tập lệnh đã chạy.
-
-### Khi không thể chạy tập lệnh
-
-Một lần chạy không bao giờ mất công cụ vì máy chủ không thể chạy tập lệnh của nó. Khi máy chủ từ chối một tập lệnh vì một lý do không phải của chính tập lệnh (tập lệnh không khả dụng, không có chỗ trống cho trình chạy được giải phóng kịp thời, bản ghi của nó không thể được ghi, hoặc trình chạy không thể khởi động hay tự khóa cứng), lần chạy đó ngừng dùng tập lệnh cho phần đời còn lại của nó:
-
-- một lần chạy của agent tích hợp giữ `repl`, và mọi công cụ mà nó chỉ gọi được từ tập lệnh giờ được nạp khi dùng lần đầu;
-- một lần chạy trên endpoint MCP nhận một danh sách công cụ gồm mọi công cụ và không có `repl`, và máy khách của nó được báo rằng danh sách đã thay đổi.
-
-Những công cụ đó chịu cùng bộ lọc chế độ, rào chắn và phê duyệt như trước. Một tập lệnh thất bại vì lỗi của chính nó, như ném ra một lỗi, chạm giới hạn hoặc có một lệnh gọi bị từ chối, thì không thay đổi gì.
-
-Khi trình chạy không khởi động được vì một lý do không thuộc về tập lệnh, máy chủ lặp lại kiểm tra khóa cứng của nó, tối đa mỗi phút một lần, và dừng hoặc tiếp tục chạy tập lệnh dựa trên kết quả. Chỉ một kiểm tra đã thất bại khi máy chủ khởi động mới cần khởi động lại.
-
-## Giới hạn
-
-Mỗi tập lệnh chạy dưới các giới hạn về thời gian, thời gian xử lý của bộ xử lý, bộ nhớ, số lệnh gọi công cụ, số lệnh gọi chạy cùng lúc và đầu ra mà agent đọc. Quản trị viên không gian làm việc điều chỉnh chúng trong **Cài đặt → Không gian làm việc → Chế độ code** (**Điều chỉnh giới hạn**); agent chỉ có thể yêu cầu ít hơn cho một tập lệnh, không bao giờ nhiều hơn. Thời gian một tập lệnh dành để chờ một người không được tính. Chủ máy chủ giới hạn số tập lệnh chạy cùng lúc và lượng bộ nhớ mà mỗi tập lệnh được dùng, và không một không gian làm việc nào, hay một lần chạy đơn lẻ cùng các agent con của nó, có thể chiếm hết mọi chỗ. Giá trị mặc định và phạm vi nằm trong [tài liệu `repl`](/vi-VN/so-tay/tham-chieu/cong-cu-agent/#giới-hạn).
-
-## Phê duyệt và câu hỏi
-
-Một lệnh gọi công cụ từ tập lệnh được kiểm tra y hệt một lệnh gọi trực tiếp: bộ lọc công cụ của chế độ, [rào chắn hành động](/vi-VN/so-tay/khai-niem/rao-chan/), lời nhắc phê duyệt và các kiểm tra riêng của công cụ. Tập lệnh không thể làm điều gì mà agent không thể làm bằng cách tự gọi công cụ.
-
-Khi lệnh gọi của một tập lệnh cần phê duyệt, thẻ phê duyệt ghi **Từ một tập lệnh mà agent đang chạy**, và **Hiện tập lệnh** mở tập lệnh trong cuộc hội thoại. Để tránh việc tập lệnh làm bạn ngập trong thẻ:
-
-- một tập lệnh có thể yêu cầu phê duyệt tối đa 10 lần và đặt tối đa 10 câu hỏi;
-- khi bạn từ chối một trong các lệnh gọi của nó, các lệnh gọi sau đó cần phê duyệt sẽ bị từ chối mà không hỏi.
-
-Với các lần chạy của agent tích hợp, các lời nhắc phê duyệt do các lệnh mà một tập lệnh chạy gây ra, chẳng hạn một lần push, được tính vào cùng giới hạn và dừng lại sau khi bị từ chối theo cùng cách.
-
-Trong một lần chạy của agent tích hợp, một phê duyệt cho một công cụ của máy chủ MCP bên ngoài không được ghi nhớ: mỗi lệnh gọi lại hỏi lần nữa, trừ khi tự chủ của không gian làm việc được đặt là **Hành động tự do**.
-
-Nếu tập lệnh kết thúc trước khi bạn trả lời, thẻ bị thu hồi, và một câu trả lời đưa ra sau đó không phê duyệt được gì.
-
-## Trong cuộc hội thoại
-
-Một lệnh `repl` hiển thị trong cuộc hội thoại như một hàng có nhãn là mô tả của tập lệnh. Mở rộng nó sẽ hiện tập lệnh, đầu ra của nó và các lệnh gọi công cụ mà tập lệnh đã thực hiện dưới **Lệnh gọi công cụ**.
-
-Các lệnh gọi được sắp xếp theo cách tập lệnh được viết: một **Vòng lặp**, một callback **Với mỗi**, các lệnh gọi chạy **Song song**, mỗi nhánh của một rẽ nhánh và mỗi **Hàm** tạo thành một nhóm, cùng với cách các lệnh gọi của nó đã kết thúc cho đến lúc này. Một lệnh gọi mà tập lệnh chưa tới được hiển thị **Đang chờ**, và một lệnh gọi mà nó đã đi qua hiển thị **Đã bỏ qua**. Các nhóm dài gấp phần giữa lại nhưng vẫn giữ mọi lệnh gọi đang chạy, thất bại hoặc bị từ chối trong tầm nhìn. Một lệnh gọi mà ứng dụng không thể đặt vào đâu, chẳng hạn một lệnh gọi trong một callback `then`, được liệt kê dưới **Lệnh gọi không nằm trong tập lệnh**. Khi tập lệnh đã kết thúc, **Mở bản ghi** sẽ mở toàn bộ bản ghi của nó.
-
-## Bản ghi
-
-Mọi tập lệnh chạy đều được ghi vào không gian làm việc của nó trước khi bắt đầu, và bản ghi được hoàn tất khi nó kết thúc. **Quan sát → Thực thi code** liệt kê chúng, mới nhất trước, được lọc theo kết quả, theo lần chạy hoặc theo agent. Một bản ghi hiển thị:
-
-- tập lệnh, đầu ra và console của nó;
-- lúc nó bắt đầu, mất bao lâu, thời gian xử lý và bộ nhớ đỉnh đã dùng, và nó chạy qua agent tích hợp hay một agent bên ngoài;
-- cách nó kết thúc, bằng lời lẽ đơn giản;
-- mọi lệnh gọi công cụ, theo thứ tự, kèm kết quả, cho biết nó được cho phép, được người dùng phê duyệt hay bị từ chối, người dùng mất bao lâu để quyết định, các đối số của nó (đã loại bỏ bí mật) và kích thước kết quả của nó. Bản thân kết quả không được lưu.
-
-Nếu máy chủ dừng trong khi một tập lệnh đang chạy, bản ghi sẽ được đóng khi máy chủ khởi động lại và ghi rõ điều đó. Bản ghi được giữ cùng với lần chạy của chúng: xóa lần chạy hoặc không gian làm việc của nó sẽ xóa chúng. Thành viên xem được bản ghi của các không gian mà họ mở được.
-
-## Tập lệnh bị giam giữ như thế nào
-
-Tập lệnh không bao giờ chạy bên trong máy chủ. Mỗi tập lệnh chạy trong tiến trình riêng, một chương trình nhỏ đi kèm máy chủ, `cc_codemode`, chạy JavaScript trên động cơ QuickJS-NG. Trước khi đọc tập lệnh, chương trình tự khóa mình bằng các cơ chế riêng của hệ điều hành: trên Linux là bộ lọc lời gọi hệ thống và giới hạn tài nguyên, trên macOS là một hồ sơ sandbox mặc định từ chối, trên Windows là AppContainer và một job object. Sau đó nó không thể mở tệp, dùng mạng, khởi động tiến trình hay thấy các chương trình khác. Nó khởi động không có biến môi trường nào và không giữ thông tin xác thực; kênh duy nhất của nó là máy chủ, nơi trả lời các lệnh gọi công cụ của nó.
-
-Máy chủ kiểm tra cơ chế khóa cứng khi khởi động. Nếu cơ chế khóa cứng không đứng vững trên máy đó, ví dụ bên trong một container có hồ sơ bảo mật từ chối một trong các bước, máy chủ sẽ không chạy tập lệnh nào ở đó. Một tập lệnh không bao giờ chạy với mức giam giữ thấp hơn. Cơ chế khóa cứng trên Windows chưa được chạy thử trên Windows.
-
-Xem [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/#tập-lệnh-trong-chế-độ-code) để biết cơ chế khóa làm gì và không bao phủ những gì.
-
-## Xem thêm
-
-- [Ngữ cảnh công cụ và bộ nhớ đệm prompt](/vi-VN/so-tay/khai-niem/ngu-canh-cong-cu/): vì sao tập công cụ trực tiếp nhỏ và giống nhau dù có hay không có `repl`.
-- [Công cụ agent tích hợp](/vi-VN/so-tay/tham-chieu/cong-cu-agent/#repl--chạy-một-tập-lệnh-gọi-các-công-cụ-của-bạn): đầu vào của công cụ `repl`, những gì một tập lệnh có và các giới hạn của nó.
-- [CLI `cc_server`](/vi-VN/so-tay/tham-chieu/cli-cc-server/#chế-độ-code): các giới hạn mà chủ sở hữu máy chủ đặt.
+- [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)
+- [Tham chiếu công cụ MCP và công cụ agent tích hợp](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/)

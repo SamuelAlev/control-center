@@ -1,452 +1,143 @@
 ---
-title: MCP 工具
-description: 按功能族完整列出 cc_server 注册的 MCP 工具。
+title: MCP 与内置智能体工具
+description: 按功能族完整列出 cc_server 注册的 MCP 工具，以及内置的 harness 工具、模式允许列表和代码模式限制。
 slug: zh-CN/手册/参考/mcp-工具
-sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
+sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 ---
 
-`cc_server` 承载一个 MCP（JSON-RPC 2.0）工具注册表，在主服务器端口（默认 `9030`）上以 `POST /mcp` 和 `GET /sse` 对外提供服务，协议版本为 `2024-11-05`。每个客户端访问的都是同一个注册表：外部 MCP 客户端、内置智能体运行时以及 Claude Code 运行。外部 MCP 服务器按各自的层桥接进同一个注册表：每个工作区一层，对应其管理员配置的服务器；另有一层对应该工作区中每位成员各自的服务器。此端点只为智能体运行列出、调用和搜索这些服务器：即本工作区的服务器，以及启动该运行的成员自己的服务器。MCP 令牌和已配对的设备永远看不到它们（参见[智能体使用的 MCP 服务器](/zh-CN/手册/操作指南/mcp-服务器/#智能体使用的-mcp-服务器)）。
-
-完整服务器注册 184 个工具。五个[代码图谱工具](#代码图工具)需要代码图谱索引，`repl` 需要代码模式运行器；`cc_server` 启动时两者均具备。
-
-:::note[外部客户端始终能看到完整目录]
-`tools/list` 从不裁剪，但有两个例外。成员各自的 MCP 服务器只列给其所有者启动的运行；另外，在能运行[代码模式](/zh-CN/手册/概念/代码模式/)脚本的服务器上运行的智能体，会列出 `repl`、[直接工具](#直接仅脚本或首次使用时加载)以及脚本不可调用的工具；其余工具则通过脚本调用，对其中某个工具的直接调用会回复说明如何从 `repl` 调用它。MCP 客户端会拒绝缓存列表中没有的名称，因此在那里被隐藏的工具将无法访问。
-
-**内置运行框架**每次请求只发送一小部分直接定义，其余工具则从脚本中调用，或在首次使用时加载。这不会改变此注册表。参见[工具上下文与提示缓存](/zh-CN/手册/概念/工具上下文/)。
-:::
-
-## 通用参数
-
-### `workspace_id`
-
-**必填**。凡是涉及工作区范围数据的工具都要求它。缺失或无效的 `workspace_id` 会返回一个明确的错误，而与目标实体所属工作区不匹配的值会被拒绝，而不是被静默忽略。在真正全局的工具上请省略它：`list_workspaces` 和六个新闻流工具（`list_feeds`、`list_articles`、`get_article`、`set_article_read`、`set_article_saved`、`refresh_feeds`），它们依附于服务器所有者的按用户维度的订阅源列表。发现类工具（`search_tool_bm25`、`list_my_tools`）把它作为可选参数，以便按对话模式对可调用性进行分类。当智能体由服务器派发时，工作区是在服务器侧强制指定的，因此智能体无法通过传入一个外来的 id 触达另一个工作区。
-
-## 工具发现
-
-两者都会查询模式守卫，因此它们报告的是 _当前_ 对话模式下可调用的内容。
-
-| 工具           | 说明                                                                                                                         |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `search_tool_bm25` | 按关键词搜索工具目录；返回匹配的工具、它们的参数 schema，以及每个工具此刻是否可调用                                |
-| `list_my_tools`    | 列出此对话中此刻可调用的工具，按其模式过滤                                                                         |
-
-第三个发现工具 **`search_tools`** 只存在于内置运行框架内部，不属于此 MCP 注册表。与 `search_tool_bm25` 不同，它会**加载**所找到工具的 schema，以便智能体在下一轮调用匹配项。
-
-## 代码模式
-
-| 工具           | 说明                                                                                                                         |
-| ------ | ----------- |
-| `repl` | 运行 JavaScript 脚本，以 `tools.<id>(args)` 的形式调用本次运行的其他工具，并只返回所需内容。仅列给能运行[代码模式](/zh-CN/手册/概念/代码模式/)脚本的服务器上的智能体运行。每次嵌套调用都经过与 `tools/call` 相同的门控。接受 `code`、`description`、`timeout_ms?`、`max_output_tokens?`      |
-
-### 直接、仅脚本或首次使用时加载
-
-对于带有 `repl` 的运行（内置运行框架或 MCP 端点），直接工具通过名称调用；脚本不可调用的工具（除非为直接工具）在首次使用时加载；其他所有工具均从脚本中调用：
-
-| 分组 | 工具 |
-| ----- | ----- |
-| 直接：每个请求中都包含完整定义 | 此注册表中的 `send_message`、`todo_write`、`search_memory` 和 `ask_user`，以及运行框架自身的 `read`、`write`、`edit`、`search`、`find`、`bash`、`read_output` 和 `task`。每种模式会添加自己的动词：评审模式下为 `add_review_node`、`confirm_review_node`、`dismiss_review_node` 和 `resolve_review_node`，规划模式下为 `submit_plan` 和 `exit_plan_mode`，编排模式下为 `propose_orchestration` |
-| 不能从脚本调用 | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
-| 仅能从脚本调用 | 其他所有工具，包括已连接 MCP 服务器的工具 |
-
-`create_ticket` 仅在没有 `assignee` 时才能从脚本调用。一旦服务器无法运行某次运行的脚本，其仅脚本工具将改为在首次使用时加载（参见[无法运行脚本时](/zh-CN/手册/概念/代码模式/#无法运行脚本时)）。
-
-## 智能体工具
-
-| 工具           | 说明                                                                                                                         |
-| ------------- | ----------------------------------------- |
-| `list_agents` | 列出工作区中已注册的智能体        |
-
-## 智能体之间的消息传递与委派
-
-智能体通过空间相互交流（持久化，并在名册中可见）。`ask_agent` 要么等待答复（`mode: wait`，默认 600 秒，最多 1,800 秒），要么立即返回（`mode: background`）；无论哪种方式，若答复未能直接返回，提问者都会在收到答复时被唤醒一次。`send_to_agent`、`ask_agent`、`consult_agent`、`request_peer_review` 和 `delegate_task` 都经过同一道服务器端关卡：深度（3）、环检测、预算范围、自主上限，以及每对智能体之间的速率限制。发送者的身份始终取自发起调用的运行。参见[智能体协作](/zh-CN/手册/操作指南/智能体协作/)。
-
-| 工具           | 说明                                                                                                                         |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `send_to_agent` | 向另一个智能体发送单向消息，以 `to_agent_id` 或精确的 `to_agent_name` 寻址；返回 `delivery_status`：`woken`、`queued_behind_run` 或 `refused` |
-| `ask_agent`     | 向另一个智能体提问；等待答复，或继续工作并在答复到达时被唤醒                                               |
-| `delegate_task` | 把一个任务作为可跟踪的子工单委派给另一个智能体                                                     |
-| `consult_agent` | 把按技能最匹配的专家加入空间，并用一份聚焦的任务简报派发它                                          |
-| `todo_read`     | 读取此对话持久保存的任务清单                                                                      |
-| `agent_activity` | 读取另一个智能体当前正在做什么以及最近做了什么（状态、当前工具、最后的消息），且不唤醒它 |
-
-## 唤醒与目标工具
-
-智能体用这些工具代替休眠或轮询。每个工具只为其所在对话中调用它的智能体行事；智能体绝不作为参数传入。参见[定时与唤醒](/zh-CN/手册/操作指南/定时与唤醒/)和[推进目标](/zh-CN/手册/操作指南/推进目标/)。
-
-| 工具           | 说明                                                                                                                         |
-| ------------- | ----------- |
-| `wake_me` | 安排稍后被唤醒：在某个时间（`in:20m`、`at:<ISO time>`），按间隔（`every:30m`），按 cron（`cron:0 9 * * 1-5`，配合 `tz`），在自定节奏的循环中按智能体自己的节奏（`next`，配合 `delay`，范围 1 到 60 分钟），或在某件事发生时（`on:pr_checks`、`on:pr_review`、`on:pr_merged`、`on:environment`、`on:ticket:<id>`、`on:pipeline_run:<id>`）。可选参数：`note`、`max_runs`、`expires_in`、`when_busy`（`skip` 或 `queue`）以及 `deliver`（`run` 或 `notify`） |
-| `list_wakes` | 列出智能体在本对话中有待处理的事项：定时、监视、待处理的唤醒和未得到回答的提问 |
-| `cancel_wake` | 按 id 取消智能体为自己设置的定时或监视 |
-| `goal_status` | 读取智能体当前的活跃目标：契约、段、已花费和剩余预算、无进展的次数、搁置状态、最近一次验证，以及待处理的目标唤醒 |
-
-`complete_goal`（位于[计划、剧本与工件工具](#计划剧本与工件工具)下）是智能体声明目标已完成的唯一途径，它只是一项声明，而不是完成。
-
-## 技能工具
-
-每次安装和更新都要先通过一道失败即拒绝的扫描闸门，之后任何技能内容才会落到磁盘上或进入智能体提示词。
-
-| 工具           | 说明                                                                                                                         |
-| -------------------- | ------------------------------------------------------------------------- |
-| `list_skills`        | 列出工作区中可用的技能 slug                                             |
-| `create_skill`       | 用 markdown 内容创建一项新技能                                          |
-| `install_skill`      | 从 GitHub 仓库按固定的 ref 安装一项技能的整个目录                        |
-| `update_skill`       | 把已安装的 GitHub 技能更新到新的 ref，重新扫描并重新固定                  |
-| `list_skill_updates` | 列出有新版本可用的技能                                                  |
-| `verify_skills`      | 按磁盘上的内容哈希校验已锁定的技能                                        |
-| `pin_skill`          | 把磁盘上已有的技能哈希进 `skills-lock.json`                              |
-
-## 计划、剧本与工件工具
-
-| 工具           | 说明                                                                                                                         |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `submit_plan`      | 计划模式的输出契约：发出一个类型化的 `PlanDocument`，它会在 Plan Studio 中打开               |
-| `create_playbook`  | 把一个计划保存为具名、带版本的模板，并带有类型化的 `{{param}}` 占位符                        |
-| `run_playbook`     | 用参数值实例化一个剧本，生成一份由操作员批准的计划                                            |
-| `publish_artifact` | 发布一个有序的类型化块列表（markdown、table、chart、mermaid、code、JSON），由客户端原生渲染   |
-| `revise_artifact`  | 替换已发布工件的内容                                                                         |
-| `list_artifacts`   | 列出工作区的工件                                                                             |
-| `get_artifact`     | 读取一个工件                                                                                 |
-| `complete_goal` | 声明智能体的活跃目标已达成，并为每条标准提供证据；随后服务器运行检查和评审 |
-
-## 文档工具
-
-[工作区文档](/zh-CN/手册/操作指南/文档/)是 Markdown 文本或画布。每次调用都会依据文档自身的共享设置进行检查，主体为智能体：它只能看到和更改共享给它的文档。
-
-| 工具           | 说明                                                                                                                         |
-| ----------------- | ----------- |
-| `list_documents` | 列出调用者可查看的文档，可按搜索查询、类型或父级文档筛选 |
-| `read_document` | 读取文档的元数据、权限和内容（Markdown，或画布的源代码以及可用时的 PNG） |
-| `create_document` | 创建文本或画布文档，可选择嵌套在父级文档之下，或与工作区以只读方式共享。智能体和发起运行的人将成为所有者 |
-| `edit_document` | 通过精确的 `old_text`/`new_text` 替换或完整内容编辑文档，和/或编辑其标题。需要来自 `read_document` 的 `base_revision_id` |
-| `delete_document` | 将调用方拥有的文档移入“最近删除” |
-
-## 工作区工具
-
-| 工具           | 说明                                                                                                                         |
-| ----------------- | ------------------------------------------------------------------------ |
-| `list_workspaces` | 列出所有工作区及其 id 和名称（全局；无 `workspace_id`）                   |
-
-## 仓库工具
-
-| 工具           | 说明                                                                                                                         |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_repos` | 列出工作区中注册的仓库。以智能体身份调用时，拿到的是本次对话隔离的写时复制工作树路径，绝不是原始检出                                                              |
-| `render_media` | 将文件中的图片、最多四帧视频或动画帧，或最多四页 PDF 页面，渲染为模型可读取的图像 |
-
-## 拉取请求与堆栈工具
-
-这些工具作用于运行自身所在的空间及其推送的分支。拉取请求以发起本次运行的人的身份打开和编辑。
-
-| 工具           | 说明                                                                                                                         |
-| ------------------------- | ----------- |
-| `open_pull_request`       | 将运行推送的分支或其空间分支，作为拉取请求打开到基础分支（`repo`、`head`、`base`、`title`、`body`、`draft`）。返回编号和 URL |
-| `update_pull_request`     | 修改运行自身已打开的拉取请求的标题和/或描述。描述会替换当前的全部内容 |
-| `comment_on_pull_request` | 以 Control Center 机器人的身份，在运行自身的拉取请求上发表评论 |
-| `stack_status`            | 按从底到顶的顺序列出空间中的堆叠分支，并标出当前分支 |
-| `stack_cut`               | 开始下一个堆叠层：在 HEAD 处新建分支，或在某个祖先（`at`）处新建分支，使新分支保留其上方的提交。工作树有未提交改动时拒绝执行 |
-| `stack_checkout`          | 检出空间堆栈中已有的分支。工作树有未提交改动时拒绝执行 |
-| `stack_publish`           | 推送每一层，并为尚无拉取请求的每一层打开草稿拉取请求；每个请求的目标是其下方的分支（`draft: false` 则直接打开为可供审阅） |
-
-## 消息工具
-
-| 工具           | 说明                                                                                                                         |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `list_spaces`          | 列出工作区中的消息空间                                                 |
-| `get_messages`         | 从某个空间获取消息                                                     |
-| `send_message` | 以调用方智能体的身份向空间发送消息。若运行所代表的人无权读取该空间，或该空间不是运行自身的空间且此人无权在其中发帖，则拒绝发送 |
-| `get_space_notes`      | 读取某个空间的共享交接文档                                              |
-| `update_space_notes`   | 替换某个空间的共享交接文档                                              |
-| `todo_write`           | 一次调用替换此对话的任务清单（传入完整列表）                             |
-| `ask_user`             | 在运行所在的对话中向此人提出问题并等待回答（`question`、`context`、`options`、`allow_free_text`、`multi_select`）。对话和智能体均来自该运行 |
-
-### 侧边栏文件夹
-
-文件夹可以为侧边栏中的空间分组。两个工具都代表启动该运行的人执行操作，并拒绝不代表单一个人的运行。每项更改在进行时，都会即时显示在此人的应用中。
-
-| 工具           | 说明                                                                                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_space_folders` | 列出此人的文件夹及其中的空间、未归入文件夹的空间，以及此人自己的排序、置顶和顺序 |
-| `organize_space_folders` | 按顺序应用文件夹更改（创建、重命名和调整样式、删除、归入空间），并设置此人自己的排序、置顶文件夹和顺序 |
-
-`organize_space_folders` 会在第一个被拒绝的操作处停止，并报告哪些操作已被应用。它创建的文件夹对此人是私有的。它从不共享文件夹，也从不删除空间；对于会改变谁能阅读某个空间的移动，它会予以拒绝：把私有空间归入某个文件夹，或将其移出已共享的文件夹，都是此人在应用中自行决定的事。
-
-## Control Center 工具
-
-借助这些工具，智能体可以直接操作 Control Center 本身：空间、对话、其中的运行、流水线和定时计划。它们都遵循相同的规则：
-
-- **智能体以其所服务的人的身份行事。** 该身份来自运行，绝不来自参数，且此人点击时会通过的每项检查都同样适用于此次调用。此人无法看到的内容，回复时如同不存在。
-- **不代表任何人行事的运行不会改变任何东西。** 无人手动启动的流水线步骤，以及被另一个智能体唤醒的运行，调用下列所有会做出改动的工具都会被拒绝。由某人的定时计划启动的运行代表该人行事，会向此人提问；若无人及时回答，则予以拒绝。
-- **先询问此人。** 每项改动都会显示一张审批卡片，其文本由服务器根据查询到的信息生成（如空间名称、删除会移除多少个对话），绝不取自智能体的措辞。只有运行所代表的人或工作区管理员可以作答。删除操作，以及改变无人值守运行内容的操作，每次都会询问；参见[关于 Control Center 本身的四类操作](/zh-CN/手册/概念/护栏/#关于-control-center-本身的类别)。
-
-### 空间与对话
-
-| 工具                     | 请求身份             | 说明 |
-| ------------------------ | -------------------- | ----------- |
-| `get_space`              | （只读）             | 单个空间：其名称、其中的智能体和成员、其仓库，以及其各对话及对话模式 |
-| `create_space`           | `controlPlaneWrite`  | 为此人创建空间，安排指定的智能体入座，并检出指定的仓库；`private` 使该空间仅归此人所有 |
-| `update_space`           | `controlPlaneWrite`  | 重命名、归档或恢复空间，设置其仓库，安排或取消智能体入座。遇到第一个被拒绝的改动即停止，并报告已应用的内容 |
-| `share_space`            | `controlPlaneWrite`  | 授予某个人、某个智能体或某个团队在空间中的查看者、编辑者或所有者角色，或将其收回。此人必须有权共享该空间 |
-| `delete_space`           | `controlPlaneDelete` | 删除空间及其对话、消息和工作树。运行自身所在的空间，以及有运行进行中的空间，都会被拒绝删除 |
-| `create_conversation`    | `controlPlaneWrite`  | 创建一个带标题和模式的空对话。不启动任何运行 |
-| `update_conversation`    | `controlPlaneWrite`  | 重命名对话、设置其模式、归档或重新打开。对话永远不会被删除 |
-
-### 运行
-
-| 工具                     | 请求身份             | 说明 |
-| ------------------------ | -------------------- | ----------- |
-| `list_runs`              | （只读）             | 空间中进行中的运行：智能体、对话、开始时间 |
-| `stop_run`               | `controlPlaneWrite`  | 停止其他智能体的运行；该运行被记录为已中断 |
-| `pause_run`              | `controlPlaneWrite`  | 在其他智能体运行的下一个轮次边界处暂停该运行（仅限内置智能体；结果会说明何时无法暂停） |
-| `resume_run`             | `runStart`           | 恢复已暂停的运行，恢复后将再次产生开销 |
-| `message_agent_in_space` | `runStart`           | 以调用方智能体的身份，在另一空间的某个对话中发布消息，并唤醒该处入座的一个智能体。此人必须有权在该空间发帖 |
-
-三个运行控制工具都不会作用于调用它的那个运行。`message_agent_in_space` 与 [`send_to_agent`](#智能体之间的消息传递与委派) 经过相同的委派闸门和每对成员之间的速率限制，而它启动的运行不代表任何人，因此它本身无法使用本节的工具。
-
-### 流水线
-
-| 工具                     | 请求身份             | 说明 |
-| ------------------------- | -------------------- | ----------- |
-| `list_pipelines`          | （只读）             | 流水线，附步骤摘要、每条流水线是否启用，以及其触发器及布防状态 |
-| `get_pipeline`            | （只读）             | 单条流水线的完整定义 |
-| `validate_pipeline`       | （只读）             | 按保存时的同样方式检查定义，返回错误以及相对已存储流水线的步骤变更，且不写入任何内容 |
-| `save_pipeline`           | `automationChange`   | 创建或编辑流水线。卡片会显示步骤变更。新流水线默认为禁用，保存操作永远不会改变其启用状态 |
-| `enable_pipeline`         | `automationChange`   | 启用流水线，使其已布防的触发器得以触发 |
-| `disable_pipeline`        | `controlPlaneWrite`  | 禁用流水线 |
-| `delete_pipeline`         | `controlPlaneDelete` | 删除流水线及其触发器。其中有运行处于排队或进行中时拒绝删除；已完成的运行保留在历史记录中 |
-| `save_pipeline_trigger`   | `automationChange`   | 创建或编辑触发器。触发器始终以未布防状态保存，且 webhook 地址绝不返回给智能体：由此人从触发器页面复制 |
-| `arm_pipeline_trigger`    | `automationChange`   | 布防触发器，适用与人工布防相同的规则 |
-| `disarm_pipeline_trigger` | `controlPlaneWrite`  | 撤防触发器 |
-| `delete_pipeline_trigger` | `controlPlaneDelete` | 删除触发器 |
-| `list_pipeline_runs`      | （只读）             | 最近的运行及其状态 |
-| `get_pipeline_run`        | （只读）             | 单次运行，包括其步骤以及每个步骤输出的末尾部分 |
-| `start_pipeline`          | `runStart`           | 手动启动一次运行，并提供输入 |
-| `retry_pipeline_run`      | `runStart`           | 重试运行 |
-| `cancel_pipeline_run`     | `controlPlaneWrite`  | 取消运行 |
-| `delete_pipeline_run`     | `controlPlaneDelete` | 删除已完成的运行 |
-
-人自己保存或布防时需通过的每条规则都原样适用：谁可以对哪些步骤布防触发器、shell 步骤仅限管理员、内置流水线。由流水线启动的运行，绝不能保存、启用、布防、启动或重试该流水线本身，也不能保存、启用、布防、启动或重试启动了它的那条流水线（`self_modifying_automation`）。其中有运行处于排队或进行中时删除流水线，对人同样会被拒绝。
-
-### 定时计划
-
-| 工具                     | 请求身份             | 说明 |
-| ----------------- | -------------------- | ----------- |
-| `list_schedules`  | （只读）             | 此人可见的工作区定时计划 |
-| `save_schedule`   | `automationChange`   | 以此人的身份创建一个定时计划，在某个对话中唤醒一个智能体。它附带智能体所创建定时计划的全部限制：运行次数上限或过期时间（至多 30 天），以及默认成本上限 |
-| `pause_schedule`  | `controlPlaneWrite`  | 暂停定时计划 |
-| `delete_schedule` | `controlPlaneDelete` | 删除定时计划 |
-
-智能体无法恢复定时计划、编辑定时计划或提高其限制；这些操作仍由此人在[定时计划页面](/zh-CN/手册/操作指南/定时与唤醒/)完成。`wake_me` 仍是智能体用于自身对话的工具。
-
-### 将此人引导至页面
-
-| 工具           | 说明                                                                                                                         |
-| ------------- | ----------- |
-| `show_in_app` | 将应用中的页面（空间、对话、工单、流水线运行、设置页面）解析为智能体放入回复中的链接。不带页面参数调用时，列出各页面，并标出那些只能由人操作的页面 |
-
-点击 `show_in_app` 生成的链接时，会在应用内打开。应用只打开与此页面列表相符的链接；消息中任何其他应用内路径都会被忽略。连接账户、成员与角色、权限规则、提供方密钥、MCP 服务器和沙盒都没有智能体工具：智能体改为链接到相应页面。
-
-## 审查工具
-
-| 工具           | 说明                                                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `start_ai_review`          | 为某个 PR 启动 AI 审查：计算审查区域，把专家审查者扇出到 PR 空间，撰写走查并定稿                              |
-| `add_review_node`          | 向审查空间添加一条结构化的审查发现项（文件、行号、P0–P3 优先级）                                             |
-| `confirm_review_node`      | 确认同行的发现项；作者不能自我确认                                                                           |
-| `resolve_review_node`      | 在真正做出修改后把一条发现项标记为已修复；向审查空间发布一条轨迹                                               |
-| `dismiss_review_node`      | 驳回一条不适用的发现项；记录一条抑制事实，使审查者不再反复标记它                                               |
-| `request_peer_review`      | 请另一个审查智能体对某条发现项再看一眼                                                                        |
-| `dispatch_reviewers`       | 把匹配的审查智能体并发派发到某个审查空间                                                                      |
-| `submit_reviewer_verdict`  | 提交每名审查者的 ship/hold/block 判定，并附上置信度和说明                                                      |
-| `finalize_review`          | 计算逐节点共识与整个 PR 的判定，并关闭这次审查                                                                |
-| `set_cohort_summary`       | 设置某个审查队列的通俗语言摘要                                                                                |
-| `add_review_diagram`       | 把经过图校验的结构化图（`sequence`、`entityRelation`、`stateMachine`）附加到某个队列                          |
-| `publish_review_to_github` | 把定稿的审查发布到 GitHub，形式为行内评论加一个摘要正文                                                         |
-
-## 记忆工具
-
-| 工具           | 说明                                                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `search_memory`         | 搜索事实和策略（关键词、语义或混合——混合是默认值）                                                        |
-| `propose_fact`          | 在某个域中存一条简短的 markdown 事实                                                                     |
-| `supersede_fact`        | 把一条事实标记为被另一条取代                                                                             |
-| `propose_policy`        | 在某个域中存一条规范性规则（需要对该域有写权限）                                                          |
-| `supersede_policy`      | 停用一条策略——把它标为不活跃，同时保留以供审计                                                             |
-| `list_policies`         | 列出活跃的策略，可按域筛选                                                                                |
-| `list_memory_domains`   | 列出工作区的记忆域及其事实和策略数量                                                                       |
-| `record_observation`    | 把一条原始观察记录写入智能体的工作记忆                                                                     |
-| `get_my_notes`          | 读取调用方智能体的工作记忆便签                                                                             |
-| `update_my_notes`       | 更新调用方智能体的工作记忆便签                                                                             |
-| `remember`              | 为本次会话向智能体的热工作记忆添加一条便签（受 TTL 和条数限制）                                             |
-| `consolidate_memory`    | 运行一次整合（“睡眠”）过程：清除过期的热记忆项，把持久项归并为长期事实                                       |
-| `harmonize_memory`      | 运行智能体之间的信念调和（SHMR）并标记矛盾                                                                 |
-| `list_memory_conflicts` | 列出检测到的矛盾以及每条矛盾的解决方式                                                                     |
-
-## 治理工具
-
-| 工具           | 说明                                                                                                                         |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `create_goal`                | 创建一条组织目标（公司、团队、智能体或任务层级）                                                       |
-| `list_goals`                 | 列出目标的层级、状态和汇总进度                                                                        |
-| `update_goal_progress`       | 设置某个目标的进度                                                                                    |
-| `create_approval`            | 为某个受治理的操作发起一项董事会审批（计划退出、合并、发布、招聘、自定义），以调用它的智能体的名义。仅限智能体运行           |
-| `list_approvals`             | 列出审批，可按状态筛选                                                                                |
-| `decide_approval`            | 记录调用它的智能体的决定：批准、驳回、要求修改或重新提交。仅限智能体运行                                              |
-| `comment_approval`           | 以调用它的智能体的身份，对某项董事会审批发表评论。仅限智能体运行                                                          |
-| `exit_plan_mode`             | 发起（并在获批后消费）一项 `plan_exit` 审批，把对话切出计划模式                                        |
-| `agent_heartbeat`            | 上报存活状态（alive、idle、stuck）；静默下来会把运行时健康翻转为 recently-lost，然后是 offline          |
-| `list_runtime_health`        | 列出每名智能体的运行时健康                                                                             |
-| `list_agent_presence`        | 列出每名智能体的在线状态（健康、生命周期、运行中和排队中的数量、容量）                                   |
-| `get_org_chart`              | 读取汇报树，CEO 位于根节点，按 `reports_to` 嵌套                                                       |
-| `create_work_product`        | 创建一个挂在工单上的持久交付物                                                                         |
-| `save_work_product_revision` | 保存一个新版本；传入 `base_revision_id` 以在并发编辑时被拒绝                                            |
-| `list_work_products`         | 列出工作产物，可筛选到单张工单                                                                         |
-| `get_work_product`           | 读取一个工作产物及其版本历史                                                                           |
-
-## 代码图工具
-
-仅当服务器具有代码图索引时才会注册。索引覆盖随附的语法集合（Dart、JS/TS、PHP、Python、Rust、Zig、C/C++、Go、Java、Ruby、C#、Swift、Kotlin、R、Assembly、MATLAB、Ada）；其他任何语言中的符号都不在其中。
-
-| 工具           | 说明                                                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `search_code`  | 按名称、签名和文档注释搜索已索引的符号（BM25 + 语义混合）                     |
-| `code_symbol`  | 按精确名称查找符号；返回 `file:line` 和签名                                    |
-| `code_callers` | 列出调用某符号或依赖某符号的符号（入边）                                       |
-| `code_callees` | 列出某符号所调用或所依赖的符号（出边）                                         |
-| `code_impact`  | 计算某个符号在给定深度内的传递影响半径                                         |
-
-## 工单工具
-
-| 工具           | 说明                                                                                                                         |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `create_ticket`           | 在配置的提供方上创建一张工单                                                                                                    |
-| `get_ticket`              | 按 id 获取一张工单                                                                                                            |
-| `list_tickets`            | 列出工单，可按状态或负责人筛选                                                                                                  |
-| `update_ticket`           | 更新状态、标题、描述、优先级或标签（状态接受 `in_progress` / `completed` 等别名）                                              |
-| `assign_ticket`           | 把工单分配给一个智能体和/或团队                                                                                                 |
-| `reassign_ticket`         | 把工单改派给另一个智能体                                                                                                        |
-| `add_ticket_collaborator` | 邀请一个智能体协作处理工单（被加入其空间）                                                                                       |
-| `comment_on_ticket`       | 对工单发表评论                                                                                                                  |
-| `close_ticket`            | 关闭工单（标记为已完成），可附带输出                                                                                             |
-| `fail_ticket`             | 用一条错误消息把工单标记为失败                                                                                                   |
-| `delegate_ticket`         | 把工单委派给一个智能体，并创建一张可跟踪的工单                                                                                    |
-| `ticket_pr_link`          | 按 PR 节点 id 关联或取消关联一张工单与一个 pull request（`action`：`link` \| `unlink`）                                          |
-| `ticket_relation`         | 添加或移除两张工单之间的关系——`blocked_by`、`blocking`、`related_to`、`duplicate_of`、`duplicated_by`、`sub_issue_of`、`parent_of`（`action`：`add` \| `remove`） |
-| `list_ticket_relations`   | 列出某张工单的父工单、子问题和依赖链接                                                                                            |
-
-## 团队与流水线工具
-
-| 工具           | 说明                                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `record_team_activity` | 记录一条团队负责人针对某张工单的活动条目                                                                                     |
-| `preview_trigger`      | 试运行一个假想事件会启动哪些流水线运行，不提交任何东西                                                                        |
-| `submit_output`        | 为调用方当前这次流水线运行提交结构化输出载荷；会按该运行声明的输出 schema 校验                                                 |
-
-## 编排工具
-
-| 工具           | 说明                                                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `propose_orchestration` | 发出一个结构化的多智能体编排计划，以取得一次性前置批准；会校验并返回任何违规                                    |
-
-## 新闻流工具
-
-| 工具           | 说明                                                                                                                         |
-| ------------------- | ------------------------------------------------------------ |
-| `list_feeds`        | 列出已注册的 RSS/Atom 订阅源                                 |
-| `list_articles`     | 列出文章，可按订阅源、未读或已保存筛选                        |
-| `get_article`       | 获取一篇文章                                                 |
-| `set_article_read`  | 把文章标记为已读或未读                                       |
-| `set_article_saved` | 保存或取消保存文章                                           |
-| `refresh_feeds`     | 立即重新抓取所有已启用的订阅源                                |
-
-## 环境工具
-
-这些工具作用于运行自身所在空间的环境；空间与智能体均来自该运行，仅凭 MCP 令牌无法调用它们。在宿主机上运行命令的工具会声明 `hostExecution`，默认会询问，在只读模式下则直接拒绝。参见环境定义参考中的[智能体](/zh-CN/手册/参考/环境/#智能体)。
-
-| 工具           | 说明                                                                                                                         |
-| ------------------------ | ----------- |
-| `environment_status`     | 环境的状态、组件、端点和端口 |
-| `environment_logs`       | 进程或服务的最后几行，并以不受信任数据的形式围栏标示 |
-| `environment_up`         | 启动环境；若环境已在运行则直接复用。在所有组件就绪或某个组件失败后返回 |
-| `environment_down`       | 停止环境 |
-| `environment_restart`    | 重启一个进程或服务 |
-| `environment_reset`      | 将环境的数据恢复到基线 |
-| `environment_destroy`    | 销毁环境及其中的所有内容 |
-| `environment_exec`       | 在某个服务内运行一条命令 |
-| `environment_run_task`   | 运行定义中的某个具名任务（如 `test` 或 `lint`），并等待其完成 |
-| `environment_launch_app` | 在服务器屏幕上构建并打开空间的桌面应用 |
-| `environment_stop_app`   | 关闭空间的桌面应用 |
-| `app_use`                | 直接在宿主机上操控空间中启动的桌面应用窗口。同时声明 `fileWriteOutsideWorktree` 和 `fileDelete` |
-
-## 隔离舱（机台）工具
-
-在一次运行内部驱动一次性机器——一个被隔离的浏览器或 Linux 桌面、一个 Android 模拟器，或一个 iOS 模拟器。某台机器能否启动，由这些工具在每次调用时作答。同一对话中的重复调用会复用同一台机器；截图以图片内容返回，每个结果限一张图，而抽取出的页面/界面内容会被围栏标记为不受信任的数据。四个 use 工具加上 `rig_close` 都会声明 `enclosureControl` [操作类别](/zh-CN/手册/概念/护栏/)（这些 use 工具还声明 `networkEgress` 和 `processSpawn`；`mobile_use` 和 `ios_use` 另外声明 `packageInstall`），因此只读模式会拒绝它们。`rig_list` 不声明任何类别——它只读取工作区状态。每种形态完整的动词表见[机台参考](/zh-CN/手册/参考/机台/#动作动词)。
-
-| 工具           | 说明                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `computer_use` | 在隔离的 VM 中驱动 Linux 桌面：移动、点击、拖拽、滚动、输入、调整大小、剪贴板、截图                                              |
-| `browser_use`  | 驱动无头 Chromium、Firefox 或 WebKit（`engine`）：导航、点击、填写、抽取（a11y/DOM/console）、剪贴板、截图                       |
-| `mobile_use`   | 通过 ADB 驱动 Android：检查/输入、截图、安装/启动/停止/重置/卸载应用、深链接以及 argv 形式的设备命令                              |
-| `ios_use`      | 通过 WebDriverAgent/CoreSimulator 驱动 iOS 模拟器：检查/输入、截图、安装/启动/停止/卸载应用、深链接以及 argv 形式的模拟器进程        |
-| `rig_list`     | 列出本次运行所在空间的机台，含形态、阶段、剩余时间、内存、显示尺寸、控制器和端口 |
-| `rig_open`     | 在运行所在空间中打开浏览器、Linux 桌面或 Linux 终端，或复用该处已有的一个 |
-| `rig_open_device` | 打开 Android 模拟器或 iOS 模拟器（同时声明 `hostExecution`） |
-| `rig_park`     | 挂起正在运行的机器 |
-| `rig_resume`   | 唤醒已挂起的机器 |
-| `rig_exec`     | 在智能体打开的 Linux 机器中运行参数列表形式的命令 |
-| `rig_files`    | 将运行工作目录中的文件推送到机器中，或从中拉取一个文件 |
-| `rig_ports`    | 列出、添加和移除机器的转发端口，并设置开发域名 |
-| `rig_record`   | 录制一段简短的屏幕帧序列 |
-| `rig_close`    | 销毁一台机台并丢弃它拥有的机器状态                                                                                              |
-
-管理类工具见[机台参考](/zh-CN/手册/参考/机台/#管理工具)。智能体的打开操作绝不会驱逐其他机器：内存预算已满时会被拒绝，并被告知其空间中哪些空闲机器可以关闭。
-
-仅智能体运行能调用这些工具，其他任何调用方都会被拒绝。一次运行只能触达为其租用的空间中的机台：`space_id` 来自运行的授权，而不来自调用本身；属于其他空间或不属于任何空间的机台，其回应与不存在的机台完全相同。
-
-## 按模式进行的工具门控
-
-每种对话模式都有一份允许列表。同一张表同时服务于 MCP 端点和内置运行框架，被拦截的调用会返回原因。
-
-| 模式          | 工具面                                                                                                                                                                                                                              |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chat`        | 所有已注册的工具；没有允许列表                                                                                                                                                                                                      |
-| `plan`        | 一份精心筛选的允许列表。不允许工作树写入，也不允许 `create` / `assign` / `delegate` 这几个工单动词，但允许记忆、工件、待办、`submit_plan`、`exit_plan_mode`，以及针对被派发工单的工单完成动词                                          |
-| `review`      | 一份精心筛选的允许列表：审查参与、沟通、只读的上下文获取器，以及完整的工单动词集，包括 `create_ticket` 和 `assign_ticket`                                                                                                            |
-| `orchestrate` | 一份精心筛选的允许列表：调研和读取类工具，加上 `propose_orchestration`、`create_playbook` 和 `run_playbook`。招聘、任务分解和工单完成会在批准之后确定性地发生，绝不会在运行中途进行                                                     |
-
-无论允许列表如何，在每种模式下都允许：
-
-| 集合          | 工具                                                                                                                                                                                                                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 记忆、工件与文档 | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
-| 代码图        | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`                                                                                                                                                                                       |
-| 运行机制      | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake` |
-
-计划模式和审查模式同样允许 `environment_status` 和 `environment_logs`。`repl` 不会扩大任何权限：脚本发出的每次调用，都会以其自身名称对照同一份允许列表进行检查。
-
-## 受审批约束的工具
-
-工具可以声明 `requiresApproval`：运行前会先询问此人。
-
-声明了它的已注册工具：`create_ticket`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`close_ticket`、`ticket_relation`、`create_goal`、`update_goal_progress`、`create_approval`、`decide_approval`、`comment_approval`、`create_work_product`、`save_work_product_revision`、`install_skill`、`update_skill`。
-
-另外，统一的操作护栏会对任何声明了非空 `ActionClass` 集合的工具进行门控。在没有连接任何审批者时，`prompt` 决定会被拒绝。参见[护栏](/zh-CN/手册/概念/护栏/)。
-
-## 背后没有对应工具的能力
-
-这些能力没有对应的工具，因此你在别处可能见过的某个名称，会返回 "unknown tool"：
-
-| 能力                                       | 它改为存在于何处                                                                                                |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 招聘、解雇或编辑智能体                       | 智能体界面。没有 `hire_agent` / `fire_agent` / `update_agent` 工具                                              |
-| 创建工作区 | 仅限应用，且仅限服务器所有者 |
-| 项目（创建 / 列出 / 更新 / 归入）             | 工单界面。项目是操作员的功能面——参见[项目](/zh-CN/手册/操作指南/项目/)                                            |
-| 逐智能体诊断                                | 无。没有 `doctor`——参见[诊断智能体](/zh-CN/手册/操作指南/诊断智能体/)                                              |
-| 日历与会议 | 仅限应用。智能体无法读取你的日历、会议、转写稿、待办事项或决议；摘要来自内置的 [`meeting_summary` 流水线](/zh-CN/手册/概念/会议/) |
+`cc_server` 在端口 `9030` 上提供一个 MCP（JSON-RPC 2.0，`2024-11-05`）注册表，地址为 `POST /mcp` 和 `GET /sse`（在包含代码图谱和代码模式运行器的完整服务器上共 **184 个工具**）。外部 MCP 服务器仅以各自的层（`mcp__<name>__<tool>`）出现在智能体运行中（绝不会出现在外部 MCP 令牌或已配对设备中）。
+
+所有限定于工作区的工具都要求提供 **`workspace_id`**（全局例外：`list_workspaces` 和资讯流工具；`search_tool_bm25` 与 `list_my_tools` 可选）。
+
+## 直接调用、仅脚本与首次使用的工具
+
+当代码模式（`repl`）可用时：
+- **直接调用（始终发送）：** `send_message`、`todo_write`、`search_memory`、`ask_user`、`repl`，以及内置的 `read`、`write`、`edit`、`search`、`find`、`bash`、`read_output`、`task`，还有当前模式的动词（`add_review_node`、`confirm_review_node`、`dismiss_review_node`、`resolve_review_node`、`submit_plan`、`exit_plan_mode`、`propose_orchestration`）。
+- **不可从脚本调用（首次使用时加载）：** `arm_pipeline_trigger`、`ask_agent`、`assign_ticket`、`comment_approval`、`comment_on_ticket`、`consult_agent`、`create_approval`、`create_skill`、`decide_approval`、`delegate_task`、`delegate_ticket`、`delete_pipeline`、`delete_pipeline_run`、`delete_pipeline_trigger`、`delete_schedule`、`delete_space`、`dispatch_reviewers`、`enable_pipeline`、`exit_plan_mode`、`install_skill`、`list_my_tools`、`message_agent_in_space`、`pin_skill`、`propose_orchestration`、`propose_policy`、`reassign_ticket`、`repl`、`request_peer_review`、`resume_run`、`retry_pipeline_run`、`run_playbook`、`save_pipeline`、`save_pipeline_trigger`、`save_schedule`、`search_tool_bm25`、`send_message`、`send_to_agent`、`share_space`、`start_ai_review`、`start_pipeline`、`submit_output`、`submit_plan`、`supersede_policy`、`update_skill`，以及带有 `assignee` 的 `create_ticket`，还有内置的 `eval`、`task`、`checkpoint`、`rewind`、`compact`、`search_tools` 和 `vibe_*`。
+- **仅脚本：** 其他所有工具（包括已连接的 MCP 服务器）。如果脚本无法运行，这些工具则改为首次使用时加载。
+
+## MCP 工具目录
+
+### 发现、代码模式与工作区
+
+| 工具 | 用途 |
+| --- | --- |
+| `search_tool_bm25` / `list_my_tools` | 按关键词搜索或列出当前模式下可调用的工具 |
+| `repl` | 运行调用 `tools.<id>(args)` 的 JavaScript（`code`、`description`、`timeout_ms?`、`max_output_tokens?`） |
+| `list_workspaces` | 列出工作区（全局；无 `workspace_id`） |
+| `list_agents` | 列出工作区中已注册的智能体 |
+| `list_repos` | 列出已注册的仓库（为智能体调用方返回工作树路径） |
+| `render_media` | 渲染图片、最多 4 帧视频或动画帧，或最多 4 页 PDF |
+
+### 同伴消息、委派、唤醒与目标
+
+*（深度上限为 3、循环检查、每对智能体每分钟 10 次的速率限制，以及自主性与预算上限。）*
+
+| 工具 | 用途 |
+| --- | --- |
+| `send_to_agent` | 单向消息（`woken` / `queued_behind_run` / `refused`） |
+| `ask_agent` | 向同伴提问（`mode: wait` 默认 600 秒，最长 1,800 秒，或 `background`） |
+| `delegate_task` | 创建一张可跟踪的子工单，并分配给另一个智能体 |
+| `consult_agent` | 按技能匹配最合适的专家并派发简报 |
+| `agent_activity` | 读取另一个智能体的状态、工具和消息，且不唤醒它 |
+| `wake_me` | 安排唤醒（`in:20m`、`at:<ISO>`、`every:30m`、`cron:…`、`next`、`on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`） |
+| `list_wakes` / `cancel_wake` | 列出或取消本智能体的定时、监视和待处理唤醒 |
+| `goal_status` / `complete_goal` | 读取当前目标状态，或提交完成声明以供验证 |
+
+### 技能、计划、产物与文档
+
+| 工具 | 用途 |
+| --- | --- |
+| `list_skills` / `create_skill` | 列出工作区技能，或从 Markdown 创建技能 |
+| `install_skill` / `update_skill` | 以固定的引用安装或更新 GitHub 技能（需通过扫描门禁） |
+| `list_skill_updates` / `verify_skills` / `pin_skill` | 检查更新、校验哈希，或将本地技能固定到 `skills-lock.json` 中 |
+| `submit_plan` | 计划模式的交付物（Plan Studio 中的 `PlanDocument`） |
+| `create_playbook` / `run_playbook` | 保存或实例化带参数的 `{{param}}` 计划模板 |
+| `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | 发布、修订或读取富内容块产物 |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | 访问与智能体共享的工作区文档和画布（`edit_document` 需要 `base_revision_id`） |
+
+### 拉取请求、堆叠与消息
+
+| 工具 | 用途 |
+| --- | --- |
+| `open_pull_request` / `update_pull_request` / `comment_on_pull_request` | 以请求用户的身份打开或编辑 PR；以机器人身份评论 |
+| `stack_status` / `stack_cut` / `stack_checkout` / `stack_publish` | 管理并发布堆叠分支 |
+| `list_spaces` / `get_messages` / `send_message` | 读取或在可访问的空间中发布消息 |
+| `get_space_notes` / `update_space_notes` | 读取或替换空间的共享交接文档 |
+| `todo_read` / `todo_write` | 读取或替换对话清单 |
+| `ask_user` | 向操作者提出结构化卡片问题并等待回答 |
+| `list_space_folders` / `organize_space_folders` | 整理请求用户的私有文件夹、排序、置顶和顺序 |
+
+### Control Center 工具（`ControlPlaneTool`）
+
+以请求成员的身份行事（对无主运行会被拒绝）。删除和自动化变更每次都会询问（`controlPlaneDelete` / `automationChange`）。
+
+- **空间与对话：** `get_space` *（读取）*、`create_space`、`update_space`、`share_space`、`delete_space` *（每次都会询问）*、`create_conversation`、`update_conversation`。
+- **运行：** `list_runs` *（读取）*、`stop_run`、`pause_run` *（仅内置）*、`resume_run`、`message_agent_in_space`。
+- **流水线：** `list_pipelines`、`get_pipeline`、`validate_pipeline` *（读取）*；`save_pipeline`、`enable_pipeline`、`save_pipeline_trigger`、`arm_pipeline_trigger` *（每次都会询问）*；`disable_pipeline`、`disarm_pipeline_trigger`、`cancel_pipeline_run`；`delete_pipeline`、`delete_pipeline_trigger`、`delete_pipeline_run` *（每次都会询问）*；`list_pipeline_runs`、`get_pipeline_run` *（读取）*；`start_pipeline`、`retry_pipeline_run`。
+- **定时：** `list_schedules` *（读取）*、`save_schedule` *（每次都会询问）*、`pause_schedule`、`delete_schedule` *（每次都会询问）*。
+- **导航：** `show_in_app`（将实体或设置页面解析为应用内链接）。
+
+### 审查、记忆、治理与代码图谱
+
+- **审查：** `start_ai_review`、`add_review_node`、`confirm_review_node`、`resolve_review_node`、`dismiss_review_node`、`request_peer_review`、`dispatch_reviewers`、`submit_reviewer_verdict`、`finalize_review`、`set_cohort_summary`、`add_review_diagram`、`publish_review_to_github`。
+- **记忆：** `search_memory`、`propose_fact`、`supersede_fact`、`propose_policy`、`supersede_policy`、`list_policies`、`list_memory_domains`、`record_observation`、`get_my_notes`、`update_my_notes`、`remember`、`consolidate_memory`、`harmonize_memory`、`list_memory_conflicts`。
+- **治理：** `create_goal`、`list_goals`、`update_goal_progress`、`create_approval`、`list_approvals`、`decide_approval`、`comment_approval`、`exit_plan_mode`、`agent_heartbeat`、`list_runtime_health`、`list_agent_presence`、`get_org_chart`、`create_work_product`、`save_work_product_revision`、`list_work_products`、`get_work_product`。
+- **代码图谱（20 种语言）：** `search_code`、`code_symbol`、`code_callers`、`code_callees`、`code_impact`。
+
+### 工单、流水线、编排、资讯流、环境与机台
+
+- **工单：** `create_ticket`、`get_ticket`、`list_tickets`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`add_ticket_collaborator`、`comment_on_ticket`、`close_ticket`、`fail_ticket`、`delegate_ticket`、`ticket_pr_link`、`ticket_relation`、`list_ticket_relations`。
+- **团队与流水线：** `record_team_activity`、`preview_trigger`、`submit_output`。
+- **编排：** `propose_orchestration`。
+- **资讯流（全局）：** `list_feeds`、`list_articles`、`get_article`、`set_article_read`、`set_article_saved`、`refresh_feeds`。
+- **环境（仅智能体运行）：** `environment_status`、`environment_logs`、`environment_up`、`environment_down`、`environment_restart`、`environment_reset`、`environment_destroy`、`environment_exec`、`environment_run_task`、`environment_launch_app`、`environment_stop_app`、`app_use`。
+- **机台（仅智能体运行）：** `computer_use`、`browser_use`、`mobile_use`、`ios_use`、`rig_list`、`rig_open`、`rig_open_device`、`rig_park`、`rig_resume`、`rig_exec`、`rig_files`、`rig_ports`、`rig_record`、`rig_close`。
+
+### 模式门控与审批
+
+- **`chat`：** 全部工具。**`plan`：** 只读，加上记忆、产物、文档、代码图谱、唤醒、`submit_plan`、`exit_plan_mode`、`environment_status`、`environment_logs`。**`review`：** 审查、通信、读取以及完整的工单动词，加上 `environment_status`、`environment_logs`。**`orchestrate`：** 读取与调研，加上 `propose_orchestration`、`create_playbook`、`run_playbook`。
+- **明确需要 `requiresApproval` 的工具：** `create_ticket`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`close_ticket`、`ticket_relation`、`create_goal`、`update_goal_progress`、`create_approval`、`decide_approval`、`comment_approval`、`create_work_product`、`save_work_product_revision`、`install_skill`、`update_skill`。
+- **没有对应工具的操作：** 雇用、编辑或解雇智能体，创建工作区，管理项目，诊断（`doctor`），以及读取日历、会议和转写稿。
+
+## 内置智能体工具（仅限 harness）
+
+不通过外部 MCP 暴露。
+
+| 工具 | 层级 | 主要参数 | `repl` |
+| --- | --- | --- | --- |
+| `read` / `write` / `edit` | `read` / `write` | `path`、`offset/limit/sel`、`content`、`old_text/new_text/replace_all/edits[]` | 直接 |
+| `apply_patch` | `write` | `edits[]`（`path`、`file_hash`、`start_line`、`end_line`、`replacement`） | 仅脚本 |
+| `search` / `find` / `search_files` | `read` | 正则 `pattern`/`glob`/`path`，模糊 `query` | 直接（`search_files`：仅脚本） |
+| `bash` | `exec` | `command`、`timeout`、`cwd`、`run_in_background`、`timeout_seconds`（600/3,600）、`notify` | 直接（脚本中不可后台运行） |
+| `bash_output` / `bash_kill` | `exec` | `handle`（最多 4 个并发后台命令） | 仅脚本 |
+| `read_output` | `read` | `handle`、`offset`、`limit` | 直接 |
+| `web_fetch` / `web_search` | `exec` | `url` / `query`（遵循网络策略） | 仅脚本 |
+| `task` | `read` | `description`、`label`、`subagent_type`、`model`、`effort` | 直接 |
+| `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus`（≤1,000 个字符） | 首次使用 |
+| `search_tools` | `read` | `query`、`limit`（加载匹配的架构） | 直接（若存在延迟加载的工具） |
+| `lsp` | `read` | `action`（`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`）、`file`、`line`、`symbol`、`query` | 仅脚本 |
+| `lsp_rename` | `write` | `file`、`line`、`symbol`、`new_name` | 仅脚本 |
+| `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`、`rewrite`、`path`、`language`、`max_results`、`edit_id`、`action`（`accept`\|`discard`） | 仅脚本 |
+| `debug` | `exec` | `op`（`adapters`、`status`、`breakpoints`、`launch`、`attach`、`continue`、`pause`、`step_over/in/out`、`threads`、`stack`、`scopes`、`variables`、`evaluate`、`output`、`terminate`）；适配器：`dart`、`debugpy`、`lldb`、`delve` | 仅脚本 |
+| `eval` | `exec` | `code`、`description`、`language`（`python`\|`javascript`）、`reset`（每个单元格最多 4 张图片） | 首次使用 |
+| `vibe_*` | `read` | `vibe_spawn`、`vibe_send`、`vibe_wait`、`vibe_kill`、`vibe_list`（`tier`：`fast`\|`good`） | 直接（vibe 模式） |
+
+### 代码模式（`repl`）限制
+
+| 限制 | 默认值 | 范围 |
+| --- | --- | --- |
+| 挂钟时间（不含人工等待） | `5 min` | `1 s – 25 min` |
+| CPU 时间 | `30 s` | `1 s – 2 min` |
+| 内存 | `256 MiB` | `16 MiB – 1 GiB` |
+| 每个脚本的工具调用次数 | `500` | `1 – 5,000` |
+| 并发只读调用数 | `8` | `1 – 32` |
+| 输出预算 | `10,000 tokens` | `100 – 50,000` |
+
+固定上限：源代码 `256 KiB`；每次调用参数的 `1 MiB` / `16,384` 个值；命令字符串 `16 KiB`；结果 `4 MiB`；存储值 `256 KiB`；`store` 总计 `1 MiB`；图片 `4` 张；每个脚本 `10` 个审批和 `10` 个问题；每个脚本 `200` 次查找（`2s` CPU）。
 
 ## 另请参阅
 
-- [将 Control Center 用作 MCP 服务器](/zh-CN/手册/操作指南/mcp-服务器/)
-- [内置智能体工具](/zh-CN/手册/参考/智能体工具/)
-- [模式](/zh-CN/手册/概念/模式/)
-- [护栏](/zh-CN/手册/概念/护栏/)
+- [连接 MCP 客户端与服务器](/zh-CN/手册/操作指南/mcp-服务器/)
+- [工具上下文与代码模式](/zh-CN/手册/概念/代码模式/)
+- [环境与机台参考](/zh-CN/手册/参考/环境/)

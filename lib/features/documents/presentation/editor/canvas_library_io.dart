@@ -13,8 +13,7 @@ bool get canvasLibraryLoaded => true;
 Future<void> loadCanvasLibrary() => Future<void>.value();
 
 /// The Canvas editor constructor.
-DocumentCanvasEditorBuilder get canvasEditorBuilder =>
-    DocumentCanvasEditor.new;
+DocumentCanvasEditorBuilder get canvasEditorBuilder => DocumentCanvasEditor.new;
 
 /// The revision preview constructor.
 CanvasRevisionPreviewBuilder get canvasRevisionPreviewBuilder =>

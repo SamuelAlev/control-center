@@ -1,116 +1,94 @@
 ---
-title: Använd ytor
-description: Skapa ytor, ange ett samtals läge, hantera deltagare och autonomi, öppna samtal och trådar och organisera ytor i mappar.
+title: Ytor och konversationer
+description: Skapa rum för personer och agenter, chatta, styr pågående agenter, @-nämn teammedlemmar och förgrena konversationer.
 slug: sv-SE/handbok/how-to-guider/ytor
-sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
+sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ---
 
-En **yta** är meddelandeytan i Control Center: ett rum inom en arbetsyta med en eller flera deltagare (du och/eller agenter), som äger en copy-on-write-worktree per repo den skapades för.
+En **yta** är ett rum där du, dina teammedlemmar och AI-agenter arbetar tillsammans kring ett ämne. Om du kopplar repositorier får ytan en egen isolerad kopia av varje repo (utcheckad under `repos/<name>/`) så att agenterna aldrig rör dina lokala filer. Lämna repositorierna omarkerade för icke-kodarbete som specifikationer, research eller planering.
 
 ## Skapa en yta
 
-1. Gå till **Ytor**
-2. Klicka på **+**-knappen bredvid rubriken Ytor
-3. Ge den ett **namn**
-4. Lägg eventuellt till agenter från arbetsytan
-5. Om arbetsytan har några repon väljer du vilka den här ytan etablerar
-   worktrees för. Alla är valda från början; avmarkerar du varje repo skapas en
-   yta där inget är utcheckat
-6. Välj eventuellt en **Mapp**
-7. Klicka på **Skapa**
+1. Klicka på **+** bredvid **Ytor** i sidofältet.
+2. Namnge ytan och lägg eventuellt till agenter och välj en **Mapp**.
+3. Under **Arkiv att ta med** behåller du de repositorier som ämnet behöver (alla är markerade som standard; avmarkera alla för ett allmänt rum).
+4. Klicka på **Skapa**.
 
-Repona du väljer avgör också vem som kan öppna ytan. Bara medlemmar som har läsbehörighet för alla dem, och vars egen inloggning hos forge kan läsa alla dem, ser ytan och allt i den: meddelanden, sökresultat, körloggar, uppgifter, aktivitet och aviseringar. En yta utan några repon är öppen för varje medlem. Om hela arbetsytan ska kunna läsa ett samtal avmarkerar du varje repo, eller behåller bara repon som alla kan läsa. Se [Ytor följer sina repon](/sv-SE/handbok/koncept/auktorisering/#ytor-följer-sina-repon).
+Medan ytan konfigurerar sina repo-kopior köas meddelanden du skickar i ordning och skickas när de är klara. Använd **Visa loggar** för att granska **Konfigurationsloggar** eller **Försök igen** om konfigureringen misslyckas.
 
-Endast en agent svarar på ett meddelande, så en yta utan agent startar ingenting: kompositören säger det och behåller ditt meddelande tills du @-nämner en agent, vilket lägger till den på ytan och skickar meddelandet.
-
-Varje repo checkas ut under `repos/<name>/` i ytan. Skills som ett repo levererar nås från kompositören som `/skill:<repo>:<name>`. Se [Reposcopade skills](/sv-SE/handbok/koncept/agentmodell/#reposcopade-skills).
-
-### Medan ytan konfigureras
-
-En ny yta checkar ut sina repon innan agenter kan arbeta i den. Meddelanden du skickar under tiden väntar och skickas när den är klar. **Visa loggar** öppnar ytans **Konfigurationsloggar** medan konfigureringen körs eller efter att den misslyckats; **Försök igen** startar en misslyckad eller stoppad konfigurering på nytt.
-
-En yta som startas från ett ärende arbetar på en gren som namnges av arbetsytans **Mall för grenamn**, som en admin anger under **Inställningar → Arbetsyta → Allmänt** (standard `{type}/{ticket-key}-{slug}`).
-
-## Ange ett samtals läge
-
-Ett nytt samtal startar i läget **Agent**. Ändra det via lägesmenyn längst till vänster i kompositörens verktygsfält, eller tryck på Shift+Tab för att växla mellan plan- och agentläge.
-
-Läget lagras på samtalet, så samma agent kan vara i planläge i ett samtal och agentläge i ett annat, i samma yta. Lägesmenyn ändrar bara samtalet i vars composer du är.
-
-:::caution[Håll utkik efter badgen för upprätthållande]
-En badge visas bredvid lägesmenyn när ytans agenter körs på en adapter som inte kan upprätthålla läget du valde. Bara den inbyggda harnessen i Control Center filtrerar verktygsytan och grindar varje anrop.
+:::note[Vem som kan se en yta]
+Endast medlemmar som kan läsa alla repositorier kopplade till en yta kan öppna den. En yta utan repositorier är öppen för hela arbetsytan. Se [Behörigheter, roller och SSO](/sv-SE/handbok/koncept/auktorisering/#kod-följer-forge-tjänsten).
 :::
 
-Se [Lägen](/sv-SE/handbok/koncept/lagen/) för hela modellen.
+## Chatta och styr agenter
 
-## Hantera deltagare och autonomi per agent
+Skriv i skrivfältet och tryck på Enter.
 
-Klicka på personikonen i ytans rubrik för att öppna **Hantera deltagare**. För varje agent som redan finns i ytan kan du ta bort den, eller ange dess **Autonomi** för den här ytan: **Standard**, **Bara föreslå**, **Agera med godkännande** eller **Agera fritt**.
+- **Långa utkast och inklistringar:** tryck på `Cmd/Ctrl+Shift+E` (eller expanderingsknappen) för mer plats. Mycket långa inklistringar blir textbilagor; `Cmd/Ctrl+Shift+V` klistrar in direkt.
+- **Diktering:** klicka på mikrofonen eller tryck på `Cmd/Ctrl+Shift+D` (växla, eller **Håll inne för att tala** under **Inställningar → Du → Ljud**).
+- **Snedstreckskommandon:** skriv `/` för `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` och fler. Se [Snedstreckskommandon, genvägar och rutter](/sv-SE/handbok/referens/slash-kommandon/).
+- **Redigera ett skickat meddelande:** håll muspekaren över ett meddelande för att redigera det. Välj **Återställ dit** för att rulla tillbaka meddelanden och filändringar (kan ångras), eller **Skicka som nytt meddelande**.
 
-Autonomivredet gäller per (yta, agent), så en agent du litar på i ett rum kan
-hållas till bara föreslå i ett annat.
+Medan en agent redan kör blir vanlig text ett köat **styrkort** som injiceras vid nästa turgräns. Klicka på **Styr** för att skicka det före andra kort, eller **Stoppa och skicka** (när ingen agent kan ta emot styrning) för att stoppa och skicka direkt. Meddelanden som innehåller en `@mention` eller börjar med `/` styr aldrig; de skickas alltid som vanligt.
 
-## Öppna ett samtal
+För att stoppa alla agenter i konversationen rensar du skrivfältet och klickar på **stoppknappen**. För att stoppa bara en använder du dess aktivitetsflik eller **Observability → Live**. Att stoppa håller kvar väntande styrkort (**Skicka parkerade meddelanden**) och väckningar (klicka på väckningschipet i rubriken eller **Återuppta alla** under **Allmänt → Väckningar**).
 
-En yta är värd för flera samtal samtidigt, vart och ett med sin egen historik, sina egna agentsessioner och sitt eget läge, alla med ytans worktrees gemensamt. Använd ett för att köra parallellt arbete med samma agent och worktree.
+### Godkännanden och frågor
 
-**Nytt samtal** finns i redigerarens meny för ny flik och skapar ett namnlöst samtal. Agenten Content synthesizer namnger det efter det första meddelandet.
+- **Godkännanden:** när en åtgärd kräver behörighet visas ett godkännandekort ovanför skrivfältet: **Godkänn**, **Neka** eller **Godkänn i 8 timmar** (gäller endast denna yta). Körningar du startar väntar 1 timme innan de nekas automatiskt; körningar som servern startar väntar 72 timmar som standard.
+- **Frågor:** agenter ställer frågor med ett numrerat kort. Använd **Fortsätt** (`Cmd/Ctrl+Enter`) för flervalsfrågor eller skrivna svar, eller **Hoppa över** för att låta agenten välja ett standardval.
+- **Artefakter:** publicerade resultat (markdown, tabeller, diagram, kod, JSON) visas som kort. Klicka på **Öppna i flik** eller bläddra bland **Artefakter**, där du också kan återställa tidigare versioner.
 
-Att stänga ett samtals flik arkiverar det, om det inte är ytans sista aktiva samtal eller om en agent fortfarande arbetar i det. Tryck på Cmd+Shift+T (Ctrl+Shift+T på Windows och Linux) för att öppna den flik du just stängde igen, eller välj **Arkiverade samtal** i menyn för ny flik för att få tillbaka ett äldre.
+### Be en agent ändra Control Center
 
-Lässtatus hör till varje samtal, och till dig: när du läser ett samtal lämnas de andra i ytan olästa, och när en annan medlem läser det rensas det inte för dig.
+I en körning du startat kan du be på vanlig svenska: *"gör en privat yta för billing-refaktoriseringen med api-server"*, eller be den att byta namn på eller arkivera ytor, stoppa eller återuppta körningar eller hantera pipelines och scheman. Agenten agerar med dina behörigheter och frågar efter godkännande (att ta bort eller ändra automatiska körningar utan tillsyn kräver alltid godkännande varje gång, utan 8-timmarsalternativet).
 
-## Starta en tråd
+## @-nämn agenter och teammedlemmar
 
-Håll muspekaren över valfritt meddelande och välj **Starta tråd**. Det öppnar
-ett samtal som är förankrat i det meddelandet: förankringen sår den nya
-samtalets agentkontext med en rad, och förälderns historik kopieras **inte**.
+Skriv `@` för att autokomplettera agenter eller teammedlemmar, eller skriv namnet direkt:
 
-När en tråd har svar visar meddelandet den hänger på vem som har talat, antalet svar och när det senaste svaret kom. Klicka på den raden för att öppna trådens flik. Trådar kapslas aldrig, och om ankarmeddelandet tas bort tas tråden bort med det.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Organisera ytor i mappar
+- **Agenter:** nämnda agenter går automatiskt med i ytan och kör parallellt. Utan en `@mention` väljer Control Center den senaste svararen, konversationens ägare eller den första agenten på översta nivån.
+- **Namnmatchning:** skiftlägesokänslig exakt eller prefixmatchning (`@arch` matchar `architect`). Nämningar i skrivfältet slutar vid bindestreck, punkter eller mellanslag, så ge agenter ett ord eller understreck i namnet. En ensam `@alice` utan uppgift startar ingenting.
+- **Teammedlemmar:** varje `@token` som inte matchar en agent meddelar den arbetsytemedlemmen utan att starta en agentkörning.
+- **Nämningar mellan agenter:** när en agents tur avslutas utan fel väcker upp till tre exakta `@mentions` (bindestreck behålls) dessa agenter, med djupgräns 3 och inga cykler (`A → B → A`). För tillförlitliga överlämningar utanför ytan använder agenter `send_to_agent`, `ask_agent` eller `delegate_task`.
 
-Mappar grupperar ytor i sidofältet efter det som passar ditt arbete: ett projekt, en funktion, ett repo, en gren. Högerklicka på en tom del av listan och välj **Ny mapp**, eller dra en yta till en annan. En yta ligger i en mapp i taget, och det gäller likadant för alla som kan se mappen.
+## Konversationer, trådar och lägen
 
-Högerklicka på en mapp (eller använd kontrollen som visas vid hovring) för att:
+En enda yta innehåller flera **konversationer** som delar samma repo-kopior. Använd redigerarens `+`-meny → **Nytt samtal** för att köra parallella ämnen. Att stänga en flik arkiverar den (`Cmd/Ctrl+Shift+T` eller **Arkiverade samtal** återställer den).
 
-- **Fäst mapp** för att hålla den överst i listan.
-- **Byt namn på mapp** eller **Anpassa…** för att ge den en ikon, en emoji eller ett monogram av en till tre bokstäver, samt en färg.
-- **Dela…** för att öppna den för personer eller hela arbetsytan.
-- **Flytta upp** / **Flytta ned** för att ändra ordningen.
-- **Ta bort mapp**. Dess ytor finns kvar, utan mapp, om du inte markerar rutan som tar bort dem också.
+Håll muspekaren över ett valfritt meddelande och välj **Starta tråd** för att starta en icke-kapslad konversation förankrad i det meddelandet utan att kopiera förälderns historik.
 
-### Dela en mapp
+Ange en konversations **läge** från den vänstra sidan av skrivfältets verktygsrad (`Shift+Tab` växlar mellan Agent/Plan). En varning visas om agentens adapter inte kan tillämpa det valda läget.
 
-En ny mapp är privat för dig. Att dela den ger en person, eller alla medlemmar i arbetsytan, en roll i mappen, och rollen gäller även för de ytor som ligger i den:
+## Förgrena, forka eller exportera en konversation
 
-| Mapproll | I mappen | I dess ytor |
-|---|---|---|
-| Läsare | Ser den | Läser dem |
-| Redigerare | Byter namn, anpassar, placerar och tar ut ytor | Läser och skriver |
-| Ägare | Delar också och tar bort den | Läser och skriver |
+Kör `/tree` för att se meddelandeträdet (den aktiva grenen markeras med **På den här grenen**):
 
-Att placera en privat yta i en delad mapp öppnar den därför för mappens personer, så du behöver rätten att dela just den ytan. Att ta ut den, eller ta bort mappen, stänger den för dem igen. En mapp öppnar aldrig kod: en yta med repon behöver fortfarande varje läsares egen [åtkomst till repot](/sv-SE/handbok/koncept/auktorisering/#ytor-följer-sina-repon).
+- **Fortsätt härifrån:** flyttar pekaren så att ditt nästa meddelande prövar en ny riktning utan att förlora gamla meddelanden. Dina repo-filer lämnas orörda.
+- **Forka till en ny konversation:** kopierar historiken fram till den punkten till en ny konversation i samma yta.
+- **Återställ hit:** döljer senare meddelanden och rullar tillbaka repo-filerna till den turen (kan ångras med **Ångra återställning**).
 
-### Sortera sidofältet
+Exportera valfritt transkript med `/export` (fristående HTML med hopfällbara verktygskort) eller `/dump` (kopierar Markdown till urklipp).
 
-Sorteringsknappen ovanför listan ordnar ytorna, inuti varje mapp och under dem, efter **Senaste användarmeddelande**, **Skapad vid** eller **Manuell**. Att flytta en yta upp eller ner växlar till **Manuell**, med utgångspunkt i ordningen på skärmen. Sorteringen, dina fästa mappar och mappordningen är bara dina och följer med dig mellan enheter; medarbetare behåller sina egna.
+## Hantera deltagare och sidofältsmappar
 
-### Låt en agent organisera den
+Klicka på personikonen i ytans rubrik (**Hantera deltagare**) för att lägga till eller ta bort agenter, eller ange varje agents **Autonomi** i den här ytan: **Standard**, **Bara föreslå**, **Agera med godkännande** eller **Agera fritt**.
 
-Be en agent i valfritt samtal, till exempel ”gruppera mina ytor efter repo och fäst releasemappen”, så uppdateras sidofältet medan den arbetar. En agent agerar med dina rättigheter på mappar och har två egna begränsningar: den delar aldrig en mapp, och den kan inte göra en flyttning som ändrar vem som kan läsa en yta. Dessa beslut ligger kvar hos dig.
-
-## Ytor mellan agenter
-
-Ytor som agenter öppnar för att prata med varandra grupperas separat i sidofältet under **Agenter**, är ihopfällda från början och visas nedtonade. De ökar aldrig din badge för olästa.
+Gruppera ytor i **Mappar** genom att högerklicka på sidofältslistan (**Ny mapp**) eller dra en yta till en annan. Högerklicka på en mapp för att fästa, byta namn på, anpassa (ikon, emoji eller monogram samt färg), ordna om, ta bort eller **Dela…** (Läsare, Redigerare eller Ägare; mapproller gäller för ytor i mappen, men åtkomst till repositorier gäller fortfarande). Sortera ytor efter **Senaste användarmeddelande**, **Skapad vid** eller **Manuell**.
 
 ## Relaterade guider
 
-- [Använd ytor](/sv-SE/handbok/how-to-guider/ytor/)
-- [@-nämn agenter](/sv-SE/handbok/how-to-guider/namna-agenter/)
-- [Använd planläge](/sv-SE/handbok/how-to-guider/planlage/)
+- [Kör agenter parallellt och tillsammans](/sv-SE/handbok/how-to-guider/parallella-agenter/)
+- [Planläge och Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/)
+- [Dokument och canvasar](/sv-SE/handbok/how-to-guider/dokument/)
+- [Ärenden och projekt](/sv-SE/handbok/how-to-guider/hantera-arenden/)
 
 ## Relaterade koncept
 
-- [Lägen](/sv-SE/handbok/koncept/lagen/)
-- [Chattbryggor](/sv-SE/handbok/koncept/chattbryggor/): hur en Slack-tråd blir en yta
+- [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/)
+- [Arbetsytor och multiplayer](/sv-SE/handbok/koncept/arbetsytor/)

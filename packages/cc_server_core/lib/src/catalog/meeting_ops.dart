@@ -1,9 +1,11 @@
 import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/features/dictation/domain/dictation_control_port.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_item_locator.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
+import 'package:cc_domain/features/meetings/domain/value_objects/meeting_live_text.dart';
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_infra/cc_infra.dart'
     show
@@ -592,4 +594,40 @@ List<RepoOp> buildMeetingOps({
       },
     ),
   ],
+];
+
+/// The wire form of one `dictation.watchPartials` update.
+Map<String, dynamic> dictationPartialToWire(DictationPartial partial) => {
+  'text': partial.text,
+  'is_interim': partial.isInterim,
+  'is_final': partial.isFinal,
+};
+
+/// `meeting.watchLiveText`: what each side of an open recording is saying
+/// right now, before it settles into a segment. Nothing here is stored; the
+/// stream ends with the recording, and a meeting that is not being recorded
+/// (or a host that records none, such as a demo) has a single empty frame, so
+/// the recording screen can always subscribe.
+///
+/// [watchMeeting] is the catalog's gate for one meeting's live rows: it
+/// checks that the person may view the meeting when the watch opens and
+/// again whenever a grant moves.
+List<WatchQuery> buildMeetingLiveWatches(
+  MeetingRecordingService? meetingRecording,
+  Stream<Map<String, dynamic>> Function(
+    WatchQueryContext ctx,
+    Stream<Map<String, dynamic>> Function(String meetingId) rows,
+  )
+  watchMeeting,
+) => [
+  WatchQuery(
+    name: 'meeting.watchLiveText',
+    handler: (ctx) => watchMeeting(
+      ctx,
+      (meetingId) =>
+          (meetingRecording?.watchLiveText(ctx.workspaceId!, meetingId) ??
+                  Stream.value(MeetingLiveText.none))
+              .map((live) => {'me': live.me, 'them': live.them}),
+    ),
+  ),
 ];

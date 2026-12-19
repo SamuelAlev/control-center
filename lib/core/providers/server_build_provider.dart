@@ -1,6 +1,9 @@
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
+import 'package:control_center/core/providers/storage_providers.dart';
+import 'package:control_center/core/server/server_connection_config.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The connected server's build identity, as stamped on the RPC client by the
@@ -35,6 +38,20 @@ final serverBuildStreamProvider = StreamProvider<ServerBuild?>((ref) {
 /// every connection transition — see [serverBuildStreamProvider].
 final serverBuildProvider = Provider<ServerBuild?>((ref) {
   return ref.watch(serverBuildStreamProvider).value;
+});
+
+/// Whether this app runs the server it is connected to (the bundled
+/// `cc_server` it spawns) rather than talking to one running elsewhere. Never
+/// true in a browser. Read once: switching servers rebuilds the provider tree.
+final appHostsServerProvider = Provider<bool>((ref) {
+  if (kIsWeb) {
+    return false;
+  }
+  final store = ServerConnectionStore(
+    ref.read(appPreferencesProvider),
+    ref.read(secureStoreProvider),
+  );
+  return store.readMode() == ServerConnectionMode.local;
 });
 
 /// Whether the connected server's build is older than this client's — the

@@ -1,383 +1,95 @@
 ---
-title: Pipeline-stapsoorten
-description: Referentie voor de soorten pipelinestappen, de nodebibliotheek, de stapteksleutels, hun configuratie en stapresultaten.
+title: Pipelinestappen en domeingebeurtenissen
+description: Stapsoorten, nodebibliotheek, 34 bodysleutels, runstatussen, configuratievelden, triggergebeurtenissen en payloadvariabelen.
 slug: nl-NL/handleiding/referentie/pipeline-stappen
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-Een pipelinestap heeft twee onafhankelijke assen:
+## Stapsoorten (`StepKind`)
 
-- **Kind** (`StepKind`) — hoe de engine de stap _plant_ ten opzichte van zijn triggers.
-- **Body-sleutel** — welke geregistreerde body het werk van de stap _uitvoert_.
-
-## Stapsoorten
-
-| Kind       | Planningssemantiek                                                                                                                                                                                                                       |
-| ---------- | -------------------- |
-| `trigger`  | Een startknoop, één per trigger (handmatig, schema, webhook of gebeurtenis). Doet geen werk; zijn body is `pipeline.trigger`, een bewerking zonder actie. Een run gaat de start in die overeenkomt met wat hem startte, en negeert de verbindingen van de andere. |
-| `listen`   | Draait wanneer elke binnenkomende stap is voltooid. Als een binnenkomende stap wordt overgeslagen, of een router een andere tak neemt, wordt deze stap ook overgeslagen. De editor noemt het **Start wanneer: een binnenkomende stap eindigt**. |
-| `join`     | Draait wanneer elke stap waarop het wacht een eindtoestand heeft bereikt, ook overgeslagen stappen. De editor noemt het **Start wanneer: elke binnenkomende stap is klaar**. |
-| `router`   | Voorwaardelijke vertakking: de body geeft een routesleutel terug, alleen de uitgaande rand met die sleutel gaat af, en de andere takken worden overgeslagen. |
-| `forEach`  | Wordt net als `listen` gepland. De body `flow.forEach` is wat itereert; de engine maakt niet per item een stap aan. |
-| `terminal` | Sentinel voor de scheduler zonder body. De run is voltooid wanneer een terminale stap wordt bereikt via een voltooide tak. De editor voegt die toe en verbindt hem voor je. |
+| Soort | Gedrag |
+| --- | --- |
+| `trigger` | Startnode (`pipeline.trigger`, geen bewerking). De run gaat alleen naar de bijbehorende trigger |
+| `listen` | Draait wanneer alle inkomende stappen zijn voltooid (overgeslagen als een bovenliggende stap is overgeslagen) |
+| `join` | Draait wanneer elke inkomende stap een eindstatus bereikt (ook overgeslagen stappen) |
+| `router` | Geeft een routesleutel terug; activeert alleen de overeenkomende uitgaande `routeKey`-verbinding en slaat de rest over |
+| `forEach` | Gepland zoals `listen`; `flow.forEach` verstuurt één keer met samengevoegde itemprompts |
+| `terminal` | Afsluitsentinel (automatisch toegevoegd door de editor) |
 
 ## Nodebibliotheek
 
-De items in de **Node-bibliotheek** van de editor, met de soort en de body die elk toevoegt. Triggers staan in hun eigen sectie **Triggers**; zie [Pipelinetriggers instellen](/nl-NL/handleiding/gidsen/pipeline-triggers/).
-
-| Palet-id                 | Naam                          | Groep        | Kind     | Body-sleutel |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | Bash-script                   | Code         | listen   | `pipeline.bashScript` |
-| `bash.clonePr`           | PR-branch klonen              | PR-review    | listen   | `pipeline.bashScript` (presetscript: `gh pr view`, daarna `gh repo clone` van de head-branch) |
-| `messaging.createSpace`  | Gesprek openen                | Berichten    | listen   | `messaging.createSpace` |
-| `prReview.comment`       | PR-reactie plaatsen           | PR-review    | listen   | `prReview.comment` |
-| `prompt.reviewer`        | Reviewer (prompt)             | PR-review    | listen   | `conversation.promptAgent` (preset voor de reviewerprompt) |
-| `prompt.join`            | Consolideren (join)           | Agents       | join     | `conversation.promptAgent` (preset voor de consolidatieprompt) |
-| `prompt.custom`          | Eigen prompt                  | Agents       | listen   | `conversation.promptAgent` |
-| `goal.pursue`            | Een doel nastreven            | Agents       | listen   | `goal.pursue` |
-| `messaging.postSpace`    | Naar space posten             | Berichten    | listen   | `messaging.postSpace` |
-| `pipeline.notify`        | Melding versturen             | Berichten    | listen   | `pipeline.notify` |
-| `pipeline.condition`     | Voorwaarde / schakelaar (router) | Stroom en logica | router | `pipeline.condition` (schakelaarpreset) |
-| `condition.fileExists`   | Als bestand bestaat (router)  | Stroom en logica | router   | `pipeline.condition` (één `fileExists`-predicaat) |
-| `condition.anyOf`        | Een van de bestanden bestaat (OR-router) | Stroom en logica | router | `pipeline.condition` (`fileExists` voor meerdere paden) |
-| `condition.allOf`        | Alle voorwaarden (AND-router) | Stroom en logica | router | `pipeline.condition` (`and` van `fileExists`-predicaten) |
-| `team.dispatch`          | Teamverdeling                 | Agents       | listen   | `team.dispatch` |
-| `human.gate`             | Goedkeuringspoort             | Stroom en logica | listen | `human.gate` |
-| `flow.forEach`           | Voor elk (map)                | Stroom en logica | forEach | `flow.forEach` |
-| `flow.callPipeline`      | Sub-pipeline aanroepen        | Stroom en logica | listen | `flow.callPipeline` |
-| `repos.cleanup`          | Worktrees opruimen            | Stroom en logica | listen | `repos.cleanup` |
-| `backup.workspace`       | Werkruimte back-uppen         | Stroom en logica | listen | `backup.workspace` |
-| `backup.deleteOlderThan` | Back-ups ouder dan verwijderen | Stroom en logica | listen | `backup.deleteOlderThan` |
-
-De twee bash-items zijn verborgen op een openbare demoserver. Alleen een beheerder van de werkruimte kan een pipeline met een bash-stap opslaan.
-
-## Bodies van stappen
-
-Er zijn 34 geregistreerde bodies, allemaal hieronder opgesomd. De configuratie wordt gelezen uit de `PipelineNodeConfig` van de stap (zie hieronder), tenzij anders vermeld; "statussleutels" worden tijdens de uitvoering gelezen uit de pipelinestatus of de triggerpayload. Een pipeline opslaan waarvan een stap een niet-geregistreerde body noemt, mislukt met `Step "<id>" uses unknown body "<key>".`
-
-### `pipeline.trigger`
-
-No-op-body van een `trigger`-node: voltooit onmiddellijk, zodat de engine naar de luisteraars van die start uitwaaiert. Geen configuratie.
-
-### `pipeline.bashScript`
-
-Agentloze shellstap (`bash -c`). `{{key}}`-placeholders in het script worden vervangen door shell-geëscapete waarden uit de status en de triggerpayload.
-
-| Configuratieveld    | Beschrijving                                                    |
-| ------------ | ------------------------------------------------ |
-| `script`         | Uit te voeren shellopdracht (verplicht)                     |
-| `outputKey`      | Statussleutel die bij exitcode 0 de getrimde stdout ontvangt |
-
-Draait in de OS-sandbox van de host met cwd `<cc_root>/pipelines/<pipelineRunId>/` (gedeeld door alle bash-stappen in een run); op een host zonder sandbox mislukt de stap. De gegevensmap en het `.env`-bestand van de server zijn niet leesbaar, git en `gh` zien geen hostconfiguratie, en `GH_TOKEN` / `GITHUB_TOKEN` bevatten alleen een `read`-token voor één repository wanneer `repo_full_name` (status of triggerpayload) een aan de werkruimte gekoppelde GitHub-repo noemt. Een pipeline met deze stap maken of bewerken vraagt een beheerder van de werkruimte. Schrijft ook `<stepId>_runDir` naar de status. Een exitcode anders dan nul laat de stap mislukken met de staart van stderr.
-
-### `messaging.createSpace`
-
-Opent de space waarin de agentstappen van de run werken en zet de id ervan onder `outputKey` (ingebouwde pipelines en het palet gebruiken `pipeline_space_id`). Agentstappen voegen zich bij een ruimte en openen er nooit een, dus een agentstap zonder ruimte mislukt bij het verzenden.
-
-| Configuratieveld / extras     | Beschrijving |
-| ----------------------------- | ----------- |
-| `repoIds`                     | Repositories om uit te checken, als `<repoId>` of `<repoId>@<branch>`; `{{key}}`-placeholders zijn toegestaan. Leeg betekent geen |
-| `extras.allRepos`             | Check elke repository van de werkruimte uit |
-| `extras.agentIds`             | Agents waarmee de ruimte opent |
-| `extras.spaceName`            | Naam van de ruimte (standaard: het label van de node); ondersteunt `{{key}}` |
-| `extras.mode`                 | `chat`, `plan` of `review` (standaard `review`): de modus van het standaardgesprek van de ruimte en van elke stroom die een stap daar opent zonder eigen modus op te geven |
-| `extras.createConversation`   | Open ook een benoemd gesprek (`extras.conversationTitle`), gepubliceerd als `pipeline_conversation_id`. Standaard uit |
-| `extras.awaitReady`           | Wacht op de checkout; schrijft daarna `repo_local_path` (één repo) en `space_repo_paths` |
-| `extras.readyTimeoutMs`       | Hoe lang er op de checkout wordt gewacht (standaard 180 seconden) |
-| `extras.pathOutputKey`        | Statussleutel voor het checkoutpad in plaats van `repo_local_path` |
-| `extras.spaceId`           | Hergebruik een bestaande space in plaats van er een te openen |
-| `extras.pr`                   | Gebruik de eigen space van de pull request, voor de pull request die de triggerpayload noemt |
-| `extras.hidden`               | Houd de ruimte uit de zijbalk |
-
-Het veld **Te klonen repositories** van de editor behandelt een lege selectie als elke repo, terwijl deze body er geen uitcheckt tenzij `extras.allRepos` is ingesteld. Elke repo selecteren zonder branch in te typen slaat ook een lege selectie op.
-
-### `conversation.promptAgent`
-
-Algemene prompt-en-dispatch-node: rendert de prompt, dispatcht de agent naar de ruimte en blijft onderbroken tot de run klaar is. De `submit_output`-payload van de agent wordt onder `outputKey` in de status opgehaald. Een prompt-placeholder die nergens naar verwijst, laat de stap mislukken en noemt de ontbrekende sleutels.
-
-| Configuratieveld    | Beschrijving                                                    |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`                  | Werkruimtegebonden agent-UUID om te dispatchen (verplicht)   |
-| `prompt`                   | Instructietekst; ondersteunt `{{key}}`-substitutie (verplicht) |
-| `outputKey`                | Statussleutel voor de opgehaalde uitvoer                     |
-| `outputSchema`             | JSON Schema waaraan de uitvoer moet voldoen                  |
-| `label`                    | Menselijk label dat op het canvas wordt getoond              |
-| `extras.spaceId`           | De ruimte: `{{pipeline_space_id}}` voor de eigen ruimte van de run, of een bestaande space-id (verplicht) |
-| `extras.conversationTitle` | Benoemde stroom binnen die ruimte (optioneel; zonder die stroom belandt de beurt in het standaardgesprek van de ruimte) |
-| `extras.mode`              | Modus van de stroom die deze stap opent (`chat`, `plan` of `review`). Zonder die: de modus van de ruimte in de eigen ruimte van de run, anders `review` |
-
-### `goal.pursue`
-
-Start een duurzaam doel (zie [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/)) en wacht tot het doel eindigt. De editor toont het als **Pursue a goal**.
-
-| Configuratieveld    | Beschrijving                                                    |
-| ---------------------- | ----------- |
-| `agentId` | De agent die het doel nastreeft (verplicht) |
-| `prompt` | Het doel; ondersteunt `{{key}}`-vervanging (verplicht) |
-| `outputKey` | Statussleutel voor het resultaat (verplicht) |
-| `extras.spaceId` | De ruimte waarin het doel werkt (verplicht, zoals elke agentstap) |
-| `extras.budgetMicros` | Het budget van het doel in microdollar, 1 tot 1.000.000.000 (verplicht) |
-| `extras.maxRuns` | Een segmentlimiet, 1 tot 1.000 (optioneel) |
-| `extras.deadlineHours` | Uren vanaf het moment dat de stap het doel start, 1 tot 2.160 (optioneel) |
-| `extras.contract` | Wat klaar betekent: criteria en controles (optioneel) |
-
-Het resultaat onder `outputKey` is `{summary, verdict}`, waarbij `verdict` het oordeel van de reviewer is met zijn punten en zorgen, of null.
-
-| Het doel | De stap |
-| -------- | -------- |
-| voltooid | voltooit |
-| mislukt, geannuleerd of budget uitgeput | mislukt (`retry` en `continueOnFail` gelden); een opnieuw geprobeerde stap start een nieuw doel |
-| gepauzeerd, ook wanneer het wacht op de review van een persoon | blijft opgeschort, uitgezonderd van de leefbaarheidscontrole van 24 uur |
-
-Een doel dat door een pipeline-run is gestart, wordt aan de orkestratie van die run aangerekend, inclusief de review. Wanneer de pipeline-run wordt geannuleerd, mislukt of voltooid terwijl het doel werkt, wordt het doel geannuleerd.
-
-### `pipeline.condition`
-
-Routerbody — leest `config.extras`, evalueert een voorwaarde en geeft `StepResult.route(key)` terug. Voorwaarden zijn **geen** JavaScript-expressies; er worden twee schrijfvormen ondersteund, in volgorde van prioriteit:
-
-- **Predicaatboom** (`extras.predicate`) — een booleaanse boom die routeert naar `"true"` / `"false"`. Elke node is een map met een `type`:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — waar als een van de opgegeven paden op schijf bestaat; `negate` keert dat om; `recursive` doorzoekt ook submappen (met overslaan van `.git`, `node_modules`, `build`, `.dart_tool`). Relatieve paden worden opgelost tegen `state[baseKey]` (standaard `repo_local_path`), anders tegen de werkmap van de run.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operatoren `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; leest de pipelinestatus, niet het bestandssysteem.
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — booleaanse groepen.
-  - `{"type": "not", "of": <predicate>}` — negatie.
-- **Schakelaar** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; routeert naar het eerste geval dat de statuswaarde zonder onderscheid van hoofdletters en kleine letters bevat, anders naar `default`.
-
-Randen die uit de node vertrekken, dragen een `routeKey` die moet overeenkomen met de teruggegeven sleutel. De gekozen sleutel wordt ook als `<stepId>_route` in de status geschreven.
-
-### `prReview.comment`
-
-Plaatst de gebundelde bevindingen, of de eigen `extras.message` van de stap, als PR-reviewcommentaar via de GitHub-PR-client.
-
-| Sleutel                 | Gelezen uit    | Beschrijving                                                     |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`        | Triggerpayload | `owner/repo` (verplicht)                                         |
-| `pr_number`             | Triggerpayload | PR-nummer, een positieve int of numerieke tekenreeks (verplicht) |
-| `consolidated_findings` | Status         | Commentaartekst wanneer de stap geen `message` heeft             |
-
-De pull request komt alleen uit de triggerpayload van de run, nooit uit status die een stap midden in de run kan herschrijven. @-vermeldingen in de geplaatste tekst worden onschadelijk gemaakt, zodat de opmerking niemand een melding geeft.
-
-Een `message` rendert zijn `{{key}}`-placeholders als volgt:
-
-- `repo_full_name`, `repo_owner`, `repo_name` en `pr_number` renderen de pull request waarop de stap plaatst.
-- `author` wordt ongewijzigd uit de triggerpayload gerenderd, alleen wanneer het een geldige gebruikersnaam op de forge is; al het andere laat de stap mislukken.
-- `consolidated_findings` wordt gerenderd als ruwe markdown, met de @-vermeldingen onschadelijk gemaakt.
-- Elke andere waarde wordt gerenderd als letterlijke tekst: op één regel, met markdown-leestekens ge-escaped en @-vermeldingen onschadelijk gemaakt.
-- Een placeholder die nergens naar oplost, laat de stap mislukken.
-
-Geeft `StepResult.terminal` terug met `comment_review_id` en `commented_at` in de status.
-
-### `messaging.postSpace`
-
-Plaatst een bericht in een space voor berichten.
-
-| Statussleutel | Beschrijving                  |
-| ----------- | ------------------------------------------------- |
-| `space_id`    | Doelruimte (verplicht)                            |
-| `content`     | Berichttekst, letterlijk uit de status gelezen (verplicht) |
-
-Schrijft `posted_space_id` en `posted_at` naar de status.
-
-### `pipeline.notify`
-
-Stuurt een melding wanneer de stap draait: naar de persoon die de run heeft gestart, of naar de werkruimte wanneer niemand dat deed (een start via gebeurtenis, schema of webhook). De editor toont het als **Melding versturen**, met de velden **Titel** en **Bericht**.
-
-| Configuratieveld / extras     | Beschrijving |
-| ----------------------- | ----------- |
-| `extras.title`          | Titel; ondersteunt `{{key}}`. Valt terug op `label`, daarna op „Pipeline voltooid“ |
-| `extras.body`           | Bericht; ondersteunt `{{key}}`. Valt terug op `prompt` |
-| `extras.prTab`          | Opent dit tabblad van de pull request die wordt genoemd door `repo_owner` / `repo_name` (of `repo_full_name`) en `pr_number`, wanneer de run er een draagt |
-| `extras.includeSpaceId` | Koppelt de melding aan `review_space_id` of `space_id` uit de status |
-
-Schrijft `notified`, `title` en `body` naar de status. Een proefrun verstuurt niets.
-
-### `team.dispatch`
-
-Dispatcht een heel team in plaats van één agent en blijft daarna onderbroken tot de runs van de leden klaar zijn.
-
-| Configuratieveld    | Beschrijving                                                    |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                    | Werkruimtegebonden team om te dispatchen (verplicht; wederzijds uitsluitend met `agentId`)           |
-| `prompt`                                    | Doeltekst; ondersteunt `{{key}}`-substitutie (verplicht)                                            |
-| `dispatchMode`                              | `allParallel` (standaard — één taak per lid) of `manager` (dispatch alleen de leider om te coördineren) |
-| `outputKey`                                 | Statussleutel voor de opgehaalde uitvoer van de leden                                               |
-| `outputSchema`, `label`, `extras.spaceId`   | Zoals bij `conversation.promptAgent`                                                                |
-
-### `human.gate`
-
-Goedkeuringspoort. Dispatcht de goedkeurder-agent met de poortprompt naar de ruimte en met een uitvoercontract `{decision, reason}`, en blijft daarna onderbroken tot de goedkeurder indient via `submit_output`.
-
-| Configuratieveld    | Beschrijving                                                    |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                   | De goedkeurder-agent (verplicht)                                               |
-| `prompt`                    | Poortprompt (optioneel; bij afwezigheid wordt een standaard gebruikt)           |
-| `outputKey`                 | Statussleutel voor de opgehaalde payload `{decision, reason}` (standaard in het palet `approval_decision`) |
-| `outputSchema`              | Standaard een goedkeuringsschema (`decision`: `approved` / `rejected`, `reason`) |
-| `label`, `extras.spaceId`   | Zoals bij `conversation.promptAgent`                                            |
-
-Een schakelaar-router stroomafwaarts kan vertakken op `decision`.
-
-### `flow.forEach`
-
-Map / fan-out over een statusverzameling: rendert de prompt één keer per item en dispatcht de agent daarna **één keer** met die prompts aan elkaar (gescheiden door `---`), en blijft onderbroken tot die run klaar is. Een lege verzameling voltooit direct met een lege lijst. Het is geen aparte parallelle dispatch per item.
-
-| Configuratieveld    | Beschrijving                                                    |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | Agent om per item te dispatchen (verplicht)                     |
-| `prompt`             | Prompt per item; ondersteunt `{{key}}`-substitutie (verplicht)  |
-| `extras.iterableKey` | Statussleutel met de verzameling (verplicht)                    |
-| `extras.itemKey`     | Sleutel waaraan het huidige item in de prompt is gebonden (standaard `item`) |
-| `outputKey`          | Statussleutel voor de opgehaalde uitvoer (één dispatch, geen lijst) |
-| `extras.spaceId` | Zoals bij `conversation.promptAgent` |
-
-### `flow.callPipeline`
-
-Voert een andere pipeline uit als kindrun. De stap blijft onderbroken tot de kindrun een eindtoestand bereikt; daarna wordt de eindstatus van het kind onder `outputKey` samengevoegd. Een mislukte of geannuleerde kindrun laat de stap mislukken.
-
-| Configuratieveld    | Beschrijving                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | Uit te voeren kindpipeline (verplicht; een pipeline kan zichzelf niet aanroepen) |
-| `inputKeys`         | Statussleutels die naar de triggerpayload van het kind worden gekopieerd |
-| `extras.inputs` | Kindinvoer als naam → template; een losse `{{key}}` geeft de waarde ongewijzigd door. Wint van `inputKeys` met dezelfde naam |
-| `outputKey` | Statussleutel voor de samengevoegde eindstatus van het kind (standaard in het palet: `subflow_result`) |
-
-### `repos.cleanup`
-
-Verwijdert verouderde geïsoleerde worktrees; kiest zijn modus op basis van de triggerpayload. Respecteert de `dryRun`-markering van de run.
-
-| Statussleutel | Beschrijving                  |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                   | Geeft de worktrees van dat ticket vrij                                                 |
-| `repo_full_name` + `pr_number` | Geeft de tijdelijke PR-editor-worktree vrij                                           |
-| `space_id`                    | Breekt de worktrees en de map van dat gesprek af                                      |
-| (geen van bovenstaande)       | Veegt de werkruimte schoon: verdwenen mappen, dode ruimtes, verweesde gespreksmappen |
-
-`outputKey` (optioneel) ontvangt een samenvattende tekenreeks.
-
-### `backup.workspace`
-
-Maakt een back-up van de huidige werkruimte en schrijft het pad van de back-up onder `outputKey`. Mislukt op een host zonder back-ups van werkruimtes.
-
-### `backup.deleteOlderThan`
-
-Verwijdert de back-ups van deze werkruimte die ouder zijn dan `extras.retentionDays` (een positief geheel getal, standaard 30) en schrijft wat er is verwijderd onder `outputKey`. Back-ups van een andere werkruimte worden nooit aangeraakt.
-
-### `code.index`
-
-Indexering op de achtergrond met tree-sitter: doorloopt een repo en neemt de symbolen en relaties op in de codegraaf van de werkruimte, en streamt de voortgang naar de stap. Een grammatica die niet kan worden geladen laat de stap mislukken.
-
-| Statussleutel | Beschrijving                  |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | Te indexeren repo (verplicht)         |
-| `repo_local_path` | Lokaal pad van de checkout (verplicht) |
-
-### `skills.analyze`
-
-Voert de scan op de toeleveringsketen van skills uit over de geïnstalleerde skills van de werkruimte en legt elk oordeel vast.
-
-### `meeting.inspect`
-
-Leest wat de opname van een vergadering heeft achtergelaten en schrijft `meeting_has_audio`, `meeting_can_diarize` en `meeting_voice_profiles` naar de status voor de routers van `meeting_summary`. Wijzigt niets.
-
-### `meeting.diarize`
-
-Offline sprekersscheiding. Leest de bewaarde audio van de vergadering, clustert die in sprekers (`Person 1`, `Person 2`, …), voorziet de transcriptsegmenten opnieuw van labels en herschrijft de status `transcript`; levert ook `diarization_spans` op voor de parallelle stap `meeting.updateTranscript`. Geeft het transcript ongewijzigd door wanneer er geen audio is bewaard of de modellen niet zijn geïnstalleerd.
-
-| Statussleutel | Beschrijving                  |
-| ------------- | ----------------------------- |
-| `meeting_id`  | Te diarizeren vergadering (verplicht) |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-Deterministische bodies om de vergaderingsamenvatting vast te leggen. Elk leest `meeting_id` en de gestructureerde payload `meeting_outcome` van de agentstap (`{summary, enhancedNotes, actionItems[], decisions[]}`) uit de status en schrijft zijn eigen deel naar zijn eigen tabel — notities, actiepunten of beslissingen. Eerder opgeslagen rijen worden bij een gedegradeerde run nooit gewist.
-
-### Andere ingebouwde bodies
-
-Deze worden gebruikt door de ingebouwde pipelines en de gegenereerde orkestraties.
-
-| Body-sleutel                       | Beschrijving                                                                                                                                                                             |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | Sprekersherkenning over vergaderingen heen: matcht gediariseerde sprekers tegen opgeslagen stemprofielen en past zekere overeenkomsten automatisch toe. No-op zonder profielen of embeddings. |
-| `meeting.updateTranscript`         | Past de labels `Person N` uit `diarization_spans` toe, voegt fragmenten per venster samen tot beurten per spreker en legt daarna het opgeschoonde transcript vast. No-op wanneer de sprekersscheiding niets heeft opgeleverd. |
-| `meeting.assemblePlayback`         | Stelt het gemengde afspeelspoor van de vergadering samen uit de bewaarde WAV's per kanaal. No-op wanneer er geen audio is bewaard.                                                       |
-| `orchestration.markPhase`          | Schrijft aan het einde van de werk-DAG mislukkings-sentinels voor subtickets zonder uitvoer en zet de orkestratie om naar `synthesizing`.                                                |
-| `orchestration.persistDeliverable` | Schrijft de uitvoer van de synthese naar het bovenliggende ticket, rondt dat af, plaatst het eindresultaat en markeert de orkestratie als `completed`.                                   |
-| `orchestration.awaitApproval` | Poort voor gedeeltelijke goedkeuring: voltooit onmiddellijk wanneer de nodesleutel van de stap in de goedgekeurde verzameling van de orkestratie zit, en blijft anders onderbroken tot een latere goedkeuring hem hervat. Uitgezonderd van de time-out van 24 uur voor onderbroken stappen. |
-| `prReview.prepareContext` | Eerste stap van de PR-review: laadt `REVIEW.md` en padregels, beperkt de diff tot de eerdere ronden, voert de statische diffregels uit en bepaalt welke specialistische reviewers draaien. |
-| `prReview.coverage` | Maakt een lijst van wat de eerste reviewers hebben gelezen en gevonden en welke gewijzigde bestanden niemand heeft geopend, en bepaalt of de gap-review draait. |
-| `prReview.collectDismissed` | Maakt een lijst van de kritieke en belangrijke bevindingen die in deze ronde zijn afgewezen, en bepaalt of de tweede controle draait. |
-| `prReview.collectFindings` | Maakt een lijst van elke open bevinding in de reviewruimte voor de verifiërende lead. |
-| `prReview.finalize` | De laatste stap van de PR-reviewpipeline: sorteert de verzamelde reviewnodes in consensusgroepen en berekent het oordeel per PR. |
-
-## Statussen van runs en stappen
-
-| Status         | Betekenis                                                                                     |
-| ------------- | ------- |
-| **Pending**     | Aangemaakt, nog niet gestart                       |
-| **In wachtrij** | Alleen runs: vastgehouden omdat de **Max. parallelle runs** van de pipeline vol is |
-| **Running**     | Wordt uitgevoerd                                   |
-| **Suspended** | Wacht op een agent, een persoon, een doel of een kindrun; voor een run ook vastgehouden bij het kostenplafond van de orkestratie |
-| **Completed**   | Succesvol afgerond                                 |
-| **Failed**      | Beëindigd met een fout                             |
-| **Skipped**   | Alleen stappen: een router koos een andere tak, een eerdere stap was overgeslagen, of `runWhen` was niet vervuld |
-| **Cancelled** | Gestopt door een persoon of door het systeem |
-
-## Stapresultaten
-
-Een stapbody geeft een `StepResult` terug. Alle factories accepteren een optionele map `mutatedState` die in de pipelinestatus wordt samengevoegd, behalve `failed`.
-
-| Factory                     | Signatuur                                                       | Beschrijving                                                              |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | Normale voltooiing; stroomafwaartse luisteraars worden geëvalueerd         |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | Voltooiing van de router; selecteert de stroomafwaartse tak waarvan de `routeKey` overeenkomt |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | Pauzeert tot een specifiek type domeingebeurtenis optreedt                 |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | Pauzeert tot alle vermelde taken een eindtoestand bereiken                 |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | De pipelinerun is klaar — geen verdere stappen                            |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | De stap is mislukt met een foutmelding                                    |
-
-## StepRetryPolicy
-
-Herkansingsgedrag voor een mislukkende nodebody (`PipelineNodeConfig.retryPolicy`; null schakelt herkansingen uit).
-
-| Veld             | Type                    | Beschrijving                                                                                                                          |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | Totaal aantal pogingen inclusief de eerste (3 = 1 poging + 2 herkansingen); moet ≥ 1 zijn |
-| `backoff`        | `String` | `linear` of `exponential` (standaard)                                          |
-| `initialDelayMs` | `int`    | Vertraging vóór de eerste herkansing, in milliseconden; latere vertragingen groeien volgens `backoff` |
-
-## PipelineNodeConfig
-
-Configuratie per node, meegevoerd in de stapdefinitie. Ingebouwde en aangepaste nodes delen deze vorm; elke body leest alleen de velden die hij nodig heeft.
-
-| Veld             | Type                    | Beschrijving                                                                                                                          |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | Prompttemplate met `{{key}}`-substitutie                                                                                              |
-| `script`         | `String?`               | Body van het bash-script met `{{key}}`-substitutie                                                                                    |
-| `agentId`        | `String?`               | Werkruimtegebonden agent-UUID om te dispatchen                                                                                        |
-| `inputKeys`      | `List<String>`          | Statussleutels die deze node als invoer gebruikt                                                                                      |
-| `repoIds` | `List<String>` | Repo's die de node `messaging.createSpace` uitcheckt. Opslaan ervan op een agentstap wordt geweigerd |
-| `outputKey`      | `String?`               | Statussleutel waaronder de uitvoer van deze node wordt geschreven                                                                     |
-| `label`          | `String?`               | Menselijk label dat op het canvas wordt getoond (standaard de stap-ID)                                                                |
-| `outputSchema`   | `Map<String, dynamic>?` | JSON Schema (deelverzameling) waaraan de uitvoerwaarde moet voldoen                                                                   |
-| `reducer`        | `String?`               | Samenvoegstrategie wanneer parallelle takken naar dezelfde `outputKey` schrijven: `append`, `mergeLists`, `mergeMaps`, `sum` of `override` (standaard) |
-| `retryPolicy`    | `StepRetryPolicy?`      | Herkansingsbeleid bij een mislukte body; null = één poging                                                                            |
-| `continueOnFail` | `bool`                  | Wanneer waar, laat een terminale mislukking de run niet mislukken; de fout wordt opgeborgen onder `state['_stepErrors'][stepId]`       |
-| `timeoutMs`      | `int?`                  | Time-out op wandkloktijd voor de nodebody, in milliseconden; null = geen time-out                                                     |
-| `teamId`         | `String?`               | Team om te dispatchen (`team.dispatch`-nodes); wederzijds uitsluitend met `agentId`                                                   |
-| `dispatchMode`   | `String?`               | Uitvoeringsmodus van het team: `allParallel` of `manager`                                                                             |
-| `extras` | `Map<String, dynamic>` | Vrije body-specifieke configuratie (bijvoorbeeld `iterableKey`, `pipelineId`, voorwaardebomen) |
-
-Extras die elke body respecteert:
-
-| Sleutel | Beschrijving |
-| ---------------------- | ----------- |
-| `extras.runWhen` | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. De stap draait alleen als de waarde van de sleutel in `in` staat (`null` in de lijst komt overeen met een ontbrekende sleutel); anders wordt hij als overgeslagen vastgelegd, met `skippedOutput` onder `outputKey` en `skippedReason` zichtbaar bij de run |
-| `extras.failedOutput` | Met `continueOnFail` de tekst die onder `outputKey` blijft staan wanneer de stap mislukt, in plaats van `{failed: true, error: …}` |
-| `extras.idempotent` | `false` markeert een stap waarvan het neveneffect niet herhaald mag worden: als de server stopte terwijl hij draaide, mislukt de run in plaats van de stap opnieuw te draaien |
+| Palette-ID | Naam | Soort | Bodysleutel |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Bash-script / PR-branch klonen | `listen` | `pipeline.bashScript` *(alleen beheerder; in sandbox)* |
+| `messaging.createSpace` | Gesprek openen | `listen` | `messaging.createSpace` |
+| `prReview.comment` | PR-reactie plaatsen | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | Reviewer / Eigen / Samenvoegen | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | Een doel nastreven | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | Naar ruimte posten / Melding versturen | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Routers (schakelaar / fileExists) | `router` | `pipeline.condition` |
+| `team.dispatch` | Teamverdeling | `listen` | `team.dispatch` |
+| `human.gate` | Goedkeuringspoort | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | Voor elk / Sub-pipeline aanroepen | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | Worktrees opruimen | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | Back-up maken / Oude back-ups verwijderen | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## Belangrijke configuratie per stapbody
+
+- **`pipeline.bashScript`:** `script`, `outputKey`. Draait in de OS-sandbox van de host (`<cc_root>/pipelines/<runId>/`); alleen-lezen `GH_TOKEN` als `repo_full_name` is ingesteld; schrijft `<stepId>_runDir`.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publiceert `pipeline_space_id`.
+- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Haalt `submit_output` op; mislukt bij een niet-opgeloste `{{key}}`.
+- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Vrijgesteld van de time-out van 24 uur voor opgeschorte runs.
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) of `extras.switchKey` + `cases[]` + `default`.
+- **`prReview.comment`:** leest `repo_full_name`, `pr_number` (alleen trigger-payload), `consolidated_findings` of `extras.message` (`@`-vermeldingen geneutraliseerd).
+- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
+- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (standaard `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (één samengevoegde verzending).
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (geen zelfrecursie).
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** ruimt verouderde worktrees op (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, of een sweep), back-up en opschoning (`extras.retentionDays`, standaard 30), tree-sitter-index, skillscan.
+- **Interne bodies:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+
+## Statussen van runs en stappen, resultaten en configuratie
+
+- **Statussen:** `Pending`, `Queued` (gelijktijdigheidslimiet), `Running`, `Suspended` (24-uurslimiet, behalve orkestratiegoedkeuringen en doelen), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **`StepResult`-fabrieken:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+
+## Triggergebeurtenissen (24)
+
+Alle runs ontvangen `workspace_id`, `pipeline_run_id`, `step_id` en `requested_by_user_id` (wanneer door een gebruiker gestart). Dubbele gebeurtenissen terwijl een run actief is, worden samengevoegd (behalve `SpaceDeleted`, `SpaceArchived` en `EnvironmentProcessExited`).
+
+| Groep | Labelkiezer | Gebeurtenistype | Payloadvariabelen |
+| --- | --- | --- | --- |
+| **PR’s** | Externe PR geopend | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| | PR gepubliceerd | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
+| | PR-status gewijzigd *(filterbaar)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
+| | PR samengevoegd | `PrMerged` | `pr_id`, `agent_id` |
+| | PR-head gewijzigd | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
+| | Review verouderd | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
+| **Tickets** | Ticket aangemaakt | `TicketCreated` | `ticket_id` |
+| | Ticketstatus gewijzigd | `TicketStatusChanged` | `ticket_id`, `from`, `to` |
+| | Ticket toegewezen | `TicketAssigned` | `ticket_id`, `ticket_title`, `ticket_body`, `ticket_url` |
+| | Ticket voltooid | `TicketCompleted` | `ticket_id` |
+| | Ticket mislukt | `TicketFailed` | `ticket_id`, `error_message` |
+| | Ticket geannuleerd | `TicketCancelled` | `ticket_id` |
+| **Ruimtes** | Bericht ontvangen | `MessageReceived` | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` |
+| | Ruimte verwijderd / gearchiveerd | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | Provisioning van ruimte gewijzigd | `SpaceProvisioningChanged` | `space_id`, `status` |
+| **Omgeving** | Omgevingsstatus gewijzigd | `EnvironmentStatusChanged` | `space_id`, `environment_id`, `status` |
+| | Omgeving klaar | `EnvironmentReady` | `space_id`, `environment_id`, `url` |
+| | Omgeving opgeruimd | `EnvironmentDestroyed` | `space_id`, `environment_id` |
+| | Omgevingsproces beëindigd | `EnvironmentProcessExited` | `space_id`, `environment_id`, `component_id`, `exit_code` |
+| **Werkruimte** | Repository toegevoegd | `RepoAdded` | `repo_id`, `repo_local_path`, `repo_name`, `analyze_architecture` |
+| | Skill bijgewerkt | `SkillUpdated` | `slug`, `origin`, `computed_hash`, `scan_verdict` |
+| | Budgetdrempel overschreden | `BudgetThresholdCrossed` | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` |
+| | Meeropname gestopt | `MeetingRecordingStopped` | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` |
+
+**Andere starts:** Handmatig (gedeclareerde invoer; Repository zet `repo_id`, `repo_local_path`, `repo_full_name`, `repo_owner`, `repo_name`), Schema (`trigger_id`, `planned_at`), Webhook (`trigger_id`, `raw_body`, `payload`, `eventAction`).
+
+**Niet-triggergebeurtenissen (alleen app/meldingen/wekbeurten):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, `Task*`, `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest`, `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`, `PrWatch*`, `PipelineRun*`, `PipelineNotificationRequested`, `TicketReassigned`, `TicketDetailsUpdated`, `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged`, `Workspace*`, `ImportedAuthorityAccepted`, `CalendarAuthExpired`, `MeetingStartingSoon`, `RigControlChanged`, `RigReaped`, `RigClosedEvent`.
 
 ## Zie ook
 
-- [Pipelines](/nl-NL/handleiding/concepten/pipelines/)
-- [Een pipeline maken](/nl-NL/handleiding/gidsen/pipeline-maken/)
-- [Pipeline-triggers](/nl-NL/handleiding/gidsen/pipeline-triggers/)
-- [Een pipeline handmatig uitvoeren](/nl-NL/handleiding/gidsen/pipeline-uitvoeren/)
-- [Domeingebeurtenissen](/nl-NL/handleiding/referentie/domeingebeurtenissen/): triggergebeurtenissen en de variabelen die ze meesturen
+- [Pipelines en triggers](/nl-NL/handleiding/gidsen/pipeline-maken/)
+- [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/)
+- [Agentconfiguratie en levenscyclus van tickets](/nl-NL/handleiding/referentie/agentconfiguratie/)

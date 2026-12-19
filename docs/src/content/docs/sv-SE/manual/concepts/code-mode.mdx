@@ -1,106 +1,43 @@
 ---
-title: Kodläge
-description: Hur en agent skriver ett kort skript som anropar sina verktyg i stället för att anropa dem ett i taget, när en körning kan göra det, hur ett skript syns i konversationen och hur det begränsas och registreras.
+title: Verktygskontext och kodläge
+description: Varför agenter ser en liten uppsättning direkta verktyg i förväg, hur prompt-cachen förblir varm och hur kodlägesskript anropar verktyg säkert i en låst process.
 slug: sv-SE/handbok/koncept/kodlage
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-En agent anropar normalt sina verktyg ett i taget. Varje anrop är en modellomgång: agenten begär anropet, resultatet kommer tillbaka in i dess kontext och agenten läser det innan den begär nästa. För arbete som mest är mekaniskt, till exempel att läsa tjugo filer för att hitta de tre som spelar roll eller kontrollera varje öppet ärende efter en etikett, går större delen av dessa omgångar och större delen av kontexten åt till resultat som agenten kastar bort.
+Att skicka alla ~200 Control Center-verktyg vid varje tur slösar tokens och försämrar modellens träffsäkerhet (urvalsprecisionen sjunker efter ~30–50 verktyg på grund av överlappande beskrivningar). Control Center löser båda med en **liten uppsättning direkta verktyg**, **inläsning anpassad efter prompt-cachen** och **kodläge (`repl`)**.
 
-Kodläget är ett verktyg, `repl`. Med det skriver agenten ett kort JavaScript-skript som anropar dess övriga verktyg, loopar, filtrerar och kombinerar deras resultat och bara returnerar det som behövs. Ett enda `repl`-anrop kan göra jobbet för dussintals verktygsomgångar, och bara skriptets svar kommer in i kontexten.
+## Direkta verktyg, skriptverktyg och uppskjutna verktyg
 
-Varje körning har `repl` när servern kan köra skript. Där finns inget att slå på: se [När en körning har `repl`](#när-en-körning-har-repl).
+1. **Direkt uppsättning (~15 verktyg):** centrala fil- och skalverktyg (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` och lägets leveransverb – skickas alltid i sin helhet.
+2. **Skriptverktyg (när `repl` finns):** nås inuti JavaScript-skript via `tools.<name>(args)`. Deras scheman når aldrig modellens prompt, vilket sparar tokens och håller mellanresultat utanför kontexten.
+3. **Uppskjutna verktyg (laddas vid första användning):** verktyg som skript inte får anropa (godkännanden, delegering, skills, policy, `eval`, `compact`) visas bara med namn och laddas vid behov via `search_tools` (inbyggd harness) eller vid första direkta anrop. Med `--tool-deferral=off` stängs uppskjutningen av, medan skriptverktyg förblir skriptverktyg.
 
-## Vad ett skript kan göra
+Externa MCP-klienter ser alltid hela `tools/list` (bara agentkörningar som startats av Control Center får den beskurna `repl`-ytan).
 
-Ett skript är vanligt JavaScript, skrivet som kroppen i en async-funktion, så `await` och `return` fungerar på översta nivån. Varje `repl`-anrop startar en ny, tom tolk.
+## Promptcache
 
-- **Anropa verktyg.** `await tools.read({ path: "README.md" })` anropar ett verktyg och returnerar dess resultat, eller avvisas med ett fel när anropet misslyckas eller nekas. Oberoende anrop kan köras tillsammans med `Promise.allSettled`.
-- **Hitta verktyg.** `searchTools(query)` och `describeTool(name)` slår upp alla verktyg som skriptet får anropa, även de från anslutna MCP-servrar.
-- **Returnera resultat.** Bara det skriptet returnerar eller skriver ut kommer tillbaka till agenten.
-- **Spara värden.** `store(key, value)` och `load(key)` sparar små JSON-värden mellan skript i samma konversation och för samma agent. Ett skript kan också bläddra sida för sida i konversationens historik och tidigare verktygsutdata.
-- **Fråga en person.** `await tools.ask_user({ question, options })` ställer en fråga och väntar på svaret.
+Leverantörers prompt-cacher matchar exakta bytesprefix (läsningar kostar ~10 % av nya tokens och sparar hastighetsgränser hos Anthropic). För att hålla träffsäkerheten hög **lägger harnessen bara till**: nya meddelanden sist och nyladdade verktygsscheman *efter* det cachade verktygsblocket. Verktyg och systemprompt cachas i en timme; underagenter av samma form staggar sin uppstart så att syskonen läser det första barnets cacheinlägg i stället för att bygga upp det igen.
 
-Ett skript har ingen åtkomst till filsystem, nätverk, processer, moduler eller miljön: inga `fetch`, `require`, `import` eller `process`. Den enda vägen ut är ett verktygsanrop, och varje verktygsanrop går genom samma kontroller som ett anrop agenten gör direkt. Anrop som ett skript redan har gjort ångras inte när skriptet misslyckas efteråt.
+## Kodläge (`repl`)
 
-Den fullständiga listan över vad ett skript har finns i [`repl`-referensen](/sv-SE/handbok/referens/agentverktyg/#repl--kör-ett-skript-som-anropar-dina-verktyg).
+När serverns skriptkörare klarar sin låsningskontroll vid start får varje körning **`repl`**: ett skript i vanligt JavaScript (`await` och toppnivå-`return`) som kan loopa, filtrera, köra parallella `Promise.allSettled`-verktygsanrop, lagra små JSON-värden (`store`/`load`), söka i verktyg (`searchTools`/`describeTool`) och returnera bara det agenten behöver.
 
-## Vilka verktyg agenten anropar direkt
+- **Samma kontroller, ingen kringgång:** skript har ingen `fetch`, `fs`, `require`, `import` eller `process`. Varje anrop i skriptet till `tools.<name>()` passerar exakt samma lägesfilter, räcke och godkännandeprompt som ett direkt anrop (kort visar **Från ett skript som agenten kör** med **Visa skript**).
+- **Gränser mot översvämning:** högst **10** godkännanden och **10** frågor per skript. Om ett anrop avböjs avvisas alla återstående grindade anrop i det skriptet.
+- **Inga tappade verktyg vid fel:** om servern inte kan starta skript av infrastrukturskäl faller körningen tillbaka till att ladda dessa verktyg vid första användning under resten av sin livstid (utan att vidga behörigheterna).
+- **Fullständig revisionspost:** varje skript loggas innan det startar och listas under **Observability → Kodkörningar** (källa, utdata, processor och minne samt varje anrop i skriptet med redigerade argument).
 
-Agenten anropar en liten direkt uppsättning efter namn (fil- och skalverktyg, frågor, subagenter, checklistan, minnessökning, meddelanden och lägets egna åtgärder) plus `repl`. Alla andra verktyg nås på ett av två sätt:
+## Så begränsas skript (`cc_codemode`)
 
-- **Endast från ett skript**, när ett skript får anropa det. Dess beskrivning når aldrig modellen, så det kostar ingenting i prompten. Anropas det direkt ändå svarar det med hur det ska anropas från ett skript.
-- **Läses in vid första användning**, när ett skript inte får anropa det: verktyg som startar eller meddelar andra agentkörningar, fattar godkännanden, ändrar policy eller färdigheter, tar bort eller automatiserar delar av Control Center, håller eget tillstånd (`eval`) eller skriver om konversationen (`checkpoint`, `rewind`, `compact`). Agenten ser namnet, och att anropa det läser in det.
+Skript körs aldrig inne i `cc_server`. Varje skript körs i en separat `cc_codemode`-process (QuickJS-NG) som låser sig själv *innan* skriptet läses: seccomp och resursgränser på Linux, en profil i Seatbelt som nekar som standard på macOS, eller AppContainer och jobbobjekt på Windows. Den har inga miljövariabler, inga autentiseringsuppgifter och ingen åtkomst till filsystem eller nätverk – dess enda kanal är tillbaka till servern.
 
-[Verktygskontext och prompt-cachning](/sv-SE/handbok/koncept/verktygskontext/) förklarar varför den direkta uppsättningen är liten och densamma med eller utan `repl`. De exakta listorna finns i referenserna för [MCP-verktyg](/sv-SE/handbok/referens/mcp-verktyg/#direkt-enbart-i-skript-eller-inläst-vid-första-användning) och [inbyggda agentverktyg](/sv-SE/handbok/referens/agentverktyg/#alla-verktyg).
+## Relaterade guider
 
-Kodläget lägger aldrig till ett verktyg som konversationens läge inte tillåter. Lägets verktygsfilter tillämpas först, och ett skript kan bara anropa det som är kvar.
+- [Modellleverantörer och adaptrar](/sv-SE/handbok/how-to-guider/adapters/#finjustera-verktygskontext-och-promptcaching)
+- [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
 
-## När en körning har `repl`
+## Relaterade koncept
 
-En körning har `repl` när serverns skriptkörare klarade sin låsningskontroll ([Hur skript begränsas](#hur-skript-begränsas)). Ingen inställning ändrar det. En körning har fortfarande inte `repl` när köraren inte kan låsa in sig själv på serverns maskin, på en offentlig demo, när körningen inte tillhör någon arbetsyta, eller när arbetsytans gränser eller körningens logg inte kan läsas eller skrivas. En sådan körning anropar alla sina verktyg direkt.
-
-Kodläget fungerar för körningar av den inbyggda agenten och för agenter som når Control Centers verktyg via dess MCP-slutpunkt, till exempel Claude Code. Bara en körning som Control Center startade får `repl` på slutpunkten; alla andra klienter får alla verktyg utom `repl`.
-
-**Inställningar → Arbetsyta → Kodläge** visar **Otillgänglig** med serverns skäl när den här servern inte kan köra skript, och **Visa kodkörningar** öppnar de skript som har körts.
-
-### När skript inte kan köras
-
-En körning förlorar aldrig ett verktyg för att servern inte kan köra dess skript. När servern vägrar ett skript av en orsak som inte är skriptets egen (skript är inte tillgängliga, ingen ledig körplats frigjordes i tid, dess post kan inte skrivas, eller köraren kan inte starta eller låsa in sig själv), slutar körningen använda skript för resten av sin livstid:
-
-- en körning av den inbyggda agenten behåller `repl`, och varje verktyg den bara nådde från ett skript läses nu in vid första användning;
-- en körning på MCP-slutpunkten får en verktygslista med alla verktyg och utan `repl`, och dess klient får veta att listan har ändrats.
-
-De verktygen passerar samma lägesfilter, räcken och godkännanden som förut. Ett skript som misslyckas av egen orsak, genom att kasta ett fel, nå en gräns eller få ett anrop nekat, ändrar ingenting.
-
-När köraren inte startar av en orsak som inte är skriptets, kontrollerar servern låsningen igen, högst en gång i minuten, och stoppar eller återupptar skriptkörningen utifrån resultatet. Bara en kontroll som misslyckades när servern startade kräver en omstart.
-
-## Gränser
-
-Varje skript körs under gränser för tid, processortid, minne, verktygsanrop, samtidiga anrop och den utdata agenten läser. En arbetsytsadministratör justerar dem i **Inställningar → Arbetsyta → Kodläge** (**Justera gränser**); agenten kan begära lägre gränser för ett enskilt skript, aldrig högre. Tid som ett skript väntar på en person räknas inte. Serverägaren begränsar hur många skript som körs samtidigt och hur mycket minne ett enskilt får använda, och ingen arbetsyta, eller en enskild körning med sina subagenter, kan ta alla platser. Standardvärden och intervall finns i [`repl`-referensen](/sv-SE/handbok/referens/agentverktyg/#gränser).
-
-## Godkännanden och frågor
-
-Ett verktygsanrop från ett skript kontrolleras precis som ett direkt anrop: lägets verktygsfilter, [åtgärdsräckena](/sv-SE/handbok/koncept/racken/), godkännandefrågan och verktygets egna kontroller. Ett skript kan inte göra något som agenten inte kunde göra genom att anropa verktyget själv.
-
-När ett skripts anrop behöver godkännande visar godkännandekortet **Från ett skript som agenten kör**, och **Visa skript** öppnar skriptet i konversationen. För att ett skript inte ska översvämma dig med kort:
-
-- ett skript kan begära godkännande högst 10 gånger och ställa högst 10 frågor;
-- när du har nekat ett av dess anrop, nekas dess senare anrop som kräver godkännande utan att fråga.
-
-För körningar av den inbyggda agenten gäller att godkännandekort som orsakas av de kommandon ett skript kör, till exempel en git push, räknas mot samma gräns och upphör efter ett avslag på samma sätt.
-
-I en körning av den inbyggda agenten sparas inte ett godkännande för ett verktyg från en extern MCP-server: varje anrop frågar på nytt, om inte ytans autonomi är satt till **Agera fritt**.
-
-Om skriptet slutar innan du svarar dras kortet tillbaka, och ett svar som ges efter det godkänner ingenting.
-
-## I konversationen
-
-Ett `repl`-anrop visas i konversationen som en rad med skriptets beskrivning som rubrik. När du expanderar den visas skriptet, dess utdata och de verktygsanrop det gjorde under **Verktygsanrop**.
-
-Anropen läggs ut i den ordning skriptet är skrivet: en **Loop**, en **För varje**-callback, anrop som körs **Parallellt**, varje gren av en villkorssats och varje **Funktion** bildar en grupp, med hur dess anrop har avslutats hittills. Ett anrop som skriptet ännu inte har nått visas som **I kö**, och ett som det har passerat visas som **Hoppad över**. Långa grupper viker sin mitt men håller varje pågående, misslyckat eller nekat anrop synligt. Ett anrop som appen inte kan placera, till exempel ett som görs i en `then`-callback, listas under **Anrop som inte placerats i skriptet**. När skriptet har slutat öppnar **Öppna post** dess fullständiga post.
-
-## Posten
-
-Varje skript som körs registreras i sin arbetsyta innan det startar, och posten slutförs när det slutar. **Observability → Kodkörningar** listar dem, nyast först, filtrerade efter utfall, körning eller agent. En post visar:
-
-- skriptet, dess utdata och dess konsol;
-- när det startade, hur lång tid det tog, vilken processortid och vilket högsta minne det använde, och om det kördes genom den inbyggda agenten eller en extern;
-- hur det slutade, med enkla ord;
-- varje verktygsanrop, i ordning, med sitt utfall: om det tilläts, godkändes av en person eller nekades, hur lång tid en person tog på sig att besluta, dess argument (hemligheter borttagna) och storleken på dess resultat. Resultatet i sig sparas inte.
-
-Om servern stoppas medan ett skript körs stängs posten när servern startar igen, och posten säger det. Poster sparas tillsammans med sin körning: att radera körningen eller dess yta raderar dem. Medlemmar ser posterna för de ytor de kan öppna.
-
-## Hur skript begränsas
-
-Skript körs aldrig inne i servern. Varje skript körs i en egen process, ett litet program som följer med servern, `cc_codemode`, som kör JavaScript i QuickJS-NG-motorn. Innan det läser skriptet låser programmet sig självt med operativsystemets egna kontroller: på Linux ett filter för systemanrop och resursgränser, på macOS en sandlådeprofil som nekar allt som inte uttryckligen tillåts, på Windows ett AppContainer och ett jobbobjekt. Därefter kan det inte öppna filer, använda nätverket, starta processer eller se andra program. Det startar utan miljövariabler och har inga autentiseringsuppgifter. Dess enda kanal är servern, som svarar på dess verktygsanrop.
-
-Servern kontrollerar låsningen när den startar. Om låsningen inte håller på den maskinen, till exempel i en container vars säkerhetsprofil nekar ett av stegen, kör servern inga skript där. Ett skript körs aldrig med mindre inneslutning. Windows-låsningen har ännu inte körts på Windows.
-
-Se [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/#skript-i-kodläge) för vad låsningen täcker och inte täcker.
-
-## Se även
-
-- [Verktygskontext och promptcache](/sv-SE/handbok/koncept/verktygskontext/): varför den direkta uppsättningen är liten och densamma med eller utan `repl`.
-- [Inbyggda agentverktyg](/sv-SE/handbok/referens/agentverktyg/#repl--kör-ett-skript-som-anropar-dina-verktyg): indata till verktyget `repl`, vad ett skript har och dess gränser.
-- [`cc_server` CLI](/sv-SE/handbok/referens/cc-server-cli/#kodläge): de gränser serverägaren sätter.
+- [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/)
+- [MCP- och inbyggda agentverktyg (referens)](/sv-SE/handbok/referens/mcp-verktyg/)

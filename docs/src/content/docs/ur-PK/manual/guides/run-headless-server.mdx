@@ -1,25 +1,15 @@
 ---
-title: ہیڈلیس سرور چلائیں
-description: cc_server headless بائنری یا اس کی Docker امیج چلائیں، کسی کلائنٹ کو اس سے پیئر کریں اور اسے قابلِ رسائی بنائیں۔
-dateModified: 2026-11-08
+title: اپنا سرور اور فلیٹ ورکرز خود ہوسٹ کریں
+description: cc_server کو Docker یا بائنری سے چلائیں، ڈیسک ٹاپ اور ویب کلائنٹس کو جوڑیں، اور اختیاری طور پر cc_worker فلیٹ executors منسلک کریں۔
 slug: ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ہیڈلیس-سرور-چلائیں
-sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
+sourceHash: 375a89ad3f83ba91bdf165709e5a527cbaa53f18
 ---
 
-`cc_server` کو کسی ایسی مشین پر چلائیں جو آن رہتی ہو، پھر اپنے ڈیسک ٹاپ، براؤزر یا فون سے اس سے جڑیں۔ سرور macOS، Linux یا Windows پر headless چلتا ہے۔
+`cc_server` کو ہمیشہ آن رہنے والی مشین پر چلائیں تاکہ لیپ ٹاپ سوتے وقت بھی ایجنٹس چلتے رہیں اور ٹیم ایک ہی سرور شیئر کرے۔ ڈیسک ٹاپ ایپ، براؤزر ([app.usectrl.dev](https://app.usectrl.dev)) یا فون سے کنیکٹ کریں۔
 
-## Docker میں چلائیں (پہلے سے بنی امیجز)
+## Docker سے چلائیں (تجویز کردہ)
 
-ہر ریلیز GHCR کی چار امیجز کا ایک self-hosted اسٹیک شائع کرتی ہے — بیک اینڈ، دو static thin کلائنٹس اور اختیاری pairing relay — اس کے ساتھ اختیاری `cc-connect` sign-in سروس ([Connect سرور چلائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/connect-سرور-چلائیں/))۔ self-hosted انسٹال کے لیے کسی source checkout کی ضرورت نہیں۔ کوئی ورژن ٹیگ پن کریں (`ghcr.io/samuelalev/<image>:0.0.20`) یا `latest` پر چلتے رہیں۔
-
-| امیج                                          | یہ کیا ہے                                       | شائع کرتا ہے   |
-| ------------------------------------------------- | -------------------------------------------- | ---------------- |
-| `ghcr.io/samuelalev/cc-server`                | بیک اینڈ: ڈیٹا بیس، ایجنٹس، MCP، ویب ہکس        | `-p 9030:9030` |
-| `ghcr.io/samuelalev/cc-webapp`                | ویب کلائنٹ (اسٹیٹک nginx)                       | `-p 8080:8080` |
-| `ghcr.io/samuelalev/cc-remote`                | فون کمپینین PWA (اسٹیٹک nginx)                  | `-p 8081:8080` |
-| `ghcr.io/samuelalev/cc-signaling-server`      | انکرپٹڈ کنکشن ریلے (اختیاری)                   | `-p 8788:8788` |
-
-پورا اسٹیک بطور compose فائل:
+ورژن ٹیگ پن کریں (مثلاً `:0.0.20`) یا `:latest` استعمال کریں۔ تمام ڈیٹا `/data` میں رہتا ہے۔
 
 ```yaml
 services:
@@ -36,7 +26,7 @@ services:
     image: ghcr.io/samuelalev/cc-remote:latest
     ports: ["8081:8080"]
     restart: unless-stopped
-  signaling:
+  signaling: # optional fallback relay when clients cannot reach server directly
     image: ghcr.io/samuelalev/cc-signaling-server:latest
     ports: ["8788:8788"]
     restart: unless-stopped
@@ -45,140 +35,80 @@ volumes:
   cc_data:
 ```
 
-loopback سے آگے اس میں سے کچھ بھی ظاہر کرنے سے پہلے:
-
-- **`cc-server` امیج `CC_SERVER_INSECURE=1` کے ساتھ آتی ہے** تاکہ یہ `0.0.0.0` کو bind کر سکے۔ اس کے آگے TLS ختم کرنے والی reverse proxy (Caddy، Traefik، nginx یا Cloudflare Tunnel) لگائیں، یا certificate mount کریں، `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` سیٹ کریں اور `CC_SERVER_INSECURE` کو unset کریں۔ ہر flag کا ایک environment variable ہے جسے آپ `docker run -e …` یا `environment:` سے سیٹ کر سکتے ہیں۔ ایسے platform پر جو `PORT` inject کرتا ہے (Render، Fly)، امیج اسی پر سنتی ہے۔
-- **`/data` ہی واحد state ہے۔** والیوم کا بیک اپ رکھیں، اور کنٹینر کو بدلا جا سکتا ہے۔
-- **فراہم کنندہ کے راز `-e` کے بجائے mount شدہ `.env` میں جائیں۔** جب `GITHUB_APP_PRIVATE_KEY`، `GITHUB_CLIENT_SECRET`، `GOOGLE_OAUTH_CLIENT_SECRET`، `LINEAR_API_KEY` یا کوئی `SLACK_*SECRET*` اس کے process ماحول میں ہو تو سرور شروع ہونے سے انکار کرتا ہے۔ فائل کو صرف پڑھنے کے لیے `/app/bin/.env` پر mount کریں (`-v /secure/cc.env:/app/bin/.env:ro`)، یا Settings میں apps ترتیب دیں۔
-- **امیج کے اندر سے کلائنٹ پیئر کریں** پہلے کنکشن سے قبل (دیکھیں [Pair a client](#کلائنٹ-پیئر-کریں)):
-
+**loopback سے باہر کھولنے سے پہلے:**
+- ایک TLS reverse proxy (Caddy، Traefik، nginx، Cloudflare Tunnel) سامنے رکھیں، **یا** certs (`CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`) mount کریں اور `CC_SERVER_INSECURE` unset کریں۔
+- فراہم کنندہ کے راز (`GITHUB_APP_PRIVATE_KEY`، `GITHUB_CLIENT_SECRET`، `GOOGLE_OAUTH_CLIENT_SECRET`، `LINEAR_API_KEY`، `SLACK_*SECRET*`) صرف mount شدہ read-only `/app/bin/.env` میں رکھیں، **کبھی** `-e` سے نہیں (اگر یہ سرور کے ماحول میں export ہوں تو سرور boot ہونے سے انکار کرتا ہے)۔
+- اپنا پہلا کلائنٹ pair کریں:
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **سگنلنگ relay ایک فال بیک ہے۔** فون ایک براہِ راست راستہ (LAN، tailnet یا `wss://`) استعمال کرتا ہے جب وہ قابلِ رسائی ہو۔ اگر آپ کے کلائنٹس ہمیشہ سرور تک براہِ راست پہنچتے ہوں تو relay چھوڑ دیں۔
+## بائنری چلائیں اور سرور شروع کریں
 
-## سورس سے بنائیں
-
-آپ کو [fvm](https://fvm.app) کے ذریعے [Dart SDK](https://dart.dev/get-dart)، یہ ریپوزٹری، اور وہ native toolchain درکار ہے جو staging اسکرپٹ مانگتا ہے (Rust/`cargo`، `meson`، `ninja`، `pkg-config`، `git`، CMake اور ایک C++ compiler)۔ ریپوزٹری کی root ڈائریکٹری سے:
+ایک standalone archive ([Install](/ur-PK/ہدایت-نامہ/انسٹال/)) ڈاؤن لوڈ کریں یا سورس سے بنائیں (`scripts/natives/build_natives.sh && scripts/build_server.sh`)۔
 
 ```bash
-scripts/natives/build_natives.sh
-scripts/build_server.sh
-```
-
-native libraries لازمی ہیں: ان کے بغیر بنا ہوا سرور شروع ہونے سے انکار کرتا ہے اور غائب library کا نام بتاتا ہے۔ خالص `dart build cli` کے بجائے `scripts/build_server.sh` استعمال کریں، کیونکہ وہ سرور کو درکار media tools چھوڑ دیتا ہے۔ اجرائی فائل `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server` پر بنتی ہے؛ نیچے کی کمانڈز فرض کرتی ہیں کہ یہ فولڈر آپ کے `PATH` پر ہے۔ [standalone server archive](/ur-PK/ہدایت-نامہ/انسٹال/#علیحدہ-سرور) کے طور پر پہلے سے بنا ہوا سرور بھی اسی طرح کام کرتا ہے۔
-
-## کلائنٹ پیئر کریں
-
-ایک نئی data directory میں کوئی پیئر شدہ ڈیوائس نہیں ہوتی، اس لیے `pair` subcommand سے ایک بنائیں۔ یہ پہلے اسٹارٹ سے پہلے یا کسی چلتے سرور کے خلاف چل سکتا ہے:
-
-```bash
+# Mint a pairing key (30-day expiry; add --host <ip/dns> --client-url https://app.usectrl.dev for a web QR)
 cc_server pair --data-dir ./data --port 9030
-```
 
-یہ تین قدریں پرنٹ کرتا ہے جنہیں کلائنٹ کے کنیکٹ فارم میں پیسٹ کیا جاتا ہے:
-
-```
-Connect a thin client (paste into its connect form):
-  Server      ws://localhost:9030/rpc
-  Device id   web-client
-  Pairing key <a freshly generated key>
-```
-
-`--host` دیں اُس پتے کے ساتھ جس پر کوئی دوسری مشین dial کرے گی، کیونکہ وہاں سے `localhost` قابلِ رسائی نہیں۔ `--client-url` کے ساتھ یہ ٹرمنل سے اسکین ہونے والا QR بھی پرنٹ کرتا ہے جو ویب کلائنٹ کو پہلے سے بھرا ہوا کھولتا ہے:
-
-```bash
-cc_server pair --data-dir ./data --port 9030 \
-  --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
-```
-
-یہ ڈیوائس سرور کے owner کی ہے۔ پیئرنگ کبھی workspace نہیں بناتی: owner کا کلائنٹ onboarding کے دوران پہلا workspace بناتا ہے۔ credential 30 دن بعد ختم ہو جاتی ہے؛ اسی `--device` کے لیے نئی credential جاری کرنے کو `pair` دوبارہ چلائیں۔ `pair` کے تمام flags [CLI حوالہ](/ur-PK/ہدایت-نامہ/حوالہ/cc-server-cli/#pair) میں ہیں۔
-
-:::caution[یہ QR فون والا QR نہیں ہے]
-`--client-url` **ویب کلائنٹ** کے لیے لنک بناتا ہے۔ **Remote** فون ایپ کو ایک QR درکار ہے جو کسی چلتے کلائنٹ میں **ترتیبات → آپ → آپ کی ڈیوائسز** سے بنایا گیا ہو۔ دیکھیں [ڈیوائس پیئر کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ڈیوائس-پیئر-کریں/)۔
-:::
-
-پیئرنگ key کو خفیہ رکھیں۔ پہلے کنکشن پر سرور کے fingerprint کو کسی قابلِ اعتماد ذریعے سے ملا کر چیک کریں؛ کلائنٹ ایسے سرور سے انکار کرتا ہے جس کی شناخت بعد میں بدل جائے، اس لیے اگر آپ سرور بدلیں تو قابلِ اعتماد راستے سے دوبارہ پیئر کریں۔
-
-## سرور شروع کریں
-
-لوپ بیک پر، جو اُسی مشین کے کلائنٹ کے لیے درکار سب کچھ ہے:
-
-```bash
+# Local loopback only
 cc_server --data-dir ./data --port 9030
-```
 
-کسی دوسری مشین سے اُس تک پہنچنے کے لیے ہر انٹرفیس بائنڈ کریں۔ TLS کے بغیر غیر
-لوپ بیک بائنڈ **اسٹارٹ اپ پر مسترد** کر دیا جاتا ہے
-(`Refusing to bind non-loopback address … without TLS`)، لہٰذا کوئی سرٹیفکیٹ فراہم کریں:
-
-```bash
+# Public with TLS (non-loopback refuses to start without TLS or --insecure)
 cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
-```
 
-یا کسی قابلِ اعتماد نیٹ ورک پر reverse proxy میں TLS ختم کریں اور اس کے پیچھے سرور کو `--insecure` کے ساتھ شروع کریں:
-
-```bash
+# Behind a TLS-terminating reverse proxy
 cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` صرف بیرونی listener پر اثر ڈالتا ہے: کلائنٹ سیشنز ہمیشہ end-to-end encrypted ہوتے ہیں۔ proxy، NAT یا tunnel کے پیچھے، `--public-url` کو اُس پتے پر سیٹ کریں جس پر کلائنٹس ڈائل کرتے ہیں؛ یہ ڈیفالٹ کے طور پر مقامی bind ہوتا ہے۔ سرور جس tunnel کو خود سنبھالتا ہے اس کے لیے، [CLI حوالہ](/ur-PK/ہدایت-نامہ/حوالہ/cc-server-cli/#رسائی-اور-tls) میں `--tunnel` دیکھیں، یا **ترتیبات → سرور → کنکشن اور اسٹیٹس** میں **یہ سرور شیئر کریں** آن کریں۔
+systemd یا launchd کے تحت idle RAM کم رکھنے کے لیے `DART_VM_OPTIONS=--new_gen_semi_max_size=8` استعمال کریں۔ اسٹارٹ اپ لائن `cc_server exposure:` میں `bind`، `tls`، `relay`، `tunnel`، `owner` اور `sandbox=native|off|unavailable` چیک کریں۔
 
-سرور `SIGINT`/`SIGTERM` تک چلتا ہے۔ اسے `DART_VM_OPTIONS=--new_gen_semi_max_size=8` کے ساتھ systemd یا launchd کے تحت رکھیں، جو اس کی idle memory کم رکھتا ہے۔
+- **Sign-in کا انتخاب:** `cc_server connect status|enable --url …|disable` چلائیں یا `CC_CONNECT_URL` سیٹ کریں (`hosted`، `off`، یا URL)۔
+- **ویب origin:** اگر آپ `cc-webapp` خود ہوسٹ کر رہے ہیں تو اس کا origin `--allowed-origins` میں شامل کریں (ڈیفالٹ `https://app.usectrl.dev` اور loopback)۔
+- **Endpoints:** `GET /healthz` عوامی ہے؛ `POST /mcp` اور `GET /sse` کو ہمیشہ `Authorization: Bearer <token>` درکار ہے۔
 
-### اسٹارٹ اپ لائنیں پڑھیں
+## ڈیسک ٹاپ یا ویب کلائنٹس کو کنیکٹ کریں
 
-وہ لائن جو `cc_server exposure:` سے شروع ہوتی ہے، بتاتی ہے کہ سرور تک کس حد تک رسائی ممکن ہے (`bind`، `tls`، `relay`، `tunnel`)، آیا سرور کا owner ریکارڈ ہے (`owner`)، اور اس مشین پر ایجنٹس کیسے چلتے ہیں (`sandbox`):
+- **نئی ڈیسک ٹاپ یا ویب ایپ:** **سرور سے منسلک ہوں** پر کلک کریں، `ws(s)://…/rpc` URL درج کریں اور یا تو **دعوتی کوڈ** یا **ڈیوائس آئی ڈی + پیئرنگ کلید** (**پیئرنگ کلید استعمال کریں** کے تحت) درج کریں۔ یا **پیئرنگ لنک چسپاں کریں** استعمال کریں (کنیکٹ کرنے سے پہلے سرور کا پیش نظارہ دکھاتا ہے)۔
+- **ڈیسک ٹاپ پر سرورز شامل / تبدیل کریں:** **ترتیبات → سرور → کنکشن اور اسٹیٹس → Add server** کھولیں (LAN/tailnet discovery شامل ہے)، پھر **تبدیل کریں** پر کلک کریں (لائیو، ری اسٹارٹ کے بغیر)۔
 
-- `sandbox=native`: ہر ایجنٹ رن OS سینڈ باکس میں لپٹا ہوتا ہے۔
-- `sandbox=off`: آپ نے سرور کو `--sandbox off` کے ساتھ شروع کیا ہے، اس لیے ہر رکن کے ایجنٹس اس مشین پر بغیر کسی پابندی کے چلتے ہیں۔
-- `sandbox=unavailable`: ہوسٹ پر کوئی سینڈ باکس بیک اینڈ نہیں ہے (Windows، یا `bwrap` اور `socat` کے بغیر Linux)، اس لیے صرف وہ ایجنٹ رنز شروع ہوتے ہیں جن کا ذمہ دار سرور کا مالک ہو۔ باقی سب کے رنز یہ کہہ کر مسترد ہوتے ہیں: "اس سرور پر سینڈ باکس نہیں ہے، اس لیے یہاں صرف اس کا مالک ایجنٹس چلا سکتا ہے۔"
+:::note[عام کنکشن کی خرابیاں]
+- **براؤزر بلاک ہوا:** اس کا origin `--allowed-origins` میں شامل کریں۔
+- **سرور کی شناخت بدل گئی:** کلائنٹ سرور فنگر پرنٹ پن کرتا ہے؛ دوبارہ pair کرنے سے پہلے اسے آؤٹ آف بینڈ تصدیق کریں۔
+- **پورٹ استعمال میں ہے:** کوئی بھی مقامی ڈیسک ٹاپ سرور بند کریں یا کوئی اور `--port` دیں۔
+- **اس ورک اسپیس کا رکن نہیں:** ایڈمن سے دعوت مانگیں۔
+:::
 
-دیکھیں [سینڈ باکس پالیسیاں کنفیگر کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/سینڈ-باکس-پالیسیاں/#جانچیں-کہ-آپ-کے-ایجنٹ-رنز-سینڈ-باکس-میں-چلتے-ہیں-یا-نہیں)۔
+## Fleet worker (`cc_worker`) جوڑیں
 
-## کلائنٹ جوڑیں
+فلیٹ ورکرز لیز شدہ jobs کو بغیر کوئی durable state رکھے چلاتے ہیں۔ `cc_server` کی ہی release سے بنائیں:
 
-- **ڈیسک ٹاپ ایپ**: پہلی بار چلنے والی اسکرین پر **سرور سے منسلک ہوں** پر کلک کریں، یا سرور بعد میں **ترتیبات → سرور → کنکشن اور اسٹیٹس** سے شامل کریں۔ دیکھیں [ریموٹ سرور سے جڑیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ریموٹ-سرور-سے-جڑیں/)۔
-- **ویب کلائنٹ**: [app.usectrl.dev](https://app.usectrl.dev) کھولیں (یا ویب بلڈ کی اپنی کاپی)، **سرور سے منسلک ہوں** پر کلک کریں، اور سرور URL اور **پیئرنگ کلید استعمال کریں** کے تحت ڈیوائس id اور پیئرنگ کلید درج کریں۔
-- **فون**: کسی چلتے کلائنٹ سے **Remote** ایپ پیئر کریں۔ دیکھیں [ڈیوائس پیئر کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ڈیوائس-پیئر-کریں/)۔
+:::note[موجودہ دائرہ کار]
+عام ایجنٹ dispatch فلیٹ سے نہیں گزرتی۔ ورکرز ایک `agentRun` job کا `CC_JOB_COMMAND` (sandbox کے بغیر) ایک تازہ clone میں چلاتے ہیں؛ `pipelineStep`، `codeIndex` اور `goldenRender` صرف ایک `git` probe چلاتے ہیں؛ `benchmark` اور `evalBatch` غیر معاون ہیں۔
+:::
 
-`cc_server` کوئی web bundle نہیں دیتا (`GET /` 404 دیتا ہے)۔ ویب کلائنٹ خود کسی بھی HTTPS ہوسٹ پر چلائیں (`cc-webapp` امیج یہی کرتی ہے) اور اس کا origin `--allowed-origins` میں شامل کریں؛ ڈیفالٹ صرف `https://app.usectrl.dev` اور loopback کی اجازت دیتا ہے۔ اگر آپ web bundle `scripts/build_web.sh` کے بجائے ہاتھ سے بنائیں، تو بعد میں editor کی resource فائلیں `node tool/stage_resource_assets.mjs build/web` سے stage کریں۔
-
-## لوگ کیسے sign in کریں، یہ چنیں
-
-مالک سرور کے طور پر پہلا کلائنٹ جو جڑتا ہے اس سے پوچھا جاتا ہے کہ یہ سرور لوگوں کو GitHub، Google Calendar اور Linear میں کیسے sign in کرائے: **Control Center کی ایپس استعمال کریں**، **اپنی ایپس استعمال کریں** یا **اپنا Connect سرور استعمال کریں**۔ ٹرمینل سے یہی انتخاب یوں ہے:
-
-```bash
-cc_server connect status --data-dir ./data
-cc_server connect enable --url https://connect.example.com --data-dir ./data
-cc_server connect disable --data-dir ./data
-```
-
-سرور کے ماحول یا `.env` میں `CC_CONNECT_URL` (`hosted`، `off` یا ایک URL) اس کے بجائے انتخاب کو طے کرتا ہے۔ **اپنی ایپس استعمال کریں** کے ساتھ، ہر provider کو **ترتیبات → سرور → سنگل سائن آن → فراہم کنندہ ایپس** میں رجسٹر کریں؛ **میری GitHub ایپ بنائیں** GitHub کو ایک قدم میں سیٹ کرتا ہے۔ دیکھیں [GitHub App بنائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/github-app/) اور [Control Center Connect](/ur-PK/ہدایت-نامہ/حوالہ/connect/)۔
-
-Connect کے ذریعے sign-ins کو کسی عوامی پتے کی ضرورت نہیں۔ سرور کی اپنی apps کے ذریعے sign-ins براؤزر کو سرور پر واپس بھیجتے ہیں، اس لیے `--public-url` کو ایسے پتے پر سیٹ کریں جس تک لوگوں کے براؤزر پہنچ سکیں۔ ورک اسپیس کا admin ایک ورک اسپیس کے لیے یہ انتخاب **ترتیبات → ورک اسپیس → انٹیگریشنز** کے تحت بدل سکتا ہے۔
-
-## پورٹ ظاہر کرنے سے پہلے
-
-- **MCP کو اپنا ٹوکن درکار ہے۔** `POST /mcp` یا `GET /sse` کی ہر درخواست، loopback سمیت، `Authorization: Bearer <token>` بھیجنی لازمی ہے۔ سرور کا owner اسے **ترتیبات → سرور → MCP سرورز** میں پڑھتا اور بدلتا ہے۔ دیکھیں [MCP سرور استعمال کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/mcp-سرور/)۔
-- **`GET /healthz` عوامی ہے۔** یہ پورٹ تک پہنچ رکھنے والے کسی بھی شخص کو سرور کا id، نام، شناختی fingerprint اور ورژن بتاتا ہے۔
-
-ہر flag، environment variable اور subcommand [`cc_server` CLI حوالہ](/ur-PK/ہدایت-نامہ/حوالہ/cc-server-cli/) میں ہے۔ نامعلوم flags خاموشی سے نظرانداز ہو جاتے ہیں، اس لیے جب کوئی flag بے اثر لگے تو اسٹارٹ اپ لائنیں دیکھیں۔
+1. **بنائیں:** `cd apps/cc_worker && fvm dart build cli` (بائنری `build/cli/<os_arch>/bundle/bin/cc_worker` میں)۔
+2. **Pair:** `cc_server pair --data-dir <dir> --device my-worker --label "Build box"` چلائیں اور کلید ایک محدود فائل میں محفوظ کریں۔
+3. **چلائیں:**
+   ```bash
+   ./build/cli/<os_arch>/bundle/bin/cc_worker \
+     --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
+   ```
+   اختیاری flags: `--name`، `--max-jobs <n>` (ڈیفالٹ `4`)، clone ڈائریکٹری کے لیے `CC_WORKER_CACHE`۔
+4. **منظم کریں:** **Observability → Live → Workers** کھولیں تاکہ workers کو **ڈرین**، **جاری رکھیں**، **منسوخ کریں** یا **ہٹائیں** کریں اور **جابز** دیکھیں۔
 
 ## متعلقہ گائیڈز
 
-- [ریموٹ سرور سے جڑیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ریموٹ-سرور-سے-جڑیں/)
-- [ڈیوائس پیئر کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ڈیوائس-پیئر-کریں/)
-- [فلیٹ ورکر چلائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/فلیٹ-ورکر-چلائیں/)
+- [فون ایپ اور ڈیوائس پیئرنگ](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ڈیوائس-پیئر-کریں/)
 - [بیک اپ اور بحالی](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/بیک-اپ-اور-بحالی/)
-- [Connect سرور چلائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/connect-سرور-چلائیں/)
+- [Control Center Connect ہوسٹ کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/connect-سرور-چلائیں/)
+- [MCP کلائنٹس اور سرورز جوڑیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/mcp-سرور/)
 
 ## متعلقہ تصورات
 
-- [ڈیپلائمنٹ اور کلائنٹس](/ur-PK/ہدایت-نامہ/تصورات/ڈیپلائمنٹ/)
-- [ریموٹ کنٹرول اور موبائل](/ur-PK/ہدایت-نامہ/تصورات/ریموٹ-کنٹرول/)
+- [آرکیٹیکچر اور ڈیپلائمنٹ](/ur-PK/ہدایت-نامہ/تصورات/آرکیٹیکچر/)
+- [cc_server CLI اور بیک اپ کا حوالہ](/ur-PK/ہدایت-نامہ/حوالہ/cc-server-cli/)

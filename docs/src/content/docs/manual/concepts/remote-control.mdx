@@ -1,84 +1,40 @@
 ---
-title: Remote control and mobile
-description: How the phone reaches your server over direct or brokered end-to-end-encrypted connections and the layered access model that keeps that reach narrow.
+title: Mobile, chat bridges, and remote access
+description: How paired phones reach your server over end-to-end-encrypted direct or relayed connections, and how Slack bridges dial out with no open ports.
 ---
 
-**Remote control** pairs your phone with your `cc_server`, using
-**[Remote](https://remote.usectrl.dev/)**, the companion app at
-remote.usectrl.dev, so you can answer approvals, follow and steer agents,
-triage tickets and review pull requests away from your desk. What you can do
-there is described in [Use Control Center on your phone](/manual/guides/use-phone/).
-This page explains how the connection works and what keeps it safe.
+Control Center lets you work away from your desktop through two remote surfaces — the **Remote phone app** and the **Slack chat bridge** — both built so your server stays private and needs no open inbound ports.
 
-## How the phone reaches the server
+## Remote control and mobile
 
-A pairing carries a **connection descriptor**: every path to the server (LAN,
-tailnet, public `wss://`, relay) plus the server's identity fingerprint. The
-phone tries them and uses the best one it can reach. When none is reachable,
-it goes through a **relay**: the server joins an invite-gated room on a relay
-broker, and paired clients join it with short-lived admission tokens.
+When you pair a phone (**Settings → You → Your devices**), the QR code embeds a URL **fragment** (`https://<pwa-host>/#<payload>`) containing every reachable path (LAN, tailnet, public `wss://`, relay), a device ID, pairing key, and 30-day expiry. Browsers never send URL fragments to the host.
 
-Every session, direct or relayed, is end-to-end encrypted between the phone and
-the server. The relay forwards records it cannot decrypt, though it sees IP
-addresses, sizes and timing and could drop or delay traffic. The server and the
-services it talks to still see your content, and encryption in transit does not
-encrypt data stored on the server.
+- **Direct first, relay fallback:** the phone picks the best reachable path. When none is reachable, both sides join an invite-gated **relay** room forwarding **end-to-end encrypted** frames (the relay sees IPs/sizes/timing, never plaintext).
+- **Fingerprint pinning:** the phone confirms and pins the server's identity on first connect, refusing future mismatches.
+- **Authenticated ≠ trusted:**
+  - Every request still checks **workspace membership** and **repository grants**.
+  - Phones are a **lower client tier** — device management, backups/exports, SSO, MCP servers, environments, fleet control, and take-over are blocked regardless of role.
+  - Phone MCP access is restricted to a small ticket/agent/space allowlist.
+  - **Rate limits:** 120 calls/min (30 mutations) shared across a user's devices. Revoking a device drops live sessions within seconds.
+  - Background push alerts carry zero message text.
 
-## The pairing link
+*(Note: phone QR links and `cc_server pair --client-url` web/desktop links have different formats and are not interchangeable.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Chat bridges (Slack)
 
-The payload rides in the URL **fragment**, the part after `#` that browsers do
-not send to the page's host. It carries the connection descriptor, a new device
-id, a pairing key and an expiry. The phone stores the pairing on the device and
-removes the fragment from the address bar. The app's own code can read the
-fragment, so use a trusted app host and treat the link as a secret.
+The Slack bridge makes Slack a live surface on your workspace without hosting a public webhook:
 
-There are two link shapes and they are **not interchangeable**. The phone QR
-from **Settings → You → Your devices** is the full descriptor above, for the
-Remote app. `cc_server pair --client-url` prints a simpler link (server URL,
-device id and key) for the **web** and **desktop** clients. Both credentials
-expire after 30 days, and server-wide device-age and idle-timeout policies can
-end them sooner.
+- **Outbound only:** your own Slack app uses **Socket Mode**; the shared Control Center app routes references through Connect and long-polls them. Nothing dials into your server.
+- **Identity & membership on every event:** unlinked users, non-members, and read-only roles (`viewer`/`guest`) are refused with an explanation in-thread. Linking happens via a DM one-time code or verified email match, and never substitutes for membership.
+- **Commands draft, people create:** `/cc ticket` only creates a private draft in Settings until the sender confirms it.
+- **Echo & card design:** inbound messages carry a provenance tag so they don't loop back out. One live **task card** updates in place above the reply (streaming requires Slack's paid Agents & AI Apps feature; otherwise replies post whole). Bot credentials live beside the workspace database (excluded from DB backups).
 
-On first use the phone asks you to confirm the server, then pins its
-fingerprint. A server whose identity later changes is refused; re-pair through
-a trusted channel if you really replaced it.
+## Related guides
 
-## The access model
+- [Phone app and device pairing](/manual/guides/pair-a-device/)
+- [Slack and chat bridges](/manual/guides/slack-integration/)
 
-A paired device is **authenticated, not trusted**. Several independent checks
-keep a leaked pairing from becoming full control of the server:
+## Related concepts
 
-- **Membership is the boundary.** The pairing proves which device you are. What
-  you may read or change comes from your role in the workspace each request
-  names, checked on every call, and from your repository grants for anything
-  that shows code. A device whose user is not a member is refused with "Not a
-  member of this workspace".
-- **A phone is a lower tier.** Operations reserved for full clients are refused
-  for a phone whatever its user's role: managing paired devices, backups and
-  exports, single sign-on, MCP servers, environments, process and fleet control,
-  and taking over a running agent.
-- **Few MCP tools.** If the phone calls MCP tools, only a short allow-list of
-  ticket, agent, space and message tools is offered.
-- **Rate limits per person.** Remote traffic is capped at 120 calls a minute,
-  30 of them changes, shared across all of one person's devices.
-- **Live revocation.** Revoking a device drops its open sessions within seconds.
-
-## Live updates
-
-A paired phone receives the same live updates as the desktop: new agent
-messages, tickets assigned to you, approvals waiting. The server only forwards
-an event for a workspace you are a member of. With background notifications
-turned on, the phone also gets alerts while the app is closed; they carry no
-message text.
-
-## See also
-
-- [Use Control Center on your phone](/manual/guides/use-phone/)
-- [Pair a device](/manual/guides/pair-a-device/)
-- [Deployment and clients](/manual/concepts/deployment/): where the phone sits among the clients
-- [Workspaces and isolation](/manual/concepts/workspaces/): the per-call scoping this leans on
-- [Multiplayer — identity, membership and presence](/manual/concepts/multiplayer/): roles, membership and repo grants
+- [Architecture and deployment](/manual/concepts/architecture/)
+- [Permissions, roles, and SSO](/manual/concepts/authorization/)

@@ -63,13 +63,35 @@ class AppLocalizationsFa extends AppLocalizations {
       'برنامه را از نو راه‌اندازی کنید تا آخرین ساخت سرور را بردارد.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'سرور متصل را به‌روزرسانی کنید و فرآیند ⁨cc_server⁩ آن را دوباره راه‌اندازی کنید.';
+
+  @override
   String get agentActivityWaiting => 'در انتظار فعالیت…';
 
   @override
   String get created => 'ایجاد شد';
 
   @override
-  String get dictationStart => 'شروع دیکته';
+  String dictationStart(String shortcut) {
+    return 'شروع دیکته ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'توقف دیکته ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'نگه دارید تا صحبت کنید ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'رها کنید برای توقف';
+
+  @override
+  String get dictationFinalizing => 'در حال نهایی‌سازی…';
 
   @override
   String get dictationListening => 'در حال شنیدن…';
@@ -1685,7 +1707,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'تشخیص خرابی، خطا و عملکرد برای رفع باگ فرستاده می‌شود (فقط ساخت‌های انتشار).';
+      'تشخیص خرابی، خطا و عملکرد برای رفع باگ فرستاده می‌شود.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1696,14 +1718,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'تشخیص خرابی، خطا و عملکرد را بفرستید تا مشکلات سریع‌تر رفع شوند (فقط ساخت‌های انتشار). هر وقت در تنظیمات ← حریم خصوصی می‌توانید عوضش کنید.';
+      'تشخیص خرابی، خطا و عملکرد را بفرستید تا مشکلات سریع‌تر رفع شوند. هر وقت در تنظیمات ← حریم خصوصی می‌توانید عوضش کنید.';
 
   @override
   String get usageAnalyticsTitle => 'اشتراک تحلیل‌های استفاده';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'همهٔ کلاینت‌های این سرور رویدادهای استفادهٔ مستعار (صفحه‌ها، کنش‌ها، شمارش‌ها) را می‌فرستند، فقط در ساخت‌های انتشار. هرگز نام، محتوای پیام، مسیر فایل یا نشانی ایمیل.';
+      'همهٔ کلاینت‌های این سرور رویدادهای استفادهٔ مستعار (صفحه‌ها، کنش‌ها، شمارش‌ها) را می‌فرستند. هرگز نام، محتوای پیام، مسیر فایل یا نشانی ایمیل.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1719,7 +1741,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'رویدادهای استفادهٔ مستعار را از همهٔ کلاینت‌های این سرور بفرستید تا بفهمیم کدام قابلیت‌ها مفیدند (فقط ساخت‌های انتشار). هرگز نام، محتوای پیام، مسیر فایل یا نشانی ایمیل. هر وقت در تنظیمات ← حریم خصوصی می‌توانید عوضش کنید.';
+      'رویدادهای استفادهٔ مستعار را از همهٔ کلاینت‌های این سرور بفرستید تا بفهمیم کدام قابلیت‌ها مفیدند. هرگز نام، محتوای پیام، مسیر فایل یا نشانی ایمیل. هر وقت در تنظیمات ← حریم خصوصی می‌توانید عوضش کنید.';
 
   @override
   String get blocked => 'مسدود';
@@ -12640,7 +12662,15 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return '⁨cc_server⁩ در حال اجرا ⁨$serverVersion⁩ است در حالی که این برنامه ⁨$appVersion⁩ است. برنامه را دوباره راه‌اندازی کنید تا آخرین بیلد همراه را بردارد؛ در توسعه، با ⁨dart build cli⁩ در ⁨apps/cc_server⁩ دوباره بسازید.';
+    return '⁨cc_server⁩ در حال اجرا ⁨$serverVersion⁩ است در حالی که این برنامه ⁨$appVersion⁩ است. برنامه را دوباره راه‌اندازی کنید تا آخرین بیلد همراه را بردارد.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle => 'سرور متصل قدیمی‌تر از این برنامه است';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return '⁨cc_server⁩ متصل ⁨$serverVersion⁩ است در حالی که این برنامه ⁨$appVersion⁩ است. سرور را به‌روزرسانی کنید و فرآیند ⁨cc_server⁩ آن را دوباره راه‌اندازی کنید.';
   }
 
   @override
@@ -16934,6 +16964,72 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'نماد سینی سیستم را روشن کنید تا Control Center با پنجرهٔ بسته هم در حال اجرا بماند.';
+
+  @override
+  String get desktopSectionDictation => 'دیکته در هر جا';
+
+  @override
+  String get desktopDictationShortcutTitle => 'میان‌بر';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'در هر برنامه‌ای آن را فشار دهید تا دیکته شروع شود و دوباره فشار دهید تا متن در جایی که مکان‌نما قرار دارد درج شود.';
+
+  @override
+  String get desktopDictationRecord => 'ضبط میان‌بر';
+
+  @override
+  String get desktopDictationRecording => 'میان‌بری فشار دهید…';
+
+  @override
+  String get desktopDictationClear => 'حذف میان‌بر';
+
+  @override
+  String get desktopDictationInvalid =>
+      'یک کلید تغییردهنده را با یک حرف، عدد یا کلید فاصله ترکیب کنید، یا از یک کلید تابعی استفاده کنید.';
+
+  @override
+  String get desktopDictationReserved =>
+      'سیستم یا بیشتر برنامه‌ها از این ترکیب کلید استفاده می‌کنند. ترکیب دیگری انتخاب کنید.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'این سیستم اجازه نمی‌دهد برنامه‌ها میان‌بر را نگه دارند وقتی برنامهٔ دیگری در جلو است.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'اجازه دادن به Control Center برای تایپ کردن در برنامه‌های دیگر';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS پیش از آنکه یک برنامه بتواند در برنامهٔ دیگری تایپ کند، مجوز دسترس‌پذیری را می‌خواهد. بدون آن، متن دیکته‌شده کپی می‌شود و خودتان آن را جای‌گذاری می‌کنید.';
+
+  @override
+  String get desktopDictationPermissionAction => 'درخواست مجوز';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'در این سیستم، متن دیکته‌شده در کلیپ‌بورد کپی می‌شود تا خودتان آن را جای‌گذاری کنید.';
+
+  @override
+  String get dictationHudInserted => 'درج شد';
+
+  @override
+  String get dictationHudCopied => 'کپی شد. هرجا لازم است جای‌گذاری کنید.';
+
+  @override
+  String get dictationHudNothingHeard => 'چیزی شنیده نشد';
+
+  @override
+  String get dictationHudCancel => 'لغو دیکته';
+
+  @override
+  String get dictationHudStop => 'توقف و درج';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut از قبل توسط برنامهٔ دیگری یا سیستم استفاده می‌شود. میان‌بر دیگری ضبط کنید.';
+  }
 
   @override
   String get desktopSectionLogin => 'راه‌اندازی';
@@ -22403,7 +22499,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22498,6 +22594,59 @@ class AppLocalizationsFa extends AppLocalizations {
   String get documentCanvasToolLaser => 'نشانگر لیزری';
 
   @override
+  String get documentCanvasToolFill => 'پرکردن';
+
+  @override
+  String get documentCanvasToolEmbed => 'جاسازی';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name بیش از حد بزرگ است. بوم فایل‌هایی تا حجم $megabytes مگابایت را می‌پذیرد.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'در حال بارگذاری $count فایل',
+      one: 'در حال بارگذاری ۱ فایل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فایل بارگذاری شد',
+      one: '۱ فایل بارگذاری شد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent از $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'در انتظار';
+
+  @override
+  String get documentCanvasUploadPaused => 'متوقف شده';
+
+  @override
+  String get documentCanvasUploadPause => 'توقف بارگذاری';
+
+  @override
+  String get documentCanvasUploadResume => 'ادامه بارگذاری';
+
+  @override
+  String get documentCanvasUploadCancel => 'لغو بارگذاری';
+
+  @override
   String get documentCanvasToolLock => 'نگه داشتن ابزار فعال پس از ترسیم';
 
   @override
@@ -22561,9 +22710,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get documentCanvasLink => 'پیوند';
 
   @override
-  String get documentCanvasEditPoints => 'ویرایش نقاط';
-
-  @override
   String get documentCanvasLock => 'قفل کردن';
 
   @override
@@ -22582,19 +22728,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get documentCanvasOpacity => 'شفافیت';
 
   @override
-  String get documentCanvasFill => 'پرکردن';
-
-  @override
   String get documentCanvasSolid => 'توپر';
-
-  @override
-  String get documentCanvasFillHachure => 'هاشور موازی';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'هاشور متقاطع';
-
-  @override
-  String get documentCanvasFillZigzag => 'زیگزاگ';
 
   @override
   String get documentCanvasStrokeWidth => 'ضخامت خط';
@@ -22621,18 +22755,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'نقطه‌چین';
 
   @override
-  String get documentCanvasSloppiness => 'میزان دست‌آزادی';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'معمار';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'هنرمند';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'کارتونیست';
-
-  @override
   String get documentCanvasEdges => 'لبه‌ها';
 
   @override
@@ -22642,16 +22764,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get documentCanvasRound => 'گرد';
 
   @override
-  String get documentCanvasBreakPolygon => 'شکستن چندضلعی';
-
-  @override
   String get documentCanvasArrowType => 'نوع پیکان';
 
   @override
   String get documentCanvasArrowSharpElbow => 'زانوی تیز';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'زانوی گرد';
 
   @override
   String get documentCanvasArrowheadStart => 'نوک پیکان ابتدا';
@@ -22672,32 +22788,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'مثلث';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'مثلث خطی';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'دایره';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'دایره خطی';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'لوزی خطی';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: یک';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: چند';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Crow\'s foot: یک یا چند';
-
-  @override
   String get documentCanvasFont => 'قلم';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'دست‌نویس';
 
   @override
   String get documentCanvasFontNormal => 'معمولی';
@@ -22730,20 +22821,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'میانه';
 
   @override
-  String get documentCanvasLinkToElement => 'پیوند به عنصر';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'برای پیوند، روی یک عنصر کلیک کنید';
-
-  @override
-  String get documentCanvasLinkedElement => 'عنصر دیگری در این تخته';
-
-  @override
   String get documentCanvasLinkEdit => 'ویرایش پیوند';
-
-  @override
-  String get documentCanvasLinkRemove => 'حذف پیوند';
 
   @override
   String get documentCanvasFindHint => 'جستجو در بوم';

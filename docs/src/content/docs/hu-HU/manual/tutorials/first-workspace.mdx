@@ -1,72 +1,46 @@
 ---
 title: Az első munkaterületed
-description: Hozzon létre egy munkaterületet, regisztráljon bele egy repót, és győződjön meg saját szemével az elszigetelési határról.
+description: Hozzon létre egy munkaterületet, regisztráljon egy tárolót, és győződjön meg róla, hogyan maradnak elszigetelve a munkaterületek.
 slug: hu-HU/kezikonyv/oktatoanyagok/elso-munkaterulet
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Mit fog felépíteni
+import { Steps } from '@astrojs/starlight/components';
 
-Az oktatóanyag végére a következőkkel fog rendelkezni:
+**Amit elkészít:** egy projektmunkaterület regisztrált tárolóval, egy azonnal futtatható ügynökkel, és egy második, üres munkaterülettel, amely megmutatja, hogyan maradnak elkülönülve a projektek.
 
-- A projektjéről elnevezett munkaterület
-- Egy bele regisztrált Git-repó
-- Hat előre létrehozott ügynök, amelyek közül az egyiket már annyira beállította, hogy futni tud
-- Egy második, üres munkaterület, amely igazolja az elszigetelési határt
+**Előfeltételek:** Ön legyen a szerver tulajdonosa (alapértelmezés szerint ez igaz, ha saját szervert futtató asztali gépen dolgozik), és legyen a szerver gépén egy Git-checkout, amelynek `origin` címe GitHubra, GitLabra vagy Bitbucketre mutat.
 
-A bevezető már létrehozott Önnek egy munkaterületet. Ez az oktatóanyag egy újat készít, hogy a folyamat minden részét lássa.
+<Steps>
 
-Szervertulajdonosnak kell lennie, vagyis annak, aki a szervert beállította: csak ő hozhat létre munkaterületeket. Egy saját szervert futtató asztali kliensen ez Ön.
+1. **Munkaterület létrehozása**
 
-Mielőtt elkezdené, válasszon egy Git-checkoutot a szervert futtató gépen, amelynek `origin` távoli tárolója a github.com, gitlab.com vagy bitbucket.org címre mutat.
+   Kattintson a címsorban a munkaterület-chipre, válassza a **Munkaterület hozzáadása…** lehetőséget, adjon meg egy projektnevet (például `api-service` vagy `frontend-v2`), majd kattintson a **Munkaterület hozzáadása** gombra.
 
-## 1. lépés: Munkaterület létrehozása
+   A Control Center átvált az új munkaterületre, és hat ügynököt hoz létre (`ceo`, `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer`), valamint a beépített pipeline-okat. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, és ellenőrizze, hogy mindegyik megjelenik-e üres állapotjelzőkkel.
 
-1. Kattintson a címsávban a munkaterület chipjére
-2. Válassza a **Munkaterület hozzáadása…** lehetőséget
-3. Adjon meg egy nevet, amely azonosítja a projektet, például „api-service” vagy „frontend-v2”
-4. Kattintson a **Munkaterület hozzáadása** gombra
+2. **Tároló hozzáadása**
 
-A Control Center átvált az új munkaterületre, és a bejövő elemek nézetére érkezik. A munkaterülethez tartozik egy CEO-ügynök, öt szakértő ügynök (`qa`, `architect`, `engineer`, `librarian` és `content-synthesizer`), valamint a beépített pipeline-ok.
+   Nyissa meg a **Beállítások → Munkaterület → Tárolók** menüpontot, és kattintson a **Tároló hozzáadása** gombra. Keresse meg a szerver gépén lévő checkoutját, válassza ki, majd kattintson a **Tároló hozzáadása** gombra.
 
-Ellenőrizze: nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot. A névsorban hat ügynök szerepel, mindegyik mellett üreges állapotgyűrűvel, mert egyik sem futott még.
+   A listában meg kell jelennie `owner/repo` nevével és a kódhosztjával.
 
-## 2. lépés: Tároló regisztrálása
+3. **Egy ügynök beállítása**
 
-1. Lépjen a **Beállítások → Munkaterület → Tárolók** pontra
-2. Kattintson a **Tároló hozzáadása** gombra
-3. Böngésszen a Git-checkoutjához. A párbeszédpanel a szervert futtató gépen lévő mappákat mutatja, nem a kliensen lévőket.
-4. Válassza ki a checkoutot, és kattintson a **Tároló hozzáadása** gombra
+   Az új munkaterület ügynökei adapter és modell nélkül indulnak. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, válassza ki az `engineer` ügynököt, állítsa be az **Adapter** mezőt `Control Center (built-in)` értékre, a **Modell** mezőben válasszon egy modellt a csatlakoztatott szolgáltatótól, majd kattintson a **Módosítások mentése** gombra.
 
-Ellenőrizze: a tároló megjelenik a listában az `owner/repo` nevével és a forrásszolgáltatójával.
+   (Ha a modelllista üres, csatlakoztasson egy szolgáltatót a **Beállítások → Szerver → Modellszolgáltatók** menüpontban.)
 
-## 3. lépés: Tegyen egy ügynököt futtathatóvá
+4. **Munkaterület-elszigetelés ellenőrzése**
 
-A munkaterület ügynökeinek még nincs adaptere és modellje: a bevezető csak az első munkaterületén állította be őket. Állítson be most egyet.
+   Hozzon létre egy második munkaterületet a címsori chipről, ahogy az 1. lépésben. Figyelje meg, hogy a **Tárolók**, a **Terek**, a jegyek és a memória üresek, és hogy az `engineer` ügynöknek még nincs adaptere vagy modellje.
 
-1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot
-2. Válassza ki az `engineer` ügynököt a névsorban
-3. A **Beállítások** lapon állítsa az **Adapter** mezőt `Control Center (built-in)` értékre, és válasszon **Modell**t egy olyan szolgáltatótól, amelyet a Beállítások → Szerver → Modellszolgáltatók alatt csatlakoztatott
-4. Nyomja meg a **Módosítások mentése** gombot
+   Minden munkaterület a saját adatbázisfájljában tárolja az adatait, így a projektek között semmi nem szivárog át. Váltson vissza a címsori chipen vagy a **Munkaterületek kezelése** menüponton keresztül.
 
-Ellenőrizze: nyissa meg újra az ügynököt, és a két mező a kiválasztott értékeket mutatja.
-
-## 4. lépés: Nézze meg az elszigetelési határt
-
-Hozzon létre egy második munkaterületet a címsáv chipjéről, pontosan az 1. lépés szerint. Aztán vessen rá egy pillantást:
-
-- A **Beállítások → Munkaterület → Tárolók** üres. Az egy perccel ezelőtt regisztrált repó nincs ott.
-- A **Beállítások → Munkaterület → Ügynökök** hat ügynököt tartalmaz, de ezek mások: a 3. lépésben beállított adapter itt nincs beállítva.
-- A terek listája, a jegyek és a memória is üres.
-
-Minden munkaterület saját adatbázisában tárolja az adatait, így az egyik semmilyen módon nem érhet el a másikat.
-
-Váltson vissza a címsáv chipjével, vagy nyissa meg a **Munkaterületek kezelése** pontot, hogy egymás mellett lássa őket.
-
-A teljes modellért olvassa el a [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/) oldalt.
+</Steps>
 
 ## Összefoglalás
 
-Létrehozott egy munkaterületet, végignézte, ahogy egy CEO-t és öt szakértőt kap, regisztrált bele egy repót, ellátta az egyik ügynököt adapterrel és modellel, és meggyőződött róla, hogy egy második munkaterület mindebből semmit sem oszt meg.
+Létrehozott egy munkaterületet, regisztrált egy tárolót, beállított egy ügynököt, és megerősítette, hogy egy második munkaterület teljesen elszigetelten indul.
 
-**Következő:** [Az első ügynök indítása](/hu-HU/kezikonyv/oktatoanyagok/elso-ugynok/), hogy munkára fogja a munkaterületet.
+**Következő:** [Az első ügynök indítása](/hu-HU/kezikonyv/oktatoanyagok/elso-ugynok/), hogy munkába állítsa a munkaterületet.

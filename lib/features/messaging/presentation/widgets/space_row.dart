@@ -44,6 +44,7 @@ class SpaceRow extends StatefulWidget implements CcFluidHoverTarget {
     this.menuItems,
     this.menuSemanticLabel,
     this.menuRevealed = false,
+    this.hoverCard,
   });
 
   /// An icon column before the title (the tray's link rows). Null leaves
@@ -113,6 +114,9 @@ class SpaceRow extends StatefulWidget implements CcFluidHoverTarget {
   /// Shows the overflow trigger even when this row is not itself hovered.
   /// The enclosing card sets this while the pointer is on the card.
   final bool menuRevealed;
+
+  /// The row's hover card (see [SpaceRowLayout.hoverCard]).
+  final Widget? hoverCard;
 
   @override
   bool get fluidHoverEnabled => true;
@@ -240,6 +244,7 @@ class _SpaceRowState extends State<SpaceRow> {
             count: widget.count,
             menuItems: widget.menuItems,
             menuSemanticLabel: widget.menuSemanticLabel,
+            hoverCard: widget.hoverCard,
           );
         },
       );

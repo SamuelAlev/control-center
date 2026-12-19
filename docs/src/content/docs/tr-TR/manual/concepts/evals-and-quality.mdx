@@ -1,70 +1,44 @@
 ---
 title: Eval’ler ve kalite
-description: Eval paketleri ve sürüme sabitlenmiş beceri kampanyaları, ve kanıtlarının nasıl yorumlanacağı.
+description: Tek görevli eval paketlerinin ve sürüme sabitlenmiş beceri kampanyalarının ajan davranışını nasıl ölçtüğü ve bu kanıtların nasıl güvenle okunacağı.
 slug: tr-TR/kilavuz/kavramlar/evaller-ve-kalite
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Gözlemlenebilirlik → Kalite** hem tek görevlik eval paketlerini hem de
-eşleştirilmiş beceri kampanyalarını içerir. Bir beceri kampanyası, bir paketi
-belirli bir model ve harness tarafından kullanıldığı biçimiyle ölçer; tek başına
-Markdown'ının kalitesini değil.
+**Gözlemlenebilirlik → Kalite**, iki tür kalite denetimini izler: tek görevli **eval paketleri** ve eşleştirilmiş **beceri değerlendirme kampanyaları**.
 
 ## Eval paketleri
 
-Bir **eval paketi**, bir ajana karşı çalıştırılacak bir görevin çalışma alanı
-kapsamlı tanımıdır: bir istem, bir hedef ajan ve mod, isteğe bağlı kurulum,
-sabitlenmiş bir SHA’ya sahip isteğe bağlı bir test düzeneği ve bir
-değerlendirici listesi. Değerlendiricilerde önce deterministik olanlar çalışır;
-onların ifade edemediği şeyleri ise LLM rubriğine dayalı bir yargıç kapsar.
-
-Beş başlangıç paketi, bir çalışma alanı oluşturulduğunda tohumlanır. Bu paketler orkestrasyon önerilerini, yerleştirilmiş bir hatayı bulan bir incelemeyi, plan modunun salt okunur kalmasını, plan modunun bir plan üretmesini ve bir bilet gidiş-dönüşünü kapsar. Eski çalışma alanları geriye dönük doldurulmaz.
-
-Kalite sekmesi her paketi en son çalıştırmalarıyla birlikte listeler. Sunucu bir paketi çalıştıramaz: **Çalıştır**, “Paket çalıştırılamadı” mesajıyla sonuçlanır.
+Bir **eval paketi**, bir ajana karşı yinelenebilir bir testi tanımlar: istem, hedef ajan ve mod, isteğe bağlı olarak bir SHA'ya sabitlenmiş bir fikstür ve değerlendiriciler (önce deterministik denetimler, geri kalanı için LLM-rubrik yargıcı). Yeni çalışma alanları; orkestrasyon önerileri, hata bulma incelemeleri, salt okunur plan modu, plan çıktısı ve bilet gidiş-dönüşü konularını kapsayan beş başlangıç paketi tohumlar. *(Not: sunucu şu anda paketleri doğrudan çalıştıramaz — **Çalıştır** tıklamak `"Couldn't run the suite"` bildirir.)*
 
 ## Beceri kampanyaları
 
-Bir kampanya, aynı görev ve yürütme yapılandırması altında iki kolu
-karşılaştırır. Aday ya yoktur, ya normal biçimde kullanılabilir, ya açıkça
-yüklenir, ya da daha önceki bir sürümle veya sabit bir ortam becerisi
-envanteriyle karşılaştırılır. Bunlar farklı soruları yanıtlar; zorunlu yükleme
-bir teşhistir, normal keşif için bir puan değildir.
-[Beceri kılavuzu](/tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme/#bir-beceriyi-değerlendirme)
-bir karşılaştırmanın nasıl seçileceğini ve bütçeli bir çalıştırmaya nasıl izin
-verileceğini açıklar.
+Bir **beceri kampanyası**, bir beceri paketinin belirli bir model ve harness üzerinde bir görev külliyatında gerçekten yardımcı olup olmadığını ölçer; **tüm paket karması** (`SKILL.md`, betikler, referanslar, varlıklar) ile külliyata, adaptöre, sağlayıcıya ve modele sabitlenir. Becerideki herhangi bir dosyayı değiştirmek önceki kanıtları geçersiz kılar.
 
-Kanıt, tam **tüm paket hash'ine** aittir: `SKILL.md`, üst veri, betikler, başvurular ve varlıklar. Sunucu ayrıca görev kümesini, adaptörü, sağlayıcıyı ve modeli sabitler. Bir başvuruyu düzenlemek, `SKILL.md` değişmemiş olsa bile mevcut kanıtı geçersiz kılar. Bir model takma adı, istenen şeyi kaydeder; sağlayıcının değişmez ağırlıklarını değil.
+- **Eşleşmiş kollar:** aday *yok*, *kullanılabilir*, *zorlanmış yükleme* (yalnızca tanılama), *önceki ve güncel* veya *bileşim* karşılaştırmasını, her denemede taze bağlam, ev dizini ve fikstürle özdeş bir temele karşı yapar.
+- **Dokuz hazır külliyat:** yardımcılık, yönlendirme, güvenlik, aktarım ve bileşim kapsayan yerel pilot görevler (genel bir kıyaslama değil).
+- **İlerleme ve kurtarma:** bağlantı kopmalarından sağ çıkar; iptal kısmi sonuçları korur; sunucu yeniden başlatmaları tamamlanmamış işi sessizce yeniden kredi harcamak yerine *kesintiye uğramış* olarak işaretler.
 
-Her deneme taze bağlam, home ve test düzeneği durumu alır. Eşleştirilmiş kollar, bildirilen beceri müdahalesi dışında aynı politikayı ve görev koşullarını kullanır. Hedefin yokluğu, adayın üst verisinin ve dosyalarının kullanılamadığı anlamına gelir; tüm arka plan yönergelerinin ya da becerilerinin kaldırıldığı anlamına gelmez.
+## Kanıtları temkinli okumak
 
-İlerleme yeniden bağlanmalardan sonra da korunur; iptal kısmi sonuçları tutar; yeniden başlatma ise tamamlanmamış işi, ücretli çağrıları sessizce yinelemek yerine kesintiye uğramış olarak işaretler.
+- **Sonuçlar iddialardan üstündür:** bağımsız doğrulayıcılar, ortaya çıkan eserleri ve davranışı denetler; ajanın öz beyanını değil.
+- **Yükleme ≠ yararlılık:** bir beceri dosyasını okumak, modelin ona uyduğunu kanıtlamaz.
+- **Tekrarlar ≠ yeni görevler:** küçük örnekler, kısmi çalıştırmalar veya bilinmeyen harcama *Karar yok (yeterli kanıt yok)* sonucunu üretir — sonuçsuz sonuçları asla güvenlik ya da iyileşme kanıtı olarak görmeyin.
+- **Tek tek gerilemeleri inceleyin:** toplu kazançlar zarar görmüş bir görevi ya da yetkisiz bir yan etkiyi gizleyebilir. Bir güvenlik taraması, çalışma zamanı güvenliği ve yararlılık üç ayrı denetimdir.
+- **Uyumsuz yapılandırmaları asla birleştirmeyin:** sonuçlar yalnızca test edilen tam model, harness, politika, fikstür ve beceri kümesi için geçerlidir.
 
-## Kanıtları ihtiyatlı okuma
+## Muhafaza ve sınırlar
 
-- **Doğruluğa sonuçlar karar verir.** Bağımsız doğrulayıcılar, eserleri ve ortaya çıkan davranışı denetler; ajanın başardığı yönündeki iddiasını değil.
-- **Yükleme ile faydalılık farklı şeylerdir.** Bir dosyanın okunması, modelin yönergelerini izlediğini kanıtlamaz; gözlemlenemeyen erişim bilinmez kalır.
-- **Eşleştirilmiş temel sürümü koruyun.** Tek başına başarılı bir aday çalıştırması fayda sağlamaz. Yok sayılan becerileri, başarısız denemeleri ve maliyetlerini sayın; yalnızca en iyi yeniden denemeyi tutmayın.
-- **Tekrarlar yeni görevler değildir.** Küçük örneklemler, eksik kapsam, kimlik kayması ve bilinmeyen harcama bir revizyonu benimsemeyi gerekçelendiremez. Tamamlanmış bir kampanya yine de sonuçsuz kalabilir; iyileşme gösterememek denklik ya da gerileme kanıtı değildir.
-- **Tek tek gerilemeleri inceleyin.** Toplu kazançlar zarar görmüş bir görevi ya da izinsiz bir yan etkiyi gizlememelidir. Bir güvenlik taraması, çalışma zamanı güvenliği ve faydalılık ayrı kanıtlardır.
-- **Uyumsuz sonuçları birleştirmeyin.** Başka bir model, harness, ilke, test düzeneği veya beceri bileşimi başka bir yapılandırmadır.
+- **Yerleşik harness** ve **Claude CLI** üzerinde desteklenir (filo çalışanları ve Windows hariç).
+- Her deneme, ağ erişimi olmayan ve fikstürünün dışına erişimi olmayan sınırlandırılmış bir konukta çalışır; muhafazası eksik olan çalıştırmayı reddeder (macOS'ta sert bir bellek kotası yoktur; Linux bubblewrap gerektirir).
+- Kanıt dışa aktarımları, deneme başına `256 KiB` ve dışa aktarım başına `16 MiB` ile sınırlı ve düzenlenmiştir. Sentetik güvenlik denetimleri karantinayı geçersiz kılmaz ya da bir beceriyi güvenli olarak onaylamaz.
 
-Paketle gelen görev külliyatları, birkaç beceri ailesi için fayda, yönlendirme ve güvenliği kapsayan, yerelde yazılmış dokuz pilottur; ayrıca aktarım ve bileşim için ayrılmış (held-out) görevler içerir. Becerinin amacına uyanı seçin. Bunlar herkese açık bir kıyaslama değildir; kurulu herhangi bir becerinin faydalı olduğuna dair kanıt da değildir.
+## İlgili kılavuzlar
 
-## Yürütme ve kanıt sınırları
-
-- **yerleşik harness** ve **Claude CLI** adaptörleri desteklenir. Fleet worker’ları ve Windows desteklenmez.
-- Her deneme, ağ erişimi olmayan ve test düzeneğinin dışına erişimi bulunmayan sınırlandırılmış bir konukta çalışır; sağlayıcı kimlik bilgileri sunucuda kalır. Muhafazası olmayan bir ana makine, ana makine kabuğuna dönmek yerine çalışmayı reddeder. macOS **sert bir bellek kotası uygulamaz**; Linux bubblewrap gerektirir.
-- Claude CLI, kendi araçları ve ortam becerileri devre dışı bırakılmış olarak çalışır; konuğa yalnızca Control Center’ın köprüsü üzerinden erişir. CLI sürümü veya araç yüzeyi değişirse deneme geçersiz olur.
-- Deneme kanıtı sansürlenir ve 256 KiB ile sınırlandırılır; bir dışa aktarım 16 MiB ile sınırlandırılır ve özel kaynakların eksiksiz bir yeniden oynatımı değildir.
-- Sentetik güvenlik denetimleri, gerçek veri sızdırmaya karşı direnci kanıtlamaz; karantinayı geçersiz kılmaz ve bir beceriyi güvenli olarak onaylamaz.
+- [Beceriler ve çalışma alanı belleği](/tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme/)
+- [Maliyetler, gözlemlenebilirlik ve tanılama](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
 
 ## İlgili kavramlar
 
-- [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/): bir paketin
-  sabitlediği yapılandırma
-- [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/): muhafaza ve yetki
-  sınırları
-- [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/): özerklik ayarı
-- [Maliyetleri ve bütçeleri yönetme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/): bir
-  çalıştırmayla birlikte kaydedilen harcama
-- [Gözlemlenebilirliği okuyun](/tr-TR/kilavuz/nasil-yapilir/gozlemlenebilirlik/): **Kalite** sekmesinin nerede durduğu
+- [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/)
+- [Sandbox'lar ve korumalar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/)

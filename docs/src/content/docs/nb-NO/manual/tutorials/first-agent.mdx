@@ -1,70 +1,52 @@
 ---
 title: Send ut din første agent
-description: Opprett en agent, gi den et område og en oppgave, og se kjøringen strømme tilbake.
+description: Opprett en agent, send den en oppgave i et område, og inspiser den fullførte kjøringen.
 slug: nb-NO/handbok/veiledninger/forste-agent
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## Det du skal bygge
+import { Steps } from '@astrojs/starlight/components';
 
-Når du er ferdig med denne veiledningen, har du:
+**Det du bygger:** din egen konfigurerte agent, et område for å snakke med den, og én fullført kjøring på en isolert kopi av repoet ditt.
 
-- En agent du har opprettet og konfigurert selv
-- Et område der du og den agenten snakker sammen
-- Én fullført kjøring, med agentens arbeid i et isolert worktree og en rad i agentens kjøringslogg
+**Forutsetninger:** [Ditt første arbeidsområde](/nb-NO/handbok/veiledninger/forste-arbeidsomrade/) fullført, med et repo registrert og minst én modellleverandør tilkoblet.
 
-Forutsetninger: [Ditt første arbeidsområde](/nb-NO/handbok/veiledninger/forste-arbeidsomrade/) fullført, slik at dette arbeidsområdet har et repo registrert og minst én modellleverandør tilkoblet.
+<Steps>
 
-## Steg 1: Opprett en agent
+1. **Opprett en agent**
 
-1. Gå til **Innstillinger → Arbeidsområde → Agenter**
-2. Klikk **Ny**. En agent som heter «Navnløs agent» opprettes og velges i agentlisten; du konfigurerer den på stedet.
-3. På fanen **Innstillinger** fyller du ut:
-   - **Navn**: noe kort og lett å huske, som `alice`. Dette er det du skriver etter `@`.
-   - **Tittel**: hva den gjør, f.eks. «Backend-utvikler»
-- **Adapter**: `Control Center (built-in)`
-   - **Modell**: velg fra listen den tilkoblede leverandøren tilbyr
-4. Trykk **Lagre endringer**
+   Åpne **Innstillinger → Arbeidsområde → Agenter** og klikk **Nye**. Fyll inn på fanen **Innstillinger**:
+   - **Navn:** et kort identifikator som brukes etter `@`, for eksempel `alice`
+   - **Tittel:** f.eks. `Backend engineer`
+   - **Adapter:** `Control Center (built-in)`
+   - **Modell:** hvilken som helst modell fra din tilkoblede leverandør
 
-**Sjekkpunkt.** Raden i agentlisten viser agentens navn og en hul statusring.
+   Klikk **Lagre endringer**. Agenten vises i listen med en tom statusring.
 
-## Steg 2: Start et område
+2. **Opprett et område**
 
-1. I sidepanelet finner du **Områder**-delen og klikker på **+**-knappen
-2. Gi området et navn
-3. Under **Legg til agenter** velger du agenten du nettopp opprettet
-4. Under **Arkiv som skal tas med**, la repoet du registrerte være valgt
-5. Klikk **Opprett**
+   Klikk **+** ved siden av **Områder** i sidefeltet, gi området et navn, velg den nye agenten under **Legg til agenter**, la repoet ditt være avkrysset under **Arkiv som skal tas med**, og klikk **Opprett**.
 
-Området åpnes. Control Center klargjør en kopi av repoet for dette området, på sin egen gren. Kildeutsjekkingen din blir aldri rørt.
+   Control Center klargjør en separat kopi av repoet på sin egen gren. Den lokale kildeutsjekkingen din blir aldri redigert.
 
-## Steg 3: Send en oppgave
+3. **Send en oppgave**
 
-Skriv én konkret, liten oppgave mot repoet du registrerte. Noe med et kontrollerbart utfall fungerer best: legg til en test, rett opp en lint-feil, gi et symbol nytt navn.
+   Skriv en liten, verifiserbar oppgave (som å legge til en test, fikse en lint-feil eller gi et symbol nytt navn) og trykk Enter. Når det bare er én agent i området, trenger du ikke å nevne den med `@`.
 
-Trykk Enter. Med én agent i området vekker en vanlig melding den; du trenger ikke å `@`-nevne den.
+   Sendeknappen blir til en stoppknapp mens agenten strømmer tankene, verktøykallene og redigeringene sine.
 
-**Sjekkpunkt.** Send-knappen i skrivefeltet blir til en stopp-knapp, og svaret fra agenten begynner å komme inn.
+4. **Sjekk kjøringsloggen**
 
-## Steg 4: Se den jobbe
+   Hvis agenten stiller et spørsmål, svar rett i chatten. Når den er ferdig, åpne **Innstillinger → Arbeidsområde → Agenter**, velg agenten din og åpne **Logger**.
 
-Samtalen viser kjøringen mens den skjer: agentens resonnering, hvert verktøykall (fillesing og -skriving, søk, skallkommandoer) med resultatet, og sammendraget.
+   Du ser én kjøringsrad med status, varighet, tidsstempler og adapter, og ringen i agentlisten blir ensfarget.
 
-Hvis agenten spør deg om noe, svarer du i samtalen, og den fortsetter.
+</Steps>
 
-## Steg 5: Sjekk resultatet
-
-1. Åpne **Innstillinger → Arbeidsområde → Agenter** og velg agenten din
-2. Åpne fanen **Logger**
-
-**Sjekkpunkt.** Én kjøringsrad som viser status, varighet, start- og sluttidspunkt og adapteren den kjørte på. Ringen i agentlisten er nå ensfarget.
-
-Når du vil ha dette arbeidet som en pull request, be agenten i samme samtale om å åpne en. Den ber om din godkjenning før den pusher, og igjen før den åpner pull requesten.
+Vil du gjøre resultatet om til en pull request? Be agenten i samme chat. Den ber om din godkjenning før den pusher eller åpner PR-en.
 
 ## Oppsummering
 
-Du opprettet en agent, konfigurerte adapteren og modellen dens, ga den et område og en oppgave og så en ekte kjøring fullføres i et isolert worktree uten å røre utsjekkingen din.
+Du opprettet en agent, ga den et område og en ekte oppgave, og bekreftet at den kjørte trygt i sin egen kopi av repoet ditt.
 
-**Neste:** [Gjennomgå din første pull request](/nb-NO/handbok/veiledninger/forste-pr/) for å lære gjennomgangsarbeidsflyten.
-
-Mer om agenter: [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/). For detaljer om utsending: [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/).
+**Neste:** [Gjennomgå din første pull request](/nb-NO/handbok/veiledninger/forste-pr/) for å inspisere differ, kommentere og slå sammen. For mer bakgrunn, se [Hvordan agenter fungerer](/nb-NO/handbok/konsepter/agentmodell/).

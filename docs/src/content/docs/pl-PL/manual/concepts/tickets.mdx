@@ -1,59 +1,50 @@
 ---
-title: Zgłoszenia i delegowanie
-description: Dlaczego zgłoszenie śledzi pracę, nie wysyłając jej, jak chronione jest delegowanie oraz czym dysponuje kopia lustrzana dostawcy, a czym nie.
+title: Zgłoszenia, potoki i orkiestracja
+description: Jak praca przepływa od pojedynczych zgłoszeń, przez delegowanie z zabezpieczeniami, po powtarzalne potoki DAG i zatwierdzone orkiestracje całych zespołów.
 slug: pl-PL/podrecznik/koncepcje/zgloszenia
-sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
+sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
 ---
 
-Zgłoszenie to jednostka pracy, którą śledzi Control Center: tytuł, treść, status, właściciel i miejsce w drzewie. Nie jest tym, względem czego agenci wykonują pracę: praca agenta żyje w rozmowach, a ustrukturyzowany wynik uruchomienia trafia do dziennika uruchomień.
+Control Center oferuje trzy sposoby organizowania pracy, zależnie od tego, jak jasne są kroki:
 
-## Przypisanie odnotowuje właściciela; nic nie wysyła
+| Jeśli chcesz…                                     | Użyj                                                       |
+| --- | --- |
+| Prowadź jedno zadanie albo przekaż je jednemu agentowi | **Zgłoszenia** (i wiadomości w przestrzeni) |
+| Uruchamiaj znany proces zawsze w ten sam sposób | **Potoki** |
+| Sformułuj duży cel i pozwól zespołowi zaproponować plan | **Orkiestracja** |
 
-Przypisanie zgłoszenia do agenta zapisuje, kto jest jego właścicielem, i publikuje zdarzenie domenowe [**Przypisano zgłoszenie**](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/#zgłoszenia). Nie rozpoczyna żadnego uruchomienia. Jeśli chcesz, aby konkretny agent pracował nad zgłoszeniem, poproś go o to w rozmowie, albo krok potoku je uruchamia, albo inny agent deleguje do niego pracę.
+## Zgłoszenia i delegowanie
 
-Dwie rzeczy reagują na przypisanie. Zgłoszenie przypisane do **zespołu** budzi lidera zespołu wraz z listą członków, aby mógł przekazać pracę jednemu z nich. A każdy potok z wyzwalaczem **Przypisano zgłoszenie** startuje.
+Samo **zgłoszenie** zapisuje pracę (tytuł, status, właściciela, priorytet, linki, hierarchię), a nie jej wykonanie. Przypisanie zgłoszenia agentowi rejestruje własność bez uruchamiania przebiegu. (Przypisanie zgłoszenia, którego odbiorcą jest **zespół**, budzi lidera, a wyzwalacz potoku **Przypisano zgłoszenie** może uruchomić się automatycznie.)
 
-## Kopia lustrzana i nakładka
+- **Lustro i nakładka:** w przypadku zsynchronizowanych systemów śledzenia, takich jak Linear, dostawca posiada *lustro* (tytuł, opis, priorytet, status, etykiety, URL); Control Center posiada *nakładkę* (przypisanie, delegowanie, powiązanie z przestrzenią, rodzic, projekt, powiązane pull requesty). Usunięcie działa tylko lokalnie, więc zsynchronizowane zgłoszenia mogą pojawić się ponownie przy następnej synchronizacji.
+- **Ograniczenia cyklu życia:** agenci muszą przestrzegać `backlog → open → inProgress → inReview → done` (oraz `blocked`, `failed`, `cancelled`). Ludzie mogą wybrać dowolny status, łącznie z ponownym otwieraniem zakończonych zgłoszeń.
+- **Delegowanie z zabezpieczeniami:** `delegate_task`, `delegate_ticket` i `ask_agent` uruchamiają sprawdzenia po stronie serwera: maksymalna głębokość łańcucha **3**, brak cykli, autonomia delegowanego ≤ autonomia delegującego oraz wspólna koperta budżetowa. Gdy zgłoszenie podrzędne zostanie zakończone, agent delegujący zostaje wybudzony.
 
-Zgłoszenie może być czysto lokalne albo wsparte zewnętrznym trackerem, takim jak Linear, a oba te elementy niesie w jednym wierszu.
+## Potoki (powtarzalne przepływy pracy)
 
-**Kopia lustrzana** (tytuł, opis, priorytet, etykiety, status oraz własny klucz i adres URL trackera) należy do trackera, gdy zgłoszenie jest zdalne, a odświeżenie ją przepisuje. **Nakładka** (przypisanie, delegowanie, powiązanie z przestrzenią, element nadrzędny, projekt, powiązane pull requesty) należy wyłącznie do Control Center: tracker nic o niej nie wie, a odświeżenie jej nigdy nie dotyka. Ten podział sprawia, że synchronizacja w ogóle jest bezpieczna.
+Zapisany graf kroków to **potok**; jedno wykonanie z wspólnym stanem, kosztami i wznawialnością po restartach serwera to **uruchomienie**.
 
-Zgłoszenie w Control Center jest nadrzędne przy usuwaniu: usunięcie zgłoszenia jest **tylko lokalne**, więc zgłoszenie oparte na dostawcy, które usuniesz, może powrócić przy następnej synchronizacji.
+- **Rodzaj kroku a treść:** *rodzaj* określa harmonogramowanie (po sukcesie wszystkich, po zakończeniu wszystkich lub na gałęzi routera); *treść* to właściwa praca (prompt agenta, skrypt bash, komentarz PR, bramka zatwierdzenia, cel).
+- **Pokoje i stan:** krok **Open conversation** tworzy wspólny katalog roboczy dla kolejnych kroków agenta (każdy krok ma własną nazwaną rozmowę). Kroki przekazują dane przez wspólną mapę stanu za pomocą symboli zastępczych `{{key}}` i reduktorów, zamiast wywoływać się nawzajem.
+- **Wyzwalacze:** ręczne, harmonogram, webhook lub 24 zdarzenia domenowe. Wyzwalacze nieręczne działają bez udziału człowieka (dlatego ich włączenie zwykle wymaga administratora obszaru roboczego). Osiem z 14 wbudowanych potoków jest domyślnie wyłączonych — **przełącznik potoku, a nie wyzwalacz, je włącza**.
+- **Wbudowane:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` i `skill_analysis` są zawsze włączone; `workspace_backup` jest domyślnie włączony; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` i `pr_digest` są domyślnie wyłączone.
+- **Zabezpieczenia awaryjne:** kroki wstrzymane na dłużej niż 24 h (poza zatwierdzeniami orkiestracji i celami) oraz kroki nieidempotentne przerwane przez restart kończą się niepowodzeniem zamiast ślepo się powtarzać. Ponowienia korzystają z liniowego lub wykładniczego opóźnienia, zanim zastosowane zostanie `continueOnFail`.
 
-## Graf cyklu życia wiąże agentów, a nie Ciebie
+## Orkiestracja (zaplanuj raz, wykonuj deterministycznie)
 
-Statusy przebiegają tak: `backlog → open → inProgress → inReview → done`, gdzie
-`blocked` to pętla boczna, a `failed` / `cancelled` to pozostałe stany końcowe.
+Gdy dasz orkiestratorowi (zwykle `ceo`) duży cel, zwraca on ustrukturyzowaną propozycję: powtórzony **cel**, **role** (istniejące lub nowo zatrudnione), **DAG podzadań**, opcjonalne **badania/dyskusję**, **syntezę** i **budżet**, zakotwiczoną w zgłoszeniu nadrzędnym i wspólnej przestrzeni.
 
-Graf przejść jest egzekwowany wyłącznie wobec agentów i automatyzacji, więc zdezorientowany agent nie może cofnąć zgłoszenia z końcowego stanu. Osoba może przenieść zgłoszenie do dowolnego statusu z listy wyboru, także ponownie otwierając zakończone. Graf jest zabezpieczeniem dla automatyzacji, a nie regułą określającą, jak praca może przebiegać. Zobacz [Cykl życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/cykl-zycia-zgloszenia/).
+- **Agenci planują, ludzie zatwierdzają:** nie istnieje narzędzie agenta do zatwierdzania planu. Po zatwierdzeniu w Plan Studio deterministyczna funkcja zamienia go w prawdziwy potok (zero wywołań LLM), zatrudnia nowe role, po czym **zespół** je przyjmuje, a **projekt** obejmuje zgłoszenie nadrzędne i uruchamia przebieg w Twoim imieniu.
+- **Limit budżetu:** przed każdym nowym krokiem serwer sprawdza wydatki względem budżetu. Po osiągnięciu limitu przebieg się wstrzymuje (trwające kroki kończą się), aż zlecający kliknie **Podnieś limit**.
 
-## Delegowanie z zabezpieczeniami
+## Powiązane poradniki
 
-Delegowanie to miejsce, w którym agent tworzy pracę dla innego agenta, i zarazem miejsce, w którym mogłyby wyciekać uprawnienia, dlatego zabezpieczenia działają po stronie serwera, a nie w instrukcjach promptu. Każde przekazanie (`delegate_task`, `delegate_ticket`, `ask_agent`) przechodzi te same kontrole, zanim cokolwiek zostanie utworzone:
+- [Zgłoszenia i projekty](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
+- [Potoki i wyzwalacze](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
+- [Tryb planu i Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/)
 
-- **Głębokość**: łańcuch głębszy niż 3 agenty jest odrzucany
-- **Cykl**: przekazanie z powrotem do agenta, który już jest w łańcuchu, albo do takiego, który czeka na delegującego, jest odrzucane
-- **Pułap autonomii**: autonomia delegowanego w przestrzeni nie może przekraczać autonomii delegującego
-- **Koperta budżetowa**: delegowanie wydaje pozostały budżet delegującego z twardym limitem i nie może go zwiększyć
+## Powiązane koncepcje
 
-Odmowa trafia do delegującego agenta wraz z powodem. Gdy delegowane zgłoszenie zostanie ukończone, zakończone niepowodzeniem albo anulowane, agent, który je delegował, zostaje obudzony w rozmowie, z której delegował.
-
-## Hierarchia, powiązania i projekty
-
-Zgłoszenie może mieć element nadrzędny i pod-zgłoszenia oraz może blokować inne zgłoszenie, być z nim powiązane lub je duplikować. Usunięcie elementu nadrzędnego pozostawia jego pod-zgłoszenia jako zgłoszenia najwyższego poziomu.
-
-**Projekt** to ugrupowanie zgłoszeń w obrębie obszaru roboczego, dążące do
-wspólnego celu. Projekty należą wyłącznie do Control Center i nigdy nie
-synchronizują się z zewnętrznym dostawcą.
-
-## Zobacz też
-
-- [Potoki i automatyzacja](/pl-PL/podrecznik/koncepcje/potoki/): zdarzenia zgłoszeń mogą wyzwolić potok
-- [Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/): skąd bierze się DAG podzgłoszeń
-- [Model agentów](/pl-PL/podrecznik/koncepcje/model-agentow/): komu przypisywane jest zgłoszenie
-- [Zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/#zgłoszenia): zdarzenia cyklu życia zgłoszenia
-- [Cykl życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/cykl-zycia-zgloszenia/): statusy, pola, przejścia, relacje
-- [Twórz i zarządzaj zgłoszeniami](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
-- [Deleguj pracę agentom](/pl-PL/podrecznik/poradniki/delegowanie-zgloszen/)
-- [Organizuj pracę w projektach](/pl-PL/podrecznik/poradniki/projekty/)
+- [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/)
+- [Kroki potoku i zdarzenia domenowe – dokumentacja](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/)

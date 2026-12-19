@@ -1,79 +1,63 @@
 ---
-title: Crea e configura un agente
-description: Aggiungi un agente a uno spazio di lavoro, assegnagli un adattatore, un modello, delle skill e dei permessi e verifica che venga eseguito.
+title: Crea e configura agenti
+description: Aggiungi agenti personalizzati, scegli il loro adattatore e modello, collega le skill, imposta i permessi e raggruppali in team.
 slug: it-IT/manuale/guide/crea-agente
-sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
+sourceHash: 11a20a706fbae8aa591449591d0de3d013d20f17
 ---
 
-Ogni spazio di lavoro viene popolato con sei agenti — un CEO più `qa`, `architect`, `engineer`, `librarian` e `content-synthesizer` — quindi di solito hai già degli agenti prima di aver configurato il primo.
+Ogni nuovo spazio di lavoro inizia con sei agenti: `ceo`, `qa`, `architect`, `engineer`, `librarian` e `content-synthesizer`. Puoi personalizzarli o creare tutti gli agenti e i team che ti servono.
 
 ## Prima di iniziare
 
-- L'agente avrà bisogno di un backend. Collega un fornitore per l'harness integrato in **Impostazioni → Server → Fornitori di modelli**, oppure installa la CLI di Claude Code sulla macchina che ospita `cc_server`.
-- Se vuoi che l'agente porti con sé delle skill, installale prima in **Impostazioni → Spazio di lavoro → Competenze**. Il modulo dell'agente ti consente solo di attivare o disattivare skill già esistenti nello spazio di lavoro.
+- Collega un fornitore di modelli in **Impostazioni → Server → Fornitori di modelli** (oppure installa la CLI di Claude Code sulla macchina del server).
+- Installa le skill dello spazio di lavoro che vuoi collegare in **Impostazioni → Spazio di lavoro → Competenze**.
 
-## Aggiungi l'agente
+## Crea un agente
 
-1. Apri **Impostazioni → Spazio di lavoro → Agenti**.
-2. Fai clic su **Nuovo** accanto al filtro dell'elenco.
+1. Apri **Impostazioni → Spazio di lavoro → Agenti** e fai clic su **Nuovo**.
+2. Compila la scheda **Impostazioni**:
+   - **Nome:** identificatore breve usato dopo `@` (una parola sola o trattini bassi — le menzioni nel compositore si fermano a trattini, punti o spazi).
+   - **Prompt di sistema:** istruzioni aggiuntive facoltative accodate al prompt dell'agente.
+   - **Riporta a:** collegamento facoltativo nell'organigramma (non incide sulla delega ai team).
+   - **Adattatore e modello:** scegli **Control Center (built-in)** insieme a un modello di un fornitore collegato, oppure **Claude Code** se la sua CLI è installata sul server.
+   - **Skill:** fai clic sui chip per attivare o disattivare le skill dello spazio di lavoro. (Le skill con ambito repository si caricano automaticamente; vedi [Come funzionano gli agenti](/it-IT/manuale/concetti/modello-agenti/#skill-con-ambito-di-repository).)
+   - **Avanzate → Timeout di silenzio (minuti):** interrompi un'esecuzione bloccata dopo 1–240 minuti senza output (se vuoto, si usa il valore predefinito della modalità).
+3. Fai clic su **Salva modifiche**.
 
-Viene creato e selezionato un agente chiamato **Agente senza nome**, con la scheda **Impostazioni** del suo pannello dei dettagli aperta.
+Su un agente predefinito, **Ripristina i valori predefiniti** riporta il suo titolo, la persona, le skill e la linea di riporto originali una volta salvato. Per rimuovere un agente, scorri fino a **Zona pericolosa** e fai clic su **Elimina**.
 
-## Assegna un nome
-
-- **Nome** — l'identificatore breve usato nelle @-menzioni, per esempio `alice`. Usa una sola parola o caratteri di sottolineatura: una menzione si interrompe a un trattino, a un punto o a uno spazio, quindi un nome che ne contiene uno non può essere menzionato.
-- **Prompt di sistema** — istruzioni aggiuntive facoltative, iniettate come sezione «Istruzioni per l'agente»; non sostituiscono il resto del prompt assemblato.
-- **Riferisce a**: un altro agente. Non decide a chi delega il leader di un team.
-
-Fai clic su **Salva modifiche** in fondo al modulo. Per un agente del popolamento iniziale, **Ripristina i valori predefiniti** accanto ripristina il titolo, la persona, le competenze e il riporto gerarchico iniziali; non viene scritto nulla finché non salvi.
-
-## Assegna un adattatore e un modello
-
-Il menu a discesa **Adattatore** elenca i runner che l'host del server ha davvero: **Control Center (built-in)** sempre, e **Claude Code** quando la sua CLI è stata rilevata su quell'host. I fornitori di modelli come Anthropic, OpenAI o Cursor si collegano all'adattatore integrato, non come runner separati.
-
-:::note[Un adattatore vuoto significa il loop integrato]
-Anche senza modello impostato, chiede ad Anthropic il suo valore predefinito, quindi un agente del tutto non configurato viene eseguito solo se hai collegato un account Anthropic. Gli specialisti del popolamento iniziale non hanno né l'uno né l'altro; impostali entrambi su qualsiasi agente che intendi usare.
+:::note[Adattatore predefinito]
+Un agente senza adattatore usa come ripiego **Control Center (built-in)** con il modello predefinito di Anthropic. Gli agenti predefiniti negli spazi di lavoro aggiuntivi partono senza impostazioni: scegli un adattatore e un modello prima di eseguirli.
 :::
 
-Per l'adattatore integrato l'elenco arriva in tempo reale dai fornitori che hai collegato in **Impostazioni → Server → Fornitori di modelli**, quindi un fornitore senza credenziale memorizzata non contribuisce con alcun modello.
+## Imposta i permessi
 
-## Aggiungi skill
+Gli agenti non hanno interruttori di permesso individuali. Le regole per commit, push, apertura di PR, accesso alla rete e comandi sull'host si trovano in **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti**, dove puoi limitare ogni regola a un singolo agente. Vedi [Guardrail e politiche della sandbox](/it-IT/manuale/guide/configura-guardrail/).
 
-In **Competenze**, tocca un chip per attivare o disattivare una competenza installata in questo spazio di lavoro.
+## Crea un team di agenti
 
-Qui non puoi scegliere le competenze proprie di un repo. Vedi [Competenze limitate al repo](/it-IT/manuale/concetti/modello-agenti/#skill-con-ambito-di-repository).
+Un **team** raggruppa agenti sotto un **responsabile** che coordina il lavoro e delega le sottoattività.
 
-## Regola l'esecuzione
+1. Apri **Impostazioni → Spazio di lavoro → Agenti**, fai clic su **Teams** nell'intestazione e fai clic su **Add team**.
+2. Inserisci un **Nome del team** e una **Descrizione** facoltativa, poi fai clic su **Crea**.
+3. Scegli un **Responsabile** e, se vuoi, aggiungi le **Istruzioni operative** inviate con ogni attività instradata. (Un team con **Nessun responsabile** resta inattivo.)
+4. Usa **Aggiungi membro** / **Rimuovi dal team** per gestire l'elenco.
 
-- Sotto **Avanzate**:
-  - **Timeout di silenzio (minuti)**: termina un'esecuzione dopo tutto questo tempo senza output (da 1 a 240). Lascialo vuoto per usare il valore predefinito della modalità.
-
-## Concedi i permessi
-
-Un agente non ha interruttori di permesso propri. Cosa può inviare, aprire, unire o raggiungere lo stabiliscono le regole delle azioni in **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti**, dove una regola può essere limitata a questo agente. Vedi [Configura le protezioni](/it-IT/manuale/guide/configura-guardrail/).
+Assegna il lavoro a un team facendo chiamare a un agente `assign_ticket` con il suo `team_id`, oppure tramite un nodo **Invio al team** della pipeline (`allParallel` invia a tutti i membri contemporaneamente; `manager` invia solo al responsabile). I team non hanno uno spazio proprio: se vuoi una stanza condivisa, aggiungi i membri a uno spazio normale.
 
 ## Verifica che venga eseguito
 
-1. Apri **Impostazioni → Server → Fornitori di modelli** e verifica che l'adattatore scelto riporti una versione installata invece di «Non trovato». Fai clic su **Aggiorna** per rilevarla di nuovo — la rilevazione viene eseguita sulla macchina che ospita `cc_server`, non su quella che stai guardando.
-2. Apri uno spazio con l'agente e inviagli un messaggio, oppure @-menzionalo in uno spazio esistente.
-3. Torna in **Impostazioni → Spazio di lavoro → Agenti**, seleziona l'agente e apri la sua scheda **Log**. Dovrebbe comparire un'esecuzione con un badge di stato, una durata, un'ora di avvio e l'adattatore usato.
-
-Se non compare alcuna esecuzione, segui [Diagnostica un agente](/it-IT/manuale/guide/diagnostica-agente/).
-
-## Elimina un agente
-
-Selezionalo nell'elenco. Nella scheda **Impostazioni**, scorri fino alla **Zona pericolosa** in fondo al modulo e fai clic su **Elimina**.
+1. Verifica che l'adattatore riporti una versione installata (non "Non trovato") in **Impostazioni → Server → Fornitori di modelli**; fai clic su **Aggiorna** per ripetere il rilevamento sulla macchina del server.
+2. Invia un messaggio all'agente in uno spazio e controlla la sua scheda **Log** in **Impostazioni → Spazio di lavoro → Agenti**. Se non compare nulla, vedi [Costi, osservabilità e diagnostica](/it-IT/manuale/guide/gestisci-costi/#diagnosticare-un-agente).
 
 ## Guide correlate
 
-- [Esegui agenti in parallelo](/it-IT/manuale/guide/agenti-in-parallelo/)
-- [Crea un team di agenti](/it-IT/manuale/guide/crea-team/)
-- [Gestisci adapter e modelli](/it-IT/manuale/guide/adapter/)
-- [Diagnostica un agente](/it-IT/manuale/guide/diagnostica-agente/)
-- [Configurazione degli agenti](/it-IT/manuale/riferimento/configurazione-agenti/)
+- [Esegui agenti in parallelo e insieme](/it-IT/manuale/guide/agenti-in-parallelo/)
+- [Provider di modelli e adattatori](/it-IT/manuale/guide/adapter/)
+- [Skill e memoria dello spazio di lavoro](/it-IT/manuale/guide/gestisci-skill/)
+- [Costi, osservabilità e diagnostica](/it-IT/manuale/guide/gestisci-costi/)
 
 ## Concetti correlati
 
-- [Il modello degli agenti](/it-IT/manuale/concetti/modello-agenti/)
-- [Modalità](/it-IT/manuale/concetti/modalita/)
-- [Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/)
+- [Come funzionano gli agenti](/it-IT/manuale/concetti/modello-agenti/)
+- [Sandbox e guardrail](/it-IT/manuale/concetti/sandbox-e-sicurezza/)

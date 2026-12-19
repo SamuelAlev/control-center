@@ -1,90 +1,56 @@
 ---
-title: Vytvoření pipeline
-description: Napiš DAG workflow v editoru pipeline — přidej uzly, propoj je, deklaruj vstupy a udělej z něj spustitelnou pipeline.
+title: Pipeline a spouštěče
+description: Vytvářejte opakovatelné DAG workflow, propojujte ruční, událostní, plánované nebo webhook spouštěče, spouštějte je a sledujte nebo obnovujte neúspěšné kroky.
 slug: cs-CZ/prirucka/navody/vytvoreni-pipeline
-sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
+sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
 ---
 
-Pipeline se píší v **Nastavení → Pracovní prostor → Pipelines**. Co dělá každý uzel a pole, najdeš v [referenci kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/).
+**pipeline** je opakovaně použitelný workflow založený na grafu, sestávající z běhů agentů, shell skriptů, směrovačů a schválení. Definice spravujte v části **Nastavení → Pracovní prostor → Pipelines**, a spouštějte je nebo sledujte v části **Pipelines** v postranním panelu.
 
-## Vytvoření pipeline
+Každý typ uzlu a obsah spouštěče najdete v [Kroky pipeline a doménové události](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/).
 
-1. Přejdi do **Nastavení → Pracovní prostor → Pipelines** a stiskni **Nový pipeline**.
-   Editor se otevře na pipeline s názvem **Nový pipeline**, která už má zapnutý spouštěč **Ruční spuštění**.
-2. Stiskni **Přejmenovat** (tužku vedle názvu) a pojmenuj ji.
+## Sestavení pipeline
 
-Chceš-li změnit vestavěnou pipeline, otevři ji a stiskni **Duplikovat**; vestavěné pipeline jsou jen pro čtení.
+1. Otevřete **Nastavení → Pracovní prostor → Pipelines**, klikněte na **Nový pipeline** a přejmenujte jej. (Vestavěné pipeline jsou jen pro čtení — pro úpravu jedné z nich klikněte na **Duplikovat**.)
+2. Přetáhněte uzly z **Knihovny uzlů** na plátno a propojte každý výstupní port se vstupním portem dalšího uzlu (najeďte na spoj → **Odebrat spojení**).
+   - **Uzly agentů** (prompt, odeslání týmu, for-each, schválení, cíl) vyžadují místnost: před ně zapojte uzel **Open conversation** (s repozitáři a větví), nebo vyberte existující prostor.
+3. Vyberte uzel a nastavte jeho **Název**, **Agent / šablona promptu** (pro zástupné symboly `{{key}}` použijte **Vložit proměnnou**), **Výstupní klíč**, **Spustit, když**, **Klíč směrování** (za směrovači), **Časový limit (ms)**, **Počet pokusů**, **Pokračovat, pokud tento krok selže**, **Reducer** a **Výstupní schéma (JSON)**.
+4. Klikněte na **Uložit** a poté zkontrolujte, že je v seznamu zapnutý **přepínač povolení** pipeline (vypnuté pipeline se nikdy nespustí).
 
-## Přidání a propojení uzlů
+:::note[Kroky bash skriptů]
+Bash kroky mohou ukládat jen správci pracovního prostoru. Skripty běží v OS sandboxu hostitele (při nedostupnosti selžou uzavřeně), sdílejí jeden adresář po celý běh a mohou číst (ne zapisovat) propojený repozitář GitHub pomocí `gh` / `git clone`.
+:::
 
-1. Přetáhni položku z panelu **Knihovna uzlů** vlevo na plátno. Chceš-li ji vyfiltrovat, použij **Hledat uzly**.
-2. Přetáhni z výstupního portu uzlu (jeho pravého okraje) na jiný uzel a spojíš je. Když to pustíš na prázdné plátno, vybereš typ uzlu, který se tam vytvoří už připojený.
-3. Chceš-li spojení zrušit, najeď na střed drátu a stiskni **Odebrat spojení**.
+## Přidání spouštěčů a vstupů
 
-Uzly agenta (prompty, rozesílání týmu, pro každý, brána schválení, cíle) potřebují místnost. Před ně přidej uzel **Open conversation** a napoj ho; jejich pole **Prostor** pak zobrazuje **Otevřeno uzlem Open conversation**. Místo toho můžeš v tomto poli vybrat existující prostor. Pipeline, jejíž uzel agenta nemá místnost, nejde uložit.
+Přetáhněte spouštěče ze sekce **Spouštěče** v knihovně uzlů, propojte je s počátečním krokem, vyberte spouštěč a přepněte **Zapnuto** (úpravy spouštěčů se ukládají automaticky; nejvýše jeden spouštěč na typ události a jeden webhook na pipeline):
 
-## Nastav uzel
+- **Ruční spuštění:** umožňuje spuštění z **Pipelines → Spustit pipeline**. Zde deklarujte typované **Vstupy** (Text, Více řádků, Číslo, Přepínač, Výběr, Repozitář) a volitelně **Max. souběžných běhů**.
+- **Spouštěč událostí:** spustí se při doménových událostech, jako jsou **PR sloučen**, **Ticket přiřazen** nebo **Prostředí připraveno** (filtr **Změna stavu PR** podle `merged`, `closed`, `approved`, `opened` nebo `reopened`).
+- **Plán:** přijímá pětipolní cron (`0 9 * * 1`) nebo `every:<seconds>`, volitelné **Časové pásmo** IANA (výchozí UTC) a **Při zmeškaných bězích** (**Spustit jednou** nebo **Přeskočit**).
+- **Webhook:** vytvoří tajnou cestu `POST /webhooks/<token>`. Požadavky musí nést `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (jinak `401 invalid signature`). Duplicity se ignorují podle klíče deduplikace.
 
-Vyber uzel a otevře se jeho panel vpravo. Zobrazené sekce závisí na uzlu:
+Zapnutí spouštěčů jiných než ručních vyžaduje správce pracovního prostoru (pokud pipeline jen směruje, čeká na schválení, posílá oznámení nebo indexuje kód). Vestavěné pipeline umožňují přepínat spouštěče a upravovat plány a filtry, ale ne přidávat nebo odebírat spouštěče. Osm ze čtrnácti vestavěných pipeline je ve výchozím stavu vypnuto (`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, `pr_digest`).
 
-- **Obecné**: **Název** uzlu, který se zobrazuje na plátně.
-- **Agent a prompt**: **Agent**, **Šablona promptu** a **Název konverzace**. Pomocí **Vložit proměnnou** přidej `{{key}}` z spouštěče, ze vstupů běhu nebo z dřívějšího kroku; proměnná, kterou nic výše nedodá, se označí.
-- **Vstupy a výstup**: **Výstupní klíč**, pod kterým další kroky čtou
-  výsledek.
-- **Kdy se spouští**: **Spustit, když** a po routeru **Klíč větve z &lt;router&gt;**: `true` nebo `false` pro routery souborů, název případu pro
-  switch. Obě možnosti **Spustit, když** čekají na každý připojený krok. Při volbě **Dokončí se kterýkoli připojený krok** se uzel
-  přeskočí, pokud byl některý připojený krok přeskočen; při volbě **Dokončí se všechny připojené kroky** běží i tak.
-- **Časový limit a opakování**: **Časový limit (ms)** je v milisekundách, takže `900000`
-  odpovídá 15 minutám. **Počet pokusů** a **Pokračovat, pokud tento krok selže**.
-- **Pravidla výstupu**: **Reducer** a **Výstupní schéma (JSON)**.
+## Spuštění a sledování
 
-U uzlu **Open conversation** vyber **Repozitáře ke klonování** a
-**Název prostoru**. Když nevybereš žádný nebo když vybereš všechny repozitáře
-a nenapíšeš větev, místnost nic nevytáhne.
+1. Otevři **Pipelines** v postranním panelu a klikni na **Spustit pipeline** (zobrazí se jen zapnuté pipeline se zapnutým spouštěčem **Ruční spuštění**).
+2. Vyplň požadované vstupy a spusť. Otevře se živý graf běhu.
+3. Filtruj minulé běhy podle **Vše**, **Běží** nebo **Selhalo** (`↑`/`↓` nebo `j`/`k`, `Enter` pro otevření).
 
-U routeru vyber **Režim**: **Soubor(y) existují — libovolný**, **Soubory existují — všechny**,
-**Porovnání** nebo **Přepnout**. Vnořené podmínky `and` / `or` / `not` potřebují predikát napsaný
-ručně; viz [reference kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/#pipelinecondition).
+Klikni na libovolný krok v grafu a zobrazíš **Vstup**, **Výstup** (`submit_output` nebo stdout), **Chyba** / **Přeskočeno** (důvod), **Začátek / Doba trvání / Předchozí pokusy**, **Náklady** a živé zobrazení **Aktivita agenta**.
 
-### Uzly bash skriptu
-
-- Pipeline s bash krokem smí uložit jen admin pracovního prostoru.
-- Skript běží v OS sandboxu hostitele, v adresáři sdíleném každým bash krokem
-  běhu. Hostitel bez sandboxu krok selže. `bash` musí být v `PATH` serveru.
-- Když běh pojmenuje propojený repozitář GitHub (`repo_full_name`), `gh` a
-  `git clone` ho mohou číst. Skript nemůže zapisovat na GitHub: komentuj uzlem
-  **Post PR comment** a pushuj nebo otevírej pull requesty z uzlu agenta.
-- Zástupné hodnoty, které se nevyřeší na nic, se vloží jako prázdné řetězce; skript
-  i tak běží.
-
-## Deklarace vstupů a limitu souběhu
-
-Vyber spouštěč **Ruční spuštění**. Jeho panel obsahuje:
-
-1. **Vstupy**: stiskni **Přidat vstup** pro každé pole, které ruční spuštění vyžaduje.
-   **Typ** je Text, Víceřádkový text, Číslo, Přepínač, Výběr nebo Repozitář. Vstup
-   **Repozitář** doplní `repo_id`, `repo_local_path` a
-   `repo_full_name`, u vzdáleného GitHubu navíc `repo_owner` a `repo_name`.
-2. **Souběh**: **Max. souběžných běhů**. Nech prázdné, pokud nechceš limit; další
-   běhy čekají ve frontě.
-
-## Ulož a zapni
-
-1. Stiskni **Uložit**. Záhlaví ukazuje **Neuložené změny**, dokud to neuděláš. Vstupy
-   a limit souběhu se ukládají spolu s pipeline; nastavení spouštěčů se ukládá
-   průběžně, jak je měníš.
-2. Vrať se do **Nastavení → Pracovní prostor → Pipelines** a zkontroluj, že
-   přepínač pipeline je zapnutý. Vypnutá pipeline se nikdy nespustí.
-3. Chceš-li ji spouštět automaticky, přidej spouštěč; viz
-   [Nastavte spouštěče pipeline](/cs-CZ/prirucka/navody/spoustece-pipeline/).
+- **Pozastaveno** je běžné, dokud čeká na agenta nebo schválení (časový limit 24 h, kromě orchestrací a kroků **Pursue a goal**).
+- **Obnova:** oprav příčinu (chybějící proměnnou `{{key}}`, časový limit v ms, návratový kód bashe, nesoulad schématu nebo chybějící místnost) a klikni na **Zopakovat** u neúspěšného nebo zrušeného běhu. Dokončené a přeskočené kroky si ponechají své výstupy.
+- **Zastavení:** vyber aktivní krok a klikni na **Ukončit běžící** (běh selže). Ikona hodin zobrazí předchozí pokusy o opakování, nebo **Smazat** odstraní běh.
 
 ## Související návody
 
-- [Spusťte pipeline ručně](/cs-CZ/prirucka/navody/spusteni-pipeline/)
-- [Nastavte spouštěče pipeline](/cs-CZ/prirucka/navody/spoustece-pipeline/)
-- [Sledujte běhy pipeline](/cs-CZ/prirucka/navody/sledovani-pipeline/)
-- [Typy kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/)
+- [Režim plánu a Plan Studio](/cs-CZ/prirucka/navody/plan-studio/)
+- [Zkontrolujte a sloučte pull requesty](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/)
+- [Dlouhodobé cíle](/cs-CZ/prirucka/navody/usilujte-o-cil/)
 
 ## Související koncepty
 
-- [Pipelines a automatizace](/cs-CZ/prirucka/koncepty/pipelines/)
+- [Tickety, pipeline a orchestrace](/cs-CZ/prirucka/koncepty/tickety/)
+- [Reference kroků pipeline a doménových událostí](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/)

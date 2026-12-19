@@ -1,106 +1,43 @@
 ---
-title: Tryb kodu
-description: Jak agent pisze krótki skrypt, który wywołuje jego narzędzia zamiast wywoływać je pojedynczo, kiedy uruchomienie może to zrobić, jak skrypt wygląda w rozmowie oraz jak jest ograniczany i zapisywany.
+title: Kontekst narzędzi i tryb kodu
+description: Dlaczego agenty widzą z góry mały zestaw bezpośrednich narzędzi, jak pamięć podręczna promptów pozostaje ciepła i jak skrypty trybu kodu bezpiecznie wywołują narzędzia w zablokowanym procesie.
 slug: pl-PL/podrecznik/koncepcje/tryb-kodu
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-Agent zwykle wywołuje swoje narzędzia jedno po drugim. Każde wywołanie to tura modelu: agent prosi o wywołanie, wynik wraca do jego kontekstu, a agent go czyta, zanim poprosi o następne. Przy pracy, która w większości jest mechaniczna, na przykład przy czytaniu dwudziestu plików, żeby znaleźć trzy istotne, albo przy sprawdzaniu każdego otwartego zgłoszenia pod kątem jednej etykiety, większość tych tur i większość tego kontekstu idzie na wyniki, które agent i tak odrzuca.
+Wysyłanie wszystkich ~200 narzędzi Control Center przy każdej turze marnuje tokeny i pogarsza trafność modelu (trafność wyboru spada powyżej ~30–50 narzędzi przez nakładające się opisy). Control Center rozwiązuje oba problemy dzięki **małemu zestawowi bezpośrednich narzędzi**, **ładowaniu przyjaznemu pamięci podręcznej promptów** oraz **trybowi kodu (`repl`)**.
 
-Tryb kodu to jedno narzędzie, `repl`. Dzięki niemu agent pisze krótki skrypt w JavaScripcie, który wywołuje jego inne narzędzia, przechodzi po wynikach w pętli, filtruje je i łączy, a na koniec zwraca tylko to, czego potrzebuje. Jedno wywołanie `repl` może wykonać pracę kilkudziesięciu tur narzędzi, a do kontekstu trafia wyłącznie odpowiedź skryptu.
+## Narzędzia bezpośrednie, tylko w skrypcie i odroczone
 
-Każde uruchomienie ma `repl`, gdy serwer może uruchamiać skrypty. Nie trzeba niczego włączać: zobacz [Kiedy uruchomienie ma `repl`](#kiedy-uruchomienie-ma-repl).
+1. **Zestaw bezpośredni (ok. 15 narzędzi):** podstawowe narzędzia plików i powłoki (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` oraz czasowniki wyniku danego trybu — zawsze wysyłane w całości.
+2. **Narzędzia tylko w skrypcie (gdy dostępne jest `repl`):** wywoływane wewnątrz skryptów JavaScript przez `tools.<name>(args)`. Ich schematy nigdy nie trafiają do promptu modelu, co oszczędza tokeny i trzyma wyniki pośrednie poza kontekstem.
+3. **Narzędzia odroczone (ładowane przy pierwszym użyciu):** narzędzia, których skrypty nie mogą wywoływać (zatwierdzenia, delegowanie, umiejętności, polityka, `eval`, `compact`), pojawiają się tylko z nazwy i ładują na żądanie przez `search_tools` (wbudowany harness) lub przy pierwszym bezpośrednim wywołaniu. Przy `--tool-deferral=off` odraczanie się wyłącza, a narzędzia tylko w skrypcie pozostają tylko w skrypcie.
 
-## Co może zrobić skrypt
+Zewnętrzni klienci MCP zawsze widzą pełne `tools/list` (tylko uruchomienia agentów startowane przez Control Center dostają okrojoną powierzchnię `repl`).
 
-Skrypt to zwykły JavaScript, zapisany jako treść funkcji async, więc `await` i `return` działają na najwyższym poziomie. Każde wywołanie `repl` uruchamia nowy, pusty interpreter.
+## Cache promptów
 
-- **Wywoływanie narzędzi.** `await tools.read({ path: "README.md" })` wywołuje narzędzie i zwraca jego wynik albo kończy się błędem, gdy wywołanie się nie powiedzie lub zostanie odmówione. Niezależne wywołania mogą działać równolegle dzięki `Promise.allSettled`.
-- **Wyszukiwanie narzędzi.** `searchTools(query)` i `describeTool(name)` wyszukują dowolne narzędzie, które skrypt może wywołać, także te z podłączonych serwerów MCP.
-- **Zwracanie wyników.** Do agenta wraca tylko to, co skrypt zwróci albo wypisze.
-- **Przechowywanie wartości.** `store(key, value)` i `load(key)` przechowują małe wartości JSON między skryptami tej samej rozmowy i tego samego agenta. Skrypt może też przeglądać stronami historię rozmowy i wcześniejsze wyniki narzędzi.
-- **Pytanie człowieka.** `await tools.ask_user({ question, options })` zadaje pytanie i czeka na odpowiedź.
+Pamięci podręczne promptów dostawców dopasowują dokładne prefiksy bajtów (odczyty kosztują ok. 10% świeżych tokenów i oszczędzają limity zapytań w Anthropic). Aby utrzymać wysoki odsetek trafień, harness **tylko dopisuje**: nowe wiadomości na końcu i nowo załadowane schematy narzędzi *po* zbuforowanym bloku narzędzi. Narzędzia i prompt systemowy są buforowane przez godzinę; podagenci o tym samym kształcie rozkładają start w czasie, aby rodzeństwo odczytywało wpis pamięci pierwszego dziecka zamiast go odbudowywać.
 
-Skrypt nie ma dostępu do systemu plików, sieci, procesów, modułów ani środowiska: nie ma `fetch`, `require`, `import` ani `process`. Jedynym wyjściem jest wywołanie narzędzia, a każde wywołanie narzędzia przechodzi te same kontrole co wywołanie wykonane przez agenta bezpośrednio. Wywołania narzędzi, które skrypt już wykonał, nie są cofane, gdy skrypt później zawiedzie.
+## Tryb kodu (`repl`)
 
-Pełna lista tego, co ma skrypt, znajduje się w [dokumentacji `repl`](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/#repl--uruchamianie-skryptu-wywołującego-twoje-narzędzia).
+Gdy runner skryptów serwera przejdzie sprawdzenie blokady przy starcie, każde uruchomienie dostaje **`repl`**: asynchroniczny skrypt w zwykłym JavaScripcie (`await` i `return` na najwyższym poziomie), który zapętla się, filtruje, wykonuje równoległe wywołania narzędzi `Promise.allSettled`, zapisuje małe wartości JSON (`store`/`load`), wyszukuje narzędzia (`searchTools`/`describeTool`) i zwraca tylko to, czego potrzebuje agent.
 
-## Które narzędzia agent wywołuje bezpośrednio
+- **Te same kontrole, zero obejść:** skrypty nie mają `fetch`, `fs`, `require`, `import` ani `process`. Każde zagnieżdżone wywołanie `tools.<name>()` przechodzi przez ten sam filtr trybu, guardrail i prompt zatwierdzenia co wywołanie bezpośrednie (karty pokazują **Z skryptu, który uruchomił agent** z przyciskiem **Pokaż skrypt**).
+- **Limity przeciw zalewaniu:** maksymalnie **10** zatwierdzeń i **10** pytań na skrypt. Odrzucenie jednego wywołania odrzuca wszystkie pozostałe wywołania objęte bramką w tym skrypcie.
+- **Brak utraconych narzędzi przy awarii:** jeśli serwer nie może uruchomić skryptów z przyczyn infrastrukturalnych, uruchomienie ładuje te narzędzia przy pierwszym użyciu do końca swojego istnienia (bez rozszerzania uprawnień).
+- **Pełny zapis audytu:** każdy skrypt jest rejestrowany przed startem i widoczny w **Obserwowalność → Wykonania kodu** (źródło, wynik, procesor i pamięć oraz każde zagnieżdżone wywołanie z zredagowanymi argumentami).
 
-Agent wywołuje po nazwie mały zestaw bezpośredni (narzędzia plików i powłoki, pytania, subagentów, listę kontrolną, wyszukiwanie w pamięci, wiadomości oraz polecenia właściwe dla jego trybu) plus `repl`. Każde inne narzędzie jest osiągane na jeden z dwóch sposobów:
+## Jak skrypty są ograniczane (`cc_codemode`)
 
-- **Tylko ze skryptu**, gdy skrypt może je wywołać. Jego opis nigdy nie trafia do modelu, więc nie kosztuje nic w prompcie. Wywołane bezpośrednio i tak odpowiada, jak wywołać je ze skryptu.
-- **Ładowane przy pierwszym użyciu**, gdy skrypt nie może go wywołać: narzędzia, które uruchamiają lub wysyłają wiadomości do innych uruchomień agentów, rozstrzygają o zatwierdzeniach, zmieniają politykę lub umiejętności, usuwają lub automatyzują części Control Center, zachowują własny stan (`eval`) albo przepisują rozmowę (`checkpoint`, `rewind`, `compact`). Agent widzi nazwę, a jej wywołanie ładuje narzędzie.
+Skrypty nigdy nie działają wewnątrz `cc_server`. Każdy działa w osobnym procesie `cc_codemode` QuickJS-NG, który blokuje się *przed* odczytaniem skryptu: seccomp i limity zasobów w Linuksie, domyślnie odmawiający profil Seatbelt w macOS lub AppContainer z obiektem zadania w Windows. Nie ma zmiennych środowiskowych, poświadczeń ani dostępu do systemu plików i sieci — jego jedynym kanałem jest powrót do serwera.
 
-[Kontekst narzędzi i buforowanie promptu](/pl-PL/podrecznik/koncepcje/kontekst-narzedzi/) wyjaśnia, dlaczego zestaw bezpośredni jest mały i taki sam z `repl` i bez niego. Dokładne listy są w dokumentacji [narzędzi MCP](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp/#bezpośrednie-tylko-w-skrypcie-albo-wczytywane-przy-pierwszym-użyciu) i [wbudowanych narzędzi agenta](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/#wszystkie-narzędzia).
+## Powiązane poradniki
 
-Tryb kodu nigdy nie dodaje narzędzia, na które nie pozwala tryb rozmowy. Najpierw stosowany jest filtr narzędzi trybu, a skrypt może wywołać tylko to, co po nim zostało.
+- [Dostawcy modeli i adaptery](/pl-PL/podrecznik/poradniki/adaptery/#dostrajanie-kontekstu-narzędzi-i-buforowania-promptów)
+- [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
 
-## Kiedy uruchomienie ma `repl`
+## Powiązane koncepcje
 
-Uruchomienie ma `repl`, gdy runner skryptów serwera przeszedł kontrolę blokady ([Jak skrypty są ograniczane](#jak-skrypty-są-ograniczane)). Żadne ustawienie tego nie zmienia. Uruchomienie nadal nie ma `repl`, gdy runner nie może sam zastosować blokady na maszynie serwera, w publicznym demie, gdy uruchomienie nie należy do żadnego obszaru roboczego, albo gdy limity obszaru roboczego lub dziennik uruchomienia nie mogą być odczytane lub zapisane. Takie uruchomienie wywołuje wszystkie swoje narzędzia bezpośrednio.
-
-Tryb kodu działa dla uruchomień wbudowanego agenta oraz dla agentów, które docierają do narzędzi Control Center przez jego endpoint MCP, na przykład Claude Code. Tylko uruchomienie, które Control Center rozpoczął, dostaje tam `repl`; każdy inny klient dostaje wszystkie narzędzia z wyjątkiem `repl`.
-
-**Ustawienia → Obszar roboczy → Tryb kodu** pokazuje **Niedostępny** wraz z powodem podanym przez serwer, gdy ten serwer nie może uruchamiać skryptów, a **Zobacz wykonania kodu** otwiera uruchomione skrypty.
-
-### Gdy skrypty nie mogą działać
-
-Uruchomienie nigdy nie traci narzędzia, bo serwer nie może uruchamiać jego skryptów. Gdy serwer odrzuca skrypt z powodu, którego nie uniknąłby żaden inny skrypt (skrypty są niedostępne, żadne miejsce dla runnera nie zwolniło się na czas, jego zapis nie może zostać zapisany albo runner nie może wystartować ani zastosować blokady), uruchomienie przestaje używać skryptów do końca swojego istnienia:
-
-- uruchomienie wbudowanego agenta zachowuje `repl`, a każde narzędzie, do którego sięgało tylko ze skryptu, teraz wczytuje się przy pierwszym użyciu;
-- uruchomienie na endpoincie MCP dostaje listę narzędzi ze wszystkimi narzędziami i bez `repl`, a jego klient jest informowany, że lista się zmieniła.
-
-Te narzędzia przechodzą ten sam filtr trybu, guardraile i zatwierdzenia co wcześniej. Skrypt, który zawodzi z własnej winy, rzucając błąd, przekraczając limit albo mając odrzucone wywołanie, niczego nie zmienia.
-
-Gdy runner nie może wystartować z powodu innego niż skrypt, serwer powtarza kontrolę blokady, najwyżej raz na minutę, i na jej wyniku zatrzymuje lub wznawia uruchamianie skryptów. Tylko kontrola, która zawiodła przy starcie serwera, wymaga ponownego uruchomienia.
-
-## Limity
-
-Każdy skrypt działa w ramach limitów czasu, czasu procesora, pamięci, wywołań narzędzi, równoczesnych wywołań i wyjścia, które czyta agent. Administrator obszaru roboczego dostosowuje je w **Ustawienia → Obszar roboczy → Tryb kodu** (**Dostosuj limity**); agent może poprosić o mniej dla jednego skryptu, nigdy o więcej. Czas, który skrypt spędza na czekaniu na człowieka, nie jest liczony. Właściciel serwera ogranicza, ile skryptów działa jednocześnie i ile pamięci może zużyć jeden, a żaden obszar roboczy ani pojedyncze uruchomienie wraz ze swoimi subagentami nie może zająć wszystkich miejsc. Wartości domyślne i zakresy są w [dokumentacji `repl`](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/#limity).
-
-## Zatwierdzenia i pytania
-
-Wywołanie narzędzia ze skryptu jest sprawdzane dokładnie tak jak wywołanie bezpośrednie: filtr narzędzi trybu, [guardraile dla akcji](/pl-PL/podrecznik/koncepcje/guardraile/), prośba o zatwierdzenie i własne kontrole narzędzia. Skrypt nie może zrobić niczego, czego agent nie mógłby zrobić, wywołując narzędzie sam.
-
-Gdy wywołanie skryptu wymaga zatwierdzenia, karta zatwierdzenia pokazuje **Z skryptu, który uruchomił agent**, a **Pokaż skrypt** otwiera skrypt w rozmowie. Aby skrypt nie zalewał cię kartami:
-
-- jeden skrypt może poprosić o zatwierdzenie najwyżej 10 razy i zadać najwyżej 10 pytań;
-- gdy odmówisz jednego z jego wywołań, jego późniejsze wywołania wymagające zatwierdzenia są odrzucane bez pytania.
-
-W uruchomieniach wbudowanego agenta monity o zatwierdzenie wywołane przez polecenia, które uruchamia skrypt, na przykład wypchnięcie (git push), liczą się do tego samego limitu i kończą się po odmowie w ten sam sposób.
-
-W uruchomieniu wbudowanego agenta zatwierdzenie dla narzędzia zewnętrznego serwera MCP nie jest zapamiętywane: każde wywołanie pyta ponownie, chyba że suwak autonomii przestrzeni jest ustawiony na **Działa swobodnie**.
-
-Jeśli skrypt zakończy się, zanim odpowiesz, karta zostaje wycofana, a odpowiedź udzielona później nic nie zatwierdza.
-
-## W rozmowie
-
-Wywołanie `repl` pojawia się w rozmowie jako jeden wiersz z opisem skryptu. Po rozwinięciu widać skrypt, jego wynik oraz wywołania narzędzi, które wykonał, pod **Wywołania narzędzi**.
-
-Wywołania są ułożone tak, jak napisano skrypt: **Pętla**, callback **Dla każdego**, wywołania uruchamiane **Równolegle**, każde ramię gałęzi i każda **Funkcja** tworzą grupę, z informacją, jak zakończyły się dotąd jej wywołania. Wywołanie, do którego skrypt jeszcze nie dotarł, jest oznaczone jako **W kolejce**, a to, które minął, jako **Pominięte**. Długie grupy zwijają środek, ale zawsze pokazują każde działające, nieudane lub odrzucone wywołanie. Wywołanie, którego aplikacja nie może przypisać, na przykład wykonane w callbacku `then`, jest wymienione pod **Wywołania nieprzypisane do skryptu**. Po zakończeniu skryptu **Otwórz zapis** otwiera jego pełny zapis.
-
-## Zapis
-
-Każdy uruchamiany skrypt jest zapisywany w swoim obszarze roboczym przed startem, a zapis zostaje dokończony po jego zakończeniu. **Obserwowalność → Wykonania kodu** wymienia je od najnowszego i można je filtrować według wyniku, uruchomienia lub agenta. Zapis pokazuje:
-
-- skrypt, jego wynik i jego konsolę;
-- kiedy wystartował, ile trwał, zużyty czas procesora i szczytową pamięć oraz czy działał przez wbudowanego agenta, czy przez zewnętrznego;
-- jak się zakończył, prostymi słowami;
-- każde wywołanie narzędzia, po kolei, z jego wynikiem, informacją, czy zostało dozwolone, zatwierdzone przez człowieka czy odrzucone, ile czasu człowiek potrzebował na decyzję, jego argumentami (sekrety usunięte) i rozmiarem jego wyniku. Sam wynik nie jest przechowywany.
-
-Jeśli serwer zatrzyma się podczas działania skryptu, zapis zostaje zamknięty po ponownym uruchomieniu serwera, i zapis to odnotowuje. Zapisy są przechowywane razem z uruchomieniem: usunięcie uruchomienia lub jego przestrzeni usuwa też zapisy. Członkowie widzą zapisy tych przestrzeni, które mogą otworzyć.
-
-## Jak skrypty są ograniczane
-
-Skrypty nigdy nie działają wewnątrz serwera. Każdy skrypt działa we własnym procesie, małym programie dołączonym do serwera, `cc_codemode`, który uruchamia JavaScript w silniku QuickJS-NG. Zanim odczyta skrypt, program blokuje się sam przy pomocy mechanizmów systemu operacyjnego: w Linux filtrem wywołań systemowych i limitami zasobów, na macOS profilem sandboxa odmawiającym domyślnie, a w Windows AppContainerem i obiektem job. Potem nie może otwierać plików, korzystać z sieci, uruchamiać procesów ani widzieć innych programów. Startuje bez zmiennych środowiskowych i nie ma żadnych poświadczeń; jego jedynym kanałem jest serwer, który odpowiada na jego wywołania narzędzi.
-
-Serwer sprawdza blokadę przy starcie. Jeśli blokada na danej maszynie nie działa, na przykład wewnątrz kontenera, którego profil bezpieczeństwa odrzuca jeden z kroków, serwer nie uruchamia tam żadnych skryptów. Skrypt nigdy nie działa przy mniejszym ograniczeniu. Blokada dla Windows nie została jeszcze przetestowana na Windows.
-
-Co blokada obejmuje, a czego nie, opisuje [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/#skrypty-w-trybie-kodu).
-
-## Zobacz także
-
-- [Kontekst narzędzi i cache promptów](/pl-PL/podrecznik/koncepcje/kontekst-narzedzi/): dlaczego zestaw bezpośredni jest mały i taki sam z `repl` i bez niego.
-- [Wbudowane narzędzia agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/#repl--uruchamianie-skryptu-wywołującego-twoje-narzędzia): dane wejściowe narzędzia `repl`, to, co ma skrypt, i jego limity.
-- [CLI `cc_server`](/pl-PL/podrecznik/dokumentacja-referencyjna/cc-server-cli/#tryb-kodu): limity, które ustawia właściciel serwera.
+- [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/)
+- [Referencja narzędzi MCP i wbudowanych narzędzi agenta](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp/)

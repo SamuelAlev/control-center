@@ -1,92 +1,72 @@
 ---
-title: Lịch và lượt đánh thức
-description: Đánh thức một agent sau, theo lịch hoặc khi có điều gì đó xảy ra, xem những gì đang chờ, và điều gì xảy ra khi máy chủ khởi động lại hoặc khi chạm giới hạn sử dụng.
+title: Lịch và lượt đánh thức theo sự kiện
+description: Đánh thức agent sau theo khoảng thời gian, cron, hoặc sự kiện kho mã thay vì thăm dò, và quản lý các lượt đánh thức đang chờ cùng giới hạn.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Agent không ngủ hay liên tục hỏi lại trong lúc chờ. Agent, hoặc bạn, thiết lập một **lượt đánh thức**: một yêu cầu bền vững để bắt đầu hoặc tiếp tục lần chạy của agent trong một cuộc trò chuyện vào một thời điểm hoặc khi có điều gì xảy ra. Lượt đánh thức được giữ trong cơ sở dữ liệu của không gian làm việc, nên chúng vẫn còn sau khi khởi động lại.
+Agent không bao giờ ngủ hay thăm dò khi chờ. Thay vào đó, bạn hoặc agent lên lịch một **lượt đánh thức** — một mục cơ sở dữ liệu bền vững bắt đầu hoặc tiếp tục một lần chạy vào thời điểm đã đặt hoặc khi có sự kiện, và vẫn tồn tại qua các lần khởi động lại máy chủ.
 
-## Tự lập lịch cho một agent
+## Tạo lịch
 
-Gõ một trong các lệnh sau trong ô soạn của cuộc trò chuyện:
+Gõ `/loop` (bắt đầu ngay) hoặc `/schedule` (chờ đến thời điểm đã đặt) trong bất kỳ ô soạn nào:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` không kèm `every` tự điều chỉnh nhịp: sau mỗi lần chạy, agent chọn độ trễ tiếp theo, từ 1 đến 60 phút. Mọi dạng lệnh đều có trong [Lệnh gạch chéo](/vi-VN/so-tay/tham-chieu/lenh-slash/).
+- `--max <N>` giới hạn số lần chạy; `--days <N>` đặt thời lượng (mặc định 30, tối đa 365); `--budget <dollars>` giới hạn tổng chi tiêu (mặc định `$50` hoặc giá trị mặc định của không gian làm việc).
+- `HH:MM` và cron dùng múi giờ của không gian làm việc; dấu thời gian ISO không có độ lệch dùng UTC. Ô soạn hiển thị xem trước thời điểm kích hoạt và kiểm tra hợp lệ trước khi gửi.
 
-- `--max <N>` giới hạn số lần chạy, `--days <N>` kết thúc lịch sau số ngày đó (mặc định 30, tối đa 365), và `--budget <dollars>` giới hạn tổng chi tiêu của lịch (nếu không thì là ngân sách mặc định của không gian làm việc, ban đầu là 50 đô la).
-- `/loop` kích hoạt lần chạy đầu tiên ngay lập tức. `/schedule` chờ đến thời điểm của nó. Các thời điểm `HH:MM` và cron được đọc theo múi giờ của không gian làm việc; một thời điểm ISO không có độ lệch múi giờ được hiểu là UTC.
+Hoặc tạo trực quan trong **Cài đặt → Không gian làm việc → Lịch → Lịch mới** (cũng có thể tạm dừng, tiếp tục hoặc xóa trên **điện thoại**, nơi **Lặp lại** bắt đầu một prompt định kỳ).
 
-Ô soạn giúp bạn viết chúng. Một dòng phía trên văn bản của bạn đọc lại lệnh: khi nào nó kích hoạt, khi nào nó kết thúc, và còn thiếu gì. Nếu bạn nhấn Enter với một lệnh không đọc được, dòng đó cho biết điều gì sai và bản nháp của bạn vẫn còn.
+## Theo dõi sự kiện do agent đặt
 
-Bạn cũng có thể tạo lịch trong **Cài đặt → Không gian làm việc → Lịch** bằng **Lịch mới**: chọn không gian, cuộc trò chuyện và agent, khi nào nó kích hoạt, mỗi lần chạy bắt đầu từ đâu, thời điểm kết thúc, giới hạn số lần chạy và giới hạn chi phí.
-
-## Những gì agent thiết lập
-
-Agent dùng công cụ `wake_me` cho những việc tương tự, và cho các theo dõi:
+Agent dùng `wake_me` cho lịch (tối đa 30 ngày, mặc định 7) và **theo dõi**, `list_wakes` để xem chúng, và `cancel_wake` để xóa:
 
 | Theo dõi | Kích hoạt khi |
 | --- | --- |
-| `on:pr_checks` | Các kiểm chứng của pull request của không gian hoàn tất |
-| `on:pr_review` | Pull request của không gian nhận được một đánh giá hoặc một phản hồi |
-| `on:pr_merged` | Pull request của không gian được merge |
-| `on:environment` | Một tác vụ của môi trường của không gian kết thúc, hoặc môi trường sẵn sàng |
-| `on:ticket:<id>` | Một ticket kết thúc xử lý |
-| `on:pipeline_run:<id>` | Một lần chạy quy trình kết thúc |
+| `on:pr_checks` | Kiểm tra PR kết thúc (hỗ trợ `owner/repo#N`) |
+| `on:pr_review` | PR nhận được một review hoặc phản hồi |
+| `on:pr_merged` | PR được hợp nhất |
+| `on:environment` | Tác vụ environment của space kết thúc, hoặc environment sẵn sàng |
+| `on:ticket:<id>` | Phiếu kết thúc |
+| `on:pipeline_run:<id>` | Lần chạy pipeline kết thúc |
 
-- Một theo dõi pull request nghe pull request của không gian, hoặc một pull request cụ thể mà nó nêu tên (`on:pr_checks:acme/shop-ui#12`).
-- Các hành động của chính agent không kích hoạt các theo dõi của nó.
-- Lịch do agent đặt phải có giới hạn số lần chạy hoặc thời điểm kết thúc. Mặc định nó kết thúc sau 7 ngày và tối đa 30 ngày.
-- Agent liệt kê những gì đang chờ bằng `list_wakes`, và hủy những gì nó tự đặt bằng `cancel_wake`.
-- Trên harness tích hợp sẵn, agent cũng có thể khởi động một lệnh [chạy nền](/vi-VN/so-tay/tham-chieu/cong-cu-agent/#bash-chạy-nền) và được đánh thức khi lệnh đó thoát.
+Hành động của chính agent không bao giờ kích hoạt các theo dõi của nó. Trên harness tích hợp sẵn, các lệnh `bash` chạy nền cũng đánh thức agent khi chúng kết thúc.
 
-## Xem những gì đang chờ
+## Xem và điều khiển lượt đánh thức
 
-**Trong cuộc trò chuyện.** Khi có lượt đánh thức đang chờ một agent, một chip ở tiêu đề space hiển thị số lượng (**2 lượt đánh thức**, hoặc **1 đang giữ**) và mở danh sách; mục **Đánh thức** trong bảng **Chung** hiển thị cùng danh sách đó. Mỗi lượt đánh thức cho biết nó đến từ đâu (**Mục tiêu**, **Lịch**, **Theo dõi**, **Phản hồi từ** một agent, **Đặt lại giới hạn**, **Khôi phục**, …), khi nào đến hạn và vì sao nó bị giữ.
+- **Trong một cuộc hội thoại:** nhấp chip lượt đánh thức ở tiêu đề space (ví dụ `2 wakes` / `1 held`) hoặc mở **Chung → Lượt đánh thức**.
+  - **Gửi ngay / Tiếp tục:** chỉ người mà lượt đánh thức đó hành động thay.
+  - **Hủy lượt đánh thức:** bất kỳ ai có quyền truy cập space.
+- **Trang Lịch:** **Cài đặt → Không gian làm việc → Lịch**: liệt kê các lịch và theo dõi theo trạng thái (kèm 3 thời điểm cron tiếp theo). Bất kỳ ai có quyền truy cập space đều có thể **Tạm dừng** / **Xóa**; chỉ chủ sở hữu (hoặc quản trị viên với lịch của agent không có chủ) mới có thể **Tiếp tục** / **Gia hạn**.
 
-| Nút | Tác dụng | Ai có thể |
-| --- | --- | --- |
-| **Gửi ngay** | Gửi ngay một lượt đánh thức đang chờ | Chỉ người mà lượt đánh thức đại diện |
-| **Tiếp tục** | Thả một lượt đánh thức đang bị giữ | Chỉ người mà lượt đánh thức đại diện |
-| **Hủy lượt đánh thức** | Hủy nó | Bất kỳ ai có quyền truy cập không gian |
+Các lần chạy theo lịch không bao giờ gộp vào một lượt đang chạy (những lần kích hoạt khi đang bận sẽ bị bỏ qua lặng lẽ trừ khi được cấu hình chờ) và không gửi thông báo nếu chúng hoàn thành suôn sẻ mà không nhắc đến ai.
 
-**Trang Lịch.** **Cài đặt → Không gian làm việc → Lịch** liệt kê mọi lịch và theo dõi bạn có thể xem, nhóm theo trạng thái; một lịch cron hiển thị ba thời điểm tiếp theo theo múi giờ của bạn.
+## Khởi động lại, dừng và giới hạn sử dụng
 
-| Hành động | Ai có thể |
-| --- | --- |
-| **Tạm dừng**, **Hủy lịch** | Bất kỳ ai có quyền truy cập không gian |
-| **Tiếp tục**, **Gia hạn** | Chỉ chủ sở hữu của nó (quản trị viên không gian làm việc với lịch do agent tạo mà không có người) |
-
-Trên điện thoại, **Lặp lại** ở màn hình mục tiêu bắt đầu một prompt lặp lại (mỗi số phút hoặc giờ nhất định, hoặc tự điều chỉnh nhịp) với giới hạn chi phí và thời điểm kết thúc, và màn hình **Lịch** tạm dừng, tiếp tục và xóa lịch.
-
-## Lịch chạy như thế nào
-
-- Một lần chạy của lịch không bao giờ nhập vào một lần chạy đang diễn ra. Nếu agent đang bận khi một lịch theo giờ kích hoạt, lần kích hoạt đó được bỏ qua lặng lẽ, trừ khi lịch chờ đến khi agent rảnh.
-- Một lần chạy mà lịch hoặc theo dõi bắt đầu và kết thúc êm đẹp sẽ không thông báo cho bạn, trừ khi nó nhắc đến ai đó.
-
-## Dừng, khởi động lại và giới hạn sử dụng
-
-- **Dừng.** Nhấn **Dừng** trên lần chạy của một agent sẽ giữ các lượt đánh thức đang chờ của nó (những lượt không thuộc mục tiêu nào) và các tin nhắn bạn đã xếp hàng gửi cho nó. Chúng chờ **Tiếp tục** hoặc **Gửi các tin nhắn đang giữ**.
-- **Máy chủ khởi động lại.** Một lần chạy do chính bạn bắt đầu sẽ không tự chạy lại: nó để lại một lượt đánh thức **Khôi phục** đang được giữ, và tiếp tục khi bạn nhấn **Tiếp tục**.
-- **Giới hạn sử dụng của nhà cung cấp.** Khi một lần chạy dừng ở giới hạn sử dụng của nhà cung cấp và nhà cung cấp cho biết khi nào nó được đặt lại (trong vòng 7 ngày), lần chạy đó bị tạm dừng. Một lần chạy do máy chủ bắt đầu, chẳng hạn như phân đoạn của một mục tiêu hoặc lần chạy của một lịch, tự tiếp tục 30 giây sau khi đặt lại. Một lần chạy do bạn bắt đầu chờ bạn: cuộc trò chuyện hiển thị **Tạm dừng ở** giới hạn sử dụng của nhà cung cấp. **Giới hạn sẽ được đặt lại lúc** một thời điểm, kèm **Tiếp tục** (chỉ bạn) và **Hủy** (bất kỳ ai trong không gian).
+- **Nút dừng:** giữ các lượt đánh thức đang chờ không phải mục tiêu và các tin nhắn điều hướng đang xếp hàng cho đến khi bạn nhấp **Tiếp tục** / **Gửi các tin nhắn đang giữ**.
+- **Khởi động lại máy chủ:** các lần chạy do người dùng khởi động bị gián đoạn sẽ để lại một lượt đánh thức **Khôi phục** đang được giữ, chờ **Tiếp tục** (chúng không bao giờ tự khởi động lại khi chưa được yêu cầu).
+- **Giới hạn sử dụng của nhà cung cấp:** các lần chạy do máy chủ khởi động tự tiếp tục sau 30s kể từ khi đặt lại (nếu việc đặt lại diễn ra trong vòng 7 ngày); các lần chạy do người dùng khởi động sẽ tạm dừng với **Tiếp tục** / **Hủy**.
 
 ## Giới hạn của không gian làm việc
 
-Quản trị viên không gian làm việc đặt các giới hạn ngay trên trang này, bên dưới danh sách lịch:
+Quản trị viên cấu hình mặc định trong **Cài đặt → Không gian làm việc → Lịch**:
 
-- **Giới hạn lịch**: số lịch đang hoạt động hoặc đang tạm dừng mà một agent được giữ trong một cuộc trò chuyện (10), trên khắp không gian làm việc (50), và trong toàn bộ không gian làm việc (500); giới hạn chi phí mặc định của một lịch (50 đô la); và múi giờ mà lịch cron và tóm tắt hằng ngày dùng (ban đầu là UTC).
-- **Khi không ai trả lời**: thời gian một lần chạy do máy chủ bắt đầu chờ câu trả lời hoặc phê duyệt của một người (mặc định 72 giờ), và giờ gửi bản tóm tắt hằng ngày. Xem [Khi không ai trả lời](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/#khi-không-ai-trả-lời).
+- **Giới hạn lịch:** mức trần số lịch đang hoạt động/đang tạm dừng theo cuộc hội thoại (`10`), theo agent (`50`), theo không gian làm việc (`500`), giới hạn chi phí mặc định (`$50`) và múi giờ (`UTC`).
+- **Khi không ai trả lời:** thời gian chờ phê duyệt/câu hỏi cho các lần chạy do máy chủ khởi động (mặc định **72 giờ**, khoảng 1h–7d) và giờ gửi bản tóm tắt hằng ngày.
 
-## Xem thêm
+## Hướng dẫn liên quan
 
-- [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)
-- [Các agent phối hợp](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-phoi-hop/)
-- [Lệnh slash](/vi-VN/so-tay/tham-chieu/lenh-slash/)
-- [Công cụ đánh thức và mục tiêu](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/#công-cụ-đánh-thức-và-mục-tiêu)
+- [Mục tiêu chạy dài hạn](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)
+- [Chạy agent song song và cùng nhau](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
+- [Pipeline và trình kích hoạt](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
+
+## Khái niệm liên quan
+
+- [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)

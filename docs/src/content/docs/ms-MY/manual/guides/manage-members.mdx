@@ -1,67 +1,50 @@
 ---
-title: Jemput dan urus ahli
-description: Jemput orang ke ruang kerja, tetapkan peranan dan akses repositori mereka, serahkan pemilikan dan buang ahli.
+title: Ahli dan akses ruang kerja
+description: Jemput rakan sepasukan, tetapkan peranan dan akses setiap repositori, serahkan pemilikan, buang ahli dan sesuaikan identiti ruang kerja anda.
 slug: ms-MY/manual-pengguna/panduan-cara/urus-ahli
-sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+sourceHash: a69336659a532bf727ae089631f1053dcf9a6e50
 ---
 
-Anda perlu menjadi pentadbir ruang kerja untuk semua perkara pada halaman ini kecuali **Profil & identiti**. Ahli terdapat di **Tetapan → Ruang kerja → Ahli**.
+Urus ahli di bawah **Tetapan → Ruang kerja → Ahli** (memerlukan pentadbir ruang kerja, kecuali **Profil & identiti**).
 
-## Jemput seseorang
+## Jemput rakan sepasukan
 
-1. Buka **Tetapan → Ruang kerja → Ahli** dan klik **Jemput ahli**.
-2. Pilih **Peranan**: **Ahli**, **Pentadbir**, **Pemapar** atau **Tetamu**.
-3. Pilih bila jemputan **Luput dalam**: **1 hari**, **7 hari** atau **30 hari**.
-4. Di bawah **Akses repositori**, tandakan setiap repositori yang ingin dikongsi dan pilih **Baca**, **Semakan** atau **Tulis**. Repositori yang kekal tidak ditandakan tetap tersembunyi daripada mereka.
-5. Klik **Cipta jemputan**.
-6. Hantar **Pautan jemputan** atau **Kod sekali guna**, atau biarkan mereka mengimbas kod QR. Kod itu hanya dipaparkan sekali.
+1. Klik **Jemput ahli**.
+2. Pilih **Peranan** (`Member`, `Admin`, `Viewer` atau `Guest`) dan tempoh tamat (`1 day`, `7 days` atau `30 days`).
+3. Di bawah **Akses repositori**, tandakan setiap repo yang ingin dikongsi dan pilih **Baca**, **Semakan** atau **Tulis** (repo yang tidak ditandakan kekal tersembunyi).
+4. Klik **Cipta jemputan** dan kongsi **Pautan jemputan**, **Kod jemputan** sekali guna (dipaparkan sekali sahaja), atau kod QR.
 
-Orang itu membuka pautan, atau menampal kod dalam **Kod jemputan** apabila mereka menyambung ke pelayan anda. Itu mencipta akaun mereka dan memadankan peranti mereka.
+Menerima jemputan mencipta akaun mereka dan memasangkan peranti mereka. Urus atau **Tarik balik** jemputan terbuka di bawah senarai ahli. Jika anda melihat **Jemputan menunjuk ke alamat setempat**, dedahkan pelayan dahulu (lihat [Hoskan sendiri pelayan dan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)).
 
-Jika dialog menyatakan **Jemputan menunjuk ke alamat setempat**, orang di mesin lain belum boleh mencapai pelayan anda. Lihat [Pastikan pelayan boleh dicapai](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/#pastikan-pelayan-boleh-dicapai).
+## Peranan dan akses repositori
 
-Jemputan kekal disenaraikan di bawah senarai ahli dengan statusnya. **Tarik balik** membatalkan jemputan yang masih terbuka.
+Tukar peranan atau klik **Akses repo** pada baris mana-mana ahli:
 
-## Tukar peranan atau akses repositori
-
-Pada baris ahli, pilih peranan baharu daripada menu peranan, atau klik **Akses repo** untuk menetapkan tahap mereka bagi setiap repositori.
-
-| Peranan  | Boleh                                                                                                      |
+| Peranan | Boleh melakukan |
 | --- | --- |
-| **Pemilik** | Segalanya, termasuk memadam ruang kerja. Seorang bagi setiap ruang kerja. |
-| **Pentadbir** | Urus ahli, jemputan, tetapan dan operasi pemusnahan. |
-| **Ahli** | Kerja harian: mesej, tiket, larian ejen. |
-| **Pemapar**, **Tetamu** | Baca sahaja. Fail yang kelihatan seperti rahsia, seperti `.env`, disembunyikan daripada mereka. |
+| **Pemilik** | Segalanya, termasuk memadam ruang kerja (seorang bagi setiap ruang kerja) |
+| **Pentadbir** | Urus ahli, jemputan, tetapan dan tindakan pemusnahan |
+| **Ahli** | Kerja harian: sembang, tiket, larian ejen |
+| **Pemapar / Tetamu** | Hanya baca; fail seperti rahsia (`.env`, dsb.) disembunyikan |
 
-Hanya pemilik boleh menukar peranan pentadbir lain. Pemberian akses repositori hanya membuka kod jika akaun forge ahli itu sendiri juga boleh membaca repositori tersebut. Jika tidak, pemberian itu disimpan dengan amaran seperti "Disimpan. Akaun GitHub mereka tidak boleh membaca repositori ini lagi, jadi ia kekal tersembunyi daripada mereka." Lihat [Kebenaran](/ms-MY/manual-pengguna/konsep/kebenaran/#kod-mengikut-forge).
+Hanya pemilik boleh menukar peranan pentadbir lain. Geran repositori membuka kod hanya apabila akaun forge ahli itu sendiri juga boleh membaca repo tersebut pada GitHub/GitLab/Bitbucket.
 
-## Pindahkan pemilikan
+## Pindahkan pemilikan atau buang ahli
 
-Pemilik menyerahkan ruang kerja kepada pentadbir sedia ada: jadikan mereka **Pentadbir** dahulu, kemudian klik **Pindahkan pemilikan** pada baris mereka dan sahkan. Anda akan menjadi pentadbir.
+- **Pindahkan pemilikan:** naikkan ahli sedia ada kepada **Pentadbir**, kemudian klik **Pindahkan pemilikan** pada baris mereka (anda menjadi pentadbir).
+- **Buang ahli:** klik **Buang**. Akses terus ditarik balik, larian aktif dihentikan, panggilan bangun yang tertunda dibatalkan, matlamat dijeda, dan mesej pengemudian yang beratur dipadamkan. Jika mereka pemilik tunggal mana-mana dokumen, pilih **Pemilik baharu** dahulu. Hanya pemilik boleh membuang pentadbir; pemilik mesti memindahkan pemilikan sebelum keluar.
 
-## Buang ahli
+## Profil & identiti ruang kerja
 
-Klik **Buang** pada baris mereka dan sahkan. Mereka kehilangan akses serta-merta, bersama geran repositori mereka. Dalam ruang kerja ini:
-
-- larian yang bertindak bagi mereka dihentikan,
-- wake tertunda mereka dibatalkan dan matlamat aktif mereka dijeda,
-- mesej steering yang beratur dipadamkan.
-
-Jika mereka pemilik tunggal bagi mana-mana dokumen, dialog meminta anda memilih **Pemilik baharu** untuk mereka; tanpa satu, pembuangan ditolak.
-
-Pemilik tidak boleh dibuang (pindahkan pemilikan dahulu), dan hanya pemilik boleh membuang pentadbir.
-
-## Tetapkan profil anda untuk ruang kerja ini
-
-**Tetapan → Ruang kerja → Profil & identiti** memegang **Nama paparan**, **E-mel**, **Nama pengarang Git** dan **E-mel pengarang Git** anda dalam ruang kerja ini. Medan kosong menggunakan nilai akaun anda. Pengarang Git digunakan untuk commit anda hanya apabila log masuk forge anda tidak membekalkan alamat yang disahkan.
+Buka **Tetapan → Ruang kerja → Profil & identiti** untuk mengatasi **Nama paparan**, **E-mel**, **Nama pengarang Git** dan **E-mel pengarang Git** anda bagi ruang kerja ini (medan kosong menggunakan nilai lalai akaun; pengarang Git hanya digunakan apabila forge anda tidak membekalkan e-mel yang disahkan).
 
 ## Panduan berkaitan
 
-- [Gandingkan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)
-- [Tambah repositori ke ruang kerja](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/)
-- [Tulis dokumen dan kanvas](/ms-MY/manual-pengguna/panduan-cara/dokumen/)
+- [Tambah repositori dan cari kod](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/)
+- [Apl telefon dan penggandingan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)
+- [Log masuk tunggal (SSO & SCIM)](/ms-MY/manual-pengguna/panduan-cara/sso-oidc/)
 
 ## Konsep berkaitan
 
-- [Kebenaran](/ms-MY/manual-pengguna/konsep/kebenaran/)
-- [Berbilang pemain](/ms-MY/manual-pengguna/konsep/multipemain/)
+- [Kebenaran, peranan, dan SSO](/ms-MY/manual-pengguna/konsep/kebenaran/)
+- [Ruang kerja dan berbilang pemain](/ms-MY/manual-pengguna/konsep/ruang-kerja/)

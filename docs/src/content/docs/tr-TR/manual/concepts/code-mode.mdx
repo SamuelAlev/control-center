@@ -1,106 +1,43 @@
 ---
-title: Kod modu
-description: Bir ajanın araçlarını tek tek çağırmak yerine onları çağıran kısa bir betik yazması; bir çalıştırmanın bunu ne zaman yapabildiği, bir betiğin konuşmada nasıl göründüğü ve nasıl sınırlandırıldığı ve kaydedildiği.
+title: Araç bağlamı ve kod modu
+description: Ajanların neden küçük bir doğrudan araç kümesi gördüğü, istem önbelleğinin nasıl sıcak kaldığı ve kod modu betiklerinin kilitli bir süreçte araçları nasıl güvenle çağırdığı.
 slug: tr-TR/kilavuz/kavramlar/kod-modu
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-Bir ajan araçlarını normalde tek tek çağırır. Her çağrı bir model turudur: ajan çağrıyı ister, sonuç bağlamına geri döner ve ajan bir sonrakini istemeden önce onu okur. Çoğunlukla mekanik olan işlerde, örneğin üç önemli dosyayı bulmak için yirmi dosyayı okumak ya da açık biletlerin hepsinde bir etiketi kontrol etmek gibi, bu turların ve bağlamın çoğu ajanın attığı sonuçlara harcanır.
+Her turda ~200 Control Center aracının tamamını göndermek jetonları boşa harcar ve model doğruluğunu düşürür (üst üste binen açıklamalar nedeniyle seçim doğruluğu ~30–50 aracın üzerinde düşer). Control Center ikisini de **küçük bir doğrudan araç kümesi**, **istem önbelleği dostu yükleme** ve **kod modu (`repl`)** ile çözer.
 
-Kod modu tek bir araçtır: `repl`. Bununla ajan, diğer araçlarını çağıran, döngüler kuran, sonuçları süzüp birleştiren ve yalnızca ihtiyaç duyduğunu döndüren kısa bir JavaScript betiği yazar. Tek bir `repl` çağrısı onlarca araç turunun işini yapabilir ve bağlama yalnızca betiğin yanıtı girer.
+## Doğrudan, yalnızca betik ve ertelenmiş araçlar
 
-Sunucu betik çalıştırabildiğinde her çalıştırmada `repl` bulunur. Açılacak bir şey yoktur: bkz. [Bir çalıştırmada `repl` ne zaman bulunur](#bir-çalıştırmada-repl-ne-zaman-bulunur).
+1. **Doğrudan küme (~15 araç):** temel dosya ve kabuk araçları (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` ve modun teslimat fiilleri — her zaman tam olarak gönderilir.
+2. **Yalnızca betik araçları (`repl` kullanılabilir olduğunda):** JavaScript betikleri içinden `tools.<name>(args)` ile erişilir. Şemaları model istemine hiçbir zaman ulaşmaz; bu jetonlardan tasarruf sağlar ve ara sonuçları bağlamın dışında tutar.
+3. **Ertelenmiş araçlar (ilk kullanımda yüklenir):** betiklerin çağıramayacağı araçlar (onaylar, devretme, beceriler, politika, `eval`, `compact`) yalnızca adlarıyla görünür ve `search_tools` (yerleşik harness) ile ya da ilk doğrudan çağrıyla isteğe bağlı yüklenir. `--tool-deferral=off` ile erteleme kapanır; yalnızca betik araçları yalnızca betik olarak kalır.
 
-## Bir betik neler yapabilir
+Harici MCP istemcileri her zaman tam `tools/list` görür (yalnızca Control Center tarafından başlatılan ajan çalıştırmaları kırpılmış `repl` yüzeyini alır).
 
-Bir betik, bir async fonksiyonun gövdesi olarak yazılmış düz JavaScript'tir; bu yüzden `await` ve `return` üst düzeyde çalışır. Her `repl` çağrısı yeni ve boş bir yorumlayıcı başlatır.
+## İstem önbelleği
 
-- **Araç çağır.** `await tools.read({ path: "README.md" })` bir aracı çağırır ve sonucuna çözümlenir; çağrı başarısız olur ya da reddedilirse hatayla reddeder. Bağımsız çağrılar `Promise.allSettled` ile birlikte çalıştırılabilir.
-- **Araçları bul.** `searchTools(query)` ve `describeTool(name)`, betiğin çağırabileceği herhangi bir aracı bulur; bağlı MCP sunucularının araçları da buna dahildir.
-- **Sonuçları döndür.** Yalnızca betiğin döndürdüğü ya da yazdırdığı şey ajana geri gelir.
-- **Değer sakla.** `store(key, value)` ve `load(key)`, aynı konuşma ve ajanın betikleri arasında küçük JSON değerlerini saklar. Bir betik ayrıca konuşmanın geçmişinde ve önceki araç çıktılarında sayfa sayfa gezinebilir.
-- **Bir kişiye sor.** `await tools.ask_user({ question, options })` bir soru sorar ve yanıtı bekler.
+Sağlayıcı istem önbellekleri tam bayt önekleriyle eşleşir (okumalar, taze jetonların yaklaşık %10'una mal olur ve Anthropic'te hız sınırlarını korur). Önbellek isabet oranlarını yüksek tutmak için harness **yalnızca ekler**: yeni mesajlar sona eklenir ve yeni yüklenen araç şemaları önbelleğe alınmış araç bloğundan *sonra* gelir. Araçlar ve sistem istemi bir saat önbelleğe alınır; aynı şekle sahip alt ajanlar başlangıcı kaydırır, böylece kardeşler yeniden oluşturmak yerine ilk alt öğenin önbellek girdisini okur.
 
-Bir betiğin dosya sistemi, ağ, süreç, modül ya da ortam erişimi yoktur: `fetch`, `require`, `import` ya da `process` yoktur. Dışarı çıkmanın tek yolu bir araç çağrısıdır ve her araç çağrısı, ajanın doğrudan yaptığı bir çağrının geçtiği aynı denetimlerden geçer. Bir betiğin zaten yaptığı araç çağrıları, betik daha sonra başarısız olursa geri alınmaz.
+## Kod modu (`repl`)
 
-Bir betiğin sahip olduğu her şeyin tam listesi [`repl` başvurusundadır](/tr-TR/kilavuz/referans/ajan-araclari/#repl--araçlarınızı-çağıran-bir-betiği-çalıştırın).
+Sunucunun betik çalıştırıcısı başlangıç kilitleme denetimini geçtiğinde her çalıştırma **`repl`** alır: döngü kuran, filtreleyen, paralel `Promise.allSettled` araç çağrıları yapan, küçük JSON değerlerini `store`/`load` ile saklayan, araçları `searchTools`/`describeTool` ile arayan ve ajanın ihtiyaç duyduğunu döndüren düz bir JavaScript asenkron betiği (`await` ve üst düzey `return`).
 
-## Ajanın doğrudan çağırdığı araçlar
+- **Aynı denetimler, sıfır atlatma:** betiklerde `fetch`, `fs`, `require`, `import` veya `process` yoktur. Her iç içe `tools.<name>()` çağrısı, doğrudan bir çağrıyla tamamen aynı mod filtresinden, korumadan ve onay isteminden geçer (kartlar **Ajanın çalıştırdığı bir betikten** ve **Betiği göster** ile görünür).
+- **Taşkın sınırları:** betik başına en fazla **10** onay ve **10** soru. Bir çağrıyı reddetmek, o betikteki kalan tüm kapılı çağrıları reddeder.
+- **Hata durumunda araç kaybı yok:** sunucu altyapı nedeniyle betikleri başlatamazsa, çalıştırma kalan ömrü boyunca bu araçları ilk kullanımda yükleyerek devam eder (izinleri genişletmeden).
+- **Tam denetim kaydı:** her betik başlamadan önce günlüğe kaydedilir ve **Gözlemlenebilirlik → Kod çalıştırmaları** altında listelenir (kaynak, çıktı, CPU/bellek ve her iç içe çağrı, gizlenmiş argümanlarla).
 
-Ajan, küçük bir doğrudan küme ile adlarıyla çağırır (dosya ve kabuk araçları, sorular, alt ajanlar, kontrol listesi, bellek araması, iletiler ve modunun kendi fiilleri) ve buna `repl` eklenir. Diğer her araca iki yoldan biriyle ulaşılır:
+## Betikler nasıl sınırlandırılır (`cc_codemode`)
 
-- **Yalnızca bir betikten**, bir betiğin onu çağırmasına izin verildiğinde. Açıklaması modele hiç ulaşmaz; bu nedenle istemde bir maliyeti yoktur. Yine de doğrudan çağrılırsa, onu bir betikten nasıl çağıracağını yanıt olarak verir.
-- **İlk kullanımda yüklenir**, bir betiğin onu çağırmasına izin verilmediğinde: başka ajan çalıştırmalarını başlatan ya da onlara ileti gönderen, onayları karara bağlayan, ilke ya da becerileri değiştiren, Control Center’ın parçalarını silen ya da otomatikleştiren, kendi durumlarını tutan (`eval`) ya da konuşmayı yeniden yazan (`checkpoint`, `rewind`, `compact`) araçlar. Ajan adı görür ve çağırmak aracı yükler.
+Betikler hiçbir zaman `cc_server` içinde çalışmaz. Her biri ayrı bir `cc_codemode` QuickJS-NG süreci içinde çalışır; bu süreç betiği okumadan *önce* kendini kilitler: Linux'ta seccomp ve kaynak sınırları, macOS'ta varsayılan olarak reddeden Seatbelt profili veya Windows'ta AppContainer ve iş nesnesi. Hiç ortam değişkeni, kimlik bilgisi ve dosya sistemi ya da ağ erişimi yoktur; tek iletişim kanalı sunucuya geri dönüş yoludur.
 
-[Araç bağlamı ve istem önbellekleme](/tr-TR/kilavuz/kavramlar/arac-baglami/), doğrudan kümenin neden küçük olduğunu ve `repl` ile de olsa aynı kaldığını açıklar. Tam listeler [MCP araçları](/tr-TR/kilavuz/referans/mcp-araclari/#doğrudan-yalnızca-betik-ile-veya-ilk-kullanımda-yüklenen) ve [yerleşik ajan araçları](/tr-TR/kilavuz/referans/ajan-araclari/#tüm-araçlar) başvurularındadır.
+## İlgili kılavuzlar
 
-Kod modu, konuşmanın modunun izin vermediği bir aracı asla eklemez. Önce modun araç filtresi uygulanır ve bir betik yalnızca geriye kalanları çağırabilir.
+- [Model sağlayıcıları ve adaptörler](/tr-TR/kilavuz/nasil-yapilir/adaptorler/#araç-bağlamını-ve-istem-önbelleklemeyi-ayarlayın)
+- [Maliyetler, gözlemlenebilirlik ve tanılama](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
 
-## Bir çalıştırmada `repl` ne zaman bulunur
+## İlgili kavramlar
 
-Bir çalıştırma, sunucunun betik çalıştırıcısı kendi kilitleme denetimini geçtiğinde `repl`’a sahip olur ([Betikler nasıl sınırlandırılır](#betikler-nasıl-sınırlandırılır)). Hiçbir ayar bunu değiştirmez. Çalıştırma, sunucunun makinesinde çalıştırıcı kendini kilitleyemediğinde, herkese açık bir demoda, hiçbir çalışma alanına ait değilse ya da çalışma alanının sınırları veya çalıştırmanın günlüğü okunamaz ya da yazılamazsa `repl`’a sahip olmaz. Böyle bir çalıştırma tüm araçlarını doğrudan çağırır.
-
-Kod modu, yerleşik ajanın çalıştırmaları ve Control Center’ın araçlarına MCP uç noktası üzerinden ulaşan ajanlar için çalışır (örneğin Claude Code gibi). Yalnızca Control Center’ın başlattığı bir çalıştırma uç noktada `repl`’i alır; diğer her istemciye `repl` hariç tüm araçlar gönderilir.
-
-**Ayarlar → Çalışma alanı → Kod modu** sayfasında, bu sunucu betik çalıştıramıyorsa sunucunun nedeniyle birlikte **Kullanılamıyor** görünür; **Kod çalıştırmalarını görüntüle** ise çalışan betikleri açar.
-
-### Betikler çalıştırılamadığında
-
-Sunucu betikleri çalıştıramadığı için bir çalıştırma hiçbir aracını kaybetmez. Sunucu, bir betiği betiğin kendi nedeni olmayan bir sebeple reddettiğinde (betikler kullanılamıyorsa, zamanında bir runner yeri boşalmadıysa, kaydı yazılamıyorsa ya da runner başlayamaz veya kendini kilitleyemezse), çalıştırma ömrünün geri kalanında betik kullanmayı bırakır:
-
-- yerleşik ajanın bir çalıştırması `repl`’i tutar ve yalnızca bir betikten çağrılabilen her araç artık ilk kullanımda yüklenir;
-- MCP uç noktasındaki bir çalıştırmaya, her araç içeren ve `repl` olmayan bir araç listesi gönderilir ve istemciye listenin değiştiği bildirilir.
-
-Bu araçlar, öncekiyle aynı mod filtresi, korumalara ve onaylara tabidir. Kendi nedeniyle başarısız olan bir betik — bir hata fırlatarak, bir sınıra çarparak ya da bir çağrının reddedilmesiyle — hiçbir şeyi değiştirmez.
-
-Runner, betiğin nedeni olmayan bir nedenle başlayamadığında, sunucu kilitleme denetimini tekrarlar; bu en fazla dakikada bir olur ve sonuca göre betik çalıştırmayı durdurur ya da yeniden devam ettirir. Yalnızca sunucu başladığında başarısız olan bir denetim yeniden başlatma gerektirir.
-
-## Sınırlar
-
-Her betik, süre, işlemci süresi, bellek, araç çağrıları, aynı anda yapılan çağrılar ve ajanın okuduğu çıktı üzerindeki sınırlar altında çalışır. Bir çalışma alanı yöneticisi bunları **Ayarlar → Çalışma alanı → Kod modu** içinde **Sınırları ayarla** seçeneğiyle ayarlar; ajan tek bir betik için daha azını isteyebilir, asla daha fazlasını değil. Bir betiğin bir kişiyi beklediği süre sayılmaz. Sunucu sahibi, aynı anda kaç betiğin çalışabileceğini ve birinin ne kadar bellek kullanabileceğini sınırlar; hiçbir çalışma alanı ya da alt ajanlarıyla birlikte tek bir çalıştırma tüm yerleri alamaz. Varsayılanlar ve aralıklar [`repl` başvurusundadır](/tr-TR/kilavuz/referans/ajan-araclari/#sınırlar).
-
-## Onaylar ve sorular
-
-Bir betikten yapılan bir araç çağrısı, doğrudan çağrıyla aynen denetlenir: modun araç filtresi, [eylem korumaları](/tr-TR/kilavuz/kavramlar/korumalar/), onay istemi ve aracın kendi denetimleri. Bir betik, ajanın aracı kendisi çağırarak yapamayacağı hiçbir şeyi yapamaz.
-
-Bir betiğin çağrısı onay gerektirdiğinde, onay kartı **Ajanın çalıştırdığı bir betikten** olduğunu söyler ve **Betiği göster** betiği konuşmada açar. Bir betiğin sizi kartlarla boğmasını önlemek için:
-
-- bir betik en fazla 10 kez onay isteyebilir ve en fazla 10 soru sorabilir;
-- bir çağrısını reddettiğinizde, betiğin onay gerektiren sonraki çağrıları sormadan reddedilir.
-
-Yerleşik ajanın çalıştırmalarında, bir betiğin çalıştırdığı komutlardan, örneğin bir git push işleminden kaynaklanan onay istemleri de aynı sınıra dahil edilir ve bir reddin ardından aynı şekilde durur.
-
-Yerleşik ajanın çalıştırmalarında, harici bir MCP sunucusunun aracına ait bir onay hatırlanmaz: her çağrı yeniden sorulur; alanın özerkliği **Serbest hareket et** olarak ayarlanmadıkça.
-
-Betik siz yanıtlamadan önce biterse kart geri çekilir ve bundan sonra verilen bir yanıt hiçbir şeyi onaylamaz.
-
-## Konuşmada
-
-Bir `repl` çağrısı konuşmada, betiğin açıklamasıyla etiketlenmiş tek bir satır olarak görünür. Genişletildiğinde betiği, çıktısını ve betiğin yaptığı araç çağrılarını **Araç çağrıları** altında gösterir.
-
-Çağrılar, betiğin yazılış biçimine göre düzenlenir: bir **Döngü**, bir **Her biri için** geri çağrımı, **Paralel** olarak çalışan çağrılar, bir dalın her kolu ve her **İşlev** bir grup oluşturur; grubun çağrıları şimdiye kadar nasıl sonuçlandığıyla birlikte. Betiğin henüz ulaşmadığı bir çağrı **Kuyrukta** okunur, geçilmiş olan ise **Atlandı** okunur. Uzun gruplar ortalarını katlar ama çalışan, başarısız ya da reddedilen her çağrıyı görünür tutar. Uygulamanın yerleştiremediği bir çağrı, örneğin bir `then` geri çağrımında yapılanı, **Betikte yeri belirlenemeyen çağrılar** altında listelenir. Betik bittikten sonra **Kaydı aç** tam kaydını açar.
-
-## Kayıt
-
-Çalıştırılan her betik, başlamadan önce çalışma alanında kaydedilir ve bittiğinde kayıt tamamlanır. **Gözlemlenebilirlik → Kod çalıştırmaları** bunları en yeniden eskiye doğru listeler ve sonuca, çalıştırmaya ya da ajana göre süzülmelerine izin verir. Bir kayıt şunları gösterir:
-
-- betiği, çıktısını ve konsolunu;
-- ne zaman başladığını, ne kadar sürdüğünü, kullandığı işlemci süresini ve en yüksek belleği ve yerleşik ajan mı yoksa harici bir ajan mı üzerinden çalıştığını;
-- nasıl sona erdiği, sade bir dille;
-- her araç çağrısını, sırayla, sonucuyla birlikte; çağrının izin verilip verilmediğini, bir kişi tarafından onaylanıp onaylanmadığını ya da reddedildiğini, bir kişinin karar vermesinin ne kadar sürdüğünü, argümanlarını (gizli bilgiler çıkarılmış) ve sonucunun boyutunu. Sonucun kendisi tutulmaz.
-
-Bir betik çalışırken sunucu durursa, kayıt sunucu yeniden başladığında kapatılır ve bunu belirtir. Kayıtlar çalıştırmalarıyla birlikte saklanır: çalıştırmayı ya da alanını silmek kayıtları da siler. Üyeler, açabildikleri alanların kayıtlarını görür.
-
-## Betikler nasıl sınırlandırılır
-
-Betikler hiçbir zaman sunucunun içinde çalışmaz. Her betik kendi sürecinde çalışır: sunucuyla birlikte paketlenmiş küçük bir program olan `cc_codemode`, JavaScript'i QuickJS-NG motorunda çalıştırır. Program betiği okumadan önce, işletim sisteminin kendi denetimleriyle kendini kilitler: Linux'ta bir sistem çağrısı filtresi ve kaynak sınırları, macOS'ta varsayılan olarak reddeden bir sandbox profili, Windows'ta bir AppContainer ve bir job nesnesi. Bundan sonra dosya açamaz, ağı kullanamaz, süreç başlatamaz ya da diğer programları göremez. Hiçbir ortam değişkeni olmadan başlar ve hiçbir kimlik bilgisi tutmaz; tek kanalı, araç çağrılarını yanıtlayan sunucudur.
-
-Sunucu, kilitlemeyi başlangıçta denetler. Kilitleme o makinede tutmazsa, örneğin bir güvenlik profilinin adımlardan birini reddettiği bir konteynerde, sunucu orada hiç betik çalıştırmaz. Bir betik hiçbir zaman daha az sınırlandırılmış olarak çalışmaz. Windows kilitlemesi henüz Windows üzerinde denenmedi.
-
-Kilitlemenin neyi kapsayıp neyi kapsamadığı için bkz. [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/#kod-modundaki-betikler).
-
-## Ayrıca bakın
-
-- [Araç bağlamı ve istem önbelleği](/tr-TR/kilavuz/kavramlar/arac-baglami/): doğrudan kümenin neden küçük olduğunu ve `repl` olsun ya da olmasın neden aynı olduğunu.
-- [Yerleşik ajan araçları](/tr-TR/kilavuz/referans/ajan-araclari/#repl--araçlarınızı-çağıran-bir-betiği-çalıştırın): `repl` aracının girdisi, bir betiğin sahip olduğu şeyler ve sınırları.
-- [`cc_server` CLI](/tr-TR/kilavuz/referans/cc-server-cli/#kod-modu): sunucu sahibinin belirlediği sınırlar.
+- [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/)
+- [MCP ve yerleşik ajan araçları başvurusu](/tr-TR/kilavuz/referans/mcp-araclari/)

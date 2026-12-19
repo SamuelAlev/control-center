@@ -65,13 +65,35 @@ class AppLocalizationsVi extends AppLocalizations {
       'Khởi động lại ứng dụng để nhận bản dựng máy chủ mới nhất.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Cập nhật máy chủ đã kết nối và khởi động lại tiến trình cc_server.';
+
+  @override
   String get agentActivityWaiting => 'Đang chờ hoạt động…';
 
   @override
   String get created => 'Đã tạo';
 
   @override
-  String get dictationStart => 'Bắt đầu đọc chính tả';
+  String dictationStart(String shortcut) {
+    return 'Bắt đầu đọc chính tả ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Dừng đọc chính tả ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Giữ để nói ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Thả ra để dừng';
+
+  @override
+  String get dictationFinalizing => 'Đang hoàn tất…';
 
   @override
   String get dictationListening => 'Đang nghe…';
@@ -1693,7 +1715,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Dữ liệu chẩn đoán sự cố, lỗi và hiệu năng được gửi để giúp sửa lỗi (chỉ bản phát hành).';
+      'Dữ liệu chẩn đoán sự cố, lỗi và hiệu năng được gửi để giúp sửa lỗi.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1704,14 +1726,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Gửi dữ liệu chẩn đoán sự cố, lỗi và hiệu năng để chúng tôi sửa vấn đề nhanh hơn (chỉ bản phát hành). Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt → Quyền riêng tư.';
+      'Gửi dữ liệu chẩn đoán sự cố, lỗi và hiệu năng để chúng tôi sửa vấn đề nhanh hơn. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt → Quyền riêng tư.';
 
   @override
   String get usageAnalyticsTitle => 'Chia sẻ phân tích sử dụng';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Mọi client của máy chủ này gửi sự kiện sử dụng được gán bí danh (màn hình, thao tác, số lượng), chỉ ở bản phát hành. Không bao giờ gửi tên, nội dung tin nhắn, đường dẫn tệp hay địa chỉ email.';
+      'Mọi client của máy chủ này gửi sự kiện sử dụng được gán bí danh (màn hình, thao tác, số lượng). Không bao giờ gửi tên, nội dung tin nhắn, đường dẫn tệp hay địa chỉ email.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1727,7 +1749,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Gửi sự kiện sử dụng được gán bí danh từ mọi client của máy chủ này để chúng tôi biết tính năng nào hữu ích (chỉ bản phát hành). Không bao giờ gửi tên, nội dung tin nhắn, đường dẫn tệp hay địa chỉ email. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt → Quyền riêng tư.';
+      'Gửi sự kiện sử dụng được gán bí danh từ mọi client của máy chủ này để chúng tôi biết tính năng nào hữu ích. Không bao giờ gửi tên, nội dung tin nhắn, đường dẫn tệp hay địa chỉ email. Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt → Quyền riêng tư.';
 
   @override
   String get blocked => 'Bị chặn';
@@ -12671,7 +12693,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'cc_server đang chạy là $serverVersion trong khi app này là $appVersion. Khởi động lại app để dùng bản máy chủ đi kèm mới nhất; khi phát triển, xây lại bằng `dart build cli` trong apps/cc_server.';
+    return 'cc_server đang chạy là $serverVersion trong khi app này là $appVersion. Khởi động lại app để dùng bản máy chủ đi kèm mới nhất.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle => 'Máy chủ đã kết nối cũ hơn app này';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'cc_server đã kết nối là $serverVersion trong khi app này là $appVersion. Hãy cập nhật máy chủ và khởi động lại tiến trình cc_server.';
   }
 
   @override
@@ -16976,6 +17006,72 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Bật biểu tượng khay để Control Center tiếp tục chạy khi cửa sổ đã đóng.';
+
+  @override
+  String get desktopSectionDictation => 'Đọc chính tả ở bất cứ đâu';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Phím tắt';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Nhấn ở bất kỳ ứng dụng nào để bắt đầu đọc chính tả, nhấn lại để chèn văn bản vào vị trí con trỏ.';
+
+  @override
+  String get desktopDictationRecord => 'Ghi phím tắt';
+
+  @override
+  String get desktopDictationRecording => 'Nhấn một phím tắt…';
+
+  @override
+  String get desktopDictationClear => 'Xóa phím tắt';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Kết hợp phím bổ trợ với một chữ cái, một chữ số hoặc phím Dấu cách, hoặc dùng phím chức năng.';
+
+  @override
+  String get desktopDictationReserved =>
+      'Hệ thống hoặc hầu hết các ứng dụng đã sử dụng tổ hợp phím này. Hãy chọn tổ hợp khác.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Hệ thống này không cho phép ứng dụng giữ phím tắt khi một ứng dụng khác đang ở phía trước.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Cho phép Control Center nhập văn bản vào các ứng dụng khác';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS yêu cầu quyền Trợ năng trước khi một ứng dụng được nhập văn bản vào ứng dụng khác. Nếu không có quyền này, văn bản đọc chính tả sẽ được sao chép và bạn tự dán nó.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Yêu cầu quyền';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'Trên hệ thống này, văn bản đọc chính tả được sao chép vào bộ nhớ tạm để bạn dán.';
+
+  @override
+  String get dictationHudInserted => 'Đã chèn';
+
+  @override
+  String get dictationHudCopied => 'Đã sao chép. Hãy dán vào nơi bạn cần.';
+
+  @override
+  String get dictationHudNothingHeard => 'Không nghe thấy gì';
+
+  @override
+  String get dictationHudCancel => 'Hủy đọc chính tả';
+
+  @override
+  String get dictationHudStop => 'Dừng và chèn';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut đã được một ứng dụng khác hoặc hệ thống sử dụng. Hãy ghi một phím tắt khác.';
+  }
 
   @override
   String get desktopSectionLogin => 'Khởi động';
@@ -22473,7 +22569,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22568,6 +22664,57 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentCanvasToolLaser => 'Con trỏ laser';
 
   @override
+  String get documentCanvasToolFill => 'Kiểu tô';
+
+  @override
+  String get documentCanvasToolEmbed => 'Nhúng';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name quá lớn. Bảng chỉ nhận tệp tối đa $megabytes MB.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đang tải lên $count tệp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã tải lên $count tệp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent trên $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'Đang chờ';
+
+  @override
+  String get documentCanvasUploadPaused => 'Đã tạm dừng';
+
+  @override
+  String get documentCanvasUploadPause => 'Tạm dừng tải lên';
+
+  @override
+  String get documentCanvasUploadResume => 'Tiếp tục tải lên';
+
+  @override
+  String get documentCanvasUploadCancel => 'Hủy tải lên';
+
+  @override
   String get documentCanvasToolLock => 'Giữ công cụ sau khi vẽ';
 
   @override
@@ -22632,9 +22779,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentCanvasLink => 'Liên kết';
 
   @override
-  String get documentCanvasEditPoints => 'Chỉnh sửa điểm';
-
-  @override
   String get documentCanvasLock => 'Khóa';
 
   @override
@@ -22653,19 +22797,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentCanvasOpacity => 'Độ mờ đục';
 
   @override
-  String get documentCanvasFill => 'Kiểu tô';
-
-  @override
   String get documentCanvasSolid => 'Đặc';
-
-  @override
-  String get documentCanvasFillHachure => 'Gạch chéo song song';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Gạch chéo giao nhau';
-
-  @override
-  String get documentCanvasFillZigzag => 'Ziczac';
 
   @override
   String get documentCanvasStrokeWidth => 'Độ dày nét';
@@ -22692,18 +22824,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Nét chấm';
 
   @override
-  String get documentCanvasSloppiness => 'Độ phác thảo';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Kiến trúc sư';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Họa sĩ';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Họa sĩ hoạt hình';
-
-  @override
   String get documentCanvasEdges => 'Góc';
 
   @override
@@ -22713,16 +22833,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentCanvasRound => 'Bo tròn';
 
   @override
-  String get documentCanvasBreakPolygon => 'Mở đa giác';
-
-  @override
   String get documentCanvasArrowType => 'Loại mũi tên';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Khuỷu vuông góc sắc';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Khuỷu vuông góc bo tròn';
 
   @override
   String get documentCanvasArrowheadStart => 'Đầu mũi tên bắt đầu';
@@ -22743,32 +22857,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Tam giác';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Tam giác viền';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Hình tròn';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Hình tròn viền';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Hình thoi viền';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Chân quạ: một';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Chân quạ: nhiều';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Chân quạ: một hoặc nhiều';
-
-  @override
   String get documentCanvasFont => 'Phông chữ';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Viết tay';
 
   @override
   String get documentCanvasFontNormal => 'Thường';
@@ -22801,20 +22890,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'Căn giữa dọc';
 
   @override
-  String get documentCanvasLinkToElement => 'Liên kết tới phần tử';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Nhấp vào một phần tử để liên kết tới';
-
-  @override
-  String get documentCanvasLinkedElement => 'Phần tử khác trên bảng này';
-
-  @override
   String get documentCanvasLinkEdit => 'Sửa liên kết';
-
-  @override
-  String get documentCanvasLinkRemove => 'Xóa liên kết';
 
   @override
   String get documentCanvasFindHint => 'Tìm trên bảng';

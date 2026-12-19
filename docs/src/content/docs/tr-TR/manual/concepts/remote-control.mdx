@@ -1,48 +1,42 @@
 ---
-title: Uzaktan kontrol ve mobil
-description: Telefonun sunucunuza, doğrudan ya da aracılı, uçtan uca şifrelenmiş bağlantılar üzerinden nasıl ulaştığı ve bu erişimi dar tutan katmanlı erişim modeli.
+title: Mobil, sohbet köprüleri ve uzaktan erişim
+description: Eşleştirilmiş telefonun sunucunuza, doğrudan ya da röle üzerinden, uçtan uca şifrelenmiş bağlantılarla nasıl ulaştığı ve Slack köprülerinin açık gelen bağlantı noktası olmadan nasıl dışa doğru bağlandığı.
 slug: tr-TR/kilavuz/kavramlar/uzaktan-kontrol
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Uzaktan kontrol**, telefonunuzu `cc_server`'ınızla eşleştirir; bunu remote.usectrl.dev adresindeki yardımcı uygulama **[Remote](https://remote.usectrl.dev/)** ile yapar. Böylece onayları yanıtlayabilir, ajanları izleyip yönlendirebilir, biletleri ayıklayabilir ve pull request'leri masanızdan uzakta inceleyebilirsiniz. Orada neler yapabileceğiniz [Control Center'ı telefonunuzda kullanın](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/) sayfasında anlatılır. Bu sayfa bağlantının nasıl çalıştığını ve neyin onu güvende tuttuğunu açıklar.
+Control Center, masaüstünüzden uzakta çalışmanızı iki uzaktan yüzey üzerinden sağlar: **Telefon uygulaması** ve **Slack sohbet köprüsü**. İkisi de sunucunuzun özel kalmasını ve açık gelen bağlantı noktası gerektirmemesini sağlayacak şekilde tasarlanmıştır.
 
-## Telefon sunucuya nasıl ulaşır
+## Uzaktan kontrol ve mobil
 
-Bir eşleştirme bir **bağlantı tanımlayıcısı** taşır: sunucuya giden her yol (LAN, tailnet, genel `wss://`, röle) ile sunucunun kimlik parmak izi. Telefon bunların hepsini dener ve ulaşabildiği en iyisini kullanır. Hiçbiri ulaşılabilir değilse bir **röleden** geçer: sunucu, bir röle aracısında davetle korunan bir odaya katılır ve eşleştirilmiş istemciler kısa ömürlü giriş belirteçleriyle bu odaya katılır.
+Bir telefonu eşleştirdiğinizde (**Ayarlar → Siz → Cihazlarınız**), QR kodu, erişilebilir her yolu (LAN, tailnet, herkese açık `wss://`, röle), bir cihaz kimliğini, eşleştirme anahtarını ve 30 günlük son kullanma tarihini içeren bir URL **parçası** (`https://<pwa-host>/#<payload>`) taşır. Tarayıcılar URL parçalarını asla ana bilgisayara göndermez.
 
-Doğrudan ya da röle üzerinden, her oturum telefon ile sunucu arasında uçtan uca şifrelenir. Röle, çözemediği kayıtları iletir; yine de IP adreslerini, boyutları ve zamanlamayı görür ve trafiği bırakabilir ya da geciktirebilir. Sunucu ve onun konuştuğu hizmetler içeriğinizi yine görür; aktarım sırasındaki şifreleme, sunucuda saklanan verileri şifrelemez.
+- **Önce doğrudan, yedek röle:** telefon erişilebilir en iyi yolu seçer. Hiçbiri erişilebilir değilse her iki taraf da davetle erişilen bir **röle** odasına katılır ve **uçtan uca şifrelenmiş** çerçeveleri iletir (röle IP'leri, boyutları ve zamanlamayı görür, düz metni asla görmez).
+- **Parmak izi sabitleme:** telefon, sunucunun kimliğini ilk bağlantıda onaylar ve sabitler; sonraki uyuşmazlıkları reddeder.
+- **Kimliği doğrulanmış ≠ güvenilir:**
+  - Her istek yine de **çalışma alanı üyeliğini** ve **depo yetkilerini** denetler.
+  - Telefonlar **daha düşük bir istemci katmanındadır**: cihaz yönetimi, yedekler/dışa aktarımlar, SSO, MCP sunucuları, ortamlar, filo kontrolü ve devralma, rolden bağımsız olarak engellenir.
+  - Telefon MCP erişimi, küçük bir bilet/ajan/alan izin listesiyle sınırlıdır.
+  - **Hız sınırları:** kullanıcının cihazları arasında paylaşılan dakikada 120 çağrı (30 değişiklik). Bir cihazı iptal etmek, canlı oturumları saniyeler içinde düşürür.
+  - Arka plan push uyarıları hiçbir mesaj metni taşımaz.
 
-## Eşleştirme bağlantısı
+*(Not: telefon QR bağlantıları ile `cc_server pair --client-url` web/masaüstü bağlantıları farklı biçimlere sahiptir ve birbirinin yerine kullanılamaz.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Sohbet köprüleri (Slack)
 
-Yük, URL **parçasında** taşınır: tarayıcıların sayfanın ana makinesine göndermediği `#` işaretinden sonraki kısımda. Bunun içinde bağlantı tanımlayıcısı, yeni bir cihaz kimliği, eşleştirme anahtarı ve bir son kullanma tarihi bulunur. Telefon eşleştirmeyi cihazda saklar ve adres çubuğundaki parçayı kaldırır. Uygulamanın kendi kodu parçayı okuyabilir; bu yüzden güvenilir bir uygulama ana makinesi kullanın ve bağlantıyı bir sır gibi görün.
+Slack köprüsü, herkese açık bir webhook barındırmadan Slack'i çalışma alanınızda canlı bir yüzey haline getirir:
 
-İki bağlantı biçimi vardır ve **birbirinin yerine kullanılamaz**. **Ayarlar → Siz → Cihazlarınız** bölümündeki telefon QR kodu, Remote uygulaması için yukarıdaki tam tanımlayıcıdır. `cc_server pair --client-url` ise **web** ve **masaüstü** istemcileri için daha basit bir bağlantı (sunucu URL'si, cihaz kimliği ve anahtar) yazdırır. Her iki kimlik bilgisi de 30 gün sonra sona erer; sunucu genelindeki cihaz yaşı ve boşta kalma zaman aşımı politikaları bunları daha erken sonlandırabilir.
+- **Yalnızca giden bağlantı:** kendi Slack uygulamanız **Socket Mode** kullanır; paylaşılan Control Center uygulaması referansları Connect üzerinden yönlendirir ve uzun yoklama yapar. Hiçbir şey sunucunuza bağlanmaz.
+- **Her olayda kimlik ve üyelik:** bağlantısı olmayan kullanıcılar, üye olmayanlar ve salt okunur roller (`viewer`/`guest`) iş parçacığında bir açıklamayla birlikte reddedilir. Bağlantı kurma, DM ile tek kullanımlık kod veya doğrulanmış e-posta eşleşmesiyle yapılır ve asla üyeliğin yerini almaz.
+- **Komutlar taslak oluşturur, kişiler oluşturur:** `/cc ticket` yalnızca gönderen onaylayana kadar Ayarlar'da özel bir taslak oluşturur.
+- **Yankı ve kart tasarımı:** gelen mesajlar bir kaynak etiketi taşır, böylece geri dönüp döngüye girmezler. Yanıtın üstünde tek bir canlı **görev kartı** yerinde güncellenir (akış, Slack'in ücretli Agents & AI Apps özelliğini gerektirir; aksi halde yanıtlar bir bütün olarak gönderilir). Bot kimlik bilgileri, veritabanı yedeklerinin dışında tutularak çalışma alanı veritabanının yanında saklanır.
 
-İlk kullanımda telefon sunucuyu onaylamanızı ister, ardından parmak izini sabitler. Kimliği sonradan değişen bir sunucu reddedilir; gerçekten değiştirdiyseniz güvenilir bir kanal üzerinden yeniden eşleştirin.
+## İlgili kılavuzlar
 
-## Erişim modeli
-
-Eşleştirilmiş bir cihaz **kimliği doğrulanmış, ancak güvenilir değil**. Birkaç bağımsız kontrol, sızdırılmış ya da onaylanmış bir eşleştirmenin sunucunun tam denetimine dönüşmesini engeller:
-
-- **Üyelik sınırdır.** Eşleştirme, hangi cihaz olduğunuzu kanıtlar. Okuyabileceğiniz ya da değiştirebileceğiniz şey, her istekte adı geçen çalışma alanındaki rolünüzden gelir ve her çağrıda denetlenir; kod gösteren herhangi bir şey için de depo yetkilerinizden gelir. Kullanıcısı üye olmayan bir cihaz “Bu çalışma alanının üyesi değilsiniz” mesajıyla reddedilir.
-- **Telefon daha alt bir katmandır.** Tam istemciler için ayrılmış işlemler, kullanıcının rolü ne olursa olsun telefonda reddedilir: eşleştirilmiş cihazları yönetme, yedekler ve dışa aktarımlar, tek oturum açma, MCP sunucuları, ortamlar, süreç ve filo denetimi ve çalışan bir ajanı devralma.
-- **Az sayıda MCP aracı.** Telefon MCP araçlarını çağırırsa yalnızca bilet, ajan, alan ve ileti araçlarından oluşan kısa bir izin listesi sunulur.
-- **Kişi başına hız sınırları.** Remote trafiği dakikada 120 çağrıyla sınırlıdır; bunların 30'u değişikliktir ve bu sınır bir kişinin tüm cihazları arasında paylaşılır.
-- **Canlı iptal.** Bir cihazı iptal etmek, açık oturumlarını birkaç saniye içinde düşürür.
-
-## Canlı güncellemeler
-
-Eşleştirilmiş bir telefon, masaüstüyle aynı canlı güncellemeleri alır: yeni ajan iletileri, size atanan biletler ve bekleyen onaylar. Sunucu yalnızca üyesi olduğunuz bir çalışma alanına ait bir olayı iletir. Arka plan bildirimleri açıksa telefon uygulama kapalıyken de uyarı alır; bu uyarılar ileti metni taşımaz.
+- [Telefon uygulaması ve cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)
+- [Slack ve sohbet köprüleri](/tr-TR/kilavuz/nasil-yapilir/slack-entegrasyonu/)
 
 ## İlgili kavramlar
 
-- [Control Center'ı telefonunuzda kullanın](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/)
-- [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)
-- [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/): telefonun istemci katmanları arasındaki yeri
-- [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/): bu sayfanın dayandığı çağrı başına kapsam
-- [Çok oyunculu — kimlik, üyelik ve varlık](/tr-TR/kilavuz/kavramlar/cok-oyunculu/): roller, üyelik ve depo yetkileri
+- [Mimari ve dağıtım](/tr-TR/kilavuz/kavramlar/mimari/)
+- [İzinler, roller ve SSO](/tr-TR/kilavuz/kavramlar/yetkilendirme/)

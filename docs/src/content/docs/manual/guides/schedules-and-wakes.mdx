@@ -1,90 +1,70 @@
 ---
-title: Schedules and wakes
-description: Wake an agent later, on a schedule or when something happens, see what is waiting, and what happens on a restart or a usage limit.
+title: Schedules and event wakes
+description: Wake agents later on an interval, cron, or repository event instead of polling, and manage pending wakes and limits.
 ---
 
-An agent does not sleep or poll while it waits. It, or you, sets up a **wake**: a durable request to start or continue the agent's run in a conversation at a time or when something happens. Wakes are kept in the workspace's database, so they survive a restart.
+Agents never sleep or poll while waiting. Instead, you or the agent schedule a **wake** — a durable database entry that starts or continues a run at a set time or when an event occurs, surviving server restarts.
 
-## Schedule an agent yourself
+## Create a schedule
 
-Type one of these in a conversation's composer:
+Type `/loop` (starts immediately) or `/schedule` (waits for its time) in any composer:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` without `every` is self-paced: after each run the agent picks the next delay, 1 to 60 minutes. Every form is in [Slash commands](/manual/reference/slash-commands/).
+- `--max <N>` caps runs; `--days <N>` sets duration (default 30, max 365); `--budget <dollars>` caps total spend (default `$50` or workspace default).
+- `HH:MM` and cron use the workspace timezone; ISO timestamps without an offset use UTC. The composer previews when it fires and validates before sending.
 
-- `--max <N>` caps the runs, `--days <N>` ends the schedule after that many days (30 by default, 365 at most), and `--budget <dollars>` caps what the schedule may spend in all (the workspace's default otherwise, 50 dollars to start with).
-- `/loop` fires its first run at once. `/schedule` waits for its time. `HH:MM` and cron times are read in the workspace's time zone; an ISO time without an offset is UTC.
+Or create one visually under **Settings → Workspace → Schedules → New schedule** (also available to pause/resume/delete on the **phone**, where **Repeat** starts a recurring prompt).
 
-The composer helps you write them. A line above your text reads the command back: when it fires, when it ends, and what is still missing. If you press Enter on a command that cannot be read, that line says what is wrong and your draft stays.
+## Event watches set by agents
 
-You can also create a schedule under **Settings → Workspace → Schedules** with **New schedule**: pick the space, conversation and agent, when it fires, what each run starts from, an end, a run cap and a cost cap.
-
-## What agents set up
-
-Agents use the `wake_me` tool for the same things, and for watches:
+Agents use `wake_me` for schedules (max 30 days, default 7) and **watches**, `list_wakes` to inspect them, and `cancel_wake` to remove them:
 
 | Watch | Fires when |
 | --- | --- |
-| `on:pr_checks` | The checks of the space's pull request finish |
-| `on:pr_review` | The space's pull request gets a review or a reply |
-| `on:pr_merged` | The space's pull request merges |
-| `on:environment` | A task of the space's environment exits, or the environment becomes ready |
-| `on:ticket:<id>` | A ticket settles |
-| `on:pipeline_run:<id>` | A pipeline run ends |
+| `on:pr_checks` | PR checks finish (supports `owner/repo#N`) |
+| `on:pr_review` | PR receives a review or reply |
+| `on:pr_merged` | PR merges |
+| `on:environment` | Space environment task exits or becomes ready |
+| `on:ticket:<id>` | Ticket settles |
+| `on:pipeline_run:<id>` | Pipeline run ends |
 
-- A pull request watch hears the space's own pull request, or one pull request it names (`on:pr_checks:acme/shop-ui#12`).
-- The agent's own actions do not fire its watches.
-- An agent's schedule must have a run cap or an end. It ends after 7 days by default and 30 at most.
-- An agent lists what it has waiting with `list_wakes`, and cancels what it set itself with `cancel_wake`.
-- On the built-in harness, an agent can also start a command [in the background](/manual/reference/agent-tools/#bash-in-the-background) and is woken when it exits.
+An agent's own actions never trigger its watches. On the built-in harness, background `bash` commands also wake the agent when they exit.
 
-## See what is waiting
+## Inspect and control wakes
 
-**In the conversation.** When wakes wait for an agent, a chip in the space header shows how many (**2 wakes**, or **1 held**) and opens the list; the **Wakes** section of the **General** panel shows the same list. Each wake says where it comes from (**Goal**, **Schedule**, **Watch**, **Reply from** an agent, **Limit reset**, **Recovery**, …), when it is due, and why it is held.
+- **In a conversation:** click the wakes chip in the space header (e.g. `2 wakes` / `1 held`) or open **General → Wakes**.
+  - **Deliver now / Resume:** only the person the wake acts for.
+  - **Cancel wake:** anyone with space access.
+- **Schedules page (**Settings → Workspace → Schedules**):** lists schedules and watches by status (with next 3 cron times). Anyone with space access can **Pause** / **Delete**; only the owner (or admin for unowned agent schedules) can **Resume** / **Extend**.
 
-| Button | What it does | Who can |
-| --- | --- | --- |
-| **Deliver now** | Delivers a pending wake at once | Only the person the wake acts for |
-| **Resume** | Releases a held wake | Only the person the wake acts for |
-| **Cancel wake** | Cancels it | Anyone with access to the space |
+Scheduled runs never merge into an already-running turn (busy fires skip quietly unless configured to wait) and send no notification if they finish cleanly without mentioning someone.
 
-**The Schedules page.** **Settings → Workspace → Schedules** lists every schedule and watch you can see, grouped by status; a cron schedule shows its next three times in your time zone.
+## Restarts, stops, and usage limits
 
-| Action | Who can |
-| --- | --- |
-| **Pause**, **Delete** | Anyone with access to the space |
-| **Resume**, **Extend** | Only its owner (a workspace admin for a schedule an agent made without a person) |
-
-On the phone, **Repeat** on the goals screen starts a repeating prompt (every so many minutes or hours, or self-paced) with a cost cap and an end, and the **Schedules** screen pauses, resumes and deletes schedules.
-
-## How a schedule runs
-
-- A schedule's run never joins a run that is already going. If the agent is busy when a timed schedule fires, that fire is skipped quietly, unless the schedule waits until the agent is free.
-- A run a schedule or watch started that ends without trouble does not notify you, unless it mentions someone.
-
-## Stop, restart and usage limits
-
-- **Stop.** Pressing **Stop** on an agent's run holds its pending wakes (those that do not belong to a goal) and the messages you queued for it. They wait for **Resume** or **Send held messages**.
-- **A server restart.** A run you started yourself is not run again by itself: it leaves a held **Recovery** wake, and it continues when you press **Resume**.
-- **A provider usage limit.** When a run stops at a provider's usage limit and the provider says when it resets (within 7 days), the run is paused. A run the server started, such as a goal's segment or a schedule's run, resumes by itself 30 seconds after the reset. A run you started waits for you: the conversation shows **Paused at** the provider's **usage limit. The limit resets at** a time, with **Resume** (only you) and **Cancel** (anyone in the space).
+- **Stop button:** holds pending non-goal wakes and queued steering messages until you click **Resume** / **Send held messages**.
+- **Server restart:** interrupted user-started runs leave a held **Recovery** wake waiting for **Resume** (they never restart unprompted).
+- **Provider usage limit:** server-started runs auto-resume 30s after reset (if reset is within 7 days); user-started runs pause with **Resume** / **Cancel**.
 
 ## Workspace limits
 
-A workspace admin sets the limits on the same page, under the list:
+Admins configure defaults under **Settings → Workspace → Schedules**:
 
-- **Schedule limits**: how many active or paused schedules one agent may hold in one conversation (10), across the workspace (50), and in the whole workspace (500); the default cost cap of a schedule (50 dollars); and the time zone cron schedules and the daily digest use (UTC to start with).
-- **When nobody answers**: how long a run the server started waits for a person's answer or approval (72 hours by default), and the hour of the daily digest. See [When nobody answers](/manual/guides/pursue-a-goal/#when-nobody-answers).
+- **Schedule limits:** active/paused caps per conversation (`10`), per agent (`50`), per workspace (`500`), default cost cap (`$50`), and timezone (`UTC`).
+- **When nobody answers:** approval/question timeout for server-started runs (default **72 hours**, range 1h–7d) and daily digest hour.
 
-## See also
+## Related guides
 
-- [Pursue a goal](/manual/guides/pursue-a-goal/)
-- [Agents working together](/manual/guides/agents-working-together/)
-- [Slash commands](/manual/reference/slash-commands/)
-- [Agent tools on MCP](/manual/reference/mcp-tools/#wake-and-goal-tools)
+- [Long-running goals](/manual/guides/pursue-a-goal/)
+- [Run agents in parallel and together](/manual/guides/parallel-agents/)
+- [Pipelines and triggers](/manual/guides/create-pipeline/)
+
+## Related concepts
+
+- [How agents work](/manual/concepts/agent-model/)

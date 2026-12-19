@@ -1,7 +1,9 @@
 #include "flutter_window.h"
 
 #include <cwchar>
+#include <initializer_list>
 #include <optional>
+#include <vector>
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -34,6 +36,20 @@ bool FlutterWindow::OnCreate() {
           flutter_controller_->engine()->messenger(), "com.controlcenter/app",
           &flutter::StandardMethodCodec::GetInstance());
 
+  // Dart -> native. "sendPaste" types Ctrl+V into whichever window has the
+  // keyboard, for dictating into another app
+  // (lib/app/tray/native_system_dictation_host.dart).
+  app_channel_->SetMethodCallHandler(
+      [](const flutter::MethodCall<flutter::EncodableValue>& call,
+         std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+             result) {
+        if (call.method_name() == "sendPaste") {
+          result->Success(flutter::EncodableValue(SendPasteKeystroke()));
+        } else {
+          result->NotImplemented();
+        }
+      });
+
   if (!pending_deep_link_.empty()) {
     std::string url = pending_deep_link_;
     app_channel_->InvokeMethod(
@@ -51,6 +67,41 @@ bool FlutterWindow::OnCreate() {
   // want a view, the app channel, and the single-instance handoff (main.cpp).
 
   return true;
+}
+
+bool FlutterWindow::SendPasteKeystroke() {
+  std::vector<INPUT> inputs;
+  const auto key = [&inputs](WORD vk, bool down) {
+    INPUT input = {};
+    input.type = INPUT_KEYBOARD;
+    input.ki.wVk = vk;
+    input.ki.dwFlags = down ? 0 : KEYEVENTF_KEYUP;
+    inputs.push_back(input);
+  };
+  const auto held = [](int vk) {
+    return (::GetAsyncKeyState(vk) & 0x8000) != 0;
+  };
+  // SendInput adds to the keys physically down, and the shortcut that ended
+  // the dictation may still be held: Ctrl+Alt+V or Ctrl+Shift+V is not paste.
+  // Lift those first; the real release that follows is then a no-op.
+  for (const WORD vk : {VK_LSHIFT, VK_RSHIFT, VK_LMENU, VK_RMENU, VK_LWIN,
+                        VK_RWIN}) {
+    if (held(vk)) {
+      key(vk, false);
+    }
+  }
+  const bool control_held = held(VK_CONTROL);
+  if (!control_held) {
+    key(VK_CONTROL, true);
+  }
+  key('V', true);
+  key('V', false);
+  if (!control_held) {
+    key(VK_CONTROL, false);
+  }
+  const UINT sent = ::SendInput(static_cast<UINT>(inputs.size()),
+                                inputs.data(), sizeof(INPUT));
+  return sent == inputs.size();
 }
 
 void FlutterWindow::RaiseAppWindows() {

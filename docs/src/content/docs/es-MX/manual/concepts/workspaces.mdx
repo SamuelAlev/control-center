@@ -1,70 +1,49 @@
 ---
-title: Espacios de trabajo y aislamiento
-description: Por qué un espacio de trabajo es un límite estricto entre inquilinos, qué contiene, qué se comparte en todo el servidor y cómo se crean, eliminan y mueven los espacios de trabajo.
+title: Espacios de trabajo y colaboración multiusuario
+description: Por qué cada proyecto vive en su propia base de datos aislada, cómo las personas y los agentes colaboran como actores de igual rango, y en qué se diferencia la presencia de los datos guardados.
 slug: es-MX/manual/conceptos/espacios-de-trabajo
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## ¿Qué es un espacio de trabajo?
-
-Un espacio de trabajo es el inquilino de aislamiento de nivel superior de Control Center. Agrupa agentes, repositorios, espacios, tickets, memoria, pipelines y miembros en un contexto acotado. Todo lo que ocurre dentro de un espacio de trabajo se queda dentro de él.
-
-Un espacio de trabajo típico corresponde a un proyecto o a una base de código. Es posible que tengas espacios de trabajo separados para «api-service», «frontend-v2» e «infrastructure».
+El límite alrededor de un proyecto o base de código (por ejemplo, `api-service` o `frontend-v2`) es **un espacio de trabajo**. Todo lo que contiene, como agentes, repositorios, espacios, documentos, tickets, memoria, pipelines y miembros, permanece completamente separado de cualquier otro espacio de trabajo.
 
 ## Un espacio de trabajo, una base de datos
 
-Cada espacio de trabajo guarda sus datos en su propio archivo de base de datos en el servidor: agentes,
-repositorios, espacios y sus conversaciones, tickets y proyectos, memoria,
-pipelines y sus ejecuciones, estado de las pull requests, registros de ejecución,
-miembros, invitaciones y permisos por repositorio. Su carpeta en el servidor también contiene lo que no es una fila de base de datos, como los worktrees de los espacios, los archivos de agentes y habilidades, y las credenciales de los bots de chat.
-El índice de código y una caché de datos de la forja se guardan junto a la base de datos como archivos separados; ambos se reconstruyen si faltan y se excluyen de las copias de seguridad.
+En disco, cada espacio de trabajo tiene su propio archivo de base de datos SQLite y su propia carpeta en el servidor. Los índices de código y las cachés del host de código se guardan junto a la base de datos y se reconstruyen automáticamente (y se excluyen de las copias de seguridad).
 
-Como el límite es un archivo, el aislamiento es estructural y no un filtro que alguien tenga que recordar. Cada operación nombra el espacio de trabajo sobre el que actúa; no hay un «espacio de trabajo actual» implícito en el servidor. Un id que pertenece a otro espacio de trabajo se rechaza, nunca se responde en silencio. Los agentes de un espacio de trabajo no pueden enviar mensajes a agentes de otro, leer la memoria de otro espacio de trabajo ni ver sus tickets.
+Como el aislamiento se aplica mediante archivos separados y no mediante un filtro de consulta, toda operación del servidor requiere un `workspace_id` explícito. Un agente de un espacio de trabajo nunca puede leer la memoria de otro, enviar mensajes a sus agentes ni ver sus tickets. Agregar la misma carpeta de repositorio a dos espacios de trabajo crea dos copias independientes.
 
-Los repositorios se añaden por espacio de trabajo. Registrar el mismo checkout en dos espacios de trabajo crea dos repositorios independientes, cada uno con su propio índice de código y sus propios permisos. Consulta [Añadir repos a un espacio de trabajo](/es-MX/manual/guias/agregar-repos/).
+**Lo que se mantiene a nivel de servidor:** la lista de espacios de trabajo, las cuentas de usuario, las preferencias y los dispositivos vinculados, tu feed personal de novedades, la cola de trabajos de la flota y los ajustes de toda la instalación (límites de SSO y de políticas administradas).
 
-## La pertenencia, y no la clave de emparejamiento, es lo que concede el acceso
+## Crear, exportar y eliminar espacios de trabajo
 
-Tener una credencial de dispositivo autentica a un _dispositivo_. No autoriza nada dentro de un espacio de trabajo. Cada operación de espacio de trabajo comprueba el rol del llamador en ese espacio de trabajo, y las operaciones que exponen código también comprueban el permiso de repositorio del llamador. Una clave de emparejamiento válida sin pertenencia recibe `Not a member of this workspace`.
+Solo el **propietario del servidor** crea espacios de trabajo (un administrador del espacio de trabajo no puede). El creador se convierte en **propietario** del espacio de trabajo. Cada espacio nuevo arranca con seis agentes (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), pipelines integrados y suites de evaluación iniciales.
 
-Consulta [Multijugador](/es-MX/manual/conceptos/multijugador/) para ver los roles y la presencia, y [Invitar y gestionar miembros](/es-MX/manual/guias/administrar-miembros/) para el procedimiento.
+Como un espacio de trabajo es un único archivo de base de datos, exportarlo y moverlo es una copia de archivo (solo bases de datos; consulta [Respaldar y restaurar](/es-MX/manual/guias/respaldar-y-restaurar/)). Solo el **propietario** del espacio de trabajo puede eliminarlo.
 
-## Lo que el servidor comparte entre espacios de trabajo
+## Personas y agentes como actores de igual rango
 
-Algunas cosas son realmente de todo el servidor y viven fuera de cada espacio de trabajo:
+Cada acción (mensajes, tickets, revisiones, planes, registros de auditoría) se atribuye a una persona específica o a un agente específico, nunca a una cuenta genérica compartida.
 
-- la lista de espacios de trabajo, con el nombre, el logotipo y el propietario de cada uno;
-- las personas, sus preferencias y los dispositivos emparejados: una persona es una sola cuenta en todos los espacios de trabajo;
-- el feed de noticias, que es por persona, así que un feed que añadas te sigue a todos los espacios de trabajo;
-- la cola de la flota que asigna trabajos a los workers;
-- los ajustes de toda la instalación, como las conexiones SSO y las políticas de acciones administradas, que solo pueden endurecer las barandillas de un espacio de trabajo.
+- **Clave de vinculación frente a membresía:** una clave de vinculación autentica un *dispositivo*; la **pertenencia al espacio de trabajo** (y los permisos sobre repositorios) autoriza lo que ese usuario puede ver y hacer.
+- **Dos carriles de colaboración:**
+  - **Presencia en vivo (solo en memoria):** quién está en línea, dónde está y los indicadores de escritura caducan tras unos cuantos latidos perdidos, y nunca se guardan en disco. Las ubicaciones respetan la visibilidad de los repositorios.
+  - **Registros duraderos (base de datos):** los mensajes, tickets y notas resuelven las ediciones concurrentes por **orden de recepción en el servidor** (gana la última escritura; las ediciones de tickets se combinan por campo).
 
-La analítica muestra un espacio de trabajo a la vez; el selector y el conmutador de espacios de trabajo son los únicos lugares que listan varios.
+## Seguir, orientar, tomar el control y devolverlo
 
-## Crear un espacio de trabajo
+- **Seguir:** haz clic en el avatar de un compañero para seguir su vista hasta que navegues a otra parte o cambies de espacio de trabajo.
+- **Orientar:** enviar un mensaje a un agente en ejecución lo pone en cola para el siguiente límite de turno en lugar de matar la ejecución. (Orientar la ejecución de otra persona requiere permiso de escritura en el repositorio.)
+- **Tomar el control:** pausa cada ejecución activa de la conversación en su siguiente límite de turno limpio (las ejecuciones de Claude Code se detienen en su lugar) y bloquea nuevas ejecuciones, incluso tras reinicios, para que puedas editar el worktree con seguridad.
+- **Devolver el control:** reanuda las ejecuciones pausadas con un resumen de lo que cambió en el worktree (quien lo tiene o un administrador del espacio de trabajo).
 
-Solo el [propietario del servidor](/es-MX/manual/conceptos/autorizacion/#el-propietario-del-servidor) puede crear un espacio de trabajo. Un administrador o propietario de un espacio de trabajo no puede crear otro. Quien todavía no esté en ningún espacio de trabajo ve **Todavía no estás en un espacio de trabajo**, que le pide que el propietario del servidor cree uno o que un administrador de espacio de trabajo lo invite.
+## Guías relacionadas
 
-El creador se convierte en propietario del espacio de trabajo. Cada espacio de trabajo nuevo se crea entonces con:
-
-- un **agente CEO** y cinco especialistas, `qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`, que reportan al CEO;
-- los **pipelines integrados** y sus disparadores;
-- las **suites de evaluación iniciales**.
-
-Los agentes sembrados no tienen adaptador ni modelo configurados. Elígelos uno por uno en **Ajustes → Espacio de trabajo → Agentes**. Consulta [El modelo de agente](/es-MX/manual/conceptos/modelo-de-agentes/).
-
-## Eliminar, exportar y mover
-
-Solo el **propietario** del espacio de trabajo puede eliminarlo. Al eliminarlo se borran de inmediato la base de datos y la carpeta del espacio de trabajo, y no se puede deshacer. Las copias de seguridad programadas del espacio de trabajo permanecen para que el propietario del servidor las recoja o las elimine.
-
-Como un espacio de trabajo es un solo archivo, moverlo es una operación de archivos: un administrador exporta una copia consistente mientras el servidor sigue en marcha, y el propietario del servidor la importa en esta instalación o en otra. Las copias de seguridad, las exportaciones y las importaciones solo incluyen la base de datos, no el resto de la carpeta del espacio de trabajo. Consulta [Copia de seguridad y restauración](/es-MX/manual/guias/respaldar-y-restaurar/) y [Qué no contiene una copia de seguridad](/es-MX/manual/referencia/respaldo/#lo-que-un-respaldo-no-contiene).
+- [Miembros y acceso al espacio de trabajo](/es-MX/manual/guias/administrar-miembros/)
+- [Espacios y conversaciones](/es-MX/manual/guias/espacios/)
+- [Respaldar y restaurar](/es-MX/manual/guias/respaldar-y-restaurar/)
 
 ## Conceptos relacionados
 
-- [Multijugador](/es-MX/manual/conceptos/multijugador/): la pertenencia, los roles y los permisos por repositorio — la mitad de acceso del aislamiento
-- [El modelo de agentes](/es-MX/manual/conceptos/modelo-de-agentes/): los agentes pertenecen a exactamente un espacio de trabajo
-- [Memoria y conocimiento](/es-MX/manual/conceptos/memoria-y-conocimiento/): la memoria tiene ámbito de espacio de trabajo
-- [Arquitectura](/es-MX/manual/conceptos/arquitectura/): dónde se ubican las bases de datos en la separación cliente/servidor
-- [Respaldar y restaurar](/es-MX/manual/guias/respaldar-y-restaurar/): tomar una instantánea, mover un espacio de trabajo, conservar copias en otro lugar
-- [Respaldo, exportación e importación](/es-MX/manual/referencia/respaldo/): cada operación, ruta, campo del manifiesto y límite
-- [Agregar repos](/es-MX/manual/guias/agregar-repos/): registrar un checkout en un espacio de trabajo
+- [Permisos, roles y SSO](/es-MX/manual/conceptos/autorizacion/)
+- [Arquitectura y despliegue](/es-MX/manual/conceptos/arquitectura/)

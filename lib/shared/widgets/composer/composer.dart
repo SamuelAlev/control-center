@@ -28,6 +28,7 @@ import 'package:control_center/shared/widgets/composer/long_paste.dart';
 import 'package:control_center/shared/widgets/composer/mention/mention_popup.dart';
 import 'package:control_center/shared/widgets/composer/mention/mention_source.dart';
 import 'package:control_center/shared/widgets/composer/mention/mention_trigger.dart';
+import 'package:control_center/shared/widgets/composer/voice/dictation_span.dart';
 import 'package:control_center/shared/widgets/markdown/auto_wrap_selection_formatter.dart';
 import 'package:control_center/shared/widgets/markdown/markdown_indentation.dart';
 import 'package:control_center/shared/widgets/markdown/paste_link_formatter.dart';
@@ -304,13 +305,9 @@ class _ComposerState extends ConsumerState<Composer> {
   late final Map<Type, Action<Intent>> _lineActions =
       composerLogicalLineActions(() => _controller);
 
-  // Voice-dictation pending span (PRD 25 §2). While a session is live, the
-  // dictated text occupies a tracked range [_dictationBase, _dictationBase +
-  // _dictationLength) that is replaced ATOMICALLY on each partial — never a
-  // whole-field re-parse. Null base = no live dictation.
-  int? _dictationBase;
-
-  int _dictationLength = 0;
+  // The range a live dictation is writing (PRD 25 §2), replaced in one edit
+  // on each update from the recognizer.
+  late final DictationSpan _dictation = DictationSpan(() => _controller);
 
   // True only while force-finalizing on send, so a late partial forwarded by
   // the VoiceButton during the stop/drain can't re-open a committed span.
@@ -397,7 +394,7 @@ class _ComposerState extends ConsumerState<Composer> {
       _isEmpty = _controller.text.trim().isEmpty;
       _isLong = _isLongDraft(_controller.text);
       _sending = false;
-      _resetDictationSpan();
+      _dictation.reset();
       _activeQuery = null;
       if (_popupCtrl.isShowing) {
         _popupCtrl.hide();
@@ -1139,7 +1136,7 @@ class _ComposerState extends ConsumerState<Composer> {
     }
     final scope = widget.attachmentScope;
     final clearOnSubmit = widget.clearOnSubmit;
-    if (_dictationBase == null &&
+    if (!_dictation.isActive &&
         _controller.text.trim().isEmpty &&
         _attachments.isEmpty) {
       return;
@@ -1151,7 +1148,7 @@ class _ComposerState extends ConsumerState<Composer> {
       setState(() => _sending = true);
     }
     try {
-      if (_dictationBase != null) {
+      if (_dictation.isActive) {
         _dictationFinalizing = true;
         final finalText = await ref
             .read(dictationControllerProvider.notifier)
@@ -1159,8 +1156,8 @@ class _ComposerState extends ConsumerState<Composer> {
         if (!mounted || widget.attachmentScope != scope) {
           return;
         }
-        _spliceDictation(finalText);
-        _resetDictationSpan();
+        _dictation.splice(finalText);
+        _dictation.reset();
       }
       if (!mounted || _blockedUploadMessage != null) {
         return;
@@ -1226,7 +1223,7 @@ class _ComposerState extends ConsumerState<Composer> {
         }
         if (mounted && identical(_controller, controller)) {
           _history.reset();
-          _resetDictationSpan();
+          _dictation.reset();
           // The long prompt is sent; the conversation gets its room back.
           if (widget.expanded) {
             widget.onExpandedChanged?.call(false);
@@ -1252,42 +1249,10 @@ class _ComposerState extends ConsumerState<Composer> {
     if (_dictationFinalizing) {
       return;
     }
-    _spliceDictation(text);
+    _dictation.splice(text);
     if (isFinal) {
-      _resetDictationSpan();
+      _dictation.reset();
     }
-  }
-
-  /// Replaces the tracked dictation span with [text] (separated from preceding
-  /// text by a single space when needed), anchoring at the caret on first use.
-  void _spliceDictation(String text) {
-    final full = _controller.text;
-    if (_dictationBase == null) {
-      final sel = _controller.selection;
-      final caret = sel.isValid ? sel.baseOffset : full.length;
-      _dictationBase = caret.clamp(0, full.length);
-      _dictationLength = 0;
-    }
-    final base = _dictationBase!.clamp(0, full.length);
-    final end = (base + _dictationLength).clamp(base, full.length);
-    final trimmed = text.trim();
-    final needsSep =
-        trimmed.isNotEmpty &&
-        base > 0 &&
-        !_isWhitespace(full.codeUnitAt(base - 1));
-    final content = trimmed.isEmpty ? '' : (needsSep ? ' $trimmed' : trimmed);
-    final newText = full.substring(0, base) + content + full.substring(end);
-    _dictationBase = base;
-    _dictationLength = content.length;
-    _controller.value = TextEditingValue(
-      text: newText,
-      selection: TextSelection.collapsed(offset: base + content.length),
-    );
-  }
-
-  void _resetDictationSpan() {
-    _dictationBase = null;
-    _dictationLength = 0;
   }
 
   static bool _isWhitespace(int codeUnit) =>
@@ -1596,7 +1561,7 @@ class _ComposerState extends ConsumerState<Composer> {
         _popupCtrl.isShowing ||
         // A live dictation span is tracked by offsets into the current text;
         // swapping the whole field out from under it would corrupt the span.
-        _dictationBase != null) {
+        _dictation.isActive) {
       return KeyEventResult.ignored;
     }
     final isUp = key == LogicalKeyboardKey.arrowUp;
@@ -1857,7 +1822,7 @@ class _ComposerState extends ConsumerState<Composer> {
                 canSend:
                     !_isEmpty ||
                     _attachments.isNotEmpty ||
-                    _dictationBase != null,
+                    _dictation.isActive,
                 showStop:
                     widget.isBusy &&
                     _isEmpty &&

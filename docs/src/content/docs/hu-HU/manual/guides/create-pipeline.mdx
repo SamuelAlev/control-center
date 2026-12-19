@@ -1,69 +1,56 @@
 ---
-title: "Pipeline létrehozása"
-description: "DAG-munkafolyamat írása a pipeline-szerkesztőben: csomópontok hozzáadása, összekötése, bemenetek megadása és futtathatóvá tétele."
+title: Pipeline-ok és triggerek
+description: Ismételhető DAG-munkafolyamatok építése, kézi, esemény-, ütemezési vagy webhook-triggerek bekötése, futtatásuk, valamint a sikertelen lépések figyelése és helyreállítása.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa
-sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
+sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
 ---
 
-A pipeline-okat a **Beállítások → Munkaterület → Pipeline-ok** helyen állítja össze. Azt, hogy az egyes csomópontok és mezők pontosan mit jelentenek, a [pipeline-lépések referenciájában](/hu-HU/kezikonyv/referencia/pipeline-lepesek/) találja.
+A **pipeline** egy újrafelhasználható, gráf alapú munkafolyamat, amely ügynökfuttatásokból, shell-szkriptekből, útválasztókból és jóváhagyásokból áll. A definíciókat a **Beállítások → Munkaterület → Pipeline-ok** alatt kezelheti, a futtatásukat és figyelésüket pedig az oldalsávban, a **Pipeline-ok** alatt végezheti.
 
-## Pipeline létrehozása
+Minden csomóponttípus és triggeradat a [Pipeline-lépések és domain-események](/hu-HU/kezikonyv/referencia/pipeline-lepesek/) oldalon található.
 
-1. Lépjen a **Beállítások → Munkaterület → Pipeline-ok** oldalra, és nyomja meg az **Új pipeline** gombot. A szerkesztő egy **Új pipeline** nevű pipeline-nal nyílik meg, amelyben már szerepel egy engedélyezett **Kézi futtatás** eseményindító.
-2. Nyomja meg az **Átnevezés** gombot (a cím melletti ceruza), és adjon nevet a pipeline-nak.
+## Pipeline építése
 
-Beépített pipeline módosításához nyissa meg, majd nyomja meg a **Duplikálás** gombot; a beépítettek csak olvashatók.
+1. Nyissa meg a **Beállítások → Munkaterület → Pipeline-ok** menüpontot, kattintson az **Új pipeline** gombra, és nevezze át. (A beépített pipeline-ok csak olvashatók — a testreszabáshoz kattintson a **Duplikálás** gombra.)
+2. Húzzon csomópontokat a **Csomópontkönyvtár** részből a vászonra, és kösse minden kimeneti portot a következő csomópont bemeneti portjához (kapcsolatra mutatva → **Kapcsolat eltávolítása**).
+   - **Ügynök-csomópontok** (prompt, csapatkiosztás, for-each, jóváhagyás, cél) térre szorulnak: kösse eléjük egy **Open conversation** csomópontot (repókkal és ággal), vagy válasszon egy meglévő teret.
+3. Válasszon ki egy csomópontot, és állítsa be a **Név**, az **Ügynök / promptsablon** (a `{{key}}` helyőrzőkhöz használja a **Változó beszúrása** lehetőséget), a **Kimeneti kulcs**, az **Indítás, ha**, az **Útválasztási kulcs** (útválasztók után), az **Időtúllépés (ms)**, az **Újrapróbálkozások**, a **Folytatás, ha ez a lépés sikertelen**, a **Reducer** és a **Kimeneti séma (JSON)** mezőket.
+4. Kattintson a **Mentés** gombra, majd ellenőrizze, hogy a pipeline **engedélyezés kapcsolója** be van-e kapcsolva a listában (a letiltott pipeline-ok soha nem futnak).
 
-## Csomópontok hozzáadása és összekötése
+:::note[Bash-szkriptlépések]
+Bash-lépéseket csak a munkaterület-adminisztrátorok menthetnek. A szkriptek a gazdagép OS-homokozójában futnak (ha az nem érhető el, elutasítódnak), egy közös könyvtárat használnak a futtatás során, és a `gh` / `git clone` paranccsal olvashatnak (de nem írhatnak) egy csatolt GitHub-repóból.
+:::
 
-1. Húzzon egy elemet a bal oldali **Csomópontkönyvtár** részből a vászonra. A **Csomópontok keresése** mezővel szűrheti a listát.
-2. Húzzon egy csomópont kimeneti portjától (a jobb szélétől) egy másik csomópontra, hogy összekösse őket. Ha üres vászonra dobja, a csomópont típusának kiválasztása után az ott létrejövő, már összekötött csomópontot kapja.
-3. A kapcsolat bontásához vigye az egeret a vezeték közepére, és nyomja meg a **Kapcsolat eltávolítása** gombot.
+## Triggerek és bemenetek hozzáadása
 
-Az ügynök-csomópontokhoz (promptok, csapatkiosztás, ciklus, jóváhagyási kapu, célok) szoba kell. Adjon hozzájuk előbb egy **Open conversation** csomópontot, és kösse be őket; ekkor a **Tér** mezőben ez olvasható: **Opened by Open conversation**. A mezőben ehelyett egy meglévő teret is kiválaszthat. Olyan pipeline, amelynek ügynök-csomópontjához nincs szoba, nem menthető.
+Húzzon triggereket a csomópontkönyvtár **Triggerek** részéből, kösse őket a kezdő lépéshez, válassza ki a triggert, és kapcsolja be az **Engedélyezve** opciót (a trigger-módosítások automatikusan mentődnek; eseménytípusonként legfeljebb egy trigger, pipeline-onként pedig egy webhook engedélyezett):
 
-## Csomópont konfigurálása
+- **Kézi futtatás:** lehetővé teszi az indítást a **Pipeline-ok → Pipeline futtatása** menüpontból. Itt típusos **Bemenetek** adhatók meg (Szöveg, Többsoros, Szám, Kapcsoló, Választás, Repó), valamint opcionálisan a **Max. párhuzamos futtatás** érték.
+- **Eseményindító:** domain-eseményekre indul, például a **PR összefésülve**, a **Jegy hozzárendelve** vagy a **Környezet kész** eseményekre (a **PR állapota változott** eseményt a `merged`, `closed`, `approved`, `opened` vagy `reopened` értékkel szűrheti).
+- **Ütemezés:** 5 mezős cron-kifejezést (`0 9 * * 1`) vagy `every:<seconds>` értéket fogad el, opcionálisan IANA-**Időzóna** megadásával (alapértelmezés: UTC), valamint az **Elmulasztott futtatásoknál** beállítással (**Egyszer futtatás** vagy **Kihagyás**).
+- **Webhook:** titkos útvonalat hoz létre: `POST /webhooks/<token>`. A kéréseknek hordozniuk kell az `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` fejlécet (különben `401 invalid signature`). Az ismétlődő kéréseket a deduplikációs kulcs alapján figyelmen kívül hagyja.
 
-Jelöljön ki egy csomópontot, és a jobb oldalon megnyílik a panelje. A megjelenő szakaszok a csomóponttól függnek:
+Nem kézi eseményindítók bekapcsolásához munkaterület-adminisztrátor szükséges (kivéve, ha a pipeline csak továbbít, jóváhagyásra vár, értesít vagy kódot indexel). A beépített pipeline-okban be- és kikapcsolhatja az eseményindítókat, illetve szerkesztheti az ütemezéseket és szűrőket, de eseményindítót nem adhat hozzá és nem távolíthat el. A 14 beépítettből nyolc alapértelmezetten ki van kapcsolva (`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, `pr_digest`).
 
-- **Általános**: a csomópont **Név** mezője, amely a vásznon látszik.
-- **Ügynök és prompt**: **Ügynök**, **Prompt sablon** és **Beszélgetés neve**. A **Változó beszúrása** gombbal a triggerből, a futtatás bemeneteiből vagy egy korábbi lépésből adhat hozzá `{{key}}` kulcsot; ha egyetlen korábbi lépés sem szolgáltatja a változót, az jelölve lesz.
-- **Bemenet és kimenet**: a **Kimeneti kulcs**, amely alatt a későbbi lépések olvassák az eredményt.
-- **Mikor fut**: a **Indítás, ha** és elágazás után a **Route key from &lt;router&gt;**: fájl-elágazóknál `true` vagy `false`, kapcsolónál az eset neve. Mindkét **Indítás, ha** lehetőség megvárja az összes bejövő lépést. A **Bármelyik bejövő lépés befejeződik** beállítás mellett a csomópont kimarad, ha valamelyik bejövő lépés kimaradt; az **Az összes bejövő lépés befejeződött** beállítás mellett viszont akkor is fut.
-- **Időtúllépés és újrapróbálkozások**: az **Időtúllépés (ms)** mező ezredmásodpercben van megadva, így a `900000` 15 percet jelent. **Újrapróbálkozások** és **Folytatás, ha ez a lépés sikertelen**.
-- **Kimeneti szabályok**: a **Reducer** és a **Kimeneti séma (JSON)**.
+## Futtatás és figyelés
 
-Egy **Open conversation** csomóponton válassza ki a **Klónozandó tárolók** elemet és a **Tér neve** mezőt. Ha nincs kijelölt tároló, vagy minden tárolót kijelölt, de nincs beírt ág, a szoba semmit nem klónoz.
+1. Nyissa meg az oldalsávon a **Pipeline-ok** elemet, és kattintson a **Pipeline futtatása** gombra (csak az engedélyezett pipeline-okat mutatja, amelyekhez tartozik engedélyezett **Kézi futtatás** eseményindító).
+2. Töltse ki a szükséges bemeneteket, majd indítsa el. A rendszer az élő futtatási gráfra viszi.
+3. Szűrje a korábbi futtatásokat a **Mind**, a **Fut** vagy a **Sikertelen** szerint (`↑`/`↓` vagy `j`/`k`, megnyitáshoz `Enter`).
 
-Egy elágazásnál válassza ki a **Mód** mezőt: **Fájl(ok) léteznek — bármelyik**, **Fájlok léteznek — mind**, **Összehasonlítás** vagy **Váltás**. A beágyazott `and` / `or` / `not` feltételekhez kézzel írt predikátum kell; lásd: [a pipeline-lépések referenciája](/hu-HU/kezikonyv/referencia/pipeline-lepesek/#pipelinecondition).
+Kattintson a gráf bármely lépésére a **Bemenet**, a **Kimenet** (`submit_output` vagy stdout), a **Hiba** / **Kihagyva** oka, az **Indítva / Időtartam / Korábbi próbálkozások**, a **Költség** és az élő **Ügynöktevékenység** megtekintéséhez.
 
-### Bash-szkriptcsomópontok
-
-- Bash-lépést tartalmazó pipeline-t csak munkaterület-adminisztrátor menthet.
-- A szkript a gazdagép operációs rendszerének sandboxában fut, a futtatás minden bash-lépése által közösen használt könyvtárban. Sandbox nélküli gazdagépen a lépés sikertelen. A `bash` programnak a szerver `PATH`-ján kell lennie.
-- Ha a futtatás egy összekapcsolt GitHub-tárolót nevez meg (`repo_full_name`), a `gh` és a `git clone` olvasni tudja azt. Szkript nem írhat GitHubra: megjegyzést a **Post PR comment** csomóponttal fűzzön hozzá, pull requestet pedig egy ügynök-csomópontból pusholhat vagy nyithat.
-- A nem feloldódó helyőrzők üres sztringként jelennek meg; a szkript ettől még lefut.
-
-## Bemenetek és párhuzamossági korlát megadása
-
-Válassza ki a **Kézi futtatás** eseményindítót. A panelje a következőket tartalmazza:
-
-1. **Bemenetek**: nyomja meg a **Bemenet hozzáadása** gombot minden olyan mezőhöz, amelyet a kézi futtatás kér. A **Típus** lehet: Szöveg, Többsoros szöveg, Szám, Kapcsoló, Választólista vagy Tároló. A **Tároló** bemenet kitölti a `repo_id`, `repo_local_path` és `repo_full_name` értékeket, GitHub-távoli tárolónál pedig a `repo_owner` és `repo_name` értékeket is.
-2. **Párhuzamosság**: a **Max. párhuzamos futtatás** mező. Ha üresen hagyja, nincs korlát; a többi futtatás sorban vár.
-
-## Mentés és engedélyezés
-
-1. Nyomja meg a **Mentés** gombot. A fejléc **Mentetlen módosítások** feliratot mutat, amíg nem ment. A bemenetek és a párhuzamossági korlát a pipeline-nal együtt mentődnek; az eseményindítók beállításai a módosítással egyidejűleg mentődnek.
-2. Térjen vissza a **Beállítások → Munkaterület → Pipeline-ok** helyre, és ellenőrizze, hogy a pipeline kapcsolója be van kapcsolva. Letiltott pipeline soha nem fut.
-3. Az automatikus indításhoz adjon hozzá egy eseményindítót; lásd: [Pipeline-eseményindítók beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/).
+- A **Felfüggesztve** állapot normális, amíg egy ügynökre vagy jóváhagyásra várnak (24 órás időtúllépés, kivéve az orchestrációkat és a **Pursue a goal** lépéseket).
+- **Helyreállítás:** hárítsa el az okot (hiányzó `{{key}}` változó, időtúllépés ms-ban, bash-kilépési kód, sémaeltérés vagy hiányzó szoba), majd kattintson az **Újrapróbálás** gombra egy sikertelen vagy megszakított futtatásnál. A befejezett és kihagyott lépések megtartják a kimenetüket.
+- **Leállítás:** jelölje ki az aktív lépést, és kattintson a **Futó leállítása** gombra (ez sikertelenné teszi a futtatást). Az óra ikonnal megtekintheti a korábbi újrapróbálkozásokat, a **Törlés** gombbal pedig eltávolíthatja a futtatást.
 
 ## Kapcsolódó útmutatók
 
-- [Pipeline kézi futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-futtatasa/)
-- [Pipeline-eseményindítók beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/)
-- [Pipeline-futtatások figyelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-ok-figyelese/)
-- [Pipeline-lépések referenciája](/hu-HU/kezikonyv/referencia/pipeline-lepesek/)
+- [Tervezési mód és Tervstúdió](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/)
+- [Pull requestek átnézése és összefésülése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pr-atnezese-es-osszefesulese/)
+- [Hosszú távú célok](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
 
 ## Kapcsolódó fogalmak
 
-- [Pipeline-ok](/hu-HU/kezikonyv/fogalmak/pipeline-ok/)
+- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)
+- [Pipeline-lépések és domain-események referenciája](/hu-HU/kezikonyv/referencia/pipeline-lepesek/)

@@ -1,77 +1,61 @@
 ---
-title: Create and configure an agent
-description: Add an agent to a workspace, give it an adapter, model, skills and permissions and confirm it runs.
+title: Create and configure agents
+description: Add custom agents, pick their adapter and model, attach skills, set permissions, and group them into teams.
 ---
 
-Every workspace is seeded with six agents — a CEO plus `qa`, `architect`, `engineer`, `librarian` and `content-synthesizer` — so you usually have agents before you have configured any.
+Every new workspace starts with six agents: `ceo`, `qa`, `architect`, `engineer`, `librarian`, and `content-synthesizer`. You can customize those or create as many new agents and teams as you need.
 
 ## Before you start
 
-- The agent will need a backend. Either connect a provider for the built-in harness under **Settings → Server → Model providers**, or install the Claude Code CLI on the machine hosting `cc_server`.
-- If you want the agent to carry skills, install them first under **Settings → Workspace → Skills**. The agent form only lets you toggle skills that already exist in the workspace.
+- Connect a model provider under **Settings → Server → Model providers** (or install the Claude Code CLI on the server machine).
+- Install any workspace skills you want to attach under **Settings → Workspace → Skills**.
 
-## Add the agent
+## Create an agent
 
-1. Open **Settings → Workspace → Agents**.
-2. Click **New** beside the roster's filter.
+1. Open **Settings → Workspace → Agents** and click **New**.
+2. Fill in the **Settings** tab:
+   - **Name:** short identifier used after `@` (one word or underscores — composer mentions stop at hyphens, dots, or spaces).
+   - **System prompt:** optional extra instructions appended to the agent's prompt.
+   - **Reports to:** optional org-chart link (doesn't affect team delegation).
+   - **Adapter & Model:** choose **Control Center (built-in)** plus a model from a connected provider, or **Claude Code** if its CLI is installed on the server.
+   - **Skills:** click chips to toggle workspace skills. (Repo-scoped skills load automatically; see [How agents work](/manual/concepts/agent-model/#repo-scoped-skills).)
+   - **Advanced → Silence timeout (minutes):** stop a stuck run after 1–240 minutes with no output (empty uses the mode default).
+3. Click **Save changes**.
 
-An agent named **Unnamed agent** is created and selected, with the **Settings** tab of its detail pane open.
+On a seeded agent, **Reset to default** restores its original title, persona, skills, and reporting line once saved. To remove an agent, scroll to **Danger zone** and click **Delete**.
 
-## Name it
-
-- **Name** — the short identifier used in @-mentions, for example `alice`. Use one word, or underscores: a mention stops at a hyphen, a dot or a space, so a name containing one cannot be mentioned.
-- **System prompt** — optional extra instructions, injected as an Agent instructions section; they do not replace the rest of the assembled prompt.
-- **Reports to**: another agent. It does not decide who a team leader delegates to.
-
-Click **Save changes** at the bottom of the form. On a seeded agent, **Reset to default** beside it puts back the seeded title, persona, skills and reporting line; nothing is written until you save.
-
-## Give it an adapter and a model
-
-The **Adapter** dropdown lists the runners the server host actually has: **Control Center (built-in)** always, and **Claude Code** when its CLI was detected on that host. Model providers such as Anthropic, OpenAI or Cursor attach to the built-in adapter, not as separate runners.
-
-:::note[An empty adapter means the built-in loop]
-With no model set either it asks Anthropic for its default, so an entirely unset agent runs only if you have connected an Anthropic account. The seeded specialists ship with neither; set both on any agent you intend to use.
+:::note[Default adapter]
+An agent with no adapter falls back to **Control Center (built-in)** using Anthropic's default model. Seeded agents in additional workspaces start unset — pick an adapter and model before running them.
 :::
 
-For the built-in adapter the list comes live from the providers you have connected under **Settings → Server → Model providers**, so a provider with no stored credential contributes zero models.
+## Set permissions
 
-## Add skills
+Agents don't have individual permission toggles. Rules for committing, pushing, opening PRs, network access, and host commands live under **Settings → Workspace → Agent permissions**, where you can scope any rule to a single agent. See [Guardrails and sandbox policies](/manual/guides/configure-guardrails/).
 
-Under **Skills**, tap a chip to toggle a skill installed in this workspace.
+## Build an agent team
 
-You do not pick a repo's own skills here. See [Repo-scoped skills](/manual/concepts/agent-model/#repo-scoped-skills).
+A **team** groups agents under a **leader** that coordinates work and delegates subtasks.
 
-## Tune the run
+1. Open **Settings → Workspace → Agents**, click **Teams** in the header, and click **Add team**.
+2. Enter a **Team name** and optional **Description**, then click **Create**.
+3. Pick a **Leader** and optionally add **Operating instructions** passed with every routed task. (A team with **No leader** stays idle.)
+4. Use **Add member** / **Remove from team** to manage the roster.
 
-- Under **Advanced**:
-  - **Silence timeout (minutes)**: terminate a run after this long with no output (1 to 240). Leave it empty to use the per-mode default.
-
-## Grant permissions
-
-An agent has no permission toggles of its own. What it may push, open, merge or reach is set by the action rules at **Settings → Workspace → Agent permissions**, where a rule can be scoped to this agent. See [Configure guardrails](/manual/guides/configure-guardrails/).
+Route work to a team either by having an agent call `assign_ticket` with its `team_id`, or through a pipeline **Team dispatch** node (`allParallel` dispatches every member at once; `manager` sends only to the leader). Teams don't have their own space — add members to a regular space if you want a shared room.
 
 ## Verify it runs
 
-1. Open **Settings → Server → Model providers** and confirm the adapter you chose reports an installed version rather than "Not found". Click **Refresh** to re-probe — the probe runs on the machine hosting `cc_server`, not on the machine you are looking at.
-2. Open a space with the agent and send it a message, or @-mention it in an existing space.
-3. Come back to **Settings → Workspace → Agents**, select the agent and open its **Logs** tab. A run should appear with a status badge, a duration, a started time and the adapter it used.
-
-If no run appears at all, work through [Run agent diagnostics](/manual/guides/agent-diagnostics/).
-
-## Delete an agent
-
-Select it in the roster. On the **Settings** tab, scroll to the **Danger zone** at the bottom of the form and click **Delete**.
+1. Confirm the adapter reports an installed version (not "Not found") in **Settings → Server → Model providers**; click **Refresh** to re-probe the server machine.
+2. Send the agent a message in a space and check its **Logs** tab under **Settings → Workspace → Agents**. If nothing appears, see [Costs, observability, and diagnostics](/manual/guides/manage-costs/#diagnose-an-agent).
 
 ## Related guides
 
-- [Run agents in parallel](/manual/guides/parallel-agents/)
-- [Build an agent team](/manual/guides/build-team/)
-- [Manage adapters and models](/manual/guides/adapters/)
-- [Run agent diagnostics](/manual/guides/agent-diagnostics/)
-- [Agent configuration reference](/manual/reference/agent-configuration/)
+- [Run agents in parallel and together](/manual/guides/parallel-agents/)
+- [Model providers and adapters](/manual/guides/adapters/)
+- [Skills and workspace memory](/manual/guides/manage-skills/)
+- [Costs, observability, and diagnostics](/manual/guides/manage-costs/)
 
 ## Related concepts
 
-- [The agent model](/manual/concepts/agent-model/)
-- [Modes](/manual/concepts/modes/)
-- [Sandbox and security](/manual/concepts/sandbox-security/)
+- [How agents work](/manual/concepts/agent-model/)
+- [Sandboxes and guardrails](/manual/concepts/sandbox-security/)

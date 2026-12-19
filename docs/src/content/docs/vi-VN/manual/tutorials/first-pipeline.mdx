@@ -1,79 +1,48 @@
 ---
 title: Xây dựng quy trình đầu tiên
-description: Tạo quy trình, gán cho nó một phòng và một bước agent, rồi bắt đầu một lần chạy.
+description: Tạo một pipeline hai bước đơn giản, lưu lại và chạy thủ công.
 slug: vi-VN/so-tay/huong-dan/quy-trinh-dau-tien
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Bạn sẽ xây dựng gì
+import { Steps } from '@astrojs/starlight/components';
 
-Kết thúc hướng dẫn này, bạn sẽ có:
+**Bạn sẽ xây dựng:** một pipeline đã lưu, mở một cuộc hội thoại trên kho mã của bạn và chạy kiểm tra chất lượng mã bằng agent mỗi khi bạn kích hoạt.
 
-- Một quy trình đã lưu, mở một cuộc trò chuyện trên một trong các kho mã của bạn và điều phối một agent vào đó
-- Một lần chạy đã hoàn tất, với công việc của agent hiển thị rõ từng bước
+**Điều kiện tiên quyết:** đã hoàn thành [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/), với một agent đã cấu hình và một kho mã đã đăng ký.
 
-Điều kiện tiên quyết: đã hoàn thành [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/), để bạn có một agent với adapter và mô hình, cùng một kho mã được liên kết với không gian làm việc.
+<Steps>
 
-## Bước 1: Tạo một quy trình
+1. **Tạo pipeline**
 
-1. Mở **Cài đặt → Không gian làm việc → Pipelines**
-2. Nhấp **Quy trình mới**
-3. Nhấn **Đổi tên** (biểu tượng bút chì bên cạnh tiêu đề) và đặt tên là `code_quality_check`
+   Đi tới **Cài đặt → Không gian làm việc → Pipelines**, nhấn **Quy trình mới**, nhấn biểu tượng bút chì (**Đổi tên**), rồi đặt tên là `code_quality_check`.
 
-**Điểm kiểm tra.** Canvas có một trigger **Chạy thủ công**. Trigger này đã được bật sẵn, nên quy trình có thể được khởi chạy thủ công.
+   Canvas bắt đầu với trigger **Chạy thủ công** đã được bật.
 
-## Bước 2: Mở một cuộc trò chuyện
+2. **Thêm bước Mở cuộc trò chuyện**
 
-Các bước agent hoạt động trong một phòng mà lần chạy mở ra trước tiên.
+   Kéo **Mở cuộc trò chuyện** từ **Thư viện nút** lên canvas, rồi nối cổng đầu ra của **Chạy thủ công** vào nó. Chọn nút, chọn kho mã của bạn trong **Kho cần clone**, và nhập nhánh mặc định của nó (như `main`) vào **Nhánh (mặc định)**.
 
-1. Kéo **Mở cuộc trò chuyện** từ **Thư viện nút** lên canvas
-2. Kéo từ cổng đầu ra ở cạnh phải của **Chạy thủ công** sang nút mới
-3. Chọn **Mở cuộc trò chuyện**, rồi trong mục **Kho cần clone**, chọn kho của bạn và nhập nhánh mặc định của nó, chẳng hạn `main`, vào ô **Nhánh (mặc định)**
+3. **Thêm bước Prompt tùy chỉnh**
 
-**Điểm kiểm tra.** Có một dây nối chạy từ **Chạy thủ công** đến **Mở cuộc trò chuyện**.
+   Kéo **Prompt tùy chỉnh** lên canvas và nối **Mở cuộc trò chuyện** vào nó. Chọn nút và đặt:
+   - **Agent:** agent của bạn từ hướng dẫn trước
+   - **Mẫu prompt:** `Review the code in this repository for quality issues. List what you find.`
 
-## Bước 3: Thêm bước agent
+4. **Lưu**
 
-1. Kéo **Prompt tùy chỉnh** lên canvas
-2. Kéo từ cổng đầu ra của **Mở cuộc trò chuyện** sang nó
-3. Chọn **Prompt tùy chỉnh** và đặt:
-   - **Agent**: agent của bạn từ hướng dẫn trước
-   - **Mẫu prompt**: "Hãy đánh giá mã trong kho này để tìm các vấn đề về chất lượng. Liệt kê những gì bạn phát hiện."
+   Nhấn **Lưu** trên thanh tiêu đề. Nhãn **Thay đổi chưa lưu** sẽ biến mất.
 
-**Điểm kiểm tra.** Trường **Space** của nút hiển thị **Được mở bởi Mở cuộc trò chuyện**.
+5. **Chạy và theo dõi**
 
-## Bước 4: Lưu
+   Nhấn **Pipelines** trên thanh bên, nhấn **Chạy quy trình**, chọn `code_quality_check`, rồi nhấn **Chạy quy trình** trên biểu mẫu.
 
-Nhấn **Lưu** ở phần đầu trình chỉnh sửa.
+   Nhấn bước **Prompt tùy chỉnh** trên đồ thị lượt chạy để theo dõi **Hoạt động của agent** trực tiếp và đọc **Đầu ra** cuối cùng khi nó hoàn tất.
 
-**Điểm kiểm tra.** Dòng chữ **Thay đổi chưa lưu** biến mất.
-
-## Bước 5: Chạy nó
-
-1. Nhấp **Pipelines** trong thanh bên
-2. Nhấp **Chạy quy trình** ở phần đầu trang
-3. Chọn `code_quality_check` ở thanh bên trái
-4. Nhấp **Chạy quy trình** trên biểu mẫu — quy trình của bạn không khai báo đầu vào nào, nên không có gì phải điền
-
-Điểm kiểm tra: một thông báo nổi xác nhận lần chạy đã bắt đầu và Control Center mở trang chi tiết lần chạy.
-
-## Bước 6: Theo dõi agent
-
-Nhấp vào bước **Prompt tùy chỉnh** trên sơ đồ để mở bảng chi tiết của nó:
-
-- **Hoạt động của agent** hiển thị lần chạy của agent, kèm bản ghi trực tiếp về những gì nó đọc và ghi
-- **Đầu ra** chứa những gì agent đã gửi khi hoàn tất
-
-**Điểm kiểm tra.** Mọi bước đều hiển thị trạng thái hoàn tất và đầu ra của nó chứa bản đánh giá của agent.
+</Steps>
 
 ## Tóm tắt
 
-Bạn đã tạo một quy trình, gán cho nó một phòng trên kho mã của bạn, thêm một bước agent, lưu lại, bắt đầu một lần chạy và theo dõi agent làm việc.
+Bạn đã xây dựng, lưu và chạy một quy trình làm việc có thể lặp lại. Các pipeline lớn hơn thêm nhánh, bước song song, vòng lặp và cổng phê duyệt của con người, tất cả theo cùng một mẫu bước-và-nối.
 
-Quy trình có thể lớn hơn nhiều so với thế này — router có điều kiện, nhánh song song, nút join, phân nhánh for-each, cổng cho con người — nhưng hình dạng không bao giờ thay đổi: các bước trong một DAG, truyền trạng thái.
-
-**Tiếp theo:** [Nối Slack với không gian làm việc](/vi-VN/so-tay/huong-dan/cau-chat-dau-tien/), hướng dẫn cuối cùng trong chuỗi này.
-
-- [Thiết lập trình kích hoạt quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/trinh-kich-hoat-quy-trinh/) để khởi chạy quy trình từ sự kiện hoặc theo lịch
-- [Quy trình và tự động hóa](/vi-VN/so-tay/khai-niem/quy-trinh/) để hiểu mô hình bên dưới
-- [Loại bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/) để biết mọi loại bước
+**Tiếp theo:** khám phá [Hướng dẫn cách làm](/vi-VN/so-tay/huong-dan-thuc-hanh/) để xử lý các việc hằng ngày, hoặc xem [Pipeline và trigger](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/) để chạy pipeline tự động theo lịch và sự kiện.

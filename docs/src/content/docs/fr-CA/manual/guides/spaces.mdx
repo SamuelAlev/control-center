@@ -1,120 +1,94 @@
 ---
-title: Utiliser les espaces
-description: Créez des espaces, définissez le mode d’une conversation, gérez les participants et l’autonomie, ouvrez des conversations et des fils et organisez les espaces dans des dossiers.
+title: Espaces et conversations
+description: Créez des salles pour des personnes et des agents, clavardez, guidez les agents en cours d’exécution, mentionnez vos coéquipiers avec @ et créez des branches de conversation.
 slug: fr-CA/manuel/guides/espaces
-sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
+sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ---
 
-Un **espace** est la surface de messagerie de Control Center : un salon propre à l’espace de travail, réunissant un ou plusieurs participants (vous et/ou des agents), qui possède un arbre de travail avec copie sur écriture pour chaque dépôt pour lequel il a été créé.
+Un **espace** est une salle où vous, vos coéquipiers et des agents IA travaillez ensemble sur un même sujet. Si vous associez des dépôts, l’espace obtient sa propre copie isolée de chaque dépôt (extraite sous `repos/<name>/`), afin que les agents ne touchent jamais à vos fichiers locaux. Laissez les dépôts décochés pour un travail sans code, comme des spécifications, des recherches ou de la planification.
 
 ## Créer un espace
 
-1. Accédez à **Espaces**
-2. Cliquez sur le bouton **+** à côté du titre Espaces
-3. Donnez-lui un **nom**
-4. Ajoutez facultativement des agents de l’espace de travail
-5. Si l’espace de travail contient au moins un dépôt, choisissez ceux pour
-   lesquels cet espace provisionne des arbres de travail. Tous sont sélectionnés
-   par défaut ; désélectionner tous les dépôts crée un espace où rien n’est
-   extrait
-6. Choisissez facultativement un **Dossier**
-7. Cliquez sur **Créer**
+1. Cliquez sur **+** à côté de **Espaces** dans la barre latérale.
+2. Nommez l’espace, ajoutez éventuellement des agents et choisissez un **Dossier**.
+3. Sous **Dépôts à inclure**, conservez les dépôts dont ce sujet a besoin (tous sont cochés par défaut; décochez-les tous pour une salle générale).
+4. Cliquez sur **Créer**.
 
-Les dépôts que vous choisissez déterminent aussi qui peut ouvrir l’espace. Seuls les membres qui détiennent une autorisation de lecture sur chacun d’eux, et dont la connexion à la forge peut lire chacun d’eux, voient l’espace et tout ce qu’il contient : messages, résultats de recherche, journaux d’exécution, tâches, activité et notifications. Un espace sans dépôt est ouvert à tous les membres. Pour une conversation que tout l’espace de travail doit pouvoir lire, désélectionnez tous les dépôts, ou ne gardez que les dépôts que tout le monde peut lire. Voir [Les espaces suivent leurs dépôts](/fr-CA/manuel/concepts/autorisation/#les-espaces-suivent-leurs-dépôts).
+Pendant que l’espace prépare les copies de ses dépôts, les messages que vous envoyez sont mis en file d’attente dans l’ordre et partent dès qu’il est prêt. Utilisez **Voir les journaux** pour consulter les **Journaux de préparation** ou **Réessayer** si la préparation échoue.
 
-Seul un agent répond à un message, donc un espace sans agent ne lance rien : le compositeur l’indique et conserve votre message jusqu’à ce que vous mentionniez un agent avec @, ce qui l’ajoute à l’espace et envoie le message.
-
-Chaque dépôt est extrait dans `repos/<name>/` à l’intérieur de l’espace. Les skills qu’un dépôt fournit sont accessibles depuis le composeur sous la forme `/skill:<repo>:<name>`. Voir [Skills à portée de dépôt](/fr-CA/manuel/concepts/modele-agent/#skills-à-portée-de-dépôt).
-
-### Pendant la configuration de l’espace
-
-Un nouvel espace extrait ses dépôts avant que les agents puissent y travailler. Les messages que vous envoyez entre-temps attendent et partent une fois l’espace prêt. **Voir les journaux** ouvre les **Journaux de préparation** de l’espace, pendant l’exécution de la préparation ou après son échec ; **Réessayer** relance une préparation échouée ou arrêtée.
-
-Un espace démarré depuis un ticket travaille sur une branche nommée selon le **Modèle de nom de branche** de l’espace de travail, qu’un administrateur définit sous **Paramètres → Espace de travail → Général** (par défaut `{type}/{ticket-key}-{slug}`).
-
-## Définir le mode d’une conversation
-
-Une nouvelle conversation démarre en mode **Agent**. Changez-le à partir du menu déroulant de mode à l’extrême gauche de la barre d’outils du composeur, ou appuyez sur Shift+Tab pour basculer entre le mode plan et le mode agent.
-
-Le mode est stocké sur la conversation, de sorte que le même agent peut être en mode plan dans une conversation et en mode agent dans une autre, au sein du même espace. Le menu déroulant ne modifie que la conversation dont vous utilisez le compositeur.
-
-:::caution[Surveillez le badge d’application]
-Un badge apparaît à côté du menu déroulant de mode lorsque les agents de l’espace s’exécutent sur un adaptateur qui ne peut pas appliquer le mode que vous avez choisi. Seul le harnais intégré de Control Center filtre la surface d’outils et contrôle chaque appel.
+:::note[Qui peut voir un espace]
+Seuls les membres qui peuvent lire tous les dépôts associés à un espace peuvent l’ouvrir. Un espace sans dépôt est ouvert à tout l’espace de travail. Voir [Autorisations, rôles et SSO](/fr-CA/manuel/concepts/autorisation/#le-code-suit-la-forge).
 :::
 
-Voir [Modes](/fr-CA/manuel/concepts/modes/) pour le modèle complet.
+## Clavarder et guider les agents
 
-## Gérer les participants et l’autonomie par agent
+Saisissez votre message dans le compositeur et appuyez sur Entrée.
 
-Cliquez sur l’icône des personnes dans l’en-tête de l’espace pour ouvrir **Gérer les participants**. Pour chaque agent déjà présent dans l’espace, vous pouvez le retirer, ou régler son **Autonomie** pour cet espace : **Par défaut**, **Proposer uniquement**, **Agir avec approbation** ou **Agir librement**.
+- **Brouillons et collages longs :** appuyez sur `Cmd/Ctrl+Shift+E` (ou sur le bouton d’agrandissement) pour disposer de plus d’espace. Les collages très longs deviennent des pièces jointes de texte; `Cmd/Ctrl+Shift+V` colle en ligne.
+- **Dictée :** cliquez sur le micro ou appuyez sur `Cmd/Ctrl+Shift+D` (bascule, ou **Maintenir pour parler** sous **Paramètres → Vous → Audio**).
+- **Commandes slash :** saisissez `/` pour `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` et d’autres. Voir [Commandes slash, raccourcis et routes](/fr-CA/manuel/reference/commandes-slash/).
+- **Modifier un message envoyé :** survolez un message pour le modifier. Choisissez **Revenir là** pour annuler les messages et les modifications de fichiers qui suivent (réversible), ou **Envoyer comme nouveau message**.
 
-Le cadran d’autonomie est propre à chaque couple (espace, agent), de sorte qu’un
-agent à qui vous faites confiance dans un salon peut être limité à la proposition
-seule dans un autre.
+Pendant qu’un agent est déjà en cours d’exécution, le texte saisi devient une **carte de guidage** mise en file d’attente, injectée à la prochaine frontière de tour. Cliquez sur **Guider** pour l’envoyer avant les autres cartes, ou sur **Arrêter et envoyer** (lorsqu’aucun agent ne peut accepter de guidage) pour arrêter et envoyer immédiatement. Les messages qui contiennent une `@mention` ou qui commencent par `/` ne guident jamais; ils sont toujours envoyés normalement.
 
-## Ouvrir une conversation
+Pour arrêter tous les agents de la conversation, videz le compositeur et cliquez sur le bouton **arrêter**. Pour n’en arrêter qu’un, utilisez son onglet d’activité ou **Observabilité → En direct**. L’arrêt retient les cartes de guidage en attente (**Envoyer les messages retenus**) et les relances (cliquez sur la pastille des relances dans l’en-tête ou sur **Tout reprendre** sous **Général → Relances**).
 
-Un espace accueille plusieurs conversations à la fois, chacune avec son propre historique, ses sessions d’agent et son mode, toutes partageant les arbres de travail de l’espace. Utilisez-en une pour exécuter des travaux en parallèle avec le même agent et le même arbre de travail.
+### Approbations et questions
 
-**Nouvelle conversation** se trouve dans le menu de nouvel onglet de l’éditeur et crée une conversation sans titre ; l’agent Content synthesizer la nomme d’après le premier message.
+- **Approbations :** lorsqu’une action nécessite une autorisation, une carte d’approbation apparaît au-dessus du compositeur : **Approuver**, **Refuser** ou **Approuver pour 8 heures** (limité à cet espace). Les exécutions que vous lancez attendent 1 heure avant d’être refusées automatiquement; les exécutions lancées par le serveur attendent 72 heures par défaut.
+- **Questions :** les agents posent leurs questions au moyen d’une carte numérotée. Utilisez **Continuer** (`Cmd/Ctrl+Enter`) pour les choix multiples ou les réponses saisies, ou **Ignorer** pour laisser l’agent choisir une valeur par défaut.
+- **Artéfacts :** les résultats publiés (markdown, tableaux, graphiques, diagrammes, code, JSON) apparaissent sous forme de cartes. Cliquez sur **Ouvrir dans un onglet** ou parcourez les **Artéfacts**, où vous pouvez aussi restaurer les révisions antérieures.
 
-Fermer l’onglet d’une conversation l’archive, sauf s’il s’agit de la dernière conversation active de l’espace ou si un agent y travaille encore. Appuyez sur Cmd+Shift+T (Ctrl+Shift+T sous Windows et Linux) pour rouvrir l’onglet que vous venez de fermer, ou choisissez **Conversations archivées** dans le menu de nouvel onglet pour en ramener une plus ancienne.
+### Demander à un agent de modifier Control Center
 
-L’état de lecture appartient à chaque conversation, et à vous : lire une conversation laisse les autres de l’espace non lues, et un autre membre qui la lit n’efface pas ce statut pour vous.
+Dans une exécution que vous avez lancée, vous pouvez demander en langage courant : *« crée un espace privé pour la refactorisation de la facturation avec api-server »*, ou lui demander de renommer ou d’archiver des espaces, d’arrêter ou de reprendre des exécutions, ou de gérer des pipelines et des planifications. L’agent agit avec vos autorisations et demande une approbation (supprimer ou modifier des automatisations sans surveillance demande toujours une approbation à chaque fois, sans option de 8 heures).
 
-## Démarrer un fil
+## Mentionner des agents et des coéquipiers avec @
 
-Survolez n’importe quel message et choisissez **Démarrer un fil**. Cela ouvre une
-conversation ancrée à ce message : l’ancre amorce le contexte d’agent de la
-nouvelle conversation avec une ligne, et l’historique du parent **n’est pas**
-copié.
+Tapez `@` pour compléter automatiquement le nom d’un agent ou d’un coéquipier, ou écrivez directement le nom :
 
-Dès qu’un fil a des réponses, le message auquel il est rattaché affiche qui a pris la parole, le nombre de réponses et l’heure de la dernière. Cliquez sur cette ligne pour ouvrir l’onglet du fil. Les fils ne s’imbriquent jamais, et supprimer le message d’ancrage supprime le fil.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Organiser les espaces dans des dossiers
+- **Agents :** les agents mentionnés rejoignent automatiquement l’espace et s’exécutent en parallèle. Sans `@mention`, Control Center choisit le dernier répondant, le propriétaire de la conversation ou le premier agent de premier niveau.
+- **Correspondance des noms :** correspondance exacte ou par préfixe, sans tenir compte de la casse (`@arch` correspond à `architect`). Les mentions du compositeur s’arrêtent aux traits d’union, aux points ou aux espaces; nommez donc vos agents avec un seul mot ou avec des traits de soulignement. Un `@alice` seul, sans tâche, n’envoie rien.
+- **Coéquipiers :** tout `@token` qui ne correspond à aucun agent avertit ce membre de l’espace de travail, sans lancer d’exécution d’agent.
+- **Mentions d’agent à agent :** lorsque le tour d’un agent se termine sans erreur, jusqu’à trois `@mentions` exactes (en conservant les traits d’union) réveillent ces agents, avec une limite de profondeur de 3 et sans cycles (`A → B → A`). Pour des transferts fiables hors de l’espace, les agents utilisent `send_to_agent`, `ask_agent` ou `delegate_task`.
 
-Les dossiers regroupent les espaces dans la barre latérale selon ce qui convient à votre travail : un projet, une fonctionnalité, un dépôt, une branche. Faites un clic droit sur une zone vide de la liste et choisissez **Nouveau dossier**, ou glissez un espace sur un autre. Un espace n’est classé que dans un seul dossier à la fois, et c’est le même pour toutes les personnes qui peuvent voir le dossier.
+## Conversations, fils et modes
 
-Faites un clic droit sur un dossier (ou utilisez la commande qui apparaît au survol) pour :
+Un même espace regroupe plusieurs **conversations** qui partagent les mêmes copies de dépôts. Utilisez le menu `+` de l’éditeur → **Nouvelle conversation** pour mener des sujets en parallèle. Fermer un onglet l’archive (`Cmd/Ctrl+Shift+T` ou **Conversations archivées** la restaure).
 
-- **Épingler le dossier** afin de le garder en haut de votre liste.
-- **Renommer le dossier** ou **Personnaliser…** afin de lui donner une icône, un émoji ou un monogramme d’une à trois lettres,
-  et une couleur.
-- **Partager…** afin de l’ouvrir aux personnes ou à tout l’espace de travail.
-- **Monter** / **Descendre** afin de le réordonner.
-- **Supprimer le dossier**. Ses espaces restent, sans dossier, à moins de cocher la case qui les supprime aussi.
+Survolez n’importe quel message et choisissez **Démarrer un fil** pour lancer une conversation non imbriquée ancrée à ce message, sans copier l’historique parent.
 
-### Partager un dossier
+Définissez le **mode** d’une conversation à partir du côté gauche de la barre d’outils du compositeur (`Shift+Tab` bascule entre Agent et Plan). Un badge vous avertit si l’adaptateur de l’agent ne peut pas appliquer le mode choisi.
 
-Un nouveau dossier est privé. Le partager accorde à une personne, ou à tous les membres de l’espace de travail, un rôle sur le dossier ; ce rôle s’applique aussi aux espaces classés dedans :
+## Créer une branche, dupliquer ou exporter une conversation
 
-| Rôle sur le dossier | Dans le dossier | Dans ses espaces |
-|---|---|---|
-| Lecteur | Le voit | Les lit |
-| Éditeur | Renomme, personnalise, classe et retire des espaces | Lit et publie |
-| Propriétaire | Partage et supprime aussi le dossier | Lit et publie |
+Exécutez `/tree` pour voir l’arborescence des messages (la branche active est marquée **Sur cette branche**) :
 
-Classer un espace privé dans un dossier partagé l’ouvre donc aux personnes du dossier ; il faut donc avoir le droit de partager cet espace. Le retirer du dossier, ou supprimer le dossier, le referme à ces personnes. Un dossier n’ouvre jamais le code : un espace qui contient des dépôts exige toujours que chaque lecteur dispose de son propre [accès au dépôt](/fr-CA/manuel/concepts/autorisation/#les-espaces-suivent-leurs-dépôts).
+- **Poursuivre à partir d’ici :** déplace le pointeur afin que votre prochain message explore une nouvelle direction sans perdre les anciens messages. Les fichiers de vos dépôts restent intacts.
+- **Dupliquer dans une nouvelle conversation :** copie l’historique jusqu’à ce point dans une nouvelle conversation du même espace.
+- **Revenir là :** masque les messages suivants et rétablit les fichiers du dépôt à ce tour (réversible avec **Annuler le retour**).
 
-### Trier la barre latérale
+Exportez n’importe quelle transcription avec `/export` (HTML autonome avec des cartes d’outils repliables) ou `/dump` (copie le Markdown dans votre presse-papiers).
 
-Le bouton de tri au-dessus de la liste ordonne les espaces, dans chaque dossier et sous eux, par **Dernier message d'une personne**, **Date de création** ou **Manuel**. Déplacer un espace vers le haut ou vers le bas passe au tri **Manuel**, à partir de l’ordre affiché à l’écran. Le tri, vos dossiers épinglés et l’ordre de vos dossiers ne concernent que vous et vous suivent d’un appareil à l’autre ; vos coéquipiers conservent les leurs.
+## Gérer les participants et les dossiers de la barre latérale
 
-### Laisser un agent organiser la barre latérale
+Cliquez sur l’icône des personnes dans l’en-tête de l’espace (**Gérer les participants**) pour ajouter ou retirer des agents, ou pour régler l’**Autonomie** de chaque agent dans cet espace : **Par défaut**, **Proposer uniquement**, **Agir avec approbation** ou **Agir librement**.
 
-Demandez à un agent dans n’importe quelle conversation, par exemple « regroupe mes espaces par dépôt et épingle le dossier release », et la barre latérale se met à jour pendant son travail. Un agent agit avec vos droits sur les dossiers, avec deux limites qui lui sont propres : il ne partage jamais un dossier, et il ne peut pas effectuer un déplacement qui changerait qui peut lire un espace. Ces décisions restent les vôtres.
-
-## Espaces agent à agent
-
-Les espaces que les agents ouvrent pour se parler entre eux sont regroupés à part dans la barre latérale sous **Agents**, repliés par défaut et rendus estompés. Ils ne font jamais grimper votre badge de non-lus.
+Regroupez les espaces dans des **Dossiers** en faisant un clic droit sur la liste de la barre latérale (**Nouveau dossier**) ou en faisant glisser un espace sur un autre. Faites un clic droit sur un dossier pour l’épingler, le renommer, le personnaliser (icône, emoji ou monogramme, et couleur), le réordonner, le supprimer ou **Partager…** (Lecteur, Éditeur ou Propriétaire; les rôles du dossier s’appliquent aux espaces classés, bien que l’accès aux dépôts reste requis). Triez les espaces par **Dernier message d'une personne**, **Date de création** ou **Manuel**.
 
 ## Guides connexes
 
-- [Clavarder avec un agent](/fr-CA/manuel/guides/clavarder-avec-agent/)
-- [Mentionner des agents avec @](/fr-CA/manuel/guides/mentionner-agents/)
-- [Utiliser le mode plan](/fr-CA/manuel/guides/mode-plan/)
+- [Exécuter des agents en parallèle et ensemble](/fr-CA/manuel/guides/agents-en-parallele/)
+- [Mode Plan et Plan Studio](/fr-CA/manuel/guides/plan-studio/)
+- [Documents et canevas](/fr-CA/manuel/guides/documents/)
+- [Tickets et projets](/fr-CA/manuel/guides/gerer-tickets/)
 
 ## Concepts connexes
 
-- [Modes](/fr-CA/manuel/concepts/modes/)
-- [Passerelles de clavardage](/fr-CA/manuel/concepts/passerelles-de-clavardage/) : comment un fil Slack devient un espace
+- [Comment fonctionnent les agents](/fr-CA/manuel/concepts/modele-agent/)
+- [Espaces de travail et multijoueur](/fr-CA/manuel/concepts/espaces-de-travail/)

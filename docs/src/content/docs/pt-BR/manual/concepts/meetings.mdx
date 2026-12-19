@@ -1,80 +1,40 @@
 ---
-title: Reuniões e transcrição
-description: Como o Control Center grava uma chamada, a transcreve e faz a diarização dela no servidor, e onde fica a única etapa que sai do host.
+title: Reuniões e agenda
+description: Como funcionam a captura local de reuniões, a transcrição e os rótulos de falantes, para onde os dados saem da máquina e como o Google Calendar permanece sincronizado.
 slug: pt-BR/manual/conceitos/reunioes
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-O Control Center consegue gravar uma chamada e devolver a você um texto final bem organizado (um resumo, itens de ação e decisões), com reconhecimento de fala e separação de falantes rodando no seu próprio hardware, no mesmo espaço de trabalho em que os seus agentes vivem.
+Uma **reunião** é uma chamada gravada e transcrita, com notas, itens de ação e decisões. Um **evento de agenda** é um compromisso agendado, sincronizado do Google Calendar. Você pode vinculá-los entre si, embora continuem sendo registros separados dentro de um mesmo espaço de trabalho.
 
-## O que é uma reunião
+## O que roda localmente e o que roda na nuvem
 
-Uma **reunião** é uma sessão gravada e transcrita. Ela _não_ é a mesma coisa que um [evento de calendário](/pt-BR/manual/conceitos/calendario/): um evento é um compromisso agendado, sincronizado do Google, enquanto uma reunião é algo que você de fato gravou. Os dois podem ser vinculados, já que você pode iniciar uma gravação a partir de um evento ou vincular um depois, mas continuam sendo registros distintos.
+Captura de áudio, cancelamento de eco (desktop), conversão de fala em texto, separação de falantes (**diarização**) e correspondência de voiceprints rodam **nas suas próprias máquinas**. Nada sai do host do servidor.
 
-Toda reunião pertence a um único espaço de trabalho e nunca aparece em outro.
-
-## Onde o trabalho acontece
-
-O cliente captura o áudio e o transmite para **a máquina que executa o `cc_server`**. Esse host armazena o áudio, transcreve e separa os falantes. Em um desktop autônomo, esse host é a mesma máquina. Apontado para um servidor remoto, não é, então "nada sai do meu notebook" só é verdade quando o servidor é o seu notebook.
-
-:::caution[O resumo sai do host]
-A transcrição e as suas notas são enviadas ao provedor de modelo que estiver
-configurado no agente que resume. Para qualquer provedor na nuvem, isso
-significa que a transcrição completa vai para a API desse provedor. Se uma
-transcrição não puder sair do host, aponte o agente que resume para um endpoint
-local (Ollama, LM Studio ou outro servidor local).
+:::caution[O único passo que sai do host]
+A geração do resumo roda como um turno normal de agente (pipeline `meeting_summary`), enviando a transcrição e as suas anotações rascunhadas ao provedor de modelo configurado para esse agente. Use um provedor local (Ollama, LM Studio, vLLM) se as transcrições precisarem ficar offline.
 :::
 
-Tudo antes do resumo (captura, transcrição, cancelamento de eco, diarização, correspondência de impressão vocal) roda nas suas próprias máquinas: o cancelamento de eco no aplicativo de desktop, o resto no host do servidor. Nenhum serviço externo é chamado.
+- **Captura de dois canais:** seu microfone (`You`) e o áudio do sistema (`Others`) são gravados separadamente por APIs nativas do SO sem driver (taps do Core Audio no macOS, loopback do WASAPI no Windows, PipeWire/PulseAudio no Linux). No navegador, compartilhe uma aba ou tela com áudio habilitado.
+- **Modelos de fala:** baixados no primeiro início e carregados na inicialização do servidor (reinicie após trocar em **Configurações → Servidor → Modelos de voz e reunião**): Parakeet TDT 0.6B v3 (padrão, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) ou Whisper base.en (~198 MB).
+- **Perfis de voz:** renomear um falante pode salvar a impressão vocal dessa pessoa para o reconhecimento automático em reuniões futuras do espaço de trabalho.
+- **Armazenamento:** o áudio bruto fica em `<dataDir>/meetings/<meetingId>/`, sem exclusão automática. Os agentes não têm ferramenta para ler reuniões diretamente; as decisões só chegam a eles se forem adicionadas à memória.
 
-## O modelo de fala
+## Como o Google Agenda sincroniza
 
-A transcrição precisa de um modelo de fala no host do servidor. O servidor baixa o modelo selecionado na primeira inicialização, por padrão o Parakeet TDT 0.6B v3 (multilíngue, cerca de 600 MB), mas só carrega o modelo na inicialização, então **a gravação e o ditado só passam a funcionar após a próxima reinicialização do servidor**. Escolha outro modelo em **Configurações → Servidor → Modelos de voz e reunião**; alterá-lo também exige uma reinicialização.
+As contas de calendário pertencem a um espaço de trabalho e a um membro (várias contas do Google se unem nas mesmas visualizações). As credenciais nunca saem do servidor.
 
-| Modelo | Tamanho |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (multilíngue) | ~600 MB |
-| Parakeet TDT 0.6B v2 (inglês) | ~480 MB |
-| Whisper large-v3-turbo (multilíngue) | ~626 MB |
-| Whisper base.en | ~198 MB |
+- **Caminho de login:** o cliente Google próprio do servidor redireciona diretamente de volta ao servidor; o **Control Center Connect** retorna um código de 8 caracteres, para que servidores headless atrás de firewalls não precisem de uma URL pública.
+- **Escopos e gravações:** solicita `calendar.events`, `calendar.calendarlist.readonly` e `openid email`. Você só pode mover ou redimensionar eventos que possui ou organiza; o Google envia e-mails padrão aos convidados.
+- **Sincronização incremental:** consulta a cada **2 minutos** (e sob demanda), mantendo uma janela contínua de ±90 dias (meses anteriores e futuros são carregados sob demanda).
+- **Alertas e vínculos:** exibe **Reunião prestes a começar** uma vez por evento dentro do seu tempo de antecedência (de 5–30 min, mesmo com os clientes fechados). Iniciar uma gravação a partir de um evento preenche o título e vincula os dois registros (somente desktop). Os agentes não têm ferramentas de calendário.
 
-## Como a captura funciona
+## Guias relacionados
 
-Uma reunião grava **dois canais de áudio ao mesmo tempo**: o seu microfone e a saída de áudio da reunião, capturada sem driver (Core Audio taps no macOS, loopback WASAPI no Windows, um monitor PipeWire ou PulseAudio no Linux). Como os canais são separados, a transcrição sabe desde o início quais palavras são suas (**Você**) e quais são de todos os outros (**Outros**).
+- [Reuniões e agenda](/pt-BR/manual/guias/gravar-reuniao/)
+- [Caixa de entrada, notificações e feed de novidades](/pt-BR/manual/guias/triar-caixa-de-entrada/)
 
-Sua própria voz também vaza dos alto-falantes de volta para o microfone. O aplicativo de desktop cancela esse eco antes de enviar o áudio e se recusa a iniciar uma gravação se o cancelador de eco não puder ser carregado; o servidor então descarta as linhas da transcrição que repetem o outro canal.
+## Conceitos relacionados
 
-A aplicação web também grava: ela usa o seu microfone e o áudio de uma aba ou tela compartilhada. O compartilhamento **precisa** incluir áudio, o que o Safari, o Firefox e o compartilhamento de tela cheia do macOS não conseguem fornecer.
-
-## Transcrição e diarização
-
-Enquanto você grava, o áudio é transcrito em janelas curtas, então a transcrição ao vivo fica de um a dois segundos atrás da fala. Uma janela que nunca ultrapassa um limiar de silêncio é ignorada, então um falante muito baixo de forma consistente não gera transcrição.
-
-Depois que você para, a **diarização** divide o outro canal em falantes individuais (`Person 1`, `Person 2`, …) que você pode renomear. O número de falantes é inferido, não definido, então um falante baixo ou sobreposto pode ser fundido com um vizinho.
-
-## Perfis de voz
-
-Ao nomear um falante identificado pela diarização, o Control Center pergunta se deve salvar a impressão vocal dele como um **perfil de voz**, para que ele seja reconhecido pelo nome em reuniões futuras. Os perfis de voz pertencem ao espaço de trabalho; gerencie-os em **Configurações → Espaço de trabalho → Reuniões**. Excluir um perfil mantém intactos os nomes já aplicados a reuniões anteriores.
-
-## O pipeline de resumo
-
-Quando uma gravação para, o [pipeline](/pt-BR/manual/conceitos/pipelines/) integrado **`meeting_summary`** é executado. A reunião passa de **Gravando** para **Processando** e depois para **Concluído** (ou **Falhou**).
-
-O agente de resumo recebe o título, as suas anotações brutas e a transcrição. O **modelo de anotações da reunião** do espaço de trabalho, escolhido ao gravar e gerenciado em **Configurações → Espaço de trabalho → Reuniões**, define o que ele escreve. Ele devolve anotações aprimoradas, um resumo, itens de ação (cada um com um responsável opcional) e decisões, que aparecem em suas próprias abas. Se o agente não devolver nada utilizável, a transcrição é mantida, então você nunca perde o registro.
-
-Os agentes não têm uma ferramenta para ler reuniões ou transcrições. As decisões chegam a eles de forma indireta, como fatos de memória.
-
-## Detecção automática
-
-No desktop, a página **Reuniões** pode perceber uma reunião pelo seu calendário ou por um aplicativo de videoconferência em execução e oferecer para gravá-la. Veja [Deixe o aplicativo oferecer a gravação](/pt-BR/manual/guias/gravar-reuniao/#deixe-o-aplicativo-oferecer-a-gravação).
-
-## Onde o áudio fica
-
-O áudio gravado fica no host do servidor em `<dataDir>/meetings/<meetingId>/`, que é o que a barra de reprodução da reunião toca. Não há limite de retenção; liberar esse disco é uma tarefa manual no host.
-
-## Veja também
-
-- [Gravar e resumir uma reunião](/pt-BR/manual/guias/gravar-reuniao/)
-- [Calendário e agendamento](/pt-BR/manual/conceitos/calendario/): grave uma reunião direto de um evento do calendário
-- [Pipelines e automação](/pt-BR/manual/conceitos/pipelines/): o mecanismo por trás de `meeting_summary`
-- [Tickets e delegação](/pt-BR/manual/conceitos/tickets/): transforme os itens de ação de uma reunião em tickets
+- [Espaços de trabalho e multiplayer](/pt-BR/manual/conceitos/espacos-de-trabalho/)
+- [Tickets, pipelines e orquestração](/pt-BR/manual/conceitos/tickets/)

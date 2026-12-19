@@ -1,74 +1,49 @@
 ---
 title: Revise sua primeira pull request
-description: Abra uma PR no ambiente de trabalho, leia o diff, comente, aprove e faça o merge.
+description: Abra um pull request, leia o diff, deixe um comentário em linha, aprove e faça o merge.
 slug: pt-BR/manual/tutoriais/primeira-pr
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## O que você vai construir
+import { Steps } from '@astrojs/starlight/components';
 
-Ao final deste tutorial, você terá:
+**O que você vai criar:** uma revisão completa de pull request, da leitura do diff ao merge, sem sair do Control Center.
 
-- Aberto uma pull request no ambiente de trabalho de PR do Control Center
-- Lido o diff dela e deixado um comentário em linha
-- Enviado um veredito de revisão
-- Feito o merge da PR
+**Pré-requisitos:** [Despache seu primeiro agente](/pt-BR/manual/tutoriais/primeiro-agente/) concluído, além de um PR aberto em um repositório registrado que outra pessoa abriu (o botão **Revisão** fica oculto nos seus próprios PRs) e acesso de escrita para fazer o merge.
 
-Pré-requisitos: [Despache seu primeiro agente](/pt-BR/manual/tutoriais/primeiro-agente/) concluído, e uma PR aberta em um repo registrado neste espaço de trabalho que outra pessoa abriu: o botão **Revisão** fica oculto nas suas próprias PRs. Para fazer merge, você precisa de acesso de escrita ao repositório.
+<Steps>
 
-## Etapa 1: Abrir a pull request
+1. **Abra o PR**
 
-1. Clique em **Pull requests** na barra lateral
-2. Encontre a sua PR e clique nela
+   Clique em **Pull requests** na barra lateral e selecione seu PR. Ele abre em **Visão geral**, ao lado de **Diff**, **Controlo de origem**, **Conversa** e **Ações**. O painel lateral mostra **Revisão** e **Merge** no topo, depois o status do PR, os revisores, as verificações e os arquivos alterados.
 
-**Ponto de verificação.** A PR abre na aba **Visão geral**, ao lado de **Diff**, **Controlo de origem**, **Conversa** e **Ações**. O painel lateral mostra **Revisão** e **Merge** no topo, depois o status da PR, os revisores, as verificações e os arquivos alterados.
+2. **Leia o diff**
 
-## Etapa 2: Ler o diff
+   Abra a aba **Diff**. Pressione `J` / `K` para ir de um arquivo ao outro e `V` para marcar um arquivo como visto (ele esmaece na árvore de arquivos).
 
-Abra a aba **Diff**. Pressione `J` e `K` para passar de arquivo em arquivo, e `V` para marcar o arquivo que você leu como visualizado.
+3. **Deixe um comentário em linha**
 
-**Ponto de verificação.** Os arquivos marcados ganham destaque na árvore de arquivos à esquerda.
+   Passe o mouse sobre uma linha do diff, clique em `+` na margem, escreva seu feedback e clique em **Iniciar uma revisão**. A thread mostra **Revisão pendente** — ela não é publicada no GitHub até você enviar no próximo passo.
 
-## Etapa 3: Deixar um comentário em linha
+4. **Envie sua revisão**
 
-1. Passe o mouse sobre uma linha no diff — um pequeno `+` aparece na margem
-2. Clique nele para comentar naquela linha
-3. Digite seu feedback e clique em **Iniciar uma revisão**
+   Clique em **Revisão** no topo do painel, escreva um resumo opcional (os rascunhos são salvos automaticamente) e clique em **Aprovar**. Seu comentário em linha é publicado junto com a aprovação.
 
-**Ponto de verificação.** A thread mostra **Revisão pendente**.
+5. **Merge**
 
-:::caution[Um comentário na fila ainda não está no GitHub]
-Um comentário adicionado com **Iniciar uma revisão** só é enviado quando você envia a revisão na etapa 4.
-:::
+   Clique em **Merge**, escolha **Squash and merge**, edite o título e a descrição do commit se necessário e clique em **Merge pull request**. Qualquer bloqueio (verificações com falha, revisões pendentes) aparece antes da confirmação.
 
-## Etapa 4: Enviar uma revisão
+   :::caution[Fazer merge é irreversível]
+   Fazer merge atualiza o repositório no GitHub e não pode ser desfeito a partir do Control Center.
+   :::
 
-1. Clique em **Revisão** no topo do painel
-2. Escreva um resumo no campo de comentário. Ele é salvo como rascunho, então você pode fechá-lo e voltar depois.
-3. Clique em **Aprovar**
+</Steps>
 
-**Ponto de verificação.** O botão agora mostra **Aprovado**, e seu comentário em linha é publicado junto com a revisão.
-
-## Etapa 5: Fazer merge
-
-1. Clique em **Merge** no topo do painel
-2. Escolha **Squash and merge**
-3. Edite o título e a descrição do commit preenchidos previamente, se quiser
-4. Clique em **Merge pull request**
-
-Qualquer pendência, como "Verificações com falha" ou "Algumas revisões estão pendentes", é listada antes que você confirme.
-
-:::caution[Fazer merge é irreversível]
-Fazer merge altera o repositório no GitHub e não pode ser desfeito a partir do Control Center.
-:::
-
-**Ponto de verificação.** Aparece a mensagem "Pull request mesclada" e o status da PR passa a **Mesclado**.
-
-Para que agentes revisem uma PR por você, veja [Use revisão com IA](/pt-BR/manual/guias/revisao-com-ia/).
+Para deixar agentes de IA revisarem PRs antes de você, veja [Revisar e fazer merge de pull requests](/pt-BR/manual/guias/revisar-e-fazer-merge-de-pr/#revisão-com-ia).
 
 ## Recapitulação
 
-Você abriu uma PR no ambiente de trabalho, leu o diff, deixou um comentário em linha, aprovou e fez o merge — sem sair do app.
+Você abriu um PR, percorreu o diff, deixou um comentário em linha, aprovou e fez o merge, tudo no mesmo ambiente de trabalho.
 
 **A seguir:** [Crie seu primeiro pipeline](/pt-BR/manual/tutoriais/primeiro-pipeline/)
 para automatizar fluxos de trabalho com várias etapas.

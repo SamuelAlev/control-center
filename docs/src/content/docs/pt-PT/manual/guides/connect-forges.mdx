@@ -1,136 +1,97 @@
 ---
 title: Ligar um host de código
-description: Ligue o GitHub, o GitLab ou o Bitbucket para que a superfície de PR, o registo de repos e as execuções de agentes funcionem — um único espaço de trabalho pode usar os três.
+description: Ligue os seus hosts de código (incluindo espaços de trabalho mistos), configure a App do GitHub, adicione tokens de automação e configure a assinatura de commits.
 slug: pt-PT/manual/guias/ligar-host-de-codigo
-sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
+sourceHash: 523d365e7baadf97d8d5b3de8348fe1c86c7eb45
 ---
 
-O Control Center funciona com três hosts de código, designados **forges** em toda a aplicação: **GitHub**, **GitLab** e **Bitbucket Cloud**. Nenhuma delas é a predefinida. Ligue uma e tudo funciona; ligue várias e um único espaço de trabalho pode conter repos de todas elas ao mesmo tempo.
+O Control Center suporta o **GitHub**, o **GitLab** e o **Bitbucket Cloud**, mesmo misturados no mesmo espaço de trabalho. O host de código (forge) de cada repositório é detetado automaticamente a partir do seu remoto `origin`.
 
-A forge é uma propriedade de cada **repo**, lida a partir do seu remoto `origin` quando o regista. Nunca escolhe uma, e não há qualquer definição por espaço de trabalho que possa estar errada.
+## Iniciar sessão com a sua própria conta
 
-## Ligar uma forge
+Abra **Definições → Você → Perfil → Hospedagem de código**:
 
-1. Abra **Definições → Você → Perfil** (`/settings/you/profile`).
-2. Encontre o cartão **Hospedagem de código**. Todas as forges suportadas são listadas, estejam ligadas ou não.
-3. No **GitHub**, prima **Entrar no GitHub**. No **GitLab** ou no **Bitbucket**, prima **Adicionar token** e cole um.
+| Forge | Como ligar | Token / autenticação |
+| --- | --- | --- |
+| **GitHub** | Clique em **Iniciar sessão no GitHub** | Apenas OAuth no navegador (introduza o código de 8 caracteres se usar o Connect; completa-se automaticamente com a sua própria App) |
+| **GitLab** | Clique em **Adicionar token** | Token de acesso pessoal com âmbito `api` (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | Clique em **Adicionar token** | E-mail da conta Atlassian + token de API (`id.atlassian.com → Security → API tokens`) |
 
-O GitHub serve apenas para início de sessão; veja [Configurar a integração com o GitHub](/pt-PT/manual/guias/integracao-github/). Cada credencial é sua, fica guardada no servidor e é usada em todos os dispositivos a partir dos quais inicia sessão. Um token do GitLab ou do Bitbucket funciona em todos os espaços de trabalho do servidor; o seu início de sessão no GitHub também funciona, a menos que um espaço de trabalho tenha as suas próprias apps de início de sessão, e nesse caso o cartão indica-o.
+O seu início de sessão pessoal fica guardado no servidor e é usado a partir de todos os dispositivos. Rode os tokens do GitLab/Bitbucket com **Atualizar token**, ou clique em **Desligar** para os limpar.
 
-Uma linha que diz `Paused: this workspace's sign-in service changed` mantém o seu início de sessão para quando o espaço de trabalho voltar atrás, por isso não oferece nenhum botão de início de sessão. Quando o início de sessão não está disponível de todo, a linha indica o motivo, e os administradores recebem um botão para a definição que o corrige.
+:::note[O código segue a sua conta do host de código]
+Para ver os PRs ou os ficheiros de um repositório, precisa tanto de uma concessão no espaço de trabalho *como* de acesso com a sua própria conta do host de código. Os repositórios ocultos mostram uma contagem e o motivo (sem sessão iniciada, sem acesso ao host de código ou sem concessão no espaço de trabalho).
+:::
 
-### Que token quer cada forge
+## Tokens de automação em segundo plano
 
-| Forge         | Token                                                     | Onde o criar                                             |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab**    | Um token de acesso pessoal com `api`                      | gitlab.com → User settings → Access tokens                 |
-| **Bitbucket** | Um token de API da Atlassian, mais o e-mail da sua conta   | id.atlassian.com → Security → API tokens                   |
+O trabalho não supervisionado (sondagem de PRs, comentários de revisão por IA, execuções agendadas) nunca usa o token pessoal de um membro:
 
-O Bitbucket autentica com o **e-mail da sua conta como nome de utilizador** e o token de API como palavra-passe, por isso a caixa de diálogo do Bitbucket pede os dois. Um token de acesso de repositório, projeto ou workspace do Bitbucket não pertence a ninguém, por isso esta caixa de diálogo o recusa: é um [token de automação](#adicionar-um-token-de-automação) em vez disso. O mesmo se aplica a um token de acesso de projeto ou de grupo do GitLab: o GitLab pergunta a quem pertence o token antes de o guardar, e um token de bot é recusado aqui.
+- **GitHub:** usa a **App do GitHub** do servidor ou do espaço de trabalho (ou o Control Center Connect).
+- **GitLab e Bitbucket:** os administradores do espaço de trabalho adicionam um **token de acesso de projeto/grupo** (GitLab: `read_api`, `read_repository`, mais `api`/`write_repository` para escritas) ou um **token de acesso de repositório/projeto/espaço de trabalho** (Bitbucket: leitura de repositório, mais escrita de PR/repositório) em **Definições → Espaço de trabalho → Repositórios** (por repositório) ou em **Definições → Espaço de trabalho → Integrações → Tokens de automação** (todo o host de código). Os tokens pessoais são recusados aqui.
 
-Para rodar um token, prima **Atualizar token** e cole o novo, e depois revogue o antigo no serviço. **Desligar** remove-o de todos os espaços de trabalho.
+## Configurar uma App do GitHub própria
 
-### Trabalho em segundo plano
+Se o seu servidor usar o **Control Center Connect**, pode saltar este passo, pois a App partilhada trata do início de sessão. Para usar a sua própria App (necessário se as execuções não supervisionadas tiverem de fazer push ou abrir PRs):
 
-O trabalho sem nenhuma pessoa por trás (consulta de pull requests, comentários de revisão por IA, execuções agendadas e por webhook) precisa de uma credencial própria:
+1. Como **proprietário do servidor**, abra **Definições → Servidor → Início de sessão único → Apps de fornecedor → GitHub**.
+2. Opcionalmente, introduza uma **Organização** do GitHub e clique em **Criar a minha App do GitHub**.
+3. Confirme no GitHub. O servidor guarda automaticamente o ID da App, a chave privada, o ID de cliente e o segredo de cliente (link de utilização única, expira em 10 min) e abre a página de instalação.
+4. Escolha a conta ou organização que detém os seus repositórios e escolha **Todos os repositórios** ou selecione repositórios específicos. (Os administradores podem adicionar instalações mais tarde em **Definições → Espaço de trabalho → Integrações → Instalações da App do GitHub**.)
 
-- **GitHub** usa a GitHub App do servidor ou do espaço de trabalho, ou o Control Center Connect. Veja [Por quem fala a sua credencial](/pt-PT/manual/guias/integracao-github/#em-nome-de-quem-fala-a-sua-credencial).
-- **GitLab** e **Bitbucket** usam apenas o **token de automação** do repo. Sem um, o trabalho em segundo plano do repo entra em pausa e o aviso de acesso aos repos di-lo. O seu token pessoal nunca o substitui.
+**App própria de um espaço de trabalho (administrador):** em **Definições → Espaço de trabalho → Integrações → Control Center Connect**, selecione **Usar as minhas próprias apps**, clique em **Aplicar** e preencha o cartão **App do GitHub**. Nunca recorre à app do servidor nem ao Connect.
 
-O trabalho que um membro pede (um comentário, uma revisão, uma merge request de um agente aberta para ele) continua a usar o token do próprio membro.
+<details>
+<summary>Registar manualmente uma App do GitHub ou semear através de .env</summary>
 
-## Adicionar um token de automação
+Permissões necessárias: **Metadata** (leitura), **Contents**, **Pull requests**, **Issues** (leitura e escrita), **Checks / Actions / Commit statuses / Organization members** (leitura). Registe o URL de retorno `<server origin>/oauth/github/callback` e deixe **Expire user authorization tokens** ativado. Clique em **Testar** depois de colar o ID da App, a chave privada RSA `.pem`, o Client ID e o Client secret.
 
-Só os administradores do espaço de trabalho veem ou alteram tokens de automação. Cada um é verificado com a forge quando o guarda: um token que atua como uma pessoa é recusado (um token de acesso pessoal do GitLab, um token de API da Atlassian ou qualquer token do Bitbucket que inicie sessão como a conta de alguém), e também um que não consiga ler o repo para o qual foi criado.
+Para instalações sem interface, semeie uma vez a partir do ficheiro `.env` do servidor (nunca exporte segredos no ambiente da shell; no Docker, monte em `/app/bin/.env`):
 
-- **Para um repo:** abra **Definições → Espaço de trabalho → Repositórios**. O cartão **Tokens de automação** lista cada repo do GitLab e do Bitbucket com o bot que atua aí, **Usa o token do espaço de trabalho**, ou **Sem token. A automação está em pausa aqui.** Prima **Adicionar token** na linha do repo.
-- **Para todos os repos de uma forge:** abra **Definições → Espaço de trabalho → Integrações**, encontre o cartão **Tokens de automação** e prima **Adicionar token** na linha do GitLab ou do Bitbucket. Os repos que o token não consegue ler são indicados depois de guardar e continuam em pausa.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-O token próprio do repo prevalece sobre o do espaço de trabalho. Quando o trabalho em segundo plano já está em pausa, os administradores também veem **Adicionar token** diretamente no aviso de acesso aos repos. **Atualizar token** substitui um token; o botão do lixo remove-o, e qualquer repo que fique sem token entra em pausa. Se a forja recusar mais tarde um token guardado (revogado ou expirado), a linha dele di-lo, e os repos que ele cobria ficam em pausa até o substituir.
+</details>
 
-| Forge         | Token de automação                                                                                                                                                                        | Onde o criar                                                                  |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab**    | Um **token de acesso de projeto** ou **de grupo** com `read_api` e `read_repository`; acrescente `api` e `write_repository` para comentários, merge requests e pushes                    | O projeto ou grupo → Definições → Tokens de acesso                            |
-| **Bitbucket** | Um **token de acesso de repositório**, **de projeto** ou **de workspace** com leitura do repositório, mais escrita em pull requests para comentários e pull requests (escrita no repositório para pushes) | O repositório, projeto ou workspace → Definições → Tokens de acesso           |
+## Crédito de commits e assinatura verificada
 
-No GitLab, o trabalho aparece como o utilizador-bot do token; no Bitbucket, aparece com o nome do token de acesso.
+O trabalho que inicia é commitado como **você** (com o seu e-mail verificado no host de código); as execuções agendadas e as de webhooks são commitadas como o **bot do Control Center** (nunca assinadas).
 
-## Só vê o que a sua própria conta consegue ver
+Abra **Definições → Você → Commits**:
 
-Uma pull request de um repo só lhe chega quando o seu papel no espaço de trabalho permite esse repo **e a sua própria conta nessa forge consegue lê-lo**. Os administradores e o proprietário do espaço de trabalho seguem a mesma regra. Quando alguns repos estão ocultos, a caixa de entrada e a fila de PRs indicam quantos e porquê, sem os nomear:
+- Ative ou desative **Creditar o Control Center como coautor** (os administradores definem o predefinido do espaço de trabalho em **Definições → Espaço de trabalho → Geral**).
+- Clique em **Criar chave de assinatura** em **Commits verificados** e adicione a chave SSH pública como **Signing Key** no GitHub (**Definições → SSH and GPG keys**) ou no GitLab (**Preferências → SSH Keys**, com o tipo de utilização **A assinar**). **Não** a adicione ao Bitbucket, onde as chaves SSH também servem de chaves de início de sessão.
 
-- **Inicie sessão no GitHub para ver pull requests de mais 3 repositórios**: ainda não ligou essa forge aqui. Inicie sessão e eles aparecerão
-- **3 repositórios estão ocultos porque a sua conta do GitHub não os vê**: peça a alguém com acesso na forge
-- **3 repositórios estão ocultos porque não tem acesso a eles neste espaço de trabalho**: peça a um administrador do espaço de trabalho que lhe dê acesso
-- **A verificar o seu acesso a mais 3 repositórios…**: aparece brevemente enquanto o Control Center confirma o que a sua conta consegue ler
+A chave privada fica no servidor; **Eliminar chave** interrompe a assinatura imediatamente.
 
-O código segue a mesma regra. Para abrir os ficheiros, os diffs ou a pesquisa de um repositório, ou um terminal nele, precisa da sua concessão neste espaço de trabalho e a sua própria conta na forja tem de conseguir lê-lo; os administradores do espaço de trabalho também, só o proprietário do servidor é isento. Os espaços de revisão e as execuções de pipeline sobre um pull request que não consegue ver também lhe ficam ocultos. Veja [O código segue a forja](/pt-PT/manual/conceitos/autorizacao/#código-segue-a-forja).
+## Comparação de funcionalidades dos hosts de código
 
-## Espaços de trabalho mistos
+Os três permitem listar e abrir PRs, diffs, comentários em linha ou gerais, revisões, merge e fecho (no GitLab chamam-lhes merge requests).
 
-O Control Center conhece a sua identidade **por forja**, por isso "precisa da minha revisão" e "criado por mim" estão certos para cada repo. Uma forja que esteja em baixo, com limite de pedidos ou não ligada deixa as outras intactas. Um repo que o servidor já não consegue alcançar deixa de aparecer, e o **aviso de acesso aos repositórios** indica-o com a solução: instalar a GitHub App na organização, adicionar o repo aos repositórios da App, retomar uma instalação suspensa, pedir ao membro responsável que inicie sessão de novo, ou adicionar um token de automação para um repo do GitLab ou do Bitbucket.
+| Funcionalidade | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Revisões pendentes (em lote) | Sim | Sim | Não |
+| Pedir alterações | Sim | Sim | Sim |
+| Pedir nova revisão / resolver threads / sincronizar o estado de visto | Sim | Não | Não |
+| Reações / revisores de equipa / PRs em rascunho / etiquetas | Sim | Sim | Não |
+| Estado de CI no PR | Sim | Sim | Sim |
+| Explorar os passos e registos de uma tarefa de CI | Sim | Sim | Não |
+| Repetir CI / resolução de conflitos / stacks de PRs / sondagem de notificações | Sim | Não | Não |
+| Ref da cabeça do PR do lado do servidor | Sim | Sim | Não |
 
-## O que cada forge consegue fazer
-
-Todas as forjas suportam o ciclo principal: listar e abrir pull requests, ler diffs, comentar em linha e ao nível superior, rever, fazer merge e fechar. O GitLab chama a um pull request um **merge request**. Para além disso, as forjas diferem, e o Control Center oculta o que uma forja não consegue fazer:
-
-| Capacidade                        | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Revisões em lote (pendentes)      |   ✓    |   ✓    |     —     |
-| Pedir alterações                  |   ✓    |   ✓    |     ✓     |
-| Voltar a pedir revisão            |   ✓    |   —    |     —     |
-| Resolver conversas de comentários |   ✓    |   —    |     —     |
-| Estado “visto” por ficheiro sincronizado |   ✓    |   —    |     —     |
-| Reações com emoji                 |   ✓    |   ✓    |     —     |
-| Revisores de equipa / grupo       |   ✓    |   ✓    |     —     |
-| Revisores sugeridos               |   ✓    |   —    |     ✓     |
-| Rascunho / pronto para revisão    |   ✓    |   ✓    |     —     |
-| Etiquetas                         |   ✓    |   ✓    |     —     |
-| Resultados de CI numa PR          |   ✓    |   ✓    |     ✓     |
-| Explorar os passos/registos de uma tarefa de CI |   ✓    |   ✓    |     —     |
-| Repetir CI                        |   ✓    |   —    |     —     |
-| Resolver conflitos de merge       |   ✓    |   —    |     —     |
-| Pull requests empilhadas          |   ✓    |   —    |     —     |
-| Modelos de descrição de PR        |   ✓    |   ✓    |     —     |
-| Sondagem de notificações          |   ✓    |   —    |     —     |
-| Perfis de utilizador detalhados   |   ✓    |   ✓    |     —     |
-| Ref de cabeça de PR do lado do servidor |   ✓    |   ✓    |     —     |
-
-Quando falta uma capacidade, a funcionalidade degrada-se de forma honesta:
-
-- **O estado “visto”** continua a funcionar, mas apenas no dispositivo onde o definiu.
-- **As revisões em lote** no Bitbucket são publicadas comentário a comentário, pelo que os revisores os veem chegar individualmente em vez de todos de uma vez.
-- **Sem ref de cabeça de PR** no Bitbucket, fazer checkout de uma pull request obtém o respetivo branch de origem pelo nome, o que falha assim que esse branch é eliminado.
-
-## Resolução de problemas
-
-### O trabalho em segundo plano de um repo do GitLab ou do Bitbucket está em pausa
-
-O repo não tem um token de automação que o consiga ler. Um administrador do espaço de trabalho adiciona um para o repo ou para o espaço de trabalho inteiro; consulte [Adicionar um token de automação](#adicionar-um-token-de-automação). O seu próprio token pessoal não o retira da pausa: o trabalho em segundo plano nunca usa o token de um membro.
-
-### Um token do GitLab ou do Bitbucket é aceite, mas pedidos posteriores falham
-
-Guardar verifica a conta por trás do token, não os seus âmbitos. Verifique na forja os âmbitos e a validade do token. No Bitbucket, introduza o email da sua conta Atlassian juntamente com o token de API.
-
-### Um repo não se regista
-
-O registo exige as três coisas: que o caminho esteja dentro de uma árvore de trabalho git, que tenha um remoto `origin` e que esse remoto aponte para github.com, gitlab.com ou bitbucket.org. O `origin` tem também de ser o repositório que está a associar, e apenas o proprietário do servidor pode associar uma pasta fora do armazenamento deste espaço de trabalho. Consulte [Adicionar repos a um espaço de trabalho](/pt-PT/manual/guias/adicionar-repos/).
-
-### Tenho uma concessão mas o repositório diz que a minha conta não o consegue ler
-
-A sua própria conta na forja não consegue ler esse repositório, por isso o código continua fechado para si, independentemente do que o espaço de trabalho conceda. Inicie sessão na forja em **Hospedagem de código**, acima, ou obtenha acesso ao repositório na forja.
-
-### "Não foi possível confirmar o seu acesso na forja"
-
-A forja não pôde ser contactada para verificar o seu acesso, por isso o Control Center recusou em vez de adivinhar. Tente novamente daqui a pouco.
-
-### Um repositório diz que agora aponta para outro repositório
-
-O repositório por trás desse caminho mudou: foi eliminado e criado de novo, ou movido e substituído. O Control Center não lhe envia nada até um administrador do espaço de trabalho carregar em **Associar novamente** no aviso ou na linha do repositório. Uma simples renomeação ou transferência é seguida automaticamente e nunca mostra isto.
+Clique em qualquer avatar de utilizador ou de equipa do GitHub para abrir o perfil e o histórico de PRs no espaço de trabalho (`/users/<login>`, `/teams/<org>/<team>`). A barra de título também mostra um indicador de estado quando o GitHub, o Claude, a OpenAI ou o Kimi reportam interrupções.
 
 ## Guias relacionados
 
-- [Adicionar repos a um espaço de trabalho](/pt-PT/manual/guias/adicionar-repos/)
-- [Configurar a integração com o GitHub](/pt-PT/manual/guias/integracao-github/)
-- [Rever e fazer merge de uma PR](/pt-PT/manual/guias/rever-e-fazer-merge-de-pr/)
-- [Triar a sua caixa de entrada](/pt-PT/manual/guias/triar-caixa-de-entrada/)
+- [Adicionar repositórios e pesquisar código](/pt-PT/manual/guias/adicionar-repos/)
+- [Rever e fazer merge de pull requests](/pt-PT/manual/guias/rever-e-fazer-merge-de-pr/)
+- [Alojar o Control Center Connect](/pt-PT/manual/guias/executar-servidor-connect/)
+
+## Conceitos relacionados
+
+- [Permissões, funções e SSO](/pt-PT/manual/conceitos/autorizacao/)
+- [Referência do Control Center Connect](/pt-PT/manual/referencia/connect/)

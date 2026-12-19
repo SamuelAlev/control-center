@@ -163,18 +163,12 @@ class _DocumentDetailBodyState extends ConsumerState<DocumentDetailBody> {
           onShowHistory: () => setState(() => _historyOpen = !_historyOpen),
           onToggleAuthorNames: () =>
               ref.read(documentShowAuthorNamesProvider.notifier).toggle(),
-          onDownloadMarkdownOrMarkdraw: isCanvas
-              ? () => _canvas?.exportMarkdraw()
+          onDownloadSource: isCanvas
+              ? () => _canvas?.exportCanvas()
               : () => helper.downloadText(doc, _body),
-          onDownloadPng: isCanvas
-              ? () => _canvas?.exportPng()
-              : null,
-          onDownloadSvg: isCanvas
-              ? () => _canvas?.exportSvg()
-              : null,
-          onDownloadPdf: isCanvas
-              ? () => _canvas?.exportPdf()
-              : null,
+          onDownloadPng: isCanvas ? () => _canvas?.exportPng() : null,
+          onDownloadSvg: isCanvas ? () => _canvas?.exportSvg() : null,
+          onDownloadPdf: isCanvas ? () => _canvas?.exportPdf() : null,
           onDelete: () => helper.deleteDoc(context, doc),
         ),
       ),
@@ -212,13 +206,15 @@ class _DocumentDetailBodyState extends ConsumerState<DocumentDetailBody> {
               ? CanvasLibraryGate(
                   builder: (context, canvasEditor, _) => canvasEditor(
                     key: _canvasKey,
+                    workspaceId: widget.workspaceId,
                     documentId: doc.id,
                     title: doc.title,
                     content: doc.content,
                     currentRevisionId: doc.currentRevisionId,
                     previewRevisionId: doc.previewRevisionId,
                     canEdit: caps.canEdit,
-                    onUploadPreviewBytes: helper.uploadBlob,
+                    onUploadBlob: helper.uploadBlob,
+                    uploads: helper.canvasUploads,
                     onPreviewReady: (blobRef, revId) => actions.updatePreview(
                       documentId: doc.id,
                       blobRef: blobRef,

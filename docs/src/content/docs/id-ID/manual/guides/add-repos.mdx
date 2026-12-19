@@ -1,98 +1,73 @@
 ---
-title: Tambahkan repo ke ruang kerja
-description: Daftarkan checkout Git ke ruang kerja agar agen dapat mengerjakannya.
+title: Tambahkan repositori dan cari kode
+description: Daftarkan repositori Git ke ruang kerja, cari simbol dengan graf kode, dan jalankan refaktor struktural yang aman.
 slug: id-ID/panduan-pengguna/panduan-praktis/tambah-repo
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Menambahkan repositori dari folder server memerlukan pemilik server; menghapus satu repositori memerlukan admin ruang kerja. Repo bersifat **bercakupan ruang kerja**: checkout yang sama yang didaftarkan di dua ruang kerja menjadi dua repositori independen.
+Mendaftarkan repositori membuatnya tersedia untuk space, agen, ulasan PR, dan graf kode. Repositori menjadi milik satu ruang kerja — mendaftarkan folder yang sama di dua ruang kerja akan membuat dua salinan independen.
 
-## Sebelum memulai
+## Tambahkan repositori
 
-Sebuah folder hanya dapat didaftarkan jika ketiga syarat berikut terpenuhi:
+Setiap folder harus berada di mesin server (di dalam `--repo-roots`, yang secara default adalah direktori home pengguna server), harus berupa **Git work tree**, dan memiliki remote **`origin`** yang mengarah ke `github.com`, `gitlab.com`, atau `bitbucket.org`.
 
-1. Folder itu berada di dalam **work tree git**.
-2. Work tree tersebut memiliki **remote `origin`**.
-3. Remote `origin` menunjuk ke **forge yang didukung**: github.com, gitlab.com atau bitbucket.org.
+1. Buka **Pengaturan → Ruang kerja → Repositori** dan klik **Tambah repositori**.
+2. Telusuri folder server (checkout ditandai), centang satu atau beberapa repo, lalu daftarkan sekaligus dalam satu batch.
+3. Seret baris untuk mengatur urutan tampilan yang dipakai di seluruh aplikasi.
 
-Apa pun selain itu ditolak pada saat pendaftaran dengan pesan eksplisit: "Folder is not inside a git work tree.", "No `origin` remote configured for this repository.", atau "The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).". Tidak ada mode yang hanya berjalan secara lokal.
+Pendaftaran otomatis memulai pengindeksan kode. Klik **Indekskan kode** pada baris mana pun kapan saja untuk mengindeks ulang.
 
-Folder juga harus berada di mesin yang menjalankan `cc_server`, di dalam salah satu direktori `--repo-roots` milik server tersebut. Daftar izin itu secara default adalah direktori home pengguna server, dan menelusuri di atas root akan ditolak. Menelusuri folder server hanya ditawarkan kepada [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server), karena daftar itu memperlihatkan berkas milik mesin itu sendiri. Orang lain melihat "Pemilik server menambahkan repositori dari folder server." di tempat tombol **Tambah repositori** seharusnya berada.
+:::note[Siapa yang dapat menautkan dan menghapus repo]
+Menautkan folder di luar penyimpanan ruang kerja memerlukan **pemilik server**. Admin ruang kerja dapat menautkan folder di dalam penyimpanan ruang kerja dan menghapus repo (menghapus indeks, grant, dan token otomatisasi yang tersimpan tanpa menyentuh file di disk). Membaca kode memerlukan grant ruang kerja *dan* akses forge dengan akun Anda sendiri. Lihat [Izin, peran, dan SSO](/id-ID/panduan-pengguna/konsep/otorisasi/).
+:::
 
-Lokasi checkout boleh berada di mana pun, bergantung pada siapa yang menautkannya:
+<details>
+<summary>Folder yang diimpor, penautan ulang, dan kesalahan umum</summary>
 
-- **Di dalam penyimpanan ruang kerja** di server: admin ruang kerja mana pun.
-- **Di mana pun lain di disk server**: hanya [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server), karena hanya merekalah yang boleh mengarahkan server ke berkas mesin itu sendiri. Orang lain melihat "Hanya pemilik server yang dapat menautkan folder di luar penyimpanan ruang kerja ini."
-- **Folder data server**, atau apa pun di dalamnya: tidak pernah.
+- **Folder eksternal yang belum dikonfirmasi:** ruang kerja yang diimpor menampilkan **Konfirmasi** dan **Konfirmasi semua** untuk pemilik server sebelum folder tersebut dibuka atau diindeks.
+- **Repo yang diganti nama atau dipindahkan:** tautan mengikuti ID forge permanen dan diperbarui otomatis. Jika repo dihapus lalu diganti dengan repo lain, lalu lintas berhenti sampai admin mengklik **Tautkan ulang**.
+- **“Tidak ada yang ada di jalur ini”** / **“Folder ini tidak dapat digunakan”**: pindahkan atau pulihkan folder, atau hapus lalu tambahkan kembali.
+- **“Tidak dapat mengonfirmasi akses forge Anda”**: kegagalan forge sementara; coba lagi sebentar lagi.
 
-`origin` checkout harus merupakan repositori yang Anda tautkan. Folder yang `origin`-nya menyebut repositori lain ditolak dengan "Origin folder itu adalah repositori lain."
+</details>
 
-Anda juga harus masuk ke forge repositori tersebut, dan akun Anda sendiri harus dapat melihat repositori itu.
+## Cari kode dengan graf kode
 
-## Daftarkan checkout
+Graf kode mengurai simbol dan edge pemanggilan di **20 bahasa** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, dan Ada), dengan melewati file `.gitignore` dan kode Dart yang dihasilkan. Instal model embedding di **Pengaturan → Server → Pemeliharaan → Pencarian semantik** untuk mencari berdasarkan makna (jika tidak, pencarian hanya berbasis kata kunci).
 
-1. Buka **Pengaturan → Ruang kerja → Repositori**.
-2. Klik **Tambah repositori**. Dialog menelusuri sistem berkas **server**, bukan sistem berkas Anda.
-3. Telusuri di dalam root yang dikonfigurasi server. Folder yang merupakan checkout git akan ditandai.
-4. Centang sebanyak yang Anda inginkan. Pilihan itu tetap tersimpan saat Anda menelusuri, sehingga Anda dapat mengumpulkan checkout dari beberapa folder.
-5. Daftarkan semuanya dalam satu batch.
+Anda menjangkau alat-alat ini dengan meminta agen:
 
-Satu pilihan yang gagal tidak pernah menghilangkan sisa batch; setiap jalur yang ditolak menampilkan galatnya sendiri.
+| Alat | Fungsinya |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Menemukan simbol dengan pencarian `hybrid` (default), `keyword`, atau `semantic` |
+| `code_symbol(workspace_id, repo_id, name)` | Mencari nama simbol yang tepat |
+| `code_callers(workspace_id, symbol_id, limit?)` | Mencantumkan simbol yang memanggil simbol ini |
+| `code_callees(workspace_id, symbol_id, limit?)` | Mencantumkan simbol yang bergantung pada simbol ini |
+| `code_impact(workspace_id, symbol_id, depth?)` | Menampilkan semua yang terdampak jika simbol diubah (`depth` 1–6, default 2) |
 
-Mendaftarkan checkout memulai pengindeksan untuk grafik kode. Tombol **Indekskan kode** di setiap baris menjalankan ulang pengindeks, dengan kemajuan dan kontrol pembatalan selama berjalan. Lihat [Cari kode dengan grafik kode](/id-ID/panduan-pengguna/panduan-praktis/cari-kode/).
+Salinan setiap space diindeks secara terpisah di latar belakang, dan hasil usang dari file yang dihapus disaring secara otomatis.
 
-Seret pegangan sebuah baris untuk mengurutkan ulang daftar; setiap daftar repo di aplikasi mengikuti urutan itu.
+## Refaktor secara struktural (`ast_grep` dan `ast_edit`)
 
-## Folder yang belum dapat digunakan server
+Untuk codemod besar atau migrasi API, agen mencocokkan kode berdasarkan bentuk sintaksis, bukan teks (mengabaikan string dan komentar), di 20 bahasa yang sama:
 
-Repositori yang folder-nya berada di luar penyimpanan ruang kerja dan tidak ditautkan oleh pemilik server, misalnya yang berada di ruang kerja yang diimpor, menampilkan "Folder ini berada di luar penyimpanan ruang kerja. Pastikan server ini boleh menggunakannya." di bawah barisnya. Sampai pemilik server mengklik **Konfirmasi** pada baris itu (atau **Konfirmasi semua** di atas daftar), repositori tetap tercantum tetapi tidak dibuka, disiapkan, atau diindeks. Hal yang sama terjadi ketika tautan simbolik telah memindahkan checkout ke tempat lain. Jika Anda bukan pemiliknya, mintalah kepada mereka.
+1. **Cari dulu:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` mencocokkan satu node AST (nama yang berulang harus cocok dengan kode yang identik).
+   - `$$$NAME` mencocokkan rangkaian sibling (argumen atau statement).
+   - `$_` mencocokkan apa pun secara anonim.
+2. **Siapkan penulisan ulang:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` mengembalikan proposal dengan `edit_id` dan file yang tersentuh, tanpa mengedit disk.
+3. **Terima atau buang:** `resolve(edit_id: "edit_1", action: "accept")` (semua atau tidak sama sekali — jika ada file yang berubah sejak disiapkan, seluruh edit ditolak dan harus dijalankan ulang).
+4. **Verifikasi dengan kompiler:** `lsp(action: "diagnostics", file: "*")` menjalankan pemeriksa proyek (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Perbaiki tautan GitHub
-
-Ikon tautan pada sebuah baris mengedit pemilik GitHub dan nama repositori dari repo tersebut. Anda jarang membutuhkannya: tautan mengikuti id permanen repositori di forge, sehingga perubahan nama atau pengalihan akan diikuti secara otomatis. Mengubah repositori forge mana yang ditunjuk tautan memerlukan admin ruang kerja, diperiksa terhadap forge dengan sign-in admin itu sendiri.
-
-Jika jalurnya kemudian menyebut repositori **yang berbeda** (yang asli dihapus lalu dibuat ulang, atau dipindahkan dan digantikan oleh yang lain), Control Center berhenti mengirim apa pun ke repositori itu: tidak ada token, push, komentar, atau permintaan, termasuk tinjauan dan penggabungan Anda sendiri. Baris dan pull request repositori menampilkan "_repo_ sekarang mengarah ke repositori lain" sampai admin ruang kerja mengklik **Tautkan ulang**.
-
-## Siapa yang dapat membuka kode
-
-Sebuah grant repositori saja tidak membuka berkas repositori. Untuk membuka berkas, diff, pencarian, atau terminal untuknya, anggota memerlukan grant Control Center dan proses masuk forge miliknya harus dapat membaca repositori tersebut. Admin ruang kerja tidak dikecualikan; pemilik server dikecualikan. Lihat [Kode mengikuti forge](/id-ID/panduan-pengguna/konsep/otorisasi/#kode-mengikuti-forge).
-
-Aturan yang sama menentukan siapa yang dapat membuka space yang menggunakan repositori tersebut. Lihat [Space mengikuti repositorinya](/id-ID/panduan-pengguna/konsep/otorisasi/#space-mengikuti-repositorinya). Untuk memberikan repositori kepada anggota, lihat [Undang dan kelola anggota](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/).
-
-## Hapus repo
-
-1. Buka **Pengaturan → Ruang kerja → Repositori**.
-2. Klik ikon tempat sampah pada baris tersebut.
-3. Konfirmasi "Hapus repositori dari ruang kerja?"
-
-Checkout di disk tidak disentuh. Menghapus repositori memerlukan admin ruang kerja. Tindakan itu menghapus indeks kode repositori, setiap pemberian akses anggota atasnya, dan kredensial forge yang tersimpan untuk repositori tersebut, seperti token otomatisasi GitLab atau Bitbucket. Checkout yang sama yang didaftarkan di ruang kerja lain tidak terpengaruh.
-
-## Pemecahan masalah
-
-### Saya punya grant tetapi repositori menyatakan akun saya tidak dapat membacanya
-
-Akun forge Anda sendiri tidak dapat membaca repositori tersebut, sehingga Control Center menyembunyikan kodenya dari Anda meskipun ruang kerja memberikan grant. Masuk ke forge di **Pengaturan → Anda → Profil → Hosting kode** jika Anda belum masuk, atau minta pemilik repositori di forge untuk memberi akses. Repositori terbuka segera setelah akun forge Anda dapat membacanya.
-
-### "Tidak ada apa pun di path ini di server lagi"
-
-Folder itu dipindahkan atau dihapus di mesin server. Kembalikan, atau minta admin ruang kerja menghapus repositori dengan **Hapus** di pemberitahuan lalu menambahkannya lagi dari folder yang sekarang.
-
-### "Folder ini tidak dapat digunakan sebagai repositori"
-
-Folder yang tersimpan adalah folder data server itu sendiri, sesuatu di dalamnya, atau folder penyimpanan ruang kerja itu sendiri. Tidak satu pun dari itu dapat menjadi repositori. Admin ruang kerja menghapusnya dengan **Hapus** di pemberitahuan, lalu menambahkan repositori lagi dari folder checkout yang sebenarnya.
-
-### "Tidak dapat memastikan akses forge Anda"
-
-Control Center tidak dapat menghubungi forge untuk memeriksa bahwa akun Anda dapat membaca repositori, sehingga ia menolak alih-alih menebak. Coba lagi sebentar lagi.
+Gunakan `lsp_rename` untuk mengganti nama simbol yang sadar referensi, `search`/`search_files` untuk string biasa atau nama file, dan `code_impact` untuk radius dampak.
 
 ## Panduan terkait
 
-- [Cari kode dengan graf kode](/id-ID/panduan-pengguna/panduan-praktis/cari-kode/)
-- [Undang dan kelola anggota](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/)
-- [Jalankan agen secara paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
-- [Siapkan integrasi GitHub](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/)
-- [Ruang kerja pertama Anda](/id-ID/panduan-pengguna/tutorial/ruang-kerja-pertama/)
+- [Anggota dan akses ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/)
+- [Jalankan agen secara paralel dan bersama-sama](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
+- [Hubungkan klien dan server MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/)
 
 ## Konsep terkait
 
-- [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/)
+- [Memori dan kecerdasan kode](/id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan/)
+- [Ruang kerja dan multiplayer](/id-ID/panduan-pengguna/konsep/ruang-kerja/)

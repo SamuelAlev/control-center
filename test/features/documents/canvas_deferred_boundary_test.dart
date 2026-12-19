@@ -17,6 +17,8 @@ bool _isCanvasCode(String path) =>
     path.startsWith('$_editorDir/canvas/') ||
     path == '$_editorDir/document_canvas_editor.dart' ||
     path == '$_editorDir/document_canvas_io.dart' ||
+    path == '$_editorDir/document_canvas_media.dart' ||
+    path == '$_editorDir/document_canvas_preview.dart' ||
     path == '$_editorDir/document_canvas_pdf.dart';
 
 /// The two seams allowed to name the Canvas code: the web one defers it, the
@@ -35,7 +37,7 @@ void main() {
   // The web host refuses a file over 25 MiB, and `main.dart.js` crossed that
   // the day the Canvas editor was imported from the document page. The editor
   // is a deferred library on web; one eager import from anywhere else puts it
-  // (markdraw, re_editor) back into the main bundle.
+  // back into the main bundle.
   test('the Canvas editor is reached only through the deferred seam', () {
     final offenders = <String>[];
     final dartFiles = Directory('lib')
@@ -57,11 +59,7 @@ void main() {
                   .normalizePath()
                   .toFilePath()
                   .replaceFirst('${Directory.current.path}/', '');
-        final heavy =
-            _isCanvasCode(target) ||
-            uri.startsWith('package:markdraw/') ||
-            uri.startsWith('package:re_editor/');
-        if (!heavy) {
+        if (!_isCanvasCode(target)) {
           continue;
         }
         final deferred = RegExp(r'\bdeferred\s+as\b').hasMatch(m.group(2)!);
@@ -103,7 +101,11 @@ void main() {
         isLoaded: () => false,
         load: load,
         builder: (context, _, revisionPreview) =>
-            revisionPreview(source: '', semanticLabel: 'Revision 1'),
+            revisionPreview(
+          workspaceId: 'ws',
+          source: '',
+          semanticLabel: 'Revision 1',
+        ),
       ),
     );
 
@@ -112,7 +114,11 @@ void main() {
         testWrap(
           CanvasLibraryGate(
             builder: (context, _, revisionPreview) =>
-                revisionPreview(source: '', semanticLabel: 'Revision 1'),
+                revisionPreview(
+          workspaceId: 'ws',
+          source: '',
+          semanticLabel: 'Revision 1',
+        ),
           ),
         ),
       );

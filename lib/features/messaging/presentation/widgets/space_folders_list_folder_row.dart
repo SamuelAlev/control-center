@@ -147,66 +147,95 @@ class _FolderRowState extends ConsumerState<_FolderRow> {
                   _openContextMenu(details.globalPosition, menuItems),
               child: Stack(
                 children: [
+                  // The row is the disclosure: it says open or closed itself,
+                  // and the caret is its painted half, never a second target.
                   CcSidebarItem(
+                    semanticExpanded: widget.hasSpaces ? widget.expanded : null,
                     icon: widget.expanded
                         ? AppIcons.folderOpen
                         : AppIcons.folder,
-                    // The folder's own mark in its hue; a folder with no hue
-                    // takes the row's ink, so it follows hover like any row.
-                    iconBuilder: (ink, size) => SpaceFolderGlyph(
-                      icon: folder.icon,
-                      color: folder.color,
-                      open: widget.expanded,
-                      size: size,
-                      neutralInk: ink,
-                    ),
+                    // The folder's own mark in its hue; a folder with no
+                    // hue takes the row's ink, so it follows hover like any
+                    // row.
+                    // A pinned folder says so in front of its name.
+                    iconBuilder: (ink, size) {
+                      final glyph = SpaceFolderGlyph(
+                        icon: folder.icon,
+                        color: folder.color,
+                        open: widget.expanded,
+                        size: size,
+                        neutralInk: ink,
+                      );
+                      if (!widget.pinned) {
+                        return glyph;
+                      }
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          glyph,
+                          const SizedBox(width: AppSpacing.xs + AppSpacing.xxs),
+                          _FolderMark(
+                            icon: AppIcons.pin,
+                            label: l10n.spaceFolderPinnedTooltip,
+                            endGap: 0,
+                          ),
+                        ],
+                      );
+                    },
                     label: folder.name,
                     // As tall as the space cards it holds.
                     extent: kCcSidebarItemExtent + 2 * kSpaceSidebarCardInset,
                     onPressed: widget.onToggle,
-                    badge: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: kSpaceSidebarOverflowSlot,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (widget.pinned)
-                            _FolderMark(
-                              icon: AppIcons.pin,
-                              label: l10n.spaceFolderPinnedTooltip,
-                            ),
-                          if (view.shared)
-                            _FolderMark(
-                              icon: AppIcons.users,
-                              label: l10n.spaceFolderSharedTooltip,
-                            ),
-                          if (widget.hasSpaces)
-                            AnimatedRotation(
-                              duration: CcMotion.resolveToggle(
-                                context,
-                                CcMotion.fast,
+                    badge: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Room for the overflow trigger stacked above, so
+                        // it never covers the shared mark or the caret, which
+                        // come after it.
+                        const SizedBox(width: kSpaceSidebarOverflowSlot),
+                        if (view.shared)
+                          _FolderMark(
+                            icon: AppIcons.users,
+                            label: l10n.spaceFolderSharedTooltip,
+                          ),
+                        // The caret takes the row's end column, the axis of
+                        // a space row's overflow trigger. An empty folder has
+                        // none, and its trigger takes that column instead.
+                        if (widget.hasSpaces)
+                          SizedBox(
+                            width: kSpaceSidebarTrailingControl,
+                            child: Center(
+                              child: AnimatedRotation(
+                                duration: CcMotion.resolveToggle(
+                                  context,
+                                  CcMotion.fast,
+                                ),
+                                turns: widget.expanded
+                                    ? 0
+                                    : Directionality.of(context) ==
+                                          TextDirection.rtl
+                                    ? 0.25
+                                    : -0.25,
+                                child: Icon(
+                                  AppIcons.chevronDown,
+                                  size: 14,
+                                  color: t.textSecondary,
+                                ),
                               ),
-                              turns: widget.expanded
-                                  ? 0
-                                  : Directionality.of(context) ==
-                                        TextDirection.rtl
-                                  ? 0.25
-                                  : -0.25,
-                              child: Icon(
-                                AppIcons.chevronDown,
-                                size: 14,
-                                color: t.textSecondary,
-                              ),
                             ),
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
                   ),
                   PositionedDirectional(
                     top: 0,
                     bottom: 0,
-                    end: kSpaceSidebarPad,
+                    // Before the shared mark and the caret, whichever the row
+                    // has.
+                    end:
+                        kSpaceSidebarPad +
+                        (widget.hasSpaces ? kSpaceSidebarTrailingControl : 0) +
+                        (view.shared ? _kFolderMarkSlot : 0),
                     child: Center(
                       // The row reveals this action, but only the trigger's
                       // own pointer hover should paint its active wash.

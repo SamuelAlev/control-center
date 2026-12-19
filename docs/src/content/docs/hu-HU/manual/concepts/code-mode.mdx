@@ -1,106 +1,43 @@
 ---
-title: Kódmód
-description: Hogyan ír az ügynök rövid szkriptet, amely a saját eszközeit hívja a sorban egymás utáni hívások helyett, amikor egy futtatás erre képes, hogyan jelenik meg a szkript a beszélgetésben, valamint hogyan van korlátok közé szorítva és rögzítve.
+title: Eszközkontextus és kódmód
+description: Miért lát az ügynök előre egy kis közvetlen eszközkészletet, hogyan marad meleg a promptgyorsítótár, és hogyan hívják a kódmód-szkriptek biztonságosan az eszközöket egy zárolt folyamatban.
 slug: hu-HU/kezikonyv/fogalmak/kodmod
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-Az ügynök általában egyesével hívja az eszközeit. Minden hívás egy modellkör: az ügynök kéri a hívást, az eredmény visszakerül a kontextusába, és az ügynök elolvassa, mielőtt kéri a következőt. Olyan munkánál, amely többnyire mechanikus, például húsz fájl elolvasásánál, hogy megtalálja a három lényegeset, vagy minden nyitott jegy ellenőrzésénél egy címke miatt, ezeknek a köröknek és a kontextusnak a nagy része olyan eredményekre megy el, amelyeket az ügynök eldob.
+Minden ~200 Control Center-eszköz elküldése minden körben pazarolja a tokeneket, és rontja a modell pontosságát (a kiválasztás pontossága ~30–50 eszköz felett csökken az átfedő leírások miatt). A Control Center mindkettőt megoldja: **kis közvetlen eszközkészlettel**, **promptgyorsítótár-barát betöltéssel** és **kódmóddal (`repl`)**.
 
-A kódmód egyetlen eszköz: a `repl`. Ezzel az ügynök rövid JavaScript-szkriptet ír, amely meghívja a többi eszközét, ciklust futtat, szűri és összesíti az eredményeket, és csak azt adja vissza, amire szükség van. Egyetlen `repl`-hívás tucatnyi eszközkör munkáját elvégezheti, és a kontextusba csak a szkript válasza kerül.
+## Közvetlen, csak szkriptből hívható és halasztott eszközök
 
-Ha a szerver tud szkripteket futtatni, minden futtatásnak van `repl` eszköze. Nincs mit bekapcsolni: lásd [Mikor van egy futtatásnak `repl`-je](#mikor-van-egy-futtatásnak-repl-je).
+1. **Közvetlen készlet (~15 eszköz):** a fő fájl- és shell-eszközök (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), az `ask_user`, a `task`, a `todo_write`, a `search_memory`, a `send_message`, valamint a mód döntési igéi — mindig teljes egészükben küldve.
+2. **Csak szkriptből hívható eszközök (ha a `repl` elérhető):** a JavaScript-szkriptekben a `tools.<name>(args)` hívással érhetők el. Sémáik soha nem jutnak el a modell promptjába, így kevesebb tokent használnak, és a köztes eredmények nem kerülnek a kontextusba.
+3. **Halasztott eszközök (első használatkor töltődnek be):** azok az eszközök, amelyeket a szkriptek nem hívhatnak (jóváhagyások, delegálás, képességek, szabályzat, `eval`, `compact`), csak névvel jelennek meg, és igény szerint a `search_tools` (beépített harness) vagy az első közvetlen hívás tölti be őket. A `--tool-deferral=off` kapcsolóval kikapcsol a halasztás, de a csak szkriptből hívható eszközök továbbra is csak szkriptből hívhatók.
 
-## Mit tud egy szkript
+A külső MCP-kliensek mindig a teljes `tools/list` listát látják (csak a Control Center által indított ügynöki futtatások kapják meg a megcsonkított `repl` felületet).
 
-A szkript sima JavaScript, egy async függvény törzseként íródik, így az `await` és a `return` a legfelső szinten is működik. Minden `repl`-hívás új, üres értelmezőt indít.
+## Promptgyorsítótár
 
-- **Eszközök hívása.** `await tools.read({ path: "README.md" })` meghív egy eszközt, és az eredményével teljesül, vagy hibával utasítódik el, ha a hívás meghiúsul vagy tiltott. A független hívások a `Promise.allSettled` segítségével futhatnak egyszerre.
-- **Eszközök keresése.** A `searchTools(query)` és a `describeTool(name)` bármely olyan eszközt megkeres, amelyet a szkript hívhat, a csatlakoztatott MCP-szerverek eszközeit is beleértve.
-- **Eredmények visszaadása.** Csak az jut vissza az ügynökhöz, amit a szkript visszaad vagy kiír.
-- **Értékek megőrzése.** A `store(key, value)` és a `load(key)` kis JSON-értékeket őriznek meg ugyanazon beszélgetés és ügynök szkriptjei között. A szkript a beszélgetés előzményein és a korábbi eszközkimeneteken is végiglapozhat.
-- **Kérdés a személynek.** Az `await tools.ask_user({ question, options })` kérdést tesz fel, és megvárja a választ.
+A szolgáltatói promptgyorsítótárak pontos bájt-előtagokat egyeztetnek (az olvasások a friss tokenek ~10%-ába kerülnek, és Anthropicnál megkímélik a sebességkorlátokat). A találati arány magas tartásához a harness **csak hozzáfűz**: az új üzenetek a végére, az újonnan betöltött eszközsémák pedig a gyorsítótárazott eszközblokk *után* kerülnek. Az eszközök és a rendszerprompt egy órán át gyorsítótárazódnak; az azonos alakú al-ügynökök indítása szétszóródik, hogy a testvérek az első gyermek gyorsítótár-bejegyzését olvassák, ne építsék újra.
 
-A szkriptnek nincs fájlrendszer-, hálózati, folyamat-, modul- vagy környezeti hozzáférése: nincs `fetch`, `require`, `import` vagy `process`. Az egyetlen kiút egy eszközhívás, és minden eszközhívás ugyanazokon az ellenőrzéseken megy át, mint az ügynök által közvetlenül kezdeményezett hívás. A szkript által már elindított eszközhívások nem vonódnak vissza, ha a szkript utána meghiúsul.
+## Kódmód (`repl`)
 
-A szkript teljes képességlistája a [`repl` referenciában](/hu-HU/kezikonyv/referencia/ugynokeszkozok/#repl--szkript-futtatása-amely-hívja-az-eszközeit) található.
+Ha a szerver szkriptfuttatója átmegy az indítási zárolási ellenőrzésen, minden futtatás kap **`repl`**-t: egy sima JavaScript aszinkron szkriptet (`await` és felső szintű `return`), amely ciklusokat futtat, szűr, párhuzamos `Promise.allSettled` eszközhívásokat indít, kis JSON-értékeket tárol (`store`/`load`), eszközöket keres (`searchTools`/`describeTool`), és csak azt adja vissza, amire az ügynöknek szüksége van.
 
-## Mely eszközöket hívja az ügynök közvetlenül
+- **Azonos ellenőrzések, nulla kikerülés:** a szkriptekben nincs `fetch`, `fs`, `require`, `import` vagy `process`. Minden beágyazott `tools.<name>()` hívás pontosan ugyanazon a módszűrőn, korláton és jóváhagyási kérdésen megy át, mint egy közvetlen hívás (a kártyákon az **Az ügynök által futtatott szkriptből** és a **Szkript megjelenítése** látszik).
+- **Túlterhelés-védelmi korlátok:** szkriptenként legfeljebb **10** jóváhagyás és **10** kérdés. Egy hívás elutasítása elutasítja a szkript összes hátralévő kapuzott hívását.
+- **Eszközvesztés nélkül hiba esetén:** ha a szerver infrastrukturális okból nem tud szkripteket indítani, a futtatás a hátralévő élettartamára első használatkor tölti be az eszközöket (a jogosultságok bővítése nélkül).
+- **Teljes auditnyilvántartás:** minden szkript indítás előtt naplózódik, és a **Megfigyelhetőség → Kódfuttatások** alatt jelenik meg (forrás, kimenet, CPU/memória, és minden beágyazott hívás redaktált argumentumokkal).
 
-Az ügynök név szerint hív egy kis közvetlen készletet (fájl- és shell-eszközök, kérdések, al-ügynökök, a teendőlista, memóriakeresés, üzenetek és a módjához tartozó saját műveletek), valamint a `repl`-t. Minden más eszközt kétféleképpen érhet el:
+## Hogyan vannak elszigetelve a szkriptek (`cc_codemode`)
 
-- **Csak szkriptből**, ha egy szkript hívhatja. A leírása soha nem jut el a modellhez, így a promptban nem kerül költségbe. Ha mégis közvetlenül hívják, megmondja, hogyan kell szkriptből hívni.
-- **Első használatkor töltődik be**, ha egy szkript nem hívhatja: azok az eszközök, amelyek más ügynök-futtatásokat indítanak vagy küldenek nekik üzenetet, jóváhagyásokról döntenek, házirendet vagy készségeket módosítanak, törölnek vagy automatizálnak részeket a Control Centerből, saját állapotot tartanak fenn (`eval`), vagy átírják a beszélgetést (`checkpoint`, `rewind`, `compact`). Az ügynök látja a nevét, a hívás pedig betölti.
+A szkriptek soha nem futnak a `cc_server` belsejében. Mindegyik külön `cc_codemode` QuickJS-NG folyamatban fut, amely *még mielőtt beolvasná a szkriptet*, zárolja magát: seccomp és erőforráskorlátok Linuxon, alapértelmezetten tiltó Seatbelt-profil macOS-en, vagy AppContainer és job object Windowson. Nulla környezeti változója, nulla hitelesítő adata és nulla fájlrendszer- és hálózati hozzáférése van — egyetlen csatornája visszavezet a szerverhez.
 
-Az [eszközkontextus és promptgyorsítótárazás](/hu-HU/kezikonyv/fogalmak/eszkozkontextus/) azt magyarázza, miért kicsi a közvetlen készlet, és miért ugyanaz `repl`-lel és anélkül. A pontos listák a [MCP-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/#közvetlen-csak-szkriptből-hívható-vagy-első-használatkor-betöltött) és a [beépített ügynökeszközök](/hu-HU/kezikonyv/referencia/ugynokeszkozok/#összes-eszköz) referenciáiban találhatók.
+## Kapcsolódó útmutatók
 
-A kódmód soha nem ad hozzá olyan eszközt, amelyet a beszélgetés módja nem engedélyez. A mód eszközszűrőjét alkalmazzuk először, és a szkript csak a maradékot hívhatja.
+- [Modellszolgáltatók és adapterek](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/#eszközkontextus-és-promptgyorsítótárazás-hangolása)
+- [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
 
-## Mikor van egy futtatásnak `repl`-je
+## Kapcsolódó fogalmak
 
-A futtatásnak akkor van `repl`-je, ha a szerver szkriptfuttatója átment a zárolási ellenőrzésen ([hogyan vannak a szkriptek korlátozva](#hogyan-vannak-elszigetelve-a-szkriptek)). Ezt semmilyen beállítás nem változtatja meg. A futtatásnak akkor sincs `repl`-je, ha a futtató nem tudja a szerver gépén lezárni magát, nyilvános demón, ha a futtatás nem tartozik munkaterülethez, vagy ha a munkaterület korlátait vagy a futtatás naplóját nem lehet olvasni vagy írni. Egy ilyen futtatás minden eszközét közvetlenül hívja.
-
-A kódmód a beépített ügynök futtatásaival működik, valamint azokkal az ügynökökkel, amelyek a Control Center eszközeit a Control Center MCP-végpontján keresztül érik el, például a Claude Code. A végponton csak az a futtatás kap `repl`-t, amelyet a Control Center indított; minden más kliens a `repl` kivételével minden eszközt megkap.
-
-A **Beállítások → Munkaterület → Kódmód** oldal a **Nem elérhető** állapotot mutatja a szerver okával, ha a szerver nem tud szkripteket futtatni, a **Kódfuttatások megtekintése** pedig megnyitja a lefutott szkripteket.
-
-### Amikor a szkriptek nem futtathatók
-
-Egy futtatás soha nem veszít el egy eszközt azért, mert a szerver nem tudja futtatni a szkriptjeit. Ha a szerver olyan okból utasít vissza egy szkriptet, amelyet a többi szkript sem kerülhetett volna meg (a szkriptek nem érhetők el, a futtatóban nem szabadul fel időben hely, a felvételt nem lehet írni, vagy a futtató nem tud elindulni, illetve lezárni magát), a futtatás hátralévő élettartama alatt nem használ szkripteket:
-
-- a beépített ügynök futtatása megtartja a `repl`-t, és minden eszköz, amelyet eddig csak szkriptből értek el, első használatkor töltődik be;
-- az MCP-végponton lévő futtatás minden eszközt tartalmazó eszközlistát kap `repl` nélkül, a kliense pedig értesítést kap, hogy a lista megváltozott.
-
-Ezek az eszközök ugyanazt a módszűrést, korlátokat és jóváhagyásokat kapják, mint korábban. Egy szkript, amely a saját hibájából hiúsul meg (hibát dob, eléri egy korlát értékét, vagy egy hívását megtagadják), semmit nem változtat.
-
-Ha a futtató a szkripteken kívüli okból nem tud elindulni, a szerver legfeljebb percenként egyszer megismétli a zárolási ellenőrzést, és az eredmény alapján leállítja vagy újra engedélyezi a szkriptek futtatását. Csak az a ellenőrzés kíván újraindítást, amely a szerver indulásakor hibázott.
-
-## Korlátok
-
-Minden szkript korlátok között fut: az idő, a processzoridő, a memória, az eszközhívások, az egyidejű hívások és az ügynök által olvasott kimenet mennyisége korlátozott. Egy munkaterület-adminisztrátor a **Beállítások → Munkaterület → Kódmód** oldalon módosíthatja ezeket (**Korlátok módosítása**); az ügynök egy szkriptre csak kevesebbet kérhet, többet soha. Az az idő, amelyet a szkript emberi döntésre vár, nem számít bele. A szerver tulajdonosa korlátozza, hány szkript fut egyszerre és mennyi memóriát használhat egy, és egyetlen munkaterület vagy egyetlen futtatás az al-ügynökeivel együtt sem foglalhatja el az összes helyet. Az alapértékek és tartományok a [`repl` referenciában](/hu-HU/kezikonyv/referencia/ugynokeszkozok/#korlátok) találhatók.
-
-## Jóváhagyások és kérdések
-
-Egy szkriptből érkező eszközhívást pontosan úgy ellenőriznek, mint egy közvetlen hívást: a mód eszközszűrőjét, a [műveleti korlátokat](/hu-HU/kezikonyv/fogalmak/korlatok/), a jóváhagyási kérdést és az eszköz saját ellenőrzéseit. Egy szkript sem tehet olyat, amit az ügynök nem tehetne meg, ha maga hívná meg az eszközt.
-
-Ha egy szkript hívásához jóváhagyás kell, a jóváhagyási kártya ezt írja: **Az ügynök által futtatott szkriptből**, a **Szkript megjelenítése** pedig megnyitja a szkriptet a beszélgetésben. Hogy egy szkript ne árasszon el kártyákkal:
-
-- egy szkript legfeljebb 10-szer kérhet jóváhagyást, és legfeljebb 10 kérdést tehet fel;
-- ha egy hívását elutasítja, a szkript későbbi, jóváhagyást igénylő hívásait kérdezés nélkül elutasítják.
-
-A beépített ügynök futtatásainál a szkript által futtatott parancsok, például egy push miatti jóváhagyási kérdések ugyanahhoz a korláthoz számítanak, és elutasítás után ugyanígy megállnak.
-
-A beépített ügynök futtatásaiban egy külső MCP-szerver eszközének jóváhagyása nincs megjegyezve: minden hívás újra kérdez, hacsak a tér autonómiája nincs **Szabad cselekvés** értékre állítva.
-
-Ha a szkript azelőtt fejeződik be, hogy válaszol, a kártya visszavonásra kerül, és az ezután adott válasz nem hagy jóvá semmit.
-
-## A beszélgetésben
-
-Egy `repl`-hívás a beszélgetésben egy sorként jelenik meg, amelyet a szkript leírása címkéz. Kibontva megmutatja a szkriptet, a kimenetét, valamint a szkript által indított eszközhívásokat az **Eszközhívások** alatt.
-
-A hívások úgy rendeződnek, ahogyan a szkript íródott: egy **Ciklus**, egy **Minden elemre** visszahívás, a **Párhuzamosan** futó hívások, egy elágazás minden ága és minden **Függvény** egy csoportot alkot, azzal, hogy eddig hogyan végződtek a hívásai. A szkript által még el nem ért hívás **Várólistán** állapotú, az általa kihagyott hívás pedig **Kihagyva**. A hosszú csoportok közepét összecsukja, de minden futó, hibás vagy megtagadott hívást láthatóan hagy. Az a hívás, amelyet az alkalmazás nem tud a szkriptben elhelyezni, például egy `then` visszahívásban indított hívás, a **A szkriptbe nem illeszthető hívások** alatt jelenik meg. Miután a szkript véget ért, a **Felvétel megnyitása** megnyitja a teljes felvételt.
-
-## A felvétel
-
-Minden futó szkript felvételt kap a munkaterületében, mielőtt elindul, a felvételt pedig a végén lezárják. A **Megfigyelhetőség → Kódfuttatások** oldal listázza őket, a legújabbak elöl, és kimenetel szerint szűrhetők. Egy felvétel a következőket mutatja:
-
-- a szkriptet, a kimenetét és a konzolját;
-- mikor indult, mennyi ideig tartott, mennyi processzoridőt és csúcs memóriát használt, és hogy a beépített ügynökön vagy egy külső ügynökön futott;
-- hogyan ért véget, egyszerű szavakkal;
-- minden eszközhívás sorrendben, a kimenetelével, azzal együtt, hogy engedélyezett volt-e, egy személy hagyta-e jóvá vagy tiltotta-e meg, mennyi ideig tartott, míg egy személy döntött, az argumentumai (a titkok eltávolítva), és az eredménye mérete. Maga az eredmény nem marad meg.
-
-Ha a szerver leáll, amíg egy szkript fut, a felvételt a szerver újraindulásakor lezárják, és ezt jelzik. A felvételek a futtatásukhoz tartoznak: a futtatás vagy a tér törlése a felvételeket is törli. A tagok azoknak a tereknek a felvételeit látják, amelyeket megnyithatnak.
-
-## Hogyan vannak elszigetelve a szkriptek
-
-A szkriptek soha nem a szerveren belül futnak. Mindegyik a saját folyamatában fut: egy kis program a szerverrel együtt, a `cc_codemode`, amely a JavaScriptet a QuickJS-NG motorban futtatja. Mielőtt beolvassa a szkriptet, a program az operációs rendszer saját vezérlőivel zárolja magát: Linuxon rendszerhívás-szűrővel és erőforráskorlátokkal, macOS-en alapértelmezetten tiltó sandbox-profillal, Windowson AppContainerrel és job objecttel. Ezután nem nyithat meg fájlokat, nem használhatja a hálózatot, nem indíthat folyamatokat, és nem láthat más programokat. Környezeti változók nélkül indul, és nem tart fenn hitelesítő adatokat; egyetlen csatornája a szerver, amely a hívásaira válaszol.
-
-A szerver indításkor ellenőrzi a zárolást. Ha a zárolás az adott gépen nem érvényesül, például egy olyan konténerben, amelynek biztonsági profilja megtagad valamelyik lépést, a szerver ott nem futtat szkripteket. A szkript soha nem fut kevesebb korlátozással. A Windows-os zárolást még nem futtatták Windowson.
-
-Azt, hogy a zárolás mit fed le és mit nem, lásd a [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/#szkriptek-kódmódban) oldalon.
-
-## Lásd még
-
-- [Eszközkontextus és promptgyorsítótár](/hu-HU/kezikonyv/fogalmak/eszkozkontextus/): miért kicsi a közvetlen készlet, és miért ugyanaz, akár van `repl`, akár nincs.
-- [Beépített ügynökeszközök](/hu-HU/kezikonyv/referencia/ugynokeszkozok/#repl--szkript-futtatása-amely-hívja-az-eszközeit): a `repl` eszköz bemenete, az, amivel egy szkript rendelkezik, és a korlátai.
-- [`cc_server` CLI](/hu-HU/kezikonyv/referencia/cc-server-cli/#kódmód): a szerver tulajdonosa által beállított korlátok.
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
+- [MCP- és beépített ügynöki eszközök referenciája](/hu-HU/kezikonyv/referencia/mcp-eszkozok/)

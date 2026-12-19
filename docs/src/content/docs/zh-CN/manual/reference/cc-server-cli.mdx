@@ -1,244 +1,78 @@
 ---
-title: cc_server CLI
-description: 无界面服务器的每一个标志、环境变量、子命令和数据目录路径。
+title: cc_server CLI 与备份
+description: CLI 标志、环境变量、子命令、退出码、数据目录布局、备份快照格式、校验和传输路由。
 slug: zh-CN/手册/参考/cc-server-cli
-sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
+sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
 ---
 
-每个进程标志都可以通过命令行标志或环境变量设置；优先级依次为标志、环境变量、`.env` 文件，然后是默认值。提供商凭据是例外——参见[提供商应用与 Connect](#提供商应用与-connect)。
+优先级依次为 CLI 标志、环境变量、`.env`、默认值。**未知标志会被静默忽略**（无效的 `--code-mode-*` 值除外，它们会以退出码 `78` 退出）。
 
-:::caution[未知标志会被静默忽略]
-参数解析器是手写的，会跳过任何它不认识的内容，因此写错标志（`--tls-key-file`、`--bindany`）不会报错——服务器只是按默认值启动。当某个标志看起来没有生效时，请检查启动日志。值不被接受的[代码模式标志](#代码模式)则不同：服务器会拒绝启动。
-:::
+## CLI 标志
 
-## 核心
-
-| 标志                     | 环境变量                        | 默认值                                | 含义                                                                                                          |
-| --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `--data-dir`    | `CC_SERVER_DATA_DIR`   | 操作系统的按用户应用数据目录（见下文）    | 数据库、密钥、模型和缓存的媒体                                                             |
+| 标志 | 环境变量 | 默认值 | 含义 |
+| --- | --- | --- | --- |
+| `--data-dir` | `CC_SERVER_DATA_DIR` | 操作系统的应用数据目录 | 数据库、密钥、模型、媒体 |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                    | TCP 端口（`0` = 临时端口）                                                                 |
-| `--bind`        | `CC_SERVER_BIND`       | `loopback`                                | `loopback`，或 `any`/`all`/`0.0.0.0` 表示所有网络接口（需要 TLS 或 `--insecure`）          |
-| `--repo-roots`  | `CC_SERVER_REPO_ROOTS` | 服务器用户的主目录                        | 客户端注册仓库时可以浏览的基准目录，以逗号分隔。超出根目录的浏览会被拒绝                   |
-| `--log-level`   | `CC_SERVER_LOG_LEVEL`  | `warning`                                 | `debug`、`info`、`warning` 或 `error`。启动/就绪的日志行始终会打印                          |
-| `--server-name` | `CC_SERVER_NAME`       | 本机主机名                                | 在选择器、发现和配对界面中显示的名称                                                       |
+| `--bind` | `CC_SERVER_BIND` | `loopback` | `loopback` 或 `any`/`all`/`0.0.0.0`（需要 TLS 或 `--insecure`） |
+| `--repo-roots` | `CC_SERVER_REPO_ROOTS` | 服务器主目录 | 以逗号分隔的可浏览仓库根目录 |
+| `--log-level` | `CC_SERVER_LOG_LEVEL` | `warning` | `debug`、`info`、`warning`、`error` |
+| `--server-name` | `CC_SERVER_NAME` | 主机名 | 选择器和发现中显示的名称 |
+| `--tls-cert` / `--tls-key` | `CC_SERVER_TLS_CERT` / `_KEY` | 未设置 | 用于进程内 `wss://` 的 PEM 证书和私钥 |
+| `--insecure` | `CC_SERVER_INSECURE` | 关闭 | 非环回的明文连接（仅限 TLS 代理之后） |
+| `--public-url` | `CC_SERVER_PUBLIC_URL` | 自动推导 | 对外公布的 RPC URL（在代理/NAT/隧道之后设置） |
+| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev` | 允许访问 `/rpc` 的浏览器源 |
+| `--web-client-url` | `CC_SERVER_WEB_CLIENT_URL` | 未设置 | 用于 SSO 重定向的托管 Web 客户端源 |
+| `--signaling-url` | `CC_SERVER_SIGNALING_URL` | `wss://signaling.usectrl.dev` | 已配对手机的中继代理 |
+| `--mdns` | `CC_SERVER_MDNS` | `auto` | 局域网发现（`auto`、`on`、`off`） |
+| `--tunnel`（`-binary`、`-sha256`、`-args`） | `CC_SERVER_TUNNEL*` | `off` | `off`、`cloudflared`、`ngrok`、`tailscale` |
+| `--sandbox` | `CC_SERVER_SANDBOX` | `on` | `on`（原生或仅所有者）\| `off`（对所有人不加限制） |
+| `--code-index` / `-defer` | `CC_SERVER_CODE_INDEX*` | `on` / `15` | 后台索引和启动延迟（0–300 秒） |
+| `--tool-deferral` | `CC_SERVER_TOOL_DEFERRAL` | `on` | 延后加载非直接的内置运行框架工具架构 |
+| `--credential-gate` | `CC_SERVER_CREDENTIAL_GATE` | `900` | 等待凭据修复的秒数（0–3600） |
+| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2×cores)` | 并发 `repl` 脚本数（1–64；无效值以退出码 `78` 退出） |
+| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | 脚本堆的最大 MiB 数（16–1024） |
 
-## 可达性与 TLS
+## 提供方与运行时环境变量
 
-| 标志                     | 环境变量                        | 默认值                                | 含义                                                                                                          |
-| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--tls-cert`        | `CC_SERVER_TLS_CERT`        | 未设置                        | PEM 证书链。与私钥一起设置时，在进程内提供 `wss://`                                                                                                      |
-| `--tls-key`         | `CC_SERVER_TLS_KEY`         | 未设置                        | 与证书匹配的 PEM 私钥                                                                                                                                    |
-| `--insecure`        | `CC_SERVER_INSECURE`        | 关闭                          | 允许非环回的明文绑定。仅限在可信网络上、位于终止 TLS 的代理之后使用；配置了 TLS 时会被忽略                                                              |
-| `--public-url`      | `CC_SERVER_PUBLIC_URL`      | 根据绑定推导                  | 本服务器向已配对客户端公布的 RPC URL。**在代理、NAT 或隧道之后请显式设置它**——默认值只是对本地绑定的一个猜测                                            |
-| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev`     | 允许跨源访问 `/rpc` 的浏览器源，以逗号分隔。环回和原生客户端始终允许                                                                                     |
-| `--web-client-url`  | `CC_SERVER_WEB_CLIENT_URL`  | 未设置                        | 托管式 Web 客户端的源，单点登录回调会跳转回该地址                                                                                                        |
-| `--signaling-url`   | `CC_SERVER_SIGNALING_URL`   | `wss://signaling.usectrl.dev` | 本服务器加入的中继代理，以便手机在没有直达路径时也能访问到它                                                                                             |
-| `--mdns`            | `CC_SERVER_MDNS`            | `auto`                        | 局域网公布：`auto`（仅在绑定到环回之外的地址时）、`on`、`off`。发现只公布服务器的存在——加入仍需要配对                                                   |
-| `--tunnel`          | `CC_SERVER_TUNNEL`          | `off`                         | 受管的隧道提供商：`off`、`cloudflared`、`ngrok`、`tailscale`。对外暴露需要主动开启                                                                       |
-| `--tunnel-binary`   | `CC_SERVER_TUNNEL_BINARY`   | 从 `PATH` 解析                | 显式指定隧道二进制文件的路径                                                                                                                             |
-| `--tunnel-sha256`   | `CC_SERVER_TUNNEL_SHA256`   | 未设置                        | 该二进制文件的预期 SHA-256，每次启动前都会校验                                                                                                           |
-| `--tunnel-args`     | `CC_SERVER_TUNNEL_ARGS`     | 空                            | 隧道调用所需的额外参数，以逗号分隔                                                                                                                       |
+标记为 **仅限 `.env`** 的密钥如果在进程环境中导出，会导致退出码 `78`（在 Docker 中，请挂载到 `/app/bin/.env`）：
 
-## 索引与运行时
+- **自有提供方应用（`.env` / 设置）：** `GITHUB_APP_ID`、`GITHUB_APP_PRIVATE_KEY` *（仅限 `.env`，单行，使用 `\n`）*、`GITHUB_CLIENT_ID`、`GITHUB_CLIENT_SECRET` *（仅限 `.env`）*、`GOOGLE_OAUTH_CLIENT_ID`、`GOOGLE_OAUTH_CLIENT_SECRET` *（仅限 `.env`）*、`LINEAR_CLIENT_ID`、`LINEAR_API_KEY` *（仅限 `.env`）*、`KLIPY_APP_KEY`、`CC_CONNECT_URL`（`hosted`\|`off`\|URL）、`CC_SERVER_CONNECT_HOST=on`。*（环境变量中导出的任何 `SLACK_*SECRET*` 同样会导致退出码 `78`。）*
+- **其他环境变量：** `CC_SERVER_MANAGED_POLICY`（JSON 上限）、`JIRA_BASE_URL`/`JIRA_EMAIL`/`JIRA_API_TOKEN`、`CLICKUP_API_TOKEN`、`DO_NOT_TRACK`、`CC_ANALYTICS_DEBUG=1`、`DART_VM_OPTIONS=--new_gen_semi_max_size=8`、`CC_EXIT_WITH_PARENT=1`、`CC_NATIVE_LIB_DIR`、`CC_MEDIA_TOOLS_DIR`、`CC_CODEMODE_RUNNER`。
 
-| 标志                     | 环境变量                        | 默认值                                | 含义                                                                                                          |
-| ------------------------ | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `--sandbox`              | `CC_SERVER_SANDBOX`             | `on`                                  | `on` 会用操作系统原生沙盒包裹智能体运行，在没有沙盒的主机上只启动服务器所有者的运行。`off` 会在本主机上不受限地运行每位成员的智能体。见下文 |
-| `--code-index`           | `CC_SERVER_CODE_INDEX`          | `on`                                  | 后台代码图索引的现场关停开关。设为 `off` 无需重新构建即可干净启动                                             |
-| `--code-index-defer`     | `CC_SERVER_CODE_INDEX_DEFER`    | `15`                                  | 就绪横幅出现后推迟首次索引扫描的秒数（限制在 0–300）                                                          |
-| `--tool-deferral`        | `CC_SERVER_TOOL_DEFERRAL`       | `on`                                  | 运行框架发出的请求是否只带一小批直接工具加一份名称索引，其余工具在首次使用时加载。见下文                      |
-| `--credential-gate`      | `CC_SERVER_CREDENTIAL_GATE`     | `900`                                 | 当凭据无法为某次运行提供服务时，该运行等待人工修复的挂起秒数（限制在 0–3600）。见下文                          |
-| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2 × cores)` | 本服务器上同时运行的代码模式脚本数（不计等待人工的脚本），取值 1–64。见下文 |
-| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | 单个脚本可使用的最大内存，取值 16–1024 MiB。工作区更高的内存上限会被降低到此值 |
+## 子命令与退出码
 
-## 提供商应用与 Connect
+- `cc_server` — 运行服务器，直到收到 `SIGINT`/`SIGTERM`
+- `cc_server pair [--device <id>] [--label <str>] [--host <ip/dns>] [--client-url <url>]` — 生成有效期 30 天的设备密钥（运行中也可安全执行；`--client-url` 会打印 Web/桌面端二维码，*而不是*手机二维码）
+- `cc_server connect [status|enable [--url <url>]|disable]` — 管理 Connect 选择
+- `cc_server update [--apply] [--force] [--allow-downgrade]` — 更新独立服务器压缩包
+- `cc_server --version` / `--help`（`agent-run` 为内部命令）
 
-任何构建版本都不带提供商凭据。开启 Control Center Connect 时，Connect 会运行每个提供商，服务器自己的应用则保留但不使用。在**使用我自己的应用**下，每个提供商在服务器自己的应用配置完整时使用该应用，否则不可用。工作区自己的应用在两种情况下都优先。自有应用在 **设置 → 服务器 → 单点登录 → 提供商应用** 中设置，或从服务器的 `.env` 文件中一次性赋值。它们没有对应的标志：命令行上的密钥可以通过 `ps` 读到。
-
-| 变量                           | 含义                                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `GITHUB_APP_ID`                | 服务器 GitHub App 的 id                                                                       |
-| `GITHUB_APP_PRIVATE_KEY`       | 其私钥，单行，使用 `\n` 转义。**仅限 `.env`**                                                  |
-| `GITHUB_CLIENT_ID`             | 其客户端 id，用于让人们登录                                                                    |
-| `GITHUB_CLIENT_SECRET`         | 其客户端密钥。**仅限 `.env`**                                                                  |
-| `GOOGLE_OAUTH_CLIENT_ID`       | 服务器的 Google Web 应用客户端                                                                 |
-| `GOOGLE_OAUTH_CLIENT_SECRET`   | 其密钥。**仅限 `.env`**                                                                        |
-| `LINEAR_CLIENT_ID`             | 服务器的 Linear 应用（PKCE，无密钥）                                                           |
-| `LINEAR_API_KEY`               | 用于自动化的 Linear 服务密钥。**仅限 `.env`**                                                  |
-| `KLIPY_APP_KEY`                | 服务器自己的 Klipy GIF 搜索密钥，仅在**使用我自己的应用**下使用                              |
-| `CC_CONNECT_URL`               | `hosted`、`off` 或 Connect 的 URL。锁定 Connect 的选择；之后设置无法更改它                      |
-| `CC_SERVER_CONNECT_HOST`       | `on` 会在 `<server>/connect` 挂载 Control Center Connect，由 `CONNECT_*` 变量配置。参见[运行 Connect 服务器](/zh-CN/手册/操作指南/运行-connect-服务器/#在-cc_server-内挂载-connect) |
-
-`.env` 文件从服务器的工作目录、可执行文件旁，或其上层的源码检出目录中读取；在 Docker 中，把它挂载到 `/app/bin/.env`。当 `GITHUB_APP_PRIVATE_KEY`、`GITHUB_CLIENT_SECRET`、`GOOGLE_OAUTH_CLIENT_SECRET`、`LINEAR_API_KEY` 或任何 `SLACK_*SECRET*` 被导出到服务器的进程环境中时（所有子进程都能读取），服务器会**拒绝启动**（退出代码 `78`）。从 `.env` 的赋值每个字段只发生一次，因此之后在设置中所做的编辑不会被重启撤销。空值视为未设置。
-
-没有任何代码托管平台凭据来自环境变量：GitHub、GitLab 和 Bitbucket 都只以某位成员自己的登录或令牌行事，或以受该成员约束的单仓库 GitHub App 令牌行事。
-
-### `--sandbox`
-
-服务器在启动时会对主机探测一次，只要存在可用的后端，就用操作系统原生沙盒包裹智能体的命令执行：macOS 上是 `sandbox-exec`（Seatbelt），Linux 和 WSL2 上是 `bwrap` 加 `socat`。该决定只做一次，并在服务器重启前保持不变。共有三种结果，每种都会显示在启动时的暴露行中：
-
-| `sandbox=` | 何时 | 哪些人的智能体运行会启动 |
-| ------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| `native` | 有可用后端且 `--sandbox` 为 `on` | 所有人的运行，并被包裹 |
-| `off` | `--sandbox off` | 所有人的运行，在本主机上不受限 |
-| `unavailable` | `--sandbox on` 且没有后端（Windows，或缺少 `bwrap` 和 `socat` 的 Linux） | 只有服务器所有者负责的运行，不受限。其他人的运行会被拒绝，并显示“此服务器没有沙箱，因此只有其所有者可以在此运行智能体。” |
-
-对于自动化而言，负责的人是该自动化所绑定的人。若未记录服务器所有者，则 `unavailable` 主机上不会启动任何运行。在安装了 bubblewrap 的 Linux 和 WSL2 上，原生派发目前会对每次运行都采取失败关闭；参见[沙盒后端](/zh-CN/手册/参考/沙盒后端/#linuxbubblewrap)。
-
-`--sandbox off` 会在这台机器上以不受限的方式运行每位成员的智能体。当沙盒配置本身在某台主机上行为异常，或要让成员在没有后端的主机上运行智能体时，请使用它。以此方式运行期间，服务器会记录一条警告。
-
-### `--tool-deferral`
-
-内置运行框架的运行会发送一小组直接工具定义，以及其余工具的仅含名称的索引；这些工具在首次使用时加载其 schema，或由 `repl` 脚本调用。延迟工具始终可以按名称调用，`search_tools` 可以按意图找到它们。参见[工具上下文与提示缓存](/zh-CN/手册/概念/工具上下文/)。
-
-`--tool-deferral off` 会预先发送每个被准入工具的定义；不过，启用 `repl` 的运行仍会从脚本中调用脚本可调用的工具。适用于处理双层工具界面效果不佳的模型。它只影响内置运行框架。
-
-### `--credential-gate`
-
-当某次运行所用的提供商凭据缺失或已耗尽时，该运行会被**挂起**而不是直接失败：操作员会收到提示去修复它，修复后运行便会继续。默认时限为 900 秒（15 分钟），限制在 0–3600 之间。时限到期后，运行会以它原本会因之失败的那条消息失败。
-
-`--credential-gate=0` 会关闭挂起机制：凭据有误时，本轮会立即结束。
-
-### 代码模式
-
-[代码模式](/zh-CN/手册/概念/代码模式/)让智能体运行调用其工具的 JavaScript 脚本。没有任何标志能开启或关闭它：服务器能运行脚本时，每次运行都会获得 `repl` 工具；公共演示服务器则不运行任何脚本。
-
-脚本在 `cc_codemode` 中运行，这是随服务器打包在 `bin/codemode/` 中的程序。没有它，服务器无法启动：它会打印一行说明缺少什么的信息，并以退出码 `78` 退出。启动时，服务器会运行该程序的锁定自检，并打印一行（仅在 `--log-level error` 时静默）：
-
-```text
-cc_server: code_mode=available (cc_codemode 0.1.0 quickjs-ng 0.16.2 protocol 2; 16 scripts at once, at most 12 per workspace; up to 64 more runners kept for scripts waiting on a person; heap at most 1024 MiB per script)
-cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl tool; scripts never run without full lockdown
-```
-
-`unavailable` 表示该程序无法在此主机上锁定自身，例如在某个容器中，其安全配置拒绝了其中一步，或该程序不是发布构建。服务器仍会正常运行，没有任何运行会获得 `repl`，工作区的代码模式设置会显示原因。
-
-如果程序之后因非脚本本身的原因无法启动，服务器会重新运行自检，最多每分钟一次，并随结果变化打印 `unavailable` 或 `available` 行；在此期间，运行不会获得 `repl`（[脚本无法运行的情况](/zh-CN/手册/概念/代码模式/#无法运行脚本时)）。只有启动时自检失败的情况才需要重启。
-
-`--code-mode-max-processes` 限制所有工作区中同时运行的脚本数量（默认为处理器核心数的两倍，最多 16；接受 1–64）。上限为 2 或更大时，单个工作区最多只能占用上限减去其四分之一的名额。等待人工审批或回答的脚本会让出其位置给其他脚本；此类等待中的脚本最多可保留上限的四倍。`--code-mode-max-heap-mb` 是任何单个脚本可使用的最大内存。
-
-这些参数不接受的值（超出范围的数字，或根本不是数字的值）会使服务器在启动时停止（退出码 `78`），并给出说明可接受值的消息。它绝不会被当作默认值读取。
-
-## 子命令
-
-| 命令                                | 作用                                                                                                       |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `cc_server`                                   | 运行服务器，直到收到 `SIGINT`/`SIGTERM`                                                                     |
-| `cc_server pair`                              | 预配一台设备，并打印其 id 和配对密钥。即使服务器正在为某个数据目录提供服务也可安全执行——运行中的服务器无需重启即可接纳该设备 |
-| `cc_server connect <command>`                 | 查看或更改本服务器使用哪个 Control Center Connect，而不启动服务器                                          |
-| `cc_server update`                            | 检查、下载并校验更新的独立版本                                                                              |
-| `cc_server --version`, `-v`                   | 打印构建版本和 git SHA——与 `/healthz` 及 RPC 握手对外公布的身份相同 |
-| `cc_server --help`, `-h`                      | 打印用法                                                                                            |
-| `cc_server agent-run`                         | 内部命令：智能体运行的 shim 在该运行的沙箱内启动的客户端。请勿直接使用                                |
-
-### `pair`
-
-| 标志           | 默认值                                                    | 含义                                                                                                                                                                 |
-| -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device`     | `web-client`                                              | 设备 id。平台由它推断得出：`desktop` 或 `desktop-…` 会创建一行桌面设备，`ios`、`ios-…`、`iphone…`、`android` 或 `android-…` 会创建一行手机设备；其他任何值都视为 Web                            |
-| `--label`      | 平台名称加上本机主机名                                    | 设备列表中的显示名称                                                                                                                                                 |
-| `--host`       | `localhost`，或绑定到所有接口时的 `<this-host>`           | 要嵌入打印出的 URL 中的主机。请把它设置为客户端实际会拨号访问的局域网 IP 或隧道主机                                                                                  |
-| `--client-url` | 未设置                                                    | 托管式 **Web** 客户端的源。会额外打印一个可扫描的深层链接和终端二维码                                                                                                |
-
-`pair` 也接受核心的 `--data-dir`、`--port` 和 `--bind` 标志：它们决定要写入的数据目录，并影响打印出的服务器 URL（环回时为 `ws`，`--bind any` 时为 `wss`）。设备属于服务器所有者；在全新的数据目录上，`pair` 会记录所有者。对同一个 `--device` 重新运行 `pair` 会轮换其密钥。这里签发的凭据 30 天后过期，与应用内配对一致。
-
-:::caution[`--client-url` 的二维码不是手机二维码]
-`pair --client-url` 会填写 **Web** 客户端的连接表单（服务器 URL、设备 id 和密钥都在 URL 片段中）。手机配对用的是从应用内配对面板签发的另一种负载——服务器的完整连接描述符加上一个有效期。二者不可互换——参见[配对设备](/zh-CN/手册/操作指南/配对设备/)。
-:::
-
-### `connect`
-
-从数据目录读写与 **设置 → 服务器 → 单点登录** 中 **Control Center Connect** 卡片相同的设置。正在运行的服务器会在下次使用 Connect 时采纳变更。
-
-| 命令                                | 作用                                                                                                       |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `cc_server connect status`          | 打印模式、地址、`CC_CONNECT_URL` 是否锁定了它、安装 ID、健康状况，以及每条通道的来源（`own`、`connect` 或 `off`） |
-| `cc_server connect enable`          | 使用 Control Center 托管的 Connect                                                                          |
-| `cc_server connect enable --url <url>` | 使用该地址的自定义 Connect（HTTPS，或回环地址上的 `http`）                                              |
-| `cc_server connect disable`         | 停止使用 Connect。只有服务器自己的应用能让人们登录                                                          |
-
-不带命令的 `status` 是默认行为。每个命令都接受 `--data-dir`。`CC_CONNECT_URL` 会覆盖这些设置中存储的值。未知命令以退出代码 `64` 退出。模式、安装身份与状态代码参见 [Control Center Connect](/zh-CN/手册/参考/connect/)。
-
-### `update`
-
-`--apply` 会替换当前的安装；只要配置的端口上仍有服务器在应答，该操作就会被拒绝，除非传入 `--force`。`--allow-downgrade` 允许降级到更旧的版本。
-
-对于它并不拥有的安装，该命令会直接拒绝，给出的是说明而不是错误：
-
-| 环境                          | 检测方式                                    | 给出的说明                                                   |
-| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
-| 桌面端内嵌的服务器            | `CC_EMBEDDED=1` 或 `CC_BOOTSTRAP_DEVICE_ID` | 请改为更新应用——安装程序会替换整棵目录树                     |
-| 用 `dart run` 运行的源码检出  | 脚本路径以 `.dart` 结尾                     | 请用 git 更新                                                |
-| Docker                        | 容器标记                                    | 拉取更新的镜像                                               |
-
-## 其他环境变量
-
-这些变量没有对应的标志。前五个也可以来自 `.env` 文件；其余的必须位于进程环境中。
-
-| 变量                     | 作用                                                                                                                                                                          |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_SERVER_MANAGED_POLICY` | 指向 JSON 文件的路径，该文件包含[托管操作策略规则](/zh-CN/手册/概念/护栏/#托管层级)，任何工作区都无法放宽这些规则 |
-| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | 工单同步所使用的 Jira 站点和账户 |
-| `CLICKUP_API_TOKEN`        | 工单同步所使用的 ClickUp 个人 token |
-| `DO_NOT_TRACK`             | 任何非空且不是 `0` 或 `false` 的值都会停止服务器自身的[使用情况分析](/zh-CN/手册/参考/使用情况分析/)，即使服务器范围的开关已打开。客户端仍会遵循该开关 |
-| `CC_ANALYTICS_DEBUG=1`     | 允许调试版和性能分析版构建发送使用情况分析，用于测试 |
-| `DART_VM_OPTIONS`          | 对于你手动启动或通过服务单元启动的服务器，将其设为 `--new_gen_semi_max_size=8`；可节省约 25 MB 的空闲内存。桌面端和容器镜像已对其进行设置 |
-| `CC_EXIT_WITH_PARENT=1`    | 当父进程关闭其 stdin 管道时，服务器随之退出。桌面端会设置它，这样即使应用崩溃，也不会留下孤儿服务器；只有当你将 `cc_server` 作为子进程进行监管时，才需要自己设置它 |
-| `CC_NATIVE_LIB_DIR`        | 查找原生库的位置，替代应用包内的位置 |
-| `CC_MEDIA_TOOLS_DIR`       | 查找内置媒体工具的位置，替代 `bin/media/` |
-| `CC_CODEMODE_RUNNER`       | 代码模式运行器的路径，替代 `bin/codemode/` |
-
-## 退出代码
-
-| 代码 | 含义 |
-| ---- | ---------------------------------------------------------------------------------------------------------- |
-| `0`  | 正常关闭，或命令执行成功 |
-| `1`  | 端口已被占用（另一个 `cc_server`，通常是桌面端自身的），`connect` 拒绝了某个值，或 `update` 未执行 |
-| `64` | 未知的 `connect` 命令 |
-| `70` | 服务器就绪前出现的其他任何错误，或命令执行失败 |
-| `78` | 已拒绝：服务器不接受的值、缺少原生库、导出的提供商密钥、无法使用的 `CC_CONNECT_URL` 或数据目录 |
+**退出码：** `0` 成功，`1` 端口被占用 / 被拒绝 / 跳过更新，`64` 未知的 `connect` 子命令，`70` 启动或命令失败，`78` 配置无效 / 缺少原生库或 `cc_codemode` / 导出了密钥 / 数据目录无效。
 
 ## 数据目录结构
 
-默认数据目录在 macOS 上是 `~/Library/Application Support/control-center`，在 Windows 上是 `%APPDATA%\control-center`，其他平台上则是 `$XDG_DATA_HOME/control-center`（否则为 `~/.local/share/control-center`）。只有当主目录和应用数据目录都无法解析时，才会使用相对于当前工作目录的 `.cc_server`。
+默认路径：`~/Library/Application Support/control-center`（macOS）、`%APPDATA%\control-center`（Windows）、`$XDG_DATA_HOME/control-center`（Linux）。权限保持为 `0700`。
 
-服务器会将数据目录设为仅其自身账户可访问（`0700`）。当它无法做到这一点时，或当 `global.db` 已损坏或由较新版本写入时，或当其身份文件无法读取时，它会拒绝启动（exit code `78`）。
+- **核心：** `global.db`、`server_identity.json`、`secrets.json`（`0600`）、`pre_upgrade/`、`logs/`、`models/`、`models_dev/`、`claude-accounts/`、`code-server/`、`_agent_hooks/`、`wip_rescues/`、`media_cache/`、`font_cache/`、`filter_lists/`、`codemode/`、`meetings/<id>/`、`rigs/{images,smolvm,smolvm-packs,tls,run}/`。
+- **每个工作区（`<workspaceId>/`）：** `workspace.db`、`code_index.db` *（重建）*、`cache.db` *（重建）*、`blobs/`、`skills/`、`agents/`、`chat_credentials/`、`pre_upgrade/`、`spaces/`、`pr_clones/`。
 
-| 路径                              | 内容                                                                     |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `global.db`                       | 工作区注册表、用户、已配对设备、新闻流和机群队列                          |
-| `server_identity.json`            | 服务器的身份密钥，即客户端固定信任的指纹所对应的密钥。丢失它会导致每个客户端都需要重新配对 |
-| `<workspaceId>/workspace.db`      | 每个工作区一个数据库——智能体、空间、工单、记忆                    |
-| `<workspaceId>/code_index.db` | 该工作区的代码图。缺失时重建，从不备份 |
-| `<workspaceId>/cache.db`          | 该工作区的可丢弃缓存。从不备份                           |
-| `<workspaceId>/blobs/`            | 上传的文件和图片                                                                       |
-| `pre_upgrade/`、`<workspaceId>/pre_upgrade/` | 更新改变格式前数据库的最新两份副本 |
-| `<workspaceId>/chat_credentials/` | 聊天机器人令牌，以明文 JSON 保存，因此会随工作区一起迁移                  |
-| `secrets.json`                    | 配对密钥、Connect 安装密钥、提供商应用、人们的登录（通过 Connect 完成时为封存的）、webhook 密钥、SSO（`0600`） |
-| `backups/<timestamp>/`            | 一份安装快照——`manifest.json`、`global.db` 以及每个工作区的副本          |
-| `backups/workspace-backups/<workspaceId>/<timestamp>/` | 单个工作区的备份                                   |
-| `backups/exports/`                | 单工作区导出，`<workspaceId>-<timestamp>.db`                              |
-| `backups/transfer/`               | 备份下载和上传的暂存区；由写入它的路由负责清理                            |
-| `models/`                         | 设备端的嵌入、说话人分离和语音模型                                        |
-| `models_dev/`                     | 缓存的模型价格和上下文窗口                                                                 |
-| `logs/`                           | 滚动的服务器日志                                                                           |
-| `claude-accounts/`                | Claude Code 登录信息，每个账户一个目录                                                      |
-| `code-server/<workspaceId>/`      | 内嵌 code-server 编辑器的状态                                                              |
-| `_agent_hooks/<workspaceId>/<agent>/` | 服务器所有者手动编写的智能体 shell 钩子。参见[智能体配置](/zh-CN/手册/参考/智能体配置/#shell-钩子) |
-| `wip_rescues/`                    | 对话的工作树被移除前捕获的未提交工作                                                          |
-| `media_cache/`, `font_cache/`, `filter_lists/` | 缺失时服务器会重新获取的缓存                           |
-| `codemode/` | 代码模式运行器的开发副本，由 `scripts/natives/build_codemode.sh` 安装；发布包在 `bin/codemode/` 中附带它 |
-| `meetings/<meetingId>/`           | 保留的会议音频                                                            |
-| `rigs/images/`                    | 导入的机台磁盘镜像（QEMU 桌面界面）                                       |
-| `rigs/smolvm/<rigId>/`            | 每个机台的 microVM 运行时状态（代理密钥，`0600`）                         |
-| `rigs/smolvm-packs/`              | 预先解压的机器包——让机台重复启动变快的缓存                                |
-| `rigs/tls/`                       | 用于机台 HTTPS 的开发域名证书颁发机构（密钥权限 `0600`）                  |
-| `rigs/run/<rigId>/`               | QEMU 覆盖层、种子镜像和每台虚拟机的密钥（`0600`）                         |
+## 备份、导出与导入
+
+所有备份都使用实时 SQLite `VACUUM INTO`，且**仅包含未加密的数据库**（绝不包含 `secrets.json`、`blobs/`、`skills/`、`agents/`、`chat_credentials/` 或 `meetings/`）。
+
+| 产物 | 路径 | 操作（仅限桌面端/Web；手机被阻止） |
+| --- | --- | --- |
+| **安装快照** | `backups/<timestamp>/`（`manifest.json` 格式 `2`、`global.db`、`<id>/workspace.db`） | `server.backupNow`、`listBackups`、`deleteBackup`、`listOrphanedBackups`、`deleteOrphanedBackup` *（服务器所有者）* |
+| **工作区备份** | `backups/workspace-backups/<id>/<timestamp>/workspace.db`（默认每周一次，保留 30 天） | `workspace.listBackups` *（管理员）*、`deleteBackup` *（所有者）* |
+| **工作区导出** | `backups/exports/<id>-<timestamp>.db` | `workspace.export` *（管理员）* |
+| **导入 / 暂存** | 重新绑定到目标工作区；将旧数据库保存为 `<timestamp>-pre-restore` | `workspace.import`、`importHolds.list`、`importHolds.resolve` *（服务器所有者 + 工作区所有者）* |
+
+**`import.*` 拒绝原因：** `missing_source`、`damaged`（未通过 `quick_check`）、`checksum_mismatch`、`newer_schema`、`foreign_file`、`schema_mismatch`、`route_conflict`。被接受的导入会暂存主机环境审批、允许/提示类操作规则、执行授权、高于 `read` 的仓库授权、高于 `member` 的角色，以及匹配的邀请，待所有者审核。
+
+**加密传输路由**（在客户端隧道内签名；公共 HTTP 上返回 `426`；超过 **8 GiB** 时返回 `413`）：`GET /backup/workspace?w&d&s`、`GET /backup/snapshot?n&d&s`（`.zip`）、`GET /backup/stored?w&n&d&s`、`POST /backup/restore?w&d&s`。
 
 ## 另请参阅
 
-- [运行无界面服务器](/zh-CN/手册/操作指南/运行无界面服务器/) —— 这些标志所属的搭建流程
-- [运行机群工作进程](/zh-CN/手册/操作指南/运行机群工作进程/) —— 向本服务器注册的独立 `cc_worker` 二进制文件
-- [备份与恢复](/zh-CN/手册/操作指南/备份与恢复/) —— 把这个目录复制到安全的地方
-- [备份、导出与导入](/zh-CN/手册/参考/备份/) —— 快照结构以及每一种备份操作
-- [连接到远程服务器](/zh-CN/手册/操作指南/连接远程服务器/) —— 让客户端指向一台远程服务器
-- [部署与客户端](/zh-CN/手册/概念/部署/) —— 为什么一切都归服务器所有
+- [自托管服务器与集群工作节点](/zh-CN/手册/操作指南/运行无界面服务器/)
+- [备份与恢复](/zh-CN/手册/操作指南/备份与恢复/)
+- [Control Center Connect 参考](/zh-CN/手册/参考/connect/)

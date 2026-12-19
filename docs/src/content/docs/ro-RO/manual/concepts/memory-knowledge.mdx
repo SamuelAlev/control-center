@@ -1,92 +1,47 @@
 ---
-title: Memorie și cunoștințe
-description: Cum stochează Control Center cunoștințele agenților, ce ajunge de fapt în promptul unui agent și de ce citirile din memorie sunt permisive la eroare.
+title: Memorie și inteligență asupra codului
+description: Cum ajunge memoria spațiului de lucru (fapte, politici, notițe de lucru) la prompturile agenților și cum se completează graful de cod, LSP, căutarea structurală și depanatorul.
 slug: ro-RO/manual/concepte/memorie-si-cunostinte
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## Pentru ce este memoria
+Control Center le oferă agenților două tipuri de conștientizare durabilă: **memoria** (ce a decis și a învățat echipa ta) și **inteligența asupra codului** (ce definește, apelează și compilează codul tău).
 
-Fără memorie, fiecare conversație cu un agent pornește de la zero: aceeași
-convenție trebuie explicată din nou, aceeași decizie redeschisă, același drum
-înfundat reexplorat. Memoria este depozitul la nivel de spațiu de lucru care
-supraviețuiește rulărilor și există pentru ca cunoștințele produse de un agent să
-poată fi găsite de altul mai târziu.
+## Memorie din spațiul de lucru: fapte, politici și notițe de lucru
 
-Are trei straturi și ele răspund la întrebări diferite:
+| Strat | Scop | Cum ajunge în prompt |
+| --- | --- | --- |
+| **Fapte** | Cunoștințe cu un scor de încredere (convenții, rezultate, decizii) | Căutate prin `search_memory` (plus o mică listă de cuvinte-cheie la trimitere) |
+| **Politici** | Reguli pe care agenții trebuie să le urmeze, grupate pe domeniu | **Toate politicile active** sunt injectate în fiecare trimitere, nefiltrat |
+| **Memorie de lucru** | Notițe private, pe agent | Injectată în promptul acelui agent exact cum este |
 
-1. **Fapte** — ce este adevărat (o convenție, un rezultat, o decizie).
-2. **Politici** — ce trebuie să facă agenții în privința lor (o regulă normativă).
-3. **Memorie de lucru** — la ce lucra un agent în acel moment.
+- **Istoric în loc de suprascriere:** contrazicerea unui fapt îl înlocuiește pe cel vechi în loc să-l suprascrie, păstrând o pistă de audit.
+- **Domeniu:** domeniile sunt fie la nivelul întregului spațiu de lucru, fie legate de un singur depozit (faptele legate de depozit au rang mai înalt în acel depozit).
+- **Preambul de trimitere:** include fiecare politică activă, notițele de lucru ale agentului și până la 5 fapte potrivite după cuvinte-cheie (~1.200 de caractere, doar pentru sarcini de ≥20 de caractere). Agenții apelează `search_memory` pentru reamintire hibridă, pe cuvinte-cheie și semantică (reamintirea semantică necesită ca modelul de embedding să fie instalat *înainte* de a scrie faptele).
+- **Cine scrie:** agenții scriu prin `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` și `harmonize_memory`. După un obiectiv verificat sau un `/refine`, **îmbunătățirile** propuse așteaptă aprobarea unui om.
 
-Distincția contează pentru că ajung la agent pe căi diferite. Faptele se caută.
-Politicile se împing. Memoria de lucru este privată.
-
-## Fapte
-
-Un fapt este o bucată scurtă de cunoaștere dintr-un domeniu și un subiect, cu o încredere. Tipul lui decide cât de repede se estompează la reamintire: un angajament cu termen se estompează repede, în timp ce un fapt stabil despre o persoană sau o bază de cod nu. Cine l-a afirmat îi dă încrederea inițială (o persoană contează mai mult decât o deducție a unui agent), iar menționarea lui din nou o crește.
-
-Faptele nu sunt niciodată editate pe loc atunci când sunt contrazise. Scrierea
-unui fapt rulează detectarea conflictelor împotriva faptelor din același domeniu
-și cu același subiect și o înlocuiește pe cea învinsă, înregistrând un rând de
-conflict. Jurnalul de audit este însuși scopul: poți vedea oricând ce se credea
-înainte și ce a înlocuit.
-
-## Politici
-
-O politică este o regulă normativă derivată din fapte, limitată la un spațiu de lucru și la un domeniu, care este fie activă, fie nu.
-
-Fiecare politică **activă** din spațiul de lucru este injectată în **fiecare** trimitere, fără filtrare — nicio filtrare după domeniu, rol, sarcină sau spațiu. Merită să știi asta înainte de a-ți scrie a douăzecea politică, pentru că politicile concurează cu sarcina pentru aceeași fereastră de context. Rolul cerut al unei politici descrie cui i se adresează regula; nu împiedică regula să ajungă la toți ceilalți.
-
-## Domenii
-
-Un domeniu grupează fapte și politici într-un spațiu de lucru. Un domeniu este fie la nivel de spațiu de lucru (`architecture`), fie limitat la un singur repository. Același nume în ambele perimetre înseamnă două depozite independente: un fapt adevărat pentru o bază de cod nu îl suprascrie pe cel de la nivel de spațiu de lucru. Recuperarea clasează prima memoria limitată la repository atunci când agentul lucrează în acel repository; nu elimină restul prin filtrare.
-
-## Controlul accesului este permisiv la eroare pentru citiri
-
-Acordările de acces asociază un rol de agent și un domeniu cu `none`, `read` sau `write`.
-
-:::caution[O acordare lipsă înseamnă citire, nu refuz]
-Când nu există o acordare pentru un rol și un domeniu, permisiunea efectivă este **`read`**. Singura scriere care verifică o acordare este `propose_policy`, care cere `write`; scrierile de fapte nu sunt verificate. Dacă pui conținut sensibil într-un domeniu de memorie, nu restricționezi cine îl poate citi decât dacă ai scris explicit o acordare `none` pentru fiecare rol care nu ar trebui să îl vadă. Nu există o interfață pentru acordări; ele se setează prin operațiunile `memory_access_grant.*`.
+:::note[Permisiuni de citire a memoriei]
+Citirile din memorie sunt permisive la eroare implicit: intrările `memory_access_grant.*` lipsă au valoarea `read` implicit, în timp ce scrierile de politici (`propose_policy`) necesită `write` explicit. Scrie o acordare explicită `none` dacă un rol nu trebuie să citească un domeniu.
 :::
 
-Asimetria — permisivă la citiri, strictă la scrierile de politici — este un compromis deliberat. Memoria este cel mai utilă când circulă, iar un refuz la citire produce un agent care știe mai puțin în tăcere, nu unul care raportează o problemă. Un refuz la scrierea unei politici, dimpotrivă, este zgomotos și corectabil, așa că acolo se află aplicarea.
+## Inteligență asupra codului: patru instrumente complementare
 
-## Memoria de lucru
+| Mecanism | Întrebarea la care răspunde | De ce există |
+| --- | --- | --- |
+| **Graf de cod** (tree-sitter) | Ce simboluri există și de ce depind de ele? | Rapid și ieftin, rază de impact în 20 de limbaje, fără să fie nevoie de un verificator de tipuri |
+| **Server de limbaj (LSP)** | Compilează asta și care este tipul său? | Înfășurat în jurul `write`, `edit` și `apply_patch`, astfel încât **doar erorile de compilare nou introduse** apar imediat după o editare |
+| **Căutare structurală** (`ast_grep` / `ast_edit`) | Unde apare această *formă* de sintaxă? | Analizează gramatica reală (ignoră șirurile și comentariile; `$X` repetat trebuie să corespundă cu cod identic). Rescrierile se pregătesc ca propuneri și se aplică **tot sau nimic** |
+| **Depanator (DAP)** | Ce era adevărat exact aici, la rulare? | Cadrele de stivă oprite arată simultan fiecare variabilă locală și fiecare apelant, evitând buclele de depanare cu print (se închide automat după 30 de minute) |
 
-Fiecare agent are un bloc de notițe cu text liber. Acesta persistă între rulări, este privat pentru acel agent și este injectat în promptul lui la fiecare trimitere. Aici trăiește „eram la jumătatea refactorizării autentificării” — starea care merită dusă în următoarea rulare, dar nu merită promovată la un fapt durabil.
+Serverele de limbaj pornesc doar dintr-o listă de permise integrată (binarele locale proiectului, cum ar fi `node_modules/.bin`, rulează doar în interiorul unui sandbox), pornesc leneș la cerere și se opresc când sunt inactive.
 
-## Ce ajunge de fapt în promptul unui agent
+## Ghiduri conexe
 
-La trimitere, preambulul de memorie este alcătuit din exact trei lucruri:
-
-- **Fiecare politică activă din spațiul de lucru**.
-- **Memoria de lucru proprie agentului**, literal.
-- **O listă scurtă de fapte potrivite după cuvinte-cheie** pentru această sarcină
-  — cel mult cinci, într-un buget de ~1.200 de caractere și doar când descrierea
-  sarcinii are cel puțin 20 de caractere. Sarcinile mai scurte nu primesc deloc
-  fapte.
-
-Lista scurtă este doar pe cuvinte-cheie, pentru a menține trimiterea rapidă. Preambulul se încheie spunându-i agentului să verifice elementele critice cu `search_memory`, unde trăiește modelul complet de recuperare. Pe această cale nu se consultă nicio acordare de acces.
-
-## Recuperare
-
-Instrumentul `search_memory`, destinat agentului, caută după cuvinte-cheie, după sens sau după ambele (implicit). Căutarea combinată cântărește și faptele recente și faptele legate de cele mai bune potriviri, așa că poate scoate la iveală un fapt care răspunde la întrebare fără să împartă niciunul dintre cuvinte, iar distribuie rezultatele astfel încât cinci reformulări ale aceluiași fapt să nu îi excludă pe patru diferite.
-
-:::note[Reamintirea după sens rămâne tăcută până la instalarea modelului]
-Căutarea după sens funcționează doar după ce modelul de înglobare de pe dispozitiv a fost descărcat, iar faptele scrise înainte nu capătă niciodată vectori.
-:::
-
-Caseta de căutare de pe pagina Memorie este un filtru mai simplu, așa că „am căutat și nu l-am găsit” în interfață nu este dovadă că agentul nu îl va găsi.
-
-## Cine scrie în memorie
-
-Agenții scriu memoria; oamenii o revizuiesc. Agenții propun fapte și politici cu `propose_fact` și `propose_policy` (`supersede_fact` / `supersede_policy` pentru a le înlocui). `remember` scrie un element de scurtă durată pe care `consolidate_memory` îl poate promova ulterior la un fapt, iar `record_observation` și `update_my_notes` scriu în blocul de notițe private. `consolidate_memory` îmbină și curăță faptele, iar `harmonize_memory` reconciliază convingerile care au divergat între agenți; agenții le rulează, nimic nu le rulează după un temporizator.
-
-După un obiectiv verificat sau când tastezi `/refine`, o scurtă revizuire poate propune **îmbunătățiri**: un fapt, o politică, o notă despre agent sau o modificare a unei abilități. Ele se aplică doar când cineva le acceptă. Browserul de memorie de la **Setări → Spațiu de lucru → Memorie** este locul unde corectezi memoria și decizi asupra îmbunătățirilor; vezi [Gestionează memoria spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-memoria/).
+- [Skill-uri și memorie a spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/)
+- [Adaugă depozite și caută cod](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/)
+- [Depanează cod și explorează date](/ro-RO/manual/ghiduri-practice/depaneaza-test-esuat/)
 
 ## Concepte conexe
 
-- [Modelul agenților](/ro-RO/manual/concepte/modelul-agentilor/): rolurile sunt cele față de care se scriu acordările
-- [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/): memoria este la nivel de spațiu de lucru și stă în fișierul de bază de date propriu al acelui spațiu
-- [Gestionează memoria spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-memoria/): lucrul cu memoria în practică
+- [Spații de lucru și multiplayer](/ro-RO/manual/concepte/spatii-de-lucru/)
+- [Revizuire pull request cu IA](/ro-RO/manual/concepte/revizuire-ia/)

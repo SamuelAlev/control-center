@@ -1,41 +1,50 @@
 ---
-title: "Kiến trúc"
-description: Cách Control Center được tổ chức, dữ liệu và thông tin xác thực của bạn nằm ở đâu, và điều gì rời khỏi máy chủ.
-dateModified: 2026-09-19
+title: Kiến trúc và triển khai
+description: Một máy chủ không giao diện cung cấp sức mạnh cho các client desktop, web và điện thoại mỏng — dữ liệu của bạn nằm ở đâu, điều gì rời khỏi máy chủ, và các cách triển khai.
 slug: vi-VN/so-tay/khai-niem/kien-truc
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Một máy chủ, máy khách mỏng
+Control Center gồm một máy chủ không giao diện (**`cc_server`**) và các client mỏng hiển thị trạng thái của nó và chuyển tiếp hành động. Đóng mọi client thì agent, pipeline và lịch vẫn tiếp tục chạy.
 
-Control Center là một máy chủ không giao diện, `cc_server`, cùng các máy khách hiển thị nó. Máy chủ giữ mọi cơ sở dữ liệu, chạy mọi agent, pipeline và lịch, và thực hiện mọi lời gọi tới GitHub, Linear, Google và các nhà cung cấp mô hình. Ứng dụng desktop, ứng dụng web và điện thoại chỉ hiển thị trạng thái của máy chủ và chuyển tiếp những gì bạn làm. Đóng mọi máy khách và công việc vẫn tiếp tục; mở một máy khách khác và bạn sẽ thấy cùng trạng thái. [Triển khai và máy khách](/vi-VN/so-tay/khai-niem/trien-khai/) trình bày các cách chạy nó.
+## Dữ liệu và thông tin xác thực của bạn nằm ở đâu
 
-## Dữ liệu của bạn
+- **Cơ sở dữ liệu toàn máy chủ (`global.db`):** người dùng, thiết bị đã ghép nối và danh sách không gian làm việc.
+- **Cơ sở dữ liệu theo không gian làm việc (`<id>/workspace.db`):** agent, kho mã, space, phiếu, tài liệu, bộ nhớ, pipeline, nhật ký và các quyền được cấp — được sao lưu, xuất hoặc xóa như một khối duy nhất.
+- **Thông tin xác thực phía máy chủ:** thông tin xác thực GitHub, GitLab, Bitbucket, Linear, Google và nhà cung cấp mô hình của bạn vẫn nằm trên máy chủ (client chỉ lưu thông tin ghép nối thiết bị của riêng chúng).
+- **Không có không gian làm việc ngầm định:** mọi yêu cầu đều nêu rõ `workspace_id` của nó và kiểm tra tư cách thành viên ngay tại chỗ.
 
-Máy chủ giữ một cơ sở dữ liệu toàn máy chủ nhỏ (người dùng, thiết bị đã ghép nối, danh sách không gian làm việc) và một cơ sở dữ liệu cho mỗi [không gian làm việc](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/), nằm trong thư mục riêng cùng với các worktree và tệp của không gian làm việc đó, nên một không gian làm việc được sao lưu, xuất hoặc xóa như một đơn vị.
+## Desktop, web và điện thoại
 
-Không phiên nào có “không gian làm việc hiện tại”: mỗi yêu cầu đều nêu tên không gian làm việc mà nó dành cho, và máy chủ kiểm tra tư cách thành viên và vai trò của bạn trong không gian làm việc đó trên từng yêu cầu. Hai người, hoặc hai thiết bị của chính bạn, có thể làm việc ở các không gian làm việc khác nhau trên cùng một máy chủ cùng lúc.
+| Client | Vai trò | Có lưu trữ máy chủ không? |
+| --- | --- | :---: |
+| **Ứng dụng máy tính** (macOS, Windows, Linux) | Ứng dụng đầy đủ + thông báo hệ điều hành, viên tập trung, khám phá LAN, trình đọc trong ứng dụng (macOS/Windows), ghi sự kiện lịch | Tùy chọn (**Chạy trong ứng dụng này**) |
+| **Ứng dụng web** ([app.usectrl.dev](https://app.usectrl.dev) hoặc tự lưu trữ) | Cùng giao diện trong trình duyệt (ghi cuộc họp qua mic + tab/màn hình được chia sẻ kèm âm thanh) | Không |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) hoặc tự lưu trữ) | Ứng dụng điện thoại có thể cài đặt, cho hộp thư đến, phê duyệt, chat, phiếu, PR, kế hoạch và mục tiêu (không có terminal, trình soạn thảo hay rig) | Không |
+| **MCP clients** | Trình soạn thảo/CLI gọi `/mcp` và `/sse` | Không |
+| **Fleet worker** (`cc_worker`) | Bộ thực thi không trạng thái nhận các job được thuê (không nằm trong sandbox; các lần chạy agent thông thường vẫn ở `cc_server`) | Không |
 
-Thay đổi được gửi tới mọi máy khách đang kết nối ngay khi chúng xảy ra. Khi hai người cùng sửa một trường, ghi cuối cùng mà máy chủ nhận được sẽ thắng. Ai đang trực tuyến và đang ở đâu được hiển thị trực tiếp nhưng không bao giờ được lưu.
+### Các cách triển khai
 
-## Thông tin xác thực của bạn
-
-Các đăng nhập của bạn vào GitHub, GitLab, Bitbucket, Linear và Google được lưu trên máy chủ dưới tài khoản của bạn, nên mọi thiết bị bạn dùng đều chia sẻ chúng và không thành viên nào khác có thể đọc được. Khóa và đăng nhập của nhà cung cấp mô hình cũng được lưu ở đó. Máy khách chỉ lưu thông tin thiết bị riêng của nó cho mỗi máy chủ mà nó kết nối tới.
-
-## Lượt chạy của agent
-
-Agent chạy trên máy của máy chủ, bên trong sandbox của hệ điều hành nếu có. Mỗi cuộc hội thoại làm việc trên bản sao riêng của các kho lưu trữ của không gian làm việc, nên agent không bao giờ chạm vào bản checkout của bạn hay của nhau. Mọi hành động của agent đều đi qua [guardrail](/vi-VN/so-tay/khai-niem/rao-chan/) của không gian làm việc. Xem [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/).
+- **Trên máy tính của bạn:** chọn **Chạy trong ứng dụng này** (chạy `cc_server` trên loopback; dừng khi bạn thoát).
+- **Máy chủ luôn bật:** chạy `cc_server` trên máy chủ gia đình, VM hoặc máy chủ Docker để công việc chạy 24/7 và đồng đội cùng dùng (yêu cầu `wss://` với TLS đáng tin cậy ngoài loopback).
+- **Cả hai:** máy tính để bàn giữ danh sách máy chủ dưới **Cài đặt → Máy chủ → Kết nối & trạng thái** và chuyển đổi trực tiếp mà không cần khởi động lại.
 
 ## Điều gì rời khỏi máy chủ
 
-- Các lời gọi tới forge, trình theo dõi, lịch và nhà cung cấp mô hình mà bạn kết nối.
-- Đăng nhập qua [Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/), nếu máy chủ dùng nó thay cho ứng dụng nhà cung cấp riêng của mình.
-- Lưu lượng được mã hóa qua relay, khi điện thoại không thể truy cập máy chủ trực tiếp. Relay không thể đọc nội dung.
-- Các tệp tải xuống mà máy chủ tự lấy về: mô hình chạy trên thiết bị, trình soạn mã, giá mô hình, ghi chú phát hành và các nguồn tin tức của bạn.
-- [Phân tích sử dụng](/vi-VN/so-tay/tham-chieu/phan-tich-su-dung/), chỉ khi chủ máy chủ bật nó.
+- Các lời gọi API tới máy chủ mã, công cụ theo dõi, lịch và nhà cung cấp mô hình mà bạn cấu hình.
+- Đăng nhập qua [Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/) (nếu được bật thay cho ứng dụng riêng của mình).
+- Lưu lượng relay được mã hóa đầu cuối khi điện thoại không thể kết nối trực tiếp.
+- Tự tải xuống: mô hình ML cục bộ, tài nguyên trình soạn mã, giá mô hình, ghi chú phát hành và các nguồn cấp tin RSS của bạn.
+- [Phân tích sử dụng](/vi-VN/so-tay/tham-chieu/phan-tich-su-dung/) tùy chọn tham gia (tắt trừ khi chủ máy chủ bật).
+
+## Hướng dẫn liên quan
+
+- [Cài đặt](/vi-VN/so-tay/cai-dat/)
+- [Tự lưu trữ máy chủ và worker fleet](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)
+- [Ứng dụng điện thoại và ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/)
 
 ## Khái niệm liên quan
 
-- [Triển khai và máy khách](/vi-VN/so-tay/khai-niem/trien-khai/): các máy khách và nơi chạy từng phần
-- [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/): cách việc cô lập được thực thi
-- [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/): điều gì xảy ra khi bạn nhắn tin cho một agent
+- [Không gian làm việc và cộng tác nhiều người](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/)
+- [Di động, cầu nối chat và truy cập từ xa](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/)

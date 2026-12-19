@@ -1,26 +1,21 @@
 ---
-title: Omgevingen instellen
-description: Geef elke ruimte en elke pull request een eigen draaiende stack, met compose, een eigen CLI, bewaakte processen of een desktop-app.
+title: Dev-omgevingen en lokale poorten
+description: Geef elke ruimte en elke pull request een eigen draaiende stack, en stuur terminalpoorten door naar je machine, browsers, Android of dev-domeinen.
 slug: nl-NL/handleiding/gidsen/omgevingen
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-Een **omgeving** is de draaiende stack van één ruimte: de services die een branch nodig heeft, geïsoleerd van alle andere ruimtes, zichtbaar in de zijbalk en bereikbaar voor agents. Ook pull requests krijgen er een, want een PR heeft al een eigen ruimte.
+Een **omgeving** geeft elke ruimte (en pull request) eigen draaiende services, dev-servers, taken of desktop-app. Voor ad-hoc dev-servers die in een terminal gestart worden, maakt **poortdoorsturing** ze bereikbaar voor je machine, de ingesloten browser, de Android-emulator of het LAN, zonder conflicten.
 
-Een beheerder van de werkruimte schrijft één keer een **definitie**. Leden klikken daarna op **Starten** in het onderdeel **Omgeving** van de zijbalk van een ruimte of PR. Definities staan in de database van de werkruimte, dus een featurebranch verandert nooit wat Control Center uitvoert, al voeren de tools wel de code van die branch uit.
+Elk definitieveld en elke limiet staat in [Omgevingen en rigs](/nl-NL/handleiding/referentie/omgevingen/).
 
-Elk veld, componenttype en elke limiet staat in de [referentie voor de omgevingsdefinitie](/nl-NL/handleiding/referentie/omgevingen/).
+## Een omgevingsdefinitie opzetten
 
-## Voordat je begint
+Een werkruimtebeheerder schrijft de definitie één keer (een servereigenaar moet definities die op de host draaien opslaan of goedkeuren; beheerders kunnen definities die alleen in een VM draaien opslaan).
 
-- Een definitie schrijven vereist een werkruimtebeheerder. Een definitie die iets op de serverhost uitvoert (plaatsing op de host, een controle die een commando uitvoert, of een `provision`- of `archive`-taak), kan alleen door de [serverowner](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder) worden opgeslagen of goedgekeurd. Een beheerder kan er een opslaan die volledig in een VM draait.
-- Een omgeving starten, stoppen of opnieuw starten vereist schrijfrechten voor elke repository in de space.
-
-## Een definitie maken
-
-1. Open **Instellingen → Werkruimte → Omgevingen**, of klik op **Omgeving instellen** in de sectie **Omgeving** van een space die er nog geen heeft.
-2. Klik op **Nieuwe definitie** en daarna op **Lege definitie** of **Concept uit repo**. Een concept doorzoekt de repo op compose-bestanden, een `Procfile` en `package.json`-scripts, en jij controleert het resultaat.
-3. Vul het formulier in of gebruik het tabblad **JSON**. Een gewone compose-repo heeft dit nodig:
+1. Open **Instellingen → Werkruimte → Omgevingen** (of klik op **Omgeving instellen** in de zijbalk van een ruimte).
+2. Klik op **Nieuwe definitie** → **Lege definitie** of **Concept uit repo** (scant automatisch compose-bestanden, `Procfile` en `package.json`-scripts).
+3. Bewerk het formulier of het tabblad **JSON**. Een minimale compose-definitie ziet er zo uit:
 
    ```jsonc
    {
@@ -31,70 +26,51 @@ Elk veld, componenttype en elke limiet staat in de [referentie voor de omgevings
    }
    ```
 
-   Al het andere heeft een standaardwaarde: het compose-bestand wordt gevonden, elke service draait, poorten worden toegewezen, HTTP-eindpunten worden herkend en de omgeving krijgt de naam van de branch. De referentie bevat [voorbeelden](/nl-NL/handleiding/referentie/omgevingen/#voorbeelden) voor een CLI-tool, een pnpm-monorepo en een desktopapp.
-4. Sla op. Een veld dat de editor niet kan accepteren, wordt met het pad ervan vermeld onder **Los dit op voordat je opslaat**.
-5. Klik op **Test uitvoeren**. Dat start een wegwerpomgeving, wacht tot die klaar is en vernietigt hem weer.
+4. Klik op **Opslaan** en daarna op **Test uitvoeren** om een wegwerpkopie te starten, te verifiëren en weer af te breken.
 
-Om een definitie in een repo te bewaren, gebruik je **Repo-bestand koppelen**, koppel je elke rol van het bestand aan een repository van de werkruimte onder **Rollen in dit bestand**, en klik je op **Koppelen en goedkeuren**. Control Center leest het bestand alleen van de standaardbranch en draait alleen de goedgekeurde versie. Een nieuwere versie toont **Update beschikbaar** en verandert niets totdat iemand op **Deze versie goedkeuren** klikt. **Werkruimte-overschrijvingen** wijzigt rolkoppelingen of een ander veld voor deze werkruimte; de tekst van het bestand zelf is daar alleen-lezen.
+**Definities in je repo bewaren:** klik op **Repo-bestand koppelen**, koppel elke rol van het bestand aan een werkruimte-repo onder **Rollen in dit bestand** en klik op **Koppelen en goedkeuren**. Control Center leest het bestand alleen van de standaardbranch en draait alleen de goedgekeurde versie totdat iemand op **Deze versie goedkeuren** klikt.
 
-### Een definitie goedkeuren die op de server draait
-
-Een definitie die op de host draait, wacht tot de huidige serverowner haar heeft opgeslagen of goedgekeurd. Tot die tijd zien leden: „De serverowner heeft deze omgeving nog niet goedgekeurd, dus ze kan niet op deze server draaien.“ Als serverowner zie je onder de rij van de omgeving „Draait op deze server. Keur hem goed om het starten toe te staan.“ met **Goedkeuren**, en bij een vastgehouden omgeving **Bekijken en goedkeuren**.
-
-Een werkruimtebeheerder die zo'n definitie opslaat, wordt geweigerd met: „Alleen de serverowner kan een omgeving opslaan of goedkeuren die op de serverhost draait. Een werkruimtebeheerder kan er een gebruiken die in een rig draait.“
+:::note[Goedkeuring van host, forks en VM's]
+- **Hostuitvoering:** definities die op de serverhost draaien wachten tot de huidige **servereigenaar** op **Goedkeuren** klikt.
+- **Fork-PR's:** `compose`- en `task`-definities draaien forks standaard in een microVM; andere vereisen per start goedkeuring van een beheerder (stel `policy.forkPrs` in om dit te overschrijven of op `deny` te zetten).
+- **VM-plaatsing:** stel `"placement": "rig"` in (of **Plaatsing → In een VM**) voor `compose`- en `task`-stacks zonder Docker-toegang op de host (alleen publieke registries).
+:::
 
 ## Een omgeving starten en gebruiken
 
-1. Open in een space of PR het gedeelte **Omgeving** van de zijbalk en klik op **Starten**. Als de definitie opties heeft, kies ze in het formulier.
-2. Kijk hoe de componenten opstarten. Een component dat jouw actie nodig heeft, toont **Actie nodig** (zie hieronder).
-3. Open een eindpunt met **In tabblad openen**, **URL kopiëren** of **Openen in Browser (VM)**. URL's zien eruit als `http://web--fix-login--shop.localhost:7355` en hebben geen hosts-vermeldingen nodig.
-4. Werk met een component vanuit zijn rij: **Logboeken** opent de logboeken in een tabblad, **Herstarten** herstart het, **Open** opent de terminal van een proces, **Uitvoeren** voert een taak uit en **Exec** voert een commando in een service uit.
-5. Klik op **Stoppen** als je klaar bent, of op **Vernietigen** om de omgeving en de gegevens ervan te verwijderen. **Meer omgevingsacties** bevat ook **Vernieuwen**, **Gegevens resetten** en, voor beheerders, **Definitie bewerken**.
+In de zijbalk van een ruimte of PR open je **Omgeving** en klik je op **Starten** (vereist schrijfrechten op de repo's van de ruimte).
 
-Een inactieve omgeving stopt standaard na 4 uur. Elke space-terminal krijgt de poorten en URL's van de omgeving als `CC_ENV_*`-variabelen.
+- Endpoints krijgen automatische `*.localhost`-URL's (zoals `http://web--fix-login--shop.localhost:7355`) met **In tabblad openen**, **URL kopiëren** en **Openen in Browser (VM)**.
+- Acties per component: **Logboeken**, **Herstarten**, **Open** (terminal), **Uitvoeren** (taak) en **Exec**.
+- Klik op **Stoppen** of **Vernietigen** als je klaar bent (**Meer omgevingsacties** bevat **Vernieuwen**, **Gegevens resetten** en **Definitie bewerken**). Inactieve omgevingen stoppen standaard na 4 uur.
+- Terminals ontvangen `CC_ENV_*`-variabelen met poorten en URL's. Agents gebruiken de `cc-env`- / `environment_*`-tools (hostopdrachten vallen onder de guardrail **Opdrachten uitvoeren op de host**).
+- **Actie vereist:** als een tool een setupantwoord, inloggen of Docker nodig heeft, volg dan de prompt in de terminal of klik op **Opnieuw proberen**. Starts door agents openen nooit interactieve terminals.
 
-### Als er Actie nodig staat
+### Setupscripts en desktop-apps
 
-De tool wacht op een persoon en is niet kapot:
+- Voeg een `task` toe met `"when": ["provision"]` of `["archive"]` om setup of opruimen bij elke worktree uit te voeren (ook zonder een omgeving te starten). Een mislukte `provision`-taak laat de ruimte-setup mislukken.
+- Voeg een `app`-component toe dat direct naar een gebouwde desktopbinary verwijst (niet `open -a`; geef macOS één keer **Schermopname** en **Toegankelijkheid** toestemming; niet ondersteund op Windows). Gebruik **Openen** of **Opnieuw bouwen en openen**; agents bedienen het via `app_use`.
 
-- **Dit moet op de server worden ingesteld**: de tool heeft een antwoord nodig, zoals een `sudo`-wachtwoord. Als de definitie dat toestaat, opent er een terminaltabblad **Omgeving instellen** voor wie op **Starten** heeft gedrukt; beantwoord het daar, dan gaat de start verder. Klik anders op **Uitvoeren in terminal**, voer het commando uit en klik dan op **Opnieuw proberen**.
-- **Je moet opnieuw inloggen**: voer het inlogcommando uit dat de tool toont en klik dan op **Opnieuw proberen**.
-- **Iets wat hiervoor nodig is, is niet beschikbaar**: start wat ontbreekt, zoals Docker, en klik dan op **Opnieuw proberen**.
+## Poorten doorsturen vanaf een terminal
 
-Een start door een agent opent nooit een terminal; die wacht op jou.
+Wanneer je een dev-server start (`pnpm dev`, `python -m http.server 8000`) in de **Terminal (VM)** van een ruimte of in de hostterminal, krijgt het stekkerpictogram rechtsboven in de terminal een stip. Klik erop om doorsturingen binnen de ruimte te beheren (`3000 → 3000`: gastpoort links, lokale poort rechts).
 
-## Installatiescripts van repository's uitvoeren
+- **Deze computer:** klik op **Lokale URL kopiëren** (`http://localhost:<right-hand port>`, alleen loopback).
+- **Browser (VM):** open `localhost:<left-hand port>` (of de toegewezen rechter poort) in hetzelfde gesprek. Gebruik nooit `--host` of een LAN-IP voor de VM-browser.
+- **Android-emulator:** door het tabblad **Android** van de ruimte te openen wordt automatisch `adb reverse` voor die poort uitgevoerd (wisselen van ruimte wijst de gedeelde emulator opnieuw aan). De iOS-simulator deelt de loopback van de Mac direct.
+- **Lokaal netwerk:** `…` → **Delen op lokaal netwerk** maakt `<server-ip>:<random port>` beschikbaar (**Alleen lokaal** maakt dit ongedaan).
+- **HTTPS-dev-domein:** `…` → **Een browserdomein instellen (.test)** koppelt een unieke `.test`- of `.localhost`-naam binnen de Browser (VM) met een geldig certificaat (`https://myapp.test`).
+- **Handmatige doorsturing & automatisch doorsturen:** zet **Poorten automatisch doorsturen** uit of klik op **Poort toevoegen** om een vaste koppeling te behouden na herstarts.
 
-Om setup en teardown uit te voeren bij elke worktree van een repo, ook in spaces waar niemand een omgeving start, voeg je een `task` toe met `"when": ["provision"]` of `["archive"]`. Een definitie met alleen zulke taken heeft geen ankerrol nodig. Een `provision`-taak die faalt, laat de setup van de space mislukken. Zie [worktree-taken](/nl-NL/handleiding/referentie/omgevingen/#taaktriggers).
-
-## Agents er gebruik van laten maken
-
-Agents in de space kunnen de omgeving controleren, starten en stoppen, logboeken lezen en taken uitvoeren via `cc-env` of de `environment_*`-tools. Ze werken alleen op de omgeving van hun eigen space en krijgen nooit de Docker-socket. Commando's die op de host draaien, vallen onder **Opdrachten uitvoeren op de host** in [guardrails](/nl-NL/handleiding/gidsen/beveiligingen-configureren/), die standaard eerst vraagt. Zeg tegen agents dat ze eindpunten uit `environment_status` moeten lezen in plaats van een URL te raden.
-
-## Pull requests vanuit forks uitvoeren
-
-De code van een fork is niet vertrouwd. Standaard draait een definitie met alleen `compose`- en `task`-componenten de stack van een fork in een microVM zonder vraag, en elke andere definitie heeft voor elke start een beheerder nodig. Stel `policy.forkPrs` in om dat te wijzigen, of op `deny` om forks te weigeren. [Pull requests vanuit forks](/nl-NL/handleiding/referentie/omgevingen/#pull-requests-vanuit-forks) beschrijft wat er voor een fork verandert.
-
-## De stack in een VM draaien
-
-Stel `"placement": "rig"` in (**Placement → In a VM** in het formulier) om een definitie met alleen `compose`- en `task`-componenten in een eigen microVM voor elke space te draaien, zonder Docker-socket van de host. Gasten zijn arm64 op Apple Silicon en images moeten uit een openbaar register komen. Zie [Rig-plaatsing](/nl-NL/handleiding/referentie/omgevingen/#rig-plaatsing).
-
-## Een desktopapp draaien
-
-1. Voeg een `app`-component toe waarvan de `command` de gebouwde binary is. Start hem rechtstreeks: met `open -a` toont de app direct na de start een fout.
-2. Geef op een macOS-server Control Center eenmalig **Schermopname** en **Toegankelijkheid** in Systeeminstellingen. De server heeft een GUI-sessie nodig; desktopapps draaien niet op Windows.
-3. Klik op **Openen** in de rij van de app. **Opnieuw bouwen en openen** voert de `prepare`-taak van de app opnieuw uit en start de app opnieuw.
-
-Agents bedienen de vensters van de app met `app_use`, dat alleen de processen van deze omgeving bereikt. Starten van de app door een agent vraagt standaard eerst om toestemming, en invoer van de agent stopt zolang een persoon de controle heeft.
+Het wijzigen van doorsturingen vereist schrijfrechten op de repo's van de ruimte; leesbeperkte leden kunnen ze wel bekijken.
 
 ## Gerelateerde gidsen
 
-- [Ruimtes gebruiken](/nl-NL/handleiding/gidsen/ruimtes/)
-- [Poorten doorsturen vanaf een terminal](/nl-NL/handleiding/gidsen/vm-poorten/)
-- [Een agent een testmachine geven](/nl-NL/handleiding/gidsen/rigs-gebruiken/)
-- [Beveiligingen configureren](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)
+- [Testen op wegwerpmachines (rigs)](/nl-NL/handleiding/gidsen/rigs-gebruiken/)
+- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
+- [Beveiligingsregels en sandboxbeleid](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)
 
 ## Gerelateerde concepten
 
-- [Autorisatie](/nl-NL/handleiding/concepten/autorisatie/): wie kan opslaan, goedkeuren en starten
-- [Rigs en enclosures](/nl-NL/handleiding/concepten/rigs/)
+- [Rigs (wegwerpmachines)](/nl-NL/handleiding/concepten/rigs/)
+- [Referentie voor omgevingen en rigs](/nl-NL/handleiding/referentie/omgevingen/)

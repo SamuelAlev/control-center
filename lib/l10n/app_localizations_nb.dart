@@ -66,13 +66,35 @@ class AppLocalizationsNb extends AppLocalizations {
       'Start appen på nytt slik at den henter den nyeste serverbyggingen.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Oppdater den tilkoblede serveren og start cc_server-prosessen på nytt.';
+
+  @override
   String get agentActivityWaiting => 'Venter på aktivitet…';
 
   @override
   String get created => 'Opprettet';
 
   @override
-  String get dictationStart => 'Start diktering';
+  String dictationStart(String shortcut) {
+    return 'Start diktering ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Stopp diktering ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Hold for å snakke ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Slipp for å stoppe';
+
+  @override
+  String get dictationFinalizing => 'Fullfører…';
 
   @override
   String get dictationListening => 'Lytter…';
@@ -1695,7 +1717,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Krasj-, feil- og ytelsesdiagnostikk sendes for å hjelpe å rette feil (kun utgivelsesbygg).';
+      'Krasj-, feil- og ytelsesdiagnostikk sendes for å hjelpe å rette feil.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1707,14 +1729,14 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Send krasj-, feil- og ytelsesdiagnostikk slik at vi kan rette problemer raskere (kun utgivelsesbygg). Du kan endre dette når som helst i Innstillinger → Personvern.';
+      'Send krasj-, feil- og ytelsesdiagnostikk slik at vi kan rette problemer raskere. Du kan endre dette når som helst i Innstillinger → Personvern.';
 
   @override
   String get usageAnalyticsTitle => 'Del bruksanalyse';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Alle klienter av denne serveren sender pseudonymiserte brukshendelser (skjermer, handlinger, antall), kun i utgivelsesbygg. Aldri navn, meldingsinnhold, filstier eller e-postadresser.';
+      'Alle klienter av denne serveren sender pseudonymiserte brukshendelser (skjermer, handlinger, antall). Aldri navn, meldingsinnhold, filstier eller e-postadresser.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1730,7 +1752,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Send pseudonymiserte brukshendelser fra alle klienter av denne serveren slik at vi ser hvilke funksjoner som hjelper (kun utgivelsesbygg). Aldri navn, meldingsinnhold, filstier eller e-postadresser. Du kan endre dette når som helst i Innstillinger → Personvern.';
+      'Send pseudonymiserte brukshendelser fra alle klienter av denne serveren slik at vi ser hvilke funksjoner som hjelper. Aldri navn, meldingsinnhold, filstier eller e-postadresser. Du kan endre dette når som helst i Innstillinger → Personvern.';
 
   @override
   String get blocked => 'Blokkert';
@@ -12683,7 +12705,16 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'Den kjørende cc_server er $serverVersion mens denne appen er $appVersion. Start appen på nytt slik at den tar i bruk den nyeste medfølgende serverbyggen; under utvikling, bygg den på nytt med `dart build cli` i apps/cc_server.';
+    return 'Den kjørende cc_server er $serverVersion mens denne appen er $appVersion. Start appen på nytt slik at den tar i bruk den nyeste medfølgende serverbyggen.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'Den tilkoblede serveren er eldre enn denne appen';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'Den tilkoblede cc_server er $serverVersion mens denne appen er $appVersion. Oppdater serveren og start cc_server-prosessen på nytt.';
   }
 
   @override
@@ -17000,6 +17031,72 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Slå på ikonet i systemstatusfeltet for å holde Control Center i gang med vinduet lukket.';
+
+  @override
+  String get desktopSectionDictation => 'Diktér hvor som helst';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Snarvei';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Trykk i en hvilken som helst app for å starte diktering, og igjen for å sette inn teksten der markøren er.';
+
+  @override
+  String get desktopDictationRecord => 'Ta opp snarvei';
+
+  @override
+  String get desktopDictationRecording => 'Trykk en snarvei…';
+
+  @override
+  String get desktopDictationClear => 'Fjern snarvei';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Kombiner en modifikatortast med en bokstav, et siffer eller mellomrom, eller bruk en funksjonstast.';
+
+  @override
+  String get desktopDictationReserved =>
+      'Systemet eller de fleste appene bruker allerede denne kombinasjonen. Velg en annen.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Dette systemet lar ikke apper holde på en snarvei mens en annen app er i forgrunnen.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Tillat Control Center å skrive i andre apper';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS ber om tillatelsen Tilgjengelighet før én app kan skrive i en annen. Uten den blir diktert tekst kopiert, og du må lime den inn selv.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Be om tillatelse';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'På dette systemet kopieres diktert tekst til utklippstavlen, så du kan lime den inn.';
+
+  @override
+  String get dictationHudInserted => 'Satt inn';
+
+  @override
+  String get dictationHudCopied => 'Kopiert. Lim det inn der du trenger det.';
+
+  @override
+  String get dictationHudNothingHeard => 'Ingen lyd hørt';
+
+  @override
+  String get dictationHudCancel => 'Avbryt diktering';
+
+  @override
+  String get dictationHudStop => 'Stopp og sett inn';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut brukes allerede av en annen app eller av systemet. Ta opp en annen snarvei.';
+  }
 
   @override
   String get desktopSectionLogin => 'Oppstart';
@@ -22493,7 +22590,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22588,6 +22685,59 @@ class AppLocalizationsNb extends AppLocalizations {
   String get documentCanvasToolLaser => 'Laserpeker';
 
   @override
+  String get documentCanvasToolFill => 'Fyll';
+
+  @override
+  String get documentCanvasToolEmbed => 'Innbygging';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name er for stor. Tavlen tar imot filer på opptil $megabytes MB.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Laster opp $count filer',
+      one: 'Laster opp $count fil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filer lastet opp',
+      one: '$count fil lastet opp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent av $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'Venter';
+
+  @override
+  String get documentCanvasUploadPaused => 'Pauset';
+
+  @override
+  String get documentCanvasUploadPause => 'Pause opplasting';
+
+  @override
+  String get documentCanvasUploadResume => 'Fortsett opplasting';
+
+  @override
+  String get documentCanvasUploadCancel => 'Avbryt opplasting';
+
+  @override
   String get documentCanvasToolLock => 'Behold verktøyet aktivt etter tegning';
 
   @override
@@ -22651,9 +22801,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get documentCanvasLink => 'Lenke';
 
   @override
-  String get documentCanvasEditPoints => 'Rediger punkter';
-
-  @override
   String get documentCanvasLock => 'Lås';
 
   @override
@@ -22672,19 +22819,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get documentCanvasOpacity => 'Ugjennomsiktighet';
 
   @override
-  String get documentCanvasFill => 'Fyll';
-
-  @override
   String get documentCanvasSolid => 'Heltrukket';
-
-  @override
-  String get documentCanvasFillHachure => 'Skravering';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Krysskravering';
-
-  @override
-  String get documentCanvasFillZigzag => 'Sikksakk';
 
   @override
   String get documentCanvasStrokeWidth => 'Linjebredde';
@@ -22711,18 +22846,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Prikket';
 
   @override
-  String get documentCanvasSloppiness => 'Ujevnhet';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Arkitekt';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Kunstner';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Tegneserietegner';
-
-  @override
   String get documentCanvasEdges => 'Hjørner';
 
   @override
@@ -22732,16 +22855,10 @@ class AppLocalizationsNb extends AppLocalizations {
   String get documentCanvasRound => 'Runde';
 
   @override
-  String get documentCanvasBreakPolygon => 'Bryt mangekant';
-
-  @override
   String get documentCanvasArrowType => 'Pilype';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Skarp vinkel';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Rund vinkel';
 
   @override
   String get documentCanvasArrowheadStart => 'Startpilspiss';
@@ -22762,32 +22879,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Trekant';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Trekantkontur';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Sirkel';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Sirkelkontur';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Diamantkontur';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: én';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: mange';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Crow\'s foot: én eller mange';
-
-  @override
   String get documentCanvasFont => 'Skrift';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Håndskrevet';
 
   @override
   String get documentCanvasFontNormal => 'Normal';
@@ -22820,20 +22912,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'Midtstill vertikalt';
 
   @override
-  String get documentCanvasLinkToElement => 'Lenke til element';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Klikk på et element for å lenke til det';
-
-  @override
-  String get documentCanvasLinkedElement => 'Et annet element på denne tavlen';
-
-  @override
   String get documentCanvasLinkEdit => 'Rediger lenke';
-
-  @override
-  String get documentCanvasLinkRemove => 'Fjern lenke';
 
   @override
   String get documentCanvasFindHint => 'Søk på tavlen';

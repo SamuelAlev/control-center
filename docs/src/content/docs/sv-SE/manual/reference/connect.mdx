@@ -1,361 +1,46 @@
 ---
 title: Referens för Control Center Connect
-description: Vad Connect ser och aldrig ser, de tre lägena, arbetsytans eget val, installationsidentitet, förseglade inloggningsuppgifter, förtroende för konfigurationen och varje inställning, åtgärd och statuskod.
+description: Vad Connect ser och inte ser, lägen, överstyrningar per arbetsyta, förseglade inloggningsuppgifter, åtgärder och statuskoder, miljövariabler och säkerhetshändelser.
 slug: sv-SE/handbok/referens/connect
-sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
+sourceHash: 0c526a958f56aa7389f20650f35a5f3e8f830c6f
 ---
 
-Control Center Connect kör leverantörsinloggningar för servrar som inte har
-registrerat egna appar. En server använder antingen Control Centers hostade
-Connect, en Connect som organisationen kör
-([Kör en Connect-server](/sv-SE/handbok/how-to-guider/kor-connect-server/)),
-eller ingen alls. Valet görs under **Inställningar → Server → Enkel inloggning →
-Control Center Connect**, med `cc_server connect` eller med `CC_CONNECT_URL`. En
-arbetsyta följer det, om inte en administratör valt något annat för just den
-arbetsytan under **Inställningar → Arbetsyta → Integrationer**
-([Arbetsytans eget val](#arbetsytans-eget-val)).
+Connect hanterar OAuth-inloggningar (`github`, `google`, `linear`, `linear_app`, `slack`) och Klipy GIF-sökning (`klipy`) för servrar utan egna leverantörsappar. Ställs in under **Inställningar → Server → Enkel inloggning**, med `cc_server connect` eller `CC_CONNECT_URL` (`hosted` \| `off` \| URL).
 
-## Spår
+## Lägen och överstyrning per arbetsyta
 
-Under **Använd mina egna appar** (eller innan någon har valt) körs ett spår på serverns egen app när en sådan är fullständigt konfigurerad, annars är det otillgängligt. Med Control Center Connect eller en egen Connect betjänar Connect varje spår det hanterar: serverns egna appar förblir sparade men används inte, varken för inloggningar, serverautomatisering eller den status servern rapporterar. En arbetsyta som valt ett eget läge kör varje spår enligt det valet i stället.
-
-| Spår         | En egen app behöver                              | Via Connect                                                    |
-| ------------ | ------------------------------------------------ | --------------------------------------------------------- |
-| `github`     | App-ID, privat nyckel, klient-ID och klienthemlighet | Personer loggar in i den delade GitHub-appen               |
-| `google`     | Klient-ID och klienthemlighet                    | Personer ansluter Google Calendar                              |
-| `linear`     | Klient-ID                                        | Personer loggar in på Linear                                   |
-| `linear_app` | Klient-ID                                        | En administratör för arbetsytan ansluter Linears appaktör      |
-| `slack`      | En arbetsytas egen anslutning till en Slack-app  | En administratör för arbetsytan ansluter Slack till den delade Slack-appen |
-| `klipy`      | `KLIPY_APP_KEY`                                  | GIF-sökning, med Connect som proxy                             |
-
-En egen app som bara är delvis konfigurerad gör sitt spår till ett fel, aldrig
-till en tyst återgång till Connect. En arbetsyta som väljer **Använd mina egna
-appar** går aldrig via serverns appar eller någon Connect, för någon leverantör.
-Byte av serverns Connect-val loggar ingen ut från en arbetsyta som gjort ett eget
-val.
+- **Serverlägen:** `unset`, `hosted` (`https://connect.usectrl.dev`, Ed25519-signerad konfiguration), `custom` (HTTPS eller loopback-`http`, fäster app- och klient-ID vid första användning), `off` (endast egna appar).
+- **Överstyrning per arbetsyta** (**Inställningar → Arbetsyta → Integrationer**): `inherit` (*Samma som den här servern*), `hosted`, `own` (faller aldrig tillbaka till server/Connect), `custom` (endast publik HTTPS; blockeras om `CC_CONNECT_URL` låser servern).
 
 ## Vad Connect ser och aldrig ser
 
-| Connect ser                                                                                   | Connect ser aldrig                                                    |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Serverns installations-id och begärandesignaturer | Källkod, repoinnehåll eller diffar                             |
-| Texten och filsökvägarna i granskningar, granskningskommentarer och svar som den publicerar som boten, bara i minnet: aldrig lagrade eller loggade | Pull request-text som den inte uppmanas att publicera                              |
-| Leverantörskontot som loggade in, under inloggningen                                          | Ärenden, transkript eller något i en arbetsytas databas               |
-| Vilken arbetsyta en inloggningsuppgift tillhör, som ett ogenomskinligt id inuti sigillet      | Serverns egna app-hemligheter: de lämnar aldrig servern |
-| Repot som en GitHub-token för ett enda repo utfärdas för                                      | Uppdateringstoken i vila: de finns bara inuti sigill som servern behåller |
-| Slack-teamet bundet till servern                    | Linear-hemligheter: servern byter själv Linears kod                   |
-| GIF-söktermer, när den är proxy för Klipy                                                     | Lösenord, parkopplingsnycklar eller nycklar till modelleverantörer    |
-| Referenser till Slack-händelser (team, kanal, meddelande-id) och text i slash-kommandon       | Text i Slack-meddelanden: Connect släpper den när den kommer in, och servern läser meddelandet direkt från Slack |
+| Ser | Ser aldrig |
+| --- | --- |
+| Installations-ID, begärandesignaturer, ogenomskinligt arbetsytans-ID i förseglingen | Källkod, repoinnehåll, diffar, PR-text som inte publiceras |
+| Review- och kommentarstext publicerad som bot (endast i minnet, lagras eller loggas aldrig) | Ärenden, transkript, innehåll i arbetsytans databas |
+| Konto under inloggning, målrepo för 1-repo GitHub-token | Serverappars hemligheter, uppdateringstoken i vila, Linear-hemligheter |
+| Slack-teambindning, händelsereferenser, text i snedstreckskommandon, Klipy-sökfråga | Slack-meddelandetext (släpps vid ankomst), lösenord, parkopplings- och LLM-nycklar |
 
-Connect behåller påbörjade inloggningar, nonces och cachar i högst 10 minuter, och
-timvisa användningsräknare i högst två timmar. En GitHub-token för ett enda repo som
-utfärdats som person ligger kvar registrerad, förseglad till inloggningen som bad om
-den, tills den går ut (högst 8 timmar), så att Connect kan lämna ut den igen och
-återkalla den vid frånkoppling. Dess enda varaktiga poster är Slack-bindningar (vilken
-server varje Slack-team är bundet till), utfasade installations-id:n och, som hashar i stället för id:n, vilka servrar och konton som har loggat in. Fel bär en kod,
-aldrig leverantörens svar. Loggarna registrerar installations-id:n bara som nyckelade
-hashar, och en GitHub-token bara som den `hashed_token` som GitHubs granskningslogg för
-organisationen visar för den, så att en organisationsägare kan matcha de två.
+Påbörjade inloggningar och nonces går ut efter **10 min** (5 felaktiga koder avbryter inloggningen); 1-repo GitHub-token lever ≤8 h; bot-token ≤1 h.
 
-## Lägen
+- **Installationsidentitet:** en 32-byte `connect_install_key` härleder en Ed25519-nyckel per Connect (RFC 9421-signering) och ett 26-tecken **Installations-id**.
+- **Delad bot:** varje server kan läsa/kommentera och publicera AI-granskningar (godkänner **Ship**, begär ändringar vid kritisk **Block**; pushar eller öppnar aldrig PR:er och godkänner aldrig agentöppnade PR:er). Övriga botgranskningsskrivningar kräver `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
+- **Åtgärder:** serverägaren (`connect.{status, configure, test, confirmPins, rotateKey}`), arbetsytan (`workspaceConnect.{status, set, test, confirmPins}`), användaren (`oauth.{lanes, begin, status, complete, connections, disconnect}`).
+- **Statuskoder:** `hosted_unprovisioned`, `signature`, `rollback`, `unreachable`, `install_blocked`, `pins_changed`, `protocol`.
 
-| Läge     | Inställning                       | Beteende                                                                                                 |
-| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Ej angivet | Ny server                       | Inget spår använder Connect. Introduktionen ber serverns ägare att välja                                 |
-| `hosted` | **Använd Control Centers appar**  | `https://connect.usectrl.dev`, med en konfiguration som signerats offline. Serverns egna appar används inte                                |
-| `custom` | **Använd en egen Connect-server** | En Connect på en HTTPS-URL (`http` bara på loopback), betrodd vid första användningen. Serverns egna appar används inte                   |
-| `off`    | **Använd mina egna appar**        | Inget spår använder Connect. Bara egna appar loggar in personer                                          |
+## Connect-serverns miljövariabler
 
-`CC_CONNECT_URL` i serverns miljö eller `.env` låser valet: `hosted`, `off` eller
-en Connect-URL. Inställningarna visar då låset och kan inte ändra det.
+Varje hemlighet accepterar `NAME_FILE` (laddas om inom ≤30 s); **dubbla** hemligheter accepterar också `NAME_PREVIOUS` / `NAME_PREVIOUS_FILE`. Ogiltig konfiguration avslutas med `78`.
 
-En server läser Connects konfiguration högst var 10:e minut och väntar högst 5
-sekunder på varje anrop. När Connect inte går att nå används den senaste
-fungerande konfigurationen, och inställningarna markerar den som inaktuell.
-
-## Arbetsytans eget val
-
-**Inställningar → Arbetsyta → Integrationer → Control Center Connect** åsidosätter
-serverns val för en arbetsyta. Varje medlem ser det och var varje inloggning körs;
-bara en administratör för arbetsytan ändrar det.
-
-| Val                                 | Beteende                                                                                                       |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Samma som den här servern**       | Standardvalet. Arbetsytan kör på det serverägaren valt; alternativet anger vilket det är                      |
-| **Använd Control Centers appar**    | Control Centers hostade Connect, oavsett vad servern använder                                                  |
-| **Använd mina egna appar**          | Bara arbetsytans egna appar: dess GitHub-app, Google-klient, Linear-applikation, Klipy-nyckel och Slack-app. En leverantör utan egen app är av här; en delvis konfigurerad är ett installationsfel |
-| **Använd en egen Connect-server**   | En Connect på en HTTPS-adress som arbetsytan anger. Adresser på ett privat eller lokalt nätverk avvisas        |
-
-- Alla val utom **Samma som den här servern** håller varje persons GitHub- och
-  Linear-inloggningar i en egen plats för arbetsytan, så de aldrig blandas med de
-  serveromfattande
-- Byte frågar först: alla i arbetsytan loggar in på GitHub, Linear och Google
-  Calendar igen via de nya apparna
-- Arbetsytans egna Slack-appanslutning fungerar under alla val; **Lägg till
-  Control Center i Slack** följer valet
-- `CC_CONNECT_URL` låser också ute arbetsytor från en egen Connect: de kan följa
-  servern eller använda sina egna appar
-- En arbetsytas egna Connect litas på första användningen för just den arbetsytan:
-  **Lita på nya appar** där ändrar aldrig vad servern eller någon annan arbetsyta
-  litar på
-
-## Installationsidentitet
-
-| Post                 | Vad det är                                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Installationsnyckel  | Ett frö på 32 byte i serverns hemlighetsfil (`connect_install_key`), skilt från nycklarna för enhetsparkoppling   |
-| Nyckel per Connect   | En Ed25519-nyckel härledd från fröet och Connects adress. Varje begäran till Connect signeras med den (RFC 9421) |
-| Installations-id     | 26 tecken härledda från den publika nyckeln. Visas i inställningarna och av `cc_server connect status`           |
-
-Samma server har ett annat installations-id för varje Connect-adress. Id:t
-ändras bara när nyckeln byts.
-
-## Förseglade inloggningsuppgifter
-
-En inloggning via Connect returnerar ett **sigill för inloggningsuppgiften**: en
-krypterad blob som bara den Connect som skapade den kan öppna. Den är bunden till
-leverantören, Connect-adressen, installations-id:t, arbetsytan,
-leverantörskontot, appen och hemlighetens generation.
-
-- Servern lagrar sigillet och installations-id:t det förseglades för.
-  Åtkomsttoken stannar i minnet
-- För att förnya skickar servern tillbaka sigillet och får en ny åtkomsttoken och
-  ett nytt sigill
-- Ett sigill vars installations-id eller Connect-adress inte längre stämmer tas
-  bort nästa gång det läses, och den personen loggar in igen. Det händer efter ett
-  nyckelbyte, ett byte till en annan Connect, eller en datakatalog som
-  återställts på en annan server
-- Ett sigill som Connect inte kan öppna avvisas med `access_denied`
-
-## GitHub-installationer
-
-En installation av den delade GitHub-appen kan användas från varje server. Connect
-för ingen förteckning över vilken server som får använda den.
-
-- **Installera GitHub-appen** under **Inställningar → Arbetsyta → Integrationer** öppnar appens installationssida på GitHub
-- En token för ett enda repo kräver att appen är installerad hos repots ägare
-  och att den inloggade personen har åtkomst till repot. Det är personens egen
-  token, begränsad till personens roll, aldrig mer
-- En organisation begränsar Control Center på GitHub: genom att ta bort
-  installationen, begränsa repos eller ta bort personen
-- En organisation som tillämpar en IP-tillåtelselista för GitHub kan inte använda den
-  hostade Connect, vars adresser inte är fasta. Den registrerar i stället sin egen
-  GitHub-app, på sina servrar eller på en Connect den kör
-- **Koppla från** återkallar bara den inloggningen: Connect använder sin uppdateringstoken
-  en gång och tar bort det som den ger tillbaka, tar bort sin användartoken och de tokens
-  för ett enda repo som Connect utfärdat åt den. En kopia av dess sigill som någonstans
-  sparats slutar fungera. Personens inloggningar på andra servrar och arbetsytor fortsätter
-  att fungera. För att ta bort Control Center från ett GitHub-konto helt, återkalla det på
-  GitHub under **Settings → Applications → Authorized GitHub Apps → Revoke**
-
-### Den delade boten
-
-Tokens utfärdade som appens bot (`as: app`) visar samma bot på GitHub för varje server som
-använder samma Connect: GitHub kan inte skilja de servrarna åt.
-
-- Varje server får låta boten läsa och kommentera: `read`, `review` och `comment`
-  (kommentarer, etiketter, tilldelningar och reaktioner på ärenden och pull requests)
-- För varje server publicerar Connect självt som boten: en publicerad AI-granskning med sitt omdöme, granskningskommentarer inline, svar i en granskningstråd och 👀-anspråket på en granskningskommentar. Den kontrollerar först att personen som bad om det kan pusha till repot
-- En publicerad AI-granskning godkänner vid **Ship** och begär ändringar vid **Block** med ett kritiskt fynd; allt annat är en kommentar, som också återkallar bottens tidigare omdöme. Boten godkänner aldrig en pull request som en agent öppnat. På en delad Connect kan ett godkännande komma från vilken server som helst där någon som kan pusha har loggat in, så lämna boten utanför en grens obligatoriska granskare, eller använd din egen GitHub-app. Varje annat automatiskt godkännande nekas
-- Varje annan granskningsändring som boten gör (`bot`, som skriver pull requests), som en granskarbegäran, är bara tillåten för servrar som Connect-operatören listar i `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`. Varje annan server får svaret `needs_requester` och gör ändringen med den ansvariga personens egen token, under hens namn
-- Att pusha, skapa en gren och öppna en pull request (`write`) utfärdas aldrig som den
-  delade boten. De använder alltid den begärandes egen inloggning
-- En server eller arbetsyta med en egen GitHub-app behåller boten för allt detta, granskningar
-  inräknade
-
-### Vad organisationsägare och medlemmar bör veta
-
-- En server som någon loggar in på håller deras App-användartoken, för anrop som bara personen kan göra: upp till 8 timmar per token, förnyad tills de kopplar från. Den kan agera som dem på varje repo som den delade appen är installerad på och som de kan nå. Connect kan stänga av en server för gott (en utfasad eller nekad installation), men en token som redan lämnats ut förblir giltig tills den går ut
-- Att installera den delade GitHub-appen på en organisation ger samtycke för varje
-  Control Center-server som någon medlem loggar in på, inte för en server
-- Den hostade Connect håller sin förseglingsnyckel och den delade GitHub-appens privata nyckel i miljövariabler, inte i ett nyckelvalv som bara signerar eller dekrypterar
-- En organisation som vill ha en egen gräns registrerar sin egen GitHub-app och kör sin egen
-  Connect ([Kör en Connect-server](/sv-SE/handbok/how-to-guider/kor-connect-server/)), eller konfigurerar appen
-  på sina egna servrar
-
-## Förtroende för konfigurationen
-
-| Connect | Hur servern litar på dess konfiguration                                                                                                   |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Hostad  | Verifierar en Ed25519-signatur mot nycklar som är inkompilerade i byggnaden. Avvisar en epok som är lägre än den högsta den har sett (`rollback`) |
-| Egen    | Låser GitHub-appens app-ID och klient-ID, klient-id:na för Google och Linear, och Slack-appens app- och klient-id:n vid första användningen. En ändring pausar Connect-inloggningar (`pins_changed`) tills serverns ägare trycker på **Lita på nya appar** |
-
-## Åtgärder
-
-Serverns Connect-inställningar är bara för serverns ägare.
-
-| Åtgärd                | Gör                                                                                    |
-| --------------------- | -------------------------------------------------------------------------------------- |
-| `connect.status`      | Läge, URL, lås, installations-id, hälsa, konfigurationens epok och varje spårs källa   |
-| `connect.configure`   | Anger `hosted`, `custom` (med `url`) eller `off`                                       |
-| `connect.test`        | Hämtar konfigurationen igen och rapporterar hälsan                                     |
-| `connect.confirmPins` | Godtar en egen Connects ändrade identifierare                                          |
-| `connect.rotateKey`   | Skapar en ny installationsnyckel och ett nytt installations-id (`force` ersätter det även när en Connect inte kunde fasa ut den gamla); se [Byt installationsnyckeln](#byt-installationsnyckeln) |
-
-Arbetsytans eget val har egna åtgärder, som var och en anger arbetsytan:
-
-| Åtgärd                         | Vem                          | Gör                                                                                 |
-| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
-| `workspaceConnect.status`      | Vilken medlem som helst      | Valet, vad det löser till, hälsa och varje leverantörs källa. Installations-id och väntande fästen bara för administratörer |
-| `workspaceConnect.set`         | Administratör för arbetsytan | Anger `inherit`, `hosted`, `custom` (med `url`) eller `own`                         |
-| `workspaceConnect.test`        | Administratör för arbetsytan | Hämtar arbetsytans Connect-konfiguration igen och rapporterar hälsan               |
-| `workspaceConnect.confirmPins` | Administratör för arbetsytan | Godtar arbetsytans egna Connect-servers ändrade identifierare                       |
-
-Själva inloggningarna använder `oauth.lanes`, `oauth.begin`, `oauth.status`,
-`oauth.complete`, `oauth.connections` och `oauth.disconnect`. Personen är alltid
-den inloggade anroparen.
-
-## Inloggning via Connect
-
-1. Servern ber Connect att starta spåret och får leverantörens
-   auktoriserings-URL, som den kontrollerar innan den visar den. GitHub visar alltid sin
-   kontoväljare
-2. Personen godkänner i webbläsaren. Leverantören återvänder till Connect
-3. Connect visar vad servern som startade inloggningen kommer att kunna göra som personen, och hur länge, och ber dem fortsätta bara om de startade inloggningen själva. Den säger också när webbläsaren är på ett annat nätverk än det inloggningen startades från. **Avbryt** avslutar inloggningen: leverantörens kod används aldrig
-4. Efter **Fortsätt** visar Connect en kod på 8 tecken och en länk
-   `control-center://oauth-done`. Den som får koden får den just godkända åtkomsten, så den
-   går bara dit inloggningen startades
-5. Personen skriver in koden i appen eller följer länken. Servern hämtar
-   inloggningen med koden och sitt eget bevis på begäran
-
-En inloggning går ut efter 10 minuter. Fem felaktiga koder avslutar den. En länk som den här appen inte startade avvisas med **Inloggningen startades inte här**. Ett anrop över en av Connects [gränser](#konfiguration-loggar-och-gränser) avvisas med `rate_limited`, och servern försöker igen senare utan att logga ut någon. En inloggning över personens gräns ångras hos GitHub och avvisas.
-
-## Byt installationsnyckeln
-
-Byt den när serverns hemlighetsfil kan ha läckt. Bara serverns ägare kan, och bara i appen:
-
-1. Öppna **Inställningar → Server → Enkel inloggning** och tryck på **Byt nyckel** på kortet **Control Center Connect**, och bekräfta sedan
-2. Om **Connect kunde inte fasa ut den gamla nyckeln** visas, försök igen när Connect går att nå, eller tryck på **Rotera ändå**
-3. Med en egen Connect skickar du dess operatör det nya **Installations-id:t** för tillåtlistan
-
-Vid rotation:
-
-- Loggas alla ut från varje spår som körs via Connect. För varje Connect-server som den gamla nyckeln användes med återkallar servern de GitHub- och Slack-inloggningar den har därifrån (en Google-inloggning har inget att återkalla och förfaller)
-- Fasas det gamla installations-id:t ut hos var och en av dessa Connect-servrar, signerat med den gamla nyckeln och styrkt med ett sigill som servern har från den Connect. Därefter avvisar Connect varje begäran som görs med den gamla nyckeln, så ett sigill eller en kopia av den gamla nyckeln som tagits från den här servern är värdelös, och de Slack-arbetsytor som var bundna till det gamla id:t frigörs så att de kan ansluta igen. Tokens som redan lämnats ut förblir giltiga tills de går ut (en timme för en bot-token, åtta timmar för en persons). En Connect-server som servern inte har något sigill från har inget att fasa ut och hoppas över
-- Ger sedan servern en ny installationsnyckel och ett nytt installations-id
-- Stoppar innan nycklarna byts när en Connect-server inte går att nå eller vägrar fasa ut det gamla id:t. **Rotera ändå** byter nycklar oavsett; det gamla installations-id:t förblir då användbart hos den Connect tills dess tokens går ut, högst 8 timmar för GitHub
-- Lämnar inloggningar via serverns egna appar orörda
-
-## Statuskoder
-
-| Kod                    | Betydelse                                                            |
-| ---------------------- | -------------------------------------------------------------------- |
-| `hosted_unprovisioned` | Den här byggnaden har ingen nyckel för den hostade konfigurationen   |
-| `signature`            | Den hostade konfigurationen klarade inte signaturkontrollen          |
-| `rollback`             | Connect serverade en äldre konfiguration än servern redan har sett   |
-| `unreachable`          | Servern kan inte nå Connect                                          |
-| `install_blocked`      | Connect tillåter inte det här installations-id:t, eller så har det fasats ut |
-| `pins_changed`         | En egen Connect annonserade andra app-identifierare                  |
-| `protocol`             | Connect svarade i en form som den här servern inte förstår           |
-
-## Connect-serverns konfiguration
-
-En Connect du kör ([Kör en Connect-server](/sv-SE/handbok/how-to-guider/kor-connect-server/)) tar alla inställningar från en miljövariabel. Vilken hemlighet som helst kan i stället komma från en monterad fil: sätt `NAME_FILE` i stället för `NAME` (att sätta båda avvisas). Connect läser om filen högst var 30:e sekund och behåller det senaste giltiga värdet. Hemligheter markerade **dual** accepterar också `NAME_PREVIOUS` (eller `NAME_PREVIOUS_FILE`) under en rotation.
-
-Connect vägrar att starta (avslutskod `78`) när dess konfiguration är öppen, osäker eller halvfärdig, och skriver ut vilken variabel som är fel. En leverantör vars variabler är ofullständiga lämnas utanför sin konfiguration och svarar `provider_unavailable`.
-
-### Adress och åtkomst
-
-| Variabel                        | Standard  | Betydelse                                                                                                                        |
-| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECT_PUBLIC_URL`            | krävs     | Den kanoniska offentliga URL:en. HTTPS, eller `http` bara på loopback. En sökväg innebär en montering. Ingen fråga eller fragment |
-| `CONNECT_ALLOWED_INSTALLS`      | krävs  | Kommaseparerade installations-id:n. `*` godtas bara tillsammans med en signerad konfiguration                                           |
-| `CONNECT_DENY_INSTALLS`         |           | Installations-id:n som avvisas även när de är tillåtna                                                                           |
-| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | Numeriska GitHub-ägar-id:n. När den är angiven utfärdas repotoken bara för repos som de äger. Den begränsar inte vem som loggar in: en person som får använda denna Connect får ändå sin egen App-användartoken. Vill du betjäna en enda organisation, håll appen privat för den |
-| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |      | Installations-id:n som får låta appens bot göra granskningsändringar utöver en publicerad AI-granskning, granskningskommentarer och svar. Tom som standard; `*` avvisas, och varje id måste också vara tillåtet |
-| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | Bindningsadress och port                                                                                                 |
-| `CONNECT_TRUST_PROXY`           | `0`       | Betrodda proxyhopp i `X-Forwarded-For` (0 till 8). Används för gränserna per adress, sidan för inloggningsgodkännandets nätverkstips och den loggade adressen. Bakom en proxy räknar `0` varje klient som proxyn, och loggen säger det en gång |
-
-### Leverantörsspår
-
-| Variabel                        | Standard  | Betydelse                                                                                                                        |
-| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |          | GitHub-appen                                                               |
-| `CONNECT_GITHUB_CLIENT_SECRET`                                              |          | Hemlighet, dual                                                            |
-| `CONNECT_GITHUB_APP_PRIVATE_KEY`                                            |          | Hemlighet. Appens privata nyckel (PEM)                                     |
-| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |          | Google-klienten. Hemligheten är dual                                       |
-| `CONNECT_LINEAR_CLIENT_ID`                                                  |          | Linear-applikationen. Ingen hemlighet                                      |
-| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |          | Slack-appen                                                                |
-| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |          | Hemligheter, dual                                                          |
-| `CONNECT_KLIPY_APP_KEY`                                                     |          | Nyckel för GIF-sökning i Klipy. Hemlighet, dual                            |
-| `CONNECT_KLIPY_MODE`                                                        | `proxy`  | `proxy` behåller nyckeln i Connect; `key` lämnar den till servrarna        |
-| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`      | GitHub, Google och Slack: generationen som registreras i nya sigill        |
-| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`      | GitHub, Google och Slack: äldre sigill måste logga in igen                 |
-| `CONNECT_<LANE>_ACCEPTS_NEW`                                                | `true`  | GitHub, Google, Linear och Slack: `false` stoppar nya inloggningar medan befintliga fortsätter förnyas |
-
-### Sigill, tillstånd och lagring
-
-| Variabel                        | Standard  | Betydelse                                                                                                                        |
-| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` eller `gcp-kms`                                                                                    |
-| `CONNECT_SEAL_KEYS`                                       |                            | Hemlighet, krävs för `local`. Kommaseparerade `kid:key`-poster, nyaste först; äldre poster dekrypterar fortfarande |
-| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`, krävs för `gcp-kms`                                      |
-| `CONNECT_STATE`                                           | `memory`                   | `memory` för en instans, `redis` för flera. En full minnesbutik nekar nya inloggningar och förfrågningar i stället för att glömma en levande post                                                                 |
-| `CONNECT_REDIS_URL`                                       |                            | Hemlighet. `redis://` eller `rediss://`. Redis 6.2 eller senare med `maxmemory-policy noeviction`, båda kontrolleras vid start                                                                                    |
-| `CONNECT_REDIS_CA_FILE`                                   |                            | CA-paket för `rediss://`                                                                                   |
-| `CONNECT_BINDINGS`                                        | `file`                     | Var bindningar till Slack-team finns: `file` eller `firestore`                                  |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` i avbildningen) | Innehåller `bindings.json` och `sightings.txt`. Låst av en Connect: en andra Connect på samma katalog startar inte |
-| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | databasen `(default)`      | För `CONNECT_BINDINGS=firestore`. Connect startar inte när Firestore inte svarar                                                                           |
-
-### Konfiguration, loggar och gränser
-
-| Variabel                        | Standard  | Betydelse                                                                                                                        |
-| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| `CONNECT_SIGNED_CONFIG_FILE`            |                    | En offline-signerad konfiguration, serverad som den är och läst på nytt var 30:e sekund. Används av Control Centers hostade Connect |
-| `CONNECT_SIGNED_CONFIG`                 |                    | Samma signerade konfiguration inline, läst en gång vid start. Att sätta båda avvisas                 |
-| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Nycklar som den signerade konfigurationen måste verifieras mot                                      |
-| `CONNECT_CONFIG_EPOCH`                  | `1`                | Epoken för konfigurationen som en egenhostad Connect genererar                                      |
-| `CONNECT_LOG_HMAC_KEY`                  | slumpmässig per process | Hemlighet. Ange den för att hålla taggarna som står för installations-id:n stabila över omstarter och instanser |
-| `CONNECT_SENTRY_DSN`                    |                    | Hemlighet. En https-Sentry-DSN som felrader och säkerhetssignaler rapporteras till: feltypen, stackramar, rutt och begär-id, aldrig ett meddelande, en kropp eller en header |
-| `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Sentry-miljön                                                                                       |
-| `CONNECT_LOG_PUSH_URL` | | En `https`-adress som varje loggrad också skickas till, i omgångar. Vanlig `http` endast på loopback eller en `.internal`-värd |
-| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Hemlighet. `Authorization`-headern som skickas med varje omgång, till exempel `Basic …` eller `Bearer …` |
-| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` skickar en array per omgång, `ndjson` en rad per loggrad |
-| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Rapporteras av `/v1/version`                                                                        |
-| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Begäranden per installation                                                                         |
-| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Begäranden per adress (en IPv6-adress räknas per /64)                                               |
-| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | Begäranden för hela instansen                                                                       |
-| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600`              | Slack-händelse- och kommandoleveranser per adress, räknade separat från andra begäranden            |
-| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100`          | Slack-händelse- och kommandoleveranser för hela instansen                                           |
-| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | Slack-händelser per team                                                                            |
-| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | GIF-sökningar per installation                                                                      |
-| `CONNECT_RATE_KLIPY_IP_PER_MINUTE`      | `240`              | GIF-sökningar per adress, över alla servrar                                                         |
-| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60`               | Startade inloggningar per adress                                                                    |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30`         | GitHub-tokens utfärdade per GitHub-konto på en server (inloggningar, förnyelser, repotokens)      |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × ovanstående (`120`) | Samma per GitHub-konto över alla servrar                                        |
-| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600`             | GitHub-tokens utfärdade per adress                                                                  |
-| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500`      | Nya GitHub-inloggningar för hela appen                                                              |
-| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120`     | Bot-tokens per server                                                                               |
-| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240`     | Bot-tokens per frågande GitHub-konto, över servrar                                                  |
-| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000`          | Bot-tokens för hela appen                                                                           |
-| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500`        | Förnyelser och repotokens för hela appen. Nya inloggningar har sin egen gräns ovan                  |
-| `CONNECT_GITHUB_TOKEN_CAP_WARN`         | `10`               | Levande repotokens ett GitHub-konto får ha innan Connect loggar en varning                          |
-| `CONNECT_RATE_RETIRE_IP_PER_HOUR`       | `10`               | Retirerade installations-id:n per adress (per /48 för IPv6)                                         |
-
-Gränserna för begäranden per installation, per adress och per instans räknas per instans; de övriga delas via tillståndslagret.
-
-### Hälsoslutpunkter
-
-| Sökväg        | Svarar med                                                                                        |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `/healthz`    | Processen svarar. Avbildningens hälsokontroll (`cc-connect --healthcheck`) avfrågar den              |
-| `/readyz`     | Tillståndslagren och bindningslagren svarar, och Redis, när den används, kör fortfarande `maxmemory-policy noeviction` |
-| `/v1/version` | Protokoll, version och avbildningens digest                                                                |
-
-### Säkerhetsloggshändelser
-
-| Händelse                       | Nivå  | Betyder                                                                                                      |
-| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
-| `security.refusals`            | fel | En sorts avvisning som upprepas. En blockerad eller utfasad server som fortfarande anropar, eller en inloggning som bränts av felaktiga bekräftelsekoder, räknas direkt; ogiltiga signaturer, återuppspelningar och förbrukade gränser efter en skur |
-| `security.install_first_seen`  | varning  | En server loggade in någon för första gången                                                             |
-| `security.account_new_install` | fel | Ett konto som redan loggat in på en server loggade in på en annan: en person lurad att godkänna en främlings server, eller en person med två servrar |
-| `security.sightings_unrecorded` | varning, fel | En första inloggning kunde inte registreras (lagret misslyckades, eller innehöll 200 000 digest). Inloggningen gick igenom |
-| `oauth.done_refused`           | varning  | Ett svar på samtyckessidan avvisades. Orsaken `origin` eller `no_origin` betyder att proxyn tappade `Origin` eller `Sec-Fetch-Site`, eller att `CONNECT_PUBLIC_URL` inte är adressen webbläsarna använder |
-
-För att skilja nytt från känt håller Connect hashar av installations-id:n och konto-id:n i `sightings.txt`, aldrig id:na själva.
+- **Adress och åtkomst:** `CONNECT_PUBLIC_URL` *(krävs)*, `CONNECT_ALLOWED_INSTALLS` *(krävs)*, `CONNECT_DENY_INSTALLS`, `CONNECT_GITHUB_ALLOWED_OWNERS`, `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`, `CONNECT_HOST` (`0.0.0.0`), `CONNECT_PORT` (`8790`), `CONNECT_TRUST_PROXY` (`0`–`8`).
+- **Leverantörsspår:** `CONNECT_GITHUB_{APP_ID, APP_SLUG, CLIENT_ID, CLIENT_SECRET*, APP_PRIVATE_KEY}`, `CONNECT_GOOGLE_{CLIENT_ID, CLIENT_SECRET*}`, `CONNECT_LINEAR_CLIENT_ID`, `CONNECT_SLACK_{APP_ID, CLIENT_ID, CLIENT_SECRET*, SIGNING_SECRET*}`, `CONNECT_KLIPY_{APP_KEY*, MODE=proxy|key}`, `CONNECT_<LANE>_{SECRET_GENERATION, MIN_SEAL_GENERATION, ACCEPTS_NEW}`. *(`*` = dubbel hemlighet.)*
+- **Förseglingar och tillstånd:** `CONNECT_SEAL_BACKEND` (`local`\|`gcp-kms`), `CONNECT_SEAL_KEYS`, `CONNECT_KMS_KEY`, `CONNECT_STATE` (`memory`\|`redis`), `CONNECT_REDIS_URL`, `CONNECT_REDIS_CA_FILE`, `CONNECT_BINDINGS` (`file`\|`firestore`), `CONNECT_DATA_DIR` (`/data`), `CONNECT_FIRESTORE_{PROJECT, DATABASE}`.
+- **Konfiguration, loggar och gränser:** `CONNECT_SIGNED_CONFIG[_FILE]`, `CONNECT_CONFIG_PUBLIC_KEYS`, `CONNECT_CONFIG_EPOCH` (`1`), `CONNECT_LOG_HMAC_KEY`, `CONNECT_SENTRY_{DSN, ENVIRONMENT}`, `CONNECT_LOG_PUSH_{URL, AUTHORIZATION, FORMAT=json|ndjson}`, `CONNECT_{VERSION, IMAGE_DIGEST}` och `CONNECT_RATE_*`-gränserna (standard per installation `600/m`, per IP `300/m`, globalt `500/s`, Slack-hook `600/m` IP / `100/s` globalt / `600/m` team, Klipy `120/m` installation / `240/m` IP, inloggningar `60/10m` IP, GitHub-token `30/h` konto-installation / `120/h` konto / `600/h` IP / `500/h` utbyte / `1500/h` tak, botmintningar `120/h` installation / `240/h` konto / `3000/h` tak, avregistrering `10/h` IP).
+- **Hälsoändpunkter:** `/healthz`, `/readyz`, `/v1/version`.
+- **Säkerhetsloggshändelser:** `security.refusals`, `security.install_first_seen`, `security.account_new_install`, `security.sightings_unrecorded`, `oauth.done_refused`.
 
 ## Se även
 
-- [Kör en Connect-server](/sv-SE/handbok/how-to-guider/kor-connect-server/)
-- [Skapa GitHub-appen](/sv-SE/handbok/how-to-guider/github-app/)
-- [`cc_server` CLI](/sv-SE/handbok/referens/cc-server-cli/)
+- [Var värd för Control Center Connect](/sv-SE/handbok/how-to-guider/kor-connect-server/)
+- [GitHub, GitLab och Bitbucket](/sv-SE/handbok/how-to-guider/anslut-kodvard/)
+- [`cc_server`-CLI och referens för säkerhetskopior](/sv-SE/handbok/referens/cc-server-cli/)

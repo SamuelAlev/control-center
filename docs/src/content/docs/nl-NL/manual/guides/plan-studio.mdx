@@ -1,83 +1,59 @@
 ---
-title: Werken in Plan Studio
-description: Bekijk, bewerk, schat, vergelijk en keur een plan goed in de editor van Plan Studio, en voer geparameteriseerde playbooks uit.
+title: Plan-modus en Plan Studio
+description: Laat een agent een gestructureerd plan of een orkestratie van het hele team voorstellen, bekijk kosten en risico in Plan Studio en keur het één keer goed om het uit te voeren.
 slug: nl-NL/handleiding/gidsen/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Wat orkestraties en plandocumenten zijn, lees je in [Orkestratie](/nl-NL/handleiding/concepten/orkestratie/) en [Planmodus gebruiken](/nl-NL/handleiding/gidsen/planmodus/).
+Wanneer een taak te groot of te riskant is om meteen met bewerkingen te beginnen, vraag je eerst om een plan. Control Center kent twee planningsworkflows, die allebei in **Planstudio** worden beoordeeld:
 
-## Een plan openen
+- **Plan-modus (`/plan`):** één agent onderzoekt alleen-lezen en dient een stapsgewijs plan in dat na goedkeuring in hetzelfde gesprek wordt uitgevoerd.
+- **Orkestratie (`Orchestrate`-modus):** een orkestrator (meestal je CEO-agent) splitst een groot doel op in rollen, subtickets, optioneel onderzoek en discussie, en synthese; goedkeuren zet het om in een uitvoerbare pipeline.
 
-Een plan hoort bij het gesprek dat het heeft opgeleverd: druk op **Open** op de rij van het plan in het gesprek, en Plan Studio opent als editortab ernaast.
+## Plan-modus (`/plan`)
 
-Om alle plannen te zien, kies je **Plannen** in het opdrachtpalet (⌘K).
+Zet een gesprek op de **Plan**-modus via het modusmenu (linksonder in de composer), `Shift+Tab`, of `/plan <request>`.
 
-Een **plandocument** opent alleen-lezen, met de verduidelijkende vragen die de agent stelde en de antwoorden die hij kreeg boven de graaf; je beoordeelt, schat in en keurt goed of wijst af, en een goedgekeurd document toont de live status van elke stap.
+1. De agent leest bestanden en stelt verduidelijkende vragen zonder iets te bewerken.
+2. Hij dient een gestructureerde plankaart in de chat in (een run die eindigt zonder `submit_plan` plaatst een zichtbare waarschuwing; lees die, niet alleen de badge *voltooid*).
+3. Klik op **Open** om het in Plan Studio te bekijken (het wordt automatisch geopend als het binnen 30 seconden aankomt terwijl je kijkt).
+4. **Herzien:** antwoord in de chat terwijl het op goedkeuring wacht om wijzigingen te vragen.
+5. **Goedkeuren:** klik op **Goedkeuren en uitvoeren** (chat) of **Plan goedkeuren** (Plan Studio). Het gesprek schakelt terug naar de **Agent**-modus en voert elke stap uit in de thread.
 
-## De DAG bewerken
+## Een orkestratie uitvoeren
 
-Je kunt een **orkestratie** bewerken zolang die nog voorgesteld is. Het canvas bedien je met het toetsenbord:
+1. Open of maak een ruimte met een **ankerticket** en zet de modus van het gesprek op **Orkestreren** (optioneel).
+2. Vermeld je orkestrator met een `@`-vermelding (bijvoorbeeld `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Klik op **Open** op de voorstelkaart om het in Plan Studio te bekijken, te bewerken en in te schatten.
+4. Klik op **Plan goedkeuren** (vereist schrijftoegang tot de repositories van de ruimte). Goedkeuring huurt nieuwe rollen in, maakt een team en project aan en start een deterministische pipeline die namens jou handelt.
+5. Volg de voortgang op het ankerticket, in de planrij van de ruimte of op de runpagina van **Pipelines**. Als de uitgaven het budget van het plan bereiken, pauzeert het totdat je op **Limiet verhogen** klikt. Stop vroegtijdig met **Orkestratie annuleren** / **Uitvoering annuleren**.
 
-1. Druk op **n** om een stap toe te voegen. Die verschijnt geselecteerd als "Nieuwe stap"; hernoem hem in de inspecteur aan de rechterkant.
-2. Druk op **e** op de stap die eerst moet draaien en klik daarna op de afhankelijke stap (of selecteer die en druk op **Enter**) om een afhankelijkheid te verbinden.
-3. Druk op **x** om de nieuwste afhankelijkheid van de geselecteerde stap te kappen, of schakel exacte afhankelijkheden in en uit in de afhankelijkhedeneditor van de inspecteur.
-4. Druk op **Verwijderen** om de geselecteerde stap te verwijderen.
+## Werken in Plan Studio
 
-In de inspecteur kun je ook de beschrijving, rol en het uitvoerschema van de stap bewerken. Bewerkingen worden na een korte pauze opgeslagen als een nieuwe revisie; een validatiefout, te zien in de goedkeuringsbalk, blokkeert het opslaan tot je die hebt opgelost.
+Open elk plan vanaf de gesprekskaart of druk op `Cmd/Ctrl+K` → **Plannen**. Plandocumenten (van `/plan`) openen alleen-lezen; **orkestratie**-voorstellen kunnen worden bewerkt zolang ze voorgesteld zijn:
 
-Onderzoeks-, discussie- en synthesestappen zijn alleen-lezen, en dat geldt ook voor elke stap waarvan het werk al is uitgevoerd.
+- **Bewerk de graaf (toetsenbord):** `n` voegt een stap toe, `e` verbindt een afhankelijkheid (klik daarna op het doel of druk op `Enter`), `x` knipt de nieuwste afhankelijkheid door, en `Delete` verwijdert de geselecteerde stap. Bewerk beschrijvingen, rollen en uitvoerschema's in de inspecteur rechts (onderzoeks-, discussie-, synthese- en al uitgevoerde stappen zijn alleen-lezen).
+- **Kosten, tijd en risico schatten:** klik in de goedkeuringsbalk op **Schatting** voor kost- en duurbereiken per stap en de impactradius (*"Nog geen historie"* betekent onbekend, niet goedkoop).
+- **Verschillen bekijken en versies terugdraaien:** open **Versies** links om revisies te vergelijken of een voorgesteld plan terug te draaien.
+- **Goedkeuren of hervatten:** **Plan goedkeuren**, **Afwijzen**, **Knooppunt hervatten** (voor een gepauzeerde stap), of **Uitvoering annuleren**. Op de **telefoon** kun je afzonderlijke stappen goedkeuren (**Geselecteerde goedkeuren en uitvoeren**) en later uitbreiden (**Aanvullende stappen goedkeuren**).
 
-Als de orchestrator het plan heeft herzien terwijl jij bewerkte, wordt je opslag geweigerd met "The plan moved on". Heropen de huidige revisie en doe je bewerking opnieuw.
+## Een playbook uitvoeren
 
-## Kosten-, tijd- en risicoschattingen lezen
+Een **playbook** is een opgeslagen plansjabloon met `{{param}}`-placeholders:
 
-Druk op **Schatten** in de goedkeuringsbalk.
+1. In het gedeelte **Playbooks** van de Plans-hub (of `Cmd/Ctrl+K`) klik je op **Uitvoeren** bij een playbook.
+2. Vul de parameters in, kies een **Anker-ticket** en klik op **Plan voorstellen**.
 
-- Elke stap krijgt een badge met een kostenbereik en het aantal eerdere runs erachter, of "Nog geen geschiedenis" wanneer de rol van de stap nooit heeft gedraaid. Selecteer een stap voor zijn duurbereik en impactstraal (de bestanden en symbolen die hij raakt), of "onbekend" wanneer de stap er geen noemt.
-
-Behandel "Nog geen geschiedenis" als "niemand weet het", niet als "goedkoop". Het budget houdt de run ook vast zodra die wordt uitgevoerd; zie [Orkestratie](/nl-NL/handleiding/concepten/orkestratie/#het-budget-houdt-de-run-vast).
-
-## Een revisie vergelijken met een eerder voorstel
-
-Elke bewerking en elke revisie door de orchestrator voegt iets toe aan het paneel **Versies** links van een orkestratieplan.
-
-1. Klik op een revisie om die te vergelijken met het huidige voorstel.
-2. Als het plan nog voorgesteld is, klik je op het terugspoelpictogram bij een revisie om ernaar terug te gaan.
-
-## Een plan goedkeuren, afwijzen of verbreden
-
-**Plan goedkeuren** in de goedkeuringsbalk keurt elke stap goed; **Afwijzen** verwerpt het plan. Een plan goedkeuren, een revisie opslaan, **Selectie goedkeuren** en **Knooppunt hervatten** vragen schrijfrechten op de repositories van de space.
-
-Zodra een orkestratie wordt uitgevoerd, verandert de balk:
-
-- Als een stap halverwege de run is gestopt om iets te vragen, selecteer je die
-  en druk je op **Knooppunt hervatten** om hem te hervatten.
-- Druk op **Uitvoering annuleren** om de hele orkestratie te stoppen.
-
-**Knooppunt hervatten** en **Selectie goedkeuren** horen bij de persoon voor wie de run handelt (een werkruimtebeheerder wanneer hij voor niemand handelt). Een plandocument dat wordt uitgevoerd biedt alleen **Uitvoering annuleren**.
-
-Op de telefoon toont **Plannen** de plandocumenten van de werkruimte. Daar kun je een heel plan goedkeuren of alleen de stappen die je selecteert (**Selectie goedkeuren en uitvoeren**), en later meer stappen goedkeuren (**Extra stappen goedkeuren**).
-
-## Een playbook met parameters uitvoeren
-
-Een playbook is een opgeslagen plansjabloon met `{{param}}`-placeholders in het doel, de staptitels, beschrijvingen en prompts.
-
-1. Druk in de sectie **Playbooks** van de hub op **Uitvoeren** bij het playbook (of kies het playbook in het ⌘K-palet).
-2. Vul de parameters in.
-3. Kies het **Anker-ticket** waartegen het plan wordt voorgesteld en druk op **Plan voorstellen**.
-
-Een playbook uitvoeren **stelt alleen een plan voor**: het opent in Plan Studio als voorstel en er wordt niets uitgevoerd tot je het goedkeurt.
-
-Agenten maken en voeren playbooks uit met de tools `create_playbook` en `run_playbook`; zie de [MCP-tools-referentie](/nl-NL/handleiding/referentie/mcp-tools/).
+Een playbook uitvoeren stelt alleen een plan voor — er wordt niets uitgevoerd tot je het goedkeurt.
 
 ## Gerelateerde gidsen
 
-- [Planmodus gebruiken](/nl-NL/handleiding/gidsen/planmodus/): hoe een agent met `submit_plan` een plandocument maakt
-- [Een orkestratie uitvoeren](/nl-NL/handleiding/gidsen/orkestratie-uitvoeren/): de levenscyclus met één goedkeuring vanuit het gesprek
-- [Een pipeline maken](/nl-NL/handleiding/gidsen/pipeline-maken/): wanneer je logica nodig hebt die een playbook niet kan uitdrukken
-- [Pipeline-runs monitoren](/nl-NL/handleiding/gidsen/pipelines-monitoren/): de engineweergave van een goedgekeurd plan
+- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
+- [Pipelines en triggers](/nl-NL/handleiding/gidsen/pipeline-maken/)
+- [Langlopende doelen](/nl-NL/handleiding/gidsen/doel-nastreven/)
+- [Tickets en projecten](/nl-NL/handleiding/gidsen/tickets-beheren/)
 
 ## Gerelateerde concepten
 
-- [Orkestratie](/nl-NL/handleiding/concepten/orkestratie/)
+- [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/)
+- [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)

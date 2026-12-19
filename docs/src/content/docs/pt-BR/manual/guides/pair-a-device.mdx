@@ -1,52 +1,44 @@
 ---
-title: Emparelhar um dispositivo
-description: Emparelhe seu telefone (ou um segundo navegador ou app de desktop) com o seu servidor do Control Center para acompanhar a frota remotamente.
+title: App de celular e emparelhamento de dispositivos
+description: Emparelhe seu celular ou outro cliente com um QR code, ative alertas e aprove ações, converse e revise PRs em movimento.
 slug: pt-BR/manual/guias/emparelhar-dispositivo
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Emparelhe um telefone, um segundo navegador ou outro app de desktop com o seu servidor. Veja [Controle remoto e mobile](/pt-BR/manual/conceitos/controle-remoto/) para saber como o vínculo funciona e qual é o seu modelo de segurança.
+Emparelhe seu celular, um segundo navegador ou outro desktop em **Configurações → Você → Seus dispositivos** (é necessário o app desktop ou web; um celular emparelhado não pode emparelhar nem revogar dispositivos).
 
-## Pré-requisitos
+Não é preciso instalar nada no celular: o QR abre o app web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) ou o seu `cc-remote` hospedado por você).
 
-- Um cliente desktop ou web conectado ao seu servidor e um espaço de trabalho configurado. Um telefone emparelhado não pode emparelhar nem revogar dispositivos.
-- O servidor acessível a partir do dispositivo que você está emparelhando. Na mesma rede, isso simplesmente funciona; de mais longe, o relay carrega o tráfego. Se o painel responder **Inacessível** em vez de um QR ou de credenciais, publique um caminho primeiro: **Compartilhar este servidor** em **Configurações → Servidor → Conexão e status**, ou o `--public-url` do servidor (veja [Executar um servidor headless](/pt-BR/manual/guias/executar-servidor-headless/)).
-- Para um telefone: nada a instalar. O QR abre o app web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) por padrão, ou a sua própria cópia da imagem `cc-remote`).
+## Emparelhar um dispositivo
 
-## Etapa 1: Abrir o painel de emparelhamento
+1. Abra **Configurações → Você → Seus dispositivos** e clique em **Emparelhar um novo cliente**.
+2. Informe um rótulo (por exemplo, `My phone`), escolha **Telefone**, **Navegador web** ou **App de desktop** e clique em **Emparelhar**.
+   - **Telefone:** escaneie o QR code (ou copie o link). Confirme **Conectar a este servidor?** depois de conferir a impressão digital.
+   - **Navegador / desktop:** abra o link ou cole-o em **Colar um link de emparelhamento** (ou informe o ID do dispositivo e a chave de emparelhamento).
+3. Se o painel mostrar **Inacessível**, ative **Compartilhar este servidor** em **Configurações → Servidor → Conexão e status** ou defina `--public-url` no `cc_server`.
 
-Abra **Configurações → Você → Seus dispositivos**. Ela lista os clientes emparelhados com a sua conta neste servidor.
-
-## Etapa 2: Emparelhar um novo cliente
-
-Clique em **Emparelhar um novo cliente** no cabeçalho da página, dê um rótulo a
-ele (ex.: "Meu telefone"), escolha o tipo — **Navegador web**, **App de desktop**
-ou **Telefone** — e clique em **Emparelhar**.
-
-- Para um **telefone**, um código QR aparece. Leia-o com a câmera do telefone, ou copie o link e abra-o em qualquer navegador. Ele aponta o app Remote para o seu servidor e carrega a credencial.
-- Para um **navegador** ou **desktop**, copie o link exibido (ou o id do dispositivo e a chave de emparelhamento) para o novo cliente. Abra o link em um navegador ou cole-o em **Colar um link de pareamento** no app de desktop.
-
-O telefone pede **Conectar a este servidor?** antes de armazenar qualquer coisa. Confira a impressão digital do servidor em uma fonte confiável antes de confirmar.
-
-:::caution[Um QR escaneado concede acesso imediatamente]
-Não há etapa de aprovação: um dispositivo emitido fica ativo a partir do momento em que é criado. Trate o QR e a chave de emparelhamento como uma senha e revogue qualquer um que você não pretendia entregar.
+:::caution[Trate links de emparelhamento como senhas]
+Um QR escaneado concede acesso imediatamente, sem aprovação extra. As credenciais expiram após **30 dias**. Use **Renomear** ou **Revogar** (encerra as sessões ativas em poucos segundos) em **Configurações → Você → Seus dispositivos**.
 :::
 
-Para usar o telefone daqui em diante, veja [Use o Control Center no seu telefone](/pt-BR/manual/guias/usar-telefone/).
+## Usar o app de celular (Remote)
 
-## Gerenciar dispositivos emparelhados
+Adicione a página à **tela inicial** do seu celular pelo menu do navegador (obrigatório no iOS/iPadOS para notificações). O celular troca de espaço de trabalho independentemente do seu desktop e não tem terminais, editores nem rigs.
 
-Em **Configurações → Você → Seus dispositivos** você pode **Renomear** um dispositivo ou **Revogar** um que não seja mais confiável, como um telefone perdido. Revogar encerra a sessão ativa dele em alguns segundos e não pode ser desfeito; emparelhe o dispositivo de novo para restaurá-lo.
+Abas inferiores: **Caixa de entrada**, **Tickets**, **Conversa**, **PRs**, **Calendário** e **Notícias**.
 
-As credenciais expiram 30 dias após serem emitidas, seja aqui ou com `cc_server pair`. Emparelhe de novo para emitir uma nova.
+- **Ative as notificações:** toque no ícone de configurações → **Notificações em segundo plano → Ativar notificações**, depois escolha as categorias (**Agentes**, **Mensagens**, **Tickets**, **Pull requests**, **Calendário**, **Máquinas**). Use **Pausar alertas neste dispositivo** para silenciar temporariamente. Os alertas omitem o texto das mensagens e exigem HTTPS.
+- **Caixa de entrada:** responda aos cards **Aprovação necessária** (**Aprovar**, **Negar** ou **Aprovar durante 8 horas**), responda aos cards **Pergunta para você**, corrija credenciais bloqueadas e vá para os PRs.
+- **Chat:** leia e inicie conversas, envie anexos, coloque mensagens na fila, reordene, edite ou direcione mensagens (**Direcionar agora**), e controle execuções (**Parar execução**, **Pausar no próximo turno**, **Retomar**, **Progresso e contexto**).
+- **Tickets e PRs:** crie, atualize e atribua tickets; leia diffs de PRs, deixe comentários inline, responda a threads, aprove ou solicite alterações e faça merge.
+- **Menu de configurações:** também abre **Planos** (aprovar o plano inteiro ou etapas selecionadas), **Objetivos supervisionados** (inicia programações **Repeat**), **Programações**, **Permissões e auditoria**, **Conexões e credenciais** e **Desconectar este dispositivo**.
 
 ## Guias relacionados
 
-- [Use o Control Center no seu celular](/pt-BR/manual/guias/usar-telefone/)
-- [Executar um servidor headless](/pt-BR/manual/guias/executar-servidor-headless/): torne o servidor acessível em primeiro lugar
-- [Conectar a um servidor remoto](/pt-BR/manual/guias/conectar-servidor-remoto/): aponte um cliente completo para ele
+- [Hospede um servidor e workers da frota](/pt-BR/manual/guias/executar-servidor-headless/)
+- [Caixa de entrada, notificações e feed de novidades](/pt-BR/manual/guias/triar-caixa-de-entrada/)
 
 ## Conceitos relacionados
 
-- [Controle remoto e mobile](/pt-BR/manual/conceitos/controle-remoto/)
-- [Implantação e clientes](/pt-BR/manual/conceitos/implantacao/)
+- [Mobile, pontes de chat e acesso remoto](/pt-BR/manual/conceitos/controle-remoto/)
+- [Arquitetura e implantação](/pt-BR/manual/conceitos/arquitetura/)

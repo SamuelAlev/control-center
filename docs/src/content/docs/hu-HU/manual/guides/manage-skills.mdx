@@ -1,104 +1,65 @@
 ---
-title: Készségek telepítése és kezelése
-description: Telepítsen és frissítsen munkaterületi készségeket a vizsgálati kapun keresztül, majd hasonlítson össze mentett verziókat költségkerethez kötött készségértékelésekkel.
+title: Készségek és munkaterületi memória
+description: Újrafelhasználható ügynök-készségek telepítése, vizsgálata és értékelése, valamint az ügynökök által megjegyzett tények, szabályzatok és fejlesztési javaslatok áttekintése és javítása.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese
-sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
+sourceHash: 64322514a0de65664948bcf949ba63662711c567
 ---
 
-A készségek a **Beállítások → Munkaterület → Készségek** menüpontban érhetők el, két lapon: **Telepítve** (a munkaterület készségei, köztük egy **Új készség** szerkesztővel) és **Források** (GitHub-tárolók, amelyekből telepíteni lehet). Az Ön által telepített készségek csak ehhez a munkaterülethez tartoznak.
+A **Készségek** újrafelhasználható utasításokat adnak az ügynököknek speciális feladatokhoz. A **Memória** azt tárolja, amit az ügynökök a munkaterületről megtanulnak: kereshető tényeket, aktív szabályzatokat és munkajegyzeteket.
 
-A forrástároló nem megbízható. A nevét, a leírását és a csillagszámát az írja, aki birtokolja. Minden telepítés és minden mentés átmegy az antivírus-vizsgálati kapun, mielőtt bármi eljutna a lemezre vagy egy ügynökpromptba. A vizsgálat sikeressége beengedési ellenőrzés, nem bizonyíték arra, hogy a készség biztonságos vagy hasznos. Lásd: [Az ügynökmodell – készségek](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#készségek).
+## Készségek telepítése és kezelése
 
-## Készségtároló hozzáadása
+Nyissa meg a **Beállítások → Munkaterület → Készségek** menüpontot (a **Telepítve** fülön található az **Új készség** gomb, a **Források** fülön pedig a GitHub-tárolók láthatók). A készségek munkaterület-hatókörűek, és minden telepítés és mentés előtt átmennek egy ellátási lánc vizsgálaton (**Sikeres**, **Figyelmeztetés** vagy **Karanténban**). A karanténba került telepítésekhez kifejezett felülbírálási jelölőnégyzetet kell bejelölni. A sikeres vizsgálat csak belépési ellenőrzés, nem garancia.
 
-1. Nyissa meg a **Beállítások → Munkaterület → Készségek** oldalt, és váltson a
-   **Források** lapra.
-2. Nyomja meg a **Tároló hozzáadása** gombot.
-3. Illessze be egy GitHub-tároló URL-jét, például
-   `https://github.com/anthropics/skills`, és erősítse meg.
+1. A **Források** fülön kattintson a **Tároló hozzáadása** gombra, és illesszen be egy GitHub-URL-t (például `https://github.com/anthropics/skills`). A készségek olyan mappák, amelyek `SKILL.md` fájlt tartalmaznak.
+2. Kattintson egy készségkártyára a README, a **Vizsgálati ítélet** és a fájlszám áttekintéséhez, majd kattintson a **Telepítés** gombra (ez rögzíti a commitot a `skills-lock.json` fájlban).
+3. Kattintson a **Frissítés** gombra, ha megjelenik a **Frissítés elérhető** jelzés. (A karanténba került frissítések el lesznek utasítva; a jelenlegi rögzítés változatlan marad.)
+4. **Hívja meg** a készséget bármely üzenetszerkesztőből a `/skill:<name>` (munkaterületi vagy ügynökkészség) vagy a `/skill:<repo>:<name>` (repóhoz kötött készség) paranccsal.
+5. Az **Eltávolítás** törli a készséget és a zárolási bejegyzést. A forrás-tároló eltávolítása megtartja a már telepített készségeket.
 
-Egy tároló készségei azok a könyvtárak, amelyek `SKILL.md` fájlt tartalmaznak. Ha a tároló nem mutat készségeket, a benne lévő egyik könyvtár sem felel meg ennek a konvenciónak.
-
-## Készség telepítése
-
-1. Válassza ki a tárolót a sávban, és kattintson a készség kártyájára. A részletes nézet megmutatja a README-jét, a **Vizsgálati ítélet** értékét (**Sikeres**, **Figyelmeztetés** vagy **Karanténban**) a mögötte álló képességekkel és megállapításokkal, valamint azt, hogy hány fájlt ír.
-2. Nyomja meg a **Telepítés** gombot.
-3. A **Karanténban** készség esetén a telepítés letiltva marad, amíg be nem jelöli a **Megértem a kockázatot — telepítés ennek ellenére** lehetőséget. Ezt a felülírást rögzítik.
-
-Az előnézet pontosan azokat a fájlokat vizsgálja, amelyeket a telepítés írna, így a látott ítélet megegyezik azzal, amelyet a telepítés kap. A telepítés a készséget ahhoz a commithez rögzíti a `skills-lock.json` fájlban, amelyből származik. Ha a kártyán **A név foglalt** jelzés látszik, a nevet helyben már egy másik készség birtokolja: azt előbb távolítsa el.
-
-## Készségek naprakészen tartása
-
-A kártyán a **Frissítés elérhető** jelzés látszik, ha a tároló túllépte a rögzített commitot. Nyissa meg a részletes nézetet, és nyomja meg a **Frissítés** gombot. A frissítés ugyanazon a vizsgálaton megy át; ha az új verzió karanténba kerül, a frissítést elutasítják, és a korábbi verzió a helyén marad.
+:::note[Repóhoz kötött készségek]
+A repók saját készségeket szállíthatnak a `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` vagy `skills/` mappákban. Az ügynökök automatikusan betöltik az aktív repó készségeit, miután azok átmentek ugyanazon a vizsgálaton (a karanténba került repókészségek felülbírálási lehetőség nélkül visszatartásra kerülnek).
+:::
 
 ## Készség értékelése
 
-1. Nyissa meg a **Beállítások → Munkaterület → Készségek** oldalt, válassza ki a
-   telepített készséget, és mentse a módosításokat. A
-   **Készségértékelés** részben ellenőrizze a csomag hashét.
-2. Válassza az **Értékelés indítása** lehetőséget. Válasszon a készség céljához illő **Feladatkészlet**-et és egy **Adapter**-t: a **Beépített harness** egy beállított szolgáltatót és eszközhasználatra képes modellt használ; a **Claude CLI** az alapértelmezett felügyelt Claude-fiókot és egy konkrét modellazonosítót használ (először jelentkezzen be a **Beállítások → Szerver → Modellszolgáltatók → Claude Code-fiókok** menüpontban).
-3. Válasszon **Összehasonlítást** az alábbi táblázatból.
-4. Állítsa be az **Ismétlések feladatonként** (1–20) és a
-   **Keret (amerikai cent)** értékét. A `100` például 1 amerikai dollárt jelent.
-   A fizetős szolgáltatói munka engedélyezéséhez válassza az
-   **Értékelés indítása** lehetőséget.
-5. Kövesse a kampányt a **Megfigyelhetőség → Minőség** oldalon, vagy térjen
-   vissza a készségpanel **Minőség megnyitása** elemén keresztül.
+Mielőtt átvesz vagy frissít egy készséget, mérje meg, hogy segít-e:
 
-| Összehasonlítás | Mire használható |
+1. Nyissa meg a telepített készséget (előbb mentse a szerkesztéseit), ellenőrizze a csomag hash-ét a **Készségértékelés** részben, és kattintson az **Értékelés indítása** gombra.
+2. Válassza ki a **Feladatkészletet**, az **Adaptert** (**Beépített harness** vagy **Claude CLI**), az **Összehasonlítás** módját, az **Ismétlések feladatonként** értékét (`1–20`), valamint a **Keret (amerikai cent)** értékét.
+3. Az eredményeket a **Megfigyelhetőség → Minőség** menüpontban követheti nyomon. A **Futtatás megszakítása** gombbal korán leállíthatja, vagy az **Anonimizált JSON másolása** gombbal exportálhatja a bizonyítékokat.
+
+| Összehasonlítás | Erre ad választ |
 | --- | --- |
-| **Hiányzó és elérhető** | Javítja-e az eredményt a készség szokásos felderítése és használata ahhoz képest, ha nem áll rendelkezésre? |
-| **Előző és jelenlegi** | Megőrzi-e vagy javítja-e a frissítés a viselkedést egy korábban rögzített verzióhoz képest? |
-| **Kényszerített betöltés és hiányzás** | Segíthet-e a tartalom, ha kifejezetten betöltik? Ez betöltési problémákat diagnosztizál; nem igazolja a szokásos felderítést. |
-| **Összetétel** | Segít-e a jelölt hozzáadása, vagy ütközik-e a kiválasztott környezeti készségekkel? Az alapszint ugyanazt a környezeti készletet tartja meg a jelölt nélkül. |
+| **Hiányzó és elérhető** | Javítja-e az eredményeket a készség szokásos felderítése? |
+| **Előző és jelenlegi** | Javít-e a szerkesztés egy korábban értékelt verzión? |
+| **Kényszerített betöltés és hiányzás** | Segíthet-e a tartalom, ha kifejezetten betöltik? |
+| **Összetétel** | Segít-e vagy ütközik-e más, környezeti készségekkel? |
 
-Az **Előző és jelenlegi** összehasonlításhoz a kampányelőzményekből származó
-csomaghash kell. Ha alapszintként szeretné használni, a lecserélése előtt
-értékelje a verziót; tetszőleges Git-előzményeket nem importálnak.
+Előfizetéses csomagok esetén a keret az API-ekvivalens használat leállási küszöbe; az API-kulcsos szolgáltatók hívásonként előre lefoglalják a költséget. A jövőbeli szerkesztések automatikus értékeléséhez (alapértelmezetten kikapcsolva) a munkaterület-adminisztrátor a **Frissítési szabályzat beállítása** alatt választ alapkampányt, és engedélyezi a **Frissítések értékelése** lehetőséget.
 
-Claude- vagy Codex-előfizetés esetén a keret az API-ekvivalens használaton alapuló leállási küszöb, nem számlakorlát: a folyamatban lévő hívás túllépheti, utána viszont már nem indul újabb hívás. Egy kis keret miatt az összehasonlítás hiányos lehet. Az API-kulcsos szolgáltatók előre lefoglalják minden hívás költségét, és megtagadhatják az indítást, ha egy hívás többet igényel a keretnél; a hibaüzenet megnevezi a modellt és a minimumot. Válasszon olcsóbb modellt, vagy emelje meg a keretet.
+## Munkaterületi memória áttekintése és javítása
 
-A nem mentett módosítások, egy nem elérhető hash és az írásvédett demómód letiltja az indítást. A szerver emellett ellenőrzi a munkaterület- és tárolóhozzáférést, a vizsgálati karantént, a műveleti szabályzatot, a modelltámogatást, az árazást és a végrehajtási elszigetelést. A sikertelen ellenőrzést inkább oldja meg, mintsem megkerülje.
+Nyissa meg a **Beállítások → Munkaterület → Memória** menüpontot (az ügynökök írják a memóriát, Ön kezeli):
 
-### Olvasás, megszakítás és exportálás
+- **Tények:** keresés és szűrés típus és hatókör (munkaterület vagy repó) szerint, valamint **Legújabb** vagy **Bizonyosság** rendezéssel, illetve **Felülírva** szűréssel. Egy tényre kattintva **Szerkesztés** vagy **Törlés** műveletet végezhet.
+- **Szabályzatok:** tartományonként csoportosítva. Használja a **Deaktiválás** / **Aktiválás** gombot (csak az aktív szabályzatok kerülnek a promptokba), vagy nyisson meg egyet a szabály vagy a szerep szerkesztéséhez, illetve a törléséhez.
+- **Fejlesztési javaslatok:** tekintse át a verifikált cél vagy a `/refine` után létrehozott javaslatokat (tények, szabályzatok, ügynökjegyzetek vagy készségszerkesztések). Kattintson az **Elfogadás** vagy az **Elutasítás** gombra (az elfogadás **Visszavonva** állapotba kerülhet, ha azóta nem változott). A készség- és munkaterületi szintű szabályzatjavaslatokhoz munkaterület-adminisztrátor kell; a készségszerkesztésekhez előbb **Kiértékelés futtatása** szükséges.
+- **Tudásgráf:** a domainek, témák, tények és szabályzatok vizuális térképe; a szabályzatok az oldalpanelről közvetlenül kapcsolhatók ki és be.
 
-A részleges, elavult és döntés nélküli eredmények (**Nincs döntés (nincs elég bizonyíték)**) nem ajánlanak egy változat átvételét. Nyissa meg az egyes kísérleteket, és láthatja a készségbetöltéseket, az eszközeseményeket, a hibákat és az ellenőrző bizonyítékokat. A **Futtatás megszakítása** leállítja a sorban álló vagy aktív munkát; a befejezett kísérletek megmaradnak, az elköltött használat pedig nem térítődik vissza. Az **Anonimizált JSON másolása** egy korlátos bizonyítékexportot másol. A bizonyítékok értelmezéséhez lásd: [Kiértékelések és minőség](/hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg/).
+Egy ügynök privát munkajegyzetfüzetének szerkesztéséhez nyissa meg a **Beállítások → Munkaterület → Ügynökök → `<agent>` → Memória** menüpontot.
 
-### Újraértékelés frissítések után
-
-A fizetett újraértékelés **alapértelmezés szerint ki van kapcsolva**. A jelenlegi változat értékelése után a munkaterület-adminisztrátor a **Frissítési szabályzat beállítása** alatt kiválaszt egy kampányt, és bekapcsolja a **Frissítések értékelése** opciót. Minden későbbi tartalmi változás ekkor egy költségkerettel rendelkező futtatást indít az adott kampány beállításaival. A kikapcsolás a további futtatásokat állítja le; a **Futtatás megszakítása** egy már elindult futtatást állít le.
-
-## Készség eltávolítása, tároló eltávolítása
-
-Az **Eltávolítás** (egy telepített készség részletes nézetében, vagy a Telepítve lapon a törlés) a készség könyvtárát és a lockpinjét együtt távolítja el.
-
-**Egy tároló eltávolítása** a sávból csak a katalógust távolítja el: az abból telepített készségek telepítve maradnak, és továbbra is frissülnek.
-
-## Készség meghívása
-
-A készségeket a saját névterük alatt hívja meg, így soha nem ütköznek a
-beépített slash-parancsokkal (`/plan`, `/goal`, `/loop`, `/compact`):
-
-- `/skill:<name>` — egy ebben a munkaterületben telepített vagy az ügynökhöz
-  csatolt készség
-- `/skill:<repo>:<name>` — egy a térben checkoutolt repó által szállított
-  készség
-
-## Repóhoz kötött készségek
-
-Egy lekérdezett (checkoutolt) tároló saját készségeket is szállíthat a `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` vagy `skills/` könyvtárban. Ezeket **nem** ezen az oldalon keresztül telepítik. Egy ügynök csak annak a tárolónak a készségeit hordozza, amelyen éppen dolgozik; amikor átvált, ezek is cserélődnek. A tárolók készségei ugyanazon a vizsgálaton mennek át; a karanténba került készség visszatartásra kerül, felülírási lehetőség nélkül.
-
-Lásd a [Repóhoz kötött
-készségek](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#repóhoz-kötött-készségek) és
-a [Slash-parancsok](/hu-HU/kezikonyv/referencia/slash-parancsok/) oldalt.
+:::note[Szemantikus keresés]
+Az ügynökök a `search_memory` eszközt hívják meg, hogy a tényeket jelentés szerint rangsorolják. Telepítse a beágyazási modellt a **Beállítások → Szerver → Karbantartás → Szemantikus keresés** menüpont alatt, *mielőtt* az ügynökök írni kezdenek a memóriába (a korábbi tényekhez nem készül utólag beágyazás).
+:::
 
 ## Kapcsolódó útmutatók
 
-- [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)
 - [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
-- [Munkaterület memóriájának kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/memoria-kezelese/): az ügynökök által javasolt készségváltoztatások
+- [Hosszú távú célok](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
+- [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
 
 ## Kapcsolódó fogalmak
 
-- [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
+- [Memória és kódintelligencia](/hu-HU/kezikonyv/fogalmak/memoria-es-tudas/)
 - [Kiértékelések és minőség](/hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg/)

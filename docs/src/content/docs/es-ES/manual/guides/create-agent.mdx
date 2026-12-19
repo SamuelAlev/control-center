@@ -1,79 +1,63 @@
 ---
-title: Crear y configurar un agente
-description: Añade un agente a un espacio de trabajo, dale un adaptador, un modelo, skills y permisos, y confirma que se ejecuta.
+title: Crear y configurar agentes
+description: Añade agentes personalizados, elige su adaptador y modelo, adjunta skills, define permisos y agrúpalos en equipos.
 slug: es-ES/manual/guias/crear-agente
-sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
+sourceHash: 11a20a706fbae8aa591449591d0de3d013d20f17
 ---
 
-Cada espacio de trabajo crea de serie seis agentes —un CEO más `qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`—, así que lo normal es tener ya agentes antes de haber configurado ninguno.
+Cada espacio de trabajo nuevo empieza con seis agentes: `ceo`, `qa`, `architect`, `engineer`, `librarian` y `content-synthesizer`. Puedes personalizarlos o crear tantos agentes y equipos nuevos como necesites.
 
 ## Antes de empezar
 
-- El agente necesitará un backend. O bien conectas un proveedor para el arnés integrado en **Ajustes → Servidor → Proveedores de modelos**, o bien instalas la CLI de Claude Code en la máquina que aloja `cc_server`.
-- Si quieres que el agente lleve skills, instálalas antes en **Ajustes → Espacio de trabajo → Habilidades**. El formulario del agente solo permite activar skills que ya existan en el espacio de trabajo.
+- Conecta un proveedor de modelos en **Ajustes → Servidor → Proveedores de modelos** (o instala la CLI de Claude Code en la máquina del servidor).
+- Instala las skills del espacio de trabajo que quieras adjuntar en **Ajustes → Espacio de trabajo → Habilidades**.
 
-## Añadir el agente
+## Crear un agente
 
-1. Abre **Ajustes → Espacio de trabajo → Agentes**.
-2. Haz clic en **Nuevo** junto al filtro de la lista de agentes.
+1. Abre **Ajustes → Espacio de trabajo → Agentes** y haz clic en **Nuevo**.
+2. Rellena la pestaña **Ajustes**:
+   - **Nombre:** identificador corto que se usa tras `@` (una palabra o guiones bajos; las menciones del compositor se cortan en guiones, puntos o espacios).
+   - **Prompt del sistema:** instrucciones adicionales opcionales que se añaden al prompt del agente.
+   - **Reporta a:** enlace opcional del organigrama (no afecta a la delegación en equipos).
+   - **Adaptador y modelo:** elige **Control Center (built-in)** más un modelo de un proveedor conectado, o **Claude Code** si su CLI está instalada en el servidor.
+   - **Skills:** haz clic en las fichas para activar o desactivar las skills del espacio de trabajo. (Las skills con ámbito de repositorio se cargan automáticamente; consulta [Cómo funcionan los agentes](/es-ES/manual/conceptos/modelo-de-agentes/#skills-con-ámbito-de-repositorio).)
+   - **Avanzado → Tiempo de silencio (minutos):** detiene una ejecución atascada tras 1–240 minutos sin salida (vacío usa el valor predeterminado del modo).
+3. Haz clic en **Guardar cambios**.
 
-Se crea y se selecciona un agente llamado **Agente sin nombre**, con la pestaña **Ajustes** de su panel de detalle abierta.
+En un agente incluido, **Restablecer valores** restaura su título, personalidad, skills y línea de reporte originales una vez guardado. Para eliminar un agente, baja hasta **Zona de peligro** y haz clic en **Eliminar**.
 
-## Darle nombre
-
-- **Nombre**: el identificador corto que se usa en las menciones con @, por ejemplo `alice`. Usa una sola palabra o guiones bajos: una mención se corta en un guion, un punto o un espacio, así que un nombre que contenga uno no se puede mencionar.
-- **Prompt del sistema** — instrucciones adicionales opcionales, que se inyectan como una sección «Agent instructions»; no sustituyen al resto del prompt ensamblado.
-- **Reporta a**: otro agente. No decide a quién delega un líder de equipo.
-
-Haz clic en **Guardar cambios** al final del formulario. En un agente creado de serie, **Restablecer valores** junto a él devuelve el título, la persona, las habilidades y la línea de reporte creados de serie; no se escribe nada hasta que guardes.
-
-## Darle un adaptador y un modelo
-
-El desplegable **Adaptador** muestra los runners que el host del servidor tiene realmente: **Control Center (built-in)** siempre, y **Claude Code** cuando se detectó su CLI en ese host. Los proveedores de modelos como Anthropic, OpenAI o Cursor se asocian al adaptador integrado, no son runners separados.
-
-:::note[Un adaptador vacío significa el bucle integrado]
-Si tampoco hay modelo definido, pide a Anthropic el suyo predeterminado, así que un agente totalmente sin configurar solo se ejecuta si has conectado una cuenta de Anthropic. Los especialistas creados de serie no traen ninguno de los dos; define ambos en cualquier agente que pienses usar.
+:::note[Adaptador predeterminado]
+Un agente sin adaptador usa **Control Center (built-in)** con el modelo predeterminado de Anthropic. Los agentes incluidos en espacios de trabajo adicionales empiezan sin definir: elige un adaptador y un modelo antes de ejecutarlos.
 :::
 
-Para el adaptador integrado, la lista llega en vivo desde los proveedores que hayas conectado en **Ajustes → Servidor → Proveedores de modelos**, así que un proveedor sin credencial almacenada aporta cero modelos.
+## Definir permisos
 
-## Añadir skills
+Los agentes no tienen interruptores de permiso individuales. Las reglas para hacer commit, push, abrir PR, acceso a la red y comandos del host están en **Ajustes → Espacio de trabajo → Permisos de agentes**, donde puedes limitar cualquier regla a un solo agente. Consulta [Barandillas y políticas de sandbox](/es-ES/manual/guias/configurar-barandillas/).
 
-En **Habilidades**, toca un chip para activar o desactivar una habilidad instalada en este espacio de trabajo.
+## Crear un equipo de agentes
 
-No puedes elegir aquí las habilidades propias de un repo. Consulta [Habilidades con alcance de repo](/es-ES/manual/conceptos/modelo-de-agentes/#skills-con-ámbito-de-repositorio).
+Un **equipo** agrupa agentes bajo un **líder** que coordina el trabajo y delega subtareas.
 
-## Ajustar la ejecución
+1. Abre **Ajustes → Espacio de trabajo → Agentes**, haz clic en **Teams** en el encabezado y luego en **Add team**.
+2. Escribe un **Nombre del equipo** y una **Descripción** opcional, y luego haz clic en **Crear**.
+3. Elige un **Líder** y, si quieres, añade **Instrucciones de operación** que se envían con cada tarea enrutada. (Un equipo **Sin líder** permanece inactivo.)
+4. Usa **Añadir miembro** / **Quitar del equipo** para gestionar la plantilla.
 
-- En **Avanzado**:
-  - **Tiempo de silencio (minutos)**: termina una ejecución si pasa este tiempo sin salida (de 1 a 240). Déjalo vacío para usar el valor predeterminado de cada modo.
-
-## Conceder permisos
-
-Un agente no tiene interruptores de permisos propios. Lo que puede enviar, abrir, fusionar o alcanzar lo fijan las reglas de acciones de **Ajustes → Espacio de trabajo → Permisos de agentes**, donde una regla puede limitarse a este agente. Consulta [Configurar barreras de protección](/es-ES/manual/guias/configurar-barandillas/).
+Envía trabajo a un equipo, bien haciendo que un agente llame a `assign_ticket` con su `team_id`, bien mediante un nodo **Envío a equipo** de un pipeline (`allParallel` envía a todos los miembros a la vez; `manager` envía solo al líder). Los equipos no tienen espacio propio: añade miembros a un espacio normal si quieres una sala compartida.
 
 ## Comprobar que se ejecuta
 
-1. Abre **Ajustes → Servidor → Proveedores de modelos** y confirma que el adaptador que elegiste informa de una versión instalada, y no de «No encontrado». Haz clic en **Actualizar** para volver a probar: la prueba se ejecuta en la máquina que aloja `cc_server`, no en la máquina que estás mirando.
-2. Abre un espacio con el agente y envíale un mensaje, o menciónalo con @ en un espacio que ya exista.
-3. Vuelve a **Ajustes → Espacio de trabajo → Agentes**, selecciona el agente y abre su pestaña **Registros**. Debería aparecer una ejecución con una insignia de estado, una duración, una hora de inicio y el adaptador que usó.
-
-Si no aparece ninguna ejecución, repasa [Diagnosticar un agente](/es-ES/manual/guias/diagnosticar-agente/).
-
-## Eliminar un agente
-
-Selecciónalo en la lista. En la pestaña **Ajustes**, desplázate hasta la **Zona de peligro**, al final del formulario, y haz clic en **Eliminar**.
+1. Confirma que el adaptador informa de una versión instalada (no «No encontrado») en **Ajustes → Servidor → Proveedores de modelos**; haz clic en **Actualizar** para volver a sondear la máquina del servidor.
+2. Envía un mensaje al agente en un espacio y revisa su pestaña **Registros** en **Ajustes → Espacio de trabajo → Agentes**. Si no aparece nada, consulta [Costes, observabilidad y diagnóstico](/es-ES/manual/guias/gestionar-costes/#diagnosticar-un-agente).
 
 ## Guías relacionadas
 
-- [Ejecutar agentes en paralelo](/es-ES/manual/guias/agentes-en-paralelo/)
-- [Formar un equipo de agentes](/es-ES/manual/guias/formar-equipo/)
-- [Gestionar adaptadores y modelos](/es-ES/manual/guias/adaptadores/)
-- [Diagnosticar un agente](/es-ES/manual/guias/diagnosticar-agente/)
-- [Configuración de agentes](/es-ES/manual/referencia/configuracion-de-agentes/)
+- [Ejecutar agentes en paralelo y en conjunto](/es-ES/manual/guias/agentes-en-paralelo/)
+- [Proveedores de modelos y adaptadores](/es-ES/manual/guias/adaptadores/)
+- [Skills y memoria del espacio de trabajo](/es-ES/manual/guias/gestionar-skills/)
+- [Costes, observabilidad y diagnósticos](/es-ES/manual/guias/gestionar-costes/)
 
 ## Conceptos relacionados
 
-- [El modelo de agentes](/es-ES/manual/conceptos/modelo-de-agentes/)
-- [Modos](/es-ES/manual/conceptos/modos/)
-- [Entorno aislado y seguridad](/es-ES/manual/conceptos/entorno-aislado-y-seguridad/)
+- [Cómo funcionan los agentes](/es-ES/manual/conceptos/modelo-de-agentes/)
+- [Sandboxes y barreras de protección](/es-ES/manual/conceptos/entorno-aislado-y-seguridad/)

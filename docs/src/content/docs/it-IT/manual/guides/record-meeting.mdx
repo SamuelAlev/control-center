@@ -1,85 +1,78 @@
 ---
-title: Registra e riassumi una riunione
-description: Registra una chiamata, ottieni una trascrizione e trasformala in note, attività e decisioni.
+title: Riunioni e calendario
+description: Registra le chiamate con trascrizione locale ed etichette degli interlocutori, trasforma le attività in ticket e sincronizza Google Calendar.
 slug: it-IT/manuale/guide/registra-riunione
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Per capire come funziona, vedi [Riunioni e trascrizione](/it-IT/manuale/concetti/riunioni/).
+Registra le riunioni direttamente in Control Center per ottenere una trascrizione con etichette degli interlocutori, note strutturate, attività e decisioni. Collega **Google Calendar** per vedere il tuo programma, rispondere agli inviti, creare o spostare eventi e partecipare e registrare con un solo clic.
 
-## Prima di iniziare
+## Registra una riunione
 
-- **Attendi il modello vocale, poi riavvia il server.** Il server scarica il modello vocale selezionato al primo avvio, ma lo carica solo all'avvio. Senza di esso, la registrazione fallisce con `Could not start recording on the host: …`. Per scegliere un modello diverso, vai in **Impostazioni → Server → Modelli vocali e per riunioni**; anche in quel caso serve un riavvio.
-- Concedi l'autorizzazione al **microfono** quando il sistema operativo la
-  chiede alla prima registrazione.
-- Su **macOS 14.4+** l'audio di sistema non richiede alcun driver, ma il sistema operativo chiede una seconda volta l'autorizzazione per la _cattura audio_. Se la neghi, l'avvio fallisce con `System-audio capture permission denied.` Sotto macOS 14.4 non esiste la cattura dell'audio di sistema.
-- Su **Linux**, `parecord` (pulseaudio-utils) o `pw-record` (pipewire) devono essere nel `PATH`. Senza nessuno dei due l'avvio fallisce con `No system-audio capture tool found`.
+### Prima della prima registrazione
 
-:::caution[Dove finisce l'audio della riunione]
-La registrazione e la trascrizione vengono eseguite sull'host del server, ma il resoconto è una normale esecuzione di un agente: la trascrizione completa e i tuoi appunti vanno al provider di modelli usato dall'agente che riassume. Punta quell'agente su un provider locale se la trascrizione non deve lasciare la macchina.
+- **Modello vocale:** il server scarica il modello vocale al primo avvio e lo carica all'avvio. Scegline uno in **Impostazioni → Server → Modelli vocali e per riunioni** (riavvia dopo la modifica).
+- **Permessi del sistema operativo:** concedi l'accesso al microfono alla prima registrazione. Su **macOS 14.4+**, approva la seconda richiesta di *acquisizione audio* per l'audio di sistema. Su **Linux**, installa `parecord` (`pulseaudio-utils`) o `pw-record` (`pipewire`).
+
+:::note[Privacy]
+L'acquisizione audio e la trascrizione avvengono in locale, sulla macchina del server. Il riepilogo invia la trascrizione e le tue note al provider del modello dell'agente che riassume: se le trascrizioni devono restare sulla macchina, punta quell'agente a un modello locale.
 :::
 
-## Avvia una registrazione
+### Acquisisci e riassumi
 
-1. Apri **Riunioni** nella barra laterale.
-2. Fai clic su **Registra riunione**.
+1. Apri **Riunioni** nella barra laterale e fai clic su **Registra riunione**.
+   - Su desktop, l'audio di sistema viene acquisito automaticamente. Nel browser, condividi una scheda o lo schermo con l'audio attivo (Safari, Firefox e le condivisioni a schermo intero di macOS spesso non includono l'audio di sistema).
+2. Durante la chiamata: annota appunti veloci in **Le tue note**, scegli un **Modello** per strutturare il riepilogo, usa **Pausa/Riprendi** oppure **Stacca** per la barra mobile (desktop). La trascrizione in tempo reale etichetta **Tu** e **Altri**.
+3. Fai clic su **Ferma e riepiloga**. La riunione mostra **Elaborazione** mentre gli interlocutori vengono separati e riepilogati, poi passa a **Fatto**.
 
-La registrazione inizia subito e cattura il microfono e l'audio di sistema, che trasporta gli altri partecipanti.
+Con **Rilevamento automatico delle riunioni** attivo (**Impostazioni → Tu → Audio**), l'app desktop individua eventi di calendario attivi o app di chiamata in esecuzione (Zoom, Webex), propone **Riunione rilevata → Registra riunione** e chiede quando la chiamata sembra terminata.
 
-Nel browser, l'audio di sistema è una condivisione dello schermo che deve includere l'audio. Condividi una scheda del browser (o l'intero schermo) e attiva l'audio della scheda o di sistema nel selettore. Safari, Firefox e la condivisione a schermo intero su macOS spesso non riescono a fornirlo.
+### Rivedi il resoconto
 
-### Lascia che l'app ti proponga di registrare
+Apri le schede **Note**, **Trascrizione**, **Attività** e **Decisioni** per:
 
-Con **Rilevamento automatico delle riunioni** attivo (è l'impostazione predefinita, in **Impostazioni → Tu → Audio**), la pagina **Riunioni** dell'app desktop mostra **Riunione rilevata** quando è in corso un evento del tuo calendario collegato oppure è in esecuzione un'app di videoconferenza come Zoom o Webex. Fai clic su **Registra riunione** per avviare, oppure su **Ignora**. Mentre registri, quando la chiamata sembra conclusa, ti chiede «Questa riunione sembra finita. Interrompere la registrazione?».
+- **Rinomina gli interlocutori** (e salva un profilo vocale così vengono etichettati automaticamente nelle riunioni future).
+- **Riproduci** l'audio, **Modifica** i campi, spunta le attività oppure fai clic su **Esporta** (file Markdown o appunti).
+- Fai clic su **Crea ticket** su un'attività per creare un ticket collegato che puoi delegare a un agente.
+- **Collega a un evento**, oppure **Rigenera riepilogo** (solo desktop, come l'annullamento di una riunione in elaborazione).
 
-## Durante la riunione
+## Collega Google Calendar
 
-- **Prendi appunti veloci** in **Le tue note**. Vengono passati più tardi all'agente di riepilogo, quindi annota tutto ciò che la trascrizione potrebbe perdere.
-- **Scegli il modello di note** nella riga **Modello**. Determina il riepilogo di questa riunione, e una riesecuzione successiva usa lo stesso modello.
-- **Pausa** e **Riprendi**. L'audio viene ignorato mentre è in pausa.
-- **Stacca** fa fluttuare una piccola barra degli strumenti di registrazione sopra le altre finestre (desktop). Si stacca anche da sola quando passi a un'altra app durante la registrazione. Tieni premuto il suo pulsante di arresto per terminare la registrazione.
-- La trascrizione in tempo reale contrassegna le tue parole con **Tu** e tutti gli altri nella chiamata con **Altri**.
+Gli account di calendario appartengono a un solo spazio di lavoro e a un solo membro, e si sincronizzano ogni due minuti.
 
-:::note[Un parlante molto piano potrebbe non essere trascritto]
-L'audio che non supera mai una soglia di silenzio viene saltato, quindi un parlante flebile o lontano può non produrre alcuna trascrizione. Se il microfono resta silenzioso mentre gli altri parlano, la schermata avvisa che il microfono potrebbe essere disattivato.
-:::
+1. Apri **Calendario** nella barra laterale e fai clic su **Aggiungi account calendario** (anche in **Impostazioni → Tu → Profilo → Google Calendar**).
+2. Fai clic su **Collega Google Calendar**, scegli il tuo account e approva l'accesso al calendario.
+3. Se il tuo server usa **Control Center Connect**, inserisci il codice di 8 caratteri mostrato nel browser (oppure lascia che completi il collegamento `control-center://`). Con l'app Google propria del server, la finestra si chiude automaticamente.
 
-## Interrompi e riepiloga
+Ripeti per unire più account Google; nascondi i singoli calendari dalla barra laterale.
 
-1. Fai clic su **Ferma e riepiloga**.
-2. La riunione si apre, contrassegnata come **Elaborazione**, mentre i parlanti vengono separati e viene scritto il riepilogo.
-3. Passa automaticamente a **Fatto** quando il riepilogo è pronto.
+### Gestisci eventi e registra dal Calendario
 
-## Esamina il resoconto
+- **Prenota:** trascina sulla griglia oraria (settimana/giorno/mese) oppure fai clic su **+**.
+- **Sposta / ridimensiona:** trascina un evento o il suo bordo inferiore (solo gli eventi di cui sei proprietario o organizzatore).
+- **RSVP / elimina:** apri un evento per fare clic su **Sì / Forse / No** o sull'icona del cestino.
+- **Partecipa e registra (desktop):** apri un evento di calendario (oppure fai clic sull'avviso **Riunione in arrivo**) e fai clic su **Partecipa e registra** per aprire il link della chiamata, avviare la registrazione e collegare automaticamente la riunione.
 
-La riunione ha le schede **Note**, **Trascrizione**, **Attività** e **Decisioni**. Da qui puoi:
+<details>
+<summary>Riconnetti, disconnetti o usa un tuo client OAuth di Google</summary>
 
-- **Rinominare i parlanti**: cambia `Person 1` in un nome reale, per una riga o per l'intera riunione. Salva il profilo vocale quando richiesto, e il parlante viene nominato automaticamente nelle riunioni future.
-- **Riproduci** la registrazione dalla barra di riproduzione.
-- **Modifica** il titolo, le note, le attività e le decisioni, e spunta le attività man mano che le completi.
-- **Crea ticket** da un'attività: apre un nuovo ticket intitolato con l'attività e lo collega alla riga. Assegnalo a un agente dal ticket stesso (vedi [Delega il lavoro agli agenti](/it-IT/manuale/guide/delega-ticket/)).
-- **Collega a un evento** per agganciare la riunione a un evento del calendario.
-- **Rigenera riepilogo** per un nuovo passaggio, ad esempio dopo aver rinominato i parlanti.
-- **Esporta** la riunione in Markdown, su un file o negli appunti.
+Se Google revoca l'accesso o cambia il client Google del server o la chiave di Connect, compare un banner **Riconnetti**. Fai clic su **Riconnetti** per autorizzare di nuovo. Usa **Disconnetti** nella barra laterale del calendario per cancellare gli eventi sincronizzati e le credenziali salvate.
 
-**Rigenera riepilogo** e l'arresto di una riunione in elaborazione sono disponibili solo su desktop.
+**Usa un tuo client Google (proprietario del server):**
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), abilita la **Google Calendar API** e configura OAuth con gli scope `calendar.events`, `calendar.calendarlist.readonly`, `openid` e `email` (aggiungi te stesso come utente di test finché l'app non è verificata).
+2. Crea un client OAuth di tipo **Web application** e copia l'URI di reindirizzamento esatto da **Impostazioni → Server → Accesso single sign-on → App del fornitore → Google → URL di callback** (`<server origin>/oauth/google/callback`).
+3. Incolla lì **Id client** e **Segreto client**, oppure inserisci `GOOGLE_OAUTH_CLIENT_ID` e `GOOGLE_OAUTH_CLIENT_SECRET` nel file `.env` del server (mai esportati nell'ambiente della shell; in Docker montalo in `/app/bin/.env`).
 
-Nell'app desktop, la riproduzione e ogni altro suono delle app vanno al **Dispositivo di uscita** scelto in **Impostazioni → Tu → Audio**.
+**Un client Google proprio dello spazio di lavoro (amministratore dello spazio di lavoro):** in **Impostazioni → Spazio di lavoro → Integrazioni → Control Center Connect**, scegli **Usa le mie app**, fai clic su **Applica**, poi compila la scheda **App Google Calendar**. Nota che **Usa le mie app** attiva anche GitHub, Linear e la ricerca GIF per quello spazio di lavoro.
 
-## Registra direttamente da un evento del calendario
-
-Se hai [collegato un calendario](/it-IT/manuale/guide/collega-calendario/), puoi saltare l'avvio manuale. Questa funzione è disponibile solo su desktop.
-
-1. Apri l'evento da **Calendario**.
-2. Fai clic su **Partecipa e registra**. Un evento senza link alla chiamata mostra invece **Registra riunione**.
-
-Control Center apre il link della chiamata nel browser, avvia la registrazione e la collega all'evento. La notifica **Riunione in arrivo** offre le stesse azioni **Partecipa alla riunione** e **Partecipa e registra**.
+</details>
 
 ## Guide correlate
 
-- [Collega un Google Calendar](/it-IT/manuale/guide/collega-calendario/)
-- [Delega il lavoro agli agenti](/it-IT/manuale/guide/delega-ticket/)
+- [Ticket e progetti](/it-IT/manuale/guide/gestisci-ticket/)
+- [Posta in arrivo, notifiche e newsfeed](/it-IT/manuale/guide/gestisci-posta-in-arrivo/)
+- [Ospita Control Center Connect](/it-IT/manuale/guide/esegui-server-connect/)
 
 ## Concetti correlati
 
-- [Riunioni e trascrizione](/it-IT/manuale/concetti/riunioni/)
+- [Riunioni e calendario](/it-IT/manuale/concetti/riunioni/)

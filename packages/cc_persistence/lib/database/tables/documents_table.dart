@@ -5,7 +5,7 @@ import 'package:cc_persistence/database/tables/tickets_table.dart';
 import 'package:drift/drift.dart';
 
 /// Workspace-scoped collaborative documents (`text` Markdown, `canvas`
-/// `.markdraw`, and `blocks` reserved for Phase-0 Artifacts unification).
+/// JSON Canvas, and `blocks` reserved for Phase-0 Artifacts unification).
 @TableIndex(
   name: 'idx_documents_deleted_updated',
   columns: {#deletedAt, #updatedAt},
@@ -52,7 +52,7 @@ class DocumentsTable extends Table {
   /// Optional icon tint color key/hex.
   TextColumn get iconColor => text().nullable()();
 
-  /// Head document body (Markdown, `.markdraw`, or `blocks@1` JSON).
+  /// Head document body (Markdown, JSON Canvas, or `blocks@1` JSON).
   TextColumn get content => text().withDefault(const Constant(''))();
 
   /// Head revision id in `document_revisions` (optimistic-concurrency token).

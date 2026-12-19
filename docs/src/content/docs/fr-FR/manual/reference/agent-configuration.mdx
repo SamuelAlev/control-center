@@ -1,155 +1,86 @@
 ---
-title: Configuration des agents
-description: Tous les champs de l’entité agent et les énumérations qu’elle utilise.
+title: Configuration des agents et cycle de vie des tickets
+description: Champs de l’entité agent, énumérations, paramètres .agents/harness.json, hooks shell, états en direct, et transitions de statut et champs des tickets.
 slug: fr-FR/manuel/reference/configuration-des-agents
-sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
+sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 ---
-
-Pour un pas à pas de création ou de modification d’un agent dans l’application, consultez [Créer et configurer un agent](/fr-FR/manuel/guides/creer-agent/).
 
 ## Champs de l’entité agent
 
-| Champ                   | Type                   | Obligatoire | Description                                                                                                                                                                                       |
-| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | `String`               | Oui         | Identifiant unique de l’agent                                                                                                                                                                     |
-| `name`                  | `String`               | Oui         | Identifiant court pour les @-mentions                                                                                                                                                             |
-| `title`                 | `String`               | Oui         | Intitulé de poste lisible par un humain                                                                                                                                                           |
-| `agentMdPath`           | `String`               | Oui         | Chemin absolu vers le fichier de définition `.md` de l’agent                                                                                                                                      |
-| `workspaceId`           | `String`               | Oui         | Espace de travail propriétaire (jamais nul)                                                                                                                                                       |
-| `reportsTo`             | `String?`              | Non         | Identifiant de l’agent parent                                                                                                                                                                     |
-| `skills`                | `AgentSkills`          | Oui         | Ensemble d’identifiants de skills                                                                                                                                                                 |
-| `persona`               | `String?`              | Non         | Instructions de comportement en texte libre                                                                                                                                                       |
-| `systemPrompt`          | `String?`              | Non      | Instructions supplémentaires, ajoutées au prompt assemblé sous une section « Instructions de l’agent ». Elles ne remplacent pas le reste du prompt                                                                 |
-| `adapterId`             | `String?`              | Non      | Identifiant de l’adaptateur d’inférence : `cc-harness` (Control Center, intégré) ou `claude-code`. Une valeur nulle exécute sur `cc-harness`                                                                      |
-| `modelId`               | `String?`              | Non         | Identifiant du modèle au sein de l’adaptateur                                                                                                                                                     |
-| `strictMode`            | `bool`                 | Non      | Par défaut `false`. Affiché sous le nom **Vérification stricte d'identité**. Écrit dans la ligne et dans l’`AGENTS.md` de l’agent ; rien ne le lit au moment de l’exécution                                        |
-| `effort`                | `String?`              | Non         | Identifiant du niveau de raisonnement (par ex. `'low'`, `'xhigh'`), tiré des `thinkingLevels` du modèle sélectionné                                                                               |
-| `contextSize`           | `int?`                 | Non      | Taille maximale de la fenêtre de contexte, en jetons. Le harness intégré plafonne sa fenêtre à cette valeur ; pour Claude Code, c’est l’identifiant du modèle qui détermine la fenêtre, et la jauge de contexte mesure par rapport à elle                                                    |
-| `role`                  | `AgentRole?`           | Non         | Rôle de l’agent                                                                                                                                                                                   |
-| `monthlyBudgetMicros`    | `int`                  | Non         | Plafond de dépenses mensuelles en micro-dollars (par défaut `0`, illimité)                                                                                                                                |
-| `silenceTimeoutMinutes` | `int?`                 | Non      | Remplacement du délai de silence en minutes ; doit être nul ou compris entre 1 et 240                                                                                                                             |
-| `maxConcurrentTasks`    | `int`                  | Non         | Par défaut `1`. Chiffre de capacité que rapporte le modèle de présence (les décomptes d’exécutions en cours et en file d’attente y sont comparés)                                                 |
-| `visibility`            | `AgentVisibility`      | Non         | Par défaut `workspace`                                                                                                                                                                            |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Non      | Statut de gouvernance (par défaut `active`). Écrit par l’arrêt d’urgence du budget et affiché dans l’organigramme et la liste de présence                                                                          |
-| `budgetPolicyId`        | `String?`              | Non         | Identifiant de la politique budgétaire partagée ; lorsqu’il est nul, `monthlyBudgetMicros` s’applique directement                                                                                  |
-| `createdAt`             | `DateTime`             | Oui         | Horodatage de création                                                                                                                                                                            |
-
-`name` et `title` doivent tous deux être non vides. Le formulaire d’agent ne contient aucun champ pour `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` ni `maxConcurrentTasks`.
-
-## Énumération AgentRole
-
-| Rôle       | Libellé  | Description                   |
-| ---------- | -------- | ------------------------------------ |
-| `ceo`      | CEO      | Direction stratégique et gouvernance   |
-| `coder`    | Coder    | Rédaction et revue de code             |
-| `reviewer` | Reviewer | Revue de PR et de code                 |
-| `qa`       | QA       | Tests et assurance qualité    |
-| `designer` | Designer | Conception UX/UI                       |
-| `security` | Security | Évaluation des vulnérabilités          |
-| `devops`   | DevOps   | Infrastructure et déploiement |
-| `pm`       | PM       | Besoins et priorisation                |
-| `general`  | General  | Usage général, sans spécialité         |
-
-## Énumération AgentVisibility
-
-| Valeur     | Description                                                                                                    |
-| ----------- | ------------------------------------------------------- |
-| `workspace` | La valeur par défaut ; les valeurs stockées inconnues ou nulles y sont résolues |
-| `private`   | Privé pour l’utilisateur qui l’a créé                                           |
-
-## Énumération AgentLifecycleStatus
-
-| Valeur     | Description                                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `active`   | Le statut par défaut, et le seul pour lequel les réveils sont livrés                                  |
-| `paused`   | Défini par l’arrêt net du budget. Les messages que vous envoyez sont toujours lancés ; les réveils attendent pendant 7 jours au plus |
-| `archived` | Retiré et masqué des listes de présence actives. Ses réveils sont ignorés                                                          |
-
-## Autorisations
-
-Un agent ne porte aucun indicateur d’autorisation. Pousser, ouvrir et publier des pull requests, écrire dans un outil de suivi et la sortie réseau sont des classes d’action (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) que les [garde-fous](/fr-FR/manuel/concepts/garde-fous/) résolvent à la portée de l’espace de travail, de l’agent ou de l’espace.
-
-## AgentSkills
-
-Un ensemble immuable d’identifiants de compétences, insensible à la casse.
-
-```
-{'flutter', 'dart', 'rest-api'}
-```
-
-## Réglages du harnais
-
-Sur le harnais intégré, un fichier `.agents/harness.json` ajuste l’exécution. Il est lu d’abord dans le répertoire de travail de l’exécution, puis dans le dossier propre de l’agent (`agents/<slug>/`) ; le premier fichier trouvé l’emporte, et un fichier qui ne s’analyse pas donne les valeurs par défaut. Toutes les clés sont facultatives.
-
-| Clé | Valeurs | Effet |
+| Champ | Type | Remarques |
 | --- | --- | --- |
-| `streamRules` | Liste de `{pattern, reminder}` | Lorsque la sortie diffusée par le modèle correspond à l’expression régulière `pattern`, le tour est abandonné et relancé avec `reminder` ajouté comme message système. Chaque règle ne se déclenche qu’au plus une fois par exécution |
-| `advisor.enabled` | `true` / `false` (par défaut) | Active un second modèle qui examine la progression de l’exécution |
-| `advisor.model` | Identifiant de modèle | Le modèle du conseiller, parmi ceux que sert le fournisseur de l’exécution. Par défaut, le modèle de l’exécution |
-| `advisor.everyTurns` | Nombre entier, au moins 1 (par défaut `3`) | Fréquence, en tours qui appellent des outils, à laquelle le conseiller est sollicité |
-| `advisor.instructions` | Texte | Ajouté aux instructions du conseiller |
-| `compaction.policy` | `current` (par défaut), `masking`, `hybrid` | `masking` remplace les résultats d’outils périmés par un descripteur que l’agent peut relire et ne résume que si cela ne suffit pas ; `hybrid` masque et résume |
-| `compaction.snapshots` | `true` / `false` (par défaut) | Replie l’ancien historique en images plutôt qu’en résumé lorsque le modèle lit les images |
-| `toolExecution.maxParallel` | Nombre entier (par défaut `4`) | Nombre maximal d’appels d’outils exécutés en même temps |
-| `toolExecution.overlapReadOnly` | `true` / `false` (par défaut) | Lance les appels d’outils en lecture seule pendant que le modèle diffuse encore sa sortie |
+| `id`, `workspaceId` | `String` | Identifiant unique et espace de travail propriétaire (obligatoire) |
+| `name`, `title` | `String` | Identifiant court de mention `@` et intitulé du rôle (obligatoire, non vide) |
+| `agentMdPath` | `String` | Chemin du fichier de définition `.md` de l’agent |
+| `reportsTo` | `String?` | Identifiant de l’agent parent |
+| `skills` | `AgentSkills` | Ensemble immuable d’identifiants de compétences, insensible à la casse |
+| `persona`, `systemPrompt` | `String?` | Persona comportemental et **instructions de l’agent** ajoutées |
+| `adapterId`, `modelId` | `String?` | `cc-harness` (par défaut si absent) ou `claude-code` ; identifiant du modèle |
+| `effort` | `String?` | Identifiant du niveau de raisonnement (issu de `thinkingLevels` du modèle) |
+| `contextSize` | `int?` | Nombre maximal de jetons de contexte (plafonne l’intégré ; mesure Claude Code) |
+| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
+| `visibility` | `AgentVisibility` | `workspace` (par défaut) ou `private` |
+| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (par défaut), `paused` (arrêt budgétaire ; attend ≤ 7 j), `archived` |
+| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Plafond mensuel en micro-dollars (`0` = illimité) ou politique partagée |
+| `silenceTimeoutMinutes` | `int?` | Remplacement de la valeur (`1–240`) |
+| `maxConcurrentTasks` | `int` | Par défaut `1` (capacité de présence) |
+| `strictMode` | `bool` | Stocké sous **Vérification stricte d'identité** ; inutilisé à l’exécution |
+| `createdAt` | `DateTime` | Date de création |
 
-Un bloc `hooks` dans ce fichier est ignoré ; les hooks ne sont lus que dans le dossier de hooks du serveur (ci-dessous).
+**`AgentLiveState` dérivé (ordre de tri) :** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, par exécution uniquement) → `succeeded` (4, par exécution uniquement) → `idle` (5) → `neverRun` (6).
 
-## Hooks de shell
+## `.agents/harness.json` (harnais intégré)
 
-Les hooks de shell permettent au propriétaire du serveur d’exécuter ses propres scripts autour d’une exécution de l’agent : une fois au démarrage de la session, avant chaque appel d’outil, après chaque appel d’outil, lorsque l’agent s’apprête à terminer son tour, et avant une compaction. Seul le propriétaire du serveur les configure, à la main, sur la machine du serveur. Il n’existe aucun réglage dans l’application ni aucune opération qui les écrit.
+Chargé depuis le répertoire de travail de l’exécution en premier, puis depuis `agents/<slug>/` (toutes les clés sont facultatives ; `hooks` dans ce fichier est ignoré) :
 
-Pour un agent, les hooks se trouvent dans son propre dossier, sous le répertoire de données du serveur :
+| Clé | Valeur par défaut | Effet |
+| --- | --- | --- |
+| `streamRules` | `[]` | `[{pattern, reminder}]` : annule et relance le tour une fois si la sortie correspond à la regex |
+| `advisor.enabled` / `model` / `everyTurns` / `instructions` | `false` / celui de l’exécution / `3` / — | Modèle conseiller secondaire qui examine la progression |
+| `compaction.policy` | `current` | `current`, `masking` ou `hybrid` |
+| `compaction.snapshots` | `false` | Replie l’ancien historique en images de vision |
+| `toolExecution.maxParallel` / `overlapReadOnly` | `4` / `false` | Nombre maximal d’outils simultanés ; démarre les outils en lecture seule en cours de flux |
 
-```text
-<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
-```
+## Hooks shell (propriétaire du serveur uniquement)
 
-`<agent slug>` est le nom du dossier de l’agent dans l’espace de travail (`agents/<slug>/`).
+Placés manuellement dans `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (scripts exécutables avec shebang, délai de 30 s, exécutés dans un bac à sable sans aucun identifiant) :
 
-`hooks.json` associe l'une de cinq clés à un script, par un chemin relatif au dossier des hooks :
+| Clé | Quand | Comportement du code de sortie |
+| --- | --- | --- |
+| `sessionStart` | Début de l’exécution | Observationnel |
+| `preTool` | Avant chaque outil | **Fermeture par défaut :** `0` autorise ; toute autre valeur refuse (force l’exécution série des outils) |
+| `postTool` | Après chaque outil | Observationnel |
+| `stop` | Fin du tour | **Ouverture par défaut :** `2` + stdout (≤ 2 000 caractères, 3× au maximum) poursuit l’exécution ; aussi branché sur Claude Code |
+| `preCompact` | Avant la compaction | `0` ajoute stdout (≤ 1 000 caractères) au focus ; aussi branché sur Claude Code |
 
-| Clé            | Quand il s'exécute                    | Ce que signifie son code de sortie                             |
-| -------------- | ------------------------- | -------------------------------------------------------------- |
-| `sessionStart` | Une fois, au démarrage de l'exécution | Rien ; le hook ne fait qu'observer                             |
-| `preTool`      | Avant chaque appel d'outil            | `0` autorise l'appel ; toute autre valeur le refuse            |
-| `postTool`     | Après chaque appel d'outil            | Rien ; le hook ne fait qu'observer                             |
-| `stop` | Lorsque l'agent s'apprête à terminer son tour | `2` avec du texte sur la sortie standard fait continuer l'exécution avec ce texte ; tout autre code laisse le tour se terminer |
-| `preCompact` | Avant une compaction | `0` : sa sortie standard est ajoutée à ce que le résumé doit conserver |
+## Cycle de vie des tickets
 
-- Chaque script est lancé comme son propre exécutable, sans shell ni argument ; il doit donc être exécutable et commencer par une ligne shebang. Il reçoit l'événement en JSON sur stdin : le nom de l'événement, et pour les hooks d'outil le nom de l'outil avec ses arguments (`preTool`) ou son résultat (`postTool`).
-- Un hook s'exécute comme l'un des processus d'outil de l'exécution, dans le répertoire de l'agent pour cette exécution. Lorsque le serveur met les agents en bac à sable, il s'exécute dans le bac à sable de l'exécution. Il reçoit un environnement minimal et aucun identifiant de l'exécution : ni jeton de forge ou de fournisseur, ni accès à la passerelle.
-- Chaque hook dispose de 30 secondes. La sortie de `sessionStart`, `preTool` et `postTool` est lue puis ignorée.
-- `preTool` échoue en mode fermé. Un code de sortie non nul, un dépassement de délai ou un script qui ne peut pas démarrer refuse l'appel d'outil.
-- Un chemin absolu, absent, ou qui sort du dossier des hooks (liens résolus) est refusé, et le journal de l'exécution indique quel hook a été refusé et pourquoi. Un hook `preTool` refusé ou illisible refuse chaque appel d'outil jusqu'à sa correction.
+### Statuts et alias
 
-### Les hooks stop et preCompact
+Stockés en camelCase (null est lu comme `open`) : `backlog`, `open` (`todo`, `ready`, `pending`, `new`), `inProgress` (`doing`, `started`, `active`, `wip`), `blocked` (`stuck`), `inReview` (`review`, `reviewing`), `done` (`closed`, `complete`, `completed`, `finished`), `failed` (`error`, `errored`), `cancelled` (`canceled`, `abandoned`, `dropped`).
 
-- `stop` reçoit `event: "stop"`, le dernier message de l'agent (`last_message`), `stop_hook_active` (vrai lorsque cet arrêt suit une poursuite provoquée par le hook) et `block_count` (le nombre de fois où il a fait continuer l'exécution jusqu'ici, à partir de 0). Pour faire continuer l'exécution, il quitte avec `2` et affiche ce que l'agent doit faire ensuite. Le texte, tronqué à 2 000 caractères, parvient à l'agent sous forme de message système.
-- Un hook `stop` fait continuer une exécution au plus 3 fois dans une même exécution. Ensuite il n'est plus lancé, et le tour se termine.
-- `stop` échoue en mode ouvert. Un délai dépassé, un script qui ne peut pas démarrer, tout code de sortie autre que `2`, ou un code `2` sans rien sur la sortie standard laisse le tour se terminer, de sorte qu'un hook défaillant ne peut pas maintenir une exécution ouverte.
-- `preCompact` reçoit `event: "pre_compact"`. Sa sortie standard, tronquée à 1 000 caractères, est ajoutée au focus de la compaction. Un script en échec n'ajoute rien.
+### Transitions autorisées (agents et automatisations uniquement ; les humains passent librement)
 
-Les hooks de shell s'appliquent au harnais intégré. Sur Claude Code, les hooks `stop` et `preCompact` s'exécutent aussi : les hooks `Stop` et `PreCompact` de Claude Code demandent au serveur, qui lance les scripts du propriétaire de la même façon. Les trois autres clés ne s'appliquent qu'au harnais intégré. Un hook `preTool` ou `postTool` configuré fait appeler ses outils à l'exécution un par un.
+| Depuis | Cibles autorisées (plus soi-même) |
+| --- | --- |
+| `backlog`    | `open`, `cancelled`                                  |
+| `open`       | `inProgress`, `blocked`, `cancelled`                 |
+| `inProgress` | `blocked`, `inReview`, `done`, `failed`, `cancelled` |
+| `blocked`    | `inProgress`, `cancelled`                            |
+| `inReview`   | `inProgress`, `done`, `failed`, `cancelled`          |
+| `done` / `failed` / `cancelled` | Terminaux (aucune transition sortante) |
 
-## AgentLiveState (dérivé)
+### Priorités, fournisseurs, origines et relations
 
-Non stocké. Sept valeurs, dans l’ordre de tri de la liste de présence :
-
-| État        | `sortPriority` | Condition                                                                                                                                  |
-| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `running`   | 0              | Un journal d’exécution a le statut `running`                                                                                               |
-| `blocked`   | 1              | L’état de vivacité de la dernière exécution est `blocked`, `stalled` ou `looping`                                                          |
-| `failed`    | 2              | Le statut de la dernière exécution est `error`, ou son état de vivacité est `failed` ou `dead`                                             |
-| `queued`    | 3              | Une exécution est lancée mais ne s’exécute pas — en attente derrière une autre exécution du même agent, ou écrite mais pas encore démarrée |
-| `succeeded` | 4              | L’exécution s’est terminée avec succès                                                                                                     |
-| `idle`      | 5              | L’agent s’est déjà exécuté et n’a rien en cours                                                                                            |
-| `neverRun`  | 6              | Aucun journal d’exécution n’existe                                                                                                         |
-
-`queued` et `succeeded` sont **propres à une exécution**, affichés dans l’arbre d’exécutions d’une conversation. L’état d’un agent dans la liste de présence est toujours `neverRun`, `running`, `failed`, `blocked` ou `idle`.
+- **Priorité (Linear 0–4) :** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
+- **Fournisseurs :** `local` (par défaut), `linear` (miroir distant) ; `jira` et `clickup` sont annoncés comme bientôt disponibles. La synchronisation des tickets GitHub les enregistre avec `provider: local` et `originKind: externalSync`.
+- **Origine :** `manual` (par défaut), `externalSync` (extraction depuis le fournisseur). Déclarées mais inutilisées : `pipelineStep`, `agentDelegation`, `recovery`.
+- **Relations :** les arêtes enregistrées `blocks`, `relates_to` et `duplicate_of` (plus `parentTicketId`) dérivent `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf` et `parentOf`.
+- **Point de passage des mutations :** `TicketWorkflowService` vérifie l’appartenance à l’espace de travail (`WorkspaceMismatchException`), utilise de nouvelles tentatives avec `version` optimiste, et applique les transitions sauf en cas de forçage.
+- **Champs miroir et champs de surcouche :** miroir (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) contre surcouche (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
 
 ## Voir aussi
 
-- [Créer et configurer un agent](/fr-FR/manuel/guides/creer-agent/)
-- [Le modèle d’agent](/fr-FR/manuel/concepts/modele-agent/)
-- [Cycle de vie du lancement d’un agent](/fr-FR/manuel/concepts/cycle-de-vie-du-lancement/)
+- [Créer et configurer des agents](/fr-FR/manuel/guides/creer-agent/)
+- [Tickets et projets](/fr-FR/manuel/guides/gerer-tickets/)
+- [Étapes du pipeline et événements de domaine](/fr-FR/manuel/reference/etapes-de-pipeline/)

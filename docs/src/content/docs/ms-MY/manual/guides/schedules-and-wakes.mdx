@@ -1,92 +1,72 @@
 ---
-title: Jadual dan panggilan bangun
-description: Bangunkan ejen kemudian, mengikut jadual atau apabila sesuatu berlaku, lihat apa yang menunggu, dan apa yang berlaku semasa permulaan semula atau had penggunaan.
+title: Jadual dan panggilan bangun acara
+description: Bangunkan ejen kemudian mengikut selang, cron, atau peristiwa repositori dan bukannya meninjau, serta urus panggilan bangun dan had yang menunggu.
 slug: ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Ejen tidak tidur atau memeriksa berulang kali semasa menunggu. Ia, atau anda, menyediakan **panggilan bangun**: permintaan tahan lama untuk memulakan atau meneruskan larian ejen dalam perbualan pada masa tertentu atau apabila sesuatu berlaku. Panggilan bangun disimpan dalam pangkalan data ruang kerja, jadi ia kekal selepas permulaan semula.
+Ejen tidak pernah tidur atau meninjau semasa menunggu. Sebaliknya, anda atau ejen menjadualkan **panggilan bangun** — entri pangkalan data kekal yang memulakan atau menyambung semula larian pada masa yang ditetapkan atau apabila peristiwa berlaku, dan kekal selepas pelayan dimulakan semula.
 
-## Jadualkan ejen sendiri
+## Buat jadual
 
-Taip salah satu daripada ini dalam kotak tulis perbualan:
+Taip `/loop` (bermula serta-merta) atau `/schedule` (menunggu masanya) dalam mana-mana komposer:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` tanpa `every` dikendalikan sendiri: selepas setiap larian, ejen memilih kelewatan seterusnya, 1 hingga 60 minit. Setiap bentuk ada dalam [Arahan garis miring](/ms-MY/manual-pengguna/rujukan/perintah-slash/).
+- `--max <N>` mengehadkan larian; `--days <N>` menetapkan tempoh (lalai 30, maks 365); `--budget <dollars>` mengehadkan jumlah perbelanjaan (lalai `$50` atau lalai ruang kerja).
+- `HH:MM` dan cron menggunakan zon waktu ruang kerja; cap masa ISO tanpa offset menggunakan UTC. Komposer menunjukkan bila ia akan dicetuskan dan mengesahkan sebelum menghantar.
 
-- `--max <N>` mengehadkan larian, `--days <N>` menamatkan jadual selepas bilangan hari itu (30 secara lalai, 365 paling banyak), dan `--budget <dollars>` mengehadkan jumlah yang boleh dibelanjakan oleh jadual (jika tidak, bajet lalai ruang kerja, 50 dolar pada mulanya).
-- `/loop` mencetuskan larian pertamanya serta-merta. `/schedule` menunggu masanya. Masa `HH:MM` dan cron dibaca dalam zon masa ruang kerja; masa ISO tanpa offset ialah UTC.
+Atau cipta satu secara visual di bawah **Tetapan → Ruang kerja → Jadual → Jadual baharu** (juga tersedia untuk jeda, sambung semula, atau padam pada **telefon**, di mana **Ulang** memulakan gesaan berulang).
 
-Penggubah mesej membantu anda menulisnya. Satu baris di atas teks anda membaca semula arahan itu: bila ia dicetuskan, bila ia tamat dan apa yang masih tiada. Jika anda menekan Enter pada arahan yang tidak dapat dibaca, baris itu menyatakan apa yang salah dan draf anda kekal.
+## Pantauan acara yang ditetapkan oleh ejen
 
-Anda juga boleh mencipta jadual di bawah **Tetapan → Ruang kerja → Jadual** dengan **Jadual baharu**: pilih ruang, perbualan dan ejen, bila ia dicetuskan, titik mula setiap larian, penamat, had larian dan had kos.
-
-## Apa yang ejen jadualkan
-
-Ejen menggunakan alat `wake_me` untuk perkara yang sama, dan untuk pantauan:
+Ejen menggunakan `wake_me` untuk jadual (maks 30 hari, lalai 7) dan **pantauan**, `list_wakes` untuk memeriksanya, dan `cancel_wake` untuk membuangnya:
 
 | Pantauan | Dicetuskan apabila |
 | --- | --- |
-| `on:pr_checks` | Semakan permintaan tarik ruang selesai |
-| `on:pr_review` | Permintaan tarik ruang menerima semakan atau balasan |
-| `on:pr_merged` | Permintaan tarik ruang digabungkan |
-| `on:environment` | Satu tugas persekitaran ruang tamat, atau persekitaran menjadi sedia |
-| `on:ticket:<id>` | Tiket diselesaikan |
-| `on:pipeline_run:<id>` | Satu larian pipeline tamat |
+| `on:pr_checks` | Pemeriksaan PR tamat (menyokong `owner/repo#N`) |
+| `on:pr_review` | PR menerima semakan atau balasan |
+| `on:pr_merged` | PR dicantumkan |
+| `on:environment` | Tugas persekitaran ruang tamat, atau persekitaran menjadi sedia |
+| `on:ticket:<id>` | Tiket selesai |
+| `on:pipeline_run:<id>` | Larian pipeline tamat |
 
-- Pantauan permintaan tarik mendengar permintaan tarik ruang itu sendiri, atau satu permintaan tarik yang dinamakannya (`on:pr_checks:acme/shop-ui#12`).
-- Tindakan ejen sendiri tidak mencetuskan pantauannya.
-- Jadual ejen mesti mempunyai had larian atau tarikh tamat. Ia tamat selepas 7 hari secara lalai dan 30 hari paling banyak.
-- Ejen menyenaraikan apa yang menunggunya dengan `list_wakes`, dan membatalkan apa yang ditetapkannya sendiri dengan `cancel_wake`.
-- Pada harness terbina dalam, ejen juga boleh memulakan arahan [di latar belakang](/ms-MY/manual-pengguna/rujukan/alat-ejen/#bash-di-latar-belakang) dan dibangkitkan apabila ia keluar.
+Tindakan ejen sendiri tidak pernah mencetuskan pantauannya. Pada harness terbina dalam, arahan `bash` latar belakang turut membangunkan ejen apabila ia keluar.
 
-## Lihat apa yang menunggu
+## Periksa dan kawal panggilan bangun
 
-**Dalam perbualan.** Apabila panggilan bangun menunggu ejen, cip dalam pengepala ruang menunjukkan berapa banyak (**2 panggilan bangun**, atau **1 ditahan**) dan membukanya dalam senarai; bahagian **Membangunkan** dalam panel **Umum** menunjukkan senarai yang sama. Setiap panggilan bangun menyatakan dari mana ia datang (**Matlamat**, **Jadual**, **Pantauan**, **Balasan daripada** ejen, **Had ditetapkan semula**, **Pemulihan**, …), bila ia patut dijalankan, dan mengapa ia ditahan.
+- **Dalam perbualan:** klik cip panggilan bangun dalam pengepala ruang (contohnya `2 wakes` / `1 held`) atau buka **Umum → Panggilan bangun**.
+  - **Hantar sekarang / Sambung:** hanya orang yang diwakili oleh panggilan bangun tersebut.
+  - **Batal panggilan bangun:** sesiapa sahaja yang mempunyai akses ruang.
+- **Halaman Jadual** (**Tetapan → Ruang kerja → Jadual**): menyenaraikan jadual dan pantauan mengikut status (dengan 3 masa cron seterusnya). Sesiapa yang mempunyai akses ruang boleh **Jeda** / **Padam**; hanya pemilik (atau pentadbir bagi jadual ejen yang tiada pemilik) boleh **Sambung** / **Lanjutkan**.
 
-| Butang | Apa yang dilakukannya | Siapa boleh |
-| --- | --- | --- |
-| **Hantar sekarang** | Menghantar panggilan bangun yang menunggu serta-merta | Hanya orang yang panggilan bangun itu bertindak untuknya |
-| **Sambung** | Melepaskan panggilan bangun yang ditahan | Hanya orang yang panggilan bangun itu bertindak untuknya |
-| **Batalkan panggilan bangun** | Membatalkannya | Sesiapa yang mempunyai akses ke ruang |
+Larian berjadual tidak sekali-kali digabungkan ke dalam giliran yang sedang berjalan (cetusan semasa sibuk dilangkau secara senyap melainkan dikonfigurasikan untuk menunggu) dan tidak menghantar pemberitahuan jika ia selesai dengan bersih tanpa menyebut sesiapa.
 
-**Halaman Jadual.** **Tetapan → Ruang kerja → Jadual** menyenaraikan setiap jadual dan pantauan yang boleh anda lihat, dikumpulkan mengikut status; jadual cron menunjukkan tiga masa seterusnya dalam zon waktu anda.
+## Mula semula, henti, dan had penggunaan
 
-| Tindakan | Siapa boleh |
-| --- | --- |
-| **Jeda**, **Padam** | Sesiapa yang mempunyai akses ke ruang |
-| **Sambung**, **Lanjutkan** | Hanya pemiliknya (pentadbir ruang kerja bagi jadual yang dibuat ejen tanpa seseorang) |
-
-Pada telefon, **Ulang** pada skrin matlamat memulakan prompt berulang (setiap sekian minit atau jam, atau ditentukan sendiri) dengan had kos dan tamat, dan skrin **Jadual** menjeda, menyambung dan memadam jadual.
-
-## Bagaimana jadual dijalankan
-
-- Larian jadual tidak sekali-kali menyertai larian yang sudah berjalan. Jika ejen sibuk apabila jadual berwaktu dicetuskan, cetusan itu dilangkau secara senyap, melainkan jadual menunggu sehingga ejen bebas.
-- Larian yang dimulakan jadual atau pantauan dan tamat tanpa masalah tidak memberitahu anda, melainkan ia menyebut seseorang.
-
-## Henti, permulaan semula dan had penggunaan
-
-- **Henti.** Menekan **Henti** pada larian ejen menahan panggilan bangun yang menunggunya (yang bukan milik matlamat) dan mesej yang anda beratur untuknya. Ia menunggu **Sambung** atau **Hantar mesej yang ditahan**.
-- **Permulaan semula pelayan.** Larian yang anda mulakan sendiri tidak dijalankan semula dengan sendirinya: ia meninggalkan panggilan bangun **Pemulihan** yang ditahan, dan ia diteruskan apabila anda menekan **Sambung**.
-- **Had penggunaan penyedia.** Apabila larian berhenti pada had penggunaan penyedia dan penyedia menyatakan bila ia ditetapkan semula (dalam tempoh 7 hari), larian itu dijeda. Larian yang dimulakan pelayan, seperti segmen matlamat atau larian jadual, disambung sendiri 30 saat selepas penetapan semula. Larian yang anda mulakan menunggu anda: perbualan menunjukkan **Dijeda di** had **penggunaan penyedia. Had itu ditetapkan semula pada** satu masa, dengan **Sambung** (hanya anda) dan **Batal** (sesiapa dalam ruang).
+- **Butang henti:** menahan panggilan bangun bukan matlamat yang tertunggak dan mesej kemudi yang beratur sehingga anda klik **Sambung** / **Hantar mesej yang ditahan**.
+- **Mula semula pelayan:** larian yang dimulakan pengguna dan terganggu meninggalkan panggilan bangun **Pemulihan** yang ditahan dan menunggu **Sambung** (ia tidak sekali-kali dimulakan semula tanpa diminta).
+- **Had penggunaan pembekal:** larian yang dimulakan pelayan disambung semula secara automatik 30 saat selepas tetapan semula (jika tetapan semula berlaku dalam tempoh 7 hari); larian yang dimulakan pengguna dijeda dengan **Sambung** / **Batal**.
 
 ## Had ruang kerja
 
-Pentadbir ruang kerja menetapkan had pada halaman yang sama, di bawah senarai jadual:
+Pentadbir mengkonfigurasi lalai di bawah **Tetapan → Ruang kerja → Jadual**:
 
-- **Had jadual**: berapa banyak jadual aktif atau dijeda yang boleh dimiliki seorang ejen dalam satu perbualan (10), merentasi ruang kerja (50), dan dalam keseluruhan ruang kerja (500); had kos lalai bagi satu jadual (50 dolar); dan zon waktu yang digunakan oleh jadual cron dan ringkasan harian (UTC sebagai permulaan).
-- **Apabila tiada sesiapa menjawab**: berapa lama larian yang dimulakan pelayan menunggu jawapan atau kelulusan seseorang (72 jam secara lalai), dan jam bagi ringkasan harian. Lihat [Apabila tiada sesiapa menjawab](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/#apabila-tiada-sesiapa-menjawab).
+- **Had jadual:** had aktif/dijeda bagi setiap perbualan (`10`), setiap ejen (`50`), setiap ruang kerja (`500`), had kos lalai (`$50`), dan zon masa (`UTC`).
+- **Apabila tiada jawapan:** tamat masa kelulusan/soalan bagi larian yang dimulakan pelayan (lalai **72 jam**, julat 1 jam–7 hari) dan jam ringkasan harian.
 
-## Lihat juga
+## Panduan berkaitan
 
-- [Kejar matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)
-- [Ejen bekerja bersama](/ms-MY/manual-pengguna/panduan-cara/ejen-bekerja-bersama/)
-- [Perintah slash](/ms-MY/manual-pengguna/rujukan/perintah-slash/)
-- [Alat panggilan bangun dan matlamat](/ms-MY/manual-pengguna/rujukan/alat-mcp/#alat-panggilan-bangun-dan-matlamat)
+- [Matlamat jangka panjang](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)
+- [Jalankan ejen secara selari dan bersama](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/)
+- [Pipeline dan pencetus](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
+
+## Konsep berkaitan
+
+- [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/)

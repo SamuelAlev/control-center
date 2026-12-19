@@ -1,85 +1,56 @@
 ---
-title: Cipta pipeline
-description: Tulis aliran kerja DAG dalam editor pipeline — tambah nod, sambungkannya, isytiharkan input dan jadikannya boleh dijalankan.
+title: Pipeline dan pencetus
+description: Bina aliran kerja DAG boleh guna semula, sambungkan pencetus manual, peristiwa, jadual, atau webhook, jalankannya, dan pantau atau pulihkan langkah yang gagal.
 slug: ms-MY/manual-pengguna/panduan-cara/cipta-pipeline
-sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
+sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
 ---
 
-Pipeline ditulis dalam **Tetapan → Ruang kerja → Pipeline**. Untuk maksud setiap nod dan medan, lihat [rujukan langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/).
+**Pipeline** ialah aliran kerja berasaskan graf yang boleh diguna semula bagi larian ejen, skrip shell, penghala, dan kelulusan. Urus definisi di bawah **Tetapan → Ruang kerja → Pipeline**, dan jalankan atau pantau di bawah **Pipeline** dalam bar sisi.
 
-## Cipta pipeline
+Setiap jenis nod dan muatan pencetus terdapat dalam [Langkah pipeline dan peristiwa domain](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/).
 
-1. Pergi ke **Tetapan → Ruang kerja → Pipeline** dan tekan **Pipeline baharu**.
-   Editor dibuka pada pipeline bernama **Pipeline baharu** yang sudah mempunyai
-   pencetus **Larian manual** yang didayakan.
-2. Tekan **Namakan semula** (pensil di sebelah tajuk) untuk menamakannya.
+## Bina pipeline
 
-Untuk menukar pipeline terbina, buka dan tekan **Duplikasi**; pipeline terbina hanya boleh dibaca.
+1. Buka **Tetapan → Ruang kerja → Pipeline**, klik **Pipeline baharu**, dan namakannya semula. (Pipeline terbina dibaca sahaja — klik **Duplikasi** untuk menyesuaikan satu.)
+2. Seret nod dari **Pustaka nod** ke kanvas dan sambungkan setiap port output ke port input nod seterusnya (letakkan kursor pada wayar → **Buang sambungan**).
+   - **Nod ejen** (prompt, dispatch pasukan, for-each, kelulusan, matlamat) memerlukan bilik: sambungkan nod **Open conversation** sebelum mereka (dengan repo + cabang) atau pilih ruang sedia ada.
+3. Pilih nod untuk mengkonfigurasi **Nama**, **Templat ejen / prompt** (gunakan **Masukkan pembolehubah** untuk placeholder `{{key}}`), **Kunci output**, **Mula apabila**, **Kunci laluan** (selepas penghala), **Tamat masa (ms)**, **Percubaan semula**, **Teruskan jika langkah ini gagal**, **Pengurang**, dan **Skema output (JSON)**.
+4. Klik **Simpan**, kemudian pastikan **suis didayakan** pipeline dihidupkan dalam senarai (pipeline yang dilumpuhkan tidak pernah dijalankan).
 
-## Tambah dan sambungkan nod
+:::note[Langkah skrip Bash]
+Hanya admin ruang kerja boleh menyimpan langkah bash. Skrip berjalan dalam sandbox OS hos (gagal tertutup jika tidak tersedia), berkongsi satu direktori merentas larian, dan boleh membaca (tetapi tidak menulis) repo GitHub yang dipautkan melalui `gh` / `git clone`.
+:::
 
-1. Seret entri dari **Pustaka nod** di sebelah kiri ke atas kanvas. Gunakan
-   **Cari nod** untuk menapisnya.
-2. Seret dari port output nod (tepi kanannya) ke nod lain untuk menyambungkannya.
-   Lepaskan pada kanvas kosong sebaliknya untuk memilih jenis nod yang akan dicipta
-   di situ, sudah tersambung.
-3. Untuk memutuskan sambungan, letakkan penunjuk di tengah wayar dan tekan **Buang sambungan**.
+## Tambah pencetus dan input
 
-Nod ejen (prompt, penghantaran pasukan, untuk setiap, get kelulusan, matlamat) memerlukan bilik. Tambahkan nod **Open conversation** sebelumnya dan sambungkannya; medan **Ruang** mereka kemudian akan terbaca **Dibuka oleh Open conversation**. Anda juga boleh memilih ruang sedia ada dalam medan itu. Pipeline yang nod ejennya tiada bilik tidak boleh disimpan.
+Seret pencetus dari bahagian **Pencetus** dalam pustaka nod, sambungkannya ke langkah permulaan anda, pilih pencetus itu, dan togol **Didayakan** (edit pencetus disimpan secara automatik; maksimum satu pencetus bagi setiap jenis peristiwa dan satu webhook bagi setiap pipeline):
 
-## Konfigurasikan nod
+- **Larian manual:** membolehkan pelancaran dari **Pipeline → Jalankan pipeline**. Isytiharkan **Input** bertaip (Teks, Berbilang baris, Nombor, Togol, Pilih, Repositori) dan **Maksimum larian selari** pilihan di sini.
+- **Pencetus acara:** dicetuskan oleh acara domain seperti **PR dicantum**, **Tiket ditugaskan**, atau **Persekitaran sedia** (tapis **Status PR berubah** mengikut `merged`, `closed`, `approved`, `opened`, atau `reopened`).
+- **Jadual:** menerima cron 5 medan (`0 9 * * 1`) atau `every:<seconds>`, **Zon masa** IANA pilihan (lalai UTC), dan **Pada larian terlepas** (**Jalankan sekali** atau **Langkau**).
+- **Webhook:** menjana laluan rahsia `POST /webhooks/<token>`. Permintaan mesti membawa `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (jika tidak, `401 invalid signature`). Pendua diabaikan mengikut kunci dedupe.
 
-Pilih nod untuk membuka panelnya di sebelah kanan. Bahagian yang dipaparkan bergantung pada nod itu:
+Menghidupkan pencetus bukan manual memerlukan pentadbir ruang kerja (melainkan pipeline hanya menghala, menunggu kelulusan, memberitahu atau mengindeks kod). Pipeline terbina dalam membolehkan anda menogol pencetus dan menyunting jadual serta penapis, bukan menambah atau mengeluarkan pencetus. Lapan daripada 14 pipeline terbina dalam dibekalkan dalam keadaan dilumpuhkan (`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, `pr_digest`).
 
-- **Umum**: **Nama** nod, dipaparkan pada kanvas.
-- **Ejen dan prompt**: **Ejen**, **Templat prompt** dan **Nama
-  perbualan**. Gunakan **Masukkan pembolehubah** untuk menambah `{{key}}` daripada
-  pencetus, input larian atau langkah terdahulu; pembolehubah yang tiada apa di
-  hulu sediakan akan ditandakan.
-- **Input dan output**: **Kunci output** tempat langkah kemudian membaca hasilnya.
-- **Bila ia dijalankan**: **Mula apabila** dan, selepas penghala, **Kunci laluan daripada
-  &lt;router&gt;**: `true` atau `false` bagi penghala fail, nama kes bagi suis. Kedua-dua
-  pilihan **Mula apabila** menunggu setiap langkah masuk. Dengan **Mana-mana langkah
-  masuk tamat**, nod dilangkau jika mana-mana langkah masuk telah dilangkau; dengan
-  **Semua langkah masuk telah tamat**, ia tetap dijalankan.
-- **Tamat masa dan percubaan semula**: **Tamat masa (ms)** dalam milisaat, jadi `900000`
-  ialah 15 minit. **Percubaan semula** dan **Teruskan jika langkah ini gagal**.
-- **Peraturan output**: **Pengurang** dan **Skema output (JSON)**.
+## Jalankan dan pantau
 
-Pada nod **Open conversation**, pilih **Repositori untuk diklon** dan **Nama ruang**. Jika tiada yang dipilih, atau jika semua repo dipilih dan tiada cawangan ditaip, bilik itu tidak checkout apa-apa.
+1. Buka **Pipeline** dalam bar sisi dan klik **Jalankan pipeline** (hanya menunjukkan pipeline yang didayakan dengan pencetus **Larian manual** yang didayakan).
+2. Isi input yang diperlukan dan mulakan. Anda akan dibawa ke graf larian langsung.
+3. Tapis larian lepas mengikut **Semua**, **Berjalan**, atau **Gagal** (`↑`/`↓` atau `j`/`k`, `Enter` untuk membuka).
 
-Pada penghala, pilih **Modus**: **Fail wujud — mana-mana**, **Fail wujud — semua**, **Perbandingan** atau **Tukar**. Syarat `and` / `or` / `not` yang bersarang memerlukan predikat yang ditulis tangan; lihat [rujukan langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/#pipelinecondition).
+Klik mana-mana langkah pada graf untuk memeriksa **Input**, **Output** (`submit_output` atau stdout), sebab **Ralat** / **Dilangkau**, **Dimulakan / Tempoh / Percubaan sebelumnya**, **Kos**, dan **Aktiviti ejen** langsung.
 
-### Nod skrip bash
-
-- Hanya pentadbir ruang kerja boleh menyimpan pipeline dengan langkah bash.
-- Skrip berjalan dalam sandbox OS hos, dalam direktori yang dikongsi oleh setiap langkah bash dalam larian itu. Hos tanpa sandbox menyebabkan langkah itu gagal. `bash` mesti berada pada `PATH` pelayan.
-- Apabila larian menamakan repositori GitHub yang dipautkan (`repo_full_name`), `gh` dan `git clone` boleh membacanya. Skrip tidak boleh menulis kepada GitHub: beri ulasan dengan nod **Post PR comment**, dan push atau buka pull request daripada nod ejen.
-- Placeholder yang tidak dirungkaikan kepada apa-apa dipaparkan sebagai rentetan kosong; skrip tetap dijalankan.
-
-## Isytiharkan input dan had keserentakan
-
-Pilih pencetus **Larian manual**. Panelnya mengandungi:
-
-1. **Input**: tekan **Tambah input** untuk setiap medan yang diminta oleh larian manual.
-   **Jenis** ialah Teks, Teks berbilang baris, Nombor, Togol, Pilih atau Repositori. Input
-   **Repositori** mengisi `repo_id`, `repo_local_path` dan `repo_full_name`, serta
-   `repo_owner` dan `repo_name` bagi remote GitHub.
-2. **Keserentakan**: **Maksimum larian selari**. Biarkan kosong untuk tiada had; larian tambahan menunggu dalam barisan.
-
-## Simpan dan dayakan
-
-1. Tekan **Simpan**. Pengepala memaparkan **Perubahan belum disimpan** sehingga anda berbuat demikian. Input dan had keserentakan disimpan bersama pipeline; tetapan pencetus disimpan semasa anda menukarnya.
-2. Kembali ke **Tetapan → Ruang kerja → Pipeline**, dan pastikan suis pipeline itu dihidupkan. Pipeline yang dilumpuhkan tidak pernah dijalankan.
-3. Untuk memulakannya secara automatik, tambahkan pencetus; lihat [Sediakan pencetus pipeline](/ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline/).
+- **Digantung** adalah normal semasa menunggu ejen atau kelulusan (tamat masa 24 jam, kecuali orkestrasi dan langkah **Pursue a goal**).
+- **Pulih:** betulkan punca (pembolehubah `{{key}}` yang hilang, tamat masa dalam ms, kod keluar bash, ketidakpadanan skema, atau bilik yang hilang) dan klik **Cuba semula** pada larian yang gagal atau dibatalkan. Langkah yang selesai dan dilangkau kekal dengan outputnya.
+- **Henti:** pilih langkah yang aktif dan klik **Henti paksa yang berjalan** (ini menggagalkan larian). Gunakan ikon jam untuk memeriksa cubaan semula sebelumnya, atau **Padam** untuk mengeluarkan larian.
 
 ## Panduan berkaitan
 
-- [Jalankan pipeline secara manual](/ms-MY/manual-pengguna/panduan-cara/jalankan-pipeline/)
-- [Sediakan pencetus pipeline](/ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline/)
-- [Pantau larian pipeline](/ms-MY/manual-pengguna/panduan-cara/pantau-pipeline/)
-- [Rujukan langkah pipeline](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/)
+- [Mod rancangan dan Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/)
+- [Semak dan cantumkan pull request](/ms-MY/manual-pengguna/panduan-cara/semak-dan-cantumkan-pr/)
+- [Matlamat jangka panjang](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)
 
 ## Konsep berkaitan
 
-- [Pipeline](/ms-MY/manual-pengguna/konsep/pipeline/)
+- [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/)
+- [Rujukan langkah pipeline dan peristiwa domain](/ms-MY/manual-pengguna/rujukan/langkah-pipeline/)

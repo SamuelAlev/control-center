@@ -1,41 +1,50 @@
 ---
-title: Arsitektur
-description: Cara Control Center disusun, tempat data dan kredensial Anda berada, dan apa yang keluar dari server.
-dateModified: 2026-09-19
+title: Arsitektur dan deployment
+description: Satu server headless yang menjalankan klien desktop, web, dan ponsel yang ringan — tempat data Anda berada, apa yang keluar dari host, dan cara deployment.
 slug: id-ID/panduan-pengguna/konsep/arsitektur
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Satu server, klien ringan
+Control Center terdiri dari satu server headless (**`cc_server`**) dan klien ringan yang menampilkan statusnya serta meneruskan tindakan. Tutup setiap klien, dan agen, pipeline, serta jadwal tetap berjalan.
 
-Control Center adalah satu server headless, `cc_server`, dan klien yang menampilkannya. Server memegang setiap database, menjalankan setiap agen, pipeline, dan jadwal, serta melakukan setiap panggilan ke GitHub, Linear, Google, dan penyedia model. Aplikasi desktop, aplikasi web, dan ponsel hanya menampilkan state server dan meneruskan apa yang Anda lakukan. Tutup setiap klien dan pekerjaan tetap berjalan; buka klien lain dan Anda melihat state yang sama. [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/) membahas cara-cara menjalankannya.
+## Tempat data dan kredensial Anda berada
 
-## Data Anda
+- **Database seluruh server (`global.db`):** orang, perangkat yang dipasangkan, dan daftar ruang kerja.
+- **Database per ruang kerja (`<id>/workspace.db`):** agen, repositori, space, tiket, dokumen, memori, pipeline, log, dan grant. Semuanya dicadangkan, diekspor, atau dihapus sebagai satu unit.
+- **Kredensial yang disimpan server:** kredensial GitHub, GitLab, Bitbucket, Linear, Google, dan penyedia model Anda tetap berada di server (klien hanya menyimpan kredensial pairing perangkatnya sendiri).
+- **Tanpa ruang kerja implisit:** setiap permintaan menyebutkan `workspace_id`-nya dan memeriksa keanggotaan pada saat itu juga.
 
-Server menyimpan satu database kecil untuk seluruh server (orang, perangkat yang dipasangkan, daftar ruang kerja) dan satu database per [ruang kerja](/id-ID/panduan-pengguna/konsep/ruang-kerja/), di folder tersendiri bersama worktree dan file ruang kerja itu, sehingga ruang kerja dicadangkan, diekspor, atau dihapus sebagai satu kesatuan.
+## Desktop, web, dan ponsel
 
-Tidak ada sesi yang memiliki “ruang kerja saat ini”: setiap permintaan menyebut ruang kerja yang dituju, dan server memeriksa keanggotaan serta peran Anda di ruang kerja itu pada setiap permintaan. Dua orang, atau dua perangkat milik Anda sendiri, dapat bekerja di ruang kerja berbeda pada server yang sama sekaligus.
+| Klien | Peran | Menjadi host server? |
+| --- | --- | :---: |
+| **Aplikasi desktop** (macOS, Windows, Linux) | Aplikasi lengkap + notifikasi OS, pil fokus, penemuan LAN, pembaca dalam aplikasi (macOS/Windows), perekaman acara kalender | Opsional (**Jalankan di aplikasi ini**) |
+| **Aplikasi web** ([app.usectrl.dev](https://app.usectrl.dev) atau dihosting sendiri) | UI yang sama di browser (merekam rapat melalui mikrofon + tab/layar bersama dengan audio) | Tidak |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) atau dihosting sendiri) | Aplikasi ponsel yang dapat dipasang untuk kotak masuk, persetujuan, chat, tiket, PR, rencana, dan tujuan (tanpa terminal/editor/rig) | Tidak |
+| **Klien MCP** | Editor/CLI yang memanggil `/mcp` dan `/sse` | Tidak |
+| **Worker fleet** (`cc_worker`) | Eksekutor tanpa state yang menyewa job (tidak di-sandbox; run agen biasa tetap berjalan di `cc_server`) | Tidak |
 
-Perubahan sampai ke setiap klien yang terhubung seiring terjadinya. Saat dua orang mengedit bidang yang sama, tulisan terakhir yang diterima server yang menang. Siapa yang sedang daring dan di mana mereka berada ditampilkan secara langsung, tetapi tidak pernah disimpan.
+### Cara deployment
 
-## Kredensial Anda
-
-Proses masuk Anda ke GitHub, GitLab, Bitbucket, Linear, dan Google disimpan di server di bawah akun Anda, sehingga setiap perangkat yang Anda gunakan berbagi proses masuk tersebut dan tidak ada anggota lain yang dapat membacanya. Kunci dan login penyedia model juga disimpan di sana. Klien hanya menyimpan kredensial perangkatnya sendiri untuk setiap server yang ia hubungkan.
-
-## Run agen
-
-Agen berjalan di mesin server, di dalam sandbox sistem operasi jika ada. Setiap percakapan bekerja di salinan repositori ruang kerja sendiri, sehingga agen tidak pernah menyentuh checkout Anda atau checkout milik agen lain. Setiap tindakan agen melewati [guardrails](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) ruang kerja. Lihat [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/).
+- **Di desktop Anda:** pilih **Jalankan di aplikasi ini** (menjalankan `cc_server` di loopback; berhenti saat Anda keluar).
+- **Server selalu aktif:** jalankan `cc_server` di server rumah, VM, atau host Docker agar pekerjaan berjalan 24/7 dan rekan tim dapat berbagi (memerlukan `wss://` dengan TLS tepercaya di luar loopback).
+- **Keduanya:** desktop menyimpan daftar server di bawah **Pengaturan → Server → Koneksi & status** dan berpindah secara langsung tanpa memulai ulang.
 
 ## Yang keluar dari server
 
-- Panggilan ke forge, pelacak, kalender, dan penyedia model yang Anda hubungkan.
-- Proses masuk melalui [Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/), jika server menggunakannya alih-alih aplikasi penyedianya sendiri.
-- Lalu lintas terenkripsi melalui relay, saat ponsel tidak dapat menjangkau server secara langsung. Relay tidak dapat membacanya.
-- Unduhan yang dilakukan server untuk dirinya sendiri: model di perangkat, editor kode, harga model, catatan rilis, dan feed berita Anda.
-- [Analitik penggunaan](/id-ID/panduan-pengguna/referensi/analitik-penggunaan/), hanya jika pemilik server mengaktifkannya.
+- Panggilan API ke host kode, pelacak, kalender, dan penyedia model yang Anda konfigurasi.
+- Proses masuk melalui [Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/) (jika diaktifkan sebagai pengganti aplikasi Anda sendiri).
+- Lalu lintas relay terenkripsi ujung-ke-ujung ketika ponsel tidak dapat terhubung langsung.
+- Unduhan mandiri: model ML lokal, aset editor kode, harga model, catatan rilis, dan feed RSS berita Anda.
+- [Analitik penggunaan](/id-ID/panduan-pengguna/referensi/analitik-penggunaan/) opt-in (nonaktif kecuali diaktifkan oleh pemilik server).
+
+## Panduan terkait
+
+- [Pasang](/id-ID/panduan-pengguna/instal/)
+- [Hosting sendiri server dan worker fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)
+- [Aplikasi ponsel dan pairing perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)
 
 ## Konsep terkait
 
-- [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/): klien dan tempat setiap bagian berjalan
-- [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/): bagaimana isolasi ditegakkan
-- [Siklus hidup pengiriman agen](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/): apa yang terjadi saat Anda mengirim pesan ke agen
+- [Ruang kerja dan multiplayer](/id-ID/panduan-pengguna/konsep/ruang-kerja/)
+- [Seluler, bridge chat, dan akses jarak jauh](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/)

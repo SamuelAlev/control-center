@@ -1,78 +1,60 @@
 ---
 title: Snelstart
-description: Installeer Control Center, configureer één agent en zie hem aan je repo werken.
+description: Installeer Control Center en stuur je eerste taak naar een AI-agent binnen vijf minuten.
 slug: nl-NL/handleiding/snelstart
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-Dit is het kortste volledige pad van niets naar een agent die op je eigen code werkt. Volg het op volgorde; elke stap bouwt voort op de vorige.
+import { Steps } from '@astrojs/starlight/components';
 
-Je hebt Git nodig, een GitHub-account en ofwel een account bij een modelprovider (Anthropic, OpenAI, Codex, Cursor, Kimi Code of elke andere provider met een API-sleutel) ofwel de Claude Code CLI, al geïnstalleerd. Al het andere stel je onderweg in.
+Volg deze stappen om van een verse installatie naar een agent te gaan die aan je repository werkt.
 
-## Stap 1: Installeren en starten
+**Je hebt nodig:** Git, een GitHub-, GitLab- of Bitbucket-account, en ofwel een account bij een modelaanbieder (Anthropic, OpenAI, Codex, Cursor, Kimi Code of een API-sleutel) ofwel de Claude Code CLI, lokaal geïnstalleerd.
 
-Installeer Control Center zoals beschreven in [Installeren](/nl-NL/handleiding/installeren/) en open het.
-
-Bij de eerste start toont de desktop **Welkom bij Control Center**. Kies **In deze app uitvoeren**. Control Center start zijn eigen server op deze machine; het paneel **Serveractiviteit** toont de voortgang, waarna de onboarding opent.
-
-:::note[Liever niets installeren?]
-Dezelfde app draait in de browser op [app.usectrl.dev](https://app.usectrl.dev), maar een browsertab kan de server niet hosten, dus draai je er zelf een. Zie [Installeren](/nl-NL/handleiding/installeren/#gebruik-het-in-je-browser).
+:::tip[Samenwerken op de server van een teamgenoot?]
+Vraag die om een uitnodigings- of koppelingslink, klik bij de eerste start op **Een koppelingslink plakken** en ga door naar **Stap 5**.
 :::
 
-## Stap 2: Het onboarden doorlopen
+<Steps>
 
-De onboarding doorloopt de stappen in volgorde. Op een desktop die zijn eigen server draait ben jij de serverbeheerder, dus zie je ze allemaal:
+1. **Installeren en starten**
 
-1. **Jij**: kies je gebruikersnaam.
-2. **Inloggen**: kies hoe deze server mensen aanmeldt bij GitHub, Google Calendar en Linear — **De apps van Control Center gebruiken**, **Mijn eigen apps gebruiken** of **Een eigen Connect-server gebruiken**. Met je eigen apps zet **Mijn GitHub-app maken** GitHub in één stap op. Je kunt dit later wijzigen onder **Instellingen → Server → Single sign-on**.
-3. **Verbinden**: meld je aan bij GitHub, of plak een GitLab- of Bitbucket-token.
-4. **Werkruimte**: geef je eerste werkruimte een naam en kies optioneel een logo. Bij het aanmaken worden zes agenten geseed — een CEO plus `qa`, `architect`, `engineer`, `librarian` en `content-synthesizer` — en de ingebouwde pipelines.
-5. **Sandbox**: legt een sandboxvoorkeur vast. Bij beide keuzes kun je doorgaan.
-6. **Adapter**: kies de adapter en het model dat agenten standaard moeten gebruiken. Kies **Control Center (built-in)** en gebruik dan de providerkiezer die verschijnt om je bij een modelprovider aan te melden — de modellenlijst blijft leeg tot er een is verbonden. Je keuze wordt ingesteld op elke geseede agent.
-7. **Stem (optioneel)**: installeer een spraakmodel op het apparaat voor dicteren, of sla deze stap over.
+   Download en open de app (zie [Installeren](/nl-NL/handleiding/installeren/)). Kies op het scherm **Welkom bij Control Center** voor **In deze app uitvoeren**. Het paneel **Serveractiviteit** volgt het opstarten, waarna de onboarding opent.
 
-Control Center opent daarna het postvak van je werkruimte.
+2. **Onboarding afronden**
 
-:::note[Wat een agentrun begrenst]
-Agentcommando's draaien in de OS-sandbox van de host waar die beschikbaar is. Elk gesprek werkt in zijn eigen kopie van je repositories. Zie [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/) voor wat elk platform ondersteunt.
-:::
+   - **Jij:** kies je gebruikersnaam.
+   - **Aanmelden:** kies **De apps van Control Center gebruiken** (het snelst), **Mijn eigen apps gebruiken** (met één stap is **Mijn GitHub-app maken** beschikbaar) of **Een eigen Connect-server gebruiken**.
+   - **Verbinden:** meld je aan bij GitHub, of plak een GitLab- of Bitbucket-token.
+   - **Werkruimte:** geef je eerste werkruimte een naam. Die start met zes agents (`ceo`, `qa`, `architect`, `engineer`, `librarian` en `content-synthesizer`) plus ingebouwde pipelines.
+   - **Sandbox:** kies je voorkeur voor sandboxing.
+   - **Adapter:** kies **Control Center (built-in)** en meld je aan bij een modelaanbieder, zodat de modellenlijst wordt gevuld. Je keuze geldt voor alle zes meegeleverde agents.
+   - **Stem (optioneel):** installeer een spraakmodel op het apparaat voor dicteren, of sla deze stap voorlopig over.
 
-## Stap 3: Een repository toevoegen
+3. **Een repository toevoegen**
 
-Ga naar **Instellingen → Werkruimte → Repository's** en klik op **Repository toevoegen**.
+   Open **Instellingen → Werkruimte → Repository's** en klik op **Repository toevoegen**. Blader door de mappen op de servermachine, vink een Git-checkout aan waarvan `origin` naar GitHub, GitLab of Bitbucket wijst, en registreer die.
 
-Het dialoogvenster bladert door de mappen op de machine die de server draait, te beginnen bij de thuismap van de gebruiker. Vink je checkout aan en registreer hem. Het moet een git-checkout zijn waarvan de `origin`-remote naar github.com, gitlab.com of bitbucket.org wijst.
+4. **Controleer het model van je agent**
 
-## Stap 4: Controleer de adapter en het model van de agent
+   Open **Instellingen → Werkruimte → Agenten**, selecteer `engineer` en controleer of **Adapter** en **Model** zijn ingevuld. (Agenten in extra werkruimten die je later maakt, starten leeg en hebben beide nodig.)
 
-Ga naar **Instellingen → Werkruimte → Agenten** en selecteer de agent `engineer`. Controleer op het tabblad **Instellingen** of **Adapter** en **Model** tonen wat je bij de onboarding hebt gekozen. Agenten in een werkruimte die je later maakt, starten zonder die waarden: stel beide hier in en druk op **Wijzigingen opslaan**.
+5. **Stuur een taak**
 
-## Stap 5: De agent een taak sturen
+   Klik in de zijbalk op **+** naast **Ruimtes**, geef de ruimte een naam, voeg `engineer` toe onder **Agenten toevoegen** en klik op **Aanmaken**. Typ een kleine taak voor je repo en druk op Enter.
 
-1. Zoek in de zijbalk de sectie **Ruimtes** en klik op de knop **+**.
-2. Geef de ruimte een naam, voeg de agent `engineer` toe onder **Agenten toevoegen** en maak hem aan.
-3. Typ een concrete, kleine taak voor de repo die je hebt geregistreerd en druk op Enter.
+   Control Center geeft de ruimte een eigen geïsoleerde kopie van je repository. Je lokale checkout wordt nooit aangeraakt.
 
-Control Center geeft dit gesprek een eigen kopie van de repo's van de werkruimte en dispatcht de run. Je broncheckout wordt nooit aangeraakt.
+6. **Kijk hoe het draait**
 
-## Stap 6: Kijken hoe hij werkt
+   De verzendknop verandert in een stopknop terwijl de agent zijn redenering, toolaanroepen en wijzigingen streamt. Als hij klaar is, open je **Instellingen → Werkruimte → Agenten → `engineer` → Logs** om de samenvatting, duur en status van de run te zien.
 
-Je zou het volgende moeten zien, in deze volgorde:
-
-- De verzendknop van de composer verandert in een stopknop, omdat er een agent in dit gesprek werkt
-- De redenering van de agent, toolaanroepen en tekst die in het transcript streamen
-- De verzendknop komt terug wanneer de run eindigt
-
-Open daarna **Instellingen → Werkruimte → Agenten**, selecteer de agent en controleer het tabblad **Logboeken**: één runrij, met de status, duur en de adapter waarop hij heeft gedraaid.
-
-Dat is de lus. Al het andere in Control Center — pull-requestreview, pipelines, tickets, vergaderingen, Slack — hangt daaraan.
+</Steps>
 
 ## Volgende stappen
 
-- [Je eerste werkruimte](/nl-NL/handleiding/zelfstudies/eerste-werkruimte/): dezelfde stof, langzamer, met het isolatiemodel uitgelegd
-- [Je eerste pull request reviewen](/nl-NL/handleiding/zelfstudies/eerste-pr/): loodst de branch van een agent door review en merge
-- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/): waaruit een agent bestaat
-- [Een agent maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/): de rest van het agentformulier
-- [Een orkestratie uitvoeren](/nl-NL/handleiding/gidsen/orkestratie-uitvoeren/): één doel, één goedkeuring, een gegenereerde pipeline
-- [Je telefoon koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/): volg de vloot vanaf elke locatie
-- [Deployment en clients](/nl-NL/handleiding/concepten/deployment/): hoe de desktop-, web- en telefoonclients zich tot de server verhouden
+- [Je eerste werkruimte](/nl-NL/handleiding/zelfstudies/eerste-werkruimte/): loop rustig door werkruimten en zie hoe isolatie werkt
+- [Je eerste pull request beoordelen](/nl-NL/handleiding/zelfstudies/eerste-pr/): bekijk diffs, reageer inline en voeg samen
+- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/): threads, @-vermeldingen, modi en vertakken
+- [Plan-modus en Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/): maak van grote verzoeken een goedgekeurd plan
+- [Telefoonapp en apparaatkoppeling](/nl-NL/handleiding/gidsen/apparaat-koppelen/): stuur agents aan en keur acties goed onderweg

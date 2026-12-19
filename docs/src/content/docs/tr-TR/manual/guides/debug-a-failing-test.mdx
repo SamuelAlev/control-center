@@ -1,107 +1,58 @@
 ---
-title: Başarısız bir testi ajanla ayıklama
-description: Bir ajana kesme noktası koydurun, hata ayıklayıcı altında başlatın ve print deyimleri eklemek yerine gerçek bir yığın çerçevesi okutun.
+title: Kod hatalarını ayıklayın ve verileri keşfedin
+description: Ajanların hataları gerçek bir hata ayıklayıcı (DAP) altında incelemesini sağlayın ya da satır içi grafiklerle durum tutan Python/JavaScript analizleri çalıştırın.
 slug: tr-TR/kilavuz/nasil-yapilir/basarisiz-testi-ayiklama
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-`debug` aracı gerçek bir Debug Adapter Protocol oturumunu yönetir. Durdurulmuş bir çerçeve her yerel değişkeni ve her çağıranı gösterir ve ajanın çerçevenin kendi kapsamında bir ifadeyi değerlendirmesine izin verir; oysa bir print deyimi yalnızca çalıştırmadan önce sormayı düşündüğünüz soruyu yanıtlar.
+Print deyimleri yetmediğinde, ajanlar yerleşik harness üzerinde iki etkileşimli çalışma zamanı aracına sahiptir: **`debug`** (gerçek bir Debug Adapter Protocol oturumu) ve **`eval`** (kalıcı, not defteri tarzı bir yorumlayıcı).
 
-## Başlamadan önce
+## Başarısız bir testi veya hatayı ayıklama (`debug`)
 
-Bir adaptör, yalnızca çalışma kopyasında proje işaretçisi **ve** adaptörün ikili dosyası çözümlendiğinde başlar. Ajandan şunu kontrol etmesini isteyin:
-
-```
-debug(op: "adapters")
-```
-
-Bulduklarını ya da hangi yarının eksik olduğunu yanıtlar.
-
-| Dil            | Adaptör                      | İşaretçi                                        | Kurulum                            |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | SDK ile birlikte gelir — yapılacak bir şey yok |
-| Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | LLVM ile birlikte gelir            |
-| Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
-
-Korumalı (sandbox) bir çalıştırmada `debugpy`, `$PATH` yerine önce projenin `.venv/bin` ya da `venv/bin` dizininde aranır; korumasız bir çalıştırmada yalnızca `$PATH` üzerinde aranır.
-
-## Önce kesme noktasını koyun, sonra başlatın
-
-Kesme noktaları bir oturum var olmadan **önce** ayarlanabilir. Ajana şöyle bir şey sorun:
+Günlük çıktıları dağıtmak yerine bir ajandan kesme noktası koymasını ve canlı yığın çerçevelerini incelemesini isteyin:
 
 > `bin/main.dart` içindeki `compute` fonksiyonu yanlış değer döndürüyor. `product` değerini atayan satıra bir kesme noktası koy, hata ayıklayıcı altında başlat ve `a` ile `b`'nin gerçekte ne olduğunu söyle.
 
-Kabaca şunları çalıştırır:
+### Desteklenen adaptörler
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+Ajan, kullanılabilirliği `debug(op: "adapters")` ile denetler. Hem proje işaretçisi hem de adaptör ikili dosyası bulunmalıdır (Python için sandbox içindeki çalıştırmalar, `$PATH`'ten önce `.venv/bin` / `venv/bin` dizinlerini denetler).
 
-Başlatma, nerede durduğunu bildirir:
+| Dil            | Adaptör                      | İşaretçi                                        | Kurulum                            |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | SDK ile birlikte gelir |
+| Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | LLVM ile birlikte gelir |
+| Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
+### Tipik iş akışı
 
-:::caution[Bunun yerine programın çıktığını bildirirse]
-Kesme noktası bağlanmadı. Boş bir satır, bir yorum ya da derlemeye dahil edilmeyen bir satır kesme noktası tutamaz. Canlı bir oturuma karşı `breakpoints` çağırmak, koyduklarınızdan kaçının gerçekten yerleştirildiğini bildirir.
-:::
+1. **Kesme noktaları koyun** (başlatmadan önce ya da sonra): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Aç** (ya da çalıştırmanın yönlendirilmiş portlarından birine `attach` ile bağlanın): `debug(op: "launch", program: "bin/main.dart")`. Program durmadan çıkarsa kesme noktası bağlanmamıştır (boş, yorum ya da derlenmemiş bir satır olabilir).
+3. **İnceleyin:** `stack`, `scopes(frame_id)`, `variables(reference)` ve `evaluate(expression, frame_id)` kullanın. `continue`, `step_over`, `step_in`, `step_out` veya `pause` ile adım adım ilerleyin.
+4. **Sonlandırın:** portları ve kilitleri serbest bırakmak için her zaman `debug(op: "terminate")` çağırın. Oturumlar 30 dakika sonra ya da sunucu durduğunda otomatik kapanır (konuşma başına bir oturum).
 
-## Çerçeveyi okuyun
+Çıktı sınırları: kapsam başına 50 alt öğe, değer başına 400 karakter ve 30 yığın çerçevesi.
 
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
+## Kalıcı bir çekirdekte veri keşfetme (`eval`)
 
-Ardından içine doğru ilerleyin:
+`eval` aracı, çağrılar arasında değişkenleri, içe aktarmaları ve yüklenen DataFrame'leri canlı tutar. CSV dosyalarını, günlükleri veya API yüklerini her seferinde yeniden yüklemeden analiz etmek için idealdir.
 
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
+> `data/runs.csv` dosyasını yükle ve bana ajan bazında p95 süresini söyle. Ardından ajan bazında ortalama süreyi çiz.
 
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
+- **Not defteri davranışı:** son ifade otomatik olarak yazdırılır, pandas DataFrame'leri tablo olarak gösterilir ve `matplotlib` grafikleri satır içi resim olarak çizilir (hücre başına en fazla 4 adet).
+- **Python 3 büyü komutları:** `%pip install x`, `%cd path`, `!command`, `%%bash` ve `%%timeit`, Jupyter kurulumu gerektirmeden çalışır.
+- **Sıfırlama:** `eval(code: "...", reset: true, description: "Start fresh")` durumu atar ve temiz bir başlangıç yapar.
+- **Çalıştığı yer:** konuşmadaki push yapmayan, mevcut bir Linux terminal rig'i içinde; yoksa çalıştırmanın sunucudaki sandbox'ında (yeni bir rig hiçbir zaman başlatılmaz).
+- **Not:** `eval` hücreleri Control Center araçlarını çağıramaz; araçlar üzerinde döngü kurmanız gerektiğinde [`repl`](/tr-TR/kilavuz/kavramlar/kod-modu/) betiklerini kullanın.
 
-Alt öğeleri olan bir nesne `[expand: reference N]` bildirir. Yerel değişken olarak görünmeyen herhangi bir şey için:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-İlerlemek için ajan `continue`, `step_over`, `step_in`, `step_out` ya da `pause` kullanır.
-
-## Zaten çalışan bir şeye bağlanma
-
-Başlattığınız bir süreç yerine takılıp kalmış bir süreç için:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-Port, çalıştırmanın kendi iletilmiş portlarından biri olmalıdır; diğer portlar reddedilir.
-
-## Bitirme
-
-```
-debug(op: "terminate")
-```
-
-Oturumu her zaman sonlandırın: durdurulmuş bir süreç, bir port, bir kilit ya da bir veritabanı bağlantısı gibi ne tutuyorsa tutmaya devam eder. Oturum 30 dakika sonra ya da sunucu durduğunda kendiliğinden biter; konuşma başına bir oturum vardır ve ilk oturum bitene kadar ikinci bir `launch` reddedilir.
-
-Çıktı sınırlıdır: kapsam başına 50 alt öğe, değer başına 400 karakter ve 30 yığın çerçevesi.
-
-## İlgili kavramlar
-
-- [Kod zekâsı](/tr-TR/kilavuz/kavramlar/kod-zekasi/)
+Sınırlar: çekirdek başına bir seferde yalnızca bir hücre, sınırlı çıktı (başı ve sonu korunur) ve çalıştırma sona erdiğinde biter.
 
 ## İlgili kılavuzlar
 
-- [Bir ajanı tanılamak](/tr-TR/kilavuz/nasil-yapilir/ajan-tanilama/)
-- [Yerleşik ajan araçları](/tr-TR/kilavuz/referans/ajan-araclari/#debug--bir-hata-ayıklayıcıyı-yürütme): her `debug` işlemi ve argümanı
+- [Atılabilir makinelerde (rig'ler) test etme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/)
+- [Maliyetler, gözlemlenebilirlik ve tanılama](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
+
+## İlgili kavramlar
+
+- [Bellek ve kod zekâsı](/tr-TR/kilavuz/kavramlar/bellek-ve-bilgi/)
+- [Araç bağlamı ve kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/)

@@ -1,48 +1,42 @@
 ---
-title: Fjernstyring og mobil
-description: Hvordan telefonen når serveren din over direkte eller formidlede ende-til-ende-krypterte tilkoblinger, og den lagdelte tilgangsmodellen som holder den rekkevidden smal.
+title: Mobil, chatbroer og fjerntilgang
+description: Hvordan parede telefoner når serveren din over ende-til-ende-krypterte direkte eller relébaserte tilkoblinger, og hvordan Slack-broer kobler seg ut uten åpne porter.
 slug: nb-NO/handbok/konsepter/fjernstyring
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Fjernstyring** kobler telefonen din til `cc_server` ved hjelp av **[Remote](https://remote.usectrl.dev/)**, følgeappen på remote.usectrl.dev, slik at du kan godkjenne, følge og styre agenter, sortere saker og gjennomgå pull requests borte fra skrivebordet. Hva du kan gjøre der, beskrives i [Bruk Control Center på telefonen](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/). Denne siden forklarer hvordan forbindelsen fungerer og hva som gjør den trygg.
+Control Center lar deg jobbe borte fra skrivebordet via to fjernflater, **Telefonappen for fjerntilgang** og **Slack-chatbroen**. Begge er bygget slik at serveren din forblir privat og ikke trenger åpne innkommende porter.
 
-## Hvordan telefonen når serveren
+## Fjernstyring og mobil
 
-En paring bærer en **tilkoblingsbeskrivelse**: hver vei til serveren (LAN, tailnet, offentlig `wss://`, relé) pluss serverens identitetsfingeravtrykk. Telefonen prøver dem og bruker den beste den kan nå. Når ingen er tilgjengelig, går den via et **relé**: serveren blir med i et invitasjonsstyrt rom på en reléformidler, og parede klienter blir med i det med kortlevde adgangstokener.
+Når du parer en telefon (**Innstillinger → Deg → Dine enheter**), inneholder QR-koden et URL-**fragment** (`https://<pwa-host>/#<payload>`) med alle nåbare stier (LAN, tailnet, offentlig `wss://`, relé), en enhets-ID, paringsnøkkel og utløpsdato etter 30 dager. Nettlesere sender aldri URL-fragmenter til verten.
 
-Hver økt, direkte eller via relé, er ende-til-ende-kryptert mellom telefonen og serveren. Reléet videresender poster det ikke kan dekryptere, selv om det ser IP-adresser, størrelser og timing og kan droppe eller forsinke trafikk. Serveren og tjenestene den snakker med, ser fortsatt innholdet ditt, og kryptering under overføring krypterer ikke data som er lagret på serveren.
+- **Direkte først, relé som reserve:** telefonen velger den beste nåbare stien. Når ingen er nåbare, går begge sider inn i et invitasjonsstyrt rom på **relé** som videresender **ende-til-ende-krypterte** rammer (reléet ser IP-adresser, størrelser og tidspunkt, aldri klartekst).
+- **Fingeravtrykkfesting:** telefonen bekrefter og fester serverens identitet ved første tilkobling, og avviser senere avvik.
+- **Autentisert er ikke det samme som betrodd:**
+  - Hver forespørsel sjekker fortsatt **medlemskap i arbeidsområdet** og **Repository-tilganger**.
+  - Telefoner er en **lavere klientklasse**: enhetsadministrasjon, sikkerhetskopier og eksporter, SSO, MCP-servere, miljøer, flåtestyring og overtakelse er blokkert uansett rolle.
+  - MCP-tilgang fra telefon er begrenset til en liten tillatelsesliste for sak, agent og område.
+  - **Hastighetsgrenser:** 120 kall per minutt (30 endringer), delt mellom en brukers enheter. Når du tilbakekaller en enhet, avsluttes aktive økter innen noen sekunder.
+  - Bakgrunnsvarsler via push inneholder ingen meldingstekst.
 
-## Paringslenken
+*(Merk: QR-lenker for telefon og `cc_server pair --client-url`-lenker for web/skrivebord har ulike formater og kan ikke brukes om hverandre.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Chatbroer (Slack)
 
-Nyttelasten ligger i URL-**fragmentet**, delen etter `#` som nettlesere ikke sender til sidens vert. Den inneholder tilkoblingsbeskrivelsen, en ny enhets-id, en paringsnøkkel og et utløpstidspunkt. Telefonen lagrer paringen på enheten og fjerner fragmentet fra adressefeltet. Appens egen kode kan lese fragmentet, så bruk en klarert appvert og behandle lenken som en hemmelighet.
+Slack-broen gjør Slack til en levende flate i arbeidsområdet ditt uten å være vert for en offentlig webhook:
 
-Det finnes to lenkeformer, og de er **ikke utbyttbare**. QR-koden for telefonen fra **Innstillinger → Deg → Dine enheter** er hele beskrivelsen over, for Remote-appen. `cc_server pair --client-url` skriver ut en enklere lenke (serverens URL, enhets-id og nøkkel) for **nett**- og **skrivebordsklientene**. Begge legitimasjonene utløper etter 30 dager, og policyer for enhetsalder og inaktivitet på serveren kan avslutte dem tidligere.
+- **Bare utgående:** din egen Slack-app bruker **Socket Mode**; den delte Control Center-appen sender referanser gjennom Connect og long-poller dem. Ingenting kobler seg inn på serveren din.
+- **Identitet og medlemskap i hver hendelse:** ukoblede brukere, ikke-medlemmer og roller med bare lesetilgang (`viewer`/`guest`) avvises med en forklaring i tråden. Kobling skjer via en engangskode i DM eller via verifisert e-postmatch, og erstatter aldri medlemskap.
+- **Kommandoer lager utkast, personer oppretter:** `/cc ticket` lager bare et privat utkast i Innstillinger til avsenderen bekrefter det.
+- **Ekko og kortdesign:** innkommende meldinger bærer en proveniens-merkelapp, slik at de ikke sendes tilbake. Ett levende **oppgavekort** oppdateres på stedet over svaret (strømming krever Slacks betalte funksjon Agents & AI Apps; ellers postes svar som hele meldinger). Bot-legitimasjon ligger ved siden av arbeidsområdedatabasen (utelatt fra databasesikkerhetskopier).
 
-Ved første bruk ber telefonen deg bekrefte serveren, og låser deretter fingeravtrykket. En server hvis identitet senere endres, avvises; par på nytt via en klarert kanal hvis du virkelig byttet den ut.
+## Relaterte veiledninger
 
-## Tilgangsmodellen
+- [Telefonapp og enhetsparing](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)
+- [Slack og chatbroer](/nb-NO/handbok/slik-gjor-du/slack-integrasjon/)
 
-En paret enhet er **autentisert, ikke betrodd**. Flere uavhengige kontroller hindrer at en lekket paring blir full kontroll over serveren:
+## Beslektede konsepter
 
-- **Medlemskap er grensen.** Paringen beviser hvilken enhet du er. Hva du kan lese eller endre, avgjøres av rollen din i arbeidsområdet hver forespørsel nevner, sjekket ved hvert kall, og av depottilgangene dine for alt som viser kode. En enhet der brukeren ikke er medlem, avvises med «Ikke medlem av dette arbeidsområdet».
-- **En telefon er et lavere nivå.** Operasjoner forbeholdt fullverdige klienter avvises for en telefon, uansett brukerens rolle: administrasjon av parede enheter, sikkerhetskopier og eksport, enkelt pålogging, MCP-servere, miljøer, prosess- og flåtestyring, og overtakelse av en kjørende agent.
-- **Få MCP-verktøy.** Hvis telefonen kaller MCP-verktøy, tilbys bare en kort tillatelsesliste med sak-, agent-, område- og meldingsverktøy.
-- **Hastighetsgrenser per person.** Fjerntrafikk begrenses til 120 kall per minutt, 30 av dem endringer, delt mellom alle enhetene til én person.
-- **Umiddelbar tilbakekalling.** Når en enhet tilbakekalles, faller dens åpne økter bort innen få sekunder.
-
-## Sanntidsoppdateringer
-
-En parret telefon mottar de samme direkteoppdateringene som skrivebordet: nye agentmeldinger, saker tildelt deg og godkjenninger som venter. Serveren videresender bare en hendelse for et arbeidsområde du er medlem av. Med bakgrunnsvarsler slått på, får telefonen også varsler mens appen er lukket; de inneholder ingen meldingstekst.
-
-## Se også
-
-- [Bruk Control Center på telefonen](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/)
-- [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)
-- [Drift og klienter](/nb-NO/handbok/konsepter/drift/): hvor telefonen står blant klientene
-- [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/): avgrensningen per kall som dette lener seg på
-- [Flerbruker — identitet, medlemskap og tilstedeværelse](/nb-NO/handbok/konsepter/flerbruker/): roller, medlemskap og repotildelinger
+- [Arkitektur og utrulling](/nb-NO/handbok/konsepter/arkitektur/)
+- [Tillatelser, roller og SSO](/nb-NO/handbok/konsepter/autorisasjon/)

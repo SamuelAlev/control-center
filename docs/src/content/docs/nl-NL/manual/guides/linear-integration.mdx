@@ -1,121 +1,50 @@
 ---
-title: Linear-integratie instellen
-description: Meld je aan bij Linear, verbind de Linear-automatisering van een werkruimte en kies Linear als ticketingprovider voor nieuwe tickets.
+title: Linear en externe trackers
+description: Verbind Linear voor persoonlijke acties en werkruimte-automatisering, of houd tickets lokaal in Control Center.
 slug: nl-NL/handleiding/gidsen/linear-integratie
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-Linear heeft in Control Center twee identiteiten, en beide zijn aanmeldingen in de browser: die van jou, voor wat jij doet, en de Control Center-app van de werkruimte, voor wat agenten en pipelines doen. Voor tickets die in Control Center zelf worden bewaard heb je geen van beide nodig; zie [Tickets maken en beheren](/nl-NL/handleiding/gidsen/tickets-beheren/).
+Standaard staan tickets lokaal in Control Center (**Lokaal**). Om **Linear** te gebruiken, koppel je zowel je persoonlijke aanmelding (voor acties die jij uitvoert) als de werkruimteautomatisering (voor synchronisatie, pipelines en agents). Jira en ClickUp staan in de instellingen maar zijn nog niet beschikbaar.
 
-## Vereisten
+## Linear inschakelen voor een werkruimte
 
-- De server kan mensen bij Linear aanmelden: via Control Center Connect, of met
-  de eigen Linear-applicatie van de server
-  ([Je eigen Linear-applicatie registreren](#je-eigen-linear-applicatie-registreren)).
-  De servereigenaar kiest in **Instellingen → Server → Single sign-on**
-- Een beheerder van de werkruimte, om Linear als ticketingprovider te kiezen en
-  Linear-automatisering te verbinden
+1. Een werkruimtebeheerder opent **Instellingen → Werkruimte → Integraties → Tickets** en zet **Ticketingprovider** op **Linear**.
+2. Klik op **Linear verbinden voor automatisering** en keur de app voor je Linear-werkruimte goed in de browser (geautomatiseerde issues en reacties verschijnen als Control Center, niet als persoon).
 
-## Linear kiezen voor de werkruimte
+Als de browser een code van 8 tekens toont (Control Center Connect), typ die in het dialoogvenster of laat de `control-center://`-link het automatisch afronden.
 
-1. Ga naar **Instellingen → Werkruimte → Integraties** en zoek de kaart **Tickets**
-2. Zet **Ticketingprovider** op **Linear**
+## Persoonlijk aanmelden
 
-Tickets die je vanaf dan aanmaakt, zijn Linear-tickets. **Lokaal** houdt tickets in de eigen database van deze server en verbergt de Linear-rijen. Jira en ClickUp staan vermeld maar zijn nog niet beschikbaar.
+1. Open **Instellingen → Jij → Profiel → Tickets**.
+2. Klik op **Inloggen bij Linear** en keur goed in je browser.
 
-## Inloggen bij Linear
+Je eigen Linear-acties gebruiken altijd je persoonlijke aanmelding (geen terugval naar iemand anders). Dit werkt in alle werkruimten, tenzij een werkruimte eigen aanmeldapps gebruikt. Agents schrijven naar Linear via Control Center-tools, die eerst de guardrail **Naar een externe tracker schrijven** raadplegen.
 
-Je eigen Linear-aanmelding staat op **Instellingen → Jij → Profiel**, op de kaart **Tickets**:
+<details>
+<summary>Eigen Linear OAuth-app registreren (server of werkruimte)</summary>
 
-1. Klik op **Inloggen bij Linear**
-2. Keur goed in je browser
-3. Met de eigen applicatie van de server merkt het dialoogvenster dat vanzelf.
-   Via Connect typ je de code van 8 tekens die de browser toont, of laat je de
-   browser Control Center openen via de `control-center://`-link
+**Server-breed (servereigenaar, onder `Use my own apps`):**
+1. Maak een OAuth-app aan op [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new).
+2. Voeg beide callback-URL's toe uit **Instellingen → Server → Single sign-on → Provider-apps → Linear**: `<server origin>/oauth/linear/callback` en `<server origin>/oauth/linear_app/callback`.
+3. Plak de **Client-id** (gebruikt PKCE, geen client secret). Voeg optioneel een **Service-API-sleutel** toe (`LINEAR_API_KEY` in het `.env`-bestand van de server, nooit geëxporteerd in de shell-omgeving) als terugvalauthenticatie voor automatisering.
 
-Alles wat je vanuit Control Center in Linear doet, draait op deze aanmelding en
-niets anders. Ben je niet aangemeld, dan vraagt de app je om je aan te melden in
-plaats van als iemand anders te handelen.
+**Alleen één werkruimte (beheerder):** onder **Instellingen → Werkruimte → Integraties → Control Center Connect** selecteer je **Mijn eigen apps gebruiken**, klik je op **Toepassen** en vul je de kaart **Linear-app** in met de callback-URL's en de **Client-id** (plus optioneel de **Service-API-sleutel**). Een andere Client-id meldt iedereen in die werkruimte af bij Linear en verbreekt de automatisering.
 
-De aanmelding werkt in elke werkruimte op de server, tenzij een werkruimte eigen aanmeldapps heeft: die werkruimte houdt een eigen Linear-aanmelding. De kaart zegt welke van toepassing is.
+</details>
 
-## Linear-automatisering verbinden
+## Veelvoorkomende oplossingen
 
-De rij **Linear-automatisering** op de kaart **Tickets** in **Instellingen → Werkruimte → Integraties** is de Control Center-app van de werkruimte in
-Linear. Ticketsynchronisatie, pipelines en agenten schrijven ermee, dus
-geautomatiseerde issues en opmerkingen verschijnen als Control Center in plaats
-van als een persoon.
-
-1. Een beheerder van de werkruimte klikt op **Linear verbinden voor
-   automatisering**
-2. Die keurt de app goed voor de Linear-werkruimte in de browser, zoals
-   hierboven
-
-De rij toont daarna "Verbonden met _je Linear-werkruimte_". Alleen beheerders van
-de werkruimte kunnen hem verbinden of loskoppelen.
-
-Agenten schrijven tickets via de eigen tools van Control Center, die eerst de regel **Naar een externe tracker schrijven** raadplegen.
-
-## Je eigen Linear-applicatie registreren
-
-Gebruik je eigen app wanneer je **Mijn eigen apps gebruiken** hebt gekozen; onder Connect blijven de app van de server en de service-API-sleutel opgeslagen maar ongebruikt.
-
-1. Maak een OAuth-applicatie aan op
-   [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
-2. Voeg beide callback-URL's toe die **Instellingen → Server → Single sign-on →
-   Provider-apps → Linear** onder **Callback-URL’s** toont, letterlijk:
-   `<server origin>/oauth/linear/callback` en
-   `<server origin>/oauth/linear_app/callback`
-3. Plak de **Client-id** in het blok Linear
-
-Er is geen clientgeheim: de server meldt zich aan met PKCE.
-
-Hetzelfde blok neemt een optionele **Service-API-sleutel** aan. Dat zijn de eigen
-Linear-inloggegevens van de server voor automatisering in werkruimtes die geen
-Linear-automatisering hebben verbonden. Bewaar hem in **Instellingen** of in het
-`.env`-bestand van de server als `LINEAR_API_KEY`: de server weigert te starten
-wanneer `LINEAR_API_KEY` in zijn procesomgeving is geëxporteerd.
-
-## Geef één werkruimte een eigen Linear-app
-
-Een werkruimte kan zich bij Linear aanmelden via een eigen applicatie in plaats van die van de server. Alleen een
-beheerder of eigenaar van de werkruimte kan dit instellen.
-
-1. Maak een Linear OAuth-applicatie aan zoals hierboven
-2. Ga naar **Instellingen → Werkruimte → Integraties**. Kies op de kaart **Control Center Connect** **Mijn eigen apps gebruiken** en klik op **Toepassen**
-3. Onder Tickets verschijnt de kaart **Linear-app**. Voeg beide callback-URL's die de kaart onder **Callback-URL’s** toont toe aan de Linear-applicatie, precies zoals ze er staan
-4. Plak de **Client-id** en eventueel de **Service-API-sleutel** voor de automatisering van deze werkruimte
-
-De applicatie van de werkruimte beantwoordt elke Linear-aanmelding en automatiseringsaanvraag in deze werkruimte,
-ongeacht hoe de server mensen aanmeldt. Er wordt nooit teruggevallen op de applicatie van de server of op Connect:
-zolang er geen client-id is, staat Linear uit in deze werkruimte en zegt de kaart wat er ontbreekt. De
-service-API-sleutel wordt alleen hier gebruikt; zonder die sleutel vereist synchronisatie **Linear verbinden voor automatisering**.
-
-Wanneer je de aanmeldapps van de werkruimte wisselt, of het client-id van de werkruimte wijzigt, worden alle leden van deze werkruimte uitgelogd bij Linear en wordt hun automatisering losgekoppeld. Ze melden zich opnieuw aan via de nieuwe applicatie.
-
-## Problemen oplossen
-
-### De rij Linear zegt dat aanmelden niet is ingesteld
-
-De server heeft geen eigen Linear-applicatie en ook geen Connect. De
-servereigenaar kiest er een in **Instellingen → Server → Single sign-on**. Gebruikt de werkruimte eigen apps, dan staat er in de regel in plaats daarvan dat de installatie niet is voltooid: een beheerder van de werkruimte voegt het client-id toe op de kaart **Linear-app** onder **Instellingen → Werkruimte → Integraties**.
-
-### Ticketsynchronisatie mislukt met een authenticatiefout
-
-De werkruimte heeft geen Linear-automatisering verbonden en de server heeft geen
-service-API-sleutel, dus de synchronisatie heeft geen inloggegevens. Een
-beheerder van de werkruimte klikt op **Linear verbinden voor automatisering**.
-
-### Bij het verbinden van automatisering staat dat de Linear-werkruimte elders is verbonden
-
-De Control Center-app van die Linear-werkruimte is al verbonden met een andere
-Control Center-server.
+- **„Aanmelding is niet ingesteld”:** de servereigenaar moet Connect kiezen of een Linear-app registreren onder **Instellingen → Server → Single sign-on** (of de werkruimtebeheerder rondt de kaart **Linear-app** af).
+- **Synchronisatiefout bij authenticatie:** klik onder **Instellingen → Werkruimte → Integraties** op **Linear verbinden voor automatisering**.
+- **„Linear-werkruimte is elders verbonden”:** de Control Center-app van die Linear-werkruimte is al aan een andere server gekoppeld.
 
 ## Gerelateerde gidsen
 
-- [Tickets maken en beheren](/nl-NL/handleiding/gidsen/tickets-beheren/)
-- [GitHub-integratie instellen](/nl-NL/handleiding/gidsen/github-integratie/)
+- [Tickets en projecten](/nl-NL/handleiding/gidsen/tickets-beheren/)
+- [GitHub, GitLab en Bitbucket](/nl-NL/handleiding/gidsen/codehost-verbinden/)
+- [Control Center Connect hosten](/nl-NL/handleiding/gidsen/connect-server-draaien/)
 
 ## Gerelateerde concepten
 
-- [Tickets en delegatie](/nl-NL/handleiding/concepten/tickets/)
+- [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/)

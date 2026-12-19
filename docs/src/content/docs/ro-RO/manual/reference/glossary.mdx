@@ -1,8 +1,8 @@
 ---
 title: Glosar
-description: Definiții ale termenilor-cheie folosiți în tot Control Center.
+description: Definiții în limbaj simplu ale termenilor-cheie folosiți în tot Control Center.
 slug: ro-RO/manual/referinta/glosar
-sourceHash: bd3739564c317365787770080b714b956a0a66b9
+sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,78 +12,78 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Spațiu de lucru", "Chiriașul de izolare de nivel superior: agenții, depozitele, spațiile, documentele, tichetele, memoria și pipeline-urile sale trăiesc în propria bază de date, astfel încât nimic dintr-un spațiu de lucru nu este vizibil dintr-altul. Fiecare adresă din aplicație începe cu /workspaces/<id>."],
-["Proprietarul serverului", "Persoana care a configurat serverul. Doar ea creează spații de lucru și rulează orice pe mașina serverului în afara unui sandbox; un administrator al spațiului de lucru nu este proprietarul serverului."],
-["Rol în spațiul de lucru", "Ce poate face un membru într-un spațiu de lucru: proprietar, administrator, membru, observator sau invitat. Apartenența, nu un dispozitiv asociat, acordă accesul."],
-["Acces la depozit", "Accesul unui membru la un depozit dintr-un spațiu de lucru: niciunul, citire, revizuire sau scriere. Proprietarii și administratorii au scriere; ceilalți membri pornesc cu niciunul, astfel că apartenența nu deschide niciodată cod pe care host-ul de cod nu l-ar arăta."],
-["Nume de utilizator", "Numele pe care îl alegeți pentru dumneavoastră pe server, folosit pentru @-mențiuni. Nu este autentificarea dumneavoastră pe GitHub sau pe alt furnizor."],
-["Conturi conectate", "Autentificările dumneavoastră proprii la GitHub, GitLab, Bitbucket, Linear, Google Calendar și Slack, în Setări → Dumneavoastră → Profil. Ele vă aparțin, nu unui spațiu de lucru."],
-["Forge", "Un host de cod: GitHub, GitLab sau Bitbucket Cloud. Forge-ul fiecărui depozit se citește din remote-ul său origin, iar un spațiu de lucru poate găzdui depozite pe toate cele trei."],
-["Depozit", "O copie Git înregistrată într-un singur spațiu de lucru. Remote-ul său origin trebuie să indice spre un host de cod acceptat; înregistrarea aceleiași copii într-un al doilea spațiu de lucru creează un al doilea depozit, independent."],
-["Worktree izolat", "Copia unui depozit în care lucrează un spațiu, pe propria ramură. Agenții și dumneavoastră editați copia; checkout-ul sursă nu este modificat niciodată."],
-["Graf de cod", "Indexul simbolurilor unui depozit și al modului în care se leagă între ele, folosit pentru căutarea în cod, interogările de impact și gruparea fișierelor unui pull request pentru revizuire."],
-["Identitatea de commit", "Cine este numit în commit-urile făcute prin Control Center. Lucrul pe care îl porniți dumneavoastră este comis în numele dumneavoastră, semnat dacă ați configurat o cheie de semnare; lucrul pe care nu l-a cerut nimeni, cum ar fi un program, este comis în numele botului Control Center."],
-["Cheie de semnare a commit-urilor", "Cheia dumneavoastră SSH de semnare, creată și păstrată de server în Setări → Dumneavoastră → Commit-uri. Semnează doar commit-urile dumneavoastră; îi adăugați jumătatea publică în contul dumneavoastră de pe host-ul de cod."],
-["Spațiu", "Locul în care oamenii și agenții lucrează împreună la un subiect, cu worktree-urile izolate pe care le împart conversațiile sale."],
-["Dosar din bara laterală", "Un dosar al spațiului de lucru care grupează spațiile în bara laterală. Este privat până când este partajat, iar rolul pe care îl acordă (observator, editor, proprietar) se transmite spațiilor depuse în el."],
-["Conversație", "Un flux de mesaje dintr-un spațiu, cu propriul istoric și propriul mod. Un spațiu poate avea mai multe, iar niciuna nu este cea principală."],
-["Fir", "O conversație ancorată la un mesaj al unei alte conversații din același spațiu, care pornește cu un context nou al agentului. Firele nu se cuibăresc."],
-["Mod", "Felul în care lucrează agentul dintr-o conversație: Agent, Plan sau Orchestrare, stabilit pentru fiecare conversație. Agenții revizuitori rulează într-un mod de revizuire doar pentru citire."],
-["Document", "O pagină Markdown din Documentele spațiului de lucru, cu subpagini, istoric și editare live. Este privată pentru creatorul ei până când este partajată, iar agenții văd doar documentele partajate cu ei."],
-["Canvas", "Un document de tip tablă albă pentru desen, forme, săgeți și text, partajat ca orice alt document."],
-["Urmărire, direcționare și preluare", "Urmărirea arată vederea altei persoane până când navigați altundeva. Direcționarea redirecționează un agent care rulează din conversație. Preluarea oprește agentul la o limită de tur, ca să editați worktree-ul său, apoi îl predați înapoi."],
-["Agent", "Un lucrător AI dintr-un spațiu de lucru, cu un nume, instrucțiuni, abilități, un adaptor și un model."],
-["Adaptor", "Runner-ul care execută turele unui agent: Control Center (integrat), care vorbește direct cu furnizorii de modele, sau Claude Code. Furnizori precum Anthropic, OpenAI sau Cursor se conectează la adaptorul integrat."],
-["Pool de conturi", "Două sau mai multe conturi pentru un furnizor sau pentru Claude Code între care rulările alternează: fixate, în rotație circulară sau unul câte unul. Un cont care a epuizat cota este ocolit până se resetează."],
-["Abilitate", "Un pachet reutilizabil de instrucțiuni pe care un agent îl încarcă atunci când are nevoie. O abilitate instalată de pe GitHub este fixată la un commit, iar fiecare instalare trece mai întâi printr-o scanare."],
-["Echipă", "Un grup permanent de agenți cu un lider. Un tichet atribuit unei echipe ajunge la liderul ei."],
-["Rulare", "O execuție a unui agent, de la prompt până la final, cu propriul jurnal, cost și transcriere."],
-["Trezire", "O cerere durabilă de a porni sau continua rularea unui agent, cu un motiv și persoana în numele căreia acționează. Fiecare rulare pe care o pornește serverul fără ca cineva să scrie începe ca o trezire, iar treziri supraviețuiesc unei reporniri."],
-["Program", "O regulă care trezește un agent la un moment dat, la un interval, pe un cron sau în ritmul propriu al agentului, cu un sfârșit, un plafon de rulări și un plafon de cost. Se creează cu /loop, /schedule sau din Setări → Spațiu de lucru → Programe."],
-["Urmărire", "O regulă care trezește un agent când se întâmplă ceva: se termină verificările unui pull request, primește o revizuire sau este îmbinat, se încheie o sarcină a unui mediu, un tichet se rezolvă sau se încheie o rulare de pipeline."],
-["Obiectiv", "Lucrul la care un agent tot revine, rulare după rulare, până când verificările și o revizuire doar pentru citire confirmă că este gata sau până când o persoană îl închide. Pornit cu /goal."],
-["Întrebare", "Întrebarea unui agent către un agent-egal, înregistrată înainte de a fi livrată și listată sub Întrebări în spațiu. Agentul care a întrebat este trezit o singură dată, cu răspunsul sau cu motivul pentru care nu există unul."],
-["Propunere de îmbunătățire", "O modificare a memoriei, a unei politici, a notițelor unui agent sau a unei abilități, pe care o sugerează o revizuire după un obiectiv verificat sau la /refine. Nu se schimbă nimic până când o persoană nu o acceptă."],
-["Memorie", "Ce a învățat un spațiu de lucru: fapte cu sursele lor și politicile pe care le urmează agenții. Agenții o caută; dumneavoastră o revizuiți în Setări → Spațiu de lucru → Memorie."],
-["Plan Studio", "Editorul unui plan: pașii săi ca grafic, cu estimări de cost, timp și risc, editat și aprobat înainte să ruleze ceva."],
-["Orchestrare", "O cerere mare pe care un agent o împarte într-un plan de tichete și roluri. Odată ce o persoană aprobă planul, acesta rulează ca pipeline."],
-["Pipeline", "Un flux de lucru format din pași (rulări ale agenților, scripturi, condiții), definit o singură dată și pornit manual, la un declanșator sau după un program. Fiecare pornire este o rulare."],
-["Clasă de acțiune", "Tipul efectului unui apel de instrument, cum ar fi ștergerea unui fișier, trimiterea modificărilor (push), deschiderea unui pull request sau rularea pe gazdă. Gardienii decid pe clasă dacă permit, întreabă mai întâi sau refuză."],
-["Aprobare permanentă", "Ce lasă în urmă opțiunea Aprobă timp de 8 ore de pe un card de aprobare: aceeași acțiune restrânsă (o ramură, un dosar, o gazdă, o comandă sau un instrument) este permisă fără întrebare până expiră. O revocați în Setări → Spațiu de lucru → Permisiuni ale agenților."],
-["Cadran de autonomie", "O setare per spațiu și per agent: Doar propuneri, Acționează cu aprobare sau Acționează liber. Ajustează gardienii pentru acel agent în acel spațiu."],
-["Sandbox", "Izolarea la nivel de sistem de operare în jurul comenzilor unui agent: Seatbelt pe macOS, bubblewrap pe Linux și WSL2. Acolo unde serverul nu are niciuna, pornesc doar rulările proprietarului serverului."],
-["Poarta de rulare a agentului", "Punctul de acces al serverului prin care trec push-urile GitHub ale unui agent și preluările din propriile sale depozite. Verifică fiecare push față de gardienii dumneavoastră și îl trimite cu un token pe care agentul nu îl deține niciodată."],
-["Stație", "O mașină de unică folosință pe care un agent o conduce în timp real și pe care o puteți urmări sau prelua: un browser, un desktop Linux, un emulator Android, un iOS Simulator sau un terminal închis."],
-["Mediu izolat", "Limita unei stații bazate pe mașină virtuală: propriul nucleu, un disc de unică folosință și o rețea care refuză implicit. Stațiile mobile sunt de unică folosință, dar folosesc rețeaua gazdei."],
-["Mediu", "Definiția unui spațiu de lucru despre o stivă pe care un spațiu o poate porni pentru worktree-ul său (servicii, procese, sarcini și instrumente), pe gazdă sau într-o stație. Se definește în Setări → Spațiu de lucru → Medii."],
-["Mod cod", "Instrumentul repl, care rulează un script JavaScript ce apelează celelalte instrumente ale rulării și returnează doar ce are nevoie agentul. Fiecare rulare îl are atunci când serverul poate rula scripturi; Setări → Spațiu de lucru → Mod cod stabilește limitele."],
-["Instrument direct", "Un instrument pe care o rulare îl apelează după nume, cu schema lui în fiecare cerere: instrumentele de fișiere și de shell, ask_user, task, todo_write, search_memory, send_message și verbele proprii ale modului."],
-["Instrument doar prin script", "Un instrument din afara setului direct, pe care o rulare îl atinge doar dintr-un script, astfel că descrierea lui nu ajunge niciodată la model. Atunci când serverul nu poate rula scripturile rulării, se încarcă la prima utilizare."],
-["Apel imbricat", "Un apel de instrument pe care îl face un script. Trece prin același filtru de mod, aceiași gardieni și aceleași aprobări ca un apel direct."],
-["Runner de mod cod", "cc_codemode, programul livrat împreună cu serverul, care rulează un script după ce se blochează singur. Serverul nu pornește fără el."],
-["Execuție de cod", "Înregistrarea unui singur script: sursa lui, ieșirea, limitele și fiecare apel de instrument pe care l-a făcut, listată sub Observabilitate → Execuții de cod."],
-["Cutie de intrare", "Pagina de start a spațiului de lucru: cererile de pull request după locul în care se află în revizuire, plus orice altceva care așteaptă după dumneavoastră."],
-["Spațiu de revizuire", "Spațiul unic din spatele revizuirii AI a unui pull request, extras la capul pull request-ului. Fiecare revizuitor își depune acolo constatările."],
-["Constatare", "O problemă pe care o depune un revizuitor AI (stocată ca nod de revizuire), cu un tip, o severitate, un fișier și o linie, o încredere și, opțional, o remediere. Verdictul se calculează din constatări, nu din proză."],
-["Severitate", "Cât de important este o constatare: Critică, Majoră, Minoră, Trivială sau Informativă. Instrumentele o iau drept prioritate, de la P0 (Critică) la P3 (Trivială și Informativă)."],
-["Gata de consens", "O constatare pe care a confirmat-o un alt revizuitor. Un agent nu își poate confirma propria constatare."],
-["Nivel de revizuire", "Cât de amănunțit rulează o revizuire: ușor (un revizuitor), echilibrat (implicit) sau amănunțit (toți revizuitorii, fără nimic retrogradat). Nu șterge niciodată o constatare."],
-["Axă de revizuire", "O bandă de notare a unei revizuiri: corectitudine, securitate, lipsă de test, performanță, aspect vizual sau contractul API. O axă controlată care eșuează poate face verdictul doar mai sever."],
-["Verdict", "Rezultatul revizuirii: Ship, Hold sau Block. O constatare critică ținută la o încredere de 70% sau mai mare duce la Block; orice altă constatare critică sau majoră duce la Hold."],
-["Tichet", "O unitate de lucru, locală sau sincronizată cu Linear, GitHub Issues, Jira Cloud sau ClickUp, cu ierarhie, legături și un responsabil care poate fi o persoană, un agent sau o echipă."],
-["Proiect", "Un grup local de tichete, cu propria prezentare generală și progres. Nu este sincronizat cu un furnizor de tichete."],
-["Întâlnire", "O înregistrare transcrisă pe mașina dumneavoastră, cu vorbitorii diferențiați și un rezumat al notițelor, al elementelor de acțiune și al deciziilor."],
-["Profil vocal", "O voce salvată care recunoaște un vorbitor în înregistrările dintr-un spațiu de lucru."],
-["Eveniment din calendar", "O intrare sincronizată dintr-un Google Calendar conectat. O întâlnire este o înregistrare; un eveniment este programarea căreia îi poate aparține."],
-["cc_server", "Serverul fără interfață, care deține datele și rulează agenții, pipeline-urile și tot restul. Aplicațiile desktop, web și de telefon afișează doar ceea ce servește el."],
-["Aplicația desktop", "Aplicația pentru macOS, Windows și Linux. Rulează propriul server sau se conectează la unul din altă parte."],
-["Aplicația de telefon", "Clientul de telefon, asociat serverului dumneavoastră printr-un cod QR. Ajunge la server direct sau printr-un releu sigilat cap-la-cap și poate face mai puțin decât aplicația desktop."],
-["Releu", "Brokerul care transportă traficul unui dispozitiv asociat atunci când nu poate ajunge direct la server. Trimite înainte doar cadre sigilate și nu le poate citi."],
-["Worker de flotă", "cc_worker, o mașină care preia joburi de la un server și le rulează. Nu păstrează date proprii."],
-["Control Center Connect", "Un serviciu opțional care rulează autentificările la furnizori (GitHub, Google, Linear, Slack) pentru serverele care nu își înregistrează propriile aplicații: găzduit de Control Center, auto-găzduit sau dezactivat. Nu vede niciodată conținutul depozitelor."],
-["Bandă de autentificare", "Autentificarea în browser la un furnizor: github, google, linear, linear_app sau slack. Rulează pe aplicația proprie sau pe Connect, după cum este ales, și nu revine niciodată la cealaltă."],
-["ID de instalare", "Identitatea unui server față de un Connect, care permite serverele după ID-ul de instalare. Rotirea cheii de instalare a serverului îl schimbă și deconectează pe toată lumea de la Connect."],
-["Suită de evaluare", "Testul unui spațiu de lucru pentru comportamentul agenților: un prompt, un agent și un mod țintă, plus evaluatori. Cinci exemple de pornire vin cu fiecare spațiu de lucru; Observabilitate → Calitate le listează."],
+["Spațiu de lucru", "O zonă de proiect izolată, cu propria bază de date pentru agenți, depozite, spații, documente, tichete, memorie și pipeline-uri. URL-urile din aplicație încep cu /workspaces/<id>."],
+["Proprietarul serverului", "Persoana care a configurat serverul pentru prima dată. Doar ea creează spații de lucru și aprobă sau rulează execuția pe gazdă în afara unui sandbox (distinctă de administratorul spațiului de lucru)."],
+["Rol în spațiul de lucru", "Nivelul de permisiuni al unui membru într-un spațiu de lucru: proprietar, administrator, membru, observator sau invitat."],
+["Acces la depozit", "Accesul pe depozit în cadrul unui spațiu de lucru: fără acces, citire, revizuire sau scriere. Codul necesită în continuare acces de citire prin autentificarea proprie la forge."],
+["Nume de utilizator", "Numele de pe server, folosit pentru mențiunile @ (separat de autentificarea pe GitHub sau pe alt furnizor)."],
+["Conturi conectate", "Autentificările personale la GitHub, GitLab, Bitbucket, Linear, Google Calendar și Slack, sub Setări → Tu → Profil."],
+["Forge", "Un host de cod: GitHub, GitLab sau Bitbucket Cloud. Este detectat pentru fiecare depozit din remote-ul său origin."],
+["Depozit", "O copie Git înregistrată într-un singur spațiu de lucru. Înregistrarea aceluiași folder în două spații de lucru creează două copii independente."],
+["Worktree izolat", "Copia separată și ramura unui depozit deținut de un spațiu. Copia locală nu este modificată niciodată."],
+["Graf de cod", "Un index al simbolurilor și al muchiilor de apel, folosit pentru căutarea în cod, interogările de impact și gruparea cohortelor de revizuire a PR-urilor."],
+["Identitatea de commit", "Lucrul pornit de o persoană este comis în numele ei (semnat, dacă este configurat); automatizarea fără supraveghere este comisă în numele botului Control Center."],
+["Cheie de semnare a commit-urilor", "O cheie SSH de semnare generată și păstrată pe server, sub Setări → Tu → Commit-uri, pentru semnarea commit-urilor pe GitHub sau GitLab."],
+["Spațiu", "Un loc în care oamenii și agenții colaborează pe o temă, împărtășind copii izolate ale depozitelor între conversațiile sale."],
+["Dosar din bara laterală", "Un dosar al spațiului de lucru care grupează spațiile în bara laterală. Este privat până la partajare; rolurile dosarului se transmit spațiilor depuse în el."],
+["Conversație", "Un flux de mesaje într-un spațiu, cu propriul istoric și propriul mod."],
+["Fir", "O conversație fără cuibărire, ancorată la un mesaj dintr-o altă conversație, care pornește cu un context nou al agentului."],
+["Mod", "Comportament per conversație: Agent (cu scriere), Plan (doar citire), Orchestrează (doar citire) sau Revizuire setat de sistem (doar citire)."],
+["Document", "O pagină Markdown cu subpagini, istoric și editare live. Este privată până la partajare cu persoane, agenți sau spațiul de lucru."],
+["Canvas", "Un document de tip tablă albă pentru forme, săgeți, desene, materiale media încorporate și text, partajat ca orice alt document."],
+["Urmărire, direcționare și preluare", "Urmărirea oglindește ecranul unui coleg. Direcționarea pune în coadă îndrumări pentru un agent care rulează. Preluarea oprește rulările, ca să se poată edita în siguranță worktree-ul."],
+["Agent", "Un lucrător AI dintr-un spațiu de lucru, cu nume, instrucțiuni, abilități, adaptor și model."],
+["Adaptor", "Runner-ul care execută un agent: Control Center (built-in) sau Claude Code."],
+["Pool de conturi", "Mai multe conturi pentru un furnizor sau pentru Claude Code, între care rulările alternează: fixate, în rotație circulară sau unul câte unul."],
+["Abilitate", "Un pachet reutilizabil de instrucțiuni, scanat și fixat la un commit atunci când este instalat de pe GitHub (sau încărcat din folderul de abilități al unui depozit)."],
+["Echipă", "Un grup numit de agenți, cu un lider. Tichetele atribuite echipei trezesc liderul acesteia."],
+["Rulare", "O execuție a unui agent, de la prompt până la final, cu propria transcriere, jurnal și cost."],
+["Trezire", "O cerere durabilă din baza de date de a porni sau continua o rulare a unui agent la un moment dat sau la un eveniment; supraviețuiește repornirilor serverului."],
+["Program", "O regulă care trezește un agent la un interval, prin cron, la o oră sau după o întârziere auto-reglată, cu limite de rulări și de cost."],
+["Urmărire", "O regulă care trezește un agent când se actualizează o verificare, o revizuire sau o îmbinare a unui PR, o sarcină de mediu, un tichet sau o rulare de pipeline."],
+["Obiectiv", "Lucrarea pe care un agent o urmărește peste rulări limitate, până când verificările și revizuirea confirmă că este gata sau până când o persoană o închide."],
+["Întrebare", "O întrebare urmărită adresată unui agent-coleg, sub General → Întrebări; trezește o singură dată agentul care a întrebat, cu rezultatul."],
+["Propunere de îmbunătățire", "O modificare sugerată a memoriei, a unei politici, a unei notițe de agent sau a unei abilități, produsă după un obiectiv verificat sau la /refine. Necesită acceptarea unei persoane."],
+["Memorie", "Cunoștințe limitate la spațiul de lucru: fapte care pot fi căutate, politici active injectate întotdeauna și caiete de lucru private ale agenților."],
+["Plan Studio", "Editorul vizual de grafuri pentru inspectarea, estimarea, compararea, editarea și aprobarea planurilor și procedurilor."],
+["Orchestrare", "Un obiectiv mare împărțit în roluri, subtichete și un pas de sinteză. Aprobarea îl transformă determinist într-un pipeline."],
+["Pipeline", "Un flux de lucru DAG reutilizabil, format din rulări ale agenților, scripturi, routere și aprobări, declanșat manual sau automat."],
+["Clasă de acțiune", "Una dintre cele 18 categorii închise de efecte (precum gitPush sau fileDelete) pe care gardienii le permit, cer confirmare sau le refuză."],
+["Aprobare permanentă", "O regulă temporară și restrânsă pentru spațiu, creată la clic pe Aprobă pentru 8 ore pe un card de aprobare. Nu suprascrie niciodată Refuză."],
+["Cadran de autonomie", "O setare per (spațiu, agent): Implicit, Doar propune, Acționează cu aprobare sau Acționează liber."],
+["Sandbox", "Izolarea la nivelul sistemului de operare în jurul comenzilor agenților (Seatbelt pe macOS, bubblewrap pe Linux/WSL2). Fără una, pornesc doar rulările proprietarului serverului."],
+["Poarta de rulare a agentului", "Endpoint-ul serverului care mediază preluările Git și push-urile GitHub ale agenților, verificând gardienii cu token-uri ținute de server."],
+["Stație", "O mașină de unică folosință pe care un agent o conduce în timp real (browser, desktop Linux, Android, Simulator iOS sau mașină virtuală de terminal)."],
+["Mediu izolat", "Limita izolată a unei stații bazate pe mașină virtuală: propriul nucleu, un disc de unică folosință și o rețea care refuză implicit."],
+["Mediu", "O definiție a spațiului de lucru pentru o stivă care rulează pe spațiu (compose, CLI, proces, sarcină sau aplicație desktop), pe gazdă sau într-o stație."],
+["Mod cod", "Instrumentul repl, care rulează un script JavaScript blocat pentru a apela alte instrumente și a returna doar ce are nevoie agentul."],
+["Instrument direct", "Un instrument de bază al cărui schemă completă însoțește fiecare cerere (instrumentele de fișiere și shell, ask_user, task, todo_write, search_memory, send_message, verbele modului)."],
+["Instrument doar prin script", "Un instrument accesibil doar din interiorul unui script repl, când modul cod este disponibil (altfel se încarcă la prima utilizare)."],
+["Apel imbricat", "Un apel de instrument făcut în interiorul unui script repl; trece prin același filtru de mod, aceiași gardieni și aceleași solicitări de aprobare ca un apel direct."],
+["Runner de mod cod", "cc_codemode, procesul inclus care execută scripturi repl în blocarea la nivelul sistemului de operare."],
+["Execuție de cod", "Înregistrarea de audit a unui script repl, sub Observabilitate → Execuții de cod."],
+["Cutie de intrare", "Vizualizarea de pornire a spațiului de lucru, care grupează aprobările în așteptare, problemele de sincronizare, obiectivele și pull request-urile care necesită atenție."],
+["Spațiu de revizuire", "Spațiul izolat din spatele revizuirii AI a unui PR, extras la commit-ul de cap al PR-ului."],
+["Constatare", "O problemă structurată depusă de un revizuitor AI (nod de revizuire), cu tip, severitate, locație, încredere și, opțional, o remediere."],
+["Severitate", "Ponderea constatării: Critică (P0), Majoră (P1), Minoră (P2), Trivială (P3) sau Info (P3)."],
+["Gata de consens", "O constatare confirmată de un alt revizuitor (agenții nu își pot confirma propriile constatări)."],
+["Nivel de revizuire", "Gradul de amănunțime al revizuirii AI: ușor, echilibrat (implicit) sau amănunțit. Nu șterge niciodată constatări."],
+["Axă de revizuire", "O bandă de punctaj în revizuirea AI: corectitudine, securitate, lipsă de teste, performanță, vizual sau contract API."],
+["Verdict", "Rezultatul revizuirii AI: Ship, Hold sau Block."],
+["Tichet", "O unitate de lucru urmărită (locală sau sincronizată cu Linear), cu ierarhie, relații și un responsabil."],
+["Proiect", "O grupare de tichete doar locală, cu o bară de progres a finalizării."],
+["Întâlnire", "Un apel înregistrat, transcris local, cu etichete ale vorbitorilor, notițe, elemente de acțiune și decizii."],
+["Profil vocal", "O amprentă vocală salvată, care recunoaște un vorbitor în întâlnirile dintr-un spațiu de lucru."],
+["Eveniment din calendar", "O programare sincronizată din Google Calendar (poate fi legată de înregistrarea unei întâlniri)."],
+["cc_server", "Serverul fără interfață care deține toate bazele de date, credențialele și execuția agenților."],
+["Aplicația desktop", "Clientul nativ pentru macOS, Windows și Linux. Poate găzdui cc_server local sau se poate conecta de la distanță."],
+["Aplicația de telefon", "Aplicația web Remote asociată, pentru aprobări mobile, chat, tichete și PR-uri (fără terminale, editoare sau stații)."],
+["Releu", "Broker de rezervă care transmite traficul criptat cap-coadă între un telefon asociat și server, fără a citi textul clar."],
+["Worker de flotă", "cc_worker, un executor fără stare care primește lucrări de la cc_server prin leasing."],
+["Control Center Connect", "Proxy OAuth opțional care gestionează autentificările la furnizori (GitHub, Google, Linear, Slack) fără a expune codul depozitelor."],
+["Bandă de autentificare", "Fluxul de autentificare în browser al unui furnizor: github, google, linear, linear_app sau slack."],
+["ID de instalare", "Identitatea unui server față de Connect, derivată din cheia sa de instalare."],
+["Suită de evaluare", "O definiție de test a unui agent din spațiul de lucru, cu prompt, mod, fixture opțional și evaluatori."],
 ];
 
 <StructuredData
@@ -103,169 +103,168 @@ export const glossaryTerms = [
 
 ## Spații de lucru și persoane
 
-**Spațiu de lucru**: Chiriașul de izolare de nivel superior: agenții, depozitele, spațiile, documentele, tichetele, memoria și pipeline-urile sale trăiesc în propria bază de date, astfel încât nimic dintr-un spațiu de lucru nu este vizibil dintr-altul. Fiecare adresă din aplicație începe cu `/workspaces/<id>`. Consultați [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/).
+**Spațiu de lucru**: O zonă de proiect izolată, cu propria bază de date pentru agenți, depozite, spații, documente, tichete, memorie și pipeline-uri. URL-urile din aplicație încep cu `/workspaces/<id>`. Vezi [Spații de lucru și colaborare](/ro-RO/manual/concepte/spatii-de-lucru/).
 
-**Proprietarul serverului**: Persoana care a configurat serverul. Doar ea creează spații de lucru și rulează orice pe mașina serverului în afara unui sandbox; un administrator al spațiului de lucru nu este proprietarul serverului. Consultați [Proprietarul serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului).
+**Proprietarul serverului**: Persoana care a configurat serverul pentru prima dată. Doar ea creează spații de lucru și aprobă sau rulează execuția pe gazdă în afara unui sandbox (distinctă de administratorul spațiului de lucru). Vezi [Permisiuni, roluri și SSO](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului).
 
-**Rol în spațiul de lucru**: Ce poate face un membru într-un spațiu de lucru: `owner`, `admin`, `member`, `viewer` sau `guest`. Apartenența, nu un dispozitiv asociat, acordă accesul. Consultați [Gestionarea membrilor](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/).
+**Rol în spațiul de lucru**: Nivelul de permisiuni al unui membru într-un spațiu de lucru: `owner`, `admin`, `member`, `viewer` sau `guest`. Vezi [Membri și accesul la spațiul de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/).
 
-**Acces la depozit**: Accesul unui membru la un depozit dintr-un spațiu de lucru: niciunul, citire, revizuire sau scriere. Proprietarii și administratorii au scriere; ceilalți membri pornesc cu niciunul, astfel că apartenența nu deschide niciodată cod pe care host-ul de cod nu l-ar arăta. Consultați [Autorizare](/ro-RO/manual/concepte/autorizare/).
+**Acces la depozit**: Accesul pe depozit în cadrul unui spațiu de lucru: `none`, `read`, `review` sau `write`. Codul necesită în continuare acces de citire prin autentificarea proprie la forge. Vezi [Permisiuni, roluri și SSO](/ro-RO/manual/concepte/autorizare/).
 
-**Nume de utilizator**: Numele pe care îl alegeți pentru dumneavoastră pe server, folosit pentru @-mențiuni. Nu este autentificarea dumneavoastră pe GitHub sau pe alt furnizor.
+**Nume de utilizator**: Numele de pe server, folosit pentru mențiunile `@` (separat de autentificarea pe GitHub sau pe alt furnizor).
 
-**Conturi conectate**: Autentificările tale proprii la GitHub, GitLab, Bitbucket, Linear, Google Calendar și Slack, sub **Setări → Tu → Profil**. Aparțin ție, nu unui spațiu de lucru. Vezi [Conectează o gazdă de cod](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/).
+**Conturi conectate**: Autentificările personale la GitHub, GitLab, Bitbucket, Linear, Google Calendar și Slack, sub **Setări → Tu → Profil**. Vezi [GitHub, GitLab și Bitbucket](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/).
 
 ## Depozite și cod
 
-**Forge**: O gazdă de cod: GitHub, GitLab sau Bitbucket Cloud. Forge-ul fiecărui depozit este citit din remote-ul său `origin`, iar un spațiu de lucru poate ține depozite de pe toate trei. Vezi [Conectează o gazdă de cod](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/).
+**Forge**: Un host de cod: GitHub, GitLab sau Bitbucket Cloud. Este detectat pentru fiecare depozit din remote-ul său `origin`. Vezi [GitHub, GitLab și Bitbucket](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/).
 
-**Depozit**: O copie de lucru Git înregistrată într-un singur spațiu de lucru. Remote-ul său `origin` trebuie să indice spre un forge acceptat; înregistrarea aceleiași copii de lucru într-un al doilea spațiu de lucru creează un al doilea depozit, independent. Vezi [Adaugă depozite](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/).
+**Depozit**: O copie Git înregistrată într-un singur spațiu de lucru. Înregistrarea aceluiași folder în două spații de lucru creează două copii independente. Vezi [Adaugă depozite și caută în cod](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/).
 
-**Worktree izolat**: Copia unui depozit în care lucrează un spațiu, pe propria ramură. Agenții și tu editați copia; copia sursă nu este modificată niciodată. Vezi [Spații](/ro-RO/manual/ghiduri-practice/spatii/).
+**Worktree izolat**: Copia separată și ramura unui depozit deținut de un spațiu. Copia locală nu este modificată niciodată. Vezi [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/).
 
-**Graful de cod**: Indexul simbolurilor unui depozit și al modului în care sunt legate între ele, folosit pentru căutarea în cod, interogările de impact și gruparea fișierelor unui pull request pentru revizuire. Vezi [Inteligența codului](/ro-RO/manual/concepte/intelligence-pentru-cod/).
+**Graf de cod**: Un index al simbolurilor și al muchiilor de apel, folosit pentru căutarea în cod, interogările de impact și gruparea cohortelor de revizuire a PR-urilor. Vezi [Memorie și inteligența codului](/ro-RO/manual/concepte/memorie-si-cunostinte/).
 
-**Identitatea commit-ului**: Cine apare ca autor al commit-urilor făcute prin Control Center. Lucrarea pe care o pornești tu este comisă ca tine, semnată dacă ai configurat o cheie de semnare; lucrarea pe care nu a cerut-o nimeni, cum ar fi un program, este comisă ca bot-ul Control Center. Vezi [Integrarea GitHub](/ro-RO/manual/ghiduri-practice/integrare-github/).
+**Identitatea de commit**: Lucrul pornit de o persoană este comis în numele ei (semnat, dacă este configurat); automatizarea fără supraveghere este comisă în numele botului Control Center. Vezi [GitHub, GitLab și Bitbucket](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/#creditul-commit-urilor-și-semnarea-verificată).
 
-**Cheia de semnare a commit-urilor**: Cheia ta SSH de semnare, creată și păstrată de server sub **Setări → Tu → Commit-uri**. Semnează doar commit-urile tale; tu adaugi jumătatea ei publică în contul tău de pe forge. Vezi [Integrarea GitHub](/ro-RO/manual/ghiduri-practice/integrare-github/).
+**Cheie de semnare a commit-urilor**: O cheie SSH de semnare generată și păstrată pe server, sub **Setări → Tu → Commit-uri**, pentru semnarea commit-urilor pe GitHub sau GitLab.
 
 ## Spații, conversații și documente
 
-**Spațiu**: Locul în care oamenii și agenții lucrează împreună la un subiect, cu worktree-urile izolate pe care le împart conversațiile sale. Vezi [Spații](/ro-RO/manual/ghiduri-practice/spatii/).
+**Spațiu**: Un loc în care oamenii și agenții colaborează pe o temă, împărtășind copii izolate ale depozitelor între conversațiile sale. Vezi [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/).
 
-**Dosar din bara laterală**: Un dosar al spațiului de lucru care grupează spațiile din bara laterală. Este privat până când este partajat, iar rolul pe care îl acordă (vizualizator, editor sau proprietar) se transmite spațiilor depuse în el. Vezi [Organizează spațiile în dosare](/ro-RO/manual/ghiduri-practice/spatii/#organizează-spațiile-în-dosare).
+**Dosar din bara laterală**: Un dosar al spațiului de lucru care grupează spațiile în bara laterală. Este privat până la partajare; rolurile dosarului se transmit spațiilor depuse în el.
 
-**Conversație**: Un flux de mesaje dintr-un spațiu, cu propriul istoric și propriul mod. Un spațiu poate avea mai multe, iar niciuna nu este cea principală. Vezi [Discută cu un agent](/ro-RO/manual/ghiduri-practice/discuta-cu-agent/).
+**Conversație**: Un flux de mesaje într-un spațiu, cu propriul istoric și propriul mod.
 
-**Fir**: O conversație ancorată de un mesaj al unei alte conversații din același spațiu, care pornește cu un context nou al agentului. Firele nu se cuibăresc. Vezi [Spații](/ro-RO/manual/ghiduri-practice/spatii/).
+**Fir**: O conversație fără cuibărire, ancorată la un mesaj dintr-o altă conversație, care pornește cu un context nou al agentului.
 
-**Mod**: Cum funcționează agentul dintr-o conversație: **Agent**, **Plan** sau **Orchestrează**, setat pe conversație. Agenții revizuitori rulează într-un mod de revizuire doar în citire. Vezi [Moduri](/ro-RO/manual/concepte/moduri/).
+**Mod**: Comportament per conversație: **Agent** (cu scriere), **Plan** (doar citire), **Orchestrează** (doar citire) sau **Revizuire** setată de sistem (doar citire). Vezi [Cum funcționează agenții](/ro-RO/manual/concepte/modelul-agentilor/#moduri-de-conversație).
 
-**Document**: O pagină Markdown din **Documente**, în spațiul de lucru, cu subpagini, istoric și editare live. Este privată pentru creatorul ei până când este partajată, iar agenții văd doar documentele partajate cu ei. Vezi [Documente](/ro-RO/manual/ghiduri-practice/documente/).
+**Document**: O pagină Markdown cu subpagini, istoric și editare live. Este privată până la partajare cu persoane, agenți sau spațiul de lucru. Vezi [Documente și canvas-uri](/ro-RO/manual/ghiduri-practice/documente/).
 
-**Canvas**: Un document tip tablă albă pentru desen, forme, săgeți și text, partajat ca orice alt document. Vezi [Documente](/ro-RO/manual/ghiduri-practice/documente/).
+**Canvas**: Un document de tip tablă albă pentru forme, săgeți, desene, materiale media încorporate și text, partajat ca orice alt document.
 
-**Urmărește, dirijează și preia**: Urmărirea arată vizualizarea altei persoane până când navighezi în altă parte. Dirijarea redirecționează un agent care rulează, din conversație. Preluarea oprește agentul la limita unei ture, ca să poți edita worktree-ul său, apoi returnezi controlul. Vezi [Multiplayer](/ro-RO/manual/concepte/multiplayer/).
+**Urmărire, direcționare și preluare**: Urmărirea oglindește ecranul unui coleg. Dirijarea pune în coadă îndrumări pentru un agent care rulează. Preluarea oprește rulările, ca să se poată edita în siguranță worktree-ul. Vezi [Spații de lucru și colaborare](/ro-RO/manual/concepte/spatii-de-lucru/).
 
 ## Agenți și rulări
 
-**Agent**: Un lucrător AI dintr-un spațiu de lucru, cu un nume, instrucțiuni, abilități, un adaptor și un model. Vezi [Modelul agentului](/ro-RO/manual/concepte/modelul-agentilor/).
+**Agent**: Un lucrător AI dintr-un spațiu de lucru, cu nume, instrucțiuni, abilități, adaptor și model. Vezi [Cum funcționează agenții](/ro-RO/manual/concepte/modelul-agentilor/).
 
-**Adaptor**: Runner-ul care execută turele unui agent: **Control Center (built-in)**, care apelează direct furnizorii de modele, sau **Claude Code**. Furnizori precum Anthropic, OpenAI sau Cursor se conectează la adaptorul integrat. Vezi [Gestionează adaptoarele și modelele](/ro-RO/manual/ghiduri-practice/adaptoare/).
+**Adaptor**: Runner-ul care execută un agent: **Control Center (built-in)** sau **Claude Code**. Vezi [Furnizori de modele și adaptoare](/ro-RO/manual/ghiduri-practice/adaptoare/).
 
-**Pool de conturi**: Două sau mai multe conturi pentru un furnizor sau pentru Claude Code, între care alternează rulările: fixate, în rotație sau unul câte unul. Un cont care a epuizat cota este sărit până se resetează. Vezi [Rotație între mai multe conturi](/ro-RO/manual/ghiduri-practice/adaptoare/#rotație-între-mai-multe-conturi).
+**Pool de conturi**: Mai multe conturi pentru un furnizor sau pentru Claude Code, între care rulările alternează: fixate, în rotație circulară sau unul câte unul.
 
-**Abilitate**: Un pachet reutilizabil de instrucțiuni pe care un agent îl încarcă atunci când are nevoie de el. O abilitate instalată de pe GitHub este fixată la un commit, iar fiecare instalare trece mai întâi printr-o scanare. Vezi [Instalează și gestionează abilitățile](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/).
+**Abilitate**: Un pachet reutilizabil de instrucțiuni, scanat și fixat la un commit atunci când este instalat de pe GitHub (sau încărcat din folderul de abilități al unui depozit). Vezi [Abilități și memoria spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/).
 
-**Echipă**: Un grup permanent de agenți cu un lider. Un tichet atribuit unei echipe ajunge la liderul ei. Vezi [Construiește o echipă](/ro-RO/manual/ghiduri-practice/construieste-echipa/).
+**Echipă**: Un grup numit de agenți, cu un lider. Tichetele atribuite echipei trezesc liderul acesteia. Vezi [Creează și configurează agenții](/ro-RO/manual/ghiduri-practice/creeaza-agent/#construiește-o-echipă-de-agenți).
 
-**Rulare**: O execuție a unui agent, de la prompt până la final, cu propriul jurnal, cost și transcriere. Vezi [Ciclul de viață al trimiterii către agent](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/).
+**Rulare**: O execuție a unui agent, de la prompt până la final, cu propria transcriere, jurnal și cost.
 
-**Trezire**: O cerere durabilă de a porni sau continua o rulare a unui agent, cu un motiv și persoana în al cărei nume acționează. Fiecare rulare pe care serverul o pornește fără ca cineva să scrie începe ca o trezire, iar treziile supraviețuiesc unei reporniri. Vezi [Programe și treziri](/ro-RO/manual/ghiduri-practice/programe-si-treziri/).
+**Trezire**: O cerere durabilă din baza de date de a porni sau continua o rulare a unui agent la un moment dat sau la un eveniment; supraviețuiește repornirilor serverului. Vezi [Programe și trezirile prin evenimente](/ro-RO/manual/ghiduri-practice/programe-si-treziri/).
 
-**Program**: O regulă care trezește un agent la un moment dat, la un interval, după un cron sau în ritmul propriu al agentului, cu un sfârșit, un plafon de rulări și un plafon de cost. Se creează cu `/loop`, `/schedule` sau din **Setări → Spațiu de lucru → Programe**. Vezi [Programe și treziri](/ro-RO/manual/ghiduri-practice/programe-si-treziri/).
+**Program**: O regulă care trezește un agent la un interval, prin cron, la o oră sau după o întârziere auto-reglată, cu limite de rulări și de cost.
 
-**Urmărire**: O regulă care trezește un agent când se întâmplă ceva: se termină verificările unui pull request, primește o revizuire sau este îmbinat, se încheie o sarcină a unui mediu, un tichet se rezolvă sau se încheie o rulare de pipeline. Vezi [Programe și treziri](/ro-RO/manual/ghiduri-practice/programe-si-treziri/).
+**Urmărire**: O regulă care trezește un agent când se actualizează o verificare, o revizuire sau o îmbinare a unui PR, o sarcină de mediu, un tichet sau o rulare de pipeline.
 
-**Obiectiv**: Lucrarea la care un agent continuă să lucreze, rulare după rulare, până când verificările și o revizuire doar în citire confirmă că este gata sau o persoană o închide. Pornit cu `/goal`. Vezi [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/).
+**Obiectiv**: Lucrarea pe care un agent o urmărește peste rulări limitate, până când verificările și revizuirea confirmă că este gata sau până când o persoană o închide. Vezi [Obiective de lungă durată](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/).
 
-**Întrebare**: Întrebarea unui agent către un alt agent, înregistrată înainte de a fi livrată și listată sub **Întrebări** în spațiu. Agentul care a întrebat este trezit o dată, cu răspunsul sau cu motivul pentru care nu există unul. Vezi [Agenții care lucrează împreună](/ro-RO/manual/ghiduri-practice/agenti-impreuna/).
+**Întrebare**: O întrebare urmărită adresată unui agent-coleg, sub **General → Întrebări**; trezește o singură dată agentul care a întrebat, cu rezultatul.
 
-**Propunere de îmbunătățire**: O modificare a memoriei, a unei politici, a notițelor unui agent sau a unei abilități, pe care o sugerează o revizuire după un obiectiv verificat sau la `/refine`. Nimic nu se schimbă până când o persoană o acceptă. Vezi [Memorie și cunoștințe](/ro-RO/manual/concepte/memorie-si-cunostinte/).
+**Propunere de îmbunătățire**: O modificare sugerată a memoriei, a unei politici, a unei notițe de agent sau a unei abilități, produsă după un obiectiv verificat sau la `/refine`. Necesită acceptarea unei persoane.
 
-**Memorie**: Ce a învățat un spațiu de lucru: fapte cu sursele lor și politicile pe care le urmează agenții. Agenții o caută; tu o revizuiești la **Setări → Spațiu de lucru → Memorie**. Vezi [Gestionează memoria](/ro-RO/manual/ghiduri-practice/gestioneaza-memoria/).
+**Memorie**: Cunoștințe limitate la spațiul de lucru: fapte care pot fi căutate, politici active injectate întotdeauna și caiete de lucru private ale agenților. Vezi [Memorie și inteligența codului](/ro-RO/manual/concepte/memorie-si-cunostinte/).
 
-**Plan Studio**: Editorul unui plan: pașii lui ca graf, cu estimări de cost, timp și risc, editat și aprobat înainte ca orice să ruleze. Vezi [Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/).
+**Plan Studio**: Editorul vizual de grafuri pentru inspectarea, estimarea, compararea, editarea și aprobarea planurilor și procedurilor. Vezi [Modul plan și Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/).
 
-**Orchestrare**: O cerere mare pe care un agent o împarte într-un plan de tichete și roluri. Odată ce o persoană aprobă planul, acesta rulează ca un pipeline. Vezi [Orchestrare](/ro-RO/manual/concepte/orchestrare/).
+**Orchestrare**: Un obiectiv mare împărțit în roluri, subtichete și un pas de sinteză. Aprobarea îl transformă determinist într-un pipeline.
 
-**Pipeline**: Un flux de pași (rulări ale agenților, scripturi, condiții) definit o singură dată și pornit manual, la un declanșator sau după un program. Fiecare pornire este o rulare. Vezi [Pipeline-uri](/ro-RO/manual/concepte/pipeline-uri/).
+**Pipeline**: Un flux de lucru DAG reutilizabil, format din rulări ale agenților, scripturi, routere și aprobări, declanșat manual sau automat. Vezi [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/).
 
 ## Siguranță și mașini
 
-**Clasă de acțiune**: Tipul de efect al unui apel de instrument, cum ar fi ștergerea unui fișier, trimiterea modificărilor, deschiderea unui pull request sau rularea pe gazdă. Guardrail-urile decid pe fiecare clasă dacă o permit, cer întâi confirmarea sau o refuză. Vezi [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/).
+**Clasă de acțiune**: Una dintre cele 18 categorii închise de efecte (precum `gitPush` sau `fileDelete`) pe care gardienii le permit, cer confirmare sau le refuză. Vezi [Sandbox-uri și gardieni](/ro-RO/manual/concepte/sandbox-si-securitate/).
 
-**Aprobare temporară**: Ce lasă în urmă **Aprobă pentru 8 ore** de pe un card de aprobare: aceeași acțiune îngustă (o ramură, un dosar, o gazdă, o comandă sau un instrument) este permisă fără întrebare până expiră. O revoci în **Setări → Spațiu de lucru → Permisiuni agent**. Vezi [Configurează guardrail-urile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/).
+**Aprobare permanentă**: O regulă temporară și restrânsă pentru spațiu, creată la clic pe **Aprobă pentru 8 ore** de pe un card de aprobare. Nu suprascrie niciodată **Refuză**.
 
-**Cadran de autonomie**: O setare pe spațiu și pe agent: **Doar propune**, **Acționează cu aprobare** sau **Acționează liber**. Ajustează guardrail-urile pentru acel agent în acel spațiu. Vezi [Spații](/ro-RO/manual/ghiduri-practice/spatii/).
+**Cadran de autonomie**: O setare per (spațiu, agent): **Implicit**, **Doar propune**, **Acționează cu aprobare** sau **Acționează liber**.
 
-**Sandbox**: Izolarea la nivelul sistemului de operare în jurul comenzilor unui agent: Seatbelt pe macOS, bubblewrap pe Linux și WSL2. Acolo unde serverul nu are niciunul, pornesc doar rulările proprietarului serverului. Vezi [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/).
+**Sandbox**: Izolarea la nivelul sistemului de operare în jurul comenzilor agenților (Seatbelt pe macOS, bubblewrap pe Linux/WSL2). Fără una, pornesc doar rulările proprietarului serverului.
 
-**Gateway-ul rulărilor de agenți**: Punctul de acces al serverului prin care trec push-urile GitHub ale unui agent și preluările din propriile lui depozite. Verifică fiecare push față de guardrail-urile tale și îl trimite cu un token pe care agentul nu îl deține niciodată. Vezi [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/).
+**Poarta de rulare a agentului**: Endpoint-ul serverului care mediază preluările Git și push-urile GitHub ale agenților, verificând gardienii cu token-uri ținute de server.
 
-**Stație**: Un calculator de unică folosință pe care un agent îl conduce în direct și pe care îl poți urmări sau prelua: un browser, un desktop Linux, un emulator Android, un iOS Simulator sau un terminal izolat. Vezi [Stații și medii izolate](/ro-RO/manual/concepte/statii/).
+**Stație**: O mașină de unică folosință pe care un agent o conduce în timp real (browser, desktop Linux, Android, Simulator iOS sau mașină virtuală de terminal). Vezi [Stații (mașini de unică folosință)](/ro-RO/manual/concepte/statii/).
 
-**Mediu izolat**: Limita unei stații bazate pe VM: propriul kernel, un disc de unică folosință și o rețea care refuză implicit. Stațiile mobile sunt de unică folosință, dar folosesc rețeaua gazdei. Vezi [Stații și medii izolate](/ro-RO/manual/concepte/statii/).
+**Mediu izolat**: Limita izolată a unei stații bazate pe mașină virtuală: propriul nucleu, un disc de unică folosință și o rețea care refuză implicit.
 
-**Mediu**: Definiția unui spațiu de lucru pentru o stivă pe care un spațiu o poate porni pentru worktree-ul său (servicii, procese, sarcini și instrumente), pe gazdă sau într-o stație. Se definește la **Setări → Spațiu de lucru → Medii**. Vezi [Referință pentru medii](/ro-RO/manual/referinta/medii/).
+**Mediu**: O definiție a spațiului de lucru pentru o stivă care rulează pe spațiu (compose, CLI, proces, sarcină sau aplicație desktop), pe gazdă sau într-o stație. Vezi [Referința pentru medii și stații](/ro-RO/manual/referinta/medii/).
 
 ## Mod cod
 
-**Mod cod**: Instrumentul `repl`, care rulează un script JavaScript ce apelează celelalte instrumente ale rulării și returnează doar ce are nevoie agentul. Fiecare rulare îl are atunci când serverul poate rula scripturi; **Setări → Spațiu de lucru → Mod cod** stabilește limitele. Vezi [Mod cod](/ro-RO/manual/concepte/mod-cod/).
+**Mod cod**: Instrumentul `repl`, care rulează un script JavaScript blocat pentru a apela alte instrumente și a returna doar ce are nevoie agentul. Vezi [Contextul instrumentelor și modul cod](/ro-RO/manual/concepte/mod-cod/).
 
-**Instrument direct**: Un instrument pe care o rulare îl apelează după nume, cu schema lui în fiecare cerere: instrumentele de fișiere și de shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` și verbele proprii ale modului. Vezi [Mod cod](/ro-RO/manual/concepte/mod-cod/).
+**Instrument direct**: Un instrument de bază al cărui schemă completă însoțește fiecare cerere (instrumentele de fișiere și shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, verbele modului).
 
-**Instrument disponibil doar din script**: Un instrument din afara setului direct, pe care o rulare îl atinge doar dintr-un script, așa că descrierea lui nu ajunge niciodată la model. Când serverul nu poate rula scripturile rulării, instrumentul se încarcă la prima utilizare. Vezi [Mod cod](/ro-RO/manual/concepte/mod-cod/).
+**Instrument doar prin script**: Un instrument accesibil doar din interiorul unui script `repl`, când modul cod este disponibil (altfel se încarcă la prima utilizare).
 
-**Apel imbricat**: Un apel de instrument pe care îl face un script. Trece prin același filtru de mod, aceleași guardrail-uri și aceeași aprobare ca un apel direct. Vezi [Mod cod](/ro-RO/manual/concepte/mod-cod/).
+**Apel imbricat**: Un apel de instrument făcut în interiorul unui script `repl`; trece prin același filtru de mod, aceiași gardieni și aceleași solicitări de aprobare ca un apel direct.
 
-**Runner de mod cod**: `cc_codemode`, programul livrat împreună cu serverul, care rulează un script după ce se blochează singur. Serverul nu pornește fără el. Vezi [Mod cod](/ro-RO/manual/concepte/mod-cod/).
+**Runner de mod cod**: `cc_codemode`, procesul inclus care execută scripturi `repl` în blocarea la nivelul sistemului de operare.
 
-**Execuție de cod**: Înregistrarea unui singur script: sursa lui, ieșirea, limitele și fiecare apel de instrument pe care l-a făcut, listată la **Observabilitate → Execuții de cod**. Vezi [Observabilitate](/ro-RO/manual/ghiduri-practice/observabilitate/).
+**Execuție de cod**: Înregistrarea de audit a unui script `repl`, sub **Observabilitate → Execuții de cod**.
 
 ## Pull requests și revizuire
 
-**Inbox**: Pagina de start a spațiului de lucru: pull request-urile, după stadiul lor în revizuire, plus orice altceva care așteaptă după tine. Vezi [Triază inbox-ul](/ro-RO/manual/ghiduri-practice/triaza-inbox/).
+**Cutie de intrare**: Vizualizarea de pornire a spațiului de lucru, care grupează aprobările în așteptare, problemele de sincronizare, obiectivele și pull request-urile care necesită atenție. Vezi [Inbox, notificări și fluxul de noutăți](/ro-RO/manual/ghiduri-practice/triaza-inbox/).
 
-**Spațiu de revizuire**: Spațiul unic din spatele revizuirii AI a unui pull request, verificat la capul pull request-ului. Fiecare revizuitor își depune constatările acolo. Vezi [Revizuire AI](/ro-RO/manual/concepte/revizuire-ia/#un-spațiu-de-revizuire-per-pr).
+**Spațiu de revizuire**: Spațiul izolat din spatele revizuirii AI a unui PR, extras la commit-ul de cap al PR-ului. Vezi [Revizuirea AI a pull request-urilor](/ro-RO/manual/concepte/revizuire-ia/).
 
-**Constatare**: O problemă pe care o depune un revizuitor AI (stocată ca nod de revizuire), cu un tip, o severitate, un fișier și o linie, o încredere și, opțional, o remediere. Verdictul se calculează din constatări, nu din proză. Vezi [Revizuire AI](/ro-RO/manual/concepte/revizuire-ia/#nodurile-de-revizuire-constatările-ca-date-nu-ca-text).
+**Constatare**: O problemă structurată depusă de un revizuitor AI (nod de revizuire), cu tip, severitate, locație, încredere și, opțional, o remediere.
 
-**Severitate**: Cât de important este o constatare: **Critică**, **Majoră**, **Minoră**, **Trivială** sau **Info**. Instrumentele o iau ca prioritate, de la `P0` (Critică) la `P3` (Trivială și Info). Vezi [Revizuire AI](/ro-RO/manual/concepte/revizuire-ia/#verdictul).
+**Severitate**: Ponderea constatării: **Critică** (`P0`), **Majoră** (`P1`), **Minoră** (`P2`), **Trivială** (`P3`) sau **Info** (`P3`).
 
-**Consensus-ready**: O constatare pe care un alt revizuitor a confirmat-o. Un agent nu își poate confirma propria constatare. Vezi [Revizuire AI](/ro-RO/manual/concepte/revizuire-ia/#consensul-între-colegi).
+**Gata de consens**: O constatare confirmată de un alt revizuitor (agenții nu își pot confirma propriile constatări).
 
-**Nivel de revizuire**: Cât de amănunțită este o revizuire: `light` (un revizuitor), `balanced` (implicit) sau `thorough` (toți revizuitorii, fără nimic coborât de nivel). Nu șterge niciodată o constatare. Vezi [Revizuire AI](/ro-RO/manual/concepte/revizuire-ia/#niveluri-de-revizuire).
+**Nivel de revizuire**: Gradul de amănunțime al revizuirii AI: `light`, `balanced` (implicit) sau `thorough`. Nu șterge niciodată constatările.
 
-**Axă de revizuire**: O bandă de punctaj a unei revizuiri: corectitudine, securitate, lipsă de teste, performanță, aspect vizual sau contract API. O poartă eșuată pe o axă poate doar să facă verdictul mai sever. Vezi [Revizuire AI](/ro-RO/manual/concepte/revizuire-ia/#axele-și-porțile-revizuirii).
+**Axă de revizuire**: O bandă de punctaj în revizuirea AI: corectitudine, securitate, lipsă de teste, performanță, vizual sau contract API.
 
-**Verdict**: Rezultatul revizuirii: **Ship**, **Hold** sau **Block**. O constatare critică reținută cu încredere de 70% sau mai mare blochează; orice altă constatare critică sau majoră reține. Vezi [Revizuire AI](/ro-RO/manual/concepte/revizuire-ia/#verdictul).
+**Verdict**: Rezultatul revizuirii AI: **Ship**, **Hold** sau **Block**.
 
 ## Tichete, întâlniri și calendar
 
-**Tichet**: O unitate de lucru, locală sau sincronizată cu Linear, GitHub Issues, Jira Cloud sau ClickUp, cu ierarhie, legături și un responsabil care poate fi o persoană, un agent sau o echipă. Vezi [Tichete](/ro-RO/manual/concepte/tichete/).
+**Tichet**: O unitate de lucru urmărită (locală sau sincronizată cu Linear), cu ierarhie, relații și un responsabil. Vezi [Tichete și proiecte](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/).
 
-**Proiect**: Un grup local de tichete, cu propria prezentare generală și propriul progres. Nu se sincronizează cu un furnizor de tichete. Vezi [Proiecte](/ro-RO/manual/ghiduri-practice/proiecte/).
+**Proiect**: O grupare de tichete doar locală, cu o bară de progres a finalizării.
 
-**Întâlnire**: O înregistrare transcrisă pe calculatorul tău, cu vorbitorii diferențiați și un rezumat cu notițe, elemente de acțiune și decizii. Vezi [Întâlniri](/ro-RO/manual/concepte/intalniri/).
+**Întâlnire**: O convorbire înregistrată, transcrisă local, cu etichete pentru vorbitori, notițe, elemente de acțiune și decizii. Vezi [Întâlniri și calendar](/ro-RO/manual/concepte/intalniri/).
 
-**Profil vocal**: O voce salvată care recunoaște un vorbitor între înregistrări, într-un spațiu de lucru. Vezi [Întâlniri](/ro-RO/manual/concepte/intalniri/).
+**Profil vocal**: O amprentă vocală salvată, care recunoaște un vorbitor între întâlniri, într-un spațiu de lucru.
 
-**Eveniment de calendar**: O intrare sincronizată dintr-un Google Calendar conectat. O întâlnire este o înregistrare; un eveniment este programarea de care poate aparține. Vezi [Calendar](/ro-RO/manual/concepte/calendar/).
+**Eveniment din calendar**: O programare sincronizată din Google Calendar (poate fi legată de o înregistrare a unei întâlniri).
 
 ## Clienți și implementare
 
-**cc_server**: Serverul fără interfață care deține datele și rulează agenții, pipeline-urile și restul. Aplicațiile desktop, web și de telefon afișează doar ce servește acesta. Vezi [Arhitectura](/ro-RO/manual/concepte/arhitectura/).
+**cc_server**: Serverul fără interfață grafică, care deține toate bazele de date, credențialele și execuția agenților. Vezi [Arhitectură și implementare](/ro-RO/manual/concepte/arhitectura/).
 
-**Aplicație desktop**: Aplicația pentru macOS, Windows și Linux. Rulează propriul server sau se conectează la unul din altă parte. Vezi [Aplicația desktop](/ro-RO/manual/ghiduri-practice/aplicatia-desktop/).
+**Aplicația desktop**: Clientul nativ pentru macOS, Windows și Linux. Poate găzdui `cc_server` local sau se poate conecta de la distanță.
 
-**Aplicație de telefon**: Clientul de telefon, asociat cu serverul tău printr-un cod QR. Ajunge la server direct sau printr-un releu cu capăt-la-capăt sigilat, și poate face mai puțin decât aplicația desktop. Vezi [Folosește telefonul](/ro-RO/manual/ghiduri-practice/foloseste-telefonul/).
+**Aplicația de telefon**: Aplicația web Remote asociată, pentru aprobări mobile, chat, tichete și PR-uri (fără terminale, editoare sau stații). Vezi [Aplicația de telefon și asocierea dispozitivelor](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/).
 
-**Releu**: Brokerul care transportă traficul unui dispozitiv asociat atunci când nu poate ajunge direct la server. Trimite mai departe doar cadre sigilate și nu le poate citi. Vezi [Control de la distanță](/ro-RO/manual/concepte/control-remote/).
+**Releu**: Broker de rezervă care transmite trafic criptat cap la cap între un telefon asociat și server, fără a citi textul clar.
 
-**Worker de flotă**: `cc_worker`, un calculator care primește joburi de la un server și le rulează. Nu păstrează date proprii. Vezi [Rulează un worker de flotă](/ro-RO/manual/ghiduri-practice/ruleaza-worker-din-flota/).
+**Worker de flotă**: `cc_worker`, un executant fără stare care preia joburi de la `cc_server`.
 
-**Control Center Connect**: Un serviciu opțional care rulează autentificările la furnizori (GitHub, Google, Linear, Slack) pentru serverele care nu își înregistrează propriile aplicații: găzduit de Control Center, găzduit propriu sau dezactivat. Nu vede niciodată conținutul depozitelor. Vezi [Control Center Connect](/ro-RO/manual/referinta/connect/).
+**Control Center Connect**: Proxy OAuth opțional, care gestionează autentificările la furnizori (GitHub, Google, Linear, Slack) fără a expune codul depozitelor. Vezi [Referința Control Center Connect](/ro-RO/manual/referinta/connect/).
 
-**Bandă de autentificare**: Autentificarea unui furnizor în browser: `github`, `google`, `linear`, `linear_app` sau `slack`. Rulează pe propria aplicație sau pe Connect, după cum este ales, și nu trece niciodată pe cealaltă. Vezi [Control Center Connect](/ro-RO/manual/referinta/connect/).
+**Bandă de autentificare**: Fluxul de autentificare în browser al unui furnizor: `github`, `google`, `linear`, `linear_app` sau `slack`.
 
-**ID de instalare**: Identitatea unui server față de un Connect, pe care Connect o pune pe lista de permise după ea. Rotirea cheii de instalare a serverului o schimbă și deconectează pe toată lumea din Connect. Vezi [Control Center Connect](/ro-RO/manual/referinta/connect/).
+**ID de instalare**: Identitatea unui server față de Connect, derivată din cheia sa de instalare.
 
-**Suită eval**: Testul unui spațiu de lucru pentru comportamentul agentului: un prompt, un agent și un mod țintă, plus evaluatori. Cinci suite de pornire vin cu fiecare spațiu de lucru; **Observabilitate → Calitate** le listează. Vezi [Evaluări și calitate](/ro-RO/manual/concepte/eval-uri-si-calitate/).
+**Suită de evaluare**: Definiția unui test al agentului din spațiul de lucru, cu prompt, mod, fixture opțional și evaluatori. Vezi [Evaluări și calitate](/ro-RO/manual/concepte/eval-uri-si-calitate/).
 
 ## Vezi și
 
-- [Hartă de rute](/ro-RO/manual/referinta/harta-de-rute/)
-- [Arhitectură](/ro-RO/manual/concepte/arhitectura/)
-- [Spații de lucru](/ro-RO/manual/concepte/spatii-de-lucru/)
-- [Evenimente de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/)
+- [Comenzi slash, scurtături și rute](/ro-RO/manual/referinta/comenzi-slash/)
+- [Arhitectură și implementare](/ro-RO/manual/concepte/arhitectura/)
+- [Spații de lucru și multiplayer](/ro-RO/manual/concepte/spatii-de-lucru/)

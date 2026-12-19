@@ -1,383 +1,95 @@
 ---
-title: 管線步驟
-description: 管線步驟種類、節點庫、步驟主體鍵、其設定與步驟結果的參考。
+title: 管線步驟與領域事件
+description: 步驟種類、節點庫、34 個主體鍵、執行狀態、設定欄位、觸發事件與承載變數。
 slug: zh-HK/手冊/參考/管線步驟
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-一個管線步驟有兩條互相獨立的軸線：
+## 步驟種類（`StepKind`）
 
-- **種類**（`StepKind`）——引擎如何相對於該步驟的觸發器來_排程_它。
-- **主體鍵**——由哪個已註冊的主體_執行_該步驟的工作。
-
-## 步驟種類
-
-| 種類       | 排程語意                                                                                                                                                                                                                                      |
-| ---------- | -------------------- |
-| `trigger`  | 起始節點，每個觸發器一個（手動、排程、webhook 或事件）。不執行任何工作；其主體是不作任何操作的 `pipeline.trigger`。執行會進入與觸發它的起始點相符的那一個，並忽略其他起始點的連線。 |
-| `listen`   | 當所有傳入步驟都已完成時執行。若某個傳入步驟被略過，或路由器選擇了另一條分支，此步驟也會被略過。編輯器將其稱為 **開始條件：任一傳入步驟完成**。 |
-| `join`     | 當它等待的每個步驟都已達到終止狀態（包括已略過者）時執行。編輯器將其稱為 **開始條件：所有傳入步驟均已完成**。 |
-| `router`   | 條件分支：主體回傳一個路由鍵，只有帶有該鍵的下游邊會被觸發，其餘分支則被略過。 |
-| `forEach`  | 像 `listen` 一樣排程。實際迭代的是 `flow.forEach` 主體；引擎不會為每個項目各生成一個子步驟。 |
-| `terminal` | 沒有主體的排程器哨兵。當終端步驟透過已完成的分支抵達時，這次管線執行便告完成。編輯器會為你新增並接線。 |
+| 種類 | 行為 |
+| --- | --- |
+| `trigger` | 起始節點（`pipeline.trigger`，不執行任何動作）。執行只會進入相符的觸發器 |
+| `listen` | 在所有傳入步驟完成後執行（若任一上游步驟被略過，則同樣略過） |
+| `join` | 在所有傳入步驟都到達任一終止狀態後執行（包括已略過者） |
+| `router` | 回傳路由鍵；只會觸發相符的外送 `routeKey` 邊，其餘則略過 |
+| `forEach` | 排程方式與 `listen` 相同；`flow.forEach` 會以串接的項目提示一次性派發 |
+| `terminal` | 完成哨兵（由編輯器自動加入） |
 
 ## 節點庫
 
-編輯器**節點庫**中的條目，附上每項所加入的種類與主體。觸發器位於其自身的**觸發器**區段中；請參閱[設定管線觸發器](/zh-HK/手冊/操作指南/管線觸發器/)。
-
-| 調色盤 ID                | 名稱                          | 群組         | 種類     | 主體鍵 |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | Bash 腳本                     | 程式碼       | listen   | `pipeline.bashScript` |
-| `bash.clonePr`           | 複製 PR 分支                  | PR 審閱      | listen   | `pipeline.bashScript`（預設腳本：`gh pr view`，然後以 `gh repo clone` 複製 head 分支） |
-| `messaging.createSpace`  | 開啟對話                      | 訊息         | listen   | `messaging.createSpace` |
-| `prReview.comment`       | 張貼 PR 留言                  | PR 審閱      | listen   | `prReview.comment` |
-| `prompt.reviewer`        | 審閱者（提示）                | PR 審閱      | listen   | `conversation.promptAgent`（審閱者提示預設值） |
-| `prompt.join`            | 整合（join）                  | 代理         | join     | `conversation.promptAgent`（整合提示預設值） |
-| `prompt.custom`          | 自訂提示                      | 代理         | listen   | `conversation.promptAgent` |
-| `goal.pursue`            | 追求目標                      | 代理         | listen   | `goal.pursue` |
-| `messaging.postSpace`    | 張貼至空間                    | 訊息         | listen   | `messaging.postSpace` |
-| `pipeline.notify`        | 傳送通知                      | 訊息         | listen   | `pipeline.notify` |
-| `pipeline.condition`     | 條件／切換（路由器）          | 流程與邏輯   | router   | `pipeline.condition`（切換預設值） |
-| `condition.fileExists`   | 若檔案存在（路由器）          | 流程與邏輯   | router   | `pipeline.condition`（一個 `fileExists` 判斷式） |
-| `condition.anyOf`        | 任一檔案存在（OR 路由器）     | 流程與邏輯   | router   | `pipeline.condition`（多個路徑上的 `fileExists`） |
-| `condition.allOf`        | 所有條件（AND 路由器）        | 流程與邏輯   | router   | `pipeline.condition`（多個 `fileExists` 判斷式的 `and`） |
-| `team.dispatch`          | 團隊派發                      | 代理         | listen   | `team.dispatch` |
-| `human.gate`             | 核准閘門                      | 流程與邏輯   | listen   | `human.gate` |
-| `flow.forEach`           | 逐一處理（映射）              | 流程與邏輯   | forEach  | `flow.forEach` |
-| `flow.callPipeline`      | 呼叫子管線                    | 流程與邏輯   | listen   | `flow.callPipeline` |
-| `repos.cleanup`          | 清理工作樹                    | 流程與邏輯   | listen   | `repos.cleanup` |
-| `backup.workspace`       | 備份工作區                    | 流程與邏輯   | listen   | `backup.workspace` |
-| `backup.deleteOlderThan` | 刪除較舊的備份                | 流程與邏輯   | listen   | `backup.deleteOlderThan` |
-
-兩個 bash 項目在公開示範伺服器上會被隱藏。只有工作區管理員可以儲存含有 bash 步驟的管線。
-
-## 步驟主體
-
-已註冊的主體共有 34 個，全部列於下方。除另有註明外，設定均從步驟的 `PipelineNodeConfig` 讀取（見下方）；「狀態鍵」則於執行時從管線狀態或觸發器負載讀取。若儲存的管線中某步驟指定了未註冊的主體，儲存便會失敗，並顯示 `Step "<id>" uses unknown body "<key>".`
-
-### `pipeline.trigger`
-
-`trigger` 節點的空操作主體：立即完成，讓引擎向該起始點的監聽器扇出。沒有設定。
-
-### `pipeline.bashScript`
-
-無代理的 shell 步驟（`bash -c`）。指令碼中的 `{{key}}` 佔位符會以 shell 轉義後的值，從狀態加上觸發器載荷替換。
-
-| 設定欄位            | 說明                                             |
-| ------------ | ------------------------------------------------ |
-| `script`    | 要執行的 shell 指令（必填）                      |
-| `outputKey` | 結束碼為 0 時接收已修剪 stdout 的狀態鍵          |
-
-在主機的作業系統沙箱中執行，cwd 為 `<cc_root>/pipelines/<pipelineRunId>/`（同一次執行中的所有 bash 步驟共用）；沒有沙箱的主機會令該步驟失敗。伺服器的資料目錄與 `.env` 檔案無法讀取，git 與 `gh` 看不到任何主機設定，而且只有當 `repo_full_name`（狀態或觸發器負載）指明一個與工作區連結的 GitHub 程式庫時，`GH_TOKEN` / `GITHUB_TOKEN` 才會持有一個只適用於該程式庫的 `read` 權杖。建立或編輯含有此步驟的管線需要工作區管理員。它也會把 `<stepId>_runDir` 寫入狀態。非零結束碼會令該步驟失敗，並附上 stderr 結尾。
-
-### `messaging.createSpace`
-
-開啟代理步驟所工作的空間，並將其 id 發布於 `outputKey` 之下（內建項目與調色盤使用 `pipeline_space_id`）。代理步驟會加入房間，絕不會自行開啟房間，因此沒有房間的代理步驟會在派發時失敗。
-
-| 設定欄位／額外項目              | 說明 |
-| ----------------------------- | ----------- |
-| `repoIds`                     | 要檢出的程式庫，格式為 `<repoId>` 或 `<repoId>@<branch>`；允許 `{{key}}` 佔位符。留空表示不檢出任何程式庫 |
-| `extras.allRepos`             | 檢出工作區中的每一個程式庫 |
-| `extras.agentIds`             | 房間開啟時所含的代理 |
-| `extras.spaceName`            | 房間名稱（預設為節點的標籤）；支援 `{{key}}` |
-| `extras.mode`                 | `chat`、`plan` 或 `review`（預設為 `review`）：房間常設對話的模式，以及步驟在該處開啟且未指定自身模式的每個串流所用的模式 |
-| `extras.createConversation`   | 同時開啟一個具名對話（`extras.conversationTitle`），並發布為 `pipeline_conversation_id`。預設為關閉 |
-| `extras.awaitReady`           | 等待檢出完成；然後寫入 `repo_local_path`（一個程式庫）與 `space_repo_paths` |
-| `extras.readyTimeoutMs`       | 等待檢出的時限（預設為 180 秒） |
-| `extras.pathOutputKey`        | 用以代替 `repo_local_path` 的狀態鍵，存放檢出路徑 |
-| `extras.spaceId`              | 重用現有的空間，而不是開啟新的一個 |
-| `extras.pr`                   | 使用 pull request 自己的空間，用於觸發器負載所指定的 pull request |
-| `extras.hidden`               | 使房間不顯示於側邊欄 |
-
-編輯器的**要複製的儲存庫**欄位將空白選取視為所有儲存庫，而此主體除非設定了 `extras.allRepos`，否則不會檢出任何程式庫。在未輸入分支的情況下選取所有儲存庫，同樣會儲存為空白選取。
-
-### `conversation.promptAgent`
-
-通用的提示並派發節點：渲染提示、把代理派發到房間中，然後暫停直到該次執行完成。代理的 `submit_output` 載荷會收集到狀態中的 `outputKey` 之下。若提示中的佔位符解析為空，該步驟會失敗，並指出缺少的鍵。
-
-| 設定欄位            | 說明                                             |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`                  | 要派發的工作區範圍代理 UUID（必填）                         |
-| `prompt`                   | 指示文字；支援 `{{key}}` 替換（必填）                       |
-| `outputKey`                | 收集所得輸出的狀態鍵                                        |
-| `outputSchema`             | 輸出必須符合的 JSON Schema                                  |
-| `label`                    | 顯示在畫布上的人類可讀標籤                                  |
-| `extras.spaceId`           | 房間：該次執行自己的房間請用 `{{pipeline_space_id}}`，或現有的空間 id（必填） |
-| `extras.conversationTitle` | 該房間內具名的串流（選填；未設定時，此回合會落在房間的常設對話中） |
-| `extras.mode`              | 此步驟所開啟的串流之模式（`chat`、`plan` 或 `review`）。若未設定：該次執行自己房間中的房間模式，否則為 `review` |
-
-### `goal.pursue`
-
-啟動一個持久目標（見[追求目標](/zh-HK/手冊/操作指南/追求目標/)），並暫停直至目標結束。編輯器會將其顯示為 **Pursue a goal**。
-
-| 設定欄位            | 說明                                             |
-| ---------------------- | ----------- |
-| `agentId` | 負責追求目標的代理（必填） |
-| `prompt` | 目標；支援 `{{key}}` 替換（必填） |
-| `outputKey` | 結果的狀態鍵（必填） |
-| `extras.spaceId` | 目標所在的房間（必填，與每個代理步驟相同） |
-| `extras.budgetMicros` | 目標的預算，以微美元計，1 至 1,000,000,000（必填） |
-| `extras.maxRuns` | 段數上限，1 至 1,000（可選） |
-| `extras.deadlineHours` | 從步驟開始目標起計的小時數，1 至 2,160（可選） |
-| `extras.contract` | 完成的標準：準則與檢查（可選） |
-
-`outputKey` 下的結果為 `{summary, verdict}`，其中 `verdict` 是審核者的裁定，連同其項目與疑慮；若無則為 null。
-
-| 目標 | 步驟 |
-| -------- | -------- |
-| 已完成 | 完成 |
-| 失敗、已取消或預算已用盡 | 失敗（`retry` 與 `continueOnFail` 適用）；重試的步驟會啟動一個新目標 |
-| 已暫停，包括等待人手審核 | 維持已暫停狀態，不受 24 小時存活掃描的影響 |
-
-由管線執行啟動的目標，其成本計入該次執行的編排，包括其審核。當管線執行在目標進行期間被取消、失敗或完成，目標也會被取消。
-
-### `pipeline.condition`
-
-路由器主體——讀取 `config.extras`、求值一個條件，並傳回 `StepResult.route(key)`。條件**不是** JavaScript 運算式；支援兩種撰寫形式，按優先順序排列：
-
-- **述詞樹**（`extras.predicate`）——一棵會路由到 `"true"` / `"false"` 的布林樹。每個節點都是一個帶 `type` 的對應表：
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` —— 當磁碟上存在任何列出的路徑時為 true；`negate` 會反轉它；`recursive` 亦會搜尋子目錄（略過 `.git`、`node_modules`、`build`、`.dart_tool`）。相對路徑會對照 `state[baseKey]`（預設 `repo_local_path`）解析，否則對照每次執行的工作區目錄。
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` —— 運算子 `equals`、`notEquals`、`contains`、`exists`、`notExists`、`empty`、`notEmpty`、`gt`、`lt`；讀取管線狀態，而非檔案系統。
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` —— 布林群組。
-  - `{"type": "not", "of": <predicate>}` —— 否定。
-- **切換**（`extras.switchKey`）—— `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`；路由到狀態值以不分大小寫方式包含的第一個案例，否則路由到 `default`。
-
-離開該節點的邊帶有 `routeKey`，它必須與傳回的鍵相符。所選的鍵亦會以 `<stepId>_route` 寫入狀態。
-
-### `prReview.comment`
-
-透過 GitHub PR 用戶端，把彙整後的發現，或步驟自己的 `extras.message`，張貼成一則 PR 審查評論。
-
-| 鍵                      | 讀取自       | 說明                                       |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`        | 觸發器承載   | `owner/repo`（必填）                       |
-| `pr_number`             | 觸發器承載   | PR 編號，正整數或數字字串（必填）          |
-| `consolidated_findings` | 狀態         | 當步驟沒有 `message` 時的評論內容          |
-
-pull request 只來自執行的觸發器承載，從不來自步驟可能在執行途中改寫的狀態。張貼文字中的 @ 提及會被停用，因此評論不會通知任何人。
-
-`message` 依下列方式轉譯其 `{{key}}` 佔位符：
-
-- `repo_full_name`、`repo_owner`、`repo_name` 與 `pr_number` 轉譯步驟所張貼到的那個 pull request。
-- `author` 原樣取自觸發器承載，且僅當它是託管平台上有效的使用者名稱時才會轉譯；否則步驟失敗。
-- `consolidated_findings` 以原始 markdown 轉譯，其中的 @ 提及會被停用。
-- 其他所有值都轉譯為字面文字：單行顯示，markdown 標點會被跳脫，@ 提及會被停用。
-- 解析為空值的佔位符會使步驟失敗。
-
-傳回 `StepResult.terminal`，並在狀態中帶有 `comment_review_id` 與 `commented_at`。
-
-### `messaging.postSpace`
-
-在訊息空間中張貼訊息。
-
-| 狀態鍵       | 說明                 |
-| ----------- | ------------------------------------------------- |
-| `space_id` | 目標空間（必填）                     |
-| `content`  | 訊息內文，逐字從狀態讀取（必填）     |
-
-把 `posted_space_id` 與 `posted_at` 寫入狀態。
-
-### `pipeline.notify`
-
-步驟執行時傳送通知：對象是開始該次執行的使用者；若無人開始（事件、排程或 webhook 啟動），則傳送至工作區。編輯器將其顯示為**傳送通知**，並附有**標題**與**訊息**欄位。
-
-| 設定欄位／額外項目              | 說明 |
-| ----------------------- | ----------- |
-| `extras.title`          | 標題；支援 `{{key}}`。未設定時退回 `label`，再退回「管線已完成」 |
-| `extras.body`           | 訊息；支援 `{{key}}`。未設定時退回 `prompt` |
-| `extras.prTab`          | 當該次執行帶有 pull request 時，開啟由 `repo_owner` ／ `repo_name`（或 `repo_full_name`）與 `pr_number` 所指定的該 pull request 的此分頁 |
-| `extras.includeSpaceId` | 將通知連結至狀態中的 `review_space_id` 或 `space_id` |
-
-將 `notified`、`title` 與 `body` 寫入狀態。試執行（dry run）不會傳送任何內容。
-
-### `team.dispatch`
-
-派發整個團隊而非單一代理，然後暫停直到各成員的執行完成。
-
-| 設定欄位            | 說明                                             |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                  | 要派發的工作區範圍團隊（必填；與 `agentId` 互斥）                                                     |
-| `prompt`                                  | 目標文字；支援 `{{key}}` 替換（必填）                                                                 |
-| `dispatchMode`                            | `allParallel`（預設——每個成員一個任務）或 `manager`（只派發領導者來協調）                            |
-| `outputKey`                               | 收集成員輸出的狀態鍵                                                                                 |
-| `outputSchema`, `label`, `extras.spaceId` | 同 `conversation.promptAgent`                                                                        |
-
-### `human.gate`
-
-核准閘門。把核准者代理派發到房間中，帶上閘門提示與 `{decision, reason}` 輸出合約，然後暫停直到核准者透過 `submit_output` 提交。
-
-| 設定欄位            | 說明                                             |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                 | 核准者代理（必填）                                                            |
-| `prompt`                  | 閘門提示（選填；缺少時會使用預設值）                                          |
-| `outputKey`                 | 收集所得 `{decision, reason}` 載荷的狀態鍵（調色盤預設值為 `approval_decision`） |
-| `outputSchema`            | 預設為核准結構描述（`decision`：`approved` / `rejected`，`reason`）           |
-| `label`, `extras.spaceId` | 同 `conversation.promptAgent`                                                 |
-
-下游的切換路由器可以依 `decision` 分支。
-
-### `flow.forEach`
-
-對某個狀態集合做映射／扇出：為每個項目渲染一次提示，然後把這些提示串接（以 `---` 分隔）後**一次**派發代理，並暫停直到該次執行完成。空集合會立即以空清單完成。它並不是為每個項目各做一次並行派發。
-
-| 設定欄位            | 說明                                             |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | 每個項目要派發的代理（必填）                               |
-| `prompt`             | 逐項提示；支援 `{{key}}` 替換（必填）                       |
-| `extras.iterableKey` | 存放該集合的狀態鍵（必填）                                 |
-| `extras.itemKey`     | 提示中目前項目所繫結的鍵（預設 `item`）                     |
-| `outputKey`          | 收集所得輸出的狀態鍵（一次派發，不是清單）                 |
-| `extras.spaceId`     | 同 `conversation.promptAgent`                               |
-
-### `flow.callPipeline`
-
-以子執行的形式執行另一個管線。該步驟會暫停，直到子執行達到終態，然後子執行的最終狀態會合併到 `outputKey` 之下。失敗或已取消的子執行會令該步驟失敗。
-
-| 設定欄位            | 說明                                             |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | 要執行的子管線（必填；管線不能呼叫自身） |
-| `inputKeys`         | 複製到子項觸發器載荷的狀態鍵                     |
-| `extras.inputs`     | 子項的輸入，以名稱 → 範本表示；單獨一個 `{{key}}` 會原樣傳遞其值。優先於同名的 `inputKeys` |
-| `outputKey`         | 子項合併後最終狀態的狀態鍵（節點面板預設值 `subflow_result`） |
-
-### `repos.cleanup`
-
-移除過期的隔離 worktree；它的模式取自觸發器載荷。會依從該次執行的 `dryRun` 旗標。
-
-| 狀態鍵       | 說明                 |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                   | 釋放該工單的 worktree                                                      |
-| `repo_full_name` + `pr_number` | 釋放暫時性的 PR 編輯器 worktree                                            |
-| `space_id`                    | 拆除該對話的 worktree 與資料夾                                             |
-| （以上皆非）                  | 掃掠整個工作區：已消失的目錄、已失效的空間、孤立的對話資料夾               |
-
-`outputKey`（選填）會接收一段摘要字串。
-
-### `backup.workspace`
-
-備份目前的工作區，並把備份的路徑寫入 `outputKey` 之下。在不支援工作區備份的主機上會失敗。
-
-### `backup.deleteOlderThan`
-
-刪除本工作區中早於 `extras.retentionDays`（正整數，預設為 30）的備份，並把被刪除的內容寫入 `outputKey` 之下。它絕不會觸及其他工作區的備份。
-
-### `code.index`
-
-背景 tree-sitter 索引：遍歷一個儲存庫，並把其符號與邊擷取到工作區程式碼圖中，同時把進度串流到該步驟。若某個語法載入失敗，步驟便會失敗。
-
-| 狀態鍵       | 說明                 |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | 要建立索引的儲存庫（必填） |
-| `repo_local_path` | 檢出的本機路徑（必填）     |
-
-### `skills.analyze`
-
-對工作區已安裝的技能執行技能供應鏈掃描，並記錄每項判定結果。
-
-### `meeting.inspect`
-
-讀取會議錄音留下的內容，並把 `meeting_has_audio`、`meeting_can_diarize` 與 `meeting_voice_profiles` 寫入狀態，供 `meeting_summary` 路由器使用。不會更改任何內容。
-
-### `meeting.diarize`
-
-離線說話人分離。讀取會議保留的音訊，把它聚類成說話人（`Person 1`、`Person 2`……），重新標記轉錄段落，並改寫 `transcript` 狀態；亦會為並行的 `meeting.updateTranscript` 步驟發出 `diarization_spans`。當沒有保留任何音訊或未安裝模型時，會原樣傳遞轉錄。
-
-| 狀態鍵       | 說明                 |
-| ------------- | ----------------------------- |
-| `meeting_id` | 要進行說話人分離的會議（必填） |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-確定性的會議摘要持久化主體。每一個都會從狀態讀取 `meeting_id` 與該代理步驟的結構化 `meeting_outcome` 載荷（`{summary, enhancedNotes, actionItems[], decisions[]}`），並把它所屬的部分寫入自己的表——筆記、待辦事項或決策。在降級的執行中，先前已儲存的資料列永遠不會被清除。
-
-### 其他內建主體
-
-這些節點服務於內建管線與產生的編排。
-
-| 主體鍵                             | 說明                                                                                                                                                                                                                                                                               |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | 跨會議的說話人辨識：把經說話人分離的說話人與已儲存的聲紋檔案比對，並自動套用有信心的配對。沒有聲紋／嵌入時為空操作。                                                                                                                                                                 |
-| `meeting.updateTranscript`         | 套用來自 `diarization_spans` 的 `Person N` 標籤，並把逐視窗的片段合併成逐說話人的輪次，然後持久化清理後的轉錄。當說話人分離沒有產出任何內容時為空操作。                                                                                                                               |
-| `meeting.assemblePlayback`         | 從保留的逐聲道 WAV 組裝會議的混音播放音軌。當沒有保留任何音訊時為空操作。                                                                                                                                                                                                            |
-| `orchestration.markPhase`          | 在工作 DAG 結束時，為沒有輸出的子工單寫入失敗哨兵，並把編排切換為 `synthesizing`。                                                                                                                                                                                                  |
-| `orchestration.persistDeliverable` | 把綜合輸出寫入父工單、完成它、發佈交付成果，並把編排標記為 `completed`。                                                                                                                                                                                                            |
-| `orchestration.awaitApproval`      | 部分核准閘門：當該步驟的節點鍵位於編排的已核准集合中時立即完成，否則暫停，直到之後的某次核准令它繼續。獲豁免於 24 小時的已暫停步驟逾時。 |
-| `prReview.prepareContext`          | PR 審查的第一個步驟：載入 `REVIEW.md` 與路徑規則，依早前各輪審查界定差異範圍，執行靜態差異規則，並決定執行哪些專項審查員。          |
-| `prReview.coverage`                | 列出首批審查員讀過與發現的內容，以及沒有人開啟過的已變更檔案，並決定是否執行缺口審查。                                                           |
-| `prReview.collectDismissed`        | 列出本輪中被駁回的嚴重與主要發現，並決定是否執行第二次檢查。                                                                                  |
-| `prReview.collectFindings`         | 為負責驗證的主審，列出審查空間中每一項未結的發現。                                                                                                                     |
-| `prReview.finalize`                | PR 審查管線的最後一個步驟：把累積的審查節點分入共識分桶，並計算逐個 PR 的判定。                                                                                                                                                                                                      |
-
-## 執行與步驟狀態
-
-| 狀態         | 含義                                                                          |
-| ------------- | ------- |
-| **等待中** | 已建立，尚未開始                                    |
-| **已排入佇列**    | 僅適用於執行：因管線的**最大並行執行數**已滿而被保留 |
-| **執行中** | 正在執行                                            |
-| **已暫停**   | 等待代理、人員、目標或子執行；對於執行而言，也會在其編排的成本上限處被保留 |
-| **已完成** | 成功結束                                            |
-| **已失敗** | 以錯誤結束                                          |
-| **已跳過**   | 僅適用於步驟：路由器選取了另一分支、上游步驟被跳過，或 `runWhen` 未獲滿足 |
-| **已取消** | 由人員或系統停止 |
-
-## 步驟結果
-
-步驟主體會傳回一個 `StepResult`。除了 `failed` 之外，所有工廠方法都接受一個選填的 `mutatedState` 對應表，合併到管線狀態中。
-
-| 工廠方法                    | 簽名                                                            | 說明                                                       |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | 正常完成；會評估下游監聽器                                 |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | 路由器完成；選取 `routeKey` 相符的下游分支                 |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | 暫停，直到特定領域事件類型觸發                             |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | 暫停，直到所有列出的任務達到終態                           |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | 管線執行已完成——不會再有步驟                               |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | 該步驟因錯誤訊息而失敗                                     |
-
-## StepRetryPolicy
-
-失敗節點主體的重試行為（`PipelineNodeConfig.retryPolicy`；null 會停用重試）。
-
-| 欄位             | 類型                    | 說明                                                                                                                                                                   |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | 包含第一次在內的總嘗試次數（3 = 1 次嘗試 + 2 次重試）；必須 ≥ 1            |
-| `backoff`        | `String` | `linear` 或 `exponential`（預設）                                          |
-| `initialDelayMs` | `int`    | 第一次重試前的延遲，以毫秒計；之後的延遲會按 `backoff` 增長                |
-
-## PipelineNodeConfig
-
-步驟定義內所帶的逐節點設定。內建與自訂節點都共用這個形狀；每個主體只讀取它關心的欄位。
-
-| 欄位             | 類型                    | 說明                                                                                                                                                                   |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | 帶 `{{key}}` 替換的提示範本                                                                                                                                            |
-| `script`         | `String?`               | 帶 `{{key}}` 替換的 bash 指令碼內文                                                                                                                                     |
-| `agentId`        | `String?`               | 要派發的工作區範圍代理 UUID                                                                                                                                            |
-| `inputKeys`      | `List<String>`          | 這個節點作為輸入取用的狀態鍵                                                                                                                                           |
-| `repoIds`        | `List<String>`          | `messaging.createSpace` 節點所檢出的儲存庫。在代理步驟上儲存此設定會被拒絕 |
-| `outputKey`      | `String?`               | 這個節點的輸出所寫入的狀態鍵                                                                                                                                           |
-| `label`          | `String?`               | 顯示在畫布上的人類可讀標籤（預設為步驟 ID）                                                                                                                            |
-| `outputSchema`   | `Map<String, dynamic>?` | 輸出值必須符合的 JSON Schema（子集）                                                                                                                                   |
-| `reducer`        | `String?`               | 並行分支寫入同一個 `outputKey` 時的合併策略：`append`、`mergeLists`、`mergeMaps`、`sum` 或 `override`（預設）                                                          |
-| `retryPolicy`    | `StepRetryPolicy?`      | 主體失敗時的重試政策；null = 只嘗試一次                                                                                                                                |
-| `continueOnFail` | `bool`                  | 為 true 時，終端失敗不會令這次執行失敗；錯誤會暫存在 `state['_stepErrors'][stepId]` 之下                                                                                |
-| `timeoutMs`      | `int?`                  | 節點主體的實際時間逾時，以毫秒計；null = 不設逾時                                                                                                                       |
-| `teamId`         | `String?`               | 要派發的團隊（`team.dispatch` 節點）；與 `agentId` 互斥                                                                                                                |
-| `dispatchMode`   | `String?`               | 團隊執行模式：`allParallel` 或 `manager`                                                                                                                                |
-| `extras`         | `Map<String, dynamic>`  | 自由形式的逐主體設定（例如 `iterableKey`、`pipelineId`、條件樹）                                                                                                       |
-
-每個主體都會遵守的 extras：
-
-| 鍵 | 說明 |
-| ---------------------- | ----------- |
-| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`。僅當該鍵的值位於 `in` 之中時步驟才會執行（清單中的 `null` 會符合一個缺失的鍵）；否則它會被記錄為已跳過，並把 `skippedOutput` 寫入 `outputKey` 之下，`skippedReason` 則顯示於該執行上 |
-| `extras.failedOutput`  | 搭配 `continueOnFail` 使用時，步驟失敗時留在 `outputKey` 之下的文字，以取代 `{failed: true, error: …}` |
-| `extras.idempotent`    | `false` 標示某個副作用不得重複的步驟：若伺服器在其執行期間停止，該執行會失敗，而不是重新執行它 |
+| 面板 ID | 名稱 | 種類 | 主體鍵 |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Bash 指令碼／複製 PR 分支 | `listen` | `pipeline.bashScript` *（僅限管理員；受沙箱限制）* |
+| `messaging.createSpace` | 開啟對話 | `listen` | `messaging.createSpace` |
+| `prReview.comment` | 張貼 PR 留言 | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | 審閱者／自訂／彙整 | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | 追求目標 | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | 張貼至空間／傳送通知 | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | 路由器（switch／fileExists） | `router` | `pipeline.condition` |
+| `team.dispatch` | 團隊派發 | `listen` | `team.dispatch` |
+| `human.gate` | 核准閘門 | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | 逐一處理／呼叫子管線 | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | 清理工作樹 | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | 備份／刪除較舊的備份 | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## 主要步驟主體設定
+
+- **`pipeline.bashScript`：** `script`、`outputKey`。在主機作業系統沙箱中執行（`<cc_root>/pipelines/<runId>/`）；若設定了 `repo_full_name`，則提供唯讀的 `GH_TOKEN`；寫入 `<stepId>_runDir`。
+- **`messaging.createSpace`：** `repoIds`（`<id>[@<branch>]`）、`extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`。會發布 `pipeline_space_id`。
+- **`conversation.promptAgent`：** `agentId`、`prompt`、`outputKey`、`outputSchema`、`extras.{spaceId, conversationTitle, mode}`。會收集 `submit_output`；遇到未解析的 `{{key}}` 時失敗。
+- **`goal.pursue`：** `agentId`、`prompt`、`outputKey`、`extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`。免除 24 小時的暫停逾時。
+- **`pipeline.condition`：** `extras.predicate`（`fileExists`、`comparison`：`equals`／`notEquals`／`contains`／`exists`／`notExists`／`empty`／`notEmpty`／`gt`／`lt`，以及 `and`／`or`／`not` → `"true"`／`"false"`），或 `extras.switchKey` + `cases[]` + `default`。
+- **`prReview.comment`：** 讀取 `repo_full_name`、`pr_number`（僅限觸發器酬載）、`consolidated_findings` 或 `extras.message`（`@` 提及會被中和）。
+- **`team.dispatch`：** `teamId`、`prompt`、`dispatchMode`（`allParallel` \| `manager`）、`outputKey`、`extras.spaceId`。
+- **`human.gate`：** `agentId`、`prompt?`、`outputKey`（預設為 `approval_decision`）、`outputSchema`（`{decision, reason}`）。
+- **`flow.forEach`：** `agentId`、`prompt`、`extras.{iterableKey, itemKey, spaceId}`、`outputKey`（單一的串接派發）。
+- **`flow.callPipeline`：** `extras.{pipelineId, inputs}`、`inputKeys`、`outputKey`（不得自我遞迴）。
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`：** 清理過期的工作樹（`ticket_id`、`repo_full_name`+`pr_number`、`space_id`，或全面掃描）、備份與修剪（`extras.retentionDays`，預設 30）、tree-sitter 索引、技能掃描。
+- **內部主體：** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`、`orchestration.{markPhase, persistDeliverable, awaitApproval}`、`prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`。
+
+## 運行與步驟狀態、結果與設定
+
+- **狀態：** `Pending`、`Queued`（並行上限）、`Running`、`Suspended`（除編排批准與目標外，上限為 24 小時）、`Completed`、`Failed`、`Skipped`、`Cancelled`。
+- **`StepResult` 工廠方法：** `ok`、`route(key)`、`suspendUntilEvent(type)`、`suspendUntilTasksComplete(ids)`、`terminal`、`failed(msg)`。
+- **`PipelineNodeConfig`：** `prompt`、`script`、`agentId`、`teamId`、`dispatchMode`、`inputKeys`、`repoIds`、`outputKey`、`label`、`outputSchema`、`reducer`（`append`、`mergeLists`、`mergeMaps`、`sum`、`override`）、`retryPolicy`（`{maxAttempts, backoff: linear|exponential, initialDelayMs}`）、`continueOnFail`、`timeoutMs`、`extras`（`runWhen`、`failedOutput`、`idempotent: false`）。
+
+## 觸發器領域事件（24 個）
+
+所有運行都會收到 `workspace_id`、`pipeline_run_id`、`step_id`，以及（若由使用者啟動）`requested_by_user_id`。運行進行中時，重複事件會被合併（但 `SpaceDeleted`、`SpaceArchived`、`EnvironmentProcessExited` 除外）。
+
+| 分組 | 選擇器標籤 | 事件類型 | 變數 |
+| --- | --- | --- | --- |
+| **PR** | 外部 PR 已開啟 | `ExternalPrDetected` | `repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`author` |
+| | PR 已發佈 | `PullRequestPublished` | `pr_id`、`repo_owner`、`repo_name` |
+| | PR 狀態已變更 *（可篩選）* | `PullRequestStatusChanged` | `status`；`pr_id`、`repo_full_name`、`pr_number` |
+| | PR 已合併 | `PrMerged` | `pr_id`、`agent_id` |
+| | PR head 已變更 | `PrHeadChanged` | `repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`previous_head_sha`、`head_sha` |
+| | 審閱已過時 | `ReviewBecameStale` | `space_id`、`repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`reviewed_head_sha`、`head_sha` |
+| **工單** | 已建立工單 | `TicketCreated` | `ticket_id` |
+| | 工單狀態已變更 | `TicketStatusChanged` | `ticket_id`、`from`、`to` |
+| | 工單已指派 | `TicketAssigned` | `ticket_id`、`ticket_title`、`ticket_body`、`ticket_url` |
+| | 工單已完成 | `TicketCompleted` | `ticket_id` |
+| | 工單失敗 | `TicketFailed` | `ticket_id`、`error_message` |
+| | 工單已取消 | `TicketCancelled` | `ticket_id` |
+| **空間** | 收到訊息 | `MessageReceived` | `space_id`、`message_id`、`sender_name`、`content_preview`、`is_agent_message` |
+| | 空間已刪除／已封存 | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | 空間設定狀態已變更 | `SpaceProvisioningChanged` | `space_id`、`status` |
+| **環境** | 環境狀態已變更 | `EnvironmentStatusChanged` | `space_id`、`environment_id`、`status` |
+| | 環境已就緒 | `EnvironmentReady` | `space_id`、`environment_id`、`url` |
+| | 環境已銷毀 | `EnvironmentDestroyed` | `space_id`、`environment_id` |
+| | 環境程序已結束 | `EnvironmentProcessExited` | `space_id`、`environment_id`、`component_id`、`exit_code` |
+| **工作區** | 已新增程式庫 | `RepoAdded` | `repo_id`、`repo_local_path`、`repo_name`、`analyze_architecture` |
+| | 技能已更新 | `SkillUpdated` | `slug`、`origin`、`computed_hash`、`scan_verdict` |
+| | 已超過預算門檻 | `BudgetThresholdCrossed` | `scope_type`、`scope_id`、`spent_micros`、`budget_micros`、`is_hard_stop` |
+| | 會議錄音已停止 | `MeetingRecordingStopped` | `meeting_id`、`title`、`user_notes`、`transcript`、`summary_instructions` |
+
+**其他啟動方式：** 手動（宣告的輸入；程式庫會設定 `repo_id`、`repo_local_path`、`repo_full_name`、`repo_owner`、`repo_name`）、排程（`trigger_id`、`planned_at`）、Webhook（`trigger_id`、`raw_body`、`payload`、`eventAction`）。
+
+**非觸發器事件（僅限應用程式、警示與喚醒）：** `AgentRunSettled`（`completed`／`error`／`stoppedByUser`／`budget`／`silence`／`usageLimit`／`serverStopped`）、`AgentRunCompleted`、`AgentAwaitingInput`、`AgentInputResolved`、`AgentActionBlocked`、`Task*`、`GoalSettled`、`WakeRuleEnded`、`ImprovementProposed`、`WaitingDigest`、`PrReviewRequested`、`PrMentioned`、`ExternalPrMerged`、`PrReminderDue`、`PrWatch*`、`PipelineRun*`、`PipelineNotificationRequested`、`TicketReassigned`、`TicketDetailsUpdated`、`SpaceCreated`、`DocumentChanged`、`RebacTupleChanged`、`Workspace*`、`ImportedAuthorityAccepted`、`CalendarAuthExpired`、`MeetingStartingSoon`、`RigControlChanged`、`RigReaped`、`RigClosedEvent`。
 
 ## 另請參閱
 
-- [管線](/zh-HK/手冊/概念/管線/)
-- [建立管線](/zh-HK/手冊/操作指南/建立管線/)
-- [設定管線觸發器](/zh-HK/手冊/操作指南/管線觸發器/)
-- [手動執行管線](/zh-HK/手冊/操作指南/執行管線/)
-- [網域事件](/zh-HK/手冊/參考/領域事件/)：觸發事件，以及它們發送的變數
+- [管線與觸發條件](/zh-HK/手冊/操作指南/建立管線/)
+- [工單、管線與編排](/zh-HK/手冊/概念/工單/)
+- [代理設定與工單生命週期](/zh-HK/手冊/參考/代理設定/)

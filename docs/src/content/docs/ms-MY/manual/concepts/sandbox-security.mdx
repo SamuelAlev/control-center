@@ -1,146 +1,57 @@
 ---
-title: Kotak pasir dan keselamatan
-description: Apa yang sebenarnya membataskan ejen dalam Control Center hari ini, sejauh mana kotak pasir OS menjangkau dan sempadan mana yang kekal pada hos yang tiada bahagian belakang.
+title: Kotak pasir dan pagar keselamatan
+description: Bagaimana lapisan pengasingan bebas menghadkan jejari impak ejen, cara enjin dasar bersatu benarkan, tanya dahulu atau tolak berfungsi, dan bagaimana tolakan (push) melalui Control Center.
 slug: ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan
-sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
+sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
 ---
 
-Ejen membaca fail, menjalankan perintah shell dan memanggil API luaran bagi pihak
-anda. Kegagalan yang anda risaukan jarang berpunca daripada niat jahat — ia
-ialah ejen yang tersalah baca laluan dan menulis semula checkout kerja anda, atau
-ejen yang push cawangan yang belum anda selesai semak. Jadi persoalan yang perlu
-dijawab oleh produk ini bukan "bolehkah ejen dipercayai" tetapi "apakah jejari
-letupan apabila ia tersilap".
+Soalan keselamatan untuk ejen AI bukanlah *"adakah ejen itu boleh dipercayai?"* — ia ialah *"apakah jejari impak apabila ia membuat kesilapan?"* Control Center menjawab itu dengan **lapisan bebas**, supaya jika satu tidak tersedia, yang lain tetap berfungsi.
 
-Control Center menjawabnya secara berlapis dan lapisan-lapisan itu memang sengaja
-berdikari. Jika satu hilang, yang lain masih bertahan. Itu penting, kerana lapisan
-paling luar — kotak pasir OS — ialah satu-satunya yang bersyarat: ia bergantung
-pada hos yang menawarkan bahagian belakang dan pada Windows tiada hos yang
-berbuat demikian. Di mana ia tiada, pelayan tidak secara senyap menjalankan ejen semua orang tanpanya.
+## Sandbox OS semasa boot
 
-## Ejen pada hos tanpa kotak pasir
+Semasa permulaan, `cc_server` memilih satu mod untuk keseluruhan pelayan:
 
-Pelayan memutuskan sekali semasa but cara ejen berjalan pada mesinnya, dan mengekalkan keputusan itu sehingga ia dimulakan semula:
+- **Dalam sandbox (`sandbox=native`):** membungkus arahan shell dan proses alat dalam sandbox OS hos (Seatbelt pada macOS; bubblewrap pada Linux/WSL2 — ambil perhatian bahawa penghantaran native Linux pada masa ini gagal tertutup; lihat [rujukan](/ms-MY/manual-pengguna/rujukan/bahagian-belakang-kotak-pasir/#bahagian-belakang-kotak-pasir)).
+- **Mati (`--sandbox off`):** pemilik pelayan secara eksplisit menjalankan setiap ejen ahli tanpa kurungan pada hos.
+- **Tidak tersedia (`sandbox=unavailable`):** hos tiada bahagian belakang sandbox (Windows, atau Linux tanpa `bwrap`/`socat`). Hanya larian yang bertanggungjawab kepada **pemilik pelayan** dimulakan; semua yang lain ditolak sebelum kelayakan dijana.
 
-- **Dalam kotak pasir.** Hos mempunyai bahagian belakang (Seatbelt pada macOS, bubblewrap pada Linux dan WSL2) dan kotak pasir dihidupkan. Setiap larian dibalut.
-- **Mati.** Pemilik pelayan memulakan pelayan dengan `--sandbox off`. Ejen setiap ahli berjalan tanpa kurungan pada mesin ini. Itu pilihan pemilik untuk semua orang yang menggunakan pelayan, bukan tetapan bagi satu larian.
-- **Tidak tersedia.** Kotak pasir dihidupkan tetapi hos tiada bahagian belakang. Larian hanya dimulakan apabila orang yang bertanggungjawab ke atasnya ialah [pemilik](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan) pelayan: orang yang memintanya, atau bagi jadual, webhook atau automasi lain, orang yang ia terikat kepadanya. Larian orang lain ditolak sebelum kelayakan ditempa atau proses dimulakan, dengan "Pelayan ini tiada kotak pasir, jadi hanya pemiliknya boleh menjalankan ejen di sini. Pemilik boleh memasang kotak pasir atau mematikan kotak pasir untuk semua orang."
+Semakan matlamat berjalan di dalam sandbox sekali guna (berhenti jika tiada sandbox wujud); semakan semula matlamat sentiasa berjalan secara baca sahaja tanpa `bash`, web, atau subejen.
 
-Sebabnya ialah pemilikan mesin itu. Ejen tanpa kurungan boleh melakukan apa sahaja yang boleh dilakukan oleh akaun pengguna pelayan, jadi hanya orang yang memiliki akaun itu menjalankan satu, melainkan mereka memutuskan sebaliknya untuk semua orang. Pelayan Windows sentiasa berada dalam kes tidak tersedia. Linux mempunyai keanehannya sendiri, yang diliputi dalam [rujukan bahagian belakang kotak pasir](/ms-MY/manual-pengguna/rujukan/bahagian-belakang-kotak-pasir/#linux-bubblewrap): penghantaran natif kini gagal tertutup di sana walaupun dengan bubblewrap dipasang.
+## Lapisan pertahanan sentiasa aktif
 
-Perkara kecil yang memulakan proses untuk anda juga tertakluk kepada peraturan yang sama:
+Walaupun tanpa sandbox OS, lima sempadan kekal pada setiap hos:
 
-- **Pemeriksaan visual pull request**, yang menjalankan ujian golden pull request itu sendiri, berjalan dalam kotak pasir, tanpa kurungan di bawah `--sandbox off`, dan tanpa kotak pasir hanya bagi permintaan yang pemilik pelayan bertanggungjawab ke atasnya.
-- **Proses alat dan `bash`** dalam sesuatu larian tidak sekali-kali jatuh kembali ke hos. Jika pelayan ditetapkan untuk mengotak pasirkan ejen tetapi tiada kotak pasir untuk diberikan kepada sesuatu larian, larian itu ditolak.
-- **Semakan matlamat** dijalankan dalam kotak pasir sekali guna ke atas worktree perbualan, dikurung seperti `bash` ejen itu sendiri. Tanpa kotak pasir ia tidak dijalankan dan matlamat berhenti untuk seseorang; di bawah `--sandbox off` ia dijalankan seperti `bash` ejen.
-- **Semakan matlamat** dijalankan baca sahaja: baca sahaja, worktree dilekapkan baca sahaja, tiada `bash`, tiada subagen, tiada web.
+1. **Salinan repositori terasing:** setiap ruang bekerja dalam salinan pokok kerjanya sendiri yang copy-on-write (atau `git worktree` pada Windows), tidak sekali-kali dalam checkout berdaftar anda.
+2. **Kurungan laluan alat fail:** alat fail terbina dalam menyelesaikan laluan (termasuk pautan simbolik) berbanding pokok kerja dan lampiran, dan menyekat penulisan di luar kedua-duanya.
+3. **Permukaan alat mod:** mod baca sahaja (`plan`, `review`, `orchestrate`) membuang alat yang mengubah keadaan dan menolak arahan shell yang mengubah keadaan secara terus.
+4. **Pagar keselamatan bersatu:** setiap panggilan alat yang mengubah keadaan dan setiap panggilan skrip melalui satu enjin dasar (benarkan / tanya dahulu / tolak). Gesaan yang tidak dijawab ditolak secara automatik.
+5. **Kelayakan melalui broker & persekitaran yang dibersihkan:** token GitHub baca sahaja bagi setiap larian, dibatalkan apabila keluar, serta `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND` dibuang.
 
-## Apa yang sebenarnya membataskan ejen
+## Tolakan melalui get larian ejen
 
-Lima perkara membataskan larian ejen pada setiap hos, dengan atau tanpa kotak pasir. Tiada satu pun daripadanya sempadan kernel; semuanya nyata.
+Ejen `git` tidak memegang sebarang kelayakan, dan token `gh`nya hanya baca. Setiap tolakan GitHub melalui **get larian ejen** `cc_server`, yang menyemak ref sasaran berbanding **Tolak ke remote** (supaya *"nafikan tolakan ke `main`"* kekal walaupun skrip cuba menyembunyikan arahan), dan hanya memajukan dengan token yang dipegang pelayan untuk repositori yang ahli bertanggungjawab mempunyai akses tulis. Tolakan yang ditolak muncul terus dalam output git: `! [remote rejected] main -> main (Control Center policy: …)`.
 
-**Worktree copy-on-write tersendiri.** Setiap perbualan mendapat checkout sendiri bagi setiap repo yang dipautkan (`git worktree` pada Windows). Repositori berdaftar yang anda tambahkan pada ruang kerja bukanlah direktori tempat ejen bekerja. Dua perbualan yang menyentuh repo yang sama tidak dapat melihat suntingan satu sama lain dan kedua-duanya tidak menyunting checkout anda.
+## Pagar keselamatan: satu enjin dasar, 18 kelas tindakan
 
-**Kekangan laluan dalam alat fail ejen terbina.** Ia menyelesaikan setiap laluan terhadap direktori kerja larian, worktree perbualan dan lampiran ruang, dan menolak apa-apa yang terletak di luar, termasuk symlink. Inilah sebabnya ejen tidak boleh `write` ke `~/.ssh` walaupun tiada kotak pasir terlibat.
+Setiap alat yang mengubah keadaan dipetakan kepada satu atau lebih daripada 18 kelas tindakan tertutup (dinilai merentasi **Ruang > Ejen > Ruang kerja > Pratetap mod > Lalai terbina dalam**; kekhususan menang dahulu, dan yang paling ketat memutuskan seri):
 
-**Permukaan alat modus.** [Modus](/ms-MY/manual-pengguna/konsep/modus/) sesuatu
-perbualan menentukan alat mana yang dizahirkan untuk larian itu sama sekali. Dalam
-modus baca sahaja (`plan`, `review`, `orchestrate`), alat yang mengubah keadaan
-langsung tidak ada dalam daftar dan polisi perintah shell bagi modus tersebut
-menolak setiap perintah yang mengubah keadaan secara terus — `git commit`,
-`git push`, `npm install`, `docker` dan seumpamanya — dan bukannya meminta
-pengesahan untuknya. Alat yang tidak hadir tidak boleh dipanggil, dan itu jaminan
-yang lebih kukuh daripada alat yang hadir tetapi dipagari.
-
-**Guardrail tindakan bersatu.** Setiap alat yang mengubah keadaan mengisytiharkan
-kelas kesan yang boleh dihasilkannya dan enjin polisi menyelesaikan setiap satu
-kepada benarkan, tanya dahulu, atau tolak sebelum panggilan itu dijalankan. Satu
-`prompt` tanpa pelulus yang bersambung diselesaikan kepada _ditolak_ — soalan
-yang tiada siapa dapat jawab tidak pernah menjadi ya. Lihat
-[Guardrail](/ms-MY/manual-pengguna/konsep/guardrail/) untuk model penyelesaiannya.
-
-**Kelayakan melalui broker dan persekitaran yang disanitasi.** Kelayakan ditempa setiap pelancaran dan dilepaskan apabila larian tamat, dan token GitHub yang dipegang larian boleh membaca tetapi tidak boleh push — lihat "Push melalui Control Center" di bawah. `bash` ejen terbina, dan Claude Code di dalam kotak pasir, bermula dengan persekitaran yang dibuang pembolehubah suntikan pemaut dinamik dan penterjemah (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` dan seumpamanya). Claude Code tanpa kotak pasir mewarisi persekitaran pelayan.
-
-### Di mana sempadan itu menipis
-
-Alat fail ejen terbina berjalan di dalam proses pelayan, jadi tiada kotak pasir boleh membalutnya: hanya `bash` melalui kotak pasir. Had mereka ialah semakan laluan di atas.
-
-Apabila tiada bahagian belakang membalut `bash` (setiap larian di bawah `--sandbox off`, dan larian pemilik sendiri pada hos tanpa satu), polisi arahan ialah satu-satunya perkara antara arahan shell dengan selebihan cakera. Dalam modus `chat`, ia menolak secara keras peningkatan keistimewaan, kemusnahan sistem dan cakera serta pelarian bekas atau namespace, dan bertanya dahulu bagi penulisan semula sejarah (`git reset --hard`, `git clean`), pemasangan dan penerbitan pakej, `docker run` serta perubahan keluaran, repositori, rahsia dan aliran kerja GitHub CLI. Apa-apa yang tidak tersenarai pada mana-mana senarai dijalankan. Rantaian, saluran paip dan subshell disemak satu arahan pada satu masa, dan jawapan paling ketat menang.
-
-Claude Code ialah kes yang kotak pasir memikul bebanan paling besar. Ia dilancarkan dengan `--dangerously-skip-permissions`, kerana `claude -p` yang tidak interaktif jika tidak akan tersekat selamanya pada gesaannya sendiri. Sebelum alat `Bash`, tulis fail dan web miliknya dijalankan, satu hook bertanya kepada peraturan Control Center; bacaannya tidak pernah dilihat. Apabila bahagian belakang wujud, keseluruhan CLI berjalan dalam kotak pasir; apabila tiada, tiada apa yang mengehadkan apa yang dibacanya.
-
-## Push melalui Control Center
-
-Tiada bendera kebenaran bagi setiap ejen. Sama ada ejen boleh mencipta commit,
-push, membuka pull request, menulis ke penjejak atau mencapai rangkaian
-ditentukan oleh [guardrail](/ms-MY/manual-pengguna/konsep/guardrail/) — benarkan, tanya
-dahulu atau tolak — dan peraturan yang sama terpakai tanpa mengira penyesuai
-yang menjalankan ejen.
-
-Push ialah tindakan yang mesti bertahan walaupun terhadap ejen yang cuba memintas sesuatu peraturan, jadi ia dikuatkuasakan melalui apa yang dipegang ejen, bukan melalui apa yang dijalankannya. `git` bagi larian tidak memegang sebarang kelayakan, dan token yang diperoleh `gh` untuk repositorinya sendiri hanya membaca. Setiap push GitHub pergi ke **gerbang larian ejen** pada `cc_server`, yang membaca ref mana yang dikemas kini oleh push, bertanya kepada peraturan **Push ke remote** (supaya "tolak push ke `main`" terpakai) dan barulah memajukan push itu menggunakan token yang tidak pernah dilihat ejen. Gerbang hanya memajukan ke repositori yang dipautkan kepada ruang kerja yang orang yang larian itu bertindak untuknya mempunyai geran tulis. Push yang ditolak muncul dalam output git sendiri:
-
-```text
- ! [remote rejected] main -> main (Control Center policy: …)
-```
-
-Fetch juga melalui gerbang, pada GitHub, GitLab dan Bitbucket, dengan kelayakan yang tidak pernah dilihat larian. Fetch tidak bertanya kepada sesiapa, dan hanya penolakan pada **Akses rangkaian** yang menolaknya.
-
-Arahan shell yang lain menemui pintu pagar yang lebih lembut. Baris arahan daripada `bash` ejen terbina dan `Bash` Claude Code dikelaskan serta disemak terhadap peraturan yang sepadan: `git commit` dan seumpamanya ialah **Cipta commit**, pemasangan pakej ialah **Pasang pakej**, `curl` dan `wget` ialah **Akses rangkaian**. Penulisan `gh pr` dan `gh issue` tidak berfungsi dalam larian, yang tokennya hanya membaca, dan ejen ditunjukkan kepada alat Control Center sendiri, yang bertanya kepada peraturan pull request dan penjejak. Ejen yang bertekad menyembunyikan arahan (`eval`, fail skrip, panggilan API mentah) boleh melepasi pengelas. Push tidak bergantung padanya.
-
-Tiada kunci API tiket diletakkan dalam kotak pasir. Peraturan **Akses rangkaian** dibaca sekali, apabila larian bermula: penolakan mematikan rangkaian kotak pasir, manakala benarkan dan tanya dahulu membiarkannya hidup, dan `web_fetch` serta `web_search` ejen terbina masih bertanya bagi setiap panggilan.
-
-## Repositori yang ejen hanya boleh baca
-
-Larian ejen hanya boleh mengubah checkout bagi repositori yang orang yang ia bertindak untuknya memegang [geran tulis](/ms-MY/manual-pengguna/konsep/kebenaran/#mengubah-kod-memerlukan-geran-tulis) ke atasnya. Admin ruang kerja memegangnya pada setiap repositori yang dipautkan. Larian yang tiada sesiapa minta, seperti jadual atau automasi lain, dinilai oleh orang bertanggungjawab yang sama yang token automasinya terikat kepadanya.
-
-Dalam ruang yang mempunyai repositori yang orang itu hanya boleh baca, ejen masih boleh membaca dan mencari repositori itu, tetapi tidak boleh mengubah failnya. Alat failnya menolak dengan mesej yang bermula `<repo> is read-only for this run`, dan dalam kotak pasir checkout itu hanya boleh dibaca oleh setiap proses, jadi arahan shell yang menulis di situ gagal dengan "Operation not permitted". Itu termasuk `git commit` serta binaan atau ujian yang menulis outputnya di dalam checkout.
-
-Keputusan ini dibuat sekali, apabila larian bermula. Perubahan geran berkuat kuasa pada larian ejen seterusnya, dan begitu juga repositori yang ditambah ke ruang semasa larian.
-
-Apabila pemilik pelayan telah mematikan kotak pasir, hanya alat fail ejen dan alat tulis Claude Code yang ditolak, dan arahan shell masih boleh mengubah checkout. Tiada apa pun boleh di-push tanpa geran tulis dalam kedua-dua keadaan, kerana setiap push disemak terhadapnya.
-
-## Apa yang ditambah oleh kotak pasir dan di mana ia berhenti
-
-Pada Linux, `bubblewrap` membina namespace mount, jadi ejen benar-benar hanya melihat apa yang diikat ke dalamnya. Pada macOS, profil Seatbelt bermula daripada "allow" dan mengecualikan penafian, kerana profil yang menolak secara lalai sepenuhnya menjadikan shell interaktif tidak boleh digunakan: ejen masih boleh _membaca_ kebanyakan hos, dan checkout berdaftar anda dilindungi oleh penafian tulis dan namakan semula yang eksplisit dan bukannya oleh ketaknampakan. Kedua-duanya ialah pengasingan peringkat namespace, bukan sempadan keselamatan kernel. Apabila kerja memerlukannya, gunakan [stesen](/ms-MY/manual-pengguna/konsep/stesen/).
-
-Pada setiap bahagian belakang:
-
-- Larian melihat direktori kerjanya sendiri, worktree perbualan, konfigurasi ejennya (baca sahaja) dan lampiran ruang (baca sahaja). Direktori ejen lain, direktori data pelayan, pangkalan datanya dan rahsianya tidak sekali-kali boleh dicapai.
-- Checkout berdaftar anda, fail rahsia (`~/.ssh`, `~/.aws`, kelayakan awan dan hos kod) dan fail permulaan shell tidak boleh ditulis.
-- Larian tidak boleh menambah atau menggantikan arahan dalam folder tempat pelayan menjalankan program, jadi pemasangan global gagal dengan "Operation not permitted" manakala pemasangan setempat projek dan larian gaya `npx` terus berfungsi. Lihat [Folder arahan pelayan](/ms-MY/manual-pengguna/rujukan/bahagian-belakang-kotak-pasir/#folder-arahan-pelayan).
-- Rangkaian hanya mencapai senarai kebenaran domain (pembekal model, hos git, daftar pakej), dan tidak sekali-kali titik akhir metadata awan.
-- Pada macOS, tiada apa di bawah folder rumah anda berjalan kecuali toolchain yang dipasang, worktree larian itu sendiri dan folder yang anda luluskan, dan program yang dibina oleh larian berjalan dari direktori sementara peribadinya. Kali pertama ejen memerlukan program daripada folder lain, anda akan mendapat kad; keputusan disenaraikan di bawah [**Tetapan → Pelayan → Kotak pasir**](/ms-MY/manual-pengguna/panduan-cara/polisi-kotak-pasir/#semak-dan-tarik-balik-geran-boleh-laksana).
-
-Operasi yang disekat muncul dalam transkrip larian, menamakan apa yang cuba dilakukan dan apa yang disekat. Ia datang daripada kotak pasir, bukan daripada peraturan guardrail.
-
-Terminal yang dihoskan pelayan hanya membuka shell hos untuk [pemilik](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan) pelayan. Semua orang lain mendapat terminal berkotak pasir, dengan had ejen, dalam direktori ruang kerja itu sendiri. Hanya orang yang membuka terminal boleh menaipnya, membacanya atau menutupnya.
-
-## Skrip dalam mod kod
-
-Skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/#cara-skrip-dikurung) tidak bergantung pada kotak pasir ejen sama sekali: setiap satunya berjalan dalam proses tersendiri, `cc_codemode`, yang mengunci dirinya sebelum ia membaca skrip.
-
-| Hos | Apa yang dikenakan oleh pelari ke atas dirinya sendiri |
+| Lalai | Kelas tindakan |
 | --- | --- |
-| Linux | Senarai benar panggilan sistem (seccomp) yang membenarkannya lebih kurang membaca inputnya, menulis outputnya, menguruskan memorinya sendiri, membaca jam sistem dan keluar; tiada hak baharu dan tiada capabilities; tiada core dump; tiada penulisan fail, tiada proses baharu dan paling banyak tiga fail terbuka; 3 GiB ruang alamat; had masa pemproses keras. Landlock ditambah di mana kernel menyediakannya. |
-| macOS | Profil kotak pasir yang menafikan secara lalai, yang juga menolak maklumat proses, semakan kewujudan fail, maklumat sistem dan perkakasan serta panggilan kernel yang berkaitan; tiada core dump, tiada penulisan fail dan had masa pemproses keras. |
-| Windows | AppContainer baharu untuk setiap skrip, dalam satu job yang membenarkan satu proses, 3 GiB memori dan tiada antara muka pengguna, dengan kod dinamik, proses anak dan panggilan win32k dimatikan. **Belum dijalankan pada Windows.** |
+| **Tanya dahulu** | `fileDelete`, `gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `hostExecution`, `controlPlaneWrite`, `runStart` |
+| **Sentiasa bertanya** *(tiada `Allow` dibenarkan)* | `controlPlaneDelete`, `automationChange` |
+| **Benarkan** *(bergantung pada sandbox)* | `fileWriteOutsideWorktree`, `gitCommit`, `networkEgress`, `secretAccess`, `packageInstall`, `processSpawn`, `workspaceMutation`, `enclosureControl` |
 
-Yang tidak dilindungi: skrip masih boleh melakukan apa sahaja yang dibenarkan oleh alat larian, kerana panggilan alatnya ialah panggilan alat sebenar; pada macOS ia masih boleh mengetahui sama ada ID proses wujud; dan kelemahan dalam enjin JavaScript atau kernel dikandung oleh kunci itu, bukan dihapuskan olehnya.
-
-## Pengesahan datang daripada guardrail, bukan kotak pasir
-
-Kotak pasir tiada laluan kelulusan. Apabila anda melihat pengesahan dalam sesuatu ruang — luluskan push ini, luluskan pemadaman ini — ia dibangkitkan oleh enjin guardrail atau polisi perintah _sebelum_ tindakan itu sampai ke masa jalan. Itulah juga sebabnya soalan tanpa pelulus yang bersambung ialah penolakan: keputusan dibuat sebelum apa-apa dijalankan.
-
-## Konsep berkaitan
-
-- [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/): skrip yang memanggil alat, dan pelari yang mengurungnya
-- [Stesen dan persekitaran terasing](/ms-MY/manual-pengguna/konsep/stesen/): langkah di atas kotak pasir — apabila kerja memerlukan mesin pakai buang sepenuhnya dengan sempadan kernel, bukan proses yang dibalut
-- [Guardrail](/ms-MY/manual-pengguna/konsep/guardrail/): lapisan polisi di atas lantai OS dan tempat kelulusan sebenarnya datang
-- [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/): di mana pengasingan berada dalam aliran penghantaran
-- [Modus](/ms-MY/manual-pengguna/konsep/modus/): bagaimana sesuatu modus menyempitkan permukaan alat dan polisi perintah
-- [Rujukan bahagian belakang kotak pasir](/ms-MY/manual-pengguna/rujukan/bahagian-belakang-kotak-pasir/): bahagian belakang dan konfigurasinya
+- **Kekangan argumen:** peraturan boleh memadankan laluan (`repos/**`, `!**/.env`), ref git (`['**', '!main']`), hos (`*.internal`), awalan arahan, alat tepat, atau kiraan pemadaman. Peraturan yang berkekangan mengatasi yang tidak berkekangan dalam skop yang sama.
+- **Kelas satah kawalan:** alat yang mengubah Control Center itu sendiri memerlukan manusia di sebalik larian, hanya orang itu (atau pentadbir) boleh meluluskan, dan `controlPlaneDelete` / `automationChange` tidak sekali-kali boleh ditetapkan kepada **Benarkan**.
+- **Kelulusan berterusan (`Approve for 8 hours`):** tulis peraturan yang berskop, sempit dan tamat tempoh (contohnya `feature/**` dalam satu ruang). Ia melangkau gesaan, tetapi tidak sekali-kali menafikan.
+- **Dail autonomi:** profil bagi setiap pasangan (ruang, ejen) (`Propose only`, `Act with approval`, `Act freely`) yang dilapisi dengan enjin dasar yang sama.
 
 ## Panduan berkaitan
 
-- [Konfigurasikan polisi kotak pasir](/ms-MY/manual-pengguna/panduan-cara/polisi-kotak-pasir/): semak sama ada larian berada dalam kotak pasir dan semak geran boleh laksana
-- [Jalankan diagnosis ejen](/ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen/): apa yang diliputi oleh pemeriksaan diagnostik
+- [Guardrail dan dasar kotak pasir](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/)
+- [Kebenaran, peranan, dan SSO](/ms-MY/manual-pengguna/konsep/kebenaran/)
+
+## Konsep berkaitan
+
+- [Stesen (mesin pakai buang)](/ms-MY/manual-pengguna/konsep/stesen/)
+- [Kotak pasir, SSO, dan rujukan jambatan sembang](/ms-MY/manual-pengguna/rujukan/bahagian-belakang-kotak-pasir/)

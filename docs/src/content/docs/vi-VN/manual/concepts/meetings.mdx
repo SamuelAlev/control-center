@@ -1,80 +1,40 @@
 ---
-title: Cuộc họp và phiên âm
-description: Cách Control Center ghi âm một cuộc gọi, phiên âm và phân tách người nói ngay trên máy chủ, cùng chỗ của bước duy nhất rời khỏi máy chủ lưu trữ.
+title: Cuộc họp và lịch
+description: Cách ghi cuộc họp cục bộ, phiên âm và nhãn người nói hoạt động, dữ liệu rời khỏi máy ở đâu, và cách Google Calendar giữ đồng bộ.
 slug: vi-VN/so-tay/khai-niem/cuoc-hop
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center có thể ghi âm một cuộc gọi và trả lại cho bạn một bản ghi chép gọn gàng (tóm tắt, mục hành động và quyết định), với nhận dạng giọng nói và phân tách người nói chạy trên phần cứng của chính bạn, trong cùng không gian làm việc mà các agent của bạn đang sống.
+Một **cuộc họp** là một cuộc gọi đã được ghi lại và phiên âm, kèm ghi chú, mục hành động và quyết định. Một **sự kiện lịch** là một lịch hẹn được đồng bộ từ Google Calendar. Bạn có thể liên kết chúng với nhau, dù chúng vẫn là các bản ghi riêng biệt trong một không gian làm việc.
 
-## Cuộc họp là gì
+## Những gì chạy cục bộ và những gì chạy trên đám mây
 
-Một **cuộc họp** là một phiên đã được ghi âm và phiên âm. Nó _không_ phải là một [sự kiện trên lịch](/vi-VN/so-tay/khai-niem/lich/): sự kiện là một cam kết đã lên lịch được đồng bộ từ Google, còn cuộc họp là thứ bạn thực sự đã ghi lại. Hai thứ có thể được liên kết, vì bạn có thể bắt đầu ghi từ một sự kiện hoặc liên kết một sự kiện sau đó, nhưng chúng vẫn là hai bản ghi riêng biệt.
+Ghi âm, khử tiếng vọng (desktop), nhận dạng giọng nói, tách người nói (**diarization**) và khớp mẫu giọng nói đều chạy **trên các máy của bạn** — không có gì rời khỏi máy chủ.
 
-Mọi cuộc họp thuộc về một không gian làm việc và không bao giờ xuất hiện trong không gian làm việc khác.
-
-## Công việc diễn ra ở đâu
-
-Máy khách thu âm và truyền âm thanh tới **máy đang chạy `cc_server`**. Máy chủ đó lưu âm thanh, phiên âm và phân tách người nói. Trên một máy để bàn độc lập, máy chủ đó chính là cùng một máy. Khi trỏ tới một máy chủ từ xa thì không phải vậy, nên câu "không gì rời khỏi laptop của tôi" chỉ đúng khi máy chủ chính là laptop của bạn.
-
-:::caution[Bản tóm tắt rời khỏi máy chủ lưu trữ]
-Bản ghi và ghi chú của bạn được gửi tới bất kỳ nhà cung cấp mô hình nào mà agent
-tóm tắt được cấu hình trỏ tới. Với bất kỳ nhà cung cấp đám mây nào, điều đó
-nghĩa là toàn bộ bản ghi đi tới API của nhà cung cấp đó. Nếu bản ghi không được
-phép rời khỏi máy chủ lưu trữ, hãy trỏ agent tóm tắt tới một endpoint cục bộ
-(Ollama, LM Studio hoặc một máy chủ cục bộ khác).
+:::caution[Bước duy nhất rời khỏi máy chủ]
+Việc viết bản tóm tắt chạy như một lượt agent thông thường (pipeline `meeting_summary`), gửi bản ghi phiên âm và ghi chú thô của bạn tới nhà cung cấp mô hình đã cấu hình của agent đó. Dùng nhà cung cấp cục bộ (Ollama, LM Studio, vLLM) nếu bản ghi phải ở ngoại tuyến.
 :::
 
-Mọi thứ trước bản tóm tắt (thu âm, phiên âm, khử vọng, phân tách người nói, khớp dấu giọng) đều chạy trên các máy của bạn: khử vọng trong ứng dụng máy để bàn, phần còn lại trên máy chủ. Không gọi dịch vụ bên ngoài nào.
+- **Ghi hai kênh:** micro của bạn (`You`) và âm thanh hệ thống (`Others`) được ghi riêng qua các API hệ điều hành không cần driver (Core Audio taps trên macOS, WASAPI loopback trên Windows, PipeWire/PulseAudio trên Linux). Trong trình duyệt, chia sẻ một tab hoặc màn hình có bật âm thanh.
+- **Mô hình giọng nói:** được tải xuống ở lần khởi động đầu tiên và nạp khi máy chủ khởi động (khởi động lại sau khi đổi trong **Cài đặt → Máy chủ → Mô hình giọng nói & cuộc họp**): Parakeet TDT 0.6B v3 (mặc định, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) hoặc Whisper base.en (~198 MB).
+- **Hồ sơ giọng nói:** đổi tên một người nói có thể lưu dấu vân giọng nói của họ để tự động nhận diện trong các cuộc họp của không gian làm việc sau này.
+- **Lưu trữ:** âm thanh thô nằm dưới `<dataDir>/meetings/<meetingId>/` và không bị tự động xóa. Agent không có công cụ nào để đọc trực tiếp các cuộc họp; quyết định chỉ đến được với họ khi được thêm vào bộ nhớ.
 
-## Mô hình giọng nói
+## Cách Google Calendar đồng bộ
 
-Phiên âm cần một mô hình giọng nói trên máy chủ. Máy chủ tải mô hình đã chọn trong lần khởi động đầu tiên, mặc định là Parakeet TDT 0.6B v3 (đa ngôn ngữ, khoảng 600 MB), nhưng nó chỉ nạp mô hình khi khởi động, nên **việc ghi âm và đọc chép bắt đầu hoạt động sau lần khởi động lại máy chủ tiếp theo**. Chọn mô hình khác trong **Cài đặt → Máy chủ → Mô hình giọng nói & cuộc họp**; việc thay đổi cũng cần khởi động lại.
+Tài khoản lịch thuộc về một không gian làm việc và một thành viên (nhiều tài khoản Google được gộp vào cùng các chế độ xem). Thông tin xác thực không bao giờ rời khỏi máy chủ.
 
-| Mô hình | Kích thước |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (đa ngôn ngữ)   | ~600 MB |
-| Parakeet TDT 0.6B v2 (tiếng Anh)     | ~480 MB |
-| Whisper large-v3-turbo (đa ngôn ngữ) | ~626 MB |
-| Whisper base.en | ~198 MB |
+- **Đường đăng nhập:** máy chủ dùng client Google riêng của nó và chuyển hướng trực tiếp về máy chủ; **Control Center Connect** trả về một mã 8 ký tự để các máy chủ không có giao diện sau tường lửa không cần URL công khai.
+- **Phạm vi & ghi:** yêu cầu `calendar.events`, `calendar.calendarlist.readonly` và `openid email`. Bạn chỉ có thể di chuyển hoặc đổi kích thước sự kiện mà bạn sở hữu hoặc tổ chức; Google gửi email khách tiêu chuẩn.
+- **Đồng bộ gia tăng:** thăm dò mỗi **2 phút** (và khi được yêu cầu), giữ một cửa sổ trượt ±90 ngày (các tháng cũ hơn hoặc trong tương lai được tải khi cần).
+- **Cảnh báo & liên kết:** hiển thị **Cuộc họp sắp bắt đầu** một lần cho mỗi sự kiện trong khoảng thời gian báo trước của bạn (5–30 phút, ngay cả khi ứng dụng đã đóng). Bắt đầu ghi âm từ một sự kiện sẽ điền sẵn tiêu đề và liên kết cả hai bản ghi (chỉ trên desktop). Agent không có công cụ lịch.
 
-## Cách hoạt động của việc thu âm
+## Hướng dẫn liên quan
 
-Một cuộc họp ghi **hai kênh âm thanh cùng lúc**: micro của bạn, và đầu ra âm thanh của cuộc họp, được thu mà không cần driver (Core Audio tap trên macOS, WASAPI loopback trên Windows, bộ giám sát PipeWire hoặc PulseAudio trên Linux). Vì các kênh tách biệt, bản ghi chép biết ngay từ đầu từ nào là của bạn (**Bạn**) và từ nào là của những người còn lại (**Người khác**).
+- [Cuộc họp và lịch](/vi-VN/so-tay/huong-dan-thuc-hanh/ghi-cuoc-hop/)
+- [Hộp thư đến, thông báo và bảng tin](/vi-VN/so-tay/huong-dan-thuc-hanh/phan-loai-hop-thu/)
 
-Giọng nói của chính bạn cũng rò từ loa trở lại micro. Ứng dụng máy để bàn khử tiếng vọng đó trước khi gửi âm thanh, và từ chối bắt đầu ghi âm nếu bộ khử vọng không tải được; sau đó máy chủ loại bỏ các dòng bản ghi chép lặp lại kênh còn lại.
+## Khái niệm liên quan
 
-Ứng dụng web cũng ghi âm: nó lấy micro của bạn và âm thanh của một tab hoặc màn hình được chia sẻ. Phần chia sẻ **phải** bao gồm âm thanh, điều mà Safari, Firefox và chia sẻ toàn màn hình trên macOS không thể cung cấp.
-
-## Phiên âm và phân tách người nói
-
-Trong khi bạn ghi âm, âm thanh được phiên âm theo các cửa sổ ngắn, nên bản ghi chép trực tiếp chậm lời nói một hai giây. Một cửa sổ không bao giờ vượt ngưỡng im lặng sẽ bị bỏ qua, nên một người nói luôn rất nhỏ sẽ không tạo ra bản ghi chép nào.
-
-Sau khi bạn dừng, **phân tách người nói** tách kênh còn lại thành từng người nói riêng lẻ (`Person 1`, `Person 2`, …) mà bạn có thể đổi tên. Số người nói được suy ra chứ không do bạn đặt, nên một người nói nhỏ hoặc nói chồng lấn có thể bị gộp vào người bên cạnh.
-
-## Hồ sơ giọng nói
-
-Khi bạn đặt tên cho một người nói đã phân tách, bạn sẽ được hỏi có muốn lưu dấu giọng của họ thành một **hồ sơ giọng nói** không, để Control Center nhận ra họ theo tên trong các cuộc họp sau này. Hồ sơ giọng nói thuộc về không gian làm việc; quản lý tại **Cài đặt → Không gian làm việc → Cuộc họp**. Xóa một hồ sơ sẽ giữ nguyên các tên đã áp dụng cho những cuộc họp trước đó.
-
-## Quy trình tóm tắt
-
-Khi bản ghi âm dừng, **`meeting_summary`** [quy trình](/vi-VN/so-tay/khai-niem/quy-trinh/) tích hợp sẵn chạy. Cuộc họp chuyển từ **Đang ghi** sang **Đang xử lý** rồi sang **Hoàn tất** (hoặc **Thất bại**).
-
-Agent tóm tắt nhận tiêu đề, ghi chú thô của bạn và bản ghi chép. **Mẫu ghi chú cuộc họp** của không gian làm việc, được chọn khi bạn ghi âm và quản lý tại **Cài đặt → Không gian làm việc → Cuộc họp**, định hình những gì nó viết. Nó trả về ghi chú đã cải thiện, một bản tóm tắt, các mục hành động (mỗi mục có thể có một người phụ trách) và các quyết định, và các mục này nằm trong các tab riêng. Nếu agent không trả về gì dùng được, bản ghi chép vẫn được giữ lại, nên bạn không bao giờ mất bản ghi.
-
-Các agent không có công cụ nào để đọc cuộc họp hoặc bản ghi chép. Quyết định đến với họ một cách gián tiếp, dưới dạng các sự kiện bộ nhớ.
-
-## Tự động phát hiện
-
-Trên máy để bàn, trang **Cuộc họp** có thể nhận ra một cuộc họp từ lịch của bạn hoặc từ một ứng dụng hội nghị đang chạy và đề nghị ghi lại. Xem [Để ứng dụng đề nghị ghi âm](/vi-VN/so-tay/huong-dan-thuc-hanh/ghi-cuoc-hop/#để-ứng-dụng-đề-nghị-ghi-âm).
-
-## Âm thanh được lưu ở đâu
-
-Âm thanh đã ghi được lưu trên máy chủ tại `<dataDir>/meetings/<meetingId>/`, đó là nơi thanh phát của cuộc họp phát lại. Không có giới hạn lưu giữ; việc thu hồi dung lượng đĩa đó là một công việc thủ công trên máy chủ.
-
-## Xem thêm
-
-- [Ghi và tóm tắt một cuộc họp](/vi-VN/so-tay/huong-dan-thuc-hanh/ghi-cuoc-hop/)
-- [Lịch và lên lịch](/vi-VN/so-tay/khai-niem/lich/): ghi một cuộc họp trực tiếp từ một sự kiện trên lịch
-- [Quy trình và tự động hóa](/vi-VN/so-tay/khai-niem/quy-trinh/): bộ máy đằng sau `meeting_summary`
-- [Phiếu và ủy thác](/vi-VN/so-tay/khai-niem/phieu/): biến các mục hành động của cuộc họp thành phiếu
+- [Không gian làm việc và cộng tác nhiều người](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/)
+- [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/)

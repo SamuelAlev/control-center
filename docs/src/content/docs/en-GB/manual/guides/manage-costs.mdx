@@ -1,67 +1,64 @@
 ---
-title: Manage costs
-description: See what your agents are spending, cap an autonomous run and cut token use.
+title: Costs, observability, and diagnostics
+description: Track and cap agent spending, inspect live runs and script logs, and troubleshoot agents that fail to start.
 slug: en-GB/manual/guides/manage-costs
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Every agent run records its tokens and an estimated cost. Prices come from the models.dev catalogue; a model the catalogue cannot price, such as a local model, records **$0** while its token counts are still recorded.
+Open **Observability** from the sidebar footer to inspect usage, costs, live agents, quality evals, and code mode executions (reads the newest 2,000 runs on the server). Prices come from models.dev (unpriced/local models record **$0**).
 
-## See what you are spending
+The **usage chip** in the title bar also shows live plan quota windows and prepaid balances across connected accounts.
 
-### Observability
+## Observability tabs
 
-Open **Observability** from the sidebar footer. The **Usage** tab shows token totals and activity over time. The **Insights** tab is the main cost view:
-
-- Activity and cost charts, and cost split between the main agent, its subagents and its advisor
-- The agents with the highest cost (the top ten, with a toggle for all). Select one to filter the rest of the tab to that agent
-
-The other tabs, and which runs the hub reads, are in [Read Observability](/en-GB/manual/guides/observability/).
-
-### Provider plan usage
-
-The usage chip in the title bar shows how much of each connected provider plan you have used, or the balance left on a prepaid account. Open it for each account's usage windows and when they reset. A provider's page under **Settings → Server → Model providers** and the tray panel show the same.
-
-### A single agent's runs
-
-**Settings → Workspace → Agents** → select an agent → **Logs** lists its runs. This tab shows no cost; use the agent table on the **Insights** tab for that.
-
-## Cap an autonomous run
-
-These runs have a spend cap. A run you start by sending a message does not.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Run | Cap |
+| Tab | What it shows |
 | --- | --- |
-| A goal's segment | 5 dollars, or what is left of the goal's budget if that is less |
-| A goal | 50 dollars unless you pass `--budget <dollars>` |
-| A goal's review | 2 dollars, or what is left, charged to the goal |
-| A run a schedule or watch starts | 5 dollars; the schedule stops at its own cost cap (50 dollars unless you pass `--budget`, or the workspace's default) |
-| The review after a goal, or `/refine` | 1 dollar |
+| **Usage** | Total tokens, active streaks, 1-year activity calendar (Daily / Weekly / Cumulative), 7/30-day trends, and model split |
+| **Insights** | Cost charts filtered by range/agent/model/status/role, **Cost by role** (main / subagent / advisor), **Token model (5 axes)**, top agents, run list, and local-only frustration signal counts |
+| **Live** | Running agents with live transcript + **Kill agent**, fleet **Workers** & **Jobs**, and local-only usage **Configured limits** / goals (advisory only — they don't stop runs) |
+| **Quality** | Skill evaluation campaigns, recent-run benchmark (success rate, **Cost / task**, trials, copyable Markdown report), and eval suites |
+| **Code executions** | Top-right button listing every [code mode](/en-GB/manual/concepts/code-mode/) script, filterable by outcome, run, or agent |
 
-- A capped run stops when its priced spend reaches the cap.
-- A goal that hits its budget stops at **Budget exhausted** and resumes only with a higher budget, which only the person who started it can give.
-- A pipeline run held at its orchestration's cap waits until its requester presses **Raise cap** on the pipeline run's page.
+## Cap autonomous spend and cut token use
 
-## Cut token use
+Interactive chat turns have no hard cap. Autonomous runs enforce these limits:
 
-- **Compact a long conversation.** Type `/compact` to fold older history into a summary. See [Conversation history](/en-GB/manual/concepts/conversation-history/).
-- **Choose the effort level.** An agent's **Reasoning effort** (**Settings → Workspace → Agents**) offers the levels its model publishes.
-- **Choose the model per agent.** A triage agent can run on a cheap model while an architecture agent runs on an expensive one.
-- **Look for runs with outsized token counts.** Open the transcript of anything unusual in the **Insights** run list. Common causes are a long system prompt or persona, a conversation that should have been compacted, and a task that should have been several.
+| Run type | Default cap |
+| --- | --- |
+| Goal (`--budget <dollars>`) | $50 total ($5/segment, $2/review charged to goal) |
+| Schedule / watch run | $5/run; $50 schedule cap (or `--budget` / workspace default) |
+| Post-goal review or `/refine` | $1 |
+
+When a capped run hits its ceiling, it stops (**Budget exhausted** for goals; **Raise cap** on pipeline runs held at an orchestration cap).
+
+**To reduce token use:** run `/compact` on long chats, lower **Reasoning effort** per agent, use cheaper models for triage/synthesizer agents, and inspect outlier transcripts in **Insights**.
+
+## Diagnose an agent
+
+Work top down when an agent doesn't respond or fails:
+
+1. **Run logs:** open **Settings → Workspace → Agents → `<agent>` → Logs → View** for the raw event stream (**Stop** / **Kill running** controls live runs).
+   - *No runs:* message didn't `@`-mention the agent correctly; check step 2.
+   - *Immediate error:* launch failure, missing credential, or *"This server has no sandbox, so only its owner can run agents here"* (see [Guardrails and sandbox policies](/en-GB/manual/guides/configure-guardrails/)).
+   - *Stuck running:* stop it and check **Advanced → Silence timeout (minutes)**.
+2. **Backend probe:** **Settings → Server → Model providers → Detected runners**. Click **Refresh** to re-probe the server host's `PATH`. (GUI-launched apps may miss shell-only `PATH` entries.)
+3. **Server health:** **Settings → Server → Connection & status**, or `curl http://localhost:9030/healthz`.
+4. **Host diagnostics:** **Settings → Server → Maintenance → Diagnostics & privacy** shows sandbox backends, embedding model status, and **Log level**.
+
+### Common fixes
+
+- **Cannot push or open a PR:** `Control Center policy: …` means a guardrail denied it or an approval expired (**Settings → Workspace → Agent permissions**). Credential errors mean GitHub isn't connected or the GitHub App isn't installed on that repo.
+- **Server won't boot:** missing native library or code mode runner (no degraded fallback). Reinstall, or run `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Code mode unavailable (`repl` missing):** check **Settings → Workspace → Code mode** or the `code_mode=…` startup log line.
+- **Action silently denied:** unanswered approvals auto-deny on timeout.
 
 ## Related guides
 
-- [Read Observability](/en-GB/manual/guides/observability/)
-- [Create and configure an agent](/en-GB/manual/guides/create-agent/)
-- [Manage adapters and models](/en-GB/manual/guides/adapters/)
-- [Diagnose an agent](/en-GB/manual/guides/agent-diagnostics/)
-- [Agent configuration reference](/en-GB/manual/reference/agent-configuration/)
+- [Model providers and adapters](/en-GB/manual/guides/adapters/)
+- [Long-running goals](/en-GB/manual/guides/pursue-a-goal/)
+- [Guardrails and sandbox policies](/en-GB/manual/guides/configure-guardrails/)
 
 ## Related concepts
 
-- [Agent dispatch lifecycle](/en-GB/manual/concepts/dispatch-lifecycle/)
+- [Tool context and code mode](/en-GB/manual/concepts/code-mode/)
+- [Evals and quality](/en-GB/manual/concepts/evals-and-quality/)

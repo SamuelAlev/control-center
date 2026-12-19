@@ -8,6 +8,7 @@ import 'package:control_center/features/calendar/presentation/providers/calendar
 import 'package:control_center/features/calendar/presentation/utils/calendar_event_layout.dart';
 import 'package:control_center/features/calendar/presentation/utils/calendar_format.dart'
     show dayKey;
+import 'package:control_center/features/calendar/presentation/widgets/calendar_all_day_band.dart';
 import 'package:control_center/features/calendar/presentation/widgets/calendar_all_day_gutter.dart';
 import 'package:control_center/features/calendar/presentation/widgets/calendar_event_tile.dart';
 import 'package:control_center/features/calendar/presentation/widgets/calendar_overflow_overlay.dart';
@@ -255,6 +256,11 @@ class _CalendarKalenderHostState extends State<CalendarKalenderHost> {
   /// rarely worth folding).
   bool _allDayCollapsed = false;
 
+  /// How far the timed body is scrolled from the start of the day, as far as
+  /// the band cares ([CalendarAllDayBand.trackedOffset]). Starts past it, so
+  /// the frame before [_positionOnNow] lays the body out at its resting size.
+  final _bodyOffset = ValueNotifier(CalendarAllDayBand.trackedExtent);
+
   /// The page kalender is showing, once it has told us (see [_effectiveRange]).
   /// Null until the first `onPageChanged`, and reset whenever the view is
   /// re-framed, so the derived fallback takes over rather than a stale week
@@ -289,6 +295,7 @@ class _CalendarKalenderHostState extends State<CalendarKalenderHost> {
   void dispose() {
     _calendarController.dispose();
     _eventsController.dispose();
+    _bodyOffset.dispose();
     super.dispose();
   }
 
@@ -602,7 +609,7 @@ class _CalendarKalenderHostState extends State<CalendarKalenderHost> {
   ///
   /// The strip at its resting size: one row when the range has any all-day
   /// events, none when it has nothing to show (week view drops the strip). Everything
-  /// past that hangs over the grid instead of pushing it (see [CalendarFloatingBand]),
+  /// past that hangs over the grid instead of pushing it (see [CalendarAllDayBand]),
   /// so how busy a week's strip is never moves the grid — only whether it has one.
   /// Day view always reserves its floor, which its gutter's day label needs anyway.
   double _reservedHeaderHeight(int rows) => _headerHeight(
@@ -666,6 +673,8 @@ class _CalendarKalenderHostState extends State<CalendarKalenderHost> {
       scrollController.jumpTo(
         target.clamp(position.minScrollExtent, position.maxScrollExtent),
       );
+      // A jump that lands where the body already was notifies nobody.
+      _bodyOffset.value = CalendarAllDayBand.trackedOffset(position.pixels);
     }
     if (!_bodyPositioned) {
       setState(() => _bodyPositioned = true);
@@ -751,22 +760,34 @@ class _CalendarKalenderHostState extends State<CalendarKalenderHost> {
             ),
             body: Opacity(
               opacity: _bodyPositioned ? 1 : 0,
-              child: k.MultiDayBody(
-                // Overlapping events lay out side by side in equal-width
-                // columns (so two conflicting tiles never paint their titles in
-                // the same band and turn unreadable) and every tile gets a
-                // minimum height so short events stay legible. See
-                // [CalendarEventLayoutStrategy].
-                configuration: const k.MultiDayBodyConfiguration(
-                  eventLayoutStrategy: CalendarEventLayoutStrategy(),
-                  minimumTileHeight: _minimumTileHeight,
-                ),
-                tileComponents: _tileParts(dense: false),
-                // Quarter hours: a drawn or moved event lands on times people
-                // book, not on the now line or a ten-minute grid.
-                snapping: const k.KalenderSnapping(
-                  snapIntervalMinutes: 15,
-                  snapToTimeIndicator: false,
+              child: NotificationListener<ScrollNotification>(
+                // The day pages scroll sideways inside the body; only its own
+                // vertical position moves the grid under the band.
+                onNotification: (scroll) {
+                  if (scroll.metrics.axis == Axis.vertical) {
+                    _bodyOffset.value = CalendarAllDayBand.trackedOffset(
+                      scroll.metrics.pixels,
+                    );
+                  }
+                  return false;
+                },
+                child: k.MultiDayBody(
+                  // Overlapping events lay out side by side in equal-width
+                  // columns (so two conflicting tiles never paint their titles in
+                  // the same band and turn unreadable) and every tile gets a
+                  // minimum height so short events stay legible. See
+                  // [CalendarEventLayoutStrategy].
+                  configuration: const k.MultiDayBodyConfiguration(
+                    eventLayoutStrategy: CalendarEventLayoutStrategy(),
+                    minimumTileHeight: _minimumTileHeight,
+                  ),
+                  tileComponents: _tileParts(dense: false),
+                  // Quarter hours: a drawn or moved event lands on times people
+                  // book, not on the now line or a ten-minute grid.
+                  snapping: const k.KalenderSnapping(
+                    snapIntervalMinutes: 15,
+                    snapToTimeIndicator: false,
+                  ),
                 ),
               ),
             ),
@@ -795,10 +816,10 @@ class _CalendarKalenderHostState extends State<CalendarKalenderHost> {
   }
 
   /// The week/day header: a band that grows with the all-day strip it actually has, hanging
-  /// over the timed grid rather than pushing it down.
-  /// It reserves [_reservedHeaderHeight] — one strip row, or none for a week without
-  /// all-day events — from the layout and paints the rest over the grid, so the hour the
-  /// grid opens on never depends on how busy the week's all-day strip is.
+  /// over the timed grid rather than pushing it down (see [CalendarAllDayBand]).
+  /// It rests at [_reservedHeaderHeight] — one strip row, or none for a week without
+  /// all-day events — so the hour the grid opens on never depends on how busy the week's
+  /// all-day strip is.
   /// The height is derived (see [_allDayRows]), never measured, so it is settled on the frame
   /// the events arrive — no reflow behind the user.
   Widget _allDayHeader(
@@ -807,45 +828,13 @@ class _CalendarKalenderHostState extends State<CalendarKalenderHost> {
     required int rows,
     required bool collapsed,
   }) {
-    final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final reserved = _reservedHeaderHeight(rows);
-    final target = _headerHeight(laneHeight);
-    final header = _calendarHeader(
-      t,
+    return CalendarAllDayBand(
+      height: _headerHeight(laneHeight),
+      restingHeight: _reservedHeaderHeight(rows),
+      bodyOffset: _bodyOffset,
       // A collapsed strip shows no tiles at all: every day's events move into
       // the summary row, which is the same "+N more" portal the overflow uses.
-      maxRows: collapsed ? 0 : _allDayLaneRows,
-    );
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: target, end: target),
-      duration: reducedMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 180),
-      curve: Curves.easeOutCubic,
-      // The reservation rides the animation while the band is still shorter
-      // than it — a strip appearing in a week that had none slides the grid
-      // down with it instead of opening a blank gap under the band first.
-      builder: (context, height, child) => CalendarFloatingBand(
-        reservedHeight: math.min(height, reserved),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            // Opaque, because the grid runs underneath it: a translucent band
-            // would put hour lines through the event titles.
-            color: t.bgPrimary,
-            border: Border(bottom: BorderSide(color: t.borderSecondary)),
-            // Lifted only while it is actually hanging over the grid. At its
-            // resting height the band sits flush in the layout and a shadow
-            // would be a shadow on nothing.
-            boxShadow: height > reserved + 0.5 ? CcElevation.raised : null,
-          ),
-          child: CalendarClippedBand(
-            height: height,
-            alignment: Alignment.topCenter,
-            child: child!,
-          ),
-        ),
-      ),
-      child: header,
+      child: _calendarHeader(t, maxRows: collapsed ? 0 : _allDayLaneRows),
     );
   }
 

@@ -1,8 +1,8 @@
 ---
 title: Ordlista
-description: Definitioner av centrala begrepp som används i Control Center.
+description: Enkla förklaringar av centrala termer som används i Control Center.
 slug: sv-SE/handbok/referens/ordlista
-sourceHash: bd3739564c317365787770080b714b956a0a66b9
+sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,78 +12,78 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Arbetsyta", "Den översta tenanten: dess agenter, repositorier, ytor, dokument, ärenden, minne och pipelines lever i sin egen databas, så ingenting i en arbetsyta syns från en annan. Varje adress i appen börjar med /workspaces/<id>."],
-["Serverägare", "Personen som installerade servern. Endast denne skapar arbetsytor och kör något på serverns egen maskin utanför en sandlåda; en arbetsytadministratör är inte serverägaren."],
-["Arbetsroll", "Vad en medlem får göra i en arbetsyta: ägare, administratör, medlem, läsare eller gäst. Medlemskap, inte en parkopplad enhet, är det som ger åtkomst."],
-["Repositoriebehörighet", "En medlems åtkomst till ett repositorium i en arbetsyta: ingen, läs, granska eller skriv. Ägare och administratörer har skrivrätt; andra medlemmar börjar utan någon, så medlemskap öppnar aldrig kod som kodvärden inte visar för dem."],
-["Användarnamn", "Namnet du väljer för dig själv på servern, används för @-omnämnanden. Det är inte din inloggning på GitHub eller någon annan leverantör."],
-["Anslutna konton", "Dina egna inloggningar hos GitHub, GitLab, Bitbucket, Linear, Google Kalender och Slack, under Inställningar → Du → Profil. De tillhör dig, inte en arbetsyta."],
-["Kodvärd", "En kodvärd – GitHub, GitLab eller Bitbucket Cloud. Varje repos kodvärd läses från dess origin-remote, och en arbetsyta kan hålla repositorier hos alla tre."],
-["Repositorium", "En Git-arbetskopia registrerad i en arbetsyta. Dess origin-remote måste peka på en stödd kodvärd; om samma arbetskopia registreras i en andra arbetsyta skapas ett andra, oberoende repositorium."],
-["Isolerad arbetskopia", "Kopian av ett repositorium som en yta arbetar i, på sin egen gren. Agenter och du redigerar kopian; källkatalogen ändras aldrig."],
-["Kodgraf", "Indexet över ett repositorys symboler och hur de hänger ihop, används för kodsökning, konsekvensfrågor och för att gruppera en pull requests filer vid granskning."],
-["Commit-identitet", "Vem commits som görs via Control Center anges som. Arbete du startar committas som du, signerat om du har satt upp en signeringsnyckel; arbete som ingen bett om, till exempel ett schema, committas som Control Center-boten."],
-["Commit-signeringsnyckel", "Din egen SSH-signeringsnyckel, skapad och förvarad av servern under Inställningar → Du → Commits. Den signerar bara dina commits; du lägger till dess publika del på ditt konto hos kodvärden."],
-["Yta", "Där personer och agenter arbetar tillsammans kring ett ämne, med de isolerade arbetskopior som dess konversationer delar."],
-["Sidofältsmapp", "En arbetsytemapp som grupperar ytor i sidofältet. Den är privat tills den delas, och rollen den ger (läsare, redigerare, ägare) gäller för de ytor som ligger i den."],
-["Konversation", "En meddelandeström i en yta, med egen historik och eget läge. En yta kan ha flera, och ingen av dem är huvudkonversationen."],
-["Tråd", "En konversation förankrad i ett meddelande i en annan konversation i samma yta, med en ny agentkontext. Trådar kan inte nästlas."],
-["Läge", "Hur agenten i en konversation arbetar: Agent, Plan eller Orchestrate, satt per konversation. Granskningsagenter körs i ett skrivskyddat granskningsläge."],
-["Dokument", "En Markdown-sida i arbetsytans dokument, med underssidor, historik och redigering i realtid. Den är privat för sin skapare tills den delas, och agenter ser bara de dokument som delats med dem."],
-["Canvas", "En whiteboard för ritning, former, pilar och text, som delas som vilket dokument som helst."],
-["Följ, styr och ta över", "Följ visar en annan persons vy tills du navigerar bort. Styr omdirigerar en körande agent från konversationen. Ta över pausar agenten vid en turgräns så att du kan redigera dess arbetskopia, och sedan lämnar du tillbaka den."],
-["Agent", "En AI-arbetare i en arbetsyta, med ett namn, instruktioner, skills, en adapter och en modell."],
-["Adapter", "Köraren som utför en agents turer: Control Center (inbyggd), som anropar modellleverantörer direkt, eller Claude Code. Leverantörer som Anthropic, OpenAI eller Cursor ansluts till den inbyggda adaptern."],
-["Kontopool", "Två eller fler konton för en leverantör eller för Claude Code som körningar roterar mellan: fästa, turordning eller ett i taget. Ett konto som är slut på kvot hoppas över tills den återställs."],
-["Skill", "En återanvändbar samling instruktioner som en agent laddar vid behov. En skill som installerats från GitHub är fäst vid en commit, och varje installation passerar en skanning först."],
-["Team", "En stående grupp agenter med en ledare. Ett ärende tilldelat ett team går till dess ledare."],
-["Körning", "En exekvering av en agent, från prompten till dess slut, med egen logg, kostnad och transkript."],
-["Väckning", "En varaktig begäran om att starta eller fortsätta en agents körning, med ett skäl och den person den agerar för. Varje körning som servern startar utan att någon skriver något börjar som en väckning, och väckningar överlever en omstart."],
-["Schema", "En regel som väcker en agent vid en tidpunkt, med ett intervall, med en cron eller i agentens egen takt, med ett slut, ett körningstak och ett kostnadstak. Skapas med /loop, /schedule eller Inställningar → Arbetsyta → Scheman."],
-["Bevakning", "En regel som väcker en agent när något händer: en pull requests kontroller blir klara, den får en granskning eller mergas, en miljöuppgift avslutas, ett ärende avgörs eller en pipelinekörning slutar."],
-["Mål", "Arbete som en agent fortsätter med, körning efter körning, tills kontroller och en skrivskyddad granskning bekräftar att det är klart eller en person stänger det. Startas med /goal."],
-["Fråga", "En agents fråga till en jämlik agent, sparad innan den levereras och listad under Frågor i ytan. Den frågande agenten väcks en gång med svaret, eller med varför det inte finns något svar."],
-["Förbättringsförslag", "En ändring av minne, en policy, en agentanteckning eller en skill som en granskning föreslår efter ett verifierat mål eller med /refine. Ingenting ändras förrän en person godkänner den."],
-["Minne", "Det en arbetsyta har lärt sig: fakta med deras källor, och policyer som agenter följer. Agenter söker i det; du granskar det under Inställningar → Arbetsyta → Minne."],
-["Plan Studio", "Redigeraren för en plan: dess steg som en graf, med uppskattningar av kostnad, tid och risk, redigerad och godkänd innan något körs."],
-["Orkestrering", "En stor begäran som en agent delar upp i en plan av ärenden och roller. När en person godkänt planen körs den som en pipeline."],
-["Pipeline", "Ett arbetsflöde av steg (agentkörningar, skript, villkor) som definieras en gång och startas för hand, av en utlösare eller enligt schema. Varje start är en körning."],
-["Åtgärdsklass", "Vilken sorts effekt ett verktygsanrop har, till exempel att radera en fil, pusha, öppna en pull request eller köra på värden. Skyddsräcken avgör per klass om den tillåts, frågar först eller nekas."],
-["Ständigt godkännande", "Det som Godkänn i 8 timmar på ett godkännandekort lämnar kvar: samma smala åtgärd (en gren, mapp, värd, kommando eller ett verktyg) tillåts utan att fråga tills det går ut. Du återkallar det under Inställningar → Arbetsyta → Agentbehörigheter."],
-["Autonomireglage", "En inställning per yta och per agent: Föreslå endast, Agera med godkännande eller Agera fritt. Den justerar skyddsräckena för den agenten i den ytan."],
-["Sandlåda", "Den operativsystemnivå-inneslutning som omger en agents kommandon: Seatbelt på macOS, bubblewrap på Linux och WSL2. Där servern saknar en startar endast serverägarens körningar."],
-["Agentkörningens gateway", "Serverändpunkten som en agents GitHub-pushar och dess hämtningar av egna repositorier går igenom. Den kontrollerar varje push mot dina skyddsräcken och skickar den med en token som agenten aldrig har."],
-["Station", "En engångsmaskin som en agent styr live och som du kan titta på eller ta över: en webbläsare, ett Linux-skrivbord, en Android-emulator, en iOS Simulator eller en inneslutén terminal."],
-["Avskild miljö", "Gränsen för en VM-baserad station: egen kärna, en engångsdisk och ett nätverk som nekar som standard. Mobila stationer är engångs men använder värdens nätverk."],
-["Miljö", "En arbetsytas definition av en stack som en yta kan starta för sin arbetskopia (tjänster, processer, uppgifter och verktyg), på värden eller i en station. Definieras under Inställningar → Arbetsyta → Miljöer."],
-["Kodläge", "repl-verktyget, som kör ett JavaScript-skript som anropar körningens övriga verktyg och returnerar bara det agenten behöver. Varje körning har det när servern kan köra skript; Inställningar → Arbetsyta → Kodläge anger gränserna."],
-["Direkt verktyg", "Ett verktyg som en körning anropar med namn, med sitt schema i varje förfrågan: fil- och skalverktygen, ask_user, task, todo_write, search_memory, send_message och lägets egna verb."],
-["Skriptverktyg", "Ett verktyg utanför den direkta uppsättningen som en körning bara når från ett skript, så att dess beskrivning aldrig når modellen. När servern inte kan köra körningens skript laddas det i stället vid första användning."],
-["Anrop i skript", "Ett verktygsanrop som ett skript gör. Det passerar samma lägesfilter, skyddsräcken och godkännanden som ett direkt anrop."],
-["Kodlägeskörare", "cc_codemode, programmet som följer med servern och kör ett skript efter att ha låst sig självt med operativsystemets kontroller. Servern startar inte utan den."],
-["Kodkörning", "Posten för ett skript: dess källkod, utdata, gränser och varje verktygsanrop det gjorde, listad under Observability → Kodkörningar."],
-["Inkorg", "Arbetsytans startsida: pull requests sorterade efter var de står i granskningen, plus allt annat som väntar på dig."],
-["Granskningsyta", "Den enda ytan bakom en pull requests AI-granskning, utcheckad på pull requestens huvud. Varje granskare lägger sina fynd där."],
-["Fynd", "Ett problem som en AI-granskare lägger fram (sparat som en granskningsnod), med en sort, en allvarlighetsgrad, en fil och rad, en konfidens och eventuellt en rättning. Utfallet beräknas från fynden, inte från prosa."],
-["Allvarlighetsgrad", "Hur mycket ett fynd betyder: Critical, Major, Minor, Trivial eller Info. Verktygen tar den som en prioritet från P0 (Critical) till P3 (Trivial och Info)."],
-["Bekräftat av konsensus", "Ett fynd som en annan granskare har bekräftat. En agent kan inte bekräfta sitt eget."],
-["Granskningsnivå", "Hur grundligt en granskning körs: light (en granskare), balanced (standard) eller thorough (alla granskare, inget nedgraderat). Den tar aldrig bort ett fynd."],
-["Granskningsaxel", "En poängsättningslinje i en granskning: korrekthet, säkerhet, testlucka, prestanda, visuellt eller API-kontrakt. En misslyckad spärrad axel kan bara göra utfallet strängare."],
-["Utfall", "Granskningens resultat: Ship, Hold eller Block. Ett kritiskt fynd med 70 % konfidens eller mer blockerar; alla andra kritiska eller större fynd håller tillbaka."],
-["Ärende", "En arbetsenhet, lokal eller synkad med Linear, GitHub Issues, Jira Cloud eller ClickUp, med hierarki, länkar och en tilldelad som kan vara en person, en agent eller ett team."],
-["Projekt", "En lokal grupp ärenden med egen översikt och framsteg. Det synkas inte med någon ärendeleverantör."],
-["Möte", "En inspelning som transkriberas på din dator, med talare särskilda från varandra och en sammanfattning av anteckningar, åtgärdspunkter och beslut."],
-["Röstprofil", "En sparad röst som känner igen en talare i inspelningar i en arbetsyta."],
-["Kalenderhändelse", "En post synkad från en ansluten Google Kalender. Ett möte är en inspelning; en händelse är den avtal det kan tillhöra."],
-["cc_server", "Den huvudlösa servern som äger datan och kör agenter, pipelines och allt annat. Skrivbords-, webb- och telefonappen visar bara det den serverar."],
-["Skrivbordsapp", "Appen för macOS, Windows och Linux. Den kör sin egen server eller ansluter till en annan."],
-["Telefonapp", "Telefonklienten, parkopplad med din server via en QR-kod. Den når servern direkt eller via ett end-to-end-förseglat relä, och kan göra mindre än skrivbordsappen."],
-["Relä", "Mäklaren som bär en parkopplad enhets trafik när den inte når servern direkt. Den vidarebefordrar bara förseglade ramar och kan inte läsa dem."],
-["Arbetarnod", "cc_worker, en maskin som tar jobb från en server och kör dem. Den har inga data egna."],
-["Control Center Connect", "En valfri tjänst som kör leverantörsinloggningar (GitHub, Google, Linear, Slack) för servrar som inte registrerar egna appar: hostad av Control Center, egenhostad eller avstängd. Den ser aldrig innehållet i repositorier."],
-["Inloggningsspår", "En leverantörs inloggning i webbläsaren: github, google, linear, linear_app eller slack. Det körs på din egen app eller på Connect, beroende på vad som valts, och faller aldrig tillbaka på det andra."],
-["Installations-id", "En servers identitet mot en Connect, som godkänner servrar efter den. Att byta serverns installationsnyckel ändrar det och loggar ut alla från Connect."],
-["Utvärderingssvit", "En arbetsytas test av agentbeteende: en prompt, en målagent och läge, och bedömare. Fem startexempel medföljer varje arbetsyta; Observability → Kvalitet listar dem."],
+["Arbetsyta", "Ett isolerat projektområde med egen databas för agenter, arkiv, ytor, dokument, ärenden, minne och pipelines. Adresser i appen börjar med /workspaces/<id>."],
+["Serverägare", "Personen som först installerade servern. Endast denne skapar arbetsytor och godkänner eller kör värdexekvering utanför en sandlåda (till skillnad från en arbetsytadministratör)."],
+["Arbetsroll", "En medlems behörighetsnivå i en arbetsyta: ägare, administratör, medlem, läsare eller gäst."],
+["Repositoriebehörighet", "Åtkomst per repositorium inom en arbetsyta: ingen, läsning, granskning eller skrivning. Kod kräver fortfarande läsåtkomst via användarens egen inloggning hos kodvärden."],
+["Användarnamn", "Ditt serverhandtag som används för @-omnämnanden (skilt från din inloggning hos GitHub eller annan leverantör)."],
+["Anslutna konton", "Dina personliga inloggningar hos GitHub, GitLab, Bitbucket, Linear, Google Kalender och Slack under Inställningar → Du → Profil."],
+["Kodvärd", "En kodvärd: GitHub, GitLab eller Bitbucket Cloud. Identifieras per repositorium från dess origin-remote."],
+["Repositorium", "En Git-arbetskopia registrerad i en arbetsyta. Om samma mapp registreras i två arbetsytor skapas två oberoende kopior."],
+["Isolerad arbetskopia", "Den separata kopian och grenen av ett repositorium som ägs av en yta. Din lokala checkout ändras aldrig."],
+["Kodgraf", "Ett index över symboler och anropskanter som används för kodsökning, konsekvensfrågor och för att gruppera granskningskohorter i pull requests."],
+["Commit-identitet", "Arbete du startar committas under ditt namn (signerat om det är konfigurerat); automatiserade körningar utan person görs under Control Center-botens namn."],
+["Commit-signeringsnyckel", "En SSH-signeringsnyckel som genereras och förvaras på servern under Inställningar → Du → Commits för att signera dina commits på GitHub eller GitLab."],
+["Yta", "Ett rum där personer och agenter samarbetar kring ett ämne och delar isolerade arbetskopior mellan sina konversationer."],
+["Sidofältsmapp", "En arbetsytemapp som grupperar ytor i sidofältet. Privat tills den delas; mappens roller gäller för de ytor som ligger i den."],
+["Konversation", "En enskild meddelandeström i en yta, med egen historik och eget läge."],
+["Tråd", "En icke-nästlad konversation förankrad i ett meddelande i en annan konversation, med en ny agentkontext."],
+["Läge", "Beteende per konversation: Agent (skrivbar), Plan (skrivskyddad), Orkestrera (skrivskyddad) eller systemsatt Granskning (skrivskyddad)."],
+["Dokument", "En Markdown-sida med undersidor, historik och redigering i realtid. Privat tills den delas med personer, agenter eller arbetsytan."],
+["Canvas", "Ett whiteboarddokument för former, pilar, ritningar, medieinbäddningar och text, som delas som vilket dokument som helst."],
+["Följ, styr och ta över", "Följ speglar en lagkamrats skärm. Styr köar vägledning för en körande agent. Ta över pausar körningar så att du kan redigera arbetskopian säkert."],
+["Agent", "En AI-arbetare inom en arbetsyta med namn, instruktioner, skills, adapter och modell."],
+["Adapter", "Körmiljön som kör en agent: Control Center (inbyggd) eller Claude Code."],
+["Kontopool", "Flera inloggningar för en leverantör eller för Claude Code som roteras som fästa, i turordning eller ett i taget."],
+["Skill", "Ett återanvändbart instruktionspaket som skannas och fästs vid en commit när det installeras från GitHub (eller läses in från ett repositorys mapp för skills)."],
+["Team", "En namngiven grupp agenter med en ledare. Ärenden som tilldelas teamet väcker dess ledare."],
+["Körning", "En exekvering av en agent från prompt till slut, med eget transkript, egen logg och egen kostnad."],
+["Väckning", "En varaktig databasbegäran om att starta eller fortsätta en agents körning vid en tidpunkt eller händelse; överlever serveromstarter."],
+["Schema", "En regel som väcker en agent med ett intervall, cron, tidpunkt eller självstyrd fördröjning, med tak för körningar och kostnad."],
+["Bevakning", "En regel som väcker en agent när en PR-kontroll, granskning eller merge, en miljöuppgift, ett ärende eller en pipelinekörning uppdateras."],
+["Mål", "Arbete som en agent driver över avgränsade körningar tills kontroller och granskning bekräftar att det är klart eller en person stänger det."],
+["Fråga", "En spårad fråga till en kollegaagent under Allmänt → Frågor; väcker den frågande agenten en gång med resultatet."],
+["Förbättringsförslag", "Ett förslag på ändring av minne, en policy, en agentanteckning eller en skill, framtaget efter ett verifierat mål eller med /refine. Kräver godkännande av en person."],
+["Minne", "Kunskap med arbetsytans räckvidd: sökbara fakta, aktiva policyer som alltid injiceras och agenters privata arbetsanteckningar."],
+["Plan Studio", "Den visuella grafredigeraren för att granska, uppskatta, jämföra, redigera och godkänna planer och playbooks."],
+["Orkestrering", "Ett stort mål uppdelat i roller, delärenden och ett syntessteg. Ett godkännande omvandlar det deterministiskt till en pipeline."],
+["Pipeline", "Ett återanvändbart DAG-arbetsflöde av agentkörningar, skript, routrar och godkännanden som startas manuellt eller automatiskt."],
+["Åtgärdsklass", "En av 18 slutna effektkategorier (till exempel gitPush eller fileDelete) som skyddsregler tillåter, frågar först om eller nekar."],
+["Ständigt godkännande", "En tillfällig, smal yteregel som skapas när man klickar på Godkänn i 8 timmar på ett godkännandekort. Åsidosätter aldrig Neka."],
+["Autonomireglage", "En inställning per (yta, agent): Standard, Bara föreslå, Agera med godkännande eller Agera fritt."],
+["Sandlåda", "OS-inneslutning runt agentkommandon (Seatbelt på macOS, bubblewrap på Linux/WSL2). Utan en startar endast serverägarens körningar."],
+["Agentkörningens gateway", "Serverns slutpunkt som förmedlar agenters Git-hämtningar och GitHub-pushar och kontrollerar skyddsregler med serverhållna token."],
+["Station", "En engångsmaskin som en agent styr live (webbläsare, Linux-skrivbord, Android, iOS Simulator eller terminal-VM)."],
+["Avskild miljö", "Gränsen för en VM-baserad station: egen kärna, en engångsdisk och ett nätverk som nekar som standard."],
+["Miljö", "En arbetsytedefinition av en stack per yta som körs (compose, CLI, process, uppgift eller skrivbordsapp), på värden eller i en station."],
+["Kodläge", "Verktyget repl som kör ett låst JavaScript-skript för att anropa andra verktyg och bara returnera det agenten behöver."],
+["Direkt verktyg", "Ett kärnverktyg vars fullständiga schema skickas med varje förfrågan (fil- och skalverktyg, ask_user, task, todo_write, search_memory, send_message, lägesverb)."],
+["Skriptverktyg", "Ett verktyg som bara nås inifrån ett repl-skript när kodläge finns tillgängligt (laddas vid första användning annars)."],
+["Anrop i skript", "Ett verktygsanrop som görs inifrån ett repl-skript; passerar samma lägesfilter, skyddsregler och godkännandefrågor som ett direkt anrop."],
+["Kodlägeskörare", "cc_codemode, det medföljande processen som kör repl-skript inuti OS-lockdown."],
+["Kodkörning", "Den registrerade granskningsposten för ett repl-skript under Observability → Kodkörningar."],
+["Inkorg", "Arbetsytans startvy som samlar väntande godkännanden, synkfel, mål och pull requests som behöver uppmärksamhet."],
+["Granskningsyta", "Den isolerade ytan bakom en PR:s AI-granskning, utcheckad på PR:ens head-commit."],
+["Fynd", "Ett strukturerat problem som lämnas av en AI-granskare (granskningsnod) med sort, allvarlighetsgrad, plats, konfidens och eventuell rättning."],
+["Allvarlighetsgrad", "Fyndets vikt: Kritisk (P0), Allvarlig (P1), Mindre (P2), Triviell (P3) eller Info (P3)."],
+["Bekräftat av konsensus", "Ett fynd som bekräftats av en annan granskare (agenter kan inte bekräfta sina egna)."],
+["Granskningsnivå", "Hur grundlig AI-granskningen är: light, balanced (standard) eller thorough. Tar aldrig bort ett fynd."],
+["Granskningsaxel", "En poängsättningslinje i AI-granskning: korrekthet, säkerhet, testlucka, prestanda, visuellt eller API-kontrakt."],
+["Utfall", "Resultatet av AI-granskningen: Ship, Hold eller Block."],
+["Ärende", "En spårad arbetsenhet (lokal eller synkad med Linear) med hierarki, relationer och en tilldelad."],
+["Projekt", "En enbart lokal gruppering av ärenden med en förloppsindikator för slutförande."],
+["Möte", "Ett inspelat samtal som transkriberas lokalt med talaretiketter, anteckningar, åtgärdspunkter och beslut."],
+["Röstprofil", "Ett sparat röstavtryck som känner igen en talare över möten i en arbetsyta."],
+["Kalenderhändelse", "Ett möte synkat från Google Kalender (kan kopplas till en mötesinspelning)."],
+["cc_server", "Den huvudlösa servern som äger alla databaser, alla inloggningsuppgifter och all agentkörning."],
+["Skrivbordsapp", "Den inbyggda klienten för macOS, Windows och Linux. Kan köra cc_server lokalt eller ansluta på distans."],
+["Telefonapp", "Webbappen Remote som parkopplas med mobilen för godkännanden, chatt, ärenden och PR:er (inga terminaler, editorer eller stationer)."],
+["Relä", "Reservmäklare som vidarebefordrar end-to-end-krypterad trafik mellan en parkopplad telefon och servern utan att läsa klartext."],
+["Arbetarnod", "cc_worker, en tillståndslös körmiljö som leasar jobb från cc_server."],
+["Control Center Connect", "Valfri OAuth-proxy som hanterar leverantörsinloggningar (GitHub, Google, Linear, Slack) utan att exponera repokod."],
+["Inloggningsspår", "Ett leverantörs inloggningsflöde i webbläsaren: github, google, linear, linear_app eller slack."],
+["Installations-id", "En servers identitet mot Connect, härledd från dess installationsnyckel."],
+["Utvärderingssvit", "En arbetsytetestdefinition för agenter med prompt, läge, valfri fixtur och bedömare."],
 ];
 
 <StructuredData
@@ -103,169 +103,168 @@ export const glossaryTerms = [
 
 ## Arbetsytor och personer
 
-**Arbetsyta**: Den översta tenanten: dess agenter, repositorier, ytor, dokument, ärenden, minne och pipelines lever i sin egen databas, så ingenting i en arbetsyta syns från en annan. Varje adress i appen börjar med `/workspaces/<id>`. Se [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/).
+**Arbetsyta**: Ett isolerat projektområde med egen databas för agenter, arkiv, ytor, dokument, ärenden, minne och pipelines. Adresser i appen börjar med `/workspaces/<id>`. Se [Arbetsytor och samarbete](/sv-SE/handbok/koncept/arbetsytor/).
 
-**Serverägare**: Personen som installerade servern. Endast denne skapar arbetsytor och kör något på serverns egen maskin utanför en sandlåda; en arbetsytadministratör är inte serverägaren. Se [Serverägaren](/sv-SE/handbok/koncept/auktorisering/#serverägaren).
+**Serverägare**: Personen som först installerade servern. Endast denne skapar arbetsytor och godkänner eller kör värdexekvering utanför en sandlåda (till skillnad från en arbetsytadministratör). Se [Behörigheter, roller och SSO](/sv-SE/handbok/koncept/auktorisering/#serverägaren).
 
-**Arbetsroll**: Vad en medlem får göra i en arbetsyta: `owner`, `admin`, `member`, `viewer` eller `guest`. Medlemskap, inte en parkopplad enhet, är det som ger åtkomst. Se [Hantera medlemmar](/sv-SE/handbok/how-to-guider/hantera-medlemmar/).
+**Arbetsroll**: En medlems behörighetsnivå i en arbetsyta: `owner`, `admin`, `member`, `viewer` eller `guest`. Se [Hantera medlemmar och arbetsytans åtkomst](/sv-SE/handbok/how-to-guider/hantera-medlemmar/).
 
-**Repositoriebehörighet**: En medlems åtkomst till ett repositorium i en arbetsyta: ingen, läs, granska eller skriv. Ägare och administratörer har skrivrätt; andra medlemmar börjar utan någon, så medlemskap öppnar aldrig kod som kodvärden inte visar för dem. Se [Behörighet](/sv-SE/handbok/koncept/auktorisering/).
+**Repositoriebehörighet**: Åtkomst per repositorium inom en arbetsyta: `none`, `read`, `review` eller `write`. Kod kräver fortfarande läsåtkomst via användarens egen inloggning hos kodvärden. Se [Behörigheter, roller och SSO](/sv-SE/handbok/koncept/auktorisering/).
 
-**Användarnamn**: Namnet du väljer för dig själv på servern, används för @-omnämnanden. Det är inte din inloggning på GitHub eller någon annan leverantör.
+**Användarnamn**: Ditt serverhandtag som används för `@`-omnämnanden (skilt från din inloggning hos GitHub eller annan leverantör).
 
-**Anslutna konton**: Dina egna inloggningar till GitHub, GitLab, Bitbucket, Linear, Google Kalender och Slack, under **Inställningar → Du → Profil**. De tillhör dig, inte en arbetsyta. Se [Anslut en kodvärd](/sv-SE/handbok/how-to-guider/anslut-kodvard/).
+**Anslutna konton**: Dina personliga inloggningar till GitHub, GitLab, Bitbucket, Linear, Google Kalender och Slack under **Inställningar → Du → Profil**. Se [GitHub, GitLab och Bitbucket](/sv-SE/handbok/how-to-guider/anslut-kodvard/).
 
 ## Repositorier och kod
 
-**Kodvärd**: En värd för kod: GitHub, GitLab eller Bitbucket Cloud. Varje repositorys kodvärd läses från dess `origin`-remote, och en arbetsyta kan innehålla repositorier på alla tre. Se [Anslut en kodvärd](/sv-SE/handbok/how-to-guider/anslut-kodvard/).
+**Kodvärd**: En kodvärd: GitHub, GitLab eller Bitbucket Cloud. Identifieras per repositorium från dess `origin`-remote. Se [GitHub, GitLab och Bitbucket](/sv-SE/handbok/how-to-guider/anslut-kodvard/).
 
-**Arkiv**: En Git-checkout som är registrerad i en arbetsyta. Dess `origin`-remote måste peka på en stödd kodvärd; registrerar du samma checkout i en andra arbetsyta skapas ett andra, oberoende arkiv. Se [Lägg till arkiv](/sv-SE/handbok/how-to-guider/lagg-till-repos/).
+**Repositorium**: En Git-arbetskopia registrerad i en arbetsyta. Om samma mapp registreras i två arbetsytor skapas två oberoende kopior. Se [Lägg till repositorier och sök i kod](/sv-SE/handbok/how-to-guider/lagg-till-repos/).
 
-**Isolerad worktree**: Kopian av ett arkiv som en yta arbetar i, på sin egen gren. Agenter och du redigerar kopian; källcheckouten ändras aldrig. Se [Ytor](/sv-SE/handbok/how-to-guider/ytor/).
+**Isolerad arbetskopia**: Den separata kopian och grenen av ett repositorium som ägs av en yta. Din lokala checkout ändras aldrig. Se [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/).
 
-**Kodgraf**: Indexet över ett arkivs symboler och hur de hänger ihop. Det används för kodsökning, konsekvensfrågor och för att gruppera en pull requests filer vid granskning. Se [Kodintelligens](/sv-SE/handbok/koncept/kodintelligens/).
+**Kodgraf**: Ett index över symboler och anropskanter som används för kodsökning, konsekvensfrågor och för att gruppera granskningskohorter i PR:er. Se [Minne och kodintelligens](/sv-SE/handbok/koncept/minne-och-kunskap/).
 
-**Commit-identitet**: Vem som anges som författare i de commits som görs via Control Center. Arbete du startar committas i ditt namn, signerat om du har satt upp en signeringsnyckel. Arbete som ingen bett om, till exempel ett schema, committas som Control Center-boten. Se [GitHub-integrationen](/sv-SE/handbok/how-to-guider/github-integration/).
+**Commit-identitet**: Commits du startar görs under ditt namn (signerade om det är konfigurerat); automatiserade körningar utan person görs under Control Center-botens namn. Se [GitHub, GitLab och Bitbucket](/sv-SE/handbok/how-to-guider/anslut-kodvard/#kreditering-av-commits-och-verifierad-signering).
 
-**Signeringsnyckel för commits**: Din egen SSH-signeringsnyckel, skapad och förvarad av servern under **Inställningar → Du → Commits**. Den signerar bara dina commits; du lägger till dess publika del på ditt konto hos kodvärden. Se [GitHub-integrationen](/sv-SE/handbok/how-to-guider/github-integration/).
+**Commit-signeringsnyckel**: En SSH-signeringsnyckel som genereras och förvaras på servern under **Inställningar → Du → Commits** för att signera dina commits på GitHub eller GitLab.
 
-## Ytor, samtal och dokument
+## Ytor, konversationer och dokument
 
-**Yta**: Där personer och agenter arbetar tillsammans kring ett ämne, med de isolerade worktrees som dess samtal delar. Se [Ytor](/sv-SE/handbok/how-to-guider/ytor/).
+**Yta**: Ett rum där personer och agenter samarbetar kring ett ämne och delar isolerade arbetskopior mellan sina konversationer. Se [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/).
 
-**Sidofältsmapp**: En arbetsytemapp som grupperar ytor i sidofältet. Den är privat tills den delas, och rollen den ger (läsare, redigerare eller ägare) gäller för de ytor som ligger i den. Se [Ordna ytor i mappar](/sv-SE/handbok/how-to-guider/ytor/#organisera-ytor-i-mappar).
+**Sidofältsmapp**: En arbetsytemapp som grupperar ytor i sidofältet. Privat tills den delas; mappens roller gäller för de ytor som ligger i den.
 
-**Samtal**: Ett meddelandeflöde i en yta, med sin egen historik och sitt eget läge. En yta kan innehålla flera, och ingen av dem är huvudsamtalet. Se [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/).
+**Konversation**: En enskild meddelandeström i en yta, med egen historik och eget läge.
 
-**Tråd**: Ett samtal förankrat i ett meddelande i ett syskonsamtal i samma yta, med en färsk agentkontext. Trådar nästlas inte. Se [Ytor](/sv-SE/handbok/how-to-guider/ytor/).
+**Tråd**: En icke-nästlad konversation förankrad i ett meddelande i en annan konversation, med en ny agentkontext.
 
-**Läge**: Hur agenten i ett samtal arbetar: **Agent**, **Plan** eller **Orkestrera**, inställt per samtal. Granskningsagenter körs i ett skrivskyddat granskningsläge. Se [Lägen](/sv-SE/handbok/koncept/lagen/).
+**Läge**: Beteende per konversation: **Agent** (skrivbar), **Plan** (skrivskyddad), **Orkestrera** (skrivskyddad) eller systemsatt **Granskning** (skrivskyddad). Se [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/#konversationslägen).
 
-**Dokument**: En Markdown-sida i arbetsytans **Dokument**, med undersidor, historik och redigering i realtid. Den är privat för sin skapare tills den delas, och agenter ser bara de dokument som delats med dem. Se [Dokument](/sv-SE/handbok/how-to-guider/dokument/).
+**Dokument**: En Markdown-sida med undersidor, historik och redigering i realtid. Privat tills den delas med personer, agenter eller arbetsytan. Se [Dokument och canvasar](/sv-SE/handbok/how-to-guider/dokument/).
 
-**Canvas**: Ett whiteboarddokument för att rita, med former, pilar och text. Det delas precis som andra dokument. Se [Dokument](/sv-SE/handbok/how-to-guider/dokument/).
+**Canvas**: Ett whiteboarddokument för former, pilar, ritningar, medieinbäddningar och text, som delas som vilket dokument som helst.
 
-**Följ, styr och ta över**: Följ visar en annan persons vy tills du navigerar bort. Styr omdirigerar en pågående agent från samtalet. Ta över pausar agenten vid en turgräns så att du kan redigera dess worktree, varefter du lämnar tillbaka den. Se [Samarbete](/sv-SE/handbok/koncept/multiplayer/).
+**Följ, styr och ta över**: Följ speglar en lagkamrats skärm. Styr köar vägledning för en körande agent. Ta över pausar körningar så att du säkert kan redigera arbetskopian. Se [Arbetsytor och samarbete](/sv-SE/handbok/koncept/arbetsytor/).
 
 ## Agenter och körningar
 
-**Agent**: En AI-arbetare i en arbetsyta, med ett namn, instruktioner, färdigheter, en adapter och en modell. Se [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/).
+**Agent**: En AI-arbetare inom en arbetsyta med namn, instruktioner, skills, adapter och modell. Se [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/).
 
-**Adapter**: Den körare som utför en agents turer: **Control Center (built-in)**, som anropar modellleverantörer direkt, eller **Claude Code**. Leverantörer som Anthropic, OpenAI eller Cursor kopplas in i den inbyggda adaptern. Se [Hantera adapters och modeller](/sv-SE/handbok/how-to-guider/adapters/).
+**Adapter**: Körmiljön som kör en agent: **Control Center (built-in)** eller **Claude Code**. Se [Modellleverantörer och adaptrar](/sv-SE/handbok/how-to-guider/adapters/).
 
-**Kontopool**: Två eller fler konton för en leverantör, eller för Claude Code, som körningar roterar mellan: fästa, round robin eller ett i taget. Ett konto som är slut på kvot hoppas över tills det återställs. Se [Rotera mellan flera konton](/sv-SE/handbok/how-to-guider/adapters/#rotera-mellan-flera-konton).
+**Kontopool**: Flera inloggningar för en leverantör eller för Claude Code som roteras som fästa, i turordning eller ett i taget.
 
-**Färdighet**: Ett återanvändbart paket av instruktioner som en agent laddar när den behöver det. En färdighet som installerats från GitHub är fäst vid en commit, och varje installation passerar en skanning först. Se [Installera och hantera färdigheter](/sv-SE/handbok/how-to-guider/hantera-skills/).
+**Skill**: Ett återanvändbart instruktionspaket som skannas och fästs vid en commit när det installeras från GitHub (eller läses in från ett repositorys mapp för skills). Se [Skills och arbetsytans minne](/sv-SE/handbok/how-to-guider/hantera-skills/).
 
-**Team**: En stående grupp agenter med en ledare. Ett ärende som tilldelats ett team går till dess ledare. Se [Bygg ett team](/sv-SE/handbok/how-to-guider/bygg-agentteam/).
+**Team**: En namngiven grupp agenter med en ledare. Ärenden som tilldelas teamet väcker dess ledare. Se [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/#bygg-ett-agentteam).
 
-**Kör**: En exekvering av en agent, från prompten till dess slut, med egen logg, kostnad och transkript. Se [Agentens dispatch-livscykel](/sv-SE/handbok/koncept/livscykel-agentdispatch/).
+**Körning**: En exekvering av en agent från prompt till slut, med eget transkript, egen logg och egen kostnad.
 
-**Väckning**: En varaktig begäran om att starta eller fortsätta en agents körning, med ett skäl och den person den agerar för. Varje körning som servern startar utan att någon skriver något börjar som en väckning, och väckningar överlever en omstart. Se [Scheman och väckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/).
+**Väckning**: En varaktig databasbegäran om att starta eller fortsätta en agents körning vid en tidpunkt eller händelse; överlever serveromstarter. Se [Scheman och händelseväckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/).
 
-**Schema**: En regel som väcker en agent vid en tidpunkt, med ett intervall, med en cron eller i agentens egen takt, med ett slut, ett körningstak och ett kostnadstak. Skapas med `/loop`, `/schedule` eller **Inställningar → Arbetsyta → Scheman**. Se [Scheman och väckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/).
+**Schema**: En regel som väcker en agent med ett intervall, cron, tidpunkt eller självstyrd fördröjning, med tak för körningar och kostnad.
 
-**Bevakning**: En regel som väcker en agent när något händer: en pull requests kontroller blir klara, den får en granskning eller mergas, en miljöuppgift avslutas, ett ärende avgörs eller en pipelinekörning slutar. Se [Scheman och väckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/).
+**Bevakning**: En regel som väcker en agent när en PR-kontroll, granskning eller merge, en miljöuppgift, ett ärende eller en pipelinekörning uppdateras.
 
-**Mål**: Ett arbete som en agent fortsätter med, körning efter körning, tills kontroller och en skrivskyddad granskning bekräftar att det är klart eller en person stänger det. Startas med `/goal`. Se [Driv ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/).
+**Mål**: Arbete som en agent driver över avgränsade körningar tills kontroller och granskning bekräftar att det är klart eller en person stänger det. Se [Driv ett långlivat mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/).
 
-**Fråga**: En agents fråga till en kollegaagent, sparad innan den levereras och listad under **Frågor** i ytan. Frågeställaren väcks en gång med svaret, eller med varför det inte finns något svar. Se [Agenter som samarbetar](/sv-SE/handbok/how-to-guider/agenter-samarbetar/).
+**Fråga**: En spårad fråga till en kollegaagent under **Allmänt → Frågor**; väcker den frågande agenten en gång med resultatet.
 
-**Förbättringsförslag**: En ändring av minne, en policy, en agents anteckningar eller en färdighet som en granskning föreslår efter ett verifierat mål eller med `/refine`. Ingenting ändras förrän en person godkänner det. Se [Minne och kunskap](/sv-SE/handbok/koncept/minne-och-kunskap/).
+**Förbättringsförslag**: Ett förslag på ändring av minne, en policy, en agentanteckning eller en skill, framtaget efter ett verifierat mål eller med `/refine`. Kräver godkännande av en person.
 
-**Minne**: Det en arbetsyta har lärt sig: fakta med sina källor, och policyer som agenter följer. Agenter söker i det; du granskar det under **Inställningar → Arbetsyta → Minne**. Se [Hantera minne](/sv-SE/handbok/how-to-guider/hantera-minne/).
+**Minne**: Kunskap med arbetsytans räckvidd: sökbara fakta, aktiva policyer som alltid injiceras och agenters privata arbetsanteckningar. Se [Minne och kodintelligens](/sv-SE/handbok/koncept/minne-och-kunskap/).
 
-**Plan Studio**: Redigeraren för en plan: dess steg som en graf, med uppskattningar av kostnad, tid och risk, redigerad och godkänd innan något körs. Se [Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/).
+**Plan Studio**: Den visuella grafredigeraren för att granska, uppskatta, jämföra, redigera och godkänna planer och playbooks. Se [Planläge och Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/).
 
-**Orkestrering**: En stor begäran som en agent delar upp i en plan av ärenden och roller. När en person godkänt planen körs den som en pipeline. Se [Orkestrering](/sv-SE/handbok/koncept/orkestrering/).
+**Orkestrering**: Ett stort mål uppdelat i roller, delärenden och ett syntessteg. Ett godkännande omvandlar det deterministiskt till en pipeline.
 
-**Pipeline**: Ett arbetsflöde av steg (agentkörningar, skript och villkor) som definieras en gång och startas för hand, av en utlösare eller enligt ett schema. Varje start är en körning. Se [Pipelines](/sv-SE/handbok/koncept/pipelines/).
+**Pipeline**: Ett återanvändbart DAG-arbetsflöde av agentkörningar, skript, routrar och godkännanden som startas manuellt eller automatiskt. Se [Ärenden, pipelines och orkestrering](/sv-SE/handbok/koncept/arenden/).
 
 ## Säkerhet och maskiner
 
-**Åtgärdsklass**: Vilken typ av effekt ett verktygsanrop har, till exempel att radera en fil, pusha, öppna en pull request eller köra på värddatorn. Skyddsreglerna avgör per klass om det tillåts, frågas först eller nekas. Se [Skyddsregler](/sv-SE/handbok/koncept/racken/).
+**Åtgärdsklass**: En av 18 slutna effektkategorier (till exempel `gitPush` eller `fileDelete`) som skyddsregler tillåter, frågar först om eller nekar. Se [Sandlåda och skyddsregler](/sv-SE/handbok/koncept/sandlada-och-sakerhet/).
 
-**Stående godkännande**: Det som **Godkänn i 8 timmar** på ett godkännandekort lämnar efter sig: samma snäva åtgärd (en gren, mapp, värd, ett kommando eller ett verktyg) tillåts utan att fråga tills det går ut. Du återkallar det under **Inställningar → Arbetsyta → Agentbehörigheter**. Se [Konfigurera skyddsregler](/sv-SE/handbok/how-to-guider/konfigurera-racken/).
+**Ständigt godkännande**: En tillfällig, smal yteregel som skapas när man klickar på **Godkänn i 8 timmar** på ett godkännandekort. Åsidosätter aldrig **Neka**.
 
-**Autonomireglage**: En inställning per yta och per agent: **Bara föreslå**, **Agera med godkännande** eller **Agera fritt**. Den justerar skyddsreglerna för den agenten i den ytan. Se [Ytor](/sv-SE/handbok/how-to-guider/ytor/).
+**Autonomireglage**: En inställning per (yta, agent): **Standard**, **Bara föreslå**, **Agera med godkännande** eller **Agera fritt**.
 
-**Sandlåda**: Den operativsystemnivåinneslutning som omger en agents kommandon: Seatbelt på macOS, bubblewrap på Linux och WSL2. Där servern saknar någon startar bara serverägarens körningar. Se [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/).
+**Sandlåda**: OS-inneslutning runt agentkommandon (Seatbelt på macOS, bubblewrap på Linux/WSL2). Utan en startar endast serverägarens körningar.
 
-**Agentkörningens gateway**: Serverns endpoint som en agents GitHub-push och hämtningar från dess egna arkiv går igenom. Den kontrollerar varje push mot dina skyddsregler och skickar den med en token som agenten aldrig har. Se [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/).
+**Agentkörningens gateway**: Serverns slutpunkt som förmedlar agenters Git-hämtningar och GitHub-pushar och kontrollerar skyddsregler med serverhållna token.
 
-**Rig**: En engångsmaskin som en agent styr live och som du kan titta på eller ta över: en webbläsare, ett Linux-skrivbord, en Android-emulator, en iOS-simulator eller en inhägnad terminal. Se [Rigs och inhägnader](/sv-SE/handbok/koncept/stationer/).
+**Station**: En engångsmaskin som en agent styr live (webbläsare, Linux-skrivbord, Android, iOS Simulator eller terminal-VM). Se [Stationer och inneslutningar](/sv-SE/handbok/koncept/stationer/).
 
-**Inhägnad**: Gränsen runt en VM-baserad rig: egen kärna, en engångsdisk och ett nätverk som nekar som standard. Mobila rigs är engångs men använder värdens nätverk. Se [Rigs och inhägnader](/sv-SE/handbok/koncept/stationer/).
+**Avskild miljö**: Gränsen för en VM-baserad station: egen kärna, en engångsdisk och ett nätverk som nekar som standard.
 
-**Miljö**: En arbetsytas definition av en stack som en yta kan starta för sin worktree (tjänster, processer, uppgifter och verktyg), på värddatorn eller i en rig. Definieras under **Inställningar → Arbetsyta → Miljöer**. Se [Referens för miljöer](/sv-SE/handbok/referens/miljoer/).
+**Miljö**: En arbetsytedefinition av en stack per yta som körs (compose, CLI, process, uppgift eller skrivbordsapp), på värden eller i en station. Se [Referens för miljöer](/sv-SE/handbok/referens/miljoer/).
 
 ## Kodläge
 
-**Kodläge**: Verktyget `repl`, som kör ett JavaScript-skript som anropar körningens övriga verktyg och bara returnerar det agenten behöver. Varje körning har det när servern kan köra skript; **Inställningar → Arbetsyta → Kodläge** anger gränserna. Se [Kodläge](/sv-SE/handbok/koncept/kodlage/).
+**Kodläge**: Verktyget `repl` som kör ett låst JavaScript-skript för att anropa andra verktyg och bara returnera det agenten behöver. Se [Kodläge](/sv-SE/handbok/koncept/kodlage/).
 
-**Direkt verktyg**: Ett verktyg som en körning anropar med namn, med sitt schema i varje förfrågan: fil- och skalverktygen, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` och lägets egna verb. Se [Kodläge](/sv-SE/handbok/koncept/kodlage/).
+**Direkt verktyg**: Ett kärnverktyg vars fullständiga schema skickas med varje förfrågan (fil- och skalverktyg, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, lägesverb).
 
-**Verktyg enbart i skript**: Ett verktyg utanför den direkta uppsättningen, som en körning bara når från ett skript, så att dess beskrivning aldrig når modellen. När servern inte kan köra körningens skript läses det in vid första användning i stället. Se [Kodläge](/sv-SE/handbok/koncept/kodlage/).
+**Skriptverktyg**: Ett verktyg som bara nås inifrån ett `repl`-skript när kodläge finns tillgängligt (laddas vid första användning annars).
 
-**Kapslat anrop**: Ett verktygsanrop som ett skript gör. Det passerar samma lägesfilter, skyddsregler och godkännanden som ett direkt anrop. Se [Kodläge](/sv-SE/handbok/koncept/kodlage/).
+**Anrop i skript**: Ett verktygsanrop som görs i ett `repl`-skript; passerar samma lägesfilter, skyddsregler och godkännandefrågor som ett direkt anrop.
 
-**Kodlägeskörare**: `cc_codemode`, programmet som följer med servern och kör ett skript efter att ha låst sig självt. Servern startar inte utan den. Se [Kodläge](/sv-SE/handbok/koncept/kodlage/).
+**Kodlägeskörare**: `cc_codemode`, den medföljande processen som kör `repl`-skript inuti OS-lockdown.
 
-**Kodkörning**: Posten för ett skript: dess källkod, utdata, gränser och varje verktygsanrop det gjorde, listad under **Observability → Kodkörningar**. Se [Observability](/sv-SE/handbok/how-to-guider/observerbarhet/).
+**Kodkörning**: Den registrerade granskningsposten för ett `repl`-skript under **Observability → Kodkörningar**.
 
 ## Pull requests och granskning
 
-**Inkorg**: Arbetsytans startsida: pull requests sorterade efter var de står i granskningen, plus allt annat som väntar på dig. Se [Triagera inkorgen](/sv-SE/handbok/how-to-guider/triagea-inkorg/).
+**Inkorg**: Arbetsytans startvy som samlar väntande godkännanden, synkfel, mål och pull requests som behöver uppmärksamhet. Se [Inkorg, aviseringar och nyhetsflöde](/sv-SE/handbok/how-to-guider/triagea-inkorg/).
 
-**Granskningsyta**: Den enda ytan bakom en pull requests AI-granskning, utcheckad på pull requestens head. Varje granskare lämnar sina fynd där. Se [AI-granskning](/sv-SE/handbok/koncept/ai-granskning/#en-granskningsyta-per-pr).
+**Granskningsyta**: Den isolerade ytan bakom en PR:s AI-granskning, utcheckad på PR:ens head-commit. Se [AI-granskning av pull requests](/sv-SE/handbok/koncept/ai-granskning/).
 
-**Fynd**: Ett problem som en AI-granskare lämnar, lagrat som en granskningsnod, med en typ, en allvarlighetsgrad, en fil och rad, en konfidens och eventuellt en rättning. Bedömningen beräknas från fynden, inte från prosa. Se [AI-granskning](/sv-SE/handbok/koncept/ai-granskning/#granskningsnoder-fynd-som-data-inte-prosa).
+**Fynd**: Ett strukturerat problem som lämnas av en AI-granskare (granskningsnod) med sort, allvarlighetsgrad, plats, konfidens och eventuell rättning.
 
-**Allvarlighetsgrad**: Hur mycket ett fynd betyder: **Kritisk**, **Allvarlig**, **Mindre**, **Triviell** eller **Info**. Verktygen tar den som prioritet, från `P0` (Kritisk) till `P3` (Triviell och Info). Se [AI-granskning](/sv-SE/handbok/koncept/ai-granskning/#utfallet).
+**Allvarlighetsgrad**: Fyndets vikt: **Kritisk** (`P0`), **Allvarlig** (`P1`), **Mindre** (`P2`), **Triviell** (`P3`) eller **Info** (`P3`).
 
-**Redo för konsensus**: Ett fynd som en annan granskare har bekräftat. En agent kan inte bekräfta sitt eget. Se [AI-granskning](/sv-SE/handbok/koncept/ai-granskning/#kollegakonsensus).
+**Bekräftat av konsensus**: Ett fynd som bekräftats av en annan granskare (agenter kan inte bekräfta sina egna).
 
-**Granskningsnivå**: Hur grundligt en granskning körs: `light` (en granskare), `balanced` (standard) eller `thorough` (alla granskare, ingen nedgraderad). Den tar aldrig bort ett fynd. Se [AI-granskning](/sv-SE/handbok/koncept/ai-granskning/#granskningsnivåer).
+**Granskningsnivå**: AI-granskningens grundlighet: `light`, `balanced` (standard) eller `thorough`. Tar aldrig bort fynd.
 
-**Granskningsaxel**: En poänglane i en granskning: korrekthet, säkerhet, testlucka, prestanda, visuell eller API-kontrakt. En underkänd axel med grind kan bara göra bedömningen strängare. Se [AI-granskning](/sv-SE/handbok/koncept/ai-granskning/#granskningsaxlar-och-grindar).
+**Granskningsaxel**: En poänglane i AI-granskning: korrekthet, säkerhet, testlucka, prestanda, visuellt eller API-kontrakt.
 
-**Bedömning**: Granskningens utfall: **Ship**, **Hold** eller **Block**. Ett kritiskt fynd som hålls på 70 % konfidens eller mer blockerar; varje annat kritiskt eller allvarligt fynd ger Hold. Se [AI-granskning](/sv-SE/handbok/koncept/ai-granskning/#utfallet).
+**Utfall**: AI-granskningens resultat: **Ship**, **Hold** eller **Block**.
 
 ## Ärenden, möten och kalender
 
-**Ärende**: En arbetsenhet, lokal eller synkad med Linear, GitHub Issues, Jira Cloud eller ClickUp, med hierarki, länkar och en tilldelad som kan vara en person, en agent eller ett team. Se [Ärenden](/sv-SE/handbok/koncept/arenden/).
+**Ärende**: En spårad arbetsenhet (lokal eller synkad med Linear) med hierarki, relationer och en tilldelad. Se [Ärenden och projekt](/sv-SE/handbok/how-to-guider/hantera-arenden/).
 
-**Projekt**: En lokal grupp ärenden med egen översikt och framsteg. Den synkas inte till någon ärendeleverantör. Se [Projekt](/sv-SE/handbok/how-to-guider/projekt/).
+**Projekt**: En enbart lokal gruppering av ärenden med en förloppsindikator för slutförande.
 
-**Möte**: En inspelning som transkriberas på din dator, med talare särskilda från varandra och en sammanfattning av anteckningar, åtgärdspunkter och beslut. Se [Möten](/sv-SE/handbok/koncept/moten/).
+**Möte**: Ett inspelat samtal som transkriberas lokalt med talaretiketter, anteckningar, åtgärdspunkter och beslut. Se [Möten och kalender](/sv-SE/handbok/koncept/moten/).
 
-**Röstprofil**: En sparad röst som känner igen en talare i inspelningar inom en arbetsyta. Se [Möten](/sv-SE/handbok/koncept/moten/).
+**Röstprofil**: Ett sparat röstavtryck som känner igen en talare över möten inom en arbetsyta.
 
-**Kalenderhändelse**: En post som synkats från en ansluten Google Kalender. Ett möte är en inspelning; en händelse är den tidsbokning som det kan tillhöra. Se [Kalender](/sv-SE/handbok/koncept/kalender/).
+**Kalenderhändelse**: En tid som synkas från Google Kalender (kan kopplas till en mötesinspelning).
 
 ## Klienter och driftsättning
 
-**cc_server**: Den huvudlösa servern som äger datan och kör agenter, pipelines och allt annat. Skrivbords-, webb- och telefonapparna visar bara det den levererar. Se [Arkitektur](/sv-SE/handbok/koncept/arkitektur/).
+**cc_server**: Den huvudlösa servern som äger alla databaser, uppgifter och agentkörning. Se [Arkitektur och driftsättning](/sv-SE/handbok/koncept/arkitektur/).
 
-**Skrivbordsapp**: Appen för macOS, Windows och Linux. Den kör sin egen server eller ansluter till en server någon annanstans. Se [Skrivbordsappen](/sv-SE/handbok/how-to-guider/skrivbordsapp/).
+**Skrivbordsapp**: Den inbyggda klienten för macOS, Windows och Linux. Kan vara värd för `cc_server` lokalt eller ansluta på distans.
 
-**Telefonapp**: Telefonklienten, parkopplad med din server via en QR-kod. Den når servern direkt eller via ett förseglat relä, och kan göra mindre än skrivbordsappen. Se [Använd din telefon](/sv-SE/handbok/how-to-guider/anvand-telefon/).
+**Telefonapp**: Den parkopplade Remote-webbappen för mobila godkännanden, chatt, ärenden och PR:er (inga terminaler, editorer eller stationer). Se [Telefonapp och parkoppling av enheter](/sv-SE/handbok/how-to-guider/para-enhet/).
 
-**Relä**: Mäklaren som bär en parkopplad enhets trafik när den inte kan nå servern direkt. Den vidarebefordrar bara förseglade ramar och kan inte läsa dem. Se [Fjärrstyrning](/sv-SE/handbok/koncept/fjarrstyrning/).
+**Relä**: Reservförmedlare som vidarebefordrar end-to-end-krypterad trafik mellan en parkopplad telefon och servern utan att läsa klartext.
 
-**Flottarbetare**: `cc_worker`, en maskin som tar jobb från en server och kör dem. Den har inga egna data. Se [Kör en flottarbetare](/sv-SE/handbok/how-to-guider/kor-fleet-worker/).
+**Arbetarnod**: `cc_worker`, en tillståndslös exekverare som hyr jobb från `cc_server`.
 
-**Control Center Connect**: En valfri tjänst som kör leverantörsinloggningar (GitHub, Google, Linear och Slack) för servrar som inte registrerar egna appar: driven av Control Center, självhostad eller avstängd. Den ser aldrig innehållet i arkiv. Se [Control Center Connect](/sv-SE/handbok/referens/connect/).
+**Control Center Connect**: Valfri OAuth-proxy som hanterar leverantörsinloggningar (GitHub, Google, Linear, Slack) utan att exponera repots kod. Se [Referens för Control Center Connect](/sv-SE/handbok/referens/connect/).
 
-**Inloggningsspår**: En leverantörs inloggning i webbläsaren: `github`, `google`, `linear`, `linear_app` eller `slack`. Den körs på din egen app eller på Connect, beroende på vad som valts, och faller aldrig tillbaka på den andra. Se [Control Center Connect](/sv-SE/handbok/referens/connect/).
+**Inloggningsspår**: Ett leverantörs webbläsarflöde för inloggning: `github`, `google`, `linear`, `linear_app` eller `slack`.
 
-**Installations-id**: En servers identitet mot en Connect, som släpper in servrar efter den. Byter du serverns installationsnyckel ändras den, och alla loggas ut från Connect. Se [Control Center Connect](/sv-SE/handbok/referens/connect/).
+**Installations-id**: En servers identitet mot Connect, härledd från dess installationsnyckel.
 
-**Eval-svit**: Ett arbetsytans test av agentbeteende: en prompt, en målagent och läge, och bedömare. Fem startsviter kommer med varje arbetsyta; **Observability → Kvalitet** listar dem. Se [Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/).
+**Utvärderingssvit**: En testdefinition för en agent i arbetsytan med prompt, läge, valfri testdata och bedömare. Se [Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/).
 
 ## Se även
 
-- [Routkarta](/sv-SE/handbok/referens/routkarta/)
-- [Arkitektur](/sv-SE/handbok/koncept/arkitektur/)
-- [Arbetsytor](/sv-SE/handbok/koncept/arbetsytor/)
-- [Domänhändelser](/sv-SE/handbok/referens/domanhandelser/)
+- [Slash-kommandon, genvägar och rutter](/sv-SE/handbok/referens/slash-kommandon/)
+- [Arkitektur och driftsättning](/sv-SE/handbok/koncept/arkitektur/)
+- [Arbetsytor och multiplayer](/sv-SE/handbok/koncept/arbetsytor/)

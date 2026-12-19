@@ -4,6 +4,7 @@ import 'package:cc_domain/core/domain/authz/rebac_repository.dart';
 import 'package:cc_domain/core/domain/authz/rebac_tuple.dart';
 import 'package:cc_domain/core/domain/events/document_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
+import 'package:cc_domain/features/documents/domain/canvas/canvas_codec.dart';
 import 'package:cc_domain/features/documents/domain/entities/document.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_revision.dart';
@@ -68,7 +69,30 @@ class DocumentService {
   static const Duration autosaveCoalesceWindow = Duration(minutes: 5);
   static const int maxTitleLength = 500;
   static const int maxContentLength = 10 * 1024 * 1024;
+
+  /// Holds a canvas body to its format: empty (a board with nothing on it)
+  /// or a JSON Canvas object. What is inside the object is read leniently
+  /// by whoever shows it; anything that is not one is refused here, so a
+  /// board is never replaced by text that no board can show.
+  static void _requireBodyOfKind(DocumentKind kind, String content) {
+    if (kind == DocumentKind.canvas &&
+        content.trim().isNotEmpty &&
+        !CanvasCodec.isCanvasBody(content)) {
+      throw const ValidationException(
+        'A canvas document holds JSON Canvas (jsoncanvas.org): a JSON object '
+        'with "nodes" and "edges" arrays.',
+      );
+    }
+  }
+
   static final RegExp _blobRefPattern = RegExp(r'^blob:sha256:[0-9a-f]{64}$');
+  static final RegExp _blobRefInBody = RegExp('blob:sha256:[0-9a-f]{64}');
+
+  /// The stored files a body names, wherever in it: a board's file nodes, a
+  /// text's pictures.
+  static Set<String> blobRefsIn(String body) => {
+    for (final match in _blobRefInBody.allMatches(body)) match[0]!,
+  };
 
   /// Deepest a page may sit below a root document. The same ceiling the
   /// engine walks to ([RebacEngine.maxDepth]): a page nested deeper would
@@ -114,6 +138,7 @@ class DocumentService {
         'Document content exceeds maximum size of $maxContentLength bytes.',
       );
     }
+    _requireBodyOfKind(kind, content);
     if (parentId != null && parentId.isNotEmpty) {
       await _requirePermission(
         workspaceId: workspaceId,
@@ -418,6 +443,7 @@ class DocumentService {
     String? summary,
     bool forceNewRevision = false,
   }) async {
+    var dropped = const <String>{};
     // Read, check and write as one unit: two saves based on the same revision
     // must not both pass the check.
     final updated = await _repo.transaction(workspaceId, () async {
@@ -457,6 +483,9 @@ class DocumentService {
         throw const ValidationException(
           'Document content exceeds maximum size of $maxContentLength bytes.',
         );
+      }
+      if (content != null) {
+        _requireBodyOfKind(doc.kind, content);
       }
       final now = DateTime.now().toUtc();
 
@@ -525,9 +554,16 @@ class DocumentService {
         updatedAt: now,
       );
       await _repo.upsert(next);
+      // A board only. A picture taken out of a text stays with the text's
+      // history, which restores it; a board's files are large, and a node
+      // deleted from one is meant to take its file with it.
+      if (contentChanged && doc.kind == DocumentKind.canvas) {
+        dropped = blobRefsIn(doc.content).difference(blobRefsIn(nextContent));
+      }
       return next;
     });
     _publishDocChanged(workspaceId, documentId);
+    _publishFilesDropped(workspaceId, documentId, dropped);
     return updated;
   }
 
@@ -691,6 +727,7 @@ class DocumentService {
     required String documentId,
     bool permanent = false,
   }) async {
+    var dropped = const <String>{};
     final changed = await _repo.transaction(workspaceId, () async {
       final doc = await _requirePermission(
         workspaceId: workspaceId,
@@ -700,6 +737,8 @@ class DocumentService {
         includeDeleted: true,
       );
       if (permanent) {
+        // In the trash it still held its files: it could come back.
+        dropped = blobRefsIn(doc.content);
         await _repo.hardDelete(workspaceId, documentId);
         await _rebacRepo.deleteForObject(
           workspaceId,
@@ -729,6 +768,7 @@ class DocumentService {
     if (changed) {
       _publishDocChanged(workspaceId, documentId, deleted: true);
       _publishTupleChanged(workspaceId, documentId);
+      _publishFilesDropped(workspaceId, documentId, dropped);
     }
   }
 
@@ -1258,6 +1298,24 @@ class DocumentService {
         workspaceId: workspaceId,
         documentId: documentId,
         deleted: deleted,
+        occurredAt: DateTime.now().toUtc(),
+      ),
+    );
+  }
+
+  void _publishFilesDropped(
+    String workspaceId,
+    String documentId,
+    Set<String> refs,
+  ) {
+    if (refs.isEmpty) {
+      return;
+    }
+    _events?.publish(
+      DocumentFilesDropped(
+        workspaceId: workspaceId,
+        documentId: documentId,
+        refs: refs,
         occurredAt: DateTime.now().toUtc(),
       ),
     );

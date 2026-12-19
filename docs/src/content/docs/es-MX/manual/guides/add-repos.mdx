@@ -1,98 +1,73 @@
 ---
-title: Agregar repos a un espacio de trabajo
-description: Registra checkouts de Git en un espacio de trabajo para que los agentes puedan trabajar en ellos.
+title: Agregar repositorios y buscar código
+description: Registra repositorios de Git en un espacio de trabajo, busca símbolos con el grafo de código y ejecuta refactorizaciones estructurales seguras.
 slug: es-MX/manual/guias/agregar-repos
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Añadir un repositorio desde las carpetas del servidor requiere al propietario del servidor; quitar uno requiere a un administrador del espacio de trabajo. Los repositorios están **acotados al espacio de trabajo**: el mismo checkout registrado en dos espacios de trabajo se convierte en dos repositorios independientes.
+Registrar un repositorio lo pone a disposición de los espacios, los agentes, las revisiones de PR y el grafo de código. Los repositorios pertenecen a un único espacio de trabajo: registrar la misma carpeta en dos espacios de trabajo crea dos copias independientes.
 
-## Antes de empezar
+## Agregar un repositorio
 
-Una carpeta solo se puede registrar si se cumplen estas tres condiciones:
+Cada carpeta debe estar en la máquina del servidor (dentro de `--repo-roots`, que por defecto es el directorio personal del usuario del servidor), ser un **árbol de trabajo de Git** y tener un remoto **`origin`** que apunte a `github.com`, `gitlab.com` o `bitbucket.org`.
 
-1. Está dentro de un **árbol de trabajo de git**.
-2. Ese árbol de trabajo tiene un **remoto `origin`**.
-3. El remoto `origin` apunta a un **host de código compatible**: github.com, gitlab.com o bitbucket.org.
+1. Abre **Ajustes → Espacio de trabajo → Repositorios** y haz clic en **Añadir repositorio**.
+2. Explora las carpetas del servidor (las copias de trabajo están marcadas), marca uno o más repositorios y regístralos en lote.
+3. Arrastra las filas para definir el orden de visualización que se usa en toda la app.
 
-Cualquier otro caso se rechaza en el momento del registro con un mensaje explícito: "Folder is not inside a git work tree.", "No `origin` remote configured for this repository." o "The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).". No hay un modo solo local.
+El registro inicia la indexación de código automáticamente. Haz clic en **Indexar código** en una fila en cualquier momento para volver a indexar.
 
-La carpeta también debe estar en la máquina que aloja `cc_server`, dentro de uno de los directorios `--repo-roots` de ese servidor. Esa lista de permitidos usa de forma predeterminada el directorio personal del usuario del servidor, y navegar por encima de una raíz se rechaza. Explorar las carpetas del servidor se ofrece solo al [propietario del servidor](/es-MX/manual/conceptos/autorizacion/#el-propietario-del-servidor), porque lista los archivos propios de la máquina. A los demás se les muestra «El propietario del servidor agrega repositorios desde las carpetas del servidor.» en el lugar del botón **Añadir repositorio**.
+:::note[Quién puede vincular y quitar repositorios]
+Vincular carpetas fuera del almacenamiento propio del espacio de trabajo requiere al **propietario del servidor**; los administradores del espacio de trabajo pueden vincular carpetas dentro de ese almacenamiento y quitar repositorios (eliminando el índice, los permisos y los tokens de automatización guardados, sin tocar los archivos del disco). Leer código requiere tanto un permiso del espacio de trabajo *y* acceso al host de código con tu propia cuenta. Consulta [Permisos, roles y SSO](/es-MX/manual/conceptos/autorizacion/).
+:::
 
-Dónde puede estar el checkout depende de quién lo vincule:
+<details>
+<summary>Carpetas importadas, revinculación y errores comunes</summary>
 
-- **Dentro del almacenamiento del espacio de trabajo** en el servidor: cualquier administrador del espacio de trabajo.
-- **En cualquier otro lugar del disco del servidor**: solo el [propietario del servidor](/es-MX/manual/conceptos/autorizacion/#el-propietario-del-servidor), porque solo él puede apuntar el servidor a los archivos propios de la máquina. Los demás ven «Solo el propietario del servidor puede vincular una carpeta fuera del almacenamiento de este espacio de trabajo.»
-- **La carpeta de datos del servidor**, o cualquier cosa dentro de ella: nunca.
+- **Carpetas externas sin confirmar:** los espacios de trabajo importados muestran **Confirmar** / **Confirmar todo** para el propietario del servidor antes de que esas carpetas se abran o indexen.
+- **Repositorios renombrados o transferidos:** los vínculos siguen los ID permanentes del host de código y se actualizan automáticamente. Si un repositorio se eliminó y se reemplazó por otro distinto, el tráfico se detiene hasta que un administrador haga clic en **Volver a vincular**.
+- **«No existe nada en esta ruta»** / **«Esta carpeta no se puede usar»**: mueve o restaura la carpeta, o quítala y vuelve a agregarla.
+- **«No se pudo confirmar tu acceso al host de código»**: fallo temporal del host de código; vuelve a intentarlo en unos minutos.
 
-El `origin` del checkout debe ser el repositorio que estás vinculando. Una carpeta cuyo `origin` nombra otro repositorio se rechaza con «El origin de esa carpeta es otro repositorio.»
+</details>
 
-También necesitas haber iniciado sesión en la forja del repositorio, y tu propia cuenta debe poder ver el repositorio.
+## Buscar código con el grafo de código
 
-## Registrar un checkout
+El grafo de código analiza símbolos y aristas de llamada en **20 lenguajes** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB y Ada), omitiendo los archivos `.gitignore` y el Dart generado. Instala el modelo de incrustaciones en **Ajustes → Servidor → Mantenimiento → Búsqueda semántica** para buscar por significado (de lo contrario, la búsqueda solo es por palabras clave).
 
-1. Abre **Ajustes → Espacio de trabajo → Repositorios**.
-2. Haz clic en **Añadir repositorio**. El diálogo explora el sistema de archivos del **servidor**, no el tuyo.
-3. Navega por las raíces configuradas del servidor. Las carpetas que son checkouts de git se marcan.
-4. Marca tantas como quieras. La selección se mantiene mientras navegas, así que puedes reunir checkouts de varias carpetas.
-5. Regístralos en un solo lote.
+Accedes a estas herramientas pidiéndoselo a un agente:
 
-Si una ruta falla, nunca descarta el resto del lote; cada ruta rechazada muestra su propio error.
+| Herramienta | Qué hace |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Busca símbolos con búsqueda `hybrid` (predeterminada), `keyword` o `semantic` |
+| `code_symbol(workspace_id, repo_id, name)` | Busca un nombre de símbolo exacto |
+| `code_callers(workspace_id, symbol_id, limit?)` | Lista los símbolos que llaman a este |
+| `code_callees(workspace_id, symbol_id, limit?)` | Lista los símbolos de los que depende este |
+| `code_impact(workspace_id, symbol_id, depth?)` | Muestra todo lo afectado por cambiar un símbolo (`depth` de 1 a 6, predeterminado 2) |
 
-Registrar un checkout inicia su indexado para el grafo de código. El botón **Indexar código** de cada fila vuelve a ejecutar el indexador, con progreso y un control para cancelar mientras se ejecuta. Consulta [Buscar código con el grafo de código](/es-MX/manual/guias/buscar-codigo/).
+La copia de cada espacio se indexa por separado en segundo plano, y los resultados obsoletos de archivos eliminados se filtran automáticamente.
 
-Arrastra el asa de una fila para reordenar la lista; todas las listas de repositorios de la app siguen ese orden.
+## Refactorizar de forma estructural (`ast_grep` y `ast_edit`)
 
-## Carpetas que el servidor todavía no usará
+En transformaciones masivas de código o migraciones de API, los agentes buscan código por forma sintáctica y no por texto (ignorando cadenas y comentarios) en los mismos 20 lenguajes:
 
-Un repositorio cuya carpeta está fuera del almacenamiento del espacio de trabajo y que el propietario del servidor no vinculó, como uno de un espacio de trabajo importado, muestra «Esta carpeta está fuera del almacenamiento del espacio de trabajo. Confirma que este servidor puede usarla.» bajo su fila. Hasta que el propietario del servidor pulse **Confirmar** en la fila (o **Confirmar todo** encima de la lista), sigue apareciendo en la lista, pero no se abre, no se aprovisiona ni se indexa. Lo mismo ocurre cuando un enlace simbólico ha movido el checkout a otro lugar. Si no eres el propietario, pídeselo a él.
+1. **Busca primero:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` coincide con un nodo del AST (los nombres repetidos deben coincidir con código idéntico).
+   - `$$$NAME` coincide con una secuencia de nodos hermanos (argumentos o sentencias).
+   - `$_` coincide con cualquier cosa de forma anónima.
+2. **Prepara una reescritura:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` devuelve una propuesta con `edit_id` y los archivos afectados, sin editar el disco.
+3. **Acepta o descarta:** `resolve(edit_id: "edit_1", action: "accept")` (todo o nada: si algún archivo cambió desde la preparación, toda la edición se rechaza y debe volver a ejecutarse).
+4. **Verifica con el compilador:** `lsp(action: "diagnostics", file: "*")` ejecuta el verificador del proyecto (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Corregir el enlace de GitHub
-
-El icono de enlace de una fila edita el propietario de GitHub del repositorio y el nombre del repositorio. Rara vez lo necesitas: un enlace sigue al id permanente del repositorio en la forja, así que un cambio de nombre o una transferencia se siguen automáticamente. Cambiar a qué repositorio de la forja apunta un enlace requiere a un administrador del espacio de trabajo, que lo comprueba en la forja con su propio inicio de sesión.
-
-Si la ruta más tarde nombra un repositorio **distinto** (el original se eliminó y se volvió a crear, o se movió y lo reemplazó otro), Control Center deja de enviarle cualquier cosa: ni tokens, pushes, comentarios ni solicitudes, incluidas tus propias revisiones y fusiones. La fila y las pull requests del repositorio muestran «_repo_ ahora apunta a un repositorio distinto» hasta que un administrador del espacio de trabajo pulse **Volver a vincular**.
-
-## Quién puede abrir el código
-
-Una concesión de repositorio por sí sola no abre sus archivos. Para abrir archivos, diffs, búsqueda o una terminal de él, un miembro necesita la concesión de Control Center, y su propio inicio de sesión en la forja debe poder leer el repositorio. Los administradores del espacio de trabajo no están exentos; el propietario del servidor sí. Consulta [El código sigue a la forja](/es-MX/manual/conceptos/autorizacion/#el-código-sigue-a-la-forja).
-
-La misma regla decide quién puede abrir un espacio que usa el repositorio. Consulta [Los espacios siguen a sus repositorios](/es-MX/manual/conceptos/autorizacion/#los-espacios-siguen-a-sus-repositorios). Para conceder repositorios a un miembro, consulta [Invitar y gestionar miembros](/es-MX/manual/guias/administrar-miembros/).
-
-## Quitar un repo
-
-1. Abre **Ajustes → Espacio de trabajo → Repositorios**.
-2. Haz clic en el icono de papelera de la fila.
-3. Confirma «¿Quitar repositorio del espacio de trabajo?»
-
-El checkout en disco no se toca. Quitar un repositorio requiere a un administrador del espacio de trabajo. Elimina el índice de código del repositorio, el permiso de cada miembro sobre él y las credenciales de la forja guardadas para él, como un token de automatización de GitLab o Bitbucket. El mismo checkout registrado en otro espacio de trabajo no se ve afectado.
-
-## Solución de problemas
-
-### Tengo una concesión pero el repositorio dice que mi cuenta no puede leerlo
-
-Tu propia cuenta de la forja no puede leer el repositorio, así que Control Center le oculta su código aunque el espacio de trabajo lo haya concedido. Inicia sesión en la forja en **Ajustes → Tú → Perfil → Alojamiento de código** si aún no lo has hecho, o pide al propietario del repositorio en la forja que te dé acceso. El repositorio se abre en cuanto tu cuenta de la forja pueda leerlo.
-
-### «Ya no existe nada en esta ruta del servidor»
-
-La carpeta se movió o se eliminó en la máquina del servidor. Vuelve a ponerla, o pide a un administrador del espacio de trabajo que quite el repositorio con **Quitar** en el aviso y lo agregue de nuevo desde su carpeta actual.
-
-### «Esta carpeta no puede usarse como repositorio»
-
-La carpeta guardada es la carpeta de datos del propio servidor, algo dentro de ella, o la carpeta de almacenamiento del propio espacio de trabajo. Ninguna de ellas puede ser un repositorio. Un administrador del espacio de trabajo lo quita con **Quitar** en el aviso, y luego lo agrega de nuevo desde la carpeta real del checkout.
-
-### «No se pudo confirmar tu acceso a la forja»
-
-Control Center no pudo contactar la forja para comprobar que tu cuenta puede leer el repositorio, así que lo rechazó en lugar de suponer. Inténtalo de nuevo en un momento.
+Usa `lsp_rename` para renombrar símbolos teniendo en cuenta las referencias, `search`/`search_files` para cadenas o nombres de archivo simples, y `code_impact` para el alcance del impacto.
 
 ## Guías relacionadas
 
-- [Buscar código con el grafo de código](/es-MX/manual/guias/buscar-codigo/)
-- [Invitar y gestionar miembros](/es-MX/manual/guias/administrar-miembros/)
-- [Ejecutar agentes en paralelo](/es-MX/manual/guias/agentes-en-paralelo/)
-- [Configurar la integración con GitHub](/es-MX/manual/guias/integracion-github/)
-- [Tu primer espacio de trabajo](/es-MX/manual/tutoriales/primer-espacio-de-trabajo/)
+- [Miembros y acceso al espacio de trabajo](/es-MX/manual/guias/administrar-miembros/)
+- [Ejecutar agentes en paralelo y en conjunto](/es-MX/manual/guias/agentes-en-paralelo/)
+- [Conectar clientes y servidores MCP](/es-MX/manual/guias/servidor-mcp/)
 
 ## Conceptos relacionados
 
-- [Espacios de trabajo y aislamiento](/es-MX/manual/conceptos/espacios-de-trabajo/)
+- [Memoria e inteligencia de código](/es-MX/manual/conceptos/memoria-y-conocimiento/)
+- [Espacios de trabajo y trabajo multiusuario](/es-MX/manual/conceptos/espacios-de-trabajo/)

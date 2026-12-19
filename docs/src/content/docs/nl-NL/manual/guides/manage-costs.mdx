@@ -1,67 +1,64 @@
 ---
-title: Kosten beheren
-description: Zie wat je agenten uitgeven, begrens een autonome run en beperk het tokengebruik.
+title: Kosten, observeerbaarheid en diagnose
+description: Houd de uitgaven van agents bij en begrens die, inspecteer live runs en scriptlogboeken, en los problemen op met agents die niet starten.
 slug: nl-NL/handleiding/gidsen/kosten-beheren
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Elke agentrun registreert zijn tokens en geschatte kosten. Prijzen komen uit de models.dev-catalogus; een model dat de catalogus niet kan prijzen, zoals een lokaal model, registreert **$0** terwijl de tokenaantallen wel worden vastgelegd.
+Open **Observeerbaarheid** in de voettekst van de zijbalk om gebruik, kosten, live agents, kwaliteitsevaluaties en codemodus-uitvoeringen te bekijken (leest de nieuwste 2.000 runs op de server). Prijzen komen van models.dev (niet-geprijsde of lokale modellen registreren **$0**).
 
-## Zien wat je uitgeeft
+De **gebruikschip** in de titelbalk toont ook live quotumvensters van abonnementen en vooruitbetaalde saldi over alle verbonden accounts.
 
-### Observeerbaarheid
+## Tabbladen van Observeerbaarheid
 
-Open **Observeerbaarheid** via de voettekst van de zijbalk. Het tabblad **Gebruik** toont tokentotalen en activiteit over tijd. Het tabblad **Overzicht** is de belangrijkste kostenweergave:
-
-- Grafieken voor activiteit en kosten, en de kostenverdeling tussen de hoofdagent, zijn subagenten en zijn adviseur
-- De agents met de hoogste kosten (de eerste tien, met een schakelaar voor alle). Selecteer er een om de rest van het tabblad op die agent te filteren
-
-De overige tabbladen, en welke runs de hub leest, staan in [Observeerbaarheid lezen](/nl-NL/handleiding/gidsen/observeerbaarheid/).
-
-### Gebruik van providerabonnementen
-
-De gebruikschip in de titelbalk toont hoeveel van elk verbonden providerabonnement je hebt gebruikt, of het resterende saldo op een vooruitbetaald account. Open hem voor de gebruiksvensters van elk account en wanneer die opnieuw beginnen. Een providerpagina onder **Instellingen → Server → Modelaanbieders** en het paneel in de menubalk tonen hetzelfde.
-
-### De runs van één agent
-
-**Instellingen → Werkruimte → Agenten** → selecteer een agent → **Logboeken** toont zijn runs. Dit tabblad toont geen kosten; gebruik daarvoor de tabel per agent op het tabblad **Overzicht**.
-
-## Een autonome run begrenzen
-
-Deze runs hebben een kostenlimiet. Een run die je start door een bericht te sturen heeft die niet.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Run | Limiet |
+| Tabblad | Wat het toont |
 | --- | --- |
-| Een segment van een doel | 5 dollar, of wat er van het budget van het doel over is als dat minder is |
-| Een doel | 50 dollar, tenzij je `--budget <dollars>` meegeeft |
-| De review van een doel | 2 dollar, of wat er over is, aangerekend aan het doel |
-| Een run die een schema of bewaking start | 5 dollar; het schema stopt bij zijn eigen kostenlimiet (50 dollar, tenzij je `--budget` meegeeft, of het standaardbedrag van de werkruimte) |
-| De review na een doel, of `/refine` | 1 dollar |
+| **Gebruik** | Totaal aantal tokens, actieve reeksen, activiteitskalender van 1 jaar (Dagelijks / Wekelijks / Cumulatief), trends van 7/30 dagen en modelverdeling |
+| **Overzicht** | Kostengrafieken gefilterd op bereik, agent, model, status of rol, **Kosten per rol** (hoofd / subagent / adviseur), **Tokenmodel (5 assen)**, topagents, runlijst en alleen lokale aantallen frustratiesignalen |
+| **Live** | Draaiende agents met live transcript en **Agent stoppen**, fleet-**Workers** en **Jobs**, en alleen lokale **Geconfigureerde limieten** / doelen (alleen adviserend; ze stoppen runs niet) |
+| **Kwaliteit** | Campagnes voor skillevaluatie, benchmark van recente runs (slagingspercentage, **Kosten / taak**, trials, kopieerbaar Markdown-rapport) en evaluatiesuites |
+| **Codeuitvoeringen** | Knop rechtsboven die elk [codemodus](/nl-NL/handleiding/concepten/codemodus/)-script toont, filterbaar op resultaat, run of agent |
 
-- Een run met een limiet stopt wanneer de geprijsde uitgaven de limiet bereiken.
-- Een doel dat zijn budget bereikt, stopt met **Budget uitgeput** en hervat alleen met een hoger budget, dat alleen de persoon die het heeft gestart kan geven.
-- Een pipeline-run die bij de limiet van zijn orkestratie wordt vastgehouden, wacht tot zijn aanvrager op de pagina van de pipeline-run op **Limiet verhogen** drukt.
+## Autonome uitgaven begrenzen en tokengebruik verminderen
 
-## Tokengebruik beperken
+Interactieve chatbeurten hebben geen harde limiet. Autonome runs hanteren deze limieten:
 
-- **Compacteer een lange conversatie.** Typ `/compact` om oudere geschiedenis samen te vouwen tot een samenvatting. Zie [Gespreksgeschiedenis](/nl-NL/handleiding/concepten/gespreksgeschiedenis/).
-- **Kies het inspanningsniveau.** De **Reasoning-inspanning** van een agent (**Instellingen → Werkruimte → Agenten**) biedt de niveaus die zijn model publiceert.
-- **Kies het model per agent.** Een triage-agent kan op een goedkoop model draaien, terwijl een architectuuragent op een duur model draait.
-- **Zoek naar runs met uitzonderlijk hoge tokenaantallen.** Open het transcript van alles wat ongewoon is in de runlijst van **Overzicht**. Veelvoorkomende oorzaken zijn een lange systeemprompt of persona, een conversatie die had moeten worden gecompacteerd, en een taak die in meerdere taken had moeten worden opgesplitst.
+| Type run | Standaardlimiet |
+| --- | --- |
+| Doel (`--budget <dollars>`) | $50 totaal ($5 per segment, $2 per review die op het doel wordt afgeschreven) |
+| Schema- / bewakingsrun | $5 per run; schemalimiet van $50 (of `--budget` / standaard van de werkruimte) |
+| Review na het doel of `/refine` | $1 |
+
+Wanneer een run met limiet zijn plafond bereikt, stopt hij (**Budget uitgeput** voor doelen; **Limiet verhogen** bij pipelineruns die zijn vastgehouden op een orkestratielimiet).
+
+**Om tokengebruik te verlagen:** voer `/compact` uit in lange chats, verlaag de **Reasoning-inspanning** per agent, gebruik goedkopere modellen voor triage- en synthesizeragents, en bekijk afwijkende transcripten in **Overzicht**.
+
+## Een agent diagnosticeren
+
+Werk van boven naar beneden wanneer een agent niet reageert of faalt:
+
+1. **Run-logboeken:** open **Instellingen → Werkruimte → Agents → `<agent>` → Logboeken → Bekijken** voor de ruwe gebeurtenisstroom (**Stoppen** / **Actieve stoppen** bedienen actieve runs).
+   - *Geen runs:* het bericht heeft de agent niet correct met `@` vermeld; controleer stap 2.
+   - *Directe fout:* startfout, ontbrekende credential, of *„Deze server heeft geen sandbox, dus alleen de eigenaar ervan kan hier agents uitvoeren“* (zie [Guardrails en sandboxbeleid](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)).
+   - *Blijft hangen:* stop de run en controleer **Geavanceerd → Time-out bij stilte (minuten)**.
+2. **Backend-probe:** **Instellingen → Server → Modelproviders → Gedetecteerde runners**. Klik op **Vernieuwen** om de `PATH` van de serverhost opnieuw te controleren. (Apps die via de grafische interface zijn gestart, missen soms shell-only `PATH`-items.)
+3. **Serverstatus:** **Instellingen → Server → Verbinding en status**, of `curl http://localhost:9030/healthz`.
+4. **Hostdiagnose:** **Instellingen → Server → Onderhoud → Diagnose en privacy** toont de sandboxbackends, de status van het embeddingmodel en het **Logniveau**.
+
+### Veelvoorkomende oplossingen
+
+- **Kan niet pushen of geen PR openen:** `Control Center policy: …` betekent dat een guardrail het heeft geweigerd of dat een goedkeuring is verlopen (**Instellingen → Werkruimte → Agentmachtigingen**). Credentialfouten betekenen dat GitHub niet is verbonden of dat de GitHub App niet op die repository is geïnstalleerd.
+- **Server start niet:** een native bibliotheek of de codemodus-runner ontbreekt (er is geen terugval naar een beperkte modus). Installeer opnieuw, of voer `scripts/natives/build_natives.sh && scripts/build_server.sh` uit.
+- **Codemodus niet beschikbaar (`repl` ontbreekt):** controleer **Instellingen → Werkruimte → Codemodus** of de regel `code_mode=…` in het startlog.
+- **Actie stil geweigerd:** onbeantwoorde goedkeuringen worden na een time-out automatisch geweigerd.
 
 ## Gerelateerde gidsen
 
-- [Observeerbaarheid lezen](/nl-NL/handleiding/gidsen/observeerbaarheid/)
-- [Een agent maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
-- [Adapters en modellen beheren](/nl-NL/handleiding/gidsen/adapters/)
-- [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/)
-- [Agentconfiguratie](/nl-NL/handleiding/referentie/agentconfiguratie/)
+- [Modelproviders en adapters](/nl-NL/handleiding/gidsen/adapters/)
+- [Langlopende doelen](/nl-NL/handleiding/gidsen/doel-nastreven/)
+- [Beveiligingsregels en sandboxbeleid](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)
 
 ## Gerelateerde concepten
 
-- [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/)
+- [Toolcontext en codemodus](/nl-NL/handleiding/concepten/codemodus/)
+- [Evals en kwaliteit](/nl-NL/handleiding/concepten/evals-en-kwaliteit/)

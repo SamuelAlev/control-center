@@ -1,70 +1,49 @@
 ---
-title: Ruang kerja dan pengasingan
-description: Mengapa ruang kerja ialah sempadan penyewa yang tegas, apa yang berada di dalamnya, apa yang dikongsi merentas pelayan, dan cara ruang kerja dicipta, dipadam dan dipindahkan.
+title: Ruang kerja dan kerjasama berbilang pengguna
+description: Mengapa setiap projek tinggal dalam pangkalan datanya yang terasing, bagaimana manusia dan ejen bekerjasama sebagai pelaku setara, dan bagaimana kehadiran berbeza daripada data yang disimpan.
 slug: ms-MY/manual-pengguna/konsep/ruang-kerja
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Apakah itu ruang kerja?
-
-Ruang kerja ialah penyewa pengasingan peringkat atas dalam Control Center. Ia mengumpulkan ejen, repositori, ruang, tiket, memori, pipeline dan ahli ke dalam satu konteks terbatas. Segala yang berlaku di dalam ruang kerja kekal di dalamnya.
-
-Ruang kerja lazimnya sepadan dengan satu projek atau satu pangkalan kod. Anda mungkin mempunyai ruang kerja berasingan untuk "api-service", "frontend-v2" dan "infrastructure".
+Satu **ruang kerja** ialah sempadan di sekeliling satu projek atau pangkalan kod (contohnya `api-service` atau `frontend-v2`). Segala-galanya di dalamnya — ejen, repositori, ruang, dokumen, tiket, memori, pipeline, dan ahli — kekal sepenuhnya berasingan daripada setiap ruang kerja lain.
 
 ## Satu ruang kerja, satu pangkalan data
 
-Setiap ruang kerja menyimpan datanya dalam fail pangkalan datanya sendiri pada pelayan: ejen, repositori, ruang dan perbualan mereka, tiket dan projek, memori, saluran paip dan larian mereka, keadaan PR, log larian, ahli, jemputan dan geran repositori. Folder pada pelayan juga memuat apa yang bukan baris pangkalan data, seperti pokok kerja ruang, fail ejen dan kemahiran, serta kelayakan bot sembang. Indeks kod dan cache data forge terletak di sebelah pangkalan data sebagai fail berasingan; kedua-duanya dibina semula apabila tiada dan tidak disertakan dalam sandaran.
+Pada cakera, setiap ruang kerja mempunyai fail pangkalan data SQLite dan folder sendiri pada pelayan. Indeks kod dan cache forge berada bersebelahan pangkalan data dan dibina semula secara automatik (serta dikecualikan daripada sandaran).
 
-Kerana sempadan itu ialah sebuah fail, pengasingan bersifat struktur dan bukan penapis yang seseorang perlu ingat. Setiap operasi menamakan ruang kerja yang ia bertindak ke atasnya; tiada "ruang kerja semasa" yang tersirat pada pelayan. ID yang milik ruang kerja lain ditolak, tidak sekali-kali dijawab secara senyap. Ejen dalam satu ruang kerja tidak boleh menghantar mesej kepada ejen dalam ruang kerja lain, membaca memori ruang kerja lain atau melihat tiketnya.
+Oleh kerana pengasingan dikuatkuasakan oleh fail berasingan dan bukannya penapis pertanyaan, setiap operasi pelayan memerlukan `workspace_id` yang nyata. Ejen dalam satu ruang kerja tidak sekali-kali boleh membaca memori ruang kerja lain, menghantar mesej kepada ejennya, atau melihat tiketnya. Menambah folder repositori yang sama ke dua ruang kerja mencipta dua salinan bebas.
 
-Repositori ditambah bagi setiap ruang kerja. Mendaftarkan checkout yang sama dalam dua ruang kerja mencipta dua repositori bebas, setiap satunya dengan indeks kod dan geran sendiri. Lihat [Tambah repo ke ruang kerja](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/).
+**Yang kekal peringkat pelayan:** senarai ruang kerja, akaun dan keutamaan pengguna, peranti yang dipasangkan, suapan berita peribadi anda, barisan kerja armada, dan tetapan pemasangan (had SSO dan had dasar terurus).
 
-## Keahlian, bukan kunci pasangan, yang memberikan akses
+## Mencipta, mengeksport dan memadam ruang kerja
 
-Memegang kelayakan peranti mengesahkan identiti _peranti_. Ia tidak memberi kuasa terhadap apa-apa di dalam ruang kerja. Setiap operasi ruang kerja menyemak peranan keahlian pemanggil dalam ruang kerja itu, dan operasi yang mendedahkan kod turut menyemak geran repositori pemanggil. Kunci pasangan yang sah tanpa keahlian akan mendapat `Not a member of this workspace`.
+Hanya **pemilik pelayan** mencipta ruang kerja (pentadbir ruang kerja tidak boleh). Pencipta menjadi **pemilik** ruang kerja. Setiap ruang kerja baharu dimulakan dengan enam ejen benih (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), pipeline terbina dalam, dan suite eval permulaan.
 
-Lihat [Multiplayer](/ms-MY/manual-pengguna/konsep/multipemain/) untuk peranan dan kehadiran, dan [Jemput dan urus ahli](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/) untuk cara melakukannya.
+Oleh kerana ruang kerja ialah satu fail pangkalan data tunggal, mengeksport dan memindahkannya ialah salinan fail (pangkalan data sahaja — lihat [Sandaran dan pemulihan](/ms-MY/manual-pengguna/panduan-cara/sandarkan-dan-pulihkan/)). Hanya **pemilik** ruang kerja boleh memadam ruang kerja.
 
-## Yang dikongsi oleh pelayan merentas ruang kerja
+## Manusia dan ejen sebagai pelaku setara
 
-Beberapa perkara benar-benar meliputi seluruh pelayan dan berada di luar setiap ruang kerja:
+Setiap tindakan (mesej, tiket, semakan, rancangan, log audit) mengaitkan sama ada orang tertentu atau ejen tertentu — tidak sekali-kali akaun generik yang dikongsi.
 
-- senarai ruang kerja, dengan nama, logo dan pemilik masing-masing;
-- orang, keutamaan mereka dan peranti berganding: satu orang ialah satu akaun
-  merentas setiap ruang kerja;
-- suapan berita, yang bersifat setiap orang, jadi suapan yang anda tambah
-  akan mengikut anda ke dalam setiap ruang kerja;
-- barisan gilir fleet yang menyewa kerja kepada pekerja;
-- tetapan seluruh pemasangan seperti sambungan SSO dan polisi tindakan terurus,
-  yang hanya boleh mengetatkan guardrail ruang kerja.
+- **Kunci pemasangan vs keahlian:** kunci pemasangan mengesahkan *peranti*; **keahlian ruang kerja** (dan geran repositori) membenarkan apa yang pengguna itu boleh lihat dan lakukan.
+- **Dua lorong kerjasama:**
+  - **Kehadiran langsung (dalam memori sahaja):** siapa yang dalam talian, di mana mereka, dan penunjuk menaip tamat tempoh selepas beberapa degupan terlepas serta tidak sekali-kali disimpan ke cakera. Lokasi menghormati keterlihatan repositori.
+  - **Rekod kekal (pangkalan data):** mesej, tiket, dan nota menyelesaikan suntingan serentak mengikut **susunan penerimaan pelayan** (penulis terakhir menang; suntingan tiket digabungkan mengikut medan).
 
-Analitik menunjukkan satu ruang kerja pada satu masa; pemilih ruang kerja dan penukar ruang kerja ialah satu-satunya tempat yang menyenaraikan beberapa ruang kerja.
+## Ikut, kemudi, ambil alih, dan serahkan semula
 
-## Mencipta ruang kerja
+- **Ikut:** klik avatar rakan sepasukan untuk mengikuti pandangan mereka sehingga anda menavigasi pergi atau menukar ruang kerja.
+- **Kemudi:** menghantar mesej kepada larian yang sedang berjalan akan beratur untuk sempadan giliran seterusnya dan bukannya membunuh larian. (Mengemudi larian orang lain memerlukan akses tulis repositori.)
+- **Ambil alih:** menjeda setiap larian aktif dalam perbualan pada sempadan giliran bersih seterusnya (larian Claude Code sebaliknya dihentikan) dan menyekat larian baharu merentasi permulaan semula supaya anda boleh menyunting pokok kerja dengan selamat.
+- **Serahkan semula:** menyambung semula larian yang dijeda dengan ringkasan perubahan dalam pokok kerja (pemegang atau pentadbir ruang kerja).
 
-Hanya [pemilik pelayan](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan) boleh mencipta ruang kerja. Admin ruang kerja atau pemilik ruang kerja tidak boleh mencipta yang lain. Seseorang yang belum berada dalam mana-mana ruang kerja melihat **Anda belum berada dalam mana-mana ruang kerja**, yang meminta mereka supaya pemilik pelayan mencipta satu atau admin ruang kerja menjemput mereka.
+## Panduan berkaitan
 
-Pencipta menjadi pemilik ruang kerja. Setiap ruang kerja baharu kemudiannya disemai dengan:
-
-- satu **ejen CEO** serta lima pakar, `qa`, `architect`, `engineer`,
-  `librarian` dan `content-synthesizer`, yang melapor kepada CEO;
-- **saluran paip terbina** dan pencetusnya;
-- **suite eval permulaan**.
-
-Ejen yang disemai tidak mempunyai penyesuai atau model yang ditetapkan. Pilih satu bagi setiap ejen di **Tetapan → Ruang kerja → Ejen**. Lihat [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/).
-
-## Memadam, mengeksport dan memindahkan
-
-Hanya **pemilik** ruang kerja boleh memadamnya. Pemadaman mengeluarkan pangkalan data dan folder ruang kerja serta-merta dan tidak boleh dibatalkan. Sandaran berjadual bagi ruang kerja kekal untuk pemilik pelayan kutip atau buang.
-
-Oleh kerana ruang kerja ialah satu fail, memindahkannya ialah operasi fail: admin mengeksport salinan yang konsisten semasa pelayan terus berjalan, dan pemilik pelayan mengimportnya ke dalam pemasangan ini atau yang lain. Sandaran, eksport dan import hanya membawa pangkalan data, bukan selebihnya folder ruang kerja. Lihat [Sandar dan pulihkan](/ms-MY/manual-pengguna/panduan-cara/sandarkan-dan-pulihkan/) dan [Apa yang tidak terkandung dalam sandaran](/ms-MY/manual-pengguna/rujukan/sandaran/#apa-yang-tidak-terkandung-dalam-sandaran).
+- [Ahli dan akses ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/)
+- [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/)
+- [Sandarkan dan pulihkan](/ms-MY/manual-pengguna/panduan-cara/sandarkan-dan-pulihkan/)
 
 ## Konsep berkaitan
 
-- [Multipemain](/ms-MY/manual-pengguna/konsep/multipemain/): keahlian, peranan dan geran repo — separuh akses daripada pengasingan
-- [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/): ejen milik tepat satu ruang kerja
-- [Memori dan pengetahuan](/ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan/): memori berskop ruang kerja
-- [Seni bina](/ms-MY/manual-pengguna/konsep/seni-bina/): di mana pangkalan data berada dalam pemisahan klien/pelayan
-- [Sandarkan dan pulihkan](/ms-MY/manual-pengguna/panduan-cara/sandarkan-dan-pulihkan/): mengambil snapshot, memindahkan ruang kerja, menyimpan salinan di tempat lain
-- [Sandaran, eksport dan import](/ms-MY/manual-pengguna/rujukan/sandaran/): setiap operasi, laluan, medan manifes dan had
-- [Tambah repositori](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/): mendaftarkan checkout ke dalam ruang kerja
+- [Kebenaran, peranan, dan SSO](/ms-MY/manual-pengguna/konsep/kebenaran/)
+- [Seni bina dan pengerahan](/ms-MY/manual-pengguna/konsep/seni-bina/)

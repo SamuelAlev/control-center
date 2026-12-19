@@ -1,67 +1,64 @@
 ---
-title: Zarządzaj kosztami
-description: Zobacz, ile wydają Twoi agenci, ogranicz autonomiczne uruchomienie i zmniejsz zużycie tokenów.
+title: Koszty, obserwowalność i diagnostyka
+description: Śledź i ograniczaj wydatki agentów, sprawdzaj uruchomienia na żywo i logi skryptów oraz diagnozuj agentów, którzy nie chcą się uruchomić.
 slug: pl-PL/podrecznik/poradniki/zarzadzanie-kosztami
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Każde uruchomienie agenta zapisuje swoje tokeny i szacowany koszt. Ceny pochodzą z katalogu models.dev; model, którego katalog nie potrafi wycenić, na przykład model lokalny, zapisuje **$0**, ale jego liczba tokenów nadal jest rejestrowana.
+Otwórz **Obserwowalność** w stopce paska bocznego, aby sprawdzić zużycie, koszty, agentów na żywo, oceny jakości i wykonania trybu kodu (odczytuje 2000 najnowszych uruchomień na serwerze). Ceny pochodzą z models.dev (modele bez ceny lub lokalne zapisują **$0**).
 
-## Zobacz, ile wydajesz
+**Chip zużycia** w pasku tytułu pokazuje też na żywo okna limitów planu i salda przedpłacone dla połączonych kont.
 
-### Obserwowalność
+## Zakładki obserwowalności
 
-Otwórz **Obserwowalność** ze stopki paska bocznego. Karta **Użycie** pokazuje sumy tokenów i aktywność w czasie. Karta **Analizy** to główny widok kosztów:
-
-- Wykresy aktywności i kosztów oraz podział kosztów między głównego agenta, jego podagentów i jego doradcę
-- Agenci o najwyższym koszcie (pierwsza dziesiątka, z przełącznikiem pokazania wszystkich). Wybierz jednego, aby przefiltrować resztę karty do tego agenta
-
-Pozostałe karty i to, które uruchomienia odczytuje hub, opisano w [Czytaj dane z obserwowalności](/pl-PL/podrecznik/poradniki/obserwowalnosc/).
-
-### Użycie planu dostawcy
-
-Wskaźnik użycia na pasku tytułu pokazuje, jaką część każdego podłączonego planu dostawcy wykorzystano albo ile zostało salda na koncie przedpłaconym. Otwórz go, aby zobaczyć okna użycia każdego konta i terminy ich resetowania. Strona dostawcy w **Ustawienia → Serwer → Dostawcy modeli** oraz panel w zasobniku pokazują to samo.
-
-### Uruchomienia pojedynczego agenta
-
-**Ustawienia → Obszar roboczy → Agenci** → wybierz agenta → **Logi** wyświetla listę jego uruchomień. Ta karta nie pokazuje kosztu; w tym celu użyj tabeli dla poszczególnych agentów na karcie **Analizy**.
-
-## Ustaw limit autonomicznego uruchomienia
-
-Te uruchomienia mają limit wydatków. Uruchomienie, które zaczynasz wysłaniem wiadomości, nie ma.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Uruchomienie | Limit |
+| Zakładka | Co pokazuje |
 | --- | --- |
-| Segment celu | 5 dolarów albo to, co zostało z budżetu celu, jeśli to mniej |
-| Cel | 50 dolarów, chyba że podasz `--budget <dollars>` |
-| Recenzja celu | 2 dolary albo to, co zostało, obciążane celowi |
-| Uruchomienie, które startuje harmonogram albo obserwacja | 5 dolarów; harmonogram zatrzymuje się na własnym limicie kosztów (50 dolarów, chyba że podasz `--budget`, albo domyślny limit obszaru roboczego) |
-| Recenzja po celu albo `/refine` | 1 dolar |
+| **Użycie** | Łączna liczba tokenów, aktywne serie, roczny kalendarz aktywności (Dziennie / Tygodniowo / Narastająco), trendy 7- i 30-dniowe oraz podział na modele |
+| **Analizy** | Wykresy kosztów filtrowane według zakresu, agenta, modelu, statusu i roli, **Koszt według roli** (główny / podagent / doradca), **Model tokenowy (5 osi)**, najlepsi agenci, lista uruchomień oraz lokalne liczniki sygnałów frustracji |
+| **Na żywo** | Działający agenci z transkryptem na żywo i **Ubij agenta**, flotowi **Workerzy** i **Zadania** oraz lokalne **Skonfigurowane limity** / cele (wyłącznie doradcze, nie zatrzymują uruchomień) |
+| **Jakość** | Kampanie ocen umiejętności, benchmark ostatnich uruchomień (wskaźnik sukcesu, **Koszt / zadanie**, próby, kopiowalny raport w Markdownie) oraz zestawy testów ewaluacyjnych |
+| **Wykonania kodu** | Przycisk w prawym górnym rogu, który wyświetla listę wszystkich skryptów [trybu kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/), filtrowalną według wyniku, uruchomienia lub agenta |
 
-- Uruchomienie z limitem zatrzymuje się, gdy wycenione wydatki osiągną limit.
-- Cel, który osiągnie swój budżet, zatrzymuje się na **Budżet wyczerpany** i wznawia się tylko z wyższym budżetem, który może nadać wyłącznie osoba, która go rozpoczęła.
-- Uruchomienie potoku wstrzymane na limicie orkiestracji czeka, aż jego zlecający naciśnie **Podnieś limit** na stronie uruchomienia potoku.
+## Ogranicz autonomiczne wydatki i zmniejsz zużycie tokenów
 
-## Ogranicz zużycie tokenów
+Interaktywne tury czatu nie mają twardego limitu. Autonomiczne uruchomienia egzekwują następujące limity:
 
-- **Skompaktuj długą konwersację.** Wpisz `/compact`, aby zwinąć starszą historię do podsumowania. Zobacz [Historia konwersacji](/pl-PL/podrecznik/koncepcje/historia-rozmow/).
-- **Wybierz poziom wysiłku.** **Wysiłek rozumowania** agenta (**Ustawienia → Obszar roboczy → Agenci**) oferuje poziomy, które publikuje jego model.
-- **Wybierz model dla każdego agenta.** Agent triażu może działać na tanim modelu, a agent architektury na drogim.
-- **Szukaj uruchomień z nadmiernymi liczbami tokenów.** Otwórz transkrypcję czegokolwiek niezwykłego na liście uruchomień na karcie **Analizy**. Typowe przyczyny to długi prompt systemowy lub persona, konwersacja, którą należało skompaktować, oraz zadanie, które powinno zostać podzielone na kilka.
+| Typ uruchomienia | Domyślny limit |
+| --- | --- |
+| Cel (`--budget <dollars>`) | $50 łącznie ($5 na segment, $2 za przegląd, obciążane celowi) |
+| Harmonogram / uruchomienie obserwacji | $5 na uruchomienie; limit harmonogramu $50 (albo `--budget` / domyślny limit obszaru roboczego) |
+| Przegląd po celu lub `/refine` | $1 |
+
+Gdy uruchomienie z limitem osiągnie pułap, zatrzymuje się (**Budżet wyczerpany** dla celów; **Podnieś limit** w uruchomieniach potoków wstrzymanych na limicie orkiestracji).
+
+**Aby ograniczyć zużycie tokenów:** w długich czatach uruchom `/compact`, obniż **Wysiłek rozumowania** dla każdego agenta, używaj tańszych modeli do agentów triażu i syntezy oraz sprawdzaj nietypowe transkrypcje w **Analizy**.
+
+## Diagnozowanie agenta
+
+Gdy agent nie odpowiada lub zawodzi, sprawdzaj od góry:
+
+1. **Logi uruchomienia:** otwórz **Ustawienia → Obszar roboczy → Agenci → `<agent>` → Logi → Wyświetl**, aby zobaczyć surowy strumień zdarzeń (**Zatrzymaj** i **Zabij uruchomione** sterują trwającymi uruchomieniami).
+   - *Brak uruchomień:* wiadomość nie wspomniała agenta poprawnie przez `@`; sprawdź krok 2.
+   - *Natychmiastowy błąd:* błąd uruchomienia, brakujące poświadczenie albo *„Ten serwer nie ma piaskownicy, więc agentów może tutaj uruchamiać tylko jego właściciel”* (zobacz [Zabezpieczenia i zasady piaskownicy](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/)).
+   - *Zawieszone w stanie uruchomienia:* zatrzymaj je i sprawdź **Zaawansowane → Limit czasu ciszy (minuty)**.
+2. **Sonda backendu:** **Ustawienia → Serwer → Dostawcy modeli → Wykryte runnery**. Kliknij **Odśwież**, aby ponownie sprawdzić `PATH` hosta serwera. (Aplikacje uruchamiane graficznie mogą nie widzieć wpisów `PATH` dostępnych tylko w powłoce.)
+3. **Stan serwera:** **Ustawienia → Serwer → Połączenie i status** albo `curl http://localhost:9030/healthz`.
+4. **Diagnostyka hosta:** **Ustawienia → Serwer → Konserwacja → Diagnostyka i prywatność** pokazuje backendy sandboxa oferowane przez ten host, stan modelu embeddingów i **Poziom logów**.
+
+### Typowe rozwiązania
+
+- **Nie można wypchnąć zmian ani otworzyć PR-a:** `Control Center policy: …` oznacza, że zabezpieczenie zablokowało operację albo wygasło zatwierdzenie (**Ustawienia → Obszar roboczy → Uprawnienia agentów**). Błędy poświadczeń oznaczają, że GitHub nie jest połączony albo aplikacja GitHub App nie jest zainstalowana w tym repozytorium.
+- **Serwer nie startuje:** brakuje natywnej biblioteki albo runnera trybu kodu (bez zdegradowanego trybu awaryjnego). Zainstaluj ponownie albo uruchom `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Tryb kodu niedostępny (brak `repl`):** sprawdź **Ustawienia → Obszar roboczy → Tryb kodu** albo linię logu startowego `code_mode=…`.
+- **Działanie cicho odrzucone:** nieodpowiedziane zatwierdzenia są automatycznie odrzucane po upływie limitu czasu.
 
 ## Powiązane poradniki
 
-- [Czytaj dane z obserwowalności](/pl-PL/podrecznik/poradniki/obserwowalnosc/)
-- [Utwórz i skonfiguruj agenta](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
-- [Zarządzaj adapterami i modelami](/pl-PL/podrecznik/poradniki/adaptery/)
-- [Diagnozuj agenta](/pl-PL/podrecznik/poradniki/diagnostyka-agenta/)
-- [Konfiguracja agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow/)
+- [Dostawcy modeli i adaptery](/pl-PL/podrecznik/poradniki/adaptery/)
+- [Długotrwałe cele](/pl-PL/podrecznik/poradniki/realizuj-cel/)
+- [Guardraile i polityki piaskownicy](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/)
 
 ## Powiązane koncepcje
 
-- [Cykl życia wysyłania agentów](/pl-PL/podrecznik/koncepcje/cykl-zycia-wysylania/)
+- [Kontekst narzędzi i tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/)
+- [Ewaluacje i jakość](/pl-PL/podrecznik/koncepcje/ewaluacje-i-jakosc/)

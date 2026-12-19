@@ -1,155 +1,86 @@
 ---
-title: 智能体配置
-description: 智能体实体上的每个字段，以及它使用的各个枚举。
+title: 智能体配置与工单生命周期
+description: 智能体实体字段、枚举、.agents/harness.json 设置、Shell 钩子、实时状态，以及工单状态转换和字段。
 slug: zh-CN/手册/参考/智能体配置
-sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
+sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 ---
-
-关于在应用中创建或编辑智能体的分步讲解，见[创建并配置智能体](/zh-CN/手册/操作指南/创建智能体/)。
 
 ## 智能体实体字段
 
-| 字段                    | 类型                   | 必填 | 说明                                                                                                                                                                                                |
-| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | `String`               | 是   | 唯一的智能体标识符                                                                                                                                                                                  |
-| `name`                  | `String`               | 是   | 用于 @ 提及的简短标识符                                                                                                                                                                             |
-| `title`                 | `String`               | 是   | 人类可读的职位名称                                                                                                                                                                                  |
-| `agentMdPath`           | `String`               | 是   | 智能体 `.md` 定义文件的绝对路径                                                                                                                                                                     |
-| `workspaceId`           | `String`               | 是   | 所属工作区（不可为 null）                                                                                                                                                                           |
-| `reportsTo`             | `String?`              | 否   | 上级智能体 id                                                                                                                                                                                       |
-| `skills`                | `AgentSkills`          | 是   | 技能标识符的集合                                                                                                                                                                                    |
-| `persona`               | `String?`              | 否   | 自由文本的行为指令                                                                                                                                                                                  |
-| `systemPrompt` | `String?` | 否 | 额外指令，作为“Agent instructions”部分添加到组装后的提示词中。它不会替代提示词的其余部分 |
-| `adapterId` | `String?` | 否 | 推理适配器 ID：`cc-harness`（Control Center，内置）或 `claude-code`。为 null 时运行于 `cc-harness` |
-| `modelId`               | `String?`              | 否   | 该适配器内的模型 id                                                                                                                                                                                 |
-| `strictMode` | `bool` | 否 | 默认 `false`。显示为 **严格身份校验**。写入该行以及智能体的 `AGENTS.md`；运行时没有任何内容读取它 |
-| `effort`                | `String?`              | 否   | 推理档位 id（例如 `'low'`、`'xhigh'`），取自所选模型的 `thinkingLevels`                                                                                                                             |
-| `contextSize` | `int?` | 否 | 最大上下文窗口大小（以 token 计）。内置 harness 会将其窗口限制在此值；对于 Claude Code，窗口由模型 ID 决定，而上下文计量表以此为基准进行衡量 |
-| `role`                  | `AgentRole?`           | 否   | 智能体的角色                                                                                                                                                                                        |
-| `monthlyBudgetMicros`    | `int`                  | 否   | 以微美元计的月度支出上限（默认 `0`，即不限）                                                                                                                                                          |
-| `silenceTimeoutMinutes` | `int?` | 否 | 静默超时的覆盖值，以分钟计；必须为 null 或落在 1–240 之间 |
-| `maxConcurrentTasks`    | `int`                  | 否   | 默认 `1`。在线状态模型报告的容量数值（运行中和队列中的计数都会与它比较）                                                                                                                            |
-| `visibility`            | `AgentVisibility`      | 否   | 默认 `workspace`                                                                                                                                                                                    |
-| `lifecycleStatus` | `AgentLifecycleStatus` | 否 | 治理状态（默认 `active`）。由预算硬性停止写入，并渲染在组织架构图和在线状态名册上 |
-| `budgetPolicyId`        | `String?`              | 否   | 共享预算策略 id；为 null 时直接应用 `monthlyBudgetMicros`                                                                                                                                            |
-| `createdAt`             | `DateTime`             | 是   | 创建时间戳                                                                                                                                                                                          |
-
-`name` 和 `title` 都必须非空。智能体表单中没有 `monthlyBudgetMicros`、`budgetPolicyId`、`role`、`visibility` 或 `maxConcurrentTasks` 字段。
-
-## AgentRole 枚举
-
-| 角色       | 标签     | 说明                             |
-| ---------- | -------- | ------------------------------------ |
-| `ceo`      | CEO      | 战略方向与治理 |
-| `coder`    | Coder    | 编写和评审代码 |
-| `reviewer` | Reviewer | PR 与代码评审 |
-| `qa`       | QA       | 测试与质量保证                   |
-| `designer` | Designer | UX/UI 设计 |
-| `security` | Security | 漏洞评估 |
-| `devops`   | DevOps   | 基础设施与部署                   |
-| `pm`       | PM       | 需求与优先级排序 |
-| `general`  | General  | 通用，无特定专长 |
-
-## AgentVisibility 枚举
-
-| 取值       | 说明                                                                       |
-| ----------- | ------------------------------------------------------- |
-| `workspace` | 默认值；未知的以及为 null 的存储值都解析为它 |
-| `private`   | 仅对创建它的用户可见                       |
-
-## AgentLifecycleStatus 枚举
-
-| 取值       | 说明                                                                       |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `active`   | 默认值。唤醒仅会针对这一状态投递 |
-| `paused`   | 由预算硬性停止设置。发送给你的消息仍会派发；唤醒最多等待 7 天 |
-| `archived` | 已退役，并从活动名册中隐藏。其唤醒会被跳过 |
-
-## 权限
-
-智能体不带任何权限标志。推送、打开和发布 pull request、写入跟踪器以及网络出站，都是操作类别（`gitPush`、`prCreate`、`prPublish`、`vendorSyncWrite`、`networkEgress`），由[护栏](/zh-CN/手册/概念/护栏/)在工作区、智能体或空间范围内解析。
-
-## AgentSkills
-
-不可变且不区分大小写的技能标识符集合。
-
-```
-{'flutter', 'dart', 'rest-api'}
-```
-
-## 运行框架设置
-
-在内置运行框架上，`.agents/harness.json` 文件用于调整运行。系统先从运行的工作目录读取该文件，然后再从智能体自己的文件夹（`agents/<slug>/`）读取；找到的第一个文件生效，无法解析的文件则使用默认值。所有键都是可选的。
-
-| 键 | 取值 | 作用 |
+| 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `streamRules` | `{pattern, reminder}` 列表 | 当模型的流式输出匹配正则表达式 `pattern` 时，该轮次会被放弃，并在添加 `reminder` 作为系统消息后重新开始。每条规则在每次运行中最多触发一次 |
-| `advisor.enabled` | `true` / `false`（默认） | 开启第二个模型，用于审查运行的进展 |
-| `advisor.model` | 模型 ID | 顾问的模型，须是运行的提供方所提供的模型。默认为运行自身的模型 |
-| `advisor.everyTurns` | 至少为 1 的整数（默认 `3`） | 在调用工具的轮次中，每隔多少轮询问一次顾问 |
-| `advisor.instructions` | 文本 | 添加到顾问的指令中 |
-| `compaction.policy` | `current`（默认）、`masking`、`hybrid` | `masking` 用可供智能体读回的句柄替换过期的工具结果，只有在这样做还不够时才进行摘要；`hybrid` 同时进行遮蔽和摘要 |
-| `compaction.snapshots` | `true` / `false`（默认） | 当模型能够读取图像时，将旧历史折叠为图像而不是摘要 |
-| `toolExecution.maxParallel` | 整数（默认 `4`） | 同时运行的工具调用数量上限 |
-| `toolExecution.overlapReadOnly` | `true` / `false`（默认） | 在模型仍在流式输出时就开始只读工具调用 |
+| `id`、`workspaceId` | `String` | 唯一 ID 及所属工作区（必填） |
+| `name`、`title` | `String` | 简短的 `@` 提及 ID 和角色标题（必填，不能为空） |
+| `agentMdPath` | `String` | 智能体 `.md` 定义文件的路径 |
+| `reportsTo` | `String?` | 上级智能体 ID |
+| `skills` | `AgentSkills` | 不区分大小写的不可变技能 ID 集合 |
+| `persona`、`systemPrompt` | `String?` | 行为人设，以及追加的 **智能体指令** |
+| `adapterId`、`modelId` | `String?` | `cc-harness`（为 null 时的默认值）或 `claude-code`；模型 ID |
+| `effort` | `String?` | 推理档位 ID（来自模型的 `thinkingLevels`） |
+| `contextSize` | `int?` | 最大上下文 token 数（限制内置智能体；为 Claude Code 计量） |
+| `role` | `AgentRole?` | `ceo`、`coder`、`reviewer`、`qa`、`designer`、`security`、`devops`、`pm`、`general` |
+| `visibility` | `AgentVisibility` | `workspace`（默认）或 `private` |
+| `lifecycleStatus` | `AgentLifecycleStatus` | `active`（默认）、`paused`（因预算停止；最多等待 7 天）、`archived` |
+| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | 以微美元计的月度上限（`0` 表示不限）或共享策略 |
+| `silenceTimeoutMinutes` | `int?` | 覆盖值（`1–240`） |
+| `maxConcurrentTasks` | `int` | 默认 `1`（在线容量） |
+| `strictMode` | `bool` | 以 **严格身份校验** 存储；运行时未使用 |
+| `createdAt` | `DateTime` | 创建时间戳 |
 
-该文件中的 `hooks` 块会被忽略；钩子只从服务器的钩子文件夹（见下文）读取。
+**派生的 `AgentLiveState`（排序顺序）：** `running`（0）→ `blocked`（1）→ `failed`（2）→ `queued`（3，仅限单次运行）→ `succeeded`（4，仅限单次运行）→ `idle`（5）→ `neverRun`（6）。
 
-## Shell 钩子
+## `.agents/harness.json`（内置运行框架）
 
-Shell 钩子允许服务器所有者在智能体运行前后运行自己的脚本：会话开始时一次、每次工具调用之前、每次工具调用之后、智能体即将结束其轮次时，以及压缩之前。只有服务器所有者才能手动在服务器所在的机器上设置它们。应用中没有相应的设置，也没有任何操作会写入它们。
+先从运行工作目录加载，然后从 `agents/<slug>/` 加载（所有键均为可选；此文件中的 `hooks` 会被忽略）：
 
-对于智能体，钩子位于服务器数据目录下它自己的文件夹中：
+| 键 | 默认值 | 作用 |
+| --- | --- | --- |
+| `streamRules` | `[]` | `[{pattern, reminder}]`：如果输出匹配正则表达式，则中止并重新开始该轮一次 |
+| `advisor.enabled` / `model` / `everyTurns` / `instructions` | `false` / 运行所用的模型 / `3` / — | 审查进度的次要顾问模型 |
+| `compaction.policy` | `current` | `current`、`masking` 或 `hybrid` |
+| `compaction.snapshots` | `false` | 将旧历史折叠为视觉图像 |
+| `toolExecution.maxParallel` / `overlapReadOnly` | `4` / `false` | 最大并发工具数；在流式输出过程中启动只读工具 |
 
-```text
-<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
-```
+## Shell 钩子（仅服务器所有者）
 
-`<agent slug>` 是智能体在工作区中的文件夹名称（`agents/<slug>/`）。
+需手动放置在 `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json`（带 shebang 的可执行脚本，超时 30 秒，在零凭据的沙箱中运行）：
 
-`hooks.json` 把以下五个键中的任意一个映射到一个脚本，路径相对于钩子文件夹：
+| 键 | 触发时机 | 退出码行为 |
+| --- | --- | --- |
+| `sessionStart` | 运行开始 | 仅观察 |
+| `preTool` | 每次工具调用之前 | **失败即关闭：** `0` 允许；其他任何值都会拒绝（强制串行执行工具） |
+| `postTool` | 每次工具调用之后 | 仅观察 |
+| `stop` | 轮次结束 | **失败即放行：** `2` + 标准输出（≤2,000 字符，最多 3 次）会继续运行；也接入 Claude Code |
+| `preCompact` | 压缩之前 | `0` 会将标准输出（≤1,000 字符）追加到焦点中；也接入 Claude Code |
 
-| 键             | 运行时机                  | 退出码的含义                                                   |
-| -------------- | ------------------------- | -------------------------------------------------------------- |
-| `sessionStart` | 运行一次，在运行开始时    | 无；钩子只做观察                                               |
-| `preTool`      | 每次工具调用之前          | `0` 允许该调用；其他任何值都会拒绝它                           |
-| `postTool`     | 每次工具调用之后          | 无；钩子只做观察                                               |
-| `stop` | 智能体即将结束其轮次时 | `2` 且标准输出有文本时，以该文本使运行继续；其他任何情况都让轮次结束 |
-| `preCompact` | 压缩之前 | `0`：其标准输出会被加入摘要应保留的内容中 |
+## 工单生命周期
 
-- 每个脚本都作为独立的可执行程序启动，不经过 shell，也不带任何参数，因此它必须具有可执行权限并以 shebang 行开头。它通过标准输入接收 JSON 格式的事件：事件名称，并且对于工具钩子，还包括工具的名称及其参数（`preTool`）或其结果（`postTool`）。
-- 钩子作为该次运行的工具进程之一运行，位于该次运行中智能体的目录下。当服务器对智能体启用沙箱时，它在该次运行的沙箱内运行。它获得的是一个最小化的环境，并且没有该次运行的任何凭据：没有代码托管平台或提供方令牌，也没有网关访问权限。
-- 每个钩子有 30 秒时间。`sessionStart`、`preTool` 和 `postTool` 的输出会被读取并丢弃。
-- `preTool` 失败即关闭。非零退出、超时或脚本无法启动，都会拒绝该工具调用。
-- 绝对路径、不存在的路径，或离开钩子文件夹的路径（解析链接之后判断）都会被拒绝，运行日志会说明哪个钩子被拒绝以及原因。被拒绝或无法读取的 `preTool` 钩子会拒绝每一次工具调用，直到它被修复为止。
+### 状态与别名
 
-### stop 与 preCompact 钩子
+以驼峰命名法存储（null 解析为 `open`）：`backlog`、`open`（`todo`、`ready`、`pending`、`new`）、`inProgress`（`doing`、`started`、`active`、`wip`）、`blocked`（`stuck`）、`inReview`（`review`、`reviewing`）、`done`（`closed`、`complete`、`completed`、`finished`）、`failed`（`error`、`errored`）、`cancelled`（`canceled`、`abandoned`、`dropped`）。
 
-- `stop` 会接收 `event: "stop"`、智能体的最后一条消息（`last_message`）、`stop_hook_active`（当本次 stop 紧随钩子引起的续行时为 true），以及 `block_count`（至今它已让运行继续了多少次，从 0 起算）。要让运行继续，它需以 `2` 退出，并打印智能体下一步应做什么。该文本被截断为 2,000 个字符后，会以系统消息的形式传给智能体。
-- `stop` 钩子在一次运行中最多使运行继续 3 次。此后它不再运行，轮次结束。
-- `stop` 采用失败放行策略。超时、脚本无法启动、退出码不是 `2`，或退出码为 `2` 但标准输出为空，都会让轮次结束，因此出错的钩子无法使运行一直保持开启。
-- `preCompact` 会接收 `event: "pre_compact"`。其标准输出被截断为 1,000 个字符后，会被加入压缩的重点内容中。脚本失败则不添加任何内容。
+### 允许的状态转换（仅限智能体和自动化；人工可自由跳转）
 
-Shell 钩子适用于内置 harness。在 Claude Code 上，`stop` 和 `preCompact` 钩子也会运行：Claude Code 自身的 `Stop` 和 `PreCompact` 钩子会请求服务器，服务器以同样的方式运行所有者的脚本。其他三个键仅适用于内置 harness。配置了 `preTool` 或 `postTool` 钩子后，运行会逐个调用其工具。
+| 起始状态 | 允许的目标状态（含自身） |
+| --- | --- |
+| `backlog`    | `open`, `cancelled`                                  |
+| `open`       | `inProgress`, `blocked`, `cancelled`                 |
+| `inProgress` | `blocked`, `inReview`, `done`, `failed`, `cancelled` |
+| `blocked`    | `inProgress`, `cancelled`                            |
+| `inReview`   | `inProgress`, `done`, `failed`, `cancelled`          |
+| `done` / `failed` / `cancelled` | 终态（没有出边） |
 
-## AgentLiveState（派生）
+### 优先级、提供方、来源与关系
 
-不做存储。共七个值，按名册的排序顺序列出：
-
-| 状态        | `sortPriority` | 条件                                                                                                                |
-| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `running`   | 0              | 任何运行日志的状态为 `running`                                                                                       |
-| `blocked`   | 1              | 最近一次运行的存活状态为 `blocked`、`stalled` 或 `looping`                                                           |
-| `failed`    | 2              | 最近一次运行的状态为 `error`，或它的存活状态为 `failed` 或 `dead`                                                    |
-| `queued`    | 3              | 一次运行已被派发但尚未执行——停在同一智能体的另一次运行之后，或已写入但尚未开始                                       |
-| `succeeded` | 4              | 该运行成功结束                                                                                                       |
-| `idle`      | 5              | 该智能体以前运行过，且当前没有任何进行中的任务                                                                       |
-| `neverRun`  | 6              | 不存在任何运行日志                                                                                                   |
-
-`queued` 和 `succeeded` **仅存在于单次运行中**，显示在对话的运行树里。智能体的名册状态始终为 `neverRun`、`running`、`failed`、`blocked` 或 `idle`。
+- **优先级（Linear 0–4）：** `0` `none`、`1` `urgent`、`2` `high`、`3` `medium`、`4` `low`。
+- **提供方：** `local`（默认）、`linear`（远程镜像）；`jira` 和 `clickup` 显示为即将推出。GitHub Issues 同步存储为 `provider: local` + `originKind: externalSync`。
+- **来源：** `manual`（默认）、`externalSync`（供应商拉取）。已声明但未使用：`pipelineStep`、`agentDelegation`、`recovery`。
+- **关系：** 存储的边 `blocks`、`relates_to`、`duplicate_of`（另有 `parentTicketId`）派生出 `blockedBy`、`blocking`、`relatedTo`、`duplicateOf`、`duplicatedBy`、`subIssueOf`、`parentOf`。
+- **变更关口：** `TicketWorkflowService` 检查工作区归属（`WorkspaceMismatchException`），使用乐观的 `version` 重试，并强制执行状态转换，除非指定强制执行。
+- **镜像字段与叠加字段：** 镜像（`provider`、`externalKey`、`url`、`title`、`description`、`priority`、`labels`、`status`、`rawStatus`）与叠加（`parentTicketId`、`projectId`、`assignedAgentId`、`assigneeType`、`assignedTeamId`、`delegatedByAgentId`、`delegatedFromConversationId`、`delegationDepth`、`delegationRootTicketId`、`spaceId`、`linkedPrIds`、`collaborators`）。
 
 ## 另请参阅
 
 - [创建并配置智能体](/zh-CN/手册/操作指南/创建智能体/)
-- [智能体模型](/zh-CN/手册/概念/智能体模型/)
-- [智能体派发生命周期](/zh-CN/手册/概念/派发生命周期/)
+- [工单与项目](/zh-CN/手册/操作指南/管理工单/)
+- [流水线步骤与领域事件](/zh-CN/手册/参考/流水线步骤/)

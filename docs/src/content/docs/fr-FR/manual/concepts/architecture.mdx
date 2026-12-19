@@ -1,41 +1,50 @@
 ---
-title: "Architecture"
-description: Comment Control Center est assemblé, où vivent vos données et vos identifiants, et ce qui quitte le serveur.
-dateModified: 2026-09-19
+title: Architecture et déploiement
+description: Un serveur sans interface alimente des clients de bureau, web et téléphone légers, et indique où vivent vos données, ce qui quitte l’hôte et les façons de déployer.
 slug: fr-FR/manuel/concepts/architecture
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Un serveur, des clients légers
+Control Center se compose d’un serveur sans interface (**`cc_server`**) et de clients légers qui affichent son état et transmettent les actions. Fermez tous les clients : les agents, pipelines et planifications continuent de tourner.
 
-Control Center est un serveur sans interface, `cc_server`, et des clients qui l’affichent. Le serveur détient toutes les bases de données, exécute tous les agents, pipelines et planifications, et effectue tous les appels vers GitHub, Linear, Google et les fournisseurs de modèles. L’application de bureau, l’application web et le téléphone n’affichent que l’état du serveur et transmettent ce que vous faites. Fermez tous les clients et le travail continue ; ouvrez-en un autre et vous voyez le même état. [Déploiement et clients](/fr-FR/manuel/concepts/deploiement/) couvre les façons de l’exécuter.
+## Où vivent vos données et vos identifiants
 
-## Vos données
+- **Base de données à l’échelle du serveur (`global.db`) :** les personnes, les appareils associés et la liste des espaces de travail.
+- **Bases de données par espace de travail (`<id>/workspace.db`) :** agents, dépôts, espaces, tickets, documents, mémoire, pipelines, journaux et droits, sauvegardés, exportés ou supprimés en un seul bloc.
+- **Identifiants conservés sur le serveur :** vos identifiants GitHub, GitLab, Bitbucket, Linear, Google et des fournisseurs de modèles restent sur le serveur (les clients ne stockent que leur propre identifiant d’appairage d’appareil).
+- **Aucun espace de travail implicite :** chaque requête nomme son `workspace_id` et vérifie l’appartenance sur-le-champ.
 
-Le serveur conserve une petite base de données à l’échelle du serveur (personnes, appareils appairés, liste des espaces de travail) et une base par [espace de travail](/fr-FR/manuel/concepts/espaces-de-travail/), dans son propre dossier avec les worktrees et fichiers de cet espace de travail, de sorte qu’un espace de travail se sauvegarde, s’exporte ou se supprime comme un seul ensemble.
+## Bureau, web et téléphone
 
-Aucune session n’a d’« espace de travail courant » : chaque requête désigne l’espace de travail visé, et le serveur vérifie votre appartenance et votre rôle dans cet espace à chaque requête. Deux personnes, ou deux de vos propres appareils, peuvent travailler dans des espaces de travail différents sur le même serveur en même temps.
+| Client | Rôle | Héberge un serveur ? |
+| --- | --- | :---: |
+| **Application de bureau** (macOS, Windows, Linux) | Application complète, notifications du système, pastille de focus, découverte sur le réseau local, lecteur intégré (macOS/Windows), enregistrement des événements de calendrier | Facultatif (**Exécuter dans cette application**) |
+| **Application web** ([app.usectrl.dev](https://app.usectrl.dev) ou auto-hébergée) | L’interface identique dans un navigateur (enregistre les réunions via le micro et l’onglet ou l’écran partagé avec son) | Non |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) ou auto-hébergée) | Application téléphone installable pour la boîte de réception, les approbations, le chat, les tickets, les PR, les plans et les objectifs (ni terminaux, ni éditeurs, ni rigs) | Non |
+| **Clients MCP** | Éditeurs et CLI qui appellent `/mcp` et `/sse` | Non |
+| **Travailleurs de flotte** (`cc_worker`) | Exécutants sans état qui louent des tâches (non isolés ; les exécutions ordinaires d’agents restent sur `cc_server`) | Non |
 
-Les modifications atteignent chaque client connecté au fur et à mesure. Lorsque deux personnes modifient le même champ, la dernière écriture reçue par le serveur l’emporte. Qui est en ligne, et où, est affiché en direct mais jamais stocké.
+### Façons de déployer
 
-## Vos identifiants
-
-Vos connexions à GitHub, GitLab, Bitbucket, Linear et Google sont stockées sur le serveur, sous votre compte, de sorte que chaque appareil que vous utilisez les partage et qu’aucun autre membre ne peut les lire. Les clés et connexions des fournisseurs de modèles y sont stockées aussi. Un client ne conserve que son propre identifiant d’appareil pour chaque serveur auquel il se connecte.
-
-## Exécutions d’agents
-
-Les agents s’exécutent sur la machine du serveur, à l’intérieur du bac à sable du système d’exploitation lorsqu’il en existe un. Chaque conversation travaille dans sa propre copie des dépôts de l’espace de travail, de sorte que les agents ne touchent jamais à votre copie de travail ni à celle des autres. Chaque action qu’un agent entreprend passe par les [garde-fous](/fr-FR/manuel/concepts/garde-fous/) de l’espace de travail. Voir [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/).
+- **Sur votre bureau :** choisissez **Exécuter dans cette application** (lance `cc_server` sur la boucle locale ; s’arrête à la fermeture de l’application).
+- **Serveur toujours actif :** exécutez `cc_server` sur un serveur domestique, une VM ou un hôte Docker pour que le travail tourne 24 h/24, 7 j/7, et que les coéquipiers le partagent (nécessite `wss://` avec un TLS de confiance au-delà de la boucle locale).
+- **Les deux :** les bureaux conservent une liste de serveurs sous **Paramètres → Serveur → Connexion et état** et basculent en direct sans redémarrer.
 
 ## Ce qui quitte le serveur
 
-- Les appels vers les forges, les outils de suivi, les agendas et les fournisseurs de modèles que vous connectez.
-- Les connexions passant par [Control Center Connect](/fr-FR/manuel/reference/connect/), si le serveur l’utilise à la place de ses propres applications de fournisseur.
-- Le trafic chiffré passant par le relais, lorsqu’un téléphone ne peut pas joindre le serveur directement. Le relais ne peut pas le lire.
-- Les téléchargements que le serveur effectue pour lui-même : modèles embarqués, éditeur de code, tarifs des modèles, notes de version et vos flux d’actualités.
-- [Statistiques d’usage](/fr-FR/manuel/reference/statistiques-utilisation/), uniquement si le propriétaire du serveur les active.
+- Les appels d’API vers les hébergeurs de code, les outils de suivi, les agendas et les fournisseurs de modèles que vous configurez.
+- Les connexions passant par [Control Center Connect](/fr-FR/manuel/reference/connect/) (si activé à la place de vos propres applications).
+- Trafic de relais chiffré de bout en bout lorsqu’un téléphone ne peut pas se connecter directement.
+- Téléchargements automatiques : modèles de ML locaux, ressources de l’éditeur de code, tarifs des modèles, notes de version et vos flux RSS d’actualités.
+- [Statistiques d’usage](/fr-FR/manuel/reference/statistiques-utilisation/) facultatives (désactivées sauf si le propriétaire du serveur les active).
+
+## Guides pratiques
+
+- [Installation](/fr-FR/manuel/installer/)
+- [Auto-héberger un serveur et des travailleurs de flotte](/fr-FR/manuel/guides/executer-serveur-sans-interface/)
+- [Application téléphone et appairage d’appareil](/fr-FR/manuel/guides/associer-appareil/)
 
 ## Concepts connexes
 
-- [Déploiement et clients](/fr-FR/manuel/concepts/deploiement/) : les clients et l’emplacement d’exécution de chaque élément
-- [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/) : comment l’isolation est appliquée
-- [Cycle de vie du lancement d’un agent](/fr-FR/manuel/concepts/cycle-de-vie-du-lancement/) : ce qui se passe lorsque vous écrivez à un agent
+- [Espaces de travail et multijoueur](/fr-FR/manuel/concepts/espaces-de-travail/)
+- [Mobile, passerelles de chat et accès à distance](/fr-FR/manuel/concepts/controle-a-distance/)

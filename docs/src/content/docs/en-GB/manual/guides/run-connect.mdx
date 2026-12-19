@@ -1,256 +1,69 @@
 ---
-title: Run a Connect server
-description: Run your own Control Center Connect from the cc-connect Docker image, or mount it inside cc_server, so your servers sign people in through provider apps you register.
+title: Host Control Center Connect
+description: Self-host the optional Connect sign-in service with Docker or mounted inside cc_server so multiple servers share provider apps.
 slug: en-GB/manual/guides/run-connect
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect runs provider sign-ins (GitHub, Google Calendar, Linear,
-Slack) for servers that have not registered apps of their own. Run your own
-when several servers should share one set of apps that stays with you. What
-Connect can and cannot see is in the
-[Connect reference](/en-GB/manual/reference/connect/).
+**Control Center Connect** handles provider sign-ins (GitHub, Google Calendar, Linear, Slack) for servers that don't register their own apps. Run your own Connect instance when several servers should share one set of OAuth apps. (For a single server, **Settings → Server → Single sign-on → Provider apps** is simpler.)
 
-:::note[You may not need it]
-One server can register its own apps instead: **Settings → Server → Single
-sign-on → Provider apps**, where **Create my GitHub App** sets up GitHub in one
-step.
-:::
+All environment variables and security events are in [Control Center Connect reference](/en-GB/manual/reference/connect/).
 
-## Prerequisites
+## Set up Connect in Docker
 
-- A public **HTTPS** address for Connect, such as `https://connect.example.com`,
-  behind a TLS-terminating proxy. Plain `http` is accepted on loopback only
-- Docker, or a `cc_server` you can restart with extra environment variables
-- Permission to register apps with each provider you want to serve
-- The servers that will use it, with their owners at hand: each one has an
-  install id you add to Connect's allowlist
+1. **Pick a permanent HTTPS URL** (`CONNECT_PUBLIC_URL`, e.g. `https://connect.example.com`). Provider redirects, sealed credentials, and install IDs are bound to it.
+2. **Register the provider apps** you want (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **GitHub App:** callback `<base>/oauth/github/callback`, setup `<base>/oauth/github/setup` (**Redirect on update** on; **Request user authorization during installation** off; **Expire user authorization tokens** on). Permissions: Metadata/Checks/Actions/Commit statuses/Org members (Read), Contents/PRs/Issues (Read & write).
+   - **Google:** Web app OAuth client with redirect `<base>/oauth/google/callback` and Google Calendar API enabled.
+   - **Linear:** OAuth app with `<base>/oauth/linear/callback` and `<base>/oauth/linear_app/callback` (client ID only).
+   - **Slack:** redirects `<base>/oauth/slack_oidc/callback` and `<base>/oauth/slack/callback`, events `<base>/v1/hooks/slack/events`, slash commands `<base>/v1/hooks/slack/commands`, token rotation on.
+3. **Collect install IDs:** on each `cc_server`, select **Use a custom Connect server** under **Settings → Server → Single sign-on** (or run `cc_server connect enable --url <base> && cc_server connect status`) and copy its **Install id**.
+4. **Generate a seal key** (losing it signs everyone out):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **Start the container** (pin a version tag in production; set `CONNECT_TRUST_PROXY` behind a proxy and pass `Origin` and `Sec-Fetch-Site` unchanged; readiness check is `/readyz`):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## Step 1: Choose the address
+Verify with **Test** on each server's Connect card (`cc_server connect status` should read `Health ok`). To allow bot review writes beyond published AI reviews, add install IDs to `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
 
-Pick the URL now and keep it. Provider redirects, sealed credentials and each
-server's install id are bound to `CONNECT_PUBLIC_URL`, so changing it later
-means registering the redirects again and every person signing in again.
+## Mount Connect inside `cc_server`
 
-## Step 2: Register the provider apps
+Place `CONNECT_*` variables plus `CC_SERVER_CONNECT_HOST=on` in the server's `.env` file (never exported in the shell environment) and restart. Connect serves at `<server>/connect` (requires `CONNECT_ALLOWED_INSTALLS`, including the hosting server itself; never mounted in demo mode).
 
-Register only the providers you want to serve. A provider whose variables are
-incomplete is left out, and servers see it as unavailable. `<base>` below is
-your `CONNECT_PUBLIC_URL`.
+## Operate Connect
 
-| Provider       | Register                                                                                                                                                                                                                                                             | Keep                                    |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **GitHub App** | Callback URL `<base>/oauth/github/callback`. Setup URL `<base>/oauth/github/setup` with **Redirect on update** on. Leave **Request user authorization (OAuth) during installation** off: with it on, GitHub ignores the setup URL. Keep **Expire user authorization tokens** on | App id, slug, client id, client secret, a private key |
-| **Google**     | An OAuth client of type **Web application** with redirect URI `<base>/oauth/google/callback`, and the Google Calendar API enabled                                                                                                                                  | Client id, client secret                |
-| **Linear**     | An OAuth application with callback URLs `<base>/oauth/linear/callback` and `<base>/oauth/linear_app/callback`                                                                                                                                                    | Client id only                          |
-| **Slack**      | Redirect URLs `<base>/oauth/slack_oidc/callback` and `<base>/oauth/slack/callback`. Event Subscriptions at `<base>/v1/hooks/slack/events` (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). Slash commands at `<base>/v1/hooks/slack/commands`. Token rotation on | App id, client id, client secret, signing secret |
-
-Give the GitHub App these repository permissions: **Metadata** read, **Contents**
-read and write, **Pull requests** read and write, **Issues** read and write,
-**Checks**, **Actions** and **Commit statuses** read. Add organisation
-**Members** read for team review requests. Webhooks can stay off: servers poll.
-Generate a private key in the App's settings and keep the file as a secret,
-like the seal key.
-
-Every server on your Connect shares the App's bot, and Connect posts published
-AI reviews (approvals included) and review comments as that bot for all of
-them ([the shared bot](/en-GB/manual/reference/connect/#the-shared-bot)). Other
-review writes as the bot need the server's install id in
-`CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
-
-## Step 3: Collect the install ids
-
-Connect answers only the servers on its allowlist. On each server, point it at
-your Connect, then read its install id:
-
-1. Go to **Settings → Server → Single sign-on**, open the **Control Center
-   Connect** card and choose **Use a custom Connect server**
-2. Enter your URL and save. The card shows the server's **Install id**
-
-From a terminal on the server host, the same thing is:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` prints the install id. It shows `install_blocked` until Step 5 is done,
-which is expected. A server has a different install id for every Connect
-address.
-
-## Step 4: Create a seal key
-
-Connect encrypts every credential it hands back with a seal key. Make one and
-keep it as a secret file:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-Losing the seal key signs everybody out: no seal can be opened without it.
-
-## Step 5: Start the container
-
-Every release publishes `ghcr.io/samuelalev/cc-connect` with build provenance.
-Pin a version tag in production.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-Point your reverse proxy at port `8790` and set `CONNECT_TRUST_PROXY` to the
-number of proxies in front of Connect. The proxy must pass `Origin` and
-`Sec-Fetch-Site` through unchanged. Point an orchestrator's readiness check at
-`/readyz`. Every variable is in the
-[configuration reference](/en-GB/manual/reference/connect/#connect-server-configuration).
-
-Connect refuses to start (exit code `78`) when its configuration is open, unsafe
-or half finished, and prints which variable is wrong.
-
-Checkpoint: on each server, **Test** on the Connect card says "Connect is
-working.", and **Where each sign-in runs** names **Connect** for every provider
-you registered. `cc_server connect status` prints `Health      ok` and the
-same lanes.
-
-## Mount Connect inside cc_server
-
-A server can host Connect itself instead of a separate container.
-
-1. Put the `CONNECT_*` variables in the server's `.env` file, as in Step 5.
-   The server refuses to start when a Connect secret is exported in its
-   environment
-2. Add `CC_SERVER_CONNECT_HOST=on`
-3. Restart the server. Its log prints `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-Connect is then served at `<server>/connect`:
-
-- `CONNECT_PUBLIC_URL` defaults to the server's public URL origin plus
-  `/connect`. Set it explicitly behind a proxy. Its path must be exactly
-  `/connect`, and it must be HTTPS unless it is loopback
-- `CONNECT_ALLOWED_INSTALLS` is still required, including for the hosting
-  server itself
-- The demo server never mounts it
-
-Register the provider redirects against `https://<server>/connect`, then point
-servers (the hosting one included) at that URL as in Step 3.
-
-## Run more than one instance
-
-One instance with `CONNECT_STATE=memory` is enough for most organisations.
-Several instances behind one address need `CONNECT_STATE=redis` and
-`CONNECT_BINDINGS=firestore`. A shared `CONNECT_DATA_DIR` does not work: the
-first Connect locks it.
-
-## Rotate a provider secret
-
-Nobody is signed out:
-
-1. Create the new secret at the provider and keep the old one
-2. Move the old value to `NAME_PREVIOUS`, put the new one in `NAME`, and raise
-   `CONNECT_<LANE>_SECRET_GENERATION`. Mounted files are picked up within 30
-   seconds
-3. Wait for sign-ins to refresh, then delete the old secret at the provider and
-   remove `NAME_PREVIOUS`
-
-To rotate a seal key, put a new `cc-connect-config seal-key` entry first in
-`CONNECT_SEAL_KEYS` and keep the old entry until its seals have refreshed.
-
-A server owner rotates their own server's install key in the app; see
-[Rotate the install key](/en-GB/manual/reference/connect/#rotate-the-install-key).
-
-## Change an app
-
-Servers remember the app and client ids your Connect announced the first time
-they used it. If you replace an app, every server's Connect card shows **Connect's
-apps changed**, and sign-ins through Connect pause until its owner
-presses **Trust new apps**. Tell server owners before you switch, so they know
-the prompt is yours.
-
-## Block a server
-
-Add its install id to `CONNECT_DENY_INSTALLS` and restart. Its owner sees
-"Connect has blocked this server's install id. Contact whoever runs your Connect server." and every Connect sign-in on it stops. Tokens already handed out
-expire on their own: within 8 hours for a person's, 1 hour for a bot's.
-
-## Get told about attacks
-
-1. Set `CONNECT_SENTRY_DSN` and add an alert rule in Sentry for new issues. Sentry receives what happened and how often, never the server, address or account
-2. Set `CONNECT_LOG_PUSH_URL` to keep every log line in a log store of your own, so you can look up afterwards who it was. Keep that store outside the account that hosts Connect
-
-The events worth an alert are listed under
-[Security log events](/en-GB/manual/reference/connect/#security-log-events).
-
-## Troubleshooting
-
-### A server says Connect has blocked it
-
-Its install id is not in `CONNECT_ALLOWED_INSTALLS`, it is in
-`CONNECT_DENY_INSTALLS`, or it was retired by a key rotation. The id changes
-when its owner rotates the key; ask for the new one.
-
-### Every sign-in to one provider fails
-
-One of its variables may be missing, so Connect left the lane out. Check the startup
-log. GitHub needs all five of app id, slug, client id,
-client secret and private key; Google needs both client id and secret.
-
-### Sign-ins fail with a redirect mismatch
-
-The redirect registered with the provider does not match `CONNECT_PUBLIC_URL`
-exactly. Compare scheme, host, port and the `/connect` path for a mounted
-Connect.
-
-### Continuing on the consent page shows "This link has expired"
-
-If the log shows `oauth.done_refused` with reason `origin` or `no_origin`, the
-proxy drops `Origin` or `Sec-Fetch-Site`, or `CONNECT_PUBLIC_URL` is not the
-address people's browsers use.
-
-### AI reviews do not approve, or large ones are reported as failed
-
-If a **Ship** review of an unchanged pull request a person opened posts as a
-comment, or a large review is reported as failed although it appears on
-GitHub, update your Connect to the server's version.
-
-### Everybody had to sign in again
-
-The seal key changed or was lost, a server rotated its key, or a server's data
-was restored onto another machine. A sealed credential opens only for the
-install and Connect that created it.
+- **Multiple instances:** use `CONNECT_STATE=redis` and `CONNECT_BINDINGS=firestore` (don't share `CONNECT_DATA_DIR`).
+- **Rotate provider secrets without signing out:** move the old value to `NAME_PREVIOUS`, put the new one in `NAME`, and increment `CONNECT_<LANE>_SECRET_GENERATION` (mounted files reload within 30s).
+- **Rotate seal keys:** prepend a new key to `CONNECT_SEAL_KEYS` and keep the old one until seals refresh.
+- **Replacing an app:** server owners see **Connect's apps changed** and must click **Trust new apps**.
+- **Block a server:** add its install ID to `CONNECT_DENY_INSTALLS` and restart (existing tokens expire within 8h for users, 1h for bots).
+- **Alerting:** set `CONNECT_SENTRY_DSN` (anonymized counts) and `CONNECT_LOG_PUSH_URL` (audit log store).
 
 ## Related guides
 
-- [Create the GitHub App](/en-GB/manual/guides/github-app/)
-- [Run a headless server](/en-GB/manual/guides/run-headless-server/)
-- [Connect a Google Calendar](/en-GB/manual/guides/connect-calendar/)
+- [GitHub, GitLab, and Bitbucket](/en-GB/manual/guides/connect-forges/)
+- [Self-host a server and fleet workers](/en-GB/manual/guides/run-headless-server/)
+- [Meetings and calendar](/en-GB/manual/guides/record-meeting/)
 
-## Related reference
+## Related concepts
 
-- [Control Center Connect](/en-GB/manual/reference/connect/)
-- [`cc_server` CLI](/en-GB/manual/reference/cc-server-cli/)
+- [Control Center Connect reference](/en-GB/manual/reference/connect/)
+- [cc_server CLI and backups reference](/en-GB/manual/reference/cc-server-cli/)

@@ -35,6 +35,8 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
     this.preRollMs = 250,
     this.minSpeechMs = 128,
     this.silenceRmsThreshold = 0.012,
+    this.interimEveryMs = 300,
+    this.interimMinSpeechMs = 256,
     SpeechActivityDetector Function()? detectorFactory,
   }) : _detectorFactory =
            detectorFactory ??
@@ -76,6 +78,19 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
   /// RMS below this (normalized 0–1) counts as silence.
   final double silenceRmsThreshold;
 
+  /// Shortest gap (ms of new audio) between two tentative decodes of the
+  /// window still being spoken (see [transcribe]'s `onInterim`). The real gap
+  /// is never under one and a half times the last decode's duration (queueing
+  /// behind other sessions included), so a slow model or a busy recognizer
+  /// always keeps a third of its time for the windows that are kept.
+  final int interimEveryMs;
+
+  /// Speech (ms) a window needs before its first tentative decode: a
+  /// recognizer handed a fraction of a syllable invents a word.
+  final int interimMinSpeechMs;
+
+  static const int _maxInterimGapMs = 2000;
+
   static const int _subFrameMs = 32;
   static const int _valleySearchMaxMs = 2000;
   static const int _valleyStepMs = 64;
@@ -84,8 +99,17 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
 
   /// Transcribes [pcm] (16 kHz mono PCM16), emitting one [TranscribedWindow]
   /// per cut window. Closes (after a final flush) when [pcm] closes.
+  ///
+  /// With [onInterim], the window still being spoken is also decoded every
+  /// [interimEveryMs] or so and handed over as tentative text: each call
+  /// replaces the one before it, the next emitted window replaces it for
+  /// good, and `null` withdraws it (the window turned out to hold nothing).
+  /// The emitted windows are the same with or without it.
   @override
-  Stream<TranscribedWindow> transcribe(Stream<Uint8List> pcm) {
+  Stream<TranscribedWindow> transcribe(
+    Stream<Uint8List> pcm, {
+    void Function(TranscribedWindow? interim)? onInterim,
+  }) {
     final controller = StreamController<TranscribedWindow>();
     final window = BytesBuilder(copy: false);
     final sliceLog = <({int bytes, bool speech})>[];
@@ -102,6 +126,24 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
     // already-replaced stream. One instance drives both channels, so this is
     // per-`transcribe`-call, never service-wide.
     var streamLive = true;
+
+    // Tentative decodes. A window's generation changes whenever its start
+    // moves (a cut, a trim), so a decode that lands afterwards is recognized
+    // as describing audio that is no longer the open window.
+    var windowGeneration = 0;
+    var interimInFlight = false;
+    var interimShown = false;
+    // The tentative text on screen while [interimShown].
+    var interimText = '';
+    var interimGapMs = interimEveryMs;
+    var bytesAtLastInterim = 0;
+
+    void withdrawInterim() {
+      if (interimShown) {
+        interimShown = false;
+        onInterim?.call(null);
+      }
+    }
 
     final bytesPerMs = _bytesPerMs;
     final subFrameBytes = math.max(2, (_subFrameMs * bytesPerMs) & ~1);
@@ -124,6 +166,7 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
         drop = all.length & ~1;
       }
       windowStartByte += drop;
+      windowGeneration++;
       if (drop < all.length) {
         window.add(Uint8List.sublistView(all, drop));
       }
@@ -143,12 +186,77 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
       }
     }
 
-    Future<void> decodeAndEmit(
+    String? keptText(String raw, int startMs, int endMs) {
+      final text = raw.trim();
+      if (text.isEmpty) {
+        CcInfraLog.info('window $startMs–${endMs}ms decoded to nothing');
+      } else if (isNonSpeechArtifact(text)) {
+        CcInfraLog.info(
+          'dropped non-speech window ($startMs–${endMs}ms): "$text"',
+        );
+      } else if (isRepetitionHallucination(text)) {
+        CcInfraLog.info(
+          'dropped repetition hallucination ($startMs–${endMs}ms): "$text"',
+        );
+      } else if (isHallucinatedBoilerplate(text)) {
+        CcInfraLog.info(
+          'dropped boilerplate hallucination ($startMs–${endMs}ms): "$text"',
+        );
+      } else {
+        return text;
+      }
+      return null;
+    }
+
+    // Decodes a copy of the open window without holding the stream back. The
+    // recognizer serves one decode at a time, so a cut that arrives meanwhile
+    // waits for this one at most.
+    Future<void> decodeInterim() async {
+      final notify = onInterim;
+      if (notify == null) {
+        return;
+      }
+      interimInFlight = true;
+      bytesAtLastInterim = consumedBytes;
+      final generation = windowGeneration;
+      final bytes = window.toBytes();
+      final startMs = msFromBytes(windowStartByte);
+      final endMs = msFromBytes(windowStartByte + bytes.length);
+      final timer = Stopwatch()..start();
+      try {
+        final raw = await _transcriber.transcribeChunk(bytes);
+        interimGapMs = math.min(
+          _maxInterimGapMs,
+          math.max(interimEveryMs, timer.elapsedMilliseconds * 3 ~/ 2),
+        );
+        if (!streamLive ||
+            controller.isClosed ||
+            generation != windowGeneration) {
+          return;
+        }
+        final text = _keptInterim(raw);
+        if (text == null) {
+          return;
+        }
+        interimShown = true;
+        interimText = text;
+        notify(TranscribedWindow(text: text, startMs: startMs, endMs: endMs));
+      } catch (e) {
+        // Tentative text is a courtesy: the window's own decode reports a
+        // recognizer that is really broken.
+        CcInfraLog.info('interim decode failed: $e');
+      } finally {
+        interimInFlight = false;
+      }
+    }
+
+    Future<bool> decodeAndEmit(
       Uint8List bytes,
       int startMs,
       int endMs,
       int speechMs, {
       required bool allowShortFinal,
+      String? heardSoFar,
     }) async {
       final durationMs = endMs - startMs;
       final minRequired = allowShortFinal && durationMs < effectiveMinSpeechMs
@@ -158,42 +266,71 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
         CcInfraLog.info(
           'skipped silent/brief window ($startMs–${endMs}ms, speech=${speechMs}ms)',
         );
-        return;
+        return false;
       }
       try {
-        final text = (await _transcriber.transcribeChunk(bytes)).trim();
+        final raw = await _transcriber.transcribeChunk(bytes);
         if (!streamLive || controller.isClosed) {
           // The recording stopped (or the stream was cancelled / restarted)
           // while this window decoded — discard the stale result.
-          return;
+          return false;
         }
-        if (text.isEmpty) {
-          CcInfraLog.info('window $startMs–${endMs}ms decoded to nothing');
-        } else if (isNonSpeechArtifact(text)) {
+        var text = keptText(raw, startMs, endMs);
+        if (text == null && raw.trim().isEmpty && heardSoFar != null) {
+          // The recognizer is unsteady on a very short window: the same word
+          // it read a moment ago can come back as nothing once a little more
+          // silence follows it. The person watched that word appear, so it
+          // stands rather than vanish.
           CcInfraLog.info(
-            'dropped non-speech window ($startMs–${endMs}ms): "$text"',
+            'window $startMs–${endMs}ms: kept its tentative reading',
           );
-        } else if (isRepetitionHallucination(text)) {
-          CcInfraLog.info(
-            'dropped repetition hallucination ($startMs–${endMs}ms): "$text"',
-          );
-        } else if (isHallucinatedBoilerplate(text)) {
-          CcInfraLog.info(
-            'dropped boilerplate hallucination ($startMs–${endMs}ms): "$text"',
-          );
-        } else {
-          controller.add(
-            TranscribedWindow(text: text, startMs: startMs, endMs: endMs),
-          );
+          text = heardSoFar;
         }
+        if (text == null) {
+          return false;
+        }
+        // The window replaces whatever tentative text stood for it.
+        interimShown = false;
+        controller.add(
+          TranscribedWindow(text: text, startMs: startMs, endMs: endMs),
+        );
+        return true;
       } catch (e, s) {
         controller.addError(e, s);
+        return false;
+      }
+    }
+
+    // A cut that emitted nothing leaves its tentative text standing for audio
+    // that will never become a window.
+    Future<void> emitCut(
+      Uint8List bytes,
+      int startMs,
+      int endMs,
+      int speechMs, {
+      required bool allowShortFinal,
+      String? heardSoFar,
+    }) async {
+      final emitted = await decodeAndEmit(
+        bytes,
+        startMs,
+        endMs,
+        speechMs,
+        allowShortFinal: allowShortFinal,
+        heardSoFar: heardSoFar,
+      );
+      if (!emitted && streamLive && !controller.isClosed) {
+        withdrawInterim();
       }
     }
 
     Future<void> flushWhole({bool allowShortFinal = false}) async {
       final bytes = window.takeBytes();
       final speechMs = windowSpeechMs;
+      // Only a whole-window cut: a tentative reading covers the whole open
+      // window, more than the part a forced cut takes.
+      final heardSoFar = interimShown ? interimText : null;
+      windowGeneration++;
       sliceLog.clear();
       windowSpeechMs = 0;
       trailingSilenceMs = 0;
@@ -204,17 +341,19 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
       final startMs = msFromBytes(windowStartByte);
       final endMs = msFromBytes(windowStartByte + bytes.length);
       windowStartByte += bytes.length;
-      await decodeAndEmit(
+      await emitCut(
         bytes,
         startMs,
         endMs,
         speechMs,
         allowShortFinal: allowShortFinal,
+        heardSoFar: heardSoFar,
       );
     }
 
     Future<void> flushAtValley() async {
       final bytes = window.takeBytes();
+      windowGeneration++;
       if (bytes.isEmpty) {
         sliceLog.clear();
         windowSpeechMs = 0;
@@ -288,7 +427,7 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
       final endMs = msFromBytes(windowStartByte + flushBytes.length);
       windowStartByte += flushBytes.length;
 
-      await decodeAndEmit(
+      await emitCut(
         flushBytes,
         startMs,
         endMs,
@@ -337,6 +476,8 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
                 windowSpeechMs = 0;
                 trailingSilenceMs = 0;
                 inSpeech = false;
+                windowGeneration++;
+                withdrawInterim();
                 trimLeadingSilence();
                 continue;
               }
@@ -360,6 +501,11 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
             sub.pause();
             await flushAtValley();
             sub.resume();
+          } else if (onInterim != null &&
+              !interimInFlight &&
+              windowSpeechMs >= interimMinSpeechMs &&
+              msFromBytes(consumedBytes - bytesAtLastInterim) >= interimGapMs) {
+            unawaited(decodeInterim());
           }
         }
       },
@@ -380,6 +526,20 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
     return controller.stream;
   }
 
+  /// The text of a tentative decode worth showing, or null: the same filters
+  /// a cut window passes, without their log lines (a window is decoded
+  /// tentatively several times a second).
+  static String? _keptInterim(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty ||
+        isNonSpeechArtifact(text) ||
+        isRepetitionHallucination(text) ||
+        isHallucinatedBoilerplate(text)) {
+      return null;
+    }
+    return text;
+  }
+
   /// Scans `[bytes.length - searchTailBytes, bytes.length)` (never earlier than
   /// [minKeepBytes]) in [stepBytes] windows and returns the 2-byte-aligned
   /// midpoint of the quietest step so forced `maxWindowMs` cuts land in natural
@@ -396,7 +556,11 @@ class MeetingTranscriptionService implements MeetingTranscriptionPort {
     }
     var bestOffset = bytes.length;
     var bestRms = double.infinity;
-    for (var pos = searchStart; pos + stepBytes <= bytes.length; pos += stepBytes) {
+    for (
+      var pos = searchStart;
+      pos + stepBytes <= bytes.length;
+      pos += stepBytes
+    ) {
       final r = rmsOfPcm16(Uint8List.sublistView(bytes, pos, pos + stepBytes));
       if (r <= bestRms) {
         bestRms = r;

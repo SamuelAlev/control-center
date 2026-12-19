@@ -1,131 +1,50 @@
 ---
-title: Configurar a integração com o Linear
-description: Entre no Linear, conecte a automação do Linear de um espaço de trabalho e escolha o Linear como o provedor de tickets para novos tickets.
+title: Linear e rastreadores externos
+description: Conecte o Linear para ações pessoais e automação do espaço de trabalho, ou mantenha os tickets locais no Control Center.
 slug: pt-BR/manual/guias/integracao-linear
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-O Linear tem duas identidades no Control Center, e as duas são logins no navegador: a sua, para o que você faz, e o app do Control Center do espaço de trabalho, para o que os agentes e os pipelines fazem. Você não precisa de nenhuma das duas para os tickets mantidos no próprio Control Center; consulte [Criar e gerenciar tickets](/pt-BR/manual/guias/gerenciar-tickets/).
+Por padrão, os tickets ficam localmente no Control Center (**Local**). Para usar o **Linear**, conecte o seu login pessoal (para as ações que você executa) e a automação do espaço de trabalho (para sincronização, pipelines e agentes). Jira e ClickUp aparecem nas Configurações, mas ainda não estão disponíveis.
 
-## Pré-requisitos
+## Habilitar o Linear para um espaço de trabalho
 
-- O servidor consegue fazer o login das pessoas no Linear: pelo Control Center
-  Connect ou com o aplicativo do Linear do próprio servidor
-  ([Registrar o seu próprio aplicativo do Linear](#registrar-o-seu-próprio-aplicativo-do-linear)).
-  O proprietário do servidor escolhe em
-  **Configurações → Servidor → Início de sessão único**
-- Um administrador do espaço de trabalho, para escolher o Linear como provedor
-  de tickets e conectar a automação do Linear
+1. Um administrador do espaço de trabalho abre **Configurações → Espaço de trabalho → Integrações → Tickets** e define **Provedor de tickets** como **Linear**.
+2. Clique em **Conectar o Linear para automação** e aprove o app no espaço de trabalho do Linear, no navegador (issues e comentários automatizados aparecem como Control Center, não como uma pessoa).
 
-## Escolher o Linear para o espaço de trabalho
+Se o navegador mostrar um código de 8 caracteres (Control Center Connect), digite-o na caixa de diálogo ou deixe que o link `control-center://` termine automaticamente.
 
-1. Acesse **Configurações → Espaço de trabalho → Integrações** e encontre o cartão
-   **Tickets**
-2. Defina **Provedor de tickets** como **Linear**
+## Entrar pessoalmente
 
-Os tickets que você criar a partir de então são tickets do Linear. **Local** mantém os tickets no banco de dados deste servidor e oculta as linhas do Linear. Jira e ClickUp são listados, mas ainda não estão disponíveis.
+1. Abra **Configurações → Você → Perfil → Tickets**.
+2. Clique em **Entrar no Linear** e aprove no seu navegador.
 
-## Entrar no Linear
+Suas próprias ações no Linear sempre usam seu login pessoal (sem fallback para outra pessoa). Ele funciona em todos os espaços de trabalho, a menos que um espaço use os próprios apps de login. Agentes gravam no Linear por meio das ferramentas do Control Center, que consultam antes a proteção **Escrever em um rastreador externo**.
 
-Seu login próprio no Linear fica em **Configurações → Você → Perfil**, no cartão **Tickets**:
+<details>
+<summary>Registre seu próprio app OAuth do Linear (servidor ou espaço de trabalho)</summary>
 
-1. Clique em **Entrar no Linear**
-2. Aprove no navegador
-3. Com o aplicativo do próprio servidor, a caixa de diálogo percebe isso
-   sozinha. Pelo Connect, digite o código de 8 caracteres que o navegador
-   mostra, ou deixe que ele abra o Control Center pelo link `control-center://`
+**Em todo o servidor (proprietário do servidor, em `Use my own apps`):**
+1. Crie um aplicativo OAuth em [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new).
+2. Adicione as duas URLs de callback em **Configurações → Servidor → Início de sessão único → Apps do fornecedor → Linear**: `<server origin>/oauth/linear/callback` e `<server origin>/oauth/linear_app/callback`.
+3. Cole o **Id de cliente** (usa PKCE, sem segredo de cliente). Opcionalmente, adicione uma **Chave de API de serviço** (`LINEAR_API_KEY` no `.env` do servidor, nunca exportada no ambiente do shell) como autenticação de automação de fallback.
 
-Tudo o que você faz no Linear a partir do Control Center roda com esse login e
-nada mais. Se você não tiver entrado, o app pede que você entre em vez de agir
-como outra pessoa.
+**Somente um espaço de trabalho (administrador):** em **Configurações → Espaço de trabalho → Integrações → Control Center Connect**, selecione **Usar meus próprios apps**, clique em **Aplicar** e depois preencha o cartão **Linear app** com as URLs de callback e o **Id de cliente** (além da **Chave de API de serviço**, opcional). Alterar o id de cliente encerra a sessão de todos no Linear nesse espaço de trabalho e desconecta a automação.
 
-O login funciona em todos os espaços de trabalho do servidor, a menos que um espaço de trabalho tenha os próprios apps de login: esse espaço de trabalho mantém um login próprio no Linear. O cartão indica qual se aplica.
+</details>
 
-## Conectar a automação do Linear
+## Correções comuns
 
-A linha **Automação do Linear**, no cartão **Tickets** em **Configurações → Espaço de trabalho → Integrações**, é o app do Control Center do espaço de trabalho
-no Linear. A sincronização de tickets, os pipelines e os agentes escrevem com
-ela, então as issues e os comentários automatizados aparecem como o Control
-Center, e não como uma pessoa.
-
-1. Um administrador do espaço de trabalho clica em **Conectar o Linear para
-   automação**
-2. Ele aprova o app para o espaço de trabalho do Linear no navegador, como
-   acima
-
-A linha passa então a dizer "Conectado a _seu espaço de trabalho do Linear_".
-Só os administradores do espaço de trabalho podem conectá-la ou desconectá-la.
-
-Os agentes escrevem tickets pelas ferramentas do próprio Control Center, que primeiro perguntam à regra **Escrever em um rastreador externo**.
-
-## Registrar o seu próprio aplicativo do Linear
-
-Use o seu próprio aplicativo quando você escolher **Usar meus próprios apps**; em Connect, o aplicativo do servidor e a chave de API do serviço continuam salvos, mas sem uso.
-
-1. Crie um aplicativo OAuth em
-   [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
-2. Adicione as duas callback URLs que **Configurações → Servidor → Início de
-   sessão único → Apps do fornecedor → Linear** mostra em **URLs de callback**,
-   tal como aparecem: `<server origin>/oauth/linear/callback` e
-   `<server origin>/oauth/linear_app/callback`
-3. Cole o **Id de cliente** no bloco do Linear
-
-Não há client secret: o servidor entra usando PKCE.
-
-O mesmo bloco aceita uma **Chave de API de serviço** opcional. É a credencial
-do Linear do próprio servidor para a automação nos espaços de trabalho que não
-conectaram a automação do Linear. Guarde-a em **Configurações** ou no arquivo
-`.env` do servidor como `LINEAR_API_KEY`: o servidor se recusa a iniciar quando
-`LINEAR_API_KEY` é exportada no ambiente do processo dele.
-
-## Dê ao espaço de trabalho o seu próprio aplicativo do Linear
-
-Um espaço de trabalho pode entrar no Linear por um aplicativo próprio em vez do
-aplicativo do servidor. Só um administrador ou proprietário do espaço de trabalho pode
-configurar isso.
-
-1. Crie um aplicativo OAuth do Linear como nos passos acima
-2. Acesse **Configurações → Espaço de trabalho → Integrações**. No cartão **Control Center Connect**, escolha **Usar meus próprios apps** e clique em **Aplicar**
-3. Em Tickets, aparece o cartão do app **Linear**. Adicione ao aplicativo do Linear as duas URLs de callback que ele mostra em **URLs de callback**, tal como aparecem
-4. Cole o **Id de cliente** e, opcionalmente, uma **Chave de API de serviço** para a automação deste espaço de trabalho
-
-O aplicativo do espaço de trabalho passa então a responder a todo login no Linear e a
-todo pedido de automação neste espaço de trabalho, qualquer que seja a forma como o
-servidor faz o login das pessoas. Ele nunca recorre ao aplicativo do servidor nem ao
-Connect: enquanto um id de cliente não estiver definido, o Linear fica desativado neste
-espaço de trabalho, e o cartão informa o que falta. A chave de API de serviço dele é usada
-somente aqui; sem ela, a sincronização exige **Conectar o Linear para automação**.
-
-Trocar os apps de início de sessão do espaço de trabalho, ou alterar o client id do espaço de trabalho, desconecta do Linear todas as pessoas deste espaço de trabalho e interrompe a automação dele. Elas entram novamente pelo novo aplicativo.
-
-## Solução de problemas
-
-### A linha do Linear diz que o login não está configurado
-
-O servidor não tem nem um aplicativo do Linear próprio nem o Connect. O
-proprietário do servidor escolhe um dos dois em **Configurações → Servidor →
-Início de sessão único**. Quando o espaço de trabalho usa os próprios apps, a linha
-diz em vez disso que a configuração dele não foi concluída: um administrador do espaço
-de trabalho adiciona o id de cliente no cartão do app **Linear**, em **Configurações →
-Espaço de trabalho → Integrações**.
-
-### A sincronização de tickets falha com um erro de autenticação
-
-O espaço de trabalho não tem a automação do Linear conectada e o servidor não
-tem uma chave de API de serviço, então a sincronização não tem credencial. Um
-administrador do espaço de trabalho clica em **Conectar o Linear para
-automação**.
-
-### Conectar a automação diz que o espaço de trabalho do Linear está conectado em outro lugar
-
-O app do Control Center desse espaço de trabalho do Linear já está conectado a
-outro servidor do Control Center.
+- **"O início de sessão não está configurado":** o proprietário do servidor precisa escolher Connect ou registrar um app do Linear em **Configurações → Servidor → Início de sessão único** (ou o administrador do espaço de trabalho conclui o cartão **Linear app**).
+- **Erro de autenticação na sincronização:** clique em **Conectar o Linear para automação** em **Configurações → Espaço de trabalho → Integrações**.
+- **"O espaço de trabalho do Linear está conectado em outro lugar":** o app do Control Center desse espaço de trabalho do Linear já está vinculado a outro servidor.
 
 ## Guias relacionados
 
-- [Criar e gerenciar tickets](/pt-BR/manual/guias/gerenciar-tickets/)
-- [Configurar a integração com o GitHub](/pt-BR/manual/guias/integracao-github/)
+- [Tickets e projetos](/pt-BR/manual/guias/gerenciar-tickets/)
+- [GitHub, GitLab e Bitbucket](/pt-BR/manual/guias/conectar-host-de-codigo/)
+- [Hospedar o Control Center Connect](/pt-BR/manual/guias/executar-servidor-connect/)
 
 ## Conceitos relacionados
 
-- [Tickets e delegação](/pt-BR/manual/conceitos/tickets/)
+- [Tickets, pipelines e orquestração](/pt-BR/manual/conceitos/tickets/)

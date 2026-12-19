@@ -1,25 +1,15 @@
 ---
-title: 运行无界面服务器
-description: 运行 cc_server 无界面二进制文件或其 Docker 镜像，将客户端与其配对，并使其可被访问。
-dateModified: 2026-11-08
+title: 自托管服务器与集群工作节点
+description: 通过 Docker 或二进制文件运行 cc_server，配对并连接桌面端或网页端客户端，并可选择挂载 cc_worker 集群执行器。
 slug: zh-CN/手册/操作指南/运行无界面服务器
-sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
+sourceHash: 375a89ad3f83ba91bdf165709e5a527cbaa53f18
 ---
 
-在一台常开的机器上运行 `cc_server`，然后从桌面端、浏览器或手机连接它。该服务器可在 macOS、Linux 或 Windows 上无界面运行。
+在常开的机器上运行 `cc_server`，这样即使你的笔记本电脑休眠，智能体仍会继续运行，团队成员也可共用一台服务器。可通过桌面应用、浏览器（[app.usectrl.dev](https://app.usectrl.dev)）或手机连接。
 
-## 用 Docker 运行（预构建镜像）
+## 使用 Docker 运行（推荐）
 
-每个版本都会发布一套自托管技术栈，共四个 GHCR 镜像——后端、两个静态瘦客户端以及可选的配对中继——外加可选的 `cc-connect` 登录服务（[运行 Connect 服务器](/zh-CN/手册/操作指南/运行-connect-服务器/)）。自托管安装无需检出源代码。请固定版本标签（`ghcr.io/samuelalev/<image>:0.0.20`），或跟随 `latest`。
-
-| 镜像                                             | 它是什么                                   | 发布端口        |
-| ------------------------------------------------- | -------------------------------------------- | ---------------- |
-| `ghcr.io/samuelalev/cc-server`                    | 后端：数据库、智能体、MCP、webhook | `-p 9030:9030`   |
-| `ghcr.io/samuelalev/cc-webapp`           | Web 客户端（静态 nginx）                | `-p 8080:8080`  |
-| `ghcr.io/samuelalev/cc-remote`        | 手机伴侣 PWA（静态 nginx）       | `-p 8081:8080`  |
-| `ghcr.io/samuelalev/cc-signaling-server`     | 加密连接中继（可选）          | `-p 8788:8788`   |
-
-整个技术栈的 compose 文件如下：
+固定版本标签（例如 `:0.0.20`）或使用 `:latest`。所有状态都保存在 `/data` 中。
 
 ```yaml
 services:
@@ -36,7 +26,7 @@ services:
     image: ghcr.io/samuelalev/cc-remote:latest
     ports: ["8081:8080"]
     restart: unless-stopped
-  signaling:
+  signaling: # optional fallback relay when clients cannot reach server directly
     image: ghcr.io/samuelalev/cc-signaling-server:latest
     ports: ["8788:8788"]
     restart: unless-stopped
@@ -45,139 +35,80 @@ volumes:
   cc_data:
 ```
 
-在把其中任何一项暴露到回环之外之前：
-
-- **`cc-server` 镜像附带 `CC_SERVER_INSECURE=1`**，以便它可以绑定 `0.0.0.0`。在它前面放置一个终止 TLS 的反向代理（Caddy、Traefik、nginx 或 Cloudflare Tunnel），或挂载证书、设置 `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` 并取消设置 `CC_SERVER_INSECURE`。每个标志都有对应的环境变量，可用 `docker run -e …` 或 `environment:` 设置。在会注入 `PORT` 的平台（Render、Fly）上，镜像会监听该端口。
-- **`/data` 是唯一的状态。** 备份该卷，容器便可随时丢弃。
-- **提供商密钥放在挂载的 `.env` 中，绝不使用 `-e`。** 当 `GITHUB_APP_PRIVATE_KEY`、`GITHUB_CLIENT_SECRET`、`GOOGLE_OAUTH_CLIENT_SECRET`、`LINEAR_API_KEY` 或任何 `SLACK_*SECRET*` 出现在它的进程环境中时，服务器会拒绝启动。请把该文件以只读方式挂载到 `/app/bin/.env`（`-v /secure/cc.env:/app/bin/.env:ro`），或在设置中配置应用。
-- **在首次连接之前，从镜像内部配对客户端**（参见[配对客户端](#配对客户端)）：
-
+**在暴露到回环地址之外之前：**
+- 在前面放置 TLS 反向代理（Caddy、Traefik、nginx、Cloudflare Tunnel），**或者**挂载证书（`CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`）并取消设置 `CC_SERVER_INSECURE`。
+- 将提供商密钥（`GITHUB_APP_PRIVATE_KEY`、`GITHUB_CLIENT_SECRET`、`GOOGLE_OAUTH_CLIENT_SECRET`、`LINEAR_API_KEY`、`SLACK_*SECRET*`）保存在挂载的只读 `/app/bin/.env` 中，**绝不**使用 `-e`（如果它们被导出到服务器的环境中，服务器将拒绝启动）。
+- 配对你的第一个客户端：
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **信令中继是备用方案。** 手机在直连路径（局域网、tailnet 或 `wss://`）可达时会使用它。若你的客户端始终能直接访问服务器，则可跳过中继。
+## 运行二进制文件并启动服务器
 
-## 从源代码构建
-
-你需要通过 [fvm](https://fvm.app) 使用的 [Dart SDK](https://dart.dev/get-dart)、本仓库，以及暂存脚本所要求的原生工具链（Rust/`cargo`、`meson`、`ninja`、`pkg-config`、`git`、CMake 和 C++ 编译器）。在仓库根目录中运行：
+下载独立压缩包（[安装](/zh-CN/手册/安装/)），或从源码构建（`scripts/natives/build_natives.sh && scripts/build_server.sh`）。
 
 ```bash
-scripts/natives/build_natives.sh
-scripts/build_server.sh
-```
-
-必须具备原生库：未包含它们构建的服务器会拒绝启动，并指出缺失的库。请使用 `scripts/build_server.sh`，而不要直接使用 `dart build cli`，后者会遗漏服务器所需的媒体工具。可执行文件位于 `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`；下面的命令假定该文件夹已在你的 `PATH` 中。[独立服务器归档](/zh-CN/手册/安装/#独立服务器)的预构建版本以同样的方式工作。
-
-## 配对客户端
-
-全新的数据目录没有已配对的设备，因此请用 `pair` 子命令生成一个。它可以在首次启动之前运行，也可以针对正在运行的服务器运行：
-
-```bash
+# Mint a pairing key (30-day expiry; add --host <ip/dns> --client-url https://app.usectrl.dev for a web QR)
 cc_server pair --data-dir ./data --port 9030
-```
 
-它会打印三个值，供你粘贴到客户端的连接表单中：
-
-```
-Connect a thin client (paste into its connect form):
-  Server      ws://localhost:9030/rpc
-  Device id   web-client
-  Pairing key <a freshly generated key>
-```
-
-请传入 `--host`，并附上其他机器将拨入的地址，因为从那里无法访问 `localhost`。使用 `--client-url` 时，它还会打印一个终端二维码，打开后 Web 客户端已经填好：
-
-```bash
-cc_server pair --data-dir ./data --port 9030 \
-  --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
-```
-
-该设备归服务器所有者所有。配对本身不会创建工作区：所有者的客户端会在引导过程中创建第一个工作区。凭据在 30 天后过期；对同一 `--device` 再次运行 `pair` 即可签发新凭据。所有 `pair` 标志都列在 [CLI 参考](/zh-CN/手册/参考/cc-server-cli/#pair)中。
-
-:::caution[这个二维码不是手机用的二维码]
-`--client-url` 构建的是给 **Web 客户端**的链接。**Remote** 手机应用需要在正在运行的客户端中，从 **设置 → 你 → 你的设备** 生成二维码。参见[配对设备](/zh-CN/手册/操作指南/配对设备/)。
-:::
-
-请妥善保管配对密钥。首次连接时，请对照可信来源核实服务器的指纹；客户端会拒绝身份之后发生变化的服务器，因此若你更换了服务器，请通过可信渠道重新配对。
-
-## 启动服务器
-
-在回环地址上，这足以满足同一台机器上客户端的需要：
-
-```bash
+# Local loopback only
 cc_server --data-dir ./data --port 9030
-```
 
-若要从另一台机器访问它，请绑定所有网络接口。没有 TLS 的非回环绑定会在**启动时被拒绝**（`Refusing to bind non-loopback address …
-without TLS`），因此请提供证书：
-
-```bash
+# Public with TLS (non-loopback refuses to start without TLS or --insecure)
 cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
-```
 
-或者在可信网络上由反向代理终止 TLS，并在其后以 `--insecure` 启动服务器：
-
-```bash
+# Behind a TLS-terminating reverse proxy
 cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` 只影响外层监听器：客户端会话始终是端到端加密的。在代理、NAT 或隧道之后，请将 `--public-url` 设为客户端拨入的地址；默认值为本地绑定地址。对于由服务器自行管理的隧道，请参见 [CLI 参考](/zh-CN/手册/参考/cc-server-cli/#可达性与-tls)中的 `--tunnel`，或在 **设置 → 服务器 → 连接与状态** 中打开 **共享此服务器**。
+在 systemd/launchd 下使用 `DART_VM_OPTIONS=--new_gen_semi_max_size=8` 以降低空闲内存占用。检查启动行 `cc_server exposure:` 中的 `bind`、`tls`、`relay`、`tunnel`、`owner` 和 `sandbox=native|off|unavailable`。
 
-服务器会一直运行，直到收到 `SIGINT`/`SIGTERM`。请用 `DART_VM_OPTIONS=--new_gen_semi_max_size=8` 将其交给 systemd 或 launchd 管理，这能降低其空闲内存占用。
+- **登录选项：** 运行 `cc_server connect status|enable --url …|disable`，或设置 `CC_CONNECT_URL`（`hosted`、`off` 或 URL）。
+- **网页来源：** 如果自托管 `cc-webapp`，请将其来源添加到 `--allowed-origins`（默认为 `https://app.usectrl.dev` 加回环地址）。
+- **端点：** `GET /healthz` 为公开端点；`POST /mcp` 和 `GET /sse` 始终需要 `Authorization: Bearer <token>`。
 
-### 读懂启动日志
+## 连接桌面端或网页端客户端
 
-以 `cc_server exposure:` 开头的那一行说明服务器可被访问的范围（`bind`、`tls`、`relay`、`tunnel`）、是否记录了服务器所有者（`owner`），以及智能体在这台机器上的运行方式（`sandbox`）：
+- **全新的桌面端或网页端应用：** 点击 **连接到服务器**，输入 `ws(s)://…/rpc` URL，然后填写 **邀请码**，或 **设备 ID + 配对密钥**（在 **使用配对密钥** 下）。也可以使用 **粘贴配对链接**（在连接前预览服务器）。
+- **在桌面端添加或切换服务器：** 打开 **设置 → 服务器 → 连接与状态 → 添加服务器**（包含局域网和 tailnet 发现），然后点击 **切换**（即时生效，无需重启）。
 
-- `sandbox=native`：每次智能体运行都包裹在操作系统沙盒中。
-- `sandbox=off`：你以 `--sandbox off` 启动了服务器，因此每位成员的智能体都在这台机器上不受限制地运行。
-- `sandbox=unavailable`：主机没有沙盒后端（Windows，或缺少 `bwrap` 和 `socat` 的 Linux），因此只有服务器所有者负责的智能体运行会启动。其他人的运行会被以“此服务器没有沙箱，因此只有其所有者可以在此运行智能体。”拒绝。
+:::note[常见连接错误]
+- **浏览器被阻止：** 将其来源添加到 `--allowed-origins`。
+- **服务器身份已更改：** 客户端会固定服务器指纹；重新配对前请通过其他渠道进行验证。
+- **端口已被占用：** 停止本地的桌面服务器，或传入另一个 `--port`。
+- **不是此工作区的成员：** 请向工作区管理员索取邀请。
+:::
 
-参见[配置沙箱策略](/zh-CN/手册/操作指南/沙盒策略/#检查你的智能体运行是否被沙盒包裹)。
+## 挂载集群工作节点（`cc_worker`）
 
-## 连接客户端
+集群工作节点执行租用的作业，不保存持久状态。请使用与 `cc_server` 相同的版本构建：
 
-- **桌面应用**：在首次运行界面点击**连接到服务器**，也可以稍后在 **设置 → 服务器 → 连接与状态**中添加该服务器。参见[连接到远程服务器](/zh-CN/手册/操作指南/连接远程服务器/)。
-- **Web 客户端**：打开 [app.usectrl.dev](https://app.usectrl.dev)（或你自己的 Web 构建副本），点击**连接到服务器**，然后输入服务器 URL，并在**使用配对密钥**下输入设备 ID 和配对密钥。
-- **手机**：从正在运行的客户端中配对 **Remote** 应用。参见[配对设备](/zh-CN/手册/操作指南/配对设备/)。
+:::note[当前范围]
+普通智能体分发不使用集群工作节点。工作节点会在全新克隆中运行 `agentRun` 作业的 `CC_JOB_COMMAND`（未经沙箱隔离）；`pipelineStep`、`codeIndex` 和 `goldenRender` 运行 `git` 探测；`benchmark` 和 `evalBatch` 不受支持。
+:::
 
-`cc_server` 不提供任何 Web 包（`GET /` 返回 404）。请在任一 HTTPS 主机上自行托管 Web 客户端（`cc-webapp` 镜像即如此），并把它的源添加到 `--allowed-origins`；默认值仅允许 `https://app.usectrl.dev` 以及回环地址。如果你不使用 `scripts/build_web.sh`，而是手动构建 Web 包，请之后用 `node tool/stage_resource_assets.mjs build/web` 暂存编辑器的资源文件。
-
-## 选择人们如何登录
-
-第一个以服务器所有者身份连接的客户端，会被询问此服务器如何为 GitHub、Google Calendar 和 Linear 处理人们的登录：**使用 Control Center 的应用**、**使用我自己的应用**，或**使用自定义 Connect 服务器**。在终端中，同样的选择如下：
-
-```bash
-cc_server connect status --data-dir ./data
-cc_server connect enable --url https://connect.example.com --data-dir ./data
-cc_server connect disable --data-dir ./data
-```
-
-服务器环境或 `.env` 中的 `CC_CONNECT_URL`（`hosted`、`off` 或一个 URL）会锁定这一选择。选择**使用我自己的应用**时，请在 **设置 → 服务器 → 单点登录 → 提供商应用** 中为每个提供商注册应用；**创建我的 GitHub 应用** 能一步完成 GitHub 设置。参见[创建 GitHub App](/zh-CN/手册/操作指南/github-app/)和 [Control Center Connect](/zh-CN/手册/参考/connect/)。
-
-通过 Connect 的登录无需公开地址。通过服务器自有应用的登录会把浏览器送回服务器，因此请将 `--public-url` 设为人们的浏览器能够访问的地址。工作区管理员可以在 **设置 → 工作区 → 集成** 下，为单个工作区覆盖这一选择。
-
-## 暴露端口之前
-
-- **MCP 需要其令牌。** 对 `POST /mcp` 或 `GET /sse` 的每个请求（包括回环请求）都必须发送 `Authorization: Bearer <token>`。服务器所有者可以在 **设置 → 服务器 → MCP 服务器** 中查看并轮换它。参见[使用 MCP 服务器](/zh-CN/手册/操作指南/mcp-服务器/)。
-- **`GET /healthz` 是公开的。** 它会向任何能够访问该端口的人报告服务器的 ID、名称、身份指纹和版本。
-
-每个标志、环境变量和子命令都列在 [`cc_server` CLI 参考](/zh-CN/手册/参考/cc-server-cli/)中。未知标志会被静默忽略，因此当某个标志似乎没有效果时，请检查启动行。
+1. **构建：** `cd apps/cc_worker && fvm dart build cli`（二进制文件位于 `build/cli/<os_arch>/bundle/bin/cc_worker`）。
+2. **配对：** 运行 `cc_server pair --data-dir <dir> --device my-worker --label "Build box"`，并将密钥保存到权限受限的文件中。
+3. **运行：**
+   ```bash
+   ./build/cli/<os_arch>/bundle/bin/cc_worker \
+     --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
+   ```
+   可选参数：`--name`、`--max-jobs <n>`（默认 `4`），以及用于克隆目录的 `CC_WORKER_CACHE`。
+4. **管理：** 打开 **可观测性 → 实时 → 工作节点**，对工作节点执行 **排空**、**继续**、**吊销** 或 **移除**，并查看 **作业**。
 
 ## 相关指南
 
-- [连接到远程服务器](/zh-CN/手册/操作指南/连接远程服务器/)
-- [配对设备](/zh-CN/手册/操作指南/配对设备/)
-- [运行机群工作进程](/zh-CN/手册/操作指南/运行机群工作进程/)
+- [手机应用与设备配对](/zh-CN/手册/操作指南/配对设备/)
 - [备份与恢复](/zh-CN/手册/操作指南/备份与恢复/)
-- [运行 Connect 服务器](/zh-CN/手册/操作指南/运行-connect-服务器/)
+- [托管 Control Center Connect](/zh-CN/手册/操作指南/运行-connect-服务器/)
+- [连接 MCP 客户端与服务器](/zh-CN/手册/操作指南/mcp-服务器/)
 
 ## 相关概念
 
-- [部署与客户端](/zh-CN/手册/概念/部署/)
-- [远程控制与移动端](/zh-CN/手册/概念/远程控制/)
+- [架构与部署](/zh-CN/手册/概念/架构/)
+- [cc_server 命令行与备份参考](/zh-CN/手册/参考/cc-server-cli/)

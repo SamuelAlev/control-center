@@ -1,616 +1,80 @@
 ---
-title: Definición de entorno
-description: Cada campo de una definición de entorno, los tipos de componente, los disparadores de tareas, los marcadores y variables, los comandos de agente, el contrato de estado para las herramientas, los códigos de salida y los límites.
+title: Entornos y rigs
+description: Esquema JSON de entornos, tipos de componente, variables, códigos de salida, políticas de forks, además de las superficies de rigs, los verbos de acción, el ciclo de vida, los puertos y los valores predeterminados de salida de red.
 slug: es-ES/manual/referencia/entornos
-sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
+sourceHash: becca1b63629715213cd2036e43308d029bd6bfc
 ---
 
-El JSON que un administrador escribe en **Ajustes → Espacio de trabajo → Entornos**, en la pestaña **JSON** o en un archivo del repositorio vinculado. Para escribir uno e iniciarlo, consulta [Configurar entornos](/es-ES/manual/guias/entornos/).
+## JSON de la definición de entorno
 
-Al guardar, la definición se comprueba de forma estricta. Un campo desconocido, un valor de tipo incorrecto o una opción mal escrita se rechaza indicando su ruta y el nombre válido más parecido, como `repos.app.requird: Unknown field. Did you mean "required"?`. Se permite un `$schema` de nivel superior.
+Se valida de forma estricta al guardar (se permite `$schema` en el nivel superior).
 
-## Campos de nivel superior
-
-| Campo | Tipo | Valor predeterminado | Significado |
-| --- | --- | --- | --- |
-| `contract` | número | obligatorio | Siempre `1` |
-| `name` | cadena | obligatorio | Nombre visible |
-| `repos` | objeto | obligatorio | [Roles](#roles), al menos uno |
-| `components` | lista | obligatorio | [Componentes](#componentes), en orden de inicio |
-| `naming` | objeto | | [Nombres](#nombres) |
-| `routing` | objeto | `{"mode": "router"}` | [Enrutamiento](#enrutamiento) |
-| `options` | lista | | [Opciones de inicio](#opciones-de-inicio) |
-| `env` | objeto | | Variables para tareas, procesos, aplicaciones y terminales del espacio. Consulte [Variables](#variables) para ver los nombres que no se pueden definir |
-| `seedFiles` | lista | | Rutas relativas que se copian desde su checkout registrado a cada worktree nuevo, normalmente archivos ignorados por git como `.env`. Nunca se copian en un fork |
-| `checks` | lista | | [Comprobaciones del host](#comprobaciones-del-host) |
-| `placement` | `host` o `rig` | `host` | Dónde se ejecuta la pila. Consulte [Ubicación en rig](#ubicación-en-rig) |
-| `policy` | objeto | | [Política](#política) |
-
-## Roles
-
-`repos` asigna un nombre de rol (letras minúsculas, dígitos y `_`, empezando por una letra) a un repositorio del espacio de trabajo.
-
-| Campo | Tipo | Valor predeterminado | Significado |
-| --- | --- | --- | --- |
-| `repoId` | cadena | obligatorio | El repositorio del espacio de trabajo. Un archivo de repositorio vinculado lo omite; el espacio de trabajo asigna cada rol en **Anulaciones del espacio de trabajo** |
-| `anchor` | booleano | `false` | Un espacio que tenga este rol puede iniciar el entorno. Una definición con algo que iniciar necesita al menos un ancla. Si dos definiciones coinciden con un espacio, la persona que inicie el entorno elige una |
-| `required` | booleano | `false` | La pila no puede ejecutarse sin este repositorio |
-| `whenMissing` | `addToSpace`, `useSource` o `skip` | `addToSpace` para un rol obligatorio; si no, `skip` | Qué ocurre cuando el espacio no tiene el rol. `addToSpace` añade el repositorio en su rama predeterminada. `useSource` pasa su checkout registrado (trátelo como de solo lectura; se rechaza con la ubicación en rig o con `forkPrs: "rig"`). `skip` deja el rol sin asignar |
-| `enabledWhen` | condición sobre una opción | | El rol forma parte del entorno solo mientras se cumpla la condición, por ejemplo `opt.app_server == local`. Si no, no se añade al espacio ni es obligatorio, y `{repo.<role>}` queda vacío incluso en un espacio que tiene el repositorio. No cambia en qué espacios ancla el rol |
-
-Un comando se ejecuta en el primer rol declarado en `repos`, salvo que su `cwd` nombre otro. Cuando ese primer rol podría faltar en un espacio (no es `required` ni el único ancla), cada componente tiene que nombrar su rol. Un componente cuyo rol es opcional y falta en el espacio se omite: no se inicia y no tiene `{port.*}` ni `{url.*}`, de modo que otro componente que los lea hace fallar el inicio.
-
-Un componente cuyo rol desactiva `enabledWhen` se omite de la misma manera, con una excepción: un componente `cli` sí participa y se ejecuta desde el directorio personal, porque a una herramienta se le indica el entorno por su nombre y no por una carpeta.
-
-## Nombres
-
-| Campo | Tipo | Valor predeterminado | Significado |
-| --- | --- | --- | --- |
-| `template` | cadena | `{branch}` | El nombre del entorno. En un espacio de PR el nombre es `pr-<n>` |
-| `project` | cadena | el nombre de la definición | Etiqueta de proyecto en las URL del enrutador. Letras minúsculas, dígitos y guiones |
-| `maxLength` | número | `31` | Nombre más largo, de 1 a 63. Los nombres más largos se acortan con un hash |
-| `pool` | objeto | | Un conjunto fijo de nombres, para URL que se registran de antemano, como las redirecciones de OAuth: `{"names": "cc{n}", "size": 8}`. `names` debe contener `{n}`; `size` es de al menos 1 |
-
-## Enrutamiento
-
-| Campo | Tipo | Valor predeterminado | Significado |
-| --- | --- | --- | --- |
-| `mode` | `router` o `tool` | `router` | `router`: el enrutador de Control Center sirve las URL `*.localhost`. `tool`: el proxy propio de la herramienta sirve sus nombres de host, leídos de su estado |
-| `domain` | cadena | | Obligatorio con `tool`. Debe terminar en `.test`, `.localhost` o `.internal`. Una URL informada fuera de él se descarta |
-| `upstream` | cadena | | Solo con `tool`. `host:port` de loopback del proxy de la herramienta |
-| `tls` | booleano | `false` | Solo con `tool`. Indica si `upstream` usa TLS |
-| `caFile` | cadena | | Solo con `tool`. CA que verifica `upstream`, bajo el directorio personal |
-
-Control Center nunca deriva los nombres de host de una herramienta ni edita `/etc/hosts`.
-
-## Opciones de inicio
-
-Cada opción se convierte en un campo de **Iniciar**.
-
-| Campo | Tipo | Valor predeterminado | Significado |
-| --- | --- | --- | --- |
-| `key` | cadena | obligatorio | Letras minúsculas, dígitos y `_`, hasta 32 caracteres |
-| `type` | `bool`, `enum`, `multi` o `string` | `string` | `enum` elige uno de `values`; `multi`, varios |
-| `label` | cadena | la clave | Lo que muestra el formulario |
-| `values` | lista | | Obligatorio para `enum` y `multi`; se rechaza en los demás casos |
-| `default` | cualquiera | | El valor predeterminado |
-| `agentDefault` | cualquiera | | El valor predeterminado para un inicio por un agente |
-| `visibleWhen` | condición | | Muestra la opción solo mientras se cumple una condición sobre una opción declarada más arriba, como `opt.mode == desktop`. Una opción oculta toma su valor predeterminado, sea cual sea el valor enviado o guardado |
-
-Un valor `multi` se lee como una lista separada por comas.
-
-## Comprobaciones del host
-
-Filas que indican si el host está listo; se muestran con la definición y antes de **Iniciar**. Cada una tiene exactamente uno de `command` o `file`. Un comando se ejecuta en el host, en el checkout del primer rol, durante hasta 30 segundos, y puede leer `{home}`, `{repo.<role>}` y `{source.<role>}` (ambos son el checkout). Una comprobación que ejecuta un comando hace que la definición [se ejecute en el host](#quién-puede-guardar-una-definición).
-
-| Campo                       | Tipo            | Significado                                                         |
+| Campo de nivel superior | Tipo / Valor predeterminado | Finalidad |
 | --- | --- | --- |
-| `id` | cadena | Obligatorio, único |
-| `label` | cadena | Lo que se muestra; por defecto, el id |
-| `command` | comando | Pasa si sale con código 0, o cuando `expectOutput` coincide |
-| `expectOutput` | cadena | Una expresión regular sobre la salida estándar. Solo con `command` |
-| `file` | cadena | Pasa cuando este archivo existe |
-| `hint` | cadena | Qué hacer cuando falla |
-| `fix` | cadena | Un comando que se ofrece para copiar |
-
-## Política
-
-| Campo | Tipo | Valor predeterminado | Significado |
-| --- | --- | --- | --- |
-| `autoCreate` | `off`, `prSpaces` o `allSpaces` | `off` | Cuándo se inician los entornos por sí solos |
-| `followPrHead` | booleano | `true` | Sincroniza y actualiza un entorno de PR cuando se mueve la cabeza del PR |
-| `idleStopMinutes` | número | `240` | Se detiene tras este tiempo de inactividad. `0` desactiva la parada por inactividad |
-| `maxRunning` | número | `6` | Entornos en ejecución de esta definición. Al llegar al límite, **Iniciar** ofrece detener el que menos se ha usado recientemente. `0` significa sin límite |
-| `forkPrs` | `rig`, `approval` o `deny` | consulte [Pull requests de forks](#pull-requests-de-forks) | Cómo se ejecuta el espacio de un PR de fork |
-| `rigTtlHours` | número | `24` | Duración de la VM con ubicación en rig, de 1 a 720 |
-
-## Componentes
-
-Una lista ordenada. Cada componente espera a que esté listo el anterior, salvo que `after` nombre otros, y la parada se ejecuta en orden inverso.
-
-| Tipo | Quién lo ejecuta | Para qué sirve |
-| --- | --- | --- |
-| `compose` | El driver de compose de Control Center | Cualquier archivo compose. Uno por entorno |
-| `cli` | Tu herramienta. Control Center llama a los verbos asignados y lee JSON | Una herramienta que controla su ciclo de vida, dominios y datos |
-| `process` | Control Center, en una sesión de terminal supervisada | Servidores de desarrollo y workers |
-| `task` | Control Center, una vez por disparador | Instalaciones, migraciones, pruebas |
-| `app` | Control Center, cuando alguien pulsa **Lanzar** | Una aplicación de escritorio |
-
-### Campos que tienen todos los tipos
-
-| Campo                       | Tipo            | Significado                                                         |
-| --- | --- | --- |
-| `kind` | cadena | Obligatorio |
-| `id` | cadena | Obligatorio, único. Letras minúsculas, dígitos, `_` y `-`, empezando por una letra, hasta 48 caracteres |
-| `label` | cadena | Lo que se muestra |
-| `enabledWhen` | condición | Omite el componente salvo que se cumpla la condición |
-| `after` | lista | Componentes que esperar en lugar del anterior: componentes anteriores que se inician con la pila. No en `app` |
-| `cwd` | objeto | `{"role": "e2e", "path": "packages/ui"}`. Ambos son opcionales. `path` se mantiene dentro del worktree |
-| `env` | objeto | Variables de este componente. Sustituyen a las de `env` de la definición |
-
-`process`, `task` y `app` también aceptan `port` (un nombre de puerto, como `"web"`) o `ports` (una lista). Control Center elige los números. `compose` y `cli` rechazan ambos: los puertos de compose vienen del archivo compose, y una herramienta informa los suyos.
-
-### `compose`
-
-| Campo | Tipo | Valor predeterminado | Significado |
-| --- | --- | --- | --- |
-| `file` | cadena | detectado | El archivo compose, relativo al repositorio |
-| `services` | lista | todos los servicios | Servicios que ejecutar |
-| `build` | booleano | `true` | Compila las imágenes al iniciar y al actualizar |
-| `healthchecks` | objeto | | Nombre de servicio a argv, como `{"postgres": ["pg_isready", "-U", "postgres"]}`. Permite que un servicio sin healthcheck propio condicione el componente siguiente. Sin él, un contenedor en ejecución cuenta como listo |
-| `http` | lista | detectado por sondeo | Servicios cuyos puertos son HTTP |
-| `timeout` | número | `300` | Segundos de espera hasta estar listo |
-
-Cada inicio y actualización ejecuta `up` con `--remove-orphans`, de modo que un servicio eliminado del archivo se detiene y libera su puerto. Los puertos de compose se enlazan solo a `127.0.0.1`.
-
-### `cli`
-
-| Campo | Tipo | Valor predeterminado | Significado |
-| --- | --- | --- | --- |
-| `verbs` | objeto | obligatorio | Verbo a comando. `create`, `status` y `destroy` son obligatorios. También `start`, `stop`, `reset`, `list`, `logs`, `exec` |
-| `statusMap` | objeto | | Cómo leer el JSON `status` de la herramienta. Sin él, `status` debe imprimir el [contrato nativo](#contrato-de-estado) |
-| `keepsDataOnStop` | booleano | `true` | `false` desactiva la parada por inactividad y añade una advertencia de pérdida de datos a **Detener** |
-| `readyTimeout` | número | `600` | Segundos de sondeo de `status` hasta estar listo |
-| `timeouts` | objeto | | Segundos por verbo, como `{"create": 900}` |
-| `interactive` | lista | | Verbos, de `create`, `start` y `reset`, que pueden pedir datos en un terminal. Consulte [Códigos de salida](#códigos-de-salida) |
-| `agentPassthrough` | objeto | | Comandos de la herramienta que los agentes pueden ejecutar. Consulte [Paso directo para agentes](#paso-directo-para-agentes) |
-
-Comportamiento de los verbos:
-
-- Control Center elige `create` o `start` según el estado que lee: `missing` lleva a `create`, y `stopped` y `failed` a `start`.
-- Un `destroy` que falla igualmente elimina el entorno cuando `status` informa después `missing`.
-- Con `list`, un entorno que la herramienta perdió se marca como desaparecido cuando su nombre no aparece en `list` y `status` dice `missing`. Una salida que no se puede leer como lista no cambia nada.
-- `logs` recibe `{service}`, `{tail}` y `{follow}`. `exec` recibe `{service}` y `{command}`. `{service}` debe ser una sola palabra que no empiece por `-`, y uno de los servicios que la herramienta informó la última vez, si informó alguno.
-
-`statusMap` lee el JSON de la herramienta con punteros JSON, donde `*` coincide con cada elemento:
-
-| Campo | Significado |
-| --- | --- |
-| `state` | Obligatorio. Reglas ordenadas; gana la primera que coincide: `{"when": <condition>, "state": "ready", "message": "…"}`. Una regla sin `when` coincide siempre |
-| `detail` | Texto con sustituciones `{/pointer}` |
-| `warnings` | `{"when": <condition>, "message": "…"}` |
-| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
-| `services` | Puntero a los nombres de servicio |
-| `list` | Puntero a los nombres de la salida de `list` |
-| `missingErrorCodes` | Códigos de error que significan que el entorno no existe |
-
-Una condición es `{"path": "/p", "equals": value}`, o bien `{"any": "/p", "where": {…}}` o `{"none": "/p", "where": {…}}`.
-
-### `process`
-
-| Campo | Tipo | Valor predeterminado | Significado |
-| --- | --- | --- | --- |
-| `command` o `script` | comando | obligatorio | Lo que se ejecuta |
-| `endpoint` | objeto | | `{"role": "web", "label": "…", "primary": true}`. Necesita un puerto declarado. Da al proceso una URL y hace disponible `{url.<role>}`. Uno primario por entorno |
-| `ready` | objeto | | `http` (una URL completa), `tcp` (`host:port`) o `logMatch` (una expresión regular), más `expectBelow` (código HTTP por debajo del cual cuenta como activo, de 200 a 600, por defecto 500) y `timeout` (segundos, por defecto 120). Sin él, iniciado cuenta como listo |
-| `restart` | `on-failure`, `always` o `never` | `on-failure` | `on-failure` reinicia con espera incremental y se rinde tras fallos repetidos |
-| `restartOn` | lista | | Globs. Una sincronización que cambie una ruta coincidente reinicia el proceso |
-
-Un proceso con puerto también recibe `PORT` y `HOST=127.0.0.1`. Cada proceso es una pestaña de terminal; cerrar la pestaña no lo detiene.
-
-### `task`
-
-| Campo | Tipo | Valor predeterminado | Significado |
-| --- | --- | --- | --- |
-| `command` o `script` | comando | obligatorio | Lo que se ejecuta |
-| `when` | lista | obligatorio | [Disparadores](#disparadores-de-tareas) |
-| `onChange` | lista | | Globs para el disparador `change` |
-| `timeout` | número | `300`, o `120` con `archive` | Segundos |
-
-### `app`
-
-| Campo | Tipo | Valor predeterminado | Significado |
-| --- | --- | --- | --- |
-| `command` o `script` | comando | obligatorio | El binario que se lanza. Ejecútelo directamente: `open -a` deja el árbol de procesos y la app aparece como fallida |
-| `prepare` | cadena | | Una tarea que se ejecuta antes de cada lanzamiento, como una compilación |
-| `isolate` | `home` | | Un directorio personal privado mediante `HOME`, `XDG_*` y `CFFIXED_USER_HOME`, de modo que las copias de dos espacios puedan ejecutarse a la vez. Se aplica solo al proceso lanzado. `NSUserDefaults` no se aísla |
-| `input` | `background` o `foreground` | `background` | Cómo llega la entrada de los agentes: se envía al proceso, o activando la ventana y tomando el cursor |
-
-Una app solo se inicia con **Lanzar** (o `environment_launch_app`). `enabledWhen` se aplica a la app y a su tarea `prepare`. Cuenta como en ejecución mientras cualquier proceso de su grupo de procesos esté en marcha. Si todo termina en unos 5 segundos desde un lanzamiento, aparece como fallida con sus últimas líneas de registro; después, una salida limpia se muestra como cerrada y un fallo muestra las últimas líneas de registro, y ninguno de los dos la reinicia. Un reinicio del servidor la cierra, y la parada por inactividad no la afecta.
-
-Las apps funcionan en macOS y Linux, no en Windows. En macOS el servidor necesita **Grabación de pantalla** y **Accesibilidad**, y el host necesita una sesión gráfica.
-
-## Disparadores de tareas
-
-| Disparador | Se ejecuta |
-| --- | --- |
-| `provision` | Cuando se crea el worktree del rol, en cualquier espacio, con o sin entorno |
-| `create` | Una vez por entorno, y de nuevo tras un restablecimiento |
-| `start` | En cada inicio |
-| `change` | Tras una sincronización, si una ruta cambiada coincide con `onChange` |
-| `manual` | Bajo petición: **Ejecutar**, `cc-env run <id>` o `environment_run_task` |
-| `archive` | Justo antes de que se destruya el worktree del rol |
-
-`provision` y `archive` siguen al worktree, no al entorno:
-
-| | `provision` | `archive` |
-| --- | --- | --- |
-| Si falla | El aprovisionamiento falla y se destruye el worktree | Se registra y nunca bloquea el borrado |
-| Tiempo límite predeterminado | 5 minutos | 2 minutos |
-| Ve | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | Lo mismo |
-
-- No pueden usar `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` ni `enabledWhen`, y no reciben el `env` de la definición.
-- Solo una definición puede tener tareas `provision` y `archive` para un repositorio.
-- Una tarea se ejecuta para el worktree del rol de su `cwd`.
-- Un **Ejecutar prueba** establece `CC_SCRIPT_TEST=1`. Un reintento empieza desde un worktree limpio.
-- Hacen que la definición [se ejecute en el host](#quién-puede-guardar-una-definición), sea cual sea su ubicación.
-
-Una tarea sin nada que hacer en un inicio aparece como **Inactivo** y no se lista entre los pasos de ese inicio.
-
-## Comandos
-
-| Forma | Ejecuta |
-| --- | --- |
-| `["pnpm", "dev", "--port", "{port.web}"]` | argv, sin shell |
-| `{ "if": "<condition>", "args": [...] }` dentro de una lista argv | Esos argumentos solo cuando se cumple la condición |
-| `"pnpm install && pnpm dev"` o `{ "shell": "…" }` | `bash -lc` |
-| `"script": ["line 1", "line 2"]` (en lugar de `command`) | `bash -lc`, una línea tras otra |
-
-Los marcadores solo se expanden en argv. Un marcador dentro de texto de shell, o dentro de texto de script en línea (`sh -c`, `python -c`, `node -e` y similares), se rechaza: lea en su lugar la variable `CC_ENV_*`. Un marcador desconocido en un componente que participa detiene el inicio antes de ejecutar nada.
-
-Una condición es `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` u `opt.mode != desktop`. Un valor ausente es falso. En los verbos de `cli`, `interactive` es verdadero mientras el verbo se ejecuta en un terminal, y `service` y `follow` son los valores que recibe `logs`.
-
-## Marcadores
-
-| Marcador | Valor |
-| --- | --- |
-| `{name}` | El nombre del entorno |
-| `{id}` | El id del entorno |
-| `{branch}` | La rama |
-| `{stateDir}` | El directorio de estado del entorno |
-| `{home}` | El directorio personal del usuario del servidor |
-| `{repo.<role>}` | El worktree del rol, o su checkout con `useSource` |
-| `{source.<role>}` | El checkout registrado del rol |
-| `{port.<key>}` | Un puerto declarado |
-| `{port.<service>.<port>}` | El puerto del host de un servicio de compose, como `{port.postgres.5432}` |
-| `{url.<role>}` | La URL de un endpoint de proceso |
-| `{opt.<key>}` | Una opción de inicio |
-
-## Variables
-
-Cada comando y terminal de espacio recibe:
-
-| Variable | Valor |
-| --- | --- |
-| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Igual que los marcadores |
-| `CC_ENV_URL` | La URL del endpoint primario |
-| `CC_ENV_PORT_<KEY>` | Cada puerto, como `CC_ENV_PORT_WEB` o `CC_ENV_PORT_POSTGRES_5432` |
-| `CC_ENV_URL_<ROLE>` | La URL de cada endpoint |
-| `CC_ENV_OPT_<KEY>` | Cada opción |
-| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | El worktree y el checkout de cada rol |
-| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | El worktree y el checkout propios del comando |
-| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | El espacio. `CC_SPACE_REPOS` es JSON |
-| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | En espacios de PR |
-| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | Con un componente compose, de modo que `docker compose exec` en una tarea llegue al proyecto correcto |
-| `CC_ENV_INTERACTIVE=1` | Mientras un verbo se ejecuta en un terminal |
-| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | Durante **Ejecutar prueba** |
-
-Las claves se escriben en mayúsculas y cualquier carácter que no sea letra o dígito se convierte en `_`. En `env` no se pueden definir `PATH`, `HOME`, ningún nombre `CC_*`, ni una variable que cambie el código que carga un proceso (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` y similares). `NODE_OPTIONS` se permite cuando solo define `--max-old-space-size` o `--max-semi-space-size`.
-
-## Puertos y URL
-
-- Los puertos del host van de 42000 a 49999, en bloques de 32 por espacio, y se mantienen iguales durante toda la vida del entorno.
-- Los endpoints HTTP reciben una URL en el enrutador del servidor, que escucha en un único puerto de loopback: `http://<endpoint>--<name>--<project>.localhost:<router port>`, como `http://web--fix-login--shop.localhost:7355`. En el Browser (VM), `https://web--fix-login--shop.localhost/` llega a la misma ruta.
-- La etiqueta completa se mantiene en 63 caracteres; los nombres largos se acortan con un hash.
-- Dos endpoints no comparten ningún dominio padre, así que una cookie no puede abarcar ambos.
-- Los agentes en sandbox llegan directamente a sus puertos y a los nombres de host de su entorno a través del proxy de la ejecución.
-
-## Ubicación en rig
-
-`"placement": "rig"` ejecuta los componentes `compose` y `task` en una microVM dedicada. Se rechaza una definición con componentes `process`, `cli` o `app`. El archivo compose se ejecuta sin modificar, sin socket de Docker del host y sin credenciales del operador. El worktree se monta en vivo.
-
-| Límite | Valor |
-| --- | --- |
-| Arquitectura | Invitados arm64 en Apple Silicon; las imágenes solo amd64 no se ejecutan |
-| Registros | El acceso de red se limita a los registros que necesitan las imágenes del stack. Una imagen fuera de los registros públicos conocidos se rechaza antes de arrancar la VM; un repositorio privado en un registro público falla al descargarse |
-| Imágenes base | Un Dockerfile que nombra su imagen base mediante una variable no se puede planificar |
-| Disco | 16 GiB para cada imagen y volumen, no ajustable |
-| Memoria, vCPU | 4096 MB, 4 |
-| Duración | `policy.rigTtlHours`, 24 horas de forma predeterminada |
-| Primer arranque | Descarga todas las imágenes; un rig detenido conserva su disco |
-
-## Pull requests de forks
-
-| `policy.forkPrs` | Efecto | Predeterminado para |
-| --- | --- | --- |
-| `rig` | El archivo compose se ejecuta en una VM sin preguntar | Definiciones solo con componentes `compose` y `task` |
-| `approval` | Cada inicio necesita un administrador del espacio de trabajo. Una aprobación cubre un commit principal; si el head de la bifurcación se mueve, el entorno se detiene | Cualquier otra definición |
-| `deny` | Rechazado | Ninguna |
-
-- Nunca se copian los `seedFiles` en una bifurcación. Un archivo compose que monta uno informa del archivo que falta por su nombre.
-- Las tareas `provision` y `archive` se omiten salvo que la política sea `rig`, en cuyo caso se ejecutan en la VM.
-- En la ubicación en el host, el archivo compose de una bifurcación se rechaza cuando llega más allá de sus contenedores: `privileged`, espacios de nombres del host o `container:`, un montaje del socket de Docker, `devices`, `volumes_from`, montajes (binds), contextos de compilación o archivos `env_file` fuera de los worktrees del espacio, `build.ssh`, secretos y configs de un archivo, volúmenes y redes externos, capacidades extra, `security_opt` distinto de `no-new-privileges`, `include` remoto y cualquier clave que no esté en la lista permitida. En otros espacios, estas opciones solo generan una advertencia.
-
-## Quién puede guardar una definición
-
-Una definición **se ejecuta en el host** cuando tiene ubicación en el host, una comprobación que ejecuta un comando, o una tarea `provision` o `archive`.
-
-| Acción | Quién |
-| --- | --- |
-| Guardar o aprobar una definición que se ejecuta en el host, incluida una nueva versión de un archivo enlazado | El [propietario del servidor](/es-ES/manual/conceptos/autorizacion/#el-propietario-del-servidor) |
-| Guardar o aprobar una definición que se ejecuta por completo en un rig | Un administrador del espacio de trabajo |
-| Iniciar, detener, reiniciar, restablecer o destruir un entorno, o abrir sus terminales de proceso | Miembros con acceso de escritura a todos los repositorios que expone el espacio |
-| Observar un entorno | Miembros con acceso de lectura al espacio |
-
-Una definición que se ejecuta en el host solo se ejecuta después de que el propietario actual del servidor la haya guardado o aprobado. Una que guardó un propietario anterior espera a ser aprobada.
-
-Un archivo de repositorio enlazado se lee solo desde la rama predeterminada. Una versión más nueva muestra **Actualización disponible** y no cambia nada hasta que se apruebe.
-
-## Agentes
-
-Una ejecución en un espacio con una definición elegible recibe `cc-env` en su `PATH`. El espacio se toma de la ejecución.
-
-| Comando | Herramienta | Función |
-| --- | --- | --- |
-| `cc-env status` | `environment_status` | Estado, endpoints y componentes |
-| `cc-env up` | `environment_up` | Iniciar |
-| `cc-env down` | `environment_down` | Detener |
-| `cc-env reset` | `environment_reset` | Restablecer datos |
-| `cc-env destroy` | `environment_destroy` | Destruir |
-| `cc-env restart <process>` | `environment_restart` | Reiniciar un proceso o servicio |
-| `cc-env logs <name>` | `environment_logs` | Leer registros |
-| `cc-env exec <service> -- <cmd>` | `environment_exec` | Ejecutar un comando en un servicio |
-| `cc-env run <task> -- <args>` | `environment_run_task` | Ejecutar una tarea |
-| | `environment_launch_app` | Iniciar una aplicación |
-| | `environment_stop_app` | Detener una aplicación |
-
-Todos los comandos excepto `status` y `logs` declaran **Ejecutar comandos en el host** (`hostExecution`), que pide confirmación por defecto y se deniega en los modos de solo lectura. Iniciar, detener, restablecer, destruir y reiniciar también declaran **Controlar un recinto (rig)** (`enclosureControl`). `cc-env` y el shim de `docker` no están disponibles en Windows.
-
-### El shim de `docker`
-
-Con un componente compose, `docker compose` solo llega al proyecto compose de este entorno en el host, con estos subcomandos y opciones. Cualquier otro uso sale con código 5 y el mensaje «no disponible en las ejecuciones de agentes de Control Center».
-
-| Subcomando | Opciones |
-| --- | --- |
-| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
-| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
-| `exec` | `-T`, `--no-tty`, `--no-TTY` (siempre sin TTY) |
-| `port` | `--protocol`, `--index` |
-| `restart` | `-t`, `--timeout`, `--no-deps` |
-| `top` | ninguna |
-
-Ningún indicador puede ir delante del subcomando, y cada opción se escribe por separado.
-
-### Paso directo para agentes
-
-Un bloque `agentPassthrough` en un componente `cli` permite a los agentes ejecutar la herramienta directamente. Cada comando se ejecuta en el host y lleva **Ejecutar comandos en el host**.
-
-```jsonc
-"agentPassthrough": {
-  "binary": "acme",
-  "allow": [
-    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
-    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
-    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
-      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
-  ]
-}
-```
-
-| Campo | Significado |
-| --- | --- |
-| `binary` | Un nombre de comando simple |
-| `allow[].argv` | Los argumentos iniciales que se comparan. `a\|b` coincide con cualquiera de los dos |
-| `allow[].maps` | La operación a la que se aplica la política (`status`, `up`, `logs` …) |
-| `allow[].positionalName` | Índice del argumento que se fuerza al nombre de entorno de este espacio |
-| `allow[].nameFilter` | Filtra la salida JSON a este entorno |
-| `allow[].pathFlags` | Indicadores cuyos valores deben resolverse dentro de los worktrees de la ejecución |
-| `allow[].denyFlags` | Indicadores rechazados |
-
-Un comando que no coincide con ninguna regla sale con código 5.
-
-## Contrato de estado
-
-Un componente `cli` sin `statusMap` espera `cc-env/1`. `status` imprime un objeto JSON en stdout:
-
-```json
-{
-  "state": "ready",
-  "detail": "migrations applied, HTTP 200",
-  "endpoints": [
-    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
-    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
-  ],
-  "services": ["server", "postgres"],
-  "needsRecreate": false,
-  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
-}
-```
-
-- `state` es `ready`, `starting`, `stopped`, `failed`, `missing` o `degraded`. Informa `missing` con código de salida 0: un `status` fallido cuenta como `failed`.
-- Solo se necesita `state`. Los campos desconocidos se ignoran. La salida que no se puede analizar aparece como degraded, con el texto original como detalle.
-- Una URL debe ser de loopback, `*.localhost` o estar bajo `routing.domain`; si no, se descarta.
-- `needsRecreate: true` muestra **Recrear**, que descarta datos. Control Center nunca actúa por sí solo con esto.
-- `list` imprime un array JSON de nombres, o de objetos con un `name`.
-
-### Códigos de salida
-
-Estos se aplican a todos los verbos y tareas.
-
-| Código | Significado |
-| --- | --- |
-| 0 | Correcto |
-| 3 | Se necesita una respuesta en una terminal, como una contraseña de `sudo`. Un verbo en `interactive` se vuelve a ejecutar en una pestaña de terminal de **Configuración del entorno** para la persona que pulsó **Iniciar**, con `CC_ENV_INTERACTIVE=1`, y el inicio continúa cuando sale con código 0 (la terminal se rinde tras 20 minutos). De lo contrario, **Ejecutar en el terminal** abre una terminal del espacio con el `command` de la herramienta escrito pero no ejecutado. Control Center nunca ejecuta `sudo` ni responde a un aviso |
-| 4 | Hace falta iniciar sesión. El `command` de la herramienta indica cómo |
-| 5 | Algo de lo que depende no está disponible, como un entorno de ejecución de contenedores que no está en marcha |
-| Otro | Fallo |
-
-Los códigos 3, 4 y 5 no son fallos: el entorno muestra **Requiere acción** y el siguiente inicio retoma donde se detuvo ese. Un inicio hecho por un agente, o uno automático, nunca abre una terminal.
-
-### Líneas de progreso
-
-El progreso va a stderr como JSON delimitado por saltos de línea:
-
-```json
-{"type":"step","id":"images","label":"Pull images","state":"running"}
-{"type":"log","stream":"stdout","line":"postgres Pulled"}
-{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
-{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
-{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
-```
-
-| Tipo | Efecto |
-| --- | --- |
-| `step` | Se muestra bajo la fila del componente. `state` es `pending`, `running` (el predeterminado), `done` o `failed`. Un paso con el mismo `id` (una cadena o un número, o el mismo `label` si no hay id) reemplaza al anterior; sin ids, cada nuevo paso termina el anterior. Cuando el comando sale, un paso en ejecución termina del mismo modo que el comando |
-| `log` | Una línea de salida de texto plano |
-| `note` | Va a la salida de la ejecución. `"level": "warn"` también queda en el entorno como advertencia |
-| `error` | Como última línea, un error estructurado con `command` ofrecido para copiar y las últimas 12 líneas de salida. Sin él, se muestran las últimas 20 líneas de stderr |
-
-Todo lo que no es JSON es salida de registro en texto plano.
-
-## Ejemplos
-
-### App con compose
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "shop" },
-  "seedFiles": [".env"],
-  "components": [
-    { "kind": "compose", "id": "stack",
-      "services": ["postgres", "web"],
-      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
-    { "kind": "task", "id": "migrate", "when": ["create", "change"],
-      "onChange": ["db/migrations/**"],
-      "command": "docker compose exec -T web bin/migrate" },
-    { "kind": "task", "id": "test", "when": ["manual"],
-      "command": "docker compose exec -T web bin/test" }
-  ]
-}
-```
-
-### CLI personalizada
-
-Una herramienta ficticia `acme` que controla sus propios contenedores, dominios y TLS. Control Center proporciona `{name}` y aprende todo lo demás de `status`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Acme",
-  "repos": {
-    "server": { "repoId": "<server>", "anchor": true, "required": true },
-    "web": { "repoId": "<web>", "anchor": true }
-  },
-  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
-               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
-  "components": [
-    { "kind": "cli", "id": "acme",
-      "verbs": {
-        "create":  ["acme", "env", "create", "{name}",
-                    { "if": "!interactive", "args": ["--json"] },
-                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
-        "start":   ["acme", "env", "start", "{name}"],
-        "stop":    ["acme", "env", "stop", "{name}"],
-        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
-        "reset":   ["acme", "env", "reset-db", "{name}"],
-        "status":  ["acme", "env", "status", "{name}", "--json"],
-        "list":    ["acme", "env", "ls", "--json"],
-        "logs":    ["acme", "env", "logs", "{name}",
-                    { "if": "service", "args": ["{service}"] },
-                    "--tail", "{tail}",
-                    { "if": "follow", "args": ["--follow"] }],
-        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
-      },
-      "interactive": ["create"],
-      "keepsDataOnStop": false,
-      "statusMap": {
-        "state": [
-          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
-          { "when": { "none": "/status/containers", "where": { "state": "running" } },
-            "state": "stopped" },
-          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
-          { "state": "starting" }
-        ],
-        "detail": "phase: {/status/phase}",
-        "warnings": [
-          { "when": { "path": "/status/dnsWorking", "equals": false },
-            "message": "Not resolvable on this host" }
-        ],
-        "endpoints": [
-          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
-          { "role": "db", "hostPort": "/ports/db" }
-        ],
-        "services": "/status/containers/*/service",
-        "list": "/*/slug",
-        "missingErrorCodes": ["env.not-found"]
-      } }
-  ]
-}
-```
-
-### Monorepo con pnpm
-
-Procesos y tareas, sin contenedores. La app web encuentra la API a través de `{url.api}`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Monorepo",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "mono" },
-  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
-  "components": [
-    { "kind": "task", "id": "install", "when": ["provision", "change"],
-      "onChange": ["pnpm-lock.yaml"],
-      "command": ["pnpm", "install", "--frozen-lockfile"] },
-    { "kind": "process", "id": "api", "label": "API", "port": "api",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "dev"],
-      "endpoint": { "role": "api" },
-      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
-      "restartOn": ["pnpm-lock.yaml"] },
-    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "db:seed"] },
-    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
-      "cwd": { "path": "apps/web" },
-      "env": { "API_URL": "{url.api}" },
-      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
-      "endpoint": { "role": "web", "primary": true },
-      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
-    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
-  ]
-}
-```
-
-### Aplicación de escritorio
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Studio",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [
-    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
-    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
-      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
-      "isolate": "home" }
-  ]
-}
-```
-
-### Solo tareas de worktree
-
-Un repositorio sin stack no necesita un rol de anclaje.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Web",
-  "repos": { "app": { "repoId": "<id>" } },
-  "components": [
-    { "kind": "task", "id": "setup", "when": ["provision"],
-      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
-  ]
-}
-```
+| `contract` | `1` *(obligatorio)* | Versión del esquema |
+| `name` | `string` *(obligatorio)* | Nombre visible |
+| `repos` | `object` *(obligatorio)* | Mapa de roles (`repoId`, `anchor`, `required`, `whenMissing`: `addToSpace`\|`useSource`\|`skip`, `enabledWhen`) |
+| `components` | `list` *(obligatorio)* | Lista ordenada (`compose`, `cli`, `process`, `task`, `app`). Campos comunes: `kind`, `id`, `label`, `enabledWhen`, `after`, `cwd`, `env`, `port`/`ports` *(process/task/app)* |
+| `naming` | `object` | `template` (`{branch}`), `project`, `maxLength` (`31`, 1–63), `pool` (`{names, size}`) |
+| `routing` | `object` | `mode` (`router` \| `tool`), `domain` (`.test`/`.localhost`/`.internal`), `upstream`, `tls`, `caFile` |
+| `options` | `list` | Campos del formulario de inicio (`key`, `type`: `bool`\|`enum`\|`multi`\|`string`, `label`, `values`, `default`, `agentDefault`, `visibleWhen`) |
+| `env` / `seedFiles` | `object` / `list` | Variables compartidas (no pueden sobrescribir `PATH`, `HOME`, `CC_*`, `LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` salvo las banderas de heap) / rutas ignoradas por git que se copian desde el checkout (se omiten en los forks) |
+| `checks` | `list` | Comprobaciones de preparación del host (`id`, `label`, `command` + `expectOutput` o `file`, `hint`, `fix`) |
+| `placement` | `host` \| `rig` | Predeterminado `host`. `rig` solo permite `compose` + `task` (arm64 en Apple Silicon, registros públicos, disco de 16 GiB, 4096 MB / 4 vCPU) |
+| `policy` | `object` | `autoCreate` (`off`\|`prSpaces`\|`allSpaces`), `followPrHead` (`true`), `idleStopMinutes` (`240`), `maxRunning` (`6`), `forkPrs` (`rig`\|`approval`\|`deny`), `rigTtlHours` (`24`, 1–720) |
+
+### Tipos de componente
+
+- **`compose`:** `file` (autodetectado), `services`, `build` (`true`), `healthchecks`, `http`, `timeout` (`300s`). Se vincula a `127.0.0.1` y ejecuta `--remove-orphans`.
+- **`cli`:** `verbs` (`create`, `status`, `destroy` obligatorios; opcionales `start`, `stop`, `reset`, `list`, `logs`, `exec`), `statusMap` (punteros JSON), `keepsDataOnStop` (`true`), `readyTimeout` (`600s`), `timeouts`, `interactive`, `agentPassthrough`.
+- **`process`:** `command`/`script`, `endpoint` (`{role, label, primary}`), `ready` (`http`/`tcp`/`logMatch`, `expectBelow` 500, `timeout` 120s), `restart` (`on-failure`\|`always`\|`never`), `restartOn`.
+- **`task`:** `command`/`script`, `when` (`provision`, `create`, `start`, `change`, `manual`, `archive`), `onChange`, `timeout` (`300s`; `120s` para `archive`). `provision`/`archive` siguen al worktree y requieren al propietario del servidor.
+- **`app`:** `command`/`script` (binario directo, no `open -a`), `prepare`, `isolate` (`home`), `input` (`background`\|`foreground`). Solo macOS y Linux.
+
+### Marcadores, variables y CLI de agentes
+
+- **Marcadores (solo argv):** `{name}`, `{id}`, `{branch}`, `{stateDir}`, `{home}`, `{repo.<role>}`, `{source.<role>}`, `{port.<key>}`, `{port.<service>.<port>}`, `{url.<role>}`, `{opt.<key>}`.
+- **Variables de entorno:** `CC_ENV_NAME/ID/BRANCH/STATE_DIR/HOME/URL`, `CC_ENV_PORT_<KEY>`, `CC_ENV_URL_<ROLE>`, `CC_ENV_OPT_<KEY>`, `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>`, `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID/NAME/KIND/REPOS`, `CC_PR_NUMBER/REPO/HEAD_SHA/IS_FORK`, `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE`, `CC_ENV_INTERACTIVE`, `CC_ENV_TEST`, `CC_SCRIPT_TEST`.
+- **URL y puertos del router:** puertos `42000–49999` (32 por espacio); URL `http://<endpoint>--<name>--<project>.localhost:<port>` (`https://…` en la VM del navegador).
+- **Códigos de salida (`cc-env/1`):** `0` correcto, `3` se necesita una terminal interactiva, `4` se requiere inicio de sesión, `5` dependencia no disponible, otro = fallo. El progreso emite JSON delimitado por saltos de línea (`step`, `log`, `note`, `error`) a stderr.
+- **Shim de `cc-env` y `docker`:** `status`, `up`, `down`, `reset`, `destroy`, `restart`, `logs`, `exec`, `run`. `docker compose` permite `ps`, `logs`, `exec -T`, `port`, `restart`, `top` (limitado solo a este proyecto).
+- **Quién guarda y aprueba:** las definiciones que ejecutan en el host requieren al **propietario del servidor**; las definiciones solo de rig necesitan un **administrador del espacio de trabajo**; iniciar, detener y reiniciar necesitan acceso de escritura al repositorio.
+
+## Rigs
+
+### Superficies, imágenes y valores predeterminados
+
+| Superficie | Backend | Memoria / vCPU | TTL máximo / Inactividad | Salida contenida |
+| --- | --- | --- | --- | :---: |
+| **Terminal** | `smolvm` (`ubuntu:26.04`) | `512 MB` / `2` | `8 h` / `45 min` | Sí |
+| **Navegador** (`chromium`\|`firefox`\|`webkit`) | `smolvm` (`debian:trixie-slim`) | `2048 MB` (Chrome), `2560 MB` (FF/WK) / `2` | `2 h` / `15 min` | Sí |
+| **Ordenador** | `qemu-hvf` / `qemu-kvm` (XFCE en qcow2) | `4096 MB` / `4` | `2 h` / `15 min` | Sí |
+| **Android** | `android-emulator` (ADB) | `4096 MB` / `4` | `2 h` / `15 min` | No |
+| **Simulador de iOS** | `ios-simulator` (CoreSimulator + WDA) | `4096 MB` / `4` | `2 h` / `15 min` | No |
+| **Ventana de la aplicación** | `host-window` (macOS/Linux) | — | — | No |
+| **Entorno** | `smolvm` | `4096 MB` / `4` (disco de 16 GiB) | `rigTtlHours` (`24 h`) | Sí |
+
+El presupuesto de RAM del host tiene como valor predeterminado **12 GB** (las VMs aparcadas también cuentan). Ajustes por espacio de trabajo: `rigs.smolvm.execImage`, `rigs.smolvm.browserImage`, `rigs.browser.egressHosts` (hasta 100 hosts exactos o con comodín).
+
+### Verbos de acción y herramientas de gestión
+
+- **`computer_use`:** `screenshot`, `cursor_position`, `mouse_move`, `left/right/middle/double/triple_click`, `left_mouse_down/up`, `left_click_drag`, `scroll`, `key`, `hold_key`, `type`, `wait`, `set_display`, `clipboard_read/write`.
+- **`browser_use`:** `navigate`, `reload`, `stop_loading`, `click`, `fill`, `type`, `key`, `scroll`, `mouse_move`, `drag`, `left_mouse_down/up`, `extract` (`a11y`\|`dom`\|`console`), `screenshot`, `set_viewport`, `history`, `wait_for`, `clipboard_read/write`, `evaluate` (≤12 KiB), `tabs`, `network`, `cookies_clear`, `permission_respond`.
+- **`mobile_use`:** `tap`, `swipe`, `type`, `key`, `rotate`, `screenshot`, `ui_dump`, `install_apk`, `start/stop/clear_app_data/uninstall_app`, `open_url`, `shell` (argv).
+- **`ios_use`:** `tap`, `swipe`, `type`, `key`, `home`, `lock`, `unlock`, `rotate`, `screenshot`, `ui_dump`, `install_app`, `start/stop/uninstall_app`, `open_url`, `spawn` (argv).
+- **`app_use`:** `list_windows`, `read_ui`, `select_window`, además de los verbos de `computer_use` salvo `set_display`/`clipboard_*`.
+- **Herramientas de gestión:** `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Puertos, salida de red, portapapeles, ciclo de vida y almacenamiento
+
+- **Puertos reservados del invitado:** `7911` (multiplexor de terminal), `9222`/`9223` (automatización del navegador), `80`/`443` (dominios de desarrollo del navegador). El reenvío automático detecta puertos cada ~4s, máximo **16** puertos por rig; los dominios de desarrollo usan `*.test`/`*.localhost` con una CA EC P-256 local (`<dataDir>/rigs/tls/`).
+- **Valores predeterminados de salida de red:** Terminal = base de desarrollo + apt + host de código del repositorio; Navegador = `usectrl.dev` + `rigs.browser.egressHosts`; Ordenador = vacío; Entorno = registros de imágenes; Móvil = sin restricciones.
+- **Rutas de portapapeles y archivos:** `GET`/`POST /rig/clipboard/<rigId>` (imagen de ≤16 MB), `POST`/`GET /rig/files/<rigId>` (≤64 archivos, ≤256 MB cada uno, ≤512 MB por envío). Directorios de envío: `~/Drops` (escritorio), `~/drops` (terminal), `/tmp/cc-drops` (navegador).
+- **Fases y motivos de cierre:** `provisioning`, `ready`, `parked`, `closing`, `closed` (auditoría de 30 días), `failed`. Motivos de cierre: `requested`, `idleTimeout`, `memoryPressure`, `ttlExpired`, `conversationEnded`, `workspaceGone`, `serverShutdown`, `backendFailure`.
+- **Almacenamiento y eventos:** `rig_sessions`, `rig_action_log` (el texto escrito se sustituye por su longitud y hash); `rigs/{images,smolvm,smolvm-packs,tls,run}/`; eventos `RigClosedEvent`, `RigControlChanged`, `RigReaped`.
 
 ## Consulta también
 
-- [Configurar entornos](/es-ES/manual/guias/entornos/)
-- [Referencia de rigs](/es-ES/manual/referencia/rigs/)
-- [Autorización](/es-ES/manual/conceptos/autorizacion/)
-- [Configurar barandillas](/es-ES/manual/guias/configurar-barandillas/)
+- [Entornos de desarrollo y puertos locales](/es-ES/manual/guias/entornos/)
+- [Probar en máquinas desechables (rigs)](/es-ES/manual/guias/usar-rigs/)
+- [Rigs (máquinas desechables)](/es-ES/manual/conceptos/rigs/)

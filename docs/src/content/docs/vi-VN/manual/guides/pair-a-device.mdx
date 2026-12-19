@@ -1,52 +1,44 @@
 ---
-title: Ghép nối thiết bị
-description: Ghép nối điện thoại (hoặc trình duyệt hay máy tính thứ hai) với máy chủ Control Center của bạn để theo dõi đội máy từ xa.
+title: Ứng dụng điện thoại và ghép nối thiết bị
+description: Ghép nối điện thoại hoặc máy khách khác bằng mã QR, bật cảnh báo, và phê duyệt hành động, trò chuyện, cũng như xem xét PR khi đang di chuyển.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Ghép nối một điện thoại, một trình duyệt thứ hai hoặc một ứng dụng máy tính khác với máy chủ của bạn. Xem [Điều khiển từ xa và di động](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/) để biết liên kết hoạt động ra sao và mô hình bảo mật của nó.
+Ghép nối điện thoại, trình duyệt thứ hai, hoặc máy tính khác từ **Cài đặt → Bạn → Thiết bị của bạn** (yêu cầu ứng dụng desktop hoặc web; điện thoại đã ghép nối không thể ghép nối hoặc thu hồi thiết bị).
 
-## Điều kiện tiên quyết
+Không cần cài đặt gì trên điện thoại: mã QR mở ứng dụng web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) hoặc `cc-remote` bạn tự lưu trữ).
 
-- Một máy khách máy tính để bàn hoặc máy khách web đã kết nối tới máy chủ của bạn và một không gian làm việc đã được thiết lập. Một điện thoại đã ghép nối không thể ghép nối hay thu hồi thiết bị nào.
-- Máy chủ phải truy cập được từ thiết bị bạn đang ghép nối. Trong cùng một mạng thì mọi thứ tự nhiên hoạt động; ở xa hơn thì relay sẽ chở lưu lượng. Nếu bảng ghép nối trả lời **Không thể truy cập** thay vì mã QR hoặc thông tin xác thực, hãy công bố một đường dẫn trước: **Chia sẻ máy chủ này** tại **Cài đặt → Máy chủ → Kết nối & trạng thái**, hoặc `--public-url` của máy chủ (xem [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)).
-- Với điện thoại: không cần cài đặt gì. Mã QR mở ứng dụng web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) mặc định, hoặc bản sao của riêng bạn từ ảnh container `cc-remote`).
+## Ghép nối thiết bị
 
-## Bước 1: Mở bảng ghép nối
+1. Mở **Cài đặt → Bạn → Thiết bị của bạn** và nhấn **Ghép nối máy khách mới**.
+2. Nhập nhãn (ví dụ `My phone`), chọn **Điện thoại**, **Trình duyệt web**, hoặc **Ứng dụng máy tính**, rồi nhấn **Ghép nối**.
+   - **Điện thoại:** quét mã QR (hoặc sao chép liên kết). Xác nhận **Kết nối tới máy chủ này?** sau khi kiểm tra dấu vân tay.
+   - **Trình duyệt / máy tính:** mở liên kết hoặc dán vào **Dán liên kết ghép nối** (hoặc nhập mã thiết bị + khóa ghép nối).
+3. Nếu bảng hiển thị **Không thể truy cập**, bật **Chia sẻ máy chủ này** trong **Cài đặt → Máy chủ → Kết nối & trạng thái** hoặc đặt `--public-url` trên `cc_server`.
 
-Mở **Cài đặt → Bạn → Thiết bị của bạn**. Danh sách liệt kê các máy khách đã ghép nối với tài khoản của bạn trên máy chủ này.
-
-## Bước 2: Ghép nối máy khách mới
-
-Nhấp vào **Ghép nối máy khách mới** ở đầu trang, đặt cho nó một nhãn (ví dụ:
-"Điện thoại của tôi"), chọn loại — **Trình duyệt web**, **Ứng dụng máy tính**
-hoặc **Điện thoại** — rồi nhấp vào **Ghép nối**.
-
-- Với **điện thoại**, một mã QR hiện ra. Hãy quét nó bằng camera của điện thoại, hoặc sao chép liên kết và mở trong bất kỳ trình duyệt nào. Nó trỏ ứng dụng Remote tới máy chủ của bạn và mang theo thông tin xác thực.
-- Với **trình duyệt** hoặc **máy tính để bàn**, thay vào đó hãy sao chép liên kết được hiển thị (hoặc id thiết bị và khóa ghép nối) vào máy khách mới. Mở liên kết trong trình duyệt, hoặc dán nó vào **Dán liên kết ghép nối** trong ứng dụng máy tính.
-
-Điện thoại sẽ hỏi **Kết nối với máy chủ này?** trước khi lưu bất cứ thứ gì. Đối chiếu dấu vân tay của máy chủ với một nguồn đáng tin cậy trước khi bạn xác nhận.
-
-:::caution[Mã QR được quét sẽ cấp quyền truy cập ngay lập tức]
-Không có bước phê duyệt: một thiết bị vừa được cấp sẽ hoạt động ngay từ lúc nó được tạo. Hãy đối xử với mã QR và khóa ghép nối như mật khẩu, và thu hồi mọi thứ bạn không có ý định trao ra.
+:::caution[Xem liên kết ghép nối như mật khẩu]
+Mã QR được quét sẽ cấp quyền truy cập ngay lập tức mà không cần phê duyệt thêm. Thông tin xác thực hết hạn sau **30 ngày**. Dùng **Đổi tên** hoặc **Thu hồi** (ngắt các phiên đang hoạt động trong vài giây) trong **Cài đặt → Bạn → Thiết bị của bạn**.
 :::
 
-Để dùng điện thoại từ đây trở đi, xem [Sử dụng Control Center trên điện thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/dung-dien-thoai/).
+## Sử dụng ứng dụng điện thoại (Remote)
 
-## Quản lý thiết bị đã ghép nối
+Thêm trang vào **màn hình chính** của điện thoại từ menu trình duyệt (bắt buộc trên iOS/iPadOS để nhận thông báo). Điện thoại chuyển không gian làm việc độc lập với máy tính để bàn và không có terminal, trình soạn thảo, hay rig.
 
-Từ **Cài đặt → Bạn → Thiết bị của bạn**, bạn có thể **Đổi tên** một thiết bị hoặc **Thu hồi** một thiết bị bạn không còn tin cậy, chẳng hạn một chiếc điện thoại bị mất. Thu hồi sẽ đóng phiên đang hoạt động của thiết bị đó trong vòng vài giây và không thể hoàn tác; hãy ghép nối lại thiết bị để khôi phục nó.
+Các tab dưới cùng: **Hộp thư**, **Phiếu**, **Trò chuyện**, **PR**, **Lịch**, và **Tin tức**.
 
-Thông tin xác thực hết hạn 30 ngày sau khi được cấp, dù được tạo ở đây hay bằng `cc_server pair`. Ghép nối lại để cấp một thông tin mới.
+- **Bật thông báo:** nhấn biểu tượng cài đặt → **Thông báo nền → Bật thông báo**, rồi chọn các danh mục (**Agent**, **Tin nhắn**, **Phiếu**, **Pull requests**, **Lịch**, **Máy**). Dùng **Tạm dừng cảnh báo trên thiết bị này** để tắt tiếng tạm thời. Cảnh báo không bao gồm nội dung tin nhắn và yêu cầu HTTPS.
+- **Hộp thư:** trả lời các thẻ **Cần phê duyệt** (**Phê duyệt**, **Từ chối**, hoặc **Phê duyệt trong 8 giờ**), trả lời các thẻ **Câu hỏi dành cho bạn**, sửa thông tin xác thực bị chặn, và chuyển tới các PR.
+- **Trò chuyện:** đọc và bắt đầu cuộc hội thoại, gửi tệp đính kèm, xếp hàng, sắp xếp lại, sửa hoặc điều hướng tin nhắn (**Điều hướng ngay**), và điều khiển các lần chạy (**Dừng chạy**, **Tạm dừng ở lượt tiếp theo**, **Tiếp tục**, **Tiến độ và ngữ cảnh**).
+- **Phiếu & PR:** tạo, cập nhật và gán phiếu; đọc diff của PR, để lại bình luận nội dòng, trả lời luồng, phê duyệt hoặc yêu cầu thay đổi, và hợp nhất.
+- **Menu cài đặt:** cũng mở **Kế hoạch** (phê duyệt toàn bộ hoặc các bước đã chọn), **Mục tiêu có giám sát** (khởi động các lịch **Lặp lại**), **Lịch**, **Quyền và kiểm toán**, **Kết nối và thông tin xác thực**, và **Ngắt kết nối thiết bị này**.
 
 ## Hướng dẫn liên quan
 
-- [Dùng Control Center trên điện thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/dung-dien-thoai/)
-- [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/): làm cho máy chủ có thể truy cập được ngay từ đầu
-- [Kết nối máy chủ từ xa](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-tu-xa/): trỏ một máy khách đầy đủ tới đó
+- [Tự lưu trữ máy chủ và worker fleet](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)
+- [Hộp thư đến, thông báo và bảng tin](/vi-VN/so-tay/huong-dan-thuc-hanh/phan-loai-hop-thu/)
 
 ## Khái niệm liên quan
 
-- [Điều khiển từ xa và di động](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/)
-- [Triển khai và máy khách](/vi-VN/so-tay/khai-niem/trien-khai/)
+- [Di động, cầu nối chat và truy cập từ xa](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/)
+- [Kiến trúc và triển khai](/vi-VN/so-tay/khai-niem/kien-truc/)

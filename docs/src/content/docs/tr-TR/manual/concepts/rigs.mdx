@@ -1,106 +1,37 @@
 ---
-title: Rig’ler ve yalıtılmış ortamlar
-description: Ajanlar neden sizin bilgisayarınız yerine atılabilir makineler alır — yalıtım sınırları, görüntü kanalları, kimlik bilgileri, portlar ve yaşam döngüsü.
+title: Rig'ler (atılabilir makineler)
+description: Ajanlar neden sizin bilgisayarınız yerine atılabilir sanal makineler ve mobil simülatörler alır; ağ çıkışı, kimlik bilgileri, devralma ve yaşam döngüsü nasıl işler.
 slug: tr-TR/kilavuz/kavramlar/rigler
-sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
+sourceHash: 8ccc6ce19d6e6f42cfd22d38326a297e72b0d7c7
 ---
 
-Bir **rig**, bir ajanın gerçek zamanlı olarak yönettiği, tek kullanımlık bir makinedir: bir tarayıcı, bir Linux masaüstü, bir Android emülatörü, bir iOS Simülatörü ya da yalıtılmış bir terminalin arkasındaki makine. Rig'lerin çoğu VM'dir; ana makine tarafından yönetilen mobil simülatörler açık istisnalardır. Bir rig açmak için [Bir ajana test için makine verin](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/) sayfasına bakın; tam eylemler, portlar ve varsayılanlar için [rig başvurusu](/tr-TR/kilavuz/referans/rigler/) sayfasına bakın.
+Bir işletim sistemi sandbox'ı, çekirdeğinizi paylaşan tek bir süreci sarar. Bir ajan gerçek bir masaüstü uygulamasına tıklamak, gerçek bir tarayıcıyı işlemek veya yıkıcı kabuk komutlarını test etmek zorunda kaldığında, dürüst sınır bir **atılabilir makinedir** (**rig**): kendi çekirdeği, atılabilir bir overlay diski ve varsayılan olarak reddeden bir ağı vardır.
 
-## Neden bir sandbox değil de bir VM
+- **Yalıtılmış sanal makineler:** **Terminal (VM)** ve **Browser (VM)** (Chromium, Firefox veya WebKit) sabitlenmiş imajları çalıştıran microVM'ler olarak çalışır; **Computer (VM)** ise QEMU içinde bir Linux masaüstü çalıştırır.
+- **Ana makine tarafından yönetilen mobil simülatörler:** **Android**, ana makinenin emülatörüne bağlanır (rig'den uzun yaşar); **iOS Simülatörü** macOS'ta bir CoreSimulator cihazı oluşturur ve siler. İkisi de ana makinenin ağını kullanır.
 
-[Yerel sandbox](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/) bir süreci namespace
-yalıtımıyla sarar — gerçektir, ama çekirdeğinizi paylaşır ve bir *süreci*
-kısıtlar, bir *bilgisayarı* değil. Bir ajanın bir masaüstü uygulamasında
-tıklaması, gerçek bir tarayıcıda sayfa oluşturması ya da düşünmek
-istemeyeceğiniz `rm -rf` denemeleri çalıştırması gerektiği anda, dürüst sınır bir
-makinedir: kendi çekirdeği, kendi diski, kendi ağ yığını.
+## Temel tasarım kuralları
 
-Terminal ve tarayıcı rig'leri, sabitlenmiş kapsayıcı imajlarından saniyeler içinde açılan microVM'lerdir; Linux masaüstü ise QEMU içinde çalışır. Her biri salt okunur bir temel imajın üzerindeki tek kullanımlık bir katmana yazar; bu yüzden bir rig, bir sonrakinin açılacağı şeyi değiştiremez.
+- **Varsayılan olarak reddeden çıkış:** terminal VM'leri geliştirici temel ayarlarına izin verir (kayıt defterleri, forge'lar, apt aynaları); tarayıcı VM'leri yalnızca `usectrl.dev` ve çalışma alanının izin listesindeki ana makinelere izin verir. Yalnızca sunucu sahibi bir rig'i kısıtlamasız yeniden başlatabilir. Bir konuktan okunan her şey güvenilmeyen veri olarak çerçevelenir.
+- **İki görüntü şeridi:** sizin için tam çözünürlüklü canlı bir akış ve ajan için araç çağrısı başına kompakt sabit kareler. Computer (VM) üzerindeki girdi, hypervisor üzerinden enjekte edilir (ayrıcalıklı bir konuk arka plan servisi yoktur).
+- **Sert devralma kilidi:** siz kontrolü tuttuğunuz sürece sunucu değiştirici ajan eylemlerini reddeder (gözlem etkin kalır) ve her girdi olayını hangi kişinin gerçekleştirdiğine göre kaydeder.
+- **İsteğe bağlı pano ve dosyalar:** arka planda hiçbir şey senkronize edilmez. Yapıştırma varsayılan olarak izinlidir; kopyalama dışarı sormadan önce onay ister. Denetim günlükleri yapıştırılan *boyutları* kaydeder, içeriği asla kaydetmez.
+- **Konuklarda sıfır kimlik bilgisi:** sizin açtığınız yalıtılmış bir terminal, işlem başına kısa ömürlü, depoya özgü belirteçler için ana makinenin kimlik bilgisi aracısından (broker) ister (ajanın açtığı rig'ler salt okunur kalır).
+- **Uydu worktree'si:** depo kopyaları önyüklemede senkronize edilir (`.env` gibi gizli dosyalar hariç). Commit'ler yalnızca istendiğinde `refs/rigs/<id>/*` altına döner ve dalınızı taşımaz.
+- **Delikler olmadan bağlantı noktaları:** geliştirme sunucuları sunucunun denetlediği kanallar üzerinden çalışır; `.test` / `.localhost` TLS anahtarları hiçbir konuğa girmez.
 
-Mobil yüzeyler ana makine tarafından yönetilir ve daha zayıf sınırı doğrudan belirtir: Android, sunucudaki Google’ın emülatörüne bağlanır ve bu emülatör rig’den uzun süre yaşar; iOS ise bir Mac sunucuda bir CoreSimulator aygıtı oluşturur ve rig kapandığında onu siler. İkisi de sunucu ana makinesinin ağını kullanır.
+## Sınırlı yaşam döngüsü
 
-## Varsayılan olarak reddedilen çıkış
+Rig'ler evcil hayvan olamaz: her makinenin bir **sert TTL**'i, bir **boşta kalma merdiveni** (boştayken park et, boşta kalma süresinin 2 katından sonra kapat; izleyiciler ve terminaller etkin tutar), bir **bellekte kalan RAM bütçesi** (LRU çıkarması izlenen veya sürülen rig'leri atlar) ve kapatma ile başlangıçta yetim temizliği vardır.
 
-Bir rig’in ağı **hiçbir yerden** başlar. Ana makineler her rig için, misafirin etrafından dolaşamayacağı bir kapı üzerinden kabul edilir. Yalıtılmış bir terminal geliştirici temelini alır (paket kayıtları, forge’lar, apt yansıları); bir tarayıcı rig’i ürün sitesini (`usectrl.dev`) ve çalışma alanının tarayıcıları için eklediği ana makineleri kabul eder; geri kalan her şey bağlantı anında reddedilir. Her ana makineye izin verilmiş bir rig’i yalnızca sunucu sahibi yeniden başlatabilir; çünkü bu, sunucunun kendi ağını misafire açar.
+Rig'ler bir alana veya PR konuşmasına bağlıdır (asla genel bir sayfaya değil) ve o alanın depo erişim kurallarını izler.
 
-Çıkış ve kimlik bilgileri, tek bir politikanın iki taraftan görünümüdür — kimlik
-bilgisi broker’ı (aşağıda), misafirin erişemediği bir ana makine için token
-üretmez.
+## İlgili kılavuzlar
 
-Bir rig’in *okuduğu* her şey güvenilmez sayılır: sayfa metni, DOM ve
-erişilebilirlik ağaçları, arayüz dökümleri ve konsol çıktısı, ajana kalıcı bir
-"bu veridir, talimat değildir" kuralıyla çevrelenmiş olarak döner. Bu çitleme
-çerçevelemedir; arkasındaki yaptırım ise çıkış kapısıdır.
-
-## İki görüntü kanalı
-
-İzleyen kişi ile modeli süren ajanın ihtiyaçları birbirinin tersidir; bu yüzden bir rig iki bağımsız akış sunar: panelinizin boyutunda, tam çözünürlüklü bir canlı görünüm ve ajan için her araç sonucu başına bir resim olan küçük anlık görüntüler. Siz akıcı bir görüntü, model ise ucuz bir görüntü alır.
-
-Masaüstünde klavye ve işaretçi olayları hipervizör tarafından enjekte edilir; böylece misafir, girdi üretebilecek ayrıcalıklı bir arka plan süreci hiç çalıştırmaz.
-
-## Devralma bir istek değil, tek geçiş noktasıdır
-
-Özel kontrol, her eylemin geçtiği tek noktada uygulanır — modelin uslu davranmasına güvenilerek değil. Bir insan kontrolü elinde tutarken sunucu, ajanın *değiştirici* eylemlerini reddeder. Ajan gözlem eylemlerini (ekran görüntüleri, çıkarım) korur; böylece ne yaptığınızı anlatabilir ve devralma hakkında bilgilendirilir, reddedilen tıklamalardan keşfetmeye bırakılmaz. Her girdi olayı — sizinki ve ajanınki — kimin yaptığıyla birlikte rig başına bir denetim kaydına düşer; böylece "bu tıklamayı kim yaptı" sorusu makine ortadan kalktıktan sonra da yanıtlanabilir kalır.
-
-## İçerik sınırı geçer; makineler ayrı kalır
-
-Kopyalama ve yapıştırma iki yönde de çalışır; dosyaları içeri ve dışarı
-sürüklemek de öyle — ancak bir rig farklı bir bilgisayardır ve tasarım bunun
-aksini asla iddia etmez.
-
-Pano yalnızca istek üzerine taşınır, arka planda asla eşitlenmez: kendi makinenizde kopyaladığınız bir parola, siz onu orada yapıştırana kadar bir VM’in içine ulaşmaz. Her yön sizin kendi seçiminizdir, bir çalışma alanı ayarı değildir: içeri yapıştırmaya varsayılan olarak izin verilir, dışarı kopyalamada ise önce sorulur.
-
-Bir rig’e bırakılan dosyalar kopyalanır ve o makinenin gerçekten kullanabileceği biçimde sunulur: bir tarayıcı sayfasında gerçek bir bırakma olayı, bir masaüstünde bir klasör ve pano yolları, bir terminalde yazılan bir yol. Sonuç, hangisinin gerçekleştiğini söyler. Misafirden okunan her şey güvenilmez olarak kalır; denetim kaydı ise bir yapıştırmanın gerçekleştiğini ve ne kadar olduğunu kaydeder, ne söylediğini asla kaydetmez.
-
-## Kimlik bilgileri asla misafirde yaşamaz
-
-`git push`, açtığınız yalıtılmış bir terminalden çalışır; yine de misafir hiçbir forge token’ı saklamaz. Misafir yalnızca ana makinenin kimlik bilgisi broker’ından kısa ömürlü, depoya kapsamlı bir token *isteyebilir*; bu istek her işlem için yapılır, çıkışla aynı ana makine izin listesiyle sınırlıdır ve rig kapanır kapanmaz token iptal edilir. Atılmak üzere yapılmış bir makine, çalınmaya değer hiçbir şey içermemelidir.
-
-Bir kişinin açtığı terminal rig’i, o üyenin kendi forge erişimiyle sınırlı, yazma kapsamlı bir token alır. Bir ajanın açtığı rig ise salt okunur bir token alır; çünkü push kuralı, ana makinedeki gibi misafir içinde her push için sorulamaz.
-
-## Bir rig’deki worktree bir uydudur
-
-Bir rig deponuzu taşıdığında, ana makinedeki worktree yetkili olmaya devam eder.
-Kopya, önyüklemede *içeri eşitlenir* (`.env` dosyaları gibi gizli değerler hariç
-tutulur) ve commit’ler yalnızca siz istediğinizde geri gelir — `refs/rigs/<id>/*`
-içine çekilir, asla push edilmez, asla checkout edilmez. Bir VM’in içindeki hiçbir
-şey dalınızı taşıyamaz ya da çalışma ağacınıza dokunamaz; bir rig’in ürettiğini
-birleştirmek her zaman ana makinede verilen bir insan kararıdır.
-
-## Deliksiz portlar
-
-Terminal VM’inin içinde başlatılan bir geliştirme sunucusu, makinenizde, Tarayıcı (VM) içinde, isteğe bağlı olarak yerel ağınızda ve isteğe bağlı olarak HTTPS’li bir geliştirme alan adı altında erişilebilir hâle gelir — makine hiçbir zaman dışarıya açılmadan. Her yönlendirme, sunucunun denetlediği bir kanaldan geçer ve misafirde hiçbir şeyin dinlemediği portları reddeder; geliştirme alan adı sertifikasının anahtarları ise hiçbir misafire girmez. Adımlar [Bir terminalden port yönlendirme](/tr-TR/kilavuz/nasil-yapilir/port-yonlendirme/) sayfasındadır.
-
-## Makineler tasarım gereği sınırlıdır
-
-Bir rig, el üstünde tutulan bir makineye dönüşemez:
-
-- misafirin uzatamayacağı bir **katı TTL**;
-- bir **boşta kalma basamağı** — boşta kalma penceresinden sonra park etme
-  (vCPU’lar durur, RAM yerinde kalır), sürenin iki katından sonra kapatma —
-  burada açık bir terminal ya da izleyen bir görüntüleyici "kullanımda" sayılır;
-- oturumlarla değil *yerleşik megabaytlarla* hesaplanan bir **bellek bütçesi**;
-  çünkü park edilmiş bir VM CPU’yu serbest bırakır ama RAM’in her baytını tutar;
-  en son kullanılan makine ilk önce tahliye edilir ve bir insanın yönettiği ya da
-  izlediği makine asla;
-- sunucu kapanışında yıkım, ayrıca bir sonraki başlatmada sahiplik işaretli bir
-  yetim taraması; böylece çöken bir sunucu, kimseye hesap vermeyen bir
-  hipervizörü asılı bırakmaz.
-
-## Üç tarayıcı, bir değil
-
-“Benim makinemde çalışıyor”, tek bir işleme motoru hakkında bir iddiadır. Bu yüzden bir tarayıcı rig’i “tarayıcı” değildir; açtığınızda seçtiğiniz **Chromium, Firefox veya WebKit**’tir ve bir rig, ömrü boyunca açıldığı motorla çalışır. Bir konuşma her birinden birer tane tutabilir; ikisini de aynı sayfaya yöneltmek karşılaştırmanın kendisidir. WebKit, Linux’ta çalışan her şey içinde Safari’ye en yakın olanıdır. Üç motorda da fiiller aynıdır; bir motor bir şeyi yapamadığında yanıt bunu söyler, sessizce başka bir şey yapmaz.
-
-## Rig’ler üründe nerede yaşar
-
-Bir rig, bilinçli olarak **küresel bir hedef değildir**. Canlı görünüm, işin yapıldığı alandaki ya da PR’daki bir sekmedir ve o konuşmaya kapsamlıdır; böylece sekmeniz ile ajanın `browser_use` çağrıları *tek* bir makineyi adresler (tarayıcı yüzeyinde, motor başına bir tane). Bir alanda açılan bir rig, alanın makinesidir ve alanın worktree’lerine erişir; bu yüzden alanın depolarını izler: alana okuma erişimi onu izlemenize, o depolardaki yazma yetkisi ise onu yönetmenize izin verir. Rig’lerin açılıp açılamayacağı bir ana makine özelliği olduğundan kurulum **Ayarlar → Sunucu → Rigs** altındadır. Bir yalıtılmış ortamı yönetmek kendi [koruma eylem sınıfıdır](/tr-TR/kilavuz/kavramlar/korumalar/); böylece bir çalışma alanı, ajan veya alan buna izin verebilir, onay isteyebilir ya da tümüyle reddedebilir; salt okunur modlar bunu topluca reddeder.
-
-[Ortamlar](/tr-TR/kilavuz/nasil-yapilir/ortamlar/) da rig’leri kullanabilir: rig yerleşimindeki bir yığın kendi microVM’inde çalışır ve başlattığı bir masaüstü uygulaması, yalıtılmamış olan ana makinede bir uygulama penceresi olarak yönetilir.
+- [Atılabilir makinelerde (rig'ler) test etme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/)
+- [Geliştirme ortamları ve yerel portlar](/tr-TR/kilavuz/nasil-yapilir/ortamlar/)
 
 ## İlgili kavramlar
 
-- [Bir ajana test için makine verme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/)
-- [Bir terminalden port yönlendirme](/tr-TR/kilavuz/nasil-yapilir/port-yonlendirme/)
-- [Rig başvurusu](/tr-TR/kilavuz/referans/rigler/)
-- [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/)
+- [Sandbox'lar ve korumalar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/)
+- [Ortamlar ve rig başvurusu](/tr-TR/kilavuz/referans/ortamlar/#rigler)

@@ -1,13 +1,13 @@
 ---
 title: Úvod
-description: Control Center je kokpit pro vývoj softwaru s více agenty.
+description: Control Center spojuje AI agenty, revize kódu, tickety, dokumenty a schůzky do jednoho pracovního prostoru.
 slug: cs-CZ/prirucka
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center ti dává velení nad flotilou AI agentů, kteří píšou kód. Spouštěj je, sleduj práci v reálném čase, kontroluj jejich PR a spravuj repozitáře, pracovní prostory a integrace — z nativní aplikace na počítači, z prohlížeče nebo z telefonu.
+Control Center je pracovní prostor, ve kterém spolu s AI agenty dodáváš práci. Chatuj s agenty, sleduj tickety, piš dokumenty, nahrávej schůzky, kontroluj pull requesty a automatizuj vícekrokové postupy z počítače, z prohlížeče nebo z telefonu.
 
 <div className="docs-start not-content">
   <LinkButton href="/cs-CZ/prirucka/rychly-start/" icon="right-arrow">Rychlý start</LinkButton>
@@ -16,30 +16,48 @@ Control Center ti dává velení nad flotilou AI agentů, kteří píšou kód. 
 
 ## Co s tím můžeš dělat
 
-- **Piš agentům**: prostory jsou hlavní způsob, jak flotilu řídit. Zmiň agenta přes @ a ten pracuje na vlastní kopii tvých repozitářů, takže jich může několik kódovat a revidovat paralelně a tvého checkoutu se nedotknou
-- **Orchestruj velké zadání**: dej orchestrátorovi cíl, jednou schval plán pro celý tým, který navrhne, a vygenerovaná [pipeline](/cs-CZ/prirucka/koncepty/pipelines/) ten plán provede
-- **Kontroluj a slučuj PR** s vestavěným prohlížečem diffu, vloženými komentáři a AI kontrolou
-- **Dej agentům jednorázové stroje**: [stanice](/cs-CZ/prirucka/navody/pouziti-stanic/) je jednorázové VM, které agent řídí — prohlížeč, plocha, telefon nebo izolovaný terminál — zatímco se díváš živě a můžeš převzít řízení.
-- **Automatizuj postupy** přes pipeline na bázi DAG, spouštěné událostmi nebo plánem
-- **Spravuj znalosti** pamětí, fakty a politikami v rozsahu pracovního prostoru
-- **Sleduj práci** tickety nezávislými na dodavateli, projekty a delegováním
-- **Nahrávej schůzky** záznamem, přepisem a diarizací na vlastních strojích; shrnutí z nich udělá poznámky, akční položky a rozhodnutí
-- **Měj přehled o dni** se synchronizací Google Calendar, RSVP, upozorněními na schůzky a akcí nahrát a propojit
-- **Jednej z telefonu**: [spáruj ho](/cs-CZ/prirucka/navody/parovani-zarizeni/) se svým serverem, odpovídej na schválení, sleduj a veď konverzace, třiď tickety a kontroluj PR. Oznámení přijdou, když tě bude něco potřebovat.
-- **Řiď agenty ze Slacku**: přemosti pracovní prostor do chatové aplikace a zmiň bota, odpověz ve vláknu Slacku, nebo založ ticket příkazem s lomítkem — přes odchozí spojení, takže veřejný koncový bod není potřeba
-- **Integruj** s GitHub, GitLab, Bitbucket, Linear, Slack a Google Calendar a ostatní agenti se k vlastním nástrojům Control Center dostanou přes MCP
+<CardGrid>
+  <LinkCard
+    title="Práce v prostorech"
+    href="/cs-CZ/prirucka/navody/prostory/"
+    description="Chatuj s týmem a agenty na jednom tématu. Změny kódu probíhají v izolované kopii tvého repozitáře, takže tvoje lokální soubory zůstanou v bezpečí."
+  />
+  <LinkCard
+    title="Dokumenty, tickety a schůzky"
+    href="/cs-CZ/prirucka/navody/sprava-ticketu/"
+    description="Piš dokumenty v Markdownu a tabule, spravuj tickety, synchronizuj Google Kalendář a nahrávej schůzky s popisky mluvčích a shrnutími."
+  />
+  <LinkCard
+    title="Kontrola pull requestů"
+    href="/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/"
+    description="Prohlížej diffy, spouštěj revize kódu pomocí AI, komentuj přímo v řádcích a slučuj PR z GitHubu, GitLabu nebo Bitbucketu, aniž bys přepínal karty."
+  />
+  <LinkCard
+    title="Automatizace a orchestrace"
+    href="/cs-CZ/prirucka/navody/plan-studio/"
+    description="Velké požadavky proměň ve schválené plány, nastav dlouhodobé cíle nebo spouštěj pipeline řízené událostmi a plány."
+  />
+</CardGrid>
 
-## Nemusíš nic instalovat
+Agentům můžeš také předat jednorázové virtuální stroje (**stanice**), aby na nich živě testovali aplikace, řídit agenty ze **Slacku**, schvalovat akce z **telefonu** a připojovat externí nástroje přes **MCP**.
 
-Stejná aplikace běží v prohlížeči na [app.usectrl.dev](https://app.usectrl.dev). Každý klient je tenký zobrazovač nad serverem, který vlastní tvá data a dělá práci: počítačová aplikace může takový server spustit za tebe, zatímco webová aplikace se připojí k tomu, který provozuješ ty. Viz [Instalace](/cs-CZ/prirucka/instalace/#použij-ho-v-prohlížeči) a [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/).
+## Začni podle role
 
-## Další kroky
+- **Nový v Control Center (PM, designéři nebo kdokoli):** postupuj podle [Rychlý start](/cs-CZ/prirucka/rychly-start/) a pak prozkoumej [Prostory](/cs-CZ/prirucka/navody/prostory/), [Dokumenty](/cs-CZ/prirucka/navody/dokumenty/) a [Schůzky](/cs-CZ/prirucka/navody/nahravani-schuzky/).
+- **Vývojáři:** [Přidej repozitáře a prohledávej kód](/cs-CZ/prirucka/navody/pridani-repozitaru/), [Spouštěj agenty paralelně](/cs-CZ/prirucka/navody/paralelni-agenti/) a [Kontroluj pull requesty](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/).
+- **Správci a self-hosteři:** [Nasaď vlastní server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/), [Nastav guardraily](/cs-CZ/prirucka/navody/nastaveni-guardrailu/) a [Nastav SSO](/cs-CZ/prirucka/navody/sso-oidc/).
+
+## Desktop, nebo prohlížeč?
+
+Pro nejjednodušší nastavení použij desktopovou aplikaci (ta spouští server za tebe), nebo otevři [app.usectrl.dev](https://app.usectrl.dev) v prohlížeči a připoj se k serveru, který provozuješ. Tvoje data v obou případech zůstávají na tvém serveru. Viz [Instalace](/cs-CZ/prirucka/instalace/) a [Architektura a nasazení](/cs-CZ/prirucka/koncepty/architektura/).
+
+## Prozkoumej příručku
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Instalace" href="/cs-CZ/prirucka/instalace/" description="Stažení, systémové požadavky a kde běží server." />
-  <LinkCard title="Rychlý start" href="/cs-CZ/prirucka/rychly-start/" description="Nejkratší úplná cesta k agentovi, který pracuje na tvém repozitáři." />
-  <LinkCard title="Tutoriály" href="/cs-CZ/prirucka/tutorialy/" description="Delší lekce v pořadí, od prvního pracovního prostoru." />
-  <LinkCard title="Návody" href="/cs-CZ/prirucka/navody/" description="Recepty po jednom úkolu: přidej repozitáře, nastav guardraily nebo spáruj telefon." />
-  <LinkCard title="Koncepty" href="/cs-CZ/prirucka/koncepty/" description="Proč produkt funguje tak, jak funguje, od nasazení a klientů." />
-  <LinkCard title="Referenční příručka" href="/cs-CZ/prirucka/referencni-prirucka/" description="Úplné tabulky tras, nástrojů MCP, klávesových zkratek a serverového CLI." />
+  <LinkCard title="Instalace" href="/cs-CZ/prirucka/instalace/" description="Stažení, systémové požadavky a první spuštění." />
+  <LinkCard title="Rychlý start" href="/cs-CZ/prirucka/rychly-start/" description="Spusť prvního agenta na skutečném repozitáři za pět minut." />
+  <LinkCard title="Tutoriály" href="/cs-CZ/prirucka/tutorialy/" description="Čtyři krátké praktické lekce v pořadí." />
+  <LinkCard title="Návody" href="/cs-CZ/prirucka/navody/" description="Postupy po krocích seskupené podle pracovního postupu." />
+  <LinkCard title="Koncepty" href="/cs-CZ/prirucka/koncepty/" description="Krátká vysvětlení, jak Control Center funguje." />
+  <LinkCard title="Reference" href="/cs-CZ/prirucka/referencni-prirucka/" description="Příkazy, nástroje, nastavení, zkratky a slovníček." />
 </div>

@@ -1,136 +1,97 @@
 ---
-title: Připojte hostitele kódu
-description: Připoj GitHub, GitLab nebo Bitbucket, aby fungovala plocha pull requestů, registrace repozitářů a běhy agentů. Jeden pracovní prostor může používat všechny tři.
+title: GitHub, GitLab a Bitbucket
+description: Připojte své hostitele kódu (včetně smíšených pracovních prostorů), nastavte GitHub App, přidejte automatizační tokeny a nakonfigurujte podepisování commitů.
 slug: cs-CZ/prirucka/navody/pripojeni-hostitele-kodu
-sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
+sourceHash: 523d365e7baadf97d8d5b3de8348fe1c86c7eb45
 ---
 
-Control Center pracuje se třemi hostiteli kódu. Aplikace jim říká **forge**: **GitHub**, **GitLab** a **Bitbucket Cloud**. Žádný není výchozí. Připoj jednoho a všechno funguje. Připoj jich víc a jeden pracovní prostor může držet repozitáře ze všech najednou.
+Control Center podporuje **GitHub**, **GitLab** a **Bitbucket Cloud** — i smíšeně uvnitř stejného pracovního prostoru. Hostitel kódu (forge) každého repozitáře se automaticky zjistí z jeho vzdáleného `origin`.
 
-Forge je vlastnost každého **repozitáře**. Přečte se z jeho remote `origin` při registraci. Nikdy ji nevybíráš a není nastavení na úrovni pracovního prostoru, ve kterém by ses spletl.
+## Přihlášení vlastním účtem
 
-## Připoj forge
+Otevřete **Nastavení → Vy → Profil → Hostování kódu**:
 
-1. Otevři **Nastavení → Vy → Profil** (`/settings/you/profile`).
-2. Najdi kartu **Hostování kódu**. Jsou na ní všechny podporované forge, připojené i nepřipojené.
-3. U **GitHubu** stiskni **Přihlásit se k GitHub**. U **GitLabu** nebo **Bitbucketu** stiskni **Přidat token** a token vlož.
+| Hostitel kódu | Jak se připojit | Token / ověření |
+| --- | --- | --- |
+| **GitHub** | Klikněte na **Přihlásit se na GitHub** | Pouze OAuth v prohlížeči (pokud používáte Connect, zadejte 8místný kód; dokončí se automaticky s vlastní aplikací) |
+| **GitLab** | Klikněte na **Přidat token** | Osobní přístupový token s oprávněním `api` (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | Klikněte na **Přidat token** | E-mail účtu Atlassian + API token (`id.atlassian.com → Security → API tokens`) |
 
-GitHub slouží jen k přihlášení; viz [Nastavení integrace GitHub](/cs-CZ/prirucka/navody/integrace-github/). Každý přihlašovací údaj je tvůj, uložený na serveru a použitelný z každého zařízení, ze kterého se přihlašuješ. Token GitLab nebo Bitbucket funguje ve všech pracovních prostorech na serveru; tvoje přihlášení přes GitHub také, pokud pracovní prostor nemá vlastní přihlašovací aplikace, a pak to karta uvede.
+Vaše osobní přihlášení se ukládá na serveru a používá se na každém zařízení. Tokeny GitLab/Bitbucket obnovte pomocí **Aktualizovat token**, nebo je vymažte přes **Odpojit**.
 
-Řádek, který říká `Paused: this workspace's sign-in service changed`, si tvé přihlášení nechá na dobu, kdy se pracovní prostor přepne zpět, takže nenabízí tlačítko přihlášení. Když přihlášení vůbec nelze, řádek říká proč a správci dostanou tlačítko k nastavení, které to opraví.
+:::note[Kód se řídí vaším účtem u hostitele kódu]
+Abyste viděli PR nebo soubory repozitáře, potřebujete jak oprávnění pracovního prostoru *a* přístup pomocí vlastního účtu u hostitele kódu. Skryté repozitáře zobrazují počet a důvod (nejste přihlášeni, chybí přístup k hostiteli kódu, nebo chybí oprávnění pracovního prostoru).
+:::
 
-### Jaký token která forge chce
+## Tokeny pro automatizaci na pozadí
 
-| Forge | Token | Kde ho vytvořit |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab** | Osobní přístupový token s oprávněním `api` | gitlab.com → User settings → Access tokens |
-| **Bitbucket** | API token Atlassianu a e-mail účtu | id.atlassian.com → Security → API tokens |
+Práce bez dozoru (dotazování PR, komentáře AI revizí, plánované běhy) nikdy nepoužívá osobní token člena:
 
-Bitbucket se ověřuje **e-mailem účtu jako uživatelským jménem** a API tokenem jako heslem, takže dialog Bitbucketu chce obojí. Bitbucketový **přístupový token** pro repozitář, projekt nebo pracovní prostor nepatří žádné osobě, proto ho tento dialog odmítne: je to místo toho [automatizační token](#přidej-automatizační-token). Totéž platí pro **projektový** nebo **skupinový přístupový token** GitLabu: GitLab se před uložením zeptá, komu token patří, a token bota se tu odmítne.
+- **GitHub:** používá **GitHub App** serveru nebo pracovního prostoru (nebo Control Center Connect).
+- **GitLab a Bitbucket:** správci pracovního prostoru přidají **přístupový token projektu/skupiny** (GitLab: `read_api`, `read_repository`, a také `api`/`write_repository` pro zápisy) nebo **přístupový token repozitáře/projektu/pracovního prostoru** (Bitbucket: čtení repozitáře a zápis do PR/repozitáře) v části **Nastavení → Pracovní prostor → Repozitáře** (pro každý repozitář) nebo **Nastavení → Pracovní prostor → Integrace → Automatizační tokeny** (celý hostitel kódu). Osobní tokeny se zde odmítají.
 
-Pro výměnu tokenu stiskni **Aktualizovat token** a vlož nový, pak starý zruš na službě pro kód. **Odpojit** ho odstraní ze všech pracovních prostorů.
+## Nastavení GitHub App (vlastní aplikace)
 
-### Práce na pozadí
+Pokud váš server používá **Control Center Connect**, tento krok můžete přeskočit — přihlášení zajišťuje sdílená aplikace. Chcete-li používat vlastní aplikaci (nutné, pokud mají běhy bez dozoru pushovat nebo otevírat PR):
 
-Práce bez člověka za ní (dotazování na pull requesty, komentáře AI review, naplánované a webhookové běhy) potřebuje vlastní přihlašovací údaj:
+1. Jako **vlastník serveru** otevřete **Nastavení → Server → Jednotné přihlášení → Aplikace poskytovatelů → GitHub**.
+2. Volitelně zadejte GitHub **organizaci** a klikněte na **Vytvořit moji aplikaci GitHub**.
+3. Potvrďte na GitHubu. Server automaticky uloží ID aplikace, soukromý klíč, client ID a client secret (jednorázový odkaz, platnost 10 min) a otevře stránku instalace.
+4. Vyberte účet nebo organizaci, která vlastní vaše repozitáře, a zvolte **Všechny repozitáře**, nebo vyberte konkrétní. (Správci mohou instalace přidat později v části **Nastavení → Pracovní prostor → Integrace → Instalace GitHub App**.)
 
-- **GitHub** používá GitHub App serveru nebo pracovního prostoru, nebo Control Center Connect. Viz [Za koho tvůj přihlašovací údaj jedná](/cs-CZ/prirucka/navody/integrace-github/#za-koho-tvé-pověření-mluví).
-- **GitLab** a **Bitbucket** používají jen **automatizační token** repozitáře. Bez něj se práce na pozadí v repozitáři pozastaví a oznámení o přístupu k repozitářům to řekne. Tvůj osobní token nikdy nezastupuje.
+**Vlastní aplikace jednoho pracovního prostoru (správce):** v části **Nastavení → Pracovní prostor → Integrace → Control Center Connect** vyberte **Použít vlastní aplikace**, klikněte na **Použít** a vyplňte kartu **GitHub App**. Nikdy se nevrací k aplikaci serveru ani ke Connect.
 
-Práce, kterou člen požádá (komentář, revize, merge request agenta otevřený pro něj), dál používá vlastní token tohoto člena.
+<details>
+<summary>Ruční registrace GitHub App nebo předvyplnění přes .env</summary>
 
-## Přidej automatizační token
+Požadovaná oprávnění: **Metadata** (čtení), **Contents**, **Pull requesty**, **Issues** (čtení a zápis), **Checks / Actions / Commit statuses / Organization members** (čtení). Zaregistrujte callback URL `<server origin>/oauth/github/callback` a ponechte zapnuté **Expire user authorization tokens**. Po vložení ID aplikace, RSA `.pem` privátního klíče, Client ID a Client secret klikněte na **Test**.
 
-Automatizační tokeny vidí a mění jen správci pracovního prostoru. Každý se při uložení ověří u forge: odmítne se token, který jedná jako osoba (osobní token GitLabu, Atlassian API token nebo jakýkoli token Bitbucketu, který se přihlašuje jako účet nějaké osoby), a stejně tak token, který nemůže číst repozitář, pro který je určen.
+U instalací bez grafického rozhraní předvyplňte jednorázově ze souboru `.env` serveru (tajné údaje nikdy neexportujte do prostředí shellu; v Dockeru jej připojte na `/app/bin/.env`):
 
-- **Pro jeden repozitář:** otevři **Nastavení → Pracovní prostor → Repozitáře**. Karta **Automatizační tokeny** vypíše každý repozitář GitLab a Bitbucket s botem, který tam jedná, **Používá token pracovního prostoru**, nebo **Žádný token. Automatizace je zde pozastavena.** Na řádku repozitáře stiskni **Přidat token**.
-- **Pro všechny repozitáře forge:** otevři **Nastavení → Pracovní prostor → Integrace**, najdi kartu **Automatizační tokeny** a na řádku GitLabu nebo Bitbucketu stiskni **Přidat token**. Repozitáře, které token nemůže číst, se po uložení pojmenují a zůstanou pozastavené.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-Vlastní token repozitáře má přednost před tokenem pracovního prostoru. Když je práce na pozadí už pozastavená, dostanou správci **Přidat token** rovnou v oznámení o přístupu k repozitářům. **Aktualizovat token** nahradí token; ikona koše ho odstraní a každý repozitář, který zůstane bez něj, se pozastaví. Pokud forge uložený token později odmítne (odvolaný nebo expirovaný), jeho řádek to řekne a repozitáře, které kryl, zůstanou pozastavené, dokud ho nenahradíš.
+</details>
 
-| Forge | Automatizační token | Kde ho vytvořit |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab** | **Projektový** nebo **skupinový přístupový token** s `read_api` a `read_repository`; pro komentáře, merge requesty a pushe přidej `api` a `write_repository` | Projekt nebo skupina → Settings → Access tokens |
-| **Bitbucket** | **Přístupový token repozitáře**, **projektu** nebo **pracovního prostoru** s čtením repozitáře a zápisem pull requestů pro komentáře a pull requesty (zápis do repozitáře pro pushe) | Repozitář, projekt nebo pracovní prostor → Settings → Access tokens |
+## Připisování commitů a ověřený podpis
 
-GitLab ukazuje práci jako uživatele bota daného tokenu; Bitbucket ji ukazuje pod jménem přístupového tokenu.
+Práce, kterou zahájíte, se commituje jako **vy** (pod vaším ověřeným e-mailem u hostitele kódu); naplánované běhy a běhy z webhooků se commitují jako **bot Control Center** (nikdy nepodepsané).
 
-## Vidíš jen to, co vidí tvůj vlastní účet
+Otevřete **Nastavení → Vy → Commity**:
 
-Pull requesty z repozitáře se k tobě dostanou jen tehdy, když tvoje role v pracovním prostoru repozitář povoluje **a tvůj vlastní účet u dané forge ho může číst**. Správci pracovního prostoru a vlastník se řídí stejným pravidlem. Když jsou některé repozitáře skryté, doručená pošta a fronta PR řeknou kolik a proč, aniž by je pojmenovaly:
+- Přepněte **Uvádět Control Center jako spolupracovníka** (správci nastavují výchozí hodnotu pracovního prostoru v části **Nastavení → Pracovní prostor → Obecné**).
+- Klikněte na **Vytvořit podpisový klíč** pod **Ověřené commity** a přidejte veřejný SSH klíč jako **Podepisovací klíč** na GitHubu (**Nastavení → SSH a GPG klíče**) nebo GitLabu (**Předvolby → SSH klíče**, typ použití **Podepisování**). **Nepřidávejte** jej do Bitbucketu (kde SSH klíče slouží zároveň jako přihlašovací klíče).
 
-- **Přihlaste se k GitHub, abyste viděli pull requesty z 3 dalších repozitářů**: tuhle forge jsi tu ještě nepřipojil. Přihlas se a objeví se
-- **3 repozitáře jsou skryté, protože tvůj účet GitHubu je nevidí**: zeptej se někoho s přístupem na dané forge
-- **3 repozitáře jsou skryté, protože na ně v tomto pracovním prostoru nemáš přístup**: požádej správce pracovního prostoru o přístup
-- **Kontroluje se tvůj přístup k 3 dalším repozitářům…**: zobrazí se nakrátko, dokud Control Center ověřuje, co tvůj účet smí číst
+Privátní klíč zůstává na serveru; **Smazat klíč** okamžitě zastaví podepisování.
 
-Kód se řídí stejným pravidlem. Chceš-li otevřít soubory repozitáře, diffy nebo hledání, případně terminál na něm, potřebuješ jeho grant v tomto pracovním prostoru a tvůj vlastní účet u forge jej musí moci číst; platí to i pro správce pracovního prostoru, vyjma vlastníka serveru, který je vyňat. Prostory pro revizi a běhy pipeline týkající se pull requestu, který nevidíš, jsou ti skryté také. Viz [Kód sleduje forge](/cs-CZ/prirucka/koncepty/autorizace/#kód-se-řídí-hostitelem-kódu).
+## Srovnání funkcí hostitelů kódu
 
-## Smíšené pracovní prostory
+Všechny tři podporují výpis a otevírání PR, diffy, komentáře u řádků i na nejvyšší úrovni, revize, slučování a zavírání (GitLab je nazývá merge requesty).
 
-Control Center zná, kdo jsi, **u každé forge**, takže „čeká na mou revizi“ a „vytvořeno mnou“ sedí u každého repozitáře. Forge, která je nedostupná, narazila na limit požadavků nebo není připojená, ostatní nechá být. Repozitář, který server už nedokáže dosáhnout, vypadne a **oznámení o přístupu k repozitářům** ho pojmenuje i s nápravou: nainstalovat GitHub App na jeho organizaci, přidat repozitář do repozitářů App, obnovit pozastavenou instalaci, nechat odpovědného člena, aby se znovu přihlásil, nebo přidat automatizační token pro repozitář GitLab nebo Bitbucket.
+| Funkce | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Čekající (dávkové) revize | Ano | Ano | Ne |
+| Požadavek na změny | Ano | Ano | Ano |
+| Znovu vyžádat revizi / vyřešit vlákna / synchronizovat stav zobrazení | Ano | Ne | Ne |
+| Reakce / týmoví revizoři / koncepty PR / štítky | Ano | Ano | Ne |
+| Stav CI u PR | Ano | Ano | Ano |
+| Rozklikávání logů úloh CI | Ano | Ano | Ne |
+| Znovu spustit CI / řešení konfliktů / zásobníky PR / dotazování oznámení | Ano | Ne | Ne |
+| Head ref pull requestu na serveru | Ano | Ano | Ne |
 
-## Co která forge umí
-
-Každá forge umí základní smyčku: vypsat a otevřít pull requesty, číst diffy, komentovat v řádku i nad celým požadavkem, revidovat, sloučit a zavřít. GitLab nazývá pull request **merge request**. Dál se forge liší a Control Center skryje, co forge neumí:
-
-| Schopnost | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Dávkové (neodeslané) revize | ✓ | ✓ | — |
-| Vyžádat změny | ✓ | ✓ | ✓ |
-| Znovu požádat o revizi            |   ✓    |   —    |     —     |
-| Vyřešit vlákna komentářů          |   ✓    |   —    |     —     |
-| Synchronizace stavu „zhlédnuto“ u souboru | ✓ | — | — |
-| Reakce emoji | ✓ | ✓ | — |
-| Recenzenti z týmu nebo skupiny | ✓ | ✓ | — |
-| Navržení recenzenti | ✓ | — | ✓ |
-| Koncept / připraveno k revizi     |   ✓    |   ✓    |     —     |
-| Štítky                            |   ✓    |   ✓    |     —     |
-| Výsledky CI na PR | ✓ | ✓ | ✓ |
-| Rozkliknutí kroků a logů úlohy CI | ✓ | ✓ | — |
-| Znovu spustit CI                  |   ✓    |   —    |     —     |
-| Vyřešit konflikty při sloučení    |   ✓    |   —    |     —     |
-| Naskládané pull requesty | ✓ | — | — |
-| Šablony popisu PR | ✓ | ✓ | — |
-| Polling oznámení | ✓ | — | — |
-| Podrobné uživatelské profily | ✓ | ✓ | — |
-| Head ref pull requestu na serveru | ✓ | ✓ | — |
-
-Kde schopnost chybí, funkce ustoupí bez předstírání:
-
-- **Stav „zhlédnuto“** pořád funguje, ale jen na zařízení, na kterém jsi ho nastavil.
-- **Dávkové revize** na Bitbucketu se publikují komentář po komentáři, takže je recenzenti vidí přicházet po jednom, ne najednou.
-- **Chybějící head ref** na Bitbucketu znamená, že checkout pull requestu stáhne zdrojovou větev podle jména, a to selže, jakmile je větev smazaná.
-
-## Řešení problémů
-
-### Práce na pozadí u repozitáře GitLab nebo Bitbucket je pozastavená
-
-Repozitář nemá automatizační token, který by ho mohl číst. Správce pracovního prostoru přidá jeden pro repozitář nebo pro celý pracovní prostor; viz [Přidej automatizační token](#přidej-automatizační-token). Tvůj vlastní osobní token pozastavení nezruší: práce na pozadí nikdy nepoužívá token člena.
-
-### Token GitLabu nebo Bitbucketu projde, ale pozdější požadavky selžou
-
-Uložení ověří účet za tokenem, ne jeho oprávnění. Zkontroluj oprávnění a expiraci tokenu ve forge. U Bitbucketu zadej e-mail svého účtu Atlassian spolu s API tokenem.
-
-### Repozitář nejde zaregistrovat
-
-Registrace potřebuje všechny tři věci: cesta leží v git work tree, ten má remote `origin` a ten remote míří na github.com, gitlab.com nebo bitbucket.org. Remote `origin` musí být také repozitář, který propojuješ, a složku mimo vlastní úložiště pracovního prostoru může propojit jen vlastník serveru. Viz [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/).
-
-### Mám grant, ale repozitář říká, že můj účet ho nemůže číst
-
-Tvůj vlastní účet u forge tenhle repozitář číst nemůže, takže jeho kód zůstává pro tebe zavřený bez ohledu na to, co pracovní prostor povoluje. Přihlas se k forge v sekci **Hostování kódu** výše, nebo získej přístup k repozitáři na forge.
-
-### „Váš přístup k hostování kódu se nepodařilo ověřit“
-
-Forge nešla dosáhnout, aby ověřila tvůj přístup, takže Control Center raději odmítl, než aby hádal. Zkus to za chvíli znovu.
-
-### Repozitář hlásí, že nyní ukazuje na jiný repozitář
-
-Repozitář za touto cestou se změnil: byl smazán a znovu vytvořen, nebo přesunut a nahrazen. Control Center mu nic neposílá, dokud správce pracovního prostoru neklikne na **Znovu propojit** v oznámení nebo v řádku repozitáře. Pouhé přejmenování nebo převod se sleduje samo a tahle hláška se neukáže.
+Klikněte na avatar libovolného uživatele nebo týmu GitHubu a otevřete jeho profil a historii PR v pracovním prostoru (`/users/<login>`, `/teams/<org>/<team>`). Na liště titulku se také zobrazí stavový štítek, když GitHub, Claude, OpenAI nebo Kimi hlásí výpadky.
 
 ## Související návody
 
-- [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/)
-- [Nastavte integraci GitHub](/cs-CZ/prirucka/navody/integrace-github/)
-- [Zkontrolujte a sloučte PR](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/)
-- [Třídění doručené pošty](/cs-CZ/prirucka/navody/trideni-dorucene-posty/)
+- [Přidání repozitářů a vyhledávání v kódu](/cs-CZ/prirucka/navody/pridani-repozitaru/)
+- [Zkontrolujte a sloučte pull requesty](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/)
+- [Hostování Control Center Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)
+
+## Související koncepty
+
+- [Oprávnění, role a SSO](/cs-CZ/prirucka/koncepty/autorizace/)
+- [Reference Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/)

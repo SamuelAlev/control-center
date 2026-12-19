@@ -1,367 +1,46 @@
 ---
 title: Referința Control Center Connect
-description: Ce vede Connect și ce nu vede niciodată, cele trei moduri, alegerea proprie a unui spațiu de lucru, identitatea instalării, acreditările sigilate, încrederea în configurație și fiecare setare, operație și cod de stare.
+description: Ce vede și ce nu vede niciodată Connect, modurile, excepția pe spațiu de lucru, acreditările sigilate, operațiile, codurile de stare și fiecare variabilă de mediu și eveniment de securitate.
 slug: ro-RO/manual/referinta/connect
-sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
+sourceHash: 0c526a958f56aa7389f20650f35a5f3e8f830c6f
 ---
 
-Control Center Connect rulează autentificările la provideri pentru serverele care
-nu și-au înregistrat propriile aplicații. Un server folosește fie Connect-ul
-găzduit al Control Center, fie un Connect pe care îl rulează organizația lui
-([Rulează un server Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/)),
-fie niciunul. Alegerea se află în **Setări → Server → Autentificare unică →
-Control Center Connect**, în `cc_server connect` sau în `CC_CONNECT_URL`. Un spațiu de lucru urmează această
-alegere, cu excepția cazului în care un administrator alege altceva pentru el în
-**Setări → Spațiu de lucru → Integrări** ([Alegerea pe spațiu de lucru](#alegerea-pe-spațiu-de-lucru)).
+Connect gestionează autentificările OAuth (`github`, `google`, `linear`, `linear_app`, `slack`) și căutarea de GIF-uri Klipy (`klipy`) pentru serverele fără aplicațiile lor proprii pentru furnizori. Se setează la **Setări → Server → Autentificare unică**, cu `cc_server connect` sau cu `CC_CONNECT_URL` (`hosted` \| `off` \| URL).
 
-## Benzi
+## Moduri și excepția pe spațiu de lucru
 
-Sub **Folosește aplicațiile mele** (sau înainte ca cineva să aleagă), fiecare provider
-este o bandă, iar o bandă rulează pe aplicația proprie a serverului când una este
-configurată complet, altfel nu este disponibilă. Cu Control Center Connect sau cu un
-Connect propriu, Connect gestionează fiecare bandă pe care o servește: aplicațiile
-proprii ale serverului rămân salvate, dar nu sunt folosite, nici pentru autentificări,
-nici pentru automatizarea serverului, nici pentru starea raportată de server.
-Un spațiu de lucru care și-a făcut propria alegere rulează fiecare bandă după această alegere.
+- **Moduri de server:** `unset`, `hosted` (`https://connect.usectrl.dev`, configurație semnată Ed25519), `custom` (HTTPS sau `http` pe loopback, fixează ID-urile aplicației și ale clientului la prima utilizare), `off` (doar aplicațiile proprii).
+- **Excepție pe spațiu de lucru** (**Setări → Spațiu de lucru → Integrări**): `inherit` (*Același ca acest server*), `hosted`, `own` (nu revine niciodată la server sau la Connect), `custom` (doar HTTPS public; blocat dacă `CC_CONNECT_URL` blochează serverul).
 
-| Bandă        | Aplicația proprie are nevoie de                  | Prin Connect                                                         |
-| ------------ | ------------------------------------------------ | --------------------------------------------------------- |
-| `github`     | App id, cheie privată, client id și client secret | Oamenii se autentifică în GitHub App partajată                      |
-| `google`     | Client id și client secret                       | Oamenii conectează Google Calendar                                   |
-| `linear`     | Client id                                        | Oamenii se autentifică în Linear                                     |
-| `linear_app` | Client id                                        | Un administrator al spațiului de lucru conectează actorul de aplicație Linear |
-| `slack`      | Conexiunea propriei aplicații Slack a unui spațiu de lucru | Un administrator al spațiului de lucru conectează Slack la aplicația Slack partajată |
-| `klipy`      | `KLIPY_APP_KEY`                                  | Căutare de GIF-uri, prin proxy-ul Connect                            |
+## Ce vede Connect și ce nu vede
 
-O aplicație proprie configurată doar parțial face din banda ei o eroare,
-niciodată o revenire tăcută la Connect. Un spațiu de lucru pe **Folosește aplicațiile
-mele** nu trece niciodată prin aplicațiile serverului sau prin vreun Connect, pentru
-niciun provider. Schimbarea alegerii Connect a serverului nu deconectează pe nimeni
-dintr-un spațiu de lucru care și-a făcut propria alegere.
+| Vede | Nu vede niciodată |
+| --- | --- |
+| ID-ul instalării, semnăturile cererilor, ID-ul opac al spațiului de lucru din sigiliu | Cod sursă, conținutul depozitelor, diff-uri, text de PR care nu este publicat |
+| Revizuirea sau comentariul postat ca bot (doar în memorie, niciodată stocat sau înregistrat în jurnal) | Tichete, transcrieri, conținutul bazei de date a spațiului de lucru |
+| Contul din timpul autentificării, depozitul-țintă pentru tokenul GitHub de un singur depozit | Secretele aplicațiilor serverului, tokenurile de reîmprospătare stocate, secretele Linear |
+| Legarea echipei Slack, referințe de evenimente, textul comenzii slash, interogarea Klipy | Textul mesajelor Slack (eliminat la sosire), parolele, cheile de asociere sau LLM |
 
-## Ce vede Connect și ce nu vede niciodată
+Autentificările pregătite și nonce-urile expiră în **10 min** (5 coduri greșite încheie autentificarea); tokenurile GitHub de un singur depozit trăiesc ≤8 h; tokenurile de bot ≤1 h.
 
-| Connect vede                                                                                  | Connect nu vede niciodată                                             |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| ID-ul de instalare al serverului și semnăturile cererilor | Codul sursă, conținutul depozitelor sau diff-urile |
-| Textul și căile fișierelor din revizuirile, comentariile de revizuire și răspunsurile pe care le postează ca bot, doar în memorie: nu sunt niciodată stocate sau înregistrate în jurnal | Textul pull request-ului pe care nu i se cere să îl posteze |
-| Contul de provider care s-a autentificat, în timpul autentificării                            | Tichetele, transcrierile sau orice din baza de date a unui spațiu de lucru |
-| Spațiul de lucru căruia îi aparține o acreditare, ca id opac în interiorul sigiliului         | Secretele aplicațiilor proprii ale serverului: nu părăsesc niciodată serverul |
-| Depozitul pentru care este emis un token GitHub pentru un singur depozit                      | Tokenurile de reîmprospătare în repaus: există doar în sigiliile pe care le păstrează serverul |
-| Echipa Slack legată de server                                                                 | Secretele Linear: serverul schimbă singur codul Linear                |
-| Termenii de căutare de GIF-uri, când face proxy pentru Klipy                                  | Parole, chei de asociere sau chei ale providerilor de modele          |
-| Referințele evenimentelor Slack (echipă, canal, id de mesaj) și textul comenzilor slash       | Textul mesajelor Slack: Connect îl elimină la sosire, iar serverul citește singur mesajul din Slack |
+- **Identitatea instalării:** o cheie `connect_install_key` de 32 de octeți derivează o cheie Ed25519 pentru fiecare Connect (semnare RFC 9421) și un **ID de instalare** de 26 de caractere.
+- **Bot comun:** fiecare server poate citi și comenta și poate posta revizuiri AI publicate (aprobă **Ship**, cere modificări la **Block** critic; nu face niciodată push, nu deschide PR-uri și nu aprobă PR-uri deschise de agenți). Alte scrieri de revizuire ale botului necesită `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
+- **Operații:** proprietarul serverului (`connect.{status, configure, test, confirmPins, rotateKey}`), spațiul de lucru (`workspaceConnect.{status, set, test, confirmPins}`), utilizatorul (`oauth.{lanes, begin, status, complete, connections, disconnect}`).
+- **Coduri de stare:** `hosted_unprovisioned`, `signature`, `rollback`, `unreachable`, `install_blocked`, `pins_changed`, `protocol`.
 
-Connect păstrează autentificările în curs, nonce-urile și cache-urile cel mult 10
-minute, iar contoarele de utilizare pe oră cel mult două ore. Un token GitHub
-pentru un singur depozit emis ca persoană rămâne înregistrat, sigilat pentru
-autentificarea care l-a cerut, până expiră (cel mult 8 ore), ca Connect să-l
-poată emite din nou și să-l revoce la deconectare. Singurele lui înregistrări
-durabile sunt legăturile Slack (ce server este legat de fiecare echipă Slack) și
-ID-urile de instalare retrase, precum și, ca hash-uri în loc de ID-uri, serverele și conturile care s-au autentificat. Erorile poartă un cod, niciodată răspunsul
-providerului. Jurnalele înregistrează ID-urile de instalare doar ca hash-uri cu
-cheie, iar un token GitHub doar ca `hashed_token` pe care îl arată jurnalul de
-audit al organizației GitHub, ca proprietarul organizației să poată potrivi cele
-două.
+## Variabile de mediu ale serverului Connect
 
-## Moduri
+Orice secret acceptă `NAME_FILE` (reîncărcat în ≤30 s); secretele **duale** acceptă și `NAME_PREVIOUS` / `NAME_PREVIOUS_FILE`. Configurația invalidă iese cu codul `78`.
 
-| Mod      | Setare                      | Comportament                                                                                             |
-| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Nesetat  | Server nou                  | Nicio bandă nu folosește Connect. Onboardingul îi cere proprietarului serverului să aleagă               |
-| `hosted` | **Folosește aplicațiile Control Center** | `https://connect.usectrl.dev`, cu o configurație semnată offline. Aplicațiile proprii ale serverului nu sunt folosite                            |
-| `custom` | **Folosește un server Connect propriu** | Un Connect la un URL HTTPS (`http` doar pe loopback), de încredere la prima utilizare. Aplicațiile proprii ale serverului nu sunt folosite        |
-| `off`    | **Folosește aplicațiile mele** | Nicio bandă nu folosește Connect. Doar aplicațiile proprii autentifică oamenii                        |
-
-`CC_CONNECT_URL` în mediul serverului sau în `.env` blochează alegerea: `hosted`,
-`off` sau un URL Connect. Setările afișează atunci blocarea și nu o pot schimba.
-
-Un server citește configurația Connect cel mult o dată la 10 minute și așteaptă
-cel mult 5 secunde pentru fiecare apel. Când Connect nu este accesibil, ultima
-configurație bună rămâne în uz, iar Setările o marchează ca învechită.
-
-## Alegerea pe spațiu de lucru
-
-**Setări → Spațiu de lucru → Integrări → Control Center Connect** înlocuiește alegerea
-serverului pentru un spațiu de lucru. Fiecare membru vede alegerea și unde rulează
-fiecare autentificare; doar un administrator al spațiului de lucru o schimbă.
-
-| Alegere                                 | Comportament                                                                                                   |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Același ca acest server**              | Implicit. Spațiul de lucru rulează pe ce a ales proprietarul serverului; opțiunea arată care este               |
-| **Folosește aplicațiile Control Center** | Connect-ul găzduit al Control Center, oricare ar fi cel folosit de server                                       |
-| **Folosește aplicațiile mele**          | Doar aplicațiile proprii ale spațiului de lucru: GitHub App, clientul Google, aplicația Linear, cheia Klipy și aplicația Slack. Un provider fără niciuna este oprit aici; unul configurat parțial este o eroare de configurare |
-| **Folosește un server Connect propriu** | Un Connect la un URL HTTPS indicat de spațiul de lucru. Adresele din rețele private sau locale sunt refuzate    |
-
-- Orice alegere diferită de **Același ca acest server** ține autentificările în GitHub
-  și Linear ale fiecărei persoane într-un slot propriu al spațiului de lucru, așa că
-  nu se amestecă niciodată cu cele de la nivelul serverului
-- Schimbarea cere confirmare mai întâi: toți din spațiul de lucru se autentifică din
-  nou în GitHub, Linear și Google Calendar prin noile aplicații
-- Conexiunea proprie a spațiului de lucru la Slack funcționează sub orice alegere;
-  **Adaugă Control Center în Slack** urmează alegerea
-- `CC_CONNECT_URL` împiedică și ca spațiile de lucru să aibă un Connect propriu: ele pot
-  urma serverul sau își pot folosi propriile aplicații
-- Connect-ul propriu al unui spațiu de lucru este considerat de încredere la prima
-  utilizare, doar pentru acel spațiu de lucru: **Acceptă aplicațiile noi** acolo nu
-  schimbă niciodată ce au încredere serverul sau alt spațiu de lucru
-
-## Identitatea instalării
-
-| Element        | Ce este                                                                                                          |
-| -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Cheie de instalare | Un seed de 32 de octeți în fișierul de secrete al serverului (`connect_install_key`), separat de cheile de asociere ale dispozitivelor |
-| Cheie per Connect | O cheie Ed25519 derivată din seed și din adresa Connect-ului. Fiecare cerere către Connect este semnată cu ea (RFC 9421) |
-| ID de instalare | 26 de caractere derivate din acea cheie publică. Afișat în Setări și de `cc_server connect status`              |
-
-Același server are un ID de instalare diferit pentru fiecare adresă Connect.
-ID-ul se schimbă doar când cheia este schimbată.
-
-## Acreditări sigilate
-
-O autentificare prin Connect returnează un **sigiliu de acreditare**: un blob
-criptat pe care îl poate deschide doar Connect-ul care l-a creat. Este legat de
-provider, de adresa Connect, de ID-ul de instalare, de spațiul de lucru, de
-contul de provider, de aplicație și de generația secretului.
-
-- Serverul stochează sigiliul și ID-ul de instalare pentru care a fost sigilat.
-  Tokenurile de acces rămân în memorie
-- Pentru reîmprospătare, serverul trimite sigiliul înapoi și primește un nou
-  token de acces și un nou sigiliu
-- Un sigiliu al cărui ID de instalare sau adresă Connect nu se mai potrivește
-  este șters la următoarea citire, iar persoana respectivă se autentifică din
-  nou. Asta se întâmplă după o schimbare a cheii, o trecere la alt Connect sau
-  un director de date restaurat pe un alt server
-- Un sigiliu pe care Connect nu îl poate deschide este refuzat cu `access_denied`
-
-## Instalări GitHub
-
-O instalare a aplicației GitHub partajate poate fi folosită de pe orice server.
-Connect nu ține evidența serverelor care pot folosi instalarea.
-
-- **Instalează aplicația GitHub** din **Setări → Spațiu de lucru → Integrări**
-  deschide pagina de instalare a aplicației pe GitHub
-- Un token pentru un singur depozit cere ca aplicația să fie instalată pe
-  proprietarul depozitului și ca persoana autentificată să aibă acces la depozit.
-  Este tokenul acelei persoane, limitat la rolul ei, niciodată mai mult
-- O organizație îl limitează pe Control Center pe GitHub: prin eliminarea
-  instalării, restrângerea depozitelor sau eliminarea persoanei
-- O organizație care impune o listă de IP-uri permise pentru GitHub nu poate folosi Connect-ul găzduit, ale cărui adrese nu sunt fixe. Își înregistrează în schimb propria GitHub App, pe propriile servere sau pe un Connect pe care îl rulează
-- **Deconectează** revocă doar acea autentificare: Connect își consumă tokenul de reîmprospătare o singură dată și șterge ce returnează acesta, șterge tokenul lui de utilizator și tokenurile pentru un singur depozit pe care Connect le-a emis pentru el. O copie a sigiliului său păstrată oriunde încetează să funcționeze. Autentificările persoanei pe alte servere și spații de lucru continuă să funcționeze. Ca să elimini Control Center complet dintr-un cont GitHub, revocă-l în GitHub la **Setări → Aplicații → Aplicații GitHub autorizate → Revocă**
-
-### Botul partajat
-
-Tokenurile emise ca botul App-ului (`as: app`) arată același bot pe GitHub pentru fiecare server care folosește același Connect: GitHub nu poate deosebi serverele acelea.
-
-- Fiecare server poate avea botul care citește și comentează: `read`, `review` și `comment` (comentarii, etichete, responsabili și reacții pe issues și pull request-uri)
-- Pentru fiecare server, Connect însuși postează ca bot: o revizuire AI publicată cu verdictul ei, comentarii de revizuire inline, răspunsuri într-un fir de revizuire și revendicarea 👀 pe un comentariu de revizuire. Mai întâi verifică dacă persoana care a cerut poate face push în depozit
-- O revizuire AI publicată aprobă la **Ship** și cere modificări la un **Block** cu o constatare critică; orice altceva este un comentariu, care retrage și verdictul anterior al botului. Botul nu aprobă niciodată un pull request deschis de un agent. Pe un Connect partajat, o aprobare poate veni de la orice server pe care s-a autentificat cineva care poate face push, deci scoateți botul din revizorii obligatorii ai unei ramuri sau folosiți propria aplicație GitHub. Orice altă aprobare automată este refuzată
-- Orice altă scriere de revizuire ca bot (`bot`, care scrie pull request-uri), precum o cerere de revizor, este permisă doar pentru serverele pe care operatorul Connect le trece în `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`. Fiecare alt server primește răspunsul `needs_requester` și face modificarea pe tokenul propriu al persoanei responsabile, sub numele ei
-- Push-ul, crearea unei ramuri și deschiderea unui pull request (`write`) nu sunt niciodată emise ca botul partajat. Folosesc întotdeauna autentificarea proprie a solicitantului
-- Un server sau un spațiu de lucru cu propria aplicație GitHub păstrează botul pentru tot ce este mai sus, inclusiv revizuirile
-
-### Ce trebuie să știe proprietarii și membrii organizației
-
-- Un server pe care cineva se autentifică deține tokenul lui de utilizator App, pentru apeluri pe care doar persoana le poate face: până la 8 ore per token, reînnoit până când se deconectează. Poate acționa în numele lui pe fiecare depozit pe care aplicația partajată este instalată și la care el poate ajunge. Connect poate tăia definitiv un server (o instalare retrasă sau refuzată), dar un token deja emis rămâne valabil până expiră
-- Instalarea aplicației GitHub partajate pe o organizație consimte pentru fiecare server Control Center pe care se autentifică un membru, nu pentru un singur server
-- Connect-ul găzduit își păstrează cheia de sigiliu și cheia privată a aplicației GitHub partajate în variabile de mediu, nu într-un depozit de chei care doar semnează sau decriptează
-- O organizație care vrea propria graniță își înregistrează propria aplicație GitHub și rulează propriul Connect ([Rulează un server Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/)) sau configurează aplicația pe propriile servere
-
-## Încrederea în configurație
-
-| Connect  | Cum are serverul încredere în configurația lui                                                                                            |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Găzduit  | Verifică o semnătură Ed25519 față de cheile compilate în build. Refuză o epocă mai mică decât cea mai mare pe care a văzut-o (`rollback`) |
-| Propriu  | Fixează la prima utilizare app id-ul și client id-ul GitHub, client id-urile Google și Linear și app id-ul și client id-ul Slack. O schimbare întrerupe autentificările prin Connect (`pins_changed`) până când proprietarul serverului apasă **Acceptă aplicațiile noi** |
-
-## Operații
-
-Setările Connect ale serverului sunt rezervate proprietarului serverului.
-
-| Operație              | Ce face                                                                                |
-| --------------------- | -------------------------------------------------------------------------------------- |
-| `connect.status`      | Modul, URL-ul, blocarea, ID-ul de instalare, starea, epoca configurației și sursa fiecărei benzi |
-| `connect.configure`   | Setează `hosted`, `custom` (cu `url`) sau `off`                                        |
-| `connect.test`        | Preia din nou configurația și raportează starea                                        |
-| `connect.confirmPins` | Acceptă identificatorii schimbați ai unui Connect propriu                              |
-| `connect.rotateKey`   | Emite o nouă cheie de instalare și un nou ID de instalare (`force` îl înlocuiește chiar când un Connect nu a putut retrage vechiul); vezi [Schimbă cheia de instalare](#schimbă-cheia-de-instalare) |
-
-Alegerea proprie a unui spațiu de lucru are propriile operații, fiecare numind spațiul de lucru:
-
-| Operație                       | Cine                                  | Ce face                                                                             |
-| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
-| `workspaceConnect.status`      | Orice membru                          | Alegerea, la ce se rezolvă, starea și sursa fiecărui provider. ID-ul instalării și pinii în așteptare doar pentru administratori |
-| `workspaceConnect.set`         | Administrator al spațiului de lucru   | Setează `inherit`, `hosted`, `custom` (cu `url`) sau `own`                          |
-| `workspaceConnect.test`        | Administrator al spațiului de lucru   | Preia din nou configurația Connect a spațiului de lucru și raportează starea        |
-| `workspaceConnect.confirmPins` | Administrator al spațiului de lucru   | Acceptă identificatorii schimbați ai Connect-ului propriu al spațiului de lucru     |
-
-Autentificările însele folosesc `oauth.lanes`, `oauth.begin`, `oauth.status`,
-`oauth.complete`, `oauth.connections` și `oauth.disconnect`. Persoana este
-întotdeauna apelantul autentificat.
-
-## Autentificarea prin Connect
-
-1. Serverul îi cere lui Connect să pornească banda și primește URL-ul de
-   autorizare al providerului, pe care îl verifică înainte să-l afișeze. GitHub
-   afișează întotdeauna selectorul de conturi
-2. Persoana aprobă în browser. Providerul se întoarce la Connect
-3. Connect arată ce va putea face serverul care a pornit autentificarea în
-   numele persoanei și pentru cât timp, și le cere să continue doar dacă au pornit singuri autentificarea. Spune, de asemenea, când browserul este pe altă rețea decât cea din care a pornit autentificarea. **Anulează** încheie autentificarea: codul providerului nu este folosit niciodată
-4. După **Continuă**, Connect afișează un cod de 8 caractere și un link
-   `control-center://oauth-done`. Oricine primește codul primește accesul tocmai
-   aprobat, deci codul merge doar acolo unde a fost pornită autentificarea
-5. Persoana tastează codul în aplicație sau urmează linkul. Serverul revendică
-   autentificarea cu codul și cu propria dovadă a cererii
-
-O autentificare expiră după 10 minute. Cinci coduri greșite o încheie. Un link pe care această aplicație nu l-a pornit este refuzat cu **Autentificare nepornită aici**. Un apel peste una dintre [limitele](#configurație-jurnale-și-limite) Connect este refuzat cu `rate_limited`, iar serverul încearcă din nou mai târziu, fără să deconecteze pe nimeni. O autentificare peste limita persoanei este anulată la GitHub și refuzată.
-
-## Schimbă cheia de instalare
-
-Rotește-o când fișierul cu secrete al serverului ar fi putut fi compromis. Doar proprietarul serverului poate, și doar în aplicație:
-
-1. Deschideți **Setări → Server → Autentificare unică** și, pe cardul **Control Center Connect**, apăsați **Schimbă cheia**, apoi confirmați
-2. Dacă apare **Connect nu a putut retrage cheia veche**, reîncercați o dată când Connect este accesibil, sau apăsați **Rotește oricum**
-3. Cu un Connect personalizat, trimiteți operatorului lui noul **ID de instalare** pentru lista permisă
-
-Rotirea:
-
-- Deconectează pe toți de pe fiecare bandă care rulează prin Connect. Pentru
-  fiecare server Connect cu care a fost folosită vechea cheie, serverul revocă
-  autentificările GitHub și Slack pe care le ține de acolo (o autentificare Google
-  nu are nimic de revocat și expiră)
-- Retrage vechiul ID de instalare la fiecare dintre acele servere Connect, semnat
-  cu vechea cheie și dovedit cu un sigiliu de acreditare pe care serverul îl ține
-  de la Connect-ul acela. De atunci Connect refuză orice cerere făcută cu vechea
-  cheie, deci un sigiliu sau o copie a vechii chei luată de pe acest server este
-  inutilă, iar spațiile de lucru Slack legate de vechiul ID sunt eliberate ca să
-  se poată conecta din nou. Tokenurile deja emise rămân valabile până expiră (o
-  oră pentru un token de bot, opt ore pentru cel al unei persoane). Un server
-  Connect de la care acest server nu ține niciun sigiliu nu are ce retrage și
-  este sărit
-- Apoi îi dă serverului o nouă cheie de instalare și un nou ID de instalare
-- Se oprește înainte să schimbe cheile când un server Connect nu poate fi contactat sau refuză să retragă vechiul ID. **Rotește oricum** schimbă cheile indiferent de asta; vechiul ID de instalare rămâne atunci utilizabil la acel Connect până expiră tokenurile lui, cel mult 8 ore pentru GitHub
-- Lasă neatinse autentificările prin aplicațiile proprii ale serverului
-
-## Coduri de stare
-
-| Cod                    | Semnificație                                                         |
-| ---------------------- | -------------------------------------------------------------------- |
-| `hosted_unprovisioned` | Această compilare nu are o cheie de configurație găzduită            |
-| `signature`            | Configurația găzduită nu a trecut verificarea semnăturii             |
-| `rollback`             | Connect a servit o configurație mai veche decât cea pe care serverul a văzut-o deja |
-| `unreachable`          | Serverul nu poate ajunge la Connect                                  |
-| `install_blocked`      | Connect nu permite acest ID de instalare, sau a fost retras          |
-| `pins_changed`         | Un Connect propriu a anunțat alți identificatori de aplicație        |
-| `protocol`             | Connect a răspuns într-o formă pe care acest server nu o înțelege    |
-
-## Configurarea serverului Connect
-
-Un Connect pe care îl rulați ([Rulați un server Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/)) își ia fiecare setare dintr-o variabilă de mediu. Orice secret poate veni dintr-un fișier montat: setați `NAME_FILE` în locul lui `NAME` (setarea ambelor este refuzată). Connect recitește fișierul cel mult la fiecare 30 de secunde și păstrează ultima valoare bună. Secretele marcate **dual** acceptă și `NAME_PREVIOUS` (sau `NAME_PREVIOUS_FILE`) în timpul unei rotiri.
-
-Connect refuză să pornească (codul de ieșire `78`) când configurația sa este deschisă, nesigură sau neterminată și afișează ce variabilă este greșită. Un provider ale cărui variabile sunt incomplete este lăsat în afara configurației sale și răspunde cu `provider_unavailable`.
-
-### Adresă și acces
-
-| Variabilă                       | Implicit  | Semnificație                                                                                                                     |
-| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECT_PUBLIC_URL`            | obligatoriu | URL-ul public canonic. HTTPS sau `http` doar pe loopback. O cale înseamnă o montare. Fără query sau fragment                   |
-| `CONNECT_ALLOWED_INSTALLS` | Obligatoriu | ID-uri de instalare separate prin virgulă. `*` este acceptat doar împreună cu o configurație semnată |
-| `CONNECT_DENY_INSTALLS`         |           | ID-uri de instalare refuzate chiar și atunci când sunt permise                                                                   |
-| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | ID-uri numerice de proprietari GitHub. Când este setată, tokenurile de depozit sunt emise doar pentru depozitele pe care le dețin. Nu limitează cine se autentifică: o persoană permisă să folosească acest Connect primește totuși propriul token de utilizator al App-ului. Ca să servești o singură organizație, ține App-ul privat pentru ea |
-| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |  | ID-uri de instalare pentru care botul aplicației poate face scrieri de revizuire altele decât o revizuire AI publicată, comentarii de revizuire și răspunsuri. Goală implicit; `*` este refuzat, iar fiecare ID trebuie să fie și permis |
-| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | Adresa de legare și portul                                                                                               |
-| `CONNECT_TRUST_PROXY`           | `0`       | Salturile de proxy de încredere din `X-Forwarded-For` (0 până la 8). Folosit pentru limitele per adresă, pentru indiciul de rețea al paginii de autentificare și pentru adresa înregistrată în jurnal. În spatele unui proxy, `0` numără fiecare client ca fiind proxy-ul, iar jurnalul o spune o dată               |
-
-### Benzile providerilor
-
-| Variabilă                       | Implicit  | Semnificație                                                                                                                     |
-| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |        | GitHub App                                                                  |
-| `CONNECT_GITHUB_CLIENT_SECRET`                                              |          | Secret, dual                                                                |
-| `CONNECT_GITHUB_APP_PRIVATE_KEY` | | Secret. Cheia privată a App-ului (PEM) |
-| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |          | Clientul Google. Secretul este dual                                         |
-| `CONNECT_LINEAR_CLIENT_ID`                                                  |          | Aplicația Linear. Fără secret                                               |
-| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |          | Aplicația Slack                                                             |
-| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |          | Secrete, duale                                                              |
-| `CONNECT_KLIPY_APP_KEY`                                                     |          | Cheia de căutare de GIF-uri Klipy. Secret, dual                             |
-| `CONNECT_KLIPY_MODE`                                                        | `proxy`  | `proxy` păstrează cheia în Connect; `key` o predă serverelor                |
-| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`      | GitHub, Google și Slack: generația înregistrată în sigiliile noi            |
-| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`      | GitHub, Google și Slack: sigiliile mai vechi trebuie să se autentifice din nou |
-| `CONNECT_<LANE>_ACCEPTS_NEW` | `true` | GitHub, Google, Linear și Slack: `false` oprește autentificările noi, în timp ce cele existente continuă să se reîmprospăteze |
-
-### Sigilii, stare și stocare
-
-| Variabilă                       | Implicit  | Semnificație                                                                                                                     |
-| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` sau `gcp-kms`                                                                                      |
-| `CONNECT_SEAL_KEYS`                                       |                            | Secret, obligatoriu pentru `local`. Intrări `kid:key` separate prin virgulă, cele mai noi primele; intrările mai vechi încă decriptează |
-| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`, obligatoriu pentru `gcp-kms`                             |
-| `CONNECT_STATE`                                           | `memory`                   | `memory` pentru o singură instanță, `redis` pentru mai multe. O memorie plină refuză autentificările și cererile noi, în loc să uite o intrare activă                                               |
-| `CONNECT_REDIS_URL`                                       |                            | Secret. `redis://` sau `rediss://`. Redis 6.2 sau mai nou cu `maxmemory-policy noeviction`, ambele verificate la pornire                                                                         |
-| `CONNECT_REDIS_CA_FILE`                                   |                            | Pachetul CA pentru `rediss://`                                                                             |
-| `CONNECT_BINDINGS`                                        | `file`                     | Unde stau legăturile echipelor Slack: `file` sau `firestore`                                           |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` în imagine) | Conține `bindings.json` și `sightings.txt`. Blocat de un singur Connect: un al doilea pe același director nu pornește |
-| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | baza de date `(default)`   | Pentru `CONNECT_BINDINGS=firestore`. Connect nu pornește când Firestore nu răspunde                                                                        |
-
-### Configurație, jurnale și limite
-
-| Variabilă                       | Implicit  | Semnificație                                                                                                                     |
-| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| `CONNECT_SIGNED_CONFIG_FILE` |  | O configurație semnată offline, servită ca atare și recitită la fiecare 30 de secunde. Folosită de Connect-ul găzduit de Control Center |
-| `CONNECT_SIGNED_CONFIG` |  | Aceeași configurație semnată, inline, citită o singură dată la pornire. Setarea ambelor este refuzată |
-| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Cheile pe care configurația semnată trebuie să le verifice                                          |
-| `CONNECT_CONFIG_EPOCH`                  | `1`                | Epoca configurației pe care o generează un Connect găzduit de tine                                  |
-| `CONNECT_LOG_HMAC_KEY`                  | aleatorie per proces | Secret. Seteaz-o ca etichetele care țin locul ID-urilor de instalare să rămână stabile între reporniri și instanțe |
-| `CONNECT_SENTRY_DSN` | | Secret. Un DSN Sentry https către care sunt raportate liniile de eroare și semnalele de securitate: tipul erorii, cadrele de stivă, ruta și ID-ul cererii, niciodată un mesaj, corp sau antet |
-| `CONNECT_SENTRY_ENVIRONMENT` | `self-hosted` | Mediul Sentry |
-| `CONNECT_LOG_PUSH_URL` | | O adresă `https` la care este trimisă, în loturi, și fiecare linie de jurnal. `http` simplu doar pe loopback sau pe o gazdă `.internal` |
-| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Secret. Antetul `Authorization` trimis cu fiecare lot, cum ar fi `Basic …` sau `Bearer …` |
-| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` trimite un tablou pe lot, `ndjson` o linie pentru fiecare linie de jurnal |
-| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Raportate de `/v1/version`                                                                          |
-| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Cereri per instalare                                                                                |
-| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Cereri per adresă (o adresă IPv6 se numără per /64)                                                                                   |
-| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | Cereri pentru întreaga instanță                                                                     |
-| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600` | Livrări de evenimente și comenzi Slack per adresă, numărate separat de celelalte cereri |
-| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100` | Livrări de evenimente și comenzi Slack pentru întreaga instanță |
-| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | Evenimente Slack per echipă                                                                         |
-| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | Căutări de GIF-uri per instalare                                                                    |
-| `CONNECT_RATE_KLIPY_IP_PER_MINUTE` | `240` | Căutări de GIF-uri per adresă, pe toate serverele |
-| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60` | Autentificări pornite per adresă |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30` | Tokenuri GitHub emise per cont GitHub pe un server (autentificări, reîmprospătări, tokenuri de depozit) |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × cel de mai sus (`120`) | Același lucru per cont GitHub pe toate serverele |
-| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600` | Tokenuri GitHub emise per adresă |
-| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500` | Autentificări GitHub noi pentru întreaga aplicație |
-| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120` | Tokenuri de bot per server |
-| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240` | Tokenuri de bot per cont GitHub care cere, pe toate serverele |
-| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000` | Tokenuri de bot pentru întreaga aplicație |
-| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500` | Reîmprospătări și tokenuri de depozit pentru întreaga aplicație. Autentificările noi au propria lor limită, de mai sus |
-| `CONNECT_GITHUB_TOKEN_CAP_WARN` | `10` | Tokenuri de depozit active pe care le poate ține un cont GitHub înainte ca Connect să scrie un avertisment în jurnal |
-| `CONNECT_RATE_RETIRE_IP_PER_HOUR` | `10` | ID-uri de instalare retrase per adresă (per /48 pentru IPv6) |
-
-Limitele de cereri per instalare, per adresă și per instanță se numără pe instanță; celelalte sunt partajate prin depozitul de stare.
-
-### Puncte de capăt pentru sănătate
-
-| Cale | Răspunde |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `/healthz` | Procesul răspunde. Verificarea de sănătate a imaginii (`cc-connect --healthcheck`) îl testează |
-| `/readyz` | Depozitele de stare și de legare răspund, iar Redis, când este folosit, rulează în continuare `maxmemory-policy noeviction` |
-| `/v1/version` | Protocolul, versiunea și digestul imaginii |
-
-### Evenimente din jurnalul de securitate
-
-| Eveniment | Nivel | Înseamnă |
-| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
-| `security.refusals` | eroare | Un tip de refuz repetat. Un server blocat sau retras care încă apelează, ori o autentificare epuizată de coduri de confirmare greșite, se numără imediat; semnăturile greșite, reluările și limitele epuizate, după o rafală |
-| `security.install_first_seen` | avertisment | Un server a autentificat pe cineva pentru prima dată |
-| `security.account_new_install` | eroare | Un cont care s-a autentificat deja pe un server s-a autentificat pe altul: o persoană păcălită să aprobe serverul unui străin sau o persoană cu două servere |
-| `security.sightings_unrecorded` | avertisment, eroare | O primă autentificare nu a putut fi înregistrată (depozitul a eșuat sau conține 200.000 de digesturi). Autentificarea a reușit |
-| `oauth.done_refused` | avertisment | Un răspuns de pe pagina de consimțământ a fost refuzat. Motivul `origin` sau `no_origin` înseamnă că proxy-ul a eliminat `Origin` sau `Sec-Fetch-Site`, sau că `CONNECT_PUBLIC_URL` nu este adresa folosită de browsere |
-
-Pentru a deosebi noul de cunoscut, Connect păstrează hash-uri ale ID-urilor de instalare și ale ID-urilor de cont în `sightings.txt`, niciodată ID-urile în sine.
+- **Adresă și acces:** `CONNECT_PUBLIC_URL` *(obligatoriu)*, `CONNECT_ALLOWED_INSTALLS` *(obligatoriu)*, `CONNECT_DENY_INSTALLS`, `CONNECT_GITHUB_ALLOWED_OWNERS`, `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`, `CONNECT_HOST` (`0.0.0.0`), `CONNECT_PORT` (`8790`), `CONNECT_TRUST_PROXY` (`0`–`8`).
+- **Linii pentru furnizori:** `CONNECT_GITHUB_{APP_ID, APP_SLUG, CLIENT_ID, CLIENT_SECRET*, APP_PRIVATE_KEY}`, `CONNECT_GOOGLE_{CLIENT_ID, CLIENT_SECRET*}`, `CONNECT_LINEAR_CLIENT_ID`, `CONNECT_SLACK_{APP_ID, CLIENT_ID, CLIENT_SECRET*, SIGNING_SECRET*}`, `CONNECT_KLIPY_{APP_KEY*, MODE=proxy|key}`, `CONNECT_<LANE>_{SECRET_GENERATION, MIN_SEAL_GENERATION, ACCEPTS_NEW}`. *(`*` = secret dual.)*
+- **Sigilii și stare:** `CONNECT_SEAL_BACKEND` (`local`\|`gcp-kms`), `CONNECT_SEAL_KEYS`, `CONNECT_KMS_KEY`, `CONNECT_STATE` (`memory`\|`redis`), `CONNECT_REDIS_URL`, `CONNECT_REDIS_CA_FILE`, `CONNECT_BINDINGS` (`file`\|`firestore`), `CONNECT_DATA_DIR` (`/data`), `CONNECT_FIRESTORE_{PROJECT, DATABASE}`.
+- **Configurare, jurnale și limite:** `CONNECT_SIGNED_CONFIG[_FILE]`, `CONNECT_CONFIG_PUBLIC_KEYS`, `CONNECT_CONFIG_EPOCH` (`1`), `CONNECT_LOG_HMAC_KEY`, `CONNECT_SENTRY_{DSN, ENVIRONMENT}`, `CONNECT_LOG_PUSH_{URL, AUTHORIZATION, FORMAT=json|ndjson}`, `CONNECT_{VERSION, IMAGE_DIGEST}` și limitele `CONNECT_RATE_*` (implicit pe instalare `600/m`, pe IP `300/m`, global `500/s`, hook Slack `600/m` pe IP / `100/s` global / `600/m` pe echipă, Klipy `120/m` pe instalare / `240/m` pe IP, autentificări `60/10m` pe IP, token-uri GitHub `30/h` pe cont-instalare / `120/h` pe cont / `600/h` pe IP / `500/h` la schimb / `1500/h` plafon, emiteri de bot `120/h` pe instalare / `240/h` pe cont / `3000/h` plafon, retragere `10/h` pe IP).
+- **Endpoint-uri de stare:** `/healthz`, `/readyz`, `/v1/version`.
+- **Evenimente din jurnalul de securitate:** `security.refusals`, `security.install_first_seen`, `security.account_new_install`, `security.sightings_unrecorded`, `oauth.done_refused`.
 
 ## Vezi și
 
-- [Rulează un server Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/)
-- [Creează GitHub App](/ro-RO/manual/ghiduri-practice/github-app/)
-- [CLI-ul `cc_server`](/ro-RO/manual/referinta/cc-server-cli/)
+- [Găzduiește Control Center Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/)
+- [GitHub, GitLab și Bitbucket](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/)
+- [Referința pentru CLI-ul `cc_server` și pentru backup-uri](/ro-RO/manual/referinta/cc-server-cli/)

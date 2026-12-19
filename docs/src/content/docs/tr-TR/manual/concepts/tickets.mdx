@@ -1,59 +1,50 @@
 ---
-title: Biletler ve devretme
-description: Bir biletin işi göndermeden nasıl izlediği, devretmenin nasıl korunduğu ve satıcı aynasının neye sahip olup neye sahip olmadığı.
+title: Biletler, pipeline'lar ve orkestrasyon
+description: Bir iş, tek biletlerden ve korumalı ajan devrinden tekrarlanabilir DAG pipeline'larına ve onaylanmış tüm ekip orkestrasyonlarına kadar nasıl ilerler.
 slug: tr-TR/kilavuz/kavramlar/biletler
-sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
+sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
 ---
 
-Bilet, Control Center’ın izlediği iş birimidir: bir başlık, bir gövde, bir durum, bir sahip ve bir ağaçtaki konum. Ajanların üzerinde yürüttüğü şey bu değildir; ajan işi konuşmalarda yaşar ve bir çalıştırmanın yapılandırılmış çıktısı çalıştırma günlüğünde bulunur.
+Control Center, işin adımlarının ne kadar net olduğuna bağlı olarak işi düzenlemenin üç yolunu sunar:
 
-## Atama sahipliği kaydeder; hiçbir şey göndermez
+| Şunu yapmak istediğinizde…                          | Şunu kullanın                                                |
+| --- | --- |
+| Tek bir görevi takip etmek veya tek bir ajana vermek | **Biletler** (ve bir alandaki mesajlar) |
+| Zaten bildiğiniz bir süreci her seferinde aynı şekilde çalıştırmak | **Pipelines** |
+| Büyük bir hedefi belirtip planı bir ekibin önermesine izin vermek | **Orkestrasyon** |
 
-Bir bileti bir ajana atamak, kimin sahip olduğunu yazar ve bir **Bilet atandı** [alan olayı](/tr-TR/kilavuz/referans/alan-olaylari/#biletler) yayımlar. Hiçbir çalıştırmayı başlatmaz. Belirli bir ajanın bir bilet üzerinde çalışmasını istiyorsanız onu bir konuşmada istersiniz; ya da bir pipeline adımı onu görevlendirir veya başka bir ajan ona devreder.
+## Biletler ve devretme
 
-Bir atamaya tepki veren iki şey vardır. Bir **ekip**’e atanan bilet, ekibin liderini kadrosuyla uyandırır; böylece lider işi bir üyeye devredebilir. Ayrıca **Bilet atandı** tetikleyicisine sahip her pipeline başlar.
+Bir **bilet** iş kaydeder (başlık, durum, sahip, öncelik, bağlantılar, hiyerarşi), yürütmeyi kaydetmez. Bir bileti bir ajana atamak, bir çalıştırma başlatmadan sahipliği kaydeder. (Bir **ekibe** atamak lideri uyandırır ve bir **Bilet atandı** pipeline tetikleyicisi otomatik olarak başlatabilir.)
 
-## Ayna ve üst katman
+- **Ayna + katman:** Linear gibi eşitlenen izleyiciler için satıcı *aynayı* (başlık, açıklama, öncelik, durum, etiketler, URL) sahiplenir; Control Center *katmanı* (atama, devretme, alan bağlantısı, üst öğe, proje, bağlı PR'lar) sahiplenir. Silme yalnızca yereldir, bu yüzden eşitlenen biletler bir sonraki eşitlemede geri gelebilir.
+- **Yaşam döngüsü korumaları:** ajanlar `backlog → open → inProgress → inReview → done` akışını izlemek zorundadır (ayrıca `blocked`, `failed`, `cancelled`). İnsanlar, bitmiş biletleri yeniden açmak dahil, herhangi bir durumu serbestçe seçebilir.
+- **Korumalı devretme:** `delegate_task`, `delegate_ticket` ve `ask_agent` sunucu tarafı denetimleri çalıştırır: en fazla **3** zincir derinliği, döngü yok, devreden otonomisi ≤ devredenin otonomisi ve paylaşılan bütçe zarfı. Bir alt bilet sonuçlandığında devreden ajan uyanır.
 
-Bir bilet tamamen yerel olabilir ya da Linear gibi harici bir takip sistemi tarafından desteklenebilir; ikisini de tek bir satırda taşır.
+## Pipeline'lar (tekrarlanabilir iş akışları)
 
-**Yansı** (başlık, açıklama, öncelik, etiketler, durum ve takip sisteminin kendi anahtarı ve URL’si), bilet uzaktayken takip sistemine aittir ve bir yenileme onu yeniden yazar. **Katman** (atama, devretme, alan bağlantısı, üst öğe, proje, bağlı PR’lar) yalnızca Control Center’a aittir: takip sistemi onun hakkında hiçbir şey bilmez ve bir yenileme ona hiç dokunmaz. Bu ayrım, eşitlemeyi baştan güvenli kılan şeydir.
+Bir **pipeline**, kaydedilmiş bir adım grafiğidir; bir **çalıştırma** ise paylaşılan durum, maliyetler ve sunucu yeniden başlatmaları boyunca devam edebilen tek bir yürütmedir.
 
-Silme işleminde Control Center’ın bileti birincildir: bir bileti silmek **yalnızca yereldir**, bu yüzden sildiğiniz satıcı destekli bir bilet bir sonraki eşitlemede yeniden görünebilir.
+- **Adım türü ve gövde:** *tür* zamanlamayı kontrol eder (hepsi başarılı olduktan sonra, hepsi bittikten sonra veya bir yönlendirici dalda); *gövde* işin kendisidir (ajan istemi, bash betiği, PR yorumu, onay kapısı, hedef).
+- **Odalar ve durum:** bir **Konuşmayı aç** adımı, alt akış ajan adımları için paylaşılan bir çalışma kopyası oluşturur (her adım kendi adlandırılmış konuşmasını alır). Adımlar, birbirini doğrudan çağırmak yerine, `{{key}}` yer tutucuları ve azaltıcılar aracılığıyla paylaşılan bir durum torbası üzerinden veri aktarır.
+- **Tetikleyiciler:** elle, zamanlama, webhook veya 24 alan olayı. Elle olmayan tetikleyiciler bir kişi olmadan çalışır (bu yüzden bunları etkinleştirmek genellikle bir çalışma alanı yöneticisi gerektirir). Yerleşik 14 pipeline'dan sekizi devre dışı gelir — **pipeline anahtarı, tetikleyici değil, onları açar**.
+- **Yerleşikler:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` ve `skill_analysis` her zaman açıktır; `workspace_backup` varsayılan olarak açıktır; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` ve `pr_digest` kapalı gelir.
+- **Başarısızlık destekleri:** 24 saatten uzun süre askıya alınan adımlar (orkestrasyon onayları ve hedefler hariç) ve yeniden başlatmayla kesilen, idempotent olmayan adımlar, körü körüne yeniden çalıştırmak yerine başarısız olur. Yeniden denemeler, `continueOnFail` uygulanmadan önce doğrusal veya üstel geri çekilme kullanır.
 
-## Yaşam döngüsü grafiği sizi değil, ajanları bağlar
+## Orkestrasyon (bir kez planla, deterministik çalıştır)
 
-Durumlar `backlog → open → inProgress → inReview → done` şeklinde ilerler;
-`blocked` bir yan döngü, `failed` / `cancelled` ise diğer terminal durumlardır.
+Bir orkestratöre (genellikle `ceo`) büyük bir hedef verdiğinizde, yapılandırılmış bir öneri döndürür: yeniden ifade edilmiş **hedef**, **roller** (mevcut veya yeni işe alımlar), **alt bilet DAG'i**, isteğe bağlı **araştırma/tartışma**, **sentez** ve bir **bütçe**; bunlar bir üst bilete ve paylaşılan alana bağlanır.
 
-Geçiş grafiği yalnızca ajanlar ve otomasyon için uygulanır; böylece kafası karışmış bir ajan bir bileti sonlanmış bir durumdan geriye doğru götüremez. Bir kişi, bileti seçicinin listelediği herhangi bir duruma taşıyabilir; bitmiş bir bileti yeniden açmak da buna dahildir. Grafik, işin nasıl ilerlemesine izin verileceği hakkında bir kural değil, otomasyon için bir korkuluktur. Bkz. [Bilet yaşam döngüsü](/tr-TR/kilavuz/referans/bilet-yasam-dongusu/).
+- **Ajanlar planlar, insanlar onaylar:** ajanların bir planı onaylamasını sağlayan bir araç yoktur. Plan Studio'da onaylandıktan sonra deterministik bir işlev bunu gerçek bir pipeline'a dönüştürür (sıfır LLM çağrısı), yeni rolleri bir **ekip** içine işe alır, üst bileti bir **proje** altında toplar ve çalıştırmayı sizin adınıza başlatır.
+- **Bütçe tavanı:** her yeni adımdan önce sunucu harcamayı bütçeyle karşılaştırır. Tavanda çalıştırma bekletilir (uçuştaki adımlar biter) ta ki talep eden kişi **Sınırı artır** düğmesine tıklayana kadar.
 
-## Korumalı devretme
+## İlgili kılavuzlar
 
-Devretme, bir ajanın başka bir ajan için iş oluşturduğu yerdir ve ayrıcalığın sızabileceği yer burasıdır; bu yüzden korumalar istem talimatlarında değil, sunucuda çalışır. Her devir (`delegate_task`, `delegate_ticket`, `ask_agent`) bir şey oluşturulmadan önce aynı denetimlerden geçer:
+- [Biletler ve projeler](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/)
+- [Pipeline'lar ve tetikleyiciler](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
+- [Plan modu ve Plan Studio](/tr-TR/kilavuz/nasil-yapilir/plan-studio/)
 
-- **Derinlik**: 3 ajandan daha derin bir zincir reddedilir
-- **Döngü**: zincirde zaten bulunan bir ajana veya devredeni bekleyen bir ajana geri devir reddedilir
-- **Özerklik tavanı**: devredilen ajanın alandaki özerkliği, devredenin özerkliğini aşmamalıdır
-- **Bütçe zarfı**: devretme, devredenin kalan sert durdurma bütçesini harcar ve ondan fazlasını yaratamaz
+## İlgili kavramlar
 
-Bir ret, gerekçesiyle birlikte devreden ajana ulaşır. Devredilen bir bilet tamamlandığında, başarısız olduğunda veya iptal edildiğinde, onu devreden ajan, devrettiği konuşmada uyandırılır.
-
-## Hiyerarşi, bağlantılar ve projeler
-
-Bir biletin bir üst öğesi ve alt işleri olabilir; ayrıca başka bir bileti engelleyebilir, ona bağlı olabilir veya onun kopyası olabilir. Bir üst öğeyi silmek, alt işlerini üst düzey biletler olarak bırakır.
-
-Bir **proje**, ortak bir hedefe yönelik çalışma alanı kapsamlı bir bilet
-gruplamasıdır. Projeler yalnızca Control Center’a özgüdür ve hiçbir zaman harici
-bir sağlayıcıya eşitlenmez.
-
-## Ayrıca bakınız
-
-- [Pipeline’lar ve otomasyon](/tr-TR/kilavuz/kavramlar/pipelinelar/): bilet olayları bir pipeline’ı tetikleyebilir
-- [Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/): alt biletlerden oluşan bir DAG nereden gelir
-- [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/): bir biletin kime atandığı
-- [Alan olayları](/tr-TR/kilavuz/referans/alan-olaylari/#biletler): bilet yaşam döngüsü olayları
-- [Bilet yaşam döngüsü](/tr-TR/kilavuz/referans/bilet-yasam-dongusu/): durumlar, alanlar, geçişler, ilişkiler
-- [Bilet oluşturma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/)
-- [İşi ajanlara devretme](/tr-TR/kilavuz/nasil-yapilir/biletleri-devretme/)
-- [İşleri projelerle düzenleme](/tr-TR/kilavuz/nasil-yapilir/projeler/)
+- [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/)
+- [Pipeline adımları ve alan olayları başvurusu](/tr-TR/kilavuz/referans/pipeline-adimlari/)

@@ -1,70 +1,52 @@
 ---
 title: Starta din första agent
-description: Skapa en agent, ge den en yta och en uppgift och se körningen strömma tillbaka.
+description: Skapa en agent, skicka den en uppgift i en yta och granska den färdiga körningen.
 slug: sv-SE/handbok/guider/forsta-agent
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## Det här bygger du
+import { Steps } from '@astrojs/starlight/components';
 
-När du är klar med den här guiden har du:
+**Vad du bygger:** en egen konfigurerad agent, en yta för att prata med den och en färdig körning som arbetar på en isolerad kopia av ditt repositorium.
 
-- En agent som du själv har skapat och konfigurerat
-- En yta där du och agenten pratar
-- En avslutad körning, med agentens arbete i en isolerad worktree och en rad i agentens körningslogg
+**Förkunskaper:** [Din första arbetsyta](/sv-SE/handbok/guider/forsta-arbetsyta/) slutförd, med ett repositorium registrerat och minst en modellleverantör ansluten.
 
-Förkunskaper: [Din första arbetsyta](/sv-SE/handbok/guider/forsta-arbetsyta/) slutförd, så att arbetsytan har ett repo registrerat och minst en modellleverantör ansluten.
+<Steps>
 
-## Steg 1: Skapa en agent
+1. **Skapa en agent**
 
-1. Gå till **Inställningar → Arbetsyta → Agenter**
-2. Klicka på **Ny**. En agent som heter "Namnlös agent" skapas och väljs i listan; du konfigurerar den på plats.
-3. Fyll i följande på fliken **Inställningar**:
-   - **Namn**: något kort och lätt att komma ihåg, som `alice`. Det är det du skriver efter `@`.
-   - **Titel**: vad den gör, t.ex. "Backend-utvecklare"
-- **Adapter**: `Control Center (built-in)`
-   - **Modell**: välj ur listan som den anslutna leverantören erbjuder
-4. Tryck på **Spara ändringar**
+   Öppna **Inställningar → Arbetsyta → Agenter** och klicka på **Nya**. Fyll i följande på fliken **Inställningar**:
+   - **Namn:** en kort identifierare som används efter `@`, till exempel `alice`
+   - **Titel:** t.ex. `Backend engineer`
+   - **Adapter:** `Control Center (built-in)`
+   - **Modell:** valfri modell från din anslutna leverantör
 
-**Kontrollpunkt.** Raden i personallistan visar agentens namn och en ihålig statusring.
+   Klicka på **Spara ändringar**. Agenten visas i personallistan med en tom statusring.
 
-## Steg 2: Starta en yta
+2. **Skapa en yta**
 
-1. Leta upp avsnittet **Ytor** i sidomenyn och klicka på **+**-knappen
-2. Ge ytan ett namn
-3. Välj agenten du just skapade under **Lägg till agenter**
-4. Under **Arkiv att ta med**, låt repot du registrerade stå valt
-5. Klicka på **Skapa**
+   Klicka på **+** bredvid **Ytor** i sidofältet, ge ytan ett namn, välj din nya agent under **Lägg till agenter**, lämna ditt repositorium ikryssat under **Arkiv att ta med** och klicka på **Skapa**.
 
-Ytan öppnas. Control Center förbereder en kopia av repot för den här ytan, på en egen gren. Din utcheckning ändras aldrig.
+   Control Center förbereder en separat kopia av repositoriet på en egen gren. Din lokala utcheckning redigeras aldrig.
 
-## Steg 3: Skicka en uppgift
+3. **Skicka en uppgift**
 
-Skriv en konkret, liten uppgift mot repot du registrerade. Något med ett kontrollerbart utfall fungerar bäst: lägg till ett test, rätta en lint, byt namn på en symbol.
+   Skriv en liten, verifierbar uppgift (som att lägga till ett test, åtgärda ett lintproblem eller byta namn på en symbol) och tryck på Enter. Om det bara finns en agent i ytan behöver du inte `@`-omnämna den.
 
-Tryck på Enter. Med en enda agent i ytan väcker ett vanligt meddelande den; du behöver inte `@`-nämna den.
+   Skickaknappen blir en stoppknapp medan agenten strömmar sina tankar, verktygsanrop och ändringar.
 
-**Kontrollpunkt.** Skicka-knappen i composern blir en stoppknapp, och agentens svar börjar komma in.
+4. **Kontrollera körningsloggen**
 
-## Steg 4: Se den arbeta
+   Om agenten ställer en fråga svarar du direkt i chatten. När den är klar öppnar du **Inställningar → Arbetsyta → Agenter**, väljer din agent och öppnar **Loggar**.
 
-Samtalet visar körningen allteftersom den sker: agentens resonemang, varje verktygsanrop (filläsningar och -skrivningar, sökningar, skalkommandon) med dess resultat, och dess sammanfattning.
+   Du ser en körningsrad med status, varaktighet, tidsstämplar och adapter, och personallistans ring blir helt ifylld.
 
-Om agenten frågar dig något svarar du i samtalet och den fortsätter.
+</Steps>
 
-## Steg 5: Kontrollera resultatet
-
-1. Öppna **Inställningar → Arbetsyta → Agenter** och välj din agent
-2. Öppna fliken **Loggar**
-
-**Kontrollpunkt.** En körningsrad som visar dess status, varaktighet, start- och sluttider och adaptern den kördes på. Ringen i personallistan är nu helt ifylld.
-
-När du vill ha det här arbetet som en pull request ber du agenten i samma samtal att öppna en. Den frågar efter ditt godkännande innan den pushar och igen innan den öppnar pull requesten.
+Vill du göra resultatet till en pull request? Be agenten om det i samma chatt. Den frågar efter ditt godkännande innan den pushar eller öppnar PR:en.
 
 ## Sammanfattning
 
-Du skapade en agent, konfigurerade dess adapter och modell, gav den en yta och en uppgift och såg en riktig körning slutföras i en isolerad worktree utan att röra din källkodsutcheckning.
+Du skapade en agent, gav den en yta och en riktig uppgift och bekräftade att den kördes säkert i sin egen kopia av ditt repositorium.
 
-**Nästa:** [Granska din första pull request](/sv-SE/handbok/guider/forsta-pr/) för att lära dig granskningsflödet.
-
-Mer om agenter: [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/). Mer om dispatch: [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/).
+**Nästa:** [Granska din första pull request](/sv-SE/handbok/guider/forsta-pr/) för att titta på diffar, kommentera och slå ihop. Mer bakgrund finns i [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/).

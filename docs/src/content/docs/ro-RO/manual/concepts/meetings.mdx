@@ -1,80 +1,40 @@
 ---
-title: Întâlniri și transcriere
-description: Cum înregistrează Control Center un apel, cum îl transcrie și îl diarizează pe server și unde se află singurul pas care părăsește gazda.
+title: Întâlniri și calendar
+description: Cum funcționează captura locală a întâlnirilor, transcrierea și etichetele vorbitorilor, unde părăsesc datele mașina și cum rămâne Google Calendar sincronizat.
 slug: ro-RO/manual/concepte/intalniri
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center poate înregistra un apel și îți poate returna o sinteză curată — un rezumat, elemente de acțiune și decizii — cu recunoașterea vorbirii și separarea vorbitorilor rulând pe propriul tău hardware, în același spațiu de lucru în care trăiesc agenții tăi.
+O **întâlnire** este un apel înregistrat și transcris, cu note, elemente de acțiune și decizii. Un **eveniment din calendar** este o programare sincronizată din Google Calendar. Le poți lega între ele, deși rămân înregistrări separate în același spațiu de lucru.
 
-## Ce este o întâlnire
+## Ce rulează local și ce rulează în cloud
 
-O **întâlnire** este o sesiune înregistrată și transcrisă. Nu este _același lucru_ ca un [eveniment de calendar](/ro-RO/manual/concepte/calendar/): un eveniment este un angajament programat, sincronizat din Google, în timp ce o întâlnire este ceva ce ai înregistrat efectiv. Cele două pot fi legate, pentru că poți porni o înregistrare dintr-un eveniment sau o poți lega ulterior, dar rămân înregistrări distincte.
+Captura audio, anularea ecoului (desktop), conversia vorbirii în text, separarea vorbitorilor (**diarizarea**) și potrivirea amprentelor vocale rulează toate **pe propriile mașini** — nimic nu părăsește gazda serverului.
 
-Fiecare întâlnire aparține unui singur spațiu de lucru și nu apare niciodată în altul.
-
-## Unde se desfășoară munca
-
-Clientul captează audio și îl transmite către **mașina care rulează `cc_server`**. Acea gazdă stochează audio, îl transcrie și separă vorbitorii. Pe un desktop autonom, acea gazdă este aceeași mașină. Conectat la un server de la distanță, nu mai este, așa că „nimic nu părăsește laptopul meu” este adevărat doar când serverul este laptopul tău.
-
-:::caution[Rezumatul părăsește gazda]
-Transcrierea și notele tale sunt trimise către orice furnizor de modele către
-care este configurat agentul de rezumare. Pentru orice furnizor cloud, asta
-înseamnă că transcrierea completă ajunge la API-ul acelui furnizor. Dacă o
-transcriere nu trebuie să părăsească gazda, îndreaptă agentul de rezumare către
-un endpoint local (Ollama, LM Studio sau alt server local).
+:::caution[Singurul pas care părăsește gazda]
+Scrierea rezumatului rulează ca o tură normală a agentului (pipeline-ul `meeting_summary`), trimițând transcriptul și notele tale brute către furnizorul de model configurat pentru acel agent. Folosește un furnizor local (Ollama, LM Studio, vLLM) dacă transcriptele trebuie să rămână offline.
 :::
 
-Tot ce se întâmplă înainte de rezumat (captare, transcriere, anularea ecoului, diarizare, potrivirea amprentelor vocale) rulează pe propriile tale mașini: anularea ecoului în aplicația desktop, restul pe gazda serverului. Nu se apelează niciun serviciu extern.
+- **Captură pe două canale:** microfonul tău (`You`) și sunetul sistemului (`Others`) se înregistrează separat prin API-uri native ale sistemului de operare, fără driver (Core Audio taps pe macOS, WASAPI loopback pe Windows, PipeWire/PulseAudio pe Linux). În browser, partajează un tab sau un ecran cu sunet activat.
+- **Modele vocale:** se descarcă la prima pornire și se încarcă la pornirea serverului (repornește după ce schimbi în **Setări → Server → Modele vocale și de întâlniri**): Parakeet TDT 0.6B v3 (implicit, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) sau Whisper base.en (~198 MB).
+- **Profiluri vocale:** redenumirea unui vorbitor poate salva amprenta lui vocală pentru recunoaștere automată în întâlnirile viitoare ale spațiului de lucru.
+- **Stocare:** audio brut rămâne în `<dataDir>/meetings/<meetingId>/` fără ștergere automată. Agenții nu au niciun instrument pentru a citi direct întâlnirile; deciziile ajung la ei doar dacă sunt adăugate în memorie.
 
-## Modelul de vorbire
+## Cum se sincronizează Google Calendar
 
-Transcrierea are nevoie de un model de vorbire pe gazda serverului. Serverul descarcă modelul selectat la prima pornire, Parakeet TDT 0.6B v3 (multilingv, circa 600 MB) implicit, dar îl preia doar la pornire, așa că **înregistrarea și dictarea încep să funcționeze după următoarea repornire a serverului**. Alege alt model în **Setări → Server → Modele vocale și de întâlniri**; schimbarea lui cere și o repornire.
+Conturile de calendar aparțin unui singur spațiu de lucru și unui singur membru (mai multe conturi Google se unesc în aceleași vizualizări). Credențialele nu părăsesc niciodată serverul.
 
-| Model                                 | Dimensiune |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (multilingual)   | ~600 MB |
-| Parakeet TDT 0.6B v2 (English)        | ~480 MB |
-| Whisper large-v3-turbo (multilingual) | ~626 MB |
-| Whisper base.en                       | ~198 MB |
+- **Calea de autentificare:** clientul Google propriu al serverului redirecționează direct înapoi către server; **Control Center Connect** returnează un cod de 8 caractere, astfel încât serverele fără interfață din spatele firewall-urilor nu au nevoie de un URL public.
+- **Domenii și scrieri:** solicită `calendar.events`, `calendar.calendarlist.readonly` și `openid email`. Poți muta sau redimensiona doar evenimentele pe care le deții sau pe care le organizezi; Google trimite e-mailuri standard către invitați.
+- **Sincronizare incrementală:** interoghează la fiecare **2 minute** (și la cerere), păstrând o fereastră glisantă de ±90 de zile (lunile mai vechi sau viitoare se încarcă la cerere).
+- **Alerte și legare:** afișează **Întâlnirea începe curând** o singură dată pentru fiecare eveniment, în intervalul tău de anunțare (5–30 min, chiar și cu clienții închiși). Pornirea unei înregistrări dintr-un eveniment preia titlul și leagă ambele înregistrări (doar pe desktop). Agenții nu au instrumente de calendar.
 
-## Cum funcționează captarea
+## Ghiduri conexe
 
-O întâlnire înregistrează **două canale audio simultan**: microfonul tău și ieșirea audio a întâlnirii, captată fără driver (Core Audio taps pe macOS, WASAPI loopback pe Windows, un monitor PipeWire sau PulseAudio pe Linux). Pentru că sunt canale separate, transcrierea știe de la început ce cuvinte sunt ale tale (**Tu**) și care sunt ale tuturor celorlalți (**Alții**).
+- [Întâlniri și calendar](/ro-RO/manual/ghiduri-practice/inregistreaza-intalnire/)
+- [Cutie de intrare, notificări și flux de noutăți](/ro-RO/manual/ghiduri-practice/triaza-inbox/)
 
-Propria ta voce se scurge și din difuzoare înapoi în microfon. Aplicația desktop anulează acest ecou înainte să trimită audio-ul și refuză să pornească o înregistrare dacă anulatorul de ecou nu se poate încărca; serverul elimină apoi liniile de transcriere care repetă celălalt canal.
+## Concepte conexe
 
-Aplicația web înregistrează și ea: preia microfonul tău și audio-ul unei file sau al unui ecran partajat. Partajarea **trebuie** să includă audio, lucru pe care Safari, Firefox și partajarea pe ecran complet din macOS nu îl pot oferi.
-
-## Transcriere și diarizare
-
-Cât timp înregistrezi, audio-ul este transcris în ferestre scurte, așa că transcrierea live rămâne în urma vorbirii cu o secundă sau două. O fereastră care nu urcă niciodată peste un prag de liniște este omisă, așa că un vorbitor constant foarte încet nu produce nicio transcriere.
-
-După ce oprești, **diarizarea** împarte canalul celorlalți în vorbitori individuali (`Person 1`, `Person 2`, …) pe care îi poți redenumi. Numărul de vorbitori este dedus, nu stabilit de tine, așa că un vorbitor tăcut sau care se suprapune poate fi unit cu un vecin.
-
-## Profiluri vocale
-
-Când denumești un vorbitor diarizat, ți se cere dacă să salvezi amprenta lui vocală ca **profil vocal**, ca Control Center să îl recunoască după nume în întâlnirile viitoare. Profilele vocale aparțin spațiului de lucru; gestionează-le la **Setări → Spațiu de lucru → Întâlniri**. Ștergerea unui profil lasă neatinse numele deja aplicate întâlnirilor trecute.
-
-## Pipeline-ul de rezumare
-
-Când se oprește o înregistrare, rulează [pipeline](/ro-RO/manual/concepte/pipeline-uri/) încorporat **`meeting_summary`**. Întâlnirea trece de la **Se înregistrează** la **Se procesează** și apoi la **Gata** (sau **Eșuat**).
-
-Agentul de rezumat primește titlul, notițele tale brute și transcrierea. **Șablonul de notă pentru întâlnire** al spațiului de lucru, ales când înregistrezi și gestionat la **Setări → Spațiu de lucru → Întâlniri**, modelează ce scrie. Returnează notițe îmbunătățite, un rezumat, elemente de acțiune (fiecare cu un responsabil opțional) și decizii, care ajung în filele lor. Dacă agentul nu returnează nimic utilizabil, transcrierea se păstrează, așa că nu pierzi niciodată înregistrarea.
-
-Agenții nu au niciun instrument pentru a citi întâlnirile sau transcrierile. Deciziile ajung la ei indirect, ca fapte de memorie.
-
-## Detectare automată
-
-Pe desktop, pagina **Întâlniri** poate observa o întâlnire din calendarul tău sau dintr-o aplicație de conferințe pornită și să îți ofere să o înregistreze. Vezi [Lasă aplicația să ofere înregistrarea](/ro-RO/manual/ghiduri-practice/inregistreaza-intalnire/#lasă-aplicația-să-ți-propună-înregistrarea).
-
-## Unde rămâne audio-ul
-
-Audio-ul înregistrat rămâne pe gazda serverului, în `<dataDir>/meetings/<meetingId>/`, de unde îl redă bara de redare a întâlnirii. Nu există o limită de retenție; eliberarea acelui disc este o sarcină manuală pe gazdă.
-
-## Vezi și
-
-- [Înregistrează și rezumă o întâlnire](/ro-RO/manual/ghiduri-practice/inregistreaza-intalnire/)
-- [Calendar și programare](/ro-RO/manual/concepte/calendar/): înregistrează o întâlnire direct dintr-un eveniment de calendar
-- [Pipeline-uri și automatizare](/ro-RO/manual/concepte/pipeline-uri/): motorul din spatele `meeting_summary`
-- [Tichete și delegare](/ro-RO/manual/concepte/tichete/): transformă elementele de acțiune ale unei întâlniri în tichete
+- [Spații de lucru și multiplayer](/ro-RO/manual/concepte/spatii-de-lucru/)
+- [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/)

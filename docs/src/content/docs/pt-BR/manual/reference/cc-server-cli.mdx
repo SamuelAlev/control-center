@@ -1,279 +1,78 @@
 ---
-title: CLI do cc_server
-description: Todas as flags, variáveis de ambiente, subcomandos e caminhos do diretório de dados do servidor headless.
+title: CLI do cc_server e backups
+description: Flags da CLI, variáveis de ambiente, subcomandos, códigos de saída, layout do diretório de dados, formato do snapshot de backup, validação e rotas de transferência.
 slug: pt-BR/manual/referencia/cc-server-cli
-sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
+sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
 ---
 
-Toda flag de processo aceita uma flag de CLI ou uma variável de ambiente; a flag tem precedência, depois o ambiente, depois o arquivo `.env`, depois o padrão. As credenciais de provedores são a exceção — veja [Apps de provedor e Connect](#apps-de-provedor-e-connect).
+As flags da CLI têm precedência sobre as variáveis de ambiente, que têm precedência sobre o `.env`, que tem precedência sobre os padrões. **Flags desconhecidas são ignoradas silenciosamente** (exceto valores inválidos de `--code-mode-*`, que encerram com `78`).
 
-:::caution[Flags desconhecidas são ignoradas silenciosamente]
-O parser de argumentos é artesanal e pula tudo o que não reconhece, então um erro de digitação (`--tls-key-file`, `--bindany`) não gera erro — o servidor apenas inicia com o padrão. Verifique as linhas do log de inicialização quando uma flag parecer não ter efeito. Uma [flag do modo de código](#modo-de-código) com um valor que ela não aceita é diferente: o servidor se recusa a iniciar.
-:::
+## Flags da CLI
 
-## Opções principais
-
-| Flag                     | Env                          | Padrão                                | Significado                                                                                                                 |
-| --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `--data-dir`    | `CC_SERVER_DATA_DIR`   | o diretório de dados de aplicativo por usuário do SO (veja abaixo) | Bancos de dados, segredos, modelos e mídia em cache                                                       |
+| Flag | Variável de ambiente | Padrão | Significado |
+| --- | --- | --- | --- |
+| `--data-dir` | `CC_SERVER_DATA_DIR` | Diretório de dados de aplicativo do SO | Bancos de dados, segredos, modelos e mídia |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                                       | Porta TCP (`0` = efêmera)                                                                                      |
-| `--bind`        | `CC_SERVER_BIND`       | `loopback`                                                   | `loopback`, ou `any`/`all`/`0.0.0.0` para todas as interfaces (precisa de TLS ou `--insecure`)                  |
-| `--repo-roots`  | `CC_SERVER_REPO_ROOTS` | o diretório home do usuário do servidor                      | Diretórios base separados por vírgula que um cliente pode navegar ao registrar um repo. Navegar acima de uma raiz é recusado |
-| `--log-level`   | `CC_SERVER_LOG_LEVEL`  | `warning`                                                    | `debug`, `info`, `warning` ou `error`. As linhas de inicialização e de pronto sempre são impressas             |
-| `--server-name` | `CC_SERVER_NAME`       | o hostname da máquina                                        | Nome exibido em seletores, na descoberta e nas superfícies de emparelhamento                                   |
+| `--bind` | `CC_SERVER_BIND` | `loopback` | `loopback` ou `any`/`all`/`0.0.0.0` (exige TLS ou `--insecure`) |
+| `--repo-roots` | `CC_SERVER_REPO_ROOTS` | diretório home do servidor | Raízes de repositório navegáveis, separadas por vírgula |
+| `--log-level` | `CC_SERVER_LOG_LEVEL` | `warning` | `debug`, `info`, `warning` ou `error` |
+| `--server-name` | `CC_SERVER_NAME` | hostname | Nome exibido em seletores e na descoberta |
+| `--tls-cert` / `--tls-key` | `CC_SERVER_TLS_CERT` / `_KEY` | não definido | Cadeia de certificados PEM e chave para `wss://` no próprio processo |
+| `--insecure` | `CC_SERVER_INSECURE` | desativado | Permite texto simples fora do loopback (somente atrás de um proxy TLS) |
+| `--public-url` | `CC_SERVER_PUBLIC_URL` | derivada | URL RPC anunciada (definir atrás de proxy, NAT ou túnel) |
+| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev` | Origens de navegador permitidas para `/rpc`, separadas por vírgula |
+| `--web-client-url` | `CC_SERVER_WEB_CLIENT_URL` | não definido | Origem do cliente web hospedado para redirecionamentos de SSO |
+| `--signaling-url` | `CC_SERVER_SIGNALING_URL` | `wss://signaling.usectrl.dev` | Broker de relay para celulares pareados |
+| `--mdns` | `CC_SERVER_MDNS` | `auto` | Descoberta na LAN (`auto`, `on`, `off`) |
+| `--tunnel` (`-binary`, `-sha256`, `-args`) | `CC_SERVER_TUNNEL*` | `off` | `off`, `cloudflared`, `ngrok`, `tailscale` |
+| `--sandbox` | `CC_SERVER_SANDBOX` | `on` | `on` (nativo ou somente proprietário) \| `off` (sem confinamento para todos) |
+| `--code-index` / `-defer` | `CC_SERVER_CODE_INDEX*` | `on` / `15` | Indexação em segundo plano e atraso na inicialização (0–300 s) |
+| `--tool-deferral` | `CC_SERVER_TOOL_DEFERRAL` | `on` | Adia os schemas das ferramentas integradas do harness que não são diretas |
+| `--credential-gate` | `CC_SERVER_CREDENTIAL_GATE` | `900` | Segundos de espera pela correção da credencial (0–3600) |
+| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2×cores)` | Scripts `repl` em execução ao mesmo tempo (1–64; valor inválido encerra com `78`) |
+| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | Heap máximo do script em MiB (16–1024) |
 
-## Acessibilidade e TLS
+## Variáveis de ambiente de provedores e runtime
 
-| Flag                     | Env                          | Padrão                                | Significado                                                                                                                 |
-| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--tls-cert`        | `CC_SERVER_TLS_CERT`        | não definido                  | Cadeia de certificados PEM. Serve `wss://` no próprio processo quando definida junto com a chave                                                             |
-| `--tls-key`         | `CC_SERVER_TLS_KEY`         | não definido                  | Chave privada PEM correspondente ao certificado                                                                                                              |
-| `--insecure`        | `CC_SERVER_INSECURE`        | desativado                    | Permite uma vinculação em texto simples fora do loopback. Somente atrás de um proxy que termina o TLS em uma rede confiável; ignorado quando o TLS está configurado |
-| `--public-url`      | `CC_SERVER_PUBLIC_URL`      | derivado da vinculação        | A URL de RPC que este servidor anuncia aos clientes emparelhados. **Defina-a explicitamente atrás de um proxy, NAT ou túnel** — o padrão é apenas um palpite sobre a vinculação local |
-| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev`     | Origens de navegador separadas por vírgula autorizadas a discar `/rpc` a partir de outra origem. Clientes de loopback e nativos são sempre permitidos        |
-| `--web-client-url`  | `CC_SERVER_WEB_CLIENT_URL`  | não definido                  | Origem do cliente web hospedado para o qual os callbacks de logon único retornam                                                                              |
-| `--signaling-url`   | `CC_SERVER_SIGNALING_URL`   | `wss://signaling.usectrl.dev` | O broker de relay no qual este servidor entra para que um telefone consiga alcançá-lo sem um caminho direto                                                  |
-| `--mdns`            | `CC_SERVER_MDNS`            | `auto`                        | Anúncio na LAN: `auto` (apenas quando vinculado além do loopback), `on`, `off`. A descoberta anuncia apenas a existência — conectar-se ainda exige emparelhamento   |
-| `--tunnel`          | `CC_SERVER_TUNNEL`          | `off`                         | Provedor de túnel gerenciado: `off`, `cloudflared`, `ngrok`, `tailscale`. A exposição pública é opcional                                                      |
-| `--tunnel-binary`   | `CC_SERVER_TUNNEL_BINARY`   | resolvido a partir do `PATH`  | Caminho explícito do binário do túnel                                                                                                                         |
-| `--tunnel-sha256`   | `CC_SERVER_TUNNEL_SHA256`   | não definido                  | SHA-256 esperado desse binário, verificado antes de cada criação de processo                                                                                  |
-| `--tunnel-args`     | `CC_SERVER_TUNNEL_ARGS`     | vazio                         | Argumentos extras, separados por vírgula, para a invocação do túnel                                                                                           |
+Segredos marcados como **Só no `.env`** encerram com `78` se forem exportados no ambiente do processo (no Docker, monte em `/app/bin/.env`):
 
-## Indexação e runtime
+- **Apps de provedor próprios (`.env` / Configurações):** `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` *(somente `.env`, em linha única com `\n`)*, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` *(somente `.env`)*, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` *(somente `.env`)*, `LINEAR_CLIENT_ID`, `LINEAR_API_KEY` *(somente `.env`)*, `KLIPY_APP_KEY`, `CC_CONNECT_URL` (`hosted`\|`off`\|URL), `CC_SERVER_CONNECT_HOST=on`. *(Qualquer `SLACK_*SECRET*` exportado no ambiente também encerra com `78`.)*
+- **Outras variáveis de ambiente:** `CC_SERVER_MANAGED_POLICY` (teto em JSON), `JIRA_BASE_URL`/`JIRA_EMAIL`/`JIRA_API_TOKEN`, `CLICKUP_API_TOKEN`, `DO_NOT_TRACK`, `CC_ANALYTICS_DEBUG=1`, `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, `CC_EXIT_WITH_PARENT=1`, `CC_NATIVE_LIB_DIR`, `CC_MEDIA_TOOLS_DIR`, `CC_CODEMODE_RUNNER`.
 
-| Flag                     | Env                          | Padrão                                | Significado                                                                                                                 |
-| ------------------------ | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `--sandbox`              | `CC_SERVER_SANDBOX`          | `on`                                  | `on` envolve as execuções de agentes no sandbox nativo do SO do host, e em um host sem ele inicia apenas as execuções do proprietário do servidor. `off` executa as execuções de todos os membros sem confinamento neste host. Veja abaixo |
-| `--code-index`           | `CC_SERVER_CODE_INDEX`       | `on`                                  | Interruptor de desligamento de campo para a indexação do grafo de código em segundo plano. `off` inicia limpo, sem recompilar |
-| `--code-index-defer`     | `CC_SERVER_CODE_INDEX_DEFER` | `15`                                  | Segundos de espera antes da primeira varredura de indexação depois do banner de pronto (limitado a 0–300)                    |
-| `--tool-deferral`        | `CC_SERVER_TOOL_DEFERRAL`    | `on`                                  | Se as execuções do harness enviam um pequeno conjunto direto de ferramentas mais um índice de nomes, carregando o restante no primeiro uso. Veja abaixo    |
-| `--credential-gate`      | `CC_SERVER_CREDENTIAL_GATE`  | `900`                                 | Segundos que uma execução fica estacionada aguardando que uma pessoa corrija uma credencial que não consegue atendê-la (limitado a 0–3600). Veja abaixo |
-| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2 × cores)` | Scripts do modo de código rodando ao mesmo tempo neste servidor, sem contar os que esperam uma pessoa, de 1 a 64. Veja abaixo |
-| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | A memória máxima que um script pode usar, de 16 a 1024 MiB. O limite de memória mais alto de um espaço de trabalho é reduzido para esse valor |
+## Subcomandos e códigos de saída
 
-## Apps de provedor e Connect
+- `cc_server` — executa o servidor até `SIGINT`/`SIGTERM`
+- `cc_server pair [--device <id>] [--label <str>] [--host <ip/dns>] [--client-url <url>]` — gera uma chave de dispositivo válida por 30 dias (seguro com o servidor em execução; `--client-url` imprime um QR de web ou desktop, *não* um QR de celular)
+- `cc_server connect [status|enable [--url <url>]|disable]` — gerencia a escolha de Connect
+- `cc_server update [--apply] [--force] [--allow-downgrade]` — atualiza o arquivo do servidor autônomo
+- `cc_server --version` / `--help` (`agent-run` é interno)
 
-Nenhuma build traz credenciais de provedores. Com o Control Center Connect ativado,
-o Connect executa todos os provedores e estes apps próprios continuam salvos, mas sem
-uso. Em **Usar meus próprios apps**, cada provedor roda no app próprio do servidor
-quando há um configurado por completo; caso contrário, fica indisponível. O app de um
-espaço de trabalho prevalece nos dois casos. Os apps próprios são definidos em **Configurações → Servidor → Início de sessão
-único → Apps do fornecedor**, ou preenchidos uma única vez a partir do arquivo
-`.env` do servidor. Não há flags para eles: um segredo em uma linha de comando é
-legível via `ps`.
-
-| Variável                       | Significado                                                                                   |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `GITHUB_APP_ID`                | O id do GitHub App do servidor                                                                |
-| `GITHUB_APP_PRIVATE_KEY`       | A chave privada dele, em uma linha com escapes `\n`. **Só no `.env`**                         |
-| `GITHUB_CLIENT_ID`             | O id de cliente dele, para o login das pessoas                                                |
-| `GITHUB_CLIENT_SECRET`         | O segredo de cliente dele. **Só no `.env`**                                                   |
-| `GOOGLE_OAUTH_CLIENT_ID`       | O cliente Google do tipo aplicativo da Web do servidor                                        |
-| `GOOGLE_OAUTH_CLIENT_SECRET`   | O segredo dele. **Só no `.env`**                                                              |
-| `LINEAR_CLIENT_ID`             | O aplicativo do Linear do servidor (PKCE, sem segredo)                                        |
-| `LINEAR_API_KEY`               | Uma chave de serviço do Linear para automação. **Só no `.env`**                               |
-| `KLIPY_APP_KEY`                | A chave do Klipy do próprio servidor para busca de GIFs, usada somente em **Usar meus próprios apps** |
-| `CC_CONNECT_URL`               | `hosted`, `off` ou uma URL do Connect. Bloqueia a escolha do Connect; Configurações não consegue mais alterá-la |
-| `CC_SERVER_CONNECT_HOST`       | `on` monta o Control Center Connect em `<server>/connect`, configurado pelas variáveis `CONNECT_*`. Consulte [Executar um servidor Connect](/pt-BR/manual/guias/executar-servidor-connect/#montar-o-connect-dentro-do-cc_server) |
-
-O arquivo `.env` é lido do diretório de trabalho do servidor, ao lado do
-executável, ou de um checkout do código-fonte acima dele; no Docker, monte-o em
-`/app/bin/.env`. O servidor **se recusa a iniciar** (código de saída `78`)
-quando `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`,
-`GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` ou qualquer `SLACK_*SECRET*` é
-exportado no ambiente do processo dele, onde qualquer processo filho poderia
-lê-lo. O preenchimento a partir do `.env` acontece uma vez por campo, então uma
-edição posterior em Configurações não é desfeita por um reinício. Um valor
-vazio é lido como não definido.
-
-Nenhuma credencial de forge vem do ambiente: GitHub, GitLab e Bitbucket agem com o
-login ou o token de um membro, ou com tokens do GitHub App para um único
-repositório, limitados a esse membro.
-
-### `--sandbox`
-
-O servidor sonda o host uma vez na inicialização e envolve a execução de comandos
-dos agentes no sandbox nativo do SO quando há um backend disponível: `sandbox-exec`
-(Seatbelt) no macOS, `bwrap` mais `socat` no Linux e no WSL2. A decisão é tomada uma
-vez e vale até o servidor reiniciar. Há três resultados, cada um mostrado na linha de
-exposição da inicialização:
-
-| `sandbox=`    | Quando                                  | De quem as execuções de agentes começam                                          |
-| ------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| `native`      | Há um backend disponível e `--sandbox` é `on` | As de todos, envolvidas                                                    |
-| `off`         | `--sandbox off`                         | As de todos, sem confinamento neste host                                         |
-| `unavailable` | `--sandbox on` e nenhum backend (Windows, ou Linux sem `bwrap` e `socat`) | Só as execuções pelas quais o proprietário do servidor responde, sem confinamento. As demais são recusadas com "Este servidor não tem sandbox, então somente o proprietário pode executar agentes aqui." |
-
-Para automações, a pessoa responsável é aquela à qual a automação está vinculada. Sem um proprietário de servidor registrado, nenhuma execução começa em um host `unavailable`. No Linux e no WSL2 com bubblewrap instalado, o despacho nativo atualmente falha fechado para toda execução; consulte [Backends de sandbox](/pt-BR/manual/referencia/backends-de-sandbox/#linux-bubblewrap).
-
-`--sandbox off` executa os agentes de todos os membros sem confinamento nesta máquina. Use-o em um host onde o próprio perfil de sandbox se comporta mal, ou para deixar os membros executarem agentes em um host sem backend. O servidor registra um aviso enquanto executa desse jeito.
-
-### `--tool-deferral`
-
-As execuções do harness integrado enviam um pequeno conjunto direto de definições de ferramentas mais um índice apenas com os nomes do restante, que carregam os seus esquemas na primeira vez em que são usadas, ou são chamadas a partir de um script `repl`. As ferramentas diferidas continuam chamáveis por nome o tempo todo, e `search_tools` as encontra por intenção. Veja [Contexto de ferramentas e cache de prompts](/pt-BR/manual/conceitos/contexto-de-ferramentas/).
-
-`--tool-deferral off` envia de antemão a definição de toda ferramenta admitida, com uma exceção: uma execução com `repl` ainda chama a partir de scripts as ferramentas que um script pode chamar. Use-o para um modelo que lida mal com a superfície de dois níveis. Ele afeta apenas o harness integrado.
-
-### `--credential-gate`
-
-Uma execução cuja credencial de provedor está ausente ou esgotada fica **estacionada**, em vez de falhar: o operador recebe um aviso para corrigi-la, e a execução é retomada se ele o fizer. O prazo padrão é de 900 segundos (15 minutos), limitado a 0–3600. Quando ele expira, a execução falha com a mensagem que teria falhado de qualquer forma.
-
-`--credential-gate=0` desativa o estacionamento: uma credencial inválida encerra o turno imediatamente.
-
-### Modo de código
-
-O [modo de código](/pt-BR/manual/conceitos/modo-de-codigo/) permite que um agente rode um script em JavaScript que chama as suas ferramentas. Não há flag que o ative ou desative: toda execução recebe a ferramenta `repl` quando o servidor consegue rodar scripts, e um servidor de demonstração público não roda nenhum.
-
-Os scripts rodam em `cc_codemode`, um programa distribuído com o servidor em `bin/codemode/`. O servidor não inicia sem ele: ele imprime uma linha dizendo o que falta e encerra com o código `78`. Na inicialização, ele executa o autoteste de bloqueio do programa e imprime uma linha (silenciada somente por `--log-level error`):
-
-```text
-cc_server: code_mode=available (cc_codemode 0.1.0 quickjs-ng 0.16.2 protocol 2; 16 scripts at once, at most 12 per workspace; up to 64 more runners kept for scripts waiting on a person; heap at most 1024 MiB per script)
-cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl tool; scripts never run without full lockdown
-```
-
-`unavailable` significa que o programa não consegue se bloquear naquele host, por exemplo em um contêiner cujo perfil de segurança recusa uma das etapas, ou porque ele não é um build de release. O servidor roda normalmente, nenhuma execução recebe `repl`, e as configurações de modo de código do espaço de trabalho mostram o motivo.
-
-Se o programa depois não conseguir iniciar por um motivo que não seja do script, o servidor executa o autoteste de novo, no máximo uma vez por minuto, e imprime a linha `unavailable` ou `available` conforme o resultado muda; as execuções nesse meio tempo não recebem `repl` ([Quando os scripts não podem rodar](/pt-BR/manual/conceitos/modo-de-codigo/#quando-os-scripts-não-podem-rodar)). Apenas um autoteste que falhou na inicialização exige reinício.
-
-`--code-mode-max-processes` limita os scripts rodando ao mesmo tempo em todos os espaços de trabalho (padrão: o dobro dos núcleos de processador, no máximo 16; aceita de 1 a 64). Com um limite de 2 ou mais, um espaço de trabalho usa no máximo o limite menos um quarto dele. Um script esperando a aprovação ou a resposta de uma pessoa cede a vez a outro script; são mantidos até quatro vezes o limite desses scripts em espera. `--code-mode-max-heap-mb` é a memória máxima que qualquer script pode usar.
-
-Um valor que estas opções não aceitam (um número fora do intervalo, ou que não é um número) interrompe a inicialização do servidor (código de saída `78`) com uma mensagem que nomeia os valores aceitos. Ele nunca é interpretado como o padrão.
-
-## Subcomandos
-
-| Comando                         | O que faz                                                                                                        |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `cc_server`                                   | Executa o servidor até `SIGINT`/`SIGTERM`                                                           |
-| `cc_server pair`                              | Provisiona um dispositivo e imprime o id e a chave de emparelhamento dele. Seguro em relação a um diretório de dados que um servidor já está atendendo — o servidor em execução reconhece o dispositivo sem reiniciar |
-| `cc_server connect <command>`                 | Mostra ou altera qual Control Center Connect este servidor usa, sem iniciá-lo                       |
-| `cc_server update`                            | Verifica, baixa e valida uma versão autônoma mais recente                                            |
-| `cc_server --version`, `-v` | Imprime a versão da build e o SHA do git — a mesma identidade que `/healthz` e o handshake de RPC anunciam |
-| `cc_server --help`, `-h` | Imprime as instruções de uso |
-| `cc_server agent-run` | Interno: o cliente que os shims de uma execução de agente iniciam dentro do sandbox da execução. Não é para uso direto |
-
-### `pair`
-
-| Flag           | Padrão                                                    | Significado                                                                                                                                                       |
-| -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device` | `web-client` | O id do dispositivo. A plataforma é inferida a partir dele: `desktop` ou `desktop-…` cria uma linha de desktop, `ios`, `ios-…`, `iphone…`, `android` ou `android-…` cria uma linha de telefone; qualquer outro valor é tratado como web |
-| `--label`      | nome da plataforma mais o hostname desta máquina           | Nome de exibição na lista de dispositivos                                                                                                                         |
-| `--host`       | `localhost`, ou `<this-host>` quando vinculado a qualquer interface | Host a incorporar na URL impressa. Defina-o como o IP da LAN ou o host do túnel que um cliente realmente vai acessar                                     |
-| `--client-url` | não definido                                              | Origem do cliente **web** hospedado. Adiciona um link direto escaneável e um QR no terminal                                                                        |
-
-O `pair` também aceita as flags principais `--data-dir`, `--port` e `--bind`: elas selecionam o diretório de dados em que gravar e moldam a URL de servidor impressa (`ws` no loopback, `wss` com `--bind any`). O dispositivo pertence ao dono do servidor; em um diretório de dados novo, `pair` registra o dono. Executar `pair` de novo para o mesmo `--device` rotaciona a chave dele. Uma credencial emitida aqui expira após 30 dias, como em um emparelhamento feito no app.
-
-:::caution[O QR de `--client-url` não é o QR do telefone]
-`pair --client-url` preenche o formulário de conexão do cliente **web** (URL do
-servidor, id do dispositivo e chave no fragmento da URL). O telefone se emparelha
-com um payload diferente, emitido a partir do painel de emparelhamento do app — o
-descritor de conexão completo do servidor mais uma expiração. Os dois não são
-intercambiáveis — consulte [Emparelhar um dispositivo](/pt-BR/manual/guias/emparelhar-dispositivo/).
-:::
-
-### `connect`
-
-Lê e grava as mesmas configurações que o cartão **Control Center Connect** em **Configurações → Servidor → Início de sessão único**, a partir do diretório de dados. Um servidor em execução aplica uma alteração na próxima vez que usar o Connect.
-
-| Comando                         | O que faz                                                                                                        |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `cc_server connect status`      | Mostra o modo, a URL, se `CC_CONNECT_URL` o bloqueia, o id de instalação, o estado e a origem de cada faixa (`own`, `connect` ou `off`) |
-| `cc_server connect enable`      | Usa o Connect hospedado do Control Center                                                                        |
-| `cc_server connect enable --url <url>` | Usa um Connect próprio nessa URL (HTTPS, ou `http` em loopback)                                           |
-| `cc_server connect disable`     | Deixa de usar o Connect. Só os apps próprios do servidor fazem o login das pessoas                               |
-
-`status` sem comando é o padrão. Todos os comandos aceitam `--data-dir`.
-`CC_CONNECT_URL` substitui o que esses comandos armazenam. Um comando
-desconhecido sai com `64`. Consulte
-[Control Center Connect](/pt-BR/manual/referencia/connect/) para os modos, a
-identidade de instalação e os códigos de status.
-
-### `update`
-
-`--apply` substitui a instalação; ele é recusado enquanto um servidor ainda
-responder na porta configurada, a menos que você passe `--force`.
-`--allow-downgrade` permite uma versão mais antiga.
-
-Para instalações que não são dele, o comando recusa de imediato, com uma
-explicação em vez de um erro:
-
-| Ambiente                      | Detectado por                               | O que ele diz                                               |
-| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
-| O servidor embutido do desktop | `CC_EMBEDDED=1` ou `CC_BOOTSTRAP_DEVICE_ID` | Atualize o app em vez disso — o instalador troca a árvore inteira |
-| Um checkout do código-fonte iniciado com `dart run` | o caminho do script termina em `.dart` | Atualize-o com git                                   |
-| Docker                        | marcadores de contêiner                     | Baixe uma imagem mais recente                               |
-
-## Outras variáveis de ambiente
-
-Estas não têm flag. As cinco primeiras também podem vir do arquivo `.env`; as demais precisam estar no ambiente do processo.
-
-| Variável                | Efeito                                                                                                                                        |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_SERVER_MANAGED_POLICY` | Caminho para um arquivo JSON de [regras de política de ação gerenciadas](/pt-BR/manual/conceitos/barreiras/#a-camada-gerenciada) que nenhum espaço de trabalho pode afrouxar |
-| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | O site e a conta do Jira que a sincronização de tickets usa |
-| `CLICKUP_API_TOKEN` | O token pessoal do ClickUp que a sincronização de tickets usa |
-| `DO_NOT_TRACK` | Qualquer valor diferente de vazio, `0` ou `false` interrompe as [estatísticas de uso](/pt-BR/manual/referencia/analises-de-uso/) do próprio servidor, mesmo quando a chave global do servidor está ativada. Os clientes continuam seguindo a chave |
-| `CC_ANALYTICS_DEBUG=1` | Permite que builds de depuração e de perfil enviem estatísticas de uso, para testes |
-| `DART_VM_OPTIONS` | Defina como `--new_gen_semi_max_size=8` para um servidor que você inicia manualmente ou a partir de uma unidade de serviço; isso economiza cerca de 25 MB de memória ociosa. O desktop e a imagem de contêiner a definem |
-| `CC_EXIT_WITH_PARENT=1` | O servidor encerra quando o processo pai fecha o pipe de stdin dele. O desktop a define para que um app que travou nunca deixe um servidor órfão; defina-a você mesmo apenas quando supervisionar o `cc_server` como processo filho |
-| `CC_NATIVE_LIB_DIR` | Onde procurar as bibliotecas nativas, em vez do pacote |
-| `CC_MEDIA_TOOLS_DIR` | Onde procurar as ferramentas de mídia incluídas, em vez de `bin/media/` |
-| `CC_CODEMODE_RUNNER` | Caminho para o executor do modo de código, em vez de `bin/codemode/` |
-
-## Códigos de saída
-
-| Código | Significado |
-| ---- | ---------------------------------------------------------------------------------------------------------- |
-| `0` | Encerramento limpo, ou um comando que teve sucesso |
-| `1` | A porta já está em uso (outro `cc_server`, muitas vezes o do próprio desktop), `connect` recusou um valor, ou `update` não aconteceu |
-| `64` | Um comando `connect` desconhecido |
-| `70` | Qualquer outro erro antes de o servidor estar pronto, ou um comando que falhou |
-| `78` | Recusado: um valor que o servidor não aceita, uma biblioteca nativa ausente, um segredo de provedor exportado, um `CC_CONNECT_URL` inutilizável ou um diretório de dados inutilizável |
+**Códigos de saída:** `0` OK, `1` porta em uso / recusado / atualização ignorada, `64` subcomando `connect` desconhecido, `70` falha na inicialização ou no comando, `78` configuração inválida / `cc_codemode` ou biblioteca nativa ausente / segredo exportado / diretório de dados inválido.
 
 ## Layout do diretório de dados
 
-O diretório de dados padrão é `~/Library/Application Support/control-center` no
-macOS, `%APPDATA%\control-center` no Windows e `$XDG_DATA_HOME/control-center`
-(ou então `~/.local/share/control-center`) nos demais. Um `.cc_server` relativo ao
-cwd só é usado quando nenhum diretório home ou de dados de aplicativo é resolvido.
+Padrões: `~/Library/Application Support/control-center` (macOS), `%APPDATA%\control-center` (Windows), `$XDG_DATA_HOME/control-center` (Linux). Mantido com `0700`.
 
-O servidor mantém o diretório de dados privado à sua própria conta (`0700`). Ele se recusa a iniciar (código de saída `78`) quando não consegue isso, quando `global.db` está danificado ou foi gravado por uma versão mais nova, ou quando o arquivo de identidade dele não pode ser lido.
+- **Núcleo:** `global.db`, `server_identity.json`, `secrets.json` (`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
+- **Por espaço de trabalho (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(reconstruído)*, `cache.db` *(reconstruído)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
-| Caminho                           | Conteúdo                                                                         |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `global.db`                       | O registro de espaços de trabalho, usuários, dispositivos emparelhados, o feed de notícias e a fila da frota |
-| `server_identity.json` | A chave de identidade do servidor, por trás da impressão digital que os clientes fixam. Perdê-la faz todos os clientes emparelharem de novo |
-| `<workspaceId>/workspace.db`      | Um banco de dados por espaço de trabalho — agentes, espaços, tickets, memória |
-| `<workspaceId>/code_index.db`     | O grafo de código desse espaço de trabalho. Reconstruído quando está ausente, nunca copiado em backup        |
-| `<workspaceId>/cache.db` | Caches descartáveis desse espaço de trabalho. Nunca são incluídos em backup |
-| `<workspaceId>/blobs/` | Arquivos e imagens enviados |
-| `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | As duas cópias mais recentes de um banco de dados de antes de uma atualização mudar o formato dele |
-| `<workspaceId>/chat_credentials/` | Tokens de bots de chat, em JSON simples, para que acompanhem o espaço de trabalho |
-| `secrets.json`                    | Chaves de emparelhamento, a chave de instalação do Connect, os apps de provedor, os logins das pessoas (selados quando feitos pelo Connect), segredos de webhook, SSO (`0600`) |
-| `backups/<timestamp>/`            | Um snapshot da instalação — `manifest.json`, `global.db` e uma cópia de cada espaço de trabalho |
-| `backups/workspace-backups/<workspaceId>/<timestamp>/` | Backups de um único espaço de trabalho |
-| `backups/exports/`                | Exportações de um único espaço de trabalho, `<workspaceId>-<timestamp>.db`       |
-| `backups/transfer/`               | Área de preparação para downloads e uploads de backup; varrida pela rota que grava nela |
-| `models/`                         | Modelos de embedding, diarização e fala no dispositivo                            |
-| `models_dev/` | Preços de modelos e janelas de contexto em cache |
-| `logs/` | O log rotativo do servidor |
-| `claude-accounts/` | Logins do Claude Code, um diretório para cada |
-| `code-server/<workspaceId>/` | Estado do editor code-server embutido |
-| `_agent_hooks/<workspaceId>/<agent>/` | Hooks de shell do agente que o dono do servidor escreve à mão. Veja [Configuração do agente](/pt-BR/manual/referencia/configuracao-de-agentes/#hooks-de-shell) |
-| `wip_rescues/` | Trabalho não commitado capturado antes de a worktree de uma conversa ser removida |
-| `media_cache/`, `font_cache/`, `filter_lists/` | Caches que o servidor busca de novo quando estão ausentes |
-| `codemode/` | Uma cópia de desenvolvimento do executor do modo de código, instalada por `scripts/natives/build_codemode.sh`; os pacotes de distribuição a trazem em `bin/codemode/` |
-| `meetings/<meetingId>/`           | Áudio de reunião retido                                                           |
-| `rigs/images/`                    | Imagens de disco de rig importadas (a superfície de desktop do QEMU)               |
-| `rigs/smolvm/<rigId>/`            | Estado de runtime da microVM por rig (o segredo do broker, `0600`)                 |
-| `rigs/smolvm-packs/`              | Pacotes de máquina pré-extraídos — o cache que torna rápidas as inicializações repetidas de rig |
-| `rigs/tls/`                       | A autoridade certificadora do domínio de desenvolvimento para o HTTPS dos rigs (chaves `0600`) |
-| `rigs/run/<rigId>/`               | Overlays do QEMU, imagens semente e chaves por VM (`0600`)                         |
+## Backup, exportação e importação
+
+Todos os backups usam `VACUUM INTO` do SQLite em tempo real e contêm **apenas bancos de dados, sem criptografia** (nunca `secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/` ou `meetings/`).
+
+| Artefato | Caminho | Operações (somente desktop e web; celular bloqueado) |
+| --- | --- | --- |
+| **Snapshot de instalação** | `backups/<timestamp>/` (`manifest.json` formato `2`, `global.db`, `<id>/workspace.db`) | `server.backupNow`, `listBackups`, `deleteBackup`, `listOrphanedBackups`, `deleteOrphanedBackup` *(proprietário do servidor)* |
+| **Backup do espaço de trabalho** | `backups/workspace-backups/<id>/<timestamp>/workspace.db` (padrão semanal de 30 dias) | `workspace.listBackups` *(administrador)*, `deleteBackup` *(proprietário)* |
+| **Exportação do espaço de trabalho** | `backups/exports/<id>-<timestamp>.db` | `workspace.export` *(administrador)* |
+| **Importação / retenções** | Reatribui ao espaço de trabalho de destino; salva o banco antigo como `<timestamp>-pre-restore` | `workspace.import`, `importHolds.list`, `importHolds.resolve` *(proprietário do servidor e proprietário do espaço de trabalho)* |
+
+**Recusas de `import.*`:** `missing_source`, `damaged` (falha no `quick_check`), `checksum_mismatch`, `newer_schema`, `foreign_file`, `schema_mismatch`, `route_conflict`. Importações aceitas retêm aprovações de ambiente do host, regras de ação allow ou prompt, concessões de exec, concessões de repositório acima de `read`, papéis acima de `member` e convites correspondentes, para revisão do proprietário.
+
+**Rotas de transferência criptografadas** (assinadas dentro do túnel do cliente; `426` em HTTP público; `413` acima de **8 GiB**): `GET /backup/workspace?w&d&s`, `GET /backup/snapshot?n&d&s` (`.zip`), `GET /backup/stored?w&n&d&s`, `POST /backup/restore?w&d&s`.
 
 ## Veja também
 
-- [Executar um servidor headless](/pt-BR/manual/guias/executar-servidor-headless/) — a receita de configuração à qual essas flags pertencem
-- [Executar um worker da frota](/pt-BR/manual/guias/executar-worker-da-frota/) — o binário `cc_worker` separado que se registra neste servidor
-- [Fazer backup e restaurar](/pt-BR/manual/guias/backup-e-restauracao/) — copiar este diretório para um lugar seguro
-- [Backup, exportação e importação](/pt-BR/manual/referencia/backup/) — o layout do snapshot e todas as operações de backup
-- [Conectar a um servidor remoto](/pt-BR/manual/guias/conectar-servidor-remoto/) — apontar um cliente para um deles
-- [Implantação e clientes](/pt-BR/manual/conceitos/implantacao/) — por que o servidor detém tudo
+- [Hospede um servidor e workers da frota](/pt-BR/manual/guias/executar-servidor-headless/)
+- [Fazer backup e restaurar](/pt-BR/manual/guias/backup-e-restauracao/)
+- [Referência do Control Center Connect](/pt-BR/manual/referencia/connect/)

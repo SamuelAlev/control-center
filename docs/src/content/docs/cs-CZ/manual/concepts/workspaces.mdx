@@ -1,66 +1,49 @@
 ---
-title: Pracovní prostory a izolace
-description: Proč je pracovní prostor pevnou hranicí nájemce, co v něm žije, co sdílí celý server a jak se pracovní prostory zakládají, mažou a přesouvají.
+title: Pracovní prostory a víceuživatelská spolupráce
+description: Proč každý projekt žije ve vlastní izolované databázi, jak lidé a agenti spolupracují jako rovnocenní aktéři a čím se přítomnost liší od uložených dat.
 slug: cs-CZ/prirucka/koncepty/pracovni-prostory
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Co je pracovní prostor?
-
-Pracovní prostor je v Control Center nejvyšší tenant izolace. Sdružuje agenty, repozitáře, prostory, tickety, paměť, pipeline a členy do ohraničeného kontextu. Všechno, co se v pracovním prostoru stane, v něm zůstane.
-
-Běžný pracovní prostor odpovídá jednomu projektu nebo jedné kódové základně. Můžeš mít zvlášť pracovní prostory „api-service“, „frontend-v2“ a „infrastructure“.
+Každý **pracovní prostor** je hranice kolem jednoho projektu nebo kódové báze (například `api-service` nebo `frontend-v2`). Všechno uvnitř něj — agenti, repozitáře, prostory, dokumenty, tickety, paměť, pipeline a členové — zůstává zcela oddělené od každého jiného pracovního prostoru.
 
 ## Jeden pracovní prostor, jedna databáze
 
-Každý pracovní prostor drží svá data ve vlastní databázi na serveru: agenty, repozitáře, prostory a jejich konverzace, tickety a projekty, paměť, pipeline a jejich běhy, stav pull requestů, logy běhů, členy, pozvánky a oprávnění k repozitářům. Jeho složka na serveru navíc obsahuje to, co není řádkem databáze, například pracovní stromy prostorů, soubory agentů a dovedností a přihlašovací údaje chatovacích botů. Index kódu a cache dat z forge leží vedle databáze jako samostatné soubory; oba se znovu vytvoří, když chybí, a ze záloh se vynechávají.
+Na disku má každý pracovní prostor vlastní soubor databáze SQLite a složku na serveru. Indexy kódu a mezipaměti hostitele kódu leží vedle databáze a obnovují se automaticky (a ze záloh se vynechávají).
 
-Protože hranice je soubor, izolace je strukturální, ne filtr, na který si někdo musí vzpomenout. Každá operace uvádí, se kterým pracovním prostorem pracuje; na serveru neexistuje žádný implicitní „aktuální pracovní prostor“. Identifikátor, který patří jinému pracovnímu prostoru, je odmítnut, nikdy tiše zodpovězen. Agenti v jednom pracovním prostoru si nemohou posílat zprávy s agenty v jiném, číst jeho paměť ani vidět jeho tickety.
+Protože izolaci zajišťují oddělené soubory místo filtru dotazů, každá operace serveru vyžaduje výslovné `workspace_id`. Agent v jednom pracovním prostoru nikdy nemůže číst paměť jiného pracovního prostoru, posílat zprávy jeho agentům ani vidět jeho tickety. Přidání stejné složky repozitáře do dvou pracovních prostorů vytvoří dvě nezávislé kopie.
 
-Repozitáře se přidávají do každého pracovního prostoru zvlášť. Registrace stejné kopie ve dvou pracovních prostorech vytvoří dva nezávislé repozitáře, každý se vlastním indexem kódu a oprávněními. Viz [Přidání repozitářů do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/).
+**Co zůstává na úrovni serveru:** seznam pracovních prostorů, uživatelské účty a předvolby a párovaná zařízení, váš osobní zpravodajský kanál, fronta úloh flotily a nastavení na úrovni instalace (SSO a stropy spravovaných zásad).
 
-## Přístup dává členství, ne párovací klíč
+## Vytváření, export a mazání pracovních prostorů
 
-Držení přihlašovacích údajů zařízení ověřuje _zařízení_. Uvnitř pracovního prostoru tím nic nepovoluje. Každá operace v rozsahu pracovního prostoru ověří roli volajícího v tomto prostoru a operace, které ukazují kód, navíc kontrolují přidělení volajícího na repozitář. Platný párovací klíč bez členství dostane `Not a member of this workspace`.
+Pracovní prostory zakládá pouze **vlastník serveru** (správce pracovního prostoru nemůže). Tvůrce se stane **vlastníkem** pracovního prostoru. Každý nový pracovní prostor začíná se šesti agenty (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), vestavěnými pipeline a výchozími sadami testů.
 
-Role a přítomnost popisuje [Multiplayer](/cs-CZ/prirucka/koncepty/multiplayer/), návod najdete v [Pozvání a správa členů](/cs-CZ/prirucka/navody/sprava-clenu/).
+Protože je pracovní prostor jediný soubor databáze, export a přesun znamenají kopii souboru (jen databází — viz [Zálohování a obnova](/cs-CZ/prirucka/navody/zaloha-a-obnoveni/)). Smazat pracovní prostor může jen jeho **vlastník**.
 
-## Co sdílí server napříč pracovními prostory
+## Lidé a agenti jako rovnocenní aktéři
 
-Několik věcí je opravdu celoserverových a žije mimo každý pracovní prostor:
+Každá akce (zprávy, tickety, revize, plány, auditní záznamy) se připisuje buď konkrétní osobě, nebo konkrétnímu agentovi — nikdy sdílenému obecnému účtu.
 
-- seznam pracovních prostorů, s názvem, logem a vlastníkem každého;
-- lidé, jejich předvolby a spárovaná zařízení: jeden člověk je jeden účet napříč všemi pracovními prostory;
-- kanál novinek, který je na osobu, takže zdroj, který přidáte, vás následuje do každého pracovního prostoru;
-- fronta fleetu, která přiděluje úlohy workerům;
-- nastavení celé instalace, například připojení SSO a spravované politiky akcí, které mohou guardraily pracovního prostoru jen zpřísnit.
+- **Párovací klíč versus členství:** párovací klíč ověřuje *zařízení*; **členství v pracovním prostoru** (a oprávnění k repozitářům) určuje, co může daný uživatel vidět a dělat.
+- **Dva kanály spolupráce:**
+  - **Živá přítomnost (jen v paměti):** kdo je online, kde se nachází a indikátory psaní vyprší po několika vynechaných signálech živosti a nikdy se neukládají na disk. Umístění respektují viditelnost repozitářů.
+  - **Trvalé záznamy (databáze):** zprávy, tickety a poznámky řeší souběžné úpravy podle **pořadí přijetí na serveru** (vyhrává poslední zápis; úpravy ticketů se slučují po polích).
 
-Analytika ukazuje vždy jeden pracovní prostor; výběr a přepínač pracovních prostorů jsou jediná místa, která jich vypisují několik.
+## Sledování, usměrňování, převzetí a vrácení
 
-## Vytvoření pracovního prostoru
+- **Sledování:** klikněte na avatar spolupracovníka a sledujte jeho zobrazení, dokud nepřejdete jinam nebo nepřepnete pracovní prostor.
+- **Usměrňování:** odeslání zprávy běžícímu agentovi ji zařadí na další hranici kola namísto ukončení běhu. (Usměrňovat cizí běh vyžaduje zápisový přístup k repozitáři.)
+- **Převzetí:** pozastaví každý aktivní běh v konverzaci na jeho nejbližší čisté hranici kola (běhy Claude Code se místo toho zastaví) a blokuje nové běhy i přes restarty, abyste mohli bezpečně upravovat pracovní strom.
+- **Vrácení:** obnoví pozastavené běhy se souhrnem změn v pracovním stromu (držitel nebo správce pracovního prostoru).
 
-Pracovní prostor může vytvořit jen [vlastník serveru](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru). Správce ani vlastník pracovního prostoru další vytvořit nemůže. Kdo zatím není v žádném pracovním prostoru, uvidí **Zatím nejste v pracovním prostoru**, což ho vyzve, aby vlastník serveru pracovní prostor založil, nebo aby ho správce pozval.
+## Související návody
 
-Tvůrce se stane vlastníkem pracovního prostoru. Každý nový pracovní prostor je pak vybaven:
-
-- **agent CEO** a pět specialistů, `qa`, `architect`, `engineer`, `librarian` a `content-synthesizer`, kteří se zodpovídají CEO;
-- **vestavěné pipeline** a jejich spouštěče;
-- **startovací sady evalů**.
-
-Výchozí agenti nemají nastaven adaptér ani model. Vyberte je u každého agenta v **Nastavení → Pracovní prostor → Agenti**. Viz [Model agenta](/cs-CZ/prirucka/koncepty/model-agentu/).
-
-## Mazání, export a přesun
-
-Pracovní prostor může smazat jen jeho **vlastník**. Smazáním se najednou odstraní databáze a složka pracovního prostoru a nelze to vrátit zpět. Naplánované zálohy pracovního prostoru zůstanou na místě, aby je mohl vyzvednout nebo odstranit vlastník serveru.
-
-Protože je pracovní prostor jeden soubor, jeho přesun je operace se souborem: správce exportuje konzistentní kopii, zatímco server běží dál, a vlastník serveru ji importuje do této nebo jiné instalace. Zálohy, exporty a importy nesou pouze databázi, ne zbytek složky pracovního prostoru. Viz [Zálohování a obnova](/cs-CZ/prirucka/navody/zaloha-a-obnoveni/) a [Co záloha neobsahuje](/cs-CZ/prirucka/referencni-prirucka/zaloha/#co-záloha-neobsahuje).
+- [Členové a přístup do pracovního prostoru](/cs-CZ/prirucka/navody/sprava-clenu/)
+- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
+- [Záloha a obnovení](/cs-CZ/prirucka/navody/zaloha-a-obnoveni/)
 
 ## Související koncepty
 
-- [Multiplayer a přítomnost](/cs-CZ/prirucka/koncepty/multiplayer/): členství, role a přidělení na repozitář, přístupová polovina izolace
-- [Model agentů](/cs-CZ/prirucka/koncepty/model-agentu/): agenti patří právě jednomu pracovnímu prostoru
-- [Paměť a znalosti](/cs-CZ/prirucka/koncepty/pamet-a-znalosti/): paměť je vázaná na pracovní prostor
-- [Architektura](/cs-CZ/prirucka/koncepty/architektura/): kde databáze sedí v rozdělení klienta a serveru
-- [Záloha a obnovení](/cs-CZ/prirucka/navody/zaloha-a-obnoveni/): pořízení snímku, přesun pracovního prostoru, kopie jinde
-- [Záloha, export a import](/cs-CZ/prirucka/referencni-prirucka/zaloha/): každá operace, cesta, pole manifestu a mez
-- [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/): registrace checkoutu do pracovního prostoru
+- [Oprávnění, role a SSO](/cs-CZ/prirucka/koncepty/autorizace/)
+- [Architektura a nasazení](/cs-CZ/prirucka/koncepty/architektura/)

@@ -1,92 +1,72 @@
 ---
-title: Zamanlamalar ve uyandırmalar
-description: Bir ajanı ileride bir zamanlamayla ya da bir şey olduğunda uyandırın, neyin beklediğini görün ve bir yeniden başlatmada ya da kullanım sınırında ne olduğunu öğrenin.
+title: Zamanlamalar ve olay uyandırmaları
+description: Yoklamak yerine ajanları bir aralıkla, cron ile ya da bir depo olayıyla sonradan uyandırın ve bekleyen uyandırmaları ile sınırları yönetin.
 slug: tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Bir ajan beklerken uyumaz ve yoklamaz. Ajan ya da siz bir **uyandırma** kurarsınız: bir konuşmadaki ajanın çalıştırmasını belirli bir zamanda ya da bir şey olduğunda başlatmak ya da sürdürmek için kalıcı bir istek. Uyandırmalar çalışma alanının veritabanında tutulur, bu yüzden yeniden başlatmadan sağ çıkar.
+Ajanlar beklerken asla uyumaz ya da yoklama yapmaz. Bunun yerine siz ya da ajan bir **uyandırma** planlar — belirli bir saatte ya da bir olay gerçekleştiğinde bir çalıştırmayı başlatan ya da sürdüren, sunucu yeniden başlatmalarında hayatta kalan kalıcı bir veritabanı kaydı.
 
-## Bir ajanı kendiniz zamanlayın
+## Bir zamanlama oluşturun
 
-Bir konuşmanın yazma alanına bunlardan birini yazın:
+Herhangi bir oluşturucuda `/loop` (hemen başlar) ya da `/schedule` (zamanını bekler) yazın:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`every` olmayan `/loop` kendi hızında ilerler: her çalıştırmadan sonra ajan bir sonraki gecikmeyi 1 ila 60 dakika arasında seçer. Her biçim [Eğik çizgi komutları](/tr-TR/kilavuz/referans/slash-komutlari/) bölümündedir.
+- `--max <N>` çalıştırmaları sınırlar; `--days <N>` süreyi belirler (varsayılan 30, en fazla 365); `--budget <dollars>` toplam harcamayı sınırlar (varsayılan `$50` ya da çalışma alanı varsayılanı).
+- `HH:MM` ve cron çalışma alanı saat dilimini kullanır; ofsetsiz ISO zaman damgaları UTC kullanır. Oluşturucu, zamanlamanın ne zaman tetikleneceğini gösterir ve göndermeden önce doğrular.
 
-- `--max <N>` çalıştırmaları sınırlar, `--days <N>` zamanlamayı o kadar gün sonra bitirir (varsayılan 30, en fazla 365) ve `--budget <dollars>` zamanlamanın toplamda harcayabileceği tutarı sınırlar (aksi halde çalışma alanının varsayılanı, başlangıçta 50 dolar).
-- `/loop` ilk çalıştırmasını hemen başlatır. `/schedule` ise kendi saatini bekler. `HH:MM` ve cron saatleri çalışma alanının saat dilimine göre okunur; ofsetsiz bir ISO saati UTC kabul edilir.
+Ya da **Ayarlar → Çalışma alanı → Zamanlamalar → Yeni zamanlama** altında görsel olarak bir tane oluşturun (ayrıca **telefonda** duraklatıp devam ettirebilir ya da silebilirsiniz; **Tekrarla** seçeneği yinelenen bir istem başlatır).
 
-Yazı alanı bunları yazmanıza yardımcı olur. Metninizin üstündeki bir satır komutu geri okur: ne zaman tetikleneceğini, ne zaman biteceğini ve neyin hâlâ eksik olduğunu. Okunamayan bir komutta Enter’a basarsanız, o satır neyin yanlış olduğunu söyler ve taslağınız kalır.
+## Ajanların ayarladığı olay izlemeleri
 
-Ayrıca **Ayarlar → Çalışma alanı → Zamanlamalar** altında **Yeni zamanlama** ile bir zamanlama oluşturabilirsiniz: alanı, konuşmayı ve ajanı, ne zaman tetikleneceğini, her çalıştırmanın neyle başlayacağını, bir bitişi, bir çalıştırma sınırını ve bir maliyet sınırını seçin.
-
-## Ajanların kurduğu işler
-
-Ajanlar aynı işler ve izlemeler için `wake_me` aracını kullanır:
+Ajanlar zamanlamalar için `wake_me` (en fazla 30 gün, varsayılan 7) ve **izlemeler** için `list_wakes` (inceleme) ile `cancel_wake` (kaldırma) araçlarını kullanır:
 
 | İzleme | Tetiklendiği zaman |
 | --- | --- |
-| `on:pr_checks` | Alanın pull request'inin kontrolleri biter |
-| `on:pr_review` | Alanın pull request'ine bir inceleme ya da yanıt gelir |
-| `on:pr_merged` | Alanın pull request'i birleşir |
-| `on:environment` | Alanın ortamındaki bir görev çıkar ya da ortam hazır olur |
-| `on:ticket:<id>` | Bir bilet sonuçlanır |
+| `on:pr_checks` | PR denetimleri biter (`owner/repo#N` destekler) |
+| `on:pr_review` | PR’a bir inceleme ya da yanıt gelir |
+| `on:pr_merged` | PR birleşir |
+| `on:environment` | Alan ortamındaki bir görev çıkar ya da ortam hazır olur |
+| `on:ticket:<id>` | Bilet sonuçlanır |
 | `on:pipeline_run:<id>` | Bir pipeline çalıştırması biter |
 
-- Bir pull request izlemesi alanın kendi pull request’ini ya da adını verdiği bir pull request’i dinler (`on:pr_checks:acme/shop-ui#12`).
-- Bir ajanın kendi eylemleri izlemelerini tetiklemez.
-- Bir ajanın zamanlamasında bir çalıştırma sınırı ya da bir bitiş olmalıdır. Varsayılan olarak 7 gün sonra, en fazla 30 gün sonra biter.
-- Bir ajan beklemekte olan uyandırmalarını `list_wakes` ile listeler ve kendi kurduğu şeyleri `cancel_wake` ile iptal eder.
-- Yerleşik harness üzerinde bir ajan ayrıca bir komutu [arka planda](/tr-TR/kilavuz/referans/ajan-araclari/#arka-planda-bash) başlatabilir ve komut sonlandığında uyandırılır.
+Bir ajanın kendi eylemleri izlemelerini asla tetiklemez. Yerleşik harness’te, arka plan `bash` komutları çıktığında da ajanı uyandırır.
 
-## Neyin beklediğini görün
+## Uyandırmaları inceleyin ve kontrol edin
 
-**Konuşmada.** Bir konuşmadaki bir ajan için uyandırmalar beklediğinde, alan başlığındaki bir çip kaç tane olduğunu gösterir (**2 uyandırma** ya da **1 tutuldu**) ve listeyi açar; **Genel** panelindeki **Uyandırdığı** bölümü aynı listeyi gösterir. Her uyandırma nereden geldiğini (**Hedef**, **Zamanlama**, **İzleme**, bir ajanın **Yanıtı**, **Sınır sıfırlandı**, **Kurtarma**, …), ne zaman geleceğini ve neden tutulduğunu söyler.
+- **Bir konuşmada:** alan başlığındaki uyandırma çipine tıklayın (ör. `2 wakes` / `1 held`) ya da **Genel → Uyandırmalar**’ı açın.
+  - **Şimdi teslim et / Sürdür:** yalnızca uyandırmanın adına hareket ettiği kişi.
+  - **Uyandırmayı iptal et:** alan erişimi olan herkes.
+- **Zamanlamalar sayfası** (**Ayarlar → Çalışma alanı → Zamanlamalar**): zamanlamaları ve izlemeleri duruma göre listeler (sonraki 3 cron zamanıyla birlikte). Alan erişimi olan herkes **Duraklat** / **Sil** yapabilir; yalnızca sahibi (ya da sahibi olmayan ajan zamanlamaları için yönetici) **Sürdür** / **Uzat** yapabilir.
 
-| Düğme | Ne yapar | Kimler yapabilir |
-| --- | --- | --- |
-| **Şimdi teslim et** | Bekleyen bir uyandırmayı hemen teslim eder | Yalnızca uyandırmanın adına hareket ettiği kişi |
-| **Sürdür** | Tutulan bir uyandırmayı serbest bırakır | Yalnızca uyandırmanın adına hareket ettiği kişi |
-| **Uyandırmayı iptal et** | İptal eder | Alanın erişimi olan herkes |
+Zamanlanmış çalıştırmalar, zaten çalışan bir turla asla birleşmez (meşgul tetiklemeler, yapılandırılmadıkça sessizce atlanır) ve birinden söz etmeden temiz biçimde biterlerse bildirim göndermez.
 
-**Zamanlamalar sayfası.** **Ayarlar → Çalışma alanı → Zamanlamalar**, göreceğiniz her zamanlamayı ve izlemeyi duruma göre gruplanmış olarak listeler; bir cron zamanlaması kendi saat diliminizdeki sonraki üç zamanını gösterir.
+## Yeniden başlatmalar, durdurmalar ve kullanım sınırları
 
-| Eylem | Kimler yapabilir |
-| --- | --- |
-| **Duraklat**, **Sil** | Alanın erişimi olan herkes |
-| **Sürdür**, **Uzat** | Yalnızca sahibi (bir kişi olmadan bir ajanın oluşturduğu bir zamanlama için bir çalışma alanı yöneticisi) |
-
-Telefonda hedefler ekranındaki **Tekrarla**, bir maliyet sınırı ve bir bitişle birlikte tekrarlayan bir istem başlatır (her birkaç dakikada ya da saatte bir, ya da kendi hızında), **Zamanlamalar** ekranı ise zamanlamaları duraklatır, sürdürür ve siler.
-
-## Bir zamanlama nasıl çalışır
-
-- Bir zamanlamanın çalıştırması, zaten süren bir çalıştırmaya asla katılmaz. Zamanlı bir zamanlama tetiklendiğinde ajan meşgulse, bu tetikleme sessizce atlanır; zamanlama ajan boşalana kadar beklemek üzere ayarlanmadıysa.
-- Bir zamanlamanın ya da izlemenin başlattığı ve sorunsuz biten bir çalıştırma, birinden bahsetmedikçe sizi bilgilendirmez.
-
-## Durdurma, yeniden başlatma ve kullanım sınırları
-
-- **Durdur.** Bir ajanın çalıştırmasında **Durdur** düğmesine basmak, bekleyen uyandırmalarını (bir hedefe ait olmayanları) ve ona kuyruğa aldığınız iletileri tutar. Bunlar **Sürdür** ya da **Tutulan iletileri gönder** seçeneğini bekler.
-- **Sunucunun yeniden başlatılması.** Kendiniz başlattığınız bir çalıştırma kendiliğinden yeniden çalıştırılmaz: tutulan bir **Kurtarma** uyandırması bırakır ve **Sürdür** düğmesine bastığınızda devam eder.
-- **Sağlayıcının kullanım sınırı.** Bir çalıştırma bir sağlayıcının kullanım sınırında durursa ve sağlayıcı sıfırlanma zamanını söylerse (7 gün içinde), çalıştırma duraklatılır. Sunucunun başlattığı bir çalıştırma, örneğin bir hedefin bölümü ya da bir zamanlamanın çalıştırması, sıfırlanmadan 30 saniye sonra kendiliğinden devam eder. Sizin başlattığınız bir çalıştırma sizi bekler: konuşmada **Duraklatıldı** ifadesi, ardından sağlayıcının **kullanım sınırı. Sınır şu saatte sıfırlanır** ifadesi ve bir saat, ayrıca **Sürdür** (yalnızca siz) ve **İptal** (alandaki herkes) seçenekleri görünür.
+- **Durdur düğmesi:** **Sürdür** ya da **Tutulan iletileri gönder** düğmesine tıklayana kadar bekleyen hedef dışı uyandırmaları ve sıraya alınmış yönlendirme iletilerini tutar.
+- **Sunucu yeniden başlatması:** kullanıcı tarafından başlatılan ve kesintiye uğrayan çalıştırmalar, **Sürdür** beklenen bir **Kurtarma** uyandırması bırakır (kendiliğinden asla yeniden başlamazlar).
+- **Sağlayıcı kullanım sınırı:** sunucu tarafından başlatılan çalıştırmalar, sıfırlama 7 gün içindeyse sıfırlamadan 30 sn sonra otomatik devam eder; kullanıcı tarafından başlatılanlar **Sürdür** / **İptal** ile duraklar.
 
 ## Çalışma alanı sınırları
 
-Bir çalışma alanı yöneticisi sınırları bu sayfada, zamanlama listesinin altında belirler:
+Yöneticiler varsayılanları **Ayarlar → Çalışma alanı → Zamanlamalar** altında yapılandırır:
 
-- **Zamanlama sınırları**: bir ajanın bir konuşmada tutabileceği etkin ya da duraklatılmış zamanlama sayısı (10), çalışma alanı genelinde (50) ve tüm çalışma alanında (500); bir zamanlamanın varsayılan maliyet sınırı (50 dolar); ve cron zamanlamalarının ve günlük özetin kullandığı saat dilimi (başlangıçta UTC).
-- **Kimse yanıtlamadığında**: sunucunun başlattığı bir çalıştırmanın bir kişinin yanıtını ya da onayını ne kadar bekleyeceği (varsayılan olarak 72 saat) ve günlük özetin saati. Bkz. [Kimse yanıtlamadığında](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/#kimse-yanıtlamadığında).
+- **Zamanlama sınırları:** konuşma başına (`10`), ajan başına (`50`), çalışma alanı başına (`500`) etkin/duraklatılmış sınırlar, varsayılan maliyet sınırı (`$50`) ve saat dilimi (`UTC`).
+- **Kimse yanıt vermediğinde:** sunucu tarafından başlatılan çalıştırmalar için onay/soru zaman aşımı (varsayılan **72 saat**, aralık 1 saat–7 gün) ve günlük özet saati.
 
-## Ayrıca bakın
+## İlgili kılavuzlar
 
-- [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)
-- [Birlikte çalışan ajanlar](/tr-TR/kilavuz/nasil-yapilir/birlikte-calisan-ajanlar/)
-- [Slash komutları](/tr-TR/kilavuz/referans/slash-komutlari/)
-- [Uyandırma ve hedef araçları](/tr-TR/kilavuz/referans/mcp-araclari/#uyandırma-ve-hedef-araçları)
+- [Uzun süreli hedefler](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)
+- [Ajanları paralel ve birlikte çalıştırın](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/)
+- [Pipeline'lar ve tetikleyiciler](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
+
+## İlgili kavramlar
+
+- [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/)

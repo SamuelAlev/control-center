@@ -63,13 +63,35 @@ class AppLocalizationsTh extends AppLocalizations {
       'รีสตาร์ทแอปเพื่อใช้บิลด์เซิร์ฟเวอร์ล่าสุด';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'อัปเดตเซิร์ฟเวอร์ที่เชื่อมต่ออยู่และรีสตาร์ทโปรเซส cc_server ของเซิร์ฟเวอร์นั้น';
+
+  @override
   String get agentActivityWaiting => 'กำลังรอกิจกรรม…';
 
   @override
   String get created => 'สร้างแล้ว';
 
   @override
-  String get dictationStart => 'เริ่มป้อนด้วยเสียง';
+  String dictationStart(String shortcut) {
+    return 'เริ่มป้อนด้วยเสียง ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'หยุดป้อนด้วยเสียง ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'กดค้างเพื่อพูด ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'ปล่อยเพื่อหยุด';
+
+  @override
+  String get dictationFinalizing => 'กำลังสรุปผล…';
 
   @override
   String get dictationListening => 'กำลังฟัง…';
@@ -1680,7 +1702,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'ส่งการวินิจฉัยข้อขัดข้อง ข้อผิดพลาด และประสิทธิภาพเพื่อช่วยแก้บั๊ก (เฉพาะบิลด์เผยแพร่)';
+      'ส่งการวินิจฉัยข้อขัดข้อง ข้อผิดพลาด และประสิทธิภาพเพื่อช่วยแก้บั๊ก';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1691,14 +1713,14 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'ส่งการวินิจฉัยข้อขัดข้อง ข้อผิดพลาด และประสิทธิภาพ เพื่อแก้ปัญหาได้เร็วขึ้น (เฉพาะบิลด์เผยแพร่) เปลี่ยนได้ทุกเมื่อที่ การตั้งค่า → ความเป็นส่วนตัว';
+      'ส่งการวินิจฉัยข้อขัดข้อง ข้อผิดพลาด และประสิทธิภาพ เพื่อแก้ปัญหาได้เร็วขึ้น เปลี่ยนได้ทุกเมื่อที่ การตั้งค่า → ความเป็นส่วนตัว';
 
   @override
   String get usageAnalyticsTitle => 'แชร์ข้อมูลวิเคราะห์การใช้งาน';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'ไคลเอนต์ทั้งหมดของเซิร์ฟเวอร์นี้ส่งเหตุการณ์การใช้งานแบบใช้นามแฝง (หน้าจอ การกระทำ จำนวนครั้ง) เฉพาะบิลด์เผยแพร่ ไม่ส่งชื่อ เนื้อหาข้อความ พาธไฟล์ หรืออีเมลเลย';
+      'ไคลเอนต์ทั้งหมดของเซิร์ฟเวอร์นี้ส่งเหตุการณ์การใช้งานแบบใช้นามแฝง (หน้าจอ การกระทำ จำนวนครั้ง) ไม่ส่งชื่อ เนื้อหาข้อความ พาธไฟล์ หรืออีเมลเลย';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1714,7 +1736,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'ส่งเหตุการณ์การใช้งานแบบใช้นามแฝงจากไคลเอนต์ทั้งหมดของเซิร์ฟเวอร์นี้ เพื่อให้เรารู้ว่าฟีเจอร์ใดมีประโยชน์ (เฉพาะบิลด์เผยแพร่) ไม่ส่งชื่อ เนื้อหาข้อความ พาธไฟล์ หรืออีเมลเลย เปลี่ยนได้ทุกเมื่อที่ การตั้งค่า → ความเป็นส่วนตัว';
+      'ส่งเหตุการณ์การใช้งานแบบใช้นามแฝงจากไคลเอนต์ทั้งหมดของเซิร์ฟเวอร์นี้ เพื่อให้เรารู้ว่าฟีเจอร์ใดมีประโยชน์ ไม่ส่งชื่อ เนื้อหาข้อความ พาธไฟล์ หรืออีเมลเลย เปลี่ยนได้ทุกเมื่อที่ การตั้งค่า → ความเป็นส่วนตัว';
 
   @override
   String get blocked => 'ถูกบล็อก';
@@ -12585,7 +12607,16 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'cc_server ที่รันอยู่คือ $serverVersion ในขณะที่แอปนี้คือ $appVersion รีสตาร์ทแอปเพื่อใช้บิลด์เซิร์ฟเวอร์ล่าสุดที่มาพร้อมกัน ในการพัฒนา ให้สร้างใหม่ด้วย `dart build cli` ใน apps/cc_server';
+    return 'cc_server ที่รันอยู่คือ $serverVersion ในขณะที่แอปนี้คือ $appVersion รีสตาร์ทแอปเพื่อใช้บิลด์เซิร์ฟเวอร์ล่าสุดที่มาพร้อมกัน';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'เซิร์ฟเวอร์ที่เชื่อมต่ออยู่เก่ากว่าแอปนี้';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'cc_server ที่เชื่อมต่ออยู่คือ $serverVersion ในขณะที่แอปนี้คือ $appVersion อัปเดตเซิร์ฟเวอร์และรีสตาร์ทโปรเซส cc_server ของเซิร์ฟเวอร์นั้น';
   }
 
   @override
@@ -16846,6 +16877,72 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'เปิดไอคอนในถาดระบบเพื่อให้ Control Center ทำงานต่อได้ขณะปิดหน้าต่าง';
+
+  @override
+  String get desktopSectionDictation => 'ป้อนด้วยเสียงได้ทุกที่';
+
+  @override
+  String get desktopDictationShortcutTitle => 'ปุ่มลัด';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'กดในแอปใดก็ได้เพื่อเริ่มป้อนด้วยเสียง และกดอีกครั้งเพื่อแทรกข้อความตรงตำแหน่งเคอร์เซอร์';
+
+  @override
+  String get desktopDictationRecord => 'บันทึกปุ่มลัด';
+
+  @override
+  String get desktopDictationRecording => 'กดปุ่มลัด…';
+
+  @override
+  String get desktopDictationClear => 'นำปุ่มลัดออก';
+
+  @override
+  String get desktopDictationInvalid =>
+      'ใช้ปุ่มดัดแปลงร่วมกับตัวอักษร ตัวเลข หรือสเปซบาร์ หรือใช้ปุ่มฟังก์ชัน';
+
+  @override
+  String get desktopDictationReserved =>
+      'ระบบหรือแอปส่วนใหญ่ใช้การผสมปุ่มนี้อยู่แล้ว เลือกการผสมปุ่มอื่น';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'ระบบนี้ไม่อนุญาตให้แอปคงปุ่มลัดไว้ขณะที่แอปอื่นอยู่ด้านหน้า';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'อนุญาตให้ Control Center พิมพ์ในแอปอื่น';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS ขอสิทธิ์การช่วยการเข้าถึงก่อนที่แอปหนึ่งจะพิมพ์ในอีกแอปหนึ่งได้ หากไม่มีสิทธิ์นี้ ข้อความที่ป้อนด้วยเสียงจะถูกคัดลอก และคุณต้องวางเอง';
+
+  @override
+  String get desktopDictationPermissionAction => 'ขอสิทธิ์';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'ในระบบนี้ ข้อความที่ป้อนด้วยเสียงจะถูกคัดลอกไปยังคลิปบอร์ดเพื่อให้คุณวาง';
+
+  @override
+  String get dictationHudInserted => 'แทรกแล้ว';
+
+  @override
+  String get dictationHudCopied => 'คัดลอกแล้ว วางตรงที่คุณต้องการ';
+
+  @override
+  String get dictationHudNothingHeard => 'ไม่ได้ยินอะไร';
+
+  @override
+  String get dictationHudCancel => 'ยกเลิกการป้อนด้วยเสียง';
+
+  @override
+  String get dictationHudStop => 'หยุดและแทรก';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut ถูกใช้โดยแอปอื่นหรือโดยระบบแล้ว โปรดบันทึกปุ่มลัดอื่น';
+  }
 
   @override
   String get desktopSectionLogin => 'การเริ่มต้น';
@@ -22280,7 +22377,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22375,6 +22472,57 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentCanvasToolLaser => 'เลเซอร์พอยน์เตอร์';
 
   @override
+  String get documentCanvasToolFill => 'การเติม';
+
+  @override
+  String get documentCanvasToolEmbed => 'การฝัง';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name มีขนาดใหญ่เกินไป ผืนผ้าใบรองรับไฟล์ได้สูงสุด $megabytes MB';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'กำลังอัปโหลด $count ไฟล์',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'อัปโหลดแล้ว $count ไฟล์',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent จาก $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'รอคิว';
+
+  @override
+  String get documentCanvasUploadPaused => 'หยุดชั่วคราว';
+
+  @override
+  String get documentCanvasUploadPause => 'หยุดการอัปโหลดชั่วคราว';
+
+  @override
+  String get documentCanvasUploadResume => 'อัปโหลดต่อ';
+
+  @override
+  String get documentCanvasUploadCancel => 'ยกเลิกการอัปโหลด';
+
+  @override
   String get documentCanvasToolLock => 'คงเครื่องมือไว้หลังวาด';
 
   @override
@@ -22438,9 +22586,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentCanvasLink => 'ลิงก์';
 
   @override
-  String get documentCanvasEditPoints => 'แก้ไขจุด';
-
-  @override
   String get documentCanvasLock => 'ล็อก';
 
   @override
@@ -22459,19 +22604,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentCanvasOpacity => 'ความทึบ';
 
   @override
-  String get documentCanvasFill => 'การเติม';
-
-  @override
   String get documentCanvasSolid => 'ทึบ';
-
-  @override
-  String get documentCanvasFillHachure => 'เส้นขนาน';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'เส้นตัดกัน';
-
-  @override
-  String get documentCanvasFillZigzag => 'ซิกแซก';
 
   @override
   String get documentCanvasStrokeWidth => 'ความหนาเส้น';
@@ -22498,18 +22631,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'เส้นจุด';
 
   @override
-  String get documentCanvasSloppiness => 'ระดับความร่าง';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'สถาปนิก';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'ศิลปิน';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'นักวาดการ์ตูน';
-
-  @override
   String get documentCanvasEdges => 'มุม';
 
   @override
@@ -22519,16 +22640,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentCanvasRound => 'มน';
 
   @override
-  String get documentCanvasBreakPolygon => 'เปิดรูปหลายเหลี่ยม';
-
-  @override
   String get documentCanvasArrowType => 'ประเภทลูกศร';
 
   @override
   String get documentCanvasArrowSharpElbow => 'ข้อศอกคม';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'ข้อศอกมน';
 
   @override
   String get documentCanvasArrowheadStart => 'หัวลูกศรเริ่มต้น';
@@ -22549,32 +22664,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'สามเหลี่ยม';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'สามเหลี่ยมโครงร่าง';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'วงกลม';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'วงกลมโครงร่าง';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'ข้าวหลามตัดโครงร่าง';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: one';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: many';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Crow\'s foot: one or many';
-
-  @override
   String get documentCanvasFont => 'แบบอักษร';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'ลายมือ';
 
   @override
   String get documentCanvasFontNormal => 'ปกติ';
@@ -22607,19 +22697,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'จัดกึ่งกลางแนวตั้ง';
 
   @override
-  String get documentCanvasLinkToElement => 'ลิงก์ไปยังองค์ประกอบ';
-
-  @override
-  String get documentCanvasLinkPickElement => 'คลิกองค์ประกอบที่ต้องการลิงก์';
-
-  @override
-  String get documentCanvasLinkedElement => 'องค์ประกอบอื่นบนกระดานนี้';
-
-  @override
   String get documentCanvasLinkEdit => 'แก้ไขลิงก์';
-
-  @override
-  String get documentCanvasLinkRemove => 'ลบลิงก์';
 
   @override
   String get documentCanvasFindHint => 'ค้นหาบนผืนผ้าใบ';

@@ -1,8 +1,8 @@
 ---
 title: Ordliste
-description: Definisjoner av sentrale begreper som brukes gjennomgående i Control Center.
+description: Forklaringer i klarspråk på sentrale begreper som brukes gjennomgående i Control Center.
 slug: nb-NO/handbok/referanse/ordliste
-sourceHash: bd3739564c317365787770080b714b956a0a66b9
+sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,78 +12,78 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Arbeidsområde", "Den øverste isolasjonsleietakeren: agenter, repoer, områder, dokumenter, saker, minne og pipelines ligger i sin egen database, så ingenting i ett arbeidsområde er synlig fra et annet. Hver adresse i appen starter med /workspaces/<id>."],
-["Serverens eier", "Personen som satte opp serveren. Bare de oppretter arbeidsområder og kjører noe på serverens egen maskin utenfor en sandkasse; en arbeidsområdeadministrator er ikke serverens eier."],
-["Arbeidsområderolle", "Hva et medlem kan gjøre i et arbeidsområde: eier, administrator, medlem, leser eller gjest. Medlemskap, ikke en sammenkoblet enhet, er det som gir tilgang."],
-["Repository-tilgang", "Et medlems tilgang til ett repo i et arbeidsområde: ingen, lese, gjennomgå eller skrive. Eiere og administratorer har skrivetilgang; andre medlemmer starter uten tilgang, så medlemskap åpner aldri kode som kodeverten ikke ville vist dem."],
-["Brukernavn", "Navnet du velger deg selv på serveren, brukt til @-omtaler. Det er ikke påloggingen din hos GitHub eller en annen leverandør."],
-["Tilkoblede kontoer", "Dine egne pålogginger hos GitHub, GitLab, Bitbucket, Linear, Google Kalender og Slack, under Innstillinger → Du → Profil. De tilhører deg, ikke et arbeidsområde."],
-["Kodevert", "En kodevert: GitHub, GitLab eller Bitbucket Cloud. Kodevertet til hvert repo leses fra fjernkilden origin, og ett arbeidsområde kan ha repoer hos alle tre."],
-["Repo", "En Git-utsjekking registrert i ett arbeidsområde. Fjernkilden origin må peke på en støttet kodevert; registrering av samme utsjekking i et andre arbeidsområde lager et nytt, uavhengig repo."],
-["Isolert arbeidstre", "Kopien av et repo et område arbeider i, på sin egen gren. Agenter og du redigerer kopien; kildeutsjekkingen endres aldri."],
-["Kodegraf", "Indeksen over et repos symboler og hvordan de henger sammen, brukt til kodesøk, konsekvensspørringer og gruppering av en pull requests filer for gjennomgang."],
-["Commit-identitet", "Hvem commitene laget gjennom Control Center oppgir. Arbeid du starter, committes som deg, signert hvis du har satt opp en signeringsnøkkel; arbeid ingen ba om, for eksempel en tidsplan, committes som Control Center-boten."],
-["Commit-signeringsnøkkel", "Din egen SSH-signeringsnøkkel, laget og oppbevart av serveren under Innstillinger → Du → Commits. Den signerer bare commitene dine; du legger den offentlige halvdelen til på kontoen din hos kodeverten."],
-["Område", "Der personer og agenter arbeider sammen om ett tema, med de isolerte arbeidstrærne samtalene deler."],
-["Sidepanelmappe", "En arbeidsområdemappe som grupperer områder i sidepanelet. Den er privat til den deles, og rollen den gir (leser, redigerer, eier) gjelder for områdene som legges i den."],
-["Samtale", "En meldingsstrøm i et område, med egen historikk og modus. Et område kan ha flere, og ingen er hovedsamtalen."],
-["Tråd", "En samtale forankret til én melding i en annen samtale i samme område, som starter med en fersk agentkontekst. Tråder nøstes ikke."],
-["Modus", "Hvordan agenten i en samtale arbeider: Agent, Plan eller Orchestrate, satt per samtale. Gjennomgangsagenter kjører i en skrivebeskyttet gjennomgangsmodus."],
-["Dokument", "En Markdown-side i arbeidsområdets dokumenter, med undersider, historikk og direkte redigering. Den er privat for den som laget den til den deles, og agenter ser bare dokumentene som er delt med dem."],
-["Lerret", "Et whiteboard-dokument for tegning, former, piler og tekst, delt som alle andre dokumenter."],
-["Følg, styr og overta", "Følg viser en annen persons visning til du navigerer bort. Styr omdirigerer en kjørende agent fra samtalen. Overta setter agenten på pause ved en turgrense, slik at du kan redigere arbeidstreet dens, og deretter gi den tilbake."],
-["Agent", "En AI-arbeider i ett arbeidsområde, med et navn, instruksjoner, ferdigheter, en adapter og en modell."],
-["Adapter", "Kjøreren som utfører en agents turer: Control Center (innebygd), som kaller modellleverandørene direkte, eller Claude Code. Leverandører som Anthropic, OpenAI eller Cursor kobler seg til den innebygde adapteren."],
-["Kontopool", "To eller flere kontoer for én leverandør, eller for Claude Code, som roterer mellom hverandre: fastsatt, rundgang eller én om gangen. En konto som er tom for kvote, hoppes over til den tilbakestilles."],
-["Ferdighet", "En gjenbrukbar pakke med instruksjoner som en agent laster inn når den trenger den. En ferdighet installert fra GitHub er festet til en commit, og hver installasjon passerer en skanning først."],
-["Team", "En fast gruppe agenter med en leder. En sak tildelt et team går til lederen."],
-["Kjøring", "Én kjøring av en agent, fra prompten til slutten, med egen logg, kostnad og transkripsjon."],
-["Vekking", "En varig forespørsel om å starte eller fortsette en agents kjøring, med en årsak og personen den handler for. Hver kjøring serveren starter uten at noen skriver, begynner som en vekking, og vekkinger overlever en omstart."],
-["Tidsplan", "En regel som vekker en agent til et tidspunkt, med et intervall, etter en cron eller i agentens eget tempo, med en slutt, en kjøringsgrense og en kostnadsgrense. Lages med /loop, /schedule eller Innstillinger → Arbeidsområde → Tidsplaner."],
-["Overvåking", "En regel som vekker en agent når noe skjer: sjekkene på en pull request blir ferdige, den får en gjennomgang eller blir slått sammen, en miljøoppgave avsluttes, en sak avgjøres eller en pipeline-kjøring avsluttes."],
-["Mål", "Arbeid en agent holder fast ved, kjøring etter kjøring, til sjekker og en skrivebeskyttet gjennomgang bekrefter at det er ferdig, eller en person lukker det. Startes med /goal."],
-["Spørsmål", "Én agents spørsmål til en jevnbyrdig agent, registrert før det leveres og listet under Spørsmål i området. Den som spurte, vekkes én gang med svaret, eller med hvorfor det ikke finnes noe svar."],
-["Forbedringsforslag", "En endring i minne, en policy, en agents notater eller en ferdighet som en gjennomgang foreslår etter et verifisert mål eller på /refine. Ingenting endres før en person godtar det."],
-["Minne", "Det et arbeidsområde har lært: fakta med kildene deres, og policyer agenter følger. Agenter søker i det; du gjennomgår det under Innstillinger → Arbeidsområde → Minne."],
-["Plan Studio", "Redigeringsverktøyet for en plan: stegene som en graf, med anslag for kostnad, tid og risiko, redigert og godkjent før noe kjører."],
-["Orkestrering", "En stor forespørsel som en agent deler opp i en plan med saker og roller. Når en person godkjenner planen, kjører den som en pipeline."],
-["Pipeline", "En arbeidsflyt av steg (agentkjøringer, skript, betingelser) definert én gang og startet manuelt, av en utløser eller etter en tidsplan. Hver start er en kjøring."],
-["Handlingsklasse", "Hvilken type virkning et verktøykall har, for eksempel å slette en fil, pushe, åpne en pull request eller kjøre på verten. Sikkerhetsreglene avgjør per klasse om den tillates, spørres om først eller nektes."],
-["Stående godkjenning", "Det «Godkjenn i 8 timer» på et godkjenningskort etterlater: den samme smale handlingen (en gren, mappe, vert, kommando eller et verktøy) tillates uten å spørre til den utløper. Du opphever den under Innstillinger → Arbeidsområde → Agenttillatelser."],
-["Autonomivriden", "En innstilling per område og per agent: Bare foreslå, Handle med godkjenning eller Handle fritt. Den justerer sikkerhetsreglene for den agenten i det området."],
-["Sandkasse", "Den operativsystemnivå-innesperringen rundt en agents kommandoer: Seatbelt på macOS, bubblewrap på Linux og WSL2. Der serveren ikke har en, starter bare serverens eiers kjøringer."],
-["Agentkjøringens gateway", "Serverendepunktet som en agents GitHub-pushes og hentinger av egne repoer går gjennom. Den sjekker hver push mot sikkerhetsreglene dine og sender den med et token agenten aldri har."],
-["Rig", "En engangsmaskin en agent styrer live, og som du kan følge eller overta: en nettleser, et Linux-skrivebord, en Android-emulator, en iOS Simulator eller en innesluttet terminal."],
-["Isolert miljø", "Grensen for en VM-basert rig: sin egen kjerne, en engangsdisk og et nettverk som nekter som standard. Mobile rigger er engangs, men bruker vertens nettverk."],
-["Miljø", "Et arbeidsområdes definisjon av en stack et område kan starte for sitt arbeidstre (tjenester, prosesser, oppgaver og verktøy), på verten eller i en rig. Definert under Innstillinger → Arbeidsområde → Miljøer."],
-["Kodemodus", "Verktøyet repl, som kjører et JavaScript-skript som kaller kjøringens andre verktøy og bare returnerer det agenten trenger. Hver kjøring har det når serveren kan kjøre skript; Innstillinger → Arbeidsområde → Kodemodus setter grensene."],
-["Direkte verktøy", "Et verktøy en kjøring kaller med navn, med skjemaet i hver forespørsel: fil- og shellverktøyene, ask_user, task, todo_write, search_memory, send_message og modusens egne verb."],
-["Bare-skript-verktøy", "Et verktøy utenfor det direkte settet, som en kjøring bare når fra et skript, slik at beskrivelsen aldri når modellen. Når serveren ikke kan kjøre kjøringens skript, lastes det inn ved første bruk i stedet."],
-["Nestet kall", "Et verktøykall et skript gjør. Det passerer det samme modusfilteret, de samme sikkerhetsreglene og godkjenningene som et direkte kall."],
-["Kjører for kodemodus", "cc_codemode, programmet som følger med serveren og kjører ett skript etter at det har låst seg selv. Serveren starter ikke uten den."],
-["Kodekjøring", "Opptaket av ett skript: kildekoden, utdataene, grensene og hvert verktøykall det gjorde, listet under Observabilitet → Kodekjøringer."],
-["Innboks", "Arbeidsområdets startside: pull requests etter hvor de står i gjennomgangen, pluss alt annet som venter på deg."],
-["Gjennomgangsområde", "Det ene området bak en pull requests AI-gjennomgang, sjekket ut på pull requestens hode. Hver gjennomgangsagent legger sine funn der."],
-["Funn", "Ett problem en AI-gjennomgangsagent registrerer (lagret som en gjennomgangsnode), med en type, en alvorlighetsgrad, en fil og linje, en konfidens og eventuelt en rettelse. Vurderingen beregnes fra funnene, ikke fra prosa."],
-["Alvorlighetsgrad", "Hvor mye et funn betyr: Kritisk, Større, Mindre, Triviell eller Info. Verktøy tar den som en prioritet fra P0 (Kritisk) til P3 (Triviell og Info)."],
-["Klar for konsensus", "Et funn en annen gjennomgangsagent har bekreftet. En agent kan ikke bekrefte sitt eget."],
-["Gjennomgangsnivå", "Hvor grundig en gjennomgang kjører: lett (én gjennomgangsagent), balansert (standard) eller grundig (alle gjennomgangsagentene, ingenting nedgradert). Det sletter aldri et funn."],
-["Gjennomgangsakse", "Én poengsettingsbane i en gjennomgang: korrekthet, sikkerhet, testdekning, ytelse, visuelt eller API-kontrakt. En mislykket låst akse kan bare gjøre vurderingen strengere."],
-["Vurdering", "Gjennomgangens resultat: Ship, Hold eller Block. Et kritisk funn med 70 % konfidens eller mer blokkerer; ethvert annet kritisk eller større funn holder."],
-["Sak", "En arbeidsenhet, lokal eller synkronisert med Linear, GitHub Issues, Jira Cloud eller ClickUp, med hierarki, lenker og en ansvarlig som kan være en person, en agent eller et team."],
-["Prosjekt", "En lokal gruppe saker med egen oversikt og fremdrift. Det synkroniseres ikke til en sakstjeneste."],
-["Møte", "Et opptak transkribert på maskinen din, med talere skilt fra hverandre og et sammendrag av notater, handlingspunkter og beslutninger."],
-["Stemmeprofil", "En lagret stemme som gjenkjenner en taler på tvers av opptak i ett arbeidsområde."],
-["Kalenderhendelse", "En oppføring synkronisert fra en tilkoblet Google Kalender. Et møte er et opptak; en hendelse er avtalen det kan tilhøre."],
-["cc_server", "Den hodeløse serveren som eier dataene og kjører agenter, pipelines og alt annet. Skrivebords-, web- og telefonappene viser bare det serveren leverer."],
-["Skrivebordsapp", "Appen for macOS, Windows og Linux. Den kjører sin egen server, eller kobler til en annen et annet sted."],
-["Telefonapp", "Telefonklienten, sammenkoblet med serveren din med en QR-kode. Den når serveren direkte eller gjennom et ende-til-ende-forseglet relé, og kan gjøre mindre enn skrivebordsappen."],
-["Relé", "Mekleren som bærer en sammenkoblet enhets trafikk når den ikke kan nå serveren direkte. Den videresender bare forseglede rammer og kan ikke lese dem."],
-["Flåtearbeider", "cc_worker, en maskin som tar jobber fra en server og kjører dem. Den har ingen egne data."],
-["Control Center Connect", "En valgfri tjeneste som kjører leverandørpålogginger (GitHub, Google, Linear, Slack) for servere som ikke registrerer egne apper: hostet av Control Center, selvhostet eller av. Den ser aldri innholdet i repoer."],
-["Påloggingsspor", "Én leverandørs pålogging i nettleseren: github, google, linear, linear_app eller slack. Det kjører på din egen app eller på Connect, avhengig av hva som er valgt, og faller aldri tilbake til den andre."],
-["Installasjons-ID", "En servers identitet overfor én Connect, som tillater servere etter den. Å bytte serverens installasjonsnøkkel endrer den og logger alle ut av Connect."],
-["Evalueringssuite", "Et arbeidsområdes test av agentatferd: en prompt, en målagent og modus, og bedømmere. Fem startpakker følger med hvert arbeidsområde; Observabilitet → Kvalitet lister dem."],
+["Arbeidsområde", "Et isolert prosjektområde med egen database for agenter, repoer, områder, dokumenter, saker, minne og pipelines. Adresser i appen starter med /workspaces/<id>."],
+["Serverens eier", "Personen som først satte opp serveren. Bare de oppretter arbeidsområder, og bare de godkjenner eller kjører kjøring på verten utenfor en sandkasse (ulik en arbeidsområdeadministrator)."],
+["Arbeidsområderolle", "Et medlems tillatelsesnivå i et arbeidsområde: eier, administrator, medlem, leser eller gjest."],
+["Repo-tilgang", "Tilgang per repo i et arbeidsområde: ingen, lese, gjennomgå eller skrive. Kode krever fortsatt leserettighet i brukerens egen pålogging hos kodevert."],
+["Brukernavn", "Serverhåndtaket ditt, brukt til @-omtaler (skilt fra påloggingen din hos GitHub eller en annen leverandør)."],
+["Koblede kontoer", "Dine personlige pålogginger hos GitHub, GitLab, Bitbucket, Linear, Google Kalender og Slack under Innstillinger → Deg → Profil."],
+["Kodevert", "En kodevert: GitHub, GitLab eller Bitbucket Cloud. Oppdages per repo fra dets origin-remote."],
+["Repo", "En Git-utsjekking registrert i ett arbeidsområde. Registrering av samme mappe i to arbeidsområder lager to uavhengige kopier."],
+["Isolert arbeidstre", "Den separate kopien og grenen til et repo som eies av et område. Din lokale utsjekking berøres aldri."],
+["Kodegraf", "En indeks over symboler og kallkanter, brukt til kodesøk, konsekvensspørringer og gruppering av PR-gjennomgangskohorter."],
+["Commit-identitet", "Arbeid du starter, committes som deg (signert hvis konfigurert); automatisering uten tilsyn committes som Control Center-boten."],
+["Commit-signeringsnøkkel", "En SSH-signeringsnøkkel laget og lagret på serveren under Innstillinger → Deg → Commits, for å signere commitene dine på GitHub eller GitLab."],
+["Område", "Et rom der personer og agenter samarbeider om ett tema, med isolerte repokopier som deles på tvers av samtalene."],
+["Sidepanelmappe", "En arbeidsområdemappe som grupperer områder i sidepanelet. Privat til den deles; mappens roller gjelder for områder lagt i den."],
+["Samtale", "En meldingsstrøm i et område, med egen historikk og modus."],
+["Tråd", "En ikke-nøstet samtale forankret til én melding i en annen samtale, som starter med ny agentkontekst."],
+["Modus", "Atferd per samtale: Agent (skrivbar), Plan (skrivebeskyttet), Orkestrer (skrivebeskyttet) eller Gjennomgang (satt av systemet, skrivebeskyttet)."],
+["Dokument", "En Markdown-side med undersider, historikk og direkte redigering. Privat inntil den deles med personer, agenter eller arbeidsområdet."],
+["Lerret", "Et whiteboard-dokument for figurer, piler, tegninger, medieinnbygginger og tekst, delt som alle andre dokumenter."],
+["Følg, styr og ta over", "Følg speiler en medarbeiders skjerm. Styr legger veiledning i kø for en kjørende agent. Ta over setter kjøringer på pause slik at du trygt kan redigere arbeidstreet."],
+["Agent", "En AI-arbeider i ett arbeidsområde, med et navn, instruksjoner, ferdigheter, adapter og modell."],
+["Adapter", "Kjøreren som utfører en agent: Control Center (built-in) eller Claude Code."],
+["Kontopool", "To eller flere kontoer for én leverandør, eller for Claude Code, som roterer mellom hverandre: fastsatt, rundgang eller én om gangen."],
+["Ferdighet", "En gjenbrukbar instruksjonspakke, skannet og festet til en commit når den installeres fra GitHub (eller lastes fra et repos mappe for ferdigheter)."],
+["Team", "En navngitt gruppe agenter med en leder. Saker tildelt teamet vekker lederen."],
+["Kjøring", "Én kjøring av en agent, fra prompten til slutten, med egen transkripsjon, logg og kostnad."],
+["Vekking", "En varig databaseforespørsel om å starte eller fortsette en agentkjøring ved et tidspunkt eller en hendelse; overlever omstart av serveren."],
+["Tidsplan", "En regel som vekker en agent med intervall, cron, tidspunkt eller selvstyrt forsinkelse, med grenser for kjøringer og kostnad."],
+["Overvåking", "En regel som vekker en agent når en PR-sjekk/gjennomgang/sammenslåing, en miljøoppgave, en sak eller en pipeline-kjøring oppdateres."],
+["Mål", "Arbeid en agent holder fast ved, kjøring etter kjøring, til sjekker og gjennomgang bekrefter at det er ferdig, eller en person lukker det."],
+["Spørsmål", "Et sporet spørsmål til en jevnbyrdig agent under Generelt → Spørsmål; vekker den spørrende agenten én gang med resultatet."],
+["Forbedringsforslag", "En foreslått endring av minne, en policy, et agentnotat eller en ferdighet, laget etter et verifisert mål eller /refine. Krever godkjenning fra et menneske."],
+["Minne", "Kunnskap avgrenset til arbeidsområdet: søkbare fakta, alltid innlastede aktive policyer og private arbeidsnotater for agenter."],
+["Plan Studio", "Den visuelle grafredigereren for å inspisere, estimere, sammenligne, redigere og godkjenne planer og playbooker."],
+["Orkestrering", "Et stort mål delt opp i roller, delsaker og et syntesetrinn. Godkjenning gjør det deterministisk om til en pipeline."],
+["Pipeline", "En gjenbrukbar DAG-arbeidsflyt av agentkjøringer, skript, rutere og godkjenninger, utløst manuelt eller automatisk."],
+["Handlingsklasse", "En av 18 lukkede effektkategorier (for eksempel gitPush eller fileDelete) som sikkerhetsreglene tillater, spør om først eller nekter."],
+["Stående godkjenning", "En midlertidig, smal områderegel opprettet når du klikker «Godkjenn i 8 timer» på et godkjenningskort. Overstyrer aldri «Nekt»."],
+["Autonomivriden", "En innstilling per (område, agent): Standard, Bare foreslå, Handle med godkjenning eller Handle fritt."],
+["Sandkasse", "Operativsystemets innesperring rundt agentkommandoer (Seatbelt på macOS, bubblewrap på Linux/WSL2). Uten en starter bare serverens eiers kjøringer."],
+["Agentkjøringens gateway", "Serverendepunktet som formidler agentens Git-henting og GitHub-pushing, og sjekker sikkerhetsregler med serverlagrede tokens."],
+["Rig", "En engangsmaskin en agent styrer live (nettleser, Linux-skrivebord, Android, iOS Simulator eller terminal-VM)."],
+["Isolert miljø", "Grensen for en VM-basert rig: egen kjerne, engangsdisk og et nettverk som nekter som standard."],
+["Miljø", "En arbeidsområdedefinisjon av en stack per område som kjører (compose, CLI, prosess, oppgave eller skrivebordsapp), på verten eller i en rig."],
+["Kodemodus", "Verktøyet repl, som kjører et låst JavaScript-skript som kaller andre verktøy og bare returnerer det agenten trenger."],
+["Direkte verktøy", "Et kjerneverktøy hvis fulle skjema følger med hver forespørsel (fil- og shellverktøy, ask_user, task, todo_write, search_memory, send_message, modusverb)."],
+["Bare-skript-verktøy", "Et verktøy som bare nås fra et repl-skript når kodemodus er tilgjengelig (lastes ved første bruk ellers)."],
+["Nestet kall", "Et verktøykall i et repl-skript; passerer samme modusfilter, sikkerhetsregler og godkjenningsforespørsler som et direkte kall."],
+["Kjører for kodemodus", "cc_codemode, prosessen som følger med og kjører repl-skript innenfor OS-låsing."],
+["Kodekjøring", "Den registrerte revisjonsoppføringen for ett repl-skript under Observabilitet → Kodekjøringer."],
+["Innboks", "Arbeidsområdets startvisning, som grupperer ventende godkjenninger, synkroniseringsproblemer, mål og pull requests som krever oppmerksomhet."],
+["Gjennomgangsområde", "Det isolerte området bak en pull requests AI-gjennomgang, sjekket ut på pull requestens hode-commit."],
+["Funn", "Et strukturert problem en AI-gjennomgangsagent registrerer (lagret som en gjennomgangsnode), med type, alvorlighetsgrad, sted, konfidens og eventuelt en rettelse."],
+["Alvorlighetsgrad", "Funnvekt: Kritisk (P0), Alvorlig (P1), Mindre (P2), Triviell (P3) eller Info (P3)."],
+["Klar for konsensus", "Et funn en likeverdig gjennomgangsagent har bekreftet (agenter kan ikke bekrefte sine egne)."],
+["Gjennomgangsnivå", "Hvor grundig AI-gjennomgangen er: lett, balansert (standard) eller grundig. Den sletter aldri funn."],
+["Gjennomgangsakse", "Én poengbane i en AI-gjennomgang: korrekthet, sikkerhet, testgap, ytelse, visuelt eller API-kontrakt."],
+["Konklusjon", "AI-gjennomgangens utfall: Ship, Hold eller Block."],
+["Sak", "En sporbar arbeidsenhet (lokal eller synkronisert med Linear) med hierarki, relasjoner og en tildelt."],
+["Prosjekt", "En gruppering av saker som bare finnes lokalt, med en fremdriftslinje for fullføring."],
+["Møte", "Et opptak transkribert lokalt, med talere skilt fra hverandre, notater, handlingspunkter og beslutninger."],
+["Stemmeprofil", "Et lagret stemmeavtrykk som gjenkjenner en taler på tvers av møter i ett arbeidsområde."],
+["Kalenderhendelse", "En oppføring synkronisert fra Google Kalender (kan kobles til et møteopptak)."],
+["cc_server", "Den hodeløse serveren som eier alle databaser, legitimasjon og agentkjøring."],
+["Skrivebordsapp", "Den native klienten for macOS, Windows og Linux. Kan være vert for cc_server lokalt eller koble til eksternt."],
+["Telefonapp", "Den sammenkoblede Remote-webappen for mobile godkjenninger, chat, saker og PR-er (uten terminaler, redigerere eller rigger)."],
+["Relé", "Reserveformidler som videresender ende-til-ende-kryptert trafikk mellom en sammenkoblet telefon og serveren uten å lese klartekst."],
+["Flåtearbeider", "cc_worker, en tilstandsløs utfører som leier jobber fra cc_server."],
+["Control Center Connect", "Valgfri OAuth-proxy som håndterer leverandørpålogginger (GitHub, Google, Linear, Slack) uten å eksponere repokode."],
+["Påloggingsspor", "Én leverandørs påloggingsflyt i nettleseren: github, google, linear, linear_app eller slack."],
+["Installasjons-ID", "En servers identitet overfor Connect, avledet fra installasjonsnøkkelen."],
+["Evalueringssuite", "En testdefinisjon for arbeidsområdets agent med prompt, modus, valgfri fixture og bedømmere."],
 ];
 
 <StructuredData
@@ -103,169 +103,168 @@ export const glossaryTerms = [
 
 ## Arbeidsområder og personer
 
-**Arbeidsområde**: Den øverste leietakeren: agenter, repoer, områder, dokumenter, saker, minne og pipelines ligger i sin egen database, så ingenting i ett arbeidsområde er synlig fra et annet. Hver adresse i appen starter med `/workspaces/<id>`. Se [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/).
+**Arbeidsområde**: Et isolert prosjektområde med egen database for agenter, repoer, områder, dokumenter, saker, minne og pipelines. Adresser i appen starter med `/workspaces/<id>`. Se [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/).
 
-**Serverens eier**: Personen som satte opp serveren. Bare de oppretter arbeidsområder og kjører noe på serverens egen maskin utenfor en sandkasse; en arbeidsområdeadministrator er ikke serverens eier. Se [Serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier).
+**Serverens eier**: Personen som først satte opp serveren. Bare de oppretter arbeidsområder og godkjenner eller kjører kjøring på verten utenfor en sandkasse (ulik en arbeidsområdeadministrator). Se [Tillatelser, roller og SSO](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier).
 
-**Arbeidsområderolle**: Hva et medlem kan gjøre i et arbeidsområde: `owner`, `admin`, `member`, `viewer` eller `guest`. Medlemskap, ikke en sammenkoblet enhet, er det som gir tilgang. Se [Administrer medlemmer](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/).
+**Arbeidsområderolle**: Et medlems tillatelsesnivå i et arbeidsområde: `owner`, `admin`, `member`, `viewer` eller `guest`. Se [Medlemmer og tilgang til arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/).
 
-**Repository-tilgang**: Et medlems tilgang til ett repo i et arbeidsområde: ingen, lese, gjennomgå eller skrive. Eiere og administratorer har skrivetilgang; andre medlemmer starter uten tilgang, så medlemskap åpner aldri kode som kodeverten ikke ville vist dem. Se [Autorisasjon](/nb-NO/handbok/konsepter/autorisasjon/).
+**Repo-tilgang**: Tilgang per repo i et arbeidsområde: `none`, `read`, `review` eller `write`. Kode krever fortsatt lesetilgang i brukerens egen pålogging hos kodevert. Se [Tillatelser, roller og SSO](/nb-NO/handbok/konsepter/autorisasjon/).
 
-**Brukernavn**: Navnet du velger deg selv på serveren, brukt til @-omtaler. Det er ikke påloggingen din hos GitHub eller en annen leverandør.
+**Brukernavn**: Serverhåndtaket ditt, brukt til `@`-omtaler (skilt fra påloggingen din hos GitHub eller en annen leverandør).
 
-**Koblede kontoer**: Dine egne pålogginger hos GitHub, GitLab, Bitbucket, Linear, Google Kalender og Slack, under **Innstillinger → Deg → Profil**. De tilhører deg, ikke et arbeidsområde. Se [Koble til en kodevert](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/).
+**Koblede kontoer**: Dine personlige pålogginger hos GitHub, GitLab, Bitbucket, Linear, Google Kalender og Slack under **Innstillinger → Deg → Profil**. Se [Koble til en kodevert](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/).
 
 ## Repositorier og kode
 
-**Kodevert**: En kodevert: GitHub, GitLab eller Bitbucket Cloud. Hvert repositorys kodevert leses fra `origin`-remoten, og ett arbeidsområde kan ha repositorier hos alle tre. Se [Koble til en kodevert](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/).
+**Kodevert**: En kodevert: GitHub, GitLab eller Bitbucket Cloud. Oppdages per repo fra `origin`-remoten. Se [GitHub, GitLab og Bitbucket](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/).
 
-**Arkiv**: En Git-sjekkout registrert i ett arbeidsområde. Dens `origin`-remote må peke til en støttet kodevert. Registrerer du den samme sjekkouten i et andre arbeidsområde, får du et andre, uavhengig arkiv. Se [Legg til arkiver](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/).
+**Repo**: En Git-utsjekking registrert i ett arbeidsområde. Registrering av samme mappe i to arbeidsområder lager to uavhengige kopier. Se [Legg til repoer og søk i kode](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/).
 
-**Isolert worktree**: Kopien av et arkiv et område jobber i, på sin egen gren. Agenter og du redigerer kopien; kildesjekkouten endres aldri. Se [Områder](/nb-NO/handbok/slik-gjor-du/omrader/).
+**Isolert arbeidstre**: Den separate kopien og grenen til et repo som eies av et område. Din lokale utsjekking berøres aldri. Se [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/).
 
-**Kodegraf**: Indeksen over et arkivs symboler og hvordan de henger sammen, brukt til kodesøk, konsekvensspørringer og gruppering av en pull requests filer for gjennomgang. Se [Kodeintelligens](/nb-NO/handbok/konsepter/kodeintelligens/).
+**Kodegraf**: En indeks over symboler og kallkanter, brukt til kodesøk, konsekvensspørringer og gruppering av PR-gjennomgangskohorter. Se [Minne og kodeintelligens](/nb-NO/handbok/konsepter/minne-og-kunnskap/).
 
-**Commit-identitet**: Hvem commitene som lages gjennom Control Center oppgir. Arbeid du starter, committes som deg, signert hvis du har satt opp en signeringsnøkkel. Arbeid ingen ba om, som en tidsplan, committes som Control Center-boten. Se [GitHub-integrasjon](/nb-NO/handbok/slik-gjor-du/github-integrasjon/).
+**Commit-identitet**: Arbeid du starter, committes som deg (signert hvis konfigurert); automatisering uten tilsyn committes som Control Center-boten. Se [GitHub, GitLab og Bitbucket](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/#commit-kreditering-og-verifisert-signering).
 
-**Commit-signeringsnøkkel**: Din egen SSH-signeringsnøkkel, laget og oppbevart av serveren under **Innstillinger → Deg → Commits**. Den signerer bare dine commits. Du legger den offentlige delen til på kontoen din hos kodeverten. Se [GitHub-integrasjon](/nb-NO/handbok/slik-gjor-du/github-integrasjon/).
+**Commit-signeringsnøkkel**: En SSH-signeringsnøkkel laget og lagret på serveren under **Innstillinger → Deg → Commits** for å signere commitene dine på GitHub eller GitLab.
 
 ## Områder, samtaler og dokumenter
 
-**Område**: Der personer og agenter jobber sammen om ett tema, med de isolerte worktreene samtalene deler. Se [Områder](/nb-NO/handbok/slik-gjor-du/omrader/).
+**Område**: Et rom der personer og agenter samarbeider om ett tema, med isolerte repokopier som deles på tvers av samtalene. Se [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/).
 
-**Sidepanelmappe**: En arbeidsområdemappe som grupperer områder i sidepanelet. Den er privat til den deles, og rollen den gir (leser, redigerer eller eier) gjelder videre til områdene som ligger i den. Se [Organiser områder i mapper](/nb-NO/handbok/slik-gjor-du/omrader/#organiser-områder-i-mapper).
+**Sidepanelmappe**: En arbeidsområdemappe som grupperer områder i sidepanelet. Privat til den deles; mappens roller gjelder for områder lagt i den.
 
-**Samtale**: Én meldingsstrøm i et område, med egen historikk og egen modus. Et område kan ha flere, og ingen av dem er hovedsamtalen. Se [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/).
+**Samtale**: En meldingsstrøm i et område, med egen historikk og modus.
 
-**Tråd**: En samtale forankret til én melding i en annen samtale i samme område, som starter med en fersk agentkontekst. Tråder nøstes ikke. Se [Områder](/nb-NO/handbok/slik-gjor-du/omrader/).
+**Tråd**: En ikke-nøstet samtale forankret til én melding i en annen samtale, som starter med ny agentkontekst.
 
-**Modus**: Hvordan agenten i en samtale fungerer: **Agent**, **Plan** eller **Orkestrer**, satt per samtale. Gjennomgangsagenter kjører i en skrivebeskyttet gjennomgangsmodus. Se [Moduser](/nb-NO/handbok/konsepter/moduser/).
+**Modus**: Atferd per samtale: **Agent** (skrivbar), **Plan** (skrivebeskyttet), **Orkestrer** (skrivebeskyttet) eller systemsatt **Gjennomgang** (skrivebeskyttet). Se [Hvordan agenter fungerer](/nb-NO/handbok/konsepter/agentmodell/#samtalemoduser).
 
-**Dokument**: En Markdown-side i arbeidsområdets **Dokumenter**, med undersider, historikk og sanntidsredigering. Det er privat for den som opprettet det til det deles, og agenter ser bare dokumentene som er delt med dem. Se [Dokumenter](/nb-NO/handbok/slik-gjor-du/dokumenter/).
+**Dokument**: En Markdown-side med undersider, historikk og direkte redigering. Privat inntil den deles med personer, agenter eller arbeidsområdet. Se [Dokumenter og lerret](/nb-NO/handbok/slik-gjor-du/dokumenter/).
 
-**Lerret**: Et whiteboard-dokument for tegning, figurer, piler og tekst, delt som alle andre dokumenter. Se [Dokumenter](/nb-NO/handbok/slik-gjor-du/dokumenter/).
+**Lerret**: Et whiteboard-dokument for figurer, piler, tegninger, medieinnbygginger og tekst, delt som alle andre dokumenter.
 
-**Følg, styr og ta over**: Følg viser en annen persons visning til du navigerer bort. Styr omdirigerer en kjørende agent fra samtalen. Ta over setter agenten på pause ved en grense mellom to turer, slik at du kan redigere worktreen, og gir deretter tilbake. Se [Flerbruker](/nb-NO/handbok/konsepter/flerbruker/).
+**Følg, styr og ta over**: Følg speiler en medarbeiders skjerm. Styr legger veiledning i kø for en kjørende agent. Ta over setter kjøringer på pause slik at du trygt kan redigere arbeidstreet. Se [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/).
 
 ## Agenter og kjøringer
 
-**Agent**: En KI-arbeider i ett arbeidsområde, med et navn, instruksjoner, ferdigheter, en adapter og en modell. Se [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/).
+**Agent**: En AI-arbeider i ett arbeidsområde, med et navn, instruksjoner, ferdigheter, adapter og modell. Se [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/).
 
-**Adapter**: Kjøreren som utfører en agents turer: **Control Center (built-in)**, som kaller modellleverandørene direkte, eller **Claude Code**. Leverandører som Anthropic, OpenAI eller Cursor kobles til den innebygde adapteren. Se [Administrer adaptere og modeller](/nb-NO/handbok/slik-gjor-du/adaptere/).
+**Adapter**: Kjøreren som utfører en agent: **Control Center (built-in)** eller **Claude Code**. Se [Modelleverandører og adaptere](/nb-NO/handbok/slik-gjor-du/adaptere/).
 
-**Kontopool**: To eller flere kontoer for én leverandør, eller for Claude Code, som kjøringer veksler mellom: festet, på omgang eller én om gangen. En konto som er tom for kvote, hoppes over til den tilbakestilles. Se [Bruk flere kontoer](/nb-NO/handbok/slik-gjor-du/adaptere/#roter-over-flere-kontoer).
+**Kontopool**: Flere pålogginger for én leverandør, eller for Claude Code, som roteres som fastsatt, rundgang eller én om gangen.
 
-**Ferdighet**: En gjenbrukbar pakke med instruksjoner som en agent laster når den trenger det. En ferdighet installert fra GitHub er festet til en commit, og hver installasjon passerer en skanning først. Se [Installer og administrer ferdigheter](/nb-NO/handbok/slik-gjor-du/administrer-skills/).
+**Ferdighet**: En gjenbrukbar instruksjonspakke, skannet og festet til en commit når den installeres fra GitHub (eller lastes fra et repos mappe for ferdigheter). Se [Ferdigheter og arbeidsområdeminne](/nb-NO/handbok/slik-gjor-du/administrer-skills/).
 
-**Team**: En fast gruppe agenter med en leder. En sak tildelt et team går til lederen. Se [Bygg et team](/nb-NO/handbok/slik-gjor-du/bygg-agentteam/).
+**Team**: En navngitt gruppe agenter med en leder. Saker tildelt teamet vekker lederen. Se [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/#bygg-et-agentteam).
 
-**Kjør**: Én kjøring av en agent, fra prompten til slutten, med egen logg, kostnad og transkripsjon. Se [Livssyklus for agentutsendelse](/nb-NO/handbok/konsepter/livssyklus-agentutsending/).
+**Kjøring**: Én kjøring av en agent, fra prompten til slutten, med egen transkripsjon, logg og kostnad.
 
-**Vekking**: En varig forespørsel om å starte eller fortsette en agents kjøring, med en årsak og personen den handler for. Hver kjøring serveren starter uten at noen skriver, begynner som en vekking, og vekkinger overlever en omstart. Se [Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/).
+**Vekking**: En varig databaseforespørsel om å starte eller fortsette en agentkjøring ved et tidspunkt eller en hendelse; overlever omstart av serveren. Se [Tidsplaner og hendelsesvekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/).
 
-**Tidsplan**: En regel som vekker en agent på et tidspunkt, med et intervall, på en cron eller i agentens eget tempo, med en slutt, en kjøringsgrense og en kostnadsgrense. Lages med `/loop`, `/schedule` eller **Innstillinger → Arbeidsområde → Tidsplaner**. Se [Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/).
+**Tidsplan**: En regel som vekker en agent med intervall, cron, tidspunkt eller selvstyrt forsinkelse, med grenser for kjøringer og kostnad.
 
-**Overvåking**: En regel som vekker en agent når noe skjer: sjekkene på en pull request blir ferdige, den får en gjennomgang eller blir slått sammen, en miljøoppgave avsluttes, en sak avgjøres eller en pipeline-kjøring avsluttes. Se [Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/).
+**Overvåking**: En regel som vekker en agent når en PR-sjekk/gjennomgang/sammenslåing, en miljøoppgave, en sak eller en pipeline-kjøring oppdateres.
 
-**Mål**: Arbeid som en agent holder på med, kjøring etter kjøring, til sjekker og en skrivebeskyttet gjennomgang bekrefter at det er ferdig, eller en person lukker det. Startes med `/goal`. Se [Jobb mot et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/).
+**Mål**: Arbeid en agent holder fast ved, kjøring etter kjøring, til sjekker og gjennomgang bekrefter at det er ferdig, eller en person lukker det. Se [Langvarige mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/).
 
-**Spørsmål**: Én agents spørsmål til en jevnbyrdig agent, registrert før det leveres og oppført under **Spørsmål** i området. Den som spurte, vekkes én gang med svaret, eller med hvorfor det ikke finnes noe svar. Se [Agenter som samarbeider](/nb-NO/handbok/slik-gjor-du/agenter-samarbeider/).
+**Spørsmål**: Et sporet spørsmål til en jevnbyrdig agent under **Generelt → Spørsmål**; vekker den spørrende agenten én gang med resultatet.
 
-**Forbedringsforslag**: En endring i minne, en policy, et agentnotat eller en ferdighet som en gjennomgang foreslår etter et verifisert mål eller med `/refine`. Ingenting endres før en person godtar det. Se [Minne og kunnskap](/nb-NO/handbok/konsepter/minne-og-kunnskap/).
+**Forbedringsforslag**: Et foreslått minne-, policy-, agentnotat- eller ferdighetsendring laget etter et verifisert mål eller `/refine`. Krever godkjenning fra et menneske.
 
-**Minne**: Det et arbeidsområde har lært: fakta med kildene sine, og policyer agenter følger. Agenter søker i det; du gjennomgår det under **Innstillinger → Arbeidsområde → Minne**. Se [Administrer minne](/nb-NO/handbok/slik-gjor-du/administrer-minne/).
+**Minne**: Kunnskap avgrenset til arbeidsområdet: søkbare fakta, alltid innlastede aktive policyer og private arbeidsnotater for agenter. Se [Minne og kodeintelligens](/nb-NO/handbok/konsepter/minne-og-kunnskap/).
 
-**Plan Studio**: Redigeringsverktøyet for en plan: stegene som en graf, med anslag for kostnad, tid og risiko, redigert og godkjent før noe kjøres. Se [Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/).
+**Plan Studio**: Den visuelle grafredigereren for å inspisere, estimere, sammenligne, redigere og godkjenne planer og playbooker. Se [Planmodus og Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/).
 
-**Orkestrering**: En stor forespørsel som en agent deler opp i en plan med saker og roller. Når en person har godkjent planen, kjøres den som en pipeline. Se [Orkestrering](/nb-NO/handbok/konsepter/orkestrering/).
+**Orkestrering**: Et stort mål delt opp i roller, delsaker og et syntesetrinn. Godkjenning gjør det deterministisk om til en pipeline.
 
-**Pipeline**: En arbeidsflyt av steg (agentkjøringer, skript, betingelser) som defineres én gang og startes for hånd, ved en utløser eller etter en tidsplan. Hver start er en kjøring. Se [Pipelines](/nb-NO/handbok/konsepter/pipelines/).
+**Pipeline**: En gjenbrukbar DAG-arbeidsflyt av agentkjøringer, skript, rutere og godkjenninger, utløst manuelt eller automatisk. Se [Saker, pipelines og orkestrering](/nb-NO/handbok/konsepter/saker/).
 
 ## Sikkerhet og maskiner
 
-**Handlingsklasse**: Hva slags effekt et verktøykall har, for eksempel å slette en fil, pushe, åpne en pull request eller kjøre på verten. Sikkerhetsreglene avgjør per klasse om den skal tillates, spørres om først eller nektes. Se [Sikkerhetsregler](/nb-NO/handbok/konsepter/tillatelsesregler/).
+**Handlingsklasse**: En av 18 lukkede effektkategorier (for eksempel `gitPush` eller `fileDelete`) som sikkerhetsreglene tillater, spør om først eller nekter. Se [Sandkasser og sikkerhetsregler](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/).
 
-**Stående godkjenning**: Det som **Godkjenn i 8 timer** på et godkjenningskort etterlater: samme snevre handling (en gren, mappe, vert, kommando eller et verktøy) tillates uten å spørre til den utløper. Du opphever den under **Innstillinger → Arbeidsområde → Agenttillatelser**. Se [Konfigurer sikkerhetsregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/).
+**Stående godkjenning**: En midlertidig, smal områderegel opprettet når du klikker **Godkjenn i 8 timer** på et godkjenningskort. Overstyrer aldri **Nekt**.
 
-**Autonomivriden**: En innstilling per område og per agent: **Bare foreslå**, **Handle med godkjenning** eller **Handle fritt**. Den justerer sikkerhetsreglene for den agenten i det området. Se [Områder](/nb-NO/handbok/slik-gjor-du/omrader/).
+**Autonomivriden**: En innstilling per (område, agent): **Standard**, **Bare foreslå**, **Handle med godkjenning** eller **Handle fritt**.
 
-**Sandkasse**: Operativsystemets innesperring rundt en agents kommandoer: Seatbelt på macOS, bubblewrap på Linux og WSL2. Der serveren ikke har noen, starter bare kjøringene til serverens eier. Se [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/).
+**Sandkasse**: Operativsystemets innesperring rundt agentkommandoer (Seatbelt på macOS, bubblewrap på Linux/WSL2). Uten en starter bare serverens eiers kjøringer.
 
-**Agentkjøringsgateway**: Serverendepunktet som en agents GitHub-pusher og hentinger av dens egne arkiver går gjennom. Den sjekker hver push mot sikkerhetsreglene dine og sender den med et token agenten aldri har. Se [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/).
+**Agentkjøringens gateway**: Serverendepunktet som formidler agentens Git-henting og GitHub-pushing, og sjekker sikkerhetsregler med serverlagrede tokens.
 
-**Stasjon**: En engangsmaskin en agent styrer live, og som du kan se på eller ta over: en nettleser, et Linux-skrivebord, en Android-emulator, en iOS-simulator eller en innelukket terminal. Se [Stasjoner og isolerte miljøer](/nb-NO/handbok/konsepter/stasjoner/).
+**Rig**: En engangsmaskin en agent styrer live (nettleser, Linux-skrivebord, Android, iOS Simulator eller terminal-VM). Se [Rigger (engangsmaskiner)](/nb-NO/handbok/konsepter/stasjoner/).
 
-**Isolert miljø**: Grensen for en VM-støttet stasjon: sin egen kjerne, en engangsdisk og et nettverk som nekter som standard. Mobile stasjoner er engangs, men bruker vertens nettverk. Se [Stasjoner og isolerte miljøer](/nb-NO/handbok/konsepter/stasjoner/).
+**Isolert miljø**: Grensen for en VM-basert rig: egen kjerne, engangsdisk og et nettverk som nekter som standard.
 
-**Miljø**: Et arbeidsområdes definisjon av en stack et område kan starte for sin worktree (tjenester, prosesser, oppgaver og verktøy), på verten eller i en stasjon. Defineres under **Innstillinger → Arbeidsområde → Miljøer**. Se [Miljøreferanse](/nb-NO/handbok/referanse/miljoer/).
+**Miljø**: En arbeidsområdedefinisjon av en stack per område som kjører (compose, CLI, prosess, oppgave eller skrivebordsapp), på verten eller i en rig. Se [Referanse for miljøer og rigger](/nb-NO/handbok/referanse/miljoer/).
 
 ## Kodemodus
 
-**Kodemodus**: `repl`-verktøyet, som kjører et JavaScript-skript som kaller kjøringens andre verktøy og bare returnerer det agenten trenger. Hver kjøring har det når serveren kan kjøre skript. **Innstillinger → Arbeidsområde → Kodemodus** setter grensene. Se [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
+**Kodemodus**: `repl`-verktøyet, som kjører et låst JavaScript-skript som kaller andre verktøy og bare returnerer det agenten trenger. Se [Verktøykontekst og kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
 
-**Direkte verktøy**: Et verktøy en kjøring kaller med navn, med skjemaet i hver forespørsel: fil- og shellverktøyene, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` og modusens egne verb. Se [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
+**Direkte verktøy**: Et kjerneverktøy hvis fulle skjema følger med hver forespørsel (fil- og shellverktøy, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, modusverb).
 
-**Verktøy bare for skript**: Et verktøy utenfor det direkte settet, som en kjøring bare når fra et skript, slik at beskrivelsen aldri når modellen. Når serveren ikke kan kjøre kjøringens skript, lastes det ved første bruk i stedet. Se [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
+**Bare-skript-verktøy**: Et verktøy som bare nås fra et `repl`-skript når kodemodus er tilgjengelig (lastes ved første bruk ellers).
 
-**Nøstet kall**: Et verktøykall et skript gjør. Det passerer samme modusfilter, sikkerhetsregler og godkjenning som et direkte kall. Se [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
+**Nestet kall**: Et verktøykall i et `repl`-skript; passerer samme modusfilter, sikkerhetsregler og godkjenningsforespørsler som et direkte kall.
 
-**Kjører for kodemodus**: `cc_codemode`, programmet som følger med serveren og kjører ett skript etter å ha låst seg selv. Serveren starter ikke uten det. Se [Kodemodus](/nb-NO/handbok/konsepter/kodemodus/).
+**Kjører for kodemodus**: `cc_codemode`, prosessen som følger med og kjører `repl`-skript innenfor OS-låsing.
 
-**Kodekjøring**: Opptaket av ett skript: kildekoden, utdataene, grensene og hvert verktøykall det gjorde, listet under **Observabilitet → Kodekjøringer**. Se [Observabilitet](/nb-NO/handbok/slik-gjor-du/observability/).
+**Kodekjøring**: Den registrerte revisjonsoppføringen for ett `repl`-skript under **Observabilitet → Kodekjøringer**.
 
 ## Pull requests og gjennomgang
 
-**Innboks**: Arbeidsområdets startside: pull requests sortert etter hvor de står i gjennomgangen, pluss alt annet som venter på deg. Se [Sorter innboksen](/nb-NO/handbok/slik-gjor-du/prioriter-innboks/).
+**Innboks**: Arbeidsområdets startvisning, som grupperer ventende godkjenninger, synkroniseringsproblemer, mål og pull requests som krever oppmerksomhet. Se [Innboks, varsler og nyhetsstrøm](/nb-NO/handbok/slik-gjor-du/prioriter-innboks/).
 
-**Gjennomgangsområde**: Det ene området bak en pull requests AI-gjennomgang, sjekket ut på pull requestens hode. Hver gjennomgangsagent fører inn sine funn der. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#ett-gjennomgangsområde-per-pr).
+**Gjennomgangsområde**: Det isolerte området bak en pull requests AI-gjennomgang, sjekket ut på pull requestens hode-commit. Se [AI-gjennomgang av pull requests](/nb-NO/handbok/konsepter/ai-gjennomgang/).
 
-**Funn**: Ett problem en AI-gjennomgangsagent registrerer (lagret som en gjennomgangsnode), med en type, en alvorlighetsgrad, en fil og linje, en konfidensgrad og eventuelt en rettelse. Konklusjonen beregnes fra funnene, ikke fra løpende tekst. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#gjennomgangsknoder-funn-som-data-ikke-prosa).
+**Funn**: Et strukturert problem en AI-gjennomgangsagent registrerer (lagret som en gjennomgangsnode), med type, alvorlighetsgrad, sted, konfidens og eventuelt en rettelse.
 
-**Alvorlighetsgrad**: Hvor mye et funn betyr: **Kritisk**, **Alvorlig**, **Mindre**, **Triviell** eller **Info**. Verktøy tar den som prioritet fra `P0` (Kritisk) til `P3` (Triviell og Info). Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#dommen).
+**Alvorlighetsgrad**: Funnvekt: **Kritisk** (`P0`), **Alvorlig** (`P1`), **Mindre** (`P2`), **Triviell** (`P3`), eller **Info** (`P3`).
 
-**Consensus-ready**: Et funn som en annen gjennomgangsagent har bekreftet. En agent kan ikke bekrefte sitt eget funn. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#peer-konsensus).
+**Klar for konsensus**: Et funn en likeverdig gjennomgangsagent har bekreftet (agenter kan ikke bekrefte sine egne).
 
-**Gjennomgangsnivå**: Hvor grundig en gjennomgang kjøres: `light` (én gjennomgangsagent), `balanced` (standard) eller `thorough` (alle gjennomgangsagenter, ingenting nedgraderes). Det sletter aldri et funn. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#nivåer-for-gjennomgang).
+**Gjennomgangsnivå**: Hvor grundig AI-gjennomgangen er: `light`, `balanced` (standard) eller `thorough`. Den sletter aldri funn.
 
-**Gjennomgangsakse**: Én poenglinje i en gjennomgang: korrekthet, sikkerhet, testhull, ytelse, visuelt eller API-kontrakt. Et mislykket portstyrt område kan bare gjøre konklusjonen strengere. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#gjennomgangsakser-og-porter).
+**Gjennomgangsakse**: Én poengbane i en AI-gjennomgang: korrekthet, sikkerhet, testgap, ytelse, visuelt eller API-kontrakt.
 
-**Konklusjon**: Gjennomgangens utfall: **Ship**, **Hold** eller **Block**. Et kritisk funn med 70 % konfidens eller mer blokkerer; ethvert annet kritisk eller alvorlig funn gir Hold. Se [AI-gjennomgang](/nb-NO/handbok/konsepter/ai-gjennomgang/#dommen).
+**Konklusjon**: AI-gjennomgangens utfall: **Ship**, **Hold** eller **Block**.
 
 ## Saker, møter og kalender
 
-**Sak**: En arbeidsenhet, lokal eller synkronisert med Linear, GitHub Issues, Jira Cloud eller ClickUp, med hierarki, lenker og en tildelt som kan være en person, en agent eller et team. Se [Saker](/nb-NO/handbok/konsepter/saker/).
+**Sak**: En sporbar arbeidsenhet (lokal eller synkronisert med Linear) med hierarki, relasjoner og en tildelt. Se [Saker og prosjekter](/nb-NO/handbok/slik-gjor-du/administrer-saker/).
 
-**Prosjekt**: En lokal gruppe saker med egen oversikt og fremdrift. Den synkroniseres ikke til en saksleverandør. Se [Prosjekter](/nb-NO/handbok/slik-gjor-du/prosjekter/).
+**Prosjekt**: En gruppering av saker som bare finnes lokalt, med en fremdriftslinje for fullføring.
 
-**Møte**: En innspilling transkribert på maskinen din, med talere skilt fra hverandre og et sammendrag av notater, handlingspunkter og beslutninger. Se [Møter](/nb-NO/handbok/konsepter/moter/).
+**Møte**: Et innspilt anrop transkribert lokalt, med talermerking, notater, handlingspunkter og beslutninger. Se [Møter og kalender](/nb-NO/handbok/konsepter/moter/).
 
-**Stemmeprofil**: En lagret stemme som gjenkjenner en taler på tvers av opptak i ett arbeidsområde. Se [Møter](/nb-NO/handbok/konsepter/moter/).
+**Stemmeprofil**: Et lagret stemmeavtrykk som gjenkjenner en taler på tvers av møter i ett arbeidsområde.
 
-**Kalenderhendelse**: Et element synkronisert fra en tilkoblet Google Kalender. Et møte er et opptak; en hendelse er avtalen det kan tilhøre. Se [Kalender](/nb-NO/handbok/konsepter/kalender/).
+**Kalenderhendelse**: En avtale synkronisert fra Google Calendar (kan kobles til et møteopptak).
 
 ## Klienter og utrulling
 
-**cc_server**: Den hodeløse serveren som eier dataene og kjører agenter, pipelines og alt annet. Skrivebords-, nett- og telefonappene viser bare det serveren leverer. Se [Arkitektur](/nb-NO/handbok/konsepter/arkitektur/).
+**cc_server**: Den hodeløse serveren som eier alle databaser, legitimasjon og agentkjøring. Se [Arkitektur og distribusjon](/nb-NO/handbok/konsepter/arkitektur/).
 
-**Skrivebordsapp**: Appen for macOS, Windows og Linux. Den kjører sin egen server eller kobler seg til en server et annet sted. Se [Skrivebordsapp](/nb-NO/handbok/slik-gjor-du/skrivebordsapp/).
+**Skrivebordsapp**: Klienten for macOS, Windows og Linux. Kan være vert for `cc_server` lokalt eller koble til eksternt.
 
-**Telefonapp**: Telefonklienten, paret med serveren din med en QR-kode. Den når serveren direkte eller gjennom et ende-til-ende-forseglet relé, og kan gjøre mindre enn skrivebordsappen. Se [Bruk telefonen din](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/).
+**Telefonapp**: Den parkoblede fjernwebappen for godkjenninger på mobil, samtaler, saker og PR-er (uten terminaler, redigerere eller rigs). Se [Telefonapp og enhetsparing](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/).
 
-**Relé**: Mekleren som bærer trafikken til en paret enhet når den ikke kan nå serveren direkte. Den videresender bare forseglede rammer og kan ikke lese dem. Se [Fjernstyring](/nb-NO/handbok/konsepter/fjernstyring/).
+**Relé**: Reserveformidler som videresender ende-til-ende-kryptert trafikk mellom en parkoblet telefon og server uten å lese klartekst.
 
-**Flåtearbeider**: `cc_worker`, en maskin som tar jobber fra en server og kjører dem. Den beholder ingen data selv. Se [Kjør en flåtearbeider](/nb-NO/handbok/slik-gjor-du/kjor-fleet-worker/).
+**Flåtearbeider**: `cc_worker`, en tilstandsløs utfører som leier jobber fra `cc_server`.
 
-**Control Center Connect**: En valgfri tjeneste som kjører leverandørpålogginger (GitHub, Google, Linear, Slack) for servere som ikke registrerer egne apper: drevet av Control Center, selvdrevet eller avslått. Den ser aldri innholdet i arkiver. Se [Control Center Connect](/nb-NO/handbok/referanse/connect/).
+**Control Center Connect**: Valgfri OAuth-proxy som håndterer leverandørpålogginger (GitHub, Google, Linear, Slack) uten å eksponere repo-kode. Se [Referanse for Control Center Connect](/nb-NO/handbok/referanse/connect/).
 
-**Påloggingsspor**: En leverandørs pålogging i nettleseren: `github`, `google`, `linear`, `linear_app` eller `slack`. Den kjører på din egen app eller på Connect, avhengig av hva som er valgt, og faller aldri tilbake til den andre. Se [Control Center Connect](/nb-NO/handbok/referanse/connect/).
+**Påloggingsspor**: Én leverandørs påloggingsflyt i nettleseren: `github`, `google`, `linear`, `linear_app` eller `slack`.
 
-**Installasjons-ID**: En servers identitet overfor én Connect, som godkjenner servere etter den. Å rotere serverens installasjonsnøkkel endrer den og logger alle ut av Connect. Se [Control Center Connect](/nb-NO/handbok/referanse/connect/).
+**Installasjons-ID**: En serveres identitet overfor Connect, avledet fra installasjonsnøkkelen.
 
-**Eval-suite**: Arbeidsområdets test av agentens atferd: en prompt, en målagent og modus, og bedømmere. Fem startsett følger med hvert arbeidsområde; **Observabilitet → Kvalitet** viser dem. Se [Evaluering og kvalitet](/nb-NO/handbok/konsepter/evals-og-kvalitet/).
+**Evalueringssuite**: En testdefinisjon for agenter i et arbeidsområde, med prompt, modus, valgfritt testoppsett og bedømmere. Se [Evaluering og kvalitet](/nb-NO/handbok/konsepter/evals-og-kvalitet/).
 
 ## Se også
 
-- [Rutekart](/nb-NO/handbok/referanse/rutekart/)
-- [Arkitektur](/nb-NO/handbok/konsepter/arkitektur/)
-- [Arbeidsområder](/nb-NO/handbok/konsepter/arbeidsomrader/)
-- [Domenehendelser](/nb-NO/handbok/referanse/domenehendelser/)
+- [Skråstrekkommandoer, snarveier og ruter](/nb-NO/handbok/referanse/skrastrekkommandoer/)
+- [Arkitektur og utrulling](/nb-NO/handbok/konsepter/arkitektur/)
+- [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/)

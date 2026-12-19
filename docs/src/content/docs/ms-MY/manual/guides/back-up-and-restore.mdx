@@ -1,232 +1,80 @@
 ---
 title: Sandarkan dan pulihkan
-description: Ambil snapshot pemasangan, pindahkan ruang kerja antara mesin, pulihkan satu ruang kerja atau kesemuanya, dan simpan salinan di tempat lain.
+description: Ambil snapshot pemasangan secara langsung, jadualkan sandaran ruang kerja, pindahkan ruang kerja antara pelayan, dan segerakkan salinan ke luar hos.
 slug: ms-MY/manual-pengguna/panduan-cara/sandarkan-dan-pulihkan
-sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
+sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
 ---
 
-Semuanya di sini terletak di **Tetapan → Pelayan → Penyelenggaraan**, di bawah **Sandaran & pulih**. Apa yang dikandungi oleh setiap artifak, setiap had dan setiap penolakan terdapat dalam [rujukan sandaran](/ms-MY/manual-pengguna/rujukan/sandaran/).
+Urus snapshot dan pemindahan di bawah **Tetapan → Pelayan → Penyelenggaraan → Sandar & pulih** (apl desktop atau apl web; tidak tersedia pada telefon). Susun atur snapshot, had, dan peraturan pengesahan terdapat dalam [Rujukan CLI cc_server dan sandaran](/ms-MY/manual-pengguna/rujukan/cli-cc-server/#sandaran-eksport-dan-import).
 
-## Prasyarat
+- **Snapshot pemasangan:** pemilik pelayan.
+- **Eksport ruang kerja / muat turun sandaran:** admin ruang kerja (**padam** memerlukan pemilik).
+- **Pemulihan ruang kerja (daripada mana-mana sumber):** pemilik pelayan, yang juga mesti memiliki ruang kerja itu.
 
-- Apl desktop atau web. Telefon yang digandingkan tidak boleh melakukan apa pun daripada ini.
-- Snapshot pemasangan: [pemilik pelayan](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan).
-- Mengeksport ruang kerja dan menyenaraikan atau memuat turun sandaran berjadualnya:
-  **pentadbir** bagi ruang kerja itu. Memadam salah satu sandarannya: **pemilik**.
-- Memulihkan ruang kerja, daripada mana-mana sumber: pemilik pelayan, yang juga mesti memiliki
-  ruang kerja itu.
-
-:::caution[Sandaran hanya mengandungi pangkalan data, tidak disulitkan]
-Sandaran tidak mempunyai `secrets.json` (kunci pasangan, log masuk penyedia, rahsia webhook, tetapan SSO) dan tiada satu pun fail di sebelah pangkalan data, seperti imej yang ditampal. Tiada apa-apa disulitkan semasa rehat. Simpan salinan yang dimuat turun sebagai peribadi seperti ruang kerja itu, dan lihat [Salin sandaran keluar daripada mesin](#salin-sandaran-keluar-daripada-mesin) untuk selebihnya.
+:::caution[Pangkalan data sahaja, tidak disulitkan]
+Sandaran hanya mengandungi pangkalan data SQLite — **tidak** `secrets.json` (kunci gandingan, log masuk penyedia, SSO, webhook), imej yang ditampal (`blobs/`), `chat_credentials/`, `skills/`, `agents/`, atau `meetings/`. Simpan salinan secara peribadi dan salin folder-folder ini secara berasingan jika membina semula hos.
 :::
 
-## Ambil snapshot seluruh pemasangan
+## Ambil snapshot dan jadualkan sandaran
 
-1. Di bawah **Snapshot pemasangan**, tekan **Sandarkan sekarang**.
-2. Toast menamakan direktori yang ditulis pada hos pelayan, dan snapshot
-   muncul di bahagian atas senarai.
+- **Seluruh pemasangan (langsung, tanpa masa henti):** di bawah **Snapshot pemasangan**, klik **Sandarkan sekarang** (direktori disimpan di bawah `<dataDir>/backups/`). Kembangkan mana-mana baris untuk **Muat turun** (`.zip`) atau **Padam snapshot** (baris bertanda **Salinan baik terakhir** meminta pengesahan).
+- **Sandaran ruang kerja berjadual:** dayakan atau sesuaikan pipeline **Sandaran ruang kerja** terbina di bawah **Tetapan → Ruang kerja → Pipeline** (dijalankan setiap Ahad jam 03:00 UTC, pengekalan 30 hari secara lalai). Urus sandaran di bawah **Sandaran berjadual**.
 
-Pelayan terus berjalan; tiada keperluan untuk menghentikan ejen. Snapshot hanya diambil apabila anda memintanya. Snapshot yang disenaraikan **Tidak disahkan** tidak pernah siap, mendahului checksum, atau meninggalkan satu ruang kerja (barisnya kemudian menyatakan **_n_ ruang kerja tidak ditangkap**). Fail ruang kerjanya masih boleh dipulihkan satu demi satu.
+## Pindahkan atau pulihkan ruang kerja
 
-## Jadualkan sandaran ruang kerja
+- **Pindah antara pelayan:** pada sumber, **Data ruang kerja → Muat turun** (`.db`). Pada destinasi, cipta atau pilih ruang kerja dan muat naik di bawah **Pulihkan daripada peranti ini → Pilih fail dan muat naik** (maksimum 8 GiB; untuk fail yang lebih besar, salin ke pelayan dan masukkan laluan dalam **Fail pangkalan data ruang kerja → Import**).
+- **Pulihkan daripada snapshot:** kembangkan snapshot di bawah **Snapshot pemasangan**, pilih ruang kerja, dan klik **Pulihkan**. (Untuk ruang kerja yang dipadam, import `<snapshot>/<old-id>/workspace.db` ke dalam ruang kerja baharu.)
+- **Ruang kerja rosak:** ruang kerja yang gagal semakan integriti menjadi baca sahaja di bawah **Memerlukan perhatian anda**; pulihkan daripada **Salinan baik terakhir**.
 
-Buka **Tetapan → Ruang kerja → Pipeline** dan cari **Workspace backup**. Ia berjalan setiap Ahad pada 03:00 UTC: **Back up workspace**, kemudian **Delete backups older than** (30 hari secara lalai). Tukar tempoh pengekalan pada nod itu, atau lumpuhkan jadualnya. Larian yang terlepas dikejar sekali apabila pelayan kembali.
-
-## Cari dan pulihkan sandaran berjadual
-
-**Sandaran berjadual** mempunyai satu baris bagi setiap ruang kerja. Kembangkannya untuk melihat setiap sandaran, yang terbaharu dahulu, dengan **Pulihkan**, **Muat turun**, **Salin laluan** dan **Padam**. Memadam meminta anda menaip nama ruang kerja itu.
-
-Sandaran ruang kerja yang dipadam kekal sehingga pemilik pelayan memadamkannya; ia ditandai **Ruang kerja dipadam** dan tiada **Pulihkan**. Untuk mengembalikannya, muat turun sandaran itu, cipta ruang kerja, dan muat naik fail seperti dalam [Pindahkan ruang kerja ke pemasangan lain](#pindahkan-ruang-kerja-ke-pemasangan-lain).
-
-## Padam snapshot pemasangan
-
-Kembangkan snapshot di bawah **Snapshot pemasangan** dan gunakan **Padam snapshot**. Keseluruhan direktori dibuang daripada pelayan; muat turunnya dahulu jika anda memerlukan salinan. Snapshot yang ditandai **Salinan baik terakhir** memegang satu-satunya salinan baik bagi ruang kerja yang rosak, dan memadamnya meminta anda mengesahkan.
-
-## Kumpul salinan pada mesin anda sendiri
-
-Laluan pada halaman ini berada pada mesin yang menjalankan `cc_server`. Untuk mendapatkan fail ke mesin yang anda gunakan, tekan **Muat turun**:
-
-- di sebelah ruang kerja di bawah **Data ruang kerja**, untuk satu fail `.db`,
-- di sebelah snapshot di bawah **Snapshot pemasangan**, untuk fail `.zip` bagi
-  snapshot itu,
-- di sebelah sandaran berjadual, untuk fail `.db` sandaran itu.
-
-Pada desktop, anda memilih tempat fail itu disimpan; pada web, ia masuk ke muat turun pelayar.
-
-## Pindahkan ruang kerja ke pemasangan lain
-
-1. Pada pelayan **sumber**, **Tetapan → Pelayan → Penyelenggaraan → Data ruang kerja**, kembangkan ruang kerja itu dan tekan **Muat turun**.
-2. Pada pelayan **destinasi**, cipta (atau pilih) ruang kerja yang akan menerimanya.
-3. Kembangkan ruang kerja itu, dan di bawah **Pulihkan dari peranti ini** tekan **Pilih fail dan muat naik**. Pilih `.db` yang anda muat turun tadi.
-
-Jika pelayan ialah mesin yang anda sedang duduki, **Simpan pada pelayan** pada sumber dan **Import** dengan laluan fail dalam **Fail pangkalan data ruang kerja** pada destinasi melakukan perkara yang sama tanpa pusingan itu.
-
-:::caution[Import menggantikan segala-galanya]
-Mengimport menggantikan segala yang dipegang oleh ruang kerja sasaran sekarang. Pangkalan data yang digantikannya disimpan di bawah **Sandaran berjadual** dengan nama yang berakhir dengan `-pre-restore`; pulihkan sandaran itu untuk kembali.
-:::
-
-Selepas import:
-
-- Semak **Ditahan daripada salinan yang dipulihkan** di bahagian atas halaman. Fail yang dipulihkan tidak boleh memberikan apa-apa pada pelayan ini dengan sendirinya: **Terima** memberikan semula kebenaran yang ditahan, **Tolak** menggugurkannya.
-- Luluskan semula definisi persekitaran yang berjalan pada hos.
-- Semak semula keahlian: id pengguna daripada pemasangan lain tidak dapat diselesaikan di sini.
-- Sambung semula bot dan pembekal sembang, dan simpan semula setiap pencetus webhook serta sambungan penyegerakan tiket. Setiap satu mendapat URL baharu untuk diberikan kepada penghantar.
-
-## Pulihkan satu ruang kerja daripada snapshot
-
-1. Di bawah **Snapshot pemasangan**, kembangkan snapshot yang anda mahu.
-2. Cari baris ruang kerja itu dan tekan **Pulihkan**.
-3. Sahkan. Segala yang dilakukan oleh ruang kerja itu sejak snapshot diambil akan hilang.
-
-Baris yang berbunyi **Tidak lagi pada pelayan ini** mempunyai **Pulihkan** dimatikan. Cipta ruang kerja, kemudian di bawah **Data ruang kerja** masukkan `<snapshot path>/<old workspace id>/workspace.db` dalam medan **Fail pangkalan data ruang kerja** dan tekan **Import**. Snapshot yang dikembangkan menunjukkan **Laluan pada pelayan**, dan tajuk baris ialah id ruang kerja lama.
-
-## Memulihkan ruang kerja yang rosak
-
-Ruang kerja yang pangkalan datanya gagal semakan integriti menjadi baca sahaja, dan ahli melihat **Ruang kerja ini baca sahaja**. Pemilik pelayan melihatnya di bawah **Memerlukan perhatian anda** pada halaman ini. Pulihkannya daripada sandaran yang ditandai **Salinan baik terakhir**, seperti di atas, untuk menjadikannya boleh ditulis semula.
+Setiap import menyimpan pangkalan data yang digantikan di bawah **Sandaran berjadual** dengan nama berakhir `-pre-restore`. Selepas mengimport, semak **Ditahan daripada salinan yang dipulihkan** (benarkan semula kebenaran dan persekitaran hos), semak semula keahlian, dan sambungkan semula bot sembang, penyedia, webhook, dan penyegerakan tiket.
 
 ## Pulihkan seluruh pemasangan
 
-Tiada butang untuk ini: ia menggantikan pangkalan data yang sedang dipegang terbuka oleh pelayan yang berjalan.
+Hentikan `cc_server` (atau tutup apl desktop), salin `global.db` dan setiap `<id>/workspace.db` dari snapshot ke dalam `$DATA_DIR`, **padam mana-mana fail `-wal` dan `-shm` yang usang**, dan mulakan semula. Pada hos baharu, pulihkan `secrets.json` juga.
 
-1. **Hentikan `cc_server`.** Jika anda menjalankan apl desktop dengan pelayan terbenamnya, keluar daripada apl itu.
-2. Salin kandungan snapshot ke atas direktori data. Susun atur snapshot mencerminkan yang hidup, jadi ini penyalinan biasa sahaja:
+## Salin sandaran ke luar hos
 
-   ```bash
-   # macOS default; see the CLI reference for other platforms
-   DATA_DIR="$HOME/Library/Application Support/control-center"
-   SNAPSHOT="$DATA_DIR/backups/2026-07-28T09-12-33-000Z"
-
-   cp "$SNAPSHOT/global.db" "$DATA_DIR/global.db"
-   for d in "$SNAPSHOT"/*/; do
-     id=$(basename "$d")
-     mkdir -p "$DATA_DIR/$id"
-     cp "$d/workspace.db" "$DATA_DIR/$id/workspace.db"
-   done
-   ```
-
-3. Padam mana-mana fail `-wal` dan `-shm` yang terletak di sisi pangkalan data yang anda gantikan. Fail itu kepunyaan fail lama, dan yang basi di sisi pangkalan data yang dipulihkan ialah risiko kerosakan.
-4. Mulakan semula pelayan.
-
-Pada hos **baharu**, pulihkan juga `secrets.json` daripada tempat anda menyimpannya; tanpanya, peranti yang digandingkan, log masuk penyedia dan tetapan SSO perlu disediakan semula.
-
-## Salin sandaran keluar daripada mesin
-
-Snapshot pada cakera yang sama dengan pangkalan data melindungi anda daripada import yang buruk, bukan daripada cakera itu. Tiada apa dalam Control Center menghantar salinannya ke mana-mana tempat.
-
-### Segerakkan snapshot
-
-Snapshot tidak pernah berubah selepas ditulis, jadi mana-mana alat segerak mengendalikannya dengan baik. Kecualikan `transfer/`, iaitu meja kerja untuk muat turun dan muat naik yang sedang berjalan:
+Jangan sekali-kali segerakkan fail pangkalan data langsung — segerakkan snapshot tidak berubah sebaliknya (kecuali `transfer/`):
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
 
-# To another host over ssh
-rsync -a --delete --exclude 'transfer/' \
-  "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
-
-# To object storage
-aws s3 sync --exclude 'transfer/*' \
-  "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
-
-# Or with deduplication, encryption and its own retention
+rsync -a --exclude 'transfer/' "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
+aws s3 sync --exclude 'transfer/*' "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
 restic backup --exclude 'transfer' "$DATA_DIR/backups"
-```
 
-`--delete` mencerminkan pemangkasan tempatan anda ke jauh. Buangkan bendera itu jika anda
-mahu jauh menyimpan snapshot lebih lama daripada hos.
-
-:::danger[Jangan segerakkan pangkalan data hidup secara terus]
-Jangan halakan rsync, `aws s3 sync` atau ejen sandaran peringkat fail pada `global.db`
-atau `<workspaceId>/workspace.db` semasa pelayan berjalan: salinan itu boleh secara senyap
-terlepas tulisan terbaharu, atau tidak dapat dibuka langsung. Salin **snapshot**, atau ambil satu dengan
-`VACUUM INTO` seperti di bawah.
-:::
-
-### Sertakan apa yang ditinggalkan oleh snapshot
-
-Untuk dapat membina semula pemasangan dan bukan sekadar datanya, salin ini juga. Semuanya fail biasa, selamat disalin semasa pelayan berjalan:
-
-```bash
-rsync -a \
-  "$DATA_DIR/secrets.json" \
-  backup-host:/srv/control-center-backups/config/
-
-rsync -a --relative \
-  "$DATA_DIR"/./*/chat_credentials \
-  "$DATA_DIR"/./*/blobs \
-  "$DATA_DIR"/./*/skills \
-  "$DATA_DIR"/./*/agents \
+# Also back up secrets & sidecar files:
+rsync -a "$DATA_DIR/secrets.json" backup-host:/srv/control-center-backups/config/
+rsync -a --relative "$DATA_DIR"/./*/{chat_credentials,blobs,skills,agents} \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` memegang setiap kunci penggandingan, kelayakan penyedia dan tetapan SSO pada pemasangan itu. Simpannya sekurang-kurangnya dilindungi seperti hos pelayan. Tambahkan `meetings/` jika anda menyimpan rakaman mesyuarat.
+<details>
+<summary>Cron snapshot di hos dengan VACUUM INTO dan semakan integriti</summary>
 
-### Jadualkan snapshot seluruh pemasangan di luar apl
-
-Tiada arahan CLI untuk snapshot. Pemasa pada hos boleh menggunakan `VACUUM INTO` terhadap pangkalan data hidup:
+Tulis di luar `<dataDir>/backups/` supaya aplikasi tidak menyenaraikannya sebagai tidak disahkan:
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
 DATA_DIR="${CC_SERVER_DATA_DIR:-$HOME/.local/share/control-center}"
 DEST="/srv/control-center-snapshots/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 mkdir -p "$DEST"
-
 sqlite3 "$DATA_DIR/global.db" "VACUUM INTO '$DEST/global.db'"
-
 for db in "$DATA_DIR"/*/workspace.db; do
   id=$(basename "$(dirname "$db")")
   mkdir -p "$DEST/$id"
   sqlite3 "$db" "VACUUM INTO '$DEST/$id/workspace.db'"
 done
+sqlite3 "$DEST/global.db" 'PRAGMA integrity_check;'  # expects: ok
 ```
 
-Jalankannya sebagai pengguna yang memiliki direktori data, daripada cron atau pemasa systemd, dan segerakkan `DEST` keluar daripada hos selepas itu. `VACUUM INTO` memerlukan SQLite 3.27 atau lebih baharu. Tulis ke **di luar** `<dataDir>/backups/`, atau aplikasi akan menyenaraikannya sebagai snapshot yang tidak disahkan.
-
-### Pangkas snapshot seluruh pemasangan yang lama
-
-Untuk dasar pengekalan pada hos, langkau direktori yang bukan snapshot pemasangan:
-
-```bash
-find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
-  ! -name exports ! -name transfer ! -name workspace-backups \
-  -mtime +30 -exec rm -rf {} +
-```
-
-Semak output larian `-print` sebelum menambah `-exec`. Simpan lebih daripada satu: sandaran terakhir selalunya juga mempunyai masalah itu.
-
-## Semak bahawa sandaran itu baik
-
-Semakan pantas, fail itu boleh dibuka dan halamannya utuh:
-
-```bash
-sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
-```
-
-Semakan sebenar: pada pemasangan yang bukan pengeluaran, import fail ruang kerja ke dalam ruang kerja percubaan dan cari ruang, tiket dan mesej yang anda jangkakan. Lakukan ini apabila anda menyediakan sandaran, dan setiap kali anda menukar tempat ia disimpan.
-
-## Penyelesaian masalah
-
-| Gejala                                                                  | Punca dan pembaikan                                                                                                      |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| "Pelayan menolak. Memuat turun ruang kerja memerlukan peranan pentadbir ruang kerja. Memulihkan satu ruang kerja memerlukan pemilik pelayan, yang juga mesti memiliki ruang kerja itu. Snapshot keseluruhan memerlukan pemilik pelayan." | Peranan anda tidak mencukupi; lihat [Prasyarat](#prasyarat) |
-| "Pemindahan fail belum disediakan untuk sambungan ini. Sambung semula ke pelayan untuk memuat turun atau memuat naik sandaran." | Sambung semula ke pelayan, kemudian cuba lagi |
-| "Hanya pemilik pelayan boleh memulihkan sandaran. Anda masih boleh memuat turunnya." | Muat turun sandaran dan minta pemilik pelayan memulihkannya |
-| "Pelayan ini tidak mempunyai antara muka sandaran." | Pelayan demo: sandaran tidak tersedia |
-| "Fail lebih besar daripada yang pelayan terima."                         | Muat naik dihadkan pada 8 GiB. Letakkan fail itu pada hos pelayan dan masukkan laluannya dalam **Fail pangkalan data ruang kerja** |
-| Pemulihan ditolak dan tiada apa yang digantikan | Mesej itu menyatakan semakan mana yang gagal ([semua semakan](/ms-MY/manual-pengguna/rujukan/sandaran/#pengesahan-workspaceimport)). Guna salinan lain, atau kemas kini pelayan dahulu |
-| Webhook berhenti tiba selepas ruang kerja berpindah ke pelayan lain | Simpan semula setiap pencetus webhook dan sambungan penyegerakan tiket pada pelayan baharu, kemudian berikan URL baharu kepada penghantar |
-| Pemasangan yang dipulihkan tiada kelayakan forge atau SSO                | `secrets.json` tiada dalam snapshot. Pulihkannya dari tempat anda menyimpannya, atau sambung semula penyedia itu           |
-| Ruang kerja yang dipulihkan kehilangan imej yang ditampal | Salin `<workspaceId>/blobs/` juga |
+</details>
 
 ## Panduan berkaitan
 
-- [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/): dari mana direktori data datang
-- [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/): sambungan terus berbanding sambungan melalui geganti
+- [Hoskan sendiri pelayan dan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
+- [Ahli dan akses ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/)
 
-## Konsep dan rujukan berkaitan
+## Konsep berkaitan
 
-- [Sandaran, eksport dan import](/ms-MY/manual-pengguna/rujukan/sandaran/): setiap operasi, laluan, medan dan had
-- [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/): mengapa satu ruang kerja ialah satu fail
-- [`cc_server` CLI](/ms-MY/manual-pengguna/rujukan/cli-cc-server/): susun atur direktori data
+- [Ruang kerja dan berbilang pemain](/ms-MY/manual-pengguna/konsep/ruang-kerja/)
+- [Rujukan CLI cc_server dan sandaran](/ms-MY/manual-pengguna/rujukan/cli-cc-server/#sandaran-eksport-dan-import)

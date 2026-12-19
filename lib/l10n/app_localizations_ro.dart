@@ -66,13 +66,35 @@ class AppLocalizationsRo extends AppLocalizations {
       'Repornește aplicația ca să preia cea mai recentă versiune a serverului.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Actualizează serverul conectat și repornește procesul cc_server al acestuia.';
+
+  @override
   String get agentActivityWaiting => 'Se așteaptă activitatea…';
 
   @override
   String get created => 'Creat';
 
   @override
-  String get dictationStart => 'Pornește dictarea';
+  String dictationStart(String shortcut) {
+    return 'Pornește dictarea ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Oprește dictarea ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Ține apăsat pentru a vorbi ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Eliberează pentru a opri';
+
+  @override
+  String get dictationFinalizing => 'Se finalizează…';
 
   @override
   String get dictationListening => 'Se ascultă…';
@@ -1716,7 +1738,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Diagnosticările de crash, erori și performanță sunt trimise ca să ajute la remedierea problemelor (doar build-uri de release).';
+      'Diagnosticările de crash, erori și performanță sunt trimise ca să ajute la remedierea problemelor.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1728,14 +1750,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Trimite diagnosticări de crash, erori și performanță ca să putem rezolva problemele mai rapid (doar build-uri de release). Poți schimba oricând în Setări → Confidențialitate.';
+      'Trimite diagnosticări de crash, erori și performanță ca să putem rezolva problemele mai rapid. Poți schimba oricând în Setări → Confidențialitate.';
 
   @override
   String get usageAnalyticsTitle => 'Partajează statisticile de utilizare';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Toți clienții acestui server trimit evenimente de utilizare pseudonimizate (ecrane, acțiuni, numărători), doar în build-uri de release. Niciodată nume, conținutul mesajelor, căi de fișiere sau adrese de e-mail.';
+      'Toți clienții acestui server trimit evenimente de utilizare pseudonimizate (ecrane, acțiuni, numărători). Niciodată nume, conținutul mesajelor, căi de fișiere sau adrese de e-mail.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1751,7 +1773,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Trimite evenimente de utilizare pseudonimizate de la toți clienții acestui server, ca să vedem ce funcții ajută (doar build-uri de release). Niciodată nume, conținutul mesajelor, căi de fișiere sau adrese de e-mail. Poți schimba oricând în Setări → Confidențialitate.';
+      'Trimite evenimente de utilizare pseudonimizate de la toți clienții acestui server, ca să vedem ce funcții ajută. Niciodată nume, conținutul mesajelor, căi de fișiere sau adrese de e-mail. Poți schimba oricând în Setări → Confidențialitate.';
 
   @override
   String get blocked => 'Blocat';
@@ -12835,7 +12857,16 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'cc_server-ul în rulare este $serverVersion, iar această aplicație este $appVersion. Repornește aplicația ca să preia cel mai recent build de server inclus; în dezvoltare, reconstruiește-l cu `dart build cli` în apps/cc_server.';
+    return 'cc_server-ul în rulare este $serverVersion, iar această aplicație este $appVersion. Repornește aplicația ca să preia cel mai recent build de server inclus.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'Serverul conectat este mai vechi decât această aplicație';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'cc_server-ul conectat este $serverVersion, iar această aplicație este $appVersion. Actualizează serverul și repornește procesul cc_server al acestuia.';
   }
 
   @override
@@ -17193,6 +17224,72 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Activează pictograma din tava de sistem ca să păstrezi Control Center pornit cu fereastra închisă.';
+
+  @override
+  String get desktopSectionDictation => 'Dictează oriunde';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Comandă rapidă';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Apăsați-o în orice aplicație pentru a începe dictarea și din nou pentru a insera textul acolo unde este cursorul.';
+
+  @override
+  String get desktopDictationRecord => 'Înregistrează comanda rapidă';
+
+  @override
+  String get desktopDictationRecording => 'Apăsați o comandă rapidă…';
+
+  @override
+  String get desktopDictationClear => 'Elimină comanda rapidă';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Combinați o tastă modificatoare cu o literă, o cifră sau Spațiu, ori folosiți o tastă de funcție.';
+
+  @override
+  String get desktopDictationReserved =>
+      'Sistemul sau majoritatea aplicațiilor folosesc deja această combinație. Alegeți alta.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Acest sistem nu permite aplicațiilor să mențină o comandă rapidă cât timp o altă aplicație este în prim-plan.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Permite Control Center să scrie în alte aplicații';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS cere permisiunea Accesibilitate înainte ca o aplicație să poată scrie în alta. Fără ea, textul dictat este copiat și trebuie să-l lipiți singur.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Solicită permisiunea';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'Pe acest sistem, textul dictat este copiat în clipboard, pentru a-l putea lipi.';
+
+  @override
+  String get dictationHudInserted => 'Inserat';
+
+  @override
+  String get dictationHudCopied => 'Copiat. Lipiți-l acolo unde aveți nevoie.';
+
+  @override
+  String get dictationHudNothingHeard => 'Nu s-a auzit nimic';
+
+  @override
+  String get dictationHudCancel => 'Anulează dictarea';
+
+  @override
+  String get dictationHudStop => 'Oprește și inserează';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut este deja folosită de altă aplicație sau de sistem. Înregistrați o altă comandă rapidă.';
+  }
 
   @override
   String get desktopSectionLogin => 'Pornire';
@@ -22742,7 +22839,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22837,6 +22934,61 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentCanvasToolLaser => 'Indicator laser';
 
   @override
+  String get documentCanvasToolFill => 'Umplere';
+
+  @override
+  String get documentCanvasToolEmbed => 'Încorporare';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name este prea mare. Tabla acceptă fișiere de până la $megabytes MB.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se încarcă $count de fișiere',
+      few: 'Se încarcă $count fișiere',
+      one: 'Se încarcă $count fișier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de fișiere încărcate',
+      few: '$count fișiere încărcate',
+      one: '$count fișier încărcat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent din $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'În așteptare';
+
+  @override
+  String get documentCanvasUploadPaused => 'Pus pe pauză';
+
+  @override
+  String get documentCanvasUploadPause => 'Întrerupe încărcarea';
+
+  @override
+  String get documentCanvasUploadResume => 'Reia încărcarea';
+
+  @override
+  String get documentCanvasUploadCancel => 'Anulează încărcarea';
+
+  @override
   String get documentCanvasToolLock =>
       'Păstrează instrumentul activ după desenare';
 
@@ -22901,9 +23053,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentCanvasLink => 'Link';
 
   @override
-  String get documentCanvasEditPoints => 'Editează punctele';
-
-  @override
   String get documentCanvasLock => 'Blochează';
 
   @override
@@ -22922,19 +23071,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentCanvasOpacity => 'Opacitate';
 
   @override
-  String get documentCanvasFill => 'Umplere';
-
-  @override
   String get documentCanvasSolid => 'Plin';
-
-  @override
-  String get documentCanvasFillHachure => 'Hașurare';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Hașurare încrucișată';
-
-  @override
-  String get documentCanvasFillZigzag => 'Zigzag';
 
   @override
   String get documentCanvasStrokeWidth => 'Grosime contur';
@@ -22961,18 +23098,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Punctat';
 
   @override
-  String get documentCanvasSloppiness => 'Imprecizie';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Arhitect';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Artist';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Desenator';
-
-  @override
   String get documentCanvasEdges => 'Colțuri';
 
   @override
@@ -22982,16 +23107,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentCanvasRound => 'Rotunjite';
 
   @override
-  String get documentCanvasBreakPolygon => 'Deschide poligonul';
-
-  @override
   String get documentCanvasArrowType => 'Tip de săgeată';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Cot ascuțit';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Cot rotunjit';
 
   @override
   String get documentCanvasArrowheadStart => 'Vârf de început';
@@ -23012,33 +23131,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Triunghi';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Triunghi (contur)';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Cerc';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Cerc (contur)';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Romb (contur)';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Picior de cioară: unul';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany =>
-      'Picior de cioară: mai mulți';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Picior de cioară: unul sau mai mulți';
-
-  @override
   String get documentCanvasFont => 'Font';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Scris de mână';
 
   @override
   String get documentCanvasFontNormal => 'Normal';
@@ -23071,20 +23164,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'Centrat vertical';
 
   @override
-  String get documentCanvasLinkToElement => 'Link către element';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Dă clic pe un element pentru a crea linkul';
-
-  @override
-  String get documentCanvasLinkedElement => 'Alt element de pe tablă';
-
-  @override
   String get documentCanvasLinkEdit => 'Editează linkul';
-
-  @override
-  String get documentCanvasLinkRemove => 'Șterge linkul';
 
   @override
   String get documentCanvasFindHint => 'Caută pe tablă';

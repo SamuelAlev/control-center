@@ -1,66 +1,49 @@
 ---
-title: Spații de lucru și izolare
-description: De ce un spațiu de lucru este o frontieră fermă de chiriaș, ce se află în interiorul lui, ce este partajat în întregul server și cum sunt create, șterse și mutate spațiile de lucru.
+title: Spații de lucru și multiplayer
+description: De ce fiecare proiect trăiește în propria bază de date izolată, cum colaborează oamenii și agenții ca actori egali și cum diferă prezența de datele salvate.
 slug: ro-RO/manual/concepte/spatii-de-lucru
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Ce este un spațiu de lucru?
-
-Un spațiu de lucru este chiriașul de izolare de nivel superior din Control Center. El grupează agenți, depozite, spații, tichete, memorie, pipeline-uri și membri într-un context delimitat. Tot ce se întâmplă în interiorul unui spațiu de lucru rămâne în interiorul lui.
-
-Un spațiu de lucru tipic corespunde unui proiect sau unei baze de cod. Poți avea spații de lucru separate pentru „api-service”, „frontend-v2” și „infrastructure”.
+Un **spațiu de lucru** este limita din jurul unui proiect sau al unei baze de cod (de exemplu `api-service` sau `frontend-v2`). Totul din interiorul lui (agenți, depozite, spații, documente, tichete, memorie, pipeline-uri și membri) rămâne complet separat de orice alt spațiu de lucru.
 
 ## Un spațiu de lucru, o bază de date
 
-Fiecare spațiu de lucru își păstrează datele în propriul fișier de bază de date de pe server: agenți, depozite, spații și conversațiile lor, tichete și proiecte, memorie, pipeline-uri și rulările lor, starea cererilor de integrare, jurnalele de rulare, membri, invitații și acordările de depozit. Dosarul său de pe server conține și ceea ce nu este o înregistrare din baza de date, cum ar fi worktree-urile spațiilor, fișierele agenților și ale abilităților și acreditivele botului de chat. Indexul de cod și o memorie cache a datelor de la forge se află lângă baza de date, ca fișiere separate; ambele sunt reconstruite când lipsesc și nu sunt incluse în copiile de rezervă.
+Pe disc, fiecare spațiu de lucru are propriul fișier de bază de date SQLite și propriul dosar pe server. Indexurile de cod și cache-urile forge-ului stau lângă baza de date și se reconstruiesc automat (și sunt lăsate afară din copiile de rezervă).
 
-Pentru că frontiera este un fișier, izolarea este structurală, nu un filtru pe care cineva trebuie să și-l amintească. Fiecare operație numește spațiul de lucru pe care îl acționează; pe server nu există un „spațiu de lucru curent” implicit. Un id care aparține altui spațiu de lucru este refuzat, nu primește un răspuns discret. Agenții dintr-un spațiu de lucru nu pot trimite mesaje agenților din altul, nu pot citi memoria altui spațiu de lucru și nici nu pot vedea tichetele acestuia.
+Pentru că izolarea este aplicată prin fișiere separate, nu printr-un filtru de interogare, fiecare operație de server cere un `workspace_id` explicit. Un agent dintr-un spațiu de lucru nu poate citi niciodată memoria altui spațiu, nu-i poate scrie agenților acestuia sau nu-i poate vedea tichetele. Adăugarea aceluiași dosar de depozit în două spații de lucru creează două copii independente.
 
-Depozitele se adaugă pe spațiu de lucru. Înregistrarea aceluiași checkout în două spații de lucru creează două depozite independente, fiecare cu propriul index de cod și cu propriile acordări. Vezi [Adaugă depozite într-un spațiu de lucru](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/).
+**Ce rămâne la nivel de server:** lista spațiilor de lucru, conturile utilizatorilor, preferințele și dispozitivele asociate, fluxul tău personal de noutăți, coada de joburi a flotei și setările de instalare (limitele SSO și de politici gestionate).
 
-## Apartenența, nu cheia de asociere, este cea care acordă accesul
+## Crearea, exportul și ștergerea spațiilor de lucru
 
-Deținerea unei acreditări de dispozitiv autentifică un _dispozitiv_. Ea nu autorizează nimic în interiorul unui spațiu de lucru. Fiecare operație limitată la spațiul de lucru verifică rolul apelantului în spațiul respectiv, iar operațiile care expun conținutul depozitelor verifică în plus acordarea depozitului apelantului. O cheie de asociere validă, fără apartenență, primește `Not a member of this workspace`.
+Doar **proprietarul serverului** creează spații de lucru (un admin de spațiu de lucru nu poate). Creatorul devine **proprietar** al spațiului de lucru. Fiecare spațiu nou pornește cu șase agenți (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), pipeline-uri încorporate și suite de evaluare de pornire.
 
-Vezi [Multiplayer](/ro-RO/manual/concepte/multiplayer/) pentru roluri și prezență și [Invită și administrează membrii](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/) pentru pași.
+Deoarece un spațiu de lucru este un singur fișier de bază de date, exportul și mutarea lui înseamnă o copiere de fișier (doar bazele de date, vezi [Backup și restaurare](/ro-RO/manual/ghiduri-practice/backup-si-restaurare/)). Doar cel care este **proprietar** al spațiului de lucru îl poate șterge.
 
-## Ce împarte serverul între spațiile de lucru
+## Oameni și agenți ca actori egali
 
-Câteva lucruri sunt cu adevărat la nivelul întregului server și se află în afara oricărui spațiu de lucru:
+Fiecare acțiune (mesaje, tichete, recenzii, planuri, jurnale de audit) atribuie fie o persoană anume, fie un agent anume, niciodată un cont generic comun.
 
-- lista spațiilor de lucru, cu numele, logo-ul și proprietarul fiecăruia;
-- persoanele, preferințele lor și dispozitivele asociate: o persoană este un singur cont în toate spațiile de lucru;
-- fluxul de știri, care este per persoană, astfel încât un flux adăugat te urmează în fiecare spațiu de lucru;
-- coada flotei, care atribuie joburi lucrătorilor;
-- setările la nivelul instalării, cum ar fi conexiunile SSO și politicile de acțiuni administrate, care pot doar să înăsprească guardrail-urile unui spațiu de lucru.
+- **Cheia de asociere vs apartenența:** o cheie de asociere autentifică un *dispozitiv*; **apartenența la spațiul de lucru** (și accesele la depozite) autorizează ce poate vedea și face acel utilizator.
+- **Două benzi de colaborare:**
+  - **Prezență live (doar în memorie):** cine este online, unde se află și indicatorii de tastare expiră după câteva bătăi de inimă ratate și nu sunt salvate niciodată pe disc. Locațiile respectă vizibilitatea depozitului.
+  - **Înregistrări durabile (bază de date):** mesajele, tichetele și notițele rezolvă editările concurente prin **ordinea de primire pe server** (ultimul care scrie câștigă; editările tichetelor se îmbină pe câmp).
 
-Analizele arată câte un spațiu de lucru pe rând; selectorul și comutatorul de spații de lucru sunt singurele locuri care le listează pe mai multe.
+## Urmărire, direcționare, preluare a controlului și predare înapoi
 
-## Crearea unui spațiu de lucru
+- **Urmărire:** dă clic pe avatarul unui coleg ca să-i urmezi vizualizarea până când navighezi în altă parte sau schimbi spațiul de lucru.
+- **Direcționare:** trimiterea unui mesaj unui agent care rulează îl pune în coadă pentru următoarea limită de tur, în loc să oprească rularea. (Direcționarea rulării altcuiva cere acces de scriere la depozit.)
+- **Preluare a controlului:** oprește fiecare rulare activă din conversație la următoarea limită curată de tur (rulările Claude Code se opresc în schimb) și blochează rulările noi peste reporniri, ca să poți edita worktree-ul în siguranță.
+- **Predare înapoi:** reia rulările oprite cu un rezumat al modificărilor din worktree (deținătorul sau un admin al spațiului de lucru).
 
-Doar [proprietarul serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului) poate crea un spațiu de lucru. Un administrator sau proprietar de spațiu de lucru nu poate crea altul. Cineva care nu se află încă în niciun spațiu de lucru vede **Nu ești încă într-un spațiu de lucru**, care îi cere fie să-i ceară proprietarului serverului să creeze unul, fie ca un administrator de spațiu de lucru să-l invite.
+## Ghiduri conexe
 
-Creatorul devine proprietarul spațiului de lucru. Fiecare spațiu de lucru nou este apoi populat cu:
-
-- un **agent CEO** plus cinci specialiști, `qa`, `architect`, `engineer`, `librarian` și `content-synthesizer`, care raportează CEO-ului;
-- **pipeline-urile integrate** și declanșatoarele lor;
-- **suitele eval de pornire**.
-
-Agenții creați automat nu au setat niciun adaptor sau model. Alege-i pe fiecare agent din **Setări → Spațiu de lucru → Agenți**. Vezi [Modelul de agent](/ro-RO/manual/concepte/modelul-agentilor/).
-
-## Ștergere, export și mutare
-
-Doar un **proprietar** al spațiului de lucru îl poate șterge. Ștergerea elimină imediat baza de date și dosarul spațiului de lucru și nu poate fi anulată. Copiile de rezervă programate ale spațiului de lucru rămân în urmă, pentru ca proprietarul serverului să le colecteze sau să le elimine.
-
-Pentru că un spațiu de lucru este un singur fișier, mutarea lui este o operațiune cu fișiere: un administrator exportă o copie consistentă cât timp serverul continuă să ruleze, iar proprietarul serverului o importă în această instalare sau în alta. Copiile de rezervă, exporturile și importurile conțin doar baza de date, nu restul dosarului spațiului de lucru. Vezi [Copie de rezervă și restaurare](/ro-RO/manual/ghiduri-practice/backup-si-restaurare/) și [Ce nu conține o copie de rezervă](/ro-RO/manual/referinta/backup/#ce-nu-conține-un-backup).
+- [Membri și accesul la spațiul de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/)
+- [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/)
+- [Backup și restaurare](/ro-RO/manual/ghiduri-practice/backup-si-restaurare/)
 
 ## Concepte conexe
 
-- [Multiplayer](/ro-RO/manual/concepte/multiplayer/): apartenența, rolurile și acordările per depozit — jumătatea de acces a izolării
-- [Modelul agenților](/ro-RO/manual/concepte/modelul-agentilor/): agenții aparțin exact unui spațiu de lucru
-- [Memorie și cunoștințe](/ro-RO/manual/concepte/memorie-si-cunostinte/): memoria este limitată la spațiul de lucru
-- [Arhitectură](/ro-RO/manual/concepte/arhitectura/): unde stau bazele de date în separarea client/server
-- [Backup și restaurare](/ro-RO/manual/ghiduri-practice/backup-si-restaurare/): luarea unui snapshot, mutarea unui spațiu de lucru, păstrarea copiilor în altă parte
-- [Backup, export și import](/ro-RO/manual/referinta/backup/): fiecare operație, rută, câmp de manifest și limită
-- [Adaugă repo-uri într-un spațiu de lucru](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/): înregistrarea unui checkout într-un spațiu de lucru
+- [Permisiuni, roluri și SSO](/ro-RO/manual/concepte/autorizare/)
+- [Arhitectură și implementare](/ro-RO/manual/concepte/arhitectura/)

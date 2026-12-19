@@ -1,58 +1,30 @@
 ---
 title: Conceitos
-description: Como o Control Center funciona e por que foi construído assim — a leitura de contexto por trás dos guias.
+description: Explicações curtas, em linguagem simples, sobre como o Control Center funciona e por quê.
 slug: pt-BR/manual/conceitos
-sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
+sourceHash: 786f19ecb2a96b53d3093533031e70d682e5262b
 ---
 
-Estas páginas explicam **como o Control Center funciona e por quê**. Quando você quiser realizar uma tarefa específica, vá para os [guias práticos](/pt-BR/manual/guias/); quando quiser consultar algo, vá para a [referência](/pt-BR/manual/referencia/).
+Estas páginas explicam **como o Control Center funciona e por quê**. Para tarefas passo a passo, veja [Guias práticos](/pt-BR/manual/guias/); para opções exatas e tabelas, veja [Referência](/pt-BR/manual/referencia/).
 
-## Modelo principal
+## Ideias centrais
 
-- [Espaços de trabalho e isolamento](/pt-BR/manual/conceitos/espacos-de-trabalho/) — a fronteira de tenant e por que ela é imposta pelo layout do banco de dados, e não pela disciplina das consultas
-- [O modelo de agentes](/pt-BR/manual/conceitos/modelo-de-agentes/): o que é um agente, suas skills e permissões, e o que o adaptador consegue impor
-- [Ciclo de vida do despacho de agentes](/pt-BR/manual/conceitos/ciclo-de-vida-do-despacho/): o que acontece desde a sua mensagem até o fim da execução, e como a execução é registrada
-- [Modos](/pt-BR/manual/conceitos/modos/) — como `chat`, `plan`, `review` e `orchestrate` mudam o que um agente pode fazer
-- [Contexto de ferramentas e cache de prompts](/pt-BR/manual/conceitos/contexto-de-ferramentas/) — por que um agente vê apenas um subconjunto de suas ferramentas, como ele chega às demais e o que mantém o cache do provedor aquecido
-- [Modo de código](/pt-BR/manual/conceitos/modo-de-codigo/) — agentes escrevendo um script curto que chama as suas ferramentas, os limites sob os quais ele roda e como o script é isolado e registrado
-- [Inteligência de código](/pt-BR/manual/conceitos/inteligencia-de-codigo/) — o grafo de código, o servidor de linguagem, a busca estrutural e o depurador
-- [Histórico de conversa](/pt-BR/manual/conceitos/historico-de-conversa/) — persistência, compactação e bifurcação de uma transcrição
+- [Espaços de trabalho e multiplayer](/pt-BR/manual/conceitos/espacos-de-trabalho/) — bancos de dados por projeto, atores de mesmo nível, presença ao vivo x dados salvos e assumir o controle
+- [Como os agentes funcionam](/pt-BR/manual/conceitos/modelo-de-agentes/) — adaptadores, ciclo de despacho, modos, compactação e árvores de sessão
+- [Memória e inteligência de código](/pt-BR/manual/conceitos/memoria-e-conhecimento/) — fatos, políticas, grafo de código, LSP, busca estrutural e depuração
+- [Reuniões e agenda](/pt-BR/manual/conceitos/reunioes/) — captura e transcrição locais, a etapa de resumo na nuvem e a sincronização com o Google Calendar
 
-## Segurança e controle
+## Direcionando trabalho e qualidade
 
-O que um agente tem permissão de tocar e quem decide.
+- [Tickets, pipelines e orquestração](/pt-BR/manual/conceitos/tickets/) — tickets espelho e sobrepostos, pipelines em DAG e orquestrações aprovadas uma única vez
+- [Revisão de pull requests com IA](/pt-BR/manual/conceitos/revisao-com-ia/) — níveis de revisão, consenso entre pares, coortes de raio de impacto e polling de `@usectrl` sem webhooks
+- [Avaliações e qualidade](/pt-BR/manual/conceitos/avaliacoes-e-qualidade/) — suítes de avaliação, campanhas de skills fixadas e leitura cautelosa de evidências
+- [Ferramentas de contexto e modo de código](/pt-BR/manual/conceitos/modo-de-codigo/) — conjuntos diretos pequenos de ferramentas, cache de prompt e scripts `repl` em sandbox
 
-- [Sandbox e segurança](/pt-BR/manual/conceitos/sandbox-e-seguranca/) — o que de fato restringe a execução de um agente hoje
-- [Barreiras](/pt-BR/manual/conceitos/barreiras/) — um único motor de políticas para toda ação de mutação e como uma regra é resolvida
-- [Autorização](/pt-BR/manual/conceitos/autorizacao/): papéis, concessões de repositório, compartilhamento, o dono do servidor e a trilha de auditoria
-- [Rigs e recintos](/pt-BR/manual/conceitos/rigs/) — por que os agentes recebem VMs descartáveis em vez da sua máquina, e qual é a fronteira de fato
+## Segurança, arquitetura e alcance
 
-## Dirigir o trabalho
-
-Transformar a intenção em trabalho que é feito.
-
-- [Tickets e delegação](/pt-BR/manual/conceitos/tickets/) — a unidade de trabalho neutra em relação a fornecedores que toda a frota compartilha
-- [Pipelines e automação](/pt-BR/manual/conceitos/pipelines/) — fluxos de trabalho em DAG, gatilhos e execuções retomáveis
-- [Orquestração](/pt-BR/manual/conceitos/orquestracao/) — um objetivo, uma aprovação, um pipeline gerado
-- [Revisão com IA](/pt-BR/manual/conceitos/revisao-com-ia/) — como uma PR se torna revisada: espaços de revisão, consenso entre pares, eixos e o veredito Ship/Hold/Block
-- [Conversas de PR](/pt-BR/manual/conceitos/conversas-de-pr/) — responder a uma menção no GitHub ou ao rótulo `ai-review` a partir do próprio host de código
-- [Memória e conhecimento](/pt-BR/manual/conceitos/memoria-e-conhecimento/) — fatos, políticas e o que um agente tem permissão de saber
-- [Avaliações e qualidade](/pt-BR/manual/conceitos/avaliacoes-e-qualidade/): suítes de avaliação, campanhas de skills e como ler as evidências
-
-## Pessoas e alcance
-
-Trabalhar com outras pessoas e alcançar a frota de outros lugares.
-
-- [Multijogador e presença](/pt-BR/manual/conceitos/multijogador/) — humanos e agentes como participantes em pé de igualdade e o que controla o acesso
-- [Logon único](/pt-BR/manual/conceitos/sso/) — logins SAML e OIDC
-- [Pontes de chat](/pt-BR/manual/conceitos/pontes-de-chat/) — por que a ponte do Slack se conecta para fora e o que autoriza uma mensagem vinda do chat
-- [Controle remoto e mobile](/pt-BR/manual/conceitos/controle-remoto/) — como um celular alcança seu servidor e o modelo de segurança em torno disso
-- [Reuniões e transcrição](/pt-BR/manual/conceitos/reunioes/): captura e transcrição nas suas próprias máquinas, e o resumo, a única etapa que sai do host
-- [Calendário e agendamento](/pt-BR/manual/conceitos/calendario/) — sincronização com o Google Calendar e alertas de reunião
-
-## Por baixo dos panos
-
-O formato do próprio sistema.
-
-- [Arquitetura](/pt-BR/manual/conceitos/arquitetura/): um servidor e clientes leves, onde ficam seus dados e credenciais e o que sai do servidor
-- [Implantação e clientes](/pt-BR/manual/conceitos/implantacao/) — como os clientes de desktop, web e celular se relacionam com um único servidor
+- [Sandboxes e salvaguardas](/pt-BR/manual/conceitos/sandbox-e-seguranca/) — sandboxing do SO, gateway de push, 18 classes de ação e autonomia
+- [Permissões, papéis e SSO](/pt-BR/manual/conceitos/autorizacao/) — papéis, permissões de repositório, o proprietário do servidor, fixação SAML/OIDC e trilhas de auditoria
+- [Rigs (máquinas descartáveis)](/pt-BR/manual/conceitos/rigs/) — microVMs, egress com negação por padrão, credenciais intermediadas e ciclos de vida limitados
+- [Mobile, pontes de chat e acesso remoto](/pt-BR/manual/conceitos/controle-remoto/) — pareamento com criptografia E2E, limites do celular e pontes de saída para o Slack
+- [Arquitetura e implantação](/pt-BR/manual/conceitos/arquitetura/) — um servidor, clientes leves, onde ficam os dados e o que sai do host

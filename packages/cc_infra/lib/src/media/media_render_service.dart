@@ -448,6 +448,91 @@ class MediaRenderService implements MediaRenderPort {
     );
   }
 
+  /// Renders page [page] (one-based) of the PDF in [file] no larger than
+  /// [maxDimension] on its long side, or reports how many pages it has when
+  /// [page] is null.
+  ///
+  /// For a file the server already holds and the caller has already been
+  /// let read (a workspace blob), not for an agent: no dispatch scope is
+  /// looked up and nothing is stored. It runs through the same bundled
+  /// PDFium and encoder, the same two render slots and the same deadline
+  /// as [render], so a hard PDF costs a viewer what it costs an agent.
+  ///
+  /// Answers the page count, and for a page its picture and media type.
+  /// Throws [MediaRenderException] when the file is not a PDF, has no
+  /// readable page, or has no page [page].
+  Future<({int pageCount, List<int>? bytes, String? contentType})>
+  renderStoredPdfPage({
+    required File file,
+    required int? page,
+    required int maxDimension,
+    Future<void>? abandoned,
+  }) async {
+    final head = await file
+        .openRead(0, 5)
+        .fold<List<int>>([], (all, chunk) => all..addAll(chunk));
+    if (latin1.decode(head) != '%PDF-') {
+      throw const MediaRenderException('Not a PDF.');
+    }
+    final size = maxDimension.clamp(64, 2048);
+    final tools = _tools ??= BundledMediaTools.locate(
+      appSupportRoot: _appSupportRoot,
+    );
+    final operation = MediaRenderProcess(
+      timeout: _timeout,
+      abandoned: [abandoned],
+    );
+    try {
+      return await operation.guard(
+        _renders.withResource(() async {
+          operation.checkActive();
+          final probe = await operation.run(
+            executable: tools.pdfRenderer,
+            arguments: ['info', file.path],
+            maxOutputBytes: 4096,
+          );
+          final metadata =
+              jsonDecode(utf8.decode(probe.bytes)) as Map<String, dynamic>;
+          final pageCount = (metadata['page_count'] as num?)?.toInt() ?? 0;
+          if (pageCount < 1) {
+            throw const MediaRenderException(
+              'The PDF contains no readable pages.',
+            );
+          }
+          if (page == null) {
+            return (pageCount: pageCount, bytes: null, contentType: null);
+          }
+          if (page < 1 || page > pageCount) {
+            throw MediaRenderException(
+              'Page $page is outside this $pageCount-page PDF.',
+            );
+          }
+          final ppm = await operation.run(
+            executable: tools.pdfRenderer,
+            arguments: ['render', file.path, '$page', '$size'],
+            maxOutputBytes: size * size * 3 + 128,
+          );
+          // A page is mostly text and line art on white: JPEG keeps it small
+          // on the wire, and a viewer zooming in asks for a larger render.
+          final jpeg = await _encodeImage(
+            tools: tools,
+            operation: operation,
+            input: ppm.bytes,
+            jpeg: true,
+            maxOutputBytes: size * size * 3 + 65536,
+          );
+          return (
+            pageCount: pageCount,
+            bytes: jpeg as List<int>?,
+            contentType: 'image/jpeg' as String?,
+          );
+        }),
+      );
+    } finally {
+      operation.dispose();
+    }
+  }
+
   Future<MediaRenderResult> _renderPdf({
     required MediaRenderRequest request,
     required String path,

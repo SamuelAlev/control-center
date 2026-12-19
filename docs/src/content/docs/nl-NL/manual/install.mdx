@@ -1,96 +1,96 @@
 ---
 title: Installeren
-description: Gebruik Control Center in de browser of installeer de desktopapp, stel een agentbackend in en kies waar zijn server draait.
+description: Installeer Control Center op macOS, Windows, Linux, of gebruik het in de browser.
 slug: nl-NL/handleiding/installeren
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center draait op twee manieren: als **webapp** op [app.usectrl.dev](https://app.usectrl.dev), zonder iets te downloaden, of als **desktopapp** die je installeert. Het is dezelfde toepassing. Het verschil is waar de server draait: de desktop kan er een voor je draaien, de webapp kan dat niet.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Gebruik het in je browser
+Control Center draait als **desktopapp** (die de server voor je kan hosten) of als **webapp** op [app.usectrl.dev](https://app.usectrl.dev), verbonden met een server die je zelf draait. Beide tonen dezelfde app.
 
-Open [app.usectrl.dev](https://app.usectrl.dev) en verbind het met een server die je draait:
+Download elk releaseartefact van [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
 
-- **Op je eigen machine**: start `cc_server` en verbind met `ws://localhost:9030`. Er is geen certificaat of tunnel nodig, en je gegevens verlaten je machine nooit.
-- **Op een andere machine**: de server moet bereikbaar zijn via `wss://` met een vertrouwd certificaat. Zie [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/).
+<Tabs>
+  <TabItem label="macOS">
+    **Vereist:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, ~200 MB schijfruimte (plus ruimte voor lokale modellen en repokopieën).
 
-Volg daarna [Verbinden met een externe server](/nl-NL/handleiding/gidsen/externe-server-verbinden/). Enkele functies hebben een native venster nodig en blijven alleen op de desktop beschikbaar; zie [Deployment en clients](/nl-NL/handleiding/concepten/deployment/#de-clients).
+    Download `Control-Center-<version>-arm64.dmg`, open het en sleep Control Center naar **Programma's**. Het is door Apple ondertekend en genotariseerd.
 
-## Systeemvereisten voor de desktop
+    Intel-Macs hebben geen voorgebouwde download; zie [Bouwen vanaf de broncode](#build-from-source) hieronder.
+  </TabItem>
+  <TabItem label="Windows">
+    **Vereist:** Windows 10+, x64 of ARM64, Git, ~200 MB schijfruimte.
 
-| Vereiste     | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| OS-versie    | macOS 13+ (Ventura)                                   | Windows 10+ | Ubuntu 22.04+ of een andere distro met glibc 2.35+ en GTK 3 |
-| Architectuur | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git          | Vereist                                               | Vereist     | Vereist                                                    |
-| Schijfruimte | ~200 MB voor de app, plus de datadirectory van de server | ~200 MB     | ~200 MB                                                    |
+    - **Installer (aanbevolen):** `Control-Center-<version>-x64-setup.exe` (of `arm64-setup.exe`)
+    - **Draagbare zip:** `Control-Center-<version>-windows-x64.zip` (of `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Vereist:** Ubuntu 22.04+, Debian 12+, Fedora 36+, of elke x86_64-distributie met glibc 2.35+ en GTK 3, Git, ~200 MB schijfruimte.
 
-Voor Intel-Macs is er geen voorgebouwde download. [Bouw vanaf de broncode](#bouwen-vanaf-de-broncode) in plaats daarvan.
+    - `Control-Center-<version>-x86_64.AppImage` (ondersteunt [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-De datamap van de server wordt groter dan de app: bij de eerste start downloadt hij de embedding-, spreker- en spraakmodellen op het apparaat (enkele honderden megabytes), en krijgt elk agentgesprek een eigen kopie van de repositories waaraan het werkt. Vergaderingen opnemen en dicteren werkt na de eerstvolgende herstart van de server, zodra het spraakmodel is gedownload.
+    Voor geluid (afspelen van vergaderingen, meldingstonen, geluidslandschappen en rig-audio) installeer je `libmpv` (`libmpv1` op Ubuntu 22.04, `libmpv2` op nieuwere Ubuntu/Debian, `mpv-libs` op Fedora). Zonder dit blijven audiobedieningen verborgen.
+  </TabItem>
+  <TabItem label="Browser">
+    Open [app.usectrl.dev](https://app.usectrl.dev) en verbind met je server:
 
-## Downloaden
+    - **Dezelfde machine:** start `cc_server` en verbind met `ws://localhost:9030` (er is geen certificaat nodig).
+    - **Een andere machine:** stel de server beschikbaar via `wss://` met een vertrouwd certificaat. Zie [Een server zelf hosten](/nl-NL/handleiding/gidsen/headless-server-draaien/).
 
-Elk artefact hieronder komt uit [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
+    Een paar functies op OS-niveau blijven alleen op de desktop beschikbaar; zie [Architectuur en deployment](/nl-NL/handleiding/concepten/architectuur/#desktop-web-en-telefoon).
+  </TabItem>
+  <TabItem label="Zelfstandige server">
+    Gebruik de headless serverbinaries of containerimages voor een altijd aanstaande machine:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (vereist glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - GHCR-images: `cc-server`, `cc-webapp` en `cc-remote`
 
-Download `Control-Center-<version>-arm64.dmg`, open het en sleep Control Center naar Programma's. De build is door Apple ondertekend en genotariseerd, dus hij opent gewoon.
+    Zie [Een server en fleet-workers zelf hosten](/nl-NL/handleiding/gidsen/headless-server-draaien/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: een installatieprogramma per gebruiker.
-- `Control-Center-<version>-windows-x64.zip`: een draagbare zip.
-- `Control-Center-<version>-arm64-setup.exe`: een installatieprogramma per gebruiker.
-- `Control-Center-<version>-windows-arm64.zip`: een draagbare zip.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Beide draaien op Ubuntu 22.04 of nieuwer (Debian 12, Fedora 36 en later). Geluid (het afspelen van vergaderingen, het klanklandschap, rig-audio en meldingsgeluiden) heeft de libmpv van het systeem nodig (`libmpv1` op Ubuntu 22.04, `libmpv2` op nieuwere Ubuntu en Debian, `mpv-libs` op Fedora); zonder die bibliotheek start de app met die bedieningselementen verborgen.
-
-### Losstaande server
-
-Elke release bevat ook de headless server apart — `cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`, `cc_server-<version>-windows-arm64.zip` — naast de images `cc-server`, `cc-webapp` en `cc-remote` op GHCR. Zie [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/).
-
-Het Linux-archief heeft glibc 2.35 of nieuwer nodig, net als de app. Draai op een oudere distributie in plaats daarvan de `cc-server`-image.
+:::note[Lokale modeldownloads]
+Bij de eerste start downloadt de server embedding-, spreker- en spraakmodellen op het apparaat (enkele honderden MB). Vergaderingen opnemen en dicteren worden actief bij de eerstvolgende herstart, nadat het spraakmodel is gedownload.
+:::
 
 ## Eerste start
 
-Bij de eerste start toont de desktop **Welkom bij Control Center**. Met de instellingenknop in de hoek wijzig je de taal en het thema.
+Op het scherm **Welkom bij Control Center** kies je hoe je begint (en gebruik je het instellingenpictogram in de hoek voor taal en thema):
 
-- **In deze app uitvoeren**: de desktop start een eigen server op deze machine. Verder hoeft er niets te worden ingesteld. Dit is de opzet die de [snelstart](/nl-NL/handleiding/snelstart/) veronderstelt.
-- **Verbinden met een server**: verbind met een `cc_server` die elders draait, met de URL en een uitnodigingscode of koppelsleutel. Zie [Verbinden met een externe server](/nl-NL/handleiding/gidsen/externe-server-verbinden/).
-- **Een koppelingslink plakken**: plak een uitnodigings- of koppelingslink. Het dialoogvenster toont naar welke server de link leidt en maakt pas verbinding wanneer je op **Verbinden** klikt.
+- **In deze app uitvoeren:** start een lokale server op je machine. Het beste om mee te beginnen.
+- **Verbinden met een server:** voer een externe `cc_server`-URL in, plus een uitnodigingscode of koppelingssleutel.
+- **Een koppelingslink plakken:** toont de doelserver en maakt pas verbinding wanneer je op **Verbinden** klikt.
 
-Terwijl de server start, verbinding maakt of zijn modellen downloadt, toont een zwevend paneel **Serveractiviteit** de voortgang. Een stap die mislukt, houdt daar zijn **Technische details**, met **Opnieuw proberen** waar dat kan. Je kunt later servers toevoegen of wisselen onder **Instellingen → Server → Verbinding en status**.
+Het zwevende paneel **Serveractiviteit** volgt het opstarten en het downloaden van modellen, met **Technische details** en **Opnieuw proberen** als er iets misgaat. Je wisselt later van server onder **Instellingen → Server → Verbinding en status**.
 
-De knop **Help** onderaan de zijbalk opent **Sneltoetsen**, **Wat is er nieuw** (de releasenotes), **Diagnose en privacy**, **GitHub-issue aanmaken** om een probleem te melden, en het versienummer, dat **Over** opent.
+## Een agentbackend en codehost koppelen
 
-## Updates
-
-Op macOS en Windows controleert de app kort na het starten en eens per dag op updates, en onderbreekt ze nooit een vergaderopname. Om nu te controleren gebruik je **Controleren op updates** in **Instellingen → Server → Onderhoud**, onder **Over**; op Linux opent dat de releasepagina, en de AppImage kan zich ter plekke bijwerken met [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). De eerste keer dat je een nieuwe versie opent, toont **Wat is er nieuw** de releasenotes ervan. Een zelfstandige server werkt bij met `cc_server update`; een container door een nieuwere image op te halen.
-
-## Agentbackend
-
-Agents draaien via een van twee adapters. **Control Center (built-in)** heeft niets nodig: verbind een modelprovider onder **Instellingen → Server → Modelaanbieders**. **Claude Code** gebruikt de `claude`-CLI, die op de `PATH` van de machine die de server draait moet staan (`npm install -g @anthropic-ai/claude-code`). Zie [Adapters en modellen beheren](/nl-NL/handleiding/gidsen/adapters/).
-
-## GitHub-authenticatie
-
-Je GitHub-inlog wordt op de server opgeslagen onder je account, zodat elk apparaat waarmee je inlogt hem gebruikt. De onboarding vraagt ernaar; daarna staat hij onder **Instellingen → Jij → Profiel**, in **Codehosting**. GitLab en Bitbucket werken met een persoonlijk token op dezelfde kaart. Zie [GitHub-integratie instellen](/nl-NL/handleiding/gidsen/github-integratie/) en [Een codehost verbinden](/nl-NL/handleiding/gidsen/codehost-verbinden/).
+- **Agentbackend:** **Control Center (built-in)** werkt zonder CLI-installatie; meld je gewoon aan bij een modelaanbieder onder **Instellingen → Server → Modelaanbieders**. Om **Claude Code** te gebruiken, installeer je de CLI op de servermachine (`npm install -g @anthropic-ai/claude-code`) en druk je op **Vernieuwen**. Zie [Modelaanbieders en adapters](/nl-NL/handleiding/gidsen/adapters/).
+- **Codehosting:** meld je aan bij GitHub tijdens de onboarding of onder **Instellingen → Jij → Profiel → Codehosting**. GitLab en Bitbucket gebruiken een persoonlijk token op dezelfde kaart. Zie [GitHub, GitLab en Bitbucket](/nl-NL/handleiding/gidsen/codehost-verbinden/).
 
 ## Controleer je installatie
 
-1. **Instellingen → Server → Modelaanbieders** toont beide adapters. Claude Code verschijnt als gevonden als zijn CLI in de `PATH` van de serverhost staat. Druk op **Vernieuwen** als hij ontbreekt.
-2. **Instellingen → Werkruimte → Repository's** toont de repo's van deze werkruimte, en **Repository toevoegen** bladert door de mappen van de serverhost.
-3. **Instellingen → Werkruimte → Agenten** toont de zes agenten die je eerste werkruimte heeft geseed, elk met een **Adapter** en een **Model**.
-4. **Instellingen → Server → Onderhoud**, onder **Diagnose en privacy**, rapporteert de sandboxbackends die deze host biedt, de status van het embeddingmodel en de logging.
+1. **Instellingen → Server → Modelaanbieders** toont je adapters (Claude Code wordt als gevonden weergegeven wanneer die op de `PATH` van de server staat).
+2. **Instellingen → Werkruimte → Repository's** toont geregistreerde repo's en laat je mappen op de server bladeren.
+3. **Instellingen → Werkruimte → Agenten** toont de zes meegeleverde agenten met hun adapter en model.
+4. **Instellingen → Server → Onderhoud → Diagnose en privacy** toont ondersteuning voor sandboxes, de status van het embeddingmodel en de logs.
 
-## Bouwen vanaf de broncode
+De knop **Help** onderaan de zijbalk geeft je **Sneltoetsen**, **Wat is er nieuw**, **Diagnose en privacy**, **GitHub-issue aanmaken** en **Over**.
 
-Elk Flutter- en Dart-commando gaat via [fvm](https://fvm.app). De native bibliotheken zijn vereist; een build zonder die bibliotheken start niet.
+## Updates
+
+- **macOS en Windows:** controleren kort na het starten en daarna elke dag automatisch op updates (onderbreekt nooit een opname). Handmatig controleren: **Instellingen → Server → Onderhoud → Over → Controleren op updates**.
+- **Linux:** opent de releasepagina (of werk de AppImage bij via AppImageUpdate).
+- **Zelfstandige server / Docker:** voer `cc_server update` uit of haal een nieuwere image op.
+
+<details>
+<summary>Bouwen vanaf de broncode</summary>
+
+Elk Flutter- en Dart-commando gaat via [fvm](https://fvm.app). De native bibliotheken zijn vereist om de app te starten.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -103,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Op macOS vereist veilige opslag dat de app door een Apple-team is ondertekend; een gratis Apple ID is genoeg, zoals beschreven onder [ondertekening voor lokale ontwikkeling](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Voor de headless server voer je `scripts/build_server.sh` uit nadat je de natives hebt klaargezet. Voor de webclients gebruik je `scripts/build_web.sh` (`--target remote` voor de telefoonapp).
+Op macOS vereist veilige opslag dat de app door een Apple-team is ondertekend; een gratis Apple ID is genoeg, zie [ondertekening voor lokale ontwikkeling](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Gebruik `scripts/build_server.sh` voor de headless server en `scripts/build_web.sh` (`--target remote` voor de telefoonapp) voor webbuilds.
+
+</details>

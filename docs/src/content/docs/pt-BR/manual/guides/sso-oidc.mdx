@@ -1,89 +1,61 @@
 ---
-title: Conectar um provedor OpenID Connect
-description: Conecte qualquer emissor OIDC — Pocket ID, Keycloak, Auth0, Zitadel — ao login do Control Center.
+title: Login único (SSO e SCIM)
+description: Conecte OpenID Connect ou SAML 2.0 (Okta, Keycloak, Auth0, Zitadel, Pocket ID), valide as configurações no seu navegador e provisione usuários com SCIM.
 slug: pt-BR/manual/guias/sso-oidc
-sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
+sourceHash: 139759286499902692087cc3f168f6af2b64dffa
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Qualquer emissor certificado pela OIDC funciona: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace e outros seguem os mesmos passos.
+Os proprietários do servidor configuram o login único em **Configurações → Servidor → Início de sessão único**.
 
-## Pré-requisitos
+## Conectar OpenID Connect (OIDC)
 
-- Um provedor OIDC em que você possa criar um cliente. Anote o seu **ID de cliente** e a sua **URL do emissor** (a base sob a qual fica o documento
-  `.well-known/openid-configuration`), além do **segredo do cliente**, se for um cliente confidencial. Um cliente público com PKCE não precisa de nenhum; alguns provedores o chamam de "SPA"
-  ou "native"
-- A URL do emissor precisa ser **https** (`http` somente para `localhost`,
-  `127.0.0.1` ou `::1`)
-- Você é o **proprietário do servidor**
+Funciona com qualquer emissor OIDC (Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace). A URL do emissor deve ser `https` (`http` é permitido em `localhost`/`127.0.0.1`/`::1`).
 
-## Etapas
-
-1. Abra **Configurações → Servidor → Início de sessão único** e mude para
-   **OpenID Connect**.
-2. Preencha a **URL do emissor** e o **ID de cliente**, e o
-   **Segredo do cliente (opcional)** quando o provedor tiver emitido um.
-3. No provedor, registre o redirecionamento
-   `https://<your-server>/oidc/callback` nesse cliente e permita os escopos
-   `openid profile email`.
-4. Se os seus grupos estiverem sob uma declaração diferente de `groups`,
-   defina o nome do **Claim de grupos**; mapeie grupos para papéis se quiser
-   (o SSO nunca consegue conceder o papel de proprietário).
-5. Se as pessoas já têm contas neste servidor, confirme os endereços delas
-   primeiro: veja [Como os logins correspondem a contas existentes](#como-os-logins-correspondem-a-contas-existentes).
-6. Escolha a política de associação (**Adicionar utilizadores a todos os espaços na primeira sessão**, ou exigir convites por espaço de trabalho), ative
-   **Usar OpenID Connect para entrar** e pressione **Salvar conexão**.
-7. Pressione **Testar ligação**. Ele verifica o documento de descoberta do emissor, tudo exceto a ida e volta pelo navegador. Para verificar
-   também o registro do cliente, use o [verificador abaixo](#verifique-sua-configuração-nesta-página).
-8. Faça um login: a tela de conexão web mostra
-   **Entrar com OpenID Connect**, ou abra `https://<your-server>/oidc/login` diretamente.
-9. Opcional: para tornar o SSO a única forma de entrar, desative **Permitir emparelhamento manual
-   (códigos de convite e chaves de emparelhamento)** no cartão **Emparelhamento manual**. O
-   servidor recusa enquanto nenhuma conexão SSO estiver ativa.
-
-Os navegadores das pessoas precisam alcançar o servidor; o emissor nunca o chama.
-[Provisionamento SCIM](/pt-BR/manual/guias/sso-scim/) é a exceção.
-
-## Como os logins correspondem a contas existentes
-
-Um login encontra uma conta existente pela identidade SSO fixada nela, ou por um endereço de e-mail que tanto o provedor (`email_verified: true`) quanto a conta atestam. Um endereço que alguém digitou no próprio perfil ou em um convite não corresponde a nada, então confirme esses primeiro: abra **Configurações → Servidor → Pessoas** e use **Confirmar e-mail** em cada linha marcada como **E-mail não confirmado**. Caso contrário, cada uma dessas pessoas recebe uma segunda conta no primeiro login SSO, ou é recusada quando **Provisionar utilizadores desconhecidos na primeira sessão** está desativado. As regras completas estão na [referência de SSO](/pt-BR/manual/referencia/sso/#correspondência-de-contas).
-
-Alguns provedores omitem `email_verified`; o Microsoft Entra ID faz isso por padrão. Com esse tipo de provedor, um primeiro login nunca encontra uma conta existente pelo e-mail. Ou deixe o primeiro login criar a conta, ou configure o provedor para enviar `email_verified` e confirme os endereços.
-
-## Verifique sua configuração nesta página
-
-O verificador abaixo é executado no seu navegador. Ele busca o documento de
-descoberta do seu emissor diretamente, de modo que este site nunca o vê, e
-aplica as regras do servidor: um emissor https que corresponde ao documento,
-endpoints na própria origem do emissor, PKCE S256 e o método de autenticação
-de token exigido pelo tipo de cliente. Com um ID de cliente e o endereço do
-servidor, ele pode abrir um login de teste que mostra se o cliente e a sua
-URI de redirecionamento estão registrados. Ele nunca pede o segredo do
-cliente.
+1. Em **OpenID Connect**, informe **URL do emissor**, **ID de cliente** e, opcionalmente, **Segredo de cliente** (em branco mantém o segredo armazenado; omita para clientes PKCE públicos).
+2. No seu provedor, registre o redirecionamento `https://<your-server>/oidc/callback` com os escopos `openid profile email`.
+3. Opcionalmente, defina **Claim de grupos** (padrão `groups`) e mapeie grupos para papéis do espaço de trabalho (o SSO nunca pode conceder `owner`).
+4. Confirme antes os e-mails dos usuários existentes (**Configurações → Servidor → Pessoas → Confirmar e-mail**) para que não recebam contas duplicadas (veja [Correspondência de contas](#correspondência-de-contas)).
+5. Escolha a política de associação (**Adicionar utilizadores a todos os espaços na primeira sessão**, ou exigir convites por espaço de trabalho), ative **Usar OpenID Connect para entrar**, clique em **Salvar conexão** e execute **Testar ligação**.
+6. Teste um login em `https://<your-server>/oidc/login`. Opcionalmente, desative **Permitir emparelhamento manual** no cartão **Emparelhamento manual** depois que o SSO estiver ativo.
 
 <SsoCheck kind="oidc" />
 
-## Solução de problemas
+## Conectar SAML 2.0 (por exemplo, Okta)
 
-### Um login falha na troca de token
+1. Permaneça em **SAML** em **Configurações → Servidor → Início de sessão único**.
+2. Cole o `EntityDescriptor` XML completo do seu IdP em **XML de metadados do IdP** e clique em **Testar ligação**.
+3. Clique em **Copiar metadados SP** e registre estes dados no seu IdP:
+   - **URL do ACS:** `https://<your-server>/saml/acs`
+   - **ID de entidade:** `https://<your-server>/saml` (fixe o **ID de entidade do SP** se os usuários acessarem por várias URLs)
+4. Escolha as políticas de associação e de provisionamento, confirme os e-mails dos usuários existentes, ative **Usar SAML para entrar** e clique em **Salvar conexão**.
+5. Teste em uma janela privada em `https://<your-server>/saml/login`.
 
-O log do servidor informa o erro do provedor. `invalid_client` quase sempre significa que o cliente é confidencial e que o segredo dele está ausente ou errado: cole-o em **Segredo do cliente (opcional)**, ou torne o cliente público no provedor. Deixar o campo em branco ao salvar mantém o segredo armazenado.
+<SsoCheck kind="saml" />
 
-### Alguém ganhou uma segunda conta depois que o SSO foi ativado
+*(Ambos os verificadores são executados inteiramente no seu navegador e nunca veem segredos de cliente.)*
 
-O endereço da conta existente dessa pessoa não foi confirmado, ou o provedor não enviou `email_verified: true`. A nova conta fica fixada à identidade SSO dela, então é ela que os logins dela usam daqui em diante. Confirme os endereços antes que a próxima pessoa entre.
+## Correspondência de contas
 
-### "Esta conta já está vinculada a uma identidade de SSO diferente"
+Um login corresponde a uma conta existente pela identidade SSO fixada, ou por um e-mail verificado por **ambos**, pelo IdP (`email_verified: true`) e pelo Control Center (**Configurações → Servidor → Pessoas → Confirmar e-mail**). Provedores como o Microsoft Entra ID omitem `email_verified` por padrão; configure-o ou deixe o primeiro login criar a conta.
 
-O login correspondeu a uma conta pelo e-mail verificado dela, mas essa conta já está fixada a outro subject ou a outro emissor: um usuário diferente no provedor, a mesma pessoa sob um novo provedor, ou uma conta que o SCIM criou sob o próprio identificador. Faça login com a identidade à qual a conta foi vinculada pela primeira vez.
+## Provisionar e desprovisionar com SCIM
+
+Use SCIM (Okta, Entra ID etc.) para que o desligamento de usuários no IdP revogue o acesso ao Control Center imediatamente. Exige uma URL de servidor **HTTPS acessível publicamente** (servidores somente com relay não podem receber envios SCIM).
+
+1. No cartão **Provisionamento de utilizadores (SCIM)**, copie o **Endpoint SCIM** (`https://<your-server>/scim/v2/Users`) e clique em **Gerar token** (exibido uma única vez; gerar outro invalida o anterior imediatamente).
+2. Configure seu IdP com `Authorization: Bearer <token>` e `userName` (e-mail) como ID do usuário. Omita `externalId` se possível (uma divergência de `externalId` dispara *"Esta conta já está vinculada a uma identidade SSO diferente"*; se for inevitável, desative a criação de usuários pelo IdP e deixe o SSO criar as contas no primeiro login).
+3. Envie um usuário de teste e verifique o login SSO dele antes de implantar para todos.
+
+**Desprovisionamento (`active: false` / `DELETE`):** recusa a operação se o usuário for dono de um espaço de trabalho (transfira a propriedade primeiro). Caso contrário, revoga todas as sessões de dispositivo em segundos, remove todas as associações a espaços de trabalho e desativa a conta. A reativação restaura apenas o login, não as associações. *(O push de grupos retorna `501`; o mapeamento de grupos ocorre no login.)*
 
 ## Guias relacionados
 
-- [Faça login na sua equipe com SSO](/pt-BR/manual/tutoriais/sso/)
-- [Provisionar usuários com SCIM](/pt-BR/manual/guias/sso-scim/)
+- [Membros e acesso ao espaço de trabalho](/pt-BR/manual/guias/gerenciar-membros/)
+- [Hospede um servidor e workers da frota](/pt-BR/manual/guias/executar-servidor-headless/)
 
 ## Conceitos relacionados
 
-- [Login único](/pt-BR/manual/conceitos/sso/)
-- [Referência de configuração do SSO](/pt-BR/manual/referencia/sso/)
+- [Permissões, funções e SSO](/pt-BR/manual/conceitos/autorizacao/)
+- [Backends de sandbox, SSO e referência de ponte de chat](/pt-BR/manual/referencia/backends-de-sandbox/#configuração-de-sso)

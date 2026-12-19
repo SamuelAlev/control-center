@@ -1,68 +1,71 @@
 ---
-title: Uruchamiaj agentów równolegle
-description: Wyślij kilku agentów naraz i zadbaj, aby ich praca na siebie nie nachodziła.
+title: Uruchamiaj agentów równolegle i wspólnie
+description: Unikaj kolizji plików dzięki osobnym przestrzeniom, pozwól agentom pytać i delegować sobie zadania albo kieruj pracownikami w tle przez /vibe.
 slug: pl-PL/podrecznik/poradniki/agenci-rownolegle
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## Jednostką izolacji jest przestrzeń, a nie agent
+Ponieważ każda przestrzeń dostaje własną izolowaną kopię i gałąź twoich repozytoriów, **przestrzeń jest jednostką izolacji**, a nie agent.
 
-Każda przestrzeń dostaje własną kopię roboczą swoich repozytoriów w formacie copy-on-write, na własnej gałęzi.
+- **Różne przestrzenie** = oddzielne kopie robocze i gałęzie (bezpieczne przy równoległych edycjach).
+- **Ta sama przestrzeń** = wspólna kopia robocza i gałąź (dobre do współpracy, np. gdy jeden edytuje, a drugi recenzuje — jednoczesne zapisy tego samego pliku nadpisują się nawzajem).
 
-- Dwaj agenci w **różnych przestrzeniach** pracują w różnych kopiach roboczych, na różnych gałęziach.
-- Dwaj agenci w **tej samej przestrzeni** pracują w tej samej kopii roboczej, na tej samej gałęzi. Mogą jednocześnie zapisywać te same pliki.
+## Wybierz odpowiedni wzorzec
 
-Wniosek z tego jest taki: **jedna przestrzeń na równoległe zadanie.**
+| Cel | Użyj |
+| --- | --- |
+| Niezależne zadania programistyczne wykonywane jednocześnie | **Osobne przestrzenie**, po jednej na zadanie |
+| Dwóch agentów omawia lub edytuje i recenzuje jedną zmianę | **Jedna przestrzeń**, z wzmianką `@` obu |
+| Jeden agent kieruje kilkoma równoległymi podzadaniami | **Tryb vibe** (`/vibe`) |
+| Stały przepływ z rozgałęzieniem (np. recenzja PR-ów) | [potok](/pl-PL/podrecznik/poradniki/tworzenie-potoku/) albo [orkiestracja](/pl-PL/podrecznik/poradniki/plan-studio/) |
 
-## Uruchamiaj zadania równolegle — osobne przestrzenie
+Obserwuj wszystko, co działa w obszarze roboczym, w **Obserwowalność → Na żywo**, gdzie możesz sprawdzać transkrypcje i zatrzymywać pojedyncze uruchomienia.
 
-1. Otwórz przestrzeń z agentem A i wyślij mu zadanie.
-2. Otwórz drugą przestrzeń z agentem B i wyślij mu inne zadanie.
+### Unikanie konfliktów scalania
 
-## Współpracuj w jednej przestrzeni — kilka wzmianek
+Przydziel każdemu agentowi odrębny moduł lub zakres plików i najpierw sprawdź zależności w [grafie kodu](/pl-PL/podrecznik/poradniki/dodawanie-repozytoriow/#przeszukuj-kod-za-pomocą-grafu-kodu). Kolizje między przestrzeniami pojawiają się jako zwykłe konflikty scalania Git przy scalaniu drugiego PR-a.
 
-W jednej przestrzeni oznacz przez @ więcej niż jednego agenta:
+## Agenty pytają i delegują do siebie nawzajem
 
+Agenty nie muszą odpytywać ani bezczynnie czekać na współpracowników. Gdy agent potrzebuje pomocy, wywołuje:
+
+- **`ask_agent`:** czeka na odpowiedź (domyślnie 600 s, maks. 1800 s) albo działa **w tle**. Po zakończeniu (lub po niepowodzeniu bądź wygaśnięciu po 24 godzinach) pytający zostaje wybudzony raz, z wynikiem.
+- **`consult_agent`:** dodaje do przestrzeni najlepiej dopasowanego specjalistę według umiejętności i wysyła krótki opis zadania.
+- **`request_peer_review`:** prosi o drugą opinię na temat ustalenia z recenzji.
+- **`send_to_agent`:** wysyła jednokierunkową wiadomość.
+- **`delegate_task`:** tworzy śledzone zgłoszenie podrzędne przypisane do innego agenta i wybudza delegującego, gdy zostanie ono rozstrzygnięte.
+- **`agent_activity`:** sprawdza, co robi inny agent, bez jego wybudzania.
+
+Przeglądaj i anuluj oczekujące pytania w sekcji **Ogólne → Pytania** rozmowy (**Anuluj pytanie** zapobiega wybudzeniu pytającego; nie zatrzymuje uruchomienia odpowiadającego).
+
+**Limity wymuszane przez serwer:**
+
+| Limit | Wartość |
+| --- | --- |
+| Maksymalna głębokość łańcucha pytań i delegacji | 3 |
+| Oczekujące pytania od pytającego agenta / agenta docelowego | 10 / 20 |
+| Wiadomości między dowolną parą agentów | 10 na minutę |
+
+Delegowanie również blokuje cykle i nigdy nie przyznaje większej autonomii ani budżetu, niż ma delegujący agent.
+
+## Kierowanie pracownikami w tle (`/vibe`)
+
+W **trybie vibe** (tylko adapter wbudowany) agent rozmowy staje się **reżyserem** z narzędziami tylko do odczytu i pięcioma czasownikami pracowników. Pisze instrukcje i weryfikuje zmienione pliki, podczas gdy do **8 pracowników w tle** wykonuje edycje.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Obaj agenci zostają wysłani równolegle i strumieniują do tej samej przestrzeni, z oznaczeniem nadawcy. Ponieważ współdzielą kopię roboczą przestrzeni, używaj tego do współpracy — jeden pisze, drugi czyta albo dwaj agenci rozumują o tym samym drzewie — a nie do dwóch niezależnych edycji.
-
-## Rozgałęzianie z potoku
-
-Wbudowany potok `pr_review` to dostarczony przykład rozgałęzienia: kilka węzłów recenzentów działa równolegle, uruchamianych jednym wyzwalaczem, a węzeł **Consolidate (join)** składa ich ustalenia w jeden raport. Uruchom go z ekranu potoków, a każdy recenzent zostanie wysłany równolegle. Aby narysować własny, zob. [Tworzenie potoku](/pl-PL/podrecznik/poradniki/tworzenie-potoku/).
-
-:::caution[Przypisanie zgłoszenia niczego nie wysyła]
-Przypisanie zgłoszenia do agenta rejestruje tylko własność. Jedynym wyjątkiem jest zgłoszenie przypisane do _zespołu_, które budzi lidera tego zespołu.
-:::
-
-## Obserwuj ich pracę
-
-**Obserwowalność → Na żywo** pokazuje agentów tego obszaru roboczego w trakcie działania, wraz z tym, co każdy robi, jego tokenami i kosztem oraz przyciskiem zatrzymania.
-
-## Obsługa konfliktów
-
-W przypadku różnych przestrzeni każda z nich ma własną gałąź, więc kolizja ujawnia się jako zwykły konflikt scalania Git przy scalaniu drugiego pull requesta.
-
-W obrębie jednej przestrzeni nie ma granicy gałęzi ani blokady: agenci zapisują te same pliki na żywo, a przegrany jest po prostu nadpisywany.
-
-Aby zmniejszyć liczbę kolizji w obu przypadkach:
-
-- Daj każdemu agentowi odrębny zakres — inne pliki, inne moduły.
-- Przed wysłaniem sprawdź w grafie kodu, czego dotyczy zmiana. Zobacz [Szukaj kodu w grafie kodu](/pl-PL/podrecznik/poradniki/wyszukiwanie-kodu/).
-
-Każdy działający agent zużywa własne tokeny modelu, a zwykła interaktywna tura nie ma limitu wydatków. Zob. [Zarządzanie kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/).
+Pracownicy startują bez historii rozmowy, więc dobre instrukcje wskazują dokładne pliki, polecenia i to, co oznacza „gotowe”. Pracownicy kończą działanie wraz z uruchomieniem i podlegają tym samym zabezpieczeniom oraz monitom o zatwierdzenie. Do kroków sekwencyjnych zależnych od siebie użyj [potoku](/pl-PL/podrecznik/poradniki/tworzenie-potoku/) albo [Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/).
 
 ## Powiązane poradniki
 
-- [Utwórz i skonfiguruj agenta](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
-- [Zbuduj zespół agentów](/pl-PL/podrecznik/poradniki/budowanie-zespolu-agentow/)
-- [Zarządzaj kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
-- [Czytaj dane z obserwowalności](/pl-PL/podrecznik/poradniki/obserwowalnosc/)
-- [Dodaj repozytoria do obszaru roboczego](/pl-PL/podrecznik/poradniki/dodawanie-repozytoriow/)
+- [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/)
+- [Utwórz i skonfiguruj agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
+- [Harmonogramy i wybudzenia zdarzeniowe](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/)
+- [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
 
 ## Powiązane koncepcje
 
-- [Cykl życia wysyłania agentów](/pl-PL/podrecznik/koncepcje/cykl-zycia-wysylania/)
-- [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/)
+- [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/)
+- [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/)

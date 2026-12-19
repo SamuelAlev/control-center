@@ -1,52 +1,44 @@
 ---
-title: Pasangkan perangkat
-description: Pasangkan ponsel Anda (atau peramban atau desktop kedua) dengan server Control Center Anda agar Anda dapat mengikuti fleet dari jarak jauh.
+title: Aplikasi ponsel dan pemasangan perangkat
+description: Pasangkan ponsel Anda atau klien lain dengan kode QR, aktifkan peringatan, dan setujui tindakan, chat, serta tinjau PR saat bepergian.
 slug: id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Pasangkan ponsel, peramban kedua, atau aplikasi desktop lain dengan server Anda. Lihat [Kontrol jarak jauh dan seluler](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/) untuk cara kerja tautan ini dan model keamanannya.
+Pasangkan ponsel Anda, peramban kedua, atau desktop lain dari **Pengaturan → Anda → Perangkat Anda** (diperlukan aplikasi desktop atau web; ponsel yang sudah dipasangkan tidak dapat memasangkan atau mencabut perangkat).
 
-## Prasyarat
+Tidak ada yang perlu dipasang di ponsel Anda: kode QR membuka aplikasi web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) atau `cc-remote` yang Anda host sendiri).
 
-- Klien desktop atau web yang terhubung ke server Anda dan ruang kerja yang sudah disiapkan. Ponsel yang sudah dipasangkan tidak dapat memasangkan atau mencabut perangkat.
-- Server dapat dijangkau dari perangkat yang Anda pasangkan. Pada jaringan yang sama ini langsung berfungsi; dari jarak yang lebih jauh, relay membawa lalu lintasnya. Jika panel menjawab **Tidak dapat dijangkau**, bukan QR atau kredensial, publikasikan jalur terlebih dahulu: **Bagikan server ini** di **Pengaturan → Server → Koneksi & status**, atau `--public-url` milik server (lihat [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)).
-- Untuk ponsel: tidak ada yang perlu diinstal. QR membuka aplikasi web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) secara bawaan, atau salinan Anda sendiri dari image `cc-remote`).
+## Pasangkan perangkat
 
-## Langkah 1: Buka panel pemasangan
+1. Buka **Pengaturan → Anda → Perangkat Anda** dan klik **Pasangkan klien baru**.
+2. Masukkan label (mis. `My phone`), pilih **Ponsel**, **Peramban web**, atau **Aplikasi desktop**, lalu klik **Pasangkan**.
+   - **Ponsel:** pindai kode QR (atau salin tautannya). Konfirmasi **Hubungkan ke server ini?** setelah memeriksa sidik jari.
+   - **Peramban / desktop:** buka tautan atau tempelkan ke **Tempel tautan pairing** (atau masukkan ID perangkat dan kunci pairing).
+3. Jika panel menampilkan **Tidak dapat dijangkau**, aktifkan **Bagikan server ini** di bawah **Pengaturan → Server → Koneksi & status** atau atur `--public-url` pada `cc_server`.
 
-Buka **Pengaturan → Anda → Perangkat Anda**. Daftar ini mencantumkan klien yang dipasangkan ke akun Anda di server ini.
-
-## Langkah 2: Pasangkan klien baru
-
-Klik **Pasangkan klien baru** di header halaman, beri label (mis. "Ponsel
-saya"), pilih jenisnya — **Peramban web**, **Aplikasi desktop**, atau
-**Ponsel** — lalu klik **Pasangkan**.
-
-- Untuk **ponsel**, kode QR akan muncul. Pindai dengan kamera ponsel, atau salin tautannya dan buka di peramban mana pun. Tautan ini mengarahkan aplikasi Remote ke server Anda dan membawa kredensialnya.
-- Untuk **peramban** atau **desktop**, salin tautan yang ditampilkan (atau id perangkat dan kunci pemasangan) ke klien baru sebagai gantinya. Buka tautan di peramban, atau tempelkan ke **Tempel tautan pairing** di aplikasi desktop.
-
-Ponsel meminta **Hubungkan ke server ini?** sebelum menyimpan apa pun. Periksa sidik jari server dengan sumber tepercaya sebelum Anda mengonfirmasi.
-
-:::caution[QR yang dipindai langsung memberikan akses]
-Tidak ada langkah persetujuan: perangkat yang dibuat aktif sejak saat dibuat. Perlakukan QR dan kunci pemasangan seperti kata sandi, dan cabut apa pun yang tidak ingin Anda berikan.
+:::caution[Perlakukan tautan pairing seperti kata sandi]
+Kode QR yang dipindai langsung memberikan akses tanpa persetujuan tambahan. Kredensial kedaluwarsa setelah **30 hari**. Gunakan **Ganti nama** atau **Cabut** (langsung menghentikan sesi aktif dalam hitungan detik) di bawah **Pengaturan → Anda → Perangkat Anda**.
 :::
 
-Untuk menggunakan ponsel dari sini seterusnya, lihat [Gunakan Control Center di ponsel Anda](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/).
+## Gunakan aplikasi ponsel (Remote)
 
-## Kelola perangkat yang dipasangkan
+Tambahkan halaman ini ke **layar utama** ponsel Anda dari menu peramban (wajib di iOS/iPadOS untuk notifikasi). Ponsel berpindah ruang kerja secara independen dari desktop Anda dan tidak memiliki terminal, editor, atau rig.
 
-Dari **Pengaturan → Anda → Perangkat Anda** Anda dapat **Ganti nama** perangkat atau **Cabut** perangkat yang tidak lagi Anda percaya, misalnya ponsel yang hilang. Mencabut akan menghentikan sesi aktifnya dalam hitungan detik dan tidak dapat dibatalkan; pasangkan perangkat itu lagi untuk memulihkannya.
+Tab bawah: **Kotak masuk**, **Tiket**, **Chat**, **PR**, **Kalender**, dan **Berita**.
 
-Kredensial kedaluwarsa 30 hari setelah diterbitkan, baik dibuat di sini maupun dengan `cc_server pair`. Pasangkan lagi untuk menerbitkan yang baru.
+- **Aktifkan notifikasi:** ketuk ikon pengaturan → **Notifikasi latar belakang → Aktifkan notifikasi**, lalu pilih kategori (**Agen**, **Pesan**, **Tiket**, **Pull requests**, **Kalender**, **Mesin**). Gunakan **Jeda peringatan di perangkat ini** untuk membisukan sementara. Peringatan tidak menyertakan teks pesan dan memerlukan HTTPS.
+- **Kotak masuk:** jawab kartu **Perlu persetujuan** (**Setujui**, **Tolak**, atau **Setujui selama 8 jam**), balas kartu **Pertanyaan untuk Anda**, perbaiki kredensial yang diblokir, dan lompat ke PR.
+- **Chat:** baca dan mulai percakapan, kirim lampiran, antrekan, atur ulang, sunting, dan arahkan pesan (**Arahkan sekarang**), serta kendalikan run (**Hentikan run**, **Jeda di giliran berikutnya**, **Lanjutkan**, **Progres dan konteks**).
+- **Tiket & PR:** buat, perbarui, dan tetapkan tiket; baca diff PR, tinggalkan komentar inline, balas utas, setujui atau minta perubahan, dan merge.
+- **Menu pengaturan:** juga membuka **Rencana** (setujui seluruh atau langkah terpilih), **Tujuan yang diawasi** (mulai jadwal **Ulangi**), **Jadwal**, **Izin dan audit**, **Koneksi dan kredensial**, dan **Putuskan perangkat ini**.
 
 ## Panduan terkait
 
-- [Gunakan Control Center di ponsel Anda](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/)
-- [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/): agar server dapat dijangkau sejak awal
-- [Hubungkan ke server jarak jauh](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/): arahkan klien lengkap ke server tersebut
+- [Hosting sendiri server dan worker fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)
+- [Kotak masuk, notifikasi, dan umpan berita](/id-ID/panduan-pengguna/panduan-praktis/triage-kotak-masuk/)
 
 ## Konsep terkait
 
-- [Kontrol jarak jauh dan seluler](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/)
-- [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/)
+- [Seluler, bridge chat, dan akses jarak jauh](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/)
+- [Arsitektur dan penerapan](/id-ID/panduan-pengguna/konsep/arsitektur/)

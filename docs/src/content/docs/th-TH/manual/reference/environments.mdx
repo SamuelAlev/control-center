@@ -1,616 +1,80 @@
 ---
-title: นิยามสภาพแวดล้อม
-description: ทุกฟิลด์ของนิยามสภาพแวดล้อม ชนิดของคอมโพเนนต์ ทริกเกอร์ของทาสก์ ตัวยึดตำแหน่งและตัวแปร คำสั่งของเอเจนต์ สัญญาสถานะของเครื่องมือ รหัสออก และขีดจำกัด
+title: สภาพแวดล้อมและริก
+description: สคีมา JSON ของสภาพแวดล้อม ชนิดคอมโพเนนต์ ตัวแปร รหัสออก นโยบายการ fork รวมถึงพื้นผิวของริก คำกริยาการทำงาน วงจรชีวิต พอร์ต และค่าเริ่มต้นของเอเกรส
 slug: th-TH/คู่มือ/อ้างอิง/สภาพแวดล้อม
-sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
+sourceHash: becca1b63629715213cd2036e43308d029bd6bfc
 ---
 
-นิยามที่ผู้ดูแลเขียนภายใต้ **การตั้งค่า → เวิร์กสเปซ → สภาพแวดล้อม** ในแท็บ **JSON** หรือในไฟล์ของรีโพที่เชื่อมไว้ ในการเขียนและเริ่มสภาพแวดล้อม ให้ทำตาม [ตั้งค่าสภาพแวดล้อม](/th-TH/คู่มือ/วิธีทำ/สภาพแวดล้อม/)
+## นิยาม JSON ของสภาพแวดล้อม
 
-การบันทึกจะตรวจสอบนิยามอย่างเข้มงวด ฟิลด์ที่ไม่รู้จัก ค่าชนิดผิด หรือตัวเลือกที่สะกดผิด จะถูกปฏิเสธพร้อมพาธและชื่อที่ใกล้เคียงที่ถูกต้อง เช่น `repos.app.requird: Unknown field. Did you mean "required"?` อนุญาตให้มี `$schema` ระดับบนสุดได้
+ตรวจสอบอย่างเข้มงวดเมื่อบันทึก (อนุญาตให้ `$schema` อยู่ที่ระดับบนสุด)
 
-## ฟิลด์ระดับบนสุด
-
-| ฟิลด์ | ชนิด | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- | --- |
-| `contract` | number | จำเป็น | เป็น `1` เสมอ |
-| `name` | string | จำเป็น | ชื่อที่แสดง |
-| `repos` | object | จำเป็น | [บทบาท](#บทบาท) อย่างน้อยหนึ่งรายการ |
-| `components` | list | จำเป็น | [คอมโพเนนต์](#คอมโพเนนต์) เรียงตามลำดับการเริ่ม |
-| `naming` | object | | [การตั้งชื่อ](#การตั้งชื่อ) |
-| `routing` | object | `{"mode": "router"}` | [การกำหนดเส้นทาง](#การกำหนดเส้นทาง) |
-| `options` | list | | [ตัวเลือกการเริ่ม](#ตัวเลือกการเริ่ม) |
-| `env` | object | | ตัวแปรสำหรับทาสก์ โปรเซส แอป และเทอร์มินัลของสเปซ ดู [ตัวแปร](#ตัวแปร) สำหรับชื่อที่ตั้งเองไม่ได้ |
-| `seedFiles` | list | | พาธสัมพัทธ์ที่คัดลอกจาก checkout ที่ลงทะเบียนไว้ไปยังแต่ละ worktree ใหม่ มักเป็นไฟล์ที่ gitignore ไว้ เช่น `.env` จะไม่ถูกคัดลอกเลยสำหรับ fork |
-| `checks` | list | | [การตรวจสอบโฮสต์](#การตรวจสอบโฮสต์) |
-| `placement` | `host` หรือ `rig` | `host` | สแต็กทำงานที่ใด ดู [การวางตำแหน่ง rig](#การวางในริก) |
-| `policy` | object | | [นโยบาย](#นโยบาย) |
-
-## บทบาท
-
-`repos` จับคู่ชื่อบทบาท (ตัวอักษรเล็ก ตัวเลข และ `_` ขึ้นต้นด้วยตัวอักษร) กับรีโพสิทอรีของเวิร์กสเปซ
-
-| ฟิลด์ | ชนิด | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- | --- |
-| `repoId` | string | จำเป็น | รีโพสิทอรีของเวิร์กสเปซ ไฟล์รีโพที่เชื่อมไว้จะไม่ใส่ค่านี้ เวิร์กสเปซจะผูกแต่ละบทบาทภายใต้ **การแทนที่ของเวิร์กสเปซ** |
-| `anchor` | bool | `false` | สเปซที่มีบทบาทนี้สามารถเริ่มสภาพแวดล้อมได้ นิยามที่มีสิ่งให้เริ่มต้องมี anchor อย่างน้อยหนึ่งตัว หากนิยามสองตัวตรงกับสเปซ ผู้ที่เริ่มจะเป็นผู้เลือก |
-| `required` | bool | `false` | สแต็กจะรันไม่ได้หากไม่มีรีโพสิทอรีนี้ |
-| `whenMissing` | `addToSpace`, `useSource` หรือ `skip` | `addToSpace` สำหรับบทบาทที่จำเป็น มิฉะนั้นเป็น `skip` | เกิดอะไรขึ้นเมื่อสเปซไม่มีบทบาทนั้น `addToSpace` จะเพิ่มรีโพสิทอรีที่สาขาเริ่มต้น `useSource` จะส่ง checkout ที่คุณลงทะเบียนไว้เข้าไป (ให้ถือว่าเป็นแบบอ่านอย่างเดียว และจะถูกปฏิเสธเมื่อใช้การวางตำแหน่งแบบ rig หรือ `forkPrs: "rig"`) `skip` จะไม่ตั้งค่าบทบาทนั้น |
-| `enabledWhen` | เงื่อนไขของตัวเลือก | | บทบาทนี้เป็นส่วนหนึ่งของสภาพแวดล้อมก็ต่อเมื่อเงื่อนไขเป็นจริง เช่น `opt.app_server == local` มิฉะนั้นบทบาทจะไม่ถูกเพิ่มเข้าสเปซและไม่จำเป็นต้องมี และ `{repo.<role>}` จะว่างแม้ในสเปซที่มีรีโพนั้น ค่านี้ไม่เปลี่ยนว่าบทบาทเป็น anchor ของสเปซใด |
-
-คำสั่งจะรันในบทบาทแรกที่ประกาศไว้ใน `repos` เว้นแต่ `cwd` จะระบุบทบาทอื่น เมื่อบทบาทแรกนั้นอาจไม่มีในสเปซ (คือไม่ใช่ `required` และไม่ใช่ anchor ตัวเดียว) ทุกคอมโพเนนต์ต้องระบุบทบาทของตน คอมโพเนนต์ที่บทบาทเป็นทางเลือกและไม่มีในสเปซจะถูกละไว้: จะไม่เริ่มทำงาน และไม่มี `{port.*}` หรือ `{url.*}` ทำให้คอมโพเนนต์อื่นที่อ่านค่าเหล่านั้นทำให้การเริ่มล้มเหลว
-
-คอมโพเนนต์ในบทบาทที่ `enabledWhen` ปิดการใช้งานจะถูกละไว้ในลักษณะเดียวกัน ยกเว้นข้อเดียวคือคอมโพเนนต์ `cli` ยังคงเข้าร่วมและทำงานจากโฮมไดเรกทอรีของคุณ เพราะเครื่องมือถูกระบุด้วยชื่อของสภาพแวดล้อม ไม่ใช่ด้วยโฟลเดอร์
-
-## การตั้งชื่อ
-
-| ฟิลด์ | ชนิด | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- | --- |
-| `template` | string | `{branch}` | ชื่อของสภาพแวดล้อม ในสเปซ PR ชื่อคือ `pr-<n>` |
-| `project` | string | ชื่อของนิยาม | ป้ายชื่อโปรเจกต์ใน URL ของ router ใช้ตัวอักษรเล็ก ตัวเลข และขีดกลาง |
-| `maxLength` | number | `31` | ชื่อที่ยาวที่สุด ระหว่าง 1 ถึง 63 ชื่อที่ยาวกว่านั้นจะถูกย่อด้วยแฮช |
-| `pool` | object | | ชุดชื่อคงที่ สำหรับ URL ที่คุณลงทะเบียนไว้ล่วงหน้า เช่น OAuth redirect: `{"names": "cc{n}", "size": 8}` `names` ต้องมี `{n}` และ `size` ต้องอย่างน้อย 1 |
-
-## การกำหนดเส้นทาง
-
-| ฟิลด์ | ชนิด | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- | --- |
-| `mode` | `router` หรือ `tool` | `router` | `router`: router ของ Control Center ให้บริการ URL แบบ `*.localhost` `tool`: พร็อกซีของเครื่องมือให้บริการชื่อโฮสต์ของมันเอง อ่านจากสถานะของเครื่องมือ |
-| `domain` | string | | จำเป็นเมื่อใช้ `tool` ต้องลงท้ายด้วย `.test`, `.localhost` หรือ `.internal` URL ที่รายงานมาซึ่งอยู่นอกโดเมนนี้จะถูกทิ้ง |
-| `upstream` | string | | เฉพาะ `tool` `host:port` แบบ loopback ของพร็อกซีของเครื่องมือ |
-| `tls` | bool | `false` | เฉพาะ `tool` ว่า `upstream` ใช้ TLS หรือไม่ |
-| `caFile` | string | | เฉพาะ `tool` CA ที่ใช้ตรวจสอบ `upstream` อยู่ภายใต้โฮมไดเรกทอรี |
-
-Control Center ไม่สร้างชื่อโฮสต์ของเครื่องมือขึ้นเอง และไม่แก้ไข `/etc/hosts` เลย
-
-## ตัวเลือกการเริ่ม
-
-แต่ละตัวเลือกจะกลายเป็นฟิลด์บน **เริ่ม**
-
-| ฟิลด์ | ชนิด | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- | --- |
-| `key` | string | จำเป็น | ตัวอักษรเล็ก ตัวเลข และ `_` ยาวได้ไม่เกิน 32 อักขระ |
-| `type` | `bool`, `enum`, `multi` หรือ `string` | `string` | `enum` เลือกหนึ่งค่าจาก `values` ส่วน `multi` เลือกได้หลายค่า |
-| `label` | string | key | สิ่งที่ฟอร์มแสดง |
-| `values` | list | | จำเป็นสำหรับ `enum` และ `multi` และจะถูกปฏิเสธในชนิดอื่น |
-| `default` | any | | ค่าเริ่มต้น |
-| `agentDefault` | any | | ค่าเริ่มต้นสำหรับการเริ่มโดยเอเจนต์ |
-| `visibleWhen` | condition | | แสดงตัวเลือกเฉพาะเมื่อเงื่อนไขกับตัวเลือกที่ประกาศไว้ก่อนหน้าเป็นจริง เช่น `opt.mode == desktop` ตัวเลือกที่ถูกซ่อนจะใช้ค่าเริ่มต้นเสมอ ไม่ว่าจะส่งค่าใดมาหรือเก็บค่าใดไว้ |
-
-`multi` อ่านค่าเป็นรายการที่คั่นด้วยคอมมา
-
-## การตรวจสอบโฮสต์
-
-แถวที่บอกว่าโฮสต์พร้อมหรือไม่ แสดงคู่กับนิยามและก่อน **เริ่ม** แต่ละแถวมีเพียงหนึ่งในสองอย่างคือ `command` หรือ `file` คำสั่งจะรันบนโฮสต์ในโฟลเดอร์ checkout ของบทบาทแรก ได้ไม่เกิน 30 วินาที และอ่าน `{home}`, `{repo.<role>}` และ `{source.<role>}` ได้ (ทั้งสองค่าคือ checkout) การตรวจสอบที่รันคำสั่งทำให้นิยามนั้น [รันบนโฮสต์](#ใครบันทึกคำนิยามได้บ้าง)
-
-| ฟิลด์                      | ชนิด            | ความหมาย                                                             |
+| ฟิลด์ระดับบนสุด | ชนิด / ค่าเริ่มต้น | วัตถุประสงค์ |
 | --- | --- | --- |
-| `id` | string | จำเป็น ต้องไม่ซ้ำกัน |
-| `label` | string | ข้อความที่แสดง ค่าเริ่มต้นคือ id |
-| `command` | command | ผ่านเมื่อออกด้วยรหัส 0 หรือเมื่อ `expectOutput` ตรงกัน |
-| `expectOutput` | string | นิพจน์ทั่วไปบน stdout ใช้ได้เฉพาะกับ `command` |
-| `file` | string | ผ่านเมื่อมีไฟล์นี้อยู่ |
-| `hint` | string | สิ่งที่ต้องทำเมื่อการตรวจสอบไม่ผ่าน |
-| `fix` | string | คำสั่งที่เสนอให้คัดลอก |
-
-## นโยบาย
-
-| ฟิลด์ | ชนิด | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- | --- |
-| `autoCreate` | `off`, `prSpaces` หรือ `allSpaces` | `off` | เมื่อสภาพแวดล้อมเริ่มทำงานเองโดยอัตโนมัติ |
-| `followPrHead` | bool | `true` | ซิงก์และรีเฟรชสภาพแวดล้อม PR เมื่อ head ของ PR เปลี่ยนไป |
-| `idleStopMinutes` | number | `240` | หยุดหลังจากไม่มีการใช้งานนานเท่านี้ `0` ปิดการหยุดเมื่อไม่มีการใช้งาน |
-| `maxRunning` | number | `6` | จำนวนสภาพแวดล้อมที่กำลังทำงานของนิยามนี้ เมื่อถึงขีดจำกัด **เริ่ม** จะเสนอให้หยุดตัวที่ใช้ล่าสุดน้อยที่สุด `0` หมายถึงไม่มีขีดจำกัด |
-| `forkPrs` | `rig`, `approval` หรือ `deny` | ดู [Fork pull request](#พูลรีเควสต์จากฟอร์ก) | วิธีที่สเปซของ fork PR ทำงาน |
-| `rigTtlHours` | number | `24` | อายุการใช้งานของ VM เมื่อใช้การวางตำแหน่งแบบ rig ระหว่าง 1 ถึง 720 |
-
-## คอมโพเนนต์
-
-รายการที่เรียงลำดับ คอมโพเนนต์แต่ละตัวจะรอให้ตัวก่อนหน้าพร้อมก่อน เว้นแต่ `after` จะระบุตัวอื่น และการ stop จะทำงานตามลำดับย้อนกลับ
-
-| ชนิด | ใครรัน | ใช้สำหรับ |
-| --- | --- | --- |
-| `compose` | ตัวขับ compose ของ Control Center | ไฟล์ compose ใดก็ได้ มีได้หนึ่งไฟล์ต่อสภาพแวดล้อม |
-| `cli` | เครื่องมือของคุณ Control Center เรียกคำกริยาที่แมปไว้และอ่าน JSON | เครื่องมือที่ดูแลวงจรชีวิต โดเมน และข้อมูลของตัวเอง |
-| `process` | Control Center ในเซสชันเทอร์มินัลที่มีการดูแล | เซิร์ฟเวอร์พัฒนาและ worker |
-| `task` | Control Center หนึ่งครั้งต่อทริกเกอร์ | การติดตั้ง การย้ายข้อมูล การทดสอบ |
-| `app` | Control Center เมื่อมีคนคลิก **เปิดแอป** | แอปเดสก์ท็อป |
-
-### ฟิลด์ที่ทุกชนิดมี
-
-| ฟิลด์                      | ชนิด            | ความหมาย                                                             |
-| --- | --- | --- |
-| `kind` | string | จำเป็น |
-| `id` | string | จำเป็น ต้องไม่ซ้ำกัน ใช้ตัวอักษรเล็ก ตัวเลข `_` และ `-` ขึ้นต้นด้วยตัวอักษร ยาวได้ไม่เกิน 48 อักขระ |
-| `label` | string | ข้อความที่แสดง |
-| `enabledWhen` | condition | ละคอมโพเนนต์นี้ไว้เว้นแต่เงื่อนไขเป็นจริง |
-| `after` | list | คอมโพเนนต์ที่ต้องรอแทนตัวก่อนหน้า: คอมโพเนนต์ก่อนหน้าที่เริ่มพร้อมกับสแต็ก ไม่ใช้กับ `app` |
-| `cwd` | object | `{"role": "e2e", "path": "packages/ui"}` ทั้งสองค่าเป็นตัวเลือก `path` ต้องอยู่ภายใน worktree |
-| `env` | object | ตัวแปรของคอมโพเนนต์นี้ ค่าเหล่านี้จะแทนที่ `env` ของนิยาม |
-
-`process`, `task` และ `app` รับ `port` (ชื่อพอร์ตหนึ่งชื่อ เช่น `"web"`) หรือ `ports` (รายการ) ได้ด้วย Control Center เป็นผู้เลือกหมายเลขให้ `compose` และ `cli` ไม่รับทั้งสองแบบ: พอร์ตของ compose มาจากไฟล์ compose และเครื่องมือรายงานพอร์ตของตนเอง
-
-### `compose`
-
-| ฟิลด์ | ชนิด | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- | --- |
-| `file` | string | ค้นพบอัตโนมัติ | ไฟล์ compose สัมพัทธ์กับรีโพ |
-| `services` | list | ทุก service | service ที่จะรัน |
-| `build` | bool | `true` | สร้าง image เมื่อเริ่มและเมื่อรีเฟรช |
-| `healthchecks` | object | | ชื่อ service ไปยัง argv เช่น `{"postgres": ["pg_isready", "-U", "postgres"]}` ช่วยให้ service ที่ไม่มี healthcheck ของตัวเองกั้นคอมโพเนนต์ถัดไปได้ หากไม่มีค่านี้ container ที่กำลังทำงานจะนับว่าพร้อม |
-| `http` | list | ตรวจสอบอัตโนมัติ | service ที่พอร์ตเป็น HTTP |
-| `timeout` | number | `300` | จำนวนวินาทีที่รอให้พร้อม |
-
-ทุกการเริ่มและรีเฟรชจะรัน `up` พร้อม `--remove-orphans` ดังนั้น service ที่ถูกลบออกจากไฟล์จะหยุดและคืนพอร์ต พอร์ตของ compose ผูกกับ `127.0.0.1` เท่านั้น
-
-### `cli`
-
-| ฟิลด์ | ชนิด | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- | --- |
-| `verbs` | object | จำเป็น | ชื่อ verb ไปยังคำสั่ง ต้องมี `create`, `status` และ `destroy` ส่วน `start`, `stop`, `reset`, `list`, `logs` และ `exec` ก็มีได้ |
-| `statusMap` | object | | วิธีอ่าน JSON `status` ของเครื่องมือ หากไม่มีค่านี้ `status` ต้องพิมพ์ [สัญญาสถานะแบบเนทีฟ](#สัญญาสถานะ) |
-| `keepsDataOnStop` | bool | `true` | `false` จะปิดการหยุดเมื่อไม่มีการใช้งาน และเพิ่มคำเตือนการสูญเสียข้อมูลให้ **หยุด** |
-| `readyTimeout` | number | `600` | จำนวนวินาทีที่ poll `status` เพื่อรอให้พร้อม |
-| `timeouts` | object | | จำนวนวินาทีต่อ verb เช่น `{"create": 900}` |
-| `interactive` | list | | verb ใน `create`, `start` และ `reset` ที่อาจขอข้อมูลจากเทอร์มินัลได้ ดู [รหัสออก](#รหัสออก) |
-| `agentPassthrough` | object | | คำสั่งของเครื่องมือที่เอเจนต์รันได้ ดู [การส่งผ่านสำหรับเอเจนต์](#การส่งผ่านให้เอเจนต์) |
-
-พฤติกรรมของ verb:
-
-- Control Center เลือก `create` หรือ `start` จากสถานะที่อ่านได้: `missing` นำไปสู่ `create` ส่วน `stopped` และ `failed` นำไปสู่ `start`
-- `destroy` ที่ล้มเหลวยังลบสภาพแวดล้อมออกได้ เมื่อ `status` หลังจากนั้นรายงาน `missing`
-- กับ `list` สภาพแวดล้อมที่เครื่องมือทำหาย จะถูกทำเครื่องหมายว่าหายไป เมื่อชื่อของมันไม่อยู่ใน `list` และ `status` รายงานว่า `missing` ผลลัพธ์ที่อ่านเป็นรายการไม่ได้จะไม่เปลี่ยนแปลงอะไร
-- `logs` รับ `{service}`, `{tail}` และ `{follow}` ส่วน `exec` รับ `{service}` และ `{command}` `{service}` ต้องเป็นคำเดียวที่ไม่ขึ้นต้นด้วย `-` และต้องเป็นหนึ่งใน service ที่เครื่องมือรายงานล่าสุด เมื่อมีการรายงาน
-
-`statusMap` อ่าน JSON ของเครื่องมือด้วย JSON pointer โดย `*` หมายถึงทุกรายการ:
-
-| ฟิลด์ | ความหมาย |
-| --- | --- |
-| `state` | จำเป็น กฎที่เรียงลำดับ กฎแรกที่ตรงจะชนะ: `{"when": <condition>, "state": "ready", "message": "…"}` กฎที่ไม่มี `when` จะตรงเสมอ |
-| `detail` | ข้อความที่มีการแทนที่ `{/pointer}` |
-| `warnings` | `{"when": <condition>, "message": "…"}` |
-| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
-| `services` | Pointer ไปยังชื่อ service |
-| `list` | Pointer ไปยังชื่อในผลลัพธ์ของ `list` |
-| `missingErrorCodes` | รหัสข้อผิดพลาดที่หมายความว่าไม่มีสภาพแวดล้อมนี้ |
-
-เงื่อนไขคือ `{"path": "/p", "equals": value}` หรือ `{"any": "/p", "where": {…}}` หรือ `{"none": "/p", "where": {…}}`
-
-### `process`
-
-| ฟิลด์ | ชนิด | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- | --- |
-| `command` หรือ `script` | command | จำเป็น | สิ่งที่จะรัน |
-| `endpoint` | object | | `{"role": "web", "label": "…", "primary": true}` ต้องมีพอร์ตที่ประกาศไว้ ทำให้โปรเซสมี URL และทำให้ `{url.<role>}` ใช้ได้ มีหนึ่ง primary ต่อสภาพแวดล้อม |
-| `ready` | object | | `http` (URL เต็ม) `tcp` (`host:port`) หรือ `logMatch` (นิพจน์ทั่วไป) พร้อม `expectBelow` (สถานะ HTTP ที่ต่ำกว่าค่านี้ถือว่าทำงานอยู่ ระหว่าง 200 ถึง 600 ค่าเริ่มต้นคือ 500) และ `timeout` (วินาที ค่าเริ่มต้นคือ 120) หากไม่มีค่านี้ การเริ่มสำเร็จจะนับว่าพร้อม |
-| `restart` | `on-failure`, `always` หรือ `never` | `on-failure` | `on-failure` เริ่มใหม่พร้อมการหน่วงเวลาแบบถอยหลัง และหยุดหลังจากล้มเหลวซ้ำหลายครั้ง |
-| `restartOn` | list | | glob การซิงก์ที่เปลี่ยนพาธที่ตรงกันจะเริ่มโปรเซสใหม่ |
-
-โปรเซสที่มีพอร์ตจะได้ `PORT` และ `HOST=127.0.0.1` ด้วย แต่ละโปรเซสคือหนึ่งแท็บเทอร์มินัล การปิดแท็บจะไม่หยุดโปรเซส
-
-### `task`
-
-| ฟิลด์ | ชนิด | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- | --- |
-| `command` หรือ `script` | command | จำเป็น | สิ่งที่จะรัน |
-| `when` | list | จำเป็น | [ทริกเกอร์](#ทริกเกอร์ของทาสก์) |
-| `onChange` | list | | glob สำหรับทริกเกอร์ `change` |
-| `timeout` | number | `300` หรือ `120` เมื่อมี `archive` | วินาที |
-
-### `app`
-
-| ฟิลด์ | ชนิด | ค่าเริ่มต้น | ความหมาย |
-| --- | --- | --- | --- |
-| `command` หรือ `script` | command | จำเป็น | ไบนารีที่จะเปิด เปิดโดยตรง: `open -a` ทำให้โปรเซสหลุดจากต้นไม้โปรเซส และแอปจะแสดงว่าล้มเหลว |
-| `prepare` | string | | ทาสก์ที่รันก่อนการเปิดแต่ละครั้ง เช่น การ build |
-| `isolate` | `home` | | โฮมส่วนตัวผ่าน `HOME`, `XDG_*` และ `CFFIXED_USER_HOME` เพื่อให้สำเนาจากสองสเปซรันคู่กันได้ มีผลเฉพาะกับโปรเซสที่เปิดเท่านั้น `NSUserDefaults` ไม่ถูกแยก |
-| `input` | `background` หรือ `foreground` | `background` | อินพุตของเอเจนต์เข้ามาอย่างไร: ส่งไปยังโปรเซส หรือโดยการเปิดใช้งานหน้าต่างและรับเคอร์เซอร์ |
-
-แอปจะเริ่มเฉพาะเมื่อกด **เปิดแอป** (หรือ `environment_launch_app`) `enabledWhen` ใช้กับแอปและทาสก์ `prepare` ของแอป แอปนับว่ากำลังทำงานเมื่อมีโปรเซสใดในกลุ่มโปรเซสของมันยังทำงานอยู่ หากทุกอย่างออกภายในราว 5 วินาทีหลังการเปิด แอปจะแสดงว่าล้มเหลวพร้อมบรรทัดล็อกท้ายสุด หลังจากนั้น การออกปกติจะแสดงว่าปิดแล้ว ส่วนการ crash จะแสดงบรรทัดล็อกท้ายสุด และทั้งสองกรณีจะไม่เริ่มใหม่ การรีสตาร์ตเซิร์ฟเวอร์จะปิดแอป ส่วนการหยุดเมื่อไม่มีการใช้งานจะไม่แตะต้องแอป
-
-แอปใช้ได้บน macOS และ Linux แต่ไม่ใช่ Windows บน macOS เซิร์ฟเวอร์ต้องใช้ **การบันทึกหน้าจอ** และ **การช่วยการเข้าถึง** และโฮสต์ต้องมีเซสชัน GUI
-
-## ทริกเกอร์ของทาสก์
-
-| ทริกเกอร์ | รันเมื่อ |
-| --- | --- |
-| `provision` | เมื่อสร้าง worktree ของบทบาทในสเปซใดก็ได้ ไม่ว่าจะมีสภาพแวดล้อมหรือไม่ |
-| `create` | หนึ่งครั้งต่อสภาพแวดล้อม และอีกครั้งหลังรีเซ็ต |
-| `start` | ทุกครั้งที่เริ่ม |
-| `change` | หลังซิงก์ เมื่อพาธที่เปลี่ยนตรงกับ `onChange` |
-| `manual` | ตามคำขอ: **รัน**, `cc-env run <id>` หรือ `environment_run_task` |
-| `archive` | ก่อนที่ worktree ของบทบาทจะถูกทำลายทันที |
-
-`provision` และ `archive` ทำตาม worktree ไม่ใช่ตามสภาพแวดล้อม:
-
-| | `provision` | `archive` |
-| --- | --- | --- |
-| เมื่อล้มเหลว | การจัดเตรียมล้มเหลวและ worktree ถูกทำลาย | บันทึกไว้ ไม่บล็อกการลบ |
-| หมดเวลาเริ่มต้น | 5 นาที | 2 นาที |
-| เห็น | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | เหมือนกัน |
-
-- ใช้ `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` หรือ `enabledWhen` ไม่ได้ และไม่ได้รับ `env` ของนิยาม
-- นิยามเดียวเท่านั้นที่ถือทาสก์ `provision` และ `archive` สำหรับรีโพหนึ่งได้
-- ทาสก์จะรันสำหรับ worktree ของบทบาทใน `cwd`
-- **รันการทดสอบ** ตั้งค่า `CC_SCRIPT_TEST=1` การลองใหม่จะเริ่มจาก worktree ที่สะอาด
-- ทำให้นิยามนั้น [รันบนโฮสต์](#ใครบันทึกคำนิยามได้บ้าง) ไม่ว่าการวางตำแหน่งจะเป็นแบบใดก็ตาม
-
-ทาสก์ที่ไม่มีงานให้ทำในการเริ่มจะแสดงว่า **ว่าง** และจะไม่ถูกแสดงในรายการขั้นตอนของการเริ่มนั้น
-
-## คำสั่ง
-
-| รูปแบบ | รันอะไร |
-| --- | --- |
-| `["pnpm", "dev", "--port", "{port.web}"]` | argv ไม่ผ่าน shell |
-| `{ "if": "<condition>", "args": [...] }` ภายในรายการ argv | เฉพาะอาร์กิวเมนต์เหล่านั้นเมื่อเงื่อนไขเป็นจริง |
-| `"pnpm install && pnpm dev"` หรือ `{ "shell": "…" }` | `bash -lc` |
-| `"script": ["line 1", "line 2"]` (แทน `command`) | `bash -lc` ทีละบรรทัดต่อกัน |
-
-ตัวยึดตำแหน่งจะถูกขยายเฉพาะใน argv ตัวยึดตำแหน่งที่อยู่ในข้อความ shell หรือในข้อความ script แบบอินไลน์ (`sh -c`, `python -c`, `node -e` และคล้ายกัน) จะถูกปฏิเสธ ให้อ่านตัวแปร `CC_ENV_*` แทน ตัวยึดตำแหน่งที่ไม่รู้จักในคอมโพเนนต์ที่เข้าร่วมจะหยุดการเริ่มก่อนที่จะมีอะไรรัน
-
-เงื่อนไขคือ `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` หรือ `opt.mode != desktop` ค่าที่หายไปถือเป็นเท็จ ในตัว verb ของ `cli` `interactive` เป็นจริงขณะที่ verb ทำงานบนเทอร์มินัล และ `service` กับ `follow` คือค่าที่ `logs` ได้รับ
-
-## ตัวยึดตำแหน่ง
-
-| ตัวยึดตำแหน่ง | ค่า |
-| --- | --- |
-| `{name}` | ชื่อของสภาพแวดล้อม |
-| `{id}` | id ของสภาพแวดล้อม |
-| `{branch}` | สาขา |
-| `{stateDir}` | ไดเรกทอรีสถานะของสภาพแวดล้อม |
-| `{home}` | โฮมไดเรกทอรีของผู้ใช้เซิร์ฟเวอร์ |
-| `{repo.<role>}` | worktree ของบทบาท หรือ checkout ของคุณเมื่อใช้ `useSource` |
-| `{source.<role>}` | checkout ที่ลงทะเบียนไว้ของบทบาท |
-| `{port.<key>}` | พอร์ตที่ประกาศไว้ |
-| `{port.<service>.<port>}` | พอร์ตโฮสต์ของ service ใน compose เช่น `{port.postgres.5432}` |
-| `{url.<role>}` | URL ของ endpoint ของโปรเซส |
-| `{opt.<key>}` | ตัวเลือกการเริ่ม |
-
-## ตัวแปร
-
-ทุกคำสั่งและเทอร์มินัลของสเปซจะได้รับ:
-
-| ตัวแปร | ค่า |
-| --- | --- |
-| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | เหมือนตัวยึดตำแหน่ง |
-| `CC_ENV_URL` | URL ของ endpoint หลัก |
-| `CC_ENV_PORT_<KEY>` | แต่ละพอร์ต เช่น `CC_ENV_PORT_WEB` หรือ `CC_ENV_PORT_POSTGRES_5432` |
-| `CC_ENV_URL_<ROLE>` | URL ของแต่ละ endpoint |
-| `CC_ENV_OPT_<KEY>` | ตัวเลือกแต่ละตัว |
-| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | worktree และ checkout ของแต่ละบทบาท |
-| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | worktree และ checkout ของคำสั่งนั้นเอง |
-| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | สเปซ `CC_SPACE_REPOS` เป็น JSON |
-| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | ในสเปซ PR |
-| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | เมื่อมีคอมโพเนนต์ compose เพื่อให้ `docker compose exec` ในทาสก์เข้าถึงโปรเจกต์ที่ถูกต้อง |
-| `CC_ENV_INTERACTIVE=1` | ขณะที่ verb ทำงานบนเทอร์มินัล |
-| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | ระหว่าง **รันการทดสอบ** |
-
-คีย์จะถูกแปลงเป็นตัวพิมพ์ใหญ่ และอักขระที่ไม่ใช่ตัวอักษรหรือตัวเลขจะถูกแทนด้วย `_` ใน `env` ไม่สามารถตั้งค่า `PATH`, `HOME`, ชื่อ `CC_*` ใดก็ได้ หรือตัวแปรที่เปลี่ยนโค้ดที่โปรเซสโหลด (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` และคล้ายกัน) `NODE_OPTIONS` ใช้ได้เมื่อตั้งเฉพาะ `--max-old-space-size` หรือ `--max-semi-space-size`
-
-## พอร์ตและ URL
-
-- พอร์ตโฮสต์มาจาก 42000 ถึง 49999 เป็นบล็อกละ 32 ต่อสเปซ และคงเดิมตลอดอายุของสภาพแวดล้อม
-- endpoint แบบ HTTP จะได้ URL บน router ของเซิร์ฟเวอร์ ซึ่งฟังบนพอร์ต loopback หนึ่งพอร์ต: `http://<endpoint>--<name>--<project>.localhost:<router port>` เช่น `http://web--fix-login--shop.localhost:7355` ใน Browser (VM) `https://web--fix-login--shop.localhost/` จะเข้าถึงเส้นทางเดียวกันได้
-- ป้ายชื่อทั้งหมดต้องไม่เกิน 63 อักขระ ชื่อที่ยาวจะถูกย่อด้วยแฮช
-- สองปลายทางไม่มีโดเมนแม่ร่วมกัน ดังนั้นคุกกี้หนึ่งตัวจึงครอบคลุมทั้งสองไม่ได้
-- เอเจนต์ในแซนด์บ็อกซ์เข้าถึงพอร์ตของตนโดยตรง และเข้าถึงชื่อโฮสต์ของสภาพแวดล้อมผ่านพร็อกซีของการรัน
-
-## การวางในริก
-
-`"placement": "rig"` รันคอมโพเนนต์ `compose` และ `task` ในไมโครวีเอ็มเฉพาะ คำนิยามที่มีคอมโพเนนต์ `process`, `cli` หรือ `app` จะถูกปฏิเสธ ไฟล์ compose รันโดยไม่ดัดแปลง โดยไม่มี Docker socket ของโฮสต์และไม่มีข้อมูลรับรองของผู้ปฏิบัติการ worktree ถูกเมานต์แบบสด
-
-| ขีดจำกัด | ค่า |
-| --- | --- |
-| สถาปัตยกรรม | เกสต์ arm64 บน Apple Silicon; อิมเมจ amd64 เท่านั้นจะรันไม่ได้ |
-| รีจิสทรี | การเข้าถึงเครือข่ายจำกัดเฉพาะรีจิสทรีที่อิมเมจของสแตกต้องใช้ อิมเมจที่อยู่นอกรีจิสทรีสาธารณะที่รู้จักจะถูกปฏิเสธก่อนที่ VM จะบูต; รีโพซิทอรีส่วนตัวบนรีจิสทรีสาธารณะจะล้มเหลวตอนดึงอิมเมจ |
-| อิมเมจฐาน | Dockerfile ที่ระบุอิมเมจฐานผ่านตัวแปรจะวางแผนไม่ได้ |
-| ดิสก์ | 16 GiB สำหรับทุกอิมเมจและวอลุ่ม ปรับไม่ได้ |
-| หน่วยความจำ, vCPU | 4096 MB, 4 |
-| อายุการใช้งาน | `policy.rigTtlHours` ค่าเริ่มต้นคือ 24 ชั่วโมง |
-| การบูตครั้งแรก | ดึงทุกอิมเมจ; ริกที่หยุดแล้วยังคงเก็บดิสก์ไว้ |
-
-## พูลรีเควสต์จากฟอร์ก
-
-| `policy.forkPrs` | ผล | ค่าเริ่มต้นสำหรับ |
-| --- | --- | --- |
-| `rig` | ไฟล์ compose รันใน VM โดยไม่ถาม | คำจำกัดความที่มีเฉพาะคอมโพเนนต์ `compose` และ `task` |
-| `approval` | การเริ่มแต่ละครั้งต้องมีผู้ดูแลเวิร์กสเปซ การอนุมัติครอบคลุม head commit เดียว; หาก head ของ fork เปลี่ยน สภาพแวดล้อมจะหยุด | คำนิยามอื่นทุกรายการ |
-| `deny` | ปฏิเสธ | ไม่มี |
-
-- `seedFiles` จะไม่ถูกคัดลอกสำหรับ fork ไฟล์ compose ที่ bind ไฟล์นั้นจะรายงานชื่อของไฟล์ที่หายไป
-- งาน `provision` และ `archive` ถูกข้าม เว้นแต่นโยบายเป็น `rig` ซึ่งจะรันใน VM
-- ที่การวางบนโฮสต์ ไฟล์ compose ของ fork จะถูกปฏิเสธเมื่อเข้าถึงเกินคอนเทนเนอร์ของมัน ได้แก่ `privileged`, namespace ของโฮสต์หรือ `container:`, การ bind Docker socket, `devices`, `volumes_from`, bind, build context หรือ `env_file` ที่อยู่นอก worktree ของสเปซ, `build.ssh`, secret และ config จากไฟล์, volume และเครือข่ายภายนอก, capability เพิ่มเติม, `security_opt` อื่นที่ไม่ใช่ `no-new-privileges`, `include` จากระยะไกล และคีย์ใดก็ตามที่ไม่อยู่ในรายการอนุญาต ในสเปซอื่น รายการเหล่านี้เพียงแสดงคำเตือน
-
-## ใครบันทึกคำนิยามได้บ้าง
-
-คำนิยามที่ **รันบนโฮสต์** เมื่อมีการวางบนโฮสต์ มี check ที่รันคำสั่ง หรือมี task แบบ `provision` หรือ `archive`
-
-| การกระทำ | ผู้ที่ทำได้ |
-| --- | --- |
-| บันทึกหรืออนุมัติคำนิยามที่รันบนโฮสต์ รวมถึงเวอร์ชันใหม่ของไฟล์ที่ลิงก์ไว้ | [ผู้ดูแลเซิร์ฟเวอร์](/th-TH/คู่มือ/แนวคิด/การอนุญาต/#เจ้าของเซิร์ฟเวอร์) |
-| บันทึกหรืออนุมัติคำนิยามที่รันทั้งหมดในริก | ผู้ดูแลเวิร์กสเปซ |
-| เริ่ม, หยุด, รีสตาร์ท, รีเซ็ต หรือทำลายสภาพแวดล้อม หรือเปิดเทอร์มินัลของโปรเซส | สมาชิกที่มีสิทธิ์เขียนในทุกรีโปที่สเปซเปิดเผย |
-| ดูสภาพแวดล้อม | สมาชิกที่มีสิทธิ์อ่านสเปซ |
-
-คำนิยามที่รันบนโฮสต์จะรันก็ต่อเมื่อผู้ดูแลเซิร์ฟเวอร์ปัจจุบันได้บันทึกหรืออนุมัติแล้ว คำนิยามที่ผู้ดูแลคนก่อนบันทึกไว้จะรอการอนุมัติ
-
-ไฟล์รีโปที่ลิงก์ไว้จะอ่านจาก default branch เท่านั้น เวอร์ชันที่ใหม่กว่าจะแสดง **มีอัปเดต** และจะไม่เปลี่ยนแปลงอะไรจนกว่าจะได้รับการอนุมัติ
-
-## เอเจนต์
-
-การรันในสเปซที่มีคำนิยามที่เข้าเกณฑ์จะได้ `cc-env` อยู่บน `PATH` ของมัน สเปซนั้นมาจากการรัน
-
-| คำสั่ง | เครื่องมือ | ทำอะไร |
-| --- | --- | --- |
-| `cc-env status` | `environment_status` | สถานะ, endpoint และคอมโพเนนต์ |
-| `cc-env up` | `environment_up` | เริ่ม |
-| `cc-env down` | `environment_down` | หยุด |
-| `cc-env reset` | `environment_reset` | รีเซ็ตข้อมูล |
-| `cc-env destroy` | `environment_destroy` | ทำลาย |
-| `cc-env restart <process>` | `environment_restart` | รีสตาร์ตโปรเซสหรือเซอร์วิส |
-| `cc-env logs <name>` | `environment_logs` | อ่านล็อก |
-| `cc-env exec <service> -- <cmd>` | `environment_exec` | รันคำสั่งในเซอร์วิส |
-| `cc-env run <task> -- <args>` | `environment_run_task` | รัน task |
-| | `environment_launch_app` | เปิดแอป |
-| | `environment_stop_app` | หยุดแอป |
-
-ทุกคำสั่งยกเว้น `status` และ `logs` จะประกาศ **รันคำสั่งบนโฮสต์** (`hostExecution`) ซึ่งจะถามก่อนเป็นค่าเริ่มต้น และจะถูกปฏิเสธในโหมดอ่านอย่างเดียว up, down, reset, destroy และ restart ยังประกาศ **ควบคุมเอนโคลเจอร์ (ริก)** (`enclosureControl`) ด้วย `cc-env` และ shim `docker` ไม่พร้อมใช้งานบน Windows
-
-### shim `docker`
-
-เมื่อมีคอมโพเนนต์ compose `docker compose` จะเข้าถึงได้เฉพาะโปรเจกต์ compose ของสภาพแวดล้อมนี้บนโฮสต์ พร้อมคำสั่งย่อยและตัวเลือกเหล่านี้ คำสั่งอื่นจะออกด้วยรหัส 5 พร้อมข้อความ “ไม่พร้อมใช้งานในการรันของเอเจนต์ Control Center”
-
-| คำสั่งย่อย | ตัวเลือก |
-| --- | --- |
-| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
-| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
-| `exec` | `-T`, `--no-tty`, `--no-TTY` (เสมอโดยไม่มี TTY) |
-| `port` | `--protocol`, `--index` |
-| `restart` | `-t`, `--timeout`, `--no-deps` |
-| `top` | ไม่มี |
-
-ห้ามวาง flag ก่อนคำสั่งย่อย และต้องระบุแต่ละตัวเลือกแยกกันทีละตัว
-
-### การส่งผ่านให้เอเจนต์
-
-บล็อก `agentPassthrough` บนคอมโพเนนต์ `cli` ทำให้เอเจนต์รันเครื่องมือได้โดยตรง แต่ละคำสั่งรันบนโฮสต์และมาพร้อม **รันคำสั่งบนโฮสต์**
-
-```jsonc
-"agentPassthrough": {
-  "binary": "acme",
-  "allow": [
-    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
-    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
-    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
-      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
-  ]
-}
-```
-
-| ฟิลด์ | ความหมาย |
-| --- | --- |
-| `binary` | ชื่อคำสั่งแบบเปล่า |
-| `allow[].argv` | อาร์กิวเมนต์นำหน้าที่จะจับคู่ `a\|b` จับคู่ได้ทั้งสองแบบ |
-| `allow[].maps` | การดำเนินการที่นโยบายของมันใช้บังคับ (`status`, `up`, `logs` …) |
-| `allow[].positionalName` | ดัชนีของอาร์กิวเมนต์ที่ถูกบังคับให้เป็นชื่อสภาพแวดล้อมของสเปซนี้ |
-| `allow[].nameFilter` | กรองเอาต์พุต JSON ให้เหลือเฉพาะสภาพแวดล้อมนี้ |
-| `allow[].pathFlags` | flag ที่ค่าของมันต้องแก้ไปเป็นพาธภายใน worktree ของการรัน |
-| `allow[].denyFlags` | flag ที่ถูกปฏิเสธ |
-
-คำสั่งที่ไม่ตรงกับกฎใดเลยจะออกด้วยรหัส 5
-
-## สัญญาสถานะ
-
-คอมโพเนนต์ `cli` ที่ไม่มี `statusMap` คาดหวัง `cc-env/1` `status` จะพิมพ์ออบเจกต์ JSON หนึ่งตัวไปยัง stdout:
-
-```json
-{
-  "state": "ready",
-  "detail": "migrations applied, HTTP 200",
-  "endpoints": [
-    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
-    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
-  ],
-  "services": ["server", "postgres"],
-  "needsRecreate": false,
-  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
-}
-```
-
-- `state` คือ `ready`, `starting`, `stopped`, `failed`, `missing` หรือ `degraded` รายงาน `missing` ด้วยรหัสออก 0: `status` ที่ล้มเหลวจะนับเป็น `failed`
-- ต้องใช้เพียง `state` ฟิลด์ที่ไม่รู้จักจะถูกละเว้น เอาต์พุตที่แยกวิเคราะห์ไม่ได้จะแสดงเป็น degraded พร้อมข้อความดิบเป็นรายละเอียด
-- URL ต้องเป็น loopback, `*.localhost` หรืออยู่ใต้ `routing.domain` มิฉะนั้นจะถูกทิ้ง
-- `needsRecreate: true` แสดง **สร้างใหม่** ซึ่งทิ้งข้อมูล Control Center ไม่ดำเนินการเองจากค่านี้
-- `list` พิมพ์อาร์เรย์ JSON ของชื่อ หรืออาร์เรย์ของออบเจกต์ที่มี `name`
-
-### รหัสออก
-
-สิ่งเหล่านี้ใช้กับทุกคำสั่งและทุก task
-
-| รหัส | ความหมาย |
-| --- | --- |
-| 0 | ตกลง |
-| 3 | ต้องมีคำตอบที่เทอร์มินัล เช่นรหัสผ่าน `sudo` คำสั่งใน `interactive` จะรันอีกครั้งในแท็บเทอร์มินัล **ตั้งค่าสภาพแวดล้อม** สำหรับบุคคลที่กด **เริ่ม** พร้อม `CC_ENV_INTERACTIVE=1` และการเริ่มจะดำเนินต่อเมื่อออกด้วยรหัส 0 (เทอร์มินัลจะยกเลิกหลัง 20 นาที) มิฉะนั้น **รันในเทอร์มินัล** จะเปิดเทอร์มินัลของสเปซโดยพิมพ์ `command` ของเครื่องมือไว้แต่ไม่รัน Control Center ไม่เคยรัน `sudo` และไม่เคยตอบพรอมต์ |
-| 4 | ต้องลงชื่อเข้าใช้ `command` ของเครื่องมือระบุวิธีไว้ |
-| 5 | สิ่งที่มันพึ่งพาไม่พร้อมใช้งาน เช่นรันไทม์ของคอนเทนเนอร์ที่ไม่ได้รันอยู่ |
-| อื่น ๆ | ล้มเหลว |
-
-รหัส 3, 4 และ 5 ไม่ถือเป็นความล้มเหลว สภาพแวดล้อมจะแสดง **ต้องดำเนินการ** และการเริ่มครั้งถัดไปจะเริ่มจากจุดที่การนั้นหยุดไว้ การเริ่มโดยเอเจนต์หรือโดยอัตโนมัติจะไม่เปิดเทอร์มินัลเลย
-
-### บรรทัดความคืบหน้า
-
-ความคืบหน้าส่งไปยัง stderr เป็น JSON คั่นด้วยบรรทัดใหม่:
-
-```json
-{"type":"step","id":"images","label":"Pull images","state":"running"}
-{"type":"log","stream":"stdout","line":"postgres Pulled"}
-{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
-{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
-{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
-```
-
-| ประเภท | ผล |
-| --- | --- |
-| `step` | แสดงใต้แถวของคอมโพเนนต์ `state` คือ `pending`, `running` (ค่าเริ่มต้น), `done` หรือ `failed` step ที่มี `id` เดียวกัน (สตริงหรือตัวเลข หรือ `label` เดียวกันเมื่อไม่มี id) จะแทนที่ step ก่อนหน้า เมื่อไม่มี id แต่ละ step ใหม่จะจบ step ก่อนหน้า เมื่อคำสั่งออก step ที่กำลังรันจะจบตามแบบที่คำสั่งจบ |
-| `log` | บรรทัดเอาต์พุตธรรมดาหนึ่งบรรทัด |
-| `note` | ไปยังเอาต์พุตของการรัน `"level": "warn"` จะคงอยู่บนสภาพแวดล้อมเป็นคำเตือนด้วย |
-| `error` | เป็นบรรทัดสุดท้าย เป็นข้อผิดพลาดแบบมีโครงสร้าง โดยมี `command` ให้คัดลอก และ 12 บรรทัดสุดท้ายของเอาต์พุต หากไม่มีบรรทัดนี้ จะแสดง 20 บรรทัด stderr สุดท้าย |
-
-สิ่งที่ไม่ใช่ JSON จะถือเป็นเอาต์พุตล็อกธรรมดา
-
-## ตัวอย่าง
-
-### แอป Compose
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "shop" },
-  "seedFiles": [".env"],
-  "components": [
-    { "kind": "compose", "id": "stack",
-      "services": ["postgres", "web"],
-      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
-    { "kind": "task", "id": "migrate", "when": ["create", "change"],
-      "onChange": ["db/migrations/**"],
-      "command": "docker compose exec -T web bin/migrate" },
-    { "kind": "task", "id": "test", "when": ["manual"],
-      "command": "docker compose exec -T web bin/test" }
-  ]
-}
-```
-
-### CLI แบบกำหนดเอง
-
-เครื่องมือ `acme` สมมติที่เป็นเจ้าของคอนเทนเนอร์ โดเมน และ TLS ของตัวเอง Control Center จัดหา `{name}` ให้ และเรียนรู้ทุกอย่างอื่นจาก `status`
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Acme",
-  "repos": {
-    "server": { "repoId": "<server>", "anchor": true, "required": true },
-    "web": { "repoId": "<web>", "anchor": true }
-  },
-  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
-               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
-  "components": [
-    { "kind": "cli", "id": "acme",
-      "verbs": {
-        "create":  ["acme", "env", "create", "{name}",
-                    { "if": "!interactive", "args": ["--json"] },
-                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
-        "start":   ["acme", "env", "start", "{name}"],
-        "stop":    ["acme", "env", "stop", "{name}"],
-        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
-        "reset":   ["acme", "env", "reset-db", "{name}"],
-        "status":  ["acme", "env", "status", "{name}", "--json"],
-        "list":    ["acme", "env", "ls", "--json"],
-        "logs":    ["acme", "env", "logs", "{name}",
-                    { "if": "service", "args": ["{service}"] },
-                    "--tail", "{tail}",
-                    { "if": "follow", "args": ["--follow"] }],
-        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
-      },
-      "interactive": ["create"],
-      "keepsDataOnStop": false,
-      "statusMap": {
-        "state": [
-          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
-          { "when": { "none": "/status/containers", "where": { "state": "running" } },
-            "state": "stopped" },
-          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
-          { "state": "starting" }
-        ],
-        "detail": "phase: {/status/phase}",
-        "warnings": [
-          { "when": { "path": "/status/dnsWorking", "equals": false },
-            "message": "Not resolvable on this host" }
-        ],
-        "endpoints": [
-          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
-          { "role": "db", "hostPort": "/ports/db" }
-        ],
-        "services": "/status/containers/*/service",
-        "list": "/*/slug",
-        "missingErrorCodes": ["env.not-found"]
-      } }
-  ]
-}
-```
-
-### โมโนรีโป pnpm
-
-เฉพาะโปรเซสและ task ไม่มีคอนเทนเนอร์ เว็บแอปพบ API ผ่าน `{url.api}`
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Monorepo",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "mono" },
-  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
-  "components": [
-    { "kind": "task", "id": "install", "when": ["provision", "change"],
-      "onChange": ["pnpm-lock.yaml"],
-      "command": ["pnpm", "install", "--frozen-lockfile"] },
-    { "kind": "process", "id": "api", "label": "API", "port": "api",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "dev"],
-      "endpoint": { "role": "api" },
-      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
-      "restartOn": ["pnpm-lock.yaml"] },
-    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "db:seed"] },
-    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
-      "cwd": { "path": "apps/web" },
-      "env": { "API_URL": "{url.api}" },
-      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
-      "endpoint": { "role": "web", "primary": true },
-      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
-    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
-  ]
-}
-```
-
-### แอปเดสก์ท็อป
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Studio",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [
-    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
-    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
-      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
-      "isolate": "home" }
-  ]
-}
-```
-
-### เฉพาะ task ของ worktree
-
-รีโปที่ไม่มีสแตกไม่ต้องใช้บทบาท anchor
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Web",
-  "repos": { "app": { "repoId": "<id>" } },
-  "components": [
-    { "kind": "task", "id": "setup", "when": ["provision"],
-      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
-  ]
-}
-```
+| `contract` | `1` *(จำเป็น)* | เวอร์ชันของสคีมา |
+| `name` | `string` *(จำเป็น)* | ชื่อที่แสดง |
+| `repos` | `object` *(จำเป็น)* | แผนที่บทบาท (`repoId`, `anchor`, `required`, `whenMissing`: `addToSpace`\|`useSource`\|`skip`, `enabledWhen`) |
+| `components` | `list` *(จำเป็น)* | รายการเรียงลำดับ (`compose`, `cli`, `process`, `task`, `app`) ฟิลด์ทั่วไป: `kind`, `id`, `label`, `enabledWhen`, `after`, `cwd`, `env`, `port`/`ports` *(process/task/app)* |
+| `naming` | `object` | `template` (`{branch}`), `project`, `maxLength` (`31`, 1–63), `pool` (`{names, size}`) |
+| `routing` | `object` | `mode` (`router` \| `tool`), `domain` (`.test`/`.localhost`/`.internal`), `upstream`, `tls`, `caFile` |
+| `options` | `list` | ฟิลด์ของฟอร์มเริ่มต้น (`key`, `type`: `bool`\|`enum`\|`multi`\|`string`, `label`, `values`, `default`, `agentDefault`, `visibleWhen`) |
+| `env` / `seedFiles` | `object` / `list` | ตัวแปรที่ใช้ร่วมกัน (แทนที่ `PATH`, `HOME`, `CC_*`, `LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` ไม่ได้ ยกเว้นแฟล็กฮีป) / พาธที่อยู่ใน gitignore ซึ่งคัดลอกจากเช็กเอาต์ (ข้ามในฟอร์ก) |
+| `checks` | `list` | การตรวจความพร้อมของโฮสต์ (`id`, `label`, `command` + `expectOutput` หรือ `file`, `hint`, `fix`) |
+| `placement` | `host` \| `rig` | ค่าเริ่มต้นคือ `host` `rig` อนุญาตเฉพาะ `compose` + `task` (arm64 บน Apple Silicon, รีจิสทรีสาธารณะ, ดิสก์ 16 GiB, 4096 MB / 4 vCPU) |
+| `policy` | `object` | `autoCreate` (`off`\|`prSpaces`\|`allSpaces`), `followPrHead` (`true`), `idleStopMinutes` (`240`), `maxRunning` (`6`), `forkPrs` (`rig`\|`approval`\|`deny`), `rigTtlHours` (`24`, 1–720) |
+
+### ชนิดของคอมโพเนนต์
+
+- **`compose`:** `file` (ค้นพบอัตโนมัติ), `services`, `build` (`true`), `healthchecks`, `http`, `timeout` (`300s`) ผูกกับ `127.0.0.1` และรัน `--remove-orphans`.
+- **`cli`:** `verbs` (`create`, `status`, `destroy` จำเป็น; ไม่บังคับ `start`, `stop`, `reset`, `list`, `logs`, `exec`), `statusMap` (JSON pointers), `keepsDataOnStop` (`true`), `readyTimeout` (`600s`), `timeouts`, `interactive`, `agentPassthrough`.
+- **`process`:** `command`/`script`, `endpoint` (`{role, label, primary}`), `ready` (`http`/`tcp`/`logMatch`, `expectBelow` 500, `timeout` 120s), `restart` (`on-failure`\|`always`\|`never`), `restartOn`.
+- **`task`:** `command`/`script`, `when` (`provision`, `create`, `start`, `change`, `manual`, `archive`), `onChange`, `timeout` (`300s`; `120s` สำหรับ `archive`) `provision`/`archive` ตามเวิร์กทรีและต้องใช้สิทธิ์ของผู้ดูแลเซิร์ฟเวอร์.
+- **`app`:** `command`/`script` (ไบนารีโดยตรง ไม่ใช่ `open -a`), `prepare`, `isolate` (`home`), `input` (`background`\|`foreground`) รองรับเฉพาะ macOS และ Linux.
+
+### ตัวยึดตำแหน่ง ตัวแปร และ CLI ของเอเจนต์
+
+- **ตัวยึดตำแหน่ง (ใน argv เท่านั้น):** `{name}`, `{id}`, `{branch}`, `{stateDir}`, `{home}`, `{repo.<role>}`, `{source.<role>}`, `{port.<key>}`, `{port.<service>.<port>}`, `{url.<role>}`, `{opt.<key>}`.
+- **ตัวแปรสภาพแวดล้อม:** `CC_ENV_NAME/ID/BRANCH/STATE_DIR/HOME/URL`, `CC_ENV_PORT_<KEY>`, `CC_ENV_URL_<ROLE>`, `CC_ENV_OPT_<KEY>`, `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>`, `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID/NAME/KIND/REPOS`, `CC_PR_NUMBER/REPO/HEAD_SHA/IS_FORK`, `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE`, `CC_ENV_INTERACTIVE`, `CC_ENV_TEST`, `CC_SCRIPT_TEST`.
+- **URL และพอร์ตของ router:** พอร์ต `42000–49999` (32 ต่อสเปซ) URL `http://<endpoint>--<name>--<project>.localhost:<port>` (`https://…` ใน Browser VM).
+- **รหัสออก (`cc-env/1`):** `0` สำเร็จ, `3` ต้องใช้เทอร์มินัลแบบโต้ตอบ, `4` ต้องลงชื่อเข้าใช้, `5` ไม่มีการพึ่งพาที่พร้อมใช้งาน, ค่าอื่น = ล้มเหลว ความคืบหน้าส่งออกเป็น JSON คั่นด้วยบรรทัดใหม่ (`step`, `log`, `note`, `error`) ไปยัง stderr.
+- **shim `cc-env` และ `docker`:** `status`, `up`, `down`, `reset`, `destroy`, `restart`, `logs`, `exec`, `run` `docker compose` อนุญาต `ps`, `logs`, `exec -T`, `port`, `restart`, `top` (จำกัดเฉพาะโปรเจกต์นี้เท่านั้น).
+- **ใครบันทึก/อนุมัติ:** นิยามที่ใช้โฮสต์ต้องให้ **เจ้าของเซิร์ฟเวอร์** เป็นผู้ดำเนินการ นิยามที่ใช้เฉพาะริกต้องให้ **ผู้ดูแลเวิร์กสเปซ** การเริ่ม/หยุด/รีสตาร์ตต้องมีสิทธิ์เขียนรีโป.
+
+## ริก
+
+### พื้นผิว อิมเมจ และค่าเริ่มต้น
+
+| พื้นผิว | แบ็กเอนด์ | หน่วยความจำ / vCPU | TTL สูงสุด / ไม่ใช้งาน | เอเกรสที่ถูกกักไว้ |
+| --- | --- | --- | --- | :---: |
+| **เทอร์มินัล** | `smolvm` (`ubuntu:26.04`) | `512 MB` / `2` | `8 h` / `45 min` | ใช่ |
+| **เบราว์เซอร์** (`chromium`\|`firefox`\|`webkit`) | `smolvm` (`debian:trixie-slim`) | `2048 MB` (Chrome), `2560 MB` (FF/WK) / `2` | `2 h` / `15 min` | ใช่ |
+| **คอมพิวเตอร์** | `qemu-hvf` / `qemu-kvm` (qcow2 XFCE) | `4096 MB` / `4` | `2 h` / `15 min` | ใช่ |
+| **Android** | `android-emulator` (ADB) | `4096 MB` / `4` | `2 h` / `15 min` | ไม่ |
+| **เครื่องจำลอง iOS** | `ios-simulator` (CoreSimulator + WDA) | `4096 MB` / `4` | `2 h` / `15 min` | ไม่ |
+| **หน้าต่างแอป** | `host-window` (macOS/Linux) | — | — | ไม่ |
+| **สภาพแวดล้อม** | `smolvm` | `4096 MB` / `4` (ดิสก์ 16 GiB) | `rigTtlHours` (`24 h`) | ใช่ |
+
+งบประมาณ RAM ของโฮสต์ค่าเริ่มต้นคือ **12 GB** (VM ที่พักไว้ยังนับรวม) การตั้งค่าต่อเวิร์กสเปซ: `rigs.smolvm.execImage`, `rigs.smolvm.browserImage`, `rigs.browser.egressHosts` (สูงสุด 100 โฮสต์ ทั้งแบบตรงตัวและแบบไวลด์การ์ด).
+
+### คำกริยาการทำงานและเครื่องมือจัดการ
+
+- **`computer_use`:** `screenshot`, `cursor_position`, `mouse_move`, `left/right/middle/double/triple_click`, `left_mouse_down/up`, `left_click_drag`, `scroll`, `key`, `hold_key`, `type`, `wait`, `set_display`, `clipboard_read/write`.
+- **`browser_use`:** `navigate`, `reload`, `stop_loading`, `click`, `fill`, `type`, `key`, `scroll`, `mouse_move`, `drag`, `left_mouse_down/up`, `extract` (`a11y`\|`dom`\|`console`), `screenshot`, `set_viewport`, `history`, `wait_for`, `clipboard_read/write`, `evaluate` (≤12 KiB), `tabs`, `network`, `cookies_clear`, `permission_respond`.
+- **`mobile_use`:** `tap`, `swipe`, `type`, `key`, `rotate`, `screenshot`, `ui_dump`, `install_apk`, `start/stop/clear_app_data/uninstall_app`, `open_url`, `shell` (argv).
+- **`ios_use`:** `tap`, `swipe`, `type`, `key`, `home`, `lock`, `unlock`, `rotate`, `screenshot`, `ui_dump`, `install_app`, `start/stop/uninstall_app`, `open_url`, `spawn` (argv).
+- **`app_use`:** `list_windows`, `read_ui`, `select_window` รวมคำกริยาของ `computer_use` ยกเว้น `set_display`/`clipboard_*`.
+- **เครื่องมือจัดการ:** `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### พอร์ต เอเกรส คลิปบอร์ด วงจรชีวิต และการจัดเก็บ
+
+- **พอร์ตแขกที่สงวนไว้:** `7911` (ตัวมัลติเพล็กซ์เทอร์มินัล), `9222`/`9223` (การควบคุมเบราว์เซอร์อัตโนมัติ), `80`/`443` (โดเมนพัฒนาของเบราว์เซอร์) การส่งต่ออัตโนมัติค้นหาทุก ~4 วินาที สูงสุด **16** พอร์ตต่อริก โดเมนพัฒนาใช้ `*.test`/`*.localhost` พร้อม CA EC P-256 ภายในเครื่อง (`<dataDir>/rigs/tls/`).
+- **ค่าเริ่มต้นของเอเกรส:** เทอร์มินัล = baseline การพัฒนา + apt + ฟอร์จของรีโป; เบราว์เซอร์ = `usectrl.dev` + `rigs.browser.egressHosts`; คอมพิวเตอร์ = ว่าง; สภาพแวดล้อม = รีจิสทรีอิมเมจ; มือถือ = ไม่จำกัด.
+- **เส้นทางคลิปบอร์ดและไฟล์:** `GET`/`POST /rig/clipboard/<rigId>` (รูปภาพ ≤16 MB), `POST`/`GET /rig/files/<rigId>` (≤64 ไฟล์, ≤256 MB ต่อไฟล์, ≤512 MB ต่อการลากวาง). โฟลเดอร์รับการลากวาง: `~/Drops` (เดสก์ท็อป), `~/drops` (เทอร์มินัล), `/tmp/cc-drops` (เบราว์เซอร์).
+- **เฟสและเหตุผลการปิด:** `provisioning`, `ready`, `parked`, `closing`, `closed` (บันทึกการตรวจสอบ 30 วัน), `failed`. เหตุผลการปิด: `requested`, `idleTimeout`, `memoryPressure`, `ttlExpired`, `conversationEnded`, `workspaceGone`, `serverShutdown`, `backendFailure`.
+- **การจัดเก็บและเหตุการณ์:** `rig_sessions`, `rig_action_log` (ข้อความที่พิมพ์ถูกปกปิดเป็นความยาวและแฮช); `rigs/{images,smolvm,smolvm-packs,tls,run}/`; เหตุการณ์ `RigClosedEvent`, `RigControlChanged`, `RigReaped`.
 
 ## ดูเพิ่มเติม
 
-- [ตั้งค่าสภาพแวดล้อม](/th-TH/คู่มือ/วิธีทำ/สภาพแวดล้อม/)
-- [เอกสารอ้างอิงริก](/th-TH/คู่มือ/อ้างอิง/ริก/)
-- [การอนุญาต](/th-TH/คู่มือ/แนวคิด/การอนุญาต/)
-- [ตั้งค่ากฎคุม](/th-TH/คู่มือ/วิธีทำ/ตั้งค่ากฎคุม/)
+- [สภาพแวดล้อมการพัฒนาและพอร์ตท้องถิ่น](/th-TH/คู่มือ/วิธีทำ/สภาพแวดล้อม/)
+- [ทดสอบบนเครื่องใช้แล้วทิ้ง (ริก)](/th-TH/คู่มือ/วิธีทำ/ใช้ริก/)
+- [ริก (เครื่องใช้แล้วทิ้ง)](/th-TH/คู่มือ/แนวคิด/ริก/)

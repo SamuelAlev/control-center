@@ -208,7 +208,8 @@ void main() {
       'calendar.watchEventsInRange', 'calendar.watchSources',
       'meeting.watchActionItemStats', 'meeting.watchActionItems',
       'meeting.watchByWorkspace', 'meeting.watchDecisionCounts',
-      'meeting.watchDecisions', 'meeting.watchSegments',
+      'meeting.watchDecisions', 'meeting.watchLiveText',
+      'meeting.watchSegments',
       'meeting.watchSpeakers',
       // Messaging / conversations / notifications.
       'chat.watchUserLinks', 'conversation.watchForSpace',

@@ -1,127 +1,71 @@
 ---
-title: Realizuj cel
-description: Daj agentowi cel, nad którym pracuje przez kolejne uruchomienia i restarty, określ, co znaczy gotowe, i zdecyduj, kiedy cel jest zakończony.
+title: Długotrwałe cele
+description: Daj agentowi cel, który realizuje przez kolejne ograniczone uruchomienia i restarty, aż sprawdzenia i recenzja potwierdzą, że jest zrobiony.
 slug: pl-PL/podrecznik/poradniki/realizuj-cel
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-Cel to praca, nad którą agent pracuje, aż zostanie spełnione to, co znaczy gotowe. Agent pracuje w **segmentach**: ograniczonych uruchomieniach, które serwer rozpoczyna jedno po drugim, także po restartach, aż cel zostanie zweryfikowany, zamknie go osoba albo osiągnie limit. Agent nie może zamknąć celu, mówiąc, że skończył.
+**Cel** to praca, którą agent realizuje przez ograniczone uruchomienia (**segmenty**) i restarty serwera, aż sprawdzenia weryfikacyjne i recenzja potwierdzą, że jest gotowa, osoba ją zamknie albo zostanie osiągnięty limit. Agent nie może zamknąć celu, po prostu twierdząc, że jest skończony.
 
 ## Rozpocznij cel
 
-Wpisz `/goal` i cel w polu wiadomości rozmowy:
+Wpisz `/goal` w polu wiadomości rozmowy (samo `/goal` otwiera prowadzony wywiad):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Wpisanie `/goal` z tekstem na początku otwiera wywiad o celu. Każdy krok można pominąć.
-
 | Flaga | Znaczenie |
 | --- | --- |
-| `--budget <dollars>` | Ile może wydać cały cel. Domyślnie 50 dolarów |
-| `--max <N>` | Najwięcej segmentów, jakie może zająć cel. Domyślnie bez limitu |
-| `--days <N>` | Termin, tyle dni od teraz |
-| `--check "<command>"` | Polecenie, które musi przejść, zanim cel może się zakończyć, uruchamiane w worktree. Można powtórzyć, najwyżej 5 razy |
-| `--checker <agent>` | Inny agent, który sprawdza twierdzenie, że cel jest gotowy, po nazwie lub identyfikatorze |
-| `--fresh` | Każdy segment zaczyna bez historii rozmowy, tylko z celu i jego notatek |
-| `--unattended wait` lub `--unattended assume` | Co dzieje się z pytaniami agenta, gdy nikt nie odpowiada (zob. [Gdy nikt nie odpowiada](#gdy-nikt-nie-odpowiada)) |
+| `--budget <dollars>` | Łączny limit wydatków (domyślnie `$50`) |
+| `--max <N>` | Maks. segmentów (domyślnie bez limitu) |
+| `--days <N>` | Termin w dniach od teraz |
+| `--check "<cmd>"` | Polecenie, które musi przejść przed zakończeniem (maks. 5; uruchamiane w piaskownicy worktree) |
+| `--checker <agent>` | Osobny agent, który sprawdza twierdzenie o zakończeniu (nazwa lub identyfikator) |
+| `--fresh` | Każdy segment zaczyna od samych notatek celu, bez historii rozmowy |
+| `--unattended wait` \| `assume` | Czy wstrzymać się przy nieodpowiedzianych pytaniach, czy założyć odpowiedź po 10 minutach |
 
-- Nieznana flaga, powtórzona flaga, zła wartość i więcej niż 5 sprawdzeń są odrzucane. Szkic zostaje, a wiersz nad nim wyjaśnia, dlaczego.
-- Agent realizuje w obszarze roboczym jeden cel naraz. Drugie `/goal` dla tego samego agenta jest odrzucane, dopóki pierwszy jest aktywny.
+Jeden aktywny cel na agenta w obszarze roboczym. Możesz dołączyć uporządkowane sekcje (`## Success criteria` do 12, `## Boundaries`, `## Stop conditions` oraz `## Checks` — do 5, domyślnie 300 s, maksymalnie 1800 s, albo `environment task <name>`).
 
-### Co znaczy gotowe
+## Jak cel postępuje i kończy się
 
-Cel może zawierać sekcje, które stają się jego kontraktem:
+Po każdym segmencie serwer sprawdza postęp:
 
-```text
-/goal make the importer handle files over 2 GB
+- **Zrobił postęp:** uruchamia następny segment.
+- **Czeka na ustawione wybudzenie** (harmonogram, obserwacja, pytanie lub przekazane zgłoszenie): czeka na nie.
+- **Brak postępu (3 z rzędu):** cel się wstrzymuje (*Brak postępu w ostatnich segmentach*).
+- **Zakończył się błędem (3 z rzędu):** cel kończy się niepowodzeniem.
+- **Pyta osobę:** cel się wstrzymuje (**Potrzebuje osoby**).
+- **Trafił na limit użycia dostawcy** (z czasem resetu w ciągu 7 dni): cel się wstrzymuje bez zapisu błędu i wznawia się 30 s po resecie.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+Gdy agent wywoła `complete_goal` z dowodami:
 
-## Boundaries
-- Don't change the public API
+1. **Sprawdzenia uruchamiane** w piaskownicy (nigdy bezpośrednio na hoście; gdy piaskownicy brak, cel czeka na osobę).
+2. **Recenzent ocenia** wynik (checker celu, checker przestrzeni albo sam agent — samorecenzja jest oznaczona **Zweryfikowane przez siebie**). Użycie checkera od innego dostawcy pozwala uniknąć ślepych punktów.
+3. **Werdykt:** *Gotowe* kończy cel. *Nie gotowe* odsyła ustalenia do agenta (po 3 odrzuceniach albo przy niepewnym werdykcie cel czeka na ciebie).
 
-## Stop conditions
-- A migration would drop data
+## Śledzenie, sterowanie i zasady bez nadzoru
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Śledź postęp na karcie **Cele** w panelu **Ogólne**, w pełnej zakładce **Cel** (**Teraz**, **Co znaczy gotowe**, **Weryfikacja**, **Harmonogramy i wybudzenia**) albo w **Skrzynce**.
 
-- **Kryteria sukcesu**: najwyżej 12, każde najwyżej 300 znaków.
-- **Sprawdzenia**: najwyżej 5. Sprawdzenie działa w worktree albo jako nazwane zadanie [środowiska](/pl-PL/podrecznik/poradniki/srodowiska/) przestrzeni. Każde ma domyślnie 300 sekund, najwyżej 1,800.
-
-Cel bez kryteriów pozwala agentowi zdecydować, kiedy jest gotowy, a cel bez sprawdzenia polega tylko na recenzji.
-
-## Jak cel jest kontynuowany
-
-Po każdym segmencie serwer decyduje, co dalej, na podstawie tego, co segment zrobił:
-
-- **Zrobił postęp.** Rozpoczyna się następny segment.
-- **Czeka na coś, co sam uruchomił**: harmonogram, obserwację, pytanie do innego agenta albo przekazane zgłoszenie. Cel na to czeka.
-- **Nie zrobił postępu.** Po 3 segmentach bez postępu cel się wstrzymuje: **Brak postępu w ostatnich segmentach.**
-- **Zakończył się błędem.** Po 3 błędach z rzędu cel kończy się niepowodzeniem.
-- **Zapytał osobę.** Cel czeka, aż ktoś odpowie: **Potrzebuje osoby**.
-
-Cel zatrzymuje się też przy swoim budżecie (**Budżet wyczerpany**), limicie segmentów lub terminie.
-
-## Gdy agent mówi, że skończył
-
-Agent twierdzi, że cel jest gotowy, z dowodem dla każdego kryterium. Potem:
-
-1. **Serwer uruchamia sprawdzenia** w sandboksie, nigdy bezpośrednio na maszynie serwera. Bez sandboxa na serwerze cel zatrzymuje się z komunikatem **Brak dostępnego sandboxa do uruchomienia jego sprawdzeń.**
-2. **Recenzent ogląda wynik**, gdy wszystkie sprawdzenia przeszły albo ich nie ma. Recenzentem jest sprawdzający celu, a jeśli go nie ma, sprawdzający przestrzeni, a jeśli i tego brak, agent samego celu. Odpowiada, czy cel jest gotowy, nie jest gotowy, czy nie da się tego ustalić.
-3. **Gotowe**: cel się kończy. **Niegotowe**: agent dostaje ustalenia recenzenta i pracuje dalej. Po 3 rundach uznanych za niegotowe albo gdy recenzent nie może ocenić, cel czeka na ciebie: **Czeka na recenzję: twierdzi, że jest gotowy, a nic tego nie potwierdziło**.
-
-Kontroler od innego dostawcy niż agent celu rzadziej dzieli jego martwe punkty. Bez osobnego kontrolera agent sprawdza własną pracę, a cel zapisuje **Zweryfikował sam (bez osobnego kontrolera)**.
-
-## Śledź cel
-
-- **W rozmowie**: karta celu w sekcji **Cele** panelu **Ogólne** pokazuje wstrzymanie, segment, wydatki względem budżetu, pozostały czas, co znaczy gotowe, sprawdzenia i ostatni werdykt.
-- **Karta celu**: otwórz kartę, aby zobaczyć cel jako kartę w jego przestrzeni, z sekcjami **Teraz**, **Co znaczy gotowe**, **Weryfikacja** (twierdzenie, każde sprawdzenie z wynikiem, recenzja według kryterium) i **Harmonogramy i wybudzenia**.
-- **Skrzynka odbiorcza**: pojawia się tam cel, który czeka na recenzję albo potrzebuje twojej decyzji.
-
-## Zmień lub zatrzymaj cel
-
-| Działanie | Kto może |
-| --- | --- |
-| **Wstrzymaj cel**, **Zatrzymaj cel** | Każdy z dostępem do przestrzeni |
-| **Wznów cel**, **Podnieś budżet** | Tylko osoba, która rozpoczęła cel (administrator obszaru roboczego dla celu, którego nikt nie rozpoczął) |
-| **Zatwierdź ukończenie** | Każdy z dostępem do przestrzeni, gdy cel czeka na recenzję. Cel uruchomiony przez potok: tylko osoba, która uruchomiła to uruchomienie (a gdy nikt tego nie zrobił, administrator obszaru roboczego) |
-
-- **Zatwierdź ukończenie** zamyka cel jako gotowy na twoje słowo. Cel zapisuje **Zamknięte przez osobę bez zaliczonego sprawdzenia**.
-
-## Gdy nikt nie odpowiada
-
-Gdy segment zadaje osobie pytanie albo prosi o zatwierdzenie, a nikt nie odpowiada, prośba czeka domyślnie 72 godziny. Potem zatwierdzenie liczy się jako odrzucone, pytanie jako bez odpowiedzi, a cel się wstrzymuje: **Pytanie albo prośba o zatwierdzenie skierowane do osoby pozostały bez odpowiedzi.** Administrator obszaru roboczego ustawia czas (od 1 godziny do 7 dni) w **Ustawienia → Obszar roboczy → Harmonogramy → Gdy nikt nie odpowiada**.
-
-Z `--unattended assume` agent podaje swoje założenie i idzie dalej po 10 minutach bez odpowiedzi, o ile jego warunki zatrzymania na to pozwalają.
-
-## Limity użycia i restarty
-
-- **Limit użycia dostawcy.** Gdy segment zatrzymuje się na limicie użycia dostawcy, a dostawca podaje, kiedy limit się resetuje (w ciągu 7 dni), cel się wstrzymuje bez kary: **Wstrzymany przy limicie użycia · wznowi się** i czas. Wznawia się 30 sekund po resecie.
+- **Wstrzymaj / zatrzymaj:** każdy, kto ma dostęp do przestrzeni.
+- **Wznów / zwiększ budżet:** osoba, która uruchomiła cel (albo administrator obszaru roboczego przy celach bez właściciela).
+- **Zatwierdź ukończenie:** każdy z dostępem do przestrzeni, gdy cel czeka na recenzję (wnioskodawca albo administrator przy celach uruchomionych przez potok). Zapisuje *Zamknięte przez osobę bez zaliczonego sprawdzenia*.
+- **Gdy nikt nie odpowiada:** uruchomienia startowane przez serwer czekają domyślnie **72 godziny** (administrator ustawia od 1 godz. do 7 dni w **Ustawienia → Obszar roboczy → Harmonogramy**), a potem następuje odmowa albo wstrzymanie. Przy `--unattended assume` agent po 10 minutach podaje założenie, jeśli pozwalają na to warunki zatrzymania.
 
 ## Usprawnienia po celu
 
-Gdy cel przejdzie weryfikację, krótka recenzja tylko do odczytu (najwyżej 1 dolar) może zaproponować usprawnienia: fakt pamięci, politykę, notatkę o agencie albo zmianę umiejętności. Wpisz `/refine`, aby poprosić o taką samą recenzję pracy w rozmowie.
+Po przejściu weryfikacji (albo przy `/refine`) krótka recenzja tylko do odczytu (maks. `$1`) może zaproponować fakty pamięci, polityki, notatki agenta lub zmiany umiejętności w **Ustawienia → Obszar roboczy → Pamięć → Ulepszenia**. Nic się nie zmienia, dopóki nie zostanie zaakceptowane (zmiany umiejętności i polityk obszaru wymagają administratora, a zmiany umiejętności wymagają wcześniejszej oceny).
 
-Propozycje pojawiają się w **Ustawienia → Obszar roboczy → Pamięć**, na karcie **Usprawnienia**.
+Cele mogą też działać w potokach, używając kroku **Pursue a goal** (`goal.pursue`).
 
-- Propozycja nic nie zmienia, dopóki ktoś jej nie zaakceptuje.
-- Zmiana umiejętności albo polityki dla całego obszaru roboczego wymaga administratora obszaru roboczego (**Decyduje administrator**).
-- Zmiana umiejętności wymaga najpierw oceny: naciśnij **Uruchom ocenę**, aby porównać ją z bieżącą umiejętnością.
+## Powiązane poradniki
 
-## W potoku
+- [Harmonogramy i wybudzenia zdarzeniowe](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/)
+- [Umiejętności i pamięć obszaru roboczego](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/)
+- [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
 
-Potok może rozpocząć cel krokiem **Pursue a goal** (`goal.pursue`). Krok czeka, aż cel się zakończy, i przekazuje dalej jego podsumowanie i werdykt. Zob. [Kroki potoku](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/).
+## Powiązane koncepcje
 
-## Zobacz także
-
-- [Harmonogramy i wybudzenia](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/)
-- [Agenci współpracują](/pl-PL/podrecznik/poradniki/agenci-wspolpracuja/)
-- [Zarządzaj kosztami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
-- [Polecenia slash](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/)
+- [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/)
+- [Piaskownice i guardraile](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/)

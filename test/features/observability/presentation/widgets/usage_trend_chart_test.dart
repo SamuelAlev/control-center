@@ -23,8 +23,12 @@ UsageTrendSeries _series(String model, List<int> tokensPerDay) =>
       ],
     );
 
-Future<void> _pump(WidgetTester tester, List<UsageTrendSeries> series) async {
-  tester.view.physicalSize = const Size(900, 600);
+Future<void> _pump(
+  WidgetTester tester,
+  List<UsageTrendSeries> series, {
+  double width = 900,
+}) async {
+  tester.view.physicalSize = Size(width, 600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -77,6 +81,47 @@ void main() {
 
     expect(rendered, isNotEmpty);
     expect(rendered.toSet(), hasLength(rendered.length));
+  });
+
+  /// The x labels as drawn: every `Text` that reads as a date in August.
+  List<String> xLabels(WidgetTester tester) => tester
+      .widgetList<Text>(find.byType(Text))
+      .map((w) => w.data)
+      .whereType<String>()
+      .where((s) => s.startsWith('Aug '))
+      .toList();
+
+  testWidgets('a wide chart never prints a day twice', (tester) async {
+    // 30 days on a wide plot is where fl_chart's own interval fell below a
+    // day and two fractional ticks rounded to the same date.
+    await _pump(tester, [
+      _series('opus', [for (var i = 0; i < 30; i++) i * 1000]),
+    ], width: 2600);
+
+    final labels = xLabels(tester);
+    expect(labels, isNotEmpty);
+    expect(labels.toSet(), hasLength(labels.length));
+  });
+
+  testWidgets('a short window names every day when they fit', (tester) async {
+    await _pump(tester, [
+      _series('opus', [1, 2, 3, 4, 5, 6, 7, 8]),
+    ]);
+
+    expect(xLabels(tester), [for (var d = 1; d <= 8; d++) 'Aug $d']);
+  });
+
+  testWidgets('a long window on a narrow plot thins its labels', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      _series('opus', [for (var i = 0; i < 30; i++) i * 1000]),
+    ], width: 400);
+
+    final labels = xLabels(tester);
+    expect(labels.length, lessThan(30));
+    expect(labels.first, 'Aug 1');
+    expect(labels.toSet(), hasLength(labels.length));
   });
 
   testWidgets('lines are curved, and curved WITHOUT overshooting', (

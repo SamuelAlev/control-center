@@ -43,6 +43,12 @@ class FlutterWindow : public Win32Window {
   // notification area where RaiseAppWindows cannot see it.
   void RequestReopen();
 
+  // Types Ctrl+V into the window that has the keyboard. False when the
+  // system queued none of it. A window of higher integrity (an elevated app)
+  // drops the keys without saying so, which is why the caller leaves the
+  // text on the clipboard afterwards.
+  static bool SendPasteKeystroke();
+
   flutter::DartProject project_;
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
   std::string pending_deep_link_;

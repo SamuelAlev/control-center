@@ -1,65 +1,63 @@
 ---
-title: Das Agentenmodell
-description: Was ein Agent in Control Center tatsächlich ist, welche seiner Felder das Verhalten ändern und wie der Adapter, auf dem er läuft, bestimmt, was sich durchsetzen lässt.
+title: Wie Agenten funktionieren
+description: Was einen Agenten ausmacht, was vom Auftrag bis zum fertigen Lauf passiert, wie Unterhaltungsmodi funktionieren und wie der Verlauf verdichtet und verzweigt wird.
 slug: de-DE/handbuch/konzepte/agentenmodell
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Was ist ein Agent?
+Ein **Agent** ist ein benannter KI-Teamkollege innerhalb eines Arbeitsbereichs, mit Anweisungen, Skills, einem **Adapter** (der Laufzeitumgebung) und einem **Modell**. Agenten haben keine eigenen Berechtigungsschalter: Die [Schutzregeln](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/) greifen bei jeder Aktion über alle Adapter hinweg.
 
-Ein Agent ist ein benannter Akteur mit einer Persona, einem Satz Skills und einem Adapter, auf dem er läuft. Agenten sind Prinzipale im selben Sinn wie Menschen. Agenten verfassen Nachrichten, besitzen Tickets, hinterlassen Reviews und stehen auf derselben Liste. Die Arbeit erledigen sie.
+## Die zwei Adapter
 
-Jeder Agent gehört zu genau einem Arbeitsbereich.
+| Adapter | Erzwingt |
+| --- | --- |
+| **Control Center (built-in)** | Alles: die nach Modus gefilterte Tool-Oberfläche, Pausieren, Fortsetzen und Übernehmen, Abschlussverträge, Code-Modus und jede Schutzregel |
+| **Claude Code** (`claude` CLI) | Bereitgestellte MCP-Tools sowie Shell-, Schreib- und Web-Hooks über die Schutzregeln. Lese-Tools umgehen die Hooks (begrenzt nur durch die Sandbox des Betriebssystems). Übergibt `--dangerously-skip-permissions`, damit nicht interaktive Läufe nicht hängen bleiben |
 
-Die vollständige Feldliste steht in der [Referenz zur Agent-Konfiguration](/de-DE/handbuch/referenz/agentenkonfiguration/).
-
-## Skills
-
-Skills, die du aus einem GitHub-Repository installierst, durchlaufen einen Supply-Chain-Scan, bevor etwas die Festplatte oder einen Prompt erreicht, und sind an den Commit gebunden, aus dem sie stammen. Siehe [Skills installieren und verwalten](/de-DE/handbuch/anleitungen/skills-verwalten/).
+Agenten ohne gesetzten Adapter greifen auf **Control Center (built-in)** zurück (mit Anthropics Standardmodell, bis du eines konfigurierst).
 
 ### Repo-bezogene Skills
 
-Ein Repo kann eigene Skills mitbringen, an jedem der üblichen Orte (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Ein Bereich checkt jedes verknüpfte Repo nebeneinander unter `repos/<name>/` aus, ein Agent arbeitet aber jeweils in einem Repo. Er trägt also **nur die Skills dieses Repos**, und sie wechseln, wenn er wechselt.
+Neben den im Arbeitsbereich installierten Skills kann ein Repository eigene unter `.agents/skills/`, `.claude/skills/` oder `.opencode/skills/` mitbringen. Ein Agent trägt nur die Skills des aktiven Repos (er wechselt sie, wenn er unter einem anderen `repos/<name>/` *schreibt*). Jeden Repo-Skill kannst du manuell mit `/skill:<repo>:<name>` aufrufen.
 
-Welches Repo aktiv ist, ergibt sich aus den Dateien, die der Agent anfasst: Eine Datei unter `repos/<name>/` zu schreiben macht dieses zum aktiven Repo, bloßes Lesen über Repos hinweg tut das nicht. Ein Symbol in einen benachbarten Dienst zu verfolgen tauscht die Menge also nie unter einer laufenden Aufgabe aus.
+## Vom Auftrag bis zum fertigen Lauf (Auftragslebenszyklus)
 
-Einen Skill selbst zu benennen ist etwas anderes: `/skill:<repo>:<name>` erreicht jedes Repo im Bereich.
+Jede Agentenausführung läuft auf `cc_server`. Clients senden nur Aktionen und streamen Ereignisse zurück:
 
-Repo-Skills werden auf beiden Adaptern geladen und durchlaufen denselben Scan wie ein installierter Skill.
+1. **Prompt-Aufbau:** setzt sich aus diesen Ebenen zusammen: Agentenidentität, Tool-Katalog, Systemprompt, Persona/Team-Briefing/Skills, Modusvertrag, Weckkontext, Gedächtnis-Präambel und dem letzten Verlauf der aktuellen Unterhaltung (begrenzt auf 50.000 Zeichen; einsehbar mit `/context`).
+2. **Worktree-Einrichtung:** stellt für jedes angehängte Repository eine isolierte Kopie auf einem eigenen Branch bereit (deine lokale Arbeitskopie wird nie angefasst).
+3. **Identität und Sandbox:** Arbeit, die eine Person startet, wird unter ihrem Namen committet (Automatisierung committet als Bot). Läufe werden, wo verfügbar, in der Sandbox des Betriebssystems ausgeführt (oder für Nicht-Eigentümer verweigert, wenn keine Sandbox verfügbar ist).
+4. **Ausführungsgrenzen:** es gibt **keine Obergrenze für Turns**. Interaktive Chat-Läufe haben keine Kostengrenze; sie enden, wenn das Modell fertig ist, du sie stoppst oder der Stillstands-Watchdog auslöst (Standard `15 min`; `10 min` in Lesemodi; `1–240 min` einstellbar). Autonome Läufe enden zusätzlich bei ihrer Budgetobergrenze.
+5. **Ergebnis:** ein Lauf, der sauber endet, ohne ein erforderliches Ergebnis (`submit_plan`, `propose_orchestration`), wird trotzdem als `completed` verbucht, weist aber eine leere oder fehlende Ergebniszusammenfassung aus. Server-Neustarts zählen nie als Fehler.
 
-## Berechtigungen
+*(Monatliche Agentenbudgets pausieren geplante Weckrufe und zielbezogene Weckrufe, sobald die Ausgaben die Obergrenze überschreiten; interaktive Nachrichten, die du sendest, laufen weiter.)*
 
-Ein Agent trägt keine eigenen Berechtigungs-Flags. Ob er committen, pushen, einen Pull Request öffnen, in einen Tracker schreiben oder das Netzwerk erreichen darf, entscheiden die [Aktions-Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/) — zulassen, zuerst fragen oder verweigern, im Geltungsbereich Arbeitsbereich, Agent oder Bereich —, und dieselben Regeln gelten, egal welcher Adapter ihn ausführt.
+## Unterhaltungsmodi
 
-Wie das funktioniert, einschließlich dessen, was auf Dateisystemebene durchgesetzt wird und was nicht, steht unter [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/).
+**Modi gehören zu einer Unterhaltung, nicht zu einem Agenten.** Zwei Tabs im selben Bereich teilen sich den Code und laufen dabei in verschiedenen Modi:
 
-## Der Adapter entscheidet, was sich durchsetzen lässt
+| Modus | Schreibbar? | Zweck |
+| --- | :---: | --- |
+| **Agent** (`chat`) | Ja | Normales Programmieren, Debugging und Fragen |
+| **Plan** (`plan`) | Nein | Nur-Lese-Recherche, die mit `submit_plan` endet |
+| **Orchestrieren** (`orchestrate`) | Nein | Nur-Lese-Planung, die mit `propose_orchestration` endet |
+| **Review** (`review`) | Nein | Vom System für PR-Review-Unterhaltungen und Pipeline-Schritte zugewiesen |
 
-Das folgenreichste Feld eines Agenten ist sein Adapter, denn der Transport des Adapters bestimmt, wie viel von der Richtlinie von Control Center sich tatsächlich durchsetzen lässt.
+Lese-Modi behalten die Netzwerk- und Geheimnis-Standards bei, damit Recherche funktioniert, entfernen mutierende Tools im integrierten Harness und blockieren nie ihr eigenes Ergebnis-Verb. (Bei Claude Code übergeben Nicht-Chat-Modi `--permission-mode plan`, das nur beratend wirkt. Ein Badge neben dem Dropdown warnt davor.)
 
-| Transport            | Adapter                   | Was Control Center durchsetzt                                                                                                                                                                                                                                              |
-| ---------------- | ------------------------- | ---------------------------- |
-| Eingebauter Harness  | Control Center (built-in) | Alles. Die Werkzeugfläche wird aus dem Modus _gebaut_, ein unerlaubtes Werkzeug ist deshalb unsichtbar und nicht bloß verweigert; jeder Aufruf passiert das Freigabetor und die Schutzregeln für Aktionen; der Abschlussvertrag kann anmahnen und danach einen Lauf scheitern lassen, der ohne sein Lieferergebnis endet |
-| Claude CLI | Claude Code | Die `mcp__*`-Werkzeuge, die ihm bereitgestellt werden, plus seine Shell-, Dateischreib- und Web-Werkzeuge, die ein Hook vor der Ausführung an die Aktionsregeln schickt. Seine eigenen Lesewerkzeuge laufen ungesehen und sind nur durch die Sandbox des Betriebssystems begrenzt. Gestartet wird er mit `--dangerously-skip-permissions`, weil `claude -p` ohne Interaktion sonst an seiner eigenen Rückfrage hängen bliebe |
+## Unterhaltungsverlauf, Verdichtung und Verzweigung
 
-Beide Adapter unterstützen Lenken mitten im Lauf. **Nur der eingebaute Harness unterstützt Pause und Fortsetzen (und damit die Übernahme), die strukturelle Durchsetzung des Modus und den Abschlussvertrag.**
+- **Verdichtung:** wenn der Kontext voll wird (oder bei `/compact`), nutzt Control Center kostenlose **Elision** (das Entfernen alter, unauffälliger Tool-Ausgaben) und das **Verwerfen von Bildern** sowie modellgestützte **Zusammenfassungen** (jede Nachricht, die du geschrieben hast, bleibt wörtlich erhalten, und aktive Ziele und Weckrufe werden wieder angehängt). Nutzer des integrierten Harness können in `.agents/harness.json` `masking` oder Vision-`snapshots` aktivieren.
+- **Fortsetzen:** integrierte Läufe setzen genau am gespeicherten Transkript fort (inklusive Reasoning und Tool-Bytes). Zwei Agenten in einer Unterhaltung führen getrennte Verläufe.
+- **Sitzungsbaum:** jede Unterhaltung ist ein Nachrichtenbaum mit einem Zeiger auf die Branch-Spitze. **Verzweigen** verschiebt den Zeiger (kostenlos, Dateien bleiben unberührt); **Forken** kopiert den Branch in eine neue Unterhaltung; **`checkpoint` / `rewind`** setzt eine Erkundung sauber zurück.
 
-Ein Agent **ohne** Adapter fällt auf **Control Center (built-in)** zurück, die Schleife im Server, für die keine CLI zu installieren ist. Sein Laufprotokoll verzeichnet `cc-harness`. Jeder Agent wird ohne Adapter und ohne Modell angelegt, daher laufen die sechs Agenten eines frischen Arbeitsbereichs alle dort, auf dem Standardmodell von Anthropic, bis du je Agent einen Adapter und ein Modell setzt.
+## Verwandte Anleitungen
 
-## Woher Agenten kommen
-
-- **Mit dem Arbeitsbereich angelegt.** Jeder Arbeitsbereich, nicht nur der erste, bekommt einen CEO und fünf Spezialisten (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), die an ihn berichten, idempotent im Hintergrund angelegt, wenn der Arbeitsbereich entsteht. Siehe [Arbeitsbereiche und Isolation](/de-DE/handbuch/konzepte/arbeitsbereiche/).
-- **Manuell hinzugefügt** unter Einstellungen → Arbeitsbereich → Agenten.
-- **Durch eine genehmigte Orchestrierung angeworben**, für eine Rolle im Vorschlag, die kein bestehender Agent besetzt. Siehe [Orchestrierung](/de-DE/handbuch/konzepte/orchestrierung/).
-
-## Live-Zustand
-
-Ein Agent hat keinen gespeicherten Status. Die Werte stehen in der [Referenz zur Agent-Konfiguration](/de-DE/handbuch/referenz/agentenkonfiguration/#agentlivestate-abgeleitet).
+- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
+- [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/)
+- [Modellanbieter und Adapter](/de-DE/handbuch/anleitungen/adapter/)
 
 ## Verwandte Konzepte
 
-- [Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/): was geschieht, wenn ein Agent tatsächlich läuft
-- [Modi](/de-DE/handbuch/konzepte/modi/): die Einstellung je Gespräch, die die Werkzeugfläche eines Agenten formt
-- [Multiplayer](/de-DE/handbuch/konzepte/multiplayer/): Agenten als Prinzipale, Präsenz und der Autonomieregler
-- [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/): was einen Lauf heute begrenzt
-- [Agentenkonfiguration](/de-DE/handbuch/referenz/agentenkonfiguration/): die vollständige Feldliste
+- [Tool-Kontext und Code-Modus](/de-DE/handbuch/konzepte/code-modus/)
+- [Sandboxes und Schutzregeln](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/)

@@ -1,59 +1,50 @@
 ---
-title: Ärenden och delegering
-description: Varför ett ärende spårar arbete utan att starta det, hur delegering skyddas och vad leverantörsspeglingen äger och inte äger.
+title: Ärenden, pipelines och orkestrering
+description: Hur arbete flödar från enskilda ärenden och skyddad agentdelegering till repeterbara DAG-pipelines och godkända orkestreringar för hela teamet.
 slug: sv-SE/handbok/koncept/arenden
-sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
+sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
 ---
 
-Ett ärende är den arbetsenhet som Control Center spårar: en titel, en brödtext, en status, en ägare och en plats i ett träd. Det är inte det agenterna kör mot. Agentarbete lever i samtal, och den strukturerade utdatan från en körning ligger i körningsloggen.
+Control Center erbjuder tre sätt att organisera arbete, beroende på hur tydliga stegen är:
 
-## Tilldelning registrerar ägande; den startar ingenting
+| När du vill…                                      | Använd                                                     |
+| --- | --- |
+| Spåra en uppgift eller ge den till en agent | **Ärenden** (och meddelanden i en yta) |
+| Kör en process du redan känner till, på samma sätt varje gång | **Pipelines** |
+| Ange ett stort mål och låt teamet föreslå planen | **Orkestrering** |
 
-Att tilldela ett ärende till en agent skriver vem som äger det och publicerar en **Ärende tilldelat** [domänhändelse](/sv-SE/handbok/referens/domanhandelser/#ärenden). Det startar ingen körning. Om du vill att en viss agent ska arbeta med ett ärende frågar du den i ett samtal, eller så skickar ett pipelinesteg iväg det, eller så delegerar en annan agent till den.
+## Ärenden och delegering
 
-Två saker reagerar på en tilldelning. Ett ärende som tilldelats ett **team** väcker teamets ledare med dess medlemslista, så att ledaren kan lämna över arbetet till en medlem. Och alla pipelines med utlösaren **Ärende tilldelat** startar.
+Ett **ärende** registrerar arbete (titel, status, ägare, prioritet, länkar, hierarki), inte exekvering. Att tilldela ett ärende till en agent registrerar ägarskap utan att starta en körning. (Att tilldela till ett **team** väcker ledaren, och en pipeline-trigger för **Ärende tilldelat** kan starta automatiskt.)
 
-## Spegling och överlägg
+- **Spegel och överlägg:** för synkade ärendesystem som Linear äger leverantören *spegeln* (titel, beskrivning, prioritet, status, etiketter, URL). Control Center äger *överlägget* (tilldelning, delegering, ytlänk, förälder, projekt, länkade PR:er). Borttagning sker bara lokalt, så synkade ärenden kan återkomma vid nästa synk.
+- **Skydd för livscykeln:** agenter måste följa `backlog → open → inProgress → inReview → done` (samt `blocked`, `failed`, `cancelled`). Människor kan välja valfri status fritt, inklusive att återöppna avslutade ärenden.
+- **Skyddad delegering:** `delegate_task`, `delegate_ticket` och `ask_agent` kör kontroller på serversidan: högst kedjedjup **3**, inga cykler, delegatens autonomi ≤ delegerarens autonomi och en delad budgetram. När ett underärende avslutas väcks den delegerande agenten.
 
-Ett ärende kan vara helt lokalt eller kopplas till ett externt ärendehanteringssystem som Linear, och det bär båda på en och samma rad.
+## Pipelines (upprepbara arbetsflöden)
 
-**Speglingen** (titel, beskrivning, prioritet, etiketter, status samt ärendesystemets egen nyckel och URL) tillhör ärendesystemet när ärendet är fjärrlagrat, och en uppdatering skriver om den. **Överlägget** (tilldelning, delegering, ytlänk, förälder, projekt och kopplade PR:er) är enbart Control Center: ärendesystemet vet ingenting om det, och en uppdatering rör det aldrig. Den uppdelningen är det som gör det säkert att synka över huvud taget.
+En **pipeline** är en sparad graf av steg. En **körning** är en exekvering med delat tillstånd, kostnader och möjlighet att återupptas efter serveromstarter.
 
-Control Centers ärende är det primära när något tas bort: att ta bort ett ärende är **endast lokalt**, så ett leverantörsstött ärende du tar bort kan dyka upp igen vid nästa synkning.
+- **Stegtyp mot innehåll:** *typen* styr schemaläggningen (efter att alla lyckats, efter att alla avslutats eller på en routergren); *innehållet* är arbetet (agentprompt, bash-skript, PR-kommentar, godkännandegrind, mål).
+- **Rum och tillstånd:** ett steg **Öppna samtal** skapar en delad checkout för efterföljande agentsteg (varje steg får sitt eget namngivna samtal). Steg skickar data via en delad tillståndspåse med `{{key}}`-platshållare och reducerare i stället för att anropa varandra direkt.
+- **Utlösare:** manuell, schema, webhook eller 24 domänhändelser. Utlösare som inte är manuella körs utan en person (så att aktivering vanligtvis kräver en arbetsytesadministratör). Åtta av de 14 inbyggda pipelines levereras avstängda. **Pipelinens omkopplare, inte utlösaren, slår på dem.**
+- **Inbyggda:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` och `skill_analysis` är alltid på; `workspace_backup` är på som standard; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` och `pr_digest` levereras avstängda.
+- **Säkerhetsnät vid fel:** steg som varit pausade i över 24 timmar (utom godkännanden i orkestrering och mål) och icke-idempotenta steg som avbrutits av en omstart misslyckas i stället för att köras om blint. Omförsök använder linjär eller exponentiell backoff innan `continueOnFail` tillämpas.
 
-## Livscykelgrafen binder agenter, inte dig
+## Orkestrering (planera en gång, kör deterministiskt)
 
-Statusarna löper `backlog → open → inProgress → inReview → done`, med `blocked`
-som en sidoloop och `failed` / `cancelled` som de övriga terminala tillstånden.
+När du ger en orkestrerare (vanligtvis `ceo`) ett stort mål returnerar den ett strukturerat förslag: omformulerat **mål**, **roller** (befintliga eller nyrekryteringar), **delunderärende-DAG**, valfri **research/diskussion**, **syntes** och en **budget**, förankrat i ett överordnat ärende och en delad yta.
 
-Övergångsgrafen tillämpas bara på agenter och automatisering, så att en förvirrad agent inte kan föra ett ärende bakåt från ett sluttillstånd. En person kan flytta ett ärende till vilken status som helst i väljaren, inklusive att återöppna ett avslutat. Grafen är ett skyddsräcke för automatisering, inte en regel för hur arbetet får gå till. Se [Ärendets livscykel](/sv-SE/handbok/referens/arendelivscykel/).
+- **Agenter planerar, människor godkänner:** det finns inget agentverktyg för att godkänna en plan. När den godkänts i Plan Studio gör en deterministisk funktion om den till en riktig pipeline (noll LLM-anrop), anställer nya roller i ett **team**, placerar det överordnade ärendet under ett **projekt** och startar körningen i ditt namn.
+- **Budgettak:** innan varje nytt steg kontrollerar servern utgifterna mot budgeten. Vid taket hålls körningen (pågående steg slutförs) tills begäraren klickar på **Höj gräns**.
 
-## Skyddad delegering
+## Relaterade guider
 
-Delegering är där en agent skapar arbete åt en annan agent, och det är där privilegier kan läcka, så skyddsreglerna körs på servern i stället för i promptinstruktioner. Varje överlämning (`delegate_task`, `delegate_ticket`, `ask_agent`) passerar samma kontroller innan något skapas:
+- [Ärenden och projekt](/sv-SE/handbok/how-to-guider/hantera-arenden/)
+- [Pipelines och utlösare](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
+- [Planläge och Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/)
 
-- **Djup**: en kedja djupare än 3 agenter nekas
-- **Cykel**: en överlämning tillbaka till en agent som redan finns i kedjan, eller till en som väntar på delegeraren, nekas
-- **Autonomitak**: delegatens autonomi i ytan får inte överstiga delegerarens
-- **Budgetram**: delegering förbrukar delegerarens återstående hårda budget och kan inte skapa mer
+## Relaterade koncept
 
-Ett nekande når den delegerande agenten med sitt skäl. När ett delegerat ärende slutförs, misslyckas eller avbryts, väcks agenten som delegerade det i samtalet som den delegerade från.
-
-## Hierarki, länkar och projekt
-
-Ett ärende kan ha en förälder och deluppgifter, och kan blockera, relatera till eller duplicera ett annat ärende. Om man tar bort en förälder blir dess deluppgifter ärenden på översta nivån.
-
-Ett **projekt** är en gruppering av ärenden inom en arbetsyta mot ett gemensamt
-mål. Projekt finns bara i Control Center och synkas aldrig till en extern
-leverantör.
-
-## Se även
-
-- [Pipelines och automatisering](/sv-SE/handbok/koncept/pipelines/): ärendehändelser kan utlösa en pipeline
-- [Orkestrering](/sv-SE/handbok/koncept/orkestrering/): varifrån en DAG av underärenden kommer
-- [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/): vem ett ärende tilldelas
-- [Domänhändelser](/sv-SE/handbok/referens/domanhandelser/#ärenden): ärendelivscykelns händelser
-- [Ärendelivscykel](/sv-SE/handbok/referens/arendelivscykel/): statusar, fält, övergångar, relationer
-- [Skapa och hantera ärenden](/sv-SE/handbok/how-to-guider/hantera-arenden/)
-- [Delegera arbete till agenter](/sv-SE/handbok/how-to-guider/delegera-arenden/)
-- [Organisera arbete med projekt](/sv-SE/handbok/how-to-guider/projekt/)
+- [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/)
+- [Referens för pipelinesteg och domänhändelser](/sv-SE/handbok/referens/pipeline-steg/)

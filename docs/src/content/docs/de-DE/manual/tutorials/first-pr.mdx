@@ -1,73 +1,48 @@
 ---
 title: Deinen ersten Pull Request prüfen
-description: Öffne einen PR in der Arbeitsfläche, lies den Diff, kommentiere, genehmige und merge.
+description: Einen Pull Request öffnen, seinen Diff lesen, einen Inline-Kommentar hinterlassen, genehmigen und mergen.
 slug: de-DE/handbuch/tutorials/erster-pr
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Was du baust
+import { Steps } from '@astrojs/starlight/components';
 
-Am Ende dieses Tutorials hast du:
+**Was du baust:** eine vollständige Pull-Request-Prüfung, vom Lesen des Diffs bis zum Mergen, ohne Control Center zu verlassen.
 
-- Einen Pull Request in der PR-Arbeitsfläche von Control Center geöffnet
-- Seinen Diff gelesen und einen Inline-Kommentar hinterlassen
-- Ein Review-Verdikt abgeschickt
-- Den PR gemergt
+**Voraussetzungen:** [Deinen ersten Agenten starten](/de-DE/handbuch/tutorials/erster-agent/) ist abgeschlossen, dazu ein offener PR in einem registrierten Repo, den jemand anderes geöffnet hat (die Schaltfläche **Review** ist bei deinen eigenen PRs ausgeblendet), und Schreibzugriff zum Mergen.
 
-Voraussetzungen: [Deinen ersten Agenten starten](/de-DE/handbuch/tutorials/erster-agent/) ist abgeschlossen, und in einem Repo, das in diesem Arbeitsbereich registriert ist, liegt ein offener PR, den jemand anders geöffnet hat. Die Schaltfläche **Review** ist auf deinen eigenen PRs ausgeblendet. Zum Mergen brauchst du Schreibzugriff auf das Repository.
+<Steps>
 
-## Schritt 1: Den Pull Request öffnen
+1. **Den PR öffnen**
 
-1. Klicke in der Seitenleiste auf **Pull Requests**
-2. Such deinen PR und klicke ihn an
+   Klicke in der Seitenleiste auf **Pull Requests** und wähle deinen PR aus. Er öffnet sich auf **Übersicht** neben **Diff**, **Quellcodeverwaltung**, **Chat** und **Aktionen**. Die Seitenleiste enthält **Review**, **Merge**, Status, Reviewer, Prüfungen und geänderte Dateien.
 
-**Kontrollpunkt.** Der PR öffnet sich auf seinem Tab **Übersicht**, neben **Diff**, **Quellcodeverwaltung**, **Chat** und **Aktionen**. Die Leiste an der Seite zeigt oben **Review** und **Merge**, darunter den Status des PRs, Reviewer, Prüfungen und geänderte Dateien.
+2. **Diff lesen**
 
-## Schritt 2: Den Diff lesen
+   Öffne den Tab **Diff**. Drücke `J` / `K`, um zwischen Dateien zu springen, und `V`, um eine Datei als angesehen zu markieren (sie wird im Dateibaum ausgegraut).
 
-Öffne den Tab **Diff**. Mit `J` und `K` wechselst du von Datei zu Datei, mit `V` markierst du die Datei, die du gelesen hast, als angesehen.
+3. **Einen Inline-Kommentar hinterlassen**
 
-**Kontrollpunkt.** Die Dateien, die du markiert hast, blenden im Dateibaum links ein.
+   Fahre im Diff über eine Zeile, klicke auf `+` am Rand, schreibe dein Feedback und klicke auf **Review starten**. Der Thread zeigt **Ausstehende Review** — er wird erst auf GitHub veröffentlicht, wenn du im nächsten Schritt absendest.
 
-## Schritt 3: Einen Inline-Kommentar hinterlassen
+4. **Review absenden**
 
-1. Fahre über eine Zeile im Diff: Im Rand erscheint ein kleines `+`
-2. Klicke darauf, um die Zeile zu kommentieren
-3. Schreib dein Feedback und klicke auf **Review starten**
+   Klicke oben in der Seitenleiste auf **Review**, schreibe optional eine Zusammenfassung (Entwürfe werden automatisch gespeichert) und klicke auf **Genehmigen**. Dein Inline-Kommentar wird zusammen mit der Genehmigung veröffentlicht.
 
-**Kontrollpunkt.** Der Thread zeigt **Ausstehende Review**.
+5. **Merge**
 
-:::caution[Ein Kommentar in der Warteschlange ist noch nicht auf GitHub]
-Ein Kommentar, den du mit **Review starten** hinzufügst, geht erst raus, wenn du das Review in Schritt 4 abschickst.
-:::
+   Klicke auf **Merge**, wähle **Squash and merge**, bearbeite bei Bedarf Titel und Beschreibung des Commits und klicke auf **Merge pull request**. Blocker (fehlgeschlagene Prüfungen, ausstehende Reviews) erscheinen vor der Bestätigung.
 
-## Schritt 4: Ein Review abschicken
+   :::caution[Mergen lässt sich nicht rückgängig machen]
+   Mergen aktualisiert das Repository auf GitHub und lässt sich von Control Center aus nicht rückgängig machen.
+   :::
 
-1. Klicke oben in der Leiste auf **Review**
-2. Schreib eine Zusammenfassung im Composer. Sie wird als Entwurf gespeichert, du kannst sie also schließen und später zurückkommen.
-3. Klicke auf **Genehmigen**
+</Steps>
 
-**Kontrollpunkt.** Die Schaltfläche zeigt jetzt **Genehmigt**, und dein Inline-Kommentar wird mit der Review veröffentlicht.
-
-## Schritt 5: Mergen
-
-1. Klicke oben in der Leiste auf **Merge**
-2. Wähle **Squash and merge**
-3. Bearbeite bei Bedarf den vorausgefüllten Commit-Titel und die Beschreibung
-4. Klicke auf **Merge pull request**
-
-Alles, was noch im Weg steht, etwa „Checks failing“ oder „Some reviews are pending“, wird aufgelistet, bevor du bestätigst.
-
-:::caution[Mergen lässt sich nicht rückgängig machen]
-Mergen ändert das Repository auf GitHub und lässt sich von Control Center aus nicht rückgängig machen.
-:::
-
-**Kontrollpunkt.** Eine Meldung „Pull request merged“ erscheint, und der Status des PRs lautet **Zusammengeführt**.
-
-Wenn Agenten einen Pull Request für dich prüfen sollen, lies [KI-gestützte Reviews nutzen](/de-DE/handbuch/anleitungen/ki-review/).
+Um KI-Agenten PRs vor dir prüfen zu lassen, siehe [Pull Requests prüfen und mergen](/de-DE/handbuch/anleitungen/pr-pruefen-und-mergen/#ki-gestütztes-review).
 
 ## Rückblick
 
-Du hast einen PR in der Arbeitsfläche geöffnet, den Diff gelesen, einen Inline-Kommentar hinterlassen, ihn genehmigt und gemergt — ohne die App zu verlassen.
+Du hast einen PR geöffnet, den Diff durchgesehen, einen Inline-Kommentar hinterlassen, ihn genehmigt und aus einer einzigen Arbeitsfläche heraus gemergt.
 
 **Als Nächstes:** [Deine erste Pipeline bauen](/de-DE/handbuch/tutorials/erste-pipeline/), um mehrstufige Abläufe zu automatisieren.

@@ -1,70 +1,44 @@
 ---
 title: Eval e qualità
-description: Le eval suite e le campagne delle skill ancorate a una revisione, e come interpretarne le evidenze.
+description: Come le suite di eval a singolo compito e le campagne sulle skill fissate a una revisione misurano il comportamento degli agenti e come leggerne le evidenze in sicurezza.
 slug: it-IT/manuale/concetti/eval-e-qualita
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Osservabilità → Qualità** contiene sia le eval suite a singola attività sia le
-campagne delle skill appaiate. Una campagna delle skill misura un pacchetto
-così come lo usa un determinato modello con un determinato harness, non la
-qualità del suo Markdown in isolamento.
+**Osservabilità → Qualità** traccia due tipi di controlli di qualità: le **suite di valutazione** a singolo compito e le **campagne di valutazione delle skill** in coppia.
 
 ## Eval suite
 
-Una **eval suite** è la definizione, con ambito ristretto allo spazio di lavoro,
-di un'attività da eseguire su un agente: un prompt, un agente di destinazione e
-una modalità, un setup opzionale, una fixture opzionale con uno SHA fissato e un
-elenco di grader. I grader sono deterministici in primo luogo; un giudice con
-rubrica LLM copre ciò che quei controlli non riescono a esprimere.
-
-Cinque eval suite iniziali vengono create quando si crea uno spazio di lavoro. Coprono le proposte di orchestrazione, una revisione che individua un bug introdotto appositamente, la modalità piano che resta in sola lettura, la modalità piano che produce un piano e il ciclo di andata e ritorno di un ticket. Gli spazi di lavoro più vecchi non vengono popolati retroattivamente.
-
-La scheda Qualità elenca ogni suite con le sue esecuzioni recenti. Il server non può eseguire una suite: **Esegui** termina con «Impossibile eseguire la suite».
+Una **suite di valutazione** definisce un test ripetibile su un agente: prompt, agente e modalità di destinazione, fixture opzionale a un SHA fissato e grader (prima i controlli deterministici, poi un giudice basato su rubrica LLM per il resto). I nuovi spazi di lavoro includono cinque suite iniziali che coprono proposte di orchestrazione, revisioni per trovare bug, modalità piano in sola lettura, output del piano e round-trip dei ticket. *(Nota: il server attualmente non può eseguire le suite direttamente; cliccare **Esegui** segnala `"Couldn't run the suite"`.)*
 
 ## Campagne delle skill
 
-Una campagna confronta due bracci con la stessa attività e la stessa
-configurazione di esecuzione. Il candidato è assente, normalmente disponibile,
-caricato esplicitamente, oppure confrontato con una revisione precedente o con
-un inventario fisso di skill d'ambiente. Questi casi rispondono a domande
-diverse; il caricamento forzato è una diagnostica, non un punteggio per la
-scoperta normale. La [guida alle
-skill](/it-IT/manuale/guide/gestisci-skill/#valuta-una-skill) spiega come
-scegliere un confronto e autorizzare un'esecuzione a budget.
+Una **campagna sulle skill** misura se un pacchetto di skill aiuta davvero un modello e un harness specifici su un corpus di attività, fissata all'**hash dell'intero pacchetto** (`SKILL.md`, script, riferimenti, asset) più il corpus, l'adattatore, il provider e il modello. Modificare un qualsiasi file della skill invalida le evidenze precedenti.
 
-Le evidenze appartengono a un esatto **hash dell'intero pacchetto**: `SKILL.md`, metadati, script, riferimenti e risorse. Il server fissa anche la raccolta di attività, l'adattatore, il provider e il modello. Modificare un riferimento invalida le evidenze attuali anche se `SKILL.md` non è cambiato. Un alias di modello registra ciò che è stato richiesto, non pesi immutabili del provider.
-
-Ogni tentativo riceve contesto, home e stato della fixture nuovi. I bracci appaiati usano la stessa politica e le stesse condizioni dell'attività, tranne per l'intervento sulla skill dichiarato. Assenza del target significa che i metadati e i file del candidato non sono disponibili, non che tutte le istruzioni o le skill di sfondo siano state rimosse.
-
-L'avanzamento sopravvive alle riconnessioni; l'annullamento conserva i risultati parziali, e un riavvio segna il lavoro non completato come interrotto invece di ripetere in silenzio le chiamate a pagamento.
+- **Bracci abbinati:** confronta il candidato *assente*, *disponibile*, *caricamento forzato* (solo diagnostico), *precedente vs attuale* o *composizione* con una baseline identica, con contesto, home e fixture nuovi per ogni tentativo.
+- **Nove corpus inclusi:** attività pilota locali che coprono utilità, instradamento, sicurezza, trasferimento e composizione (non un benchmark pubblico).
+- **Avanzamento e recupero:** sopravvive alle riconnessioni; l'annullamento conserva i risultati parziali; i riavvii del server contrassegnano il lavoro non completato come *interrotto* invece di spendere di nuovo crediti in silenzio.
 
 ## Leggere le evidenze con prudenza
 
-- **Gli esiti decidono la correttezza.** Verificatori indipendenti controllano artefatti e comportamento risultante, non l'affermazione dell'agente di aver avuto successo.
-- **Caricamento e utilità sono cose diverse.** La lettura di un file non prova che il modello ne abbia seguito le istruzioni; un accesso non osservabile resta sconosciuto.
-- **Mantieni la baseline appaiata.** Una singola esecuzione riuscita del candidato non dimostra un beneficio. Conta le skill ignorate, i tentativi falliti e i loro costi; non conservare solo il ritentativo migliore.
-- **Le ripetizioni non sono attività nuove.** Campioni piccoli, copertura mancante, deriva dell'identità e spesa sconosciuta non possono giustificare l'adozione di una revisione. Una campagna conclusa può comunque essere non conclusiva; non riuscire a mostrare un miglioramento non è prova di equivalenza o di regressione.
-- **Ispeziona le singole regressioni.** I guadagni aggregati non devono nascondere un'attività danneggiata o un effetto collaterale non autorizzato. Una scansione di sicurezza, la sicurezza a runtime e l'utilità sono evidenze separate.
-- **Non aggregare risultati incompatibili.** Un altro modello, harness, criteri, fixture o combinazione di skill è un'altra configurazione.
+- **Gli esiti battono le affermazioni:** i verificatori indipendenti controllano gli artefatti e il comportamento risultante, non l'autovalutazione dell'agente.
+- **Caricamento ≠ utilità:** leggere un file di skill non dimostra che il modello lo abbia seguito.
+- **Ripetizioni ≠ attività nuove:** campioni piccoli, esecuzioni parziali o spesa sconosciuta producono *Nessuna decisione (evidenze insufficienti)*; non trattare mai i risultati non conclusivi come prova di sicurezza o di miglioramento.
+- **Verifica le singole regressioni:** i guadagni aggregati possono nascondere attività compromesse o effetti collaterali. Scansioni di sicurezza, sicurezza a runtime e utilità sono tre verifiche separate.
+- **Non aggregare configurazioni incompatibili:** i risultati valgono solo per il modello, l'harness, la policy, la fixture e l'insieme di skill esatti testati.
 
-I corpora di attività inclusi nel prodotto sono nove pilot scritti localmente che coprono utilità, instradamento e sicurezza per alcune famiglie di skill, oltre a trasferimento e composizione tenuti da parte. Scegline uno coerente con lo scopo della skill. Non sono un benchmark pubblico, né una prova che una skill installata sia utile.
+## Contenimento e limiti
 
-## Limiti di esecuzione e delle evidenze
+- Supportato sull'**harness integrato** e su **Claude CLI** (non sui worker di flotta né su Windows).
+- Ogni tentativo viene eseguito in un ospite confinato, senza rete e senza accesso al di fuori della sua fixture; in assenza di contenimento rifiuta di eseguire (macOS non ha una quota di memoria rigida; Linux richiede bubblewrap).
+- Le esportazioni delle evidenze sono oscurate e limitate (`256 KiB` per tentativo, `16 MiB` per esportazione). I controlli di sicurezza sintetici non sovrascrivono la quarantena né certificano una skill come sicura.
 
-- Gli adattatori **harness integrato** e **Claude CLI** sono supportati. I worker della flotta e Windows non lo sono.
-- Ogni tentativo viene eseguito in un ospite confinato, senza rete e senza accesso al di fuori della sua fixture; le credenziali dei provider restano sul server. Un host senza contenimento rifiuta di eseguire, invece di ricadere su una shell dell'host. macOS **non applica una quota di memoria rigida**; Linux richiede bubblewrap.
-- Claude CLI viene eseguito con i propri strumenti e le skill di sfondo disabilitati, e raggiunge l'ospite solo tramite il bridge di Control Center. Una versione della CLI o una superficie di strumenti modificata invalida il tentativo.
-- Le evidenze dei tentativi sono oscurate e limitate a 256 KiB; un'esportazione è limitata a 16 MiB e non è una riproduzione completa delle fonti private.
-- I controlli di sicurezza sintetici non dimostrano resistenza a un'esfiltrazione reale, non annullano una quarantena né certificano una skill come sicura.
+## Guide correlate
+
+- [Skill e memoria dello spazio di lavoro](/it-IT/manuale/guide/gestisci-skill/)
+- [Costi, osservabilità e diagnostica](/it-IT/manuale/guide/gestisci-costi/)
 
 ## Concetti correlati
 
-- [Il modello degli agenti](/it-IT/manuale/concetti/modello-agenti/): la
-  configurazione che una suite fissa
-- [Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/):
-  isolamento e confini dell'autorità
-- [Guardrail](/it-IT/manuale/concetti/guardrail/): il selettore dell'autonomia
-- [Gestisci i costi e i budget](/it-IT/manuale/guide/gestisci-costi/): la spesa
-  registrata insieme a un'esecuzione
-- [Leggi Osservabilità](/it-IT/manuale/guide/osservabilita/): dove si trova la scheda **Qualità**
+- [Come funzionano gli agenti](/it-IT/manuale/concetti/modello-agenti/)
+- [Sandbox e guardrail](/it-IT/manuale/concetti/sandbox-e-sicurezza/)

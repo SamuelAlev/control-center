@@ -1,52 +1,44 @@
 ---
-title: Bir cihaz eşleştirme
-description: Telefonunuzu (ya da ikinci bir tarayıcıyı veya masaüstünü) Control Center sunucunuzla eşleştirin; böylece filoyu uzaktan izleyebilirsiniz.
+title: Telefon uygulaması ve cihaz eşleştirme
+description: Telefonunuzu veya başka bir istemciyi QR kodla eşleştirin, uyarıları etkinleştirin ve yoldayken eylemleri onaylayın, sohbet edin ve PR'ları inceleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Telefonu, ikinci bir tarayıcıyı ya da başka bir masaüstü uygulamasını sunucunuzla eşleştirin. Bağlantının nasıl çalıştığı ve güvenlik modeli için [Uzaktan kontrol ve mobil](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/) sayfasına bakın.
+Telefonunuzu, ikinci bir tarayıcıyı veya başka bir masaüstü uygulamasını **Ayarlar → Siz → Cihazlarınız** bölümünden eşleştirin (masaüstü veya web uygulaması gerekir; eşleştirilmiş bir telefon cihaz eşleştiremez veya iptal edemez).
 
-## Önkoşullar
+Telefonunuza bir şey kurmanız gerekmez: QR kod **Remote** web uygulamasını açar ([remote.usectrl.dev](https://remote.usectrl.dev/) veya kendi barındırdığınız `cc-remote`).
 
-- Sunucunuza bağlı bir masaüstü ya da web istemcisi ve kurulmuş bir çalışma alanı. Eşlenmiş bir telefon cihaz eşleyemez ya da iptal edemez.
-- Eşleştirdiğiniz cihazdan erişilebilen bir sunucu. Aynı ağda bu kendiliğinden çalışır; daha uzaktan ise trafiği aracı taşır. Panel bir QR kodu ya da kimlik bilgisi yerine **Erişilemiyor** yanıtı veriyorsa önce bir yol yayımlayın: **Ayarlar → Sunucu → Bağlantı ve durum** altında **Bu sunucuyu paylaş**, ya da sunucunun `--public-url` bayrağı (bkz. [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)).
-- Telefon için kurulacak bir şey yok. QR kodu **Remote** web uygulamasını açar ([remote.usectrl.dev](https://remote.usectrl.dev/) varsayılan olarak, ya da `cc-remote` imajından kendi kopyanız).
+## Bir cihaz eşleştirme
 
-## 1. Adım: Eşleme panelini açma
+1. **Ayarlar → Siz → Cihazlarınız** bölümünü açın ve **Yeni istemci eşleştir**'e tıklayın.
+2. Bir etiket girin (ör. `My phone`), **Telefon**, **Web tarayıcısı** veya **Masaüstü uygulaması** seçeneğini belirleyin ve **Eşle**'ye tıklayın.
+   - **Telefon:** QR kodu tarayın (veya bağlantıyı kopyalayın). Parmak izini kontrol ettikten sonra **Bu sunucuya bağlanılsın mı?** onayını verin.
+   - **Web tarayıcısı / masaüstü:** bağlantıyı açın veya **Eşleme bağlantısı yapıştır** alanına yapıştırın (ya da cihaz kimliğini ve eşleme anahtarını girin).
+3. Panel **Erişilemiyor** diyorsa **Ayarlar → Sunucu → Bağlantı ve durum** altında **Bu sunucuyu paylaş** seçeneğini etkinleştirin veya `cc_server` üzerinde `--public-url` değerini ayarlayın.
 
-**Ayarlar → Siz → Cihazlarınız** yolunu açın. Bu sunucuda hesabınıza eşlenmiş istemcileri listeler.
-
-## 2. Adım: Yeni bir istemci eşleme
-
-Sayfa başlığındaki **Yeni istemci eşle** düğmesine tıklayın, ona bir ad verin
-(ör. “Telefonum”), türünü seçin — **Web tarayıcısı**, **Masaüstü uygulaması** ya
-da **Telefon** — ve **Eşle** düğmesine tıklayın.
-
-- **Telefon** için bir QR kodu görünür. Telefonun kamerasıyla tarayın ya da bağlantıyı kopyalayıp herhangi bir tarayıcıda açın. Bu kod, Remote uygulamasını sunucunuza yönlendirir ve kimlik bilgisini taşır.
-- **Tarayıcı** ya da **masaüstü** için bunun yerine gösterilen bağlantıyı (ya da cihaz kimliğini ve eşleme anahtarını) yeni istemciye kopyalayın. Bağlantıyı bir tarayıcıda açın ya da masaüstü uygulamasında **Eşleme bağlantısı yapıştır** ile yapıştırın.
-
-Telefon, herhangi bir şey saklamadan önce **Bu sunucuya bağlanılsın mı?** diye sorar. Onaylamadan önce sunucunun parmak izini güvenilir bir kaynakla karşılaştırın.
-
-:::caution[Taranan bir QR kodu erişimi anında verir]
-Onaylama adımı yoktur: oluşturulan bir cihaz, oluşturulduğu andan itibaren etkindir. QR kodunu ve eşleme anahtarını bir parola gibi değerlendirin ve vermek istemediğiniz her şeyi iptal edin.
+:::caution[Eşleme bağlantılarını parola gibi değerlendirin]
+Taranmış bir QR kod, ek onay olmadan hemen erişim verir. Kimlik bilgileri **30 gün** sonra sona erer. **Ayarlar → Siz → Cihazlarınız** altında **Yeniden adlandır** veya **İptal et** (canlı oturumları birkaç saniye içinde düşürür) seçeneğini kullanın.
 :::
 
-Telefonu bundan sonra kullanmak için bkz. [Telefonunuzda Control Center’ı kullanın](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/).
+## Telefon uygulamasını (Remote) kullanma
 
-## Eşlenmiş cihazları yönetme
+Tarayıcı menüsünden sayfayı telefonunuzun **ana ekranına** ekleyin (bildirimler için iOS/iPadOS'ta gereklidir). Telefon çalışma alanlarını masaüstünüzden bağımsız değiştirir ve terminal, düzenleyici veya rig içermez.
 
-**Ayarlar → Siz → Cihazlarınız** bölümünden bir cihazı **Yeniden adlandır** ya da artık güvenmediğiniz, örneğin kayıp bir telefonu **İptal et** seçeneğiyle yönetebilirsiniz. İptal, canlı oturumunu birkaç saniye içinde düşürür ve geri alınamaz; geri getirmek için cihazı yeniden eşleyin.
+Alt sekmeler: **Gelen kutusu**, **Biletler**, **Sohbet**, **PR'ler**, **Takvim** ve **Haberler**.
 
-Kimlik bilgileri, burada ya da `cc_server pair` ile üretilmiş olsun, verildikleri tarihten 30 gün sonra sona erer. Yenisini almak için yeniden eşleyin.
+- **Bildirimleri açın:** ayarlar simgesine dokunun → **Arka plan bildirimleri → Bildirimleri etkinleştir**, ardından kategorileri seçin (**Ajanlar**, **Mesajlar**, **Biletler**, **Pull requests**, **Takvim**, **Makineler**). Geçici olarak sessize almak için **Bu cihazda uyarıları duraklat**'ı kullanın. Uyarılar mesaj metnini içermez ve HTTPS gerektirir.
+- **Gelen kutusu:** **Onay gerekli** kartlarını yanıtlayın (**Onayla**, **Reddet** veya **8 saatliğine onayla**), **Sizin için soru** kartlarına yanıt verin, engellenen kimlik bilgilerini düzeltin ve PR'lara geçin.
+- **Sohbet:** konuşmaları okuyup başlatın, ek gönderin, iletileri kuyruğa alın, yeniden sıralayın, düzenleyin veya yönlendirin (**Şimdi yönlendir**) ve çalıştırmaları yönetin (**Çalışmayı durdur**, **Bir sonraki turda duraklat**, **Sürdür**, **İlerleme ve bağlam**).
+- **Biletler ve PR'lar:** biletleri oluşturun, güncelleyin ve atayın; PR diff'lerini okuyun, satır içi yorum bırakın, dizilere yanıt verin, onaylayın veya değişiklik isteyin ve birleştirin.
+- **Ayarlar menüsü:** ayrıca **Planlar** (bütün planları veya seçili adımları onaylayın), **Denetlenen hedefler** (**Yinele** zamanlamalarını başlatın), **Zamanlamalar**, **İzinler ve denetim kaydı**, **Bağlantılar ve kimlik bilgileri** ve **Bu cihazın bağlantısını kes** seçeneklerini açar.
 
 ## İlgili kılavuzlar
 
-- [Control Center'ı telefonunuzda kullanın](/tr-TR/kilavuz/nasil-yapilir/telefonda-kullanim/)
-- [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/): sunucuyu her şeyden önce erişilebilir hale getirin
-- [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/): tam bir istemciyi ona yönlendirin
+- [Bir sunucuyu ve filo çalışanlarını kendiniz barındırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
+- [Gelen kutusu, bildirimler ve haber akışı](/tr-TR/kilavuz/nasil-yapilir/gelen-kutusu-triyaji/)
 
 ## İlgili kavramlar
 
-- [Uzaktan kontrol ve mobil](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/)
-- [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/)
+- [Mobil, sohbet köprüleri ve uzaktan erişim](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/)
+- [Mimari ve dağıtım](/tr-TR/kilavuz/kavramlar/mimari/)

@@ -77,6 +77,23 @@ class ComposerTextController extends TextEditingController {
     _coloredKey = null;
   }
 
+  /// The half-open range of text that is still being dictated: painted muted,
+  /// because the recognizer may yet rewrite it. Null when nothing is pending.
+  ///
+  /// A range reaching past the text (the person deleted into it) is painted
+  /// as far as the text goes.
+  ({int start, int end})? get pendingRange => _pendingRange;
+  ({int start, int end})? _pendingRange;
+  set pendingRange(({int start, int end})? value) {
+    final next = value == null || value.end <= value.start ? null : value;
+    if (next == _pendingRange) {
+      return;
+    }
+    _pendingRange = next;
+    // The characters are the same; only their color changes.
+    _repaint();
+  }
+
   /// The grammar of `parseSlashCommand` (`cc_harness`), held to a whole word.
   static final RegExp _command = RegExp(r'^\s*(/[A-Za-z0-9_:.-]+)(?=\s|$)');
 
@@ -221,6 +238,19 @@ class ComposerTextController extends TextEditingController {
       }
     }
 
+    // Folded in per build like the composing range: the scan is cached on the
+    // text alone, and settled dictation can leave the text exactly as it was.
+    final pending = _pendingRange;
+    if (pending != null && pending.start < source.length) {
+      if (identical(flags, _scannedFlags)) {
+        flags = Uint16List.fromList(flags);
+      }
+      final end = pending.end < source.length ? pending.end : source.length;
+      for (var i = pending.start < 0 ? 0 : pending.start; i < end; i++) {
+        flags[i] |= _pendingFlag;
+      }
+    }
+
     if (refs.isEmpty && docRefs.isEmpty && !flags.any((f) => f != 0)) {
       return TextSpan(style: style, text: source);
     }
@@ -308,6 +338,7 @@ class ComposerTextController extends TextEditingController {
 
   static bool _isBlank(int unit) => unit == 0x20 || unit == 0x09;
 
+  static const int _pendingFlag = 1 << 12;
   static const int _commandFlag = 1 << 13;
   static const int _pillKey = 1 << 14;
   static const int _composingFlag = 1 << 15;
@@ -371,6 +402,11 @@ class ComposerTextController extends TextEditingController {
     // token the moment its first letter is typed.
     if (key & _commandFlag != 0) {
       style = style.copyWith(color: ds.accent);
+    }
+    // Last of the colors: text still being dictated reads as provisional
+    // whatever it would otherwise be.
+    if (key & _pendingFlag != 0) {
+      style = style.copyWith(color: ds.textPlaceholder);
     }
     if (decorations.isNotEmpty) {
       style = style.copyWith(decoration: TextDecoration.combine(decorations));

@@ -1,452 +1,143 @@
 ---
-title: MCP-tools
-description: Volledige catalogus van de MCP-tools die cc_server registreert, per familie.
+title: MCP- en ingebouwde agenttools
+description: Volledige catalogus van MCP-tools die door `cc_server` zijn geregistreerd, plus ingebouwde harness-tools, modustoegestane lijsten en beperkingen van de codemodus.
 slug: nl-NL/handleiding/referentie/mcp-tools
-sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
+sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 ---
 
-`cc_server` host één MCP-toolregister (JSON-RPC 2.0), aangeboden op de hoofdpoort van de server (standaard `9030`) via `POST /mcp` en `GET /sse`, met protocolversie `2024-11-05`. Elke client komt op hetzelfde register uit: externe MCP-clients, de ingebouwde agentruntime en Claude Code-runs. Externe MCP-servers worden in eigen lagen in hetzelfde register opgenomen: één per werkruimte voor de MCP-servers die de beheerders ervan instellen, en één voor de eigen MCP-servers van elk lid daarin. Dit eindpunt somt ze alleen op, roept ze alleen aan en doorzoekt ze alleen voor een agentrun: de MCP-servers van de eigen werkruimte, plus de eigen servers van het lid dat de run startte. Het MCP-token en gekoppelde apparaten zien ze nooit (zie [MCP-servers die agenten gebruiken](/nl-NL/handleiding/gidsen/mcp-server/#mcp-servers-die-agents-gebruiken)).
-
-Een volledige server registreert 184 tools. De vijf [codegraph-tools](#codegraaftools) hebben een codegraph-index nodig en `repl` heeft de codemodus-runner nodig; `cc_server` start met beide.
-
-:::note[Externe clients zien altijd de volledige catalogus]
-`tools/list` wordt nooit ingekort, met twee uitzonderingen. Eigen MCP-servers van leden worden alleen vermeld aan een run die hun eigenaar startte. Een agentrun op een server die [codemodus](/nl-NL/handleiding/concepten/codemodus/)-scripts kan draaien, krijgt in de lijst `repl`, de [directe tools](#direct-alleen-via-script-of-bij-eerste-gebruik-geladen) en de tools die een script niet mag aanroepen; de rest roept hij vanuit een script aan, en een directe aanroep daarvan wordt beantwoord met hoe je die vanuit `repl` aanroept. MCP-clients weigeren elke naam die ontbreekt in hun gecachte lijst, dus een tool die daar verborgen blijft, zou onbereikbaar zijn.
-
-De **ingebouwde harness** stuurt per verzoek alleen een kleine directe set definities mee en bereikt de rest vanuit scripts of laadt ze bij het eerste gebruik. Dat verandert niets aan dit register. Zie [Toolcontext en promptcaching](/nl-NL/handleiding/concepten/toolcontext/).
-:::
-
-## Algemene parameters
-
-### `workspace_id`
-
-**Vereist** bij elke tool die gegevens binnen de werkruimte aanraakt. Een ontbrekende of ongeldige `workspace_id` geeft een expliciete fout, en een waarde die niet overeenkomt met de werkruimte van de doeleniteit wordt geweigerd in plaats van stil genegeerd. Laat het weg bij de echt globale tools: `list_workspaces` en de zes nieuwsfeedtools (`list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`), die meelopen op de persoonlijke feedlijst van de servereigenaar. Discovery-tools (`search_tool_bm25`, `list_my_tools`) nemen het optioneel, zodat ze de aanroepbaarheid per gespreksmodus kunnen classificeren. Wanneer de server een agent dispatcht, wordt de werkruimte serverside geforceerd, dus de agent kan geen andere werkruimte bereiken door een vreemd id mee te geven.
-
-## Tooldiscovery
-
-Beide raadplegen de modusbewaking, zodat ze melden wat aanroepbaar is in de _huidige_ gespreksmodus.
-
-| Tool           | Beschrijving                                                                                    |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `search_tool_bm25` | Zoek de toolcatalogus op trefwoord; geeft overeenkomende tools terug, hun argumentschema's en of elke tool nu aanroepbaar is |
-| `list_my_tools`    | Toon de tools die nu aanroepbaar zijn in dit gesprek, gefilterd op de modus                                                  |
-
-Een derde ontdekkingstool, **`search_tools`**, bestaat alleen binnen de ingebouwde harness en maakt geen deel uit van dit MCP-register. Anders dan `search_tool_bm25` **laadt** hij de schema's van wat hij vindt, zodat de agent een treffer in zijn volgende beurt kan aanroepen.
-
-## Codemodus
-
-| Tool           | Beschrijving                                                                                    |
-| ------ | ----------- |
-| `repl` | Voer een JavaScript-script uit dat de andere tools van de run aanroept als `tools.<id>(args)` en alleen teruggeeft wat het nodig heeft. Alleen voor een agentrun op een server die [codemodus](/nl-NL/handleiding/concepten/codemodus/)-scripts kan draaien. Elke geneste aanroep gaat langs dezelfde poort als een `tools/call`. Neemt `code`, `description`, `timeout_ms?`, `max_output_tokens?`    |
-
-### Direct, alleen via script of bij eerste gebruik geladen
-
-Voor een run met `repl` (ingebouwde harness of MCP-eindpunt) wordt een directe tool bij naam aangeroepen, wordt een tool die een script niet mag aanroepen bij het eerste gebruik geladen, tenzij hij direct is, en wordt elke andere tool vanuit een script aangeroepen:
-
-| Groep | Tools |
-| ----- | ----- |
-| Direct: volledige definitie in elk verzoek | `send_message`, `todo_write`, `search_memory` en `ask_user` uit dit register, plus de eigen `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` en `task` van de harness. Elke modus voegt zijn eigen werkwoorden toe: `add_review_node`, `confirm_review_node`, `dismiss_review_node` en `resolve_review_node` in reviewmodus, `submit_plan` en `exit_plan_mode` in plan-modus, `propose_orchestration` in orkestratiemodus |
-| Niet aanroepbaar vanuit een script | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
-| Alleen vanuit een script | Elke andere tool, ook de tools van verbonden MCP-servers |
-
-`create_ticket` is vanuit een script alleen aanroepbaar zonder een `assignee`. Zodra de server de scripts van een run niet kan draaien, worden zijn alleen-via-script-tools in plaats daarvan bij het eerste gebruik geladen ([Wanneer scripts niet kunnen draaien](/nl-NL/handleiding/concepten/codemodus/#wanneer-scripts-niet-kunnen-draaien)).
-
-## Agenttools
-
-| Tool           | Beschrijving                                                                                    |
-| ------------- | ----------------------------------------- |
-| `list_agents` | Toon de geregistreerde agenten in een werkruimte |
-
-## Berichten en delegatie tussen agentpeers
-
-Agents praten met elkaar via ruimtes (duurzaam, zichtbaar in het rooster). `ask_agent` wacht óf op het antwoord (`mode: wait`, standaard 600 seconden, maximaal 1.800) óf keert meteen terug (`mode: background`); in beide gevallen wordt de vrager één keer gewekt met het antwoord wanneer het niet inline terugkwam. `send_to_agent`, `ask_agent`, `consult_agent`, `request_peer_review` en `delegate_task` doorlopen dezelfde poort aan de serverkant: diepte (3), cycludetectie, budgetenvelop, autonomieplafond en een snelheidslimiet per paar agents. De afzender komt altijd uit de aanroepende run. Zie [Agents laten samenwerken](/nl-NL/handleiding/gidsen/agents-laten-samenwerken/).
-
-| Tool           | Beschrijving                                                                                    |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `send_to_agent` | Stuur een eenrichtingsbericht naar een andere agent, geadresseerd via `to_agent_id` of de exacte `to_agent_name`; antwoordt met `delivery_status` `woken`, `queued_behind_run` of `refused` |
-| `ask_agent`     | Stel een andere agent een vraag; wacht op het antwoord of ga door en word gewekt wanneer het binnenkomt |
-| `delegate_task` | Delegeer een taak aan een andere agent als een gevolgd subticket                                |
-| `consult_agent` | Voeg de best passende specialist op basis van skills toe aan de ruimte en dispatch die met een gerichte briefing |
-| `todo_read`     | Lees de opgeslagen takenchecklist van dit gesprek                                               |
-| `agent_activity` | Lees wat een andere agent nu doet en wat hij daarvoor deed (status, huidige tool, laatste berichten), zonder hem te wekken |
-
-## Tools voor wekbeurten en doelen
-
-Een agent gebruikt deze in plaats van te slapen of te pollen. Elk handelt alleen voor de aanroepende agent in zijn eigen gesprek; de agent is nooit een argument. Zie [Schema's en wekbeurten](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/) en [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/).
-
-| Tool           | Beschrijving                                                                                    |
-| ------------- | ----------- |
-| `wake_me` | Laat de agent later wekken: op een tijdstip (`in:20m`, `at:<ISO time>`), met een interval (`every:30m`), met een cron (`cron:0 9 * * 1-5`, met `tz`), in het eigen tempo binnen een zelf-getimede lus (`next`, met `delay` van 1 tot 60 minuten), of wanneer er iets gebeurt (`on:pr_checks`, `on:pr_review`, `on:pr_merged`, `on:environment`, `on:ticket:<id>`, `on:pipeline_run:<id>`). Optioneel `note`, `max_runs`, `expires_in`, `when_busy` (`skip` of `queue`) en `deliver` (`run` of `notify`) |
-| `list_wakes` | Lijst wat de agent in dit gesprek in de wacht heeft: schema’s, bewakingen, wachtende wekbeurten en onbeantwoorde vragen |
-| `cancel_wake` | Annuleer een schema of bewaking die de agent zichzelf heeft gegeven, op id |
-| `goal_status` | Lees het actieve doel van de agent: contract, segment, uitgaven en resterend budget, strikes voor geen voortgang, wachtstand, laatste verificatie en wachtende doelwekbeurten |
-
-`complete_goal` (onder [Plan-, playbook- en artefacttools](#plan--playbook--en-artefacttools)) is de enige manier waarop een agent zegt dat een doel klaar is, en het is een claim, geen afronding.
-
-## Skilltools
-
-Elke installatie en update passeert een fail-closed scanpoort voordat skillinhoud de schijf of een agentprompt bereikt.
-
-| Tool           | Beschrijving                                                                                    |
-| -------------------- | ------------------------------------------------------------------------- |
-| `list_skills`        | Toon de skill-slugs die beschikbaar zijn in een werkruimte                  |
-| `create_skill`       | Maak een nieuwe skill van markdowninhoud                                    |
-| `install_skill`      | Installeer de hele map van een skill vanuit een GitHub-repository op een vastgezette ref |
-| `update_skill`       | Werk een geïnstalleerde GitHub-skill bij naar een nieuwe ref, met herscannen en opnieuw vastzetten |
-| `list_skill_updates` | Toon skills waarvoor een nieuwere versie beschikbaar is                     |
-| `verify_skills`      | Verifieer vastgezette skills tegen hun contenthashes op schijf              |
-| `pin_skill`          | Hash een bestaande skill op schijf in `skills-lock.json`                    |
-
-## Plan-, playbook- en artefacttools
-
-| Tool           | Beschrijving                                                                                    |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `submit_plan`      | Het outputcontract van de planmodus: zet een getypeerd `PlanDocument` uit dat opent in Plan Studio                     |
-| `create_playbook`  | Sla een plan op als een benoemde, geversioneerde sjabloon met getypeerde `{{param}}`-plaatsaanduidingen                |
-| `run_playbook`     | Instantieer een playbook met parameterwaarden en lever een plan op dat de operator goedkeurt                           |
-| `publish_artifact` | Publiceer een geordende lijst van getypeerde blokken (markdown, tabel, grafiek, mermaid, code, JSON) die native in de client worden weergegeven |
-| `revise_artifact`  | Vervang de inhoud van een gepubliceerd artefact                                                                        |
-| `list_artifacts`   | Toon de artefacten van de werkruimte                                                                                   |
-| `get_artifact`     | Lees één artefact                                                                                                      |
-| `complete_goal` | Claim dat het actieve doel van de agent is bereikt, met bewijs voor elk criterium; de server draait daarna de controles en een review |
-
-## Documenttools
-
-[Documenten van de werkruimte](/nl-NL/handleiding/gidsen/documenten/) zijn Markdown-tekst of canvassen. Elke aanroep wordt gecontroleerd tegen het eigen delen van het document, met de agent als onderwerp: hij ziet en wijzigt alleen documenten die met hem zijn gedeeld.
-
-| Tool           | Beschrijving                                                                                    |
-| ----------------- | ----------- |
-| `list_documents` | Somt de documenten op die de aanroeper mag bekijken, optioneel op zoekopdracht, soort of bovenliggend item |
-| `read_document` | Leest de metadata, rechten en inhoud van een document (Markdown, of de bron en een PNG van een canvas wanneer beschikbaar) |
-| `create_document` | Maakt een tekst- of canvasdocument aan, optioneel genest onder een bovenliggend document of alleen-lezen gedeeld met de werkruimte. De agent en de persoon die de run aanvroeg worden eigenaren |
-| `edit_document` | Bewerkt een document met een exacte vervanging van `old_text`/`new_text` of met de volledige inhoud, en/of de titel. Heeft de `base_revision_id` uit `read_document` nodig |
-| `delete_document` | Verplaats een document dat de aanroeper bezit naar Recent verwijderd |
-
-## Werkruimtetools
-
-| Tool           | Beschrijving                                                                                    |
-| ----------------- | ------------------------------------------------------------------------ |
-| `list_workspaces` | Toon alle werkruimtes met hun id's en namen (globaal; geen `workspace_id`) |
-
-## Repotools
-
-| Tool           | Beschrijving                                                                                    |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_repos` | Toon de repo's die in een werkruimte zijn geregistreerd. Aanroepende agenten krijgen de geïsoleerde copy-on-write-worktreepaden van hun gesprek, nooit de oorspronkelijke checkouts |
-| `render_media` | Maak van een afbeelding, tot vier video- of animatieframes, of tot vier pdf-pagina's uit een bestand afbeeldingen die het model kan lezen |
-
-## Pull request- en stacktools
-
-Deze werken op de eigen space van de run en de branches die hij heeft gepusht. Pull requests worden geopend en bewerkt als de persoon die om de run heeft gevraagd.
-
-| Tool           | Beschrijving                                                                                    |
-| ------------------------- | ----------- |
-| `open_pull_request`       | Open een pull request vanaf een branch die de run heeft gepusht, of zijn space-branch, naar een basisbranch (`repo`, `head`, `base`, `title`, `body`, `draft`). Geeft het nummer en de URL terug |
-| `update_pull_request`     | Wijzig de titel en/of beschrijving van de eigen open pull request van de run. De beschrijving vervangt de volledige huidige beschrijving |
-| `comment_on_pull_request` | Plaats een reactie op de eigen pull request van de run, als de Control Center-bot |
-| `stack_status`            | Toon de gestapelde branches van de space, van onder naar boven, met de huidige gemarkeerd |
-| `stack_cut`               | Begin het volgende gestapelde deel: een nieuwe branch bij HEAD, of bij een voorouder (`at`) zodat de nieuwe branch de commits erboven behoudt. Weigert bij een vuile worktree |
-| `stack_checkout`          | Check een branch uit die al in de stack van de space staat. Weigert bij een vuile worktree |
-| `stack_publish`           | Push elke laag en open een concept-pull request voor elke laag die er nog geen heeft; elk richt zich op de branch eronder (`draft: false` opent ze klaar voor review) |
-
-## Berichttools
-
-| Tool           | Beschrijving                                                                                    |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `list_spaces`          | Toon de berichtruimtes in een werkruimte                                    |
-| `get_messages`         | Haal berichten uit een ruimte op                                            |
-| `send_message` | Stuur een bericht naar een space als de aanroepende agent. Geweigerd voor een space die de persoon voor wie de run handelt niet kan lezen, en voor een andere space dan die van de run, tenzij die persoon daar mag posten |
-| `get_space_notes`      | Lees het gedeelde overdrachtsdocument van een ruimte                        |
-| `update_space_notes`   | Vervang het gedeelde overdrachtsdocument van een ruimte                     |
-| `todo_write`           | Vervang de takenchecklist van dit gesprek in één aanroep (geef de volledige lijst mee) |
-| `ask_user`             | Stel de persoon een vraag in het gesprek van de run en wacht op het antwoord (`question`, `context`, `options`, `allow_free_text`, `multi_select`). Het gesprek en de agent komen uit de run |
-
-### Mappen in de zijbalk
-
-Mappen groeperen ruimtes in de zijbalk. Beide tools handelen namens de persoon die de run startte, en weigeren een run die namens geen enkele persoon handelt. Een wijziging verschijnt in de app van die persoon terwijl hij wordt gemaakt.
-
-| Tool           | Beschrijving                                                                                    |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_space_folders` | Geeft de mappen van de persoon weer met de ruimtes erin, de ruimtes zonder map, en de eigen sortering, vastgezette mappen en volgorde van de persoon |
-| `organize_space_folders` | Past mapwijzigingen in volgorde toe (aanmaken, hernoemen en pictogram of kleur aanpassen, verwijderen, een ruimte in een map plaatsen) en stelt de eigen sortering, vastgezette mappen en volgorde van de persoon in |
-
-`organize_space_folders` stopt bij de eerste geweigerde bewerking en meldt welke er wel zijn toegepast. Een map die het aanmaakt, is privé voor de persoon. Het deelt nooit een map en verwijdert nooit een ruimte, en het weigert een verplaatsing die zou veranderen wie een ruimte kan lezen: een privéruimte in een map plaatsen, of er een uit een gedeelde map halen, is een beslissing van de persoon in de app.
-
-## Control Center-tools
-
-Met deze tools bedient een agent Control Center zelf: spaces, gesprekken, de runs erin, pipelines en schema's. Ze volgen allemaal dezelfde regels:
-
-- **De agent handelt als de persoon voor wie hij werkt.** Die persoon komt uit de run, nooit uit een argument, en elke controle die een klik van de persoon zelf zou passeren, geldt voor de aanroep. Wat de persoon niet kan zien, wordt beantwoord alsof het niet bestaat.
-- **Een run die voor niemand handelt, wijzigt niets.** Een pipelinestap die niemand met de hand heeft gestart en een run die een andere agent heeft gewekt, worden geweigerd door elke tool hieronder die iets wijzigt. Een run die het schema van een persoon heeft gestart, handelt voor die persoon, vraagt hen, en wordt geweigerd als niemand op tijd antwoordt.
-- **Eerst wordt een persoon gevraagd.** Elke wijziging toont een goedkeuringskaart waarvan de tekst de server schrijft op basis van wat hij heeft opgezocht (de naam van de space, het aantal gesprekken dat een verwijdering weghaalt), nooit uit de formulering van de agent. Alleen de persoon voor wie de run handelt, of een werkruimtebeheerder, kan erop antwoorden. Verwijderen en wijzigen van wat zonder toezicht draait, vraagt elke keer; zie de [vier klassen over Control Center zelf](/nl-NL/handleiding/concepten/beveiligingen/#klassen-over-control-center-zelf).
-
-### Spaces en gesprekken
-
-| Tool                     | Vraagt als           | Beschrijving |
-| ------------------------ | -------------------- | ----------- |
-| `get_space`              | (lezen)              | Eén space: de naam, de agents en personen erin, de repositories en de gesprekken met hun modus |
-| `create_space`           | `controlPlaneWrite`  | Maak een space voor de persoon, zet de genoemde agents erin en check de genoemde repositories uit; `private` houdt hem alleen van die persoon |
-| `update_space`           | `controlPlaneWrite`  | Hernoem, archiveer of herstel een space, stel de repositories in, zet agents erin of haal ze eruit. Stopt bij de eerste geweigerde wijziging en meldt wat er is toegepast |
-| `share_space`            | `controlPlaneWrite`  | Geef een persoon, een agent of een team de rol kijker, bewerker of eigenaar op een space, of neem die weg. De persoon moet de space mogen delen |
-| `delete_space`           | `controlPlaneDelete` | Verwijder een space met zijn gesprekken, berichten en worktrees. Geweigerd voor de eigen space van de run en voor een space met een lopende run |
-| `create_conversation`    | `controlPlaneWrite`  | Maak een leeg gesprek met een titel en een modus. Start geen run |
-| `update_conversation`    | `controlPlaneWrite`  | Hernoem een gesprek, stel de modus in, archiveer of heropen het. Een gesprek wordt nooit verwijderd |
-
-### Runs
-
-| Tool                     | Vraagt als           | Beschrijving |
-| ------------------------ | -------------------- | ----------- |
-| `list_runs`              | (lezen)              | De runs die in een space lopen: agent, gesprek, starttijd |
-| `stop_run`               | `controlPlaneWrite`  | Stop de run van een andere agent; hij wordt geregistreerd als onderbroken |
-| `pause_run`              | `controlPlaneWrite`  | Pauzeer de run van een andere agent bij zijn volgende beurtgrens (alleen ingebouwde agent; het resultaat zegt wanneer een run niet kan pauzeren) |
-| `resume_run`             | `runStart`           | Hervat een gepauzeerde run, die weer geld uitgeeft |
-| `message_agent_in_space` | `runStart`           | Plaats een bericht als de aanroepende agent in een gesprek van een andere space en wek een agent die er is ingedeeld. De persoon moet in die space kunnen posten |
-
-Geen van de drie run-besturingen werkt op de run die ze aanroept. `message_agent_in_space` gebruikt dezelfde delegatiecontrole en dezelfde limiet per paar als [`send_to_agent`](#berichten-en-delegatie-tussen-agentpeers), en de run die het start, handelt voor niemand, dus het kan de tools van deze sectie niet zelf gebruiken.
-
-### Pipelines
-
-| Tool                     | Vraagt als           | Beschrijving |
-| ------------------------- | -------------------- | ----------- |
-| `list_pipelines`          | (lezen)              | Pipelines met een samenvatting van hun stappen, of elke stap is ingeschakeld, en hun triggers met hun scherpstand |
-| `get_pipeline`            | (lezen)              | De volledige definitie van één pipeline |
-| `validate_pipeline`       | (lezen)              | Controleer een definitie precies zoals een opslag dat doet en geef de fouten en de stapwijzigingen ten opzichte van de opgeslagen pipeline terug, zonder iets te schrijven |
-| `save_pipeline`           | `automationChange`   | Maak een pipeline of bewerk die. De kaart toont de stapwijzigingen. Een nieuwe pipeline start uitgeschakeld, en een opslag wijzigt nooit of een pipeline is ingeschakeld |
-| `enable_pipeline`         | `automationChange`   | Schakel een pipeline in zodat de scherpgezette triggers afgaan |
-| `disable_pipeline`        | `controlPlaneWrite`  | Schakel een pipeline uit |
-| `delete_pipeline`         | `controlPlaneDelete` | Verwijder een pipeline met zijn triggers. Geweigerd zolang een van zijn runs in de wachtrij staat of loopt; afgeronde runs blijven in de geschiedenis |
-| `save_pipeline_trigger`   | `automationChange`   | Maak een trigger of bewerk die. Hij wordt altijd uitgeschakeld opgeslagen, en een webhook-URL wordt nooit aan de agent teruggegeven: de persoon kopieert die van de pagina van de trigger |
-| `arm_pipeline_trigger`    | `automationChange`   | Zet een trigger scherp, volgens dezelfde regels als wanneer een persoon dat doet |
-| `disarm_pipeline_trigger` | `controlPlaneWrite`  | Zet een trigger onscherp |
-| `delete_pipeline_trigger` | `controlPlaneDelete` | Verwijder een trigger |
-| `list_pipeline_runs`      | (lezen)              | Recente runs met hun status |
-| `get_pipeline_run`        | (lezen)              | Eén run met zijn stappen en het einde van de uitvoer van elke stap |
-| `start_pipeline`          | `runStart`           | Start een run met de hand, met invoer |
-| `retry_pipeline_run`      | `runStart`           | Probeer een run opnieuw |
-| `cancel_pipeline_run`     | `controlPlaneWrite`  | Annuleer een run |
-| `delete_pipeline_run`     | `controlPlaneDelete` | Verwijder een afgeronde run |
-
-Elke regel die de eigen opslag of het eigen scherpzetten van een persoon passeert, geldt ongewijzigd: wie een trigger over welke stappen mag scherpzetten, shell-stappen alleen voor beheerders, ingebouwde pipelines. Een run die een pipeline heeft gestart, slaat diezelfde pipeline nooit op, zet hem nooit aan, zet nooit triggers scherp, start hem niet en probeert hem niet opnieuw, ook niet als die pipeline die run heeft gestart (`self_modifying_automation`). Een pipeline verwijderen terwijl een van zijn runs in de wachtrij staat of loopt, wordt ook voor personen geweigerd.
-
-### Schema's
-
-| Tool                     | Vraagt als           | Beschrijving |
-| ----------------- | -------------------- | ----------- |
-| `list_schedules`  | (lezen)              | De schema's van de werkruimte die de persoon kan zien |
-| `save_schedule`   | `automationChange`   | Maak een schema dat een agent in een gesprek wekt, als de persoon. Het draagt elke limiet van een door een agent gemaakt schema: een runmaximum of een vervaldatum, ten hoogste 30 dagen, het standaard kostenmaximum |
-| `pause_schedule`  | `controlPlaneWrite`  | Pauzeer een schema |
-| `delete_schedule` | `controlPlaneDelete` | Verwijder een schema |
-
-Een agent kan een schema niet hervatten, bewerken of de limieten ervan verhogen; die blijven bij de persoon op de [schemapagina](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/). `wake_me` blijft de tool voor het eigen gesprek van een agent.
-
-### Een persoon naar een pagina sturen
-
-| Tool           | Beschrijving                                                                                    |
-| ------------- | ----------- |
-| `show_in_app` | Zet een pagina van de app (een space, een gesprek, een ticket, een pipeline-run, een instellingenpagina) om in een link die de agent in zijn antwoord plaatst. Zonder pagina aangeroepen, somt het de pagina's op en markeert die welke iets bevatten wat alleen een persoon doet |
-
-Een link van `show_in_app` opent in de app wanneer erop geklikt wordt. De app opent alleen links die overeenkomen met deze lijst van pagina's; elk ander in-app-pad in een bericht wordt genegeerd. Een account koppelen, leden en rollen, toegangsregels, providersleutels, MCP-servers en de sandbox hebben geen agenttool: de agent verwijst naar de pagina.
-
-## Reviewtools
-
-| Tool           | Beschrijving                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `start_ai_review`          | Start de AI-review voor een PR: bereken de reviewgebieden, waai gespecialiseerde reviewers uit over de PR-ruimte, schrijf de rondleiding en rond af |
-| `add_review_node`          | Voeg een gestructureerde reviewbevinding toe (bestand, regel, prioriteit P0–P3) aan een reviewruimte    |
-| `confirm_review_node`      | Bevestig de bevinding van een peer; de auteur kan die niet zelf bevestigen                              |
-| `resolve_review_node`      | Markeer een bevinding als opgelost nadat de wijziging echt is doorgevoerd; plaatst een spoor in de reviewruimte |
-| `dismiss_review_node`      | Verwerp een bevinding die niet van toepassing is; legt een onderdrukkingsfeit vast zodat reviewers hem niet opnieuw aanmerken |
-| `request_peer_review`      | Vraag een andere reviewer-agent om een tweede blik op een bevinding                                     |
-| `dispatch_reviewers`       | Dispatch passende reviewer-agenten gelijktijdig naar een reviewruimte                                   |
-| `submit_reviewer_verdict`  | Plaats per reviewer een ship/hold/block-oordeel met een betrouwbaarheidsscore en een toelichting        |
-| `finalize_review`          | Bereken de consensus per node en het oordeel per PR, en sluit de review                                 |
-| `set_cohort_summary`       | Stel de samenvatting in gewone taal van een reviewcohort in                                            |
-| `add_review_diagram`       | Hang een gestructureerd, door de graaf geverifieerd diagram (`sequence`, `entityRelation`, `stateMachine`) aan een cohort |
-| `publish_review_to_github` | Publiceer de afgeronde review naar GitHub als inline opmerkingen plus een samenvattende tekst           |
-
-## Geheugentools
-
-| Tool           | Beschrijving                                                                                    |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `search_memory`         | Zoek in feiten en beleid (trefwoord, semantisch of hybride — hybride is de standaard)                |
-| `propose_fact`          | Sla een kort markdown-feit op in een domein                                                         |
-| `supersede_fact`        | Markeer een feit als vervangen door een ander                                                       |
-| `propose_policy`        | Sla een normatieve regel op in een domein (vereist schrijfrechten daarop)                           |
-| `supersede_policy`      | Haal een beleidsregel uit gebruik — markeert hem inactief maar bewaart hem voor de audit            |
-| `list_policies`         | Toon actief beleid, optioneel gefilterd op domein                                                   |
-| `list_memory_domains`   | Toon de geheugendomeinen van de werkruimte met aantallen feiten en beleidsregels                    |
-| `record_observation`    | Leg een ruwe observatie vast in het werkgeheugen van de agent                                       |
-| `get_my_notes`          | Lees het kladblok in het werkgeheugen van de aanroepende agent                                      |
-| `update_my_notes`       | Werk het kladblok in het werkgeheugen van de aanroepende agent bij                                  |
-| `remember`              | Voeg een notitie toe aan het hot werkgeheugen van de agent voor deze sessie (begrensd op TTL en aantal) |
-| `consolidate_memory`    | Voer een consolidatie- ("sleep"-)ronde uit: verwijder verlopen hot-items en rol duurzame items door naar langetermijnfeiten |
-| `harmonize_memory`      | Voer harmonisatie van overtuigingen tussen agenten uit (SHMR) en markeer tegenstrijdigheden          |
-| `list_memory_conflicts` | Toon gedetecteerde tegenstrijdigheden en hoe elke is opgelost                                       |
-
-## Governancetools
-
-| Tool           | Beschrijving                                                                                    |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `create_goal`                | Maak een organisatiedoel aan (op bedrijfs-, team-, agent- of taakniveau)                              |
-| `list_goals`                 | Toon doelen met niveau, status en samengevoegde voortgang                                             |
-| `update_goal_progress`       | Stel de voortgang van een doel in                                                                     |
-| `create_approval`            | Open een boardgoedkeuring voor een bestuurde actie (plan verlaten, merge, release, aannemen, aangepast) namens de aanroepende agent. Alleen agentruns |
-| `list_approvals`             | Toon goedkeuringen, optioneel gefilterd op status                                                     |
-| `decide_approval`            | Leg de beslissing van de aanroepende agent vast: goedkeuren, afwijzen, herziening vragen of opnieuw indienen. Alleen agentruns |
-| `comment_approval`           | Plaats een opmerking bij een boardgoedkeuring namens de aanroepende agent. Alleen agentruns           |
-| `exit_plan_mode`             | Open (en verbruik na goedkeuring) een `plan_exit`-goedkeuring, waarmee het gesprek de planmodus verlaat |
-| `agent_heartbeat`            | Meld levensvatbaarheid (levend, inactief, vastgelopen); stilte zet de runtimegezondheid op onlangs verloren en daarna offline |
-| `list_runtime_health`        | Toon de runtimegezondheid van elke agent                                                              |
-| `list_agent_presence`        | Toon de aanwezigheid van elke agent (gezondheid, levenscyclus, aantallen actieve en wachtende runs, capaciteit) |
-| `get_org_chart`              | Lees de rapportagestructuur, met de CEO aan de top, genest via `reports_to`                           |
-| `create_work_product`        | Maak een duurzaam deliverable dat aan een ticket hangt                                                |
-| `save_work_product_revision` | Sla een nieuwe revisie op; geef `base_revision_id` mee om bij een gelijktijdige bewerking te worden geweigerd |
-| `list_work_products`         | Toon deliverables, optioneel gefilterd op één ticket                                                  |
-| `get_work_product`           | Lees een deliverable met zijn revisiegeschiedenis                                                     |
-
-## Codegraaftools
-
-Alleen geregistreerd wanneer de server een codegraaf-index heeft. De index dekt de meegeleverde grammaticaset (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); symbolen in andere talen komen er niet in voor.
-
-| Tool           | Beschrijving                                                                                    |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `search_code`  | Zoek geïndexeerde symbolen op naam, signatuur en doccommentaar (hybride BM25 + semantisch) |
-| `code_symbol`  | Zoek symbolen op exacte naam; geeft `file:line` en signatuur terug                 |
-| `code_callers` | Toon de symbolen die een symbool aanroepen of ervan afhangen (inkomende randen)     |
-| `code_callees` | Toon de symbolen die een symbool aanroept of waarvan het afhangt (uitgaande randen) |
-| `code_impact`  | Bereken de transitieve impactstraal van een symbool, tot een bepaalde diepte         |
-
-## Tickettools
-
-| Tool           | Beschrijving                                                                                    |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `create_ticket`           | Maak een ticket aan bij de geconfigureerde provider                                                                          |
-| `get_ticket`              | Haal één ticket op aan de hand van zijn id                                                                                   |
-| `list_tickets`            | Toon tickets, optioneel gefilterd op status of toegewezen agent                                                              |
-| `update_ticket`           | Werk status, titel, beschrijving, prioriteit of labels bij (de status accepteert aliassen zoals `in_progress` / `completed`) |
-| `assign_ticket`           | Wijs een ticket toe aan een agent en/of team                                                                                 |
-| `reassign_ticket`         | Wijs een ticket opnieuw toe aan een andere agent                                                                             |
-| `add_ticket_collaborator` | Nodig een agent uit om mee te werken aan een ticket (toegevoegd aan de ruimte ervan)                                         |
-| `comment_on_ticket`       | Plaats een opmerking bij een ticket                                                                                          |
-| `close_ticket`            | Sluit een ticket (markeert het als afgerond), met optionele output                                                            |
-| `fail_ticket`             | Markeer een ticket als mislukt met een foutmelding                                                                           |
-| `delegate_ticket`         | Delegeer een ticket aan een agent en maak daarbij een gevolgd ticket aan                                                     |
-| `ticket_pr_link`          | Koppel of ontkoppel een ticket en een pull request via het PR-node-id (`action`: `link` \| `unlink`)                         |
-| `ticket_relation`         | Voeg een relatie tussen twee tickets toe of verwijder die — `blocked_by`, `blocking`, `related_to`, `duplicate_of`, `duplicated_by`, `sub_issue_of`, `parent_of` (`action`: `add` \| `remove`) |
-| `list_ticket_relations`   | Toon het bovenliggende ticket, de subtickets en de afhankelijkheidskoppelingen van een ticket                                |
-
-## Team- en pipelinetools
-
-| Tool           | Beschrijving                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `record_team_activity` | Leg een activiteitsvermelding van een teamleider vast bij een ticket                                                           |
-| `preview_trigger`      | Doe een dry-run van welke pipeline-runs een hypothetische gebeurtenis zou starten, zonder iets vast te leggen                  |
-| `submit_output`        | Dien de gestructureerde outputpayload in voor de huidige pipeline-run van de aanroeper; gevalideerd tegen het gedeclareerde outputschema van de run |
-
-## Orkestratietools
-
-| Tool           | Beschrijving                                                                                    |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `propose_orchestration` | Zet een gestructureerd orkestratieplan voor meerdere agenten uit voor één goedkeuring vooraf; valideert en geeft eventuele schendingen terug |
-
-## Nieuwsfeedtools
-
-| Tool           | Beschrijving                                                                                    |
-| ------------------- | ------------------------------------------------------------ |
-| `list_feeds`        | Toon de geregistreerde RSS-/Atom-feeds                       |
-| `list_articles`     | Toon artikelen, optioneel gefilterd op feed, ongelezen of opgeslagen |
-| `get_article`       | Haal één artikel op                                          |
-| `set_article_read`  | Markeer een artikel als gelezen of ongelezen                 |
-| `set_article_saved` | Sla een artikel op of haal het uit je opgeslagen items       |
-| `refresh_feeds`     | Haal nu elke ingeschakelde feed opnieuw op                   |
-
-## Omgevingstools
-
-Deze werken op de omgeving van de eigen space van de run; de space en de agent komen uit de run, en alleen de MCP-token kan ze niet aanroepen. Tools die iets op de host uitvoeren, declareren `hostExecution`, dat standaard vraagt en in alleen-lezenmodi wordt geweigerd. Zie [Agents](/nl-NL/handleiding/referentie/omgevingen/#agents) in de referentie van de omgevingsdefinitie.
-
-| Tool           | Beschrijving                                                                                    |
-| ------------------------ | ----------- |
-| `environment_status`     | De staat van de omgeving, de componenten, eindpunten en poorten |
-| `environment_logs`       | De laatste regels van een proces of dienst, ingesloten als niet-vertrouwde data |
-| `environment_up`         | Start de omgeving, of hergebruik ze als ze draait; keert terug zodra elk component klaar is of één is mislukt |
-| `environment_down`       | Stop de omgeving |
-| `environment_restart`    | Herstart één proces of dienst |
-| `environment_reset`      | Zet de gegevens van de omgeving terug naar de uitgangssituatie |
-| `environment_destroy`    | Vernietig de omgeving en alles erin |
-| `environment_exec`       | Voer een commando uit in één dienst |
-| `environment_run_task`   | Voer een benoemde taak van de definitie uit, zoals `test` of `lint`, en wacht erop |
-| `environment_launch_app` | Bouw de desktop-app van de space en open die op het scherm van de server |
-| `environment_stop_app`   | Sluit de desktop-app van de space |
-| `app_use`                | Bedien de vensters van de desktop-app die in de space is gestart, rechtstreeks op de host. Declareert ook `fileWriteOutsideWorktree` en `fileDelete` |
-
-## Omhulling- (rig-)tools
-
-Bestuur wegwerpmachines (een ingesloten browser of Linux-desktop, een Android-emulator of een iOS Simulator) van binnenuit een run. Of een machine kan opstarten, beantwoorden de tools per aanroep. Herhaalde aanroepen in één gesprek hergebruiken één machine; screenshots komen terug als afbeeldingsinhoud met een budget van één afbeelding per resultaat, en opgehaalde pagina-/UI-inhoud wordt als niet-vertrouwde data afgeschermd. De vier gebruikstools plus `rig_close` declareren de `enclosureControl` [actieklasse](/nl-NL/handleiding/concepten/beveiligingen/) (de gebruikstools declareren ook `networkEgress` en `processSpawn`; `mobile_use` en `ios_use` declareren ook `packageInstall`), dus alleen-lezenmodi weigeren ze. `rig_list` declareert niets — die leest alleen werkruimtestatus. Het volledige werkwoordenvocabulaire per oppervlak staat in de [rigs-referentie](/nl-NL/handleiding/referentie/rigs/#actiewerkwoorden).
-
-| Tool           | Beschrijving                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `computer_use` | Bestuur een Linux-desktop in een ingesloten VM: verplaatsen, klikken, slepen, scrollen, typen, formaat wijzigen, klembord, screenshot |
-| `browser_use`  | Bestuur een headless Chromium, Firefox of WebKit (`engine`): navigeren, klikken, invullen, extraheren (a11y/DOM/console), klembord, screenshot |
-| `mobile_use`   | Bestuur Android via ADB: inspecteren/invoeren, screenshots, apps installeren/starten/stoppen/resetten/verwijderen, deep links en apparaatcommando's in argv-vorm |
-| `ios_use`      | Bestuur de iOS Simulator via WebDriverAgent/CoreSimulator: inspecteren/invoeren, screenshots, apps installeren/starten/stoppen/verwijderen, deep links en simulatorprocessen in argv-vorm |
-| `rig_list`     | Toon de rigs van de space van de run met oppervlak, fase, resterende tijd, geheugen, weergavegrootte, controller en poorten |
-| `rig_open`     | Open een browser, een Linux-desktop of een Linux-terminal in de space van de run, of hergebruik die daar |
-| `rig_open_device` | Open een Android-emulator of een iOS Simulator (declareert ook `hostExecution`) |
-| `rig_park`     | Onderbreek een draaiende machine |
-| `rig_resume`   | Wek een geparkeerde machine |
-| `rig_exec`     | Voer een commando met een argumentenlijst uit in een Linux-machine die een agent heeft geopend |
-| `rig_files`    | Duw bestanden uit de werkmap van de run naar een machine, of haal één bestand eruit |
-| `rig_ports`    | Toon, voeg toe en verwijder de doorgestuurde poorten van een machine, en stel een dev-domein in |
-| `rig_record`   | Leg een korte reeks schermframes vast |
-| `rig_close`    | Vernietig een rig en gooi de bijbehorende machinestatus weg                                     |
-
-De beheertools staan beschreven in de [rigs-referentie](/nl-NL/handleiding/referentie/rigs/#beheertools). Het openen van een agent verdringt nooit een andere machine: als het geheugenbudget vol is, wordt het geweigerd en krijgt de agent te horen welke inactieve machines van zijn space het kan sluiten.
-
-Alleen agentruns kunnen deze tools aanroepen; elke andere aanroeper wordt geweigerd. Een run bereikt alleen de rigs van de space waarvoor hij is toegekend: `space_id` komt uit de grant van de run, nooit uit de aanroep, en een rig van een andere space, of van geen space, antwoordt precies als een ontbrekende.
-
-## Toolfiltering per modus
-
-Elke gesprekmodus heeft een toegestane lijst. Eén tabel geldt voor zowel het MCP-eindpunt als de ingebouwde harness, en een geblokkeerde aanroep geeft de reden terug.
-
-| Modus         | Tooloppervlak                                                                                                                                                                                                                        |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chat`        | Elke geregistreerde tool; geen allowlist                                                                                                                                                                                             |
-| `plan`        | Een samengestelde allowlist. Geen worktree-schrijfacties en geen ticketwerkwoorden `create` / `assign` / `delegate`, maar geheugen, artefacten, todo's, `submit_plan`, `exit_plan_mode` en de ticketafrondingswerkwoorden op het gedispatchte ticket zijn toegestaan |
-| `review`      | Een samengestelde allowlist: deelname aan reviews, communicatie, alleen-lezen contextophalers en de volledige set ticketwerkwoorden, inclusief `create_ticket` en `assign_ticket`                                                     |
-| `orchestrate` | Een samengestelde allowlist: onderzoeks- en leestools plus `propose_orchestration`, `create_playbook` en `run_playbook`. Aannemen, opdelen en tickets afronden gebeuren deterministisch na goedkeuring, nooit midden in een run       |
-
-In elke modus toegestaan, ongeacht de allowlist:
-
-| Set                  | Tools                                                                                                                                                                                                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Geheugen, artefacten en documenten | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
-| Codegraaf            | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`                                                                                                                                                                                       |
-| Runmechanica         | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake` |
-
-Plan- en reviewmodus staan ook `environment_status` en `environment_logs` toe. `repl` verruimt niets: elke aanroep die een script doet, wordt gecontroleerd tegen dezelfde toegestane lijst onder de eigen naam.
-
-## Tools met goedkeuringsplicht
-
-Een tool kan `requiresApproval` declareren: de persoon wordt gevraagd voordat die draait.
-
-Geregistreerde tools die het declareren: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-
-Los daarvan bewaken de uniforme actiebeveiligingen elke tool die een niet-lege `ActionClass`-set declareert. Een `prompt`-beslissing zonder aangesloten goedkeurder wordt geweigerd. Zie [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/).
-
-## Mogelijkheden zonder tool erachter
-
-Deze hebben geen tool, dus een naam die je elders hebt zien staan levert "unknown tool" op:
-
-| Mogelijkheid                             | Waar het in plaats daarvan zit                                                                  |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Een agent aannemen, ontslaan of bewerken  | De agenten-UI. Er is geen `hire_agent` / `fire_agent` / `update_agent`-tool                       |
-| Een werkruimte aanmaken                 | Alleen in de app, door de serverbeheerder                                                    |
-| Projecten (aanmaken / tonen / bijwerken / indienen) | De tickets-UI. Projecten zijn een operatoroppervlak — zie [Projecten](/nl-NL/handleiding/gidsen/projecten/) |
-| Diagnostiek per agent                     | Niets. Er is geen `doctor` — zie [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/) |
-| Agenda en vergaderingen                 | Alleen de app. Agents kunnen je agenda, vergaderingen, transcripties, actiepunten of besluiten niet lezen; samenvattingen komen uit de ingebouwde [`meeting_summary`-pipeline](/nl-NL/handleiding/concepten/vergaderingen/) |
+`cc_server` biedt één MCP-register aan (JSON-RPC 2.0, `2024-11-05`) op `POST /mcp` en `GET /sse` op poort `9030` (**184 tools** op een volledige server met Codegraaf en Codemodus-runner). Externe MCP-servers verschijnen in hun eigen lagen (`mcp__<name>__<tool>`) alleen voor agentruns (nooit voor externe MCP-tokens of gekoppelde apparaten).
+
+Alle werkruimtegebonden tools vereisen **`workspace_id`** (uitzonderingen op globaal niveau: `list_workspaces`, newsfeedtools; optioneel bij `search_tool_bm25` / `list_my_tools`).
+
+## Directe, alleen-script- en eerstgebruikstools
+
+Wanneer codemodus (`repl`) beschikbaar is:
+- **Direct (altijd verzonden):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, plus de ingebouwde `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task` en actieve modusverben (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
+- **Niet aanroepbaar vanuit scripts (geladen bij eerste gebruik):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, plus `create_ticket` *met* `assignee`, en ingebouwde `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Alleen-script:** elke andere tool (inclusief verbonden MCP-servers). Als scripts niet kunnen draaien, worden ze in plaats daarvan bij eerste gebruik geladen.
+
+## MCP-toolcatalogus
+
+### Ontdekking, codemodus en werkruimte
+
+| Tool | Doel |
+| --- | --- |
+| `search_tool_bm25` / `list_my_tools` | Zoek op trefwoord of toon tools die in de huidige modus aanroepbaar zijn |
+| `repl` | Voer JavaScript uit dat `tools.<id>(args)` aanroept (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
+| `list_workspaces` | Toon werkruimtes (globaal; geen `workspace_id`) |
+| `list_agents` | Toon geregistreerde agenten in een werkruimte |
+| `list_repos` | Toon geregistreerde repo's (worktreepaden voor agentaanroepers) |
+| `render_media` | Render een afbeelding, tot 4 video- of animatieframes, of tot 4 pdf-pagina's |
+
+### Peer-berichten, delegatie, wekbeurten en doelen
+
+*(Diepte-limiet 3, cykluscontrole, snelheidslimiet 10/min per paar, autonomie- en budgetplafonds.)*
+
+| Tool | Doel |
+| --- | --- |
+| `send_to_agent` | Eenrichtingsbericht (`woken` / `queued_behind_run` / `refused`) |
+| `ask_agent` | Vraag een peer (`mode: wait`, standaard 600 s / max. 1.800 s, of `background`) |
+| `delegate_task` | Maak een gevolgd kindticket dat aan een andere agent is toegewezen |
+| `consult_agent` | Voeg de best passende specialist op basis van skills toe en verstuur de briefing |
+| `agent_activity` | Lees de status, tool en berichten van een andere agent zonder die agent te wekken |
+| `wake_me` | Plan een wekbeurt (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
+| `list_wakes` / `cancel_wake` | Toon of annuleer de planningen, bewakingen en wachtende wekbeurten van deze agent |
+| `goal_status` / `complete_goal` | Lees de status van het actieve doel, of dien een voltooiingsclaim in voor verificatie |
+
+### Skills, plannen, artefacten en documenten
+
+| Tool | Doel |
+| --- | --- |
+| `list_skills` / `create_skill` | Toon werkruimteskills of maak een skill van Markdown |
+| `install_skill` / `update_skill` | Installeer of werk een GitHub-skill bij op een vastgezette ref (gecontroleerd via scan) |
+| `list_skill_updates` / `verify_skills` / `pin_skill` | Controleer updates, verifieer hashes, of zet een lokale skill vast in `skills-lock.json` |
+| `submit_plan` | Resultaat van de planmodus (`PlanDocument` in Plan Studio) |
+| `create_playbook` / `run_playbook` | Sla een geparametriseerd `{{param}}`-plansjabloon op of instantieer het |
+| `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Publiceer, herzie of lees rijke blokartefacten |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Toegang tot werkruimtedocumenten en canvassen die met de agent zijn gedeeld (`edit_document` vereist `base_revision_id`) |
+
+### Pull requests, stacks en berichten
+
+| Tool | Doel |
+| --- | --- |
+| `open_pull_request` / `update_pull_request` / `comment_on_pull_request` | Open of bewerk een PR als de aanvragende gebruiker; reageer als bot |
+| `stack_status` / `stack_cut` / `stack_checkout` / `stack_publish` | Beheer en publiceer gestapelde branches |
+| `list_spaces` / `get_messages` / `send_message` | Lees of plaats berichten in toegankelijke ruimtes |
+| `get_space_notes` / `update_space_notes` | Lees of vervang het gedeelde overdrachtsdocument van een ruimte |
+| `todo_read` / `todo_write` | Lees of vervang de takenchecklist van het gesprek |
+| `ask_user` | Stel de gebruiker een gestructureerde kaartvraag en wacht op het antwoord |
+| `list_space_folders` / `organize_space_folders` | Ordent de persoonlijke mappen van de aanvragende gebruiker: sortering, vastzetten en volgorde |
+
+### Control Center-tools (`ControlPlaneTool`)
+
+Handelt als het aanvragende lid (geweigerd voor runs zonder eigenaar). Verwijderen en automatiseringswijzigingen vragen altijd elke keer om bevestiging (`controlPlaneDelete` / `automationChange`).
+
+- **Ruimtes en gesprekken:** `get_space` *(lezen)*, `create_space`, `update_space`, `share_space`, `delete_space` *(vraagt altijd)*, `create_conversation`, `update_conversation`.
+- **Runs:** `list_runs` *(lezen)*, `stop_run`, `pause_run` *(alleen ingebouwd)*, `resume_run`, `message_agent_in_space`.
+- **Pipelines:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(lezen)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(vraagt altijd)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(vraagt altijd)*; `list_pipeline_runs`, `get_pipeline_run` *(lezen)*; `start_pipeline`, `retry_pipeline_run`.
+- **Schema’s:** `list_schedules` *(lezen)*, `save_schedule` *(vraagt altijd)*, `pause_schedule`, `delete_schedule` *(vraagt altijd)*.
+- **Navigatie:** `show_in_app` (zet een entiteit of instellingenpagina om naar een in-app-link).
+
+### Review, geheugen, governance en codegraaf
+
+- **Review:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Geheugen:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
+- **Governance:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Codegraaf (20 talen):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
+
+### Tickets, pipelines, orkestratie, newsfeed, omgevingen en rigs
+
+- **Tickets:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Teams en pipelines:** `record_team_activity`, `preview_trigger`, `submit_output`.
+- **Orkestratie:** `propose_orchestration`.
+- **Newsfeed (globaal):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
+- **Omgevingen (alleen agentruns):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
+- **Rigs (alleen agentruns):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Modusbeperking en goedkeuringen
+
+- **`chat`:** alle tools. **`plan`:** alleen-lezen plus geheugen, artefacten, documenten, codegraaf, wekbeurten, `submit_plan`, `exit_plan_mode`, `environment_status` en `environment_logs`. **`review`:** review, communicatie, leestools, volledige ticketwerkwoorden plus `environment_status` en `environment_logs`. **`orchestrate`:** lezen en onderzoek plus `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **Expliciete `requiresApproval`-tools:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
+- **Geen tool bestaat voor:** agenten aannemen, bewerken of ontslaan, werkruimtes maken, projecten beheren, diagnostiek (`doctor`), of agenda, vergaderingen en transcripten lezen.
+
+## Ingebouwde agenttools (alleen harness)
+
+Niet beschikbaar via externe MCP.
+
+| Tool | Tier | Belangrijke argumenten | `repl` |
+| --- | --- | --- | --- |
+| `read` / `write` / `edit` | `read` / `write` | `path`, `offset/limit/sel`, `content`, `old_text/new_text/replace_all/edits[]` | Direct |
+| `apply_patch` | `write` | `edits[]` (`path`, `file_hash`, `start_line`, `end_line`, `replacement`) | Alleen via script |
+| `search` / `find` / `search_files` | `read` | regex `pattern`/`glob`/`path`, fuzzy `query` | Direct (`search_files`: alleen via script) |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, `run_in_background`, `timeout_seconds` (600/3.600), `notify` | Direct (geen achtergrond vanuit script) |
+| `bash_output` / `bash_kill` | `exec` | `handle` (maximaal 4 gelijktijdige achtergrondcommando’s) | Alleen via script |
+| `read_output` | `read` | `handle`, `offset`, `limit` | Direct |
+| `web_fetch` / `web_search` | `exec` | `url` / `query` (volgt het netwerkbeleid) | Alleen via script |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Direct |
+| `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1.000 tekens) | Bij eerste gebruik |
+| `search_tools` | `read` | `query`, `limit` (laadt overeenkomende schema’s) | Direct (als uitgestelde tools bestaan) |
+| `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Alleen via script |
+| `lsp_rename` | `write` | `file`, `line`, `symbol`, `new_name` | Alleen via script |
+| `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Alleen via script |
+| `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adapters: `dart`, `debugpy`, `lldb`, `delve` | Alleen via script |
+| `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (maximaal 4 afbeeldingen per cel) | Bij eerste gebruik |
+| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Direct (vibe-modus) |
+
+### Limieten voor codemodus (`repl`)
+
+| Limiet | Standaard | Bereik |
+| --- | --- | --- |
+| Wandtijd (zonder menselijke wachttijd) | `5 min` | `1 s – 25 min` |
+| CPU-tijd | `30 s` | `1 s – 2 min` |
+| Geheugen | `256 MiB` | `16 MiB – 1 GiB` |
+| Tool-aanroepen per script | `500` | `1 – 5,000` |
+| Gelijktijdige alleen-lezen-aanroepen | `8` | `1 – 32` |
+| Uitvoerbudget | `10,000 tokens` | `100 – 50,000` |
+
+Vaste limieten: `256 KiB` bron, `1 MiB` / `16,384` waarden per aanroep (args), `16 KiB` commandostring, `4 MiB` resultaat, `256 KiB` opgeslagen waarde, `1 MiB` totaal `store`, `4` afbeeldingen, `10` goedkeuringen en `10` vragen per script, `200` opzoekingen (`2s` CPU) per script.
 
 ## Zie ook
 
-- [Control Center als MCP-server gebruiken](/nl-NL/handleiding/gidsen/mcp-server/)
-- [Ingebouwde agenttools](/nl-NL/handleiding/referentie/agenttools/)
-- [Modi](/nl-NL/handleiding/concepten/modi/)
-- [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/)
+- [MCP-clients en -servers verbinden](/nl-NL/handleiding/gidsen/mcp-server/)
+- [Toolcontext en codemodus](/nl-NL/handleiding/concepten/codemodus/)
+- [Referentie voor omgevingen en rigs](/nl-NL/handleiding/referentie/omgevingen/)

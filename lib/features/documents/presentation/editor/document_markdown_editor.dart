@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/documents/presentation/editor/document_autosaver.dart';
+import 'package:control_center/features/documents/presentation/editor/document_dictation_button.dart';
 import 'package:control_center/features/documents/presentation/editor/document_markdown_io.dart';
 import 'package:control_center/features/documents/presentation/editor/document_markdown_panes.dart';
 import 'package:control_center/features/documents/presentation/editor/document_save_status.dart';
@@ -254,6 +255,12 @@ class DocumentMarkdownEditorState extends State<DocumentMarkdownEditor> {
               (status == DocumentSaveStatus.failed ||
                   status == DocumentSaveStatus.conflict),
           showModeToggle: widget.canEdit,
+          dictation: widget.canEdit
+              ? DocumentDictationButton(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                )
+              : null,
         ),
         if (widget.canEdit && status == DocumentSaveStatus.conflict)
           DocumentConflictBar(

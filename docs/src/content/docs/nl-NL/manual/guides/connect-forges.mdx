@@ -1,136 +1,97 @@
 ---
-title: Een codehost verbinden
-description: Verbind GitHub, GitLab of Bitbucket zodat het PR-oppervlak, reporegistratie en agent-runs werken — één werkruimte kan alle drie gebruiken.
+title: GitHub, GitLab en Bitbucket
+description: Koppel je codehosts (ook gemengde werkruimten), stel de GitHub-app in, voeg automatiseringstokens toe en configureer commit-ondertekening.
 slug: nl-NL/handleiding/gidsen/codehost-verbinden
-sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
+sourceHash: 523d365e7baadf97d8d5b3de8348fe1c86c7eb45
 ---
 
-Control Center werkt met drie codehosts, die in de hele app **forges** heten: **GitHub**, **GitLab** en **Bitbucket Cloud**. Geen van de drie is de standaard. Verbind er één en alles werkt; verbind er meerdere en één werkruimte kan tegelijk repo's van alle drie bevatten.
+Control Center ondersteunt **GitHub**, **GitLab** en **Bitbucket Cloud** — ook gemengd binnen dezelfde werkruimte. De codehost (forge) van elke repository wordt automatisch gedetecteerd via de `origin`-remote.
 
-De forge is een eigenschap van elke **repo**, uitgelezen uit de `origin`-remote wanneer je die registreert. Je kiest er nooit een, en er is geen instelling per werkruimte die je fout kunt zetten.
+## Aanmelden met je eigen account
 
-## Een forge verbinden
+Open **Instellingen → Jij → Profiel → Codehosting**:
 
-1. Open **Instellingen → Jij → Profiel** (`/settings/you/profile`).
-2. Zoek de kaart **Codehosting**. Elke ondersteunde forge staat erin, verbonden of niet.
-3. Druk bij **GitHub** op **Inloggen bij GitHub**. Druk bij **GitLab** of **Bitbucket** op **Token toevoegen** en plak er een.
+| Forge | Hoe je verbindt | Token / auth |
+| --- | --- | --- |
+| **GitHub** | Klik op **Aanmelden bij GitHub** | Alleen browser-OAuth (voer de code van 8 tekens in als je Connect gebruikt; wordt automatisch voltooid met je eigen GitHub-app) |
+| **GitLab** | Klik op **Token toevoegen** | Persoonlijk toegangstoken met `api`-scope (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | Klik op **Token toevoegen** | Atlassian-accountmailadres + API-token (`id.atlassian.com → Security → API tokens`) |
 
-GitHub is alleen voor aanmelden; zie [GitHub-integratie instellen](/nl-NL/handleiding/gidsen/github-integratie/). Elk inloggegeven is van jou, wordt op de server bewaard en is bruikbaar vanaf elk apparaat waarmee je je aanmeldt. Een GitLab- of Bitbucket-token werkt in elke werkruimte op de server; je GitHub-aanmelding werkt er ook, tenzij een werkruimte eigen aanmeldapps heeft, en dan noemt de kaart die.
+Je persoonlijke aanmelding wordt op de server opgeslagen en op elk apparaat gebruikt. Roteer GitLab-/Bitbucket-tokens met **Token bijwerken**, of gebruik **Verbinding verbreken** om ze te wissen.
 
-Een rij met `Paused: this workspace's sign-in service changed` bewaart je aanmelding voor het moment dat de werkruimte terugschakelt, dus er is geen aanmeldknop. Is aanmelden helemaal niet beschikbaar, dan zegt de rij waarom, en krijgen beheerders een knop naar de instelling die het oplost.
+:::note[Code volgt je forge-account]
+Om de PR's of bestanden van een repo te zien, heb je zowel een werkruimtetoegang *als* toegang met je eigen forge-account nodig. Verborgen repo's tonen een aantal en een reden (niet aangemeld, ontbrekende forge-toegang, of ontbrekende werkruimtetoegang).
+:::
 
-### Welk token elke forge nodig heeft
+## Automatiseringstokens op de achtergrond
 
-| Forge         | Token                                                     | Waar je hem aanmaakt                                      |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab**    | Een persoonlijk toegangstoken met `api`                   | gitlab.com → User settings → Access tokens                |
-| **Bitbucket** | Een Atlassian API-token, plus je account-e-mailadres      | id.atlassian.com → Security → API tokens                  |
+Onbeheerd werk (PR-polling, AI-reviewopmerkingen, geplande runs) gebruikt nooit het persoonlijke token van een lid:
 
-Bitbucket authenticeert met je **account-e-mailadres als gebruikersnaam** en het API-token als wachtwoord, dus het Bitbucket-dialoogvenster vraagt om beide. Een Bitbucket-**toegangstoken** voor een werkruimte, project of repository hoort bij niemand en wordt in dit dialoogvenster geweigerd: het is in plaats daarvan een [automatiseringstoken](#een-automatiseringstoken-toevoegen). Hetzelfde geldt voor een GitLab-project- of groepstoegangstoken: GitLab vraagt wie het token is voordat het wordt opgeslagen, en een bottoken wordt hier geweigerd.
+- **GitHub:** gebruikt de **GitHub-app** van de server of werkruimte (of Control Center Connect).
+- **GitLab & Bitbucket:** werkruimte-admins voegen een **project-/groepstoegangstoken** toe (GitLab: `read_api`, `read_repository`, en `api`/`write_repository` voor schrijfacties) of een **repo-/project-/werkruimtetoegangstoken** (Bitbucket: repo lezen, en PR-/repo-schrijfrechten) onder **Instellingen → Werkruimte → Repository's** (per repo) of **Instellingen → Werkruimte → Integraties → Automatiseringstokens** (hele forge). Persoonlijke tokens worden hier geweigerd.
 
-Om een token te roteren, druk je op **Token bijwerken**, plak je het nieuwe en trek je het oude in op de forge. **Verbinding verbreken** verwijdert het uit elke werkruimte.
+## Een GitHub-app instellen (eigen apps)
 
-### Achtergrondwerk
+Als je server **Control Center Connect** gebruikt, kun je dit overslaan — de gedeelde app regelt de aanmelding. Om je eigen app te gebruiken (vereist als onbeheerde runs moeten pushen of PR's openen):
 
-Werk zonder persoon erachter (pull request-polling, AI-reviewopmerkingen, geplande en webhookruns) heeft een eigen set inloggegevens nodig:
+1. Open als **servereigenaar** **Instellingen → Server → Single sign-on → Provider-apps → GitHub**.
+2. Vul desgewenst een **organisatie** op GitHub in en klik op **Mijn GitHub-app maken**.
+3. Bevestig op GitHub. De server slaat de app-ID, privésleutel, client-ID en client-secret automatisch op (eenmalige link, verloopt na 10 min) en opent de installatiepagina.
+4. Kies het account of de organisatie waar je repo's bij horen en kies **Alle repositories** of selecteer specifieke. (Admins kunnen later installaties toevoegen onder **Instellingen → Werkruimte → Integraties → GitHub-appinstallaties**.)
 
-- **GitHub** gebruikt de GitHub-app van de server of werkruimte, of Control Center Connect. Zie [Voor wie je inloggegevens spreken](/nl-NL/handleiding/gidsen/github-integratie/#namens-wie-je-inloggegevens-spreken).
-- **GitLab** en **Bitbucket** gebruiken alleen het **automatiseringstoken** van de repo. Zonder dat token wordt achtergrondwerk op de repo gepauzeerd, en de melding over repotoegang zegt dat. Je persoonlijke token vervangt het nooit.
+**Eigen app van één werkruimte (admin):** selecteer onder **Instellingen → Werkruimte → Integraties → Control Center Connect** **Mijn eigen apps gebruiken**, klik op **Toepassen** en vul de kaart **GitHub-app** in. Er wordt nooit teruggevallen op de serverapp of Connect.
 
-Werk waar een lid om vraagt (een opmerking, een review, een merge request van een agent die voor hen is geopend) gebruikt nog steeds het eigen token van dat lid.
+<details>
+<summary>Een GitHub-app handmatig registreren of vullen via .env</summary>
 
-## Een automatiseringstoken toevoegen
+Vereiste machtigingen: **Metadata** (Lezen), **Contents**, **Pull requests**, **Issues** (Lezen en schrijven), **Checks / Actions / Commit statuses / Organization members** (Lezen). Registreer de callback-URL `<server origin>/oauth/github/callback` en laat **Expire user authorization tokens** aan staan. Klik op **Testen** nadat je de app-ID, RSA-`.pem`-privésleutel, client-ID en client-secret hebt geplakt.
 
-Alleen werkruimtebeheerders zien of wijzigen automatiseringstokens. Elk token wordt bij het opslaan bij de forge gecontroleerd: een persoonlijk token wordt geweigerd (een persoonlijk GitLab-toegangstoken, een Atlassian-API-token, of elk Bitbucket-token dat zich als het account van iemand aanmeldt), en ook een token dat de repo waarvoor het bedoeld is niet kan lezen.
+Voor headless installaties vul je eenmalig vanuit het `.env`-bestand van de server (exporteer geheimen nooit in de shell-omgeving; in Docker koppel je het aan `/app/bin/.env`):
 
-- **Voor één repo:** open **Instellingen → Werkruimte → Repository's**. De kaart **Automatiseringstokens** toont elke GitLab- en Bitbucket-repo met de bot die daar handelt, **Gebruikt het token van de workspace**, of **Geen token. Automatisering is hier gepauzeerd.** Druk op **Token toevoegen** in de rij van die repo.
-- **Voor elke repo op een forge:** open **Instellingen → Werkruimte → Integraties**, zoek de kaart **Automatiseringstokens** en druk op **Token toevoegen** bij de GitLab- of Bitbucket-rij. Repo's die het token niet kan lezen worden na het opslaan genoemd en blijven gepauzeerd.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-Het token van de repo zelf gaat voor dat van de werkruimte. Wanneer achtergrondwerk al is gepauzeerd, krijgen beheerders ook **Token toevoegen** direct op de melding over repotoegang. **Token bijwerken** vervangt een token; het prullenbakpictogram verwijdert het, en elke repo die daarna zonder token blijft, wordt gepauzeerd. Als de forge een opgeslagen token later weigert (ingetrokken of verlopen), zegt de rij dat, en blijven de repo's die het dekte gepauzeerd tot je het vervangt.
+</details>
 
-| Forge         | Automatiseringstoken                                                                                     | Waar je hem aanmaakt                                           |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab**    | Een **project- of groepstoegangstoken** met `read_api` en `read_repository`; voeg `api` en `write_repository` toe voor opmerkingen, merge requests en pushes | Het project of de groep → Settings → Access tokens             |
-| **Bitbucket** | Een **repository-, project- of werkruimtetoegangstoken** met lezen van de repository, plus schrijven van pull requests voor opmerkingen en pull requests (schrijven van de repository voor pushes) | De repository, het project of de werkruimte → Settings → Access tokens |
+## Commit-vermelding en geverifieerde ondertekening
 
-GitLab toont het werk als de botgebruiker van het token; Bitbucket toont het onder de naam van het toegangstoken.
+Werk dat jij start, wordt gecommit als **jij** (onder je geverifieerde forge-e-mailadres); geplande runs en webhook-runs committen als de **Control Center-bot** (nooit ondertekend).
 
-## Je ziet alleen wat je eigen account kan zien
+Open **Instellingen → Jij → Commits**:
 
-Een pull request van een repo bereikt je alleen als je werkruimterol die repo toestaat **en je eigen account op die forge hem kan lezen**. Beheerders en de eigenaar van de werkruimte volgen dezelfde regel. Zijn er repo's verborgen, dan zeggen het postvak en de PR-wachtrij hoeveel en waarom, zonder ze te noemen:
+- Zet **Control Center als co-auteur vermelden** aan (admins stellen de standaard voor de werkruimte in onder **Instellingen → Werkruimte → Algemeen**).
+- Klik op **Ondertekeningssleutel aanmaken** onder **Geverifieerde commits** en voeg de publieke SSH-sleutel toe als **Signing Key** op GitHub (**Settings → SSH and GPG keys**) of GitLab (**Preferences → SSH Keys**, gebruikstype **Ondertekenen**). Voeg hem **niet** toe aan Bitbucket (waar SSH-sleutels ook als aanmeldsleutels dienen).
 
-- **Log in bij GitHub om pull requests uit nog 3 repository's te zien**: je hebt die forge hier nog niet gekoppeld. Log in en ze verschijnen
-- **3 repository's zijn verborgen omdat je GitHub-account ze niet kan zien**: vraag iemand met toegang op de forge
-- **3 repository's zijn verborgen omdat je er in deze werkruimte geen toegang toe hebt**: vraag een werkruimtebeheerder om toegang
-- **Je toegang tot nog 3 repository's wordt gecontroleerd…**: kort zichtbaar terwijl Control Center nagaat wat je account kan lezen
+De privésleutel blijft op de server; **Sleutel verwijderen** stopt het ondertekenen direct.
 
-Voor code geldt dezelfde regel. Om de bestanden, diffs of zoekresultaten van een repository te openen, of een terminal erop, heb je het leesrecht ervan in deze werkruimte nodig, en je eigen forge-account moet hem kunnen lezen; werkruimtebeheerders ook, alleen de serverbeheerder is uitgezonderd. Reviewruimtes en pipelineruns over een pull request die je niet kunt zien, zijn voor jou ook verborgen. Zie [Code volgt de forge](/nl-NL/handleiding/concepten/autorisatie/#code-volgt-de-codehost).
+## Vergelijking van forge-functies
 
-## Gemengde werkruimtes
+Alle drie ondersteunen het weergeven en openen van PR's, diffs, inline- en algemene opmerkingen, reviews, samenvoegen en sluiten (GitLab noemt ze merge requests).
 
-Control Center weet wie je bent **per forge**, dus “wacht op mijn review” en “gemaakt door mij” kloppen voor elke repo. Een forge die platligt, tegen een limiet aanloopt of niet verbonden is, laat de andere ongemoeid. Een repo die de server niet meer kan bereiken, valt weg, en de **melding over repotoegang** noemt die met de oplossing: installeer de GitHub-app op de organisatie, voeg de repo toe aan de repositories van de app, hervat een opgeschorte installatie, laat het verantwoordelijke lid opnieuw inloggen, of voeg een automatiseringstoken toe voor een GitLab- of Bitbucket-repo.
+| Functie | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Gebundelde reviews (in wachtrij) | Ja | Ja | Nee |
+| Wijzigingen aanvragen | Ja | Ja | Ja |
+| Review opnieuw aanvragen / threads oplossen / bekeken status synchroniseren | Ja | Nee | Nee |
+| Reacties / teamreviewers / concept-PR's / labels | Ja | Ja | Nee |
+| CI-status op PR | Ja | Ja | Ja |
+| Inzoomen op CI-joblogs | Ja | Ja | Nee |
+| Opnieuw uitvoeren van CI / conflictoplossing / PR-stapels / polling van meldingen | Ja | Nee | Nee |
+| PR-headref aan de serverzijde | Ja | Ja | Nee |
 
-## Wat elke forge kan
-
-Elke forge ondersteunt de kernlus: pull requests tonen en openen, diffs lezen, inline en op het hoogste niveau reageren, reviewen, mergen en sluiten. GitLab noemt een pull request een **merge request**. Daarbuiten verschillen de forges, en Control Center verbergt wat een forge niet kan:
-
-| Mogelijkheid                      | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Gebundelde reviews (in wachtrij)  |   ✓    |   ✓    |     —     |
-| Wijzigingen aanvragen             |   ✓    |   ✓    |     ✓     |
-| Review opnieuw aanvragen          |   ✓    |   —    |     —     |
-| Reactiedraden oplossen            |   ✓    |   —    |     —     |
-| Status “bekeken” per bestand gesynchroniseerd |   ✓    |   —    |     —     |
-| Emoji-reacties                    |   ✓    |   ✓    |     —     |
-| Team-/groepsreviewers             |   ✓    |   ✓    |     —     |
-| Voorgestelde reviewers            |   ✓    |   —    |     ✓     |
-| Concept / klaar voor review       |   ✓    |   ✓    |     —     |
-| Labels                            |   ✓    |   ✓    |     —     |
-| CI-resultaten op een PR           |   ✓    |   ✓    |     ✓     |
-| Inzoomen op de stappen/logs van een CI-job |   ✓    |   ✓    |     —     |
-| CI opnieuw uitvoeren              |   ✓    |   —    |     —     |
-| Mergeconflicten oplossen          |   ✓    |   —    |     —     |
-| Gestapelde pull requests          |   ✓    |   —    |     —     |
-| Sjablonen voor PR-beschrijvingen  |   ✓    |   ✓    |     —     |
-| Meldingen pollen                  |   ✓    |   —    |     —     |
-| Uitgebreide gebruikersprofielen   |   ✓    |   ✓    |     —     |
-| PR-headref aan de serverzijde     |   ✓    |   ✓    |     —     |
-
-Waar een mogelijkheid ontbreekt, verslechtert de functie op een eerlijke manier:
-
-- **Bekeken-status** werkt nog steeds, maar alleen op het apparaat waarop je hem instelt.
-- **Gebundelde reviews** op Bitbucket plaatsen opmerking na opmerking, dus reviewers zien ze afzonderlijk binnenkomen in plaats van allemaal tegelijk.
-- **Geen PR-headref** op Bitbucket betekent dat het uitchecken van een pull request de bronbranch op naam ophaalt; dat mislukt zodra die branch is verwijderd.
-
-## Problemen oplossen
-
-### Achtergrondwerk op een GitLab- of Bitbucket-repo is gepauzeerd
-
-De repo heeft geen automatiseringstoken dat hem kan lezen. Een werkruimtebeheerder voegt er een toe voor de repo of voor de hele werkruimte; zie [Een automatiseringstoken toevoegen](#een-automatiseringstoken-toevoegen). Je eigen persoonlijke token heft de pauze niet op: achtergrondwerk gebruikt nooit het token van een lid.
-
-### Een GitLab- of Bitbucket-token wordt geaccepteerd, maar latere verzoeken mislukken
-
-Bij opslaan controleert Control Center het account achter het token, niet de scopes ervan. Controleer de scopes en de vervaldatum van het token op de forge. Voor Bitbucket voer je je Atlassian-accountmail samen met het API-token in.
-
-### Een repo laat zich niet registreren
-
-Registratie vereist alle drie: het pad ligt binnen een git-worktree, er is een `origin`-remote, en die remote wijst naar github.com, gitlab.com of bitbucket.org. De `origin` moet ook de repository zijn die je koppelt, en een map buiten de eigen opslag van de werkruimte kan alleen door de serverbeheerder worden gekoppeld. Zie [Repos toevoegen aan een werkruimte](/nl-NL/handleiding/gidsen/repos-toevoegen/).
-
-### Ik heb toegang maar de repository zegt dat mijn account hem niet kan lezen
-
-Je eigen forge-account kan die repository niet lezen, dus de code blijft voor jou gesloten, ongeacht wat de werkruimte toekent. Meld je aan bij de forge onder **Codehosting** hierboven, of vraag toegang tot de repository op de forge.
-
-### "Je forge-toegang kon niet worden bevestigd"
-
-De forge kon niet worden bereikt om je toegang te controleren, dus Control Center weigerde in plaats van te gokken. Probeer het over een moment opnieuw.
-
-### Een repository verwijst nu naar een andere repository
-
-De repository achter dat pad is veranderd: hij is verwijderd en opnieuw aangemaakt, of verplaatst en vervangen. Control Center stuurt er niets naar totdat een werkruimte-admin op de melding of op de rij van de repository op **Opnieuw koppelen** klikt. Een gewone hernoeming of overdracht wordt vanzelf gevolgd en toont dit nooit.
+Klik op de avatar van een GitHub-gebruiker of -team om hun profiel en de PR-geschiedenis in de werkruimte te openen (`/users/<login>`, `/teams/<org>/<team>`). In de titelbalk verschijnt ook een statuschip wanneer GitHub, Claude, OpenAI of Kimi storingen melden.
 
 ## Gerelateerde gidsen
 
-- [Repos toevoegen aan een werkruimte](/nl-NL/handleiding/gidsen/repos-toevoegen/)
-- [GitHub-integratie instellen](/nl-NL/handleiding/gidsen/github-integratie/)
-- [Een PR reviewen en mergen](/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/)
-- [Je postvak in triëren](/nl-NL/handleiding/gidsen/postvak-in-trieren/)
+- [Repositories toevoegen en code doorzoeken](/nl-NL/handleiding/gidsen/repos-toevoegen/)
+- [Pull-requests reviewen en mergen](/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/)
+- [Control Center Connect hosten](/nl-NL/handleiding/gidsen/connect-server-draaien/)
+
+## Gerelateerde concepten
+
+- [Rechten, rollen en SSO](/nl-NL/handleiding/concepten/autorisatie/)
+- [Referentie van Control Center Connect](/nl-NL/handleiding/referentie/connect/)

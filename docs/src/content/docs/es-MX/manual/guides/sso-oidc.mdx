@@ -1,81 +1,61 @@
 ---
-title: Conectar un proveedor OpenID Connect
-description: Conecta cualquier emisor OIDC —Pocket ID, Keycloak, Auth0, Zitadel— con el inicio de sesión de Control Center.
+title: Inicio de sesión único (SSO y SCIM)
+description: Conecta OpenID Connect o SAML 2.0 (Okta, Keycloak, Auth0, Zitadel, Pocket ID), valida configuraciones en tu navegador y aprovisiona usuarios con SCIM.
 slug: es-MX/manual/guias/sso-oidc
-sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
+sourceHash: 139759286499902692087cc3f168f6af2b64dffa
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Funciona cualquier emisor certificado por OIDC: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace y otros siguen los mismos pasos.
+Los propietarios del servidor configuran el inicio de sesión único en **Ajustes → Servidor → Inicio de sesión único**.
 
-## Requisitos previos
+## Conecta OpenID Connect (OIDC)
 
-- Un proveedor OIDC en el que puedas crear un cliente. Anota su **ID de cliente** y su **URL del emisor** (la base bajo la que vive el documento
-  `.well-known/openid-configuration`), además de su **secreto de cliente** si es un cliente confidencial. Un cliente público con PKCE no necesita ninguno; algunos proveedores lo llaman «SPA»
-  o «nativo»
-- La URL del emisor debe ser **https** (`http` solo para `localhost`,
-  `127.0.0.1` o `::1`)
-- Eres el **propietario del servidor**
+Funciona con cualquier emisor OIDC (Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace). La URL del emisor debe ser `https` (se permite `http` en `localhost`/`127.0.0.1`/`::1`).
 
-## Pasos
-
-1. Abre **Ajustes → Servidor → Inicio de sesión único** y cambia a
-   **OpenID Connect**.
-2. Completa la **URL del emisor** y el **ID de cliente**, y el **Secreto del cliente (opcional)** cuando el proveedor lo haya emitido.
-3. En el proveedor, registra la redirección
-   `https://<your-server>/oidc/callback` en ese cliente, y permite los alcances `openid profile email`.
-4. Si tus grupos viven bajo un claim distinto de `groups`, especifica el
-   nombre en **Claim de grupos**; asigna grupos a roles si quieres (SSO nunca
-   puede otorgar el rol de propietario).
-5. Si las personas ya tienen cuentas en este servidor, confirma primero sus direcciones: consulta [Cómo coinciden los inicios de sesión con las cuentas existentes](#cómo-coinciden-los-inicios-de-sesión-con-cuentas-existentes).
-6. Elige la política de pertenencia (**Añadir usuarios a cada espacio en el primer inicio de sesión**, o requerir invitaciones por espacio de trabajo), activa **Usar OpenID Connect para iniciar sesión** y presiona **Guardar conexión**.
-7. Presiona **Probar conexión**. Comprueba el documento de descubrimiento del emisor, todo salvo el recorrido de ida y vuelta por el navegador. Para comprobar también el registro del cliente, usa el [verificador de abajo](#verifica-tu-configuración-desde-esta-página).
-8. Inicia sesión: la pantalla de conexión web muestra **Iniciar sesión con OpenID Connect**, o abre `https://<your-server>/oidc/login` directamente.
-9. Opcional: para que el SSO sea la única forma de entrar, desactiva **Permitir el emparejamiento manual (códigos de invitación y claves de emparejamiento)** en la tarjeta **Emparejamiento manual**. El servidor lo rechaza mientras no haya una conexión SSO activa.
-
-Los navegadores de los usuarios deben llegar al servidor; el emisor nunca lo llama.
-[Aprovisionamiento SCIM](/es-MX/manual/guias/sso-scim/) es la excepción.
-
-## Cómo coinciden los inicios de sesión con cuentas existentes
-
-Un inicio de sesión encuentra una cuenta existente por su identidad SSO fijada, o por una dirección de correo que avalan tanto el proveedor (`email_verified: true`) como la cuenta. Una dirección que alguien escribió en su propio perfil o en una invitación no coincide con nada, así que confirma esas primero: abre **Ajustes → Servidor → Personas** y usa **Confirmar correo** en cada fila marcada **Correo no confirmado**. De lo contrario, cada una de esas personas obtiene una segunda cuenta en su primer inicio de sesión SSO, o se le rechaza si **Aprovisionar usuarios desconocidos en el primer inicio de sesión** está desactivado. Las reglas completas están en la [referencia de SSO](/es-MX/manual/referencia/sso/#coincidencia-de-cuentas).
-
-Algunos proveedores omiten `email_verified`; Microsoft Entra ID lo hace por defecto. Con un proveedor así, un primer inicio de sesión nunca puede encontrar una cuenta existente por correo. Permite que el primer inicio de sesión cree la cuenta, o configura el proveedor para que envíe `email_verified` y confirma las direcciones.
-
-## Verifica tu configuración desde esta página
-
-El verificador de abajo se ejecuta en tu navegador. Obtiene directamente el
-documento de descubrimiento de tu emisor, así que este sitio nunca lo ve, y
-aplica las reglas del servidor: un emisor https que coincida con el
-documento, endpoints en el propio origen del emisor, PKCE S256 y el método de
-autenticación de tokens que necesita tu tipo de cliente. Con un ID de cliente
-y la dirección del servidor, puede abrir un inicio de sesión de prueba que
-muestra si el cliente y su URI de redirección están registrados. Nunca pide
-el secreto de cliente.
+1. En **OpenID Connect**, introduce **URL del emisor**, **ID de cliente** y, opcionalmente, **Secreto de cliente** (dejarlo vacío conserva el secreto guardado; omítelo en clientes PKCE públicos).
+2. En el proveedor, registra la redirección `https://<your-server>/oidc/callback` con los alcances `openid profile email`.
+3. Opcionalmente, define el **Claim de grupos** (predeterminado `groups`) y asigna grupos a roles del espacio de trabajo (SSO nunca puede otorgar el rol `owner`).
+4. Confirma primero los correos de los usuarios existentes (**Ajustes → Servidor → Personas → Confirmar correo**) para que no obtengan cuentas duplicadas (consulta [Coincidencia de cuentas](#coincidencia-de-cuentas)).
+5. Elige la política de pertenencia (**Añadir usuarios a cada espacio en el primer inicio de sesión**, o requerir invitaciones), activa **Usar OpenID Connect para iniciar sesión**, haz clic en **Guardar conexión** y ejecuta **Probar conexión**.
+6. Prueba un inicio de sesión en `https://<your-server>/oidc/login`. Opcionalmente, desactiva **Permitir emparejamiento manual** en la tarjeta **Emparejamiento manual** una vez que SSO esté activo.
 
 <SsoCheck kind="oidc" />
 
-## Solución de problemas
+## Conecta SAML 2.0 (p. ej., Okta)
 
-### Un inicio de sesión falla en el intercambio de tokens
+1. Quédate en **SAML** en **Ajustes → Servidor → Inicio de sesión único**.
+2. Pega el `EntityDescriptor` XML completo de tu IdP en **XML de metadatos del IdP** y haz clic en **Probar conexión**.
+3. Haz clic en **Copiar metadatos SP** y registra estos valores en tu IdP:
+   - **URL de ACS:** `https://<your-server>/saml/acs`
+   - **ID de entidad:** `https://<your-server>/saml` (fija el **ID de entidad del SP** si los usuarios acceden mediante varias URL)
+4. Elige las políticas de pertenencia y de aprovisionamiento, confirma los correos de los usuarios existentes, activa **Usar SAML para iniciar sesión** y haz clic en **Guardar conexión**.
+5. Prueba en una ventana privada en `https://<your-server>/saml/login`.
 
-El registro del servidor indica el error del proveedor. `invalid_client` casi siempre significa que el cliente es confidencial y que su secreto falta o es incorrecto: pégalo en **Secreto del cliente (opcional)**, o haz público el cliente en el proveedor. Dejar el campo en blanco al guardar conserva el secreto guardado.
+<SsoCheck kind="saml" />
 
-### Alguien obtuvo una segunda cuenta después de activar SSO
+*(Ambos verificadores se ejecutan completamente en tu navegador y nunca ven secretos de cliente.)*
 
-La dirección de su cuenta existente no estaba confirmada, o el proveedor no envió `email_verified: true`. La nueva cuenta queda fijada a su identidad SSO, así que es la que sus inicios de sesión usan desde ahora. Confirma las direcciones antes de que la siguiente persona inicie sesión.
+## Coincidencia de cuentas
 
-### "Esta cuenta ya está vinculada a otra identidad de SSO"
+Un inicio de sesión coincide con una cuenta existente por su identidad SSO fijada, o por un correo verificado por **ambos**, el IdP (`email_verified: true`) y Control Center (**Ajustes → Servidor → Personas → Confirmar correo**). Proveedores como Microsoft Entra ID omiten `email_verified` por defecto: configúralo o deja que el primer inicio de sesión cree la cuenta.
 
-El inicio de sesión encontró una cuenta por su correo verificado, pero esa cuenta ya está fijada a otro sujeto u otro emisor: una persona distinta en el proveedor, la misma persona bajo un proveedor nuevo, o una cuenta que SCIM creó con su propio identificador. Inicia sesión con la identidad a la que la cuenta se vinculó por primera vez.
+## Aprovisiona y desaprovisiona con SCIM
+
+Usa SCIM (Okta, Entra ID, etc.) para que la baja en el IdP revoque el acceso a Control Center de inmediato. Requiere una URL de servidor **HTTPS accesible públicamente** (los servidores solo de relé no pueden recibir envíos de SCIM).
+
+1. En la tarjeta **Aprovisionamiento de usuarios (SCIM)**, copia el **Endpoint SCIM** (`https://<your-server>/scim/v2/Users`) y haz clic en **Generar token** (se muestra una sola vez; regenerarlo invalida el anterior de inmediato).
+2. Configura tu IdP con `Authorization: Bearer <token>` y `userName` (correo) como ID de usuario. Omite `externalId` si es posible (una discrepancia en `externalId` provoca el mensaje *"Esta cuenta ya está vinculada a una identidad SSO diferente"*; si no hay alternativa, desactiva la creación de usuarios en el IdP y deja que SSO cree las cuentas en el primer inicio de sesión).
+3. Envía un usuario de prueba y verifica su inicio de sesión SSO antes de implementarlo de forma general.
+
+**Desaprovisionamiento (`active: false` / `DELETE`):** se rechaza si el usuario es propietario de un espacio de trabajo (transfiere primero la propiedad); de lo contrario, revoca todas las sesiones de dispositivo en segundos, elimina todas las pertenencias a espacios de trabajo y desactiva la cuenta. Reactivar restaura solo el inicio de sesión, no las pertenencias. *(El envío de grupos devuelve `501`; el mapeo de grupos se ejecuta al iniciar sesión.)*
 
 ## Guías relacionadas
 
-- [Inicia sesión en tu equipo con SSO](/es-MX/manual/tutoriales/sso/)
-- [Aprovisionar usuarios con SCIM](/es-MX/manual/guias/sso-scim/)
+- [Miembros y acceso al espacio de trabajo](/es-MX/manual/guias/administrar-miembros/)
+- [Autoalojar un servidor y trabajadores de flota](/es-MX/manual/guias/ejecutar-servidor-headless/)
 
 ## Conceptos relacionados
 
-- [Inicio de sesión único](/es-MX/manual/conceptos/sso/)
-- [Referencia de configuración de SSO](/es-MX/manual/referencia/sso/)
+- [Permisos, roles y SSO](/es-MX/manual/conceptos/autorizacion/)
+- [Sandboxes, SSO y referencia del puente de chat](/es-MX/manual/referencia/backends-de-sandbox/#configuración-de-sso)

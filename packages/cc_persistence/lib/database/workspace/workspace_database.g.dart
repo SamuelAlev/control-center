@@ -92109,7 +92109,7 @@ class DocumentsTableData extends DataClass
   /// Optional icon tint color key/hex.
   final String? iconColor;
 
-  /// Head document body (Markdown, `.markdraw`, or `blocks@1` JSON).
+  /// Head document body (Markdown, JSON Canvas, or `blocks@1` JSON).
   final String content;
 
   /// Head revision id in `document_revisions` (optimistic-concurrency token).

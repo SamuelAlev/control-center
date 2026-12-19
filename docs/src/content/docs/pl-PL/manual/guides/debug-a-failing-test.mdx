@@ -1,107 +1,58 @@
 ---
-title: Debuguj padający test z agentem
-description: Zleć agentowi ustawienie punktu przerwania, uruchomienie pod debuggerem i odczytanie prawdziwej ramki stosu zamiast dodawania instrukcji print.
+title: Debugowanie kodu i eksplorowanie danych
+description: Zleć agentom sprawdzanie błędów pod prawdziwym debuggerem (DAP) lub uruchamianie stanowej analizy w Pythonie i JavaScript z wykresami wstawianymi w wyniku.
 slug: pl-PL/podrecznik/poradniki/debugowanie-padajacego-testu
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-Narzędzie `debug` prowadzi prawdziwą sesję Debug Adapter Protocol. Zatrzymana ramka pokazuje każdą zmienną lokalną i każdego wywołującego oraz pozwala agentowi obliczyć wyrażenie w zasięgu samej ramki; instrukcja print odpowiada tylko na pytanie, które przyszło Ci do głowy przed uruchomieniem.
+Gdy same instrukcje print nie wystarczają, agenci mają do dyspozycji dwa interaktywne narzędzia uruchomieniowe we wbudowanym środowisku agenta: **`debug`** (prawdziwa sesja Debug Adapter Protocol) oraz **`eval`** (trwały interpreter w stylu notebooka).
 
-## Zanim zaczniesz
+## Debugowanie błędnego testu lub błędu (`debug`)
 
-Adapter uruchamia się tylko wtedy, gdy checkout ma znacznik projektu **i** plik binarny adaptera da się znaleźć. Poproś agenta, aby sprawdził:
+Poproś agenta, aby ustawił punkt przerwania i sprawdził żywe ramki stosu zamiast rozrzucać logi:
 
-```
-debug(op: "adapters")
-```
+> Funkcja `compute` w `bin/main.dart` zwraca nieprawidłową wartość. Ustaw punkt przerwania w wierszu przypisującym `product`, uruchom pod debuggerem i powiedz mi, jakie faktycznie są `a` i `b`.
 
-Odpowiada tym, co znalazło, albo wskazuje, której połowy brakuje.
+### Obsługiwane adaptery
+
+Agent sprawdza dostępność za pomocą `debug(op: "adapters")`. Muszą istnieć zarówno znacznik projektu, jak i plik binarny adaptera (dla Pythona uruchomienia w piaskownicy sprawdzają najpierw `.venv/bin` i `venv/bin`, a dopiero potem `$PATH`).
 
 | Język          | Adapter                      | Znacznik                                        | Instalacja                                 |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                  | Dostarczany z SDK — nic nie trzeba robić   |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Dostarczany z SDK |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                      |
-| Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                  | Dostarczany z LLVM                         |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Dostarczany z LLVM |
 | Go             | `dlv dap`                    | `go.mod`                                        | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-W uruchomieniu w piaskownicy `debugpy` jest szukany w `.venv/bin` lub `venv/bin` projektu przed `$PATH`; bez piaskownicy — tylko w `$PATH`.
+### Typowy przebieg pracy
 
-## Najpierw ustaw punkt przerwania, potem uruchom
+1. **Ustaw punkty przerwania** (przed uruchomieniem lub po nim): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Uruchom aplikację** (albo `attach` do jednego z przekierowanych portów uruchomienia): `debug(op: "launch", program: "bin/main.dart")`. Jeśli program zakończy działanie bez zatrzymania, punkt przerwania nie został powiązany (pusta linia, komentarz lub niekompilowana linia).
+3. **Sprawdzaj:** `stack`, `scopes(frame_id)`, `variables(reference)` i `evaluate(expression, frame_id)`. Krokuj poleceniami `continue`, `step_over`, `step_in`, `step_out` lub `pause`.
+4. **Zakończ:** zawsze wywołuj `debug(op: "terminate")`, aby zwolnić porty i blokady. Sesje zamykają się automatycznie po 30 minutach lub przy zatrzymaniu serwera (jedna sesja na rozmowę).
 
-Punkty przerwania można ustawić **przed** utworzeniem sesji. Poproś agenta o coś w rodzaju:
+Limity wyjścia: 50 potomków na zakres, 400 znaków na wartość i 30 ramek stosu.
 
-> Funkcja `compute` w `bin/main.dart` zwraca nieprawidłową wartość. Ustaw punkt przerwania w wierszu, który przypisuje `product`, uruchom to pod debuggerem i powiedz mi, jakie faktycznie są `a` i `b`.
+## Eksploruj dane w trwałym jądrze (`eval`)
 
-Wykona w przybliżeniu:
+Narzędzie `eval` zachowuje zmienne, importy i wczytane DataFrame między wywołaniami, co jest idealne do analizy plików CSV, logów lub ładunków API bez ponownego wczytywania za każdym razem.
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+> Wczytaj `data/runs.csv` i podaj mi czas trwania p95 według agenta. Następnie narysuj średni czas trwania według agenta.
 
-Uruchomienie zgłasza, gdzie się zatrzymało:
+- **Zachowanie notatnika:** ostatnie wyrażenie wypisuje się automatycznie, DataFrame z pandas wyświetlają się jako tabele, a figury `matplotlib` wyświetlają się w linii jako obrazy (do 4 na komórkę).
+- **Magiczne polecenia Pythona 3:** `%pip install x`, `%cd path`, `!command`, `%%bash` i `%%timeit` działają bez potrzeby instalacji Jupyter.
+- **Reset:** `eval(code: "...", reset: true, description: "Start fresh")` odrzuca stan i zaczyna od zera.
+- **Miejsce uruchomienia:** w istniejącym niepublikującym terminalowym rigu Linux w rozmowie albo w piaskownicy uruchomienia na serwerze (nigdy nie uruchamia nowego riga).
+- **Uwaga:** komórki `eval` nie mogą wywoływać narzędzi Control Center; gdy trzeba przeglądać narzędzia w pętli, użyj skryptów [`repl`](/pl-PL/podrecznik/koncepcje/tryb-kodu/).
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
-
-:::caution[Jeśli zamiast tego zgłosi zakończenie programu]
-Punkt przerwania się nie związał. Wiersz pusty, komentarz albo wiersz nieuwzględniony w kompilacji nie może go utrzymać. Wywołanie `breakpoints` wobec aktywnej sesji zgłasza, ile z ustawionych punktów faktycznie zostało umieszczonych.
-:::
-
-## Odczytaj ramkę
-
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
-
-Następnie wejdź w głąb:
-
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
-
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
-
-Obiekt z potomkami zgłasza `[expand: reference N]`. Dla wszystkiego, czego nie widać jako zmiennej lokalnej:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-Aby przejść dalej, agent używa `continue`, `step_over`, `step_in`, `step_out` albo `pause`.
-
-## Podłącz się do czegoś, co już działa
-
-Dla zawieszonego procesu, a nie takiego, który dopiero uruchamiasz:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-Port musi być jednym z przekierowanych portów uruchomienia; każdy inny port zostaje odrzucony.
-
-## Zakończ
-
-```
-debug(op: "terminate")
-```
-
-Zawsze kończ sesję: zatrzymany proces zachowuje wszystko, co trzymał, na przykład port, blokadę lub połączenie z bazą danych. Sesja kończy się sama po 30 minutach albo po zatrzymaniu serwera; jest jedna na rozmowę, więc drugie `launch` zostaje odrzucone, dopóki pierwsze się nie zakończy.
-
-Wyjście jest ograniczone: 50 potomków na zakres, 400 znaków na wartość i 30 ramek stosu.
-
-## Powiązane koncepcje
-
-- [Inteligencja kodu](/pl-PL/podrecznik/koncepcje/inteligencja-kodu/)
+Ograniczenia: jedna komórka naraz na jądro, ograniczone wyjście (zachowuje początek i koniec), kończy się wraz z uruchomieniem.
 
 ## Powiązane poradniki
 
-- [Diagnozuj agenta](/pl-PL/podrecznik/poradniki/diagnostyka-agenta/)
-- [Wbudowane narzędzia agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/#debug--sterowanie-debuggerem): każda operacja `debug` i jej argumenty
+- [Testuj na jednorazowych maszynach (rigach)](/pl-PL/podrecznik/poradniki/uzywanie-rigow/)
+- [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
+
+## Powiązane koncepcje
+
+- [Pamięć i inteligencja kodu](/pl-PL/podrecznik/koncepcje/pamiec-i-wiedza/)
+- [Kontekst narzędzi i tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/)

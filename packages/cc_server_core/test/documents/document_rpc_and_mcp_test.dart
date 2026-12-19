@@ -384,7 +384,7 @@ void main() {
       final res = await callOp('documents.create', 'alice', {
         'title': 'System Canvas',
         'kind': 'canvas',
-        'content': '# Architecture Diagram',
+        'content': '{"nodes":[{"id":"a","type":"text","x":0,"y":0,"width":80,"height":40,"text":"Architecture"}],"edges":[]}',
       }) as Map<String, dynamic>;
       final docMap = res['document'] as Map<String, dynamic>;
       final docId = docMap['id'] as String;
@@ -689,13 +689,43 @@ void main() {
         'agent_id': 'agent-1',
         'title': 'Agent Canvas',
         'kind': 'canvas',
-        'content': 'box A -> box B',
+        'content': '{"nodes":[{"id":"a","type":"text","x":0,"y":0,"width":80,"height":40,"text":"box A -> box B"}],"edges":[]}',
       });
       expect(createRes.isError, isFalse);
       final createdJson =
           jsonDecode(createRes.content.first.text) as Map<String, dynamic>;
       final docId = createdJson['id'] as String;
       final rev1 = createdJson['current_revision_id'] as String;
+
+      expect(createdJson.containsKey('canvas_warnings'), isFalse);
+
+      // A canvas holds JSON Canvas: any other body is refused, by name.
+      final notCanvas = await createTool.run({
+        'workspace_id': 'ws1',
+        'agent_id': 'agent-1',
+        'title': 'Old Format',
+        'kind': 'canvas',
+        'content': 'box A -> box B',
+      });
+      expect(notCanvas.isError, isTrue);
+      expect(notCanvas.content.first.text, contains('JSON Canvas'));
+
+      // What the board will leave out is said back to the agent that wrote
+      // it; the body is stored as written.
+      final lossy = await createTool.run({
+        'workspace_id': 'ws1',
+        'agent_id': 'agent-1',
+        'title': 'Lossy Canvas',
+        'kind': 'canvas',
+        'content':
+            '{"nodes":[{"id":"a","type":"hologram","x":0,"y":0,"width":8,'
+            '"height":8}],"edges":[{"id":"e","fromNode":"a","toNode":"gone"}]}',
+      });
+      expect(lossy.isError, isFalse);
+      expect(
+        (jsonDecode(lossy.content.first.text) as Map)['canvas_warnings'],
+        isNotEmpty,
+      );
 
       // Requester Alice was auto-granted owner!
       final aliceDetail = await service.getDetail(

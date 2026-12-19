@@ -1,145 +1,89 @@
 ---
-title: Perintah slash
-description: Semua perintah yang dapat Anda ketik di composer, apa fungsinya, dan di mana perintah itu berjalan.
+title: Perintah slash, pintasan, dan rute
+description: Perintah slash composer, kata kunci khusus, pintasan keyboard, catatan aksesibilitas, dan setiap rute URL aplikasi.
 slug: id-ID/panduan-pengguna/referensi/perintah-slash
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-Perintah yang diketik di composer sebuah space. Perintah-perintah ini terbagi menjadi tiga kelompok berdasarkan tempat pengaruhnya, dan perbedaannya penting: perintah **lokal** tidak pernah terkirim sebagai pesan, sehingga ia tidak muncul di transkrip dan tidak menjangkau agen.
+## Perintah slash
 
-| Tempat perintah berjalan | Artinya                                                                        |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Lokal**          | Ditangani di klien (atau operasi server yang diinisiasi klien). Perintah ini tidak pernah terkirim sebagai pesan, sehingga tidak ada agen yang melihatnya. |
-| **Sisi server**    | Satu panggilan model di sisi server tentang percakapan. Percakapan tidak diubah.     |
-| **Pengiriman**     | Menyetel mode atau direktif untuk run yang dimulai oleh pesan tersebut.              |
+**Lokal** berjalan di klien (tidak ada agen yang melihatnya); **Samping** menjalankan satu panggilan model baca-saja tanpa mengubah riwayat; **Dispatch** mengatur mode dan arahan untuk run.
 
----
+| Perintah | Cakupan | Apa yang dilakukannya |
+| --- | --- | --- |
+| `/plan [request]` | Lokal → dispatch | Ubah percakapan ke mode **Rencana** yang baca-saja (prompt opsional langsung dijalankan) |
+| `/goal [flags] <objective>` | Dispatch | Mulai tujuan yang bertahan (`--budget`, `--max`, `--days`, `--check`, `--checker`, `--fresh`, `--unattended wait\|assume`; teks biasa membuka wawancara). Jeda dan henti ada di kartu tujuan, bukan sebagai perintah slash |
+| `/loop [every <interval>] [flags] <prompt>` | Dispatch | Jadwalkan pengingat berulang yang dimulai sekarang (minimal 60 dtk; hilangkan `every` untuk interval 1–60 mnt yang diatur sendiri). Flag: `--max`, `--days` (default 30), `--budget` |
+| `/schedule <when> [flags] <prompt>` | Dispatch | Jadwalkan pengingat nanti (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Flag sama seperti `/loop` |
+| `/refine` | Kirim | Tinjauan singkat hanya-baca yang mengusulkan perbaikan di bawah **Memori → Peningkatan** (maks. 1 per 20 menit per percakapan) |
+| `/vibe [task]` | Kirim (bawaan) | Mode direktur: alat hanya-baca + 5 verba pekerja yang memunculkan editor paralel |
+| `/compact` | Lokal → server | Ringkas riwayat lama menjadi konteks terpadatkan (tunggu hingga giliran selesai) |
+| `/shake [tool_output\|images\|all]` | Lokal → server | Buang output alat lama dan tangkapan layar tanpa panggilan model (default `tool_output`) |
+| `/context [agent]` | Lokal | Buka tab penjelajah konteks (`Context · <name>`) yang menampilkan biaya token per lapisan |
+| `/handoff [focus]` | Samping | Buat dokumen serah terima cold-start |
+| `/btw <question>` | Samping | Jawab pertanyaan samping tanpa menambahkannya ke transkrip |
+| `/tree` | Lokal | Buka penjelajah cabang untuk melanjutkan dari atau bercabang dari pesan sebelumnya |
+| `/export` | Lokal | Simpan transkrip HTML mandiri (`Documents/ControlCenter/exports/` atau unduhan) |
+| `/dump` | Lokal | Salin transkrip sebagai Markdown ke clipboard (penalaran dihilangkan) |
+| `/todo [subcommand]` | Lokal | Buka atau kelola daftar periksa (`append`, `start`, `done`, `drop`/`rm`, `edit`, `copy`, `export`, `import`) |
+| `/skill:<name> [args]` | Kirim (bawaan) | Terapkan skill ruang kerja yang terpasang (atau `/skill:<repo>:<name>` untuk skill repo) |
+| `/<custom> [args]` | Kirim (bawaan) | Jalankan perintah Markdown di bawah `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands`, atau `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-## Mengarahkan run
+**Kata kunci ajaib (harness bawaan, huruf kecil mandiri di luar blok kode):** `ultrathink` (upaya penalaran maksimum untuk giliran), `orchestrate` (delegasi paralel + verifikasi).
 
-### `/plan`
+## Pintasan keyboard
 
-**Lokal → pengiriman.** Mengaktifkan mode rencana pada percakapan: worktree yang sepenuhnya hanya baca dan permukaan alat yang dibatasi pada `read`. `/plan` saja hanya membalik mode dan tidak pernah terkirim sebagai pesan; dengan sebuah prompt, sisa baris itulah yang memulai run.
+Tekan `?` di aplikasi untuk lembar contekan. `Cmd` = `⌘` di macOS, `Ctrl` di Windows/Linux. *(Peramban web memesan `Cmd/Ctrl` + `T`, `W`, `N`, `1–9`.)*
 
-### `/goal [flags] <objective>`
+| Cakupan | Pintasan | Aksi |
+| --- | --- | --- |
+| **Global** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | Palet perintah / lembar pintasan / Pengaturan |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | Urungkan / ulangi (di luar kolom teks) |
+| | `Cmd/Ctrl+Shift+T` | Alihkan tema (di luar tab space/PR, tempat tombol ini membuka kembali tab yang ditutup) |
+| | `Cmd/Ctrl+Shift+Alt+F` | Alihkan mode fokus |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | Pengalih / sebelumnya / berikutnya / ruang kerja 1–9 |
+| **Kotak masuk & daftar PR** | `F` / `R` / `Enter` | Menu filter / segarkan (daftar PR) / buka PR yang fokus |
+| **Detail PR & Space** | `Cmd/Ctrl+P` / `W` / `Shift+T` | Buka file / tutup tab / buka kembali tab yang ditutup (hingga 20) |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | Buka editor / alihkan bilah sisi / dikte / space baru |
+| | `J` / `K` / `Enter` | Space berikutnya / sebelumnya, atau kirim pesan (komposer) |
+| **Penampil diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Berkas berikutnya / sebelumnya / tandai sudah dilihat / ciutkan / daftar berkas / cari (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
+| **Pemilih ruang kerja** | `Cmd/Ctrl+N` / `Enter` | Ruang kerja baru / buka yang dipilih |
+| **Pengaturan** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Cari / berikutnya / sebelumnya halaman / agen atau repo baru / pindai ulang adapter |
+| **Umpan berita** | `J` / `K` / `Enter` / `S` / `R` | Berikutnya / sebelumnya / buka / tandai / segarkan |
+| **Profil** | `R` / `/` / `Cmd/Ctrl+F` | Segarkan / fokus ke pencarian |
 
-**Pengiriman.** Memulai tujuan yang tahan lama: agen mengerjakan sasaran dalam segmen, melintasi restart, sampai server memverifikasi bahwa sasaran itu selesai, seseorang menutupnya, atau ia mencapai batas. Lihat [Kejar tujuan](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/).
+**Aksesibilitas:** navigasi keyboard penuh (Tab/panah/Home/End), `Escape` menutup menu dan dialog, `Shift+F10` membuka menu konteks, `F6` memfokuskan toast terbaru, gerak berkurang dan skala teks sistem dihormati, geser dua jari kembali atau maju di desktop.
 
-Mengetik `/goal` beserta teks lebih dulu membuka **wawancara tujuan** — proses singkat yang meminta kriteria keberhasilan yang dapat diputuskan evaluator tanpa penilaian subjektif, pemeriksaan yang harus lolos, batas cakupan, dan kondisi berhenti, lalu menawarkan pemeriksa terpisah, segmen baru, dan opsi agar agen menjawab pertanyaannya sendiri. Setiap langkah menawarkan **Lewati dan jalankan apa adanya**.
+## Peta rute
 
-Flag dapat berada di mana saja dalam pesan: `--budget <dollars>` (anggaran tujuan, 50 secara default), `--max <N>` (batas segmen), `--days <N>` (tenggat), `--check "<command>"` (hingga 5), `--checker <agent>`, `--fresh` dan `--unattended wait|assume`; [Mulai tujuan](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/#memulai-tujuan) menjelaskan fungsi masing-masing. Flag yang tidak dikenal atau yang diulang ditolak dan draf tetap ada di penyusun pesan. Bagian `## Success criteria`, `## Boundaries`, `## Stop conditions` dan `## Checks` menjadi kontrak tujuan.
+**Tanpa awalan:** `/splash`, `/onboarding`, `/workspaces`, `/workspaces/:workspaceId` (→ `/inbox`).
 
-`/goal pause`, `/goal resume`, dan `/goal drop` bukan perintah slash. Jeda, lanjutkan, dan hentikan ada di kartu tujuan di panel **Umum** percakapan dan di tab tujuan.
+**Rute ruang kerja** (di bawah `/workspaces/:workspaceId`):
 
-### `/loop [every <interval>] [flags] <prompt>`
+| Jalur | Parameter | Layar |
+| --- | --- | --- |
+| `/inbox` | — | Kotak masuk terpadu |
+| `/spaces`, `/spaces/:spaceId` | `?m=`, `?tab=` | Space dan tautan dalam ke pesan atau tab |
+| `/documents`, `/mine`, `/shared`, `/trash`, `/:documentId` | — | Dokumen dan kanvas |
+| `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tiket dan proyek |
+| `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Daftar PR, komposer, workbench |
+| `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Daftar pipeline, peluncur, detail run |
+| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
+| `/meetings`, `/record`, `/:meetingId` | — | Daftar rapat, perekam, tulisan rapat |
+| `/calendar`, `/calendar/:eventId` | — | Tampilan kalender dan detail acara |
+| `/newsfeed`, `/newsfeed/article/:articleId` | — | Feed dan pembaca |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Penggunaan, Insights, Live, Kualitas, skrip |
+| `/users/:login`, `/teams/:organization/:slug` | — | Profil pengguna dan tim GitHub |
+| `/api-keys` | — | Kunci API (hanya URL) |
 
-**Pengiriman.** Membuat jadwal yang membangunkan agen dengan prompt sekarang dan kemudian lagi: setiap interval (minimal 60 detik), atau, tanpa `every`, setelah jeda yang dipilih agen setiap kali (1 hingga 60 menit). `--max <N>` membatasi run, `--days <N>` mengakhirinya (30 hari secara default), `--budget <dollars>` membatasi pengeluarannya. Lihat [Jadwal dan pengingat](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/).
+**Rute pengaturan** (`/settings` → `/settings/you/profile`):
 
-### `/schedule <when> [flags] <prompt>`
-
-**Pengiriman.** Membuat jadwal yang membangunkan agen nanti: `in 2h`, `at 09:00` (waktu berikutnya di zona waktu ruang kerja), `at <ISO time>` atau `cron "0 9 * * 1-5"` (tanda kutip boleh dihilangkan). Menerima `--max`, `--days` dan `--budget` yang sama seperti `/loop`. Ia menunggu waktu pertamanya.
-
-### `/refine`
-
-**Pengiriman.** Meminta tinjauan singkat hanya-baca atas pekerjaan percakapan, yang dapat mengusulkan perbaikan untuk memori, kebijakan, catatan agen, atau skill. Usulan menunggu di tab **Perbaikan** pada [**Pengaturan → Ruang kerja → Memori**](/id-ID/panduan-pengguna/panduan-praktis/kelola-memori/#putuskan-perbaikan) sampai seseorang menerimanya. Paling banyak satu tinjauan per percakapan setiap 20 menit.
-
-`/goal`, `/loop`, `/schedule`, dan `/refine` hanya bertindak pada pesan yang Anda ketik sendiri, di kedua adapter; dari agen, pipeline, atau pengingat, teks yang sama adalah pesan biasa. `/goal`, `/loop`, atau `/schedule` yang tidak dapat dibaca tetap menyimpan draf Anda, dan sebuah baris di atas teks di composer menjelaskan apa yang salah.
-
-### `/vibe [task]`
-
-**Pengiriman. Hanya harness bawaan.** Mengubah sesi menjadi **pengarah**: alatnya sendiri menyusut menjadi `read` ditambah lima kata kerja pekerja, dan pekerja latar belakang yang melakukan pengeditan. Lihat [Arahkan pekerja latar belakang](/id-ID/panduan-pengguna/panduan-praktis/arahkan-pekerja-latar-belakang/).
-
----
-
-## Mengelola konteks
-
-### `/compact`
-
-**Lokal → server.** Melipat riwayat lama menjadi ringkasan berjangkar dan melanjutkan pada konteks yang telah dipadatkan. Perintah ini tidak menerima argumen. Saat agen masih bekerja, perintah ditolak dengan pesan “Agen masih bekerja. Padatkan setelah giliran selesai.”
-
-### `/shake [target]`
-
-**Lokal → server.** Membuang konten yang berat **tanpa** meringkas: tidak ada panggilan model, setiap kata dipertahankan, hanya bagian besar yang tidak akan dibaca ulang siapa pun yang dikosongkan.
-
-| Sasaran       | Yang dibuang                      |
-| ------------- | --------------------------------- |
-| `tool_output` | Hasil alat lama yang tidak penting (default) |
-| `images`      | Tangkapan layar lama, dengan teksnya tetap disimpan |
-| `all`         | Keduanya                          |
-
-### `/context [agent]`
-
-**Lokal.** Membuka penjelajah konteks untuk agen percakapan ini di tabnya
-sendiri: setiap segmen dan bagian dari jendela konteksnya — prompt sistem, skill,
-file konteks, skema alat, riwayat, dan gambar — beserta berapa biaya
-masing-masing dan konten verbatim di baliknya.
-
-Di space dengan **lebih dari satu agen**, `/context` saja membuka jendela yang dibaca oleh indikator konteks di tajuk — agen mana pun yang terakhir bekerja di sini, yaitu agen yang pesannya ada di bagian bawah jejak — dan tab-nya diberi label `Context · <name>` sehingga menjelaskan milik siapa. Sebutkan nama lain untuk beralih: `/context qa` (`@` bersifat opsional). Nama yang diketik harus cocok persis.
-
----
-
-## Bertanya tentang percakapan
-
-Ini menghabiskan satu panggilan model dan **tidak pernah mengubah percakapan**.
-
-### `/handoff [focus]`
-
-**Sisi server.** Menulis dokumen serah terima untuk siapa pun yang mengambil alih pekerjaan ini tanpa bekal: apa tugasnya, apa yang telah dipelajari, apa yang tersisa.
-
-### `/btw <question>`
-
-**Sisi server.** Menjawab pertanyaan tentang pekerjaan sejauh ini tanpa menambahkan pertanyaan atau jawabannya ke transkrip.
-
----
-
-## Menavigasi dan mengekspor
-
-### `/tree`
-
-**Lokal.** Membuka navigator cabang: di mana percakapan bercabang, jalur mana yang sedang ditempuh, dan cara kembali ke jalur yang Anda tinggalkan. Lihat [Cabangkan percakapan](/id-ID/panduan-pengguna/panduan-praktis/cabangkan-percakapan/).
-
-### `/export`
-
-**Lokal.** Menulis percakapan ke file HTML mandiri — kartu alat yang dapat dilipat, tanpa stylesheet, tanpa skrip, tanpa host gambar. Berada di `Documents/ControlCenter/exports/` di desktop dan diunduh di web.
-
-### `/dump`
-
-**Lokal.** Menyalin transkrip ke papan klip sebagai markdown, dengan panggilan alat dalam blok yang dapat dilipat. Penalaran dikecualikan.
-
----
-
-## Semua lainnya
-
-### `/todo [subcommand]`
-
-**Lokal.** Melihat dan mengedit daftar todo percakapan yang tersimpan. `/todo` saja membuka editornya. Subperintah: `append`, `start`, `done`, `drop` (alias `rm`), `edit`, `copy`, `export`, `import`.
-
-### `/skill:<name> [args]`
-
-**Pengiriman. Hanya harness bawaan.** Menerapkan skill yang terpasang.
-
-### `/<your-command> [args]`
-
-**Pengiriman. Hanya harness bawaan.** File markdown mana pun di bawah `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands`, atau `.opencode/commands` di repo. `foo/bar.md` yang bersarang juga dapat dijangkau sebagai `foo:bar`.
-
-Templat: `$1`, `$@`, `$@[start:length]`, dan `$ARGUMENTS`; tanpa placeholder, argumen ditambahkan ke badan perintah. Badan perintah menggantikan pesan Anda; frontmatter seperti `allowed-tools` atau `model` tidak mengubah model atau permukaan alat run. Perintah repo tidak muncul di autocomplete composer.
-
----
-
-## Kata kunci ajaib
-
-Bukan perintah. Di harness bawaan, sebuah kata huruf kecil yang berdiri sendiri di mana pun dalam prompt melampirkan instruksi tersembunyi untuk giliran itu.
-
-| Kata          | Efek                                                              |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | Upaya penalaran maksimum untuk giliran ini                        |
-| `orchestrate` | Delegasikan pekerjaan independen secara paralel dan verifikasi setiap fase |
-
-`orchestrate,` cocok; `orchestrated`, `orchestrate.ts`, `foo::orchestrate`, dan `orchestrate()` tidak, dan kata di dalam blok kode berpagar, kode inline, dan bagian XML diabaikan.
+- **Anda:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
+- **Ruang kerja:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Server:** `connection`, `sso` *(pemilik)*, `providers` (`?adapter=`), `mcp` *(pemilik/admin)*, `voice`, `rigs`, `sandbox`, `people` *(pemilik)*, `audit` *(pemilik/admin)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Lihat juga
 
-- [Chat dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/)
-- [Gunakan mode rencana](/id-ID/panduan-pengguna/panduan-praktis/mode-rencana/)
-- [Kejar tujuan](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)
-- [Riwayat percakapan](/id-ID/panduan-pengguna/konsep/riwayat-percakapan/)
+- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
+- [Personalisasi aplikasi](/id-ID/panduan-pengguna/panduan-praktis/mode-fokus/)
+- [Ruang kerja dan multiplayer](/id-ID/panduan-pengguna/konsep/ruang-kerja/)

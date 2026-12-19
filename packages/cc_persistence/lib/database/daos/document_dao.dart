@@ -154,6 +154,18 @@ class DocumentDao extends DatabaseAccessor<WorkspaceDatabase>
     ).map((row) => documentsTable.map(row.data)).get();
   }
 
+  /// Whether any document in [workspaceId], one in the trash included,
+  /// names [ref] in its body or as its preview picture.
+  Future<bool> anyBodyContains(String workspaceId, String ref) async {
+    final row = await customSelect(
+      'SELECT EXISTS(SELECT 1 FROM documents WHERE workspace_id = ?1 '
+      'AND (instr(content, ?2) > 0 OR preview_blob_ref = ?2)) AS found',
+      variables: [Variable<String>(workspaceId), Variable<String>(ref)],
+      readsFrom: {documentsTable},
+    ).getSingle();
+    return row.read<int>('found') != 0;
+  }
+
   /// Inserts or updates a document row.
   Future<void> upsert(DocumentsTableCompanion entry) =>
       into(documentsTable).insertOnConflictUpdate(entry);

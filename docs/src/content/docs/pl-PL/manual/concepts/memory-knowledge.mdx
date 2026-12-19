@@ -1,90 +1,47 @@
 ---
-title: Pamięć i wiedza
-description: Jak Control Center przechowuje wiedzę agentów, co faktycznie trafia do promptu agenta i dlaczego odczyty pamięci działają w trybie fail-open.
+title: Pamięć i inteligencja kodu
+description: Jak pamięć obszaru roboczego (fakty, zasady, notatniki robocze) trafia do promptów agentów oraz jak graf kodu, LSP, wyszukiwanie strukturalne i debuger się uzupełniają.
 slug: pl-PL/podrecznik/koncepcje/pamiec-i-wiedza
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## Do czego służy pamięć
+Control Center daje agentom dwa rodzaje trwałej świadomości: **pamięć** (to, co Twój zespół ustalił i czego się nauczył) oraz **inteligencję kodu** (to, co Twój kod definiuje, wywołuje i kompiluje).
 
-Bez pamięci każda rozmowa z agentem zaczyna się od zera: tę samą konwencję
-trzeba wyjaśnić od nowa, tę samą decyzję rozstrzygnąć ponownie, ten sam ślepy
-zaułek zbadać jeszcze raz. Pamięć to magazyn w zakresie obszaru roboczego,
-który przetrwa uruchomienia, i istnieje po to, aby wiedza wytworzona przez
-jednego agenta była później znajdowalna przez innego.
+## Pamięć obszaru roboczego: fakty, zasady i notatniki robocze
 
-Ma trzy warstwy, które odpowiadają na różne pytania:
+| Warstwa | Cel | Jak trafia do promptu |
+| --- | --- | --- |
+| **Fakty** | Wiedza z wynikiem pewności (konwencje, wyniki, decyzje) | Wyszukiwane przez `search_memory` (plus krótka lista słów kluczowych przy wysyłaniu) |
+| **Zasady** | Reguły, których agenci muszą przestrzegać, pogrupowane według domeny | **Wszystkie aktywne zasady** są wstrzykiwane do każdego wysłania, bez filtrowania |
+| **Pamięć robocza** | Prywatny notatnik roboczy każdego agenta | Wstrzykiwana do promptu tego agenta dosłownie |
 
-1. **Fakty** — co jest prawdą (konwencja, wynik, decyzja).
-2. **Zasady** — co agenci mają z tym zrobić (reguła normatywna).
-3. **Pamięć robocza** — to, co jeden agent miał w trakcie.
+- **Historia zamiast nadpisywania:** zaprzeczenie fakcie zastępuje stary fakt zamiast go nadpisywać, zachowując ślad audytu.
+- **Zakres:** domeny są albo ogólnoobszarowe, albo przypisane do jednego repozytorium (fakty przypisane do repozytorium są wyżej w rankingu w jego obrębie).
+- **Preambuła wysyłania:** zawiera wszystkie aktywne zasady, notatnik roboczy agenta i do 5 faktów dopasowanych słowami kluczowymi (~1200 znaków, tylko dla zadań z ≥20 znakami). Agenci wywołują `search_memory` w celu hybrydowego przywoływania słowami kluczowymi i semantycznie (przywoływanie semantyczne wymaga zainstalowanego modelu osadzeń *przed* zapisaniem faktów).
+- **Kto zapisuje:** agenci zapisują przez `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` i `harmonize_memory`. Po zweryfikowanym celu lub `/refine` proponowane **ulepszenia** czekają na zatwierdzenie przez człowieka.
 
-To rozróżnienie ma znaczenie, bo do agenta trafiają różnymi drogami. Fakty są
-wyszukiwane. Zasady są wypychane. Pamięć robocza jest prywatna.
-
-## Fakty
-
-Fakt to krótka informacja w domenie i temacie, z poziomem pewności. Jego typ decyduje o tym, jak szybko zanika przy przywoływaniu: zobowiązanie ograniczone czasowo zanika szybko, a stabilny fakt o osobie lub bazie kodu nie. Kto go podał, ustala jego początkową pewność (osoba liczy się bardziej niż wnioskowanie agenta), a ponowne wspomnienie o nim ją podnosi.
-
-Fakty nigdy nie są edytowane w miejscu, gdy zostaną zaprzeczone. Zapis faktu
-uruchamia wykrywanie konfliktów względem faktów o tej samej domenie i temacie
-i zastępuje przegrany, zapisując wiersz konfliktu. Chodzi właśnie o ścieżkę
-audytu: zawsze możesz zobaczyć, w co wierzono wcześniej i co to zastąpiło.
-
-## Zasady
-
-Zasada to normatywna reguła wyprowadzona z faktów, przypisana do obszaru roboczego i domeny; jest albo aktywna, albo nie.
-
-Każda **aktywna** zasada w obszarze roboczym jest wstrzykiwana do **każdego** wysłania, bez filtrowania: nie ma filtrowania według domeny, roli, zadania ani przestrzeni. Warto to wiedzieć, zanim napiszesz swoją dwudziestą zasadę, bo zasady konkurują o to samo okno kontekstu co zadanie. Wymagana rola zasady opisuje, do kogo reguła jest skierowana; nie powstrzymuje jej przed dotarciem do wszystkich pozostałych.
-
-## Domeny
-
-Domena grupuje fakty i zasady w obrębie obszaru roboczego. Domena obejmuje cały obszar roboczy (`architecture`) albo jest przypisana do jednego repozytorium. Ta sama nazwa w obu zakresach to dwa niezależne magazyny: fakt prawdziwy dla jednej bazy kodu nie nadpisuje tego obejmującego cały obszar roboczy. Przywoływanie stawia pamięć w zakresie repozytorium na pierwszym miejscu, gdy agent pracuje w tym repozytorium; nie odfiltrowuje reszty.
-
-## Kontrola dostępu działa w trybie fail-open przy odczytach
-
-Granty dostępu przypisują rolę agenta i domenę do `none`, `read` lub `write`.
-
-:::caution[Brak grantu oznacza odczyt, a nie odmowę]
-Gdy nie ma grantu dla roli i domeny, obowiązujące uprawnienie to **`read`**. Jedynym zapisem, który sprawdza grant, jest `propose_policy`, wymagający `write`; zapisy faktów nie są sprawdzane. Umieszczenie poufnych treści w domenie pamięci nie ogranicza tego, kto może je odczytać, chyba że jawnie zapiszesz grant `none` dla każdej roli, która nie powinna ich widzieć. Nie ma interfejsu do grantów; ustawia się je przez operacje `memory_access_grant.*`.
+:::note[Uprawnienia do odczytu pamięci]
+Odczyty pamięci są domyślnie fail-open: brakujące wpisy `memory_access_grant.*` domyślnie przyznają `read`, a zapisy polityk (`propose_policy`) wymagają jawnego `write`. Jeśli rola nie może czytać domeny, zapisz jawny wpis `none`.
 :::
 
-Ta asymetria — miękka przy odczytach, twarda przy zapisach zasad — to świadomy kompromis. Pamięć jest najbardziej użyteczna, gdy krąży, a odmowa odczytu daje agenta, który po cichu wie mniej, zamiast takiego, który zgłasza problem. Odmowa zapisu zasady jest natomiast głośna i możliwa do poprawienia, więc tam umieszczono egzekwowanie.
+## Inteligencja kodu: cztery uzupełniające się narzędzia
 
-## Pamięć robocza
+| Mechanizm | Na jakie pytanie odpowiada | Dlaczego istnieje |
+| --- | --- | --- |
+| **Graf kodu** (tree-sitter) | Jakie symbole istnieją i co od nich zależy? | Szybki, tani zasięg wpływu w 20 językach, bez potrzeby sprawdzania typów |
+| **Serwer języka (LSP)** | Czy to się kompiluje i jaki ma typ? | Owinięty wokół `write`, `edit` i `apply_patch`, dzięki czemu **tylko nowo wprowadzone** błędy kompilatora pojawiają się od razu po edycji |
+| **Wyszukiwanie strukturalne** (`ast_grep` / `ast_edit`) | Gdzie występuje ten *kształt* składni? | Parsuje prawdziwą gramatykę (ignoruje ciągi znaków i komentarze; powtarzane `$X` muszą pasować do identycznego kodu). Przepisania są przygotowywane jako propozycje i zatwierdzane **wszystko albo nic** |
+| **Debuger (DAP)** | Co było prawdą dokładnie tutaj, w czasie działania? | Zatrzymane ramki stosu ujawniają od razu każdą zmienną lokalną i wszystkich wywołujących, unikając pętli debugowania przez wypisywanie komunikatów (zamyka się automatycznie po 30 minutach) |
 
-Każdy agent ma notatnik z dowolnym tekstem. Przetrwa między uruchomieniami, jest prywatny dla tego agenta i jest wstrzykiwany do jego promptu przy każdym wysłaniu. To tam mieszka „byłem w połowie refaktoryzacji auth” — stan, który warto przenieść do następnego uruchomienia, ale nie warto awansować na trwały fakt.
+Serwery języków uruchamiają się tylko z wbudowanej listy dozwolonych (lokalne pliki binarne projektu, np. `node_modules/.bin`, działają wyłącznie w piaskownicy), startują leniwie na żądanie i wyłączają się w stanie bezczynności.
 
-## Co faktycznie trafia do promptu agenta
+## Powiązane poradniki
 
-Podczas wysyłania preambuła pamięci jest składana z dokładnie trzech rzeczy:
-
-- **Każda aktywna zasada obszaru roboczego**.
-- **Własna pamięć robocza agenta**, dosłownie.
-- **Krótka lista faktów dopasowanych słowami kluczowymi** dla tego zadania — co
-  najwyżej pięć, w budżecie ~1200 znaków i tylko wtedy, gdy opis zadania ma co
-  najmniej 20 znaków. Krótsze zadania nie dostają żadnych faktów.
-
-Krótka lista opiera się wyłącznie na słowach kluczowych, aby wysyłanie pozostało szybkie. Preambuła kończy się poleceniem, aby agent zweryfikował kluczowe pozycje za pomocą `search_memory`, gdzie znajduje się pełny model przywoływania. Na tej ścieżce nie są sprawdzane żadne granty dostępu.
-
-## Przywoływanie
-
-Narzędzie `search_memory`, z którego korzystają agenci, wyszukuje po słowach kluczowych, po znaczeniu lub po obu (domyślnie). Połączone wyszukiwanie uwzględnia też świeże fakty i fakty powiązane z najlepszymi trafieniami, więc może wskazać fakt odpowiadający na pytanie bez współdzielenia żadnego jego słowa, a wyniki są rozłożone tak, by pięć przeformułowań tego samego faktu nie wypierało czterech różnych.
-
-:::note[Przywoływanie semantyczne nie działa, dopóki model nie zostanie zainstalowany]
-Wyszukiwanie według znaczenia działa dopiero po pobraniu lokalnego modelu osadzeń, a fakty zapisane wcześniej nigdy nie zyskują wektorów.
-:::
-
-Pole wyszukiwania na stronie Pamięć to prostszy filtr, więc „szukałem i nie znalazłem” w interfejsie nie jest dowodem, że agent tego nie znajdzie.
-
-## Kto zapisuje pamięć
-
-Agenci zapisują pamięć; osoby ją przeglądają. Agenci proponują fakty i zasady za pomocą `propose_fact` i `propose_policy` (`supersede_fact` / `supersede_policy` zastępują je). `remember` zapisuje krótkotrwały element, który `consolidate_memory` może później awansować do faktu, a `record_observation` i `update_my_notes` zapisują prywatny notatnik. `consolidate_memory` scala i przycina fakty, a `harmonize_memory` uzgadnia przekonania, które rozeszły się między agentami; uruchamiają je agenci, nic nie uruchamia ich według harmonogramu.
-
-Po zweryfikowanym celu albo gdy wpiszesz `/refine`, krótki przegląd może zaproponować **usprawnienia**: fakt, zasadę, uwagę o agencie albo zmianę umiejętności. Stosują się one tylko wtedy, gdy ktoś je zaakceptuje. Przeglądarka pamięci w **Ustawienia → Obszar roboczy → Pamięć** służy do korygowania pamięci i decydowania o usprawnieniach; zobacz [Zarządzanie pamięcią obszaru roboczego](/pl-PL/podrecznik/poradniki/zarzadzanie-pamiecia/).
+- [Umiejętności i pamięć obszaru roboczego](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/)
+- [Dodaj repozytoria i przeszukuj kod](/pl-PL/podrecznik/poradniki/dodawanie-repozytoriow/)
+- [Debuguj kod i eksploruj dane](/pl-PL/podrecznik/poradniki/debugowanie-padajacego-testu/)
 
 ## Powiązane koncepcje
 
-- [Model agentów](/pl-PL/podrecznik/koncepcje/model-agentow/): względem ról zapisuje się granty
-- [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/): pamięć działa w zakresie obszaru roboczego i mieszka we własnym pliku bazy danych tego obszaru roboczego
-- [Zarządzaj pamięcią obszaru roboczego](/pl-PL/podrecznik/poradniki/zarzadzanie-pamiecia/): praca z pamięcią w praktyce
+- [Obszary robocze i praca wieloosobowa](/pl-PL/podrecznik/koncepcje/obszary-robocze/)
+- [Recenzja AI pull requestów](/pl-PL/podrecznik/koncepcje/recenzja-ai/)

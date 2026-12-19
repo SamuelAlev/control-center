@@ -1,78 +1,60 @@
 ---
 title: Démarrage express
-description: Installez Control Center, configurez un agent et regardez-le travailler sur votre dépôt.
+description: Configurez Control Center et envoyez votre première tâche à un agent IA en cinq minutes.
 slug: fr-CA/manuel/demarrage-express
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-C’est le chemin complet le plus court pour passer de rien à un agent qui travaille sur votre propre code. Suivez-le dans l’ordre ; chaque étape dépend de la précédente.
+import { Steps } from '@astrojs/starlight/components';
 
-Il vous faut Git, un compte GitHub et, soit un compte chez un fournisseur de modèles (Anthropic, OpenAI, Codex, Cursor, Kimi Code, ou tout fournisseur disposant d’une clé d’API), soit la CLI Claude Code déjà installée. Tout le reste se met en place en cours de route.
+Suivez ces étapes pour passer d’une installation neuve à un agent qui travaille sur votre dépôt.
 
-## Étape 1 : Installer et lancer
+**Il vous faut :** Git, un compte GitHub (ou GitLab ou Bitbucket), et soit un compte auprès d’un fournisseur de modèles (Anthropic, OpenAI, Codex, Cursor, Kimi Code, ou une clé d’API), soit la CLI Claude Code déjà installée localement.
 
-Installez Control Center comme décrit dans [Installer](/fr-CA/manuel/installer/), puis ouvrez-le.
-
-Au premier lancement, le bureau affiche **Bienvenue dans Control Center**. Choisissez **Exécuter dans cette application**. Control Center démarre son propre serveur sur cette machine ; le panneau **Activité du serveur** en affiche la progression, puis l’écran d’intégration s’ouvre.
-
-:::note[Vous préférez ne rien installer ?]
-La même application s’exécute dans le navigateur à l’adresse [app.usectrl.dev](https://app.usectrl.dev), mais un onglet de navigateur ne peut pas héberger le serveur : vous devez donc en exécuter un vous-même. Voir [Installer](/fr-CA/manuel/installer/#lutiliser-dans-votre-navigateur).
+:::tip[Vous rejoignez le serveur d’un coéquipier ?]
+Demandez-lui un lien d’invitation ou d’appairage, cliquez sur **Coller un lien d’appairage** au premier lancement, puis passez directement à l’**Étape 5**.
 :::
 
-## Étape 2 : Passer par l’intégration initiale
+<Steps>
 
-L’intégration suit ses étapes dans l’ordre. Sur un bureau qui exécute son propre serveur, vous êtes le propriétaire du serveur et vous les voyez toutes :
+1. **Installer et lancer**
 
-1. **Vous** : choisissez votre nom d’utilisateur.
-2. **Connexion** : choisissez comment ce serveur connecte les personnes à GitHub, Google Calendar et Linear — **Utiliser les applications de Control Center**, **Utiliser mes propres applications** ou **Utiliser un serveur Connect personnalisé**. Avec vos propres applications, **Créer mon application GitHub** configure GitHub en une seule étape. Vous pourrez changer ce choix plus tard dans **Paramètres → Serveur → Authentification unique**.
-3. **Se connecter** : connectez-vous à GitHub, ou collez un jeton GitLab ou Bitbucket.
-4. **Espace de travail** : nommez votre premier espace de travail et, si vous le souhaitez, choisissez un logo. Sa création amorce six agents — un CEO ainsi que `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer` — ainsi que les pipelines intégrés.
-5. **Bac à sable** : enregistre une préférence de bac à sable. L’un ou l’autre choix vous permet de continuer.
-6. **Adaptateur** : choisissez l’adaptateur et le modèle par défaut des agents. Choisissez **Control Center (built-in)**, puis utilisez le sélecteur de fournisseur qui apparaît pour vous connecter à un fournisseur de modèles — la liste de modèles reste vide tant qu’aucun n’est connecté. Votre choix est appliqué à chaque agent créé au départ.
-7. **Voix (facultatif)** : installez un modèle de reconnaissance vocale sur l’appareil pour la dictée, ou passez cette étape.
+   Téléchargez et ouvrez l’application (voir [Installer](/fr-CA/manuel/installer/)). Sur l’écran **Bienvenue dans Control Center**, choisissez **Exécuter dans cette application**. Le panneau **Activité du serveur** suit le démarrage, puis l’écran d’intégration s’ouvre.
 
-Control Center ouvre ensuite la boîte de réception de votre espace de travail.
+2. **Terminer l’intégration**
 
-:::note[Ce qui délimite une exécution d’agent]
-Les commandes des agents s’exécutent dans le bac à sable du système de l’hôte lorsqu’il en existe un. Chaque conversation travaille sur sa propre copie de vos dépôts. Voir [Bac à sable et sécurité](/fr-CA/manuel/concepts/bac-a-sable-et-securite/) pour ce que prend en charge chaque plateforme.
-:::
+   - **Vous :** choisissez votre nom d’utilisateur.
+   - **Connexion :** choisissez **Utiliser les applications de Control Center** (le plus rapide), **Utiliser mes propres applications** (**Créer mon application GitHub** disponible en une étape) ou **Utiliser un serveur Connect personnalisé**.
+   - **Se connecter :** connectez-vous à GitHub, ou collez un jeton GitLab ou Bitbucket.
+   - **Espace de travail :** nommez votre premier espace de travail. Il démarre avec six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer`) ainsi que les pipelines intégrés.
+   - **Bac à sable :** choisissez votre préférence en matière de bac à sable.
+   - **Adaptateur :** choisissez **Control Center (built-in)** et connectez-vous à un fournisseur de modèles pour que la liste des modèles se remplisse. Votre choix s’applique aux six agents amorcés.
+   - **Voix (facultatif) :** installez un modèle de reconnaissance vocale sur l’appareil pour la dictée, ou passez cette étape.
 
-## Étape 3 : Ajouter un dépôt
+3. **Ajouter un dépôt**
 
-Allez dans **Paramètres → Espace de travail → Dépôts** et cliquez sur **Ajouter un dépôt**.
+   Ouvrez **Paramètres → Espace de travail → Dépôts** et cliquez sur **Ajouter un dépôt**. Parcourez les dossiers de la machine serveur, sélectionnez une copie Git dont `origin` pointe vers GitHub, GitLab ou Bitbucket, puis enregistrez-la.
 
-La boîte de dialogue parcourt les dossiers de la machine qui exécute le serveur, à partir du répertoire personnel de son utilisateur. Cochez votre checkout et enregistrez-le. Il doit s’agir d’un checkout git dont le dépôt distant `origin` pointe vers github.com, gitlab.com ou bitbucket.org.
+4. **Vérifiez le modèle de votre agent**
 
-## Étape 4 : vérifier l’adaptateur et le modèle de l’agent
+   Ouvrez **Paramètres → Espace de travail → Agents**, sélectionnez `engineer` et vérifiez que **Adaptateur** et **Modèle** sont renseignés. (Les agents des espaces de travail que vous créerez plus tard démarrent vides et exigent que les deux soient définis.)
 
-Allez dans **Paramètres → Espace de travail → Agents** et sélectionnez l’agent `engineer`. Dans l’onglet **Paramètres**, vérifiez que **Adaptateur** et **Modèle** affichent ce que vous avez choisi à l’intégration. Les agents d’un espace de travail créé plus tard n’en ont pas : définissez-les ici, puis appuyez sur **Enregistrer les modifications**.
+5. **Envoyez une tâche**
 
-## Étape 5 : Envoyer une tâche à l’agent
+   Dans la barre latérale, cliquez sur **+** à côté de **Espaces**, nommez l’espace, ajoutez `engineer` sous **Ajouter des agents**, puis cliquez sur **Créer**. Tapez une petite tâche pour votre dépôt et appuyez sur Entrée.
 
-1. Dans la barre latérale, repérez la section **Espaces** et cliquez sur le bouton **+**.
-2. Nommez l’espace, ajoutez l’agent `engineer` sous **Ajouter des agents** et créez-le.
-3. Saisissez une tâche concrète et petite visant le dépôt que vous avez enregistré, puis appuyez sur Entrée.
+   Control Center accorde à l’espace sa propre copie isolée de votre dépôt. Votre copie locale n’est jamais touchée.
 
-Control Center accorde à cette conversation sa propre copie des dépôts de l’espace de travail et lance l’exécution. Votre checkout source n’est jamais touché.
+6. **Regardez l’exécution**
 
-## Étape 6 : Le regarder travailler
+   Le bouton d’envoi devient un bouton d’arrêt pendant que l’agent diffuse son raisonnement, ses appels d’outils et ses modifications. Une fois l’exécution terminée, ouvrez **Paramètres → Espace de travail → Agents → `engineer` → Journaux** pour voir le résumé de l’exécution, sa durée et son statut.
 
-Vous devriez voir, dans l’ordre :
-
-- Le bouton d’envoi du composeur se transformer en bouton d’arrêt, parce qu’un agent travaille dans cette conversation
-- Le raisonnement, les appels d’outils et le texte de l’agent s’afficher au fil de l’eau dans la transcription
-- Le bouton d’envoi réapparaître à la fin de l’exécution
-
-Ouvrez ensuite **Paramètres → Espace de travail → Agents**, sélectionnez l’agent et consultez l’onglet **Journaux** : une ligne d’exécution, avec son état, sa durée, ses heures de début et de fin et l’adaptateur sur lequel elle a tourné.
-
-C’est la boucle. Tout le reste dans Control Center — la révision des PR, les pipelines, les tickets, les réunions, Slack — en découle.
+</Steps>
 
 ## Prochaines étapes
 
-- [Votre premier espace de travail](/fr-CA/manuel/tutoriels/premier-espace-de-travail/) : le même terrain, plus lentement, avec l’explication du modèle d’isolation
-- [Examiner votre première demande de tirage](/fr-CA/manuel/tutoriels/premiere-pr/) : amener la branche d’un agent jusqu’à la révision et la fusion
-- [Le modèle d’agent](/fr-CA/manuel/concepts/modele-agent/) : de quoi un agent est fait
-- [Créer et configurer un agent](/fr-CA/manuel/guides/creer-agent/) : le reste du formulaire de l’agent
-- [Lancer une orchestration](/fr-CA/manuel/guides/lancer-orchestration/) : un objectif, une approbation, un pipeline généré
-- [Associer un appareil](/fr-CA/manuel/guides/associer-appareil/) : suivre la flotte de partout
-- [Déploiement et clients](/fr-CA/manuel/concepts/deploiement/) : comment les clients de bureau, Web et téléphonique se rapportent au serveur
+- [Votre premier espace de travail](/fr-CA/manuel/tutoriels/premier-espace-de-travail/) : parcourez les espaces de travail lentement et voyez comment fonctionne l’isolation
+- [Examinez votre première demande de tirage](/fr-CA/manuel/tutoriels/premiere-pr/) : examinez les diffs, commentez en ligne et fusionnez
+- [Espaces et conversations](/fr-CA/manuel/guides/espaces/) : fils, mentions @, modes et branchements
+- [Mode plan et Plan Studio](/fr-CA/manuel/guides/plan-studio/) : transformez les grandes demandes en plan approuvé
+- [Application téléphone et appairage d’appareil](/fr-CA/manuel/guides/associer-appareil/) : pilotez les agents et approuvez les actions en déplacement

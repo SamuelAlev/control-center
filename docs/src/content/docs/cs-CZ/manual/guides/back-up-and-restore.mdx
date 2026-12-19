@@ -1,229 +1,80 @@
 ---
 title: Záloha a obnovení
-description: Pořiď snímek instalace, přesuň pracovní prostor mezi stroji, obnov jeden pracovní prostor nebo všechny a drž kopie jinde.
+description: Pořizujte živé snímky instalace, plánujte zálohy pracovních prostorů, přesouvejte pracovní prostory mezi servery a synchronizujte kopie mimo hostitele.
 slug: cs-CZ/prirucka/navody/zaloha-a-obnoveni
-sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
+sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
 ---
 
-Všechno odsud je v **Nastavení → Server → Údržba**, pod **Záloha a obnovení**. Co obsahuje každý artefakt, všechny limity a každé odmítnutí jsou v [referenci zálohování](/cs-CZ/prirucka/referencni-prirucka/zaloha/).
+Snímky a přenosy spravujte v **Nastavení → Server → Údržba → Zálohování a obnova** (desktopová nebo webová aplikace; v telefonech nejsou dostupné). Rozložení snímků, limity a pravidla ověřování jsou v [referenci cc_server CLI a záloh](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/#zálohy-export-a-import).
 
-## Předpoklady
+- **Snímky instalace:** vlastník serveru.
+- **Export pracovního prostoru / stahování záloh:** správce pracovního prostoru (**smazání** vyžaduje vlastníka).
+- **Obnovení pracovního prostoru z libovolného zdroje:** vlastník serveru, který je zároveň vlastníkem daného pracovního prostoru.
 
-- Desktopová nebo webová aplikace. Spárovaný telefon nelze použít pro žádnou z těchto akcí.
-- Snímky instalace: [vlastník serveru](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru).
-- Export pracovního prostoru a výpis nebo stažení jeho naplánovaných záloh: **admin** daného pracovního prostoru. Smazání jedné z jeho záloh: **vlastník**.
-- Obnovení pracovního prostoru z libovolného zdroje: vlastník serveru, který musí být zároveň vlastníkem daného pracovního prostoru.
-
-:::caution[Zálohy obsahují jen databáze, bez šifrování]
-Záloha neobsahuje soubor `secrets.json` (párovací klíče, přihlášení k poskytovatelům, tajné klíče webhooků, nastavení SSO) ani žádné soubory vedle databází, například vložené obrázky. Nic není šifrováno v klidovém stavu. Stažené kopie držte stejně soukromé jako pracovní prostor a zbytek najdete v [Kopírování záloh mimo stroj](#kopíruj-zálohy-mimo-stroj).
+:::caution[Pouze databáze, nešifrované]
+Zálohy obsahují pouze databáze SQLite — **ne** `secrets.json` (párovací klíče, přihlášení k poskytovatelům, SSO, webhooky), vložené obrázky (`blobs/`), `chat_credentials/`, `skills/`, `agents/` ani `meetings/`. Kopie uchovávejte soukromě a pokud obnovujete hostitele, zkopírujte tyto složky zvlášť.
 :::
 
-## Pořiď snímek celé instalace
+## Pořizování snímků a plánování záloh
 
-1. Pod **Snímky instalace** stiskněte **Zálohovat teď**.
-2. Toast pojmenuje adresář zapsaný na hostiteli serveru a snímek se objeví nahoře v seznamu.
+- **Celá instalace (živě, bez výpadku):** v části **Snímky instalace** klikněte na **Zálohovat teď** (adresáře se uloží do `<dataDir>/backups/`). Rozbalením libovolného řádku získáte **Stáhnout** (`.zip`) nebo **Smazat snímek** (u řádků označených **Poslední dobrá kopie** se vyžádá potvrzení).
+- **Plánované zálohy pracovního prostoru:** zapněte nebo upravte vestavěnou pipeline **Záloha pracovního prostoru** v části **Nastavení → Pracovní prostor → Pipelines** (běží v neděli ve 03:00 UTC, výchozí uchovávání 30 dní). Zálohy spravujte v části **Plánované zálohy**.
 
-Server běží dál; agenty není třeba zastavovat. Snímky se pořizují jen na vyžádání. Snímek označený **Neověřeno** nikdy nedokončil, předchází kontrolním součtům, nebo vynechal pracovní prostor (jeho řádek pak říká **_n_ pracovních prostorů nezachyceno**). Soubory jeho pracovních prostorů lze obnovit i tak, jednotlivě.
+## Přesun nebo obnova pracovního prostoru
 
-## Plánování záloh pracovního prostoru
+- **Přesun mezi servery:** na zdrojovém serveru použijte **Data pracovního prostoru → Stáhnout** (`.db`). Na cílovém serveru vytvořte nebo vyberte pracovní prostor a nahrajte soubor v části **Obnovit z tohoto zařízení → Vyberte soubor a nahrajte** (nejvýše 8 GiB; u větších souborů zkopírujte soubor na server a zadejte cestu v části **Soubor databáze pracovního prostoru → Importovat**).
+- **Obnova ze snímku:** rozbalte snímek v části **Snímky instalace**, vyberte pracovní prostor a klikněte na **Obnovit**. (Pro smazaný pracovní prostor importujte `<snapshot>/<old-id>/workspace.db` do nového pracovního prostoru.)
+- **Poškozený pracovní prostor:** pracovní prostor, který neprojde kontrolou integrity, se v části **Vyžaduje vaši pozornost** stane pouze pro čtení; obnovte jej z **Poslední dobré kopie**.
 
-Otevři **Nastavení → Pracovní prostor → Pipelines** a najdi **Workspace backup**. Běží každou neděli v 03:00 UTC: **Back up workspace** a po něm **Delete backups older than** (výchozí 30 dní). Retenci změníš na tom uzlu, nebo plán vypneš. Zmeškaný běh se po návratu serveru dožene jednou.
-
-## Najdi a obnov plánovanou zálohu
-
-**Plánované zálohy** má jeden řádek pro každý pracovní prostor. Rozbal ho a uvidíš každou zálohu, od nejnovější, s tlačítky **Obnovit**, **Stáhnout**, **Kopírovat cestu** a **Smazat**. Při smazání se zeptá, abys napsal název pracovního prostoru.
-
-Zálohy smazaného pracovního prostoru zůstávají, dokud je nesmaže vlastník serveru. Jsou označené **Pracovní prostor smazán** a nemají **Obnovit**. Když chceš některou vrátit, stáhni ji, vytvoř pracovní prostor a nahraj soubor podle postupu v části [Přesuň pracovní prostor na jinou instalaci](#přesuň-pracovní-prostor-na-jinou-instalaci).
-
-## Smaž snímek instalace
-
-Rozbal snímek pod **Snímky instalace** a použij **Smazat snímek**. Celý adresář se odstraní ze serveru; když potřebuješ kopii, nejdřív ji stáhni. Snímek označený **Poslední dobrá kopie** drží jedinou dobrou kopii poškozeného pracovního prostoru a jeho smazání vyžaduje potvrzení.
-
-## Stáhni kopii na vlastní stroj
-
-Cesty na této stránce jsou na stroji, kde běží `cc_server`. Aby se soubor dostal na stroj, u kterého sedíš, stiskni **Stáhnout**:
-
-- vedle pracovního prostoru pod **Data pracovního prostoru**, jeden soubor `.db`,
-- vedle snímku pod **Snímky instalace**, jako `.zip` celého
-  snímku,
-- vedle naplánované zálohy, pro její soubor `.db`.
-
-Na desktopu vybereš, kam soubor spadne; na webu jde do stahování prohlížeče.
-
-## Přesuň pracovní prostor na jinou instalaci
-
-1. Na **zdrojovém** serveru v **Nastavení → Server → Údržba → Data pracovního prostoru** rozbal pracovní prostor a stiskni **Stáhnout**.
-2. Na **cílovém** serveru založ (nebo vyber) pracovní prostor, který ho přijme.
-3. Ten pracovní prostor rozbal a pod **Obnovit z tohoto zařízení** stiskni **Vybrat soubor a nahrát**. Vyber stažený `.db`.
-
-Když je server ten stroj, u kterého sedíš, **Uložit na server** na zdroji a **Importovat** s cestou k souboru v poli **Soubor databáze pracovního prostoru** na cíli udělají totéž bez cesty tam a zpět.
-
-:::caution[Import nahradí všechno]
-Import nahradí všechno, co cílový pracovní prostor právě drží. Databáze, kterou nahradí, se uchová v **Plánované zálohy** pod názvem končícím na `-pre-restore`; tu pak obnov, pokud se chceš vrátit.
-:::
-
-Po importu:
-
-- Zkontroluj **Zadrženo z obnovených kopií** nahoře na stránce. Obnovený
-  soubor sám na tomto serveru nic nepovolí: **Přijmout** znovu udělí
-  zadržené oprávnění, **Zavřít** ho zahodí.
-- Schval znovu definice prostředí, které běží na hostiteli.
-- Znovu ověř členství: uživatelská id z jiné instalace tady se nerozpoznají.
-- Znovu připoj chatovací boty a poskytovatele a znovu ulož každý spouštěč webhooku a
-  připojení synchronizace ticketů. Každý dostane novou URL, kterou dáš odesílateli.
-
-## Obnov jeden pracovní prostor ze snímku
-
-1. Pod **Snímky instalace** rozbal snímek, který chceš.
-2. Najdi řádek pracovního prostoru a stiskni **Obnovit**.
-3. Potvrď. Všechno, co ten pracovní prostor udělal od pořízení snímku, je pryč.
-
-Řádek s textem **Na tomto serveru už není** má **Obnovit** vypnuté. Založ pracovní prostor, pak pod **Data pracovního prostoru** zadej do jeho pole **Soubor databáze pracovního prostoru** cestu `<snapshot path>/<old workspace id>/workspace.db` a stiskni **Importovat**. Rozbalený snímek má pole **Cesta na serveru** a titulek řádku je staré id pracovního prostoru.
-
-## Obnovení poškozeného pracovního prostoru
-
-Pracovní prostor, jehož databáze neprojde kontrolou integrity, se přepne do režimu jen pro čtení a členové vidí **Tento pracovní prostor je jen pro čtení**. Vlastník serveru to vidí na této stránce pod **Vyžaduje vaši pozornost**. Obnov ho ze zálohy označené **Poslední dobrá kopie**, jak je popsáno výše, aby byl zase zapisovatelný.
+Každý import uloží nahrazenou databázi v části **Plánované zálohy** s příponou `-pre-restore`. Po importu zkontrolujte **Zadrženo z obnovených kopií** (znovu schvalte oprávnění a prostředí hostitele), znovu ověřte členství a znovu připojte chatovací boty, poskytovatele, webhooky a synchronizaci tiketů.
 
 ## Obnov celou instalaci
 
-Na to tlačítko není: nahrazuje databáze, které běžící server drží otevřené.
+Zastavte `cc_server` (nebo ukončete desktopovou aplikaci), zkopírujte `global.db` a každý `<id>/workspace.db` ze snímku do `$DATA_DIR`, **smažte všechny zastaralé soubory `-wal` a `-shm`** a restartujte. Na čerstvém hostiteli obnovte i `secrets.json`.
 
-1. **Zastav `cc_server`.** Když desktopovou aplikaci pouštíš s vestavěným serverem, aplikaci ukonči.
-2. Zkopíruj obsah snímku přes datový adresář. Rozložení snímku zrcadlí živé, takže je to obyčejná kopie:
+## Kopírování záloh mimo hostitele
 
-   ```bash
-   # macOS default; see the CLI reference for other platforms
-   DATA_DIR="$HOME/Library/Application Support/control-center"
-   SNAPSHOT="$DATA_DIR/backups/2026-07-28T09-12-33-000Z"
-
-   cp "$SNAPSHOT/global.db" "$DATA_DIR/global.db"
-   for d in "$SNAPSHOT"/*/; do
-     id=$(basename "$d")
-     mkdir -p "$DATA_DIR/$id"
-     cp "$d/workspace.db" "$DATA_DIR/$id/workspace.db"
-   done
-   ```
-
-3. Smaž soubory `-wal` a `-shm` ležící vedle databází, které jsi nahradil. Patří ke starým souborům a zastaralý soubor vedle obnovené databáze je riziko poškození.
-4. Server znovu spusť.
-
-Na **novém** hostiteli obnov také `secrets.json` odkudkoli, kde jsi ho uchovával; bez něj je potřeba znovu nastavit spárovaná zařízení, přihlášení poskytovatelů a nastavení SSO.
-
-## Kopíruj zálohy mimo stroj
-
-Snímek na stejném disku jako databáze tě chrání před špatným importem, ne před diskem. Control Center nikam kopii sám neposílá.
-
-### Synchronizuj snímky
-
-Snímky se po zapsání nikdy nemění, takže je zvládne kterýkoli synchronizační nástroj. Vynech `transfer/`, což je mezisklad probíhajících stahování a nahrávání:
+Živé soubory databází nikdy nesynchronizujte přímo — synchronizujte neměnné snímky (s výjimkou `transfer/`):
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
 
-# To another host over ssh
-rsync -a --delete --exclude 'transfer/' \
-  "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
-
-# To object storage
-aws s3 sync --exclude 'transfer/*' \
-  "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
-
-# Or with deduplication, encryption and its own retention
+rsync -a --exclude 'transfer/' "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
+aws s3 sync --exclude 'transfer/*' "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
 restic backup --exclude 'transfer' "$DATA_DIR/backups"
-```
 
-`--delete` zrcadlí místní prořezávání na vzdálenou stranu. Vynech ho, když má
-vzdálená strana držet snímky déle než hostitel.
-
-:::danger[Živé databáze nikdy nesynchronizuj přímo]
-Nemiř rsync, `aws s3 sync` ani zálohovacího agenta na úrovni souborů na `global.db` nebo `<workspaceId>/workspace.db`, dokud server běží. Kopie může tiše minout nedávné zápisy nebo se vůbec neotevřít. Zkopíruj **snímek**, nebo ho pořiď přes `VACUUM INTO`, jak je níž.
-:::
-
-### Přidej to, co snímek vynechá
-
-Aby šla instalace znovu postavit, a ne jen její data, zkopíruj i tohle. Jsou to obyčejné soubory a kopírovat je za běhu serveru je bezpečné:
-
-```bash
-rsync -a \
-  "$DATA_DIR/secrets.json" \
-  backup-host:/srv/control-center-backups/config/
-
-rsync -a --relative \
-  "$DATA_DIR"/./*/chat_credentials \
-  "$DATA_DIR"/./*/blobs \
-  "$DATA_DIR"/./*/skills \
-  "$DATA_DIR"/./*/agents \
+# Also back up secrets & sidecar files:
+rsync -a "$DATA_DIR/secrets.json" backup-host:/srv/control-center-backups/config/
+rsync -a --relative "$DATA_DIR"/./*/{chat_credentials,blobs,skills,agents} \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` drží každý klíč párování, přihlašovací údaj poskytovatele a nastavení SSO na instalaci. Chraň ho alespoň tak, jako hostitele serveru. Přidej `meetings/`, pokud uchováváš nahrávky schůzek.
+<details>
+<summary>Snímek na straně hostitele přes cron s VACUUM INTO a kontrolou integrity</summary>
 
-### Naplánuj snímek celé instalace mimo aplikaci
-
-Pro snímek není žádný příkaz CLI. Časovač na hostiteli může použít `VACUUM INTO` nad živými databázemi:
+Zapisujte mimo `<dataDir>/backups/`, aby aplikace snímek neuváděla jako neověřený:
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
 DATA_DIR="${CC_SERVER_DATA_DIR:-$HOME/.local/share/control-center}"
 DEST="/srv/control-center-snapshots/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 mkdir -p "$DEST"
-
 sqlite3 "$DATA_DIR/global.db" "VACUUM INTO '$DEST/global.db'"
-
 for db in "$DATA_DIR"/*/workspace.db; do
   id=$(basename "$(dirname "$db")")
   mkdir -p "$DEST/$id"
   sqlite3 "$db" "VACUUM INTO '$DEST/$id/workspace.db'"
 done
+sqlite3 "$DEST/global.db" 'PRAGMA integrity_check;'  # expects: ok
 ```
 
-Spusť ho jako uživatel, který vlastní datový adresář, z cronu nebo časovače systemd, a `DEST` potom synchronizuj mimo hostitele. `VACUUM INTO` potřebuje SQLite 3.27 nebo novější. Zapiš ho **mimo** `<dataDir>/backups/`, jinak ho aplikace vypíše jako neověřený snímek.
-
-### Promaž staré snímky celé instalace
-
-Pro retenční politiku na hostiteli přeskoč adresáře, které nejsou snímky instalace:
-
-```bash
-find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
-  ! -name exports ! -name transfer ! -name workspace-backups \
-  -mtime +30 -exec rm -rf {} +
-```
-
-Nejdřív zkontroluj výstup běhu s `-print`, než přidáš `-exec`. Nech jich víc: poslední záloha má ten problém často taky.
-
-## Ověř, že záloha je v pořádku
-
-Rychlá kontrola: soubor se otevře a jeho stránky jsou celé:
-
-```bash
-sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
-```
-
-Skutečná kontrola: na instalaci mimo produkci naimportuj soubor pracovního prostoru do zkušebního pracovního prostoru a hledej prostory, tickety a zprávy, které čekáš. Udělej to, když zálohy nastavuješ, a kdykoli změníš, kde se ukládají.
-
-## Řešení problémů
-
-| Příznak | Příčina a oprava |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| „Server odmítl. Stažení pracovního prostoru vyžaduje roli admin pracovního prostoru. Obnovení vyžaduje vlastníka serveru, který musí být zároveň vlastníkem tohoto pracovního prostoru. Celý snímek vyžaduje vlastníka serveru.“ | Tvoje role nestačí; viz [Předpoklady](#předpoklady) |
-| „Přenos souborů pro toto připojení ještě není nastaven. Pro stažení nebo nahrání zálohy se znovu připojte k serveru.“ | Znovu se připoj k serveru a zkus to znovu |
-| „Zálohy může obnovit jen vlastník serveru. Stáhnout je můžete i nadále.“ | Stáhni zálohu a požádej vlastníka serveru, aby ji obnovil |
-| „Tento server nemá rozhraní pro zálohy.“ | Demo server: zálohy nejsou k dispozici |
-| „Soubor je větší, než server přijímá.“ | Nahrávání je omezené na 8 GiB. Dej soubor na hostitele serveru a zadej jeho cestu do pole **Soubor databáze pracovního prostoru** |
-| Obnovení se odmítne a nic se nenahradí | Zpráva říká, která kontrola selhala ([všechny kontroly](/cs-CZ/prirucka/referencni-prirucka/zaloha/#ověření-workspaceimport)). Použij jinou kopii, nebo nejdřív aktualizuj server |
-| Webhooky přestanou přicházet, když se pracovní prostor přesune na jiný server | Ulož každý spouštěč webhooku a připojení synchronizace ticketů znovu na novém serveru a odesílateli pak dej novou URL |
-| Obnovená instalace nemá přihlašovací údaje forge ani SSO | `secrets.json` ve snímku není. Obnov ho odtud, kde ho držíš, nebo poskytovatele znovu připoj |
-| Obnovenému pracovnímu prostoru chybí vložené obrázky | Zkopíruj taky `<workspaceId>/blobs/` |
+</details>
 
 ## Související návody
 
-- [Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/): odkud se bere datový adresář
-- [Připojte se ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/): přímé spojení a spojení přes relé
+- [Provozujte vlastní server a pracovní uzly flotily](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
+- [Členové a přístup do pracovního prostoru](/cs-CZ/prirucka/navody/sprava-clenu/)
 
-## Související koncepty a reference
+## Související koncepty
 
-- [Záloha, export a import](/cs-CZ/prirucka/referencni-prirucka/zaloha/): každá operace, trasa, pole a limit
-- [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/): proč je jeden pracovní prostor jeden soubor
-- [CLI `cc_server`](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/): rozložení datového adresáře
+- [Pracovní prostory a společná práce](/cs-CZ/prirucka/koncepty/pracovni-prostory/)
+- [Reference cc_server CLI a záloh](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/#zálohy-export-a-import)

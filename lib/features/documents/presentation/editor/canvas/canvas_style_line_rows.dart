@@ -1,128 +1,114 @@
+import 'package:cc_domain/features/documents/domain/canvas/canvas_style.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_board.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_chrome.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_option_icons.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_style_shape_rows.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_style_subject.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
-import 'package:markdraw/markdraw.dart';
 
-String _arrowheadLabel(AppLocalizations l10n, Arrowhead? head) =>
+String _headLabel(AppLocalizations l10n, CanvasArrowhead head) =>
     switch (head) {
-      null => l10n.documentCanvasArrowheadNone,
-      Arrowhead.arrow => l10n.documentCanvasToolArrow,
-      Arrowhead.bar => l10n.documentCanvasArrowheadBar,
-      Arrowhead.dot => l10n.documentCanvasArrowheadDot,
-      Arrowhead.triangle => l10n.documentCanvasArrowheadTriangle,
-      Arrowhead.triangleOutline => l10n.documentCanvasArrowheadTriangleOutline,
-      Arrowhead.circle => l10n.documentCanvasArrowheadCircle,
-      Arrowhead.circleOutline => l10n.documentCanvasArrowheadCircleOutline,
-      Arrowhead.diamond => l10n.documentCanvasToolDiamond,
-      Arrowhead.diamondOutline => l10n.documentCanvasArrowheadDiamondOutline,
-      Arrowhead.crowfootOne => l10n.documentCanvasArrowheadCrowfootOne,
-      Arrowhead.crowfootMany => l10n.documentCanvasArrowheadCrowfootMany,
-      Arrowhead.crowfootOneOrMany =>
-        l10n.documentCanvasArrowheadCrowfootOneOrMany,
+      CanvasArrowhead.none => l10n.documentCanvasArrowheadNone,
+      CanvasArrowhead.arrow => l10n.documentCanvasToolArrow,
+      CanvasArrowhead.triangle => l10n.documentCanvasArrowheadTriangle,
+      CanvasArrowhead.dot => l10n.documentCanvasArrowheadDot,
+      CanvasArrowhead.bar => l10n.documentCanvasArrowheadBar,
+      CanvasArrowhead.diamond => l10n.documentCanvasToolDiamond,
     };
 
-/// Arrow path and arrowhead rows.
-class CanvasArrowStyleRows extends StatelessWidget {
-  /// Creates the rows for [style].
-  const CanvasArrowStyleRows({
+/// The edge rows of the style panel: the route an edge takes, and what
+/// each of its ends looks like.
+class CanvasEdgeStyleRows extends StatelessWidget {
+  /// Creates a [CanvasEdgeStyleRows].
+  const CanvasEdgeStyleRows({
     super.key,
-    required this.controller,
-    required this.style,
+    required this.board,
+    required this.subject,
   });
 
-  /// The board's controller.
-  final MarkdrawController controller;
+  /// The board the rows apply changes to.
+  final CanvasBoard board;
 
-  /// The style of the selection, or of the arrow tool.
-  final ElementStyle style;
+  /// What is being styled.
+  final CanvasStyleSubject subject;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    const types = {
-      ArrowType.sharp: 'sharp',
-      ArrowType.round: 'round',
-      ArrowType.sharpElbow: 'elbow',
-      ArrowType.roundElbow: 'round-elbow',
-    };
-    String typeLabel(ArrowType type) => switch (type) {
-      ArrowType.sharp => l10n.documentCanvasSharp,
-      ArrowType.round => l10n.documentCanvasRound,
-      ArrowType.sharpElbow => l10n.documentCanvasArrowSharpElbow,
-      ArrowType.roundElbow => l10n.documentCanvasArrowRoundElbow,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.xs,
-      children: [
-        CanvasOptionRow(
-          label: l10n.documentCanvasArrowType,
-          children: [
-            for (final type in ArrowType.values)
-              CanvasPaintedOption(
-                label: typeLabel(type),
-                selected: style.arrowType == type,
-                onPressed: () => controller
-                  ..pushHistory()
-                  ..applyStyleChange(
-                    ElementStyle(hasArrows: true, arrowType: type),
-                  ),
-                painter: (color) => ArrowTypeIcon(types[type]!, color: color),
-              ),
-          ],
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.xxs,
-          children: [
-            _ArrowheadPicker(
-              controller: controller,
-              label: l10n.documentCanvasArrowheadStart,
-              isStart: true,
-              current: style.startArrowheadNone ? null : style.startArrowhead,
-              known: style.startArrowheadNone || style.startArrowhead != null,
+    final routes = [
+      (CanvasEdgePathKind.straight, l10n.documentCanvasSharp),
+      (CanvasEdgePathKind.curved, l10n.documentCanvasRound),
+      (CanvasEdgePathKind.elbow, l10n.documentCanvasArrowSharpElbow),
+    ];
+    return CanvasStyleSection(
+      label: l10n.documentCanvasArrowType,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.xs,
+        children: [
+          CanvasOptionRow(
+            children: [
+              for (final (kind, label) in routes)
+                CanvasPaintedOption(
+                  label: label,
+                  selected: subject.path == kind,
+                  onPressed: () =>
+                      board.applyStyle(CanvasStyleChange(path: kind)),
+                  painter: (color) => CanvasPathIcon(color: color, kind: kind),
+                ),
+            ],
+          ),
+          if (subject.hasHeads)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
+              children: [
+                _HeadPicker(
+                  board: board,
+                  label: l10n.documentCanvasArrowheadStart,
+                  isStart: true,
+                  current: subject.fromHead,
+                ),
+                _HeadPicker(
+                  board: board,
+                  label: l10n.documentCanvasArrowheadEnd,
+                  isStart: false,
+                  current: subject.toHead,
+                ),
+              ],
             ),
-            _ArrowheadPicker(
-              controller: controller,
-              label: l10n.documentCanvasArrowheadEnd,
-              isStart: false,
-              current: style.endArrowheadNone ? null : style.endArrowhead,
-              known: style.endArrowheadNone || style.endArrowhead != null,
-            ),
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-/// A button showing one end's arrowhead; opens the full set.
-class _ArrowheadPicker extends StatefulWidget {
-  const _ArrowheadPicker({
-    required this.controller,
+/// One end of an edge: a button showing the end's current look, opening
+/// the looks it can take.
+class _HeadPicker extends StatefulWidget {
+  const _HeadPicker({
+    required this.board,
     required this.label,
     required this.isStart,
     required this.current,
-    required this.known,
   });
 
-  final MarkdrawController controller;
+  final CanvasBoard board;
   final String label;
   final bool isStart;
-  final Arrowhead? current;
 
-  /// False when the selection mixes several arrowheads at this end.
-  final bool known;
+  /// The end's look, or null when the selection does not agree on one.
+  final CanvasArrowhead? current;
 
   @override
-  State<_ArrowheadPicker> createState() => _ArrowheadPickerState();
+  State<_HeadPicker> createState() => _HeadPickerState();
 }
 
-class _ArrowheadPickerState extends State<_ArrowheadPicker> {
-  late final CanvasOverlayFocus _focus = CanvasOverlayFocus(widget.controller);
+class _HeadPickerState extends State<_HeadPicker> {
+  late final CanvasOverlayFocus _focus = CanvasOverlayFocus(widget.board);
 
   @override
   void dispose() {
@@ -130,17 +116,12 @@ class _ArrowheadPickerState extends State<_ArrowheadPicker> {
     super.dispose();
   }
 
-  void _select(Arrowhead? head) {
+  void _select(CanvasArrowhead head) {
     _focus.overlay.hide();
-    final start = widget.isStart;
-    widget.controller.applyStyleChange(
-      ElementStyle(
-        hasLines: true,
-        startArrowhead: start ? head : null,
-        startArrowheadNone: start && head == null,
-        endArrowhead: start ? null : head,
-        endArrowheadNone: !start && head == null,
-      ),
+    widget.board.applyStyle(
+      widget.isStart
+          ? CanvasStyleChange(fromHead: head)
+          : CanvasStyleChange(toHead: head),
     );
   }
 
@@ -156,19 +137,20 @@ class _ArrowheadPickerState extends State<_ArrowheadPicker> {
         semanticLabel: widget.label,
         targetAnchor: AlignmentDirectional.bottomEnd,
         followerAnchor: AlignmentDirectional.topEnd,
-        target: SizedBox(
+        target: Container(
           width: 52,
           height: 32,
+          color: t.hover,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: AppSpacing.xxs,
             children: [
               CustomPaint(
                 size: const Size.square(20),
-                painter: ArrowheadIcon(
-                  widget.current,
-                  isStart: widget.isStart,
+                painter: CanvasHeadIcon(
                   color: t.textPrimary,
+                  head: widget.current ?? CanvasArrowhead.none,
+                  isStart: widget.isStart,
                 ),
               ),
               Icon(AppIcons.chevronDown, size: 12, color: t.textTertiary),
@@ -178,19 +160,18 @@ class _ArrowheadPickerState extends State<_ArrowheadPicker> {
         overlayBuilder: (context, _) => Padding(
           padding: const EdgeInsets.all(AppSpacing.xs),
           child: SizedBox(
-            width: 5 * 32 + 4 * AppSpacing.xxs,
+            width: 3 * 32 + 2 * AppSpacing.xs,
             child: CanvasOptionRow(
-              label: widget.label,
               children: [
-                for (final head in <Arrowhead?>[null, ...Arrowhead.values])
+                for (final head in CanvasArrowhead.values)
                   CanvasPaintedOption(
-                    label: _arrowheadLabel(l10n, head),
-                    selected: widget.known && widget.current == head,
+                    label: _headLabel(l10n, head),
+                    selected: widget.current == head,
                     onPressed: () => _select(head),
-                    painter: (color) => ArrowheadIcon(
-                      head,
-                      isStart: widget.isStart,
+                    painter: (color) => CanvasHeadIcon(
                       color: color,
+                      head: head,
+                      isStart: widget.isStart,
                     ),
                   ),
               ],

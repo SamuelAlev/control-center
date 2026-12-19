@@ -1,73 +1,48 @@
 ---
 title: Xem xét pull request đầu tiên của bạn
-description: Mở một PR trong bàn làm việc, đọc diff, bình luận, phê duyệt và hợp nhất.
+description: Mở một pull request, đọc diff, để lại một bình luận nội tuyến, phê duyệt và hợp nhất.
 slug: vi-VN/so-tay/huong-dan/pr-dau-tien
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Những gì bạn sẽ xây dựng
+import { Steps } from '@astrojs/starlight/components';
 
-Khi kết thúc hướng dẫn này, bạn sẽ:
+**Bạn sẽ xây dựng:** một lượt xem xét pull request hoàn chỉnh, từ đọc diff đến hợp nhất, mà không cần rời khỏi Control Center.
 
-- Mở một pull request trong bàn làm việc PR của Control Center
-- Đọc diff của PR và để lại một bình luận nội tuyến
-- Gửi một kết luận đánh giá
-- Hợp nhất PR
+**Điều kiện tiên quyết:** đã hoàn thành [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/), cùng một pull request đang mở trên một repo đã đăng ký do người khác mở (nút **Đánh giá** bị ẩn trên PR của chính bạn), và quyền ghi để hợp nhất.
 
-Điều kiện tiên quyết: đã hoàn thành [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/), và có một pull request đang mở trên một kho mã đã đăng ký trong không gian làm việc này, do người khác mở: nút **Đánh giá** bị ẩn trên pull request của chính bạn. Để hợp nhất, bạn cần quyền ghi vào kho mã.
+<Steps>
 
-## Bước 1: Mở pull request
+1. **Mở PR**
 
-1. Nhấp vào **Pull requests** trên thanh bên
-2. Tìm PR của bạn và nhấp vào đó
+   Nhấn **Pull requests** trên thanh bên và chọn PR của bạn. PR mở ở tab **Tổng quan** cùng với **Diff**, **Kiểm soát mã nguồn**, **Trò chuyện** và **Hành động**. Thanh bên chứa **Đánh giá**, **Hợp nhất**, trạng thái, người review, kiểm tra và các tệp đã thay đổi.
 
-**Điểm kiểm tra.** PR mở ở tab **Tổng quan**, cạnh **Diff**, **Kiểm soát mã nguồn**, **Trò chuyện** và **Hành động**. Thanh bên hiển thị **Đánh giá** và **Hợp nhất** ở trên cùng, tiếp theo là trạng thái, người review, kiểm tra và các tệp đã thay đổi của PR.
+2. **Đọc diff**
 
-## Bước 2: Đọc diff
+   Mở tab **Diff**. Nhấn `J` / `K` để chuyển giữa các tệp và `V` để đánh dấu tệp là đã xem (tệp sẽ mờ đi trong cây tệp).
 
-Mở tab **Diff**. Nhấn `J` và `K` để di chuyển từ tệp này sang tệp khác, và `V` để đánh dấu tệp bạn đã đọc là đã xem.
+3. **Để lại bình luận nội tuyến**
 
-**Điểm kiểm tra.** Các tệp bạn đã đánh dấu sẽ mờ dần trong cây tệp bên trái.
+   Di chuột qua một dòng trong diff, nhấn `+` ở lề, viết phản hồi của bạn rồi nhấn **Bắt đầu review**. Luồng sẽ hiển thị **Review đang chờ** — nó chưa được đăng lên GitHub cho đến khi bạn gửi ở bước tiếp theo.
 
-## Bước 3: Để lại bình luận nội tuyến
+4. **Gửi review của bạn**
 
-1. Di chuột qua một dòng trong diff: một dấu `+` nhỏ hiện ra ở lề
-2. Nhấp vào nó để bình luận về dòng đó
-3. Nhập phản hồi của bạn và nhấp **Bắt đầu review**
+   Nhấn **Đánh giá** ở đầu thanh bên, viết tóm tắt nếu muốn (bản nháp tự động lưu), rồi nhấn **Phê duyệt**. Bình luận nội tuyến của bạn sẽ được đăng cùng với phê duyệt.
 
-**Điểm kiểm tra.** Luồng hiển thị **Review đang chờ**.
+5. **Hợp nhất**
 
-:::caution[Bình luận đang chờ chưa có trên GitHub]
-Bình luận được thêm bằng **Bắt đầu review** chỉ được gửi đi khi bạn gửi review ở bước 4.
-:::
+   Nhấn **Hợp nhất**, chọn **Squash and merge**, chỉnh sửa tiêu đề/mô tả commit nếu cần, rồi nhấn **Merge pull request**. Mọi điều kiện chặn (kiểm tra thất bại, review đang chờ) sẽ hiện ra trước khi xác nhận.
 
-## Bước 4: Gửi đánh giá
+   :::caution[Hợp nhất là thao tác không thể hoàn tác]
+   Hợp nhất cập nhật kho mã trên GitHub và không thể hoàn tác từ Control Center.
+   :::
 
-1. Nhấp **Đánh giá** ở trên cùng của thanh bên
-2. Viết phần tóm tắt trong trình soạn. Nội dung được lưu thành bản nháp, nên bạn có thể đóng trình soạn và quay lại sau.
-3. Nhấp **Phê duyệt**
+</Steps>
 
-**Điểm kiểm tra.** Nút hiện đọc là **Đã duyệt**, và bình luận nội tuyến của bạn được đăng cùng review.
-
-## Bước 5: Hợp nhất
-
-1. Nhấp **Hợp nhất** ở trên cùng của thanh bên
-2. Chọn **Squash and merge**
-3. Sửa tiêu đề và mô tả commit đã được điền sẵn nếu bạn muốn
-4. Nhấp **Merge pull request**
-
-Mọi trở ngại còn lại, chẳng hạn “Checks thất bại” hoặc “Một số review đang chờ”, đều được liệt kê trước khi bạn xác nhận.
-
-:::caution[Hợp nhất là thao tác không thể hoàn tác]
-Hợp nhất thay đổi kho mã trên GitHub và không thể hoàn tác từ Control Center.
-:::
-
-**Điểm kiểm tra.** Thông báo “Pull request đã được merge” xuất hiện và trạng thái của PR hiển thị **Đã merge**.
-
-Để nhờ agent review pull request cho bạn, xem [Sử dụng đánh giá bằng AI](/vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai/).
+Để các agent AI xem xét PR trước khi bạn làm, xem [Xem xét và hợp nhất pull request](/vi-VN/so-tay/huong-dan-thuc-hanh/xem-xet-va-merge-pr/#đánh-giá-bằng-ai).
 
 ## Tóm tắt
 
-Bạn đã mở một PR trong bàn làm việc, đọc diff, để lại một bình luận nội tuyến, phê duyệt rồi hợp nhất — mà không cần rời khỏi ứng dụng.
+Bạn đã mở một PR, xem qua diff, để lại một bình luận nội tuyến, phê duyệt và hợp nhất ngay trong một bàn làm việc.
 
 **Tiếp theo:** [Xây dựng quy trình đầu tiên](/vi-VN/so-tay/huong-dan/quy-trinh-dau-tien/) để tự động hóa các quy trình nhiều bước.

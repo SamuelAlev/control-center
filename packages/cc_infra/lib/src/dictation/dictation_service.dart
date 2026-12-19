@@ -2,15 +2,23 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:cc_domain/features/dictation/domain/dictation_control_port.dart';
+import 'package:cc_domain/features/meetings/domain/services/speech_activity_detector.dart';
 import 'package:cc_domain/features/meetings/domain/services/speech_transcriber.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/meetings/meeting_transcription_service.dart';
 
 /// Server-side dictation transcription (PRD 25 §2). Reuses the meeting
-/// recorder's rolling-window transcriber VERBATIM (min 1500 / max 5000 /
-/// silenceFlush 650 ms — no new tuning surface) so a long dictation never hits
-/// the 30-second single-decode cliff and pushes each finalized window back to
-/// the client as a [DictationPartial].
+/// recorder's rolling-window transcriber, so a long dictation never hits the
+/// 30-second single-decode cliff. Each window is pushed back to the client as
+/// a [DictationPartial] twice over: tentatively while it is being spoken, so
+/// the text follows the voice, then settled once it is cut.
+///
+/// Its windows are shorter than a meeting's ([dictationSoftMaxWindowMs],
+/// [dictationMaxWindowMs]). The tentative text re-reads the whole open window
+/// each time, at about 65 ms of decoding per second of audio on the bundled
+/// Parakeet model (Apple silicon, measured 2026-12-18: 4 s in 255 ms, 12 s in
+/// 737 ms), so a 12-second window let the text fall over a second behind
+/// someone speaking without pausing.
 ///
 /// One PCM16 (16 kHz mono) space per session, keyed by a server-minted id. The
 /// heavy decode already runs on the transcriber's worker isolate, off the
@@ -25,9 +33,28 @@ class DictationService {
     required SpeechTranscriber transcriber,
     MeetingTranscriptionService? transcription,
     this._onIdle,
-  }) : _transcription =
-           transcription ?? MeetingTranscriptionService(transcriber);
+  }) : _transcriber = transcriber,
+       _transcription =
+           transcription ??
+           MeetingTranscriptionService(
+             transcriber,
+             softMaxWindowMs: dictationSoftMaxWindowMs,
+             maxWindowMs: dictationMaxWindowMs,
+             // The microphone is opened without automatic gain, and a
+             // dictation has no echo to reject: a fixed loudness gate only
+             // loses the words of a quiet voice.
+             detectorFactory: AdaptiveRmsSpeechActivityDetector.new,
+           );
 
+  /// After this much of an open window, a dictation cuts at the next short
+  /// pause between words.
+  static const int dictationSoftMaxWindowMs = 4000;
+
+  /// A dictation window is cut by this length even mid-sentence, at the
+  /// quietest point of its last two seconds.
+  static const int dictationMaxWindowMs = 7000;
+
+  final SpeechTranscriber _transcriber;
   final MeetingTranscriptionService _transcription;
   final void Function()? _onIdle;
 
@@ -45,8 +72,27 @@ class DictationService {
     final session = _DictationSession();
     _sessions[id] = session;
 
+    // Load the model while the first words are spoken. Left to the first
+    // decode, a model released after a quiet minute came back only once that
+    // decode asked for it, seconds into the dictation.
+    unawaited(
+      _transcriber.initialize().catchError(
+        (Object e) =>
+            CcInfraLog.warning('dictation $id: model load failed: $e'),
+      ),
+    );
+
     session.sub = _transcription
-        .transcribe(session.input.stream)
+        .transcribe(
+          session.input.stream,
+          onInterim: (window) {
+            if (!session.output.isClosed) {
+              session.output.add(
+                DictationPartial(text: window?.text ?? '', isInterim: true),
+              );
+            }
+          },
+        )
         .listen(
           (window) {
             final text = window.text.trim();
@@ -103,7 +149,8 @@ class DictationService {
     }
   }
 
-  /// The finalized-window stream for [dictationId] (empty when unknown).
+  /// The stream of tentative and settled windows for [dictationId] (empty
+  /// when unknown).
   Stream<DictationPartial> watch(String dictationId) =>
       _sessions[dictationId]?.output.stream ??
       const Stream<DictationPartial>.empty();

@@ -1,107 +1,58 @@
 ---
-title: 用代理除錯失敗的測試
-description: 讓代理設定中斷點、在除錯器中啟動，並讀取真實的堆疊框架，而不是加入列印陳述式。
+title: 除錯程式碼並探索資料
+description: 讓代理在真正的除錯器（DAP）下檢查錯誤，或執行具狀態的 Python/JavaScript 分析並附上行內圖表。
 slug: zh-TW/手冊/操作指南/除錯失敗測試
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-`debug` 工具會驅動真正的 Debug Adapter Protocol 工作階段。停止的框架會顯示每個區域變數與每個呼叫者，並讓代理在該框架自身的範圍內求值運算式；而列印陳述式只回答你在執行前就想到要問的那個問題。
+當列印陳述式不足以解決問題時，代理在內建執行框架中有兩個互動式執行期工具：**`debug`**（真正的 DAP 除錯工作階段）與 **`eval`**（持續性的筆記本式直譯器）。
 
-## 開始之前
+## 除錯失敗的測試或錯誤（`debug`）
 
-只有當檢出內容同時具備專案標記**且**配接器的執行檔可以解析時，配接器才會啟動。請要求代理檢查：
-
-```
-debug(op: "adapters")
-```
-
-它會回報找到的內容，或說明缺少的是哪一半。
-
-| 語言            | 配接器                       | 標記                                            | 安裝                               |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter  | `dart debug_adapter`         | `pubspec.yaml`                                   | 隨 SDK 提供——不必做任何事          |
-| Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | 隨 LLVM 提供                       |
-| Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
-
-在沙箱執行中，會先在專案的 `.venv/bin` 或 `venv/bin` 中查找 `debugpy`，然後才查找 `$PATH`；沒有沙箱時，則只查找 `$PATH`。
-
-## 先設定中斷點，再啟動
-
-中斷點可以在工作階段存在**之前**設定。你可以請代理類似這樣要求：
+請代理設定中斷點，並在執行時檢視即時的堆疊框架，而不是散佈記錄輸出：
 
 > `bin/main.dart` 裡的 `compute` 函式回傳了錯誤的值。在指定 `product` 的那一行設定中斷點，在除錯器中啟動它，然後告訴我 `a` 和 `b` 實際上是多少。
 
-它大致上會執行：
+### 支援的介面卡
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+代理會以 `debug(op: "adapters")` 檢查可用性。專案標記與介面卡二進位檔都必須存在（Python 在沙箱中執行時，會先檢查 `.venv/bin` / `venv/bin`，再檢查 `$PATH`）。
 
-啟動後會回報它停在哪裡：
+| 語言            | 配接器                       | 標記                                            | 安裝                               |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | 隨 SDK 提供 |
+| Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | 隨 LLVM 提供 |
+| Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
+### 典型工作流程
 
-:::caution[如果它回報的卻是程式結束]
-中斷點沒有繫結。空白行、註解，或沒有編譯進建置產物的行，都無法容納中斷點。對執行中的工作階段呼叫 `breakpoints`，會回報你設定的中斷點裡，實際上有幾個成功放上去。
-:::
+1. **設定中斷點**（可在啟動前或啟動後）：`debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`。
+2. **啟動應用程式**（或 `attach` 到執行中的某個已轉送連接埠）：`debug(op: "launch", program: "bin/main.dart")`。若程式在未停止的情況下結束，表示中斷點未成功綁定（例如設在空白行、註解或未編譯的行）。
+3. **檢查：** 使用 `stack`、`scopes(frame_id)`、`variables(reference)` 與 `evaluate(expression, frame_id)`。以 `continue`、`step_over`、`step_in`、`step_out` 或 `pause` 逐步執行。
+4. **終止：** 務必呼叫 `debug(op: "terminate")` 以釋放連接埠與鎖定。工作階段會在 30 分鐘後或伺服器停止時自動關閉（每個對話只有一個工作階段）。
 
-## 讀取框架
+輸出限制：每個範圍最多 50 個子項目、每個值最多 400 個字元，以及 30 個堆疊框架。
 
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
+## 在持續性核心中探索資料（`eval`）
 
-接著走進去：
+`eval` 工具會在多次呼叫之間保留變數、匯入與已載入的 DataFrame，非常適合分析 CSV、記錄或 API 資料，而不必每次重新載入。
 
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
+> 載入 `data/runs.csv`，然後告訴我每個代理的 p95 耗時。然後繪製每個代理的平均耗時圖。
 
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
+- **筆記本行為：** 最後一個運算式會自動回顯，pandas DataFrame 會以表格呈現，而 `matplotlib` 圖表會以行內圖片呈現（每個儲存格最多 4 張）。
+- **Python 3 魔術指令：** `%pip install x`、`%cd path`、`!command`、`%%bash` 與 `%%timeit` 無需安裝 Jupyter 即可使用。
+- **重設：** `eval(code: "...", reset: true, description: "Start fresh")` 會捨棄狀態並從頭開始。
+- **執行位置：** 在對話中既有、不會推送的 Linux 終端機 Rig 內執行，否則在伺服器上該次執行的沙箱內執行（絕不會開啟新的 Rig）。
+- **注意：** `eval` 儲存格無法呼叫 Control Center 工具；需要迴圈處理工具時，請使用 [`repl`](/zh-TW/手冊/概念/程式碼模式/) 腳本。
 
-具有子項目的物件會回報 `[expand: reference N]`。對於任何在區域變數中不可見的內容：
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-若要繼續，代理會使用 `continue`、`step_over`、`step_in`、`step_out` 或 `pause`。
-
-## 附加到已在執行的行程
-
-用於卡死的行程，而不是你正在啟動的行程：
-
-```
-debug(op: "attach", port: 5858)
-```
-
-連接埠必須是該次執行自己轉送的連接埠之一；其他連接埠會被拒絕。
-
-## 結束
-
-```
-debug(op: "terminate")
-```
-
-務必結束工作階段：停止的程序會持有它所持有的東西，例如連接埠、鎖或資料庫連線。工作階段會在 30 分鐘後或伺服器停止時自動結束，而且每個對話只有一個工作階段：在第一個結束之前，第二次 `launch` 會被拒絕。
-
-輸出有上限：每個範圍最多 50 個子項目、每個值最多 400 個字元，以及 30 個堆疊框架。
-
-## 相關概念
-
-- [程式碼智慧](/zh-TW/手冊/概念/程式碼智慧/)
+限制：每個核心一次只能執行一個儲存格、輸出有上限（保留開頭與結尾），並會在執行結束時一併結束。
 
 ## 相關指南
 
-- [診斷代理](/zh-TW/手冊/操作指南/診斷代理/)
-- [內建代理工具](/zh-TW/手冊/參考/代理工具/#debug--驅動除錯工具)：每個 `debug` 操作與引數
+- [在用完即丟的機器上測試（rigs）](/zh-TW/手冊/操作指南/使用機台/)
+- [成本、可觀測性與診斷](/zh-TW/手冊/操作指南/管理成本/)
+
+## 相關概念
+
+- [記憶與程式碼智慧](/zh-TW/手冊/概念/記憶與知識/)
+- [工具脈絡與程式碼模式](/zh-TW/手冊/概念/程式碼模式/)

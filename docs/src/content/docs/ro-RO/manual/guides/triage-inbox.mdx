@@ -1,75 +1,54 @@
 ---
-title: Triază-ți inbox-ul
-description: Lucrează în inbox-ul unificat — rezolvă ce te blochează, revizuiește ce te așteaptă și urmărește-ți propriile PR-uri.
+title: Inbox, notificări și flux de știri
+description: Triază aprobările și pull request-urile din inbox, ajustează regulile de notificare și orele de liniște și urmărește fluxurile RSS/Atom.
 slug: ro-RO/manual/ghiduri-practice/triaza-inbox
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-Inbox-ul adună tot ce te blochează sau cere explicit de la tine atenția: aprobări de agent în așteptare, sincronizări de tichete eșuate, obiective și propuneri care așteaptă o decizie și fiecare pull request în care ești implicat ca recenzent sau autor.
+Trei suprafețe te ajută să ții pasul cu munca fără zgomot: **Inbox**-ul tău (ce necesită acțiune acum), **Notificări** (alerte pe desktop, web și telefon) și **Flux de știri** personal (citirea RSS/Atom).
 
-## Deschide inbox-ul
+## Triază-ți inbox-ul
 
-1. Dă clic pe **Inbox** în bara laterală. Insigna lui numără aprobările de agent
-   în așteptare, sincronizările eșuate și PR-urile deschise care așteaptă
-   revizuirea ta.
-2. Sau apasă <kbd>⌘K</kbd> și rulează comanda de navigare **Inbox**.
+Dă clic pe **Inbox** în bara laterală (sau apasă `Cmd/Ctrl+K` → **Inbox**). Insigna lui numără aprobările agenților în așteptare, sincronizările eșuate și PR-urile care așteaptă revizuirea ta.
 
-## Citește inbox-ul
+- **Banda de atenție:** afișează confirmările agenților în așteptare, sincronizările eșuate ale tichetelor, obiectivele care necesită revizuire sau răspunsuri și propunerile de îmbunătățire, cele mai urgente primele. Dă clic pe **Revizuire** sau **Deschis** pe fiecare card; cardurile dispar automat după rezolvare.
+- **Secțiuni pentru pull request-uri:** **Necesită revizuirea ta** (inclusiv cererile de revizuire ale echipei), **Returnate ție**, **Aprobat**, **Ciorne**, **Așteaptă recenzenți**, **În fuziune și fuzionate recent** și **Așteaptă autorul**. PR-urile de pe GitHub, GitLab și Bitbucket apar împreună.
+- **Filtrare rapidă:** apasă `f` (în afara unui câmp de text) ca să filtrezi după stare, autor, recenzent, depozit, dată sau revizuire rapidă. Restrânge secțiunile pe care nu le triezi. Filtrele din Inbox rămân independente de coada de PR-uri.
+- **Acționează:** dă clic pe orice rând ca să deschizi banca de lucru pentru PR-uri sau reîmprospătează din bara de instrumente ca să interoghezi din nou fiecare forge.
 
-Banda fixată **Necesită atenția ta** stă deasupra pull request-urilor, cele mai urgente întâi, apoi cele care așteaptă cel mai mult. Dedesubt, PR-urile sunt grupate după ce urmează: **Necesită revizuirea ta**, **Returnate ție**, **Aprobat**, **Ciorne**, **Așteaptă recenzenți**, **În fuziune și fuzionate recent**, **Așteaptă autorul**. Secțiunile de sus sunt ce necesită _tine_; restul sunt locurile în care stau _PR-urile tale_. **Necesită revizuirea ta** include PR-urile care mai cer o echipă din care faci parte.
+## Configurează notificările
 
-Pull request-urile de la fiecare forge din spațiul de lucru stau în aceleași secțiuni. Un forge care este indisponibil sau neconectat lasă restul neatins; vezi [Conectează o gazdă de cod](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/#spații-de-lucru-mixte). **Ești la zi** apare doar când inbox-ul poate avea încredere în golul lui. Altfel, arată de ce poate fi greșit, de exemplu **Nu s-a putut confirma contul tău GitHub** sau **GitHub ar putea fi indisponibil**.
+Notificările apar în **clopoțel** (ultimele 200 per spațiu de lucru, cu starea de citire sincronizată), ca **alerte de sistem pe desktop** cu sunet și ca **alerte pe telefon** prin aplicația Remote (vezi [Aplicația de telefon și asocierea dispozitivelor](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/)).
 
-## Golește banda de atenție
+Deschide **Setări → Tu → Notificări** pentru a comuta categoriile **Agenți** (`Agent finished`, `Agent needs attention`), **Pull request-uri** (publicat, fuzionat, menționări, cereri de revizuire, verificări, fire, mementouri), **Mesaje** (menționări), **Tichete** (atribuite, stare schimbată), **Calendar** (`Meeting starting soon`, `Calendar disconnected`) și **Mașini** (`Enclosure updates`).
 
-Fiecare card din bandă are o singură acțiune următoare:
+- **Răspunde la aprobări din notificări (desktop):** alertele **Un agent necesită atenție** sunt sensibile la timp, afișează direct butoanele **Aprobă** / **Refuză**, îți amintesc la 3, 10, 25 și 45 de minute dacă nu ai răspuns și dispar când sunt tratate.
+- **Dezactivează un depozit:** dă clic pe **Dezactivează acest depozit** la o notificare PR din clopoțel (anulezi din **Depozite dezactivate**).
+- **Ore de liniște și sunet:** sub **Program**, activează **Ore de liniște** (implicit 22:00–08:00) și setează **Timp de avans al alertei** pentru întâlniri (5–30 min, implicit 5). Sub **Sunet**, alege un ton și volumul. **Întâlnirea începe curând** și **PR publicat** sunt **urgente** și trec peste orele de liniște și modul focus.
+- **Comenzile clopoțelului:** folosește **Marchează tot ca citit**, **Golește tot** sau acțiunile din meniul fiecărui element. Deschiderea clopoțelului nu marchează automat elementele ca citite.
 
-1. Dacă un card este o confirmare de agent în așteptare, dă clic pe **Revizuire**
-   — ajungi în spațiul acelui agent, cu confirmarea lui în așteptare. Aprobă sau
-   respinge acolo (vezi
-   [Discută cu un agent](/ro-RO/manual/ghiduri-practice/discuta-cu-agent/)).
-2. Dacă un card spune **Sincronizarea a eșuat** pentru un furnizor, dă clic pe **Deschis** — ajungi la **Setări → Spațiu de lucru → Integrări**, al cărui card **Sănătate sincronizare** arată ultima sincronizare a fiecărei conexiuni și oferă **Sincronizează acum**.
-3. Dacă un card spune **Obiectivul așteaptă revizuire** sau **Obiectivul are nevoie de tine**, apasă **Revizuire** — ajungi pe pagina obiectivului, unde îl aprobi, îl reiei sau răspunzi la ce așteaptă (vezi [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)).
-   Sunt listate doar obiectivele pe care le poți gestiona.
-4. Dacă un card spune **Îmbunătățire propusă**, apasă **Revizuire** — ajungi pe propunere, unde o accepți sau o respingi.
-3. Cardurile dispar de la sine odată ce starea de dedesubt se rezolvă (agentul primește un răspuns, sincronizarea revine, obiectivul avansează, propunerea este decisă) — nu este nimic de închis manual.
+:::tip[Sfat pentru macOS]
+Setează stilul de alerte al Control Center la **Persistent** în **Setări sistem macOS → Notificări**, ca cardurile de aprobare să rămână vizibile până acționezi.
+:::
 
-## Filtrează până la ce te blochează
+<details>
+<summary>Când notificările sunt suprimate sau în liniște</summary>
 
-1. Apasă <kbd>f</kbd> (fără niciun câmp de text focusat) ca să deschizi meniul
-   de filtre sau dă clic pe butonul de filtrare din bara de instrumente.
-2. Alege orice combinație de stare, autor, recenzenți, conținut,
-   proprietar/nume de depozit, intervale de date sau rapid de revizuit.
-   Contoarele din meniu arată câtor elemente din inbox corespunde fiecare
-   opțiune.
-3. Filtrele active apar ca chip-uri în bara de deasupra listei; dă clic pe ✕
-   dintr-un chip ca să elimini acel criteriu.
-4. Folosește bara laterală din stânga ca să sari între secțiuni și dă clic pe antetul unei secțiuni ca s-o restrângi pe cea pe care nu o triezi (de exemplu **Ciorne** cât timp golești recenziile).
+Alertele de pe desktop se omit dacă notificările sau categoria sunt dezactivate, dacă vezi deja ecranul respectiv, dacă modul focus are **Blochează notificările** activat (cu excepția celor urgente) sau dacă orele de liniște sunt active (cu excepția celor urgente). Clopoțelul le înregistrează în continuare. Obiectivele și programele care se termină normal sosesc discret (doar în clopoțel, fără sunet). Mesajele de chat ale oamenilor, fără menționare, nu notifică niciodată, iar în spațiile partajate, răspunsurile agenților îl anunță pe cel care a pornit rularea respectivă.
 
-Filtrele de aici sunt independente de coada de PR-uri — restrângerea inbox-ului
-nu schimbă niciodată filtrele cozii și invers.
+</details>
 
-## Acționează asupra unui element de PR
+## Curăță-ți fluxul de știri
 
-1. Dă clic pe orice rând ca să deschizi pagina de detalii a PR-ului.
-2. Dacă PR-ul este în **Necesită revizuirea ta**, revizuiește-l și trimite-ți
-   decizia — vezi
-   [Revizuiește și îmbină un PR](/ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr/).
-3. Dacă PR-ul este în **Returnate ție** (s-au cerut modificări sau CI a eșuat),
-   fă push cu remedierile din copia ta de lucru sau dă continuarea în grija unui
-   agent.
-4. Dacă PR-ul este în **Aprobate**, îmbină-l din pagina de detalii.
-5. Dacă preferi să delegi o revizuire decât să o faci singur, vezi
-   [Trimite agenți revizori](/ro-RO/manual/ghiduri-practice/trimite-agenti-revizori/).
+**Flux de știri** îți este privat și te urmează pe fiecare spațiu de lucru și dispozitiv (14 fluxuri sunt adăugate la prima utilizare).
 
-Inbox-ul se actualizează în timp real. Dacă bănuiești că datele sunt învechite, dă clic pe controlul de reîmprospătare din bara de instrumente ca să verifici acum fiecare forge conectat.
+1. Dă clic pe **Flux de știri** în bara laterală ca să comuți între **Toate**, **Necitite** și **Salvate**, să filtrezi după sursă sau să cauți și să comuți între aspectul grilă și cel de listă. Deschiderea unui articol îl marchează ca citit; marcajul îl salvează.
+2. Deschide **Setări → Tu → Flux de știri** pentru a **Adaugă flux** (URL RSS/Atom, nume și `User-Agent` personalizat, opțional). Fluxurile din rețelele private sau locale sunt refuzate.
+3. Dă clic pe **Reîmprospătează tot** oricând (se reîmprospătează automat la fiecare 30 de minute). Comută un flux pe oprit ca să-l pui în pauză sau șterge-l și adaugă-l din nou ca să-l editezi.
+4. **Cititor integrat (desktop macOS/Windows):** **Deschide articolele în aplicație** și **Blochează reclame, trackere și bannere de cookie-uri** sunt active implicit. Reîmprospătează listele de filtre sub **Liste de filtre** sau adaugă pe lista de permise site-urile care nu funcționează corect sub **Site-uri de încredere**. Pe Linux și pe web, articolele se deschid în browserul tău.
 
 ## Ghiduri conexe
 
-- [Revizuiește și îmbină un PR](/ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr/)
-- [Discută cu un agent](/ro-RO/manual/ghiduri-practice/discuta-cu-agent/)
-- [Trimite agenți revizori](/ro-RO/manual/ghiduri-practice/trimite-agenti-revizori/)
-
-## Concepte conexe
-
-- [Ciclul de viață al trimiterii](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/)
+- [Personalizează aplicația](/ro-RO/manual/ghiduri-practice/modul-focus/)
+- [Revizuiește și îmbină pull request-urile](/ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr/)
+- [Aplicația de telefon și asocierea dispozitivelor](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/)

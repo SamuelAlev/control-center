@@ -1,71 +1,54 @@
 ---
-title: Triagea din inkorg
-description: Arbeta i den enhetliga inkorgen – rensa det som blockerar dig, granska det som väntar på dig och följ dina egna PR:ar.
+title: Inkorg, aviseringar och nyhetsflöde
+description: Hantera godkännanden och pull requests i inkorgen, justera aviseringsregler och tysta timmar samt följ RSS/Atom-flöden.
 slug: sv-SE/handbok/how-to-guider/triagea-inkorg
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-Inkorgen samlar allt som blockerar dig eller uttryckligen frågar efter dig: väntande agentgodkännanden, misslyckade ärendesynkar, mål och förslag som väntar på ett beslut, och varje pull request som rör dig som granskare eller författare.
+Tre ytor hjälper dig att hålla koll på arbetet utan brus: din **Inkorg** (vad som kräver åtgärd nu), **Aviseringar** (larm på skrivbord, webb och telefon) och ditt personliga **Nyhetsflöde** (RSS/Atom-läsning).
 
-## Öppna inkorgen
+## Triagera din inkorg
 
-1. Klicka på **Inkorg** i sidofältet. Dess märke räknar väntande
-   agentgodkännanden, misslyckade synkar och öppna PR:ar som väntar på din
-   granskning.
-2. Eller tryck på <kbd>⌘K</kbd> och kör navigeringskommandot **Inkorg**.
+Klicka på **Inkorg** i sidofältet (eller tryck på `Cmd/Ctrl+K` → **Inkorg**). Dess märke räknar väntande agentgodkännanden, misslyckade synkroniseringar och PR:er som väntar på din granskning.
 
-## Läs inkorgen
+- **Remsa för det som kräver din uppmärksamhet:** visar väntande agentbekräftelser, misslyckade ärendesynkroniseringar, mål som behöver granskning eller svar och förbättringsförslag, med det mest brådskande först. Klicka på **Granskning** eller **Öppna** på varje kort; kort försvinner automatiskt när de är lösta.
+- **PR-avsnitt:** **Behöver din granskning** (inklusive förfrågningar om teamgranskning), **Åter till dig**, **Godkänd**, **Utkast**, **Väntar på granskare**, **Sammanslås och nyligen sammanslagna** och **Väntar på författare**. PR:er från GitHub, GitLab och Bitbucket visas tillsammans.
+- **Snabbfilter:** tryck på `f` (utanför ett textfält) för att filtrera efter status, författare, granskare, repo, datum eller om en PR är snabb att granska. Fäll ihop avsnitt du inte triagerar. Inkorgsfilter är oberoende av PR-kön.
+- **Agera:** klicka på valfri rad för att öppna PR-arbetsbänken, eller uppdatera från verktygsfältet för att polla om alla kodvärdar.
 
-Den fästa remsan **Behöver din uppmärksamhet** ligger ovanför pull requesterna, de mest brådskande först, sedan de som väntat längst. Under den grupperas PR:er efter vad som händer härnäst: **Behöver din granskning**, **Åter till dig**, **Godkänd**, **Utkast**, **Väntar på granskare**, **Sammanslås och nyligen sammanslagna** och **Väntar på författare**. De översta sektionerna är vad som behöver _dig_; resten är var _dina_ PR:er står. **Behöver din granskning** inkluderar PR:er som fortfarande begär ett team du tillhör.
+## Konfigurera aviseringar
 
-Pull requests från alla kodvärdar i arbetsytan hamnar i samma sektioner. En kodvärd som är nere eller inte ansluten lämnar resten intakt; se [Anslut en kodvärd](/sv-SE/handbok/how-to-guider/anslut-kodvard/#blandade-arbetsytor). **Du är ikapp** visas bara när inkorgen kan lita på att den är tom. Annars anges varför den kan vara fel, till exempel **Kunde inte bekräfta ditt GitHub-konto** eller **GitHub kan vara nere**.
+Aviseringar visas i **klockan** (de senaste 200 per arbetsyta, med synkroniserad lässtatus), som **larm i operativsystemet** med ljud på skrivbord och som **telefonlarm** via Telefonappen (se [Telefonapp och parkoppling av enhet](/sv-SE/handbok/how-to-guider/para-enhet/)).
 
-## Rensa uppmärksamhetsraden
+Öppna **Inställningar → Du → Aviseringar** för att slå av och på kategorier under **Agenter** (`Agent finished`, `Agent needs attention`), **Pull requests** (publicerad, sammanslagen, omnämnanden, granskningsförfrågningar, kontroller, trådar, påminnelser), **Meddelanden** (omnämnanden), **Ärenden** (tilldelad, status ändrad), **Kalender** (`Meeting starting soon`, `Calendar disconnected`) och **Datorer** (`Enclosure updates`).
 
-Varje kort i raden har en enda nästa åtgärd:
+- **Svara på godkännanden från aviseringar (skrivbord):** aviseringar med **En agent behöver uppmärksamhet** är tidskänsliga, visar knapparna **Godkänn** och **Neka** direkt, påminner dig efter 3, 10, 25 och 45 minuter om de inte besvarats och försvinner när de har hanterats.
+- **Tysta ett arkiv:** klicka på **Tysta det här arkivet** på en PR-avisering i klockan (ångra under **Tystade arkiv**).
+- **Tysta timmar och ljud:** under **Schema** slår du på **Tysta timmar** (standard 22:00–08:00) och anger **Förvarningstid** för möten (5–30 min, standard 5). Under **Ljud** väljer du en ton och volym. **Mötet börjar snart** och **PR publicerad** är **brådskande** och bryter igenom tysta timmar och fokusläge.
+- **Klockkontroller:** använd **Markera alla som lästa**, **Rensa alla** eller åtgärder i menyn för varje objekt. Att öppna klockan markerar inte objekt som lästa automatiskt.
 
-1. Om ett kort är en väntande agentbekräftelse klickar du på **Granska** – du
-   hamnar i agentens yta med dess väntande bekräftelse. Godkänn eller avvisa där
-   (se [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/)).
-2. Om ett kort säger **Synken misslyckades** för en leverantör klickar du på **Öppna**. Du hamnar i **Inställningar → Arbetsyta → Integrationer**, där kortet **Synkhälsa** visar varje anslutnings senaste synk och erbjuder **Synka nu**.
-3. Om ett kort säger **Mål väntar på granskning** eller **Målet behöver dig**, klicka på **Granskning** – du hamnar på målets sida, där du godkänner det, återupptar det eller svarar på det det väntar på (se [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)). Bara mål som du får agera på visas.
-4. Om ett kort säger **Förbättring föreslagen**, klicka på **Granska** – du hamnar på förslaget, där du godkänner eller avvisar det.
-3. Korten försvinner av sig själva när det underliggande tillståndet är löst (agenten har fått svar, synken har återställts, målet går vidare, förslaget har avgjorts) – det finns inget att stänga manuellt.
+:::tip[Tips för macOS]
+Ställ in aviseringsstilen i Control Center till **Kvarstående** under **macOS systeminställningar → Aviseringar** så att godkännandekorten stannar synliga tills du agerar.
+:::
 
-## Filtrera fram det som blockerar
+<details>
+<summary>När aviseringar undertrycks eller är tysta</summary>
 
-1. Tryck på <kbd>f</kbd> (utan att något textfält har fokus) för att öppna
-   filtermenyn, eller klicka på filterknappen i verktygsfältet.
-2. Välj valfri kombination av status, författare, granskare, innehåll, repoägare
-   eller -namn, datumintervall eller snabba att granska. Fasettantalen i menyn
-   visar hur många inkorgsposter varje alternativ matchar.
-3. Aktiva filter visas som brickor i raden ovanför listan; klicka på en brickas
-   ✕ för att ta bort det kriteriet.
-4. Använd vänsterpanelen för att hoppa mellan sektioner, och klicka på en sektionsrubrik för att fälla ihop en du inte triagerar (till exempel **Utkast** medan du rensar granskningar).
+Larm på skrivbordet hoppas över om aviseringar eller kategorin är avstängda, om du redan tittar på den skärmen, om fokusläget har **Blockera aviseringar** påslaget (utom brådskande) eller om tysta timmar är aktiva (utom brådskande). Klockan loggar dem fortfarande. Mål och scheman som slutförs normalt kommer tyst (endast i klockan, utan ljud). Mänskliga chattmeddelanden utan omnämnanden aviseras aldrig, och i delade ytor pingar agentsvar den som startade körningen.
 
-Filtren här är oberoende av PR-kön – att avgränsa inkorgen ändrar aldrig könens
-filter och tvärtom.
+</details>
 
-## Agera på en PR-post
+## Redigera ditt nyhetsflöde
 
-1. Klicka på valfri rad för att öppna PR:ens detaljsida.
-2. Om PR:en ligger i **Behöver din granskning** granskar du den och skickar in
-   ditt beslut – se [Granska och slå ihop en
-   PR](/sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr/).
-3. Om PR:en ligger i **Åter till dig** (ändringar begärda eller CI misslyckades)
-   pushar du åtgärder från din utcheckning eller lämnar över uppföljningen till
-   en agent.
-4. Om PR:en ligger i **Godkända** slår du ihop den från detaljsidan.
-5. Om du hellre delegerar en granskning än gör den själv, se [Starta granskningsagenter](/sv-SE/handbok/how-to-guider/starta-granskningsagenter/).
+Ditt **Nyhetsflöde** är privat för dig och följer dig över alla arbetsytor och enheter (14 flöden läggs in vid första användningen).
 
-Inkorgen uppdateras live. Om du misstänker inaktuella data klickar du på uppdateringskontrollen i verktygsfältet för att kontrollera varje ansluten kodvärd direkt.
+1. Klicka på **Nyhetsflöde** i sidofältet för att växla mellan **Alla**, **Olästa** och **Sparade**, filtrera efter källa eller söka och växla mellan rutnät- och listvy. Att öppna en artikel markerar den som läst; bokmärket sparar den.
+2. Öppna **Inställningar → Du → Nyhetsflöde** för att **Lägg till flöde** (RSS/Atom-URL, namn och valfri anpassad `User-Agent`). Flöden på privata eller lokala nätverk nekas.
+3. Klicka på **Uppdatera alla** när som helst (uppdateras automatiskt var 30:e minut). Stäng av ett flöde för att pausa det, eller ta bort det och lägg till det igen för att redigera det.
+4. **Inbyggd läsare (skrivbord för macOS/Windows):** **Öppna artiklar i appen** och **Blockera annonser, spårare och cookie-rutor** är på som standard. Uppdatera filterlistor under **Filterlistor**, eller tillåt trasiga sajter under **Betrodda sajter**. På Linux och webben öppnas artiklar i webbläsaren.
 
 ## Relaterade guider
 
-- [Granska och slå ihop en PR](/sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr/)
-- [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/)
-- [Starta granskningsagenter](/sv-SE/handbok/how-to-guider/starta-granskningsagenter/)
-
-## Relaterade koncept
-
-- [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/)
+- [Anpassa appen](/sv-SE/handbok/how-to-guider/fokuslage/)
+- [Granska och slå ihop PR:er](/sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr/)
+- [Telefonapp och parkoppling av enhet](/sv-SE/handbok/how-to-guider/para-enhet/)

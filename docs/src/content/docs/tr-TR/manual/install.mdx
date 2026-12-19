@@ -1,107 +1,96 @@
 ---
 title: Kurulum
-description: Control Center'ı tarayıcıda kullanın ya da masaüstü uygulamasını kurun, bir ajan arka ucunu ayarlayın ve sunucusunun nerede çalışacağını seçin.
+description: macOS, Windows, Linux üzerinde Control Center'ı kurun ya da tarayıcıda kullanın.
 slug: tr-TR/kilavuz/kurulum
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center iki şekilde çalışır: [app.usectrl.dev](https://app.usectrl.dev) adresinde, indirilecek bir şey olmadan **web uygulaması** olarak ya da kurduğunuz bir **masaüstü uygulaması** olarak. İkisi aynı uygulamadır. Fark, sunucunun nerede çalıştığındadır: masaüstü sizin için bir sunucu çalıştırabilir, web uygulaması ise çalıştıramaz.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Tarayıcınızda kullanın
+Control Center, **masaüstü uygulaması** olarak (sunucuyu sizin için barındırabilir) ya da [app.usectrl.dev](https://app.usectrl.dev) adresinde açılan ve çalıştırdığınız bir sunucuya bağlanan **web uygulaması** olarak çalışır. İkisi de aynı uygulamayı gösterir.
 
-[app.usectrl.dev](https://app.usectrl.dev) adresini açın ve onu çalıştırdığınız bir sunucuya bağlayın:
+Her sürüm yapıtını [GitHub Releases](https://github.com/SamuelAlev/control-center/releases) sayfasından indirin.
 
-- **Kendi makinenizde**: `cc_server`'ı başlatın ve `ws://localhost:9030` adresine bağlanın. Sertifika ya da tünel gerekmez; verileriniz makinenizden asla çıkmaz.
-- **Başka bir makinede**: sunucuya güvenilen bir sertifikayla `wss://` üzerinden erişilebilir olmalıdır. Bkz. [Başsız bir sunucuyu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/).
+<Tabs>
+  <TabItem label="macOS">
+    **Gereksinimler:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, yaklaşık 200 MB disk (yerel modeller ve depo kopyaları için ek alan).
 
-Ardından [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/) bölümünü izleyin. Birkaç özellik yerel bir pencere gerektirir ve yalnızca masaüstünde kalır; bkz. [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/#i̇stemciler).
+    `Control-Center-<version>-arm64.dmg` dosyasını indirin, açın ve Control Center'ı **Uygulamalar** klasörüne sürükleyin. Uygulama Apple tarafından imzalanmış ve noterlenmiştir.
 
-## Masaüstü sistem gereksinimleri
+    Intel Mac'lerde hazır indirme yoktur; bunun yerine aşağıdaki [kaynaktan derleme](#build-from-source) bölümüne bakın.
+  </TabItem>
+  <TabItem label="Windows">
+    **Gereksinimler:** Windows 10+, x64 veya ARM64, Git, yaklaşık 200 MB disk.
 
-| Gereksinim             | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| İşletim sistemi sürümü | macOS 13+ (Ventura)                                   | Windows 10+ | Ubuntu 22.04+ ya da glibc 2.35+ ve GTK 3 içeren başka bir dağıtım |
-| Mimari                 | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git                    | Gerekli                                               | Gerekli     | Gerekli                                                    |
-| Disk alanı             | Uygulama için ~200 MB, artı sunucunun veri dizini     | ~200 MB     | ~200 MB                                                    |
+    - **Yükleyici (önerilen):** `Control-Center-<version>-x64-setup.exe` (veya `arm64-setup.exe`)
+    - **Taşınabilir zip:** `Control-Center-<version>-windows-x64.zip` (veya `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Gereksinimler:** Ubuntu 22.04+, Debian 12+, Fedora 36+ veya glibc 2.35+ ve GTK 3 içeren herhangi bir x86_64 dağıtımı, Git, yaklaşık 200 MB disk.
 
-Intel Mac'ler için hazır indirme yoktur. Bunun yerine
-[kaynaktan derleyin](#kaynaktan-derleme).
+    - `Control-Center-<version>-x86_64.AppImage` (destekler: [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-Veri dizini uygulamadan daha büyük olur: ilk başlatmada cihaz üzerinde çalışan gömme, konuşmacı ve konuşma modellerini indirir (birkaç yüz megabayt) ve her ajan konuşması, üzerinde çalıştığı depoların kendi kopyasını alır. Toplantı kaydı ve dikte, konuşma modeli indirildikten sonra sunucunun bir sonraki yeniden başlatmasından sonra çalışmaya başlar.
+    Ses için (toplantı oynatma, uyarı sesleri, ses ortamları ve rig sesi) `libmpv` kurun (Ubuntu 22.04'te `libmpv1`, daha yeni Ubuntu/Debian sürümlerinde `libmpv2`, Fedora'da `mpv-libs`). Bu olmadan ses denetimleri gizli kalır.
+  </TabItem>
+  <TabItem label="Tarayıcı">
+    [app.usectrl.dev](https://app.usectrl.dev) adresini açın ve sunucunuza bağlanın:
 
-## İndirme
+    - **Aynı makine:** `cc_server`'ı başlatın ve `ws://localhost:9030` adresine bağlanın (sertifika gerekmez).
+    - **Başka bir makine:** sunucuyu güvenilen bir sertifikayla `wss://` üzerinden erişilebilir kılın. Bkz. [Kendi sunucunuzu barındırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/).
 
-Aşağıdaki her yapıt
-[GitHub Releases](https://github.com/SamuelAlev/control-center/releases)
-sayfasından gelir.
+    Birkaç işletim sistemi düzeyindeki özellik yalnızca masaüstünde kalır; bkz. [Mimari ve dağıtım](/tr-TR/kilavuz/kavramlar/mimari/#masaüstü-web-ve-telefon).
+  </TabItem>
+  <TabItem label="Bağımsız sunucu">
+    Her zaman açık bir makine için başsız sunucu ikili dosyalarını veya konteyner imajlarını kullanın:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (glibc 2.35+ gerektirir)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - GHCR imajları: `cc-server`, `cc-webapp` ve `cc-remote`
 
-`Control-Center-<version>-arm64.dmg` dosyasını indirin, açın ve Control Center'ı Applications klasörüne sürükleyin. Derleme Apple tarafından imzalanmış ve noterlenmiştir; bu yüzden normal şekilde açılır.
+    Bkz. [Kendi sunucunuzu ve filo çalışanlarını barındırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: kullanıcı başına bir yükleyici.
-- `Control-Center-<version>-windows-x64.zip`: taşınabilir bir zip.
-- `Control-Center-<version>-arm64-setup.exe`: kullanıcı başına bir yükleyici.
-- `Control-Center-<version>-windows-arm64.zip`: taşınabilir bir zip.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-İkisi de Ubuntu 22.04 veya daha yenisinde çalışır (Debian 12, Fedora 36 ve sonrası). Ses (toplantı oynatma, ses manzarası, rig sesi ve bildirim sesleri) sistemin libmpv'sini gerektirir (Ubuntu 22.04'te `libmpv1`, daha yeni Ubuntu ve Debian'da `libmpv2`, Fedora'da `mpv-libs`); o olmadan uygulama bu denetimleri gizli olarak başlatır.
-
-### Tek başına sunucu
-
-Her sürüm, headless sunucuyu ayrıca tek başına da taşır —
-`cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`,
-`cc_server-<version>-windows-arm64.zip` — GHCR'deki `cc-server`, `cc-webapp` ve
-`cc-remote` imajlarının yanı sıra. Bkz.
-[Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/).
-
-Linux arşivi, uygulamanın kendisi gibi glibc 2.35 veya daha yenisini gerektirir. Daha eski bir dağıtımda bunun yerine `cc-server` imajını çalıştırın.
+:::note[Yerel model indirmeleri]
+İlk başlatmada sunucu, cihaz üzerinde çalışan gömme, konuşmacı ve konuşma modellerini indirir (birkaç yüz megabayt). Toplantı kaydı ve dikte, konuşma modeli indirmesi tamamlandıktan sonraki yeniden başlatmada etkinleşir.
+:::
 
 ## İlk açılış
 
-İlk açılışta masaüstü **Control Center'a hoş geldiniz** ekranını gösterir. Köşedeki ayarlar düğmesi dili ve temayı değiştirir.
+**Control Center'a hoş geldiniz** ekranında nasıl başlayacağınızı seçin (dil ve temayı değiştirmek için köşedeki ayarlar simgesini kullanın):
 
-- **Bu uygulamada çalıştır**: masaüstü bu makinede kendi sunucusunu başlatır. Yapılandırılacak başka bir şey yoktur. Bu, [hızlı başlangıç](/tr-TR/kilavuz/hizli-baslangic/) sayfasının varsaydığı kurulumdur.
-- **Bir sunucuya bağlan**: başka bir yerde çalışan bir `cc_server`'a URL'si ve bir davet kodu ya da eşleştirme anahtarıyla bağlanın. Bkz. [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/).
-- **Eşleme bağlantısı yapıştır**: bir davet veya eşleştirme bağlantısı yapıştırın.
-  İletişim kutusu bağlantının hangi sunucuya gittiğini gösterir ve yalnızca
-  **Bağlan**'a tıkladığınızda bağlanır.
+- **Bu uygulamada çalıştır:** bu makinede yerel bir sunucu başlatır. Başlamak için en iyisidir.
+- **Bir sunucuya bağlan:** uzak bir `cc_server` URL'si ile birlikte bir davet kodu ya da eşleştirme anahtarı girin.
+- **Eşleme bağlantısı yapıştır:** hedef sunucuyu önizler ve yalnızca **Bağlan** düğmesine tıkladığınızda bağlanır.
 
-Sunucu başlarken, bağlanırken ya da modellerini indirirken yüzen **Sunucu etkinliği** paneli ilerlemeyi gösterir. Başarısız olan bir adım orada **Teknik ayrıntılar** bölümünü tutar; yeniden denenebilen adımlarda **Yeniden dene** de bulunur. Sunucuları daha sonra ekleyebilir ya da değiştirebilirsiniz; bunu **Ayarlar → Sunucu → Bağlantı ve durum** altında yapın.
+Yüzen **Sunucu etkinliği** paneli başlatma ve model indirmelerini izler; bir şey başarısız olursa **Teknik ayrıntılar** ve **Yeniden dene** seçeneklerini sunar. Sunucuları daha sonra **Ayarlar → Sunucu → Bağlantı ve durum** altında değiştirebilirsiniz.
 
-Kenar çubuğunun altındaki **Yardım** düğmesi şunları açar: **Klavye kısayolları**, **Yenilikler** (sürüm notları), **Tanılama ve gizlilik**, bir sorun bildirmek için **GitHub sorunu oluştur** ve sürümü, yani **Hakkında** bölümünü.
+## Bir ajan arka ucu ve kod barındırıcı bağlayın
 
-## Güncellemeler
-
-macOS ve Windows'ta uygulama, başladıktan kısa süre sonra ve günde bir kez güncellemeleri denetler; bir toplantı kaydını asla kesmez. Hemen denetlemek için **Ayarlar → Sunucu → Bakım** altında, **Hakkında** bölümündeki **Güncellemeleri denetle** seçeneğini kullanın. Linux'ta sürüm sayfası açılır ve AppImage, [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) ile yerinde güncellenebilir. Yeni bir sürümü ilk kez açtığınızda **Yenilikler** o sürümün sürüm notlarını gösterir. Bağımsız bir sunucu `cc_server update` ile güncellenir; bir konteyner ise daha yeni bir imajı çekerek güncellenir.
-
-## Ajan arka ucu
-
-Ajanlar iki adaptörden biriyle çalışır. **Control Center (built-in)** hiçbir şey kurulmasını gerektirmez: **Ayarlar → Sunucu → Model sağlayıcıları** altında bir model sağlayıcısı bağlayın. **Claude Code**, sunucuyu çalıştıran makinenin `PATH`'inde olması gereken `claude` CLI'sini sarar (`npm install -g @anthropic-ai/claude-code`). Bkz. [Adaptörleri ve modelleri yönetme](/tr-TR/kilavuz/nasil-yapilir/adaptorler/).
-
-## GitHub kimlik doğrulaması
-
-GitHub oturum açmanız sunucuda hesabınız altında saklanır; oturum açtığınız her cihaz bunu kullanır. Kurulum bunu ister; sonrasında **Ayarlar → Siz → Profil** altında, **Kod barındırma** bölümünde yer alır. GitLab ve Bitbucket aynı kartta kişisel bir token alır. Bkz. [GitHub entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/) ve [Bir kod barındırıcı bağlama](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/).
+- **Ajan arka ucu:** **Control Center (built-in)** CLI kurulumu gerektirmeden çalışır; yalnızca **Ayarlar → Sunucu → Model sağlayıcıları** altında bir model sağlayıcısında oturum açmanız yeterlidir. **Claude Code** kullanmak için CLI'yi sunucu makinesine kurun (`npm install -g @anthropic-ai/claude-code`) ve **Yenile** düğmesine basın. Bkz. [Model sağlayıcıları ve adaptörler](/tr-TR/kilavuz/nasil-yapilir/adaptorler/).
+- **Kod barındırma:** giriş sırasında veya **Ayarlar → Siz → Profil → Kod barındırma** altında GitHub'da oturum açın. GitLab ve Bitbucket, aynı kartta kişisel bir token kullanır. Bkz. [GitHub, GitLab ve Bitbucket](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/).
 
 ## Kurulumunuzu doğrulayın
 
-1. **Ayarlar → Sunucu → Model sağlayıcıları** her iki adaptörü listeler. Claude Code, CLI'si sunucu ana makinesinin `PATH`'inde ise bulundu olarak görünür. Eksikse **Yenile**'ye basın.
-2. **Ayarlar → Çalışma alanı → Depolar** bu çalışma alanının depolarını listeler
-   ve **Depo ekle**, sunucu ana makinesinin klasörlerine göz atar.
-3. **Ayarlar → Çalışma alanı → Ajanlar** ilk çalışma alanınızın oluşturduğu altı ajanı listeler; her birinde bir **Adaptör** ve bir **Model** bulunur.
-4. **Ayarlar → Sunucu → Bakım**, altındaki **Tanılama ve gizlilik** bölümü bu ana makinenin sunduğu sandbox
-   arka uçlarını, gömme modelinin durumunu ve günlüklemeyi bildirir.
+1. **Ayarlar → Sunucu → Model sağlayıcıları** adaptörlerinizi gösterir (Claude Code, CLI'si sunucunun `PATH`'inde ise bulundu olarak görünür).
+2. **Ayarlar → Çalışma alanı → Depolar** kayıtlı depoları listeler ve sunucu klasörlerine göz atmanıza olanak tanır.
+3. **Ayarlar → Çalışma alanı → Ajanlar** kurulan altı ajanı, her birinin adaptörü ve modeliyle birlikte listeler.
+4. **Ayarlar → Sunucu → Bakım → Tanılama ve gizlilik** bu ana makinenin sunduğu sandbox desteğini, gömme modelinin durumunu ve günlükleri gösterir.
 
-## Kaynaktan derleme
+Kenar çubuğunun altındaki **Yardım** düğmesi **Klavye kısayolları**, **Yenilikler**, **Tanılama ve gizlilik**, **GitHub sorunu oluştur** ve **Hakkında** seçeneklerini sunar.
 
-Her Flutter ve Dart komutu [fvm](https://fvm.app) üzerinden çalışır. Yerel kitaplıklar gereklidir; bunlar olmadan derleme başlamaz.
+## Güncellemeler
+
+- **macOS ve Windows:** uygulama açıldıktan kısa süre sonra ve günlük olarak otomatik kontrol eder (bir kayıt sırasında asla kesinti yapmaz). Elle kontrol için: **Ayarlar → Sunucu → Bakım → Hakkında → Güncellemeleri kontrol et**.
+- **Linux:** sürüm sayfasını açar (ya da AppImage'ı AppImageUpdate ile günceller).
+- **Bağımsız sunucu / Docker:** `cc_server update` komutunu çalıştırın veya daha yeni bir imaj çekin.
+
+<details>
+<summary>Kaynaktan derleme</summary>
+
+Her Flutter ve Dart komutu [fvm](https://fvm.app) üzerinden çalışır. Uygulamanın başlaması için yerel kitaplıklar gereklidir.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -114,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-macOS'ta güvenli depolama, uygulamanın bir Apple ekibi tarafından imzalanmasını gerektirir; ücretsiz bir Apple ID yeterlidir. Bu, [yerel geliştirme imzalaması](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos) altında anlatılan tek seferlik bir kurulumdur. Başsız sunucu için yerel kitaplıkları hazırladıktan sonra `scripts/build_server.sh` çalıştırın. Web istemcileri için `scripts/build_web.sh` kullanın (telefon uygulaması için `--target remote`).
+macOS'ta güvenli depolama, uygulamanın bir Apple ekibi tarafından imzalanmasını gerektirir (ücretsiz bir Apple ID yeterlidir; bkz. [yerel geliştirme imzalaması](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)). Başsız sunucu için `scripts/build_server.sh`, web derlemeleri için `scripts/build_web.sh` kullanın (telefon uygulaması için `--target remote`).
+
+</details>

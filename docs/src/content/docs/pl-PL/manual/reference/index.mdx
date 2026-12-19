@@ -1,38 +1,27 @@
 ---
 title: Dokumentacja referencyjna
-description: Kompletne, rzeczowe katalogi — trasy, narzędzia, zdarzenia, skróty, typy wyliczeniowe i terminy.
+description: Zwięzłe tabele referencyjne dotyczące poleceń, skrótów, tras, narzędzi, konfiguracji, flag CLI, piaskownic, Connect, analityki i terminów.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-Strony dokumentacji referencyjnej opisują **to, co istnieje**, wyczerpująco i bez
-komentarza. Służą do sprawdzania informacji, gdy wiesz już, czego szukasz: dokładnej
-nazwy narzędzia, rodzaju kroku, przejścia statusu, trasy, skrótu.
+Z tych stron skorzystasz, aby sprawdzić dokładne polecenie, flagę, nazwę narzędzia, zdarzenie, trasę lub limit. Wyjaśnienia znajdziesz w [Koncepcjach](/pl-PL/podrecznik/koncepcje/), a przewodniki krok po kroku w [Poradnikach](/pl-PL/podrecznik/poradniki/).
 
-## Powierzchnia produktu
+## Codzienne wyszukiwanie
 
-- [Narzędzia MCP](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp/) — każde narzędzie rejestrowane przez serwer MCP, pogrupowane według rodzin
-- [Wbudowane narzędzia agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/): narzędzia, które wbudowany harness udostępnia agentowi, z każdą operacją i jej argumentami
-- [Polecenia slash](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/) — wbudowane polecenia kompozytora, `/skill:` oraz polecenia użytkownika
-- [Mapa tras](/pl-PL/podrecznik/dokumentacja-referencyjna/mapa-tras/) — każdy ekran i adres URL, który do niego prowadzi
-- [Skróty klawiszowe](/pl-PL/podrecznik/dokumentacja-referencyjna/skroty-klawiszowe/) — pełny rejestr skrótów klawiszowych
-- [Zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/) — zdarzenia, które mogą uruchomić potok, i to, co każde z nich niesie
-- [Rigi](/pl-PL/podrecznik/dokumentacja-referencyjna/rigi/) — każda powierzchnia rigu, czasownik akcji, stan cyklu życia, port i wartość domyślna
-- [Definicja środowiska](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/) — każde pole, rodzaj komponentu, kod wyjścia i limit środowiska
+- [Polecenia slash, skróty i trasy](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/) — polecenia kompozytora, skróty klawiszowe, dostępność i adresy URL aplikacji
+- [Słowniczek](/pl-PL/podrecznik/dokumentacja-referencyjna/slownik/) — definicje terminów Control Center prostym językiem
 
-## Konfiguracja
+## Narzędzia i konfiguracja
 
-- [Konfiguracja agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow/) — każde pole agenta i to, co je odczytuje
-- [Rodzaje kroków potoku](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/) — rodzaje kroków, klucze ciała, konfiguracja i wyniki
-- [CLI `cc_server`](/pl-PL/podrecznik/dokumentacja-referencyjna/cc-server-cli/) — każda flaga, zmienna środowiskowa, podpolecenie i ścieżka katalogu danych
-- [Control Center Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/) — co widzi Connect, jego tryby, tożsamość instalacji, pieczęcie i kody stanu
-- [Kopia zapasowa, eksport i import](/pl-PL/podrecznik/dokumentacja-referencyjna/kopia-zapasowa/) — układ migawki, każda operacja kopii zapasowej i trasa transferu
-- [Backendy sandboxa](/pl-PL/podrecznik/dokumentacja-referencyjna/backendy-sandboxa/) — backendy wykonawcze i ich dostępność
-- [Konfiguracja SSO](/pl-PL/podrecznik/dokumentacja-referencyjna/sso/) — punkty końcowe, operacje i kody błędów
-- [Most czatu](/pl-PL/podrecznik/dokumentacja-referencyjna/most-czatu/) — dostawcy, polecenia, poświadczenia i operacje
-- [Analityka użycia](/pl-PL/podrecznik/dokumentacja-referencyjna/analityka-uzycia/) — przełącznik zgody, każde zdarzenie i właściwość oraz to, co nigdy nie jest wysyłane
+- [Narzędzia MCP i wbudowane narzędzia agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp/) — pełny rejestr MCP oraz wbudowane narzędzia środowiska wykonawczego agenta
+- [Konfiguracja agenta i cykl życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow/) — pola agenta, `.agents/harness.json`, stany na żywo i przejścia zgłoszeń
+- [Kroki potoku i zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/) — rodzaje węzłów, ciała, warunki, wyzwalacze i ładunki zdarzeń
+- [Środowiska i rigi](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/) — schemat JSON środowiska, rodzaje komponentów, zmienne, powierzchnie rigów i porty
 
-## Modele
+## Serwer, bezpieczeństwo i integracje
 
-- [Cykl życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/cykl-zycia-zgloszenia/) — statusy, przejścia i silnik przepływu pracy
-- [Słownik](/pl-PL/podrecznik/dokumentacja-referencyjna/slownik/) — słownictwo domenowe używane w całym podręczniku
+- [CLI `cc_server` i kopie zapasowe](/pl-PL/podrecznik/dokumentacja-referencyjna/cc-server-cli/) — flagi CLI, zmienne środowiskowe, podpolecenia, układ danych i weryfikacja kopii zapasowych
+- [Piaskownice, SSO i most czatu](/pl-PL/podrecznik/dokumentacja-referencyjna/backendy-sandboxa/) — backendy piaskownicy systemu operacyjnego, punkty końcowe i błędy SAML/OIDC/SCIM oraz zakresy aplikacji Slack
+- [Control Center Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/) — architektura Connect, zmienne konfiguracyjne, pieczęcie i zdarzenia bezpieczeństwa
+- [Analityka użycia](/pl-PL/podrecznik/dokumentacja-referencyjna/analityka-uzycia/) — przełącznik zgody, zdarzenia, właściwości oraz to, co nigdy nie jest wysyłane

@@ -1,66 +1,49 @@
 ---
-title: Arbetsytor och isolering
-description: Varför en arbetsyta är en hård gräns mellan hyresgäster, vad som finns inuti den, vad som delas över servern och hur arbetsytor skapas, tas bort och flyttas.
+title: Arbetsytor och samarbete
+description: Varför varje projekt bor i sin egen isolerade databas, hur människor och agenter samarbetar som jämbördiga aktörer och hur närvaro skiljer sig från sparad data.
 slug: sv-SE/handbok/koncept/arbetsytor
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Vad är en arbetsyta?
-
-En arbetsyta är den isolerande tenanten på toppnivå i Control Center. Den grupperar agenter, repos, ytor, ärenden, minne, pipelines och medlemmar i en avgränsad kontext. Allt som händer inuti en arbetsyta stannar där.
-
-En typisk arbetsyta motsvarar ett projekt eller en kodbas. Du kan ha separata arbetsytor för ”api-service”, ”frontend-v2” och ”infrastructure”.
+En **arbetsyta** är gränsen kring ett projekt eller en kodbas (till exempel `api-service` eller `frontend-v2`). Allt inom den (agenter, repositorier, ytor, dokument, ärenden, minne, pipelines och medlemmar) är helt skilt från alla andra arbetsytor.
 
 ## En arbetsyta, en databas
 
-Varje arbetsyta har sin data i en egen databasfil på servern: agenter, repositorier, spaces och deras konversationer, ärenden och projekt, minne, pipelines och deras körningar, tillståndet för pullförfrågningar, körloggar, medlemmar, inbjudningar och repositorybeviljanden. Dess mapp på servern innehåller också det som inte är databasrader, till exempel space-worktrees, agent- och skillfiler och chattbotars autentiseringsuppgifter. Kodindexet och en cache med forge-data ligger bredvid databasen som separata filer; båda byggs om när de saknas och utelämnas från säkerhetskopior.
+På disk har varje arbetsyta sin egen SQLite-databasfil och mapp på servern. Kodindex och kodvärdscacher ligger bredvid databasen och byggs om automatiskt (och utelämnas från säkerhetskopior).
 
-Eftersom gränsen är en fil är isoleringen strukturell snarare än ett filter som någon måste komma ihåg. Varje operation anger arbetsytan den agerar på; det finns ingen implicit ”aktuell arbetsyta” på servern. Ett id som hör till en annan arbetsyta avvisas, aldrig tyst besvaras. Agenter i en arbetsyta kan inte skicka meddelanden till agenter i en annan, läsa en annan arbetsytas minne eller se dess ärenden.
+Eftersom isoleringen upprätthålls av separata filer i stället för ett frågefilter kräver varje serveroperation en uttrycklig `workspace_id`. En agent i en arbetsyta kan aldrig läsa en annan arbetsytas minne, skicka meddelanden till dess agenter eller se dess ärenden. Om samma repomapp läggs till i två arbetsytor skapas två oberoende kopior.
 
-Repositorier läggs till per arbetsyta. Om samma checkout registreras i två arbetsytor skapas två oberoende repositorier, vart och ett med eget kodindex och egna beviljanden. Se [Lägg till repos i en arbetsyta](/sv-SE/handbok/how-to-guider/lagg-till-repos/).
+**Det som förblir serverövergripande:** arbetsytelistan, användarkonton, inställningar och parkopplade enheter, ditt personliga nyhetsflöde, fleet-jobbkön samt installationsövergripande inställningar (SSO och gränser för hanterade policyer).
 
-## Medlemskapet, inte parkopplingsnyckeln, ger åtkomsten
+## Skapa, exportera och ta bort arbetsytor
 
-Att inneha en enhetsautentiseringsuppgift autentiserar en _enhet_. Den auktoriserar ingenting inuti en arbetsyta. Varje operation i en arbetsyta kontrollerar anroparens roll i just den arbetsytan, och operationer som exponerar kod kontrollerar dessutom anroparens repositorybeviljande. En giltig parkopplingsnyckel utan medlemskap får `Not a member of this workspace`.
+Endast **serverägaren** skapar arbetsytor (en arbetsytesadministratör kan inte det). Skaparen blir arbetsytans **ägare**. Varje ny arbetsyta startar med sex agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), inbyggda pipelines och startsviter för utvärdering.
 
-Se [Multiplayer](/sv-SE/handbok/koncept/multiplayer/) för roller och närvaro, och [Bjud in och hantera medlemmar](/sv-SE/handbok/how-to-guider/hantera-medlemmar/) för steg-för-steg-anvisningen.
+Eftersom en arbetsyta är en enda databasfil är export och flytt en filkopia (endast databaser, se [Säkerhetskopiera och återställ](/sv-SE/handbok/how-to-guider/sakerhetskopiera-och-aterstall/)). Endast arbetsytans **ägare** kan ta bort en arbetsyta.
 
-## Vad delar servern mellan arbetsytor?
+## Människor och agenter som jämbördiga aktörer
 
-Några saker är verkligen övergripande för servern och ligger utanför varje arbetsyta:
+Varje åtgärd (meddelanden, ärenden, granskningar, planer, granskningsloggar) tillskrivs antingen en specifik person eller en specifik agent, aldrig ett delat generiskt konto.
 
-- listan över arbetsytor, med varje arbetsytas namn, logotyp och ägare;
-- personer, deras inställningar och parkopplade enheter: en person är ett konto över alla arbetsytor;
-- nyhetsflödet, som är per person, så ett flöde du lägger till följer med dig in i varje arbetsyta;
-- kön för flottan som leasar jobb till arbetare;
-- inställningar som gäller för hela installationen, såsom SSO-anslutningar och hanterade åtgärdspolicyer, som bara kan skärpa en arbetsytas räcken.
+- **Parningsnyckel kontra medlemskap:** en parningsnyckel autentiserar en *enhet*; **arbetsytemedlemskap** (och repositoriebehörigheter) auktoriserar vad användaren kan se och göra.
+- **Två samarbetsspår:**
+  - **Levande närvaro (endast i minnet):** vem som är online, var de är och skrivindikatorer löper ut efter några missade hjärtslag och sparas aldrig till disk. Platser respekterar repots synlighet.
+  - **Beständiga poster (databas):** meddelanden, ärenden och anteckningar löser samtidiga redigeringar med **serverns mottagningsordning** (senast skrivna vinner; ärendeändringar slås ihop per fält).
 
-Analys visar en arbetsyta i taget; arbetsytsväljaren och växlaren är de enda platserna som listar flera.
+## Följ, styr, ta över och lämna tillbaka
 
-## Skapa en arbetsyta
+- **Följ:** klicka på en teammedlems avatar för att följa deras vy tills du navigerar bort eller byter arbetsyta.
+- **Styr:** att skicka ett meddelande till en pågående agent köar det till nästa turgräns i stället för att avbryta körningen. (Att styra någon annans körning kräver skrivåtkomst till repositoriet.)
+- **Ta över:** pausar varje aktiv körning i konversationen vid nästa rena turgräns (Claude Code-körningar stoppas i stället) och blockerar nya körningar över omstarter, så att du kan redigera worktreen säkert.
+- **Lämna tillbaka:** återupptar pausade körningar med en sammanfattning av vad som ändrats i worktreen (innehavaren eller en arbetsytesadministratör).
 
-Bara [serverägaren](/sv-SE/handbok/koncept/auktorisering/#serverägaren) kan skapa en arbetsyta. En arbetsytadministratör eller ägare kan inte skapa en till. Någon som ännu inte är i någon arbetsyta ser **Du är inte i någon arbetsyta än**, med uppmaningen att be serverägaren skapa en eller att en arbetsytadministratör bjuder in dem.
+## Relaterade guider
 
-Skaparen blir arbetsytans ägare. Varje ny arbetsyta förses sedan med:
-
-- en **CEO-agent** plus fem specialister, `qa`, `architect`, `engineer`, `librarian` och `content-synthesizer`, som rapporterar till CEO-agenten;
-- de **inbyggda pipelinerna** och deras utlösare;
-- **start-evalsviterna**.
-
-De förvalda agenterna har ingen adapter eller modell angiven. Välj dem per agent under **Inställningar → Arbetsyta → Agenter**. Se [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/).
-
-## Ta bort, exportera och flytta
-
-Endast arbetsytans **ägare** kan ta bort den. Borttagning tar bort arbetsytans databas och mapp på en gång och kan inte ångras. Schemalagda säkerhetskopior av arbetsytan blir kvar för serverägaren att hämta eller ta bort.
-
-Eftersom en arbetsyta är en fil är det en filoperation att flytta den: en admin exporterar en konsistent kopia medan servern fortsätter köra, och serverägaren importerar den i denna installation eller en annan. Säkerhetskopior, exporter och importer innehåller bara databasen, inte resten av arbetsytans mapp. Se [Säkerhetskopiera och återställ](/sv-SE/handbok/how-to-guider/sakerhetskopiera-och-aterstall/) och [Vad en säkerhetskopia inte innehåller](/sv-SE/handbok/referens/sakerhetskopia/#vad-en-säkerhetskopia-inte-innehåller).
+- [Medlemmar och arbetsytetillgång](/sv-SE/handbok/how-to-guider/hantera-medlemmar/)
+- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
+- [Säkerhetskopiera och återställ](/sv-SE/handbok/how-to-guider/sakerhetskopiera-och-aterstall/)
 
 ## Relaterade koncept
 
-- [Multiplayer](/sv-SE/handbok/koncept/multiplayer/): medlemskap, roller och beviljanden per repo — åtkomsthalvan av isoleringen
-- [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/): agenter tillhör exakt en arbetsyta
-- [Minne och kunskap](/sv-SE/handbok/koncept/minne-och-kunskap/): minnet har arbetsyteomfång
-- [Arkitektur](/sv-SE/handbok/koncept/arkitektur/): var databaserna sitter i uppdelningen mellan klient och server
-- [Säkerhetskopiera och återställ](/sv-SE/handbok/how-to-guider/sakerhetskopiera-och-aterstall/): ta en ögonblicksbild, flytta en arbetsyta, behåll kopior någon annanstans
-- [Säkerhetskopia, export och import](/sv-SE/handbok/referens/sakerhetskopia/): varje operation, rutt, manifestfält och gräns
-- [Lägg till repos i en arbetsyta](/sv-SE/handbok/how-to-guider/lagg-till-repos/): registrera en utcheckning i en arbetsyta
+- [Behörigheter, roller och SSO](/sv-SE/handbok/koncept/auktorisering/)
+- [Arkitektur och driftsättning](/sv-SE/handbok/koncept/arkitektur/)

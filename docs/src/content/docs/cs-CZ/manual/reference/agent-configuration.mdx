@@ -1,155 +1,86 @@
 ---
-title: Konfigurace agentů
-description: Každé pole entity agenta a enumy, které používá.
+title: Konfigurace agentů a životní cyklus ticketů
+description: Pole entity agenta, enumy, nastavení `.agents/harness.json`, shellové hooky, živé stavy a přechody stavů a pole ticketů.
 slug: cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu
-sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
+sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 ---
-
-Pro postup krok za krokem, jak v aplikaci vytvořit nebo upravit agenta, viz [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/).
 
 ## Pole entity agenta
 
-| Pole                    | Typ                    | Povinné | Popis                                                                                                                                                                      |
-| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | `String`               | Ano     | Jedinečný identifikátor agenta                                                                                                                                             |
-| `name`                  | `String`               | Ano     | Krátký identifikátor pro zmínky @                                                                                                                                          |
-| `title`                 | `String`               | Ano     | Lidsky čitelný název pozice                                                                                                                                                |
-| `agentMdPath`           | `String`               | Ano     | Absolutní cesta k definičnímu souboru `.md` agenta                                                                                                                         |
-| `workspaceId`           | `String`               | Ano     | Vlastnící pracovní prostor (není null)                                                                                                                                     |
-| `reportsTo`             | `String?`              | Ne      | Id nadřízeného agenta                                                                                                                                                      |
-| `skills`                | `AgentSkills`          | Ano     | Množina identifikátorů skillů                                                                                                                                              |
-| `persona`               | `String?`              | Ne      | Volný text s pokyny k chování                                                                                                                                              |
-| `systemPrompt`          | `String?`              | Ne       | Dodatečné instrukce, přidané do složeného promptu jako sekce „Pokyny agenta“. Nenahrazují zbytek promptu                                                                                  |
-| `adapterId`             | `String?`              | Ne       | Identifikátor adaptéru pro inferenci: `cc-harness` (Control Center, vestavěný) nebo `claude-code`. Null běží na `cc-harness`                                                              |
-| `modelId`               | `String?`              | Ne      | Id modelu v rámci adaptéru                                                                                                                                                 |
-| `strictMode`            | `bool`                 | Ne       | Výchozí `false`. Zobrazuje se jako **Přísná kontrola identity**. Zapisuje se do řádku i do `AGENTS.md` agenta; při běhu to nikdo nečte                                                    |
-| `effort`                | `String?`              | Ne      | Id úrovně uvažování (např. `'low'`, `'xhigh'`), brané z `thinkingLevels` vybraného modelu                                                                                  |
-| `contextSize`           | `int?`                 | Ne       | Maximální velikost kontextového okna v tokenech. Vestavěný harness ho zde omezuje; u Claude Code určuje velikost okna ID modelu a podle toho měří ukazatel kontextu                        |
-| `role`                  | `AgentRole?`           | Ne      | Role agenta                                                                                                                                                                |
-| `monthlyBudgetMicros`    | `int`                  | Ne      | Měsíční strop útraty v mikrodolarech (výchozí `0`, bez omezení)                                                                                                                  |
-| `silenceTimeoutMinutes` | `int?`                 | Ne       | Přepis timeoutu ticha v minutách; musí být null, nebo v rozsahu 1–240                                                                                                                       |
-| `maxConcurrentTasks`    | `int`                  | Ne      | Výchozí `1`. Kapacita, kterou hlásí model přítomnosti (počty běžících a čekajících běhů se s ní porovnávají)                                                               |
-| `visibility`            | `AgentVisibility`      | Ne      | Výchozí `workspace`                                                                                                                                                        |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Ne       | Stav správy (výchozí `active`). Zapisuje ho tvrdé zastavení rozpočtu a zobrazuje se v organizačním schématu i na soupisce přítomnosti                                                      |
-| `budgetPolicyId`        | `String?`              | Ne      | Id sdílené politiky rozpočtu; při null platí přímo `monthlyBudgetMicros`                                                                                                    |
-| `createdAt`             | `DateTime`             | Ano     | Časové razítko vytvoření                                                                                                                                                   |
-
-`name` a `title` musí být oba neprázdné. Formulář agenta nemá pole pro `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` ani `maxConcurrentTasks`.
-
-## Enum AgentRole
-
-| Role       | Popisek  | Popis                            |
-| ---------- | -------- | ------------------------------------ |
-| `ceo`      | CEO      | Strategické směřování a správa       |
-| `coder`    | Coder    | Psaní a revize kódu                  |
-| `reviewer` | Reviewer | Revize PR a kódu                     |
-| `qa`       | QA       | Testování a zajištění kvality    |
-| `designer` | Designer | Návrh UX/UI                          |
-| `security` | Security | Hodnocení zranitelností              |
-| `devops`   | DevOps   | Infrastruktura a nasazení        |
-| `pm`       | PM       | Požadavky a stanovení priorit        |
-| `general`  | General  | Univerzální, bez specializace        |
-
-## Enum AgentVisibility
-
-| Hodnota    | Popis                                                                                 |
-| ----------- | ------------------------------------------------------- |
-| `workspace` | Výchozí hodnota; neznámá i null hodnota z úložiště se na ni parsuje |
-| `private`   | Soukromé pro uživatele, který agenta vytvořil                  |
-
-## Enum AgentLifecycleStatus
-
-| Hodnota    | Popis                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `active`   | Výchozí. Jediný stav, pro který se doručují probuzení                                  |
-| `paused`   | Nastavuje ho tvrdé zastavení rozpočtu. Zprávy, které pošlete, se pořád odesílají; probuzení čekají nejdéle 7 dní |
-| `archived` | Vyřazený a skrytý z aktivních soupisek. Jeho probuzení se přeskakují |
-
-## Oprávnění
-
-Agent nemá žádné příznaky oprávnění. Push, otevírání a zveřejňování pull requestů, zápis do trackeru a odchozí síťový provoz jsou třídy akcí (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`), které [guardraily](/cs-CZ/prirucka/koncepty/guardraily/) vyhodnocují v rozsahu pracovního prostoru, agenta nebo prostoru.
-
-## AgentSkills
-
-Neměnná množina identifikátorů dovedností, která nerozlišuje velikost písmen.
-
-```
-{'flutter', 'dart', 'rest-api'}
-```
-
-## Nastavení harnessu
-
-U vestavěného harnessu upravuje běh soubor `.agents/harness.json`. Načte se nejdřív z pracovního adresáře běhu, potom z vlastní složky agenta (`agents/<slug>/`); použije se první nalezený soubor a soubor, který se nedá zpracovat, znamená výchozí hodnoty. Všechny klíče jsou nepovinné.
-
-| Klíč | Hodnoty | Účinek |
+| Pole | Typ | Poznámky |
 | --- | --- | --- |
-| `streamRules` | Seznam `{pattern, reminder}` | Když streamovaný výstup modelu odpovídá regulárnímu výrazu `pattern`, tah se opustí a znovu spustí s `reminder` přidaným jako systémová zpráva. Každé pravidlo se spustí nejvýš jednou za běh |
-| `advisor.enabled` | `true` / `false` (výchozí) | Zapne druhý model, který kontroluje postup běhu |
-| `advisor.model` | Id modelu | Model poradce, jeden, který poskytovatel běhu obsluhuje. Výchozí je vlastní model běhu |
-| `advisor.everyTurns` | Celé číslo, nejméně 1 (výchozí `3`) | Jak často se poradce dotazuje, v tazích, které volají nástroje |
-| `advisor.instructions` | Text | Přidá se k pokynům poradce |
-| `compaction.policy` | `current` (výchozí), `masking`, `hybrid` | `masking` nahradí zastaralé výsledky nástrojů odkazem, ze kterého agent může číst zpět, a shrne jen tehdy, když to nestačí; `hybrid` maskuje i shrnuje |
-| `compaction.snapshots` | `true` / `false` (výchozí) | Když model čte obrázky, skládá starou historii do obrázků místo shrnutí |
-| `toolExecution.maxParallel` | Celé číslo (výchozí `4`) | Nejvíc volání nástrojů běží najednou |
-| `toolExecution.overlapReadOnly` | `true` / `false` (výchozí) | Spouští volání nástrojů jen pro čtení, zatímco model ještě streamuje |
+| `id`, `workspaceId` | `String` | Jedinečné ID a vlastnící pracovní prostor (povinné) |
+| `name`, `title` | `String` | Krátké ID pro `@`-zmínku a název role (povinné, neprázdné) |
+| `agentMdPath` | `String` | Cesta k definičnímu souboru `.md` agenta |
+| `reportsTo` | `String?` | ID nadřízeného agenta |
+| `skills` | `AgentSkills` | Neměnná množina ID dovedností (bez ohledu na velikost písmen) |
+| `persona`, `systemPrompt` | `String?` | Persona chování a připojené **Pokyny agenta** |
+| `adapterId`, `modelId` | `String?` | `cc-harness` (výchozí, pokud je null), nebo `claude-code`; ID modelu |
+| `effort` | `String?` | ID úrovně uvažování (z `thinkingLevels` modelu) |
+| `contextSize` | `int?` | Max. počet tokenů kontextu (omezuje vestavěné; měří Claude Code) |
+| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
+| `visibility` | `AgentVisibility` | `workspace` (výchozí) nebo `private` |
+| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (výchozí), `paused` (zastavení kvůli rozpočtu; čeká ≤7 dní), `archived` |
+| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Měsíční strop v mikrodolarech (`0` = bez omezení), nebo sdílená politika |
+| `silenceTimeoutMinutes` | `int?` | Přepis (`1–240`) |
+| `maxConcurrentTasks` | `int` | Výchozí `1` (kapacita přítomnosti) |
+| `strictMode` | `bool` | Uloženo jako **Přísná kontrola identity**; za běhu se nepoužívá |
+| `createdAt` | `DateTime` | Časové razítko vytvoření |
 
-Blok `hooks` v tomto souboru se ignoruje; háky se čtou jen ze složky háků serveru (níže).
+**Odvozený `AgentLiveState` (pořadí řazení):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, jen pro běh) → `succeeded` (4, jen pro běh) → `idle` (5) → `neverRun` (6).
 
-## Shell hooky
+## `.agents/harness.json` (vestavěný harness)
 
-Shell hooky umožňují vlastníkovi serveru spouštět vlastní skripty kolem běhu agenta: jednou při startu relace, před každým voláním nástroje, po každém volání nástroje, když by agent chtěl ukončit svůj tah, a před kompakcí. Nastavuje je jen vlastník serveru ručně, na stroji serveru. V aplikaci pro ně není žádné nastavení a žádná operace je nezapisuje.
+Načítá se nejdříve z pracovního adresáře běhu, pak z `agents/<slug>/` (všechny klíče jsou volitelné; `hooks` v tomto souboru se ignorují):
 
-Hooky agenta leží v jeho vlastní složce v datovém adresáři serveru:
+| Klíč | Výchozí | Účinek |
+| --- | --- | --- |
+| `streamRules` | `[]` | `[{pattern, reminder}]`: přeruší a jednou restartuje tah, pokud výstup odpovídá regulárnímu výrazu |
+| `advisor.enabled` / `model` / `everyTurns` / `instructions` | `false` / model běhu / `3` / — | Sekundární model poradce, který kontroluje postup |
+| `compaction.policy` | `current` | `current`, `masking` nebo `hybrid` |
+| `compaction.snapshots` | `false` | Skládá starou historii do vizuálních obrázků |
+| `toolExecution.maxParallel` / `overlapReadOnly` | `4` / `false` | Nejvýše současně běžících nástrojů; nástroje jen pro čtení lze spustit uprostřed streamu |
 
-```text
-<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
-```
+## Shell hooky (jen vlastník serveru)
 
-`<agent slug>` je název složky agenta v pracovním prostoru (`agents/<slug>/`).
+Umísťují se ručně do `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (spustitelné skripty s shebangem, 30s časový limit, běží v sandboxu bez přihlašovacích údajů):
 
-`hooks.json` mapuje kterýkoli z pěti klíčů na skript podle cesty relativní vůči složce hooků:
+| Klíč | Kdy | Chování podle kódu ukončení |
+| --- | --- | --- |
+| `sessionStart` | Začátek běhu | Pouze pozorování |
+| `preTool` | Před každým nástrojem | **Při chybě zamítne:** `0` povolí; cokoli jiného zamítne (vynutí sériové spouštění nástrojů) |
+| `postTool` | Po každém nástroji | Pouze pozorování |
+| `stop` | Konec tahu | **Při chybě povolí:** `2` + stdout (≤2 000 znaků, nejvýše 3×) pokračuje v běhu; zapojeno také v Claude Code |
+| `preCompact` | Před kompakcí | `0` připojí stdout (≤1 000 znaků) k zaměření; zapojeno také v Claude Code |
 
-| Klíč           | Kdy běží                       | Co znamená její návratový kód                                  |
-| -------------- | ------------------------- | -------------------------------------------------------------- |
-| `sessionStart` | Jednou, na začátku běhu        | Nic; hook jen pozoruje                                         |
-| `preTool`      | Před každým voláním nástroje   | `0` volání povolí; cokoli jiného ho zamítne                    |
-| `postTool`     | Po každém volání nástroje      | Nic; hook jen pozoruje                                         |
-| `stop` | Když by agent chtěl ukončit svůj tah | `2` s textem na stdout udrží běh v chodu s tímto textem; cokoli jiného nechá tah skončit |
-| `preCompact` | Před kompakcí | `0`: jeho stdout se přidá k tomu, co má souhrn zachovat |
+## Životní cyklus ticketu
 
-- Každý skript se spouští jako samostatný spustitelný soubor, bez shellu a bez argumentů, takže musí být spustitelný a začínat řádkem shebang. Událost dostane jako JSON na stdin: název události a u hooků nástrojů název nástroje s jeho argumenty (`preTool`), nebo jeho výsledek (`postTool`).
-- Hook běží jako jeden z procesů nástrojů běhu, v adresáři agenta pro daný běh. Když server spouští agenty v sandboxu, běží uvnitř sandboxu běhu. Dostane minimální prostředí a žádné přihlašovací údaje běhu: žádný token hostingu kódu ani poskytovatele a žádný přístup k bráně.
-- Každý hook má 30 sekund. Výstup `sessionStart`, `preTool` a `postTool` se přečte a zahodí.
-- `preTool` selhává zavřeně. Nenulový návratový kód, vypršení času nebo skript, který nejde spustit, volání nástroje zamítne.
-- Cesta, která je absolutní, chybí, nebo vede ven ze složky hooků (odkazy se rozbalí), se odmítne a log běhu napíše, který hook byl odmítnut a proč. Odmítnutý nebo nečitelný hook `preTool` zamítá každé volání nástroje, dokud se neopraví.
+### Stavy a aliasy
 
-### Hooky stop a preCompact
+Ukládají se v camelCase (null se parsuje jako `open`): `backlog`, `open` (`todo`, `ready`, `pending`, `new`), `inProgress` (`doing`, `started`, `active`, `wip`), `blocked` (`stuck`), `inReview` (`review`, `reviewing`), `done` (`closed`, `complete`, `completed`, `finished`), `failed` (`error`, `errored`), `cancelled` (`canceled`, `abandoned`, `dropped`).
 
-- `stop` dostane `event: "stop"`, poslední zprávu agenta (`last_message`), `stop_hook_active` (true, když toto zastavení následuje po pokračování, které hook vyvolal) a `block_count` (kolikrát dosud běh udržel v chodu, od 0). Aby běh udržel v chodu, skončí s `2` a vypíše, co má agent udělat dál. Text, zkrácený na 2 000 znaků, dorazí agentovi jako systémová zpráva.
-- Hook `stop` udrží běh v chodu nejvýš 3krát v jednom běhu. Potom se už nespustí znovu a tah skončí.
-- `stop` selhává otevřeně. Vypršení časového limitu, skript, který nejde spustit, jakýkoli ukončovací kód jiný než `2`, nebo `2` s prázdným stdout nechá tah skončit, takže rozbitý hook nemůže držet běh otevřený.
-- `preCompact` dostane `event: "pre_compact"`. Jeho stdout, zkrácený na 1 000 znaků, se přidá k zaměření kompakce. Skript, který selže, nepřidá nic.
+### Povolené přechody (jen agenti a automatizace; lidé mohou přeskakovat volně)
 
-Shell hooky platí pro vestavěný harness. Na Claude Code běží také hooky `stop` a `preCompact`: vlastní hooky Claude Code `Stop` a `PreCompact` se ptají serveru a server spustí skripty vlastníka stejným způsobem. Ostatní tři klíče platí jen pro vestavěný harness. Nastavený hook `preTool` nebo `postTool` způsobí, že běh volá své nástroje jeden po druhém.
+| Z | Povolené cíle (plus stav sám) |
+| --- | --- |
+| `backlog`    | `open`, `cancelled`                                  |
+| `open`       | `inProgress`, `blocked`, `cancelled`                 |
+| `inProgress` | `blocked`, `inReview`, `done`, `failed`, `cancelled` |
+| `blocked`    | `inProgress`, `cancelled`                            |
+| `inReview`   | `inProgress`, `done`, `failed`, `cancelled`          |
+| `done` / `failed` / `cancelled` | Koncové (žádné odchozí přechody) |
 
-## AgentLiveState (odvozený)
+### Priority, poskytovatelé, původ a vztahy
 
-Neukládá se. Sedm hodnot, v pořadí, podle kterého seznam třídí:
-
-| Stav        | `sortPriority` | Podmínka                                                                                                            |
-| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `running`   | 0              | Libovolný záznam běhu má stav `running`                                                                             |
-| `blocked`   | 1              | Liveness posledního běhu je `blocked`, `stalled` nebo `looping`                                                     |
-| `failed`    | 2              | Stav posledního běhu je `error`, nebo je jeho liveness `failed` či `dead`                                           |
-| `queued`    | 3              | Běh je odeslaný, ale ještě neběží: čeká za jiným během téhož agenta, nebo je zapsaný a ještě se nespustil           |
-| `succeeded` | 4              | Běh úspěšně skončil                                                                                                 |
-| `idle`      | 5              | Agent už dřív běžel a nic nemá rozběhnuté                                                                           |
-| `neverRun`  | 6              | Neexistuje žádný záznam běhu                                                                                        |
-
-`queued` a `succeeded` platí **jen pro jeden běh** a zobrazují se ve stromu běhů konverzace. Stav agenta na soupisce je vždy `neverRun`, `running`, `failed`, `blocked` nebo `idle`.
+- **Priorita (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
+- **Poskytovatelé:** `local` (výchozí), `linear` (vzdálená zrcadlová kopie); `jira` a `clickup` jsou označeny jako připravované. Synchronizace z GitHub Issues ukládá jako `provider: local` + `originKind: externalSync`.
+- **Původ:** `manual` (výchozí), `externalSync` (stažení od dodavatele). Deklarované, ale nepoužité: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Vztahy:** uložené hrany `blocks`, `relates_to`, `duplicate_of` (plus `parentTicketId`) odvozují `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
+- **Bod změny:** `TicketWorkflowService` kontroluje vlastnictví pracovního prostoru (`WorkspaceMismatchException`), používá optimistické opakování přes `version` a vynucuje přechody, pokud nejsou vynuceny.
+- **Zrcadlová a překryvná pole:** zrcadlová (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) oproti překryvným (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
 
 ## Viz také
 
-- [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
-- [Model agentů](/cs-CZ/prirucka/koncepty/model-agentu/)
-- [Životní cyklus odeslání agenta](/cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani/)
+- [Vytvořte a nakonfigurujte agenty](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
+- [Tickety a projekty](/cs-CZ/prirucka/navody/sprava-ticketu/)
+- [Kroky pipeline a doménové události](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/)

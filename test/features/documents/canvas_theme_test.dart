@@ -3,15 +3,17 @@ import 'dart:ui';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_theme.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas_dark_mapping.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:markdraw/markdraw.dart'
-    show ElementId, ImageElement, RectangleElement, Scene, TextElement;
 
 void main() {
   group('dark board colours', () {
+    String dark(int argb) => canvasDarkColor(
+      Color(argb),
+    ).toARGB32().toRadixString(16).padLeft(8, '0');
+
     test('ink turns light and paper turns dark', () {
-      expect(canvasDarkHex('#1e1e1e'), '#d3d3d3');
-      expect(canvasDarkHex('#ffffff'), '#121212');
-      expect(canvasDarkHex('#000'), '#ededed');
+      expect(dark(0xFF1E1E1E), 'ffd3d3d3');
+      expect(dark(0xFFFFFFFF), 'ff121212');
+      expect(dark(0xFF000000), 'ffededed');
     });
 
     test('a hue stays the hue it was', () {
@@ -22,10 +24,9 @@ void main() {
       expect(blue.b, greaterThan(blue.r));
     });
 
-    test('transparent, alpha and unreadable values survive', () {
-      expect(canvasDarkHex('transparent'), 'transparent');
-      expect(canvasDarkHex('#80ffffff'), '#80121212');
-      expect(canvasDarkHex('#nothex'), '#nothex');
+    test('alpha survives', () {
+      expect(dark(0x80FFFFFF), '80121212');
+      expect(dark(0x00FFFFFF).substring(0, 2), '00');
     });
 
     test('the filter and the function are the same mapping', () {
@@ -83,66 +84,6 @@ void main() {
       );
       expect(tinted, isNot(theme));
       expect(tinted.computeLuminance(), lessThan(0.5));
-    });
-  });
-
-  group('CanvasDarkScene', () {
-    final rect = RectangleElement(
-      id: const ElementId('rect'),
-      x: 0,
-      y: 0,
-      width: 10,
-      height: 10,
-      strokeColor: '#1e1e1e',
-      backgroundColor: '#ffffff',
-    );
-    final label = TextElement(
-      id: const ElementId('label'),
-      x: 0,
-      y: 0,
-      width: 10,
-      height: 10,
-      text: 'hi',
-      strokeColor: '#1e1e1e',
-      containerId: 'rect',
-    );
-    final image = ImageElement(
-      id: const ElementId('image'),
-      x: 0,
-      y: 0,
-      width: 10,
-      height: 10,
-      fileId: 'file',
-      strokeColor: '#1e1e1e',
-    );
-    final scene = Scene()
-        .addElement(rect)
-        .addElement(label)
-        .addElement(image);
-
-    test('recolours shapes and text, not images, and keeps the source', () {
-      final dark = CanvasDarkScene.of(scene);
-      final shown = dark.getElementById(const ElementId('rect'))!;
-      expect(shown, isA<RectangleElement>());
-      expect(shown.strokeColor, '#d3d3d3');
-      expect(shown.backgroundColor, '#121212');
-      expect(dark.findBoundText(const ElementId('rect'))!.strokeColor,
-          '#d3d3d3');
-      expect(
-        dark.getElementById(const ElementId('image')),
-        same(scene.getElementById(const ElementId('image'))),
-      );
-      expect(dark.orderedElements, hasLength(3));
-      expect(scene.getElementById(const ElementId('rect'))!.strokeColor,
-          '#1e1e1e');
-    });
-
-    test('the same scene and element give the same dark view', () {
-      expect(CanvasDarkScene.of(scene), same(CanvasDarkScene.of(scene)));
-      expect(
-        CanvasDarkScene.of(scene).orderedElements.first,
-        same(CanvasDarkScene.of(scene).orderedElements.first),
-      );
     });
   });
 }

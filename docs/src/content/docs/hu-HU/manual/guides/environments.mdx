@@ -1,26 +1,21 @@
 ---
-title: Környezetek beállítása
-description: Adjon minden térnek és pull requestnek saját futó stacket, compose-zal, saját CLI-vel, felügyelt folyamatokkal vagy asztali alkalmazással.
+title: Környezetek és helyi portok
+description: Futó stack meghatározása minden térhez és pull requesthez, a terminál portjainak továbbítása a gépére, a böngészőkbe, Androidra vagy fejlesztői domainekre.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/kornyezetek
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-A **környezet** egy tér futó stackje: az ág által igényelt szolgáltatások, minden más tértől elszigetelve, az oldalsávon láthatóan és az ügynökök számára elérhetően. A pull requestek is kapnak egyet, mert egy PR-nek már van saját tere.
+Egy **környezet** minden térnek (és pull requestnek) saját futó szolgáltatásokat, fejlesztői szervereket, feladatokat vagy asztali alkalmazást biztosít. A terminálban indított ad hoc fejlesztői szerverekhez a **portátirányítás** a gépére, a beágyazott böngészőhöz, az Android-emulátorhoz vagy a helyi hálózathoz teszi elérhetővé őket, ütközés nélkül.
 
-A munkaterület egyik rendszergazdája egyszer megír egy **definíciót**. A tagok ezután a **Indítás** gombra kattintanak egy tér vagy PR oldalsávjának **Környezet** szakaszában. A definíciók a munkaterület adatbázisában vannak, így egy funkcióág soha nem változtatja meg, mit futtat a Control Center, bár az eszközök továbbra is az ág kódját futtatják.
+Minden definíciós mezőt és korlátot a [Környezetek és állomások](/hu-HU/kezikonyv/referencia/kornyezetek/) tartalmaz.
 
-Minden mezőt, komponenstípust és korlátot a [környezetdefiníció referenciája](/hu-HU/kezikonyv/referencia/kornyezetek/) tartalmaz.
+## Környezetdefiníció beállítása
 
-## Mielőtt elkezdené
+A munkaterület-adminisztrátor egyszer írja meg a definíciót (a gazdagépen futó definíciókat a szerver tulajdonosának kell mentenie vagy jóváhagynia; az adminisztrátorok csak VM-ben futó definíciókat menthetnek).
 
-- Környezeti definíció írásához munkaterület-adminisztrátor szükséges. Azt a definíciót, amely bármit futtat a szerver gazdagépén (gazdagépes elhelyezés, parancsot futtató ellenőrzés, vagy `provision` vagy `archive` feladat), csak a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa) menthet vagy hagyhat jóvá. Az adminisztrátor olyan definíciót is menthet, amely teljesen egy virtuális gépen fut.
-- A környezet indításához, leállításához vagy újraindításához írási jogosultság szükséges a térben lévő összes tárolóhoz.
-
-## Definíció létrehozása
-
-1. Nyissa meg a **Beállítások → Munkaterület → Környezetek** menüpontot, vagy kattintson a **Környezet beállítása** gombra az olyan tér **Környezet** szakaszában, amelynek nincs környezete.
-2. Kattintson a **Új definíció**, majd a **Üres definíció** vagy a **Vázlat a tárolóból** elemre. A vázlat compose-fájlokat, `Procfile` fájlt és `package.json` szkripteket keres a repóban, az eredményt pedig Ön ellenőrzi.
-3. Töltse ki az űrlapot, vagy használja a **JSON** lapot. Egy egyszerű compose-tárolóhoz ennyi elegendő:
+1. Nyissa meg a **Beállítások → Munkaterület → Környezetek** menüpontot, vagy kattintson a **Környezet beállítása** gombra a tér oldalsávjában.
+2. Kattintson az **Új definíció** gombra, majd az **Üres definíció** vagy a **Vázlat a tárolóból** lehetőségre (a vázlat automatikusan átvizsgálja a compose-fájlokat, a `Procfile` fájlt és a `package.json` szkripteket).
+3. Szerkessze az űrlapot vagy a **JSON** lapot. Egy minimális compose-definíció így néz ki:
 
    ```jsonc
    {
@@ -31,70 +26,50 @@ Minden mezőt, komponenstípust és korlátot a [környezetdefiníció referenci
    }
    ```
 
-   Minden másnak van alapértéke: a compose-fájlt megtalálja, minden szolgáltatás fut, a portok kiosztásra kerülnek, a HTTP-végpontok felismerésre kerülnek, a környezet pedig az ágról kapja a nevét. A referencia [példákat](/hu-HU/kezikonyv/referencia/kornyezetek/#példák) tartalmaz egy CLI-eszközre, egy pnpm-monorepóra és egy asztali alkalmazásra.
-4. Mentse. Ha a szerkesztő egy mezőt nem tud elfogadni, az a **Mentés előtt javítsa ezeket** alatt, az elérési útjával együtt jelenik meg.
-5. Kattintson a **Teszt futtatása** gombra. Ez elindít egy eldobható környezetet, megvárja, amíg kész, majd megsemmisíti.
+4. Kattintson a **Mentés** gombra, majd a **Teszt futtatása** gombra, hogy elindítson, ellenőrizzen és lebontson egy eldobható másolatot.
 
-A definíciót tárolófájlban is tarthatja: használja a **Tárolófájl összekapcsolása** lehetőséget, kösse minden fájlszerepet munkaterületi tárolóhoz a **Szerepkörök a fájlban** alatt, majd kattintson az **Összekapcsolás és jóváhagyás** gombra. A Control Center a fájlt csak az alapértelmezett ágról olvassa, és csak a jóváhagyott verziót futtatja. Az újabb verzió a **Frissítés elérhető** jelzést mutatja, és addig nem változtat semmit, amíg valaki a **Verzió jóváhagyása** gombra nem kattint. A **Munkaterület-felülírások** a szerepkör-kötéseket vagy bármely más mezőt módosítják ennél a munkaterületnél; a fájl saját szövege itt csak olvasható.
+**Definíciók tárolása a repóban:** kattintson a **Tárolófájl összekapcsolása** gombra, kösse össze minden szerepkört munkaterületi tárolóval a **Szerepkörök a fájlban** alatt, majd kattintson az **Összekapcsolás és jóváhagyás** gombra. A Control Center csak az alapértelmezett ágat olvassa, és csak a jóváhagyott verziót futtatja, amíg valaki nem kattint a **Verzió jóváhagyása** gombra.
 
-### Szerveren futó definíció jóváhagyása
-
-A gazdagépen futó definíció addig vár, amíg az aktuális szerver tulajdonosa el nem mentette vagy jóvá nem hagyta. Addig a tagok ezt látják: „A szerver tulajdonosa még nem hagyta jóvá ezt a környezetet, ezért nem indítható ezen a szerveren.” A szerver tulajdonosaként a sorában ezt látja: „Szerveren fut. Hagyja jóvá, hogy elindulhasson.”, alatta a **Jóváhagyás** gombbal, a függesztett környezetnél pedig az **Átnézés és jóváhagyás** gombbal.
-
-A munkaterület-adminisztrátor, aki ilyen definíciót ment, elutasítást kap ezzel az üzenettel: „Csak a szerver tulajdonosa menthet vagy hagyhat jóvá olyan környezetet, amely a szerver gazdagépén fut. A munkaterület-adminisztrátor olyan környezetet használhat, amely egy rigben fut.”
+:::note[Gazdagépes jóváhagyás, forkok és VM-ek]
+- **Gazdagépes végrehajtás:** a szerver gazdagépén futó definíciók addig várnak, amíg az aktuális **szerver tulajdonosa** rá nem kattint a **Jóváhagyás** gombra.
+- **Fork PR-ek:** a `compose` + `task` definíciók alapértelmezés szerint microVM-ben futtatják a forkokat; a többiekhez indításonként adminisztrátori jóváhagyás szükséges (a `policy.forkPrs` beállítással felülírható, vagy `deny` értékre állítható).
+- **VM-elhelyezés:** állítsa `"placement": "rig"` értékre (vagy a **Elhelyezés → VM-ben** beállítást) a `compose` + `task` stackekhez, a gazdagép Docker-hozzáférése nélkül (csak nyilvános registry-k).
 
 ## Környezet indítása és használata
 
-1. Egy térben vagy PR-ben nyissa meg az oldalsáv **Környezet** szakaszát, és kattintson az **Indítás** gombra. Ha a definíciónak vannak beállítási lehetőségei, válassza ki őket az űrlapon.
-2. Figyelje, ahogy az összetevők elindulnak. Az az összetevő, amelynek szüksége van Önre, a **Teendő van** jelzést mutatja (lásd lent).
-3. Nyisson meg egy végpontot a **Megnyitás lapon**, az **URL másolása** vagy a **Megnyitás a Browser (VM) nézetben** gombbal. Az URL-ek így néznek ki: `http://web--fix-login--shop.localhost:7355`, és nincs szükség hosts-bejegyzésekre.
-4. Dolgozzon egy összetevővel annak sorából: a **Naplók** megnyitja a naplóit egy lapon, az **Újraindítás** újraindítja, a **Nyitott** megnyitja a folyamat terminálját, a **Futtatás** lefuttat egy feladatot, az **Exec** pedig parancsot futtat egy szolgáltatásban.
-5. Kattintson a **Leállítás** gombra, ha végzett, vagy a **Megsemmisítés** gombra a környezet és az adatai eltávolításához. A **További környezeti műveletek** menüben további lehetőségként megtalálja a **Frissítés** és az **Adatok visszaállítása** műveletet, adminisztrátoroknak pedig a **Definíció szerkesztése** is elérhető.
+Egy tér vagy PR oldalsávjában nyissa meg a **Környezet** elemet, és kattintson az **Indítás** gombra (a tér tárolóihoz írási jogosultság szükséges).
 
-Az inaktív környezet alapértelmezés szerint 4 óra után leáll. Minden térbeli terminál megkapja a környezet portjait és URL-jeit `CC_ENV_*` változókként.
+- A végpontok automatikus `*.localhost` URL-eket kapnak (például `http://web--fix-login--shop.localhost:7355`), a **Megnyitás lapon**, az **URL másolása** és a **Megnyitás a Browser (VM) nézetben** műveletekkel.
+- Komponensenkénti műveletek: **Naplók**, **Újraindítás**, **Nyitott** (terminál), **Futtatás** (feladat) és **Exec**.
+- Befejezéskor kattintson a **Leállítás** vagy a **Megsemmisítés** gombra (a **További környezeti műveletek** menüben a **Frissítés**, az **Adatok visszaállítása** és a **Definíció szerkesztése** található). A tétlen környezetek alapértelmezés szerint 4 óra után leállnak.
+- A terminálok `CC_ENV_*` port- és URL-változókat kapnak. Az ügynökök a `cc-env` / `environment_*` eszközöket használják (a gazdagépen futó parancsokra a **Parancsok futtatása a gazdagépen** védelmi szabályok vonatkoznak).
+- **Teendő:** ha egy eszköz beállítási választ, bejelentkezést vagy Dockert igényel, kövesse a terminál utasítását, vagy kattintson az **Újrapróbálás** gombra. Az ügynökindítások soha nem nyitnak interaktív terminált.
 
-### Mit jelent a „Teendő van” jelzés
+### Beállító szkriptek és asztali alkalmazások
 
-Az eszköz egy személyre vár, nem hibás:
+- Adjon hozzá egy `task` elemet `"when": ["provision"]` vagy `["archive"]` értékkel, hogy a beállító- és lebontó szkript minden worktree-hez tartozóan lefusson (még akkor is, ha nem indít környezetet). A sikertelen `provision` feladat a tér beállítását is meghiúsítja.
+- Adjon hozzá egy `app` komponenst, amely közvetlenül egy elkészült asztali bináris fájlra mutat (nem `open -a`; a macOS **Képernyőfelvétel** és **Kisegítő lehetőségek** engedélyét egyszer kell megadni; Windows-on nem támogatott). Használja a **Megnyitás** vagy az **Újraépítés és újranyitás** gombot; az ügynökök az `app_use` eszközön keresztül kezelik.
 
-- **Ezt a szerveren kell beállítani**: az eszköznek választ kell kapnia, például egy `sudo` jelszóra. Ha a definíció ezt engedi, a **Környezet beállítása** terminálfül nyílik meg annak számára, aki megnyomta az **Indítás** gombot; ott válaszoljon, és az indítás folytatódik. Ellenkező esetben kattintson a **Futtatás terminálban** gombra, futtassa a parancsot, majd kattintson az **Újrapróbálás** gombra.
-- **Be kell jelentkezned**: futtassa az eszköz által megjelenített bejelentkezési parancsot, majd kattintson az **Újrapróbálás** gombra.
-- **Valami, amire szükség van, nem érhető el**: indítsa el a hiányzót, például a Dockert, majd kattintson az **Újrapróbálás** gombra.
+## Portok továbbítása terminálból
 
-Az ügynök által indított indítás soha nem nyit terminált; megvárja Önt.
+Ha fejlesztői szervert indít (`pnpm dev`, `python -m http.server 8000`) egy tér **Terminal (VM)** vagy gazdagépes terminálján belül, a terminál jobb felső sarkában lévő csatlakozó ikonon megjelenik egy pötty. Kattintson rá a térhez kötött továbbítások kezeléséhez (`3000 → 3000`: a vendég port balra, a helyi port jobbra).
 
-## Tárolói beállító szkriptek futtatása
+- **Ez a számítógép:** kattintson a **Helyi URL másolása** gombra (`http://localhost:<right-hand port>`, csak loopback).
+- **Browser (VM):** nyissa meg a `localhost:<left-hand port>` címet (vagy az átirányított jobb oldali portot) ugyanabban a beszélgetésben. A VM-böngészőhöz soha ne kössön `--host`-ot vagy LAN IP-t.
+- **Android-emulátor:** a tér **Android** lapjának megnyitása automatikusan lefuttatja az `adb reverse` parancsot az adott portra (a terek közötti váltás átirányítja a megosztott emulátort). Az iOS Simulator közvetlenül a Mac loopbackjét használja.
+- **Helyi hálózat:** `…` → **Megosztás a helyi hálózaton** a `<server-ip>:<random port>` címet teszi elérhetővé (a **Csak helyi** visszaállítja).
+- **HTTPS fejlesztői domain:** `…` → **Böngésződomain beállítása (.test)** egy egyedi `.test` vagy `.localhost` nevet képez le a Browser (VM) nézeten belül, érvényes tanúsítvánnyal (`https://myapp.test`).
+- **Kézi továbbítások és automatikus továbbítás:** kapcsolja ki a **Portok automatikus továbbítása** opciót, vagy kattintson a **Port hozzáadása** gombra, hogy a portleképezés az újraindítások között is megmaradjon.
 
-Ha a beállítást és a lebontást minden munkafával együtt szeretné futtatni egy tárolóra, akkor olyan térben is, ahol senki nem indít környezetet, adjon hozzá egy `task` elemet `"when": ["provision"]` vagy `["archive"]` értékkel. Egy definíció, amely csak ilyen feladatokat tartalmaz, nem igényel horgony-szerepkört. A `provision` feladat, amely meghiúsul, a tér beállítását is meghiúsítja. Lásd: [munkafa-feladatok](/hu-HU/kezikonyv/referencia/kornyezetek/#feladatindítók).
-
-## Ügynökök használatának engedélyezése
-
-A tér ügynökei ellenőrizhetik, elindíthatják és leállíthatják a környezetét, olvashatják a naplóit, és feladatokat futtathatnak a `cc-env` vagy az `environment_*` eszközökön keresztül. Csak a saját terük környezetén dolgoznak, és soha nem kapják meg a Docker-socketet. A gazdagépen futó parancsok a [védelmi szabályok](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/) között a **Parancsok futtatása a gazdagépen** alá tartoznak, amely alapértelmezés szerint először kérdez. Mondja meg az ügynököknek, hogy a végpontokat az `environment_status`-ból olvassák, ne találgassanak URL-t.
-
-## Forkokból érkező pull requestek futtatása
-
-Egy fork kódja nem megbízható. Alapértelmezés szerint csak `compose` és `task` összetevőkből álló definíció futtatja a fork szolgáltatásait egy microVM-ben, kérdés nélkül; minden más definíció minden indításhoz adminisztrátort igényel. A `policy.forkPrs` beállítással ez megváltoztatható, vagy `deny` értékkel a forkok elutasíthatók. A [forkokból érkező pull requestek](/hu-HU/kezikonyv/referencia/kornyezetek/#forkból-érkező-pull-requestek) felsorolja, mi változik egy fork esetén.
-
-## Futtatás virtuális gépben
-
-Állítsa be a `"placement": "rig"` értéket (az űrlapon **Elhelyezés → Virtuális gépben**), hogy csak `compose` és `task` összetevőkből álló definíció minden térhez külön, dedikált microVM-ben fusson, host Docker-socket nélkül. A vendégek Apple Siliconon arm64 architektúrájúak, az image-eknek pedig nyilvános registryből kell érkezniük. Lásd: [Rig-elhelyezés](/hu-HU/kezikonyv/referencia/kornyezetek/#rig-elhelyezés).
-
-## Asztali alkalmazás futtatása
-
-1. Adjon hozzá egy `app` összetevőt, amelynek `command` értéke a lefordított bináris. Közvetlenül indítsa el: az `open -a` paranccsal az alkalmazás indítás után azonnal hibásnak látszik.
-2. macOS-szerveren egyszer adja meg a Control Centernek a **Képernyőfelvétel** és az **Akadálymentesítés** engedélyt a Rendszerbeállításokban. A szervernek grafikus munkamenetre van szüksége; az asztali alkalmazások Windowson nem futnak.
-3. Kattintson az alkalmazás sorában a **Megnyitás** gombra. Az **Újraépítés és újranyitás** újra futtatja az alkalmazás `prepare` feladatát és magát az alkalmazást.
-
-Az ügynökök az `app_use` eszközzel vezérlik az alkalmazás ablakait, amely csak ennek a környezetnek a folyamataihoz fér hozzá. Az ügynök indításai alapértelmezés szerint először kérdeznek, és az ügynök bemenete leáll, amíg egy személy irányít.
+A továbbítások módosításához írási jogosultság szükséges a tér tárolóihoz; az olvasási jogú tagok továbbra is láthatják őket.
 
 ## Kapcsolódó útmutatók
 
-- [Terek használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
-- [Portok továbbítása terminálból](/hu-HU/kezikonyv/gyakorlati-utmutatok/porttovabbitas/)
-- [Tesztgép adása egy ügynöknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/)
-- [Korlátok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/)
+- [Tesztelés eldobható gépeken (állomásokon)](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/)
+- [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
+- [Korlátok és homokozói szabályzatok](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/)
 
 ## Kapcsolódó fogalmak
 
-- [Jogosultságkezelés](/hu-HU/kezikonyv/fogalmak/jogosultsag/): ki mentheti, hagyhatja jóvá és indíthatja el
-- [Rigek és burkolatok](/hu-HU/kezikonyv/fogalmak/allomasok/)
+- [Állomások (eldobható gépek)](/hu-HU/kezikonyv/fogalmak/allomasok/)
+- [Környezetek és állomások referenciája](/hu-HU/kezikonyv/referencia/kornyezetek/)

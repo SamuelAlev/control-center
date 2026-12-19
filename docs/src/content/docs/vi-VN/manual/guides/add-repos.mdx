@@ -1,98 +1,73 @@
 ---
-title: Thêm kho mã vào không gian làm việc
-description: Đăng ký các bản checkout Git vào một không gian làm việc để agent có thể làm việc trên chúng.
+title: Thêm kho mã và tìm kiếm mã
+description: Đăng ký các kho Git vào một không gian làm việc, tìm ký hiệu bằng đồ thị mã và chạy các phép tái cấu trúc cấu trúc an toàn.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Thêm một kho lưu trữ từ các thư mục của máy chủ cần chủ sở hữu máy chủ; gỡ một kho lưu trữ cần quản trị viên không gian làm việc. Kho lưu trữ thuộc **phạm vi theo từng không gian làm việc**: cùng một bản checkout được đăng ký trong hai không gian làm việc sẽ trở thành hai kho lưu trữ độc lập.
+Đăng ký một kho mã sẽ làm cho nó có sẵn cho các space, agent, đánh giá PR và đồ thị mã. Kho mã thuộc về một không gian làm việc — đăng ký cùng một thư mục ở hai không gian làm việc sẽ tạo ra hai bản sao độc lập.
 
-## Trước khi bắt đầu
+## Thêm kho mã
 
-Một thư mục chỉ có thể được đăng ký nếu hội đủ cả ba điều kiện sau:
+Mỗi thư mục phải nằm trên máy chủ (bên trong `--repo-roots`, mặc định là thư mục home của người dùng máy chủ), phải là một **cây làm việc Git**, và có một remote **`origin`** trỏ tới `github.com`, `gitlab.com` hoặc `bitbucket.org`.
 
-1. Nó nằm trong một **cây làm việc git**.
-2. Cây làm việc đó có một **remote `origin`**.
-3. Remote `origin` trỏ tới một **máy chủ mã được hỗ trợ**: github.com, gitlab.com hoặc bitbucket.org.
+1. Mở **Cài đặt → Không gian làm việc → Kho lưu trữ** và nhấn **Thêm kho lưu trữ**.
+2. Duyệt các thư mục của máy chủ (các checkout được đánh dấu), chọn một hoặc nhiều kho và đăng ký chúng theo lô.
+3. Kéo các hàng để đặt thứ tự hiển thị được dùng trên toàn ứng dụng.
 
-Mọi trường hợp khác đều bị từ chối ngay khi đăng ký với một thông báo rõ ràng: “Folder is not inside a git work tree.”, “No `origin` remote configured for this repository.” hoặc “The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).”. Không có chế độ chỉ cục bộ.
+Việc đăng ký sẽ tự động bắt đầu lập chỉ mục mã. Nhấn **Lập chỉ mục mã** trên bất kỳ hàng nào để lập chỉ mục lại vào bất kỳ lúc nào.
 
-Thư mục cũng phải nằm trên máy đang chạy `cc_server`, bên trong một trong các thư mục `--repo-roots` của máy chủ đó. Danh sách cho phép đó mặc định là thư mục home của người dùng máy chủ, và việc duyệt vượt lên trên một gốc trong danh sách bị từ chối. Duyệt các thư mục của máy chủ chỉ được cung cấp cho [chủ sở hữu máy chủ](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ), vì nó liệt kê các tệp của chính máy đó. Những người khác thấy “Chủ sở hữu máy chủ thêm kho lưu trữ từ các thư mục của máy chủ.” ở chỗ nút **Thêm kho lưu trữ** lẽ ra xuất hiện.
+:::note[Ai có thể liên kết và gỡ kho]
+Liên kết thư mục nằm ngoài kho lưu trữ riêng của không gian làm việc yêu cầu **chủ sở hữu máy chủ**; quản trị viên không gian làm việc có thể liên kết thư mục nằm trong kho lưu trữ của không gian làm việc và gỡ bỏ các kho (xóa chỉ mục, quyền cấp và token tự động hóa đã lưu mà không chạm vào tệp trên đĩa). Đọc mã đòi hỏi cả quyền cấp trong không gian làm việc *và* quyền truy cập máy chủ mã bằng tài khoản của chính bạn. Xem [Quyền, vai trò và SSO](/vi-VN/so-tay/khai-niem/uy-quyen/).
+:::
 
-Vị trí được phép của bản checkout phụ thuộc vào người liên kết nó:
+<details>
+<summary>Thư mục đã nhập, liên kết lại và các lỗi thường gặp</summary>
 
-- **Bên trong bộ nhớ riêng của không gian làm việc** trên máy chủ: bất kỳ quản trị viên không gian làm việc nào.
-- **Bất kỳ nơi nào khác trên đĩa của máy chủ**: chỉ [chủ sở hữu máy chủ](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ), vì chỉ họ mới được trỏ máy chủ tới các tệp của chính máy. Những người khác thấy “Chỉ chủ sở hữu máy chủ mới có thể liên kết thư mục nằm ngoài bộ nhớ của không gian làm việc này.”
-- **Thư mục dữ liệu của máy chủ**, hoặc bất cứ thứ gì bên trong nó: không bao giờ.
+- **Thư mục bên ngoài chưa được xác nhận:** các không gian làm việc đã nhập hiển thị **Xác nhận** / **Xác nhận tất cả** cho chủ máy chủ trước khi các thư mục đó mở hoặc được lập chỉ mục.
+- **Kho đã đổi tên hoặc chuyển nhượng:** liên kết theo ID cố định trên máy chủ mã và tự động cập nhật. Nếu một kho đã bị xóa và thay bằng kho khác, lưu lượng sẽ dừng cho tới khi quản trị viên nhấn **Liên kết lại**.
+- **"Không có gì tồn tại tại đường dẫn này"** / **"Không thể dùng thư mục này"**: di chuyển hoặc khôi phục thư mục, hoặc xóa rồi thêm lại.
+- **"Không thể xác nhận quyền truy cập máy chủ mã của bạn"**: lỗi tạm thời từ máy chủ mã; hãy thử lại sau ít phút.
 
-`origin` của bản checkout phải là kho mã bạn đang liên kết. Một thư mục có `origin` gọi tên một kho khác sẽ bị từ chối với thông báo “Origin của thư mục đó là một kho lưu trữ khác.”
+</details>
 
-Bạn cũng cần đăng nhập vào forge của kho mã, và tài khoản của chính bạn phải thấy được kho mã đó.
+## Tìm kiếm mã bằng đồ thị mã
 
-## Đăng ký một bản checkout
+Đồ thị mã phân tích cú pháp các ký hiệu và cạnh gọi trên **20 ngôn ngữ** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB và Ada), bỏ qua các tệp `.gitignore` và mã Dart được sinh tự động. Cài đặt mô hình embedding trong **Cài đặt → Máy chủ → Bảo trì → Tìm kiếm ngữ nghĩa** để tìm theo ý nghĩa (nếu không, tìm kiếm chỉ dựa trên từ khóa).
 
-1. Mở **Cài đặt → Không gian làm việc → Kho lưu trữ**.
-2. Nhấn **Thêm kho lưu trữ**. Hộp thoại duyệt hệ thống tệp của **máy chủ**, không phải của bạn.
-3. Điều hướng trong các gốc đã cấu hình của máy chủ. Những thư mục là bản checkout git được đánh dấu.
-4. Đánh dấu bao nhiêu thư mục cũng được. Lựa chọn được giữ nguyên khi bạn điều hướng, nên bạn có thể gom các bản checkout từ nhiều thư mục khác nhau.
-5. Đăng ký chúng trong một lô.
+Bạn gọi các công cụ này bằng cách yêu cầu một agent:
 
-Một lần chọn thất bại không bao giờ làm rớt phần còn lại của lô; mỗi đường dẫn bị từ chối hiện lỗi riêng của nó.
+| Công cụ | Chức năng |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Tìm ký hiệu bằng tìm kiếm `hybrid` (mặc định), `keyword` hoặc `semantic` |
+| `code_symbol(workspace_id, repo_id, name)` | Tra cứu một tên ký hiệu chính xác |
+| `code_callers(workspace_id, symbol_id, limit?)` | Liệt kê các ký hiệu gọi ký hiệu này |
+| `code_callees(workspace_id, symbol_id, limit?)` | Liệt kê các ký hiệu mà ký hiệu này phụ thuộc vào |
+| `code_impact(workspace_id, symbol_id, depth?)` | Hiển thị mọi thứ bị ảnh hưởng khi thay đổi một ký hiệu (`depth` 1–6, mặc định 2) |
 
-Đăng ký một bản checkout sẽ bắt đầu lập chỉ mục nó cho đồ thị mã. Nút **Lập chỉ mục mã** trên mỗi hàng chạy lại trình lập chỉ mục, với tiến trình và điều khiển hủy trong lúc nó chạy. Xem [Tìm kiếm mã bằng đồ thị mã](/vi-VN/so-tay/huong-dan-thuc-hanh/tim-ma/).
+Bản sao của mỗi space được lập chỉ mục riêng trong nền, và các kết quả cũ từ tệp đã xóa sẽ tự động bị lọc bỏ.
 
-Kéo tay nắm của một hàng để sắp xếp lại danh sách; mọi danh sách kho lưu trữ trong ứng dụng đều theo thứ tự đó.
+## Tái cấu trúc theo cấu trúc (`ast_grep` và `ast_edit`)
 
-## Các thư mục mà máy chủ chưa dùng
+Với các codemod diện rộng hoặc di chuyển API, agent khớp mã theo hình dạng cú pháp thay vì văn bản (bỏ qua chuỗi và chú thích) trên cùng 20 ngôn ngữ:
 
-Kho lưu trữ có thư mục nằm ngoài bộ nhớ của không gian làm việc và không do chủ sở hữu máy chủ liên kết, chẳng hạn một kho trong không gian làm việc được nhập, sẽ hiện “Thư mục này nằm ngoài bộ nhớ của không gian làm việc. Hãy xác nhận rằng máy chủ này được phép sử dụng nó.” dưới hàng của nó. Cho đến khi chủ sở hữu máy chủ nhấn **Xác nhận** trên hàng (hoặc **Xác nhận tất cả** phía trên danh sách), nó vẫn được liệt kê nhưng không được mở, cấp phát hay lập chỉ mục. Điều tương tự xảy ra khi một liên kết tượng trưng đã chuyển bản checkout sang nơi khác. Nếu bạn không phải chủ sở hữu, hãy hỏi họ.
+1. **Tìm trước:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` khớp một nút AST (các tên lặp lại phải khớp với mã giống hệt nhau).
+   - `$$$NAME` khớp một dãy các nút liền kề (đối số hoặc câu lệnh).
+   - `$_` khớp bất kỳ nút nào một cách ẩn danh.
+2. **Dàn dựng một phép viết lại:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` trả về một đề xuất gồm `edit_id` và các tệp bị ảnh hưởng mà không sửa đĩa.
+3. **Chấp nhận hoặc hủy:** `resolve(edit_id: "edit_1", action: "accept")` (tất cả hoặc không có gì — nếu có tệp nào thay đổi kể từ khi dàn dựng, toàn bộ chỉnh sửa sẽ bị từ chối và phải chạy lại).
+4. **Xác minh bằng trình biên dịch:** `lsp(action: "diagnostics", file: "*")` chạy trình kiểm tra của dự án (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Sửa liên kết GitHub
-
-Biểu tượng liên kết trên một hàng sửa chủ sở hữu GitHub và tên kho lưu trữ của kho đó. Bạn hiếm khi cần đến nó: một liên kết theo dõi id vĩnh viễn của kho trên forge, nên việc đổi tên hay chuyển nhượng sẽ được theo dõi tự động. Đổi kho forge mà một liên kết trỏ tới cần quản trị viên không gian làm việc, và được kiểm tra trên forge bằng chính tài khoản đăng nhập của quản trị viên đó.
-
-Nếu đường dẫn sau này chỉ tới một kho lưu trữ **khác** (bản gốc bị xóa rồi tạo lại, hoặc bị chuyển đi và được thay bằng một kho khác), Control Center ngừng gửi bất cứ thứ gì tới nó: không token, push, bình luận hay yêu cầu nào, kể cả các đánh giá và merge của chính bạn. Hàng và các pull request của kho hiện “_repo_ giờ trỏ tới một kho lưu trữ khác” cho đến khi quản trị viên không gian làm việc nhấn **Liên kết lại**.
-
-## Ai có thể mở mã
-
-Quyền kho mã riêng một mình không mở các tệp của kho mã. Để mở tệp, diff, tìm kiếm hay một terminal cho nó, một thành viên cần quyền kho mã của Control Center và đăng nhập forge của chính họ phải đọc được kho mã đó. Quản trị viên không gian làm việc không được miễn; chủ sở hữu máy chủ thì được miễn. Xem [Mã đi theo forge](/vi-VN/so-tay/khai-niem/uy-quyen/#mã-đi-theo-forge).
-
-Cùng quy tắc đó quyết định ai có thể mở một space dùng kho lưu trữ. Xem [Space đi theo kho lưu trữ của chúng](/vi-VN/so-tay/khai-niem/uy-quyen/#space-đi-theo-kho-mã-của-chúng). Để cấp kho lưu trữ cho một thành viên, xem [Mời và quản lý thành viên](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/).
-
-## Gỡ một kho mã
-
-1. Mở **Cài đặt → Không gian làm việc → Kho lưu trữ**.
-2. Nhấp vào biểu tượng thùng rác trên hàng đó.
-3. Xác nhận “Gỡ kho lưu trữ khỏi không gian làm việc?”
-
-Bản checkout trên đĩa không bị động đến. Gỡ một kho lưu trữ cần quản trị viên không gian làm việc. Thao tác này xóa chỉ mục mã của kho, mọi quyền được cấp trên kho của từng thành viên và các thông tin xác thực forge được lưu cho nó, chẳng hạn token tự động hóa GitLab hoặc Bitbucket. Bản checkout tương tự được đăng ký trong không gian làm việc khác không bị ảnh hưởng.
-
-## Khắc phục sự cố
-
-### Tôi có quyền nhưng kho báo tài khoản của tôi không thể đọc nó
-
-Tài khoản forge của chính bạn không thể đọc kho mã đó, nên Control Center giữ mã của nó tránh xa bạn dù không gian làm việc đã cấp quyền. Hãy đăng nhập vào forge trong **Cài đặt → Bạn → Hồ sơ → Lưu trữ mã** nếu bạn chưa đăng nhập, hoặc xin quyền truy cập từ chủ sở hữu kho mã trên forge. Kho mã sẽ mở ngay khi tài khoản forge của bạn đọc được nó.
-
-### “Hiện không còn gì tồn tại tại đường dẫn này trên máy chủ”
-
-Thư mục đã bị chuyển đi hoặc xóa trên máy của máy chủ. Hãy đặt nó trở lại, hoặc nhờ quản trị viên không gian làm việc gỡ kho mã bằng **Xóa** trong thông báo rồi thêm lại từ thư mục hiện tại.
-
-### “Thư mục này không thể dùng làm kho lưu trữ”
-
-Thư mục được lưu là thư mục dữ liệu riêng của máy chủ, một thứ bên trong nó, hoặc chính thư mục bộ nhớ của không gian làm việc. Không thứ nào trong số đó có thể là kho mã. Quản trị viên không gian làm việc gỡ nó bằng **Xóa** trong thông báo, rồi thêm lại kho mã từ thư mục thật của bản checkout.
-
-### “Không thể xác nhận quyền truy cập forge của bạn”
-
-Control Center không thể kết nối tới forge để kiểm tra rằng tài khoản của bạn đọc được kho mã, nên nó từ chối thay vì đoán. Hãy thử lại sau một lát.
+Dùng `lsp_rename` để đổi tên ký hiệu có nhận biết tham chiếu, `search`/`search_files` cho chuỗi văn bản hoặc tên tệp thông thường, và `code_impact` để xem phạm vi ảnh hưởng.
 
 ## Hướng dẫn liên quan
 
-- [Tìm mã bằng đồ thị mã](/vi-VN/so-tay/huong-dan-thuc-hanh/tim-ma/)
-- [Mời và quản lý thành viên](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/)
-- [Chạy agent song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
-- [Thiết lập tích hợp GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/)
-- [Không gian làm việc đầu tiên của bạn](/vi-VN/so-tay/huong-dan/khong-gian-lam-viec-dau-tien/)
+- [Thành viên và quyền truy cập không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/)
+- [Chạy agent song song và cùng nhau](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
+- [Kết nối client và máy chủ MCP](/vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp/)
 
 ## Khái niệm liên quan
 
-- [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/)
+- [Bộ nhớ và trí tuệ mã nguồn](/vi-VN/so-tay/khai-niem/bo-nho-va-tri-thuc/)
+- [Không gian làm việc và cộng tác nhiều người](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/)

@@ -1,107 +1,58 @@
 ---
-title: Déboguer un test en échec avec un agent
-description: Demandez à un agent de poser un point d’arrêt, de lancer le programme sous un débogueur et de lire un vrai cadre de pile au lieu d’ajouter des instructions print.
+title: Déboguer le code et explorer les données
+description: Faites inspecter les bogues par des agents sous un vrai débogueur (DAP) ou exécutez des analyses Python/JavaScript avec état et graphiques intégrés.
 slug: fr-FR/manuel/guides/deboguer-test-en-echec
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-L’outil `debug` pilote une véritable session Debug Adapter Protocol. Un cadre arrêté répond à toutes les questions sur cet instant : chaque variable locale, chaque appelant, et une expression évaluée dans la portée propre du cadre. Une instruction print ne répond qu’à la question que vous avez pensé à poser avant de lancer.
+Lorsque les instructions print ne suffisent pas, les agents disposent de deux outils d’exécution interactifs sur le harnais intégré : **`debug`** (une vraie session du Debug Adapter Protocol) et **`eval`** (un interpréteur persistant de type notebook).
 
-## Avant de commencer
+## Déboguer un test en échec ou un bug (`debug`)
 
-Un adaptateur ne démarre que lorsque la copie de travail contient le marqueur de projet **et** que le binaire de l’adaptateur se résout. Demandez à l’agent de vérifier :
+Demandez à un agent de poser un point d’arrêt et d’inspecter les cadres de pile en direct, au lieu d’ajouter des logs :
 
-```
-debug(op: "adapters")
-```
+> La fonction `compute` dans `bin/main.dart` renvoie une valeur erronée. Posez un point d’arrêt sur la ligne affectant `product`, lancez-le sous le débogueur et dites-moi ce que valent réellement `a` et `b`.
 
-Il répond avec ce qu’il a trouvé, ou indique laquelle des deux moitiés manque.
+### Adaptateurs pris en charge
+
+L’agent vérifie la disponibilité avec `debug(op: "adapters")`. Le marqueur du projet et le binaire de l’adaptateur doivent tous deux exister (pour Python, les exécutions en bac à sable vérifient `.venv/bin` / `venv/bin` avant `$PATH`).
 
 | Langage        | Adaptateur                   | Marqueur                                         | Installation                                          |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Fourni avec le SDK — rien à faire                     |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Inclus avec le SDK |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                                 |
-| Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Fourni avec LLVM                                      |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Inclus avec LLVM |
 | Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-Dans une exécution en sandbox, `debugpy` est recherché dans `.venv/bin` ou `venv/bin` du projet avant `$PATH` ; hors sandbox, il n’est recherché que dans `$PATH`.
+### Déroulement type
 
-## Posez d’abord le point d’arrêt, puis lancez
+1. **Placez les points d’arrêt** (avant ou après le lancement) : `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Lancer** (ou `attach` sur l’un des ports transférés de l’exécution) : `debug(op: "launch", program: "bin/main.dart")`. Si le programme se termine sans s’arrêter, le point d’arrêt n’a pas été lié (ligne vide, commentaire ou ligne non compilée).
+3. **Inspecter :** `stack`, `scopes(frame_id)`, `variables(reference)` et `evaluate(expression, frame_id)`. Avancez pas à pas avec `continue`, `step_over`, `step_in`, `step_out` ou `pause`.
+4. **Terminer :** appelez toujours `debug(op: "terminate")` pour libérer les ports et les verrous. Les sessions se ferment automatiquement après 30 minutes ou à l’arrêt du serveur (une session par conversation).
 
-Les points d’arrêt peuvent être posés **avant** qu’une session n’existe. Demandez à l’agent quelque chose comme :
+Limites de sortie : 50 enfants par portée, 400 caractères par valeur et 30 cadres de pile.
 
-> La fonction `compute` dans `bin/main.dart` renvoie une valeur erronée. Posez un point d’arrêt sur la ligne qui affecte `product`, lancez-le sous le débogueur et dites-moi ce que valent réellement `a` et `b`.
+## Explorer les données dans un noyau persistant (`eval`)
 
-Il exécutera à peu près :
+L’outil `eval` conserve les variables, les imports et les DataFrames chargés entre les appels, ce qui est idéal pour analyser des CSV, des journaux ou des charges utiles d’API sans les recharger à chaque fois.
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+> Chargez `data/runs.csv` et indiquez-moi la durée p95 par agent. Puis tracez la durée moyenne par agent.
 
-Le lancement indique où il s’est arrêté :
+- **Comportement du notebook :** la dernière expression s’affiche automatiquement, les DataFrames pandas s’affichent sous forme de tableaux, et les figures `matplotlib` s’affichent en ligne sous forme d’images (jusqu’à 4 par cellule).
+- **Magies Python 3 :** `%pip install x`, `%cd path`, `!command`, `%%bash` et `%%timeit` fonctionnent sans aucune installation de Jupyter.
+- **Réinitialisation :** `eval(code: "...", reset: true, description: "Start fresh")` supprime l’état et repart de zéro.
+- **Lieu d’exécution :** dans un rig terminal Linux existant de la conversation qui ne pousse pas de code, sinon dans le bac à sable de l’exécution sur le serveur (ne démarre jamais un nouveau rig).
+- **Remarque :** les cellules `eval` ne peuvent pas appeler les outils de Control Center ; utilisez des scripts [`repl`](/fr-FR/manuel/concepts/mode-code/) lorsque vous devez parcourir des outils en boucle.
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
-
-:::caution[S’il signale à la place que le programme se termine]
-Le point d’arrêt ne s’est pas fixé. Une ligne vide, un commentaire ou une ligne non compilée dans le build ne peut pas en porter un. Appeler `breakpoints` sur une session active indique combien de ceux que vous avez posés ont réellement été placés.
-:::
-
-## Lisez le cadre
-
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
-
-Puis descendez dedans :
-
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
-
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
-
-Un objet ayant des enfants renvoie `[expand: reference N]`. Pour tout ce qui n’est pas visible comme variable locale :
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-Pour continuer, l’agent utilise `continue`, `step_over`, `step_in`, `step_out` ou `pause`.
-
-## S’attacher à un processus déjà en cours
-
-Pour un processus bloqué plutôt qu’un processus que vous lancez :
-
-```
-debug(op: "attach", port: 5858)
-```
-
-Le port doit être l’un des ports redirigés de l’exécution ; tout autre port est refusé.
-
-## Terminer
-
-```
-debug(op: "terminate")
-```
-
-Terminez toujours la session : un processus arrêté conserve ce qu’il détient, comme un port, un verrou ou une connexion de base de données. Une session se termine d’elle-même après 30 minutes ou à l’arrêt du serveur, et il n’y en a qu’une par conversation : un second `launch` est refusé tant que le premier n’est pas terminé.
-
-La sortie est bornée : 50 enfants par portée, 400 caractères par valeur et 30 cadres de pile.
-
-## Concepts connexes
-
-- [Intelligence du code](/fr-FR/manuel/concepts/intelligence-du-code/)
+Limites : une cellule à la fois par noyau, sortie plafonnée (début et fin conservés), et le noyau s’arrête à la fin de l’exécution.
 
 ## Guides pratiques
 
-- [Diagnostiquer un agent](/fr-FR/manuel/guides/diagnostiquer-agent/)
-- [Outils d’agent intégrés](/fr-FR/manuel/reference/outils-agent/#debug--piloter-un-débogueur) : chaque opération et chaque argument de `debug`
+- [Tester sur des machines jetables (rigs)](/fr-FR/manuel/guides/utiliser-rigs/)
+- [Coûts, observabilité et diagnostics](/fr-FR/manuel/guides/gerer-couts/)
+
+## Concepts connexes
+
+- [Mémoire et intelligence du code](/fr-FR/manuel/concepts/memoire-et-connaissances/)
+- [Contexte d’outils et mode code](/fr-FR/manuel/concepts/mode-code/)

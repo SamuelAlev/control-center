@@ -1,106 +1,43 @@
 ---
-title: Mod cod
-description: Cum scrie un agent un script scurt care apelează instrumentele sale în loc să le apeleze pe rând, când poate face asta o rulare, cum se citește un script în conversație și cum este limitat și înregistrat.
+title: Contextul instrumentelor și modul cod
+description: De ce văd agenții un set mic de instrumente directe din start, cum rămân calde cache-urile de prompt și cum apelează scripturile din modul cod instrumentele în siguranță, într-un proces blocat.
 slug: ro-RO/manual/concepte/mod-cod
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-Un agent apelează de obicei instrumentele pe rând. Fiecare apel este o rundă a modelului: agentul cere apelul, rezultatul revine în contextul lui, iar agentul îl citește înainte să ceară următorul. Pentru munca mai degrabă mecanică, cum ar fi citirea a douăzeci de fișiere ca să găsească cele trei care contează sau verificarea fiecărui tichet deschis pentru o anumită etichetă, cea mai mare parte a acestor runde și a acestui context se consumă pe rezultate pe care agentul le aruncă.
+Trimiterea tuturor celor ~200 de instrumente Control Center la fiecare tură irosește tokeni și degradează acuratețea modelului (acuratețea selecției scade peste ~30–50 de instrumente, din cauza descrierilor care se suprapun). Control Center rezolvă ambele cu un **set mic de instrumente directe**, **încărcare prietenoasă cu cache-ul de prompt** și **modul cod (`repl`)**.
 
-Modul cod este un singur instrument, `repl`. Cu el, agentul scrie un script scurt în JavaScript care apelează celelalte instrumente, face bucle, filtrează și combină rezultatele lor și returnează doar ce are nevoie. Un singur apel `repl` poate face munca a zeci de runde de instrumente, iar în context intră doar răspunsul scriptului.
+## Instrumente directe, doar prin script și amânate
 
-Fiecare rulare are `repl` atunci când serverul poate rula scripturi. Nu există nimic de activat: vezi [Când o rulare are `repl`](#când-o-rulare-are-repl).
+1. **Set direct (~15 instrumente):** instrumente de bază pentru fișiere și shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` și verbele de livrabil ale modului — trimise mereu complet.
+2. **Instrumente doar prin script (când `repl` este disponibil):** accesate în interiorul scripturilor JavaScript prin `tools.<name>(args)`. Schemele lor nu ajung niciodată în promptul modelului, economisind tokeni și ținând rezultatele intermediare departe de context.
+3. **Instrumente amânate (încărcate la prima utilizare):** instrumente pe care scripturile nu le pot apela (aprobări, delegare, abilități, politică, `eval`, `compact`) apar doar cu numele și se încarcă la cerere prin `search_tools` (harness-ul încorporat) sau la primul apel direct. Cu `--tool-deferral=off`, amânarea se oprește, iar instrumentele doar-script rămân doar-script.
 
-## Ce poate face un script
+Clienții MCP externi văd mereu `tools/list` complet (doar rulările de agenți pornite de Control Center primesc suprafața redusă `repl`).
 
-Un script este JavaScript simplu, scris ca un corp de funcție async, așa că `await` și `return` funcționează la nivel superior. Fiecare apel `repl` pornește un interpretor nou, gol.
+## Cache-ul prompturilor
 
-- **Apelează instrumente.** `await tools.read({ path: "README.md" })` apelează un instrument și se rezolvă cu rezultatul lui sau eșuează cu o eroare, când apelul eșuează sau este refuzat. Apelurile independente pot rula împreună cu `Promise.allSettled`.
-- **Găsește instrumente.** `searchTools(query)` și `describeTool(name)` caută orice instrument pe care scriptul îl poate apela, inclusiv cele ale serverelor MCP conectate.
-- **Returnează rezultate.** Vine înapoi la agent doar ce returnează sau afișează scriptul.
-- **Păstrează valori.** `store(key, value)` și `load(key)` păstrează valori JSON mici între scripturile aceleiași conversații și ale aceluiași agent. Un script poate, de asemenea, să parcurgă istoricul conversației și rezultatele anterioare ale instrumentelor.
-- **Întreabă o persoană.** `await tools.ask_user({ question, options })` pune o întrebare și așteaptă răspunsul.
+Cache-urile de prompt ale furnizorilor se potrivesc pe prefixe exacte de octeți (citirile costă ~10% din tokenii proaspeți și economisesc limitele de rată pe Anthropic). Pentru a menține ratele ridicate de potrivire, harness-ul **doar adaugă**: mesaje noi la final și scheme de instrumente nou încărcate *după* blocul de instrumente din cache. Instrumentele și promptul de sistem stau în cache o oră; subagenții de aceeași formă își eșalonează pornirea, ca frații să citească intrarea de cache a primului copil în loc să o reconstruiască.
 
-Un script nu are acces la sistemul de fișiere, la rețea, la procese, la module sau la mediu: fără `fetch`, `require`, `import` sau `process`. Singura ieșire este un apel de instrument, iar fiecare apel de instrument trece prin aceleași verificări ca un apel pe care agentul l-ar fi făcut direct. Apelurile de instrumente pe care un script le-a făcut deja nu se anulează când scriptul eșuează ulterior.
+## Mod cod (`repl`)
 
-Lista completă a ce are un script se află în [referința `repl`](/ro-RO/manual/referinta/instrumente-agent/#repl--rulează-un-script-care-apelează-instrumentele-tale).
+Când verificarea de pornire a blocării executorului de scripturi al serverului trece, fiecare rulare primește **`repl`**: un script asincron în JavaScript simplu (`await` și `return` de nivel superior), care buclează, filtrează, rulează apeluri paralele de instrumente cu `Promise.allSettled`, stochează valori JSON mici (`store`/`load`), caută instrumente (`searchTools`/`describeTool`) și returnează doar ce are nevoie agentul.
 
-## Ce instrumente apelează agentul direct
+- **Aceleași verificări, zero ocolire:** scripturile nu au `fetch`, `fs`, `require`, `import` sau `process`. Fiecare apel `tools.<name>()` trece prin exact același filtru de mod, aceeași garanție și aceeași cerere de aprobare ca un apel direct (cardurile afișează **Dintr-un script pe care îl rulează agentul** cu **Afișează scriptul**).
+- **Limite anti-inundare:** maximum **10** aprobări și **10** întrebări per script. Refuzul unui apel respinge toate apelurile restricționate rămase din acel script.
+- **Niciun instrument pierdut la eșec:** dacă serverul nu poate porni scripturi dintr-un motiv de infrastructură, rularea revine la încărcarea acelor instrumente la prima utilizare pentru restul duratei de viață (fără a lărgi permisiunile).
+- **Înregistrare completă de audit:** fiecare script este înregistrat înainte de pornire și listat sub **Observabilitate → Execuții de cod** (sursă, ieșire, CPU și memorie și fiecare apel imbricat, cu argumentele redactate).
 
-Agentul apelează pe nume un set mic de instrumente directe (instrumente pentru fișiere și shell, întrebări, subagenți, lista de verificare, căutarea în memorie, mesaje și verbele proprii ale modului său), plus `repl`. Orice alt instrument este atins în unul din două feluri:
+## Cum sunt izolate scripturile (`cc_codemode`)
 
-- **Doar din script**, când un script îl poate apela. Descrierea lui nu ajunge niciodată la model, așa că nu costă nimic din prompt. Dacă este apelat direct, răspunde cu modul în care poate fi apelat dintr-un script.
-- **Încărcat la prima utilizare**, când un script nu îl poate apela: instrumente care pornesc sau trimit mesaje altor rulări ale agenților, decid aprobări, schimbă politica sau abilitățile, șterg sau automatizează părți din Control Center, își țin propria stare (`eval`) sau rescriu conversația (`checkpoint`, `rewind`, `compact`). Agentul vede numele, iar apelarea lui îl încarcă.
+Scripturile nu rulează niciodată în `cc_server`. Fiecare rulează într-un proces QuickJS-NG `cc_codemode` separat, care se blochează *înainte* de a citi scriptul: seccomp și limite de resurse pe Linux, profil Seatbelt cu refuz implicit pe macOS sau AppContainer și job object pe Windows. Are zero variabile de mediu, zero credențiale și zero acces la sistemul de fișiere sau la rețea — singurul său canal este înapoi către server.
 
-[Contextul instrumentelor și cache-ul de prompt](/ro-RO/manual/concepte/contextul-instrumentelor/) explică de ce setul direct este mic și același cu sau fără `repl`. Listele exacte se află în referințele [instrumentele MCP](/ro-RO/manual/referinta/instrumente-mcp/#direct-disponibil-doar-din-script-sau-încărcat-la-prima-utilizare) și [instrumentele agentului integrat](/ro-RO/manual/referinta/instrumente-agent/#toate-uneltele).
+## Ghiduri conexe
 
-Modul cod nu adaugă niciodată un instrument pe care modul conversației nu-l permite. Filtrul de instrumente al modului se aplică primul, iar un script poate apela doar ce a rămas.
+- [Furnizorii de modele și adaptorii](/ro-RO/manual/ghiduri-practice/adaptoare/#reglează-contextul-instrumentelor-și-cache-ul-de-prompt)
+- [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
 
-## Când o rulare are `repl`
+## Concepte conexe
 
-O rulare are `repl` când runner-ul de scripturi al serverului a trecut verificarea de blocare ([Cum sunt limitate scripturile](#cum-sunt-izolate-scripturile)). Nicio setare nu schimbă asta. O rulare tot nu are `repl` când runner-ul nu se poate bloca singur pe mașina serverului, pe o demonstrație publică, când rularea nu aparține niciunui spațiu de lucru sau când limitele spațiului de lucru ori jurnalul rulării nu pot fi citite sau scrise. O astfel de rulare apelează toate instrumentele direct.
-
-Modul cod funcționează pentru rulările agentului integrat și pentru agenții care ajung la instrumentele Control Center prin endpoint-ul lui MCP, cum este Claude Code. Doar o rulare pe care Control Center a pornit-o primește `repl` la endpoint; orice alt client primește fiecare instrument, cu excepția lui `repl`.
-
-**Setări → Spațiu de lucru → Mod cod** arată **Indisponibil** împreună cu motivul serverului, când acest server nu poate rula scripturi, iar **Vezi execuțiile de cod** deschide scripturile care au rulat.
-
-### Când scripturile nu pot rula
-
-O rulare nu pierde niciodată un instrument pentru că serverul nu poate rula scripturile sale. Când serverul refuză un script dintr-un motiv care nu ține de script (scripturile nu sunt disponibile, nu s-a eliberat un loc pentru runner la timp, înregistrarea sa nu poate fi scrisă sau runner-ul nu poate porni ori nu se poate bloca singur), rularea nu mai folosește scripturi pentru tot restul duratei sale:
-
-- o rulare a agentului integrat păstrează `repl`, iar fiecare instrument la care ajungea doar dintr-un script se încarcă acum la prima utilizare;
-- o rulare de pe endpoint-ul MCP primește o listă de instrumente cu fiecare instrument și fără `repl`, iar clientul său este anunțat că lista s-a schimbat.
-
-Aceste instrumente trec prin același filtru de mod, aceleași guardrail-uri și aceleași aprobări ca înainte. Un script care eșuează din propria vină, aruncând o eroare, depășind o limită sau având un apel refuzat, nu schimbă nimic.
-
-Când runner-ul nu pornește dintr-un motiv care nu ține de script, serverul repetă verificarea de blocare, cel mult o dată pe minut, și oprește sau reia rularea scripturilor în funcție de rezultat. Doar o verificare care a eșuat la pornirea serverului necesită o repornire.
-
-## Limite
-
-Fiecare script rulează sub limite de timp, timp de procesor, memorie, apeluri de instrumente, apeluri simultane și de ieșirea citită de agent. Un administrator al spațiului de lucru le ajustează în **Setări → Spațiu de lucru → Mod cod** (**Ajustează limitele**); agentul poate cere mai puțin pentru un script, niciodată mai mult. Timpul pe care un script îl petrece așteptând o persoană nu se numără. Proprietarul serverului limitează câte scripturi rulează în același timp și cât de multă memorie poate folosi unul, iar niciun spațiu de lucru, nici o singură rulare cu subagenții ei, nu poate ocupa toate locurile. Valorile implicite și intervalele sunt în [referința `repl`](/ro-RO/manual/referinta/instrumente-agent/#limite).
-
-## Aprobări și întrebări
-
-Un apel de instrument dintr-un script este verificat exact ca un apel direct: filtrul de instrumente al modului, [guardrail-urile pentru acțiuni](/ro-RO/manual/concepte/guardrail-uri/), cererea de aprobare și verificările proprii ale instrumentului. Un script nu poate face nimic ce agentul n-ar fi putut face apelând instrumentul direct.
-
-Când un apel al unui script are nevoie de aprobare, cardul de aprobare afișează **Dintr-un script pe care îl rulează agentul**, iar **Afișează scriptul** deschide scriptul în conversație. Ca un script să nu te inunde cu carduri:
-
-- un script poate cere aprobare de cel mult 10 ori și poate pune cel mult 10 întrebări;
-- odată ce refuzi unul dintre apelurile sale, apelurile lui ulterioare care cer aprobare sunt refuzate fără să mai întrebe.
-
-Pentru rulările agentului integrat, cererile de aprobare provocate de comenzile pe care le rulează un script, cum ar fi un git push, se numără în aceeași limită și se opresc după un refuz în același mod.
-
-În rularea agentului integrat, o aprobare pentru un instrument al unui server MCP extern nu este reținută: fiecare apel cere din nou aprobarea, cu excepția cazului în care autonomia spațiului este setată pe **Acționează liber**.
-
-Dacă scriptul se încheie înainte să răspunzi, cardul este retras, iar un răspuns dat după aceea nu aprobă nimic.
-
-## În conversație
-
-Un apel `repl` apare în conversație ca un singur rând, etichetat cu descrierea scriptului. Când îl extinzi, vezi scriptul, rezultatul lui și apelurile de unelte pe care le-a făcut sub **Apeluri de unelte**.
-
-Apelurile sunt așezate așa cum este scris scriptul: o **Buclă**, un callback **Pentru fiecare**, apelurile rulează **În paralel**, fiecare ramură a unei condiționale și fiecare **Funcție** formează un grup, cu modul în care s-au încheiat apelurile până acum. Un apel pe care scriptul nu l-a atins încă apare ca **În coadă**, iar unul pe care l-a sărit apare ca **Sărit**. Grupurile lungi își ascund partea din mijloc, dar păstrează vizibil fiecare apel aflat în rulare, eșuat sau refuzat. Un apel pe care aplicația nu îl poate așeza, cum ar fi unul făcut într-un callback `then`, este listat sub **Apeluri nepoziționate în script**. Odată ce scriptul s-a terminat, **Deschide înregistrarea** deschide înregistrarea completă.
-
-## Înregistrarea
-
-Fiecare script care rulează este înregistrat în spațiul său de lucru înainte să pornească, iar înregistrarea se completează când se încheie. **Observabilitate → Execuții de cod** le listează, cele mai noi primele, filtrate după rezultat, rulare sau agent. O înregistrare arată:
-
-- scriptul, ieșirea și consola lui;
-- când a pornit, cât a durat, timpul de procesor și memoria de vârf folosite și dacă a rulat prin agentul integrat sau printr-unul extern;
-- cum s-a încheiat, în cuvinte simple;
-- fiecare apel de instrument, în ordine, cu rezultatul lui: dacă a fost permis, aprobat de o persoană sau refuzat, cât a așteptat o persoană să decidă, argumentele lui (secretele eliminate) și dimensiunea rezultatului. Rezultatul în sine nu se păstrează.
-
-Dacă serverul se oprește cât timp rulează un script, înregistrarea se închide când serverul pornește din nou și spune asta. Înregistrările sunt păstrate împreună cu rularea lor: ștergerea rulării sau a spațiului ei le șterge. Membrii văd înregistrările spațiilor pe care le pot deschide.
-
-## Cum sunt izolate scripturile
-
-Scripturile nu rulează niciodată în interiorul serverului. Fiecare script rulează în propriul proces, un program mic livrat împreună cu serverul, `cc_codemode`, care rulează JavaScript în motorul QuickJS-NG. Înainte să citească scriptul, programul se blochează singur cu controalele sistemului de operare: pe Linux un filtru de apeluri de sistem și limite de resurse, pe macOS un profil de sandbox care refuză implicit, pe Windows un AppContainer și un job object. După aceea nu poate deschide fișiere, nu poate folosi rețeaua, nu poate porni procese și nu poate vedea alte programe. Pornește fără variabile de mediu, nu deține credențiale, iar singurul lui canal este serverul, care răspunde la apelurile sale de instrumente.
-
-Serverul verifică blocarea la pornire. Dacă blocarea nu se ține pe mașina respectivă, de exemplu într-un container al cărui profil de securitate refuză unul dintre pași, serverul nu rulează acolo niciun script. Un script nu rulează niciodată cu mai puțină izolare. Blocarea pentru Windows nu a fost încă rulată pe Windows.
-
-Vezi [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/#scripturi-în-modul-cod) pentru ce acoperă blocarea și ce nu acoperă.
-
-## Vezi și
-
-- [Contextul instrumentelor și cache-ul prompturilor](/ro-RO/manual/concepte/contextul-instrumentelor/): de ce setul direct este mic și același cu sau fără `repl`.
-- [Instrumente agent integrate](/ro-RO/manual/referinta/instrumente-agent/#repl--rulează-un-script-care-apelează-instrumentele-tale): intrarea instrumentului `repl`, ce are un script și limitele sale.
-- [CLI `cc_server`](/ro-RO/manual/referinta/cc-server-cli/#modul-cod): limitele pe care le stabilește proprietarul serverului.
+- [Cum lucrează agenții](/ro-RO/manual/concepte/modelul-agentilor/)
+- [Referință pentru instrumentele MCP și cele integrate ale agentului](/ro-RO/manual/referinta/instrumente-mcp/)

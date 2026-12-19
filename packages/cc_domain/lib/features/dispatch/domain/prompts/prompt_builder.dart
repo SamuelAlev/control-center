@@ -246,7 +246,7 @@ class AgentPromptParts {
   final List<PromptTurnSection> turnSections;
 
   /// `@<document>` references verified for the triggering user, resolved per
-  /// target agent (vision PNG vs. markdown/markdraw text).
+  /// target agent (vision PNG vs. Markdown or JSON Canvas text).
   final List<MentionedDocumentContext> mentionedDocuments;
 
   /// Returns a copy carrying [docs] in [mentionedDocuments].

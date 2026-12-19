@@ -1,85 +1,78 @@
 ---
-title: Enregistrer et résumer une réunion
-description: Enregistrez un appel, obtenez une transcription et transformez-la en notes, en tâches et en décisions.
+title: Réunions et calendrier
+description: Enregistrez les appels avec une transcription locale et des étiquettes de locuteurs, transformez les tâches en tickets et synchronisez Google Calendar.
 slug: fr-CA/manuel/guides/enregistrer-reunion
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Consultez [Réunions et transcription](/fr-CA/manuel/concepts/reunions/) pour comprendre le fonctionnement.
+Enregistrez directement vos réunions dans Control Center pour obtenir une transcription avec étiquettes de locuteurs, des notes structurées, des tâches et des décisions. Connectez **Google Calendar** pour voir votre horaire, répondre aux invitations, créer ou déplacer des événements, et rejoindre et enregistrer en un clic.
 
-## Avant de commencer
+## Enregistrer une réunion
 
-- **Attendez le modèle vocal, puis redémarrez le serveur.** Le serveur télécharge le modèle vocal sélectionné au premier démarrage, mais ne le prend en compte qu’au démarrage. Sans lui, l’enregistrement échoue avec `Could not start recording on the host: …`. Pour choisir un autre modèle, allez dans **Paramètres → Serveur → Modèles vocaux et de réunion** ; un redémarrage est également nécessaire.
-- Accordez l’autorisation **microphone** lorsque votre système d’exploitation
-  la demande au premier enregistrement.
-- Sur **macOS 14.4+**, l’audio système n’exige aucun pilote, mais le système demande une seconde fois l’autorisation de _capture audio_. La refuser fait échouer le démarrage avec `System-audio capture permission denied.` Sous macOS 14.4, il n’y a aucune capture de l’audio système.
-- Sous **Linux**, `parecord` (pulseaudio-utils) ou `pw-record` (pipewire) doit se trouver dans le `PATH`. Sans l’un ou l’autre, le démarrage échoue avec `No system-audio capture tool found`.
+### Avant votre premier enregistrement
 
-:::caution[Où va l’audio de votre réunion]
-L’enregistrement et la transcription s’exécutent sur l’hôte du serveur, mais le compte rendu est une exécution d’agent ordinaire : la transcription complète et vos notes sont envoyées au fournisseur de modèles qu’utilise l’agent de synthèse. Dirigez cet agent vers un fournisseur local si la transcription ne doit pas quitter la machine.
+- **Modèle de parole :** le serveur télécharge votre modèle de parole au premier démarrage et le charge au lancement. Choisissez un modèle sous **Paramètres → Serveur → Modèles vocaux et de réunion** (redémarrez après une modification).
+- **Autorisations du système :** accordez l’autorisation du microphone au premier enregistrement. Sur **macOS 14.4+**, approuvez la deuxième invite de *capture audio* pour le son système. Sur **Linux**, installez `parecord` (`pulseaudio-utils`) ou `pw-record` (`pipewire`).
+
+:::note[Confidentialité]
+La capture audio et la transcription s’exécutent localement sur la machine du serveur. Le résumé envoie la transcription et vos notes au fournisseur de modèle de l’agent chargé du résumé : si les transcriptions doivent rester sur la machine, pointez cet agent vers un modèle local.
 :::
 
-## Démarrer un enregistrement
+### Capturer et résumer
 
-1. Ouvrez **Réunions** dans la barre latérale.
-2. Cliquez sur **Enregistrer la réunion**.
+1. Ouvrez **Réunions** dans la barre latérale et cliquez sur **Enregistrer la réunion**.
+   - Sur le bureau, le son système est capturé automatiquement. Dans le navigateur, partagez un onglet ou un écran avec l’audio activé (Safari, Firefox et les partages plein écran sous macOS omettent souvent le son système).
+2. Pendant l’appel : prenez des notes sommaires dans **Vos notes**, choisissez un **Modèle** pour structurer le résumé, **Pause/Reprendre**, ou **Détacher** la barre d’outils flottante (bureau). La transcription en direct distingue **Vous** et **Autres**.
+3. Cliquez sur **Arrêter et résumer**. La réunion affiche **Traitement** pendant que les locuteurs sont séparés et résumés, puis passe à **Terminé**.
 
-L’enregistrement démarre immédiatement et capte votre microphone ainsi que l’audio système, qui transporte la voix des autres participants.
+Avec la **Détection automatique des réunions** activée (**Paramètres → Vous → Audio**), l’application de bureau repère les événements de calendrier actifs ou les applications d’appel en cours d’exécution (Zoom, Webex) et propose **Réunion détectée → Enregistrer la réunion**, puis demande quand l’appel semble terminé.
 
-Dans le navigateur, l’« audio système » est un partage d’écran qui doit inclure une piste audio. Partagez un onglet du navigateur (ou tout votre écran) et activez l’audio de l’onglet ou du système dans le sélecteur. Safari, Firefox et le partage plein écran sur macOS ne peuvent souvent pas en fournir une.
+### Examiner le compte rendu
 
-### Laisser l’application vous proposer d’enregistrer
+Ouvrez les onglets **Notes**, **Transcription**, **Tâches** et **Décisions** pour :
 
-Avec **Détection automatique des réunions** activée (par défaut, dans **Paramètres → Vous → Audio**), la page **Réunions** de l’application de bureau affiche **Réunion détectée** lorsqu’un événement de votre calendrier connecté est en cours ou qu’une application de conférence comme Zoom ou Webex est en cours d’exécution. Cliquez sur **Enregistrer la réunion** pour démarrer, ou sur **Ignorer**. Pendant l’enregistrement, elle demande « Cette réunion semble terminée. Arrêter l’enregistrement ? » une fois que l’appel semble terminé.
+- **Renommer les locuteurs** (et enregistrer un profil vocal pour qu’ils soient étiquetés automatiquement lors des prochaines réunions).
+- **Lire** l’audio, **Modifier** les champs, cocher les tâches, ou cliquer sur **Exporter** (fichier Markdown ou presse-papiers).
+- Cliquez sur **Créer un ticket** pour toute tâche afin de créer un ticket lié que vous pouvez déléguer à un agent.
+- **Associer à un événement**, ou **Relancer le résumé** (bureau uniquement, tout comme l’annulation d’une réunion en cours de traitement).
 
-## Pendant la réunion
+## Connecter Google Calendar
 
-- **Prenez des notes brutes** dans **Vos notes**. Elles sont transmises plus tard à l’agent de synthèse, alors notez tout ce que la transcription pourrait manquer.
-- **Choisissez le modèle de notes** dans la ligne **Modèle**. Il façonne le résumé de cette réunion, et une relance ultérieure utilise le même modèle.
-- **Pause** et **Reprendre**. L’audio est ignoré pendant la pause.
-- **Détacher** affiche une petite barre d’enregistrement flottante au-dessus de vos autres fenêtres (bureau). Elle se détache aussi d’elle-même lorsque vous passez à une autre application en cours d’enregistrement. Maintenez son bouton d’arrêt enfoncé pour terminer l’enregistrement.
-- La transcription en direct étiquette vos paroles **Vous** et celles de tous les participants à l’appel **Autres**.
+Les comptes de calendrier appartiennent à un seul espace de travail et à un seul membre, et se synchronisent toutes les deux minutes.
 
-:::note[Un intervenant très discret peut ne pas être transcrit]
-L’audio qui ne dépasse jamais un seuil de silence est ignoré ; un intervenant faible ou lointain peut donc ne produire aucune transcription. Si le micro reste silencieux pendant que les autres parlent, l’écran avertit que votre micro est peut-être coupé.
-:::
+1. Ouvrez **Calendrier** dans la barre latérale et cliquez sur **Ajouter un compte de calendrier** (également sous **Paramètres → Vous → Profil → Google Calendar**).
+2. Cliquez sur **Connecter Google Calendar**, choisissez votre compte et approuvez l’accès au calendrier.
+3. Si votre serveur utilise **Control Center Connect**, saisissez le code de 8 caractères affiché dans le navigateur (ou laissez le lien `control-center://` le compléter). Avec l’application Google propre au serveur, la boîte de dialogue se ferme automatiquement.
 
-## Arrêter et résumer
+Répétez l’opération pour fusionner plusieurs comptes Google ; masquez les calendriers individuels de la barre latérale.
 
-1. Cliquez sur **Arrêter et résumer**.
-2. La réunion s’ouvre, marquée **Traitement**, pendant que les intervenants sont séparés et que le résumé est rédigé.
-3. Elle passe à **Terminé** d’elle-même lorsque le résumé est prêt.
+### Gérer les événements et enregistrer depuis le calendrier
 
-## Examiner le compte rendu
+- **Réserver :** faites glisser sur la grille horaire (semaine, jour ou mois) ou cliquez sur **+**.
+- **Déplacer / redimensionner :** faites glisser un événement ou son bord inférieur (uniquement les événements dont vous êtes propriétaire ou organisateur).
+- **Répondre / supprimer :** ouvrez un événement pour cliquer sur **Oui / Peut-être / Non** ou sur l’icône de la corbeille.
+- **Rejoindre et enregistrer (bureau) :** ouvrez un événement de calendrier (ou cliquez sur l’alerte **Réunion imminente**), puis cliquez sur **Rejoindre et enregistrer** pour ouvrir le lien de l’appel, démarrer l’enregistrement et associer automatiquement la réunion.
 
-La réunion comporte les onglets **Notes**, **Transcription**, **Tâches** et **Décisions**. Depuis là, vous pouvez :
+<details>
+<summary>Reconnecter, déconnecter ou utiliser votre propre client OAuth Google</summary>
 
-- **Renommer les locuteurs** : remplacez `Person 1` par un nom réel, pour une seule ligne ou pour toute la réunion. Enregistrez le profil vocal lorsque cela vous est demandé, et le locuteur sera nommé automatiquement lors des réunions suivantes.
-- **Lire** l’enregistrement depuis la barre de lecture.
-- **Modifier** le titre, les notes, les tâches et les décisions, et cochez les tâches à mesure que vous les accomplissez.
-- **Créer un ticket** à partir d’une tâche : cela crée un nouveau ticket dont le titre reprend la tâche, et le lie à la ligne. Attribuez-le à un agent à partir du ticket lui-même (voir [Déléguer du travail aux agents](/fr-CA/manuel/guides/deleguer-tickets/)).
-- **Associer à un événement** pour rattacher la réunion à un événement du calendrier.
-- **Relancer le résumé** pour une nouvelle passe, par exemple après avoir renommé des locuteurs.
-- **Exporter** la réunion au format Markdown, vers un fichier ou le presse-papiers.
+Si Google révoque l’accès ou si la clé du client Google ou de Connect du serveur change, une bannière **Reconnecter** apparaît. Cliquez sur **Reconnecter** pour réautoriser l’accès. Utilisez **Déconnecter** dans la barre latérale du calendrier pour effacer les événements synchronisés et les identifiants enregistrés.
 
-**Relancer le résumé** et l’arrêt d’une réunion en cours de traitement ne sont disponibles que sur le bureau.
+**Utiliser votre propre client Google (propriétaire du serveur) :**
+1. Dans la [Google Cloud Console](https://console.cloud.google.com/apis/credentials), activez la **Google Calendar API** et configurez OAuth avec les portées `calendar.events`, `calendar.calendarlist.readonly`, `openid` et `email` (ajoutez-vous comme utilisateur de test tant que l’application n’est pas vérifiée).
+2. Créez un client OAuth de type **Web application** et copiez l’URI de redirection exacte depuis **Paramètres → Serveur → Authentification unique → Applications fournisseur → Google → URL de rappel** (`<server origin>/oauth/google/callback`).
+3. Collez l’**Identifiant client** et le **Secret client** à cet endroit, ou placez `GOOGLE_OAUTH_CLIENT_ID` et `GOOGLE_OAUTH_CLIENT_SECRET` dans le fichier `.env` du serveur (jamais exportés dans l’environnement du shell ; avec Docker, montez-le sur `/app/bin/.env`).
 
-Dans l’application de bureau, la lecture et tous les autres sons de l’application passent par le **Périphérique de sortie** choisi dans **Paramètres → Vous → Audio**.
+**Client Google propre à un espace de travail (administrateur de l’espace de travail) :** sous **Paramètres → Espace de travail → Intégrations → Control Center Connect**, choisissez **Utiliser mes propres applications**, cliquez sur **Appliquer**, puis remplissez la carte **Application Google Calendar**. Notez que **Utiliser mes propres applications** active aussi GitHub, Linear et la recherche de GIF pour cet espace de travail.
 
-## Enregistrer directement à partir d’un événement de calendrier
-
-Si vous avez [connecté un calendrier](/fr-CA/manuel/guides/connecter-calendrier/), vous pouvez sauter le démarrage manuel. Cette fonction est réservée au bureau.
-
-1. Ouvrez l’événement à partir de **Calendrier**.
-2. Cliquez sur **Rejoindre et enregistrer**. Un événement sans lien d’appel affiche plutôt **Enregistrer la réunion**.
-
-Control Center ouvre le lien d’appel dans votre navigateur, démarre l’enregistrement et l’associe à l’événement. La notification **Réunion imminente** propose les mêmes actions **Rejoindre la réunion** et **Rejoindre et enregistrer**.
+</details>
 
 ## Guides connexes
 
-- [Connecter un Google Calendar](/fr-CA/manuel/guides/connecter-calendrier/)
-- [Déléguer du travail aux agents](/fr-CA/manuel/guides/deleguer-tickets/)
+- [Tickets et projets](/fr-CA/manuel/guides/gerer-tickets/)
+- [Boîte de réception, notifications et fil d'actualité](/fr-CA/manuel/guides/trier-boite-de-reception/)
+- [Héberger Control Center Connect](/fr-CA/manuel/guides/executer-serveur-connect/)
 
 ## Concepts connexes
 
-- [Réunions et transcription](/fr-CA/manuel/concepts/reunions/)
+- [Réunions et calendrier](/fr-CA/manuel/concepts/reunions/)

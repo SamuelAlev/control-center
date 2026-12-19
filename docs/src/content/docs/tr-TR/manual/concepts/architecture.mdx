@@ -1,41 +1,50 @@
 ---
-title: Mimari
-description: Control Center'ın nasıl bir araya getirildiği, verilerinizin ve kimlik bilgilerinizin nerede durduğu ve sunucudan neyin çıktığı.
-dateModified: 2026-09-19
+title: Mimari ve dağıtım
+description: Tek bir başsız sunucunun ince masaüstü, web ve telefon istemcilerine güç verdiği yapı — verilerinizin nerede durduğu, ana makineden neyin çıktığı ve dağıtım yolları.
 slug: tr-TR/kilavuz/kavramlar/mimari
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Tek sunucu, ince istemciler
+Control Center, tek bir başsız sunucudan (**`cc_server`**) ve durumunu görüntüleyen, eylemleri ileten ince istemcilerden oluşur. Tüm istemcileri kapatsanız da ajanlar, pipeline'lar ve zamanlamalar çalışmaya devam eder.
 
-Control Center tek bir headless sunucudur, `cc_server`, ve onu gösteren istemcilerdir. Sunucu her veritabanını tutar, her ajanı, pipeline'ı ve zamanlamayı çalıştırır ve GitHub, Linear, Google ile model sağlayıcılarına yapılan her çağrıyı yapar. Masaüstü uygulaması, web uygulaması ve telefon yalnızca sunucunun durumunu görüntüler ve yaptığınız işlemleri iletir. Tüm istemcileri kapatsanız da iş devam eder; başka bir istemci açtığınızda aynı durumu görürsünüz. [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/) bunu çalıştırmanın yollarını anlatır.
+## Verileriniz ve kimlik bilgileriniz nerede durur
 
-## Verileriniz
+- **Sunucu genelindeki veritabanı (`global.db`):** kişiler, eşleştirilmiş cihazlar ve çalışma alanı listesi.
+- **Çalışma alanı başına veritabanları (`<id>/workspace.db`):** ajanlar, depolar, alanlar, biletler, belgeler, bellek, pipeline'lar, günlükler ve yetkiler — tek bir birim olarak yedeklenir, dışa aktarılır veya silinir.
+- **Sunucuda tutulan kimlik bilgileri:** GitHub, GitLab, Bitbucket, Linear, Google ve model sağlayıcı kimlik bilgileriniz sunucuda kalır (istemciler yalnızca kendi cihaz eşleştirme kimlik bilgisini saklar).
+- **Örtük çalışma alanı yok:** her istek `workspace_id` değerini adlandırır ve üyeliği o anda denetler.
 
-Sunucu, sunucu genelinde küçük bir veritabanı (kişiler, eşleştirilmiş cihazlar, çalışma alanı listesi) ve her [çalışma alanı](/tr-TR/kilavuz/kavramlar/calisma-alanlari/) için bir veritabanı tutar; bu veritabanı, o çalışma alanının worktree'leri ve dosyalarıyla birlikte kendi klasöründe durur. Böylece bir çalışma alanı bir birim olarak yedeklenir, dışa aktarılır ya da silinir.
+## Masaüstü, web ve telefon
 
-Hiçbir oturumda “geçerli çalışma alanı” diye bir kavram yoktur: her istek hangi çalışma alanı için olduğunu belirtir ve sunucu her birinde üyeliğinizi ve rolünüzü denetler. İki kişi ya da kendi iki cihazınız, aynı sunucuda aynı anda farklı çalışma alanlarında çalışabilir.
+| İstemci | Rolü | Sunucu barındırır mı? |
+| --- | --- | :---: |
+| **Masaüstü uygulaması** (macOS, Windows, Linux) | Tam uygulama + işletim sistemi bildirimleri, odak kapsülü, LAN keşfi, macOS/Windows'ta uygulama içi okuyucu, takvim etkinliği kaydı | İsteğe bağlı (**Bu uygulamada çalıştır**) |
+| **Web uygulaması** ([app.usectrl.dev](https://app.usectrl.dev) ya da kendi barındırdığınız) | Bir tarayıcıda aynı arayüz (mikrofon ve sesli paylaşılan sekme/ekran üzerinden toplantıları kaydeder) | Hayır |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/), ya da kendi barındırdığınız) | Gelen kutusu, onaylar, sohbet, biletler, PR'lar, planlar ve hedefler için yüklenebilir telefon uygulaması (terminal, düzenleyici ya da rig yok) | Hayır |
+| **MCP istemcileri** | `/mcp` ve `/sse` çağıran editörler/CLI'lar | Hayır |
+| **Filo çalışanları** (`cc_worker`) | İşleri kiralayan durumsuz yürütücüler (sandbox'lı değil; olağan ajan çalıştırmaları `cc_server` üzerinde kalır) | Hayır |
 
-Değişiklikler gerçekleştikçe bağlı her istemciye ulaşır. İki kişi aynı alanı düzenlediğinde, sunucunun aldığı son yazma kazanır. Kimin çevrimiçi olduğu ve nerede olduğu canlı gösterilir, ama asla saklanmaz.
+### Dağıtım yolları
 
-## Kimlik bilgileriniz
-
-GitHub, GitLab, Bitbucket, Linear ve Google’a yaptığınız oturum açmalar, hesabınız altında sunucuda saklanır; böylece kullandığınız her cihaz bunları paylaşır ve başka hiçbir üye bunları okuyamaz. Model sağlayıcı anahtarları ve oturum açmaları da orada saklanır. Bir istemci, bağlandığı her sunucu için yalnızca kendi cihaz kimlik bilgisini saklar.
-
-## Ajan çalıştırmaları
-
-Ajanlar, varsa işletim sisteminin sandbox’ı içinde, sunucunun makinesinde çalışır. Her konuşma, çalışma alanının depolarının kendi kopyası üzerinde çalışır; böylece ajanlar asla sizin checkout’unuza ya da birbirlerinin kopyalarına dokunmaz. Bir ajanın yaptığı her eylem çalışma alanının [korumalarından](/tr-TR/kilavuz/kavramlar/korumalar/) geçer. Bkz. [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/).
+- **Masaüstünüzde:** **Bu uygulamada çalıştır** seçeneğini seçin (`cc_server`'ı loopback üzerinde çalıştırır; uygulamadan çıktığınızda durur).
+- **Her zaman açık sunucu:** `cc_server`'ı bir ev sunucusunda, sanal makinede veya Docker ana makinesinde çalıştırın; böylece işler 7/24 yürür ve takım arkadaşlarınız sunucuyu paylaşır (loopback dışında güvenilir TLS ile `wss://` gerekir).
+- **İkisi birden:** masaüstü uygulamaları **Ayarlar → Sunucu → Bağlantı ve durum** altında bir sunucu listesi tutar ve yeniden başlatmadan canlı geçiş yapar.
 
 ## Sunucudan neler çıkar
 
-- Bağladığınız forge’lara, izleyicilere, takvimlere ve model sağlayıcılarına yapılan çağrılar.
-- [Control Center Connect](/tr-TR/kilavuz/referans/connect/) üzerinden yapılan oturum açmalar, sunucu kendi sağlayıcı uygulamaları yerine bunu kullanıyorsa.
-- Telefon sunucuya doğrudan ulaşamadığında, şifreli trafik aktarıcı üzerinden gider. Aktarıcı bunu okuyamaz.
-- Sunucunun kendisi için yaptığı indirmeler: cihaz üstü modeller, kod düzenleyicisi, model fiyatları, sürüm notları ve haber beslemeleriniz.
-- [Kullanım analitiği](/tr-TR/kilavuz/referans/kullanim-analizleri/), yalnızca sunucu sahibi bunu açarsa.
+- Yapılandırdığınız forge’lara, izleyicilere, takvimlere ve model sağlayıcılarına yapılan API çağrıları.
+- [Control Center Connect](/tr-TR/kilavuz/referans/connect/) üzerinden yapılan oturum açmalar, kendi uygulamaları yerine etkinleştirilmişse.
+- Bir telefon doğrudan bağlanamadığında uçtan uca şifrelenmiş röle trafiği.
+- Kendi kendine indirmeler: yerel ML modelleri, kod düzenleyici varlıkları, model fiyatları, sürüm notları ve RSS haber beslemeleriniz.
+- İsteğe bağlı [kullanım analitiği](/tr-TR/kilavuz/referans/kullanim-analizleri/) (sunucu sahibi etkinleştirmedikçe kapalıdır).
+
+## İlgili kılavuzlar
+
+- [Kurulum](/tr-TR/kilavuz/kurulum/)
+- [Bir sunucuyu ve filo çalışanlarını kendiniz barındırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
+- [Telefon uygulaması ve cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)
 
 ## İlgili kavramlar
 
-- [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/): her parçanın ne olduğu ve nerede çalıştığı
-- [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/): yalıtım nasıl uygulanır
-- [Ajan gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/): bir ajana mesaj gönderdiğinizde ne olduğu
+- [Çalışma alanları ve çok kullanıcılı çalışma](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)
+- [Mobil, sohbet köprüleri ve uzaktan erişim](/tr-TR/kilavuz/kavramlar/uzaktan-kontrol/)

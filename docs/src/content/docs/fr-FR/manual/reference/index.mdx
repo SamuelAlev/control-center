@@ -1,39 +1,27 @@
 ---
 title: Référence
-description: Des catalogues complets et factuels — routes, outils, événements, raccourcis, énumérations et termes.
+description: Tableaux de référence concis pour les commandes, les raccourcis, les routes, les outils, la configuration, les options de la CLI, les bacs à sable, Connect, les statistiques d’utilisation et les termes.
 slug: fr-FR/manuel/reference
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-Les pages de référence décrivent **ce qui existe**, de façon exhaustive et sans commentaire.
-Utilisez-les pour retrouver une information précise lorsque vous savez déjà ce que vous
-cherchez : le nom exact d’un outil, un type d’étape, une transition de statut, une route, un
-raccourci.
+Utilisez ces pages pour rechercher une commande, une option, un nom d’outil, un événement, une route ou une limite exacts. Pour les explications, voir [Concepts](/fr-FR/manuel/concepts/) ; pour les parcours pas à pas, voir [Guides pratiques](/fr-FR/manuel/guides/).
 
-## La surface produit
+## Consultation courante
 
-- [Outils MCP](/fr-FR/manuel/reference/outils-mcp/) — tous les outils que le serveur MCP enregistre, par famille
-- [Outils d’agent intégrés](/fr-FR/manuel/reference/outils-agent/) : les outils que le harnais intégré donne à un agent, avec chaque opération et ses arguments
-- [Commandes slash](/fr-FR/manuel/reference/commandes-slash/) — les commandes intégrées du composeur, `/skill:` et les commandes utilisateur
-- [Carte des routes](/fr-FR/manuel/reference/carte-des-routes/) — chaque écran et l’URL qui y mène
-- [Raccourcis clavier](/fr-FR/manuel/reference/raccourcis-clavier/) — le registre complet des raccourcis clavier
-- [Événements de domaine](/fr-FR/manuel/reference/evenements-de-domaine/) — les événements qui peuvent lancer un pipeline et ce que chacun transporte
-- [Rigs](/fr-FR/manuel/reference/rigs/) — chaque surface de rig, verbe d’action, état de cycle de vie, port et valeur par défaut
-- [Définition d’environnement](/fr-FR/manuel/reference/environnements/) — chaque champ, type de composant, code de sortie et limite d’un environnement
+- [Commandes slash, raccourcis et routes](/fr-FR/manuel/reference/commandes-slash/) — commandes intégrées du compositeur, raccourcis clavier, accessibilité et URL de l’application
+- [Glossaire](/fr-FR/manuel/reference/glossaire/) — définitions en langage courant des termes de Control Center
 
-## Configuration
+## Outils et configuration
 
-- [Configuration des agents](/fr-FR/manuel/reference/configuration-des-agents/) — chaque champ d’un agent et ce qui le lit
-- [Types d’étapes de pipeline](/fr-FR/manuel/reference/etapes-de-pipeline/) — types d’étapes, clés de corps, configuration et résultats
-- [CLI `cc_server`](/fr-FR/manuel/reference/cc-server-cli/) — chaque option, variable d’environnement, sous-commande et chemin du répertoire de données
-- [Control Center Connect](/fr-FR/manuel/reference/connect/) — ce que Connect voit, ses modes, l’identité d’installation, les scellés et les codes d’état
-- [Sauvegarde, export et import](/fr-FR/manuel/reference/sauvegarde/) — la structure des instantanés, chaque opération de sauvegarde et route de transfert
-- [Backends de bac à sable](/fr-FR/manuel/reference/backends-de-bac-a-sable/) — les backends d’exécution et leur disponibilité
-- [Configuration SSO](/fr-FR/manuel/reference/sso/) — points de terminaison, opérations et codes d’erreur
-- [Passerelle de chat](/fr-FR/manuel/reference/passerelle-de-chat/) — fournisseurs, commandes, identifiants et opérations
-- [Statistiques d’utilisation](/fr-FR/manuel/reference/statistiques-utilisation/) — l’interrupteur de consentement, chaque événement et chaque propriété, et ce qui n’est jamais envoyé
+- [Outils MCP et outils d’agent intégrés](/fr-FR/manuel/reference/outils-mcp/) — le registre MCP complet et les outils intégrés au harnais
+- [Configuration des agents et cycle de vie des tickets](/fr-FR/manuel/reference/configuration-des-agents/) — champs des agents, `.agents/harness.json`, états en direct et transitions des tickets
+- [Étapes de pipeline et événements de domaine](/fr-FR/manuel/reference/etapes-de-pipeline/) — types de nœuds, corps, conditions, déclencheurs et charges utiles des événements
+- [Environnements et rigs](/fr-FR/manuel/reference/environnements/) — schéma JSON des environnements, types de composants, variables, surfaces des rigs et ports
 
-## Modèles
+## Serveur, sécurité et intégrations
 
-- [Cycle de vie des tickets](/fr-FR/manuel/reference/cycle-de-vie-des-tickets/) — statuts, transitions et le moteur de workflow
-- [Glossaire](/fr-FR/manuel/reference/glossaire/) — le vocabulaire du domaine utilisé dans tout le manuel
+- [CLI de `cc_server` et sauvegardes](/fr-FR/manuel/reference/cc-server-cli/) — options de la CLI, variables d’environnement, sous-commandes, organisation des données et validation des sauvegardes
+- [Bacs à sable, SSO et pont de discussion](/fr-FR/manuel/reference/backends-de-bac-a-sable/) — backends de bac à sable du système, points de terminaison et erreurs SAML/OIDC/SCIM, et portées de l’application Slack
+- [Control Center Connect](/fr-FR/manuel/reference/connect/) — architecture de Connect, variables de configuration, scellés et événements de sécurité
+- [Statistiques d’utilisation](/fr-FR/manuel/reference/statistiques-utilisation/) — l’interrupteur de consentement, les événements, les propriétés et ce qui n’est jamais envoyé

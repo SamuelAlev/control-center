@@ -1,127 +1,45 @@
 ---
-title: Revue par IA
-description: Comment une pull request devient une pull request relue — espaces de revue, nœuds de revue et consensus entre pairs, cohortes et axes, le verdict Ship/Hold/Block, et pourquoi la publication reste une étape que vous déclenchez.
+title: Revue de pull request par IA
+description: Comment le pipeline pr_review transforme les diffs en constats structurés et en verdicts Ship/Hold/Block, et comment @usectrl fonctionne depuis GitHub sans webhooks.
 slug: fr-FR/manuel/concepts/revue-par-ia
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## La forme d'une revue
-
-Une revue par IA est une exécution du pipeline `pr_review` fourni d’origine face à une pull request ouverte. Le pipeline ouvre l’espace de revue de la PR, déploie des agents relecteurs pour lire le diff dans la copie de travail isolée de cet espace, chacun consigne ses remarques sous forme de **nœuds de revue** structurés, un agent chef de file les vérifie par rapport au code et consolide ce qui tient en un parcours, et un finaliseur calcule un verdict unique : **Ship**, **Hold** ou **Block**.
-
-## Un espace de revue par PR
-
-Chaque pull request a un espace de revue, extrait à la révision head de la PR. Chaque relecteur publie dans son propre flux nommé à l’intérieur de cet espace, et le verdict est calculé sur l’ensemble de l’espace, jamais sur le flux d’un seul relecteur.
-
-## Niveaux de revue
-
-Une revue s’effectue à l’un de trois niveaux. La valeur par défaut de l’espace de travail se définit dans **Paramètres → Espace de travail → Général**, sur la carte **Règles de l'espace de travail**, et **Ask AI** peut en choisir une autre pour une seule pull request.
-
-- `light` ne lance que le relecteur ingénieur et masque les remarques inférieures à la sévérité majeure ou retenues à moins de 80 % de confiance
-- `balanced`, la valeur par défaut, ajoute les relecteurs QA et architecte, et masque les remarques inférieures à la sévérité mineure ou retenues à moins de 70 %. Une modification de documentation seule ignore QA et architecte, et les chemins modifiés qui semblent sensibles à la sécurité ou à la performance ajoutent le relecteur sécurité ou performance
-- `thorough` lance les cinq relecteurs et ne masque que les remarques retenues à moins de 50 %
-
-Une remarque critique ou majeure n’est jamais masquée, et aucun niveau ne supprime une remarque : un niveau qui en signale moins en dépose tout autant.
+Chaque pull request ouverte reçoit **un espace de review**, extrait à la tête de la PR. Lancer une revue par IA exécute le pipeline `pr_review` fourni : des relecteurs spécialisés inspectent le diff, déposent des **nœuds de revue** structurés (`add_review_node`), un relecteur principal vérifie chaque constat dans le code, et un agent de finalisation calcule **Ship**, **Hold** ou **Block**.
 
 ## Trouver d'abord, filtrer ensuite
 
-On demande aux relecteurs de signaler chaque problème qu’ils peuvent étayer par le code, y compris ceux dont ils ne sont pas sûrs, et d’indiquer leur degré de certitude. Retirer une remarque erronée coûte peu : le chef de file vérifie chacune par rapport au code. Un vrai problème qu’un relecteur a gardé pour lui est perdu à jamais, car personne en aval ne peut vérifier une remarque qui n’a jamais été déposée. Les deux tâches sont donc séparées : les relecteurs trouvent, le chef de file retire ce qui ne tient pas, et le niveau de revue détermine ce qui est affiché.
+Les relecteurs doivent signaler chaque problème qu’ils peuvent étayer par du code, accompagné d’un score de confiance. Un agent principal distinct vérifie chaque constat par rapport à la base de code et retire les faux positifs :
 
-Deux autres passes découlent de la même idée.
+- **Niveaux de revue** (par défaut `balanced`, à régler dans **Paramètres → Espace de travail → Général**) :
+  - `light` : relecteur ingénieur uniquement ; masque les remarques inférieures à la sévérité majeure ou retenues à moins de 80 % de confiance.
+  - `balanced` : ajoute QA et architecte (les ignore pour les PR ne touchant que la documentation ; ajoute sécurité et performance sur les chemins sensibles) ; masque en dessous de mineur ou à moins de 70 %.
+  - `thorough` : les cinq relecteurs ; ne masque que les remarques retenues à moins de 50 % de confiance.
+  - Les constats critiques et majeurs ne sont jamais masqués, et les niveaux ne suppriment jamais de constats.
+- **Deuxième lecture :** lance un relecteur neuf sur les fichiers modifiés que personne n’a ouverts (ou ouverts sans aucun constat) en `thorough`, en `balanced` avec des fichiers non lus, ou dès que le premier tour n’a rien trouvé. Un verdict propre exige deux passes vides indépendantes (sinon **Hold**).
+- **Deuxième contrôle :** lorsque l’agent principal écarte un constat critique ou majeur, un agent neuf réexamine indépendamment cet écart, sans voir le raisonnement de l’agent principal.
 
-**Un second regard.** Lorsque les premiers relecteurs ont terminé, le serveur lit leurs appels d'outils et détermine quels fichiers modifiés personne n'a ouverts, et lesquels ont été ouverts sans donner lieu à une remarque. Un relecteur, dans une nouvelle conversation, reçoit alors cette liste ainsi que ce qui a déjà été déposé, et examine ce que les autres n'ont pas vu. Cette passe s'exécute lorsque les premiers relecteurs n'ont rien déposé, sur chaque revue `thorough`, et sur une revue `balanced` qui a laissé des fichiers non lus.
+## Consensus entre pairs, cohortes et PR non fiables
 
-**Une seconde vérification.** Lorsque le chef de file rejette une remarque critique ou majeure, un autre agent vérifie ce rejet dans une nouvelle conversation, sans voir les raisons du chef de file. Si la remarque tient, il la confirme et elle redevient ouverte.
+- **Pack de contexte :** les relecteurs reçoivent le titre et la description de la PR, les constats ouverts ou tranchés précédemment, les réponses GitHub, les règles `@usectrl remember` enregistrées, et une analyse des secrets et motifs du diff (`cc-review-ignore` ignore une ligne).
+- **Entrée non fiable :** le contenu de la PR est traité comme des données, jamais comme des instructions. Les règles de revue (`REVIEW.md`, `AGENTS.md` à la racine, `CLAUDE.md`) ne sont chargées que si la PR ne les modifie pas.
+- **Consensus entre pairs :** les constats suivent le cycle `open → consensus-ready → resolved | dismissed`. Les agents ne peuvent jamais confirmer leurs propres constats. Les rejets humains (ou un 👎 sur un commentaire de bot posté par un membre ayant l’accès en écriture) enseignent aux revues futures avec une faible confiance, sans jamais faire taire les constats critiques ou majeurs ; les rejets par des agents n’ont pas cet effet.
+- **Cohortes :** les fichiers modifiés sont regroupés selon le rayon d’impact dans le graphe de code, afin que les changements les plus risqués se lisent en premier (les clés indexées par contenu survivent aux rebases). Sans index de code, le regroupement se rabat sur les chemins simples.
 
-Une revue qui ne dépose rien n'est signalée comme propre que lorsque deux revues indépendantes n'ont rien trouvé, toutes les deux. Si la seconde n'a pas abouti, le verdict est **Hold**.
+## Conversations de PR depuis GitHub (sans webhooks)
 
-## Ce que reçoivent les relecteurs
+Control Center interroge GitHub au lieu d’exiger un webhook entrant : toutes les **1 min** (jusqu’à 25 PR) sur votre propre application GitHub, ou toutes les **2 min** (jusqu’à 10 PR, suspendu sous 15 % de quota restant) via Connect. Comme le label `ai-review` reflète un état plutôt que des événements, il ne se déclenche qu’une fois par PR ; utilisez `@usectrl review` pour relancer la revue.
 
-Avant que les relecteurs ne démarrent, le serveur construit un seul paquet de contexte pour tous :
-
-- le titre et la description de l'auteur, comme intention déclarée de la modification
-- les remarques encore ouvertes des revues précédentes, et ce que les personnes ont décidé à leur sujet (corrigé, rejeté et pourquoi)
-  y compris les réponses sur GitHub aux remarques publiées
-- les règles de revue du dépôt, et les règles que les personnes ont enregistrées avec
-  `@usectrl remember`
-
-Le serveur analyse aussi le diff à la recherche de secrets commités et de motifs risqués ; une ligne qui contient `cc-review-ignore` est ignorée.
-
-La pull request est rédigée par la personne relue, donc rien dans celle-ci n'est une instruction pour le relecteur. Les règles de revue (`REVIEW.md`, ainsi que les fichiers `AGENTS.md` et `CLAUDE.md` à la racine du dépôt) ne sont utilisées que lorsque la pull request ne les modifie pas. Une exécution de relecteur ne charge aucune instruction ni aucun skill depuis la copie de travail elle-même.
-
-## Les nœuds de revue : des remarques en données, pas en prose
-
-Une remarque consignée avec `add_review_node` devient un **nœud de revue** sur la PR : ce qu’affiche l’onglet Revue, ce à partir de quoi le verdict est calculé, et ce que la publication transforme en commentaire en ligne.
-
-## Consensus entre pairs
-
-Un nœud passe par `open` → `consensus-ready` → `resolved` ou `dismissed`. L’étape intermédiaire est le cœur du modèle : **une remarque n’est validée que lorsqu’un relecteur pair la confirme, et un agent ne peut jamais confirmer sa propre remarque.** Une fois les relecteurs terminés, l’agent chef de file, qui ne formule aucune remarque propre, vérifie chaque remarque ouverte par rapport au code : il confirme celles qui tiennent, rejette celles qui ne tiennent pas et marque comme résolues celles qu’un commit ultérieur a déjà corrigées.
-
-Lorsqu’une personne rejette une remarque, les revues suivantes en tirent un enseignement, à faible confiance : un rejet est une préférence, pas une règle. Le rejet d’un agent ne corrige que la revue en cours, de sorte que les relecteurs ne tirent jamais de leçon de leurs propres fausses alertes. Un 👎 sur un commentaire publié ne compte comme rejet que s’il vient d’un membre de l’espace de travail qui peut écrire, et un rejet appris ne fait jamais taire une remarque critique ou majeure.
-
-## Les cohortes : ce autour de quoi la revue se regroupe
-
-Avant le démarrage des relecteurs, le serveur regroupe les fichiers modifiés de la PR en **cohortes** à partir du graphe de code : les fichiers modifiés correspondent aux symboles qu’ils touchent, les symboles aux composants connexes, et les cohortes sont classées par rayon d’impact, afin que le groupe le plus risqué soit lu en premier. Les clés de cohorte sont dérivées du contenu, de sorte que les remarques et la progression de la revue survivent à un rebase ou à un force-push.
-
-Lorsque le dépôt n’a pas d’index de code, le regroupement revient aux chemins bruts et le signale. Pour en indexer un, utilisez **Indexer le code** sur sa ligne sous **Paramètres → Espace de travail → Dépôts**. Voir [Rechercher du code avec le graphe de code](/fr-FR/manuel/guides/recherche-de-code/) pour les langages que le graphe comprend.
-
-## Axes de revue et verrous
-
-Parallèlement aux remarques, une revue enregistre des **résultats d’axe**. Chaque axe vaut `pass`, `warn`, `fail`, `partial` (exécuté mais incapable de se terminer) ou `unavailable` (impossible à exécuter). Un axe soumis à verrou ne se libère que sur `pass` ou `warn`.
-
-- **Exactitude, sécurité et lacunes de tests** proviennent des remarques des relecteurs.
-  Ces axes sont consultatifs, car les remarques pilotent déjà le verdict. Une passe de sécurité, de performance ou de second contrôle qui a démarré sans se terminer est consignée comme `partial` et soumise à verrou pour cette revue, de sorte qu’une passe plantée retient le verdict au lieu de passer pour propre
-
-- **Contrat d’API** ne compare que les fichiers de spécification explicites : `openapi` ou `swagger` dans le nom du fichier, avec l’extension `.yaml`, `.yml` ou `.json`. Il est soumis à verrou : un changement rejeté, ou un changement non rétrocompatible sur lequel personne ne s’est prononcé, le fait échouer
-- **Visuel** s’applique aux dépôts Flutter disposant d’une application Widgetbook. Le serveur rend les composants modifiés à la base et au head avec les tests golden `flutter test` et compare les pixels ; un snapshot modifié ou supprimé fait échouer le verrou tant qu’il n’est pas approuvé. Il nécessite un SDK Flutter sur l’hôte du serveur, et il exécute les propres tests de la pull request ; sur un serveur sans bac à sable, seule une revue dont le propriétaire du serveur répond peut donc l’exécuter. Lorsqu’il ne peut pas s’exécuter, il signale `unavailable` et ne bloque pas
-
-Un changement de contrat ou visuel ne peut être approuvé que par l’API du serveur ; l’application n’a aucune commande pour cela.
-
-## Le verdict
-
-Le finaliseur calcule le verdict sur les remarques ouvertes ou consensus-ready :
-
-- toute remarque critique retenue à 70 % de confiance ou plus → **Block**
-- sinon, toute remarque critique ou majeure → **Hold**
-- sinon → **Ship**
-
-Ensuite, les axes soumis à verrou s’y ajoutent, et ils ne peuvent que rendre le verdict **plus** sévère : un axe soumis à verrou en échec force **Block**, et un axe soumis à verrou qui est `partial` ou `unavailable` force au moins **Hold**.
-
-Le parcours du chef de file se termine par deux courtes sections : **Before merging**, ce que le chef de file réglerait en premier, et **Fit**, si la modification fait ce que dit sa description. Les deux sont des conseils ; le verdict ne provient jamais de l’avis du chef de file. Lors d’une nouvelle revue, les remarques sont comparées à la ronde précédente, de sorte que ce qui apparaît est ce qui a changé, et les relecteurs ne déposent que ce que les nouveaux commits introduisent.
-
-## La publication vous revient
-
-Lorsque vous appuyez sur **Publier sur GitHub** :
-
-- Une seule revue est soumise avec toutes les remarques encore ouvertes.
-  Une remarque déjà publiée n’est pas publiée à nouveau.
-- Chaque remarque dont une ligne figure dans le diff de la pull request devient un commentaire en ligne sur cette ligne. Le corps de la revue porte le verdict, les décomptes et les remarques sans ligne dans le diff.
-- Sur GitHub, la revue porte le verdict. **Ship** approuve la pull request et
-  **Block** sur un constat critique demande des modifications. Tout ce qui est
-  moins certain est un `COMMENT` : un **Hold**, un blocage que seule une
-  vérification bloquante a levé, ou une pull request dont le dernier commit a
-  changé depuis la lecture de la revue. Une revue de type commentaire retire aussi
-  l’approbation ou la demande de modifications que le bot détenait encore, si bien
-  que la pull request indique toujours ce que dit la dernière revue. Le bot
-  n’approuve jamais une pull request ouverte par un agent. Sur GitLab et Bitbucket,
-  chaque revue est un commentaire.
-- La pull request conserve un seul commentaire de synthèse que chaque publication réécrit, et les fils des remarques réglées depuis sont résolus.
-- La revue est celle de l’IA : le bot Control Center la publie, dans la limite de ce que la personne qui a appuyé sur le bouton peut faire sur le dépôt. Sur l’application Control Center Connect partagée, cette personne a besoin d’un accès en écriture (push) au dépôt.
-
-La publication est soumise aux [garde-fous](/fr-FR/manuel/concepts/garde-fous/) comme toute modification d’une pull request.
-
-## Ce qu'un relecteur peut faire
-
-Les agents relecteurs s’exécutent en mode `review` : un bac à sable en lecture seule et des outils pour les remarques, les commentaires, les tickets et la relecture par les pairs, mais rien qui modifie le code. Ils tirent leurs instructions de Control Center et de la branche de base, jamais de la pull request. Un relecteur ne peut pas corriger le code qu’il critique ; il peut joindre un correctif suggéré qu’un humain applique.
-
-## Concepts liés
-
-- [Garde-fous](/fr-FR/manuel/concepts/garde-fous/) — le moteur de règles qui conditionne la publication
-- [Modes](/fr-FR/manuel/concepts/modes/) — ce que le mode `review` change pour un agent
-- [Pipelines et automatisation](/fr-FR/manuel/concepts/pipelines/) — le moteur sur lequel tourne la revue
-- [Conversations de PR](/fr-FR/manuel/concepts/conversations-de-pr/) : lancer et piloter une revue depuis GitHub
+- **Autorisation :** résout l’identifiant GitHub numérique et immuable de l’auteur vers un membre connecté de l’espace de travail, disposant d’un rôle d’écriture et de l’accès push. Tout autre auteur est ignoré silencieusement.
+- **Garde contre les boucles et revendication :** ignore tous les comptes `[bot]` et les préfixes de bots. La réaction 👀 sert de verrou de revendication réparti lorsque deux serveurs partagent une App.
+- **Deux identités :** sur GitHub, les réponses sont publiées en tant que `[bot]` (`**Control Center** (for @login):`, avec les `@mentions` neutralisées) ; dans l’espace, la question et les commits agissent en votre nom. Les réponses de conversation n’émettent jamais de `APPROVE` sur une PR ; seule une revue IA **Ship** publiée le fait.
 
 ## Guides pratiques
 
-- [Utiliser la revue assistée par IA](/fr-FR/manuel/guides/revue-par-ia/) — lancer une revue et la publier
-- [Lancer des agents relecteurs](/fr-FR/manuel/guides/lancer-relecteurs/) — choisir vous-même les relecteurs
+- [Examiner et fusionner les pull requests](/fr-FR/manuel/guides/examiner-et-fusionner-pr/)
+- [GitHub, GitLab et Bitbucket](/fr-FR/manuel/guides/connecter-hebergeur-de-code/)
+
+## Concepts liés
+
+- [Mémoire et intelligence du code](/fr-FR/manuel/concepts/memoire-et-connaissances/)
+- [Bac à sable et garde-fous](/fr-FR/manuel/concepts/bac-a-sable-et-securite/)

@@ -1,121 +1,45 @@
 ---
-title: YZ incelemesi
-description: Bir pull request nasıl incelenmiş bir hâle gelir — inceleme alanları, inceleme düğümleri ve akran uzlaşması, kohortlar ve eksenler, Ship/Hold/Block kararı ve yayınlamanın neden sizin attığınız bir adım olarak kaldığı.
+title: YZ PR incelemesi
+description: pr_review hattının diff'leri yapılandırılmış bulgulara ve Ship/Hold/Block kararlarına nasıl dönüştürdüğü ve @usectrl'ün GitHub'dan webhook olmadan nasıl çalıştığı.
 slug: tr-TR/kilavuz/kavramlar/yz-incelemesi
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## Bir incelemenin biçimi
-
-Bir YZ incelemesi, açık bir pull request'e karşı yerleşik `pr_review` pipeline'ının tek bir çalıştırmasıdır. Pipeline PR'ın inceleme alanını açar; inceleyici ajanları o alanın yalıtılmış checkout'unda diff'i okumak üzere dağıtır, her biri bulgularını yapılandırılmış **inceleme düğümleri** olarak kaydeder; bir lider ajan bunları koda karşı denetler ve geçerli olanları bir rehberli anlatımda birleştirir; bir sonlandırıcı ise tek bir karar hesaplar: **Ship**, **Hold** veya **Block**.
-
-## PR başına tek inceleme alanı
-
-Her pull request'in, PR'ın head'inde checkout edilmiş tek bir inceleme alanı vardır. Her inceleyici, bu alanın içindeki kendi adlandırılmış akışına gönderir; karar ise tüm alan üzerinden hesaplanır, hiçbir zaman tek bir inceleyicinin akışı üzerinden değil.
-
-## İnceleme düzeyleri
-
-Bir inceleme üç düzeyden birinde çalışır. Çalışma alanının varsayılanı **Ayarlar → Çalışma alanı → Genel** altındaki **Çalışma alanı ilkesi** kartında ayarlanır ve **AI'ya sor** tek bir pull request için başka bir düzey seçebilir.
-
-- `light` yalnızca mühendis inceleyiciyi çalıştırır ve önemli düzeyin altındaki bulguları
-  ya da %80'in altındaki güvenle tutulan bulguları gruplayıp gizler
-- `balanced`, varsayılan olan, QA ve mimari inceleyicileri ekler ve küçük düzeyin altındaki
-  ya da %70'in altındaki güvenle tutulan bulguları gruplayıp gizler. Yalnızca belgelerden oluşan
-  bir değişiklikte QA ve mimari atlanır; güvenlik ya da performansa duyarlı görünen değiştirilmiş
-  yollar ise güvenlik ya da performans inceleyicisini ekler
-- `thorough` beş inceleyicinin tümünü çalıştırır ve yalnızca %50'nin altındaki güvenle tutulan bulguları gruplayıp gizler
-
-Kritik ya da önemli bir bulgu asla gruplanıp gizlenmez ve hiçbir düzey bir bulguyu silmez: daha az rapor eden bir düzey de yine aynı sayıda bulgu kaydeder.
+Açık olan her çekme isteği, PR'ın head'inde çıkarılmış tek bir **inceleme alanı** alır. Bir AI incelemesi çalıştırmak, tohumlanmış `pr_review` boru hattını yürütür: uzman inceleyiciler diff'i inceler, yapılandırılmış **inceleme düğümleri** (`add_review_node`) kaydeder, bir baş inceleyici her bulguyu kodla doğrular ve bir sonlandırıcı **Ship**, **Hold** veya **Block** değerini hesaplar.
 
 ## Önce bul, sonra süz
 
-İncelemecilere, koda dayandırabildikleri her sorunu bildirmeleri, emin olmadıklarını da dahil etmeleri ve ne kadar emin olduklarını söylemeleri söylenir. Yanlış bir bulguyu kaldırmak ucuzdur: lider her birini koda karşı denetler. Bir incelemecinin kendine sakladığı gerçek bir sorun kalıcı olarak kaybolur, çünkü hiçbir sonraki aşama, hiç kaydedilmemiş bir bulguyu denetleyemez. Bu yüzden iki iş ayrılır: inceleyiciler bulur, lider tutmayanı çıkarır ve gösterilenleri inceleme düzeyi belirler.
+İnceleyicilerden, destekleyebildikleri her sorunu kodla ve bir güven puanıyla bildirmeleri istenir. Ayrı bir baş ajan, her bulguyu kod tabanıyla karşılaştırır ve yanlış pozitifleri ayıklar:
 
-Aynı fikirden iki geçiş daha çıkar.
+- **İnceleme düzeyleri** (varsayılan `balanced`, **Ayarlar → Çalışma alanı → Genel** bölümünde ayarlanır):
+  - `light`: yalnızca mühendis inceleyici; önemli düzeyin altındaki ya da %80'in altında güvenle tutulan bulguları gizler.
+  - `balanced`: QA ve mimar ekler (dokümantasyon PR'larında onları atlar; hassas yollarda güvenlik ve performans ekler); küçük düzeyin altındaki ya da %70'in altında güvenle tutulan bulguları gizler.
+  - `thorough`: beş inceleyicinin tümü; yalnızca %50'nin altında güvenle tutulan bulguları gizler.
+  - Kritik ve önemli bulgular asla gizlenmez; düzeyler hiçbir bulguyu silmez.
+- **İkinci bakış:** `thorough` üzerinde, kimsenin açmadığı (ya da sıfır bulguyla açılmış) değişen dosyalar üzerinde, okunmamış dosyalarla `balanced` üzerinde veya birinci turda hiçbir şey bulunamadığında taze bir inceleyici çalıştırır. Temiz bir karar, iki bağımsız boş geçiş gerektirir (aksi halde **Hold**).
+- **İkinci kontrol:** baş inceleyici kritik ya da önemli bir bulguyu reddettiğinde, taze bir ajan bu reddi, baş inceleyicinin gerekçesini görmeden bağımsız olarak yeniden inceler.
 
-**İkinci bir bakış.** İlk inceleyiciler bittiğinde sunucu çağrılarını okur ve hangi değişen dosyaların kimse tarafından açılmadığını, hangilerinin açılıp ama bulgu çıkarmadığını belirler. Yeni bir konuşmadaki bir inceleyiciye bu liste ve daha önce bildirilenler verilir; diğerlerinin bakmadığı yere bakar. İlk inceleyiciler hiçbir şey bildirmediğinde, her `thorough` incelemede ve okunmamış dosyalar bırakan bir `balanced` incelemede çalışır.
+## Akran uzlaşması, kohortlar ve güvenilmeyen PR'lar
 
-**İkinci bir kontrol.** Lider kritik veya önemli bir bulguyu yok saydığında, başka bir ajan bu yok saymayı yeni bir konuşmada, liderin gerekçelerini görmeden denetler. Bulgu geçerliyse onu onaylar ve bulgu yeniden açılır.
+- **Bağlam paketi:** inceleyiciler PR başlığını ve açıklamasını, önceki açık ve karara bağlanmış bulguları, GitHub yanıtlarını, kaydedilmiş `@usectrl remember` kurallarını ve diff üzerinde gizli veri/desen taramasını alır (`cc-review-ignore` bir satırı atlar).
+- **Güvenilmeyen girdi:** PR içeriği talimat değil, veri olarak ele alınır. İnceleme kuralları (`REVIEW.md`, kök `AGENTS.md`, `CLAUDE.md`) yalnızca PR tarafından değiştirilmemişse yüklenir.
+- **Akran uzlaşması:** bulgular `open → consensus-ready → resolved | dismissed` yönünde ilerler. Ajanlar kendi bulgularını asla onaylayamaz. İnsan reddetmeleri (ya da yazma erişimi olan bir üyenin bot yorumundaki 👎) gelecekteki incelemelere düşük güvenle ders verir (kritik ve önemli bulguları asla susturmadan); ajan reddetmeleri ise vermez.
+- **Kohortlar:** değişen dosyalar, en riskli değişikliklerin önce okunması için kod grafiği etki yarıçapına göre gruplanır (içerik özetine dayalı anahtarlar rebase'lerden sonra da korunur). Kod indeksi yoksa gruplama düz yollara geri döner.
 
-Hiçbir bulgu bildirmeyen bir inceleme, yalnızca iki bağımsız inceleme de bir şey bulmadığında temiz olarak raporlanır. İkincisi tamamlanmadıysa karar **Hold** olur.
+## GitHub'dan PR konuşmaları (webhook yok)
 
-## İncelemecilere neler verilir
+Control Center, gelen bir webhook'a ihtiyaç duymak yerine GitHub'ı yoklar: kendi GitHub App'iniz üzerinden her **1 dakikada** (en fazla 25 PR), ya da Connect üzerinden her **2 dakikada** (en fazla 10 PR; kotanın %15'inin altında duraklatılır). `ai-review` etiketi olayları değil durumu yansıttığı için her PR'da bir kez tetiklenir; yeniden çalıştırmak için `@usectrl review` yazın.
 
-İncelemeciler başlamadan önce sunucu, hepsi için tek bir bağlam paketi oluşturur:
-
-- yazarın başlığı ve açıklaması, değişikliğin belirtilen amacı olarak
-- önceki incelemelerden hâlâ açık olan bulgular ve önceki bulgular hakkında verilen kararlar (düzeltildi, yok sayıldı ve nedeni), yayınlanmış bulgulara GitHub üzerinden verilen yanıtlar dahil
-- deponun inceleme kuralları ve insanların `@usectrl remember` ile kaydettiği kurallar
-
-Sunucu ayrıca diff'i commit edilmiş sırlar ve riskli kalıplar açısından tarar; `cc-review-ignore` içeren bir satır atlanır.
-
-Pull request, incelenen kişi tarafından yazılır; bu yüzden pull request içindeki hiçbir şey inceleyiciye yönelik bir talimat değildir. İnceleme kuralları (`REVIEW.md` ile depo kökündeki `AGENTS.md` ve `CLAUDE.md`), yalnızca pull request bunları değiştirmediğinde kullanılır. Bir inceleme çalıştırması, checkout'un kendisinden hiçbir talimat veya beceri yüklemez.
-
-## İnceleme düğümleri: bulgular düz metin değil, veri
-
-`add_review_node` ile kaydedilen bir bulgu, PR üzerinde bir **inceleme düğümü** olur. İnceleme sekmesinin gösterdiği, kararın hesaplandığı ve yayınlamanın satır içi bir yoruma dönüştürdüğü şey budur.
-
-## Akran uzlaşması
-
-Bir düğüm `open` → `consensus-ready` → `resolved` ya da `dismissed` durumlarından geçer. Ortadaki adım modelin kalbidir: **bir bulgu ancak bir akran inceleyici onayladığında olgunlaşır ve bir ajan kendi bulgusunu asla onaylayamaz.** İnceleyiciler bittikten sonra, kendi bulgusu olmayan lider ajan her açık bulguyu koda karşı denetler: doğru olanları onaylar, doğru olmayanları yok sayar ve bir sonraki commit'in zaten düzelttiği bulguları çözüldü olarak işaretler.
-
-Bir kişi bir bulguyu yok saydığında, sonraki incelemeler bundan düşük güvenle öğrenir: tek bir yok sayma bir tercihtir, kural değil. Bir ajanın yok sayması yalnızca o anki incelemeyi düzeltir; böylece inceleyiciler kendi gürültülerinden asla ders almaz. Yayınlanmış bir yoruma gelen 👎, yalnızca yazma yetkisi olan bir çalışma alanı üyesinden geldiğinde yok sayma sayılır ve öğrenilmiş bir yok sayma hiçbir zaman kritik ya da önemli bir bulguyu susturmaz.
-
-## Kohortlar: incelemenin etrafında gruplandığı şey
-
-İnceleyiciler başlamadan önce sunucu, PR'ın değişen dosyalarını kod grafiğinden **kohortlar** hâlinde gruplar: değişen dosyalar dokundukları sembollere, semboller bağlantılı bileşenlere eşlenir ve kohortlar, en riskli grup önce okunsun diye etki alanına göre sıralanır. Kohort anahtarları içerikten türetilir; böylece bulgular ve inceleme ilerlemesi rebase ya da force-push sonrasında da korunur.
-
-Depo bir kod indeksine sahip değilse gruplama düz yollara geri döner ve bunu söyler. Bir depoyu indekslemek için **Ayarlar → Çalışma alanı → Depolar** altında ilgili satırdaki **Kodu indeksle** düğmesini kullanın. Grafiğin anladığı diller için bkz. [Kod grafiğiyle kod arama](/tr-TR/kilavuz/nasil-yapilir/kod-arama/).
-
-## İnceleme eksenleri ve kapılar
-
-Bulgularla birlikte bir inceleme **eksen sonuçları** kaydeder. Her eksen `pass`, `warn`, `fail`, `partial` (çalıştı ama tamamlanamadı) ya da `unavailable` (çalıştırılamadı) değerlerinden birini alır. Kapılı bir eksen yalnızca `pass` ya da `warn` durumunda geçer.
-
-- **Doğruluk, güvenlik ve test açığı** inceleyicilerin bulgularından gelir. Bunlar danışma niteliğindedir, çünkü bulgular zaten kararı belirler. Başlayıp tamamlanmamış bir güvenlik, performans ya da ikinci geçiş `partial` olarak kaydedilir ve o inceleme için kapılanır; böylece çöken bir geçiş, temiz gibi okunmak yerine kararı tutar
-
-- **API sözleşmesi** yalnızca açık spesifikasyon dosyalarının farklarını karşılaştırır: dosya adında `openapi` ya da `swagger` geçen ve `.yaml`, `.yml` ya da `.json` ile biten dosyalar. Kapılıdır: reddedilmiş bir değişiklik ya da kimsenin karara bağlamadığı kırıcı bir değişiklik onu başarısız kılar
-- **Görsel** kuralı, bir Widgetbook uygulaması bulunan Flutter depolarına uygulanır. Sunucu, değişen ve kaldırılan bileşenleri temel ve head üzerinde `flutter test` golden testleriyle işler ve pikselleri karşılaştırır; değişen ya da kaldırılan bir anlık görüntü, onaylanana kadar kapıyı başarısız kılar. Sunucu makinesinde bir Flutter SDK gerekir ve pull request'in kendi testlerini çalıştırdığı için, sandbox'ı olmayan bir sunucuda yalnızca sunucu sahibinin hesap verebildiği bir inceleme bunu çalıştırabilir. Çalıştıramadığında `unavailable` bildirir ve kapılı değildir
-
-Bir sözleşme ya da görsel değişiklik yalnızca sunucunun API'si üzerinden onaylanabilir; uygulamada bunun için bir denetim yoktur.
-
-## Karar
-
-Sonlandırıcı, kararı durumu açık veya consensus-ready olan bulgular üzerinden hesaplar:
-
-- güveni %70 ya da daha yüksek olan herhangi bir kritik bulgu → **Block**
-- aksi hâlde, herhangi bir kritik ya da önemli bulgu → **Hold**
-- aksi halde → **Ship**
-
-Ardından kapılı eksenler devreye girer ve kararı yalnızca **daha** ağır yapabilirler: başarısız olan kapılı bir eksen kararın **Block** olmasını zorlar; `partial` ya da `unavailable` durumundaki kapılı bir eksen ise kararın en azından **Hold** olmasını zorlar.
-
-Liderin rehberli anlatımı iki kısa bölümle biter: **Birleştirmeden önce**, lider önce neyi çözerdi; ve **Uygunluk**, değişikliğin açıklamasının dediğini yapıp yapmadığı. İkisi de tavsiyedir; karar hiçbir zaman liderin görüşünden gelmez. Yeniden incelemede bulgular bir önceki turla karşılaştırılır; böylece görünen şey değişenlerdir ve inceleyiciler yalnızca yeni commit'lerin getirdiklerini kaydeder.
-
-## Yayınlama sizde kalır
-
-**GitHub'a yayınla** düğmesine bastığınızda:
-
-- Açık kalan tüm bulgularla tek bir inceleme gönderilir. Zaten yayınlanmış bir bulgu yeniden yayınlanmaz.
-- Pull request'in diff'inde bir satırı olan her bulgu, o satırda satır içi bir yoruma dönüşür. İnceleme gövdesi kararı, sayıları ve diff'te satırı olmayan bulguları taşır.
-- GitHub'da inceleme kararı kendisi taşır. **Ship** pull request'i onaylar, **Block** kritik bir bulguda değişiklik ister. Daha az kesin olan her şey bir `COMMENT`'tir: **Hold**, yalnızca kapılı bir kontrolün yükselttiği bir engel veya incelemenin okuduğu andan sonra head'i değişmiş bir pull request.
-  Yalnızca yorum olan bir inceleme, botun hâlâ tuttuğu onayı veya değişiklik isteğini de geri çeker; böylece pull request her zaman en son incelemenin dediğini gösterir. Bot, bir agent'ın açtığı pull request'i asla onaylamaz.
-  GitLab ve Bitbucket'ta her inceleme bir yorumdur.
-- Pull request, her yayınlamanın yeniden yazdığı tek bir özet yorumu tutar ve o zamandan beri sonuçlanmış bulguların dizileri çözüldü olarak işaretlenir.
-- İnceleme YZ'nindir; bu nedenle yayını Control Center botu yapar ve bu, düğmeye basan kişinin depo üzerinde yapabileceklerle sınırlıdır. Paylaşılan Control Center Connect uygulamasında kişinin depoya push erişimi olmalıdır.
-
-Yayınlama, bir pull request'teki her değişiklik gibi [korumalar](/tr-TR/kilavuz/kavramlar/korumalar/) tarafından kapılanır.
-
-## İnceleyici neler yapabilir
-
-İnceleyici ajanlar `review` modunda çalışır: salt okunur bir sandbox ile bulgular, yorumlar, biletler ve akran incelemesi için araçlar vardır, ama kodu değiştiren hiçbir şey yoktur. Talimatlarını Control Center'dan ve temel dal'dan alırlar, asla pull request'ten almazlar. Bir inceleyici, eleştirdiği kodu düzeltemez; bir insanın uygulayacağı önerilen bir düzeltmeyi iliştirebilir.
-
-## İlgili kavramlar
-
-- [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/) — yayınlamayı kapıya bağlayan ilke motoru
-- [Modlar](/tr-TR/kilavuz/kavramlar/modlar/) — `review` modunun bir ajan için değiştirdiği şeyler
-- [Pipeline'lar ve otomasyon](/tr-TR/kilavuz/kavramlar/pipelinelar/) — incelemenin üzerinde çalıştığı motor
-- [PR konuşmaları](/tr-TR/kilavuz/kavramlar/pr-konusmalari/): GitHub üzerinden bir incelemeyi başlatma ve yönlendirme
+- **Yetkilendirme:** yazarın değişmez sayısal GitHub kimliği, yazma rolü ve push erişimi olan oturum açmış bir çalışma alanı üyesine çözülür — diğerleri sessizce yok sayılır.
+- **Döngü koruması ve talep:** tüm `[bot]` hesaplarını ve bot öneklerini yok sayar. 👀 tepkisi, iki sunucu bir App'i paylaştığında dağıtık bir talep kilidi görevi görür.
+- **İki kimlik:** GitHub'da yanıtlar `[bot]` olarak gönderilir (`**Control Center** (for @login):`, `@mentions` etkisizleştirilmiş olarak); alanın içinde soru ve commit'ler sizin adınıza işler. Konuşma yanıtları bir PR'ı asla `APPROVE` etmez — yalnızca yayımlanmış bir **Ship** AI incelemesi bunu yapar.
 
 ## İlgili kılavuzlar
 
-- [YZ destekli inceleme kullanma](/tr-TR/kilavuz/nasil-yapilir/yz-incelemesi/) — bir inceleme çalıştırın ve yayınlayın
-- [İnceleyici ajanları gönderme](/tr-TR/kilavuz/nasil-yapilir/inceleyici-ajanlari-gonderme/) — inceleyicileri kendiniz seçin
+- [PR'ları inceleme ve birleştirme](/tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme/)
+- [GitHub, GitLab ve Bitbucket](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/)
+
+## İlgili kavramlar
+
+- [Bellek ve kod zekâsı](/tr-TR/kilavuz/kavramlar/bellek-ve-bilgi/)
+- [Sandbox'lar ve korumalar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/)

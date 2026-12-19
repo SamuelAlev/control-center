@@ -1,79 +1,48 @@
 ---
 title: Je eerste pipeline bouwen
-description: Maak een pipeline, geef die een ruimte en een agentstap, en start een run.
+description: Maak een eenvoudige pipeline met twee stappen, sla die op en voer hem handmatig uit.
 slug: nl-NL/handleiding/zelfstudies/eerste-pipeline
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Wat je gaat bouwen
+import { Steps } from '@astrojs/starlight/components';
 
-Aan het einde van deze zelfstudie heb je:
+**Wat je gaat bouwen:** een opgeslagen workflow die een gesprek op je repository opent en een agentcontrole op codekwaliteit uitvoert wanneer je hem start.
 
-- Een opgeslagen pipeline die een gesprek opent op een van je repositories en er een agent in start
-- Eén voltooide run, met het werk van de agent stap voor stap zichtbaar
+**Vereisten:** [Je eerste agent starten](/nl-NL/handleiding/zelfstudies/eerste-agent/) is afgerond, met een ingestelde agent en een geregistreerde repository.
 
-Vereisten: [Je eerste agent starten](/nl-NL/handleiding/zelfstudies/eerste-agent/) is afgerond, dus je hebt een agent met een adapter en een model, en een repository die aan de werkruimte is gekoppeld.
+<Steps>
 
-## Stap 1: Een pipeline maken
+1. **Maak de pipeline aan**
 
-1. Ga naar **Instellingen → Werkruimte → Pipelines**
-2. Klik op **Nieuwe pipeline**
-3. Druk op **Naam wijzigen** (het potlood naast de titel) en noem hem `code_quality_check`
+   Ga naar **Instellingen → Werkruimte → Pipelines**, klik op **Nieuwe pipeline**, klik op het potlood (**Naam wijzigen**) en geef hem de naam `code_quality_check`.
 
-**Controlepunt.** Het canvas bevat één trigger **Handmatige uitvoering**. Die is al ingeschakeld, dus de pipeline kan met de hand worden gestart.
+   Het canvas begint met een al ingeschakelde trigger **Handmatige uitvoering**.
 
-## Stap 2: Een gesprek openen
+2. **Voeg een stap Open conversation toe**
 
-Agentstappen werken in een ruimte die de run eerst opent.
+   Sleep **Open conversation** uit de **Node-bibliotheek** naar het canvas en verbind de uitgangspoort van **Handmatige uitvoering** ermee. Selecteer de node, kies je repository onder **Te klonen repositories** en vul de standaardbranch in (zoals `main`) bij **Branch (standaard)**.
 
-1. Sleep **Open conversation** uit de **Node-bibliotheek** naar het canvas
-2. Sleep van de uitvoerpoort aan de rechterrand van **Handmatige uitvoering** naar de nieuwe node
-3. Selecteer **Open conversation** en kies onder **Te klonen repositories** je repository en typ de standaardbranch ervan, zoals `main`, in **Branch (standaard)**
+3. **Voeg een stap Custom prompt toe**
 
-**Controlepunt.** Een draad loopt van **Handmatige uitvoering** naar **Open conversation**.
+   Sleep **Custom prompt** naar het canvas en verbind **Open conversation** ermee. Selecteer de node en stel in:
+   - **Agent:** je agent uit de vorige zelfstudie
+   - **Promptsjabloon:** `Review the code in this repository for quality issues. List what you find.`
 
-## Stap 3: De agentstap toevoegen
+4. **Opslaan**
 
-1. Sleep **Custom prompt** naar het canvas
-2. Sleep van de uitvoerpoort van **Open conversation** naar die node
-3. Selecteer **Custom prompt** en stel in:
-   - **Agent**: je agent uit de vorige zelfstudie
-   - **Prompt-template**: “Controleer de code in deze repository op kwaliteitsproblemen. Som op wat je vindt.”
+   Klik in de kop op **Opslaan**. Het label **Niet-opgeslagen wijzigingen** verdwijnt.
 
-**Controlepunt.** Het veld **Ruimte** van de node luidt **Geopend door Open conversation**.
+5. **Start en volg**
 
-## Stap 4: Opslaan
+   Klik in de zijbalk op **Pipelines**, klik op **Pipeline uitvoeren**, selecteer `code_quality_check` en klik op **Pipeline uitvoeren** in het formulier.
 
-Druk op **Opslaan** in de koptekst van de editor.
+   Klik in de rungrafiek op de stap **Custom prompt** om **Agentactiviteit** live te volgen en de uiteindelijke **Uitvoer** te lezen zodra die klaar is.
 
-**Controlepunt.** De vermelding **Niet-opgeslagen wijzigingen** verdwijnt.
-
-## Stap 5: Uitvoeren
-
-1. Klik op **Pipelines** in de zijbalk
-2. Klik op **Pipeline uitvoeren** in de koptekst
-3. Kies `code_quality_check` in de linkerkolom
-4. Klik op **Pipeline uitvoeren** in het formulier — je pipeline declareert geen invoer, dus er valt niets in te vullen
-
-**Controlepunt.** Een toast bevestigt dat de run is gestart en Control Center opent de detailpagina van de run.
-
-## Stap 6: De agent volgen
-
-Klik op de stap **Custom prompt** in de grafiek om het paneel ervan te openen:
-
-- **Agentactiviteit** toont de run van de agent, met een live transcript van wat hij leest en schrijft
-- **Uitvoer** bevat wat hij na afloop heeft ingediend
-
-**Controlepunt.** Elke stap staat op voltooid en de uitvoer bevat de review van de agent.
+</Steps>
 
 ## Samenvatting
 
-Je hebt een pipeline gemaakt, er een ruimte op je repository aan toegekend, een agentstap toegevoegd, hem opgeslagen, een run gestart en de agent aan het werk gezien.
+Je hebt een herhaalbare workflow gebouwd, opgeslagen en uitgevoerd. Grotere pipelines voegen vertakkingen, parallelle stappen, lussen en menselijke goedkeuringspoorten toe, allemaal volgens hetzelfde patroon van stappen en verbindingen.
 
-Pipelines worden veel groter dan dit — voorwaardelijke routers, parallelle takken, join-nodes, for-each-fan-out, menselijke poorten — maar de vorm verandert nooit: stappen in een DAG, die status doorgeven.
-
-**Volgende:** [Slack koppelen aan je werkruimte](/nl-NL/handleiding/zelfstudies/eerste-chatbrug/), de laatste zelfstudie in deze reeks.
-
-- [Pipeline-triggers instellen](/nl-NL/handleiding/gidsen/pipeline-triggers/) om pipelines te starten vanuit gebeurtenissen of een schema
-- [Pipelines en automatisering](/nl-NL/handleiding/concepten/pipelines/) voor het model eronder
-- [Pipeline-stapsoorten](/nl-NL/handleiding/referentie/pipeline-stappen/) voor elke stapsoort
+**Volgende:** bekijk de [Handleidingen](/nl-NL/handleiding/gidsen/) voor dagelijkse taken, of lees [Pipelines en triggers](/nl-NL/handleiding/gidsen/pipeline-maken/) om pipelines automatisch op schema's en gebeurtenissen te laten draaien.

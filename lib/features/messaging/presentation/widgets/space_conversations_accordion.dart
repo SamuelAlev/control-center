@@ -88,13 +88,11 @@ class _SpaceConversationsAccordionState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (expandable)
-          Semantics(
-            expanded: _expanded,
-            child: CcTappable(
-              onPressed: () => setState(() => _expanded = !_expanded),
-              semanticLabel: widget.label,
-              builder: (context, _) => header,
-            ),
+          CcTappable(
+            onPressed: () => setState(() => _expanded = !_expanded),
+            semanticLabel: widget.label,
+            semanticExpanded: _expanded,
+            builder: (context, _) => header,
           )
         else
           header,

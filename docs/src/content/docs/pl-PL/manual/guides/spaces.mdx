@@ -1,126 +1,94 @@
 ---
-title: Używaj przestrzeni
-description: Twórz przestrzenie, ustawiaj tryb rozmowy, zarządzaj uczestnikami i autonomią, otwieraj rozmowy i wątki oraz porządkuj przestrzenie w folderach.
+title: Przestrzenie i rozmowy
+description: Twórz pokoje dla ludzi i agentów, rozmawiaj, kieruj działającymi agentami, wspominaj członków zespołu przez @ i rozgałęziaj rozmowy.
 slug: pl-PL/podrecznik/poradniki/przestrzenie
-sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
+sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ---
 
-**przestrzeń** to powierzchnia komunikacyjna w Control Center: pokój przypisany do obszaru roboczego, z jednym lub wieloma uczestnikami (Tobą i/lub agentami), który posiada drzewo robocze kopiowane przy zapisie (copy-on-write) dla każdego repozytorium, dla którego został utworzony.
+Pokój, w którym Ty, Twoi współpracownicy i agenci AI pracujecie razem nad jednym tematem, to **przestrzeń**. Jeśli dołączysz repozytoria, przestrzeń dostaje własną, odizolowaną kopię każdego repozytorium (wyciągniętą do `repos/<name>/`), dzięki czemu agenci nigdy nie dotykają Twoich lokalnych plików. Pozostaw repozytoria odznaczone przy pracy niekodowej, na przykład przy specyfikacjach, badaniach lub planowaniu.
 
 ## Utwórz przestrzeń
 
-1. Przejdź do **Przestrzenie**
-2. Kliknij przycisk **+** obok nagłówka Przestrzenie
-3. Nadaj jej **nazwę**
-4. Opcjonalnie dodaj agentów z obszaru roboczego
-5. Gdy w obszarze roboczym są jakiekolwiek repozytoria, wybierz, dla których z
-   nich ta przestrzeń tworzy drzewa robocze. Domyślnie wybrane są wszystkie;
-   odznaczenie wszystkich repozytoriów tworzy przestrzeń, w której nic nie jest
-   wyewidencjonowane
-6. Opcjonalnie wybierz **Folder**
-7. Kliknij **Utwórz**
+1. Kliknij **+** obok **Przestrzenie** na pasku bocznym.
+2. Nazwij przestrzeń, opcjonalnie dodaj agentów i wybierz **Folder**.
+3. W sekcji **Repozytoria do uwzględnienia** zostaw repozytoria potrzebne temu tematowi (wszystkie są domyślnie zaznaczone; odznacz wszystkie dla ogólnego pokoju).
+4. Kliknij **Utwórz**.
 
-Wybrane repozytoria decydują także o tym, kto może otworzyć przestrzeń. Tylko
-uczestnicy, którzy mają uprawnienie do odczytu każdego z nich i których własne
-logowanie do hostingu kodu może odczytać każde z nich, widzą przestrzeń i
-wszystko, co w niej jest: wiadomości, wyniki wyszukiwania, dzienniki uruchomień,
-zadania, aktywność i powiadomienia. Przestrzeń bez repozytoriów jest otwarta dla
-każdego uczestnika. Jeśli rozmowa ma być czytelna dla całego obszaru roboczego,
-odznacz wszystkie repozytoria albo zostaw tylko takie, które wszyscy mogą
-odczytać. Zob.
-[Przestrzenie podążają za swoimi repozytoriami](/pl-PL/podrecznik/koncepcje/autoryzacja/#przestrzenie-podążają-za-swoimi-repozytoriami).
+Dopóki przestrzeń przygotowuje kopie repozytoriów, wysyłane wiadomości ustawiają się w kolejce i są wysyłane po gotowości. Jeśli konfiguracja się nie powiedzie, użyj **Pokaż logi**, aby przejrzeć **Dzienniki konfiguracji**, albo **Ponów**.
 
-Tylko agent odpowiada na wiadomość, więc przestrzeń bez agenta niczego nie uruchamia: kompozytor to sygnalizuje i zachowuje Twoją wiadomość, dopóki nie wspomnisz agenta przez @, który wtedy zostaje dodany do przestrzeni i wysyła wiadomość.
-
-Każde repozytorium jest wyewidencjonowywane w `repos/<name>/` wewnątrz przestrzeni. Skille, które dostarcza repozytorium, są dostępne z kompozytora jako `/skill:<repo>:<name>`. Zob. [Skille ograniczone do repozytorium](/pl-PL/podrecznik/koncepcje/model-agentow/#skille-ograniczone-do-repozytorium).
-
-### Podczas konfigurowania przestrzeni
-
-Nowa przestrzeń wyewidencjonowuje swoje repozytoria, zanim agenci mogą w niej pracować. Wiadomości, które wyślesz w międzyczasie, czekają i zostają wysłane, gdy będzie gotowa. **Pokaż logi** otwiera **Dzienniki konfiguracji** przestrzeni, gdy konfiguracja trwa lub po jej niepowodzeniu; **Ponów** uruchamia ponownie nieudaną lub zatrzymaną konfigurację.
-
-Przestrzeń uruchomiona ze zgłoszenia pracuje na gałęzi, której nazwę określa **Szablon nazwy gałęzi**. Administrator ustawia go w **Ustawienia → Obszar roboczy → Ogólne** (domyślnie `{type}/{ticket-key}-{slug}`).
-
-## Ustaw tryb rozmowy
-
-Nowa rozmowa startuje w trybie **Agent**. Zmienisz go na liście rozwijanej trybów po skrajnej lewej stronie paska narzędzi kompozytora albo naciśnij Shift+Tab, aby przełączać między trybem planowania a trybem agenta.
-
-Tryb jest przechowywany w rozmowie, więc ten sam agent może być w trybie planu w jednej rozmowie, a w trybie agenta w innej, w tej samej przestrzeni. Lista rozwijana zmienia tylko rozmowę, w której piszesz.
-
-:::caution[Zwróć uwagę na plakietkę wymuszania]
-Obok listy rozwijanej trybów pojawia się plakietka, gdy agenci przestrzeni działają na adapterze, który nie potrafi wymusić wybranego trybu. Tylko wbudowany harness Control Center filtruje powierzchnię narzędzi i przepuszcza każde wywołanie przez bramkę.
+:::note[Kto może zobaczyć przestrzeń]
+Tylko członkowie, którzy mogą odczytać wszystkie repozytoria dołączone do przestrzeni, mogą ją otworzyć. Przestrzeń bez repozytoriów jest otwarta dla całego obszaru roboczego. Zobacz [Uprawnienia, role i SSO](/pl-PL/podrecznik/koncepcje/autoryzacja/#kod-podąża-za-hostingiem-kodu).
 :::
 
-Zob. [Tryby](/pl-PL/podrecznik/koncepcje/tryby/), aby poznać pełny model.
+## Rozmawiaj i kieruj agentami
 
-## Zarządzaj uczestnikami i autonomią poszczególnych agentów
+Wpisz w polu wiadomości i naciśnij Enter.
 
-Kliknij ikonę osób w nagłówku przestrzeni, aby otworzyć **Zarządzaj uczestnikami**. Dla każdego agenta, który już jest w przestrzeni, możesz go usunąć albo ustawić dla niego pole **Autonomia** dla tej przestrzeni: **Domyślny**, **Tylko propozycje**, **Działa po zatwierdzeniu** albo **Działa swobodnie**.
+- **Długie szkice i wklejki:** naciśnij `Cmd/Ctrl+Shift+E` (albo przycisk rozwijania), aby mieć więcej miejsca. Bardzo długie wklejki zamieniają się w załączniki tekstowe; `Cmd/Ctrl+Shift+V` wkleja w linii.
+- **Dyktowanie:** kliknij mikrofon albo naciśnij `Cmd/Ctrl+Shift+D` (przełączanie albo **Przytrzymaj, aby mówić** w **Ustawienia → Ty → Audio**).
+- **Polecenia z ukośnikiem:** wpisz `/`, aby zobaczyć `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` i inne. Zobacz [Polecenia z ukośnikiem, skróty i trasy](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/).
+- **Edycja wysłanej wiadomości:** najedź na wiadomość, aby ją edytować. Wybierz **Przywróć do tamtego miejsca**, aby cofnąć wiadomości i zmiany w plikach (do cofnięcia), albo **Wyślij jako nową wiadomość**.
 
-Suwak autonomii działa dla pary (przestrzeń, agent), więc agentowi, któremu
-ufasz w jednym pokoju, możesz w innym ustawić poziom tylko propozycji.
+Gdy agent już działa, zwykły tekst zamienia się w kolejkową **kartę kierowania**, wstrzykniętą na granicy następnej tury. Kliknij **Kieruj**, aby wysłać ją przed innymi kartami, albo **Zatrzymaj i wyślij** (gdy żaden agent nie może przyjąć kierowania), aby zatrzymać i wysłać od razu. Wiadomości zawierające `@mention` albo zaczynające się od `/` nigdy nie kierują; zawsze są wysyłane normalnie.
 
-## Otwórz rozmowę
+Aby zatrzymać wszystkich agentów w rozmowie, wyczyść pole wiadomości i kliknij przycisk **stop**. Aby zatrzymać jednego, użyj jego karty aktywności albo **Obserwowalność → Na żywo**. Zatrzymanie wstrzymuje oczekujące karty kierowania (**Wyślij wstrzymane wiadomości**) i wybudzenia (kliknij znacznik wybudzeń w nagłówku albo **Wznów wszystkie** w **Ogólne → Wybudzenia**).
 
-Przestrzeń obsługuje kilka rozmów naraz, każda z własną historią, sesjami agentów i trybem, a wszystkie dzielą drzewa robocze przestrzeni. Użyj jednej, aby prowadzić równoległą pracę z tym samym agentem i tym samym drzewem roboczym.
+### Zatwierdzenia i pytania
 
-**Nowa rozmowa** znajduje się w menu nowej karty edytora i tworzy rozmowę bez tytułu; agent Content synthesizer nadaje jej nazwę po pierwszej wiadomości.
+- **Zatwierdzenia:** gdy działanie wymaga uprawnienia, nad polem wiadomości pojawia się karta zatwierdzenia: **Zatwierdź**, **Odmów** albo **Zatwierdź na 8 godzin** (ograniczone do tej przestrzeni). Uruchomienia, które sam rozpoczynasz, czekają 1 godzinę przed automatyczną odmową; uruchomienia rozpoczęte przez serwer domyślnie czekają 72 godziny.
+- **Pytania:** agenci pytają na karcie z numerowaną listą. Użyj **Kontynuuj** (`Cmd/Ctrl+Enter`) przy wielokrotnym wyborze lub wpisanych odpowiedziach albo **Pomiń**, aby agent sam wybrał wartość domyślną.
+- **Artefakty:** opublikowane wyniki (markdown, tabele, wykresy, diagramy, kod, JSON) pojawiają się jako karty. Kliknij **Otwórz w karcie** albo przeglądaj **Artefakty**, gdzie możesz też przywrócić wcześniejsze wersje.
 
-Zamknięcie karty rozmowy archiwizuje ją, chyba że to ostatnia aktywna rozmowa przestrzeni albo agent nadal w niej pracuje. Naciśnij Cmd+Shift+T (Ctrl+Shift+T w Windows i Linux), aby ponownie otworzyć właśnie zamkniętą kartę, albo wybierz **Zarchiwizowane rozmowy** w menu nowej karty, aby przywrócić starszą.
+### Poproś agenta o zmiany w Control Center
 
-Stan przeczytania należy do każdej rozmowy i do Ciebie: przeczytanie jednej rozmowy zostawia pozostałe w przestrzeni nieprzeczytane, a przeczytanie jej przez innego członka nie czyści jej u Ciebie.
+W uruchomieniu, które rozpocząłeś, możesz poprosić zwykłym językiem: *„utwórz prywatną przestrzeń na refaktoryzację rozliczeń z api-server”*, albo poprosić o zmianę nazwy lub archiwizację przestrzeni, zatrzymanie lub wznowienie uruchomień albo zarządzanie potokami i harmonogramami. Agent działa z Twoimi uprawnieniami i prosi o zatwierdzenie (usuwanie lub zmiana nienadzorowanych automatyzacji zawsze pyta za każdym razem, bez opcji 8-godzinnej).
 
-## Rozpocznij wątek
+## Wzmianki @ dla agentów i członków zespołu
 
-Najedź na dowolną wiadomość i wybierz **Rozpocznij wątek**. Otwiera to rozmowę
-zakotwiczoną w tej wiadomości: kotwica zasila kontekst agenta nowej rozmowy
-jednym wierszem, a historia rozmowy nadrzędnej **nie** jest kopiowana.
+Wpisz `@`, aby uzupełnić agentów lub członków zespołu, albo wpisz nazwę bezpośrednio:
 
-Gdy wątek ma odpowiedzi, wiadomość, do której jest przypięty, pokazuje, kto się odezwał, liczbę odpowiedzi i kiedy pojawiła się ostatnia. Kliknij ten wiersz, aby otworzyć kartę wątku. Wątki nigdy nie są zagnieżdżane, a usunięcie wiadomości kotwicy usuwa wątek.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Porządkuj przestrzenie w folderach
+- **Agenci:** wspomniani agenci automatycznie dołączają do przestrzeni i działają równolegle. Bez `@mention` Control Center wybiera ostatniego odpowiadającego, właściciela rozmowy albo pierwszego agenta najwyższego poziomu.
+- **Dopasowanie nazw:** dokładne lub prefiksowe, bez rozróżniania wielkości liter (`@arch` pasuje do `architect`). Wzmianki w polu wiadomości kończą się na myślnikach, kropkach lub spacjach, więc nazywaj agentów jednym słowem albo z podkreślnikami. Samo `@alice` bez zadania niczego nie uruchamia.
+- **Członkowie zespołu:** każdy `@token`, który nie pasuje do agenta, powiadamia tego członka obszaru roboczego bez uruchamiania agenta.
+- **Wzmianki między agentami:** gdy tura agenta zakończy się bez błędu, do trzech dokładnych wzmianek `@mentions` (z zachowaniem myślników) wybudza tych agentów z limitem głębokości 3 i bez cykli (`A → B → A`). Do niezawodnego przekazywania poza przestrzenią agenci używają `send_to_agent`, `ask_agent` albo `delegate_task`.
 
-Foldery grupują przestrzenie w pasku bocznym według tego, co pasuje do Twojej pracy: projektu, funkcji, repozytorium, gałęzi. Kliknij prawym przyciskiem pusty fragment listy i wybierz **Nowy folder**, albo przeciągnij jedną przestrzeń na drugą. Przestrzeń znajduje się w jednym folderze naraz i dotyczy to tak samo każdego, kto może widzieć folder.
+## Rozmowy, wątki i tryby
 
-Kliknij prawym przyciskiem folder (lub użyj przycisku, który pojawia się po najechaniu kursorem), aby:
+Jedna przestrzeń obejmuje wiele **rozmów** współdzielących te same kopie repozytoriów. Aby prowadzić równoległe tematy, użyj menu `+` edytora → **Nowa rozmowa**. Zamknięcie karty archiwizuje ją (`Cmd/Ctrl+Shift+T` albo lista **Zarchiwizowane rozmowy** przywraca ją).
 
-- **Przypnij folder**, aby przypiąć go na górze listy.
-- **Zmień nazwę folderu** lub **Dostosuj…**, aby nadać mu ikonę, emoji albo monogram z jednej do trzech liter
-  oraz kolor.
-- **Udostępnij…**, aby udostępnić go osobom lub całemu obszarowi roboczemu.
-- **Przesuń w górę** / **Przesuń w dół**, aby zmienić jego położenie na liście.
-- **Usuń folder**. Jego przestrzenie pozostaną, bez folderu, chyba że zaznaczysz pole, które usuwa je także.
+Najedź na dowolną wiadomość i wybierz **Rozpocznij wątek**, aby uruchomić rozmowę niezagnieżdżoną, zakotwiczoną w tej wiadomości, bez kopiowania historii rozmowy nadrzędnej.
 
-### Udostępnij folder
+Ustaw **tryb** rozmowy z lewej strony paska narzędzi pola wiadomości (`Shift+Tab` przełącza Agent/Plan). Znacznik ostrzega, jeśli adapter agenta nie może wymusić wybranego trybu.
 
-Nowy folder jest prywatny dla Ciebie. Udostępnienie go daje osobie albo wszystkim członkom obszaru roboczego rolę w folderze, a rola obowiązuje także w przestrzeniach w nim umieszczonych:
+## Rozgałęź, rozwidl lub wyeksportuj rozmowę
 
-| Rola w folderze | W folderze | W jego przestrzeniach |
-|---|---|---|
-| Przeglądający | Widzi go | Czyta je |
-| Edytor | Zmienia nazwę, dostosowuje, umieszcza przestrzenie w folderze i wyjmuje je | Czyta i publikuje |
-| Właściciel | Udostępnia go także i usuwa | Czyta i publikuje |
+Uruchom `/tree`, aby zobaczyć drzewo wiadomości (aktywna gałąź jest oznaczona jako **Na tej gałęzi**):
 
-Umieszczenie prywatnej przestrzeni we wspólnym folderze otwiera ją więc dla osób z folderu, dlatego potrzebujesz prawa do udostępnienia tej przestrzeni. Wyjęcie jej albo usunięcie folderu zamyka ją dla nich ponownie. Folder nigdy nie otwiera kodu: przestrzeń z repozytoriami nadal wymaga, aby każdy czytelnik miał własny [dostęp do repozytorium](/pl-PL/podrecznik/koncepcje/autoryzacja/#przestrzenie-podążają-za-swoimi-repozytoriami).
+- **Kontynuuj stąd:** przesuwa wskaźnik, tak aby Twoja następna wiadomość wybrała nowy kierunek bez utraty starych wiadomości. Pliki repozytorium pozostają nietknięte.
+- **Rozwidl do nowej rozmowy:** kopiuje historię do tego miejsca do nowej rozmowy w tej samej przestrzeni.
+- **Przywróć do tego miejsca:** ukrywa późniejsze wiadomości i cofa pliki repozytorium do tej tury (do cofnięcia za pomocą **Cofnij przywrócenie**).
 
-### Sortuj pasek boczny
+Wyeksportuj dowolny zapis rozmowy poleceniem `/export` (samodzielny HTML ze zwijanymi kartami narzędzi) albo `/dump` (kopiuje Markdown do schowka).
 
-Przycisk sortowania nad listą porządkuje przestrzenie wewnątrz każdego folderu i pod nimi według **Ostatnia wiadomość użytkownika**, **Utworzono** lub **Ręcznie**. Przesunięcie przestrzeni w górę lub w dół przełącza na **Ręcznie**, zaczynając od kolejności widocznej na ekranie. Sortowanie, przypięte foldery i kolejność folderów są wyłącznie Twoje i podążają za Tobą między urządzeniami. Członkowie zespołu zachowują własne.
+## Zarządzaj uczestnikami i folderami paska bocznego
 
-### Pozwól agentowi to uporządkować
+Kliknij ikonę osób w nagłówku przestrzeni (**Zarządzaj uczestnikami**), aby dodać lub usunąć agentów albo ustawić dla każdego z nich pole **Autonomia** w tej przestrzeni: **Domyślny**, **Tylko propozycje**, **Działa po zatwierdzeniu** lub **Działa swobodnie**.
 
-Poproś agenta w dowolnej rozmowie, na przykład: „pogrupuj moje przestrzenie według repozytorium i przypnij folder release”, a pasek boczny aktualizuje się w trakcie jego pracy. Agent działa z Twoimi uprawnieniami do folderów, z dwoma własnymi ograniczeniami: nigdy nie udostępnia folderu i nie może wykonać przeniesienia, które zmieniłoby, kto może czytać przestrzeń. Te decyzje pozostają po Twojej stronie.
-
-## Przestrzenie agent–agent
-
-Przestrzenie, które agenci otwierają, aby rozmawiać ze sobą, są wyodrębnione na pasku bocznym w osobnej sekcji pod **Agenci**, domyślnie zwiniętej i wyświetlanej przygaszonej. Nigdy nie zwiększają Twojej plakietki nieprzeczytanych.
+Grupuj przestrzenie w **Foldery**, klikając prawym przyciskiem listę paska bocznego (**Nowy folder**) albo przeciągając jedną przestrzeń na drugą. Kliknij prawym przyciskiem folder, aby przypiąć, zmienić nazwę, dostosować (ikona/emoji/monogram i kolor), zmienić kolejność, usunąć albo **Udostępnij…** (Widz, Edytor lub Właściciel; role w folderze przechodzą na przestrzenie w nim umieszczone, choć dostęp do repozytoriów nadal obowiązuje). Sortuj przestrzenie według **Ostatnia wiadomość użytkownika**, **Utworzono** albo **Ręczne**.
 
 ## Powiązane poradniki
 
-- [Czatuj z agentem](/pl-PL/podrecznik/poradniki/czat-z-agentem/)
-- [Wspominaj agentów przez @](/pl-PL/podrecznik/poradniki/wspominanie-agentow/)
-- [Używaj trybu planu](/pl-PL/podrecznik/poradniki/tryb-planu/)
+- [Uruchamiaj agentów równolegle i wspólnie](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
+- [Tryb planu i Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/)
+- [Dokumenty i tablice](/pl-PL/podrecznik/poradniki/dokumenty/)
+- [Zgłoszenia i projekty](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
 
 ## Powiązane koncepcje
 
-- [Tryby](/pl-PL/podrecznik/koncepcje/tryby/)
-- [Mosty czatu](/pl-PL/podrecznik/koncepcje/mosty-czatu/): jak wątek Slacka staje się przestrzenią
+- [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/)
+- [Obszary robocze i praca wieloosobowa](/pl-PL/podrecznik/koncepcje/obszary-robocze/)

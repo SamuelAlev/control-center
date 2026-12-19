@@ -1,76 +1,61 @@
 ---
-title: Einen OpenID Connect-Anbieter verbinden
-description: Verbinde einen beliebigen OIDC-Issuer — Pocket ID, Keycloak, Auth0, Zitadel — mit der Anmeldung an Control Center.
+title: Single Sign-on (SSO & SCIM)
+description: OpenID Connect oder SAML 2.0 (Okta, Keycloak, Auth0, Zitadel, Pocket ID) anbinden, Konfigurationen direkt im Browser prüfen und Benutzer mit SCIM bereitstellen.
 slug: de-DE/handbuch/anleitungen/sso-oidc
-sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
+sourceHash: 139759286499902692087cc3f168f6af2b64dffa
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Jeder OIDC-zertifizierte Aussteller funktioniert: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace und andere folgen denselben Schritten.
+Server-Eigentümer konfigurieren Single Sign-on unter **Einstellungen → Server → Single sign-on**.
 
-## Voraussetzungen
+## OpenID Connect (OIDC) verbinden
 
-- Ein OIDC-Anbieter, bei dem du einen Client anlegen kannst. Notiere seine **Client-ID** und seine **Aussteller-URL** (die Basis, unter der das Dokument `.well-known/openid-configuration` liegt), dazu das **Client-Secret**, wenn der Client vertraulich ist. Ein öffentlicher PKCE-Client braucht keins; manche Anbieter nennen ihn „SPA“ oder „native“
-- Die Aussteller-URL muss **https** sein (`http` nur für `localhost`, `127.0.0.1` oder `::1`)
-- Du bist der **Server-Eigentümer**
+Funktioniert mit jedem OIDC-Aussteller (Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace). Die Aussteller-URL muss `https` sein (`http` ist auf `localhost`/`127.0.0.1`/`::1` erlaubt).
 
-## Schritte
-
-1. Öffne **Einstellungen → Server → Single sign-on** und wechsle zu
-   **OpenID Connect**.
-2. Trage die **Aussteller-URL** und die **Client-ID** ein sowie das **Client-Secret (optional)**, wenn der Anbieter eines ausgegeben hat.
-3. Registriere beim Anbieter die Redirect-URI `https://<your-server>/oidc/callback` für diesen Client und erlaube die Scopes `openid profile email`.
-4. Liegen deine Gruppen unter einem anderen Claim als `groups`, setze den
-   **Gruppen-Claim**. Gruppen auf Rollen abzubilden ist optional (SSO kann die
-   Rolle Eigentümer nie vergeben).
-5. Wenn Personen bereits Konten auf diesem Server haben, bestätige zuerst ihre Adressen: siehe [Wie Anmeldungen bestehende Konten zuordnen](#wie-anmeldungen-zu-bestehenden-konten-passen).
-6. Wähle die Mitgliedschaftsregel (**Benutzer bei der ersten Anmeldung zu jedem Workspace hinzufügen** oder Einladungen je Workspace verlangen), schalte **OpenID Connect für die Anmeldung verwenden** ein und klicke auf **Verbindung speichern**.
-7. Klicke auf **Verbindung testen**. Dabei wird das Discovery-Dokument des Ausstellers geprüft, also alles bis auf den Roundtrip über den Browser. Um auch die Client-Registrierung zu prüfen, nutze die [Prüfung unten](#konfiguration-von-dieser-seite-prüfen).
-8. Melde dich einmal an: Auf dem Verbindungsbildschirm im Web steht **Mit OpenID Connect anmelden**, oder du öffnest `https://<your-server>/oidc/login` direkt.
-9. Optional: Um SSO als einzigen Zugang festzulegen, schalte auf der Karte **Manuelle Kopplung** die Option **Manuelle Kopplung erlauben (Einladungscodes und Kopplungsschlüssel)** aus. Der Server verweigert das, solange keine SSO-Verbindung aktiv ist.
-
-Die Browser der Nutzer müssen den Server erreichen; der Aussteller ruft ihn nie auf. [SCIM-Provisionierung](/de-DE/handbuch/anleitungen/sso-scim/) ist die Ausnahme.
-
-## Wie Anmeldungen zu bestehenden Konten passen
-
-Eine Anmeldung findet ein bestehendes Konto über seine angeheftete SSO-Identität oder über eine E-Mail-Adresse, für die sowohl der Anbieter (`email_verified: true`) als auch das Konto bürgen. Eine Adresse, die jemand im eigenen Profil oder auf einer Einladung eingetragen hat, passt zu nichts, deshalb bestätige diese zuerst: Öffne **Einstellungen → Server → Personen** und klicke bei jeder Zeile mit **E-Mail nicht bestätigt** auf **E-Mail bestätigen**. Andernfalls bekommt jede dieser Personen beim ersten SSO-Login ein zweites Konto oder wird abgewiesen, wenn **Unbekannte Benutzer bei der ersten Anmeldung bereitstellen** aus ist. Die vollständigen Regeln stehen in der [SSO-Referenz](/de-DE/handbuch/referenz/sso/#kontoabgleich).
-
-Manche Anbieter lassen `email_verified` weg; Microsoft Entra ID tut das standardmäßig. Bei einem solchen Anbieter kann eine erste Anmeldung nie ein bestehendes Konto per E-Mail finden. Entweder lässt du die erste Anmeldung das Konto anlegen, oder du konfigurierst den Anbieter so, dass er `email_verified` sendet, und bestätigst die Adressen.
-
-## Konfiguration von dieser Seite prüfen
-
-Die Prüfung unten läuft in deinem Browser. Sie holt das Discovery-Dokument
-deines Issuers direkt, sodass diese Website es nie sieht, und wendet die
-Regeln des Servers an: ein https-Issuer, der zum Dokument passt, Endpunkte auf
-dem eigenen Origin des Issuers, PKCE S256 und die
-Token-Authentifizierungsmethode, die dein Client-Typ braucht. Mit einer
-Client-ID und einer Serveradresse kann sie eine Testanmeldung öffnen, die
-zeigt, ob der Client und seine Redirect-URI registriert sind. Nach dem
-Client-Secret fragt sie nie.
+1. Gib unter **OpenID Connect** die **Aussteller-URL**, die **Client-ID** und optional das **Client-Secret** ein (leer lassen behält das gespeicherte Secret; weglassen bei öffentlichen PKCE-Clients).
+2. Registriere beim Anbieter die Weiterleitung `https://<your-server>/oidc/callback` mit den Scopes `openid profile email`.
+3. Lege optional den **Gruppen-Claim** fest (Standard `groups`) und ordne Gruppen Rollen im Arbeitsbereich zu (SSO kann niemals `owner` vergeben).
+4. Bestätige zuerst die E-Mail-Adressen bestehender Benutzer (**Einstellungen → Server → Personen → E-Mail bestätigen**), damit keine doppelten Konten entstehen (siehe [Kontoabgleich](#kontoabgleich)).
+5. Wähle die Mitgliedschaftsregel (**Benutzer bei der ersten Anmeldung zu jedem Workspace hinzufügen** oder Einladungen verlangen), aktiviere **OpenID Connect für die Anmeldung verwenden**, klicke auf **Verbindung speichern** und führe **Verbindung testen** aus.
+6. Teste eine Anmeldung unter `https://<your-server>/oidc/login`. Deaktiviere optional **Manuelle Kopplung zulassen** auf der Karte **Manuelle Kopplung**, sobald SSO aktiv ist.
 
 <SsoCheck kind="oidc" />
 
-## Fehlersuche
+## SAML 2.0 verbinden (z. B. Okta)
 
-### Eine Anmeldung schlägt beim Token-Austausch fehl
+1. Bleib unter **Einstellungen → Server → Single sign-on** bei **SAML**.
+2. Füge das vollständige `EntityDescriptor`-XML deines IdP in **IdP-Metadaten-XML** ein und klicke auf **Verbindung testen**.
+3. Klicke auf **SP-Metadaten kopieren** und registriere diese Werte bei deinem IdP:
+   - **ACS-URL:** `https://<your-server>/saml/acs`
+   - **Entity-ID:** `https://<your-server>/saml` (fixiere die **SP-Entity-ID**, wenn Benutzer über mehrere URLs zugreifen)
+4. Wähle Mitgliedschafts- und Bereitstellungsregeln, bestätige die E-Mail-Adressen bestehender Benutzer, aktiviere **SAML für die Anmeldung verwenden** und klicke auf **Verbindung speichern**.
+5. Teste in einem privaten Fenster unter `https://<your-server>/saml/login`.
 
-Das Server-Log nennt den Fehler des Anbieters. `invalid_client` bedeutet fast immer, dass der Client vertraulich ist und sein Secret fehlt oder falsch ist: Füge es unter **Client-Secret (optional)** ein oder mach den Client beim Anbieter öffentlich. Lässt du das Feld beim Speichern leer, bleibt das gespeicherte Secret erhalten.
+<SsoCheck kind="saml" />
 
-### Jemand hat nach dem Einschalten von SSO ein zweites Konto bekommen
+*(Beide Prüfungen laufen vollständig in deinem Browser und sehen niemals Client-Secrets.)*
 
-Die Adresse ihres bestehenden Kontos war nicht bestätigt, oder der Anbieter hat kein `email_verified: true` gesendet. Das neue Konto ist an ihre SSO-Identität angeheftet und wird ab jetzt von ihren Anmeldungen verwendet. Bestätige Adressen, bevor die nächste Person sich anmeldet.
+## Kontoabgleich
 
-### „Dieses Konto ist bereits mit einer anderen SSO-Identität verknüpft“
+Eine Anmeldung ordnet ein bestehendes Konto über seine angeheftete SSO-Identität zu oder über eine E-Mail, die von **beiden** Seiten verifiziert wurde: vom IdP (`email_verified: true`) und von Control Center (**Einstellungen → Server → Personen → E-Mail bestätigen**). Anbieter wie Microsoft Entra ID lassen `email_verified` standardmäßig weg – konfiguriere es oder lass die erste Anmeldung das Konto anlegen.
 
-Die Anmeldung hat ein Konto über seine verifizierte E-Mail-Adresse gefunden, aber dieses Konto ist bereits an ein anderes Subject oder einen anderen Issuer angeheftet: eine andere Person beim Anbieter, dieselbe Person unter einem neuen Anbieter oder ein Konto, das SCIM unter einer eigenen Kennung angelegt hat. Melde dich mit der Identität an, mit der das Konto zuerst verknüpft wurde.
+## Mit SCIM bereitstellen und Zugriff entziehen
+
+Verwende SCIM (Okta, Entra ID usw.), damit das Offboarding beim IdP den Zugriff auf Control Center sofort entzieht. Erfordert eine **öffentlich erreichbare HTTPS-Server-URL** (reine Relay-Server können keine SCIM-Pushes empfangen).
+
+1. Kopiere auf der Karte **Benutzerbereitstellung (SCIM)** den **SCIM-Endpoint** (`https://<your-server>/scim/v2/Users`) und klicke auf **Token erzeugen** (wird nur einmal angezeigt; ein erneutes Erzeugen macht das alte Token sofort ungültig).
+2. Konfiguriere deinen IdP mit `Authorization: Bearer <token>` und `userName` (E-Mail) als Benutzer-ID. Lass `externalId` nach Möglichkeit weg (eine Abweichung bei `externalId` löst *„This account is already linked to a different SSO identity“* aus; ist das unvermeidbar, deaktiviere im IdP die Benutzererstellung und lass SSO die Konten bei der ersten Anmeldung anlegen).
+3. Lege einen Testbenutzer an und prüfe dessen SSO-Anmeldung, bevor du ausrollst.
+
+**Deprovisionierung (`active: false` / `DELETE`):** wird abgelehnt, wenn der Benutzer einen Arbeitsbereich besitzt (übertrage zuerst die Eigentümerschaft); andernfalls werden alle Geräte-Sitzungen binnen Sekunden widerrufen, alle Mitgliedschaften in Arbeitsbereichen entfernt und das Konto deaktiviert. Eine Reaktivierung stellt nur die Anmeldung wieder her, nicht die Mitgliedschaften. *(Gruppen-Push liefert `501`. Die Gruppenzuordnung erfolgt bei der Anmeldung.)*
 
 ## Verwandte Anleitungen
 
-- [Dein Team mit SSO anmelden](/de-DE/handbuch/tutorials/sso/)
-- [Benutzer mit SCIM provisionieren](/de-DE/handbuch/anleitungen/sso-scim/)
+- [Mitglieder und Zugriff auf den Arbeitsbereich](/de-DE/handbuch/anleitungen/mitglieder-verwalten/)
+- [Einen Server und Flottenarbeiter selbst hosten](/de-DE/handbuch/anleitungen/headless-server-betreiben/)
 
 ## Verwandte Konzepte
 
-- [Single Sign-on](/de-DE/handbuch/konzepte/sso/)
-- [Referenz zur SSO-Konfiguration](/de-DE/handbuch/referenz/sso/)
+- [Berechtigungen, Rollen und SSO](/de-DE/handbuch/konzepte/autorisierung/)
+- [Sandboxes, SSO und Referenz zu Chat-Brücken](/de-DE/handbuch/referenz/sandbox-backends/#sso-konfiguration)

@@ -1,72 +1,46 @@
 ---
 title: Din första arbetsyta
-description: Skapa en arbetsyta, registrera ett repo i den och se isoleringsgränsen med egna ögon.
+description: Skapa en arbetsyta, registrera ett repositorium och se hur arbetsytor hålls isolerade.
 slug: sv-SE/handbok/guider/forsta-arbetsyta
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Det här bygger du
+import { Steps } from '@astrojs/starlight/components';
 
-När du är klar med den här guiden har du:
+**Vad du bygger:** en projektarbetsyta med ett registrerat repositorium, en färdig agent och en andra tom arbetsyta som visar hur projekt hålls åtskilda.
 
-- En arbetsyta namngiven efter ditt projekt
-- Ett Git-repo registrerat i den
-- Sex seedade agenter, varav en du har konfigurerat tillräckligt för att kunna köra
-- En andra, tom arbetsyta som bevisar isoleringsgränsen
+**Förkunskaper:** du behöver vara serverägare (är som standard fallet på en dator som kör sin egen server) och ha en Git-utcheckning på servermaskinen vars `origin` pekar på GitHub, GitLab eller Bitbucket.
 
-Onboardingen har redan skapat en arbetsyta åt dig. Den här guiden skapar en ny medvetet, så att du ser varje del av processen.
+<Steps>
 
-Du måste vara serverägaren, alltså den som satte upp servern: bara serverägaren kan skapa arbetsytor. På en desktop som kör sin egen server är det du.
+1. **Skapa en arbetsyta**
 
-Innan du börjar, välj en Git-checkout på datorn som kör servern vars `origin`-fjärr pekar på github.com, gitlab.com eller bitbucket.org.
+   Klicka på arbetsytechipet i namnlisten, välj **Lägg till arbetsyta…**, ange ett projektnamn (till exempel `api-service` eller `frontend-v2`) och klicka på **Lägg till arbetsyta**.
 
-## Steg 1: Skapa en arbetsyta
+   Control Center byter till den nya arbetsytan och skapar sex agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian` och `content-synthesizer`) samt inbyggda pipelines. Öppna **Inställningar → Arbetsyta → Agenter** för att kontrollera att alla visas med tomma statusringar.
 
-1. Klicka på arbetsytechipen i titelraden
-2. Välj **Lägg till arbetsyta…**
-3. Ange ett namn som identifierar projektet, som ”api-service” eller ”frontend-v2”
-4. Klicka på **Lägg till arbetsyta**
+2. **Lägg till ett repositorium**
 
-Control Center byter till den nya arbetsytan och landar i dess inkorg. Arbetsytan kommer med en VD-agent, fem specialister (`qa`, `architect`, `engineer`, `librarian` och `content-synthesizer`) och de inbyggda pipelinerna.
+   Öppna **Inställningar → Arbetsyta → Arkiv** och klicka på **Lägg till arkiv**. Bläddra till din utcheckning på servermaskinen, markera den och klicka på **Lägg till arkiv**.
 
-Kontrollera det: öppna **Inställningar → Arbetsyta → Agenter**. Sex agenter finns i personallistan, var och en med en ihålig statusring eftersom ingen har kört ännu.
+   Du bör se det listat med sitt `owner/repo`-namn och sin kodvärd.
 
-## Steg 2: Registrera ett repo
+3. **Konfigurera en agent**
 
-1. Gå till **Inställningar → Arbetsyta → Arkiv**
-2. Klicka på **Lägg till arkiv**
-3. Bläddra till din checkout. Dialogrutan visar mapparna på datorn som kör servern, inte på din klient.
-4. Markera checkouten och klicka på **Lägg till arkiv**
+   Agenter i en ny arbetsyta startar utan adapter eller modell. Öppna **Inställningar → Arbetsyta → Agenter**, välj `engineer`, ange **Adapter** till `Control Center (built-in)`, välj en **Modell** från en ansluten leverantör och klicka på **Spara ändringar**.
 
-Kontrollera det: arkivet visas i listan med sitt `owner/repo`-namn och sin forge.
+   (Anslut en leverantör under **Inställningar → Server → Modellleverantörer** om modellistan är tom.)
 
-## Steg 3: Gör en agent körbar
+4. **Kontrollera arbetsytans isolering**
 
-Agenterna i den här arbetsytan saknar ännu adapter och modell: onboardingen satte dem bara i din första arbetsyta. Ställ in en nu.
+   Skapa en andra arbetsyta från arbetsytechipet i namnlisten, precis som i steg 1. Lägg märke till att **Arkiv**, **Ytor**, ärenden och minne är tomma och att `engineer` ännu inte har någon adapter eller modell.
 
-1. Öppna **Inställningar → Arbetsyta → Agenter**
-2. Välj `engineer` i personallistan
-3. På fliken **Inställningar**, ställ in **Adapter** på `Control Center (built-in)` och välj en **Modell** från en leverantör du har anslutit under Inställningar → Server → Modellleverantörer
-4. Tryck på **Spara ändringar**
+   Varje arbetsyta lagrar sina data i sin egen databasfil, så ingenting läcker mellan projekt. Byt tillbaka med arbetsytechipet i namnlisten eller med **Hantera arbetsytor**.
 
-**Kontrollpunkt.** Öppna agenten igen och de två fälten behåller dina val.
-
-## Steg 4: Se isoleringsgränsen
-
-Skapa en andra arbetsyta från chipen i titelraden, precis som i steg 1. Titta sedan på den:
-
-- **Inställningar → Arbetsyta → Arkiv** är tom. Repot du registrerade för en minut sedan finns inte där.
-- **Inställningar → Arbetsyta → Agenter** innehåller sex agenter, men de är andra rader – adaptern du ställde in i steg 3 är inte inställd här.
-- Listan över ytor, ärenden och minnet är alla tomma.
-
-Varje arbetsyta har sina data i en egen databas, så ingenting i den ena kan nå den andra.
-
-Byt tillbaka med chipen i titelraden, eller öppna **Hantera arbetsytor** för att se dem sida vid sida.
-
-Läs [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/) för hela modellen.
+</Steps>
 
 ## Sammanfattning
 
-Du skapade en arbetsyta, såg den seeda en CEO och fem specialister, registrerade ett repo i den, gav en agent en adapter och en modell och bekräftade att en andra arbetsyta inte delar något av det.
+Du skapade en arbetsyta, registrerade ett repositorium, konfigurerade en agent och kontrollerade att en andra arbetsyta startar helt isolerad.
 
-**Nästa:** [Starta din första agent](/sv-SE/handbok/guider/forsta-agent/) för att sätta arbetsytan i arbete.
+**Nästa:** [Starta din första agent](/sv-SE/handbok/guider/forsta-agent/) för att sätta din arbetsyta i arbete.

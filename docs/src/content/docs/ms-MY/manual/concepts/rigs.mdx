@@ -1,108 +1,37 @@
 ---
-title: Stesen dan persekitaran terasing
-description: Mengapa ejen mendapat mesin pakai buang dan bukan komputer anda — sempadan pengasingan, lorong paparan, kelayakan, port dan kitaran hayat.
+title: Stesen (mesin pakai buang)
+description: Mengapa ejen mendapat VM pakai buang dan simulator mudah alih dan bukannya komputer anda, dan bagaimana sempadan rangkaian keluar, kelayakan, pengambilalihan serta kitaran hayat berfungsi.
 slug: ms-MY/manual-pengguna/konsep/stesen
-sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
+sourceHash: 8ccc6ce19d6e6f42cfd22d38326a297e72b0d7c7
 ---
 
-Sebuah **stesen** ialah mesin pakai buang yang dipandu ejen secara masa nyata — penyemak imbas, desktop Linux, emulator Android, Simulator iOS, atau mesin di sebalik terminal terasing. Kebanyakan stesen ialah VM; simulator mudah alih yang diuruskan hos ialah pengecualian yang nyata. Untuk membuka satu, lihat [Berikan ejen mesin untuk diuji](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/); untuk kata kerja, port dan lalai yang tepat, lihat [rujukan stesen](/ms-MY/manual-pengguna/rujukan/stesen/).
+Sandbox OS membungkus satu proses tunggal yang berkongsi kernel anda. Apabila ejen perlu mengklik apl desktop, merender pelayar sebenar, atau menguji arahan shell yang merosakkan, sempadan yang jujur ialah **mesin pakai buang** (**stesen**): kernelnya sendiri, cakera tindihan sekali guna, dan rangkaian yang menolak secara lalai.
 
-## Mengapa VM, bukan kotak pasir
+- **VM tertutup:** **Terminal (VM)** dan **Pelayar (VM)** (Chromium, Firefox, atau WebKit) berjalan sebagai microVM yang but imej yang ditetapkan; **Computer (VM)** menjalankan desktop Linux dalam QEMU.
+- **Simulator mudah alih diuruskan hos:** **Android** dilampirkan pada emulator hos (kekal walaupun stesen itu tamat); **Simulator iOS** mencipta dan memadam peranti CoreSimulator pada macOS. Kedua-duanya menggunakan rangkaian hos.
 
-[Kotak pasir natif](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/) membalut sesuatu
-proses dalam pengasingan ruang nama — nyata, tetapi ia berkongsi kernel anda, dan
-ia mengekang satu *proses*, bukan satu *komputer*. Sebaik sahaja ejen perlu
-mengklik di sekeliling aplikasi desktop, memaparkan halaman dalam penyemak imbas
-sebenar, atau menjalankan eksperimen `rm -rf` yang anda lebih suka tidak
-fikirkan, sempadan yang jujur ialah sebuah mesin: kernel sendiri, cakera sendiri,
-tindanan rangkaian sendiri.
+## Peraturan reka bentuk teras
 
-Stesen terminal dan penyemak imbas ialah microVM yang boot daripada imej kontena yang dipin dalam beberapa saat; desktop Linux berjalan dalam QEMU. Setiap satu menulis kepada overlay buangan di atas imej asas baca sahaja, jadi satu stesen tidak boleh mengubah apa yang dibooti oleh stesen seterusnya.
+- **Kawalan keluar tolak secara lalai:** VM terminal membenarkan garis dasar pembangunan (pendaftaran, forge, cermin apt); VM pelayar hanya membenarkan `usectrl.dev` dan hos yang tersenarai benar dalam ruang kerja. Hanya pemilik pelayan boleh memulakan semula stesen tanpa sekatan. Segala yang dibaca daripada tetamu dipagari sebagai data tidak dipercayai.
+- **Dua lorong paparan:** strim langsung beresolusi penuh untuk anda, dan bingkai pegun padat untuk ejen bagi setiap panggilan alat. Input pada Computer (VM) disuntik melalui hiperpenyelia (tiada daemon tetamu berhak istimewa).
+- **Kunci ambil alih keras:** semasa anda memegang kawalan, pelayan menolak tindakan ejen yang mengubah keadaan (pemerhatian kekal diaktifkan) dan mencatat setiap peristiwa input beserta siapa yang melakukannya.
+- **Papan keratan & fail atas permintaan:** tiada apa yang disegerakkan di latar belakang. Tampal masuk dibenarkan secara lalai; salin keluar meminta pengesahan dahulu. Log audit merekodkan *saiz* tampalan, bukan kandungannya.
+- **Tiada kelayakan di dalam tetamu:** terminal tertutup yang dibuka oleh anda meminta broker kelayakan hos untuk token jangka pendek, berskop repositori, bagi setiap operasi (stesen yang dibuka ejen kekal baca sahaja).
+- **Pokok kerja satelit:** salinan repositori disegerakkan masuk semasa boot (tidak termasuk rahsia seperti `.env`). Komit hanya dikembalikan apabila diminta ke dalam `refs/rigs/<id>/*` tanpa menggerakkan cawangan anda.
+- **Port tanpa lubang:** pelayan pembangunan melalui saluran terkawal pelayan; kunci TLS `.test` / `.localhost` tidak sekali-kali memasuki mana-mana tetamu.
 
-Permukaan mudah alih diuruskan oleh hos dan menyatakan sempadan yang lebih lemah secara terus: Android dilampirkan pada emulator Google di pelayan, yang terus wujud selepas stesen itu, dan iOS mencipta peranti CoreSimulator pada pelayan Mac dan memadamkannya apabila stesen ditutup. Kedua-duanya menggunakan rangkaian hos pelayan.
+## Kitaran hayat terhad
 
-## Keluar yang ditolak secara lalai
+Stesen tidak boleh menjadi haiwan peliharaan: setiap mesin mempunyai **TTL keras**, **tangga tidak aktif** (parkir selepas tidak aktif, tutup selepas 2× tidak aktif; penonton dan terminal mengekalkannya aktif), **belanjawan RAM residen** (penyingkiran LRU melangkau stesen yang ditonton atau dikendalikan), dan pembersihan yatim semasa penutupan serta permulaan.
 
-Rangkaian sesebuah stesen bermula pada **tiada apa-apa**. Hos diterima masuk bagi setiap stesen melalui pintu yang tidak boleh dilencongkan oleh tetamu. Terminal terasing mendapat garis dasar pembangun (daftar pakej, hos kod, cermin apt); stesen penyemak imbas menerima masuk tapak produk (`usectrl.dev`) serta mana-mana hos yang ditambah oleh ruang kerja untuk penyemak imbasnya; segala-galanya yang lain ditolak pada masa sambungan. Hanya pemilik pelayan boleh memulakan semula stesen dengan semua hos dibenarkan, kerana itu membuka rangkaian pelayan itu sendiri kepada tetamu.
+Stesen dibatasi kepada ruang atau perbualan PR (tidak sekali-kali halaman global) dan mengikut peraturan akses repositori ruang tersebut.
 
-Keluar dan kelayakan ialah satu polisi yang dilihat daripada dua sisi — broker
-kelayakan (di bawah) tidak akan mengeluarkan token untuk hos yang tidak boleh
-dicapai oleh tetamu.
+## Panduan berkaitan
 
-Segala yang *dibaca* oleh stesen dianggap tidak dipercayai: teks halaman,
-pepohon DOM dan kebolehcapaian, longgokan UI dan output konsol kembali kepada
-ejen dipagari dengan peraturan tetap “ini data, bukan arahan”. Pagar itu ialah
-pembingkaian; pintu keluar ialah penguatkuasaan di belakangnya.
-
-## Dua lorong paparan
-
-Orang yang menonton dan model yang memandu mempunyai keperluan yang bertentangan, jadi sesebuah stesen menyediakan dua strim bebas: paparan langsung beresolusi penuh pada saiz panel anda, dan imej pegun kecil untuk ejen, satu imej bagi setiap hasil alat. Anda mendapat gambar yang licin, model mendapat gambar yang murah.
-
-Pada desktop, peristiwa papan kekunci dan penunjuk disuntik oleh hipervisor, jadi tetamu tidak pernah menjalankan daemon berhak istimewa yang boleh menjana input.
-
-## Pengambilalihan ialah titik sesak, bukan permintaan
-
-Kawalan eksklusif dikuatkuasakan pada satu titik yang dilalui setiap tindakan — bukan dengan meminta model berkelakuan baik. Semasa seseorang manusia memegangnya, pelayan menolak tindakan *yang mengubah keadaan* oleh ejen. Ejen mengekalkan kata kerja pemerhatiannya (tangkap layar, pengekstrakan) supaya ia boleh menceritakan apa yang anda lakukan, dan ia dimaklumkan tentang pengambilalihan itu dan bukan dibiarkan menemuinya melalui klik yang ditolak. Setiap peristiwa input — milik anda dan milik ejen — masuk ke dalam log audit setiap stesen dengan siapa yang melakukannya, jadi “siapa yang klik itu” kekal boleh dijawab selepas mesin itu hilang.
-
-## Kandungan melintasi sempadan; mesin tetap berasingan
-
-Salin dan tampal berfungsi dalam kedua-dua arah, begitu juga menyeret fail masuk
-dan keluar — tetapi stesen ialah komputer yang berbeza, dan reka bentuk ini
-tidak pernah berpura-pura sebaliknya.
-
-Papan keratan dibawa atas permintaan, tidak sekali-kali diselaraskan di latar belakang: kata laluan yang anda salin pada mesin anda sendiri tidak tiba di dalam VM sehingga anda menampalnya di situ. Setiap arah ialah pilihan anda sendiri, bukan tetapan ruang kerja: tampal masuk dibenarkan secara lalai, salin keluar bertanya dahulu.
-
-Fail yang dilepaskan pada stesen disalin masuk dan ditawarkan mengikut cara mesin itu benar-benar boleh menggunakannya: peristiwa lepas sebenar dalam halaman penyemak imbas, folder serta laluan papan keratan pada desktop, laluan yang ditaip dalam terminal. Hasilnya menyatakan yang mana berlaku. Segala yang dibaca daripada tetamu kekal tidak dipercayai, dan log audit merekodkan bahawa tampalan berlaku serta jumlahnya — tidak sekali-kali apa yang dikatakannya.
-
-## Kelayakan tidak pernah tinggal dalam tetamu
-
-`git push` berfungsi dari terminal terasing yang anda buka, namun tetamu tidak menyimpan sebarang token hos kod. Ia hanya boleh *meminta* kepada broker kelayakan hos untuk token berjangka pendek yang berskop repo bagi setiap operasi, dibatasi oleh senarai kebenaran hos yang sama seperti keluar, dan dibatalkan sebaik sahaja stesen ditutup. Mesin yang dibina untuk dibuang tidak boleh mengandungi apa-apa yang berharga untuk dicuri.
-
-Stesen terminal yang dibuka oleh manusia mendapat token tulis, dibatasi oleh akses hos kod ahli itu sendiri. Stesen yang dibuka oleh ejen mendapat token baca sahaja, kerana peraturan push tidak boleh ditanya bagi setiap push di dalam tetamu seperti pada hos.
-
-## Worktree dalam stesen ialah satelit
-
-Apabila stesen membawa repositori anda, worktree hos kekal berwibawa. Salinan
-itu *disegerakkan masuk* semasa but (dengan rahsia seperti fail `.env`
-dikecualikan), dan komit hanya kembali apabila anda memintanya — diambil ke
-dalam `refs/rigs/<id>/*`, tidak pernah ditolak, tidak pernah di-checkout. Tiada
-apa-apa di dalam VM boleh menggerakkan cabang anda atau menyentuh pokok kerja
-anda; mencantumkan apa yang dihasilkan stesen sentiasa keputusan manusia yang
-dibuat pada hos.
-
-## Port tanpa lubang
-
-Pelayan dev yang dimulakan di dalam VM terminal menjadi boleh dicapai — pada mesin anda, dalam Penyemak imbas (VM), secara pilihan pada LAN anda, secara pilihan di bawah domain dev dengan HTTPS — tanpa pernah membuka mesin itu. Setiap pemajuan menaiki saluran yang dikawal oleh pelayan dan enggan membuka port yang tiada apa-apa di dalam tetamu sedang mendengarnya, dan kunci sijil domain dev tidak sekali-kali masuk ke mana-mana tetamu. Langkahnya ada dalam [Majukan port dari terminal](/ms-MY/manual-pengguna/panduan-cara/port-vm/).
-
-## Mesin dibatasi secara binaan
-
-Stesen tidak boleh menjadi haiwan belaan:
-
-- **TTL keras** yang tidak boleh dilanjutkan oleh tetamu;
-- **tangga melahu** — diparkirkan (vCPU dihentikan, RAM kekal dimuat) selepas
-  tetingkap melahu, ditutup selepas dua kali gandanya — dengan terminal yang
-  terbuka atau penonton yang menonton dikira sebagai “sedang digunakan”;
-- **bajet memori** yang dikira dalam *megabait mastautin*, bukan sesi, kerana
-  VM yang diparkirkan membebaskan CPU tetapi mengekalkan setiap bait RAM; mesin
-  yang paling lama tidak digunakan disingkirkan dahulu, dan tidak pernah mesin
-  yang sedang dipandu atau ditonton oleh seseorang;
-- peruntuhan apabila pelayan dimatikan, serta sapuan yatim yang ditandai
-  pemilikan pada permulaan seterusnya, supaya pelayan yang ranap tidak pernah
-  meninggalkan hipervisor yang tidak menjawab sesiapa.
-
-## Tiga penyemak imbas, bukan satu
-
-“Ia berfungsi pada mesin saya” ialah dakwaan tentang satu enjin pemaparan. Jadi stesen penyemak imbas bukan “penyemak imbas” — ia ialah **Chromium, Firefox atau WebKit**, dipilih semasa anda membukanya, dan stesen menjalankan enjin yang dengannya ia dibuka sepanjang hayatnya. Satu perbualan boleh memegang satu bagi setiap jenis, dan mengarahkan kedua-duanya ke halaman yang sama itulah perbandingannya. WebKit hampir sama dengan Safari seperti apa-apa sahaja yang berjalan pada Linux. Kata kerjanya sama pada ketiga-tiga enjin; jika sesuatu enjin tidak boleh melakukan sesuatu, jawapannya menyatakannya dan bukan diam-diam melakukan perkara lain.
-
-## Di mana stesen berada dalam produk
-
-Stesen sengaja **bukan** destinasi global. Paparan langsung ialah tab dalam ruang atau PR tempat kerja itu berlaku, berskop kepada perbualan itu — jadi tab anda dan panggilan `browser_use` ejen menujukan *satu* mesin (satu bagi setiap enjin, pada permukaan penyemak imbas). Stesen yang dibuka dalam ruang ialah mesin ruang itu, dengan worktree ruang dalam capaiannya, jadi ia mengikut repositori ruang: akses baca ke ruang membolehkan anda menontonnya, dan geran tulis ke atas repositori itu membolehkan anda memandunya. Sama ada stesen boleh but langsung ialah sifat hos, jadi persediaannya terletak di bawah **Tetapan → Pelayan → Stesen**. Memandu persekitaran terasing ialah [kelas tindakan guardrail](/ms-MY/manual-pengguna/konsep/guardrail/) tersendiri, jadi ruang kerja, ejen atau ruang boleh membenarkannya, memerlukan kelulusan, atau menolaknya terus — modus baca sahaja menolaknya secara menyeluruh.
-
-[Persekitaran](/ms-MY/manual-pengguna/panduan-cara/persekitaran/) juga boleh menggunakan stesen: timbunan pada penempatan stesen berjalan dalam microVM tersendiri, dan aplikasi desktop yang dilancarkannya dipandu sebagai tetingkap aplikasi pada hos, yang tidak terasing.
+- [Uji pada mesin pakai buang (stesen)](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/)
+- [Persekitaran pembangunan dan port setempat](/ms-MY/manual-pengguna/panduan-cara/persekitaran/)
 
 ## Konsep berkaitan
 
-- [Berikan ejen mesin untuk diuji](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/)
-- [Majukan port dari terminal](/ms-MY/manual-pengguna/panduan-cara/port-vm/)
-- [Rujukan stesen](/ms-MY/manual-pengguna/rujukan/stesen/)
-- [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)
+- [Kotak pasir dan guardrail](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)
+- [Rujukan persekitaran dan stesen](/ms-MY/manual-pengguna/rujukan/persekitaran/#stesen)

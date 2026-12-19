@@ -1,67 +1,50 @@
 ---
-title: Invita e gestisci i membri
-description: Invita persone in uno spazio di lavoro, imposta il loro ruolo e l'accesso ai repository, trasferisci la proprietà e rimuovi un membro.
+title: Membri e accesso allo spazio di lavoro
+description: Invita colleghi, imposta ruoli e accesso ai repository, trasferisci la proprietà, rimuovi membri e personalizza l'identità del tuo spazio di lavoro.
 slug: it-IT/manuale/guide/gestisci-membri
-sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+sourceHash: a69336659a532bf727ae089631f1053dcf9a6e50
 ---
 
-Devi essere amministratore dello spazio di lavoro per tutto ciò che c'è su questa pagina tranne **Profilo e identità**. I membri si trovano in **Impostazioni → Spazio di lavoro → Membri**.
+Gestisci le persone da **Impostazioni → Spazio di lavoro → Membri** (richiede un amministratore dello spazio di lavoro, tranne che per **Profilo e identità**).
 
-## Invita qualcuno
+## Invita un collega
 
-1. Apri **Impostazioni → Spazio di lavoro → Membri** e fai clic su **Invita membro**.
-2. Scegli un **Ruolo**: **Membro**, **Admin**, **Osservatore** o **Ospite**.
-3. Scegli quando l'invito **Scade tra**: **1 giorno**, **7 giorni** o **30 giorni**.
-4. In **Accesso ai repository**, seleziona ciascun repository da condividere e scegli **Lettura**, **Revisione** o **Scrivi**. I repository che lasci non selezionati restano nascosti a loro.
-5. Fai clic su **Crea invito**.
-6. Invia il **Link di invito** o il **Codice monouso**, oppure fai in modo che scansionino il codice QR. Il codice viene mostrato una sola volta.
+1. Fai clic su **Invita membro**.
+2. Scegli un **Ruolo** (`Member`, `Admin`, `Viewer` o `Guest`) e la scadenza (`1 day`, `7 days` o `30 days`).
+3. In **Accesso ai repository**, seleziona ogni repository da condividere e scegli **Lettura**, **Revisione** o **Scrivi** (i repository non selezionati restano nascosti).
+4. Fai clic su **Crea invito** e condividi il **Link di invito**, il **Codice di invito** monouso (mostrato una sola volta) oppure il codice QR.
 
-La persona apre il link, oppure incolla il codice in **Codice di invito** quando si collega al tuo server. Così viene creato il suo account e il suo dispositivo viene associato.
+Il riscatto crea il loro account e associa il loro dispositivo. Gestisci o **Revoca** gli inviti aperti sotto l'elenco dei membri. Se vedi **L'invito punta a un indirizzo locale**, esponi prima il server (vedi [Ospita un server e i worker di flotta](/it-IT/manuale/guide/esegui-server-headless/)).
 
-Se la finestra di dialogo dice **L'invito punta a un indirizzo locale**, le persone su altre macchine non possono ancora raggiungere il tuo server. Vedi [Assicurati che il server sia raggiungibile](/it-IT/manuale/guide/connetti-server-remoto/#assicurati-che-il-server-sia-raggiungibile).
+## Ruoli e accesso ai repository
 
-Gli inviti restano elencati sotto l'elenco dei membri con il loro stato. **Revoca** annulla quelli ancora aperti.
+Cambia i ruoli oppure fai clic su **Accesso ai repository** nella riga di qualsiasi membro:
 
-## Cambia ruolo o accesso ai repository
-
-Sulla riga di un membro, scegli un nuovo ruolo dal menu dei ruoli, oppure fai clic su **Accesso ai repository** per impostare il suo livello per ciascun repository.
-
-| Ruolo    | Può                                                                                                        |
+| Ruolo | Può fare |
 | --- | --- |
-| **Responsabile** | Tutto, compreso eliminare lo spazio di lavoro. Uno per spazio di lavoro. |
-| **Admin** | Gestisce membri, inviti, impostazioni e operazioni distruttive. |
-| **Membro** | Lavoro quotidiano: messaggi, ticket, esecuzioni degli agenti. |
-| **Osservatore**, **Ospite** | Sola lettura. I file che sembrano segreti, come `.env`, sono nascosti a loro. |
+| **Responsabile** | Tutto, compreso eliminare lo spazio di lavoro (uno per spazio di lavoro) |
+| **Admin** | Gestisce membri, inviti, impostazioni e azioni distruttive |
+| **Membro** | Lavoro quotidiano: chat, ticket, esecuzioni degli agenti |
+| **Osservatore / Ospite** | Sola lettura; i file che sembrano segreti (`.env` e simili) sono nascosti |
 
-Solo il responsabile può cambiare il ruolo di un altro admin. Un accesso a un repository apre il codice solo se anche l'account del forge del membro può leggere il repository. Se non può, l'accesso viene salvato con un avviso come «Salvato. Il loro account GitHub non può ancora leggere questo repository, quindi resta nascosto a loro». Vedi [Autorizzazione](/it-IT/manuale/concetti/autorizzazione/#il-codice-segue-la-forge).
+Solo il responsabile può cambiare il ruolo di un altro amministratore. Una concessione sul repository apre il codice solo se l'account forge del membro può leggere anche quel repository su GitHub, GitLab o Bitbucket.
 
-## Trasferisci la proprietà
+## Trasferisci la proprietà o rimuovi un membro
 
-Il responsabile passa lo spazio di lavoro a un admin esistente: prima impostalo come **Admin**, poi fai clic su **Trasferisci la proprietà** sulla sua riga e conferma. Tu diventi admin.
+- **Trasferisci la proprietà:** promuovi un membro esistente ad **Admin**, poi fai clic su **Trasferisci la proprietà** nella sua riga (diventi amministratore).
+- **Rimuovi un membro:** fai clic su **Rimuovi**. L'accesso viene revocato subito, le esecuzioni attive si fermano, i risvegli in attesa vengono annullati, gli obiettivi vengono sospesi e i messaggi di indirizzamento accodati vengono eliminati. Se è l'unico responsabile di qualche documento, scegli prima un **Nuovo proprietario**. Solo il responsabile può rimuovere un amministratore; il responsabile deve trasferire la proprietà prima di andarsene.
 
-## Rimuovi un membro
+## Profilo e identità dello spazio di lavoro
 
-Fai clic su **Rimuovi** sulla sua riga e conferma. Perde subito l'accesso, insieme alle sue concessioni sui repository. In questo spazio di lavoro:
-
-- le esecuzioni che agiscono per suo conto vengono fermate,
-- le sue attivazioni in attesa vengono annullate e i suoi obiettivi attivi vengono messi in pausa,
-- i suoi messaggi di guida in coda vengono eliminati.
-
-Se è l'unico responsabile di uno o più documenti, la finestra di dialogo ti chiede di scegliere un **Nuovo proprietario** per loro; senza di esso la rimozione viene rifiutata.
-
-Il responsabile non può essere rimosso (trasferisci prima la proprietà), e solo il responsabile può rimuovere un admin.
-
-## Imposta il tuo profilo per questo spazio di lavoro
-
-**Impostazioni → Spazio di lavoro → Profilo e identità** contiene il tuo **Nome visualizzato**, la tua **E-mail**, il **Nome autore git** e la **E-mail autore git** in questo spazio di lavoro. I campi vuoti usano i valori del tuo account. L'autore git viene usato per i tuoi commit solo quando il tuo accesso al forge non fornisce un indirizzo verificato.
+Apri **Impostazioni → Spazio di lavoro → Profilo e identità** per sostituire il tuo **Nome visualizzato**, la tua **E-mail**, il **Nome autore git** e la **E-mail autore git** in questo spazio di lavoro. I campi vuoti usano i valori dell'account; l'autore git viene usato solo quando il tuo forge non fornisce un indirizzo verificato.
 
 ## Guide correlate
 
-- [Associa un dispositivo](/it-IT/manuale/guide/associa-dispositivo/)
-- [Aggiungi repo a uno spazio di lavoro](/it-IT/manuale/guide/aggiungi-repo/)
-- [Scrivi documenti e canvas](/it-IT/manuale/guide/documenti/)
+- [Aggiungi repository e cerca nel codice](/it-IT/manuale/guide/aggiungi-repo/)
+- [App per telefono e associazione del dispositivo](/it-IT/manuale/guide/associa-dispositivo/)
+- [Accesso single sign-on (SSO e SCIM)](/it-IT/manuale/guide/sso-oidc/)
 
 ## Concetti correlati
 
-- [Autorizzazione](/it-IT/manuale/concetti/autorizzazione/)
-- [Collaborazione multiutente](/it-IT/manuale/concetti/multigiocatore/)
+- [Permessi, ruoli e SSO](/it-IT/manuale/concetti/autorizzazione/)
+- [Spazi di lavoro e multiplayer](/it-IT/manuale/concetti/spazi-di-lavoro/)

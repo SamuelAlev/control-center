@@ -1,452 +1,143 @@
 ---
-title: Ferramentas MCP
-description: Catálogo completo das ferramentas MCP que o cc_server registra, por família.
+title: Ferramentas MCP e de agente integradas
+description: Catálogo completo das ferramentas MCP registradas pelo cc_server, além das ferramentas integradas do harness, listas de permissão por modo e restrições do modo de código.
 slug: pt-BR/manual/referencia/ferramentas-mcp
-sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
+sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 ---
 
-O `cc_server` hospeda um único registro de ferramentas MCP (JSON-RPC 2.0), servido na porta principal do servidor (padrão `9030`) em `POST /mcp` e `GET /sse`, com versão de protocolo `2024-11-05`. Todos os clientes alcançam o mesmo registro: clientes MCP externos e o runtime de agentes integrado. Servidores MCP externos são conectados a esse registro em camadas próprias: uma por espaço de trabalho, para os servidores configurados pelos administradores dele, e uma para os servidores próprios de cada membro nele. Este endpoint os lista, chama e pesquisa somente em uma execução de agente: os servidores do próprio espaço de trabalho, mais os servidores próprios do membro que iniciou a execução. O token MCP e os dispositivos pareados nunca os veem (veja [Servidores MCP usados pelos seus agentes](/pt-BR/manual/guias/servidor-mcp/#servidores-mcp-usados-pelos-seus-agentes)).
+O `cc_server` serve um único registro MCP (JSON-RPC 2.0, `2024-11-05`) em `POST /mcp` e `GET /sse` na porta `9030` (**184 ferramentas** em um servidor completo com grafo de código e executor do modo de código). Servidores MCP externos aparecem em suas próprias camadas (`mcp__<name>__<tool>`) apenas para execuções de agentes (nunca para tokens MCP externos ou dispositivos pareados).
 
-Um servidor completo registra 184 ferramentas. As cinco [ferramentas do grafo de código](#ferramentas-de-grafo-de-código) precisam de um índice de grafo de código, e o `repl` precisa do executor do modo de código; o `cc_server` inicia com ambos.
+Todas as ferramentas com escopo de espaço de trabalho exigem **`workspace_id`** (exceções globais: `list_workspaces` e as ferramentas de feed de notícias; opcional em `search_tool_bm25` / `list_my_tools`).
 
-:::note[Clientes externos sempre veem o catálogo inteiro]
-`tools/list` nunca é reduzido, com duas exceções. Os servidores MCP próprios dos membros aparecem só para uma execução iniciada pelo dono deles. Uma execução de agente em um servidor que consegue rodar scripts do [modo de código](/pt-BR/manual/conceitos/modo-de-codigo/) é listada com `repl`, as [ferramentas diretas](#direta-somente-de-script-ou-carregada-no-primeiro-uso) e as ferramentas que um script não pode chamar; ela chama o restante a partir de um script, e uma chamada direta a uma delas é respondida com o modo de chamá-la a partir de `repl`. Clientes MCP recusam qualquer nome ausente da lista em cache, então uma ferramenta escondida ali ficaria inalcançável.
+## Diretas, somente em script e de primeiro uso
 
-O **harness integrado** carrega por requisição apenas um pequeno conjunto direto de definições e alcança o restante a partir de scripts ou o carrega no primeiro uso. Isso não muda este registro. Consulte [Contexto de ferramentas e cache de prompts](/pt-BR/manual/conceitos/contexto-de-ferramentas/).
-:::
+Quando o modo de código (`repl`) está disponível:
+- **Diretas (sempre enviadas):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, além das ferramentas integradas `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task`, e os verbos do modo ativo (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
+- **Não chamáveis por scripts (carregadas no primeiro uso):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, além de `create_ticket` *com* `assignee`, e das ferramentas integradas `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Somente em script:** todas as outras ferramentas (incluindo servidores MCP conectados). Se os scripts não puderem ser executados, elas são carregadas no primeiro uso.
 
-## Parâmetros comuns
+## Catálogo de ferramentas MCP
 
-### `workspace_id`
+### Descoberta, modo de código e espaço de trabalho
 
-**Obrigatório** em toda ferramenta que toca dados no escopo do espaço de trabalho. Um `workspace_id` ausente ou inválido retorna um erro explícito, e um valor que não corresponde ao espaço de trabalho da entidade alvo é rejeitado em vez de silenciosamente ignorado. Omita-o nas ferramentas genuinamente globais: `list_workspaces` e as seis ferramentas de notícias (`list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`), que usam a lista de feeds por usuário do dono do servidor. As ferramentas de descoberta (`search_tool_bm25`, `list_my_tools`) o recebem opcionalmente para poderem classificar a chamabilidade pelo modo da conversa. Quando o servidor despacha um agente, o espaço de trabalho é forçado do lado do servidor, então o agente não consegue alcançar outro espaço de trabalho passando um id estranho.
-
-## Descoberta de ferramentas
-
-Ambas consultam o guarda de modo, então relatam o que é chamável no modo _atual_ da conversa.
-
-| Ferramenta     | Descrição                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `search_tool_bm25` | Pesquisa o catálogo de ferramentas por palavra-chave; retorna as ferramentas correspondentes, seus esquemas de argumentos e se cada uma é chamável agora |
-| `list_my_tools`    | Lista as ferramentas chamáveis agora nesta conversa, filtradas pelo modo dela                                                        |
-
-Uma terceira ferramenta de descoberta, **`search_tools`**, existe apenas dentro do harness integrado e não faz parte deste registro MCP. Diferentemente de `search_tool_bm25`, ela **carrega** os esquemas do que encontra para que o agente possa chamar uma correspondência no turno seguinte.
-
-## Modo de código
-
-| Ferramenta     | Descrição                                                                                       |
-| ------ | ----------- |
-| `repl` | Executa um script em JavaScript que chama as outras ferramentas da execução como `tools.<id>(args)` e devolve apenas o que é necessário. Listada somente para uma execução de agente em um servidor que consegue rodar scripts do [modo de código](/pt-BR/manual/conceitos/modo-de-codigo/). Cada chamada aninhada passa pelo mesmo gate de um `tools/call`. Recebe `code`, `description`, `timeout_ms?`, `max_output_tokens?`   |
-
-### Direta, somente de script ou carregada no primeiro uso
-
-Para uma execução com `repl` (harness integrado ou endpoint MCP), uma ferramenta direta é chamada pelo nome, uma ferramenta que um script não pode chamar é carregada no primeiro uso, a menos que seja direta, e todas as demais são chamadas a partir de um script:
-
-| Grupo | Ferramentas |
-| ----- | ----- |
-| Direta: definição completa em cada requisição | `send_message`, `todo_write`, `search_memory` e `ask_user` deste registro, além de `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` e `task` do próprio harness. Cada modo acrescenta seus próprios verbos: `add_review_node`, `confirm_review_node`, `dismiss_review_node` e `resolve_review_node` no modo de revisão, `submit_plan` e `exit_plan_mode` no modo de plano, `propose_orchestration` no modo de orquestração |
-| Não chamável a partir de um script | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
-| A partir de um script somente | Todas as demais ferramentas, incluindo as dos servidores MCP conectados |
-
-`create_ticket` só é chamável a partir de um script quando não há `assignee`. Quando o servidor não consegue rodar os scripts de uma execução, as ferramentas somente de script dela são carregadas no primeiro uso ([Quando os scripts não podem rodar](/pt-BR/manual/conceitos/modo-de-codigo/#quando-os-scripts-não-podem-rodar)).
-
-## Ferramentas de agente
-
-| Ferramenta     | Descrição                                                                                       |
-| ------------- | ----------------------------------------- |
+| Ferramenta | Finalidade |
+| --- | --- |
+| `search_tool_bm25` / `list_my_tools` | Pesquisa por palavra-chave ou lista as ferramentas chamáveis no modo atual |
+| `repl` | Executa JavaScript chamando `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
+| `list_workspaces` | Lista os espaços de trabalho (global; sem `workspace_id`) |
 | `list_agents` | Lista os agentes registrados em um espaço de trabalho |
-
-## Mensagens entre pares e delegação de agentes
-
-Com `ask_agent`, o agente espera a resposta (`mode: wait`, 600 segundos por padrão, 1.800 no máximo) ou retorna na hora (`mode: background`); em ambos os casos, quem perguntou é acordado uma vez com a resposta quando ela não volta em linha. Os agentes conversam entre si por meio de espaços (duráveis, visíveis na lista de participantes). `send_to_agent`, `ask_agent`, `consult_agent`, `request_peer_review` e `delegate_task` passam pela mesma barreira do servidor: profundidade (3), detecção de ciclo, envelope de orçamento, teto de autonomia e um limite de taxa por par de agentes. A identidade do remetente sempre vem da execução que chama. Veja [Agentes trabalhando juntos](/pt-BR/manual/guias/agentes-juntos/).
-
-| Ferramenta     | Descrição                                                                                       |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `send_to_agent` | Envia uma mensagem de mão única a outro agente, endereçado por `to_agent_id` ou por `to_agent_name` exato; responde com `delivery_status` `woken`, `queued_behind_run` ou `refused` |
-| `ask_agent`     | Pergunta algo a outro agente; espera a resposta ou continua e é acordado quando ela chega    |
-| `delegate_task` | Delega uma tarefa a outro agente como um ticket filho acompanhado                              |
-| `consult_agent` | Adiciona ao espaço o especialista que melhor corresponde por skills e o despacha com um briefing focado |
-| `todo_read`     | Lê a lista de tarefas persistida desta conversa                                                |
-| `agent_activity` | Lê o que outro agente está fazendo agora e o que fez por último (status, ferramenta atual, últimas mensagens), sem acordá-lo |
-
-## Ferramentas de despertar e objetivo
-
-Um agente usa estas em vez de dormir ou ficar consultando. Cada uma age apenas para o agente que chama, na sua própria conversa; o agente nunca é um argumento. Veja [Programações e despertares](/pt-BR/manual/guias/programacoes-e-despertares/) e [Perseguir um objetivo](/pt-BR/manual/guias/perseguir-objetivo/).
-
-| Ferramenta     | Descrição                                                                                       |
-| ------------- | ----------- |
-| `wake_me` | Agenda para ser acordado depois: em um horário (`in:20m`, `at:<ISO time>`), em um intervalo (`every:30m`), em um cron (`cron:0 9 * * 1-5`, com `tz`), no ritmo próprio dentro de um loop com cadência própria (`next`, com `delay` de 1 a 60 minutos), ou quando algo acontece (`on:pr_checks`, `on:pr_review`, `on:pr_merged`, `on:environment`, `on:ticket:<id>`, `on:pipeline_run:<id>`). Opcionais: `note`, `max_runs`, `expires_in`, `when_busy` (`skip` ou `queue`) e `deliver` (`run` ou `notify`) |
-| `list_wakes` | Lista o que o agente tem pendente nesta conversa: programações, monitores, despertares pendentes e perguntas sem resposta |
-| `cancel_wake` | Cancela uma programação ou um monitor que o próprio agente definiu, pelo seu id |
-| `goal_status` | Lê o objetivo ativo do agente: contrato, segmento, gasto e orçamento restante, marcas de falta de progresso, retenção, última verificação e despertares de objetivo pendentes |
-
-`complete_goal` (em [Ferramentas de plano, playbook e artefato](#ferramentas-de-plano-playbook-e-artefato)) é a única forma de um agente dizer que um objetivo está concluído, e é uma afirmação, não uma conclusão.
-
-## Ferramentas de skill
-
-Toda instalação e atualização passa por um portão de varredura fail-closed antes que qualquer conteúdo de skill chegue ao disco ou a um prompt de agente.
-
-| Ferramenta     | Descrição                                                                                       |
-| -------------------- | ------------------------------------------------------------------------- |
-| `list_skills`        | Lista os slugs de skill disponíveis em um espaço de trabalho               |
-| `create_skill`       | Cria uma nova skill a partir de conteúdo markdown                          |
-| `install_skill`      | Instala o diretório inteiro de uma skill a partir de um repositório do GitHub em um ref fixado |
-| `update_skill`       | Atualiza uma skill do GitHub instalada para um novo ref, revarrendo e refixando |
-| `list_skill_updates` | Lista as skills com uma versão mais nova disponível                        |
-| `verify_skills`      | Verifica as skills travadas contra os hashes de conteúdo no disco          |
-| `pin_skill`          | Gera o hash de uma skill existente no disco para `skills-lock.json`        |
-
-## Ferramentas de plano, playbook e artefato
-
-| Ferramenta     | Descrição                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `submit_plan`      | O contrato de saída do modo plano: emite um `PlanDocument` tipado que abre no Plan Studio                             |
-| `create_playbook`  | Salva um plano como um modelo nomeado e versionado, com placeholders `{{param}}` tipados                              |
-| `run_playbook`     | Instancia um playbook com valores de parâmetros, produzindo um plano que o operador aprova                             |
-| `publish_artifact` | Publica uma lista ordenada de blocos tipados (markdown, tabela, gráfico, mermaid, código, JSON) renderizados nativamente no cliente |
-| `revise_artifact`  | Substitui o conteúdo de um artefato publicado                                                                          |
-| `list_artifacts`   | Lista os artefatos do espaço de trabalho                                                                               |
-| `get_artifact`     | Lê um artefato                                                                                                         |
-| `complete_goal` | Afirma que o objetivo ativo do agente foi alcançado, com evidências para cada critério; o servidor então executa as verificações e uma revisão |
-
-## Ferramentas de documentos
-
-[Documentos do espaço de trabalho](/pt-BR/manual/guias/documentos/) são textos em Markdown ou canvas. Cada chamada é verificada contra o próprio compartilhamento do documento, tendo o agente como sujeito: ele vê e altera apenas os documentos compartilhados com ele.
-
-| Ferramenta     | Descrição                                                                                       |
-| ----------------- | ----------- |
-| `list_documents`  | Lista os documentos que quem chama pode ver, opcionalmente por consulta de busca, tipo ou pai |
-| `read_document`   | Lê os metadados, as permissões e o conteúdo de um documento (Markdown, ou o código-fonte de um canvas e um PNG quando disponível) |
-| `create_document` | Cria um documento de texto ou canvas, opcionalmente aninhado sob um pai ou compartilhado somente leitura com o espaço de trabalho. O agente e a pessoa que solicitou a execução tornam-se proprietários |
-| `edit_document`   | Edita um documento com uma substituição exata de `old_text`/`new_text` ou com o conteúdo completo, e/ou seu título. Exige o `base_revision_id` de `read_document` |
-| `delete_document` | Mover para Excluídos recentemente um documento de que o chamador é dono |
-
-## Ferramentas de espaço de trabalho
-
-| Ferramenta     | Descrição                                                                                       |
-| ----------------- | ------------------------------------------------------------------------ |
-| `list_workspaces` | Lista todos os espaços de trabalho com seus ids e nomes (global; sem `workspace_id`) |
-
-## Ferramentas de repos
-
-| Ferramenta     | Descrição                                                                                       |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_repos` | Lista os repos registrados em um espaço de trabalho. Agentes que chamam recebem os caminhos de worktree copy-on-write isolados da conversa deles, nunca os checkouts originais |
-| `render_media` | Renderizar uma imagem, até quatro quadros de vídeo ou animação, ou até quatro páginas de PDF de um arquivo, como imagens que o modelo consegue ler |
-
-## Ferramentas de pull request e de pilha
-
-Elas agem sobre o espaço da própria execução e sobre as branches que ela enviou. Pull requests são abertos e editados como a pessoa que pediu a execução.
-
-| Ferramenta     | Descrição                                                                                       |
-| ------------------------- | ----------- |
-| `open_pull_request`       | Abrir um pull request a partir de uma branch que a execução enviou, ou da branch do seu espaço, para uma branch base (`repo`, `head`, `base`, `title`, `body`, `draft`). Responde com o número e a URL |
-| `update_pull_request`     | Altera o título e/ou a descrição do pull request aberto da própria execução. A descrição substitui a descrição atual inteira |
-| `comment_on_pull_request` | Comentar no pull request da própria execução, como o bot do Control Center |
-| `stack_status`            | Lista as branches empilhadas do espaço, da base ao topo, com a atual marcada |
-| `stack_cut`               | Inicia a próxima parte da pilha: uma nova branch no HEAD, ou em um ancestral (`at`), para que a nova branch mantenha os commits acima dele. Recusa um worktree com alterações não salvas |
-| `stack_checkout`          | Faz checkout de uma branch que já está na pilha do espaço. Recusa um worktree com alterações não salvas |
-| `stack_publish`           | Envia todas as camadas e abre um pull request em rascunho para cada camada que não tem um; cada um tem como alvo a branch abaixo dele (`draft: false` os abre prontos para revisão) |
-
-## Ferramentas de mensagens
-
-| Ferramenta     | Descrição                                                                                       |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `list_spaces`          | Lista os espaços de mensagens de um espaço de trabalho                     |
-| `get_messages`         | Busca mensagens de um espaço                                               |
-| `send_message` | Envia uma mensagem a um espaço como o agente que chama. Recusado para um espaço que a pessoa em nome de quem a execução age não consegue ler, e para um espaço diferente do da própria execução, a menos que essa pessoa possa postar nele |
-| `get_space_notes`      | Lê o documento de passagem compartilhado de um espaço                      |
-| `update_space_notes`   | Substitui o documento de passagem compartilhado de um espaço               |
-| `todo_write`           | Substitui a lista de tarefas desta conversa em uma chamada (passe a lista completa) |
-| `ask_user`             | Faz uma pergunta à pessoa na conversa da execução e aguarda a resposta (`question`, `context`, `options`, `allow_free_text`, `multi_select`). A conversa e o agente vêm da execução |
-
-### Pastas da barra lateral
-
-Pastas agrupam espaços na barra lateral. As duas ferramentas agem em nome da pessoa que iniciou a execução, e recusam uma execução que não age em nome de uma única pessoa. Uma mudança aparece no app dessa pessoa conforme é feita.
-
-| Ferramenta     | Descrição                                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_space_folders` | Lista as pastas da pessoa com os espaços dentro, os espaços sem pasta e a ordenação, as fixações e a ordem próprias dela |
-| `organize_space_folders` | Aplica mudanças nas pastas em ordem (criar, renomear e mudar o estilo, excluir, colocar um espaço em uma pasta) e define a ordenação, as pastas fixadas e a ordem próprias da pessoa |
-
-`organize_space_folders` para na primeira operação recusada e informa quais foram aplicadas. Uma pasta que ele cria é privada para a pessoa. Ele nunca compartilha uma pasta e nunca exclui um espaço, e recusa uma movimentação que mudaria quem pode ler um espaço: colocar um espaço privado em uma pasta, ou tirar um de uma pasta compartilhada, é uma decisão da pessoa no app.
-
-## Ferramentas do Control Center
-
-Com estas ferramentas, um agente opera o próprio Control Center: espaços, conversas, as execuções neles, pipelines e agendamentos. Todas seguem as mesmas regras:
-
-- **O agente age como a pessoa para quem trabalha.** Essa pessoa vem da execução, nunca de um argumento, e toda verificação que o clique da própria pessoa passaria se aplica à chamada. O que a pessoa não consegue ver responde como se não existisse.
-- **Uma execução que não age por ninguém não altera nada.** Uma etapa de pipeline que ninguém iniciou manualmente e uma execução que outro agente acordou são recusadas por todas as ferramentas abaixo que alteram algo. Uma execução que o agendamento de uma pessoa iniciou age por essa pessoa, pergunta a ela, e é negada quando ninguém responde a tempo.
-- **Pergunta-se primeiro à pessoa.** Cada mudança mostra um cartão de aprovação cujo texto o servidor escreve a partir do que consultou (o nome do espaço, quantas conversas uma exclusão remove), nunca a partir do texto do agente. Só a pessoa em nome de quem a execução age, ou um administrador do espaço de trabalho, pode responder. Excluir e mudar o que roda sem supervisão sempre pedem confirmação; veja as [quatro classes sobre o próprio Control Center](/pt-BR/manual/conceitos/barreiras/#classes-sobre-o-próprio-control-center).
-
-### Espaços e conversas
-
-| Ferramenta               | Pede como            | Descrição |
-| ------------------------ | -------------------- | ----------- |
-| `get_space`              | (leitura)            | Um espaço: seu nome, os agentes e pessoas nele, seus repositórios e suas conversas com o modo de cada uma |
-| `create_space`           | `controlPlaneWrite`  | Cria um espaço para a pessoa, atribui os agentes indicados e faz checkout dos repositórios indicados; `private` o mantém somente dela |
-| `update_space`           | `controlPlaneWrite`  | Renomeia, arquiva ou restaura um espaço, define seus repositórios, atribui ou remove agentes. Para na primeira mudança recusada e informa o que foi aplicado |
-| `share_space`            | `controlPlaneWrite`  | Concede a uma pessoa, a um agente ou a uma equipe o papel de leitor, editor ou dono de um espaço, ou o retira. A pessoa precisa ter permissão para compartilhar o espaço |
-| `delete_space`           | `controlPlaneDelete` | Exclui um espaço com suas conversas, mensagens e worktrees. Recusado para o espaço da própria execução e para um espaço com uma execução em andamento |
-| `create_conversation`    | `controlPlaneWrite`  | Cria uma conversa vazia com um título e um modo. Não inicia nenhuma execução |
-| `update_conversation`    | `controlPlaneWrite`  | Renomeia uma conversa, define seu modo, arquiva ou reabre. Uma conversa nunca é excluída |
-
-### Execuções
-
-| Ferramenta               | Pede como            | Descrição |
-| ------------------------ | -------------------- | ----------- |
-| `list_runs`              | (leitura)            | As execuções em andamento em um espaço: agente, conversa, hora de início |
-| `stop_run`               | `controlPlaneWrite`  | Para a execução de outro agente; ela é registrada como interrompida |
-| `pause_run`              | `controlPlaneWrite`  | Pausa a execução de outro agente no próximo limite de turno (somente agente embutido; o resultado informa quando uma execução não pode pausar) |
-| `resume_run`             | `runStart`           | Retoma uma execução pausada, que volta a gastar |
-| `message_agent_in_space` | `runStart`           | Publica uma mensagem como o agente que chama, em uma conversa de outro espaço, e aciona um agente atribuído ali. A pessoa precisa poder postar nesse espaço |
-
-Nenhum dos três controles de execução age sobre a execução que os chama. `message_agent_in_space` passa pelo mesmo portão de delegação e pelo mesmo limite de taxa por par que [`send_to_agent`](#mensagens-entre-pares-e-delegação-de-agentes), e a execução que ele inicia não age por ninguém, então não pode usar as ferramentas desta seção por conta própria.
-
-### Pipelines
-
-| Ferramenta               | Pede como            | Descrição |
-| ------------------------- | -------------------- | ----------- |
-| `list_pipelines`          | (leitura)            | Pipelines com um resumo de suas etapas, se cada um está habilitado e seus gatilhos com o estado de armado |
-| `get_pipeline`            | (leitura)            | A definição completa de um pipeline |
-| `validate_pipeline`       | (leitura)            | Verifica uma definição exatamente como um salvamento faria e retorna os erros e as mudanças de etapas em relação ao pipeline salvo, sem gravar nada |
-| `save_pipeline`           | `automationChange`   | Cria ou edita um pipeline. O cartão mostra as mudanças de etapas. Um pipeline novo começa desabilitado, e um salvamento nunca muda se ele está habilitado |
-| `enable_pipeline`         | `automationChange`   | Habilita um pipeline para que seus gatilhos armados disparem |
-| `disable_pipeline`        | `controlPlaneWrite`  | Desabilita um pipeline |
-| `delete_pipeline`         | `controlPlaneDelete` | Exclui um pipeline com seus gatilhos. Recusado enquanto uma de suas execuções está na fila ou em andamento; execuções finalizadas permanecem no histórico |
-| `save_pipeline_trigger`   | `automationChange`   | Cria ou edita um gatilho. Ele é sempre gravado desarmado, e uma URL de webhook nunca é devolvida ao agente: a pessoa a copia da página do gatilho |
-| `arm_pipeline_trigger`    | `automationChange`   | Arma um gatilho, com as mesmas regras de uma pessoa que o arma |
-| `disarm_pipeline_trigger` | `controlPlaneWrite`  | Desarma um gatilho |
-| `delete_pipeline_trigger` | `controlPlaneDelete` | Exclui um gatilho |
-| `list_pipeline_runs`      | (leitura)            | Execuções recentes com o status de cada uma |
-| `get_pipeline_run`        | (leitura)            | Uma execução com suas etapas e o fim da saída de cada etapa |
-| `start_pipeline`          | `runStart`           | Inicia uma execução manualmente, com entradas |
-| `retry_pipeline_run`      | `runStart`           | Tenta novamente uma execução |
-| `cancel_pipeline_run`     | `controlPlaneWrite`  | Cancela uma execução |
-| `delete_pipeline_run`     | `controlPlaneDelete` | Exclui uma execução finalizada |
-
-Toda regra que o salvamento ou o armamento de uma pessoa aplica vale sem mudanças: quem pode armar um gatilho sobre quais etapas, etapas de shell apenas para administradores, pipelines embutidos. Uma execução que um pipeline iniciou nunca salva, habilita, arma, inicia ou tenta novamente esse mesmo pipeline, nem aquele que a iniciou (`self_modifying_automation`). Excluir um pipeline enquanto uma de suas execuções está na fila ou em andamento é recusado também para pessoas.
-
-### Agendamentos
-
-| Ferramenta               | Pede como            | Descrição |
-| ----------------- | -------------------- | ----------- |
-| `list_schedules`  | (leitura)            | Os agendamentos do espaço de trabalho que a pessoa pode ver |
-| `save_schedule`   | `automationChange`   | Cria um agendamento que acorda um agente em uma conversa, como a pessoa. Ele carrega todos os limites de um agendamento feito por agente: um limite de execuções ou uma expiração, no máximo 30 dias, e o limite de custo padrão |
-| `pause_schedule`  | `controlPlaneWrite`  | Pausa um agendamento |
-| `delete_schedule` | `controlPlaneDelete` | Exclui um agendamento |
-
-Um agente não pode retomar um agendamento, editá-lo nem elevar seus limites; isso fica com a pessoa, na [página de agendamentos](/pt-BR/manual/guias/programacoes-e-despertares/). `wake_me` continua sendo a ferramenta para a conversa do próprio agente.
-
-### Levando a pessoa a uma página
-
-| Ferramenta     | Descrição                                                                                       |
-| ------------- | ----------- |
-| `show_in_app` | Resolve uma página do app (um espaço, uma conversa, um ticket, uma execução de pipeline, uma página de configurações) para um link que o agente coloca em sua resposta. Chamada sem página, lista as páginas e marca as que contêm o que só uma pessoa faz |
-
-Um link de `show_in_app` abre dentro do app ao ser clicado. O app abre apenas links que correspondem a esta lista de páginas; qualquer outro caminho do app em uma mensagem é ignorado. Conectar uma conta, membros e papéis, regras de permissão, chaves de provedores, servidores MCP e o sandbox não têm ferramenta de agente: o agente envia um link para a página.
-
-## Ferramentas de revisão
-
-| Ferramenta     | Descrição                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `start_ai_review`          | Inicia a revisão com IA de uma PR: calcula as áreas de revisão, distribui revisores especialistas no espaço da PR, escreve o passo a passo e finaliza |
-| `add_review_node`          | Adiciona um achado de revisão estruturado (arquivo, linha, prioridade P0–P3) a um espaço de revisão   |
-| `confirm_review_node`      | Confirma o achado de um par; o autor não pode confirmar o próprio achado                               |
-| `resolve_review_node`      | Marca um achado como corrigido depois de realmente fazer a mudança; publica um rastro no espaço de revisão |
-| `dismiss_review_node`      | Descarta um achado que não se aplica; registra um fato de supressão para que os revisores parem de sinalizá-lo de novo |
-| `request_peer_review`      | Pede a outro agente revisor uma segunda olhada em um achado                                            |
-| `dispatch_reviewers`       | Despacha agentes revisores correspondentes para um espaço de revisão, de forma concorrente           |
-| `submit_reviewer_verdict`  | Publica um veredito ship/hold/block por revisor, com confiança e uma explicação                        |
-| `finalize_review`          | Calcula o consenso por nó e o veredito por PR e encerra a revisão                                     |
-| `set_cohort_summary`       | Define o resumo em linguagem simples de uma coorte de revisão                                         |
-| `add_review_diagram`       | Anexa a uma coorte um diagrama estruturado e verificado pelo grafo (`sequence`, `entityRelation`, `stateMachine`) |
-| `publish_review_to_github` | Publica a revisão finalizada no GitHub como comentários inline mais um corpo de resumo                |
-
-## Ferramentas de memória
-
-| Ferramenta     | Descrição                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `search_memory`         | Pesquisa fatos e políticas (por palavra-chave, semântica ou híbrida — híbrida é o padrão)            |
-| `propose_fact`          | Armazena um fato curto em markdown em um domínio                                                     |
-| `supersede_fact`        | Marca um fato como superado por outro                                                                |
-| `propose_policy`        | Armazena uma regra normativa em um domínio (exige permissão de escrita nele)                         |
-| `supersede_policy`      | Aposenta uma política — marca-a como inativa, mantendo-a para auditoria                              |
-| `list_policies`         | Lista as políticas ativas, opcionalmente filtradas por domínio                                       |
-| `list_memory_domains`   | Lista os domínios de memória do espaço de trabalho com contagens de fatos e políticas                 |
-| `record_observation`    | Registra uma observação bruta na memória de trabalho do agente                                       |
-| `get_my_notes`          | Lê o bloco de anotações da memória de trabalho do agente que chama                                   |
-| `update_my_notes`       | Atualiza o bloco de anotações da memória de trabalho do agente que chama                             |
-| `remember`              | Adiciona uma nota à memória de trabalho quente do agente nesta sessão (limitada por TTL e por contagem) |
-| `consolidate_memory`    | Executa uma passagem de consolidação ("sono"): descarta itens quentes expirados e transforma os duráveis em fatos de longo prazo |
-| `harmonize_memory`      | Executa a harmonização de crenças entre agentes (SHMR) e sinaliza contradições                        |
-| `list_memory_conflicts` | Lista as contradições detectadas e como cada uma foi resolvida                                      |
-
-## Ferramentas de governança
-
-| Ferramenta     | Descrição                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `create_goal`                | Cria uma meta organizacional (nível de empresa, equipe, agente ou tarefa)                             |
-| `list_goals`                 | Lista metas com nível, status e progresso agregado                                                    |
-| `update_goal_progress`       | Define o progresso de uma meta                                                                        |
-| `create_approval`            | Abre uma aprovação do conselho para uma ação governada (saída de plano, merge, lançamento, contratação, personalizada) em nome do agente que faz a chamada. Somente execuções de agente |
-| `list_approvals`             | Lista aprovações, opcionalmente filtradas por status                                                  |
-| `decide_approval`            | Registra a decisão do agente que faz a chamada: aprovar, rejeitar, pedir revisão ou reenviar. Somente execuções de agente |
-| `comment_approval`           | Comenta em uma aprovação do conselho como o agente que faz a chamada. Somente execuções de agente     |
-| `exit_plan_mode`             | Abre (e, depois de aprovada, consome) uma aprovação `plan_exit`, tirando a conversa do modo plano      |
-| `agent_heartbeat`            | Informa a vivacidade (alive, idle, stuck); ficar em silêncio muda a saúde de runtime para recently-lost e depois offline |
-| `list_runtime_health`        | Lista a saúde de runtime de cada agente                                                               |
-| `list_agent_presence`        | Lista a presença de cada agente (saúde, ciclo de vida, contagens em execução e na fila, capacidade)    |
-| `get_org_chart`              | Lê a árvore de subordinação, com o CEO na raiz, aninhada por `reports_to`                              |
-| `create_work_product`        | Cria um entregável durável vinculado a um ticket                                                      |
-| `save_work_product_revision` | Salva uma nova revisão; passe `base_revision_id` para ser rejeitado em caso de edição concorrente      |
-| `list_work_products`         | Lista entregáveis, opcionalmente filtrados para um único ticket                                       |
-| `get_work_product`           | Lê um entregável com seu histórico de revisões                                                        |
-
-## Ferramentas de grafo de código
-
-Registrada apenas quando o servidor tem um índice de grafo de código. O índice cobre o conjunto de gramáticas incluído no produto (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); símbolos em qualquer outra linguagem não estão presentes.
-
-| Ferramenta     | Descrição                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `search_code`  | Pesquisa símbolos indexados por nome, assinatura e comentário de documentação (BM25 híbrido + semântico) |
-| `code_symbol`  | Procura símbolos pelo nome exato; retorna `file:line` e a assinatura                  |
-| `code_callers` | Lista os símbolos que chamam ou dependem de um símbolo (arestas de entrada)           |
-| `code_callees` | Lista os símbolos que um símbolo chama ou dos quais depende (arestas de saída)        |
-| `code_impact`  | Calcula o raio de impacto transitivo de um símbolo, até uma profundidade              |
-
-## Ferramentas de tickets
-
-| Ferramenta     | Descrição                                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `create_ticket`           | Cria um ticket no provedor configurado                                                                                        |
-| `get_ticket`              | Busca um ticket por id                                                                                                        |
-| `list_tickets`            | Lista tickets, opcionalmente filtrados por status ou responsável                                                              |
-| `update_ticket`           | Atualiza status, título, descrição, prioridade ou etiquetas (o status aceita aliases como `in_progress` / `completed`)        |
-| `assign_ticket`           | Atribui um ticket a um agente e/ou equipe                                                                                     |
-| `reassign_ticket`         | Reatribui um ticket a um agente diferente                                                                                     |
-| `add_ticket_collaborator` | Convida um agente a colaborar em um ticket (adicionado ao espaço dele)                                                        |
-| `comment_on_ticket`       | Comenta em um ticket                                                                                                          |
-| `close_ticket`            | Fecha um ticket (marca-o como concluído) com saída opcional                                                                   |
-| `fail_ticket`             | Marca um ticket como falho com uma mensagem de erro                                                                           |
-| `delegate_ticket`         | Delega um ticket a um agente, criando um ticket acompanhado                                                                   |
-| `ticket_pr_link`          | Vincula ou desvincula um ticket e uma pull request pelo id de nó da PR (`action`: `link` \| `unlink`)                         |
-| `ticket_relation`         | Adiciona ou remove uma relação entre dois tickets — `blocked_by`, `blocking`, `related_to`, `duplicate_of`, `duplicated_by`, `sub_issue_of`, `parent_of` (`action`: `add` \| `remove`) |
-| `list_ticket_relations`   | Lista o pai, os sub-issues e os vínculos de dependência de um ticket                                                          |
-
-## Ferramentas de equipe e pipeline
-
-| Ferramenta     | Descrição                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `record_team_activity` | Registra uma entrada de atividade de um líder de equipe referente a um ticket                                                   |
-| `preview_trigger`      | Simula quais execuções de pipeline um evento hipotético iniciaria, sem efetivar nada                                            |
-| `submit_output`        | Envia a carga de saída estruturada da execução de pipeline atual de quem chama; validada contra o esquema de saída declarado pela execução |
-
-## Ferramentas de orquestração
-
-| Ferramenta     | Descrição                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `propose_orchestration` | Emite um plano estruturado de orquestração multiagente para uma aprovação antecipada; valida e retorna quaisquer violações |
-
-## Ferramentas de notícias
-
-| Ferramenta     | Descrição                                                                                       |
-| ------------------- | ------------------------------------------------------------ |
-| `list_feeds`        | Lista os feeds RSS/Atom registrados                             |
-| `list_articles`     | Lista artigos, opcionalmente filtrados por feed, não lidos ou salvos |
-| `get_article`       | Busca um artigo                                                 |
-| `set_article_read`  | Marca um artigo como lido ou não lido                           |
-| `set_article_saved` | Salva ou remove um artigo dos salvos                            |
-| `refresh_feeds`     | Busca novamente todos os feeds habilitados agora                |
-
-## Ferramentas de ambiente
-
-Elas agem sobre o ambiente do espaço da própria execução; o espaço e o agente vêm da execução, e o token MCP sozinho não pode chamá-las. Ferramentas que executam algo no host declaram `hostExecution`, que pergunta por padrão e é negada nos modos somente leitura. Veja [Agentes](/pt-BR/manual/referencia/ambientes/#agentes) na referência de definição de ambiente.
-
-| Ferramenta     | Descrição                                                                                       |
-| ------------------------ | ----------- |
-| `environment_status`     | O estado do ambiente, seus componentes, endpoints e portas |
-| `environment_logs`       | As últimas linhas de um processo ou serviço, cercadas como dado não confiável |
-| `environment_up`         | Inicia o ambiente, ou o reutiliza se já estiver no ar; retorna quando todos os componentes estiverem prontos ou um tiver falhado |
-| `environment_down`       | Para o ambiente |
-| `environment_restart`    | Reinicia um processo ou serviço |
-| `environment_reset`      | Devolve os dados do ambiente à linha de base |
-| `environment_destroy`    | Destrói o ambiente e tudo o que há nele |
-| `environment_exec`       | Executa um comando dentro de um serviço |
-| `environment_run_task`   | Executa uma tarefa nomeada da definição, como `test` ou `lint`, e aguarda o resultado |
-| `environment_launch_app` | Compila e abre o app desktop do espaço na tela do servidor |
-| `environment_stop_app`   | Fecha o app desktop do espaço |
-| `app_use`                | Controla as janelas do app desktop iniciado no espaço, diretamente no host. Também declara `fileWriteOutsideWorktree` e `fileDelete` |
-
-## Ferramentas de recinto (rig)
-
-Controlam máquinas descartáveis (um navegador ou desktop Linux em recinto, um emulador Android ou um iOS Simulator) de dentro de uma execução. Se uma máquina consegue iniciar é respondido a cada chamada. Chamadas repetidas em uma mesma conversa reutilizam uma máquina; as capturas de tela voltam como conteúdo de imagem, com um orçamento de uma imagem por resultado, e o conteúdo de página/UI extraído é cercado como dado não confiável. As quatro ferramentas de uso, mais a `rig_close`, declaram a `enclosureControl` [classe de ação](/pt-BR/manual/conceitos/barreiras/) (as ferramentas de uso também declaram `networkEgress` e `processSpawn`; `mobile_use` e `ios_use` também declaram `packageInstall`), então modos somente leitura as negam. A `rig_list` não declara nenhuma: ela apenas lê o estado do espaço de trabalho. O vocabulário completo de verbos por superfície está na [referência de rigs](/pt-BR/manual/referencia/rigs/#verbos-de-ação).
-
-| Ferramenta     | Descrição                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `computer_use` | Controla um desktop Linux em uma VM de recinto: mover, clicar, arrastar, rolar, digitar, redimensionar, área de transferência, captura de tela |
-| `browser_use`  | Controla um Chromium, Firefox ou WebKit headless (`engine`): navegar, clicar, preencher, extrair (a11y/DOM/console), área de transferência, captura de tela |
-| `mobile_use`   | Controla o Android via ADB: inspecionar/entrada, capturas de tela, instalar/iniciar/parar/redefinir/desinstalar apps, deep links e comandos de dispositivo em formato argv |
-| `ios_use`      | Controla o iOS Simulator por WebDriverAgent/CoreSimulator: inspecionar/entrada, capturas de tela, instalar/iniciar/parar/desinstalar apps, deep links e processos de simulador em formato argv |
-| `rig_list`     | Lista os rigs do espaço da execução com superfície, fase, tempo restante, memória, tamanho da tela, controlador e portas |
-| `rig_open`     | Abre um navegador, um desktop Linux ou um terminal Linux no espaço da execução, ou reutiliza o que estiver ali |
-| `rig_open_device` | Abre um emulador Android ou um iOS Simulator (também declara `hostExecution`) |
-| `rig_park`     | Suspende uma máquina em execução |
-| `rig_resume`   | Acorda uma máquina suspensa |
-| `rig_exec`     | Executa um comando com lista de argumentos em uma máquina Linux que um agente abriu |
-| `rig_files`    | Envia arquivos do diretório de trabalho da execução para uma máquina, ou puxa um arquivo dela |
-| `rig_ports`    | Lista, adiciona e remove as portas encaminhadas de uma máquina e define um domínio de desenvolvimento |
-| `rig_record`   | Captura uma curta sequência de quadros da tela |
-| `rig_close`    | Destrói um rig e descarta o estado da máquina que ele possui                                   |
-
-As ferramentas de gerenciamento são descritas na [referência de rigs](/pt-BR/manual/referencia/rigs/#ferramentas-de-gerenciamento). A abertura feita por um agente nunca despeja outra máquina: com o orçamento de memória cheio, ela é recusada e informada de quais máquinas ociosas do seu espaço ele poderia fechar.
-
-Somente execuções de agentes podem chamar estas ferramentas; qualquer outro chamador é recusado. Uma execução alcança apenas os rigs do espaço para o qual recebeu a concessão: `space_id` vem da concessão da execução, nunca da chamada, e um rig de outro espaço, ou de nenhum espaço, responde exatamente como um rig inexistente.
-
-## Restrição de ferramentas por modo
-
-Cada modo de conversa tem uma lista de permissões. Uma única tabela atende tanto o endpoint MCP quanto o harness embutido, e uma chamada bloqueada retorna o motivo.
-
-| Modo          | Superfície de ferramentas                                                                                                                                                                                                          |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chat`        | Todas as ferramentas registradas; nenhuma lista de permissões                                                                                                                                                                      |
-| `plan`        | Uma lista de permissões curada. Sem gravações na worktree e sem os verbos de ticket `create` / `assign` / `delegate`, mas memória, artefatos, todos, `submit_plan`, `exit_plan_mode` e os verbos de conclusão de ticket do ticket despachado são permitidos |
-| `review`      | Uma lista de permissões curada: participação em revisão, comunicação, buscadores de contexto somente leitura e o conjunto completo de verbos de ticket, incluindo `create_ticket` e `assign_ticket`                              |
-| `orchestrate` | Uma lista de permissões curada: ferramentas de pesquisa e leitura, mais `propose_orchestration`, `create_playbook` e `run_playbook`. Contratação, decomposição e conclusão de tickets acontecem de forma determinística após a aprovação, nunca no meio da execução |
-
-Permitidas em todos os modos, independentemente da lista de permissões:
-
-| Conjunto             | Ferramentas                                                                                                                                                                                                                                                       |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Memória, artefatos e documentos | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
-| Grafo de código      | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`                                                                                                                                                                                        |
-| Mecânica de execução | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake` |
-
-Os modos de planejamento e de revisão também permitem `environment_status` e `environment_logs`. `repl` não amplia nada: cada chamada que um script faz é verificada contra a mesma lista de permissões, sob o próprio nome.
-
-## Ferramentas sujeitas a aprovação
-
-Uma ferramenta pode declarar `requiresApproval`: a pessoa é consultada antes que ela execute.
-
-Ferramentas registradas que o declaram: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-
-De forma independente, as barreiras unificadas de ação colocam um portão em qualquer ferramenta que declare um conjunto `ActionClass` não vazio. Uma decisão `prompt` sem nenhum aprovador conectado é negada. Consulte [Barreiras](/pt-BR/manual/conceitos/barreiras/).
-
-## Capacidades sem ferramenta por trás
-
-Estas não têm ferramenta alguma, então um nome que você talvez tenha visto referenciado em outro lugar retorna "unknown tool":
-
-| Capacidade                                | Onde ela vive em vez disso                                                                                     |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Contratar, demitir ou editar um agente    | A UI de agentes. Não existe ferramenta `hire_agent` / `fire_agent` / `update_agent`                             |
-| Criar um espaço de trabalho                    | O app, somente o dono do servidor                                                            |
-| Projetos (criar / listar / atualizar / registrar) | A UI de tickets. Projetos são uma superfície do operador — consulte [Projetos](/pt-BR/manual/guias/projetos/)   |
-| Diagnóstico por agente                    | Nada. Não existe um `doctor` — consulte [Diagnóstico de agente](/pt-BR/manual/guias/diagnosticar-agente/)       |
-| Agenda e reuniões                              | Somente o app. Agentes não conseguem ler sua agenda, reuniões, transcrições, itens de ação nem decisões; os resumos vêm do [pipeline `meeting_summary` embutido](/pt-BR/manual/conceitos/reunioes/) |
+| `list_repos` | Lista os repositórios registrados (caminhos de worktree para chamadores agentes) |
+| `render_media` | Renderiza uma imagem, até 4 quadros de vídeo ou animação, ou até 4 páginas de PDF |
+
+### Mensagens entre pares, delegação, despertares e objetivos
+
+*(Limite de profundidade 3, verificação de ciclos, limite de 10/min por par, limites de autonomia e orçamento.)*
+
+| Ferramenta | Finalidade |
+| --- | --- |
+| `send_to_agent` | Mensagem unidirecional (`woken` / `queued_behind_run` / `refused`) |
+| `ask_agent` | Pergunta a um par (`mode: wait`, padrão 600 s, máximo 1.800 s, ou `background`) |
+| `delegate_task` | Cria um ticket filho acompanhado atribuído a outro agente |
+| `consult_agent` | Adiciona o especialista mais compatível por skills e despacha o briefing |
+| `agent_activity` | Lê o status, a ferramenta e as mensagens de outro agente sem despertá-lo |
+| `wake_me` | Agenda um despertar (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
+| `list_wakes` / `cancel_wake` | Lista ou cancela os agendamentos, monitores e despertares pendentes deste agente |
+| `goal_status` / `complete_goal` | Lê o estado do objetivo ativo, ou envia uma afirmação de conclusão para verificação |
+
+### Skills, planos, artefatos e documentos
+
+| Ferramenta | Finalidade |
+| --- | --- |
+| `list_skills` / `create_skill` | Lista as skills do espaço de trabalho ou cria uma a partir de Markdown |
+| `install_skill` / `update_skill` | Instala ou atualiza uma skill do GitHub em uma ref fixada (com verificação prévia) |
+| `list_skill_updates` / `verify_skills` / `pin_skill` | Verifica atualizações, confere hashes ou fixa uma skill local em `skills-lock.json` |
+| `submit_plan` | Entregável do modo Plano (`PlanDocument` no Plan Studio) |
+| `create_playbook` / `run_playbook` | Salva ou instancia um modelo de plano parametrizado com `{{param}}` |
+| `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Publica, revisa ou lê artefatos de blocos ricos |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Acessa documentos e canvas do espaço de trabalho compartilhados com o agente (`edit_document` exige `base_revision_id`) |
+
+### Pull requests, pilhas e mensagens
+
+| Ferramenta | Finalidade |
+| --- | --- |
+| `open_pull_request` / `update_pull_request` / `comment_on_pull_request` | Abre ou edita o PR como o usuário solicitante; comenta como bot |
+| `stack_status` / `stack_cut` / `stack_checkout` / `stack_publish` | Gerencia e publica branches empilhadas |
+| `list_spaces` / `get_messages` / `send_message` | Lê ou publica em espaços acessíveis |
+| `get_space_notes` / `update_space_notes` | Lê ou substitui o documento de passagem compartilhado de um espaço |
+| `todo_read` / `todo_write` | Lê ou substitui a lista de tarefas da conversa |
+| `ask_user` | Faz ao operador uma pergunta estruturada em cartão e aguarda a resposta |
+| `list_space_folders` / `organize_space_folders` | Organiza as pastas privadas do usuário solicitante: ordenação, fixações e ordem |
+
+### Ferramentas do Control Center (`ControlPlaneTool`)
+
+Atuam como o membro solicitante (recusado para execuções sem dono). Exclusões e alterações de automação sempre pedem confirmação, toda vez (`controlPlaneDelete` / `automationChange`).
+
+- **Espaços e conversas:** `get_space` *(leitura)*, `create_space`, `update_space`, `share_space`, `delete_space` *(sempre pede confirmação)*, `create_conversation`, `update_conversation`.
+- **Execuções:** `list_runs` *(leitura)*, `stop_run`, `pause_run` *(somente integrada)*, `resume_run`, `message_agent_in_space`.
+- **Pipelines:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(leitura)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(sempre pede confirmação)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(sempre pede confirmação)*; `list_pipeline_runs`, `get_pipeline_run` *(leitura)*; `start_pipeline`, `retry_pipeline_run`.
+- **Programações:** `list_schedules` *(leitura)*, `save_schedule` *(sempre pede confirmação)*, `pause_schedule`, `delete_schedule` *(sempre pede confirmação)*.
+- **Navegação:** `show_in_app` (resolve uma entidade ou página de configurações para um link no app).
+
+### Revisão, memória, governança e grafo de código
+
+- **Revisão:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Memória:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
+- **Governança:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Grafo de código (20 linguagens):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
+
+### Tickets, pipelines, orquestração, feed de notícias, ambientes e rigs
+
+- **Tickets:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Equipes e pipelines:** `record_team_activity`, `preview_trigger`, `submit_output`.
+- **Orquestração:** `propose_orchestration`.
+- **Feed de notícias (global):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
+- **Ambientes (somente execuções de agentes):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
+- **Rigs (somente execuções de agentes):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Controle de modo e aprovações
+
+- **`chat`:** todas as ferramentas. **`plan`:** somente leitura + memória/artefatos/documentos/grafo de código/despertares/`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** revisão + comunicação + leituras + todos os verbos de ticket + `environment_status`/`environment_logs`. **`orchestrate`:** leitura e pesquisa + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **Ferramentas com `requiresApproval` explícito:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
+- **Nenhuma ferramenta existe para:** contratar, editar e demitir agentes, criar espaços de trabalho, gerenciar projetos, diagnósticos (`doctor`), ou ler calendário, reuniões e transcrições.
+
+## Ferramentas integradas de agente (somente harness)
+
+Não é exposto por MCP externo.
+
+| Ferramenta | Nível | Argumentos principais | `repl` |
+| --- | --- | --- | --- |
+| `read` / `write` / `edit` | `read` / `write` | `path`, `offset/limit/sel`, `content`, `old_text/new_text/replace_all/edits[]` | Direta |
+| `apply_patch` | `write` | `edits[]` (`path`, `file_hash`, `start_line`, `end_line`, `replacement`) | Somente em script |
+| `search` / `find` / `search_files` | `read` | regex `pattern`/`glob`/`path`, `query` difusa | Direta (`search_files`: somente em script) |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, `run_in_background`, `timeout_seconds` (600/3.600), `notify` | Direta (sem segundo plano em script) |
+| `bash_output` / `bash_kill` | `exec` | `handle` (máximo de 4 comandos em segundo plano simultâneos) | Somente em script |
+| `read_output` | `read` | `handle`, `offset`, `limit` | Direta |
+| `web_fetch` / `web_search` | `exec` | `url` / `query` (segue a política de rede) | Somente em script |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Direta |
+| `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1.000 caracteres) | Primeiro uso |
+| `search_tools` | `read` | `query`, `limit` (carrega os schemas correspondentes) | Direta (se houver ferramentas adiadas) |
+| `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Somente em script |
+| `lsp_rename` | `write` | `file`, `line`, `symbol`, `new_name` | Somente em script |
+| `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Somente em script |
+| `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adaptadores: `dart`, `debugpy`, `lldb`, `delve` | Somente em script |
+| `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (máximo de 4 imagens por célula) | Primeiro uso |
+| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Direta (modo vibe) |
+
+### Limites do modo de código (`repl`)
+
+| Limite | Padrão | Intervalo |
+| --- | --- | --- |
+| Tempo real (exclui esperas humanas) | `5 min` | `1 s – 25 min` |
+| Tempo de CPU | `30 s` | `1 s – 2 min` |
+| Memória | `256 MiB` | `16 MiB – 1 GiB` |
+| Chamadas de ferramenta / script | `500` | `1 – 5,000` |
+| Chamadas somente leitura simultâneas | `8` | `1 – 32` |
+| Orçamento de saída | `10,000 tokens` | `100 – 50,000` |
+
+Limites fixos: `256 KiB` de código-fonte, `1 MiB` / `16,384` valores por argumento de chamada, `16 KiB` de string de comando, `4 MiB` de resultado, `256 KiB` de valor armazenado, `1 MiB` no total de `store`, `4` imagens, `10` aprovações e `10` perguntas por script, `200` consultas (`2s` de CPU) por script.
 
 ## Veja também
 
-- [Usar o Control Center como servidor MCP](/pt-BR/manual/guias/servidor-mcp/)
-- [Ferramentas de agente integradas](/pt-BR/manual/referencia/ferramentas-de-agente/)
-- [Modos](/pt-BR/manual/conceitos/modos/)
-- [Barreiras](/pt-BR/manual/conceitos/barreiras/)
+- [Conectar clientes e servidores MCP](/pt-BR/manual/guias/servidor-mcp/)
+- [Ferramentas de contexto e modo de código](/pt-BR/manual/conceitos/modo-de-codigo/)
+- [Referência de ambientes e rigs](/pt-BR/manual/referencia/ambientes/)

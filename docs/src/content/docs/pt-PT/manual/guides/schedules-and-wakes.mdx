@@ -1,92 +1,72 @@
 ---
-title: Programações e despertares
-description: Desperte um agente mais tarde, numa programação ou quando algo acontece, veja o que está à espera e o que acontece num reinício ou num limite de utilização.
+title: Programações e despertares por eventos
+description: Desperte agentes mais tarde por intervalo, por cron ou por evento de repositório, em vez de fazerem polling, e faça a gestão dos despertares pendentes e dos limites.
 slug: pt-PT/manual/guias/programacoes-despertares
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Um agente não dorme nem consulta repetidamente enquanto espera. Ele, ou você, configura um **despertar**: um pedido durável para iniciar ou continuar a execução do agente numa conversa, a uma hora certa ou quando algo acontece. Os despertares ficam guardados na base de dados do espaço de trabalho, por isso sobrevivem a um reinício.
+Os agentes nunca dormem nem consultam enquanto esperam. Em vez disso, você ou o agente agenda um **despertar** — uma entrada duradoura na base de dados que inicia ou continua uma execução a uma hora definida ou quando ocorre um evento, sobrevivendo a reinícios do servidor.
 
-## Programar um agente você mesmo
+## Criar uma programação
 
-Escreva um destes comandos no compositor de uma conversa:
+Escreva `/loop` (começa de imediato) ou `/schedule` (aguarda pela hora) em qualquer compositor:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` sem `every` tem ritmo próprio: após cada execução, o agente escolhe o atraso seguinte, de 1 a 60 minutos. Todas as formas estão em [Comandos de barra](/pt-PT/manual/referencia/comandos-slash/).
+- `--max <N>` limita as execuções; `--days <N>` define a duração (predefinição 30, máximo 365); `--budget <dollars>` limita o total gasto (predefinição `$50` ou a predefinição do espaço de trabalho).
+- `HH:MM` e cron usam o fuso horário do espaço de trabalho; timestamps ISO sem deslocamento usam UTC. O compositor mostra quando dispara e valida antes de enviar.
 
-- `--max <N>` limita as execuções, `--days <N>` termina a programação ao fim desse número de dias (30 por predefinição, 365 no máximo), e `--budget <dollars>` limita o que a programação pode gastar no total (o predefinido do espaço de trabalho, senão 50 dólares para começar).
-- `/loop` dispara a primeira execução de imediato. `/schedule` aguarda pela sua hora. As horas `HH:MM` e as horas cron são lidas no fuso horário do espaço de trabalho; uma hora ISO sem deslocamento é UTC.
+Ou crie uma visualmente em **Definições → Espaço de trabalho → Programações → Nova programação** (também disponível para pausar, retomar ou eliminar no **telemóvel**, onde **Repetir** inicia um prompt recorrente).
 
-O compositor ajuda-o a escrevê-las. Uma linha acima do texto repete o comando: quando dispara, quando termina e o que ainda falta. Se premir Enter num comando que não se consegue ler, essa linha diz o que está errado e o rascunho mantém-se.
+## Monitores de eventos definidos por agentes
 
-Também pode criar uma programação em **Definições → Espaço de trabalho → Programações** com **Nova programação**: escolha o espaço, a conversa e o agente, quando dispara, de onde parte cada execução, um fim, um limite de execuções e um limite de custo.
-
-## O que os agentes preparam
-
-Os agentes usam a ferramenta `wake_me` para as mesmas coisas, e para os monitores:
+Os agentes usam `wake_me` para programações (máximo 30 dias, predefinição 7) e **monitores**, `list_wakes` para os inspecionar e `cancel_wake` para os remover:
 
 | Monitor | Dispara quando |
 | --- | --- |
-| `on:pr_checks` | As verificações da pull request do espaço terminam |
-| `on:pr_review` | A pull request do espaço recebe uma revisão ou uma resposta |
-| `on:pr_merged` | A pull request do espaço é integrada |
-| `on:environment` | Uma tarefa do ambiente do espaço termina, ou o ambiente fica pronto |
-| `on:ticket:<id>` | Um ticket atinge um estado final |
+| `on:pr_checks` | As verificações da PR terminam (suporta `owner/repo#N`) |
+| `on:pr_review` | A PR recebe uma revisão ou uma resposta |
+| `on:pr_merged` | A PR faz merge |
+| `on:environment` | Uma tarefa do ambiente do espaço termina ou o ambiente fica pronto |
+| `on:ticket:<id>` | O ticket fica resolvido |
 | `on:pipeline_run:<id>` | Uma execução de pipeline termina |
 
-- Um monitor de pull request ouve a pull request do próprio espaço, ou uma pull request que indique (`on:pr_checks:acme/shop-ui#12`).
-- As ações do próprio agente não disparam os seus monitores.
-- A programação de um agente tem de ter um limite de execuções ou um fim. Termina ao fim de 7 dias por predefinição e no máximo 30.
-- Um agente lista o que tem em espera com `list_wakes` e cancela o que configurou para si próprio com `cancel_wake`.
-- No harness integrado, um agente também pode iniciar um comando [em segundo plano](/pt-PT/manual/referencia/ferramentas-de-agente/#bash-em-segundo-plano) e ser despertado quando ele terminar.
+As ações do próprio agente nunca acionam os seus monitores. No harness integrado, os comandos `bash` em segundo plano também acordam o agente quando terminam.
 
-## Ver o que está à espera
+## Inspecionar e controlar os despertares
 
-**Na conversa.** Quando há despertares à espera de um agente, um chip no cabeçalho do espaço mostra quantos (**2 despertares**, ou **1 retido**) e abre a lista; a secção **Desperta** do painel **Geral** mostra a mesma lista. Cada despertar indica de onde vem (**Objetivo**, **Programação**, **Monitor**, **Resposta de** um agente, **Limite redefinido**, **Recuperação**, …), quando está previsto e porque está retido.
+- **Numa conversa:** clique no chip de despertares no cabeçalho do espaço (por exemplo `2 wakes` / `1 held`) ou abra **Geral → Despertares**.
+  - **Entregar agora / Retomar:** apenas a pessoa em nome de quem o despertar atua.
+  - **Cancelar despertar:** qualquer pessoa com acesso ao espaço.
+- **Página de programações** (**Definições → Espaço de trabalho → Programações**): lista as programações e os monitores por estado (com os próximos 3 horários cron). Qualquer pessoa com acesso ao espaço pode **Pausar** / **Eliminar**; apenas o proprietário (ou o administrador, para programações de agentes sem dono) pode **Retomar** / **Estender**.
 
-| Botão | O que faz | Quem pode |
-| --- | --- | --- |
-| **Entregar agora** | Entrega um despertar pendente de imediato | Apenas a pessoa em nome de quem o despertar age |
-| **Retomar** | Liberta um despertar retido | Apenas a pessoa em nome de quem o despertar age |
-| **Cancelar despertar** | Cancela-o | Qualquer pessoa com acesso ao espaço |
+As execuções programadas nunca se fundem com um turno já em curso (os disparos com o agente ocupado são ignorados em silêncio, salvo se configurados para esperar) e não enviam notificação se terminarem normalmente sem mencionar ninguém.
 
-**A página Programações.** **Definições → Espaço de trabalho → Programações** lista todas as programações e monitores que pode ver, agrupados por estado; uma programação cron mostra as suas próximas três horas no seu fuso horário.
+## Reinícios, paragens e limites de utilização
 
-| Ação | Quem pode |
-| --- | --- |
-| **Pausar**, **Eliminar** | Qualquer pessoa com acesso ao espaço |
-| **Retomar**, **Estender** | Apenas o seu dono (um administrador do espaço de trabalho, para uma programação que um agente criou sem uma pessoa) |
-
-No telemóvel, **Repetir** no ecrã de objetivos inicia um prompt repetido (a cada tantos minutos ou horas, ou com ritmo próprio) com um limite de custo e um fim, e o ecrã **Programações** pausa, retoma e elimina programações.
-
-## Como uma programação é executada
-
-- A execução de uma programação nunca se junta a uma execução já em curso. Se o agente estiver ocupado quando uma programação temporizada dispara, esse disparo é saltado em silêncio, a menos que a programação espere até o agente ficar livre.
-- Uma execução que uma programação ou um monitor iniciou e que termina sem problemas não o avisa, a menos que mencione alguém.
-
-## Paragem, reinício e limites de utilização
-
-- **Parar.** Premir **Parar** na execução de um agente retém os seus despertares pendentes (os que não pertencem a um objetivo) e as mensagens que colocou em fila para ele. Ficam à espera de **Retomar** ou de **Enviar mensagens retidas**.
-- **Um reinício do servidor.** Uma execução que você iniciou não é retomada automaticamente: deixa um despertar em espera de **Recuperação**, e continua quando premir **Retomar**.
-- **Um limite de utilização do fornecedor.** Quando uma execução para no limite de utilização de um fornecedor e este indica quando é redefinido (dentro de 7 dias), a execução fica em pausa. Uma execução que o servidor iniciou, como um segmento de um objetivo ou a execução de uma programação, retoma por si 30 segundos após a redefinição. Uma execução que você iniciou aguarda por você: a conversa mostra **Em pausa no** limite de utilização do fornecedor. **O limite é redefinido às** uma hora, com **Retomar** (só você) e **Cancelar** (qualquer pessoa no espaço).
+- **Botão Parar:** retém os despertares pendentes que não são de objetivos e as mensagens de orientação em fila até clicar em **Retomar** / **Enviar mensagens retidas**.
+- **Reinício do servidor:** as execuções iniciadas pelo utilizador que foram interrompidas deixam um despertar de **Recuperação** retido à espera de **Retomar** (nunca reiniciam sem pedido).
+- **Limite de utilização do fornecedor:** as execuções iniciadas pelo servidor são retomadas automaticamente 30 s após a reposição (se a reposição ocorrer dentro de 7 dias); as execuções iniciadas pelo utilizador ficam em pausa com **Retomar** / **Cancelar**.
 
 ## Limites do espaço de trabalho
 
-Um administrador do espaço de trabalho define os limites nesta mesma página, por baixo da lista de programações:
+Os administradores configuram os valores predefinidos em **Definições → Espaço de trabalho → Programações**:
 
-- **Limites de programação**: quantas programações ativas ou em pausa um agente pode ter numa conversa (10), no conjunto do espaço de trabalho (50) e em todo o espaço de trabalho (500); o limite de custo predefinido de uma programação (50 dólares); e o fuso horário usado pelas programações cron e pelo resumo diário (UTC para começar).
-- **Quando ninguém responde**: o tempo que uma execução iniciada pelo servidor aguarda pela resposta ou aprovação de uma pessoa (72 horas por predefinição), e a hora do resumo diário. Veja [Quando ninguém responde](/pt-PT/manual/guias/perseguir-objetivo/#quando-ninguém-responde).
+- **Limites de programação:** limites de ativas/em pausa por conversa (`10`), por agente (`50`), por espaço de trabalho (`500`), limite de custo predefinido (`$50`) e fuso horário (`UTC`).
+- **Quando ninguém responde:** tempo limite de aprovação/pergunta para as execuções iniciadas pelo servidor (predefinido **72 horas**, intervalo de 1 h a 7 dias) e hora do resumo diário.
 
-## Ver também
+## Guias relacionados
 
-- [Perseguir um objetivo](/pt-PT/manual/guias/perseguir-objetivo/)
-- [Agentes a trabalhar em conjunto](/pt-PT/manual/guias/agentes-em-conjunto/)
-- [Comandos slash](/pt-PT/manual/referencia/comandos-slash/)
-- [Ferramentas de despertar e de objetivo](/pt-PT/manual/referencia/ferramentas-mcp/#ferramentas-de-despertar-e-de-objetivo)
+- [Objetivos de longa duração](/pt-PT/manual/guias/perseguir-objetivo/)
+- [Execute agentes em paralelo e em conjunto](/pt-PT/manual/guias/agentes-em-paralelo/)
+- [Pipelines e disparadores](/pt-PT/manual/guias/criar-pipeline/)
+
+## Conceitos relacionados
+
+- [Como funcionam os agentes](/pt-PT/manual/conceitos/modelo-de-agentes/)

@@ -1,83 +1,59 @@
 ---
-title: Jobb i Plan Studio
-description: Gjennomgå, rediger, estimer, sammenlign og godkjenn en plan i Plan Studio-redigeringen, og kjør parametriserte playbooks.
+title: Plan-modus og Plan Studio
+description: La en agent foreslå en strukturert plan eller en orkestrering for hele teamet, se kostnad og risiko i Plan Studio, og godkjenn én gang for å kjøre den.
 slug: nb-NO/handbok/slik-gjor-du/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-For hva orkestreringer og plandokumenter er, se [Orkestrering](/nb-NO/handbok/konsepter/orkestrering/) og [Bruk planmodus](/nb-NO/handbok/slik-gjor-du/planmodus/).
+Når en oppgave er for stor eller risikabel til å dykke rett inn i redigeringer, be om en plan først. Control Center har to planleggingsarbeidsflyter, som begge gjennomgås i **Plan Studio**:
 
-## Åpne en plan
+- **Plan-modus (`/plan`):** én agent undersøker skrivebeskyttet og sender inn en trinnvis plan som kjøres i samme samtale når den er godkjent.
+- **Orkestrering (`Orchestrate`-modus):** en orkestrerer (vanligvis CEO-agenten din) deler et stort mål opp i roller, under-saker, valgfri research eller diskusjon, og syntese. Godkjenning gjør det om til en kjørbar pipeline.
 
-En plan hører til samtalen som produserte den: trykk **Åpne** på planens rad i samtalen, så åpnes Plan Studio som en redigeringsfane ved siden av den.
+## Plan-modus (`/plan`)
 
-For å se alle planer velger du **Planer** i kommandopaletten (⌘K).
+Bytt en samtale til **Plan**-modus via modusrullegardinen (nederst til venstre i skrivefeltet), med `Shift+Tab`, eller med `/plan <request>`.
 
-Et **plandokument** åpnes skrivebeskyttet, med de avklarende spørsmålene agenten stilte og svarene den fikk over grafen. Du gjennomgår, estimerer og godkjenner eller avviser det, og et godkjent dokument viser hvert steg sin sanntidstilstand.
+1. Agenten leser filer og stiller avklarende spørsmål uten å redigere noe.
+2. Den sender inn et strukturert plankort i chatten (en kjøring som avsluttes uten `submit_plan` legger ut en synlig advarsel; les den, ikke bare merket *fullført*).
+3. Klikk **Åpne** for å inspisere den i Plan Studio (åpnes automatisk hvis den kommer innen 30 sekunder mens du følger med).
+4. **Revider:** svar i chatten mens planen venter på godkjenning for å be om endringer.
+5. **Godkjenn:** klikk **Godkjenn og kjør** (chat) eller **Godkjenn plan** (Plan Studio). Samtalen går tilbake til **Agent**-modus og kjører hvert steg rett i tråden.
 
-## Rediger DAG-en
+## Kjør en orkestrering
 
-Du kan redigere en **orkestrering** mens den er foreslått. Lerretet styres med tastaturet:
+1. Åpne eller opprett et område med en **ankersak**, og bytt samtalemodus til **Orkestrer** (valgfritt).
+2. `@`-nevn orkestreringsagenten din (f.eks. `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Klikk **Åpne** på forslagskortet for å gjennomgå, redigere og estimere i Plan Studio.
+4. Klikk **Godkjenn plan** (krever skrivetilgang til områdets repoer). Godkjenning ansetter nye roller, oppretter et team og et prosjekt, og starter en deterministisk pipeline som handler som deg.
+5. Følg fremdriften på ankersaken, områdets planrad eller siden for **Pipelines**-kjøringer. Hvis forbruket når planens budsjett, settes den på pause til du klikker **Øk grensen**. Stopp tidlig med **Avbryt orkestrering** / **Avbryt kjøring**.
 
-1. Trykk **n** for å legge til et steg. Det vises markert som «Nytt steg»; gi det nytt navn i inspektøren til høyre.
-2. Trykk **e** på steget som må kjøre først, og klikk deretter på steget som avhenger av det (eller velg det og trykk **Enter**) for å koble til en avhengighet.
-3. Trykk **x** for å klippe den nyeste avhengigheten til det valgte steget, eller slå bestemte avhengigheter av og på i avhengighetsredigeringen i inspektøren.
-4. Trykk **Slett** for å fjerne det valgte steget.
+## Arbeid i Plan Studio
 
-I inspektøren kan du også redigere beskrivelsen, rollen og utdataskjemaet til steget. Endringer lagres som en ny revisjon etter en kort pause; en valideringsfeil, vist i godkjenningslinjen, blokkerer lagringen til du retter den.
+Åpne en hvilken som helst plan fra samtalekortet, eller trykk `Cmd/Ctrl+K` → **Planer**. Plandokumenter (fra `/plan`) åpnes skrivebeskyttet; forslag om **orkestrering** kan redigeres mens de er foreslått:
 
-Undersøkelses-, diskusjons- og syntesesteg er skrivebeskyttet, og det samme er ethvert steg hvis arbeid allerede har kjørt.
+- **Rediger grafen (tastatur):** `n` legger til et steg, `e` kobler en avhengighet (klikk deretter på målet, eller trykk `Enter`), `x` kutter den nyeste avhengigheten, og `Delete` fjerner det valgte steget. Rediger beskrivelser, roller og utdataskjemaer i høyre inspektør (forskning, diskusjon, syntese og steg som allerede er kjørt, er skrivebeskyttet).
+- **Estimer kostnad, tid og risiko:** klikk **Estimat** i godkjenningslinjen for kostnads- og varighetsintervaller per steg, og for påvirkningsomfang (*«Ingen historikk ennå»* betyr ukjent, ikke billig).
+- **Diff og tilbakerulling av versjoner:** åpne **Versjoner** til venstre for å sammenligne revisjoner eller rulle tilbake en foreslått plan.
+- **Godkjenn eller gjenoppta:** **Godkjenn plan**, **Avvis**, **Fortsett node** (for et pauset steg), eller **Avbryt kjøring**. På **telefonen** kan du godkjenne enkeltsteg (**Godkjenn valgte og kjør**) og utvide senere (**Godkjenn flere steg**).
 
-Hvis orkestratoren reviderte planen mens du redigerte, avvises lagringen din med «Planen er gått videre». Åpne gjeldende revisjon på nytt og gjør redigeringen på nytt.
+## Kjør en playbook
 
-## Les estimater for kostnad, tid og risiko
+En **playbook** er en lagret planmal med `{{param}}`-plassholdere:
 
-Trykk **Estimer** i godkjenningslinjen.
+1. I planhubbens **Playbooks**-seksjon (eller `Cmd/Ctrl+K`) klikker du **Kjør** på en playbook.
+2. Fyll inn parameterne, velg en **Ankersak**, og klikk **Foreslå plan**.
 
-- Hvert steg får et merke med et kostnadsintervall og antall tidligere kjøringer bak det, eller «Ingen historikk ennå» når rollen aldri har kjørt. Velg et steg for varighetsintervallet og sprengningsradiusen (filene og symbolene det berører), eller «ukjent» når steget ikke navngir noen.
-
-Behandle «Ingen historikk ennå» som «ingen vet», ikke «billig». Budsjettet holder kjøringen også når den kjører; se [Orkestrering](/nb-NO/handbok/konsepter/orkestrering/#budsjettet-holder-kjøringen).
-
-## Sammenlign en revisjon med et tidligere forslag
-
-Hver endring og hver revisjon fra orkestratoren legges til i **Versjoner**-panelet til venstre på en orkestreringsplan.
-
-1. Klikk en revisjon for å sammenligne den med gjeldende forslag.
-2. Hvis planen fortsatt er foreslått, klikker du på spoleikonet på en revisjon for å gå tilbake til den.
-
-## Godkjenn, avvis eller utvid en plan
-
-**Godkjenn plan** i godkjenningslinjen godkjenner alle steg; **Avvis** forkaster planen. Godkjenning, lagring av en revisjon, **Godkjenn valgte** og **Fortsett node** krever skrivetilgang til områdets repositorier.
-
-Når en orkestrering kjører, endres linjen:
-
-- Hvis et steg stoppet for å spørre midt i kjøringen, velger du det og trykker
-  **Fortsett node** for å gjenoppta det.
-- Trykk **Avbryt kjøring** for å stoppe hele orkestreringen.
-
-**Fortsett node** og **Godkjenn valgte** tilhører personen kjøringen handler for (en arbeidsområdeadministrator når den ikke handler for noen). Et plandokument som kjører, tilbyr bare **Avbryt kjøring**.
-
-På telefonen lister **Planer** arbeidsområdets plandokumenter. Der kan du godkjenne en hel plan eller bare stegene du velger (**Godkjenn valgte og kjør**), og godkjenne flere steg senere (**Godkjenn flere steg**).
-
-## Kjør en playbook med parametere
-
-En playbook er en lagret planmal med `{{param}}`-plassholdere i målet, stegtitlene, beskrivelsene og promptene.
-
-1. I **Playbooks**-seksjonen i navet trykker du **Kjør** på playbooken (eller velger playbooken i ⌘K-paletten).
-2. Fyll inn parameterne.
-3. Velg **Ankersak** planen foreslås mot, og trykk **Foreslå plan**.
-
-Å kjøre en playbook **foreslår** bare en plan: den åpnes i Plan Studio som foreslått, og ingenting kjører før du godkjenner den.
-
-Agenter oppretter og kjører playbooks med MCP-verktøyene `create_playbook` og `run_playbook`; se [MCP-verktøyreferansen](/nb-NO/handbok/referanse/mcp-verktoy/).
+Å kjøre en playbook foreslår bare en plan — ingenting kjører før du godkjenner den.
 
 ## Relaterte veiledninger
 
-- [Bruk planmodus](/nb-NO/handbok/slik-gjor-du/planmodus/): hvordan en agent lager et plandokument med `submit_plan`
-- [Kjør en orkestrering](/nb-NO/handbok/slik-gjor-du/kjor-orkestrering/): livssyklusen med én godkjenning, sett fra samtalen
-- [Opprett en pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/): når du trenger logikk en playbook ikke kan uttrykke
-- [Overvåk pipeline-kjøringer](/nb-NO/handbok/slik-gjor-du/overvak-pipelines/): motorens visning av en godkjent plan
+- [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
+- [Pipelines og utløsere](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
+- [Langvarige mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)
+- [Saker og prosjekter](/nb-NO/handbok/slik-gjor-du/administrer-saker/)
 
 ## Relaterte konsepter
 
-- [Orkestrering](/nb-NO/handbok/konsepter/orkestrering/)
+- [Saker, pipelines og orkestrering](/nb-NO/handbok/konsepter/saker/)
+- [Slik fungerer agenter](/nb-NO/handbok/konsepter/agentmodell/)

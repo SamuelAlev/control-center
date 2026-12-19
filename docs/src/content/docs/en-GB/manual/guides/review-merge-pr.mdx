@@ -1,159 +1,78 @@
 ---
-title: Review and merge a PR
-description: Open a PR workbench, read the diff, leave inline comments, submit a review and merge.
+title: Review and merge pull requests
+description: Inspect diffs, manage PR stacks, submit reviews, run AI code reviews, talk to @usectrl on GitHub, and merge.
 slug: en-GB/manual/guides/review-merge-pr
-sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
+sourceHash: 95d5d8f527b19db77df0fbcdab6627d9c783be31
 ---
 
-## Open the PR workbench
+Open **Pull requests** in the sidebar to inspect, review, and merge open PRs from GitHub, GitLab, and Bitbucket in one workbench. You only see PRs your own forge account can read.
 
-1. Navigate to **Pull requests** in the sidebar
-2. Select a PR from the list
+Select multiple PR rows to bulk-**Close**, **Assign to…**, **Ask for review…**, or (GitHub) **Create stack** for chained branches.
 
-The list groups open pull requests by repository: pick one in the rail on the
-left, and narrow the list with the filter button and **Display options**.
+## Read the diff and submit a review
 
-To act on several pull requests at once, check their rows (the box in a
-repository's column header checks them all) and pick an action in the bar that
-appears: **Close**, **Assign to…** or **Ask for review…**. On GitHub, **Create
-stack** groups two or more pull requests of one repository whose branches
-chain, each based on the one before.
+Open a PR and switch to the **Diff** tab:
 
-You see a pull request only when your own
-forge sign-in can read its repository; see
-[Code follows the forge](/en-GB/manual/concepts/authorisation/#code-follows-the-forge).
+- `j` / `k` step between files, `c` collapses/expands, `t` focuses the file tree, `v` marks a file viewed and advances, and `Cmd/Ctrl+F` searches the whole diff.
+- On GitHub, a shield marks files you own via `CODEOWNERS` (filter to **Only files I own**).
+- **Inline comments:** click a line gutter (or `+` on a file header). On GitHub and GitLab, choose **Add single comment** (posts immediately) or **Start a review** / **Add to review** (batches until you submit). Bitbucket posts immediately.
+- **Submit a review:** click **Review** in the rail (hidden on your own/closed PRs), write an optional summary, and click **Request changes**, **Comment**, or **Approve**. To approve with no body, click **Approve** on your own row under **Reviewers**. Submitting is irreversible.
 
-### Open a PR from a space's stack
+## Merge and handle failing checks
 
-A space's **Source control** panel lists its linked and branch-matched PRs
-under **Pull requests**, grouped by repository. When one PR's base branch is the
-previous PR's head branch, they appear in a collapsible stack, numbered from the
-bottom PR (1) towards the tip. **Publish stack** appears there when at least one part has no PR
-yet.
+Click **Merge** in the rail (requires write access on an open, non-draft PR), choose **squash**, **merge commit**, or **rebase** (on Bitbucket, rebase maps to fast-forward), edit the commit message, review any warnings, and confirm. Merging cannot be undone.
 
-To build a stack yourself, commit the current part, open the branch menu on the
-repository's header in **Source control** and pick **Start next part**. The new
-branch starts at your last commit, and later commits land only on it. The same
-menu lists the parts under **Stack** to switch between them; commit or discard
-your changes first. **Publish stack**, under the `+` of **Pull requests**,
-pushes every part and opens a draft pull request for each one that has none,
-each based on the part below it.
+- **Conflicts:** the button reads **Resolve conflicts** and offers **Ask AI to fix conflicts**.
+- **Branch rules:** **Bypass and merge** appears when rules aren't met (the forge enforces whether you may bypass).
+- **Failing checks:** **Re-run** retries failed GitHub Actions jobs (requires Actions write permission on the GitHub App); **Fix all with agent** drafts a prompt in the PR's chat.
 
-In the PR's header, the stack badge (a layers icon with the number of pull
-requests in the stack) opens **Stacked pull requests**, a picker of the stack's
-published parts, bottom first.
+## Open PRs and build stacks
 
-### Commit and push from Source control
+- **New PR:** click **New PR** on the PR list (or **+** → **Create pull request** in a space's **Source control** panel).
+- **Stacks:** in a space's **Source control** panel, commit part 1, open the branch menu, and pick **Start next part**. Each new branch builds on the previous commit. Switch parts under **Stack** (commit/discard changes first). **Publish stack** pushes every part and opens chained draft PRs.
+- **Commits & sync:** commits made from Source control are authored by you (signed if you set up a key in **Settings → You → Commits**) and skip local Git hooks. **Pull latest PR commits** updates the review worktree when clean.
 
-Commits are authored by you, and signed if you set up a signing key in
-**Settings → You → Commits** (see
-[Set up commit credit and signing](/en-GB/manual/guides/github-integration/#set-up-commit-credit-and-signing)).
+## AI-powered review
 
-Commits made here skip the repository's Git hooks; run your checks yourself or
-in CI.
+Open the PR menu in the title bar, choose **Ask AI**, and pick **Light**, **Balanced**, or **Thorough** (workspace default is under **Settings → Workspace → General → Workspace policy**). Control Center runs the `pr_review` pipeline and opens the **Review** tab.
 
-Changing the code needs the [write grant](/en-GB/manual/concepts/authorisation/#changing-code-needs-the-write-grant)
-on the repository: saving or reverting files in the editor, **Pull latest PR
-commits**, committing and pushing, publishing a branch, and the stack actions
-that cut, check out or publish a part. With only read or review access you see
-the files and diffs, and these actions answer "You can read this repository but
-not change it. A workspace admin can grant write access."
+- **Verdict:** **Ship**, **Hold**, or **Block**, computed from structured findings (see [AI pull-request review](/en-GB/manual/concepts/ai-review/)). Reviewer disagreements appear at the top — read those first.
+- **Act on findings:** **Send *n* findings to agent** drafts a fix prompt on the PR branch; **Comment *n* selected** posts inline comments with no verdict.
+- **Out of date:** after new commits, click **Review again** to check only the new changes.
+- **Publish to GitHub:** click **Publish to GitHub** to post one bot review (**Ship** approves, **Block** on critical requests changes, others comment).
 
-**Pull latest PR commits** brings the review worktree up to the pull request's
-newest commits. Commit or discard your changes first: a worktree with
-uncommitted changes is not synced.
+### Dispatch custom reviewers or automate on new PRs
 
-### Open a new pull request
+- **MCP tool:** call `dispatch_reviewers(space_id, workspace_id, reviewers: [{ role, scope?, prompt_override? }], concurrency?)` inside a review space. Default concurrency comes from **Review fan-out** (`3`) under **Settings → Workspace → General**.
+- **Pipeline step:** wire **Reviewer (prompt)** nodes in parallel into a **Consolidate (join)** node.
+- **Auto-trigger:** drag **External PR opened** onto `pr_review` (do *not* use **PR published** for `pr_review`, since it lacks `repo_full_name` and `pr_number`).
 
-**New PR** on the pull request list, or **Create pull request** under the `+`
-of **Pull requests** in a space's **Source control** panel, opens a form. Pick
-the base and compare branches, write a title and description, and click
-**Create pull request** or **Create as draft**. From a space it compares the
-space's branch; publish the branch first if the forge has not seen it. Source
-control offers it only for a repository on a forge whose branch has changes or
-commits ahead of its base and no pull request yet.
+## Talk to `@usectrl` from GitHub PRs
 
-## Read the diff
+With the GitHub App installed on the repo and your GitHub account connected (write role + push access required; anyone else is silently ignored), you can drive Control Center straight from a PR conversation with no webhook needed:
 
-Open the **Diff** tab to see the whole PR diff at once, with a file tree for
-jumping between files.
+- Add the **`ai-review`** label once per PR to trigger a review (👀 reaction, no comment).
+- Reply inside any bot inline thread directly (no `@mention` needed for questions).
+- Comment any command:
 
-- Press `j` / `k` to step between files, `c` to collapse or expand the focused
-  file, `t` to return the sidebar to the file tree and `⌘F` to search across the
-  whole diff (`Enter` / `Shift+Enter` walk the matches).
-- Press `v` to mark the focused file as viewed, and the cursor advances to the
-  next file.
-- On GitHub, a shield marks the files you own through the repository's
-  `CODEOWNERS`, by your login or one of your teams. The file tree's filter menu
-  narrows it to **Only files I own**.
-
-## Leave inline comments
-
-1. Tap a code row's gutter to open a composer anchored to that line, or use the
-   `+` button on a file header for a file-level comment
-2. Write your feedback in Markdown
-3. Submit
-
-On GitHub and GitLab the composer offers two submits: **Add single comment**
-posts immediately, and **Start a review** / **Add to review** queues the
-comment onto a pending review that goes out with **Approve**, **Request
-changes** or **Comment**. Bitbucket has no pending-review batching, so there
-every submit posts immediately.
-
-To comment on the PR as a whole, use the **Leave a comment…** field under the
-Overview timeline.
-
-## Submit a review
-
-1. Press **Review** in the PR rail (it is hidden on your own PRs and
-   on a closed or merged PR)
-2. Write the review body
-3. Press **Request changes**, **Comment** or **Approve**
-
-To approve without a body, use **Approve** on your own row under
-**Reviewers**.
-
-:::caution[Submitting is irreversible]
-A submitted review is published to the forge. There is no "unsubmit" from
-Control Center.
-:::
-
-## Merge
-
-The **Merge** button appears when you have write access and the PR is open and not
-a draft. It reads **Resolve conflicts** when the branch conflicts with its base,
-and **Bypass and merge** when the PR does not meet its branch rules; the forge
-decides whether your account may bypass them.
-
-1. Press **Merge** to open the merge flyout
-2. Pick a merge method: **squash**, **merge commit** or **rebase** (squash is the
-   default). Bitbucket has no true rebase merge, so rebase maps to its
-   fast-forward strategy and fails on a diverged branch
-3. For squash and merge commit, edit the prefilled commit title and description
-4. Read the warnings, such as failing checks or pending reviews. They do not
-   block you
-5. Press the merge button in the flyout to confirm
-
-Merging is irreversible and has no undo.
-
-When the branch conflicts, the flyout lists the conflicting files instead, and
-**Ask AI to fix conflicts** hands them to an agent in the PR's chat.
-
-## Act on failing checks
-
-**Re-run** starts a failed or cancelled GitHub Actions
-job of the latest commit again; it needs write access to the repository and a
-GitHub App with read and write access to Actions. **Fix all with agent** writes
-a prompt about every failing check into the PR's composer for you to send.
-
-## Hand the PR to reviewer agents
-
-**Ask AI** in the PR's menu starts an AI review of an open PR at the review
-level you pick. See [Use AI-powered review](/en-GB/manual/guides/ai-review/) for what
-the review does and how to publish its findings.
+| Comment | Action |
+| --- | --- |
+| `@usectrl review` | Incremental review of new commits (or full review if none exists) |
+| `@usectrl full review` | Review the entire PR |
+| `@usectrl remember <rule>` | Save a repo review rule (`remember src/api/**: <rule>` scopes by path) |
+| `@usectrl ignore [reason]` / `dismiss` | Dismiss a finding in its thread (👎 on the comment also dismisses it) |
+| `@usectrl resolve` | Mark a finding resolved in its thread |
+| `@usectrl summary` | Rewrite the PR summary comment |
+| `@usectrl fix <what>` | Ask the agent to propose a minimal fix |
+| `@usectrl <question>` | Ask a question; answered in the PR's review space and posted back |
 
 ## Related guides
 
-- [Use AI-powered review](/en-GB/manual/guides/ai-review/)
-- [Dispatch reviewer agents](/en-GB/manual/guides/dispatch-reviewers/)
-- [Connect a code host](/en-GB/manual/guides/connect-forges/)
+- [GitHub, GitLab, and Bitbucket](/en-GB/manual/guides/connect-forges/)
+- [Inbox, notifications, and newsfeed](/en-GB/manual/guides/triage-inbox/)
+- [Pipelines and triggers](/en-GB/manual/guides/create-pipeline/)
+
+## Related concepts
+
+- [AI pull-request review](/en-GB/manual/concepts/ai-review/)
+- [Permissions, roles, and SSO](/en-GB/manual/concepts/authorisation/)

@@ -27,7 +27,7 @@ List<CcMenuItem> buildDocumentOverflowMenuItems({
   required VoidCallback onToggleFavorite,
   required VoidCallback onShowHistory,
   required VoidCallback onToggleAuthorNames,
-  required VoidCallback onDownloadMarkdownOrMarkdraw,
+  required VoidCallback onDownloadSource,
   required VoidCallback? onDownloadPng,
   required VoidCallback? onDownloadSvg,
   required VoidCallback? onDownloadPdf,
@@ -114,10 +114,10 @@ List<CcMenuItem> buildDocumentOverflowMenuItems({
     children: [
       CcMenuItem(
         label: document.kind == DocumentKind.canvas
-            ? l10n.documentDownloadMarkdraw
+            ? l10n.documentDownloadCanvas
             : l10n.documentDownloadMarkdown,
         icon: AppIcons.fileText,
-        onSelected: onDownloadMarkdownOrMarkdraw,
+        onSelected: onDownloadSource,
       ),
       if (onDownloadPng != null)
         CcMenuItem(

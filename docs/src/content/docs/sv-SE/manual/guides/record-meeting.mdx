@@ -1,85 +1,78 @@
 ---
-title: Spela in och sammanfatta ett möte
-description: Spela in ett samtal, få ett transkript och gör om det till anteckningar, åtgärdspunkter och beslut.
+title: Möten och kalender
+description: Spela in samtal med lokal transkribering och talaretiketter, gör åtgärdspunkter till ärenden och synkronisera Google Calendar.
 slug: sv-SE/handbok/how-to-guider/spela-in-mote
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Se [Möten och transkription](/sv-SE/handbok/koncept/moten/) för hur det fungerar.
+Spela in möten direkt i Control Center för att få ett transkript med talaretiketter, strukturerade anteckningar, åtgärdspunkter och beslut. Anslut **Google Calendar** för att se ditt schema, svara på inbjudningar, skapa och flytta händelser och ansluta och spela in med ett klick.
 
-## Innan du börjar
+## Spela in ett möte
 
-- **Vänta på talmodellen och starta sedan om servern.** Servern laddar ner den valda talmodellen vid första uppstarten, men använder den först vid nästa uppstart. Utan den misslyckas inspelningen med `Could not start recording on the host: …`. Vill du välja en annan modell går du till **Inställningar → Server → Röst- och mötesmodeller**; det kräver också en omstart.
-- Ge behörighet för **mikrofon** när operativsystemet frågar vid den första
-  inspelningen.
-- På **macOS 14.4+** behöver systemljud ingen drivrutin, men operativsystemet frågar en andra gång efter behörighet för _ljudinspelning_. Nekar du den misslyckas starten med `System-audio capture permission denied.` Under macOS 14.4 finns ingen inspelning av systemljud.
-- På **Linux** måste `parecord` (pulseaudio-utils) eller `pw-record` (pipewire) finnas i `PATH`. Saknas båda misslyckas starten med `No system-audio capture tool found`.
+### Innan din första inspelning
 
-:::caution[Var mötesljudet tar vägen]
-Inspelning och transkribering körs på serverns värd, men sammanställningen är en vanlig agentkörning: hela transkriptet och dina anteckningar går till vilken modellleverantör som agenten som sammanfattar använder. Peka den agenten mot en lokal leverantör om transkriptet inte får lämna maskinen.
+- **Talmodell:** servern laddar ner din talmodell vid första start och läser in den vid uppstart. Välj en modell under **Inställningar → Server → Röst- och mötesmodeller** (starta om efter ändringen).
+- **Operativsystemets behörigheter:** ge mikrofonbehörighet vid första inspelningen. På **macOS 14.4+** godkänner du den andra uppmaningen *audio capture* för systemljud. På **Linux** installerar du `parecord` (`pulseaudio-utils`) eller `pw-record` (`pipewire`).
+
+:::note[Integritet]
+Ljudinspelning och transkribering körs lokalt på servermaskinen. Vid sammanfattning skickas transkriptet och dina anteckningar till den sammanfattande agentens modellleverantör. Peka den agenten mot en lokal modell om transkript måste stanna på maskinen.
 :::
 
-## Starta en inspelning
+### Spela in och sammanfatta
 
-1. Öppna **Möten** i sidofältet.
-2. Klicka på **Spela in möte**.
+1. Öppna **Möten** i sidofältet och klicka på **Spela in möte**.
+   - På skrivbordet fångas systemljud automatiskt. I webbläsaren delar du en flik eller skärm med ljud aktiverat (Safari, Firefox och helskärmsdelningar på macOS saknar ofta systemljud).
+2. Under samtalet: skriv grova anteckningar i **Dina anteckningar**, välj en **Mall** som formar sammanfattningen, **Pausa/Återuppta** eller **Poppa ut** den flytande verktygsraden (skrivbord). I den direkta transkriptionen märks talarna som **Du** eller **Andra**.
+3. Klicka på **Stoppa och sammanfatta**. Mötet visar **Bearbetar** medan talarna separeras och sammanfattas, och växlar sedan till **Klar**.
 
-Inspelningen startar direkt och fångar din mikrofon plus systemljudet, som bär de andra deltagarna.
+Med **Upptäck möten automatiskt** på (**Inställningar → Du → Ljud**) upptäcker skrivbordsappen aktiva kalenderhändelser eller igångvarande samtalsappar (Zoom, Webex) och erbjuder **Möte upptäckt → Spela in möte**, och frågar när samtalet verkar ha avslutats.
 
-I webbläsaren är systemljudet en skärmdelning som måste innehålla ljud. Dela en webbläsarflik (eller hela skärmen) och aktivera flikens eller systemets ljud i väljaren. Safari, Firefox och delning av helskärm i macOS kan ofta inte leverera det.
+### Granska sammanfattningen
 
-### Låt appen erbjuda att spela in
+Öppna flikarna **Anteckningar**, **Utskrift**, **Åtgärdspunkter** och **Beslut** för att:
 
-Med **Upptäck möten automatiskt** på (standard, under **Inställningar → Du → Ljud**) visar skrivbordsappens sida **Möten**: **Möte upptäckt** när en händelse i din anslutna kalender pågår just nu eller när ett mötesprogram som Zoom eller Webex körs. Klicka på **Spela in möte** för att starta, eller på **Stäng**. Under inspelningen frågar den "Mötet verkar vara slut. Vill du sluta spela in?" när samtalet verkar ha avslutats.
+- **Byt namn på talare** (och spara en röstprofil så att de märks automatiskt i framtida möten).
+- **Spela** ljud, **Redigera** fält, bocka av åtgärdspunkter eller klicka på **Exportera** (Markdown-fil eller urklipp).
+- Klicka på **Skapa ärende** på valfri åtgärdspunkt för att skapa ett länkat ärende som du kan delegera till en agent.
+- **Länka till händelse** eller **Kör om sammanfattning** (endast skrivbord, liksom att avbryta ett möte som bearbetas).
 
-## Under mötet
+## Anslut Google Calendar
 
-- **Skriv grova anteckningar** i **Dina anteckningar**. De lämnas senare till sammanfattningsagenten, så anteckna allt som transkriptet kan missa.
-- **Välj anteckningsmall** i raden **Mall**. Den formar sammanfattningen av det här mötet, och en senare omkörning använder samma mall.
-- **Pausa** och **Återuppta**. Ljud ignoreras medan inspelningen är pausad.
-- **Poppa ut** flyttar en liten inspelningsverktygsrad över dina andra fönster (skrivbord). Den poppar också ut av sig själv när du byter till en annan app under inspelningen. Håll ned dess stoppknapp för att avsluta inspelningen.
-- Livetranskriptet märker dina ord **Du** och alla andra i samtalet **Andra**.
+Kalenderkonton hör till en arbetsyta och en medlem, och synkroniseras var 2:e minut.
 
-:::note[En mycket tyst talare kanske inte transkriberas]
-Ljud som aldrig går över en tystnadsgräns hoppas över, så en svag eller avlägsen talare kan ge ingen utskrift. Om mikrofonen förblir tyst medan andra pratar varnar skärmen för att din mikrofon kan vara avstängd.
-:::
+1. Öppna **Kalender** i sidofältet och klicka på **Lägg till kalenderkonto** (samma avsnitt finns även under **Inställningar → Du → Profil → Google Calendar**).
+2. Klicka på **Anslut Google Calendar**, välj ditt konto och godkänn åtkomst till kalendern.
+3. Om din server använder **Control Center Connect** anger du den 8-teckenskod som visas i webbläsaren (eller låter länken `control-center://` slutföra den). Med serverns egna Google-app stängs dialogen automatiskt.
 
-## Stoppa och sammanfatta
+Upprepa för att slå ihop flera Google-konton och dölj enskilda kalendrar i sidofältet.
 
-1. Klicka på **Stoppa och sammanfatta**.
-2. Mötet öppnas, markerat **Bearbetar**, medan talarna separeras och sammanfattningen skrivs.
-3. Det ändras till **Klar** av sig självt när sammanfattningen är klar.
+### Hantera händelser och spela in från Kalender
 
-## Granska sammanställningen
+- **Boka:** dra över tidsrutnätet (vecka, dag eller månad) eller klicka på **+**.
+- **Flytta / ändra storlek:** dra i en händelse eller i dess nedre kant (gäller endast händelser du äger eller organiserar).
+- **Svara / ta bort:** öppna en händelse och klicka på **Ja / Kanske / Nej** eller papperskorgsikonen.
+- **Anslut och spela in (skrivbord):** öppna en kalenderhändelse (eller klicka på varningen **Mötet börjar snart**) och klicka på **Anslut och spela in** för att öppna möteslänken, starta inspelningen och koppla mötet automatiskt.
 
-Mötet har flikarna **Anteckningar**, **Utskrift**, **Åtgärdspunkter** och **Beslut**. Härifrån kan du:
+<details>
+<summary>Återanslut, koppla från eller använd en egen Google OAuth-klient</summary>
 
-- **Byt namn på talare**: ändra `Person 1` till ett riktigt namn, för en rad eller hela mötet. Spara röstprofilen när du tillfrågas, så namnges talaren automatiskt i framtida möten.
-- **Spela** upp inspelningen från uppspelningsfältet.
-- **Redigera** titeln, anteckningarna, åtgärdspunkterna och besluten, och bocka av åtgärdspunkter när du slutför dem.
-- **Skapa ärende** från en åtgärdspunkt: det skapar ett nytt, otilldelat ärende med titeln från åtgärdspunkten och länkar tillbaka det till raden. Tilldela det till en agent från ärendet självt (se [Delegera arbete till agenter](/sv-SE/handbok/how-to-guider/delegera-arenden/)).
-- **Länka till händelse** för att koppla mötet till en kalenderhändelse.
-- **Kör om sammanfattning** för en ny genomgång, till exempel efter att du bytt namn på talare.
-- **Exportera** mötet som Markdown, till en fil eller urklippet.
+Om Google återkallar åtkomsten eller serverns Google-klient- eller Connect-nyckel ändras visas en banderoll med **Återanslut**. Klicka på **Återanslut** för att godkänna på nytt. Använd **Koppla från** i kalenderns sidofält för att rensa synkroniserade händelser och lagrade uppgifter.
 
-**Kör om sammanfattning** och att stoppa ett möte som bearbetas är bara på skrivbordet.
+**Använd en egen Google-klient (serverägare):**
+1. I [Google Cloud Console](https://console.cloud.google.com/apis/credentials) aktiverar du **Google Calendar API** och konfigurerar OAuth med omfattningarna `calendar.events`, `calendar.calendarlist.readonly`, `openid` och `email` (lägg till dig själv som testanvändare så länge appen är overifierad).
+2. Skapa en OAuth-klient av typen **Web application** och kopiera den exakta redirect-URI:n från **Inställningar → Server → Enkel inloggning → Leverantörsappar → Google → Callback URLs** (`<server origin>/oauth/google/callback`).
+3. Klistra in **Klient-ID** och **Klienthemlighet** där, eller lägg `GOOGLE_OAUTH_CLIENT_ID` och `GOOGLE_OAUTH_CLIENT_SECRET` i serverns `.env`-fil (de exporteras aldrig i skalets miljö; i Docker monteras den på `/app/bin/.env`).
 
-I skrivbordsappen går uppspelning och all annan appljud till **Utenhet** som valts under **Inställningar → Du → Ljud**.
+**En arbetsytas egna Google-klient (arbetsytans admin):** under **Inställningar → Arbetsyta → Integrationer → Control Center Connect** väljer du **Använd mina egna appar**, klickar på **Tillämpa** och fyller sedan i kortet **Google Calendar-app**. Observera att **Använd mina egna appar** även byter GitHub, Linear och GIF-sökning för den arbetsytan.
 
-## Spela in direkt från en kalenderhändelse
-
-Om du har [anslutit en kalender](/sv-SE/handbok/how-to-guider/anslut-kalender/) kan du hoppa över den manuella starten. Det här är bara på skrivbordet.
-
-1. Öppna händelsen från **Kalender**.
-2. Klicka på **Anslut och spela in**. En händelse utan samtalslänk visar i stället **Spela in möte**.
-
-Control Center öppnar samtalslänken i din webbläsare, startar inspelningen och kopplar den till händelsen. Aviseringen **Mötet börjar snart** erbjuder samma åtgärder, **Anslut till mötet** och **Anslut och spela in**.
+</details>
 
 ## Relaterade guider
 
-- [Anslut en Google Calendar](/sv-SE/handbok/how-to-guider/anslut-kalender/)
-- [Delegera arbete till agenter](/sv-SE/handbok/how-to-guider/delegera-arenden/)
+- [Ärenden och projekt](/sv-SE/handbok/how-to-guider/hantera-arenden/)
+- [Inkorg, aviseringar och nyhetsflöde](/sv-SE/handbok/how-to-guider/triagea-inkorg/)
+- [Var värd för Control Center Connect](/sv-SE/handbok/how-to-guider/kor-connect-server/)
 
 ## Relaterade koncept
 
-- [Möten och transkription](/sv-SE/handbok/koncept/moten/)
+- [Möten och kalender](/sv-SE/handbok/koncept/moten/)

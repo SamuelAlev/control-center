@@ -1,79 +1,48 @@
 ---
 title: Vytvořte první pipeline
-description: Vytvoř pipeline, přiřaď mu místnost a krok s agentem a spusť běh.
+description: Vytvoř jednoduchou pipeline o dvou krocích, ulož ji a spusť ručně.
 slug: cs-CZ/prirucka/tutorialy/prvni-pipeline
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Co budeš mít
+import { Steps } from '@astrojs/starlight/components';
 
-Na konci tohohle tutoriálu budeš mít:
+**Co vytvoříš:** uložený workflow, který otevře konverzaci nad tvým repozitářem a při každém spuštění provede kontrolu kvality kódu agentem.
 
-- Uložený pipeline, který otevře konverzaci v jednom z tvých repozitářů a pošle do ní agenta
-- jeden dokončený běh, u kterého je vidět, jak agent pracuje krok po kroku
+**Předpoklady:** dokončený [Odešlete prvního agenta](/cs-CZ/prirucka/tutorialy/prvni-agent/), s nakonfigurovaným agentem a zaregistrovaným repozitářem.
 
-Předpoklad: dokončený tutoriál [Odešlete prvního agenta](/cs-CZ/prirucka/tutorialy/prvni-agent/), takže máš agenta s adaptérem a modelem a repozitář propojený s pracovním prostorem.
+<Steps>
 
-## Krok 1: Vytvoř pipeline
+1. **Vytvoř pipeline**
 
-1. Jdi do **Nastavení → Pracovní prostor → Pipelines**
-2. Klikni na **Nový pipeline**
-3. Stiskni **Přejmenovat** (tužka vedle názvu) a pojmenuj ho `code_quality_check`
+   Přejdi do **Nastavení → Pracovní prostor → Pipelines**, klikni na **Nový pipeline**, klikni na tužku (**Přejmenovat**) a pojmenuj ji `code_quality_check`.
 
-**Kontrolní bod.** Plátno obsahuje jeden trigger **Ruční spuštění**. Je už zapnutý, takže pipeline lze spustit ručně.
+   Plátno začíná se spouštěčem **Ruční spuštění**, který je už zapnutý.
 
-## Krok 2: Otevři konverzaci
+2. **Přidej krok Open conversation**
 
-Kroky s agentem fungují v místnosti, kterou běh nejdřív otevře.
+   Přetáhni **Open conversation** z **Knihovny uzlů** na plátno a k uzlu **Ruční spuštění** připoj jeho výstupní port. Vyber uzel, pod **Repozitáře ke klonování** zvol svůj repozitář a do pole **Větev (výchozí)** zadej jeho výchozí větev (například `main`).
 
-1. Přetáhni **Open conversation** z **Knihovny uzlů** na plátno
-2. Přetáhni z výstupního portu na pravém okraji uzlu **Ruční spuštění** na nový uzel
-3. Vyber **Open conversation** a v části **Repositories to clone** zvol svůj repozitář a do pole **Větev (výchozí)** napiš jeho výchozí větev, například `main`
+3. **Přidej krok Custom prompt**
 
-**Kontrolní bod.** Z uzlu **Ruční spuštění** do **Open conversation** vede spoj.
+   Přetáhni **Custom prompt** na plátno a propoj do něj **Open conversation**. Vyber uzel a nastav:
+   - **Agent:** tvůj agent z předchozího tutoriálu
+   - **Šablona promptu:** `Review the code in this repository for quality issues. List what you find.`
 
-## Krok 3: Přidej krok s agentem
+4. **Ulož**
 
-1. Přetáhni **Custom prompt** na plátno
-2. Přetáhni z výstupního portu uzlu **Open conversation** na něj
-3. Vyber **Custom prompt** a nastav:
-   - **Agent**: tvůj agent z předchozího tutoriálu
-   - **Šablona promptu**: „Zkontroluj kód v tomto repozitáři a vypiš problémy s kvalitou. Sepiš, co najdeš.“
+   Klikni na **Uložit** v záhlaví. Popisek **Neuložené změny** zmizí.
 
-**Kontrolní bod.** Pole **Prostor** v uzlu ukazuje **Otevřeno uzlem Open conversation**.
+5. **Spusť a sleduj**
 
-## Krok 4: Ulož
+   Klikni na **Pipelines** v postranním panelu, klikni na **Spustit pipeline**, vyber `code_quality_check` a ve formuláři klikni na **Spustit pipeline**.
 
-V záhlaví editoru stiskni **Uložit**.
+   Klikni na krok **Custom prompt** v grafu běhu a sleduj **Aktivitu agenta** živě. Jakmile doběhne, přečti konečný **Výstup**.
 
-**Kontrolní bod.** Popisek **Neuložené změny** zmizí.
-
-## Krok 5: Spusť ji
-
-1. Klikni na **Pipelines** v postranním panelu
-2. V záhlaví stiskni **Spustit pipeline**
-3. V levé liště vyber `code_quality_check`
-4. Na formuláři stiskni **Spustit pipeline** — tvůj pipeline nedeklaruje žádné vstupy, takže není co vyplňovat
-
-**Kontrolní bod.** Toast potvrdí, že běh začal, a Control Center otevře detail běhu.
-
-## Krok 6: Sleduj agenta
-
-Klikni na krok **Custom prompt** v grafu a otevře se panel jeho detailu:
-
-- **Aktivita agenta** ukazuje běh agenta s živým přepisem toho, co čte a zapisuje
-- **Výstup** obsahuje to, co agent odevzdal po dokončení
-
-**Kontrolní bod.** Všechny kroky ukazují dokončeno a výstup kroku drží revizi agenta.
+</Steps>
 
 ## Shrnutí
 
-Vytvořil jsi pipeline, dal jsi mu místnost v repozitáři, přidal krok s agentem, uložil ho, spustil běh a sledoval, jak agent pracuje.
+Vytvořil jsi, uložil a spustil opakovatelný workflow. Větší pipeline přidávají větvení, paralelní kroky, smyčky a lidská schválení, a všechny se řídí stejným vzorem kroků a propojení.
 
-Pipeline narostou daleko nad tohle — podmíněné routery, paralelní větve, uzly join, rozvětvení for-each, brány schválení — a tvar zůstává stejný: kroky v DAGu, které si předávají stav.
-
-**Další:** [Propojte Slack s pracovním prostorem](/cs-CZ/prirucka/tutorialy/prvni-chatovy-most/), poslední tutoriál v téhle řadě.
-
-- [Nastavte spouštěče pipeline](/cs-CZ/prirucka/navody/spoustece-pipeline/), ať pipeline startují z události nebo podle plánu
-- [Pipelines a automatizace](/cs-CZ/prirucka/koncepty/pipelines/) pro model pod tím
-- [Typy kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/) pro každý typ kroku
+**Další:** prohlédni si [Návody](/cs-CZ/prirucka/navody/) pro každodenní úkoly, nebo se podívej na [Pipeline a spouštěče](/cs-CZ/prirucka/navody/vytvoreni-pipeline/), kde najdeš, jak pipeline spouštět automaticky podle plánu a událostí.

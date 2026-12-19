@@ -53,12 +53,50 @@
   },
   "agentActivityUnsupported": "Activity capture is unavailable on the connected server",
   "agentActivityUnsupportedHint": "Restart the app so it picks up the latest server build.",
+  "agentActivityUnsupportedHintRemote": "Update the connected server and restart its cc_server process.",
   "agentActivityWaiting": "Waiting for activity…",
   "created": "Created",
   "@created": {
     "description": "File-change status: the agent created the file"
   },
-  "dictationStart": "Start dictation",
+  "dictationStart": "Start dictation ({shortcut})",
+  "@dictationStart": {
+    "description": "Tooltip on the microphone button of a text field: starts voice dictation. The shortcut is a platform-formatted key combination.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "⌘⇧D"
+      }
+    }
+  },
+  "dictationStop": "Stop dictation ({shortcut})",
+  "@dictationStop": {
+    "description": "Tooltip on the microphone button while a voice dictation is recording: pressing it ends the dictation. The shortcut is a platform-formatted key combination.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "⌘⇧D"
+      }
+    }
+  },
+  "dictationHoldToTalkTooltip": "Hold to talk ({shortcut})",
+  "@dictationHoldToTalkTooltip": {
+    "description": "Tooltip on the microphone button when dictation is set to hold-to-talk: hold the button or the shortcut to dictate.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "⌘⇧D"
+      }
+    }
+  },
+  "dictationReleaseToStop": "Release to stop",
+  "@dictationReleaseToStop": {
+    "description": "Tooltip on the microphone button while it (or the shortcut) is held to dictate: letting go ends the dictation."
+  },
+  "dictationFinalizing": "Finalizing…",
+  "@dictationFinalizing": {
+    "description": "Shown on the microphone button for a moment after a dictation stops, while the last spoken words are transcribed."
+  },
   "dictationListening": "Listening…",
   "dictationUnavailable": "Dictation needs a voice model on the server host. Set one up in voice settings.",
   "dictationFailedToStart": "Couldn't start dictation",
@@ -916,16 +954,16 @@
   "diffSharingOnSubtitle": "Raw diff lines are included in agent prompts for deeper review.",
   "diffSharingOffSubtitle": "Agents use only structured metadata (file paths, line numbers, PR description); no raw code leaves the app.",
   "errorReportingTitle": "Share crash reports",
-  "errorReportingOnSubtitle": "Crash, error and performance diagnostics are sent to help fix bugs (release builds only).",
+  "errorReportingOnSubtitle": "Crash, error and performance diagnostics are sent to help fix bugs.",
   "errorReportingOffSubtitle": "Diagnostics are off. No crash or error reports are sent.",
   "onboardingDiagnosticsTitle": "Help improve Control Center",
-  "onboardingDiagnosticsSubtitle": "Send crash, error and performance diagnostics so we can fix problems faster (release builds only). You can change this any time in Settings → Privacy.",
+  "onboardingDiagnosticsSubtitle": "Send crash, error and performance diagnostics so we can fix problems faster. You can change this any time in Settings → Privacy.",
   "usageAnalyticsTitle": "Share usage analytics",
-  "usageAnalyticsOnSubtitle": "Pseudonymous usage events (screens, actions, counts) are sent from every client of this server, release builds only. Never names, message content, file paths or email addresses.",
+  "usageAnalyticsOnSubtitle": "Pseudonymous usage events (screens, actions, counts) are sent from every client of this server. Never names, message content, file paths or email addresses.",
   "usageAnalyticsOffSubtitle": "Usage analytics are off. No client of this server sends usage events.",
   "usageAnalyticsManagedOnSubtitle": "Pseudonymous usage events are sent from this server's clients. Only the server operator can change this.",
   "usageAnalyticsManagedOffSubtitle": "Usage analytics are off on this server. Only the server operator can change this.",
-  "onboardingUsageAnalyticsSubtitle": "Send pseudonymous usage events from every client of this server so we learn which features help (release builds only). Never names, message content, file paths or email addresses. You can change this any time in Settings → Privacy.",
+  "onboardingUsageAnalyticsSubtitle": "Send pseudonymous usage events from every client of this server so we learn which features help. Never names, message content, file paths or email addresses. You can change this any time in Settings → Privacy.",
   "blocked": "Blocked",
   "idle": "Idle",
   "noRunsYet": "No runs yet",
@@ -11464,7 +11502,20 @@
   "aboutRpcCatalog": "RPC catalog",
   "aboutServerUnknown": "Not reported",
   "serverStaleTitle": "The bundled server is older than this app",
-  "serverStaleBody": "The running cc_server is {serverVersion} while this app is {appVersion}. Restart the app so it picks up the latest bundled server build; in development, rebuild it with `dart build cli` in apps/cc_server.",
+  "serverStaleBody": "The running cc_server is {serverVersion} while this app is {appVersion}. Restart the app so it picks up the latest bundled server build.",
+  "serverStaleRemoteTitle": "The connected server is older than this app",
+  "serverStaleRemoteBody": "The connected cc_server is {serverVersion} while this app is {appVersion}. Update the server and restart its cc_server process.",
+  "@serverStaleRemoteBody": {
+    "description": "Shown when a cc_server running elsewhere (not started by this app) is an older build than the app",
+    "placeholders": {
+      "serverVersion": {
+        "type": "String"
+      },
+      "appVersion": {
+        "type": "String"
+      }
+    }
+  },
   "@serverStaleBody": {
     "description": "Shown when the spawned local cc_server build is older than the app build",
     "placeholders": {
@@ -16665,6 +16716,87 @@
   "desktopCloseNeedsTray": "Turn on the tray icon to keep Control Center running with its window closed.",
   "@desktopCloseNeedsTray": {
     "description": "Windows/Linux: the close choice is disabled because without a tray icon there would be no way back to the window"
+  },
+  "desktopSectionDictation": "Dictate anywhere",
+  "@desktopSectionDictation": {
+    "description": "Settings section heading: a system-wide shortcut that starts voice dictation from any app"
+  },
+  "desktopDictationShortcutTitle": "Shortcut",
+  "@desktopDictationShortcutTitle": {
+    "description": "Label of the row where the dictate-anywhere keyboard shortcut is recorded"
+  },
+  "desktopDictationShortcutSubtitle": "Press it in any app to start dictating, and again to insert the text where your cursor is.",
+  "@desktopDictationShortcutSubtitle": {
+    "description": "Explains the dictate-anywhere shortcut"
+  },
+  "desktopDictationRecord": "Record shortcut",
+  "@desktopDictationRecord": {
+    "description": "Button that starts listening for a key combination"
+  },
+  "desktopDictationRecording": "Press a shortcut…",
+  "@desktopDictationRecording": {
+    "description": "Button label while waiting for the person to press a key combination"
+  },
+  "desktopDictationClear": "Remove shortcut",
+  "@desktopDictationClear": {
+    "description": "Tooltip of the button that removes the recorded shortcut"
+  },
+  "desktopDictationInvalid": "Combine a modifier key with a letter, a digit or Space, or use a function key.",
+  "@desktopDictationInvalid": {
+    "description": "Shown when the pressed key combination cannot be used as a system-wide shortcut"
+  },
+  "desktopDictationReserved": "The system or most apps already use that combination. Choose another one.",
+  "@desktopDictationReserved": {
+    "description": "Shown when the pressed key combination is one the operating system or most apps already use (copy, paste, close window), so it cannot become the dictation shortcut"
+  },
+  "desktopDictationUnsupported": "This system does not let apps hold a shortcut while another app is in front.",
+  "@desktopDictationUnsupported": {
+    "description": "Shown when system-wide shortcuts are unavailable"
+  },
+  "desktopDictationPermissionTitle": "Allow Control Center to type into other apps",
+  "@desktopDictationPermissionTitle": {
+    "description": "Alert title: macOS Accessibility permission is missing"
+  },
+  "desktopDictationPermissionBody": "macOS asks for the Accessibility permission before one app may type into another. Without it, dictated text is copied and you paste it yourself.",
+  "@desktopDictationPermissionBody": {
+    "description": "Alert body. 'Accessibility' is the name of the macOS privacy setting"
+  },
+  "desktopDictationPermissionAction": "Ask for permission",
+  "@desktopDictationPermissionAction": {
+    "description": "Button that opens the macOS permission request"
+  },
+  "desktopDictationCopyOnly": "On this system, dictated text is copied to the clipboard for you to paste.",
+  "@desktopDictationCopyOnly": {
+    "description": "Note shown where the app cannot type into other apps"
+  },
+  "dictationHudInserted": "Inserted",
+  "@dictationHudInserted": {
+    "description": "Floating dictation window: the dictated text was typed at the cursor"
+  },
+  "dictationHudCopied": "Copied. Paste it where you need it.",
+  "@dictationHudCopied": {
+    "description": "Floating dictation window: the text could not be typed, it is on the clipboard"
+  },
+  "dictationHudNothingHeard": "Nothing heard",
+  "@dictationHudNothingHeard": {
+    "description": "Floating dictation window: the recording contained no words"
+  },
+  "dictationHudCancel": "Cancel dictation",
+  "@dictationHudCancel": {
+    "description": "Tooltip of the button that discards the dictation"
+  },
+  "dictationHudStop": "Stop and insert",
+  "@dictationHudStop": {
+    "description": "Tooltip of the button that ends the dictation and inserts the text"
+  },
+  "desktopDictationTaken": "{shortcut} is already used by another app or by the system. Record a different one.",
+  "@desktopDictationTaken": {
+    "description": "Warning when the system refused the shortcut. {shortcut} is the key combination, e.g. ⌃⌥D",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
   },
   "desktopSectionLogin": "Startup",
   "@desktopSectionLogin": {
@@ -23893,7 +24025,7 @@
   },
   "documentsNewCanvas": "New canvas",
   "@documentsNewCanvas": {
-    "description": "Button label to create a new Excalidraw-like canvas document"
+    "description": "Button label to create a new canvas document (a whiteboard)"
   },
   "documentsSearchHint": "Search documents…",
   "@documentsSearchHint": {
@@ -24012,9 +24144,9 @@
   "@documentDownloadMarkdown": {
     "description": "Export action for Markdown file"
   },
-  "documentDownloadMarkdraw": "Download Markdraw (.markdraw)",
-  "@documentDownloadMarkdraw": {
-    "description": "Export action for Markdraw file"
+  "documentDownloadCanvas": "Download JSON Canvas (.canvas)",
+  "@documentDownloadCanvas": {
+    "description": "Export action for a board's JSON Canvas file"
   },
   "documentDownloadPng": "Export PNG (.png)",
   "@documentDownloadPng": {
@@ -24141,6 +24273,72 @@
   "@documentCanvasToolLaser": {
     "description": "Whiteboard tool: a temporary pointer trail for presenting"
   },
+  "documentCanvasToolFill": "Fill",
+  "@documentCanvasToolFill": {
+    "description": "Canvas tool: a paint bucket that fills the shape under the pointer with a colour."
+  },
+  "documentCanvasToolEmbed": "Embed",
+  "@documentCanvasToolEmbed": {
+    "description": "Canvas tool and toggle: shows a web page inside a frame on the board."
+  },
+  "documentCanvasFileTooLarge": "{name} is too large. A canvas takes files up to {megabytes} MB.",
+  "@documentCanvasFileTooLarge": {
+    "description": "Toast shown when a file dropped on a canvas board is over the size limit.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "megabytes": {"type": "int"}
+    }
+  },
+  "documentCanvasUploadsTitle": "{count, plural, =1{Uploading 1 file} other{Uploading {count} files}}",
+  "@documentCanvasUploadsTitle": {
+    "description": "Title of the list of files a canvas board is uploading; count is how many are not stored yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentCanvasUploadsDoneTitle": "{count, plural, =1{1 file uploaded} other{{count} files uploaded}}",
+  "@documentCanvasUploadsDoneTitle": {
+    "description": "Title of the canvas upload list once every file in it is stored.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentCanvasUploadProgress": "{sent} of {total}",
+  "@documentCanvasUploadProgress": {
+    "description": "How far an upload is, as two file sizes, for example '3 MB of 12 MB'.",
+    "placeholders": {
+      "sent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "documentCanvasUploadWaiting": "Waiting",
+  "@documentCanvasUploadWaiting": {
+    "description": "Status of a file waiting in line to be uploaded to a canvas board."
+  },
+  "documentCanvasUploadPaused": "Paused",
+  "@documentCanvasUploadPaused": {
+    "description": "Status of a file upload its owner has paused."
+  },
+  "documentCanvasUploadPause": "Pause upload",
+  "@documentCanvasUploadPause": {
+    "description": "Tooltip of the button that pauses one file upload."
+  },
+  "documentCanvasUploadResume": "Resume upload",
+  "@documentCanvasUploadResume": {
+    "description": "Tooltip of the button that resumes a paused file upload."
+  },
+  "documentCanvasUploadCancel": "Cancel upload",
+  "@documentCanvasUploadCancel": {
+    "description": "Tooltip of the button that cancels one file upload."
+  },
   "documentCanvasToolLock": "Keep tool active after drawing",
   "@documentCanvasToolLock": {
     "description": "Whiteboard toggle: when on, the drawing tool stays selected after each shape instead of returning to Select"
@@ -24225,10 +24423,6 @@
   "@documentCanvasLink": {
     "description": "Whiteboard menu action: add or edit a link on the selected element"
   },
-  "documentCanvasEditPoints": "Edit points",
-  "@documentCanvasEditPoints": {
-    "description": "Whiteboard menu toggle: edit the individual points of a line or arrow"
-  },
   "documentCanvasLock": "Lock",
   "@documentCanvasLock": {
     "description": "Whiteboard menu action (verb): lock the selected elements so they cannot be changed"
@@ -24253,25 +24447,9 @@
   "@documentCanvasOpacity": {
     "description": "Whiteboard style: opacity slider"
   },
-  "documentCanvasFill": "Fill",
-  "@documentCanvasFill": {
-    "description": "Whiteboard style (noun): how a shape is filled"
-  },
   "documentCanvasSolid": "Solid",
   "@documentCanvasSolid": {
     "description": "Whiteboard style option: solid fill, or a continuous (not dashed) stroke"
-  },
-  "documentCanvasFillHachure": "Hachure",
-  "@documentCanvasFillHachure": {
-    "description": "Whiteboard fill option: parallel sketched lines"
-  },
-  "documentCanvasFillCrossHatch": "Cross-hatch",
-  "@documentCanvasFillCrossHatch": {
-    "description": "Whiteboard fill option: crossed sketched lines"
-  },
-  "documentCanvasFillZigzag": "Zigzag",
-  "@documentCanvasFillZigzag": {
-    "description": "Whiteboard fill option: zigzag sketched lines"
   },
   "documentCanvasStrokeWidth": "Stroke width",
   "@documentCanvasStrokeWidth": {
@@ -24305,22 +24483,6 @@
   "@documentCanvasStrokeDotted": {
     "description": "Whiteboard stroke style option"
   },
-  "documentCanvasSloppiness": "Sloppiness",
-  "@documentCanvasSloppiness": {
-    "description": "Whiteboard style: how hand-drawn (rough) the lines look"
-  },
-  "documentCanvasSloppinessArchitect": "Architect",
-  "@documentCanvasSloppinessArchitect": {
-    "description": "Whiteboard sloppiness option: precise, clean lines"
-  },
-  "documentCanvasSloppinessArtist": "Artist",
-  "@documentCanvasSloppinessArtist": {
-    "description": "Whiteboard sloppiness option: slightly hand-drawn lines"
-  },
-  "documentCanvasSloppinessCartoonist": "Cartoonist",
-  "@documentCanvasSloppinessCartoonist": {
-    "description": "Whiteboard sloppiness option: very rough, sketchy lines"
-  },
   "documentCanvasEdges": "Edges",
   "@documentCanvasEdges": {
     "description": "Whiteboard style: corners of a shape, sharp or round"
@@ -24333,10 +24495,6 @@
   "@documentCanvasRound": {
     "description": "Whiteboard style option: rounded corners, or a curved arrow"
   },
-  "documentCanvasBreakPolygon": "Break polygon",
-  "@documentCanvasBreakPolygon": {
-    "description": "Whiteboard action: open a closed line shape back into a line"
-  },
   "documentCanvasArrowType": "Arrow type",
   "@documentCanvasArrowType": {
     "description": "Whiteboard style: the path an arrow takes (straight, curved, elbow)"
@@ -24344,10 +24502,6 @@
   "documentCanvasArrowSharpElbow": "Sharp elbow",
   "@documentCanvasArrowSharpElbow": {
     "description": "Whiteboard arrow type: right-angle path with sharp corners"
-  },
-  "documentCanvasArrowRoundElbow": "Round elbow",
-  "@documentCanvasArrowRoundElbow": {
-    "description": "Whiteboard arrow type: right-angle path with rounded corners"
   },
   "documentCanvasArrowheadStart": "Start arrowhead",
   "@documentCanvasArrowheadStart": {
@@ -24373,41 +24527,9 @@
   "@documentCanvasArrowheadTriangle": {
     "description": "Whiteboard arrowhead shape: filled triangle"
   },
-  "documentCanvasArrowheadTriangleOutline": "Triangle outline",
-  "@documentCanvasArrowheadTriangleOutline": {
-    "description": "Whiteboard arrowhead shape: hollow triangle"
-  },
-  "documentCanvasArrowheadCircle": "Circle",
-  "@documentCanvasArrowheadCircle": {
-    "description": "Whiteboard arrowhead shape: filled circle"
-  },
-  "documentCanvasArrowheadCircleOutline": "Circle outline",
-  "@documentCanvasArrowheadCircleOutline": {
-    "description": "Whiteboard arrowhead shape: hollow circle"
-  },
-  "documentCanvasArrowheadDiamondOutline": "Diamond outline",
-  "@documentCanvasArrowheadDiamondOutline": {
-    "description": "Whiteboard arrowhead shape: hollow diamond (rhombus)"
-  },
-  "documentCanvasArrowheadCrowfootOne": "Crow's foot: one",
-  "@documentCanvasArrowheadCrowfootOne": {
-    "description": "Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): exactly one"
-  },
-  "documentCanvasArrowheadCrowfootMany": "Crow's foot: many",
-  "@documentCanvasArrowheadCrowfootMany": {
-    "description": "Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): many"
-  },
-  "documentCanvasArrowheadCrowfootOneOrMany": "Crow's foot: one or many",
-  "@documentCanvasArrowheadCrowfootOneOrMany": {
-    "description": "Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): one or many"
-  },
   "documentCanvasFont": "Font",
   "@documentCanvasFont": {
     "description": "Whiteboard style: font of the selected text"
-  },
-  "documentCanvasFontHandDrawn": "Hand-drawn",
-  "@documentCanvasFontHandDrawn": {
-    "description": "Whiteboard font option: a handwriting-style font"
   },
   "documentCanvasFontNormal": "Normal",
   "@documentCanvasFontNormal": {
@@ -24449,24 +24571,8 @@
   "@documentCanvasTextAlignMiddle": {
     "description": "Whiteboard text alignment option: centered vertically"
   },
-  "documentCanvasLinkToElement": "Link to element",
-  "@documentCanvasLinkToElement": {
-    "description": "Whiteboard link editor button: link to another element on the board instead of a URL"
-  },
-  "documentCanvasLinkPickElement": "Click an element to link to it",
-  "@documentCanvasLinkPickElement": {
-    "description": "Whiteboard prompt shown while choosing the element a link points to"
-  },
-  "documentCanvasLinkedElement": "Another element on this board",
-  "@documentCanvasLinkedElement": {
-    "description": "Whiteboard link bar: shown in place of a URL when the link points to another element"
-  },
   "documentCanvasLinkEdit": "Edit link",
   "@documentCanvasLinkEdit": {
-    "description": "Whiteboard link bar button"
-  },
-  "documentCanvasLinkRemove": "Remove link",
-  "@documentCanvasLinkRemove": {
     "description": "Whiteboard link bar button"
   },
   "documentCanvasFindHint": "Find on canvas",

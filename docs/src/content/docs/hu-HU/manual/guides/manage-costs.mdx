@@ -1,67 +1,64 @@
 ---
-title: Költségek kezelése
-description: Nézze meg, mennyit költenek az ügynökei, korlátozza egy autonóm futtatás költését és csökkentse a tokenfelhasználást.
+title: Költségek, megfigyelhetőség és diagnosztika
+description: Kövesse nyomon és korlátozza az ügynökök költését, vizsgálja az élő futtatásokat és a szkriptnaplókat, és hibaelhárítsa azokat az ügynököket, amelyek nem indulnak el.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Minden ügynökfuttatás rögzíti a tokenjeit és a becsült költségét. Az árakat a models.dev katalógusából vesszük; ha a katalógus nem tud árat megadni egy modellhez, például egy helyi modellhez, a költség **0 $**, miközben a tokenszámok továbbra is rögzítésre kerülnek.
+Nyissa meg a **Megfigyelhetőség** elemet az oldalsáv láblécéből a használat, a költségek, az élő ügynökök, a minőségi értékelések és a kódmód-futtatások megtekintéséhez (a szerveren a legutóbbi 2000 futtatást olvassa be). Az árakat a models.dev adja; az árazatlan és a helyi modellek **$0** értéket rögzítenek.
 
-## Nézze meg, mennyit költ
+A címsorban lévő **használati chip** a csatlakoztatott fiókok élő csomagkvóta-ablakait és előre fizetett egyenlegeit is mutatja.
 
-### Megfigyelhetőség
+## Megfigyelhetőség fülei
 
-Nyissa meg a **Megfigyelhetőség** menüpontot az oldalsáv láblécéből. A **Használat** lap a tokenek összesített számát és az aktivitást mutatja időben. A **Betekintések** lap a fő költségnézet:
-
-- Aktivitási és költségdiagramok, valamint a költség megoszlása a fő ügynök, annak alügynökei és a tanácsadója között
-- A legnagyobb költségű ügynökök (az első tíz, a többi megjelenítéséhez kapcsolóval). Egy ügynök kiválasztásakor a lap többi része arra az ügynökre szűrődik
-
-A többi lapot, és azt, hogy mely futtatásokat olvassa be a központ, a [Megfigyelhetőség olvasása](/hu-HU/kezikonyv/gyakorlati-utmutatok/megfigyelhetoseg/) oldalon találja.
-
-### Szolgáltatói csomag használata
-
-A címsorban lévő használati jelvény mutatja, hogy az egyes csatlakoztatott szolgáltatói csomagokból mennyit használt el, vagy az előre fizetett fiókon mennyi egyenleg maradt. Nyissa meg, és láthatja az egyes fiókok használati időszakait és azok visszaállításának idejét. A szolgáltató oldala a **Beállítások → Szerver → Modellszolgáltatók** alatt és a tálcapanel ugyanezt mutatja.
-
-### Egyetlen ügynök futtatásai
-
-**Beállítások → Munkaterület → Ügynökök** → válasszon ki egy ügynököt → a **Naplók** felsorolja a futtatásait. Ez a lap nem mutat költséget; ehhez a **Betekintések** lap ügynöktáblázatát használja.
-
-## Egy autonóm futtatás korlátozása
-
-Ezeknek a futtatásoknak van költési plafonjuk. Az a futtatás, amelyet üzenet küldésével indít, nincs.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Futtatás | Plafon |
+| Fül | Mit mutat |
 | --- | --- |
-| Egy cél szakasza | 5 dollár, vagy a cél költségkeretének maradéka, ha az kevesebb |
-| Egy cél | 50 dollár, hacsak meg nem adja a `--budget <dollars>` kapcsolót |
-| Egy cél átnézése | 2 dollár, vagy ami maradt, a cél terhére |
-| Egy ütemezés vagy figyelő által indított futtatás | 5 dollár; az ütemezés a saját költési plafonjánál áll meg (50 dollár, hacsak nem adja meg a `--budget` kapcsolót, vagy a munkaterület alapértelmezése) |
-| Egy cél utáni átnézés, vagy a `/refine` | 1 dollár |
+| **Használat** | Összes token, aktív sorozatok, egyéves aktivitásnaptár (napi / heti / halmozott), 7 és 30 napos trendek és modellmegoszlás |
+| **Betekintések** | Költségdiagramok tartomány, ügynök, modell, állapot és szerep szerint szűrve, **Költség szerep szerint** (fő / alügynök / tanácsadó), **Tokenmodell (5 tengely)**, legfontosabb ügynökök, futtatási lista és csak helyben tárolt frusztrációjel-számlálók |
+| **Élő** | Futó ügynökök élő átirattal és **Ügynök kilövése** gombbal, a flotta **Workerek** és **Feladatok** nézete, valamint csak helyben tárolt **Beállított korlátok** / célok (csak tájékoztató jellegűek, nem állítják le a futtatásokat) |
+| **Minőség** | Képesség-értékelési kampányok, a legutóbbi futtatások benchmarkja (sikerességi arány, **Költség / feladat**, kísérletek, másolható Markdown-jelentés) és értékelési csomagok |
+| **Kódfuttatások** | A jobb felső gomb, amely felsorolja az összes [kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) szkriptet, szűrhető eredmény, futtatás vagy ügynök szerint |
 
-- Egy korlátos futtatás leáll, amikor a díjköteles költése eléri a korlátot.
-- A cél, amely eléri a költségkeretét, a **Költségkeret kimerítve** állapotban áll le, és csak magasabb költségkerettel folytatódik, amit csak az adhat meg, aki elindította.
-- Az orkesztrációs plafonnál visszatartott pipeline-futtatás addig vár, amíg a kérője meg nem nyomja a **Plafon emelése** gombot a pipeline-futtatás oldalán.
+## Az autonóm költés korlátozása és a tokenhasználat csökkentése
 
-## A tokenfelhasználás csökkentése
+Az interaktív csevegési körökre nincs kemény korlát. Az autonóm futtatásokra az alábbi korlátok vonatkoznak:
 
-- **Hosszú beszélgetés tömörítése.** Írja be a `/compact` parancsot, hogy a régebbi előzményeket összefoglalóba tömörítse. Lásd: [Beszélgetési előzmények](/hu-HU/kezikonyv/fogalmak/beszelgetesi-elozmenyek/).
-- **Válassza ki az erőfeszítési szintet.** Az ügynök **Gondolkodási erőfeszítés** beállítása (**Beállítások → Munkaterület → Ügynökök**) azokat a szinteket kínálja, amelyeket a modellje megad.
-- **Válasszon modellt ügynökönként.** Egy triage-ügynök olcsó modellen futhat, míg egy architektúra-ügynök drága modellen.
-- **Keresse meg a szokatlanul nagy tokenszámú futtatásokat.** Nyissa meg bármely szokatlan futtatás átiratát a **Betekintések** futtatási listájában. Gyakori okok a hosszú rendszerprompt vagy persona, egy olyan beszélgetés, amelyet tömöríteni kellett volna, és egy olyan feladat, amelyet több feladatra kellett volna bontani.
+| Futtatás típusa | Alapértelmezett plafon |
+| --- | --- |
+| Cél (`--budget <dollars>`) | összesen 50 $ (szakaszonként 5 $, véleményezésenként 2 $, a célra terhelve) |
+| Ütemezett / figyelő futtatás | 5 $/futtatás; 50 $ ütemezési plafon (vagy `--budget` / a munkaterület alapértelmezése) |
+| Cél utáni véleményezés vagy `/refine` | 1 $ |
+
+Ha egy korlátozott futtatás eléri a plafonját, leáll: céloknál a **Költségkeret kimerítve** állapot lép életbe, az orchestrációs plafonon visszatartott pipeline-futtatásoknál pedig a **Plafon emelése** gomb segít.
+
+**Token-használat csökkentése:** hosszú csevegéseknél futtassa a `/compact` parancsot, csökkentse ügynökönként a **Gondolkodási erőfeszítés** értékét, használjon olcsóbb modelleket a triázs- és szintetizáló ügynökökhöz, és vizsgálja meg a szokatlanul drága átiratokat a **Betekintések** részben.
+
+## Egy ügynök diagnosztizálása
+
+Ha egy ügynök nem válaszol vagy hibázik, fentről lefelé haladva vizsgálja meg a következőket:
+
+1. **Futtatási naplók:** nyissa meg a **Beállítások → Munkaterület → Ügynökök → `<agent>` → Naplók → Megtekintés** menüpontot a nyers eseményfolyamhoz (a **Leállítás** és a **Futó leállítása** vezérlők a futó futtatásokat kezelik).
+   - *Nincsenek futtatások:* az üzenet nem `@`-említette megfelelően az ügynököt; ellenőrizze a 2. lépést.
+   - *Azonnali hiba:* indítási hiba, hiányzó hitelesítő adat, vagy a *„Ezen a szerveren nincs homokozó, ezért az ügynököket csak a tulajdonosa futtathatja itt”* üzenet (lásd: [Védelmi szabályzatok és homokozó-szabályzatok](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/)).
+   - *Elakadt futtatás:* állítsa le, és ellenőrizze a **Speciális → Néma időkorlát (perc)** beállítást.
+2. **Háttérrendszer-vizsgálat:** **Beállítások → Szerver → Modellszolgáltatók → Észlelt futtatók**. Kattintson a **Frissítés** gombra a szerver gépének `PATH` változójának újravizsgálásához. (A grafikus felületről indított alkalmazások kimaradhatnak a csak shellben elérhető `PATH`-bejegyzésekből.)
+3. **Szerver állapota:** **Beállítások → Szerver → Kapcsolat és állapot**, vagy `curl http://localhost:9030/healthz`.
+4. **Gazdagép-diagnosztika:** a **Beállítások → Szerver → Karbantartás → Diagnosztika és adatvédelem** részben látható a gazdagép által kínált homokozó-háttérrendszerek listája, a beágyazómodell állapota és a **Naplózási szint**.
+
+### Gyakori javítások
+
+- **Nem lehet leküldeni vagy PR-t nyitni:** a `Control Center policy: …` üzenet azt jelenti, hogy egy szabályzat megtagadta a műveletet, vagy egy jóváhagyás lejárt (**Beállítások → Munkaterület → Ügynökjogosultságok**). A hitelesítő adatokkal kapcsolatos hibák azt jelentik, hogy a GitHub nincs csatlakoztatva, vagy a GitHub App nincs telepítve az adott repóra.
+- **A szerver nem indul:** hiányzik egy natív könyvtár vagy a kódmód-futtató (nincs leromlott működésű tartalék). Telepítse újra, vagy futtassa a `scripts/natives/build_natives.sh && scripts/build_server.sh` parancsot.
+- **Kódmód nem érhető el (`repl` hiányzik):** ellenőrizze a **Beállítások → Munkaterület → Kódmód** részt, vagy a `code_mode=…` indítási naplósort.
+- **A művelet csendben megtagadva:** a válasz nélkül maradt jóváhagyások időtúllépéskor automatikusan megtagadódnak.
 
 ## Kapcsolódó útmutatók
 
-- [Megfigyelhetőség olvasása](/hu-HU/kezikonyv/gyakorlati-utmutatok/megfigyelhetoseg/)
-- [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
-- [Adapterek és modellek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/)
-- [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/)
-- [Ügynökkonfiguráció-referencia](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/)
+- [Modellszolgáltatók és adapterek](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/)
+- [Hosszú távú célok](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
+- [Korlátok és homokozói szabályzatok](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/)
 
 ## Kapcsolódó fogalmak
 
-- [Ügynökindítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/)
+- [Eszközkontextus és kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/)
+- [Kiértékelések és minőség](/hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg/)

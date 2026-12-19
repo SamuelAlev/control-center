@@ -1,74 +1,54 @@
 ---
-title: Beérkezett üzenetek triázsolása
-description: Dolgozzon az egységes Beérkezettel — tisztázza, mi blokkolja, nézze át, mi vár Önre, és kövesse a saját PR-jeit.
+title: Beérkezett, értesítések és hírfolyam
+description: Jóváhagyások és pull requestek rendezése a Beérkezettben, az értesítési szabályok és a csendes órák hangolása, valamint az RSS/Atom-hírcsatornák követése.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/beerkezett-uzenetek-triazsolasa
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-A Beérkezett gyűjti össze mindazt, ami blokkolja Önt, vagy kifejezetten Öntől kér valamit: a függőben lévő ügynök-jóváhagyásokat, a sikertelen jegyszinkronizálásokat, a döntésre váró célokat és javaslatokat, valamint minden olyan pull requestet, amelyben Ön átnézőként vagy szerzőként érintett.
+Három felület segít abban, hogy zaj nélkül követhesse a munkáját: a **Beérkezett** (ami most intézkedést igényel), az **Értesítések** (riasztások asztali gépen, webes és telefonos felületen), valamint a személyes **Hírfolyam** (RSS/Atom-olvasás).
 
-## A Beérkezett megnyitása
+## A Beérkezett rendezése
 
-1. Kattintson az oldalsávon a **Beérkezett** elemre. A jelvénye a függőben lévő
-   ügynök-jóváhagyásokat, a sikertelen szinkronizálásokat és az átnézésére váró
-   nyitott PR-eket számolja.
-2. Vagy nyomja meg a <kbd>⌘K</kbd> kombinációt, és futtassa a **Beérkezett**
-   navigációs parancsot.
+Kattintson az oldalsávon a **Beérkezett** elemre (vagy nyomja meg a `Cmd/Ctrl+K` → **Beérkezett** billentyűkombinációt). Jelvénye a függőben lévő ügynök-jóváhagyásokat, a sikertelen szinkronizálásokat és az Ön átnézésére váró PR-okat számolja.
 
-## A Beérkezett olvasása
+- **Figyelmet igénylő sáv:** megjeleníti a függőben lévő ügynök-megerősítéseket, a sikertelen jegyszinkronizálásokat, az átnézést vagy válaszokat igénylő célokat és a fejlesztési javaslatokat, a legsürgősebbtől kezdve. Kattintson minden kártyán az **Átnézés** vagy a **Nyitott** gombra; a kártyák a megoldás után automatikusan eltűnnek.
+- **Pull request szakaszok:** **Az Ön átnézésére van szükség** (beleértve a csapatok átnézési kéréseit), **Visszaküldve Önnek**, **Jóváhagyva**, **Piszkozatok**, **Átnézőkre vár**, **Összefésülés és nemrég összefésülve** és **Szerzőre vár**. A GitHubról, GitLabról és Bitbucketről származó PR-ok együtt jelennek meg.
+- **Gyors szűrés:** nyomja meg az `f` billentyűt (szövegmezőn kívül), hogy státusz, szerző, átnéző, tároló, dátum vagy gyorsan átnézhető elemek szerint szűrjön. Csukja össze azokat a szakaszokat, amelyeket nem rendez. A Beérkezett szűrői függetlenek maradnak a PR-sortól.
+- **Művelet:** kattintson bármely sorra a PR-munkaasztal megnyitásához, vagy frissítsen az eszköztárról, hogy minden kódhostot újra lekérdezzen.
 
-A rögzített **Figyelmet igényel** sáv a pull requestek fölött áll, a legsürgősebb elöl, majd a leghosszabban várakozók. Alatta a PR-ek aszerint csoportosulnak, hogy mi történik velük: **Az Ön átnézésére van szükség**, **Visszaküldve Önnek**, **Jóváhagyva**, **Piszkozatok**, **Átnézőkre vár**, **Összefésülés és nemrég összefésülve**, **Szerzőre vár**. A felső szakaszok azok, amelyek _Önre_ várnak; a többi azt mutatja, hol tartanak _az Ön_ PR-jei. Az **Az Ön átnézésére van szükség** szakasz azokat a PR-eket is tartalmazza, amelyek még egy olyan csapatot kérnek, amelynek Ön tagja.
+## Értesítések beállítása
 
-A munkaterület összes forge-jából származó pull requestek ugyanabban a szakaszban jelennek meg. Ha egy forge le van állva vagy nincs csatlakoztatva, a többi változatlan marad; lásd [Kódszolgáltató csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/#vegyes-munkaterületek). A **Minden elolvasva** csak akkor jelenik meg, ha a Beérkezett megbízhat az üressége. Ellenkező esetben megmondja, miért lehet téves, például: **Nem sikerült megerősíteni a GitHub-fiókját** vagy **A GitHub lehet, hogy nem elérhető**.
+Az értesítések megjelennek a **harangban** (munkaterületenként az utolsó 200, szinkronizált olvasottsági állapottal), hangos **asztali operációs rendszer-riasztásként**, valamint a Távoli alkalmazáson keresztül **telefonos riasztásként** (lásd: [Telefonos alkalmazás és eszközpárosítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)).
 
-## A figyelmet igénylő sáv feldolgozása
+Nyissa meg a **Beállítások → Ön → Értesítések** menüpontot, és kapcsolja be vagy ki a kategóriákat: **Ügynökök** (`Agent finished`, `Agent needs attention`), **Pull requestek** (közzétett, összefésült, említések, átnézési kérések, ellenőrzések, szálak, emlékeztetők), **Üzenetek** (említések), **Jegyek** (hozzárendelt, állapotváltozott), **Naptár** (`Meeting starting soon`, `Calendar disconnected`) és **Gépek** (`Enclosure updates`).
 
-A sáv minden kártyájához egyetlen következő művelet tartozik:
+- **Jóváhagyás értesítésekből (asztali gépen):** az **Egy ügynök figyelmet igényel** riasztások időérzékenyek, közvetlenül megjelenítik a **Jóváhagyás** / **Tiltás** gombokat, 3, 10, 25 és 45 perc után emlékeztetnek, ha nincs válasz, és a kezelést követően eltűnnek.
+- **Tároló elnémítása:** kattintson a **Tároló némítása** gombra a harangban megjelenő PR-értesítésen (a visszavonás a **Némított tárolók** alatt érhető el).
+- **Csendes órák és hang:** az **Ütemezés** alatt kapcsolja be a **Csendes órák** lehetőséget (alapértelmezés: 22:00–08:00), és állítsa be az értekezlet **Riasztás előideje** értékét (5–30 perc, alapértelmezés: 5). A **Hang** alatt válasszon hangot és hangerőt. A **Hamarosan kezdődő megbeszélés** és a **PR közzétéve** **sürgős** értesítések, amelyek áttörik a csendes órákat és a fókuszmódot.
+- **Harang vezérlése:** használja a **Mind olvasottnak jelölése** vagy a **Mind törlése** gombot, vagy az egyes elemek menüjének műveleteit. A harang megnyitása nem jelöli automatikusan olvasottnak az elemeket.
 
-1. Ha egy kártya függőben lévő ügynökmegerősítés, kattintson az **Átnézés**
-   gombra — annak az ügynöknek a terére kerül, annak függőben lévő
-   megerősítésével. Ott hagyja jóvá vagy utasítsa el (lásd
-   [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)).
-2. Ha egy kártya szerint **A szinkron sikertelen** egy szállítónál, kattintson a **Nyitott** gombra: a **Beállítások → Munkaterület → Integrációk** oldalra jut, amelynek **Szinkron állapota** kártyája megmutatja az egyes kapcsolatok utolsó szinkronizálását, és felajánlja a **Szinkronizálás most** gombot.
-3. Ha egy kártya **A cél átnézésre vár** vagy **A célnak szüksége van Önre** üzenetet mutat, kattintson az **Átnézés** gombra: a cél oldalára jut, ahol jóváhagyhatja, folytathatja vagy megválaszolhatja, amire vár (lásd: [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)). Csak azok a célok jelennek meg, amelyeken Ön jogosult intézkedni.
-4. Ha egy kártyán **Fejlesztés javasolva** szerepel, kattintson az **Átnézés** gombra — a javaslathoz jut, ahol elfogadhatja vagy elutasíthatja.
-3. A kártyák maguktól eltűnnek, amint a mögöttes állapot megoldódik (az ügynök választ kap, a szinkronizálás helyreáll, a cél továbblép, a javaslatról döntés születik) — nincs mit kézzel elvetni.
+:::tip[macOS-tipp]
+Állítsa a Control Center riasztási stílusát **Állandó** értékre a **macOS Rendszerbeállítások → Értesítések** menüben, hogy a jóváhagyási kártyák addig látszanak, amíg nem intézkedik.
+:::
 
-## Szűrés arra, ami blokkol
+<details>
+<summary>Amikor az értesítések el vannak némítva vagy csendesek</summary>
 
-1. Nyomja meg az <kbd>f</kbd> billentyűt (amikor nincs szövegmezőre fókuszálva),
-   hogy megnyissa a szűrőmenüt, vagy kattintson az eszköztár szűrőgombjára.
-2. Válassza az állapot, a szerző, az átnézők, a tartalom, a repó
-   tulajdonosa/neve, a dátumtartományok vagy a gyorsan átnézhető jelző bármilyen
-   kombinációját. A menü jellemzőnkénti darabszámai megmutatják, hány beérkezett
-   elemre illeszkedik az egyes beállítások.
-3. Az aktív szűrők címkeként jelennek meg a lista feletti sávban; kattintson egy
-   címke ✕ jelére az adott feltétel elvetéséhez.
-4. A bal oldali sávval ugorhat a szakaszok között, és a szakaszfejlécre kattintva összecsukhat egyet, amelyet nem triázsol (például a **Piszkozatok** szakaszt, amíg az átnézéseket dolgozza fel).
+Az asztali riasztások kimaradnak, ha az értesítések vagy a kategória ki van kapcsolva, ha már azt a képernyőt nézi, ha a fókuszmódban be van kapcsolva az **Értesítések blokkolása** (a sürgősek kivételével), vagy ha aktívak a csendes órák (a sürgősek kivételével). A harang továbbra is naplózza őket. A rendesen befejeződő célok és ütemezések csendben érkeznek (csak a harangba, hang nélkül). A meg nem említett emberi csevegőüzenetek soha nem küldenek értesítést, megosztott tereken pedig az ügynökválaszok az adott futtatást elindító személynek szólnak.
 
-Az itteni szűrők függetlenek a PR-várólistától — a Beérkezett szűkítése soha nem
-változtatja meg a várólista szűrőit, és fordítva.
+</details>
 
-## Művelet egy PR-elemmel
+## A hírfolyam összeállítása
 
-1. Kattintson bármelyik sorra a PR részletei oldal megnyitásához.
-2. Ha a PR **Az Ön átnézésére van szükség** állapotban van, nézze át, és küldje
-   be a döntését — lásd
-   [PR átnézése és összefésülése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pr-atnezese-es-osszefesulese/).
-3. Ha a PR **Visszaküldve Önnek** állapotban van (módosítást kértek vagy a CI
-   elhasalt), küldjön javításokat a checkoutból, vagy adja át a folytatást egy
-   ügynöknek.
-4. Ha a PR **Jóváhagyva** állapotban van, fésülje össze a részletei oldalról.
-5. Ha inkább delegálná az átnézést ahelyett, hogy maga végezné el, lásd [Átnéző ügynökök indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezo-ugynokok-inditasa/).
+A **Hírfolyam** csak az Ön számára látható, és minden munkaterületen és eszközön követi Önt (első használatkor alapértelmezés szerint 14 hírforrás van beállítva).
 
-A Beérkezett élőben frissül. Ha elavult adatokra gyanakszik, kattintson az eszköztár frissítés gombjára, hogy most ellenőrizze az összes csatlakoztatott forge-ot.
+1. Kattintson az oldalsávon a **Hírfolyam** elemre a **Mind**, **Olvasatlan** és **Mentett** nézetek közötti váltáshoz, szűrhet forrás szerint vagy kereshet, és váltani tud a rács és a lista elrendezés között. Egy cikk megnyitása olvasottnak jelöli, a könyvjelzővel pedig menthető.
+2. Nyissa meg a **Beállítások → Ön → Hírfolyam** menüpontot, és kattintson a **Hírfolyam hozzáadása** gombra (RSS/Atom URL, név és opcionális egyéni `User-Agent`). A privát vagy helyi hálózatokon lévő hírcsatornákat a rendszer elutasítja.
+3. Bármikor kattintson a **Mind frissítése** gombra (30 percenként automatikusan frissül). Egy hírcsatorna kikapcsolásával szüneteltetheti, szerkesztéshez pedig törölheti és újra hozzáadhatja.
+4. **Beépített olvasó (macOS/Windows asztali gép):** a **Cikkek megnyitása az alkalmazásban** és a **Hirdetések, követők és cookie-sávok blokkolása** alapértelmezés szerint be van kapcsolva. A **Szűrőlisták** alatt frissítheti a szűrőlistákat, vagy a **Megbízható oldalak** alatt a hibásan működő oldalakat vehet fel az engedélyezőlistára. Linuxon és a weben a cikkek a böngészőben nyílnak meg.
 
 ## Kapcsolódó útmutatók
 
-- [PR átnézése és összefésülése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pr-atnezese-es-osszefesulese/)
-- [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)
-- [Átnéző ügynökök indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezo-ugynokok-inditasa/)
-
-## Kapcsolódó fogalmak
-
-- [Ügynökindítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/)
+- [Az alkalmazás személyre szabása](/hu-HU/kezikonyv/gyakorlati-utmutatok/fokuszmod/)
+- [Pull requestek átnézése és összefésülése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pr-atnezese-es-osszefesulese/)
+- [Telefonos alkalmazás és eszközpárosítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)

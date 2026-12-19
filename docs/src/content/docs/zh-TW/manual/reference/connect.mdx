@@ -1,310 +1,46 @@
 ---
 title: Control Center Connect 參考
-description: Connect 看得到與永遠看不到什麼、三種模式、工作區自己的選擇、安裝身分、封存的憑證、設定信任，以及每一項設定、操作與狀態代碼。
+description: Connect 能看到與看不到的內容、模式、各工作區的覆寫設定、封存的憑證、操作、狀態碼、環境變數與安全事件。
 slug: zh-TW/手冊/參考/connect
-sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
+sourceHash: 0c526a958f56aa7389f20650f35a5f3e8f830c6f
 ---
 
-Control Center Connect 會為尚未註冊自己應用程式的伺服器執行供應商登入。伺服器可以
-使用 Control Center 代管的 Connect、其組織自行執行的 Connect
-（[執行 Connect 伺服器](/zh-TW/手冊/操作指南/執行-connect-伺服器/)），或者都不使用。
-這個選擇位於 **設定 → 伺服器 → 單一登入 → Control Center Connect**、
-`cc_server connect`，或 `CC_CONNECT_URL`。工作區預設跟隨此選擇，除非管理員在 **設定 → 工作區 → 整合** 中為該工作區選擇了其他選項（[每個工作區的選擇](#每個工作區的選擇)）。
+Connect 會為沒有自有供應商應用程式的伺服器處理 OAuth 登入（`github`、`google`、`linear`、`linear_app`、`slack`），以及 Klipy GIF 搜尋（`klipy`）。請在 **設定 → 伺服器 → 單一登入**、`cc_server connect`，或 `CC_CONNECT_URL`（`hosted` \| `off` \| URL）中設定。
 
-## 通道
+## 模式與各工作區覆寫
 
-在**使用我自己的應用程式**（或尚未有人選擇前），通道使用伺服器自己的應用程式（若已完整設定），否則無法使用。使用 Control Center Connect 或自訂 Connect 時，Connect 會服務其提供的每個通道：伺服器自己的應用程式保留但不使用，無論是登入、伺服器自動化或伺服器回報的狀態。已選定自身選擇的工作區則依該選擇執行每個通道。
+- **伺服器模式**：`unset`、`hosted`（`https://connect.usectrl.dev`，以 Ed25519 簽署的設定）、`custom`（HTTPS 或回送 `http`，首次使用時釘選應用程式與用戶端 ID）、`off`（僅限自有應用程式）。
+- **各工作區覆寫**（**設定 → 工作區 → 整合**）：`inherit`（*與此伺服器相同*）、`hosted`、`own`（絕不回退至伺服器或 Connect）、`custom`（僅限公開 HTTPS；若 `CC_CONNECT_URL` 已鎖定伺服器，則會被封鎖）。
 
-| 通道         | 自有應用程式需要                                 | 透過 Connect                                              |
-| ------------ | ------------------------------------------------ | --------------------------------------------------------- |
-| `github`     | App id、私鑰、用戶端 id 與用戶端密鑰             | 人們登入共用的 GitHub App                                 |
-| `google`     | 用戶端 id 與用戶端密鑰                           | 人們連接 Google Calendar                                  |
-| `linear`     | 用戶端 id                                        | 人們登入 Linear                                           |
-| `linear_app` | 用戶端 id                                        | 由工作區管理員連接 Linear 的應用程式執行者                |
-| `slack`      | 工作區自己的 Slack 應用程式連線                  | 由工作區管理員把 Slack 連接到共用的 Slack 應用程式        |
-| `klipy`      | `KLIPY_APP_KEY`                                  | GIF 搜尋，由 Connect 代理                                 |
+## Connect 可見與不可見的內容
 
-只設定了一部分的自有應用程式會讓它的通道成為錯誤狀態，絕不會悄悄退回 Connect。選擇**使用我自己的應用程式**的工作區永遠不會經過伺服器的應用程式或任何 Connect，對任何提供者都是如此。變更伺服器的 Connect 選擇不會讓任何選擇了自身選擇的工作區登出。
+| 可見 | 不可見 |
+| --- | --- |
+| 安裝 ID、請求簽章、封存內的不透明工作區 ID | 未張貼的原始碼、儲存庫內容、差異、PR 文字 |
+| 以機器人身分張貼的審查或留言文字（僅存在記憶體中，絕不儲存或記錄） | 工單、逐字稿、工作區資料庫內容 |
+| 登入期間的帳號、單一儲存庫 GitHub 權杖的目標儲存庫 | 伺服器應用程式密鑰、靜態儲存的重新整理權杖、Linear 密鑰 |
+| Slack 團隊綁定、事件參照、斜線指令文字、Klipy 查詢 | Slack 訊息文字（抵達即丟棄）、密碼、配對與 LLM 金鑰 |
 
-## Connect 看得到與永遠看不到什麼
+暫存的登入與 nonce 會在 **10 分鐘**後過期（連續 5 次錯誤代碼會結束登入）；單一儲存庫的 GitHub 權杖最多有效 8 小時，機器人權杖最多有效 1 小時。
 
-| Connect 看得到                                                                                | Connect 永遠看不到                                                    |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| 伺服器的安裝 ID 與請求簽章 | 原始碼、儲存庫內容或差異 |
-| 它以機器人身分發布的審查、審查留言與回覆的文字與檔案路徑，僅保存在記憶體中：絕不儲存或記錄 | 它未被要求發布的 pull request 文字 |
-| 登入期間，完成登入的那個供應商帳號                                                            | 工單、逐字稿或工作區資料庫中的任何內容                                |
-| 某份憑證屬於哪個工作區，以封存內的不透明 ID 形式呈現                                          | 伺服器自己應用程式的密鑰：它們絕不會離開伺服器                           |
-| 只適用於單一儲存庫的 GitHub 權杖是為哪個儲存庫簽發的                                          | 靜態儲存的重新整理權杖：它們只存在於伺服器保存的封存之內              |
-| 綁定到該伺服器的 Slack 團隊                                                                   | Linear 密鑰：伺服器會自行交換 Linear 的代碼                           |
-| 代理 Klipy 時的 GIF 搜尋字詞                                                                  | 密碼、配對金鑰或模型供應商金鑰                                        |
-| Slack 事件參照（團隊、頻道、訊息 id）與斜線指令文字                                           | Slack 訊息文字：Connect 在收到時就會丟棄，伺服器會自行從 Slack 讀取訊息 |
+- **安裝身分**：32 位元組的 `connect_install_key` 會衍生出每個 Connect 專屬的 Ed25519 金鑰（RFC 9421 簽章），以及 26 字元的 **安裝 ID**。
+- **共用機器人**：每台伺服器都能讀取與留言，並張貼已發布的 AI 審查（核准 **Ship**，並對嚴重的 **Block** 要求變更；絕不推送或開啟 PR，也不核准由代理開啟的 PR）。其他機器人審查寫入需要 `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`。
+- **操作**：伺服器擁有者（`connect.{status, configure, test, confirmPins, rotateKey}`）、工作區（`workspaceConnect.{status, set, test, confirmPins}`）、使用者（`oauth.{lanes, begin, status, complete, connections, disconnect}`）。
+- **狀態碼**：`hosted_unprovisioned`、`signature`、`rollback`、`unreachable`、`install_blocked`、`pins_changed`、`protocol`。
 
-Connect 會把暫存中的登入、nonce 與快取保留最多 10 分鐘，並把每小時的用量計數器保留最多兩小時。以某個人身分簽發的單一儲存庫 GitHub 權杖會一直記錄著，封存在要求它的那次登入之中，直到過期為止（最多 8 小時），因此 Connect 可以再次發放它，並在中斷連線時撤銷它。它唯一長期保存的紀錄是 Slack 綁定（每個 Slack 團隊綁定到哪台伺服器）、已退役的安裝 ID，以及以雜湊而非 ID 形式記錄、已完成登入的伺服器與帳號。錯誤只帶有代碼，絕不包含供應商的回應。日誌只以帶金鑰的雜湊記錄安裝 ID，而 GitHub 權杖則只以 GitHub 組織稽核日誌為它顯示的 `hashed_token` 記錄，因此組織擁有者可以把兩者對上。
+## Connect 伺服器環境變數
 
-## 模式
+任何密鑰都接受 `NAME_FILE`（每 30 秒內重新載入）；**雙重**密鑰也接受 `NAME_PREVIOUS` 與 `NAME_PREVIOUS_FILE`。設定無效時會以 `78` 結束。
 
-| 模式     | 設定                        | 行為                                                                                                     |
-| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 未設定   | 全新的伺服器                | 沒有任何通道使用 Connect。入門引導會請伺服器擁有者選擇                                                   |
-| `hosted` | **使用 Control Center 的應用程式** | `https://connect.usectrl.dev`，搭配一份離線簽署的設定。伺服器自己的應用程式不會被使用                                             |
-| `custom` | **使用自訂 Connect 伺服器** | 位於 HTTPS 網址（僅回送位址可用 `http`）的 Connect，首次使用時即予以信任。伺服器自己的應用程式不會被使用                                 |
-| `off`    | **使用我自己的應用程式**    | 沒有任何通道使用 Connect。只有自有應用程式能讓人們登入                                                   |
-
-伺服器環境或 `.env` 中的 `CC_CONNECT_URL` 會鎖定這個選擇：`hosted`、`off` 或一個
-Connect 網址。之後設定會顯示這個鎖定，且無法變更它。
-
-伺服器最多每 10 分鐘讀取一次 Connect 的設定，每次呼叫最多等待 5 秒。當 Connect 無法
-連線時，會繼續使用最後一份有效的設定，並由設定將其標示為過時。
-
-## 每個工作區的選擇
-
-**設定 → 工作區 → 整合 → Control Center Connect** 會為某個工作區覆寫伺服器的選擇。每位成員都能看到它以及每次登入在哪裡執行；只有工作區管理員可以變更。
-
-| 選項                          | 行為                                                                                                                                                                 |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **與此伺服器相同**            | 預設值。工作區執行伺服器擁有者選定的任何設定；選項會寫明該設定                                                                                                        |
-| **使用 Control Center 的應用程式** | Control Center 代管的 Connect，無論伺服器使用什麼                                                                                                                    |
-| **使用我自己的應用程式**      | 只使用工作區自己的應用程式：其 GitHub App、Google 用戶端、Linear 應用程式、Klipy 密鑰與 Slack 應用程式。沒有對應應用程式的提供者在此處關閉；只設定了一部分則是設定錯誤 |
-| **使用自訂 Connect 伺服器**   | 工作區指定的 HTTPS 位址上的 Connect。私人網路或本機網路上的位址會被拒絕                                                                                              |
-
-- 除**與此伺服器相同**外的任何選項，都會把每個人的 GitHub 與 Linear 登入保存在工作區自己的一個槽位中，因此它們絕不會與伺服器範圍的登入混在一起
-- 切換時會先詢問：工作區中的每個人都需要透過新的應用程式重新登入 GitHub、Linear 與 Google Calendar
-- 工作區自己的 Slack 應用程式連線在所有選項下都可用；**將 Control Center 加入 Slack** 會跟隨所選選項
-- `CC_CONNECT_URL` 也會阻止工作區擁有自己的 Connect：它們只能跟隨伺服器，或使用自己的應用程式
-- 工作區自己的自訂 Connect 只在該工作區內首次使用時受信任：那裡的**信任新應用程式**絕不會改變伺服器或其他工作區所信任的內容
-
-## 安裝身分
-
-| 項目            | 說明                                                                                                             |
-| -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 安裝金鑰        | 伺服器機密檔案中的一個 32 位元組種子（`connect_install_key`），與裝置配對金鑰分開                                 |
-| 每個 Connect 的金鑰 | 由種子與該 Connect 的位址衍生出的 Ed25519 金鑰。每個送往 Connect 的請求都以它簽署（RFC 9421）                 |
-| 安裝 ID         | 由該公開金鑰衍生出的 26 個字元。顯示在設定中，以及 `cc_server connect status` 的輸出裡                           |
-
-同一台伺服器面對每個 Connect 位址都有不同的安裝 ID。只有在金鑰被輪替時，這個 ID
-才會改變。
-
-## 封存的憑證
-
-透過 Connect 的登入會回傳一份**憑證封存**：一個只有建立它的 Connect 能開啟的加密
-資料塊。它綁定到供應商、Connect 位址、安裝 ID、工作區、供應商帳號、應用程式與密鑰
-世代。
-
-- 伺服器儲存這份封存以及它所對應的安裝 ID。存取權杖只留在記憶體中
-- 要重新整理時，伺服器會把封存送回，並取得新的存取權杖與新的封存
-- 安裝 ID 或 Connect 位址不再相符的封存，會在下次讀取時被刪除，而那個人需要重新
-  登入。這會發生在金鑰輪替、切換到另一個 Connect，或資料目錄被還原到另一台伺服器
-  之後
-- Connect 無法開啟的封存會以 `access_denied` 拒絕
-
-## GitHub 安裝
-
-共用 GitHub App 的安裝可以從每台伺服器使用。Connect 不記錄哪台伺服器可以使用它。
-
-- **設定 → 工作區 → 整合** 中的**安裝 GitHub 應用程式**會開啟該應用程式在 GitHub 上的安裝頁面
-- 單一儲存庫的權杖需要應用程式已安裝在儲存庫擁有者的帳號上，並且登入的人可以存取該儲存庫。這是該人自己的權杖，受其角色限制，絕不會更多
-- 組織可以在 GitHub 上限制 Control Center：移除安裝、縮小儲存庫範圍，或移除該人
-- 組織若強制 GitHub IP 允許清單，便無法使用代管的 Connect，因為它的位址並不固定。該組織應改為註冊自己的 GitHub App，並在自己的伺服器上或它所執行的 Connect 上使用
-- **中斷連線**只撤銷該次登入：Connect 會把其重新整理權杖用掉一次，並刪除回傳的內容，同時刪除它的使用者權杖，以及為其簽發的單一儲存庫權杖。任何地方保存的該封存副本都會停止運作。該人在其他伺服器與工作區上的登入則維持運作。若要完全從 GitHub 帳戶移除 Control Center，請在 GitHub 的**設定 → 應用程式 → 已授權的 GitHub Apps → 撤銷**中將它撤銷
-
-### 共用的機器人
-
-權杖以 App 的機器人身分（`as: app`）簽發時，對使用同一個 Connect 的每台伺服器，在 GitHub 上都顯示為同一個機器人：GitHub 無法分辨那些伺服器。
-
-- 每台伺服器都可以讓機器人讀取與留言：`read`、`review` 與 `comment`（issue 與 pull request 上的留言、標籤、指派對象與表情符號反應）
-- 對每台伺服器而言，Connect 本身會以機器人身分發布：附有結論的已發布 AI 審查、行內審查留言、審查討論串中的回覆，以及審查留言上的 👀 認領。它會先確認提出請求的人是否有權推送至該儲存庫。
-- 已發布的 AI 審查若為 **Ship** 則核准，若含嚴重發現的 **Block** 則要求變更；其他任何結果都是評論，且會撤回機器人先前的結論。機器人絕不會核准由代理開啟的 pull request。在共用的 Connect 上，只要有能推送的人登入任何伺服器，即可產生核准，因此請不要將機器人列為分支的必要審查者，或改用你自己的 GitHub App。其他所有自動化核准都會被拒絕。
-- 任何其他以機器人身分（`bot`，會寫入 pull request）所做的審查寫入，例如審查者請求，
-  只允許列於 Connect 營運者 `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` 中的伺服器。
-  其他每台伺服器都會得到 `needs_requester` 回應，並由負責的人以其自己的權杖執行該變更，
-  以其名義進行。
-- 推送、建立分支與開啟 pull request（`write`）絕不會以共用機器人的身分簽發。它們一律使用請求者自己的登入
-- 擁有自己 GitHub App 的伺服器或工作區，上述一切（包括審查）都由機器人負責
-
-### 組織擁有者與成員應知道的事
-
-- 某人登入的伺服器持有其 App 使用者權杖，用於只有該人能發出的呼叫：每個權杖最多 8 小時，並會續期直到他中斷連線為止。它可以代表他，在共用 App 已安裝且他能存取的每個儲存庫上行動。Connect 可以永久切斷某台伺服器（已退役或被拒絕的安裝），但已發出的權杖在過期前仍然有效。
-- 在組織上安裝共用 GitHub App，等於同意任何成員登入的每一台 Control Center 伺服器，而不只是某一台
-- 代管的 Connect 將其密封金鑰與共用 GitHub App 的私密金鑰保存在環境變數中，而非僅能簽署或解密的金鑰保險庫中
-- 想要自己邊界的組織，應註冊自己的 GitHub App 並執行自己的 Connect（[執行 Connect 伺服器](/zh-TW/手冊/操作指南/執行-connect-伺服器/)），或在自己的伺服器上設定該 App
-
-## 設定信任
-
-| Connect | 伺服器如何信任它的設定                                                                                                                    |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 代管    | 以編入建置版本的金鑰驗證 Ed25519 簽章。拒絕低於它見過之最高世代號的設定（`rollback`）                                                   |
-| 自訂    | 首次使用時釘選 GitHub 應用程式 id 與用戶端 id、Google 與 Linear 的用戶端 id，以及 Slack 應用程式與用戶端 id。任何變更都會暫停透過 Connect 的登入（`pins_changed`），直到伺服器擁有者按下**信任新應用程式** |
-
-## 操作
-
-伺服器的 Connect 設定都只限伺服器擁有者。
-
-| 操作                  | 作用                                                                                   |
-| --------------------- | -------------------------------------------------------------------------------------- |
-| `connect.status`      | 模式、網址、鎖定、安裝 ID、健康狀態、設定世代號，以及每條通道的來源                   |
-| `connect.configure`   | 設定 `hosted`、`custom`（搭配 `url`）或 `off`                                          |
-| `connect.test`        | 重新擷取設定並回報健康狀態                                                             |
-| `connect.confirmPins` | 接受自訂 Connect 已變更的識別碼                                                        |
-| `connect.rotateKey`   | 產生新的安裝金鑰與新的安裝 ID（`force` 會在某個 Connect 無法撤銷舊 ID 時仍將其取代）；請參閱[輪替安裝金鑰](#輪替安裝金鑰)                   |
-
-工作區自己的選擇有獨立的操作，每個操作都會指明工作區：
-
-| 操作                           | 誰                 | 作用                                                                                                       |
-| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
-| `workspaceConnect.status`      | 任何成員           | 選擇、它解析為什麼、健康狀態以及每個提供者的來源。安裝 ID 與待處理的固定項目僅限管理員                       |
-| `workspaceConnect.set`         | 工作區管理員       | 設定 `inherit`、`hosted`、`custom`（搭配 `url`）或 `own`                                                    |
-| `workspaceConnect.test`        | 工作區管理員       | 重新擷取該工作區的 Connect 設定並回報健康狀態                                                              |
-| `workspaceConnect.confirmPins` | 工作區管理員       | 接受該工作區自訂 Connect 已變更的識別碼                                                                    |
-
-登入本身使用 `oauth.lanes`、`oauth.begin`、`oauth.status`、`oauth.complete`、
-`oauth.connections` 與 `oauth.disconnect`。登入者一律是已登入的呼叫者本人。
-
-## 透過 Connect 登入
-
-1. 伺服器要求 Connect 開始該通道，並取得供應商的授權網址，在顯示之前會先檢查它。GitHub 一律會顯示其帳戶選擇器
-2. 使用者在瀏覽器中核准。供應商返回 Connect
-3. Connect 會顯示發起登入的伺服器將能以該使用者身分做什麼，以及期限多長，並僅在使用者是自己發起登入時，才請他繼續。若瀏覽器所在的網路與發起登入時不同，頁面也會說明。**取消**會結束登入：供應商的代碼絕不會被使用。
-4. 按下**繼續**後，Connect 會顯示一組 8 個字元的代碼與一個 `control-center://oauth-done` 連結。任何拿到代碼的人都會得到剛核准的存取權，因此它只能送到發起登入的地方
-5. 使用者把代碼輸入應用程式，或點開連結。伺服器以該代碼及它自己對這次請求的證明認領這次登入
-
-登入會在 10 分鐘後過期。輸錯五次代碼會結束它。不是由此應用程式發起的連結會以**登入並非從這裡發起**拒絕。超過 Connect [限制](#設定日誌與限制) 之一的呼叫會以 `rate_limited` 被拒絕，伺服器會稍後再試，且不會讓任何人登出。超過該人限制的登入會在 GitHub 上被撤銷並遭拒絕。
-
-## 輪替安裝金鑰
-
-當伺服器的密鑰檔案可能已外洩時，請輪替它。只有伺服器擁有者可以這麼做，且只能在應用程式中操作：
-
-1. 開啟 **設定 → 伺服器 → 單一登入**，在 **Control Center Connect** 卡片上按下 **輪替金鑰**，然後確認
-2. 若出現 **Connect 無法撤銷舊金鑰**，請在確認 Connect 可連線後重試一次，或按下 **仍要輪替**
-3. 若使用自訂 Connect，請將新的 **安裝 ID** 寄給其營運者，以便加入允許清單
-
-輪替時：
-
-- 讓所有人從每一條經由 Connect 的通道登出。對於舊金鑰曾用於的每一台 Connect 伺服器，伺服器都會從那裡撤銷它持有的 GitHub 與 Slack 登入（Google 登入沒有可撤銷的東西，會自然失效）
-- 在每一台那樣的 Connect 伺服器上退役舊的安裝 ID，請求以舊金鑰簽署，並以伺服器從該 Connect 持有的一份憑證封存來證明。此後 Connect 會拒絕所有以舊金鑰發出的請求，因此從這台伺服器取得的封存或舊金鑰副本都毫無用處，而綁定到舊 ID 的 Slack 工作區會被釋放，以便它們重新連線。已發出的權杖在過期前仍然有效（機器人權杖為一小時，人員權杖為八小時）。伺服器沒有持有任何封存的 Connect 伺服器會被略過，因為沒有可退役的東西
-- 然後讓伺服器取得新的安裝金鑰與新的安裝 ID
-- 若 Connect 伺服器無法連線，或拒絕退役舊 ID，會在切換金鑰前停止。**仍要輪替** 會不論如何都切換金鑰；此時舊的安裝 ID 會在該 Connect 上持續可用，直到其權杖過期，對 GitHub 而言最長 8 小時。
-- 不影響透過伺服器自有應用程式的登入
-
-## 狀態代碼
-
-| 代碼                   | 意義                                                                 |
-| ---------------------- | -------------------------------------------------------------------- |
-| `hosted_unprovisioned` | 這個建置版本沒有代管設定金鑰                                         |
-| `signature`            | 代管設定未通過簽章檢查                                               |
-| `rollback`             | Connect 提供的設定比伺服器已見過的更舊                               |
-| `unreachable`          | 伺服器無法連到 Connect                                               |
-| `install_blocked`      | Connect 不允許這個安裝 ID，或它已被退役                              |
-| `pins_changed`         | 自訂 Connect 公告了不同的應用程式識別碼                              |
-| `protocol`             | Connect 的回應格式是這台伺服器無法理解的                             |
-
-## Connect 伺服器設定
-
-你所執行的 Connect（[執行 Connect 伺服器](/zh-TW/手冊/操作指南/執行-connect-伺服器/)）會從環境變數讀取每項設定。任何密鑰也可以改由掛載的檔案提供：以 `NAME_FILE` 取代 `NAME`（同時設定兩者會被拒絕）。Connect 每 30 秒至多重新讀取該檔案一次，並保留最後一個有效值。標示為 **dual** 的密鑰，在輪替期間也接受 `NAME_PREVIOUS`（或 `NAME_PREVIOUS_FILE`）。
-
-當 Connect 的設定不安全、開放或僅完成一半時，它會拒絕啟動（結束代碼 `78`），並印出錯誤的變數名稱。變數不完整的供應商會被排除在設定之外，並以 `provider_unavailable` 回應。
-
-### 位址與存取
-
-| 變數                            | 預設值    | 意義                                                                                                                             |
-| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECT_PUBLIC_URL`            | 必要      | 標準的公開網址。HTTPS，或僅限回送位址的 `http`。帶有路徑表示掛載。不可有查詢字串或片段                                           |
-| `CONNECT_ALLOWED_INSTALLS` | 必填 | 以逗號分隔的安裝 ID。`*` 僅在搭配已簽署的設定時才會被接受 |
-| `CONNECT_DENY_INSTALLS`         |           | 即使已被允許也會遭拒的安裝 ID                                                                                                    |
-| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | 數字形式的 GitHub 擁有者 ID。設定後，只會為這些擁有者所擁有的儲存庫簽發儲存庫權杖。它不限制誰能登入：獲准使用此 Connect 的人仍會取得他們自己的 App 使用者權杖。若只想為一個組織服務，請讓 App 只對它保持私有                                                |
-| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` | | 可讓應用程式的機器人進行除已發布 AI 審查、審查留言與回覆以外之審查寫入的安裝 ID。預設為空；`*` 會被拒絕，且每個 ID 也必須被允許 |
-| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | 繫結位址與連接埠                                                                                                         |
-| `CONNECT_TRUST_PROXY`           | `0`       | `X-Forwarded-For` 中受信任的代理跳數（0 到 8）。只用於依位址的限制、登入頁面的網路提示，以及記錄中的位址。位於代理之後時，`0` 會把每個用戶端都計為代理，而日誌會對此說明一次                                                           |
-
-### 供應商通道
-
-| 變數                            | 預設值    | 意義                                                                                                                             |
-| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |         | GitHub App                                                                  |
-| `CONNECT_GITHUB_CLIENT_SECRET`                                              |         | 密鑰，雙值                                                                  |
-| `CONNECT_GITHUB_APP_PRIVATE_KEY` | | 密鑰。App 的私密金鑰（PEM）
-| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |         | Google 用戶端。密鑰為雙值                                                   |
-| `CONNECT_LINEAR_CLIENT_ID`                                                  |         | Linear 應用程式。沒有密鑰                                                   |
-| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |         | Slack 應用程式                                                              |
-| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |         | 密鑰，雙值                                                                  |
-| `CONNECT_KLIPY_APP_KEY`                                                     |         | Klipy GIF 搜尋金鑰。密鑰，雙值                                              |
-| `CONNECT_KLIPY_MODE`                                                        | `proxy` | `proxy` 會把金鑰留在 Connect；`key` 會把它交給伺服器                        |
-| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`     | GitHub、Google 與 Slack：記錄在新封存中的世代                               |
-| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`     | GitHub、Google 與 Slack：較舊的封存必須重新登入                             |
-| `CONNECT_<LANE>_ACCEPTS_NEW` | `true` | GitHub、Google、Linear 與 Slack：設為 `false` 會停止新的登入，而既有登入仍會持續更新 |
-
-### 封存、狀態與儲存
-
-| 變數                            | 預設值    | 意義                                                                                                                             |
-| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` 或 `gcp-kms`                                                                                       |
-| `CONNECT_SEAL_KEYS`                                       |                            | 密鑰，`local` 必要。以逗號分隔的 `kid:key` 項目，最新的在前；較舊的項目仍可解密                            |
-| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`，`gcp-kms` 必要                                           |
-| `CONNECT_STATE`                                           | `memory`                   | 單一執行個體用 `memory`，多個執行個體用 `redis`。已滿的記憶體儲存會拒絕新的登入與請求，而不是忘掉仍在使用中的項目                                                            |
-| `CONNECT_REDIS_URL`                                       |                            | 密鑰。`redis://` 或 `rediss://`。Redis 須為 6.2 或更新版本並設定 `maxmemory-policy noeviction`，兩者都會在啟動時檢查                                                                            |
-| `CONNECT_REDIS_CA_FILE`                                   |                            | `rediss://` 使用的 CA 憑證組合                                                                             |
-| `CONNECT_BINDINGS`                                        | `file`                     | Slack 團隊綁定存放的位置：`file` 或 `firestore`                                                           |
-| `CONNECT_DATA_DIR`                                        | `data`（映像中為 `/data`） | 存放 `bindings.json` 與 `sightings.txt`。由一個 Connect 鎖定：同一目錄上的第二個 Connect 不會啟動 |
-| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` 資料庫         | 用於 `CONNECT_BINDINGS=firestore`。Firestore 沒有回應時，Connect 不會啟動                                                                          |
-
-### 設定、日誌與限制
-
-| 變數                            | 預設值    | 意義                                                                                                                             |
-| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| `CONNECT_SIGNED_CONFIG_FILE` | | 離線簽署的設定，原樣提供，並每 30 秒重新讀取。由 Control Center 的代管 Connect 使用 |
-| `CONNECT_SIGNED_CONFIG` | | 同一份已簽署的設定，直接以內嵌方式提供，於啟動時讀取一次。同時設定兩者會被拒絕 |
-| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | 簽署的設定必須通過驗證的金鑰                                                                        |
-| `CONNECT_CONFIG_EPOCH`                  | `1`                | 自行代管的 Connect 所產生之設定的世代號                                                             |
-| `CONNECT_LOG_HMAC_KEY`                  | 每個行程隨機產生   | 密鑰。設定它，可讓代替安裝 ID 的標記在重新啟動與不同執行個體之間保持穩定                            |
-| `CONNECT_SENTRY_DSN` | | 密鑰。一個 https Sentry DSN，錯誤行與安全訊號會回報到該處：錯誤類型、堆疊框架、路由與請求 ID，絕不包含訊息、內文或標頭
-| `CONNECT_SENTRY_ENVIRONMENT` | `self-hosted` | Sentry 環境
-| `CONNECT_LOG_PUSH_URL` | | 一個 `https` 位址，每條日誌行也會分批送達此處。僅在迴路位址或 `.internal` 主機上才使用純 `http` |
-| `CONNECT_LOG_PUSH_AUTHORIZATION` | | 密鑰。每批隨請求送出的 `Authorization` 標頭，例如 `Basic …` 或 `Bearer …` |
-| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` 每批送出一個陣列，`ndjson` 每條日誌行送出一行 |
-| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | 由 `/v1/version` 回報                                                                               |
-| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | 每個安裝的請求數                                                                                    |
-| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | 每個位址的請求數（IPv6 位址以 /64 計算）                                                                                    |
-| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | 整個執行個體的請求數                                                                                    |
-| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600` | 每個位址的 Slack 事件與指令投遞，與其他請求分開計算
-| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100` | 整個執行個體的 Slack 事件與指令投遞
-| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | 每個團隊的 Slack 事件數                                                                             |
-| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | 每個安裝的 GIF 搜尋次數                                                                             |
-| `CONNECT_RATE_KLIPY_IP_PER_MINUTE` | `240` | 每個位址的 GIF 搜尋次數，跨所有伺服器
-| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60` | 每個位址開始的登入次數
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30` | 每個 GitHub 帳戶在一台伺服器上簽發的權杖數（登入、重新整理、儲存庫權杖）
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × 上列值（`120`） | 同一 GitHub 帳戶跨所有伺服器的相同限制
-| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600` | 每個位址簽發的 GitHub 權杖數
-| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500` | 整個應用程式新的 GitHub 登入數
-| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120` | 每台伺服器的機器人權杖數
-| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240` | 每個提出請求的 GitHub 帳戶的機器人權杖數，跨伺服器
-| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000` | 整個應用程式的機器人權杖數
-| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500` | 整個應用程式的重新整理與儲存庫權杖。新的登入有上方所列的自身限制
-| `CONNECT_GITHUB_TOKEN_CAP_WARN` | `10` | 一個 GitHub 帳戶可持有的有效儲存庫權杖數，超過後 Connect 會記錄警告
-| `CONNECT_RATE_RETIRE_IP_PER_HOUR` | `10` | 每個位址退役的安裝 ID（IPv6 以 /48 計算）
-
-每個安裝、每個位址與整個實例的請求限制是以實例為單位計算；其他限制則透過狀態儲存區共享。
-
-### 健康檢查端點
-
-| 路徑 | 回應內容 |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `/healthz` | 程序會回應。映像檔的健康檢查（`cc-connect --healthcheck`）會探測它 |
-| `/readyz` | 狀態與繫結儲存區會回應；若使用 Redis，它仍會執行 `maxmemory-policy noeviction` |
-| `/v1/version` | 協定、版本與映像檔摘要 |
-
-### 安全性記錄事件
-
-| 事件 | 層級 | 意義 |
-| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
-| `security.refusals` | error | 同一種拒絕重複出現。仍在呼叫的已封鎖或已退役伺服器，或因錯誤確認代碼而作廢的登入，會立即計入；錯誤簽章、重放攻擊，以及爆發後已耗盡的限制，則在爆發後計入 |
-| `security.install_first_seen` | warn | 伺服器首次為某人完成登入 |
-| `security.account_new_install` | error | 已在某台伺服器登入的帳號，又在另一台伺服器登入：可能是某人受騙而批准了陌生人的伺服器，也可能是某人擁有兩台伺服器 |
-| `security.sightings_unrecorded` | warn, error | 首次登入無法被記錄（儲存區失敗，或已持有 200,000 筆摘要）。該登入仍會完成 |
-| `oauth.done_refused` | warn | 同意頁面的回答被拒絕。原因 `origin` 或 `no_origin` 表示代理伺服器丟棄了 `Origin` 或 `Sec-Fetch-Site`，或 `CONNECT_PUBLIC_URL` 不是瀏覽器使用的位址 |
-
-為了分辨新舊，Connect 會在 `sightings.txt` 中保存安裝 ID 與帳號 ID 的雜湊值，絕不保存 ID 本身。
+- **位址與存取**：`CONNECT_PUBLIC_URL` *（必填）*、`CONNECT_ALLOWED_INSTALLS` *（必填）*、`CONNECT_DENY_INSTALLS`、`CONNECT_GITHUB_ALLOWED_OWNERS`、`CONNECT_GITHUB_REVIEW_BOT_INSTALLS`、`CONNECT_HOST`（`0.0.0.0`）、`CONNECT_PORT`（`8790`）、`CONNECT_TRUST_PROXY`（`0`–`8`）。
+- **供應商通道**：`CONNECT_GITHUB_{APP_ID, APP_SLUG, CLIENT_ID, CLIENT_SECRET*, APP_PRIVATE_KEY}`、`CONNECT_GOOGLE_{CLIENT_ID, CLIENT_SECRET*}`、`CONNECT_LINEAR_CLIENT_ID`、`CONNECT_SLACK_{APP_ID, CLIENT_ID, CLIENT_SECRET*, SIGNING_SECRET*}`、`CONNECT_KLIPY_{APP_KEY*, MODE=proxy|key}`、`CONNECT_<LANE>_{SECRET_GENERATION, MIN_SEAL_GENERATION, ACCEPTS_NEW}`。*（`*` 表示雙重密鑰。）*
+- **封存與狀態**：`CONNECT_SEAL_BACKEND`（`local`\|`gcp-kms`）、`CONNECT_SEAL_KEYS`、`CONNECT_KMS_KEY`、`CONNECT_STATE`（`memory`\|`redis`）、`CONNECT_REDIS_URL`、`CONNECT_REDIS_CA_FILE`、`CONNECT_BINDINGS`（`file`\|`firestore`）、`CONNECT_DATA_DIR`（`/data`）、`CONNECT_FIRESTORE_{PROJECT, DATABASE}`。
+- **設定、日誌與限制：** `CONNECT_SIGNED_CONFIG[_FILE]`、`CONNECT_CONFIG_PUBLIC_KEYS`、`CONNECT_CONFIG_EPOCH`（`1`）、`CONNECT_LOG_HMAC_KEY`、`CONNECT_SENTRY_{DSN, ENVIRONMENT}`、`CONNECT_LOG_PUSH_{URL, AUTHORIZATION, FORMAT=json|ndjson}`、`CONNECT_{VERSION, IMAGE_DIGEST}`，以及 `CONNECT_RATE_*` 限制（預設每個安裝 `600/m`、每個 IP `300/m`、全域 `500/s`、Slack hook `600/m` IP / `100/s` 全域 / `600/m` 團隊、Klipy `120/m` 安裝 / `240/m` IP、登入 `60/10m` IP、GitHub 權杖 `30/h` 帳號安裝 / `120/h` 帳號 / `600/h` IP / `500/h` 交換 / `1500/h` 上限、機器人鑄造 `120/h` 安裝 / `240/h` 帳號 / `3000/h` 上限、退役 `10/h` IP）。
+- **健康端點：** `/healthz`、`/readyz`、`/v1/version`。
+- **安全記錄事件：** `security.refusals`、`security.install_first_seen`、`security.account_new_install`、`security.sightings_unrecorded`、`oauth.done_refused`。
 
 ## 另請參閱
 
-- [執行 Connect 伺服器](/zh-TW/手冊/操作指南/執行-connect-伺服器/)
-- [建立 GitHub App](/zh-TW/手冊/操作指南/github-app/)
-- [`cc_server` CLI](/zh-TW/手冊/參考/cc-server-cli/)
+- [託管 Control Center Connect](/zh-TW/手冊/操作指南/執行-connect-伺服器/)
+- [GitHub、GitLab 與 Bitbucket](/zh-TW/手冊/操作指南/連接程式碼託管/)
+- [`cc_server` CLI 與備份參考](/zh-TW/手冊/參考/cc-server-cli/)

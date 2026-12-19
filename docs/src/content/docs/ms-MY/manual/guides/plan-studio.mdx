@@ -1,84 +1,59 @@
 ---
-title: Bekerja dalam Plan Studio
-description: Semak, sunting, anggar, bezakan dan luluskan rancangan dalam editor Plan Studio serta jalankan buku panduan berparameter.
+title: Mod pelan dan Studio Pelan
+description: Minta ejen mencadangkan pelan berstruktur atau orkestrasi seluruh pasukan, semak kos dan risiko dalam Studio Pelan, dan luluskan sekali untuk menjalankannya.
 slug: ms-MY/manual-pengguna/panduan-cara/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Untuk mengetahui apa itu orkestrasi dan dokumen rancangan, lihat [Orkestrasi](/ms-MY/manual-pengguna/konsep/orkestrasi/) dan [Gunakan modus pelan](/ms-MY/manual-pengguna/panduan-cara/modus-pelan/).
+Apabila tugas terlalu besar atau berisiko untuk terus menyunting, minta pelan dahulu. Control Center mempunyai dua aliran kerja perancangan, kedua-duanya disemak dalam **Studio Pelan**:
 
-## Buka rancangan
+- **Mod pelan (`/plan`):** satu ejen membuat penyelidikan secara baca sahaja dan menghantar pelan langkah demi langkah yang dilaksanakan dalam perbualan yang sama selepas diluluskan.
+- **Orkestrasi (mod `Orchestrate`):** seorang pengorkestra (biasanya ejen CEO anda) memecahkan matlamat besar kepada peranan, sub-tiket, penyelidikan atau perbincangan secara pilihan, dan sintesis. Kelulusan menukarkannya kepada pipeline yang boleh dijalankan.
 
-Sesuatu rancangan kepunyaan perbualan yang menghasilkannya: tekan **Terbuka** pada baris rancangan itu dalam perbualan, dan Plan Studio terbuka sebagai tab penyunting di sebelah perbualan itu.
+## Mod pelan (`/plan`)
 
-Untuk melihat setiap rancangan, pilih **Rancangan** dalam palet arahan (⌘K).
+Tukar perbualan kepada mod **Rancang** melalui menu juntai mod (bahagian bawah kiri komposer), `Shift+Tab`, atau `/plan <request>`.
 
-Satu **dokumen rancangan** dibuka secara baca sahaja, dengan soalan penjelasan yang ditanya oleh ejen dan jawapan yang diterimanya dipaparkan di atas graf. Anda menyemak, membuat anggaran dan meluluskan atau menolak dokumen itu, dan dokumen yang diluluskan menunjukkan keadaan langsung setiap langkah.
+1. Ejen membaca fail dan bertanya soalan penjelasan tanpa menyunting apa-apa.
+2. Ia menghantar kad pelan berstruktur dalam sembang (larian yang berakhir tanpa `submit_plan` memaparkan amaran yang kelihatan; baca amaran itu, bukan sekadar lencana *selesai*).
+3. Klik **Terbuka** untuk memeriksanya dalam Studio Pelan (dibuka automatik jika ia tiba dalam masa 30 saat semasa anda memerhati).
+4. **Semak semula:** balas dalam sembang semasa ia menunggu kelulusan untuk meminta perubahan.
+5. **Luluskan:** klik **Luluskan dan jalankan** (sembang) atau **Luluskan rancangan** (Studio Pelan). Perbualan kembali ke mod **Ejen** dan menjalankan setiap langkah terus dalam benang.
 
-## Sunting DAG
+## Jalankan orkestrasi
 
-Anda boleh menyunting **orkestrasi** semasa ia dicadangkan. Kanvas dipacu papan kekunci:
+1. Buka atau cipta ruang dengan **tiket sauh** dan tukar mod perbualan kepada **Orkestrakan** (pilihan).
+2. `@`-sebut pengorkestra anda (cth. `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Klik **Terbuka** pada kad cadangan untuk menyemak, menyunting, dan menganggar dalam Studio Pelan.
+4. Klik **Luluskan rancangan** (memerlukan akses tulis kepada repo ruang itu). Kelulusan mengupah sebarang peranan baharu, mencipta pasukan dan projek, dan melancarkan pipeline deterministik yang bertindak sebagai anda.
+5. Ikuti kemajuan pada tiket sauh, baris rancangan ruang, atau halaman larian **Pipeline**. Jika perbelanjaan mencecah bajet rancangan, ia dijeda sehingga anda klik **Naikkan had**. Hentikan awal dengan **Batal orkestrasi** / **Batal larian**.
 
-1. Tekan **n** untuk menambah langkah. Ia muncul dipilih sebagai "Langkah baharu"; namakannya semula dalam pemeriksa di sebelah kanan.
-2. Tekan **e** pada langkah yang mesti berjalan dahulu, kemudian klik langkah yang bersandar (atau pilih dan tekan **Enter**) untuk menyambungkan kebergantungan.
-3. Tekan **x** untuk memotong kebergantungan terbaharu langkah yang dipilih, atau togol kebergantungan tepat dalam editor kebergantungan pemeriksa.
-4. Tekan **Padam** untuk membuang langkah yang dipilih.
+## Kerja dalam Studio Pelan
 
-Dalam pemeriksa, anda juga boleh menyunting perihalan, peranan dan skema output langkah itu. Suntingan disimpan sebagai semakan baharu selepas jeda singkat; ralat pengesahan, yang dipaparkan dalam bar kelulusan, menyekat penyimpanan sehingga anda membetulkannya.
+Buka mana-mana pelan dari kad perbualannya atau tekan `Cmd/Ctrl+K` → **Rancangan**. Dokumen pelan (dari `/plan`) dibuka secara baca sahaja; cadangan **orkestrasi** boleh disunting semasa dicadangkan:
 
-Langkah penyelidikan, perbincangan dan sintesis ialah baca sahaja, begitu juga mana-mana langkah yang kerjanya sudah berjalan.
+- **Sunting graf (papan kekunci):** `n` menambah langkah, `e` menyambungkan kebergantungan (kemudian klik sasaran atau tekan `Enter`), `x` memotong kebergantungan terbaharu, dan `Delete` membuang langkah yang dipilih. Sunting perihalan, peranan dan skema output dalam pemeriksa kanan (langkah penyelidikan, perbincangan, sintesis dan langkah yang sudah dijalankan adalah baca sahaja).
+- **Anggarkan kos, masa & risiko:** klik **Anggaran** dalam bar kelulusan untuk julat kos/tempoh bagi setiap langkah dan jejari letupan (*"Belum ada sejarah"* bermakna tidak diketahui, bukan murah).
+- **Bandingkan & undur versi:** buka **Versi** di sebelah kiri untuk membandingkan semakan atau mengundur rancangan yang dicadangkan.
+- **Luluskan atau sambung semula:** **Luluskan rancangan**, **Tolak**, **Teruskan nod** (untuk langkah yang dijeda), atau **Batal larian**. Pada **telefon**, anda boleh meluluskan langkah individu (**Luluskan yang dipilih dan jalankan**) dan melebarkannya kemudian (**Luluskan langkah tambahan**).
 
-Jika orkestrator menyemak semula rancangan semasa anda menyunting, simpanan anda ditolak dengan mesej "Rancangan sudah berubah". Buka semula semakan semasa dan buat semula suntingan anda.
+## Jalankan buku panduan
 
-## Baca anggaran kos, masa dan risiko
+**Buku panduan** ialah templat rancangan tersimpan dengan pemegang tempat `{{param}}`:
 
-Tekan **Anggar** dalam bar kelulusan.
+1. Dalam bahagian **Buku panduan** pada hab Rancangan (atau `Cmd/Ctrl+K`), klik **Jalankan** pada buku panduan.
+2. Isi parameternya, pilih **Tiket sauh**, dan klik **Cadangkan rancangan**.
 
-- Setiap langkah mendapat lencana dengan julat kos dan bilangan larian lepas yang berada di belakangnya, atau "Belum ada sejarah" apabila peranannya tidak pernah berjalan. Pilih langkah untuk julat tempohnya dan jejari letupan (fail dan simbol yang disentuhnya), atau "tidak diketahui" apabila langkah itu tidak menamakan mana-mana.
-
-Anggap "Belum ada sejarah" sebagai "tiada siapa tahu", bukan "murah". Bajet juga menahan larian sebaik sahaja ia sedang dilaksanakan; lihat [Orkestrasi](/ms-MY/manual-pengguna/konsep/orkestrasi/#belanjawan-menahan-larian).
-
-## Bezakan semakan dengan cadangan terdahulu
-
-Setiap suntingan dan setiap semakan oleh orkestrator menambah pada panel **Versi** di sebelah kiri rancangan orkestrasi.
-
-1. Klik semakan untuk membandingkannya dengan cadangan semasa.
-2. Jika rancangan masih proposed, klik ikon undur pada sesuatu semakan untuk kembali kepadanya.
-
-## Luluskan, tolak atau luaskan rancangan
-
-**Luluskan rancangan** dalam bar kelulusan meluluskan setiap langkah; **Tolak** membuang rancangan itu. Meluluskan, menyimpan semakan, **Luluskan yang dipilih** dan **Teruskan nod** memerlukan akses tulis kepada repositori ruang.
-
-Sebaik orkestrasi mula melaksana, bar berubah:
-
-- Jika sesuatu langkah berhenti untuk bertanya di tengah larian, pilihnya dan
-  tekan **Teruskan nod** untuk menyambungnya semula.
-- Tekan **Batal larian** untuk menghentikan keseluruhan orkestrasi.
-
-**Teruskan nod** dan **Luluskan yang dipilih** tergolong kepada orang yang larian itu bertindak untuk (pentadbir ruang kerja apabila ia tidak bertindak untuk sesiapa). Dokumen rancangan yang sedang dilaksanakan hanya menawarkan **Batal larian**.
-
-Pada telefon, **Rancangan** menyenaraikan dokumen rancangan ruang kerja. Di sana anda boleh meluluskan keseluruhan rancangan atau hanya langkah yang anda pilih (**Luluskan yang dipilih dan jalankan**), dan meluluskan lebih banyak langkah kemudian (**Luluskan langkah tambahan**).
-
-## Jalankan buku panduan dengan parameter
-
-Buku panduan ialah templat rancangan tersimpan dengan pemegang tempat `{{param}}` dalam matlamat, tajuk langkah, perihalan dan gesaannya.
-
-1. Dalam bahagian **Buku panduan** hab, tekan **Jalankan** pada buku panduan itu (atau pilih buku panduan itu dalam palet ⌘K).
-2. Isi parameternya.
-3. Pilih **Tiket sauh** yang menjadi sandaran cadangan rancangan itu, kemudian tekan
-   **Cadangkan rancangan**.
-
-Menjalankan buku panduan hanya **mencadangkan** rancangan; ia dibuka dalam Plan Studio sebagai dicadangkan dan tiada apa yang dilaksanakan sehingga anda meluluskannya.
-
-Ejen mencipta dan menjalankan buku panduan dengan alat `create_playbook` dan `run_playbook`; lihat [Rujukan alat MCP](/ms-MY/manual-pengguna/rujukan/alat-mcp/).
+Menjalankan buku panduan hanya mencadangkan rancangan. Tiada apa yang dilaksanakan sehingga anda meluluskannya.
 
 ## Panduan berkaitan
 
-- [Gunakan modus pelan](/ms-MY/manual-pengguna/panduan-cara/modus-pelan/): cara ejen menghasilkan dokumen rancangan dengan `submit_plan`
-- [Jalankan orkestrasi](/ms-MY/manual-pengguna/panduan-cara/jalankan-orkestrasi/): kitaran hayat lulus-sekali dari sisi perbualan
-- [Cipta pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/): apabila anda perlukan logik yang tidak dapat diungkapkan oleh buku panduan
-- [Pantau larian pipeline](/ms-MY/manual-pengguna/panduan-cara/pantau-pipeline/): paparan enjin bagi rancangan yang diluluskan
+- [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/)
+- [Pipeline dan pencetus](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
+- [Matlamat jangka panjang](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)
+- [Tiket dan projek](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/)
 
 ## Konsep berkaitan
 
-- [Orkestrasi](/ms-MY/manual-pengguna/konsep/orkestrasi/)
+- [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/)
+- [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/)

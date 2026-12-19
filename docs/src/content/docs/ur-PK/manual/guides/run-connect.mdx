@@ -1,189 +1,69 @@
 ---
-title: Connect سرور چلائیں
-description: cc-connect Docker image سے اپنا Control Center Connect چلائیں، یا اسے cc_server کے اندر mount کریں، تاکہ آپ کے سرورز لوگوں کو ان provider apps کے ذریعے sign in کرائیں جو آپ نے رجسٹر کی ہیں۔
+title: Control Center Connect کی میزبانی کریں
+description: اختیاری Connect سائن اِن سروس کو Docker کے ساتھ یا cc_server کے اندر mount کر کے خود ہوسٹ کریں، تاکہ متعدد سرورز provider apps شیئر کریں۔
 slug: ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/connect-سرور-چلائیں
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect ان سرورز کے لیے provider sign-ins (GitHub، Google Calendar، Linear اور Slack) چلاتا ہے جنہوں نے اپنی apps رجسٹر نہیں کیں۔ اپنا Connect اُس وقت چلائیں جب کئی سرورز کو apps کا ایک ہی مجموعہ بانٹنا ہو جو آپ کے پاس رہے۔ Connect کیا دیکھ سکتا ہے اور کیا نہیں، یہ [Connect حوالہ](/ur-PK/ہدایت-نامہ/حوالہ/connect/) میں ہے۔
+**Control Center Connect** ان سرورز کے لیے provider sign-ins (GitHub، Google Calendar، Linear، Slack) سنبھالتا ہے جنہوں نے اپنی apps رجسٹر نہیں کیں۔ جب کئی سرورز کو OAuth apps کا ایک ہی مجموعہ شیئر کرنا ہو تو اپنا Connect چلائیں۔ (ایک ہی سرور کے لیے **ترتیبات → سرور → Single sign-on → Provider apps** زیادہ آسان ہے۔)
 
-:::note[آپ کو شاید اس کی ضرورت نہ ہو]
-ایک سرور اس کے بجائے اپنی apps خود رجسٹر کر سکتا ہے: **ترتیبات → سرور → سنگل سائن آن → فراہم کنندہ ایپس**، جہاں **میری GitHub ایپ بنائیں** ایک قدم میں GitHub سیٹ کر دیتا ہے۔
-:::
+تمام environment variables اور security events [Control Center Connect حوالہ](/ur-PK/ہدایت-نامہ/حوالہ/connect/) میں ہیں۔
 
-## پیشگی شرائط
+## Docker میں Connect سیٹ اپ کریں
 
-- Connect کے لیے ایک عوامی **HTTPS** پتہ، جیسے `https://connect.example.com`، جو TLS ختم کرنے والے proxy کے پیچھے ہو۔ سادہ `http` صرف loopback پر قبول ہوتا ہے
-- Docker، یا ایک `cc_server` جسے آپ اضافی environment variables کے ساتھ دوبارہ شروع کر سکیں
-- ہر اس provider کے لیے apps رجسٹر کرنے کی اجازت جسے آپ سروس دینا چاہتے ہیں
-- وہ سرورز جو اسے استعمال کریں گے، ان کے owners دستیاب ہوں: ہر سرور کا ایک install id ہوتا ہے جسے آپ Connect کی allowlist میں شامل کرتے ہیں
+1. **ایک مستقل HTTPS URL چنیں** (`CONNECT_PUBLIC_URL`، مثلاً `https://connect.example.com`)۔ provider redirects، sealed credentials اور install IDs اسی سے منسلک ہوتے ہیں۔
+2. **جو provider apps چاہیں رجسٹر کریں** (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **GitHub App:** callback `<base>/oauth/github/callback`، setup `<base>/oauth/github/setup` (**Redirect on update** فعال؛ **Request user authorization during installation** غیر فعال؛ **Expire user authorization tokens** فعال)۔ Permissions: Metadata/Checks/Actions/Commit statuses/Org members (Read)، Contents/PRs/Issues (Read & write)۔
+   - **Google:** Web app OAuth کلائنٹ جس کا redirect `<base>/oauth/google/callback` ہو اور Google Calendar API فعال ہو۔
+   - **Linear:** `<base>/oauth/linear/callback` اور `<base>/oauth/linear_app/callback` کے ساتھ OAuth ایپ (صرف client ID)۔
+   - **Slack:** redirects `<base>/oauth/slack_oidc/callback` اور `<base>/oauth/slack/callback`، events `<base>/v1/hooks/slack/events`، slash commands `<base>/v1/hooks/slack/commands`، token rotation فعال۔
+3. **انسٹال آئی ڈیز جمع کریں:** ہر `cc_server` پر **ترتیبات → سرور → Single sign-on** کے تحت **اپنا Connect سرور استعمال کریں** منتخب کریں (یا `cc_server connect enable --url <base> && cc_server connect status` چلائیں) اور اس کی **انسٹال آئی ڈی** کاپی کریں۔
+4. **seal key بنائیں** (اسے کھونے سے سب کا sign-in ختم ہو جاتا ہے):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **کنٹینر شروع کریں** (پروڈکشن میں ورژن ٹیگ پن کریں؛ proxy کے پیچھے `CONNECT_TRUST_PROXY` سیٹ کریں اور `Origin` اور `Sec-Fetch-Site` جوں کے توں گزاریں؛ readiness check `/readyz` ہے):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## مرحلہ 1: پتہ منتخب کریں
+ہر سرور کے Connect کارڈ پر **Test** سے تصدیق کریں (`cc_server connect status` میں `Health ok` آنا چاہیے)۔ شائع شدہ AI ریویوز سے آگے bot ریویو لکھنے کی اجازت کے لیے install IDs کو `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` میں شامل کریں۔
 
-ابھی URL چنیں اور اسے رکھیں۔ provider redirects، sealed credentials اور ہر سرور کا install id سب `CONNECT_PUBLIC_URL` سے منسلک ہیں، اس لیے بعد میں اسے بدلنے کا مطلب ہے redirects دوبارہ رجسٹر کرنا اور ہر شخص کو دوبارہ sign in کرانا۔
+## `cc_server` کے اندر Connect کو mount کریں
 
-## مرحلہ 2: provider apps رجسٹر کریں
+`CONNECT_*` متغیرات اور `CC_SERVER_CONNECT_HOST=on` کو سرور کی `.env` فائل میں رکھیں (شیل ماحول میں کبھی export نہ کریں) اور ری اسٹارٹ کریں۔ Connect `<server>/connect` پر چلتا ہے (`CONNECT_ALLOWED_INSTALLS` درکار ہے، جس میں ہوسٹنگ سرور خود بھی شامل ہو؛ demo mode میں کبھی mount نہیں ہوتا)۔
 
-صرف وہی providers رجسٹر کریں جنہیں آپ سروس دینا چاہتے ہیں۔ جس provider کے variables نامکمل ہوں وہ چھوڑ دیا جاتا ہے، اور سرورز اسے unavailable دیکھتے ہیں۔ نیچے `<base>` سے مراد آپ کا `CONNECT_PUBLIC_URL` ہے۔
+## Connect چلائیں
 
-| Provider       | رجسٹریشن                                                                                                                                                                                                                                                              | محفوظ رکھیں                                  |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **GitHub App** | Callback URL ‏`<base>/oauth/github/callback`۔ Setup URL ‏`<base>/oauth/github/setup` کے ساتھ **Redirect on update** فعال۔ **Request user authorization (OAuth) during installation** غیر فعال رکھیں: فعال ہونے پر GitHub setup URL کو نظرانداز کرتا ہے۔ **Expire user authorization tokens** فعال رکھیں | App id، slug، client id، client secret، private key |
-| **Google**     | redirect URI ‏`<base>/oauth/google/callback` کے ساتھ **Web application** قسم کا OAuth client، اور Google Calendar API فعال                                                                                                                                              | Client id، client secret                     |
-| **Linear**     | callback URLs ‏`<base>/oauth/linear/callback` اور `<base>/oauth/linear_app/callback` کے ساتھ OAuth application                                                                                                                                                       | صرف Client id                                |
-| **Slack**      | Redirect URLs ‏`<base>/oauth/slack_oidc/callback` اور `<base>/oauth/slack/callback`۔ Event Subscriptions ‏`<base>/v1/hooks/slack/events` پر (`app_mention`، `message.*`، `assistant_thread_*`، `app_uninstalled`، `tokens_revoked`)۔ Slash commands ‏`<base>/v1/hooks/slack/commands` پر۔ Token rotation فعال | App id، client id، client secret، signing secret |
-
-GitHub App کو یہ repository permissions دیں: **Metadata** read، **Contents** read اور write، **Pull requests** read اور write، **Issues** read اور write، اور **Checks**، **Actions** اور **Commit statuses** read۔ team review requests کے لیے organization **Members** read شامل کریں۔ Webhooks بند رہ سکتے ہیں: سرورز polling کرتے ہیں۔ GitHub App کی settings میں private key بنائیں اور فائل کو seal key کی طرح ایک secret کے طور پر رکھیں۔
-
-آپ کے Connect پر ہر سرور App کا bot شیئر کرتا ہے، اور Connect شائع شدہ AI ریویوز (منظوریاں شامل) اور ریویو تبصرے اُن سب کے لیے اُس bot کے نام سے پوسٹ کرتا ہے ([مشترکہ bot](/ur-PK/ہدایت-نامہ/حوالہ/connect/#مشترکہ-بوٹ))۔ bot کے نام سے دیگر ریویو لکھنے کے لیے سرور کے install id کی ضرورت ہے، جو `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` میں ہو۔
-
-## مرحلہ 3: install ids جمع کریں
-
-Connect صرف ان سرورز کو جواب دیتا ہے جو اس کی allowlist پر ہوں۔ ہر سرور پر، اسے اپنے Connect کی طرف اشارہ کریں، پھر اس کا install id پڑھیں:
-
-1. **ترتیبات → سرور → سنگل سائن آن** پر جائیں، **Control Center Connect** کارڈ کھولیں، اور **اپنا Connect سرور استعمال کریں** منتخب کریں
-2. اپنا URL درج کریں اور save کریں۔ کارڈ سرور کا **انسٹال آئی ڈی** دکھاتا ہے
-
-سرور کے host پر terminal سے وہی کام یوں ہوتا ہے:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` install id پرنٹ کرتا ہے۔ یہ مرحلہ 5 مکمل ہونے تک `install_blocked` دکھاتا ہے، اور یہ متوقع ہے۔ ہر Connect پتے کے لیے کسی سرور کا install id مختلف ہوتا ہے۔
-
-## مرحلہ 4: ایک seal key بنائیں
-
-Connect ہر credential جو وہ واپس دیتا ہے اسے seal key سے encrypt کرتا ہے۔ ایک بنائیں اور اسے secret file کے طور پر محفوظ رکھیں:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-seal key کھو دینے کا مطلب ہے سب کو sign out کرنا: اس کے بغیر کوئی seal نہیں کھولا جا سکتا۔
-
-## مرحلہ 5: container شروع کریں
-
-ہر release `ghcr.io/samuelalev/cc-connect` کو build provenance کے ساتھ شائع کرتا ہے۔ production میں ایک version tag pin کریں۔
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-اپنی reverse proxy کو پورٹ `8790` کی طرف رکھیں اور `CONNECT_TRUST_PROXY` کو اُن proxies کی تعداد پر سیٹ کریں جو Connect کے آگے ہوں۔ proxy کو `Origin` اور `Sec-Fetch-Site` کو بغیر تبدیلی کے گزارنا ہوگا۔ کسی orchestrator کی readiness check کو `/readyz` کی طرف رکھیں۔ ہر variable اس [configuration حوالہ](/ur-PK/ہدایت-نامہ/حوالہ/connect/#connect-سرور-کی-ترتیب) میں ہے۔
-
-Connect شروع ہونے سے انکار کرتا ہے (exit code `78`) جب اس کی configuration کھلی، غیر محفوظ یا ادھوری ہو، اور بتاتا ہے کہ کون سا variable غلط ہے۔
-
-Checkpoint: ہر سرور پر Connect کارڈ میں **ٹیسٹ** دبانے پر “Connect کام کر رہا ہے۔” دکھائی دیتا ہے، اور **ہر سائن اِن کہاں چلتا ہے** ہر اس provider کے لیے **منسلک ہوں** دکھاتا ہے جو آپ نے رجسٹر کیا۔ `cc_server connect status` ایک `Health      ok` اور وہی lanes پرنٹ کرتا ہے۔
-
-## cc_server کے اندر Connect mount کریں
-
-سرور الگ container کے بجائے خود Connect کی میزبانی کر سکتا ہے۔
-
-1. `CONNECT_*` variables سرور کی `.env` فائل میں رکھیں، جیسا کہ مرحلہ 5 میں ہے۔
-   جب کوئی Connect secret سرور کے environment میں export ہو تو سرور شروع ہونے سے انکار کرتا ہے
-2. `CC_SERVER_CONNECT_HOST=on` شامل کریں
-3. سرور دوبارہ شروع کریں۔ اس کا log `embedded Connect at <url>` پرنٹ کرتا ہے
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-Connect پھر `<server>/connect` پر دستیاب ہوتا ہے:
-
-- `CONNECT_PUBLIC_URL` پیشگی طور پر سرور کے عوامی URL کا origin plus `/connect` ہوتا ہے۔ proxy کے پیچھے اسے واضح طور پر سیٹ کریں۔ راستہ بالکل `/connect` ہونا چاہیے، اور loopback نہ ہو تو HTTPS ہونا لازمی ہے
-- `CONNECT_ALLOWED_INSTALLS` پھر بھی لازمی ہے، میزبان سرور کے لیے بھی
-- demo سرور اسے کبھی mount نہیں کرتا
-
-provider redirects کو `https://<server>/connect` کے خلاف رجسٹر کریں، پھر سرورز (میزبان سمیت) کو مرحلہ 3 کی طرح اسی URL کی طرف اشارہ کریں۔
-
-## ایک سے زیادہ instances چلانا
-
-زیادہ تر تنظیموں کے لیے `CONNECT_STATE=memory` والا ایک instance کافی ہے۔ ایک ایڈریس کے پیچھے کئی instances کو `CONNECT_STATE=redis` اور `CONNECT_BINDINGS=firestore` درکار ہیں۔ مشترکہ `CONNECT_DATA_DIR` کام نہیں کرتا: پہلا Connect اسے لاک کر دیتا ہے۔
-
-## provider secret rotate کرنا
-
-کسی کو sign out نہیں ہوتا:
-
-1. provider کے پاس نیا secret بنائیں اور پرانا رکھیں
-2. پرانی قدر `NAME_PREVIOUS` میں منتقل کریں، نئی `NAME` میں رکھیں، اور `CONNECT_<LANE>_SECRET_GENERATION` بڑھائیں۔ mount کی گئی فائلیں 30 سیکنڈ کے اندر اٹھا لی جاتی ہیں
-3. sign-ins کے refresh ہونے کا انتظار کریں، پھر provider پر پرانا secret حذف کریں اور `NAME_PREVIOUS` ہٹا دیں
-
-seal key rotate کرنے کے لیے، پہلے `CONNECT_SEAL_KEYS` کے آغاز میں نیا `cc-connect-config seal-key` entry ڈالیں اور پرانا entry اس وقت تک رکھیں جب تک اس کی seals refresh نہ ہو جائیں۔
-
-سرور کا owner ایپ میں اپنے سرور کی install key خود تبدیل کرتا ہے؛ دیکھیں [install key تبدیل کریں](/ur-PK/ہدایت-نامہ/حوالہ/connect/#install-key-rotate-کرنا)۔
-
-## app تبدیل کرنا
-
-سرورز اپنے پہلے استعمال پر یاد رکھتے ہیں کہ آپ کے Connect نے کون سی app اور client ids کا اعلان کیا تھا۔ اگر آپ کوئی app بدلتے ہیں تو ہر سرور کے Connect کارڈ پر **Connect کی ایپس بدل گئی ہیں** ظاہر ہوتا ہے، اور Connect کے ذریعے sign-ins اس وقت تک رک جاتے ہیں جب تک اس کا owner **نئی ایپس پر بھروسہ کریں** نہ دبائے۔ تبدیلی سے پہلے سرور owners کو بتا دیں، تاکہ وہ جانیں کہ یہ prompt آپ کی طرف سے ہے۔
-
-## سرور کو block کرنا
-
-اس کا install id `CONNECT_DENY_INSTALLS` میں شامل کریں اور restart کریں۔ اس کا owner دیکھتا ہے “Connect نے اس سرور کی انسٹال آئی ڈی بلاک کر دی ہے۔ اپنے Connect سرور کے آپریٹر سے رابطہ کریں۔” اور اس پر ہر Connect sign-in رک جاتا ہے۔ پہلے سے جاری ٹوکن خود بخود ختم ہو جاتے ہیں: کسی شخص کے ٹوکن 8 گھنٹے کے اندر، اور bot کے ٹوکن 1 گھنٹے کے اندر۔
-
-## حملوں کی اطلاع حاصل کرنا
-
-1. `CONNECT_SENTRY_DSN` سیٹ کریں اور Sentry میں نئے issues کے لیے alert rule شامل کریں۔ Sentry کو صرف یہ پتا چلتا ہے کہ کیا ہوا اور کتنی بار ہوا، سرور، پتہ یا account کبھی نہیں
-2. `CONNECT_LOG_PUSH_URL` سیٹ کریں تاکہ ہر log line آپ کے اپنے log store میں رہے، اور بعد میں دیکھ سکیں کہ وہ کس کی تھی۔ وہ store اس account سے باہر رکھیں جو Connect کو host کرتا ہے
-
-وہ واقعات جو الرٹ کے لائق ہیں، [سیکیورٹی لاگ ایونٹس](/ur-PK/ہدایت-نامہ/حوالہ/connect/#سیکیورٹی-لاگ-ایونٹس) کے تحت درج ہیں۔
-
-## خرابیوں کا ازالہ
-
-### ایک سرور کہتا ہے Connect نے اسے block کیا ہے
-
-اس کا install id `CONNECT_ALLOWED_INSTALLS` میں نہیں ہے، `CONNECT_DENY_INSTALLS` میں ہے، یا key rotation سے retire ہو چکا ہے۔ id اس وقت بدلتا ہے جب اس کا owner key rotate کرے؛ نیا id مانگیں۔
-
-### کسی ایک provider پر ہر sign-in ناکام ہوتا ہے
-
-اس کا ایک variable غائب ہو سکتا ہے، اس لیے Connect نے وہ lane نکال دی۔ startup log دیکھیں۔ GitHub کو app id، slug، client id، client secret اور private key، پانچوں درکار ہیں؛ Google کو client id اور secret دونوں چاہئیں۔
-
-### sign-ins redirect mismatch سے ناکام ہوتے ہیں
-
-provider کے پاس رجسٹر کیا گیا redirect `CONNECT_PUBLIC_URL` سے بالکل مطابقت نہیں رکھتا۔ mount شدہ Connect کے لیے scheme، host، port اور `/connect` راستہ موازنہ کریں۔
-
-### رضامندی کے صفحے پر جاری رکھنے سے “یہ لنک ختم ہو گیا ہے” دکھائی دیتا ہے
-
-اگر log میں `oauth.done_refused` دکھے جس کی وجہ `origin` یا `no_origin` ہو، تو proxy یا تو `Origin` یا `Sec-Fetch-Site` کو گرا دیتی ہے، یا `CONNECT_PUBLIC_URL` وہ پتہ نہیں جو لوگوں کے براؤزر استعمال کرتے ہیں۔
-
-### AI ریویوز منظور نہیں ہوتے، یا بڑے ریویوز ناکام رپورٹ ہوتے ہیں
-
-اگر کسی شخص کے کھولے ہوئے، بغیر تبدیلی کے pull request پر **Ship** ریویو تبصرے کے طور پر پوسٹ ہو، یا کوئی بڑا ریویو ناکام رپورٹ ہو حالانکہ وہ GitHub پر نظر آتا ہے، تو اپنے Connect کو سرور کے ورژن پر اپ ڈیٹ کریں۔
-
-### سب کو دوبارہ sign in کرنا پڑا
-
-seal key بدل گئی یا گم ہو گئی، کسی سرور نے اپنی key rotate کی، یا کسی سرور کا ڈیٹا کسی دوسری مشین پر بحال ہوا۔ ایک sealed credential صرف اسی install اور Connect کے لیے کھلتا ہے جنہوں نے اسے بنایا۔
+- **متعدد instances:** `CONNECT_STATE=redis` اور `CONNECT_BINDINGS=firestore` استعمال کریں (`CONNECT_DATA_DIR` شیئر نہ کریں)۔
+- **sign out کیے بغیر provider secrets بدلیں:** پرانی قدر `NAME_PREVIOUS` میں منتقل کریں، نئی `NAME` میں رکھیں، اور `CONNECT_<LANE>_SECRET_GENERATION` بڑھائیں (mount شدہ فائلیں 30 سیکنڈ میں ری لوڈ ہوتی ہیں)۔
+- **seal keys بدلیں:** `CONNECT_SEAL_KEYS` میں نئی کلید سب سے آگے شامل کریں، اور پرانی کلید اس وقت تک رکھیں جب تک seals ری فریش نہ ہو جائیں۔
+- **ایپ بدلنا:** سرور کے مالکان کو **Connect کی ایپس بدل گئی ہیں** نظر آتا ہے اور انہیں **نئی ایپس پر بھروسہ کریں** پر کلک کرنا ہوتا ہے۔
+- **کسی سرور کو بلاک کریں:** اس کی install ID کو `CONNECT_DENY_INSTALLS` میں شامل کریں اور ری اسٹارٹ کریں (موجودہ tokens صارفین کے لیے 8 گھنٹے اور bots کے لیے 1 گھنٹے میں ختم ہو جاتے ہیں)۔
+- **الرٹنگ:** `CONNECT_SENTRY_DSN` (گمنام گنتی) اور `CONNECT_LOG_PUSH_URL` (آڈٹ لاگ اسٹور) سیٹ کریں۔
 
 ## متعلقہ گائیڈز
 
-- [GitHub App بنائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/github-app/)
-- [Headless سرور چلائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ہیڈلیس-سرور-چلائیں/)
-- [Google Calendar جوڑیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/کیلنڈر-جوڑیں/)
+- [GitHub، GitLab اور Bitbucket](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/کوڈ-ہوسٹ-جوڑیں/)
+- [سرور اور فلیٹ ورکرز خود میزبانی کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ہیڈلیس-سرور-چلائیں/)
+- [میٹنگز اور کیلنڈر](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/میٹنگ-ریکارڈ-کریں/)
 
-## متعلقہ حوالہ
+## متعلقہ تصورات
 
-- [Control Center Connect](/ur-PK/ہدایت-نامہ/حوالہ/connect/)
-- [`cc_server` CLI](/ur-PK/ہدایت-نامہ/حوالہ/cc-server-cli/)
+- [Control Center Connect کا حوالہ](/ur-PK/ہدایت-نامہ/حوالہ/connect/)
+- [cc_server CLI اور بیک اپ کا حوالہ](/ur-PK/ہدایت-نامہ/حوالہ/cc-server-cli/)

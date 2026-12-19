@@ -1,69 +1,44 @@
 ---
 title: Ewaluacje i jakość
-description: Zestawy ewaluacyjne i przypięte do wersji kampanie umiejętności oraz sposoby interpretacji ich danych.
+description: Jak jednozadaniowe zestawy eval i kampanie umiejętności przypięte do rewizji mierzą zachowanie agentów oraz jak bezpiecznie czytać ich dowody.
 slug: pl-PL/podrecznik/koncepcje/ewaluacje-i-jakosc
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Obserwowalność → Jakość** zawiera zarówno zestawy ewaluacyjne dla pojedynczych
-zadań, jak i parowane kampanie umiejętności. Kampania umiejętności mierzy pakiet
-w użyciu przez konkretny model i harness, a nie jakość samego
-Markdownu.
+**Obserwowalność → Jakość** śledzi dwa rodzaje kontroli jakości: jednozadaniowe **zestawy eval** i sparowane **kampanie oceny umiejętności**.
 
 ## Zestawy ewaluacyjne
 
-**Zestaw ewaluacyjny** to definicja zadania do uruchomienia na agencie, działająca w
-zakresie obszaru roboczego: prompt, docelowy agent i tryb, opcjonalna konfiguracja
-wstępna, opcjonalny fixture z przypiętym SHA oraz lista oceniających. Oceniający
-działają najpierw deterministycznie; sędzia LLM z rubryką oceny obejmuje to, czego te
-sprawdzenia nie potrafią wyrazić.
-
-Pięć startowych zestawów jest zasiewanych przy tworzeniu obszaru roboczego. Obejmują one propozycje orkiestracji, recenzję, która wykrywa celowo wprowadzony błąd, tryb planu pozostający tylko do odczytu, tryb planu tworzący plan oraz pełny obieg zgłoszenia. Starsze obszary robocze nie są uzupełniane wstecz.
-
-Karta Jakość wymienia każdy zestaw wraz z jego ostatnimi uruchomieniami. Serwer nie może wykonać zestawu: **Uruchom** kończy się komunikatem „Nie udało się uruchomić zestawu”.
+Każdy **zestaw eval** definiuje powtarzalny test wobec agenta: prompt, docelowy agent i tryb, opcjonalny fixture przypięty do SHA oraz oceniających (najpierw deterministyczne kontrole, a resztę ocenia sędzia LLM oparty na rubryce). Nowe obszary robocze tworzą pięć startowych zestawów obejmujących propozycje orkiestracji, recenzje wyszukujące błędy, tryb planu tylko do odczytu, wynik planu i obiegi zgłoszeń. *(Uwaga: serwer obecnie nie może uruchomić zestawów bezpośrednio — kliknięcie **Uruchom** zgłasza `"Couldn't run the suite"`.)*
 
 ## Kampanie umiejętności
 
-Kampania porównuje dwa ramiona w tych samych warunkach zadania i konfiguracji
-wykonania. Kandydat jest nieobecny, normalnie dostępny, jawnie wczytany albo
-porównywany z wcześniejszą wersją lub stałym zestawem umiejętności tła. Te warianty
-odpowiadają na różne pytania; wymuszone wczytanie to diagnostyka, a nie wynik dla
-normalnego wykrycia. [Poradnik o
-skillach](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/#oceń-umiejętność)
-wyjaśnia, jak wybrać porównanie i autoryzować przebieg w ramach budżetu.
+**Kampania umiejętności** mierzy, czy pakiet umiejętności rzeczywiście pomaga konkretnemu modelowi i harnessowi w korpusie zadań, przypięta do **hasha całego pakietu** (`SKILL.md`, skrypty, referencje, zasoby) oraz do korpusu, adaptera, dostawcy i modelu. Zmiana dowolnego pliku umiejętności unieważnia wcześniejsze dowody.
 
-Dane należą do dokładnego **hasha całego pakietu**: `SKILL.md`, metadanych, skryptów, referencji i zasobów. Serwer przypina także zestaw zadań, adapter, dostawcę i model. Edycja referencji unieważnia bieżące dane, nawet jeśli `SKILL.md` się nie zmienił. Alias modelu zapisuje to, o co poproszono, a nie niezmienne wagi dostawcy.
+- **Dopasowane ramiona:** porównuje kandydata *nieobecny*, *dostępny*, *wymuszone załadowanie* (tylko diagnostyka), *poprzedni kontra bieżący* lub *kompozycję* z identyczną linią bazową ze świeżym kontekstem, katalogiem domowym i fixture przy każdej próbie.
+- **Dziewięć dołączonych korpusów:** lokalne zadania pilotażowe obejmujące użyteczność, routing, bezpieczeństwo, transfer i kompozycję (nie publiczny benchmark).
+- **Postęp i odzyskiwanie:** przetrwa ponowne połączenia; anulowanie zachowuje częściowe wyniki; restarty serwera oznaczają niedokończone prace jako *przerwane*, zamiast po cichu ponownie wydawać kredyty.
 
-Każda próba otrzymuje świeży kontekst, świeży katalog domowy i świeży stan fixture. Parowane ramiona używają tych samych zasad i warunków zadania, poza zadeklarowaną interwencją umiejętności. Brak celu oznacza, że metadane i pliki kandydata są niedostępne, a nie że usunięto wszystkie instrukcje tła lub umiejętności.
+## Ostrożne czytanie dowodów
 
-Postęp przetrwa ponowne połączenia. Anulowanie zachowuje częściowe wyniki, a ponowne uruchomienie oznacza niedokończoną pracę jako przerwaną, zamiast po cichu powtarzać płatne wywołania.
+- **Wyniki biją deklaracje:** niezależni weryfikatorzy sprawdzają powstałe artefakty i zachowanie, a nie samoopis agenta.
+- **Ładowanie ≠ użyteczność:** odczytanie pliku umiejętności nie dowodzi, że model się do niego zastosował.
+- **Powtórzenia ≠ nowe zadania:** małe próby, częściowe uruchomienia lub nieznane wydatki dają *Brak decyzji (za mało dowodów)* — nigdy nie traktuj niejednoznacznych wyników jako dowodu bezpieczeństwa lub poprawy.
+- **Sprawdzaj pojedyncze regresje:** zbiorcze zyski mogą ukrywać zadania, które się zepsuły, lub skutki uboczne. Skanowanie bezpieczeństwa, bezpieczeństwo w czasie wykonania i użyteczność to trzy odrębne kontrole.
+- **Nigdy nie łącz niezgodnych konfiguracji:** wyniki dotyczą wyłącznie dokładnie przetestowanego modelu, harnessu, polityki, fixture i zestawu umiejętności.
 
-## Czytaj dane ostrożnie
+## Izolacja i ograniczenia
 
-- **O poprawności decydują wyniki.** Niezależni weryfikatorzy sprawdzają artefakty i wynikające z nich zachowanie, a nie twierdzenie agenta, że odniósł sukces.
-- **Wczytanie i użyteczność to dwie różne rzeczy.** Odczytanie pliku nie dowodzi, że model poszedł za jego instrukcjami; niedostrzegalny dostęp pozostaje nieznany.
-- **Zachowaj dopasowany poziom odniesienia.** Sam udany przebieg kandydata nie ustala korzyści. Licz zignorowane umiejętności, nieudane próby i ich koszty; nie zachowuj tylko najlepszej powtórki.
-- **Powtórzenia to nie nowe zadania.** Małe próbki, brakujące pokrycie, dryf tożsamości i nieznane wydatki nie mogą uzasadniać przyjęcia rewizji. Ukończona kampania wciąż może być niejednoznaczna; brak wykazanej poprawy nie jest dowodem równoważności ani regresji.
-- **Sprawdzaj pojedyncze regresje.** Zbiorcze zyski nie mogą ukrywać zadania, któremu zaszkodzono, ani nieautoryzowanego efektu ubocznego. Skanowanie bezpieczeństwa, bezpieczeństwo w czasie wykonania i użyteczność to odrębne dowody.
-- **Nie łącz niezgodnych wyników.** Inny model, harness, zasady, fixture lub kombinacja umiejętności to inna konfiguracja.
+- Obsługują je **wbudowany harness** i **Claude CLI** (bez węzłów floty i Windows).
+- Każda próba działa w ograniczonym gościu, bez sieci i bez dostępu poza swoim fixture; brak izolacji uniemożliwia uruchomienie (macOS nie ma twardego limitu pamięci; Linux wymaga bubblewrap).
+- Eksporty dowodów są redagowane i ograniczone (`256 KiB` na próbę, `16 MiB` na eksport). Syntetyczne kontrole bezpieczeństwa nie znoszą kwarantanny ani nie certyfikują umiejętności jako bezpiecznej.
 
-Dostarczane korpusy zadań to dziewięć lokalnie przygotowanych pilotów obejmujących użyteczność, routing i bezpieczeństwo dla kilku rodzin umiejętności, a także transfer i kompozycję na danych odłożonych. Wybierz taki, który odpowiada celowi umiejętności. Nie są one publicznym benchmarkiem ani dowodem, że jakakolwiek zainstalowana umiejętność jest użyteczna.
+## Powiązane poradniki
 
-## Ograniczenia wykonania i danych
-
-- Obsługiwane są adaptery **wbudowany harness** i **Claude CLI**. Workery floty i Windows nie są obsługiwane.
-- Każda próba działa w ograniczonym gościu, bez sieci i bez dostępu poza swoim fixture; dane uwierzytelniające dostawców pozostają na serwerze. Host bez izolacji odmawia uruchomienia, zamiast przechodzić na powłokę hosta. macOS **nie egzekwuje twardego limitu pamięci**; Linux wymaga bubblewrap.
-- Claude CLI działa z wyłączonymi własnymi narzędziami i umiejętnościami tła, a do gościa dociera wyłącznie przez mostek Control Center. Zmieniona wersja CLI lub powierzchnia narzędzi unieważnia próbę.
-- Dowody z prób są redagowane i ograniczone do 256 KiB; eksport jest ograniczony do 16 MiB i nie jest pełnym odtworzeniem prywatnych źródeł.
-- Syntetyczne kontrole bezpieczeństwa nie dowodzą odporności na rzeczywistą eksfiltrację, nie znoszą kwarantanny ani nie certyfikują umiejętności jako bezpiecznej.
+- [Umiejętności i pamięć obszaru roboczego](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/)
+- [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
 
 ## Zobacz też
 
-- [Model agentów](/pl-PL/podrecznik/koncepcje/model-agentow/): konfiguracja, którą
-  przypina zestaw
-- [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/):
-  izolacja i granice uprawnień
-- [Guardraile](/pl-PL/podrecznik/koncepcje/guardraile/): pokrętło autonomii
-- [Zarządzaj kosztami i budżetami](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/):
-  wydatki rejestrowane razem z uruchomieniem
-- [Czytaj o obserwowalności](/pl-PL/podrecznik/poradniki/obserwowalnosc/): gdzie znajduje się karta **Jakość**
+- [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/)
+- [Piaskownice i guardraile](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/)

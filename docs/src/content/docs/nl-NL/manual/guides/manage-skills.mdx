@@ -1,103 +1,65 @@
 ---
-title: Skills installeren en beheren
-description: Installeer en werk skills in de werkruimte bij via de scanpoort en vergelijk daarna opgeslagen revisies met geëvalueerde vaardigheidsevaluaties binnen een budget.
+title: Skills en werkruimtegeheugen
+description: Installeer, scan en evalueer herbruikbare skills, en bekijk of corrigeer de feiten, beleidsregels en verbeteringsvoorstellen die agents onthouden.
 slug: nl-NL/handleiding/gidsen/skills-beheren
-sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
+sourceHash: 64322514a0de65664948bcf949ba63662711c567
 ---
 
-Skills staan onder **Instellingen → Werkruimte → Vaardigheden**, in twee tabbladen: **Geïnstalleerd** (de skills van deze werkruimte, met een editor voor **Nieuwe skill**) en **Bronnen** (GitHub-repositories om vanaf te installeren). Skills die je installeert, horen alleen bij deze werkruimte.
+**Vaardigheden** geven agents herbruikbare instructies voor gespecialiseerde taken. **Geheugen** slaat op wat agents over je werkruimte leren, als doorzoekbare feiten, actieve beleidsregels en werknotities.
 
-Een bronrepository is onbetrouwbaar: de naam, beschrijving en het aantal sterren zijn geschreven door wie de repository bezit. Elke installatie en elke opslag gaat door de antivirusscan voordat er iets op de schijf of in een agentprompt terechtkomt. Een geslaagde scan is een toelatingscontrole, geen bewijs dat een skill veilig of nuttig is. Zie [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/#skills).
+## Skills installeren en beheren
 
-## Een skillrepository toevoegen
+Open **Instellingen → Werkruimte → Vaardigheden** (**Geïnstalleerd** bevat **Nieuwe skill**; **Bronnen** toont de GitHub-repositories). Skills zijn aan de werkruimte gebonden en elke installatie of opslag doorloopt eerst een supply-chainscan (**Geslaagd**, **Waarschuwing** of **In quarantaine** — installaties in quarantaine vereisen het aanvinken van een expliciete uitzondering; een geslaagde scan is een toelatingscontrole, geen garantie).
 
-1. Open **Instellingen → Werkruimte → Vaardigheden** en ga naar het tabblad
-   **Bronnen**.
-2. Klik op **Repository toevoegen**.
-3. Plak een GitHub-repository-URL, bijvoorbeeld
-   `https://github.com/anthropics/skills`, en bevestig.
+1. Klik bij **Bronnen** op **Repository toevoegen** en plak een GitHub-URL (bijvoorbeeld `https://github.com/anthropics/skills`). Skills zijn mappen met een `SKILL.md`.
+2. Klik op een skillkaart om de README, het **Scanvonnis** en het aantal bestanden te bekijken, en klik daarna op **Installeren** (legt de commit vast in `skills-lock.json`).
+3. Klik op **Bijwerken** wanneer **Update beschikbaar** verschijnt (updates in quarantaine worden geweigerd; je huidige vastlegging blijft staan).
+4. **Aanroepen** vanuit elke composer met `/skill:<name>` (skill van de werkruimte of agent) of `/skill:<repo>:<name>` (skill met repobereik).
+5. **Verwijderen** haalt de skill en de lock-vastlegging weg. Het verwijderen van een bronrepository laat al geïnstalleerde skills staan.
 
-De skills van een repository zijn de mappen die een `SKILL.md` bevatten. Als de repository geen skills toont, komt geen map erin overeen met die conventie.
-
-## Een skill installeren
-
-1. Selecteer de repository in de rail en klik op de kaart van een skill. De detailweergave toont de README, het **Scanvonnis** (**Geslaagd**, **Waarschuwing** of **In quarantaine**) met de bijbehorende capaciteiten en bevindingen, en hoeveel bestanden de skill schrijft.
-2. Druk op **Installeren**.
-3. Bij een skill die **In quarantaine** is, blijft installeren uitgeschakeld totdat je **Ik begrijp het risico — toch installeren** aanvinkt. Die override wordt vastgelegd.
-
-De preview scant precies de bestanden die een installatie zou schrijven, dus het oordeel dat je ziet is het oordeel dat de installatie krijgt. De installatie koppelt de skill vast aan de commit waaruit hij komt, in `skills-lock.json`. Een kaart met **Naam in gebruik** betekent dat een andere skill die naam lokaal al heeft; verwijder die eerst.
-
-## Skills in de loop van de tijd bijwerken
-
-Een kaart toont **Update beschikbaar** wanneer de repository verder is dan de commit die je hebt vastgepind. Open de detailweergave en druk op **Bijwerken**. Een update gaat door dezelfde scan; een nieuwe versie die in quarantaine komt, wordt geweigerd en de versie die je had blijft staan.
+:::note[Skills met repobereik]
+Repositories kunnen skills meeleveren in `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` of `skills/`. Agents laden de skills van de actieve repo automatisch na dezelfde scan (skills uit een repo in quarantaine worden zonder uitzondering ingehouden).
+:::
 
 ## Een skill evalueren
 
-1. Open **Instellingen → Werkruimte → Vaardigheden**, selecteer de
-   geïnstalleerde skill en sla eventuele wijzigingen op. Controleer onder
-   **Vaardigheidsevaluatie** de pakkethash.
-2. Selecteer **Evaluatie starten**. Kies een **Takencorpus** dat bij het doel van de skill past, en een **Adapter**: **Ingebouwde harness** gebruikt een geconfigureerde provider en een model dat tools kan gebruiken; **Claude CLI** gebruikt het standaard beheerde Claude-account (meld je eerst aan onder **Instellingen → Server → Modelproviders → Claude Code-accounts**) en een concrete modelidentificatie.
-3. Kies een **Vergelijking** uit de tabel hieronder.
-4. Stel **Herhalingen per taak** (1–20) en **Budget (Amerikaanse centen)** in.
-   `100` betekent bijvoorbeeld US$ 1. Kies **Evaluatie starten** om betaald werk
-   bij de provider te autoriseren.
-5. Volg de campagne in **Observeerbaarheid → Kwaliteit**, of kom terug via
-   **Kwaliteit openen** in het skillpaneel.
+Meet, voordat je een skill overneemt of bijwerkt, of ze helpt:
 
-| Vergelijking | Gebruik je om te beantwoorden |
+1. Open de geïnstalleerde skill (sla bewerkingen eerst op), controleer de pakkethash onder **Vaardigheidsevaluatie** en klik op **Evaluatie starten**.
+2. Kies een **Takencorpus**, een **Adapter** (**Ingebouwde harness** of **Claude CLI**), de modus **Vergelijking**, **Herhalingen per taak** (`1–20`) en **Budget (Amerikaanse centen)**.
+3. Volg de resultaten in **Observeerbaarheid → Kwaliteit**. Klik op **Uitvoering annuleren** om eerder te stoppen of op **Bewerkte JSON kopiëren** om het bewijs te exporteren.
+
+| Vergelijking | Antwoorden |
 | --- | --- |
-| **Afwezig vs beschikbaar** | Verbeteren de normale ontdekking en het normale gebruik van deze skill het resultaat ten opzichte van de situatie zonder die skill? |
-| **Vorige vs huidige** | Behoudt of verbetert de update het gedrag ten opzichte van een eerder vastgelegde revisie? |
-| **Geforceerd laden vs afwezig** | Kan de inhoud helpen wanneer die expliciet wordt geladen? Dit diagnosticeert laadproblemen; het toont normale ontdekking niet aan. |
-| **Samenstelling** | Helpt het toevoegen van de kandidaat, of botst die met de geselecteerde achtergrondvaardigheden? De basislijn houdt dezelfde achtergrondinventaris zonder de kandidaat aan. |
+| **Afwezig vs beschikbaar** | Verbetert de normale ontdekking van deze skill het resultaat? |
+| **Vorige vs huidige** | Verbetert een bewerking ten opzichte van een eerder geëvalueerde revisie? |
+| **Geforceerd laden vs afwezig** | Helpt de inhoud wanneer die expliciet wordt geladen? |
+| **Samenstelling** | Helpt of conflicteert het naast andere skills die altijd beschikbaar zijn? |
 
-**Vorige vs huidige** vereist een pakkethash uit de campagnegeschiedenis.
-Evalueer een revisie voordat je die vervangt, als je die als basislijn wilt
-gebruiken; willekeurige Git-geschiedenis wordt niet geïmporteerd.
+Bij abonnementen is het budget een drempel voor het gebruik tegen API-equivalente kosten; API-sleutelproviders reserveren de kosten per aanroep vooraf. Om toekomstige bewerkingen automatisch te evalueren (standaard uit) kiest een werkruimtebeheerder een referentiecampagne onder **Configuratie van updatebeleid** en schakelt hij **Update-evaluaties** in.
 
-Bij een Claude- of Codex-abonnement is het budget een stopdrempel op het gebruik tegen API-tarief, geen factuurlimiet: een lopende aanroep kan het overschrijden, waarna geen verdere aanroepen starten. Een klein budget kan de vergelijking onvolledig laten. Providers met een API-sleutel reserveren vooraf de kosten van elke aanroep en kunnen weigeren te starten wanneer één aanroep meer nodig heeft dan het budget; de foutmelding noemt het model en het minimum. Kies een goedkoper model of verhoog het budget.
+## Werkruimtegeheugen controleren en corrigeren
 
-Niet-opgeslagen wijzigingen, een niet-beschikbare hash en de alleen-lezen demomodus schakelen starten uit. De server controleert ook de toegang tot werkruimte en repository, de quarantaine van de scan, het actiebeleid, modelondersteuning, prijsstelling en de isolatie van de uitvoering. Los een mislukte controle op in plaats van die te omzeilen.
+Open **Instellingen → Werkruimte → Geheugen** (agents schrijven geheugen; jij beheert het):
 
-### Lezen, annuleren en exporteren
+- **Feiten:** zoek en filter op type, bereik (werkruimte of repo), **Recent** / **Vertrouwen** of **Vervangen**. Klik op een feit om het te **Bewerken** of **Verwijderen**.
+- **Beleidsregels:** gegroepeerd per domein. Gebruik **Deactiveren** / **Activeren** (alleen actieve beleidsregels komen in prompts terecht) of open er een om de regel of rol te bewerken of hem te verwijderen.
+- **Verbeteringen:** bekijk voorstellen die zijn gemaakt na een geverifieerd doel of `/refine` (feiten, beleidsregels, agentnotities of skillbewerkingen). Klik op **Accepteren** of **Afwijzen** (na accepteren kan **Teruggedraaid** worden als het sindsdien ongewijzigd is). Voorstellen voor skills en beleid voor de hele werkruimte vereisen een werkruimtebeheerder; skillbewerkingen vereisen eerst **Evaluatie uitvoeren**.
+- **Kennisgraaf:** visuele kaart van domeinen, onderwerpen, feiten en beleidsregels; schakel beleidsregels rechtstreeks in het zijpaneel in of uit.
 
-Gedeeltelijke, verouderde en onbeslisbare resultaten (**Geen beslissing (onvoldoende bewijs)**) zijn geen aanbevelingen om een revisie over te nemen. Open afzonderlijke pogingen om skill-lading, toolgebeurtenissen, fouten en verificatiebewijs te zien. **Uitvoering annuleren** stopt wachtend of actief werk; voltooide pogingen blijven staan en het verbruikte gebruik wordt niet terugbetaald. **Bewerkte JSON kopiëren** kopieert een begrensde bewijsexport. Zie [Evaluaties en kwaliteit](/nl-NL/handleiding/concepten/evals-en-kwaliteit/) voor hoe je het bewijs leest.
+Om het privé-werkkladblok van een agent te bewerken, open je **Instellingen → Werkruimte → Agents → `<agent>` → Geheugen**.
 
-### Herevalueren na updates
-
-Betaalde herevaluatie staat **standaard uit**. Nadat de huidige revisie is geëvalueerd, kiest een werkruimtebeheerder een campagne onder **Configuratie van updatebeleid** en zet hij **Update-evaluaties** aan. Elke latere inhoudswijziging start dan een begroot run met de instellingen van die campagne. Uitzetten stopt toekomstige runs; **Uitvoering annuleren** stopt een run die al is gestart.
-
-## Een skill verwijderen, een repository verwijderen
-
-**Verwijderen** (op de detailweergave van een geïnstalleerde skill, of verwijderen in het tabblad Geïnstalleerd) verwijdert de map van de skill en de lockpin samen.
-
-**Een repository verwijderen** uit de rail verwijdert alleen de catalogus: skills die je ervan hebt geïnstalleerd, blijven geïnstalleerd en worden nog steeds bijgewerkt.
-
-## Een skill aanroepen
-
-Skills worden aangeroepen onder hun eigen namespace, zodat ze nooit botsen met
-ingebouwde slash-commando’s (`/plan`, `/goal`, `/loop`, `/compact`):
-
-- `/skill:<name>` — een skill die in deze werkruimte is geïnstalleerd, of aan
-  de agent is gekoppeld
-- `/skill:<repo>:<name>` — een skill die wordt meegeleverd door een repo die in
-  deze ruimte is uitgecheckt
-
-## Repo-gebonden skills
-
-Een uitgecheckte repo kan zijn eigen skills meeleveren, in `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` of `skills/`. Die worden **niet** via deze pagina geïnstalleerd. Een agent draagt alleen de skills van de repo waarin hij op dat moment werkt; ze wisselen wanneer hij verhuist. Repo-skills gaan door dezelfde scan; een skill in quarantaine wordt ingehouden, zonder uitzondering.
-
-Zie [Repo-gebonden
-skills](/nl-NL/handleiding/concepten/agentmodel/#repo-gebonden-skills) en
-[Slash-commando’s](/nl-NL/handleiding/referentie/slash-commandos/).
+:::note[Semantisch zoeken]
+Agents roepen `search_memory` aan om feiten op betekenis te rangschikken. Installeer het embeddingmodel onder **Instellingen → Server → Onderhoud → Semantisch zoeken** *voordat* agents geheugen schrijven (eerdere feiten worden niet achteraf ingebed).
+:::
 
 ## Gerelateerde gidsen
 
-- [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/)
-- [Een agent maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
-- [Werkruimtegeheugen beheren](/nl-NL/handleiding/gidsen/geheugen-beheren/): skillwijzigingen die agenten voorstellen
+- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Langlopende doelen](/nl-NL/handleiding/gidsen/doel-nastreven/)
+- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
 
 ## Gerelateerde concepten
 
-- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/)
+- [Geheugen en codeintelligentie](/nl-NL/handleiding/concepten/geheugen-en-kennis/)
 - [Evals en kwaliteit](/nl-NL/handleiding/concepten/evals-en-kwaliteit/)

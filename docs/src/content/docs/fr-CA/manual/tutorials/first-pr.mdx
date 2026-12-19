@@ -1,73 +1,48 @@
 ---
 title: Examiner votre première demande de tirage
-description: Ouvrez une PR dans l’aire de travail, lisez le diff, commentez, approuvez et fusionnez.
+description: Ouvrez une demande de tirage, lisez son diff, laissez un commentaire en ligne, approuvez-la et fusionnez-la.
 slug: fr-CA/manuel/tutoriels/premiere-pr
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Ce que vous allez créer
+import { Steps } from '@astrojs/starlight/components';
 
-À la fin de ce tutoriel, vous aurez :
+**Ce que vous allez construire :** une revue complète d'une demande de tirage, de la lecture du diff à la fusion, sans quitter Control Center.
 
-- Ouvert une demande de tirage dans l’aire de travail de PR de Control Center
-- Lu son diff et laissé un commentaire en ligne
-- Soumis un verdict de revue
-- Fusionné la PR
+**Prérequis :** avoir terminé [Lancer votre premier agent](/fr-CA/manuel/tutoriels/premier-agent/), et disposer d'une demande de tirage ouverte sur un dépôt enregistré, ouverte par une autre personne (le bouton **Revue** est masqué sur vos propres demandes). Pour fusionner, vous devez avoir un accès en écriture au dépôt.
 
-Prérequis : avoir terminé [Lancer votre premier agent](/fr-CA/manuel/tutoriels/premier-agent/), et disposer d'une PR ouverte sur un dépôt enregistré dans cet espace de travail, ouverte par une autre personne : le bouton **Revue** est masqué sur vos propres PR. Pour fusionner, vous devez avoir un accès en écriture au dépôt.
+<Steps>
 
-## Étape 1 : Ouvrir la demande de tirage
+1. **Ouvrez la demande de tirage**
 
-1. Cliquez sur **Demandes de tirage** dans la barre latérale
-2. Trouvez votre PR et cliquez dessus
+   Cliquez sur **Pull requests** dans la barre latérale et sélectionnez votre demande. Elle s'ouvre sur **Aperçu**, à côté de **Diff**, **Contrôle de source**, **Discussion** et **Actions**. Le rail latéral contient **Revue**, **Merge**, l'état, les relecteurs, les vérifications et les fichiers modifiés.
 
-**Point de contrôle.** La PR s'ouvre sur son onglet **Aperçu**, à côté de **Diff**, **Contrôle de source**, **Discussion** et **Actions**. Le rail latéral affiche **Revue** et **Merge** en haut, puis le statut de la PR, ses relecteurs, ses vérifications et les fichiers modifiés.
+2. **Lisez le diff**
 
-## Étape 2 : Lire le diff
+   Ouvrez l'onglet **Diff**. Appuyez sur `J` / `K` pour passer d'un fichier à l'autre et sur `V` pour marquer un fichier comme consulté (il s'estompe dans l'arborescence des fichiers).
 
-Ouvrez l'onglet **Diff**. Appuyez sur `J` et `K` pour passer d'un fichier à l'autre, et sur `V` pour marquer le fichier lu comme consulté.
+3. **Laissez un commentaire en ligne**
 
-**Point de contrôle.** Les fichiers que vous avez marqués s'estompent dans l'arborescence de fichiers à gauche.
+   Survolez une ligne du diff, cliquez sur `+` dans la gouttière, rédigez votre retour, puis cliquez sur **Démarrer une revue**. Le fil affiche **Revue en attente** : il n'est publié sur GitHub qu'à l'envoi, à l'étape suivante.
 
-## Étape 3 : Laisser un commentaire en ligne
+4. **Envoyez votre revue**
 
-1. Survolez une ligne du diff : un petit `+` apparaît dans la marge
-2. Cliquez dessus pour commenter cette ligne
-3. Saisissez votre commentaire et cliquez sur **Démarrer une revue**
+   Cliquez sur **Revue** en haut du rail, rédigez un résumé facultatif (les brouillons s'enregistrent automatiquement), puis cliquez sur **Approuver**. Votre commentaire en ligne est publié avec l'approbation.
 
-**Point de contrôle.** Le fil affiche **Revue en attente**.
+5. **Fusionnez**
 
-:::caution[Un commentaire en file d'attente n'est pas encore sur GitHub]
-Un commentaire ajouté avec **Démarrer une revue** n'est envoyé que lorsque vous soumettez la revue à l'étape 4.
-:::
+   Cliquez sur **Merge**, choisissez **Squash and merge**, modifiez au besoin le titre et la description du commit, puis cliquez sur **Merge pull request**. Les éléments bloquants (vérifications en échec, revues en attente) apparaissent avant la confirmation.
 
-## Étape 4 : Soumettre une revue
+   :::caution[La fusion est irréversible]
+   La fusion met à jour le dépôt sur GitHub et ne peut pas être annulée depuis Control Center.
+   :::
 
-1. Cliquez sur **Revue** en haut du rail
-2. Rédigez un résumé dans le composeur. Il est enregistré comme brouillon, de sorte que vous pouvez le fermer et y revenir.
-3. Cliquez sur **Approuver**
+</Steps>
 
-**Point de contrôle.** Le bouton affiche maintenant **Approuvé**, et votre commentaire en ligne est publié avec la revue.
-
-## Étape 5 : Fusionner
-
-1. Cliquez sur **Merge** en haut du rail
-2. Choisissez **Squash and merge**
-3. Modifiez, si vous le souhaitez, le titre et la description du commit préremplis
-4. Cliquez sur **Merge pull request**
-
-Tout ce qui fait encore obstacle, comme « Échec des vérifications » ou « Some reviews are pending », est listé avant que vous confirmiez.
-
-:::caution[La fusion est irréversible]
-La fusion modifie le dépôt sur GitHub et ne peut pas être annulée depuis Control Center.
-:::
-
-**Point de contrôle.** Un message « Pull request merged » apparaît et le statut de la PR affiche **Fusionné**.
-
-Pour faire examiner une demande de tirage par des agents, consultez [Utiliser la revue assistée par IA](/fr-CA/manuel/guides/revision-par-ia/).
+Pour laisser les agents d'IA examiner les demandes de tirage avant vous, voir [Examiner et fusionner les demandes de tirage](/fr-CA/manuel/guides/examiner-et-fusionner-pr/#revue-assistée-par-ia).
 
 ## Récapitulatif
 
-Vous avez ouvert une PR dans l'aire de travail, lu le diff, laissé un commentaire en ligne, soumis un verdict et fusionné — sans quitter l'application.
+Vous avez ouvert une demande de tirage, parcouru le diff, laissé un commentaire en ligne, approuvé et fusionné le tout depuis une seule aire de travail.
 
 **Suivant :** [Créer votre premier pipeline](/fr-CA/manuel/tutoriels/premier-pipeline/) pour automatiser des workflows à plusieurs étapes.

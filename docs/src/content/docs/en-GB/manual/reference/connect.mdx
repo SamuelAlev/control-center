@@ -1,399 +1,46 @@
 ---
 title: Control Center Connect reference
-description: What Connect sees and never sees, the three modes, a workspace's own choice, install identity, sealed credentials, configuration trust and every setting, operation and status code.
+description: What Connect sees and never sees, modes, per-workspace overrides, sealed credentials, operations, status codes, env vars, and security events.
 slug: en-GB/manual/reference/connect
-sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
+sourceHash: 0c526a958f56aa7389f20650f35a5f3e8f830c6f
 ---
 
-Control Center Connect runs provider sign-ins for servers that have not
-registered their own apps. A server either uses Control Center's hosted Connect,
-a Connect its organisation runs ([Run a Connect server](/en-GB/manual/guides/run-connect/)),
-or none. The choice lives in **Settings → Server → Single sign-on → Control
-Center Connect**, `cc_server connect`, or `CC_CONNECT_URL`. A workspace follows it unless an admin picks something else for that workspace under **Settings → Workspace → Integrations** ([Per-workspace choice](#per-workspace-choice)).
+Connect handles OAuth sign-ins (`github`, `google`, `linear`, `linear_app`, `slack`) and Klipy GIF search (`klipy`) for servers without their own provider apps. Set at **Settings → Server → Single sign-on**, `cc_server connect`, or `CC_CONNECT_URL` (`hosted` \| `off` \| URL).
 
-## Lanes
+## Modes and per-workspace override
 
-Each provider is a lane. Under **Use my own apps** (or before anyone chooses), a lane runs on the server's own app when one is fully configured, else it is unavailable. With Control Center's or a custom Connect, Connect runs every lane it serves: the server's own apps stay saved but are not used, for sign-ins, server automation or the status the server reports. A workspace that picked its own choice runs every lane by that choice instead.
+- **Server modes:** `unset`, `hosted` (`https://connect.usectrl.dev`, Ed25519-signed config), `custom` (HTTPS or loopback `http`, pins app/client IDs on first use), `off` (own apps only).
+- **Per-workspace override (** Settings → Workspace → Integrations **):** `inherit` (*Same as this server*), `hosted`, `own` (never falls back to server/Connect), `custom` (public HTTPS only; blocked if `CC_CONNECT_URL` locks server).
 
-| Lane         | Own app needs                                    | Through Connect                                           |
-| ------------ | ------------------------------------------------ | --------------------------------------------------------- |
-| `github`     | App id, private key, client id and client secret | People sign in to the shared GitHub App                   |
-| `google`     | Client id and client secret                      | People connect Google Calendar                            |
-| `linear`     | Client id                                        | People sign in to Linear                                  |
-| `linear_app` | Client id                                        | A workspace admin connects Linear's app actor             |
-| `slack`      | A workspace's own Slack app connection           | A workspace admin connects Slack to the shared Slack app  |
-| `klipy`      | `KLIPY_APP_KEY`                                  | GIF search, proxied by Connect                            |
+## What Connect sees vs never sees
 
-An own app that is only partly configured makes its lane an error, never a silent fall back to Connect. A workspace on **Use my own apps** never goes through the server's apps or any Connect, for any provider. Changing the server's Connect choice signs nobody out of a workspace that made its own choice.
+| Sees | Never sees |
+| --- | --- |
+| Install ID, request signatures, opaque workspace ID inside seal | Source code, repo contents, diffs, PR text not being posted |
+| Review/comment text posted as bot (memory only, never stored/logged) | Tickets, transcripts, workspace DB contents |
+| Account during sign-in, target repo for 1-repo GitHub token | Server app secrets, refresh tokens at rest, Linear secrets |
+| Slack team binding, event references, slash command text, Klipy query | Slack message text (dropped on arrival), passwords, pairing/LLM keys |
 
-## What Connect sees and never sees
+Staged sign-ins/nonces expire in **10 min** (5 wrong codes end sign-in); 1-repo GitHub tokens live ≤8h; bot tokens ≤1h.
 
-| Connect sees                                                                                  | Connect never sees                                                    |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| The server's install id and request signatures                                                | Source code, repository contents or diffs                             |
-| The text and file paths of reviews, review comments and replies it posts as the bot, in memory only: never stored or logged | Pull request text it is not asked to post                              |
-| The provider account that signed in, during the sign-in                                       | Tickets, transcripts or anything in a workspace database              |
-| Which workspace a credential belongs to, as an opaque id inside the seal                      | The server's own app secrets: they never leave the server             |
-| The repository a one-repository GitHub token is minted for                                    | Refresh tokens at rest: they exist only inside seals the server keeps |
-| The Slack team bound to the server                                                            | Linear secrets: the server exchanges Linear's code itself             |
-| GIF search terms, when it proxies Klipy                                                       | Passwords, pairing keys or model provider keys                        |
-| Slack event references (team, channel, message id) and slash-command text                     | Slack message text: Connect drops it on arrival and the server reads the message from Slack itself |
+- **Install identity:** 32-byte `connect_install_key` derives a per-Connect Ed25519 key (RFC 9421 signing) and 26-char **Install id**.
+- **Shared bot:** every server can read/comment and post published AI reviews (approves **Ship**, requests changes on critical **Block**; never pushes/opens PRs or approves agent-opened PRs). Other bot review writes require `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
+- **Operations:** server owner (`connect.{status, configure, test, confirmPins, rotateKey}`), workspace (`workspaceConnect.{status, set, test, confirmPins}`), user (`oauth.{lanes, begin, status, complete, connections, disconnect}`).
+- **Status codes:** `hosted_unprovisioned`, `signature`, `rollback`, `unreachable`, `install_blocked`, `pins_changed`, `protocol`.
 
-Connect keeps staged sign-ins, nonces and caches for at most 10 minutes, and
-hourly usage counters for at most two hours. A one-repository GitHub token
-minted as a person stays recorded, sealed to the sign-in that asked for it,
-until it expires (at most 8 hours), so Connect can hand it out again and revoke
-it on disconnect. Its only lasting records are Slack bindings (which server each Slack team is bound to), retired install ids and, as digests rather than ids, which servers and accounts have signed in. Errors carry a code,
-never the provider's response. Logs record install ids only as keyed hashes,
-and a GitHub token only as the `hashed_token` GitHub's organisation audit log
-shows for it, so an organisation owner can match the two.
+## Connect server environment variables
 
-## Modes
+Any secret accepts `NAME_FILE` (reloaded ≤30s); **dual** secrets also accept `NAME_PREVIOUS` / `NAME_PREVIOUS_FILE`. Invalid config exits `78`.
 
-| Mode     | Setting                     | Behaviour                                                                                                |
-| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Unset    | Fresh server                | No lane uses Connect. Onboarding asks the server owner to choose                                         |
-| `hosted` | **Use Control Center's apps** | `https://connect.usectrl.dev`, with an offline-signed configuration. The server's own apps are not used                                    |
-| `custom` | **Use a custom Connect server** | A Connect at an HTTPS URL (`http` on loopback only), trusted on first use. The server's own apps are not used                            |
-| `off`    | **Use my own apps**         | No lane uses Connect. Only own apps sign people in                                                       |
-
-`CC_CONNECT_URL` in the server's environment or `.env` locks the choice: `hosted`,
-`off`, or a Connect URL. Settings then shows the lock and cannot change it.
-
-A server reads Connect's configuration at most every 10 minutes and waits at most
-5 seconds for each call. When Connect is unreachable, the last good
-configuration stays in use and Settings marks it stale.
-
-## Per-workspace choice
-
-**Settings → Workspace → Integrations → Control Center Connect** overrides the server's choice for one workspace. Every member sees it and where each sign-in runs; only a workspace admin changes it.
-
-| Choice                          | Behaviour                                                                                                      |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Same as this server**         | The default. The workspace runs on whatever the server owner chose; the option names it                        |
-| **Use Control Center's apps**   | Control Center's hosted Connect, whatever the server uses                                                      |
-| **Use my own apps**             | Only the workspace's own apps: its GitHub App, Google client, Linear application, Klipy key and Slack app. A provider without one is off here; a partial one is a setup error |
-| **Use a custom Connect server** | A Connect at an HTTPS address the workspace names. Addresses on a private or local network are refused        |
-
-- Any choice other than **Same as this server** keeps each person's GitHub and Linear sign-ins in a slot of the workspace's own, so they never mix with the server-wide ones
-- Switching asks first: everyone in the workspace signs in to GitHub, Linear and Google Calendar again through the new apps
-- A workspace's own Slack app connection works under every choice; **Add Control Center to Slack** follows the choice
-- `CC_CONNECT_URL` also locks workspaces out of a Connect of their own: they can follow the server or use their own apps
-- A workspace's custom Connect is trusted on first use for that workspace only: **Trust new apps** there never changes what the server or another workspace trusts
-
-## Install identity
-
-| Item           | What it is                                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Install key    | A 32-byte seed in the server's secrets file (`connect_install_key`), separate from device pairing keys           |
-| Per-Connect key | An Ed25519 key derived from the seed and the Connect's address. Every request to Connect is signed with it (RFC 9421) |
-| Install id     | 26 characters derived from that public key. Shown in Settings and by `cc_server connect status`                  |
-
-The same server has a different install id for every Connect address. The id
-changes only when the key is rotated.
-
-## Sealed credentials
-
-A sign-in through Connect returns a **credential seal**: an encrypted blob that
-only the Connect that made it can open. It is bound to the provider, the Connect
-address, the install id, the workspace, the provider account, the app and the
-secret generation.
-
-- The server stores the seal and the install id it was sealed for. Access tokens
-  stay in memory
-- To refresh, the server sends the seal back and receives a new access token and
-  a new seal
-- A seal whose install id or Connect address no longer matches is deleted when
-  it is next read, and that person signs in again. This happens after a key
-  rotation, a switch to another Connect, or a data directory restored onto a
-  different server
-- A seal Connect cannot open is refused with `access_denied`
-
-## GitHub installations
-
-An installation of the shared GitHub App is usable from every server. Connect
-keeps no record of which server may use it.
-
-- **Install GitHub App** in **Settings → Workspace → Integrations** opens the
-  app's install page on GitHub
-- A one-repository token needs the app installed on the repository's owner and
-  the signed-in person's access to the repository. It is that person's own token,
-  clamped to their role, never more
-- An organisation limits Control Center on GitHub: by removing the installation,
-  narrowing its repositories, or removing the person
-- An organisation that enforces a GitHub IP allow list cannot use the hosted
-  Connect, whose addresses are not fixed. It registers its own GitHub App
-  instead, on its servers or on a Connect it runs
-- **Disconnect** revokes only that sign-in: Connect spends its refresh token
-  once and deletes what that returns, deletes its user token and the
-  one-repository tokens Connect minted for it. A copy of its seal kept anywhere
-  stops working. The person's sign-ins on other servers and workspaces keep
-  working. To remove Control Center from a GitHub account entirely, revoke it in
-  GitHub under **Settings → Applications → Authorized GitHub Apps → Revoke**
-
-### The shared bot
-
-Tokens minted as the App's bot (`as: app`) show the same bot on GitHub for
-every server that uses the same Connect: GitHub cannot tell those servers
-apart.
-
-- Every server may have the bot read and comment: `read`, `review` and
-  `comment` (comments, labels, assignees and reactions on issues and pull
-  requests)
-- For every server, Connect itself posts as the bot: a published AI review
-  with its verdict, inline review comments, replies in a review thread and
-  the 👀 claim on a review comment. It first checks that the person who asked
-  can push to the repository
-- A published AI review approves on **Ship** and requests changes on a
-  **Block** with a critical finding; anything else is a comment, which also
-  withdraws the bot's earlier verdict. The bot never approves a pull request
-  an agent opened. On a shared Connect an approval can come from any server
-  where someone who can push signed in, so leave the bot out of a branch's
-  required reviewers, or use your own GitHub App. Every other automated
-  approval is refused
-- Any other review write as the bot (`bot`, which writes pull requests), such
-  as a reviewer request, is allowed only for servers the Connect operator
-  lists in `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`. Every other server is
-  answered `needs_requester` and makes the change on the accountable person's
-  own token, under their name
-- Pushing, creating a branch and opening a pull request (`write`) are never
-  minted as the shared bot. They always use the requester's own sign-in
-- A server or workspace with its own GitHub App keeps the bot for all of this,
-  reviews included
-
-### What organisation owners and members should know
-
-- A server someone signs in on holds their App user token, for calls only the
-  person can make: up to 8 hours per token, renewed until they disconnect. It
-  can act as them on every repository the shared App is installed on that
-  they can reach. Connect can cut a server off for good (a retired or denied
-  install), but a token already handed out stays valid until it expires
-- Installing the shared GitHub App on an organisation consents for every
-  Control Center server any member signs in on, not for one server
-- The hosted Connect keeps its seal key and the shared GitHub App's private
-  key in environment variables, not in a key vault that only signs or
-  decrypts
-- An organisation that wants its own boundary registers its own GitHub App and
-  runs its own Connect ([Run a Connect server](/en-GB/manual/guides/run-connect/)), or
-  configures the App on its own servers
-
-## Configuration trust
-
-| Connect | How the server trusts its configuration                                                                                                   |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Hosted  | Verifies an Ed25519 signature against keys compiled into the build. Refuses an epoch lower than the highest it has seen (`rollback`)      |
-| Custom  | Pins the GitHub app id and client id, the Google and Linear client ids, and the Slack app and client ids on first use. A change pauses Connect sign-ins (`pins_changed`) until the server owner presses **Trust new apps** |
-
-## Operations
-
-The server's Connect settings are server-owner only.
-
-| Operation             | Does                                                                                   |
-| --------------------- | -------------------------------------------------------------------------------------- |
-| `connect.status`      | Mode, URL, lock, install id, health, configuration epoch and each lane's source        |
-| `connect.configure`   | Sets `hosted`, `custom` (with `url`) or `off`                                           |
-| `connect.test`        | Fetches the configuration again and reports health                                      |
-| `connect.confirmPins` | Accepts a custom Connect's changed identifiers                                          |
-| `connect.rotateKey`   | Mints a new install key and a new install id (`force` replaces it even when a Connect could not retire the old one); see [Rotate the install key](#rotate-the-install-key) |
-
-A workspace's own choice has its own operations, each naming the workspace:
-
-| Operation                      | Who                | Does                                                                                |
-| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
-| `workspaceConnect.status`      | Any member         | The choice, what it resolves to, health and each provider's source. Install id and pending pins for admins only |
-| `workspaceConnect.set`         | Workspace admin    | Sets `inherit`, `hosted`, `custom` (with `url`) or `own`                            |
-| `workspaceConnect.test`        | Workspace admin    | Fetches the workspace's Connect configuration again and reports health             |
-| `workspaceConnect.confirmPins` | Workspace admin    | Accepts the workspace's custom Connect's changed identifiers                       |
-
-Sign-ins themselves use `oauth.lanes`, `oauth.begin`, `oauth.status`,
-`oauth.complete`, `oauth.connections` and `oauth.disconnect`. The person is
-always the signed-in caller.
-
-## Sign-in through Connect
-
-1. The server asks Connect to start the lane and receives the provider's
-   authorisation URL, which it checks before showing it. GitHub always shows its
-   account picker
-2. The person approves in the browser. The provider returns to Connect
-3. Connect shows what the server that started the sign-in will be able to do
-   as the person, and for how long, and asks them to continue only if they
-   started the sign-in themselves. It also says when the browser is on
-   another network than the one the sign-in started from. **Cancel** ends the
-   sign-in: the provider's code is never used
-4. After **Continue**, Connect shows an 8-character code and a
-   `control-center://oauth-done` link. Anyone who gets the code gets the access
-   just approved, so it goes only where the sign-in was started
-5. The person types the code into the app, or follows the link. The server
-   claims the sign-in with the code and its own proof of the request
-
-A sign-in expires after 10 minutes. Five wrong codes end it. A link that this app
-did not start is refused with **Sign-in not started here**. A call past one of
-Connect's [limits](#configuration-logs-and-limits) is refused with `rate_limited`,
-and the server tries again later without signing anyone out. A sign-in past the
-person's limit is undone at GitHub and refused.
-
-## Rotate the install key
-
-Rotate it when the server's secrets file may have leaked. Only the server
-owner can, and only in the app:
-
-1. Open **Settings → Server → Single sign-on** and, on the **Control Center
-   Connect** card, press **Rotate key**, then confirm
-2. If **Connect could not retire the old key** appears, retry once that
-   Connect is reachable, or press **Rotate anyway**
-3. With a custom Connect, send its operator the new **Install id** for the
-   allowlist
-
-Rotating:
-
-- Signs everybody out of every lane that runs through Connect. For each
-  Connect server the old key was used with, the server revokes the GitHub and
-  Slack sign-ins it holds from there (a Google sign-in has nothing to revoke
-  and lapses)
-- Retires the old install id at each of those Connect servers, signed with the
-  old key and proven with one credential seal the server holds from that
-  Connect. From then on Connect refuses every request made with the old key, so
-  a seal or a copy of the old key taken from this server is useless, and the
-  Slack workspaces bound to the old id are released so they can connect again.
-  Tokens already handed out stay valid until they expire (an hour for a bot
-  token, eight hours for a person's). A Connect server this server holds no
-  seal from has nothing to retire and is skipped
-- Then gives the server a new install key and a new install id
-- Stops before switching keys when a Connect server cannot be reached or
-  refuses to retire the old id. **Rotate anyway** switches keys regardless;
-  the old install id then stays usable at that Connect until its tokens
-  expire, at most 8 hours for GitHub
-- Leaves sign-ins through the server's own apps untouched
-
-## Status codes
-
-| Code                   | Meaning                                                              |
-| ---------------------- | -------------------------------------------------------------------- |
-| `hosted_unprovisioned` | This build has no hosted configuration key                           |
-| `signature`            | The hosted configuration failed its signature check                  |
-| `rollback`             | Connect served an older configuration than the server already saw    |
-| `unreachable`          | The server cannot reach Connect                                      |
-| `install_blocked`      | Connect does not allow this install id, or it was retired            |
-| `pins_changed`         | A custom Connect announced different app identifiers                 |
-| `protocol`             | Connect answered in a form this server does not understand           |
-
-## Connect server configuration
-
-A Connect you run ([Run a Connect server](/en-GB/manual/guides/run-connect/)) takes
-every setting from an environment variable. Any secret can come from a
-mounted file instead: set `NAME_FILE` in place of `NAME` (setting both is
-refused). Connect re-reads the file at most every 30 seconds and keeps the
-last good value. Secrets marked **dual** also accept `NAME_PREVIOUS` (or
-`NAME_PREVIOUS_FILE`) during a rotation.
-
-Connect refuses to start (exit code `78`) when its configuration is open,
-unsafe or half finished, and prints which variable is wrong. A provider whose
-variables are incomplete is left out of its configuration and answers
-`provider_unavailable`.
-
-### Address and access
-
-| Variable                        | Default   | Meaning                                                                                                                          |
-| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECT_PUBLIC_URL`            | required  | The canonical public URL. HTTPS, or `http` on loopback only. A path means a mount. No query or fragment                          |
-| `CONNECT_ALLOWED_INSTALLS`      | required  | Comma-separated install ids. `*` is accepted only together with a signed configuration                                           |
-| `CONNECT_DENY_INSTALLS`         |           | Install ids refused even when allowed                                                                                            |
-| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | Numeric GitHub owner ids. When set, repository tokens are minted only for repositories they own. It does not limit who signs in: a person allowed to use this Connect still receives their own App user token. To serve one organisation only, keep the App private to it |
-| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |      | Install ids that may have the App's bot make review writes other than a published AI review, review comments and replies. Empty by default; `*` is refused, and each id must also be allowed |
-| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | Bind address and port                                                                                                    |
-| `CONNECT_TRUST_PROXY`           | `0`       | Trusted proxy hops in `X-Forwarded-For` (0 to 8). Used only for the per-address limits, the sign-in page's network hint and the logged address. Behind a proxy, `0` counts every client as the proxy, and the log says so once |
-
-### Provider lanes
-
-| Variable                        | Default   | Meaning                                                                                                                          |
-| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |         | The GitHub App                                                              |
-| `CONNECT_GITHUB_CLIENT_SECRET`                                              |         | Secret, dual                                                                |
-| `CONNECT_GITHUB_APP_PRIVATE_KEY`                                            |         | Secret. The App's private key (PEM)                                         |
-| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |         | The Google client. The secret is dual                                       |
-| `CONNECT_LINEAR_CLIENT_ID`                                                  |         | The Linear application. No secret                                           |
-| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |         | The Slack app                                                               |
-| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |         | Secrets, dual                                                               |
-| `CONNECT_KLIPY_APP_KEY`                                                     |         | Klipy GIF search key. Secret, dual                                          |
-| `CONNECT_KLIPY_MODE`                                                        | `proxy` | `proxy` keeps the key in Connect; `key` hands it to servers                 |
-| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`     | GitHub, Google and Slack: the generation recorded in new seals              |
-| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`     | GitHub, Google and Slack: older seals must sign in again                    |
-| `CONNECT_<LANE>_ACCEPTS_NEW`                                                | `true`  | GitHub, Google, Linear and Slack: `false` stops new sign-ins while existing ones keep refreshing |
-
-### Seals, state and storage
-
-| Variable                        | Default   | Meaning                                                                                                                          |
-| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` or `gcp-kms`                                                                                       |
-| `CONNECT_SEAL_KEYS`                                       |                            | Secret, required for `local`. Comma-separated `kid:key` entries, newest first; older entries still decrypt |
-| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`, required for `gcp-kms`                                   |
-| `CONNECT_STATE`                                           | `memory`                   | `memory` for one instance, `redis` for several. A full memory store refuses new sign-ins and requests rather than forget a live entry                                                             |
-| `CONNECT_REDIS_URL`                                       |                            | Secret. `redis://` or `rediss://`. Redis 6.2 or later with `maxmemory-policy noeviction`, both checked at startup                                                                          |
-| `CONNECT_REDIS_CA_FILE`                                   |                            | CA bundle for `rediss://`                                                                                  |
-| `CONNECT_BINDINGS`                                        | `file`                     | Where Slack team bindings live: `file` or `firestore`                                                      |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` in the image) | Holds `bindings.json` and `sightings.txt`. Locked by one Connect: a second one on the same directory does not start |
-| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` database       | For `CONNECT_BINDINGS=firestore`. Connect does not start when Firestore does not answer                                                                           |
-
-### Configuration, logs and limits
-
-| Variable                        | Default   | Meaning                                                                                                                          |
-| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| `CONNECT_SIGNED_CONFIG_FILE`            |                    | An offline-signed configuration, served as is and re-read every 30 seconds. Used by Control Center's hosted Connect |
-| `CONNECT_SIGNED_CONFIG`                 |                    | The same signed configuration inline, read once at startup. Setting both is refused                 |
-| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Keys the signed configuration must verify against                                                   |
-| `CONNECT_CONFIG_EPOCH`                  | `1`                | The epoch of the configuration a self-hosted Connect generates                                      |
-| `CONNECT_LOG_HMAC_KEY`                  | random per process | Secret. Set it to keep the tags that stand in for install ids stable across restarts and instances  |
-| `CONNECT_SENTRY_DSN`                    |                    | Secret. An https Sentry DSN that error lines and security signals are reported to: the error type, stack frames, route and request id, never a message, body or header |
-| `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | The Sentry environment                                                                              |
-| `CONNECT_LOG_PUSH_URL` | | An `https` address every log line is also posted to, in batches. Plain `http` only on loopback or a `.internal` host |
-| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Secret. The `Authorization` header sent with each batch, such as `Basic …` or `Bearer …` |
-| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` posts one array per batch, `ndjson` one line per log line |
-| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Reported by `/v1/version`                                                                           |
-| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Requests per install                                                                                |
-| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Requests per address (an IPv6 address counts per /64)                                               |
-| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | Requests for the whole instance                                                                     |
-| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600`              | Slack event and command deliveries per address, counted apart from other requests                   |
-| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100`          | Slack event and command deliveries for the whole instance                                           |
-| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | Slack events per team                                                                               |
-| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | GIF searches per install                                                                            |
-| `CONNECT_RATE_KLIPY_IP_PER_MINUTE`      | `240`              | GIF searches per address, across servers                                                            |
-| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60`               | Sign-ins started per address                                                                        |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30`         | GitHub tokens issued per GitHub account on one server (sign-ins, refreshes, repository tokens)      |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × the above (`120`) | The same per GitHub account across all servers                                        |
-| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600`             | GitHub tokens issued per address                                                                    |
-| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500`      | New GitHub sign-ins for the whole app                                                               |
-| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120`     | Bot tokens per server                                                                               |
-| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240`     | Bot tokens per asking GitHub account, across servers                                                |
-| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000`          | Bot tokens for the whole app                                                                        |
-| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500`        | Refreshes and repository tokens for the whole app. New sign-ins have their own limit above          |
-| `CONNECT_GITHUB_TOKEN_CAP_WARN`         | `10`               | Live repository tokens one GitHub account may hold before Connect logs a warning                    |
-| `CONNECT_RATE_RETIRE_IP_PER_HOUR`       | `10`               | Install ids retired per address (per /48 for IPv6)                                                  |
-
-The per-install, per-address and instance request limits count per
-instance; the others are shared through the state store.
-
-### Health endpoints
-
-| Path          | Answers                                                                                           |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `/healthz`    | The process answers. The image's health check (`cc-connect --healthcheck`) probes it              |
-| `/readyz`     | The state and binding stores answer and Redis, when used, still runs `maxmemory-policy noeviction` |
-| `/v1/version` | Protocol, version and image digest                                                                |
-
-### Security log events
-
-| Event                          | Level | Means                                                                                                      |
-| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
-| `security.refusals`            | error | One kind of refusal repeated. A blocked or retired server that still calls, or a sign-in burned by wrong confirm codes, counts at once; bad signatures, replays and spent limits after a burst |
-| `security.install_first_seen`  | warn  | A server signed somebody in for the first time                                                             |
-| `security.account_new_install` | error | An account that already signed in on one server signed in on another: a person tricked into approving a stranger's server, or a person with two servers |
-| `security.sightings_unrecorded` | warn, error | A first sign-in could not be recorded (the store failed, or holds 200,000 digests). The sign-in went through |
-| `oauth.done_refused`           | warn  | A consent-page answer was refused. Reason `origin` or `no_origin` means the proxy dropped `Origin` or `Sec-Fetch-Site`, or `CONNECT_PUBLIC_URL` is not the address browsers use |
-
-To tell new from known, Connect keeps digests of install ids and account ids in `sightings.txt`, never the ids themselves.
+- **Address & access:** `CONNECT_PUBLIC_URL` *(required)*, `CONNECT_ALLOWED_INSTALLS` *(required)*, `CONNECT_DENY_INSTALLS`, `CONNECT_GITHUB_ALLOWED_OWNERS`, `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`, `CONNECT_HOST` (`0.0.0.0`), `CONNECT_PORT` (`8790`), `CONNECT_TRUST_PROXY` (`0`–`8`).
+- **Provider lanes:** `CONNECT_GITHUB_{APP_ID, APP_SLUG, CLIENT_ID, CLIENT_SECRET*, APP_PRIVATE_KEY}`, `CONNECT_GOOGLE_{CLIENT_ID, CLIENT_SECRET*}`, `CONNECT_LINEAR_CLIENT_ID`, `CONNECT_SLACK_{APP_ID, CLIENT_ID, CLIENT_SECRET*, SIGNING_SECRET*}`, `CONNECT_KLIPY_{APP_KEY*, MODE=proxy|key}`, `CONNECT_<LANE>_{SECRET_GENERATION, MIN_SEAL_GENERATION, ACCEPTS_NEW}`. *(`*` = dual secret.)*
+- **Seals & state:** `CONNECT_SEAL_BACKEND` (`local`\|`gcp-kms`), `CONNECT_SEAL_KEYS`, `CONNECT_KMS_KEY`, `CONNECT_STATE` (`memory`\|`redis`), `CONNECT_REDIS_URL`, `CONNECT_REDIS_CA_FILE`, `CONNECT_BINDINGS` (`file`\|`firestore`), `CONNECT_DATA_DIR` (`/data`), `CONNECT_FIRESTORE_{PROJECT, DATABASE}`.
+- **Config, logs & limits:** `CONNECT_SIGNED_CONFIG[_FILE]`, `CONNECT_CONFIG_PUBLIC_KEYS`, `CONNECT_CONFIG_EPOCH` (`1`), `CONNECT_LOG_HMAC_KEY`, `CONNECT_SENTRY_{DSN, ENVIRONMENT}`, `CONNECT_LOG_PUSH_{URL, AUTHORIZATION, FORMAT=json|ndjson}`, `CONNECT_{VERSION, IMAGE_DIGEST}`, and `CONNECT_RATE_*` limits (default per-install `600/m`, per-IP `300/m`, global `500/s`, Slack hook `600/m` IP / `100/s` global / `600/m` team, Klipy `120/m` install / `240/m` IP, logins `60/10m` IP, GitHub tokens `30/h` account-install / `120/h` account / `600/h` IP / `500/h` exchange / `1500/h` ceiling, bot mints `120/h` install / `240/h` account / `3000/h` ceiling, retire `10/h` IP).
+- **Health endpoints:** `/healthz`, `/readyz`, `/v1/version`.
+- **Security log events:** `security.refusals`, `security.install_first_seen`, `security.account_new_install`, `security.sightings_unrecorded`, `oauth.done_refused`.
 
 ## See also
 
-- [Run a Connect server](/en-GB/manual/guides/run-connect/)
-- [Create the GitHub App](/en-GB/manual/guides/github-app/)
-- [`cc_server` CLI](/en-GB/manual/reference/cc-server-cli/)
+- [Host Control Center Connect](/en-GB/manual/guides/run-connect/)
+- [GitHub, GitLab, and Bitbucket](/en-GB/manual/guides/connect-forges/)
+- [`cc_server` CLI and backups reference](/en-GB/manual/reference/cc-server-cli/)

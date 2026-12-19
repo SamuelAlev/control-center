@@ -1,207 +1,69 @@
 ---
-title: Chạy máy chủ Connect
-description: Chạy Control Center Connect của riêng bạn từ ảnh Docker cc-connect, hoặc gắn nó trong cc_server, để các máy chủ của bạn đăng nhập người dùng qua những ứng dụng nhà cung cấp mà bạn đăng ký.
+title: Tự chạy Control Center Connect
+description: Tự chạy dịch vụ đăng nhập Connect tùy chọn bằng Docker hoặc gắn bên trong cc_server để nhiều máy chủ dùng chung ứng dụng nhà cung cấp.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-connect
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect chạy các đăng nhập nhà cung cấp (GitHub, Google Calendar, Linear, Slack) cho những máy chủ chưa đăng ký ứng dụng riêng. Hãy tự chạy một Connect khi nhiều máy chủ nên dùng chung một bộ ứng dụng do bạn giữ. Những gì Connect có thể và không thể thấy được nêu trong [tài liệu tham chiếu Connect](/vi-VN/so-tay/tham-chieu/connect/).
+**Control Center Connect** xử lý đăng nhập nhà cung cấp (GitHub, Google Calendar, Linear, Slack) cho các máy chủ không đăng ký ứng dụng riêng. Hãy tự chạy một Connect khi nhiều máy chủ nên dùng chung một bộ ứng dụng OAuth. (Với một máy chủ duy nhất, **Cài đặt → Máy chủ → Đăng nhập một lần → Ứng dụng nhà cung cấp** đơn giản hơn.)
 
-:::note[Bạn có thể không cần nó]
-Một máy chủ có thể tự đăng ký ứng dụng riêng thay vì thế: **Cài đặt → Máy chủ → Đăng nhập một lần → Ứng dụng nhà cung cấp**, nơi **Tạo ứng dụng GitHub của tôi** thiết lập GitHub chỉ trong một bước.
-:::
+Tất cả biến môi trường và sự kiện bảo mật nằm trong [Tài liệu tham chiếu Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/).
 
-## Điều kiện tiên quyết
+## Thiết lập Connect bằng Docker
 
-- Một địa chỉ **HTTPS** công khai cho Connect, chẳng hạn `https://connect.example.com`, đứng
-  sau một proxy kết thúc TLS. HTTP thuần chỉ được chấp nhận trên loopback
-- Docker, hoặc một `cc_server` mà bạn có thể khởi động lại với các biến môi trường bổ sung
-- Quyền đăng ký ứng dụng với từng nhà cung cấp bạn muốn phục vụ
-- Các máy chủ sẽ dùng nó, cùng chủ của chúng ở bên cạnh: mỗi máy chủ có một id cài đặt mà
-  bạn thêm vào danh sách cho phép của Connect
+1. **Chọn một URL HTTPS cố định** (`CONNECT_PUBLIC_URL`, ví dụ `https://connect.example.com`). Chuyển hướng nhà cung cấp, thông tin xác thực được niêm phong và ID cài đặt đều gắn với URL này.
+2. **Đăng ký các ứng dụng nhà cung cấp** bạn muốn (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **GitHub App:** callback `<base>/oauth/github/callback`, setup `<base>/oauth/github/setup` (**Redirect on update** bật; **Request user authorization during installation** tắt; **Expire user authorization tokens** bật). Quyền: Metadata/Checks/Actions/Commit statuses/Org members (chỉ đọc), Contents/PRs/Issues (đọc và ghi).
+   - **Google:** client OAuth loại Web app với chuyển hướng `<base>/oauth/google/callback` và đã bật Google Calendar API.
+   - **Linear:** ứng dụng OAuth với `<base>/oauth/linear/callback` và `<base>/oauth/linear_app/callback` (chỉ client ID).
+   - **Slack:** chuyển hướng `<base>/oauth/slack_oidc/callback` và `<base>/oauth/slack/callback`, sự kiện `<base>/v1/hooks/slack/events`, lệnh gạch chéo `<base>/v1/hooks/slack/commands`, luân chuyển token bật.
+3. **Thu thập ID cài đặt:** trên mỗi `cc_server`, chọn **Dùng máy chủ Connect tùy chỉnh** trong **Cài đặt → Máy chủ → Đăng nhập một lần** (hoặc chạy `cc_server connect enable --url <base> && cc_server connect status`) và sao chép **ID cài đặt** của nó.
+4. **Tạo khóa niêm phong** (mất khóa sẽ đăng xuất tất cả mọi người):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **Khởi động container** (ghim thẻ phiên bản khi chạy production; đặt `CONNECT_TRUST_PROXY` khi đứng sau proxy và giữ nguyên `Origin` và `Sec-Fetch-Site`; kiểm tra sẵn sàng là `/readyz`):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## Bước 1: Chọn địa chỉ
+Kiểm tra bằng **Kiểm thử** trên thẻ Connect của mỗi máy chủ (`cc_server connect status` phải hiển thị `Health ok`). Để cho phép bot ghi review ngoài các đánh giá AI đã công bố, thêm ID cài đặt vào `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
 
-Chọn URL ngay bây giờ và giữ nguyên nó. Chuyển hướng của nhà cung cấp, thông tin xác thực đã niêm phong và id cài đặt của mỗi máy chủ đều được ràng buộc với `CONNECT_PUBLIC_URL`, nên đổi nó về sau nghĩa là đăng ký lại các chuyển hướng và mọi người đăng nhập lại.
+## Gắn Connect bên trong `cc_server`
 
-## Bước 2: Đăng ký ứng dụng nhà cung cấp
+Đặt các biến `CONNECT_*` cùng `CC_SERVER_CONNECT_HOST=on` trong tệp `.env` của máy chủ (không bao giờ export trong môi trường shell) rồi khởi động lại. Connect phục vụ tại `<server>/connect` (yêu cầu `CONNECT_ALLOWED_INSTALLS`, bao gồm chính máy chủ lưu trữ; không bao giờ được gắn ở chế độ demo).
 
-Chỉ đăng ký những nhà cung cấp bạn muốn phục vụ. Một nhà cung cấp có biến số chưa đầy đủ sẽ bị loại ra, và các máy chủ thấy nó là không khả dụng. `<base>` bên dưới là `CONNECT_PUBLIC_URL` của bạn.
+## Vận hành Connect
 
-| Nhà cung cấp  | Đăng ký                                                                                                                                                                                                                                                              | Giữ lại                                 |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **Ứng dụng GitHub** | Callback URL `<base>/oauth/github/callback`. Setup URL `<base>/oauth/github/setup` với **Redirect on update** bật. Để **Request user authorization (OAuth) during installation** tắt: nếu bật, GitHub bỏ qua setup URL. Giữ **Expire user authorization tokens** bật | App id, slug, client id, client secret, a private key |
-| **Google**    | Một OAuth client loại **Web application** với redirect URI `<base>/oauth/google/callback`, và Google Calendar API đã được bật                                                                                                                                       | Client id, client secret                |
-| **Linear**    | Một ứng dụng OAuth với callback URL `<base>/oauth/linear/callback` và `<base>/oauth/linear_app/callback`                                                                                                                                                              | Chỉ client id                           |
-| **Slack**     | Redirect URL `<base>/oauth/slack_oidc/callback` và `<base>/oauth/slack/callback`. Event Subscriptions tại `<base>/v1/hooks/slack/events` (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). Slash command tại `<base>/v1/hooks/slack/commands`. Bật token rotation | App id, client id, client secret, signing secret |
-
-Hãy cấp cho GitHub App các quyền kho mã sau: **Metadata** chỉ đọc, **Contents** đọc và ghi, **Pull requests** đọc và ghi, **Issues** đọc và ghi, **Kiểm tra**, **Hành động** và **Commit statuses** chỉ đọc. Thêm quyền tổ chức **Thành viên** chỉ đọc cho các yêu cầu review của nhóm. Webhook có thể tắt: các máy chủ tự thăm dò. Tạo một khóa riêng trong cài đặt của App và giữ tệp đó như một bí mật, giống như khóa niêm phong.
-
-Mọi máy chủ trên Connect của bạn dùng chung bot của App, và Connect đăng các đánh giá AI đã công bố (kể cả phê duyệt) và bình luận đánh giá dưới danh nghĩa bot đó cho tất cả chúng ([bot dùng chung](/vi-VN/so-tay/tham-chieu/connect/#bot-dùng-chung)). Các thao tác ghi đánh giá khác dưới danh nghĩa bot cần id cài đặt của máy chủ trong `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
-
-## Bước 3: Thu thập id cài đặt
-
-Connect chỉ trả lời các máy chủ trong danh sách cho phép của nó. Trên mỗi máy chủ, hãy trỏ nó
-tới Connect của bạn, rồi đọc id cài đặt của nó:
-
-1. Vào **Cài đặt → Máy chủ → Đăng nhập một lần**, mở thẻ **Control Center Connect** và chọn
-   **Dùng máy chủ Connect tùy chỉnh**
-2. Nhập URL của bạn rồi lưu. Thẻ hiển thị **Id cài đặt** của máy chủ
-
-Từ một terminal trên máy chủ, điều tương tự là:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` in ra id cài đặt. Nó hiển thị `install_blocked` cho đến khi Bước 5 hoàn tất, điều đó là bình thường. Máy chủ có id cài đặt khác nhau cho mỗi địa chỉ Connect.
-
-## Bước 4: Tạo khóa niêm phong
-
-Connect mã hóa mọi thông tin xác thực mà nó trả về bằng một khóa niêm phong. Hãy tạo một khóa và
-giữ nó như một tệp bí mật:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-Mất khóa niêm phong sẽ đăng xuất mọi người: không niêm phong nào có thể mở được nếu thiếu nó.
-
-## Bước 5: Khởi động container
-
-Mỗi bản phát hành công bố `ghcr.io/samuelalev/cc-connect` kèm chứng nhận nguồn gốc bản dựng.
-Trong môi trường production, hãy ghim một thẻ phiên bản.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-Trỏ reverse proxy của bạn tới cổng `8790` và đặt `CONNECT_TRUST_PROXY` thành số proxy đứng trước Connect. Proxy phải chuyển tiếp `Origin` và `Sec-Fetch-Site` không thay đổi. Trỏ kiểm tra sẵn sàng của bộ điều phối tới `/readyz`. Mọi biến nằm trong [tài liệu tham chiếu cấu hình](/vi-VN/so-tay/tham-chieu/connect/#cấu-hình-máy-chủ-connect).
-
-Connect từ chối khởi động (mã thoát `78`) khi cấu hình của nó mở, không an toàn hoặc còn dở dang, và in ra biến nào sai.
-
-Điểm kiểm tra: trên mỗi máy chủ, **Kiểm thử** trên thẻ Connect hiển thị "Connect đang hoạt động.", và **Mỗi kiểu đăng nhập chạy ở đâu** ghi **Kết nối** cho mọi nhà cung cấp bạn đã đăng ký. `cc_server connect status` in ra `Health      ok` cùng các làn tương tự.
-
-## Gắn Connect bên trong cc_server
-
-Một máy chủ có thể tự lưu trữ Connect thay vì dùng một container riêng.
-
-1. Đặt các biến `CONNECT_*` vào tệp `.env` của máy chủ, như ở Bước 5.
-   Máy chủ từ chối khởi động khi một bí mật Connect được export trong môi trường của nó
-2. Thêm `CC_SERVER_CONNECT_HOST=on`
-3. Khởi động lại máy chủ. Nhật ký của nó in ra `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-Connect khi đó được phục vụ tại `<server>/connect`:
-
-- `CONNECT_PUBLIC_URL` mặc định là origin URL công khai của máy chủ cộng với `/connect`. Hãy đặt
-  nó rõ ràng khi đứng sau proxy. Đường dẫn của nó phải chính xác là `/connect`, và phải dùng HTTPS
-  trừ khi là loopback
-- `CONNECT_ALLOWED_INSTALLS` vẫn bắt buộc, kể cả với chính máy chủ đang lưu trữ
-- Máy chủ demo không bao giờ gắn nó
-
-Đăng ký chuyển hướng của nhà cung cấp với `https://<server>/connect`, rồi trỏ các máy chủ (kể cả
-máy chủ đang lưu trữ) tới URL đó như ở Bước 3.
-
-## Chạy nhiều hơn một instance
-
-Một instance với `CONNECT_STATE=memory` là đủ cho đa số tổ chức. Nhiều instance đứng sau một địa chỉ cần `CONNECT_STATE=redis` và `CONNECT_BINDINGS=firestore`. Một `CONNECT_DATA_DIR` dùng chung không hoạt động: Connect đầu tiên sẽ khóa nó.
-
-## Xoay bí mật nhà cung cấp
-
-Không ai bị đăng xuất:
-
-1. Tạo bí mật mới tại nhà cung cấp và giữ bí mật cũ
-2. Chuyển giá trị cũ sang `NAME_PREVIOUS`, đặt giá trị mới vào `NAME`, và tăng
-   `CONNECT_<LANE>_SECRET_GENERATION`. Các tệp được gắn sẽ được nhận trong vòng 30 giây
-3. Chờ các đăng nhập làm mới, rồi xóa bí mật cũ tại nhà cung cấp và bỏ `NAME_PREVIOUS`
-
-Để xoay khóa niêm phong, hãy đặt một mục `cc-connect-config seal-key` mới vào đầu
-`CONNECT_SEAL_KEYS` và giữ mục cũ cho đến khi các niêm phong của nó đã được làm mới.
-
-Chủ máy chủ có thể xoay vòng khóa cài đặt của chính máy chủ đó trong ứng dụng; xem [Xoay vòng khóa cài đặt](/vi-VN/so-tay/tham-chieu/connect/#xoay-khóa-cài-đặt).
-
-## Đổi ứng dụng
-
-Các máy chủ ghi nhớ id ứng dụng và id client mà Connect của bạn đã công bố lần đầu chúng dùng
-nó. Nếu bạn thay một ứng dụng, thẻ Connect của mọi máy chủ sẽ hiển thị **Ứng dụng của Connect
-đã thay đổi**, và đăng nhập qua Connect sẽ tạm dừng cho đến khi chủ của nó nhấn **Tin tưởng ứng
-dụng mới**. Hãy báo chủ máy chủ trước khi bạn chuyển, để họ biết lời nhắc đó đến từ bạn.
-
-## Chặn một máy chủ
-
-Thêm id cài đặt của nó vào `CONNECT_DENY_INSTALLS` rồi khởi động lại. Chủ của nó sẽ thấy "Connect đã chặn ID cài đặt của máy chủ này. Hãy liên hệ người vận hành máy chủ Connect của bạn." và mọi đăng nhập qua Connect trên đó sẽ dừng lại. Các token đã được cấp sẽ tự hết hạn: trong vòng 8 giờ đối với token của người, 1 giờ đối với token của bot.
-
-## Được thông báo về các cuộc tấn công
-
-1. Đặt `CONNECT_SENTRY_DSN` và thêm một quy tắc cảnh báo trong Sentry cho các vấn đề mới. Sentry nhận những gì đã xảy ra và tần suất, không bao giờ nhận máy chủ, địa chỉ hay tài khoản
-2. Đặt `CONNECT_LOG_PUSH_URL` để giữ mọi dòng nhật ký trong kho nhật ký của riêng bạn, để sau này bạn tra cứu được đó là máy chủ, địa chỉ hay tài khoản nào. Giữ kho đó ở ngoài tài khoản đang lưu trữ Connect
-
-Các sự kiện đáng cảnh báo được liệt kê trong [Sự kiện nhật ký bảo mật](/vi-VN/so-tay/tham-chieu/connect/#các-sự-kiện-nhật-ký-bảo-mật).
-
-## Xử lý sự cố
-
-### Một máy chủ báo Connect đã chặn nó
-
-Id cài đặt của nó không có trong `CONNECT_ALLOWED_INSTALLS`, nó có trong
-`CONNECT_DENY_INSTALLS`, hoặc nó đã bị thu hồi bởi một lần xoay khóa. Id đổi khi chủ máy chủ xoay khóa; hãy yêu cầu id mới.
-
-### Mọi đăng nhập vào một nhà cung cấp đều thất bại
-
-Một trong các biến của nó có thể bị thiếu, nên Connect đã loại làn đó ra. Hãy kiểm tra nhật ký khởi động. GitHub cần đủ năm thứ là app id, slug, client id, client secret và khóa riêng; Google cần cả client id lẫn client secret.
-
-### Đăng nhập thất bại với lỗi không khớp redirect
-
-Redirect đã đăng ký với nhà cung cấp không khớp chính xác với `CONNECT_PUBLIC_URL`. Hãy so sánh
-scheme, host, cổng và đường dẫn `/connect` đối với một Connect được gắn.
-
-### Tiếp tục ở trang đồng ý hiển thị "Liên kết này đã hết hạn"
-
-Nếu nhật ký hiển thị `oauth.done_refused` với lý do `origin` hoặc `no_origin`, proxy đã bỏ `Origin` hoặc `Sec-Fetch-Site`, hoặc `CONNECT_PUBLIC_URL` không phải là địa chỉ mà trình duyệt của người dùng sử dụng.
-
-### Đánh giá AI không phê duyệt, hoặc các đánh giá lớn bị báo là thất bại
-
-Nếu một đánh giá **Ship** cho một pull request không thay đổi mà một người đã mở được đăng như một bình luận, hoặc một đánh giá lớn bị báo là thất bại dù nó xuất hiện trên GitHub, hãy cập nhật Connect của bạn lên phiên bản của máy chủ.
-
-### Mọi người phải đăng nhập lại
-
-Khóa niêm phong đã thay đổi hoặc bị mất, một máy chủ đã xoay khóa của nó, hoặc dữ liệu của một máy
-chủ được khôi phục sang một máy khác. Một thông tin xác thực đã niêm phong chỉ mở được cho cài đặt
-và Connect đã tạo ra nó.
+- **Nhiều phiên bản:** dùng `CONNECT_STATE=redis` và `CONNECT_BINDINGS=firestore` (không chia sẻ `CONNECT_DATA_DIR`).
+- **Luân chuyển bí mật nhà cung cấp mà không đăng xuất:** chuyển giá trị cũ sang `NAME_PREVIOUS`, đặt giá trị mới vào `NAME`, và tăng `CONNECT_<LANE>_SECRET_GENERATION` (các tệp được gắn sẽ tải lại trong vòng 30 giây).
+- **Luân chuyển khóa niêm phong:** thêm khóa mới lên đầu `CONNECT_SEAL_KEYS` và giữ khóa cũ cho tới khi các niêm phong được làm mới.
+- **Thay thế một ứng dụng:** chủ máy chủ thấy **Ứng dụng của Connect đã thay đổi** và phải nhấp **Tin tưởng ứng dụng mới**.
+- **Chặn một máy chủ:** thêm ID cài đặt của nó vào `CONNECT_DENY_INSTALLS` rồi khởi động lại (các token hiện có hết hạn trong vòng 8 giờ với người dùng, 1 giờ với bot).
+- **Cảnh báo:** đặt `CONNECT_SENTRY_DSN` (số liệu đã ẩn danh) và `CONNECT_LOG_PUSH_URL` (kho nhật ký kiểm toán).
 
 ## Hướng dẫn liên quan
 
-- [Tạo GitHub App](/vi-VN/so-tay/huong-dan-thuc-hanh/github-app/)
-- [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)
-- [Kết nối Google Calendar](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-lich/)
+- [GitHub, GitLab và Bitbucket](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/)
+- [Tự lưu trữ máy chủ và worker fleet](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)
+- [Cuộc họp và lịch](/vi-VN/so-tay/huong-dan-thuc-hanh/ghi-cuoc-hop/)
 
-## Tham chiếu liên quan
+## Khái niệm liên quan
 
-- [Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/)
-- [Lệnh `cc_server`](/vi-VN/so-tay/tham-chieu/cli-cc-server/)
+- [Tài liệu tham chiếu Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/)
+- [Tài liệu tham chiếu CLI và sao lưu cc_server](/vi-VN/so-tay/tham-chieu/cli-cc-server/)

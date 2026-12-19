@@ -1,72 +1,46 @@
 ---
 title: Je eerste werkruimte
-description: Maak een werkruimte aan, registreer er een repo in en bekijk de isolatiegrens zelf.
+description: Maak een werkruimte aan, registreer er een repository in en bekijk hoe werkruimtes gescheiden blijven.
 slug: nl-NL/handleiding/zelfstudies/eerste-werkruimte
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Wat je gaat bouwen
+import { Steps } from '@astrojs/starlight/components';
 
-Aan het eind van deze zelfstudie heb je:
+**Wat je gaat bouwen:** een projectwerkruimte met een geregistreerde repository, één direct bruikbare agent en een tweede lege werkruimte die laat zien hoe projecten gescheiden blijven.
 
-- Een werkruimte die vernoemd is naar je project
-- Een Git-repository die erin geregistreerd is
-- Zes geseede agenten, waarvan je er één goed genoeg hebt geconfigureerd om te draaien
-- Een tweede, lege werkruimte die de isolatiegrens bewijst
+**Vereisten:** je moet de servereigenaar zijn (standaard het geval op een desktop die zijn eigen server draait) en een Git-checkout hebben op de servermachine waarvan `origin` naar GitHub, GitLab of Bitbucket verwijst.
 
-De onboarding heeft al een werkruimte voor je aangemaakt. Deze zelfstudie maakt een nieuwe aan, zodat je elk onderdeel van het proces ziet.
+<Steps>
 
-Je moet de servereigenaar zijn, de persoon die de server heeft ingesteld: alleen die kan werkruimten aanmaken. Op een desktop die zijn eigen server draait ben jij dat.
+1. **Maak een werkruimte aan**
 
-Kies voordat je begint een Git-checkout op de machine die de server draait, waarvan de `origin`-remote naar github.com, gitlab.com of bitbucket.org wijst.
+   Klik op de werkruimtechip in de titelbalk, kies **Werkruimte toevoegen…**, voer een projectnaam in (zoals `api-service` of `frontend-v2`) en klik op **Werkruimte toevoegen**.
 
-## Stap 1: Een werkruimte aanmaken
+   Control Center schakelt over naar de nieuwe werkruimte en voegt zes agents toe (`ceo`, `qa`, `architect`, `engineer`, `librarian` en `content-synthesizer`) plus de ingebouwde pipelines. Open **Instellingen → Werkruimte → Agenten** om te controleren of ze allemaal met een lege statusring verschijnen.
 
-1. Klik op de werkruimtechip in de titelbalk
-2. Kies **Werkruimte toevoegen…**
-3. Voer een naam in die het project identificeert, zoals “api-service” of “frontend-v2”
-4. Klik op **Werkruimte toevoegen**
+2. **Voeg een repository toe**
 
-Control Center schakelt over naar de nieuwe werkruimte en opent de inbox ervan. De werkruimte komt met een CEO-agent, vijf specialisten (`qa`, `architect`, `engineer`, `librarian` en `content-synthesizer`) en de ingebouwde pipelines.
+   Open **Instellingen → Werkruimte → Repository's** en klik op **Repository toevoegen**. Blader naar je checkout op de servermachine, selecteer die en klik op **Repository toevoegen**.
 
-Controleer het: open **Instellingen → Werkruimte → Agenten**. Er staan zes agenten in de agentenlijst, elk met een holle statusring omdat geen van hen nog heeft gedraaid.
+   Je zou hem moeten zien staan met zijn naam `owner/repo` en codehost.
 
-## Stap 2: Een repository registreren
+3. **Stel één agent in**
 
-1. Ga naar **Instellingen → Werkruimte → Repository's**
-2. Klik op **Repository toevoegen**
-3. Blader naar je checkout. Het dialoogvenster toont de mappen op de machine die de server draait, niet op je client.
-4. Selecteer de checkout en klik op **Repository toevoegen**
+   Agents in een nieuwe werkruimte starten zonder adapter of model. Open **Instellingen → Werkruimte → Agenten**, selecteer `engineer`, zet **Adapter** op `Control Center (built-in)`, kies een **Model** van een verbonden provider en klik op **Wijzigingen opslaan**.
 
-Controleer het: de repository verschijnt in de lijst met zijn naam `owner/repo` en zijn forge.
+   (Verbind een provider onder **Instellingen → Server → Modelaanbieders** als de modellijst leeg is.)
 
-## Stap 3: Maak één agent draaibaar
+4. **Controleer de isolatie van de werkruimte**
 
-De agents in deze werkruimte hebben nog geen adapter en geen model: de onboarding heeft die alleen in je eerste werkruimte ingesteld. Stel er nu een in.
+   Maak een tweede werkruimte aan via de werkruimtechip in de titelbalk, net als in stap 1. Let erop dat **Repository's**, **Ruimtes**, tickets en geheugen leeg zijn, en dat `engineer` nog geen adapter of model heeft.
 
-1. Open **Instellingen → Werkruimte → Agenten**
-2. Selecteer `engineer` in de agentenlijst
-3. Stel op het tabblad **Instellingen** **Adapter** in op `Control Center (built-in)` en kies een **Model** bij een provider die je hebt verbonden onder Instellingen → Server → Modelaanbieders
-4. Klik op **Wijzigingen opslaan**
+   Elke werkruimte slaat zijn gegevens op in een eigen databasebestand, zodat er niets tussen projecten lekt. Schakel terug met de werkruimtechip in de titelbalk of via **Werkruimtes beheren**.
 
-Controleer het: open de agent opnieuw en de twee velden bevatten je keuzes.
-
-## Stap 4: Bekijk de isolatiegrens
-
-Maak vanuit de chip in de titelbalk een tweede werkruimte aan, precies zoals in stap 1. Bekijk hem daarna:
-
-- **Instellingen → Werkruimte → Repository's** is leeg. De repo die je een minuut geleden hebt geregistreerd staat er niet.
-- **Instellingen → Werkruimte → Agenten** bevat zes agenten, maar het zijn andere agenten: de adapter die je in stap 3 hebt ingesteld, staat hier niet ingesteld.
-- De ruimtelijst, tickets en het geheugen zijn allemaal leeg.
-
-Elke werkruimte bewaart zijn gegevens in een eigen database, dus niets in de ene kan de andere bereiken.
-
-Schakel terug met de chip in de titelbalk, of open **Werkruimtes beheren** om ze naast elkaar te zien.
-
-Lees [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/) voor het volledige model.
+</Steps>
 
 ## Samenvatting
 
-Je hebt een werkruimte aangemaakt, hem een CEO en vijf specialisten zien seeden, er een repo in geregistreerd, één agent een adapter en een model gegeven en bevestigd dat een tweede werkruimte daar niets van deelt.
+Je hebt een werkruimte aangemaakt, er een repository in geregistreerd, één agent ingesteld en bevestigd dat een tweede werkruimte volledig geïsoleerd begint.
 
-**Volgende:** [Je eerste agent starten](/nl-NL/handleiding/zelfstudies/eerste-agent/) om de werkruimte aan het werk te zetten.
+**Volgende:** [Je eerste agent starten](/nl-NL/handleiding/zelfstudies/eerste-agent/) om je werkruimte aan het werk te zetten.

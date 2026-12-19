@@ -22,34 +22,27 @@ export const manualSearchTitles: Readonly<Record<string, string>> = {
   'manual/guides/run-headless-server': 'Run AI coding agents on a self-hosted headless server',
   'manual/guides/parallel-agents': 'Run AI coding agents in parallel without collisions',
   'manual/guides/create-agent': 'Create and configure an AI coding agent',
-  'manual/guides/delegate-tickets': 'Delegate tickets to AI coding agents',
+  'manual/guides/manage-tickets': 'Manage and delegate tickets to AI coding agents',
   'manual/guides/pursue-a-goal': 'Give an AI agent a long-running goal',
   'manual/guides/schedules-and-wakes': 'Schedule AI agents and wake them on events',
   'manual/guides/debug-a-failing-test': 'Debug a failing test with an AI agent and a real debugger',
   'manual/guides/use-rigs': 'Give an AI agent a browser, desktop or phone to test on',
   'manual/guides/manage-costs': 'Track and cap what AI coding agents spend',
 
-  'manual/guides/github-integration': 'Connect GitHub for PR review and AI coding agents',
   'manual/guides/connect-forges': 'Connect GitHub, GitLab or Bitbucket',
   'manual/guides/slack-integration': 'Run AI coding agents from Slack',
   'manual/guides/linear-integration': 'Connect Linear tickets to AI coding agents',
   'manual/guides/mcp-server': "Connect an MCP client to Control Center's MCP server",
 
-  'manual/guides/ai-review': 'AI code review for GitHub pull requests',
-  'manual/guides/review-merge-pr': 'Review and merge pull requests in one workbench',
-  'manual/guides/dispatch-reviewers': 'Send AI reviewer agents at a pull request',
+  'manual/guides/review-merge-pr': 'Review and merge pull requests with AI code review',
+  'manual/guides/create-pipeline': 'Build and trigger DAG pipelines for AI coding agents',
 
-  'manual/guides/create-pipeline': 'Build a DAG pipeline for AI coding agents',
-  'manual/guides/pipeline-triggers': 'Trigger a pipeline on a schedule, webhook or event',
+  'manual/guides/configure-guardrails': 'Guardrails and sandboxes for AI coding agents',
+  'manual/guides/sso-oidc': 'Single sign-on with OIDC, SAML, and SCIM',
 
-  'manual/guides/configure-guardrails': 'Guardrails for AI coding agents: allow, ask or deny',
-  'manual/guides/sandbox-policies': 'Sandbox AI coding agents and control what they reach',
-  'manual/guides/sso-oidc': 'Single sign-on with OIDC: Keycloak, Auth0, Zitadel, Pocket ID',
-
-  'manual/guides/record-meeting': 'Record and transcribe a meeting, with notes and action items',
-  'manual/guides/code-search': 'Search a codebase with a code graph',
+  'manual/guides/record-meeting': 'Record and transcribe a meeting, with notes and calendar',
+  'manual/guides/add-repos': 'Add repositories and search code with a code graph',
 
   'manual/tutorials/first-agent': 'Tutorial: dispatch your first AI coding agent',
-  'manual/tutorials/first-chat-bridge': 'Tutorial: get an AI agent answering in a Slack thread',
   'manual/tutorials/first-pr': 'Tutorial: review and merge your first pull request',
 };

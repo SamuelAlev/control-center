@@ -14,7 +14,7 @@ import 'package:control_center/features/meetings/presentation/utils/meeting_them
 import 'package:control_center/features/meetings/presentation/widgets/detail/meeting_notes_editor.dart';
 import 'package:control_center/features/meetings/presentation/widgets/meeting_common.dart';
 import 'package:control_center/features/meetings/presentation/widgets/meeting_level_meter.dart';
-import 'package:control_center/features/meetings/presentation/widgets/meeting_transcript_row.dart';
+import 'package:control_center/features/meetings/presentation/widgets/meeting_live_transcript_list.dart';
 import 'package:control_center/features/meetings/providers/meeting_providers.dart';
 import 'package:control_center/features/meetings/providers/meeting_template_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -724,28 +724,11 @@ class _LiveTranscriptPane extends StatelessWidget {
           ),
         ],
       ),
-      child: rows.isEmpty
-          ? Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Center(
-                child: Text(
-                  l10n.meetingRecordListening,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: ds.muted),
-                ),
-              ),
-            )
-          : ListView.separated(
-              controller: scroll,
-              padding: EdgeInsets.zero,
-              itemCount: rows.length,
-              separatorBuilder: (_, _) => CcDivider(color: ds.borderSecondary),
-              itemBuilder: (context, i) => MeetingTranscriptRow.fromSegment(
-                rows[i],
-                compact: true,
-                timeColumnWidth: 50,
-              ),
-            ),
+      child: MeetingLiveTranscriptList(
+        rows: rows,
+        scroll: scroll,
+        emptyLabel: l10n.meetingRecordListening,
+      ),
     );
   }
 }

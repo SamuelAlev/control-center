@@ -1,41 +1,50 @@
 ---
-title: Arquitetura
-description: Como o Control Center é montado, onde ficam seus dados e credenciais e o que sai do servidor.
-dateModified: 2026-09-19
+title: Arquitetura e implantação
+description: Um servidor sem interface gráfica alimentando clientes desktop, web e celular leves — onde seus dados ficam, o que sai do host e as formas de implantação.
 slug: pt-BR/manual/conceitos/arquitetura
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Um servidor, clientes leves
+O Control Center consiste em um servidor sem interface gráfica (**`cc_server`**) e em clientes leves que exibem o estado dele e encaminham ações. Feche todos os clientes e os agentes, pipelines e programações continuam em execução.
 
-O Control Center é um servidor headless, `cc_server`, e clientes que o renderizam. O servidor mantém todos os bancos de dados, executa todos os agentes, pipelines e agendamentos, e faz todas as chamadas ao GitHub, Linear, Google e aos provedores de modelos. O aplicativo de desktop, o app web e o celular apenas exibem o estado do servidor e encaminham o que você faz. Feche todos os clientes e o trabalho continua; abra outro e você verá o mesmo estado. [Implantação e clientes](/pt-BR/manual/conceitos/implantacao/) explica as formas de executá-lo.
+## Onde ficam seus dados e credenciais
 
-## Seus dados
+- **Banco de dados do servidor (`global.db`):** pessoas, dispositivos pareados e a lista de espaços de trabalho.
+- **Bancos de dados por espaço de trabalho (`<id>/workspace.db`):** agentes, repositórios, espaços, tickets, documentos, memória, pipelines, logs e concessões, com backup, exportação ou exclusão como uma única unidade.
+- **Credenciais mantidas no servidor:** suas credenciais do GitHub, GitLab, Bitbucket, Linear, Google e dos provedores de modelo permanecem no servidor (os clientes guardam apenas a credencial de pareamento do próprio dispositivo).
+- **Nenhum espaço de trabalho implícito:** toda requisição informa o seu `workspace_id` e verifica a associação no momento.
 
-O servidor mantém um pequeno banco de dados de todo o servidor (pessoas, dispositivos pareados, a lista de espaços de trabalho) e um banco de dados por [espaço de trabalho](/pt-BR/manual/conceitos/espacos-de-trabalho/), em uma pasta própria junto com os worktrees e arquivos desse espaço de trabalho, então um espaço de trabalho tem backup feito, é exportado ou excluído como uma unidade.
+## Desktop, web e celular
 
-Nenhuma sessão tem um “espaço de trabalho atual”: toda requisição informa o espaço de trabalho ao qual se destina, e o servidor verifica sua participação e seu papel nesse espaço a cada uma. Duas pessoas, ou dois dos seus próprios dispositivos, podem trabalhar em espaços de trabalho diferentes no mesmo servidor ao mesmo tempo.
+| Cliente | Função | Hospeda um servidor? |
+| --- | --- | :---: |
+| **App desktop** (macOS, Windows, Linux) | App completo com notificações do SO, indicador de foco, descoberta na LAN, leitor no app (macOS/Windows), gravação de eventos de agenda | Opcional (**Executar neste aplicativo**) |
+| **App web** ([app.usectrl.dev](https://app.usectrl.dev), ou hospedado por você) | O mesmo app em um navegador (grava reuniões pelo microfone e por aba ou tela compartilhada com áudio) | Não |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) ou hospedado por você) | App para celular instalável, com caixa de entrada, aprovações, chat, tickets, PRs, planos e objetivos (sem terminais, editores nem rigs) | Não |
+| **Clientes MCP** | Editores e CLIs que chamam `/mcp` e `/sse` | Não |
+| **Workers da frota** (`cc_worker`) | Executores sem estado que reservam jobs (sem sandbox; execuções comuns de agentes permanecem no `cc_server`) | Não |
 
-As mudanças chegam a todos os clientes conectados assim que acontecem. Quando duas pessoas editam o mesmo campo, vence a última gravação que o servidor recebe. Quem está online e onde está é mostrado ao vivo, mas nunca é armazenado.
+### Formas de implantação
 
-## Suas credenciais
-
-Seus logins no GitHub, GitLab, Bitbucket, Linear e Google são armazenados no servidor sob a sua conta, então todo dispositivo que você usa os compartilha, e nenhum outro membro pode lê-los. Chaves e logins de provedores de modelos também ficam armazenados ali. Um cliente guarda apenas a sua própria credencial de dispositivo para cada servidor ao qual se conecta.
-
-## Execuções de agentes
-
-Os agentes rodam na máquina do servidor, dentro do sandbox do sistema operacional quando ele existe. Cada conversa trabalha em sua própria cópia dos repositórios do espaço de trabalho, então os agentes nunca tocam no seu checkout nem no de outro agente. Toda ação que um agente executa passa pelos [guardrails](/pt-BR/manual/conceitos/barreiras/) do espaço de trabalho. Veja [Sandbox e segurança](/pt-BR/manual/conceitos/sandbox-e-seguranca/).
+- **No seu desktop:** escolha **Executar neste aplicativo** (executa o `cc_server` em loopback; para quando você encerra o app).
+- **Servidor sempre ligado:** execute o `cc_server` em um servidor doméstico, VM ou host Docker para que o trabalho rode 24/7 e os colegas o compartilhem (exige `wss://` com TLS confiável além do loopback).
+- **Ambos:** os desktops mantêm uma lista de servidores em **Configurações → Servidor → Conexão e status** e alternam ao vivo, sem reiniciar.
 
 ## O que sai do servidor
 
-- Chamadas às forjas, aos rastreadores, aos calendários e aos provedores de modelos que você conectar.
-- Logins pelo [Control Center Connect](/pt-BR/manual/referencia/connect/), se o servidor o usar em vez dos próprios aplicativos de provedor.
-- Tráfego criptografado pelo relay, quando um celular não consegue alcançar o servidor diretamente. O relay não consegue lê-lo.
-- Downloads que o servidor faz para si mesmo: modelos no dispositivo, o editor de código, preços de modelos, notas de versão e os seus feeds de notícias.
-- [Análises de uso](/pt-BR/manual/referencia/analises-de-uso/), somente se o proprietário do servidor as ativar.
+- Chamadas de API para hosts de código, rastreadores, calendários e provedores de modelo que você configurar.
+- Logins pelo [Control Center Connect](/pt-BR/manual/referencia/connect/) (se habilitado em vez dos próprios apps).
+- Tráfego de relay criptografado de ponta a ponta quando um celular não consegue se conectar diretamente.
+- Downloads automáticos: modelos locais de ML, recursos do editor de código, preços de modelos, notas de versão e seus feeds RSS de notícias.
+- Análises de uso [opcionais](/pt-BR/manual/referencia/analises-de-uso/) (desativadas, a menos que o proprietário do servidor as habilite).
+
+## Guias relacionados
+
+- [Instalação](/pt-BR/manual/instalar/)
+- [Hospede um servidor e workers da frota](/pt-BR/manual/guias/executar-servidor-headless/)
+- [App de celular e pareamento de dispositivos](/pt-BR/manual/guias/emparelhar-dispositivo/)
 
 ## Conceitos relacionados
 
-- [Implantação e clientes](/pt-BR/manual/conceitos/implantacao/): os clientes e onde cada parte roda
-- [Espaços de trabalho e isolamento](/pt-BR/manual/conceitos/espacos-de-trabalho/): como o isolamento é aplicado
-- [Ciclo de vida do despacho de agentes](/pt-BR/manual/conceitos/ciclo-de-vida-do-despacho/): o que acontece quando você envia uma mensagem a um agente
+- [Espaços de trabalho e multiplayer](/pt-BR/manual/conceitos/espacos-de-trabalho/)
+- [Mobile, pontes de chat e acesso remoto](/pt-BR/manual/conceitos/controle-remoto/)

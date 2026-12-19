@@ -1,71 +1,58 @@
 ---
-title: Scrivi documenti e lavagne
-description: Crea documenti Markdown e lavagne, annidali e condividili, ripristina una versione precedente e affidane uno a un agente.
+title: Documenti e canvas
+description: Scrivi documenti Markdown, disegna schizzi su canvas a lavagna, organizza le sotto-pagine, condividi con persone o agenti e ripristina la cronologia.
 slug: it-IT/manuale/guide/documenti
-sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+sourceHash: 497ca77ab73e7fc3459e03b0bce515ed64b5480f
 ---
 
-**Documenti** nella barra laterale contiene i documenti di testo e le lavagne dello spazio di lavoro. Un documento è privato per te finché non lo condividi, e nemmeno un amministratore dello spazio di lavoro può aprirlo. I documenti sono disponibili nelle app desktop e web.
+Usa **Documenti** nella barra laterale per scrivere specifiche, note e piani in Markdown, oppure per disegnare architetture e flussi su **canvas** a lavagna. I documenti sono disponibili nelle app desktop e web.
 
-## Crea un documento
+I nuovi documenti sono privati per te (nemmeno gli amministratori dello spazio di lavoro possono aprirli) finché non li condividi.
+
+## Crea un documento o un canvas
 
 1. Apri **Documenti** nella barra laterale.
-2. Fai clic su **Nuovo** e scegli **Nuovo documento** oppure **Nuova lavagna**.
-3. Fai clic sul titolo per rinominarlo, e sull'icona accanto per scegliere un'icona o un'emoji.
+2. Fai clic su **Nuovo** e scegli **Nuovo documento** o **Nuova lavagna**.
+3. Fai clic sul titolo per rinominarlo e sull'icona accanto per scegliere un'icona o un'emoji.
 
-Le modifiche vengono salvate mentre scrivi. Quando qualcun altro modifica lo stesso documento nello stesso momento, puoi scegliere tra **Mantieni la mia versione** e **Carica l'ultima versione**.
-
-Le schede dell'hub sono **Recenti**, **I miei documenti** e **Condivisi con me**. La ricerca trova titoli e testo. **Pin to Documents** nel menu `…` di un documento lo tiene in cima all'hub per te; **Favorite** lo contrassegna con una stella.
+Le modifiche si salvano automaticamente. Se due persone modificano nello stesso momento, scegli **Mantieni la mia versione** o **Carica l'ultima versione**. Sfoglia tramite **Recenti**, **I miei documenti** e **Condivisi con me**, oppure usa **Pin to Documents** e **Favorite** dal menu `…`.
 
 ## Scrivi un documento di testo
 
-- Passa tra **Modifica**, **Dividi** e **Anteprima** nella barra degli strumenti.
-- Digita `/` per titoli, elenchi, checklist, blocchi di codice, citazioni, callout, tabelle e separatori.
-- Aggiungi un'immagine con **Insert image**, trascinando un file sull'editor oppure, nell'app desktop, incollandolo.
+- Passa da **Modifica**, **Dividi** e **Anteprima** nella barra degli strumenti.
+- Digita `/` per inserire titoli, elenchi, liste di controllo, blocchi di codice, citazioni, callout, tabelle e separatori.
+- Aggiungi immagini con **Insert image**, trascinandole o incollandole (desktop).
 
-## Disegna su una lavagna
+## Disegna su un canvas
 
-Una lavagna è una superficie da disegno con forme, frecce, linee, testo, disegno a mano libera e immagini. Seleziona gli elementi per modificarne lo stile, allinearli, raggrupparli, bloccarli o collegarli.
+Un canvas supporta forme, frecce, linee, testo, disegno a mano libera, colori (**Riempimento**), raggruppamento, allineamento, blocco e link.
 
-Per esportare una lavagna, apri il menu `…` → **Scarica** e scegli **Export PNG (.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** o **Download Markdraw (.markdraw)**. Un documento di testo viene scaricato come Markdown.
+- Trascina un'immagine, un video o un PDF (fino a 24 MB) direttamente sulla lavagna. I video vengono riprodotti in linea e i PDF vengono impaginati sul posto.
+- Usa **Incorporamento** per inquadrare una pagina web attiva.
+- Esporta dal menu `…` → **Scarica** come **PNG**, **SVG**, **PDF** o **JSON Canvas** (`.canvas`). I documenti di testo vengono esportati in Markdown.
 
-## Organizza le pagine
+## Organizza, ripristina ed elimina
 
-- **Add page** sotto il titolo di un documento, oppure **Add document page** nel suo menu `…`, crea una sotto-pagina. Le pagine possono essere annidate fino a 16 livelli.
-- **Move to** sposta un documento sotto un altro, oppure lo riporta in **My documents (top level)**. **Remove from parent document** fa quest'ultima operazione in un solo passaggio.
-- **Duplica** copia un documento.
+- **Sotto-pagine:** fai clic su **Add page** sotto un titolo (oppure su **Add document page** nel menu `…`) per annidare fino a 16 livelli. Le sotto-pagine ereditano l'accesso in visualizzazione e modifica dalla pagina padre; condivisione ed eliminazione restano ai rispettivi proprietari.
+- **Sposta e duplica:** usa **Move to** (oppure **Remove from parent document**) e **Duplica**.
+- **Cronologia delle versioni:** apri `…` → **Show document history**, visualizza in anteprima qualsiasi revisione e fai clic su **Restore revision** (salva come nuova revisione, nulla viene perso).
+- **Elimina e ripristina:** **Elimina** sposta un documento in **Eliminati di recente** (accessibile dal menu dell'hub). Ripristinalo da lì oppure **Elimina definitivamente**.
 
-Una sotto-pagina può essere aperta e modificata da chiunque possa aprire e modificare la pagina padre. La condivisione e l'eliminazione restano affidate ai suoi responsabili.
-
-## Ripristina una versione precedente
-
-1. Apri il menu `…` → **Show document history**.
-2. Seleziona una revisione per visualizzarla in anteprima, insieme a chi l'ha fatta.
-3. Fai clic su **Restore revision**. Il contenuto precedente torna come nuova revisione, quindi non si perde nulla. Ti serve l'accesso in modifica.
-
-## Condividi un documento
+## Condividi con colleghi e agenti
 
 1. Fai clic su **Condividi** nel documento.
-2. Scegli una persona, un agente o un team, seleziona **Osservatore**, **Editor** o **Responsabile**, e aggiungilo. Un team può essere osservatore o editor, non responsabile.
-3. Per aprirlo a tutti, attiva **Workspace members** e scegli visualizzazione o modifica. Sono inclusi gli agenti dello spazio di lavoro.
+2. Aggiungi una persona, un agente o un team come **Osservatore**, **Editor** o **Responsabile** (i team possono essere Osservatore o Editor).
+3. Oppure attiva **Workspace members** (include gli agenti dello spazio di lavoro) per l'accesso in visualizzazione o modifica.
 
-Solo un responsabile condivide, sposta o elimina un documento, e l'ultimo responsabile non può essere rimosso. **Copia link** copia un link che apre il documento a chiunque abbia accesso. Per sapere cosa consente ciascun ruolo, vedi [Condivisione di documenti, cartelle e spazi](/it-IT/manuale/concetti/autorizzazione/#condividere-documenti-cartelle-e-spazi).
+Usa **Copia link** per condividere un link diretto. Solo i responsabili condividono, spostano o eliminano un documento, e l'ultimo responsabile non può essere rimosso.
 
-## Elimina e ripristina un documento
-
-**Elimina** nel menu `…` sposta un documento in **Eliminati di recente**, a cui si accede dal menu dell'hub (**View recently deleted documents**). I suoi responsabili possono **Ripristina** il documento da lì, oppure **Elimina definitivamente**, che cancella anche la sua cronologia e non può essere annullato. Una sotto-pagina ripristinata il cui documento padre non esiste più torna al livello superiore.
-
-## Affida un documento a un agente
-
-Digita `@` nel compositore e scegli un documento per allegarlo al tuo messaggio. L'agente riceve il suo testo; una lavagna viene inviata come immagine a un agente il cui modello legge le immagini, e altrimenti come sorgente.
-
-Gli agenti possono anche elencare, leggere, creare, modificare ed eliminare documenti da soli, ma solo quelli condivisi con loro. Un documento creato da un agente appartiene a lui e alla persona che ha avviato l'esecuzione. Vedi [Strumenti per i documenti](/it-IT/manuale/riferimento/strumenti-mcp/#strumenti-per-i-documenti).
+Per passare un documento a un agente in chat, digita `@` nel compositore e allegalo. I documenti di testo passano in Markdown; i canvas passano un'immagine se il modello dell'agente legge le immagini, altrimenti il sorgente grezzo. Gli agenti possono anche leggere, creare, modificare ed eliminare i documenti condivisi con loro (vedi [strumenti MCP e degli agenti integrati](/it-IT/manuale/riferimento/strumenti-mcp/#skill-piani-artefatti-e-documenti)).
 
 ## Guide correlate
 
-- [Usa gli spazi](/it-IT/manuale/guide/spazi/)
-- [Chatta con un agente](/it-IT/manuale/guide/chatta-con-agente/)
+- [Usa gli spazi e le conversazioni](/it-IT/manuale/guide/spazi/)
+- [Skill e memoria dello spazio di lavoro](/it-IT/manuale/guide/gestisci-skill/)
 
 ## Concetti correlati
 
-- [Autorizzazione](/it-IT/manuale/concetti/autorizzazione/)
+- [Permessi, ruoli e SSO](/it-IT/manuale/concetti/autorizzazione/)

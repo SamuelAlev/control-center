@@ -1,58 +1,30 @@
 ---
 title: Khái niệm
-description: Cách Control Center hoạt động và lý do hệ thống được xây dựng như vậy — phần kiến thức nền đằng sau các hướng dẫn.
+description: Giải thích ngắn gọn, bằng ngôn ngữ đơn giản, về cách Control Center hoạt động và vì sao.
 slug: vi-VN/so-tay/khai-niem
-sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
+sourceHash: 786f19ecb2a96b53d3093533031e70d682e5262b
 ---
 
-Những trang này giải thích **cách Control Center hoạt động và lý do tại sao**. Khi bạn muốn hoàn thành một tác vụ cụ thể, hãy đến [hướng dẫn thực hành](/vi-VN/so-tay/huong-dan-thuc-hanh/); khi bạn muốn tra cứu điều gì đó, hãy đến [tham chiếu](/vi-VN/so-tay/tham-chieu/).
+Các trang này giải thích **Control Center hoạt động như thế nào và vì sao**. Với các tác vụ từng bước, xem [Hướng dẫn thực hành](/vi-VN/so-tay/huong-dan-thuc-hanh/); với các cờ và bảng chính xác, xem [Tham chiếu](/vi-VN/so-tay/tham-chieu/).
 
-## Mô hình cốt lõi
+## Ý tưởng cốt lõi
 
-- [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/) — ranh giới tenant và lý do nó được thực thi bằng bố cục cơ sở dữ liệu thay vì bằng kỷ luật truy vấn
-- [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/): agent là gì, các skill và quyền của nó, và adapter của nó có thể thực thi những gì
-- [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/): điều gì xảy ra từ tin nhắn của bạn đến khi kết thúc lượt chạy, và lượt chạy được ghi lại như thế nào
-- [Chế độ](/vi-VN/so-tay/khai-niem/che-do/) — cách `chat`, `plan`, `review` và `orchestrate` thay đổi những gì agent được phép làm
-- [Ngữ cảnh công cụ và bộ nhớ đệm prompt](/vi-VN/so-tay/khai-niem/ngu-canh-cong-cu/) — vì sao agent chỉ thấy một tập con công cụ của mình, cách nó tiếp cận phần còn lại và điều gì giữ cho bộ nhớ đệm của nhà cung cấp luôn ấm
-- [Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/) — agent viết một tập lệnh ngắn gọi các công cụ của nó, các giới hạn nó chạy theo và cách tập lệnh được giam giữ và ghi lại
-- [Trí tuệ mã nguồn](/vi-VN/so-tay/khai-niem/tri-tue-ma-nguon/) — đồ thị mã, máy chủ ngôn ngữ, tìm kiếm theo cấu trúc và trình gỡ lỗi
-- [Lịch sử hội thoại](/vi-VN/so-tay/khai-niem/lich-su-hoi-thoai/) — lưu trữ, nén và tách nhánh bản ghi hội thoại
+- [Không gian làm việc và cộng tác nhiều người](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/) — cơ sở dữ liệu theo dự án, các bên ngang hàng, trạng thái hiện diện trực tiếp so với dữ liệu đã lưu, và tiếp quản
+- [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/) — adapter, vòng đời điều phối, chế độ, nén và cây phiên
+- [Bộ nhớ và trí tuệ mã nguồn](/vi-VN/so-tay/khai-niem/bo-nho-va-tri-thuc/) — dữ kiện, chính sách, đồ thị mã, LSP, tìm kiếm cấu trúc và gỡ lỗi
+- [Cuộc họp và lịch](/vi-VN/so-tay/khai-niem/cuoc-hop/) — ghi và phiên âm cục bộ, bước tóm tắt trên đám mây, và đồng bộ Google Calendar
 
-## An toàn và kiểm soát
+## Điều hướng công việc và chất lượng
 
-Những gì agent được phép chạm vào và ai là người quyết định.
+- [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/) — phiếu gương/phủ, pipeline DAG, và điều phối được phê duyệt một lần
+- [Đánh giá pull request bằng AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/) — mức đánh giá, đồng thuận ngang hàng, cohort theo bán kính ảnh hưởng, và polling `@usectrl` không dùng webhook
+- [Đánh giá và chất lượng](/vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong/) — bộ đánh giá, chiến dịch skill ghim, và cách đọc bằng chứng một cách thận trọng
+- [Ngữ cảnh công cụ và chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/) — bộ công cụ trực tiếp nhỏ, bộ nhớ đệm prompt, và script `repl` trong sandbox
 
-- [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/) — điều thực sự giới hạn một lần chạy agent hiện nay
-- [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/) — một engine chính sách cho mọi hành động thay đổi dữ liệu và cách một quy tắc được phân giải
-- [Ủy quyền](/vi-VN/so-tay/khai-niem/uy-quyen/): vai trò, quyền truy cập repository, chia sẻ, chủ máy chủ và nhật ký kiểm toán
-- [Rigs và môi trường cách ly](/vi-VN/so-tay/khai-niem/rigs/) — vì sao agent nhận được máy ảo dùng một lần thay vì máy của bạn, và ranh giới thực sự là gì
+## Bảo mật, kiến trúc và phạm vi tiếp cận
 
-## Điều hướng công việc
-
-Biến ý định thành công việc được hoàn thành.
-
-- [Phiếu và ủy thác](/vi-VN/so-tay/khai-niem/phieu/) — đơn vị công việc không phụ thuộc nhà cung cấp mà cả đội máy cùng chia sẻ
-- [Quy trình và tự động hóa](/vi-VN/so-tay/khai-niem/quy-trinh/) — quy trình DAG, trình kích hoạt và các lần chạy có thể tiếp tục
-- [Điều phối](/vi-VN/so-tay/khai-niem/dieu-phoi/) — một mục tiêu, một phê duyệt, một quy trình được tạo
-- [Đánh giá bằng AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/) — cách một PR trở thành PR đã được đánh giá: không gian đánh giá, đồng thuận giữa các agent ngang hàng, các trục và phán quyết Ship/Hold/Block
-- [Hội thoại PR](/vi-VN/so-tay/khai-niem/hoi-thoai-pr/) — trả lời một lượt nhắc đến trên GitHub hoặc nhãn `ai-review` ngay từ chính máy chủ mã
-- [Bộ nhớ và tri thức](/vi-VN/so-tay/khai-niem/bo-nho-va-tri-thuc/) — dữ kiện, chính sách và những gì agent được phép biết
-- [Đánh giá và chất lượng](/vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong/): các bộ đánh giá, chiến dịch skill và cách đọc bằng chứng của chúng
-
-## Con người và phạm vi tiếp cận
-
-Làm việc với những người khác và tiếp cận đội máy từ nơi khác.
-
-- [Đa người dùng và hiện diện](/vi-VN/so-tay/khai-niem/da-nguoi-dung/) — con người và agent là những người tham gia bình đẳng, và điều gì kiểm soát quyền truy cập
-- [Đăng nhập một lần](/vi-VN/so-tay/khai-niem/dang-nhap-mot-lan/) — đăng nhập bằng SAML và OIDC
-- [Cầu chat](/vi-VN/so-tay/khai-niem/cau-chat/) — vì sao cầu Slack chủ động gọi ra ngoài và điều gì cấp quyền cho một tin nhắn từ chat
-- [Điều khiển từ xa và di động](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/) — cách điện thoại tiếp cận máy chủ của bạn và mô hình bảo mật xung quanh nó
-- [Cuộc họp và phiên âm](/vi-VN/so-tay/khai-niem/cuoc-hop/): ghi và phiên âm trên chính máy của bạn, và phần tóm tắt, bước duy nhất rời khỏi máy chủ
-- [Lịch và lên lịch](/vi-VN/so-tay/khai-niem/lich/) — đồng bộ Google Calendar và nhắc nhở cuộc họp
-
-## Bên trong hệ thống
-
-Hình hài của chính hệ thống.
-
-- [Kiến trúc](/vi-VN/so-tay/khai-niem/kien-truc/): một máy chủ và các client mỏng, dữ liệu và thông tin xác thực của bạn nằm ở đâu, và những gì rời khỏi máy chủ
-- [Triển khai và máy khách](/vi-VN/so-tay/khai-niem/trien-khai/) — cách các máy khách desktop, web và điện thoại liên hệ với một máy chủ
+- [Sandbox và rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/) — sandbox hệ điều hành, cổng push, 18 loại hành động và mức tự chủ
+- [Quyền, vai trò và SSO](/vi-VN/so-tay/khai-niem/uy-quyen/) — vai trò, quyền truy cập kho mã, chủ máy chủ, ghim SAML/OIDC, và nhật ký kiểm toán
+- [Rig (máy dùng một lần)](/vi-VN/so-tay/khai-niem/rigs/) — microVM, egress mặc định từ chối, thông tin xác thực được môi giới, và vòng đời có giới hạn
+- [Di động, cầu nối chat và truy cập từ xa](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/) — ghép nối E2E được mã hóa, giới hạn của điện thoại, và cầu nối Slack chiều ra
+- [Kiến trúc và triển khai](/vi-VN/so-tay/khai-niem/kien-truc/) — một máy chủ, các client mỏng, dữ liệu nằm ở đâu, và điều gì rời khỏi máy chủ

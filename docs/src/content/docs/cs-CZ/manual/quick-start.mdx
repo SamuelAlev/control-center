@@ -1,78 +1,60 @@
 ---
 title: Rychlý start
-description: Nainstaluj Control Center, nastav jednoho agenta a sleduj, jak pracuje na tvém repozitáři.
+description: Nastav Control Center a pošli prvnímu agentovi AI úkol za pět minut.
 slug: cs-CZ/prirucka/rychly-start
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-Tohle je nejkratší úplná cesta od nuly k agentovi, který pracuje na tvém vlastním kódu. Jdi v tomhle pořadí. Každý krok stojí na tom předchozím.
+import { Steps } from '@astrojs/starlight/components';
 
-Potřebuješ Git, účet GitHub a buď účet u poskytovatele modelů (Anthropic, OpenAI, Codex, Cursor, Kimi Code nebo libovolný poskytovatel s API klíčem), nebo už nainstalované CLI Claude Code. Zbytek se nastaví cestou.
+Postupuj podle těchto kroků od čisté instalace až k agentovi, který pracuje na tvém repozitáři.
 
-## Krok 1: Nainstaluj a spusť
+**Budeš potřebovat:** Git, účet na GitHubu (nebo GitLabu či Bitbucketu) a buď účet u poskytovatele modelů (Anthropic, OpenAI, Codex, Cursor, Kimi Code, nebo API klíč), nebo lokálně nainstalované CLI Claude Code.
 
-Nainstaluj Control Center podle [Instalace](/cs-CZ/prirucka/instalace/) a otevři ho.
-
-Při prvním spuštění desktop zobrazí **Vítejte v Control Center**. Zvol **Spustit v této aplikaci**. Control Center spustí svůj vlastní server na tomto stroji; panel **Aktivita serveru** ukazuje jeho průběh, pak se otevře úvodní nastavení.
-
-:::note[Nechceš nic instalovat?]
-Stejná aplikace běží v prohlížeči na [app.usectrl.dev](https://app.usectrl.dev), ale karta prohlížeče nemůže hostovat server, takže ho spustíš sám. Viz [Instalace](/cs-CZ/prirucka/instalace/#použij-ho-v-prohlížeči).
+:::tip[Připojuješ se k serveru kolegy?]
+Požádej ho o pozvánku nebo párovací odkaz, při prvním spuštění klikni na **Vložit párovací odkaz** a přeskoč na **Krok 5**.
 :::
 
-## Krok 2: Projdi úvodní nastavení
+<Steps>
 
-Úvodní nastavení spouští své kroky popořadě. Na počítači, který běží vlastní server, jsi vlastník serveru, takže uvidíš všechny:
+1. **Instalace a spuštění**
 
-1. **Vy**: zvol své uživatelské jméno.
-2. **Přihlášení**: vyber, jak tento server přihlašuje lidi ke GitHubu, Google Calendar a Linear: **Použít aplikace Control Center**, **Použít vlastní aplikace** nebo **Použít vlastní server Connect**. S vlastními aplikacemi nastaví **Vytvořit moji aplikaci GitHub** GitHub v jednom kroku. Později to změníš v **Nastavení → Server → Jednotné přihlášení**.
-3. **Připojit**: přihlas se ke GitHubu, nebo vlož token GitLabu či Bitbucketu.
-4. **Pracovní prostor**: pojmenuj první pracovní prostor a volitelně vyber logo. Jeho vytvořením se založí šest agentů, CEO a `qa`, `architect`, `engineer`, `librarian` a `content-synthesizer`, a vestavěné pipeline.
-5. **Sandbox**: zapíše preferenci sandboxu. Pokračovat jde po obou volbách.
-6. **Adaptér**: vyber adaptér a model, které mají mít agenti jako výchozí. Zvol **Control Center (built-in)**, pak v nabídce poskytovatele, která se objeví, se přihlas k poskytovateli modelů. Seznam modelů zůstane prázdný, dokud jednoho nepřipojíš. Tvoje volba se nastaví na každého založeného agenta.
-7. **Hlas (volitelné)**: nainstaluj řečový model na zařízení pro diktování, nebo krok přeskoč.
+   Stáhni a otevři aplikaci (viz [Instalace](/cs-CZ/prirucka/instalace/)). Na obrazovce **Vítejte v Control Center** vyber **Spustit v této aplikaci**. Panel **Aktivita serveru** sleduje spuštění, pak se otevře úvodní nastavení.
 
-Control Center pak otevře doručenou poštu pracovního prostoru.
+2. **Dokonči úvodní nastavení**
 
-:::note[Co omezuje běh agenta]
-Příkazy agentů běží v systémovém sandboxu hostitele, je-li k dispozici. Každá konverzace pracuje na vlastní kopii tvých repozitářů. Viz [Sandbox a bezpečnost](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/), co která platforma podporuje.
-:::
+   - **Ty:** vyber si uživatelské jméno.
+   - **Přihlášení:** vyber **Použít aplikace Control Center** (nejrychlejší), **Použít vlastní aplikace** (dostupné je jednokrokové **Vytvořit moji aplikaci GitHub**), nebo **Použít vlastní server Connect**.
+   - **Připojit:** přihlas se ke GitHubu, nebo vlož token GitLabu nebo Bitbucketu.
+   - **Pracovní prostor:** pojmenuj první pracovní prostor. Začíná se šesti agenty (`ceo`, `qa`, `architect`, `engineer`, `librarian` a `content-synthesizer`) a vestavěnými pipeline.
+   - **Sandbox:** zvol své nastavení sandboxu.
+   - **Adaptér:** zvol **Control Center (built-in)** a přihlas se k poskytovateli modelů, aby se naplnil seznam modelů. Tvá volba platí pro všech šest přednastavených agentů.
+   - **Hlas (volitelné):** nainstaluj řečový model na zařízení pro diktování, nebo ho přeskoč.
 
-## Krok 3: Přidej repozitář
+3. **Přidej repozitář**
 
-Jdi do **Nastavení → Pracovní prostor → Repozitáře** a klepni na **Přidat repozitář**.
+   Otevři **Nastavení → Pracovní prostor → Repozitáře** a klikni na **Přidat repozitář**. Procházej složky na počítači se serverem, zaškrtni checkout Gitu, jehož `origin` ukazuje na GitHub, GitLab nebo Bitbucket, a zaregistruj ho.
 
-Dialog prochází složky na stroji, na kterém běží server, a začíná v domovském adresáři jeho uživatele. Zaškrtni svůj checkout a zaregistruj ho. Musí to být git checkout, jehož vzdálený `origin` ukazuje na github.com, gitlab.com nebo bitbucket.org.
+4. **Zkontroluj model svého agenta**
 
-## Krok 4: Zkontroluj adaptér a model agenta
+   Otevři **Nastavení → Pracovní prostor → Agenti**, vyber `engineer` a ověř, že jsou vyplněné **Adaptér** a **Model**. (Agenti v pracovních prostorech, které později vytvoříš, začínají bez nich a je potřeba nastavit oba.)
 
-Přejdi do **Nastavení → Pracovní prostor → Agenti** a vyber agenta `engineer`. Na záložce **Nastavení** zkontroluj, že **Adaptér** a **Model** ukazují to, co jsi vybral při úvodním nastavení. Agenti v pracovním prostoru, který vytvoříš později, začínají bez nich: nastav je tady a stiskni **Uložit změny**.
+5. **Pošli úkol**
 
-## Krok 5: Pošli agentovi úkol
+   V postranním panelu klikni na **+** vedle **Prostory**, pojmenuj prostor, v části **Přidat agenty** přidej `engineer` a klikni na **Vytvořit**. Napiš malý úkol pro svůj repozitář a stiskni Enter.
 
-1. V postranním panelu najdi sekci **Prostory** a klepni na tlačítko **+**.
-2. Pojmenuj prostor, pod **Přidat agenty** přidej agenta `engineer` a vytvoř ho.
-3. Napiš konkrétní malý úkol nad repozitářem, který jsi zaregistroval, a stiskni Enter.
+   Control Center dá prostoru vlastní kopii tvého repozitáře. Tvého lokálního checkoutu se nikdy nedotkne.
 
-Control Center pro tuhle konverzaci připraví vlastní kopii repozitářů pracovního prostoru a odešle běh. Zdrojového checkoutu se nedotkne.
+6. **Sleduj běh**
 
-## Krok 6: Sleduj, jak pracuje
+   Tlačítko odeslání se během streamování agenta změní na tlačítko zastavení; agent přitom streamuje své uvažování, volání nástrojů a úpravy. Až skončí, otevři **Nastavení → Pracovní prostor → Agenti → `engineer` → Logy**, kde uvidíš souhrn běhu, délku a stav.
 
-Mělo by se stát tohle, v tomhle pořadí:
-
-- Tlačítko odeslání v composeru se změní na **Zastavit**, protože v téhle konverzaci pracuje agent
-- Do přepisu se streamuje uvažování agenta, volání nástrojů a text
-- Po skončení běhu se tlačítko odeslání vrátí
-
-Pak otevři **Nastavení → Pracovní prostor → Agenti**, vyber agenta a podívej se na kartu **Protokoly**: jeden řádek běhu se stavem, dobou trvání a adaptérem, na kterém běžel.
-
-To je ta smyčka. Všechno ostatní v Control Center, revize pull requestů, pipelines, tickety, schůzky i Slack, z ní vychází.
+</Steps>
 
 ## Další kroky
 
-- [Váš první pracovní prostor](/cs-CZ/prirucka/tutorialy/prvni-pracovni-prostor/): to samé, pomaleji, s vysvětleným modelem izolace
-- [Zkontrolujte první pull request](/cs-CZ/prirucka/tutorialy/prvni-pr/): vezmi větev agenta přes revizi a sloučení
-- [Model agentů](/cs-CZ/prirucka/koncepty/model-agentu/): z čeho se agent skládá
-- [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/): zbytek formuláře agenta
-- [Spusťte orchestraci](/cs-CZ/prirucka/navody/spusteni-orchestrace/): jeden cíl, jedno schválení, vygenerovaná pipeline
-- [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/): sleduj flotilu odkudkoli
-- [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/): jak spolu souvisejí klienti pro počítač, web a telefon a server
+- [Tvůj první pracovní prostor](/cs-CZ/prirucka/tutorialy/prvni-pracovni-prostor/): projdi pracovní prostory pomalu a uvidíš, jak funguje izolace
+- [Zkontroluj svůj první pull request](/cs-CZ/prirucka/tutorialy/prvni-pr/): prohlédni diffy, komentuj přímo v řádcích a slučuj
+- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/): vlákna, @-zmínky, režimy a větvení
+- [Režim plánu a Plan Studio](/cs-CZ/prirucka/navody/plan-studio/): proměň velké požadavky ve schválený plán
+- [Telefonní aplikace a párování zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/): ovládej agenty a schvaluj akce za pochodu

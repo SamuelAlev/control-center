@@ -1,105 +1,62 @@
 ---
-title: Opprett og administrer saker
-description: Opprett saker, flytt dem gjennom livssyklusen, sett etiketter på og koble dem sammen, og registrer hvem som eier hva.
+title: Saker og prosjekter
+description: Opprett og følg saker, grupper dem i prosjekter, tildel eiere og deleger arbeid til agenter.
 slug: nb-NO/handbok/slik-gjor-du/administrer-saker
-sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
+sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
 ---
 
-Saker opprettes i arbeidsområdets sakssystem: **Lokal** som standard, eller Linear (se [Sett opp Linear-integrasjon](/nb-NO/handbok/slik-gjor-du/linear-integrasjon/)).
+Saker sporer arbeidsenheter i et arbeidsområde og bruker **Lokal** som standard (eller Linear; se [Linear og eksterne sakssystemer](/nb-NO/handbok/slik-gjor-du/linear-integrasjon/)). **Prosjekter** grupperer saker lokalt mot et felles mål.
 
 ## Opprett en sak
 
-### Fra brukergrensesnittet
+- **I appen:** åpne **Saker** i sidepanelet, klikk **Ny sak**, skriv inn en **Tittel** (påkrevd) og eventuelt en markdown-**Beskrivelse**, **Status** (`To do` eller `Backlog`), **Prioritet**, **Tildelt** (person, agent eller team) og **Prosjekt**, og klikk deretter **Opprett**. Slå på **Opprett flere** for rask registrering.
+- **Fra en agent:** be om det i et område (f.eks. *«Opprett en sak for å fikse innloggingstidsavbruddet på trege tilkoblinger»*). Agenten kaller `create_ticket` og ber om godkjenning.
 
-1. Klikk **Saker** i sidepanelet til arbeidsområdet.
-2. Trykk **Ny sak**.
-3. Fyll inn:
-   - **Tittel** — kort sammendrag. Det er det eneste obligatoriske feltet.
-   - **Beskrivelse** — markdown, med en verktøylinje for formatering.
-   - **Status** — **Å gjøre** (standard) eller **Backlog**.
-   - **Prioritet** — ingen, haster, høy, middels eller lav.
-   - **Tildelt** — deg selv eller en hvilken som helst agent i arbeidsområdet.
-   - **Prosjekt** — valgfri gruppering.
-4. Trykk **Opprett**, eller slå på **Opprett flere** først for å holde dialogen
-   åpen for rask innskriving.
+## Oppdater, merk, koble og slett saker
 
-### Fra en agent
+- **Status:** endre den fra egenskapspanelet, høyreklikkmenyen eller den flytende linjen for flervalg. Åpne **Ferdig** eller **Avbrutt** saker igjen når som helst. (Bare agenter setter **Mislyktes**; se [Agentkonfigurasjon og sakens livssyklus](/nb-NO/handbok/referanse/agentkonfigurasjon/#livssyklus-for-saker).)
+- **Etiketter:** velg én eller flere rader med avmerkingsboksene i saksslisten, åpne **Etiketter** i den flytende linjen, og velg en etikett (eller **Fjern etiketter**). Agenter kan finne opp nye etiketter.
+- **Relasjoner:** på et sakskort for **Relasjoner** (eller høyreklikk → **Relater til**) legger du til **Underissue av…**, **Overordnet av…**, **Blokkert av…**, **Blokkerer…**, **Relatert til…** eller **Duplikat av…**.
+- **Pull requests:** koble åpne PR-er fra kortet **Tilknyttede pull requests**.
+- **Samarbeidspartnere:** legg til involverte agenter fra **Legg til samarbeidspartner** (registrerer bare deltakelse; gir ingen tilgang).
+- **Slett:** bruk **Slett sak** i egenskapspanelet, høyreklikkmenyen eller den flytende linjen.
 
-Be en agent i et område om:
-
-> Opprett en sak for å fikse problemet med påloggingstidsavbrudd på trege tilkoblinger.
-
-Den kaller verktøyet `create_ticket`, som ber om din godkjenning før det kjører.
-
-## Oppdater saksstatus
-
-Endre den fra raden **Status** i sakens egenskapspanel, undermenyen **Status** i høyreklikkmenyen for en sak, eller **Status**-brikken på den flytende linjen etter at du har valgt flere saker.
-
-Du kan flytte en sak til en hvilken som helst status velgeren lister, også gjenåpne en **Ferdig** eller **Avbrutt** sak. Bare agenter markerer en sak som **Mislyktes**. Agenter følger livssyklusen i [Referanse for sakens livssyklus](/nb-NO/handbok/referanse/livssyklus-for-saker/).
-
-Statusendringer sender domenehendelser som kan utløse pipelines. Se [Sett opp pipeline-utløsere](/nb-NO/handbok/slik-gjor-du/pipeline-utlosere/).
-
-## Tildel en sak
-
-1. Åpne saken.
-2. Sett **Tildelt** i egenskapspanelet til deg selv eller en agent.
-
-:::caution[Tildeling starter ikke noe arbeid]
-Tildelingen registrerer eierskap. For å få en agent i gang sender du den en melding i et område (se [Deleger arbeid til agenter](/nb-NO/handbok/slik-gjor-du/deleger-saker/)), eller gir en pipeline en **Sak tildelt**-utløser.
+:::note[Eksterne sakssystemer]
+Å slette en synkronisert sak fjerner den bare lokalt; den kan dukke opp igjen ved neste synkronisering med mindre den slettes i det eksterne sakssystemet.
 :::
 
-## Legg til etiketter
+## Deleger arbeid til en agent eller et team
 
-Etiketter settes fra sakslisten, ikke fra en enkelt sak.
+Å tildele en sak til en enkelt agent registrerer bare eierskap. For å starte arbeidet:
 
-1. Hold musepekeren over en rad i sakslisten og kryss av i
-   avkrysningsboksen. Kryss av for så mange du trenger; en flytende linje vises
-   så snart noe er valgt.
-2. Åpne **Etiketter**-brikken i den linjen.
-3. Velg en etikett. Den legges til på hver valgte sak som mangler den; eksisterende etiketter slettes aldri. **Fjern etiketter** fjerner alle. Velgeren lister opp etiketter som allerede finnes på en sak i arbeidsområdet; en agent kan legge til et nytt navn.
+1. Åpne (eller opprett) et område og `@`-nevn agenten.
+2. Vis til saken med `#` (skrivefeltet fullfører saker automatisk) og beskriv hva som skal gjøres.
 
-## Koble saker sammen
+Å tildele en sak til et **team** vekker teamlederen automatisk, som delegerer deloppgaver til medlemmene.
 
-Relasjoner ligger på **Relasjoner**-kortet til saken i egenskapspanelet, eller
-bak **Relater til** i høyreklikkmenyen i listen.
+Agenter kan også dele opp arbeid selv med `delegate_task`, ved å opprette en barnesak tildelt en annen agent. Når barnesaken er ferdig, mislykkes eller avbrytes, vekkes den overordnede agenten. Serveren håndhever en maksdybde på **3**, blokkerer sykluser, og begrenser autonomi og budsjett.
 
-1. Åpne saken og finn **Relasjoner**-kortet.
-2. Trykk på legg-til-knappen og velg relasjonen: **Underissue av…**, **Overordnet av…**, **Blokkert av…**, **Blokkerer…**, **Relatert til…** eller **Duplikat av…**.
-3. Velg målsaken.
+## Organiser arbeid med prosjekter
 
-Hver oppført relasjon åpner den koblede saken ved klikk, og kan fjernes ved å holde musepekeren over den.
+Prosjekter er grupperinger som bare finnes i Control Center (de synkroniseres ikke til Linear).
 
-## Koble en pull request
+1. Utvid **Saker** i sidepanelet og klikk **Nytt prosjekt**.
+2. Fyll inn **Prosjektnavn**, en valgfri **Beskrivelse** og velg en **Farge**, og klikk deretter **Opprett prosjekt**.
+3. Registrer saker én om gangen via **Prosjekt** i sakens egenskapspanel eller høyreklikkmenyen (en sak tilhører høyst ett prosjekt), eller klikk **Ny sak** i prosjektoversikten.
 
-På kortet **Tilknyttede pull requests** i egenskapspanelet trykker du **Koble pull request** og velger en åpen pull request.
+Hver prosjektoversikt viser en fremdriftslinje for ferdige av totalt, og saker gruppert etter status. Bruk `…`-menyen til å **Merk som fullført** / **Merk som aktiv**, **Arkiver** / **Gjenopprett**, **Rediger prosjekt** eller **Slett prosjekt** (saker beholdes uten prosjekt). Agenter administrerer saker, ikke prosjekter.
 
-## Legg til samarbeidspartnere
-
-Samarbeidspartnere er en oversikt på saken: hvem som er involvert, og i hvilken rolle. De gir ingen tilgang til noe.
-
-1. Åpne saken.
-2. Trykk på person-pluss-kontrollen på **Legg til samarbeidspartner**-kortet.
-3. Velg en agent.
-
-For å sette en agent inn i en samtale i stedet, legger du den til som deltaker fra områdeoverskriften; se [Bruk områder](/nb-NO/handbok/slik-gjor-du/omrader/).
-
-## Slett en sak
-
-Bruk **Slett sak** nederst i egenskapspanelet, i høyreklikkmenyen eller i
-slettehandlingen på den flytende linjen etter at du har valgt flere saker.
-
-:::caution[Sletting er bare lokalt]
-En sak som kommer fra et eksternt oppfølgingssystem, slettes ikke der, så den kan dukke opp igjen ved neste synkronisering. Dens underissues består, som saker på toppnivå.
+:::note[Orkestreringer]
+Å godkjenne en plan i [Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/) oppretter automatisk et prosjekt og legger overordnet sak der.
 :::
 
 ## Relaterte guider
 
-- [Deleger arbeid til agenter](/nb-NO/handbok/slik-gjor-du/deleger-saker/)
-- [Organiser arbeid med prosjekter](/nb-NO/handbok/slik-gjor-du/prosjekter/)
-- [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/)
-- [Livssyklus for saker](/nb-NO/handbok/referanse/livssyklus-for-saker/)
+- [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
+- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
+- [Planmodus og Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/)
+- [Linear og eksterne sakssystemer](/nb-NO/handbok/slik-gjor-du/linear-integrasjon/)
 
 ## Relaterte konsepter
 
-- [Saker og delegering](/nb-NO/handbok/konsepter/saker/)
-- [Domenehendelser](/nb-NO/handbok/referanse/domenehendelser/#saker)
+- [Saker, pipelines og orkestrering](/nb-NO/handbok/konsepter/saker/)

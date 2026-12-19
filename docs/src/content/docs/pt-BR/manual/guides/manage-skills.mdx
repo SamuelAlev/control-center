@@ -1,103 +1,65 @@
 ---
-title: Instalar e gerenciar skills
-description: Instale e atualize skills do espaço de trabalho pelo portão de análise e depois compare revisões salvas com avaliações de skill com orçamento definido.
+title: Skills e memória do espaço de trabalho
+description: Instale, analise e avalie skills reutilizáveis de agentes, e revise ou corrija os fatos, as políticas e as propostas de melhoria que os agentes memorizam.
 slug: pt-BR/manual/guias/gerenciar-skills
-sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
+sourceHash: 64322514a0de65664948bcf949ba63662711c567
 ---
 
-As skills ficam em **Configurações → Espaço de trabalho → Habilidades**, em duas abas: **Instalada** (as skills deste espaço de trabalho, incluindo um editor de **Nova competência**) e **Fontes** (repositórios do GitHub de onde instalar). As skills que você instala pertencem somente a este espaço de trabalho.
+**Habilidades** dão aos agentes instruções reutilizáveis para tarefas especializadas. **Memória** armazena o que os agentes aprendem sobre o seu espaço de trabalho como fatos pesquisáveis, políticas ativas e notas de trabalho.
 
-Um repositório de origem não é confiável: o nome, a descrição e o número de estrelas são escritos por quem é dono dele. Toda instalação e todo salvamento passam pela análise antivírus antes que qualquer coisa chegue ao disco ou ao prompt de um agente. Uma análise aprovada é uma checagem de admissão, não prova de que uma skill é segura ou útil. Veja [O modelo de agentes](/pt-BR/manual/conceitos/modelo-de-agentes/#skills).
+## Instalar e gerenciar skills
 
-## Adicionar um repositório de skills
+Abra **Configurações → Espaço de trabalho → Habilidades** (**Instalada** inclui **Nova competência**; **Fontes** lista os repositórios do GitHub). Skills são restritas ao espaço de trabalho, e toda instalação ou gravação passa primeiro por uma análise de cadeia de suprimentos (**Passou**, **Aviso** ou **Em quarentena**; instalações em quarentena exigem marcar uma substituição explícita; uma análise aprovada é uma verificação de admissão, não uma garantia).
 
-1. Abra **Configurações → Espaço de trabalho → Habilidades** e mude para a aba
-   **Fontes**.
-2. Pressione **Adicionar repositório**.
-3. Cole a URL de um repositório do GitHub, por exemplo
-   `https://github.com/anthropics/skills`, e confirme.
+1. Em **Fontes**, clique em **Adicionar repositório** e cole uma URL do GitHub (por exemplo, `https://github.com/anthropics/skills`). Skills são pastas que contêm um `SKILL.md`.
+2. Clique em um card de skill para revisar o README, o **Veredito da análise** e a quantidade de arquivos, depois clique em **Instalar** (isso fixa o commit em `skills-lock.json`).
+3. Clique em **Atualizar** quando **Atualização disponível** aparecer (atualizações em quarentena são recusadas; sua fixação atual permanece como está).
+4. **Invocar** a partir de qualquer composer com `/skill:<name>` (skill do espaço de trabalho ou do agente) ou `/skill:<repo>:<name>` (skill de um repositório).
+5. **Desinstalar** remove a skill e a fixação no lock. Remover um repositório de origem mantém as skills já instaladas.
 
-As skills de um repositório são os diretórios que contêm um `SKILL.md`. Se o repositório não mostrar skills, nenhum diretório nele corresponde a essa convenção.
-
-## Instalar uma skill
-
-1. Selecione o repositório na barra lateral e clique no cartão de uma skill. A tela de detalhes mostra o README dela, o **Veredito da análise** (**Passou**, **Aviso** ou **Em quarentena**) com as capacidades e os achados que o sustentam, e quantos arquivos ela grava.
-2. Pressione **Instalar**.
-3. Para uma skill **Em quarentena**, a instalação continua desativada até você marcar **Compreendo o risco — instalar mesmo assim**. Essa exceção é registrada.
-
-A prévia analisa exatamente os arquivos que uma instalação gravaria, então o veredito que você vê é o veredito que a instalação recebe. A instalação fixa a skill no commit de onde ela veio, em `skills-lock.json`. Um cartão marcado como **Nome em uso** significa que outra skill local já tem esse nome: desinstale essa primeiro.
-
-## Atualizar skills ao longo do tempo
-
-Um cartão mostra **Atualização disponível** quando o repositório avançou além do commit que você fixou. Abra a tela de detalhes e pressione **Atualizar**. Uma atualização passa pela mesma análise; uma nova versão que fica em quarentena é recusada, e a versão que você tinha permanece no lugar.
+:::note[Skills de repositório]
+Repositórios podem trazer skills em `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` ou `skills/`. Os agentes carregam automaticamente as skills do repositório ativo depois que elas passam pela mesma análise (skills em quarentena são retidas, sem nenhuma substituição).
+:::
 
 ## Avaliar uma skill
 
-1. Abra **Configurações → Espaço de trabalho → Habilidades**, selecione a skill
-   instalada e salve as alterações. Em **Avaliação de skill**, confira o hash do
-   pacote.
-2. Selecione **Iniciar avaliação**. Escolha um **Conjunto de tarefas** compatível com a finalidade da skill e um **Adaptador**: o **Harness integrado** usa um provedor configurado e um modelo capaz de usar ferramentas; o **Claude CLI** usa a conta Claude gerenciada padrão e um identificador de modelo concreto (entre primeiro em **Configurações → Servidor → Provedores de modelos → Contas do Claude Code**).
-3. Escolha uma **Comparação** na tabela abaixo.
-4. Defina **Repetições por tarefa** (1–20) e **Orçamento (centavos de US$)**. Por
-   exemplo, `100` significa US$ 1. Selecione **Iniciar avaliação** para
-   autorizar trabalho pago no provedor.
-5. Acompanhe a campanha em **Observabilidade → Qualidade**, ou volte por
-   **Abrir Qualidade** no painel da skill.
+Antes de adotar ou atualizar uma skill, meça se ela ajuda:
 
-| Comparação | Use para responder |
+1. Abra a skill instalada (salve as edições primeiro), verifique o hash do pacote em **Avaliação de skill** e clique em **Iniciar avaliação**.
+2. Escolha um **Conjunto de tarefas**, um **Adaptador** (**Harness integrado** ou **Claude CLI**), o modo de **Comparação**, as **Repetições por tarefa** (`1–20`) e o **Orçamento (centavos de US$)**.
+3. Acompanhe os resultados em **Observabilidade → Qualidade**. Clique em **Cancelar execução** para interromper cedo ou em **Copiar JSON com dados ocultados** para exportar as evidências.
+
+| Comparação | Responde |
 | --- | --- |
-| **Ausente vs. disponível** | A descoberta e o uso normais desta skill melhoram o resultado em comparação com não tê-la? |
-| **Anterior vs. atual** | A atualização preserva ou melhora o comportamento em relação a uma revisão capturada anteriormente? |
-| **Carregamento forçado vs. ausente** | O conteúdo pode ajudar quando é carregado explicitamente? Isso diagnostica problemas de carregamento; não demonstra a descoberta normal. |
-| **Composição** | Adicionar o candidato ajuda ou entra em conflito com as skills de ambiente selecionadas? A linha de base mantém o mesmo inventário de ambiente sem o candidato. |
+| **Ausente vs. disponível** | A descoberta normal desta skill melhora os resultados? |
+| **Anterior vs. atual** | Uma edição melhora uma revisão avaliada anteriormente? |
+| **Carregamento forçado vs. ausente** | O conteúdo ajuda quando é carregado explicitamente? |
+| **Composição** | Ajuda ou conflita junto com outras skills do ambiente? |
 
-**Anterior vs. atual** precisa de um hash de pacote do histórico de campanhas.
-Avalie uma revisão antes de substituí-la, se quiser usá-la como linha de base;
-histórico Git arbitrário não é importado.
+Em planos de assinatura, o orçamento é um limite de parada sobre o uso equivalente ao da API; provedores com chave de API reservam o custo de cada chamada antecipadamente. Para avaliar automaticamente futuras edições (desligado por padrão), um administrador do espaço de trabalho escolhe uma campanha de referência em **Configuração da política de atualização** e ativa **Avaliações de atualização**.
 
-Em uma assinatura do Claude ou do Codex, o orçamento é um limite de parada sobre o uso equivalente à API, e não um limite de fatura: uma chamada em andamento pode ultrapassá-lo, e então nenhuma outra chamada é iniciada. Um orçamento pequeno pode deixar a comparação parcial. Provedores com chave de API reservam antecipadamente o custo de cada chamada e podem recusar o início quando uma chamada precisa de mais do que o orçamento; o erro informa o modelo e o mínimo. Escolha um modelo mais barato ou aumente o orçamento.
+## Revisar e corrigir a memória do espaço de trabalho
 
-Edições não salvas, um hash indisponível e o modo de demonstração somente leitura desativam o início. O servidor também verifica o acesso ao espaço de trabalho e ao repositório, a quarentena da análise, a política de ações, o suporte a modelos, o preço e a contenção da execução. Resolva uma verificação que falhou em vez de contorná-la.
+Abra **Configurações → Espaço de trabalho → Memória** (os agentes gravam a memória; você faz a curadoria dela):
 
-### Leia, cancele e exporte
+- **Fatos:** pesquise e filtre por tipo, escopo (espaço de trabalho ou repositório), **Recente** / **Confiança** ou **Substituído**. Clique em um fato para **Editar** ou **Excluir** esse fato.
+- **Políticas:** agrupadas por domínio. Use **Desativar** / **Ativar** (somente políticas ativas entram nos prompts) ou abra uma política para editar sua regra ou função, ou para excluí-la.
+- **Melhorias:** revise as propostas criadas após um objetivo verificado ou um `/refine` (fatos, políticas, notas de agentes ou edições de skills). Clique em **Aceitar** ou **Rejeitar** (ao aceitar, a mudança pode ser **Revertida** se nada tiver mudado desde então). Propostas de skills e de políticas de todo o espaço de trabalho exigem um administrador do espaço de trabalho; edições de skills exigem **Executar avaliação** antes.
+- **Grafo de conhecimento:** mapa visual de domínios, tópicos, fatos e políticas; ative ou desative políticas diretamente no painel lateral.
 
-Resultados parciais, desatualizados e sem decisão (**Nenhuma decisão (evidências insuficientes)**) não são recomendações para adotar uma revisão. Abra as tentativas individuais para ver os carregamentos de skills, os eventos de ferramentas, os erros e as evidências do verificador. **Cancelar execução** interrompe o trabalho na fila ou ativo; as tentativas concluídas permanecem, e o uso gasto não é reembolsado. **Copiar JSON com dados ocultados** copia uma exportação limitada de evidências. Veja [Avaliações e qualidade](/pt-BR/manual/conceitos/avaliacoes-e-qualidade/) para saber como ler as evidências.
+Para editar o rascunho de trabalho privado de um agente, abra **Configurações → Espaço de trabalho → Agentes → `<agent>` → Memória**.
 
-### Reavaliar após atualizações
-
-A reavaliação paga vem **desativada por padrão**. Depois de avaliar a revisão atual, um administrador do espaço de trabalho escolhe uma campanha em **Configuração da política de atualização** e ativa **Avaliações de atualização**. Cada alteração de conteúdo posterior então inicia uma execução com orçamento e com as configurações dessa campanha. Desativá-la interrompe as execuções futuras; **Cancelar execução** interrompe uma que já começou.
-
-## Desinstalar uma skill, remover um repositório
-
-**Desinstalar** (na tela de detalhes de uma skill instalada, ou excluindo na aba Instalada) remove o diretório da skill e o pin dela no arquivo de lock ao mesmo tempo.
-
-**Remover um repositório** da barra lateral remove apenas o catálogo: as skills que você instalou dele continuam instaladas e continuam sendo atualizadas.
-
-## Invocar uma skill
-
-As skills são invocadas sob o próprio namespace, de modo que nunca colidem com os
-comandos slash integrados (`/plan`, `/goal`, `/loop`, `/compact`):
-
-- `/skill:<name>` — uma skill instalada neste espaço de trabalho, ou vinculada ao
-  agente
-- `/skill:<repo>:<name>` — uma skill fornecida por um repositório com checkout
-  neste espaço
-
-## Skills com escopo de repositório
-
-Um repositório com checkout pode trazer skills próprias, em `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` ou `skills/`. Essas **não** são instaladas por esta página. Um agente carrega apenas as skills do repositório em que está trabalhando no momento; elas são trocadas quando ele muda de repositório. As skills de repositório passam pela mesma análise; uma skill em quarentena é retida, sem exceção.
-
-Consulte [Skills com escopo de
-repositório](/pt-BR/manual/conceitos/modelo-de-agentes/#skills-com-escopo-de-repositório)
-e [Comandos slash](/pt-BR/manual/referencia/comandos-slash/).
+:::note[Busca semântica]
+Agentes chamam `search_memory` para ordenar fatos por significado. Instale o modelo de embeddings em **Configurações → Servidor → Manutenção → Busca semântica** *antes* que os agentes gravem memória (fatos gravados antes não recebem embeddings retroativamente).
+:::
 
 ## Guias relacionados
 
-- [Conversar com um agente](/pt-BR/manual/guias/conversar-com-agente/)
-- [Criar e configurar um agente](/pt-BR/manual/guias/criar-agente/)
-- [Gerenciar a memória do espaço de trabalho](/pt-BR/manual/guias/gerenciar-memoria/): alterações de skills que os agentes propõem
+- [Criar e configurar agentes](/pt-BR/manual/guias/criar-agente/)
+- [Objetivos de longa duração](/pt-BR/manual/guias/perseguir-objetivo/)
+- [Espaços e conversas](/pt-BR/manual/guias/espacos/)
 
 ## Conceitos relacionados
 
-- [O modelo de agentes](/pt-BR/manual/conceitos/modelo-de-agentes/)
+- [Memória e inteligência de código](/pt-BR/manual/conceitos/memoria-e-conhecimento/)
 - [Avaliações e qualidade](/pt-BR/manual/conceitos/avaliacoes-e-qualidade/)

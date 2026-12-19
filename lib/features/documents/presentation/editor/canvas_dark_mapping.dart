@@ -4,9 +4,9 @@ import 'dart:ui' show Color, ColorFilter;
 // with this mapping, and must not pull the deferred Canvas editor into the
 // web main bundle to do it.
 
-/// How the dark theme shows a board's stored light colours: Excalidraw's dark
-/// filter, `invert(93%) hue-rotate(180deg)`. Lightness flips, hue stays. Rows
-/// are red, green and blue: three weights, then the offset.
+/// How the dark theme shows a board's stored light colours: the filter
+/// `invert(93%) hue-rotate(180deg)`. Lightness flips, hue stays. Rows are
+/// red, green and blue: three weights, then the offset.
 const canvasDarkMatrix = <List<double>>[
   [0.49364, -1.2298, -0.12384, 0.93],
   [-0.36636, -0.3698, -0.12384, 0.93],

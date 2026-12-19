@@ -1,79 +1,48 @@
 ---
 title: Construiește primul pipeline
-description: Creează un pipeline, adaugă un spațiu și un pas de agent, apoi pornește o rulare.
+description: Creează un pipeline simplu cu doi pași, salvează-l și rulează-l manual.
 slug: ro-RO/manual/tutoriale/primul-pipeline
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Ce vei construi
+import { Steps } from '@astrojs/starlight/components';
 
-La finalul acestui tutorial, vei avea:
+**Ce vei construi:** un flux de lucru salvat, care deschide o conversație pe depozitul tău și rulează o verificare a calității codului de către agent ori de câte ori îl pornești.
 
-- Un pipeline salvat care deschide o conversație pe unul dintre depozitele tale și trimite un agent în ea
-- O rulare finalizată, cu munca agentului vizibilă pas cu pas
+**Cerințe preliminare:** [Trimite primul agent](/ro-RO/manual/tutoriale/primul-agent/) finalizat, cu un agent configurat și un depozit înregistrat.
 
-Cerințe preliminare: [Trimite primul agent](/ro-RO/manual/tutoriale/primul-agent/) finalizat, astfel încât să ai un agent cu un adaptor și un model, precum și un depozit legat de spațiul de lucru.
+<Steps>
 
-## Pasul 1: Creează un pipeline
+1. **Creează pipeline-ul**
 
-1. Mergi la **Setări → Spațiu de lucru → Pipeline-uri**
-2. Fă clic pe **Pipeline nou**
-3. Apasă **Redenumește** (creionul de lângă titlu) și numește-l `code_quality_check`
+   Mergi la **Setări → Spațiu de lucru → Pipeline-uri**, apasă **Pipeline nou**, apasă pe creion (**Redenumește**) și dă-i numele `code_quality_check`.
 
-**Punct de control.** Canvasul conține un singur declanșator **Rulare manuală**. Este deja activat, așa că pipeline-ul poate fi pornit manual.
+   Canvasul pornește cu declanșatorul **Rulare manuală** deja activat.
 
-## Pasul 2: Deschide o conversație
+2. **Adaugă pasul Open conversation**
 
-Pașii de agent funcționează într-un spațiu pe care rularea îl deschide mai întâi.
+   Trage **Open conversation** din **Bibliotecă de noduri** pe canvas și conectează portul de ieșire al lui **Rulare manuală** la el. Selectează nodul, alege depozitul tău sub **Depozite de clonat** și scrie ramura implicită (de exemplu `main`) în **Ramură (implicit)**.
 
-1. Trage **Open conversation** din **Bibliotecă de noduri** pe canvas
-2. Trage de la portul de ieșire din marginea dreaptă a **Rulare manuală** spre noul nod
-3. Selectează **Open conversation** și, sub **Depozite de clonat**, alege depozitul tău și scrie ramura implicită a acestuia, cum ar fi `main`, în **Ramură (implicit)**
+3. **Adaugă pasul Custom prompt**
 
-**Punct de control.** Un fir leagă **Rulare manuală** de **Open conversation**.
+   Trage **Custom prompt** pe canvas și conectează **Open conversation** la el. Selectează nodul și setează:
+   - **Agent:** agentul tău din tutorialul anterior
+   - **Șablon de prompt:** `Review the code in this repository for quality issues. List what you find.`
 
-## Pasul 3: Adaugă pasul de agent
+4. **Salvează**
 
-1. Trage **Custom prompt** pe canvas
-2. Trage de la portul de ieșire al **Open conversation** spre el
-3. Selectează **Custom prompt** și setează:
-   - **Agent**: agentul tău din tutorialul anterior
-   - **Șablon de prompt**: „Revizuiește codul din acest depozit pentru probleme de calitate. Listează ce găsești.”
+   Apasă **Salvează** în antet. Eticheta **Modificări nesalvate** dispare.
 
-**Punct de control.** Câmpul **Spațiu** al nodului arată **Deschis de Open conversation**.
+5. **Rulează și urmărește**
 
-## Pasul 4: Salvează
+   Apasă **Pipeline-uri** în bara laterală, apasă **Rulează pipeline**, selectează `code_quality_check` și apasă **Rulează pipeline** din formular.
 
-Apasă **Salvează** în antetul editorului.
+   Apasă pasul **Custom prompt** din graficul rulării ca să urmărești în timp real **Activitatea agentului** și să citești **Ieșirea** finală, după ce se termină.
 
-**Punct de control.** Mesajul **Modificări nesalvate** dispare.
-
-## Pasul 5: Rulează-l
-
-1. Fă clic pe **Pipeline-uri** în bara laterală
-2. Fă clic pe **Rulează pipeline** în antet
-3. Alege `code_quality_check` în șina din stânga
-4. Fă clic pe **Rulează pipeline** din formular — pipeline-ul tău nu declară nicio intrare, așa că nu este nimic de completat
-
-**Punct de control.** O notificare confirmă că rularea a pornit, iar Control Center deschide detaliile rulării.
-
-## Pasul 6: Urmărește agentul
-
-Fă clic pe pasul **Custom prompt** din grafic ca să-i deschizi panoul:
-
-- **Activitate agent** arată rularea agentului, cu o transcriere live a ceea ce citește și scrie
-- **Ieșire** conține ce a trimis după ce se termină
-
-**Punct de control.** Fiecare pas apare ca finalizat, iar ieșirea pasului conține revizuirea agentului.
+</Steps>
 
 ## Recapitulare
 
-Ai creat un pipeline, i-ai dat un spațiu pe depozitul tău, ai adăugat un pas de agent, l-ai salvat, ai pornit o rulare și ai urmărit agentul lucrând.
+Ai construit, salvat și rulat un flux de lucru reutilizabil. Pipeline-urile mai mari adaugă ramificații, pași în paralel, bucle și porți de aprobare umană, toate după același model de pași conectați.
 
-Pipeline-urile devin mult mai mari decât atât — rutere condiționale, ramuri paralele, noduri de îmbinare, fan-out de tip for-each, porți umane — dar forma nu se schimbă niciodată: pași într-un DAG, care transmit stare.
-
-**În continuare:** [Conectează Slack la spațiul tău de lucru](/ro-RO/manual/tutoriale/prima-punte-de-chat/), ultimul tutorial din această serie.
-
-- [Configurează trigger-ele pipeline-urilor](/ro-RO/manual/ghiduri-practice/triggere-pipeline/) ca să pornești pipeline-uri din evenimente sau după un program
-- [Pipeline-uri și automatizare](/ro-RO/manual/concepte/pipeline-uri/) pentru modelul din spate
-- [Tipuri de pași din pipeline](/ro-RO/manual/referinta/pasi-pipeline/) pentru fiecare tip de pas
+**În continuare:** explorează [Ghidurile practice](/ro-RO/manual/ghiduri-practice/) ca să rezolvi sarcinile de zi cu zi sau consultă [Pipeline-uri și declanșatori](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/) ca să rulezi pipeline-urile automat, după programe și evenimente.

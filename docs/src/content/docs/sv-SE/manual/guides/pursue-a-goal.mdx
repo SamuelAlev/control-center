@@ -1,127 +1,71 @@
 ---
-title: Arbeta mot ett mål
-description: Ge en agent ett mål som den arbetar vidare på över körningar och omstarter, definiera vad klart innebär och bestäm när den är klar.
+title: Långlivade mål
+description: Ge en agent ett mål som den arbetar mot över avgränsade körningar tills kontroller och en granskning bekräftar att det är klart.
 slug: sv-SE/handbok/how-to-guider/arbeta-mot-mal
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-Ett mål är arbete som en agent fortsätter med tills vad klart innebär är uppfyllt. Agenten arbetar i **segment**: avgränsade körningar som servern startar en efter en, över omstarter, tills målet är verifierat, en person stänger det eller det når en gräns. Agenten kan inte stänga ett mål genom att säga att det är klart.
+Ett **mål** är arbete som en agent fortsätter med över avgränsade körningar (**segment**) och serveromstarter tills verifieringskontroller och en granskning bekräftar att det är klart, en person stänger det eller en gräns nås. En agent kan inte stänga ett mål bara genom att påstå att det är klart.
 
 ## Starta ett mål
 
-Skriv `/goal` och målet i en konversations skrivfält:
+Skriv `/goal` i en konversations skrivfält (enbart `/goal` öppnar en guidad intervju):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Om du skriver `/goal` med text först öppnas målintervjun. Varje steg kan hoppas över.
-
 | Flagga | Betydelse |
 | --- | --- |
-| `--budget <dollars>` | Vad hela målet får spendera. 50 dollar som standard |
-| `--max <N>` | Det största antalet segment målet får ta. Ingen gräns som standard |
-| `--days <N>` | En deadline, så många dagar från nu |
-| `--check "<command>"` | Ett kommando som måste lyckas innan målet kan bli klart, körs i worktree. Upprepa för fler, högst 5 |
-| `--checker <agent>` | En annan agent som granskar påståendet att målet är klart, anges med namn eller id |
-| `--fresh` | Starta varje segment utan konversationens historik, enbart från målet och dess anteckningar |
-| `--unattended wait` or `--unattended assume` | Vad som händer med agentens frågor när ingen svarar (se [När ingen svarar](#när-ingen-svarar)) |
+| `--budget <dollars>` | Totala utgiftstaket (standard `$50`) |
+| `--max <N>` | Högst antal segment (standard obegränsat) |
+| `--days <N>` | Tidsgräns i dagar från nu |
+| `--check "<cmd>"` | Kommando som måste lyckas innan målet avslutas (högst 5; körs i worktree-sandlåda) |
+| `--checker <agent>` | Separat agent som granskar påståendet att det är klart (namn eller id) |
+| `--fresh` | Starta varje segment enbart från målet och dess anteckningar, utan chatthistorik |
+| `--unattended wait` \| `assume` | Om den ska pausa vid obesvarade frågor eller anta efter 10 min |
 
-- En okänd flagga, en upprepad flagga, ett felaktigt värde och fler än 5 kontroller avvisas. Ditt utkast stannar kvar och raden ovanför förklarar varför.
-- En agent driver ett mål i taget i en arbetsyta. En andra `/goal` för samma agent avvisas medan det första är aktivt.
+Ett aktivt mål per agent och arbetsyta. Du kan ta med strukturerade avsnitt (`## Success criteria` upp till 12, `## Boundaries`, `## Stop conditions` och `## Checks` — upp till 5, 300 s som standard / 1 800 s högst, eller `environment task <name>`).
 
-### Vad klart innebär
+## Hur ett mål fortskrider och avslutas
 
-Målformuleringen kan innehålla avsnitt som blir målets kontrakt:
+Efter varje segment kontrollerar servern framstegen:
 
-```text
-/goal make the importer handle files over 2 GB
+- **Gjorde framsteg:** startar nästa segment.
+- **Väntar på en väckning som satts upp** (schema, bevakning, fråga eller delegerat ärende): väntar på den.
+- **Inga framsteg (3 i rad):** pausas (*Inga framsteg under de senaste segmenten*).
+- **Misslyckades (3 i rad):** målet misslyckas.
+- **Ställer en fråga till en person:** pausas (**Behöver en person**).
+- **Når en leverantörs användningsgräns** (med återställningstid inom 7 dagar): pausas utan misslyckande och återupptas 30 s efter återställningen.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+När agenten anropar `complete_goal` med bevis:
 
-## Boundaries
-- Don't change the public API
+1. **Kontroller körs** i en sandlåda (aldrig direkt på värden; om ingen sandlåda finns stoppas målet för en person).
+2. **En granskare utvärderar** resultatet (målets kontrollant, ytans kontrollant eller agenten själv; självgranskning markeras **Verifierad av sig själv**). Att använda en kontrollant hos en annan leverantör undviker blinda fläckar.
+3. **Utfall:** *Klart* avslutar målet. *Inte klart* skickar fynden tillbaka till agenten (efter 3 avvisningar eller ett osäkert utfall väntar målet på dig).
 
-## Stop conditions
-- A migration would drop data
+## Uppföljning, styrning och regler för obevakad körning
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Följ framstegen på kortet **Mål** i panelen **Allmänt**, på hela fliken **Mål** (**Nu**, **Vad klart innebär**, **Verifiering**, **Scheman och väckningar**) eller i **Inkorg**.
 
-- **Framgångskriterier**: högst 12, vart och ett högst 300 tecken.
-- **Kontroller**: högst 5. En kontroll körs i worktree eller som en namngiven uppgift i ytans [miljö](/sv-SE/handbok/how-to-guider/miljoer/). Var och en har 300 sekunder som standard och högst 1 800.
-
-Ett mål utan kriterier låter agenten avgöra när det är klart, och ett mål utan kontroll förlitar sig enbart på granskning.
-
-## Hur ett mål fortsätter
-
-Efter varje segment avgör servern vad som kommer härnäst, utifrån vad segmentet gjorde:
-
-- **Det gjorde framsteg.** Nästa segment startar.
-- **Det väntar på något det satte igång**: ett schema, en bevakning, en fråga till en annan agent eller ett delegerat ärende. Målet väntar på det.
-- **Det gjorde inga framsteg.** Efter 3 segment utan framsteg pausas målet: **Inga framsteg under dess senaste segment.**
-- **Det misslyckades.** Efter 3 misslyckanden i rad misslyckas målet.
-- **Det frågade en person.** Målet håller tills någon svarar: **Behöver en person**.
-
-Målet stannar också vid sin budget (**Budgeten är slut**), sin segmentgräns eller sin deadline.
-
-## När agenten säger att den är klar
-
-Agenten påstår att målet är klart med belägg för varje kriterium. Sedan:
-
-1. **Servern kör kontrollerna** i en sandlåda, aldrig direkt på serverns maskin. Saknas en sandlåda på servern stannar målet med **Ingen sandlåda är tillgänglig för att köra dess kontroller.**
-2. **En granskare tittar på resultatet** när alla kontroller har godkänts eller när det inte finns några. Granskaren är målets kontrollant, annars ytans kontrollant, annars målets egen agent. Den svarar att målet är klart, inte klart, eller att den inte kan avgöra det.
-3. **Klart**: målet blir klart. **Inte klart**: agenten får granskarens fynd och fortsätter arbeta. Efter 3 omgångar som är inte klart, eller när granskaren inte kan avgöra, väntar målet på dig: **Väntar på granskning: det säger att det är klart, och ingenting har bekräftat det**.
-
-En granskare från en annan leverantör än målets agent delar mindre sannolikt dess blinda fläckar. Utan separat granskare granskar agenten sitt eget arbete, och målet noterar **Verifierad av sig själv (ingen separat granskare)**.
-
-## Följ ett mål
-
-- **I konversationen**: målkortet i avsnittet **Mål** i panelen **Allmänt** visar vad som håller målet, segmentet, vad som spenderats mot budgeten, återstående tid, vad klart innebär, kontrollerna och senaste bedömningen.
-- **Målfliken**: öppna kortet för att se målet som en flik i dess yta, med **Nu**, **Vad klart innebär**, **Verifiering** (påståendet, varje kontroll med dess utdata, granskningen per kriterium) och **Scheman och väckningar**.
-- **Inkorgen**: ett mål som väntar på granskning eller behöver dig visas där.
-
-## Ändra eller stoppa ett mål
-
-| Åtgärd | Vem som kan |
-| --- | --- |
-| **Pausa mål**, **Stoppa mål** | Alla med åtkomst till ytan |
-| **Återuppta mål**, **Höj budget** | Bara den som startade målet (en administratör för arbetsytan för ett mål som ingen startade) |
-| **Godkänn slutförande** | Alla med åtkomst till ytan, medan målet väntar på granskning. Ett mål som en pipeline startade: bara den person som startade körningen (en administratör för arbetsytan när ingen gjorde det) |
-
-- **Godkänn slutförande** stänger målet som klart på ditt ord. Målet noterar **Stängd av en person utan godkänd kontroll**.
-
-## När ingen svarar
-
-När ett segment ställer en person en fråga eller begär ett godkännande och ingen svarar väntar begäran i 72 timmar som standard. Då räknas ett godkännande som nekat, en fråga som obesvarad, och målet pausas: **En fråga eller godkännandebegäran till en person har inte fått något svar.** En administratör för arbetsytan anger tiden (1 timme till 7 dagar) under **Inställningar → Arbetsyta → Scheman → När ingen svarar**.
-
-Med `--unattended assume` säger agenten sitt antagande och fortsätter efter 10 minuter utan svar, när dess stoppvillkor tillåter det.
-
-## Användningsgränser och omstarter
-
-- **En leverantörs användningsgräns.** När ett segment stannar vid en leverantörs användningsgräns och leverantören säger när den återställs (inom 7 dagar) pausas målet utan streck: **Pausat vid användningsgränsen · återupptas** en tid. Det fortsätter 30 sekunder efter återställningen.
+- **Pausa / Stoppa:** vem som helst med åtkomst till ytan.
+- **Återuppta / Höj budget:** den person som startade målet (eller arbetsytans admin för mål utan ägare).
+- **Godkänn slutförande:** vem som helst med åtkomst till ytan medan målet väntar på granskning (begärare eller admin för mål som startats av en pipeline). Registrerar *Stängt av en person utan godkänd kontroll*.
+- **När ingen svarar:** körningar som servern startat väntar **72 timmar** som standard (admin anger 1 h–7 d under **Inställningar → Arbetsyta → Scheman**), och avvisas eller pausas sedan. Med `--unattended assume` anger agenten ett antagande efter 10 minuter om stoppvillkoren tillåter det.
 
 ## Förbättringar efter ett mål
 
-Efter att ett mål har godkänts i verifieringen kan en kort skrivskyddad granskning (högst 1 dollar) föreslå förbättringar: ett minnesfakta, en policy, en anteckning om agenten eller en ändring av en skill. Skriv `/refine` för att begära samma granskning av konversationens arbete.
+När verifieringen godkänts (eller vid `/refine`) kan en kort skrivskyddad granskning (högst `$1`) föreslå minnesfakta, policyer, agentanteckningar eller skill-ändringar under **Inställningar → Arbetsyta → Minne → Förbättringar**. Ingenting ändras förrän det godkänns (skill-ändringar och arbetsytepolicyer kräver en admin, och skill-ändringar kräver en utvärdering först).
 
-Förslag visas under **Inställningar → Arbetsyta → Minne**, på fliken **Förbättringar**.
+Mål kan också köras i pipelines med steget **Pursue a goal** (`goal.pursue`).
 
-- Ett förslag ändrar ingenting förrän någon godkänner det.
-- En ändring av en skill, eller av en policy för hela arbetsytan, kräver en administratör (**En administratör beslutar**).
-- En ändring av en skill kräver en utvärdering först: tryck på **Kör utvärdering** för att jämföra den med den nuvarande skillen.
+## Relaterade guider
 
-## I en pipeline
+- [Scheman och händelseväckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/)
+- [Skills och arbetsytans minne](/sv-SE/handbok/how-to-guider/hantera-skills/)
+- [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
 
-En pipeline kan starta ett mål med steget **Pursue a goal** (`goal.pursue`). Steget väntar tills målet tar slut och skickar vidare dess sammanfattning och bedömning. Se [Pipeline-stegtyper](/sv-SE/handbok/referens/pipeline-steg/).
+## Relaterade koncept
 
-## Se även
-
-- [Scheman och väckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/)
-- [Agenter som samarbetar](/sv-SE/handbok/how-to-guider/agenter-samarbetar/)
-- [Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
-- [Slash-kommandon](/sv-SE/handbok/referens/slash-kommandon/)
+- [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/)
+- [Sandlådor och räcken](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)

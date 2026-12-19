@@ -1,273 +1,78 @@
 ---
-title: cc_server CLI
-description: Alle flagg, miljøvariabler, underkommandoer og stier i datamappen til headless-serveren.
+title: cc_server-CLI og sikkerhetskopier
+description: Flagg, miljøvariabler, underkommandoer, avslutningskoder, oppsett av datamappen, format for sikkerhetskopi-øyeblikksbilder, validering og overføringsruter.
 slug: nb-NO/handbok/referanse/cc-server-cli
-sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
+sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
 ---
 
-Hvert prosessflagg tar et CLI-flagg eller en miljøvariabel; flagget vinner, deretter miljøet, deretter `.env`-filen, deretter standardverdien. Leverandørlegitimasjon er unntaket — se [Leverandørapper og Connect](#leverandørapper-og-connect).
+CLI-flagg slår miljøvariabler, som slår `.env`, som slår standardverdier. **Ukjente flagg ignoreres stille** (unntatt ugyldige `--code-mode-*`-verdier, som avslutter med `78`).
 
-:::caution[Ukjente flagg ignoreres i stillhet]
-Argumentparseren er håndskrevet og hopper over alt den ikke kjenner igjen, så en skrivefeil (`--tls-key-file`, `--bindany`) gir ingen feil — serveren starter bare med standardverdien. Sjekk linjene i oppstartsloggen når et flagg ser ut til å ikke ha noen effekt. Et [kodemodusflagg](#kodemodus) med en verdi den ikke godtar, er annerledes: serveren nekter å starte.
-:::
+## CLI-flagg
 
-## Kjerne
-
-| Flagg                | Miljøvariabel                  | Standard                              | Betydning                                                                                                                       |
-| --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `--data-dir`    | `CC_SERVER_DATA_DIR`   | operativsystemets appdatamappe per bruker (se nedenfor)      | Databaser, hemmeligheter, modeller og hurtiglagret media                                                        |
+| Flagg | Miljøvariabel | Standard | Betydning |
+| --- | --- | --- | --- |
+| `--data-dir` | `CC_SERVER_DATA_DIR` | OS-ens appdatamappe | Databaser, hemmeligheter, modeller og medier |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                                       | TCP-port (`0` = flyktig)                                                                                        |
-| `--bind`        | `CC_SERVER_BIND`       | `loopback`                                                   | `loopback`, eller `any`/`all`/`0.0.0.0` for alle grensesnitt (krever TLS eller `--insecure`)                     |
-| `--repo-roots`  | `CC_SERVER_REPO_ROOTS` | hjemmekatalogen til serverbrukeren                           | Kommaadskilte basiskataloger en klient kan bla i når den registrerer et repo. Å bla over en rot avvises         |
-| `--log-level`   | `CC_SERVER_LOG_LEVEL`  | `warning`                                                    | `debug`, `info`, `warning` eller `error`. Linjene for oppstart og klar skrives alltid ut                        |
-| `--server-name` | `CC_SERVER_NAME`       | vertsnavnet til maskinen                                     | Navnet som vises i velgere, oppdagelses- og paringsflater                                                       |
+| `--bind` | `CC_SERVER_BIND` | `loopback` | `loopback` eller `any`/`all`/`0.0.0.0` (krever TLS eller `--insecure`) |
+| `--repo-roots` | `CC_SERVER_REPO_ROOTS` | serverens hjemmemappe | Kommaseparerte rotmapper som kan bla i |
+| `--log-level` | `CC_SERVER_LOG_LEVEL` | `warning` | `debug`, `info`, `warning`, `error` |
+| `--server-name` | `CC_SERVER_NAME` | vertsnavn | Visningsnavn i velgere og oppdagelse |
+| `--tls-cert` / `--tls-key` | `CC_SERVER_TLS_CERT` / `_KEY` | ikke satt | PEM-sertifikat/-nøkkel for `wss://` i prosessen |
+| `--insecure` | `CC_SERVER_INSECURE` | av | Klartekst-binding utenfor loopback (kun bak TLS-proxy) |
+| `--public-url` | `CC_SERVER_PUBLIC_URL` | utledet | Annonsert RPC-URL (settes bak proxy/NAT/tunnel) |
+| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev` | Tillatte nettleseropphav for `/rpc` |
+| `--web-client-url` | `CC_SERVER_WEB_CLIENT_URL` | ikke satt | Opphavet til den hostede nettklienten som SSO-tilbakekall sendes til |
+| `--signaling-url` | `CC_SERVER_SIGNALING_URL` | `wss://signaling.usectrl.dev` | Relé-megler for parede telefoner |
+| `--mdns` | `CC_SERVER_MDNS` | `auto` | LAN-oppdagelse (`auto`, `on`, `off`) |
+| `--tunnel` (`-binary`, `-sha256`, `-args`) | `CC_SERVER_TUNNEL*` | `off` | `off`, `cloudflared`, `ngrok`, `tailscale` |
+| `--sandbox` | `CC_SERVER_SANDBOX` | `on` | `on` (native eller kun for eieren) \| `off` (ubegrenset for alle) |
+| `--code-index` / `-defer` | `CC_SERVER_CODE_INDEX*` | `on` / `15` | Bakgrunnsindeksering og oppstartsforsinkelse (0–300 s) |
+| `--tool-deferral` | `CC_SERVER_TOOL_DEFERRAL` | `on` | Utsett skjemaer for innebygde harness-verktøy som ikke er direkte |
+| `--credential-gate` | `CC_SERVER_CREDENTIAL_GATE` | `900` | Ventesekunder for legitimasjonsfiks (0–3600) |
+| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2×cores)` | Samtidige `repl`-skript (1–64; 1–64 avslutter med `78` hvis ugyldig) |
+| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | Maks skript-heap i MiB (16–1024) |
 
-## Rekkevidde og TLS
+## Miljøvariabler for leverandører og kjøretid
 
-| Flagg                | Miljøvariabel                  | Standard                              | Betydning                                                                                                                       |
-| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--tls-cert`        | `CC_SERVER_TLS_CERT`        | ikke satt                     | PEM-sertifikatkjede. Betjener `wss://` i prosessen når den settes sammen med nøkkelen                                                                     |
-| `--tls-key`         | `CC_SERVER_TLS_KEY`         | ikke satt                     | PEM-privatnøkkel som hører til sertifikatet                                                                                                              |
-| `--insecure`        | `CC_SERVER_INSECURE`        | av                            | Tillat en klartekstbinding utenfor loopback. Bare bak en TLS-terminerende proxy i et klarert nettverk; ignoreres når TLS er konfigurert                   |
-| `--public-url`      | `CC_SERVER_PUBLIC_URL`      | utledet fra bindingen         | RPC-URL-en denne serveren annonserer til parede klienter. **Angi den eksplisitt bak en proxy, NAT eller tunnel** — standardverdien er bare et anslag ut fra den lokale bindingen |
-| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev`     | Kommaadskilte nettleseropphav som får kalle `/rpc` på tvers av opphav. Loopback og native klienter er alltid tillatt                                       |
-| `--web-client-url`  | `CC_SERVER_WEB_CLIENT_URL`  | ikke satt                     | Opphavet til den hostede nettklienten som tilbakekallinger for enkel pålogging vender tilbake til                                                                            |
-| `--signaling-url`   | `CC_SERVER_SIGNALING_URL`   | `wss://signaling.usectrl.dev` | Relémegleren denne serveren kobler seg til, slik at en telefon kan nå den uten en direkte vei                                                             |
-| `--mdns`            | `CC_SERVER_MDNS`            | `auto`                        | LAN-annonsering: `auto` (bare når den er bundet utenfor loopback), `on`, `off`. Oppdagelse annonserer bare at serveren finnes — tilkobling krever fortsatt paring |
-| `--tunnel`          | `CC_SERVER_TUNNEL`          | `off`                         | Administrert tunnel-leverandør: `off`, `cloudflared`, `ngrok`, `tailscale`. Eksponering mot internett er noe du velger selv                                 |
-| `--tunnel-binary`   | `CC_SERVER_TUNNEL_BINARY`   | løses opp fra `PATH`          | Eksplisitt sti til tunnelbinæren                                                                                                                        |
-| `--tunnel-sha256`   | `CC_SERVER_TUNNEL_SHA256`   | ikke satt                     | Forventet SHA-256 for den binæren, verifisert før hver oppstart av den                                                                                   |
-| `--tunnel-args`     | `CC_SERVER_TUNNEL_ARGS`     | tom                           | Kommaadskilte tilleggsargumenter til tunnelkjøringen                                                                                                     |
+Hemmeligheter merket **Bare `.env`** gir avslutningskode `78` hvis de er eksportert i prosessmiljøet (i Docker, monter på `/app/bin/.env`):
 
-## Indeksering og kjøretid
+- **Egne leverandørapper (`.env` / Innstillinger):** `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` *(kun `.env`, én linje med `\n`)*, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` *(kun `.env`)*, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` *(kun `.env`)*, `LINEAR_CLIENT_ID`, `LINEAR_API_KEY` *(kun `.env`)*, `KLIPY_APP_KEY`, `CC_CONNECT_URL` (`hosted`\|`off`\|URL), `CC_SERVER_CONNECT_HOST=on`. *(Enhver `SLACK_*SECRET*` eksportert i miljøet avslutter også med `78`.)*
+- **Andre miljøvariabler:** `CC_SERVER_MANAGED_POLICY` (JSON-tak), `JIRA_BASE_URL`/`JIRA_EMAIL`/`JIRA_API_TOKEN`, `CLICKUP_API_TOKEN`, `DO_NOT_TRACK`, `CC_ANALYTICS_DEBUG=1`, `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, `CC_EXIT_WITH_PARENT=1`, `CC_NATIVE_LIB_DIR`, `CC_MEDIA_TOOLS_DIR`, `CC_CODEMODE_RUNNER`.
 
-| Flagg                | Miljøvariabel                  | Standard                              | Betydning                                                                                                                       |
-| ------------------------ | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `--sandbox`          | `CC_SERVER_SANDBOX`            | `on`                                  | `on` pakker agentkjøringer inn i vertens OS-native sandkasse, og på en vert uten en starter bare serverens eiers kjøringer. `off` kjører alle medlemmers agenter uten avgrensning på denne verten. Se nedenfor |
-| `--code-index`       | `CC_SERVER_CODE_INDEX`         | `on`                                  | Kill-bryter i felt for indeksering av kodegrafen i bakgrunnen. `off` starter rent uten å bygge på nytt                        |
-| `--code-index-defer` | `CC_SERVER_CODE_INDEX_DEFER`   | `15`                                  | Sekunder å vente med den første indeksgjennomgangen etter klar-banneret (begrenset til 0–300)                                 |
-| `--tool-deferral`    | `CC_SERVER_TOOL_DEFERRAL`      | `on`                                  | Om harnesskjøringer sender et lite direkte verktøysett pluss en navneindeks, og laster resten ved første bruk. Se nedenfor    |
-| `--credential-gate`  | `CC_SERVER_CREDENTIAL_GATE`    | `900`                                 | Sekunder en kjøring parkeres og venter på at et menneske fikser en legitimasjon den ikke kan bruke (begrenset til 0–3600). Se nedenfor |
-| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2 × cores)` | Skript i kodemodus som kjører samtidig på denne serveren, ikke regnet de som venter på en person, 1–64. Se nedenfor |
-| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | Mest minne ett skript kan bruke, 16–1024 MiB. Et arbeidsområdes høyere minnegrense senkes til denne |
+## Underkommandoer og avslutningskoder
 
-## Leverandørapper og Connect
+- `cc_server` — kjører serveren til `SIGINT`/`SIGTERM`
+- `cc_server pair [--device <id>] [--label <str>] [--host <ip/dns>] [--client-url <url>]` — lager en 30-dagers enhetsnøkkel (trygt mens serveren kjører; `--client-url` skriver ut en QR-kode for web/skrivebord, *ikke* en QR-kode for telefon)
+- `cc_server connect [status|enable [--url <url>]|disable]` — administrerer Connect-valget
+- `cc_server update [--apply] [--force] [--allow-downgrade]` — oppdaterer frittstående arkiv
+- `cc_server --version` / `--help` (`agent-run` er intern)
 
-Ingen bygg har med seg leverandørlegitimasjon. Hver leverandør kjører på
-Med Control Center Connect på kjører Connect hver leverandør, og egne apper forblir lagret, men ubrukt. Under
-**Bruk mine egne apper** kjører hver leverandør på serverens egen app når en er fullstendig konfigurert, ellers er den
-utilgjengelig. Arbeidsområdets egen app gjelder i begge tilfeller. Egne apper settes under
-**Innstillinger → Server → Enkel pålogging → Leverandørapper**, eller fylles én
-gang fra serverens `.env`-fil. Det finnes ingen flagg for dem: en hemmelighet på
-en kommandolinje kan leses via `ps`.
-
-| Variabel                       | Betydning                                                                                     |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `GITHUB_APP_ID`                | Id-en til serverens GitHub App                                                                |
-| `GITHUB_APP_PRIVATE_KEY`       | Den private nøkkelen, på én linje med `\n`-escaper. **Bare `.env`**                           |
-| `GITHUB_CLIENT_ID`             | Client id-en, for å logge inn folk                                                            |
-| `GITHUB_CLIENT_SECRET`         | Client secret-en. **Bare `.env`**                                                             |
-| `GOOGLE_OAUTH_CLIENT_ID`       | Serverens Google-klient av typen nettapplikasjon                                              |
-| `GOOGLE_OAUTH_CLIENT_SECRET`   | Hemmeligheten. **Bare `.env`**                                                                |
-| `LINEAR_CLIENT_ID`             | Serverens Linear-applikasjon (PKCE, ingen hemmelighet)                                        |
-| `LINEAR_API_KEY`               | En Linear-tjenestenøkkel for automatisering. **Bare `.env`**                                  |
-| `KLIPY_APP_KEY`                | Serverens egen Klipy-nøkkel for GIF-søk. Brukes bare under **Bruk mine egne apper**               |
-| `CC_CONNECT_URL`               | `hosted`, `off` eller en Connect-URL. Låser Connect-valget; Innstillinger kan da ikke endre det |
-| `CC_SERVER_CONNECT_HOST`       | `on` monterer Control Center Connect på `<server>/connect`, konfigurert med `CONNECT_*`-variabler. Se [Kjør en Connect-server](/nb-NO/handbok/slik-gjor-du/kjor-connect-server/#monter-connect-i-cc_server) |
-
-`.env`-filen leses fra serverens arbeidskatalog, ved siden av den kjørbare
-filen, eller fra en utsjekking av kildekoden over den; i Docker monterer du den
-på `/app/bin/.env`. Serveren **nekter å starte** (avslutningskode `78`) når
-`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`,
-`LINEAR_API_KEY` eller en `SLACK_*SECRET*` er eksportert i prosessmiljøet, der
-hver underprosess kunne lese den. Fyllingen fra `.env` skjer én gang per felt, så
-en senere redigering i Innstillinger blir ikke overskrevet av en omstart. En tom
-verdi leses som ikke satt.
-
-Ingen forge-legitimasjon kommer fra miljøet: GitHub, GitLab og Bitbucket handler alle på et medlems
-egen pålogging eller token, eller på GitHub App-tokener for ett repo som er begrenset til et
-ansvarlig medlem.
-
-### `--sandbox`
-
-Serveren sonderer verten én gang ved oppstart og pakker agentens kommandokjøring
-inn i den OS-native sandkassen når en backend finnes: `sandbox-exec` (Seatbelt) på
-macOS, `bwrap` pluss `socat` på Linux og WSL2. Beslutningen tas én gang og gjelder til serveren startes på nytt. Det finnes tre utfall, og hvert vises på oppstartslinjen for eksponering:
-
-| `sandbox=`    | Når                                                                             | Hvems agentkjøringer starter                                                                                                                                 |
-| ------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| `native`      | En backend finnes og `--sandbox` er `on`                                        | Alles, innpakket                                                                                                                                             |
-| `off`         | `--sandbox off`                                                                 | Alles, uten avgrensning på denne verten                                                                                                                      |
-| `unavailable` | `--sandbox on` og ingen backend (Windows, eller Linux uten `bwrap` og `socat`) | Bare kjøringer serverens eier er ansvarlig for, uten avgrensning. Andre avvises med «Denne serveren har ingen sandkasse, så bare eieren kan kjøre agenter her.» |
-
-For automatisering er den ansvarlige personen den automatiseringen er knyttet til. Uten en registrert serverens eier starter ingen kjøring på en `unavailable`-vert. På Linux og WSL2 med bubblewrap installert feiler native utsending for alle kjøringer lukket akkurat nå; se [Sandbox-backender](/nb-NO/handbok/referanse/sandkasse-backender/#linux-bubblewrap).
-
-`--sandbox off` kjører alle medlemmers agenter uten avgrensning på denne maskinen. Bruk det på en vert der selve sandkasseprofilen oppfører seg feil, eller for å la medlemmer kjøre agenter på en vert uten backend. Serveren logger en advarsel mens den kjører på denne måten.
-
-### `--tool-deferral`
-
-Innebygde harnesskjøringer sender et lite direkte sett med verktøydefinisjoner pluss en navneindeks over resten, som laster skjemaene sine første gang de brukes, eller kalles fra et `repl`-skript. Utsatte verktøy kan fortsatt kalles ved navn hele tiden, og `search_tools` finner dem ut fra intensjon. Se [Verktøykontekst og promptbuffer](/nb-NO/handbok/konsepter/verktoykontekst/).
-
-`--tool-deferral off` sender hvert tillatt verktøys definisjon på forhånd, bortsett fra at en kjøring med `repl` fortsatt kaller fra skript de verktøyene et skript kan kalle. Bruk det for en modell som håndterer flaten med to nivåer dårlig. Det påvirker bare det innebygde harnesset.
-
-### `--credential-gate`
-
-En kjøring der leverandørlegitimasjonen mangler eller er brukt opp, blir **parkert** i stedet for å mislykkes: operatøren får en melding om å fikse den, og kjøringen fortsetter hvis de gjør det. Standardfristen er 900 sekunder (15 minutter), begrenset til 0–3600. Når fristen utløper, mislykkes kjøringen med meldingen den ellers ville ha fått.
-
-`--credential-gate=0` slår av parkering: en ugyldig legitimasjon avslutter runden med en gang.
-
-### Kodemodus
-
-[Kodemodus](/nb-NO/handbok/konsepter/kodemodus/) lar en agent kjøre et JavaScript-skript som kaller verktøyene sine. Det finnes ingen innstilling som slår det av eller på: hver kjøring får `repl`-verktøyet når serveren kan kjøre skript, og en offentlig demoserver kjører ingen.
-
-Skript kjører i `cc_codemode`, et program som følger med serveren i `bin/codemode/`. Serveren starter ikke uten det: den skriver ut én linje som nevner hva som mangler, og avsluttes med kode `78`. Ved oppstart kjører den selvtesten for låsingen i programmet og skriver ut én linje (dempes bare av `--log-level error`):
-
-```text
-cc_server: code_mode=available (cc_codemode 0.1.0 quickjs-ng 0.16.2 protocol 2; 16 scripts at once, at most 12 per workspace; up to 64 more runners kept for scripts waiting on a person; heap at most 1024 MiB per script)
-cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl tool; scripts never run without full lockdown
-```
-
-`unavailable` betyr at programmet ikke kan låse seg selv på denne verten, for eksempel i en container hvis sikkerhetsprofil avviser ett av trinnene, eller at den ikke er et utgivelsesbygg. Serveren kjører normalt, ingen kjøring får `repl`, og innstillingene for kodemodus i arbeidsområdet viser årsaken.
-
-Hvis programmet senere ikke klarer å starte av en grunn som ikke gjelder skriptet, kjører serveren selvtesten på nytt, høyst én gang i minuttet, og skriver ut linjen `unavailable` eller `available` når resultatet endrer seg. Kjøringer i mellomtiden får ingen `repl` ([Når skript ikke kan kjøres](/nb-NO/handbok/konsepter/kodemodus/#når-skript-ikke-kan-kjøres)). Bare en selvtest som mislyktes ved oppstart, krever omstart.
-
-`--code-mode-max-processes` begrenser skriptene som kjører samtidig på tvers av alle arbeidsområder (standard to ganger antall prosessorkjerner, høyst 16; godtas 1–64). Med en grense på 2 eller mer bruker ett arbeidsområde høyst grensen minus en fjerdedel av den. Et skript som venter på en persons godkjenning eller svar, gir plassen sin til et annet; inntil fire ganger grensen av slike ventende skript beholdes. `--code-mode-max-heap-mb` er det mest minne ett skript kan bruke.
-
-En verdi disse flaggene ikke godtar (et tall utenfor området, eller noe som ikke er et tall), stopper serveren ved oppstart (avslutningskode `78`), med en melding som nevner de godtatte verdiene. Den leses aldri som standarden.
-
-## Underkommandoer
-
-| Kommando                        | Hva den gjør                                                                                                     |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `cc_server`                                   | Kjører serveren til `SIGINT`/`SIGTERM`                                                              |
-| `cc_server pair`                              | Provisionerer en enhet og skriver ut id-en og paringsnøkkelen dens. Trygt mot en datamappe en server allerede betjener — den kjørende serveren plukker opp enheten uten omstart |
-| `cc_server connect <command>`                 | Viser eller endrer hvilken Control Center Connect denne serveren bruker, uten å starte den           |
-| `cc_server update`                            | Ser etter, laster ned og verifiserer en nyere frittstående utgivelse                                 |
-| `cc_server --version`, `-v`                   | Skriver ut byggeversjonen og git-SHA-en — den samme identiteten `/healthz` og RPC-håndtrykket annonserer |
-| `cc_server --help`, `-h`                      | Skriver ut bruksinformasjon                                                                         |
-| `cc_server agent-run`                         | Internt: klienten som agentkjøringens shims starter i kjøringens sandkasse. Ikke til direkte bruk  |
-
-### `pair`
-
-| Flagg          | Standard                                                  | Betydning                                                                                                                                                            |
-| -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device`     | `web-client`                                              | Enhets-id-en. Plattformen utledes fra den: `desktop` eller `desktop-…` oppretter en skrivebordsrad, `ios`, `ios-…`, `iphone…`, `android` eller `android-…` en telefonrad; alt annet behandles som web |
-| `--label`      | plattformnavnet pluss vertsnavnet til denne maskinen      | Visningsnavn i enhetslisten                                                                                                                                          |
-| `--host`       | `localhost`, eller `<this-host>` når den er bundet til alle grensesnitt | Verten som skal bygges inn i den utskrevne URL-en. Sett den til LAN-IP-en eller tunnelverten en klient faktisk vil kalle                                    |
-| `--client-url` | ikke satt                                                 | Opphavet til den hostede **nett**klienten. Legger til en skannerbar dyp lenke og terminal-QR                                                                          |
-
-`pair` godtar også kjerneflaggene `--data-dir`, `--port` og `--bind`: de velger datamappen som skal skrives, og former den utskrevne server-URL-en (`ws` på loopback, `wss` med `--bind any`). Enheten tilhører servereieren; på en ny datamappe registrerer `pair` eieren. Å kjøre `pair` på nytt for samme `--device` roterer nøkkelen. En legitimasjon som utstedes her, utløper etter 30 dager, som en paring i appen.
-
-:::caution[QR-koden fra `--client-url` er ikke telefon-QR-koden]
-`pair --client-url` fyller ut tilkoblingsskjemaet til **nett**klienten (server-URL,
-enhets-id og nøkkel i URL-fragmentet). Telefonen parer med en annen nyttelast,
-utstedt fra paringspanelet i appen — serverens fulle tilkoblingsbeskrivelse pluss
-en utløpsdato. De to kan ikke byttes om — se [Koble til en enhet](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/).
-:::
-
-### `connect`
-
-Leser og skriver de samme innstillingene som kortet **Control Center Connect** under **Innstillinger → Server → Enkel pålogging**, fra datamappen. En server som kjører, plukker opp en endring neste gang den bruker Connect.
-
-| Kommando                        | Hva den gjør                                                                                                     |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `cc_server connect status`      | Skriver ut modusen, URL-en, om `CC_CONNECT_URL` låser den, installasjons-ID-en, helsetilstanden og kilden for hvert spor (`own`, `connect` eller `off`) |
-| `cc_server connect enable`      | Bruker den hostede Connect-tjenesten til Control Center                                                          |
-| `cc_server connect enable --url <url>` | Bruker en egen Connect på den URL-en (HTTPS, eller `http` på loopback)                                   |
-| `cc_server connect disable`     | Slutter å bruke Connect. Bare serverens egne apper logger inn folk                                               |
-
-`status` uten kommando er standard. Hver kommando godtar `--data-dir`.
-`CC_CONNECT_URL` overstyrer det disse lagrer. En ukjent kommando avslutter med
-`64`. Se [Control Center Connect](/nb-NO/handbok/referanse/connect/) for modusene,
-installasjonsidentiteten og statuskodene.
-
-### `update`
-
-`--apply` erstatter installasjonen; den avvises så lenge en server fortsatt svarer
-på den konfigurerte porten, med mindre du oppgir `--force`. `--allow-downgrade`
-tillater en eldre utgivelse.
-
-Kommandoen nekter kontant, med en forklaring i stedet for en feil, for
-installasjoner den ikke eier:
-
-| Miljø                              | Oppdages av                                 | Hva den sier                                                  |
-| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
-| Skrivebordsappens innebygde server | `CC_EMBEDDED=1` eller `CC_BOOTSTRAP_DEVICE_ID` | Oppdater appen i stedet — installasjonsprogrammet bytter ut hele treet |
-| En kildekodeutsjekk kjørt med `dart run` | skriptstien slutter på `.dart`         | Oppdater den med git                                          |
-| Docker                             | containermarkører                           | Hent en nyere avbildning                                      |
-
-## Andre miljøvariabler
-
-Disse har ingen flagg. De fem første kan også komme fra `.env`-filen; de øvrige må være i prosessmiljøet.
-
-| Variabel                | Effekt                                                                                                                                                                    |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_SERVER_MANAGED_POLICY` | Sti til en JSON-fil med [administrerte handlingspolicyregler](/nb-NO/handbok/konsepter/tillatelsesregler/#det-forvaltede-nivået) som ingen arbeidsområde kan løsne |
-| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | Jira-nettstedet og kontoen som sakssynkronisering bruker                                                                         |
-| `CLICKUP_API_TOKEN`        | Det personlige ClickUp-tokenet som sakssynkronisering bruker                                                                                             |
-| `DO_NOT_TRACK`             | Enhver verdi annet enn tom, `0` eller `false` stopper serverens egen [bruksanalyse](/nb-NO/handbok/referanse/bruksanalyse/) selv når bryteren for hele serveren er på. Klientene følger fortsatt bryteren |
-| `CC_ANALYTICS_DEBUG=1`     | Lar feilsøkings- og profileringsbygg sende bruksanalyse, for testing                                                                              |
-| `DART_VM_OPTIONS`          | Sett den til `--new_gen_semi_max_size=8` for en server du starter for hånd eller fra en tjenestefil; det sparer omtrent 25 MB inaktivt minne. Skrivebordsappen og containerbildet setter den |
-| `CC_EXIT_WITH_PARENT=1`    | Serveren avsluttes når foreldreprosessen lukker stdin-røret sitt. Skrivebordsappen setter den slik at en krasjet app aldri etterlater en foreldreløs server; sett den selv bare når du overvåker `cc_server` som en barneprosess |
-| `CC_NATIVE_LIB_DIR`        | Hvor de native bibliotekene skal letes etter, i stedet for pakken                                                                                |
-| `CC_MEDIA_TOOLS_DIR`       | Hvor de medfølgende medieverktøyene skal letes etter, i stedet for `bin/media/`                                                                           |
-| `CC_CODEMODE_RUNNER`       | Sti til kodemodus-kjøreren, i stedet for `bin/codemode/`                                                                                     |
-
-## Avslutningskoder
-
-| Kode | Betydning |
-| ---- | ---------------------------------------------------------------------------------------------------------- |
-| `0`  | Ren avslutning, eller en kommando som lyktes                                                                |
-| `1`  | Porten er allerede i bruk (en annen `cc_server`, ofte skrivebordsappens egen), `connect` avviste en verdi, eller `update` skjedde ikke |
-| `64` | En ukjent `connect`-kommando                                                                               |
-| `70` | Andre feil før serveren var klar, eller en kommando som mislyktes                                      |
-| `78` | Avvist: en verdi serveren ikke godtar, en manglende native, en eksportert leverandørhemmelighet, en ugyldig `CC_CONNECT_URL` eller datamappe |
+**Avslutningskoder:** `0` OK, `1` port i bruk / avvist / oppdatering hoppet over, `64` ukjent `connect`-underkommando, `70` feil ved oppstart/kommando, `78` ugyldig konfigurasjon / manglende native bibliotek eller `cc_codemode` / eksportert hemmelighet / ugyldig datamappe.
 
 ## Oppbygning av datamappen
 
-Standard datamappe er `~/Library/Application Support/control-center` på macOS,
-`%APPDATA%\control-center` på Windows og `$XDG_DATA_HOME/control-center` (ellers
-`~/.local/share/control-center`) ellers. En `.cc_server` relativ til cwd brukes
-bare når verken hjemmemappen eller appdatamappen lar seg oppslå.
+Standard: `~/Library/Application Support/control-center` (macOS), `%APPDATA%\control-center` (Windows), `$XDG_DATA_HOME/control-center` (Linux). Beholdes med `0700`.
 
-Serveren holder datamappen privat for sin egen konto (`0700`). Den nekter å starte (avslutningskode `78`) når den ikke kan det, når `global.db` er skadet eller ble skrevet av en nyere versjon, eller når identitetsfilen ikke kan leses.
+- **Kjerne:** `global.db`, `server_identity.json`, `secrets.json` (`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
+- **Per arbeidsområde (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(bygges på nytt)*, `cache.db` *(bygges på nytt)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
-| Sti                               | Innhold                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `global.db`                       | Arbeidsområderegisteret, brukere, parede enheter, nyhetsstrømmen og flåtekøen    |
-| `server_identity.json`            | Serverens identitetsnøkkel, bak fingeravtrykket klientene fester seg til. Hvis den går tapt, må alle klienter pare på nytt |
-| `<workspaceId>/workspace.db`      | Én database per arbeidsområde — agenter, områder, saker, minne       |
-| `<workspaceId>/code_index.db`     | Kodegrafen for det arbeidsområdet. Bygges på nytt når den mangler, og sikkerhetskopieres aldri |
-| `<workspaceId>/cache.db`          | Kastbare cacher for det arbeidsområdet. Sikkerhetskopieres aldri                           |
-| `<workspaceId>/blobs/`            | Opplastede filer og bilder                                                       |
-| `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | De to nyeste kopiene av en database fra før en oppdatering endret formatet |
-| `<workspaceId>/chat_credentials/` | Chatbot-tokener, som ren JSON, slik at de følger med arbeidsområdet              |
-| `secrets.json`                    | Paringsnøkler, installasjonsnøkkelen til Connect, leverandørapper, folks pålogginger (forseglet når de er gjort via Connect), webhook-hemmeligheter, SSO (`0600`) |
-| `backups/<timestamp>/`            | Ett øyeblikksbilde av installasjonen — `manifest.json`, `global.db` og en kopi av hvert arbeidsområde |
-| `backups/workspace-backups/<workspaceId>/<timestamp>/` | Sikkerhetskopier av ett arbeidsområde                                   |
-| `backups/exports/`                | Eksporter av enkeltarbeidsområder, `<workspaceId>-<timestamp>.db`                |
-| `backups/transfer/`               | Mellomlagring for ned- og opplasting av sikkerhetskopier; ryddes av ruten som skriver den |
-| `models/`                         | Innbyggings-, diariserings- og talemodeller på enheten                           |
-| `models_dev/`                     | Bufrede modellpriser og kontekstvinduer                                         |
-| `logs/`                           | Den roterende serverloggen                                                         |
-| `claude-accounts/`                | Claude Code-innlogginger, én mappe hver                                          |
-| `code-server/<workspaceId>/`      | Tilstanden til den innebygde code-server-editoren                                        |
-| `_agent_hooks/<workspaceId>/<agent>/` | Agentens shell-hooks som serviceeieren skriver for hånd. Se [Agentkonfigurasjon](/nb-NO/handbok/referanse/agentkonfigurasjon/#skall-hooks) |
-| `wip_rescues/`                    | Ikke-committet arbeid som ble tatt vare på før arbeidstreet til en samtale ble fjernet          |
-| `media_cache/`, `font_cache/`, `filter_lists/` | Cacher serveren henter på nytt når de mangler                           |
-| `codemode/` | En utviklingskopi av kjøreren for kodemodus, installert av `scripts/natives/build_codemode.sh`; utgivelsespakkene har den i `bin/codemode/` |
-| `meetings/<meetingId>/`           | Lagret møtelyd                                                                   |
-| `rigs/images/`                    | Importerte diskavbildninger for stasjoner (QEMU-skrivebordsflaten)               |
-| `rigs/smolvm/<rigId>/`            | Kjøretidstilstand per stasjon for mikro-VM-er (meglerhemmeligheten, `0600`)      |
-| `rigs/smolvm-packs/`              | Forhåndsutpakkede maskinpakker — bufferen som gjør gjentatte stasjonsoppstarter raske |
-| `rigs/tls/`                       | Sertifikatmyndigheten for utviklingsdomenet til stasjons-HTTPS (nøkler `0600`)   |
-| `rigs/run/<rigId>/`               | QEMU-overlegg, startavbildninger og nøkler per VM (`0600`)                       |
+## Sikkerhetskopi, eksport og import
+
+Alle sikkerhetskopier bruker live SQLite `VACUUM INTO` og inneholder **kun databaser, ukryptert** (aldri `secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/` eller `meetings/`).
+
+| Artefakt | Sti | Operasjoner (kun skrivebord/web; telefon blokkert) |
+| --- | --- | --- |
+| **Installasjonsøyeblikksbilde** | `backups/<timestamp>/` (`manifest.json` format `2`, `global.db`, `<id>/workspace.db`) | `server.backupNow`, `listBackups`, `deleteBackup`, `listOrphanedBackups`, `deleteOrphanedBackup` *(serverens eier)* |
+| **Workspace backup** | `backups/workspace-backups/<id>/<timestamp>/workspace.db` (30 d ukentlig standard) | `workspace.listBackups` *(administrator)*, `deleteBackup` *(eier)* |
+| **Arbeidsområdeeksport** | `backups/exports/<id>-<timestamp>.db` | `workspace.export` *(administrator)* |
+| **Import / holds** | Nøkles på nytt til målarbeidsområdet; lagrer gammel DB som `<timestamp>-pre-restore` | `workspace.import`, `importHolds.list`, `importHolds.resolve` *(serverens eier + arbeidsområdets eier)* |
+
+**Avvisninger av `import.*`:** `missing_source`, `damaged` (feiler `quick_check`), `checksum_mismatch`, `newer_schema`, `foreign_file`, `schema_mismatch`, `route_conflict`. Godkjente importer holder tilbake vertsmiljø-godkjenninger, tillat/spør-handlingsregler, kjøretillatelser, repotilganger over `read`, roller over `member`, og samsvarende invitasjoner for gjennomgang av eieren.
+
+**Krypterte overføringsruter** (signert inne i klienttunnelen; `426` på åpen HTTP; `413` over **8 GiB**): `GET /backup/workspace?w&d&s`, `GET /backup/snapshot?n&d&s` (`.zip`), `GET /backup/stored?w&n&d&s`, `POST /backup/restore?w&d&s`.
 
 ## Se også
 
-- [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/) — oppskriften disse flaggene hører til
-- [Kjør en flåteworker](/nb-NO/handbok/slik-gjor-du/kjor-fleet-worker/) — den separate `cc_worker`-binæren som registrerer seg hos denne serveren
-- [Sikkerhetskopier og gjenopprett](/nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett/) — å kopiere denne mappen et trygt sted
-- [Sikkerhetskopi, eksport og import](/nb-NO/handbok/referanse/sikkerhetskopi/) — oppbygningen av øyeblikksbilder og hver sikkerhetskopieringsoperasjon
-- [Koble til en ekstern server](/nb-NO/handbok/slik-gjor-du/koble-til-ekstern-server/) — å peke en klient mot en
-- [Drift og klienter](/nb-NO/handbok/konsepter/drift/) — hvorfor serveren eier alt
+- [Driv en server og flåtearbeidere selv](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)
+- [Sikkerhetskopier og gjenopprett](/nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett/)
+- [Control Center Connect-referansen](/nb-NO/handbok/referanse/connect/)

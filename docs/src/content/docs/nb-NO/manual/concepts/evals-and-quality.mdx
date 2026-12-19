@@ -1,69 +1,44 @@
 ---
 title: Evals og kvalitet
-description: Eval-suiter og revisjonsfestede skill-kampanjer, og hvordan du tolker dokumentasjonen deres.
+description: Hvordan enkeltoppgave-evalueringssuiter og revisjonsfestede skill-kampanjer måler agentatferd, og hvordan du leser bevisene trygt.
 slug: nb-NO/handbok/konsepter/evals-og-kvalitet
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Observabilitet → Kvalitet** inneholder både eval-suiter for enkeltoppgaver og
-parede skill-kampanjer. En skill-kampanje måler en pakke slik den brukes av en
-bestemt modell og et bestemt harness, ikke kvaliteten på Markdown-en i seg
-selv.
+**Observabilitet → Kvalitet** følger to typer kvalitetssjekker: enkeltoppgave-**eval-suiter** og parede **skill-evalueringskampanjer**.
 
 ## Eval-suiter
 
-En **eval-suite** er en arbeidsområdeavgrenset definisjon av en oppgave som skal
-kjøres mot en agent: en prompt, en målagent og en målmodus, valgfritt oppsett, en
-valgfri fixture med en låst SHA og en liste med bedømmere. Deterministiske
-bedømmere kommer først; en LLM-rubrikkdommer dekker det disse kontrollene ikke
-kan uttrykke.
-
-Fem start-suiter legges inn når et arbeidsområde opprettes. De dekker orkestreringsforslag, en gjennomgang som finner en plantet feil, at planmodus holder seg skrivebeskyttet, at planmodus produserer en plan, og en tur-retur for en sak. Eldre arbeidsområder etterfylles ikke.
-
-Kvalitetsfanen lister opp hver suite med de nylige kjøringene. Serveren kan ikke kjøre en suite: **Kjør** ender med «Kunne ikke kjøre suiten».
+En **eval-suite** definerer en repeterbar test mot en agent: prompt, mål-agent og modus, valgfri fixture på en festet SHA, og bedømmere (deterministiske sjekker først, LLM-rubrikkdommer for resten). Nye arbeidsområder får fem startsuiter som dekker orkestreringsforslag, feilfinnende gjennomganger, skrivebeskyttet planmodus, planutdata og saksrundturer. *(Merk: serveren kan for øyeblikket ikke kjøre suiter direkte — når du klikker **Kjør**, rapporteres `"Couldn't run the suite"`.)*
 
 ## Skill-kampanjer
 
-En kampanje sammenligner to armer under den samme oppgaven og den samme
-kjøringskonfigurasjonen. Kandidaten er fraværende, normalt tilgjengelig,
-eksplisitt lastet inn, eller sammenlignet med en tidligere revisjon eller en
-fast beholdning av bakgrunnsskills. Disse svarer på ulike spørsmål; tvungen
-innlasting er en diagnostikk, ikke en poengsum for vanlig oppdagelse.
-[Skill-veiledningen](/nb-NO/handbok/slik-gjor-du/administrer-skills/#evaluer-en-skill)
-forklarer hvordan du velger en sammenligning og godkjenner en budsjettert kjøring.
+En **skill-kampanje** måler om en skillpakke faktisk hjelper en bestemt modell og harness på et oppgavekorpus, festet til **hash for hele pakken** (`SKILL.md`, skript, referanser, ressurser) pluss korpus, adapter, leverandør og modell. Endring av en fil i skillen gjør tidligere bevis ugyldige.
 
-Dokumentasjonen tilhører en eksakt **hash for hele pakken**: `SKILL.md`, metadata, skript, referanser og ressurser. Serveren fester også oppgavesamlingen, adapteren, leverandøren og modellen. Å redigere en referanse ugyldiggjør gjeldende dokumentasjon selv om `SKILL.md` er uendret. Et modellalias registrerer hva som ble forespurt, ikke uforanderlige leverandørvekter.
+- **Sammenlignede armer:** sammenligner kandidat *fraværende*, *tilgjengelig*, *tvunget lasting* (bare diagnostisk), *forrige mot nåværende*, eller *komposisjon* mot en identisk baseline med ny kontekst, hjem og fixture per forsøk.
+- **Ni medfølgende korpus:** lokale pilotoppgaver som dekker nytte, ruting, sikkerhet, overføring og komposisjon (ikke et offentlig referansemål).
+- **Fremdrift og gjenoppretting:** overlever gjentilkoblinger; avbrytelse beholder delresultater; serveromstarter markerer uferdig arbeid som *avbrutt* i stedet for stille å bruke opp kreditter på nytt.
 
-Hvert forsøk får fersk kontekst, fersk hjemmekatalog og fersk fixture-tilstand. Parede armer bruker samme regelverk og oppgavevilkår, bortsett fra skill-inngrepet som er erklært. Målfravær betyr at kandidatens metadata og filer er utilgjengelige, ikke at alle bakgrunnsinstrukser eller skills er fjernet.
+## Lese bevis med forsiktighet
 
-Fremdrift overlever gjenoppkoblinger; avbrytelse beholder delvise resultater, og en omstart markerer uferdig arbeid som avbrutt i stedet for stille å gjenta betalte kall.
+- **Resultater slår påstander:** uavhengige verifiserere sjekker resulterende artefakter og atferd, ikke agentens egenrapportering.
+- **Lasting ≠ nytte:** å lese en skillfil beviser ikke at modellen fulgte den.
+- **Gjentakelser ≠ nye oppgaver:** små utvalg, delvise kjøringer eller ukjent forbruk gir *Ingen beslutning (ikke nok bevis)* — behandle aldri ukonklusive resultater som bevis på sikkerhet eller forbedring.
+- **Undersøk enkeltregresjoner:** samlede gevinster kan skjule ødelagte oppgaver eller bivirkninger. Sikkerhetsskanninger, kjøretidssikkerhet og nytte er tre separate kontroller.
+- **Slå aldri sammen inkompatible konfigurasjoner:** resultater gjelder bare for nøyaktig modell, harness, policy, fixture og skillsett som ble testet.
 
-## Les dokumentasjonen med forsiktighet
+## Innesperring og begrensninger
 
-- **Resultatene avgjør korrektheten.** Uavhengige verifiserere kontrollerer artefakter og atferden de fører til, ikke agentens påstand om at den lyktes.
-- **Innlasting og nytte er forskjellige ting.** At en fil leses, beviser ikke at modellen fulgte instruksjonene; utilgjengelig tilgang forblir ukjent.
-- **Behold den tilsvarende referansen.** En enkelt vellykket kandidatkjøring alene etablerer ikke nytte. Tell med ignorerte skills, mislykkede forsøk og kostnadene deres; ikke behold bare det beste nye forsøket.
-- **Gjentakelser er ikke nye oppgaver.** Små utvalg, manglende dekning, identitetsdrift og ukjent forbruk kan ikke rettferdiggjøre å ta i bruk en revisjon. En fullført kampanje kan fortsatt være ikke entydig; å ikke vise forbedring er ikke bevis for likeverdighet eller tilbakegang.
-- **Undersøk enkelttilbakeganger.** Samlet gevinst må ikke skjule en skadet oppgave eller en uautorisert bivirkning. Sikkerhetsskanning, kjøretidssikkerhet og nytte er atskilt dokumentasjon.
-- **Ikke slå sammen uforenlige resultater.** En annen modell, et annet harness, regelverk, fixture eller skillkombinasjon er en annen konfigurasjon.
+- Støttes på **innebygde harnesset** og **Claude CLI** (ikke flåtearbeidere eller Windows).
+- Hvert forsøk kjører i en innesperret gjest uten nettverk og uten tilgang utenfor fixturen; manglende innesperring gjør at kjøringen nekter å starte (macOS har ingen hard minnekvote; Linux krever bubblewrap).
+- Beviseksporter er redigerte og begrenset (`256 KiB` per forsøk, `16 MiB` per eksport). Syntetiske sikkerhetssjekker overstyrer ikke karantene og sertifiserer ikke en skill som trygg.
 
-De leverte oppgavekorpusene er ni lokalt skrevne pilotoppgaver som dekker nytte, ruting og sikkerhet for noen få skillfamilier, samt tilbakeholdt overføring og sammensetning. Velg en som passer til skillets formål. De er ikke en offentlig benchmark, og de er heller ikke bevis for at en installert skill er nyttig.
+## Relaterte veiledninger
 
-## Grenser for kjøring og dokumentasjon
-
-- Adapterne for **innebygde harnesset** og **Claude CLI** støttes. Fleet-arbeidere og Windows støttes ikke.
-- Hvert forsøk kjører i en innesperret gjest uten nettverk og uten tilgang utenfor fixturen; leverandørens legitimasjon forblir på serveren. En vert uten innesperring nekter å kjøre i stedet for å falle tilbake til et vertsskall. macOS **håndhever ingen hard minnekvote**; Linux krever bubblewrap.
-- Claude CLI kjører med egne verktøy og omgivende skills deaktivert, og når gjesten bare via Control Centers bro. En endret CLI-versjon eller verktøyflate ugyldiggjør forsøket.
-- Forsøksdokumentasjon er redigert og begrenset til 256 KiB; en eksport er begrenset til 16 MiB og er ikke en fullstendig gjenavspilling av private kilder.
-- Syntetiske sikkerhetskontroller beviser ikke motstand mot reell eksfiltrering, overstyrer ikke en karantene og sertifiserer heller ikke en skill som trygg.
+- [Ferdigheter og minne for arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-skills/)
+- [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
 
 ## Relaterte konsepter
 
-- [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/): konfigurasjonen en
-  suite låser
-- [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/):
-  isolasjon og myndighetsgrenser
-- [Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/): autonomiinnstillingen
-- [Administrer kostnader og budsjetter](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/): forbruk som
-  registreres sammen med en kjøring
-- [Les om observerbarhet](/nb-NO/handbok/slik-gjor-du/observability/): hvor **Kvalitet**-fanen ligger
+- [Slik fungerer agenter](/nb-NO/handbok/konsepter/agentmodell/)
+- [Sandkasser og tillatelsesregler](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)

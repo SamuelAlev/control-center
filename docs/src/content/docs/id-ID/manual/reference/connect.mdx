@@ -1,324 +1,46 @@
 ---
 title: Referensi Control Center Connect
-description: Apa yang dilihat dan tidak pernah dilihat Connect, tiga mode, pilihan milik ruang kerja, identitas instalasi, segel kredensial, kepercayaan konfigurasi, dan setiap pengaturan, operasi, serta kode status.
+description: Apa yang dilihat dan tidak pernah dilihat Connect, mode, penggantian per ruang kerja, kredensial tersegel, operasi, kode status, variabel lingkungan, dan event keamanan.
 slug: id-ID/panduan-pengguna/referensi/connect
-sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
+sourceHash: 0c526a958f56aa7389f20650f35a5f3e8f830c6f
 ---
 
-Control Center Connect menjalankan proses masuk penyedia untuk server yang belum mendaftarkan app
-mereka sendiri. Sebuah server memakai Connect yang dihosting Control Center, atau Connect yang dijalankan
-sebuah organisasi ([Jalankan server Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/)),
-atau tidak keduanya. Pilihannya ada di **Pengaturan → Server → Single sign-on → Control Center Connect**,
-perintah `cc_server connect`, atau `CC_CONNECT_URL`. Ruang kerja mengikutinya kecuali admin memilih hal lain
-untuk ruang kerja itu di **Pengaturan → Ruang kerja → Integrasi** ([Pilihan per ruang kerja](#pilihan-per-ruang-kerja)).
+Connect menangani login OAuth (`github`, `google`, `linear`, `linear_app`, `slack`) dan pencarian GIF Klipy (`klipy`) untuk server yang tidak memiliki aplikasi provider sendiri. Atur di **Pengaturan → Server → Single sign-on**, `cc_server connect`, atau `CC_CONNECT_URL` (`hosted` \| `off` \| URL).
 
-## Jalur
+## Mode dan penggantian per ruang kerja
 
-Setiap penyedia adalah satu jalur. Di bawah **Gunakan aplikasi saya sendiri** (atau sebelum ada yang memilih), jalur
-berjalan di app server sendiri ketika app itu sudah dikonfigurasi lengkap, jika tidak jalur itu tidak tersedia.
-Dengan Connect milik Control Center atau Connect kustom, Connect menjalankan setiap jalur yang dilayaninya: app
-server tetap tersimpan tetapi tidak dipakai untuk login, otomatisasi server, atau status yang dilaporkan server.
-Ruang kerja yang memilih pilihannya sendiri menjalankan setiap jalur sesuai pilihan itu sebagai gantinya.
+- **Mode server:** `unset`, `hosted` (`https://connect.usectrl.dev`, konfigurasi ditandatangani Ed25519), `custom` (HTTPS atau `http` loopback, mem-pin ID aplikasi/klien saat pertama kali digunakan), `off` (hanya aplikasi sendiri).
+- **Penggantian per ruang kerja:** di **Pengaturan → Ruang kerja → Integrasi**: `inherit` (*Sama dengan server ini*), `hosted`, `own` (tidak pernah kembali ke server atau Connect), `custom` (hanya HTTPS publik; diblokir jika `CC_CONNECT_URL` mengunci server).
 
-| Jalur       | App milik sendiri memerlukan                    | Melalui Connect                                           |
-| ------------ | ------------------------------------------------ | --------------------------------------------------------- |
-| `github`    | Id app, kunci privat, id klien, dan rahasia klien | Orang masuk ke GitHub App bersama                       |
-| `google`    | Id klien dan rahasia klien                      | Orang menghubungkan Google Calendar                       |
-| `linear`    | Id klien                                        | Orang masuk ke Linear                                     |
-| `linear_app`| Id klien                                        | Admin ruang kerja menghubungkan aktor app Linear          |
-| `slack`     | Koneksi app Slack milik ruang kerja             | Admin ruang kerja menghubungkan Slack ke app Slack bersama |
-| `klipy`     | `KLIPY_APP_KEY`                                 | Pencarian GIF, diproksikan oleh Connect                   |
+## Apa yang dilihat dan apa yang tidak pernah dilihat
 
-App milik sendiri yang hanya dikonfigurasi sebagian menjadikan jalurnya galat, tidak pernah diam-diam
-jatuh kembali ke Connect. Ruang kerja yang memakai **Gunakan aplikasi saya sendiri** tidak pernah melalui app
-server maupun Connect mana pun, untuk penyedia mana pun. Mengubah pilihan Connect server tidak mengeluarkan siapa
-pun dari ruang kerja yang membuat pilihannya sendiri.
+| Dilihat | Tidak pernah dilihat |
+| --- | --- |
+| ID pemasangan, tanda tangan permintaan, ID ruang kerja buram di dalam segel | Kode sumber, isi repo, diff, teks PR yang tidak sedang diposting |
+| Teks tinjauan atau komentar yang diposting sebagai bot (hanya di memori, tidak pernah disimpan atau dicatat) | Tiket, transkrip, isi basis data ruang kerja |
+| Akun saat login, repo target untuk token GitHub 1-repo | Rahasia aplikasi server, refresh token saat disimpan, rahasia Linear |
+| Pengikatan tim Slack, referensi event, teks perintah slash, kueri Klipy | Teks pesan Slack (dibuang saat diterima), kata sandi, kunci pairing atau LLM |
 
-## Apa yang dilihat Connect dan apa yang tidak pernah dilihatnya
+Login dan nonce yang di-stage kedaluwarsa dalam **10 menit** (5 kode salah mengakhiri login); token GitHub 1-repo berlaku ≤8 jam; token bot ≤1 jam.
 
-| Connect melihat                                                                               | Connect tidak pernah melihat                                          |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Id instalasi server dan tanda tangan permintaan                                               | Kode sumber, isi repositori, atau diff                                |
-| Teks dan path berkas dari tinjauan, komentar tinjauan, dan balasan yang diposting sebagai bot, hanya di memori: tidak pernah disimpan atau dicatat | Teks pull request yang tidak diminta untuk diposting                              |
-| Akun penyedia yang masuk, selama proses masuk                                                 | Tiket, transkrip, atau apa pun di basis data ruang kerja              |
-| Ruang kerja mana yang dimiliki sebuah kredensial, sebagai id buram di dalam segel             | Rahasia app server sendiri: rahasia itu tidak pernah meninggalkan server |
-| Repositori yang diberi token GitHub satu-repositori                                           | Refresh token dalam keadaan tersimpan: hanya ada di dalam segel yang disimpan server |
-| Tim Slack yang terikat ke server                                                              | Rahasia Linear: server menukar kode Linear sendiri                    |
-| Istilah pencarian GIF, saat Connect memproksikan Klipy                                        | Kata sandi, kunci pairing, atau kunci penyedia model                  |
-| Referensi peristiwa Slack (team, kanal, id pesan) dan teks perintah slash                     | Teks pesan Slack: Connect membuangnya saat diterima, dan server membaca pesan dari Slack sendiri |
+- **Identitas pemasangan:** `connect_install_key` 32-byte menurunkan kunci Ed25519 per-Connect (penandatanganan RFC 9421) dan **ID pemasangan** 26 karakter.
+- **Bot bersama:** setiap server dapat membaca dan berkomentar serta memposting tinjauan AI yang dipublikasikan (menyetujui **Ship**, meminta perubahan pada **Block** kritis; tidak pernah push, membuka PR, atau menyetujui PR yang dibuka agen). Penulisan tinjauan bot lain memerlukan `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
+- **Operasi:** pemilik server (`connect.{status, configure, test, confirmPins, rotateKey}`), ruang kerja (`workspaceConnect.{status, set, test, confirmPins}`), pengguna (`oauth.{lanes, begin, status, complete, connections, disconnect}`).
+- **Kode status:** `hosted_unprovisioned`, `signature`, `rollback`, `unreachable`, `install_blocked`, `pins_changed`, `protocol`.
 
-Connect menyimpan proses masuk yang tertunda, nonce, dan cache paling lama 10 menit, dan penghitung pemakaian per jam paling lama dua jam. Token GitHub satu-repositori yang dicetak sebagai seseorang tetap tercatat, tersegel untuk proses masuk yang memintanya, sampai kedaluwarsa (paling lama 8 jam), sehingga Connect dapat mengeluarkannya lagi dan mencabutnya saat diputuskan. Satu-satunya catatan jangka panjangnya adalah pengikatan Slack (server mana yang terikat ke setiap tim Slack) dan id instalasi yang sudah dipensiunkan, serta, dalam bentuk hash alih-alih id, server dan akun mana yang sudah masuk. Galat membawa kode, tidak pernah respons penyedia. Log hanya mencatat id instalasi sebagai hash berkunci, dan token GitHub hanya sebagai `hashed_token` yang ditampilkan log audit organisasi GitHub untuknya, sehingga pemilik organisasi dapat mencocokkan keduanya.
+## Variabel lingkungan server Connect
 
-## Mode
+Setiap rahasia menerima `NAME_FILE` (dimuat ulang ≤30 detik); rahasia **dual** juga menerima `NAME_PREVIOUS` / `NAME_PREVIOUS_FILE`. Konfigurasi tidak valid keluar dengan kode `78`.
 
-| Mode     | Pengaturan                    | Perilaku                                                                                                 |
-| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Tidak diatur | Server baru               | Tidak ada jalur yang memakai Connect. Onboarding meminta pemilik server untuk memilih                    |
-| `hosted` | **Gunakan aplikasi Control Center** | `https://connect.usectrl.dev`, dengan konfigurasi yang ditandatangani secara offline. App server tidak dipakai                |
-| `custom` | **Gunakan server Connect kustom** | Connect di URL HTTPS (`http` hanya di loopback), dipercaya saat pertama kali digunakan. App server tidak dipakai             |
-| `off`    | **Gunakan aplikasi saya sendiri** | Tidak ada jalur yang memakai Connect. Hanya app milik sendiri yang dapat memasukkan orang           |
-
-`CC_CONNECT_URL` di lingkungan atau `.env` server mengunci pilihan: `hosted`, `off`, atau URL Connect.
-Pengaturan kemudian menampilkan kuncinya dan tidak dapat mengubahnya.
-
-Sebuah server membaca konfigurasi Connect paling sering setiap 10 menit dan menunggu paling lama 5 detik
-untuk setiap panggilan. Saat Connect tidak terjangkau, konfigurasi baik terakhir tetap dipakai dan Pengaturan
-menandainya sebagai usang.
-
-## Pilihan per ruang kerja
-
-**Pengaturan → Ruang kerja → Integrasi → Control Center Connect** menggantikan pilihan server untuk satu ruang
-kerja. Setiap anggota melihatnya dan melihat tempat setiap proses masuk berjalan; hanya admin ruang kerja yang
-dapat mengubahnya.
-
-| Pilihan                             | Perilaku                                                                                                                                                                                                    |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Sama seperti server ini**         | Bawaan. Ruang kerja berjalan di apa pun yang dipilih pemilik server; opsi itu menyebutkannya                                                                                                                 |
-| **Gunakan aplikasi Control Center** | Connect hosted milik Control Center, apa pun yang digunakan server                                                                                                                                           |
-| **Gunakan aplikasi saya sendiri**   | Hanya app milik ruang kerja: GitHub App-nya, klien Google, aplikasi Linear, kunci Klipy, dan app Slack. Penyedia tanpa app di sini nonaktif; app yang hanya sebagian dikonfigurasi adalah galat penyiapan |
-| **Gunakan server Connect kustom**   | Connect di alamat HTTPS yang diberikan ruang kerja. Alamat di jaringan privat atau lokal ditolak                                                                                                            |
-
-- Pilihan apa pun selain **Sama seperti server ini** menyimpan proses masuk GitHub dan Linear setiap anggota di
-  slot milik ruang kerja, sehingga tidak pernah bercampur dengan slot milik server
-- Beralih meminta konfirmasi dulu: setiap orang di ruang kerja harus masuk lagi ke GitHub, Linear, dan Google
-  Calendar lewat aplikasi baru
-- Koneksi app Slack milik ruang kerja berfungsi di setiap pilihan; **Tambahkan Control Center ke Slack** mengikuti
-  pilihan
-- `CC_CONNECT_URL` juga mengunci ruang kerja agar tidak memiliki Connect sendiri: mereka hanya bisa mengikuti server
-  atau memakai app mereka sendiri
-- Connect kustom sebuah ruang kerja dipercaya saat pertama kali digunakan untuk ruang kerja itu saja: **Percayai
-  aplikasi baru** di sana tidak pernah mengubah apa yang dipercaya server atau ruang kerja lain
-
-## Identitas instalasi
-
-| Item            | Apa itu                                                                                                            |
-| -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Kunci instalasi | Seed 32 byte di berkas secret server (`connect_install_key`), terpisah dari kunci pairing perangkat                |
-| Kunci per-Connect | Kunci Ed25519 yang diturunkan dari seed dan alamat Connect. Setiap permintaan ke Connect ditandatangani dengannya (RFC 9421) |
-| Id instalasi    | 26 karakter yang diturunkan dari kunci publik itu. Ditampilkan di Pengaturan dan oleh `cc_server connect status` |
-
-Server yang sama memiliki id instalasi yang berbeda untuk setiap alamat Connect. Id itu hanya berubah ketika
-kuncinya dirotasi.
-
-## Segel kredensial
-
-Proses masuk melalui Connect mengembalikan **segel kredensial**: sebuah blob terenkripsi yang hanya dapat
-dibuka oleh Connect yang membuatnya. Segel itu terikat pada penyedia, alamat Connect, id instalasi, ruang kerja,
-akun penyedia, app, dan generasi secret.
-
-- Server menyimpan segel dan id instalasi tempat segel itu dibuat. Access token tetap di memori
-- Untuk menyegarkan, server mengirim segel kembali dan menerima access token baru serta segel baru
-- Segel yang id instalasi atau alamat Connect-nya tidak lagi cocok akan dihapus saat berikutnya dibaca, dan
-  pemiliknya masuk ulang. Ini terjadi setelah rotasi kunci, saat pindah ke Connect lain, atau ketika direktori
-  data dipulihkan ke server yang berbeda
-- Segel yang tidak dapat dibuka Connect ditolak dengan `access_denied`
-
-## Instalasi GitHub
-
-Instalasi GitHub App bersama dapat digunakan dari setiap server. Connect tidak menyimpan catatan tentang server mana yang boleh menggunakannya.
-
-- **Pasang aplikasi GitHub** di **Pengaturan → Ruang kerja → Integrasi** membuka
-  halaman pemasangan app di GitHub
-- Token satu-repositori memerlukan app terpasang pada pemilik repositori dan akses orang yang masuk ke repositori tersebut. Itu adalah token pribadi orang tersebut, dibatasi sesuai perannya, tidak pernah lebih
-- Sebuah organisasi membatasi Control Center di GitHub: dengan menghapus instalasi, mempersempit repositorinya, atau mengeluarkan orangnya
-- Organisasi yang menerapkan daftar izin IP GitHub tidak dapat memakai Connect yang dihosting, yang alamatnya tidak tetap. Organisasi itu mendaftarkan GitHub App sendiri, di servernya sendiri atau di Connect yang dijalankannya
-- **Putuskan** hanya mencabut proses masuk itu: Connect menggunakan refresh token-nya sekali dan menghapus apa yang dikembalikannya, menghapus token pengguna serta token satu-repositori yang dicetak Connect untuknya. Salinan segelnya yang disimpan di mana pun berhenti berfungsi. Proses masuk orang tersebut di server dan ruang kerja lain tetap berfungsi. Untuk menghapus Control Center dari akun GitHub sepenuhnya, cabut di GitHub pada **Pengaturan → Aplikasi → Aplikasi GitHub yang diotorisasi → Cabut**
-
-### Bot bersama
-
-Token yang dicetak sebagai bot App (`as: app`) menampilkan bot yang sama di GitHub untuk setiap server yang memakai Connect yang sama: GitHub tidak dapat membedakan server-server itu.
-
-- Setiap server boleh membuat bot membaca dan berkomentar: `read`, `review`, dan `comment` (komentar, label, penerima tugas, dan reaksi pada issue dan pull request)
-- Untuk setiap server, Connect sendiri memposting sebagai bot: tinjauan AI yang dipublikasikan beserta vonisnya, komentar tinjauan inline, balasan dalam thread tinjauan, dan klaim 👀 pada komentar tinjauan. Pertama-tama ia memeriksa bahwa orang yang meminta dapat mendorong perubahan ke repositori itu
-- Tinjauan AI yang dipublikasikan menyetujui pada **Ship** dan meminta perubahan pada **Block** dengan temuan kritis; hal lain adalah komentar, yang juga menarik vonis bot sebelumnya. Bot tidak pernah menyetujui pull request yang dibuka agen. Pada Connect bersama, persetujuan dapat berasal dari server mana pun tempat seseorang yang dapat mendorong sudah masuk, jadi jangan masukkan bot ke dalam peninjau wajib sebuah cabang, atau gunakan app GitHub Anda sendiri. Setiap persetujuan otomatis lain ditolak
-- Setiap penulisan tinjauan lain sebagai bot (`bot`, yang menulis pull request), seperti permintaan peninjau, hanya diizinkan untuk server yang dicantumkan operator Connect dalam `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`. Setiap server lain dijawab `needs_requester` dan membuat perubahan itu dengan token pribadi orang yang bertanggung jawab, atas nama mereka
-- Push, membuat cabang, dan membuka pull request (`write`) tidak pernah dicetak sebagai bot bersama. Selalu memakai proses masuk pemintanya sendiri
-- Server atau ruang kerja dengan GitHub App sendiri tetap memakai bot untuk semua ini, termasuk tinjauan
-
-### Yang perlu diketahui pemilik dan anggota organisasi
-
-- Server tempat seseorang masuk menyimpan token pengguna App mereka, untuk panggilan yang hanya dapat dilakukan orang itu: hingga 8 jam per token, diperpanjang sampai mereka memutuskan sambungan. Token itu dapat bertindak atas nama mereka di setiap repositori tempat App bersama terpasang yang dapat mereka jangkau. Connect dapat memutus server dari akses untuk selamanya (instalasi yang dipensiunkan atau ditolak), tetapi token yang sudah diberikan tetap berlaku sampai kedaluwarsa
-- Memasang GitHub App bersama di sebuah organisasi memberi persetujuan untuk setiap server Control Center tempat anggota mana pun masuk, bukan untuk satu server
-- Connect yang dihosting menyimpan kunci segel dan kunci privat App GitHub bersama dalam variabel lingkungan, bukan dalam key vault yang hanya dapat menandatangani atau mendekripsi
-- Organisasi yang ingin memiliki batasnya sendiri mendaftarkan GitHub App sendiri dan menjalankan Connect sendiri ([Jalankan server Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/)), atau mengonfigurasi App di servernya sendiri
-
-## Kepercayaan konfigurasi
-
-| Connect | Cara server mempercayai konfigurasinya                                                                                                                                                                                  |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Hosted  | Memverifikasi tanda tangan Ed25519 terhadap kunci yang dikompilasi ke dalam build. Menolak epoch yang lebih rendah dari epoch tertinggi yang pernah dilihatnya (`rollback`)                                              |
-| Custom  | Mengunci id GitHub app dan id klien, id klien Google dan Linear, serta id app dan klien Slack saat pertama kali digunakan. Perubahan menjeda proses masuk Connect (`pins_changed`) sampai pemilik server menekan **Percayai aplikasi baru** |
-
-## Operasi
-
-Pengaturan Connect milik server hanya untuk pemilik server.
-
-| Operasi               | Fungsi                                                                                        |
-| --------------------- | -------------------------------------------------------------------------------------- |
-| `connect.status`      | Mode, URL, kunci, id instalasi, kesehatan, epoch konfigurasi, dan sumber setiap jalur           |
-| `connect.configure`   | Menetapkan `hosted`, `custom` (dengan `url`), atau `off`                                      |
-| `connect.test`        | Mengambil ulang konfigurasi dan melaporkan kesehatan                                          |
-| `connect.confirmPins` | Menerima id yang berubah dari Connect kustom                                                  |
-| `connect.rotateKey`   | Membuat kunci instalasi dan id instalasi baru (`force` menggantinya meskipun Connect tidak dapat mempensiunkan yang lama); lihat [Rotasi kunci instalasi](#rotasi-kunci-instalasi) |
-
-Pilihan milik ruang kerja memiliki operasinya sendiri, masing-masing menyebut ruang kerjanya:
-
-| Operasi                        | Siapa              | Fungsi                                                                              |
-| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
-| `workspaceConnect.status`      | Anggota mana pun   | Pilihan, hasilnya, kesehatan, dan sumber setiap penyedia. Id instalasi dan pin tertunda hanya untuk admin |
-| `workspaceConnect.set`         | Admin ruang kerja  | Menetapkan `inherit`, `hosted`, `custom` (dengan `url`), atau `own`                 |
-| `workspaceConnect.test`        | Admin ruang kerja  | Mengambil ulang konfigurasi Connect ruang kerja dan melaporkan kesehatan             |
-| `workspaceConnect.confirmPins` | Admin ruang kerja  | Menerima id yang berubah dari Connect kustom ruang kerja                             |
-
-Proses masuk sendiri memakai `oauth.lanes`, `oauth.begin`, `oauth.status`, `oauth.complete`,
-`oauth.connections`, dan `oauth.disconnect`. Orang tersebut selalu adalah pemanggil yang sudah masuk.
-
-## Proses masuk melalui Connect
-
-1. Server meminta Connect memulai jalur dan menerima URL otorisasi penyedia, yang diperiksanya sebelum ditampilkan. GitHub selalu menampilkan pemilih akunnya
-2. Orang tersebut menyetujui di peramban. Penyedia mengembalikan peramban ke Connect
-3. Connect menampilkan apa yang dapat dilakukan server yang memulai proses masuk sebagai orang tersebut, dan untuk berapa lama, lalu meminta mereka melanjutkan hanya jika mereka sendiri yang memulai proses masuk. Halaman itu juga mengatakan kapan peramban berada di jaringan lain dibandingkan jaringan tempat proses masuk dimulai. **Batal** mengakhiri proses masuk: kode penyedia tidak pernah dipakai
-4. Setelah **Lanjutkan**, Connect menampilkan kode 8 karakter dan tautan `control-center://oauth-done`. Siapa pun yang mendapatkan kode itu mendapatkan akses yang baru disetujui, sehingga kode hanya boleh dikirim ke tempat proses masuk dimulai
-5. Orang tersebut mengetik kode ke aplikasi, atau mengikuti tautan. Server mengklaim proses masuk dengan kode itu beserta bukti miliknya sendiri atas permintaan tersebut
-
-Proses masuk kedaluwarsa setelah 10 menit. Lima kode salah akan mengakhirinya. Tautan yang tidak dimulai oleh app ini ditolak dengan **Proses masuk tidak dimulai di sini**. Panggilan yang melewati salah satu [batas](#konfigurasi-log-dan-batas) Connect ditolak dengan `rate_limited`, dan server mencoba lagi nanti tanpa mengeluarkan siapa pun. Proses masuk yang melewati batas seseorang dibatalkan di GitHub dan ditolak.
-
-## Rotasi kunci instalasi
-
-Rotasi kunci saat berkas rahasia server mungkin bocor. Hanya pemilik server yang dapat melakukannya, dan hanya di dalam app:
-
-1. Buka **Pengaturan → Server → Single sign-on** dan, pada kartu **Control Center Connect**, tekan **Rotasi kunci**, lalu konfirmasi
-2. Jika **Connect tidak dapat menonaktifkan kunci lama** muncul, coba lagi setelah memastikan Connect dapat dijangkau, atau tekan **Tetap ganti**
-3. Dengan Connect kustom, kirim operatornya **ID pemasangan** baru untuk daftar izin
-
-Saat merotasi:
-
-- Mengeluarkan semua orang dari setiap jalur yang berjalan melalui Connect. Untuk setiap server Connect tempat kunci lama dipakai, server mencabut proses masuk GitHub dan Slack yang dipegangnya dari sana (proses masuk Google tidak memiliki apa pun untuk dicabut dan berakhir sendiri)
-- Mempensiunkan id instalasi lama di setiap server Connect tersebut, ditandatangani dengan kunci lama dan dibuktikan dengan satu segel kredensial yang dipegang server dari Connect itu. Sejak saat itu Connect menolak setiap permintaan yang dibuat dengan kunci lama, sehingga segel atau salinan kunci lama yang diambil dari server ini tidak berguna, dan tim Slack yang terikat ke id lama dilepaskan agar dapat terhubung lagi. Token yang sudah diberikan tetap berlaku sampai kedaluwarsa (satu jam untuk token bot, delapan jam untuk token seseorang). Server Connect yang tidak memiliki segel dari server ini tidak memiliki apa pun untuk dipensiunkan dan dilewati
-- Kemudian memberi server kunci instalasi baru dan id instalasi baru
-- Berhenti sebelum mengganti kunci jika server Connect tidak dapat dijangkau atau menolak mempensiunkan id lama. **Tetap ganti** mengganti kunci apa pun yang terjadi; id instalasi lama kemudian tetap dapat dipakai di Connect itu sampai tokennya kedaluwarsa, paling lama 8 jam untuk GitHub
-- Membiarkan proses masuk melalui app milik server sendiri tidak berubah
-
-## Kode status
-
-| Kode                   | Arti                                                                 |
-| ---------------------- | -------------------------------------------------------------------- |
-| `hosted_unprovisioned` | Build ini tidak memiliki kunci konfigurasi hosted                    |
-| `signature`            | Konfigurasi hosted gagal dalam pemeriksaan tanda tangannya           |
-| `rollback`             | Connect menyajikan konfigurasi yang lebih lama daripada yang sudah dilihat server |
-| `unreachable`          | Server tidak dapat menjangkau Connect                                |
-| `install_blocked`      | Connect tidak mengizinkan id instalasi ini, atau id tersebut sudah dipensiunkan |
-| `pins_changed`         | Connect kustom mengumumkan id app yang berbeda                       |
-| `protocol`             | Connect menjawab dalam bentuk yang tidak dipahami server ini         |
-
-## Konfigurasi server Connect
-
-Connect yang Anda jalankan ([Jalankan server Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/)) mengambil setiap pengaturan dari variabel lingkungan. Rahasia apa pun dapat berasal dari berkas yang di-mount sebagai gantinya: setel `NAME_FILE` menggantikan `NAME` (menyetel keduanya ditolak). Connect membaca ulang berkas itu paling sering setiap 30 detik dan menyimpan nilai baik terakhir. Rahasia yang ditandai **dual** juga menerima `NAME_PREVIOUS` (atau `NAME_PREVIOUS_FILE`) selama rotasi.
-
-Connect menolak untuk mulai (kode keluar `78`) saat konfigurasinya terbuka, tidak aman, atau belum selesai, dan mencetak variabel mana yang salah. Penyedia yang variabelnya belum lengkap dikeluarkan dari konfigurasinya dan menjawab `provider_unavailable`.
-
-### Alamat dan akses
-
-| Variabel                        | Bawaan    | Arti                                                                                                                             |
-| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECT_PUBLIC_URL`            | wajib     | URL publik kanonis. HTTPS, atau `http` hanya di loopback. Path berarti dipasang. Tanpa query atau fragment                        |
-| `CONNECT_ALLOWED_INSTALLS`      | wajib     | Id instalasi dipisah koma. `*` hanya diterima bersama konfigurasi yang ditandatangani                                           |
-| `CONNECT_DENY_INSTALLS`         |           | Id instalasi yang ditolak meski diizinkan                                                                                         |
-| `CONNECT_GITHUB_ALLOWED_OWNERS` |           | Id pemilik GitHub numerik. Jika diatur, token repositori hanya dicetak untuk repositori yang mereka miliki. Ini tidak membatasi siapa yang dapat masuk: orang yang diizinkan memakai Connect ini tetap menerima token pengguna App miliknya sendiri. Untuk melayani satu organisasi saja, jadikan App privat bagi organisasi itu                        |
-| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |      | Id instalasi yang boleh membuat bot App melakukan penulisan tinjauan selain tinjauan AI yang dipublikasikan, komentar tinjauan, dan balasan. Kosong secara default; `*` ditolak, dan setiap id juga harus diizinkan |
-| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | Alamat bind dan port                                                                                                     |
-| `CONNECT_TRUST_PROXY`           | `0`       | Lompatan proxy tepercaya dalam `X-Forwarded-For` (0 sampai 8). Hanya dipakai untuk batas per alamat, petunjuk jaringan pada halaman masuk, dan alamat yang dicatat. Di belakang proxy, `0` menghitung setiap klien sebagai proxy, dan log menyatakannya sekali                          |
-
-### Jalur penyedia
-
-| Variabel                        | Bawaan    | Arti                                                                                                                             |
-| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |        | GitHub App                                                                  |
-| `CONNECT_GITHUB_CLIENT_SECRET`                                              |        | Rahasia, dual                                                               |
-| `CONNECT_GITHUB_APP_PRIVATE_KEY` |        | Rahasia. Kunci privat App (PEM)                                             |
-| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |        | Klien Google. Rahasianya dual                                               |
-| `CONNECT_LINEAR_CLIENT_ID`                                                  |        | Aplikasi Linear. Tanpa rahasia                                              |
-| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |        | App Slack                                                                   |
-| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |        | Rahasia, dual                                                               |
-| `CONNECT_KLIPY_APP_KEY`                                                     |        | Kunci pencarian GIF Klipy. Rahasia, dual                                    |
-| `CONNECT_KLIPY_MODE`                                                        | `proxy` | `proxy` menyimpan kunci di Connect; `key` menyerahkannya ke server          |
-| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`    | GitHub, Google, dan Slack: generasi yang dicatat dalam segel baru           |
-| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`    | GitHub, Google, dan Slack: segel yang lebih lama harus masuk ulang          |
-| `CONNECT_<LANE>_ACCEPTS_NEW`                                                | `true`  | GitHub, Google, Linear dan Slack: `false` menghentikan proses masuk baru sementara yang sudah ada tetap diperpanjang |
-
-### Segel, state, dan penyimpanan
-
-| Variabel                        | Bawaan    | Arti                                                                                                                             |
-| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` atau `gcp-kms`                                                                                     |
-| `CONNECT_SEAL_KEYS`                                       |                            | Rahasia, wajib untuk `local`. Entri `kid:key` dipisahkan koma, yang terbaru di depan; entri lama tetap dapat mendekripsi |
-| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`, wajib untuk `gcp-kms`                                   |
-| `CONNECT_STATE`                                           | `memory`                   | `memory` untuk satu instance, `redis` untuk beberapa. Penyimpanan memori yang penuh menolak proses masuk dan permintaan baru alih-alih melupakan entri yang masih aktif                                                       |
-| `CONNECT_REDIS_URL`                                       |                            | Rahasia. `redis://` atau `rediss://`. Redis 6.2 atau lebih baru dengan `maxmemory-policy noeviction`, keduanya diperiksa saat mulai                                                                       |
-| `CONNECT_REDIS_CA_FILE`                                   |                            | Bundel CA untuk `rediss://`                                                                                |
-| `CONNECT_BINDINGS`                                        | `file`                     | Tempat pengikatan tim Slack disimpan: `file` atau `firestore`                                              |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` di image)  | Menyimpan `bindings.json` dan `sightings.txt`. Dikunci oleh satu Connect: Connect kedua pada direktori yang sama tidak mau mulai |
-| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | database `(default)`      | Untuk `CONNECT_BINDINGS=firestore`. Connect tidak mau mulai ketika Firestore tidak menjawab                                                                         |
-
-### Konfigurasi, log, dan batas
-
-| Variabel                        | Bawaan    | Arti                                                                                                                             |
-| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| `CONNECT_SIGNED_CONFIG_FILE`            |                    | Konfigurasi yang ditandatangani secara offline, disajikan apa adanya dan dibaca ulang setiap 30 detik. Digunakan oleh Connect yang dihosting Control Center |
-| `CONNECT_SIGNED_CONFIG`                 |                    | Konfigurasi bertanda tangan yang sama secara inline, dibaca sekali saat mulai. Menyetel keduanya ditolak                 |
-| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Kunci yang harus diverifikasi oleh konfigurasi yang ditandatangani                                  |
-| `CONNECT_CONFIG_EPOCH`                  | `1`                | Epoch konfigurasi yang dibuat oleh Connect yang di-self-host                                        |
-| `CONNECT_LOG_HMAC_KEY`                  | acak per proses    | Rahasia. Atur agar tag yang menggantikan id instalasi di log tetap stabil lintas restart dan instance |
-| `CONNECT_SENTRY_DSN`                    |                    | Rahasia. DSN Sentry https tempat baris galat dan sinyal keamanan dilaporkan: jenis galat, bingkai stack, rute, dan id permintaan, tidak pernah pesan, body, atau header |
-| `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Lingkungan Sentry                                                                                   |
-| `CONNECT_LOG_PUSH_URL` | | Alamat `https` tempat setiap baris log juga dikirim, dalam kelompok. `http` biasa hanya pada alamat lokal atau host `.internal` |
-| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Rahasia. Header `Authorization` yang dikirim dengan setiap kelompok, seperti `Basic …` atau `Bearer …` |
-| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` mengirim satu larik per kelompok, `ndjson` satu baris per baris log |
-| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Dilaporkan oleh `/v1/version`                                                                       |
-| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Permintaan per instalasi                                                                            |
-| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Permintaan per alamat (alamat IPv6 dihitung per /64)                                                                               |
-| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | Permintaan untuk seluruh instance                                                                    |
-| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600`          | Pengiriman event dan perintah Slack per alamat, dihitung terpisah dari permintaan lain |
-| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100`      | Pengiriman event dan perintah Slack untuk seluruh instance                          |
-| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | Peristiwa Slack per tim                                                                             |
-| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | Pencarian GIF per instalasi                                                                         |
-| `CONNECT_RATE_KLIPY_IP_PER_MINUTE`      | `240`              | Pencarian GIF per alamat, di seluruh server                                                         |
-| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60`               | Proses masuk yang dimulai per alamat                                                                |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30`         | Token GitHub yang diterbitkan per akun GitHub di satu server (proses masuk, penyegaran, token repositori) |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × di atas (`120`) | Sama, per akun GitHub di seluruh server                                     |
-| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600`             | Token GitHub yang diterbitkan per alamat                                                            |
-| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500`      | Proses masuk GitHub baru untuk seluruh app                                                          |
-| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120`     | Token bot per server                                                                                |
-| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240`     | Token bot per akun GitHub yang meminta, di seluruh server                                           |
-| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000`          | Token bot untuk seluruh app                                                                         |
-| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500`        | Penyegaran dan token repositori untuk seluruh app. Proses masuk baru memiliki batasnya sendiri di atas |
-| `CONNECT_GITHUB_TOKEN_CAP_WARN`         | `10`               | Token repositori aktif yang boleh dimiliki satu akun GitHub sebelum Connect mencatat peringatan     |
-| `CONNECT_RATE_RETIRE_IP_PER_HOUR`       | `10`               | Id instalasi yang dipensiunkan per alamat (per /48 untuk IPv6)                                      |
-
-Batas permintaan per instalasi, per alamat, dan per instance menghitung per instance; yang lain dibagi melalui state store.
-
-### Endpoint kesehatan
-
-| Path          | Menjawab                                                                                          |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `/healthz`    | Proses menjawab. Health check image (`cc-connect --healthcheck`) memeriksanya              |
-| `/readyz`     | Store state dan binding menjawab, dan Redis, bila digunakan, masih menjalankan `maxmemory-policy noeviction` |
-| `/v1/version` | Protokol, versi, dan digest image                                                                |
-
-### Event log keamanan
-
-| Event                          | Level | Artinya                                                                                                    |
-| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
-| `security.refusals`            | error | Satu jenis penolakan yang berulang. Server yang diblokir atau dipensiunkan yang masih memanggil, atau proses masuk yang hangus karena kode konfirmasi salah, dihitung sekaligus; tanda tangan yang tidak valid, replay, dan batas yang habis setelah lonjakan |
-| `security.install_first_seen`  | warn  | Server menandatangani seseorang untuk pertama kalinya                                                             |
-| `security.account_new_install` | error | Akun yang sudah masuk di satu server masuk di server lain: orang yang tertipu menyetujui server orang asing, atau orang yang memiliki dua server |
-| `security.sightings_unrecorded` | warn, error | Proses masuk pertama tidak dapat dicatat (store gagal, atau sudah menyimpan 200.000 digest). Proses masuk itu tetap berhasil |
-| `oauth.done_refused`           | warn  | Jawaban halaman persetujuan ditolak. Alasan `origin` atau `no_origin` berarti proxy menghapus `Origin` atau `Sec-Fetch-Site`, atau `CONNECT_PUBLIC_URL` bukan alamat yang digunakan peramban |
-
-Untuk membedakan yang baru dari yang sudah dikenal, Connect menyimpan hash dari id instalasi dan id akun di `sightings.txt`, tidak pernah id itu sendiri.
+- **Alamat dan akses:** `CONNECT_PUBLIC_URL` *(wajib)*, `CONNECT_ALLOWED_INSTALLS` *(wajib)*, `CONNECT_DENY_INSTALLS`, `CONNECT_GITHUB_ALLOWED_OWNERS`, `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`, `CONNECT_HOST` (`0.0.0.0`), `CONNECT_PORT` (`8790`), `CONNECT_TRUST_PROXY` (`0`–`8`).
+- **Jalur provider:** `CONNECT_GITHUB_{APP_ID, APP_SLUG, CLIENT_ID, CLIENT_SECRET*, APP_PRIVATE_KEY}`, `CONNECT_GOOGLE_{CLIENT_ID, CLIENT_SECRET*}`, `CONNECT_LINEAR_CLIENT_ID`, `CONNECT_SLACK_{APP_ID, CLIENT_ID, CLIENT_SECRET*, SIGNING_SECRET*}`, `CONNECT_KLIPY_{APP_KEY*, MODE=proxy|key}`, `CONNECT_<LANE>_{SECRET_GENERATION, MIN_SEAL_GENERATION, ACCEPTS_NEW}`. *(`*` = rahasia dual.)*
+- **Segel dan status:** `CONNECT_SEAL_BACKEND` (`local`\|`gcp-kms`), `CONNECT_SEAL_KEYS`, `CONNECT_KMS_KEY`, `CONNECT_STATE` (`memory`\|`redis`), `CONNECT_REDIS_URL`, `CONNECT_REDIS_CA_FILE`, `CONNECT_BINDINGS` (`file`\|`firestore`), `CONNECT_DATA_DIR` (`/data`), `CONNECT_FIRESTORE_{PROJECT, DATABASE}`.
+- **Konfigurasi, log & batas:** `CONNECT_SIGNED_CONFIG[_FILE]`, `CONNECT_CONFIG_PUBLIC_KEYS`, `CONNECT_CONFIG_EPOCH` (`1`), `CONNECT_LOG_HMAC_KEY`, `CONNECT_SENTRY_{DSN, ENVIRONMENT}`, `CONNECT_LOG_PUSH_{URL, AUTHORIZATION, FORMAT=json|ndjson}`, `CONNECT_{VERSION, IMAGE_DIGEST}`, dan batas `CONNECT_RATE_*` (bawaan per instalasi `600/m`, per IP `300/m`, global `500/s`, hook Slack `600/m` IP / `100/s` global / `600/m` tim, Klipy `120/m` instalasi / `240/m` IP, login `60/10m` IP, token GitHub `30/h` akun-instalasi / `120/h` akun / `600/h` IP / `500/h` exchange / `1500/h` batas atas, mint bot `120/h` instalasi / `240/h` akun / `3000/h` batas atas, retire `10/h` IP).
+- **Endpoint kesehatan:** `/healthz`, `/readyz`, `/v1/version`.
+- **Event log keamanan:** `security.refusals`, `security.install_first_seen`, `security.account_new_install`, `security.sightings_unrecorded`, `oauth.done_refused`.
 
 ## Lihat juga
 
-- [Jalankan server Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/)
-- [Buat GitHub App](/id-ID/panduan-pengguna/panduan-praktis/github-app/)
-- [Referensi CLI `cc_server`](/id-ID/panduan-pengguna/referensi/cli-cc-server/)
+- [Hosting Control Center Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/)
+- [GitHub, GitLab, dan Bitbucket](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/)
+- [Referensi CLI dan cadangan `cc_server`](/id-ID/panduan-pengguna/referensi/cli-cc-server/)

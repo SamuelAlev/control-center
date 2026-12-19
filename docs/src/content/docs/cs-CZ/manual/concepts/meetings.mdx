@@ -1,80 +1,40 @@
 ---
-title: Schůzky a přepis
-description: Jak Control Center nahrává hovor, přepisuje ho a diarizuje na serveru a kde je ten jediný krok, který hostitele opouští.
+title: Schůzky a kalendář
+description: Jak lokální nahrávání schůzek, přepis a popisky mluvčích fungují, kam data opouštějí počítač a jak zůstává Google Kalendář synchronizovaný.
 slug: cs-CZ/prirucka/koncepty/schuzky
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center umí nahrát hovor a vrátit ti čistý zápis: shrnutí, akční položky a rozhodnutí, s rozpoznáváním řeči a oddělením řečníků, které běží na tvém vlastním hardwaru, ve stejném pracovním prostoru, ve kterém žijí agenti.
+Každá **schůzka** je nahraný a přepsaný hovor s poznámkami, položkami k řešení a rozhodnutími. **Událost v kalendáři** je naplánovaná schůzka synchronizovaná z Google Kalendáře. Můžete je propojit, i když zůstávají oddělenými záznamy uvnitř jednoho pracovního prostoru.
 
-## Co je schůzka
+## Co běží lokálně a co v cloudu
 
-Pojem **schůzka** označuje nahranou a přepsanou relaci. _Není_ totéž co [událost v kalendáři](/cs-CZ/prirucka/koncepty/kalendar/): událost je naplánovaný závazek synchronizovaný z Google, schůzka je to, co se skutečně nahrálo. Obojí lze propojit, protože nahrávání můžeš spustit z události nebo ji k události připojit později, ale zůstávají to samostatné záznamy.
+Zachycení zvuku, potlačení ozvěny (desktop), řeč na text, oddělení mluvčích (**diarizace**) a porovnání hlasových otisků běží **na vašich vlastních počítačích** — nic neopouští hostitele serveru.
 
-Každá schůzka patří jednomu pracovnímu prostoru a nikdy se neobjeví v jiném.
-
-## Kde práce probíhá
-
-Klient zachytí zvuk a streamuje ho na **stroj, kde běží `cc_server`**. Tento hostitel zvuk uloží, přepíše a oddělí řečníky. Na samostatném desktopu je hostitel tentýž stroj. U vzdáleného serveru ne, takže „z notebooku nic neodejde“ platí jen tehdy, když je server tvůj notebook.
-
-:::caution[Shrnutí opouští hostitele]
-Přepis a tvoje poznámky se pošlou poskytovateli modelu, na kterého je
-agent pro shrnutí nastavený. U cloudového poskytovatele to znamená, že
-celý přepis odchází na jeho API. Když přepis nesmí opustit hostitele,
-namiř agenta pro shrnutí na místní endpoint (Ollama, LM Studio nebo
-jiný místní server).
+:::caution[Jediný krok, který opouští hostitele]
+Zápis shrnutí běží jako běžný tah agenta (pipeline `meeting_summary`) a odesílá přepis a vaše hrubé poznámky modelu nakonfigurovaného poskytovatele daného agenta. Pokud musí přepisy zůstat offline, použijte lokálního poskytovatele (Ollama, LM Studio, vLLM).
 :::
 
-Všechno před shrnutím (záznam, přepis, potlačení ozvěny, diarizace a párování hlasových otisků) běží na tvých vlastních strojích: potlačení ozvěny v desktopové aplikaci, zbytek na serverovém hostiteli. Žádná externí služba se nevolá.
+- **Zachycení ze dvou kanálů:** váš mikrofon (`You`) a systémový zvuk (`Others`) se nahrávají odděleně přes systémová API bez ovladačů (Core Audio taps na macOS, WASAPI loopback na Windows, PipeWire/PulseAudio na Linuxu). V prohlížeči sdílejte kartu nebo obrazovku se zapnutým zvukem.
+- **Modely řeči:** stahují se při prvním spuštění a načítají se při startu serveru (po přepnutí v **Nastavení → Server → Hlasové a schůzkové modely** restartujte server): Parakeet TDT 0.6B v3 (výchozí, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB), nebo Whisper base.en (~198 MB).
+- **Hlasové profily:** přejmenování mluvčího může uložit jeho hlasový otisk pro automatické rozpoznávání na budoucích schůzkách pracovního prostoru.
+- **Úložiště:** nezpracovaný zvuk zůstává v `<dataDir>/meetings/<meetingId>/` a nemaže se automaticky. Agenti nemají nástroj, kterým by schůzky četli přímo; rozhodnutí se k nim dostanou, jen pokud je přidáte do paměti.
 
-## Model řeči
+## Jak se synchronizuje Google Calendar
 
-Přepis potřebuje na serverovém hostiteli model řeči. Server stáhne vybraný model při prvním spuštění, výchozí je Parakeet TDT 0.6B v3 (vícejazyčný, asi 600 MB), ale model načítá jen při startu, takže **nahrávání a diktování začnou fungovat po dalším restartu serveru**. Jiný model vyber v **Nastavení → Server → Hlasové a schůzkové modely**; změna také vyžaduje restart.
+Účty kalendáře patří jednomu pracovnímu prostoru a jednomu členovi (více účtů Google se sloučí do stejných zobrazení). Přihlašovací údaje nikdy neopustí server.
 
-| Model | Velikost |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (vícejazyčný) | ~600 MB |
-| Parakeet TDT 0.6B v2 (angličtina) | ~480 MB |
-| Whisper large-v3-turbo (vícejazyčný) | ~626 MB |
-| Whisper base.en | ~198 MB |
+- **Způsob přihlášení:** vlastní klient Google na serveru přesměruje zpět přímo na server; **Control Center Connect** vrací osmiznakový kód, takže servery bez grafického rozhraní za firewallem nepotřebují veřejnou adresu URL.
+- **Rozsahy a zápisy:** požaduje `calendar.events`, `calendar.calendarlist.readonly` a `openid email`. Přesouvat a měnit velikost můžete jen události, jejichž jste vlastníkem nebo organizátorem; Google odesílá standardní e-maily hostů.
+- **Přírůstková synchronizace:** dotazuje se každé **2 minuty** (a také na vyžádání) a udržuje posuvné okno ±90 dní (starší a budoucí měsíce se načítají na vyžádání).
+- **Upozornění a propojení:** upozorní na **Schůzka brzy začíná** jednou u každé události v rámci vašeho předstihu (5–30 min, i když jsou klienti zavření). Spuštění nahrávání z události převezme její název a propojí oba záznamy (jen desktopová aplikace). Agenti nemají nástroje pro kalendář.
 
-## Jak záznam funguje
+## Související návody
 
-Schůzka nahrává **dva zvukové kanály najednou**: tvůj mikrofon a výstup zvuku ze schůzky, zachycený bez ovladače (Core Audio taps na macOS, WASAPI loopback na Windows, monitor PipeWire nebo PulseAudio na Linuxu). Protože jsou kanály oddělené, přepis od začátku ví, která slova jsou tvoje (**Vy**) a která patří všem ostatním (**Ostatní**).
+- [Schůzky a kalendář](/cs-CZ/prirucka/navody/nahravani-schuzky/)
+- [Doručená pošta, oznámení a zpravodajský kanál](/cs-CZ/prirucka/navody/trideni-dorucene-posty/)
 
-Tvůj vlastní hlas také z reproduktorů uniká zpět do mikrofonu. Desktopová aplikace tu ozvěnu zruší dřív, než zvuk odešle, a odmítne spustit nahrávání, pokud se její potlačovač ozvěny nenačte; server pak zahodí řádky přepisu, které opakují druhý kanál.
+## Související koncepty
 
-Webová aplikace nahrává také: bere tvůj mikrofon a zvuk sdílené karty nebo obrazovky. Sdílení **musí** obsahovat zvuk, což Safari, Firefox ani sdílení na celou obrazovku v macOS nedokážou.
-
-## Přepis a diarizace
-
-Během nahrávání se zvuk přepisuje v krátkých oknech, takže živý přepis zaostává za řečí o sekundu či dvě. Okno, které nikdy nepřekročí práh ticha, se přeskočí, takže velmi tichý řečník nedá žádný přepis.
-
-Po zastavení **diarizace** rozdělí vzdálený kanál na jednotlivé řečníky (`Person 1`, `Person 2`, …), které můžeš přejmenovat. Počet řečníků se odvozuje, nenastavuje se, takže tichý nebo překrývající se řečník se může sloučit se sousedem.
-
-## Hlasové profily
-
-Když pojmenuješ řečníka z diarizace, zeptá se tě, jestli má uložit jeho hlasový otisk jako **hlasový profil**, aby ho Control Center v budoucích schůzkách poznal podle jména. Hlasové profily patří pracovnímu prostoru; spravuješ je v **Nastavení → Pracovní prostor → Schůzky**. Smazání profilu ponechá jména, která už byla u minulých schůzek použita.
-
-## Pipeline shrnutí
-
-Když nahrávání skončí, spustí se vestavěná **`meeting_summary`** [pipeline](/cs-CZ/prirucka/koncepty/pipelines/). Schůzka přechází z **Nahrávání** přes **Zpracování** do stavu **Hotovo** (nebo **Selhalo**).
-
-Souhrnný agent dostane název, tvé hrubé poznámky a přepis. Podobu zápisu určuje **šablona zápisu ze schůzky**, kterou vybereš při nahrávání a spravuješ v **Nastavení → Pracovní prostor → Schůzky**. Vrátí vylepšené poznámky, shrnutí, akční položky (každá s volitelným vlastníkem) a rozhodnutí, která skončí na vlastních záložkách. Pokud agent nevrátí nic použitelného, přepis se ponechá, takže záznam nikdy neztratíš.
-
-Agenti nemají nástroj na čtení schůzek ani přepisů. Rozhodnutí se k nim dostanou nepřímo, jako fakta paměti.
-
-## Automatická detekce
-
-Na desktopu si stránka **Schůzky** všimne schůzky z tvého kalendáře nebo běžící konferenční aplikace a nabídne její nahrání. Viz [Nech aplikaci nabídnout nahrávání](/cs-CZ/prirucka/navody/nahravani-schuzky/#nech-aplikaci-nabídnout-nahrávání).
-
-## Kde zůstává zvuk
-
-Nahraný zvuk zůstává na serverovém hostiteli v `<dataDir>/meetings/<meetingId>/`, odkud ho přehrává lišta přehrávání schůzky. Neexistuje žádný limit uchovávání; uvolnění toho disku je ruční úkol na hostiteli.
-
-## Viz také
-
-- [Nahrajte a shrňte schůzku](/cs-CZ/prirucka/navody/nahravani-schuzky/)
-- [Kalendář a plánování](/cs-CZ/prirucka/koncepty/kalendar/): nahraj schůzku přímo z události v kalendáři
-- [Pipelines a automatizace](/cs-CZ/prirucka/koncepty/pipelines/): motor za `meeting_summary`
-- [Tickety a delegování](/cs-CZ/prirucka/koncepty/tickety/): přeměň akční položky schůzky na tickety
+- [Pracovní prostory a společná práce](/cs-CZ/prirucka/koncepty/pracovni-prostory/)
+- [Tickety, pipeline a orchestrace](/cs-CZ/prirucka/koncepty/tickety/)

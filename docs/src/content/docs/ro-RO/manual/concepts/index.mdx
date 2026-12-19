@@ -1,58 +1,30 @@
 ---
 title: Concepte
-description: Cum funcționează Control Center și de ce este construit astfel — materialul de fundal din spatele ghidurilor.
+description: Explicații scurte, în limbaj simplu, despre cum funcționează Control Center și de ce.
 slug: ro-RO/manual/concepte
-sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
+sourceHash: 786f19ecb2a96b53d3093533031e70d682e5262b
 ---
 
-Aceste pagini explică **cum funcționează Control Center și de ce**. Când vrei să duci la capăt o sarcină anume, mergi la [ghidurile practice](/ro-RO/manual/ghiduri-practice/); când vrei să cauți ceva, mergi la [referința](/ro-RO/manual/referinta/).
+Aceste pagini explică **cum funcționează Control Center și de ce**. Pentru sarcini pas cu pas, vezi [Ghidurile practice](/ro-RO/manual/ghiduri-practice/); pentru opțiuni exacte și tabele, vezi [Referința](/ro-RO/manual/referinta/).
 
-## Model de bază
+## Idei de bază
 
-- [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/) — granița de izolare dintre chiriași și de ce este impusă de structura bazei de date, nu de disciplina interogărilor
-- [Modelul agenților](/ro-RO/manual/concepte/modelul-agentilor/): ce este un agent, skill-urile și permisiunile sale și ce poate impune adaptorul său
-- [Ciclul de viață al trimiterii agenților](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/): ce se întâmplă de la mesajul tău până la sfârșitul rulării și cum este înregistrată rularea
-- [Moduri](/ro-RO/manual/concepte/moduri/) — cum schimbă `chat`, `plan`, `review` și `orchestrate` ceea ce poate face un agent
-- [Contextul instrumentelor și cache-ul prompturilor](/ro-RO/manual/concepte/contextul-instrumentelor/) — de ce un agent vede doar un subset al instrumentelor sale, cum ajunge la restul și ce menține cald cache-ul furnizorului
-- [Mod cod](/ro-RO/manual/concepte/mod-cod/) — agenți care scriu un script scurt care apelează instrumentele lor, limitele sub care rulează și cum sunt izolate și înregistrate scripturile
-- [Intelligence pentru cod](/ro-RO/manual/concepte/intelligence-pentru-cod/) — graful de cod, serverul de limbaj, căutarea structurală și depanatorul
-- [Istoricul conversațiilor](/ro-RO/manual/concepte/istoricul-conversatiilor/) — persistență, compactare și ramificarea unei transcrieri
+- [Spații de lucru și multiplayer](/ro-RO/manual/concepte/spatii-de-lucru/) — baze de date per proiect, actori egali, prezență live față de date salvate și preluare
+- [Cum lucrează agenții](/ro-RO/manual/concepte/modelul-agentilor/) — adaptori, ciclul de viață al lansării, moduri, compactare și arbori de sesiune
+- [Memorie și inteligență de cod](/ro-RO/manual/concepte/memorie-si-cunostinte/) — fapte, politici, graful de cod, LSP, căutare structurală și depanare
+- [Întâlniri și calendar](/ro-RO/manual/concepte/intalniri/) — captură și transcriere locală, pasul de rezumat în cloud și sincronizarea cu Google Calendar
 
-## Siguranță și control
+## Conducerea lucrului și calitatea
 
-La ce are voie un agent să atingă și cine decide.
+- [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/) — tichete oglindă și suprapuse, pipeline-uri DAG și orchestrări aprobate o singură dată
+- [Revizuire IA a pull request-urilor](/ro-RO/manual/concepte/revizuire-ia/) — niveluri de revizuire, consens între colegi, cohorte pe raza de impact și sondare `@usectrl` fără webhook-uri
+- [Eval-uri și calitate](/ro-RO/manual/concepte/eval-uri-si-calitate/) — suite eval, campanii de skill-uri fixate și citirea conservatoare a dovezilor
+- [Contextul instrumentelor și modul cod](/ro-RO/manual/concepte/mod-cod/) — seturi mici de instrumente directe, cache de prompt și scripturi `repl` în sandbox
 
-- [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/) — ce limitează de fapt astăzi o rulare de agent
-- [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/) — un singur motor de politici pentru fiecare acțiune care modifică starea și cum se rezolvă o regulă
-- [Autorizare](/ro-RO/manual/concepte/autorizare/): roluri, acordări pe repository-uri, partajare, proprietarul serverului și jurnalul de audit
-- [Stații și medii izolate](/ro-RO/manual/concepte/statii/) — de ce primesc agenții VM-uri de unică folosință în locul mașinii tale și care este de fapt granița
+## Securitate, arhitectură și arie de acoperire
 
-## Dirijarea muncii
-
-Cum transformi intenția în muncă dusă la capăt.
-
-- [Tichete și delegare](/ro-RO/manual/concepte/tichete/) — unitatea de lucru neutră față de furnizor pe care o împarte întreaga flotă
-- [Pipeline-uri și automatizare](/ro-RO/manual/concepte/pipeline-uri/) — fluxuri de lucru DAG, trigger-e și rulări reluabile
-- [Orchestrare](/ro-RO/manual/concepte/orchestrare/) — un singur obiectiv, o singură aprobare, un pipeline generat
-- [Revizuire IA](/ro-RO/manual/concepte/revizuire-ia/) — cum ajunge un PR să fie revizuit: spații de revizuire, consens între egali, axe și verdictul Ship/Hold/Block
-- [Conversații PR](/ro-RO/manual/concepte/conversatii-pr/) — cum răspunzi la o mențiune GitHub sau la eticheta `ai-review` chiar din forge
-- [Memorie și cunoștințe](/ro-RO/manual/concepte/memorie-si-cunostinte/) — fapte, politici și ce are voie un agent să știe
-- [Eval-uri și calitate](/ro-RO/manual/concepte/eval-uri-si-calitate/): suitele de eval, campaniile de skill-uri și cum se citesc dovezile acestora
-
-## Oameni și acoperire
-
-Cum lucrezi cu alți oameni și cum ajungi la flotă de altundeva.
-
-- [Multiplayer și prezență](/ro-RO/manual/concepte/multiplayer/) — oamenii și agenții ca participanți egali și ce controlează accesul
-- [Autentificare unică](/ro-RO/manual/concepte/autentificare-unica/) — autentificări SAML și OIDC
-- [Punți de chat](/ro-RO/manual/concepte/punti-de-chat/) — de ce puntea Slack inițiază conexiunea spre exterior și ce autorizează un mesaj din chat
-- [Control remote și mobil](/ro-RO/manual/concepte/control-remote/) — cum ajunge un telefon la serverul tău și modelul de securitate din jurul lui
-- [Întâlniri și transcriere](/ro-RO/manual/concepte/intalniri/): captura și transcrierea pe propriile mașini, iar rezumatul, singurul pas care părăsește gazda
-- [Calendar și programare](/ro-RO/manual/concepte/calendar/) — sincronizare cu Google Calendar și alerte de întâlnire
-
-## Sub capotă
-
-Forma sistemului în sine.
-
-- [Arhitectură](/ro-RO/manual/concepte/arhitectura/): un server și clienți subțiri, unde se află datele și credențialele tale și ce părăsește serverul
-- [Implementare și clienți](/ro-RO/manual/concepte/implementare/) — cum se raportează clienții desktop, web și telefon la un singur server
+- [Sandboxuri și guardrail-uri](/ro-RO/manual/concepte/sandbox-si-securitate/) — sandboxing la nivelul sistemului de operare, gateway-ul de push, 18 clase de acțiune și autonomie
+- [Permisiuni, roluri și SSO](/ro-RO/manual/concepte/autorizare/) — roluri, acordări pe depozite, proprietarul serverului, fixarea SAML/OIDC și jurnalele de audit
+- [Stații (mașini de unică folosință)](/ro-RO/manual/concepte/statii/) — microVM-uri, egress implicit-refuzat, credențiale furnizate prin broker și cicluri de viață mărginite
+- [Mobil, punți de chat și acces de la distanță](/ro-RO/manual/concepte/control-remote/) — asociere criptată E2E, limitele telefonului și punți Slack de ieșire
+- [Arhitectură și implementare](/ro-RO/manual/concepte/arhitectura/) — un server, clienți subțiri, unde se află datele și ce părăsește gazda

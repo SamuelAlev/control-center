@@ -9,11 +9,18 @@ import 'package:control_center/core/utils/app_log.dart';
 /// in "stopping".
 const Duration meetingStopFlushTimeout = Duration(minutes: 2);
 
+/// 160 ms of 16 kHz mono PCM16: the audio one `meeting.ingestAudio` call
+/// carries at least. The host budgets a session's requests per minute; this
+/// size is what keeps a recording inside it however long the meeting runs
+/// (`audio_uplink_budget_test.dart` holds the numbers).
+const int meetingUplinkBatchBytes = 5120;
+
 /// The uplink that streams one recording [channel] (`me` = mic, `them` =
 /// system audio) to the host session for [meetingId].
 ///
-/// Capture chunks are coalesced into ~250 ms batches sent one at a time in
-/// capture order, and a batch that fails in transit is resent under the same
+/// Capture chunks are coalesced into ~160 ms batches sent one at a time in
+/// capture order (every batch is that much delay before the host hears the
+/// words; two channels at this size make about twelve calls a second), and a batch that fails in transit is resent under the same
 /// seq (the host ignores a copy it already has) until it lands. One RPC per
 /// chunk overran the session's request budget, so the "them" channel fell
 /// minutes behind and audio was lost once the RPC client's own retries ran out.
@@ -31,6 +38,7 @@ PcmUplink meetingChannelUplink(
       pcm: pcm,
     ),
     isRetryable: isTransientRpcFailure,
+    minBatchBytes: meetingUplinkBatchBytes,
     onError: (e, {required willRetry}) => AppLog.w(
       'MeetingRecorder',
       '$channel ingest failed${willRetry ? ', retrying' : ''}: $e',

@@ -24,6 +24,12 @@ const List<SettingsSearchEntry> desktopAppSettingsSearchEntries = [
     title: _startHiddenLabel,
     detail: _startHiddenLabelDetail,
   ),
+  SettingsSearchEntry(pageId: 'you.desktop', title: _dictationLabel),
+  SettingsSearchEntry(
+    pageId: 'you.desktop',
+    title: _dictationShortcutLabel,
+    detail: _dictationShortcutLabelDetail,
+  ),
 ];
 
 Widget _buildDesktopApp(BuildContext context) => const DesktopAppSettingsView();
@@ -35,7 +41,13 @@ String _startupLabel(AppLocalizations l) => l.desktopSectionLogin;
 String _openAtLoginLabel(AppLocalizations l) => l.desktopLoginTitle;
 String _startHiddenLabel(AppLocalizations l) => l.desktopLoginStartHiddenTitle;
 
+String _dictationLabel(AppLocalizations l) => l.desktopSectionDictation;
+String _dictationShortcutLabel(AppLocalizations l) =>
+    l.desktopDictationShortcutTitle;
+
 // The sentence each row prints under its label.
 String _openAtLoginLabelDetail(AppLocalizations l) => l.desktopLoginSubtitle;
 String _startHiddenLabelDetail(AppLocalizations l) =>
     l.desktopLoginStartHiddenSubtitle;
+String _dictationShortcutLabelDetail(AppLocalizations l) =>
+    l.desktopDictationShortcutSubtitle;

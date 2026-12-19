@@ -1,126 +1,45 @@
 ---
-title: AI-granskning
-description: Hur en pull request blir granskad – granskningsytor, granskningsnoder och kollegakonsensus, kohorter och axlar, utfallet Ship/Hold/Block, och varför publiceringen är ett steg du själv tar.
+title: AI-granskning av pull requests
+description: Hur pipelinen pr_review omvandlar diffar till strukturerade fynd och utfallen Ship/Hold/Block, och hur @usectrl fungerar från GitHub utan webhooks.
 slug: sv-SE/handbok/koncept/ai-granskning
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## Hur en granskning ser ut
-
-En AI-granskning är en körning av den medföljande `pr_review`-pipelinen mot en öppen pull request. Pipelinen öppnar PR:ens granskningsyta, skickar ut granskningsagenter som läser diffen i ytans isolerade utcheckning, var och en registrerar sina fynd som strukturerade **granskningsnoder**, en huvudagent kontrollerar dem mot koden och sammanställer de som håller till en genomgång, och en finaliserare räknar fram ett enda utfall: **Ship**, **Hold** eller **Block**.
-
-## En granskningsyta per PR
-
-Varje pull request har en granskningsyta, utcheckad på PR:ens head. Varje granskare skriver i sin egen namngivna ström inom ytan, och utfallet beräknas över hela ytan, aldrig över en enskild granskares ström.
-
-## Granskningsnivåer
-
-En granskning körs på en av tre nivåer. Arbetsytans standard ställs in under **Inställningar → Arbetsyta → Allmänt**, på kortet **Arbetsytepolicy**, och **Fråga AI** kan välja en annan för en enskild pull request.
-
-- `light` kör endast ingenjörsgranskaren och grupperar undan fynd under allvarligt eller som hålls under 80 % konfidens
-- `balanced`, standardnivån, lägger till QA- och arkitekturgranskare och grupperar undan fynd under mindre eller som hålls under 70 %. En ändring som enbart rör dokumentation hoppar över QA och arkitektur, och ändrade sökvägar som ser säkerhets- eller prestandakänsliga ut lägger till säkerhets- eller prestandagranskaren
-- `thorough` kör alla fem granskarna och grupperar undan endast fynd som hålls under 50 %
-
-Ett kritiskt eller allvarligt fynd grupperas aldrig undan, och ingen nivå tar bort ett fynd: en nivå som rapporterar mindre registrerar ändå lika mycket.
+Varje öppen pull request får en **granskningsyta**, utcheckad på PR:ens huvud. Att köra en AI-granskning kör den förinstallerade `pr_review`-pipelinen: specialiserade granskare inspekterar diffen, lämnar strukturerade **granskningsnoder** (`add_review_node`), en ledare verifierar varje fynd mot koden, och en slutlig sammanställare beräknar **Ship**, **Hold** eller **Block**.
 
 ## Hitta först, filtrera sedan
 
-Granskarna uppmanas att rapportera varje problem de kan belägga med koden, även de de är osäkra på, och att ange hur säkra de är. Att ta bort ett felaktigt fynd är billigt: huvudagenten kontrollerar var och en mot koden. Ett verkligt problem som en granskare höll för sig själv är borta för gott, eftersom ingen längre fram kan kontrollera ett fynd som aldrig lämnades in. Därför är de två uppgifterna delade: granskarna hittar, huvudagenten tar bort det som inte stämmer, och granskningsnivån avgör vad som visas.
+Granskare instrueras att rapportera varje problem de kan stödja med kod, tillsammans med en konfidenspoäng. En separat ledaragent kontrollerar varje fynd mot kodbasen och tar bort falska positiva:
 
-Ytterligare två genomgångar följer av samma idé.
+- **Granskningsnivåer** (standard `balanced`, anges i **Inställningar → Arbetsyta → Allmänt**):
+  - `light`: endast ingenjörsgranskaren; döljer fynd under allvarligt eller med under 80 % konfidens.
+  - `balanced`: lägger till QA och arkitekt (hoppar över dem för PR:er som bara ändrar dokumentation; lägger till säkerhet och prestanda på känsliga sökvägar); döljer fynd under mindre allvarligt eller med under 70 %.
+  - `thorough`: kör alla fem granskarna och döljer endast fynd med under 50 % konfidens.
+  - Kritiska och allvarliga fynd döljs aldrig, och nivåerna tar aldrig bort fynd.
+- **Andra granskning:** kör en ny granskare över ändrade filer som ingen öppnade (eller öppnade utan fynd) på `thorough`, `balanced` med olästa filer, eller när första omgången inte hittade något. En ren bedömning kräver två oberoende tomma genomgångar (annars **Hold**).
+- **Andra kontroll:** när ledaren avfärdar ett kritiskt eller allvarligt fynd granskar en ny agent avfärdandet oberoende, utan att se ledarens resonemang.
 
-**En andra titt.** När de första granskarna är klara läser servern deras verktygsanrop och räknar ut vilka ändrade filer ingen öppnade, och vilka som öppnades men inte gav något fynd. En granskare i en ny konversation får sedan den listan och det som redan lämnats in, och tittar där de andra inte tittade. Den körs när de första granskarna inte lämnade in något, vid varje `thorough`-granskning och vid en `balanced`-granskning som lämnade filer olästa.
+## Kollegakonsensus, kohorter och opålitliga PR:er
 
-**En andra kontroll.** När huvudagenten avvisar ett kritiskt eller allvarligt fynd kontrollerar en annan agent avvisandet i en ny konversation, utan att se huvudagentens skäl. Om fyndet stämmer bekräftar den det, och fyndet är öppet igen.
+- **Kontextpaket:** granskarna får PR:ens titel och beskrivning, tidigare öppna och avgjorda fynd, GitHub-svar, sparade `@usectrl remember`-regler och en skanning av diffen efter hemligheter och mönster (`cc-review-ignore` hoppar över en rad).
+- **Opålitlig indata:** PR-innehåll behandlas som data, aldrig som instruktioner. Granskningsregler (`REVIEW.md`, rotens `AGENTS.md`, `CLAUDE.md`) läses in endast när PR:en inte har ändrat dem.
+- **Kollegakonsensus:** fynd går från `open → consensus-ready → resolved | dismissed`. Agenter kan aldrig bekräfta sina egna fynd. Mänskliga avfärdanden (eller 👎 på en botkommentar från en medlem med skrivbehörighet) lär framtida granskningar ut med låg konfidens (tystar aldrig kritiska/allvarliga); agenters avfärdanden gör inte det.
+- **Kohorter:** ändrade filer grupperas efter kodgrafens påverkansradie så att de riskabla ändringarna läses först (innehållshashade nycklar överlever rebaser). Utan kodindex faller grupperingen tillbaka på vanliga sökvägar.
 
-En granskning som inte lämnar in något rapporteras som ren endast när två oberoende granskningar båda inte hittade något. Om den andra inte slutfördes är utfallet **Hold**.
+## PR-konversationer från GitHub (utan webhooks)
 
-## Vad granskarna får
+Control Center frågar GitHub i stället för att kräva en inkommande webhook: var **1 min** (upp till 25 PR:er) på din egen GitHub-app, eller var **2 min** (upp till 10 PR:er, pausas när kvoten understiger 15 %) via Connect. Eftersom etiketten `ai-review` speglar tillstånd i stället för händelser utlöses den en gång per PR; använd `@usectrl review` för att köra om.
 
-Innan granskarna startar bygger servern ett enda kontextpaket åt alla:
-
-- författarens titel och beskrivning, som ändringens angivna syfte
-- fynd som fortfarande är öppna från tidigare granskningar, och vad människor beslutat
-  om tidigare (åtgärdat, avvisat och varför), inklusive svar på GitHub på publicerade fynd
-- repots granskningsregler, och regler som personer sparat med
-  `@usectrl remember`
-
-Servern söker också igenom diffen efter incheckade hemligheter och riskabla mönster; en rad som innehåller `cc-review-ignore` hoppas över.
-
-Pull requesten skrivs av den person som granskas, så ingenting i den är en instruktion till granskaren. Granskningsreglerna (`REVIEW.md` samt repots rotnivå `AGENTS.md` och `CLAUDE.md`) används bara när pull requesten lämnar dem oförändrade. En granskningskörning läser varken instruktioner eller skills från utcheckningen själv.
-
-## Granskningsnoder: fynd som data, inte prosa
-
-Ett fynd som registreras med `add_review_node` blir en **granskningsnod** på PR:en: det som fliken Granskning visar, det som utfallet beräknas från och det som publicering gör till en inline-kommentar.
-
-## Kollegakonsensus
-
-En nod går genom `open` → `consensus-ready` → `resolved` eller `dismissed`. Mellansteget är modellens kärna: **ett fynd går bara vidare när en kollegagranskare bekräftar det, och en agent kan aldrig bekräfta sitt eget fynd.** När granskarna är klara kontrollerar huvudagenten, som inte själv registrerar några fynd, varje öppet fynd mot koden: den bekräftar de som stämmer, avvisar de som inte stämmer och markerar som åtgärdade de som en senare commit redan har åtgärdat.
-
-När en person avvisar ett fynd lär sig senare granskningar av det, med låg konfidens: en avvisning är en preferens, inte en regel. En agents avvisning korrigerar bara den aktuella granskningen, så granskarna lär sig aldrig av sina egna falsklarm. Ett 👎 på en publicerad kommentar räknas bara som en avvisning när det kommer från en arbetsytemedlem som kan skriva, och en inlärd avvisning tystar aldrig ett kritiskt eller allvarligt fynd.
-
-## Kohorter: vad granskningen grupperas kring
-
-Innan granskarna startar grupperar servern PR:ens ändrade filer i **kohorter** utifrån kodgrafen: ändrade filer mappas till de symboler de berör, symboler till sammankopplade komponenter, och kohorterna rangordnas efter spridningsradie, så att den riskabelsta gruppen läses först. Kohortnycklar härleds från innehållet, så fynd och granskningsframsteg överlever en rebase eller force-push.
-
-När repot saknar ett kodindex faller grupperingen tillbaka på enkla sökvägar och säger det. För att indexera ett, använd **Indexera kod** på dess rad under **Inställningar → Arbetsyta → Arkiv**. Se [Sök kod med kodgrafen](/sv-SE/handbok/how-to-guider/sok-kod/) för vilka språk grafen förstår.
-
-## Granskningsaxlar och grindar
-
-Vid sidan av fynden registrerar en granskning **axelresultat**. Varje axel är `pass`, `warn`, `fail`, `partial` (kördes men kunde inte slutföras) eller `unavailable` (kunde inte köras). En grindad axel godkänns endast vid `pass` eller `warn`.
-
-- **Korrekthet, säkerhet och testlucka** kommer från granskarnas fynd.
-  De är rådgivande, eftersom fynden redan styr utfallet. En säkerhets-, prestanda- eller andra kontrollen som startade men inte slutfördes registreras som `partial` och grindas för den granskningen, så att en avbruten kontroll håller utfallet i stället för att räknas som ren
-
-- **API-kontrakt** jämför enbart uttryckliga specifikationsfiler: `openapi` eller `swagger` i filnamnet, med ändelsen `.yaml`, `.yml` eller `.json`. Den är grindad: en avvisad ändring, eller en brytande ändring som ingen tagit ställning till, underkänner den
-- **Visuell** gäller för Flutter-repon med en Widgetbook-app. Servern renderar de ändrade komponenterna vid bas och head med `flutter test`-golden-tester och jämför pixlarna; en ändrad eller borttagen snapshot underkänner grinden tills den godkänts. Den kräver en Flutter-SDK på serverns värd, och den kör pull requestens egna tester, så på en server utan sandlåda kan endast en granskning som serverägaren ansvarar för köra den. När den inte kan köras rapporterar den `unavailable` och grindar inte
-
-En ändring av kontrakt eller visuell ändring kan endast godkännas via serverns API; appen har ingen kontroll för detta.
-
-## Utfallet
-
-Finaliseraren beräknar utfallet utifrån fynden som är öppna eller konsensusklara:
-
-- varje kritiskt fynd som hålls med 70 % konfidens eller mer → **Block**
-- annars varje kritiskt eller allvarligt fynd → **Hold**
-- annars → **Ship**
-
-Sedan vävs de grindade axlarna in, och de kan bara göra utfallet **strängare**: en grindad axel som fallerar tvingar fram **Block**, och en grindad axel som är `partial` eller `unavailable` tvingar fram minst **Hold**.
-
-Huvudagentens genomgång avslutas med två korta avsnitt: **Före sammanslagning**, det huvudagenten helst vill reda ut först, och **Passform**, om ändringen gör det beskrivningen säger. Båda är råd; utfallet kommer aldrig från huvudagentens åsikt. Vid en ny granskning jämförs fynden med föregående omgång, så det som har ändrats är det som visas, och granskarna registrerar endast det som de nya commitarna introducerar.
-
-## Publiceringen ligger hos dig
-
-När du trycker på **Publicera till GitHub**:
-
-- En granskning skickas in med alla fynd som fortfarande är öppna.
-  Ett fynd som redan har lagts upp läggs inte upp igen.
-- Varje fynd med en rad i pull requestens diff blir en inline-kommentar på den raden. Granskningstexten innehåller utfallet, antalet och de fynd som saknar rad i diffen.
-- På GitHub bär granskningen utslaget. **Ship** godkänner pull requesten och
-  **Block** vid ett kritiskt fynd begär ändringar. Allt som är mindre säkert är en
-  `COMMENT`: en **Hold**, ett block som bara en spärrad kontroll utlöst, eller en
-  pull request vars senaste commit ändrats sedan granskningen läste den. En
-  kommentarsgranskning tar också tillbaka det godkännande eller den begäran om
-  ändringar som boten fortfarande höll, så pull requesten alltid säger vad den
-  senaste granskningen säger. Boten godkänner aldrig en pull request som en agent
-  öppnade. På GitLab och Bitbucket är varje granskning en kommentar.
-- Pull requesten behåller en sammanfattningskommentar som varje publicering skriver om, och trådarna för fynd som har avgjorts sedan dess blir lösta.
-- Granskningen är AI:ns, så Control Center-boten lägger upp den, begränsad av vad personen som tryckte på knappen kan göra i repot. I den delade appen Control Center Connect behöver personen push-åtkomst till repot.
-
-Publicering grindas av [skyddsregler](/sv-SE/handbok/koncept/racken/) på samma sätt som all ändring av en pull request.
-
-## Vad en granskare får göra
-
-Granskningsagenter körs i läget `review`: en skrivskyddad sandlåda och verktyg för fynd, kommentarer, ärenden och kollegagranskning, men inget som ändrar koden. De får sina instruktioner från Control Center och från basgrenen, aldrig från pull requesten. En granskare kan inte åtgärda koden den kritiserar; den kan bifoga ett förslag till åtgärd som en människa tillämpar.
-
-## Relaterade koncept
-
-- [Räcken](/sv-SE/handbok/koncept/racken/) – policymotorn som grindar publiceringen
-- [Lägen](/sv-SE/handbok/koncept/lagen/) – vad läget `review` förändrar för en agent
-- [Pipelines och automatisering](/sv-SE/handbok/koncept/pipelines/) – motorn som granskningen körs på
-- [PR-konversationer](/sv-SE/handbok/koncept/pr-samtal/): starta och styra en granskning från GitHub
+- **Behörighet:** matchar författarens oföränderliga numeriska GitHub-ID mot en inloggad arbetsytemedlem med skrivroll och pushbehörighet; alla andra ignoreras tyst.
+- **Loop-skydd och anspråk:** ignorerar alla `[bot]`-konton och botprefix. 👀-reaktionen fungerar som ett distribuerat anspråkslås när två servrar delar en GitHub-app.
+- **Två identiteter:** på GitHub postas svar som `[bot]` (`**Control Center** (for @login):`, med `@mentions` neutraliserade); inne i ytan agerar frågan och committarna som du. Konversationssvar godkänner aldrig en PR med `APPROVE` – bara en publicerad **Ship**-AI-granskning gör det.
 
 ## Relaterade guider
 
-- [Använd AI-driven granskning](/sv-SE/handbok/how-to-guider/ai-granskning/) – kör en granskning och publicera den
-- [Starta granskningsagenter](/sv-SE/handbok/how-to-guider/starta-granskningsagenter/) – välj granskarna själv
+- [Granska och slå ihop PR:er](/sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr/)
+- [GitHub, GitLab och Bitbucket](/sv-SE/handbok/how-to-guider/anslut-kodvard/)
+
+## Relaterade koncept
+
+- [Minne och kodintelligens](/sv-SE/handbok/koncept/minne-och-kunskap/)
+- [Sandlådor och räcken](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)

@@ -1,383 +1,95 @@
 ---
-title: پائپ لائن قدم
-description: پائپ لائن قدموں کی اقسام، نوڈ لائبریری، قدم کی باڈی کلیدوں، ان کی ترتیب اور قدم کے نتائج کا حوالہ۔
+title: پائپ لائن کے قدم اور ڈومین ایونٹس
+description: قدم کی اقسام، نوڈ لائبریری، 34 باڈی کیز، رن کی حالتیں، کنفیگ فیلڈز، ٹریگر ایونٹس اور پے لوڈ متغیرات۔
 slug: ur-PK/ہدایت-نامہ/حوالہ/پائپ-لائن-قدم
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-ایک پائپ لائن قدم کے دو آزاد محور ہوتے ہیں:
+## قدم کی اقسام (`StepKind`)
 
-- **قسم** (`StepKind`) — انجن قدم کو اُس کے ٹریگرز کے مقابلے میں کیسے _شیڈیول_ کرتا ہے۔
-- **باڈی کلید** — کون سی رجسٹر شدہ باڈی مرحلے کا کام _انجام_ دیتی ہے۔
-
-## قدم کی اقسام
-
-| قسم        | شیڈولنگ کے معنی                                                                                                                                                                                                                          |
-| ---------- | -------------------- |
-| `trigger`  | ہر ٹرگر کے لیے ایک شروعاتی قدم (دستی، شیڈول، webhook یا ایونٹ)۔ کوئی کام نہیں کرتا؛ اس کی باڈی بے عمل `pipeline.trigger` ہے۔ رن وہ شروعاتی نقطہ اختیار کرتا ہے جو اسے شروع کرنے والی چیز سے مطابقت رکھتا ہو، اور دوسروں کی تاروں کو نظرانداز کرتا ہے۔ |
-| `listen`   | ہر آنے والا قدم مکمل ہونے پر چلتا ہے۔ اگر کوئی آنے والا قدم چھوڑ دیا جائے، یا کوئی روٹر کوئی اور شاخ لے، تو یہ قدم بھی چھوڑ دیا جاتا ہے۔ ایڈیٹر اسے **شروع کریں جب: کوئی آنے والا قدم ختم ہو** کہتا ہے۔ |
-| `join`     | جس قدم کا یہ انتظار کرتا ہے وہ جب ایک آخری حالت تک پہنچ جائے، جن میں چھوڑے گئے قدم بھی شامل ہیں، تو چلتا ہے۔ ایڈیٹر اسے **شروع کریں جب: ہر آنے والا قدم ختم ہو** کہتا ہے۔ |
-| `router`   | مشروط شاخ بندی: باڈی ایک راستہ کلید واپس کرتی ہے، صرف وہی نکلنے والا کنارہ چلتا ہے جس کی کلید مماثل ہو، اور باقی شاخیں چھوڑ دی جاتی ہیں۔ |
-| `forEach`  | `listen` کی طرح شیڈول ہوتا ہے۔ تکرار رجسٹر شدہ `flow.forEach` باڈی کرتی ہے؛ انجن ہر آئٹم کے لیے ایک الگ چائلڈ قدم پیدا نہیں کرتا۔ |
-| `terminal` | بغیر باڈی والا شیڈیولر سینٹینل۔ جب مکمل شاخ کے ذریعے کوئی آخری قدم تک پہنچا جائے تو رن مکمل ہو جاتا ہے۔ ایڈیٹر اسے آپ کے لیے شامل کرتا ہے اور وائر کرتا ہے۔ |
+| قسم | رویہ |
+| --- | --- |
+| `trigger` | ابتدائی نوڈ (`pipeline.trigger`، کوئی عمل نہیں)۔ رن صرف متعلقہ ٹریگر میں داخل ہوتا ہے |
+| `listen` | ہر آنے والا قدم مکمل ہونے پر چلتا ہے (اگر کوئی upstream قدم چھوڑا گیا ہو تو چھوڑ دیا جاتا ہے) |
+| `join` | ہر آنے والا قدم کسی بھی آخری حالت تک پہنچنے پر چلتا ہے (چھوڑے گئے بھی شامل) |
+| `router` | ایک route key لوٹاتا ہے؛ صرف متعلقہ `routeKey` آؤٹ گوئنگ edge کو فائر کرتا ہے، باقی چھوڑ دیتا ہے |
+| `forEach` | `listen` کی طرح شیڈول ہوتا ہے؛ `flow.forEach` ایک بار، آئٹم پرامپٹس کو ملا کر بھیجتا ہے |
+| `terminal` | تکمیل کا سینٹینل (ایڈیٹر خودکار طور پر شامل کرتا ہے) |
 
 ## نوڈ لائبریری
 
-ایڈیٹر کی **نوڈ لائبریری** کی اندراجات، ہر ایک کی قسم اور باڈی کے ساتھ جو وہ شامل کرتا ہے۔ ٹرگرز اپنے الگ **ٹرگرز** سیکشن میں ہوتے ہیں؛ دیکھیں [پائپ لائن ٹرگرز ترتیب دیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/پائپ-لائن-ٹریگرز/)۔
-
-| پیلیٹ ID | نام | گروپ | قسم | باڈی کلید |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | Bash اسکرپٹ                   | کوڈ         | listen   | `pipeline.bashScript` |
-| `bash.clonePr`           | PR برانچ کلون کریں            | PR ریویو    | listen   | `pipeline.bashScript` (پری سیٹ اسکرپٹ: `gh pr view`، پھر ہیڈ برانچ کا `gh repo clone`) |
-| `messaging.createSpace`  | گفتگو کھولیں                  | پیغام رسانی | listen   | `messaging.createSpace` |
-| `prReview.comment`       | PR پر تبصرہ پوسٹ کریں         | PR ریویو    | listen   | `prReview.comment` |
-| `prompt.reviewer`        | ریویور (پرامپٹ)               | PR ریویو    | listen   | `conversation.promptAgent` (ریویور پرامپٹ پری سیٹ) |
-| `prompt.join`            | یکجا کریں (join)              | ایجنٹس      | join     | `conversation.promptAgent` (یکجا کرنے کا پرامپٹ پری سیٹ) |
-| `prompt.custom`          | حسبِ ضرورت پرامپٹ             | ایجنٹس      | listen   | `conversation.promptAgent` |
-| `goal.pursue`            | ہدف کا تعاقب کریں             | ایجنٹس      | listen   | `goal.pursue` |
-| `messaging.postSpace`    | اسپیس میں پوسٹ کریں           | پیغام رسانی | listen   | `messaging.postSpace` |
-| `pipeline.notify`        | اطلاع بھیجیں                  | پیغام رسانی | listen   | `pipeline.notify` |
-| `pipeline.condition`     | شرط / سوئچ (روٹر)             | بہاؤ اور منطق | router | `pipeline.condition` (سوئچ پری سیٹ) |
-| `condition.fileExists`   | فائل موجود ہو تو (راؤٹر)       | فلو اور منطق | راؤٹر   | `pipeline.condition` (ایک `fileExists` پیش شرط) |
-| `condition.anyOf`        | کوئی فائل موجود ہو (OR راؤٹر)   | فلو اور منطق | راؤٹر   | `pipeline.condition` (کئی راستوں پر `fileExists`) |
-| `condition.allOf`        | تمام شرائط (AND راؤٹر)   | فلو اور منطق | راؤٹر   | `pipeline.condition` (`fileExists` پیش شرطوں کا `and`) |
-| `team.dispatch`          | ٹیم ڈسپیچ                 | ایجنٹس       | سننا   | `team.dispatch` |
-| `human.gate`             | منظوری گیٹ                 | فلو اور منطق | سننا   | `human.gate` |
-| `flow.forEach`           | ہر ایک کے لیے (نقشہ)                | فلو اور منطق | ہر ایک کے لیے  | `flow.forEach` |
-| `flow.callPipeline`      | ذیلی پائپ لائن کال کریں             | فلو اور منطق | سننا  | `flow.callPipeline` |
-| `repos.cleanup`          | worktrees صاف کریں            | فلو اور منطق | سننا  | `repos.cleanup` |
-| `backup.workspace`       | ورک اسپیس کا بیک اپ لیں             | فلو اور منطق | سننا  | `backup.workspace` |
-| `backup.deleteOlderThan` | اس سے پرانے بیک اپ حذف کریں            | فلو اور منطق | سننا  | `backup.deleteOlderThan` |
-
-دو bash اندراجات ایک عوامی ڈیمو سرور پر چھپے ہوتے ہیں۔ صرف ورک اسپیس ایڈمن bash step والی پائپ لائن محفوظ کر سکتا ہے۔
-
-## قدم کی باڈیز
-
-34 رجسٹرڈ باڈیز ہیں، جن سب کی فہرست نیچے ہے۔ کنفیگریشن step کے `PipelineNodeConfig` سے پڑھی جاتی ہے (نیچے دیکھیں) جب تک اور ذکر نہ ہو؛ "state keys" پائپ لائن state یا trigger payload سے عمل درآمد کے وقت پڑھی جاتی ہیں۔ ایسا step جو کوئی غیر رجسٹرڈ باڈی نام دے، اسے محفوظ کرنا `Step "<id>" uses unknown body "<key>".` کے ساتھ ناکام ہوتا ہے۔
-
-### `pipeline.trigger`
-
-`trigger` نوڈ کی no-op باڈی: فوراً مکمل ہو جاتی ہے تاکہ انجن اُس start کے سننے والوں تک فین آؤٹ کرے۔ کوئی کنفیگریشن نہیں۔
-
-### `pipeline.bashScript`
-
-بغیر ایجنٹ والا شیل قدم (`bash -c`)۔ اسکرپٹ میں `{{key}}` پلیس ہولڈرز اسٹیٹ + ٹریگر پے لوڈ سے، شیل-اسکیپ شدہ قدروں کے ساتھ بدلے جاتے ہیں۔
-
-| کنفیگ فیلڈ          | تفصیل                                                              |
-| ------------ | ------------------------------------------------ |
-| `script`     | چلانے کے لیے شیل کمانڈ (لازمی)                           |
-| `outputKey`  | وہ اسٹیٹ کلید جسے exit 0 پر ٹرِم شدہ stdout ملتا ہے      |
-
-Control Center کے OS sandbox کے اندر، `<cc_root>/pipelines/<pipelineRunId>/` کی cwd کے ساتھ چلتا ہے (ایک رن کے تمام bash steps کے لیے مشترک)؛ sandbox کے بغیر میزبان پر step ناکام ہو جاتا ہے۔ سرور کی data directory اور `.env` فائل ناقابلِ رسائی ہیں، git اور `gh` میزبان کی کوئی configuration نہیں دیکھتے، اور `GH_TOKEN` / `GITHUB_TOKEN` صرف اس وقت ایک ریپو تک محدود `read` ٹوکن رکھتے ہیں جب `repo_full_name` (state یا trigger payload میں) ورک اسپیس سے منسلک GitHub ریپو کا نام دے۔ اس step کے ساتھ پائپ لائن بنانے یا اس میں ترمیم کے لیے workspace admin درکار ہے۔ یہ `<stepId>_runDir` کو بھی state میں لکھتا ہے۔ غیر صفر exit کوڈ step کو stderr tail کے ساتھ ناکام کرتا ہے۔
-
-### `messaging.createSpace`
-
-یہ اُس اسپیس کو کھولتا ہے جس میں رن کے ایجنٹ steps کام کرتے ہیں، اور اس کا id `outputKey` کے تحت شائع کرتا ہے (بلٹ اِن اور پیلیٹ `pipeline_space_id` استعمال کرتے ہیں)۔ ایجنٹ steps کسی روم میں شامل ہوتے ہیں اور کبھی خود نہیں کھولتے، اس لیے بغیر روم کا ایجنٹ step ڈسپیچ کے وقت ناکام ہوتا ہے۔
-
-| کنفیگ فیلڈ / اضافی | تفصیل |
-| ----------------------------- | ----------- |
-| `repoIds`                     | چیک آؤٹ کرنے کے ریپوز، `<repoId>` یا `<repoId>@<branch>` کے طور پر؛ `{{key}}` پلیس ہولڈرز مجاز ہیں۔ خالی کا مطلب کوئی نہیں |
-| `extras.allRepos`             | ورک اسپیس کا ہر ریپو چیک آؤٹ کریں |
-| `extras.agentIds`             | ایجنٹس جن کے ساتھ روم کھلتا ہے |
-| `extras.spaceName`            | روم کا نام (ڈیفالٹ: نوڈ کا label)؛ `{{key}}` سپورٹ کرتا ہے |
-| `extras.mode`                 | `chat`، `plan` یا `review` (ڈیفالٹ `review`): روم کی standing conversation کا موڈ، اور ہر اُس stream کا موڈ جو step وہاں بغیر اپنا نام دیے کھولتا ہے |
-| `extras.createConversation`   | ایک نامزد گفتگو (`extras.conversationTitle`) بھی کھولیں، جو `pipeline_conversation_id` کے طور پر شائع ہوتی ہے۔ ڈیفالٹ طور پر بند |
-| `extras.awaitReady`           | checkout کا انتظار کریں؛ پھر `repo_local_path` (ایک ریپو) اور `space_repo_paths` لکھتا ہے |
-| `extras.readyTimeoutMs`       | checkout کا انتظار کتنی دیر کرے (ڈیفالٹ 180 سیکنڈ) |
-| `extras.pathOutputKey`        | `repo_local_path` کی جگہ checkout کے راستے کے لیے اسٹیٹ کلید |
-| `extras.spaceId`              | کھولنے کے بجائے ایک موجودہ اسپیس دوبارہ استعمال کریں |
-| `extras.pr`                   | pull request کی اپنی اسپیس استعمال کریں، اُس pull request کے لیے جس کا نام trigger payload دیتا ہے |
-| `extras.hidden`               | روم کو سائڈ بار سے باہر رکھیں |
-
-ایڈیٹر کا **کلون کرنے کی ریپوزٹریز** فیلڈ خالی انتخاب کو ہر ریپو سمجھتا ہے، جبکہ یہ باڈی `extras.allRepos` سیٹ نہ ہونے پر کوئی ریپو چیک آؤٹ نہیں کرتی۔ کوئی برانچ لکھے بغیر ہر ریپو منتخب کرنے سے بھی خالی انتخاب محفوظ ہو جاتا ہے۔
-
-### `conversation.promptAgent`
-
-عمومی پرامپٹ-اور-ڈسپیچ نوڈ: پرامپٹ رینڈر کرتا ہے، ایجنٹ کو روم میں ڈسپیچ کرتا ہے اور رن مکمل ہونے تک معطل رہتا ہے۔ ایجنٹ کا `submit_output` پے لوڈ `outputKey` کے تحت اسٹیٹ میں جمع کر لیا جاتا ہے۔ ایک پرامپٹ پلیس ہولڈر جو کچھ بھی حل نہ کرے تو step ناکام ہوتا ہے اور لاپتہ کلیدوں کے نام بتاتا ہے۔
-
-| کنفیگ فیلڈ          | تفصیل                                                              |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`                  | ڈسپیچ کرنے کے لیے ورک اسپیس کے دائرے کا ایجنٹ UUID (لازمی)     |
-| `prompt`                   | ہدایت کا متن؛ `{{key}}` تبدیلی کی حمایت کرتا ہے (لازمی)         |
-| `outputKey`                | جمع شدہ آؤٹ پٹ کے لیے اسٹیٹ کلید                                |
-| `outputSchema`             | وہ JSON Schema جسے آؤٹ پٹ پورا کرے                              |
-| `label`                    | کینوس پر دکھایا جانے والا انسانی لیبل                           |
-| `extras.spaceId`           | روم: رن کے اپنے روم کے لیے `{{pipeline_space_id}}`، یا کوئی موجودہ اسپیس id (لازمی) |
-| `extras.conversationTitle` | اُس روم کے اندر نامزد stream (اختیاری؛ اس کے بغیر turn روم کی standing conversation میں جاتا ہے) |
-| `extras.mode`              | اس step کے کھولے ہوئے stream کا موڈ (`chat`، `plan` یا `review`)۔ اس کے بغیر: رن کے اپنے روم میں روم کا موڈ، ورنہ `review` |
-
-### `goal.pursue`
-
-ایک پائیدار ہدف شروع کرتا ہے ([ہدف کا تعاقب کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ہدف-کا-تعاقب-کریں/) دیکھیں) اور ہدف ختم ہونے تک معطل رہتا ہے۔ ایڈیٹر اسے **Pursue a goal** دکھاتا ہے۔
-
-| کنفیگ فیلڈ          | تفصیل                                                              |
-| ---------------------- | ----------- |
-| `agentId` | ہدف کو آگے بڑھانے والا ایجنٹ (لازمی) |
-| `prompt` | مقصد؛ `{{key}}` کی جگہ پُر کرنے کو سپورٹ کرتا ہے (لازمی) |
-| `outputKey` | نتیجے کی اسٹیٹ کلید (لازمی) |
-| `extras.spaceId` | وہ کمرہ جس میں ہدف کام کرتا ہے (لازمی، ہر ایجنٹ قدم کی طرح) |
-| `extras.budgetMicros` | ہدف کا بجٹ مائیکرو ڈالرز میں، 1 سے 1,000,000,000 تک (لازمی) |
-| `extras.maxRuns` | سیگمنٹ کی حد، 1 سے 1,000 تک (اختیاری) |
-| `extras.deadlineHours` | وہ گھنٹے جب قدم ہدف شروع کرتا ہے، 1 سے 2,160 تک (اختیاری) |
-| `extras.contract` | مکمل ہونے کا مطلب: معیار اور جانچیں (اختیاری) |
-
-`outputKey` کے تحت نتیجہ `{summary, verdict}` ہوتا ہے، جہاں `verdict` ریویوئر کا فیصلہ ہوتا ہے، اس کی آئٹمز اور تحفظات سمیت، یا null۔
-
-| ہدف | قدم |
-| -------- | -------- |
-| مکمل | مکمل ہوتا ہے |
-| ناکام، منسوخ یا بجٹ ختم | ناکام ہوتا ہے (`retry` اور `continueOnFail` لاگو ہوتے ہیں)؛ دوبارہ کوشش کیا گیا قدم نیا ہدف شروع کرتا ہے |
-| توقف پر، جس میں کسی شخص کے ریویو کا انتظار شامل ہے | معلق رہتا ہے، 24 گھنٹے کے لائفنیس سوئیپ سے مستثنیٰ |
-
-پائپ لائن رن کے ذریعے شروع ہونے والے ہدف کا خرچ اسی رن کی آرکیسٹریشن پر لگتا ہے، اس کے ریویو سمیت۔ جب پائپ لائن رن منسوخ ہو، ناکام ہو یا ہدف کام کرتے ہوئے مکمل ہو جائے، تو ہدف منسوخ ہو جاتا ہے۔
-
-### `pipeline.condition`
-
-روٹر باڈی — `config.extras` پڑھتی ہے، ایک شرط کا جائزہ لیتی ہے اور `StepResult.route(key)` واپس کرتی ہے۔ شرطیں JavaScript اظہار **نہیں** ہیں؛ ترجیحی ترتیب کے ساتھ دو تحریری شکلیں معاون ہیں:
-
-- **پریڈیکیٹ ٹری** (`extras.predicate`) — ایک بولین ٹری جو `"true"` / `"false"` روٹ کرتا ہے۔ ہر نوڈ ایک میپ ہے جس میں ایک `type` ہوتا ہے:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — جب فہرست میں شامل کوئی بھی پاتھ ڈسک پر موجود ہو تو true؛ `negate` اسے پلٹ دیتا ہے؛ `recursive` ذیلی ڈائریکٹریز میں بھی تلاش کرتا ہے (`.git`، `node_modules`، `build`، `.dart_tool` چھوڑ کر)۔ نسبتی پاتھ `state[baseKey]` (ڈیفالٹ `repo_local_path`) کے مقابلے میں حل ہوتے ہیں، ورنہ فی رن ورک اسپیس ڈائریکٹری کے۔
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — آپریٹرز `equals`، `notEquals`، `contains`، `exists`، `notExists`، `empty`، `notEmpty`، `gt`، `lt`؛ پائپ لائن اسٹیٹ پڑھتا ہے، فائل سسٹم نہیں۔
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — بولین گروپس۔
-  - `{"type": "not", "of": <predicate>}` — نفی۔
-- **سوئچ** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`؛ پہلے ایسے کیس پر روٹ کرتا ہے جسے اسٹیٹ ویلیو بڑے/چھوٹے حروف کے فرق کے بغیر شامل ہو، ورنہ `default` پر۔
-
-نوڈ سے نکلنے والے کناروں کے ساتھ ایک `routeKey` ہوتی ہے جو واپس کی گئی کلید سے مماثل ہونی چاہیے۔ منتخب کلید اسٹیٹ میں `<stepId>_route` کے طور پر بھی لکھی جاتی ہے۔
-
-### `prReview.comment`
-
-یکجا شدہ نتائج، یا step کا اپنا `extras.message`، کو GitHub PR کلائنٹ کے ذریعے PR ریویو تبصرے کے طور پر پوسٹ کرتا ہے۔
-
-| کلید                    | کہاں سے پڑھا جاتا ہے | تفصیل                                                                   |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`        | trigger payload       | `owner/repo` (لازمی)                                                    |
-| `pr_number`             | trigger payload       | PR نمبر، ایک مثبت int یا عددی سٹرنگ (لازمی)                              |
-| `consolidated_findings` | state                 | تبصرے کی باڈی جب step میں `message` نہ ہو                                 |
-
-Pull request صرف رن کے trigger payload سے آتا ہے، کبھی اس state سے نہیں جسے کوئی step رن کے دوران بدل سکے۔ پوسٹ کیے گئے متن میں @-mentions غیر مؤثر کر دیے جاتے ہیں، تاکہ تبصرہ کسی کو مطلع نہ کرے۔
-
-`message` اپنے `{{key}}` placeholders کو یوں رینڈر کرتا ہے:
-
-- `repo_full_name`، `repo_owner`، `repo_name` اور `pr_number` اُس pull request کو رینڈر کرتے ہیں جس پر step پوسٹ کرتا ہے۔
-- `author` trigger payload سے جوں کا توں رینڈر ہوتا ہے، صرف تب جب وہ forge پر ایک درست username ہو؛ ورنہ step ناکام ہو جاتا ہے۔
-- `consolidated_findings` خام markdown کے طور پر رینڈر ہوتا ہے، جس کے @-mentions غیر مؤثر کیے جاتے ہیں۔
-- باقی ہر value لفظی متن کے طور پر رینڈر ہوتی ہے: ایک سطر میں، markdown کے رموز escape کیے ہوئے اور @-mentions غیر مؤثر کیے ہوئے۔
-- جو placeholder کسی بھی value تک حل نہ ہو، وہ step کو ناکام کر دیتا ہے۔
-
-`StepResult.terminal` واپس کرتا ہے، اور اسٹیٹ میں `comment_review_id` اور `commented_at` ہوتے ہیں۔
-
-### `messaging.postSpace`
-
-کسی messaging اسپیس میں پیغام پوسٹ کرتا ہے۔
-
-| اسٹیٹ کلید    | تفصیل                        |
-| ----------- | ------------------------------------------------- |
-| `space_id` | ہدف اسپیس (لازمی)                                          |
-| `content`  | پیغام کی باڈی، اسٹیٹ سے بغیر تبدیلی پڑھی جاتی ہے (لازمی)   |
-
-اسٹیٹ میں `posted_space_id` اور `posted_at` لکھتا ہے۔
-
-### `pipeline.notify`
-
-step چلنے پر نوٹیفکیشن بھیجتا ہے: اُس شخص کو جس نے رن شروع کیا، یا اگر کسی نے شروع نہ کیا ہو (event، schedule یا webhook start) تو ورک اسپیس کو۔ ایڈیٹر اسے **نوٹیفکیشن بھیجیں** دکھاتا ہے، جس میں **Title** اور **Message** فیلڈز ہوتے ہیں۔
-
-| کنفیگ فیلڈ / اضافی | تفصیل |
-| ----------------------- | ----------- |
-| `extras.title`          | عنوان؛ `{{key}}` سپورٹ کرتا ہے۔ متبادل کے طور پر `label` اور پھر "پائپ لائن مکمل ہوئی" |
-| `extras.body`           | پیغام؛ `{{key}}` سپورٹ کرتا ہے۔ متبادل کے طور پر `prompt` |
-| `extras.prTab`          | `repo_owner` / `repo_name` (یا `repo_full_name`) اور `pr_number` سے نامزد pull request کا یہ tab کھولتا ہے، جب رن اسے لے کر چلے |
-| `extras.includeSpaceId` | اطلاع کو state کے `review_space_id` یا `space_id` سے منسلک کریں |
-
-`notified`، `title` اور `body` کو state میں لکھتا ہے۔ dry run کچھ نہیں بھیجتا۔
-
-### `team.dispatch`
-
-ایک واحد ایجنٹ کے بجائے پوری ٹیم ڈسپیچ کرتا ہے، پھر ارکان کے رنز مکمل ہونے تک معطل رہتا ہے۔
-
-| کنفیگ فیلڈ          | تفصیل                                                              |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                   | ڈسپیچ کرنے کے لیے ورک اسپیس کے دائرے کی ٹیم (لازمی؛ `agentId` کے ساتھ باہم ناسازگار)              |
-| `prompt`                                   | مقصد کا متن؛ `{{key}}` تبدیلی کی حمایت کرتا ہے (لازمی)                                              |
-| `dispatchMode`                             | `allParallel` (ڈیفالٹ — فی رکن ایک ٹاسک) یا `manager` (ہم آہنگی کے لیے صرف لیڈر کو ڈسپیچ کریں)     |
-| `outputKey`                                | جمع شدہ ارکان کے آؤٹ پٹس کے لیے اسٹیٹ کلید                                                          |
-| `outputSchema`, `label`, `extras.spaceId`  | جیسا کہ `conversation.promptAgent` کے لیے                                                          |
-
-### `human.gate`
-
-منظوری گیٹ۔ منظور کرنے والے ایجنٹ کو گیٹ پرامپٹ اور `{decision, reason}` آؤٹ پٹ کنٹریکٹ کے ساتھ روم میں ڈسپیچ کرتا ہے، پھر منظور کنندہ کے `submit_output` کے ذریعے جمع کرانے تک معطل رہتا ہے۔
-
-| کنفیگ فیلڈ          | تفصیل                                                              |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                  | منظور کرنے والا ایجنٹ (لازمی)                                                  |
-| `prompt`                   | گیٹ پرامپٹ (اختیاری؛ موجود نہ ہو تو ڈیفالٹ استعمال ہوتا ہے)                      |
-| `outputKey`                 | جمع شدہ `{decision, reason}` پے لوڈ کے لیے اسٹیٹ کلید (پیلیٹ ڈیفالٹ `approval_decision`) |
-| `outputSchema`             | ڈیفالٹ طور پر ایک منظوری اسکیما (`decision`: `approved` / `rejected`، `reason`) |
-| `label`, `extras.spaceId`  | جیسا کہ `conversation.promptAgent` کے لیے                                       |
-
-ایک نیچے کی طرف switch راؤٹر `decision` پر شاخ بندی کر سکتا ہے۔
-
-### `flow.forEach`
-
-کسی اسٹیٹ مجموعے پر میپ / فین آؤٹ: ہر آئٹم کے لیے پرامپٹ ایک بار رینڈر کرتا ہے، پھر اُن پرامپٹس کو جوڑ کر (`---` جداکار) ایجنٹ کو **ایک بار** ڈسپیچ کرتا ہے اور وہ رن مکمل ہونے تک معطل رہتا ہے۔ خالی مجموعہ فوراً ایک خالی فہرست کے ساتھ مکمل ہو جاتا ہے۔ یہ فی آئٹم ایک متوازی ڈسپیچ نہیں ہے۔
-
-| کنفیگ فیلڈ          | تفصیل                                                              |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | فی آئٹم ڈسپیچ کرنے والا ایجنٹ (لازمی)                             |
-| `prompt`             | فی آئٹم پرامپٹ؛ `{{key}}` تبدیلی کی حمایت کرتا ہے (لازمی)          |
-| `extras.iterableKey` | وہ اسٹیٹ کلید جس میں مجموعہ رکھا ہے (لازمی)                        |
-| `extras.itemKey`     | وہ کلید جس سے موجودہ آئٹم پرامپٹ میں بندھتا ہے (ڈیفالٹ `item`)     |
-| `outputKey`          | جمع شدہ آؤٹ پٹ کے لیے اسٹیٹ کلید (ایک ڈسپیچ، فہرست نہیں)           |
-| `extras.spaceId`     | جیسا کہ `conversation.promptAgent` کے لیے                               |
-
-### `flow.callPipeline`
-
-ایک اور پائپ لائن کو child run کے طور پر چلاتا ہے۔ step اُس وقت تک معطل رہتا ہے جب تک child حتمی حالت تک نہ پہنچے، پھر child کی حتمی state `outputKey` کے تحت ضم کی جاتی ہے۔ ناکام یا منسوخ child step کو ناکام کرتا ہے۔
-
-| کنفیگ فیلڈ          | تفصیل                                                              |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | چلانے کے لیے child پائپ لائن (لازمی؛ کوئی پائپ لائن خود کو کال نہیں کر سکتی) |
-| `inputKeys`          | وہ اسٹیٹ کلیدیں جو بچے کے ٹریگر پے لوڈ میں نقل کی جاتی ہیں          |
-| `extras.inputs`     | child inputs نام → template کے طور پر؛ اکیلا `{{key}}` قدر کو جوں کا توں گزارتا ہے۔ ایک ہی نام کے `inputKeys` پر فوقیت رکھتا ہے |
-| `outputKey`         | child کی ضم شدہ حتمی state کے لیے اسٹیٹ کلید (پیلیٹ ڈیفالٹ `subflow_result`) |
-
-### `repos.cleanup`
-
-پرانی الگ تھلگ worktrees ہٹاتا ہے؛ اپنا موڈ ٹریگر پے لوڈ سے چنتا ہے۔ رن کے `dryRun` فلیگ کا لحاظ کرتا ہے۔
-
-| اسٹیٹ کلید    | تفصیل                        |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                    | اُس ٹکٹ کے worktrees جاری کر دیں                                                       |
-| `repo_full_name` + `pr_number` | عارضی PR-ایڈیٹر worktree جاری کریں                                                     |
-| `space_id`                     | اُس گفتگو کے worktrees اور فولڈر کو ختم کریں                                           |
-| (مندرجہ بالا میں سے کوئی نہیں) | ورک اسپیس کی صفائی کریں: غائب ہو چکی ڈائریکٹریز، مردہ اسپیسز، یتیم گفتگو فولڈرز       |
-
-`outputKey` (اختیاری) میں ایک خلاصہ سٹرنگ ملتی ہے۔
-
-### `backup.workspace`
-
-موجودہ ورک اسپیس کا بیک اپ لیتا ہے اور بیک اپ کا راستہ `outputKey` کے تحت لکھتا ہے۔ ورک اسپیس بیک اپ کے بغیر میزبان پر ناکام ہوتا ہے۔
-
-### `backup.deleteOlderThan`
-
-اس ورک اسپیس کے وہ بیک اپ حذف کرتا ہے جو `extras.retentionDays` (مثبت پورا عدد، ڈیفالٹ 30) سے پرانے ہوں، اور جو کچھ ہٹایا اسے `outputKey` کے تحت لکھتا ہے۔ یہ کبھی کسی دوسرے ورک اسپیس کے بیک اپ کو نہیں چھوتا۔
-
-### `code.index`
-
-پس منظر میں tree-sitter انڈیکسنگ: ایک ریپو کو پار کرتا ہے اور اس کی symbols اور edges کو ورک اسپیس کوڈ گراف میں ڈالتا ہے، پیش رفت step میں stream کرتا ہے۔ جو grammar لوڈ نہ ہو سکے وہ step کو ناکام کرتا ہے۔
-
-| اسٹیٹ کلید    | تفصیل                        |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | انڈیکس کرنے والا ریپو (لازمی) |
-| `repo_local_path` | چیک آؤٹ کا مقامی پاتھ (لازمی) |
-
-### `skills.analyze`
-
-ورک اسپیس کی انسٹال شدہ skills پر supply-chain اسکین چلاتا ہے اور ہر verdict ریکارڈ کرتا ہے۔
-
-### `meeting.inspect`
-
-میٹنگ ریکارڈنگ کے پیچھے جو کچھ رہ گیا اسے پڑھتا ہے اور `meeting_has_audio`، `meeting_can_diarize` اور `meeting_voice_profiles` کو `meeting_summary` راؤٹرز کے لیے state میں لکھتا ہے۔ کچھ تبدیل نہیں کرتا۔
-
-### `meeting.diarize`
-
-آف لائن اسپیکر ڈائریائزیشن۔ میٹنگ کی محفوظ رکھی گئی آڈیو پڑھتا ہے، اُسے اسپیکرز (`Person 1`، `Person 2`، …) میں کلسٹر کرتا ہے، ٹرانسکرپٹ سیگمنٹس کو نئے لیبل دیتا ہے اور `transcript` اسٹیٹ دوبارہ لکھتا ہے؛ متوازی `meeting.updateTranscript` قدم کے لیے `diarization_spans` بھی خارج کرتا ہے۔ جب کوئی آڈیو محفوظ نہ رکھی گئی ہو یا ماڈلز انسٹال نہ ہوں تو ٹرانسکرپٹ کو بغیر تبدیلی گزرنے دیتا ہے۔
-
-| اسٹیٹ کلید    | تفصیل                        |
-| ------------- | ----------------------------- |
-| `meeting_id`  | ڈائریائز کرنے والی میٹنگ (لازمی) |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-میٹنگ خلاصے کو محفوظ کرنے والی متعیّن باڈیز۔ ہر ایک اسٹیٹ سے `meeting_id` اور ایجنٹ قدم کا منظم `meeting_outcome` پے لوڈ (`{summary, enhancedNotes, actionItems[], decisions[]}`) پڑھتی ہے اور اپنا حصہ اپنی ٹیبل میں لکھتی ہے — نوٹس، ایکشن آئٹمز یا فیصلے۔ کسی تنزلی والے رن پر پہلے سے محفوظ قطاریں کبھی مٹائی نہیں جاتیں۔
-
-### دیگر بلٹ اِن باڈیز
-
-یہ بلٹ اِن پائپ لائنوں اور تیار کردہ orchestrations کی خدمت کرتے ہیں۔
-
-| باڈی کلید                          | تفصیل                                                                                                                                                                                                                                                                          |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | بین میٹنگ اسپیکر شناخت: ڈائریائز شدہ اسپیکرز کو محفوظ آواز پروفائلز سے ملاقاتا ہے اور پُراعتماد مماثلتیں خودکار طور پر لاگو کرتا ہے۔ پروفائلز/ایمبیڈنگز کے بغیر no-op۔                                                                                                          |
-| `meeting.updateTranscript`         | `diarization_spans` سے `Person N` لیبل لاگو کرتا ہے اور فی ونڈو ٹکڑوں کو فی اسپیکر باریوں میں ضم کرتا ہے، پھر صاف شدہ ٹرانسکرپٹ محفوظ کرتا ہے۔ جب ڈائریائزیشن نے کچھ پیدا نہ کیا ہو تو no-op۔                                                                                     |
-| `meeting.assemblePlayback`         | میٹنگ کا مکس شدہ پلے بیک ٹریک محفوظ رکھی گئی فی چینل WAVs سے تیار کرتا ہے۔ کوئی آڈیو محفوظ نہ رکھی گئی ہو تو no-op۔                                                                                                                                                              |
-| `orchestration.markPhase`          | کام کے DAG کے اختتام پر، بغیر آؤٹ پٹ والے ذیلی ٹکٹس کے لیے ناکامی کے سینٹینلز لکھتا ہے اور آرکیسٹریشن کو `synthesizing` پر بدل دیتا ہے۔                                                                                                                                           |
-| `orchestration.persistDeliverable` | ترکیب کا آؤٹ پٹ پیرنٹ ٹکٹ میں لکھتا ہے، اُسے مکمل کرتا ہے، حتمی نتیجہ پوسٹ کرتا ہے اور آرکیسٹریشن کو `completed` نشان زد کرتا ہے۔                                                                                                                                              |
-| `orchestration.awaitApproval`      | جزوی منظوری گیٹ: جب step کی node کلید orchestration کے منظور شدہ سیٹ میں ہو تو فوراً مکمل ہو جاتا ہے، ورنہ بعد کی منظوری کے دوبارہ شروع کرنے تک معطل رہتا ہے۔ 24 گھنٹے کے معطل step ٹائم آؤٹ سے مستثنیٰ ہے۔ |
-| `prReview.prepareContext`          | PR ریویو کا پہلا step: `REVIEW.md` اور path rules لوڈ کرتا ہے، diff کو پچھلے passes کے مقابل scope کرتا ہے، static diff rules چلاتا ہے اور طے کرتا ہے کون سے specialist reviewers چلیں گے۔          |
-| `prReview.coverage`                | پہلے reviewers کیا پڑھتے اور کیا پاتے ہیں، اور کون سی تبدیل شدہ فائلیں کسی نے نہیں کھولیں، اس کی فہرست دیتا ہے، اور طے کرتا ہے کہ gap review چلے یا نہیں۔          |
-| `prReview.collectDismissed`        | اس pass میں رد کیے گئے critical اور major findings کی فہرست دیتا ہے اور طے کرتا ہے کہ second check چلے یا نہیں۔                                                                                  |
-| `prReview.collectFindings`         | verifying lead کے لیے review space کے ہر کھلے finding کی فہرست دیتا ہے۔                                                                                                                     |
-| `prReview.finalize`                | PR-ریویو پائپ لائن کا آخری step: جمع شدہ ریویو نوڈز کو اتفاقِ رائے کی بالٹیوں میں ترتیب دیتا ہے اور فی PR فیصلہ شمار کرتا ہے۔                                                     |
-
-## رن اور step کی حالتیں
-
-| حالت           | مطلب                                                                             |
-| ------------- | ------- |
-| **زیرِ التوا**   | بنایا گیا، ابھی شروع نہیں ہوا                          |
-| **قطار میں**    | صرف رن: پائپ لائن کے **زیادہ سے زیادہ متوازی رنز** کے بھر جانے کی وجہ سے روکا گیا |
-| **چل رہا ہے**   | زیرِ اجرا                                         |
-| **معطل**       | کسی ایجنٹ، شخص، ہدف یا child رن کا انتظار؛ رن کے لیے، اس کی orchestration کی لاگت کی حد پر بھی روکا گیا |
-| **مکمل** | کامیابی سے ختم ہوا                             |
-| **ناکام**    | کسی خرابی پر ختم ہوا                               |
-| **چھوڑا گیا**   | صرف steps: کسی راؤٹر نے دوسری شاخ لی، کوئی upstream step چھوڑا گیا، یا `runWhen` پورا نہ ہوا |
-| **منسوخ** | کسی شخص یا سسٹم کے ذریعے روکا گیا |
-
-## قدم کے نتائج
-
-ایک step کی باڈی `StepResult` واپس کرتی ہے۔ `failed` کے سوا تمام فیکٹریاں ایک اختیاری `mutatedState` میپ قبول کرتی ہیں جو پائپ لائن اسٹیٹ میں ضم کر دیا جاتا ہے۔
-
-| فیکٹری                     | دستخط                                                           | تفصیل                                                                     |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | عام تکمیل؛ نیچے کے سننے والوں کا جائزہ لیا جاتا ہے                        |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | روٹر کی تکمیل؛ وہ نیچے والی شاخ چنتا ہے جس کی `routeKey` مماثل ہو          |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | معطل رکھیں جب تک کوئی مخصوص ڈومین ایونٹ ٹائپ رونما نہ ہو                   |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | معطل رکھیں جب تک فہرست کے تمام ٹاسکس حتمی حالت تک نہ پہنچ جائیں            |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | پائپ لائن رن مکمل ہو گیا — مزید کوئی قدم نہیں                             |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | قدم ایک خرابی کے پیغام کے ساتھ ناکام ہو گیا                               |
-
-## StepRetryPolicy
-
-ناکام ہونے والی نوڈ باڈی کے لیے دوبارہ کوشش کا رویہ (`PipelineNodeConfig.retryPolicy`؛ null دوبارہ کوششیں بند کر دیتا ہے)۔
-
-| فیلڈ             | ٹائپ                    | تفصیل                                                                                                                                         |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | پہلی کوشش سمیت کل کوششیں (3 = 1 کوشش + 2 دوبارہ کوششیں)؛ ≥ 1 ہونا لازم ہے          |
-| `backoff`        | `String` | `linear` یا `exponential` (ڈیفالٹ)                                                 |
-| `initialDelayMs` | `int`    | پہلی دوبارہ کوشش سے پہلے تاخیر، ملی سیکنڈ میں؛ بعد کی تاخیریں `backoff` کے مطابق بڑھتی ہیں |
-
-## PipelineNodeConfig
-
-فی نوڈ کنفیگریشن جو قدم کی تعریف کے اندر رکھی جاتی ہے۔ بلٹ اِن اور حسب ضرورت نوڈز، دونوں یہی شکل رکھتے ہیں؛ ہر باڈی صرف وہی فیلڈز پڑھتی ہے جن سے اُسے سروکار ہو۔
-
-| فیلڈ             | ٹائپ                    | تفصیل                                                                                                                                         |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | `{{key}}` تبدیلی والا پرامپٹ ٹیمپلیٹ                                                                                                           |
-| `script`         | `String?`               | `{{key}}` تبدیلی والی Bash اسکرپٹ باڈی                                                                                                         |
-| `agentId`        | `String?`               | ڈسپیچ کرنے کے لیے ورک اسپیس کے دائرے کا ایجنٹ UUID                                                                                             |
-| `inputKeys`      | `List<String>`          | وہ اسٹیٹ کلیدیں جو یہ نوڈ بطور اِن پٹ لیتا ہے                                                                                                  |
-| `repoIds`        | `List<String>`          | وہ ریپوز جو `messaging.createSpace` نوڈ چیک آؤٹ کرتا ہے۔ اسے ایجنٹ step پر محفوظ کرنا مسترد کیا جاتا ہے |
-| `outputKey`      | `String?`               | وہ اسٹیٹ کلید جس کے تحت اِس نوڈ کا آؤٹ پٹ لکھا جاتا ہے                                                                                          |
-| `label`          | `String?`               | کینوس پر دکھایا جانے والا انسانی لیبل (ڈیفالٹ طور پر قدم کی ID)                                                                                |
-| `outputSchema`   | `Map<String, dynamic>?` | JSON Schema (ذیلی مجموعہ) جسے آؤٹ پٹ ویلیو پورا کرے                                                                                            |
-| `reducer`        | `String?`               | جب متوازی شاخیں ایک ہی `outputKey` لکھیں تو ضم کرنے کی حکمت عملی: `append`، `mergeLists`، `mergeMaps`، `sum` یا `override` (ڈیفالٹ)           |
-| `retryPolicy`    | `StepRetryPolicy?`      | باڈی ناکام ہونے پر دوبارہ کوشش کی پالیسی؛ null = ایک ہی کوشش                                                                                    |
-| `continueOnFail` | `bool`                  | جب true ہو تو کوئی حتمی ناکامی رن کو ناکام نہیں کرتی؛ خرابی `state['_stepErrors'][stepId]` کے تحت رکھ دی جاتی ہے                                |
-| `timeoutMs`      | `int?`                  | نوڈ باڈی کے لیے وال-کلاک ٹائم آؤٹ، ملی سیکنڈ میں؛ null = کوئی ٹائم آؤٹ نہیں                                                                      |
-| `teamId`         | `String?`               | ڈسپیچ کرنے والی ٹیم (`team.dispatch` نوڈز)؛ `agentId` کے ساتھ باہم ناسازگار                                                                     |
-| `dispatchMode`   | `String?`               | ٹیم کے عمل درآمد کا موڈ: `allParallel` یا `manager`                                                                                            |
-| `extras`         | `Map<String, dynamic>`  | آزاد شکل والی، باڈی کے لیے مخصوص کنفیگ (مثلاً `iterableKey`، `pipelineId`، شرط کے ٹری)                                                          |
-
-ہر باڈی کا احترام کرنے والے extras:
-
-| کلید | تفصیل |
-| ---------------------- | ----------- |
-| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`۔ step صرف اس وقت چلتا ہے جب کلید کی قدر `in` میں ہو (فہرست میں `null` لاپتہ کلید سے مماثل ہوتا ہے)؛ ورنہ اسے چھوڑا گیا ریکارڈ کیا جاتا ہے، جس میں `skippedOutput` `outputKey` کے تحت لکھا جاتا ہے اور `skippedReason` رن پر دکھایا جاتا ہے |
-| `extras.failedOutput`  | `continueOnFail` کے ساتھ، جب step ناکام ہو تو `{failed: true, error: …}` کی جگہ `outputKey` کے تحت چھوڑا گیا متن |
-| `extras.idempotent`    | `false` اُس step کو نشان زد کرتا ہے جس کا side effect دہرایا نہیں جانا چاہیے: اگر چلتے ہوئے سرور رک گیا تو رن اسے دوبارہ چلانے کے بجائے ناکام ہو جاتا ہے |
+| پیلیٹ ID | نام | قسم | باڈی کی |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Bash اسکرپٹ / PR برانچ کلون کریں | `listen` | `pipeline.bashScript` *(صرف ایڈمن؛ سینڈ باکس شدہ)* |
+| `messaging.createSpace` | گفتگو کھولیں | `listen` | `messaging.createSpace` |
+| `prReview.comment` | PR پر تبصرہ پوسٹ کریں | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | ریویور / حسبِ ضرورت / مجتمع کریں | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | ہدف کا تعاقب کریں | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | اسپیس میں پوسٹ کریں / اطلاع بھیجیں | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | راؤٹرز (switch / fileExists) | `router` | `pipeline.condition` |
+| `team.dispatch` | ٹیم ڈسپیچ | `listen` | `team.dispatch` |
+| `human.gate` | منظوری گیٹ | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | ہر ایک کے لیے / ذیلی پائپ لائن کال کریں | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | worktrees صاف کریں | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | بیک اپ لیں / پرانے بیک اپس حذف کریں | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## قدم کی اہم باڈی کنفیگز
+
+- **`pipeline.bashScript`:** `script`، `outputKey`۔ ہوسٹ OS سینڈ باکس (`<cc_root>/pipelines/<runId>/`) میں چلتا ہے؛ اگر `repo_full_name` سیٹ ہو تو صرف پڑھنے والا `GH_TOKEN`؛ `<stepId>_runDir` لکھتا ہے۔
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`)، `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`۔ `pipeline_space_id` شائع کرتا ہے۔
+- **`conversation.promptAgent`:** `agentId`، `prompt`، `outputKey`، `outputSchema`، `extras.{spaceId, conversationTitle, mode}`۔ `submit_output` کو جمع کرتا ہے؛ حل نہ ہونے والے `{{key}}` پر ناکام ہوتا ہے۔
+- **`goal.pursue`:** `agentId`، `prompt`، `outputKey`، `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`۔ 24 گھنٹے کے معطل ٹائم آؤٹ سے مستثنیٰ۔
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`، `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`، `and`/`or`/`not` → `"true"`/`"false"`) یا `extras.switchKey` + `cases[]` + `default`۔
+- **`prReview.comment`:** `repo_full_name`، `pr_number` (صرف ٹریگر پے لوڈ)، `consolidated_findings` یا `extras.message` (`@`-mentions بے اثر کیے جاتے ہیں) پڑھتا ہے۔
+- **`team.dispatch`:** `teamId`، `prompt`، `dispatchMode` (`allParallel` \| `manager`)، `outputKey`، `extras.spaceId`۔
+- **`human.gate`:** `agentId`، `prompt?`، `outputKey` (ڈیفالٹ `approval_decision`)، `outputSchema` (`{decision, reason}`)۔
+- **`flow.forEach`:** `agentId`، `prompt`، `extras.{iterableKey, itemKey, spaceId}`، `outputKey` (ایک مجتمع ڈسپیچ)۔
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`، `inputKeys`، `outputKey` (خود کو دوبارہ کال نہیں کر سکتا)۔
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** پرانے worktrees صاف کرتا ہے (`ticket_id`، `repo_full_name`+`pr_number`، `space_id`، یا مکمل جھاڑو)، بیک اپ اور پرُوون (`extras.retentionDays`، ڈیفالٹ 30)، tree-sitter انڈیکس، اسکل اسکین۔
+- **اندرونی باڈیز:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`، `orchestration.{markPhase, persistDeliverable, awaitApproval}`، `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`۔
+
+## رن اور قدم کی حالتیں، نتائج اور کنفیگ
+
+- **حالتیں:** `Pending`، `Queued` (کنکرنسی کی حد)، `Running`، `Suspended` (24 گھنٹے کی حد، سوائے آرکیسٹریشن منظوریوں اور اہداف کے)، `Completed`، `Failed`، `Skipped`، `Cancelled`۔
+- **`StepResult` فیکٹریاں:** `ok`، `route(key)`، `suspendUntilEvent(type)`، `suspendUntilTasksComplete(ids)`، `terminal`، `failed(msg)`۔
+- **`PipelineNodeConfig`:** `prompt`، `script`، `agentId`، `teamId`، `dispatchMode`، `inputKeys`، `repoIds`، `outputKey`، `label`، `outputSchema`، `reducer` (`append`، `mergeLists`، `mergeMaps`، `sum`، `override`)، `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`)، `continueOnFail`، `timeoutMs`، `extras` (`runWhen`، `failedOutput`، `idempotent: false`)۔
+
+## ٹریگر ڈومین ایونٹس (24)
+
+تمام رنز کو `workspace_id`، `pipeline_run_id`، `step_id` اور `requested_by_user_id` (جب صارف نے شروع کیا ہو) ملتے ہیں۔ فعال رن کے دوران ڈپلیکیٹ ایونٹس یکجا کیے جاتے ہیں (سوائے `SpaceDeleted`، `SpaceArchived` اور `EnvironmentProcessExited` کے)۔
+
+| گروپ | انتخاب کنندہ کا لیبل | ایونٹ کی قسم | پے لوڈ متغیرات |
+| --- | --- | --- | --- |
+| **PRs** | بیرونی PR کھلا | `ExternalPrDetected` | `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `author` |
+| | PR شائع ہوا | `PullRequestPublished` | `pr_id`، `repo_owner`، `repo_name` |
+| | PR کی حالت بدلی *(فلٹر کے قابل)* | `PullRequestStatusChanged` | `status`؛ `pr_id`، `repo_full_name`، `pr_number` |
+| | PR merge ہوا | `PrMerged` | `pr_id`، `agent_id` |
+| | PR کا head بدلا | `PrHeadChanged` | `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `previous_head_sha`، `head_sha` |
+| | ریویو باسی ہو گیا | `ReviewBecameStale` | `space_id`، `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `reviewed_head_sha`، `head_sha` |
+| **ٹکٹس** | ٹکٹ بنایا گیا | `TicketCreated` | `ticket_id` |
+| | ٹکٹ کی حالت بدلی | `TicketStatusChanged` | `ticket_id`، `from`، `to` |
+| | ٹکٹ تفویض ہوا | `TicketAssigned` | `ticket_id`، `ticket_title`، `ticket_body`، `ticket_url` |
+| | ٹکٹ مکمل ہوا | `TicketCompleted` | `ticket_id` |
+| | ٹکٹ ناکام ہوا | `TicketFailed` | `ticket_id`، `error_message` |
+| | ٹکٹ منسوخ ہوا | `TicketCancelled` | `ticket_id` |
+| **اسپیسز** | پیغام موصول ہوا | `MessageReceived` | `space_id`، `message_id`، `sender_name`، `content_preview`، `is_agent_message` |
+| | اسپیس حذف ہوئی / آرکائیو ہوئی | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | اسپیس کی provisioning بدلی | `SpaceProvisioningChanged` | `space_id`، `status` |
+| **ماحول** | ماحول کی حالت بدلی | `EnvironmentStatusChanged` | `space_id`، `environment_id`، `status` |
+| | ماحول تیار ہوا | `EnvironmentReady` | `space_id`، `environment_id`، `url` |
+| | ماحول ختم کیا گیا | `EnvironmentDestroyed` | `space_id`، `environment_id` |
+| | ماحول کا پراسیس ختم ہو گیا | `EnvironmentProcessExited` | `space_id`، `environment_id`، `component_id`، `exit_code` |
+| **ورک اسپیس** | ریپو شامل ہوا | `RepoAdded` | `repo_id`، `repo_local_path`، `repo_name`، `analyze_architecture` |
+| | اسکل اپ ڈیٹ ہوئی | `SkillUpdated` | `slug`، `origin`، `computed_hash`، `scan_verdict` |
+| | بجٹ کی حد عبور ہوئی | `BudgetThresholdCrossed` | `scope_type`، `scope_id`، `spent_micros`، `budget_micros`، `is_hard_stop` |
+| | میٹنگ ریکارڈنگ رُک گئی | `MeetingRecordingStopped` | `meeting_id`، `title`، `user_notes`، `transcript`، `summary_instructions` |
+
+**دیگر آغاز:** دستی (اعلان شدہ ان پٹس؛ Repository `repo_id`، `repo_local_path`، `repo_full_name`، `repo_owner`، `repo_name` سیٹ کرتا ہے)، شیڈول (`trigger_id`، `planned_at`)، ویب ہک (`trigger_id`، `raw_body`، `payload`، `eventAction`)۔
+
+**غیر ٹریگر ایونٹس (صرف ایپ، الرٹس اور بیداریاں):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`)، `AgentRunCompleted`، `AgentAwaitingInput`، `AgentInputResolved`، `AgentActionBlocked`، `Task*`، `GoalSettled`، `WakeRuleEnded`، `ImprovementProposed`، `WaitingDigest`، `PrReviewRequested`، `PrMentioned`، `ExternalPrMerged`، `PrReminderDue`، `PrWatch*`، `PipelineRun*`، `PipelineNotificationRequested`، `TicketReassigned`، `TicketDetailsUpdated`، `SpaceCreated`، `DocumentChanged`، `RebacTupleChanged`، `Workspace*`، `ImportedAuthorityAccepted`، `CalendarAuthExpired`، `MeetingStartingSoon`، `RigControlChanged`، `RigReaped`، `RigClosedEvent`۔
 
 ## مزید دیکھیں
 
-- [پائپ لائنز](/ur-PK/ہدایت-نامہ/تصورات/پائپ-لائنز/)
-- [پائپ لائن بنائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/پائپ-لائن-بنائیں/)
-- [پائپ لائن ٹریگرز](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/پائپ-لائن-ٹریگرز/)
-- [پائپ لائن چلائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/پائپ-لائن-چلائیں/)
-- [ڈومین ایونٹس](/ur-PK/ہدایت-نامہ/حوالہ/ڈومین-ایونٹس/): trigger events اور وہ variables جو وہ بھیجتے ہیں
+- [پائپ لائنز اور ٹریگرز](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/پائپ-لائن-بنائیں/)
+- [ٹکٹس، پائپ لائنز اور آرکیسٹریشن](/ur-PK/ہدایت-نامہ/تصورات/ٹکٹس/)
+- [ایجنٹ کنفیگریشن اور ٹکٹ کا لائف سائیکل](/ur-PK/ہدایت-نامہ/حوالہ/ایجنٹ-کنفیگریشن/)

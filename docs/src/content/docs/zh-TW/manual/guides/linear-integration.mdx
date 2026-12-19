@@ -1,108 +1,50 @@
 ---
-title: 設定 Linear 整合
-description: 登入 Linear、連接工作區的 Linear 自動化，並為新工單選擇 Linear 做為工單供應商。
+title: Linear 與外部追蹤器
+description: 為個人動作連接 Linear、為工作區自動化連接 Linear，或將工單保留在 Control Center 本機。
 slug: zh-TW/手冊/操作指南/linear-整合
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-Linear 在 Control Center 中有兩種身分，而且兩者都是瀏覽器登入：你自己的，用於你做的事；以及工作區的 Control Center 應用程式，用於代理與管線做的事。對於保存在 Control Center 本身的工單，兩者皆不需要；請參閱[建立與管理工單](/zh-TW/手冊/操作指南/管理工單/)。
+依預設，工單會存放在 Control Center 本機（**本機**）。若要使用 **Linear**，請同時連接你的個人登入（用於你執行的動作）與工作區自動化（用於同步、管線與代理）。Jira 與 ClickUp 已列在設定中，但尚無法使用。
 
-## 先決條件
+## 為工作區啟用 Linear
 
-- 伺服器能讓人們登入 Linear：透過 Control Center Connect，或使用伺服器自己的
-  Linear 應用程式（[註冊你自己的 Linear 應用程式](#註冊你自己的-linear-應用程式)）。
-  由伺服器擁有者在 **設定 → 伺服器 → 單一登入** 中選擇
-- 一位工作區管理員，負責選擇 Linear 做為工單供應商並連接 Linear 自動化
+1. 工作區管理員開啟 **設定 → 工作區 → 整合 → 工單**，並將 **工單供應商** 設為 **Linear**。
+2. 點按 **連接 Linear 以進行自動化**，並在瀏覽器中核准此應用程式存取你的 Linear 工作區（自動化的議題與留言會以 Control Center 身分顯示，而非以個人身分）。
 
-## 為工作區選擇 Linear
+若瀏覽器顯示 8 個字元的代碼（Control Center Connect），請將其輸入對話框，或讓 `control-center://` 連結自動完成。
 
-1. 前往 **設定 → 工作區 → 整合**，找到**工單**卡片
-2. 將**工單供應商**設為 **Linear**
+## 個人登入
 
-此後你建立的工單都會是 Linear 工單。**本機**會把工單保存在這台伺服器自己的資料庫中，並隱藏 Linear 相關列。Jira 與 ClickUp 已列出，但目前尚無法使用。
+1. 開啟 **設定 → 你 → 個人資料 → 工單**。
+2. 點按 **登入 Linear**，並在瀏覽器中核准。
 
-## 登入 Linear
+你自己的 Linear 動作一律使用你的個人登入（不會退而使用其他人的登入）。除非工作區使用自己的登入應用程式，否則可跨所有工作區運作。代理透過 Control Center 工具寫入 Linear，這些工具會先查詢 **寫入外部追蹤器** 防護機制。
 
-你自己的 Linear 登入位於**設定 → 你 → 個人資料**中的**工單**卡片：
+<details>
+<summary>註冊你自己的 Linear OAuth 應用程式（伺服器或工作區）</summary>
 
-1. 點選**登入 Linear**
-2. 在瀏覽器中核准
-3. 使用伺服器自己的應用程式時，對話方塊會自行察覺。透過 Connect 時，請輸入瀏覽器
-   顯示的 8 個字元代碼，或讓它透過 `control-center://` 連結開啟 Control Center
+**伺服器範圍（伺服器擁有者，於 `Use my own apps` 下）：**
+1. 在 [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new) 建立 OAuth 應用程式。
+2. 從 **設定 → 伺服器 → 單一登入 → 供應商應用程式 → Linear** 加入兩個回呼網址：`<server origin>/oauth/linear/callback` 與 `<server origin>/oauth/linear_app/callback`。
+3. 貼上 **用戶端 id**（使用 PKCE，無需用戶端密鑰）。可選擇新增 **服務 API 金鑰**（伺服器 `.env` 中的 `LINEAR_API_KEY`，絕不會在 shell 環境中匯出），作為備用的自動化驗證。
 
-你從 Control Center 在 Linear 中做的任何事，都只使用這個登入，別無其他。如果你
-尚未登入，應用程式會請你登入，而不是以別人的身分行事。
+**僅限一個工作區（管理員）：** 在 **設定 → 工作區 → 整合 → Control Center Connect** 下，選取 **使用我自己的應用程式**，點按 **套用**，然後在 **Linear 應用程式** 卡片中填入回呼網址與 **用戶端 id**（以及可選的 **服務 API 金鑰**）。變更用戶端 id 會讓該工作區中的所有人登出 Linear，並中斷自動化。
 
-此登入在伺服器上的每個工作區都有效，除非某個工作區有自己的登入應用程式：該工作區會保有自己的 Linear 登入，而卡片會說明適用哪一種。
+</details>
 
-## 連接 Linear 自動化
+## 常見問題排解
 
-**Linear 自動化**這一列位於**設定 → 工作區 → 整合**中的**工單**卡片，是工作區在 Linear 中的 Control Center 應用程式。工單同步、
-管線與代理都用它寫入，因此自動建立的議題與留言會以 Control Center 的身分出現，
-而不是某個人。
-
-1. 由工作區管理員點選**連接 Linear 以進行自動化**
-2. 他在瀏覽器中為該 Linear 工作區核准這個應用程式，方式同上
-
-接著該列會顯示「已連接到 _你的 Linear 工作區_」。只有工作區管理員能連接或中斷
-它。
-
-代理透過 Control Center 自己的工具寫入工單，這些工具會先詢問**寫入外部追蹤器**規則。
-
-## 註冊你自己的 Linear 應用程式
-
-當你選擇**使用我自己的應用程式**時，請使用你自己的應用程式；在 Connect 下，伺服器的應用程式與服務 API 金鑰仍會保存，但不會使用。
-
-1. 在
-   [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
-   建立一個 OAuth 應用程式
-2. 原封不動地加入 **設定 → 伺服器 → 單一登入 → 供應商應用程式 → Linear** 在
-   **回呼網址**下顯示的兩個回呼網址：
-   `<server origin>/oauth/linear/callback` 與
-   `<server origin>/oauth/linear_app/callback`
-3. 將**用戶端 id** 貼到 Linear 區塊中
-
-沒有客戶端密鑰：伺服器改以 PKCE 登入。
-
-同一個區塊還接受選填的**服務 API 金鑰**。它是伺服器自己的 Linear 憑證，供尚未連接
-Linear 自動化的工作區進行自動化。請把它保存在**設定**中，或在伺服器的 `.env` 檔案
-中寫成 `LINEAR_API_KEY`：若 `LINEAR_API_KEY` 被匯出到行程環境中，伺服器會拒絕
-啟動。
-
-## 為一個工作區設定自己的 Linear 應用程式
-
-工作區可以改用自己的應用程式登入 Linear，而不使用伺服器的。只有工作區管理員或擁有者能設定。
-
-1. 依照上方步驟建立 Linear OAuth 應用程式
-2. 前往 **設定 → 工作區 → 整合**。在 **Control Center Connect** 卡片上選擇**使用我自己的應用程式**，然後點選**套用**
-3. 在**工單**下會出現 **Linear 應用程式**卡片。將該卡片在**回呼網址**下顯示的兩個回呼網址，原封不動地加入 Linear 應用程式
-4. 貼上它的**用戶端 id**，並可選擇為此工作區的自動化填入**服務 API 金鑰**
-
-此工作區的應用程式之後會回應此工作區中所有 Linear 登入與自動化請求，無論伺服器以何種方式讓人們登入。它絕不會退回伺服器的應用程式或 Connect：在設定用戶端 id 之前，此工作區的 Linear 會關閉，且該卡片會說明缺少什麼。其服務 API 金鑰只在此處使用；若沒有它，同步就需要**連接 Linear 以進行自動化**。
-
-切換工作區的登入應用程式，或變更工作區的客戶端 ID，會讓此工作區中的所有人登出 Linear，並中斷其自動化。他們需透過新的應用程式重新登入。
-
-## 疑難排解
-
-### Linear 這一列表示尚未設定登入
-
-伺服器既沒有自己的 Linear 應用程式，也沒有 Connect。由伺服器擁有者在
-**設定 → 伺服器 → 單一登入** 中擇一設定。當工作區使用自己的應用程式時，該列會改為顯示設定尚未完成：工作區管理員需在 **設定 → 工作區 → 整合** 的 **Linear 應用程式**卡片中加入用戶端 id。
-
-### 工單同步因驗證錯誤而失敗
-
-工作區尚未連接 Linear 自動化，而伺服器也沒有服務 API 金鑰，因此同步沒有任何憑證
-可用。由工作區管理員點選**連接 Linear 以進行自動化**。
-
-### 連接自動化時表示該 Linear 工作區已在別處連接
-
-該 Linear 工作區的 Control Center 應用程式已經連接到另一台 Control Center 伺服器。
+- **「尚未設定登入」：** 伺服器擁有者需要在 **設定 → 伺服器 → 單一登入** 中選擇 Connect 或註冊 Linear 應用程式（或由工作區管理員完成 **Linear 應用程式** 卡片）。
+- **同步驗證錯誤：** 點按 **設定 → 工作區 → 整合** 中的 **連接 Linear 以進行自動化**。
+- **「Linear 工作區已連接到其他地方」：** 該 Linear 工作區的 Control Center 應用程式已連結到另一台伺服器。
 
 ## 相關指南
 
-- [建立與管理工單](/zh-TW/手冊/操作指南/管理工單/)
-- [設定 GitHub 整合](/zh-TW/手冊/操作指南/github-整合/)
+- [工單與專案](/zh-TW/手冊/操作指南/管理工單/)
+- [GitHub、GitLab 與 Bitbucket](/zh-TW/手冊/操作指南/連接程式碼託管/)
+- [託管 Control Center Connect](/zh-TW/手冊/操作指南/執行-connect-伺服器/)
 
 ## 相關概念
 
-- [工單與委派](/zh-TW/手冊/概念/工單/)
+- [工單、管線與編排](/zh-TW/手冊/概念/工單/)

@@ -1,106 +1,43 @@
 ---
-title: Mod kod
-description: Cara ejen menulis skrip pendek yang memanggil alatnya dan bukannya memanggilnya satu demi satu, bila larian boleh melakukannya, cara skrip dibaca dalam perbualan, dan cara ia dikurung serta direkodkan.
+title: Konteks alat dan mod kod
+description: Sebab ejen melihat set alat langsung yang kecil di hadapan, cara cache prompt kekal panas, dan cara skrip mod kod memanggil alat dengan selamat dalam proses yang dikunci.
 slug: ms-MY/manual-pengguna/konsep/mod-kod
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-Ejen biasanya memanggil alatnya satu demi satu. Setiap panggilan ialah satu giliran model: ejen meminta panggilan itu, hasilnya kembali ke dalam konteks, dan ejen membacanya sebelum meminta yang seterusnya. Bagi kerja yang kebanyakannya mekanikal, seperti membaca dua puluh fail untuk mencari tiga yang penting atau menyemak setiap tiket terbuka untuk satu label, kebanyakan giliran itu dan kebanyakan konteks itu dihabiskan untuk hasil yang ejen buang.
+Menghantar semua ~200 alat Control Center pada setiap giliran membazirkan token dan menjejaskan ketepatan model (ketepatan pemilihan menurun melebihi ~30–50 alat disebabkan penerangan yang bertindih). Control Center menyelesaikan kedua-duanya dengan **set alat langsung yang kecil**, **pemuatan mesra cache prompt**, dan **mod kod (`repl`)**.
 
-Mod kod ialah satu alat, `repl`. Dengannya ejen menulis skrip JavaScript pendek yang memanggil alat lainnya, menggelung, menapis dan menggabungkan hasilnya, dan memulangkan hanya apa yang diperlukan. Satu panggilan `repl` boleh melakukan kerja berpuluh-puluh giliran alat, dan hanya jawapan skrip itu yang masuk ke dalam konteks.
+## Alat langsung, alat skrip sahaja, dan alat tertangguh
 
-Setiap larian mempunyai `repl` apabila pelayan boleh menjalankan skrip. Tiada apa yang perlu dihidupkan: lihat [Apabila larian mempunyai `repl`](#apabila-larian-mempunyai-repl).
+1. **Set langsung (~15 alat):** alat fail/shell teras (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, dan kata kerja hasil mod — sentiasa dihantar sepenuhnya.
+2. **Alat skrip sahaja (apabila `repl` tersedia):** dicapai di dalam skrip JavaScript melalui `tools.<name>(args)`. Skema mereka tidak sekali-kali sampai ke prompt model, menjimatkan token dan memastikan hasil perantaraan tidak masuk ke dalam konteks.
+3. **Alat tertangguh (dimuatkan pada penggunaan pertama):** alat yang skrip tidak boleh panggil (kelulusan, delegasi, kemahiran, dasar, `eval`, `compact`) hanya muncul mengikut nama dan dimuatkan atas permintaan melalui `search_tools` (harness terbina) atau panggilan langsung pertama. Dengan `--tool-deferral=off`, penangguhan dimatikan manakala skrip sahaja kekal skrip sahaja.
 
-## Apa yang boleh dilakukan oleh skrip
+Klien MCP luaran sentiasa melihat `tools/list` penuh (hanya larian ejen yang dimulakan oleh Control Center menerima permukaan `repl` yang dipangkas).
 
-Skrip ialah JavaScript biasa, ditulis sebagai badan fungsi async, jadi `await` dan `return` berfungsi pada peringkat atas. Setiap panggilan `repl` memulakan jurubahasa baharu yang kosong.
+## Caching prompt
 
-- **Panggil alat.** `await tools.read({ path: "README.md" })` memanggil alat dan menyelesaikan kepada hasilnya, atau menolak dengan ralat apabila panggilan gagal atau ditolak. Panggilan yang tidak bergantung antara satu sama lain boleh dijalankan serentak dengan `Promise.allSettled`.
-- **Cari alat.** `searchTools(query)` dan `describeTool(name)` mencari mana-mana alat yang boleh dipanggil oleh skrip, termasuk alat pelayan MCP yang bersambung.
-- **Pulangkan hasil.** Hanya apa yang dipulangkan atau dicetak oleh skrip sahaja yang kembali kepada ejen.
-- **Simpan nilai.** `store(key, value)` dan `load(key)` menyimpan nilai JSON kecil antara skrip bagi perbualan dan ejen yang sama. Skrip juga boleh membuat halaman melalui sejarah perbualan dan output alat terdahulu.
-- **Tanya seseorang.** `await tools.ask_user({ question, options })` mengajukan soalan dan menunggu jawapan.
+Cache prompt pembekal sepadan dengan awalan bait yang tepat (bacaan kos ~10% daripada token segar dan menjimatkan had kadar pada Anthropic). Untuk mengekalkan kadar capaian yang tinggi, harness **hanya menambah**: mesej baharu di hujung dan skema alat yang baru dimuatkan *selepas* blok alat yang dicache. Alat dan prompt sistem dicache selama sejam; subejen berbentuk sama memperlahankan permulaan supaya adik-beradik membaca entri cache anak pertama dan bukannya membina semula.
 
-Skrip tidak mempunyai akses kepada sistem fail, rangkaian, proses, modul atau persekitaran: tiada `fetch`, `require`, `import` atau `process`. Satu-satunya jalan keluar ialah panggilan alat, dan setiap panggilan alat melalui semakan yang sama seperti panggilan yang dibuat ejen secara langsung. Panggilan alat yang telah dibuat oleh skrip tidak dibatalkan apabila skrip itu gagal selepas itu.
+## Mod kod (`repl`)
 
-Senarai penuh apa yang dimiliki skrip terdapat dalam [rujukan `repl`](/ms-MY/manual-pengguna/rujukan/alat-ejen/#repl--jalankan-skrip-yang-memanggil-alat-anda).
+Apabila pelari skrip pelayan melepasi semakan kunci permulaannya, setiap larian mendapat **`repl`**: skrip async JavaScript biasa (`await` dan `return` peringkat atas) yang melalui gelung, menapis, menjalankan panggilan alat `Promise.allSettled` selari, menyimpan nilai JSON kecil (`store`/`load`), mencari alat (`searchTools`/`describeTool`), dan memulangkan hanya apa yang ejen perlukan.
 
-## Alat yang ejen panggil secara langsung
+- **Pemeriksaan sama, tiada pintasan:** skrip tidak mempunyai `fetch`, `fs`, `require`, `import`, atau `process`. Setiap panggilan `tools.<name>()` bersarang melepasi penapis mod, guardrail, dan gesaan kelulusan yang sama seperti panggilan langsung (kad menunjukkan **Daripada skrip yang sedang dijalankan oleh ejen** dengan **Tunjuk skrip**).
+- **Had anti-banjir:** maksimum **10** kelulusan dan **10** soalan setiap skrip. Menolak satu panggilan menolak semua panggilan berpagar yang tinggal dalam skrip itu.
+- **Tiada alat hilang apabila gagal:** jika pelayan tidak dapat memulakan skrip atas sebab infrastruktur, larian kembali kepada memuatkan alat tersebut pada penggunaan pertama untuk baki hayatnya (tanpa meluaskan kebenaran).
+- **Rekod audit penuh:** setiap skrip dilog sebelum dimulakan dan disenaraikan di bawah **Kebolehcerapan → Pelaksanaan kod** (sumber, output, CPU/memori, dan setiap panggilan bersarang dengan argumen yang disunting).
 
-Ejen memanggil satu set langsung kecil mengikut nama (alat fail dan shell, soalan, subejen, senarai semak, carian memori, mesej dan kata kerja tersendiri modusnya) serta `repl`. Setiap alat lain dicapai dengan salah satu daripada dua cara:
+## Cara skrip dikurung (`cc_codemode`)
 
-- **Daripada skrip sahaja**, apabila skrip boleh memanggilnya. Huraiannya tidak pernah sampai kepada model, jadi ia tidak menelan kos dalam prompt. Jika dipanggil secara langsung juga, ia menjawab dengan cara memanggilnya daripada skrip.
-- **Dimuatkan pada penggunaan pertama**, apabila skrip mungkin tidak memanggilnya: alat yang memulakan atau menghantar mesej kepada larian ejen lain, memutuskan kelulusan, menukar dasar atau kemahiran, memadam atau mengautomasikan sebahagian Control Center, mengekalkan keadaannya sendiri (`eval`) atau menulis semula perbualan (`checkpoint`, `rewind`, `compact`). Ejen melihat nama itu, dan memanggilnya akan memuatkannya.
+Skrip tidak sekali-kali dijalankan di dalam `cc_server`. Setiap satu dijalankan dalam proses `cc_codemode` QuickJS-NG yang berasingan yang mengunci dirinya *sebelum* membaca skrip: seccomp + had sumber pada Linux, profil Seatbelt tolak-lalai pada macOS, atau AppContainer + job object pada Windows. Ia tidak mempunyai pembolehubah persekitaran, kelayakan, dan akses fail/rangkaian sifar — satu-satunya salurannya ialah kembali ke pelayan.
 
-[Konteks alat dan caching prompt](/ms-MY/manual-pengguna/konsep/konteks-alat/) menerangkan mengapa set langsung adalah kecil dan sama dengan atau tanpa `repl`. Senarai tepat terdapat dalam rujukan [alat MCP](/ms-MY/manual-pengguna/rujukan/alat-mcp/#langsung-khusus-skrip-atau-dimuatkan-pada-penggunaan-pertama) dan [alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-ejen/#semua-alat).
+## Panduan berkaitan
 
-Mod kod tidak pernah menambah alat yang tidak dibenarkan oleh modus perbualan. Penapis alat modus digunakan dahulu, dan skrip hanya boleh memanggil apa yang tinggal.
+- [Pembekal model dan penyesuai](/ms-MY/manual-pengguna/panduan-cara/penyesuai/#laraskan-konteks-alat-dan-caching-prompt)
+- [Kos, kebolehcerapan, dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
 
-## Apabila larian mempunyai `repl`
+## Konsep berkaitan
 
-Sesuatu larian mempunyai `repl` apabila pelari skrip pelayan melepasi semakan kuncian ([Cara skrip dikurung](#cara-skrip-dikurung)). Tiada tetapan yang mengubah itu. Larian masih tidak mempunyai `repl` apabila pelari tidak dapat mengunci dirinya pada mesin pelayan, pada demo awam, apabila larian tidak tergolong dalam mana-mana ruang kerja, atau apabila had ruang kerja atau log larian tidak dapat dibaca atau ditulis. Larian sebegitu memanggil semua alatnya secara langsung.
-
-Mod kod berfungsi untuk larian ejen terbina dan untuk ejen yang mencapai alat Control Center melalui titik akhir MCP-nya, seperti Claude Code. Hanya larian yang dimulakan oleh Control Center mendapat `repl` pada titik akhir itu; mana-mana klien lain dihantar setiap alat kecuali `repl`.
-
-**Tetapan → Ruang kerja → Mod kod** menunjukkan **Tidak tersedia** dengan sebab pelayan apabila pelayan ini tidak dapat menjalankan skrip, dan **Lihat pelaksanaan kod** membuka senarai skrip yang telah dijalankan.
-
-### Apabila skrip tidak boleh dijalankan
-
-Larian tidak sekali-kali kehilangan alat kerana pelayan tidak dapat menjalankan skripnya. Apabila pelayan menolak skrip atas sebab yang bukan sebab skrip itu sendiri (skrip tidak tersedia, tiada tempat pelari dibebaskan tepat pada masanya, rekodnya tidak dapat ditulis, atau pelari tidak dapat dimulakan atau tidak dapat mengunci dirinya), larian itu berhenti menggunakan skrip sepanjang hayatnya:
-
-- larian ejen terbina mengekalkan `repl`, dan setiap alat yang sebelum ini hanya dicapai daripada skrip kini dimuatkan pada penggunaan pertama;
-- larian pada titik akhir MCP dihantar senarai alat dengan setiap alat dan tanpa `repl`, dan kliennya diberitahu bahawa senarai itu telah berubah.
-
-Alat-alat itu melalui penapis modus, guardrail dan kelulusan yang sama seperti sebelum ini. Skrip yang gagal atas akaunnya sendiri, dengan membaling ralat, kehabisan had atau panggilannya ditolak, tidak mengubah apa-apa.
-
-Apabila pelari gagal bermula atas sebab yang bukan sebab skrip, pelayan mengulang semakan kuncian, paling kerap sekali seminit, dan berhenti atau menyambung semula menjalankan skrip berdasarkan keputusannya. Hanya semakan yang gagal semasa pelayan bermula memerlukan mula semula.
-
-## Had
-
-Setiap skrip berjalan di bawah had masa, masa pemproses, memori, panggilan alat, panggilan serentak dan output yang dibaca oleh ejen. Pentadbir ruang kerja melarasnya dalam **Tetapan → Ruang kerja → Mod kod** (**Laras had**); ejen boleh meminta kurang untuk satu skrip, tidak pernah lebih. Masa yang dihabiskan skrip untuk menunggu seseorang tidak dikira. Pemilik pelayan mengehadkan berapa banyak skrip berjalan serentak dan berapa banyak memori yang boleh digunakan oleh satu skrip, dan tiada ruang kerja, mahupun satu larian tunggal bersama subejen-subejennya, boleh mengambil setiap tempat. Lalai dan julat terdapat dalam [rujukan `repl`](/ms-MY/manual-pengguna/rujukan/alat-ejen/#had).
-
-## Kelulusan dan soalan
-
-Panggilan alat daripada skrip diperiksa sama seperti panggilan langsung: penapis alat modus, [guardrail tindakan](/ms-MY/manual-pengguna/konsep/guardrail/), gesaan kelulusan dan semakan alat itu sendiri. Skrip tidak boleh melakukan apa-apa yang ejen tidak boleh lakukan dengan memanggil alat itu sendiri.
-
-Apabila panggilan skrip memerlukan kelulusan, kad kelulusan menyatakan **Daripada skrip yang sedang dijalankan oleh ejen**, dan **Tunjuk skrip** membuka skrip dalam perbualan. Untuk mengelakkan skrip membanjiri anda dengan kad:
-
-- satu skrip boleh meminta kelulusan paling banyak 10 kali, dan bertanya paling banyak 10 soalan;
-- apabila anda menolak salah satu panggilannya, panggilan seterusnya yang memerlukan kelulusan ditolak tanpa bertanya.
-
-Bagi larian ejen terbina, gesaan kelulusan yang dicetuskan oleh arahan yang dijalankan oleh skrip, seperti push, dikira dalam had yang sama dan berhenti selepas penolakan dengan cara yang sama.
-
-Dalam larian ejen terbina, kelulusan bagi alat pelayan MCP luaran tidak diingati: setiap panggilan meminta lagi, melainkan autonomi ruang itu ditetapkan kepada **Bertindak bebas**.
-
-Jika skrip tamat sebelum anda menjawab, kad itu ditarik balik, dan jawapan yang diberi selepas itu tidak meluluskan apa-apa.
-
-## Dalam perbualan
-
-Panggilan `repl` muncul dalam perbualan sebagai satu baris yang dilabelkan dengan perihal skrip. Mengembangkannya menunjukkan skrip dan outputnya, serta panggilan alat yang dibuat oleh skrip di bawah **Panggilan alat**.
-
-Panggilan disusun mengikut cara skrip ditulis: satu **Gelung**, panggilan **Untuk setiap** (callback), panggilan yang berjalan **Selari**, setiap cabang bagi satu percabangan dan setiap **Fungsi** membentuk satu kumpulan, dengan bagaimana panggilannya berakhir setakat ini. Panggilan yang belum sampai oleh skrip dibaca **Dalam barisan**, dan yang telah dilaluinya dibaca **Dilangkau**. Kumpulan panjang melipat bahagian tengahnya tetapi memastikan setiap panggilan yang sedang berjalan, gagal atau ditolak kekal kelihatan. Panggilan yang tidak dapat diletakkan oleh apl, seperti yang dibuat dalam callback `then`, disenaraikan di bawah **Panggilan yang tidak diletakkan dalam skrip**. Setelah skrip selesai, **Buka rekod** membuka rekod penuhnya.
-
-## Rekod
-
-Setiap skrip yang berjalan direkodkan dalam ruang kerjanya sebelum ia bermula, dan rekod itu dilengkapkan apabila ia tamat. **Kebolehcerapan → Pelaksanaan kod** menyenaraikannya, terbaru dahulu, dan boleh ditapis mengikut hasil, larian atau ejen. Rekod menunjukkan:
-
-- skrip, outputnya dan konsolnya;
-- bila ia bermula, berapa lama ia mengambil masa, masa pemproses dan memori puncak yang digunakannya, dan sama ada ia berjalan melalui ejen terbina atau ejen luaran;
-- cara ia berakhir, dalam kata-kata ringkas;
-- setiap panggilan alat, mengikut urutan, dengan hasilnya, sama ada ia dibenarkan, diluluskan oleh seseorang atau ditolak, berapa lama seseorang mengambil masa untuk memutuskan, argumennya (rahsia dibuang) dan saiz hasilnya. Hasil itu sendiri tidak disimpan.
-
-Jika pelayan berhenti semasa skrip berjalan, rekod itu ditutup apabila pelayan dimulakan semula dan ia menyatakannya. Rekod disimpan bersama larian mereka: memadam larian atau ruangnya turut memadam rekod. Ahli boleh melihat rekod bagi ruang yang boleh mereka buka.
-
-## Cara skrip dikurung
-
-Skrip tidak pernah berjalan di dalam pelayan. Setiap skrip berjalan dalam prosesnya sendiri, iaitu program kecil yang dibundel bersama pelayan, `cc_codemode`, yang menjalankan JavaScript dalam enjin QuickJS-NG. Sebelum ia membaca skrip, program itu mengunci dirinya dengan kawalan sistem operasi sendiri: pada Linux, penapis panggilan sistem dan had sumber; pada macOS, profil kotak pasir yang menafikan secara lalai; pada Windows, AppContainer dan job object. Selepas itu ia tidak boleh membuka fail, menggunakan rangkaian, memulakan proses atau melihat program lain. Ia bermula tanpa pembolehubah persekitaran dan tidak memegang kelayakan; satu-satunya salurannya ialah pelayan, yang menjawab panggilan alatnya.
-
-Pelayan menyemak kunci itu apabila ia bermula. Jika kunci itu tidak berfungsi pada mesin tersebut, contohnya dalam bekas yang profil keselamatannya menolak salah satu langkah, pelayan tidak menjalankan skrip di sana. Skrip tidak sekali-kali berjalan dengan kurungan yang kurang. Kunci Windows belum dijalankan pada Windows.
-
-Lihat [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/#skrip-dalam-mod-kod) untuk perkara yang dilindungi dan tidak dilindungi oleh kunci ini.
-
-## Lihat juga
-
-- [Konteks alat dan caching prompt](/ms-MY/manual-pengguna/konsep/konteks-alat/): sebab set langsung kecil dan sama dengan atau tanpa `repl`.
-- [Alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-ejen/#repl--jalankan-skrip-yang-memanggil-alat-anda): input alat `repl`, apa yang dimiliki skrip dan hadnya.
-- [CLI `cc_server`](/ms-MY/manual-pengguna/rujukan/cli-cc-server/#mod-kod): had yang ditetapkan oleh pemilik pelayan.
+- [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/)
+- [Rujukan alat MCP dan alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-mcp/)

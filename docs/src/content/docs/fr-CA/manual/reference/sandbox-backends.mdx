@@ -1,211 +1,57 @@
 ---
-title: Backends de bac à sable
-description: Les backends de bac à sable, où ils s'appliquent et chaque objet valeur qu'utilise l'environnement d'exécution du bac à sable.
+title: Bacs à sable, SSO et pont de clavardage
+description: Backends de bac à sable du système d’exploitation, terminaux hébergés par le serveur, mandataires de sortie, points de terminaison et erreurs SAML, OIDC et SCIM, et spécifications du pont de clavardage Slack.
 slug: fr-CA/manuel/reference/backends-de-bac-a-sable
-sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
+sourceHash: b1810ec7d23c2477bfcf09179e34cdde6202b61b
 ---
 
-La raison d’être de chaque couche est expliquée dans [Bac à sable et sécurité](/fr-CA/manuel/concepts/bac-a-sable-et-securite/). Cette page décrit ce que fait chaque backend et la façon dont le serveur le choisit.
+## Backends de bac à sable
 
-## Postures
+Au démarrage, `cc_server` choisit une posture (affichée sous la forme `sandbox=<value>`) : `native` (encapsulée), `off` (`--sandbox off`, sans confinement pour tous) ou `unavailable` (toujours sous Windows, et sous Linux sans `bwrap`/`socat`; sans confinement pour le propriétaire seulement, les autres reçoivent `sandbox_unavailable`). Les outils de fichiers intégrés au processus s’exécutent hors du bac à sable du système d’exploitation sur chaque hôte.
 
-`cc_server` décide une fois, au démarrage, de la façon dont les agents s’exécutent sur cet hôte, et cette décision tient jusqu’à son prochain redémarrage.
-
-| Posture | Quand | Exécutions des agents | Ligne de démarrage |
-| --- | --- | --- | --- |
-| `native` | La sonde a trouvé un backend et `--sandbox` n’est pas `off` | Chaque exécution est encapsulée : l’interface en ligne de commande de Claude Code et les processus `bash` et d’outils de l’agent intégré | `agent sandbox ON` plus la note du backend |
-| `off` | Le propriétaire du serveur l’a démarré avec `--sandbox off` | Les exécutions de chaque membre démarrent sans confinement sur cet hôte | `agent sandbox DISABLED by --sandbox off` |
-| `unavailable` | Le bac à sable est activé mais la sonde n’a trouvé aucun backend (**Windows en tout temps**, et Linux ou WSL2 sans `bwrap` ni `socat`) | Seules les exécutions dont la personne responsable est le [propriétaire](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur) du serveur démarrent, sans confinement ; celles de toute autre personne sont refusées avant qu’un identifiant soit émis ou qu’un processus démarre. Sans propriétaire enregistré, aucune exécution ne démarre | `no OS-native agent sandbox on this host` plus l’indication d’installation |
-
-La ligne d’exposition affichée au démarrage porte la même décision que `sandbox=native`, `sandbox=off` ou `sandbox=unavailable`. `GET /healthz` ne contient aucun champ de bac à sable.
-
-Une exécution refusée échoue avec le code `sandbox_unavailable`. L'application l'affiche sous **Les agents ont besoin d’un bac à sable sur ce serveur** : « Ce serveur n’a pas de bac à sable : seul son propriétaire peut y lancer des agents. Le propriétaire peut installer le bac à sable ou le désactiver pour tout le monde. »
-
-`--sandbox` / `CC_SERVER_SANDBOX` accepte `on` (par défaut) ou `off`.
-
-L’hôte n’est jamais un repli pour un serveur à bac à sable : s’il n’a aucun bac à sable à fournir à une exécution, ses processus d’outils et ses commandes `bash` sont refusés. Les outils de fichiers intégrés à l’agent (lire, écrire, modifier, appliquer un correctif, rechercher, trouver, search_files) se trouvent hors du bac à sable sur tous les hôtes.
-
-## Vue d'ensemble des backends
-
-| Backend      | Valeur    | Plateforme                                    | Disponibilité                                                                                                                                                                          |
-| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| VM cloisonnée | `microvm` | macOS, Linux, Windows (hyperviseur microVM)   | Conditionné par la sonde de l'environnement d'exécution microVM; s'applique aux terminaux interactifs — le shell s'exécute dans un [rig](/fr-CA/manuel/concepts/rigs/), et non sur l'hôte |
-| Natif        | `native`  | macOS (Seatbelt), Linux et WSL2 (bubblewrap)  | Sondé au démarrage; Linux refuse une exécution qui exige des refus d'écriture par glob de nom de fichier, que bubblewrap ne peut pas appliquer                                            |
-| Aucun        | `none`    | Tous                                          | La valeur par défaut du terminal ; le lancement d'agents l'utilise sous `--sandbox off`, et pour les exécutions du propriétaire lorsqu'aucun backend n'est disponible |
-
-**`microvm` est le seul backend doté d'une frontière de noyau** — la charge de travail ne s'exécute véritablement pas sur l'hôte. Demander explicitement ce backend sur un hôte incapable de démarrer une VM échoue ; seul un défaut non spécifié se rabat sur `native`, avec une ligne de journal qui le signale. Le backend réel de la session est indiqué par une puce, de sorte qu'un terminal ne peut jamais prétendre être cloisonné alors qu'il s'exécute sur l'hôte. Le cycle de vie, les images et la sortie réseau de la VM elle-même sont traités dans la [référence sur les rigs](/fr-CA/manuel/reference/rigs/).
-
-## Résultats de la sonde
-
-La sonde s'exécute une seule fois, au démarrage du serveur.
-
-| Hôte                                   | `available` | Note / indice                                                             |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
-| macOS                                  | `true`      | `sandbox-exec` (Seatbelt) — isolation par espace de noms, sans frontière de noyau |
-| Linux ou WSL2 avec `bwrap` et `socat`  | `true`      | bubblewrap — isolation par espace de noms, sans frontière de noyau       |
-| Linux ou WSL2 auquel il manque l'un des deux outils | `false` | `requiresInstall: true`, avec un indice d'installation nommant les paquets manquants |
-| Toute autre plateforme                 | `false`     | Le bac à sable natif n'est pas offert sur cette plateforme                |
-
-## Backend natif
-
-### macOS : Seatbelt
-
-Le profil généré est **permissif par défaut** (`(allow default)`) et y découpe des refus, parce qu'un profil entièrement fermé par défaut rend un shell interactif inutilisable. Un agent peut encore lire la majeure partie de l'hôte ; vos copies de travail enregistrées sont protégées par des refus explicites d'écriture et de renommage, et non par l'invisibilité.
-
-- **Lectures du système de fichiers** : refusées pour les chemins secrets (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` et le reste de l'ensemble de refus de lecture), le répertoire de données du serveur et `.env`
-- **Écritures du système de fichiers** : réinitialisées en refus, puis autorisations explicites, les chemins à refus obligatoire (fichiers rc du shell, `.git/hooks`, configuration de Claude, copies de travail protégées, configuration globale de git) étant bloqués même à l'intérieur d'une racine accessible en écriture. Les renommages et les suppressions sont refusés sur chaque chemin refusé et sur ses ancêtres, de sorte qu'un renommage ne peut pas contourner un refus d'écriture
-- **Processus** : les binaires toujours dangereux ne peuvent pas s'exécuter, et rien sous `$HOME` ni dans les répertoires temporaires partagés ne s'exécute, sauf les arbres d'installation connus des chaînes d'outils (caches de corepack, de npx et de `pnpm dlx`, gestionnaires de versions de Node, navigateurs Playwright, rustup et cargo, Go, fvm et le cache de pub, pyenv, uv et pipx, rbenv, sdkman, mise, asdf et `~/.local/bin`), les propres arbres de travail de l'exécution, les dossiers approuvés dans **Paramètres → Serveur → Bac à sable**, et le `TMPDIR` privé de la session sous `/private/tmp`, où peuvent s'exécuter les programmes qu'elle compile
-- **Réseau** : limité aux ports proxy de la session, au point de terminaison d'agent propre au serveur et au DNS ; l'écoute TCP est refusée. Les sockets Unix ne sont autorisés qu'à l'intérieur du `TMPDIR` privé de la session, de sorte que votre agent SSH et les autres sockets demeurent inaccessibles
-- **Les commandes propres au serveur** : voir [Les dossiers de commandes du serveur](#les-dossiers-de-commandes-du-serveur)
-- **Fichiers de démarrage** : chaque chemin du dossier personnel que le profil refuse en lecture est aussi refusé en écriture, et les fichiers de démarrage des shells et sessions de l'utilisateur du serveur (`.zshenv`, `.zlogin`, `.bash_login`, configuration de fish, unités utilisateur systemd, entrées de démarrage automatique et semblables) sont refusés en écriture dans tous les modes
-
-Prérequis : `/usr/bin/sandbox-exec`, présent dans toutes les installations de macOS.
-
-### Linux : bubblewrap
-
-- **Système de fichiers** : un espace de noms de montage où seuls les chemins liés sont visibles ; le répertoire de données du serveur est un répertoire vide masqué
-- **Réseau** : s'exécute dans un espace de noms réseau non partagé ; le trafic atteint les proxys de l'hôte par des ponts de sockets Unix `socat`
-- **Processus** : isolation par espace de noms de PID
-- **Les commandes propres au serveur et les fichiers de démarrage** : mêmes protections que sous macOS, exprimées sous forme de liaisons bubblewrap. Elles ne sont pas encore vérifiées sous Linux, et un dossier de commandes manquant peut encore y être créé
-
-Prérequis : `bubblewrap` et `socat` installés (`sudo apt-get install bubblewrap socat` sur Debian/Ubuntu), ainsi que la prise en charge des espaces de noms par le noyau.
-
-Bubblewrap peut masquer un chemin existant, mais ne peut pas interdire un *nouveau* fichier `.env`, `*.key` ou `*.pem` à l'intérieur d'une liaison accessible en écriture. La politique de lancement standard exige ces refus par motif de nom de fichier ; le lancement natif d'agents **échoue en mode fermé sous Linux/WSL2 même lorsque la sonde trouve bubblewrap**. Il ne s'exécute pas avec une politique silencieusement affaiblie.
-
-En pratique, un serveur Linux ou WSL2 exécute aujourd'hui les agents de deux façons. Lancé avec `--sandbox off`, il exécute les agents de chaque membre sans confinement. Sans bubblewrap ni `socat` installés, il est `unavailable` et n'exécute que les agents dont le propriétaire du serveur est responsable, sans confinement. Avec les deux outils installés et le bac à sable activé, chaque exécution échoue en mode fermé, y compris celles du propriétaire.
-
-## Les dossiers de commandes du serveur
-
-Une fois au démarrage, le serveur repère chaque dossier dont il lance des programmes : chaque entrée de son `PATH`, les dossiers d'outils propres à chaque utilisateur qu'il sonde (comme `~/.local/bin`, `~/.bun/bin` et les dossiers globaux de npm, yarn et pnpm), et le dossier réel derrière chaque lien rencontré en chemin (liens des gestionnaires de versions comme `~/fvm/default`, ou version par défaut de fnm). Dans un bac à sable, un agent ne peut ajouter, remplacer, supprimer ni renommer une commande de ces dossiers, le lien qui mène à l'une d'elles, ou le paquet installé vers lequel pointe une commande liée, ni renommer les dossiers qui les contiennent. Sinon, une exécution isolée pourrait déposer un programme que le serveur, ou la personne, lancerait plus tard hors du bac à sable.
-
-Ce que cela change pour une exécution :
-
-- Les installations globales depuis une exécution isolée échouent avec « Operation not permitted » : `npm i -g`, `pnpm add -g`, `yarn global add`, `bun add -g`, `corepack enable`, `pipx install`, `uv tool install`, ainsi que `cargo install`, `go install` ou `dart pub global activate` lorsque leur dossier de binaires figure dans le `PATH` du serveur.
-- Changer une version par défaut échoue de la même façon (`fnm default`, `nvm alias default`, `fvm global`), comme le fait un outil qui se met à jour lui-même sur place.
-- Les installations locales au projet (`node_modules/.bin`), `npx`, `pnpm dlx`, les gestionnaires de paquets gérés par corepack, les caches de SDK et les compilations habituelles continuent de fonctionner.
-
-Pour rendre un outil global disponible aux agents, installez-le sur le serveur lui-même, sous l'utilisateur du serveur, puis redémarrez le serveur pour que la nouvelle commande soit protégée aussi. Ou installez-le dans le projet. Une commande installée après le démarrage du serveur n'est entièrement protégée qu'à partir du démarrage suivant.
-
-Appliqué et testé sous macOS. Sous Linux, les mêmes règles sont des liaisons bubblewrap qui ne sont pas encore vérifiées. Windows n'a pas de bac à sable.
-
-## Backend `none`
-
-Aucune isolation. Le processus s'exécute directement sur l'hôte, avec l'accès au système de fichiers, au réseau et aux processus de celui-ci. L'outil `bash` de l'agent intégré reçoit tout de même l'assainissement de l'environnement et la politique de commandes ; Claude Code hérite de l'environnement du serveur. Le lancement d'agents l'utilise pour chaque exécution sous `--sandbox off`, et sur un hôte sans backend disponible pour les seules exécutions du propriétaire du serveur. Pour un terminal, c'est le shell de l'hôte, que seul le propriétaire du serveur peut ouvrir.
-
-## Terminal hébergé sur le serveur
-
-Le terminal hébergé sur le serveur n'ouvre le shell de l'hôte que pour le [propriétaire](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur) du serveur. Tous les autres obtiennent un terminal isolé, avec les limites d'un agent, dans les répertoires propres à l'espace de travail.
-
-Voici comment le backend est choisi pour une session :
-
-| Demandé | Propriétaire du serveur | Tous les autres |
+| Backend | Plateforme | Remarques |
 | --- | --- | --- |
-| Rien | Le backend par défaut du serveur | Le défaut, avec `none` remplacé par `native` |
-| `none` (le shell de l'hôte) | Shell de l'hôte | Refusé : le shell de l'hôte s'exécute sur le serveur sans bac à sable |
-| `native` | Bac à sable natif, profil du propriétaire | Bac à sable natif, profil d'agent |
-| `microvm` | VM cloisonnée | VM cloisonnée |
-| Un nom inconnu | Refusé | Refusé |
+| `microvm` | macOS, Linux, Windows | Véritable frontière du noyau (rigs de terminal, de navigateur et d’ordinateur) |
+| `native` | macOS (`sandbox-exec` Seatbelt) | Permissif par défaut, avec secrets en lecture interdite explicite, chemins obligatoires en écriture interdite et extractions d’origine, exécution restreinte sous `$HOME`, sortie par mandataire limitée à la boucle locale |
+| `native` | Linux / WSL2 (`bubblewrap` + `socat`) | **Échoue actuellement en mode fermé** lors d’un dispatch standard, car bwrap ne peut pas interdire les *nouveaux* motifs `.env`/`*.key`/`*.pem` à l’intérieur des montages inscriptibles |
+| `none` | Tous | Aucun confinement (utilisé pour `--sandbox off`, pour le propriétaire seulement avec `unavailable`, ou pour les shells d’hôte du propriétaire) |
 
-- **Profil du propriétaire.** `$HOME` et le répertoire de travail de la session sont accessibles en écriture, le réseau est ouvert, et la lecture de `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` et `~/Library/Keychains` est refusée.
-- **Profil d'agent.** La même politique que celle sous laquelle un agent de cet espace de travail s'exécute : les écritures restent dans le répertoire de travail, un répertoire d'exécution privé, `/tmp` et les parties de `$HOME` qu'un agent peut écrire ; les secrets sont refusés en lecture ; le réseau correspond à la liste d'autorisation de sortie des agents ; les programmes ne s'exécutent que depuis le répertoire de travail et les chaînes d'outils installées.
-- Un terminal ne s'ouvre qu'à l'intérieur des répertoires propres à l'espace de travail. Un répertoire de travail situé à l'extérieur est refusé, jamais remplacé par un autre.
-- Seule la personne qui a ouvert un terminal peut le lire, y taper, le redimensionner ou le fermer. Pour tous les autres, son identifiant semble inconnu.
+- **Protection des dossiers de commandes :** les dossiers présents dans `PATH` et les chemins des gestionnaires d’outils sont interdits en écriture dans les bacs à sable; les installations globales (`npm i -g`, `pipx install`, `fnm default`) échouent donc dans les exécutions (utilisez des installations locales au projet, ou installez sur l’hôte puis redémarrez).
+- **Terminaux hébergés par le serveur :** seul le propriétaire du serveur obtient `none` (shell d’hôte); tous les autres obtiennent le profil d’agent `native`. Les terminaux ne sont visibles que par le membre qui les a ouverts.
+- **Sortie réseau :** des mandataires HTTP/HTTPS et SOCKS5 par session sur `127.0.0.1` appliquent une base de référence choisie et une liste d’autorisation GitHub (jokers : `*.example.com` ou `bedrock.*.amazonaws.com` à une seule étiquette; les métadonnées cloud et les puits de télémétrie sont toujours refusés). **Refuser** sur **Accéder au réseau** démarre les mandataires avec une liste d’autorisation vide.
+- **Champs clés de `SandboxSpec` :** `sessionId`, `workspaceId`, `bindMounts`, `networkEnabled`, `egressAllowlist`, `guestWorkdir`, `mode`, `protectedPaths` (dépôts enregistrés), `runnerStateDirs`, `execGrantRoots`, `toolDirs`, `loopbackPorts`, `environmentScope`, `superviseProcessGroup`. Événements : `stdout`, `stderr`, `exit`, `starting`, `ready`, `killed`, `violation`.
 
-Le jeton de forge en lecture seule et la passerelle de publication ne s'appliquent pas aux terminaux.
+## Configuration SSO
 
-## Sortie réseau
+Se configure sous **Paramètres → Serveur → Authentification unique** ou via les opérations RPC `sso.*` (propriétaire du serveur seulement).
 
-Lorsqu'un bac à sable est lancé, l'accès réseau sortant est appliqué par des proxys internes à `cc_server`, et non par des règles de pare-feu du noyau. Une exécution qui n'est pas isolée ne bénéficie d'aucune de ces protections : un processus qu'elle lance atteint le réseau exactement comme le ferait l'utilisateur du serveur.
+- **Champs SAML :** `enabled`, `idpMetadataXml`, `spEntityId`, `emailAttribute` (`email`), `displayNameAttribute` (`displayName`), `groupsAttribute` (`groups`), `clockSkewSeconds` (`90`), `allowIdpInitiated` (`false`), `wantResponseSigned` (`false`), `defaultRole` (`member`), `groupRoleMap` (sans `owner`), `autoMember` (`true`), `allowJit` (`true`).
+- **Champs OIDC :** `enabled`, `issuer` (https ou boucle locale), `clientId`, `clientSecret` (stocké en `0600`), `groupsClaim` (`groups`), ainsi que les champs communs de rôle et d’appartenance.
+- **Ordre de correspondance des comptes :** (1) `issuer` épinglé + NameID/`sub`, (2) courriel vérifié des *deux* côtés (une assertion SAML signée compte comme vérifiée; OIDC exige `email_verified: true`; le propriétaire du serveur vérifie via `users.vouchEmail`), (3) création JIT si `allowJit` est activé.
+- **Points de terminaison :** `GET /saml/login`, `POST /saml/acs`, `POST /saml/claim`, `GET /saml/metadata`, `GET /oidc/login`, `GET /oidc/callback`, `GET /auth/providers` (CORS `*`), `/scim/v2/Users…` (Bearer), `/scim/v2/Groups` (`501` lors d’un envoi), `/scim/v2/ServiceProviderConfig`.
+- **Opérations RPC (`sso.*`) :** `getConfig`, `saveConfig`, `status`, `testConnection`, `spMetadata`, `setPairingEnabled`, `sessionPolicy`, `setSessionPolicy`, `scimRegenerateToken`.
+- **Codes d’erreur de validation SAML :** `signature`, `expired`, `audience`, `destination`, `request_match`, `issuer`, `recipient`, `malformed`, `status`, `invalid`, `internal`.
 
-- Chaque session en bac à sable reçoit sa propre paire de proxys HTTP/HTTPS et SOCKS5 sur `127.0.0.1`, et ses processus reçoivent `HTTP_PROXY`, `HTTPS_PROXY` et `ALL_PROXY` ; git sur SSH passe par le proxy SOCKS. Sous Linux, les proxys sont la seule sortie possible ; sous macOS, le profil n'autorise rien d'autre.
-- L'hôte cible de chaque connexion est comparé à la liste d'autorisation de domaines de la session; tout le reste est refusé. Deux formes de caractères génériques, chacune avec exactement un `*` : un `*.example.com` en tête correspond à n'importe quel sous-domaine (y compris `a.b.example.com`) mais pas au domaine racine lui-même; un `bedrock.*.amazonaws.com` à étiquette intermédiaire correspond à exactement une étiquette (`bedrock.us-east-1.amazonaws.com`, et non `bedrock.evil.attacker.amazonaws.com`).
-- La liste d'autorisation est une base de référence organisée (fournisseurs de LLM, hébergeurs de dépôts git, dépôts de paquets) ainsi que les domaines de GitHub. Elle n'est pas configurable.
-- Une liste de refus fixe (points de terminaison de métadonnées infonuagiques, collecteurs de télémétrie) l'emporte sur toutes les autorisations.
-- Avec le réseau désactivé, les proxys démarrent quand même, mais n'autorisent rien. La répartition le désactive lorsque la règle **Accéder au réseau** se résout à **Refuser** au début de l'exécution ; **Autoriser** et **Demander d’abord** le laissent activé.
+## Pont de clavardage
 
-## SandboxSpec
+Slack (`slack`) est le seul fournisseur : sa propre application utilise le **Socket Mode** sortant (jeton de bot `xoxb-`, jeton d’application `xapp-` avec `connections:write`, jeton de rafraîchissement de configuration `xoxe-` facultatif); l’application partagée interroge Connect en long sondage.
 
-La spécification transmise à `SandboxPort.launch` :
+### Exigences de l’application Slack
 
-| Champ                 | Type      | Description                                                                |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionId`       | `String`                                    | Identifiant de session stable (généralement l'id de l'espace)                                                                                |
-| `workspaceId`     | `String`                                    | Id de l'espace de travail propriétaire                                                                                                       |
-| `agentId`         | `String?`                                   | Agent actuellement lié au bac à sable, s'il y en a un                                                                                        |
-| `bindMounts`      | `List<SandboxBindMount>`                    | Montages hôte→invité; le bac à sable ne voit que les chemins de l'hôte énumérés ici                                                          |
-| `networkEnabled`  | `bool` (valeur par défaut `true`)                     | Réglé au lancement à partir de la règle de sortie réseau (désactivé seulement si elle aboutit à un refus). Lorsqu'il est désactivé, les proxys par session démarrent quand même, mais la liste d'autorisation est vide, de sorte que toute connexion sortante est refusée |
-| `egressAllowlist` | `List<String>` (valeur par défaut `[]`)               | Domaines de sortie supplémentaires autorisés; les caractères génériques sont pris en charge (`*.example.com`, plus une forme intermédiaire d'une seule étiquette). Le lancement ne remplit jamais ce champ, de sorte qu'une exécution enveloppée obtient la base de référence établie avec soin plus les domaines GitHub |
-| `guestWorkdir`    | `String?`                                   | Répertoire de travail par défaut à l'intérieur du bac à sable; chaque appel `exec` peut le remplacer                                        |
-| `mode`            | `Mode` (valeur par défaut `chat`)                     | Découpe les règles d'écriture du système de fichiers : `chat` garde les montages par liaison accessibles en écriture; `review`, `plan` et `orchestrate` sont en lecture seule |
-| `protectedPaths`  | `List<String>` (valeur par défaut `[]`)               | Chemins de l'hôte qui ne doivent jamais être accessibles en écriture à l'intérieur du bac à sable, dans quelque mode que ce soit              |
-| `runnerStateDirs` | `List<String>` (valeur par défaut `[]`)               | Répertoires de l'hôte où l'exécuteur conserve son propre état, accessibles en écriture dans tous les modes (un `CLAUDE_CONFIG_DIR` géré par Control Center est le cas actuel) |
-| `execGrantRoots`  | `List<String>` (valeur par défaut `[]`)               | Arborescences approuvées par l'opérateur qui rouvrent le blocage d'exécution dans les répertoires accessibles en écriture sous macOS. Linux les ignore — bwrap n'a aucun blocage d'exécution de `$HOME` à rouvrir |
-| `toolDirs`        | `List<String>` (par défaut `[]`)               | Répertoires des outils que le serveur écrit pour l'exécution (son signataire git, ses scripts d'interposition des commandes d'environnement) : exécutables, jamais accessibles en écriture             |
-| `loopbackPorts`   | `List<int>` (par défaut `[]`)                  | Ports de bouclage de l'hôte que le bac à sable atteint quel que soit le réglage réseau : le point de terminaison d'agent du serveur et la passerelle de publication                     |
-| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>` lorsque l'espace possède une définition d'environnement, afin que le proxy de l'exécution admette les noms d'hôte de cet environnement             |
-| `superviseProcessGroup` | `bool` (par défaut `false`)              | Lance chaque `exec` dans son propre groupe de processus, de sorte que son arrêt arrête tout ce qu'il a lancé                                                       |
+- **Portées du bot :** `app_mentions:read`, `assistant:write`, `channels:history`, `chat:write`, `commands`, `groups:history`, `im:history`, `users:read`, `users:read.email`.
+- **Événements du bot :** `app_home_opened`, `app_mention`, `message.channels`, `message.groups`, `message.im`.
+- **Paramètres :** Socket Mode activé, URL de requête vides, onglet **App Home → Messages** modifiable, `always_online`, commande slash (`/cc` par défaut : `/cc help`, `/cc ticket <title> | <description>`).
 
-`protectedPaths` contient les copies de travail d'origine des dépôts enregistrés, résolues à chaque lancement à partir des dépôts de l'espace de travail. Les agents travaillent exclusivement dans des arbres de travail en copie sur écriture propres à chaque conversation, de sorte que les originaux ne doivent jamais être accessibles en écriture depuis l'intérieur du bac à sable — sous macOS, l'autorisation générale d'écriture dans `$HOME` accordée par Seatbelt les laisserait autrement modifiables par `bash`. Ils rejoignent l'ensemble de refus d'écriture des secrets dans tous les modes, `chat` compris.
+### Spécifications clés, stockage et opérations RPC
 
-Chaque chemin de refus de lecture et de refus d'écriture est émis à la fois sous sa forme littérale et sous sa forme résolue par lien symbolique. Le noyau compare une règle de refus au chemin résolu, de sorte qu'une règle écrite pour un chemin symbolique ne se déclenche jamais — et sous macOS, c'est le cas courant plutôt que l'exception, puisque `/tmp` se résout en `/private/tmp` et `/var/folders/…` en `/private/var/folders/…`. Les entrées contenant `*` ou `?` sont traitées comme des globs et laissées telles quelles; un chemin qui ne se résout pas est conservé tel qu'écrit.
-
-## SandboxBindMount
-
-| Champ                 | Type      | Description                                                                |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `hostPath`  | `String`                 | Chemin absolu sur l'hôte                                                                                |
-| `guestPath` | `String`                 | Chemin à l'intérieur du bac à sable (avec le bac à sable natif, il est égal à `hostPath`; conservé pour la symétrie des adaptateurs) |
-| `readOnly`  | `bool` (valeur par défaut `false`) | Monte en lecture seule lorsque vrai                                                                     |
-
-## SandboxHandle
-
-Renvoyé par `SandboxPort.launch` :
-
-| Champ                 | Type      | Description                                                                |
-| ----------- | ---------------------- | ------------------------------------------------------------------------ |
-| `sessionId` | `String`               | Identifiant de session                                                   |
-| `backend`   | `SandboxBackend`       | Le backend en cours d'exécution                                          |
-| `state`     | `SandboxState`         | État du cycle de vie                                                     |
-| `error`     | `Object?`              | Défini lorsque `state` vaut `error`                                      |
-| `details`   | `Map<String, Object?>` | Données de suivi internes à l'adaptateur (répertoire de travail, PID, chemin du profil, etc.) |
-
-### SandboxState
-
-| État        | Description                                 |
-| ----------- | ------------------------------------------- |
-| `created`   | Spécification créée, mais la VM n'a pas encore démarré |
-| `warm`      | En cours d'exécution et prêt à exécuter des commandes |
-| `active`    | En train d'exécuter une commande            |
-| `suspended` | En pause ou avec point de contrôle écrit sur disque pour économiser la RAM |
-| `destroyed` | Démoli; la référence n'est plus valide      |
-| `error`     | Échec du lancement — voir `SandboxHandle.error` |
-
-## Événements du bac à sable
-
-| Type d'événement | Description                                                  |
-| ----------- | ------------------------------------------------------------ |
-| `stdout`         | Sortie standard du bac à sable                               |
-| `stderr`         | Erreur standard du bac à sable                               |
-| `exit`           | Le processus du bac à sable s'est terminé (porte `exitCode`) |
-| `starting`       | Le bac à sable démarre                                       |
-| `ready`          | Le bac à sable est prêt à accepter des appels exec           |
-| `killed`         | Processus tué par l'hôte (manque de mémoire, délai dépassé, arrêt manuel) |
-| `violation`      | Une politique du bac à sable a été violée (porte une `SandboxViolation`) |
-
-## SandboxViolation
-
-| Champ                 | Type      | Description                                                                |
-| --------------------- | --------- | -------------------------------------------------------------------------- |
-| `action`              | `String`  | Le verbe refusé (p. ex. `file-read*`, `network-outbound`)                  |
-| `target`              | `String`  | Chemin ou hôte visé par l'opération refusée                                |
-| `raw`                 | `String?` | Ligne de journal brute, utile pour le débogage                             |
-| `pid`                 | `int?`    | Processus refusé, lorsqu'il est connu                                        |
-
-Les violations apparaissent dans la transcription de l'exécution. macOS les lit dans le journal système ; Linux reconnaît « Opération non permise » et « Permission refusée » dans la sortie d'erreur d'une commande.
+- **Limites :** `39,000` caractères par message, bloc de flux de `3,800`, délai maximal de reprise `30s`, codes de liaison de `6` caractères / `15 min` / en mémoire / MP seulement, brouillons de tickets `24 h` / `200` par espace de travail / en mémoire, déduplication des événements `512`.
+- **Page de redirection :** `GET /open/workspaces/<workspaceId>/(spaces|tickets)/<id>` → `control-center://…`.
+- **Limites du profil du bot :** `appName` 1–35, `botDisplayName` 1–80, `description` ≤140, `agentDescription` ≤300, `command` ≤32.
+- **Stockage :** `<dataDir>/<workspaceId>/chat_credentials/<provider>.json` (propriétaire seulement, exclu des sauvegardes de base de données) + tables de l’espace de travail `chat_space_links` et `chat_user_links`.
+- **Opérations RPC (`chat.*`) :** `providers`, `status`, `connect`, `disconnect`, `listUserLinks`, `beginUserLink`, `pendingUserLink`, `confirmUserLink`, `declineUserLink`, `unlinkUser`, `ticketDrafts`, `confirmTicketDraft`, `discardTicketDraft`, `createApp`, `setupLink`, `botProfile`, `updateBotProfile` (réactives : `watchUserLinks`, `watchPendingUserLink`, `watchTicketDrafts`).
 
 ## Voir aussi
 
-- [Bac à sable et sécurité](/fr-CA/manuel/concepts/bac-a-sable-et-securite/)
-- [Politiques de bac à sable](/fr-CA/manuel/guides/politiques-de-bac-a-sable/)
-- [Garde-fous](/fr-CA/manuel/concepts/garde-fous/)
-- [CLI cc_server](/fr-CA/manuel/reference/cc-server-cli/) : l'indicateur `--sandbox`
+- [Politiques de garde-fous et de bac à sable](/fr-CA/manuel/guides/configurer-garde-fous/)
+- [Authentification unique (SSO et SCIM)](/fr-CA/manuel/guides/sso-oidc/)
+- [Slack et passerelles de clavardage](/fr-CA/manuel/guides/integration-slack/)

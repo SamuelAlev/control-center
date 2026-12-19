@@ -1,92 +1,72 @@
 ---
-title: Programe și treziri
-description: Trezește un agent mai târziu, după un program sau când se întâmplă ceva, vezi ce așteaptă și ce se întâmplă la o repornire sau la o limită de utilizare.
+title: Programe și treziri după evenimente
+description: Trezește agenții mai târziu, la un interval, printr-o expresie cron sau la un eveniment din depozit, în loc să sondeze, și gestionează treziile în așteptare și limitele.
 slug: ro-RO/manual/ghiduri-practice/programe-si-treziri
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Un agent nu doarme și nu verifică în continuu cât așteaptă. El sau tu setezi o **trezire**: o cerere durabilă de a porni sau continua rularea agentului dintr-o conversație, la un moment dat sau când se întâmplă ceva. Trezirile sunt păstrate în baza de date a spațiului de lucru, deci supraviețuiesc unei reporniri.
+Agenții nu dorm și nu sondează în timp ce așteaptă. În schimb, tu sau agentul programați o **trezire**, adică o intrare durabilă în baza de date, care pornește sau continuă o rulare la o oră stabilită sau când are loc un eveniment și care supraviețuiește repornirilor serverului.
 
-## Programează singur un agent
+## Creează un program
 
-Scrie una dintre acestea în compozitorul unei conversații:
+Scrie `/loop` (pornește imediat) sau `/schedule` (așteaptă ora stabilită) în orice câmp de scriere:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` fără `every` are ritm ales de agent: după fiecare rulare, agentul alege următoarea întârziere, de la 1 la 60 de minute. Fiecare formă este în [Comenzi slash](/ro-RO/manual/referinta/comenzi-slash/).
+- `--max <N>` limitează rulările; `--days <N>` stabilește durata (implicit 30, maximum 365); `--budget <dollars>` limitează cheltuiala totală (implicit `$50` sau valoarea implicită a spațiului de lucru).
+- `HH:MM` și cron folosesc fusul orar al spațiului de lucru; marcajele de timp ISO fără decalaj folosesc UTC. Câmpul de scriere previzualizează momentul declanșării și validează înainte de trimitere.
 
-- `--max <N>` limitează rulările, `--days <N>` încheie programul după atâtea zile (implicit 30, cel mult 365), iar `--budget <dollars>` limitează cât poate cheltui programul în total (altfel bugetul implicit al spațiului de lucru, inițial 50 de dolari).
-- `/loop` pornește prima rulare imediat. `/schedule` așteaptă ora ei. `HH:MM` și orele cron sunt citite în fusul orar al spațiului de lucru; o oră ISO fără decalaj este UTC.
+Sau creează unul vizual la **Setări → Spațiu de lucru → Programe → Program nou** (disponibil și pentru a pune pe pauză, a relua sau a șterge pe **telefon**, unde **Repetă** pornește un prompt recurent).
 
-Compozitorul te ajută să le scrii. O linie deasupra textului tău reia apoi comanda: când se declanșează, când se încheie și ce mai lipsește. Dacă apeși Enter pe o comandă care nu poate fi citită, linia respectivă spune ce nu este în regulă, iar schița ta rămâne.
+## Urmăriri pe evenimente setate de agenți
 
-Poți crea și un program din **Setări → Spațiu de lucru → Programe**, cu **Program nou**: alegi spațiul, conversația și agentul, când se declanșează, de unde pornește fiecare rulare, un final, un plafon de rulări și un plafon de cost.
-
-## Ce pregătesc agenții
-
-Agenții folosesc instrumentul `wake_me` pentru aceleași lucruri și pentru urmăriri:
+Agenții folosesc `wake_me` pentru programe (cel mult 30 de zile, implicit 7) și **urmăriri**, `list_wakes` pentru a le inspecta și `cancel_wake` pentru a le elimina:
 
 | Urmărire | Se declanșează când |
 | --- | --- |
-| `on:pr_checks` | Se termină verificările pull request-ului spațiului |
-| `on:pr_review` | Pull request-ul spațiului primește o revizuire sau un răspuns |
-| `on:pr_merged` | Pull request-ul spațiului este îmbinat |
-| `on:environment` | O sarcină a mediului spațiului se termină, sau mediul devine gata |
-| `on:ticket:<id>` | Un tichet se încheie |
+| `on:pr_checks` | Se încheie verificările PR-ului (acceptă `owner/repo#N`) |
+| `on:pr_review` | PR-ul primește o revizuire sau un răspuns |
+| `on:pr_merged` | PR-ul este fuzionat |
+| `on:environment` | Un task al mediului spațiului se termină sau mediul devine gata |
+| `on:ticket:<id>` | Tichetul se stabilizează |
 | `on:pipeline_run:<id>` | Se încheie o rulare de pipeline |
 
-- O urmărire de pull request ascultă pull request-ul propriu al spațiului sau un pull request pe care îl numește (`on:pr_checks:acme/shop-ui#12`).
-- Acțiunile proprii ale agentului nu declanșează urmăririle lui.
-- Un program al unui agent trebuie să aibă un plafon de rulări sau un final. Se încheie implicit după 7 zile și cel mult după 30.
-- Un agent își vede lista cu ce așteaptă prin `list_wakes` și anulează ce și-a setat singur prin `cancel_wake`.
-- Pe harness-ul integrat, un agent poate porni și o comandă [în fundal](/ro-RO/manual/referinta/instrumente-agent/#bash-în-fundal) și este trezit când aceasta se încheie.
+Acțiunile proprii ale unui agent nu declanșează niciodată urmăririle lui. Pe harness-ul încorporat, comenzile `bash` rulate în fundal îl trezesc pe agent și când se termină.
 
-## Vezi ce așteaptă
+## Inspectează și controlează treziile
 
-**În conversație.** Când trezirile așteaptă un agent, un cip din antetul spațiului arată câte sunt (**2 treziri**, sau **1 reținută**) și deschide lista; secțiunea **Trezește** din panoul **General** arată aceeași listă. Fiecare trezire spune de unde vine (**Obiectiv**, **Program**, **Urmărire**, **Răspuns de la** un agent, **Limită resetată**, **Recuperare**, …), când este programată și de ce este reținută.
+- **Într-o conversație:** dă clic pe cipul de treziri din antetul spațiului (de exemplu `2 wakes` / `1 held`) sau deschide **General → Treziri**.
+  - **Livrează acum / Reia:** doar persoana în numele căreia acționează trezirea.
+  - **Anulează trezirea:** oricine are acces la spațiu.
+- **Pagina Programe** din **Setări → Spațiu de lucru → Programe**: listează programele și urmăririle după stare (cu următoarele 3 momente cron). Oricine are acces la spațiu poate folosi **Pauză** / **Șterge**; doar proprietarul (sau administratorul, pentru programele agenților fără proprietar) poate folosi **Reia** / **Prelungește**.
 
-| Buton | Ce face | Cine poate |
-| --- | --- | --- |
-| **Livrează acum** | Livrează imediat o trezire în așteptare | Doar persoana în numele căreia acționează trezirea |
-| **Reia** | Eliberează o trezire reținută | Doar persoana în numele căreia acționează trezirea |
-| **Anulează trezirea** | O anulează | Oricine are acces la spațiu |
+Rulările programate nu se îmbină niciodată într-o tură deja în desfășurare (declanșările când sistemul este ocupat sunt ignorate discret, dacă nu sunt configurate să aștepte) și nu trimit nicio notificare dacă se termină curat fără să menționeze pe cineva.
 
-**Pagina Programe.** **Setări → Spațiu de lucru → Programe** listează fiecare program și fiecare urmărire pe care le poți vedea, grupate după stare; un program cron arată următoarele trei momente în fusul tău orar.
+## Reporniri, opriri și limite de utilizare
 
-| Acțiune | Cine poate |
-| --- | --- |
-| **Pune pe pauză**, **Șterge** | Oricine are acces la spațiu |
-| **Reia**, **Prelungește** | Doar proprietarul ei (un admin al spațiului de lucru, pentru un program pe care un agent l-a creat fără o persoană) |
-
-Pe telefon, **Repetă** de pe ecranul de obiective pornește un prompt care se repetă (la atâtea minute sau ore, sau cu ritm ales de agent) cu un plafon de cost și un final, iar ecranul **Programe** pune pe pauză, reia și șterge programele.
-
-## Cum rulează un program
-
-- O rulare a unui program nu se alătură niciodată unei rulări deja pornite. Dacă agentul este ocupat când se declanșează un program cu oră, acea pornire este sărită discret, cu excepția cazului în care programul așteaptă până când agentul devine liber.
-- O rulare pornită de un program sau de o urmărire care se încheie fără probleme nu te anunță, decât dacă menționează pe cineva.
-
-## Oprire, repornire și limite de utilizare
-
-- **Oprire.** Apăsarea lui **Oprește** pe rularea unui agent reține trezirile lui în așteptare (cele care nu aparțin unui obiectiv) și mesajele pe care le-ai pus în coadă pentru el. Acestea așteaptă până când apeși **Reia** sau **Trimite mesajele reținute**.
-- **O repornire a serverului.** O rulare pornită de tine nu este reluată singură: lasă o trezire reținută **Recuperare**, iar continuă când apeși **Reia**.
-- **O limită de utilizare a providerului.** Când o rulare se oprește la limita de utilizare a unui provider, iar providerul spune când se resetează (în 7 zile), rularea este pusă pe pauză. O rulare pornită de server, cum este un segment al unui obiectiv sau rularea unui program, reia singură la 30 de secunde după resetare. O rulare pornită de tine așteaptă după tine: conversația arată **Pus pe pauză la** limita de utilizare a providerului. **Limita se resetează la** o anumită oră, cu **Reia** (doar tu) și **Anulează** (oricine din spațiu).
+- **Butonul Stop:** păstrează trezirile în așteptare care nu țin de obiective și mesajele de direcționare aflate în coadă, până apeși **Reia** / **Trimite mesajele reținute**.
+- **Repornirea serverului:** rulările pornite de utilizator care au fost întrerupte lasă o trezire de **Recuperare** reținută, care așteaptă **Reia** (nu pornesc niciodată fără să fie cerute).
+- **Limita de utilizare a furnizorului:** rulările pornite de server se reiau automat la 30 de secunde după resetare (dacă resetarea are loc în 7 zile); rulările pornite de utilizator se opresc cu **Reia** / **Anulează**.
 
 ## Limite ale spațiului de lucru
 
-Un admin al spațiului de lucru setează limitele pe aceeași pagină, sub listă:
+Administratorii configurează valorile implicite din **Setări → Spațiu de lucru → Programe**:
 
-- **Limite de programe**: câte programe active sau pe pauză poate avea un agent într-o conversație (10), în spațiul de lucru (50) și în întregul spațiu de lucru (500); plafonul implicit de cost al unui program (50 de dolari); și fusul orar folosit de programele cron și de digestul zilnic (UTC inițial).
-- **Când nimeni nu răspunde**: cât timp așteaptă o rulare pornită de server un răspuns sau o aprobare de la o persoană (implicit 72 de ore) și ora digestului zilnic. Vezi [Când nimeni nu răspunde](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/#când-nimeni-nu-răspunde).
+- **Limite pentru programe:** plafoanele de programe active sau în pauză per conversație (`10`), per agent (`50`), per spațiu de lucru (`500`), plafonul implicit de cost (`$50`) și fusul orar (`UTC`).
+- **Când nu răspunde nimeni:** expirarea aprobării sau a întrebării pentru rulările pornite de server (implicit **72 de ore**, interval 1 h–7 zile) și ora rezumatului zilnic.
 
-## Vezi și
+## Ghiduri conexe
 
-- [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)
-- [Agenți care lucrează împreună](/ro-RO/manual/ghiduri-practice/agenti-impreuna/)
-- [Comenzi slash](/ro-RO/manual/referinta/comenzi-slash/)
-- [Instrumente pentru treziri și obiective](/ro-RO/manual/referinta/instrumente-mcp/#instrumente-pentru-treziri-și-obiective)
+- [Obiective de lungă durată](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)
+- [Rulează agenți în paralel și împreună](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
+- [Pipeline-uri și declanșatoare](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
+
+## Concepte conexe
+
+- [Cum lucrează agenții](/ro-RO/manual/concepte/modelul-agentilor/)

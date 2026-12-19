@@ -1,92 +1,72 @@
 ---
-title: Programaciones y reactivaciones
-description: Reactiva un agente más tarde, según una programación o cuando pase algo, mira qué está esperando y qué pasa en un reinicio o en un límite de uso.
+title: Programaciones y reactivaciones por eventos
+description: Reactiva agentes más tarde según un intervalo, un cron o un evento del repositorio, en lugar de hacer sondeo, y administra las reactivaciones pendientes y los límites.
 slug: es-MX/manual/guias/programaciones-reactivaciones
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Un agente no duerme ni consulta periódicamente mientras espera. El agente, o tú, configura una **reactivación**: una solicitud duradera para iniciar o continuar la ejecución del agente en una conversación, a una hora determinada o cuando algo sucede. Las reactivaciones se guardan en la base de datos del espacio de trabajo, así que sobreviven a un reinicio.
+Los agentes nunca duermen ni hacen sondeo mientras esperan. En su lugar, tú o el agente programan una **reactivación**: una entrada duradera en la base de datos que inicia o continúa una ejecución a una hora definida o cuando ocurre un evento, y que sobrevive a los reinicios del servidor.
 
-## Programar un agente tú mismo
+## Crear una programación
 
-Escribe uno de estos comandos en el redactor de una conversación:
+Escribe `/loop` (se inicia de inmediato) o `/schedule` (espera a su hora) en cualquier compositor:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` sin `every` es de ritmo propio: tras cada ejecución, el agente elige la siguiente demora, de 1 a 60 minutos. Todas las formas están en [Comandos de barra](/es-MX/manual/referencia/comandos-slash/).
+- `--max <N>` limita las ejecuciones; `--days <N>` define la duración (por defecto 30, máximo 365); `--budget <dollars>` limita el gasto total (por defecto `$50` o el valor predeterminado del espacio de trabajo).
+- `HH:MM` y cron usan la zona horaria del espacio de trabajo; las marcas de tiempo ISO sin desfase usan UTC. El compositor muestra una vista previa de cuándo se dispara y valida antes de enviar.
 
-- `--max <N>` limita las ejecuciones, `--days <N>` termina la programación después de esa cantidad de días (30 por defecto, 365 como máximo), y `--budget <dollars>` limita lo que la programación puede gastar en total (si no, el presupuesto por defecto del espacio de trabajo, 50 dólares para empezar).
-- `/loop` lanza su primera ejecución de inmediato. `/schedule` espera a su hora. Las horas `HH:MM` y las de cron se leen en la zona horaria del espacio de trabajo; una hora ISO sin desfase se interpreta como UTC.
+O crea una visualmente en **Ajustes → Espacio de trabajo → Programaciones → Nueva programación** (también puedes pausar, reanudar o eliminar desde el **teléfono**, donde **Repetir** inicia un prompt recurrente).
 
-El compositor te ayuda a escribirlos. Una línea encima de tu texto repite el comando: cuándo se activa, cuándo termina y qué falta. Si presionas Enter en un comando que no se puede leer, esa línea indica qué está mal y tu borrador se conserva.
+## Vigilancias por eventos definidas por agentes
 
-También puedes crear una programación en **Ajustes → Espacio de trabajo → Programaciones** con **Nueva programación**: elige el espacio, la conversación y el agente, cuándo se activa, desde qué empieza cada ejecución, un fin, un límite de ejecuciones y un límite de costo.
-
-## Lo que configuran los agentes
-
-Los agentes usan la herramienta `wake_me` para lo mismo, y para las vigilancias:
+Los agentes usan `wake_me` para programaciones (máximo 30 días, 7 por defecto) y **vigilancias**; `list_wakes` para inspeccionarlas y `cancel_wake` para eliminarlas:
 
 | Vigilancia | Se activa cuando |
 | --- | --- |
-| `on:pr_checks` | terminan las comprobaciones del pull request del espacio |
-| `on:pr_review` | el pull request del espacio recibe una revisión o una respuesta |
-| `on:pr_merged` | el pull request del espacio se fusiona |
-| `on:environment` | termina una tarea del entorno del espacio, o el entorno queda listo |
-| `on:ticket:<id>` | un ticket se resuelve |
-| `on:pipeline_run:<id>` | termina una ejecución de pipeline |
+| `on:pr_checks` | Terminan las verificaciones de la PR (admite `owner/repo#N`) |
+| `on:pr_review` | La PR del espacio recibe una revisión o una respuesta |
+| `on:pr_merged` | La PR se fusiona |
+| `on:environment` | Una tarea del entorno del espacio termina o el entorno queda listo |
+| `on:ticket:<id>` | El ticket queda resuelto |
+| `on:pipeline_run:<id>` | Termina una ejecución de pipeline |
 
-- Una vigilancia de pull request escucha la pull request propia del espacio, o una que nombre (`on:pr_checks:acme/shop-ui#12`).
-- Las acciones propias del agente no disparan sus vigilancias.
-- La programación de un agente debe tener un límite de ejecuciones o un fin. Termina tras 7 días por defecto y 30 como máximo.
-- Un agente lista lo que tiene en espera con `list_wakes`, y cancela lo que configuró él mismo con `cancel_wake`.
-- En el arnés integrado, un agente también puede iniciar un comando [en segundo plano](/es-MX/manual/referencia/herramientas-de-agente/#bash-en-segundo-plano) y se reactiva cuando este termina.
+Las acciones propias de un agente nunca disparan sus vigilancias. En el harness integrado, los comandos `bash` en segundo plano también reactivan al agente cuando terminan.
 
-## Ver qué está en espera
+## Ver y controlar las reactivaciones
 
-**En la conversación.** Cuando hay reactivaciones en espera para un agente, un chip en el encabezado del espacio muestra cuántas (**2 reactivaciones**, o **1 retenida**) y abre la lista; la sección **Reactiva** del panel **General** muestra la misma lista. Cada reactivación indica de dónde viene (**Objetivo**, **Programación**, **Vigilancia**, **Respuesta de** un agente, **Límite restablecido**, **Recuperación**, …), cuándo toca y por qué está retenida.
+- **En una conversación:** haz clic en el chip de reactivaciones del encabezado del espacio (p. ej. `2 wakes` / `1 held`) o abre **General → Wakes**.
+  - **Entregar ahora / Reanudar:** solo la persona en cuyo nombre actúa la reactivación.
+  - **Cancelar reactivación:** cualquier persona con acceso al espacio.
+- **Página de Programaciones:** en **Ajustes → Espacio de trabajo → Programaciones**: muestra las programaciones y las vigilancias por estado (con los próximos 3 horarios de cron). Cualquier persona con acceso al espacio puede **Pausar** / **Eliminar**; solo el propietario (o el administrador, en las programaciones de agentes sin propietario) puede **Reanudar** / **Ampliar**.
 
-| Botón | Qué hace | Quién puede |
-| --- | --- | --- |
-| **Entregar ahora** | Entrega una reactivación pendiente de inmediato | Solo la persona para la que actúa la reactivación |
-| **Reanudar** | Libera una reactivación retenida | Solo la persona para la que actúa la reactivación |
-| **Cancelar reactivación** | La cancela | Cualquier persona con acceso al espacio |
+Las ejecuciones programadas nunca se combinan con un turno que ya está en marcha (las activaciones que coinciden con un agente ocupado se omiten en silencio, salvo que estén configuradas para esperar) y no envían notificación si terminan limpiamente sin mencionar a nadie.
 
-**La página de Programaciones.** **Ajustes → Espacio de trabajo → Programaciones** enumera cada programación y vigilancia que puedes ver, agrupadas por estado; una programación cron muestra sus próximos tres horarios en tu zona horaria.
+## Reinicios, paradas y límites de uso
 
-| Acción | Quién puede |
-| --- | --- |
-| **Pausar**, **Eliminar** | Cualquier persona con acceso al espacio |
-| **Reanudar**, **Ampliar** | Solo su dueño (un admin del espacio de trabajo, para una programación que un agente creó sin persona) |
-
-En el teléfono, **Repetir** en la pantalla de objetivos inicia un prompt que se repite (cada cierta cantidad de minutos u horas, o a ritmo propio) con un límite de costo y un fin, y la pantalla de **Programaciones** pausa, reanuda y elimina programaciones.
-
-## Cómo se ejecuta una programación
-
-- La ejecución de una programación nunca se une a una ejecución que ya está en marcha. Si el agente está ocupado cuando se activa una programación con horario, esa activación se omite en silencio, salvo que la programación espere a que el agente quede libre.
-- Una ejecución que una programación o vigilancia inició y que termina sin problemas no te avisa, salvo que mencione a alguien.
-
-## Detención, reinicio y límites de uso
-
-- **Detener.** Al presionar **Detener** en la ejecución de un agente se retienen sus reactivaciones pendientes (las que no pertenecen a un objetivo) y los mensajes que le encolaste. Esperan a **Reanudar** o a **Enviar mensajes retenidos**.
-- **Un reinicio del servidor.** Una ejecución que tú iniciaste no se vuelve a ejecutar por sí sola: deja una reactivación de **Recuperación** retenida, y continúa cuando presionas **Reanudar**.
-- **Un límite de uso del proveedor.** Cuando una ejecución se detiene en el límite de uso de un proveedor y el proveedor indica cuándo se restablece (dentro de 7 días), la ejecución queda en pausa. Una ejecución que inició el servidor, como un segmento de un objetivo o la ejecución de una programación, se reanuda sola 30 segundos después del restablecimiento. Una ejecución que iniciaste tú espera por ti: la conversación muestra **En pausa en el límite de uso** del proveedor. **El límite se restablece a** una hora concreta, con **Reanudar** (solo tú) y **Cancelar** (cualquiera en el espacio).
+- **Botón de detener:** retiene las reactivaciones pendientes que no son de objetivos y los mensajes de orientación en cola hasta que hagas clic en **Reanudar** / **Enviar mensajes retenidos**.
+- **Reinicio del servidor:** las ejecuciones iniciadas por una persona que se interrumpieron dejan una reactivación de **Recuperación** retenida, a la espera de **Reanudar** (nunca se reinician sin aviso).
+- **Límite de uso del proveedor:** las ejecuciones iniciadas por el servidor se reanudan automáticamente 30 s después del restablecimiento (si el restablecimiento ocurre dentro de 7 días); las ejecuciones iniciadas por una persona se pausan con **Reanudar** / **Cancelar**.
 
 ## Límites del espacio de trabajo
 
-Un admin del espacio de trabajo define los límites en la misma página, debajo de la lista:
+Los administradores configuran los valores predeterminados en **Ajustes → Espacio de trabajo → Programaciones**:
 
-- **Límites de programaciones**: cuántas programaciones activas o pausadas puede tener un agente en una conversación (10), para un agente en el espacio de trabajo (50) y en todo el espacio de trabajo (500); el límite de costo por defecto de una programación (50 dólares); y la zona horaria que usan las programaciones cron y el resumen diario (UTC para empezar).
-- **Cuando nadie responde**: cuánto tiempo espera una ejecución que inició el servidor la respuesta o aprobación de una persona (72 horas por defecto), y la hora del resumen diario. Consulta [Cuando nadie responde](/es-MX/manual/guias/perseguir-un-objetivo/#cuando-nadie-responde).
+- **Límites de programaciones:** límites de activas/pausadas por conversación (`10`), por agente (`50`), por espacio de trabajo (`500`), límite de costo predeterminado (`$50`) y zona horaria (`UTC`).
+- **Cuando nadie responde:** tiempo de espera de aprobación o de pregunta para las ejecuciones iniciadas por el servidor (predeterminado **72 horas**, rango 1h–7d) y hora del resumen diario.
 
-## Véase también
+## Guías relacionadas
 
-- [Perseguir un objetivo](/es-MX/manual/guias/perseguir-un-objetivo/)
-- [Agentes que trabajan juntos](/es-MX/manual/guias/agentes-juntos/)
-- [Comandos slash](/es-MX/manual/referencia/comandos-slash/)
-- [Herramientas de reactivación y objetivos](/es-MX/manual/referencia/herramientas-mcp/#herramientas-de-reactivación-y-objetivos)
+- [Objetivos de larga duración](/es-MX/manual/guias/perseguir-un-objetivo/)
+- [Ejecutar agentes en paralelo y en conjunto](/es-MX/manual/guias/agentes-en-paralelo/)
+- [Pipelines y disparadores](/es-MX/manual/guias/crear-pipeline/)
+
+## Conceptos relacionados
+
+- [Cómo funcionan los agentes](/es-MX/manual/conceptos/modelo-de-agentes/)

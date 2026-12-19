@@ -59,13 +59,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agentActivityUnsupportedHint => '重启应用以获取最新的服务器构建。';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      '请更新已连接的服务器并重启其 cc_server 进程。';
+
+  @override
   String get agentActivityWaiting => '等待活动…';
 
   @override
   String get created => '创建时间';
 
   @override
-  String get dictationStart => '开始听写';
+  String dictationStart(String shortcut) {
+    return '开始听写（$shortcut）';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return '停止听写（$shortcut）';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return '按住说话（$shortcut）';
+  }
+
+  @override
+  String get dictationReleaseToStop => '松开即停止';
+
+  @override
+  String get dictationFinalizing => '正在完成…';
 
   @override
   String get dictationListening => '正在聆听…';
@@ -1627,7 +1649,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorReportingTitle => '分享崩溃报告';
 
   @override
-  String get errorReportingOnSubtitle => '发送崩溃、错误与性能诊断数据以帮助修复问题（仅发布版本）。';
+  String get errorReportingOnSubtitle => '发送崩溃、错误与性能诊断数据以帮助修复问题。';
 
   @override
   String get errorReportingOffSubtitle => '诊断已关闭。不会发送任何崩溃或错误报告。';
@@ -1637,14 +1659,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      '发送崩溃、错误与性能诊断数据，帮助我们更快修复问题（仅发布版本）。你可以随时在“设置 → 隐私”中更改。';
+      '发送崩溃、错误与性能诊断数据，帮助我们更快修复问题。你可以随时在“设置 → 隐私”中更改。';
 
   @override
   String get usageAnalyticsTitle => '分享使用情况分析';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      '此服务器的所有客户端都会发送假名化的使用事件（界面、操作、计数），仅限发布版本。绝不发送姓名、消息内容、文件路径或电子邮件地址。';
+      '此服务器的所有客户端都会发送假名化的使用事件（界面、操作、计数）。绝不发送姓名、消息内容、文件路径或电子邮件地址。';
 
   @override
   String get usageAnalyticsOffSubtitle => '使用情况分析已关闭。此服务器的任何客户端都不会发送使用事件。';
@@ -1658,7 +1680,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      '从此服务器的所有客户端发送假名化的使用事件，帮助我们了解哪些功能有用（仅发布版本）。绝不发送姓名、消息内容、文件路径或电子邮件地址。你可以随时在“设置 → 隐私”中更改。';
+      '从此服务器的所有客户端发送假名化的使用事件，帮助我们了解哪些功能有用。绝不发送姓名、消息内容、文件路径或电子邮件地址。你可以随时在“设置 → 隐私”中更改。';
 
   @override
   String get blocked => '已阻塞';
@@ -12331,7 +12353,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return '正在运行的 cc_server 为 $serverVersion，而此应用为 $appVersion。请重启应用以加载最新内置服务器构建；在开发环境中，请在 apps/cc_server 中运行 `dart build cli` 重新构建。';
+    return '正在运行的 cc_server 为 $serverVersion，而此应用为 $appVersion。请重启应用以加载最新内置服务器构建。';
+  }
+
+  @override
+  String get serverStaleRemoteTitle => '已连接的服务器版本低于此应用';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return '已连接的 cc_server 为 $serverVersion，而此应用为 $appVersion。请更新服务器并重启其 cc_server 进程。';
   }
 
   @override
@@ -16416,6 +16446,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get desktopCloseNeedsTray => '开启托盘图标后，Control Center 才能在窗口关闭时继续运行。';
+
+  @override
+  String get desktopSectionDictation => '随处听写';
+
+  @override
+  String get desktopDictationShortcutTitle => '快捷键';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      '在任何应用中按下即可开始听写，再按一次即可将文字插入光标所在位置。';
+
+  @override
+  String get desktopDictationRecord => '录制快捷键';
+
+  @override
+  String get desktopDictationRecording => '按下快捷键…';
+
+  @override
+  String get desktopDictationClear => '移除快捷键';
+
+  @override
+  String get desktopDictationInvalid => '将修饰键与字母、数字或空格键组合，或使用功能键。';
+
+  @override
+  String get desktopDictationReserved => '系统或大多数应用已在使用该组合键。请选择其他组合键。';
+
+  @override
+  String get desktopDictationUnsupported => '此系统不允许应用在其他应用位于前台时保留快捷键。';
+
+  @override
+  String get desktopDictationPermissionTitle => '允许 Control Center 在其他应用中输入文字';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS 要求先获得“辅助功能”权限，应用才能向其他应用输入文字。没有该权限时，听写的文字会被复制，需要你自行粘贴。';
+
+  @override
+  String get desktopDictationPermissionAction => '请求权限';
+
+  @override
+  String get desktopDictationCopyOnly => '在此系统上，听写的文字会复制到剪贴板，由你自行粘贴。';
+
+  @override
+  String get dictationHudInserted => '已插入';
+
+  @override
+  String get dictationHudCopied => '已复制。请粘贴到需要的位置。';
+
+  @override
+  String get dictationHudNothingHeard => '没有听到内容';
+
+  @override
+  String get dictationHudCancel => '取消听写';
+
+  @override
+  String get dictationHudStop => '停止并插入';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut 已被其他应用或系统占用。请录制其他快捷键。';
+  }
 
   @override
   String get desktopSectionLogin => '启动';
@@ -21585,7 +21676,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentDownloadMarkdown => '下载 Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => '下载 Markdraw (.markdraw)';
+  String get documentDownloadCanvas => '下载 JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => '导出 PNG (.png)';
@@ -21680,6 +21771,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentCanvasToolLaser => '激光笔';
 
   @override
+  String get documentCanvasToolFill => '填充';
+
+  @override
+  String get documentCanvasToolEmbed => '嵌入';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name 太大了。画布最多支持 $megabytes MB 的文件。';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在上传 $count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已上传 $count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent / $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => '等待中';
+
+  @override
+  String get documentCanvasUploadPaused => '已暂停';
+
+  @override
+  String get documentCanvasUploadPause => '暂停上传';
+
+  @override
+  String get documentCanvasUploadResume => '继续上传';
+
+  @override
+  String get documentCanvasUploadCancel => '取消上传';
+
+  @override
   String get documentCanvasToolLock => '绘制后保持工具激活';
 
   @override
@@ -21743,9 +21885,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentCanvasLink => '链接';
 
   @override
-  String get documentCanvasEditPoints => '编辑节点';
-
-  @override
   String get documentCanvasLock => '锁定';
 
   @override
@@ -21764,19 +21903,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentCanvasOpacity => '不透明度';
 
   @override
-  String get documentCanvasFill => '填充';
-
-  @override
   String get documentCanvasSolid => '实线';
-
-  @override
-  String get documentCanvasFillHachure => '斜线';
-
-  @override
-  String get documentCanvasFillCrossHatch => '交叉线';
-
-  @override
-  String get documentCanvasFillZigzag => '锯齿';
 
   @override
   String get documentCanvasStrokeWidth => '线宽';
@@ -21803,18 +21930,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentCanvasStrokeDotted => '点线';
 
   @override
-  String get documentCanvasSloppiness => '粗糙度';
-
-  @override
-  String get documentCanvasSloppinessArchitect => '建筑师';
-
-  @override
-  String get documentCanvasSloppinessArtist => '艺术家';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => '漫画家';
-
-  @override
   String get documentCanvasEdges => '边角';
 
   @override
@@ -21824,16 +21939,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentCanvasRound => '圆角';
 
   @override
-  String get documentCanvasBreakPolygon => '打开多边形';
-
-  @override
   String get documentCanvasArrowType => '箭头类型';
 
   @override
   String get documentCanvasArrowSharpElbow => '尖角折线';
-
-  @override
-  String get documentCanvasArrowRoundElbow => '圆角折线';
 
   @override
   String get documentCanvasArrowheadStart => '起点箭头';
@@ -21854,31 +21963,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => '三角形';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => '三角形轮廓';
-
-  @override
-  String get documentCanvasArrowheadCircle => '圆形';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => '圆形轮廓';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => '菱形轮廓';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => '乌鸦脚：一';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => '乌鸦脚：多';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany => '乌鸦脚：一或多';
-
-  @override
   String get documentCanvasFont => '字体';
-
-  @override
-  String get documentCanvasFontHandDrawn => '手写体';
 
   @override
   String get documentCanvasFontNormal => '常规';
@@ -21911,19 +21996,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => '垂直居中';
 
   @override
-  String get documentCanvasLinkToElement => '链接到元素';
-
-  @override
-  String get documentCanvasLinkPickElement => '点击一个元素以链接到它';
-
-  @override
-  String get documentCanvasLinkedElement => '画板上的其他元素';
-
-  @override
   String get documentCanvasLinkEdit => '编辑链接';
-
-  @override
-  String get documentCanvasLinkRemove => '移除链接';
 
   @override
   String get documentCanvasFindHint => '在画布中查找';
@@ -22707,13 +22780,35 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get agentActivityUnsupportedHint => '請重新啟動應用程式，以套用最新的伺服器組建。';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      '請更新已連接的伺服器，並重新啟動其 cc_server 程序。';
+
+  @override
   String get agentActivityWaiting => '正在等待活動…';
 
   @override
   String get created => '已建立';
 
   @override
-  String get dictationStart => '開始聽寫';
+  String dictationStart(String shortcut) {
+    return '開始聽寫（$shortcut）';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return '停止聽寫（$shortcut）';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return '按住說話（$shortcut）';
+  }
+
+  @override
+  String get dictationReleaseToStop => '放開即停止';
+
+  @override
+  String get dictationFinalizing => '正在完成…';
 
   @override
   String get dictationListening => '正在聆聽…';
@@ -24275,7 +24370,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get errorReportingTitle => '分享當機報告';
 
   @override
-  String get errorReportingOnSubtitle => '會傳送當機、錯誤與效能診斷資料以協助修正錯誤（僅限發行版組建）。';
+  String get errorReportingOnSubtitle => '會傳送當機、錯誤與效能診斷資料以協助修正錯誤。';
 
   @override
   String get errorReportingOffSubtitle => '診斷已關閉。不會傳送當機或錯誤報告。';
@@ -24285,14 +24380,14 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      '傳送當機、錯誤與效能診斷資料，以便我們更快修正問題（僅限發行版組建）。可隨時在「設定 → 隱私」變更。';
+      '傳送當機、錯誤與效能診斷資料，以便我們更快修正問題。可隨時在「設定 → 隱私」變更。';
 
   @override
   String get usageAnalyticsTitle => '分享使用情況分析';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      '此伺服器的所有用戶端都會傳送假名化的使用事件（畫面、操作、次數），僅限發行版組建。絕不傳送姓名、訊息內容、檔案路徑或電郵地址。';
+      '此伺服器的所有用戶端都會傳送假名化的使用事件（畫面、操作、次數）。絕不傳送姓名、訊息內容、檔案路徑或電郵地址。';
 
   @override
   String get usageAnalyticsOffSubtitle => '使用情況分析已關閉。此伺服器的任何用戶端都不會傳送使用事件。';
@@ -24306,7 +24401,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      '從此伺服器的所有用戶端傳送假名化的使用事件，讓我們了解哪些功能有幫助（僅限發行版組建）。絕不傳送姓名、訊息內容、檔案路徑或電郵地址。可隨時在「設定 → 隱私」變更。';
+      '從此伺服器的所有用戶端傳送假名化的使用事件，讓我們了解哪些功能有幫助。絕不傳送姓名、訊息內容、檔案路徑或電郵地址。可隨時在「設定 → 隱私」變更。';
 
   @override
   String get blocked => '已封鎖';
@@ -34981,7 +35076,15 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return '執行中的 cc_server 為 $serverVersion，而此應用程式為 $appVersion。請重新啟動應用程式以取得最新的內建伺服器版本；開發時，請在 apps/cc_server 中以 `dart build cli` 重新建置。';
+    return '執行中的 cc_server 為 $serverVersion，而此應用程式為 $appVersion。請重新啟動應用程式以取得最新的內建伺服器版本。';
+  }
+
+  @override
+  String get serverStaleRemoteTitle => '已連接的伺服器比此應用程式舊';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return '已連接的 cc_server 為 $serverVersion，而此應用程式為 $appVersion。請更新伺服器，並重新啟動其 cc_server 程序。';
   }
 
   @override
@@ -39068,6 +39171,68 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get desktopCloseNeedsTray => '開啟系統匣圖示後，Control Center 才能在視窗關閉時繼續執行。';
+
+  @override
+  String get desktopSectionDictation => '隨處聽寫';
+
+  @override
+  String get desktopDictationShortcutTitle => '快速鍵';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      '在任何應用程式中按下即可開始聽寫，再按一次即可將文字插入游標所在位置。';
+
+  @override
+  String get desktopDictationRecord => '錄製快速鍵';
+
+  @override
+  String get desktopDictationRecording => '按下快速鍵…';
+
+  @override
+  String get desktopDictationClear => '移除快速鍵';
+
+  @override
+  String get desktopDictationInvalid => '將修飾鍵與字母、數字或空格鍵組合，或使用功能鍵。';
+
+  @override
+  String get desktopDictationReserved => '系統或大部分應用程式已在使用此組合鍵。請選擇其他組合鍵。';
+
+  @override
+  String get desktopDictationUnsupported => '此系統不允許應用程式在其他應用程式位於前景時保留快速鍵。';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      '允許 Control Center 在其他應用程式中輸入文字';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS 要求先取得「輔助使用」權限，應用程式才能向其他應用程式輸入文字。沒有該權限時，聽寫的文字會被複製，需要你自行貼上。';
+
+  @override
+  String get desktopDictationPermissionAction => '要求權限';
+
+  @override
+  String get desktopDictationCopyOnly => '在此系統上，聽寫的文字會複製到剪貼簿，由你自行貼上。';
+
+  @override
+  String get dictationHudInserted => '已插入';
+
+  @override
+  String get dictationHudCopied => '已複製。請貼上到所需位置。';
+
+  @override
+  String get dictationHudNothingHeard => '沒有聽到內容';
+
+  @override
+  String get dictationHudCancel => '取消聽寫';
+
+  @override
+  String get dictationHudStop => '停止並插入';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut 已被其他應用程式或系統佔用。請錄製其他快速鍵。';
+  }
 
   @override
   String get desktopSectionLogin => '啟動';
@@ -44241,7 +44406,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get documentDownloadMarkdown => '下載 Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => '下載 Markdraw (.markdraw)';
+  String get documentDownloadCanvas => '下載 JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => '匯出 PNG (.png)';
@@ -44336,6 +44501,57 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get documentCanvasToolLaser => '激光筆';
 
   @override
+  String get documentCanvasToolFill => '填色';
+
+  @override
+  String get documentCanvasToolEmbed => '嵌入';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name 太大。畫布最多支援 $megabytes MB 的檔案。';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在上載 $count 個檔案',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已上載 $count 個檔案',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent / $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => '等候中';
+
+  @override
+  String get documentCanvasUploadPaused => '已暫停';
+
+  @override
+  String get documentCanvasUploadPause => '暫停上載';
+
+  @override
+  String get documentCanvasUploadResume => '繼續上載';
+
+  @override
+  String get documentCanvasUploadCancel => '取消上載';
+
+  @override
   String get documentCanvasToolLock => '繪製後保持工具啟用';
 
   @override
@@ -44399,9 +44615,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get documentCanvasLink => '連結';
 
   @override
-  String get documentCanvasEditPoints => '編輯節點';
-
-  @override
   String get documentCanvasLock => '鎖定';
 
   @override
@@ -44420,19 +44633,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get documentCanvasOpacity => '不透明度';
 
   @override
-  String get documentCanvasFill => '填色';
-
-  @override
   String get documentCanvasSolid => '實線';
-
-  @override
-  String get documentCanvasFillHachure => '斜線';
-
-  @override
-  String get documentCanvasFillCrossHatch => '交叉線';
-
-  @override
-  String get documentCanvasFillZigzag => '鋸齒';
 
   @override
   String get documentCanvasStrokeWidth => '線寬';
@@ -44459,18 +44660,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get documentCanvasStrokeDotted => '點線';
 
   @override
-  String get documentCanvasSloppiness => '粗糙度';
-
-  @override
-  String get documentCanvasSloppinessArchitect => '建築師';
-
-  @override
-  String get documentCanvasSloppinessArtist => '藝術家';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => '漫畫家';
-
-  @override
   String get documentCanvasEdges => '邊角';
 
   @override
@@ -44480,16 +44669,10 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get documentCanvasRound => '圓角';
 
   @override
-  String get documentCanvasBreakPolygon => '開啟多邊形';
-
-  @override
   String get documentCanvasArrowType => '箭咀類型';
 
   @override
   String get documentCanvasArrowSharpElbow => '尖角折線';
-
-  @override
-  String get documentCanvasArrowRoundElbow => '圓角折線';
 
   @override
   String get documentCanvasArrowheadStart => '起點箭咀';
@@ -44510,31 +44693,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get documentCanvasArrowheadTriangle => '三角形';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => '三角形外框';
-
-  @override
-  String get documentCanvasArrowheadCircle => '圓形';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => '圓形外框';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => '菱形外框';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => '鴉腳符號：一';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => '鴉腳符號：多';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany => '鴉腳符號：一或多';
-
-  @override
   String get documentCanvasFont => '字體';
-
-  @override
-  String get documentCanvasFontHandDrawn => '手寫';
 
   @override
   String get documentCanvasFontNormal => '一般';
@@ -44567,19 +44726,7 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get documentCanvasTextAlignMiddle => '垂直置中';
 
   @override
-  String get documentCanvasLinkToElement => '連結至元素';
-
-  @override
-  String get documentCanvasLinkPickElement => '點選一個元素以連結至它';
-
-  @override
-  String get documentCanvasLinkedElement => '白板上的其他元素';
-
-  @override
   String get documentCanvasLinkEdit => '編輯連結';
-
-  @override
-  String get documentCanvasLinkRemove => '移除連結';
 
   @override
   String get documentCanvasFindHint => '在畫布中搜尋';
@@ -45363,13 +45510,35 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get agentActivityUnsupportedHint => '請重新啟動應用程式，以套用最新的伺服器組建。';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      '請更新已連線的伺服器，並重新啟動其 cc_server 程序。';
+
+  @override
   String get agentActivityWaiting => '正在等待活動…';
 
   @override
   String get created => '已建立';
 
   @override
-  String get dictationStart => '開始聽寫';
+  String dictationStart(String shortcut) {
+    return '開始聽寫（$shortcut）';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return '停止聽寫（$shortcut）';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return '按住說話（$shortcut）';
+  }
+
+  @override
+  String get dictationReleaseToStop => '放開即停止';
+
+  @override
+  String get dictationFinalizing => '正在完成…';
 
   @override
   String get dictationListening => '正在聆聽…';
@@ -46931,7 +47100,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get errorReportingTitle => '分享當機報告';
 
   @override
-  String get errorReportingOnSubtitle => '會傳送當機、錯誤與效能診斷資料以協助修正錯誤（僅限發行版組建）。';
+  String get errorReportingOnSubtitle => '會傳送當機、錯誤與效能診斷資料以協助修正錯誤。';
 
   @override
   String get errorReportingOffSubtitle => '診斷已關閉。不會傳送當機或錯誤報告。';
@@ -46941,14 +47110,14 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      '傳送當機、錯誤與效能診斷資料，以便我們更快修正問題（僅限發行版組建）。可隨時在「設定 → 隱私」變更。';
+      '傳送當機、錯誤與效能診斷資料，以便我們更快修正問題。可隨時在「設定 → 隱私」變更。';
 
   @override
   String get usageAnalyticsTitle => '分享使用情況分析';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      '此伺服器的所有用戶端都會傳送假名化的使用事件（畫面、操作、次數），僅限發行版組建。絕不傳送姓名、訊息內容、檔案路徑或電子郵件地址。';
+      '此伺服器的所有用戶端都會傳送假名化的使用事件（畫面、操作、次數）。絕不傳送姓名、訊息內容、檔案路徑或電子郵件地址。';
 
   @override
   String get usageAnalyticsOffSubtitle => '使用情況分析已關閉。此伺服器的任何用戶端都不會傳送使用事件。';
@@ -46962,7 +47131,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      '從此伺服器的所有用戶端傳送假名化的使用事件，讓我們了解哪些功能有幫助（僅限發行版組建）。絕不傳送姓名、訊息內容、檔案路徑或電子郵件地址。可隨時在「設定 → 隱私」變更。';
+      '從此伺服器的所有用戶端傳送假名化的使用事件，讓我們了解哪些功能有幫助。絕不傳送姓名、訊息內容、檔案路徑或電子郵件地址。可隨時在「設定 → 隱私」變更。';
 
   @override
   String get blocked => '已封鎖';
@@ -57637,7 +57806,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return '執行中的 cc_server 為 $serverVersion，而此應用程式為 $appVersion。請重新啟動應用程式以取得最新的內建伺服器版本；開發時，請在 apps/cc_server 中以 `dart build cli` 重新建置。';
+    return '執行中的 cc_server 為 $serverVersion，而此應用程式為 $appVersion。請重新啟動應用程式以取得最新的內建伺服器版本。';
+  }
+
+  @override
+  String get serverStaleRemoteTitle => '已連線的伺服器比此應用程式舊';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return '已連線的 cc_server 為 $serverVersion，而此應用程式為 $appVersion。請更新伺服器並重新啟動其 cc_server 程序。';
   }
 
   @override
@@ -61725,6 +61902,68 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get desktopCloseNeedsTray => '開啟系統匣圖示後，Control Center 才能在視窗關閉時繼續執行。';
+
+  @override
+  String get desktopSectionDictation => '隨處聽寫';
+
+  @override
+  String get desktopDictationShortcutTitle => '快速鍵';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      '在任何應用程式中按下即可開始聽寫，再按一次即可將文字插入游標所在位置。';
+
+  @override
+  String get desktopDictationRecord => '錄製快速鍵';
+
+  @override
+  String get desktopDictationRecording => '按下快速鍵…';
+
+  @override
+  String get desktopDictationClear => '移除快速鍵';
+
+  @override
+  String get desktopDictationInvalid => '將修飾鍵與字母、數字或空格鍵組合，或使用功能鍵。';
+
+  @override
+  String get desktopDictationReserved => '系統或大多數應用程式已在使用此組合鍵。請選擇其他組合鍵。';
+
+  @override
+  String get desktopDictationUnsupported => '此系統不允許應用程式在其他應用程式位於前景時保留快速鍵。';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      '允許 Control Center 在其他應用程式中輸入文字';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS 要求先取得「輔助使用」權限，應用程式才能向其他應用程式輸入文字。沒有該權限時，聽寫的文字會被複製，需要你自行貼上。';
+
+  @override
+  String get desktopDictationPermissionAction => '要求權限';
+
+  @override
+  String get desktopDictationCopyOnly => '在此系統上，聽寫的文字會複製到剪貼簿，由你自行貼上。';
+
+  @override
+  String get dictationHudInserted => '已插入';
+
+  @override
+  String get dictationHudCopied => '已複製。請貼到需要的地方。';
+
+  @override
+  String get dictationHudNothingHeard => '沒有聽到內容';
+
+  @override
+  String get dictationHudCancel => '取消聽寫';
+
+  @override
+  String get dictationHudStop => '停止並插入';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut 已被其他應用程式或系統佔用。請錄製其他快速鍵。';
+  }
 
   @override
   String get desktopSectionLogin => '啟動';
@@ -66899,7 +67138,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get documentDownloadMarkdown => '下載 Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => '下載 Markdraw (.markdraw)';
+  String get documentDownloadCanvas => '下載 JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => '匯出 PNG (.png)';
@@ -66994,6 +67233,57 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get documentCanvasToolLaser => '雷射筆';
 
   @override
+  String get documentCanvasToolFill => '填滿';
+
+  @override
+  String get documentCanvasToolEmbed => '嵌入';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name 太大。畫布最多支援 $megabytes MB 的檔案。';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在上傳 $count 個檔案',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已上傳 $count 個檔案',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent / $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => '等待中';
+
+  @override
+  String get documentCanvasUploadPaused => '已暫停';
+
+  @override
+  String get documentCanvasUploadPause => '暫停上傳';
+
+  @override
+  String get documentCanvasUploadResume => '繼續上傳';
+
+  @override
+  String get documentCanvasUploadCancel => '取消上傳';
+
+  @override
   String get documentCanvasToolLock => '繪製後保持工具啟用';
 
   @override
@@ -67057,9 +67347,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get documentCanvasLink => '連結';
 
   @override
-  String get documentCanvasEditPoints => '編輯節點';
-
-  @override
   String get documentCanvasLock => '鎖定';
 
   @override
@@ -67078,19 +67365,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get documentCanvasOpacity => '不透明度';
 
   @override
-  String get documentCanvasFill => '填滿';
-
-  @override
   String get documentCanvasSolid => '實線';
-
-  @override
-  String get documentCanvasFillHachure => '斜線';
-
-  @override
-  String get documentCanvasFillCrossHatch => '交叉線';
-
-  @override
-  String get documentCanvasFillZigzag => '鋸齒';
 
   @override
   String get documentCanvasStrokeWidth => '線寬';
@@ -67117,18 +67392,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get documentCanvasStrokeDotted => '點線';
 
   @override
-  String get documentCanvasSloppiness => '粗糙度';
-
-  @override
-  String get documentCanvasSloppinessArchitect => '建築師';
-
-  @override
-  String get documentCanvasSloppinessArtist => '藝術家';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => '漫畫家';
-
-  @override
   String get documentCanvasEdges => '邊角';
 
   @override
@@ -67138,16 +67401,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get documentCanvasRound => '圓角';
 
   @override
-  String get documentCanvasBreakPolygon => '開啟多邊形';
-
-  @override
   String get documentCanvasArrowType => '箭頭類型';
 
   @override
   String get documentCanvasArrowSharpElbow => '尖角折線';
-
-  @override
-  String get documentCanvasArrowRoundElbow => '圓角折線';
 
   @override
   String get documentCanvasArrowheadStart => '起點箭頭';
@@ -67168,31 +67425,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get documentCanvasArrowheadTriangle => '三角形';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => '三角形外框';
-
-  @override
-  String get documentCanvasArrowheadCircle => '圓形';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => '圓形外框';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => '菱形外框';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => '鴉腳符號：一';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => '鴉腳符號：多';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany => '鴉腳符號：一或多';
-
-  @override
   String get documentCanvasFont => '字型';
-
-  @override
-  String get documentCanvasFontHandDrawn => '手寫';
 
   @override
   String get documentCanvasFontNormal => '一般';
@@ -67225,19 +67458,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get documentCanvasTextAlignMiddle => '垂直置中';
 
   @override
-  String get documentCanvasLinkToElement => '連結至元素';
-
-  @override
-  String get documentCanvasLinkPickElement => '點選一個元素以連結至它';
-
-  @override
-  String get documentCanvasLinkedElement => '白板上的其他元素';
-
-  @override
   String get documentCanvasLinkEdit => '編輯連結';
-
-  @override
-  String get documentCanvasLinkRemove => '移除連結';
 
   @override
   String get documentCanvasFindHint => '在畫布中搜尋';

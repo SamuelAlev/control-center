@@ -1,105 +1,78 @@
 ---
-title: Zrecenzuj i scal PR
-description: Otwórz warsztat PR, przeczytaj diff, zostaw komentarze w linii, wyślij recenzję i scal ją.
+title: Recenzuj i scalaj pull requesty
+description: Sprawdzaj różnice, zarządzaj stosami PR, wysyłaj recenzje, uruchamiaj automatyczne recenzje kodu przez AI, rozmawiaj z @usectrl na GitHubie i scalaj.
 slug: pl-PL/podrecznik/poradniki/recenzja-i-scalanie-pr
-sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
+sourceHash: 95d5d8f527b19db77df0fbcdab6627d9c783be31
 ---
 
-## Otwórz warsztat PR
+Otwórz **Pull requesty** na pasku bocznym, aby w jednym warsztacie sprawdzać, recenzować i scalać otwarte PR-y z GitHuba, GitLaba i Bitbucketa. Widzisz tylko te PR-y, które może odczytać twoje konto w hoście kodu.
 
-1. W pasku bocznym przejdź do **Pull requesty**
-2. Wybierz PR z listy
+Zaznacz kilka wierszy PR-ów, aby zbiorczo **Zamknij**, **Przypisz do…**, **Poproś o recenzję…** albo (na GitHubie) **Utwórz stos** dla połączonych gałęzi.
 
-Lista grupuje otwarte pull requesty według repozytorium: wybierz jedno na pasku po lewej i zawęź listę przyciskiem filtra oraz **Opcje wyświetlania**.
+## Przeczytaj diff i wyślij recenzję
 
-Aby zastosować działanie do kilku pull requestów naraz, zaznacz ich wiersze (pole w nagłówku kolumny repozytorium zaznacza wszystkie) i wybierz działanie na pasku, który się pojawi: **Zamknij**, **Przypisz do…** lub **Poproś o recenzję…**. Na GitHubie **Utwórz stos** grupuje co najmniej dwa pull requesty jednego repozytorium, których gałęzie tworzą łańcuch, przy czym każdy oparty na poprzednim.
+Otwórz PR i przełącz się na kartę **Diff**:
 
-Pull request zobaczysz tylko wtedy, gdy twoje własne logowanie do forge może odczytać jego repozytorium; zobacz [Kod podąża za forge](/pl-PL/podrecznik/koncepcje/autoryzacja/#kod-podąża-za-hostingiem-kodu).
+- `j` / `k` przechodzą między plikami, `c` zwija i rozwija, `t` ustawia fokus na drzewie plików, `v` oznacza plik jako obejrzany i przechodzi dalej, a `Cmd/Ctrl+F` przeszukuje cały diff.
+- Na GitHubie tarcza oznacza pliki, których jesteś właścicielem według `CODEOWNERS` (filtr zawęża je do **Tylko pliki, których jestem właścicielem kodu**).
+- **Komentarze w linii:** kliknij margines linii (albo `+` w nagłówku pliku). Na GitHubie i GitLabie wybierz **Dodaj pojedynczy komentarz** (publikuje od razu) albo **Rozpocznij recenzję** / **Dodaj do recenzji** (grupuje, aż wyślesz). Bitbucket publikuje od razu.
+- **Wyślij recenzję:** kliknij **Recenzja** w pasku bocznym (ukryte w twoich lub zamkniętych PR-ach), napisz opcjonalne podsumowanie i kliknij **Zażądaj zmian**, **Komentarz** albo **Zatwierdź**. Aby zatwierdzić bez treści, kliknij **Zatwierdź** w swoim wierszu pod **Recenzenci**. Wysłania nie można cofnąć.
 
-### Otwórz PR ze stosu przestrzeni
+## Scalaj i obsłuż nieudane sprawdzenia
 
-Panel **Kontrola źródła** przestrzeni wymienia jej powiązane PR-y oraz PR-y dopasowane po gałęzi w sekcji **Pull requesty**, pogrupowane według repozytorium. Gdy gałąź bazowa jednego PR-a jest gałęzią head poprzedniego, pojawiają się w zwijanym stosie, ponumerowane od dolnego PR-a (1) ku wierzchołkowi. **Opublikuj stos** pojawia się tam, gdy przynajmniej jedna część nie ma jeszcze PR-a.
+Kliknij **Scal** w pasku bocznym (wymaga dostępu do zapisu do otwartego PR-a, który nie jest szkicem), wybierz **spłaszczenie**, **scalenie z commitem** albo **rebase** (w Bitbucket rebase działa jako fast-forward), edytuj wiadomość commita, przejrzyj ostrzeżenia i potwierdź. Scalenia nie można cofnąć.
 
-Aby samodzielnie zbudować stos, zrób commit bieżącej części, otwórz menu gałęzi w nagłówku repozytorium w sekcji **Kontrola źródła** i wybierz **Rozpocznij następną część**. Nowa gałąź zaczyna się od Twojego ostatniego commita, a późniejsze commity trafiają wyłącznie na nią. To samo menu wymienia części w sekcji **Stos**, między którymi można przełączać się; najpierw zrób commit albo odrzuć zmiany. **Opublikuj stos**, w sekcji **Pull requesty** pod przyciskiem `+`, wysyła każdą część i otwiera wersję roboczą pull requesta dla każdej części, która go nie ma, przy czym każdy jest oparty na części poniżej.
+- **Konflikty:** przycisk brzmi **Rozwiąż konflikty** i oferuje **Poproś AI o rozwiązanie konfliktów**.
+- **Reguły gałęzi:** **Pomiń wymagania i scal** pojawia się, gdy reguły nie są spełnione (host kodu egzekwuje, czy wolno ci pominąć).
+- **Nieudane sprawdzenia:** **Uruchom ponownie** ponawia nieudane zadania GitHub Actions (wymaga uprawnienia zapisu do Actions w aplikacji GitHub); **Napraw wszystkie z agentem** przygotowuje prompt w czacie PR-a.
 
-W nagłówku PR-a odznaka stosu (ikona warstw z liczbą pull requestów w stosie) otwiera **Stos pull requestów**, wybór opublikowanych części stosu, od dolnej.
+## Otwieraj PR-y i buduj stosy
 
-### Commit i push z panelu Kontrola źródła
+- **Nowy PR:** kliknij **Nowy PR** na liście PR-ów (albo **+** → **Utwórz pull request** w panelu **Kontrola źródła** przestrzeni).
+- **Stosy:** w panelu **Kontrola źródła** przestrzeni zrób commit części 1, otwórz menu gałęzi i wybierz **Rozpocznij następną część**. Każda nowa gałąź powstaje na poprzednim commicie. Przełączaj części w sekcji **Stos** (najpierw zatwierdź lub odrzuć zmiany). **Opublikuj stos** wypycha wszystkie części i otwiera połączone szkicowe PR-y.
+- **Commity i synchronizacja:** commity zrobione z Kontroli źródła są twoje (podpisane, jeśli ustawisz klucz w **Ustawienia → Ty → Commity**) i pomijają lokalne haki Gita. **Pobierz najnowsze commity z PR** aktualizuje worktree recenzji, gdy jest czysty.
 
-Commity są twoje i podpisywane, jeśli ustawisz klucz podpisu w **Ustawienia → Ty → Commity** (zobacz [Ustaw przypisanie autorstwa i podpisywanie commitów](/pl-PL/podrecznik/poradniki/integracja-github/#ustaw-przypisywanie-i-podpisywanie-commitów)).
+## Recenzja wspomagana przez AI
 
-Commity wykonane tutaj pomijają haki Git repozytorium; uruchom sprawdzenia samodzielnie albo w CI.
+Otwórz menu PR-a na pasku tytułu, wybierz **Zapytaj AI**, a potem **Jasny**, **Zrównoważony** albo **Dokładny** (domyślną wartość obszaru roboczego znajdziesz w **Ustawienia → Obszar roboczy → Ogólne → Polityka obszaru roboczego**). Control Center uruchamia potok `pr_review` i otwiera kartę **Recenzja**.
 
-Zmiana kodu wymaga [uprawnienia zapisu](/pl-PL/podrecznik/koncepcje/autoryzacja/#zmiana-kodu-wymaga-uprawnienia-zapisu) do repozytorium: zapisywania lub cofania plików w edytorze, **Pobierz najnowsze commity z PR**, commitowania i wypychania, publikowania gałęzi oraz działań na stosie, które wydzielają, wyewidencjonowują lub publikują część. Z samym dostępem do odczytu lub recenzji widzisz pliki i różnice, a te działania odpowiadają: „Możesz czytać to repozytorium, ale nie możesz go zmieniać. Administrator obszaru roboczego może przyznać dostęp do zapisu.”
+- **Werdykt:** **Ship**, **Hold** albo **Block**, wyliczany z uporządkowanych ustaleń (zob. [recenzja pull requestów przez AI](/pl-PL/podrecznik/koncepcje/recenzja-ai/)). Rozbieżności recenzentów pojawiają się na górze, więc przeczytaj je najpierw.
+- **Działaj na ustaleniach:** **Wyślij *n* ustaleń do agenta** przygotowuje prompt z poprawką na gałęzi PR-a; **Skomentuj *n* zaznaczonych** publikuje komentarze w linii bez werdyktu.
+- **Nieaktualne:** po nowych commitach kliknij **Zrecenzuj ponownie**, aby sprawdzić tylko nowe zmiany.
+- **Opublikuj na GitHubie:** kliknij **Opublikuj na GitHubie**, aby wysłać jedną recenzję bota (**Ship** zatwierdza, **Block** przy krytycznych ustaleniach żąda zmian, pozostałe dodają komentarz).
 
-**Pobierz najnowsze commity z PR** synchronizuje worktree recenzji z najnowszymi commitami pull requesta. Najpierw zrób commit albo odrzuć swoje zmiany: worktree z niezacommitowanymi zmianami nie jest synchronizowane.
+### Uruchamiaj własnych recenzentów lub automatyzuj przy nowych PR-ach
 
-### Otwórz nowy pull request
+- **Narzędzie MCP:** wywołaj `dispatch_reviewers(space_id, workspace_id, reviewers: [{ role, scope?, prompt_override? }], concurrency?)` w przestrzeni recenzji. Domyślną równoległość określa **Rozrzut recenzji** (`3`) w **Ustawienia → Obszar roboczy → Ogólne**.
+- **Krok potoku:** połącz równolegle węzły **Recenzent (prompt)** z węzłem **Konsolidacja (join)**.
+- **Automatyczne uruchomienie:** przeciągnij **Otwarto zewnętrzny PR** na `pr_review` (*nie* używaj **Opublikowano PR** dla `pr_review`, bo nie ma w nim `repo_full_name` ani `pr_number`).
 
-**Nowy PR** na liście pull requestów albo **Utwórz pull request** pod znakiem `+` przy **Pull requestach** w panelu **Kontrola źródła** przestrzeni otwiera formularz. Wybierz gałęzie bazową i porównywaną, wpisz tytuł i opis, a następnie kliknij **Utwórz pull request** albo **Utwórz jako szkic**. Z poziomu przestrzeni porównuje ona gałąź przestrzeni; najpierw opublikuj gałąź, jeśli forge jej nie widzi. Kontrola źródła oferuje to tylko dla repozytorium na forge, którego gałąź ma zmiany lub commity przed swoją bazą i nie ma jeszcze pull requesta.
+## Rozmawiaj z `@usectrl` w PR-ach na GitHubie
 
-## Przeczytaj diff
+Gdy aplikacja GitHub jest zainstalowana w repozytorium, a twoje konto GitHub jest połączone (wymagana rola zapisu i dostęp do wypychania; inne osoby są po cichu ignorowane), możesz sterować Control Center bezpośrednio z rozmowy w PR-ze, bez webhooka:
 
-Otwórz kartę **Diff**, aby zobaczyć cały diff PR-a naraz, z drzewem plików do
-przeskakiwania między nimi.
+- Dodaj etykietę **`ai-review`** raz na PR, aby uruchomić recenzję (reakcja 👀, bez komentarza).
+- Odpowiadaj bezpośrednio w dowolnym wątku bota w linii (do pytań nie potrzeba `@mention`).
+- Skomentuj dowolną komendę:
 
-- Naciśnij `j` / `k`, aby przechodzić między plikami, `c`, aby zwinąć lub rozwinąć
-  aktywny plik, `t`, aby przywrócić w pasku bocznym drzewo plików, a `⌘F`, aby
-  przeszukać cały diff (`Enter` / `Shift+Enter` przechodzą przez trafienia).
-- Naciśnij `v`, aby oznaczyć wybrany plik jako przejrzany; kursor przechodzi do następnego pliku.
-- Na GitHubie tarcza oznacza pliki, których jesteś właścicielem według `CODEOWNERS` repozytorium, po twoim loginie albo jednym z twoich zespołów. Menu filtra drzewa plików zawęża je do **Tylko pliki, których jestem właścicielem kodu**.
-
-## Zostaw komentarze w linii
-
-1. Kliknij margines wiersza kodu, aby otworzyć edytor komentarza zakotwiczony w
-   tym wierszu, albo użyj przycisku `+` w nagłówku pliku, aby dodać komentarz na
-   poziomie pliku
-2. Napisz swoją opinię w Markdownie
-3. Wyślij
-
-W GitHubie i GitLabie edytor oferuje dwa sposoby wysłania: **Dodaj pojedynczy komentarz** publikuje od razu, a **Rozpocznij recenzję** / **Dodaj do recenzji** umieszcza komentarz w oczekującej recenzji, która wychodzi wraz z **Zatwierdź**, **Zażądaj zmian** lub **Komentarz**. Bitbucket nie grupuje oczekujących recenzji, więc tam każde wysłanie publikuje od razu.
-
-Aby skomentować PR jako całość, użyj pola **Zostaw komentarz…** pod osią czasu Przeglądu.
-
-## Wyślij recenzję
-
-1. Naciśnij **Recenzja** w pasku PR-ów po lewej (jest ukryta przy twoich własnych PR-ach oraz przy zamkniętym lub scalonym PR-ze)
-2. Napisz treść recenzji
-3. Naciśnij **Zażądaj zmian**, **Komentarz** lub **Zatwierdź**
-
-Aby zatwierdzić bez treści, użyj **Zatwierdź** w swoim wierszu pod **Recenzenci**.
-
-:::caution[Wysłanie jest nieodwracalne]
-Opublikowana recenzja trafia do forge. Z Control Center nie ma „unsubmit”.
-:::
-
-## Scalanie
-
-Przycisk **Scal** pojawia się, gdy masz dostęp do zapisu, a PR jest otwarty i nie jest szkicem. Pokazuje **Rozwiąż konflikty**, gdy gałąź ma konflikty z bazą, a **Pomiń wymagania i scal**, gdy PR nie spełnia reguł swojej gałęzi; forge decyduje, czy twoje konto może je pominąć.
-
-1. Naciśnij **Scal**, aby otworzyć panel scalania
-2. Wybierz metodę scalania: **squash**, **commit scalający** lub **rebase**
-   (domyślnie squash). Bitbucket nie ma prawdziwego scalania przez rebase, więc
-   rebase jest mapowany na jego strategię fast-forward i kończy się niepowodzeniem
-   na rozjeżdżonej gałęzi
-3. W przypadku squash i commita scalającego edytuj wstępnie wypełniony tytuł i opis commita.
-4. Przeczytaj ostrzeżenia, takie jak nieudane kontrole albo oczekujące recenzje. Nie blokują cię.
-5. Naciśnij przycisk scalania w panelu, aby potwierdzić
-
-Scalanie jest nieodwracalne i nie ma cofnięcia.
-
-Gdy gałąź ma konflikty, wyskakujące okno zamiast tego wymienia konfliktujące pliki, a **Poproś AI o rozwiązanie konfliktów** przekazuje je agentowi w czacie PR-a.
-
-## Reaguj na nieudane kontrole
-
-**Uruchom ponownie** uruchamia ponownie nieudane lub anulowane zadanie GitHub Actions z najnowszego commita; wymaga dostępu do zapisu w repozytorium oraz aplikacji GitHub z odczytem i zapisem w Actions. **Napraw wszystkie z agentem** wpisuje do pola tworzenia wiadomości w PR-ze prompt dotyczący każdego nieudanego sprawdzenia, abyś mógł go wysłać.
-
-## Przekaż PR agentom-recenzentom
-
-**Zapytaj AI** w menu PR-a uruchamia recenzję AI otwartego PR-a na poziomie recenzji, który wybierzesz. Zobacz [Użyj recenzji wspomaganej AI](/pl-PL/podrecznik/poradniki/recenzja-ai/), aby dowiedzieć się, co robi recenzja i jak opublikować jej uwagi.
+| Komentarz | Działanie |
+| --- | --- |
+| `@usectrl review` | Przyrostowa recenzja nowych commitów (albo pełna recenzja, jeśli żadnej jeszcze nie ma) |
+| `@usectrl full review` | Recenzja całego PR-a |
+| `@usectrl remember <rule>` | Zapisuje regułę recenzji repozytorium (`remember src/api/**: <rule>` ogranicza ją do ścieżki) |
+| `@usectrl ignore [reason]` / `dismiss` | Odrzuca ustalenie w jego wątku (👎 na komentarzu też je odrzuca) |
+| `@usectrl resolve` | W wątku ustalenia: oznacza ustalenie jako rozwiązane |
+| `@usectrl summary` | Przepisuje komentarz z podsumowaniem PR-a |
+| `@usectrl fix <what>` | Prosi agenta o zaproponowanie minimalnej poprawki |
+| `@usectrl <question>` | Zadaje pytanie; odpowiedź powstaje w przestrzeni recenzji PR-a i jest odsyłana z powrotem |
 
 ## Powiązane poradniki
 
-- [Używaj recenzji opartej na AI](/pl-PL/podrecznik/poradniki/recenzja-ai/)
-- [Wyślij agentów-recenzentów](/pl-PL/podrecznik/poradniki/wysylanie-agentow-recenzentow/)
-- [Połącz host kodu](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/)
+- [GitHub, GitLab i Bitbucket](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/)
+- [Skrzynka, powiadomienia i kanał aktualności](/pl-PL/podrecznik/poradniki/przeglad-skrzynki/)
+- [Potoki i wyzwalacze](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
+
+## Powiązane koncepcje
+
+- [Recenzja AI pull requestów](/pl-PL/podrecznik/koncepcje/recenzja-ai/)
+- [Uprawnienia, role i SSO](/pl-PL/podrecznik/koncepcje/autoryzacja/)

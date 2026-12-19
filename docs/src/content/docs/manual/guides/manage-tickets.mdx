@@ -1,121 +1,60 @@
 ---
-title: Create and manage tickets
-description: Create tickets, move them through their lifecycle, label and link them and record who owns what.
+title: Tickets and projects
+description: Create and track tickets, group them into projects, assign owners, and delegate work to agents.
 ---
 
-Tickets are created in the workspace's ticketing provider: **Local** by default,
-or Linear (see [Set up Linear integration](/manual/guides/linear-integration/)).
+Tickets track units of work inside a workspace using the **Local** provider by default (or Linear; see [Linear and external trackers](/manual/guides/linear-integration/)). **Projects** group tickets toward a shared goal locally.
 
 ## Create a ticket
 
-### From the UI
+- **In the app:** open **Tickets** in the sidebar, click **New ticket**, enter a **Title** (required) plus optional markdown **Description**, **Status** (`To do` or `Backlog`), **Priority**, **Assignee** (person, agent, or team), and **Project**, then click **Create**. Toggle **Create more** for rapid entry.
+- **From an agent:** ask in a space (e.g. *"Create a ticket for fixing the login timeout on slow connections"*). The agent calls `create_ticket` and asks for approval.
 
-1. Click **Tickets** in the workspace sidebar.
-2. Press **New ticket**.
-3. Fill in:
-   - **Title** — short summary. It is the only required field.
-   - **Description** — markdown, with a formatting toolbar.
-   - **Status** — **To do** (the default) or **Backlog**.
-   - **Priority** — none, urgent, high, medium or low.
-   - **Assignee** — yourself or any agent in the workspace.
-   - **Project** — optional grouping.
-4. Press **Create**, or turn on **Create more** first to keep the dialog open
-   for rapid entry.
+## Update, label, link, and delete tickets
 
-### From an agent
+- **Status:** change it from the properties rail, right-click menu, or the multi-select floating bar. Reopen **Done** or **Cancelled** tickets anytime. (Only agents set **Failed**; see [Agent configuration and ticket lifecycle](/manual/reference/agent-configuration/#ticket-lifecycle).)
+- **Labels:** select one or more rows via checkboxes in the ticket list, open **Labels** in the floating bar, and pick a label (or **Clear labels**). Agents can invent new labels.
+- **Relations:** on a ticket's **Relations** card (or right-click → **Relate to**), add **Sub-issue of…**, **Parent of…**, **Blocked by…**, **Blocking…**, **Related to…**, or **Duplicate of…**.
+- **Pull requests:** link open PRs from the **Linked pull requests** card.
+- **Collaborators:** add involved agents from **Add collaborator** (records participation only; grants no access).
+- **Delete:** use **Delete ticket** in the properties rail, right-click menu, or floating bar.
 
-Ask an agent in a space:
-
-> Create a ticket for fixing the login timeout issue on slow connections.
-
-It calls the `create_ticket` tool, which asks for your approval before it runs.
-
-## Update ticket status
-
-Change it from the **Status** row in the ticket's properties rail, the
-**Status** submenu on a ticket's right-click menu, or the **Status** chip on the
-floating bar after selecting several tickets.
-
-You can move a ticket to any status the picker lists, including reopening a
-**Done** or **Cancelled** one. Only agents mark a ticket **Failed**. Agents are
-held to the lifecycle in the
-[Ticket lifecycle reference](/manual/reference/ticket-lifecycle/).
-
-Status changes emit domain events that can trigger pipelines. See
-[Set up pipeline triggers](/manual/guides/pipeline-triggers/).
-
-## Assign a ticket
-
-1. Open the ticket.
-2. In the properties rail, set **Assignee** to yourself or an agent.
-
-:::caution[Assigning does not start any work]
-Assignment records ownership. To get an agent working, message it in a space
-(see [Delegate work to agents](/manual/guides/delegate-tickets/)), or give a
-pipeline a **Ticket assigned** trigger.
+:::note[External trackers]
+Deleting a synced ticket removes it only locally; it can reappear on the next sync unless deleted in the external tracker.
 :::
 
-## Add labels
+## Delegate work to an agent or team
 
-Labels are applied from the ticket list, not from a single ticket.
+Assigning a ticket to an individual agent only records ownership. To start work:
 
-1. Hover a row in the ticket list and tick its checkbox. Tick as many as you
-   need; a floating bar appears once anything is selected.
-2. In that bar, open the **Labels** chip.
-3. Pick a label. It is added to every selected ticket that lacks it; existing
-   labels are never wiped. **Clear labels** removes all of them. The picker
-   lists labels already on a ticket in the workspace; an agent can add a new
-   one.
+1. Open or create a space and `@`-mention the agent.
+2. Reference the ticket with `#` (the composer autocompletes tickets) and describe what you want done.
 
-## Link tickets
+Assigning a ticket to a **team** wakes the team's leader automatically, who delegates sub-tasks to members.
 
-Relations live on the ticket's **Relations** card in the properties rail, or
-behind **Relate to** in the list's right-click menu.
+Agents can also split work on their own with `delegate_task`, creating a child ticket assigned to another agent. When that child ticket finishes, fails, or cancels, the parent agent wakes up. The server enforces a max depth of **3**, blocks cycles, and caps autonomy and budget.
 
-1. Open the ticket and find the **Relations** card.
-2. Press its add control and choose the relation: **Sub-issue of…**,
-   **Parent of…**, **Blocked by…**, **Blocking…**, **Related to…** or
-   **Duplicate of…**.
-3. Pick the target ticket.
+## Organize work with projects
 
-Each listed relation opens the linked ticket on click and can be removed on
-hover.
+Projects are Control Center-only groupings (they do not sync to Linear).
 
-## Link a pull request
+1. Expand **Tickets** in the sidebar and click **New project**.
+2. Enter a **Project name**, optional **Description**, and **Color**, then click **Create project**.
+3. File tickets one at a time via **Project** in the ticket's properties rail or right-click menu (a ticket belongs to at most one project), or click **New ticket** inside the project overview.
 
-On the **Linked pull requests** card in the properties rail, press **Link pull
-request** and pick an open pull request.
+Each project overview shows a done-of-total progress bar and tickets grouped by status. Use the `…` menu to **Mark completed** / **Mark active**, **Archive** / **Restore**, **Edit project**, or **Delete project** (tickets are kept unfiled). Agents manage tickets, not projects.
 
-## Add collaborators
-
-Collaborators are a roster on the ticket: who is involved, in what capacity.
-They grant no access to anything.
-
-1. Open the ticket.
-2. Press the person-plus control on the **Add collaborator** card.
-3. Pick an agent.
-
-To put an agent into a conversation instead, add it as a participant from the
-space header; see [Spaces](/manual/guides/spaces/).
-
-## Delete a ticket
-
-Use **Delete ticket** at the bottom of the properties rail, the right-click
-menu, or the floating bar's delete action after multi-selecting.
-
-:::caution[Deletion is local only]
-A ticket that came from an external tracker is not deleted there, so it can
-reappear on the next sync. Its sub-issues stay, as top-level tickets.
+:::note[Orchestrations]
+Approving a plan in [Plan Studio](/manual/guides/plan-studio/) automatically creates a project and files its parent ticket there.
 :::
 
 ## Related guides
 
-- [Delegate work to agents](/manual/guides/delegate-tickets/)
-- [Organize work with projects](/manual/guides/projects/)
-- [Chat with an agent](/manual/guides/chat-with-agent/)
-- [Ticket lifecycle reference](/manual/reference/ticket-lifecycle/)
+- [Spaces and conversations](/manual/guides/spaces/)
+- [Create and configure agents](/manual/guides/create-agent/)
+- [Plan mode and Plan Studio](/manual/guides/plan-studio/)
+- [Linear and external trackers](/manual/guides/linear-integration/)
 
 ## Related concepts
 
-- [Tickets](/manual/concepts/tickets/)
-- [Domain events](/manual/reference/domain-events/#tickets)
+- [Tickets, pipelines, and orchestration](/manual/concepts/tickets/)

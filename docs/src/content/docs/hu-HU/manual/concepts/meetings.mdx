@@ -1,80 +1,40 @@
 ---
-title: Megbeszélések és átírás
-description: Hogyan rögzít, ír át és diarizál a Control Center egy hívást a szerveren, és hol van az az egyetlen lépés, amely elhagyja a gazdagépet.
+title: Megbeszélések és naptár
+description: Hogyan működik a helyi értekezlet-rögzítés, az átírás és a beszélőcímkézés, hol hagyják el az adatok a gépet, és hogyan marad szinkronban a Google Naptár.
 slug: hu-HU/kezikonyv/fogalmak/megbeszelesek
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-A Control Center fel tud venni egy hívást, és rendezett leiratot ad vissza — összefoglalót, teendőket és döntéseket —, úgy, hogy a beszédfelismerés és a beszélőszétválasztás az Ön saját hardverén fut, ugyanabban a munkaterületben, amelyben az ügynökei élnek.
+Egy **megbeszélés** rögzített, átírt hívás jegyzetekkel, teendőkkel és döntésekkel. Egy **naptáresemény** a Google Naptárból szinkronizált ütemezett időpont. Összekapcsolhatja őket, bár egy munkaterületen belül különálló rekordok maradnak.
 
-## Mi a megbeszélés
+## Mi fut helyben és mi a felhőben
 
-A **megbeszélés** egy rögzített, átírt munkamenet. _Nem_ ugyanaz, mint egy [naptáresemény](/hu-HU/kezikonyv/fogalmak/naptar/): az esemény egy Google-ból szinkronizált, ütemezett kötelezettség, a megbeszélés pedig valami, amit ténylegesen felvett. A kettő összekapcsolható, hiszen egy eseményből is indíthat felvételt, vagy utólag hozzárendelhet egyet, de külön rekordok maradnak.
+A hanganyag-rögzítés, a visszhangszűrés (asztali kliensen), a beszédfelismerés, a beszélők szétválasztása (**diarizáció**) és a hangazonosító-egyeztetés mind **az Ön saját gépein** fut — semmi nem hagyja el a szerver gazdagépét.
 
-Minden megbeszélés egyetlen munkaterülethez tartozik, és soha nem jelenik meg egy másikban.
-
-## Hol történik a munka
-
-A kliens rögzíti a hangot, és a **`cc_server`-t futtató gépre** továbbítja. Ez a gazdagép tárolja a hangot, átírja, és szétválasztja a beszélőket. Önálló asztali telepítésen ez a gazdagép ugyanaz a gép. Távoli szerverre mutatva viszont nem, így a „semmi sem hagyja el a laptopomat” csak akkor igaz, ha a szerver az Ön laptopja.
-
-:::caution[Az összefoglaló elhagyja a gazdagépet]
-Az átirat és a jegyzetei ahhoz a modellszolgáltatóhoz kerülnek, amelyre az
-összegző ügynök be van állítva. Bármely felhőszolgáltatónál ez azt jelenti, hogy
-a teljes átirat eljut a szolgáltató API-jára. Ha az átiratnak nem szabad
-elhagynia a gazdagépet, állítsa az összegző ügynököt helyi végpontra (Ollama,
-LM Studio vagy egy másik helyi szerver).
+:::caution[Az egyetlen lépés, amely elhagyja a gazdagépet]
+Az összefoglaló megírása a szokásos ügynöki körként fut (`meeting_summary` pipeline), és az átiratot, valamint a nyers jegyzeteit annak az ügynöknek a beállított modellszolgáltatójához küldi. Ha az átiratoknak offline kell maradniuk, használjon helyi szolgáltatót (Ollama, LM Studio, vLLM).
 :::
 
-Az összefoglaló előtti minden lépés (rögzítés, átírás, visszhangszűrés, diarizálás, hanglenyomat-egyeztetés) az Ön saját gépein fut: a visszhangszűrés az asztali alkalmazásban, a többi a szerver gazdagépén. Külső szolgáltatást nem hív meg.
+- **Kétcsatornás rögzítés:** a mikrofonja (`You`) és a rendszerhang (`Others`) külön rögzül, illesztőprogram nélküli operációs rendszer-API-kon keresztül (Core Audio tapek macOS-en, WASAPI-loopback Windowson, PipeWire/PulseAudio Linuxon). A böngészőben ossza meg a lapot vagy a képernyőt hanggal.
+- **Beszédmodellek:** az első indításkor letöltődnek, és a szerver indulásakor töltődnek be (a **Beállítások → Szerver → Hang- és megbeszélésmodellek** menüpontban történő váltás után újra kell indítani): Parakeet TDT 0.6B v3 (alapértelmezett, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB), vagy Whisper base.en (~198 MB).
+- **Hangprofilok:** egy beszélő átnevezésekor elmenthető a hangmintája, hogy a munkaterület jövőbeli értekezletein automatikusan felismerhető legyen.
+- **Tárolás:** a nyers hangfelvételek a `<dataDir>/meetings/<meetingId>/` alatt maradnak, automatikus törlés nélkül. Az ügynököknek nincs eszközük az értekezletek közvetlen olvasására; a döntések csak akkor jutnak el hozzájuk, ha bekerülnek a memóriába.
 
-## A beszédmodell
+## Hogyan szinkronizálódik a Google Naptár
 
-Az átíráshoz beszédmodell kell a szerver gazdagépén. A szerver az első indításkor letölti a kiválasztott modellt, alapértelmezés szerint a Parakeet TDT 0.6B v3-at (többnyelvű, körülbelül 600 MB), de a modellt csak induláskor veszi fel, ezért **a felvétel és a diktálás a következő szerverújraindítás után kezd működni**. Másik modellt a **Beállítások → Szerver → Hang- és megbeszélésmodellek** menüpontban választhat; a váltáshoz szintén újraindítás kell.
+A naptárfiókok egy munkaterülethez és egy taghoz tartoznak (több Google-fiók ugyanabba a nézetbe olvad össze). A hitelesítő adatok soha nem hagyják el a szervert.
 
-| Modell                                | Méret   |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (többnyelvű)    | ~600 MB |
-| Parakeet TDT 0.6B v2 (angol)         | ~480 MB |
-| Whisper large-v3-turbo (többnyelvű)  | ~626 MB |
-| Whisper base.en                       | ~198 MB |
+- **Bejelentkezési útvonal:** a szerver saját Google-kliense közvetlenül visszairányít a szerverre; a **Control Center Connect** 8 karakteres kódot ad vissza, így a tűzfal mögötti, fej nélküli szervereknek nincs szükségük nyilvános URL-re.
+- **Hatókörök és írás:** a `calendar.events`, a `calendar.calendarlist.readonly` és az `openid email` hatókört kéri. Csak a saját vagy az Ön által szervezett eseményeket lehet áthelyezni vagy átméretezni; a Google a szokásos vendég-értesítő e-maileket küldi.
+- **Növekményes szinkronizálás:** **2 percenként** kérdezi le (és igény szerint is), a csúszó ±90 napos ablakot tartva (a régebbi és a későbbi hónapok igény szerint töltődnek be).
+- **Riasztások és összekapcsolás:** eseményenként egyszer megjeleníti a **Hamarosan kezdődő megbeszélés** értesítést az Ön előre beállított időkerete (5–30 perc) alatt, még akkor is, ha a kliensek zárva vannak. Ha egy eseményből indít felvételt, az átveszi annak címét, és mindkét rekordot összekapcsolja (csak asztali gépen). Az ügynököknek nincsenek naptáreszközeik.
 
-## Hogyan működik a rögzítés
+## Kapcsolódó útmutatók
 
-Egy megbeszélés **egyszerre két hangcsatornát** rögzít: az Ön mikrofonját és a megbeszélés hangkimenetét, amelyet illesztőprogram nélkül rögzítünk (Core Audio tap macOS-en, WASAPI loopback Windows-on, PipeWire vagy PulseAudio monitor Linuxon). Mivel a csatornák külön vannak, az átirat már az elejétől tudja, mely szavak az Önéi (**Ön**), és melyek a többieké (**Mások**).
+- [Megbeszélések és naptár](/hu-HU/kezikonyv/gyakorlati-utmutatok/megbeszeles-rogzitese/)
+- [Bejövő üzenetek, értesítések és hírfolyam](/hu-HU/kezikonyv/gyakorlati-utmutatok/beerkezett-uzenetek-triazsolasa/)
 
-Az Ön saját hangja a hangszórókból is visszajut a mikrofonba. Az asztali alkalmazás a hang elküldése előtt kiszűri ezt a visszhangot, és nem indít felvételt, ha a visszhangszűrője nem tölthető be; a szerver ezután eldobja azokat az átirat-sorokat, amelyek a másik csatornát ismétlik.
+## Kapcsolódó fogalmak
 
-A webalkalmazás is rögzít: az Ön mikrofonját és egy megosztott lap vagy képernyő hangját veszi fel. A megosztásnak **kötelezően** tartalmaznia kell a hangot, amelyet a Safari, a Firefox és a macOS teljes képernyős megosztása nem tud biztosítani.
-
-## Átírás és diarizálás
-
-Felvétel közben a hang rövid ablakokban íródik át, ezért az élő átirat egy-két másodperccel marad el a beszédtől. Az az ablak, amely soha nem lépi túl a csendküszöböt, kimarad, így egy következetesen nagyon halk beszélőből nem lesz átirat.
-
-A leállítás után a **diarizálás** a másik csatornát egyedi beszélőkre bontja (`Person 1`, `Person 2`, …), akiket átnevezhet. A beszélők számát a rendszer következteti ki, nem Ön állítja be, ezért egy halk vagy átfedő beszélő beleolvadhat a szomszédjába.
-
-## Hangprofilok
-
-Amikor egy diarizált beszélőnek nevet ad, megkérdezzük, elmentse-e a hanglenyomatát **hangprofilként**, hogy a Control Center a jövőbeli megbeszéléseken névvel ismerje fel. A hangprofilok a munkaterülethez tartoznak; kezelje őket a **Beállítások → Munkaterület → Megbeszélések** menüpontban. Egy profil törlése nem érinti a korábbi megbeszéléseken már alkalmazott neveket.
-
-## Az összefoglaló pipeline
-
-A felvétel leállításakor lefut a beépített **`meeting_summary`** [pipeline](/hu-HU/kezikonyv/fogalmak/pipeline-ok/). A megbeszélés a **Felvétel** állapotból **Feldolgozás** állapotba, majd **Kész** állapotba lép (vagy **Sikertelen** lesz).
-
-Az összefoglaló ügynök megkapja a címet, az Ön vázlatos jegyzeteit és az átiratot. A munkaterület **megbeszélésjegyzet-sablonja**, amelyet felvételkor választ ki, és amelyet a **Beállítások → Munkaterület → Megbeszélések** menüpontban kezel, meghatározza, mit ír. Visszaadja a javított jegyzeteket, az összefoglalót, a teendőket (mindegyiknél egy opcionális felelőssel) és a döntéseket, amelyek saját fülekre kerülnek. Ha az ügynök nem ad vissza használhatót, az átirat megmarad, így a rekordot soha nem veszíti el.
-
-Az ügynököknek nincs eszközük a megbeszélések vagy az átiratok olvasásához. A döntések közvetve jutnak el hozzájuk, memóriatényként.
-
-## Automatikus felismerés
-
-Asztali gépen a **Megbeszélések** oldal észreveheti a megbeszélést a naptárából vagy egy futó konferenciaalkalmazásból, és felajánlhatja a felvételt. Lásd: [Engedje meg, hogy az alkalmazás felajánlja a felvételt](/hu-HU/kezikonyv/gyakorlati-utmutatok/megbeszeles-rogzitese/#hagyja-hogy-az-alkalmazás-felajánlja-a-felvételt).
-
-## Hol marad a hang
-
-A rögzített hang a szerver gazdagépén marad a `<dataDir>/meetings/<meetingId>/` alatt, ez az, amit a megbeszélés lejátszósávja játszik le. Nincs megőrzési korlát; a lemezterület visszanyerése kézi feladat a gazdagépen.
-
-## Lásd még
-
-- [Megbeszélés rögzítése és összefoglalása](/hu-HU/kezikonyv/gyakorlati-utmutatok/megbeszeles-rogzitese/)
-- [Naptár és ütemezés](/hu-HU/kezikonyv/fogalmak/naptar/): megbeszélés rögzítése egyenesen naptáreseményből
-- [Pipeline-ok és automatizálás](/hu-HU/kezikonyv/fogalmak/pipeline-ok/): a `meeting_summary` mögötti motor
-- [Jegyek és delegálás](/hu-HU/kezikonyv/fogalmak/jegyek/): a megbeszélés teendőinek jegyekké alakítása
+- [Munkaterületek és többszereplős működés](/hu-HU/kezikonyv/fogalmak/munkateruletek/)
+- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)

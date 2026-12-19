@@ -1,39 +1,27 @@
 ---
 title: "Referencia"
-description: "Catálogos completos y factuales: rutas, herramientas, eventos, atajos, enumeraciones y términos."
+description: Tablas de consulta concisas para comandos, atajos, rutas, herramientas, configuración, indicadores de la CLI, sandboxes, Connect, analíticas y términos.
 slug: es-ES/manual/referencia
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-Las páginas de referencia describen **lo que hay**, de forma exhaustiva y sin
-comentarios. Úsalas para consultar algo cuando ya sabes lo que buscas: el nombre
-exacto de una herramienta, un tipo de paso, una transición de estado, una ruta, un
-atajo.
+Usa estas páginas para consultar un comando, indicador, nombre de herramienta, evento, ruta o límite exacto. Para las explicaciones, consulta [Conceptos](/es-ES/manual/conceptos/); para los recorridos paso a paso, consulta [Guías prácticas](/es-ES/manual/guias/).
 
-## La superficie del producto
+## Consulta habitual
 
-- [Herramientas MCP](/es-ES/manual/referencia/herramientas-mcp/) — todas las herramientas que registra el servidor MCP, por familia
-- [Herramientas de agente integradas](/es-ES/manual/referencia/herramientas-de-agente/): las herramientas que el harness integrado da a un agente, con cada operación y sus argumentos
-- [Comandos slash](/es-ES/manual/referencia/comandos-slash/) — integradas del compositor, `/skill:` y comandos de usuario
-- [Mapa de rutas](/es-ES/manual/referencia/mapa-de-rutas/) — cada pantalla y la URL que lleva hasta ella
-- [Atajos de teclado](/es-ES/manual/referencia/atajos-de-teclado/) — el registro completo de atajos de teclado
-- [Eventos de dominio](/es-ES/manual/referencia/eventos-de-dominio/) — los eventos que pueden iniciar un pipeline y lo que lleva cada uno
-- [Rigs](/es-ES/manual/referencia/rigs/) — cada superficie de rig, verbo de acción, estado del ciclo de vida, puerto y valor predeterminado
-- [Definición de entorno](/es-ES/manual/referencia/entornos/) — cada campo, tipo de componente, código de salida y límite de un entorno
+- [Comandos slash, atajos y rutas](/es-ES/manual/referencia/comandos-slash/) — comandos del compositor, atajos de teclado, accesibilidad y rutas de la app
+- [Glosario](/es-ES/manual/referencia/glosario/) — definiciones en lenguaje sencillo de los términos de Control Center
 
-## Configuración
+## Herramientas y configuración
 
-- [Configuración de agentes](/es-ES/manual/referencia/configuracion-de-agentes/) — cada campo de un agente y qué lo lee
-- [Tipos de pasos de pipeline](/es-ES/manual/referencia/pasos-de-pipeline/) — tipos de paso, claves del cuerpo, configuración y resultados
-- [CLI de `cc_server`](/es-ES/manual/referencia/cc-server-cli/) — cada flag, variable de entorno, subcomando y ruta del directorio de datos
-- [Control Center Connect](/es-ES/manual/referencia/connect/) — qué ve Connect, sus modos, la identidad de instalación, los sellos y los códigos de estado
-- [Copia de seguridad, exportación e importación](/es-ES/manual/referencia/copia-de-seguridad/) — la disposición de las instantáneas, cada operación de copia de seguridad y cada ruta de transferencia
-- [Backends del entorno aislado](/es-ES/manual/referencia/backends-de-entorno-aislado/) — los backends de ejecución y su disponibilidad
-- [Configuración de SSO](/es-ES/manual/referencia/sso/) — endpoints, operaciones y códigos de error
-- [Puente de chat](/es-ES/manual/referencia/puente-de-chat/) — proveedores, comandos, credenciales y operaciones
-- [Analíticas de uso](/es-ES/manual/referencia/analiticas-de-uso/) — el interruptor de consentimiento, todos los eventos y propiedades, y lo que no se envía nunca
+- [Herramientas MCP y de agente integradas](/es-ES/manual/referencia/herramientas-mcp/) — el registro MCP completo más las herramientas integradas del arnés
+- [Configuración de agentes y ciclo de vida de los tickets](/es-ES/manual/referencia/configuracion-de-agentes/) — campos de agente, `.agents/harness.json`, estados en vivo y transiciones de ticket
+- [Pasos de pipeline y eventos de dominio](/es-ES/manual/referencia/pasos-de-pipeline/) — tipos de nodo, cuerpos, condiciones, disparadores y cargas de eventos
+- [Entornos y rigs](/es-ES/manual/referencia/entornos/) — esquema JSON del entorno, tipos de componente, variables, superficies de rig y puertos
 
-## Modelos
+## Servidor, seguridad e integraciones
 
-- [Ciclo de vida de tickets](/es-ES/manual/referencia/ciclo-de-vida-de-tickets/) — estados, transiciones y el motor de flujos de trabajo
-- [Glosario](/es-ES/manual/referencia/glosario/) — el vocabulario de dominio que se usa en todo el manual
+- [CLI de `cc_server` y copias de seguridad](/es-ES/manual/referencia/cc-server-cli/) — indicadores de la CLI, variables de entorno, subcomandos, estructura de datos y validación de copias de seguridad
+- [Sandboxes, SSO y puente de chat](/es-ES/manual/referencia/backends-de-entorno-aislado/) — backends de sandbox del sistema operativo, endpoints y errores de SAML/OIDC/SCIM, y permisos de la app de Slack
+- [Control Center Connect](/es-ES/manual/referencia/connect/) — arquitectura de Connect, variables de configuración, sellos y eventos de seguridad
+- [Analíticas de uso](/es-ES/manual/referencia/analiticas-de-uso/) — el interruptor de adhesión voluntaria, los eventos, las propiedades y lo que nunca se envía

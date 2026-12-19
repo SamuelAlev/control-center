@@ -1,41 +1,50 @@
 ---
-title: Architectuur
-description: Hoe Control Center in elkaar zit, waar je gegevens en inloggegevens staan en wat de server verlaat.
-dateModified: 2026-09-19
+title: Architectuur en uitrol
+description: Eén headless server die lichte desktop-, web- en telefoonclients aanstuurt — waar je gegevens staan, wat de host verlaat, en manieren om uit te rollen.
 slug: nl-NL/handleiding/concepten/architectuur
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Eén server, dunne clients
+Control Center bestaat uit één headless server (**`cc_server`**) en lichte clients die de status tonen en acties doorsturen. Sluit je elke client, dan blijven agents, pipelines en schema's gewoon draaien.
 
-Control Center is één headless server, `cc_server`, en clients die die tonen. De server houdt elke database bij, draait elke agent, pipeline en planning, en doet elke aanroep naar GitHub, Linear, Google en de modelproviders. De desktopapp, de webapp en de telefoon tonen alleen de status van de server en sturen door wat je doet. Sluit je elke client, dan gaat het werk door; open je een andere, dan zie je dezelfde status. [Deployment en clients](/nl-NL/handleiding/concepten/deployment/) beschrijft de manieren om het te draaien.
+## Waar je gegevens en inloggegevens staan
 
-## Je gegevens
+- **Database voor de hele server (`global.db`):** personen, gekoppelde apparaten en de lijst met werkruimten.
+- **Databases per werkruimte (`<id>/workspace.db`):** agents, repository's, ruimtes, tickets, documenten, geheugen, pipelines, logboeken en toegangsrechten — samen gebackupt, geëxporteerd of verwijderd als één eenheid.
+- **Op de server opgeslagen inloggegevens:** je GitHub-, GitLab-, Bitbucket-, Linear-, Google- en modelprovider-inloggegevens blijven op de server (clients bewaren alleen hun eigen apparaatkoppelingsgegevens).
+- **Geen impliciete werkruimte:** elk verzoek noemt zijn `workspace_id` en controleert het lidmaatschap meteen.
 
-De server bewaart één kleine database voor de hele server (personen, gekoppelde apparaten, de lijst met werkruimtes) en één database per [werkruimte](/nl-NL/handleiding/concepten/werkruimtes/), in een eigen map samen met de worktrees en bestanden van die werkruimte, zodat een werkruimte als geheel wordt geback-upt, geëxporteerd of verwijderd.
+## Desktop, web en telefoon
 
-Geen sessie heeft een “huidige werkruimte”: elk verzoek noemt de werkruimte waarvoor het is, en de server controleert je lidmaatschap en rol in die werkruimte bij elk verzoek. Twee personen, of twee van je eigen apparaten, kunnen tegelijk in verschillende werkruimtes op dezelfde server werken.
+| Client | Rol | Host een server? |
+| --- | --- | :---: |
+| **Desktopapp** (macOS, Windows, Linux) | Volledige app + systeemmeldingen, focuspil, LAN-detectie, in-app lezer (macOS/Windows), opname van agendagebeurtenissen | Optioneel (**In deze app uitvoeren**) |
+| **Webapp** ([app.usectrl.dev](https://app.usectrl.dev) of zelf gehost) | Dezelfde interface in een browser (neemt vergaderingen op via microfoon + gedeeld tabblad/scherm met audio) | Nee |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) of zelf gehost) | Installeerbare telefoonapp voor postvak, goedkeuringen, chat, tickets, PR's, plannen, doelen (geen terminals/editors/rigs) | Nee |
+| **MCP-clients** | Editors/CLI's die `/mcp` en `/sse` aanroepen | Nee |
+| **Fleet-workers** (`cc_worker`) | Stateloze uitvoerders die taken huren (niet in een sandbox; gewone agentruns blijven op `cc_server`) | Nee |
 
-Wijzigingen bereiken elke verbonden client op het moment dat ze gebeuren. Wanneer twee personen hetzelfde veld bewerken, wint de laatste schrijfactie die de server ontvangt. Wie online is en waar die zich bevindt, wordt live getoond maar nooit opgeslagen.
+### Manieren om uit te rollen
 
-## Je inloggegevens
-
-Je aanmeldingen bij GitHub, GitLab, Bitbucket, Linear en Google worden op de server opgeslagen onder jouw account, zodat elk apparaat dat je gebruikt ze deelt en geen ander lid ze kan lezen. Sleutels en inloggegevens van modelproviders worden daar ook opgeslagen. Een client bewaart alleen zijn eigen apparaatcredential voor elke server waarmee hij verbinding maakt.
-
-## Agentruns
-
-Agents draaien op de machine van de server, binnen de sandbox van het besturingssysteem waar die bestaat. Elk gesprek werkt in een eigen kopie van de repositories van de werkruimte, zodat agents nooit je checkout of die van een ander aanraken. Elke actie die een agent uitvoert, loopt via de [guardrails](/nl-NL/handleiding/concepten/beveiligingen/) van de werkruimte. Zie [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/).
+- **Op je desktop:** kies **In deze app uitvoeren** (draait `cc_server` op loopback; stopt wanneer je afsluit).
+- **Altijd-aan-server:** draai `cc_server` op een thuisserver, VM of Docker-host zodat werk 24/7 loopt en teamgenoten het delen (vereist `wss://` met vertrouwde TLS buiten loopback).
+- **Beide:** desktops houden een serverlijst bij onder **Instellingen → Server → Verbinding en status** en schakelen live om zonder opnieuw op te starten.
 
 ## Wat de server verlaat
 
-- Aanroepen naar de forges, trackers, agenda's en modelproviders die je koppelt.
-- Aanmeldingen via [Control Center Connect](/nl-NL/handleiding/referentie/connect/), als de server die gebruikt in plaats van zijn eigen providerapps.
-- Versleuteld verkeer via de relay, wanneer een telefoon de server niet rechtstreeks kan bereiken. De relay kan het niet lezen.
-- Downloads die de server voor zichzelf doet: modellen op het apparaat, de codeeditor, modelprijzen, releasenotes en je nieuwsfeeds.
-- [Gebruiksanalyse](/nl-NL/handleiding/referentie/gebruiksstatistieken/), alleen als de eigenaar van de server die aanzet.
+- API-aanroepen naar codehosts, trackers, agenda's en modelproviders die je configureert.
+- Aanmeldingen via [Control Center Connect](/nl-NL/handleiding/referentie/connect/) (als dat is ingeschakeld in plaats van eigen apps).
+- End-to-end versleuteld relayverkeer wanneer een telefoon niet rechtstreeks kan verbinden.
+- Zelf-downloads: lokale ML-modellen, codeeditorbestanden, modelprijzen, releasenotes en je RSS-nieuwsfeeds.
+- Opt-in [gebruiksanalyse](/nl-NL/handleiding/referentie/gebruiksstatistieken/) (uit, tenzij de servereigenaar die inschakelt).
+
+## Gerelateerde gidsen
+
+- [Installeren](/nl-NL/handleiding/installeren/)
+- [Een server en fleet-workers zelf hosten](/nl-NL/handleiding/gidsen/headless-server-draaien/)
+- [Telefoonapp en apparaatkoppeling](/nl-NL/handleiding/gidsen/apparaat-koppelen/)
 
 ## Gerelateerde concepten
 
-- [Deployment en clients](/nl-NL/handleiding/concepten/deployment/): de clients en waar elk onderdeel draait
-- [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/): hoe isolatie wordt gehandhaafd
-- [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/): wat er gebeurt wanneer je een agent een bericht stuurt
+- [Werkruimtes en multiplayer](/nl-NL/handleiding/concepten/werkruimtes/)
+- [Mobiel, chatbruggen en afstandsbediening](/nl-NL/handleiding/concepten/afstandsbediening/)

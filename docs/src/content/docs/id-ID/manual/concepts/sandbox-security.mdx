@@ -1,151 +1,57 @@
 ---
-title: Sandbox dan keamanan
-description: Apa yang sebenarnya membatasi agen di Control Center saat ini, sejauh mana sandbox OS menjangkau, dan batas mana yang tetap berlaku di host tanpa backend.
+title: Sandbox dan pagar pengaman
+description: Bagaimana lapisan isolasi independen membatasi dampak agen, cara kerja mesin kebijakan terpadu allow/ask/deny, dan bagaimana push melewati Control Center.
 slug: id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan
-sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
+sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
 ---
 
-Agen membaca berkas, menjalankan perintah shell, dan memanggil API eksternal
-atas nama Anda. Kegagalan yang Anda khawatirkan jarang berupa niat jahat —
-melainkan agen yang salah membaca jalur lalu menulis ulang checkout kerja
-Anda, atau agen yang mendorong cabang yang belum selesai Anda tinjau. Jadi
-pertanyaan yang harus dijawab produk ini bukan “apakah agen ini dapat
-dipercaya” melainkan “seberapa besar radius dampaknya saat agen salah”.
+Pertanyaan keamanan untuk agen AI bukanlah *"apakah agen itu tepercaya?"* — melainkan *"seberapa besar dampaknya saat agen membuat kesalahan?"* Control Center menjawabnya dengan **lapisan independen**, sehingga jika salah satu tidak tersedia, yang lain tetap bertahan.
 
-Control Center menjawabnya secara berlapis, dan lapisan-lapisan itu sengaja
-dibuat independen. Jika satu hilang, yang lain tetap bertahan. Itu penting,
-karena lapisan terluar — sandbox OS — adalah satu-satunya yang bersyarat: ia
-bergantung pada host yang menyediakan backend, dan di Windows tidak ada host
-yang menyediakannya. Jika tidak ada, server tidak diam-diam menjalankan agen setiap orang tanpanya.
+## Sandbox OS saat boot
 
-## Agen di host tanpa sandbox
+Saat startup, `cc_server` memilih satu mode untuk seluruh server:
 
-Server memutuskan sekali saat boot cara agen berjalan di mesinnya, dan mempertahankan keputusan itu hingga server dimulai ulang:
+- **Dalam sandbox (`sandbox=native`):** membungkus perintah shell dan proses alat dalam sandbox OS host (Seatbelt di macOS; bubblewrap di Linux/WSL2 — perhatikan bahwa dispatch native Linux saat ini gagal tertutup; lihat [referensi](/id-ID/panduan-pengguna/referensi/backend-sandbox/#backend-sandbox)).
+- **Nonaktif (`--sandbox off`):** pemilik server secara eksplisit menjalankan agen setiap anggota tanpa batasan di host.
+- **Tidak tersedia (`sandbox=unavailable`):** host tidak memiliki backend (Windows, atau Linux yang tidak memiliki `bwrap`/`socat`). Hanya run yang dipertanggungjawabkan kepada **pemilik server** yang dapat dimulai; orang lain ditolak sebelum kredensial dibuat.
 
-- **Dalam sandbox.** Host memiliki backend (Seatbelt di macOS, bubblewrap di Linux dan WSL2) dan sandbox aktif. Setiap run dibungkus.
-- **Nonaktif.** Pemilik server memulai server dengan `--sandbox off`. Agen setiap anggota berjalan tanpa kurungan di mesin ini. Itu pilihan pemilik untuk semua orang yang memakai server, bukan pengaturan untuk satu run.
-- **Tidak tersedia.** Sandbox aktif tetapi host tidak memiliki backend. Sebuah run hanya dimulai bila orang yang bertanggung jawab atasnya adalah [pemilik](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server) server: orang yang memintanya, atau untuk jadwal, webhook, atau otomatisasi lain, orang yang diikatnya. Run milik orang lain ditolak sebelum kredensial dibuat atau proses dimulai, dengan pesan "Server ini tidak memiliki sandbox, sehingga hanya pemiliknya yang dapat menjalankan agen di sini. Pemilik dapat memasang sandbox atau mematikan sandboxing untuk semua orang."
+Pemeriksaan tujuan berjalan di dalam sandbox sekali pakai (berhenti jika tidak ada); tinjauan tujuan selalu berjalan hanya-baca tanpa `bash`, web, atau subagen.
 
-Alasannya adalah kepemilikan mesin. Agen tanpa kurungan dapat melakukan apa pun yang dapat dilakukan akun pengguna server, jadi hanya orang yang memiliki akun itu yang menjalankannya, kecuali ia memutuskan lain untuk semua orang. Server Windows selalu berada dalam kasus tidak tersedia. Linux memiliki kekhasan sendiri, dibahas dalam [referensi backend sandbox](/id-ID/panduan-pengguna/referensi/backend-sandbox/#linux-bubblewrap): dispatch native saat ini gagal tertutup di sana meski bubblewrap terpasang.
+## Lapisan pertahanan yang selalu aktif
 
-Aturan yang sama berlaku untuk hal-hal kecil yang memulai proses untuk Anda:
+Bahkan tanpa sandbox OS, lima batas tetap berlaku di setiap host:
 
-- **Pemeriksaan visual sebuah pull request**, yang menjalankan tes golden milik pull request itu sendiri, berjalan di dalam sandbox, tanpa batasan di bawah `--sandbox off`, dan tanpa sandbox hanya untuk permintaan yang dipertanggungjawabkan oleh pemilik server.
-- **Proses alat dan `bash`** dalam sebuah run tidak pernah kembali ke host. Jika server diatur untuk men-sandbox agen tetapi tidak memiliki sandbox untuk diberikan kepada run, run itu ditolak.
-- **Pemeriksaan sebuah tujuan** berjalan dalam sandbox sekali pakai di atas worktree percakapan, dibatasi seperti `bash` milik agen. Tanpa sandbox, pemeriksaan tidak berjalan dan tujuan berhenti menunggu seseorang; di bawah `--sandbox off`, pemeriksaan berjalan seperti `bash` agen.
-- **Tinjauan sebuah tujuan** berjalan hanya-baca: hanya membaca, worktree dipasang hanya-baca, tanpa `bash`, tanpa subagen, tanpa web.
+1. **Salinan repo terisolasi:** setiap space bekerja di worktree copy-on-write-nya sendiri (atau `git worktree` di Windows), tidak pernah di checkout terdaftar Anda.
+2. **Pembatasan jalur alat berkas:** alat berkas bawaan me-resolve jalur (termasuk symlink) terhadap worktree dan lampiran, memblokir penulisan di luar keduanya.
+3. **Permukaan alat mode:** mode hanya-baca (`plan`, `review`, `orchestrate`) menghapus alat yang mengubah dan langsung menolak perintah shell yang mengubah.
+4. **Pagar pengaman terpadu:** setiap panggilan alat dan panggilan skrip yang mengubah melewati satu mesin kebijakan (izinkan / tanyakan dulu / tolak). Permintaan yang tidak dijawab otomatis ditolak.
+5. **Kredensial lewat broker & env yang disterilkan:** token GitHub hanya-baca per run yang dicabut saat keluar, serta `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND` yang dihapus.
 
-## Apa yang benar-benar membatasi agen
+## Push melewati gateway run agen
 
-Ada lima hal yang membatasi eksekusi agen di setiap host, dengan atau tanpa sandbox. Tidak satu pun merupakan batas kernel; semuanya nyata.
+`git` milik agen tidak memegang kredensial apa pun, dan token `gh`-nya hanya-baca. Setiap push ke GitHub melewati **gateway run agen** `cc_server`, yang memeriksa ref target terhadap **Push ke remote** (sehingga *"tolak push ke `main`"* tetap berlaku meskipun skrip mencoba menyembunyikan perintah) dan meneruskan hanya dengan token yang disimpan server untuk repositori yang anggota penanggung jawabnya memiliki akses tulis. Push yang ditolak muncul langsung di keluaran git: `! [remote rejected] main -> main (Control Center policy: …)`.
 
-**Worktree copy-on-write-nya sendiri.** Setiap percakapan menyediakan checkout-nya sendiri untuk tiap repo yang ditautkan (`git worktree` di Windows). Repositori terdaftar yang Anda tambahkan ke ruang kerja bukanlah direktori tempat agen bekerja. Dua percakapan yang menyentuh repo yang sama tidak dapat melihat suntingan satu sama lain, dan keduanya tidak menyunting checkout Anda.
+## Pagar pengaman: satu mesin kebijakan, 18 kelas tindakan
 
-**Pembatasan jalur di alat berkas agen bawaan.** Alat tersebut menyelesaikan setiap jalur terhadap direktori kerja run, worktree percakapan, dan lampiran space, lalu menolak apa pun yang berada di luarnya, termasuk symlink. Inilah sebabnya agen tidak dapat `write` ke `~/.ssh` bahkan tanpa sandbox sama sekali.
+Setiap alat yang mengubah dipetakan ke satu atau lebih dari 18 kelas tindakan tertutup (dievaluasi di seluruh **Space > Agent > Workspace > Preset mode > Default bawaan**; spesifisitas menang lebih dulu, yang paling membatasi memutuskan seri):
 
-**Permukaan alat milik mode.** [Mode](/id-ID/panduan-pengguna/konsep/mode/)
-sebuah percakapan menentukan alat mana yang diwujudkan untuk eksekusi
-tersebut. Dalam mode hanya-baca (`plan`, `review`, `orchestrate`), alat yang
-mengubah keadaan memang tidak ada di registri dan kebijakan perintah shell
-untuk mode tersebut menolak setiap perintah yang mengubah keadaan secara
-langsung — `git commit`, `git push`, `npm install`, `docker`, dan lainnya —
-alih-alih menanyakannya. Alat yang tidak ada tidak dapat dipanggil, dan itu
-jaminan yang lebih kuat daripada alat yang ada tetapi dijaga.
-
-**Pagar pengaman tindakan yang terpadu.** Setiap alat yang mengubah keadaan
-mendeklarasikan kelas efek yang dapat dihasilkannya dan mesin kebijakan
-menyelesaikan masing-masingnya menjadi izinkan, tanya, atau tolak sebelum
-panggilan berjalan. Sebuah `prompt` tanpa penyetuju yang terhubung
-diselesaikan menjadi _ditolak_ — pertanyaan yang tidak dapat dijawab siapa pun
-tidak pernah menjadi ya. Lihat
-[Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) untuk model
-penyelesaiannya.
-
-**Kredensial dari broker dan lingkungan yang disanitasi.** Kredensial dibuat per peluncuran dan dicabut saat run berakhir, dan token GitHub yang dipegang run dapat membaca tetapi tidak dapat push (lihat “Push melewati Control Center” di bawah). `bash` agen bawaan, dan Claude Code di dalam sandbox, dimulai dengan lingkungan yang telah dibersihkan dari variabel injeksi dynamic-linker dan interpreter (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` dan sejenisnya). Claude Code tanpa sandbox mewarisi lingkungan server.
-
-### Di mana batas-batas itu menipis
-
-Alat berkas agen bawaan berjalan di dalam proses server, sehingga tidak ada sandbox yang dapat membungkusnya: hanya `bash` yang melewati sandbox. Batasnya adalah pemeriksaan jalur di atas.
-
-Jika tidak ada backend yang membungkus `bash` (setiap run di bawah `--sandbox off`, dan run pemilik server sendiri pada host yang tidak memilikinya), kebijakan perintahlah satu-satunya yang berdiri di antara perintah shell dan sisa disk. Dalam mode `chat`, kebijakan itu secara keras menolak eskalasi hak istimewa, penghancuran sistem dan disk, serta pelarian dari container atau namespace, dan meminta persetujuan terlebih dahulu untuk penulisan ulang riwayat (`git reset --hard`, `git clean`), instalasi dan publikasi paket, `docker run`, serta rilis GitHub CLI, perubahan repositori, rahasia, dan workflow. Apa pun yang tidak ada di kedua daftar dijalankan. Rantai, pipeline, dan subshell diperiksa satu perintah per saat, dan jawaban yang paling ketat yang berlaku.
-
-Claude Code adalah kasus di mana sandbox paling berperan. Ia diluncurkan dengan `--dangerously-skip-permissions`, karena `claude -p` yang tidak interaktif jika tidak akan terus terblokir pada prompt-nya sendiri. Sebelum alat `Bash`, penulisan berkas, dan web-nya berjalan, sebuah hook menanyakan aturan Control Center; pembacaannya tidak pernah terlihat. Jika ada backend, seluruh CLI berjalan di dalam sandbox; jika tidak ada, tidak ada yang membatasi apa yang dibacanya.
-
-## Push melewati Control Center
-
-Tidak ada flag izin per agen. Apakah agen boleh membuat commit, melakukan push,
-membuka pull request, menulis ke pelacak, atau menjangkau jaringan ditentukan
-oleh [pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) — izinkan, tanyakan dulu, atau
-tolak — dan aturan yang sama berlaku adapter mana pun yang menjalankan agen.
-
-Push adalah tindakan yang harus tetap berlaku bahkan terhadap agen yang mengakali sebuah aturan, sehingga ditegakkan melalui apa yang dipegang agen, bukan melalui apa yang dijalankannya. `git` milik run tidak memegang kredensial, dan token yang didapat `gh` untuk repositorinya sendiri hanya dapat membaca. Setiap push ke GitHub diarahkan ke **gateway run agen** pada `cc_server`, yang membaca ref mana yang diperbarui push, menanyakan aturan **Push ke remote** (sehingga “tolak push ke `main`” berlaku), dan baru kemudian meneruskan push menggunakan token yang tidak pernah dilihat agen. Gateway hanya meneruskan ke repositori yang ditautkan ke ruang kerja tempat orang yang diwakili run memegang izin tulis. Push yang ditolak muncul di keluaran git itu sendiri:
-
-```text
- ! [remote rejected] main -> main (Control Center policy: …)
-```
-
-Fetch juga melewati gateway, di GitHub, GitLab, dan Bitbucket, dengan kredensial yang tidak pernah dilihat run. Fetch tidak meminta izin kepada siapa pun, dan hanya penolakan pada **Akses jaringan** yang dapat menolaknya.
-
-Perintah shell lainnya menemui gerbang yang lebih lunak. Baris perintah dari `bash` agen bawaan dan alat `Bash` Claude Code diklasifikasikan dan diperiksa terhadap aturan yang sesuai: `git commit` dan sejenisnya adalah **Buat commit**, instalasi paket adalah **Instal paket**, dan `curl` serta `wget` adalah **Akses jaringan**. Penulisan `gh pr` dan `gh issue` tidak berfungsi dalam run, yang tokennya hanya dapat membaca, dan agen diarahkan ke alat Control Center sendiri, yang menanyakan aturan pull request dan pelacak. Agen yang bertekad menyembunyikan perintah (`eval`, berkas skrip, panggilan API mentah) dapat melewati pengklasifikasi. Push tidak bergantung padanya.
-
-Tidak ada kunci API pelacak tiket yang ditempatkan di dalam sandbox. Aturan **Akses jaringan** dibaca sekali, saat run dimulai: tolak mematikan jaringan sandbox, sedangkan izinkan dan minta persetujuan dulu membiarkannya tetap menyala, dan `web_fetch` serta `web_search` agen bawaan tetap meminta persetujuan per panggilan.
-
-## Repositori yang hanya bisa dibaca agen
-
-Sebuah run agen hanya boleh mengubah checkout repositori yang dipegang [izin tulis](/id-ID/panduan-pengguna/konsep/otorisasi/#mengubah-kode-membutuhkan-izin-tulis) oleh orang yang diwakilinya. Admin ruang kerja memegangnya pada setiap repositori yang ditautkan. Run yang tidak diminta siapa pun, seperti jadwal atau otomatisasi lain, dinilai oleh orang bertanggung jawab yang sama dengan yang membatasi token otomatisasinya.
-
-Di space yang memiliki repositori yang hanya dapat dibaca oleh orang itu, agen tetap dapat membaca dan mencari repositori tersebut, tetapi tidak dapat mengubah berkasnya. Alat berkasnya menolak dengan pesan yang diawali `<repo> is read-only for this run`, dan di dalam sandbox checkout bersifat hanya-baca bagi setiap proses, sehingga perintah shell yang menulis di sana gagal dengan “Operation not permitted”. Itu termasuk `git commit` serta build atau tes yang menulis keluarannya di dalam checkout.
-
-Ini diputuskan sekali, saat run dimulai. Perubahan grant berlaku pada run agen berikutnya, begitu pula repositori yang ditambahkan ke space selama sebuah run.
-
-Jika pemilik server mematikan sandbox, hanya alat berkas agen dan alat tulis Claude Code yang ditolak, dan perintah shell tetap dapat mengubah checkout. Tidak ada yang dapat di-push tanpa izin tulis dalam kedua kasus, karena setiap push diperiksa terhadapnya.
-
-## Apa yang ditambahkan sandbox dan di mana batasnya
-
-Di Linux, `bubblewrap` membangun mount namespace, sehingga agen benar-benar hanya melihat apa yang diikatkan ke dalamnya. Di macOS, profil Seatbelt dimulai dari “allow” dan mengecualikan penolakan, karena profil yang sepenuhnya menolak secara bawaan membuat shell interaktif tidak dapat digunakan: agen tetap dapat _membaca_ sebagian besar host, dan checkout terdaftar Anda dilindungi oleh penolakan tulis dan rename yang eksplisit, bukan oleh ketaknampakan. Keduanya adalah isolasi tingkat namespace, bukan batas keamanan kernel. Jika pekerjaan memerlukannya, gunakan [rig](/id-ID/panduan-pengguna/konsep/rigs/).
-
-Pada setiap backend:
-
-- Sebuah run melihat direktori kerjanya sendiri, worktree percakapan, konfigurasi agennya (hanya-baca), dan lampiran space (hanya-baca). Direktori agen lain, direktori data server, basis datanya, dan rahasianya tidak pernah dapat dijangkau.
-- Checkout terdaftar Anda, berkas rahasia (`~/.ssh`, `~/.aws`, kredensial cloud dan forge), serta berkas start-up shell tidak dapat ditulis.
-- Run tidak dapat menambah atau mengganti perintah di folder tempat server menjalankan program, sehingga instalasi global gagal dengan "Operation not permitted" sementara instalasi lokal proyek dan run bergaya `npx` tetap berfungsi. Lihat [Folder perintah server](/id-ID/panduan-pengguna/referensi/backend-sandbox/#folder-perintah-server).
-- Jaringan hanya menjangkau daftar izin domain (penyedia model, hosting git, registri paket), dan tidak pernah menjangkau endpoint metadata cloud.
-- Di macOS, tidak ada yang berjalan di bawah folder home Anda kecuali toolchain yang terpasang, worktree milik run itu sendiri, dan folder yang Anda setujui, serta program yang dibangun run dijalankan dari direktori sementara pribadinya. Saat pertama kali agen memerlukan program dari folder lain, Anda akan mendapat kartu; keputusannya tercantum di bawah [**Pengaturan → Server → Sandbox**](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/#tinjau-dan-cabut-izin-eksekusi).
-
-Operasi yang diblokir muncul di transkrip run, dengan menyebutkan apa yang dicoba dan apa yang diblokir. Itu berasal dari sandbox, bukan dari aturan pagar pengaman.
-
-Terminal yang dihosting server membuka shell host hanya untuk
-[pemilik](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server) server. Orang lain mendapat
-terminal yang di-sandbox, dengan batas milik agen, di direktori milik ruang kerja.
-Hanya orang yang membuka terminal yang dapat mengetik ke dalamnya, membacanya, atau
-menutupnya.
-
-## Skrip dalam mode kode
-
-[Mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/#cara-skrip-dibatasi) skrip tidak bergantung pada sandbox agen sama sekali: setiap skrip berjalan di proses sendiri, `cc_codemode`, yang mengunci dirinya sendiri sebelum membaca skrip.
-
-| Host | Yang diterapkan runner pada dirinya sendiri |
+| Default | Kelas tindakan |
 | --- | --- |
-| Linux | Filter panggilan sistem (seccomp) yang membiarkannya tidak jauh lebih dari membaca input, menulis output, mengelola memorinya sendiri, membaca jam, dan keluar; tanpa hak istimewa baru dan tanpa capabilities; tanpa core dump; tanpa penulisan berkas, tanpa proses baru, dan paling banyak tiga berkas terbuka; ruang alamat 3 GiB; batas waktu prosesor yang keras. Landlock ditambahkan di tempat kernelnya mendukungnya. |
-| macOS | Profil sandbox tolak-secara-default yang juga menolak informasi proses, pemeriksaan keberadaan berkas, informasi sistem dan perangkat keras, serta panggilan kernel terkait; tanpa core dump, tanpa penulisan berkas, dan dengan batas waktu prosesor yang keras. |
-| Windows | AppContainer baru untuk setiap skrip, dalam job yang hanya mengizinkan satu proses, 3 GiB memori, dan tanpa antarmuka pengguna, dengan kode dinamis, proses anak, dan panggilan win32k dinonaktifkan. **Belum diuji di Windows.** |
+| **Tanyakan dulu** | `fileDelete`, `gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `hostExecution`, `controlPlaneWrite`, `runStart` |
+| **Selalu bertanya** *(tidak dapat diatur ke `Allow`)* | `controlPlaneDelete`, `automationChange` |
+| **Izinkan** *(mengandalkan sandbox)* | `fileWriteOutsideWorktree`, `gitCommit`, `networkEgress`, `secretAccess`, `packageInstall`, `processSpawn`, `workspaceMutation`, `enclosureControl` |
 
-Yang tidak tercakup: skrip tetap dapat melakukan apa pun yang diizinkan alat-alat run, karena panggilan alatnya adalah panggilan alat sungguhan; di macOS ia masih dapat mengetahui apakah sebuah id proses ada; dan cacat pada mesin JavaScript atau kernel dibatasi oleh kunci, tetapi tidak dicegah olehnya.
-
-## Konfirmasi berasal dari pagar pengaman, bukan sandbox
-
-Sandbox tidak memiliki jalur persetujuan. Saat Anda melihat konfirmasi di sebuah space (setujui push ini, setujui penghapusan ini), konfirmasi itu dimunculkan oleh mesin pagar pengaman atau kebijakan perintah _sebelum_ tindakan itu mencapai runtime. Itulah sebabnya pertanyaan tanpa penyetuju yang terhubung berarti penolakan: keputusan dibuat sebelum apa pun berjalan.
-
-## Konsep terkait
-
-- [Mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/): skrip yang memanggil alat, dan runner yang membatasinya
-- [Rigs dan lingkungan terisolasi](/id-ID/panduan-pengguna/konsep/rigs/): langkah di atas sandbox — ketika pekerjaan membutuhkan mesin sekali pakai utuh dengan batas kernel, bukan proses yang dibungkus
-- [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/): lapisan kebijakan di atas dasar OS dan tempat persetujuan sebenarnya berasal
-- [Siklus hidup pengiriman agen](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/): tempat isolasi masuk ke dalam alur pengiriman
-- [Mode](/id-ID/panduan-pengguna/konsep/mode/): bagaimana mode mempersempit permukaan alat dan kebijakan perintah
-- [Referensi backend sandbox](/id-ID/panduan-pengguna/referensi/backend-sandbox/): backend dan konfigurasinya
+- **Batasan argumen:** aturan dapat mencocokkan jalur (`repos/**`, `!**/.env`), ref git (`['**', '!main']`), host (`*.internal`), awalan perintah, alat yang persis sama, atau jumlah penghapusan. Aturan yang dibatasi mengalahkan aturan yang tidak dibatasi dalam cakupan yang sama.
+- **Kelas control-plane:** alat yang mengubah Control Center itu sendiri memerlukan manusia di balik run, hanya orang tersebut (atau admin) yang dapat menyetujui, dan `controlPlaneDelete` / `automationChange` tidak pernah dapat diatur ke **Izinkan**.
+- **Persetujuan permanen (`Approve for 8 hours`):** menulis aturan yang terbatas cakupannya, sempit, dan kedaluwarsa (misalnya `feature/**` di satu space). Aturan ini melewati permintaan, tetapi tidak pernah menolak.
+- **Pengatur otonomi:** profil per (space, agen) (`Propose only`, `Act with approval`, `Act freely`) yang berlapis dengan mesin yang sama.
 
 ## Panduan terkait
 
-- [Konfigurasi kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/): periksa apakah run dijalankan dalam sandbox dan tinjau izin eksekusi
-- [Jalankan diagnosis agen](/id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen/): cakupan pemeriksaan diagnostik
+- [Guardrail dan kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)
+- [Izin, peran, dan SSO](/id-ID/panduan-pengguna/konsep/otorisasi/)
+
+## Konsep terkait
+
+- [Rig (mesin sekali pakai)](/id-ID/panduan-pengguna/konsep/rigs/)
+- [Referensi sandbox, SSO, dan jembatan obrolan](/id-ID/panduan-pengguna/referensi/backend-sandbox/)

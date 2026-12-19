@@ -1,67 +1,50 @@
 ---
-title: Tagok meghívása és kezelése
-description: Tagok meghívása a munkaterületre, szerepük és tárolóhozzáférésük beállítása, a tulajdonjog átadása és a tagok eltávolítása.
+title: Tagok és munkaterület-hozzáférés
+description: Tagok meghívása, szerepek és tárolónkénti hozzáférés beállítása, a tulajdonjog átadása, tagok eltávolítása, valamint a munkaterület-identitás testreszabása.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/tagok-kezelese
-sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+sourceHash: a69336659a532bf727ae089631f1053dcf9a6e50
 ---
 
-Ezen az oldalon a **Profil és identitás** kivételével mindenhez munkaterület-adminisztrátornak kell lennie. A tagok a **Beállítások → Munkaterület → Tagok** menüpontban érhetők el.
+A tagokat a **Beállítások → Munkaterület → Tagok** menüpontban kezelheti (munkaterület-adminisztrátori jogosultság szükséges, kivéve a **Profil és identitás** részt).
 
-## Meghívás küldése
+## Munkatárs meghívása
 
-1. Nyissa meg a **Beállítások → Munkaterület → Tagok** menüpontot, és kattintson a **Tag meghívása** gombra.
-2. Válassza ki a **Szerep** értéket: **Tag**, **Admin**, **Megtekintő** vagy **Vendég**.
-3. Válassza ki a meghívó **Lejár** értékét: **1 nap**, **7 nap** vagy **30 nap**.
-4. A **Tároló-hozzáférés** alatt jelölje be a megosztani kívánt tárolókat, és válassza ki ezek egyikét: **Olvasás**, **Átnézés** vagy **Írás**. A be nem jelölt tárolók számukra rejtve maradnak.
-5. Kattintson a **Meghívó létrehozása** gombra.
-6. Küldje el a **Meghívóhivatkozást** vagy az **Egyszeri kódot**, vagy hagyja, hogy beolvassák a QR-kódot. A kód csak egyszer jelenik meg.
+1. Kattintson a **Tag meghívása** gombra.
+2. Válasszon egy **Szerep**et (`Member`, `Admin`, `Viewer` vagy `Guest`), majd a lejárati időt (`1 day`, `7 days` vagy `30 days`).
+3. A **Tároló-hozzáférés** alatt jelölje be a megosztani kívánt repókat, és válassza ki a következők egyikét: **Olvasás**, **Átnézés** vagy **Írás** (a be nem jelölt repók rejtve maradnak).
+4. Kattintson a **Meghívó létrehozása** gombra, és ossza meg a **Meghívóhivatkozást**, az egyszer megjelenő **Meghívókódot** vagy a QR-kódot.
 
-Az illető megnyitja a hivatkozást, vagy beilleszti a kódot a **Meghívókód** mezőbe, amikor csatlakozik a szerveréhez. Ezzel létrejön a fiókja, és párosul az eszköze.
+A meghívó beváltásával jön létre a fiókjuk, és párosul az eszközük. A nyitott meghívókat a lista alatt kezelheti, vagy a **Visszavonás** gombbal érvénytelenítheti őket. Ha a **A meghívó helyi címre mutat** üzenetet látja, előbb tegye a szervert elérhetővé (lásd: [Szerver és flottamunkavégzők saját üzemeltetése](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/)).
 
-Ha a párbeszédablak ezt írja: **A meghívó helyi címre mutat**, a más gépeken lévő emberek még nem érik el a szerverét. Lásd: [Győződjön meg róla, hogy a szerver elérhető](/hu-HU/kezikonyv/gyakorlati-utmutatok/csatlakozas-tavoli-szerverhez/#győződjön-meg-arról-hogy-a-szerver-elérhető).
+## Szerepek és repóhozzáférés
 
-A meghívók az állapotukkal együtt a névsor alatt maradnak. A **Visszavonás** gombbal egy nyitott meghívót lehet megszakítani.
+Módosítsa a szerepeket, vagy kattintson bármely tag sorában a **Tároló-hozzáférés** gombra:
 
-## Szerep vagy tárolóhozzáférés módosítása
-
-A tag sorában válasszon új szerepet a szerepmenüből, vagy kattintson a **Tároló-hozzáférés** gombra, és állítsa be a szintjét tárolónként.
-
-| Szerep   | Mit tehet                                                                                                   |
+| Szerep | Mire képes |
 | --- | --- |
-| **Tulajdonos** | Minden, beleértve a munkaterület törlését is. Munkaterületenként egy van. |
-| **Admin** | A tagok, a meghívók, a beállítások és a visszafordíthatatlan műveletek kezelése. |
-| **Tag** | Napi munka: üzenetek, jegyek, ügynökfuttatások. |
-| **Megtekintő**, **Vendég** | Csak olvasás. Az olyan fájlok, amelyek titkoknak látszanak, például a `.env`, számukra rejtve maradnak. |
+| **Tulajdonos** | Minden, beleértve a munkaterület törlését is (munkaterületenként egy van) |
+| **Admin** | A tagok, a meghívók, a beállítások és a visszafordíthatatlan műveletek kezelése |
+| **Tag** | Napi munka: csevegés, jegyek, ügynökfuttatások |
+| **Megtekintő / Vendég** | Csak olvasás; a titoknak látszó fájlok (például `.env`, stb.) rejtve maradnak |
 
-Csak a tulajdonos módosíthatja másik adminisztrátor szerepét. A tárolóhozzáférés csak akkor nyitja meg a kódot, ha a tag saját kódtárhely-fiókja is olvashatja a tárolót. Ha nem olvashatja, a hozzáférés mentésre kerül egy figyelmeztetéssel, például: „Mentve. A GitHub-fiókjuk még nem olvashatja ezt a tárolót, ezért számukra rejtve marad.” Lásd: [Jogosultságkezelés](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-kód-a-forge-ot-követi).
+Csak a tulajdonos módosíthatja más adminisztrátor szerepét. A repó-jogosultság csak akkor nyit meg kódot, ha a tag saját kódhoszt-fiókja is olvashatja az adott repót a GitHub/GitLab/Bitbucket szolgáltatásban.
 
-## Tulajdonjog átadása
+## Tulajdonjog átadása vagy tag eltávolítása
 
-A tulajdonos átadja a munkaterületet egy meglévő adminisztrátornak: először állítsa be neki az **Admin** szerepet, majd kattintson a sorában a **Tulajdonjog átadása** gombra, és erősítse meg. Ön adminisztrátor lesz.
+- **Tulajdonjog átadása:** léptessen elő egy meglévő tagot **Admin** szerepre, majd kattintson a sorában a **Tulajdonjog átadása** gombra (ön adminisztrátorrá válik).
+- **Tag eltávolítása:** kattintson az **Eltávolítás** gombra. A hozzáférés azonnal megszűnik, az aktív futtatások leállnak, a függőben lévő ébresztések megszakadnak, a célok szünetelnek, a sorban álló irányító üzenetek pedig törlődnek. Ha a tag valamely dokumentum egyedüli tulajdonosa, előbb válasszon **Új tulajdonos**t. Csak a tulajdonos távolíthat el adminisztrátort; a tulajdonosnak át kell adnia a tulajdonjogot, mielőtt távozik.
 
-## Tag eltávolítása
+## Munkaterületi profil és identitás
 
-Kattintson a sorukban lévő **Eltávolítás** gombra, és erősítse meg. Azonnal elveszítik a hozzáférésüket, a tárolóhozzáféréseikkel együtt. Ebben a munkaterületen:
-
-- a nevükben végrehajtott futtatások leállnak,
-- a függőben lévő ébresztéseik törlődnek, aktív céljaik pedig szüneteltetésre kerülnek,
-- a sorban álló irányítóüzeneteik törlődnek.
-
-Ha valamely dokumentum egyetlen tulajdonosa ők, a párbeszédablak megkéri, hogy válasszon számukra utódot az **Új tulajdonos** mezőben; enélkül az eltávolítás megtagadásra kerül.
-
-A tulajdonost nem lehet eltávolítani (előbb adja át a tulajdonjogot), és csak a tulajdonos távolíthat el adminisztrátort.
-
-## Profil beállítása ehhez a munkaterülethez
-
-A **Beállítások → Munkaterület → Profil és identitás** tartalmazza a munkaterületen a **Megjelenített név**, az **E-mail**, a **Git szerző neve** és a **Git szerző e-mailje** mezőit. Az üres mezőkben a fiókja értékei szerepelnek. A Git-szerző adatait csak akkor használjuk a commitjaihoz, ha a kódtárhely-bejelentkezése nem szolgáltat ellenőrzött címet.
+Ha ehhez a munkaterülethez felül szeretné bírálni a **Megjelenített név**, az **E-mail**, a **Git szerző neve** és a **Git szerző e-mailje** mezőt, nyissa meg a **Beállítások → Munkaterület → Profil és identitás** menüpontot. Üres mező esetén a fiókja alapértelmezései érvényesek; a Git-szerző adatait csak akkor használjuk, ha a kódhost nem ad meg ellenőrzött e-mail-címet.
 
 ## Kapcsolódó útmutatók
 
-- [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)
-- [Repók hozzáadása munkaterülethez](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/)
-- [Dokumentumok és vászonok írása](/hu-HU/kezikonyv/gyakorlati-utmutatok/dokumentumok/)
+- [Repók hozzáadása és kód keresése](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/)
+- [Telefonos alkalmazás és eszközpárosítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)
+- [Egyszeri bejelentkezés (SSO és SCIM)](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc/)
 
 ## Kapcsolódó fogalmak
 
-- [Jogosultságkezelés](/hu-HU/kezikonyv/fogalmak/jogosultsag/)
-- [Többfelhasználós működés](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/)
+- [Jogosultságok, szerepkörök és SSO](/hu-HU/kezikonyv/fogalmak/jogosultsag/)
+- [Munkaterületek és többszereplős működés](/hu-HU/kezikonyv/fogalmak/munkateruletek/)

@@ -1,72 +1,58 @@
 ---
-title: Escreva documentos e telas
-description: Crie documentos Markdown e quadros de tela, aninhe-os e compartilhe-os, restaure uma versão anterior e passe um a um agente.
+title: Documentos e canvas
+description: Escreva documentos em Markdown, desenhe em canvas de quadro branco, organize subpáginas, compartilhe com pessoas ou agentes e restaure o histórico.
 slug: pt-BR/manual/guias/documentos
-sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+sourceHash: 497ca77ab73e7fc3459e03b0bce515ed64b5480f
 ---
 
-**Documentos** na barra lateral reúne os documentos de texto e os quadros de tela do espaço de trabalho. Um documento é privado para você até que você o compartilhe, e um administrador do espaço de trabalho também não pode abri-lo. Os documentos estão disponíveis nos aplicativos desktop e web.
+Use **Documentos** na barra lateral para escrever especificações, notas e planos em Markdown, ou desenhe arquitetura e fluxos em **canvas** de quadro branco. Os documentos estão disponíveis nos apps desktop e web.
 
-## Criar um documento
+Novos documentos começam privados para você (nem os administradores do espaço de trabalho podem abri-los) até que você os compartilhe.
+
+## Criar um documento ou canvas
 
 1. Abra **Documentos** na barra lateral.
 2. Clique em **Novo** e escolha **Novo documento** ou **Nova tela**.
-3. Clique no título para renomeá-lo e no ícone ao lado dele para escolher um ícone ou um emoji.
+3. Clique no título para renomeá-lo e no ícone ao lado dele para escolher um ícone ou emoji.
 
-As alterações são salvas enquanto você digita. Quando outra pessoa altera o mesmo documento ao mesmo tempo, você escolhe entre **Manter minha versão** e **Carregar a versão mais recente**.
-
-As abas do hub são **Recente**, **Meus documentos** e **Compartilhados comigo**. A busca encontra títulos e textos. **Pin to Documents** no menu `…` de um documento o mantém no topo do hub só para você; **Favorite** o marca com uma estrela.
+As alterações são salvas automaticamente. Se duas pessoas editarem ao mesmo tempo, escolha **Manter minha versão** ou **Carregar a versão mais recente**. Navegue por **Recente**, **Meus documentos** e **Compartilhados comigo**, ou use **Pin to Documents** e **Favorite** no menu `…`.
 
 ## Escrever um documento de texto
 
 - Alterne entre **Editar**, **Dividir** e **Pré-visualização** na barra de ferramentas.
-- Digite `/` para títulos, listas, listas de verificação, blocos de código,
-  citações, destaques, tabelas e divisores.
-- Adicione uma imagem com **Insert image**, soltando um arquivo no editor ou, no aplicativo desktop, colando-o.
+- Digite `/` para inserir títulos, listas, listas de verificação, blocos de código, citações, callouts, tabelas e divisores.
+- Adicione imagens com **Insert image**, arrastando e soltando, ou colando (desktop).
 
-## Desenhar em uma tela
+## Desenhar em um canvas
 
-Uma tela é um quadro branco com formas, setas, linhas, texto, desenho à mão livre e imagens. Selecione elementos para estilizar, alinhar, agrupar, bloquear ou vincular.
+Um canvas aceita formas, setas, linhas, texto, desenho à mão livre, cores (**Preenchimento**), agrupamento, alinhamento, bloqueio e links.
 
-Para exportar um quadro, abra o menu `…` → **Baixar** e escolha **Export PNG (.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** ou **Download Markdraw (.markdraw)**. Um documento de texto é baixado como Markdown.
+- Solte uma imagem, um vídeo ou um PDF (até 24 MB) diretamente no quadro. Vídeos são reproduzidos inline e PDFs são paginados no próprio lugar.
+- Use **Incorporação** para enquadrar uma página web ao vivo.
+- Exporte em `…` → **Baixar** como **PNG**, **SVG**, **PDF** ou **JSON Canvas** (`.canvas`). Documentos de texto são exportados como Markdown.
 
-## Organizar páginas
+## Organizar, restaurar e excluir
 
-- **Add page** abaixo do título de um documento, ou **Add document page** no menu `…` dele, cria uma subpágina. As páginas podem ser aninhadas em até 16 níveis.
-- **Move to** coloca um documento sob outro, ou de volta em **My documents (top level)**. **Remove from parent document** faz isso em uma única etapa.
-- **Duplicar** copia um documento.
+- **Subpáginas:** clique em **Add page** abaixo de um título (ou em **Add document page** em `…`) para aninhar até 16 níveis. Subpáginas herdam o acesso de visualização e edição da página pai; o compartilhamento e a exclusão continuam com os respectivos responsáveis.
+- **Mover e duplicar:** use **Move to** (ou **Remove from parent document**) e **Duplicar**.
+- **Histórico de versões:** abra `…` → **Show document history**, visualize qualquer revisão e clique em **Restore revision** (salva como uma nova revisão; nada se perde).
+- **Excluir e restaurar:** **Excluir** move um documento para **Excluídos recentemente** (acessível pelo menu do hub). Restaure-o ali ou use **Excluir permanentemente**.
 
-Uma subpágina pode ser aberta e editada por todos que podem abrir e editar o documento pai. Compartilhar e excluir continuam com os próprios responsáveis dela.
-
-## Restaurar uma versão anterior
-
-1. Abra o menu `…` → **Show document history**.
-2. Selecione uma revisão para visualizá-la, com quem a fez.
-3. Clique em **Restore revision**. O conteúdo antigo volta como uma nova revisão, então nada se perde. Você precisa de acesso de edição.
-
-## Compartilhar um documento
+## Compartilhar com colegas e agentes
 
 1. Clique em **Compartilhar** no documento.
-2. Escolha uma pessoa, um agente ou uma equipe, selecione **Observador**, **Editor** ou **Responsável**, e adicione-os. Uma equipe pode ser observadora ou editora, mas não responsável.
-3. Para abri-lo a todos, ative **Workspace members** e escolha visualização ou edição. Os agentes do espaço de trabalho também são incluídos.
+2. Adicione uma pessoa, um agente ou uma equipe como **Observador**, **Editor** ou **Responsável** (equipes podem ser Observador ou Editor).
+3. Ou ative **Workspace members** (inclui os agentes do espaço de trabalho) para acesso de visualização ou edição.
 
-Somente um responsável compartilha, move ou exclui um documento, e o último responsável não pode ser removido. **Copiar link** copia um link que abre o documento para qualquer pessoa com acesso. Para saber o que cada papel permite, consulte [Compartilhamento de documentos, pastas e espaços](/pt-BR/manual/conceitos/autorizacao/#compartilhar-documentos-pastas-e-espaços).
+Use **Copiar link** para compartilhar um link direto. Somente os responsáveis compartilham, movem ou excluem um documento, e o último responsável não pode ser removido.
 
-## Excluir e restaurar um documento
-
-**Excluir** no menu `…` move um documento para **Excluídos recentemente**, que você acessa pelo menu do hub (**View recently deleted documents**). Seus responsáveis podem **Restaurar** o documento a partir dali, ou **Excluir permanentemente**, que também apaga o histórico dele e não pode ser desfeito. Uma subpágina restaurada cujo pai não existe mais volta para o nível superior.
-
-## Entregar um documento a um agente
-
-Digite `@` no compositor e escolha um documento para anexá-lo à sua mensagem. O agente recebe o texto dele; uma tela vai como imagem para um agente cujo modelo lê imagens, e como sua fonte caso contrário.
-
-Agentes também podem listar, ler, criar, editar e excluir documentos por conta própria, mas apenas os que foram compartilhados com eles. Um documento que um agente cria pertence a ele e à pessoa que iniciou a execução. Veja [Ferramentas de documento](/pt-BR/manual/referencia/ferramentas-mcp/#ferramentas-de-documentos).
+Para passar um documento a um agente no chat, digite `@` no campo de mensagem e anexe-o. Documentos de texto enviam Markdown; canvas enviam uma imagem se o modelo do agente lê imagens, ou o código-fonte bruto caso contrário. Agentes também podem ler, criar, editar e excluir documentos compartilhados com eles (veja [MCP e ferramentas integradas de agentes](/pt-BR/manual/referencia/ferramentas-mcp/#skills-planos-artefatos-e-documentos)).
 
 ## Guias relacionados
 
-- [Usar espaços](/pt-BR/manual/guias/espacos/)
-- [Conversar com um agente](/pt-BR/manual/guias/conversar-com-agente/)
+- [Espaços e conversas](/pt-BR/manual/guias/espacos/)
+- [Skills e memória do espaço de trabalho](/pt-BR/manual/guias/gerenciar-skills/)
 
 ## Conceitos relacionados
 
-- [Autorização](/pt-BR/manual/conceitos/autorizacao/)
+- [Permissões, funções e SSO](/pt-BR/manual/conceitos/autorizacao/)

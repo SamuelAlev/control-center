@@ -1,94 +1,42 @@
 ---
-title: Fókuszmód és hangtájak használata
-description: Futtasson időzített fókuszmunkamenetet lebegő visszaszámláló pirulával és elnyomott értesítésekkel, és alakítsa a közben szóló adaptív hangtájat.
-dateModified: 2026-08-17
+title: Az alkalmazás személyre szabása
+description: Témák, betűtípusok, szerkesztőszínek, fókuszmód, környezeti hangtájak, valamint a menüsáv és az indítás viselkedésének testreszabása.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/fokuszmod
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-A fókuszmunkamenet időzített szakasz, amely alatt a Control Center elnyomja a nem sürgős értesítéseket, és egy visszaszámláló pirulát lebegtet a többi ablaka fölé. A hangtáj egy végtelen ambient zeneszám, amelyet a szerver élőben szintetizál a kiválasztott hangulat, az Ön helyén uralkodó időjárás és a napszak alapján. Alapértelmezés szerint egy fókuszmunkamenettel indul.
+A személyes beállítások a **Beállítások → Ön** alatt találhatók. A megjelenési beállítások eszközök között szinkronizálódnak (a diff-sortörés és a lemezről hozzáadott betűtípusok kivételével); az asztali alkalmazás beállításai eszközönként külön maradnak.
 
-:::note[Csak asztali gépen]
-A lebegő pirula és a hangtáj mini lejátszója asztali ablakok, a webalkalmazás pedig nem mutat rendszerértesítéseket, így ott egy fókuszmunkamenetnek nincs mit megjelenítenie vagy elnyomnia. A hangtáj a webalkalmazásban is szól.
-:::
+## Téma, nyelv, betűtípusok és szerkesztő
 
-## Fókuszmunkamenet indítása
+Nyissa meg a **Beállítások → Ön → Megjelenés** menüt:
 
-1. Kattintson az oldalsáv alján a **Fókuszmunkamenet indítása** gombra
-2. A párbeszédpanelen írjon be egy opcionális **Cél** mezőt
-3. Válasszon **Időtartam**ot: 25m, 50m, 1h, 1h 30m vagy 2h. Az alapértelmezett az
-   50m, és az utolsó választását megjegyzi
-4. Hagyja bekapcsolva az **Értesítések blokkolása** lehetőséget, hogy elnémítsa a nem sürgős értesítéseket, vagy kapcsolja ki, ha csak az időzítőre van szüksége
-5. Nyomja meg az **Indítás** gombot
+- **Téma és nyelv:** válassza a **Rendszer**, **Világos** vagy **Sötét** lehetőséget, valamint a felhasználói felület nyelvét. A térhez vagy PR-hez tartozó fülön kívül nyomja meg a `Cmd/Ctrl+Shift+T` billentyűkombinációt a világos és sötét mód váltásához.
+- **Tipográfia:** válassza az **Alkalmazás betűtípusa** és a **Kódbetűtípus** értékét a **Népszerű**, a **Google-betűtípusok**, a **Rendszerbetűtípusok** vagy a **Hozzáadás fájlból** lehetőségek közül. Kapcsolja be a **Kódbetű ligatúrák** opciót az olyan karakterekhez, mint a `=>` és a `!=`.
+- **Diffek és Markdown:** válassza a **Tördelés** vagy a **Vízszintes görgetés** lehetőséget a hosszú sorokhoz a diffekben, állítsa be a Markdown **Tabulátorméret** értékét (`2`, `4`, `8`), és állítsa be a **Szerkesztő → Automatikus mentés** értékét (**Ki**, **Késleltetés után** vagy **Fókuszváltáskor**).
+- **VS Code-téma:** illessze be a VS Code színtéma JSON-t a **Szerkesztőtéma** alá, és kattintson a **Téma importálása** gombra, hogy illeszkedjen a szerkesztő színeihez (a **Téma törlése** visszaállítja az alapértelmezést).
+- **Gyors keresés:** nyomja meg a `Cmd/Ctrl+,` billentyűt a Beállítások megnyitásához, a `/` billentyűt bármely beállítás kereséséhez, a `J`/`K` billentyűket pedig az oldalak közötti váltáshoz.
 
-Az oldalsáv bejegyzése mostantól a hátralévő perceket mutatja, a lebegő pirula megjelenik a többi ablaka fölött, és ha az **Indítás fókuszmóddal** be van kapcsolva, a hangtáj elkezd szólni.
+## Fókuszmód és hangtájak
 
-Munkamenetet a ⌘K-ból is indíthat (**Fókuszmunkamenet indítása**), a menüsorból vagy a tálcapanelről, illetve a **⌘⇧⌥F** billentyűkombinációval, amely azonnal indít egyet a megjegyzett időtartammal, cél nélkül.
+A fókuszmunkamenetek a nem sürgős értesítéseket egy lebegő, visszaszámláló pirula mögé rejtik (asztali gépen), és automatikusan lejátszhatnak egy adaptív környezeti **hangtáj**at (asztali gépen és weben).
 
-## A lebegő pirula áttekintése
+- **Fókuszmunkamenet indítása:** kattintson az oldalsáv alján a **Fókuszmunkamenet indítása** gombra, adjon meg opcionálisan egy **Cél**t, válasszon időtartamot (`25m`, `50m`, `1h`, `1h 30m`, `2h`), tartsa bekapcsolva az **Értesítések blokkolása** opciót, és nyomja meg az **Indítás** gombot. (Vagy nyomja meg a `Cmd/Ctrl+Shift+Alt+F` billentyűkombinációt, használja a `Cmd/Ctrl+K`-t, vagy a menüsávot.)
+- **Lebegő pirula:** húzza bárhová; egérmutatóval vigye rá a **Szünet / Folytatás** és a **Befejezés** elemre. A pirula bezárása nem állítja meg az időzítőt (az oldalsávról a **Minimalizálás sávra** lehetőséggel nyitható újra). Csak a **Hamarosan kezdődő megbeszélés** és a **PR közzétéve** törik át a blokkolást.
+- **Munkamenet befejezése:** kattintson a pirulán a **Befejezés** gombra, a **Fókuszmunkamenet befejezése** gombra az oldalsávon, nyomja meg a `Cmd/Ctrl+Shift+Alt+F` billentyűt, vagy lépjen ki az alkalmazásból.
+- **Hangtájak:** kattintson az oldalsáv alján a **Hangtájak** elemre, válassza a **Fókusz**, **Emelkedés**, **Lazítás** vagy **Alvás** lehetőséget, és nyomja meg a **Lejátszás** gombot. Az élő keveréket a **Hangolás** panelen formálhatja (**Lágy–Energikus** / **Tágas–Fényes**), beállíthatja a **Hangerő**t, vagy kattintson a **Lejátszó kiemelése** gombra. Kapcsolja ki az **Indítás fókuszmóddal** opciót, ha függetlenül szeretné futtatni őket. *(Linuxon a `libmpv` szükséges.)*
 
-A pirulán látszik a hátralévő idő, a cél és egy folyamatjelző, és bárhová húzhatja. Ha az egeret fölé viszi, megjelenik a **Szünet** / **Folytatás** és a **Complete** gomb.
+## Menüsáv, tálca és indítás (asztali gép)
 
-Ha bezárja a pirulát, a munkamenet tovább fut. A visszahozásához kattintson az oldalsávban a perceknél, és válassza a **Minimalizálás sávra** lehetőséget.
+Nyissa meg a **Beállítások → Ön → Asztali alkalmazás** menüt:
 
-## Tudja, mi kerül elnyomásra
-
-Míg egy munkamenet fut és az **Értesítések blokkolása** be van kapcsolva, minden értesítés eldobásra kerül, kivéve a **Hamarosan kezdődő megbeszélés** és a **PR közzétéve** értesítéseket. Az elnyomott értesítések később nem érkeznek meg. A csengő továbbra is rögzíti őket. Lásd: [Értesítések beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ertesitesek/).
-
-## Munkamenet befejezése
-
-Ezek bármelyike befejezi:
-
-- Kattintson az oldalsáv perceire, és válassza a **Fókuszmunkamenet befejezése** lehetőséget
-- Nyomja meg a **Complete** gombot a pirulán
-- Nyomja meg a **⌘⇧⌥F** billentyűkombinációt
-- Válassza az **Exit focus mode** lehetőséget a ⌘K-ban
-- Hagyja lejárni az időzítőt
-
-Az értesítések azonnal folytatódnak, a hangtáj pedig leáll.
-
-A munkamenet egy alkalmazás-futtatásig tart: a Control Center kilépése befejezi. Csak az időtartam és az **Értesítések blokkolása** beállítás marad meg.
-
-## Hangtáj lejátszása
-
-1. Kattintson az oldalsáv alján lévő **Hangtájak** elemre
-2. Válasszon egy **Hangulat**ot: **Fókusz**, **Emelkedés**, **Lazítás** vagy **Alvás**
-3. Nyomja meg a **Lejátszás** gombot
-
-A **Most szól** a jelenetet nevezi meg: az időjárást, a hőmérsékletet és a helyet. A helyet az eszközétől kapjuk, ha engedélyezi, egyébként a szerver hálózati helye alapján. Az **Időjárás frissítése** gombbal újra lekérheti.
-
-| Hangulat  | Hang                                                                                   |
-| ----- | --------------------------------------------------------- |
-| Fókusz | Szelíd, éber ambience mély pulzussal, a munka alá szánva |
-| Emelkedés | Könnyed dallam lágy pulzussal, amikor a munka nehéznek tűnik |
-| Lazítás   | Melegebb, összecsengőbb padok, ütem nélkül                                             |
-| Alvás     | Mély drone-ok szinte esemény nélkül, mély visszhang                                    |
-
-A hangulat lejátszás közbeni váltása a hangot megváltoztatja, de nem állítja le.
-
-## A hang alakítása
-
-- **Hangolás** (Fókusz, Emelkedés és Lazítás): húzza a korongot. A vízszintes tengely a **Lágy**tól az **Energikus**ig tart, a függőleges a **Tágas**tól a **Világos**ig. Duplán koppintson a visszaállításhoz; a nyílbillentyűk elmozdítják a korongot. A hangolása hangulatonként megjegyzésre kerül. Az Alvás hangulatnak nincs hangolófelülete.
-- **Hangerő**: a rendszerhangerőtől független, és megjegyzésre kerül.
-
-## A mini lejátszó kiemelése
-
-Amíg a hangtáj szól, a Hangtájak párbeszédpanelen megjelenik a **Lejátszó kiemelése** lehetőség. Ez egy kis, mindig felül lévő lejátszót lebegtet lejátszás/szünet gombbal, a jelenettel és a **Vissza az alkalmazáshoz** gombbal. Csak a bezárás gombja távolítja el.
-
-## Együtt futtatásuk
-
-Az **Indítás fókuszmóddal** beállítás, amely a Hangtájak párbeszédpanelen található és alapértelmezés szerint be van kapcsolva, összekapcsolja a kettőt: fókuszmunkamenet indításakor elindul a hangtáj, ha éppen nincs lejátszás, a munkamenet végén pedig leáll, még akkor is, ha kézzel indította el. Kikapcsolva a kettő független marad.
-
-Az alkalmazás újraindítása után a hangtáj soha nem indul újra magától. Nyissa meg a párbeszédpanelt, és nyomja meg a **Lejátszás** gombot.
-
-## Hibaelhárítás
-
-### Nincs Hangtájak-bejegyzés
-
-Linuxon az asztali alkalmazás a hangot a libmpv-n keresztül játssza le. Ha nincs telepítve, a bejegyzés rejtve marad.
+- **Megjelenítés a menüsávon / rendszertálcán** (alapértelmezetten bekapcsolva; GNOME-on az AppIndicator szükséges): kattintással munkaterületet válthat, ellenőrizheti az **Önre vár** jóváhagyásokat, élő beszélgetésekre ugorhat, megtekintheti a szolgáltatói használatot, vagy elindíthatja a fókuszmódot. Jobb kattintásra kiléphet.
+- **Ablak bezárásakor:** válassza a **Futtatás folytatása** (alapértelmezett; az ügynökök és a riasztások aktívak maradnak) vagy a **Kilépés** lehetőséget. Windows-on és Linuxon a futtatás folytatásához tálcaikon szükséges.
+- **Indítás:** kapcsolja be a **Megnyitás bejelentkezéskor** opciót, és opcionálisan az **Indítás a háttérben** opciót. macOS-en, ha a rendszer kéri, hagyja jóvá a Control Centert a **Bejelentkezési elemek** között.
+- **Megjegyzett munkaterületek:** kezelje, melyik munkaterület nyílik meg alapértelmezetten a több munkaterületre regisztrált tárolókra mutató külső hivatkozásoknál. Kattintson az **Elfelejtés** gombra, hogy legközelebb ismét rákérdezzen.
+- **Eszközalapértelmezések visszaállítása:** visszaállítja a tálca, a bezárási viselkedés és a háttérindítás beállításait, a **Megnyitás bejelentkezéskor** beállítást érintetlenül hagyva.
 
 ## Kapcsolódó útmutatók
 
-- [Értesítések konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ertesitesek/)
-- [Az alkalmazás tartása a menüsorban](/hu-HU/kezikonyv/gyakorlati-utmutatok/asztali-alkalmazas/)
-- [Billentyűparancsok](/hu-HU/kezikonyv/referencia/billentyuparancsok/)
+- [Bejövő üzenetek, értesítések és hírfolyam](/hu-HU/kezikonyv/gyakorlati-utmutatok/beerkezett-uzenetek-triazsolasa/)
+- [Slash-parancsok, billentyűparancsok és útvonalak](/hu-HU/kezikonyv/referencia/slash-parancsok/#billentyűparancsok)

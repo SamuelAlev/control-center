@@ -1,25 +1,15 @@
 ---
-title: Esegui un server headless
-description: Esegui il binario headless di cc_server o la sua immagine Docker, associa un client e rendilo raggiungibile.
-dateModified: 2026-11-08
+title: Ospita in autonomia un server e i worker di flotta
+description: Esegui cc_server tramite Docker o come binario, associa e collega i client desktop e web e, facoltativamente, collega i worker di flotta cc_worker.
 slug: it-IT/manuale/guide/esegui-server-headless
-sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
+sourceHash: 375a89ad3f83ba91bdf165709e5a527cbaa53f18
 ---
 
-Esegui `cc_server` su una macchina sempre accesa, poi connettiti dal desktop, da un browser o dal telefono. Il server gira headless su macOS, Linux o Windows.
+Esegui `cc_server` su una macchina sempre accesa, così gli agenti continuano a girare quando il portatile va in sospensione e i membri del team condividono un solo server. Collegati dall'app desktop, dal browser ([app.usectrl.dev](https://app.usectrl.dev)) o dal telefono.
 
-## Esegui in Docker (immagini precompilate)
+## Esegui con Docker (consigliato)
 
-Ogni release pubblica uno stack self-hosted di quattro immagini GHCR — il backend, i due thin client statici e il relay di abbinamento opzionale — più il servizio di accesso opzionale `cc-connect` ([Esegui un server Connect](/it-IT/manuale/guide/esegui-server-connect/)). Un'installazione self-hosted non richiede alcun checkout del sorgente. Fissa un tag di versione (`ghcr.io/samuelalev/<image>:0.0.20`) oppure segui `latest`.
-
-| Immagine                                          | Cos'è                                        | Pubblica         |
-| ------------------------------------------------- | -------------------------------------------- | ---------------- |
-| `ghcr.io/samuelalev/cc-server`                    | Il backend: database, agent, MCP, webhook    | `-p 9030:9030`   |
-| `ghcr.io/samuelalev/cc-webapp`           | Il client web (nginx statico)                | `-p 8080:8080`  |
-| `ghcr.io/samuelalev/cc-remote`        | La PWA complementare per telefono (nginx statico) | `-p 8081:8080`  |
-| `ghcr.io/samuelalev/cc-signaling-server`     | Il relay di connessione cifrata (opzionale)  | `-p 8788:8788`   |
-
-L'intero stack come file compose:
+Fissa un tag di versione (ad esempio `:0.0.20`) oppure usa `:latest`. Tutto lo stato è in `/data`.
 
 ```yaml
 services:
@@ -36,7 +26,7 @@ services:
     image: ghcr.io/samuelalev/cc-remote:latest
     ports: ["8081:8080"]
     restart: unless-stopped
-  signaling:
+  signaling: # optional fallback relay when clients cannot reach server directly
     image: ghcr.io/samuelalev/cc-signaling-server:latest
     ports: ["8788:8788"]
     restart: unless-stopped
@@ -45,152 +35,80 @@ volumes:
   cc_data:
 ```
 
-Prima di esporre una qualunque di queste funzioni oltre il loopback:
-
-- **L'immagine `cc-server` include `CC_SERVER_INSECURE=1`** così può fare il bind su `0.0.0.0`. Mettila dietro un reverse proxy che termina il TLS (Caddy, Traefik, nginx o un Cloudflare Tunnel), oppure monta un certificato, imposta `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` e rimuovi `CC_SERVER_INSECURE`. Ogni flag ha una variabile d'ambiente che puoi impostare con `docker run -e …` o `environment:`. Su una piattaforma che inietta `PORT` (Render, Fly), l'immagine resta in ascolto su di essa.
-- **`/data` è l'unico stato.** Fai il backup del volume: il container è sostituibile.
-- **I segreti dei provider vanno in un `.env` montato, mai in `-e`.** Il server
-  si rifiuta di avviarsi quando `GITHUB_APP_PRIVATE_KEY`,
-  `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` o un
-  `SLACK_*SECRET*` si trovano nell'ambiente del suo processo. Monta il file in
-  sola lettura su `/app/bin/.env` (`-v /secure/cc.env:/app/bin/.env:ro`),
-  oppure configura le app in Impostazioni.
-- **Associa un client dall'interno dell'immagine** prima della prima connessione (vedi [Associa un client](#associa-un-client)):
-
+**Prima di esporre il server oltre il loopback:**
+- Metti davanti un reverse proxy TLS (Caddy, Traefik, nginx, Cloudflare Tunnel), **oppure** monta i certificati (`CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`) e rimuovi `CC_SERVER_INSECURE`.
+- Tieni i segreti dei provider (`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, `SLACK_*SECRET*`) in un `/app/bin/.env` montato in sola lettura, **mai** con `-e` (il server rifiuta l'avvio se sono esportati nel suo ambiente).
+- Associa il tuo primo client:
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **Il relay di segnalazione è un ripiego.** Un telefono usa un percorso diretto (LAN, tailnet o `wss://`) quando ne è raggiungibile uno. Salta il relay se i tuoi client raggiungono sempre il server direttamente.
+## Esegui il binario e avvia il server
 
-## Esegui la build dai sorgenti
-
-Ti servono il [Dart SDK](https://dart.dev/get-dart) tramite [fvm](https://fvm.app), questo repository e la toolchain nativa richiesta dallo script di staging (Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake e un compilatore C++). Dalla radice del repository:
+Scarica un archivio autonomo ([Installazione](/it-IT/manuale/installazione/)) oppure compilalo dai sorgenti (`scripts/natives/build_natives.sh && scripts/build_server.sh`).
 
 ```bash
-scripts/natives/build_natives.sh
-scripts/build_server.sh
-```
-
-Le librerie native sono obbligatorie: un server compilato senza di esse si rifiuta di avviarsi e indica la libreria mancante. Usa `scripts/build_server.sh` invece di un semplice `dart build cli`, che lascia fuori gli strumenti multimediali di cui il server ha bisogno. L'eseguibile finisce in `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`; i comandi seguenti presuppongono che quella cartella sia nel tuo `PATH`. Un [archivio autonomo del server precompilato](/it-IT/manuale/installazione/#server-autonomo) funziona allo stesso modo.
-
-## Associa un client
-
-Una cartella dati nuova non ha dispositivi associati, quindi creane uno con il sottocomando `pair`. Può essere eseguito prima del primo avvio o su un server in esecuzione:
-
-```bash
+# Mint a pairing key (30-day expiry; add --host <ip/dns> --client-url https://app.usectrl.dev for a web QR)
 cc_server pair --data-dir ./data --port 9030
-```
 
-Stampa tre valori da incollare nel modulo di connessione di un client:
-
-```
-Connect a thin client (paste into its connect form):
-  Server      ws://localhost:9030/rpc
-  Device id   web-client
-  Pairing key <a freshly generated key>
-```
-
-Passa `--host` con l'indirizzo che un'altra macchina userà per connettersi, perché da lì `localhost` non è raggiungibile. Con `--client-url` stampa anche un codice QR leggibile dal terminale che apre il client web già compilato:
-
-```bash
-cc_server pair --data-dir ./data --port 9030 \
-  --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
-```
-
-Il dispositivo appartiene al proprietario del server. L'associazione non crea mai uno spazio di lavoro: il primo lo crea il client del proprietario durante l'onboarding. La credenziale scade dopo 30 giorni; esegui di nuovo `pair` per lo stesso `--device` per emetterne una nuova. Tutti i flag di `pair` sono nel [riferimento CLI](/it-IT/manuale/riferimento/cc-server-cli/#pair).
-
-:::caution[Questo QR non è quello del telefono]
-`--client-url` costruisce un link per il **client web**. L'app per telefono **Remote** richiede un QR generato da **Impostazioni → Tu → I tuoi dispositivi** in un client in esecuzione. Vedi [Associa un dispositivo](/it-IT/manuale/guide/associa-dispositivo/).
-:::
-
-Tieni segreta la chiave di abbinamento. Alla prima connessione, confronta l'impronta del server con una fonte attendibile; un client rifiuta un server la cui identità cambia in seguito, quindi riassocia tramite un canale attendibile se sostituisci il server.
-
-## Avvia il server
-
-Su loopback, che è tutto ciò che serve a un client sulla stessa macchina:
-
-```bash
+# Local loopback only
 cc_server --data-dir ./data --port 9030
-```
 
-Per raggiungerlo da un'altra macchina, fai il bind su ogni interfaccia. Un bind
-non di loopback senza TLS viene **rifiutato all'avvio** (`Refusing to bind
-non-loopback address … without TLS`), quindi fornisci un certificato:
-
-```bash
+# Public with TLS (non-loopback refuses to start without TLS or --insecure)
 cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
-```
 
-Oppure termina il TLS in un reverse proxy su una rete privata affidabile e avvia il server con `--insecure` dietro di esso:
-
-```bash
+# Behind a TLS-terminating reverse proxy
 cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` riguarda solo il listener esterno: le sessioni dei client sono sempre cifrate end-to-end. Dietro un proxy, NAT o tunnel, imposta `--public-url` all'indirizzo a cui si collegano i client; per impostazione predefinita è il bind locale. Per un tunnel che il server gestisce da sé, vedi `--tunnel` nel [riferimento CLI](/it-IT/manuale/riferimento/cc-server-cli/#raggiungibilità-e-tls), oppure attiva **Condividi questo server** in **Impostazioni → Server → Connessione e stato**.
+Usa `DART_VM_OPTIONS=--new_gen_semi_max_size=8` sotto systemd o launchd per tenere bassa la RAM in idle. Controlla la riga di avvio `cc_server exposure:` per `bind`, `tls`, `relay`, `tunnel`, `owner` e `sandbox=native|off|unavailable`.
 
-Il server resta in esecuzione fino a `SIGINT`/`SIGTERM`. Mettilo sotto systemd o launchd con `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, che tiene bassa la memoria inattiva.
+- **Scelta dell'accesso:** esegui `cc_server connect status|enable --url …|disable` oppure imposta `CC_CONNECT_URL` (`hosted`, `off` o URL).
+- **Origine web:** se ospiti `cc-webapp` in autonomia, aggiungi la sua origine a `--allowed-origins` (il valore predefinito è `https://app.usectrl.dev` più loopback).
+- **Endpoint:** `GET /healthz` è pubblico; `POST /mcp` e `GET /sse` richiedono sempre `Authorization: Bearer <token>`.
 
-### Leggi le righe di avvio
+## Collega i client desktop o web
 
-La riga che inizia con `cc_server exposure:` indica quanto il server è raggiungibile (`bind`, `tls`, `relay`, `tunnel`), se è registrato un proprietario del server (`owner`) e come girano gli agenti su questa macchina (`sandbox`):
+- **App desktop o web appena installata:** fai clic su **Connetti a un server**, inserisci l'URL `ws(s)://…/rpc` più un **codice di invito** oppure un **ID dispositivo + chiave di abbinamento** (in **Usa una chiave di abbinamento**). Oppure usa **Incolla un link di abbinamento** (mostra l'anteprima del server prima di collegarsi).
+- **Aggiungi o passa da un server all'altro sul desktop:** apri **Impostazioni → Server → Connessione e stato → Aggiungi server** (include il rilevamento LAN e tailnet), poi fai clic su **Passa** (in tempo reale, senza riavvio).
 
-- `sandbox=native`: ogni esecuzione di un agente è avvolta nella sandbox del sistema operativo.
-- `sandbox=off`: hai avviato il server con `--sandbox off`, quindi gli agenti di ogni membro
-  girano senza confinamento su questa macchina.
-- `sandbox=unavailable`: l'host non ha un backend di sandbox (Windows, o Linux senza `bwrap` e
-  `socat`), quindi partono solo le esecuzioni di agenti di cui risponde il proprietario del server.
-  Le esecuzioni di tutti gli altri vengono rifiutate con il messaggio "Questo server non ha una
-  sandbox, quindi solo il suo proprietario può eseguire agenti qui."
+:::note[Errori di connessione comuni]
+- **Browser bloccato:** aggiungi la sua origine a `--allowed-origins`.
+- **Identità del server cambiata:** il client fissa l'impronta del server; verificala fuori banda prima di riassociare.
+- **Porta in uso:** arresta qualsiasi server desktop locale oppure passa un altro `--port`.
+- **Non sei membro di questo spazio di lavoro:** chiedi un invito a un amministratore dello spazio di lavoro.
+:::
 
-Vedi [Configura le policy della sandbox](/it-IT/manuale/guide/policy-sandbox/#verifica-se-le-esecuzioni-dei-tuoi-agenti-sono-isolate-nel-sandbox).
+## Collega un worker di flotta (`cc_worker`)
 
-## Collega un client
+I worker di flotta eseguono i job assegnati senza mantenere uno stato durevole. Compila dalla stessa release di `cc_server`:
 
-- **App desktop**: nella schermata di primo avvio fai clic su **Connetti a un server**, oppure aggiungi il server in un secondo momento in **Impostazioni → Server → Connessione e stato**. Vedi [Connettiti a un server remoto](/it-IT/manuale/guide/connetti-server-remoto/).
-- **Client web**: apri [app.usectrl.dev](https://app.usectrl.dev) (o la tua copia della build web), fai clic su **Connetti a un server** e inserisci l'URL del server e, in **Usa una chiave di abbinamento**, l'ID dispositivo e la chiave di abbinamento.
-- **Telefono**: associa l'app **Remote** da un client in esecuzione. Vedi [Associa un dispositivo](/it-IT/manuale/guide/associa-dispositivo/).
+:::note[Ambito attuale]
+L'invio ordinario degli agenti non usa i worker di flotta. I worker eseguono il `CC_JOB_COMMAND` di un job `agentRun` (senza sandbox) in un clone nuovo; `pipelineStep`, `codeIndex` e `goldenRender` eseguono solo una sonda `git`; `benchmark` ed `evalBatch` non sono supportati.
+:::
 
-`cc_server` non serve alcun bundle web (`GET /` restituisce 404). Ospita tu il client web su un qualsiasi host HTTPS (l'immagine `cc-webapp` lo fa) e aggiungi la sua origine a `--allowed-origins`; il valore predefinito consente solo `https://app.usectrl.dev`, oltre al loopback. Se compili il bundle web a mano invece che con `scripts/build_web.sh`, prepara poi i file di risorse dell'editor con `node tool/stage_resource_assets.mjs build/web`.
-
-## Scegli come accedono le persone
-
-Il primo client che si connette come proprietario del server deve scegliere come
-questo server fa accedere le persone a GitHub, Google Calendar e Linear: **Usa
-le app di Control Center**, **Usa le mie app** oppure **Usa un server Connect
-personalizzato**. Dal terminale, la stessa scelta è:
-
-```bash
-cc_server connect status --data-dir ./data
-cc_server connect enable --url https://connect.example.com --data-dir ./data
-cc_server connect disable --data-dir ./data
-```
-
-`CC_CONNECT_URL` (`hosted`, `off` o un URL) nell'ambiente del server o nel suo `.env` fissa invece la scelta. Con **Usa le mie app**, registra ogni provider in **Impostazioni → Server → Accesso single sign-on → App del fornitore**; **Crea la mia app GitHub** configura GitHub in un solo passaggio. Vedi [Crea la GitHub App](/it-IT/manuale/guide/github-app/) e [Control Center Connect](/it-IT/manuale/riferimento/connect/).
-
-Gli accessi tramite Connect non richiedono un indirizzo pubblico. Gli accessi tramite le app del server riportano il browser al server, quindi imposta `--public-url` su un indirizzo che i browser delle persone possano raggiungere. Un amministratore dello spazio di lavoro può sostituire la scelta per un solo spazio di lavoro in **Impostazioni → Spazio di lavoro → Integrazioni**.
-
-## Prima di esporre la porta
-
-- **L'MCP richiede il suo token.** Ogni richiesta a `POST /mcp` o `GET /sse`, anche dal loopback, deve inviare `Authorization: Bearer <token>`. Il proprietario del server lo legge e lo rigenera in **Impostazioni → Server → Server MCP**. Vedi [Usa il server MCP](/it-IT/manuale/guide/server-mcp/).
-- **`GET /healthz` è pubblico.** Riporta l'id, il nome, l'impronta dell'identità e la versione del server a chiunque possa raggiungere la porta.
-
-Ogni flag, variabile d'ambiente e sottocomando è nel [riferimento CLI di `cc_server`](/it-IT/manuale/riferimento/cc-server-cli/). I flag sconosciuti vengono ignorati in silenzio, quindi controlla le righe di avvio quando un flag sembra non avere effetto.
+1. **Compila:** `cd apps/cc_worker && fvm dart build cli` (binario in `build/cli/<os_arch>/bundle/bin/cc_worker`).
+2. **Associa:** `cc_server pair --data-dir <dir> --device my-worker --label "Build box"` e salva la chiave in un file con accesso limitato.
+3. **Avvia:**
+   ```bash
+   ./build/cli/<os_arch>/bundle/bin/cc_worker \
+     --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
+   ```
+   Opzioni facoltative: `--name`, `--max-jobs <n>` (predefinito `4`), `CC_WORKER_CACHE` per la directory dei clone.
+4. **Gestisci:** apri **Osservabilità → Live → Worker** per **Svuota**, **Riprendi**, **Revoca** o **Rimuovi** i worker e ispeziona i **Lavori**.
 
 ## Guide correlate
 
-- [Connettiti a un server remoto](/it-IT/manuale/guide/connetti-server-remoto/)
-- [Associa un dispositivo](/it-IT/manuale/guide/associa-dispositivo/)
-- [Esegui un worker della flotta](/it-IT/manuale/guide/esegui-worker-flotta/)
+- [App per telefono e associazione del dispositivo](/it-IT/manuale/guide/associa-dispositivo/)
 - [Backup e ripristino](/it-IT/manuale/guide/backup-e-ripristino/)
-- [Esegui un server Connect](/it-IT/manuale/guide/esegui-server-connect/)
+- [Ospita Control Center Connect](/it-IT/manuale/guide/esegui-server-connect/)
+- [Collega client e server MCP](/it-IT/manuale/guide/server-mcp/)
 
 ## Concetti correlati
 
-- [Deployment e client](/it-IT/manuale/concetti/deployment/)
-- [Controllo remoto e mobile](/it-IT/manuale/concetti/controllo-remoto/)
+- [Architettura e deployment](/it-IT/manuale/concetti/architettura/)
+- [Riferimento della CLI di cc_server e dei backup](/it-IT/manuale/riferimento/cc-server-cli/)

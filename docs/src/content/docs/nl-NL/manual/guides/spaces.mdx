@@ -1,117 +1,94 @@
 ---
-title: Ruimtes gebruiken
-description: Maak ruimtes aan, stel de modus van een gesprek in, beheer deelnemers en autonomie, open gesprekken en threads en orden ruimtes in mappen.
+title: Ruimtes en gesprekken
+description: Maak ruimtes voor mensen en agenten, chat, stuur lopende agenten bij, vermeld teamleden met @ en vertak gesprekken.
 slug: nl-NL/handleiding/gidsen/ruimtes
-sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
+sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ---
 
-Een **ruimte** is het berichtenoppervlak in Control Center: een kamer binnen één werkruimte met een of meer deelnemers (jij en/of agenten), die voor elke repo waarvoor hij is aangemaakt een eigen copy-on-write-worktree bezit.
+Een **ruimte** is een plek waar jij, je teamleden en AI-agenten samen aan één onderwerp werken. Als je repository's koppelt, krijgt de ruimte een eigen geïsoleerde kopie van elke repo (uitgecheckt onder `repos/<name>/`), zodat agenten nooit je lokale bestanden aanraken. Laat repository's uitgevinkt voor niet-codewerk, zoals specificaties, onderzoek of planning.
 
 ## Een ruimte maken
 
-1. Ga naar **Ruimtes**
-2. Klik op de **+**-knop naast de kop Ruimtes
-3. Geef hem een **naam**
-4. Voeg optioneel agenten uit de werkruimte toe
-5. Als de werkruimte repo's heeft, kies je voor welke repo's deze ruimte
-   worktrees aanmaakt. Alle repo's zijn standaard geselecteerd; vink je elke repo
-   uit, dan ontstaat een ruimte waarin niets is uitgecheckt
-6. Kies eventueel een **Map**
-7. Klik op **Aanmaken**
+1. Klik op **+** naast **Ruimtes** in de zijbalk.
+2. Geef de ruimte een naam, voeg eventueel agenten toe en kies een **Map**.
+3. Laat onder **Repo's om op te nemen** de repo's staan die dit onderwerp nodig heeft (standaard zijn ze allemaal aangevinkt; vink alles uit voor een algemene ruimte).
+4. Klik op **Aanmaken**.
 
-De repo's die je kiest bepalen ook wie de ruimte kan openen. Alleen leden die een leesrecht op elk ervan hebben, en wier eigen forge-login elk ervan kan lezen, zien de ruimte en alles erin: berichten, zoekresultaten, runlogs, to-do's, activiteit en meldingen. Een ruimte zonder repo's staat open voor elk lid. Voor een gesprek dat de hele werkruimte mag lezen, deselecteer je elke repo, of houd je alleen repo's over die iedereen kan lezen. Zie [Ruimtes volgen hun repo's](/nl-NL/handleiding/concepten/autorisatie/#ruimtes-volgen-hun-repositories).
+Terwijl de ruimte haar repokopieën instelt, worden berichten die je verstuurt in volgorde in de wachtrij gezet en verstuurd zodra alles klaar is. Gebruik **Logs bekijken** om de **Installatielogboeken** te bekijken, of **Opnieuw proberen** als de installatie mislukt.
 
-Alleen een agent beantwoordt een bericht, dus een ruimte zonder agent start niets: de composer meldt dat en bewaart je bericht totdat je een agent @-noemt, die hem dan aan de ruimte toevoegt en verzendt.
-
-Elke repo wordt uitgecheckt op `repos/<name>/` in de ruimte. Skills die een repo meelevert, zijn vanuit de composer bereikbaar als `/skill:<repo>:<name>`. Zie [Repogebonden skills](/nl-NL/handleiding/concepten/agentmodel/#repo-gebonden-skills).
-
-### Terwijl de ruimte wordt ingesteld
-
-Een nieuwe ruimte checkt zijn repositories uit voordat agenten erin kunnen werken. Berichten die je intussen verstuurt, wachten en gaan weg zodra hij klaar is. **Logs bekijken** opent de **Installatielogboeken** van de ruimte, zolang de installatie loopt of nadat ze is mislukt; **Opnieuw proberen** start een mislukte of gestopte installatie opnieuw.
-
-Een ruimte die vanuit een ticket is gestart, werkt op een branch met de naam uit het **Sjabloon voor branchnaam** van de werkruimte, dat een beheerder instelt onder **Instellingen → Werkruimte → Algemeen** (standaard `{type}/{ticket-key}-{slug}`).
-
-## De modus van een gesprek instellen
-
-Een nieuw gesprek start in de modus **Agent**. Wijzig hem via de modusvervolgkeuzelijst helemaal links in de werkbalk van de composer, of druk op Shift+Tab om te wisselen tussen de plan- en agentmodus.
-
-De modus wordt op het gesprek opgeslagen, dus dezelfde agent kan in het ene gesprek in planmodus zitten en in het andere in agentmodus, binnen dezelfde ruimte. De modusvervolgkeuzelijst wijzigt alleen het gesprek waarin je typt.
-
-:::caution[Let op de afdwingingsbadge]
-Er verschijnt een badge naast de modusvervolgkeuzelijst wanneer de agenten van de ruimte op een adapter draaien die de door jou gekozen modus niet kan afdwingen. Alleen de ingebouwde harness van Control Center filtert het toolaanbod en bewaakt elke aanroep.
+:::note[Wie een ruimte kan zien]
+Alleen leden die elke repository die aan een ruimte is gekoppeld kunnen lezen, kunnen die ruimte openen. Een ruimte zonder repository's is open voor de hele werkruimte. Zie [Rechten, rollen en SSO](/nl-NL/handleiding/concepten/autorisatie/#code-volgt-de-codehost).
 :::
 
-Zie [Modi](/nl-NL/handleiding/concepten/modi/) voor het volledige model.
+## Chatten en agenten sturen
 
-## Deelnemers en autonomie per agent beheren
+Typ in het invoerveld en druk op Enter.
 
-Klik op het personenpictogram in de kop van de ruimte om **Deelnemers beheren** te openen. Voor elke agent die al in de ruimte zit, kun je die verwijderen of zijn **Autonomie** voor deze ruimte instellen: **Standaard**, **Alleen voorstellen**, **Handelen met goedkeuring** of **Vrij handelen**.
+- **Lange concepten en plakken:** druk op `Cmd/Ctrl+Shift+E` (of op de uitklapknop) voor meer ruimte. Zeer lange plakacties worden tekstbijlagen; `Cmd/Ctrl+Shift+V` plakt inline.
+- **Dicteren:** klik op de microfoon of druk op `Cmd/Ctrl+Shift+D` (wisselen, of **Houd vast om te spreken** onder **Instellingen → Jij → Audio**).
+- **Slash-opdrachten:** typ `/` voor `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` en meer. Zie [Slash-opdrachten, sneltoetsen en routes](/nl-NL/handleiding/referentie/slash-commandos/).
+- **Een verzonden bericht bewerken:** beweeg over een bericht om het te bewerken. Kies **Terug naar daar** om berichten en bestandswijzigingen terug te draaien (ongedaan te maken), of **Verstuur als nieuw bericht**.
 
-De autonomieknop geldt per (ruimte, agent), dus een agent die je in de ene
-ruimte vertrouwt, kun je in een andere op alleen-voorstellen houden.
+Terwijl een agent al draait, wordt gewone tekst een in de wachtrij gezette **stuurkaart** die bij het volgende beurtmoment wordt ingevoegd. Klik op **Sturen** om hem vóór andere kaarten te versturen, of op **Stoppen en verzenden** (wanneer geen enkele agent sturing kan accepteren) om meteen te stoppen en te versturen. Berichten met een `@mention` of die met `/` beginnen, sturen nooit bij; die worden altijd normaal verzonden.
 
-## Een gesprek openen
+Om elke agent in het gesprek te stoppen, wis je de invoer en klik je op de knop **stop**. Om er maar één te stoppen, gebruik je het activiteitentabblad of **Observability → Live**. Stoppen houdt wachtende stuurkaarten vast (**Vastgehouden berichten verzenden**) en wekbeurten (klik op de wekbeurt-chip in de kop of op **Alles hervatten** in **Algemeen → Wekbeurten**).
 
-Een ruimte bevat meerdere gesprekken tegelijk, elk met een eigen geschiedenis, agentsessies en modus, die allemaal de worktrees van de ruimte delen. Gebruik er een om parallel werk te doen met dezelfde agent en worktree.
+### Goedkeuringen en vragen
 
-**Nieuw gesprek** staat in het nieuw-tabbladmenu van de editor en maakt een titelloos gesprek aan; de agent Content synthesizer noemt het naar het eerste bericht.
+- **Goedkeuringen:** wanneer een actie toestemming vereist, verschijnt er een goedkeuringskaart boven de invoer: **Goedkeuren**, **Weigeren** of **Goedkeuren voor 8 uur** (beperkt tot deze ruimte). Runs die je zelf start, wachten 1 uur voordat ze automatisch worden geweigerd; door de server gestarte runs wachten standaard 72 uur.
+- **Vragen:** agenten stellen vragen met een genummerde kaart. Gebruik **Doorgaan** (`Cmd/Ctrl+Enter`) voor meervoudige keuze of getypte antwoorden, of **Overslaan** om de agent een standaardkeuze te laten maken.
+- **Artefacten:** gepubliceerde uitvoer (markdown, tabellen, grafieken, diagrammen, code, JSON) verschijnt als kaarten. Klik op **In tabblad openen** of blader door **Artefacten**, waar je ook eerdere revisies kunt herstellen.
 
-Een gesprekstabblad sluiten archiveert het gesprek, tenzij het het laatste actieve gesprek van de ruimte is of er nog een agent in werkt. Druk op Cmd+Shift+T (Ctrl+Shift+T op Windows en Linux) om het tabblad dat je net sloot opnieuw te openen, of kies **Gearchiveerde gesprekken** in het nieuw-tabbladmenu om een oudere terug te halen.
+### Een agent vragen Control Center te wijzigen
 
-Leesstatus hoort bij elk gesprek, en bij jou: het lezen van het ene gesprek laat de andere in de ruimte ongelezen, en als een ander lid het leest, wordt het voor jou niet gewist.
+In een run die je zelf hebt gestart, kun je in gewone taal vragen: *"maak een privéruimte voor de billing-refactor met api-server"*, of vragen om ruimtes te hernoemen of archiveren, runs te stoppen of hervatten, of pipelines en schema's te beheren. De agent handelt met jouw rechten en vraagt om goedkeuring (het verwijderen of wijzigen van onbeheerde automatiseringen vraagt altijd opnieuw, zonder 8-uursoptie).
 
-## Een thread starten
+## Agenten en teamleden vermelden met @
 
-Beweeg over een bericht en kies **Thread starten**. Dat opent een gesprek dat aan
-dat bericht verankerd is: het anker initialiseert de agentcontext van het nieuwe
-gesprek met één regel en de geschiedenis van het bovenliggende gesprek wordt
-**niet** gekopieerd.
+Typ `@` om agenten of teamleden aan te vullen, of typ de naam rechtstreeks:
 
-Zodra een thread antwoorden heeft, toont het bericht waaraan hij hangt wie er heeft gesproken, het aantal antwoorden en wanneer het laatste antwoord binnenkwam. Klik op die rij om het tabblad van de thread te openen. Threads nesten nooit, en het verwijderen van het ankerbericht verwijdert de thread.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Ruimtes indelen in mappen
+- **Agenten:** vermelde agenten voegen zich automatisch bij de ruimte en draaien parallel. Zonder een `@mention` kiest Control Center de laatste respondent, de eigenaar van het gesprek of de eerste agent op het hoogste niveau.
+- **Naamovereenkomst:** hoofdletterongevoelige exacte overeenkomst of voorvoegselovereenkomst (`@arch` komt overeen met `architect`). Vermeldingen in de invoer stoppen bij koppeltekens, punten of spaties, dus geef agenten één woord of namen met underscores. Een kale `@alice` zonder taak start niets.
+- **Teamleden:** elke `@token` die niet overeenkomt met een agent, stuurt een melding naar dat werkruimtelid zonder een agentrun te starten.
+- **Vermeldingen tussen agenten:** wanneer de beurt van een agent schoon eindigt, wekken tot drie exacte `@mentions` (met koppeltekens) die agenten, met een diepte-limiet van 3 en zonder cycli (`A → B → A`). Voor betrouwbare overdrachten buiten de ruimte gebruiken agenten `send_to_agent`, `ask_agent` of `delegate_task`.
 
-Mappen groeperen ruimtes in de zijbalk naar wat bij je werk past: een project, een functie, een repo, een branch. Klik met de rechtermuisknop op een leeg deel van de lijst en kies **Nieuwe map**, of sleep een ruimte op een andere. Een ruimte zit steeds in één map, en dat geldt ook voor iedereen die de map kan zien.
+## Gesprekken, threads en modi
 
-Klik met de rechtermuisknop op een map (of gebruik de knop die verschijnt als je erover zweeft) om:
+Eén ruimte bevat meerdere **gesprekken** die dezelfde repokopieën delen. Gebruik het menu `+` van de editor → **Nieuw gesprek** om parallelle onderwerpen te starten. Een tabblad sluiten archiveert het (`Cmd/Ctrl+Shift+T` of **Gearchiveerde gesprekken** herstelt het).
 
-- **Map vastzetten** om hem bovenaan je lijst vast te zetten.
-- **Map hernoemen** of **Aanpassen…** om er een pictogram, een emoji of een monogram van één tot drie letters en een kleur aan te geven.
-- **Delen…** om hem open te zetten voor personen of voor de hele werkruimte.
-- **Omhoog verplaatsen** / **Omlaag verplaatsen** om de volgorde te wijzigen.
-- **Map verwijderen**. De ruimtes erin blijven, zonder map, tenzij je het vinkje zet dat ze ook verwijdert.
+Beweeg over een bericht en kies **Thread starten** om een niet-genest gesprek te openen dat aan dat bericht is verankerd, zonder de geschiedenis van het bovenliggende gesprek te kopiëren.
 
-### Een map delen
+Stel de **modus** van een gesprek in via de linkerkant van de werkbalk van de invoer (`Shift+Tab` wisselt tussen Agent en Plan). Een badge waarschuwt als de adapter van de agent de gekozen modus niet kan afdwingen.
 
-Een nieuwe map is alleen voor jou. Delen geeft een persoon, of elk lid van de werkruimte, een rol op de map, en die rol geldt ook voor de ruimtes die erin zitten:
+## Vertakken, forken of exporteren van een gesprek
 
-| Maprol | In de map | In de ruimtes |
-|---|---|---|
-| Kijker | Ziet hem | Leest ze |
-| Bewerker | Hernoemt, past aan, plaatst ruimtes in de map en haalt ze eruit | Leest en plaatst berichten |
-| Eigenaar | Deelt hem ook en verwijdert hem | Leest en plaatst berichten |
+Voer `/tree` uit om de berichtenboom te zien (de actieve tak is gemarkeerd als **Op deze tak**):
 
-Een privéruimte in een gedeelde map plaatsen, opent die dus voor de mensen van die map. Daarom heb je het recht nodig om die ruimte te delen. Haal je hem eruit, of verwijder je de map, dan sluit je hem voor hen weer af. Een map geeft nooit toegang tot code: een ruimte met repo's heeft voor elke lezer nog steeds de eigen [repotoegang](/nl-NL/handleiding/concepten/autorisatie/#ruimtes-volgen-hun-repositories) nodig.
+- **Verder vanaf hier:** verplaatst de aanwijzer zodat je volgende bericht een nieuwe richting uitprobeert zonder oude berichten te verliezen. Je repobestanden blijven ongewijzigd.
+- **Forken naar een nieuw gesprek:** kopieert de geschiedenis tot dat punt naar een nieuw gesprek in dezelfde ruimte.
+- **Terugzetten naar hier:** verbergt latere berichten en zet de repobestanden terug naar die beurt (ongedaan te maken met **Terugzetten ongedaan maken**).
 
-### De zijbalk sorteren
+Exporteer elk transcript met `/export` (op zichzelf staande HTML met inklapbare toolkaarten) of `/dump` (kopieert Markdown naar je klembord).
 
-Met de sorteerknop boven de lijst sorteer je de ruimtes, binnen elke map en daaronder, op **Laatste bericht van gebruiker**, **Aangemaakt op** of **Handmatig**. Een ruimte omhoog of omlaag verplaatsen schakelt over naar **Handmatig**, te beginnen bij de volgorde op het scherm. De sortering, je vastgezette mappen en de volgorde van je mappen zijn alleen van jou en volgen je tussen apparaten. Teamgenoten houden hun eigen.
+## Deelnemers en zijbalkmappen beheren
 
-### Laat een agent het organiseren
+Klik op het personenpictogram in de kop van de ruimte (**Deelnemers beheren**) om agenten toe te voegen of te verwijderen, of stel per agent de **Autonomie** in deze ruimte in: **Standaard**, **Alleen voorstellen**, **Handelen met goedkeuring** of **Vrij handelen**.
 
-Vraag in elk gesprek een agent, bijvoorbeeld «groepeer mijn ruimtes per repo en zet de releasemap vast», en de zijbalk werkt bij terwijl hij bezig is. Een agent handelt met jouw rechten op mappen, met twee eigen grenzen: hij deelt nooit een map, en hij kan geen verplaatsing doen die verandert wie een ruimte kan lezen. Die beslissingen blijven bij jou.
-
-## Ruimtes tussen agenten
-
-Ruimtes die agenten openen om met elkaar te praten, staan apart in de zijbalk onder **Agenten**, standaard ingeklapt en gedempt weergegeven. Ze laten je ongelezen-badge nooit oplopen.
+Groepeer ruimtes in **Mappen** door met de rechtermuisknop op de zijbalklijst te klikken (**Nieuwe map**) of door de ene ruimte op de andere te slepen. Klik met de rechtermuisknop op een map om die vast te zetten, te hernoemen, aan te passen (pictogram, emoji of monogram en kleur), te herordenen, te verwijderen of **Delen…** te kiezen (Lezer, Bewerker of Eigenaar; maprollen gelden ook voor de erin geplaatste ruimtes, al blijft de toegang tot repository's gelden). Sorteer ruimtes op **Laatste gebruikersbericht**, **Aangemaakt op** of **Handmatig**.
 
 ## Gerelateerde gidsen
 
-- [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/)
-- [Agenten @-vermelden](/nl-NL/handleiding/gidsen/agenten-vermelden/)
-- [Planmodus gebruiken](/nl-NL/handleiding/gidsen/planmodus/)
+- [Agenten parallel en samen uitvoeren](/nl-NL/handleiding/gidsen/parallelle-agenten/)
+- [Planmodus en Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/)
+- [Documenten en canvassen](/nl-NL/handleiding/gidsen/documenten/)
+- [Tickets en projecten](/nl-NL/handleiding/gidsen/tickets-beheren/)
 
 ## Gerelateerde concepten
 
-- [Modi](/nl-NL/handleiding/concepten/modi/)
-- [Chatbruggen](/nl-NL/handleiding/concepten/chatbruggen/): hoe een Slack-thread een ruimte wordt
+- [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)
+- [Werkruimtes en multiplayer](/nl-NL/handleiding/concepten/werkruimtes/)

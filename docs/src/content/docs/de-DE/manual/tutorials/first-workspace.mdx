@@ -1,72 +1,46 @@
 ---
 title: Dein erster Arbeitsbereich
-description: Lege einen Arbeitsbereich an, registriere ein Repo darin und sieh dir die Isolationsgrenze selbst an.
+description: Einen Arbeitsbereich anlegen, ein Repository registrieren und sehen, wie Arbeitsbereiche isoliert bleiben.
 slug: de-DE/handbuch/tutorials/erster-arbeitsbereich
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Was du baust
+import { Steps } from '@astrojs/starlight/components';
 
-Am Ende dieses Tutorials hast du:
+**Was du baust:** einen Projekt-Arbeitsbereich mit einem registrierten Repository, einen sofort einsatzbereiten Agenten und einen zweiten, leeren Arbeitsbereich, der zeigt, wie Projekte getrennt bleiben.
 
-- einen Arbeitsbereich, der nach deinem Projekt benannt ist
-- ein darin registriertes Git-Repository
-- sechs angelegte Agenten, von denen du einen so weit eingerichtet hast, dass er laufen kann
-- einen zweiten, leeren Arbeitsbereich, der die Isolationsgrenze belegt
+**Voraussetzungen:** Du musst der Server-Eigentümer sein (standardmäßig auf einem Desktop, der seinen eigenen Server betreibt), und auf dem Server-Rechner muss ein Git-Checkout liegen, dessen `origin` auf GitHub, GitLab oder Bitbucket zeigt.
 
-Das Onboarding hat dir bereits einen Arbeitsbereich angelegt. Dieses Tutorial legt absichtlich einen neuen an, damit du jeden Teil des Vorgangs siehst.
+<Steps>
 
-Du musst der Server-Eigentümer sein, also die Person, die den Server eingerichtet hat: Nur sie kann Arbeitsbereiche anlegen. Auf einem Desktop, der seinen eigenen Server betreibt, bist das du.
+1. **Arbeitsbereich anlegen**
 
-Wähle vorher einen Git-Checkout auf dem Rechner, auf dem der Server läuft, dessen `origin`-Remote auf github.com, gitlab.com oder bitbucket.org zeigt.
+   Klicke in der Titelleiste auf den Arbeitsbereich-Chip, wähle **Arbeitsbereich hinzufügen…**, gib einen Projektnamen ein (etwa `api-service` oder `frontend-v2`) und klicke auf **Arbeitsbereich hinzufügen**.
 
-## Schritt 1: Einen Arbeitsbereich anlegen
+   Control Center wechselt in den neuen Arbeitsbereich und legt sechs Agenten an (`ceo`, `qa`, `architect`, `engineer`, `librarian` und `content-synthesizer`) sowie die eingebauten Pipelines. Öffne **Einstellungen → Arbeitsbereich → Agenten**, um zu prüfen, ob alle mit leeren Statusringen erscheinen.
 
-1. Klicke auf den Arbeitsbereichs-Chip in der Titelleiste
-2. Wähle **Arbeitsbereich hinzufügen…**
-3. Gib einen Namen ein, der das Projekt bezeichnet, zum Beispiel „api-service“ oder „frontend-v2“
-4. Klicke auf **Arbeitsbereich hinzufügen**
+2. **Repository hinzufügen**
 
-Control Center wechselt in den neuen Arbeitsbereich und landet in dessen Eingang. Der Arbeitsbereich bringt einen CEO-Agenten, fünf Spezialisten (`qa`, `architect`, `engineer`, `librarian` und `content-synthesizer`) und die eingebauten Pipelines mit.
+   Öffne **Einstellungen → Arbeitsbereich → Repositorys** und klicke auf **Repository hinzufügen**. Navigiere zu deinem Checkout auf dem Server-Rechner, wähle ihn aus und klicke auf **Repository hinzufügen**.
 
-Prüfe es: Öffne **Einstellungen → Arbeitsbereich → Agenten**. In der Liste stehen sechs Agenten, jeder mit einem hohlen Statusring, weil noch keiner gelaufen ist.
+   Es sollte mit seinem Namen `owner/repo` und dem Code-Host aufgelistet sein.
 
-## Schritt 2: Ein Repository registrieren
+3. **Einen Agenten konfigurieren**
 
-1. Geh zu **Einstellungen → Arbeitsbereich → Repositorys**
-2. Klicke auf **Repository hinzufügen**
-3. Blättere zu deinem Checkout. Der Dialog zeigt die Ordner auf dem Rechner, auf dem der Server läuft, nicht auf deinem Client.
-4. Wähle den Checkout aus und klicke auf **Repository hinzufügen**
+   Agenten in einem neuen Arbeitsbereich starten ohne Adapter und Modell. Öffne **Einstellungen → Arbeitsbereich → Agenten**, wähle `engineer`, setze **Adapter** auf `Control Center (built-in)`, wähle ein **Modell** eines verbundenen Anbieters und klicke auf **Änderungen speichern**.
 
-Prüfe es: Das Repo erscheint in der Liste mit seinem Namen `owner/repo` und seiner Forge.
+   (Verbinde einen Anbieter unter **Einstellungen → Server → Modellanbieter**, wenn die Modellliste leer ist.)
 
-## Schritt 3: Einen Agenten lauffähig machen
+4. **Isolation des Arbeitsbereichs prüfen**
 
-Die Agenten in diesem Arbeitsbereich haben noch keinen Adapter und kein Modell: Das Onboarding hat sie nur in deinem ersten Arbeitsbereich gesetzt. Setz jetzt eins.
+   Lege einen zweiten Arbeitsbereich über den Chip in der Titelleiste an, genau wie in Schritt 1. Beachte, dass **Repositorys**, **Bereiche**, Tickets und Gedächtnis leer sind und `engineer` noch keinen Adapter oder kein Modell hat.
 
-1. Öffne **Einstellungen → Arbeitsbereich → Agenten**
-2. Wähle `engineer` in der Liste
-3. Setze auf dem Tab **Einstellungen** den **Adapter** auf `Control Center (built-in)` und wähle ein **Modell** von einem Anbieter, den du unter Einstellungen → Server → Modellanbieter verbunden hast
-4. Klicke auf **Änderungen speichern**
+   Jeder Arbeitsbereich speichert seine Daten in einer eigenen Datenbankdatei, sodass nichts zwischen Projekten durchsickert. Wechsle über den Chip in der Titelleiste oder über **Arbeitsbereiche verwalten** zurück.
 
-Prüfe es: Öffne den Agenten erneut. Die beiden Felder halten deine Auswahl.
-
-## Schritt 4: Die Isolationsgrenze sehen
-
-Lege über den Chip in der Titelleiste einen zweiten Arbeitsbereich an, genau wie in Schritt 1. Schau ihn dir dann an:
-
-- **Einstellungen → Arbeitsbereich → Repositorys** ist leer. Das Repo, das du vor einer Minute registriert hast, ist nicht da.
-- **Einstellungen → Arbeitsbereich → Agenten** enthält sechs Agenten, aber andere Einträge — der Adapter aus Schritt 3 ist hier nicht gesetzt.
-- Die Liste der Bereiche, die Tickets und das Gedächtnis sind leer.
-
-Jeder Arbeitsbereich hält seine Daten in einer eigenen Datenbank, daher kann nichts aus dem einen den anderen erreichen.
-
-Wechsle mit dem Chip in der Titelleiste zurück, oder öffne **Arbeitsbereiche verwalten**, um sie nebeneinander zu sehen.
-
-Das vollständige Modell steht in [Arbeitsbereiche und Isolation](/de-DE/handbuch/konzepte/arbeitsbereiche/).
+</Steps>
 
 ## Rückblick
 
-Du hast einen Arbeitsbereich angelegt, zugesehen, wie er einen CEO und fünf Spezialisten anlegt, ein Repo darin registriert, einem Agenten einen Adapter und ein Modell gegeben und bestätigt, dass ein zweiter Arbeitsbereich nichts davon teilt.
+Du hast einen Arbeitsbereich angelegt, ein Repo registriert, einen Agenten konfiguriert und geprüft, dass ein zweiter Arbeitsbereich vollständig isoliert startet.
 
-**Weiter:** [Deinen ersten Agenten starten](/de-DE/handbuch/tutorials/erster-agent/), um den Arbeitsbereich an die Arbeit zu setzen.
+**Als Nächstes:** [Deinen ersten Agenten starten](/de-DE/handbuch/tutorials/erster-agent/), um deinen Arbeitsbereich einzusetzen.

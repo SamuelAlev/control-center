@@ -1,182 +1,86 @@
 ---
-title: Thiết lập tích hợp Slack
-description: Kết nối Slack với một không gian làm việc Control Center, qua app dùng chung của Control Center hoặc một app riêng, để thành viên có thể điều khiển agent ngay từ Slack.
+title: Slack và cầu nối chat
+description: Kết nối Slack mà không cần URL công khai, liên kết tài khoản thành viên, tùy chỉnh bot, và điều khiển agent hoặc soạn phiếu từ các luồng.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-slack
-sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
+sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
 ---
 
-Để có một lần chạy đầu tiên theo hướng dẫn, xem [Nối Slack với không gian làm việc của bạn](/vi-VN/so-tay/huong-dan/cau-chat-dau-tien/).
+Kết nối một không gian làm việc với **Slack** để đồng đội có thể `@`-nhắc agent, theo dõi phản hồi trong luồng và soạn phiếu ngay từ Slack. Cầu nối kết nối *ra ngoài* qua Socket Mode, nên máy chủ của bạn **không cần URL công khai, tunnel hay cổng mở**.
 
-## Điều kiện tiên quyết
+Cần vai trò `owner` hoặc `admin` của không gian làm việc, cùng quyền cài đặt app Slack.
 
-- Vai trò `owner` hoặc `admin` trong không gian làm việc Control Center — kết nối một app chat là một thay đổi cài đặt không gian làm việc
-- Quyền tạo và cài app trong không gian làm việc Slack
-- Không có gì có thể truy cập công khai: máy chủ không cần cổng vào, đường hầm hay tên miền
+## Phương án 1: App Control Center dùng chung (nhanh nhất)
 
-## App dùng chung hay app của bạn
+Khả dụng khi không gian làm việc dùng **Control Center Connect** với Slack được bật.
 
-Một không gian làm việc chỉ chạy trên một trong hai chế độ tại một thời điểm.
+1. Mở **Cài đặt → Không gian làm việc → Tích hợp → Cầu nối chat**.
+2. Nhấp **Add to Slack**, đăng nhập, chọn không gian làm việc Slack của bạn và phê duyệt. (Lần cài đặt đầu tiên phải được quản trị viên/chủ sở hữu Slack phê duyệt.)
+3. Nếu được yêu cầu, nhập mã trình duyệt trong hộp thoại, hoặc để chuyển hướng hoàn tất.
 
-| Chế độ                        | Cần                                                                                                      | Bạn nhận được                                                                         |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **App dùng chung của Control Center** | Các ứng dụng đăng nhập của không gian làm việc chạy qua Control Center Connect (lựa chọn của máy chủ trong **Cài đặt → Máy chủ → Đăng nhập một lần**, hoặc lựa chọn riêng của không gian làm việc trong **Cài đặt → Không gian làm việc → Tích hợp**) và Connect phục vụ Slack | Một cú nhấp và một lần đăng nhập Slack. Không cần tạo app, không dán token, không có gì để xoay |
-| **App riêng của bạn**         | Một app Slack trong không gian Slack của bạn, được tạo theo một trong ba cách bên dưới                  | Tên bot, mô tả và lệnh slash của riêng bạn, có thể chỉnh từ Control Center            |
+*Lưu ý:* mỗi không gian làm việc Slack chỉ kết nối với một máy chủ Control Center tại một thời điểm. App dùng chung không giữ nội dung tin nhắn khi kết nối (chỉ giữ tham chiếu), và **Tùy chỉnh bot** không khả dụng.
 
-Để chuyển giữa các chế độ, hãy ngắt kết nối rồi kết nối theo chiều còn lại.
+## Phương án 2: App Slack riêng của bạn
 
-### Thêm app dùng chung của Control Center
+Dùng app riêng để tùy chỉnh tên bot, mô tả và lệnh slash.
 
-1. Vào **Cài đặt → Không gian làm việc → Tích hợp** và cuộn tới thẻ **Cầu nối chat**
-2. Trên khối Slack, tìm hàng **Thêm Control Center vào Slack** và nhấp **Thêm vào Slack**
-3. Trình duyệt của bạn mở Slack. Đăng nhập Slack, chọn không gian Slack và phê duyệt cài đặt
-4. Khi trình duyệt hiện một mã, hãy nhập nó vào hộp thoại mà Control Center vẫn để mở. Nếu trình duyệt tự đưa bạn quay lại ứng dụng, thì không cần gõ gì
-5. Một thông báo nổi nêu tên không gian Slack đã thêm app, và khối Slack hiển thị kết nối đang chạy trên app dùng chung của Control Center
+1. Mở **Cài đặt → Không gian làm việc → Tích hợp → Cầu nối chat** và chọn **Tạo app giúp tôi** (khuyến nghị):
+   - **Có hướng dẫn (chỉnh sửa được từ Control Center):** dán refresh token cấu hình app (`xoxe-…`) từ [api.slack.com/apps](https://api.slack.com/apps), tùy chỉnh tên/lệnh, rồi nhấp **Tạo app**.
+   - **Tạo trong Slack (đã điền sẵn):** nhấp **Tạo trên Slack** để mở Slack với các scope, sự kiện, Socket Mode và `/cc` đã được điền sẵn.
+   - **Thủ công:** tự tạo app với Socket Mode được bật (URL yêu cầu để trống), tab **App Home → Messages** có thể ghi, lệnh slash `/cc`, và các scope/sự kiện trong [Sandbox, SSO và tham chiếu cầu nối chat](/vi-VN/so-tay/tham-chieu/backend-sandbox/#cầu-nối-trò-chuyện).
+2. Trong Slack, tạo **App-Level Token** (`xapp-…` với `connections:write`) trong mục **Thông tin cơ bản**, rồi **Install App** và sao chép **Bot User OAuth Token** (`xoxb-…`).
+3. Nhấp **Kết nối Slack** (hoặc **Dán thông tin xác thực**), nhập `xoxb-…`, `xapp-…` và `xoxe-…` (tùy chọn), rồi nhấp **Kết nối**.
 
-Chỉ quản trị viên không gian làm việc mới thêm được app, và lần đầu tiên một không gian làm việc Slack được kết nối, người phê duyệt trong Slack phải là quản trị viên hoặc chủ sở hữu không gian làm việc Slack. Hàng này nêu lý do khi không khởi động được: khi các ứng dụng đăng nhập của không gian làm việc này là ứng dụng riêng thay vì Connect, khi Connect của bạn không có app Slack, hoặc khi không gian làm việc này đã kết nối app Slack riêng.
+## Kiểm tra và mời bot
 
-Khác với app riêng của bạn:
+Chờ thẻ trạng thái hiển thị **Trực tiếp**, rồi trong Slack:
 
-- Connect chỉ giữ một tham chiếu tới mỗi tin nhắn Slack, không giữ nội dung. Nội dung của lệnh slash vẫn đi qua Connect, đó là lý do [`/cc ticket`](#soạn-phiếu-từ-slack) chỉ soạn nháp
-- Tên, mô tả và lệnh slash của bot là của app dùng chung. Không có **Tùy chỉnh bot**
-- Một không gian làm việc Slack chỉ kết nối với một máy chủ Control Center tại một thời điểm. Thêm app từ máy chủ thứ hai sẽ bị từ chối, với thông báo "Không gian làm việc Slack này đã được kết nối với một máy chủ Control Center khác." Hãy ngắt kết nối trên máy chủ đầu tiên trước khi chuyển nó
+1. Chạy `/invite @your-bot-name` trong một kênh.
+2. Nhắc `@your-bot-name` kèm một tác vụ (ví dụ: `@your-bot-name summarize the open PRs`).
+3. Một phản hồi trong luồng xuất hiện và mở một space tương ứng trong Control Center (kèm **Xem trong Control Center**).
 
-### App riêng của bạn: ba cách để có nó
+Phản hồi ngoài tin nhắn riêng (DM) chỉ kích hoạt khi có `@mentions` hoặc bên trong các luồng mà bot đã sở hữu.
 
-| Cách                | Bạn cung cấp                           | Control Center làm                                                                                                        |
-| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Theo hướng dẫn**          | Token cấu hình app (`xoxe-…`) | Tạo app với đúng scope, sự kiện, Socket Mode và lệnh slash; đưa cho bạn hai bước mà Slack không có API cho chúng |
-| **Tạo trên Slack** | Không gì cả                               | Mở Slack với cùng cấu hình đã điền sẵn; bạn chọn một không gian làm việc và xác nhận                                       |
-| **Làm thủ công**         | Token của app đã hoàn tất             | Xác minh chúng rồi kết nối                                                                                                 |
+## Liên kết tài khoản Slack của bạn
 
-Chỉ đường dẫn có hướng dẫn mới giữ app có thể chỉnh sửa từ Control Center ([Tùy chỉnh chatbot](/vi-VN/so-tay/huong-dan-thuc-hanh/tuy-chinh-chatbot/)). Bạn có thể thêm điều đó sau bằng cách kết nối lại với một token cấu hình app.
+Mỗi thành viên liên kết danh tính Slack một lần cho mỗi không gian làm việc để các hành động chạy dưới danh nghĩa của chính họ:
 
-## Phương án A: để Control Center tạo app
+- **Bằng mã:** mở **Cài đặt → Bạn → Hồ sơ → Tài khoản chat đã liên kết**, nhấp **Liên kết tài khoản Slack của tôi**, gửi cho bot qua tin nhắn riêng (DM) mã 6 ký tự dùng một lần (hết hạn sau **15 phút**), rồi nhấp **Xác nhận** trong hộp thoại. (Chỉ hoạt động trong tin nhắn riêng với thành viên Slack đầy đủ.)
+- **Tự động khớp email:** nếu email Control Center đã xác minh của bạn (được đặt qua SSO/SCIM hoặc do chủ máy chủ xác nhận) khớp với email Slack của bạn và bạn đã là thành viên không gian làm việc, việc liên kết sẽ diễn ra tự động.
 
-1. Tạo một cặp token cấu hình app tại [api.slack.com/apps](https://api.slack.com/apps) và sao chép token **làm mới** (`xoxe-…`)
-2. Trong Control Center, vào **Cài đặt → Không gian làm việc → Tích hợp** và cuộn tới thẻ **Cầu nối chat**
-3. Trên khối Slack, nhấp vào **Tạo app giúp tôi**
-4. Dán token, chỉnh tên app, tên bot, các mô tả và lệnh slash, rồi nhấp vào **Tạo app**
-5. Thực hiện hai bước còn lại mà hộp thoại hiển thị, mỗi bước là một liên kết vào Slack:
-   - **Basic Information → App-Level Tokens**: tạo một token với scope `connections:write` (`xapp-…`)
-   - **Install App**: cài vào không gian làm việc và sao chép **Bot User OAuth Token** (`xoxb-…`)
-6. Nhấp vào **Dán thông tin xác thực** và tiếp tục với [Kết nối](#kết-nối)
-
-Token cấu hình được xoay vòng sau mỗi lần dùng. Control Center lưu giá trị đã xoay ngay khi thực hiện, nên bạn không bao giờ phải dán lại.
-
-## Phương án B: tạo trên Slack, với cấu hình điền sẵn
-
-1. Trong Control Center, vào **Cài đặt → Không gian làm việc → Tích hợp** và cuộn tới thẻ **Cầu nối chat**
-2. Trên khối Slack, nhấp vào **Tạo app giúp tôi**
-3. Chỉnh tên app, tên bot, các mô tả và lệnh slash — những thông tin này đi kèm theo liên kết
-4. Nhấp vào **Tạo trên Slack**. Trình duyệt của bạn mở trang tạo app của Slack với cấu hình điền sẵn
-5. Chọn không gian làm việc Slack rồi xác nhận
-6. Quay lại Control Center, thực hiện hai bước còn lại mà hộp thoại hiển thị:
-   - **Basic Information → App-Level Tokens**: tạo một token với scope `connections:write` (`xapp-…`)
-   - **Install App**: cài vào không gian làm việc và sao chép **Bot User OAuth Token** (`xoxb-…`)
-7. Nhấp vào **Dán thông tin xác thực** và tiếp tục với [Kết nối](#kết-nối)
-
-## Phương án C: tự dựng app
-
-Tạo một app tại [api.slack.com/apps](https://api.slack.com/apps) và thiết lập với:
-
-- **Socket Mode** được bật và mọi URL yêu cầu đều để trống
-- Các phạm vi token bot và sự kiện bot được liệt kê trong [Yêu cầu app Slack](/vi-VN/so-tay/tham-chieu/cau-chat/#yêu-cầu-đối-với-ứng-dụng-slack). Thiếu `message.channels` và `message.groups` thì các phản hồi bên trong một luồng đã được cầu nối sẽ không bao giờ đến nơi
-- Một lệnh slash, `/cc` theo mặc định (dùng tên nào cũng được)
-- **App Home**: tab Messages được bật và cho phép ghi, để thành viên có thể nhắn tin riêng cho bot
-- Một token cấp ứng dụng có `connections:write`, rồi cài đặt app và sao chép token OAuth của người dùng bot
-
-## Kết nối
-
-Đây là cách các token của app riêng bạn đến được Control Center. App dùng chung không cần gì trong số này.
-
-1. Vào **Cài đặt → Không gian làm việc → Tích hợp** và cuộn tới thẻ **Cầu nối chat**
-2. Trên khối Slack, nhấp vào **Kết nối Slack**
-3. Điền vào các trường:
-
-| Trường                                          | Giá trị    | Nằm ở đâu trong Slack                                    |
-| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Token bot**                                  | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
-| **Token cấp ứng dụng**                            | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **Token cấu hình app (tùy chọn)**         | `xoxe-…` | Cặp token cấu hình app trên api.slack.com/apps     |
-
-4. Nhấp vào **Kết nối**
-
-Control Center kiểm tra token bot với Slack trước khi lưu bất cứ thứ gì, nên lỗi gõ sai được báo ngay. Token cấp ứng dụng sai sẽ hiện ra sau đó một lúc dưới dạng lỗi kết nối trên cùng dòng.
-
-Kết nối cũng kích hoạt lại mọi luồng Slack đã được cầu nối trước đó, nên việc kết nối lại tiếp tục các cuộc trò chuyện hiện có.
-
-## Kiểm tra
-
-Dòng Slack hiển thị một nhãn trạng thái: **Trực tiếp**, **Đang kết nối…**, **Lỗi kết nối** (kèm lỗi của chính Slack ngay bên cạnh), hoặc **Chưa kết nối**. Để kiểm tra từ đầu đến cuối:
-
-1. Trong Slack, mời bot vào một kênh: `/invite @your-bot-name`
-2. Nhắc tới nó kèm một yêu cầu
-3. Một phản hồi trong luồng Slack xuất hiện và một space tương ứng xuất hiện trong Control Center
-
-Sau đó mỗi thành viên muốn dùng cầu nối sẽ liên kết tài khoản của riêng mình — xem [Liên kết tài khoản Slack của bạn](/vi-VN/so-tay/huong-dan-thuc-hanh/lien-ket-tai-khoan-chat/).
-
-Lần đầu tiên nhắc đến trong một kênh sẽ tạo cuộc trò chuyện và nhân bản các kho mã mà agent làm việc, việc này có thể mất một lúc với kho mã lớn. Thẻ phía trên phản hồi hiển thị từng bước thiết lập, rồi **Xem trong Control Center** mở cuộc trò chuyện trong ứng dụng desktop.
+Quản trị viên quản lý danh sách và có thể hủy liên kết bất kỳ ai trong **Cài đặt → Không gian làm việc → Tích hợp → Cầu nối chat → Tài khoản đã liên kết**.
 
 ## Soạn phiếu từ Slack
 
-Bất kỳ thành viên đã liên kết nào có vai trò ghi cũng có thể đề xuất một phiếu từ Slack:
+Bất kỳ thành viên đã liên kết nào có vai trò ghi cũng có thể chạy:
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Văn bản trước `|` là tiêu đề, văn bản sau đó là mô tả. Bot trả lời rằng nó đã soạn phiếu. Chưa có phiếu nào được tạo: bản nháp chờ bạn trong **Cài đặt → Bạn → Hồ sơ → Bản nháp phiếu từ chat**, nơi bạn có thể sửa tiêu đề và mô tả, rồi nhấn **Tạo phiếu** hoặc **Hủy**.
+Thao tác này tạo một **bản nháp** riêng đang chờ trong **Cài đặt → Bạn → Hồ sơ → Bản nháp phiếu từ chat** (nhấp **Tạo phiếu** hoặc **Hủy**). Bản nháp hết hạn sau 1 ngày hoặc khi máy chủ khởi động lại.
 
-- Chỉ người đã chạy lệnh mới thấy bản nháp
-- Bản nháp bạn bỏ dở sẽ bị loại sau một ngày, và khi khởi động lại máy chủ thì mọi bản nháp đều bị loại
+## Tùy chỉnh bot, xoay vòng token hoặc ngắt kết nối
 
-## Xoay vòng token
+- **Tùy chỉnh bot** (chỉ app riêng với token `xoxe-…`): sửa tên app (1–35), tên bot (1–80), mô tả ngắn (≤140), giới thiệu tin nhắn riêng (≤300), lệnh slash (`a–z 0–9 _ -`, ≤32) và công tắc tin nhắn riêng. Nếu quyền thay đổi, nhấp **Cài lại app** khi được nhắc.
+- **Xoay vòng token:** mở hộp thoại kết nối và dán giá trị `xoxb-…` / `xapp-…` mới.
+- **Ngắt kết nối:** nhấp **Ngắt kết nối** (chỉ quản trị viên). Các luồng đã bắc cầu và tài khoản đã liên kết hiện có vẫn được giữ lại sau khi kết nối lại.
 
-Điều này áp dụng cho app của riêng bạn. Dán lại giá trị mới vào hộp thoại kết nối và nhấn **Kết nối**. Hai token bắt buộc phải có mặt trong mọi lần kết nối; token cấu hình app (tùy chọn) giữ nguyên giá trị đã lưu khi bạn để trống ô.
+<details>
+<summary>Xử lý sự cố</summary>
 
-## Ngắt kết nối
+- **`Connection error`:** kiểm tra `invalid_auth` / `token_revoked` (dán lại token) hoặc `missing_scope` (thêm scope, cài lại trong Slack, kết nối lại).
+- **Bot bỏ qua các lượt nhắc:** xác nhận đã chạy `/invite @bot`, tài khoản đã được liên kết, vai trò là `member` trở lên (không phải `viewer`/`guest`), và không gian làm việc có ít nhất một agent.
+- **Phản hồi trọn vẹn thay vì truyền trực tiếp:** API truyền trực tiếp của Slack yêu cầu Agents & AI Apps trên gói trả phí. Tin nhắn vượt quá 40.000 ký tự sẽ bị cắt ở 39.000 kèm liên kết tới bản ghi đầy đủ.
 
-Nhấp **Ngắt kết nối** trên dòng Slack (chỉ quản trị viên). Kết nối đóng lại và thông tin xác thực bị quên. Với app dùng chung, Control Center còn gỡ bot khỏi không gian làm việc Slack và giải phóng bot để kết nối với máy chủ khác.
-
-Các luồng Slack đã được cầu nối và tài khoản đã liên kết vẫn được giữ nguyên: kết nối lại cùng app sẽ khôi phục mọi luồng Slack đã được cầu nối.
-
-## Xử lý sự cố
-
-### Dòng đó ghi "Lỗi kết nối"
-
-Đọc lỗi hiển thị bên cạnh nhãn. Một thông tin xác thực bị từ chối (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) sẽ dừng cầu nối cho đến khi bạn dán lại các token trong hộp thoại kết nối.
-
-Lỗi `missing_scope` nghĩa là app được cài với ít scope hơn mức cầu nối cần. Thêm scope còn thiếu, cài lại app trong Slack, rồi kết nối lại.
-
-### Bot không trả lời một lượt nhắc
-
-- **Bot đã ở trong kênh chưa?** Slack chỉ chuyển tin nhắn kênh tới những app là thành viên. Chạy `/invite @your-bot-name`
-- **Bạn đã liên kết chưa?** Một thành viên chưa liên kết sẽ nhận được phản hồi ngay trong luồng Slack đó giải thích cách liên kết. Xem [Liên kết tài khoản Slack của bạn](/vi-VN/so-tay/huong-dan-thuc-hanh/lien-ket-tai-khoan-chat/)
-- **Bạn có phải thành viên của không gian làm việc với vai trò ghi không?** Một `viewer` hoặc `guest` sẽ được thông báo rằng vai trò của họ là chỉ đọc
-- **Không gian làm việc có agent nào không?** Một cuộc trò chuyện mới sẽ đánh thức agent CEO của không gian làm việc, hoặc agent đầu tiên của nó. Khi không có agent nào, tin nhắn vẫn được lưu nhưng không có ai trả lời nó
-
-### Nó trả lời trong kênh nhưng phớt lờ tin nhắn thường
-
-Đó là chủ đích. Ngoài DM, cầu nối chỉ hành động trên một tin nhắn có nhắc tới bot, hoặc một phản hồi bên trong luồng Slack mà nó đã sở hữu.
-
-### Phản hồi đến thành một tin nhắn lớn thay vì được truyền theo luồng
-
-Dòng đó ghi "Luồng trực tiếp đang tắt cho ứng dụng Slack này — phản hồi đến thành một tin nhắn." Phản hồi theo luồng của Slack cần tính năng Agents & AI Apps trên gói trả phí; khi Slack từ chối, cầu nối đăng nguyên phản hồi trong suốt phần đời còn lại của kết nối đó. Điều tương tự áp dụng cho thẻ tác vụ phía trên phản hồi. Toàn bộ bản ghi hội thoại luôn nằm trong Control Center.
-
-### "Control Center cần token cấu hình app để chỉnh bot"
-
-Hàng **Tùy chỉnh bot** bị vô hiệu hóa vì kết nối không có token cấu hình app. Điều này là bình thường với một app làm thủ công hoặc tạo qua **Tạo trên Slack**. Hãy tạo một cặp token trên api.slack.com/apps và kết nối lại với token đã được điền.
-
-### Một câu trả lời dài bị cắt cụt
-
-Slack giới hạn một tin nhắn ở 40.000 ký tự, nên cầu nối cắt ở 39.000 và nối thêm một con trỏ tới Control Center. Toàn bộ văn bản luôn nằm trong bản ghi hội thoại của space.
+</details>
 
 ## Hướng dẫn liên quan
 
-- [Liên kết tài khoản Slack của bạn](/vi-VN/so-tay/huong-dan-thuc-hanh/lien-ket-tai-khoan-chat/)
-- [Tùy chỉnh chatbot](/vi-VN/so-tay/huong-dan-thuc-hanh/tuy-chinh-chatbot/)
-- [Cầu chat](/vi-VN/so-tay/tham-chieu/cau-chat/)
+- [Phiếu và dự án](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/)
+- [Space và hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
+- [Thành viên và quyền truy cập không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/)
 
 ## Khái niệm liên quan
 
-- [Cầu chat](/vi-VN/so-tay/khai-niem/cau-chat/)
+- [Di động, cầu nối chat và truy cập từ xa](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/)
+- [Sandbox, SSO và tham chiếu cầu nối chat](/vi-VN/so-tay/tham-chieu/backend-sandbox/#cầu-nối-trò-chuyện)

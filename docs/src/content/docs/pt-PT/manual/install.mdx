@@ -1,107 +1,96 @@
 ---
 title: Instalar
-description: Utilize o Control Center no navegador ou instale a aplicação de ambiente de trabalho, configure um backend de agentes e escolha onde é executado o servidor.
+description: Instale o Control Center no macOS, no Windows, no Linux ou use-o no navegador.
 slug: pt-PT/manual/instalar
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-O Control Center funciona de duas formas: como **aplicação web** em [app.usectrl.dev](https://app.usectrl.dev), sem nada para descarregar, ou como **aplicação de ambiente de trabalho** que instala. São a mesma aplicação, com as mesmas funcionalidades. A única diferença é onde é executado o servidor: o ambiente de trabalho pode executar um por si, a aplicação web não.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Utilize-o no navegador
+O Control Center funciona como **aplicação de desktop** (que pode alojar o servidor por si) ou como **aplicação web** em [app.usectrl.dev](https://app.usectrl.dev), ligada a um servidor que executa. As duas mostram a mesma aplicação.
 
-Abra [app.usectrl.dev](https://app.usectrl.dev) e ligue-o a um servidor que executa:
+Transfira todos os artefactos da versão a partir de [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
 
-- **Na sua própria máquina**: inicie o `cc_server` e ligue-se a `ws://localhost:9030`. Não é necessário certificado nem túnel, e os seus dados nunca saem da sua máquina.
-- **Noutra máquina**: o servidor tem de ser alcançável por `wss://` com um certificado de confiança. Veja [Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/).
+<Tabs>
+  <TabItem label="macOS">
+    **Requisitos:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, cerca de 200 MB de disco (mais espaço para modelos locais e cópias dos repositórios).
 
-Em seguida, siga [Ligar a um servidor remoto](/pt-PT/manual/guias/ligar-servidor-remoto/). Algumas funcionalidades precisam de uma janela nativa e continuam a ser exclusivas do ambiente de trabalho; veja [Implementação e clientes](/pt-PT/manual/conceitos/implementacao/#os-clientes).
+    Transfira o `Control-Center-<version>-arm64.dmg`, abra-o e arraste o Control Center para **Aplicações**. Está assinado e notarizado pela Apple.
 
-## Requisitos de sistema para a aplicação de ambiente de trabalho
+    Os Macs com Intel não têm transferência pré-compilada. Veja [Compilar a partir do código-fonte](#build-from-source) abaixo.
+  </TabItem>
+  <TabItem label="Windows">
+    **Requisitos:** Windows 10+, x64 ou ARM64, Git, cerca de 200 MB de disco.
 
-| Requisito                   | macOS                                                          | Windows     | Linux                                                       |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| Versão do sistema operativo | macOS 13+ (Ventura)                                            | Windows 10+ | Ubuntu 22.04+ ou outra distribuição com glibc 2.35+ e GTK 3 |
-| Arquitetura                 | Apple Silicon (arm64)                                          | x64, ARM64  | x86_64                                                      |
-| Git                         | Obrigatório                                                    | Obrigatório | Obrigatório                                                 |
-| Espaço em disco             | ~200 MB para a aplicação, mais o diretório de dados do servidor | ~200 MB     | ~200 MB                                                     |
+    - **Instalador (recomendado):** `Control-Center-<version>-x64-setup.exe` (ou `arm64-setup.exe`)
+    - **Zip portátil:** `Control-Center-<version>-windows-x64.zip` (ou `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Requisitos:** Ubuntu 22.04+, Debian 12+, Fedora 36+, ou qualquer distribuição x86_64 com glibc 2.35+ e GTK 3, Git, cerca de 200 MB de disco.
 
-Os Macs com Intel não têm transferência pré-compilada. Em alternativa, [compile a
-partir do código-fonte](#compilar-a-partir-do-código-fonte).
+    - `Control-Center-<version>-x86_64.AppImage` (suporta [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-O diretório de dados do servidor cresce mais do que a aplicação: no primeiro arranque transfere os modelos de embeddings, de identificação de locutor e de fala no dispositivo (várias centenas de megabytes), e cada conversa de agente recebe a sua própria cópia dos repositórios em que trabalha. A gravação de reuniões e o ditado começam a funcionar após o próximo reinício do servidor, quando o modelo de fala tiver sido transferido.
+    Para o som (reprodução de reuniões, sinais sonoros, paisagens sonoras, áudio dos rigs), instale `libmpv` (`libmpv1` no Ubuntu 22.04, `libmpv2` no Ubuntu/Debian mais recentes, `mpv-libs` no Fedora). Sem ele, os controlos de áudio ficam ocultos.
+  </TabItem>
+  <TabItem label="Navegador">
+    Abra [app.usectrl.dev](https://app.usectrl.dev) e ligue-se ao seu servidor:
 
-## Transferência
+    - **Na mesma máquina:** inicie o `cc_server` e ligue-se a `ws://localhost:9030` (não é necessário certificado).
+    - **Outra máquina:** exponha o servidor através de `wss://` com um certificado de confiança. Veja [Alojar um servidor](/pt-PT/manual/guias/executar-servidor-headless/).
 
-Todos os artefactos abaixo provêm das
-[GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
+    Algumas funcionalidades ao nível do SO continuam exclusivas do desktop; veja [Arquitetura e implementação](/pt-PT/manual/conceitos/arquitetura/#computador-web-e-telemóvel).
+  </TabItem>
+  <TabItem label="Servidor independente">
+    Use os binários do servidor headless ou as imagens de contentor para uma máquina sempre ligada:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (requer glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - Imagens GHCR: `cc-server`, `cc-webapp` e `cc-remote`
 
-Transfira o `Control-Center-<version>-arm64.dmg`, abra-o e arraste o Control Center para Aplicações. A compilação está assinada e notarizada pela Apple, pelo que abre normalmente.
+    Veja [Alojar um servidor e trabalhadores da frota](/pt-PT/manual/guias/executar-servidor-headless/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: um instalador por utilizador.
-- `Control-Center-<version>-windows-x64.zip`: um zip portátil.
-- `Control-Center-<version>-arm64-setup.exe`: um instalador por utilizador.
-- `Control-Center-<version>-windows-arm64.zip`: um zip portátil.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Ambos funcionam no Ubuntu 22.04 ou em versões mais recentes (Debian 12, Fedora 36 e posteriores). O som (reprodução de reuniões, a paisagem sonora, o áudio dos rigs e os sons de notificação) precisa da libmpv do sistema (`libmpv1` no Ubuntu 22.04, `libmpv2` no Ubuntu e Debian mais recentes, `mpv-libs` no Fedora); sem ela, a aplicação arranca com esses controlos ocultos.
-
-### Servidor autónomo
-
-Cada versão também traz o servidor headless isoladamente —
-`cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`,
-`cc_server-<version>-windows-arm64.zip` — a par das imagens `cc-server`, `cc-webapp`
-e `cc-remote` no GHCR. Consulte
-[Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/).
-
-O arquivo Linux precisa de glibc 2.35 ou mais recente, tal como a aplicação. Numa distribuição mais antiga, execute antes a imagem `cc-server`.
+:::note[Downloads de modelos locais]
+Na primeira inicialização, o servidor transfere modelos de embeddings, de identificação de locutor e de fala no dispositivo (várias centenas de MB). A gravação de reuniões e o ditado começam a funcionar no próximo reinício, depois de o modelo de fala terminar a transferência.
+:::
 
 ## Primeiro arranque
 
-No primeiro arranque, a aplicação de ambiente de trabalho mostra **Boas-vindas ao Control Center**. O botão de definições no canto muda o idioma e o tema.
+No ecrã **Boas-vindas ao Control Center**, escolha como começar (e use o ícone de definições no canto para mudar o idioma e o tema):
 
-- **Executar nesta aplicação**: a aplicação de ambiente de trabalho arranca e supervisiona o seu próprio servidor nesta máquina. Nada mais para configurar. Esta é a configuração que o [Início rápido](/pt-PT/manual/inicio-rapido/) pressupõe.
-- **Ligar a um servidor**: ligue-se a um `cc_server` a correr noutro local com o seu URL e um código de convite ou uma chave de emparelhamento. Veja [Ligar a um servidor remoto](/pt-PT/manual/guias/ligar-servidor-remoto/).
-- **Colar um link de emparelhamento**: cole um link de convite ou de emparelhamento. A
-  caixa de diálogo mostra a que servidor o link conduz e só liga quando clica em
-  **Ligar**.
+- **Executar nesta aplicação:** inicia um servidor local na sua máquina. Ideal para começar.
+- **Ligar a um servidor:** introduza o URL de um `cc_server` remoto, juntamente com um código de convite ou uma chave de emparelhamento.
+- **Colar um link de emparelhamento:** mostra uma pré-visualização do servidor de destino e só liga depois de clicar em **Ligar**.
 
-Enquanto o servidor arranca, se liga ou transfere os seus modelos, um painel flutuante **Atividade do servidor** mostra o progresso. Um passo que falhe mantém lá os seus **Detalhes técnicos**, com **Tentar novamente** onde for possível. Pode adicionar ou trocar de servidores mais tarde em **Definições → Servidor → Ligação e status**.
+O painel flutuante **Atividade do servidor** acompanha o arranque e as transferências de modelos, com **Detalhes técnicos** e **Tentar novamente** se algo falhar. Pode trocar de servidor mais tarde em **Definições → Servidor → Ligação e status**.
 
-O botão **Ajuda** no fundo da barra lateral abre **Atalhos de teclado**, **Novidades** (as notas de lançamento), **Diagnóstico e privacidade**, **Criar uma issue no GitHub** para comunicar um problema, e a versão, que abre **Sobre**.
+## Ligar um backend de agentes e um host de código
 
-## Atualizações
-
-No macOS e no Windows, a aplicação verifica atualizações pouco depois de arrancar e uma vez por dia, e nunca interrompe a gravação de uma reunião. Para verificar agora, use **Verificar atualizações** em **Definições → Servidor → Manutenção**, em **Sobre**; no Linux abre a página de lançamentos, e o AppImage pode atualizar-se no próprio local com o [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). Na primeira vez que abrir uma nova versão, **Novidades** mostra as suas notas de lançamento. Um servidor autónomo atualiza-se com `cc_server update`; um contentor, ao obter uma imagem mais recente.
-
-## Backend de agentes
-
-Os agentes são executados através de um de dois adaptadores. **Control Center (built-in)** não precisa de nada instalado: ligue um fornecedor de modelos em **Definições → Servidor → Fornecedores de modelos**. **Claude Code** envolve a CLI `claude`, que tem de estar no `PATH` da máquina que executa o servidor (`npm install -g @anthropic-ai/claude-code`). Veja [Gerir adaptadores e modelos](/pt-PT/manual/guias/adaptadores/).
-
-## Autenticação no GitHub
-
-O seu início de sessão no GitHub fica guardado no servidor, na sua conta, pelo que todos os dispositivos a partir dos quais inicia sessão o usam. O onboarding pede-o; depois disso está em **Definições → Você → Perfil**, em **Hospedagem de código**. GitLab e Bitbucket aceitam um token pessoal no mesmo cartão. Veja [Configurar a integração com o GitHub](/pt-PT/manual/guias/integracao-github/) e [Ligar uma forja de código](/pt-PT/manual/guias/ligar-host-de-codigo/).
+- **Backend de agentes:** o **Control Center (built-in)** funciona sem instalar nenhuma CLI; basta iniciar sessão num fornecedor de modelos em **Definições → Servidor → Fornecedores de modelos**. Para usar o **Claude Code**, instale a CLI na máquina do servidor (`npm install -g @anthropic-ai/claude-code`) e carregue em **Atualizar**. Veja [Fornecedores de modelos e adaptadores](/pt-PT/manual/guias/adaptadores/).
+- **Hospedagem de código:** inicie sessão no GitHub durante o onboarding ou em **Definições → Você → Perfil → Hospedagem de código**. O GitLab e o Bitbucket usam um token pessoal no mesmo cartão. Veja [GitHub, GitLab e Bitbucket](/pt-PT/manual/guias/ligar-host-de-codigo/).
 
 ## Verificar a configuração
 
-1. **Definições → Servidor → Fornecedores de modelos** lista os dois adaptadores. O Claude Code aparece como encontrado se a CLI estiver no `PATH` do anfitrião do servidor. Carregue em **Atualizar** se estiver em falta.
-2. **Definições → Espaço de trabalho → Repositórios** lista os repos deste espaço
-   de trabalho, e **Adicionar repositório** permite navegar pelas pastas do
-   anfitrião do servidor.
-3. **Definições → Espaço de trabalho → Agentes** lista os seis agentes que o seu primeiro espaço de trabalho criou, cada um com um **Adaptador** e um **Modelo**.
-4. **Definições → Servidor → Manutenção**, em **Diagnóstico e privacidade**, indica os backends de
-   sandbox que este anfitrião oferece, o estado do modelo de embedding e o registo.
+1. **Definições → Servidor → Fornecedores de modelos** mostra os seus adaptadores (o Claude Code aparece como encontrado quando está no `PATH` do servidor).
+2. **Definições → Espaço de trabalho → Repositórios** lista os repositórios registados e permite navegar pelas pastas do servidor.
+3. **Definições → Espaço de trabalho → Agentes** lista os seis agentes semeados, cada um com o seu adaptador e modelo.
+4. **Definições → Servidor → Manutenção → Diagnóstico e privacidade** mostra o suporte de sandbox, o estado do modelo de embeddings e os registos.
 
-## Compilar a partir do código-fonte
+O botão **Ajuda** no fundo da barra lateral oferece **Atalhos de teclado**, **Novidades**, **Diagnóstico e privacidade**, **Criar uma issue no GitHub** e **Sobre**.
 
-Todos os comandos Flutter e Dart passam pelo [fvm](https://fvm.app). As bibliotecas nativas são obrigatórias; uma compilação sem elas não arranca.
+## Atualizações
+
+- **macOS e Windows:** verifica automaticamente pouco depois do arranque e diariamente (nunca interrompe uma gravação). Verificação manual: **Definições → Servidor → Manutenção → Sobre → Verificar atualizações**.
+- **Linux:** abre a página de versões (ou atualize o AppImage através do AppImageUpdate).
+- **Servidor independente / Docker:** execute `cc_server update` ou obtenha uma imagem mais recente.
+
+<details>
+<summary>Compilar a partir do código-fonte</summary>
+
+Todos os comandos Flutter e Dart usam o [fvm](https://fvm.app). As bibliotecas nativas são obrigatórias para a aplicação arrancar.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -114,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-No macOS, o armazenamento seguro (início de sessão no GitHub, no Linear e no Google) precisa de a aplicação estar assinada por uma equipa Apple; basta um Apple ID gratuito, e é uma configuração única descrita em [assinatura para desenvolvimento local](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Para o servidor headless, execute `scripts/build_server.sh` depois de preparar as bibliotecas nativas. Para os clientes web, use `scripts/build_web.sh` (`--target remote` para a aplicação de telemóvel).
+No macOS, o armazenamento seguro requer que a aplicação seja assinada por uma equipa Apple (um Apple ID gratuito funciona; veja [assinatura para desenvolvimento local](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)). Use `scripts/build_server.sh` para o servidor headless e `scripts/build_web.sh` (`--target remote` para a aplicação de telemóvel) para as compilações web.
+
+</details>

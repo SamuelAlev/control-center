@@ -1,72 +1,46 @@
 ---
 title: Twój pierwszy obszar roboczy
-description: Utwórz obszar roboczy, zarejestruj w nim repozytorium i sam sprawdź granicę izolacji.
+description: Utwórz obszar roboczy, zarejestruj repozytorium i zobacz, jak obszary robocze pozostają odizolowane.
 slug: pl-PL/podrecznik/samouczki/pierwszy-obszar-roboczy
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Co zbudujesz
+import { Steps } from '@astrojs/starlight/components';
 
-Po ukończeniu tego samouczka będziesz mieć:
+**Co zbudujesz:** obszar roboczy projektu z zarejestrowanym repozytorium, gotowym do pracy agentem oraz drugim, pustym obszarem roboczym, który pokazuje, jak projekty pozostają rozdzielone.
 
-- Obszar roboczy nazwany po Twoim projekcie
-- Repozytorium Git zarejestrowane w nim
-- Sześciu zasianych agentów, z których jednego skonfigurowałeś na tyle dobrze, by dał się uruchomić
-- Drugi, pusty obszar roboczy, który dowodzi granicy izolacji
+**Wymagania wstępne:** musisz być właścicielem serwera (domyślnie tak na komputerze uruchamiającym własny serwer) i mieć kopię roboczą Git na maszynie serwera, której `origin` wskazuje na GitHub, GitLab lub Bitbucket.
 
-Onboarding utworzył już dla Ciebie obszar roboczy. Ten samouczek tworzy nowy, żebyś zobaczył każdy etap tego procesu.
+<Steps>
 
-Musisz być właścicielem serwera, czyli osobą, która go skonfigurowała: tylko ona może tworzyć obszary robocze. Na desktopie uruchamiającym własny serwer to Ty.
+1. **Utwórz obszar roboczy**
 
-Zanim zaczniesz, wybierz kopię roboczą Gita na maszynie uruchamiającej serwer, której zdalne `origin` wskazuje na github.com, gitlab.com lub bitbucket.org.
+   Kliknij znacznik obszaru roboczego na pasku tytułu, wybierz **Dodaj obszar roboczy…**, wpisz nazwę projektu (np. `api-service` lub `frontend-v2`) i kliknij **Dodaj obszar roboczy**.
 
-## Krok 1: Utwórz obszar roboczy
+   Control Center przełącza się na nowy obszar roboczy i tworzy sześciu agentów (`ceo`, `qa`, `architect`, `engineer`, `librarian` i `content-synthesizer`) oraz wbudowane potoki. Otwórz **Ustawienia → Obszar roboczy → Agenci**, aby sprawdzić, czy wszyscy są widoczni z pustymi pierścieniami statusu.
 
-1. Kliknij chip obszaru roboczego na pasku tytułu
-2. Wybierz **Dodaj obszar roboczy…**
-3. Wpisz nazwę identyfikującą projekt, na przykład „api-service” albo „frontend-v2”
-4. Kliknij **Dodaj obszar roboczy**
+2. **Dodaj repozytorium**
 
-Control Center przełącza się na nowy obszar roboczy i otwiera jego skrzynkę odbiorczą. Obszar roboczy zawiera agenta CEO, pięciu wyspecjalizowanych agentów (`qa`, `architect`, `engineer`, `librarian` i `content-synthesizer`) oraz wbudowane potoki.
+   Otwórz **Ustawienia → Obszar roboczy → Repozytoria** i kliknij **Dodaj repozytorium**. Przeglądaj do swojej kopii roboczej na maszynie serwera, wybierz ją i kliknij **Dodaj repozytorium**.
 
-Potwierdź to: otwórz **Ustawienia → Obszar roboczy → Agenci**. Na liście jest sześciu agentów, każdy z pustym pierścieniem statusu, ponieważ żaden jeszcze nie został uruchomiony.
+   Powinno pojawić się na liście z nazwą `owner/repo` i hostem kodu.
 
-## Krok 2: Zarejestruj repozytorium
+3. **Skonfiguruj jednego agenta**
 
-1. Przejdź do **Ustawienia → Obszar roboczy → Repozytoria**
-2. Kliknij **Dodaj repozytorium**
-3. Przejdź do swojej kopii roboczej. Okno pokazuje foldery na maszynie uruchamiającej serwer, a nie na Twoim kliencie.
-4. Zaznacz kopię roboczą i kliknij **Dodaj repozytorium**
+   Agenci w nowym obszarze roboczym startują bez adaptera i modelu. Otwórz **Ustawienia → Obszar roboczy → Agenci**, wybierz `engineer`, ustaw **Adapter** na `Control Center (built-in)`, wybierz **Model** od podłączonego dostawcy i kliknij **Zapisz zmiany**.
 
-Potwierdź to: repozytorium pojawia się na liście ze swoją nazwą `owner/repo` i dostawcą (forge).
+   (Połącz dostawcę w **Ustawienia → Serwer → Dostawcy modeli**, jeśli lista modeli jest pusta.)
 
-## Krok 3: Uczyń jednego agenta uruchamialnym
+4. **Sprawdź izolację obszaru roboczego**
 
-Agenci w tym obszarze roboczym nie mają jeszcze adaptera ani modelu: onboarding ustawił je tylko w Twoim pierwszym obszarze roboczym. Ustaw je teraz.
+   Utwórz drugi obszar roboczy ze znacznika na pasku tytułu, tak samo jak w kroku 1. Zauważ, że **Repozytoria**, **Przestrzenie**, zgłoszenia i pamięć są puste, a `engineer` nie ma jeszcze adaptera ani modelu.
 
-1. Otwórz **Ustawienia → Obszar roboczy → Agenci**
-2. Wybierz `engineer` na liście
-3. Na karcie **Ustawienia** ustaw **Adapter** na `Control Center (built-in)` i wybierz **Model** u dostawcy, którego połączyłeś w **Ustawienia → Serwer → Dostawcy modeli**
-4. Naciśnij **Zapisz zmiany**
+   Każdy obszar roboczy przechowuje dane we własnym pliku bazy danych, więc nic nie przecieka między projektami. Wróć, używając znacznika na pasku tytułu lub **Zarządzaj obszarami roboczymi**.
 
-Potwierdź to: otwórz agenta ponownie, a oba pola zachowają Twoje wybory.
-
-## Krok 4: Zobacz granicę izolacji
-
-Utwórz drugi obszar roboczy z chipu na pasku tytułu, dokładnie tak jak w kroku 1. Potem mu się przyjrzyj:
-
-- **Ustawienia → Obszar roboczy → Repozytoria** jest puste. Repozytorium zarejestrowanego minutę temu tam nie ma.
-- **Ustawienia → Obszar roboczy → Agenci** zawiera sześciu agentów, ale to inni agenci: adapter, który ustawiłeś w kroku 3, nie jest tu ustawiony.
-- Lista przestrzeni, zgłoszenia i pamięć są puste.
-
-Każdy obszar roboczy przechowuje dane we własnej bazie danych, więc nic w jednym nie może dotrzeć do drugiego.
-
-Przełącz się z powrotem chipem na pasku tytułu albo otwórz **Zarządzaj obszarami roboczymi**, aby zobaczyć je obok siebie.
-
-Pełny model znajdziesz w sekcji [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/).
+</Steps>
 
 ## Podsumowanie
 
-Utworzyłeś obszar roboczy, zobaczyłeś, jak zasiewa CEO i pięciu specjalistów, zarejestrowałeś w nim repozytorium, dałeś jednemu agentowi adapter i model i potwierdziłeś, że drugi obszar roboczy nie dzieli z nim niczego.
+Utworzyłeś obszar roboczy, zarejestrowałeś repozytorium, skonfigurowałeś jednego agenta i potwierdziłeś, że drugi obszar roboczy zaczyna się całkowicie odizolowany.
 
-**Dalej:** [Wyślij pierwszego agenta](/pl-PL/podrecznik/samouczki/pierwszy-agent/), aby wziąć obszar roboczy do pracy.
+**Dalej:** [Wyślij pierwszego agenta](/pl-PL/podrecznik/samouczki/pierwszy-agent/), aby zacząć pracę w obszarze roboczym.

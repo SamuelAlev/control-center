@@ -1,127 +1,71 @@
 ---
-title: Usilujte o cíl
-description: Dejte agentovi cíl, na kterém pracuje napříč běhy a restarty, určete, co znamená hotovo, a rozhodněte, kdy je cíl splněn.
+title: Dlouhodobé cíle
+description: Dejte agentovi cíl, který plní napříč omezenými běhy a restarty, dokud ověření a revize nepotvrdí, že je hotovo.
 slug: cs-CZ/prirucka/navody/usilujte-o-cil
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-Cíl je práce, na které agent pracuje, dokud není splněno, co znamená hotovo. Agent pracuje v **segmentech**: omezených bězích, které server spouští jeden za druhým, i přes restarty, dokud cíl není ověřen, dokud ho osoba neuzavře, nebo dokud nedosáhne limitu. Agent nemůže cíl uzavřít tím, že řekne, že je hotovo.
+**Cíl** je práce, kterou agent dál plní napříč omezenými běhy (**segmenty**) a restarty serveru, dokud ji ověření a revize nepotvrdí jako hotovou, osoba cíl neuzavře, nebo se nedosáhne limitu. Agent nemůže cíl uzavřít pouhým tvrzením, že je hotový.
 
 ## Spuštění cíle
 
-V poli pro psaní zprávy v konverzaci napište `/goal` a zadání cíle:
+Napiš `/goal` do pole pro psaní v konverzaci (samotný `/goal` otevře řízený rozhovor):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Napíšeš-li `/goal` s textem, nejdřív se otevře rozhovor k vymezení cíle. Každý krok lze přeskočit.
-
 | Příznak | Význam |
 | --- | --- |
-| `--budget <dollars>` | Celkem, co smí cíl utratit. Ve výchozím nastavení 50 dolarů |
-| `--max <N>` | Nejvíc segmentů, které smí cíl zabrat. Ve výchozím nastavení bez limitu |
+| `--budget <dollars>` | Celkem, co smí cíl utratit (výchozí `$50`) |
+| `--max <N>` | Nejvíce segmentů (výchozí bez omezení) |
 | `--days <N>` | Termín, tolik dní od teď |
-| `--check "<command>"` | Příkaz, který musí projít, než může cíl skončit; spouští se v worktree. Lze zadat víc, nejvýše 5 |
-| `--checker <agent>` | Jiný agent, který posoudí tvrzení, že je cíl hotový, podle jména nebo id |
-| `--fresh` | Začít každý segment bez historie konverzace, jen z cíle a jeho poznámek |
-| `--unattended wait` nebo `--unattended assume` | Co se stane s otázkami agenta, když na ně nikdo neodpoví (viz [Když nikdo neodpoví](#když-nikdo-neodpoví)) |
+| `--check "<cmd>"` | Příkaz, který musí projít, než může cíl skončit (nejvýše 5; spouští se v sandboxu worktree) |
+| `--checker <agent>` | Samostatný agent, který posoudí tvrzení, že je cíl hotový (jméno nebo id) |
+| `--fresh` | Začít každý segment bez historie konverzace, jen z poznámek cíle |
+| `--unattended wait` \| `assume` | Zda při nezodpovězených dotazech pozastavit, nebo po 10 minutách předpokládat |
 
-- Neznámý příznak, opakovaný příznak, špatná hodnota a více než 5 kontrol se odmítnou. Tvůj koncept zůstane a řádek nad ním uvede důvod.
-- Agent v jednom pracovním prostoru sleduje jeden cíl najednou. Druhé `/goal` pro stejného agenta se odmítne, dokud je první aktivní.
+Jeden aktivní cíl na agenta v pracovním prostoru. Můžeš zahrnout strukturované sekce (`## Success criteria` až 12, `## Boundaries`, `## Stop conditions` a `## Checks` — až 5, výchozí 300 s / nejvýše 1 800 s, nebo `environment task <name>`).
 
-### Co znamená hotovo
+## Jak cíl postupuje a jak končí
 
-Zadání může obsahovat oddíly, které se stanou smluvními podmínkami cíle:
+Po každém segmentu server zkontroluje pokrok:
 
-```text
-/goal make the importer handle files over 2 GB
+- **Udělal pokrok:** spustí se další segment.
+- **Čeká na nastavené probuzení** (plán, sledování, dotaz nebo delegovaný ticket): počká na něj.
+- **Bez pokroku (3 po sobě):** cíl se pozastaví (*V posledních segmentech nedošlo k žádnému pokroku*).
+- **Selhal (3 po sobě):** cíl selže.
+- **Agent se zeptal osoby:** cíl se pozastaví (**Potřebuje osobu**).
+- **Narazí na limit využití poskytovatele** (s časem resetu do 7 dnů): pozastaví se bez připsání selhání a obnoví se 30 s po resetu.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+Když agent zavolá `complete_goal` s důkazy:
 
-## Boundaries
-- Don't change the public API
+1. **Kontroly běží** v sandboxu (nikdy přímo na hostiteli; pokud sandbox neexistuje, cíl se zastaví a čeká na osobu).
+2. **Revizor výsledek vyhodnotí** (kontrolor cíle, kontrolor prostoru, nebo sám agent – u vlastní revize se zobrazí štítek **Ověřeno samotným agentem**). Použití kontrolora u jiného poskytovatele pomáhá předejít slepým místům.
+3. **Verdikt:** *Hotovo* cíl dokončí. *Nehotovo* pošle zjištění zpět agentovi (po 3 odmítnutích nebo při nejistém verdiktu cíl čeká na tebe).
 
-## Stop conditions
-- A migration would drop data
+## Sledování, ovládání a pravidla bez dozoru
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Postup sleduj na kartě **Cíle** v panelu **Obecné**, na celé kartě **Cíl** (**Teď**, **Co znamená hotovo**, **Ověřování**, **Plány a probuzení**), nebo v panelu **Doručená pošta**.
 
-- **Kritéria úspěchu**: nejvýše 12, každé nejvýše 300 znaků.
-- **Kontroly**: nejvýše 5. Kontrola běží v worktree nebo jako pojmenovaná úloha [prostředí](/cs-CZ/prirucka/navody/prostredi/) prostoru. Každá má výchozí 300 sekund a nejvýše 1 800.
-
-Cíl bez kritérií nechá agenta rozhodnout, kdy je hotovo, a cíl bez kontroly se spoléhá jen na posouzení.
-
-## Jak cíl pokračuje
-
-Po každém segmentu server rozhodne, co bude dál, podle toho, co segment udělal:
-
-- **Udělal pokrok.** Začne další segment.
-- **Čeká na něco, co sám nastavil**: plán, sledování, dotaz jinému agentovi nebo delegovaný ticket. Cíl na to čeká.
-- **Nedělal pokrok.** Po 3 segmentech bez pokroku se cíl pozastaví: **V posledních segmentech nedošlo k žádnému pokroku.**
-- **Selhal.** Po 3 selháních v řadě cíl selže.
-- **Zeptal se osoby.** Cíl čeká, dokud někdo neodpoví: **Potřebuje osobu**.
-
-Cíl se zastaví také na svém rozpočtu (**Rozpočet vyčerpán**), na limitu segmentů nebo na termínu.
-
-## Když agent říká, že je hotovo
-
-Agent tvrdí, že cíl je hotový, a ke každému kritériu přiloží důkaz. Potom:
-
-1. **Server spustí kontroly** v sandboxu, nikdy přímo na stroji serveru. Bez sandboxu na serveru se cíl zastaví s **Pro spuštění jeho kontrol není k dispozici sandbox.**
-2. **Výsledek posoudí ověřovatel**, když prošly všechny kontroly nebo žádné nejsou. Ověřovatel je kontrolor cíle, jinak kontrolor prostoru, jinak vlastní agent cíle. Odpoví, že cíl je hotov, není hotov, nebo že to nedokáže rozhodnout.
-3. **Hotovo**: cíl se dokončí. **Není hotovo**: agent dostane nálezy ověřovatele a pracuje dál. Po 3 kolech, která nejsou hotová, nebo když ověřovatel nedokáže posoudit, cíl čeká na vás: **Čeká na kontrolu: tvrdí, že je hotovo, a nic to nepotvrdilo**.
-
-Ověřovatel od jiného poskytovatele, než je agent cíle, s menší pravděpodobností sdílí jeho slepá místa. Bez samostatného ověřovatele agent kontroluje vlastní práci a cíl zaznamená **Ověřil sám (bez samostatného ověřovatele)**.
-
-## Sledování cíle
-
-- **V konverzaci**: karta cíle v sekci **Cíle** panelu **Obecné** ukazuje podržení, segment, výdaje oproti rozpočtu, zbývající čas, co znamená hotovo, kontroly a poslední verdikt.
-- **Záložka cíle**: otevři kartu a uvidíš cíl jako záložku v jeho prostoru, s **Teď**, **Co znamená hotovo**, **Ověřování** (tvrzení, každá kontrola s výstupem, posouzení podle kritérií) a **Plány a probuzení**.
-- **Doručená pošta**: objeví se tam cíl, který čeká na posouzení nebo potřebuje tvůj zásah.
-
-## Změna nebo zastavení cíle
-
-| Akce | Kdo může |
-| --- | --- |
-| **Pozastavit cíl**, **Zastavit cíl** | Kdokoli s přístupem k prostoru |
-| **Obnovit cíl**, **Zvýšit rozpočet** | Jen osoba, která cíl spustila (u cíle, který nikdo nespustil, správce pracovního prostoru) |
-| **Schválit dokončení** | Kdokoli s přístupem k prostoru, dokud cíl čeká na kontrolu. Cíl, který spustila pipeline: jen osoba, která ten běh spustila (když ho nikdo nespustil, správci pracovního prostoru) |
-
-- **Schválit dokončení** uzavře cíl jako hotový na vaše slovo. Cíl zaznamená **Uzavřela osoba bez úspěšné kontroly**.
-
-## Když nikdo neodpoví
-
-Když segment položí osobě otázku nebo požádá o schválení a nikdo neodpoví, žádost čeká ve výchozím nastavení 72 hodin. Pak se schválení počítá jako zamítnuté, otázka jako nezodpovězená a cíl se pozastaví: **Otázka nebo žádost o schválení adresovaná osobě zůstala bez odpovědi.** Správce pracovního prostoru nastaví čas (1 hodina až 7 dní) v **Nastavení → Pracovní prostor → Plány → Když nikdo neodpoví**.
-
-S `--unattended assume` agent uvede svůj předpoklad a pokračuje po 10 minutách bez odpovědi, pokud to dovolují jeho podmínky zastavení.
-
-## Limity využití a restarty
-
-- **Limit využití u poskytovatele.** Když segment skončí na limitu využití u poskytovatele a poskytovatel řekne, kdy se limit resetuje (do 7 dnů), cíl se pozastaví bez přičtení selhání: **Pozastaveno na limitu využití · pokračuje** a čas. Pokračuje 30 sekund po resetu.
+- **Pozastavit / zastavit:** kdokoli s přístupem k prostoru.
+- **Obnovit / zvýšit rozpočet:** osoba, která cíl spustila (nebo správce pracovního prostoru u cílů bez vlastníka).
+- **Schválit dokončení:** kdokoli s přístupem k prostoru, zatímco čeká na revizi (žadatel nebo správce u cílů spuštěných z pipeline). Zapíše *Uzavřeno osobou bez prošlé kontroly*.
+- **Když nikdo neodpoví:** běhy spuštěné serverem čekají ve výchozím nastavení **72 hodin** (správce nastaví 1 h až 7 dní v **Nastavení → Pracovní prostor → Plány**), pak se zamítnou nebo pozastaví. S `--unattended assume` agent po 10 minutách uvede předpoklad, pokud to podmínky zastavení dovolí.
 
 ## Vylepšení po cíli
 
-Poté, co cíl projde ověřením, může krátké posouzení jen pro čtení (nejvýše 1 dolar) navrhnout vylepšení: fakt do paměti, zásadu, poznámku k agentovi nebo změnu dovednosti. Napiš `/refine`, pokud chceš totéž posouzení práce v konverzaci.
+Po úspěšném ověření (nebo při `/refine`) může krátká revize jen pro čtení (nejvýše `$1`) navrhnout fakta z paměti, zásady, poznámky agentů nebo úpravy dovedností v **Nastavení → Pracovní prostor → Paměť → Zlepšení**. Nic se nezmění, dokud to nepřijmeš (úpravy dovedností a zásady pracovního prostoru vyžadují správce; úpravy dovedností nejprve vyžadují vyhodnocení).
 
-Návrhy se objeví v **Nastavení → Pracovní prostor → Paměť** na záložce **Vylepšení**.
+Cíle mohou běžet i uvnitř pipeline pomocí kroku **Pursue a goal** (`goal.pursue`).
 
-- Návrh nic nezmění, dokud ho někdo nepřijme.
-- Změna dovednosti nebo zásady pro celý pracovní prostor potřebuje správce pracovního prostoru (**Rozhoduje správce**).
-- Změna dovednosti potřebuje nejdřív vyhodnocení: stiskni **Spustit vyhodnocení**, aby se porovnala s aktuální dovedností.
+## Související návody
 
-## V pipeline
+- [Plány a probuzení událostmi](/cs-CZ/prirucka/navody/plany-a-probuzeni/)
+- [Dovednosti a paměť pracovního prostoru](/cs-CZ/prirucka/navody/sprava-skillu/)
+- [Náklady, pozorovatelnost a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/)
 
-Pipeline může cíl spustit krokem **Pursue a goal** (`goal.pursue`). Krok čeká, dokud cíl neskončí, a předá jeho souhrn a verdikt. Viz [Typy kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/).
+## Související koncepty
 
-## Viz také
-
-- [Plány a probuzení](/cs-CZ/prirucka/navody/plany-a-probuzeni/)
-- [Agenti spolupracují](/cs-CZ/prirucka/navody/agenti-spolupracuji/)
-- [Spravujte náklady](/cs-CZ/prirucka/navody/sprava-nakladu/)
-- [Slash příkazy](/cs-CZ/prirucka/referencni-prirucka/slash-prikazy/)
+- [Jak fungují agenti](/cs-CZ/prirucka/koncepty/model-agentu/)
+- [Sandboxy a guardraily](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)

@@ -1,94 +1,47 @@
 ---
-title: Memoria e conoscenza
-description: Come Control Center archivia la conoscenza degli agenti, che cosa arriva davvero al prompt di un agente e perché le letture della memoria sono fail-open.
+title: Memoria e intelligenza del codice
+description: Come la memoria dello spazio di lavoro (fatti, regole e memoria di lavoro) raggiunge i prompt degli agenti, e come il grafo del codice, LSP, la ricerca strutturale e il debugger si integrano a vicenda.
 slug: it-IT/manuale/concetti/memoria-e-conoscenza
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## A cosa serve la memoria
+Control Center offre agli agenti due tipi di consapevolezza duratura: **memoria** (ciò che il tuo team ha deciso e appreso) e **intelligenza del codice** (ciò che il tuo codice definisce, chiama e compila).
 
-Senza la memoria, ogni conversazione con un agente riparte da zero: la stessa
-convenzione va spiegata di nuovo, la stessa decisione ridiscussa, lo stesso
-vicolo cieco riesplorato. La memoria è l'archivio a livello di spazio di lavoro
-che sopravvive alle esecuzioni ed esiste perché la conoscenza prodotta da un
-agente sia ritrovabile da un altro, più tardi.
+## Memoria dello spazio di lavoro: fatti, regole e blocchi appunti
 
-Ha tre livelli, che rispondono a domande diverse:
+| Livello | Scopo | Come raggiunge il prompt |
+| --- | --- | --- |
+| **Fatti** | Conoscenza con un punteggio di confidenza (convenzioni, esiti, decisioni) | Cercati tramite `search_memory` (più una piccola lista di parole chiave al dispatch) |
+| **Regole** | Regole che gli agenti devono seguire, raggruppate per dominio | **Tutte le regole attive** vengono iniettate in ogni dispatch, senza filtri |
+| **Memoria di lavoro** | Blocco appunti privato per agente | Iniettato nel prompt di quell'agente così com'è |
 
-1. **Fatti** — ciò che è vero (una convenzione, un esito, una decisione).
-2. **Policy** — ciò che gli agenti devono fare in merito (una regola normativa).
-3. **Memoria di lavoro** — ciò che un singolo agente stava facendo in quel
-   momento.
+- **Storia invece di sovrascritture:** contraddire un fatto ne sostituisce uno precedente invece di sovrascriverlo, mantenendo una traccia di audit.
+- **Ambito:** i domini sono validi per l'intero spazio di lavoro oppure limitati a un singolo repository (i fatti con ambito repository hanno priorità più alta all'interno di quel repository).
+- **Preambolo di dispatch:** include ogni regola attiva, il blocco appunti dell'agente e fino a 5 fatti corrispondenti per parole chiave (~1.200 caratteri, solo per attività di almeno 20 caratteri). Gli agenti chiamano `search_memory` per il richiamo ibrido per parole chiave e semantico (il richiamo semantico richiede che il modello di embedding sia installato *prima* che i fatti vengano scritti).
+- **Chi scrive:** gli agenti scrivono tramite `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` e `harmonize_memory`. Dopo un obiettivo verificato o un `/refine`, i **miglioramenti** proposti attendono l'approvazione umana.
 
-La distinzione conta perché questi livelli raggiungono l'agente per vie diverse.
-I fatti si cercano. Le policy vengono inviate. La memoria di lavoro è privata.
-
-## Fatti
-
-Un fatto è un breve frammento di conoscenza in un dominio e un argomento, con una confidenza. Il suo tipo determina quanto rapidamente sbiadisce al richiamo: un impegno a tempo si affievolisce in fretta, mentre un fatto stabile su una persona o su un codebase non lo fa. Chi lo ha affermato ne determina la confidenza iniziale (una persona conta più dell'inferenza di un agente), e menzionarlo di nuovo la aumenta.
-
-I fatti non vengono mai modificati sul posto quando vengono contraddetti.
-Scrivere un fatto esegue il rilevamento dei conflitti rispetto ai fatti dello
-stesso dominio e dello stesso argomento e sostituisce il perdente, registrando
-una riga di conflitto. La traccia di controllo è il punto: puoi sempre vedere
-che cosa si credeva prima e che cosa lo ha sostituito.
-
-## Policy
-
-Una policy è una regola normativa derivata dai fatti, con ambito limitato a uno spazio di lavoro e a un dominio, che è attiva o no.
-
-Ogni policy **attiva** dello spazio di lavoro viene iniettata in **ogni** invio, senza filtri: nessun filtro per dominio, ruolo, attività o spazio. Vale la pena saperlo prima di scrivere la ventesima policy, perché le policy competono per la stessa finestra di contesto dell'attività. Il ruolo richiesto di una policy descrive a chi è rivolta la regola; non impedisce che la regola raggiunga tutti gli altri.
-
-## Domini
-
-Un dominio raggruppa fatti e policy all'interno di uno spazio di lavoro. Un dominio è a livello di spazio di lavoro (`architecture`) oppure limitato a un repository. Lo stesso nome nei due ambiti indica due archivi indipendenti: un fatto vero per un codebase non sovrascrive quello a livello di spazio di lavoro. Il richiamo dà la precedenza alla memoria limitata al repository quando l'agente lavora in quel repository; non esclude il resto.
-
-## Il controllo degli accessi è fail-open per le letture
-
-Le concessioni di accesso associano un ruolo di agente e un dominio a `none`, `read` o `write`.
-
-:::caution[Una concessione mancante significa lettura, non divieto]
-Quando non esiste una concessione per un ruolo e un dominio, il permesso effettivo è **`read`**. L'unica scrittura che verifica una concessione è `propose_policy`, che richiede `write`; le scritture di fatti non vengono verificate. Mettere contenuti sensibili in un dominio della memoria non limita chi può leggerli, a meno che tu non abbia scritto esplicitamente una concessione `none` per ogni ruolo che non deve vederli. Non esiste un'interfaccia per le concessioni; si impostano tramite le operazioni `memory_access_grant.*`.
+:::note[Permessi di lettura della memoria]
+Per impostazione predefinita, le letture della memoria consentono l'accesso in caso di errore: le voci `memory_access_grant.*` mancanti valgono come `read`, mentre le scritture di policy (`propose_policy`) richiedono `write` esplicito. Scrivi una concessione `none` esplicita se un ruolo non deve leggere un dominio.
 :::
 
-L'asimmetria — morbida sulle letture, rigida sulle scritture di policy — è un compromesso deliberato. La memoria è più utile quando circola, e un diniego di lettura produce un agente che sa silenziosamente di meno, non un agente che segnala un problema. Un diniego di scrittura di policy, al contrario, è rumoroso e correggibile, ed è lì che si colloca l'applicazione.
+## Intelligenza del codice: quattro strumenti complementari
 
-## Memoria di lavoro
+| Meccanismo | Domanda a cui risponde | Perché esiste |
+| --- | --- | --- |
+| **Grafo del codice** (tree-sitter) | Quali simboli esistono e da cosa dipendono? | Raggio d'impatto veloce ed economico su 20 linguaggi, senza bisogno di un type checker |
+| **Server del linguaggio (LSP)** | Questo compila, e qual è il suo tipo? | Avvolto attorno a `write`, `edit` e `apply_patch`, così **solo gli errori del compilatore appena introdotti** compaiono subito dopo una modifica |
+| **Ricerca strutturale** (`ast_grep` / `ast_edit`) | Dove compare questa *forma* sintattica? | Analizza la grammatica reale (ignora stringhe e commenti; le `$X` ripetute devono corrispondere a codice identico). Le riscritture sono proposte in fase di staging e vengono applicate **tutte o nessuna** |
+| **Debugger (DAP)** | Cosa era vero proprio qui, a runtime? | Gli stack frame fermi mostrano subito tutte le variabili locali e i chiamanti, evitando cicli di debug con stampe (si chiude automaticamente dopo 30 min) |
 
-Ogni agente ha un blocco di appunti a testo libero. Persiste tra le esecuzioni, è privato per quell'agente e viene iniettato nel suo prompt a ogni invio. È dove vive il «ero a metà del refactoring di auth»: lo stato che vale la pena portare all'esecuzione successiva ma non promuovere a fatto durevole.
+I server del linguaggio si avviano solo da una lista di ammissione integrata (i binari locali al progetto, come `node_modules/.bin`, girano solo dentro un sandbox), si avviano in modo pigro su richiesta e si spengono quando sono inattivi.
 
-## Che cosa arriva davvero al prompt di un agente
+## Guide correlate
 
-Al momento dell'invio, il preambolo della memoria è composto da esattamente tre
-cose:
-
-- **Ogni policy attiva dello spazio di lavoro**.
-- **La memoria di lavoro dell'agente stesso**, alla lettera.
-- **Un elenco ristretto di fatti corrispondenti per parola chiave** per questa
-  attività: al massimo cinque, entro un budget di ~1.200 caratteri e solo quando
-  la descrizione dell'attività è lunga almeno 20 caratteri. Le attività più
-  brevi non ricevono alcun fatto.
-
-L'elenco ristretto si basa solo su parole chiave, per mantenere veloce l'invio. Il preambolo si chiude dicendo all'agente di verificare gli elementi portanti con `search_memory`, dove risiede il modello di richiamo completo. Su questo percorso non viene consultata alcuna concessione di accesso.
-
-## Richiamo
-
-Lo strumento `search_memory`, rivolto agli agenti, cerca per parole chiave, per significato, oppure entrambi (impostazione predefinita). La ricerca combinata pesa anche i fatti recenti e i fatti collegati alle corrispondenze migliori, quindi può far emergere un fatto che risponde alla domanda senza condividerne alcuna parola, e distribuisce i risultati così che cinque riformulazioni di un fatto non soffochino quattro fatti diversi.
-
-:::note[Il richiamo semantico è silenzioso finché il modello non è installato]
-La ricerca per significato funziona solo una volta scaricato il modello di embedding sul dispositivo, e i fatti scritti prima di allora non ricevono mai vettori.
-:::
-
-La casella di ricerca nella pagina Memoria è un filtro più semplice, quindi «ho cercato e non l'ho trovato» nell'interfaccia non è una prova che l'agente non lo troverà.
-
-## Chi scrive la memoria
-
-Gli agenti scrivono la memoria; le persone la rivedono. Gli agenti propongono fatti e policy con `propose_fact` e `propose_policy` (`supersede_fact` / `supersede_policy` per sostituirli). `remember` scrive un elemento a breve termine che `consolidate_memory` può poi promuovere a fatto, mentre `record_observation` e `update_my_notes` scrivono il blocco appunti privato. `consolidate_memory` unisce ed elimina i fatti, e `harmonize_memory` riconcilia le convinzioni divergenti tra agenti; sono gli agenti a eseguirli, nulla li esegue con un timer.
-
-Dopo un obiettivo verificato, o quando digiti `/refine`, una breve revisione può proporre **miglioramenti**: un fatto, una policy, una nota sull'agente o una modifica a una skill. Si applicano solo quando qualcuno li accetta. La vista della memoria in **Impostazioni → Spazio di lavoro → Memoria** è il punto in cui correggi la memoria e decidi sui miglioramenti; vedi [Gestire la memoria dello spazio di lavoro](/it-IT/manuale/guide/gestisci-memoria/).
+- [Skill e memoria dello spazio di lavoro](/it-IT/manuale/guide/gestisci-skill/)
+- [Aggiungi repository e cerca nel codice](/it-IT/manuale/guide/aggiungi-repo/)
+- [Esegui il debug del codice ed esplora i dati](/it-IT/manuale/guide/debug-test-fallito/)
 
 ## Concetti correlati
 
-- [Il modello degli agenti](/it-IT/manuale/concetti/modello-agenti/): i ruoli sono ciò su cui si scrivono le concessioni
-- [Spazi di lavoro e isolamento](/it-IT/manuale/concetti/spazi-di-lavoro/): la memoria è a livello di spazio di lavoro e vive nel file di database di quello spazio
-- [Gestisci la memoria dello spazio di lavoro](/it-IT/manuale/guide/gestisci-memoria/): lavorare con la memoria nella pratica
+- [Spazi di lavoro e multiplayer](/it-IT/manuale/concetti/spazi-di-lavoro/)
+- [Revisione delle pull request con IA](/it-IT/manuale/concetti/revisione-ia/)

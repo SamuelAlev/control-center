@@ -1,230 +1,80 @@
 ---
 title: Backup e ripristino
-description: Scatta un'istantanea dell'installazione, sposta uno spazio di lavoro tra macchine, ripristina un solo spazio di lavoro o tutti quanti, e conserva copie altrove.
+description: Scatta istantanee live dell'installazione, pianifica i backup dello spazio di lavoro, sposta spazi di lavoro tra server e sincronizza copie fuori dall'host.
 slug: it-IT/manuale/guide/backup-e-ripristino
-sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
+sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
 ---
 
-Tutto qui si trova in **Impostazioni → Server → Manutenzione**, sotto **Backup e ripristino**. Cosa contiene ciascun artefatto, ogni limite e ogni rifiuto si trovano nel [riferimento del backup](/it-IT/manuale/riferimento/backup/).
+Gestisci istantanee e trasferimenti in **Impostazioni → Server → Manutenzione → Backup e ripristino** (app desktop o web; non disponibile sui telefoni). Layout delle istantanee, limiti e regole di validazione sono nel [riferimento della CLI e dei backup di cc_server](/it-IT/manuale/riferimento/cc-server-cli/#backup-esportazione-e-importazione).
 
-## Prerequisiti
+- **Istantanee dell'installazione:** proprietario del server.
+- **Esportazione dello spazio di lavoro / backup da scaricare:** amministratore dello spazio di lavoro (**elimina** richiede il proprietario).
+- **Ripristino dello spazio di lavoro (da qualsiasi origine):** proprietario del server che è anche proprietario di quello spazio di lavoro.
 
-- L'app desktop o web. Un telefono associato non può fare nulla di tutto questo.
-- Istantanee dell'installazione: il [proprietario del server](/it-IT/manuale/concetti/autorizzazione/#il-proprietario-del-server).
-- Esportare uno spazio di lavoro ed elencare o scaricare i suoi backup pianificati:
-  **admin** di quello spazio di lavoro. Eliminare uno dei suoi backup: **proprietario**.
-- Ripristinare uno spazio di lavoro, da qualsiasi fonte: il proprietario del server, che deve
-  anche possedere quello spazio di lavoro.
-
-:::caution[I backup contengono solo database, non cifrati]
-Un backup non ha `secrets.json` (chiavi di abbinamento, accessi ai fornitori, segreti dei webhook, impostazioni SSO) né nessuno dei file accanto ai database, come le immagini incollate. Nulla è cifrato a riposo. Conserva le copie scaricate con la stessa riservatezza dello spazio di lavoro, e vedi [Copiare i backup fuori dalla
-macchina](#copia-i-backup-fuori-dalla-macchina) per il resto.
+:::caution[Solo database, non cifrati]
+I backup contengono solo database SQLite — **non** `secrets.json` (chiavi di abbinamento, accessi ai fornitori, SSO, webhook), le immagini incollate (`blobs/`), `chat_credentials/`, `skills/`, `agents/` o `meetings/`. Conserva le copie in modo privato e copia separatamente quelle cartelle se ricostruisci un host.
 :::
 
-## Scatta un'istantanea dell'intera installazione
+## Scatta istantanee e pianifica i backup
 
-1. Sotto **Istantanee dell'installazione**, premi **Esegui backup ora**.
-2. L'avviso indica la directory scritta sull'host del server, e
-   l'istantanea compare in cima all'elenco.
+- **Intera installazione (live, senza downtime):** in **Istantanee dell'installazione**, fai clic su **Esegui backup ora** (le directory vengono salvate in `<dataDir>/backups/`). Espandi una riga per **Scarica** (`.zip`) o **Elimina istantanea** (le righe contrassegnate come **Ultima copia valida** chiedono conferma).
+- **Backup pianificati dello spazio di lavoro:** abilita o personalizza la pipeline **Backup dello spazio di lavoro** integrata in **Impostazioni → Spazio di lavoro → Pipelines** (viene eseguita la domenica alle 03:00 UTC, con conservazione di 30 giorni per impostazione predefinita). Gestisci i backup in **Backup pianificati**.
 
-Il server continua a funzionare; non serve fermare gli agenti. Le istantanee vengono create solo quando lo chiedi. Un'istantanea elencata come **Non verificata** non è mai stata completata, precede i checksum, oppure ha escluso uno spazio di lavoro (la sua riga allora dice **_n_ spazi di lavoro non acquisiti**). I suoi file degli spazi di lavoro possono comunque essere ripristinati uno alla volta.
+## Sposta o ripristina uno spazio di lavoro
 
-## Pianificare i backup degli spazi di lavoro
+- **Sposta tra server:** sull'origine, **Dati dello spazio di lavoro → Scarica** (`.db`). Sulla destinazione, crea o scegli uno spazio di lavoro e carica in **Ripristina da questo dispositivo → Scegli un file e carica** (massimo 8 GiB; per file più grandi, copia il file sul server e inserisci il percorso in **File del database dello spazio di lavoro → Importa**).
+- **Ripristina da un'istantanea:** espandi un'istantanea in **Istantanee dell'installazione**, scegli lo spazio di lavoro e fai clic su **Ripristina**. (Per uno spazio di lavoro eliminato, importa `<snapshot>/<old-id>/workspace.db` in un nuovo spazio di lavoro.)
+- **Spazio di lavoro danneggiato:** uno spazio di lavoro che non supera il controllo di integrità diventa di sola lettura in **Richiede la tua attenzione**; ripristina da **Ultima copia valida**.
 
-Apri **Impostazioni → Spazio di lavoro → Pipelines** e trova **Workspace backup**. Viene eseguito ogni domenica alle 03:00 UTC: **Back up workspace**, poi **Delete backups older than** (per impostazione predefinita 30 giorni). Cambia la conservazione su quel nodo, oppure disattiva la pianificazione. Un'esecuzione mancata viene recuperata una sola volta quando il server torna disponibile.
-
-## Trova e ripristina un backup pianificato
-
-**Backup pianificati** ha una riga per spazio di lavoro. Espandila per vedere ogni backup, dal più recente, con **Ripristina**, **Scarica**, **Copia percorso** ed **Elimina**. Eliminare chiede di digitare il nome dello spazio di lavoro.
-
-I backup di uno spazio di lavoro eliminato restano finché il proprietario del server non li elimina; sono contrassegnati come **Spazio di lavoro eliminato** e non hanno **Ripristina**. Per riportarne uno, scaricalo, crea uno spazio di lavoro e carica il file come in [Sposta uno spazio di lavoro su un'altra installazione](#sposta-uno-spazio-di-lavoro-su-unaltra-installazione).
-
-## Elimina un'istantanea dell'installazione
-
-Espandi l'istantanea sotto **Istantanee dell'installazione** e usa **Elimina istantanea**. L'intera directory viene rimossa dal server; se ti serve una copia, scaricala prima. Un'istantanea contrassegnata come **Ultima copia valida** contiene l'unica copia valida di uno spazio di lavoro danneggiato, ed eliminarla chiede una conferma.
-
-## Raccogli una copia sulla tua macchina
-
-I percorsi di questa pagina si trovano sulla macchina che esegue `cc_server`. Per portare un file sulla macchina che stai usando, premi **Scarica**:
-
-- accanto a uno spazio di lavoro, sotto **Dati dello spazio di lavoro**, per un singolo file `.db`,
-- accanto a un'istantanea, sotto **Istantanee dell'installazione**, per un `.zip`
-  dell'istantanea,
-- accanto a un backup pianificato, per il suo file `.db`.
-
-Su desktop scegli dove finisce il file; sul web finisce nei download del browser.
-
-## Sposta uno spazio di lavoro su un'altra installazione
-
-1. Sul server **di origine**, **Impostazioni → Server → Manutenzione → Dati dello spazio di lavoro**, espandi lo spazio di lavoro e premi **Scarica**.
-2. Sul server **di destinazione**, crea (o scegli) lo spazio di lavoro che lo riceverà.
-3. Espandi quello spazio di lavoro e, sotto **Ripristina da questo dispositivo**, premi **Scegli un file e caricalo**. Scegli il `.db` che hai scaricato.
-
-Se il server è la macchina su cui sei seduto, **Salva sul server** sull'origine e **Importa** con il percorso del file in **File di database dello spazio di lavoro** sulla destinazione fanno la stessa cosa senza il viaggio di andata e ritorno.
-
-:::caution[L'importazione sostituisce tutto]
-Importare sostituisce tutto ciò che lo spazio di lavoro di destinazione contiene attualmente. Il database sostituito viene conservato in **Backup pianificati** con un nome che termina in `-pre-restore`; ripristinalo per tornare indietro.
-:::
-
-Dopo l'importazione:
-
-- Controlla **Trattenute dalle copie ripristinate** in cima alla pagina. Un file ripristinato non può concedere nulla su questo server da solo: **Accetta** concede di nuovo un permesso trattenuto, **Ignora** lo rimuove.
-- Approva di nuovo le definizioni di ambiente che vengono eseguite sull'host.
-- Ricontrolla l'appartenenza: gli id utente di un'altra installazione qui non vengono risolti.
-- Ricollega i bot di chat e i provider, e salva di nuovo ogni trigger webhook e ogni connessione di sincronizzazione dei ticket. Ognuno riceve un nuovo URL da comunicare al mittente.
-
-## Ripristina un solo spazio di lavoro da un'istantanea
-
-1. Sotto **Istantanee dell'installazione**, espandi l'istantanea che vuoi.
-2. Trova la riga dello spazio di lavoro e premi **Ripristina**.
-3. Conferma. Tutto ciò che quello spazio di lavoro ha fatto da quando è stata scattata l'istantanea va perso.
-
-Una riga che dice **Non è più su questo server** ha **Ripristina** disattivato. Crea uno spazio di lavoro, poi sotto **Dati dello spazio di lavoro** inserisci `<snapshot path>/<old workspace id>/workspace.db` nel suo campo **File di database dello spazio di lavoro** e premi **Importa**. L'istantanea espansa mostra il suo **Percorso sul server**, e il titolo della riga è il vecchio id dello spazio di lavoro.
-
-## Ripristinare uno spazio di lavoro danneggiato
-
-Uno spazio di lavoro il cui database non supera il controllo di integrità diventa di sola lettura, e i membri vedono **Questo spazio di lavoro è in sola lettura**. Il proprietario del server lo vede sotto **Richiede la tua attenzione** in questa pagina. Ripristinalo dal backup contrassegnato come **Ultima copia valida**, come descritto sopra, per renderlo di nuovo scrivibile.
+Ogni importazione salva il database sostituito in **Backup pianificati** con nome che termina in `-pre-restore`. Dopo l'importazione, controlla **Trattenute dalle copie ripristinate** (riapprova permessi e ambienti host), ricontrolla le appartenenze e ricollega bot di chat, fornitori, webhook e sincronizzazione dei ticket.
 
 ## Ripristina un'intera installazione
 
-Non esiste un pulsante per questo: sostituisce i database che il server in esecuzione tiene aperti.
+Ferma `cc_server` (o chiudi l'app desktop), copia `global.db` e ogni `<id>/workspace.db` dall'istantanea in `$DATA_DIR`, **elimina eventuali file `-wal` e `-shm` obsoleti**, e riavvia. Su un host nuovo, ripristina anche `secrets.json`.
 
-1. **Ferma `cc_server`.** Se usi l'app desktop con il suo server incorporato, chiudi l'app.
-2. Copia il contenuto dell'istantanea sopra la directory dei dati. La struttura dell'istantanea rispecchia quella attiva, quindi è una semplice copia:
+## Copia i backup fuori dall'host
 
-   ```bash
-   # macOS default; see the CLI reference for other platforms
-   DATA_DIR="$HOME/Library/Application Support/control-center"
-   SNAPSHOT="$DATA_DIR/backups/2026-07-28T09-12-33-000Z"
-
-   cp "$SNAPSHOT/global.db" "$DATA_DIR/global.db"
-   for d in "$SNAPSHOT"/*/; do
-     id=$(basename "$d")
-     mkdir -p "$DATA_DIR/$id"
-     cp "$d/workspace.db" "$DATA_DIR/$id/workspace.db"
-   done
-   ```
-
-3. Elimina i file `-wal` e `-shm` che si trovano accanto ai database che hai sostituito. Appartengono ai vecchi file, e un file rimasto lì accanto a un database ripristinato è un rischio di corruzione.
-4. Avvia di nuovo il server.
-
-Su un host **nuovo**, ripristina anche `secrets.json` da dove lo hai conservato; senza di esso, i dispositivi associati, gli accessi ai provider e le impostazioni SSO vanno configurati di nuovo.
-
-## Copia i backup fuori dalla macchina
-
-Un'istantanea sullo stesso disco del database ti protegge da un'importazione sbagliata, non dal disco. Control Center non spedisce una copia da nessuna parte.
-
-### Sincronizza le istantanee
-
-Le istantanee non cambiano mai una volta scritte, quindi qualsiasi strumento di sincronizzazione le gestisce. Escludi `transfer/`, un banco di lavoro per i download e gli upload in corso:
+Non sincronizzare mai direttamente i file di database attivi — sincronizza istantanee immutabili (escludendo `transfer/`):
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
 
-# To another host over ssh
-rsync -a --delete --exclude 'transfer/' \
-  "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
-
-# To object storage
-aws s3 sync --exclude 'transfer/*' \
-  "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
-
-# Or with deduplication, encryption and its own retention
+rsync -a --exclude 'transfer/' "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
+aws s3 sync --exclude 'transfer/*' "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
 restic backup --exclude 'transfer' "$DATA_DIR/backups"
-```
 
-`--delete` rispecchia sul remoto la tua pulizia locale. Toglilo se vuoi che il remoto
-conservi le istantanee più a lungo dell'host.
-
-:::danger[Non sincronizzare mai direttamente i database in uso]
-Non puntare rsync, `aws s3 sync` o un agente di backup a livello di file su `global.db` o `<workspaceId>/workspace.db` mentre il server è in esecuzione: la copia può perdere silenziosamente scritture recenti oppure non aprirsi affatto. Copia un'**istantanea**, oppure creane una con `VACUUM INTO` come qui sotto.
-:::
-
-### Includi ciò che un'istantanea lascia fuori
-
-Per ricostruire l'installazione e non solo i suoi dati, copia anche questi. Sono file normali, sicuri da copiare mentre il server è in esecuzione:
-
-```bash
-rsync -a \
-  "$DATA_DIR/secrets.json" \
-  backup-host:/srv/control-center-backups/config/
-
-rsync -a --relative \
-  "$DATA_DIR"/./*/chat_credentials \
-  "$DATA_DIR"/./*/blobs \
-  "$DATA_DIR"/./*/skills \
-  "$DATA_DIR"/./*/agents \
+# Also back up secrets & sidecar files:
+rsync -a "$DATA_DIR/secrets.json" backup-host:/srv/control-center-backups/config/
+rsync -a --relative "$DATA_DIR"/./*/{chat_credentials,blobs,skills,agents} \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` contiene ogni chiave di associazione, credenziale di fornitore e impostazione SSO dell'installazione. Conservalo almeno con la stessa protezione dell'host del server. Aggiungi `meetings/` se conservi le registrazioni delle riunioni.
+<details>
+<summary>Istantanea cron lato host con VACUUM INTO e controllo di integrità</summary>
 
-### Pianifica un'istantanea dell'intera installazione fuori dall'app
-
-Non esiste un comando CLI per un'istantanea. Un timer lato host può usare `VACUUM INTO` sui database in uso:
+Scrivi al di fuori di `<dataDir>/backups/` così l'app non la elenca come non verificata:
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
 DATA_DIR="${CC_SERVER_DATA_DIR:-$HOME/.local/share/control-center}"
 DEST="/srv/control-center-snapshots/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 mkdir -p "$DEST"
-
 sqlite3 "$DATA_DIR/global.db" "VACUUM INTO '$DEST/global.db'"
-
 for db in "$DATA_DIR"/*/workspace.db; do
   id=$(basename "$(dirname "$db")")
   mkdir -p "$DEST/$id"
   sqlite3 "$db" "VACUUM INTO '$DEST/$id/workspace.db'"
 done
+sqlite3 "$DEST/global.db" 'PRAGMA integrity_check;'  # expects: ok
 ```
 
-Eseguilo come l'utente che possiede la directory dei dati, da cron o da un timer systemd, e poi sincronizza `DEST` fuori dall'host. `VACUUM INTO` richiede SQLite 3.27 o successivo. Scrivilo **fuori** da `<dataDir>/backups/`, altrimenti l'app lo elenca come istantanea non verificata.
-
-### Elimina le vecchie istantanee dell'intera installazione
-
-Per una politica di conservazione lato host, salta le directory che non sono istantanee dell'installazione:
-
-```bash
-find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
-  ! -name exports ! -name transfer ! -name workspace-backups \
-  -mtime +30 -exec rm -rf {} +
-```
-
-Controlla l'output di un'esecuzione con `-print` prima di aggiungere `-exec`. Conservane più d'uno: anche l'ultimo backup spesso ha lo stesso problema.
-
-## Verifica che un backup sia buono
-
-Verifica rapida, il file si apre e le sue pagine sono intatte:
-
-```bash
-sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
-```
-
-Verifica reale: su un'installazione non di produzione, importa un file di spazio di lavoro in uno spazio di lavoro di prova e cerca gli spazi, i ticket e i messaggi che ti aspetti. Fallo quando configuri i backup e ogni volta che cambi il luogo in cui vengono conservati.
-
-## Risoluzione dei problemi
-
-| Sintomo                                                                  | Causa e soluzione                                                                                                            |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| «Il server ha rifiutato. Scaricare uno spazio di lavoro richiede il ruolo admin dello spazio di lavoro. Ripristinarne uno richiede il proprietario del server, che deve anche essere proprietario di quello spazio di lavoro. Un'istantanea completa richiede il proprietario del server.» | Il tuo ruolo non basta; vedi [Prerequisiti](#prerequisiti) |
-| «I trasferimenti di file non sono ancora configurati per questa connessione. Riconnettiti al server per scaricare o caricare un backup.» | Riconnettiti al server, poi riprova |
-| «Solo il proprietario del server può ripristinare i backup. Puoi comunque scaricarli.» | Scarica il backup e chiedi al proprietario del server di ripristinarlo |
-| «Questo server non ha un'interfaccia per i backup.» | Un server demo: i backup non sono disponibili |
-| «Il file supera la dimensione accettata dal server.»                      | Gli upload sono limitati a 8 GiB. Metti il file sull'host del server e inserisci il suo percorso in **File di database dello spazio di lavoro**            |
-| Un ripristino viene rifiutato e non viene sostituito nulla | Il messaggio indica quale controllo non è stato superato ([tutti i controlli](/it-IT/manuale/riferimento/backup/#convalida-di-workspaceimport)). Usa un'altra copia, oppure aggiorna prima il server |
-| I webhook smettono di arrivare dopo che uno spazio di lavoro passa a un altro server | Salva di nuovo ogni trigger dei webhook e ogni connessione di sincronizzazione dei ticket sul nuovo server, poi comunica al mittente il nuovo URL |
-| A un'installazione ripristinata mancano le credenziali della forge o dell'SSO | `secrets.json` non è dentro un'istantanea. Ripristinalo da dove l'hai conservato, oppure ricollega i fornitori           |
-| A uno spazio di lavoro ripristinato mancano le immagini incollate | Copia anche `<workspaceId>/blobs/` |
+</details>
 
 ## Guide correlate
 
-- [Esegui un server headless](/it-IT/manuale/guide/esegui-server-headless/): da dove viene la directory dei dati
-- [Connettiti a un server remoto](/it-IT/manuale/guide/connetti-server-remoto/): connessioni dirette o via relay
+- [Ospita da te un server e i worker di flotta](/it-IT/manuale/guide/esegui-server-headless/)
+- [Membri e accesso allo spazio di lavoro](/it-IT/manuale/guide/gestisci-membri/)
 
-## Concetti e riferimenti correlati
+## Concetti correlati
 
-- [Backup, esportazione e importazione](/it-IT/manuale/riferimento/backup/): ogni operazione, route, campo e limite
-- [Spazi di lavoro e isolamento](/it-IT/manuale/concetti/spazi-di-lavoro/): perché uno spazio di lavoro è un solo file
-- [`cc_server` CLI](/it-IT/manuale/riferimento/cc-server-cli/): la struttura della directory dei dati
+- [Spazi di lavoro e multiplayer](/it-IT/manuale/concetti/spazi-di-lavoro/)
+- [Riferimento della CLI e dei backup di cc_server](/it-IT/manuale/riferimento/cc-server-cli/#backup-esportazione-e-importazione)

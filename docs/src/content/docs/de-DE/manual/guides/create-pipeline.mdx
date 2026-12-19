@@ -1,70 +1,56 @@
 ---
-title: Pipeline erstellen
-description: Einen DAG-Workflow im Pipeline-Editor anlegen — Knoten hinzufügen, verbinden, Eingaben deklarieren und ihn lauffähig machen.
+title: Pipelines und Trigger
+description: Wiederholbare DAG-Workflows aufbauen, manuelle, Ereignis-, Zeitplan- oder Webhook-Trigger verbinden, sie ausführen und fehlgeschlagene Schritte überwachen oder wiederherstellen.
 slug: de-DE/handbuch/anleitungen/pipeline-erstellen
-sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
+sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
 ---
 
-Pipelines erstellst du unter **Einstellungen → Arbeitsbereich → Pipelines**. Was jeder Knoten und jedes Feld bewirkt, steht in der [Referenz der Pipeline-Schritte](/de-DE/handbuch/referenz/pipeline-schritte/).
+Eine **Pipeline** ist ein wiederverwendbarer, graphbasierter Workflow aus Agentenläufen, Shell-Skripten, Routern und Freigaben. Verwalte Definitionen unter **Einstellungen → Arbeitsbereich → Pipelines** und führe oder überwache sie unter **Pipelines** in der Seitenleiste.
+
+Jeder Knotentyp und jede Trigger-Nutzlast ist in [Pipeline-Schritte und Domänenereignisse](/de-DE/handbuch/referenz/pipeline-schritte/) beschrieben.
 
 ## Eine Pipeline erstellen
 
-1. Gehe zu **Einstellungen → Arbeitsbereich → Pipelines** und drücke auf **Neue Pipeline**.
-   Der Editor öffnet sich mit einer Pipeline namens **Neue Pipeline**, die bereits einen aktivierten Auslöser **Manueller Lauf** hat.
-2. Drücke auf **Umbenennen** (der Stift neben dem Titel), um ihr einen Namen zu geben.
+1. Öffne **Einstellungen → Arbeitsbereich → Pipelines**, klicke auf **Neue Pipeline** und benenne sie um. (Integrierte Pipelines sind schreibgeschützt — klicke auf **Duplizieren**, um eine anzupassen.)
+2. Ziehe Knoten aus der **Knotenbibliothek** auf die Arbeitsfläche und verbinde jeden Ausgangsport mit dem Eingangsport des nächsten Knotens (fahre mit der Maus über eine Verbindung → **Verbindung entfernen**).
+   - **Agent-Knoten** (Prompt, Team-Dispatch, For-each, Freigabe, Ziel) benötigen einen Raum: Verbinde davor einen Knoten **Open conversation** (mit Repositories und Branch) oder wähle einen bestehenden Bereich.
+3. Wähle einen Knoten aus, um seinen **Name**, die **Agent-/Prompt-Vorlage** (verwende **Variable einfügen** für `{{key}}`-Platzhalter), den **Ausgabeschlüssel**, **Starten, wenn**, den **Routenschlüssel** (nach Routern), das **Zeitlimit (ms)**, die **Wiederholungsversuche**, **Fortfahren, wenn dieser Schritt fehlschlägt**, den **Reduzierer** und das **Ausgabeschema (JSON)** zu konfigurieren.
+4. Klicke auf **Speichern** und prüfe dann in der Liste, dass der **Aktiviert-Schalter** der Pipeline eingeschaltet ist (deaktivierte Pipelines laufen nie).
 
-Um eine eingebaute Pipeline zu ändern, öffne sie und drücke auf **Duplizieren**; eingebaute Pipelines sind schreibgeschützt.
+:::note[Bash-Skript-Schritte]
+Nur Arbeitsbereich-Admins können Bash-Schritte speichern. Skripte laufen in der Betriebssystem-Sandbox des Hosts (schlagen sicher fehl, falls diese nicht verfügbar ist), teilen sich während des gesamten Laufs ein Verzeichnis und können ein verknüpftes GitHub-Repository mit `gh` / `git clone` lesen (aber nicht schreiben).
+:::
 
-## Knoten hinzufügen und verbinden
+## Trigger und Eingaben hinzufügen
 
-1. Ziehe einen Eintrag aus der **Knotenbibliothek** links auf die Zeichenfläche. Verwende **Knoten suchen**, um sie zu filtern.
-2. Ziehe vom Ausgabeport eines Knotens (seiner rechten Kante) auf einen anderen Knoten, um beide zu verbinden. Lässt du ihn stattdessen auf der leeren Zeichenfläche los, wählst du einen Knotentyp, der dort bereits verbunden angelegt wird.
-3. Zum Trennen fährst du mit dem Mauszeiger über die Mitte einer Verbindung und drückst auf **Verbindung entfernen**.
+Ziehe Trigger aus dem Abschnitt **Auslöser** der Knotenbibliothek, verbinde sie mit deinem Startschritt, wähle den Trigger aus und schalte **Aktiviert** ein (Änderungen an Triggern werden automatisch gespeichert; pro Ereignistyp ist höchstens ein Trigger und pro Pipeline höchstens ein Webhook erlaubt):
 
-Agenten-Knoten (Prompts, Team-Dispatch, For each, Freigabe-Gate, Ziele) brauchen einen Raum. Füge davor einen Knoten **Open conversation** hinzu und verbinde ihn; ihr Feld **Bereich** zeigt dann **Geöffnet von Open conversation** an. Stattdessen kannst du in diesem Feld einen bestehenden Bereich wählen. Eine Pipeline, deren Agenten-Knoten keinen Raum hat, lässt sich nicht speichern.
+- **Manueller Lauf:** ermöglicht das Starten über **Pipelines → Pipeline ausführen**. Deklariere hier typisierte **Eingaben** (Text, Mehrzeilig, Zahl, Schalter, Auswahl, Repository) und optional **Max. parallele Läufe**.
+- **Ereignis-Trigger:** wird bei Domänenereignissen ausgelöst, etwa bei **PR zusammengeführt**, **Ticket zugewiesen** oder **Umgebung bereit** (filtere **PR-Status geändert** nach `merged`, `closed`, `approved`, `opened` oder `reopened`).
+- **Zeitplan:** akzeptiert einen 5-Felder-Cron (`0 9 * * 1`) oder `every:<seconds>`, optional eine **Zeitzone** (IANA, Standard UTC) und **Bei verpassten Läufen** (**Einmal ausführen** oder **Überspringen**).
+- **Webhook:** legt einen geheimen Pfad `POST /webhooks/<token>` an. Anfragen müssen `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` enthalten (sonst `401 invalid signature`). Duplikate werden anhand des Deduplizierungsschlüssels ignoriert.
 
-## Einen Knoten konfigurieren
+Das Aktivieren nicht-manueller Trigger erfordert einen Administrator des Arbeitsbereichs (außer die Pipeline leitet nur weiter, wartet auf Freigaben, benachrichtigt oder indexiert Code). Eingebaute Pipelines lassen dich Trigger ein- und ausschalten sowie Zeitpläne und Filter bearbeiten, aber keine Trigger hinzufügen oder entfernen. Acht der 14 eingebauten Pipelines sind standardmäßig deaktiviert (`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, `pr_digest`).
 
-Wähle einen Knoten, um sein Panel rechts zu öffnen. Welche Abschnitte angezeigt werden, hängt vom Knoten ab:
+## Ausführen und überwachen
 
-- **Allgemein**: der **Name** des Knotens, der auf der Zeichenfläche angezeigt wird.
-- **Agent und Prompt**: **Agent**, **Prompt-Vorlage** und **Name der Unterhaltung**. Verwende **Variable einfügen**, um ein `{{key}}` aus dem Auslöser, den Eingaben des Laufs oder einem früheren Schritt hinzuzufügen; eine Variable, die nichts davor liefert, wird markiert.
-- **Eingaben und Ausgabe**: der **Ausgabeschlüssel**, unter dem spätere Schritte das Ergebnis lesen.
-- **Startbedingungen**: **Starten, wenn** und nach einem Router **Routenschlüssel aus &lt;router&gt;**: `true` oder `false` bei den Datei-Routern, bei einem Switch der Fallname. Beide Optionen von **Starten, wenn** warten auf jeden eingehenden Schritt. Mit **Ein eingehender Schritt endet** wird der Knoten übersprungen, wenn ein eingehender Schritt übersprungen wurde; mit **Alle eingehenden Schritte sind beendet** läuft er trotzdem.
-- **Zeitlimit und Wiederholungen**: **Zeitlimit (ms)** ist in Millisekunden angegeben, `900000` sind also 15 Minuten. **Wiederholungsversuche** und **Fortfahren, wenn dieser Schritt fehlschlägt**.
-- **Ausgaberegeln**: **Reduzierer** und **Ausgabeschema (JSON)**.
+1. Öffne **Pipelines** in der Seitenleiste und klicke auf **Pipeline ausführen** (zeigt nur aktivierte Pipelines mit einem aktivierten Trigger **Manueller Lauf**).
+2. Fülle die erforderlichen Eingaben aus und starte. Du landest im Live-Graphen des Laufs.
+3. Filtere frühere Läufe nach **Alle**, **Läuft** oder **Fehlgeschlagen** (`↑`/`↓` oder `j`/`k`, `Enter` zum Öffnen).
 
-Wähle bei einem Knoten **Open conversation** die **Zu klonende Repositories** und den **Name des Raums**. Ist keines ausgewählt, oder sind alle Repos ausgewählt und kein Branch eingetragen, checkt der Raum nichts aus.
+Klicke auf einen beliebigen Schritt im Graphen, um **Eingabe**, **Ausgabe** (`submit_output` oder stdout), **Fehler** bzw. den **Skipped**-Grund, **Gestartet / Dauer / Vorherige Versuche**, **Kosten** und die Live-**Agent-Aktivität** zu prüfen.
 
-Wähle bei einem Router einen **Modus**: **Datei(en) vorhanden — beliebige**, **Dateien vorhanden — alle**, **Vergleich** oder **Wechseln**. Verschachtelte `and`- / `or`- / `not`-Bedingungen brauchen ein handgeschriebenes Prädikat; siehe die [Referenz der Pipeline-Schritte](/de-DE/handbuch/referenz/pipeline-schritte/#pipelinecondition).
-
-### Bash-Skript-Knoten
-
-- Nur ein Administrator des Arbeitsbereichs kann eine Pipeline mit einem Bash-Schritt speichern.
-- Das Skript läuft in der OS-Sandbox des Hosts, in einem Verzeichnis, das alle Bash-Schritte des Laufs gemeinsam nutzen. Ein Host ohne Sandbox lässt den Schritt fehlschlagen. `bash` muss im `PATH` des Servers liegen.
-- Nennt der Lauf ein verknüpftes GitHub-Repository (`repo_full_name`), können `gh` und `git clone` es lesen. Ein Skript kann nicht nach GitHub schreiben. Kommentiere dafür mit einem Knoten **Post PR comment** und pushe oder öffne Pull Requests von einem Agenten-Knoten aus.
-- Platzhalter, die nichts auflösen, werden als leere Zeichenketten dargestellt; das Skript läuft trotzdem.
-
-## Eingaben deklarieren und eine Parallelitätsgrenze setzen
-
-Wähle den Auslöser **Manueller Lauf**. Sein Panel enthält:
-
-1. **Eingaben**: Drücke für jedes Feld, das ein manueller Lauf abfragt, auf **Eingabe hinzufügen**. **Typ** ist Text, Mehrzeiliger Text, Zahl, Umschalter, Auswahl oder Repository. Eine **Repository**-Eingabe füllt `repo_id`, `repo_local_path` und `repo_full_name` sowie `repo_owner` und `repo_name` bei einem GitHub-Remote.
-2. **Parallelität**: **Max. parallele Läufe**. Lass es leer, dann gibt es kein Limit; zusätzliche Läufe warten in einer Warteschlange.
-
-## Speichern und aktivieren
-
-1. Drücke auf **Speichern**. Die Kopfzeile zeigt **Nicht gespeicherte Änderungen**, bis du das tust. Eingaben und die Parallelitätsgrenze werden mit der Pipeline gespeichert; Einstellungen des Auslösers speicherst du, sobald du sie änderst.
-2. Geh zurück zu **Einstellungen → Arbeitsbereich → Pipelines** und prüfe, dass der Schalter der Pipeline an ist. Eine deaktivierte Pipeline läuft nie.
-3. Damit sie automatisch startet, füge einen Auslöser hinzu; siehe [Pipeline-Trigger einrichten](/de-DE/handbuch/anleitungen/pipeline-trigger/).
+- **Suspended** ist normal, während auf einen Agenten oder eine Freigabe gewartet wird (24-Stunden-Timeout, außer bei Orchestrierungen und **Pursue a goal**-Schritten).
+- **Wiederherstellen:** behebe die Ursache (fehlende `{{key}}`-Variable, Timeout in ms, Bash-Exitcode, Schema-Abweichung oder fehlender Raum) und klicke bei einem fehlgeschlagenen oder abgebrochenen Lauf auf **Erneut versuchen**. Abgeschlossene und übersprungene Schritte behalten ihre Ausgaben.
+- **Stoppen:** wähle den aktiven Schritt aus und klicke auf **Laufenden beenden** (der Lauf schlägt fehl). Mit dem Uhr-Symbol siehst du frühere Wiederholungsversuche, mit **Löschen** entfernst du den Lauf.
 
 ## Verwandte Anleitungen
 
-- [Eine Pipeline manuell ausführen](/de-DE/handbuch/anleitungen/pipeline-ausfuehren/)
-- [Pipeline-Trigger einrichten](/de-DE/handbuch/anleitungen/pipeline-trigger/)
-- [Pipeline-Läufe überwachen](/de-DE/handbuch/anleitungen/pipelines-ueberwachen/)
-- [Pipeline-Schrittarten](/de-DE/handbuch/referenz/pipeline-schritte/)
+- [Planungsmodus und Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/)
+- [Pull-Requests prüfen und mergen](/de-DE/handbuch/anleitungen/pr-pruefen-und-mergen/)
+- [Langlaufende Ziele](/de-DE/handbuch/anleitungen/ziel-verfolgen/)
 
 ## Verwandte Konzepte
 
-- [Pipelines und Automatisierung](/de-DE/handbuch/konzepte/pipelines/)
+- [Tickets, Pipelines und Orchestrierung](/de-DE/handbuch/konzepte/tickets/)
+- [Referenz zu Pipeline-Schritten und Domänenereignissen](/de-DE/handbuch/referenz/pipeline-schritte/)

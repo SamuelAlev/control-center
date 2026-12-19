@@ -1,383 +1,95 @@
 ---
-title: Typy kroků pipeline
-description: Reference pro druhy kroků pipeline, knihovnu uzlů, klíče těla kroků, jejich konfiguraci a výsledky kroků.
+title: Kroky pipeline a události domény
+description: Druhy kroků, knihovna uzlů, 34 klíčů těla, stavy běhů, konfigurační pole, spouštěcí události a proměnné datové části.
 slug: cs-CZ/prirucka/referencni-prirucka/kroky-pipeline
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-Krok pipeline má dvě na sobě nezávislé osy:
+## Typy kroků (`StepKind`)
 
-- **Druh** (`StepKind`) — jak engine krok vůči jeho spouštěčům _naplánuje_.
-- **Klíč těla** — které registrované tělo _provede_ práci kroku.
-
-## Druhy kroků
-
-| Druh       | Sémantika plánování                                                                                                                                                                                                                     |
-| ---------- | -------------------- |
-| `trigger`  | Počáteční uzel, jeden na každý spouštěč (ručně, plánem, webhookem nebo událostí). Nic nedělá; jeho tělem je prázdná operace `pipeline.trigger`. Běh vstoupí do toho začátku, který odpovídá tomu, co ho spustilo, a ignoruje hrany ostatních |
-| `listen`   | Běží, když skončí všechny příchozí kroky. Pokud je příchozí krok přeskočen, nebo router vybere jinou větev, přeskočí se i tento krok. Editor to nazývá **Spustit, když: Libovolný příchozí krok skončí**. |
-| `join`     | Běží, když každý krok, na který čeká, dosáhne koncového stavu, přeskočené včetně. Editor to nazývá **Spustit, když: Každý příchozí krok skončil**. |
-| `router`   | Podmíněné větvení: tělo vrátí klíč trasy, vystřelí jen odchozí hrana s tímto klíčem a ostatní větve se přeskočí. |
-| `forEach`  | Plánuje se jako `listen`. Iteraci provádí tělo `flow.forEach`; engine nezakládá jeden podřízený krok na položku. |
-| `terminal` | Zarážka plánovače bez těla. Běh se dokončí, když se přes dokončenou větev dosáhne koncového kroku. Editor ho přidá a zapojí za vás. |
+| Druh | Chování |
+| --- | --- |
+| `trigger` | Počáteční uzel (`pipeline.trigger`, bez operace). Běh vstoupí pouze do odpovídajícího spouštěče |
+| `listen` | Spustí se, až dokončí všechny příchozí kroky (přeskočí se, pokud byl přeskočen kterýkoli předchozí krok) |
+| `join` | Spustí se, až všechny příchozí kroky dosáhnou libovolného koncového stavu (včetně přeskočených) |
+| `router` | Vrátí klíč trasy; projde pouze odpovídající odchozí hrana `routeKey`, ostatní přeskočí |
+| `forEach` | Plánuje se jako `listen`; `flow.forEach` odešle jednou se spojenými prompty položek |
+| `terminal` | Ukončovací značka (přidává automaticky editor) |
 
 ## Knihovna uzlů
 
-Položky v **Knihovně uzlů** v editoru, s druhem a tělem, které každá přidá. Spouštěče mají vlastní sekci **Spouštěče**; viz [Nastavení spouštěčů pipeline](/cs-CZ/prirucka/navody/spoustece-pipeline/).
-
-| ID palety | Název | Skupina | Druh | Klíč těla |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | Skript v Bashi                | Kód          | listen   | `pipeline.bashScript` |
-| `bash.clonePr`           | Klonovat větev PR             | Revize PR    | listen   | `pipeline.bashScript` (předvolený skript: `gh pr view`, pak `gh repo clone` větve head) |
-| `messaging.createSpace`  | Otevřít konverzaci            | Zprávy       | listen   | `messaging.createSpace` |
-| `prReview.comment`       | Přidat komentář k PR          | Revize PR    | listen   | `prReview.comment` |
-| `prompt.reviewer`        | Revizor (prompt)              | Revize PR    | listen   | `conversation.promptAgent` (předvolba promptu revizora) |
-| `prompt.join`            | Konsolidovat (join)           | Agenti       | join     | `conversation.promptAgent` (předvolba promptu konsolidace) |
-| `prompt.custom`          | Vlastní prompt                | Agenti       | listen   | `conversation.promptAgent` |
-| `goal.pursue`            | Usilovat o cíl                | Agenti       | listen   | `goal.pursue` |
-| `messaging.postSpace`    | Poslat do prostoru            | Zprávy       | listen   | `messaging.postSpace` |
-| `pipeline.notify`        | Poslat oznámení               | Zprávy       | listen   | `pipeline.notify` |
-| `pipeline.condition`     | Podmínka / přepínač (router)  | Tok a logika | router   | `pipeline.condition` (předvolba přepínače) |
-| `condition.fileExists`   | Pokud soubor existuje (router) | Tok a logika | router   | `pipeline.condition` (jeden predikát `fileExists`) |
-| `condition.anyOf`        | Některý soubor existuje (router OR) | Tok a logika | router   | `pipeline.condition` (`fileExists` pro více cest) |
-| `condition.allOf`        | Všechny podmínky (router AND) | Tok a logika | router   | `pipeline.condition` (`and` predikátů `fileExists`) |
-| `team.dispatch`          | Rozeslání týmu                | Agenti       | listen   | `team.dispatch` |
-| `human.gate`             | Schvalovací brána             | Tok a logika | listen   | `human.gate` |
-| `flow.forEach`           | Pro každý (mapa)              | Tok a logika | forEach  | `flow.forEach` |
-| `flow.callPipeline`      | Zavolat podřízenou pipeline   | Tok a logika | listen   | `flow.callPipeline` |
-| `repos.cleanup`          | Uklidit pracovní stromy       | Tok a logika | listen   | `repos.cleanup` |
-| `backup.workspace`       | Zálohovat pracovní prostor    | Tok a logika | listen   | `backup.workspace` |
-| `backup.deleteOlderThan` | Smazat zálohy starší než     | Tok a logika | listen   | `backup.deleteOlderThan` |
-
-Dvě položky bash jsou na veřejném demo serveru skryté. Pipeline s krokem bash může uložit jen administrátor pracovního prostoru.
-
-## Těla kroků
-
-Je zaregistrováno 34 těl, všechna jsou níže uvedena. Konfigurace se čte z `PipelineNodeConfig` kroku (viz níže), pokud není uvedeno jinak; „stavové klíče“ se čtou ze stavu pipeline nebo z payloadu spouštěče v době běhu. Uložení pipeline, jejíž krok jmenuje neregistrované tělo, selže s `Step "<id>" uses unknown body "<key>".`
-
-### `pipeline.trigger`
-
-Prázdné tělo uzlu `trigger`: dokončí se hned, aby engine předal práci posluchačům tohoto začátku. Bez konfigurace.
-
-### `pipeline.bashScript`
-
-Shellový krok bez agenta (`bash -c`). Zástupné symboly `{{key}}` ve skriptu se dosadí ze stavu a z payloadu spouštěče, s hodnotami escapovanými pro shell.
-
-| Pole konfigurace        | Popis                                                     |
-| ------------ | ------------------------------------------------ |
-| `script`     | Shellový příkaz ke spuštění (povinné)              |
-| `outputKey`  | Stavový klíč, který při exitu 0 dostane ořezaný stdout |
-
-Běží uvnitř sandboxu operačního systému hostitele s cwd `<cc_root>/pipelines/<pipelineRunId>/` (sdílí ho všechny bash kroky v běhu); na hostiteli bez sandboxu krok selže. Datový adresář serveru a soubor `.env` jsou nečitelné, git a `gh` nevidí žádnou konfiguraci hostitele a `GH_TOKEN` / `GITHUB_TOKEN` obsahují token `read` pro jediný repozitář jen tehdy, když `repo_full_name` (stav nebo payload spouštěče) jmenuje repozitář GitHub propojený s pracovním prostorem. Vytvořit nebo upravit pipeline s tímto krokem smí jen administrátor pracovního prostoru. Do stavu také zapíše `<stepId>_runDir`. Nenulový exit krok shodí a přiloží konec stderr.
-
-### `messaging.createSpace`
-
-Otevře prostor, ve kterém agentské kroky běhu pracují, a zveřejní jeho id pod `outputKey` (vestavěné pipeline a paleta používají `pipeline_space_id`). Agentské kroky se připojují do místnosti a žádnou nevytvářejí, takže agentský krok bez místnosti selže už při odeslání.
-
-| Pole konfigurace / extras     | Popis |
-| ----------------------------- | ----------- |
-| `repoIds`                     | Repozitáře k vyzvednutí, jako `<repoId>` nebo `<repoId>@<branch>`; zástupné `{{key}}` jsou povolené. Prázdné znamená žádné |
-| `extras.allRepos`             | Vyzvednout každý repozitář pracovního prostoru |
-| `extras.agentIds`             | Agenti, se kterými se místnost otevírá |
-| `extras.spaceName`            | Název místnosti (výchozí: popisek uzlu); podporuje `{{key}}` |
-| `extras.mode`                 | `chat`, `plan` nebo `review` (výchozí `review`): režim stálé konverzace místnosti a každého proudu, který v ní krok otevře, aniž by si jej pojmenoval sám |
-| `extras.createConversation`   | Otevře i pojmenovanou konverzaci (`extras.conversationTitle`), zveřejněnou jako `pipeline_conversation_id`. Ve výchozím stavu vypnuto |
-| `extras.awaitReady`           | Počká na vyzvednutí; pak zapíše `repo_local_path` (jeden repozitář) a `space_repo_paths` |
-| `extras.readyTimeoutMs`       | Jak dlouho čekat na vyzvednutí (výchozí 180 sekund) |
-| `extras.pathOutputKey`        | Stavový klíč pro cestu vyzvednutí místo `repo_local_path` |
-| `extras.spaceId`   | Místo otevření nového použije existující prostor |
-| `extras.pr`                   | Použije vlastní prostor pull requestu, pro pull request, který pojmenovává payload spouštěče |
-| `extras.hidden`               | Udrží místnost mimo postranní panel |
-
-Pole **Repozitáře ke klonování** v editoru bere prázdný výběr jako všechny repozitáře, kdežto toto tělo žádný nevyzvedne, pokud není nastaveno `extras.allRepos`. Výběr všech repozitářů bez zadané větve také uloží prázdný výběr.
-
-### `conversation.promptAgent`
-
-Obecný uzel pro prompt a odeslání: vykreslí prompt, odešle agenta do místnosti a pozastaví se, dokud běh neskončí. Payload z `submit_output` agenta se zapíše do stavu pod `outputKey`. Zástupný prvek promptu, který nic nerozloží, krok shodí a uvede chybějící klíče.
-
-| Pole konfigurace        | Popis                                                     |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`          | UUID agenta v rozsahu pracovního prostoru k odeslání (povinné)           |
-| `prompt`           | Text instrukce; umí dosazení `{{key}}` (povinné) |
-| `outputKey`        | Stavový klíč pro sebraný výstup                           |
-| `outputSchema`     | JSON Schema, kterou musí výstup splnit                          |
-| `label`            | Lidský popisek na plátně                              |
-| `extras.spaceId`           | Místnost: `{{pipeline_space_id}}` pro vlastní místnost běhu, nebo id existujícího prostoru (povinné) |
-| `extras.conversationTitle` | Pojmenovaný proud uvnitř té místnosti (volitelné; bez něj tah přistane ve stálé konverzaci místnosti) |
-| `extras.mode`              | Režim proudu, který tento krok otevře (`chat`, `plan` nebo `review`). Bez něj: režim místnosti ve vlastní místnosti běhu, jinak `review` |
-
-### `goal.pursue`
-
-Spustí trvalý cíl (viz [Usilujte o cíl](/cs-CZ/prirucka/navody/usilujte-o-cil/)) a pozastaví krok, dokud cíl neskončí. Editor ho zobrazuje jako **Pursue a goal**.
-
-| Pole konfigurace        | Popis                                                     |
-| ---------------------- | ----------- |
-| `agentId` | Agent, který cíl sleduje (povinné) |
-| `prompt` | Cíl; podporuje nahrazení `{{key}}` (povinné) |
-| `outputKey` | Klíč stavu pro výsledek (povinné) |
-| `extras.spaceId` | Místnost, ve které cíl pracuje (povinné, jako každý krok agenta) |
-| `extras.budgetMicros` | Rozpočet cíle v mikrodolarech, 1 až 1 000 000 000 (povinné) |
-| `extras.maxRuns` | Strop segmentů, 1 až 1 000 (volitelné) |
-| `extras.deadlineHours` | Hodiny od chvíle, kdy krok cíl spustí, 1 až 2 160 (volitelné) |
-| `extras.contract` | Co znamená hotovo: kritéria a kontroly (volitelné) |
-
-Výsledek pod `outputKey` je `{summary, verdict}`, kde `verdict` je verdikt kontroly s jejími body a výhradami, nebo null.
-
-| Cíl | Krok |
-| -------- | -------- |
-| dokončeno | dokončí se |
-| selhal, byl zrušen, nebo vyčerpal rozpočet | selže (`retry` a `continueOnFail` platí); opakovaný krok spustí nový cíl |
-| pozastaven, včetně čekání na kontrolu od osoby | zůstane pozastaven a je vyňat z 24hodinové kontroly živosti |
-
-Cíl spuštěný během běhu pipeline se účtuje orchestraci toho běhu, včetně její kontroly. Když běh pipeline je zrušen, selže nebo skončí, zatímco cíl pracuje, cíl se zruší.
-
-### `pipeline.condition`
-
-Tělo routeru — přečte `config.extras`, vyhodnotí podmínku a vrátí `StepResult.route(key)`. Podmínky **nejsou** výrazy JavaScriptu; podporované jsou dva tvary zápisu, v tomhle pořadí priority:
-
-- **Strom predikátů** (`extras.predicate`) — booleovský strom, který vede na `"true"` / `"false"`. Každý uzel je mapa s `type`:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — platí, když na disku existuje kterákoli uvedená cesta; `negate` to obrátí; `recursive` hledá i v podadresářích (přeskočí `.git`, `node_modules`, `build`, `.dart_tool`). Relativní cesty se vyhodnotí vůči `state[baseKey]` (výchozí `repo_local_path`), jinak vůči adresáři pracovního prostoru daného běhu.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operátory `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; čte stav pipeline, ne souborový systém.
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — booleovské skupiny.
-  - `{"type": "not", "of": <predicate>}` — negace.
-- **Přepínač** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; vede na první případ, jehož řetězec hodnota stavu obsahuje bez ohledu na velikost písmen, jinak na `default`.
-
-Hrany vycházející z uzlu nesou `routeKey`, který se musí shodovat s vráceným klíčem. Vybraný klíč se také zapíše do stavu jako `<stepId>_route`.
-
-### `prReview.comment`
-
-Pošle sloučená zjištění nebo vlastní `extras.message` kroku jako komentář k revizi PR přes klienta GitHub PR.
-
-| Klíč                    | Čte se z           | Popis                                                                  |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`        | payload spouštěče  | `owner/repo` (povinné)                                                 |
-| `pr_number`             | payload spouštěče  | Číslo PR, kladné celé číslo nebo číselný řetězec (povinné)             |
-| `consolidated_findings` | stav               | Tělo komentáře, pokud krok nemá `message`                              |
-
-Pull request pochází pouze z payloadu spouštěče běhu, nikdy ze stavu, který krok může uprostřed běhu přepsat. Zmínky @ v odeslaném textu jsou neúčinné, takže komentář nikoho neupozorní.
-
-Pole `message` vykreslí své zástupné položky `{{key}}` takto:
-
-- `repo_full_name`, `repo_owner`, `repo_name` a `pr_number` vykreslí PR, na který krok zveřejňuje.
-- `author` se vykreslí z payloadu spouštěče beze změny, a to jen tehdy, je-li platným uživatelským jménem na forge; jinak krok selže.
-- `consolidated_findings` se vykreslí jako surový markdown, jeho zmínky @ jsou neúčinné.
-- Každá jiná hodnota se vykreslí jako doslovný text: na jednom řádku, s escapovanou markdown interpunkcí a neúčinnými zmínkami @.
-- Zástupná položka, která nic nevrátí, způsobí selhání kroku.
-
-Vrátí `StepResult.terminal` a do stavu zapíše `comment_review_id` a `commented_at`.
-
-### `messaging.postSpace`
-
-Odešle zprávu do prostoru pro zprávy.
-
-| Stavový klíč     | Popis                   |
-| ----------- | ------------------------------------------------- |
-| `space_id`  | Cílový prostor (povinné)                           |
-| `content`   | Tělo zprávy, ze stavu se čte doslovně (povinné) |
-
-Do stavu zapíše `posted_space_id` a `posted_at`.
-
-### `pipeline.notify`
-
-Odešle oznámení, když krok běží: osobě, která běh spustila, nebo pracovnímu prostoru, když ho nikdo nespustil (spuštění událostí, plánem nebo webhookem). Editor to zobrazuje jako **Poslat oznámení**, s poli **Název** a **Zpráva**.
-
-| Pole konfigurace / extras     | Popis |
-| ----------------------- | ----------- |
-| `extras.title`          | Název; podporuje `{{key}}`. Když chybí, použije se `label`, pak „Pipeline complete“ |
-| `extras.body`           | Zpráva; podporuje `{{key}}`. Když chybí, použije se `prompt` |
-| `extras.prTab`          | Otevře tuto záložku pull requestu pojmenovaného v `repo_owner` / `repo_name` (nebo `repo_full_name`) a `pr_number`, pokud ho běh nese |
-| `extras.includeSpaceId` | Propojí oznámení s `review_space_id` nebo `space_id` ze stavu |
-
-Zapíše do stavu `notified`, `title` a `body`. Suchý běh neodešle nic.
-
-### `team.dispatch`
-
-Odešle celý tým místo jednoho agenta a pozastaví se, dokud běhy členů neskončí.
-
-| Pole konfigurace        | Popis                                                     |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                    | Tým v rozsahu pracovního prostoru k odeslání (povinné; s `agentId` se vzájemně vylučuje)                     |
-| `prompt`                                    | Text cíle; umí dosazení `{{key}}` (povinné)                                               |
-| `dispatchMode`                              | `allParallel` (výchozí — jeden úkol na člena) nebo `manager` (odešle jen vedoucího, aby koordinoval) |
-| `outputKey`                                 | Stavový klíč pro sebrané výstupy členů                                                          |
-| `outputSchema`, `label`, `extras.spaceId` | Stejně jako u `conversation.promptAgent`                                                                       |
-
-### `human.gate`
-
-Schvalovací brána. Odešle schvalujícího agenta do místnosti s promptem brány a výstupním kontraktem `{decision, reason}` a pozastaví se, dokud schvalovatel neodešle výsledek přes `submit_output`.
-
-| Pole konfigurace        | Popis                                                     |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                   | Schvalující agent (povinné)                                                  |
-| `prompt`                    | Prompt brány (volitelné; když chybí, použije se výchozí)                          |
-| `outputKey`                 | Stavový klíč pro zachycený payload `{decision, reason}` (výchozí v paletě `approval_decision`) |
-| `outputSchema`              | Výchozí je schvalovací schéma (`decision`: `approved` / `rejected`, `reason`) |
-| `label`, `extras.spaceId` | Stejně jako u `conversation.promptAgent`                                                  |
-
-Přepínací router níže v toku může větvit podle `decision`.
-
-### `flow.forEach`
-
-Mapování / fan-out nad kolekcí ve stavu: prompt vykreslí jednou pro každou položku, pak agenta odešle **jednou** s těmi prompty zřetězenými (oddělovače `---`) a pozastaví se, dokud ten běh neskončí. Prázdná kolekce hned skončí prázdným seznamem. Není to jedno paralelní odeslání na položku.
-
-| Pole konfigurace        | Popis                                                     |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | Agent k odeslání na každou položku (povinné)                           |
-| `prompt`             | Prompt na položku; umí dosazení `{{key}}` (povinné)     |
-| `extras.iterableKey` | Stavový klíč, který drží kolekci (povinné)                     |
-| `extras.itemKey`     | Klíč, na který se v promptu naváže aktuální položka (výchozí `item`) |
-| `outputKey`          | Stavový klíč pro sebraný výstup (jedno odeslání, ne seznam) |
-| `extras.spaceId` | Stejně jako u `conversation.promptAgent` |
-
-### `flow.callPipeline`
-
-Spustí jiný pipeline jako podřízený běh. Krok se pozastaví, dokud podřízený běh nedosáhne koncového stavu, a pak se jeho konečný stav sloučí pod `outputKey`. Neúspěšný nebo zrušený podřízený běh selže i krok.
-
-| Pole konfigurace        | Popis                                                     |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | Podřízený pipeline ke spuštění (povinné; pipeline nemůže volat sám sebe) |
-| `inputKeys`         | Stavové klíče zkopírované do payloadu spouštěče podřízeného běhu              |
-| `extras.inputs` | Vstupy podřízeného běhu jako název → šablona; samotné `{{key}}` předá hodnotu beze změny. Přebíjí `inputKeys` stejného názvu |
-| `outputKey` | Stavový klíč pro sloučený konečný stav podřízeného běhu (výchozí hodnota v paletě `subflow_result`) |
-
-### `repos.cleanup`
-
-Odstraní zastaralé izolované worktree; režim si vybere z payloadu spouštěče. Respektuje příznak `dryRun` běhu.
-
-| Stavový klíč     | Popis                   |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                   | Uvolní worktree toho ticketu                                                       |
-| `repo_full_name` + `pr_number` | Uvolní dočasný worktree editoru PR                                             |
-| `space_id`                    | Zruší worktree a složku té konverzace                                    |
-| (nic z výše uvedeného)           | Projde pracovní prostor: zmizelé adresáře, mrtvé prostory, osiřelé složky konverzací |
-
-`outputKey` (volitelné) dostane souhrnný řetězec.
-
-### `backup.workspace`
-
-Zazálohuje aktuální pracovní prostor a zapíše cestu k záloze pod `outputKey`. Na hostiteli bez záloh pracovních prostorů selže.
-
-### `backup.deleteOlderThan`
-
-Smaže zálohy tohoto pracovního prostoru starší než `extras.retentionDays` (kladné celé číslo, výchozí 30) a zapíše, co odstranil, pod `outputKey`. Zálohy jiného pracovního prostoru se nikdy nedotkne.
-
-### `code.index`
-
-Indexování kódu na pozadí pomocí tree-sitter: prochází repozitář, ukládá jeho symboly a hrany do kódového grafu pracovního prostoru a průběh streamuje do kroku. Gramatika, která se nenačte, selže krok.
-
-| Stavový klíč     | Popis                   |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | Repozitář k indexování (povinné)              |
-| `repo_local_path` | Lokální cesta checkoutu (povinné) |
-
-### `skills.analyze`
-
-Spustí kontrolu dodavatelského řetězce skills nad nainstalovanými skills pracovního prostoru a zapíše každý verdikt.
-
-### `meeting.inspect`
-
-Přečte, co po sobě nahrávka schůzky zanechala, a zapíše `meeting_has_audio`, `meeting_can_diarize` a `meeting_voice_profiles` do stavu pro routery `meeting_summary`. Nic nemění.
-
-### `meeting.diarize`
-
-Offline diarizace řečníků. Přečte ponechané audio schůzky, seskupí ho do řečníků (`Person 1`, `Person 2`, …), přeznačí segmenty přepisu a přepíše stav `transcript`; pro paralelní krok `meeting.updateTranscript` taky vyprodukuje `diarization_spans`. Když se audio neponechalo nebo nejsou nainstalované modely, přepis propustí beze změny.
-
-| Stavový klíč     | Popis                   |
-| ------------- | ----------------------------- |
-| `meeting_id`  | Schůzka k diarizaci (povinné) |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-Deterministická těla pro uložení shrnutí schůzky. Každé si ze stavu přečte `meeting_id` a strukturovaný payload `meeting_outcome` z kroku agenta (`{summary, enhancedNotes, actionItems[], decisions[]}`) a svou část zapíše do vlastní tabulky — poznámky, akční položky, nebo rozhodnutí. Dříve uložené řádky se při zhoršeném běhu nikdy nemažou.
-
-### Další vestavěná těla
-
-Slouží vestavěným pipelines a vygenerovaným orchestracím.
-
-| Klíč těla                           | Popis                                                                                                                                                                              |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | Rozpoznání řečníků napříč schůzkami: diarizované řečníky porovná s uloženými hlasovými profily a jisté shody uplatní samo. Bez profilů a embeddingů nic neudělá.                         |
-| `meeting.updateTranscript`         | Aplikuje popisky `Person N` z `diarization_spans` a sloučí fragmenty po oknech do replik podle řečníka, pak uloží vyčištěný přepis. Když diarizace nic nevyprodukovala, nic neudělá. |
-| `meeting.assemblePlayback`         | Složí smíšenou stopu přehrávání schůzky z ponechaných WAV po kanálech. Když se audio neponechalo, nic neudělá.                                                                           |
-| `orchestration.markPhase`          | Na konci pracovního DAGu zapíše zarážky selhání pro podtickety bez výstupu a přepne orchestaci na `synthesizing`.                                                       |
-| `orchestration.persistDeliverable` | Zapíše výstup syntézy na nadřazený ticket, dokončí ho, zveřejní výstup a označí orchestaci jako `completed`.                                                           |
-| `orchestration.awaitApproval` | Brána částečného schválení: dokončí se hned, když je klíč uzlu kroku v množině schválených orchestrace, jinak se pozastaví, dokud ji pozdější schválení neobnoví. Je vyjmutá z 24hodinového timeoutu pozastaveného kroku. |
-| `prReview.prepareContext` | První krok revize PR: načte `REVIEW.md` a pravidla pro cesty, zúží diff oproti předchozím průchodům, spustí statická pravidla nad diffem a rozhodne, které specializované revidující spustit. |
-| `prReview.coverage` | Vypíše, co první revidující četli a našli a které změněné soubory nikdo neotevřel, a rozhodne, zda poběží revize mezer. |
-| `prReview.collectDismissed` | Vypíše kritická a závažná zjištění zamítnutá v tomto průchodu a rozhodne, zda poběží druhá kontrola. |
-| `prReview.collectFindings` | Vypíše každé otevřené zjištění v revizním prostoru pro ověřujícího vedoucího. |
-| `prReview.finalize` | Poslední krok pipeline revize PR: nashromážděné uzly revize roztřídí do košů podle konsenzu a spočítá verdikt na PR. |
-
-## Stavy běhů a kroků
-
-| Stav           | Význam                                                                                 |
-| ------------- | ------- |
-| **Čeká**        | Vytvořený, ještě nespustěný                                                                     |
-| **Ve frontě** | Jen u běhů: čeká, protože je zaplněný limit **Max. souběžných běhů** pipeline |
-| **Běží**        | Provádí se                                                                                      |
-| **Pozastaveno** | Čeká na agenta, osobu, cíl nebo podřízený běh; u běhu ho také drží nákladový strop jeho orchestrace |
-| **Dokončeno**   | Skončil úspěšně                                                                                 |
-| **Selhalo**     | Skončil chybou                                                                                  |
-| **Přeskočeno** | Jen u kroků: router zvolil jinou větev, předchozí krok byl přeskočen, nebo nebyla splněna podmínka `runWhen` |
-| **Zrušeno** | Zastaveno osobou nebo systémem |
-
-## Výsledky kroků
-
-Tělo kroku vrací `StepResult`. Všechny továrny berou volitelnou mapu `mutatedState`, která se sloučí do stavu pipeline, kromě `failed`.
-
-| Továrna                     | Signatura                                                       | Popis                                                               |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | Běžné dokončení; vyhodnotí se navazující posluchači                     |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | Dokončení routeru; vybere navazující větev, jejíž `routeKey` sedí |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | Pozastavení, dokud nevyletí konkrétní typ doménové události                            |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | Pozastavení, dokud všechny uvedené úlohy nedojdou do koncového stavu                         |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | Běh pipeline je hotový — žádné další kroky                              |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | Krok selhal s chybovou zprávou                                     |
-
-## StepRetryPolicy
-
-Chování opakování pro selhávající tělo uzlu (`PipelineNodeConfig.retryPolicy`; null opakování vypne).
-
-| Pole            | Typ                    | Popis                                                                                                                           |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | Celkový počet pokusů včetně prvního (3 = 1 pokus + 2 opakování); musí být ≥ 1        |
-| `backoff`        | `String` | `linear` nebo `exponential` (výchozí)                                            |
-| `initialDelayMs` | `int`    | Prodleva před prvním opakováním v milisekundách; další prodlevy rostou podle `backoff` |
-
-## PipelineNodeConfig
-
-Konfigurace jednoho uzlu nesená uvnitř definice kroku. Vestavěné i vlastní uzly sdílejí tenhle tvar; každé tělo čte jen pole, která potřebuje.
-
-| Pole            | Typ                    | Popis                                                                                                                           |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | Šablona promptu s dosazením `{{key}}`                                                                                           |
-| `script`         | `String?`               | Tělo bash skriptu s dosazením `{{key}}`                                                                                          |
-| `agentId`        | `String?`               | UUID agenta v rozsahu pracovního prostoru k odeslání                                                                                               |
-| `inputKeys`      | `List<String>`          | Stavové klíče, které tenhle uzel bere jako vstup                                                                                                |
-| `repoIds` | `List<String>` | Repozitáře, které checkoutne uzel `messaging.createSpace`. Uložení na kroku agenta se odmítne |
-| `outputKey`      | `String?`               | Stavový klíč, pod který se zapíše výstup tohohle uzlu                                                                                         |
-| `label`          | `String?`               | Lidský popisek na plátně (výchozí je ID kroku)                                                                             |
-| `outputSchema`   | `Map<String, dynamic>?` | JSON Schema (podmnožina), kterou musí výstupní hodnota splnit                                                                                    |
-| `reducer`        | `String?`               | Strategie sloučení, když paralelní větve zapisují stejný `outputKey`: `append`, `mergeLists`, `mergeMaps`, `sum`, nebo `override` (výchozí) |
-| `retryPolicy`    | `StepRetryPolicy?`      | Politika opakování při selhání těla; null = jeden pokus                                                                                   |
-| `continueOnFail` | `bool`                  | Když je true, koncové selhání běh neshodí; chyba se odloží pod `state['_stepErrors'][stepId]`                        |
-| `timeoutMs`      | `int?`                  | Časový limit těla uzlu v milisekundách reálného času; null = bez limitu                                                               |
-| `teamId`         | `String?`               | Tým k odeslání (uzly `team.dispatch`); s `agentId` se vzájemně vylučuje                                                           |
-| `dispatchMode`   | `String?`               | Režim běhu týmu: `allParallel` nebo `manager`                                                                                       |
-| `extras` | `Map<String, dynamic>` | Volná konfigurace specifická pro tělo (např. `iterableKey`, `pipelineId`, stromy podmínek) |
-
-Extras, které každé tělo respektuje:
-
-| Klíč | Popis |
-| ---------------------- | ----------- |
-| `extras.runWhen` | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. Krok se spustí jen tehdy, když je hodnota klíče v `in` (`null` v seznamu odpovídá chybějícímu klíči); jinak se zapíše jako přeskočený, s `skippedOutput` zapsaným pod `outputKey` a `skippedReason` zobrazeným u běhu |
-| `extras.failedOutput` | S `continueOnFail` je text zanechaný pod `outputKey`, když krok selže, místo `{failed: true, error: …}` |
-| `extras.idempotent` | `false` označuje krok, jehož vedlejší efekt se nesmí opakovat: když server při jeho běhu zastavil, běh selže místo toho, aby ho znovu spustil |
+| ID v paletě | Název | Druh | Klíč těla |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Skript v Bashi / Klonovat větev PR | `listen` | `pipeline.bashScript` *(pouze admin; v sandboxu)* |
+| `messaging.createSpace` | Otevřít konverzaci | `listen` | `messaging.createSpace` |
+| `prReview.comment` | Přidat komentář k PR | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | Revizor / Vlastní / Konsolidovat | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | Usilovat o cíl | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | Poslat do prostoru / Odeslat oznámení | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Směrovače (přepínač / fileExists) | `router` | `pipeline.condition` |
+| `team.dispatch` | Rozeslání týmu | `listen` | `team.dispatch` |
+| `human.gate` | Schvalovací brána | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | Pro každý / Zavolat podřízenou pipeline | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | Uklidit pracovní stromy | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | Zálohovat / Smazat zálohy starší než | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## Klíčová nastavení těl kroků
+
+- **`pipeline.bashScript`:** `script`, `outputKey`. Běží v sandboxu hostitelského OS (`<cc_root>/pipelines/<runId>/`); s `GH_TOKEN` pouze pro čtení, pokud je nastaveno `repo_full_name`; zapisuje `<stepId>_runDir`.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publikuje `pipeline_space_id`.
+- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Sbírá `submit_output`; selže u nerozřešeného `{{key}}`.
+- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Vyjmut z 24hodinového limitu pozastavení.
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) nebo `extras.switchKey` + `cases[]` + `default`.
+- **`prReview.comment`:** čte `repo_full_name`, `pr_number` (pouze z dat spouštěče), `consolidated_findings` nebo `extras.message` (zmínky `@` se neutralizují).
+- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
+- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (výchozí `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (jediné spojené odeslání).
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (bez rekurze do sebe sama).
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** uklidí zastaralé pracovní stromy (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, nebo úplný průchod), zálohuje a promazává zálohy (`extras.retentionDays`, výchozí 30), indexuje kód stromem syntaxe (tree-sitter), prohledá dovednosti.
+- **Interní těla:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+
+## Stavy běhů a kroků, výsledky a konfigurace
+
+- **Stavy:** `Pending`, `Queued` (omezení souběžnosti), `Running`, `Suspended` (limit 24 h, kromě schválení orchestrace a cílů), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Tovární metody `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+
+## Doménové události spouštěčů (24)
+
+Všechny běhy dostávají `workspace_id`, `pipeline_run_id`, `step_id` a `requested_by_user_id` (pokud byl spuštěn uživatelem). Duplicitní události během aktivního běhu se slučují (kromě `SpaceDeleted`, `SpaceArchived` a `EnvironmentProcessExited`).
+
+| Skupina | Popisek ve výběru | Typ události | Proměnné datové části |
+| --- | --- | --- | --- |
+| **PR** | Otevřen externí PR | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| | PR publikován | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
+| | Změnil se stav PR *(filtrovatelné)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
+| | PR sloučen | `PrMerged` | `pr_id`, `agent_id` |
+| | Změnila se hlava PR | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
+| | Revize zastarala | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
+| **Tickety** | Ticket vytvořen | `TicketCreated` | `ticket_id` |
+| | Změna stavu ticketu | `TicketStatusChanged` | `ticket_id`, `from`, `to` |
+| | Ticket přiřazen | `TicketAssigned` | `ticket_id`, `ticket_title`, `ticket_body`, `ticket_url` |
+| | Ticket dokončen | `TicketCompleted` | `ticket_id` |
+| | Úkol selhal | `TicketFailed` | `ticket_id`, `error_message` |
+| | Úkol zrušen | `TicketCancelled` | `ticket_id` |
+| **Prostory** | Zpráva přijata | `MessageReceived` | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` |
+| | Prostor smazán / archivován | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | Změnilo se zřízení prostoru | `SpaceProvisioningChanged` | `space_id`, `status` |
+| **Prostředí** | Změnil se stav prostředí | `EnvironmentStatusChanged` | `space_id`, `environment_id`, `status` |
+| | Prostředí připraveno | `EnvironmentReady` | `space_id`, `environment_id`, `url` |
+| | Prostředí zrušeno | `EnvironmentDestroyed` | `space_id`, `environment_id` |
+| | Proces prostředí skončil | `EnvironmentProcessExited` | `space_id`, `environment_id`, `component_id`, `exit_code` |
+| **Pracovní prostor** | Repozitář přidán | `RepoAdded` | `repo_id`, `repo_local_path`, `repo_name`, `analyze_architecture` |
+| | Dovednost aktualizována | `SkillUpdated` | `slug`, `origin`, `computed_hash`, `scan_verdict` |
+| | Překročen rozpočtový práh | `BudgetThresholdCrossed` | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` |
+| | Nahrávání schůzky zastaveno | `MeetingRecordingStopped` | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` |
+
+**Další způsoby spuštění:** Ručně (deklarované vstupy; Repozitář nastaví `repo_id`, `repo_local_path`, `repo_full_name`, `repo_owner`, `repo_name`), Plán (`trigger_id`, `planned_at`), Webhook (`trigger_id`, `raw_body`, `payload`, `eventAction`).
+
+**Události mimo spouštěče (pouze aplikace, upozornění a probuzení):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, `Task*`, `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest`, `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`, `PrWatch*`, `PipelineRun*`, `PipelineNotificationRequested`, `TicketReassigned`, `TicketDetailsUpdated`, `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged`, `Workspace*`, `ImportedAuthorityAccepted`, `CalendarAuthExpired`, `MeetingStartingSoon`, `RigControlChanged`, `RigReaped`, `RigClosedEvent`.
 
 ## Viz také
 
-- [Pipelines a automatizace](/cs-CZ/prirucka/koncepty/pipelines/)
-- [Vytvořte pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
-- [Nastavte spouštěče pipeline](/cs-CZ/prirucka/navody/spoustece-pipeline/)
-- [Spusťte pipeline ručně](/cs-CZ/prirucka/navody/spusteni-pipeline/)
-- [Události domény](/cs-CZ/prirucka/referencni-prirucka/domenove-udalosti/): spouštěcí události a proměnné, které posílají
+- [Pipeline a spouštěče](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
+- [Tickety, pipeline a orchestrace](/cs-CZ/prirucka/koncepty/tickety/)
+- [Konfigurace agenta a životní cyklus ticketu](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/)

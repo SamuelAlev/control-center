@@ -1,78 +1,60 @@
 ---
 title: Hızlı başlangıç
-description: Control Center'ı kurun, bir ajanı yapılandırın ve deponuzda çalışmasını izleyin.
+description: Control Center'ı kurun ve beş dakika içinde bir AI ajanına ilk görevinizi gönderin.
 slug: tr-TR/kilavuz/hizli-baslangic
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-Bu, hiçbir şeyden yola çıkıp kendi kodunuz üzerinde çalışan bir ajana ulaşmanın en kısa eksiksiz yoludur. Adımları sırayla izleyin; her adım kendinden öncekine dayanır.
+import { Steps } from '@astrojs/starlight/components';
 
-Git'e, bir GitHub hesabına ve ayrıca ya bir model sağlayıcısı hesabına (Anthropic, OpenAI, Codex, Cursor, Kimi Code veya API anahtarı olan herhangi bir sağlayıcı) ya da kurulu bir Claude Code CLI'ye ihtiyacınız var. Geri kalan her şey yol boyunca kurulur.
+Yeni bir kurulumdan deponuzda çalışan bir ajana kadar şu adımları izleyin.
 
-## 1. Adım: Kurun ve başlatın
+**Gerekenler:** Git, bir GitHub (ya da GitLab/Bitbucket) hesabı ve ayrıca ya bir model sağlayıcısı hesabı (Anthropic, OpenAI, Codex, Cursor, Kimi Code veya bir API anahtarı) ya da yerel olarak kurulu bir Claude Code CLI.
 
-Control Center'ı [Kurulum](/tr-TR/kilavuz/kurulum/) sayfasında anlatıldığı gibi kurun, ardından açın.
-
-İlk açılışta masaüstü **Control Center'a hoş geldiniz** ekranını gösterir. **Bu uygulamada çalıştır** seçeneğini seçin. Control Center bu makinede kendi sunucusunu başlatır; **Sunucu etkinliği** paneli ilerlemesini gösterir, ardından kurulum açılır.
-
-:::note[Hiçbir şey kurmak istemiyor musunuz?]
-Aynı uygulama [app.usectrl.dev](https://app.usectrl.dev) adresinde tarayıcıda çalışır, ancak bir tarayıcı sekmesi sunucuyu barındıramaz; bu yüzden sunucuyu siz çalıştırırsınız. Bkz. [Kurulum](/tr-TR/kilavuz/kurulum/#tarayıcınızda-kullanın).
+:::tip[Bir ekip arkadaşının sunucusuna mı katılıyorsunuz?]
+Ondan bir davet veya eşleştirme bağlantısı isteyin, ilk açılışta **Eşleme bağlantısı yapıştır** seçeneğine tıklayın ve **Adım 5**'e geçin.
 :::
 
-## 2. Adım: İlk kurulumu tamamlayın
+<Steps>
 
-Kurulum adımları sırayla çalışır. Kendi sunucusunu çalıştıran bir masaüstünde sunucu sahibisiniz ve hepsini görürsünüz:
+1. **Kurun ve başlatın**
 
-1. **Siz**: kullanıcı adınızı seçin.
-2. **Oturum açma**: bu sunucunun kişileri GitHub, Google Calendar ve Linear'a nasıl oturum açtıracağını seçin — **Control Center’ın uygulamalarını kullan**, **Kendi uygulamalarımı kullan** ya da **Özel bir Connect sunucusu kullan**. Kendi uygulamalarınızla **GitHub uygulamamı oluştur** GitHub'ı tek adımda kurar. Bunu daha sonra **Ayarlar → Sunucu → Tek oturum açma** bölümünden değiştirebilirsiniz.
-3. **Bağlan**: GitHub'a oturum açın ya da bir GitLab veya Bitbucket token'ı yapıştırın.
-4. **Çalışma alanı**: ilk çalışma alanınızı adlandırın ve isterseniz bir logo seçin. Bunu oluşturmak altı ajanı — bir CEO ile `qa`, `architect`, `engineer`, `librarian` ve `content-synthesizer` — ve yerleşik pipeline'ları tohumlar.
-5. **Sandbox**: bir sandbox tercihini kaydeder. Her iki seçenek de devam etmenizi sağlar.
-6. **Adaptör**: ajanların varsayılan olarak kullanacağı adaptörü ve modeli seçin. **Control Center (built-in)** seçeneğini seçin, ardından görünen sağlayıcı seçicisini kullanarak bir model sağlayıcısında oturum açın; bir sağlayıcı bağlanana kadar model listesi boş kalır. Seçiminiz, tohumlanan her ajana uygulanır.
-7. **Ses (isteğe bağlı)**: dikte için cihaz üzerinde bir konuşma modeli kurun ya da atlayın.
+   Uygulamayı indirip açın (bkz. [Kurulum](/tr-TR/kilavuz/kurulum/)). **Control Center'a hoş geldiniz** ekranında **Bu uygulamada çalıştır** seçeneğini seçin. **Sunucu etkinliği** paneli başlangıcı izler, ardından kurulum açılır.
 
-Control Center ardından çalışma alanınızın gelen kutusunu açar.
+2. **Kurulumu tamamlayın**
 
-:::note[Bir ajan çalıştırmasını sınırlayan şey]
-Ajan komutları, mevcut olduğu yerde ana makinenin işletim sistemi sandbox'ında çalışır. Her konuşma, depolarınızın kendi kopyasında çalışır. Her platformun neleri desteklediği için bkz. [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/).
-:::
+   - **Siz:** kullanıcı adınızı seçin.
+   - **Oturum açma:** **Control Center’ın uygulamalarını kullan** (en hızlı), **Kendi uygulamalarımı kullan** (tek adımda **GitHub uygulamamı oluştur** seçeneği kullanılabilir) veya **Özel bir Connect sunucusu kullan** seçeneğini seçin.
+   - **Bağlan:** GitHub'da oturum açın veya bir GitLab ya da Bitbucket token'ı yapıştırın.
+   - **Çalışma alanı:** ilk çalışma alanınıza bir ad verin. Altı ajanla başlar (`ceo`, `qa`, `architect`, `engineer`, `librarian` ve `content-synthesizer`) ve yerleşik pipeline'lar eklenir.
+   - **Sandbox:** sandbox tercihinizi seçin.
+   - **Adaptör:** **Control Center (built-in)** seçeneğini seçin ve model listesinin dolması için bir model sağlayıcısında oturum açın. Seçiminiz, kurulan altı ajanın tamamına uygulanır.
+   - **Ses (isteğe bağlı):** dikte için cihaz üzerinde bir konuşma modeli kurun veya şimdilik atlayın.
 
-## 3. Adım: Bir depo ekleyin
+3. **Bir depo ekleyin**
 
-**Ayarlar → Çalışma alanı → Depolar** bölümüne gidin ve **Depo ekle**'ye tıklayın.
+   **Ayarlar → Çalışma alanı → Depolar** bölümünü açın ve **Depo ekle** düğmesine tıklayın. Sunucu makinesindeki klasörlere göz atın, `origin` değeri GitHub, GitLab veya Bitbucket'a işaret eden bir Git checkout'unu işaretleyin ve kaydedin.
 
-İletişim kutusu, sunucuyu çalıştıran makinedeki klasörleri kullanıcının ana dizininden başlayarak gösterir. Kontrol deponuzu (checkout) işaretleyin ve kaydedin. `origin` uzak deposu github.com, gitlab.com veya bitbucket.org adresine işaret eden bir git checkout'u olmalıdır.
+4. **Ajanınızın modelini kontrol edin**
 
-## 4. Adım: Bir ajanın adaptörünü ve modelini kontrol edin
+   **Ayarlar → Çalışma alanı → Ajanlar** bölümünü açın, `engineer` ajanını seçin ve **Adaptör** ile **Model** alanlarının dolu olduğunu doğrulayın. (Daha sonra oluşturduğunuz ek çalışma alanlarındaki ajanlar boş başlar ve ikisinin de ayarlanması gerekir.)
 
-**Ayarlar → Çalışma alanı → Ajanlar** bölümüne gidin ve `engineer` ajanını seçin. **Ayarlar** sekmesinde **Adaptör** ve **Model** alanlarının, ilk kurulumda seçtiklerinizi gösterdiğini kontrol edin. Daha sonra oluşturduğunuz bir çalışma alanındaki ajanlar bunlar olmadan başlar: ikisini de burada ayarlayın ve **Değişiklikleri kaydet** düğmesine basın.
+5. **Bir görev gönderin**
 
-## 5. Adım: Ajana bir görev gönderin
+   Kenar çubuğunda **Alanlar** yanındaki **+** simgesine tıklayın, alana bir ad verin, **Ajan ekle** altına `engineer` ekleyin ve **Oluştur** düğmesine tıklayın. Depo için küçük bir görev yazın ve Enter tuşuna basın.
 
-1. Kenar çubuğunda **Alanlar** bölümünü bulun ve **+** düğmesine tıklayın.
-2. Alana bir ad verin, **Ajan ekle** altında `engineer` ajanını ekleyin ve oluşturun.
-3. Kaydettiğiniz depoya yönelik somut, küçük bir görev yazın ve Enter'a basın.
+   Control Center alana, deponuzun kendi yalıtılmış bir kopyasını verir. Yerel checkout'unuza asla dokunulmaz.
 
-Control Center bu konuşma için çalışma alanının depolarından copy-on-write bir worktree sağlar ve çalıştırmayı gönderir. Kaynak checkout'unuza asla dokunulmaz.
+6. **Çalışmasını izleyin**
 
-## 6. Adım: Çalışmasını izleyin
+   Ajan akıl yürütmesini, araç çağrılarını ve düzenlemelerini akıttığı sürece gönder düğmesi bir durdur düğmesine dönüşür. İş bittiğinde **Ayarlar → Çalışma alanı → Ajanlar → `engineer` → Günlükler** bölümünü açarak çalıştırma özetini, süresini ve durumunu görün.
 
-Sırayla şunları görmelisiniz:
-
-- Bu konuşmada bir ajan çalıştığı için Composer'ın gönderme düğmesinin bir durdurma düğmesine dönüşmesi
-- Ajanın akıl yürütmesinin, araç çağrılarının ve metninin döküme akması
-- Çalıştırma bittiğinde gönderme düğmesinin geri gelmesi
-
-Ardından **Ayarlar → Çalışma alanı → Ajanlar** bölümünü açın, ajanı seçin ve **Loglar** sekmesine bakın: durumu, süresi ve üzerinde çalıştığı adaptörle birlikte tek bir çalıştırma satırı.
-
-Döngü budur. Control Center'daki diğer her şey — pull request incelemesi, pipeline'lar, biletler, toplantılar, Slack — buna bağlıdır.
+</Steps>
 
 ## Sonraki adımlar
 
-- [İlk çalışma alanınız](/tr-TR/kilavuz/ogreticiler/ilk-calisma-alani/): aynı konu, daha yavaş, yalıtım modeli açıklanmış olarak
-- [İlk pull request'inizi inceleyin](/tr-TR/kilavuz/ogreticiler/ilk-pr/): bir ajanın dalını incelemeden ve birleştirmeden geçirin
-- [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/): bir ajan nelerden oluşur
-- [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/): ajan formunun geri kalanı
-- [Bir orkestrasyon çalıştırma](/tr-TR/kilavuz/nasil-yapilir/orkestrasyon-calistirma/): tek hedef, tek onay, üretilmiş bir pipeline
-- [Bir cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/): filoyu her yerden takip edin
-- [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/): masaüstü, web ve telefon istemcilerinin sunucuyla ilişkisi
+- [İlk çalışma alanınız](/tr-TR/kilavuz/ogreticiler/ilk-calisma-alani/): çalışma alanlarını ağır ağır gözden geçirin ve yalıtımın nasıl işlediğini görün
+- [İlk pull request'inizi inceleyin](/tr-TR/kilavuz/ogreticiler/ilk-pr/): diff'leri inceleyin, satır içi yorum yapın ve birleştirin
+- [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/): thread'ler, @-bahsetmeler, modlar ve dallanma
+- [Plan modu ve Plan Studio](/tr-TR/kilavuz/nasil-yapilir/plan-studio/): büyük istekleri onaylanmış bir plana dönüştürün
+- [Telefon uygulaması ve aygıt eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/): yolda ajanları yönlendirin ve eylemleri onaylayın

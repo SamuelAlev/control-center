@@ -1,11 +1,11 @@
 ---
 title: Introduction
-description: Control Center is the cockpit for multi-agent software development.
+description: Control Center brings AI agents, code reviews, tickets, docs, and meetings into one workspace.
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center gives you command over a fleet of AI coding agents. Spawn agents, watch them work in real time, review their PRs and manage repos, workspaces and integrations — from a native desktop app, a browser, or your phone.
+Control Center is a workspace where you and AI agents ship work together. Chat with agents, track tickets, write docs, record meetings, review pull requests, and automate multi-step workflows from your desktop, a browser, or your phone.
 
 <div className="docs-start not-content">
   <LinkButton href="/manual/quick-start/" icon="right-arrow">Quick start</LinkButton>
@@ -14,34 +14,48 @@ Control Center gives you command over a fleet of AI coding agents. Spawn agents,
 
 ## What you can do
 
-- **Message agents**: spaces are the primary way to drive the fleet. @-mention an agent and it works in its own copy of your repositories, so several can code and review in parallel without touching your checkout
-- **Orchestrate the big asks**: give the orchestrator a goal, approve the whole-team plan it proposes once and a generated [pipeline](/manual/concepts/pipelines/) runs it
-- **Review and merge PRs** with a built-in diff viewer, inline comments and AI-powered review
-- **Hand agents disposable machines**: a [rig](/manual/guides/use-rigs/) is a throwaway VM (a browser, a desktop, a phone, or an enclosed terminal) that the agent drives while you watch live and can take over
-- **Automate workflows** with DAG-based pipelines triggered by events or schedules
-- **Manage knowledge** with workspace-scoped memory, facts and policies
-- **Track work** with vendor-agnostic tickets, projects and delegation
-- **Record meetings** with capture, transcription and diarization on your own machines, then summarized into notes, action items and decisions
-- **See your day** with Google Calendar sync, RSVP, meeting alerts and record-and-link
-- **Act from your phone**: [pair it](/manual/guides/pair-a-device/) with your server to answer approvals, follow and steer conversations, triage tickets and review PRs, with notifications when something needs you
-- **Drive agents from Slack**: bridge a workspace to a chat app and mention the bot, reply in a Slack thread, or file a ticket with a slash command — over an outbound connection, so no public endpoint is needed
-- **Integrate** with GitHub, GitLab, Bitbucket, Linear, Slack and Google Calendar, and reach Control Center's own tools from other agents over MCP
+<CardGrid>
+  <LinkCard
+    title="Work in spaces"
+    href="/manual/guides/spaces/"
+    description="Chat with teammates and agents on one topic. Code changes happen in an isolated copy of your repo, so your local files stay safe."
+  />
+  <LinkCard
+    title="Docs, tickets, and meetings"
+    href="/manual/guides/manage-tickets/"
+    description="Write Markdown docs and whiteboards, manage tickets, sync Google Calendar, and record meetings with speaker labels and summaries."
+  />
+  <LinkCard
+    title="Review pull requests"
+    href="/manual/guides/review-merge-pr/"
+    description="Inspect diffs, run AI code reviews, comment inline, and merge GitHub, GitLab, or Bitbucket PRs without switching tabs."
+  />
+  <LinkCard
+    title="Automate and orchestrate"
+    href="/manual/guides/plan-studio/"
+    description="Turn big requests into approved plans, set long-running goals, or run event- and schedule-driven pipelines."
+  />
+</CardGrid>
 
-## You do not have to install it
+You can also hand agents disposable virtual machines (**rigs**) to test apps live, drive agents from **Slack**, act on approvals from your **phone**, and connect external tools over **MCP**.
 
-The same application runs in your browser at [app.usectrl.dev](https://app.usectrl.dev).
-Every client is a thin renderer over a server that owns your data and does the
-work: the desktop can run that server for you, while the web app connects to one
-you run. See [Install](/manual/install/#use-it-in-your-browser) and
-[Deployment and clients](/manual/concepts/deployment/).
+## Start by role
 
-## Next steps
+- **New to Control Center (PMs, designers, or anyone):** follow [Quick start](/manual/quick-start/), then explore [Spaces](/manual/guides/spaces/), [Documents](/manual/guides/documents/), and [Meetings](/manual/guides/record-meeting/).
+- **Developers:** [Add repositories and search code](/manual/guides/add-repos/), [Run agents in parallel](/manual/guides/parallel-agents/), and [Review pull requests](/manual/guides/review-merge-pr/).
+- **Admins & self-hosters:** [Self-host a server](/manual/guides/run-headless-server/), [Configure guardrails](/manual/guides/configure-guardrails/), and [Set up SSO](/manual/guides/sso-oidc/).
+
+## Desktop or browser?
+
+Use the desktop app for the simplest setup (it runs the server for you), or open [app.usectrl.dev](https://app.usectrl.dev) in your browser and connect to a server you run. Your data stays on your server either way. See [Install](/manual/install/) and [Architecture and deployment](/manual/concepts/architecture/).
+
+## Explore the manual
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Install" href="/manual/install/" description="Downloads, system requirements and where the server runs." />
-  <LinkCard title="Quick start" href="/manual/quick-start/" description="The shortest complete path to an agent working on your repo." />
-  <LinkCard title="Tutorials" href="/manual/tutorials/" description="Longer lessons, in order, starting with your first workspace." />
-  <LinkCard title="Guides" href="/manual/guides/" description="Recipes for one task at a time: add repos, configure guardrails or pair your phone." />
-  <LinkCard title="Concepts" href="/manual/concepts/" description="Why the product works the way it does, starting with deployment and clients." />
-  <LinkCard title="Reference" href="/manual/reference/" description="Complete tables for routes, MCP tools, keyboard shortcuts and the server CLI." />
+  <LinkCard title="Install" href="/manual/install/" description="Downloads, system requirements, and first launch." />
+  <LinkCard title="Quick start" href="/manual/quick-start/" description="Run your first agent on a real repo in five minutes." />
+  <LinkCard title="Tutorials" href="/manual/tutorials/" description="Four short hands-on lessons, in order." />
+  <LinkCard title="How-to guides" href="/manual/guides/" description="Step-by-step recipes grouped by workflow." />
+  <LinkCard title="Concepts" href="/manual/concepts/" description="Short explanations of how Control Center works." />
+  <LinkCard title="Reference" href="/manual/reference/" description="Commands, tools, settings, shortcuts, and glossary." />
 </div>

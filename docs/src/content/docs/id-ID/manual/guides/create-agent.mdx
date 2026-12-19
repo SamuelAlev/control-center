@@ -1,79 +1,63 @@
 ---
 title: Buat dan konfigurasi agen
-description: Tambahkan agen ke ruang kerja, berikan adapter, model, skill, dan izin kepadanya, lalu pastikan agen dapat berjalan.
+description: Tambahkan agen kustom, pilih adapter dan model-nya, lampirkan skill, atur izin, dan kelompokkan ke dalam tim.
 slug: id-ID/panduan-pengguna/panduan-praktis/buat-agen
-sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
+sourceHash: 11a20a706fbae8aa591449591d0de3d013d20f17
 ---
 
-Setiap ruang kerja disemai dengan enam agen — seorang CEO beserta `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer` — sehingga biasanya Anda sudah memiliki agen sebelum mengonfigurasi satu pun.
+Setiap ruang kerja baru dimulai dengan enam agen: `ceo`, `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer`. Anda dapat menyesuaikan agen tersebut atau membuat sebanyak agen dan tim baru yang Anda butuhkan.
 
 ## Sebelum memulai
 
-- Agen akan memerlukan backend. Hubungkan penyedia untuk harness bawaan di **Pengaturan → Server → Penyedia model**, atau pasang CLI Claude Code di mesin yang menghosting `cc_server`.
-- Jika Anda ingin agen membawa skill, pasang dulu skill tersebut di **Pengaturan → Ruang kerja → Skill**. Formulir agen hanya memungkinkan Anda mengaktifkan skill yang sudah ada di ruang kerja.
+- Hubungkan penyedia model di bawah **Pengaturan → Server → Penyedia model** (atau pasang CLI Claude Code di mesin server).
+- Pasang skill ruang kerja yang ingin Anda lampirkan di bawah **Pengaturan → Ruang kerja → Skill**.
 
-## Tambahkan agen
+## Buat agen
 
-1. Buka **Pengaturan → Ruang kerja → Agen**.
-2. Klik **Baru** di sebelah filter daftar agen.
+1. Buka **Pengaturan → Ruang kerja → Agen** dan klik **Baru**.
+2. Isi tab **Pengaturan**:
+   - **Nama:** pengenal singkat yang dipakai setelah `@` (satu kata atau garis bawah — sebutan di composer berhenti pada tanda hubung, titik, atau spasi).
+   - **Prompt sistem:** instruksi tambahan opsional yang ditambahkan ke prompt agen.
+   - **Melapor kepada:** tautan bagan organisasi opsional (tidak memengaruhi pendelegasian tim).
+   - **Adapter & Model:** pilih **Control Center (built-in)** beserta model dari penyedia yang terhubung, atau **Claude Code** jika CLI-nya terpasang di server.
+   - **Skill:** klik chip untuk mengaktifkan atau menonaktifkan skill ruang kerja. (Skill yang dicakup repo dimuat otomatis; lihat [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/#skill-dengan-cakupan-repo).)
+   - **Lanjutan → Batas waktu diam (menit):** hentikan run yang macet setelah 1–240 menit tanpa keluaran (kosong memakai default mode).
+3. Klik **Simpan perubahan**.
 
-Agen bernama **Agen tanpa nama** dibuat dan dipilih, dengan tab **Pengaturan** pada panel detailnya terbuka.
+Pada agen bawaan, **Reset ke default** memulihkan judul, persona, skill, dan garis pelaporan aslinya setelah disimpan. Untuk menghapus agen, gulir ke **Zona berbahaya** dan klik **Hapus**.
 
-## Beri nama
-
-- **Nama** — pengenal pendek yang dipakai dalam @-mention, misalnya `alice`. Gunakan satu kata, atau garis bawah: mention berhenti pada tanda hubung, titik, atau spasi, sehingga nama yang berisi salah satunya tidak dapat disebutkan.
-- **Prompt sistem** — instruksi tambahan opsional, disuntikkan sebagai bagian "Agent instructions"; bagian ini tidak menggantikan sisa prompt yang dirakit.
-- **Melapor ke**: agen lain. Ia tidak memutuskan kepada siapa pemimpin tim mendelegasikan pekerjaan.
-
-Klik **Simpan perubahan** di bagian bawah formulir. Pada agen yang disemai, **Reset ke default** di sebelahnya mengembalikan judul, persona, skill, dan jalur pelaporan bawaan; tidak ada yang ditulis sebelum Anda menyimpan.
-
-## Berikan adapter dan model
-
-Dropdown **Adapter** mencantumkan runner yang benar-benar dimiliki host server: **Control Center (built-in)** selalu ada, dan **Claude Code** ketika CLI-nya terdeteksi di host itu. Penyedia model seperti Anthropic, OpenAI, atau Cursor terpasang ke adapter bawaan, bukan sebagai runner terpisah.
-
-:::note[Adapter kosong berarti loop bawaan]
-Jika model juga tidak disetel, ia meminta default kepada Anthropic, sehingga agen yang sama sekali tidak disetel hanya berjalan jika Anda telah menghubungkan akun Anthropic. Agen spesialis yang disemai tidak menyertakan keduanya; setel keduanya pada agen mana pun yang ingin Anda gunakan.
+:::note[Adapter default]
+Agen tanpa adapter akan kembali ke **Control Center (built-in)** dengan model default Anthropic. Agen bawaan di ruang kerja tambahan dimulai tanpa pengaturan — pilih adapter dan model sebelum menjalankannya.
 :::
 
-Untuk adapter bawaan, daftarnya diambil langsung dari penyedia yang Anda hubungkan di **Pengaturan → Server → Penyedia model**, sehingga penyedia tanpa kredensial tersimpan tidak menyumbang model apa pun.
+## Atur izin
 
-## Tambahkan skill
+Agen tidak memiliki sakelar izin individual. Aturan untuk commit, push, membuka PR, akses jaringan, dan perintah host berada di bawah **Pengaturan → Ruang kerja → Izin agen**, tempat Anda dapat membatasi aturan apa pun ke satu agen. Lihat [Pagar pengaman dan kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/).
 
-Di bawah **Skill**, ketuk chip untuk mengaktifkan atau menonaktifkan skill yang terpasang di ruang kerja ini.
+## Bangun tim agen
 
-Skill milik repo tidak dapat Anda pilih di sini. Lihat [Skill dalam cakupan repo](/id-ID/panduan-pengguna/konsep/model-agen/#skill-dengan-cakupan-repo).
+Sebuah **tim** mengelompokkan agen di bawah **pemimpin** yang mengoordinasikan pekerjaan dan mendelegasikan subtugas.
 
-## Sesuaikan run
+1. Buka **Pengaturan → Ruang kerja → Agen**, klik **Tim** di header, lalu klik **Tambah tim**.
+2. Masukkan **Nama tim** dan **Deskripsi** opsional, lalu klik **Buat**.
+3. Pilih **Pemimpin** dan opsional tambahkan **Instruksi operasional** yang diteruskan dengan setiap tugas yang dirutekan. (Tim dengan **Tidak ada pemimpin** tetap tidak aktif.)
+4. Gunakan **Tambah anggota** / **Hapus dari tim** untuk mengelola daftar anggota.
 
-- Di bawah **Lanjutan**:
-  - **Batas waktu diam (menit)**: hentikan run setelah selama ini tanpa keluaran (1 hingga 240). Biarkan kosong untuk memakai default per mode.
-
-## Berikan izin
-
-Agen tidak memiliki tombol izin sendiri. Apa yang boleh di-push, dibuka, di-merge, atau dijangkaunya ditetapkan oleh aturan aksi di **Pengaturan → Ruang kerja → Izin agen**, tempat sebuah aturan dapat dibatasi ke agen ini. Lihat [Atur pagar pengaman](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/).
+Rutekan pekerjaan ke tim dengan meminta agen memanggil `assign_ticket` dengan `team_id`-nya, atau melalui node **Pengiriman tim** pipeline (`allParallel` mengirim ke setiap anggota sekaligus; `manager` hanya mengirim ke pemimpin). Tim tidak memiliki space sendiri — tambahkan anggota ke space biasa jika Anda ingin ruang bersama.
 
 ## Pastikan agen dapat berjalan
 
-1. Buka **Pengaturan → Server → Penyedia model** dan pastikan adapter yang Anda pilih melaporkan versi yang terpasang, bukan "Tidak ditemukan". Klik **Segarkan** untuk memeriksa ulang — pemeriksaan berjalan di mesin yang menghosting `cc_server`, bukan di mesin yang sedang Anda lihat.
-2. Buka space dengan agen tersebut dan kirim pesan kepadanya, atau @-mention agen itu di space yang sudah ada.
-3. Kembali ke **Pengaturan → Ruang kerja → Agen**, pilih agen tersebut, lalu buka tab **Log**. Sebuah run seharusnya muncul dengan lencana status, durasi, waktu mulai, dan adapter yang digunakannya.
-
-Jika tidak ada run yang muncul sama sekali, telusuri [Diagnosis agen](/id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen/).
-
-## Hapus agen
-
-Pilih agen itu di daftar. Di tab **Pengaturan**, gulir ke **Zona berbahaya** di bagian bawah formulir lalu klik **Hapus**.
+1. Pastikan adapter melaporkan versi yang terpasang (bukan “Tidak ditemukan”) di **Pengaturan → Server → Penyedia model**; klik **Segarkan** untuk memeriksa ulang mesin server.
+2. Kirim pesan ke agen di sebuah space lalu periksa tab **Log** di bawah **Pengaturan → Ruang kerja → Agen**. Jika tidak ada yang muncul, lihat [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/#mendiagnosis-agen).
 
 ## Panduan terkait
 
-- [Jalankan agen secara paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
-- [Bangun tim agen](/id-ID/panduan-pengguna/panduan-praktis/bangun-tim-agen/)
-- [Kelola adapter dan model](/id-ID/panduan-pengguna/panduan-praktis/adapter/)
-- [Diagnosis agen](/id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen/)
-- [Referensi konfigurasi agen](/id-ID/panduan-pengguna/referensi/konfigurasi-agen/)
+- [Jalankan agen secara paralel dan bersama-sama](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
+- [Penyedia model dan adapter](/id-ID/panduan-pengguna/panduan-praktis/adapter/)
+- [Skill dan memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/)
+- [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
 
 ## Konsep terkait
 
-- [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/)
-- [Mode](/id-ID/panduan-pengguna/konsep/mode/)
-- [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)
+- [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/)
+- [Sandbox dan guardrail](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)

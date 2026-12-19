@@ -1,79 +1,57 @@
 ---
-title: Konfigurasikan guardrail
-description: Tetapkan peraturan benarkan, tanya dahulu dan tolak untuk tindakan ejen, ujinya dengan prob Bagaimana jika? dan laras autonomi setiap ruang.
+title: Guardrail dan polisi sandbox
+description: Tetapkan peraturan benarkan, tanya dahulu dan tolak untuk tindakan ejen, terapkan templat polisi, uji peraturan, dan semak sandbox OS pada pelayan anda.
 slug: ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Guardrail menentukan sama ada tindakan ejen berjalan, meminta kelulusan dahulu, atau ditolak. Ia dikuatkuasakan di sisi pelayan pada titik alat itu dipanggil, tidak pernah melalui arahan dalam prompt. Menulis peraturan memerlukan peranan `admin`.
+Control Center menguatkuasakan dua lapisan bebas: **guardrail** (peraturan benarkan / tanya dahulu / tolak yang disemak di sisi pelayan pada setiap panggilan alat) dan **sandbox OS** (Seatbelt pada macOS, bubblewrap pada Linux/WSL2) yang dikonfigurasi semasa pelayan dimulakan.
 
-## Tetapkan keputusan untuk satu tindakan
+## Konfigurasikan guardrail tindakan
 
-1. Pergi ke **Tetapan → Ruang kerja → Kebenaran ejen**
-2. Pilih skop dengan kawalan bersegmen: **Ruang kerja**, **Ejen** (kemudian pilih
-   ejen itu), atau **Ruang** (kemudian pilih ruang itu)
-3. Pada baris bagi tindakan itu, pilih **Benarkan**, **Tanya dahulu** atau **Tolak**
-4. Untuk membuang peraturan yang anda tetapkan, tekan butang set semula yang
-   muncul di hujung baris itu (**Kosongkan ke diwarisi**) — keputusannya kembali
-   kepada skop yang lebih luas
+Memerlukan peranan `admin`. Buka **Tetapan → Ruang kerja → Kebenaran ejen**:
 
-Setiap baris menunjukkan dari mana tetapannya datang: **Skop ini**, **Diwarisi** atau **Lalai terbina**. **Padam ruang, pipeline dan larian** serta **Ubah pipeline, pencetus dan jadual** tidak menawarkan **Benarkan**: seseorang menjawab setiap satu. Tindakan dan lalai mereka disenaraikan dalam [Guardrails](/ms-MY/manual-pengguna/konsep/guardrail/#actionclass-taksonomi-yang-sengaja-ditutup).
+1. Pilih skop: **Ruang kerja**, **Ejen**, atau **Ruang**. Skop yang lebih sempit diutamakan (**Ruang > Ejen > Ruang kerja > Pratetap mod > Lalai**).
+2. Tetapkan setiap tindakan kepada **Benarkan**, **Tanya dahulu**, atau **Tolak** (klik **Kosongkan ke diwarisi** untuk mengalih keluar penggantian). Prompt **Tanya dahulu** yang tidak dijawab ditolak secara automatik.
+   - *Sentiasa bertanya:* **Padam ruang, pipeline dan larian** dan **Ubah pipeline, pencetus dan jadual** tidak pernah menawarkan **Benarkan**.
+3. **Templat:** di bawah **Templat polisi**, terapkan **Ketat**, **Seimbang**, atau **Longgar** (semuanya menyekat push ke `main`, `master`, `release/*`, dan `production`). Gunakan **Salin polisi** / **Tampal polisi** untuk menyalin merentas ruang kerja.
+4. **Probe Bagaimana jika?:** uji tindakan + arahan pilihan (contohnya `git push origin main`), ejen, ruang, dan mod untuk melihat keputusan tepat dan peraturan yang menang.
 
-Skop yang lebih sempit menang: peraturan **Ruang** mengatasi peraturan **Ejen**, yang mengatasi peraturan **Ruang kerja**, jadi **Benarkan** di peringkat ruang kerja tidak mengatasi **Tolak** yang ditetapkan untuk ruang. **Tanya dahulu** tanpa sesiapa yang bersambung untuk menjawab ditolak.
+### Kelulusan berterusan dan dail autonomi
 
-Titik semak: tetapkan **Push ke remote** kepada **Tolak** pada skop ruang kerja,
-kemudian jalankan prob Bagaimana jika? di bawah pada `git push origin main`.
-Hasilnya berbunyi `deny` dengan sumber `workspace`.
+- **Kelulusan berterusan (`Approve for 8 hours`):** dengan skop ruang dan sasaran (contohnya cabang `feature/**`). Semak atau **Tarik balik** di bawah baris tindakan itu di bawah **Kebenaran ejen → Ruang**. Ia tidak sekali-kali mengatasi **Tolak**.
+- **Dail autonomi:** dalam **Urus peserta** sesebuah ruang, tetapkan setiap ejen kepada **Lalai** (= Bertindak dengan kelulusan), **Cadang sahaja** (menolak tindakan yang dikawal), **Bertindak dengan kelulusan**, atau **Bertindak bebas** (melangkau prompt lalai; peraturan **Tanya dahulu** yang jelas masih bertanya).
 
-## Mula daripada templat
+*Nota:* **Akses rangkaian** disemak pada permulaan larian — **Tolak** melumpuhkan rangkaian sandbox. Pembacaan fail Claude Code melepasi hook (hanya dibatasi oleh sandbox OS).
 
-1. Pada halaman yang sama, di bawah **Templat polisi**, pilih **Ketat**, **Seimbang** atau **Longgar** dan tekan **Terapkan**
-2. Laraskan baris tunggal dalam matriks seperti di atas
+## Semak sandbox OS pada pelayan
 
-Templat menulis peraturan ruang kerja biasa, menggantikan tetapan ruang kerja anda bagi setiap tindakan yang dinyatakannya. Setiap templat menolak push ke `main`, `master`, `release/*` dan `production`. **Salin polisi** dan **Tampal polisi** memindahkan peraturan ruang kerja ke ruang kerja lain.
+Buka **Tetapan → Pelayan → Penyelenggaraan → Sandbox** (menunjukkan bahagian belakang hos pelayan; suis dan pemilih di sana hanya keutamaan peranti tempatan), atau semak log permulaan pelayan:
 
-## Semak dan batalkan kelulusan sementara
+- `sandbox=native`: setiap larian dibalut dalam sandbox OS.
+- `sandbox=unavailable`: hos tiada bahagian belakang (Windows, atau Linux tanpa `bubblewrap`/`socat`). Hanya larian yang dipertanggungjawabkan kepada **pemilik pelayan** dimulakan; orang lain ditolak dengan *"Pelayan ini tiada sandbox, jadi hanya pemiliknya boleh menjalankan ejen di sini."*
+- `sandbox=off`: dimulakan dengan `--sandbox off` (`CC_SERVER_SANDBOX=off`). Setiap larian ahli bermula tanpa sekatan pada hos.
 
-Menjawab kad kelulusan dengan **Luluskan selama 8 jam** menulis kelulusan sementara: peraturan yang membenarkan jenis tindakan yang sama tanpa bertanya sehingga ia tamat.
+:::caution[Linux dan WSL2]
+Dengan bubblewrap dipasang dan sandbox dihidupkan, dispatch natif kini gagal tertutup (walaupun untuk pemilik). Lihat [Sandbox, SSO, dan rujukan jambatan sembang](/ms-MY/manual-pengguna/rujukan/bahagian-belakang-kotak-pasir/#bahagian-belakang-kotak-pasir).
+:::
 
-1. Pergi ke **Tetapan → Ruang kerja → Kebenaran ejen** dan pilih skop. Kelulusan ditulis untuk ruang tempat soalan itu datang, jadi pilih **Ruang** dan kemudian ruang itu
-2. Di bawah baris tindakan itu, baca entri: apa yang dibenarkannya (contohnya, push ke cawangan yang sepadan dengan `feature/**`), siapa yang memberikannya dan bila ia tamat
-3. Untuk menamatkannya sekarang, tunjuk pada entri dan tekan **Tarik balik**. Ejen akan bertanya semula bermula dari tindakan seterusnya
+## Geran boleh laksana (macOS)
 
-Kelulusan sementara tidak sekali-kali mengatasi **Tolak**: jika anda menetapkan tindakan kepada **Tolak** semasa satu kelulusan sementara berjalan, entrinya berbunyi **tidak berkuat kuasa semasa ditolak** sehingga ia tamat atau anda membatalkannya.
+Pada macOS, menjalankan binari daripada folder direktori home di luar toolchain atau worktree akan meminta sekali dan menyimpan **Dibenarkan** atau **Disekat** untuk ruang kerja. Semak atau **Tarik balik** keputusan di bawah **Tetapan → Pelayan → Sandbox → Geran boleh laksana** (admin boleh menarik balik).
 
-## Uji peraturan dengan prob Bagaimana jika?
+## Penyelesaian masalah
 
-1. Pada halaman yang sama, tatal ke **Bagaimana jika?**
-2. Pilih satu **Tindakan**
-3. Secara pilihan, isi **Perintah (pilihan)** (contohnya `git push origin main`), **Ejen (pilihan)**, **Ruang (pilihan)** dan **Modus**
-4. Baca hasilnya: keputusan, sebabnya dan **Sumber:**
-
-Probe menjalankan penyelesai yang sama dengan yang dijalankan ejen, jadi jawapannya tepat. Pilih mod baca-sahaja untuk melihat lapisan **Praset modus**, yang tidak ditunjukkan oleh matriks.
-
-## Tetapkan dail autonomi sesuatu ruang
-
-1. Buka ruang itu
-2. Buka **Urus peserta** dari pengepala ruang
-3. Di bawah **Autonomi** pada baris ejen, pilih **Lalai**, **Cadang sahaja**,
-   **Bertindak dengan kelulusan** atau **Bertindak bebas**
-
-**Cadang sahaja** menolak setiap tindakan yang dikawal, dan ejen mencadangkannya dalam mesej. **Bertindak bebas** hanya melangkau soalan yang tiada peraturan minta; peraturan **Tanya dahulu** tetap bertanya. **Lalai** berkelakuan seperti **Bertindak dengan kelulusan**.
-
-## Ketahui tempat guardrail tidak menjangkau
-
-- **Bacaan Claude Code** tidak pernah melalui pengawal. Arahan shell, tulisan fail dan panggilan web-nya melaluinya, dan push-nya melalui gerbang push seperti setiap ejen.
-- **Kata kerja keluaran sesuatu modus sendiri** (`submit_plan`, `propose_orchestration`) tidak disekat oleh **Cadang sahaja**, jadi modus itu tetap boleh menyerahkan hasilnya.
-- **Tanpa sandbox**, peraturan ini ialah keseluruhan penguatkuasaan, bukan barisan kedua. Semak kes mana yang anda hadapi dengan [Konfigurasi dasar sandbox](/ms-MY/manual-pengguna/panduan-cara/polisi-kotak-pasir/#semak-sama-ada-larian-ejen-anda-dikotak-pasirkan).
+- **Push ditolak secara tidak dijangka:** `Control Center policy: …` bermaksud peraturan menolaknya atau tamat masa; `… is not linked to this workspace` bermaksud sasaran tidak dipautkan; ketiadaan kelayakan push bermaksud log masuk ke GitHub, pasang Apl GitHub, atau semak geran tulis ahli.
+- **Larian ditolak dengan "tiada sandbox":** pada Linux pasang `bubblewrap socat` (lihat amaran di atas); pada Windows atau untuk membenarkan semua ahli tanpa sekatan, hanya pemilik pelayan boleh menggunakan `--sandbox off`.
 
 ## Panduan berkaitan
 
-- [Konfigurasikan polisi kotak pasir](/ms-MY/manual-pengguna/panduan-cara/polisi-kotak-pasir/)
 - [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
-- [Urus penyesuai dan model](/ms-MY/manual-pengguna/panduan-cara/penyesuai/)
+- [Kos, kebolehcerapan, dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
+- [Hoskan sendiri pelayan dan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
 
 ## Konsep berkaitan
 
-- [Guardrail — satu polisi bagi setiap tindakan yang mengubah keadaan](/ms-MY/manual-pengguna/konsep/guardrail/)
-- [Modus](/ms-MY/manual-pengguna/konsep/modus/)
-- [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)
+- [Kotak pasir dan guardrail](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)
+- [Kotak pasir, SSO, dan rujukan jambatan sembang](/ms-MY/manual-pengguna/rujukan/bahagian-belakang-kotak-pasir/)

@@ -1,29 +1,28 @@
 import 'dart:math' as math;
 
+import 'package:cc_domain/features/documents/domain/canvas/canvas_geometry.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_board.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_chrome.dart';
-import 'package:control_center/features/documents/presentation/editor/canvas/canvas_theme.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_scene_painter.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_view.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/widgets.dart' hide Element;
-import 'package:markdraw/markdraw.dart' hide TextAlign;
+import 'package:flutter/widgets.dart';
 
-/// The zoom readout in the board's corner. It opens into zoom controls and a
-/// minimap of the whole board.
+/// The canvas zoom control: the current zoom, and a way back to seeing the
+/// whole drawing.
+///
+/// Collapsed it is three squares: the readout (which resets to 100%), zoom
+/// to fit, and a toggle. Expanded it gains the zoom buttons and a minimap
+/// below them. It opens to the right and upward, so the readout never moves.
 class CanvasZoomBar extends StatefulWidget {
   /// Creates a [CanvasZoomBar].
-  const CanvasZoomBar({
-    super.key,
-    required this.controller,
-    required this.canvasSize,
-  });
+  const CanvasZoomBar({super.key, required this.board});
 
-  /// The board's controller. The parent rebuilds this widget when it changes.
-  final MarkdrawController controller;
-
-  /// Size of the board on screen.
-  final Size canvasSize;
+  /// The board. The parent rebuilds this widget when it changes.
+  final CanvasBoard board;
 
   @override
   State<CanvasZoomBar> createState() => _CanvasZoomBarState();
@@ -36,14 +35,14 @@ class _CanvasZoomBarState extends State<CanvasZoomBar> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = context.ds;
-    final controller = widget.controller;
-    final percent = (controller.editorState.viewport.zoom * 100).round();
+    final board = widget.board;
+    final percent = (board.view.zoom * 100).round();
 
     final readout = CcTooltip(
       message: l10n.resetZoom,
       placement: CcTooltipPlacement.top,
       child: CcTappable(
-        onPressed: controller.resetZoom,
+        onPressed: board.resetZoom,
         semanticLabel: l10n.resetZoom,
         semanticValue: '$percent%',
         builder: (context, states) => Container(
@@ -74,7 +73,7 @@ class _CanvasZoomBarState extends State<CanvasZoomBar> {
     final fit = chip(
       l10n.documentZoomToFit,
       AppIcons.maximize2,
-      () => controller.zoomToFit(widget.canvasSize),
+      board.zoomToFit,
     );
     final toggle = chip(
       _open ? l10n.documentCanvasMinimapHide : l10n.documentCanvasMinimapShow,
@@ -85,7 +84,10 @@ class _CanvasZoomBarState extends State<CanvasZoomBar> {
     return CanvasChromeSurface(
       recessed: true,
       child: !_open
-          ? Row(mainAxisSize: MainAxisSize.min, children: [readout, fit, toggle])
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [readout, fit, toggle],
+            )
           : Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,96 +96,58 @@ class _CanvasZoomBarState extends State<CanvasZoomBar> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    chip(
-                      l10n.zoomOut,
-                      AppIcons.minus,
-                      () => controller.zoomOut(widget.canvasSize),
-                    ),
+                    chip(l10n.zoomOut, AppIcons.minus, board.zoomOut),
                     readout,
-                    chip(
-                      l10n.zoomIn,
-                      AppIcons.plus,
-                      () => controller.zoomIn(widget.canvasSize),
-                    ),
+                    chip(l10n.zoomIn, AppIcons.plus, board.zoomIn),
                     fit,
                     toggle,
                   ],
                 ),
-                _Minimap(controller: controller, canvasSize: widget.canvasSize),
+                _Minimap(board: board),
               ],
             ),
     );
   }
 }
 
-/// The whole board drawn small, with the part on screen outlined. Clicking
-/// or dragging moves the view there.
+/// The whole board at a glance, with the part on screen marked. Clicking or
+/// dragging on it moves the view there.
 class _Minimap extends StatelessWidget {
-  const _Minimap({required this.controller, required this.canvasSize});
+  const _Minimap({required this.board});
 
   static const _size = Size(180, 112);
 
-  final MarkdrawController controller;
-  final Size canvasSize;
+  final CanvasBoard board;
 
-  Rect get _visible => controller.editorState.viewport.visibleRect(canvasSize);
+  CanvasRect get _visible => board.view.visible(board.size);
 
-  /// The scene area the map shows: the board's content with a margin. It
-  /// does not follow the view, so panning away never shrinks the content;
-  /// an empty board maps the view itself.
-  Rect _world() {
-    final bounds = controller.editorState.scene.sceneBounds();
-    if (bounds == null) {
+  /// The part of the board the map shows: the drawing with a margin, so the
+  /// drawing fills the map. An empty board shows the view itself.
+  CanvasRect _world() {
+    final content = board.document.bounds;
+    if (content == null) {
       return _visible;
     }
-    final content = Rect.fromLTRB(
-      bounds.left,
-      bounds.top,
-      bounds.right,
-      bounds.bottom,
-    );
     return content.inflate(
       math.max(math.max(content.width, content.height) * 0.08, 16),
     );
   }
 
-  /// The view that draws [world] centred in the map.
-  static ViewportState _fit(Rect world) {
-    final scale = math.min(
-      _size.width / math.max(world.width, 1),
-      _size.height / math.max(world.height, 1),
-    );
-    final origin = Offset(
-      (_size.width - world.width * scale) / 2,
-      (_size.height - world.height * scale) / 2,
-    );
-    return ViewportState(offset: world.topLeft - origin / scale, zoom: scale);
-  }
+  /// The view that fits [world] into the map, centred.
+  static CanvasView _fit(CanvasRect world) =>
+      CanvasView.fit(world, _size, padding: 0, most: 64, least: 0.0001);
 
-  /// Centres the board's view on a point of the map. The point is held
-  /// inside the map, so a drag that leaves it stops at the content's edge.
-  void _centerOn(Offset local, ViewportState fit) {
+  void _centerOn(Offset local, CanvasView fit) {
     final inside = Offset(
       local.dx.clamp(0.0, _size.width),
       local.dy.clamp(0.0, _size.height),
     );
-    final scene = inside / fit.zoom + fit.offset;
-    final visible = _visible;
-    controller.applyResult(
-      UpdateViewportResult(
-        ViewportState(
-          offset: scene - Offset(visible.width / 2, visible.height / 2),
-          zoom: controller.editorState.viewport.zoom,
-        ),
-      ),
-    );
+    board.view = board.view.centredOn(fit.toBoard(inside), board.size);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.ds;
-    final dark = canvasIsDark(context);
-    final scene = controller.editorState.scene;
     final fit = _fit(_world());
     return Semantics(
       label: AppLocalizations.of(context).documentCanvasMinimap,
@@ -196,21 +160,12 @@ class _Minimap extends StatelessWidget {
           onPointerMove: (e) => _centerOn(e.localPosition, fit),
           child: ClipRect(
             child: ColoredBox(
-              color: canvasBoardColor(
-                parseColor(controller.canvasBackgroundColor),
-                dark: dark,
-                themeCanvas: t.canvas,
-              ),
+              color: board.theme.board,
               child: CustomPaint(
                 size: _size,
-                // The board's own painter, so the map shows the drawing
-                // itself. It repaints only when the board changes.
-                painter: StaticCanvasPainter(
-                  scene: dark ? CanvasDarkScene.of(scene) : scene,
-                  adapter: controller.adapter,
-                  viewport: fit,
-                  resolvedImages: controller.resolveImages(),
-                ),
+                // The board's own painting, so the map shows the drawing
+                // itself.
+                painter: _MinimapScenePainter(board, fit),
                 foregroundPainter: _MinimapViewPainter(
                   fit: fit,
                   view: _visible,
@@ -218,15 +173,9 @@ class _Minimap extends StatelessWidget {
                   fill: t.hoverStrong,
                   edge: t.lineStrong,
                   // Strokes thinner than this on the map are too faint to
-                  // read, so each element also gets a block.
+                  // read, so each node also gets a block.
                   blocks: fit.zoom < 0.25
-                      ? [
-                          for (final e in scene.activeElements)
-                            Rect.fromPoints(
-                              Offset(e.x, e.y),
-                              Offset(e.x + e.width, e.y + e.height),
-                            ),
-                        ]
+                      ? [for (final node in board.document.nodes) node.rect]
                       : const [],
                 ),
               ),
@@ -238,7 +187,36 @@ class _Minimap extends StatelessWidget {
   }
 }
 
-/// The outline of the part of the board on screen, over the map.
+class _MinimapScenePainter extends CustomPainter {
+  _MinimapScenePainter(this.board, this.fit) : super(repaint: board);
+
+  final CanvasBoard board;
+  final CanvasView fit;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..save()
+      ..scale(fit.zoom)
+      ..translate(-fit.origin.x, -fit.origin.y);
+    paintCanvasScene(
+      canvas,
+      CanvasScene(
+        document: board.document,
+        theme: board.theme,
+        layouts: board.layouts,
+        pathOf: board.pathOf,
+        images: board.images,
+      ),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_MinimapScenePainter oldDelegate) => true;
+}
+
+/// Marks each node and the part of the board on screen.
 class _MinimapViewPainter extends CustomPainter {
   _MinimapViewPainter({
     required this.fit,
@@ -249,26 +227,22 @@ class _MinimapViewPainter extends CustomPainter {
     required this.edge,
   });
 
-  /// Thinnest sliver of the outline left showing at the map's edge.
+  /// Thickness of the mark left for a view that is entirely off the map.
   static const _sliver = 3.0;
 
-  final ViewportState fit;
-  final Rect view;
-  final List<Rect> blocks;
+  final CanvasView fit;
+  final CanvasRect view;
+  final List<CanvasRect> blocks;
   final Color block;
   final Color fill;
   final Color edge;
 
   @override
   void paint(Canvas canvas, Size size) {
-    Rect map(Rect scene) => Rect.fromPoints(
-      fit.sceneToScreen(scene.topLeft),
-      fit.sceneToScreen(scene.bottomRight),
-    );
     final wash = Paint()..color = block.withValues(alpha: 0.25);
-    for (final scene in blocks) {
-      final rect = map(scene);
-      // Keep a small element visible as at least a speck.
+    for (final box in blocks) {
+      final rect = fit.rectToScreen(box);
+      // Keep a small node visible as at least a speck.
       canvas.drawRect(
         Rect.fromLTWH(
           rect.left,
@@ -281,7 +255,7 @@ class _MinimapViewPainter extends CustomPainter {
     }
     // A view panned off the content stays on the map as a sliver at the
     // nearest edge.
-    final raw = map(view);
+    final raw = fit.rectToScreen(view);
     final frame = Rect.fromLTRB(
       raw.left.clamp(0.0, size.width - _sliver),
       raw.top.clamp(0.0, size.height - _sliver),

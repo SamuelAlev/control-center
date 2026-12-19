@@ -1,90 +1,47 @@
 ---
-title: Minne och kunskap
-description: Hur Control Center lagrar agenters kunskap, vad som faktiskt når en agents prompt och varför minnesläsningar är fail-open.
+title: Minne och kodintelligens
+description: Hur arbetsytans minne (fakta, policyer, anteckningsblock) når agenters prompter, och hur kodgrafen, LSP, strukturell sökning och debuggern kompletterar varandra.
 slug: sv-SE/handbok/koncept/minne-och-kunskap
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## Vad minnet är till för
+Control Center ger agenter två slags varaktig medvetenhet: **minne** (vad ditt team beslutat och lärt sig) och **kodintelligens** (vad din kod definierar, anropar och kompilerar).
 
-Utan minne börjar varje agentkonversation från noll: samma konvention måste
-förklaras igen, samma beslut omprövas, samma återvändsgränd utforskas på nytt.
-Minnet är det arbetsytespecifika lager som överlever körningar, och det finns för
-att kunskap som en agent producerar ska gå att hitta av en annan senare.
+## Arbetsytans minne: fakta, policyer och anteckningsblock
 
-Det har tre nivåer och de svarar på olika frågor:
+| Lager | Syfte | Hur det når prompten |
+| --- | --- | --- |
+| **Fakta** | Kunskap med en konfidenspoäng (konventioner, utfall, beslut) | Söks med `search_memory` (plus en kort nyckelordslista vid körningsstart) |
+| **Policyer** | Regler som agenter måste följa, grupperade per domän | **Alla aktiva policyer** injiceras i varje körningsstart, ofiltrerade |
+| **Arbetsminne** | Privat anteckningsblock per agent | Injiceras ordagrant i just den agentens prompt |
 
-1. **Fakta** — vad som är sant (en konvention, ett utfall, ett beslut).
-2. **Policyer** — vad agenterna måste göra åt det (en normativ regel).
-3. **Arbetsminne** — vad en enskild agent var mitt uppe i.
+- **Historik i stället för överskrivning:** om ett faktum motsägs ersätts det gamla i stället för att skrivas över, vilket bevarar en granskningslogg.
+- **Omfattning:** domäner är antingen arbetsytevida eller knutna till ett enskilt repositorium (fakta med repo-omfattning rankas högre inom det repositoriet).
+- **Inledning vid körningsstart:** innehåller varje aktiv policy, agentens anteckningsblock och upp till 5 nyckelordsmatchade fakta (~1 200 tecken, endast för uppgifter på minst 20 tecken). Agenter anropar `search_memory` för hybridsökning med nyckelord + semantik (semantisk sökning kräver att inbäddningsmodellen är installerad *innan* fakta skrivs).
+- **Vem skriver:** agenter skriver via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` och `harmonize_memory`. Efter ett verifierat mål eller `/refine` väntar föreslagna **förbättringar** på mänskligt godkännande.
 
-Skillnaden spelar roll eftersom de når agenten på olika vägar. Fakta söks upp.
-Policyer skjuts in. Arbetsminnet är privat.
-
-## Fakta
-
-Ett faktum är en kort kunskapsbit inom en domän och ett ämne, med en konfidensgrad. Dess typ avgör hur snabbt det bleknar vid återkallning: ett tidsbegränsat åtagande bleknar snabbt medan ett stabilt faktum om en person eller en kodbas inte gör det. Vem som angav det sår dess konfidens (en person räknas mer än en agents slutsats), och att nämna det igen höjer den.
-
-Fakta redigeras aldrig på plats när de motsägs. Att skriva en fakta kör
-konfliktdetektering mot fakta i samma domän och med samma ämne och ersätter
-förloraren, samtidigt som en konfliktrad registreras. Spårbarheten är själva
-poängen: du kan alltid se vad som ansågs vara sant tidigare och vad som ersatte
-det.
-
-## Policyer
-
-En policy är en normativ regel som härleds från fakta, med en arbetsyta och en domän som omfång, och den är antingen aktiv eller inte.
-
-Varje **aktiv** policy i arbetsytan injiceras i **varje** dispatch, ofiltrerad — ingen filtrering efter domän, roll, uppgift eller yta. Det är värt att veta innan du skriver din tjugonde policy, eftersom policyer konkurrerar om samma kontextfönster som uppgiften. En policys krävda roll beskriver vem regeln riktar sig till; den hindrar inte att regeln når alla andra.
-
-## Domäner
-
-En domän grupperar fakta och policyer inom en arbetsyta. En domän är antingen arbetsyteövergripande (`architecture`) eller begränsad till ett enskilt repo. Samma namn i båda omfången är två oberoende lager: en fakta som gäller för en kodbas skriver inte över den arbetsyteövergripande. Återkallning rangordnar repobegränsat minne först när agenten arbetar i det repot; den filtrerar inte bort resten.
-
-## Åtkomstkontroll är fail-open för läsningar
-
-Åtkomstbidrag mappar en agentroll och en domän till `none`, `read` eller `write`.
-
-:::caution[En saknad behörighet betyder läsning, inte nekande]
-När det inte finns någon behörighet för en roll och domän är den effektiva behörigheten **`read`**. Den enda skrivning som kontrolleras mot ett bidrag är `propose_policy`, som kräver `write`; faktaskrivningar kontrolleras inte. Att lägga känsligt innehåll i en minnesdomän begränsar inte vem som kan läsa det, om du inte uttryckligen har skrivit ett `none`-bidrag för varje roll som inte ska se det. Det finns inget gränssnitt för bidrag; de sätts via `memory_access_grant.*`-operationerna.
+:::note[Behörigheter för att läsa minne]
+Minnesläsningar är fail-open som standard: saknade `memory_access_grant.*`-poster får värdet `read`, medan policyskrivningar (`propose_policy`) kräver uttryckligen `write`. Skriv en uttrycklig `none`-behörighet om en roll inte ska läsa en domän.
 :::
 
-Asymmetrin – mjuk för läsningar, hård för policyskrivningar – är ett medvetet avvägande. Minnet är mest användbart när det cirkulerar, och ett nekande av en läsning ger en agent som tyst vet mindre i stället för en som rapporterar ett problem. Ett nekande av en policyskrivning är däremot högljutt och går att rätta, så det är där framtvingandet ligger.
+## Kodintelligens: fyra kompletterande verktyg
 
-## Arbetsminne
+| Mekanism | Vilken fråga den besvarar | Varför den finns |
+| --- | --- | --- |
+| **Kodgraf** (tree-sitter) | Vilka symboler finns och vad beror på dem? | Snabb, billig påverkansradie över 20 språk — ingen typkontroll behövs |
+| **Språkserver (LSP)** | Kompilerar detta, och vad är dess typ? | Omsluter `write`, `edit` och `apply_patch` så att **endast nyinförda** kompilatorfel visas direkt efter en redigering |
+| **Strukturell sökning** (`ast_grep` / `ast_edit`) | Var förekommer den här syntaxens *form*? | Tolkar den riktiga grammatiken (ignorerar strängar och kommentarer; upprepade `$X` måste matcha identisk kod). Omskrivningar köas som förslag och tillämpas **allt-eller-inget** |
+| **Debugger (DAP)** | Vad var sant just här, vid körning? | Stoppade stackramar visar alla lokala variabler och anropare på en gång, vilket undviker loopar av utskriftsfelsökning (stängs automatiskt efter 30 min) |
 
-Varje agent har ett fritextkladdblock. Det består mellan körningar, är privat för den agenten och injiceras i dess prompt vid varje dispatch. Det är där "jag var halvvägs genom att refaktorera auth" bor – tillståndet som är värt att ta med till nästa körning men inte värt att befordra till ett varaktigt faktum.
+Språkservrar startar bara från en inbyggd tillåtlista (projektlokala binärer som `node_modules/.bin` körs endast inuti en sandlåda), startar först när de behövs och stängs av när de är inaktiva.
 
-## Vad som faktiskt når en agents prompt
+## Relaterade guider
 
-Vid dispatch sätts minnespreambeln ihop av exakt tre saker:
-
-- **Varje aktiv policy i arbetsytan**.
-- **Agentens eget arbetsminne**, ordagrant.
-- **En nyckelordsmatchad kortlista över fakta** för den här uppgiften — högst
-  fem, inom en budget på cirka 1 200 tecken och bara när uppgiftsbeskrivningen är
-  minst 20 tecken lång. Kortare uppgifter får inga fakta alls.
-
-Kortlistan är enbart nyckelord för att hålla dispatch snabb. Preambeln avslutas med att be agenten verifiera bärande punkter med `search_memory`, vilket är där den fullständiga återkallningsmodellen finns. Inga åtkomstbidrag konsulteras på den här vägen.
-
-## Återkallning
-
-Agentens verktyg `search_memory` söker med nyckelord, med betydelse eller med båda (standard). Den kombinerade sökningen väger också färska fakta och fakta som hänger ihop med de bästa träffarna, så den kan lyfta fram ett faktum som besvarar frågan utan att dela några av dess ord, och den sprider resultaten så att fem omformuleringar av samma faktum inte tränger undan fyra andra.
-
-:::note[Semantisk återkallning är tyst tills modellen är installerad]
-Sökning på betydelse fungerar först när den lokala inbäddningsmodellen har laddats ner, och fakta som skrevs innan dess får aldrig vektorer.
-:::
-
-Sökrutan på sidan Minne är ett enklare filter, så att ”jag sökte och hittade det inte” i gränssnittet inte är något bevis för att agenten inte hittar det.
-
-## Vem skriver minne
-
-Agenter skriver minne; personer granskar det. Agenter föreslår fakta och policyer med `propose_fact` och `propose_policy` (`supersede_fact` / `supersede_policy` för att ersätta dem). `remember` skriver ett kortlivat objekt som `consolidate_memory` senare kan befordra till ett faktum, och `record_observation` och `update_my_notes` skriver den privata anteckningsytan. `consolidate_memory` slår ihop och rensar fakta och `harmonize_memory` förenar övertygelser som har glidit isär mellan agenter; agenter kör dem, ingenting kör dem enligt ett schema.
-
-Efter ett verifierat mål, eller när du skriver `/refine`, kan en kort granskning föreslå **förbättringar**: ett faktum, en policy, en anteckning om agenten eller en ändring av en skill. De tillämpas först när någon accepterar dem. Minnesbläddraren under **Inställningar → Arbetsyta → Minne** är där du korrigerar minnet och avgör förbättringarna; se [Hantera arbetsytans minne](/sv-SE/handbok/how-to-guider/hantera-minne/).
+- [Skills och arbetsytans minne](/sv-SE/handbok/how-to-guider/hantera-skills/)
+- [Lägg till repositorier och sök i kod](/sv-SE/handbok/how-to-guider/lagg-till-repos/)
+- [Felsök kod och utforska data](/sv-SE/handbok/how-to-guider/felsok-misslyckat-test/)
 
 ## Relaterade koncept
 
-- [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/): rollerna är det som behörigheter skrivs mot
-- [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/): minnet är arbetsytespecifikt och ligger i arbetsytans egen databasfil
-- [Hantera arbetsytans minne](/sv-SE/handbok/how-to-guider/hantera-minne/): att arbeta med minnet i praktiken
+- [Arbetsytor och multiplayer](/sv-SE/handbok/koncept/arbetsytor/)
+- [AI-granskning av pull requests](/sv-SE/handbok/koncept/ai-granskning/)

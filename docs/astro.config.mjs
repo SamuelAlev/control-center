@@ -235,13 +235,67 @@ export default defineConfig({
               label: "docs.sidebar.tutorialsFirstPipeline",
               slug: "manual/tutorials/first-pipeline",
             },
+          ],
+        },
+        {
+          label: "docs.sidebar.guides",
+          items: [
+            { label: "docs.sidebar.guidesOverview", slug: "manual/guides" },
             {
-              label: "docs.sidebar.tutorialsFirstChatBridge",
-              slug: "manual/tutorials/first-chat-bridge",
+              label: "docs.sidebar.guidesCollaboration",
+              items: [
+                { label: "docs.sidebar.guidesSpaces", slug: "manual/guides/spaces" },
+                { label: "docs.sidebar.guidesDocuments", slug: "manual/guides/documents" },
+                { label: "docs.sidebar.guidesManageTickets", slug: "manual/guides/manage-tickets" },
+                { label: "docs.sidebar.guidesRecordMeeting", slug: "manual/guides/record-meeting" },
+                { label: "docs.sidebar.guidesTriageInbox", slug: "manual/guides/triage-inbox" },
+                { label: "docs.sidebar.guidesFocusMode", slug: "manual/guides/focus-mode" },
+              ],
             },
             {
-              label: "docs.sidebar.tutorialsSso",
-              slug: "manual/tutorials/sso",
+              label: "docs.sidebar.guidesAgentsAndCode",
+              items: [
+                { label: "docs.sidebar.guidesCreateAgent", slug: "manual/guides/create-agent" },
+                { label: "docs.sidebar.guidesParallelAgents", slug: "manual/guides/parallel-agents" },
+                { label: "docs.sidebar.guidesReviewMergePr", slug: "manual/guides/review-merge-pr" },
+                { label: "docs.sidebar.guidesAddRepos", slug: "manual/guides/add-repos" },
+                { label: "docs.sidebar.guidesEnvironments", slug: "manual/guides/environments" },
+                { label: "docs.sidebar.guidesUseRigs", slug: "manual/guides/use-rigs" },
+                { label: "docs.sidebar.guidesDebugAFailingTest", slug: "manual/guides/debug-a-failing-test" },
+                { label: "docs.sidebar.guidesManageSkills", slug: "manual/guides/manage-skills" },
+                { label: "docs.sidebar.guidesAdapters", slug: "manual/guides/adapters" },
+                { label: "docs.sidebar.guidesManageCosts", slug: "manual/guides/manage-costs" },
+              ],
+            },
+            {
+              label: "docs.sidebar.guidesAutomation",
+              items: [
+                { label: "docs.sidebar.guidesPlanStudio", slug: "manual/guides/plan-studio" },
+                { label: "docs.sidebar.guidesPursueGoal", slug: "manual/guides/pursue-a-goal" },
+                { label: "docs.sidebar.guidesSchedulesWakes", slug: "manual/guides/schedules-and-wakes" },
+                { label: "docs.sidebar.guidesCreatePipeline", slug: "manual/guides/create-pipeline" },
+              ],
+            },
+            {
+              label: "docs.sidebar.guidesIntegrations",
+              items: [
+                { label: "docs.sidebar.guidesConnectForges", slug: "manual/guides/connect-forges" },
+                { label: "docs.sidebar.guidesLinearIntegration", slug: "manual/guides/linear-integration" },
+                { label: "docs.sidebar.guidesSlackIntegration", slug: "manual/guides/slack-integration" },
+                { label: "docs.sidebar.guidesMcpServer", slug: "manual/guides/mcp-server" },
+              ],
+            },
+            {
+              label: "docs.sidebar.guidesAdminAndHosting",
+              items: [
+                { label: "docs.sidebar.guidesManageMembers", slug: "manual/guides/manage-members" },
+                { label: "docs.sidebar.guidesConfigureGuardrails", slug: "manual/guides/configure-guardrails" },
+                { label: "docs.sidebar.guidesRunHeadlessServer", slug: "manual/guides/run-headless-server" },
+                { label: "docs.sidebar.guidesPairADevice", slug: "manual/guides/pair-a-device" },
+                { label: "docs.sidebar.guidesRunConnect", slug: "manual/guides/run-connect" },
+                { label: "docs.sidebar.guidesBackUpAndRestore", slug: "manual/guides/back-up-and-restore" },
+                { label: "docs.sidebar.guidesSsoOidc", slug: "manual/guides/sso-oidc" },
+              ],
             },
           ],
         },
@@ -250,456 +304,31 @@ export default defineConfig({
           items: [
             { label: "docs.sidebar.conceptsOverview", slug: "manual/concepts" },
             {
-              label: "docs.sidebar.conceptsCoreModel",
+              label: "docs.sidebar.conceptsCore",
               items: [
-                {
-                  label: "docs.sidebar.conceptsWorkspaces",
-                  slug: "manual/concepts/workspaces",
-                },
-                {
-                  label: "docs.sidebar.conceptsAgentModel",
-                  slug: "manual/concepts/agent-model",
-                },
-                {
-                  label: "docs.sidebar.conceptsDispatchLifecycle",
-                  slug: "manual/concepts/dispatch-lifecycle",
-                },
-                { label: "docs.sidebar.conceptsModes", slug: "manual/concepts/modes" },
-                {
-                  label: "docs.sidebar.conceptsToolContext",
-                  slug: "manual/concepts/tool-context",
-                },
-                {
-                  label: "docs.sidebar.conceptsCodeMode",
-                  slug: "manual/concepts/code-mode",
-                },
-                {
-                  label: "docs.sidebar.conceptsConversationHistory",
-                  slug: "manual/concepts/conversation-history",
-                },
-                {
-                  label: "docs.sidebar.conceptsCodeIntelligence",
-                  slug: "manual/concepts/code-intelligence",
-                },
-              ],
-            },
-            {
-              label: "docs.sidebar.conceptsSafetyAndControl",
-              items: [
-                {
-                  label: "docs.sidebar.conceptsSandboxSecurity",
-                  slug: "manual/concepts/sandbox-security",
-                },
-                { label: "docs.sidebar.conceptsGuardrails", slug: "manual/concepts/guardrails" },
-                {
-                  label: "docs.sidebar.conceptsAuthorization",
-                  slug: "manual/concepts/authorization",
-                },
-                {
-                  label: "docs.sidebar.conceptsRigs",
-                  slug: "manual/concepts/rigs",
-                },
+                { label: "docs.sidebar.conceptsWorkspaces", slug: "manual/concepts/workspaces" },
+                { label: "docs.sidebar.conceptsAgentModel", slug: "manual/concepts/agent-model" },
+                { label: "docs.sidebar.conceptsMemoryKnowledge", slug: "manual/concepts/memory-knowledge" },
+                { label: "docs.sidebar.conceptsMeetings", slug: "manual/concepts/meetings" },
               ],
             },
             {
               label: "docs.sidebar.conceptsDirectingTheWork",
               items: [
-                {
-                  label: "docs.sidebar.conceptsTickets",
-                  slug: "manual/concepts/tickets",
-                },
-                {
-                  label: "docs.sidebar.conceptsPipelines",
-                  slug: "manual/concepts/pipelines",
-                },
-                {
-                  label: "docs.sidebar.conceptsOrchestration",
-                  slug: "manual/concepts/orchestration",
-                },
-                {
-                  label: "docs.sidebar.conceptsAiReview",
-                  slug: "manual/concepts/ai-review",
-                },
-                {
-                  label: "docs.sidebar.conceptsMemoryKnowledge",
-                  slug: "manual/concepts/memory-knowledge",
-                },
-                {
-                  label: "docs.sidebar.conceptsEvalsAndQuality",
-                  slug: "manual/concepts/evals-and-quality",
-                },
+                { label: "docs.sidebar.conceptsTickets", slug: "manual/concepts/tickets" },
+                { label: "docs.sidebar.conceptsAiReview", slug: "manual/concepts/ai-review" },
+                { label: "docs.sidebar.conceptsEvalsAndQuality", slug: "manual/concepts/evals-and-quality" },
+                { label: "docs.sidebar.conceptsCodeMode", slug: "manual/concepts/code-mode" },
               ],
             },
             {
-              label: "docs.sidebar.conceptsPeopleAndReach",
+              label: "docs.sidebar.conceptsSecurityAndArchitecture",
               items: [
-                {
-                  label: "docs.sidebar.conceptsMultiplayer",
-                  slug: "manual/concepts/multiplayer",
-                },
-                { label: "docs.sidebar.conceptsSso", slug: "manual/concepts/sso" },
-                {
-                  label: "docs.sidebar.conceptsChatBridges",
-                  slug: "manual/concepts/chat-bridges",
-                },
-                {
-                  label: "docs.sidebar.conceptsPrConversations",
-                  slug: "manual/concepts/pr-conversations",
-                },
-                {
-                  label: "docs.sidebar.conceptsRemoteControl",
-                  slug: "manual/concepts/remote-control",
-                },
-                {
-                  label: "docs.sidebar.conceptsMeetings",
-                  slug: "manual/concepts/meetings",
-                },
-                {
-                  label: "docs.sidebar.conceptsCalendar",
-                  slug: "manual/concepts/calendar",
-                },
-              ],
-            },
-            {
-              label: "docs.sidebar.conceptsUnderTheHood",
-              items: [
-                {
-                  label: "docs.sidebar.conceptsArchitecture",
-                  slug: "manual/concepts/architecture",
-                },
-                {
-                  label: "docs.sidebar.conceptsDeployment",
-                  slug: "manual/concepts/deployment",
-                },
-              ],
-            },
-          ],
-        },
-        {
-          label: "docs.sidebar.guides",
-          items: [
-            { label: "docs.sidebar.guidesOverview", slug: "manual/guides" },
-            {
-              label: "docs.sidebar.guidesAgents",
-              items: [
-                {
-                  label: "docs.sidebar.guidesCreateAgent",
-                  slug: "manual/guides/create-agent",
-                },
-                {
-                  label: "docs.sidebar.guidesParallelAgents",
-                  slug: "manual/guides/parallel-agents",
-                },
-                {
-                  label: "docs.sidebar.guidesBuildTeam",
-                  slug: "manual/guides/build-team",
-                },
-                {
-                  label: "docs.sidebar.guidesPursueGoal",
-                  slug: "manual/guides/pursue-a-goal",
-                },
-                {
-                  label: "docs.sidebar.guidesSchedulesWakes",
-                  slug: "manual/guides/schedules-and-wakes",
-                },
-                {
-                  label: "docs.sidebar.guidesAgentsTogether",
-                  slug: "manual/guides/agents-working-together",
-                },
-                {
-                  label: "docs.sidebar.guidesManageCosts",
-                  slug: "manual/guides/manage-costs",
-                },
-                {
-                  label: "docs.sidebar.guidesObservability",
-                  slug: "manual/guides/observability",
-                },
-                {
-                  label: "docs.sidebar.guidesAgentDiagnostics",
-                  slug: "manual/guides/agent-diagnostics",
-                },
-                {
-                  label: "docs.sidebar.guidesTuneToolContext",
-                  slug: "manual/guides/tune-tool-context",
-                },
-                {
-                  label: "docs.sidebar.guidesDebugAFailingTest",
-                  slug: "manual/guides/debug-a-failing-test",
-                },
-                {
-                  label: "docs.sidebar.guidesExploreDataInAKernel",
-                  slug: "manual/guides/explore-data-in-a-kernel",
-                },
-                {
-                  label: "docs.sidebar.guidesDirectBackgroundWorkers",
-                  slug: "manual/guides/direct-background-workers",
-                },
-              ],
-            },
-            {
-              label: "docs.sidebar.guidesWorkspaces",
-              items: [
-                {
-                  label: "docs.sidebar.guidesAddRepos",
-                  slug: "manual/guides/add-repos",
-                },
-                {
-                  label: "docs.sidebar.guidesManageMembers",
-                  slug: "manual/guides/manage-members",
-                },
-                {
-                  label: "docs.sidebar.guidesDocuments",
-                  slug: "manual/guides/documents",
-                },
-                {
-                  label: "docs.sidebar.guidesManageMemory",
-                  slug: "manual/guides/manage-memory",
-                },
-                {
-                  label: "docs.sidebar.guidesManageSkills",
-                  slug: "manual/guides/manage-skills",
-                },
-                {
-                  label: "docs.sidebar.guidesCodeSearch",
-                  slug: "manual/guides/code-search",
-                },
-                {
-                  label: "docs.sidebar.guidesStructuralRefactor",
-                  slug: "manual/guides/structural-refactor",
-                },
-                {
-                  label: "docs.sidebar.guidesUseRigs",
-                  slug: "manual/guides/use-rigs",
-                },
-                {
-                  label: "docs.sidebar.guidesVmPorts",
-                  slug: "manual/guides/vm-ports",
-                },
-              ],
-            },
-            {
-              label: "docs.sidebar.guidesPullRequests",
-              items: [
-                {
-                  label: "docs.sidebar.guidesReviewMergePr",
-                  slug: "manual/guides/review-merge-pr",
-                },
-                {
-                  label: "docs.sidebar.guidesAiReview",
-                  slug: "manual/guides/ai-review",
-                },
-                {
-                  label: "docs.sidebar.guidesGithubPrConversations",
-                  slug: "manual/guides/github-pr-conversations",
-                },
-                {
-                  label: "docs.sidebar.guidesDispatchReviewers",
-                  slug: "manual/guides/dispatch-reviewers",
-                },
-              ],
-            },
-            {
-              label: "docs.sidebar.guidesMessaging",
-              items: [
-                {
-                  label: "docs.sidebar.guidesChatWithAgent",
-                  slug: "manual/guides/chat-with-agent",
-                },
-                {
-                  label: "docs.sidebar.guidesSpaces",
-                  slug: "manual/guides/spaces",
-                },
-                {
-                  label: "docs.sidebar.guidesEnvironments",
-                  slug: "manual/guides/environments",
-                },
-                {
-                  label: "docs.sidebar.guidesMentionAgents",
-                  slug: "manual/guides/mention-agents",
-                },
-                { label: "docs.sidebar.guidesPlanMode", slug: "manual/guides/plan-mode" },
-                {
-                  label: "docs.sidebar.guidesBranchAConversation",
-                  slug: "manual/guides/branch-a-conversation",
-                },
-                {
-                  label: "docs.sidebar.guidesTriageInbox",
-                  slug: "manual/guides/triage-inbox",
-                },
-              ],
-            },
-            {
-              label: "docs.sidebar.guidesPipelinesAndPlans",
-              items: [
-                {
-                  label: "docs.sidebar.guidesCreatePipeline",
-                  slug: "manual/guides/create-pipeline",
-                },
-                {
-                  label: "docs.sidebar.guidesRunPipeline",
-                  slug: "manual/guides/run-pipeline",
-                },
-                {
-                  label: "docs.sidebar.guidesPipelineTriggers",
-                  slug: "manual/guides/pipeline-triggers",
-                },
-                {
-                  label: "docs.sidebar.guidesMonitorPipelines",
-                  slug: "manual/guides/monitor-pipelines",
-                },
-                {
-                  label: "docs.sidebar.guidesRunOrchestration",
-                  slug: "manual/guides/run-orchestration",
-                },
-                {
-                  label: "docs.sidebar.guidesPlanStudio",
-                  slug: "manual/guides/plan-studio",
-                },
-              ],
-            },
-            {
-              label: "docs.sidebar.guidesTicketing",
-              items: [
-                {
-                  label: "docs.sidebar.guidesManageTickets",
-                  slug: "manual/guides/manage-tickets",
-                },
-                {
-                  label: "docs.sidebar.guidesDelegateTickets",
-                  slug: "manual/guides/delegate-tickets",
-                },
-                {
-                  label: "docs.sidebar.guidesProjects",
-                  slug: "manual/guides/projects",
-                },
-              ],
-            },
-            {
-              label: "docs.sidebar.guidesMeetingsAndCalendar",
-              items: [
-                {
-                  label: "docs.sidebar.guidesRecordMeeting",
-                  slug: "manual/guides/record-meeting",
-                },
-                {
-                  label: "docs.sidebar.guidesConnectCalendar",
-                  slug: "manual/guides/connect-calendar",
-                },
-              ],
-            },
-            {
-              label: "docs.sidebar.guidesServerAndDeployment",
-              items: [
-                {
-                  label: "docs.sidebar.guidesRunHeadlessServer",
-                  slug: "manual/guides/run-headless-server",
-                },
-                {
-                  label: "docs.sidebar.guidesRunConnect",
-                  slug: "manual/guides/run-connect",
-                },
-                {
-                  label: "docs.sidebar.guidesConnectRemoteServer",
-                  slug: "manual/guides/connect-remote-server",
-                },
-                {
-                  label: "docs.sidebar.guidesRunFleetWorker",
-                  slug: "manual/guides/run-fleet-worker",
-                },
-                {
-                  label: "docs.sidebar.guidesBackUpAndRestore",
-                  slug: "manual/guides/back-up-and-restore",
-                },
-                {
-                  label: "docs.sidebar.guidesPairADevice",
-                  slug: "manual/guides/pair-a-device",
-                },
-                {
-                  label: "docs.sidebar.guidesUsePhone",
-                  slug: "manual/guides/use-phone",
-                },
-                {
-                  label: "docs.sidebar.guidesSsoOidc",
-                  slug: "manual/guides/sso-oidc",
-                },
-                {
-                  label: "docs.sidebar.guidesSsoScim",
-                  slug: "manual/guides/sso-scim",
-                },
-              ],
-            },
-            {
-              label: "docs.sidebar.guidesIntegrations",
-              items: [
-                {
-                  label: "docs.sidebar.guidesConnectForges",
-                  slug: "manual/guides/connect-forges",
-                },
-                {
-                  label: "docs.sidebar.guidesGithubIntegration",
-                  slug: "manual/guides/github-integration",
-                },
-                {
-                  label: "docs.sidebar.guidesGithubApp",
-                  slug: "manual/guides/github-app",
-                },
-                {
-                  label: "docs.sidebar.guidesLinearIntegration",
-                  slug: "manual/guides/linear-integration",
-                },
-                {
-                  label: "docs.sidebar.guidesSlackIntegration",
-                  slug: "manual/guides/slack-integration",
-                },
-                {
-                  label: "docs.sidebar.guidesLinkChatAccount",
-                  slug: "manual/guides/link-chat-account",
-                },
-                {
-                  label: "docs.sidebar.guidesCustomizeChatBot",
-                  slug: "manual/guides/customize-chat-bot",
-                },
-                {
-                  label: "docs.sidebar.guidesMcpServer",
-                  slug: "manual/guides/mcp-server",
-                },
-                {
-                  label: "docs.sidebar.guidesNewsfeed",
-                  slug: "manual/guides/newsfeed",
-                },
-              ],
-            },
-            {
-              label: "docs.sidebar.guidesYourEnvironment",
-              items: [
-                {
-                  label: "docs.sidebar.guidesDesktopApp",
-                  slug: "manual/guides/desktop-app",
-                },
-                {
-                  label: "docs.sidebar.guidesPersonalize",
-                  slug: "manual/guides/personalize",
-                },
-                {
-                  label: "docs.sidebar.guidesNotifications",
-                  slug: "manual/guides/notifications",
-                },
-                {
-                  label: "docs.sidebar.guidesFocusMode",
-                  slug: "manual/guides/focus-mode",
-                },
-                {
-                  label: "docs.sidebar.guidesAdapters",
-                  slug: "manual/guides/adapters",
-                },
-                {
-                  label: "docs.sidebar.guidesSandboxPolicies",
-                  slug: "manual/guides/sandbox-policies",
-                },
-                {
-                  label: "docs.sidebar.guidesConfigureGuardrails",
-                  slug: "manual/guides/configure-guardrails",
-                },
+                { label: "docs.sidebar.conceptsSandboxSecurity", slug: "manual/concepts/sandbox-security" },
+                { label: "docs.sidebar.conceptsAuthorization", slug: "manual/concepts/authorization" },
+                { label: "docs.sidebar.conceptsRigs", slug: "manual/concepts/rigs" },
+                { label: "docs.sidebar.conceptsRemoteControl", slug: "manual/concepts/remote-control" },
+                { label: "docs.sidebar.conceptsArchitecture", slug: "manual/concepts/architecture" },
               ],
             },
           ],
@@ -708,64 +337,16 @@ export default defineConfig({
           label: "docs.sidebar.reference",
           items: [
             { label: "docs.sidebar.referenceOverview", slug: "manual/reference" },
-            { label: "docs.sidebar.referenceMcpTools", slug: "manual/reference/mcp-tools" },
-            {
-              label: "docs.sidebar.referenceAgentTools",
-              slug: "manual/reference/agent-tools",
-            },
-            {
-              label: "docs.sidebar.referenceSlashCommands",
-              slug: "manual/reference/slash-commands",
-            },
-            {
-              label: "docs.sidebar.referenceSso",
-              slug: "manual/reference/sso",
-            },
-            {
-              label: "docs.sidebar.referenceAgentConfiguration",
-              slug: "manual/reference/agent-configuration",
-            },
-            {
-              label: "docs.sidebar.referencePipelineSteps",
-              slug: "manual/reference/pipeline-steps",
-            },
-            {
-              label: "docs.sidebar.referenceTicketLifecycle",
-              slug: "manual/reference/ticket-lifecycle",
-            },
-            {
-              label: "docs.sidebar.referenceSandboxBackends",
-              slug: "manual/reference/sandbox-backends",
-            },
-            { label: "docs.sidebar.referenceRigs", slug: "manual/reference/rigs" },
-            {
-              label: "docs.sidebar.referenceEnvironments",
-              slug: "manual/reference/environments",
-            },
-            { label: "docs.sidebar.referenceChatBridge", slug: "manual/reference/chat-bridge" },
-            { label: "docs.sidebar.referenceDomainEvents", slug: "manual/reference/domain-events" },
-            {
-              label: "docs.sidebar.referenceKeyboardShortcuts",
-              slug: "manual/reference/keyboard-shortcuts",
-            },
-            { label: "docs.sidebar.referenceRouteMap", slug: "manual/reference/route-map" },
-            {
-              label: "docs.sidebar.referenceCcServerCli",
-              slug: "manual/reference/cc-server-cli",
-            },
-            {
-              label: "docs.sidebar.referenceConnect",
-              slug: "manual/reference/connect",
-            },
-            {
-              label: "docs.sidebar.referenceBackup",
-              slug: "manual/reference/backup",
-            },
-            {
-              label: "docs.sidebar.referenceTelemetry",
-              slug: "manual/reference/telemetry",
-            },
+            { label: "docs.sidebar.referenceSlashCommands", slug: "manual/reference/slash-commands" },
             { label: "docs.sidebar.referenceGlossary", slug: "manual/reference/glossary" },
+            { label: "docs.sidebar.referenceMcpTools", slug: "manual/reference/mcp-tools" },
+            { label: "docs.sidebar.referenceAgentConfiguration", slug: "manual/reference/agent-configuration" },
+            { label: "docs.sidebar.referencePipelineSteps", slug: "manual/reference/pipeline-steps" },
+            { label: "docs.sidebar.referenceEnvironments", slug: "manual/reference/environments" },
+            { label: "docs.sidebar.referenceCcServerCli", slug: "manual/reference/cc-server-cli" },
+            { label: "docs.sidebar.referenceSandboxBackends", slug: "manual/reference/sandbox-backends" },
+            { label: "docs.sidebar.referenceConnect", slug: "manual/reference/connect" },
+            { label: "docs.sidebar.referenceTelemetry", slug: "manual/reference/telemetry" },
           ],
         },
       ].map(localizeSidebar),

@@ -1,26 +1,21 @@
 ---
-title: Sediakan persekitaran
-description: Beri setiap ruang dan pull request stack berjalannya sendiri, dengan compose, CLI tersuai, proses yang diselia atau apl desktop.
+title: Persekitaran pembangunan dan port setempat
+description: Tentukan stack berjalan bagi setiap ruang dan pull request, dan majukan port terminal ke mesin, pelayar, Android atau domain dev anda.
 slug: ms-MY/manual-pengguna/panduan-cara/persekitaran
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-**Persekitaran** ialah stack berjalan bagi satu ruang: perkhidmatan yang diperlukan oleh sesuatu cawangan, diasingkan daripada semua ruang lain, kelihatan di bar sisi dan boleh dicapai oleh ejen. Pull request juga mendapat satu, kerana PR sudah mempunyai ruangnya sendiri.
+Satu **persekitaran** memberikan setiap ruang (dan pull request) perkhidmatan berjalan, pelayan pembangunan, tugasan atau apl desktop sendiri. Bagi pelayan pembangunan ad-hoc yang dimulakan dalam terminal, **pemajuan port** mendedahkannya kepada mesin anda, pelayar terkurung, emulator Android atau LAN tanpa perlanggaran.
 
-Pentadbir ruang kerja menulis **definisi** sekali sahaja. Ahli kemudian menekan **Mula** dalam bahagian **Persekitaran** pada bar sisi ruang atau PR. Definisi disimpan dalam pangkalan data ruang kerja, jadi cawangan ciri tidak pernah mengubah apa yang dijalankan Control Center, walaupun alat masih menjalankan kod cawangan itu.
+Setiap medan definisi dan had terdapat dalam [Persekitaran dan stesen](/ms-MY/manual-pengguna/rujukan/persekitaran/).
 
-Setiap medan, jenis komponen dan had terdapat dalam [rujukan definisi persekitaran](/ms-MY/manual-pengguna/rujukan/persekitaran/).
+## Sediakan definisi persekitaran
 
-## Sebelum anda bermula
+Admin ruang kerja menulis definisi sekali sahaja (pemilik pelayan mesti menyimpan atau meluluskan definisi yang berjalan pada hos; admin boleh menyimpan definisi khusus VM sahaja).
 
-- Menulis definisi memerlukan admin ruang kerja. Definisi yang menjalankan apa-apa pada hos pelayan (penempatan hos, semakan yang menjalankan arahan, atau tugasan `provision` atau `archive`) hanya boleh disimpan atau diluluskan oleh [pemilik pelayan](/ms-MY/manual-pengguna/konsep/kebenaran/#pemilik-pelayan). Admin boleh menyimpan yang berjalan sepenuhnya dalam VM.
-- Memulakan, menghentikan atau memulakan semula persekitaran memerlukan akses tulis kepada setiap repositori dalam ruang.
-
-## Cipta definisi
-
-1. Buka **Tetapan → Ruang kerja → Persekitaran**, atau klik **Sediakan persekitaran** dalam bahagian **Persekitaran** bagi ruang yang belum mempunyai satu.
-2. Klik **Definisi baharu**, kemudian **Definisi kosong** atau **Draf daripada repo**. Draf mengimbas repositori untuk fail compose, `Procfile` dan skrip `package.json`, dan anda menyemak hasilnya.
-3. Isi borang, atau gunakan tab **JSON**. Repo compose biasa memerlukan sebanyak ini:
+1. Buka **Tetapan → Ruang kerja → Persekitaran** (atau klik **Sediakan persekitaran** dalam bar sisi ruang).
+2. Klik **Definisi baharu** → **Definisi kosong** atau **Draf daripada repo** (mengimbas fail compose, `Procfile` dan skrip `package.json` secara automatik).
+3. Sunting borang atau tab **JSON**. Definisi compose minimum kelihatan seperti:
 
    ```jsonc
    {
@@ -31,70 +26,51 @@ Setiap medan, jenis komponen dan had terdapat dalam [rujukan definisi persekitar
    }
    ```
 
-   Semua yang lain mempunyai nilai lalai: fail compose ditemui, setiap perkhidmatan berjalan, port diberikan, titik akhir HTTP dikesan dan persekitaran dinamakan mengikut cawangan. Rujukan itu mempunyai [contoh](/ms-MY/manual-pengguna/rujukan/persekitaran/#contoh) untuk alat CLI, monorepo pnpm dan apl desktop.
-4. Simpan. Medan yang editor tidak boleh terima disenaraikan di bawah **Betulkan ini sebelum menyimpan**, dengan laluannya.
-5. Klik **Jalankan ujian**. Ia memulakan persekitaran pakai buang, menunggu sehingga sedia dan memusnahkannya.
+4. Klik **Simpan**, kemudian **Jalankan ujian** untuk memulakan, mengesahkan dan menamatkan salinan buangan.
 
-Untuk menyimpan definisi dalam repo, gunakan **Paut fail repo**, ikat setiap peranan fail itu kepada repo ruang kerja di bawah **Peranan dalam fail ini**, dan klik **Paut dan luluskan**. Control Center membaca fail hanya dari cawangan lalai dan hanya menjalankan versi yang diluluskan. Versi yang lebih baharu menunjukkan **Kemas kini tersedia** dan tidak mengubah apa-apa sehingga seseorang klik **Luluskan versi ini**. **Gantian ruang kerja** menukar pengikatan peranan atau mana-mana medan lain bagi ruang kerja ini; teks fail itu sendiri hanya boleh dibaca di situ.
+**Simpan definisi dalam repo anda:** klik **Paut fail repo**, ikat setiap peranan kepada repo ruang kerja di bawah **Peranan dalam fail ini**, dan klik **Paut dan luluskan**. Control Center hanya membaca cawangan lalai dan hanya menjalankan versi yang diluluskan sehingga seseorang klik **Luluskan versi ini**.
 
-### Luluskan definisi yang berjalan pada pelayan
-
-Definisi yang berjalan pada hos menunggu sehingga pemilik pelayan semasa telah menyimpan atau meluluskannya. Sehingga itu ahli melihat "Pemilik pelayan belum meluluskan persekitaran ini, jadi ia tidak boleh berjalan pada pelayan ini." Sebagai pemilik pelayan, anda melihat "Berjalan pada pelayan ini. Luluskan untuk membenarkannya bermula." di bawah barisnya, dengan **Luluskan**, dan **Semak dan luluskan** pada persekitaran yang ditahan.
-
-Admin ruang kerja yang menyimpan definisi sebegitu ditolak dengan mesej "Hanya pemilik pelayan boleh menyimpan atau meluluskan persekitaran yang berjalan pada hos pelayan. Admin ruang kerja boleh menggunakan yang berjalan dalam rig."
+:::note[Kelulusan hos, fork dan VM]
+- **Pelaksanaan hos:** definisi yang berjalan pada hos pelayan menunggu sehingga **pemilik pelayan** semasa klik **Luluskan**.
+- **PR fork:** definisi `compose` + `task` menjalankan fork dalam microVM secara lalai; yang lain memerlukan kelulusan admin bagi setiap permulaan (tetapkan `policy.forkPrs` untuk mengatasi atau `deny`).
+- **Penempatan VM:** tetapkan `"placement": "rig"` (atau **Placement → In a VM**) untuk timbunan `compose` + `task` tanpa akses Docker hos langsung (hanya pendaftaran awam).
+:::
 
 ## Mula dan gunakan persekitaran
 
-1. Dalam ruang atau PR, buka bahagian **Persekitaran** bar sisi dan klik **Mula**. Jika definisi mempunyai pilihan, pilih mereka dalam borang.
-2. Lihat komponen naik. Komponen yang memerlukan anda dibaca **Tindakan diperlukan** (lihat di bawah).
-3. Buka titik akhir dengan **Buka dalam tab**, **Salin URL** atau **Buka dalam Browser (VM)**. URL kelihatan seperti `http://web--fix-login--shop.localhost:7355` dan tidak memerlukan entri hosts.
-4. Bekerja dengan komponen dari barisnya: **Log** membuka log dalam tab, **Mula semula** memulakannya semula, **Terbuka** membuka terminal proses, **Jalankan** menjalankan tugasan dan **Exec** menjalankan arahan dalam perkhidmatan.
-5. Klik **Henti** apabila selesai, atau **Musnahkan** untuk membuang persekitaran dan datanya. **Lebih banyak tindakan persekitaran** juga mempunyai **Muat semula**, **Tetapkan semula data** dan, untuk admin, **Edit definisi**.
+Dalam bar sisi ruang atau PR, buka **Persekitaran** dan klik **Mula** (memerlukan akses tulis kepada repo ruang).
 
-Persekitaran yang tidak aktif berhenti selepas 4 jam secara lalai. Setiap terminal ruang mendapat port dan URL persekitaran sebagai pembolehubah `CC_ENV_*`.
+- Titik akhir mendapat URL `*.localhost` automatik (seperti `http://web--fix-login--shop.localhost:7355`) dengan **Buka dalam tab**, **Salin URL** dan **Buka dalam Browser (VM)**.
+- Tindakan bagi setiap komponen: **Log**, **Mula semula**, **Terbuka** (terminal), **Jalankan** (tugasan) dan **Exec**.
+- Klik **Henti** atau **Musnahkan** apabila selesai (**Lebih banyak tindakan persekitaran** mempunyai **Muat semula**, **Tetapkan semula data** dan **Edit definisi**). Persekitaran terbiar dihentikan secara automatik selepas 4 jam secara lalai.
+- Terminal menerima pembolehubah port/URL `CC_ENV_*`. Ejen menggunakan alat `cc-env` / `environment_*` (arahan hos tertakluk kepada garis panduan **Jalankan arahan pada hos**).
+- **Tindakan diperlukan:** jika alat memerlukan jawapan persediaan, log masuk atau Docker, ikut gesaan terminal atau klik **Cuba semula**. Permulaan ejen tidak sekali-kali membuka terminal interaktif.
 
-### Apabila ia menunjukkan Tindakan diperlukan
+### Skrip persediaan dan apl desktop
 
-Alat itu sedang menunggu seseorang, bukan rosak:
+- Tambah `task` dengan `"when": ["provision"]` atau `["archive"]` untuk menjalankan persediaan/penamatan bagi setiap worktree (walaupun tanpa memulakan persekitaran). Tugasan `provision` yang gagal menggagalkan persediaan ruang.
+- Tambah komponen `app` yang menunjuk terus pada binari desktop yang dibina (bukan `open -a`; berikan kebenaran **Screen Recording** dan **Accessibility** macOS sekali sahaja; tidak disokong pada Windows). Gunakan **Lancarkan** atau **Bina semula & lancarkan semula**; ejen memacunya melalui `app_use`.
 
-- **Ini perlu disediakan pada pelayan**: alat memerlukan jawapan, seperti kata laluan `sudo`. Jika definisi membenarkannya, tab terminal **Persediaan persekitaran** dibuka untuk sesiapa yang menekan **Mula**; jawab di situ dan permulaan diteruskan. Jika tidak, klik **Jalankan dalam terminal**, jalankan arahan itu, kemudian **Cuba semula**.
-- **Ini memerlukan anda log masuk**: jalankan arahan log masuk yang ditunjukkan alat, kemudian **Cuba semula**.
-- **Sesuatu yang diperlukan ini tidak tersedia**: mulakan apa yang tiada, seperti Docker, kemudian **Cuba semula**.
+## Majukan port daripada terminal
 
-Permulaan yang dibuat oleh ejen tidak pernah membuka terminal; ia menunggu anda.
+Apabila anda memulakan pelayan pembangunan (`pnpm dev`, `python -m http.server 8000`) dalam **Terminal (VM)** ruang atau terminal hos, ikon palam di sudut kanan atas terminal mendapat titik. Klik untuk mengurus pemajuan berskop ruang (`3000 → 3000`: port tetamu di sebelah kiri, port setempat di sebelah kanan).
 
-## Jalankan skrip persediaan repositori
+- **Komputer ini:** klik **Salin URL setempat** (`http://localhost:<right-hand port>`, gelung balik sahaja).
+- **Browser (VM):** buka `localhost:<left-hand port>` (atau port sebelah kanan yang dipetakan semula) dalam perbualan yang sama. Jangan sekali-kali mengikat `--host` / IP LAN untuk pelayar VM.
+- **Emulator Android:** membuka tab **Android** ruang secara automatik menjalankan `adb reverse` bagi port itu (menukar ruang menyasarkan semula emulator dikongsi). iOS Simulator berkongsi gelung balik Mac secara langsung.
+- **Rangkaian setempat:** `…` → **Kongsi pada rangkaian setempat** mendedahkan `<server-ip>:<random port>` (**Setempat sahaja** membatalkannya).
+- **Domain dev HTTPS:** `…` → **Tetapkan domain penyemak imbas (.test)** memetakan nama `.test` atau `.localhost` yang unik dalam Browser (VM) dengan sijil yang sah (`https://myapp.test`).
+- **Pemajuan manual & automatik:** togolkan **Hantar port secara automatik** atau klik **Tambah port** untuk mengekalkan pemetaan tetap merentasi pemulaan semula.
 
-Untuk menjalankan persediaan dan penamatan dengan setiap worktree repo, walaupun dalam ruang yang tiada sesiapa memulakan persekitaran, tambah `task` dengan `"when": ["provision"]` atau `["archive"]`. Definisi yang hanya mempunyai tugasan sebegini tidak memerlukan peranan sauh. Tugasan `provision` yang gagal menggagalkan persediaan ruang. Lihat [tugasan worktree](/ms-MY/manual-pengguna/rujukan/persekitaran/#pencetus-tugas).
-
-## Benarkan ejen menggunakannya
-
-Ejen dalam ruang boleh menyemak, memulakan dan menghentikan persekitarannya, membaca log dan menjalankan tugasan melalui `cc-env` atau alat `environment_*`. Mereka hanya bertindak ke atas persekitaran ruang mereka sendiri dan tidak pernah mendapat soket Docker. Arahan yang dijalankan pada hos tertakluk kepada **Jalankan arahan pada hos** dalam [garis panduan](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/), yang meminta dahulu secara lalai. Beritahu ejen supaya membaca titik akhir dari `environment_status` dan bukannya meneka URL.
-
-## Jalankan pull request daripada fork
-
-Kod fork tidak dipercayai. Secara lalai, definisi yang hanya mengandungi komponen `compose` dan `task` menjalankan timbunan fork dalam microVM tanpa gesaan, dan mana-mana definisi lain memerlukan admin untuk setiap permulaan. Tetapkan `policy.forkPrs` untuk menukarnya, atau kepada `deny` untuk menolak fork. [Pull request fork](/ms-MY/manual-pengguna/rujukan/persekitaran/#pull-request-daripada-fork) menyenaraikan apa yang berubah untuk fork.
-
-## Jalankan timbunan dalam VM
-
-Tetapkan `"placement": "rig"` (**Penempatan → Dalam VM** dalam borang) untuk menjalankan definisi yang hanya mengandungi komponen `compose` dan `task` dalam microVM khusus untuk setiap ruang, tanpa soket Docker hos. Tetamu ialah arm64 pada Apple Silicon dan imej mesti datang dari pendaftaran awam. Lihat [Penempatan rig](/ms-MY/manual-pengguna/rujukan/persekitaran/#peletakan-rig).
-
-## Jalankan apl desktop
-
-1. Tambah komponen `app` yang `command`nya ialah binari yang dibina. Lancarkannya secara terus: dengan `open -a`, apl itu menunjukkan gagal sejurus selepas dilancarkan.
-2. Pada pelayan macOS, berikan Control Center **Rakaman Skrin** dan **Kebolehcapaian** sekali dalam Tetapan Sistem. Pelayan memerlukan sesi GUI; apl desktop tidak berjalan pada Windows.
-3. Klik **Lancarkan** pada baris apl. **Bina semula & lancarkan semula** menjalankan tugasan `prepare` dan apl itu sekali lagi.
-
-Ejen memacu tetingkap apl dengan `app_use`, yang hanya sampai kepada proses persekitaran ini. Lancaran ejen meminta dahulu secara lalai, dan input ejen berhenti semasa seseorang mengawal.
+Menukar pemajuan memerlukan akses tulis pada repo ruang; ahli baca sahaja masih boleh melihatnya.
 
 ## Panduan berkaitan
 
-- [Gunakan ruang](/ms-MY/manual-pengguna/panduan-cara/ruang/)
-- [Majukan port dari terminal](/ms-MY/manual-pengguna/panduan-cara/port-vm/)
-- [Berikan ejen mesin untuk diuji](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/)
-- [Konfigurasikan guardrail](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/)
+- [Uji pada mesin pakai buang (stesen)](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/)
+- [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/)
+- [Guardrail dan dasar kotak pasir](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/)
 
 ## Konsep berkaitan
 
-- [Kebenaran](/ms-MY/manual-pengguna/konsep/kebenaran/): siapa yang boleh menyimpan, meluluskan dan memulakan
-- [Rig dan kandang](/ms-MY/manual-pengguna/konsep/stesen/)
+- [Stesen (mesin pakai buang)](/ms-MY/manual-pengguna/konsep/stesen/)
+- [Rujukan persekitaran dan stesen](/ms-MY/manual-pengguna/rujukan/persekitaran/)

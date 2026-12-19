@@ -1,80 +1,40 @@
 ---
-title: Toplantılar ve transkripsiyon
-description: Control Center bir görüşmeyi nasıl kaydeder, sunucuda nasıl transkripte edip konuşmacılara ayırır ve ana makineden çıkan tek adım hangisidir.
+title: Toplantılar ve takvim
+description: Yerel toplantı yakalamanın, transkripsiyonun ve konuşmacı etiketlerinin nasıl çalıştığı, verilerin makineden nereye çıktığı ve Google Takvim'in nasıl senkronize kaldığı.
 slug: tr-TR/kilavuz/kavramlar/toplantilar
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center bir görüşmeyi kaydedip size temiz bir yazılı çıktı — bir özet, eylem öğeleri ve kararlar — sunabilir; konuşma tanıma ve konuşmacı ayırma kendi donanımınızda çalışır ve ajanlarınızın yaşadığı aynı çalışma alanında gerçekleşir.
+Bir **toplantı**, notları, eylem maddeleri ve kararları olan kaydedilmiş, transkripte edilmiş bir görüşmedir. Bir **takvim etkinliği**, Google Takvim'den senkronize edilen planlanmış bir randevudur. İkisini birbirine bağlayabilirsiniz; ancak bir çalışma alanı içinde ayrı kayıtlar olarak kalırlar.
 
-## Toplantı nedir
+## Yerelde ve bulutta neler çalışır
 
-Bir **toplantı**, kaydedilmiş ve transkripte edilmiş bir oturumdur. Bir [takvim etkinliğiyle](/tr-TR/kilavuz/kavramlar/takvim/) aynı şey _değildir_: etkinlik, Google’dan eşitlenen planlı bir taahhüttür; toplantıysa gerçekten kaydettiğiniz bir şeydir. İkisi bağlanabilir, çünkü bir etkinlikten kayıt başlatabilir ya da sonradan bağlayabilirsiniz; ama ayrı kayıtlar olarak kalırlar.
+Ses yakalama, yankı giderme (masaüstü), konuşmadan metne dönüştürme, **konuşmacı ayrıştırma** ve ses izi eşleştirme — hepsi **kendi makinelerinizde** çalışır; hiçbir şey sunucu ana makinesinden ayrılmaz.
 
-Her toplantı bir çalışma alanına aittir ve bir başkasında asla görünmez.
-
-## İş nerede gerçekleşir
-
-İstemci sesi yakalar ve **`cc_server` çalıştıran makineye** akıtır. Bu ana makine sesi saklar, transkripte eder ve konuşmacıları ayırır. Tek başına çalışan bir masaüstünde bu ana makine aynı makinedir. Uzak bir sunucuya yönlendirildiğinde değildir; bu nedenle “dizüstü bilgisayarımdan hiçbir şey çıkmaz” yalnızca sunucu dizüstü bilgisayarınız olduğunda doğrudur.
-
-:::caution[Özet ana makineden çıkar]
-Transkript ve notlarınız, özetleyen ajanın karşısında yapılandırıldığı model
-sağlayıcısına gönderilir. Herhangi bir bulut sağlayıcı için bu, tam transkriptin
-o sağlayıcının API’sine gittiği anlamına gelir. Bir transkriptin ana makineden
-çıkmaması gerekiyorsa, özetleyen ajanı yerel bir uç noktaya (Ollama, LM Studio
-veya başka bir yerel sunucu) yönlendirin.
+:::caution[Ana makineden ayrılan tek adım]
+Özet yazma, normal bir ajan turu (`meeting_summary` pipeline'ı) olarak çalışır ve transkripti ile kaba notlarınızı o ajanın yapılandırılmış model sağlayıcısına gönderir. Transkriptlerin çevrimdışı kalması gerekiyorsa yerel bir sağlayıcı kullanın (Ollama, LM Studio, vLLM).
 :::
 
-Özetten önce gelen her şey (yakalama, transkripsiyon, yankı iptali, diarizasyon, ses izi eşleştirme) kendi makinelerinizde çalışır: yankı iptali masaüstü uygulamasında, geri kalanı sunucu ana makinesinde. Dış bir hizmet çağrılmaz.
+- **İki kanallı yakalama:** mikrofonunuz (`You`) ve sistem sesi (`Others`) sürücüsüz işletim sistemi API'leri üzerinden ayrı ayrı kaydedilir (macOS'ta Core Audio taps, Windows'ta WASAPI loopback, Linux'ta PipeWire/PulseAudio). Tarayıcıda, sesi açık bir sekmeyi veya ekranı paylaşın.
+- **Konuşma modelleri:** ilk açılışta indirilir ve sunucu başlatılırken yüklenir (değiştirdikten sonra **Ayarlar → Sunucu → Ses ve toplantı modelleri** bölümünden yeniden başlatın): Parakeet TDT 0.6B v3 (varsayılan, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) veya Whisper base.en (~198 MB).
+- **Ses profilleri:** bir konuşmacının adını değiştirirken, sesinin ses izini gelecekteki çalışma alanı toplantılarında otomatik tanınması için kaydedebilirsiniz.
+- **Depolama:** ham ses `<dataDir>/meetings/<meetingId>/` altında otomatik silinmeden kalır. Ajanların toplantıları doğrudan okuyacak bir aracı yoktur; kararlar yalnızca belleğe eklenirse onlara ulaşır.
 
-## Konuşma modeli
+## Google Takvim nasıl senkronize olur
 
-Transkripsiyon, sunucu ana makinesinde bir konuşma modeli gerektirir. Sunucu, seçilen modeli ilk açılışta indirir; varsayılan olarak Parakeet TDT 0.6B v3 (çok dilli, yaklaşık 600 MB), ancak modeli yalnızca başlangıçta alır; bu nedenle **kayıt ve dikte, bir sonraki sunucu yeniden başlatmasından sonra çalışmaya başlar**. Başka bir model seçmek için **Ayarlar → Sunucu → Ses ve toplantı modelleri** bölümüne gidin; değiştirmek de bir yeniden başlatma gerektirir.
+Takvim hesapları bir çalışma alanına ve tek bir üyeye aittir (birden fazla Google hesabı aynı görünümlere birleşir). Kimlik bilgileri sunucudan asla çıkmaz.
 
-| Model | Boyut |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (çok dilli) | ~600 MB |
-| Parakeet TDT 0.6B v2 (İngilizce) | ~480 MB |
-| Whisper large-v3-turbo (çok dilli) | ~626 MB |
-| Whisper base.en | ~198 MB |
+- **Oturum açma yolu:** sunucunun kendi Google istemcisi doğrudan sunucuya geri yönlendirir; **Control Center Connect** ise 8 karakterlik bir kod döndürür, böylece güvenlik duvarının arkasındaki başsız sunucuların herkese açık bir URL'ye ihtiyacı olmaz.
+- **Kapsamlar ve yazmalar:** `calendar.events`, `calendar.calendarlist.readonly` ve `openid email` kapsamlarını ister. Yalnızca sahibi olduğunuz veya düzenlediğiniz etkinlikleri taşıyabilir ya da yeniden boyutlandırabilirsiniz; Google standart konuk e-postaları gönderir.
+- **Artımlı senkronizasyon:** her **2 dakikada** bir (ayrıca isteğe bağlı olarak) yoklar ve kayan ±90 günlük bir pencereyi korur (daha eski veya gelecekteki aylar isteğe bağlı olarak yüklenir).
+- **Uyarılar ve bağlama:** istemciler kapalı olsa bile, her etkinlik için bir kez, hazırlık süreniz içinde (5–30 dakika) **Toplantı yakında başlıyor** uyarısı verir. Bir etkinlikten kayıt başlatmak başlığını doldurur ve iki kaydı birbirine bağlar (yalnızca masaüstü). Ajanların takvim araçları yoktur.
 
-## Yakalama nasıl çalışır
+## İlgili kılavuzlar
 
-Bir toplantı **aynı anda iki ses kanalı** kaydeder: mikrofonunuz ve toplantının ses çıkışı; bu çıkış bir sürücü olmadan yakalanır (macOS’ta Core Audio tap’leri, Windows’ta WASAPI loopback, Linux’ta bir PipeWire veya PulseAudio monitörü). Kanallar ayrı olduğu için transkript baştan hangi sözcüklerin sizin (**Siz**), hangilerinin başkalarının (**Diğerleri**) olduğunu bilir.
+- [Toplantılar ve takvim](/tr-TR/kilavuz/nasil-yapilir/toplanti-kaydetme/)
+- [Gelen kutusu, bildirimler ve haber akışı](/tr-TR/kilavuz/nasil-yapilir/gelen-kutusu-triyaji/)
 
-Kendi sesiniz de hoparlörlerden mikrofona geri sızar. Masaüstü uygulaması, sesi göndermeden önce bu yankıyı iptal eder ve yankı iptalcisi yüklenemezse kaydı başlatmayı reddeder; sunucu ardından diğer kanalı tekrar eden transkript satırlarını düşürür.
+## İlgili kavramlar
 
-Web uygulaması da kaydeder: mikrofonunuzu ve paylaşılan bir sekmenin ya da ekranın sesini alır. Paylaşımın ses içermesi **zorunludur**; Safari, Firefox ve macOS tam ekran paylaşımı bunu sağlayamaz.
-
-## Transkripsiyon ve diarizasyon
-
-Siz kayıt yaparken ses kısa pencerelerde transkripte edilir; bu nedenle canlı transkript konuşmanın bir ya da iki saniye gerisinde kalır. Sessizlik eşiğinin hiç üstüne çıkmayan bir pencere atlanır; bu nedenle sürekli çok sessiz konuşan biri hiçbir transkript üretmez.
-
-Durdurduktan sonra **diyarizasyon** diğer kanalı tek tek konuşmacılara (`Person 1`, `Person 2`, …) böler; bunları yeniden adlandırabilirsiniz. Konuşmacı sayısı ayarlanmaz, çıkarsanır; bu nedenle sessiz ya da üst üste konuşan bir konuşmacı bir komşusuna birleştirilebilir.
-
-## Ses profilleri
-
-Bir diyarize edilmiş konuşmacıyı adlandırdığınızda, sesini bir **ses profili** olarak kaydedip kaydetmeyeceğiniz sorulur; böylece Control Center onu gelecekteki toplantılarda adıyla tanır. Ses profilleri çalışma alanına aittir; bunları **Ayarlar → Çalışma alanı → Toplantılar** bölümünden yönetin. Bir profili silmek, geçmiş toplantılara uygulanmış adları olduğu gibi bırakır.
-
-## Özet pipeline’ı
-
-Kayıt durduğunda, yerleşik **`meeting_summary`** [pipeline](/tr-TR/kilavuz/kavramlar/pipelinelar/) çalışır. Toplantı **Kaydediliyor** durumundan **İşleniyor** durumuna, sonra **Tamamlandı** (veya **Başarısız**) durumuna geçer.
-
-Özet ajanı başlığı, kaba notlarınızı ve transkripti alır. Kayıt yaparken seçilen ve **Ayarlar → Çalışma alanı → Toplantılar** bölümünde yönetilen çalışma alanının **toplantı not şablonu** neyi yazacağını belirler. Ajan geliştirilmiş notları, bir özeti, eylem öğelerini (her birinde isteğe bağlı bir sahip ile) ve kararları döndürür; bunlar kendi sekmelerine düşer. Ajan kullanılabilir bir şey döndürmezse transkript tutulur, böylece kaydınızı asla kaybetmezsiniz.
-
-Ajanların toplantıları veya transkriptleri okumak için bir aracı yoktur. Kararlar onlara dolaylı olarak, bellek olguları olarak ulaşır.
-
-## Otomatik algılama
-
-Masaüstünde **Toplantılar** sayfası, takvimden ya da çalışan bir konferans uygulamasından bir toplantıyı fark edip kaydetmeyi önerebilir. Bkz. [Uygulamanın kayıt önermesine izin verin](/tr-TR/kilavuz/nasil-yapilir/toplanti-kaydetme/#uygulamanın-kaydı-önermesine-izin-verin).
-
-## Sesin nerede durduğu
-
-Kaydedilen ses, toplantının oynatma çubuğunun çaldığı `<dataDir>/meetings/<meetingId>/` altında sunucu ana makinesinde kalır. Bir saklama sınırı yoktur; bu diski geri almak ana makinede elle yapılan bir iştir.
-
-## Ayrıca bakınız
-
-- [Bir toplantıyı kaydetme ve özetleme](/tr-TR/kilavuz/nasil-yapilir/toplanti-kaydetme/)
-- [Takvim ve zamanlama](/tr-TR/kilavuz/kavramlar/takvim/): bir toplantıyı doğrudan bir takvim etkinliğinden kaydedin
-- [Pipeline’lar ve otomasyon](/tr-TR/kilavuz/kavramlar/pipelinelar/): `meeting_summary` arkasındaki motor
-- [Biletler ve devretme](/tr-TR/kilavuz/kavramlar/biletler/): bir toplantının eylem öğelerini biletlere dönüştürün
+- [Çalışma alanları ve çok kullanıcılı çalışma](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)
+- [Biletler, pipeline'lar ve orkestrasyon](/tr-TR/kilavuz/kavramlar/biletler/)

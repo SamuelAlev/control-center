@@ -1,159 +1,75 @@
 ---
-title: Adaptörleri ve modelleri yönetme
-description: Model sağlayıcılarını bağlayın, bir ajanın üzerinde çalıştığı modeli seçin ve sunucu ana makinesinde hangi ajan runner CLI'lerinin bulunduğunu kontrol edin.
+title: Model sağlayıcıları ve adaptörler
+description: Model sağlayıcılarını bağlayın, yerleşik çalıştırıcı ile Claude Code arasında geçiş yapın, hesapları döndürün ve araç bağlamını ile istem önbelleklemeyi ayarlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/adaptorler
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Buradaki her şey tek bir sayfada yaşar: **Ayarlar → Sunucu → Model sağlayıcıları**.
+Tüm çalıştırıcı ve sağlayıcı kurulumu **Ayarlar → Sunucu → Model sağlayıcıları** altındadır. Kimlik bilgileri sunucu genelindedir (çalışma alanları arasında paylaşılır) ve algılama her zaman **sunucu ana makinesinin** `PATH`'ini yoklar.
 
-## Adaptör nedir
+## Adaptörler ve sağlayıcılar
 
-Bir adaptör, bir ajan turunu yürüten _runner_'dır. İki tanedir:
+İki **adaptör** (ajan çalıştırıcılar) vardır:
 
-| Adaptör                   | CLI      | Aktarım                                                          |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (built-in) | yok      | Süreç içi ajan döngüsü, sağlayıcılarla HTTP üzerinden konuşur     |
-| Claude Code               | `claude` | `claude -p --output-format stream-json`                          |
+| Adaptör | CLI | En uygun olduğu yer |
+| --- | --- | --- |
+| **Control Center (built-in)** | Yok (sunucu içinde çalışır) | Tam mod zorlaması, duraklat/devam ettir, kod modu, tüm sağlayıcılar |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Bir Claude Pro/Max aboneliği veya mevcut Claude CLI kurulumu kullanırken |
 
-Cursor, Codex, Anthropic, OpenAI ve geri kalanı, yerleşik adaptör üzerinde **sağlayıcı**dır, ayrı CLI'ler değildir. Ekleyebileceğiniz şey ise _başka_ bir sağlayıcıdır — OpenAI ya da Anthropic uyumlu herhangi bir uç nokta.
-
-:::note[Algılama, makinenizi değil sunucuyu yoklar]
-**Algılanan runner'lar** kartı, `cc_server`'ın _sunucu ana makinesinin_
-`PATH`'inde ne bulduğunu listeler. CLI'yi `cc_server`'ı çalıştıran makineye kurun.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini ve diğerleri, yerleşik adaptöre takılan **sağlayıcılardır**.
 
 ## Model sağlayıcısı bağlama
 
-Yerleşik adaptörün çalışabilmesi için en az bir bağlı sağlayıcı gerekir.
+**Sağlayıcılar ve modeller** altında, bağlanmak için bir sağlayıcı satırına tıklayın:
 
-1. **Ayarlar → Sunucu → Model sağlayıcıları** bölümüne gidin
-2. **Sağlayıcılar ve modeller** bölümüne kaydırın
-3. Sağlayıcınızı bulun ve bağlayın:
+- **OAuth / tarayıcı ile oturum açma:** Kimi Code (cihaz kodu; sabit ücretli plan) veya OpenAI, Codex (ChatGPT Plus/Pro) ve Cursor (OAuth veya API anahtarı).
+- **API anahtarı:** Anthropic (yalnızca API anahtarı; Pro/Max için Claude Code kullanın), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API).
+- **Özel sağlayıcı (Ollama, LM Studio, vLLM, özel barındırma):** **Özel sağlayıcılar → Sağlayıcı ekle** altında bir ad, API türü (OpenAI veya Anthropic uyumlu), temel URL (ör. `http://localhost:11434/v1`) ve isteğe bağlı bir API anahtarı girin.
 
-| Sağlayıcı                                                                                                | Nasıl bağlanılır                                                                                                             |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | API anahtarı. Claude Pro/Max aboneliği bir Anthropic API oturumu değildir — o plan için Claude Code adaptörünü kullanın      |
-| OpenAI, Codex, Cursor                                                                                    | Tarayıcıdan OAuth oturumu ya da bir API anahtarı. Codex, Codex Responses arka ucu üzerinden ChatGPT Plus/Pro'dur, bir CLI başlatması değildir |
-| Kimi Code                                                                                                | Yalnızca tarayıcıdan OAuth — bir cihaz kodu akışı. Sabit ücretli bir plandır, dolayısıyla token başına fiyatı yoktur          |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | API anahtarı                                                                                                                 |
+Bir sağlayıcıyı tek bir çalışma alanı için kısıtlamak istiyorsanız, **izin ver** anahtarını kapatın.
 
-Kontrol noktası: satırın rozeti bağlı durumuna geçer ve satırı genişlettiğinizde
-o sağlayıcının sunduğu modeller listelenir; her biri milyon token başına fiyatı
-ve bağlam penceresiyle birlikte.
+Ajan başına bir adaptör ve model atayın: **Ayarlar → Çalışma alanı → Ajanlar** altında. Fiyatlar ve bağlam pencereleri [models.dev](https://models.dev) adresinden gelir (listede olmayan modeller bilinmeyen fiyatla yine de çalışır). Yeni çalışma alanlarındaki hazır ajanlar ayarlanmamış olarak başlar ve yapılandırılana kadar yerleşik Anthropic varsayılanına geri döner.
 
-Sağlayıcı kimlik bilgileri **ana makine genelindedir**: tek bir bağlantı kurulumdaki her çalışma alanına hizmet eder. Birini değiştirmek için, o satırdaki oturumu kapatın ya da anahtarı kaldırın, ardından yeniden bağlanın.
+## Birden fazla hesapta döndürme
 
-### Özel sağlayıcı ekleme
+Ek girişler eklemek için **Hesap ekle** (**Claude Code hesapları** altında) veya **Başka bir hesap ekle** (OAuth sağlayıcıları için) kullanın. İkisi veya daha fazlası olduğunda bir **Döndürme** stratejisi seçin:
 
-Bunu Ollama, LM Studio, vLLM veya özel bir dağıtım için kullanın.
+- **Sabitli:** her zaman ilkinden başlar; diğerleri yedektir.
+- **Sırayla:** her gönderimde bir sonraki hesaba geçer.
+- **Tek tek:** diğerine geçmeden önce bir hesabın kotasını tüketir.
 
-1. **Sağlayıcılar ve modeller** içinde, **Özel sağlayıcılar** altında
-   **Sağlayıcı ekle**'ye basın
-2. Bir **Ad** girin, **API türünü** seçin (OpenAI uyumlu ya da Anthropic uyumlu)
-   ve **Temel URL**'yi verin (örneğin `http://localhost:11434/v1`)
-3. Uç nokta gerektiriyorsa bir **API anahtarı** ekleyin, ardından
-   **Sağlayıcı ekle**'ye basın
+Kotası tükenmiş hesaplar **sıfırlanana kadar kota dışı** olarak gösterilir ve otomatik olarak atlanır. Döndürmeyi ajan başına, ajanın kendi **Hesaplar** sekmesinde geçersiz kılabilirsiniz (**Çalışma alanının hesaplarına sıfırla** devralmayı geri yükler).
 
-## Bir ajan için model seçme
+### Claude Code hesapları ve sıkıştırma
 
-1. **Ayarlar → Çalışma alanı → Ajanlar** bölümüne gidin ve ajanı seçin
-2. **Ayarlar** sekmesinde **adaptörü** seçin
-3. Yanındaki açılır listeden **modeli** seçin
+Control Center, her Claude Code hesabı için yalıtılmış yapılandırma dizinleri oluşturur ve sunucuda çalıştırılacak `claude auth login` komutunu yazdırır. **Sıkıştırma** altında, **Şu noktadan sonra otomatik sıkıştır** (belirteç eşiği) ve **Boştaki konuşmaları sıkıştır** ayarlarını, istem önbellekleri sona ermeden önce sıkıştırma yapacak şekilde yapılandırın.
 
-Yerleşik adaptör için açılır liste, bağlı her sağlayıcının modellerini listeler; bu nedenle boş bir liste henüz hiçbir şeyin bağlı olmadığı anlamına gelir. Fiyatlar ve bağlam pencereleri [models.dev](https://models.dev) adresinden gelir; orada bulunmayan bir model yine de çalışır, fiyatı bilinmez olarak.
-
-:::note[Adaptörü olmayan ajan yerleşik döngüde çalışır]
-Yeni bir çalışma alanının tohumladığı ajanların adaptörü ve modeli yoktur. Bunlar, Anthropic'in varsayılan modeliyle **Control Center (built-in)** üzerinde çalışır; bu yüzden Anthropic'i bağlayana ya da adaptörlerini ve modellerini ayarlayana kadar `No credential for provider "anthropic"` hatasıyla başarısız olurlar. İlk kurulum sihirbazı, seçtiğiniz runner'ı o anda var olan her ajana atar; sonradan oluşturulan çalışma alanları ise boş başlar.
+:::note[Yalnızca yerel alanlar]
+Adaptör başına **Ek argümanlar** ve **Ortam değişkenleri** cihazınızda kalır ve sunucu çalıştırmalarına gönderilmez. Kimlik bilgilerini bunun yerine **Model sağlayıcıları** bölümüne koyun.
 :::
 
-## Birden çok hesapta döndürme
+### İçerik sentezleyici
 
-Bir runner'a birden fazla hesap ekleyin; bir hesabın kotası tükendiğinde ya da oturum açma işlemi başarısız olduğunda Control Center sıradakine geçer.
+Varsayılan olarak gelen **İçerik sentezleyici** ajanı konuşma başlıklarını, `/btw` yanıtlarını, `/handoff` belgelerini ve `/goal` görüşmelerini yazar. Ona küçük ve hızlı bir model verin; ton ve uzunluğu ayarlamak için persona'sını düzenleyin ya da bu özellikleri devre dışı bırakmak için silin.
 
-1. Hesapları ekleyin. Claude Code için, Claude Code runner'ında **Claude Code hesapları** altındaki **Hesap ekle** düğmesine her oturum açma için bir kez basın. Tarayıcıda oturum açtığınız bir sağlayıcı için satırındaki **Başka bir hesap ekle** düğmesine basın.
-2. İki ya da daha fazla hesapla, bunların altında **Döndürme** denetimi belirir; her hesap için bir satır olur. Bir şeyi değiştirene kadar her hesap gösterilen sırayla kullanılır. Bir hesabı dışarıda bırakmak için işaretini kaldırın, geri kalanı **Yukarı taşı** ve **Aşağı taşı** ile sıralayın ve şunu seçin:
+## Araç bağlamını ve istem önbelleklemeyi ayarlayın
 
-| Döndürme | Etki |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Sabitlendi** | Her zaman ilk hesapla başlar. Başarısız olursa diğerleri yedek olarak kalır |
-| **Sıralı döngü** | Çalıştırmaları hesaplar arasında dağıtır; her gönderimde bir sonrakine geçer |
-| **Tek tek** | Sıradakine geçmeden önce ilk hesabı tüketir |
+Ajanların her istekte neden yalnızca bir araç alt kümesini yüklediğine dair ayrıntılar için [Araç bağlamı ve kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/) sayfasına bakın.
 
-Bu, çalışma alanının döndürmesidir. Bir ajana kendisine özgü bir döndürme vermek için ajanı **Ayarlar → Çalışma alanı → Ajanlar** bölümünde açın ve **Hesaplar** sekmesini kullanın; bir şeyi değiştirene kadar çalışma alanının hesaplarını devralır ve **Çalışma alanının hesaplarına sıfırla** ile geri dönersiniz.
-
-Kotası tükenen bir hesap, **kotası tükendi, şu zamana kadar** ibaresiyle bir zaman gösterir ve o zamana kadar atlanır. Başlıklar, `/btw` yanıtları ve `/goal` görüşmeleri, onları yazan ajanla aynı hesapları kullanır.
-
-## Başlıkları ve özetleri kişiselleştirin
-
-**Content synthesizer** ajanı, Control Center'ın bir konuşmanın etrafında ürettiği
-metni yazar: başlığını, `/btw` yanıtlarını, `/handoff` belgelerini ve `/goal`
-hedef görüşmesini. Her seferinde araç kullanmayan tek bir tamamlama çalıştırır,
-kendi adaptörü ve modelinde; bu yüzden ona küçük ve hızlı bir model verin.
-
-Bu metnin nasıl okunacağını değiştirmek için **Ayarlar → Çalışma alanı → Ajanlar**
-bölümünde onun **persona**sını düzenleyin: başlık uzunluğu, dil, ton, izlediği
-örnekler. Her özelliğin ayrıştırdığı yanıt biçimi (tek satırlık başlık, hedefin
-bölümleri) sabittir ve personanızdan sonra uygulanır. Bu özellikleri kapatmak için
-ajanı silin; yeniden oluşturulmaz.
-
-## Bir runner CLI'si kurma
-
-Yerleşik adaptör kurulum gerektirmez. Claude Code için, CLI'sini o aracın kendi
-paket yöneticisiyle **sunucu ana makinesine** kurun, örneğin:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Ardından sayfanın üst kısmındaki **Yenile**'ye basın. Algılanan her satır,
-çözümlenen sürümü ve yolu gösterir.
-
-Claude Code oturumları, Claude Code çalıştırıcısında **Claude Code hesapları** altında listelenir. Control Center her hesabın yapılandırma dizinini sunucuda oluşturur ve orada çalıştırmanız için `claude auth login` komutunu verir; sizin yerinize asla oturum açmaz.
-
-Aynı runner'ın **Sıkıştırma** bölümünde, **Şu noktadan sonra otomatik sıkıştır** Claude Code'un bir konuşmayı sıkıştırdığı token sayısını belirler (boş bırakılırsa Claude Code'un varsayılanı kullanılır). **Boştaki konuşmaları sıkıştır**, uzun bir konuşmayı istem önbelleği dolmadan hemen önce sıkıştırır; böylece ona geri dönmek daha az maliyetli olur. Her sıkıştırma planınızı kullanır.
-
-:::caution[Ek argümanlar ve ortam değişkenleri bu cihazda kalır]
-Her adaptör satırı bir **Ek argümanlar** alanı ve bir **Ortam değişkenleri** iletişim kutusu sunar. Bu değerler cihazınızda saklanır ve sunucuya hiç ulaşmaz; bu yüzden çalıştırmalar bunları kullanmaz. Sağlayıcı anahtarlarını bunun yerine Model sağlayıcıları sayfasına koyun.
-:::
-
-## Bir çalışma alanının hangi sağlayıcıları kullanabileceğini kısıtlama
-
-1. **Sağlayıcılar ve modeller** içinde, bir sağlayıcı satırındaki **İzin ver**
-   anahtarını kapatın
-
-Modelleri, etkin çalışma alanının kataloğundan çıkar. Anahtarı yeniden açmak sağlayıcıya tekrar izin verir.
-
-## Sorun giderme
-
-### Bir runner bulunamadı olarak görünüyor
-
-- CLI'nin yalnızca sizinkinde değil, **sunucu ana makinesinin** `PATH`'inde
-  olduğunu kontrol edin
-- Arayüzle başlatılan bir masaüstü uygulaması, sunucusunu asgari bir `PATH` ile
-  başlatır; yalnızca kabuk yolunda kurulu bir CLI onun için görünmez olabilir
-- Kurduktan sonra **Yenile**'ye basın
-
-### Model açılır listesi boş
-
-- Adaptör yerleşik olandır ve hiçbir sağlayıcı bağlı değildir — **Sağlayıcılar
-  ve modeller** içinden birini bağlayın
-- Ya da sağlayıcı bağlıdır ama bu çalışma alanının yönetişim anahtarı tarafından
-  reddedilmiştir
-
-### Bir model çalışıyor ama fiyatı bilinmiyor olarak görünüyor
-
-Canlı model listesi kimliği taşır; fiyat ve bağlam models.dev'den gelir. Yepyeni
-bir modelin ya da özel bir sağlayıcıdan gelen bir modelin henüz bir katalog
-girdisi yoktur.
+- **İstemi inceleyin:** bir konuşma üstbilgisindeki bağlam kullanımı göstergesine tıklayın → **Daha fazlasını gör** (ya da `/context` komutunu çalıştırın). **Araç tanımları** / **MCP ve dinamik araçlar** (doğrudan küme) ve **İstek üzerine yüklenen araçlar** (ertelenmiş dizin; `--tool-deferral=off` olduğunda boş) alanlarını kontrol edin.
+- **Kötü araç seçimlerini düzeltin:** çalıştırma günlüğünü açın (**Ajanlar → Günlükler → Görüntüle**) ve `[harness] loaded N deferred tool(s)` ifadesini arayın:
+  - *Günlük yok ve ajan aracın eksik olduğunu söyledi:* bu bir istem sorunu; ona aracı aramasını söyleyin.
+  - *Arama günlüğe kaydedildi, ancak hiçbir şey yüklenmedi:* erişim kaçırması; MCP aracının açıklamasına daha zengin eş anlamlı anahtar kelimeler ekleyin.
+  - *Yanlış araç seçildi:* açıklamalar birbirine fazla benziyor; bunları birleştirin ya da net biçimde ayırt edin.
+- **Önbellek isabet oranlarını yüksek tutun:** **Gözlemlenebilirlik → Öngörüler → Önbellek oranı** bölümünü kontrol edin. Bir konuşmanın ortasında model ya da akıl yürütme çabasını değiştirmekten kaçının, sıkıştırmayı sık yapmak yerine derinlemesine yapın ve zaman damgalarını statik talimatların dışında tutun.
 
 ## İlgili kılavuzlar
 
 - [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
-- [Bir ajanı tanılamak](/tr-TR/kilavuz/nasil-yapilir/ajan-tanilama/)
-- [Maliyetleri yönetme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
+- [Maliyetler, gözlemlenebilirlik ve tanılama](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
+- [MCP istemcilerini ve sunucularını bağlayın](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/)
 
 ## İlgili kavramlar
 
-- [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/)
-- [Ajan gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/)
+- [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/)
+- [Araç bağlamı ve kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/)

@@ -1,80 +1,47 @@
 ---
-title: Gedächtnis und Wissen
-description: Wie Control Center das Wissen von Agenten speichert, was tatsächlich im Prompt eines Agenten ankommt und warum Lesezugriffe auf das Gedächtnis im Zweifel erlaubt sind.
+title: Gedächtnis und Code-Intelligenz
+description: Wie der Arbeitsbereichs-Speicher (Fakten, Richtlinien, Notizblöcke) in die Prompts der Agenten gelangt und wie Code-Graph, LSP, strukturelle Suche und Debugger einander ergänzen.
 slug: de-DE/handbuch/konzepte/gedaechtnis-und-wissen
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## Wozu das Gedächtnis da ist
+Control Center gibt Agenten zwei Arten dauerhaften Bewusstseins: **Gedächtnis** (was dein Team entschieden und gelernt hat) und **Code-Intelligenz** (was dein Code definiert, aufruft und kompiliert).
 
-Ohne Gedächtnis beginnt jedes Agentengespräch bei null: dieselbe Konvention muss neu erklärt, dieselbe Entscheidung neu ausgehandelt, dieselbe Sackgasse neu erkundet werden. Das Gedächtnis ist der Speicher auf Ebene des Arbeitsbereichs, der Läufe überdauert. Es ist dazu da, dass Wissen, das ein Agent erzeugt, später von einem anderen gefunden werden kann.
+## Arbeitsbereichs-Gedächtnis: Fakten, Richtlinien und Notizblöcke
 
-Es hat drei Schichten, und sie beantworten verschiedene Fragen:
+| Ebene | Zweck | Wie sie den Prompt erreicht |
+| --- | --- | --- |
+| **Fakten** | Wissen mit Vertrauenswert (Konventionen, Ergebnisse, Entscheidungen) | Wird über `search_memory` gesucht (plus eine kleine Stichwortauswahl beim Dispatch) |
+| **Richtlinien** | Regeln, die Agenten befolgen müssen, nach Bereich gruppiert | **Alle aktiven Richtlinien** werden ungefiltert in jeden Dispatch eingefügt |
+| **Arbeitsspeicher** | Privater Notizblock pro Agent | Wird wortgetreu in den Prompt dieses Agenten eingefügt |
 
-1. **Fakten** — was wahr ist (eine Konvention, ein Ergebnis, eine Entscheidung).
-2. **Richtlinien** — was Agenten damit tun müssen (eine normative Regel).
-3. **Arbeitsgedächtnis** — womit ein Agent gerade mitten drin war.
+- **Verlauf statt Überschreiben:** widerspricht ein Fakt einem alten, ersetzt er diesen, statt ihn zu überschreiben, und behält so eine Prüfspur.
+- **Geltungsbereich:** Domänen sind entweder arbeitsbereichsweit oder auf ein Repository beschränkt (Fakten innerhalb eines Repositorys, die sich auf dieses beziehen, stehen dort höher).
+- **Dispatch-Präambel:** enthält jede aktive Richtlinie, den Notizblock des Agenten und bis zu 5 per Stichwort passende Fakten (~1.200 Zeichen, nur für Aufgaben ab 20 Zeichen). Agenten rufen `search_memory` für die hybride Stichwort- und semantische Suche auf (die semantische Suche setzt voraus, dass das Embedding-Modell installiert ist, *bevor* Fakten geschrieben werden).
+- **Wer schreibt:** Agenten schreiben über `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` und `harmonize_memory`. Nach einem verifizierten Ziel oder `/refine` warten vorgeschlagene **Verbesserungen** auf Freigabe durch einen Menschen.
 
-Die Unterscheidung ist wichtig, weil die Schichten den Agenten auf verschiedenen Wegen erreichen. Fakten werden gesucht. Richtlinien werden zugeschoben. Das Arbeitsgedächtnis ist privat.
-
-## Fakten
-
-Ein Fakt ist ein kurzes Wissensstück in einer Domäne und einem Thema, mit einer Konfidenz. Sein Typ bestimmt, wie schnell er beim Abruf verblasst: Eine zeitlich begrenzte Verpflichtung verblasst rasch, während ein stabiler Fakt über eine Person oder eine Codebasis nicht verblasst. Wer ihn angegeben hat, legt seine Konfidenz fest (eine Person zählt mehr als die Schlussfolgerung eines Agenten), und wiederholtes Erwähnen erhöht sie.
-
-Fakten werden bei einem Widerspruch nie an Ort und Stelle geändert. Das Schreiben eines Fakts lässt die Konflikterkennung gegen Fakten derselben Domäne und desselben Themas laufen und löst den unterlegenen ab, wobei eine Konfliktzeile festgehalten wird. Der Prüfpfad ist der Zweck: du siehst immer, was vorher geglaubt wurde und was es ersetzt hat.
-
-## Richtlinien
-
-Eine Richtlinie ist eine normative Regel, abgeleitet aus Fakten, begrenzt auf einen Arbeitsbereich und eine Domäne, und entweder aktiv oder nicht aktiv.
-
-Jede **aktive** Richtlinie im Arbeitsbereich wird bei **jedem** Lauf injiziert, ungefiltert — ohne Filter nach Domäne, Rolle, Aufgabe oder Bereich. Das solltest du wissen, bevor du deine zwanzigste Richtlinie schreibst, denn Richtlinien konkurrieren mit der Aufgabe um dasselbe Kontextfenster. Die erforderliche Rolle einer Richtlinie beschreibt, an wen sich die Regel richtet; sie hält die Regel nicht davon ab, alle anderen zu erreichen.
-
-## Domänen
-
-Eine Domäne gruppiert Fakten und Richtlinien innerhalb eines Arbeitsbereichs. Eine Domäne ist entweder arbeitsbereichsweit (`architecture`) oder auf ein Repository begrenzt. Derselbe Name in beiden Geltungsbereichen bezeichnet zwei unabhängige Speicher: ein Fakt, der für eine Codebasis gilt, überschreibt den arbeitsbereichsweiten nicht. Der Abruf stellt Gedächtnis mit Repo-Bezug nach vorn, wenn der Agent in diesem Repo arbeitet; den Rest blendet er nicht aus.
-
-## Die Zugriffskontrolle erlaubt Lesezugriffe im Zweifel
-
-Zugriffsfreigaben ordnen einer Agentenrolle und einer Domäne `none`, `read` oder `write` zu.
-
-:::caution[Ein fehlender Grant bedeutet Lesen, nicht Verweigern]
-Gibt es keinen Grant für eine Rolle und eine Domäne, ist die wirksame Berechtigung **`read`**. Der einzige Schreibvorgang, der einen Grant prüft, ist `propose_policy`, der `write` braucht; Faktenschreibvorgänge werden nicht geprüft. Sensible Inhalte in eine Gedächtnisdomäne zu legen schränkt nicht ein, wer sie lesen kann, außer du hast ausdrücklich einen `none`-Grant für jede Rolle geschrieben, die sie nicht sehen soll. Es gibt keine Oberfläche für Grants; sie werden über die `memory_access_grant.*`-Operationen gesetzt.
+:::note[Berechtigungen zum Lesen des Gedächtnisses]
+Lesezugriffe auf das Gedächtnis sind standardmäßig erlaubt: fehlende `memory_access_grant.*`-Einträge gelten als `read`, während Richtlinien-Schreibvorgänge (`propose_policy`) ein ausdrückliches `write` erfordern. Schreibe einen ausdrücklichen `none`-Eintrag, wenn eine Rolle eine Domäne nicht lesen darf.
 :::
 
-Die Asymmetrie — weich beim Lesen, hart beim Schreiben von Richtlinien — ist ein bewusster Tausch. Gedächtnis nützt am meisten, wenn es zirkuliert, und eine verweigerte Lesung erzeugt einen Agenten, der still weniger weiß, statt einen, der ein Problem meldet. Eine verweigerte Richtlinien-Schreibung ist laut und lässt sich korrigieren, deshalb sitzt die Durchsetzung dort.
+## Code-Intelligenz: vier sich ergänzende Werkzeuge
 
-## Arbeitsgedächtnis
+| Mechanismus | Beantwortete Frage | Warum es ihn gibt |
+| --- | --- | --- |
+| **Code-Graph** (tree-sitter) | Welche Symbole existieren und wovon hängen sie ab? | Schnelle, günstige Analyse des Wirkungsradius über 20 Sprachen, kein Type-Checker nötig |
+| **Language-Server (LSP)** | Kompiliert das, und welchen Typ hat es? | Um `write`, `edit` und `apply_patch` gelegt, sodass unmittelbar nach einer Änderung nur **neu eingeführte** Compiler-Fehler erscheinen |
+| **Strukturelle Suche** (`ast_grep` / `ast_edit`) | Wo taucht diese Syntax- *Form* auf? | Parst die echte Grammatik (ignoriert Strings und Kommentare; wiederholte `$X` müssen identischen Code treffen). Umschreibungen werden als Vorschläge vorgemerkt und **nur insgesamt oder gar nicht** übernommen |
+| **Debugger (DAP)** | Was galt hier zur Laufzeit? | Angehaltene Stack-Frames zeigen gleichzeitig jede lokale Variable und jeden Aufrufer, was Print-Debugging-Schleifen vermeidet (schließt sich nach 30 Min. automatisch) |
 
-Jeder Agent hat einen Freitext-Notizblock. Er bleibt über Läufe hinweg erhalten, ist für diesen Agenten privat und wird bei jeder Ausführung in seinen Prompt injiziert. Hier lebt „Ich war mitten im Refactoring der Authentifizierung“ — der Zustand, den der nächste Lauf mitnehmen soll, der aber kein dauerhafter Fakt werden muss.
+Language-Server starten nur aus einer eingebauten Zulassungsliste (projektlokale Binaries wie `node_modules/.bin` laufen nur innerhalb einer Sandbox), werden bei Bedarf verzögert gestartet und fahren im Leerlauf herunter.
 
-## Was tatsächlich im Prompt eines Agenten ankommt
+## Verwandte Anleitungen
 
-Bei der Ausführung setzt sich die Gedächtnis-Präambel aus genau drei Teilen zusammen:
-
-- **Jede aktive Richtlinie des Arbeitsbereichs**.
-- **Das eigene Arbeitsgedächtnis des Agenten**, wortgetreu.
-- **Eine per Schlüsselwort getroffene Kurzliste von Fakten** für diese Aufgabe — höchstens fünf, im Rahmen von etwa 1.200 Zeichen und nur, wenn die Aufgabenbeschreibung mindestens 20 Zeichen lang ist. Kürzere Aufgaben erhalten keine Fakten.
-
-Die Kurzliste arbeitet nur über Schlüsselwörter, damit die Ausführung schnell bleibt. Die Präambel schließt mit der Anweisung an den Agenten, tragende Punkte mit `search_memory` zu prüfen; dort liegt das volle Abrufmodell. Auf diesem Pfad werden keine Zugriffsfreigaben abgefragt.
-
-## Abruf
-
-Das `search_memory`-Werkzeug für Agenten sucht nach Schlüsselwörtern, nach Bedeutung oder nach beidem (Standard). Die kombinierte Suche gewichtet außerdem neuere Fakten und Fakten, die mit den besten Treffern verbunden sind, sodass sie einen Fakt liefern kann, der die Frage beantwortet, ohne eines ihrer Wörter zu teilen. Außerdem streut sie die Ergebnisse, damit fünf Umformulierungen desselben Fakts nicht vier andere verdrängen.
-
-:::note[Semantischer Abruf bleibt ohne Wirkung, bis das Modell installiert ist]
-Die Suche nach Bedeutung funktioniert erst, wenn das lokale Embedding-Modell heruntergeladen wurde, und Fakten, die vorher geschrieben wurden, erhalten nie Vektoren.
-:::
-
-Das Suchfeld auf der Seite Gedächtnis ist ein einfacherer Filter, daher ist „Ich habe gesucht und nichts gefunden“ in der Oberfläche kein Beleg dafür, dass der Agent es nicht findet.
-
-## Wer schreibt ins Gedächtnis
-
-Agenten schreiben das Gedächtnis; Menschen prüfen es. Agenten schlagen Fakten und Richtlinien mit `propose_fact` und `propose_policy` vor (`supersede_fact` / `supersede_policy` ersetzen sie). `remember` schreibt einen kurzlebigen Eintrag, den `consolidate_memory` später zu einem Fakt befördern kann, und `record_observation` sowie `update_my_notes` schreiben in das private Notizblatt. `consolidate_memory` führt Fakten zusammen und räumt sie auf, und `harmonize_memory` gleicht Überzeugungen ab, die bei verschiedenen Agenten auseinandergelaufen sind. Agenten führen diese Verben aus; nichts läuft nach einem Zeitplan.
-
-Nach einem verifizierten Ziel oder wenn du `/refine` eingibst, kann eine kurze Prüfung **Verbesserungen** vorschlagen: einen Fakt, eine Richtlinie, eine Notiz zum Agenten oder eine Änderung an einem Skill. Sie gelten nur, wenn jemand sie annimmt. Der Gedächtnis-Browser unter **Einstellungen → Arbeitsbereich → Gedächtnis** dient dazu, das Gedächtnis zu korrigieren und über Verbesserungen zu entscheiden; siehe [Gedächtnis des Arbeitsbereichs verwalten](/de-DE/handbuch/anleitungen/gedaechtnis-verwalten/).
+- [Skills und Arbeitsbereichs-Gedächtnis](/de-DE/handbuch/anleitungen/skills-verwalten/)
+- [Repositories hinzufügen und Code durchsuchen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/)
+- [Code debuggen und Daten erkunden](/de-DE/handbuch/anleitungen/fehlgeschlagenen-test-debuggen/)
 
 ## Verwandte Konzepte
 
-- [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/): Rollen sind das, worauf Grants geschrieben werden
-- [Arbeitsbereiche und Isolation](/de-DE/handbuch/konzepte/arbeitsbereiche/): das Gedächtnis gilt für einen Arbeitsbereich und liegt in der eigenen Datenbankdatei dieses Arbeitsbereichs
-- [Arbeitsbereichs-Gedächtnis verwalten](/de-DE/handbuch/anleitungen/gedaechtnis-verwalten/): mit dem Gedächtnis in der Praxis arbeiten
+- [Arbeitsbereiche und Multiplayer](/de-DE/handbuch/konzepte/arbeitsbereiche/)
+- [KI-Review für Pull-Requests](/de-DE/handbuch/konzepte/ki-review/)

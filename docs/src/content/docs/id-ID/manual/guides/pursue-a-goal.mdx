@@ -1,127 +1,71 @@
 ---
-title: Kejar tujuan
-description: Beri agen sebuah sasaran yang terus dikerjakannya lintas run dan restart, tentukan arti selesai, dan putuskan kapan tujuan itu selesai.
+title: Tujuan jangka panjang
+description: Beri agen sebuah sasaran yang dikejarnya lintas run terbatas dan restart hingga pemeriksaan dan tinjauan memastikan bahwa sasaran itu selesai.
 slug: id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-Tujuan adalah pekerjaan yang terus dikerjakan agen sampai arti selesai terpenuhi. Agen bekerja dalam **segmen**: run terbatas yang dimulai server satu per satu, melintasi restart, sampai tujuan terverifikasi, ditutup oleh seseorang, atau mencapai batas. Agen tidak dapat menutup tujuan hanya dengan menyatakan bahwa dirinya sudah selesai.
+Sebuah **tujuan** adalah pekerjaan yang terus dikejar agen lintas run terbatas (**segmen**) dan restart server, hingga pemeriksaan verifikasi dan tinjauan memastikan pekerjaan itu selesai, seseorang menutupnya, atau batas tercapai. Agen tidak dapat menutup tujuan hanya dengan mengklaim bahwa tujuan itu sudah selesai.
 
 ## Memulai tujuan
 
-Ketik `/goal` dan sasarannya di kolom penulisan percakapan:
+Ketik `/goal` di kolom pesan percakapan (`/goal` saja akan membuka wawancara terpandu):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Mengetik `/goal` dengan teks di depan akan membuka wawancara tujuan. Setiap langkah dapat dilewati.
-
 | Bendera | Arti |
 | --- | --- |
-| `--budget <dollars>` | Jumlah yang boleh dibelanjakan seluruh tujuan. Secara bawaan 50 dolar |
-| `--max <N>` | Jumlah segmen paling banyak yang boleh dijalankan tujuan. Secara bawaan tanpa batas |
-| `--days <N>` | Tenggat waktu, sejumlah hari dari sekarang |
-| `--check "<command>"` | Perintah yang harus lulus sebelum tujuan bisa selesai, dijalankan di worktree. Ulangi untuk menambah, paling banyak 5 |
-| `--checker <agent>` | Agen lain yang meninjau klaim bahwa tujuan sudah selesai, berdasarkan nama atau id |
-| `--fresh` | Mulai setiap segmen tanpa riwayat percakapan, hanya dari tujuan dan catatannya |
-| `--unattended wait` atau `--unattended assume` | Apa yang terjadi pada pertanyaan agen saat tidak ada yang menjawab (lihat [Saat tidak ada yang menjawab](#saat-tidak-ada-yang-menjawab)) |
+| `--budget <dollars>` | Batas total belanja (bawaan `$50`) |
+| `--max <N>` | Jumlah maksimum segmen (bawaan tanpa batas) |
+| `--days <N>` | Tenggat waktu dalam hari dari sekarang |
+| `--check "<cmd>"` | Perintah yang harus lulus sebelum selesai (maks. 5; dijalankan di sandbox worktree) |
+| `--checker <agent>` | Agen terpisah yang meninjau klaim selesai (nama atau id) |
+| `--fresh` | Mulai setiap segmen hanya dari catatan tujuan, tanpa riwayat percakapan |
+| `--unattended wait` \| `assume` | Apakah menjeda saat ada pertanyaan yang belum dijawab, atau menganggap jawabannya setelah 10 menit |
 
-- Bendera yang tidak dikenal, bendera yang diulang, nilai yang salah, dan lebih dari 5 pemeriksaan ditolak. Draf Anda tetap ada, dan baris di atasnya menjelaskan alasannya.
-- Satu agen mengerjakan satu tujuan pada satu waktu di sebuah ruang kerja. `/goal` kedua untuk agen yang sama ditolak selama yang pertama masih aktif.
+Satu tujuan aktif per agen per ruang kerja. Anda dapat menyertakan bagian terstruktur (`## Success criteria` hingga 12, `## Boundaries`, `## Stop conditions`, dan `## Checks` — hingga 5, 300 dtk bawaan / 1.800 dtk maksimum, atau `environment task <name>`).
 
-### Arti selesai
+## Cara tujuan berkembang dan selesai
 
-Sasaran bisa memuat bagian yang menjadi kontrak tujuan:
+Setelah setiap segmen, server memeriksa kemajuan:
 
-```text
-/goal make the importer handle files over 2 GB
+- **Ada kemajuan:** memulai segmen berikutnya.
+- **Menunggu pengingat yang disiapkan** (jadwal, pemantauan, pertanyaan, atau tiket yang didelegasikan): menunggu pengingat tersebut.
+- **Tidak ada kemajuan (3 berturut-turut):** dijeda (*Tidak ada kemajuan pada segmen terakhirnya*).
+- **Gagal (3 berturut-turut):** tujuan gagal.
+- **Bertanya kepada seseorang:** dijeda (**Perlu seseorang**).
+- **Mencapai batas penggunaan penyedia** (dengan waktu reset dalam 7 hari): dijeda tanpa dihitung sebagai kegagalan dan dilanjutkan 30 detik setelah reset.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+Saat agen memanggil `complete_goal` dengan bukti:
 
-## Boundaries
-- Don't change the public API
+1. **Pemeriksaan dijalankan** di dalam sandbox (tidak pernah langsung di host; jika tidak ada sandbox, tujuan dihentikan untuk ditangani seseorang).
+2. **Peninjau mengevaluasi** hasilnya (checker tujuan, checker space, atau agen itu sendiri; tinjauan mandiri ditandai **Diverifikasi oleh dirinya sendiri**). Menggunakan checker dari penyedia lain menghindari titik buta.
+3. **Vonis:** *Selesai* menuntaskan tujuan. *Belum selesai* mengirim temuan kembali ke agen (setelah 3 penolakan atau vonis yang tidak pasti, tujuan menunggu Anda).
 
-## Stop conditions
-- A migration would drop data
+## Aturan mengikuti, mengendalikan, dan tanpa pengawasan
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Pantau kemajuan di kartu **Tujuan** pada panel **Umum**, tab **Tujuan** lengkap (**Sekarang**, **Arti selesai**, **Verifikasi**, **Jadwal dan pengingat**), atau di **Kotak masuk**.
 
-- **Kriteria keberhasilan**: paling banyak 12, masing-masing paling banyak 300 karakter.
-- **Pemeriksaan**: paling banyak 5. Pemeriksaan dijalankan di worktree atau sebagai tugas bernama dari [lingkungan](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/) milik space. Setiap pemeriksaan punya 300 detik secara bawaan dan paling banyak 1.800.
-
-Tujuan tanpa kriteria membiarkan agen memutuskan kapan tujuan itu selesai, dan tujuan tanpa pemeriksaan hanya mengandalkan tinjauan.
-
-## Bagaimana tujuan berlanjut
-
-Setelah setiap segmen, server memutuskan apa yang berikutnya, berdasarkan apa yang dilakukan segmen itu:
-
-- **Ada kemajuan.** Segmen berikutnya dimulai.
-- **Menunggu hal yang disiapkannya**: sebuah jadwal, pantauan, pertanyaan ke agen lain, atau tiket yang didelegasikan. Tujuan menunggu hal itu.
-- **Tidak ada kemajuan.** Setelah 3 segmen tanpa kemajuan, tujuan dijeda: **Tidak ada kemajuan pada segmen terakhirnya.**
-- **Gagal.** Setelah 3 kegagalan berturut-turut, tujuan gagal.
-- **Bertanya kepada seseorang.** Tujuan ditahan sampai seseorang menjawab: **Perlu seseorang**.
-
-Tujuan juga berhenti saat anggarannya habis (**Anggaran habis**), saat batas segmennya tercapai, atau saat tenggatnya tiba.
-
-## Saat agen menyatakan sudah selesai
-
-Agen mengklaim tujuan sudah selesai dengan bukti untuk setiap kriteria. Kemudian:
-
-1. **Server menjalankan pemeriksaan** di dalam sandbox, tidak pernah langsung di mesin server. Tanpa sandbox di server, tujuan berhenti dengan **Tidak ada sandbox untuk menjalankan pemeriksaannya.**
-2. **Peninjau melihat hasilnya**, ketika setiap pemeriksaan lolos atau tidak ada pemeriksaan. Peninjaunya adalah pemeriksa tujuan, jika tidak ada maka pemeriksa space, dan jika tidak ada juga maka agen tujuan itu sendiri. Peninjau menjawab bahwa tujuan sudah selesai, belum selesai, atau tidak dapat ditentukan.
-3. **Selesai**: tujuan tuntas. **Belum selesai**: agen menerima temuan peninjau dan terus bekerja. Setelah 3 putaran yang belum selesai, atau saat peninjau tidak bisa memastikan, tujuan menunggu Anda: **Menunggu tinjauan: tujuan menyatakan sudah selesai, dan belum ada yang mengonfirmasi**.
-
-Pemeriksa dari penyedia yang berbeda dari agen tujuan lebih kecil kemungkinannya memiliki titik buta yang sama. Tanpa pemeriksa terpisah, agen meninjau pekerjaannya sendiri, dan tujuan mencatat **Diverifikasi oleh dirinya sendiri (tanpa pemeriksa terpisah)**.
-
-## Mengikuti tujuan
-
-- **Dalam percakapan**: kartu tujuan di bagian **Tujuan** pada panel **Umum** menampilkan status ditahan, segmen, belanja terhadap anggaran, waktu yang tersisa, arti selesai, pemeriksaan, dan vonis terakhir.
-- **Tab tujuan**: buka kartu untuk melihat tujuan sebagai tab di space-nya, dengan **Sekarang**, **Arti selesai**, **Verifikasi** (klaimnya, setiap pemeriksaan beserta keluarannya, dan tinjauan per kriteria), serta **Jadwal dan pengingat**.
-- **Kotak masuk**: tujuan yang menunggu tinjauan atau memerlukan Anda akan muncul di sana.
-
-## Mengubah atau menghentikan tujuan
-
-| Tindakan | Siapa yang bisa |
-| --- | --- |
-| **Jeda tujuan**, **Hentikan tujuan** | Siapa pun yang punya akses ke space |
-| **Lanjutkan tujuan**, **Naikkan anggaran** | Hanya orang yang memulai tujuan (admin ruang kerja untuk tujuan yang tidak dimulai siapa pun) |
-| **Setujui penyelesaian** | Siapa pun yang punya akses ke space, selama tujuan menunggu tinjauan. Tujuan yang dimulai pipeline: hanya orang yang memulai run itu (admin ruang kerja jika tidak ada yang memulainya) |
-
-- **Setujui penyelesaian** menutup tujuan sebagai selesai atas perintah Anda. Tujuan mencatat **Ditutup oleh seseorang tanpa pemeriksaan yang lulus**.
-
-## Saat tidak ada yang menjawab
-
-Saat segmen mengajukan pertanyaan atau meminta persetujuan kepada seseorang dan tidak ada yang menjawab, permintaan itu menunggu 72 jam secara bawaan. Setelah itu, persetujuan dihitung sebagai ditolak, pertanyaan sebagai belum dijawab, dan tujuan dijeda: **Pertanyaan atau permintaan persetujuan kepada seseorang belum dijawab.** Admin ruang kerja mengatur waktunya (1 jam sampai 7 hari) di **Pengaturan → Ruang kerja → Jadwal → Saat tidak ada yang menjawab**.
-
-Dengan `--unattended assume`, agen menyatakan asumsinya dan melanjutkan setelah 10 menit tanpa jawaban, jika kondisi berhentinya memungkinkan.
-
-## Batas penggunaan dan restart
-
-- **Batas penggunaan penyedia.** Saat segmen berhenti di batas penggunaan penyedia dan penyedia menyebutkan kapan batasnya direset (dalam 7 hari), tujuan dijeda tanpa hitungan kegagalan: **Dijeda di batas penggunaan · dilanjutkan** dengan sebuah waktu. Tujuan dilanjutkan 30 detik setelah reset.
+- **Jeda / Hentikan:** siapa pun dengan akses ke space.
+- **Lanjutkan / Naikkan anggaran:** orang yang memulai tujuan (atau admin ruang kerja untuk tujuan tanpa pemilik).
+- **Setujui penyelesaian:** siapa pun dengan akses ke space selama menunggu tinjauan (pemohon atau admin untuk tujuan yang dimulai pipeline). Mencatat *Ditutup oleh seseorang tanpa pemeriksaan yang lulus*.
+- **Saat tidak ada yang menjawab:** run yang dimulai server menunggu **72 jam** secara bawaan (admin dapat mengatur 1 jam sampai 7 hari di **Pengaturan → Ruang kerja → Jadwal**), lalu ditolak atau dijeda. Dengan `--unattended assume`, agen menyatakan asumsi setelah 10 menit jika kondisi berhenti mengizinkan.
 
 ## Perbaikan setelah tujuan
 
-Setelah tujuan lulus verifikasi, tinjauan singkat hanya-baca (paling banyak 1 dolar) dapat mengusulkan perbaikan: fakta memori, kebijakan, catatan tentang agen, atau perubahan pada skill. Ketik `/refine` untuk meminta tinjauan yang sama atas pekerjaan percakapan.
+Setelah verifikasi lulus (atau pada `/refine`), tinjauan singkat hanya-baca (maks. `$1`) dapat mengusulkan fakta memori, kebijakan, catatan agen, atau perubahan skill di bawah **Pengaturan → Ruang kerja → Memori → Peningkatan**. Tidak ada yang berubah sampai diterima (perubahan skill dan kebijakan ruang kerja memerlukan admin; perubahan skill memerlukan evaluasi terlebih dahulu).
 
-Usulan muncul di **Pengaturan → Ruang kerja → Memori**, pada tab **Perbaikan**.
+Tujuan juga dapat berjalan di dalam pipeline menggunakan langkah **Pursue a goal** (`goal.pursue`).
 
-- Usulan tidak mengubah apa pun sampai seseorang menerimanya.
-- Perubahan pada skill, atau pada kebijakan untuk seluruh ruang kerja, memerlukan admin ruang kerja (**Admin yang memutuskan**).
-- Perubahan skill memerlukan evaluasi terlebih dahulu: tekan **Jalankan evaluasi** untuk membandingkannya dengan skill saat ini.
+## Panduan terkait
 
-## Dalam pipeline
+- [Jadwal dan pengingat peristiwa](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/)
+- [Skill dan memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/)
+- [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
 
-Pipeline bisa memulai tujuan dengan langkah **Pursue a goal** (`goal.pursue`). Langkah itu menunggu sampai tujuan berakhir, lalu meneruskan ringkasan dan vonisnya. Lihat [Jenis langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/).
+## Konsep terkait
 
-## Lihat juga
-
-- [Jadwal dan pengingat](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/)
-- [Agen bekerja bersama](/id-ID/panduan-pengguna/panduan-praktis/agen-bekerja-bersama/)
-- [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
-- [Perintah slash](/id-ID/panduan-pengguna/referensi/perintah-slash/)
+- [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/)
+- [Sandbox dan guardrail](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)

@@ -1,106 +1,62 @@
 ---
-title: Twórz i zarządzaj zgłoszeniami
-description: Twórz zgłoszenia, przeprowadzaj je przez cykl życia, oznaczaj etykietami i powiązuj je oraz zapisuj, kto za co odpowiada.
+title: Zgłoszenia i projekty
+description: Twórz i śledź zgłoszenia, grupuj je w projekty, przypisuj właścicieli i deleguj pracę agentom.
 slug: pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami
-sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
+sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
 ---
 
-Zgłoszenia tworzy się u dostawcy zgłoszeń obszaru roboczego: domyślnie **Lokalnie** albo Linear (zobacz [Skonfiguruj integrację z Linear](/pl-PL/podrecznik/poradniki/integracja-linear/)).
+Zgłoszenia śledzą jednostki pracy w obszarze roboczym, domyślnie u dostawcy **Lokalnie** (albo Linear; zobacz [Linear i zewnętrzne systemy zgłoszeń](/pl-PL/podrecznik/poradniki/integracja-linear/)). **Projekty** grupują zgłoszenia wokół wspólnego celu lokalnie.
 
 ## Twórz zgłoszenie
 
-### Z interfejsu
+- **W aplikacji:** otwórz **Zgłoszenia** w pasku bocznym, kliknij **Nowe zgłoszenie**, wpisz **Tytuł** (wymagany) i opcjonalny **Opis** w markdownie, **Status** (`To do` lub `Backlog`), **Priorytet**, **Osoba przypisana** (osoba, agent lub zespół) i **Projekt**, a następnie kliknij **Utwórz**. Włącz **Utwórz kolejne**, aby szybciej dodawać zgłoszenia.
+- **Od agenta:** poproś w przestrzeni (np. *„Utwórz zgłoszenie dotyczące naprawy przekroczenia limitu logowania przy wolnych połączeniach”*). Agent wywołuje `create_ticket` i prosi o zatwierdzenie.
 
-1. Kliknij **Zgłoszenia** na pasku bocznym obszaru roboczego.
-2. Naciśnij **Nowe zgłoszenie**.
-3. Wypełnij:
-   - **Tytuł** — krótkie podsumowanie. To jedyne wymagane pole.
-   - **Opis** — markdown, z paskiem narzędzi formatowania.
-   - **Status** — **Do zrobienia** (domyślny) albo **Backlog**.
-   - **Priorytet** — brak, pilny, wysoki, średni lub niski.
-   - **Osoba przypisana** — Ty lub dowolny agent w obszarze roboczym.
-   - **Projekt** — opcjonalne grupowanie.
-4. Naciśnij **Utwórz** albo najpierw włącz **Utwórz kolejne**, aby okno
-   dialogowe pozostało otwarte przy szybkim wprowadzaniu.
+## Aktualizowanie, etykietowanie, łączenie i usuwanie zgłoszeń
 
-### Od agenta
+- **Status:** zmień go w panelu właściwości, w menu kontekstowym po kliknięciu prawym przyciskiem albo w pływającym pasku przy zaznaczeniu wielu wierszy. Zgłoszenia **Gotowe** lub **Anulowane** można ponownie otworzyć w dowolnym momencie. (Tylko agenty ustawiają **Niepowodzenie**; zobacz [Konfiguracja agenta i cykl życia zgłoszeń](/pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow/#cykl-życia-zgłoszenia).)
+- **Etykiety:** zaznacz jeden lub więcej wierszy polami wyboru na liście zgłoszeń, otwórz **Etykiety** w pływającym pasku i wybierz etykietę (albo **Wyczyść etykiety**). Agenty mogą tworzyć nowe etykiety.
+- **Powiązania:** na karcie **Powiązania** zgłoszenia (albo w menu po kliknięciu prawym przyciskiem → **Powiąż z**) dodaj **Podzgłoszenie…**, **Nadrzędne wobec…**, **Blokowane przez…**, **Blokuje…**, **Powiązane z…** albo **Duplikat…**.
+- **Pull requesty:** połącz otwarte PR-y z karty **Powiązane pull requesty**.
+- **Współpracownicy:** dodaj zaangażowanych agentów przez **Dodaj współpracownika** (zapisuje tylko udział; nie nadaje dostępu).
+- **Usuwanie:** użyj **Usuń zgłoszenie** w panelu właściwości, w menu kontekstowym albo w pływającym pasku.
 
-Poproś agenta w przestrzeni:
-
-> Utwórz zgłoszenie dotyczące naprawy problemu z przekroczeniem limitu czasu
-> logowania na wolnym łączu.
-
-Wywołuje narzędzie `create_ticket`, które przed uruchomieniem prosi o Twoją zgodę.
-
-## Zmieniaj status zgłoszenia
-
-Zmień go w wierszu **Status** w panelu właściwości zgłoszenia, w podmenu **Status** w menu kontekstowym zgłoszenia (prawy przycisk myszy) albo w znaczniku **Status** na pływającym pasku po zaznaczeniu kilku zgłoszeń.
-
-Zgłoszenie można przenieść do dowolnego statusu z listy wyboru, także wznawiając zgłoszenie **Gotowe** lub **Anulowane**. Tylko agenci oznaczają zgłoszenie jako **Niepowodzenie**. Agenci są związani cyklem życia opisanym w [Dokumentacji cyklu życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/cykl-zycia-zgloszenia/).
-
-Zmiany statusu emitują zdarzenia domenowe, które mogą wyzwalać potoki. Zobacz [Skonfiguruj wyzwalacze potoków](/pl-PL/podrecznik/poradniki/wyzwalacze-potokow/).
-
-## Przypisuj zgłoszenie
-
-1. Otwórz zgłoszenie.
-2. W panelu właściwości ustaw **Osoba przypisana** na siebie albo agenta.
-
-:::caution[Przypisanie nie uruchamia żadnej pracy]
-Przypisanie zapisuje odpowiedzialność. Aby agent zaczął pracę, wyślij mu wiadomość w przestrzeni (zobacz [Deleguj pracę agentom](/pl-PL/podrecznik/poradniki/delegowanie-zgloszen/)) albo dodaj potokowi wyzwalacz **Przypisano zgłoszenie**.
+:::note[Zewnętrzne systemy zgłoszeń]
+Usunięcie zsynchronizowanego zgłoszenia usuwa je tylko lokalnie; może ono wrócić przy następnej synchronizacji, chyba że zostanie usunięte w zewnętrznym systemie zgłoszeń.
 :::
 
-## Dodawaj etykiety
+## Deleguj pracę agentowi lub zespołowi
 
-Etykiety nadaje się z listy zgłoszeń, a nie z pojedynczego zgłoszenia.
+Przypisanie zgłoszenia pojedynczemu agentowi tylko zapisuje właściciela. Aby rozpocząć pracę:
 
-1. Najedź kursorem na wiersz na liście zgłoszeń i zaznacz jego pole wyboru.
-   Zaznacz tyle, ile potrzebujesz; gdy tylko coś zostanie zaznaczone, pojawia
-   się pływający pasek.
-2. Na tym pasku otwórz przycisk **Etykiety**.
-3. Wybierz etykietę. Zostanie dodana do każdego zaznaczonego zgłoszenia, które jej nie ma; istniejące etykiety nigdy nie są usuwane. **Wyczyść etykiety** usuwa je wszystkie. Selektor wymienia etykiety już przypisane do zgłoszeń w obszarze roboczym; agent może dodać nową.
+1. Otwórz lub utwórz przestrzeń i wspomnij agenta przez `@`.
+2. Odwołaj się do zgłoszenia przez `#` (kompozytor podpowiada zgłoszenia) i opisz, co ma zostać zrobione.
 
-## Powiązuj zgłoszenia
+Przypisanie zgłoszenia do **zespół**u automatycznie wybudza lidera tego zespołu, który deleguje podzadania członkom.
 
-Powiązania znajdują się na karcie **Powiązania** w panelu właściwości
-zgłoszenia albo pod **Powiąż z** w menu podręcznym listy.
+Agenty mogą też same dzielić pracę za pomocą `delegate_task`, tworząc zgłoszenie podrzędne przypisane do innego agenta. Gdy zgłoszenie podrzędne zostanie zakończone, zawiedzie lub anulowane, agent nadrzędny zostanie wybudzony. Serwer wymusza maksymalną głębokość **3**, blokuje cykle i ogranicza autonomię oraz budżet.
 
-1. Otwórz zgłoszenie i znajdź kartę **Powiązania**.
-2. Naciśnij jego przycisk dodawania i wybierz relację: **Podzgłoszenie…**, **Nadrzędne wobec…**, **Blokowane przez…**, **Blokuje…**, **Powiązane z…** lub **Duplikat…**.
-3. Wybierz zgłoszenie docelowe.
+## Organizowanie pracy w projektach
 
-Każda wymieniona relacja po kliknięciu otwiera powiązane zgłoszenie, a po najechaniu kursorem można ją usunąć.
+Projekty to grupowania istniejące wyłącznie w Control Center (nie synchronizują się z Linear).
 
-## Powiąż pull request
+1. Rozwiń **Zgłoszenia** w pasku bocznym i kliknij **Nowy projekt**.
+2. Wpisz **Nazwa projektu**, opcjonalny **Opis** i **Kolor**, a następnie kliknij **Utwórz projekt**.
+3. Przypisuj zgłoszenia pojedynczo przez **Projekt** w panelu właściwości zgłoszenia lub w menu kontekstowym (zgłoszenie należy maksymalnie do jednego projektu) albo kliknij **Nowe zgłoszenie** w przeglądzie projektu.
 
-W karcie **Powiązane pull requesty** w panelu właściwości naciśnij **Połącz pull request** i wybierz otwarty pull request.
+Przegląd każdego projektu pokazuje pasek postępu (ukończone z łącznej liczby) i zgłoszenia pogrupowane według statusu. Użyj menu `…`, aby **Oznacz jako ukończony** / **Oznacz jako aktywny**, **Archiwizuj** / **Przywróć**, **Edytuj projekt** albo **Usuń projekt** (zgłoszenia pozostają nieprzypisane). Agenty zarządzają zgłoszeniami, nie projektami.
 
-## Dodawaj współpracowników
-
-Współpracownicy to lista na zgłoszeniu: kto jest zaangażowany i w jakiej roli. Nie przyznają dostępu do czegokolwiek.
-
-1. Otwórz zgłoszenie.
-2. Naciśnij kontrolkę dodawania osoby na karcie **Dodaj współpracownika**.
-3. Wybierz agenta.
-
-Aby zamiast tego wprowadzić agenta do rozmowy, dodaj go jako uczestnika z nagłówka przestrzeni; zobacz [Przestrzenie](/pl-PL/podrecznik/poradniki/przestrzenie/).
-
-## Usuwaj zgłoszenie
-
-Użyj **Usuń zgłoszenie** na dole panelu właściwości, w menu podręcznym albo
-akcji usuwania na pływającym pasku po zaznaczeniu wielu zgłoszeń.
-
-:::caution[Usunięcie działa tylko lokalnie]
-Zgłoszenie pochodzące z zewnętrznego systemu śledzenia nie zostaje tam usunięte, więc może pojawić się ponownie przy następnej synchronizacji. Jego podzgłoszenia pozostają jako zgłoszenia najwyższego poziomu.
+:::note[Orkiestracje]
+Zatwierdzenie planu w [Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/) automatycznie tworzy projekt i umieszcza w nim zgłoszenie nadrzędne.
 :::
 
 ## Powiązane poradniki
 
-- [Deleguj pracę agentom](/pl-PL/podrecznik/poradniki/delegowanie-zgloszen/)
-- [Organizuj pracę w projektach](/pl-PL/podrecznik/poradniki/projekty/)
-- [Czatuj z agentem](/pl-PL/podrecznik/poradniki/czat-z-agentem/)
-- [Cykl życia zgłoszenia](/pl-PL/podrecznik/dokumentacja-referencyjna/cykl-zycia-zgloszenia/)
+- [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/)
+- [Utwórz i skonfiguruj agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
+- [Tryb planu i Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/)
+- [Linear i zewnętrzne systemy zgłoszeń](/pl-PL/podrecznik/poradniki/integracja-linear/)
 
 ## Powiązane koncepcje
 
-- [Zgłoszenia](/pl-PL/podrecznik/koncepcje/zgloszenia/)
-- [Zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/#zgłoszenia)
+- [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/)

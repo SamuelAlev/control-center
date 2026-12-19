@@ -1,136 +1,97 @@
 ---
-title: Connecter un hébergeur de code
-description: Connectez GitHub, GitLab ou Bitbucket pour que la surface des PR, l’enregistrement des dépôts et les exécutions d’agents fonctionnent — un même espace de travail peut utiliser les trois.
+title: GitHub, GitLab et Bitbucket
+description: Connectez vos hébergeurs de code (y compris les espaces de travail mixtes), configurez l’application GitHub, ajoutez des jetons d’automatisation et configurez la signature des commits.
 slug: fr-FR/manuel/guides/connecter-hebergeur-de-code
-sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
+sourceHash: 523d365e7baadf97d8d5b3de8348fe1c86c7eb45
 ---
 
-Control Center fonctionne avec trois hébergeurs de code, appelés **forges** dans toute l’application : **GitHub**, **GitLab** et **Bitbucket Cloud**. Aucun n’est celui par défaut. Connectez-en un et tout fonctionne ; connectez-en plusieurs et un même espace de travail peut réunir à la fois des dépôts des trois.
+Control Center prend en charge **GitHub**, **GitLab** et **Bitbucket Cloud**, y compris mélangés dans un même espace de travail. L’hébergeur de code (forge) de chaque dépôt est détecté automatiquement à partir de son remote `origin`.
 
-La forge est une propriété de chaque **dépôt**, lue depuis son dépôt distant `origin` au moment où vous l’enregistrez. Vous n’en choisissez jamais une, et aucun réglage par espace de travail ne peut être mal configuré.
+## Se connecter avec votre propre compte
 
-## Connecter une forge
+Ouvrez **Paramètres → Vous → Profil → Hébergement de code** :
 
-1. Ouvrez **Paramètres → Vous → Profil** (`/settings/you/profile`).
-2. Repérez la carte **Hébergement de code**. Toutes les forges prises en charge y figurent, connectées ou non.
-3. Sur **GitHub**, appuyez sur **Se connecter à GitHub**. Sur **GitLab** ou **Bitbucket**, appuyez sur **Ajouter un jeton**, puis collez-en un.
+| Forge | Comment se connecter | Jeton / authentification |
+| --- | --- | --- |
+| **GitHub** | Cliquez sur **Se connecter à GitHub** | OAuth dans le navigateur uniquement (saisissez le code à 8 caractères si vous utilisez Connect ; complété automatiquement avec votre propre application) |
+| **GitLab** | Cliquez sur **Ajouter un jeton** | Jeton d’accès personnel avec le périmètre `api` (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | Cliquez sur **Ajouter un jeton** | E-mail du compte Atlassian et jeton d’API (`id.atlassian.com → Security → API tokens`) |
 
-GitHub ne sert qu’à la connexion ; voir [Configurer l’intégration GitHub](/fr-FR/manuel/guides/integration-github/). Chaque identifiant vous appartient, est conservé sur le serveur et utilisé depuis chaque appareil à partir duquel vous vous connectez. Un jeton GitLab ou Bitbucket fonctionne dans chaque espace de travail du serveur ; votre connexion GitHub aussi, sauf si un espace de travail a ses propres applications de connexion, auquel cas la carte le signale.
+Votre connexion personnelle est stockée sur le serveur et utilisée depuis chaque appareil. Renouvelez les jetons GitLab et Bitbucket avec **Mettre à jour le jeton**, ou utilisez **Déconnecter** pour les effacer.
 
-Une ligne qui affiche `Paused: this workspace's sign-in service changed` conserve votre connexion pour le moment où l’espace de travail reviendra à son choix précédent, si bien qu’elle n’offre aucun bouton de connexion. Lorsque la connexion n’est pas du tout disponible, la ligne indique pourquoi, et les administrateurs reçoivent un bouton vers le réglage qui la corrige.
+:::note[Le code suit votre compte de forge]
+Pour voir les PR ou les fichiers d’un dépôt, vous avez besoin à la fois d’une autorisation sur l’espace de travail *et* d’un accès avec votre propre compte de forge. Les dépôts masqués affichent un nombre et une raison (non connecté, accès à la forge manquant ou autorisation d’espace de travail manquante).
+:::
 
-### Le jeton que chaque forge demande
+## Jetons d’automatisation en arrière-plan
 
-| Forge         | Jeton                                                     | Où le créer                                               |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab**    | Un jeton d’accès personnel avec `api`                     | gitlab.com → User settings → Access tokens                 |
-| **Bitbucket** | Un jeton d’API Atlassian, plus l’adresse e-mail de votre compte | id.atlassian.com → Security → API tokens                   |
+Le travail sans surveillance (interrogation des PR, commentaires de revue par IA, exécutions planifiées) n’utilise jamais le jeton personnel d’un membre :
 
-Bitbucket s’authentifie avec l’**adresse e-mail de votre compte comme nom d’utilisateur** et le jeton d’API comme mot de passe ; la boîte de dialogue Bitbucket demande donc les deux. Un jeton d’accès de dépôt, de projet ou d’espace de travail Bitbucket **n’appartient à aucune personne** : cette boîte de dialogue le refuse, et il faut alors utiliser un [jeton d’automatisation](#ajouter-un-jeton-dautomatisation). Il en va de même pour un jeton d’accès de projet ou de groupe GitLab : GitLab est interrogé sur l’identité du jeton avant son enregistrement, et le jeton d’un bot est refusé ici.
+- **GitHub :** utilise l’**Application GitHub** du serveur ou de l’espace de travail (ou Control Center Connect).
+- **GitLab et Bitbucket :** les administrateurs d’espace de travail ajoutent un **jeton d’accès de projet/groupe** (GitLab : `read_api`, `read_repository`, plus `api`/`write_repository` pour les écritures) ou un **jeton d’accès de dépôt/projet/espace de travail** (Bitbucket : lecture du dépôt, plus écriture des PR et du dépôt) sous **Paramètres → Espace de travail → Dépôts** (par dépôt) ou **Paramètres → Espace de travail → Intégrations → Jetons d’automatisation** (toute la forge). Les jetons personnels sont refusés ici.
 
-Pour faire tourner un jeton, appuyez sur **Mettre à jour le jeton** et collez le nouveau, puis révoquez l’ancien sur la forge. **Déconnecter** le retire de tous les espaces de travail.
+## Configurer une application GitHub (applications propres)
 
-### Travail en arrière-plan
+Si votre serveur utilise **Control Center Connect**, vous pouvez passer cette étape : l’application partagée gère la connexion. Pour utiliser votre propre application (requise si les exécutions sans surveillance doivent pousser des commits ou ouvrir des PR) :
 
-Le travail sans personne derrière lui (interrogation des demandes de tirage, commentaires de revue IA, exécutions planifiées et déclenchées par webhook) a besoin d’un identifiant qui lui est propre :
+1. En tant que **propriétaire du serveur**, ouvrez **Paramètres → Serveur → Authentification unique → Applications fournisseur → GitHub**.
+2. Facultatif : saisissez une **Organisation** GitHub et cliquez sur **Créer mon application GitHub**.
+3. Confirmez sur GitHub. Le serveur enregistre automatiquement l’ID de l’application, la clé privée, l’identifiant client et le secret client (lien à usage unique, valable 10 min), puis ouvre la page d’installation.
+4. Choisissez le compte ou l’organisation propriétaire de vos dépôts, puis sélectionnez **Tous les dépôts** ou des dépôts précis. (Les administrateurs peuvent ajouter des installations plus tard sous **Paramètres → Espace de travail → Intégrations → Installations de l’application GitHub**.)
 
-- **GitHub** utilise la GitHub App du serveur ou de l’espace de travail, ou Control Center Connect. Voir [Pour qui parle votre identifiant](/fr-FR/manuel/guides/integration-github/#pour-qui-parle-votre-identifiant).
-- **GitLab** et **Bitbucket** n’utilisent que le **jeton d’automatisation** du dépôt. Sans lui, le travail en arrière-plan sur le dépôt est suspendu, et l’avis d’accès aux dépôts l’indique. Votre jeton personnel ne sert jamais de substitut.
+**Application propre à un espace de travail (admin) :** sous **Paramètres → Espace de travail → Intégrations → Control Center Connect**, sélectionnez **Utiliser mes propres applications**, cliquez sur **Appliquer** et remplissez la carte **Application GitHub**. Elle ne revient jamais à l’application du serveur ni à Connect.
 
-Le travail qu’un membre demande (un commentaire, une revue, une merge request ouverte pour lui par un agent) utilise toujours le jeton propre à ce membre.
+<details>
+<summary>Enregistrer une application GitHub manuellement ou l’initialiser via .env</summary>
 
-## Ajouter un jeton d’automatisation
+Autorisations requises : **Métadonnées** (lecture), **Contenu**, **Pull requests**, **Issues** (lecture et écriture), **Checks / Actions / Statuts de commit / Membres de l’organisation** (lecture). Enregistrez l’URL de rappel `<server origin>/oauth/github/callback` et laissez **Expire user authorization tokens** activé. Cliquez sur **Tester** après avoir collé l’ID de l’application, la clé privée RSA au format `.pem`, l’ID client et le secret client.
 
-Seuls les administrateurs de l’espace de travail voient les jetons d’automatisation et peuvent les modifier. Chacun est vérifié auprès de la forge lors de son enregistrement : un jeton personnel est refusé (un jeton d’accès personnel GitLab, un jeton d’API Atlassian, ou tout jeton Bitbucket qui se connecte sous le compte de quelqu’un), tout comme un jeton incapable de lire le dépôt auquel il est destiné.
+Pour les installations sans écran, initialisez une fois à partir du fichier `.env` du serveur (n’exportez jamais de secrets dans l’environnement du shell ; avec Docker, montez-le sur `/app/bin/.env`) :
 
-- **Pour un dépôt :** ouvrez **Paramètres → Espace de travail → Dépôts**. La carte **Jetons d'automatisation** liste chaque dépôt GitLab et Bitbucket avec le bot qui y agit, **Utilise le jeton de l'espace de travail**, ou **Aucun jeton. L'automatisation est en pause ici.** Appuyez sur **Ajouter un jeton** sur la ligne du dépôt.
-- **Pour toutes les forges d’un type :** ouvrez **Paramètres → Espace de travail → Intégrations**, repérez la carte **Jetons d'automatisation** et appuyez sur **Ajouter un jeton** sur la ligne GitLab ou Bitbucket. Les dépôts que le jeton ne peut pas lire sont nommés après l’enregistrement et restent en pause.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-Le jeton propre au dépôt l’emporte sur celui de l’espace de travail. Lorsque le travail en arrière-plan est déjà suspendu, les administrateurs disposent aussi d’**Ajouter un jeton** directement sur l’avis d’accès aux dépôts. **Mettre à jour le jeton** remplace un jeton ; l’icône de corbeille le supprime, et tout dépôt qui se retrouve sans jeton est suspendu. Si la forge refuse plus tard un jeton enregistré (révoqué ou expiré), sa ligne l’indique et les dépôts qu’il couvrait sont suspendus jusqu’à ce que vous le remplaciez.
+</details>
 
-| Forge         | Jeton d’automatisation                                                                                   | Où le créer                                                    |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab**    | Un **jeton d’accès de projet** ou **de groupe** avec `read_api` et `read_repository` ; ajoutez `api` et `write_repository` pour les commentaires, les merge requests et les pushes | Le projet ou le groupe → Settings → Access tokens              |
-| **Bitbucket** | Un **jeton d’accès de dépôt**, **de projet** ou **d’espace de travail** avec lecture du dépôt, plus écriture sur les pull requests pour les commentaires et les pull requests (écriture du dépôt pour les pushes) | Le dépôt, le projet ou l’espace de travail → Settings → Access tokens |
+## Attribution des commits et signature vérifiée
 
-GitLab affiche le travail sous le nom de l’utilisateur bot du jeton ; Bitbucket l’affiche sous le nom du jeton d’accès.
+Le travail que vous lancez est committé sous **votre** nom, avec votre e-mail de forge vérifié ; les exécutions planifiées et celles déclenchées par webhook committent sous le **bot Control Center** (jamais signées).
 
-## Vous ne voyez que ce que votre propre compte peut voir
+Ouvrez **Paramètres → Vous → Commits** :
 
-Les pull requests d’un dépôt ne vous parviennent que si votre rôle dans l’espace de travail autorise ce dépôt **et si votre propre compte sur cette forge peut le lire**. Les administrateurs de l’espace de travail et le propriétaire suivent la même règle. Lorsque certains dépôts sont masqués, la boîte de réception et la file des PR indiquent combien et pourquoi, sans les nommer :
+- Activez **Créditer Control Center comme co-auteur** (les administrateurs définissent la valeur par défaut de l’espace de travail sous **Paramètres → Espace de travail → Général**).
+- Cliquez sur **Créer la clé de signature** sous **Commits vérifiés**, puis ajoutez la clé SSH publique comme **Clé de signature** sur GitHub (**Paramètres → Clés SSH et GPG**) ou GitLab (**Préférences → Clés SSH**, type d’utilisation **Signature active**). N’ajoutez **pas** la clé à Bitbucket, où les clés SSH servent aussi de clés de connexion.
 
-- **Connectez-vous à GitHub pour voir les pull requests de 3 dépôts de plus** : vous n’avez pas encore connecté cette forge ici. Connectez-vous et ils apparaîtront
-- **3 dépôts sont masqués, car votre compte GitHub ne les voit pas** : demandez à quelqu’un qui y a accès sur la forge
-- **3 dépôts sont masqués, car vous n'y avez pas accès dans cet espace de travail** : demandez à un administrateur de l’espace de travail de vous y donner accès
-- **Vérification de votre accès à 3 dépôts de plus…** : affiché brièvement pendant que Control Center confirme ce que votre compte peut lire
+La clé privée reste sur le serveur ; **Supprimer la clé** arrête la signature immédiatement.
 
-Le code suit la même règle. Pour ouvrir les fichiers, les diffs ou la recherche d’un dépôt, ou un terminal sur celui-ci, il vous faut son droit d’accès dans cet espace de travail, et votre propre compte sur la forge doit pouvoir le lire ; c’est vrai aussi pour les administrateurs de l’espace de travail, seul le propriétaire du serveur est exempté. Les revues d’espaces et les exécutions de pipeline portant sur une demande de tirage que vous ne pouvez pas voir vous sont également masquées. Voir [Le code suit la forge](/fr-FR/manuel/concepts/autorisation/#le-code-suit-la-forge).
+## Comparaison des fonctionnalités des forges
 
-## Espaces de travail mixtes
+Les trois prennent en charge la liste et l’ouverture des PR, les diffs, les commentaires en ligne et généraux, les revues, la fusion et la fermeture (GitLab les appelle des merge requests).
 
-Control Center vous identifie **par forge**, si bien que « en attente de ma revue » et « créé par moi » sont justes pour chaque dépôt. Une forge en panne, limitée en débit ou non connectée laisse les autres intactes. Un dépôt que le serveur ne peut plus atteindre disparaît, et l’**avis d’accès aux dépôts** le nomme avec la solution : installer la GitHub App sur son organisation, ajouter le dépôt aux dépôts de l’App, reprendre une installation suspendue, faire se reconnecter le membre responsable, ou ajouter un jeton d’automatisation pour un dépôt GitLab ou Bitbucket.
+| Fonctionnalité | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Revues en attente (groupées) | Oui | Oui | Non |
+| Demander des modifications | Oui | Oui | Oui |
+| Relancer la revue / résoudre les fils / synchroniser l’état consulté | Oui | Non | Non |
+| Réactions / relecteurs d’équipe / PR brouillons / étiquettes | Oui | Oui | Non |
+| Statut de la CI sur la PR | Oui | Oui | Oui |
+| Explorer les journaux des tâches de CI | Oui | Oui | Non |
+| Relancer la CI / résolution des conflits / piles de PR / interrogation des notifications | Oui | Non | Non |
+| Référence de tête de PR côté serveur | Oui | Oui | Non |
 
-## Ce que chaque forge sait faire
-
-Chaque forge prend en charge la boucle de base : lister et ouvrir des demandes de tirage, lire les diffs, commenter en ligne et au niveau général, réviser, fusionner et fermer. GitLab appelle une demande de tirage une **merge request**. Au-delà, les forges diffèrent, et Control Center masque ce qu’une forge ne peut pas faire :
-
-| Capacité                                          | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Révisions groupées (en attente)                   |   ✓    |   ✓    |     —     |
-| Demander des modifications                        |   ✓    |   ✓    |     ✓     |
-| Demander à nouveau une revue       |   ✓    |   —    |     —     |
-| Résoudre les fils de commentaires  |   ✓    |   —    |     —     |
-| État « vu » par fichier synchronisé               |   ✓    |   —    |     —     |
-| Réactions emoji                                   |   ✓    |   ✓    |     —     |
-| Relecteurs d’équipe / de groupe                   |   ✓    |   ✓    |     —     |
-| Relecteurs suggérés                               |   ✓    |   —    |     ✓     |
-| Brouillon / prête pour la revue    |   ✓    |   ✓    |     —     |
-| Étiquettes                         |   ✓    |   ✓    |     —     |
-| Résultats de CI sur une PR                        |   ✓    |   ✓    |     ✓     |
-| Explorer les étapes et journaux d’une tâche de CI |   ✓    |   ✓    |     —     |
-| Relancer la CI                     |   ✓    |   —    |     —     |
-| Résoudre les conflits de fusion    |   ✓    |   —    |     —     |
-| Demandes de tirage empilées                       |   ✓    |   —    |     —     |
-| Modèles de description de PR                      |   ✓    |   ✓    |     —     |
-| Interrogation des notifications                   |   ✓    |   —    |     —     |
-| Profils utilisateurs enrichis                     |   ✓    |   ✓    |     —     |
-| Référence de tête de PR côté serveur              |   ✓    |   ✓    |     —     |
-
-Là où une capacité manque, la fonction se dégrade honnêtement :
-
-- L’**état « vu »** fonctionne toujours, mais uniquement sur l’appareil où vous l’avez défini.
-- Les **révisions groupées** sur Bitbucket publient chaque commentaire séparément, de sorte que les relecteurs les voient arriver un à un plutôt que tous d’un coup.
-- L’**absence de référence de tête de PR** sur Bitbucket signifie que l’extraction d’une demande de tirage récupère sa branche source par son nom, ce qui échoue une fois cette branche supprimée.
-
-## Dépannage
-
-### Le travail en arrière-plan d’un dépôt GitLab ou Bitbucket est suspendu
-
-Le dépôt n’a aucun jeton d’automatisation capable de le lire. Un administrateur de l’espace de travail en ajoute un pour le dépôt ou pour l’espace de travail entier ; voir [Ajouter un jeton d’automatisation](#ajouter-un-jeton-dautomatisation). Votre jeton personnel ne le réactive pas : le travail en arrière-plan n’utilise jamais le jeton d’un membre.
-
-### Un jeton GitLab ou Bitbucket est accepté mais les requêtes suivantes échouent
-
-L’enregistrement vérifie le compte derrière le jeton, pas ses permissions. Vérifiez les permissions et l’expiration du jeton sur la forge. Pour Bitbucket, saisissez l’adresse e-mail de votre compte Atlassian avec le jeton d’API.
-
-### Un dépôt refuse de s’enregistrer
-
-L’enregistrement exige les trois conditions suivantes : le chemin se trouve à l’intérieur d’un arbre de travail Git, il possède un dépôt distant `origin`, et ce dépôt distant pointe vers github.com, gitlab.com ou bitbucket.org. L’`origin` doit aussi être le dépôt que vous reliez, et un dossier situé hors du stockage de l’espace de travail ne peut être relié que par le propriétaire du serveur. Voir [Ajouter des dépôts à un espace de travail](/fr-FR/manuel/guides/ajouter-des-depots/).
-
-### J’ai un droit d’accès mais le dépôt indique que mon compte ne peut pas le lire
-
-Votre propre compte sur la forge ne peut pas lire ce dépôt : son code reste donc fermé pour vous, quel que soit le droit accordé par l’espace de travail. Connectez-vous à la forge dans **Hébergement de code** ci-dessus, ou obtenez l’accès au dépôt sur la forge.
-
-### « Impossible de confirmer votre accès à la forge »
-
-La forge n’a pas pu être jointe pour vérifier votre accès, si bien que Control Center a refusé plutôt que de deviner. Réessayez dans un instant.
-
-### Un dépôt indique qu’il pointe maintenant vers un autre dépôt
-
-Le dépôt derrière ce chemin a changé : il a été supprimé puis recréé, ou déplacé et remplacé. Control Center ne lui envoie rien tant qu’un administrateur de l’espace de travail ne clique pas sur **Relier à nouveau** dans l’avis ou sur la ligne du dépôt. Un simple renommage ou transfert est suivi automatiquement et n’affiche jamais cet avis.
+Cliquez sur l’avatar de n’importe quel utilisateur ou équipe GitHub pour ouvrir son profil et l’historique de ses PR dans l’espace de travail (`/users/<login>`, `/teams/<org>/<team>`). La barre de titre affiche aussi une pastille d’état lorsque GitHub, Claude, OpenAI ou Kimi signalent une panne.
 
 ## Guides connexes
 
-- [Ajouter des dépôts à un espace de travail](/fr-FR/manuel/guides/ajouter-des-depots/)
-- [Configurer l’intégration GitHub](/fr-FR/manuel/guides/integration-github/)
-- [Examiner et fusionner une PR](/fr-FR/manuel/guides/examiner-et-fusionner-pr/)
-- [Trier votre boîte de réception](/fr-FR/manuel/guides/trier-boite-de-reception/)
+- [Ajouter des dépôts et rechercher du code](/fr-FR/manuel/guides/ajouter-des-depots/)
+- [Examiner et fusionner les pull requests](/fr-FR/manuel/guides/examiner-et-fusionner-pr/)
+- [Héberger Control Center Connect](/fr-FR/manuel/guides/executer-serveur-connect/)
+
+## Concepts connexes
+
+- [Autorisations, rôles et SSO](/fr-FR/manuel/concepts/autorisation/)
+- [Référence de Control Center Connect](/fr-FR/manuel/reference/connect/)

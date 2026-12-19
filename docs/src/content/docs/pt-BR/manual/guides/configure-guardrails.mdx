@@ -1,79 +1,57 @@
 ---
-title: Configurar guardrails
-description: Defina regras de permitir, perguntar primeiro e negar para ações de agentes, teste-as com a sonda hipotética e ajuste a autonomia de cada espaço.
+title: Guardrails e políticas de sandbox
+description: Defina regras de permitir, perguntar primeiro ou negar para ações de agentes, aplique modelos de política, teste regras e verifique o sandbox do sistema operacional no seu servidor.
 slug: pt-BR/manual/guias/configurar-guardrails
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Guardrails decidem se a ação de um agente roda, pede aprovação antes ou é recusada. Eles são aplicados no servidor, no ponto em que a ferramenta é chamada, nunca por uma instrução em um prompt. Escrever uma regra exige o papel `admin`.
+O Control Center aplica duas camadas independentes: **guardrails** (regras de permitir / perguntar primeiro / negar, verificadas no servidor em cada chamada de ferramenta) e o **sandbox do sistema operacional** (Seatbelt no macOS, bubblewrap no Linux/WSL2), configurado na inicialização do servidor.
 
-## Defina uma decisão para uma ação
+## Configurar guardrails de ações
 
-1. Acesse **Configurações → Espaço de trabalho → Permissões dos agentes**
-2. Escolha um escopo no controle segmentado: **Espaço de trabalho**, **Agente**
-   (e então escolha o agente) ou **Espaço** (e então escolha o espaço)
-3. Na linha da ação, escolha **Permitir**, **Perguntar primeiro** ou **Negar**
-4. Para remover uma regra que você definiu, pressione o botão de redefinição
-   que aparece no fim dessa linha (**Limpar para o herdado**) — a decisão volta
-   para o escopo mais amplo
+Exige o papel `admin`. Abra **Configurações → Espaço de trabalho → Permissões dos agentes**:
 
-Cada linha mostra de onde vem a sua configuração: **Este escopo**, **Herdado** ou **Padrão integrado**. **Excluir espaços, pipelines e execuções** e **Alterar pipelines, gatilhos e agendamentos** não oferecem **Permitir**: uma pessoa responde a cada um. As ações e os padrões delas estão listados em [Guardrails](/pt-BR/manual/conceitos/barreiras/#actionclass-uma-taxonomia-deliberadamente-fechada).
+1. Escolha um escopo: **Espaço de trabalho**, **Agente** ou **Espaço**. Escopos mais restritos prevalecem (**Espaço > Agente > Espaço de trabalho > Predefinição de modo > Padrão**).
+2. Defina cada ação como **Permitir**, **Perguntar primeiro** ou **Negar** (clique em **Repor para o valor herdado** para remover uma substituição). Solicitações de **Perguntar primeiro** sem resposta são negadas automaticamente.
+   - *Sempre pergunta:* **Eliminar espaços, pipelines e execuções** e **Alterar pipelines, gatilhos e agendamentos** nunca oferecem **Permitir**.
+3. **Modelos:** em **Modelos de política**, aplique **Estrita**, **Equilibrada** ou **Permissiva** (todas negam pushes para `main`, `master`, `release/*` e `production`). Use **Copiar a política** / **Colar a política** para copiar entre espaços de trabalho.
+4. **Sonda hipotética:** teste uma ação + comando opcional (por exemplo, `git push origin main`), agente, espaço e modo para ver a decisão exata e a regra vencedora.
 
-O escopo mais restrito vence: uma regra de **Espaço** vence uma regra de **Agente**, que vence uma regra de **Espaço de trabalho**; assim, um **Permitir** no espaço de trabalho não anula um **Negar** definido para um espaço. Um **Perguntar primeiro** sem ninguém conectado para responder é negado.
+### Aprovações permanentes e dial de autonomia
 
-Ponto de verificação: defina **Fazer push para um remoto** como **Negar** no
-escopo do espaço de trabalho e execute a sonda hipotética abaixo em
-`git push origin main`. O resultado mostra `deny` com origem `workspace`.
+- **Aprovações permanentes (`Approve for 8 hours`):** limitadas ao espaço e ao alvo (por exemplo, branches `feature/**`). Revise ou **Revogar** na linha da ação em **Permissões dos agentes → Espaço**. Elas nunca substituem um **Negar**.
+- **Dial de autonomia:** em **Gerenciar participantes** de um espaço, defina cada agente como **Padrão** (= Agir com aprovação), **Somente propor** (recusa ações sujeitas a controle), **Agir com aprovação** ou **Agir livremente** (dispensa as solicitações padrão; regras explícitas de **Perguntar primeiro** continuam perguntando).
 
-## Comece a partir de um modelo
+*Observação:* **Acessar a rede** é verificado no início da execução — **Negar** desativa a rede do sandbox. As leituras de arquivos do Claude Code ignoram os hooks (limitadas apenas pelo sandbox do sistema operacional).
 
-1. Na mesma página, em **Modelos de política**, escolha **Estrita**, **Equilibrada** ou **Permissiva** e pressione **Aplicar**
-2. Ajuste linhas individuais na matriz, como acima
+## Verificar o sandbox do sistema operacional no servidor
 
-Um modelo grava regras comuns do espaço de trabalho, substituindo a configuração do seu espaço de trabalho para cada ação que ele nomeia. Todo modelo nega pushes para `main`, `master`, `release/*` e `production`. **Copiar a política** e **Colar a política** movem as regras de um espaço de trabalho para outro.
+Abra **Configurações → Servidor → Manutenção → Sandbox** (mostra o backend do host do servidor; o alternador e o seletor ali são apenas preferências locais do dispositivo), ou verifique o log de inicialização do servidor:
 
-## Revisar e revogar aprovações temporárias
+- `sandbox=native`: toda execução é envolvida pela sandbox do sistema operacional.
+- `sandbox=unavailable`: o host não tem backend (Windows, ou Linux sem `bubblewrap`/`socat`). Somente execuções sob responsabilidade do **proprietário do servidor** são iniciadas; as demais são recusadas com *"Este servidor não tem sandbox, então somente o proprietário pode executar agentes aqui."*
+- `sandbox=off`: iniciado com `--sandbox off` (`CC_SERVER_SANDBOX=off`). As execuções de cada membro começam sem confinamento no host.
 
-Responder a um cartão de aprovação com **Aprovar durante 8 horas** grava uma aprovação temporária: uma regra que deixa passar o mesmo tipo de ação sem perguntar até que ela termine.
+:::caution[Linux e WSL2]
+Com o bubblewrap instalado e o sandbox ativado, o despacho nativo atualmente falha de forma fechada (inclusive para o proprietário). Veja [Referência de sandboxes, SSO e ponte de chat](/pt-BR/manual/referencia/backends-de-sandbox/#backends-de-sandbox).
+:::
 
-1. Acesse **Configurações → Espaço de trabalho → Permissões dos agentes** e escolha o escopo. Uma aprovação é gravada para o espaço de onde veio a pergunta, então escolha **Espaço** e depois esse espaço
-2. Na linha da ação, leia a entrada: o que ela permite (por exemplo, pushes
-   para branches que correspondem a `feature/**`), quem a concedeu e quando termina
-3. Para encerrá-la agora, aponte para a entrada e pressione **Revogar**. Os agentes perguntam de novo a partir da próxima ação
+## Concessões de executáveis (macOS)
 
-Uma aprovação temporária nunca anula **Negar**: se você definir uma ação como **Negar** enquanto uma delas está em andamento, a entrada dela mostra **sem efeito enquanto estiver em Negar** até que ela termine ou você a revogue.
+No macOS, executar binários de pastas do diretório home fora de toolchains e worktrees pede confirmação uma vez e salva **Permitido** ou **Bloqueado** para o espaço de trabalho. Revise ou **Revogar** as decisões em **Configurações → Servidor → Sandbox → Concessões de executáveis** (administradores podem revogar).
 
-## Teste uma regra com a sonda hipotética
+## Solução de problemas
 
-1. Na mesma página, role até **E se?**
-2. Escolha uma **Ação**
-3. Opcionalmente, preencha **Comando (opcional)** (por exemplo, `git push origin main`), **Agente (opcional)**, **Espaço (opcional)** e **Modo**
-4. Leia o resultado: a decisão, o motivo e a **Origem:**
-
-A prévia usa o mesmo resolvedor que os agentes usam, então a resposta é exata. Escolha um modo somente leitura para ver a camada **Predefinição do modo**, que a matriz não mostra.
-
-## Definir a autonomia de um espaço
-
-1. Abra o espaço
-2. Abra **Gerenciar participantes** no cabeçalho do espaço
-3. Em **Autonomia**, na linha do agente, escolha **Padrão**, **Somente propor**, **Agir com aprovação** ou **Agir livremente**
-
-**Somente propor** recusa toda ação controlada, e o agente a propõe em uma mensagem. **Agir livremente** pula apenas as perguntas que nenhuma regra fez; uma regra **Perguntar primeiro** ainda pergunta. **Padrão** se comporta como **Agir com aprovação**.
-
-## Saiba onde os guardrails não chegam
-
-- **As leituras do Claude Code** nunca passam pelo guarda. Os comandos de shell, as gravações de arquivo e as chamadas web dele passam, e os pushes seguem pelo gateway de push, como os de todo agente.
-- **O verbo de saída próprio de um modo** (`submit_plan`, `propose_orchestration`) não é bloqueado por **Somente propor**, então o modo ainda consegue entregar.
-- **Sem sandbox**, essas regras são toda a aplicação, não uma segunda linha. Verifique em qual caso você está com [Configurar políticas de sandbox](/pt-BR/manual/guias/politicas-de-sandbox/#verificar-se-as-suas-execuções-de-agente-estão-em-sandbox).
+- **Push recusado inesperadamente:** `Control Center policy: …` significa que uma regra o negou ou que o prazo expirou; `… is not linked to this workspace` significa um alvo não vinculado; credencial de push ausente significa que é preciso entrar no GitHub, instalar o App do GitHub ou verificar a concessão de escrita do membro.
+- **Execução recusada com "sem sandbox":** no Linux, instale `bubblewrap socat` (veja a ressalva acima); no Windows, ou para permitir que todos os membros rodem sem confinamento, apenas o proprietário do servidor pode usar `--sandbox off`.
 
 ## Guias relacionados
 
-- [Configurar políticas de sandbox](/pt-BR/manual/guias/politicas-de-sandbox/)
-- [Criar e configurar um agente](/pt-BR/manual/guias/criar-agente/)
-- [Gerenciar adaptadores e modelos](/pt-BR/manual/guias/adaptadores/)
+- [Criar e configurar agentes](/pt-BR/manual/guias/criar-agente/)
+- [Custos, observabilidade e diagnósticos](/pt-BR/manual/guias/gerenciar-custos/)
+- [Hospede um servidor e workers da frota](/pt-BR/manual/guias/executar-servidor-headless/)
 
 ## Conceitos relacionados
 
-- [Barreiras — uma política única para toda ação que altera o estado](/pt-BR/manual/conceitos/barreiras/)
-- [Modos](/pt-BR/manual/conceitos/modos/)
-- [Sandbox e segurança](/pt-BR/manual/conceitos/sandbox-e-seguranca/)
+- [Sandboxes e salvaguardas](/pt-BR/manual/conceitos/sandbox-e-seguranca/)
+- [Sandboxes, SSO e referência de pontes de chat](/pt-BR/manual/referencia/backends-de-sandbox/)

@@ -1,69 +1,44 @@
 ---
 title: Đánh giá và chất lượng
-description: Các bộ đánh giá và chiến dịch kỹ năng ghim theo bản sửa đổi, và cách diễn giải bằng chứng của chúng.
+description: Cách các bộ đánh giá một tác vụ và chiến dịch kỹ năng ghim theo bản sửa đổi đo hành vi agent, và cách đọc bằng chứng của chúng một cách an toàn.
 slug: vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Quan sát → Chất lượng** chứa cả các bộ đánh giá cho một tác vụ đơn lẻ lẫn các
-chiến dịch kỹ năng theo cặp. Một chiến dịch kỹ năng đo một gói theo cách một mô
-hình và một harness cụ thể dùng nó, chứ không đo chất lượng Markdown của gói đó
-một cách riêng lẻ.
+**Quan sát → Chất lượng** theo dõi hai loại kiểm tra chất lượng: **bộ đánh giá** một tác vụ và **chiến dịch kỹ năng** ghép cặp.
 
 ## Bộ đánh giá
 
-**Bộ đánh giá** là một định nghĩa trong phạm vi không gian làm việc về một tác
-vụ cần chạy trên một agent: một prompt, một agent đích cùng chế độ, phần thiết
-lập tùy chọn, một fixture tùy chọn với SHA được ghim và một danh sách các bộ
-chấm điểm. Các bộ chấm điểm mang tính tất định trước tiên; một giám khảo LLM
-theo bảng tiêu chí sẽ đảm nhận những gì mà các kiểm tra đó không thể diễn đạt.
-
-Năm bộ khởi đầu được gieo sẵn khi tạo một không gian làm việc. Chúng bao quát các đề xuất điều phối, một lượt đánh giá tìm ra lỗi đã gieo sẵn, chế độ Kế hoạch giữ nguyên chỉ đọc, chế độ Kế hoạch tạo ra một kế hoạch và một vòng khứ hồi của phiếu. Các không gian làm việc cũ sẽ không được gieo bù.
-
-Tab Chất lượng liệt kê từng bộ kèm các lượt chạy gần đây. Máy chủ không thể thực thi một bộ: **Chạy** kết thúc với thông báo "Không thể chạy bộ kiểm thử".
+Một **bộ eval** định nghĩa một kiểm tra có thể lặp lại đối với một agent: prompt, agent và chế độ mục tiêu, fixture tùy chọn tại SHA đã ghim, và các bộ chấm điểm (kiểm tra xác định trước, bộ đánh giá LLM theo rubric cho phần còn lại). Các không gian làm việc mới được gieo sẵn năm bộ khởi đầu, bao gồm: đề xuất điều phối, đánh giá tìm lỗi, chế độ kế hoạch chỉ đọc, đầu ra kế hoạch và vòng khứ hồi phiếu. *(Lưu ý: hiện máy chủ không thể trực tiếp chạy bộ đánh giá — nhấn **Chạy** sẽ báo `"Couldn't run the suite"`.)*
 
 ## Chiến dịch kỹ năng
 
-Một chiến dịch so sánh hai nhánh dưới cùng một tác vụ và cùng một cấu hình thực
-thi. Ứng viên có thể không tồn tại, sẵn có theo cách thông thường, được tải rõ
-ràng, hoặc được so với một bản sửa đổi trước đó hay một bộ kỹ năng nền cố định.
-Những lựa chọn này trả lời các câu hỏi khác nhau; buộc tải là một phép chẩn
-đoán, không phải điểm số cho khả năng phát hiện thông thường.
-[Hướng dẫn về kỹ năng](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/#đánh-giá-một-kỹ-năng)
-giải thích cách chọn một phép so sánh và cho phép một lượt chạy có ngân sách.
+Một **chiến dịch kỹ năng** đo xem một gói kỹ năng có thực sự giúp một mô hình và harness cụ thể trên một kho tác vụ hay không, được ghim theo **hash toàn bộ gói** (`SKILL.md`, script, tài liệu tham khảo, tài nguyên) cộng với kho tác vụ, adapter, nhà cung cấp và mô hình. Thay đổi bất kỳ tệp nào trong kỹ năng sẽ làm mất hiệu lực bằng chứng trước đó.
 
-Bằng chứng thuộc về một **hash chính xác của toàn bộ gói**: `SKILL.md`, siêu dữ liệu, script, tài liệu tham chiếu và tài nguyên. Máy chủ cũng ghim tập tác vụ, bộ điều hợp, nhà cung cấp và mô hình. Sửa một tài liệu tham chiếu làm bằng chứng hiện tại mất hiệu lực, kể cả khi `SKILL.md` không đổi. Bí danh mô hình ghi lại điều đã được yêu cầu, không phải trọng số bất biến của nhà cung cấp.
-
-Mỗi lượt thử nhận được ngữ cảnh, thư mục home và trạng thái fixture mới. Các nhánh theo cặp dùng cùng chính sách và cùng điều kiện tác vụ, trừ can thiệp kỹ năng đã khai báo. Việc không có đích nghĩa là siêu dữ liệu và tệp của ứng viên không khả dụng, chứ không phải mọi chỉ dẫn hay kỹ năng nền đã bị gỡ bỏ.
-
-Tiến độ được giữ lại qua các lần kết nối lại; hủy bỏ sẽ giữ các kết quả một phần, và khi khởi động lại, công việc chưa hoàn tất được đánh dấu là bị gián đoạn thay vì âm thầm lặp lại các lệnh gọi đã tốn phí.
+- **Arm ghép cặp:** so sánh ứng viên *vắng mặt*, *có sẵn*, *buộc nạp* (chỉ để chẩn đoán), *phiên bản trước so với hiện tại*, hoặc *tổ hợp* với một baseline giống hệt, có ngữ cảnh, thư mục home và fixture mới cho mỗi lượt thử.
+- **Chín kho tác vụ đi kèm:** các tác vụ thử nghiệm cục bộ bao gồm tiện ích, định tuyến, an toàn, chuyển giao và tổ hợp (không phải benchmark công khai).
+- **Tiến độ & khôi phục:** tồn tại qua các lần kết nối lại; hủy giữ lại kết quả một phần; việc khởi động lại máy chủ đánh dấu công việc chưa xong là *bị gián đoạn* thay vì âm thầm tiêu thêm tín dụng.
 
 ## Đọc bằng chứng một cách thận trọng
 
-- **Kết quả quyết định tính đúng đắn.** Các bộ xác minh độc lập kiểm tra hiện vật và hành vi kết quả, chứ không kiểm tra lời tuyên bố thành công của agent.
-- **Tải và tính hữu ích là hai chuyện khác nhau.** Việc một tệp được đọc không chứng minh mô hình đã tuân theo chỉ dẫn của nó; truy cập không quan sát được vẫn là chưa biết.
-- **Giữ đường cơ sở tương ứng.** Một lượt chạy thành công của ứng viên, chỉ riêng nó, không thiết lập được lợi ích. Hãy tính cả những lượt bỏ qua kỹ năng, các lượt thất bại và chi phí của chúng; đừng chỉ giữ lần thử lại tốt nhất.
-- **Các lần lặp lại không phải tác vụ mới.** Mẫu nhỏ, thiếu độ bao phủ, trôi dạt danh tính và chi phí chưa biết không thể biện minh cho việc áp dụng một bản sửa đổi. Một chiến dịch đã hoàn tất vẫn có thể chưa thể kết luận; việc không cho thấy cải thiện không phải bằng chứng về sự tương đương hay thoái bộ.
-- **Xem xét từng hồi quy riêng lẻ.** Lợi ích tổng hợp không được che khuất một tác vụ bị tổn hại hay một tác dụng phụ không được phép. Quét bảo mật, quan sát an toàn khi chạy và tính hữu ích là các bằng chứng tách biệt.
-- **Đừng gộp các kết quả không tương thích.** Một mô hình, harness, chính sách, fixture hay tổ hợp kỹ năng khác là một cấu hình khác.
+- **Kết quả hơn lời khẳng định:** các bộ xác minh độc lập kiểm tra hiện vật và hành vi kết quả, chứ không kiểm tra lời tuyên bố của agent.
+- **Tải ≠ hữu ích:** đọc một tệp kỹ năng không chứng minh được mô hình đã làm theo nó.
+- **Lặp lại ≠ tác vụ mới:** các mẫu nhỏ, lần chạy một phần hoặc chi tiêu không rõ ràng tạo ra *Chưa có quyết định (chưa đủ bằng chứng)* — không bao giờ coi kết quả không kết luận là bằng chứng về sự an toàn hay cải thiện.
+- **Kiểm tra từng hồi quy riêng lẻ:** kết quả tổng hợp có thể che giấu các tác vụ hỏng hoặc tác dụng phụ. Quét bảo mật, an toàn khi chạy và tính hữu ích là ba kiểm tra riêng biệt.
+- **Không gộp các cấu hình không tương thích:** kết quả chỉ áp dụng cho đúng mô hình, harness, chính sách, fixture và bộ kỹ năng đã thử.
 
-Các tập tác vụ đi kèm là chín thử nghiệm thí điểm do đội ngũ tự viết, bao quát tiện ích, định tuyến và an toàn cho một vài họ kỹ năng, cùng chuyển giao và thành phần trên tập giữ lại. Hãy chọn một bản khớp với mục đích của kỹ năng. Chúng không phải một benchmark công khai, cũng không phải bằng chứng rằng bất kỳ kỹ năng đã cài đặt nào là hữu ích.
+## Cô lập và giới hạn
 
-## Giới hạn về thực thi và bằng chứng
+- Được hỗ trợ trên **harness tích hợp** và **Claude CLI** (không hỗ trợ worker fleet hay Windows).
+- Mỗi lượt thử chạy trong một guest bị giới hạn, không có mạng và không truy cập được ra ngoài fixture; thiếu cơ chế cô lập thì việc chạy bị từ chối (macOS không có hạn mức bộ nhớ cứng; Linux yêu cầu bubblewrap).
+- Bằng chứng xuất ra được che và giới hạn (`256 KiB` mỗi lượt thử, `16 MiB` mỗi lần xuất). Kiểm tra an toàn tổng hợp không ghi đè cơ chế cách ly và không chứng nhận kỹ năng là an toàn.
 
-- Các bộ điều hợp **harness tích hợp** và **Claude CLI** được hỗ trợ. Worker của fleet và Windows thì không.
-- Mỗi lượt thử chạy trong một khách (guest) bị giới hạn, không có mạng và không truy cập được ra ngoài fixture của nó; thông tin xác thực nhà cung cấp luôn ở trên máy chủ. Một máy chủ không có cơ chế cô lập sẽ từ chối chạy thay vì quay về shell của máy chủ. macOS **không áp dụng hạn mức bộ nhớ cứng**; Linux yêu cầu bubblewrap.
-- Claude CLI chạy với các công cụ và kỹ năng nền của chính nó bị tắt, chỉ tiếp cận khách qua cầu nối của Control Center. Một phiên bản CLI hoặc bề mặt công cụ đã thay đổi sẽ làm lượt thử không còn hợp lệ.
-- Bằng chứng của lượt thử được che thông tin nhạy cảm và giới hạn ở 256 KiB; một bản xuất được giới hạn ở 16 MiB và không phải là bản phát lại đầy đủ của các nguồn riêng tư.
-- Các kiểm tra an toàn tổng hợp không chứng minh được khả năng chống lại việc rò rỉ dữ liệu thực tế, không ghi đè một cách ly, cũng không chứng nhận một kỹ năng là an toàn.
+## Hướng dẫn liên quan
+
+- [Kỹ năng và bộ nhớ không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/)
+- [Chi phí, khả năng quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
 
 ## Khái niệm liên quan
 
-- [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/): cấu hình mà một bộ đánh giá
-  ghim lại
-- [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/): vùng bao và ranh
-  giới quyền hạn
-- [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/): núm tự chủ
-- [Quản lý chi phí và ngân sách](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/): chi phí được ghi lại
-  song song với một lần chạy
-- [Đọc Observability](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-sat/): vị trí của tab **Chất lượng**
+- [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)
+- [Sandbox và rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)

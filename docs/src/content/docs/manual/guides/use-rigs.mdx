@@ -1,194 +1,60 @@
 ---
-title: Give an agent a machine to test on
-description: Give an agent a disposable browser, desktop, Android emulator or iOS Simulator — watched live, with controls you can take over.
+title: Test on disposable machines (rigs)
+description: Give agents a throwaway browser, Linux desktop, Android emulator, iOS Simulator, or terminal VM you can watch and take over live.
 ---
 
-A **rig** is a throwaway machine an agent opens when it needs to actually try
-something: load a page, click through a desktop app, tap around a phone. You
-can watch it work in real time, and take the controls whenever you want.
-Why rigs are built this way is in [Rigs and enclosures](/manual/concepts/rigs/).
+A **rig** is a disposable machine an agent opens to test software for real: load a web app, click through a desktop UI, or tap around a mobile build. You can watch live and take control anytime.
 
-## Set it up once
+## One-time setup
 
-Rigs run on the machine hosting `cc_server` — the same machine, not the one
-you are looking at. **Settings → Server → Rigs** shows what your server can
-boot and every machine running right now.
+Rigs run on the machine hosting `cc_server`. Check availability and running machines under **Settings → Server → Rigs**.
 
-| Surface | Runs on | Setup |
-|---|---|---|
-| **Terminal (VM)** | A microVM booting a pinned Ubuntu image | None — the image is fetched automatically on first use |
-| **Browser (VM)** | A microVM booting a pinned Debian image with Chromium, Firefox or WebKit installed on first use | None — same |
-| **Computer (VM)** | QEMU with a Linux desktop image that ships Chromium, Firefox, WebKit and a GitHub-hosted-runner CLI baseline | Install QEMU (`brew install qemu`), then **Download** or **Import** a desktop image under **Settings → Server → Rigs** |
-| **Android** | Google's Android emulator | Install the Android SDK, create an AVD and start it (below) |
-| **iOS Simulator** | CoreSimulator on the server Mac | Install Xcode and the requested iOS runtime, then install the automation bridge under **Settings → Server → Rigs** |
+| Machine | Runs on | Setup |
+| --- | --- | --- |
+| **Terminal (VM)** | Ubuntu microVM | None (auto-downloads on first use) |
+| **Browser (VM)** | Debian microVM (Chromium, Firefox, WebKit) | None (auto-downloads on first use) |
+| **Computer (VM)** | QEMU Linux desktop | `brew install qemu`, then **Download** or **Import** an image in Rigs settings |
+| **Android** | Android emulator | Install Android SDK, create & start an AVD (export `ANDROID_HOME` if needed) |
+| **iOS Simulator** | CoreSimulator (macOS) | Install Xcode + runtime, then click **Install iOS automation bridge** |
 
-The first boot of each kind downloads its image; later machines come up in
-seconds.
+## Open and drive a machine
 
-For **Android**, install Android Studio (or the command-line SDK tools), add a
-virtual device in **Device Manager**, and start it. The Rigs page then
-reports Android as available, or tells you which step is missing. If you start
-`cc_server` from a shell that cannot see the SDK, export it:
+1. In a space or PR page, open the editor's `+` menu → **Machines**.
+2. Pick **Computer**, **Chromium**, **Firefox**, **WebKit**, **Android**, **iOS Simulator**, or **Terminal**.
+3. Click **Start the machine**.
 
-```sh
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-```
+Tabs never auto-start on layout restore. Closing a tab asks whether to keep running or shut down. The default browser/Android/iOS tab shares the machine with `browser_use`, `mobile_use`, and `ios_use` (extra tabs open separate comparison machines). Ask agents to install `.apk` or simulator `.app` builds directly from the worktree.
 
-For **iOS**, the server must run on macOS with Xcode and an iOS Simulator
-runtime installed. As the server owner, press **Install iOS automation
-bridge** on the Rigs page.
+While you hold control (**You have control**), agents can still take screenshots, but mutating actions are refused. Click **Stop the machine** when finished.
 
-## Open a machine
+:::note[Who can watch and drive]
+Watching requires read access to the space's repos; driving requires write access (read-only members see **Watch only**). Personal terminal machines or machines carrying your own forge sign-ins are drivable only by you (and runs acting for you).
+:::
 
-1. In a space or on a PR page, open the `+` menu of the editor.
-2. Under **Machines**, pick **Computer**, **Chromium**, **Firefox**,
-   **WebKit**, **Android** or **iOS Simulator**.
-3. Press **Start the machine**. The tab shows each boot stage.
+## Clipboard and files
 
-The tab is scoped to the conversation, and so is the agent tool. A Chromium,
-Firefox or WebKit tab and `browser_use`, Android and `mobile_use`, or iOS
-Simulator and `ios_use` address the same default machine. Additional UI slots
-are separate comparison machines; agent tools always use the default.
+- **Copy / paste:** use `Cmd+C`/`Cmd+V` on macOS (`Ctrl+C` still sends interrupt to shells) or `Ctrl+C`/`Ctrl+V` on Windows/Linux. Pasting *in* is allowed by default; copying *out* prompts (10-minute grant or **Always allow** under **Settings → Server → Rigs → Clipboard access**).
+- **Drag files in:** Browser (VM) delivers a real page drop; Computer (VM) saves to `~/Drops` and copies paths; terminals copy the file (or pasted image) and type its path.
+- **Drag files out:** works from Computer (VM) (drag outside the canvas or copy in the file manager).
 
-To test a mobile build, ask the agent to install it: `mobile_use` takes an
-`.apk` and `ios_use` a simulator `.app` directory, both from the worktree.
+## Network access and custom images
 
-A rig tab never starts a machine by itself, including when your layout is
-restored. Closing the tab asks whether to keep the machine running or shut it
-down.
+- **Browser egress:** browser VMs reach only the product site by default. Workspace admins can allowlist staging hosts (`api.example.com`, `*.example.com`) under **Settings → Server → Rigs → Browser egress (this workspace)**.
+- **Allow all hosts:** the server owner can click the shield icon (**Site permissions → Allow all hosts → Restart unrestricted**) on one rig (discards uncommitted guest state).
+- **Custom images:** admins can override Terminal (VM) and Chromium Browser (VM) images under **Custom images (this workspace)** using digest-pinned Docker Hub or GHCR references (`@sha256:…`).
 
-## Drive the machine
+## Terminal (VM) and lifecycle
 
-The canvas is yours to type and click into whenever nobody else holds
-exclusive control — or when you do. While you hold that lock, the status tag
-reads **You have control**, the agent can still take screenshots, and the
-server refuses its mutating actions. Everything you do is recorded against
-your name.
+Enclosed terminals show an **Enclosed VM** badge, block host access, deny outbound network by default, allow `git push` only for terminals you opened (agent rigs fetch only), and import guest commits back into `refs/rigs/<id>/*` on request without moving your branch.
 
-Press **Stop the machine** when you are done.
-
-### Who can watch and who can drive
-
-A machine opened in a space follows that space's repositories, the same way the
-space itself does (see [Spaces follow their repositories](/manual/concepts/authorization/#spaces-follow-their-repositories)):
-
-- **Watching it** needs read access to the space: a read grant on every
-  repository the space exposes, and your own forge sign-in able to read each
-  of them. Watching covers the list of machines, the screen, the sound, the
-  browser's state, its ports, and reading its clipboard and files.
-- **Driving it** also needs a [write grant](/manual/concepts/authorization/#changing-code-needs-the-write-grant)
-  on those repositories. Driving covers opening a machine in the space, typing
-  and clicking, taking control, starting, stopping and closing it, forwarding
-  its ports, writing to its clipboard, dropping files on it and using the
-  microphone.
-
-With read access only, the machine shows **Watch only**. A machine that
-belongs to no space reaches no worktree, and every member of the workspace can
-watch and drive it.
-
-A machine that carries one person's own sign-ins is theirs to drive: their
-terminal machine, or any machine opened for them whose network access reaches
-a forge. Only that person, and agent runs that act for them alone, can drive
-it. Workspace admins and the server owner do not override this. Others the
-space admits can still watch it. Someone else's terminal machine does not
-appear for you at all, just like their terminal sessions.
-
-## Move things in and out
-
-**Copy and paste.** Press the copy chord over the canvas and whatever the
-machine copied — text, an image, a list of files — lands on your clipboard.
-Paste sends yours the other way. On macOS the chord is ⌘C/⌘V; ⌃C still
-reaches a guest shell as an interrupt. On Windows and Linux use ⌃C/⌃V.
-
-Paste into a rig is allowed by default. Copy out of a rig prompts first — a
-ten-minute grant, or **Always allow** under **Settings → Server → Rigs →
-Clipboard access**. The two directions are independent, and they follow you,
-not the workspace.
-
-**Drag files in.** Drop them anywhere on the canvas.
-
-- On the **Browser (VM)**, the page receives a *real* drop at the point you let
-  go, so an upload zone behaves exactly as it would with a local file.
-- On the **Computer (VM)**, the files land in `~/Drops` and their paths go on
-  the machine's clipboard, so ⌃V pastes them into a file manager or an upload
-  field.
-- On a **terminal**, the file is copied in and its path is typed at the prompt,
-  ready to pass to a command. Pasting an *image* into a terminal does the same
-  thing: it is saved in the machine and you get the path.
-
-**Drag files out** works from the Computer (VM). Start dragging a file inside
-the machine, carry the pointer out of the canvas, and it becomes a real drag on
-your desktop. Copying files in the machine's file manager and pasting on your
-side works too. The Browser (VM) does not offer this.
-
-## Let a browser reach more hosts
-
-A browser rig reaches only the product site until you allow more.
-
-- To let every browser machine of the workspace reach your staging site or
-  another host, a workspace admin adds it under **Settings → Server → Rigs →
-  Browser egress (this workspace)**, one per line: `api.example.com` or
-  `*.example.com`. New machines get the list.
-- To open one machine to every host, the server owner uses **Allow all hosts**
-  (the shield in the machine's toolbar, or in a browser's **Site
-  permissions** menu), then **Restart unrestricted**. The restart discards
-  uncommitted work inside the machine. This works on any enclosed rig.
-
-The same **Site permissions** menu answers a page that asks for the camera,
-microphone, location, notifications or other site permissions. An agent can
-answer them too.
-
-## Terminals inside a rig
-
-The terminals in a space or on a PR page can run inside a rig instead of on
-the server's own machine: pick **Terminal** under **Machines** in the `+`
-menu. The panel shows an **Enclosed VM** badge.
-
-- Nothing you run reaches the host, and the network is deny-by-default.
-- `git push` works in a terminal you opened, with your own forge access. A rig
-  an agent opened can fetch but not push.
-- A restored enclosed terminal shows **Open the shell** instead of booting at
-  launch.
-- Your worktree on the host stays the source of truth. Commits you make inside
-  a rig are carried back into `refs/rigs/<id>/*` when you ask; they never move
-  your branch.
-- A Linux guest cannot build for macOS or run `xcodebuild`. Pick the native
-  backend for that.
-
-A dev server in the Terminal (VM) is forwarded to your machine automatically:
-see [Forward ports from a terminal](/manual/guides/vm-ports/).
-
-## Use your own image
-
-A workspace admin can point the Terminal (VM) and Chromium Browser (VM) at
-other images under **Settings → Server → Rigs → Custom images (this
-workspace)**, for example to preinstall your project's toolchain. New machines
-pick it up; running ones keep theirs. The reference must be a registry image.
-Pin it by digest (`@sha256:…`) and host it on Docker Hub or GitHub Container
-Registry, whose download hosts are admitted automatically. What an image must
-contain is in the [rigs reference](/manual/reference/rigs/#per-workspace-settings).
-
-## When a rig goes away
-
-- **Idle**: after 15 minutes with nothing happening a browser, desktop or
-  mobile rig parks and wakes on the next action. An enclosed terminal waits 45
-  minutes. After twice the idle window, it closes.
-- **Time limit**: every rig has a hard lifetime it cannot extend.
-- **Memory**: if the server needs room for a new rig it closes the
-  least-recently-used one. A rig somebody is driving, watching, or has a
-  terminal open in is never taken.
-
-When an enclosed rig closes, its disk is discarded. Closing an Android rig
-detaches from the host emulator — it does not delete it. An iOS rig deletes
-the CoreSimulator device it created. Carry anything you want to keep back first.
+Rigs park after **15 min** idle (45 min for terminals), close after twice that window, and are evicted least-recently-used under memory pressure (never while watched/driven). When closed, VM disks are wiped, Android detaches from the host emulator, and iOS deletes the temporary simulator device.
 
 ## Related guides
 
-- [Forward ports from a terminal](/manual/guides/vm-ports/)
-- [Set up environments](/manual/guides/environments/)
-- [Configure guardrails](/manual/guides/configure-guardrails/): **Drive an enclosure (rig)** is an action class you can set to allow, ask-first or deny
+- [Dev environments and local ports](/manual/guides/environments/)
+- [Guardrails and sandbox policies](/manual/guides/configure-guardrails/)
 
 ## Related concepts
 
-- [Rigs and enclosures](/manual/concepts/rigs/)
-- [Rigs reference](/manual/reference/rigs/)
+- [Rigs (disposable machines)](/manual/concepts/rigs/)
+- [Environments and rigs reference](/manual/reference/environments/#rigs)

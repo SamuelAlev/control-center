@@ -1,107 +1,58 @@
 ---
-title: Felsök ett misslyckat test med en agent
-description: Låt en agent sätta en brytpunkt, starta under en felsökare och läsa en riktig stackram i stället för att lägga till print-satser.
+title: Felsök kod och utforska data
+description: Låt agenter granska buggar under en riktig felsökare (DAP) eller köra tillståndsbaserad Python/JavaScript-analys med inbäddade diagram.
 slug: sv-SE/handbok/how-to-guider/felsok-misslyckat-test
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-Verktyget `debug` styr en riktig Debug Adapter Protocol-session. En stoppad ram visar varje lokal variabel och varje anropare, och låter agenten utvärdera ett uttryck i rammens egna omfång, där en print-sats bara svarar på frågan du kom på att ställa innan du körde.
+När utskrifter inte räcker har agenter två interaktiva körverktyg i den inbyggda harnessen: **`debug`** (en riktig Debug Adapter Protocol-session) och **`eval`** (en beständig tolk i notebook-stil).
 
-## Innan du börjar
+## Felsök ett misslyckat test eller en bugg (`debug`)
 
-En adapter startar bara när utcheckningen har projektmarkören **och** adapterns binärfil går att hitta. Be agenten kontrollera:
-
-```
-debug(op: "adapters")
-```
-
-Den svarar med vad den hittade, eller vilken halva som saknas.
-
-| Språk          | Adapter                      | Markör                                          | Installation                      |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Följer med SDK:n – inget att göra |
-| Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`             |
-| Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Följer med LLVM                   |
-| Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
-
-I en körning i sandbox letas `debugpy` upp i projektets `.venv/bin` eller `venv/bin` före `$PATH`; utan sandbox enbart på `$PATH`.
-
-## Sätt brytpunkten först, starta sedan
-
-Brytpunkter kan sättas **innan** en session finns. Be agenten om något i stil med:
+Be en agent att sätta en brytpunkt och inspektera levande stackramar i stället för att sprida ut loggar:
 
 > Funktionen `compute` i `bin/main.dart` returnerar fel värde. Sätt en brytpunkt på raden som tilldelar `product`, starta den under felsökaren och berätta vad `a` och `b` faktiskt är.
 
-Den kommer att köra ungefär:
+### Stödda adaptrar
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+Agenten kontrollerar tillgängligheten med `debug(op: "adapters")`. Både projektmarkören och adapterbinären måste finnas (för Python kontrollerar sandlådekörningar `.venv/bin` / `venv/bin` före `$PATH`).
 
-Starten rapporterar var den stoppade:
+| Språk          | Adapter                      | Markör                                          | Installation                      |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Ingår i SDK:n |
+| Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`             |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Ingår i LLVM |
+| Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
+### Typiskt arbetsflöde
 
-:::caution[Om den i stället rapporterar att programmet avslutas]
-Brytpunkten bands inte. En rad som är tom, en kommentar, eller något som inte kompileras in i bygget kan inte hålla en. Att anropa `breakpoints` mot en levande session rapporterar hur många av dem du satte som faktiskt placerades.
-:::
+1. **Ange brytpunkter** (före eller efter att programmet startats): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Öppna** (eller `attach` till en av körningens vidarebefordrade portar): `debug(op: "launch", program: "bin/main.dart")`. Om programmet avslutas utan att stanna har brytpunkten inte bundits (tom rad, kommentar eller okompilerad rad).
+3. **Inspektera:** `stack`, `scopes(frame_id)`, `variables(reference)` och `evaluate(expression, frame_id)`. Stega med `continue`, `step_over`, `step_in`, `step_out` eller `pause`.
+4. **Avsluta:** anropa alltid `debug(op: "terminate")` för att frigöra portar och lås. Sessioner stängs automatiskt efter 30 minuter eller vid serverstopp (en session per konversation).
 
-## Läs ramen
+Utdata begränsas till 50 barn per omfång, 400 tecken per värde och 30 stackramar.
 
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
+## Utforska data i en beständig kärna (`eval`)
 
-Gå sedan in i den:
+Verktyget `eval` behåller variabler, importer och inlästa DataFrames levande mellan anrop, vilket är idealiskt för att analysera CSV-filer, loggar eller API-svar utan att läsa in dem på nytt varje gång.
 
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
+> Läs in `data/runs.csv` och berätta p95-varaktigheten per agent. Rita sedan upp den genomsnittliga varaktigheten per agent.
 
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
+- **Notebook-beteende:** det sista uttrycket skrivs ut automatiskt, pandas-DataFrames renderas som tabeller och `matplotlib`-figurer visas inline som bilder (upp till 4 per cell).
+- **Python 3-magik:** `%pip install x`, `%cd path`, `!command`, `%%bash` och `%%timeit` fungerar utan att Jupyter behöver installeras.
+- **Återställ:** `eval(code: "...", reset: true, description: "Start fresh")` kastar bort tillståndet och startar på nytt.
+- **Var den körs:** i en befintlig icke-pushande Linux-terminalstation i konversationen, annars i körningens sandlåda på servern (startar aldrig en ny station).
+- **Obs:** `eval`-celler kan inte anropa Control Center-verktyg. Använd [`repl`](/sv-SE/handbok/koncept/kodlage/)-skript när du behöver loopa över verktyg.
 
-Ett objekt med underordnade värden rapporterar `[expand: reference N]`. För allt som inte syns som en lokal variabel:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-För att gå vidare använder agenten `continue`, `step_over`, `step_in`, `step_out` eller `pause`.
-
-## Koppla upp mot något som redan kör
-
-För en process som har hakat upp sig i stället för en du startar:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-Porten måste vara en av körningens egna vidarebefordrade portar; alla andra portar avvisas.
-
-## Avsluta
-
-```
-debug(op: "terminate")
-```
-
-Avsluta alltid sessionen: en stoppad process håller fast vid det den håller, till exempel en port, ett lås eller en databasanslutning. En session avslutas av sig själv efter 30 minuter eller när servern stoppas, och det finns en per konversation: ett andra `launch` avvisas tills den första avslutas.
-
-Utdata är begränsad: 50 barn per omfång, 400 tecken per värde och 30 stackramar.
-
-## Relaterade koncept
-
-- [Kodintelligens](/sv-SE/handbok/koncept/kodintelligens/)
+Begränsningar: en cell i taget per kärna, begränsad utdata (behåller början och slutet), och kärnan upphör när körningen avslutas.
 
 ## Relaterade guider
 
-- [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/)
-- [Inbyggda agentverktyg](/sv-SE/handbok/referens/agentverktyg/#debug--styr-en-felsökare): varje `debug`-operation och argument
+- [Testa på engångsmaskiner (stationer)](/sv-SE/handbok/how-to-guider/anvand-stationer/)
+- [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
+
+## Relaterade koncept
+
+- [Minne och kodintelligens](/sv-SE/handbok/koncept/minne-och-kunskap/)
+- [Verktygskontext och kodläge](/sv-SE/handbok/koncept/kodlage/)

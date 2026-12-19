@@ -1,73 +1,48 @@
 ---
 title: Zkontrolujte první pull request
-description: Otevři PR na pracovní ploše, přečti diff, okomentuj ho, schval a slouč.
+description: Otevři pull request, přečti jeho diff, přidej řádkový komentář, schval ho a sluč.
 slug: cs-CZ/prirucka/tutorialy/prvni-pr
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Co budeš mít hotové
+import { Steps } from '@astrojs/starlight/components';
 
-Na konci tohohle tutoriálu budeš mít:
+**Co vytvoříš:** kompletní kontrolu pull requestu, od čtení diffu až po sloučení, aniž bys opustil Control Center.
 
-- Otevřený pull request na pracovní ploše PR v Control Center
-- Přečtený diff a řádkový komentář
-- Odeslaný verdikt kontroly
-- Sloučený PR
+**Předpoklady:** dokončený [Odešlete prvního agenta](/cs-CZ/prirucka/tutorialy/prvni-agent/), dále otevřený PR v zaregistrovaném repozitáři, který otevřel někdo jiný (tlačítko **Kontrola** je skryté u tvých vlastních PR), a oprávnění k zápisu pro sloučení.
 
-Předpoklady: dokončený tutoriál [Odešlete prvního agenta](/cs-CZ/prirucka/tutorialy/prvni-agent/) a jeden otevřený pull request v repozitáři zaregistrovaném v tomto pracovním prostoru, který otevřel někdo jiný: tlačítko **Kontrola** je skryté u tvých vlastních pull requestů. Ke sloučení potřebuješ zápisová oprávnění k repozitáři.
+<Steps>
 
-## Krok 1: Otevři pull request
+1. **Otevři PR**
 
-1. V postranním panelu klikni na **Pull requesty**
-2. Najdi svůj PR a klikni na něj
+   Klikni na **Pull requesty** v postranním panelu a vyber svůj PR. Otevře se na záložce **Přehled** vedle záložek **Diff**, **Správa zdrojového kódu**, **Chat** a **Akce**. Boční lišta obsahuje **Kontrola**, **Sloučit**, stav, recenzenty, kontroly a změněné soubory.
 
-**Kontrolní bod.** PR se otevře na záložce **Přehled** vedle záložek **Diff**, **Správa zdrojového kódu**, **Chat** a **Akce**. Postranní lišta ukazuje nahoře **Kontrola** a **Sloučit**, pod nimi stav PR, recenzenty, kontroly a změněné soubory.
+2. **Přečti diff**
 
-## Krok 2: Přečti diff
+   Otevři záložku **Diff**. Stiskni `J` / `K` pro přechod mezi soubory a `V` pro označení souboru jako zobrazeného (v stromu souborů se ztlumí).
 
-Otevři záložku **Diff**. Klávesami `J` a `K` se pohybuješ mezi soubory a klávesou `V` označíš soubor, který jsi přečetl, jako prohlédnutý.
+3. **Přidej řádkový komentář**
 
-**Kontrolní bod.** Označené soubory zešednou ve stromu souborů vlevo.
+   Najeď na řádek v diffu, klikni na `+` v okraji, napiš svou zpětnou vazbu a klikni na **Zahájit kontrolu**. Vlákno zobrazí **Čekající kontrola** — dokud ji neodešleš v dalším kroku, nepřijde na GitHub.
 
-## Krok 3: Nech řádkový komentář
+4. **Odešli svou kontrolu**
 
-1. Najeď na řádek v diffu: v okraji se objeví malý znak `+`
-2. Klikni na něj a okomentuj daný řádek
-3. Napiš svou zpětnou vazbu a klikni na **Zahájit kontrolu**
+   Klikni na **Kontrola** nahoře v liště, napiš volitelné shrnutí (koncepty se ukládají automaticky) a klikni na **Schválit**. Tvůj řádkový komentář se odešle spolu se schválením.
 
-**Kontrolní bod.** Vlákno ukazuje **Čekající kontrola**.
+5. **Sloučit**
 
-:::caution[Komentář ve frontě ještě není na GitHubu]
-Komentář přidaný přes **Zahájit kontrolu** se odešle až tehdy, když kontrolu odešleš v kroku 4.
-:::
+   Klikni na **Sloučit**, zvol **Squash a sloučení**, případně uprav název nebo popis commitu a klikni na **Sloučit pull request**. Před potvrzením se zobrazí všechny překážky (neúspěšné kontroly, čekající revize).
 
-## Krok 4: Odešli kontrolu
+   :::caution[Sloučení je nevratné]
+   Sloučení změní repozitář na GitHubu a z Control Center se nedá vrátit zpět.
+   :::
 
-1. Klikni na **Kontrola** nahoře na postranní liště
-2. Do editoru napiš shrnutí. Ukládá se jako koncept, takže ho můžeš zavřít a vrátit se.
-3. Klikni na **Schválit**
+</Steps>
 
-**Kontrolní bod.** Tlačítko teď ukazuje **Schváleno** a tvůj komentář u řádku se odešle spolu s kontrolou.
-
-## Krok 5: Slouč
-
-1. Klikni na **Sloučit** nahoře na postranní liště
-2. Vyber **Squash a sloučení**
-3. Pokud chceš, uprav předvyplněný název a popis commitu
-4. Klikni na **Sloučit pull request**
-
-Cokoli, co ještě brání, například „Kontroly selhávají“ nebo „Některé kontroly čekají“, se vypíše ještě před potvrzením.
-
-:::caution[Sloučení je nevratné]
-Sloučení změní repozitář na GitHubu a z Control Center se nedá vrátit zpět.
-:::
-
-**Kontrolní bod.** Objeví se zpráva „Pull request sloučen“ a stav PR ukazuje **Sloučeno**.
-
-Chceš-li, aby pull request za tebe zkontrolovali agenti, podívej se na [Použij revizi s podporou AI](/cs-CZ/prirucka/navody/ai-kontrola/).
+Pokud chceš, aby PR před tebou kontrolovali agenti AI, podívej se na [Kontrola a sloučení pull requestů](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/#revize-s-pomocí-ai).
 
 ## Shrnutí
 
-Otevřel jsi PR na pracovní ploše, přečetl diff, nechal řádkový komentář, schválil ho a sloučil, aniž bys z aplikace odešel.
+Otevřel jsi PR, prošel diff, přidal řádkový komentář, schválil ho a sloučil z jedné pracovní plochy.
 
 **Další:** [Vytvořte první pipeline](/cs-CZ/prirucka/tutorialy/prvni-pipeline/) a zautomatizuj vícekrokové postupy.

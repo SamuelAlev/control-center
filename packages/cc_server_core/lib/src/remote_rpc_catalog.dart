@@ -13438,9 +13438,15 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             ),
       ),
     ),
+    ...buildMeetingLiveWatches(meetingRecording, watchMeeting),
     if (dictationService != null)
       WatchQuery(
         name: 'dictation.watchPartials',
+        // Each partial is its own event. As snapshots, the last window and
+        // the terminal partial that follows it within a millisecond were
+        // merged into one: a dictation stopped right after its last word
+        // came back empty.
+        isEventStream: true,
         handler: (ctx) {
           final id = ctx.args['dictation_id'] as String?;
           if (id == null) {
@@ -13450,7 +13456,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           // watching a foreign id gets an empty stream (unknown session).
           return dictationService
               .watch(id)
-              .map((p) => {'text': p.text, 'is_final': p.isFinal});
+              .map(dictationPartialToWire);
         },
       ),
     WatchQuery(

@@ -1,71 +1,58 @@
 ---
-title: Menulis dokumen dan kanvas
-description: Buat dokumen Markdown dan papan kanvas, susun bertingkat dan bagikan, pulihkan versi sebelumnya, dan serahkan satu dokumen kepada agen.
+title: Dokumen dan kanvas
+description: Tulis dokumen Markdown, buat sketsa di kanvas papan tulis, atur sub-halaman, bagikan dengan orang atau agen, dan pulihkan riwayat.
 slug: id-ID/panduan-pengguna/panduan-praktis/dokumen
-sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+sourceHash: 497ca77ab73e7fc3459e03b0bce515ed64b5480f
 ---
 
-**Dokumen** di sidebar menyimpan dokumen teks dan papan kanvas milik ruang kerja. Sebuah dokumen bersifat privat bagi Anda hingga Anda membagikannya, dan admin ruang kerja juga tidak dapat membukanya. Dokumen tersedia di aplikasi desktop dan web.
+Gunakan **Dokumen** di sidebar untuk menulis spesifikasi, catatan, dan rencana dalam Markdown, atau membuat sketsa arsitektur dan alur di **kanvas** papan tulis. Dokumen tersedia di aplikasi desktop dan web.
 
-## Buat dokumen
+Dokumen baru bersifat privat bagi Anda (bahkan admin ruang kerja tidak dapat membukanya) sampai Anda membagikannya.
+
+## Buat dokumen atau kanvas
 
 1. Buka **Dokumen** di sidebar.
 2. Klik **Baru** lalu pilih **Dokumen baru** atau **Kanvas baru**.
-3. Klik judulnya untuk mengganti nama, dan ikon di sebelahnya untuk memilih ikon atau emoji.
+3. Klik judul untuk mengganti namanya, dan ikon di sebelahnya untuk memilih ikon atau emoji.
 
-Perubahan disimpan saat Anda mengetik. Ketika orang lain mengubah dokumen yang sama pada saat bersamaan, Anda memilih antara **Simpan versi saya** dan **Muat versi terbaru**.
-
-Tab di hub adalah **Terbaru**, **Dokumen saya** dan **Dibagikan dengan saya**. Pencarian mencocokkan judul dan teks. **Pin to Documents** di menu `…` sebuah dokumen menjaganya tetap di bagian atas hub untuk Anda; **Favorite** memberinya bintang.
+Perubahan disimpan otomatis. Jika dua orang mengedit pada saat yang sama, pilih **Simpan versi saya** atau **Muat versi terbaru**. Telusuri melalui **Terbaru**, **Dokumen saya**, dan **Dibagikan dengan saya**, atau gunakan **Pin to Documents** dan **Favorite** dari menu `…`.
 
 ## Tulis dokumen teks
 
-- Pindah antara **Edit**, **Pisahkan** dan **Pratinjau** di toolbar.
-- Ketik `/` untuk judul, daftar, daftar centang, blok kode, kutipan, callout, tabel dan pemisah.
-- Tambahkan gambar dengan **Insert image**, dengan menjatuhkan berkas ke editor atau, di aplikasi desktop, dengan menempelkannya.
+- Beralih antara **Edit**, **Pisahkan**, dan **Pratinjau** di toolbar.
+- Ketik `/` untuk menyisipkan heading, daftar, daftar centang, blok kode, kutipan, callout, tabel, dan pembatas.
+- Tambahkan gambar dengan **Insert image**, drag-and-drop, atau paste (desktop).
 
-## Menggambar di kanvas
+## Sketsa di kanvas
 
-Kanvas adalah papan tulis dengan bentuk, panah, garis, teks, gambar bebas, dan gambar. Pilih elemen untuk mengatur gaya, meratakan, mengelompokkan, mengunci, atau menautkannya.
+Kanvas mendukung bentuk, panah, garis, teks, gambar bebas, warna (**Isian**), pengelompokan, perataan, penguncian, dan tautan.
 
-Untuk mengekspor papan, buka menu `…` → **Unduh** dan pilih **Export PNG (.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** atau **Download Markdraw (.markdraw)**. Dokumen teks diunduh sebagai Markdown.
+- Letakkan gambar, video, atau PDF (hingga 24 MB) langsung ke papan. Video diputar sebaris dan PDF dipaginasi di tempatnya.
+- Gunakan **Sematkan** untuk membingkai halaman web yang aktif.
+- Ekspor dari `…` → **Unduh** sebagai **PNG**, **SVG**, **PDF**, atau **JSON Canvas** (`.canvas`). Dokumen teks diekspor sebagai Markdown.
 
-## Mengatur halaman
+## Atur, pulihkan, dan hapus
 
-- **Add page** di bawah judul dokumen, atau **Add document page** di menu `…` miliknya, membuat sub-halaman. Halaman dapat bersarang hingga 16 level.
-- **Move to** menempatkan dokumen di bawah dokumen lain, atau kembali ke **My documents (top level)**. **Remove from parent document** melakukan yang terakhir dalam satu langkah.
-- **Duplikat** menyalin dokumen.
+- **Sub-halaman:** klik **Add page** di bawah judul (atau **Add document page** di `…`) untuk menyarangkan hingga 16 tingkat. Sub-halaman mewarisi akses lihat dan edit dari induknya. Pembagian dan penghapusan tetap dikelola pemiliknya masing-masing.
+- **Pindahkan & duplikasi:** gunakan **Move to** (atau **Remove from parent document**) dan **Duplikat**.
+- **Riwayat versi:** buka `…` → **Show document history**, pratinjau revisi mana pun, dan klik **Restore revision** (disimpan sebagai revisi baru, tidak ada yang hilang).
+- **Hapus & pulihkan:** **Hapus** memindahkan dokumen ke **Baru dihapus** (dapat diakses dari menu hub). Pulihkan di sana atau **Hapus permanen**.
 
-Sub-halaman dapat dibuka dan diedit oleh semua orang yang dapat membuka dan mengedit induknya. Membagikan dan menghapusnya tetap menjadi hak pemiliknya sendiri.
-
-## Pulihkan versi sebelumnya
-
-1. Buka menu `…` → **Show document history**.
-2. Pilih revisi untuk melihat pratinjaunya, beserta siapa yang membuatnya.
-3. Klik **Restore revision**. Konten lama kembali sebagai revisi baru, sehingga tidak ada yang hilang. Anda memerlukan akses edit.
-
-## Bagikan dokumen
+## Bagikan dengan rekan tim dan agen
 
 1. Klik **Bagikan** pada dokumen.
-2. Pilih seseorang, agen, atau tim, pilih **Penampil**, **Editor** atau **Pemilik**, lalu tambahkan mereka. Tim dapat menjadi penampil atau editor, bukan pemilik.
-3. Untuk membukanya bagi semua orang, aktifkan **Workspace members** dan pilih lihat atau edit. Agen ruang kerja juga disertakan.
+2. Tambahkan orang, agen, atau tim sebagai **Penampil**, **Editor**, atau **Pemilik** (tim dapat berperan sebagai Penampil atau Editor).
+3. Atau aktifkan **Workspace members** (termasuk agen ruang kerja) untuk akses lihat atau edit.
 
-Hanya pemilik yang dapat membagikan, memindahkan, atau menghapus dokumen, dan pemilik terakhir tidak dapat dihapus. **Salin tautan** menyalin tautan yang membuka dokumen bagi siapa pun yang memiliki akses. Untuk apa yang diizinkan setiap peran, lihat [Membagikan dokumen, folder, dan ruang](/id-ID/panduan-pengguna/konsep/otorisasi/#berbagi-dokumen-folder-dan-space).
+Gunakan **Salin tautan** untuk membagikan tautan langsung. Hanya pemilik yang dapat membagikan, memindahkan, atau menghapus dokumen, dan pemilik terakhir tidak dapat dihapus.
 
-## Hapus dan pulihkan dokumen
-
-**Hapus** di menu `…` memindahkan dokumen ke **Baru dihapus**, yang dapat Anda akses dari menu hub (**View recently deleted documents**). Pemiliknya dapat **Pulihkan** dokumen dari sana, atau **Hapus permanen**, yang juga menghapus riwayatnya dan tidak dapat dibatalkan. Sub-halaman yang dipulihkan, yang induknya sudah tidak ada, kembali ke tingkat teratas.
-
-## Berikan dokumen kepada agen
-
-Ketik `@` di composer dan pilih dokumen untuk melampirkannya ke pesan Anda. Agen menerima teksnya; kanvas dikirim sebagai gambar ke agen yang modelnya membaca gambar, dan sebagai sumbernya jika tidak.
-
-Agen juga dapat mencantumkan, membaca, membuat, mengedit, dan menghapus dokumen sendiri, tetapi hanya dokumen yang dibagikan kepada mereka. Dokumen yang dibuat agen dimiliki olehnya dan oleh orang yang memulai run tersebut. Lihat [Alat dokumen](/id-ID/panduan-pengguna/referensi/alat-mcp/#alat-dokumen).
+Untuk menyerahkan dokumen kepada agen dalam chat, ketik `@` di kolom pesan lalu lampirkan. Dokumen teks meneruskan Markdown. Kanvas meneruskan gambar jika model agen dapat membaca gambar, atau sumber mentah jika tidak. Agen juga dapat membaca, membuat, mengedit, dan menghapus dokumen yang dibagikan kepada mereka (lihat [tool MCP dan tool agen bawaan](/id-ID/panduan-pengguna/referensi/alat-mcp/#skill-rencana-artefak-dan-dokumen)).
 
 ## Panduan terkait
 
-- [Gunakan space](/id-ID/panduan-pengguna/panduan-praktis/space/)
-- [Chat dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/)
+- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
+- [Skill dan memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/)
 
 ## Konsep terkait
 
-- [Otorisasi](/id-ID/panduan-pengguna/konsep/otorisasi/)
+- [Izin, peran, dan SSO](/id-ID/panduan-pengguna/konsep/otorisasi/)

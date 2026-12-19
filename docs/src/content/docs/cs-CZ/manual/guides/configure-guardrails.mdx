@@ -1,79 +1,57 @@
 ---
-title: Nastavte guardraily
-description: Nastav pravidla Povolit, Nejdřív se zeptat a Zakázat pro akce agenta, vyzkoušej je sondou Co kdyby a vylaď autonomii na prostor.
+title: Guardraily a politiky sandboxu
+description: Nastav pravidla Povolit, Nejdřív se zeptat nebo Zakázat pro akce agenta, použij šablony politik, otestuj pravidla a zkontroluj izolaci OS sandboxem na svém serveru.
 slug: cs-CZ/prirucka/navody/nastaveni-guardrailu
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Guardraily rozhodují, zda akce agenta proběhne, nejdřív se zeptá na schválení, nebo bude odmítnuta. Vynucují se na serveru v okamžiku volání nástroje, nikdy instrukcí v promptu. Psát pravidlo potřebuje roli `admin`.
+Control Center vynucuje dvě nezávislé vrstvy: **guardraily** (pravidla povolit / nejdřív se zeptat / zakázat, kontrolovaná na serveru při každém volání nástroje) a **OS sandbox** (Seatbelt na macOS, bubblewrap na Linuxu/WSL2), nakonfigurovaný při startu serveru.
 
-## Nastav rozhodnutí pro akci
+## Nastavení guardrailů akcí
 
-1. Jdi do **Nastavení → Pracovní prostor → Oprávnění agentů**
-2. Rozsah vyber segmentovaným přepínačem: **Pracovní prostor**, **Agent** (pak
-   vyber agenta) nebo **Prostor** (pak vyber prostor)
-3. Na řádku akce vyber **Povolit**, **Nejdřív se zeptat** nebo **Zakázat**
-4. Pravidlo, které jsi nastavil, zrušíš tlačítkem na konci toho řádku
-   (**Obnovit zděděné**) — rozhodnutí spadne na širší rozsah
+Vyžaduje roli `admin`. Otevřete **Nastavení → Pracovní prostor → Oprávnění agentů**:
 
-Každý řádek ukazuje, odkud jeho nastavení pochází: **Tento rozsah**, **Zděděno** nebo **Vestavěný výchozí**. **Smazat prostory, pipeline a běhy** a **Změnit pipeline, spouštěče a rozvrhy** nenabízejí **Povolit**: na každou z nich odpovídá člověk. Akce a jejich výchozí hodnoty jsou vypsány v [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/#actionclass-schválně-uzavřená-taxonomie).
+1. Vyberte rozsah: **Pracovní prostor**, **Agent**, nebo **Prostor**. Užší rozsahy mají přednost (**Prostor > Agent > Pracovní prostor > Předvolba režimu > Výchozí**).
+2. Nastavte každou akci na **Povolit**, **Nejdřív se zeptat**, nebo **Zakázat** (kliknutím na **Obnovit zděděné** odstraníte přepsání). Nezodpovězené výzvy **Nejdřív se zeptat** se automaticky zamítnou.
+   - *Vždy se ptá:* **Smazat prostory, pipeline a běhy** a **Změnit pipeline, spouštěče a rozvrhy** nikdy nenabízejí **Povolit**.
+3. **Šablony:** v části **Šablony politik** použijte **Přísná**, **Vyvážená**, nebo **Permisivní** (všechny zakazují push do `main`, `master`, `release/*` a `production`). Pro kopírování mezi pracovními prostory použijte **Kopírovat politiku** / **Vložit politiku**.
+4. **Sonda „Co když?“:** otestujte akci a volitelný příkaz (např. `git push origin main`), agenta, prostor a režim, abyste viděli přesné rozhodnutí a rozhodující pravidlo.
 
-Užší rozsah vyhrává: pravidlo **Prostor** přebije pravidlo **Agent**, které přebije pravidlo **Pracovní prostor**, takže **Povolit** na úrovni pracovního prostoru nepřepíše **Zakázat** nastavené pro prostor. **Nejdřív se zeptat** bez připojeného člověka, který by odpověděl, se zamítne.
+### Trvalá schválení a volič autonomie
 
-Kontrolní bod: v rozsahu pracovního prostoru nastav **Odeslat na remote** na
-**Zakázat** a níž spusť **Co kdyby?** na `git push origin main`. Výsledek je
-`deny` se zdrojem `workspace`.
+- **Trvalá schválení (`Approve for 8 hours`):** platí pro prostor a cíl (např. větve `feature/**`). Zkontrolujte je nebo je **Odvolejte** v řádku dané akce v části **Oprávnění agentů → Prostor**. Nikdy nepřebíjejí **Zakázat**.
+- **Volič autonomie:** v části **Spravovat účastníky** prostoru nastavte každého agenta na **Výchozí** (= Jednat se schválením), **Jen navrhovat** (odmítá akce vyžadující schválení), **Jednat se schválením**, nebo **Jednat volně** (přeskakuje výchozí výzvy; výslovná pravidla **Nejdřív se zeptat** se ptají dál).
 
-## Začni od šablony
+*Poznámka:* **Přístup k síti** se kontroluje na začátku běhu — **Zakázat** vypne síť sandboxu. Čtení souborů Claude Code obchází háčky (omezené pouze OS sandboxem).
 
-1. Na téže stránce pod **Šablony politik** vyber **Přísná**, **Vyvážená**
-   nebo **Permisivní** a stiskni **Použít**
-2. Jednotlivé řádky v matici uprav jako výše
+## Kontrola izolace OS sandboxem na serveru
 
-Šablona zapisuje obyčejná pravidla pracovního prostoru a nahrazuje tvé nastavení pracovního prostoru pro každou akci, kterou jmenuje. Každá šablona zakazuje odesílání do `main`, `master`, `release/*` a `production`. **Kopírovat politiku** a **Vložit politiku** přenesou pravidla pracovního prostoru do jiného pracovního prostoru.
+Otevřete **Nastavení → Server → Údržba → Sandboxing** (zobrazí backend hostitele serveru; přepínač a výběr zde jsou pouze místní předvolby zařízení), nebo zkontrolujte protokol spuštění serveru:
 
-## Kontrola a odvolání schválení na čas
+- `sandbox=native`: každý běh je obalen sandboxem operačního systému.
+- `sandbox=unavailable`: hostitel nemá backend sandboxu (Windows, nebo Linux bez `bubblewrap`/`socat`). Spustí se jen běhy, za které odpovídá **vlastník serveru**; všem ostatním se spuštění odmítne hláškou *„Tento server nemá sandbox, takže zde agenty může spouštět jen jeho vlastník.“*
+- `sandbox=off`: spuštěno s `--sandbox off` (`CC_SERVER_SANDBOX=off`). Běhy každého člena se na hostiteli spouštějí bez omezení.
 
-Odpověď na kartu schválení volbou **Schválit na 8 hodin** zapíše schválení na čas: pravidlo, které pustí stejný druh akce bez dotazu, dokud neskončí.
+:::caution[Linux a WSL2]
+Pokud je nainstalován bubblewrap a sandbox je zapnutý, nativní odeslání momentálně selže uzavřeně (i pro vlastníka). Viz [Reference sandboxů, SSO a chatových mostů](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/#backendy-sandboxu).
+:::
 
-1. Jdi do **Nastavení → Pracovní prostor → Oprávnění agentů** a vyber rozsah. Schválení se zapíše pro prostor, ze kterého otázka přišla, takže vyber **Prostor** a pak ten prostor
-2. Pod řádkem akce přečti položku: co povoluje (třeba odesílání do větví odpovídajících `feature/**`), kdo ji udělil a kdy skončí
-3. Chceš-li ho ukončit hned, najeď na položku a stiskni **Odvolat**. Agenti se ptají znovu od své další akce
+## Povolení spustitelných souborů (macOS)
 
-Schválení na čas nikdy nepřepisuje **Zakázat**: když nastavíš akci na **Zakázat**, zatímco nějaké schválení ještě platí, jeho položka ukazuje **bez účinku, když je nastaveno Zakázat**, dokud neskončí nebo ho neodvoláš.
+Na macOS se při spuštění binárních souborů ze složek v domovském adresáři mimo toolchainy a worktrees jednou zeptá a rozhodnutí **Povoleno** nebo **Blokováno** se uloží pro pracovní prostor. Rozhodnutí zkontrolujte nebo **Odvolat** v části **Nastavení → Server → Sandbox → Povolení spustitelných souborů** (odvolávají správci).
 
-## Vyzkoušej pravidlo sondou Co kdyby
+## Řešení problémů
 
-1. Na stejné stránce sjeď k **Co kdyby?**
-2. V poli **Akce** vyber akci
-3. Volitelně vyplň **Příkaz (volitelné)** (třeba `git push origin main`), **Agent (volitelné)**, **Prostor (volitelné)** a **Režim**
-4. Přečti výsledek: rozhodnutí, důvod a **Zdroj:**
-
-Sonda běží na stejném resolveru, proti kterému běží agenti, takže odpověď je přesná. Vyber režim jen pro čtení, abys viděl vrstvu **Předvolba režimu**, kterou matice nezobrazuje.
-
-## Nastav volič autonomie prostoru
-
-1. Otevři prostor
-2. Ze záhlaví prostoru otevři **Spravovat účastníky**
-3. Pod **Autonomie** na řádku agenta vyber **Výchozí**, **Jen navrhovat**, **Jednat se schválením** nebo **Jednat volně**
-
-**Jen navrhovat** odmítne každou akci pod kontrolou a agent ji místo toho navrhne ve zprávě. **Jednat volně** přeskočí jen otázky, na které se žádné pravidlo neptalo; pravidlo **Nejdřív se zeptat** se ptá dál. **Výchozí** se chová jako **Jednat se schválením**.
-
-## Zjisti, kam guardraily nedosáhnou
-
-- **Čtení nástroje Claude Code** nikdy neprochází strážní vrstvou. Jeho shellové příkazy, zápisy do souborů a webová volání ano a jeho odesílání jde přes push bránu stejně jako u každého agenta.
-- **Vlastní výstupní sloveso režimu** (`submit_plan`, `propose_orchestration`) neblokuje **Jen navrhovat**, takže režim může stále doručit svůj výstup.
-- **Bez sandboxu** jsou tato pravidla celé vynucování, ne druhou linii. Který případ platí, zjistíš v
-  [Nastavení zásad sandboxu](/cs-CZ/prirucka/navody/politiky-sandboxu/#zkontroluj-jestli-jsou-běhy-agenta-v-sandboxu).
+- **Push neočekávaně odmítnut:** `Control Center policy: …` znamená, že pravidlo jej zamítlo nebo vypršel časový limit; `… is not linked to this workspace` znamená nepropojený cíl; chybějící přihlašovací údaje pro push znamenají, že je třeba se přihlásit na GitHub, nainstalovat GitHub App nebo zkontrolovat grant zápisu člena.
+- **Běh odmítnut s „no sandbox“:** na Linuxu nainstalujte `bubblewrap socat` (viz upozornění výše); na Windows nebo pro povolení běhu všem členům bez omezení může `--sandbox off` předat pouze vlastník serveru.
 
 ## Související návody
 
-- [Nastavte politiky sandboxu](/cs-CZ/prirucka/navody/politiky-sandboxu/)
-- [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
-- [Spravujte adaptéry a modely](/cs-CZ/prirucka/navody/adaptery/)
+- [Vytvořte a nakonfigurujte agenty](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
+- [Náklady, pozorovatelnost a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/)
+- [Provozujte vlastní server a pracovní uzly flotily](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
 
 ## Související koncepty
 
-- [Guardraily — jedna politika pro každou měnící akci](/cs-CZ/prirucka/koncepty/guardraily/)
-- [Režimy](/cs-CZ/prirucka/koncepty/rezimy/)
-- [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)
+- [Sandboxy a guardraily](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)
+- [Reference k sandboxům, SSO a chatovým mostům](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/)

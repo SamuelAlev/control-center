@@ -1,383 +1,95 @@
 ---
-title: Các bước quy trình
-description: Tài liệu tham chiếu các loại bước quy trình, thư viện nút, khóa body của bước, cấu hình và kết quả bước.
+title: Các bước pipeline và sự kiện miền
+description: Loại bước, thư viện nút, 34 khóa body, trạng thái lần chạy, các trường cấu hình, sự kiện trigger và biến payload.
 slug: vi-VN/so-tay/tham-chieu/buoc-quy-trinh
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-Một bước quy trình có hai trục độc lập:
+## Loại bước (`StepKind`)
 
-- **Kind** (`StepKind`) — cách engine _lập lịch_ bước so với các trình kích hoạt của nó.
-- **Khóa body** — body đã đăng ký nào _thực thi_ công việc của bước.
-
-## Các loại bước
-
-| Kind       | Ngữ nghĩa lập lịch                                                                                                                                                                                                                        |
-| ---------- | -------------------- |
-| `trigger`  | Nút bắt đầu, mỗi bộ kích hoạt một nút (thủ công, lịch, webhook hoặc sự kiện). Không làm việc gì; body của nó là `pipeline.trigger` không làm gì. Một lượt chạy đi vào điểm bắt đầu khớp với thứ đã khởi chạy nó và bỏ qua các dây nối của những điểm còn lại. |
-| `listen`   | Chạy khi mọi bước đầu vào đã hoàn tất. Nếu một bước đầu vào bị bỏ qua, hoặc một router chọn nhánh khác, bước này cũng bị bỏ qua. Trình chỉnh sửa gọi nó là **Bắt đầu khi: Bất kỳ bước đầu vào nào kết thúc**. |
-| `join`     | Chạy khi mọi bước mà nó chờ đã đạt trạng thái kết thúc, kể cả các bước bị bỏ qua. Trình chỉnh sửa gọi nó là **Bắt đầu khi: Mọi bước đầu vào đã kết thúc**. |
-| `router`   | Rẽ nhánh có điều kiện: body trả về một khóa route, chỉ cạnh đi ra có khóa đó được kích hoạt, và các nhánh còn lại bị bỏ qua. |
-| `forEach`  | Được lập lịch giống `listen`. Body `flow.forEach` thực hiện việc lặp; engine không sinh ra một bước con cho mỗi mục. |
-| `terminal` | Điểm đánh dấu cho bộ lập lịch, không có body. Lần chạy quy trình hoàn tất khi đến được một bước terminal qua một nhánh đã hoàn tất. Trình chỉnh sửa tự thêm và nối nó cho bạn. |
+| Loại | Hành vi |
+| --- | --- |
+| `trigger` | Nút bắt đầu (`pipeline.trigger`, không làm gì). Lần chạy chỉ đi vào trigger khớp |
+| `listen` | Chạy khi mọi bước đầu vào hoàn tất (bị bỏ qua nếu bất kỳ bước phía trên nào bị bỏ qua) |
+| `join` | Chạy khi mọi bước đầu vào đạt bất kỳ trạng thái kết thúc nào (kể cả bước bị bỏ qua) |
+| `router` | Trả về một khóa tuyến; chỉ kích hoạt cạnh `routeKey` đi ra khớp và bỏ qua các cạnh khác |
+| `forEach` | Được lên lịch như `listen`; `flow.forEach` gửi một lần với các prompt của mục đã nối lại |
+| `terminal` | Cờ hiệu hoàn tất (trình soạn thảo tự thêm) |
 
 ## Thư viện nút
 
-Các mục trong **Thư viện nút** của trình chỉnh sửa, cùng loại và body mà mỗi mục thêm vào. Các bộ kích hoạt nằm trong mục **Bộ kích hoạt** riêng; xem [Thiết lập bộ kích hoạt quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/trinh-kich-hoat-quy-trinh/).
-
-| Mã palette               | Tên                           | Nhóm         | Loại     | Khóa body |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | Script bash                   | Mã           | lắng nghe | `pipeline.bashScript` |
-| `bash.clonePr`           | Clone nhánh PR                | Review PR    | lắng nghe | `pipeline.bashScript` (script mẫu: `gh pr view`, sau đó `gh repo clone` nhánh head) |
-| `messaging.createSpace`  | Mở cuộc hội thoại             | Nhắn tin     | lắng nghe | `messaging.createSpace` |
-| `prReview.comment`       | Đăng bình luận PR             | Review PR    | lắng nghe | `prReview.comment` |
-| `prompt.reviewer`        | Người review (prompt)         | Review PR    | lắng nghe | `conversation.promptAgent` (preset prompt reviewer) |
-| `prompt.join`            | Tổng hợp (gộp)                | Agent        | gộp       | `conversation.promptAgent` (preset prompt tổng hợp) |
-| `prompt.custom`          | Prompt tùy chỉnh              | Agent        | lắng nghe | `conversation.promptAgent` |
-| `goal.pursue`            | Pursue a goal                 | Agent        | lắng nghe | `goal.pursue` |
-| `messaging.postSpace`    | Đăng lên không gian           | Nhắn tin     | lắng nghe | `messaging.postSpace` |
-| `pipeline.notify`        | Gửi thông báo                 | Nhắn tin     | lắng nghe | `pipeline.notify` |
-| `pipeline.condition`     | Điều kiện / switch (rẽ nhánh) | Luồng & logic | rẽ nhánh | `pipeline.condition` (preset switch) |
-| `condition.fileExists`   | Nếu tệp tồn tại (rẽ nhánh)    | Luồng & logic | rẽ nhánh | `pipeline.condition` (một vị từ `fileExists`) |
-| `condition.anyOf`        | Có tệp nào tồn tại (rẽ nhánh OR) | Luồng & logic | rẽ nhánh | `pipeline.condition` (`fileExists` trên nhiều đường dẫn) |
-| `condition.allOf`        | Tất cả điều kiện (rẽ nhánh AND) | Luồng & logic | rẽ nhánh | `pipeline.condition` (`and` của các vị từ `fileExists`) |
-| `team.dispatch`          | Điều phối nhóm                | Agent        | lắng nghe | `team.dispatch` |
-| `human.gate`             | Cổng phê duyệt                | Luồng & logic | lắng nghe | `human.gate` |
-| `flow.forEach`           | Với mỗi (map)                 | Luồng & logic | lặp      | `flow.forEach` |
-| `flow.callPipeline`      | Gọi quy trình con             | Luồng & logic | lắng nghe | `flow.callPipeline` |
-| `repos.cleanup`          | Dọn dẹp worktree              | Luồng & logic | lắng nghe | `repos.cleanup` |
-| `backup.workspace`       | Sao lưu không gian làm việc   | Luồng & logic | lắng nghe | `backup.workspace` |
-| `backup.deleteOlderThan` | Xóa bản sao lưu cũ hơn        | Luồng & logic | lắng nghe | `backup.deleteOlderThan` |
-
-Hai mục bash bị ẩn trên máy chủ demo công khai. Chỉ quản trị viên không gian làm việc mới có thể lưu quy trình có bước bash.
-
-## Body của bước
-
-Có 34 body đã đăng ký, tất cả được liệt kê bên dưới. Cấu hình được đọc từ `PipelineNodeConfig` của bước (xem bên dưới), trừ khi có ghi chú khác; “khóa trạng thái” được đọc từ trạng thái quy trình hoặc payload kích hoạt tại thời điểm thực thi. Lưu một quy trình có bước nêu một body chưa đăng ký sẽ thất bại với `Step "<id>" uses unknown body "<key>".`
-
-### `pipeline.trigger`
-
-Body rỗng của nút `trigger`: hoàn tất ngay để engine tỏa ra các listener của điểm bắt đầu đó. Không có cấu hình.
-
-### `pipeline.bashScript`
-
-Bước shell không cần agent (`bash -c`). Các placeholder `{{key}}` trong script được thay bằng giá trị đã escape cho shell, lấy từ trạng thái + payload trình kích hoạt.
-
-| Trường cấu hình     | Mô tả                                                                 |
-| ------------ | ------------------------------------------------ |
-| `script`        | Lệnh shell cần thực thi (bắt buộc)                       |
-| `outputKey`     | Khóa trạng thái nhận stdout đã cắt khoảng trắng khi thoát với mã 0 |
-
-Chạy bên trong sandbox hệ điều hành của máy chủ, với cwd `<cc_root>/pipelines/<pipelineRunId>/` (dùng chung cho mọi bước bash trong một lần chạy); một máy chủ không có sandbox sẽ làm bước thất bại. Thư mục dữ liệu và tệp `.env` của máy chủ không đọc được, git và `gh` không thấy cấu hình của máy chủ, và `GH_TOKEN` / `GITHUB_TOKEN` chỉ giữ một token `read` cho đúng một kho mã khi `repo_full_name` (trong trạng thái hoặc payload kích hoạt) nêu một kho GitHub đã liên kết với không gian làm việc. Tạo hoặc sửa một quy trình có bước này cần quản trị viên không gian làm việc. Cũng ghi `<stepId>_runDir` vào trạng thái. Thoát với mã khác 0 làm bước thất bại kèm phần đuôi stderr.
-
-### `messaging.createSpace`
-
-Mở không gian mà các bước agent của lượt chạy làm việc trong đó, và công bố id của nó dưới `outputKey` (các body tích hợp sẵn và palette dùng `pipeline_space_id`). Các bước agent tham gia một phòng và không bao giờ mở phòng, nên một bước agent không có phòng sẽ thất bại khi điều phối.
-
-| Trường cấu hình / extras      | Mô tả |
-| ----------------------------- | ----------- |
-| `repoIds`                     | Các kho mã cần checkout, dạng `<repoId>` hoặc `<repoId>@<branch>`; cho phép placeholder `{{key}}`. Để trống nghĩa là không có kho nào |
-| `extras.allRepos`             | Checkout mọi kho mã của không gian làm việc |
-| `extras.agentIds`             | Các agent mà phòng mở cùng |
-| `extras.spaceName`            | Tên phòng (mặc định: nhãn của nút); hỗ trợ `{{key}}` |
-| `extras.mode`                 | `chat`, `plan` hoặc `review` (mặc định `review`): chế độ của cuộc hội thoại thường trực của phòng và của mọi luồng mà một bước mở ở đó mà không đặt tên chế độ riêng |
-| `extras.createConversation`   | Mở thêm một cuộc hội thoại có tên (`extras.conversationTitle`), được công bố dưới dạng `pipeline_conversation_id`. Mặc định tắt |
-| `extras.awaitReady`           | Chờ checkout xong; sau đó ghi `repo_local_path` (một kho) và `space_repo_paths` |
-| `extras.readyTimeoutMs`       | Thời gian chờ checkout (mặc định 180 giây) |
-| `extras.pathOutputKey`        | Khóa trạng thái cho đường dẫn checkout thay cho `repo_local_path` |
-| `extras.spaceId`           | Tái sử dụng một không gian đã có thay vì mở một không gian mới |
-| `extras.pr`                   | Dùng không gian riêng của pull request, cho pull request mà payload kích hoạt nêu tên |
-| `extras.hidden`               | Giữ phòng ẩn khỏi thanh bên |
-
-Trường **Kho cần clone** của trình chỉnh sửa coi một lựa chọn trống là mọi kho, trong khi body này không checkout kho nào trừ khi `extras.allRepos` được đặt. Chọn mọi kho mà không gõ nhánh nào cũng lưu một lựa chọn trống.
-
-### `conversation.promptAgent`
-
-Nút tổng quát gửi prompt rồi điều phối: kết xuất prompt, điều phối agent vào phòng rồi tạm dừng cho đến khi lần chạy kết thúc. Payload `submit_output` của agent được thu về trạng thái dưới `outputKey`. Một placeholder của prompt không có giá trị nào sẽ làm bước thất bại và nêu tên các khóa còn thiếu.
-
-| Trường cấu hình     | Mô tả                                                                 |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`                  | UUID của agent trong không gian làm việc sẽ được điều phối (bắt buộc) |
-| `prompt`                   | Văn bản hướng dẫn; hỗ trợ thay thế `{{key}}` (bắt buộc)      |
-| `outputKey`                | Khóa trạng thái cho đầu ra đã thu về                         |
-| `outputSchema`             | JSON Schema mà đầu ra phải thỏa mãn                          |
-| `label`                    | Nhãn cho người dùng hiển thị trên canvas                     |
-| `extras.spaceId`           | Phòng: `{{pipeline_space_id}}` cho phòng của chính lượt chạy, hoặc id của một không gian đã có (bắt buộc) |
-| `extras.conversationTitle` | Luồng có tên bên trong phòng đó (tùy chọn; nếu không có, lượt được ghi vào cuộc hội thoại thường trực của phòng) |
-| `extras.mode`              | Chế độ của luồng mà bước này mở (`chat`, `plan` hoặc `review`). Nếu không có: chế độ của phòng trong chính phòng của lượt chạy, nếu không thì `review` |
-
-### `goal.pursue`
-
-Bắt đầu một mục tiêu bền vững (xem [Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)) và tạm dừng cho đến khi mục tiêu kết thúc. Trình chỉnh sửa hiển thị bước này là **Pursue a goal**.
-
-| Trường cấu hình     | Mô tả                                                                 |
-| ---------------------- | ----------- |
-| `agentId` | Agent theo đuổi mục tiêu (bắt buộc) |
-| `prompt` | Mục tiêu; hỗ trợ thay thế `{{key}}` (bắt buộc) |
-| `outputKey` | Khóa trạng thái cho kết quả (bắt buộc) |
-| `extras.spaceId` | Không gian mà mục tiêu làm việc trong đó (bắt buộc, như mọi bước agent) |
-| `extras.budgetMicros` | Ngân sách của mục tiêu tính bằng micro-đô la, từ 1 đến 1.000.000.000 (bắt buộc) |
-| `extras.maxRuns` | Giới hạn segment, từ 1 đến 1.000 (tùy chọn) |
-| `extras.deadlineHours` | Số giờ tính từ lúc bước bắt đầu mục tiêu, từ 1 đến 2.160 (tùy chọn) |
-| `extras.contract` | Hoàn thành khi nghĩa là gì: tiêu chí và kiểm chứng (tùy chọn) |
-
-Kết quả dưới `outputKey` là `{summary, verdict}`, trong đó `verdict` là phán quyết của người đánh giá cùng các mục và mối lo ngại của nó, hoặc null.
-
-| Mục tiêu | Bước |
-| -------- | -------- |
-| đã hoàn tất | hoàn tất |
-| thất bại, bị hủy hoặc hết ngân sách | thất bại (`retry` và `continueOnFail` áp dụng); một bước được thử lại sẽ bắt đầu một mục tiêu mới |
-| tạm dừng, kể cả khi đang chờ người đánh giá | vẫn ở trạng thái tạm dừng, được miễn quét 24 giờ kiểm tra còn sống |
-
-Một mục tiêu do lần chạy quy trình khởi động được tính vào điều phối của lần chạy đó, kể cả phần đánh giá. Khi lần chạy quy trình bị hủy, thất bại hoặc hoàn tất trong lúc mục tiêu đang làm việc, mục tiêu sẽ bị hủy.
-
-### `pipeline.condition`
-
-Body router — đọc `config.extras`, đánh giá một điều kiện rồi trả về `StepResult.route(key)`. Điều kiện **không phải** biểu thức JavaScript; có hai cách viết được hỗ trợ, theo thứ tự ưu tiên:
-
-- **Cây vị từ** (`extras.predicate`) — một cây boolean định tuyến `"true"` / `"false"`. Mỗi nút là một map có một `type`:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — đúng khi bất kỳ đường dẫn nào được liệt kê tồn tại trên đĩa; `negate` đảo ngược kết quả; `recursive` cũng tìm trong các thư mục con (bỏ qua `.git`, `node_modules`, `build`, `.dart_tool`). Đường dẫn tương đối được giải dựa trên `state[baseKey]` (mặc định `repo_local_path`), nếu không thì dựa trên thư mục không gian làm việc của từng lần chạy.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — các toán tử `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; đọc trạng thái quy trình chứ không đọc hệ thống tệp.
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — các nhóm boolean.
-  - `{"type": "not", "of": <predicate>}` — phủ định.
-- **Switch** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; định tuyến tới case đầu tiên mà giá trị trạng thái chứa nó (không phân biệt hoa thường), nếu không thì tới `default`.
-
-Các cạnh đi ra khỏi nút mang một `routeKey` phải khớp với khóa được trả về. Khóa đã chọn cũng được ghi vào trạng thái dưới dạng `<stepId>_route`.
-
-### `prReview.comment`
-
-Đăng các phát hiện đã tổng hợp, hoặc `extras.message` riêng của bước, dưới dạng bình luận đánh giá PR qua máy khách PR của GitHub.
-
-| Khóa                    | Đọc từ            | Mô tả                                                          |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`        | payload của trigger | `owner/repo` (bắt buộc)                                      |
-| `pr_number`             | payload của trigger | Số PR, một số nguyên dương hoặc chuỗi số (bắt buộc)          |
-| `consolidated_findings` | trạng thái        | Nội dung bình luận khi bước không có `message` (bắt buộc)      |
-
-Pull request chỉ lấy từ payload của trigger của lượt chạy, không bao giờ từ trạng thái mà một bước có thể ghi đè giữa lượt chạy. Các lượt nhắc @ trong nội dung đăng sẽ bị vô hiệu hóa, nên bình luận không thông báo cho ai.
-
-Một `message` hiển thị các placeholder `{{key}}` như sau:
-
-- `repo_full_name`, `repo_owner`, `repo_name` và `pr_number` hiển thị pull request mà bước đăng lên.
-- `author` được lấy từ payload của trigger nguyên trạng, chỉ khi đó là tên người dùng hợp lệ trên forge; trường hợp khác khiến bước thất bại.
-- `consolidated_findings` được hiển thị dưới dạng markdown thô, với các lượt nhắc @ bị vô hiệu hóa.
-- Mọi giá trị khác được hiển thị dưới dạng văn bản nguyên bản: trên một dòng, với ký tự markdown được escape và các lượt nhắc @ bị vô hiệu hóa.
-- Một placeholder không phân giải thành giá trị nào sẽ khiến bước thất bại.
-
-Trả về `StepResult.terminal` với `comment_review_id` và `commented_at` trong trạng thái.
-
-### `messaging.postSpace`
-
-Đăng một tin nhắn lên một không gian nhắn tin.
-
-| Khóa trạng thái | Mô tả                            |
-| ----------- | ------------------------------------------------- |
-| `space_id`      | Không gian đích (bắt buộc)                                     |
-| `content`       | Nội dung tin nhắn, được đọc nguyên văn từ trạng thái (bắt buộc) |
-
-Ghi `posted_space_id` và `posted_at` vào trạng thái.
-
-### `pipeline.notify`
-
-Gửi một thông báo khi bước chạy: đến người đã khởi chạy lượt chạy, hoặc đến không gian làm việc khi không ai khởi chạy (khởi động bằng sự kiện, lịch hoặc webhook). Trình chỉnh sửa hiển thị bước này là **Gửi thông báo**, với các trường **Tiêu đề** và **Nội dung**.
-
-| Trường cấu hình / extras      | Mô tả |
-| ----------------------- | ----------- |
-| `extras.title`          | Tiêu đề; hỗ trợ `{{key}}`. Quay về `label`, sau đó là “Quy trình đã hoàn tất” |
-| `extras.body`           | Nội dung; hỗ trợ `{{key}}`. Quay về `prompt` |
-| `extras.prTab`          | Mở thẻ này của pull request được nêu bởi `repo_owner` / `repo_name` (hoặc `repo_full_name`) và `pr_number`, khi lượt chạy có một pull request |
-| `extras.includeSpaceId` | Liên kết thông báo tới `review_space_id` hoặc `space_id` từ trạng thái |
-
-Ghi `notified`, `title` và `body` vào trạng thái. Lần chạy thử không gửi gì cả.
-
-### `team.dispatch`
-
-Điều phối cả một đội thay vì một agent đơn lẻ, rồi tạm dừng cho đến khi các lần chạy của các thành viên kết thúc.
-
-| Trường cấu hình     | Mô tả                                                                 |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                 | Đội thuộc không gian làm việc sẽ được điều phối (bắt buộc; loại trừ lẫn nhau với `agentId`)            |
-| `prompt`                                 | Văn bản mục tiêu; hỗ trợ thay thế `{{key}}` (bắt buộc)                                                 |
-| `dispatchMode`                           | `allParallel` (mặc định — một tác vụ cho mỗi thành viên) hoặc `manager` (chỉ điều phối trưởng nhóm để phối hợp) |
-| `outputKey`                              | Khóa trạng thái cho đầu ra đã thu về của các thành viên                                                |
-| `outputSchema`, `label`, `extras.spaceId` | Như đối với `conversation.promptAgent`                                                                 |
-
-### `human.gate`
-
-Cổng phê duyệt. Điều phối agent phê duyệt vào phòng với prompt của cổng và một hợp đồng đầu ra `{decision, reason}`, rồi tạm dừng cho đến khi agent phê duyệt gửi kết quả qua `submit_output`.
-
-| Trường cấu hình     | Mô tả                                                                 |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                   | Agent phê duyệt (bắt buộc)                                                       |
-| `prompt`                    | Prompt của cổng (tùy chọn; dùng một giá trị mặc định khi bỏ trống)              |
-| `outputKey`                 | Khóa trạng thái cho payload `{decision, reason}` đã thu về (mặc định của palette là `approval_decision`) |
-| `outputSchema`              | Mặc định là một lược đồ phê duyệt (`decision`: `approved` / `rejected`, `reason`) |
-| `label`, `extras.spaceId`   | Như đối với `conversation.promptAgent`                                           |
-
-Một router switch phía sau có thể rẽ nhánh theo `decision`.
-
-### `flow.forEach`
-
-Map / fan-out trên một tập hợp trong trạng thái: kết xuất prompt một lần cho mỗi mục, rồi điều phối agent **một lần** với các prompt đó được ghép lại (ngăn cách bằng `---`) và tạm dừng cho đến khi lần chạy đó kết thúc. Một tập hợp rỗng hoàn tất ngay với một danh sách rỗng. Đây không phải là một lần điều phối song song cho mỗi mục.
-
-| Trường cấu hình     | Mô tả                                                                 |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | Agent được điều phối cho mỗi mục (bắt buộc)                           |
-| `prompt`             | Prompt cho mỗi mục; hỗ trợ thay thế `{{key}}` (bắt buộc)              |
-| `extras.iterableKey` | Khóa trạng thái chứa tập hợp (bắt buộc)                               |
-| `extras.itemKey`     | Khóa mà mục hiện tại được gán vào trong prompt (mặc định `item`)      |
-| `outputKey`          | Khóa trạng thái cho đầu ra đã thu về (một lần điều phối, không phải một danh sách) |
-| `extras.spaceId`     | Như đối với `conversation.promptAgent`                               |
-
-### `flow.callPipeline`
-
-Chạy một quy trình khác như một lần chạy con. Bước này tạm dừng cho đến khi con đạt trạng thái kết thúc, rồi trạng thái cuối của con được hợp nhất dưới `outputKey`. Nếu con thất bại hoặc bị hủy, bước này cũng thất bại.
-
-| Trường cấu hình     | Mô tả                                                                 |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | Quy trình con cần chạy (bắt buộc; một quy trình không thể tự gọi chính nó) |
-| `inputKeys`         | Các khóa trạng thái được sao chép vào payload trình kích hoạt của con |
-| `extras.inputs`     | Đầu vào của con dưới dạng tên → template; một `{{key}}` đơn lẻ truyền giá trị không đổi. Được ưu tiên hơn `inputKeys` cùng tên |
-| `outputKey`         | Khóa trạng thái cho trạng thái cuối đã hợp nhất của con (mặc định của palette `subflow_result`)               |
-
-### `repos.cleanup`
-
-Gỡ các worktree cách ly cũ; chọn chế độ của nó từ payload trình kích hoạt. Tuân theo cờ `dryRun` của lần chạy.
-
-| Khóa trạng thái | Mô tả                            |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                           | Giải phóng worktree của phiếu đó                                                         |
-| `repo_full_name` + `pr_number`        | Giải phóng worktree tạm thời của trình chỉnh sửa PR                                      |
-| `space_id`                            | Tháo dỡ worktree và thư mục của hội thoại đó                                             |
-| (không có mục nào ở trên)             | Quét toàn không gian làm việc: các thư mục đã biến mất, space đã chết, thư mục hội thoại mồ côi |
-
-`outputKey` (tùy chọn) nhận một chuỗi tóm tắt.
-
-### `backup.workspace`
-
-Sao lưu không gian làm việc hiện tại và ghi đường dẫn của bản sao lưu dưới `outputKey`. Thất bại trên một máy chủ không hỗ trợ sao lưu không gian làm việc.
-
-### `backup.deleteOlderThan`
-
-Xóa các bản sao lưu của không gian làm việc này cũ hơn `extras.retentionDays` (một số nguyên dương, mặc định 30) và ghi những gì đã xóa dưới `outputKey`. Nó không bao giờ chạm vào bản sao lưu của không gian làm việc khác.
-
-### `code.index`
-
-Lập chỉ mục tree-sitter nền: duyệt một kho mã, đưa các symbol và cạnh của nó vào đồ thị mã của không gian làm việc, đồng thời truyền tiến trình vào bước. Một grammar không tải được sẽ làm bước thất bại.
-
-| Khóa trạng thái | Mô tả                            |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | Kho mã cần đánh chỉ mục (bắt buộc) |
-| `repo_local_path` | Đường dẫn cục bộ của bản checkout (bắt buộc) |
-
-### `skills.analyze`
-
-Chạy quét chuỗi cung ứng skill trên các skill đã cài của không gian làm việc và ghi lại từng kết luận.
-
-### `meeting.inspect`
-
-Đọc những gì bản ghi âm của cuộc họp để lại và ghi `meeting_has_audio`, `meeting_can_diarize` và `meeting_voice_profiles` vào trạng thái cho các router `meeting_summary`. Không thay đổi gì.
-
-### `meeting.diarize`
-
-Phân tách người nói ngoại tuyến. Đọc âm thanh được lưu giữ của cuộc họp, gom cụm thành các người nói (`Person 1`, `Person 2`, …), dán nhãn lại các đoạn phiên âm và ghi lại trạng thái `transcript`; đồng thời phát ra `diarization_spans` cho bước `meeting.updateTranscript` chạy song song. Giữ nguyên phiên âm khi không có âm thanh nào được lưu giữ hoặc khi các mô hình chưa được cài đặt.
-
-| Khóa trạng thái | Mô tả                            |
-| ------------- | ----------------------------- |
-| `meeting_id`    | Cuộc họp cần phân tách người nói (bắt buộc) |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-Các body lưu bền tóm tắt cuộc họp một cách tất định. Mỗi body đọc `meeting_id` và payload `meeting_outcome` có cấu trúc của bước agent (`{summary, enhancedNotes, actionItems[], decisions[]}`) từ trạng thái rồi ghi phần của mình vào bảng riêng — ghi chú, mục hành động hoặc quyết định. Các hàng đã lưu trước đó không bao giờ bị xóa khi lần chạy suy giảm.
-
-### Các body tích hợp sẵn khác
-
-Các bước này phục vụ các quy trình tích hợp sẵn và các điều phối được tạo ra.
-
-| Khóa body                          | Mô tả                                                                                                                                                                                                                                                    |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | Nhận dạng người nói xuyên cuộc họp: đối chiếu những người nói đã được phân tách với các hồ sơ giọng nói đã lưu và tự động áp dụng những kết quả khớp đủ tin cậy. Không làm gì khi thiếu hồ sơ/embedding.                                                   |
-| `meeting.updateTranscript`         | Áp dụng các nhãn `Person N` từ `diarization_spans` và hợp nhất các mảnh của từng cửa sổ thành lượt nói theo từng người nói, rồi lưu bền phiên âm đã làm sạch. Không làm gì khi phân tách người nói không tạo ra kết quả nào.                             |
-| `meeting.assemblePlayback`         | Ghép bản âm thanh phát lại đã trộn của cuộc họp từ các tệp WAV theo kênh được lưu giữ. Không làm gì khi không có âm thanh nào được lưu giữ.                                                                                                              |
-| `orchestration.markPhase`          | Ở cuối DAG công việc, ghi các dấu hiệu thất bại cho những phiếu con không có đầu ra và chuyển điều phối sang `synthesizing`.                                                                                                                             |
-| `orchestration.persistDeliverable` | Ghi đầu ra tổng hợp vào phiếu cha, hoàn tất phiếu đó, đăng kết quả bàn giao và đánh dấu điều phối là `completed`.                                                                                                                                        |
-| `orchestration.awaitApproval`      | Cổng phê duyệt một phần: hoàn tất ngay khi khóa nút của bước nằm trong tập đã được phê duyệt của điều phối, nếu không thì tạm dừng cho đến khi một lần phê duyệt sau đó đánh thức nó. Được miễn thời gian chờ 24 giờ dành cho bước bị tạm dừng. |
-| `prReview.prepareContext`          | Bước đầu tiên của đánh giá PR: tải `REVIEW.md` và các quy tắc đường dẫn, khoanh vùng diff so với các lượt trước, chạy các quy tắc diff tĩnh và quyết định những reviewer chuyên môn nào sẽ chạy.          |
-| `prReview.coverage`                | Liệt kê những gì các reviewer đầu tiên đã đọc và tìm thấy, cùng các tệp đã thay đổi mà không ai mở, và quyết định có chạy lượt rà soát khoảng trống hay không.                                                           |
-| `prReview.collectDismissed`        | Liệt kê các phát hiện mức nghiêm trọng và lớn đã bị bác bỏ trong lượt này, và quyết định có chạy lượt kiểm tra lại thứ hai hay không.                                                                                  |
-| `prReview.collectFindings`         | Liệt kê mọi phát hiện còn mở trong space đánh giá cho trưởng nhóm xác minh.                                                                                                                     |
-| `prReview.finalize`                | Bước cuối cùng của quy trình đánh giá PR: sắp xếp các node đánh giá đã tích lũy vào các nhóm đồng thuận và tính kết luận cho từng PR.                                                     |
-
-## Trạng thái lần chạy và bước
-
-| Trạng thái     | Ý nghĩa                                                                          |
-| ------------- | ------- |
-| **Đang chờ**       | Đã tạo, chưa bắt đầu                              |
-| **Đang chờ**    | Chỉ với lần chạy: bị giữ vì **Số lần chạy song song tối đa** của quy trình đã đầy |
-| **Đang chạy**      | Đang thực thi                                     |
-| **Tạm dừng** | Đang chờ một agent, một người, một goal hoặc một lần chạy con; với một lần chạy, cũng bị giữ ở mức trần chi phí của điều phối |
-| **Hoàn tất**       | Kết thúc thành công                               |
-| **Thất bại**       | Kết thúc với lỗi                                  |
-| **Đã bỏ qua**   | Chỉ với bước: một router đã đi nhánh khác, một bước phía trên bị bỏ qua, hoặc `runWhen` không được thỏa mãn |
-| **Đã hủy** | Bị dừng bởi một người hoặc bởi hệ thống |
-
-## Kết quả của bước
-
-Một body của bước trả về `StepResult`. Mọi factory đều nhận một map `mutatedState` tùy chọn được hợp nhất vào trạng thái quy trình, trừ `failed`.
-
-| Factory                     | Chữ ký                                                          | Mô tả                                                                     |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | Hoàn tất bình thường; các listener hạ nguồn được đánh giá                 |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | Hoàn tất kiểu router; chọn nhánh hạ nguồn có `routeKey` khớp              |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | Tạm dừng cho đến khi một loại sự kiện miền cụ thể xảy ra                  |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | Tạm dừng cho đến khi mọi tác vụ được liệt kê đạt trạng thái kết thúc      |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | Lần chạy quy trình đã kết thúc — không còn bước nào nữa                   |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | Bước thất bại kèm một thông báo lỗi                                       |
-
-## StepRetryPolicy
-
-Hành vi thử lại cho body của một nút khi thất bại (`PipelineNodeConfig.retryPolicy`; null tắt việc thử lại).
-
-| Trường           | Kiểu                    | Mô tả                                                                                                                                 |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | Tổng số lần thử kể cả lần đầu (3 = 1 lần thử + 2 lần thử lại); phải ≥ 1        |
-| `backoff`        | `String` | `linear` hoặc `exponential` (mặc định)                                         |
-| `initialDelayMs` | `int`    | Độ trễ trước lần thử lại đầu tiên, tính bằng mili giây; các độ trễ sau tăng theo `backoff` |
-
-## PipelineNodeConfig
-
-Cấu hình theo từng nút được mang bên trong định nghĩa bước. Cả nút tích hợp sẵn lẫn nút tùy chỉnh đều dùng chung hình dạng này; mỗi body chỉ đọc những trường mà nó quan tâm.
-
-| Trường           | Kiểu                    | Mô tả                                                                                                                                 |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | Mẫu prompt có thay thế `{{key}}`                                                                                                     |
-| `script`         | `String?`               | Nội dung script bash có thay thế `{{key}}`                                                                                           |
-| `agentId`        | `String?`               | UUID của agent trong không gian làm việc sẽ được điều phối                                                                            |
-| `inputKeys`      | `List<String>`          | Các khóa trạng thái mà nút này dùng làm đầu vào                                                                                       |
-| `repoIds`        | `List<String>`          | Các kho mã mà nút `messaging.createSpace` checkout. Lưu giá trị này trên một bước agent sẽ bị từ chối |
-| `outputKey`      | `String?`               | Khóa trạng thái mà đầu ra của nút này được ghi vào                                                                                    |
-| `label`          | `String?`               | Nhãn cho người dùng hiển thị trên canvas (mặc định là ID của bước)                                                                    |
-| `outputSchema`   | `Map<String, dynamic>?` | JSON Schema (tập con) mà giá trị đầu ra phải thỏa mãn                                                                                 |
-| `reducer`        | `String?`               | Chiến lược hợp nhất khi các nhánh song song cùng ghi vào một `outputKey`: `append`, `mergeLists`, `mergeMaps`, `sum`, hoặc `override` (mặc định) |
-| `retryPolicy`    | `StepRetryPolicy?`      | Chính sách thử lại khi body thất bại; null = chỉ thử một lần                                                                          |
-| `continueOnFail` | `bool`                  | Khi true, một thất bại kết thúc không làm lần chạy thất bại; lỗi được cất dưới `state['_stepErrors'][stepId]`                          |
-| `timeoutMs`      | `int?`                  | Thời gian chờ theo đồng hồ thực cho body của nút, tính bằng mili giây; null = không có thời gian chờ                                  |
-| `teamId`         | `String?`               | Đội cần điều phối (các nút `team.dispatch`); loại trừ lẫn nhau với `agentId`                                                          |
-| `dispatchMode`   | `String?`               | Chế độ thực thi của đội: `allParallel` hoặc `manager`                                                                                 |
-| `extras`         | `Map<String, dynamic>`  | Cấu hình tự do dành riêng cho body (ví dụ `iterableKey`, `pipelineId`, cây điều kiện)                                                 |
-
-Các extras mà mọi body đều tuân theo:
-
-| Khóa | Mô tả |
-| ---------------------- | ----------- |
-| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. Bước chỉ chạy khi giá trị của khóa nằm trong `in` (`null` trong danh sách khớp với khóa bị thiếu); nếu không, nó được ghi là đã bỏ qua, với `skippedOutput` được ghi dưới `outputKey` và `skippedReason` hiển thị trên lần chạy |
-| `extras.failedOutput`  | Với `continueOnFail`, văn bản được để lại dưới `outputKey` khi bước thất bại, thay cho `{failed: true, error: …}` |
-| `extras.idempotent`    | `false` đánh dấu một bước có tác dụng phụ không được lặp lại: nếu máy chủ dừng khi nó đang chạy, lần chạy sẽ thất bại thay vì chạy lại bước đó |
+| ID trong bảng chọn | Tên | Loại | Khóa body |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Script bash / Nhánh clone PR | `listen` | `pipeline.bashScript` *(chỉ admin; có sandbox)* |
+| `messaging.createSpace` | Mở cuộc hội thoại | `listen` | `messaging.createSpace` |
+| `prReview.comment` | Đăng bình luận PR | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | Reviewer / Tùy chỉnh / Tổng hợp | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | Theo đuổi một mục tiêu | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | Đăng lên space / Gửi thông báo | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Bộ định tuyến (switch / fileExists) | `router` | `pipeline.condition` |
+| `team.dispatch` | Điều phối nhóm | `listen` | `team.dispatch` |
+| `human.gate` | Cổng phê duyệt | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | Lặp từng mục / Gọi pipeline con | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | Dọn dẹp worktree | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | Sao lưu / Xóa bản sao lưu cũ hơn | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## Cấu hình body của bước chính
+
+- **`pipeline.bashScript`:** `script`, `outputKey`. Chạy trong sandbox của hệ điều hành trên máy chủ (`<cc_root>/pipelines/<runId>/`); `GH_TOKEN` chỉ đọc nếu `repo_full_name` được đặt; ghi `<stepId>_runDir`.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Xuất bản `pipeline_space_id`.
+- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Thu nhận `submit_output`; thất bại khi còn `{{key}}` chưa được phân giải.
+- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Được miễn khỏi thời gian chờ 24 giờ của trạng thái tạm ngưng.
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) hoặc `extras.switchKey` + `cases[]` + `default`.
+- **`prReview.comment`:** đọc `repo_full_name`, `pr_number` (chỉ trong payload của trigger), `consolidated_findings` hoặc `extras.message` (các `@`-mention đã được vô hiệu hóa).
+- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
+- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (mặc định `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (một lần gửi duy nhất đã nối các mục).
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (không tự gọi đệ quy).
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** dọn các worktree cũ (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, hoặc quét toàn bộ), sao lưu/cắt tỉa (`extras.retentionDays`, mặc định 30), chỉ mục tree-sitter, quét kỹ năng.
+- **Body nội bộ:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+
+## Trạng thái, kết quả và cấu hình của lần chạy và bước
+
+- **Trạng thái:** `Pending`, `Queued` (giới hạn đồng thời), `Running`, `Suspended` (giới hạn 24 giờ, trừ phê duyệt điều phối và mục tiêu), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Factory của `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+
+## Sự kiện miền kích hoạt trigger (24)
+
+Mọi lần chạy đều nhận `workspace_id`, `pipeline_run_id`, `step_id` và `requested_by_user_id` (khi do người dùng khởi chạy). Các sự kiện trùng lặp trong khi một lần chạy đang hoạt động sẽ được gộp lại (trừ `SpaceDeleted`, `SpaceArchived`, `EnvironmentProcessExited`).
+
+| Nhóm | Nhãn trong bộ chọn | Loại sự kiện | Biến payload |
+| --- | --- | --- | --- |
+| **PR** | PR bên ngoài được mở | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| | PR đã xuất bản | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
+| | Trạng thái PR đã đổi *(có thể lọc)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
+| | PR đã merge | `PrMerged` | `pr_id`, `agent_id` |
+| | Đầu PR đã đổi | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
+| | Đánh giá đã lỗi thời | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
+| **Phiếu** | Phiếu đã tạo | `TicketCreated` | `ticket_id` |
+| | Trạng thái phiếu đã đổi | `TicketStatusChanged` | `ticket_id`, `from`, `to` |
+| | Phiếu đã được giao | `TicketAssigned` | `ticket_id`, `ticket_title`, `ticket_body`, `ticket_url` |
+| | Phiếu đã hoàn thành | `TicketCompleted` | `ticket_id` |
+| | Phiếu thất bại | `TicketFailed` | `ticket_id`, `error_message` |
+| | Phiếu bị hủy | `TicketCancelled` | `ticket_id` |
+| **Không gian** | Nhận tin nhắn | `MessageReceived` | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` |
+| | Đã xóa / lưu trữ space | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | Trạng thái chuẩn bị không gian thay đổi | `SpaceProvisioningChanged` | `space_id`, `status` |
+| **Env** | Trạng thái môi trường đã đổi | `EnvironmentStatusChanged` | `space_id`, `environment_id`, `status` |
+| | Môi trường đã sẵn sàng | `EnvironmentReady` | `space_id`, `environment_id`, `url` |
+| | Môi trường bị gỡ bỏ | `EnvironmentDestroyed` | `space_id`, `environment_id` |
+| | Tiến trình môi trường đã thoát | `EnvironmentProcessExited` | `space_id`, `environment_id`, `component_id`, `exit_code` |
+| **Không gian làm việc** | Đã thêm kho mã | `RepoAdded` | `repo_id`, `repo_local_path`, `repo_name`, `analyze_architecture` |
+| | Kỹ năng đã cập nhật | `SkillUpdated` | `slug`, `origin`, `computed_hash`, `scan_verdict` |
+| | Vượt ngưỡng ngân sách | `BudgetThresholdCrossed` | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` |
+| | Dừng ghi âm cuộc họp | `MeetingRecordingStopped` | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` |
+
+**Các lần khởi chạy khác:** Thủ công (đầu vào đã khai báo; Kho mã đặt `repo_id`, `repo_local_path`, `repo_full_name`, `repo_owner`, `repo_name`), Lịch (`trigger_id`, `planned_at`), Webhook (`trigger_id`, `raw_body`, `payload`, `eventAction`).
+
+**Sự kiện không phải trigger (chỉ cho ứng dụng, cảnh báo và lượt đánh thức):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, `Task*`, `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest`, `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`, `PrWatch*`, `PipelineRun*`, `PipelineNotificationRequested`, `TicketReassigned`, `TicketDetailsUpdated`, `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged`, `Workspace*`, `ImportedAuthorityAccepted`, `CalendarAuthExpired`, `MeetingStartingSoon`, `RigControlChanged`, `RigReaped`, `RigClosedEvent`.
 
 ## Xem thêm
 
-- [Quy trình](/vi-VN/so-tay/khai-niem/quy-trinh/)
-- [Tạo quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
-- [Thiết lập trình kích hoạt quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/trinh-kich-hoat-quy-trinh/)
-- [Chạy quy trình thủ công](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-quy-trinh/)
-- [Sự kiện miền](/vi-VN/so-tay/tham-chieu/su-kien-mien/): sự kiện kích hoạt và các biến mà chúng gửi đi
+- [Pipeline và trình kích hoạt](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
+- [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/)
+- [Cấu hình agent và vòng đời phiếu](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/)

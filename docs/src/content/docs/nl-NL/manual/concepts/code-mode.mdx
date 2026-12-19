@@ -1,106 +1,43 @@
 ---
-title: Codemodus
-description: Hoe een agent een kort script schrijft dat zijn tools aanroept in plaats van ze één voor één aan te roepen, wanneer een run dat kan, hoe een script in het gesprek wordt gelezen, en hoe het wordt beperkt en vastgelegd.
+title: Toolcontext en codemodus
+description: Waarom agents vooraf een kleine set directe tools zien, hoe promptcaching warm blijft, en hoe codemodusscripts tools veilig aanroepen in een vergrendeld proces.
 slug: nl-NL/handleiding/concepten/codemodus
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-Een agent roept zijn tools gewoonlijk een voor een aan. Elke aanroep is een modelbeurt: de agent vraagt de aanroep aan, het resultaat komt terug in zijn context, en de agent leest het voordat hij om de volgende vraagt. Bij werk dat vooral mechanisch is, zoals twintig bestanden lezen om de drie belangrijke te vinden of elk open ticket controleren op één label, gaan de meeste van die beurten en het meeste van die context op aan resultaten die de agent toch weggooit.
+Alle ~200 Control Center-tools bij elke beurt meesturen verspilt tokens en verslechtert de nauwkeurigheid van het model (de selectienauwkeurigheid daalt boven ~30–50 tools door overlappende beschrijvingen). Control Center lost beide op met een **kleine set directe tools**, **laden dat geschikt is voor de promptcache**, en **codemodus (`repl`)**.
 
-Codemodus is één tool, `repl`. Daarmee schrijft de agent een kort JavaScript-script dat zijn andere tools aanroept, lussen doorloopt, resultaten filtert en combineert, en alleen geeft wat hij nodig heeft. Eén `repl`-aanroep kan het werk van tientallen toolbeurten doen, en alleen het antwoord van het script komt in de context.
+## Directe, alleen-script- en uitgestelde tools
 
-Elke run heeft `repl` wanneer de server scripts kan draaien. Er is niets om aan te zetten: zie [Wanneer een run `repl` heeft](#wanneer-een-run-repl-heeft).
+1. **Directe set (~15 tools):** basis bestands- en shelltools (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` en de resultaatwerkwoorden van de modus — die worden altijd volledig verzonden.
+2. **Alleen-scripttools (wanneer `repl` beschikbaar is):** worden binnen JavaScript-scripts bereikt via `tools.<name>(args)`. Hun schema's bereiken nooit de modelprompt, wat tokens bespaart en tussenresultaten buiten de context houdt.
+3. **Uitgestelde tools (geladen bij eerste gebruik):** tools die scripts niet mogen aanroepen (goedkeuringen, delegatie, skills, beleid, `eval`, `compact`) verschijnen alleen met hun naam en worden op verzoek geladen via `search_tools` (ingebouwde harness) of bij de eerste directe aanroep. Met `--tool-deferral=off` wordt uitstel uitgeschakeld, terwijl alleen-scripttools alleen-script blijven.
 
-## Wat een script kan doen
+Externe MCP-clients zien altijd de volledige `tools/list` (alleen agentruns die door Control Center zijn gestart, krijgen het ingekorte `repl`-oppervlak).
 
-Een script is gewoon JavaScript, geschreven als de body van een async-functie, zodat `await` en `return` op het hoogste niveau werken. Elke `repl`-aanroep start een nieuwe, lege interpreter.
+## Promptcaching
 
-- **Tools aanroepen.** `await tools.read({ path: "README.md" })` roept een tool aan en levert het resultaat op, of faalt met een fout wanneer de aanroep mislukt of wordt geweigerd. Onafhankelijke aanroepen kunnen samen lopen met `Promise.allSettled`.
-- **Tools zoeken.** `searchTools(query)` en `describeTool(name)` zoeken elke tool op die het script mag aanroepen, ook die van verbonden MCP-servers.
-- **Resultaten teruggeven.** Alleen wat het script teruggeeft of afdrukt, komt terug bij de agent.
-- **Waarden bewaren.** `store(key, value)` en `load(key)` bewaren kleine JSON-waarden tussen scripts van dezelfde conversatie en agent. Een script kan ook door de geschiedenis van de conversatie en eerdere tooluitvoer bladeren.
-- **Een persoon vragen.** `await tools.ask_user({ question, options })` stelt een vraag en wacht op het antwoord.
+Promptcaches van providers matchen exacte bytevoorvoegsels (lezen kost ~10% van verse tokens en bespaart rate limits bij Anthropic). Om de trefferkans hoog te houden, **voegt de harness alleen toe**: nieuwe berichten aan het eind en nieuw geladen toolschema's *na* het gecachte toolblok. Tools en systeemprompt worden een uur gecached; subagents van dezelfde vorm spreiden hun start zodat broer- en zusagents de cache-invoer van het eerste kind lezen in plaats van die opnieuw op te bouwen.
 
-Een script heeft geen toegang tot het bestandssysteem, het netwerk, processen, modules of de omgeving: geen `fetch`, `require`, `import` of `process`. De enige uitweg is een toolaanroep, en elke toolaanroep gaat door dezelfde controles als een aanroep die de agent rechtstreeks doet. Toolaanroepen die een script al heeft gedaan, worden niet teruggedraaid wanneer het script daarna faalt.
+## Codemodus (`repl`)
 
-De volledige lijst van wat een script heeft staat in de [`repl`-referentie](/nl-NL/handleiding/referentie/agenttools/#repl--een-script-draaien-dat-je-tools-aanroept).
+Wanneer de scriptrunner van de server de opstartcontrole op vergrendeling doorstaat, krijgt elke run **`repl`**: een gewone JavaScript-async-script (`await` en `return` op het hoogste niveau) dat lussen doorloopt, filtert, parallelle `Promise.allSettled`-toolaanroepen uitvoert, kleine JSON-waarden opslaat (`store`/`load`), tools doorzoekt (`searchTools`/`describeTool`) en alleen teruggeeft wat de agent nodig heeft.
 
-## Welke tools de agent direct aanroept
+- **Dezelfde controles, geen omzeiling:** scripts hebben geen `fetch`, `fs`, `require`, `import` of `process`. Elke geneste `tools.<name>()`-aanroep doorloopt exact dezelfde modusfilter, beveiligingsregel en goedkeuringsprompt als een directe aanroep (kaarten tonen **Van een script dat de agent uitvoert** met **Script tonen**).
+- **Anti-floodlimieten:** maximaal **10** goedkeuringen en **10** vragen per script. Een aanroep weigeren wijst alle overige afgeschermde aanroepen in dat script af.
+- **Geen verloren tools bij een storing:** als de server om een infrastructuurreden geen scripts kan starten, valt de run terug op het laden van die tools bij het eerste gebruik voor de rest van zijn levensduur (zonder rechten te verruimen).
+- **Volledig auditrecord:** elk script wordt vóór de start gelogd en staat onder **Observeerbaarheid → Codeuitvoeringen** (bron, uitvoer, CPU/geheugen en elke geneste aanroep met geredigeerde argumenten).
 
-De agent roept een kleine directe set bij naam aan (bestands- en shelltools, vragen, subagents, de checklist, geheugenzoeken, berichten en de eigen werkwoorden van zijn modus) plus `repl`. Elke andere tool wordt op een van twee manieren bereikt:
+## Hoe scripts zijn ingesperd (`cc_codemode`)
 
-- **Alleen vanuit een script**, wanneer een script hem mag aanroepen. De beschrijving bereikt het model nooit, dus hij kost niets in de prompt. Wordt hij toch rechtstreeks aangeroepen, dan antwoordt hij met hoe je hem vanuit een script aanroept.
-- **Geladen bij eerste gebruik**, wanneer een script hem niet mag aanroepen: tools die andere agentruns starten of ermee berichten uitwisselen, goedkeuringen beslissen, beleid of skills wijzigen, delen van Control Center verwijderen of automatiseren, hun eigen staat bijhouden (`eval`) of het gesprek herschrijven (`checkpoint`, `rewind`, `compact`). De agent ziet de naam, en aanroepen laadt hem.
+Scripts draaien nooit binnen `cc_server`. Elk draait in een apart `cc_codemode` QuickJS-NG-proces dat zichzelf vergrendelt *voordat* het script wordt gelezen: seccomp + resourcelimieten op Linux, een standaard-weigerend Seatbelt-profiel op macOS, of AppContainer + job object op Windows. Het heeft nul omgevingsvariabelen, nul inloggegevens en nul toegang tot bestanden of netwerk — het enige kanaal is terug naar de server.
 
-[Toolcontext en prompt-caching](/nl-NL/handleiding/concepten/toolcontext/) legt uit waarom de directe set klein is en gelijk is met of zonder `repl`. De exacte lijsten staan in de referenties [MCP-tools](/nl-NL/handleiding/referentie/mcp-tools/#direct-alleen-via-script-of-bij-eerste-gebruik-geladen) en [ingebouwde agenttools](/nl-NL/handleiding/referentie/agenttools/#alle-tools).
+## Gerelateerde gidsen
 
-Codemodus voegt nooit een tool toe die de modus van de conversatie niet toestaat. Het toolfilter van de modus wordt eerst toegepast, en een script kan alleen aanroepen wat overblijft.
+- [Modelproviders en adapters](/nl-NL/handleiding/gidsen/adapters/#tooncontext-en-promptcaching-afstemmen)
+- [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
 
-## Wanneer een run `repl` heeft
+## Gerelateerde concepten
 
-Een run heeft `repl` wanneer de scriptrunner van de server zijn afschermingscontrole heeft doorstaan ([Hoe scripts zijn beperkt](#hoe-scripts-zijn-ingesperd)). Geen instelling verandert dat. Een run heeft nog steeds geen `repl` wanneer de runner zichzelf op de machine van de server niet kan afschermen, op een openbare demo, wanneer de run bij geen enkele werkruimte hoort, of wanneer de limieten van de werkruimte of het logboek van de run niet kunnen worden gelezen of geschreven. Zo'n run roept al zijn tools rechtstreeks aan.
-
-Codemodus werkt voor runs van de ingebouwde agent en voor agents die de tools van Control Center bereiken via het MCP-eindpunt, zoals Claude Code. Alleen een run die Control Center zelf heeft gestart, krijgt daar `repl`; elke andere client krijgt elke tool behalve `repl`.
-
-**Instellingen → Werkruimte → Codemodus** toont **Niet beschikbaar** met de reden van de server wanneer deze server geen scripts kan draaien, en **Codeuitvoeringen bekijken** opent de scripts die zijn gedraaid.
-
-### Wanneer scripts niet kunnen draaien
-
-Een run verliest nooit een tool omdat de server zijn scripts niet kan draaien. Wanneer de server een script weigert om een reden die niet van het script zelf is (scripts zijn niet beschikbaar, geen runnerplaats op tijd vrijgekomen, de opname kan niet worden geschreven, of de runner kan niet starten of zichzelf niet afschermen), gebruikt de run voor de rest van zijn levensduur geen scripts meer:
-
-- een run van de ingebouwde agent houdt `repl`, en elke tool die hij alleen vanuit een script bereikte, wordt nu geladen bij eerste gebruik;
-- een run op het MCP-eindpunt krijgt een toollijst met elke tool en zonder `repl`, en zijn client krijgt te horen dat de lijst is gewijzigd.
-
-Die tools gaan door hetzelfde modusfilter, dezelfde beveiligingen en goedkeuringen als voorheen. Een script dat op eigen houtje faalt, door een fout te gooien, een limiet te bereiken of een aanroep geweigerd te krijgen, verandert niets.
-
-Wanneer de runner niet kan starten om een reden die niet van het script is, herhaalt de server zijn afschermingscontrole, hooguit één keer per minuut, en stopt of hervat hij het draaien van scripts op basis van het resultaat. Alleen een controle die faalde bij het opstarten van de server vereist een herstart.
-
-## Limieten
-
-Elk script draait onder limieten voor tijd, processortijd, geheugen, toolaanroepen, gelijktijdige aanroepen en de uitvoer die de agent leest. Een werkruimtebeheerder past ze aan in **Instellingen → Werkruimte → Codemodus** (**Limieten aanpassen**); de agent kan voor één script minder vragen, nooit meer. Tijd die een script wacht op een persoon telt niet mee. De serverbeheerder begrenst hoeveel scripts tegelijk draaien en hoeveel geheugen er één mag gebruiken, en geen enkele werkruimte of enkele run met zijn subagents kan alle plekken innemen. Standaardwaarden en bereiken staan in de [`repl`-referentie](/nl-NL/handleiding/referentie/agenttools/#limieten).
-
-## Goedkeuringen en vragen
-
-Een toolaanroep vanuit een script wordt precies zo gecontroleerd als een directe aanroep: het toolfilter van de modus, de [actiebeveiligingen](/nl-NL/handleiding/concepten/beveiligingen/), de goedkeuringsvraag en de eigen controles van de tool. Een script kan niets doen wat de agent niet zelf via de tool had kunnen doen.
-
-Wanneer de aanroep van een script goedkeuring nodig heeft, toont de goedkeuringskaart **Van een script dat de agent uitvoert**, en **Script tonen** opent het script in de conversatie. Om te voorkomen dat een script je met kaarten overspoelt:
-
-- één script kan maximaal 10 keer om goedkeuring vragen en maximaal 10 vragen stellen;
-- zodra je een van zijn aanroepen weigert, worden zijn latere aanroepen die goedkeuring nodig hebben, zonder te vragen geweigerd.
-
-Voor runs van de ingebouwde agent tellen goedkeuringsvragen die ontstaan door de opdrachten die een script draait, zoals een push, mee voor dezelfde limiet en stoppen ze op dezelfde manier na een weigering.
-
-Bij een run van de ingebouwde agent wordt een goedkeuring voor een tool van een externe MCP-server niet onthouden: elke aanroep vraagt opnieuw om goedkeuring, tenzij de autonomie van de ruimte op **Vrij handelen** staat.
-
-Als het script eindigt voordat je antwoordt, wordt de kaart ingetrokken, en een antwoord dat daarna komt, keurt niets goed.
-
-## In de conversatie
-
-Een `repl`-aanroep verschijnt in het gesprek als één rij met als titel de beschrijving van het script. Uitklappen toont het script, de uitvoer ervan en de toolaanroepen die het deed onder **Toolaanroepen**.
-
-De aanroepen zijn opgesteld zoals het script is geschreven: een **Lus**, een callback **Voor elk**, aanroepen die **Parallel** lopen, elke tak van een vertakking en elke **Functie** vormen een groep, met hoe hun aanroepen tot nu toe zijn geëindigd. Een aanroep die het script nog niet heeft bereikt, staat op **In wachtrij**, en een die het voorbijging op **Skipped**. Lange groepen klappen hun midden in, maar houden elke lopende, mislukte of geweigerde aanroep zichtbaar. Een aanroep die de app niet kan plaatsen, zoals een aanroep in een `then`-callback, staat onder **Aanroepen niet in het script geplaatst**. Zodra het script klaar is, opent **Opname openen** de volledige opname.
-
-## De opname
-
-Elk script dat draait, wordt vastgelegd in zijn werkruimte voordat het start, en de opname wordt afgemaakt wanneer het eindigt. **Observeerbaarheid → Codeuitvoeringen** toont ze, de nieuwste eerst, gefilterd op uitkomst, run of agent. Een opname toont:
-
-- het script, zijn uitvoer en zijn console;
-- wanneer het startte, hoe lang het duurde, de processortijd en het piekgeheugen dat het gebruikte, en of het draaide via de ingebouwde agent of een externe;
-- hoe het eindigde, in gewone woorden;
-- elke toolaanroep, in volgorde, met zijn uitkomst: of hij is toegestaan, door een persoon is goedgekeurd of is geweigerd, hoe lang een persoon erover deed om te beslissen, zijn argumenten (geheimen verwijderd) en de omvang van het resultaat. Het resultaat zelf wordt niet bewaard.
-
-Als de server stopt terwijl een script draait, wordt de opname gesloten wanneer de server weer start, en dat wordt vermeld. Opnames worden bewaard bij hun run: het verwijderen van de run of zijn space verwijdert ze. Leden zien de opnames van spaces die ze kunnen openen.
-
-## Hoe scripts zijn ingesperd
-
-Scripts draaien nooit in de server. Elk script draait in zijn eigen proces, een klein programma dat met de server wordt meegeleverd, `cc_codemode`, dat JavaScript uitvoert in de QuickJS-NG-engine. Voordat het programma het script leest, sluit het zichzelf af met de eigen besturing van het besturingssysteem: op Linux een filter op systeemaanroepen en resourcelimieten, op macOS een standaard-geweigerd sandboxprofiel, op Windows een AppContainer en een job-object. Daarna kan het geen bestanden openen, het netwerk niet gebruiken, geen processen starten en andere programma's niet zien. Het begint zonder omgevingsvariabelen en heeft geen inloggegevens; het enige kanaal is de server, die zijn toolaanroepen beantwoordt.
-
-De server controleert de afscherming bij het starten. Als de afscherming op die machine niet standhoudt, bijvoorbeeld in een container waarvan het beveiligingsprofiel een van de stappen weigert, draait de server daar geen scripts. Een script draait nooit met minder afscherming. De Windows-afscherming is nog niet op Windows uitgevoerd.
-
-Zie [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/#scripts-in-codemodus) voor wat de afsluiting wel en niet dekt.
-
-## Zie ook
-
-- [Toolcontext en promptcaching](/nl-NL/handleiding/concepten/toolcontext/): waarom de directe set klein is en met of zonder `repl` dezelfde blijft.
-- [Ingebouwde agenttools](/nl-NL/handleiding/referentie/agenttools/#repl--een-script-draaien-dat-je-tools-aanroept): de invoer van de `repl`-tool, wat een script heeft en zijn limieten.
-- [`cc_server` CLI](/nl-NL/handleiding/referentie/cc-server-cli/#codemodus): de limieten die de serverbeheerder instelt.
+- [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)
+- [Referentie voor MCP- en ingebouwde agenttools](/nl-NL/handleiding/referentie/mcp-tools/)

@@ -1,67 +1,64 @@
 ---
-title: Kosten verwalten
-description: Sieh, was deine Agenten ausgeben, begrenze einen autonomen Lauf und senke den Tokenverbrauch.
+title: Kosten, Observability und Diagnose
+description: Verfolge und begrenze die Ausgaben von Agenten, prüfe laufende Läufe und Skript-Logs und behebe Fehler bei Agenten, die nicht starten.
 slug: de-DE/handbuch/anleitungen/kosten-verwalten
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Jeder Agentenlauf erfasst seine Tokens und geschätzte Kosten. Die Preise stammen aus dem Katalog von models.dev; ein Modell, das der Katalog nicht bepreisen kann, etwa ein lokales Modell, verbucht **0 $**, während seine Token-Zahlen trotzdem erfasst werden.
+Öffne **Observability** in der Fußzeile der Seitenleiste, um Nutzung, Kosten, laufende Agenten, Qualitäts-Evals und Ausführungen im Code-Modus einzusehen (liest die neuesten 2.000 Läufe auf dem Server). Preise stammen von models.dev (nicht bepreiste und lokale Modelle verzeichnen **$0**).
 
-## Was du ausgibst
+Der **Nutzungs-Chip** in der Titelleiste zeigt außerdem aktuelle Kontingentfenster der Tarife und Guthaben im Voraus über alle verbundenen Konten hinweg.
 
-### Observability
+## Observability-Tabs
 
-Öffne **Observability** über die Fußzeile der Seitenleiste. Der Tab **Nutzung** zeigt Token-Summen und Aktivität im Zeitverlauf. Der Tab **Übersicht** ist die wichtigste Kostenansicht:
-
-- Diagramme für Aktivität und Kosten sowie die Aufteilung der Kosten auf den Hauptagenten, seine Subagenten und seinen Berater
-- Die Agenten mit den höchsten Kosten (die ersten zehn, mit einem Schalter für alle). Wähle einen aus, um den übrigen Tab auf diesen Agenten zu filtern
-
-Die übrigen Tabs und welche Läufe der Hub liest, stehen unter [Observability lesen](/de-DE/handbuch/anleitungen/beobachtbarkeit/).
-
-### Nutzung des Anbieter-Plans
-
-Das Nutzungs-Chip in der Titelleiste zeigt, wie viel von jedem verbundenen Anbieter-Plan du genutzt hast, oder das Restguthaben eines Prepaid-Kontos. Öffne es, um die Nutzungsfenster jedes Kontos und den Zeitpunkt ihres Zurücksetzens zu sehen. Eine Anbieterseite unter **Einstellungen → Server → Modellanbieter** und das Tray-Panel zeigen dasselbe.
-
-### Die Läufe eines einzelnen Agenten
-
-**Einstellungen → Arbeitsbereich → Agenten** → einen Agenten auswählen → **Protokolle** listet seine Läufe. Dieser Tab zeigt keine Kosten; dafür nimmst du die Tabelle je Agent auf dem Tab **Übersicht**.
-
-## Einen autonomen Lauf begrenzen
-
-Diese Läufe haben eine Kostenobergrenze. Ein Lauf, den du mit dem Senden einer Nachricht startest, hat keine.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Lauf | Obergrenze |
+| Tab | Was er zeigt |
 | --- | --- |
-| Abschnitt eines Ziels | 5 Dollar oder der Rest des Zielbudgets, falls das weniger ist |
-| Ein Ziel | 50 Dollar, sofern du nicht `--budget <dollars>` angibst |
-| Review eines Ziels | 2 Dollar oder der Rest, dem Ziel belastet |
-| Ein Lauf, den ein Zeitplan oder eine Überwachung startet | 5 Dollar; der Zeitplan stoppt bei seiner eigenen Kostengrenze (50 Dollar, sofern du nicht `--budget` angibst, oder dem Standardwert des Arbeitsbereichs) |
-| Das Review nach einem Ziel oder `/refine` | 1 Dollar |
+| **Nutzung** | Gesamttokens, aktive Serien, 1-Jahres-Aktivitätskalender (Täglich / Wöchentlich / Kumulativ), Trends über 7 und 30 Tage und die Modellaufteilung |
+| **Übersicht** | Kostendiagramme, gefiltert nach Zeitraum/Agent/Modell/Status/Rolle, **Kosten nach Rolle** (Haupt- / Subagent / Berater), **Token-Modell (5 Achsen)**, Top-Agenten, Laufliste und nur lokal erfasste Anzahl an Frustrationssignalen |
+| **Live** | Laufende Agenten mit Live-Transkript und **Agent beenden**, Flotten-**Worker** und **Jobs** sowie nur lokal erfasste **Konfigurierte Limits** / Ziele (nur beratend — sie stoppen keine Läufe) |
+| **Qualität** | Evaluationskampagnen für Skills, Benchmark der letzten Läufe (Erfolgsquote, **Kosten / Aufgabe**, Versuche, kopierbarer Markdown-Bericht) und Eval-Suiten |
+| **Code-Ausführungen** | Schaltfläche oben rechts mit allen [Code-Modus](/de-DE/handbuch/konzepte/code-modus/)-Skripten, filterbar nach Ergebnis, Lauf oder Agent |
 
-- Ein Lauf mit Obergrenze stoppt, sobald seine bepreisten Ausgaben die Obergrenze erreichen.
-- Ein Ziel, das an sein Budget stößt, stoppt bei **Budget erschöpft** und wird nur mit einem höheren Budget fortgesetzt, das nur die Person geben kann, die es gestartet hat.
-- Ein Pipeline-Lauf, der an der Obergrenze seiner Orchestrierung angehalten wurde, wartet, bis sein Auftraggeber auf der Seite des Pipeline-Laufs **Grenze erhöhen** drückt.
+## Autonome Ausgaben begrenzen und Tokenverbrauch senken
 
-## Tokenverbrauch senken
+Interaktive Chat-Runden haben keine harte Obergrenze. Autonome Läufe setzen diese Grenzen durch:
 
-- **Verdichte einen langen Verlauf.** Gib `/compact` ein, um älteren Verlauf in einer Zusammenfassung zusammenzufassen. Siehe [Unterhaltungsverlauf](/de-DE/handbuch/konzepte/unterhaltungsverlauf/).
-- **Wähle die Aufwandsstufe.** Der **Reasoning-Aufwand** eines Agenten (**Einstellungen → Arbeitsbereich → Agenten**) bietet die Stufen an, die sein Modell veröffentlicht.
-- **Wähle das Modell je Agent.** Ein Triage-Agent kann auf einem günstigen Modell laufen, während ein Architektur-Agent ein teures nutzt.
-- **Suche nach Läufen mit ungewöhnlich hohen Token-Zahlen.** Öffne in der Lauf-Liste der **Übersicht** den Verlauf von allem Auffälligen. Häufige Ursachen sind ein langer Systemprompt oder eine Persona, ein Verlauf, der hätte verdichtet werden sollen, und eine Aufgabe, die hätte aufgeteilt werden sollen.
+| Laufart | Standardgrenze |
+| --- | --- |
+| Ziel (`--budget <dollars>`) | insgesamt 50 $ (5 $ pro Segment, 2 $ pro Review, dem Ziel belastet) |
+| Zeitplan- / Überwachungslauf | 5 $ pro Lauf; Obergrenze des Zeitplans 50 $ (oder `--budget` / Standard des Arbeitsbereichs) |
+| Review nach dem Ziel oder `/refine` | 1 $ |
+
+Wenn ein begrenzter Lauf seine Obergrenze erreicht, hält er an (**Budget erschöpft** bei Zielen; **Grenze erhöhen** bei Pipeline-Läufen, die an einer Orchestrierungsgrenze angehalten wurden).
+
+**Um den Token-Verbrauch zu senken:** führe `/compact` bei langen Chats aus, senke den **Reasoning-Aufwand** je Agent, nutze günstigere Modelle für Triage- und Synthese-Agenten und prüfe auffällige Transkripte in der **Übersicht**.
+
+## Einen Agenten diagnostizieren
+
+Gehe bei einem Agenten, der nicht antwortet oder fehlschlägt, der Reihe nach vor:
+
+1. **Lauf-Protokolle:** Öffne **Einstellungen → Arbeitsbereich → Agenten → `<agent>` → Protokolle → Anzeigen** für den rohen Ereignisstrom (**Stoppen** und **Laufenden beenden** steuern laufende Läufe).
+   - *Keine Läufe:* Die Nachricht hat den Agenten nicht korrekt per `@` erwähnt; prüfe Schritt 2.
+   - *Sofortiger Fehler:* Startfehler, fehlende Anmeldedaten oder *„Dieser Server hat keine Sandbox, daher kann nur sein Eigentümer hier Agenten ausführen“* (siehe [Leitplanken und Sandbox-Richtlinien](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/)).
+   - *Hängt im Lauf:* Beende ihn und prüfe **Erweitert → Stillstands-Timeout (Minuten)**.
+2. **Backend-Prüfung:** **Einstellungen → Server → Modellanbieter → Erkannte Runner**. Klicke auf **Aktualisieren**, um die `PATH` des Server-Hosts erneut zu prüfen. (Über die Oberfläche gestartete Apps sehen nur-Shell-`PATH`-Einträge womöglich nicht.)
+3. **Serverzustand:** **Einstellungen → Server → Verbindung und Status** oder `curl http://localhost:9030/healthz`.
+4. **Host-Diagnose:** **Einstellungen → Server → Wartung → Diagnose und Datenschutz** zeigt die Sandbox-Backends, den Zustand des Embedding-Modells und das **Log-Level**.
+
+### Häufige Lösungen
+
+- **Kein Push und keine PR möglich:** `Control Center policy: …` bedeutet, dass eine Leitplanke es verweigert hat oder eine Freigabe abgelaufen ist (**Einstellungen → Arbeitsbereich → Agent-Berechtigungen**). Anmeldefehler bedeuten, dass GitHub nicht verbunden ist oder die GitHub-App auf diesem Repository nicht installiert ist.
+- **Server startet nicht:** eine native Bibliothek oder der Code-Modus-Runner fehlt (es gibt keinen degradierten Fallback). Installiere neu oder führe `scripts/natives/build_natives.sh && scripts/build_server.sh` aus.
+- **Code-Modus nicht verfügbar (`repl` fehlt):** prüfe **Einstellungen → Arbeitsbereich → Code-Modus** oder die Startprotokollzeile `code_mode=…`.
+- **Aktion stillschweigend verweigert:** unbeantwortete Freigaben werden bei Zeitüberschreitung automatisch abgelehnt.
 
 ## Verwandte Anleitungen
 
-- [Observability lesen](/de-DE/handbuch/anleitungen/beobachtbarkeit/)
-- [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
-- [Adapter und Modelle verwalten](/de-DE/handbuch/anleitungen/adapter/)
-- [Einen Agenten diagnostizieren](/de-DE/handbuch/anleitungen/agent-diagnostizieren/)
-- [Agentenkonfiguration](/de-DE/handbuch/referenz/agentenkonfiguration/)
+- [Modellanbieter und Adapter](/de-DE/handbuch/anleitungen/adapter/)
+- [Langlaufende Ziele](/de-DE/handbuch/anleitungen/ziel-verfolgen/)
+- [Schutzregeln und Sandbox-Richtlinien](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/)
 
 ## Verwandte Konzepte
 
-- [Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/)
+- [Tool-Kontext und Code-Modus](/de-DE/handbuch/konzepte/code-modus/)
+- [Evals und Qualität](/de-DE/handbuch/konzepte/evals-und-qualitaet/)

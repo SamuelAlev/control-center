@@ -1,69 +1,56 @@
 ---
-title: Créer un pipeline
-description: Rédigez un workflow DAG dans l’éditeur de pipeline, ajoutez des nœuds, reliez-les, déclarez des entrées et rendez-le exécutable.
+title: Pipelines et déclencheurs
+description: Créez des workflows DAG réutilisables, reliez des déclencheurs manuels, d’événement, planifiés ou par webhook, exécutez-les, et surveillez ou récupérez les étapes en échec.
 slug: fr-CA/manuel/guides/creer-pipeline
-sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
+sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
 ---
 
-Les pipelines se rédigent dans **Paramètres → Espace de travail → Pipelines**. Pour savoir ce que fait chaque nœud et chaque champ, consultez la [référence des étapes de pipeline](/fr-CA/manuel/reference/etapes-de-pipeline/).
+C’est **un pipeline** : un workflow réutilisable, fondé sur un graphe, composé d’exécutions d’agents, de scripts shell, de routeurs et d’approbations. Gérez les définitions sous **Paramètres → Espace de travail → Pipelines**, et exécutez-les ou surveillez-les sous **Pipelines** dans la barre latérale.
 
-## Créer un pipeline
+Tous les types de nœuds et les charges utiles des déclencheurs figurent dans [Étapes du pipeline et événements de domaine](/fr-CA/manuel/reference/etapes-de-pipeline/).
 
-1. Allez dans **Paramètres → Espace de travail → Pipelines** et cliquez sur **Nouveau pipeline**. L’éditeur s’ouvre sur un pipeline nommé **Nouveau pipeline** qui comporte déjà un déclencheur **Exécution manuelle** activé.
-2. Cliquez sur **Renommer** (le crayon à côté du titre) pour le nommer.
+## Construire un pipeline
 
-Pour modifier un pipeline intégré, ouvrez-le et cliquez sur **Dupliquer** ; les pipelines intégrés sont en lecture seule.
+1. Ouvrez **Paramètres → Espace de travail → Pipelines**, cliquez sur **Nouveau pipeline** et renommez-le. (Les pipelines intégrés sont en lecture seule : cliquez sur **Dupliquer** pour en personnaliser un.)
+2. Faites glisser des nœuds depuis la **Bibliothèque de nœuds** vers le canevas et reliez chaque port de sortie au port d’entrée du nœud suivant (survolez un fil → **Retirer la connexion**).
+   - **Nœuds d’agent** (prompt, envoi à l’équipe, pour chaque, approbation, objectif) exigent une salle : reliez un nœud **Ouvrir la conversation** avant eux (avec les dépôts et la branche) ou choisissez un espace existant.
+3. Sélectionnez un nœud pour configurer son **Nom**, son **Agent / Modèle de prompt** (utilisez **Insérer une variable** pour les espaces réservés `{{key}}`), sa **Clé de sortie**, **Démarrer quand**, sa **Clé de routage** (après les routeurs), son **Délai d'expiration (ms)**, ses **Tentatives de réessai**, **Continuer si cette étape échoue**, son **Réducteur** et son **Schéma de sortie (JSON)**.
+4. Cliquez sur **Enregistrer**, puis vérifiez que l’**interrupteur d’activation** du pipeline est activé dans la liste (les pipelines désactivés ne s’exécutent jamais).
 
-## Ajouter et relier des nœuds
+:::note[Étapes de script Bash]
+Seuls les administrateurs de l’espace de travail peuvent enregistrer des étapes bash. Les scripts s’exécutent dans le bac à sable du système d’exploitation de l’hôte (fermé en cas d’indisponibilité), partagent un seul répertoire pendant toute l’exécution, et peuvent lire (sans écrire) un dépôt GitHub lié via `gh` / `git clone`.
+:::
 
-1. Glissez une entrée de la **Bibliothèque de nœuds**, à gauche, sur le canevas. Utilisez **Rechercher des nœuds** pour la filtrer.
-2. Glissez depuis le port de sortie d’un nœud (son bord droit) vers un autre nœud pour les relier. Déposez-le sur un canevas vide pour choisir un type de nœud qui y est créé, déjà relié.
-3. Pour déconnecter, survolez le milieu d’un fil et cliquez sur **Retirer la connexion**.
+## Ajouter des déclencheurs et des entrées
 
-Les nœuds d’agent (prompts, répartition d’équipe, pour chaque, porte d’approbation, objectifs) ont besoin d’une salle. Ajoutez un nœud **Open conversation** avant eux et reliez-le ; leur champ **Espace** affiche alors **Ouvert par Open conversation**. Vous pouvez aussi choisir un espace existant dans ce champ. Un pipeline dont un nœud d’agent n’a pas de salle ne peut pas être enregistré.
+Faites glisser des déclencheurs depuis la section **Déclencheurs** de la bibliothèque de nœuds, reliez-les à votre étape de départ, sélectionnez le déclencheur et activez l’option **Activé** (les modifications de déclencheurs s’enregistrent automatiquement ; au plus un déclencheur par type d’événement et un webhook par pipeline) :
 
-## Configurer un nœud
+- **Exécution manuelle :** permet de lancer depuis **Pipelines → Exécuter le pipeline**. Déclarez ici des **Entrées** typées (Texte, Multiligne, Nombre, Bascule, Sélection, Dépôt) et, en option, des **Exécutions parallèles max**.
+- **Déclencheur d’événement :** se déclenche sur des événements de domaine comme **PR fusionnée**, **Ticket assigné** ou **Environnement prêt** (filtrez **Statut de la PR modifié** par `merged`, `closed`, `approved`, `opened` ou `reopened`).
+- **Planification :** accepte un cron à 5 champs (`0 9 * * 1`) ou `every:<seconds>`, un **Fuseau horaire** IANA facultatif (UTC par défaut) et **En cas d'exécutions manquées** (**Exécuter une fois** ou **Ignorer**).
+- **Webhook :** génère un chemin secret `POST /webhooks/<token>`. Les requêtes doivent porter `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (sinon `401 invalid signature`). Les doublons sont ignorés grâce à la clé de déduplication.
 
-Sélectionnez un nœud pour ouvrir son panneau à droite. Les sections affichées dépendent du nœud :
+Activer des déclencheurs autres que manuels exige un administrateur de l’espace de travail (sauf si le pipeline ne fait que router, attendre des approbations, notifier ou indexer du code). Les pipelines intégrés vous permettent d’activer ou de désactiver les déclencheurs et de modifier les planifications et les filtres, mais pas d’ajouter ni de supprimer des déclencheurs. Huit des 14 pipelines intégrés sont livrés désactivés (`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, `pr_digest`).
 
-- **Général** : le **Nom** du nœud, affiché sur le canevas.
-- **Agent et prompt** : **Agent**, **Modèle de prompt** et **Nom de la conversation**. Utilisez **Insérer une variable** pour ajouter un `{{key}}` provenant du déclencheur, des entrées de l’exécution ou d’une étape précédente ; une variable qu’aucune étape amont ne fournit est signalée.
-- **Entrées et sortie** : la **Clé de sortie** sous laquelle les étapes suivantes lisent le résultat.
-- **Conditions d'exécution** : **Démarrer quand** et, après un routeur, **Clé de routage depuis &lt;router&gt;** : `true` ou `false` pour les routeurs de fichiers, le nom du cas pour un switch. Les deux options de **Démarrer quand** attendent chaque étape entrante. Avec **Toute étape entrante se termine**, le nœud est ignoré si une étape entrante l’a été ; avec **Toutes les étapes entrantes sont terminées**, il s’exécute quand même.
-- **Délai d'expiration et tentatives** : **Délai d’expiration (ms)** est exprimé en millisecondes, donc `900000` correspond à 15 minutes. **Tentatives de réessai** et **Continuer si cette étape échoue**.
-- **Règles de sortie** : **Réducteur** et **Schéma de sortie (JSON)**.
+## Exécuter et surveiller
 
-Sur un nœud **Ouvrir la conversation**, choisissez les **Dépôts à cloner** et le **Nom de l’espace**. Si aucun dépôt n’est sélectionné, ou si tous le sont sans qu’une branche ne soit saisie, la salle n’extrait rien.
+1. Ouvrez **Pipelines** dans la barre latérale et cliquez sur **Exécuter le pipeline** (n’affiche que les pipelines activés dotés d’un déclencheur **Exécution manuelle** activé).
+2. Remplissez les entrées requises et démarrez. Vous arrivez sur le graphe d’exécution en direct.
+3. Filtrez les exécutions passées par **Tout**, **En cours** ou **Failed** (`↑`/`↓` ou `j`/`k`, `Enter` pour ouvrir).
 
-Sur un routeur, choisissez un **Mode** : **Fichier(s) présent(s) — au moins un**, **Fichiers présents — tous**, **Comparaison** ou **Basculer**. Les conditions `and` / `or` / `not` imbriquées demandent un prédicat écrit à la main ; voir la [référence des étapes de pipeline](/fr-CA/manuel/reference/etapes-de-pipeline/#pipelinecondition).
+Cliquez sur une étape du graphe pour inspecter **Entrée**, **Sortie** (`submit_output` ou stdout), **Erreur** / motif **Skipped**, **Début / Durée / Tentatives précédentes**, **Coût** et **Activité de l’agent** en direct.
 
-### Nœuds de script bash
-
-- Seul un administrateur de l’espace de travail peut enregistrer un pipeline qui comporte une étape bash.
-- Le script s’exécute dans le bac à sable du système d’exploitation de l’hôte, dans un répertoire partagé par toutes les étapes bash de l’exécution. Un hôte sans bac à sable fait échouer l’étape. `bash` doit figurer dans le `PATH` du serveur.
-- Lorsque l’exécution nomme un dépôt GitHub lié (`repo_full_name`), `gh` et `git clone` peuvent le lire. Un script ne peut pas écrire sur GitHub : commentez avec un nœud **Post PR comment**, et poussez ou ouvrez des pull requests depuis un nœud d’agent.
-- Les espaces réservés qui ne se résolvent à rien donnent des chaînes vides ; le script s’exécute quand même.
-
-## Déclarer des entrées et une limite de simultanéité
-
-Sélectionnez le déclencheur **Exécution manuelle**. Son panneau contient :
-
-1. **Entrées** : cliquez sur **Ajouter une entrée** pour chaque champ qu’une exécution manuelle demande. **Type** est Texte, Texte multiligne, Nombre, Bascule, Sélection ou Dépôt. Une entrée **Dépôt** remplit `repo_id`, `repo_local_path` et `repo_full_name`, ainsi que `repo_owner` et `repo_name` pour un dépôt distant GitHub.
-2. **Simultanéité** : **Exécutions parallèles max**. Laissez le champ vide pour aucune limite ; les exécutions en trop attendent dans une file.
-
-## Enregistrer et activer
-
-1. Cliquez sur **Enregistrer**. L’en-tête affiche **Modifications non enregistrées** tant que vous ne l’avez pas fait. Les entrées et la limite de simultanéité s’enregistrent avec le pipeline ; les réglages des déclencheurs s’enregistrent au fur et à mesure que vous les modifiez.
-2. Revenez à **Paramètres → Espace de travail → Pipelines** et vérifiez que l’interrupteur du pipeline est activé. Un pipeline désactivé ne s’exécute jamais.
-3. Pour le démarrer automatiquement, ajoutez un déclencheur ; voir [Configurer des déclencheurs de pipeline](/fr-CA/manuel/guides/declencheurs-de-pipeline/).
+- **Suspended** est normal pendant l’attente d’un agent ou d’une approbation (délai de 24 h, sauf pour les orchestrations et les étapes **Pursue a goal**).
+- **Récupération :** corrigez la cause (variable `{{key}}` manquante, délai d’attente en ms, code de sortie bash, incompatibilité de schéma ou salle manquante) puis cliquez sur **Réessayer** sur une exécution échouée ou annulée. Les étapes terminées et ignorées conservent leurs sorties.
+- **Arrêt :** sélectionnez l’étape active et cliquez sur **Arrêter l’exécution** (cela fait échouer l’exécution). Utilisez l’icône d’horloge pour consulter les tentatives précédentes, ou **Supprimer** pour retirer l’exécution.
 
 ## Guides connexes
 
-- [Exécuter un pipeline manuellement](/fr-CA/manuel/guides/executer-pipeline/)
-- [Configurer des déclencheurs de pipeline](/fr-CA/manuel/guides/declencheurs-de-pipeline/)
-- [Surveiller les exécutions de pipeline](/fr-CA/manuel/guides/surveiller-pipelines/)
-- [Types d’étapes de pipeline](/fr-CA/manuel/reference/etapes-de-pipeline/)
+- [Mode Plan et Plan Studio](/fr-CA/manuel/guides/plan-studio/)
+- [Examiner et fusionner des demandes de tirage](/fr-CA/manuel/guides/examiner-et-fusionner-pr/)
+- [Objectifs de longue durée](/fr-CA/manuel/guides/poursuivre-objectif/)
 
 ## Concepts connexes
 
-- [Pipelines et automatisation](/fr-CA/manuel/concepts/pipelines/)
+- [Tickets, pipelines et orchestration](/fr-CA/manuel/concepts/tickets/)
+- [Référence des étapes de pipeline et des événements de domaine](/fr-CA/manuel/reference/etapes-de-pipeline/)

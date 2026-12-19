@@ -1,76 +1,61 @@
 ---
-title: Sambungkan pembekal OpenID Connect
-description: Sambungkan mana-mana penerbit OIDC — Pocket ID, Keycloak, Auth0, Zitadel — kepada log masuk Control Center.
+title: Daftar masuk tunggal (SSO & SCIM)
+description: Sambungkan OpenID Connect atau SAML 2.0 (Okta, Keycloak, Auth0, Zitadel, Pocket ID), sahkan konfigurasi dalam pelayar anda, dan peruntukkan pengguna dengan SCIM.
 slug: ms-MY/manual-pengguna/panduan-cara/sso-oidc
-sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
+sourceHash: 139759286499902692087cc3f168f6af2b64dffa
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Mana-mana penerbit yang diperakui OIDC berfungsi: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace dan lain-lain mengikut langkah yang sama.
+Pemilik pelayan mengkonfigurasi daftar masuk tunggal di bawah **Tetapan → Pelayan → Daftar masuk tunggal**.
 
-## Prasyarat
+## Sambung OpenID Connect (OIDC)
 
-- Pembekal OIDC tempat anda boleh mencipta klien. Catat **id klien** dan **URL penerbit**nya (asas yang menempatkan dokumen `.well-known/openid-configuration`), serta **rahsia klien**nya apabila klien itu jenis sulit. Klien awam dengan PKCE tidak memerlukannya; sesetengah pembekal memanggilnya "SPA" atau "native"
-- URL penerbit mesti **https** (`http` hanya untuk `localhost`, `127.0.0.1` atau `::1`)
-- Anda ialah **pemilik pelayan**
+Berfungsi dengan mana-mana penerbit OIDC (Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace). URL penerbit mesti `https` (`http` dibenarkan pada `localhost`/`127.0.0.1`/`::1`).
 
-## Langkah
-
-1. Buka **Tetapan → Pelayan → Daftar masuk tunggal** dan tukar kepada
-   **OpenID Connect**.
-2. Isi **URL penerbit** dan **Client ID**, serta **Rahsia klien (pilihan)** apabila pembekal mengeluarkannya.
-3. Di pihak pembekal, daftarkan ubah hala `https://<your-server>/oidc/callback` pada klien itu, dan benarkan skop `openid profile email`.
-4. Jika kumpulan anda berada di bawah tuntutan selain `groups`, tetapkan nama
-   **Tuntutan kumpulan**; petakan kumpulan kepada peranan jika anda mahu (SSO
-   tidak pernah boleh memberikan peranan pemilik).
-5. Jika orang sudah mempunyai akaun pada pelayan ini, sahkan alamat mereka dahulu: lihat [Bagaimana log masuk memadankan akaun sedia ada](#bagaimana-log-masuk-memadankan-akaun-sedia-ada).
-6. Pilih polisi keahlian (**Tambah pengguna ke setiap ruang kerja pada log masuk pertama**, atau wajibkan jemputan bagi setiap ruang kerja), hidupkan **Gunakan OpenID Connect untuk log masuk** dan tekan **Simpan sambungan**.
-7. Tekan **Uji sambungan**. Ia menyemak dokumen penemuan penerbit, semua kecuali perjalanan pergi-balik penyemak imbas. Untuk menyemak pendaftaran klien juga, gunakan [pemeriksa di bawah](#semak-konfigurasi-anda-dari-halaman-ini).
-8. Lakukan satu log masuk: skrin sambungan web memaparkan **Log masuk dengan OpenID Connect**, atau buka `https://<your-server>/oidc/login` secara terus.
-9. Pilihan: untuk menjadikan SSO satu-satunya cara masuk, matikan **Benarkan pasangan manual (kod jemputan dan kunci pasangan)** pada kad **Pasangan manual**. Pelayan menolak selagi tiada sambungan SSO yang aktif.
-
-Pelayar pengguna mesti dapat sampai ke pelayan; pembekal tidak pernah memanggilnya. [Peruntukan SCIM](/ms-MY/manual-pengguna/panduan-cara/sso-scim/) ialah pengecualian.
-
-## Bagaimana log masuk memadankan akaun sedia ada
-
-Log masuk mencari akaun sedia ada mengikut identiti SSO yang dipinkan, atau mengikut alamat e-mel yang disahkan oleh kedua-dua pembekal (`email_verified: true`) dan akaun itu. Alamat yang seseorang taip dalam profil sendiri atau pada jemputan tidak memadankan apa-apa, jadi sahkan dahulu: buka **Tetapan → Pelayan → Orang** dan gunakan **Sahkan e-mel** pada setiap baris yang ditanda **E-mel belum disahkan**. Jika tidak, setiap orang itu mendapat akaun kedua pada log masuk SSO pertama mereka, atau ditolak apabila **Peruntukkan pengguna tidak diketahui pada log masuk pertama** dimatikan. Peraturan lengkap terdapat dalam [rujukan SSO](/ms-MY/manual-pengguna/rujukan/sso/#padanan-akaun).
-
-Sesetengah pembekal tidak menghantar `email_verified`; Microsoft Entra ID tidak menghantarnya secara lalai. Dengan pembekal sebegini, log masuk pertama tidak pernah dapat mencari akaun sedia ada melalui e-mel. Sama ada biarkan log masuk pertama mencipta akaun, atau konfigurasikan pembekal untuk menghantar `email_verified` dan sahkan alamat tersebut.
-
-## Semak konfigurasi anda dari halaman ini
-
-Pemeriksa di bawah berjalan dalam penyemak imbas anda. Ia mengambil dokumen
-penemuan penerbit anda secara terus, jadi tapak ini tidak pernah melihatnya,
-dan menggunakan peraturan pelayan: penerbit https yang sepadan dengan dokumen
-itu, titik akhir pada asalan penerbit itu sendiri, PKCE S256 dan kaedah
-pengesahan token yang diperlukan oleh jenis klien anda. Dengan ID klien dan
-alamat pelayan, ia boleh membuka log masuk ujian yang menunjukkan sama ada
-klien itu dan URI ubah halanya didaftarkan. Ia tidak pernah meminta rahsia
-klien.
+1. Di bawah **OpenID Connect**, masukkan **URL penerbit**, **Client ID**, dan **Rahsia klien** pilihan (kosongkan untuk mengekalkan rahsia yang disimpan; abaikan untuk klien PKCE awam).
+2. Di pihak pembekal anda, daftarkan ubah hala `https://<your-server>/oidc/callback` dengan skop `openid profile email`.
+3. Pilih **Tuntutan kumpulan** secara pilihan (lalai `groups`) dan petakan kumpulan kepada peranan ruang kerja (SSO tidak sekali-kali boleh memberikan `owner`).
+4. Sahkan e-mel pengguna sedia ada dahulu (**Tetapan → Pelayan → Orang → Sahkan e-mel**) supaya mereka tidak mendapat akaun berganda (lihat [Padanan akaun](#padanan-akaun)).
+5. Pilih polisi keahlian (**Tambah pengguna ke setiap ruang kerja pada log masuk pertama**, atau wajibkan jemputan), hidupkan **Gunakan OpenID Connect untuk log masuk**, klik **Simpan sambungan**, dan jalankan **Uji sambungan**.
+6. Uji log masuk di `https://<your-server>/oidc/login`. Secara pilihan, nyahdayakan **Benarkan pasangan manual** pada kad **Pasangan manual** setelah SSO aktif.
 
 <SsoCheck kind="oidc" />
 
-## Penyelesaian masalah
+## Sambung SAML 2.0 (contoh Okta)
 
-### Log masuk gagal pada pertukaran token
+1. Kekal pada **SAML** di bawah **Tetapan → Pelayan → Daftar masuk tunggal**.
+2. Tampal XML `EntityDescriptor` IdP anda yang lengkap ke dalam **XML metadata IdP** dan klik **Uji sambungan**.
+3. Klik **Salin metadata SP** dan daftarkan ini di IdP anda:
+   - **URL ACS:** `https://<your-server>/saml/acs`
+   - **Entity ID:** `https://<your-server>/saml` (sematkan **ID entiti SP** jika pengguna mengakses melalui berbilang URL)
+4. Pilih dasar keahlian dan peruntukan, sahkan e-mel pengguna sedia ada, hidupkan **Gunakan SAML untuk log masuk**, dan klik **Simpan sambungan**.
+5. Uji dalam tetingkap persendirian di `https://<your-server>/saml/login`.
 
-Log pelayan menamakan ralat pembekal. `invalid_client` hampir selalu bermakna klien itu sulit dan rahsianya tiada atau salah: tampalnya dalam **Rahsia klien (pilihan)**, atau jadikan klien itu awam pada pembekal. Membiarkan medan itu kosong semasa menyimpan mengekalkan rahsia yang tersimpan.
+<SsoCheck kind="saml" />
 
-### Seseorang mendapat akaun kedua selepas SSO dihidupkan
+*(Kedua-dua pemeriksa berjalan sepenuhnya dalam pelayar anda dan tidak sekali-kali melihat rahsia klien.)*
 
-Alamat akaun sedia ada mereka tidak disahkan, atau pembekal tidak menghantar `email_verified: true`. Akaun baharu itu dipinkan kepada identiti SSO mereka, jadi itulah yang digunakan oleh log masuk mereka mulai sekarang. Sahkan alamat sebelum orang seterusnya log masuk.
+## Padanan akaun
 
-### "Akaun ini sudah dipautkan kepada identiti SSO yang lain"
+Log masuk memadankan akaun sedia ada melalui identiti SSO yang disematkan, atau melalui e-mel yang disahkan oleh **kedua-dua** IdP (`email_verified: true`) dan Control Center (**Tetapan → Pelayan → Orang → Sahkan e-mel**). Pembekal seperti Microsoft Entra ID tidak menyertakan `email_verified` secara lalai — konfigurasikannya atau biarkan log masuk pertama mencipta akaun.
 
-Log masuk itu memadankan akaun mengikut e-mel yang disahkan, tetapi akaun itu sudah dipinkan kepada subjek atau penerbit lain: pengguna berbeza di pembekal, orang yang sama di bawah pembekal baharu, atau akaun yang SCIM cipta di bawah pengenal sendiri. Log masuk dengan identiti yang pada mulanya dipautkan kepada akaun itu.
+## Peruntukan dan pembatalan peruntukan dengan SCIM
+
+Gunakan SCIM (Okta, Entra ID, dll.) supaya pembatalan peruntukan IdP serta-merta menarik balik akses Control Center. Memerlukan URL pelayan **HTTPS yang boleh dicapai secara awam** (pelayan geganti sahaja tidak boleh menerima tolakan SCIM).
+
+1. Pada kad **Peruntukan pengguna (SCIM)**, salin **Titik akhir SCIM** (`https://<your-server>/scim/v2/Users`) dan klik **Jana token** (dipaparkan sekali; menjana semula akan membatalkan yang lama serta-merta).
+2. Konfigurasikan IdP anda dengan `Authorization: Bearer <token>` dan `userName` (e-mel) sebagai ID pengguna. Abaikan `externalId` jika boleh (ketidakpadanan `externalId` mencetuskan *"Akaun ini sudah dipautkan kepada identiti SSO yang berbeza"* — jika tidak dapat dielakkan, nyahdayakan penciptaan pengguna IdP dan biarkan SSO mencipta akaun semasa log masuk pertama).
+3. Tolak satu pengguna ujian dan sahkan log masuk SSO mereka sebelum melancarkan.
+
+**Pembatalan peruntukan (`active: false` / `DELETE`):** menolak jika pengguna memiliki ruang kerja (pindahkan pemilikan dahulu); jika tidak, ia membatalkan setiap kelayakan peranti, menjadikan sesi aktif tamat dalam beberapa saat, mengeluarkan setiap keahlian ruang kerja dan menyahaktifkan akaun. Pengaktifan semula hanya memulihkan log masuk, bukan keahlian. *(Penolakan kumpulan mengembalikan `501` — pemetaan kumpulan dijalankan semasa log masuk.)*
 
 ## Panduan berkaitan
 
-- [Daftar masuk pasukan anda melalui SSO](/ms-MY/manual-pengguna/tutorial/sso/)
-- [Peruntukkan pengguna dengan SCIM](/ms-MY/manual-pengguna/panduan-cara/sso-scim/)
+- [Ahli dan akses ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/)
+- [Hoskan sendiri pelayan dan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
 
 ## Konsep berkaitan
 
-- [Log masuk tunggal](/ms-MY/manual-pengguna/konsep/daftar-masuk-tunggal/)
-- [Rujukan konfigurasi SSO](/ms-MY/manual-pengguna/rujukan/sso/)
+- [Kebenaran, peranan, dan SSO](/ms-MY/manual-pengguna/konsep/kebenaran/)
+- [Rujukan kotak pasir, SSO, dan jambatan sembang](/ms-MY/manual-pengguna/rujukan/bahagian-belakang-kotak-pasir/#konfigurasi-sso)

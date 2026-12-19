@@ -1,96 +1,96 @@
 ---
 title: Instal
-description: Gunakan Control Center di peramban atau instal aplikasi desktop, siapkan backend agen, dan pilih tempat server-nya berjalan.
+description: Pasang Control Center di macOS, Windows, Linux, atau gunakan di peramban.
 slug: id-ID/panduan-pengguna/instal
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center berjalan dengan dua cara: sebagai **aplikasi web** di [app.usectrl.dev](https://app.usectrl.dev), tanpa perlu mengunduh apa pun, atau sebagai **aplikasi desktop** yang Anda instal. Keduanya adalah aplikasi yang sama. Perbedaannya hanya pada tempat server berjalan: desktop dapat menjalankan satu server untuk Anda, sedangkan aplikasi web tidak dapat.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Gunakan di peramban Anda
+Control Center berjalan sebagai **aplikasi desktop** (yang dapat menjalankan server untuk Anda) atau sebagai **aplikasi web** di [app.usectrl.dev](https://app.usectrl.dev) yang terhubung ke server yang Anda jalankan. Keduanya menampilkan aplikasi yang sama.
 
-Buka [app.usectrl.dev](https://app.usectrl.dev) dan hubungkan ke server yang Anda jalankan:
+Unduh setiap artefak rilis dari [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
 
-- **Di mesin Anda sendiri**: jalankan `cc_server` dan hubungkan ke `ws://localhost:9030`. Tidak diperlukan sertifikat atau tunnel, dan data Anda tidak pernah meninggalkan mesin Anda.
-- **Di mesin lain**: server harus dapat dijangkau melalui `wss://` dengan sertifikat tepercaya. Lihat [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/).
+<Tabs>
+  <TabItem label="macOS">
+    **Membutuhkan:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, ~200 MB ruang disk (ditambah ruang untuk model lokal dan salinan repo).
 
-Lalu ikuti [Hubungkan ke server jarak jauh](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/). Beberapa fitur memerlukan jendela native dan tetap hanya tersedia di desktop; lihat [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/#klien).
+    Unduh `Control-Center-<version>-arm64.dmg`, buka, lalu seret Control Center ke **Applications**. Aplikasi ini ditandatangani dan dinotarisasi oleh Apple.
 
-## Persyaratan sistem desktop
+    Mac Intel tidak memiliki unduhan siap pakai; lihat [Bangun dari sumber](#build-from-source) di bawah.
+  </TabItem>
+  <TabItem label="Windows">
+    **Membutuhkan:** Windows 10+, x64 atau ARM64, Git, ~200 MB ruang disk.
 
-| Persyaratan  | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| Versi OS     | macOS 13+ (Ventura)                                   | Windows 10+ | Ubuntu 22.04+ atau distro lain dengan glibc 2.35+ dan GTK 3 |
-| Arsitektur   | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git          | Wajib                                                 | Wajib       | Wajib                                                      |
-| Ruang disk   | ~200 MB untuk aplikasi, plus direktori data server    | ~200 MB     | ~200 MB                                                    |
+    - **Penginstal (disarankan):** `Control-Center-<version>-x64-setup.exe` (atau `arm64-setup.exe`)
+    - **Zip portabel:** `Control-Center-<version>-windows-x64.zip` (atau `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Membutuhkan:** Ubuntu 22.04+, Debian 12+, Fedora 36+, atau distro x86_64 apa pun dengan glibc 2.35+ dan GTK 3, Git, ~200 MB ruang disk.
 
-Mac Intel tidak memiliki unduhan siap pakai. [Bangun dari sumber](#bangun-dari-sumber) sebagai gantinya.
+    - `Control-Center-<version>-x86_64.AppImage` (mendukung [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-Direktori data server tumbuh lebih besar daripada aplikasinya: saat pertama kali dijalankan, server mengunduh model embedding, speaker, dan ucapan di perangkat (beberapa ratus megabyte), dan setiap percakapan agen mendapatkan salinan sendiri dari repositori yang dikerjakannya. Perekaman rapat dan dikte mulai berfungsi setelah server dimulai ulang berikutnya, begitu model ucapan selesai diunduh.
+    Untuk suara (pemutaran rapat, nada, soundscape, audio rig), instal `libmpv` (`libmpv1` di Ubuntu 22.04, `libmpv2` di Ubuntu/Debian yang lebih baru, `mpv-libs` di Fedora). Tanpanya, kontrol audio tetap tersembunyi.
+  </TabItem>
+  <TabItem label="Browser">
+    Buka [app.usectrl.dev](https://app.usectrl.dev) dan hubungkan ke server Anda:
 
-## Unduhan
+    - **Mesin yang sama:** jalankan `cc_server` dan hubungkan ke `ws://localhost:9030` (tidak perlu sertifikat).
+    - **Mesin lain:** ekspos server melalui `wss://` dengan sertifikat tepercaya. Lihat [Jalankan server sendiri](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/).
 
-Setiap artefak di bawah ini berasal dari [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
+    Beberapa fitur tingkat OS tetap hanya tersedia di desktop; lihat [Arsitektur dan deployment](/id-ID/panduan-pengguna/konsep/arsitektur/#desktop-web-dan-ponsel).
+  </TabItem>
+  <TabItem label="Standalone server">
+    Gunakan biner server headless atau image container untuk mesin yang selalu menyala:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (membutuhkan glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - Image GHCR: `cc-server`, `cc-webapp`, dan `cc-remote`
 
-Unduh `Control-Center-<version>-arm64.dmg`, buka, lalu seret Control Center ke Applications. Build-nya ditandatangani dan dinotarisasi oleh Apple, sehingga terbuka seperti biasa.
+    Lihat [Self-host a server and fleet workers](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: penginstal per pengguna.
-- `Control-Center-<version>-windows-x64.zip`: zip portabel.
-- `Control-Center-<version>-arm64-setup.exe`: penginstal per pengguna.
-- `Control-Center-<version>-windows-arm64.zip`: zip portabel.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Keduanya berjalan di Ubuntu 22.04 atau yang lebih baru (Debian 12, Fedora 36 dan setelahnya). Suara (pemutaran rapat, soundscape, audio rig, dan bunyi notifikasi) memerlukan libmpv sistem (`libmpv1` di Ubuntu 22.04, `libmpv2` di Ubuntu dan Debian yang lebih baru, `mpv-libs` di Fedora); tanpanya, aplikasi dimulai dengan kontrol tersebut disembunyikan.
-
-### Server mandiri
-
-Setiap rilis juga membawa server headless secara terpisah — `cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`, `cc_server-<version>-windows-arm64.zip` — bersama image `cc-server`, `cc-webapp`, dan `cc-remote` di GHCR. Lihat [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/).
-
-Arsip Linux memerlukan glibc 2.35 atau yang lebih baru, sama seperti aplikasinya. Pada distribusi yang lebih lama, jalankan image `cc-server` sebagai gantinya.
+:::note[Unduhan model lokal]
+Saat pertama kali dijalankan, server mengunduh model embedding, speaker, dan ucapan di perangkat (beberapa ratus MB). Perekaman rapat dan dikte aktif setelah server dimulai ulang berikutnya, setelah model ucapan selesai diunduh.
+:::
 
 ## Peluncuran pertama
 
-Saat pertama kali diluncurkan, aplikasi desktop menampilkan **Selamat datang di Control Center**. Tombol pengaturan di sudut mengubah bahasa dan tema.
+Pada layar **Selamat datang di Control Center**, pilih cara memulai (dan gunakan ikon pengaturan di sudut untuk mengubah bahasa dan tema):
 
-- **Jalankan di aplikasi ini**: desktop memulai servernya sendiri di mesin ini. Tidak ada lagi yang perlu dikonfigurasi. Inilah penyiapan yang diasumsikan [mulai cepat](/id-ID/panduan-pengguna/mulai-cepat/).
-- **Hubungkan ke server**: hubungkan ke `cc_server` yang berjalan di tempat lain dengan URL-nya dan kode undangan atau kunci pemasangan. Lihat [Hubungkan ke server jarak jauh](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/).
-- **Tempel tautan pairing**: tempel tautan undangan atau pairing. Dialog menampilkan server yang dituju tautan itu dan baru terhubung saat Anda mengklik **Hubungkan**.
+- **Jalankan di aplikasi ini:** memulai server lokal di mesin Anda. Paling cocok untuk memulai.
+- **Hubungkan ke server:** masukkan URL `cc_server` jarak jauh beserta kode undangan atau kunci pairing.
+- **Tempel tautan pairing:** menampilkan pratinjau server tujuan dan terhubung hanya setelah Anda mengklik **Hubungkan**.
 
-Selama server dimulai, terhubung, atau mengunduh modelnya, panel **Aktivitas server** yang mengambang menampilkan kemajuannya. Langkah yang gagal menyimpan **Detail teknis** di sana, dengan **Coba lagi** jika dapat dicoba ulang. Anda dapat menambah atau mengganti server nanti di **Pengaturan → Server → Koneksi & status**.
+Panel **Aktivitas server** yang mengambang melacak proses startup dan unduhan model, dengan **Detail teknis** dan **Coba lagi** jika ada yang gagal. Anda dapat mengganti server nanti di **Pengaturan → Server → Koneksi & status**.
 
-Tombol **Bantuan** di bagian bawah sidebar membuka **Pintasan keyboard**, **Yang baru** (catatan rilis), **Diagnostik & privasi**, **Buat issue GitHub** untuk melaporkan masalah, dan versi, yang membuka **Tentang**.
+## Hubungkan backend agen dan host kode
 
-## Pembaruan
-
-Di macOS dan Windows, aplikasi memeriksa pembaruan sesaat setelah dimulai dan sekali sehari, serta tidak pernah mengganggu perekaman rapat. Untuk memeriksa sekarang, gunakan **Periksa pembaruan** di **Pengaturan → Server → Pemeliharaan**, di bawah **Tentang**; di Linux, tombol itu membuka halaman rilis, dan AppImage dapat diperbarui di tempat dengan [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). Saat pertama kali Anda membuka versi baru, **Yang baru** menampilkan catatan rilisnya. Server mandiri diperbarui dengan `cc_server update`; container diperbarui dengan menarik image yang lebih baru.
-
-## Backend agen
-
-Agen berjalan melalui salah satu dari dua adapter. **Control Center (built-in)** tidak memerlukan instalasi apa pun: hubungkan penyedia model di **Pengaturan → Server → Penyedia model**. **Claude Code** membungkus CLI `claude`, yang harus ada di `PATH` mesin yang menjalankan server (`npm install -g @anthropic-ai/claude-code`). Lihat [Kelola adapter dan model](/id-ID/panduan-pengguna/panduan-praktis/adapter/).
-
-## Autentikasi GitHub
-
-Masuk GitHub Anda disimpan di server di bawah akun Anda, sehingga setiap perangkat tempat Anda masuk menggunakannya. Onboarding memintanya; setelah itu, masuk tersebut ada di **Pengaturan → Anda → Profil**, pada **Hosting kode**. GitLab dan Bitbucket menerima token pribadi di kartu yang sama. Lihat [Siapkan integrasi GitHub](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/) dan [Hubungkan host kode](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/).
+- **Backend agen:** **Control Center (built-in)** berfungsi tanpa instalasi CLI; cukup masuk ke penyedia model di **Pengaturan → Server → Penyedia model**. Untuk menggunakan **Claude Code**, instal CLI di mesin server (`npm install -g @anthropic-ai/claude-code`) lalu tekan **Segarkan**. Lihat [Penyedia model dan adapter](/id-ID/panduan-pengguna/panduan-praktis/adapter/).
+- **Hosting kode:** masuk ke GitHub selama onboarding atau di bawah **Pengaturan → Anda → Profil → Hosting kode**. GitLab dan Bitbucket menggunakan token pribadi pada kartu yang sama. Lihat [GitHub, GitLab, dan Bitbucket](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/).
 
 ## Verifikasi penyiapan Anda
 
-1. **Pengaturan → Server → Penyedia model** mencantumkan kedua adapter. Claude Code terbaca sebagai ditemukan jika CLI-nya ada di `PATH` host server. Tekan **Segarkan** jika tidak ada.
-2. **Pengaturan → Ruang kerja → Repositori** mencantumkan repo ruang kerja ini, dan **Tambah repositori** menelusuri folder di host server.
-3. **Pengaturan → Ruang kerja → Agen** mencantumkan enam agen yang disemai ruang kerja pertama Anda, masing-masing dengan **Adapter** dan **Model**.
-4. **Pengaturan → Server → Pemeliharaan**, di bawah **Diagnostik & privasi** melaporkan backend sandbox yang ditawarkan host ini, status model embedding, dan logging.
+1. **Pengaturan → Server → Penyedia model** menampilkan adapter Anda (Claude Code terbaca sebagai ditemukan jika CLI-nya ada di `PATH` server).
+2. **Pengaturan → Ruang kerja → Repositori** mencantumkan repo yang terdaftar dan memungkinkan Anda menelusuri folder server.
+3. **Pengaturan → Ruang kerja → Agen** mencantumkan enam agen awal beserta adapter dan model masing-masing.
+4. **Pengaturan → Server → Pemeliharaan → Diagnostik & privasi** menampilkan dukungan sandbox, status model embedding, dan log.
 
-## Bangun dari sumber
+Tombol **Bantuan** di bagian bawah sidebar memberi Anda **Pintasan keyboard**, **Yang baru**, **Diagnostik & privasi**, **Buat issue GitHub**, dan **Tentang**.
 
-Setiap perintah Flutter dan Dart dijalankan melalui [fvm](https://fvm.app). Library native wajib ada; build tanpanya tidak akan berjalan.
+## Pembaruan
+
+- **macOS dan Windows:** memeriksa pembaruan secara otomatis tak lama setelah peluncuran dan setiap hari (tidak pernah mengganggu rekaman). Pemeriksaan manual: **Pengaturan → Server → Pemeliharaan → Tentang → Periksa pembaruan**.
+- **Linux:** membuka halaman rilis (atau memperbarui AppImage melalui AppImageUpdate).
+- **Server mandiri / Docker:** jalankan `cc_server update`, atau tarik image yang lebih baru.
+
+<details>
+<summary>Bangun dari sumber</summary>
+
+Setiap perintah Flutter dan Dart dijalankan melalui [fvm](https://fvm.app). Library native wajib ada agar aplikasi dapat berjalan.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -103,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Di macOS, penyimpanan aman memerlukan aplikasi yang ditandatangani oleh tim Apple; Apple ID gratis sudah cukup, seperti dijelaskan di [penandatanganan pengembangan lokal](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Untuk server headless, jalankan `scripts/build_server.sh` setelah native disiapkan. Untuk klien web, gunakan `scripts/build_web.sh` (`--target remote` untuk aplikasi ponsel).
+Di macOS, penyimpanan aman memerlukan penandatanganan dengan tim Apple; Apple ID gratis sudah cukup, seperti dijelaskan di [penandatanganan pengembangan lokal](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Gunakan `scripts/build_server.sh` untuk server headless dan `scripts/build_web.sh` (`--target remote` untuk aplikasi ponsel) untuk build web.
+
+</details>

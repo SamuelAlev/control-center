@@ -1,68 +1,71 @@
 ---
-title: Jalankan ejen secara selari
-description: Hantar beberapa ejen serentak dan pastikan kerja mereka tidak berlanggar.
+title: Jalankan ejen secara selari dan bersama
+description: Elakkan perlanggaran fail dengan ruang berasingan, benarkan ejen bertanya dan mewakilkan antara satu sama lain, atau arahkan pekerja latar belakang dengan /vibe.
 slug: ms-MY/manual-pengguna/panduan-cara/ejen-selari
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## Unit pengasingan ialah ruang, bukan ejen
+Oleh kerana setiap ruang mendapat salinan dan cabang terpencil sendiri bagi repositori anda, **ruang ialah unit pengasingan**, bukan ejen.
 
-Setiap ruang mendapat checkout copy-on-write sendiri bagi repo-nya, pada cawangannya sendiri.
+- **Ruang berbeza** = checkout dan cabang berasingan (selamat untuk suntingan selari).
+- **Ruang sama** = checkout dan cabang dikongsi (baik untuk kerjasama, cth. satu menyunting manakala yang lain menyemak; tulisan serentak pada fail yang sama akan saling menimpa).
 
-- Dua ejen dalam **ruang berbeza** bekerja dalam checkout berbeza, pada cawangan berbeza.
-- Dua ejen dalam **ruang yang sama** bekerja dalam checkout yang sama, pada cawangan yang sama. Mereka boleh menulis fail yang sama pada masa yang sama.
+## Pilih corak yang betul
 
-Peraturan yang menyusul: **satu ruang bagi setiap tugas selari.**
+| Matlamat | Guna |
+| --- | --- |
+| Tugas pengekodan bebas pada masa yang sama | **Ruang berasingan**, satu bagi setiap tugas |
+| Dua ejen berbincang atau menyunting + menyemak satu perubahan | **Satu ruang**, dengan `@`-menyebut kedua-duanya |
+| Satu ejen mengarahkan beberapa sub-tugas selari | **Mod vibe** (`/vibe`) |
+| Aliran kerja agih-keluar tetap (cth. semakan PR) | [Pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/) atau [orkestrasi](/ms-MY/manual-pengguna/panduan-cara/plan-studio/) |
 
-## Jalankan tugas secara selari — ruang berasingan
+Pantau semua yang berjalan merentas ruang kerja dalam **Kebolehcerapan → Langsung**, tempat anda boleh memeriksa transkrip dan menghentikan larian individu.
 
-1. Buka ruang dengan ejen A dan hantar satu tugas kepadanya.
-2. Buka ruang kedua dengan ejen B dan hantar satu tugas yang berbeza kepadanya.
+### Elakkan konflik gabungan
 
-## Bekerjasama dalam satu ruang — beberapa sebutan
+Berikan setiap ejen skop modul atau fail yang berbeza, dan semak kebergantungan dengan [graf kod](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/#cari-kod-dengan-graf-kod) dahulu. Perlanggaran merentas ruang muncul sebagai konflik gabungan Git biasa apabila menggabungkan PR kedua.
 
-Dalam satu ruang, @-sebut lebih daripada satu ejen:
+## Ejen bertanya dan mewakilkan antara satu sama lain
 
+Ejen tidak perlu membuat tinjauan atau duduk tidak aktif menunggu rakan sepasukan. Apabila satu ejen memerlukan bantuan, ia memanggil:
+
+- **`ask_agent`:** menunggu balasan (lalai 600s, maksimum 1,800s) atau berjalan **di latar belakang**. Apabila selesai (atau gagal atau tamat tempoh selepas 24 jam), penanya menerima panggilan bangun sekali dengan hasilnya.
+- **`consult_agent`:** menambah pakar yang paling sepadan mengikut kemahiran ke dalam ruang dan menghantar taklimat ringkas.
+- **`request_peer_review`:** meminta pendapat kedua mengenai penemuan semakan.
+- **`send_to_agent`:** menghantar mesej sehala.
+- **`delegate_task`:** mencipta tiket anak yang dijejak dan ditetapkan kepada ejen lain, serta mencetuskan panggilan bangun kepada pendelegasi apabila ia selesai.
+- **`agent_activity`:** memeriksa apa yang sedang dilakukan ejen lain tanpa mencetuskan panggilan bangun kepadanya.
+
+Lihat dan batalkan soalan tertunggu dalam bahagian **Umum → Soalan** perbualan (**Batalkan soalan** menghalang panggilan bangun kepada penanya; ia tidak menghentikan larian penjawab).
+
+**Had yang dikuatkuasakan pelayan:**
+
+| Had | Nilai |
+| --- | --- |
+| Kedalaman rantaian maksimum bagi soalan atau pendelegasian | 3 |
+| Soalan tertunggak bagi setiap ejen yang bertanya / ejen sasaran | 10 / 20 |
+| Mesej antara mana-mana pasangan ejen | 10 setiap minit |
+
+Pendelegasian juga menyekat kitaran dan tidak sekali-kali memberikan autonomi atau bajet yang lebih banyak daripada yang dimiliki ejen pendelegasi.
+
+## Arahkan pekerja latar belakang (`/vibe`)
+
+Dalam **mod vibe** (penyesuai terbina sahaja), ejen perbualan menjadi **pengarah** dengan alat baca sahaja serta lima kata kerja pekerja. Ia menulis taklimat dan mengesahkan fail yang diubah suai, manakala sehingga **8 pekerja latar belakang** melakukan penyuntingan.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Kedua-dua ejen dihantar secara selari dan menstrim ke dalam ruang yang sama, ditag mengikut penghantar. Kerana mereka berkongsi checkout ruang itu, gunakan ini untuk kolaborasi — seorang menulis, seorang membaca, atau dua ejen menaakul tentang pokok yang sama — bukan untuk dua suntingan bebas.
-
-## Lakukan fan-out daripada pipeline
-
-Pipeline `pr_review` terbina dalam ialah contoh fan-out yang disertakan: beberapa nod penyemak berjalan serentak daripada satu pencetus, dan nod **Consolidate (join)** melipat penemuan mereka menjadi satu laporan. Jalankannya dari skrin pipeline dan setiap penyemak dihantar secara selari. Lihat [Cipta pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/) untuk melukis pipeline anda sendiri.
-
-:::caution[Menetapkan tiket tidak menghantar apa-apa]
-Menetapkan tiket kepada ejen merekodkan pemilikan. Satu-satunya pengecualian ialah tiket yang ditetapkan kepada _pasukan_, yang membangunkan ketua pasukan itu.
-:::
-
-## Perhatikan mereka berjalan
-
-**Kebolehcerapan → Langsung** menunjukkan ejen ruang kerja ini ketika ia berjalan, dengan apa yang sedang dilakukan setiap satu, token dan kosnya, serta kawalan untuk menghentikannya.
-
-## Tangani konflik
-
-Merentas ruang, setiap ruang berada pada cawangannya sendiri, jadi perlanggaran muncul sebagai konflik cantuman Git biasa apabila anda mencantumkan pull request kedua.
-
-Di dalam satu ruang tiada sempadan cawangan dan tiada kunci: ejen-ejen menulis fail yang sama secara langsung dan yang tewas hanya ditulis ganti.
-
-Untuk mengurangkan perlanggaran dalam kedua-dua keadaan:
-
-- Berikan setiap ejen skop yang berbeza — fail berbeza, modul berbeza.
-- Gunakan graf kod untuk menyemak apa yang disentuh oleh sesuatu perubahan sebelum menghantar. Lihat [Cari kod dengan graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/).
-
-Setiap ejen yang berjalan membelanjakan token modelnya sendiri, dan giliran interaktif biasa tiada had perbelanjaan. Lihat [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/).
+Pekerja bermula tanpa sejarah perbualan, jadi taklimat yang baik menamakan fail, arahan yang tepat dan maksud "selesai". Pekerja tamat apabila larian tamat dan mengikuti pagar pengaman serta gesaan kelulusan yang sama. Untuk langkah berjujukan yang saling bergantung, gunakan [pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/) atau [Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/) sebagai gantinya.
 
 ## Panduan berkaitan
 
+- [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/)
 - [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
-- [Bina pasukan ejen](/ms-MY/manual-pengguna/panduan-cara/bina-pasukan-ejen/)
-- [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
-- [Baca Kebolehcerapan](/ms-MY/manual-pengguna/panduan-cara/kebolehcerapan/)
-- [Tambah repositori ke ruang kerja](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/)
+- [Jadual dan panggilan bangun peristiwa](/ms-MY/manual-pengguna/panduan-cara/jadual-panggilan-bangun/)
+- [Kos, kebolehcerapan, dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
 
 ## Konsep berkaitan
 
-- [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/)
-- [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)
+- [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/)
+- [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/)

@@ -18,7 +18,7 @@ import 'package:go_router/go_router.dart';
 /// Workspace Documents hub: `Recent` / `My documents` / `Shared with me` tabs
 /// over a grid of document cards, the `View recently deleted documents`
 /// overflow menu, live search, and instant creation for Text documents or
-/// Markdraw Canvas boards.
+/// Canvas boards.
 ///
 /// Each list is its own location (`documentsListRoute`), so Back steps through
 /// the tabs and out of Recently deleted.

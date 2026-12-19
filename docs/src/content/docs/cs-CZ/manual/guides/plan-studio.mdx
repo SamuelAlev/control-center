@@ -1,86 +1,59 @@
 ---
-title: Pracujte v Plan Studio
-description: Projdi, uprav, odhadni, porovnej a schval plán v editoru Plan Studio a spusť parametrizované playbooky.
+title: Režim plánu a Plan Studio
+description: Nech agenta navrhnout strukturovaný plán nebo celotýmovou orchestraci, v Plan Studiu zkontroluj náklady a rizika a jedním schválením ho spusť.
 slug: cs-CZ/prirucka/navody/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Co jsou orchestrace a dokumenty plánů, viz [orchestrace](/cs-CZ/prirucka/koncepty/orchestrace/) a návod [Používejte režim plánu](/cs-CZ/prirucka/navody/rezim-planu/).
+Když je úkol příliš velký nebo riskantní, než aby ses do úprav rovnou pustil, požádej nejdřív o plán. Control Center má dva plánovací postupy, oba se kontrolují v **Plan Studiu**:
 
-## Otevři plán
+- **Režim plánu (`/plan`):** jeden agent zkoumá jen pro čtení a odešle plán po krocích, který se po schválení provede ve stejné konverzaci.
+- **Orchestrace (`Orchestrate` režim):** orchestrátor (obvykle tvůj agent CEO) rozdělí velký cíl na role, podřízené tickety, volitelný výzkum a diskusi a syntézu; schválení ho převede na spustitelnou pipeline.
 
-Plán patří konverzaci, která ho vytvořila: u jeho řádku v konverzaci stiskni **Otevřít** a Plan Studio se otevře jako karta editoru vedle ní.
+## Režim plánu (`/plan`)
 
-Všechny plány zobrazíš tak, že v paletě příkazů (⌘K) vybereš **Plány**.
+Přepni konverzaci do režimu **Plán** přes rozbalovací nabídku režimů (vlevo dole u editoru), klávesou `Shift+Tab` nebo příkazem `/plan <request>`.
 
-Otevře se **dokument plánu** pouze pro čtení, s upřesňujícími otázkami, které agent položil, a odpověďmi, které dostal, nad grafem. Ty plán prohlédneš, odhadneš a schválíš nebo zamítneš; schválený dokument ukazuje živý stav každého kroku.
+1. Agent čte soubory a klade upřesňující otázky, aniž by cokoli upravoval.
+2. Odešle strukturovanou kartu plánu do chatu (běh, který skončí bez `submit_plan`, zobrazí viditelné varování — přečti si ho, ne jen odznak *dokončeno*).
+3. Klikni na **Otevřít**, aby ses na plán podíval v Plan Studiu (otevře se automaticky, pokud dorazí do 30 s, když sleduješ konverzaci).
+4. **Revize:** odpověz v chatu, dokud čeká na schválení, a požádej o změny.
+5. **Schválení:** klikni na **Schválit a spustit** (v chatu) nebo na **Schválit plán** (v Plan Studiu). Konverzace se přepne zpět do režimu **Agent** a spustí každý krok přímo ve vlákně.
 
-## Uprav DAG
+## Spuštění orchestrace
 
-Můžeš upravovat **orchestraci**, dokud je ve stavu proposed. Plátno se ovládá jen z klávesnice:
+1. Otevři nebo založ prostor s **kotevním ticketem** a přepni režim konverzace na **Orchestrace** (volitelné).
+2. Zmiň přes `@` svého orchestrátora (např. `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Klikni na **Otevřít** na kartě návrhu, abys ho v Plan Studiu zkontroloval, upravil a odhadl.
+4. Klikni na **Schválit plán** (vyžaduje zápis do repozitářů prostoru). Schválení najme nové role, vytvoří tým a projekt a spustí deterministickou pipeline jednající tvým jménem.
+5. Sleduj průběh na kotevním ticketu, v řádku plánu prostoru nebo na stránce běhu **Pipelines**. Pokud výdaje dosáhnou rozpočtu plánu, pozastaví se, dokud neklikneš na **Zvýšit limit**. Předčasně zastav přes **Zrušit orchestraci** / **Zrušit běh**.
 
-1. Stiskni **n** a přidej krok. Objeví se vybraný jako „Nový krok“; přejmenuj ho
-   v inspektoru vpravo.
-2. Na kroku, který má běžet jako první, stiskni **e**, pak klikni na
-   závislý krok (nebo ho vyber a stiskni **Enter**) a propojíš
-   závislost.
-3. Stiskni **x**, abys odebral nejnovější závislost vybraného kroku, nebo jednotlivé závislosti zaškrtávej v editoru závislostí v inspektoru.
-4. Stiskni **Delete**, abys odstranil vybraný krok.
+## Práce v Plan Studiu
 
-V inspektoru upravíš i popis kroku, roli a výstupní schéma. Úpravy se po krátké pauze uloží jako nová revize; chyba ověření, zobrazená v liště schválení, uložení zablokuje, dokud ji neopravíš.
+Otevři libovolný plán z karty jeho konverzace nebo stiskni `Cmd/Ctrl+K` → **Plány**. Plánové dokumenty (z `/plan`) se otevírají jen pro čtení; návrhy **orchestrace** lze upravovat, dokud jsou navrženy:
 
-Kroky výzkumu, diskuse a syntézy jsou jen pro čtení, stejně jako každý krok, jehož práce už proběhla.
+- **Úprava grafu (klávesnice):** `n` přidá krok, `e` propojí závislost (pak klikni na cíl nebo stiskni `Enter`), `x` odstraní nejnovější závislost a `Delete` smaže vybraný krok. Popisy, role a výstupní schémata uprav v pravém inspektoru (kroky průzkum, diskuze, syntéza a už spuštěné jsou jen pro čtení).
+- **Odhad nákladů, času a rizika:** v liště schválení klikni na **Odhad**, zobrazí se rozsahy nákladů a délky běhu pro jednotlivé kroky a dopad změny (*„Zatím bez historie“* znamená neznámé, ne levné).
+- **Rozdíly a návrat k verzím:** otevři vlevo **Verze**, porovnej revize nebo se vrať k navrhovanému plánu.
+- **Schválení nebo pokračování:** **Schválit plán**, **Odmítnout**, **Pokračovat v uzlu** (u pozastaveného kroku), nebo **Zrušit běh**. Na **telefonu** můžeš schvalovat jednotlivé kroky (**Schválit vybrané a spustit**) a později rozšířit schválení (**Schválit další kroky**).
 
-Pokud orchestrátor během tvé úpravy plán přepracoval, uložení se odmítne s hláškou „Plán se mezitím posunul“. Znovu otevři aktuální revizi a udělej úpravu znovu.
+## Spuštění playbooku
 
-## Přečti odhady nákladů, času a rizika
+Uložená šablona plánu se zástupnými symboly `{{param}}` je **playbook**:
 
-V liště schválení stiskni **Odhadnout**.
+1. V centru plánů, v sekci **Playbooky** (nebo `Cmd/Ctrl+K`), klikni u playbooku na **Spustit**.
+2. Vyplň jeho parametry, vyber **Kotvicí ticket** a klikni na **Navrhnout plán**.
 
-- Každý krok dostane odznak s rozsahem nákladů a počtem předchozích běhů, na nichž je založen, nebo „Zatím žádná historie“, když jeho role nikdy neběžela. Vyber krok a uvidíš jeho rozsah trvání a dosah dopadu (soubory a symboly, kterých se dotýká), nebo „neznámý“, pokud krok žádné neuvádí.
-
-Zacházej s „Zatím žádná historie“ jako s „nikdo neví“, ne jako s „levné“. Rozpočet drží běh také ve chvíli, kdy se provádí; viz [orchestrace](/cs-CZ/prirucka/koncepty/orchestrace/#rozpočet-běh-zadržuje).
-
-## Porovnej revizi se starším návrhem
-
-Každá úprava a každá revize, kterou udělá orchestrátor, se připíše do panelu **Verze** vlevo u plánu orchestrace.
-
-1. Klikni na revizi a porovnej ji s aktuálním návrhem.
-2. Dokud je plán ve stavu proposed, klikni na ikonu přetočení u revize a vrať se k ní.
-
-## Schval, odmítni nebo plán rozšiř
-
-**Schválit plán** v liště schválení schválí každý krok; **Odmítnout** plán zahodí. Schválení, uložení revize, **Schválit vybrané** a **Pokračovat v uzlu** vyžadují právo zápisu do repozitářů prostoru.
-
-Jakmile se orchestrace provádí, lišta se změní:
-
-- Když se krok uprostřed běhu zastavil, aby se zeptal, vyber ho a
-  stiskni **Pokračovat v uzlu**.
-- Stiskni **Zrušit běh**, abys zastavil celou orchestraci.
-
-**Pokračovat v uzlu** a **Schválit vybrané** patří osobě, za kterou běh jedná (když jedná za nikoho, pak správcům pracovního prostoru). Prováděný dokument plánu nabízí jen **Zrušit běh**.
-
-Na telefonu **Plány** vypisuje dokumenty plánů pracovního prostoru. Tam můžeš schválit celý plán, nebo jen kroky, které vybereš (**Schválit vybrané a spustit**), a schválit další kroky později (**Schválit další kroky**).
-
-## Spusť playbook s parametry
-
-Playbook je uložená šablona plánu se zástupnými symboly `{{param}}` v cíli, názvech kroků, popisech a promptech.
-
-1. V oddílu **Playbooky** v přehledu stiskni na playbooku **Spustit** (nebo vyber playbook v paletě ⌘K).
-2. Vyplň parametry.
-3. Vyber **Kotvicí ticket**, proti kterému se plán navrhne, a stiskni **Navrhnout plán**.
-
-Spuštění playbooku plán jen **navrhne**: otevře se v Plan Studio jako navržený plán a nic se neprovede, dokud ho neschválíš.
-
-Agenti zakládají a spouštějí playbooky nástroji `create_playbook` a `run_playbook`; viz [referenci nástrojů MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/).
+Spuštění playbooku jen navrhne plán — nic se neprovede, dokud ho neschválíš.
 
 ## Související návody
 
-- [Používejte režim plánu](/cs-CZ/prirucka/navody/rezim-planu/): jak agent nástrojem `submit_plan` vytvoří dokument plánu
-- [Spusťte orchestraci](/cs-CZ/prirucka/navody/spusteni-orchestrace/): životní cyklus jednoho schválení ze strany konverzace
-- [Vytvoř pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/): když potřebuješ logiku, kterou playbook nevyjádří
-- [Sledujte běhy pipeline](/cs-CZ/prirucka/navody/sledovani-pipeline/): pohled enginu na schválený plán
+- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
+- [Pipeline a spouštěče](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
+- [Dlouhodobé cíle](/cs-CZ/prirucka/navody/usilujte-o-cil/)
+- [Tickety a projekty](/cs-CZ/prirucka/navody/sprava-ticketu/)
 
 ## Související koncepty
 
-- [Orchestrace](/cs-CZ/prirucka/koncepty/orchestrace/)
+- [Tickety, pipeline a orchestrace](/cs-CZ/prirucka/koncepty/tickety/)
+- [Jak fungují agenti](/cs-CZ/prirucka/koncepty/model-agentu/)

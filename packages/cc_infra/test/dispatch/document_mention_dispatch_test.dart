@@ -234,7 +234,7 @@ void main() {
           canvasFresh,
         ], supportsImageInput: false);
         expect(nonVision.imageRefs, isEmpty);
-        expect(nonVision.textBlock, contains('format="markdraw"'));
+        expect(nonVision.textBlock, contains('format="jsoncanvas"'));
         expect(nonVision.textBlock, contains('box A -> box B'));
       },
     );

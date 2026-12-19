@@ -1,69 +1,56 @@
 ---
-title: Creează un pipeline
-description: Scrie un flux de lucru DAG în editorul de pipeline-uri — adaugă noduri, conectează-le, declară intrările și fă-l rulabil.
+title: Pipeline-uri și declanșatori
+description: Construiește fluxuri DAG reutilizabile, conectează declanșatori manuali, de eveniment, programați sau webhook, rulează-le și monitorizează sau recuperează pașii eșuați.
 slug: ro-RO/manual/ghiduri-practice/creeaza-pipeline
-sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
+sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
 ---
 
-Pipeline-urile se scriu în **Setări → Spațiu de lucru → Pipeline-uri**. Pentru ce face fiecare nod și câmp, vezi [referința pașilor de pipeline](/ro-RO/manual/referinta/pasi-pipeline/).
+Un **pipeline** este un flux de lucru reutilizabil, bazat pe graf, format din rulări de agenți, scripturi shell, routere și aprobări. Gestionează definițiile sub **Setări → Spațiu de lucru → Pipeline-uri** și rulează-le sau monitorizează-le sub **Pipeline-uri** din bara laterală.
 
-## Creează un pipeline
+Fiecare tip de nod și fiecare payload de declanșator se află în [Pașii pipeline-ului și evenimentele de domeniu](/ro-RO/manual/referinta/pasi-pipeline/).
 
-1. Mergi la **Setări → Spațiu de lucru → Pipeline-uri** și apasă **Pipeline nou**. Editorul se deschide pe un pipeline numit **Pipeline nou**, care are deja un declanșator **Rulare manuală** activat.
-2. Apasă **Redenumește** (creionul de lângă titlu) ca să îi dai un nume.
+## Construiește un pipeline
 
-Ca să modifici un pipeline încorporat, deschide-l și apasă **Duplică**; cele încorporate sunt doar pentru citire.
+1. Deschide **Setări → Spațiu de lucru → Pipeline-uri**, apasă **Pipeline nou** și redenumește-l. (Pipeline-urile integrate sunt doar pentru citire — apasă **Duplicează** pentru a personaliza unul.)
+2. Trage nodurile din **Bibliotecă de noduri** pe canvas și conectează fiecare port de ieșire la portul de intrare al nodului următor (treci cu mouse-ul peste un fir → **Elimină conexiunea**).
+   - **Nodurile de agent** (prompt, trimitere către echipă, for-each, aprobare, obiectiv) necesită o cameră: conectează înaintea lor un nod **Open conversation** (cu depozite și ramură) sau alege un spațiu existent.
+3. Selectează un nod pentru a-i configura **Nume**, **Șablon de agent / prompt** (folosește **Inserează o variabilă** pentru substituenții `{{key}}`), **Cheie de ieșire**, **Pornește când**, **Cheie de rută** (după routere), **Timeout (ms)**, **Încercări de reîncercare**, **Continuă dacă acest pas eșuează**, **Reducer** și **Schemă de ieșire (JSON)**.
+4. Apasă **Salvează**, apoi verifică în listă că **comutatorul de activare** al pipeline-ului este pornit (pipeline-urile dezactivate nu rulează niciodată).
 
-## Adaugă și conectează noduri
+:::note[Pași de script bash]
+Doar administratorii spațiului de lucru pot salva pași bash. Scripturile rulează în sandbox-ul sistemului de operare al gazdei (se opresc în mod închis dacă nu este disponibil), împart un singur director pe parcursul rulării și pot citi (dar nu scrie) un depozit GitHub legat, prin `gh` / `git clone`.
+:::
 
-1. Trage o intrare din **Bibliotecă de noduri**, din stânga, pe canvas. Folosește **Caută noduri** ca s-o filtrezi.
-2. Trage de la portul de ieșire al unui nod (marginea lui dreaptă) spre un alt nod ca să le conectezi. Lasă-l pe canvasul gol ca să alegi un tip de nod care se creează acolo, deja conectat.
-3. Ca să deconectezi, plasează cursorul pe mijlocul unui fir și apasă **Elimină conexiunea**.
+## Adaugă declanșatori și intrări
 
-Nodurile de agent (prompturi, distribuire către echipă, pentru fiecare, poarta de aprobare, obiective) au nevoie de o cameră. Adaugă înaintea lor un nod **Open conversation** și conectează-l; câmpul lor **Spațiu** citește atunci **Opened by Open conversation**. Poți alege în schimb un spațiu existent în acel câmp. Un pipeline al cărui nod de agent nu are cameră nu poate fi salvat.
+Trage declanșatorii din secțiunea **Declanșatori** a bibliotecii de noduri, conectează-i la primul pas, selectează declanșatorul și comută **Activat** (modificările declanșatorilor se salvează automat; cel mult un declanșator per tip de eveniment și un webhook per pipeline):
 
-## Configurează un nod
+- **Rulare manuală:** permite lansarea din **Pipeline-uri → Rulează pipeline-ul**. Aici poți declara **Intrări** tipizate (Text, Multi-linie, Număr, Comutator, Selecție, Depozit) și, opțional, **Max. rulări paralele**.
+- **Declanșator de eveniment:** pornește la evenimente de domeniu precum **PR fuzionat**, **Tichet asignat** sau **Mediu pregătit** (filtrează **Starea PR s-a schimbat** după `merged`, `closed`, `approved`, `opened` sau `reopened`).
+- **Program:** acceptă un cron cu 5 câmpuri (`0 9 * * 1`) sau `every:<seconds>`, un **Fus orar** IANA opțional (implicit UTC) și **La rulările ratate** (**Rulează o dată** sau **Sari**).
+- **Webhook:** generează o cale secretă `POST /webhooks/<token>`. Cererile trebuie să conțină `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (altfel `401 invalid signature`). Duplicatele sunt ignorate după cheia de deduplicare.
 
-Selectează un nod ca să-i deschizi panoul din dreapta. Secțiunile afișate depind de nod:
+Activarea declanșatorilor non-manuali necesită un administrator al spațiului de lucru (cu excepția cazului în care pipeline-ul doar direcționează, așteaptă aprobări, notifică sau indexează cod). Pipeline-urile integrate îți permit să comuți declanșatorii și să editezi programările și filtrele, dar nu să adaugi sau să elimini declanșatori. Opt din cele 14 pipeline-uri integrate sunt livrate dezactivate (`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, `pr_digest`).
 
-- **General**: **Nume** al nodului, afișat pe canvas.
-- **Agent și prompt**: **Agent**, **Șablon de prompt** și **Nume conversație**. Folosește **Inserează o variabilă** ca să adaugi un `{{key}}` din declanșator, din intrările rulării sau dintr-un pas anterior; o variabilă pe care nimic din amonte nu o furnizează este marcată.
-- **Intrări și ieșire**: **Cheia de ieșire** sub care citesc rezultatul pașii ulteriori.
-- **Când rulează**: **Pornește când** și, după un router, **Cheia de rutare din &lt;router&gt;**: `true` sau `false` pentru routerele de fișiere, numele cazului pentru un switch. Ambele opțiuni **Pornește când** așteaptă fiecare pas de intrare. Cu **Orice pas de intrare se termină**, nodul este sărit dacă un pas de intrare a fost sărit; cu **Toți pașii de intrare s-au terminat**, rulează oricum.
-- **Timeout și reîncercări**: **Timeout (ms)** este în milisecunde, deci `900000` înseamnă 15 minute. **Încercări de reîncercare** și **Continuă dacă acest pas eșuează**.
-- **Reguli de ieșire**: **Reducer** și **Schemă de ieșire (JSON)**.
+## Rulare și monitorizare
 
-Pe un nod **Open conversation**, alege **Depozitele de clonat** și **Nume spațiu**. Dacă nu ai selectat niciunul, sau dacă ai selectat toate depozitele și nu ai scris nicio ramură, camera nu extrage nimic.
+1. Deschide **Pipeline-uri** din bara laterală și apasă **Rulează pipeline** (afișează doar pipeline-urile activate, cu un declanșator **Rulare manuală** activat).
+2. Completează intrările obligatorii și pornește. Ajungi în graful rulării live.
+3. Filtrează rulările trecute după **Toate**, **În rulare** sau **Eșuat** (`↑`/`↓` sau `j`/`k`, `Enter` pentru deschidere).
 
-Pe un router, alege un **Mod**: **Fișier(e) există — oricare**, **Fișierele există — toate**, **Comparație** sau **Comută**. Condițiile `and` / `or` / `not` imbricate cer un predicat scris de mână; vezi [referința pașilor de pipeline](/ro-RO/manual/referinta/pasi-pipeline/#pipelinecondition).
+Apasă orice pas din graf pentru a inspecta **Intrare**, **Ieșire** (`submit_output` sau stdout), **Eroare** / motivul **Sărit**, **Început / Durată / Încercări anterioare**, **Cost** și **Activitate agent** live.
 
-### Noduri de script bash
-
-- Doar un administrator al spațiului de lucru poate salva un pipeline cu un pas bash.
-- Scriptul rulează în sandbox-ul de sistem al gazdei, într-un director partajat de fiecare pas bash al rulării. O gazdă fără sandbox face ca pasul să eșueze. `bash` trebuie să fie în `PATH`-ul serverului.
-- Când rularea numește un depozit GitHub legat (`repo_full_name`), `gh` și `git clone` pot să-l citească. Un script nu poate scrie pe GitHub: comentează cu un nod **Post PR comment**, iar împingerea sau deschiderea de pull request-uri se face dintr-un nod de agent.
-- Substituenții care nu se rezolvă la nimic se afișează ca șiruri goale; scriptul rulează oricum.
-
-## Declară intrări și o limită de concurență
-
-Selectează declanșatorul **Rulare manuală**. Panoul lui conține:
-
-1. **Intrări**: apasă **Adaugă intrare** pentru fiecare câmp pe care îl cere o rulare manuală. **Tip** poate fi Text, Text pe mai multe rânduri, Număr, Comutator, Selectare sau Depozit. O intrare de tip **Depozit** completează `repo_id`, `repo_local_path` și `repo_full_name`, plus `repo_owner` și `repo_name` pentru un remote GitHub.
-2. **Concurență**: **Max. rulări paralele**. Lasă-l gol pentru a nu avea nicio limită; rulările în plus așteaptă într-o coadă.
-
-## Salvează și activează
-
-1. Apasă **Salvează**. Antetul afișează **Modificări nesalvate** până o faci. Intrările și limita de concurență se salvează odată cu pipeline-ul; setările declanșatorului se salvează pe măsură ce le modifici.
-2. Întoarce-te la **Setări → Spațiu de lucru → Pipeline-uri** și verifică dacă comutatorul pipeline-ului este activat. Un pipeline dezactivat nu rulează niciodată.
-3. Ca să-l pornești automat, adaugă un declanșator; vezi [Configurează declanșatoarele pipeline-urilor](/ro-RO/manual/ghiduri-practice/triggere-pipeline/).
+- **Suspendat** este normal cât timp așteaptă un agent sau o aprobare (timeout de 24 h, cu excepția orchestrărilor și a pașilor **Pursue a goal**).
+- **Recuperare:** remediază cauza (variabila `{{key}}` lipsă, timeout în ms, codul de ieșire bash, nepotrivire de schemă sau cameră lipsă) și apasă **Reîncearcă** pentru o rulare eșuată sau anulată. Pașii finalizați și săriți își păstrează ieșirile.
+- **Oprire:** selectează pasul activ și apasă **Oprește forțat ce rulează** (eșuează rularea). Folosește iconița cu ceas pentru a inspecta încercările anterioare sau **Șterge** pentru a elimina rularea.
 
 ## Ghiduri conexe
 
-- [Rulează un pipeline manual](/ro-RO/manual/ghiduri-practice/ruleaza-pipeline/)
-- [Configurează trigger-ele pipeline-urilor](/ro-RO/manual/ghiduri-practice/triggere-pipeline/)
-- [Monitorizează rulările de pipeline](/ro-RO/manual/ghiduri-practice/monitorizeaza-pipeline-uri/)
-- [Referința tipurilor de pași din pipeline](/ro-RO/manual/referinta/pasi-pipeline/)
+- [Modul plan și Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/)
+- [Revizuiește și îmbină pull request-urile](/ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr/)
+- [Obiective de lungă durată](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)
 
 ## Concepte conexe
 
-- [Pipeline-uri](/ro-RO/manual/concepte/pipeline-uri/)
+- [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/)
+- [Referința pașilor de pipeline și a evenimentelor de domeniu](/ro-RO/manual/referinta/pasi-pipeline/)

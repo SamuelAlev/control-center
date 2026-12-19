@@ -1,65 +1,63 @@
 ---
-title: Az ügynökmodell
-description: Mi is valójában egy ügynök a Control Centerben, mely mezői változtatják meg a viselkedését, és hogyan dönti el az adapter, amelyen fut, mi érvényesíthető.
+title: Hogyan működnek az ügynökök
+description: Mi alkot egy ügynököt, mi történik az üzenetétől a kész futtatásig, hogyan működnek a beszélgetési módok, és hogyan tömörítik és ágaztatják el az előzményeket.
 slug: hu-HU/kezikonyv/fogalmak/ugynokmodell
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Mi az ügynök?
+Az **ügynök** egy elnevezett MI-csapattárs egy munkaterületen belül, utasításokkal, képességekkel, egy **adapter** (a futtató) és egy **modell** tartozik hozzá. Az ügynököknek nincsenek külön jogosultságkapcsolóik — a [Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) szabályozzák minden művelet végrehajtását, minden adapteren keresztül.
 
-Az ügynök egy nevesített szereplő, aki personával, készségkészlettel és egy adapterrel rendelkezik, amelyen fut. Az ügynökök ugyanolyan jogalanyok, mint az emberek: üzeneteket írnak, jegyeket birtokolnak, átnézéseket hagynak hátra, és ugyanazon a névsoron jelennek meg. Ők azok, amelyek a munkát végzik.
+## A két adapter
 
-Minden ügynök pontosan egy munkaterülethez tartozik.
+| Adapter | Érvényesíti |
+| --- | --- |
+| **Control Center (built-in)** | Minden: módra szűrt eszközfelület, szüneteltetés/folytatás/átvétel, befejezési szerződések, kódmód és minden korlát |
+| **Claude Code** (`claude` CLI) | A kiszolgált MCP-eszközök, valamint a shell-, írási és webes hookok a korlátokon keresztül. Az olvasó eszközök megkerülik a hookokat (csak az operációs rendszer homokozója korlátozza őket). A nem interaktív futtatások nem akadnak el, mert `--dangerously-skip-permissions` kapcsolóval indítjuk őket |
 
-A teljes mezőlista az [ügynökkonfigurációs referenciában](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/) található.
-
-## Készségek
-
-A GitHub-tárolóból telepített készségek a lemezre vagy egy promptba kerülés előtt átmennek egy ellátási lánc biztonsági vizsgálatán, és ahhoz a commithoz vannak rögzítve, amelyből származnak. Lásd: [készségek telepítése és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/).
+Azok az ügynökök, amelyekhez nincs adapter beállítva, a **Control Center (built-in)** adapterre esnek vissza (az Anthropic alapértelmezett modelljét használva, amíg nincs beállítva).
 
 ### Repóhoz kötött készségek
 
-Egy repó saját készségeket is szállíthat, bármelyik szokásos helyen (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Egy tér minden csatolt repót egymás mellé készít el a `repos/<name>/` alatt, az ügynök viszont egyszerre egy repóban dolgozik — így **csak az adott repó** készségeit hordozza, és ezek cserélődnek, amikor továbbáll.
+A munkaterületen telepített képességek mellett egy repó is szállíthat sajátokat a `.agents/skills/`, a `.claude/skills/` vagy az `.opencode/skills/` mappában. Egy ügynök csak az aktív repó képességeit viseli (ez akkor vált, amikor egy másik `repos/<name>/` alatt *ír*). Bármelyik repó-képességet kézzel is meghívhatja a `/skill:<repo>:<name>` paranccsal.
 
-Az, hogy melyik repó az aktív, abból következik, hogy az ügynök mely fájlokat érinti: ha egy fájlt a `repos/<name>/` alá ír, az lesz az aktív repó, pusztán a repókon átnyúló olvasás viszont nem, így egy szimbólum utáni nyomozás egy testvérszolgáltatásban soha nem cseréli ki a készletet a feladat alatt.
+## Az üzenettől a kész futtatásig (indítási életciklus)
 
-Egy készség saját kezű megnevezése más: a `/skill:<repo>:<name>` a tér bármely repójáig eljut.
+Minden ügynöki végrehajtás a `cc_server` szerveren történik — a kliensek csak műveleteket küldenek, és eseményeket streamelnek vissza:
 
-A repókészségek mindkét adapteren betöltődnek, és ugyanazon a vizsgálaton mennek át, mint egy telepített készség.
+1. **Promptösszeállítás:** összeállítja az ügynök identitását, az eszközkatalógust, a rendszerpromptot, a persona/csapat-összefoglalót és a képességeket, a mód szerződését, az ébresztési kontextust, a memóriaelőtagot, valamint az aktuális beszélgetés közelmúltbeli előzményeit (legfeljebb 50 000 karakter; a `/context` paranccsal vizsgálhatja).
+2. **Worktree-beállítás:** minden csatolt repóhoz elkülönített másolatot biztosít a saját ágán (a helyi munkapéldányát soha nem érintve).
+3. **Identitás és homokozó:** a személy által indított munka az ő nevén fut (az automatizálás a bot nevében commitol). A futtatások ott futnak az operációs rendszer homokozójában, ahol ez elérhető (vagy ahol nincs elérhető, a nem tulajdonosokat elutasítják).
+4. **Végrehajtási korlátok:** **nincs körfordulószám-korlát**. Az interaktív csevegési futtatásoknak nincs költségkorlátjuk; akkor érnek véget, amikor a modell befejezi, Ön leállítja őket, vagy a csendfigyelő (watchdog) lejár (alapértelmezés `15 min`; írásvédett módokban `10 min`; felülírható: `1–240 min`). Az autonóm futtatások a költségkeretük elérésekor is leállnak.
+5. **Eredmény:** az a futtatás, amely szükséges kimenet (`submit_plan`, `propose_orchestration`) nélkül lép ki tisztán, továbbra is `completed` állapotot kap, de megjelöli az üres vagy hiányzó kimeneti összefoglalót. A szerver újraindítása nem számít hibának.
 
-## Jogosultságok
+*(A havi ügynöki keretek a költségkeret átlépése után szüneteltetik az ütemezett és a cél-ébresztéseket; az Ön által küldött interaktív üzenetek továbbra is lefutnak.)*
 
-Az ügynöknek nincsenek saját jogosultságjelzői. Hogy létrehozhat-e commitot, pusholhat-e, nyithat-e pull requestet, írhat-e követőbe vagy elérheti-e a hálózatot, azt a [műveleti korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/) döntik el — engedélyezés, előbb kérdezzen vagy tiltás, munkaterület, ügynök vagy tér hatókörében —, és ugyanazok a szabályok érvényesek, bármelyik adapter futtatja is.
+## Beszélgetési módok
 
-Hogy ez hogyan működik, és mi érvényesül, illetve mi nem a fájlrendszer szintjén, azt lásd a [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) oldalon.
+**A módok a beszélgetéshez tartoznak, nem az ügynökhöz.** Két lap ugyanabban a térben ugyanazt a kódot használja, miközben eltérő módban fut:
 
-## Az adapter dönti el, mi érvényesíthető
+| Mód | Írható? | Cél |
+| --- | :---: | --- |
+| **Ügynök** (`chat`) | Igen | Normál kódolás, hibakeresés és kérdések |
+| **Terv** (`plan`) | Nem | Csak olvasható kutatás, amely a `submit_plan` hívással zárul |
+| **Orchestrálás** (`orchestrate`) | Nem | Csak olvasható tervezés, amely a `propose_orchestration` hívással zárul |
+| **Átnézés** (`review`) | Nem | A rendszer rendeli hozzá a PR-átnézési beszélgetésekhez és a pipeline-lépésekhez |
 
-Egy ügynök messze legkövetkezményesebb mezője az adaptere, mert az adapter átvitele határozza meg, hogy a Control Center szabályzatából valójában mennyi érvényesíthető.
+Az írásvédett módok megtartják az alapértelmezett hálózati és titokkezelési beállításokat, hogy a kutatás működjön, eltávolítják a módosító eszközöket a beépített harnessen, és soha nem blokkolják a saját kimeneti igéjüket. (A Claude Code esetén a nem csevegési módok `--permission-mode plan` kapcsolóval indulnak, ami tanácsadó jellegű — egy jelvény figyelmezteti a legördülő menü mellett.)
 
-| Átvitel          | Adapterek                 | Mit érvényesít a Control Center                                                                                                                                                                                                                                            |
-| ---------------- | ------------------------- | ---------------------------- |
-| Beépített harness | Control Center (built-in) | Mindent. Az eszközfelület a módból _épül fel_, így egy nem engedélyezett eszköz láthatatlan, nem csupán megtagadott; minden hívás átmegy a jóváhagyási kapun és a műveleti korlátokon; a befejezési szerződés ösztökélni tudja, majd meg is buktathatja azt a futást, amely a szállítandója nélkül ér véget |
-| Claude CLI       | Claude Code               | A kiszolgált `mcp__*` eszközöket, valamint a shell-, fájlírási és webeszközeit, amelyeket egy hook a futtatás előtt elküld a műveleti szabályoknak. Saját olvasó eszközei láthatatlanul futnak, és csak az OS-homokozó korlátozza őket. A `--dangerously-skip-permissions` kapcsolóval indul, mert a nem interaktív `claude -p` különben a saját promptjánál akadna el |
+## Beszélgetési előzmények, tömörítés és elágazás
 
-Mindkét adapter fogadja a futás közbeni irányítást. **Csak a beépített harness támogatja a szüneteltetést és a folytatást (és így az átvételt), a mód strukturális érvényesítését, valamint a befejezési szerződést.**
+- **Tömörítés:** amikor megtelik a kontextus (vagy a `/compact` parancsra), a Control Center nulla költségű **kihagyást** (a régi, eseménytelen eszközkimenetek eldobását) és **képleválasztást** alkalmaz, valamint modell által készített **összefoglalókat** (minden üzenet, amit Ön írt, szó szerint megmarad, az aktív célok és ébresztések pedig újra csatolódnak). A beépített harness felhasználói a `.agents/harness.json` fájlban a `masking` vagy a látáson alapuló `snapshots` módot választhatják.
+- **Folytatás:** a beépített futtatások a pontos mentett átiratból folytatódnak (az érvelés és az eszközbájtok is). Egy beszélgetés két ügynöke külön előzményeket tart fenn.
+- **Munkamenetfa:** minden beszélgetés üzenetfa, ágvég-mutatóval. Az **elágazás** a mutatót mozgatja (nulla költség, a fájlok érintetlenek); az **elágaztatás** az ágat új beszélgetésbe másolja; a **`checkpoint` / `rewind`** tisztán visszagörgeti a kísérletezést.
 
-Egy **adapter nélküli** ügynök a **Control Center (built-in)** adapterre esik vissza — ez a szerveren belüli ciklus, így nincs telepítendő CLI —, a futásnaplója pedig a `cc-harness` értéket rögzíti. Minden előre létrehozott ügynök adapter és modell nélkül jön létre, így egy friss munkaterület hat ügynöke mind ott fut, az Anthropic alapértelmezett modelljén, amíg ügynökönként be nem állítasz egy adaptert és modellt.
+## Kapcsolódó útmutatók
 
-## Honnan származnak az ügynökök
-
-- **A munkaterülettel együtt jönnek létre.** Minden munkaterület — nem csak az első — kap egy CEO-t és öt specialistát (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), akik a CEO-nak jelentenek, és akik a munkaterület létrehozásakor idempotensen, a háttérben jönnek létre. Lásd: [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/).
-- **Kézzel hozzáadva** a Beállítások → Munkaterület → Ügynökök helyen.
-- **Jóváhagyott orchesztráció által felvéve**, a javaslatban szereplő olyan szerepre, amelyet egyetlen meglévő ügynök sem tölt be. Lásd: [Orchesztráció](/hu-HU/kezikonyv/fogalmak/orchestracio/).
-
-## Élő állapot
-
-Egy ügynöknek nincs tárolt állapota. Az értékeket az [ügynökkonfigurációs referenciában](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/#agentlivestate-származtatott) sorolják fel.
+- [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
+- [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
+- [Modellszolgáltatók és adapterek](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/)
 
 ## Kapcsolódó fogalmak
 
-- [Ügynökindítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/): mi történik, amikor egy ügynök ténylegesen elindul
-- [Módok](/hu-HU/kezikonyv/fogalmak/modok/): a beszélgetésenkénti beállítás, amely alakítja az ügynök eszközfelületét
-- [Többszereplős mód](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/): az ügynökök mint jogalanyok, a jelenlét és az autonómiaszabályzó
-- [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/): mi korlátozza ma a futásokat
-- [Ügynökkonfiguráció-referencia](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/): a teljes mezőlista
+- [Eszközkontextus és kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/)
+- [Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)

@@ -1,202 +1,69 @@
 ---
-title: Jalankan server Connect
-description: Jalankan Control Center Connect Anda sendiri dari image Docker cc-connect, atau pasang di dalam cc_server, agar server Anda memasukkan orang melalui app penyedia yang Anda daftarkan.
+title: Jalankan Control Center Connect
+description: Jalankan sendiri layanan masuk Connect opsional dengan Docker atau dipasang di dalam cc_server agar beberapa server berbagi app penyedia.
 slug: id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect menjalankan proses masuk penyedia (GitHub, Google Calendar, Linear, Slack) untuk server yang belum mendaftarkan app mereka sendiri. Jalankan Connect Anda sendiri ketika beberapa server sebaiknya memakai satu kumpulan app yang tetap berada di tangan Anda. Apa yang dapat dan tidak dapat dilihat Connect ada di [referensi Connect](/id-ID/panduan-pengguna/referensi/connect/).
+**Control Center Connect** menangani proses masuk penyedia (GitHub, Google Calendar, Linear, Slack) untuk server yang tidak mendaftarkan app mereka sendiri. Jalankan Connect Anda sendiri ketika beberapa server sebaiknya berbagi satu kumpulan app OAuth. (Untuk satu server, **Pengaturan → Server → Single sign-on → Aplikasi penyedia** lebih sederhana.)
 
-:::note[Anda mungkin tidak memerlukannya]
-Satu server dapat mendaftarkan app-nya sendiri sebagai gantinya: **Pengaturan → Server → Single sign-on → Aplikasi penyedia**, tempat **Buat aplikasi GitHub saya** menyiapkan GitHub hanya dalam satu langkah.
-:::
+Semua variabel lingkungan dan peristiwa keamanan ada di [referensi Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/).
 
-## Prasyarat
+## Siapkan Connect di Docker
 
-- Alamat **HTTPS** publik untuk Connect, misalnya `https://connect.example.com`, di belakang proxy yang
-  mengakhiri TLS. HTTP biasa hanya diterima di loopback
-- Docker, atau `cc_server` yang dapat Anda mulai ulang dengan variabel lingkungan tambahan
-- Izin untuk mendaftarkan app pada setiap penyedia yang ingin Anda layani
-- Server yang akan memakainya, dengan pemiliknya di dekat Anda: setiap server memiliki id instalasi yang Anda
-  tambahkan ke daftar izin Connect
+1. **Pilih URL HTTPS permanen** (`CONNECT_PUBLIC_URL`, misalnya `https://connect.example.com`). Redirect penyedia, kredensial tersegel, dan ID pemasangan terikat padanya.
+2. **Daftarkan app penyedia** yang Anda inginkan (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **GitHub App:** callback `<base>/oauth/github/callback`, setup `<base>/oauth/github/setup` (**Redirect on update** aktif; **Request user authorization during installation** nonaktif; **Expire user authorization tokens** aktif). Izin: Metadata/Checks/Actions/Commit statuses/Org members (Read), Contents/PRs/Issues (Read & write).
+   - **Google:** klien OAuth aplikasi Web dengan redirect `<base>/oauth/google/callback` dan Google Calendar API diaktifkan.
+   - **Linear:** app OAuth dengan `<base>/oauth/linear/callback` dan `<base>/oauth/linear_app/callback` (hanya client ID).
+   - **Slack:** redirect `<base>/oauth/slack_oidc/callback` dan `<base>/oauth/slack/callback`, event `<base>/v1/hooks/slack/events`, perintah slash `<base>/v1/hooks/slack/commands`, rotasi token aktif.
+3. **Kumpulkan ID pemasangan:** di setiap `cc_server`, pilih **Gunakan server Connect kustom** di **Pengaturan → Server → Single sign-on** (atau jalankan `cc_server connect enable --url <base> && cc_server connect status`), lalu salin **ID pemasangan** miliknya.
+4. **Buat kunci seal** (kehilangannya akan mengeluarkan semua orang dari sesi):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **Jalankan container** (sematkan tag versi di produksi; atur `CONNECT_TRUST_PROXY` di belakang proxy dan teruskan `Origin` serta `Sec-Fetch-Site` tanpa diubah; pemeriksaan kesiapan adalah `/readyz`):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## Langkah 1: Pilih alamatnya
+Verifikasi dengan **Tes** pada kartu Connect setiap server (`cc_server connect status` seharusnya menampilkan `Health ok`). Untuk mengizinkan penulisan ulasan bot di luar tinjauan AI yang diterbitkan, tambahkan ID pemasangan ke `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
 
-Pilih URL sekarang dan simpan. Penyedia, kredensial tersegel, dan id instalasi setiap server terikat pada `CONNECT_PUBLIC_URL`, sehingga mengubahnya nanti berarti mendaftarkan ulang pengalihan dan setiap orang harus masuk ulang.
+## Pasang Connect di dalam `cc_server`
 
-## Langkah 2: Daftarkan app penyedia
+Letakkan variabel `CONNECT_*` beserta `CC_SERVER_CONNECT_HOST=on` di berkas `.env` server (jangan pernah diekspor di lingkungan shell), lalu mulai ulang. Connect melayani di `<server>/connect` (memerlukan `CONNECT_ALLOWED_INSTALLS`, termasuk server hosting itu sendiri; tidak pernah dipasang dalam mode demo).
 
-Daftarkan hanya penyedia yang ingin Anda layani. Penyedia yang variabelnya belum lengkap akan dikeluarkan, dan server melihatnya sebagai tidak tersedia. `<base>` di bawah adalah `CONNECT_PUBLIC_URL` Anda.
+## Operasikan Connect
 
-| Penyedia       | Daftarkan                                                                                                                                                                                                                                                            | Simpan                                  |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **Aplikasi GitHub** | Callback URL `<base>/oauth/github/callback`. Setup URL `<base>/oauth/github/setup` dengan **Redirect on update** aktif. Biarkan **Request user authorization (OAuth) during installation** nonaktif: jika aktif, GitHub mengabaikan setup URL. Biarkan **Expire user authorization tokens** aktif | App id, slug, client id, client secret, kunci privat |
-| **Google**     | Klien OAuth bertipe **Web application** dengan redirect URI `<base>/oauth/google/callback`, dan Google Calendar API diaktifkan                                                                                                                                       | Client id, client secret                |
-| **Linear**     | Aplikasi OAuth dengan callback URL `<base>/oauth/linear/callback` dan `<base>/oauth/linear_app/callback`                                                                                                                                                              | Hanya client id                         |
-| **Slack**      | Redirect URL `<base>/oauth/slack_oidc/callback` dan `<base>/oauth/slack/callback`. Event Subscriptions di `<base>/v1/hooks/slack/events` (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). Slash command di `<base>/v1/hooks/slack/commands`. Aktifkan token rotation | App id, client id, client secret, signing secret |
-
-Berikan GitHub App izin repositori berikut: **Metadata** baca, **Contents** baca dan tulis, **Pull requests** baca dan tulis, **Issues** baca dan tulis, **Pemeriksaan**, **Tindakan**, dan **Commit statuses** baca. Tambahkan izin organisasi **Members** baca untuk permintaan tinjauan tim. Webhook boleh dimatikan: server melakukan polling. Buat kunci privat di pengaturan App dan simpan berkasnya sebagai rahasia, seperti kunci segel.
-
-Setiap server di Connect Anda berbagi bot App, dan Connect memposting tinjauan AI yang diterbitkan (termasuk persetujuan) serta komentar tinjauan sebagai bot tersebut untuk semua server ([bot bersama](/id-ID/panduan-pengguna/referensi/connect/#bot-bersama)). Penulisan tinjauan lain sebagai bot memerlukan id instalasi server di `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
-
-## Langkah 3: Kumpulkan id instalasi
-
-Connect hanya menjawab server dalam daftar izinnya. Pada setiap server, arahkan ke Connect Anda, lalu baca id
-instalasinya:
-
-1. Buka **Pengaturan → Server → Single sign-on**, buka kartu **Control Center Connect** dan pilih **Gunakan server Connect kustom**
-2. Masukkan URL Anda lalu simpan. Kartu menampilkan **Id instalasi** server
-
-Dari terminal di host server, hal yang sama adalah:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` mencetak id instalasi. Ia menampilkan `install_blocked` sampai Langkah 5 selesai, dan itu memang diharapkan. Setiap alamat Connect memiliki id instalasi server yang berbeda.
-
-## Langkah 4: Buat kunci segel
-
-Connect mengenkripsi setiap kredensial yang dikembalikannya dengan kunci segel. Buat satu dan simpan sebagai berkas rahasia:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-Kehilangan kunci segel akan mengeluarkan semua orang: tidak ada segel yang dapat dibuka tanpanya.
-
-## Langkah 5: Mulai kontainer
-
-Setiap rilis menerbitkan `ghcr.io/samuelalev/cc-connect` dengan build provenance. Dalam produksi, pin tag versi.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-Arahkan reverse proxy Anda ke port `8790` dan atur `CONNECT_TRUST_PROXY` ke jumlah proxy di depan Connect. Proxy harus meneruskan `Origin` dan `Sec-Fetch-Site` tanpa perubahan. Arahkan pemeriksaan kesiapan orkestrator ke `/readyz`. Setiap variabel ada di [referensi konfigurasi](/id-ID/panduan-pengguna/referensi/connect/#konfigurasi-server-connect).
-
-Connect menolak mulai (kode keluar `78`) ketika konfigurasinya terbuka, tidak aman, atau setengah jadi, dan mencetak variabel mana yang salah.
-
-Titik pemeriksaan: di setiap server, **Tes** pada kartu Connect menampilkan "Connect berfungsi.", dan **Tempat setiap proses masuk berjalan** menyebut **Hubungkan** untuk setiap penyedia yang Anda daftarkan. `cc_server connect status` mencetak `Health      ok` beserta jalur yang sama.
-
-## Pasang Connect di dalam cc_server
-
-Sebuah server dapat menjalankan Connect sendiri alih-alih kontainer terpisah.
-
-1. Letakkan variabel `CONNECT_*` di berkas `.env` server, seperti di Langkah 5.
-   Server menolak mulai ketika sebuah rahasia Connect diekspor di lingkungannya
-2. Tambahkan `CC_SERVER_CONNECT_HOST=on`
-3. Mulai ulang server. Log-nya mencetak `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-Connect kemudian dilayani di `<server>/connect`:
-
-- `CONNECT_PUBLIC_URL` secara bawaan adalah origin URL publik server ditambah `/connect`. Atur secara eksplisit
-  di balik proxy. Path-nya harus persis `/connect`, dan harus HTTPS kecuali loopback
-- `CONNECT_ALLOWED_INSTALLS` tetap wajib, termasuk untuk server penampung itu sendiri
-- Server demo tidak pernah memasangnya
-
-Daftarkan pengalihan penyedia terhadap `https://<server>/connect`, lalu arahkan server (termasuk server penampung)
-ke URL itu seperti di Langkah 3.
-
-## Jalankan lebih dari satu instance
-
-Satu instans dengan `CONNECT_STATE=memory` sudah cukup untuk sebagian besar organisasi. Beberapa instans di belakang satu alamat memerlukan `CONNECT_STATE=redis` dan `CONNECT_BINDINGS=firestore`. `CONNECT_DATA_DIR` yang dibagi tidak berfungsi: Connect pertama akan mengunci direktori tersebut.
-
-## Rotasi rahasia penyedia
-
-Tidak ada yang dikeluarkan:
-
-1. Buat rahasia baru di penyedia dan simpan yang lama
-2. Pindahkan nilai lama ke `NAME_PREVIOUS`, letakkan yang baru di `NAME`, dan naikkan
-   `CONNECT_<LANE>_SECRET_GENERATION`. Berkas yang dipasang diambil dalam 30 detik
-3. Tunggu proses masuk menyegarkan diri, lalu hapus rahasia lama di penyedia dan hapus `NAME_PREVIOUS`
-
-Untuk merotasi kunci segel, letakkan entri `cc-connect-config seal-key` baru di awal `CONNECT_SEAL_KEYS` dan
-pertahankan entri lama sampai segelnya telah disegarkan.
-
-Pemilik server memutar kunci instalasi server miliknya sendiri di aplikasi; lihat [Rotasi kunci instalasi](/id-ID/panduan-pengguna/referensi/connect/#rotasi-kunci-instalasi).
-
-## Ganti app
-
-Server mengingat id app dan id klien yang diumumkan Connect Anda saat pertama kali memakainya. Jika Anda mengganti
-sebuah app, kartu Connect setiap server akan menampilkan **Aplikasi Connect berubah**, dan proses masuk melalui
-Connect dijeda sampai pemiliknya menekan **Percayai aplikasi baru**. Beri tahu pemilik server sebelum Anda beralih,
-agar mereka tahu bahwa perintah itu berasal dari Anda.
-
-## Blokir sebuah server
-
-Tambahkan id instalasinya ke `CONNECT_DENY_INSTALLS` lalu mulai ulang. Pemiliknya akan melihat "Connect memblokir ID pemasangan server ini. Hubungi operator server Connect Anda." dan setiap proses masuk Connect di server tersebut akan berhenti. Token yang sudah dikeluarkan kedaluwarsa dengan sendirinya: dalam 8 jam untuk token milik orang, dan 1 jam untuk token bot.
-
-## Mendapat pemberitahuan tentang serangan
-
-1. Atur `CONNECT_SENTRY_DSN` dan tambahkan aturan peringatan di Sentry untuk isu baru. Sentry menerima apa yang terjadi dan seberapa sering, tidak pernah server, alamat, atau akun
-2. Atur `CONNECT_LOG_PUSH_URL` agar setiap baris log tersimpan di penyimpanan log milik Anda sendiri, sehingga Anda bisa mencari tahu kemudian server, alamat, atau akun mana di balik kejadian itu. Simpan penyimpanan log itu di luar akun yang menjadi host Connect
-
-Peristiwa yang layak mendapat peringatan tercantum di [Peristiwa log keamanan](/id-ID/panduan-pengguna/referensi/connect/#event-log-keamanan).
-
-## Pemecahan masalah
-
-### Sebuah server menyatakan Connect telah memblokirnya
-
-Id instalasinya tidak ada di `CONNECT_ALLOWED_INSTALLS`, ada di `CONNECT_DENY_INSTALLS`, atau telah dipensiunkan oleh rotasi kunci. Id berubah ketika
-pemilik server memutar kunci; minta id yang baru.
-
-### Setiap proses masuk ke satu penyedia gagal
-
-Salah satu variabelnya mungkin hilang, sehingga Connect mengeluarkan jalur tersebut. Periksa log startup. GitHub memerlukan kelimanya: app id, slug, client id, client secret, dan kunci privat; Google memerlukan client id dan client secret.
-
-### Proses masuk gagal dengan ketidakcocokan redirect
-
-Redirect yang didaftarkan di penyedia tidak sama persis dengan `CONNECT_PUBLIC_URL`. Bandingkan skema, host, port, dan
-path `/connect` untuk Connect yang dipasang.
-
-### Melanjutkan di halaman persetujuan menampilkan "Tautan ini sudah kedaluwarsa"
-
-Jika log menampilkan `oauth.done_refused` dengan alasan `origin` atau `no_origin`, proxy menghapus `Origin` atau `Sec-Fetch-Site`, atau `CONNECT_PUBLIC_URL` bukan alamat yang digunakan browser orang.
-
-### Tinjauan AI tidak menyetujui, atau tinjauan besar dilaporkan gagal
-
-Jika tinjauan **Ship** atas pull request yang tidak berubah, yang dibuka oleh seseorang, muncul sebagai komentar, atau tinjauan besar dilaporkan gagal padahal muncul di GitHub, perbarui Connect Anda ke versi server.
-
-### Semua orang harus masuk ulang
-
-Kunci segel berubah atau hilang, sebuah server memutar kuncinya, atau data server dipulihkan ke mesin lain.
-Sebuah kredensial tersegel hanya dapat dibuka untuk instalasi dan Connect yang membuatnya.
+- **Banyak instance:** gunakan `CONNECT_STATE=redis` dan `CONNECT_BINDINGS=firestore` (jangan berbagi `CONNECT_DATA_DIR`).
+- **Rotasi rahasia penyedia tanpa keluar dari sesi:** pindahkan nilai lama ke `NAME_PREVIOUS`, letakkan yang baru di `NAME`, dan naikkan `CONNECT_<LANE>_SECRET_GENERATION` (berkas yang dipasang dimuat ulang dalam 30 detik).
+- **Rotasi kunci seal:** tambahkan kunci baru di depan `CONNECT_SEAL_KEYS` dan simpan kunci lama sampai seal diperbarui.
+- **Mengganti app:** pemilik server melihat **Aplikasi Connect berubah** dan harus mengklik **Percayai aplikasi baru**.
+- **Blokir server:** tambahkan ID pemasangannya ke `CONNECT_DENY_INSTALLS` lalu mulai ulang (token yang ada kedaluwarsa dalam 8 jam untuk pengguna, dan 1 jam untuk bot).
+- **Peringatan:** atur `CONNECT_SENTRY_DSN` (jumlah anonim) dan `CONNECT_LOG_PUSH_URL` (penyimpanan log audit).
 
 ## Panduan terkait
 
-- [Buat GitHub App](/id-ID/panduan-pengguna/panduan-praktis/github-app/)
-- [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)
-- [Hubungkan Google Calendar](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-kalender/)
+- [GitHub, GitLab, dan Bitbucket](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/)
+- [Hosting sendiri server dan worker fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)
+- [Rapat dan kalender](/id-ID/panduan-pengguna/panduan-praktis/rekam-rapat/)
 
-## Referensi terkait
+## Konsep terkait
 
-- [Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/)
-- [CLI `cc_server`](/id-ID/panduan-pengguna/referensi/cli-cc-server/)
+- [Referensi Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/)
+- [Referensi CLI dan cadangan cc_server](/id-ID/panduan-pengguna/referensi/cli-cc-server/)

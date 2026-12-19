@@ -1,48 +1,42 @@
 ---
-title: Vzdálené ovládání a mobil
-description: Jak telefon dosáhne na tvůj server přes přímá nebo zprostředkovaná spojení šifrovaná od konce ke konci a vrstvený model přístupu, který ten dosah drží úzký.
+title: Mobil, chatové mosty a vzdálený přístup
+description: Jak párované telefony dosahují na váš server přes přímá nebo zprostředkovaná spojení šifrovaná od konce ke konci a jak se mosty pro Slack připojují ven bez otevřených portů.
 slug: cs-CZ/prirucka/koncepty/vzdalene-ovladani
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Vzdálené ovládání** páruje tvůj telefon s tvým `cc_server` pomocí doprovodné aplikace **[Remote](https://remote.usectrl.dev/)** na remote.usectrl.dev, takže můžeš schvalovat žádosti, sledovat a usměrňovat agenty, třídit tickety a kontrolovat pull requesty mimo pracovní stůl. Co tam můžeš dělat, popisuje [Používání Control Center v telefonu](/cs-CZ/prirucka/navody/pouziti-telefonu/). Tahle stránka vysvětluje, jak spojení funguje a co ho chrání.
+Control Center vám umožňuje pracovat mimo počítač přes dva vzdálené kanály — **vzdálenou telefonní aplikaci** a **chatový most Slack** — oba jsou navržené tak, aby váš server zůstal soukromý a nepotřeboval otevřené příchozí porty.
 
-## Jak se telefon dostane k serveru
+## Vzdálené ovládání a mobil
 
-Párování nese **deskriptor spojení**: každou cestu k serveru (LAN, tailnet, veřejné `wss://`, přeposílač) plus otisk identity serveru. Telefon je zkusí a použije tu nejlepší, kterou dosáhne. Když žádná není dosažitelná, jde přes **přeposílač**: server se připojí do místnosti na zprostředkovateli přeposílání, která je přístupná jen na pozvání, a spárovaní klienti se připojí s krátkodobými přístupovými tokeny.
+Když párujete telefon (**Nastavení → Vy → Vaše zařízení**), QR kód obsahuje **fragment** URL (`https://<pwa-host>/#<payload>`) s každou dosažitelnou cestou (LAN, tailnet, veřejný `wss://`, relé), ID zařízení, párovací klíč a platnost 30 dní. Prohlížeče nikdy neposílají fragmenty URL hostiteli.
 
-Každá relace, přímá i přes přeposílač, je šifrovaná od konce ke konci mezi telefonem a serverem. Přeposílač předává záznamy, které nedokáže dešifrovat, ale vidí IP adresy, velikosti a časování a mohl by provoz zahodit nebo zpozdit. Server a služby, se kterými mluví, pořád vidí tvůj obsah, a šifrování při přenosu nešifruje data uložená na serveru.
+- **Nejdřív přímo, náhradně přes relé:** telefon vybere nejlepší dostupnou cestu. Pokud žádná není dostupná, obě strany se připojí do místnosti na **relé**, která je přístupná jen na pozvání, a přeposílá rámce **šifrované od konce ke konci** (relé vidí IP adresy, velikosti a časování, nikdy ne otevřený text).
+- **Připnutí otisku:** telefon při prvním připojení potvrdí a připne identitu serveru a budoucí neshody odmítne.
+- **Ověřený neznamená důvěryhodný:**
+  - Každý požadavek stále kontroluje **členství v pracovním prostoru** a **oprávnění k repozitářům**.
+  - Telefony jsou **klienti nižší úrovně** — správa zařízení, zálohy a exporty, SSO, servery MCP, prostředí, řízení flotily a převzetí jsou blokovány bez ohledu na roli.
+  - Přístup telefonu k MCP je omezen na malý seznam povolených ticketů, agentů a prostorů.
+  - **Limity požadavků:** 120 volání za minutu (30 změn) sdílených napříč zařízeními uživatele. Odvolání zařízení ukončí aktivní relace během několika sekund.
+  - Upozornění push na pozadí neobsahují žádný text zpráv.
 
-## Odkaz pro párování
+*(Poznámka: odkazy QR pro telefon a odkazy `cc_server pair --client-url` pro web a desktop mají různé formáty a nelze je zaměňovat.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Chatové mosty (Slack)
 
-Payload jede ve **fragmentu** URL, v části za `#`, kterou prohlížeč hostiteli stránky neposílá. Nese deskriptor spojení, nové id zařízení, klíč pro párování a čas vypršení. Telefon uloží párování do zařízení a fragment odebere z adresního řádku. Kód samotné aplikace fragment přečíst umí, takže používej důvěryhodného hostitele aplikace a s odkazem zacházej jako s tajemstvím.
+Most pro Slack dělá ze Slacku živý kanál ve vašem pracovním prostoru bez hostování veřejného webhooku:
 
-Odkazy mají dva tvary a **nejdou zaměnit**. QR kód pro telefon z **Nastavení → Vy → Vaše zařízení** je úplný deskriptor výše pro aplikaci Remote. `cc_server pair --client-url` vypíše jednodušší odkaz (URL serveru, id zařízení a klíč) pro klienty **webového** a **desktopového** typu. Obě přihlašovací údaje vyprší po 30 dnech a celoserverové zásady stáří zařízení a časového limitu nečinnosti je mohou ukončit dřív.
+- **Pouze odchozí spojení:** vaše vlastní aplikace Slack používá **Socket Mode**; sdílená aplikace Control Center směruje odkazy přes Connect a dotazuje se na ně metodou long polling. Nic se nepřipojuje k vašemu serveru.
+- **Identita a členství u každé události:** nepropojení uživatelé, nečlenové a role jen pro čtení (`viewer`/`guest`) jsou odmítnuti s vysvětlením přímo ve vlákně. Propojení probíhá přes jednorázový kód v přímé zprávě nebo ověřenou shodou e-mailu a nikdy nenahrazuje členství.
+- **Příkazy připravují, lidé vytvářejí:** `/cc ticket` jen vytvoří soukromý koncept v Nastavení, dokud odesílatel nepotvrdí.
+- **Ozvěny a návrh karet:** příchozí zprávy nesou štítek původu, aby se nevracely zpět. Jedna živá **karta úkolu** se aktualizuje přímo nad odpovědí (streamování vyžaduje placenou funkci Slacku Agents & AI Apps; jinak se odpovědi odešlou celé). Přihlašovací údaje bota jsou uloženy vedle databáze pracovního prostoru (ze záloh databáze se vynechávají).
 
-Při prvním použití telefon požádá o potvrzení serveru a pak připne jeho otisk. Server, jehož identita se později změní, se odmítne; když jsi ho opravdu nahradil, spáruj znovu přes důvěryhodný kanál.
+## Související návody
 
-## Model přístupu
+- [Telefonní aplikace a párování zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)
+- [Slack a chatové mosty](/cs-CZ/prirucka/navody/integrace-slack/)
 
-Spárované zařízení je **ověřené, ale nedůvěryhodné**. Několik nezávislých bran brání tomu, aby uniklé párování dalo plné ovládání serveru:
+## Související koncepty
 
-- **Členství je hranice.** Párování dokazuje, které zařízení jsi. Co smíš číst nebo měnit, plyne z tvé role v pracovním prostoru, který každý požadavek uvádí, a kontroluje se při každém volání, a pro cokoli, co ukazuje kód, z tvých oprávnění k repozitářům. Zařízení, jehož uživatel není členem, se odmítne se zprávou „Není členem tohoto pracovního prostoru“.
-- **Telefon je nižší úroveň.** Operace vyhrazené plným klientům se pro telefon odmítnou bez ohledu na roli jeho uživatele: správa spárovaných zařízení, zálohy a exporty, jednotné přihlášení, servery MCP, prostředí, řízení procesů a flotily a převzetí běžícího agenta.
-- **Málo nástrojů MCP.** Pokud telefon volá nástroje MCP, nabídne se jen krátký seznam povolených nástrojů pro tickety, agenty, prostory a zprávy.
-- **Limity na osobu.** Provoz vzdáleného ovládání je omezen na 120 volání za minutu, z toho 30 změn, sdílených napříč všemi zařízeními jednoho člověka.
-- **Okamžité odvolání.** Odvolání zařízení ukončí jeho otevřené relace během několika sekund.
-
-## Živé aktualizace
-
-Spárovaný telefon dostává stejné živé aktualizace jako desktop: nové zprávy agentů, tickety přiřazené tobě, čekající schválení. Server přepošle událost jen pro pracovní prostor, jehož jsi členem. Když jsou zapnutá oznámení na pozadí, telefon dostává upozornění i se zavřenou aplikací; ta neobsahují text zprávy.
-
-## Viz také
-
-- [Používání Control Center v telefonu](/cs-CZ/prirucka/navody/pouziti-telefonu/)
-- [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)
-- [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/): kam telefon patří mezi úrovně klientů
-- [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/): rozsah po voláních, o který se to opírá
-- [Multiplayer — identita, členství a přítomnost](/cs-CZ/prirucka/koncepty/multiplayer/): role, členství a oprávnění k repozitářům
+- [Architektura a nasazení](/cs-CZ/prirucka/koncepty/architektura/)
+- [Oprávnění, role a SSO](/cs-CZ/prirucka/koncepty/autorizace/)

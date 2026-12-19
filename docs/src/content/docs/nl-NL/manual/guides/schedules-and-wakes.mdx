@@ -1,92 +1,72 @@
 ---
-title: Schema's en wekbeurten
-description: Wek een agent later op, volgens een schema of wanneer er iets gebeurt, bekijk wat er wacht, en wat er gebeurt bij een herstart of een gebruikslimiet.
+title: Schema's en wekbeurten bij gebeurtenissen
+description: Wek agents later op met een interval, een cron of een repository-gebeurtenis in plaats van te pollen, en beheer wachtende wekbeurten en limieten.
 slug: nl-NL/handleiding/gidsen/schemas-en-wekbeurten
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Een agent slaapt niet en blijft ook niet herhaaldelijk controleren terwijl hij wacht. De agent of jij zet een **wekbeurt** klaar: een duurzaam verzoek om de run van de agent in een gesprek op een tijdstip of wanneer er iets gebeurt te starten of voort te zetten. Wekbeurten worden bewaard in de database van de werkruimte, dus ze overleven een herstart.
+Agents slapen of pollen nooit terwijl ze wachten. In plaats daarvan plant jij of de agent een **wekbeurt**: een duurzame databasevermelding die een run op een vast tijdstip start of voortzet, of wanneer een gebeurtenis plaatsvindt, en die serverherstarts overleeft.
 
-## Zelf een agent inplannen
+## Een schema maken
 
-Typ een van deze in het invoerveld van een gesprek:
+Typ `/loop` (start meteen) of `/schedule` (wacht op het tijdstip) in een willekeurige composer:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` zonder `every` bepaalt zelf het tempo: na elke run kiest de agent de volgende vertraging, 1 tot 60 minuten. Elke vorm staat in [Slash-commando's](/nl-NL/handleiding/referentie/slash-commandos/).
+- `--max <N>` begrenst het aantal runs; `--days <N>` stelt de duur in (standaard 30, maximaal 365); `--budget <dollars>` begrenst de totale uitgave (standaard `$50` of het standaardbedrag van de werkruimte).
+- `HH:MM` en cron gebruiken de tijdzone van de werkruimte; ISO-tijdstempels zonder offset gebruiken UTC. De composer toont wanneer het schema afgaat en valideert voordat je verzendt.
 
-- `--max <N>` begrenst de runs, `--days <N>` beëindigt het schema na zoveel dagen (standaard 30, maximaal 365), en `--budget <dollars>` begrenst wat het schema in totaal mag uitgeven (anders het standaardbudget van de werkruimte, om mee te beginnen 50 dollar).
-- `/loop` start de eerste run meteen. `/schedule` wacht op zijn tijdstip. `HH:MM` en cron-tijden worden gelezen in de tijdzone van de werkruimte; een ISO-tijd zonder offset is UTC.
+Of maak er één visueel aan onder **Instellingen → Werkruimte → Schema's → Nieuw schema** (ook beschikbaar om te pauzeren, hervatten of verwijderen op de **telefoon**, waar **Herhalen** een terugkerende prompt start).
 
-De composer helpt je ze te schrijven. Een regel boven je tekst leest het commando dan terug: wanneer het wordt aangeroepen, wanneer het eindigt, en wat er nog ontbreekt. Als je op Enter drukt bij een commando dat niet gelezen kan worden, zegt die regel wat er mis is en blijft je concept staan.
+## Gebeurtenisbewakingen ingesteld door agents
 
-Je kunt ook een schema maken onder **Instellingen → Werkruimte → Schema's** met **Nieuw schema**: kies de space, het gesprek en de agent, wanneer het afgaat, waarmee elke run begint, een einde, een limiet voor runs en een kostenlimiet.
-
-## Wat agents inplannen
-
-Agents gebruiken de tool `wake_me` voor dezelfde dingen, en voor bewakingen:
+Agents gebruiken `wake_me` voor schema's (max. 30 dagen, standaard 7) en **bewakingen**, `list_wakes` om ze te bekijken en `cancel_wake` om ze te verwijderen:
 
 | Bewaking | Activeert wanneer |
 | --- | --- |
-| `on:pr_checks` | De controles van de pull request van de space zijn klaar |
-| `on:pr_review` | De pull request van de space krijgt een review of een antwoord |
-| `on:pr_merged` | De pull request van de space wordt samengevoegd |
-| `on:environment` | Een taak van de omgeving van de space eindigt, of de omgeving wordt klaar |
-| `on:ticket:<id>` | Een ticket wordt afgehandeld |
+| `on:pr_checks` | PR-checks zijn klaar (ondersteunt `owner/repo#N`) |
+| `on:pr_review` | Een pull request krijgt een review of een antwoord |
+| `on:pr_merged` | PR wordt samengevoegd |
+| `on:environment` | Een taak van de omgeving van de ruimte eindigt, of de omgeving wordt klaar |
+| `on:ticket:<id>` | Ticket wordt afgerond |
 | `on:pipeline_run:<id>` | Een pipeline-run eindigt |
 
-- Een bewaking van een pull request hoort de eigen pull request van de space, of één pull request die ze noemt (`on:pr_checks:acme/shop-ui#12`).
-- Bewakingen worden niet geactiveerd door de eigen acties van de agent.
-- Het schema van een agent moet een limiet voor runs of een einde hebben. Het eindigt standaard na 7 dagen en maximaal na 30.
-- Een agent laat met `list_wakes` zien wat er op hem wacht, en annuleert wat hij zelf heeft ingesteld met `cancel_wake`.
-- Op de ingebouwde harness kan een agent ook een commando [op de achtergrond](/nl-NL/handleiding/referentie/agenttools/#bash-op-de-achtergrond) starten en wordt hij gewekt wanneer het afsluit.
+De eigen acties van een agent activeren nooit zijn bewakingen. In de ingebouwde harness wekken achtergrond-`bash`-commando's de agent ook wanneer ze eindigen.
 
-## Zien wat wacht
+## Wekbeurten bekijken en beheren
 
-**In het gesprek.** Wanneer er wekbeurten op een agent wachten, toont een chip in de kop van de space hoeveel er zijn (**2 wekbeurten**, of **1 vastgehouden**) en opent de lijst; de sectie **Wekt** van het paneel **Algemeen** toont dezelfde lijst. Elke wekbeurt zegt waar hij vandaan komt (**Doel**, **Schema**, **Bewaking**, **Antwoord van** een agent, **Limiet gereset**, **Herstel**, …), wanneer hij aan de beurt is en waarom hij wordt vastgehouden.
+- **In een gesprek:** klik op de wekbeurt-chip in de ruimtekop (bijv. `2 wakes` / `1 held`) of open **Algemeen → Wekbeurten**.
+  - **Nu afleveren / Hervatten:** alleen de persoon voor wie de wekbeurt handelt.
+  - **Wekbeurt annuleren:** iedereen met ruimtetoegang.
+- **Pagina Schema's (** Instellingen → Werkruimte → Schema's **):** toont schema's en bewakingen op status (met de eerstvolgende 3 cron-tijden). Iedereen met ruimtetoegang kan **Pauzeren** / **Verwijderen**; alleen de eigenaar (of een beheerder voor niet-toegewezen agentschema's) kan **Hervatten** / **Verlengen**.
 
-| Knop | Wat het doet | Wie kan |
-| --- | --- | --- |
-| **Nu afleveren** | Levert een wachtende wekbeurt meteen af | Alleen de persoon voor wie de wekbeurt handelt |
-| **Hervatten** | Geeft een vastgehouden wekbeurt vrij | Alleen de persoon voor wie de wekbeurt handelt |
-| **Wekbeurt annuleren** | Annuleert die | Iedereen met toegang tot de space |
+Geplande runs voegen zich nooit samen met een beurt die al loopt (triggers die tijdens een lopende beurt afgaan, worden stilletjes overgeslagen, tenzij ingesteld om te wachten), en sturen geen melding als ze schoon eindigen zonder iemand te vermelden.
 
-**De pagina Schema's.** **Instellingen → Werkruimte → Schema's** toont elk schema en elke bewaking die je kunt zien, gegroepeerd op status; een cron-schema toont zijn volgende drie tijdstippen in jouw tijdzone.
+## Herstarten, stoppen en gebruikslimieten
 
-| Actie | Wie kan |
-| --- | --- |
-| **Pauzeren**, **Beëindigen** | Iedereen met toegang tot de space |
-| **Hervatten**, **Verlengen** | Alleen de eigenaar ervan (een werkruimtebeheerder voor een schema dat een agent zonder persoon heeft gemaakt) |
-
-Op de telefoon start **Herhalen** op het doelenscherm een herhalende prompt (elke zoveel minuten of uur, of zelfgestuurd) met een kostenlimiet en een einde, en op het scherm **Schema's** pauzeer, hervat en beëindig je schema's.
-
-## Hoe een schema draait
-
-- De run van een schema voegt zich nooit bij een run die al bezig is. Als de agent bezig is wanneer een tijdgebonden schema afgaat, wordt die aanroep stilletjes overgeslagen, tenzij het schema wacht tot de agent vrij is.
-- Een run die een schema of bewaking heeft gestart en die zonder problemen eindigt, meldt zich niet bij jou, tenzij er iemand in wordt genoemd.
-
-## Stoppen, herstarten en gebruikslimieten
-
-- **Stoppen.** Op **Stoppen** drukken bij de run van een agent houdt zijn wachtende wekbeurten vast (die welke niet bij een doel horen) en de berichten die jij voor hem in de wachtrij hebt gezet. Ze wachten op **Hervatten** of **Vastgehouden berichten verzenden**.
-- **Een herstart van de server.** Een run die je zelf hebt gestart, wordt niet vanzelf opnieuw uitgevoerd: hij laat een vastgehouden **Herstel**-wake achter, en hij gaat verder wanneer je op **Hervatten** drukt.
-- **Een gebruikslimiet van de provider.** Wanneer een run stopt bij de gebruikslimiet van een provider en de provider zegt wanneer die wordt gereset (binnen 7 dagen), wordt de run gepauzeerd. Een run die de server heeft gestart, zoals een segment van een doel of de run van een schema, wordt zelf hervat 30 seconden na de reset. Een run die jij hebt gestart wacht op jou: het gesprek toont **Gepauzeerd bij** de **gebruikslimiet van de provider. De limiet wordt gereset om** een tijdstip, met **Hervatten** (alleen jij) en **Annuleren** (iedereen in de space).
+- **Stopknop:** houdt openstaande wekbeurten die niet bij een doel horen en wachtende sturingsberichten vast totdat je op **Hervatten** / **Vastgehouden berichten verzenden** klikt.
+- **Serverherstart:** onderbroken runs die door een persoon zijn gestart, laten een vastgehouden **Herstel**-wekbeurt achter die op **Hervatten** wacht (ze starten nooit zonder vraag opnieuw).
+- **Limiet van de provider bereikt:** runs die door de server zijn gestart, hervatten automatisch 30 seconden na de reset (als de reset binnen 7 dagen valt); runs die door een persoon zijn gestart, pauzeren met **Hervatten** / **Annuleren**.
 
 ## Limieten van de werkruimte
 
-Een beheerder van de werkruimte stelt de limieten op dezelfde pagina in, onder de lijst:
+Beheerders stellen standaardinstellingen in onder **Instellingen → Werkruimte → Schema's**:
 
-- **Limieten voor schema's**: hoeveel actieve of gepauzeerde schema's één agent in één gesprek mag houden (10), over de werkruimte heen (50), en in de hele werkruimte (500); de standaard kostenlimiet van een schema (50 dollar); en de tijdzone die cron-schema's en het dagelijkse overzicht gebruiken (in het begin UTC).
-- **Als niemand antwoordt**: hoe lang een run die de server heeft gestart wacht op het antwoord of de goedkeuring van een persoon (standaard 72 uur), en het uur van de dagelijkse samenvatting. Zie [Als niemand antwoordt](/nl-NL/handleiding/gidsen/doel-nastreven/#als-niemand-antwoordt).
+- **Schemalimieten:** maximum aantal actieve en gepauzeerde schema's per gesprek (`10`), per agent (`50`), per werkruimte (`500`), standaard kostenlimiet (`$50`) en tijdzone (`UTC`).
+- **Als niemand antwoordt:** time-out voor goedkeuringen en vragen bij runs die door de server zijn gestart (standaard **72 uur**, bereik 1 u–7 d) en het uur van de dagelijkse samenvatting.
 
-## Zie ook
+## Gerelateerde gidsen
 
-- [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/)
-- [Agents laten samenwerken](/nl-NL/handleiding/gidsen/agents-laten-samenwerken/)
-- [Slash-commando's](/nl-NL/handleiding/referentie/slash-commandos/)
-- [Tools voor wekbeurten en doelen](/nl-NL/handleiding/referentie/mcp-tools/#tools-voor-wekbeurten-en-doelen)
+- [Langlopende doelen](/nl-NL/handleiding/gidsen/doel-nastreven/)
+- [Agenten parallel en samen uitvoeren](/nl-NL/handleiding/gidsen/parallelle-agenten/)
+- [Pipelines en triggers](/nl-NL/handleiding/gidsen/pipeline-maken/)
+
+## Gerelateerde concepten
+
+- [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)

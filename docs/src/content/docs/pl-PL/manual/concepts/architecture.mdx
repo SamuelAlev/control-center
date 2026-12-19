@@ -1,41 +1,50 @@
 ---
-title: Architektura
-description: Jak zbudowane jest Control Center, gdzie leżą Twoje dane i poświadczenia oraz co opuszcza serwer.
-dateModified: 2026-09-19
+title: Architektura i wdrażanie
+description: Jeden serwer headless zasilający cienkie klienty (desktopowy, webowy i na telefon) — gdzie znajdują się Twoje dane, co opuszcza serwer i jak wdrożyć.
 slug: pl-PL/podrecznik/koncepcje/architektura
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Jeden serwer, cienkie klienty
+Control Center składa się z jednego serwera bez interfejsu (**`cc_server`**) i cienkich klientów, które wyświetlają jego stan i przekazują działania. Zamknięcie wszystkich klientów nie zatrzymuje agentów, potoków ani harmonogramów, które nadal działają.
 
-Control Center to jeden serwer headless, `cc_server`, oraz klienty, które go wyświetlają. Serwer przechowuje każdą bazę danych, uruchamia każdego agenta, potok i harmonogram oraz wykonuje każde wywołanie do GitHuba, Lineara, Google i dostawców modeli. Aplikacja desktopowa, aplikacja webowa i telefon jedynie pokazują stan serwera i przekazują to, co robisz. Zamknij wszystkie klienty, a praca trwa dalej; otwórz inny i zobaczysz ten sam stan. [Wdrażanie i klienci](/pl-PL/podrecznik/koncepcje/wdrazanie/) opisuje sposoby jego uruchamiania.
+## Gdzie znajdują się Twoje dane i poświadczenia
 
-## Twoje dane
+- **Globalna baza danych (`global.db`):** osoby, sparowane urządzenia i lista obszarów roboczych.
+- **Bazy danych obszarów roboczych (`<id>/workspace.db`):** agenty, repozytoria, przestrzenie, zgłoszenia, dokumenty, pamięć, potoki, logi i uprawnienia — tworzone kopie zapasowe, eksportowane lub usuwane jako jedna całość.
+- **Poświadczenia przechowywane na serwerze:** Twoje dane uwierzytelniające GitHub, GitLab, Bitbucket, Linear, Google i dostawców modeli pozostają na serwerze (klienty przechowują wyłącznie własne poświadczenie sparowania urządzenia).
+- **Brak niejawnego obszaru roboczego:** każde żądanie wskazuje swój `workspace_id` i sprawdza członkostwo na miejscu.
 
-Serwer przechowuje małą bazę ogólnoserwerową (osoby, sparowane urządzenia, listę obszarów roboczych) i jedną bazę na [obszar roboczy](/pl-PL/podrecznik/koncepcje/obszary-robocze/), w jego własnym folderze razem z worktree'ami i plikami tego obszaru, więc obszar roboczy jest kopiowany zapasowo, eksportowany lub usuwany jako jedna całość.
+## Desktop, web i telefon
 
-Żadna sesja nie ma „bieżącego obszaru roboczego”: każde żądanie wskazuje obszar roboczy, dla którego jest, a serwer sprawdza przy każdym z nich Twoje członkostwo i rolę w tym obszarze. Dwie osoby lub dwa Twoje własne urządzenia mogą równocześnie pracować na tym samym serwerze w różnych obszarach roboczych.
+| Klient | Rola | Hostuje serwer? |
+| --- | --- | :---: |
+| **Aplikacja desktopowa** (macOS, Windows, Linux) | Pełna aplikacja + powiadomienia systemowe, pigułka fokusu, wykrywanie w sieci LAN, czytnik w aplikacji (macOS/Windows), nagrywanie wydarzeń kalendarza | Opcjonalnie (**Uruchom w tej aplikacji**) |
+| **Aplikacja webowa** ([app.usectrl.dev](https://app.usectrl.dev) lub hostowana samodzielnie) | Ten sam interfejs w przeglądarce (nagrywa spotkania przez mikrofon i udostępnioną kartę lub ekran z dźwiękiem) | Nie |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) lub hostowana samodzielnie) | Instalowalna aplikacja na telefon do skrzynki, zatwierdzeń, czatu, zgłoszeń, PR-ów, planów i celów (bez terminali, edytorów i rigów) | Nie |
+| **Klienty MCP** | Edytory i CLI wywołujące `/mcp` i `/sse` | Nie |
+| **Węzły floty** (`cc_worker`) | Bezstanowe wykonawcy pobierające zadania z dzierżawą (bez piaskownicy; zwykłe uruchomienia agentów pozostają na `cc_server`) | Nie |
 
-Zmiany docierają do każdego podłączonego klienta na bieżąco. Gdy dwie osoby edytują to samo pole, wygrywa ostatni zapis, jaki serwer otrzyma. Kto jest online i gdzie się znajduje, pokazywane jest na żywo, ale nigdy nie zapisywane.
+### Sposoby wdrożenia
 
-## Twoje poświadczenia
-
-Twoje logowania do GitHub, GitLab, Bitbucket, Linear i Google są przechowywane na serwerze na Twoim koncie, więc każde używane przez Ciebie urządzenie je współdzieli, a żaden inny członek nie może ich odczytać. Tam również przechowywane są klucze i logowania do dostawców modeli. Klient przechowuje wyłącznie własne poświadczenie urządzenia dla każdego serwera, z którym się łączy.
-
-## Uruchomienia agentów
-
-Agenci działają na maszynie serwera, wewnątrz sandboxa systemu operacyjnego, jeśli taki istnieje. Każda rozmowa pracuje na własnej kopii repozytoriów obszaru roboczego, więc agenci nigdy nie dotykają Twojego checkoutu ani cudzych. Każde działanie agenta przechodzi przez [zabezpieczenia](/pl-PL/podrecznik/koncepcje/guardraile/) obszaru roboczego. Zobacz [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/).
+- **Na swoim komputerze:** wybierz **Uruchom w tej aplikacji** (uruchamia `cc_server` na loopbacku; zatrzymuje się po zamknięciu aplikacji).
+- **Serwer zawsze włączony:** uruchom `cc_server` na domowym serwerze, w maszynie wirtualnej lub na hoście Docker, aby praca działała 24/7 i była dzielona z zespołem (poza loopbackiem wymagany jest `wss://` z zaufanym TLS).
+- **Oba:** komputery stacjonarne zachowują listę serwerów w **Ustawienia → Serwer → Połączenie i status** i przełączają się na żywo bez restartu.
 
 ## Co opuszcza serwer
 
-- Wywołania do forge'ów, systemów śledzenia zadań, kalendarzy i dostawców modeli, które połączysz.
-- Logowania przez [Control Center Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/), jeśli serwer używa go zamiast własnych aplikacji dostawców.
-- Zaszyfrowany ruch przez przekaźnik, gdy telefon nie może połączyć się z serwerem bezpośrednio. Przekaźnik nie może go odczytać.
-- Pobierania, które serwer wykonuje dla siebie: modele działające na urządzeniu, edytor kodu, ceny modeli, informacje o wydaniach i Twoje kanały wiadomości.
-- [Analityka użycia](/pl-PL/podrecznik/dokumentacja-referencyjna/analityka-uzycia/), tylko jeśli właściciel serwera ją włączy.
+- Wywołania API do hostów kodu, systemów śledzenia zadań, kalendarzy i dostawców modeli, które skonfigurujesz.
+- Logowania przez [Control Center Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/) (jeśli włączone zamiast własnych aplikacji).
+- Szyfrowany end-to-end ruch przekaźnika, gdy telefon nie może połączyć się bezpośrednio.
+- Pobierania, które serwer wykonuje dla siebie: lokalne modele ML, zasoby edytora kodu, ceny modeli, informacje o wydaniach i Twoje kanały RSS.
+- Opcjonalna [analityka użycia](/pl-PL/podrecznik/dokumentacja-referencyjna/analityka-uzycia/) (wyłączona, chyba że właściciel serwera ją włączy).
+
+## Powiązane poradniki
+
+- [Instalacja](/pl-PL/podrecznik/instalacja/)
+- [Samodzielne hostowanie serwera i węzłów floty](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)
+- [Aplikacja na telefon i parowanie urządzeń](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/)
 
 ## Powiązane koncepcje
 
-- [Wdrażanie i klienci](/pl-PL/podrecznik/koncepcje/wdrazanie/): klienty i miejsce uruchamiania każdego elementu
-- [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/): jak wymuszana jest izolacja
-- [Cykl życia wysyłania agentów](/pl-PL/podrecznik/koncepcje/cykl-zycia-wysylania/): co się dzieje, gdy piszesz do agenta
+- [Obszary robocze i praca wieloosobowa](/pl-PL/podrecznik/koncepcje/obszary-robocze/)
+- [Aplikacja mobilna, mostki czatu i zdalny dostęp](/pl-PL/podrecznik/koncepcje/zdalne-sterowanie/)

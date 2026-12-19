@@ -1,78 +1,58 @@
 ---
 title: Quick start
-description: Install Control Center, configure one agent and watch it work on your repo.
+description: Set up Control Center and send your first task to an AI agent in five minutes.
 ---
 
-This is the shortest complete path from nothing to an agent running against your own code. Follow it in order; every step depends on the one before it.
+import { Steps } from '@astrojs/starlight/components';
 
-You need Git, a GitHub account and either a model-provider account (Anthropic, OpenAI, Codex, Cursor, Kimi Code, or any provider with an API key) or the Claude Code CLI already installed. Everything else is set up along the way.
+Follow these steps to go from a fresh install to an agent working on your repository.
 
-## Step 1: Install and launch
+**You'll need:** Git, a GitHub (or GitLab/Bitbucket) account, and either a model-provider account (Anthropic, OpenAI, Codex, Cursor, Kimi Code, or an API key) or the Claude Code CLI installed locally.
 
-Install Control Center as described in [Install](/manual/install/), then open it.
-
-On first launch the desktop shows **Welcome to Control Center**. Choose **Run in this app**. Control Center starts its own server on this machine; the **Server activity** panel shows its progress, then onboarding opens.
-
-:::note[Prefer not to install anything?]
-The same app runs in the browser at [app.usectrl.dev](https://app.usectrl.dev), but a
-browser tab cannot host the server, so you run one yourself. See
-[Install](/manual/install/#use-it-in-your-browser).
+:::tip[Joining a teammate's server?]
+Ask them for an invite or pairing link, click **Paste a pairing link** on first launch, and skip to **Step 5**.
 :::
 
-## Step 2: Work through onboarding
+<Steps>
 
-Onboarding runs its steps in order. On a desktop running its own server you are the server owner, so you see all of them:
+1. **Install and launch**
 
-1. **You**: choose your username.
-2. **Sign-in**: choose how this server signs people in to GitHub, Google Calendar and Linear — **Use Control Center's apps**, **Use my own apps**, or **Use a custom Connect server**. With your own apps, **Create my GitHub App** sets up GitHub in one step. You can change this later in **Settings → Server → Single sign-on**.
-3. **Connect**: sign in to GitHub, or paste a GitLab or Bitbucket token.
-4. **Workspace**: name your first workspace and optionally pick a logo. Creating it seeds six agents — a CEO plus `qa`, `architect`, `engineer`, `librarian` and `content-synthesizer` — and the built-in pipelines.
-5. **Sandbox**: records a sandboxing preference. Either choice lets you continue.
-6. **Adapter**: pick the adapter and model agents should default to. Choose **Control Center (built-in)**, then use the provider picker that appears to sign in to a model provider — the model list stays empty until one is connected. Your choice is set on every seeded agent.
-7. **Voice (optional)**: install an on-device speech model for dictation, or skip it.
+   Download and open the app (see [Install](/manual/install/)). On **Welcome to Control Center**, choose **Run in this app**. The **Server activity** panel tracks startup, then onboarding opens.
 
-Control Center then opens your workspace inbox.
+2. **Finish onboarding**
 
-:::note[What bounds an agent run]
-Agent commands run in the host's OS sandbox where one is available. Each conversation works in its own copy of your repositories. See [Sandbox and security](/manual/concepts/sandbox-security/) for what each platform supports.
-:::
+   - **You:** pick your username.
+   - **Sign-in:** choose **Use Control Center's apps** (fastest), **Use my own apps** (one-step **Create my GitHub App** available), or **Use a custom Connect server**.
+   - **Connect:** sign in to GitHub, or paste a GitLab or Bitbucket token.
+   - **Workspace:** name your first workspace. It starts with six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian`, and `content-synthesizer`) plus built-in pipelines.
+   - **Sandbox:** choose your sandboxing preference.
+   - **Adapter:** choose **Control Center (built-in)** and sign in to a model provider so the model list populates. Your choice applies to all six seeded agents.
+   - **Voice (optional):** install an on-device speech model for dictation, or skip for now.
 
-## Step 3: Add a repository
+3. **Add a repository**
 
-Go to **Settings → Workspace → Repositories** and click **Add repository**.
+   Open **Settings → Workspace → Repositories** and click **Add repository**. Browse the folders on the server machine, tick a Git checkout whose `origin` points at GitHub, GitLab, or Bitbucket, and register it.
 
-The dialog browses the folders on the machine running the server, starting from its user's home directory. Tick your checkout and register it. It must be a git checkout whose `origin` remote points at github.com, gitlab.com or bitbucket.org.
+4. **Check your agent's model**
 
-## Step 4: Check the agent's adapter and model
+   Open **Settings → Workspace → Agents**, select `engineer`, and confirm **Adapter** and **Model** are filled in. (Agents in additional workspaces you create later start blank and need both set.)
 
-Go to **Settings → Workspace → Agents** and select the `engineer` agent. On the **Settings** tab, check that **Adapter** and **Model** show what you picked in onboarding. Agents in a workspace you create later start without them: set both here and press **Save changes**.
+5. **Send a task**
 
-## Step 5: Send the agent a task
+   In the sidebar, click **+** beside **Spaces**, name the space, add `engineer` under **Add agents**, and click **Create**. Type a small task for your repo and press Enter.
 
-1. In the sidebar, find the **Spaces** section and click the **+** button.
-2. Name the space, add the `engineer` agent under **Add agents** and create it.
-3. Type a concrete, small task against the repo you registered and press Enter.
+   Control Center gives the space its own isolated copy of your repository. Your local checkout is never touched.
 
-Control Center gives this conversation its own copy of the workspace's repos and dispatches the run. Your source checkout is never touched.
+6. **Watch it run**
 
-## Step 6: Watch it work
+   The send button turns into a stop button while the agent streams its reasoning, tool calls, and edits. When it finishes, open **Settings → Workspace → Agents → `engineer` → Logs** to see the run summary, duration, and status.
 
-You should see, in order:
-
-- The composer's send button turn into a stop button, because an agent is working in this conversation
-- The agent's reasoning, tool calls and text streaming into the transcript
-- The send button come back when the run ends
-
-Then open **Settings → Workspace → Agents**, select the agent and check the **Logs** tab: one run row, with its status, duration and the adapter it ran on.
-
-That is the loop. Everything else in Control Center — pull-request review, pipelines, tickets, meetings, Slack — hangs off it.
+</Steps>
 
 ## Next steps
 
-- [Your first workspace](/manual/tutorials/first-workspace/): the same ground, slower, with the isolation model explained
-- [Review your first pull request](/manual/tutorials/first-pr/): take an agent's branch through review and merge
-- [The agent model](/manual/concepts/agent-model/): what an agent is made of
-- [Create and configure an agent](/manual/guides/create-agent/): the rest of the agent form
-- [Run an orchestration](/manual/guides/run-orchestration/): one goal, one approval, a generated pipeline
-- [Pair your phone](/manual/guides/pair-a-device/): follow the fleet from anywhere
-- [Deployment and clients](/manual/concepts/deployment/): how the desktop, web and phone clients relate to the server
+- [Your first workspace](/manual/tutorials/first-workspace/): walk through workspaces slowly and see how isolation works
+- [Review your first pull request](/manual/tutorials/first-pr/): review diffs, comment inline, and merge
+- [Spaces and conversations](/manual/guides/spaces/): threads, @-mentions, modes, and branching
+- [Plan mode and Plan Studio](/manual/guides/plan-studio/): turn big asks into an approved plan
+- [Phone app and device pairing](/manual/guides/pair-a-device/): steer agents and approve actions on the go

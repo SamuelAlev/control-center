@@ -1,117 +1,94 @@
 ---
-title: Dùng space
-description: Tạo không gian, đặt chế độ cho cuộc trò chuyện, quản lý người tham gia và quyền tự chủ, mở cuộc trò chuyện và luồng, rồi sắp xếp các không gian vào thư mục.
+title: Space và cuộc hội thoại
+description: Tạo phòng cho người và agent, trò chuyện, điều hướng agent đang chạy, nhắc đồng đội bằng @ và phân nhánh các cuộc hội thoại.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/space
-sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
+sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ---
 
-Một **space** là bề mặt nhắn tin trong Control Center: một phòng thuộc phạm vi không gian làm việc với một hoặc nhiều người tham gia (bạn và/hoặc agent), sở hữu một worktree copy-on-write cho mỗi kho mã mà nó được tạo ra.
+Một **space** là một phòng nơi bạn, đồng đội và các agent AI cùng làm việc về một chủ đề. Nếu bạn đính kèm kho mã, space sẽ có bản sao cô lập riêng của từng kho (được checkout dưới `repos/<name>/`) để agent không bao giờ chạm vào tệp cục bộ của bạn. Bỏ chọn kho mã với công việc không phải mã như đặc tả, nghiên cứu hoặc lập kế hoạch.
 
 ## Tạo một space
 
-1. Điều hướng đến **Không gian**
-2. Nhấp nút **+** bên cạnh tiêu đề Không gian
-3. Đặt **tên** cho nó
-4. Tùy chọn thêm agent từ không gian làm việc
-5. Khi không gian làm việc có bất kỳ kho mã nào, hãy chọn những kho mà space này
-   cấp phát worktree cho. Mặc định tất cả đều được chọn; bỏ chọn mọi kho mã sẽ tạo
-   một space không checkout gì cả
-6. Tùy chọn, chọn một **Thư mục**
-7. Nhấp **Tạo**
+1. Nhấp **+** bên cạnh **Không gian** trên thanh bên.
+2. Đặt tên cho space, tùy chọn thêm agent và chọn một **Thư mục**.
+3. Trong **Repo cần đưa vào**, giữ các kho mã mà chủ đề này cần (mặc định đã chọn tất cả; bỏ chọn tất cả cho một phòng chung).
+4. Nhấp **Tạo**.
 
-Các kho mã bạn chọn cũng quyết định ai có thể mở space. Chỉ những thành viên có quyền đọc trên tất cả chúng, và có đăng nhập forge của chính họ đọc được tất cả chúng, mới thấy space cùng mọi thứ trong đó: tin nhắn, kết quả tìm kiếm, nhật ký chạy, todo, hoạt động và thông báo. Một space không có kho mã nào thì mở cho mọi thành viên. Với một cuộc hội thoại mà toàn bộ không gian làm việc nên đọc được, hãy bỏ chọn mọi kho mã, hoặc chỉ giữ các kho mà ai cũng đọc được. Xem [Space đi theo kho mã của chúng](/vi-VN/so-tay/khai-niem/uy-quyen/#space-đi-theo-kho-mã-của-chúng).
+Trong khi space đang thiết lập các bản sao kho mã, các tin nhắn bạn gửi sẽ xếp hàng theo thứ tự và được gửi khi sẵn sàng. Dùng **Xem nhật ký** để kiểm tra **Nhật ký thiết lập** hoặc **Thử lại** nếu thiết lập thất bại.
 
-Chỉ một agent mới trả lời tin nhắn, nên một space không có agent sẽ không khởi chạy gì: ô soạn thảo cho biết điều đó và giữ tin nhắn của bạn cho đến khi bạn @ nhắc một agent, khi đó agent được thêm vào space và tin nhắn được gửi.
-
-Mỗi kho mã được checkout tại `repos/<name>/` bên trong space. Các skill mà một kho mã đi kèm có thể truy cập từ trình soạn dưới dạng `/skill:<repo>:<name>`. Xem [Skill theo phạm vi kho mã](/vi-VN/so-tay/khai-niem/mo-hinh-agent/#kỹ-năng-theo-phạm-vi-kho-mã).
-
-### Trong khi space đang được thiết lập
-
-Một space mới sẽ checkout các kho mã của nó trước khi agent có thể làm việc trong đó. Các tin nhắn bạn gửi trong lúc đó sẽ chờ và được gửi đi khi space đã sẵn sàng. **Xem nhật ký** mở **Nhật ký thiết lập** của space, trong khi thiết lập đang chạy hoặc sau khi nó thất bại; **Thử lại** khởi động lại thiết lập đã thất bại hoặc đã dừng.
-
-Một space được bắt đầu từ một ticket sẽ làm việc trên một nhánh được đặt tên theo **Mẫu tên nhánh** của không gian làm việc, mà quản trị viên đặt trong **Cài đặt → Không gian làm việc → Chung** (mặc định `{type}/{ticket-key}-{slug}`).
-
-## Đặt chế độ cho một cuộc trò chuyện
-
-Một cuộc trò chuyện mới bắt đầu ở chế độ **Agent**. Đổi chế độ từ hộp chọn chế độ ở tận cùng bên trái thanh công cụ của trình soạn, hoặc nhấn Shift+Tab để chuyển qua lại giữa chế độ plan và agent.
-
-Chế độ được lưu trên cuộc trò chuyện, nên cùng một agent có thể ở chế độ kế hoạch trong cuộc trò chuyện này và chế độ agent trong cuộc trò chuyện khác, ngay trong cùng một space. Hộp chọn chế độ chỉ đổi cuộc trò chuyện mà bạn đang soạn tin trong đó.
-
-:::caution[Hãy coi chừng huy hiệu cưỡng chế]
-Một huy hiệu xuất hiện bên cạnh hộp chọn chế độ khi các agent của space chạy trên một adapter không thể cưỡng chế chế độ bạn đã chọn. Chỉ harness tích hợp của Control Center mới lọc bề mặt công cụ và gác mọi lời gọi.
+:::note[Ai có thể xem một space]
+Chỉ các thành viên có thể đọc mọi kho mã đính kèm vào space mới có thể mở nó. Space không có kho mã nào thì mở cho toàn bộ không gian làm việc. Xem [Quyền, vai trò và SSO](/vi-VN/so-tay/khai-niem/uy-quyen/#mã-đi-theo-forge).
 :::
 
-Xem [Chế độ](/vi-VN/so-tay/khai-niem/che-do/) để biết mô hình đầy đủ.
+## Trò chuyện và điều hướng agent
 
-## Quản lý người tham gia và quyền tự chủ theo từng agent
+Gõ vào ô soạn thảo và nhấn Enter.
 
-Nhấp biểu tượng con người trong tiêu đề space để mở **Quản lý người tham gia**. Với mỗi agent đã có trong space, bạn có thể xóa nó, hoặc đặt **Tự chủ** của nó cho space này: **Mặc định**, **Chỉ đề xuất**, **Hành động khi được duyệt** hoặc **Hành động tự do**.
+- **Bản nháp và nội dung dán dài:** nhấn `Cmd/Ctrl+Shift+E` (hoặc nút mở rộng) để có thêm chỗ. Nội dung dán rất dài sẽ biến thành tệp đính kèm văn bản; `Cmd/Ctrl+Shift+V` dán trực tiếp.
+- **Đọc chính tả:** nhấp micro hoặc nhấn `Cmd/Ctrl+Shift+D` (bật/tắt hoặc **Giữ để nói** trong **Cài đặt → Bạn → Âm thanh**).
+- **Lệnh slash:** gõ `/` để xem `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` và nhiều lệnh khác. Xem [Lệnh slash, phím tắt và đường dẫn](/vi-VN/so-tay/tham-chieu/lenh-slash/).
+- **Sửa tin nhắn đã gửi:** di chuột qua một tin nhắn để sửa. Chọn **Hoàn nguyên về đó** để quay lại các tin nhắn và thay đổi tệp (có thể hoàn tác), hoặc **Gửi như tin nhắn mới**.
 
-Núm tự chủ được đặt theo từng cặp (space, agent), nên một agent bạn tin tưởng trong
-phòng này vẫn có thể bị giữ ở mức chỉ đề xuất trong phòng khác.
+Khi một agent đang chạy, văn bản thuần sẽ thành một **thẻ điều hướng** trong hàng đợi, được chèn vào ranh giới lượt tiếp theo. Nhấp **Điều hướng** để gửi nó trước các thẻ khác, hoặc **Dừng và gửi** (khi không agent nào nhận được điều hướng) để dừng và gửi ngay. Tin nhắn có chứa `@mention` hoặc bắt đầu bằng `/` không bao giờ điều hướng; chúng luôn được gửi bình thường.
 
-## Mở một cuộc trò chuyện
+Để dừng mọi agent trong cuộc hội thoại, xóa nội dung ô soạn thảo và nhấp nút **dừng**. Để chỉ dừng một agent, dùng tab hoạt động của nó hoặc **Quan sát → Trực tiếp**. Khi dừng, các thẻ điều hướng đang chờ (**Gửi các tin nhắn đang giữ**) và các lượt đánh thức sẽ được giữ lại (nhấp chip lượt đánh thức trong tiêu đề hoặc **Tiếp tục tất cả** trong **Chung → Lượt đánh thức**).
 
-Một space chứa nhiều cuộc trò chuyện cùng lúc, mỗi cuộc có lịch sử, phiên agent và chế độ riêng, tất cả dùng chung worktree của space. Hãy dùng nó để chạy công việc song song với cùng một agent và worktree.
+### Phê duyệt và câu hỏi
 
-**Cuộc trò chuyện mới** nằm trong menu tab mới của trình soạn thảo và tạo một cuộc trò chuyện không có tiêu đề; agent Content synthesizer sẽ đặt tên cho nó theo tin nhắn đầu tiên.
+- **Phê duyệt:** khi một hành động cần quyền, một thẻ phê duyệt sẽ xuất hiện phía trên ô soạn thảo: **Phê duyệt**, **Từ chối**, hoặc **Phê duyệt trong 8 giờ** (áp dụng cho space này). Các lần chạy bạn khởi động chờ 1 giờ trước khi tự động từ chối; các lần chạy do máy chủ khởi động chờ 72 giờ theo mặc định.
+- **Câu hỏi:** agent hỏi bằng một thẻ có đánh số. Dùng **Tiếp tục** (`Cmd/Ctrl+Enter`) cho lựa chọn nhiều đáp án hoặc câu trả lời gõ tay, hoặc **Bỏ qua** để để agent chọn mặc định.
+- **Tạo tác:** các đầu ra đã công bố (markdown, bảng, biểu đồ, sơ đồ, mã, JSON) xuất hiện dưới dạng thẻ. Nhấp **Mở trong tab** hoặc duyệt **Tạo tác**, nơi bạn cũng có thể khôi phục các phiên bản trước.
 
-Đóng tab của một cuộc trò chuyện sẽ lưu trữ nó, trừ khi đó là cuộc trò chuyện đang hoạt động cuối cùng của space hoặc một agent vẫn đang làm việc trong đó. Nhấn Cmd+Shift+T (Ctrl+Shift+T trên Windows và Linux) để mở lại tab vừa đóng, hoặc chọn **Cuộc trò chuyện đã lưu trữ** trong menu tab mới để lấy lại một cuộc cũ hơn.
+### Yêu cầu agent thay đổi Control Center
 
-Trạng thái đã đọc thuộc về từng cuộc trò chuyện, và thuộc về bạn: đọc một cuộc trò chuyện sẽ để các cuộc khác trong space ở trạng thái chưa đọc, và việc thành viên khác đọc nó không xóa trạng thái đó cho bạn.
+Trong một lần chạy do bạn khởi động, bạn có thể yêu cầu bằng tiếng Anh thông thường: *"tạo một space riêng cho việc tái cấu trúc billing với api-server"*, hoặc yêu cầu đổi tên/lưu trữ space, dừng/tiếp tục lần chạy, hoặc quản lý pipeline và lịch. Agent hành động với quyền của bạn và yêu cầu phê duyệt (việc xóa hoặc thay đổi các tự động hóa chạy không có người giám sát luôn hỏi mỗi lần, không có tùy chọn 8 giờ).
 
-## Bắt đầu một luồng
+## Nhắc agent và đồng đội bằng @
 
-Di chuột qua bất kỳ tin nhắn nào và chọn **Bắt đầu luồng**. Thao tác này mở một
-cuộc trò chuyện neo vào tin nhắn đó: điểm neo gieo vào ngữ cảnh agent của cuộc trò
-chuyện mới một dòng, còn lịch sử của cuộc trò chuyện mẹ **không** được sao chép.
+Gõ `@` để tự động hoàn thành tên agent hoặc đồng đội, hoặc viết trực tiếp tên:
 
-Khi một luồng đã có phản hồi, tin nhắn mà nó treo vào sẽ hiển thị ai đã nói, số phản hồi và thời điểm phản hồi cuối cùng. Nhấp vào dòng đó để mở tab của luồng. Luồng không lồng nhau, và xóa tin nhắn neo sẽ xóa luồng.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Sắp xếp không gian vào thư mục
+- **Agent:** các agent được nhắc sẽ tự động tham gia space và chạy song song. Khi không có `@mention`, Control Center sẽ chọn người phản hồi gần nhất, chủ cuộc hội thoại, hoặc agent cấp cao nhất đầu tiên.
+- **Khớp tên:** khớp chính xác hoặc khớp tiền tố, không phân biệt hoa thường (`@arch` khớp với `architect`). Các lượt nhắc trong ô soạn thảo dừng ở dấu gạch ngang, dấu chấm hoặc khoảng trắng, nên hãy đặt tên agent bằng một từ hoặc dùng dấu gạch dưới. `@alice` đứng một mình không có tác vụ thì không gửi gì cả.
+- **Đồng đội:** bất kỳ `@token` nào không khớp với agent sẽ thông báo cho thành viên không gian làm việc đó mà không khởi động lần chạy agent nào.
+- **Nhắc giữa các agent:** khi lượt của một agent kết thúc suôn sẻ, tối đa ba `@mentions` chính xác (giữ nguyên dấu gạch ngang) sẽ đánh thức các agent đó với giới hạn độ sâu 3 và không có vòng lặp (`A → B → A`). Để bàn giao đáng tin cậy bên ngoài space, agent dùng `send_to_agent`, `ask_agent` hoặc `delegate_task`.
 
-Thư mục nhóm các không gian trong thanh bên theo bất cứ điều gì phù hợp với công việc của bạn: một dự án, một tính năng, một kho mã, một nhánh. Nhấp chuột phải vào phần trống của danh sách rồi chọn **Thư mục mới**, hoặc kéo một không gian thả lên không gian khác. Mỗi không gian chỉ nằm trong một thư mục tại một thời điểm, và điều này giống nhau với mọi người có thể thấy thư mục đó.
+## Cuộc hội thoại, luồng và chế độ
 
-Nhấp chuột phải vào một thư mục (hoặc dùng nút xuất hiện khi di chuột vào) để:
+Một space chứa nhiều **cuộc hội thoại** dùng chung các bản sao kho mã. Dùng menu `+` của trình soạn thảo → **Cuộc trò chuyện mới** để chạy các chủ đề song song. Đóng một tab sẽ lưu trữ nó (`Cmd/Ctrl+Shift+T` hoặc **Cuộc trò chuyện đã lưu trữ** sẽ khôi phục nó).
 
-- **Ghim thư mục** để giữ nó ở đầu danh sách của bạn.
-- **Đổi tên thư mục** hoặc **Tùy chỉnh…** để đặt biểu tượng, emoji hoặc chữ viết tắt gồm một đến ba chữ cái,
-  và màu sắc.
-- **Chia sẻ…** để mở cho người khác hoặc cho toàn bộ không gian làm việc.
-- **Di chuyển lên** / **Di chuyển xuống** để sắp xếp lại thứ tự.
-- **Xóa thư mục**. Các không gian bên trong vẫn còn và không nằm trong thư mục nào, trừ khi bạn chọn ô đánh dấu để xóa luôn chúng.
+Di chuột qua bất kỳ tin nhắn nào và chọn **Bắt đầu luồng** để tạo một cuộc hội thoại không lồng nhau, neo vào tin nhắn đó mà không sao chép lịch sử của cuộc hội thoại mẹ.
 
-### Chia sẻ thư mục
+Đặt **chế độ** của cuộc hội thoại từ phía bên trái thanh công cụ ô soạn thảo (`Shift+Tab` chuyển đổi Agent/Plan). Một huy hiệu sẽ cảnh báo nếu adapter của agent không thể áp dụng chế độ đã chọn.
 
-Thư mục mới chỉ riêng bạn thấy. Chia sẻ thư mục sẽ cấp cho một người, hoặc cho mọi thành viên không gian làm việc, một vai trò trên thư mục đó, và vai trò này áp dụng xuống các không gian được xếp trong thư mục:
+## Phân nhánh, nhân bản hoặc xuất một cuộc hội thoại
 
-| Vai trò trong thư mục | Trong thư mục | Trong các không gian của thư mục |
-|---|---|---|
-| Người xem | Thấy thư mục | Đọc các không gian |
-| Người chỉnh sửa | Đổi tên, tùy chỉnh, xếp vào và gỡ ra khỏi thư mục | Đọc và đăng bài |
-| Chủ sở hữu | Cũng chia sẻ và xóa thư mục | Đọc và đăng bài |
+Chạy `/tree` để xem cây tin nhắn (nhánh đang dùng được đánh dấu **Trên nhánh này**):
 
-Vì vậy, xếp một không gian riêng tư vào thư mục đã chia sẻ sẽ mở không gian đó cho những người trong thư mục, nên bạn cần có quyền chia sẻ không gian ấy. Gỡ không gian ra, hoặc xóa thư mục, sẽ đóng lại quyền truy cập của họ. Thư mục không bao giờ mở mã nguồn: một không gian có kho mã vẫn cần [quyền truy cập kho mã](/vi-VN/so-tay/khai-niem/uy-quyen/#space-đi-theo-kho-mã-của-chúng) riêng của từng người đọc.
+- **Tiếp tục từ đây:** di chuyển con trỏ để tin nhắn tiếp theo của bạn thử một hướng mới mà không mất các tin nhắn cũ. Các tệp kho mã của bạn giữ nguyên.
+- **Nhân bản thành cuộc hội thoại mới:** sao chép lịch sử đến điểm đó vào một cuộc hội thoại mới trong cùng space.
+- **Hoàn nguyên về đây:** ẩn các tin nhắn sau đó và khôi phục các tệp kho mã về lượt đó (có thể hoàn tác bằng **Hoàn tác hoàn nguyên**).
 
-### Sắp xếp thanh bên
+Xuất bất kỳ bản ghi nào bằng `/export` (HTML độc lập với các thẻ công cụ thu gọn được) hoặc `/dump` (sao chép Markdown vào clipboard của bạn).
 
-Nút sắp xếp phía trên danh sách sắp xếp các không gian, bên trong mỗi thư mục và các không gian nằm dưới thư mục, theo **Tin nhắn người dùng gần nhất**, **Ngày tạo** hoặc **Thủ công**. Di chuyển một không gian lên hoặc xuống sẽ chuyển sang **Thủ công**, bắt đầu từ thứ tự đang hiển thị trên màn hình. Cách sắp xếp, các thư mục bạn ghim và thứ tự thư mục chỉ thuộc về riêng bạn và theo bạn qua các thiết bị; đồng nghiệp vẫn giữ cách sắp xếp của họ.
+## Quản lý người tham gia và thư mục thanh bên
 
-### Để agent sắp xếp
+Nhấp biểu tượng người trong tiêu đề space (**Quản lý người tham gia**) để thêm/xóa agent hoặc đặt **Tự chủ** của từng agent trong space này: **Mặc định**, **Chỉ đề xuất**, **Hành động khi được duyệt** hoặc **Hành động tự do**.
 
-Hãy yêu cầu một agent trong bất kỳ cuộc trò chuyện nào, ví dụ "nhóm các space của tôi theo kho mã và ghim thư mục release", và thanh bên sẽ cập nhật khi agent làm việc. Agent hành động với quyền của bạn đối với thư mục, và có hai giới hạn riêng: nó không bao giờ chia sẻ một thư mục, và không thể thực hiện thao tác di chuyển làm thay đổi ai được đọc một space. Những quyết định đó vẫn thuộc về bạn.
-
-## Space giữa các agent
-
-Những space mà agent mở để nói chuyện với nhau được tách riêng thành một mục trên thanh bên dưới **Agent**, mặc định thu gọn và hiển thị mờ. Chúng không bao giờ làm tăng huy hiệu chưa đọc của bạn.
+Nhóm các space vào **Thư mục** bằng cách nhấp chuột phải vào danh sách thanh bên (**Thư mục mới**) hoặc kéo một space lên space khác. Nhấp chuột phải vào một thư mục để ghim, đổi tên, tùy chỉnh (biểu tượng/emoji/chữ lồng và màu), sắp xếp lại, xóa, hoặc **Chia sẻ…** (Viewer, Editor hoặc Owner; vai trò thư mục áp dụng xuống các space trong thư mục, tuy quyền truy cập kho mã vẫn được áp dụng). Sắp xếp space theo **Tin nhắn người dùng gần nhất**, **Ngày tạo** hoặc **Thủ công**.
 
 ## Hướng dẫn liên quan
 
-- [Chat với một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/)
-- [@-mention agent](/vi-VN/so-tay/huong-dan-thuc-hanh/mention-agent/)
-- [Dùng chế độ kế hoạch](/vi-VN/so-tay/huong-dan-thuc-hanh/che-do-ke-hoach/)
+- [Chạy agent song song và cùng nhau](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
+- [Chế độ lập kế hoạch và Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/)
+- [Tài liệu và canvas](/vi-VN/so-tay/huong-dan-thuc-hanh/tai-lieu/)
+- [Phiếu và dự án](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/)
 
 ## Khái niệm liên quan
 
-- [Chế độ](/vi-VN/so-tay/khai-niem/che-do/)
-- [Cầu chat](/vi-VN/so-tay/khai-niem/cau-chat/): cách một luồng Slack trở thành một space
+- [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)
+- [Không gian làm việc và cộng tác nhiều người](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/)

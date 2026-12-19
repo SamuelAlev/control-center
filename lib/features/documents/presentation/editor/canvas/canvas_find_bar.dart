@@ -1,27 +1,26 @@
 import 'dart:async';
 
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_board.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_board_commands.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_chrome.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:markdraw/markdraw.dart' show MarkdrawController;
 
-/// Finds text on the board: text elements, shape labels and frame names.
+/// Find on the board: a field, the match count, and the two steps.
+///
+/// The board does the matching and moves the view to each result; this bar
+/// only feeds it the query. Enter goes forward, Shift+Enter back, Escape
+/// closes.
 class CanvasFindBar extends StatefulWidget {
   /// Creates a [CanvasFindBar].
-  const CanvasFindBar({
-    super.key,
-    required this.controller,
-    required this.canvasSize,
-  });
+  const CanvasFindBar({super.key, required this.board});
 
-  /// The board's controller. The parent rebuilds this widget when it changes.
-  final MarkdrawController controller;
-
-  /// Size of the board on screen, for scrolling a match into view.
-  final Size canvasSize;
+  /// The board being searched. The parent rebuilds this widget when it
+  /// changes.
+  final CanvasBoard board;
 
   @override
   State<CanvasFindBar> createState() => _CanvasFindBarState();
@@ -32,7 +31,7 @@ class _CanvasFindBarState extends State<CanvasFindBar> {
   final _focus = FocusNode();
   Timer? _debounce;
 
-  MarkdrawController get _canvas => widget.controller;
+  CanvasBoard get _board => widget.board;
 
   @override
   void initState() {
@@ -52,22 +51,23 @@ class _CanvasFindBarState extends State<CanvasFindBar> {
     _debounce?.cancel();
     _debounce = Timer(
       const Duration(milliseconds: 300),
-      () => _canvas.updateFindQuery(value),
+      () => _board.updateFindQuery(value),
     );
   }
 
   void _step({required bool forward}) {
     _debounce?.cancel();
-    _canvas.updateFindQuery(_text.text);
-    if (forward) {
-      _canvas.findNext(widget.canvasSize);
-    } else {
-      _canvas.findPrevious(widget.canvasSize);
+    // A step taken before the pause that follows typing searches first, and
+    // that search already shows the first match.
+    final fresh = _text.text.trim().toLowerCase() != _board.findQuery;
+    _board.updateFindQuery(_text.text);
+    if (!fresh) {
+      _board.findStep(forward: forward);
     }
   }
 
   void _close() {
-    _canvas
+    _board
       ..closeFind()
       ..keyboardFocusNode.requestFocus();
   }
@@ -76,12 +76,12 @@ class _CanvasFindBarState extends State<CanvasFindBar> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = context.ds;
-    final total = _canvas.findResults.length;
-    final count = _canvas.findQuery.isEmpty
+    final total = _board.findResults.length;
+    final count = _board.findQuery.isEmpty
         ? null
         : total == 0
         ? l10n.documentCanvasFindNoResults
-        : l10n.documentCanvasFindCount(_canvas.findCurrentIndex + 1, total);
+        : l10n.documentCanvasFindCount(_board.findIndex + 1, total);
 
     CanvasChip chip(String label, IconData icon, VoidCallback? onPressed) =>
         CanvasChip(label: label, icon: icon, onPressed: onPressed);

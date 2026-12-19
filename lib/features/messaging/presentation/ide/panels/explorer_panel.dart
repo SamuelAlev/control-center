@@ -9,6 +9,7 @@ import 'package:control_center/features/auth/providers/oauth_providers.dart'
     show SignInNeed;
 import 'package:control_center/features/forge/presentation/repo_code_refusal.dart';
 import 'package:control_center/features/forge/presentation/widgets/repo_code_failure_view.dart';
+import 'package:control_center/features/messaging/presentation/ide/panels/explorer_search_controls.dart';
 import 'package:control_center/features/messaging/presentation/ide/search_line_preview.dart';
 import 'package:control_center/features/messaging/presentation/utils/provisioning_step_label.dart';
 import 'package:control_center/features/messaging/providers/explorer_view_state_provider.dart';
@@ -269,13 +270,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
     if (!_revealPending) {
       return;
     }
-    final file = widget.activeFile!;
-    final index = rows.indexWhere(
-      (row) =>
-          row.node?.repoId == file.repoId &&
-          row.node?.fullRelativePath == file.path &&
-          row.node?.isDirectory == false,
-    );
+    final index = rows.indexWhere((row) => _isActiveFile(row.node));
     if (index < 0) {
       return;
     }
@@ -502,7 +497,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                           ? Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                _OptionToggle(
+                                ExplorerOptionToggle(
                                   icon: AppIcons.caseSensitive,
                                   tooltip: l10n.ideSearchMatchCase,
                                   active: _view.options.caseSensitive,
@@ -510,7 +505,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                                     _view.options.copyWith(caseSensitive: v),
                                   ),
                                 ),
-                                _OptionToggle(
+                                ExplorerOptionToggle(
                                   icon: AppIcons.regex,
                                   tooltip: l10n.ideSearchRegex,
                                   active: _view.options.regex,
@@ -518,7 +513,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                                     _view.options.copyWith(regex: v),
                                   ),
                                 ),
-                                _OptionToggle(
+                                ExplorerOptionToggle(
                                   icon: AppIcons.quote,
                                   tooltip: l10n.ideSearchWholeWord,
                                   active: _view.options.wholeWord,
@@ -564,7 +559,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
                 Row(
                   children: [
                     Expanded(
-                      child: _FiltersButton(
+                      child: ExplorerFiltersButton(
                         expanded: _view.showFilters,
                         onPressed: () => setState(
                           () => _view.showFilters = !_view.showFilters,
@@ -915,6 +910,7 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
         itemCount: rows.length,
         itemBuilder: (context, i) => _TreeRowTile(
           row: rows[i],
+          selected: _isActiveFile(rows[i].node),
           onToggle: _toggleRow,
           onOpenFile: (node) => widget.onOpenFile((
             repoId: node.repoId,
@@ -932,6 +928,12 @@ class _ExplorerPanelState extends ConsumerState<ExplorerPanel> {
       ),
     );
   }
+
+  bool _isActiveFile(RepoFileNode? node) =>
+      node != null &&
+      !node.isDirectory &&
+      node.repoId == widget.activeFile?.repoId &&
+      node.fullRelativePath == widget.activeFile?.path;
 
   /// Offers the sign-in a refused listing or search names.
   void _signIn(SignInNeed need) => unawaited(
@@ -1122,9 +1124,13 @@ class _TreeRowTile extends StatelessWidget {
     required this.onRetry,
     required this.onSignIn,
     this.onQuickViewFile,
+    this.selected = false,
   });
 
   final _TreeRow row;
+
+  /// The focused editor's file: filled, and announced as selected.
+  final bool selected;
   final ValueChanged<_TreeRow> onToggle;
   final ValueChanged<RepoFileNode> onOpenFile;
   final ValueChanged<_TreeRow> onRetry;
@@ -1248,12 +1254,13 @@ class _TreeRowTile extends StatelessWidget {
       onLongPress: canQuickView ? () => onQuickViewFile!(node) : null,
       shortcuts: canQuickView ? _quickViewShortcuts : null,
       borderRadius: BorderRadius.zero,
+      semanticSelected: node.isDirectory ? null : selected,
       builder: (context, states) {
         final hovered = states.contains(WidgetState.hovered);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: hovered ? t.hover : const Color(0x00000000),
-          ),
+        return ColoredBox(
+          color: selected
+              ? t.bgTertiary
+              : (hovered ? t.hover : const Color(0x00000000)),
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
               indent,
@@ -1279,7 +1286,9 @@ class _TreeRowTile extends StatelessWidget {
                       fontWeight: isRepoRoot
                           ? FontWeight.w600
                           : CcTypography.regularWeight,
-                      color: isRepoRoot ? t.textPrimary : t.textSecondary,
+                      color: isRepoRoot || selected
+                          ? t.textPrimary
+                          : t.textSecondary,
                     ),
                   ),
                 ),
@@ -1676,95 +1685,6 @@ class _CountBadge extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: t.textSecondary,
-        ),
-      ),
-    );
-  }
-}
-
-/// A small toggle icon-button for a content-search option (case/regex/word).
-/// Shows a pressed/selected visual when [active].
-class _OptionToggle extends StatelessWidget {
-  const _OptionToggle({
-    required this.icon,
-    required this.tooltip,
-    required this.active,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final bool active;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.designSystem ?? DesignSystemTokens.light();
-    return CcTooltip(
-      message: tooltip,
-      showDelay: const Duration(milliseconds: 400),
-      child: CcTappable(
-        onPressed: () => onChanged(!active),
-        semanticLabel: tooltip,
-        borderRadius: BorderRadius.circular(3),
-        builder: (context, states) => Container(
-          width: 20,
-          height: 20,
-          margin: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            color: (active || states.contains(WidgetState.hovered))
-                ? t.hover
-                : const Color(0x00000000),
-            borderRadius: BorderRadius.circular(3),
-          ),
-          child: Icon(
-            icon,
-            size: 13,
-            color: active
-                ? t.fg
-                : (states.contains(WidgetState.hovered)
-                      ? t.textSecondary
-                      : t.textTertiary),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A compact button that expands/collapses the include/exclude glob fields.
-class _FiltersButton extends StatelessWidget {
-  const _FiltersButton({required this.expanded, required this.onPressed});
-
-  final bool expanded;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final t = context.designSystem ?? DesignSystemTokens.light();
-    return CcTappable(
-      onPressed: onPressed,
-      semanticExpanded: expanded,
-      builder: (context, _) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              AppIcons.slidersHorizontal,
-              size: 13,
-              color: expanded ? t.fg : t.textTertiary,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              l10n.ideSearchFilters,
-              style: TextStyle(
-                fontSize: 11,
-                color: expanded ? t.fg : t.textTertiary,
-              ),
-            ),
-          ],
         ),
       ),
     );

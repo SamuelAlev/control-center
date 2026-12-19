@@ -1,78 +1,60 @@
 ---
 title: Mulai cepat
-description: Instal Control Center, konfigurasikan satu agen, lalu saksikan agen itu bekerja di repo Anda.
+description: Siapkan Control Center dan kirim tugas pertama Anda ke agen AI dalam lima menit.
 slug: id-ID/panduan-pengguna/mulai-cepat
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-Inilah jalur lengkap terpendek dari nol hingga agen berjalan pada kode Anda sendiri. Ikuti secara berurutan; setiap langkah bergantung pada langkah sebelumnya.
+import { Steps } from '@astrojs/starlight/components';
 
-Anda memerlukan Git, akun GitHub, dan salah satu dari ini: akun penyedia model (Anthropic, OpenAI, Codex, Cursor, Kimi Code, atau penyedia mana pun yang memiliki kunci API) atau Claude Code CLI yang sudah terinstal. Selebihnya disiapkan sepanjang proses.
+Ikuti langkah-langkah ini untuk beralih dari instalasi baru ke agen yang bekerja di repositori Anda.
 
-## Langkah 1: Instal dan luncurkan
+**Yang Anda perlukan:** Git, akun GitHub (atau GitLab/Bitbucket), dan salah satu dari: akun penyedia model (Anthropic, OpenAI, Codex, Cursor, Kimi Code, atau kunci API) atau Claude Code CLI yang sudah terinstal secara lokal.
 
-Instal Control Center seperti dijelaskan di [Instal](/id-ID/panduan-pengguna/instal/), lalu buka.
-
-Saat pertama kali diluncurkan, aplikasi desktop menampilkan **Selamat datang di Control Center**. Pilih **Jalankan di aplikasi ini**. Control Center memulai servernya sendiri di mesin ini; panel **Aktivitas server** menampilkan kemajuannya, lalu onboarding terbuka.
-
-:::note[Tidak ingin menginstal apa pun?]
-Aplikasi yang sama berjalan di browser di [app.usectrl.dev](https://app.usectrl.dev), tetapi tab browser tidak dapat menjadi host server, sehingga Anda perlu menjalankannya sendiri. Lihat [Instal](/id-ID/panduan-pengguna/instal/#gunakan-di-peramban-anda).
+:::tip[Bergabung ke server rekan tim?]
+Minta undangan atau tautan pairing kepada mereka, klik **Tempel tautan pairing** saat peluncuran pertama, lalu lompat ke **Langkah 5**.
 :::
 
-## Langkah 2: Selesaikan onboarding
+<Steps>
 
-Onboarding menjalankan langkahnya secara berurutan. Pada desktop yang menjalankan servernya sendiri, Anda adalah pemilik server, sehingga Anda melihat semuanya:
+1. **Instal dan jalankan**
 
-1. **Anda**: pilih nama pengguna Anda.
-2. **Masuk**: pilih cara server ini memasukkan orang ke GitHub, Google Calendar, dan Linear — **Gunakan aplikasi Control Center**, **Gunakan aplikasi saya sendiri**, atau **Gunakan server Connect kustom**. Dengan aplikasi Anda sendiri, **Buat aplikasi GitHub saya** menyiapkan GitHub hanya dalam satu langkah. Anda dapat mengubahnya nanti di **Pengaturan → Server → Single sign-on**.
-3. **Hubungkan**: masuk ke GitHub, atau tempelkan token GitLab atau Bitbucket.
-4. **Ruang kerja**: beri nama ruang kerja pertama Anda dan secara opsional pilih logo. Membuatnya akan menyemai enam agen — seorang CEO plus `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer` — serta pipeline bawaan.
-5. **Sandbox**: mencatat preferensi sandbox. Pilihan mana pun memungkinkan Anda melanjutkan.
-6. **Adapter**: pilih adapter dan model yang seharusnya menjadi default agen. Pilih **Control Center (built-in)**, lalu gunakan pemilih penyedia yang muncul untuk masuk ke penyedia model — daftar model tetap kosong sampai ada penyedia yang terhubung. Pilihan Anda diterapkan ke setiap agen yang disemai.
-7. **Suara (opsional)**: instal model suara di perangkat untuk dikte, atau lewati saja.
+   Unduh dan buka aplikasinya (lihat [Instalasi](/id-ID/panduan-pengguna/instal/)). Pada **Selamat datang di Control Center**, pilih **Jalankan di aplikasi ini**. Panel **Aktivitas server** melacak proses startup, lalu onboarding terbuka.
 
-Control Center kemudian membuka kotak masuk ruang kerja Anda.
+2. **Selesaikan onboarding**
 
-:::note[Yang membatasi run agen]
-Perintah agen berjalan di sandbox OS host jika tersedia. Setiap percakapan bekerja di salinannya sendiri dari repositori Anda. Lihat [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/) untuk mengetahui apa yang didukung setiap platform.
-:::
+   - **Anda:** pilih nama pengguna Anda.
+   - **Masuk:** pilih **Gunakan aplikasi Control Center** (paling cepat), **Gunakan aplikasi saya sendiri** (tersedia opsi satu langkah **Buat aplikasi GitHub saya**), atau **Gunakan server Connect kustom**.
+   - **Hubungkan:** masuk ke GitHub, atau tempelkan token GitLab atau Bitbucket.
+   - **Ruang kerja:** beri nama ruang kerja pertama Anda. Ruang kerja dimulai dengan enam agen (`ceo`, `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer`) beserta pipeline bawaan.
+   - **Sandbox:** pilih preferensi sandbox Anda.
+   - **Adapter:** pilih **Control Center (built-in)** dan masuk ke penyedia model agar daftar model terisi. Pilihan Anda berlaku untuk keenam agen awal.
+   - **Suara (opsional):** instal model ucapan di perangkat untuk dikte, atau lewati untuk saat ini.
 
-## Langkah 3: Tambahkan repositori
+3. **Tambahkan repositori**
 
-Buka **Pengaturan → Ruang kerja → Repositori** dan klik **Tambah repositori**.
+   Buka **Pengaturan → Ruang kerja → Repositori** dan klik **Tambah repositori**. Telusuri folder di mesin server, centang checkout Git yang `origin`-nya mengarah ke GitHub, GitLab, atau Bitbucket, lalu daftarkan.
 
-Dialog ini menelusuri folder di mesin yang menjalankan server, mulai dari direktori home pengguna. Centang checkout Anda dan daftarkan. Harus berupa checkout git yang remote `origin`-nya mengarah ke github.com, gitlab.com, atau bitbucket.org.
+4. **Periksa model agen Anda**
 
-## Langkah 4: Periksa adapter dan model agen
+   Buka **Pengaturan → Ruang kerja → Agen**, pilih `engineer`, lalu pastikan **Adapter** dan **Model** sudah terisi. (Agen di ruang kerja tambahan yang Anda buat nanti dimulai tanpa keduanya dan perlu diatur terlebih dahulu.)
 
-Buka **Pengaturan → Ruang kerja → Agen** dan pilih agen `engineer`. Di tab **Pengaturan**, pastikan **Adapter** dan **Model** menampilkan pilihan yang Anda buat saat onboarding. Agen di ruang kerja yang Anda buat nanti dimulai tanpa keduanya: atur keduanya di sini, lalu tekan **Simpan perubahan**.
+5. **Kirim tugas**
 
-## Langkah 5: Kirim tugas ke agen
+   Di sidebar, klik **+** di sebelah **Ruang**, beri nama space-nya, tambahkan `engineer` di bawah **Tambah agen**, lalu klik **Buat**. Ketik tugas kecil untuk repo Anda dan tekan Enter.
 
-1. Di bilah sisi, temukan bagian **Ruang** dan klik tombol **+**.
-2. Beri nama space tersebut, tambahkan agen `engineer` di bawah **Tambah agen**, lalu buat.
-3. Ketik tugas kecil yang konkret terhadap repo yang Anda daftarkan dan tekan Enter.
+   Control Center memberi space ini salinan repositori yang terisolasi sendiri. Checkout lokal Anda tidak pernah tersentuh.
 
-Control Center memberi percakapan ini salinannya sendiri dari repo ruang kerja dan mengirimkan run-nya. Checkout sumber Anda tidak pernah tersentuh.
+6. **Pantau prosesnya**
 
-## Langkah 6: Saksikan agen bekerja
+   Tombol kirim berubah menjadi tombol berhenti selama agen mengalirkan penalarannya, pemanggilan alat, dan suntingannya. Saat selesai, buka **Pengaturan → Ruang kerja → Agen → `engineer` → Log** untuk melihat ringkasan run, durasi, dan statusnya.
 
-Anda akan melihat, secara berurutan:
-
-- Tombol kirim composer berubah menjadi tombol berhenti, karena ada agen yang bekerja di percakapan ini
-- Penalaran agen, panggilan alat, dan teks mengalir ke transkrip
-- Tombol kirim kembali muncul saat run berakhir
-
-Lalu buka **Pengaturan → Ruang kerja → Agen**, pilih agen tersebut, dan periksa tab **Log**: satu baris run, beserta status, durasi, dan adapter yang digunakannya.
-
-Itulah loop-nya. Semua hal lain di Control Center — tinjauan pull request, pipeline, tiket, rapat, Slack — bergantung padanya.
+</Steps>
 
 ## Langkah berikutnya
 
-- [Ruang kerja pertama Anda](/id-ID/panduan-pengguna/tutorial/ruang-kerja-pertama/): materi yang sama, lebih perlahan, dengan penjelasan model isolasinya
-- [Tinjau pull request pertama Anda](/id-ID/panduan-pengguna/tutorial/pr-pertama/): bawa cabang agen melalui tinjauan dan penggabungan
-- [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/): dari apa agen tersusun
-- [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/): sisa formulir agen
-- [Jalankan orkestrasi](/id-ID/panduan-pengguna/panduan-praktis/jalankan-orkestrasi/): satu tujuan, satu persetujuan, pipeline yang dihasilkan
-- [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/): ikuti fleet dari mana saja
-- [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/): bagaimana klien desktop, web, dan ponsel berhubungan dengan server
+- [Ruang kerja pertama Anda](/id-ID/panduan-pengguna/tutorial/ruang-kerja-pertama/): telusuri ruang kerja secara perlahan dan lihat cara kerja isolasi
+- [Tinjau pull request pertama Anda](/id-ID/panduan-pengguna/tutorial/pr-pertama/): tinjau diff, beri komentar sebaris, dan gabungkan
+- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/): thread, mention @, mode, dan percabangan
+- [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/): ubah permintaan besar menjadi rencana yang disetujui
+- [Aplikasi ponsel dan pairing perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/): kendalikan agen dan setujui tindakan saat bepergian

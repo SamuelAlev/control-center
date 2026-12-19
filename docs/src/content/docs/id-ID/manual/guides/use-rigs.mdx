@@ -1,130 +1,62 @@
 ---
-title: Berikan agen mesin untuk menguji
-description: Berikan agen browser, desktop, emulator Android, atau Simulator iOS sekali pakai — dipantau langsung, dengan kontrol yang dapat Anda ambil alih.
+title: Uji pada mesin sekali pakai (rig)
+description: Berikan agen browser, desktop Linux, emulator Android, iOS Simulator, atau VM terminal sekali pakai yang dapat Anda pantau dan ambil alih secara langsung.
 slug: id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs
-sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
+sourceHash: 955f7ebad2aab5faca958418f1e3bb966f240305
 ---
 
-Sebuah **Rig** adalah mesin sekali pakai yang dibuka agen saat ia benar-benar perlu mencoba sesuatu: memuat halaman, mengklik aplikasi desktop, atau mengetuk-ngetuk ponsel. Anda dapat menontonnya bekerja secara real time, dan mengambil alih kendalinya kapan pun Anda mau. Alasan rig dibangun seperti ini dijelaskan di [Rig dan enklosur](/id-ID/panduan-pengguna/konsep/rigs/).
+**Rig** adalah mesin sekali pakai yang dibuka agen untuk menguji perangkat lunak secara nyata: memuat aplikasi web, mengklik antarmuka desktop, atau mengetuk-ngetuk build seluler. Anda dapat memantau secara langsung dan mengambil alih kapan saja.
 
-## Siapkan sekali saja
+## Penyiapan satu kali
 
-Rig berjalan di mesin yang menghosting `cc_server` — mesin yang sama, bukan mesin yang sedang Anda lihat. **Pengaturan → Server → Rigs** menampilkan apa saja yang dapat dijalankan server Anda dan setiap mesin yang sedang berjalan saat ini.
+Rig berjalan di mesin yang menjalankan `cc_server`. Periksa ketersediaan dan mesin yang sedang berjalan di bawah **Pengaturan → Server → Rigs**.
 
-| Permukaan | Berjalan di | Penyiapan |
-|---|---|---|
-| **Terminal (VM)** | microVM yang mem-boot image Ubuntu yang dipin | Tidak ada — image diambil otomatis saat pertama dipakai |
-| **Browser (VM)** | microVM yang mem-boot image Debian yang dipin, dengan Chromium, Firefox, atau WebKit dipasang saat pertama dipakai | Tidak ada — sama |
-| **Computer (VM)** | QEMU dengan image desktop Linux yang berisi Chromium, Firefox, WebKit, dan baseline CLI ala runner yang dihosting GitHub | Pasang QEMU (`brew install qemu`), lalu **Unduh** atau **Impor** image desktop di **Pengaturan → Server → Rigs** |
-| **Android** | Emulator Android dari Google | Pasang Android SDK, buat AVD, lalu jalankan (di bawah) |
-| **Simulator iOS** | CoreSimulator di Mac server | Pasang Xcode dan runtime iOS yang diminta, lalu pasang bridge otomatisasi di **Pengaturan → Server → Rigs** |
+| Mesin | Berjalan di | Penyiapan |
+| --- | --- | --- |
+| **Terminal (VM)** | microVM Ubuntu | Tidak ada (diunduh otomatis saat pertama kali digunakan) |
+| **Browser (VM)** | microVM Debian (Chromium, Firefox, WebKit) | Tidak ada (diunduh otomatis saat pertama kali digunakan) |
+| **Computer (VM)** | Desktop Linux QEMU | `brew install qemu`, lalu **Unduh** atau **Impor** image di pengaturan Rigs |
+| **Android** | Emulator Android | Pasang Android SDK, buat & jalankan AVD (ekspor `ANDROID_HOME` jika diperlukan) |
+| **Simulator iOS** | CoreSimulator (macOS) | Pasang Xcode + runtime, lalu klik **Instal bridge otomatisasi iOS** |
 
-Boot pertama setiap jenis mengunduh image-nya; mesin berikutnya menyala dalam hitungan detik.
+## Buka dan kendalikan mesin
 
-Untuk **Android**, pasang Android Studio (atau alat SDK baris perintah), tambahkan perangkat virtual di **Device Manager**, lalu jalankan. Halaman Rigs kemudian melaporkan Android sebagai tersedia, atau memberi tahu langkah mana yang belum terpenuhi. Jika Anda menjalankan `cc_server` dari shell yang tidak dapat melihat SDK, ekspor SDK tersebut:
+1. Di space atau halaman PR, buka menu `+` editor → **Mesin**.
+2. Pilih **Komputer**, **Chromium**, **Firefox**, **WebKit**, **Android**, **Simulator iOS**, atau **Terminal**.
+3. Klik **Mulai mesin**.
 
-```sh
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-```
+Tab tidak pernah dimulai otomatis saat tata letak dipulihkan. Menutup tab akan menanyakan apakah tetap berjalan atau dimatikan. Tab browser/Android/iOS default berbagi mesin dengan `browser_use`, `mobile_use`, dan `ios_use` (tab tambahan membuka mesin pembanding terpisah). Minta agen untuk memasang build `.apk` atau `.app` simulator langsung dari worktree.
 
-Untuk **iOS**, server harus berjalan di macOS dengan Xcode dan runtime iOS Simulator terpasang. Sebagai pemilik server, tekan **Instal bridge otomatisasi iOS** di halaman Rigs.
+Selama Anda memegang kendali (**Anda memegang kendali**), agen tetap dapat mengambil tangkapan layar, tetapi tindakan yang mengubah akan ditolak. Klik **Hentikan mesin** jika sudah selesai.
 
-## Buka mesin
+:::note[Siapa yang dapat menonton dan mengendalikan]
+Menonton memerlukan akses baca ke repo space; mengendalikan memerlukan akses tulis (anggota hanya-baca melihat **Hanya tonton**). Mesin terminal pribadi atau mesin yang membawa sign-in forge Anda sendiri hanya dapat dikendalikan oleh Anda (dan run yang bertindak atas nama Anda).
+:::
 
-1. Di space atau di halaman PR, buka menu `+` pada editor.
-2. Di bawah **Mesin**, pilih **Komputer**, **Chromium**, **Firefox**, **WebKit**, **Android** atau **Simulator iOS**.
-3. Tekan **Mulai mesin**. Tab menampilkan setiap tahap boot.
+## Clipboard dan file
 
-Tab ini bercakupan percakapan, begitu pula alat agen. Tab Chromium, Firefox,
-atau WebKit dan `browser_use`, Android dan `mobile_use`, atau Simulator iOS dan
-`ios_use` menuju mesin default yang sama. Slot UI tambahan adalah mesin
-pembanding yang terpisah; alat agen selalu memakai yang default.
+- **Salin / tempel:** gunakan `Cmd+C`/`Cmd+V` di macOS (`Ctrl+C` tetap mengirim interupsi ke shell) atau `Ctrl+C`/`Ctrl+V` di Windows/Linux. Menempel *ke dalam* diizinkan secara default; menyalin *ke luar* akan meminta izin (hibah 10 menit atau **Selalu izinkan** di bawah **Pengaturan → Server → Rigs → Akses clipboard**).
+- **Seret file masuk:** Browser (VM) menerima drop halaman yang sebenarnya; Computer (VM) menyimpan ke `~/Drops` dan menyalin path; terminal menyalin file (atau gambar yang ditempel) dan mengetik path-nya.
+- **Seret file keluar:** berfungsi dari Computer (VM) (seret ke luar kanvas atau salin di pengelola file).
 
-Untuk menguji build mobile, minta agen memasangnya: `mobile_use` menerima `.apk` dan `ios_use` menerima direktori `.app` simulator, keduanya dari worktree.
+## Akses jaringan dan image kustom
 
-Tab rig tidak pernah memulai mesin dengan sendirinya, termasuk saat tata letak Anda dipulihkan. Menutup tab akan menanyakan apakah mesin tetap berjalan atau dimatikan.
+- **Egress browser:** VM browser hanya menjangkau situs produk secara default. Admin ruang kerja dapat mengizinkan host staging (`api.example.com`, `*.example.com`) di bawah **Pengaturan → Server → Rig → Egress browser (ruang kerja ini)**.
+- **Semua host:** pemilik server dapat mengklik ikon perisai (**Izin situs → Izinkan semua host → Mulai ulang tanpa batasan**) pada satu rig (ini membuang status tamu yang belum di-commit).
+- **Image kustom:** admin dapat menimpa image Terminal (VM) dan Chromium Browser (VM) di bawah **Image kustom (ruang kerja ini)** dengan referensi Docker Hub atau GHCR yang di-pin dengan digest (`@sha256:…`).
 
-## Kemudikan mesin
+## Terminal (VM) dan siklus hidup
 
-Kanvas dapat Anda ketik dan klik kapan pun tidak ada orang lain yang memegang kendali eksklusif — atau saat Anda yang memegangnya. Selama Anda memegang kunci itu, tag status berbunyi **Anda memegang kendali**, agen tetap dapat mengambil tangkapan layar, dan server menolak tindakan mutasinya. Semua yang Anda lakukan tercatat atas nama Anda.
+Terminal terisolasi menampilkan lencana **VM terisolasi**, memblokir akses ke host, menolak jaringan keluar secara default, mengizinkan `git push` hanya untuk terminal yang Anda buka (rig agen hanya melakukan fetch), dan mengimpor commit guest kembali ke `refs/rigs/<id>/*` atas permintaan tanpa memindahkan branch Anda.
 
-Tekan **Hentikan mesin** setelah selesai.
-
-### Siapa yang dapat menonton dan siapa yang dapat mengemudikan
-
-Mesin yang dibuka di sebuah space mengikuti repositori space itu, sama seperti space itu sendiri (lihat [Space mengikuti repositorinya](/id-ID/panduan-pengguna/konsep/otorisasi/#space-mengikuti-repositorinya)):
-
-- **Menontonnya** memerlukan akses baca ke space: izin baca atas setiap repositori yang ditampilkan space, dan proses masuk forge Anda sendiri yang dapat membaca masing-masingnya. Menonton mencakup daftar mesin, layar, suara, status peramban, port-portnya, serta membaca papan klip dan berkasnya.
-- **Mengemudikannya** juga memerlukan [izin tulis](/id-ID/panduan-pengguna/konsep/otorisasi/#mengubah-kode-membutuhkan-izin-tulis) atas repositori tersebut. Mengemudikan mencakup membuka mesin di space, mengetik dan mengklik, mengambil kendali, memulai, menghentikan, dan menutup mesin, meneruskan port-portnya, menulis ke papan kliknya, menjatuhkan berkas ke dalamnya, serta menggunakan mikrofon.
-
-Dengan akses baca saja, mesin menampilkan **Hanya tonton**. Mesin yang tidak dimiliki space mana pun tidak menjangkau worktree, dan setiap anggota ruang kerja dapat menontonnya dan mengemudikannya.
-
-Mesin yang membawa proses masuk milik satu orang adalah miliknya untuk dikemudikan: mesin terminalnya, atau mesin apa pun yang dibuka untuknya dan jaringannya menjangkau forge. Hanya orang itu, dan run agen yang bertindak atas namanya saja, yang dapat mengemudikannya. Admin ruang kerja dan pemilik server tidak dapat menimpa ini. Pihak lain yang diizinkan space masih dapat menontonnya. Mesin terminal milik orang lain tidak muncul untuk Anda sama sekali, sama seperti sesi terminal mereka.
-
-## Memindahkan konten masuk dan keluar
-
-**Salin dan tempel.** Tekan kombinasi salin di atas kanvas, dan apa pun yang disalin mesin — teks, gambar, daftar berkas — akan masuk ke papan klip Anda. Tempel mengirim milik Anda ke arah sebaliknya. Di macOS kombinasinya ⌘C/⌘V; ⌃C tetap sampai ke shell tamu sebagai interupsi. Di Windows dan Linux gunakan ⌃C/⌃V.
-
-Menempel ke rig diizinkan secara default. Menyalin keluar dari rig meminta
-konfirmasi lebih dulu — izin sepuluh menit, atau **Selalu izinkan** di
-**Pengaturan → Server → Rigs → Akses papan klip**. Kedua arah itu independen,
-dan keduanya mengikuti Anda, bukan ruang kerja.
-
-**Seret berkas masuk.** Jatuhkan di mana saja pada kanvas.
-
-- Di **Browser (VM)**, halaman menerima drop yang *sungguhan* pada titik Anda
-  melepas berkas, sehingga zona unggah berperilaku persis seperti dengan berkas
-  lokal.
-- Pada **Computer (VM)**, berkas akan masuk ke `~/Drops` dan jalurnya masuk ke papan klip mesin, sehingga ⌃V menempelkannya ke pengelola berkas atau kolom unggah.
-- Di **terminal**, berkasnya disalin masuk dan path-nya diketikkan di prompt,
-  siap diteruskan ke sebuah perintah. Menempelkan *gambar* ke terminal melakukan
-  hal yang sama: gambar itu disimpan di mesin dan Anda mendapat path-nya.
-
-**Seret berkas keluar** berfungsi dari Komputer (VM). Mulai menyeret berkas di dalam mesin, bawa penunjuk keluar dari kanvas, dan berkas itu menjadi drag sungguhan di desktop Anda. Menyalin berkas di pengelola berkas mesin lalu menempelkannya di sisi Anda juga berfungsi. Browser (VM) tidak menawarkan ini.
-
-## Izinkan browser menjangkau lebih banyak host
-
-Rig browser hanya menjangkau situs produk sampai Anda mengizinkan lebih banyak.
-
-- Agar setiap mesin browser di ruang kerja dapat menjangkau situs staging Anda atau host lain, admin ruang kerja menambahkannya di **Pengaturan → Server → Rigs → Egress browser (ruang kerja ini)**, satu per baris: `api.example.com` atau `*.example.com`. Mesin baru akan menerima daftar ini.
-- Untuk membuka satu mesin ke setiap host, pemilik server menggunakan **Izinkan semua host** (ikon perisai di bilah alat mesin, atau di menu **Izin situs** browser), lalu **Mulai ulang tanpa batasan**. Memulai ulang akan membuang pekerjaan yang belum di-commit di dalam mesin. Ini berfungsi pada rig berenklosur mana pun.
-
-Menu **Izin situs** yang sama menjawab halaman yang meminta kamera, mikrofon, lokasi, notifikasi, atau izin situs lainnya. Agen juga dapat menjawabnya.
-
-## Terminal di dalam rig
-
-Terminal di sebuah space atau di halaman PR dapat berjalan di dalam rig alih-alih di mesin server itu sendiri: pilih **Terminal** di bawah **Mesin** pada menu `+`. Panel menampilkan badge **VM terisolasi**.
-
-- Tidak ada yang Anda jalankan yang mencapai host, dan jaringannya menolak secara default.
-- `git push` berfungsi di terminal yang Anda buka, dengan akses forge Anda sendiri. Rig yang dibuka agen hanya dapat melakukan fetch, tidak dapat push.
-- Terminal terisolasi yang dipulihkan menampilkan **Buka shell** alih-alih menyala saat diluncurkan.
-- Worktree Anda di host tetap menjadi acuan. Commit yang Anda buat di dalam rig dibawa kembali ke `refs/rigs/<id>/*` saat Anda memintanya; commit itu tidak pernah memindahkan branch Anda.
-- Tamu Linux tidak dapat mem-build untuk macOS atau menjalankan `xcodebuild`. Pilih backend native untuk itu.
-
-Server dev di Terminal (VM) diteruskan ke mesin Anda secara otomatis: lihat [Teruskan port dari terminal](/id-ID/panduan-pengguna/panduan-praktis/port-vm/).
-
-## Gunakan image Anda sendiri
-
-Admin ruang kerja dapat mengarahkan Terminal (VM) dan Chromium Browser (VM) ke image lain di bawah **Pengaturan → Server → Rigs → Image kustom (ruang kerja ini)**, misalnya untuk memasang toolchain proyek Anda lebih dulu. Mesin baru akan memakainya; mesin yang sedang berjalan tetap memakai image-nya. Referensinya harus berupa image registry. Kunci dengan digest (`@sha256:…`) dan hostkan di Docker Hub atau GitHub Container Registry, yang host unduhannya diizinkan secara otomatis. Isi yang wajib ada di image dijelaskan di [referensi rig](/id-ID/panduan-pengguna/referensi/rigs/#pengaturan-per-ruang-kerja).
-
-## Saat rig hilang
-
-- **Menganggur**: setelah 15 menit tanpa aktivitas, rig browser, desktop, atau seluler diparkir dan bangun pada tindakan berikutnya. Terminal terisolasi menunggu 45 menit. Setelah dua kali jendela idle, rig ditutup.
-- **Batas waktu**: setiap rig memiliki masa hidup tetap yang tidak dapat diperpanjang.
-- **Memori**: jika server memerlukan ruang untuk rig baru, ia menutup rig yang paling lama tidak digunakan. Rig yang sedang dikemudikan atau ditonton seseorang, atau yang di dalamnya ada terminal terbuka, tidak pernah diambil.
-
-Saat rig terisolasi ditutup, disk-nya dibuang. Menutup rig Android melepaskan
-diri dari emulator host — bukan menghapusnya. Rig iOS menghapus perangkat
-CoreSimulator yang dibuatnya. Bawa kembali apa pun yang ingin Anda simpan
-terlebih dulu.
+Rig diparkir setelah **15 menit** tidak aktif (45 menit untuk terminal), ditutup setelah dua kali jendela tersebut, dan dikeluarkan dengan urutan paling lama tidak digunakan saat terjadi tekanan memori (tidak pernah saat sedang diawasi atau dikendalikan). Saat ditutup, disk VM dihapus, Android dilepas dari emulator host, dan iOS menghapus perangkat simulator sementara.
 
 ## Panduan terkait
 
-- [Teruskan port dari terminal](/id-ID/panduan-pengguna/panduan-praktis/port-vm/)
-- [Menyiapkan lingkungan](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/)
-- [Konfigurasi pagar pengaman](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/): **Kendalikan enclosure (rig)** adalah kelas aksi yang dapat Anda tetapkan ke izinkan, tanyakan dulu, atau tolak
+- [Lingkungan pengembangan dan port lokal](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/)
+- [Guardrail dan kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)
 
 ## Konsep terkait
 
-- [Rig dan enclosure](/id-ID/panduan-pengguna/konsep/rigs/)
-- [Referensi rig](/id-ID/panduan-pengguna/referensi/rigs/)
+- [Rig (mesin sekali pakai)](/id-ID/panduan-pengguna/konsep/rigs/)
+- [Referensi lingkungan dan rig](/id-ID/panduan-pengguna/referensi/lingkungan/#rig)

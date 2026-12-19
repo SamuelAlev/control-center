@@ -1,616 +1,80 @@
 ---
-title: 環境定義
-description: 環境定義的每個欄位、元件類型、任務觸發條件、佔位符與變數、代理指令、工具的狀態合約、結束代碼與限制。
+title: 環境與 rig
+description: 環境 JSON schema、元件類型、變數、結束代碼、分叉政策，以及 rig 介面、動作動詞、生命週期、連接埠與對外連線預設值。
 slug: zh-HK/手冊/參考/環境
-sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
+sourceHash: becca1b63629715213cd2036e43308d029bd6bfc
 ---
 
-管理員在 **設定 → 工作區 → 環境** 下於 **JSON** 分頁中寫入的 JSON，或寫在已連結存放庫的檔案中。要撰寫並啟動環境，請參閱 [設定環境](/zh-HK/手冊/操作指南/環境/)。
+## 環境定義 JSON
 
-儲存時會嚴格檢查定義。未知欄位、類型錯誤的值或拼錯的選項會被拒絕，並顯示其路徑和最接近的有效名稱，例如 `repos.app.requird: Unknown field. Did you mean "required"?`。允許頂層的 `$schema`。
+儲存時會嚴格驗證（頂層允許 `$schema`）。
 
-## 頂層欄位
-
-| 欄位 | 類型 | 預設值 | 意義 |
-| --- | --- | --- | --- |
-| `contract` | 數字 | 必填 | 永遠為 `1` |
-| `name` | 字串 | 必填 | 顯示名稱 |
-| `repos` | 物件 | 必填 | [角色](#角色)，至少一個 |
-| `components` | 清單 | 必填 | [元件](#元件)，依啟動順序排列 |
-| `naming` | 物件 | | [命名](#命名) |
-| `routing` | 物件 | `{"mode": "router"}` | [路由](#路由) |
-| `options` | 清單 | | [啟動選項](#啟動選項) |
-| `env` | 物件 | | 任務、程序、應用程式和空間終端機的變數。無法設定的名稱見 [變數](#變數) |
-| `seedFiles` | 清單 | | 從已登記的檢出副本複製到每個新工作樹的相對路徑，通常是被 gitignore 的檔案，例如 `.env`。分叉的空間不會複製 |
-| `checks` | 清單 | | [主機檢查](#主機檢查) |
-| `placement` | `host` 或 `rig` | `host` | 堆疊的執行位置。見 [機台放置](#rig-配置) |
-| `policy` | 物件 | | [政策](#政策) |
-
-## 角色
-
-`repos` 將角色名稱（小寫字母、數字和 `_`，以字母開頭）對應到工作區存放庫。
-
-| 欄位 | 類型 | 預設值 | 意義 |
-| --- | --- | --- | --- |
-| `repoId` | 字串 | 必填 | 工作區存放庫。已連結的存放庫檔案可省略此欄；工作區會在 **工作區覆寫** 下為每個角色綁定 |
-| `anchor` | 布林值 | `false` | 持有此角色的空間可以啟動環境。含有待啟動項目的定義至少需要一個錨點。若有兩個定義符合某空間，由啟動的人選擇 |
-| `required` | 布林值 | `false` | 沒有此存放庫，堆疊就無法執行 |
-| `whenMissing` | `addToSpace`、`useSource` 或 `skip` | 必要角色為 `addToSpace`，否則為 `skip` | 空間缺少該角色時的處理方式。`addToSpace` 會以預設分支加入存放庫。`useSource` 會傳入你已登記的檢出副本（請視為唯讀；機台放置或 `forkPrs: "rig"` 時會被拒絕）。`skip` 則保持未設定 |
-| `enabledWhen` | 選項上的條件 | | 角色只有在條件成立時才屬於環境，例如 `opt.app_server == local`。否則它不會加入空間，也不是必要的，即使空間持有該存放庫，`{repo.<role>}` 也會是空的。它不會改變該角色錨定的空間 |
-
-命令會在 `repos` 中宣告的第一個角色下執行，除非其 `cwd` 指定了另一個角色。當第一個角色可能不在空間中（即它既非 `required` 也非唯一錨點）時，每個元件都必須指定其角色。若元件的角色為選用且不在空間中，該元件會被略過：它不會啟動，也沒有 `{port.*}` 或 `{url.*}`，因此讀取這些值的其他元件會使啟動失敗。
-
-由 `enabledWhen` 關閉的角色中的元件同樣會被略過，但有一個例外：`cli` 元件仍會參與，並從你的主目錄執行，因為工具是以環境名稱而非資料夾來指定的。
-
-## 命名
-
-| 欄位 | 類型 | 預設值 | 意義 |
-| --- | --- | --- | --- |
-| `template` | 字串 | `{branch}` | 環境的名稱。在拉取請求空間中，名稱為 `pr-<n>` |
-| `project` | 字串 | 定義的名稱 | Router 網址中的專案標籤。小寫字母、數字和連字號 |
-| `maxLength` | 數字 | `31` | 最長名稱，1 到 63。較長的名稱會以雜湊值縮短 |
-| `pool` | 物件 | | 固定的名稱集合，供你預先登記的網址使用，例如 OAuth 重新導向：`{"names": "cc{n}", "size": 8}`。`names` 必須包含 `{n}`，`size` 至少為 1 |
-
-## 路由
-
-| 欄位 | 類型 | 預設值 | 意義 |
-| --- | --- | --- | --- |
-| `mode` | `router` 或 `tool` | `router` | `router`：Control Center 的路由器提供 `*.localhost` 網址。`tool`：由工具自己的代理提供其主機名稱，從其狀態中讀取 |
-| `domain` | 字串 | | 使用 `tool` 時必填。必須以 `.test`、`.localhost` 或 `.internal` 結尾。超出此範圍的回報網址會被捨棄 |
-| `upstream` | 字串 | | 僅限 `tool`。工具代理的回送 `host:port` |
-| `tls` | 布林值 | `false` | 僅限 `tool`。`upstream` 是否使用 TLS |
-| `caFile` | 字串 | | 僅限 `tool`。用來驗證 `upstream` 的 CA，位於主目錄下 |
-
-Control Center 從不推導工具的主機名稱，也從不編輯 `/etc/hosts`。
-
-## 啟動選項
-
-每個選項會成為 **開始** 上的一個欄位。
-
-| 欄位 | 類型 | 預設值 | 意義 |
-| --- | --- | --- | --- |
-| `key` | 字串 | 必填 | 小寫字母、數字和 `_`，最多 32 個字元 |
-| `type` | `bool`、`enum`、`multi` 或 `string` | `string` | `enum` 從 `values` 中選一個，`multi` 選多個 |
-| `label` | 字串 | 鍵名 | 表單顯示的文字 |
-| `values` | 清單 | | `enum` 與 `multi` 必填，其他類型不允許 |
-| `default` | 任意 | | 預設值 |
-| `agentDefault` | 任意 | | 代理啟動時的預設值 |
-| `visibleWhen` | 條件 | | 只有當上方已宣告的某個選項符合條件時才顯示，例如 `opt.mode == desktop`。隱藏的選項無論送出或儲存了什麼值，都採用其預設值 |
-
-`multi` 的值會以逗號串接成的清單來讀取。
-
-## 主機檢查
-
-顯示主機是否就緒的列，會在定義旁、**開始** 之前顯示。每列必須恰好包含 `command` 和 `file` 其中之一。命令會在第一個角色的檢出副本中於主機上執行，最多 30 秒，並可讀取 `{home}`、`{repo.<role>}` 和 `{source.<role>}`（兩者皆為檢出副本）。執行命令的檢查會使該定義[在主機上執行](#誰可以儲存定義)。
-
-| 欄位                       | 類型            | 含義                                                                |
+| 頂層欄位 | 類型 / 預設值 | 用途 |
 | --- | --- | --- |
-| `id` | 字串 | 必填，須唯一 |
-| `label` | 字串 | 要顯示的文字，預設為 id |
-| `command` | 命令 | 結束代碼為 0 時通過，或 `expectOutput` 符合時通過 |
-| `expectOutput` | 字串 | 對標準輸出的正規表示式。僅搭配 `command` 使用 |
-| `file` | 字串 | 該檔案存在時通過 |
-| `hint` | 字串 | 失敗時應採取的動作 |
-| `fix` | 字串 | 提供複製的命令 |
-
-## 政策
-
-| 欄位 | 類型 | 預設值 | 意義 |
-| --- | --- | --- | --- |
-| `autoCreate` | `off`、`prSpaces` 或 `allSpaces` | `off` | 環境何時自動啟動 |
-| `followPrHead` | 布林值 | `true` | 拉取請求的分支頭移動時，同步並重新整理拉取請求環境 |
-| `idleStopMinutes` | 數字 | `240` | 閒置達此時間後停止。`0` 表示關閉閒置停止 |
-| `maxRunning` | 數字 | `6` | 此定義正在執行的環境數。達到上限時，**開始** 會提議停止最近最少使用的環境。`0` 表示無上限 |
-| `forkPrs` | `rig`、`approval` 或 `deny` | 見 [分叉拉取請求](#來自分支存放庫的拉取請求) | 分叉拉取請求的空間如何執行 |
-| `rigTtlHours` | 數字 | `24` | 機台放置時 VM 的存活時間，1 到 720 |
-
-## 元件
-
-這是一個有序清單。每個元件會等待前一個元件就緒，除非 `after` 指定了其他元件；停止時則反向執行。
-
-| 類型 | 由誰執行 | 用途 |
-| --- | --- | --- |
-| `compose` | Control Center 的 compose 驅動程式 | 任何 compose 檔案。每個環境一個 |
-| `cli` | 你的工具。Control Center 呼叫對應的動詞並讀取 JSON | 自行管理生命週期、網域和資料的工具 |
-| `process` | Control Center，在受監管的終端工作階段中 | 開發伺服器和 worker |
-| `task` | Control Center，每個觸發條件執行一次 | 安裝、遷移、測試 |
-| `app` | Control Center，在有人按 **啟動應用程式** 時 | 桌面應用程式 |
-
-### 所有類型都有的欄位
-
-| 欄位                       | 類型            | 含義                                                                |
-| --- | --- | --- |
-| `kind` | 字串 | 必填 |
-| `id` | 字串 | 必填，須唯一。小寫字母、數字、`_` 和 `-`，以字母開頭，最多 48 個字元 |
-| `label` | 字串 | 要顯示的文字 |
-| `enabledWhen` | 條件 | 除非條件成立，否則略過此元件 |
-| `after` | 清單 | 要等待的元件，取代前一個元件：與堆疊一同啟動的較早元件。不適用於 `app` |
-| `cwd` | 物件 | `{"role": "e2e", "path": "packages/ui"}`。兩者皆為選用。`path` 必須留在工作樹內 |
-| `env` | 物件 | 此元件的變數。會覆寫定義的 `env` |
-
-`process`、`task` 和 `app` 也接受 `port`（單一埠名稱，例如 `"web"`）或 `ports`（清單）。數字由 Control Center 選定。`compose` 和 `cli` 兩者皆不接受：compose 的埠來自 compose 檔案，工具則會回報自己的埠。
-
-### `compose`
-
-| 欄位 | 類型 | 預設值 | 意義 |
-| --- | --- | --- | --- |
-| `file` | 字串 | 自動偵測 | compose 檔案，相對於存放庫 |
-| `services` | 清單 | 所有服務 | 要執行的服務 |
-| `build` | 布林值 | `true` | 啟動與重新整理時建置映像檔 |
-| `healthchecks` | 物件 | | 服務名稱對應到 argv，例如 `{"postgres": ["pg_isready", "-U", "postgres"]}`。讓沒有自有健康檢查的服務能夠阻擋下一個元件。若未設定，運行中的容器即視為就緒 |
-| `http` | 清單 | 自動探測 | 埠為 HTTP 的服務 |
-| `timeout` | 數字 | `300` | 等待就緒的秒數 |
-
-每次啟動與重新整理都會以 `--remove-orphans` 執行 `up`，因此從檔案中移除的服務會被停止並釋放其埠。Compose 的埠只綁定 `127.0.0.1`。
-
-### `cli`
-
-| 欄位 | 類型 | 預設值 | 意義 |
-| --- | --- | --- | --- |
-| `verbs` | 物件 | 必填 | 動詞對應到命令。`create`、`status` 和 `destroy` 為必填。另有 `start`、`stop`、`reset`、`list`、`logs`、`exec` |
-| `statusMap` | 物件 | | 如何讀取工具自身的 `status` JSON。若未設定，`status` 必須輸出[原生合約](#狀態合約) |
-| `keepsDataOnStop` | 布林值 | `true` | `false` 會關閉閒置停止，並在 **停止** 上加入資料遺失警告 |
-| `readyTimeout` | 數字 | `600` | 輪詢 `status` 等待就緒的秒數 |
-| `timeouts` | 物件 | | 每個動詞的秒數，例如 `{"create": 900}` |
-| `interactive` | 清單 | | 可能要求終端機輸入的動詞，限於 `create`、`start` 和 `reset`。見[結束代碼](#結束代碼) |
-| `agentPassthrough` | 物件 | | 代理可執行的工具命令。見[代理直通](#代理直通) |
-
-動詞行為：
-
-- Control Center 依其讀取的狀態選擇 `create` 或 `start`：`missing` 會導向 `create`，`stopped` 和 `failed` 則導向 `start`。
-- 失敗的 `destroy` 若之後 `status` 回報 `missing`，仍會移除該環境。
-- 使用 `list` 時，若某環境的名稱不在 `list` 中且 `status` 回報 `missing`，則會被標記為已遺失。無法解析為清單的輸出不會產生任何變更。
-- `logs` 會接收 `{service}`、`{tail}` 和 `{follow}`。`exec` 會接收 `{service}` 和 `{command}`。`{service}` 必須是一個不以 `-` 開頭的單字，且須是工具上次回報的服務之一（若工具有回報的話）。
-
-`statusMap` 以 JSON 指標讀取工具的 JSON，其中 `*` 代表每個項目：
-
-| 欄位 | 意義 |
-| --- | --- |
-| `state` | 必填。依序排列的規則，第一個符合者生效：`{"when": <condition>, "state": "ready", "message": "…"}`。沒有 `when` 的規則一律符合 |
-| `detail` | 含有 `{/pointer}` 替換的文字 |
-| `warnings` | `{"when": <condition>, "message": "…"}` |
-| `endpoints` | 物件：`{"role", "label", "url" or "hostPort" (pointers), "primary"}`，其中 url 與 hostPort 為指標 |
-| `services` | 指向服務名稱的指標 |
-| `list` | 指向 `list` 輸出中名稱的指標 |
-| `missingErrorCodes` | 表示環境不存在的錯誤代碼 |
-
-條件為 `{"path": "/p", "equals": value}`，或 `{"any": "/p", "where": {…}}`，或 `{"none": "/p", "where": {…}}`。
-
-### `process`
-
-| 欄位 | 類型 | 預設值 | 意義 |
-| --- | --- | --- | --- |
-| `command` 或 `script` | 命令 | 必填 | 要執行的內容 |
-| `endpoint` | 物件 | | `{"role": "web", "label": "…", "primary": true}`。需要已宣告的埠。會為程序提供網址，並使 `{url.<role>}` 可用。每個環境只有一個主要端點 |
-| `ready` | 物件 | | `http`（完整網址）、`tcp`（`host:port`）或 `logMatch`（正規表示式），另加 `expectBelow`（HTTP 狀態碼，低於此值視為運作中，範圍 200 到 600，預設 500）和 `timeout`（秒數，預設 120）。未設定時，已啟動即視為就緒 |
-| `restart` | `on-failure`、`always` 或 `never` | `on-failure` | `on-failure` 會以退避方式重新啟動，連續失敗數次後放棄 |
-| `restartOn` | 清單 | | Glob 模式。同步時若有符合的路徑變更，會重新啟動程序 |
-
-帶有埠的程序還會取得 `PORT` 和 `HOST=127.0.0.1`。每個程序是一個終端機分頁；關閉分頁不會停止程序。
-
-### `task`
-
-| 欄位 | 類型 | 預設值 | 意義 |
-| --- | --- | --- | --- |
-| `command` 或 `script` | 命令 | 必填 | 要執行的內容 |
-| `when` | 清單 | 必填 | [觸發條件](#任務觸發條件) |
-| `onChange` | 清單 | | `change` 觸發條件的 Glob 模式 |
-| `timeout` | 數字 | `300`，若有 `archive` 則為 `120` | 秒數 |
-
-### `app`
-
-| 欄位 | 類型 | 預設值 | 意義 |
-| --- | --- | --- | --- |
-| `command` 或 `script` | 命令 | 必填 | 要啟動的執行檔。直接啟動它：`open -a` 會脫離程序樹，應用程式會顯示為失敗 |
-| `prepare` | 字串 | | 每次啟動前執行的任務，例如建置 |
-| `isolate` | `home` | | 透過 `HOME`、`XDG_*` 和 `CFFIXED_USER_HOME` 提供私有主目錄，讓兩個空間的副本能並行執行。僅套用於被啟動的程序。`NSUserDefaults` 不會被隔離 |
-| `input` | `background` 或 `foreground` | `background` | 代理輸入的送達方式：傳送給程序，或啟動視窗並取得游標 |
-
-應用程式只會在 **啟動應用程式**（或 `environment_launch_app`）時啟動。`enabledWhen` 適用於應用程式及其 `prepare` 任務。只要其程序群組中有任何程序在執行，應用程式即視為運作中。若啟動後約 5 秒內全部結束，應用程式會顯示為失敗並附上最後幾行日誌；之後正常結束會顯示為已關閉，當機則顯示最後幾行日誌，兩者皆不會自動重新啟動。伺服器重新啟動會關閉應用程式，閒置停止則不影響它。
-
-應用程式只適用於 macOS 和 Linux，不適用於 Windows。在 macOS 上，伺服器需要 **螢幕錄製** 和 **輔助使用** 權限，且主機需要圖形介面工作階段。
-
-## 任務觸發條件
-
-| 觸發條件 | 執行時機 |
-| --- | --- |
-| `provision` | 角色的工作樹建立時，於任何空間中，無論有沒有環境都會觸發 |
-| `create` | 每個環境一次，重設後再執行一次 |
-| `start` | 每次啟動時 |
-| `change` | 同步之後，已變更的路徑符合 `onChange` 時 |
-| `manual` | 依需求：**執行**、`cc-env run <id>` 或 `environment_run_task` |
-| `archive` | 角色的工作樹被銷毀之前立即觸發 |
-
-`provision` 和 `archive` 跟隨工作樹，而非環境：
-
-| | `provision` | `archive` |
-| --- | --- | --- |
-| 失敗時 | 佈建失敗，工作樹被銷毀 | 記錄下來，絕不阻擋刪除 |
-| 預設逾時 | 5 分鐘 | 2 分鐘 |
-| 可讀取 | `CC_WORKSPACE_PATH`、`CC_ROOT_PATH`、`CC_SPACE_ID`、`CC_SPACE_NAME`、`CC_SPACE_KIND`、`CC_REPO_NAME` | 相同 |
-
-- 它們不能使用 `{name}`、`{port.*}`、`{url.*}`、`{opt.*}` 或 `enabledWhen`，也拿不到定義的 `env`。
-- 每個存放庫只能有一個定義持有 `provision` 和 `archive` 任務。
-- 任務會在其 `cwd` 角色的工作樹中執行。
-- **執行測試** 會設定 `CC_SCRIPT_TEST=1`。重試會從乾淨的工作樹開始。
-- 無論放置位置為何，它們都會使定義[在主機上執行](#誰可以儲存定義)。
-
-在啟動中沒有工作可做的任務會顯示 **閒置**，且不會列在該次啟動的步驟中。
-
-## 命令
-
-| 形式 | 執行內容 |
-| --- | --- |
-| `["pnpm", "dev", "--port", "{port.web}"]` | argv，不經過 shell |
-| argv 清單中的 `{ "if": "<condition>", "args": [...] }` | 僅在條件成立時加入這些引數 |
-| `"pnpm install && pnpm dev"` 或 `{ "shell": "…" }` | `bash -lc` |
-| `"script": ["line 1", "line 2"]`（取代 `command`） | `bash -lc`，逐行依序執行 |
-
-佔位符只會在 argv 中展開。位於 shell 文字中，或位於行內腳本文字（`sh -c`、`python -c`、`node -e` 等）中的佔位符會被拒絕：請改讀取 `CC_ENV_*` 變數。若參與啟動的元件含有未知佔位符，啟動會在任何內容執行前停止。
-
-條件可為 `opt.seed`、`!opt.seed`、`repo.web`、`opt.mode == desktop` 或 `opt.mode != desktop`。缺少的值視為假。在 `cli` 動詞中，`interactive` 在動詞於終端機上執行時為真，而 `service` 和 `follow` 則是 `logs` 接收的值。
-
-## 佔位符
-
-| 佔位符 | 值 |
-| --- | --- |
-| `{name}` | 環境的名稱 |
-| `{id}` | 環境的 ID |
-| `{branch}` | 分支 |
-| `{stateDir}` | 環境的狀態目錄 |
-| `{home}` | 伺服器使用者的主目錄 |
-| `{repo.<role>}` | 角色的工作樹，若使用 `useSource` 則為你的檢出副本 |
-| `{source.<role>}` | 角色已登記的檢出副本 |
-| `{port.<key>}` | 已宣告的埠 |
-| `{port.<service>.<port>}` | compose 服務的主機埠，例如 `{port.postgres.5432}` |
-| `{url.<role>}` | 程序端點的網址 |
-| `{opt.<key>}` | 啟動選項 |
-
-## 變數
-
-每個命令和空間終端機都會取得：
-
-| 變數 | 值 |
-| --- | --- |
-| `CC_ENV_NAME`、`CC_ENV_ID`、`CC_ENV_BRANCH`、`CC_ENV_STATE_DIR`、`CC_ENV_HOME` | 與佔位符相同 |
-| `CC_ENV_URL` | 主要端點的網址 |
-| `CC_ENV_PORT_<KEY>` | 每個埠，例如 `CC_ENV_PORT_WEB` 或 `CC_ENV_PORT_POSTGRES_5432` |
-| `CC_ENV_URL_<ROLE>` | 每個端點的網址 |
-| `CC_ENV_OPT_<KEY>` | 每個選項 |
-| `CC_ENV_REPO_<ROLE>`、`CC_ENV_SOURCE_<ROLE>` | 每個角色的工作樹和檢出副本 |
-| `CC_WORKSPACE_PATH`、`CC_ROOT_PATH` | 命令自身的工作樹和檢出副本 |
-| `CC_SPACE_ID`、`CC_SPACE_NAME`、`CC_SPACE_KIND`、`CC_SPACE_REPOS` | 空間。`CC_SPACE_REPOS` 為 JSON |
-| `CC_PR_NUMBER`、`CC_PR_REPO`、`CC_PR_HEAD_SHA`、`CC_PR_IS_FORK` | 在拉取請求空間中 |
-| `COMPOSE_PROJECT_NAME`、`COMPOSE_FILE` | 有 compose 元件時，讓任務中的 `docker compose exec` 能連到正確的專案 |
-| `CC_ENV_INTERACTIVE=1` | 動詞在終端機上執行時 |
-| `CC_ENV_TEST=1`、`CC_SCRIPT_TEST=1` | **執行測試** 期間 |
-
-鍵會轉為大寫，且字母與數字以外的字元會換成 `_`。在 `env` 中你不能設定 `PATH`、`HOME`、任何 `CC_*` 名稱，或任何會改變程序載入程式碼的變數（`LD_*`、`DYLD_*`、`GIT_*`、`BASH_ENV`、`PYTHONPATH`、`NODE_OPTIONS` 等）。`NODE_OPTIONS` 只有在僅設定 `--max-old-space-size` 或 `--max-semi-space-size` 時才允許。
-
-## 連接埠和 URL
-
-- 主機埠取自 42000 到 49999，每個空間以 32 個為一組，並在環境的整個生命週期中保持不變。
-- HTTP 端點會在伺服器的路由器上取得網址，該路由器監聽一個回送埠：`http://<endpoint>--<name>--<project>.localhost:<router port>`，例如 `http://web--fix-login--shop.localhost:7355`。在瀏覽器（VM）中，`https://web--fix-login--shop.localhost/` 可到達同一路由。
-- 整個標籤不超過 63 個字元；過長的名稱會以雜湊值縮短。
-- 兩個端點沒有共同的父網域，因此同一個 Cookie 無法跨越兩者。
-- 沙箱中的代理直接連接其連接埠，並透過執行中的代理伺服器連接環境的主機名稱。
-
-## Rig 配置
-
-`"placement": "rig"` 會在專用的微型虛擬機中運行 `compose` 與 `task` 元件。含有 `process`、`cli` 或 `app` 元件的定義會被拒絕。Compose 檔案會原樣運行，不提供主機 Docker socket，也不提供營運者憑證。工作樹會以即時掛載的方式提供。
-
-| 限制 | 數值 |
-| --- | --- |
-| 架構 | Apple Silicon 上的 arm64 客體；僅限 amd64 的映像無法運行 |
-| 登錄庫 | 網絡存取僅限於堆疊映像所需的登錄庫。映像若不屬於已知的公開登錄庫，會在虛擬機啟動前被拒絕；公開登錄庫上的私有儲存庫則會在拉取時失敗 |
-| 基礎映像 | 透過變數指定基礎映像的 Dockerfile 無法規劃 |
-| 磁碟 | 每個映像與磁碟區各 16 GiB，不可調整 |
-| 記憶體、vCPU | 4096 MB、4 |
-| 存續時間 | `policy.rigTtlHours`，預設 24 小時 |
-| 首次啟動 | 拉取每個映像；已停止的 rig 會保留其磁碟 |
-
-## 來自分支存放庫的拉取請求
-
-| `policy.forkPrs` | 效果 | 預設適用於 |
-| --- | --- | --- |
-| `rig` | compose 檔案在 VM 中執行，無須確認 | 只含 `compose` 和 `task` 元件的定義 |
-| `approval` | 每次啟動都需要工作區管理員。一次批准涵蓋一個頭部提交；分岔的頭部提交移動後，環境會停止 | 其他所有定義 |
-| `deny` | 拒絕 | 無 |
-
-- `seedFiles` 永遠不會為分岔複製。若 Compose 檔案綁定了其中一個檔案，會以名稱回報找不到該檔案。
-- `provision` 和 `archive` 工作會被略過，除非原則為 `rig`，此時它們在 VM 中執行。
-- 在主機放置時，若分岔的 Compose 檔案超出其容器範圍，會被拒絕：`privileged`、主機或 `container:` 命名空間、Docker socket 綁定、`devices`、`volumes_from`、綁定掛載、空間工作樹之外的建置內容或 `env_file`、`build.ssh`、來自檔案的 secrets 與 configs、外部磁碟區與網絡、額外權限（capabilities）、`no-new-privileges` 以外的 `security_opt`、遠端 `include`，以及任何不在允許清單上的鍵。在其他空間中，這些只會發出警告。
-
-## 誰可以儲存定義
-
-當定義具有主機放置、執行指令的檢查，或 `provision` 或 `archive` 任務時，該定義會**在主機上運行**。
-
-| 操作 | 誰 |
-| --- | --- |
-| 儲存或批准在主機上運行的定義，包括關聯檔案的新版本 | [伺服器擁有者](/zh-HK/手冊/概念/授權/#伺服器擁有者) |
-| 儲存或批准完全在 rig 中運行的定義 | 工作區管理員 |
-| 啟動、停止、重新啟動、重設或銷毀環境，或開啟其程序終端機 | 對空間公開的每個程式庫都具有寫入權限的成員 |
-| 監看環境 | 對該空間具有讀取權限的成員 |
-
-在主機上運行的定義，只會在目前的伺服器擁有者儲存或批准後才運行。前任擁有者儲存的定義則需等待批准。
-
-關聯的程式庫檔案只會從預設分支讀取。較新的版本會顯示 **有可用更新**，在獲批准前不會有任何改變。
-
-## 代理
-
-空間中若有符合條件的定義，運行時的 `PATH` 會包含 `cc-env`。該空間來自該次運行。
-
-| 指令 | 工具 | 功能 |
-| --- | --- | --- |
-| `cc-env status` | `environment_status` | 狀態、端點與元件 |
-| `cc-env up` | `environment_up` | 啟動 |
-| `cc-env down` | `environment_down` | 停止 |
-| `cc-env reset` | `environment_reset` | 重設資料 |
-| `cc-env destroy` | `environment_destroy` | 銷毀 |
-| `cc-env restart <process>` | `environment_restart` | 重新啟動程序或服務 |
-| `cc-env logs <name>` | `environment_logs` | 讀取日誌 |
-| `cc-env exec <service> -- <cmd>` | `environment_exec` | 在服務中運行指令 |
-| `cc-env run <task> -- <args>` | `environment_run_task` | 運行任務 |
-| | `environment_launch_app` | 啟動應用程式 |
-| | `environment_stop_app` | 停止應用程式 |
-
-除了 `status` 與 `logs` 以外，每個指令都會宣告 **在主機上執行指令**（`hostExecution`），預設會先詢問，在唯讀模式下則會被拒絕。啟動、停止、重設、銷毀與重新啟動另外會宣告 **操控 enclosure（rig）**（`enclosureControl`）。`cc-env` 與 `docker` 墊片在 Windows 上無法使用。
-
-### `docker` 墊片
-
-帶有 compose 元件時，`docker compose` 只能存取此環境在主機上自己的 compose 專案，並僅限以下子指令與選項。其他任何指令都會以代碼 5 結束，並顯示「在 Control Center 代理運行中無法使用」。
-
-| 子指令 | 選項 |
-| --- | --- |
-| `ps` | `-a`、`--all`、`-q`、`--quiet`、`--services`、`--no-trunc`、`--format`、`--status` |
-| `logs` | `-n`、`--tail`、`-t`、`--timestamps`、`--no-color`、`--no-log-prefix`、`--since`、`--until` |
-| `exec` | `-T`、`--no-tty`、`--no-TTY`（一律不使用 TTY） |
-| `port` | `--protocol`、`--index` |
-| `restart` | `-t`、`--timeout`、`--no-deps` |
-| `top` | 無 |
-
-旗標不可置於子指令之前，且每個選項都必須分開完整拼寫。
-
-### 代理直通
-
-`cli` 元件上的 `agentPassthrough` 區塊可讓代理直接運行該工具。每個指令都在主機上運行，並帶有 **在主機上執行指令**。
-
-```jsonc
-"agentPassthrough": {
-  "binary": "acme",
-  "allow": [
-    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
-    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
-    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
-      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
-  ]
-}
-```
-
-| 欄位 | 意義 |
-| --- | --- |
-| `binary` | 單純的指令名稱 |
-| `allow[].argv` | 要比對的前置引數。`a\|b` 可比對其中任一者 |
-| `allow[].maps` | 適用的政策所對應的操作（`status`、`up`、`logs` …） |
-| `allow[].positionalName` | 強制為此空間環境名稱的引數索引 |
-| `allow[].nameFilter` | 將 JSON 輸出篩選至此環境 |
-| `allow[].pathFlags` | 其值必須解析到運行中工作樹之內的旗標 |
-| `allow[].denyFlags` | 被拒絕的旗標 |
-
-不符合任何規則的指令會以代碼 5 結束。
-
-## 狀態合約
-
-沒有 `statusMap` 的 `cli` 元件預期使用 `cc-env/1`。`status` 會在標準輸出（stdout）上印出一個 JSON 物件：
-
-```json
-{
-  "state": "ready",
-  "detail": "migrations applied, HTTP 200",
-  "endpoints": [
-    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
-    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
-  ],
-  "services": ["server", "postgres"],
-  "needsRecreate": false,
-  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
-}
-```
-
-- `state` 為 `ready`、`starting`、`stopped`、`failed`、`missing` 或 `degraded`。以代碼 0 回報 `missing`：失敗的 `status` 會計為 `failed`。
-- 只需要 `state`。未知欄位會被忽略。無法解析的輸出會顯示為 degraded，並以原始文字作為詳情。
-- URL 必須是回送位址、`*.localhost` 或位於 `routing.domain` 之下，否則會被捨棄。
-- `needsRecreate: true` 顯示 **重新建立**，它會捨棄資料。Control Center 絕不會自行據此動作。
-- `list` 會印出名稱的 JSON 陣列，或是具有 `name` 的物件陣列。
-
-### 結束代碼
-
-以下規則適用於每個動詞與任務。
-
-| 代碼 | 含義 |
-| --- | --- |
-| 0 | 成功 |
-| 3 | 終端機上需要回答，例如 `sudo` 密碼。處於 `interactive` 的動詞會在 **環境設定** 終端機分頁中再次運行，供按下 **開始** 的人使用，並帶有 `CC_ENV_INTERACTIVE=1`；若以代碼 0 結束，啟動會繼續（終端機最多等待 20 分鐘）。否則 **在終端機中執行** 會開啟空間終端機，並輸入工具的 `command` 但不執行。Control Center 絕不執行 `sudo`，也絕不回答提示 |
-| 4 | 需要登入。工具嘅 `command` 說明方法 |
-| 5 | 其依賴嘅項目無法使用，例如容器運行時未在運行 |
-| 其他 | 失敗 |
-
-代碼 3、4 與 5 並非失敗：環境會顯示 **需要處理**，下一次啟動會從該次停止之處接續。由代理啟動或自動啟動的情況，絕不會開啟終端機。
-
-### 進度行
-
-進度以換行分隔的 JSON 輸出到 stderr：
-
-```json
-{"type":"step","id":"images","label":"Pull images","state":"running"}
-{"type":"log","stream":"stdout","line":"postgres Pulled"}
-{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
-{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
-{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
-```
-
-| 類型 | 效果 |
-| --- | --- |
-| `step` | 顯示在元件的列之下。`state` 為 `pending`、`running`（預設）、`done` 或 `failed`。具有相同 `id`（字串或數字，或沒有 id 時相同的 `label`）的步驟會取代先前的步驟；沒有 id 時，每個新步驟都會結束前一個步驟。指令結束時，執行中的步驟會以指令的結束方式結束 |
-| `log` | 一行純文字輸出 |
-| `note` | 會送到運行的輸出。`"level": "warn"` 也會在環境上保留為警告 |
-| `error` | 作為最後一行，為結構化錯誤，附上可複製的 `command` 以及最後 12 行輸出。沒有時，會顯示最後 20 行 stderr |
-
-任何非 JSON 的內容都是純日誌輸出。
-
-## 範例
-
-### Compose 應用程式
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "shop" },
-  "seedFiles": [".env"],
-  "components": [
-    { "kind": "compose", "id": "stack",
-      "services": ["postgres", "web"],
-      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
-    { "kind": "task", "id": "migrate", "when": ["create", "change"],
-      "onChange": ["db/migrations/**"],
-      "command": "docker compose exec -T web bin/migrate" },
-    { "kind": "task", "id": "test", "when": ["manual"],
-      "command": "docker compose exec -T web bin/test" }
-  ]
-}
-```
-
-### 自訂 CLI
-
-一個虛構的 `acme` 工具，擁有自己的容器、網域與 TLS。Control Center 提供 `{name}`，其餘一切則從 `status` 得知。
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Acme",
-  "repos": {
-    "server": { "repoId": "<server>", "anchor": true, "required": true },
-    "web": { "repoId": "<web>", "anchor": true }
-  },
-  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
-               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
-  "components": [
-    { "kind": "cli", "id": "acme",
-      "verbs": {
-        "create":  ["acme", "env", "create", "{name}",
-                    { "if": "!interactive", "args": ["--json"] },
-                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
-        "start":   ["acme", "env", "start", "{name}"],
-        "stop":    ["acme", "env", "stop", "{name}"],
-        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
-        "reset":   ["acme", "env", "reset-db", "{name}"],
-        "status":  ["acme", "env", "status", "{name}", "--json"],
-        "list":    ["acme", "env", "ls", "--json"],
-        "logs":    ["acme", "env", "logs", "{name}",
-                    { "if": "service", "args": ["{service}"] },
-                    "--tail", "{tail}",
-                    { "if": "follow", "args": ["--follow"] }],
-        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
-      },
-      "interactive": ["create"],
-      "keepsDataOnStop": false,
-      "statusMap": {
-        "state": [
-          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
-          { "when": { "none": "/status/containers", "where": { "state": "running" } },
-            "state": "stopped" },
-          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
-          { "state": "starting" }
-        ],
-        "detail": "phase: {/status/phase}",
-        "warnings": [
-          { "when": { "path": "/status/dnsWorking", "equals": false },
-            "message": "Not resolvable on this host" }
-        ],
-        "endpoints": [
-          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
-          { "role": "db", "hostPort": "/ports/db" }
-        ],
-        "services": "/status/containers/*/service",
-        "list": "/*/slug",
-        "missingErrorCodes": ["env.not-found"]
-      } }
-  ]
-}
-```
-
-### pnpm 單一儲存庫
-
-只有程序與任務，沒有容器。Web 應用程式透過 `{url.api}` 找到 API。
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Monorepo",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "mono" },
-  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
-  "components": [
-    { "kind": "task", "id": "install", "when": ["provision", "change"],
-      "onChange": ["pnpm-lock.yaml"],
-      "command": ["pnpm", "install", "--frozen-lockfile"] },
-    { "kind": "process", "id": "api", "label": "API", "port": "api",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "dev"],
-      "endpoint": { "role": "api" },
-      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
-      "restartOn": ["pnpm-lock.yaml"] },
-    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "db:seed"] },
-    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
-      "cwd": { "path": "apps/web" },
-      "env": { "API_URL": "{url.api}" },
-      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
-      "endpoint": { "role": "web", "primary": true },
-      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
-    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
-  ]
-}
-```
-
-### 桌面應用程式
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Studio",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [
-    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
-    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
-      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
-      "isolate": "home" }
-  ]
-}
-```
-
-### 僅限工作樹任務
-
-沒有堆疊的程式庫不需要錨定角色。
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Web",
-  "repos": { "app": { "repoId": "<id>" } },
-  "components": [
-    { "kind": "task", "id": "setup", "when": ["provision"],
-      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
-  ]
-}
-```
+| `contract` | `1` *(必填)* | 結構版本 |
+| `name` | `string` *(必填)* | 顯示名稱 |
+| `repos` | `object` *(必填)* | 角色對應（`repoId`、`anchor`、`required`、`whenMissing`：`addToSpace`\|`useSource`\|`skip`、`enabledWhen`） |
+| `components` | `list` *(必填)* | 有序清單（`compose`、`cli`、`process`、`task`、`app`）。共同欄位：`kind`、`id`、`label`、`enabledWhen`、`after`、`cwd`、`env`、`port`/`ports` *(process/task/app)* |
+| `naming` | `object` | `template`（`{branch}`）、`project`、`maxLength`（`31`，1–63）、`pool`（`{names, size}`） |
+| `routing` | `object` | `mode`（`router` \| `tool`）、`domain`（`.test`/`.localhost`/`.internal`）、`upstream`、`tls`、`caFile` |
+| `options` | `list` | 啟動表單欄位（`key`、`type`：`bool`\|`enum`\|`multi`\|`string`、`label`、`values`、`default`、`agentDefault`、`visibleWhen`） |
+| `env` / `seedFiles` | `object` / `list` | 共用變數（除堆積旗標外，不可覆寫 `PATH`、`HOME`、`CC_*`、`LD_*`、`DYLD_*`、`GIT_*`、`BASH_ENV`、`PYTHONPATH`、`NODE_OPTIONS`）/ 從檢出副本複製、已加入 gitignore 的路徑（於分叉上略過） |
+| `checks` | `list` | 主機就緒檢查（`id`、`label`、`command` 加 `expectOutput` 或 `file`、`hint`、`fix`） |
+| `placement` | `host` \| `rig` | 預設為 `host`。`rig` 僅允許 `compose` + `task`（Apple Silicon 上的 arm64、公開登錄庫、16 GiB 磁碟、4096 MB / 4 vCPU） |
+| `policy` | `object` | `autoCreate`（`off`\|`prSpaces`\|`allSpaces`）、`followPrHead`（`true`）、`idleStopMinutes`（`240`）、`maxRunning`（`6`）、`forkPrs`（`rig`\|`approval`\|`deny`）、`rigTtlHours`（`24`，1–720） |
+
+### 元件類型
+
+- **`compose`：** `file`（自動探索）、`services`、`build`（`true`）、`healthchecks`、`http`、`timeout`（`300s`）。綁定 `127.0.0.1`，執行 `--remove-orphans`。
+- **`cli`：** `verbs`（必填 `create`、`status`、`destroy`；選填 `start`、`stop`、`reset`、`list`、`logs`、`exec`）、`statusMap`（JSON 指標）、`keepsDataOnStop`（`true`）、`readyTimeout`（`600s`）、`timeouts`、`interactive`、`agentPassthrough`。
+- **`process`：** `command`/`script`、`endpoint`（`{role, label, primary}`）、`ready`（`http`/`tcp`/`logMatch`、`expectBelow` 500、`timeout` 120s）、`restart`（`on-failure`\|`always`\|`never`）、`restartOn`。
+- **`task`：** `command`/`script`、`when`（`provision`、`create`、`start`、`change`、`manual`、`archive`）、`onChange`、`timeout`（`300s`；`archive` 為 `120s`）。`provision`/`archive` 跟隨工作樹，並需要伺服器擁有者。
+- **`app`：** `command`/`script`（直接執行檔，非 `open -a`）、`prepare`、`isolate`（`home`）、`input`（`background`\|`foreground`）。僅適用於 macOS 與 Linux。
+
+### 佔位符、變數與代理 CLI
+
+- **佔位符（僅限 argv）：** `{name}`、`{id}`、`{branch}`、`{stateDir}`、`{home}`、`{repo.<role>}`、`{source.<role>}`、`{port.<key>}`、`{port.<service>.<port>}`、`{url.<role>}`、`{opt.<key>}`。
+- **環境變數：** `CC_ENV_NAME/ID/BRANCH/STATE_DIR/HOME/URL`、`CC_ENV_PORT_<KEY>`、`CC_ENV_URL_<ROLE>`、`CC_ENV_OPT_<KEY>`、`CC_ENV_REPO_<ROLE>`、`CC_ENV_SOURCE_<ROLE>`、`CC_WORKSPACE_PATH`、`CC_ROOT_PATH`、`CC_SPACE_ID/NAME/KIND/REPOS`、`CC_PR_NUMBER/REPO/HEAD_SHA/IS_FORK`、`COMPOSE_PROJECT_NAME`、`COMPOSE_FILE`、`CC_ENV_INTERACTIVE`、`CC_ENV_TEST`、`CC_SCRIPT_TEST`。
+- **路由器 URL 與連接埠：** 連接埠 `42000–49999`（每個空間 32 個）；URL 為 `http://<endpoint>--<name>--<project>.localhost:<port>`（在 Browser VM 中為 `https://…`）。
+- **結束代碼（`cc-env/1`）：** `0` 成功、`3` 需要互動式終端機、`4` 需要登入、`5` 相依項目無法使用，其他皆為失敗。進度以換行分隔的 JSON（`step`、`log`、`note`、`error`）輸出至 stderr。
+- **`cc-env` 與 `docker` shim：** `status`、`up`、`down`、`reset`、`destroy`、`restart`、`logs`、`exec`、`run`。`docker compose` 允許 `ps`、`logs`、`exec -T`、`port`、`restart`、`top`（僅限此專案範圍）。
+- **誰可以儲存與核准：** 主機執行的定義需要 **伺服器擁有者**；僅 rig 的定義需要 **工作區管理員**；啟動、停止與重新啟動則需要程式庫寫入權限。
+
+## Rig
+
+### 介面、映像與預設值
+
+| 介面 | 後端 | 記憶體 / vCPU | 硬性 TTL / 閒置 | 受控對外連線 |
+| --- | --- | --- | --- | :---: |
+| **終端機** | `smolvm` (`ubuntu:26.04`) | `512 MB` / `2` | `8 h` / `45 min` | 是 |
+| **瀏覽器**（`chromium`\|`firefox`\|`webkit`） | `smolvm` (`debian:trixie-slim`) | `2048 MB`（Chrome）、`2560 MB`（FF/WK） / `2` | `2 h` / `15 min` | 是 |
+| **電腦** | `qemu-hvf` / `qemu-kvm`（qcow2 XFCE） | `4096 MB` / `4` | `2 h` / `15 min` | 是 |
+| **Android** | `android-emulator` (ADB) | `4096 MB` / `4` | `2 h` / `15 min` | 否 |
+| **iOS 模擬器** | `ios-simulator` (CoreSimulator + WDA) | `4096 MB` / `4` | `2 h` / `15 min` | 否 |
+| **應用程式視窗** | `host-window` (macOS/Linux) | — | — | 否 |
+| **環境** | `smolvm` | `4096 MB` / `4`（16 GiB 磁碟） | `rigTtlHours`（`24 h`） | 是 |
+
+主機記憶體預算預設為 **12 GB**（已暫停的 VM 仍計入）。每個工作區的設定：`rigs.smolvm.execImage`、`rigs.smolvm.browserImage`、`rigs.browser.egressHosts`（最多 100 個精確或萬用字元主機）。
+
+### 動作動詞與管理工具
+
+- **`computer_use`：** `screenshot`、`cursor_position`、`mouse_move`、`left/right/middle/double/triple_click`、`left_mouse_down/up`、`left_click_drag`、`scroll`、`key`、`hold_key`、`type`、`wait`、`set_display`、`clipboard_read/write`。
+- **`browser_use`：** `navigate`、`reload`、`stop_loading`、`click`、`fill`、`type`、`key`、`scroll`、`mouse_move`、`drag`、`left_mouse_down/up`、`extract`（`a11y`\|`dom`\|`console`）、`screenshot`、`set_viewport`、`history`、`wait_for`、`clipboard_read/write`、`evaluate`（≤12 KiB）、`tabs`、`network`、`cookies_clear`、`permission_respond`。
+- **`mobile_use`：** `tap`、`swipe`、`type`、`key`、`rotate`、`screenshot`、`ui_dump`、`install_apk`、`start/stop/clear_app_data/uninstall_app`、`open_url`、`shell`（argv）。
+- **`ios_use`：** `tap`、`swipe`、`type`、`key`、`home`、`lock`、`unlock`、`rotate`、`screenshot`、`ui_dump`、`install_app`、`start/stop/uninstall_app`、`open_url`、`spawn`（argv）。
+- **`app_use`：** `list_windows`、`read_ui`、`select_window`，以及 `computer_use` 的動詞（不含 `set_display`／`clipboard_*`）。
+- **管理工具：** `rig_list`、`rig_open`、`rig_open_device`、`rig_park`、`rig_resume`、`rig_exec`、`rig_files`、`rig_ports`、`rig_record`、`rig_close`。
+
+### 連接埠、對外連線、剪貼簿、生命週期與儲存
+
+- **保留的來賓連接埠：** `7911`（終端多工器）、`9222`/`9223`（瀏覽器自動化）、`80`/`443`（瀏覽器開發網域）。自動轉送每約 4 秒探索一次，每個 rig 最多 **16** 個連接埠；開發網域使用 `*.test`/`*.localhost` 與本地 EC P-256 CA（`<dataDir>/rigs/tls/`）。
+- **對外連線預設值：** 終端機 = 開發基準 + apt + 程式庫代管平台；瀏覽器 = `usectrl.dev` + `rigs.browser.egressHosts`；電腦 = 無；環境 = 映像登錄庫；行動 = 不受限。
+- **剪貼簿／檔案路由：** `GET`/`POST /rig/clipboard/<rigId>`（≤16 MB 圖片）、`POST`/`GET /rig/files/<rigId>`（≤64 個檔案，每個 ≤256 MB，每次拖放 ≤512 MB）。拖放目錄：`~/Drops`（桌面）、`~/drops`（終端機）、`/tmp/cc-drops`（瀏覽器）。
+- **階段與關閉原因：** `provisioning`、`ready`、`parked`、`closing`、`closed`（稽核 30 天）、`failed`。關閉原因：`requested`、`idleTimeout`、`memoryPressure`、`ttlExpired`、`conversationEnded`、`workspaceGone`、`serverShutdown`、`backendFailure`。
+- **儲存與事件：** `rig_sessions`、`rig_action_log`（輸入的文字已遮蔽，僅保留長度與雜湊）；`rigs/{images,smolvm,smolvm-packs,tls,run}/`；事件 `RigClosedEvent`、`RigControlChanged`、`RigReaped`。
 
 ## 另請參閱
 
-- [設定環境](/zh-HK/手冊/操作指南/環境/)
-- [測試機參考](/zh-HK/手冊/參考/測試機/)
-- [授權](/zh-HK/手冊/概念/授權/)
-- [設定護欄](/zh-HK/手冊/操作指南/設定護欄/)
+- [開發環境與本機連接埠](/zh-HK/手冊/操作指南/環境/)
+- [在一次性機器上測試（rig）](/zh-HK/手冊/操作指南/使用測試機/)
+- [Rigs（一次性機器）](/zh-HK/手冊/概念/測試機/)

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_flyout.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_adornments.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_label.dart';
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
@@ -65,6 +66,7 @@ class SpaceRowLayout extends StatelessWidget {
     this.count,
     this.menuItems,
     this.menuSemanticLabel,
+    this.hoverCard,
   });
 
   /// Tokens for the brand fill and its border.
@@ -141,6 +143,10 @@ class SpaceRowLayout extends StatelessWidget {
   /// Accessible name for the overflow trigger.
   final String? menuSemanticLabel;
 
+  /// What the row's flyout shows on a hover dwell (see
+  /// [SpaceFlyoutTarget]), in place of the title's own tooltip.
+  final Widget? hoverCard;
+
   bool get _twoLine => subtitle != null;
 
   @override
@@ -156,7 +162,7 @@ class SpaceRowLayout extends StatelessWidget {
     // hover wash under an opaque fill is invisible, so it snaps along.
     final fade = CcMotion.resolve(context, CcMotion.fast);
     final selection = filled ? Duration.zero : fade;
-    return AnimatedContainer(
+    final row = AnimatedContainer(
       duration: selection,
       curve: CcMotion.standard,
       height: _twoLine ? null : extent + cardInset.vertical,
@@ -234,6 +240,7 @@ class SpaceRowLayout extends StatelessWidget {
                           subtitle: subtitle,
                           trailingLabel: trailingLabel,
                           count: count,
+                          titleTooltip: hoverCard == null,
                         ),
                       ),
                     ),
@@ -267,5 +274,7 @@ class SpaceRowLayout extends StatelessWidget {
         ],
       ),
     );
+    final card = hoverCard;
+    return card == null ? row : SpaceFlyoutTarget(card: card, child: row);
   }
 }

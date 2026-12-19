@@ -1,83 +1,59 @@
 ---
-title: Plan Studio’da çalışma
-description: Plan Studio düzenleyicisinde bir planı inceleyin, düzenleyin, tahmin edin, farkını alın ve onaylayın; parametreli playbook’ları çalıştırın.
+title: Plan modu ve Plan Studio
+description: Bir ajanın yapılandırılmış bir plan veya tüm ekip orkestrasyonu önermesini isteyin, maliyeti ve riski Plan Studio'da inceleyin ve çalıştırmak için bir kez onaylayın.
 slug: tr-TR/kilavuz/nasil-yapilir/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Orkestrasyonların ve plan belgelerinin ne olduğunu öğrenmek için [Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/) ve [Plan modunu kullanma](/tr-TR/kilavuz/nasil-yapilir/plan-modu/) sayfalarına bakın.
+Bir görev doğrudan düzenlemeye girmek için çok büyük veya riskliyse önce plan isteyin. Control Center'da **Plan Studio**'da incelenen iki planlama iş akışı vardır:
 
-## Bir plan açma
+- **Plan modu (`/plan`):** bir ajan salt okunur olarak araştırır ve onaylandığında aynı konuşmada çalışacak adım adım bir plan sunar.
+- **Orkestrasyon (`Orchestrate` modu):** bir orkestratör (genellikle CEO ajanınız) büyük bir hedefi rollere, alt biletlere, isteğe bağlı araştırma ve tartışmaya ve sentezlemeye böler; onaylamak bunu çalıştırılabilir bir pipeline'a dönüştürür.
 
-Bir plan, onu üreten konuşmaya aittir: konuşmadaki plan satırında **Açık** düğmesine basın; Plan Studio, konuşmanın yanında bir düzenleyici sekmesi olarak açılır.
+## Plan modu (`/plan`)
 
-Tüm planları görmek için komut paletinde (⌘K) **Planlar**’ı seçin.
+Bir konuşmayı mod açılır menüsünden (yazı alanının sol altı), `Shift+Tab` ile veya `/plan <request>` komutuyla **Plan** moduna geçirin.
 
-Bir **plan belgesi** salt okunur olarak açılır; ajanın sorduğu açıklayıcı soruları ve aldığı yanıtları grafiğin üstünde gösterir. Onu inceler, tahmin eder ve onaylar ya da reddedersiniz; onaylanmış bir belge, her adımın canlı durumunu gösterir.
+1. Ajan dosyaları okur ve hiçbir şeyi düzenlemeden açıklayıcı sorular sorar.
+2. Sohbette yapılandırılmış bir plan kartı gönderir (`submit_plan` olmadan biten bir çalıştırma görünür bir uyarı yayınlar; yalnızca *tamamlandı* rozetine değil, bu uyarıya bakın).
+3. Planı Plan Studio'da incelemek için **Açık**'a tıklayın (siz izlerken 30 saniye içinde gelirse otomatik açılır).
+4. **Revize et:** onay beklerken değişiklik istemek için sohbette yanıt verin.
+5. **Onayla:** **Onayla ve çalıştır** (sohbet) veya **Planı onayla** (Plan Studio) düğmesine tıklayın. Konuşma tekrar **Ajan** moduna geçer ve her adımı doğrudan thread içinde çalıştırır.
 
-## DAG’ı düzenleme
+## Bir orkestrasyon çalıştırma
 
-Önerilmiş bir **orkestrasyon** üzerinde düzenleme yapabilirsiniz. Tuval klavyeyle yönetilir:
+1. Bir **anchor ticket** ile bir alan açın veya oluşturun ve isteğe bağlı olarak konuşma modunu **Orkestre et** olarak değiştirin.
+2. Orkestratörünüzü `@` ile anın (ör. `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. İncelemek, düzenlemek ve tahmin etmek için öneri kartındaki **Açık**'a tıklayın.
+4. **Planı onayla**'ya tıklayın (alanın depolarına yazma erişimi gerekir). Onay, yeni rolleri işe alır, bir ekip ve proje oluşturur ve sizin adınıza hareket eden deterministik bir pipeline başlatır.
+5. İlerlemeyi üst bilette, alanın plan satırında veya **Pipelines** çalıştırma sayfasında takip edin. Harcama planın bütçesine ulaşırsa **Sınırı artır** düğmesine tıklayana kadar duraklar. Erken durdurmak için **Orkestrasyonu iptal et** veya **Çalıştırmayı iptal et** seçeneğini kullanın.
 
-1. Bir adım eklemek için **n** tuşuna basın. Adım “Yeni adım” olarak seçili görünür; sağdaki denetçide adını değiştirin.
-2. Önce çalışması gereken adımda **e** tuşuna basın, ardından bağımlı adıma tıklayın (veya onu seçip **Enter** tuşuna basın) ve bir bağımlılık bağlayın.
-3. Seçili adımın en yeni bağımlılığını kesmek için **x** tuşuna basın ya da denetçideki bağımlılık düzenleyicisinden tam bağımlılıkları açıp kapatın.
-4. Seçili adımı kaldırmak için **Sil** tuşuna basın.
+## Plan Studio'da çalışma
 
-Denetçide ayrıca adımın açıklamasını, rolünü ve çıktı şemasını düzenleyebilirsiniz. Düzenlemeler kısa bir duraklamadan sonra yeni bir revizyon olarak kaydedilir; doğrulama hatası (onay çubuğunda gösterilir) siz düzeltene kadar kaydetmeyi engeller.
+Herhangi bir planı konuşma kartından açın veya `Cmd/Ctrl+K` → **Planlar** tuşlarına basın. Plan belgeleri (`/plan` ile oluşturulan) salt okunur açılır; **orkestrasyon** önerileri, önerilmişken düzenlenebilir:
 
-Araştırma, tartışma ve sentez adımları salt okunurdur; işi zaten çalışmış olan herhangi bir adım da öyledir.
+- **Grafiği düzenleyin (klavye):** `n` bir adım ekler, `e` bir bağımlılık bağlar (ardından hedefe tıklayın ya da `Enter` tuşuna basın), `x` en yeni bağımlılığı keser ve `Delete` seçili adımı kaldırır. Açıklamaları, rolleri ve çıktı şemalarını sağdaki denetçide düzenleyin (araştırma, tartışma, sentez ve zaten çalıştırılmış adımlar salt okunurdur).
+- **Maliyet, süre ve risk tahmin edin:** onay çubuğundaki **Tahmin** düğmesine tıklayın; adım başına maliyet ve süre aralıklarını ile etki yarıçapını görün (*"Henüz geçmiş yok"* bilinmediği anlamına gelir, ucuz olduğu anlamına değil).
+- **Farkları görün ve sürümleri geri sarın:** revizyonları karşılaştırmak ya da önerilen bir planı geri sarmak için soldaki **Sürümler**’i açın.
+- **Onaylayın veya sürdürün:** **Planı onayla**, **Reddet**, **Düğümü sürdür** (duraklatılmış bir adım için) ya da **Çalıştırmayı iptal et**. **Telefonda** adımları tek tek onaylayabilir (**Seçilenleri onayla ve çalıştır**) ve sonradan ek adımları (**Ek adımları onayla**) dahil edebilirsiniz.
 
-Siz düzenlerken orkestratör planı revize ettiyse, kaydınız “The plan moved on” mesajıyla reddedilir. Geçerli revizyonu yeniden açın ve düzenlemenizi yeniden yapın.
+## Bir playbook çalıştırın
 
-## Maliyet, süre ve risk tahminlerini okuma
+Bir **playbook**, `{{param}}` yer tutucuları içeren kaydedilmiş bir plan şablonudur:
 
-Onay çubuğunda **Tahmin et**’e basın.
+1. Planlar merkezindeki **Playbook'lar** bölümünde (ya da `Cmd/Ctrl+K`), bir playbook için **Çalıştır**’a tıklayın.
+2. Parametrelerini doldurun, bir **Çapa bilet** seçin ve **Plan öner**’e tıklayın.
 
-- Her adım, bir maliyet aralığı ve arkasındaki geçmiş çalıştırma sayısını gösteren bir rozet alır; rolü hiç çalışmadıysa "No history yet" görünür. Bir adım seçerek süre aralığını ve etki alanını (dokunduğu dosyalar ve semboller) görün; adım hiçbir şeyi adlandırmıyorsa "unknown" görünür.
-
-“No history yet” ifadesini “ucuz” değil, “kimse bilmiyor” anlamında okuyun. Bütçe, çalıştırma başladıktan sonra da çalıştırmayı tutar; bkz. [Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/#bütçe-çalıştırmayı-tutar).
-
-## Bir revizyonu önceki bir öneriyle karşılaştırma
-
-Her düzenleme ve orkestratörün her revizyonu, bir orkestrasyon planının solundaki **Sürümler** paneline eklenir.
-
-1. Bir revizyona tıklayarak onu geçerli öneriyle karşılaştırın.
-2. Plan hâlâ proposed durumundaysa, ona geri dönmek için bir revizyonun geri sarma simgesine tıklayın.
-
-## Bir planı onaylama, reddetme veya genişletme
-
-**Planı onayla** düğmesi onay çubuğunda tüm adımları onaylar; **Reddet** planı atar. Planı onaylamak, bir revizyonu kaydetmek, **Seçilenleri onayla** ve **Düğümü sürdür** alanın depolarına yazma erişimi gerektirir.
-
-Bir orkestrasyon yürümeye başladığında çubuk değişir:
-
-- Bir adım çalıştırma ortasında soru sormak için durduysa, onu seçin ve sürdürmek
-  için **Düğümü sürdür**’e basın.
-- Tüm orkestrasyonu durdurmak için **Çalıştırmayı iptal et**’e basın.
-
-**Düğümü sürdür** ve **Seçilenleri onayla**, çalıştırmanın adına hareket ettiği kişiye aittir (kimse adına hareket etmiyorsa bir çalışma alanı yöneticisine). Çalışan bir plan belgesi yalnızca **Çalıştırmayı iptal et** seçeneğini sunar.
-
-Telefonda **Planlar**, çalışma alanının plan belgelerini listeler. Orada bir planın tamamını ya da yalnızca seçtiğiniz adımları onaylayabilirsiniz (**Seçilenleri onayla ve çalıştır**) ve daha sonra ek adımları onaylayabilirsiniz (**Ek adımları onayla**).
-
-## Parametrelerle bir playbook çalıştırma
-
-Bir playbook, hedefinde, adım başlıklarında, açıklamalarında ve istemlerinde `{{param}}` yer tutucuları bulunan kaydedilmiş bir plan şablonudur.
-
-1. Merkezin **Playbook'lar** bölümünde playbook'un üzerindeki **Çalıştır** düğmesine basın (veya ⌘K paletinde playbook'u seçin).
-2. Parametreleri doldurun.
-3. Planın önerildiği **Çapa bilet**’i seçin, ardından **Plan öner**’e basın.
-
-Bir playbook çalıştırmak yalnızca bir planı **önerir**: plan Plan Studio’da önerilmiş olarak açılır ve siz onaylayana kadar hiçbir şey çalışmaz.
-
-Ajanlar playbook’ları `create_playbook` ve `run_playbook` araçlarıyla oluşturur ve çalıştırır; bkz. [MCP araçları referansı](/tr-TR/kilavuz/referans/mcp-araclari/).
+Bir playbook çalıştırmak yalnızca bir plan önerir — siz onaylayana kadar hiçbir şey çalışmaz.
 
 ## İlgili kılavuzlar
 
-- [Plan modunu kullanma](/tr-TR/kilavuz/nasil-yapilir/plan-modu/): bir ajanın `submit_plan` ile nasıl plan belgesi ürettiği
-- [Bir orkestrasyon çalıştırma](/tr-TR/kilavuz/nasil-yapilir/orkestrasyon-calistirma/): konuşma tarafından tek onaylı yaşam döngüsü
-- [Bir pipeline oluşturma](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/): bir playbook’un ifade edemediği mantığa ihtiyaç duyduğunuzda
-- [Pipeline çalıştırmalarını izleme](/tr-TR/kilavuz/nasil-yapilir/pipeline-izleme/): onaylanmış bir planın motor görünümü
+- [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
+- [Pipeline'lar ve tetikleyiciler](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/)
+- [Uzun süreli hedefler](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)
+- [Biletler ve projeler](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/)
 
 ## İlgili kavramlar
 
-- [Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/)
+- [Biletler, pipeline'lar ve orkestrasyon](/tr-TR/kilavuz/kavramlar/biletler/)
+- [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/)

@@ -1,136 +1,97 @@
 ---
-title: Hubungkan host kode
-description: Hubungkan GitHub, GitLab, atau Bitbucket agar permukaan PR, pendaftaran repo, dan eksekusi agen berfungsi — satu ruang kerja dapat memakai ketiganya.
+title: GitHub, GitLab, dan Bitbucket
+description: Hubungkan host kode Anda (termasuk ruang kerja campuran), siapkan GitHub App, tambahkan token otomatisasi, dan konfigurasikan penandatanganan commit.
 slug: id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode
-sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
+sourceHash: 523d365e7baadf97d8d5b3de8348fe1c86c7eb45
 ---
 
-Control Center bekerja dengan tiga host kode, yang disebut **forge** di seluruh aplikasi: **GitHub**, **GitLab**, dan **Bitbucket Cloud**. Tidak ada yang menjadi default. Hubungkan satu dan semuanya berfungsi; hubungkan beberapa dan satu ruang kerja dapat memuat repo dari semuanya sekaligus.
+Control Center mendukung **GitHub**, **GitLab**, dan **Bitbucket Cloud** — bahkan bercampur di dalam ruang kerja yang sama. Forge setiap repositori (host kodenya) dideteksi otomatis dari remote `origin`-nya.
 
-Forge adalah properti setiap **repo**, dibaca dari remote `origin`-nya saat Anda mendaftarkannya. Anda tidak pernah memilihnya, dan tidak ada pengaturan per ruang kerja yang bisa salah.
+## Masuk dengan akun Anda sendiri
 
-## Hubungkan forge
+Buka **Pengaturan → Anda → Profil → Hosting kode**:
 
-1. Buka **Pengaturan → Anda → Profil** (`/settings/you/profile`).
-2. Temukan kartu **Hosting kode**. Setiap forge yang didukung tercantum, terhubung atau tidak.
-3. Pada **GitHub**, tekan **Masuk ke GitHub**. Pada **GitLab** atau **Bitbucket**, tekan **Tambah token** lalu tempelkan salah satu.
+| Forge | Cara menghubungkan | Token / auth |
+| --- | --- | --- |
+| **GitHub** | Klik **Masuk ke GitHub** | Hanya OAuth browser (masukkan kode 8 karakter jika menggunakan Connect; selesai otomatis dengan App Anda sendiri) |
+| **GitLab** | Klik **Tambah token** | Token akses pribadi dengan cakupan `api` (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | Klik **Tambah token** | Email akun Atlassian + token API (`id.atlassian.com → Security → API tokens`) |
 
-GitHub hanya untuk masuk; lihat [Siapkan integrasi GitHub](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/). Setiap kredensial adalah milik Anda, disimpan di server, dan digunakan dari setiap perangkat tempat Anda masuk. Token GitLab atau Bitbucket berfungsi di setiap ruang kerja di server; masuk GitHub Anda juga demikian, kecuali sebuah ruang kerja memiliki aplikasi masuknya sendiri, dan kartunya akan menyebutkannya.
+Sign-in pribadi Anda disimpan di server dan digunakan dari setiap perangkat. Rotasi token GitLab/Bitbucket dengan **Perbarui token**, atau **Putuskan** untuk menghapusnya.
 
-Baris yang bertuliskan `Paused: this workspace's sign-in service changed` menyimpan masuk Anda untuk saat ruang kerja kembali, sehingga tidak menawarkan tombol masuk. Jika masuk sama sekali tidak tersedia, baris itu menjelaskan alasannya, dan admin mendapatkan tombol menuju pengaturan yang memperbaikinya.
+:::note[Kode mengikuti akun forge Anda]
+Untuk melihat PR atau file repo, Anda memerlukan grant ruang kerja *dan* akses dengan akun forge Anda sendiri. Repo yang tersembunyi menampilkan jumlah dan alasannya (belum masuk, akses forge tidak ada, atau grant ruang kerja tidak ada).
+:::
 
-### Token apa yang dibutuhkan setiap forge
+## Token otomatisasi latar belakang
 
-| Forge         | Token                                                     | Tempat membuatnya                                         |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab**    | Token akses pribadi dengan `api`                          | gitlab.com → User settings → Access tokens                 |
-| **Bitbucket** | Token API Atlassian, plus email akun Anda                 | id.atlassian.com → Security → API tokens                   |
+Pekerjaan tanpa pengawasan (polling PR, komentar ulasan AI, run terjadwal) tidak pernah menggunakan token pribadi anggota:
 
-Bitbucket mengautentikasi dengan **email akun sebagai nama pengguna** dan token API sebagai kata sandi, sehingga dialog Bitbucket meminta keduanya. Token akses repositori, proyek, atau workspace Bitbucket tidak dimiliki siapa pun, sehingga dialog ini menolaknya: token itu adalah [token otomatisasi](#tambahkan-token-otomatisasi). Hal yang sama berlaku untuk **token akses proyek** atau **grup** GitLab: GitLab ditanya siapa pemilik token sebelum disimpan, dan token bot ditolak di sini.
+- **GitHub:** menggunakan **Aplikasi GitHub** milik server atau ruang kerja (atau Control Center Connect).
+- **GitLab & Bitbucket:** admin ruang kerja menambahkan **token akses proyek/grup** (GitLab: `read_api`, `read_repository`, plus `api`/`write_repository` untuk penulisan) atau **token akses repo/proyek/ruang kerja** (Bitbucket: baca repo, plus tulis PR/repo) di bawah **Pengaturan → Ruang kerja → Repositori** (per repo) atau **Pengaturan → Ruang kerja → Integrasi → Token otomatisasi** (seluruh forge). Token pribadi ditolak di sini.
 
-Untuk merotasi token, tekan **Perbarui token** dan tempelkan yang baru, lalu cabut yang lama di forge. **Putuskan** menghapusnya dari setiap ruang kerja.
+## Siapkan GitHub App (aplikasi sendiri)
 
-### Pekerjaan latar belakang
+Jika server Anda menggunakan **Control Center Connect**, Anda dapat melewati langkah ini karena aplikasi bersama menangani sign-in. Untuk menggunakan aplikasi GitHub sendiri (wajib jika run tanpa pengawasan harus push atau membuka PR):
 
-Pekerjaan tanpa orang di baliknya (polling pull request, komentar review AI, serta proses terjadwal dan webhook) memerlukan kredensial tersendiri:
+1. Sebagai **pemilik server**, buka **Pengaturan → Server → Single sign-on → Aplikasi penyedia → GitHub**.
+2. Opsional, masukkan **Organisasi** GitHub dan klik **Buat aplikasi GitHub saya**.
+3. Konfirmasi di GitHub. Server menyimpan App ID, kunci privat, client ID, dan client secret secara otomatis (tautan sekali pakai, kedaluwarsa dalam 10 menit) lalu membuka halaman pemasangan.
+4. Pilih akun atau organisasi yang memiliki repo Anda, lalu pilih **Semua repositori** atau pilih repo tertentu. (Admin dapat menambahkan pemasangan nanti di bawah **Pengaturan → Ruang kerja → Integrasi → Pemasangan Aplikasi GitHub**.)
 
-- **GitHub** menggunakan GitHub App milik server atau ruang kerja, atau Control Center Connect. Lihat [Kepada siapa kredensial Anda berbicara](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/#siapa-yang-diwakili-kredensial-anda).
-- **GitLab** dan **Bitbucket** hanya menggunakan **token otomatisasi** milik repo. Tanpa token itu, pekerjaan latar belakang pada repo dijeda dan notifikasi akses repo menyatakannya. Token pribadi Anda tidak pernah menggantikannya.
+**Aplikasi sendiri milik satu ruang kerja (admin):** di bawah **Pengaturan → Ruang kerja → Integrasi → Control Center Connect**, pilih **Gunakan aplikasi saya sendiri**, klik **Terapkan**, lalu isi kartu **Aplikasi GitHub**. Sistem tidak pernah kembali ke aplikasi server atau Connect.
 
-Pekerjaan yang diminta anggota (komentar, tinjauan, merge request agen yang dibuka untuk mereka) tetap memakai token pribadi anggota itu.
+<details>
+<summary>Daftarkan GitHub App secara manual atau seed melalui .env</summary>
 
-## Tambahkan token otomatisasi
+Izin yang diperlukan: **Metadata** (Baca), **Contents**, **Pull requests**, **Issues** (Baca & tulis), **Checks / Actions / Status commit / Anggota organisasi** (Baca). Daftarkan URL callback `<server origin>/oauth/github/callback` dan biarkan **Kedaluwarsakan token otorisasi pengguna** aktif. Klik **Tes** setelah menempelkan App ID, file kunci privat `.pem` RSA, Client ID, dan Client secret.
 
-Hanya admin ruang kerja yang dapat melihat atau mengubah token otomatisasi. Setiap token diperiksa dengan forge saat disimpan: token pribadi ditolak (token akses pribadi GitLab, token API Atlassian, atau token Bitbucket apa pun yang masuk sebagai akun seseorang), begitu pula token yang tidak dapat membaca repositori yang dituju.
+Untuk instalasi headless, seed sekali dari file `.env` server (jangan pernah mengekspor rahasia di environment shell; di Docker, pasang di `/app/bin/.env`):
 
-- **Untuk satu repositori:** buka **Pengaturan → Ruang kerja → Repositori**. Kartu **Token otomatisasi** mencantumkan setiap repositori GitLab dan Bitbucket beserta bot yang bekerja di sana, yaitu **Memakai token ruang kerja** atau **Tidak ada token. Otomatisasi dijeda di sini.** Tekan **Tambah token** pada baris repositori.
-- **Untuk setiap repositori di sebuah forge:** buka **Pengaturan → Ruang kerja → Integrasi**, temukan kartu **Token otomatisasi**, lalu tekan **Tambah token** pada baris GitLab atau Bitbucket. Repositori yang tidak dapat dibaca token itu akan disebutkan setelah disimpan dan tetap dijeda.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-Token milik repo didahulukan daripada token ruang kerja. Jika pekerjaan latar belakang sudah dijeda, admin juga melihat **Tambah token** langsung di notifikasi akses repo. **Perbarui token** mengganti token; tombol tong sampah menghapusnya, dan repo yang tersisa tanpa token akan dijeda. Jika forge kemudian menolak token yang tersimpan (dicabut atau kedaluwarsa), barisnya menyatakan demikian, dan repo yang dicakupnya tetap dijeda sampai Anda menggantinya.
+</details>
 
-| Forge         | Token otomatisasi                                                                                                                   | Tempat membuatnya                                              |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab**    | **Token akses proyek** atau **grup** dengan `read_api` dan `read_repository`; tambahkan `api` dan `write_repository` untuk komentar, merge request, dan push | Proyek atau grup → Settings → Access tokens                    |
-| **Bitbucket** | **Token akses repositori**, **proyek**, atau **workspace** dengan izin baca repositori, plus tulis pull request untuk komentar dan pull request (tulis repositori untuk push) | Repositori, proyek, atau workspace → Settings → Access tokens |
+## Kredit commit dan penandatanganan terverifikasi
 
-GitLab menampilkan pekerjaan sebagai pengguna bot token itu; Bitbucket menampilkannya di bawah nama token akses.
+Pekerjaan yang Anda mulai dikomit atas nama **Anda** (dengan email forge terverifikasi Anda); run terjadwal dan webhook dikomit atas nama **bot Control Center** (tidak pernah ditandatangani).
 
-## Anda hanya melihat yang dapat dilihat akun Anda sendiri
+Buka **Pengaturan → Anda → Commit**:
 
-Pull request sebuah repo hanya sampai ke Anda ketika peran ruang kerja Anda mengizinkan repo tersebut **dan akun Anda sendiri di forge itu dapat membacanya**. Admin ruang kerja dan pemilik mengikuti aturan yang sama. Ketika beberapa repo disembunyikan, kotak masuk dan antrean PR menyebutkan berapa banyak dan alasannya, tanpa menyebut namanya:
+- Aktifkan **Cantumkan Control Center sebagai co-author** (admin menetapkan default ruang kerja di bawah **Pengaturan → Ruang kerja → Umum**).
+- Klik **Buat kunci penandatanganan** di bawah **Commit terverifikasi** dan tambahkan kunci SSH publik sebagai **Kunci penandatanganan** di GitHub (**Pengaturan → Kunci SSH dan GPG**) atau GitLab (**Preferensi → Kunci SSH**, dengan jenis penggunaan **Menandatangani**). Anda **tidak** boleh menambahkannya ke Bitbucket, tempat kunci SSH juga berfungsi sebagai login.
 
-- **Masuk ke GitHub untuk melihat pull request dari 3 repositori lagi**: Anda belum menghubungkan forge itu di sini. Masuk dan repo tersebut akan muncul
-- **3 repositori disembunyikan karena akun GitHub Anda tidak dapat melihatnya**: tanyakan seseorang yang punya akses di forge tersebut
-- **3 repositori disembunyikan karena Anda tidak punya akses di ruang kerja ini**: minta admin ruang kerja untuk memberi akses
-- **Memeriksa akses Anda ke 3 repositori lagi…**: ditampilkan sebentar saat Control Center memastikan apa yang dapat dibaca akun Anda
+Kunci privat tetap berada di server; **Hapus kunci** menghentikan penandatanganan segera.
 
-Kode mengikuti aturan yang sama. Untuk membuka file, diff, atau pencarian sebuah repositori, atau terminal di atasnya, Anda memerlukan grant-nya di ruang kerja ini dan akun forge Anda sendiri harus dapat membacanya; admin ruang kerja juga, hanya pemilik server yang dikecualikan. Ruang review dan proses pipeline tentang pull request yang tidak dapat Anda lihat juga disembunyikan dari Anda. Lihat [Kode mengikuti forge](/id-ID/panduan-pengguna/konsep/otorisasi/#kode-mengikuti-forge).
+## Perbandingan fitur forge
 
-## Ruang kerja campuran
+Ketiganya mendukung daftar dan membuka PR, diff, komentar inline maupun tingkat atas, ulasan, merge, serta penutupan (GitLab menyebutnya merge request).
 
-Control Center mengenali Anda **per forge**, sehingga "perlu tinjauan saya" dan "dibuat oleh saya" sudah tepat untuk setiap repo. Forge yang sedang down, terkena batas laju, atau tidak terhubung tidak memengaruhi yang lain. Repo yang tidak lagi dapat dijangkau server akan keluar dari daftar, dan **notifikasi akses repo** menyebutkannya beserta perbaikannya: pasang GitHub App di organisasinya, tambahkan repo ke repositori App, lanjutkan instalasi yang ditangguhkan, minta anggota yang bertanggung jawab untuk masuk lagi, atau tambahkan token otomatisasi untuk repo GitLab atau Bitbucket.
+| Fitur | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Tinjauan berkelompok (tertunda) | Ya | Ya | Tidak |
+| Minta perubahan | Ya | Ya | Ya |
+| Minta ulasan ulang / selesaikan thread / sinkronkan status dilihat | Ya | Tidak | Tidak |
+| Reaksi / reviewer tim / PR draf / label | Ya | Ya | Tidak |
+| Status CI pada PR | Ya | Ya | Ya |
+| Telusuri log pekerjaan CI | Ya | Ya | Tidak |
+| Jalankan ulang CI / resolusi konflik / tumpukan PR / polling notifikasi | Ya | Tidak | Tidak |
+| Ref head PR sisi server | Ya | Ya | Tidak |
 
-## Apa yang dapat dilakukan setiap forge
-
-Setiap forge mendukung alur intinya: menampilkan daftar dan membuka pull request, membaca diff, berkomentar inline dan di tingkat teratas, meninjau, menggabungkan, dan menutup. GitLab menyebut pull request sebagai **merge request**. Di luar itu, forge-forge berbeda, dan Control Center menyembunyikan apa yang tidak dapat dilakukan sebuah forge:
-
-| Kemampuan                         | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Tinjauan berkelompok (tertunda)   |   ✓    |   ✓    |     —     |
-| Minta perubahan                   |   ✓    |   ✓    |     ✓     |
-| Minta ulang tinjauan              |   ✓    |   —    |     —     |
-| Selesaikan utas komentar          |   ✓    |   —    |     —     |
-| Status "dilihat" per file tersinkron |   ✓    |   —    |     —     |
-| Reaksi emoji                      |   ✓    |   ✓    |     —     |
-| Peninjau tim / grup               |   ✓    |   ✓    |     —     |
-| Peninjau yang disarankan          |   ✓    |   —    |     ✓     |
-| Draf / siap ditinjau              |   ✓    |   ✓    |     —     |
-| Label                             |   ✓    |   ✓    |     —     |
-| Hasil CI pada PR                  |   ✓    |   ✓    |     ✓     |
-| Telusuri langkah/log pekerjaan CI |   ✓    |   ✓    |     —     |
-| Jalankan ulang CI                 |   ✓    |   —    |     —     |
-| Selesaikan konflik merge          |   ✓    |   —    |     —     |
-| Pull request bertumpuk            |   ✓    |   —    |     —     |
-| Templat deskripsi PR              |   ✓    |   ✓    |     —     |
-| Polling notifikasi                |   ✓    |   —    |     —     |
-| Profil pengguna yang kaya         |   ✓    |   ✓    |     —     |
-| Ref head PR sisi server           |   ✓    |   ✓    |     —     |
-
-Ketika suatu kemampuan tidak ada, fitur tersebut terdegradasi secara jujur:
-
-- **Status dilihat** tetap berfungsi, tetapi hanya di perangkat tempat Anda menetapkannya.
-- **Tinjauan berkelompok** di Bitbucket diposting komentar demi komentar, sehingga peninjau melihatnya datang satu per satu alih-alih sekaligus.
-- **Tidak adanya ref head PR** di Bitbucket berarti melakukan checkout pull request akan mengambil cabang sumbernya berdasarkan nama, yang gagal setelah cabang itu dihapus.
-
-## Pemecahan masalah
-
-### Pekerjaan latar belakang pada repo GitLab atau Bitbucket dijeda
-
-Repo tidak memiliki token otomatisasi yang dapat membacanya. Admin ruang kerja perlu menambahkan satu untuk repo itu atau untuk seluruh ruang kerja; lihat [Tambahkan token otomatisasi](#tambahkan-token-otomatisasi). Token pribadi Anda tidak membuka jeda; pekerjaan latar belakang tidak pernah memakai token anggota.
-
-### Token GitLab atau Bitbucket diterima tetapi permintaan berikutnya gagal
-
-Menyimpan memeriksa akun di balik token, bukan scope-nya. Periksa scope dan kedaluwarsa token di forge. Untuk Bitbucket, masukkan email akun Atlassian Anda bersama API token.
-
-### Repo tidak dapat didaftarkan
-
-Pendaftaran membutuhkan ketiganya: path berada di dalam git work tree, memiliki remote `origin`, dan remote itu menunjuk ke github.com, gitlab.com, atau bitbucket.org. `origin` juga harus merupakan repositori yang sedang Anda tautkan, dan folder di luar penyimpanan ruang kerja sendiri hanya dapat ditautkan oleh pemilik server. Lihat [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/).
-
-### Saya memiliki grant tetapi repo menyatakan akun saya tidak dapat membacanya
-
-Akun forge Anda sendiri tidak dapat membaca repositori itu, sehingga kodenya tetap tertutup bagi Anda apa pun yang diberikan ruang kerja. Masuk ke forge di bawah **Hosting kode** di atas, atau dapatkan akses ke repositori itu di forge.
-
-### "Tidak dapat memastikan akses forge Anda"
-
-Forge tidak dapat dihubungi untuk memeriksa akses Anda, sehingga Control Center menolak alih-alih menebak. Coba lagi sebentar lagi.
-
-### Sebuah repositori menyatakan kini mengarah ke repositori lain
-
-Repositori di balik path itu berubah: ia dihapus lalu dibuat ulang, atau dipindahkan dan digantikan. Control Center tidak mengirim apa pun ke sana sampai admin ruang kerja mengklik **Tautkan ulang** pada pemberitahuan atau pada baris repositori. Pengubahan nama atau transfer biasa diikuti dengan sendirinya dan tidak pernah menampilkan ini.
+Klik avatar pengguna atau tim GitHub mana pun untuk membuka profil dan riwayat PR ruang kerja mereka (`/users/<login>`, `/teams/<org>/<team>`). Bilah judul juga menampilkan chip status saat GitHub, Claude, OpenAI, atau Kimi melaporkan gangguan.
 
 ## Panduan terkait
 
-- [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/)
-- [Siapkan integrasi GitHub](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/)
-- [Tinjau dan gabungkan PR](/id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr/)
-- [Triage kotak masuk](/id-ID/panduan-pengguna/panduan-praktis/triage-kotak-masuk/)
+- [Tambahkan repositori dan cari kode](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/)
+- [Tinjau dan gabungkan pull request](/id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr/)
+- [Hosting Control Center Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/)
+
+## Konsep terkait
+
+- [Izin, peran, dan SSO](/id-ID/panduan-pengguna/konsep/otorisasi/)
+- [Referensi Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/)

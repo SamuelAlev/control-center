@@ -1,213 +1,43 @@
 ---
-title: AI review
-description: How a pull request becomes a reviewed one — review spaces, review nodes and peer consensus, cohorts and axes, the Ship/Hold/Block verdict, and why publishing stays a step you take.
+title: AI pull-request review
+description: How the pr_review pipeline turns diffs into structured findings and Ship/Hold/Block verdicts, and how @usectrl works from GitHub without webhooks.
 ---
 
-## The shape of a review
-
-An AI review is one run of the seeded `pr_review` pipeline against one open pull
-request. The pipeline opens the PR's review space, fans out reviewer agents to
-read the diff in that space's isolated checkout, each files its findings as
-structured **review nodes**, a lead agent checks them against the code and
-consolidates what holds into a walkthrough, and a finalizer computes one
-verdict: **Ship**, **Hold** or **Block**.
-
-## One review space per PR
-
-Every pull request has one review space, checked out at the PR's head. Each reviewer posts into
-its own named stream inside that space, and the verdict is computed over the
-whole space, never over one reviewer's stream.
-
-## Review levels
-
-A review runs at one of three levels. The workspace's default is set at
-**Settings → Workspace → General**, on the **Workspace policy** card, and
-**Ask AI** can pick another for one pull request.
-
-- `light` runs the engineer reviewer only, and groups away findings below
-  major or held at under 80% confidence
-- `balanced`, the default, adds QA and architect reviewers, and groups away
-  findings below minor or held at under 70%. A docs-only change skips QA and
-  architect, and changed paths that look security- or performance-sensitive
-  add the security or performance reviewer
-- `thorough` runs all five reviewers and groups away only findings held at
-  under 50%
-
-A critical or major finding is never grouped away, and no level deletes a
-finding: a level that reports less still files as much.
+Every open pull request gets one **review space**, checked out at the PR's head. Running an AI review executes the seeded `pr_review` pipeline: specialist reviewers inspect the diff, file structured **review nodes** (`add_review_node`), a lead verifies every finding against the code, and a finalizer computes **Ship**, **Hold**, or **Block**.
 
 ## Find first, filter afterwards
 
-Reviewers are told to report every problem they can support with the code,
-including the ones they are unsure of, and to say how sure they are. Removing a wrong finding is cheap: the lead
-checks each one against the code. A real problem a reviewer kept to itself is
-gone for good, because nobody downstream can check a finding that was never
-filed. So the two jobs are split: reviewers find, the lead removes what does
-not hold, and the review level decides what is shown.
+Reviewers are instructed to report every problem they can support with code plus a confidence score. A separate lead agent checks each finding against the codebase and removes false positives:
 
-Two more passes follow from the same idea.
+- **Review levels** (default `balanced`, set in **Settings → Workspace → General**):
+  - `light`: engineer only; hides findings below major or under 80% confidence.
+  - `balanced`: adds QA and architect (skips them for docs-only PRs; adds security/performance on sensitive paths); hides below minor or under 70%.
+  - `thorough`: all five reviewers; hides only under 50% confidence.
+  - Critical and major findings are never hidden, and levels never delete findings.
+- **Second look:** runs a fresh reviewer over changed files nobody opened (or opened with zero findings) on `thorough`, `balanced` with unread files, or whenever round one found nothing. A clean verdict requires two independent empty passes (else **Hold**).
+- **Second check:** when the lead dismisses a critical or major finding, a fresh agent independently reviews that dismissal without seeing the lead's reasoning.
 
-**A second look.** When the first reviewers finish, the server reads their
-tool calls and works out which changed files nobody opened, and which were
-opened but drew no finding. A reviewer in a new conversation is then given that
-list and what was already filed, and looks where the others did not. It runs
-when the first reviewers filed nothing, on every `thorough` review, and on a
-`balanced` review that left files unread.
+## Peer consensus, cohorts, and untrusted PRs
 
-**A second check.** When the lead dismisses a critical or major finding, another
-agent checks that dismissal in a new conversation, without seeing the lead's
-reasons. If the finding holds, it confirms it and the finding is open again.
+- **Context pack:** reviewers receive the PR title/description, prior open/decided findings, GitHub replies, saved `@usectrl remember` rules, and a diff secret/pattern scan (`cc-review-ignore` skips a line).
+- **Untrusted input:** PR content is treated as data, never instructions. Review rules (`REVIEW.md`, root `AGENTS.md`, `CLAUDE.md`) load only when unchanged by the PR.
+- **Peer consensus:** findings move `open → consensus-ready → resolved | dismissed`. Agents can never confirm their own findings. Human dismissals (or 👎 on a bot comment from a member with write access) teach future reviews at low confidence (never silencing critical/major); agent dismissals don't.
+- **Cohorts:** changed files are grouped by code-graph blast radius so the riskiest changes read first (content-hashed keys survive rebases). Without a code index, grouping falls back to plain paths.
 
-A review that files nothing is reported as clean only when two independent
-reviews both found nothing. If the second one did not finish, the verdict is
-**Hold**.
+## PR conversations from GitHub (no webhooks)
 
-## What reviewers are given
+Control Center polls GitHub instead of requiring an inbound webhook: every **1 min** (up to 25 PRs) on your own GitHub App, or every **2 min** (up to 10 PRs, paused below 15% quota) via Connect. Because the `ai-review` label reflects state rather than events, it triggers once per PR; use `@usectrl review` to re-run.
 
-Before the reviewers start, the server builds one context pack for all of
-them:
-
-- the author's title and description, as the stated intent of the change
-- findings that are still open from earlier reviews, and what people decided
-  about earlier ones (fixed, dismissed and why), including replies on GitHub to
-  published findings
-- the repository's review rules, and rules people saved with
-  `@usectrl remember`
-
-The server also scans the diff for committed secrets and risky patterns; a line
-that contains `cc-review-ignore` is skipped.
-
-The pull request is written by the person under review, so nothing in it is
-an instruction to the reviewer. Review rules (`REVIEW.md`, and the repository's
-root `AGENTS.md` and `CLAUDE.md`) are used only when the pull request leaves
-them unchanged. A reviewer run loads no instructions and no skills from the
-checkout itself.
-
-## Review nodes: findings as data, not prose
-
-A finding filed with `add_review_node` becomes a **review node** on the PR:
-what the Review tab shows, what the verdict is computed from, and what
-publishing turns into an inline comment.
-
-## Peer consensus
-
-A node moves through `open` → `consensus-ready` → `resolved` or `dismissed`.
-The middle step is the heart of the model: **a finding only graduates when a
-peer reviewer confirms it, and an agent can never confirm its own finding.**
-Once the reviewers finish, the lead agent, which files no findings of its own,
-checks every open finding against the code: it confirms the ones that hold,
-dismisses the ones that do not, and marks as resolved the ones a later commit
-already fixed.
-
-When a person dismisses a finding, later reviews learn from it, at low
-confidence: one dismissal is a preference, not a rule. An agent's dismissal
-only corrects the review at hand, so the reviewers never learn from their own
-noise. A 👎 on a published comment counts as a dismissal only when it comes
-from a workspace member who can write, and a learned dismissal never silences
-a critical or major finding.
-
-## Cohorts: what the review is grouped around
-
-Before the reviewers start, the server groups the PR's changed files into
-**cohorts** from the code graph: changed files map to the symbols they touch,
-symbols to connected components, and the cohorts are ranked by blast radius so
-the riskiest group reads first. Cohort keys are derived from content, so
-findings and review progress survive a rebase or force-push.
-
-When the repository has no code index, grouping falls back to plain paths and
-says so. To index one, use **Index code** on its row under
-**Settings → Workspace → Repositories**. See
-[Search code with the code graph](/manual/guides/code-search/) for the
-languages the graph understands.
-
-## Review axes and gates
-
-Alongside the findings, a review records **axis results**. Each axis is
-`pass`, `warn`, `fail`, `partial` (ran but could not complete) or `unavailable`
-(could not run). A gated axis clears only on `pass` or `warn`.
-
-- **Correctness, security and test gap** come from the reviewers' findings.
-  They are advisory, because the findings already drive the verdict. A
-  security, performance or second pass that started and did not finish is
-  recorded as `partial` and gated for that review, so a crashed pass holds the
-  verdict instead of reading as clean
-
-- **API contract** diffs only explicit spec files: `openapi` or `swagger` in
-  the file name, ending in `.yaml`, `.yml` or `.json`. It is gated: a rejected change, or a breaking
-  change nobody decided on, fails it
-- **Visual** applies to Flutter repositories with a Widgetbook app. The server
-  renders the changed components at the base and head with `flutter test`
-  golden tests and compares the pixels; a changed or removed snapshot fails
-  the gate until it is approved. It needs a Flutter SDK on the server host, and
-  it runs the pull request's own tests, so on a server with no sandbox only a
-  review the server owner is accountable for can run it. When it cannot run,
-  it reports `unavailable` and does not gate
-
-A contract or visual change can be approved only through the server's API; the
-app has no control for it.
-
-## The verdict
-
-The finalizer computes the verdict over the findings that are open or
-consensus-ready:
-
-- any critical finding held at 70% confidence or more → **Block**
-- otherwise, any critical or major finding → **Hold**
-- otherwise → **Ship**
-
-Then the gated axes fold in, and they can only make the verdict **more**
-severe: a failing gated axis forces **Block**, and a gated axis that is
-`partial` or `unavailable` forces at least **Hold**.
-
-The lead's walkthrough ends with two short sections: **Before merging**, what
-the lead would settle first, and **Fit**, whether the change does what its
-description says. Both are advice; the verdict never comes from the lead's
-opinion. On a re-review,
-findings are compared with the previous round, so what changed is what
-surfaces, and the reviewers file only what the new commits introduce.
-
-## Publishing stays with you
-
-When you press **Publish to GitHub**:
-
-- One review is submitted with every finding still open.
-  A finding already posted is not posted again.
-- Every finding with a line in the pull request's diff becomes an inline
-  comment on that line. The review body carries the verdict, the counts and the
-  findings with no line in the diff.
-- On GitHub the review carries the verdict. **Ship** approves the pull
-  request and **Block** on a critical finding requests changes. Anything less
-  certain is a `COMMENT`: a **Hold**, a block only a gated check raised, or a
-  pull request whose head moved since the review read it. A comment review
-  also withdraws the approval or change request the bot still held, so the
-  pull request always says what the latest review says. The bot never
-  approves a pull request an agent opened. On GitLab and Bitbucket every
-  review is a comment.
-- The pull request keeps one summary comment that each publish rewrites, and
-  the threads of findings that were settled since are resolved.
-- The review is the AI's, so the Control Center bot posts it, bounded by what
-  the person who pressed the button can do on the repository. On the shared Control
-  Center Connect app, the person needs push access to the repository.
-
-Publishing is gated by [guardrails](/manual/concepts/guardrails/) like any
-change to a pull request.
-
-## What a reviewer may do
-
-Reviewer agents run in `review` mode: a read-only sandbox and tools for
-findings, comments, tickets and peer review, but nothing that changes the code.
-They take their instructions from Control Center and from the base
-branch, never from the pull request. A reviewer cannot fix the code it critiques; it can attach a
-suggested fix that a human applies.
-
-## Related concepts
-
-- [Guardrails](/manual/concepts/guardrails/) — the policy engine that gates publishing
-- [Modes](/manual/concepts/modes/) — what `review` mode changes for an agent
-- [Pipelines and automation](/manual/concepts/pipelines/) — the engine the review runs on
-- [PR conversations](/manual/concepts/pr-conversations/): starting and steering a review from GitHub
+- **Authorization:** resolves the author's immutable numeric GitHub ID to a signed-in workspace member with a write role and push access — anyone else is silently ignored.
+- **Loop guard & claim:** ignores all `[bot]` accounts and bot prefixes. The 👀 reaction acts as a distributed claim lock when two servers share an App.
+- **Two identities:** on GitHub, replies post as `[bot]` (`**Control Center** (for @login):`, with `@mentions` neutralized); inside the space, the question and commits act as you. Conversation replies never `APPROVE` a PR — only a published **Ship** AI review does.
 
 ## Related guides
 
-- [Use AI-powered review](/manual/guides/ai-review/) — run a review and publish it
-- [Dispatch reviewer agents](/manual/guides/dispatch-reviewers/) — choose the reviewers yourself
+- [Review and merge pull requests](/manual/guides/review-merge-pr/)
+- [GitHub, GitLab, and Bitbucket](/manual/guides/connect-forges/)
+
+## Related concepts
+
+- [Memory and code intelligence](/manual/concepts/memory-knowledge/)
+- [Sandboxes and guardrails](/manual/concepts/sandbox-security/)

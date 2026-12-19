@@ -1,44 +1,24 @@
 ---
-title: Gunakan pelayan MCP
-description: Tunjukkan klien MCP luaran ke pelayan alat Control Center, hantar token pembawanya, dan berikan ejen anda alat pelayan MCP lain.
+title: Sambungkan klien dan pelayan MCP
+description: Dedahkan alat Control Center melalui MCP kepada editor atau CLI luaran, dan pasangkan pelayan MCP ruang kerja atau peribadi luaran ke dalam ejen anda.
 slug: ms-MY/manual-pengguna/panduan-cara/pelayan-mcp
-sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
+sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
 ---
 
-Panduan ini menunjukkan cara menyambungkan klien MCP luaran (Claude Code, editor, MCP Inspector) ke pelayan alat Control Center sendiri, dan cara menyambungkan pelayan MCP lain yang alatnya diterima oleh ejen anda.
+Control Center berfungsi di **kedua-dua belah** MCP: ia menyediakan pendaftaran alatnya sendiri kepada klien luaran (seperti Claude Code atau editor), dan ia menyambung ke pelayan MCP pihak ketiga supaya ejen anda boleh menggunakan alat mereka.
 
-## Cari titik akhir
+Konfigurasikan kedua-duanya di bawah **Tetapan → Pelayan → Pelayan MCP**.
 
-Permukaan MCP berkongsi pendengar `cc_server` utama. Tiada port MCP yang
-berasingan.
+## Dedahkan Control Center kepada klien MCP luaran
 
-| Titik akhir | Kaedah   | Tujuan                                                           |
-| -------- | -------- | -------------------------------------------------------- |
-| `/mcp`      | `POST`   | Pengangkutan Streamable HTTP — inilah yang dituturkan oleh klien |
-| `/mcp`      | `DELETE` | Tamatkan sesi                                                    |
-| `/sse`      | `GET`    | Aliran pemberitahuan yang dihantar oleh pelayan                  |
+Titik akhir MCP berkongsi port `cc_server` utama (lalai `9030`, terikat pada loopback melainkan dimulakan dengan `--bind any`):
 
-Jadi pemasangan setempat lalai berada di `http://127.0.0.1:9030/mcp`.
+- `POST /mcp` (HTTP boleh alir) / `DELETE /mcp` (tamat sesi)
+- `GET /sse` (pemberitahuan dihantar oleh pelayan)
 
-1. Pergi ke **Tetapan → Pelayan → Pelayan MCP**
-2. Baca kad **Pelayan MCP** — ia menunjukkan berjalan atau dihentikan serta port
-   yang sedang didengarnya
-
-Permukaan ini dihidupkan secara lalai. Hanya pemilik pelayan boleh melihat token dan memulakan atau menghentikan titik akhir.
-
-Pelayan mengikat loopback secara lalai, jadi titik akhir itu hanya boleh dicapai dari mesin tempat `cc_server` berjalan melainkan anda memulakannya dengan `--bind any`. Kemudian hantar token dari mesin lain, dengan merujuk pelayan melalui nama hos awamnya.
-
-## Dapatkan token
-
-Setiap permintaan memerlukan token MCP pelayan, dari mana-mana mesin, termasuk loopback. Pelayan mencipta token itu kali pertama ia dimulakan, dan ia tidak boleh dimatikan.
-
-1. Pada **Tetapan → Pelayan → Pelayan MCP**, cari baris **Token pengesahan**
-2. Tekan **Tunjukkan token** dan salinnya
-3. Untuk menggantikannya, tekan **Jana semula token**. Setiap klien yang masih menggunakan token lama ditolak sehingga anda memberinya token baharu.
-
-## Sambungkan klien
-
-Halakan klien anda ke titik akhir Streamable HTTP dan hantar token sebagai `Authorization: Bearer <token>` pada setiap permintaan, termasuk `GET /sse`. Token dalam URL tidak diterima.
+1. Buka **Tetapan → Pelayan → Pelayan MCP** dan sahkan bahawa **pelayan MCP** sedang berjalan.
+2. Sebagai **pemilik pelayan**, klik **Tunjukkan token** di bawah **Token pengesahan** dan salin token itu (**Jana semula token** membatalkan klien lama).
+3. Tambahkannya pada klien anda menggunakan `Authorization: Bearer <token>` (token dalam URL ditolak):
 
 ```json
 {
@@ -52,100 +32,30 @@ Halakan klien anda ke titik akhir Streamable HTTP dan hantar token sebagai `Auth
 }
 ```
 
-Untuk larian Claude Code yang tidak interaktif, hantar konfigurasi secara eksplisit:
+Untuk Claude Code: `claude --mcp-config /path/to/mcp.json --strict-mcp-config`.
 
-```bash
-claude --mcp-config /path/to/mcp.json --strict-mcp-config
-```
+Setiap alat berskop ruang kerja memerlukan `workspace_id` (daripada `/workspaces/<workspace_id>/…`). Titik akhir menolak permintaan pelayar merentas asal (`403`), pengepala `Host` yang tidak dikenali (`403`), badan `POST` yang bukan JSON (`415`), dan token yang hilang atau tidak sah (`401`). Pengehadan mod dan pagar pengaman terpakai seperti biasa; di bawah **Kelulusan alat**, pemilik pelayan memilih **Sentiasa tanya**, **Luluskan tulis secara automatik**, atau **Luluskan semua secara automatik**.
 
-Titik semak: minta klien menyenaraikan alatnya. Anda sepatutnya melihat alat Control Center untuk tiket, ruang, memori, graf kod dan semakan.
+## Sambungkan pelayan MCP luaran untuk ejen anda
 
-Titik akhir menolak, sebelum ia memeriksa token, apa sahaja yang boleh dihantar oleh halaman web:
+Alat daripada pelayan yang disambungkan muncul kepada harness terbina dan Claude Code sebagai `mcp__<name>__<tool>` (dengan pagar pengaman dan kelulusan yang sama). Ia tidak sekali-kali didedahkan kepada token MCP luaran atau peranti yang dipasangkan.
 
-| Permintaan                                                              | Jawapan |
-| ----------------------------------------------------------------------- | ------ |
-| Pengepala `Origin` yang bukan halaman pada mesin ini (`http://localhost`, `http://127.0.0.1` atau `http://[::1]`, mana-mana port) | `403`, "Permintaan cross-origin tidak diterima" |
-| Pengepala `Host` yang bukan alamat loopback dan port pendengar ini mahupun nama hos awam pelayan | `403`, "Hos tidak diketahui" |
-| `POST` yang badannya bukan `application/json`                           | `415`   |
-| Tiada token, atau yang salah                                            | `401`   |
+- **Pelayan MCP ruang kerja (pentadbir):** dikongsi oleh setiap larian ejen dalam ruang kerja ini.
+- **Pelayan MCP anda (mana-mana ahli):** persendirian untuk anda dalam ruang kerja ini; hanya larian yang anda mulakan menerimanya (mengatasi pelayan ruang kerja dengan nama yang sama).
 
-## Skopkan setiap panggilan kepada ruang kerja
-
-Setiap alat yang menyentuh data berskop ruang kerja memerlukan `workspace_id`; panggilan tanpanya ditolak:
-
-```json
-{
-  "workspace_id": "acme",
-  "title": "Fix login bug",
-  "priority": "high"
-}
-```
-
-Id itu ialah yang terdapat dalam URL pelayar atau apl anda: `/workspaces/<workspace_id>/…`. Satu-satunya pengecualian ialah alat yang merentas ruang kerja, seperti `list_workspaces` dan alat suapan berita, yang bertindak ke atas suapan pemilik pelayan. Alat berskop repo juga menyemak bahawa repo itu dipautkan kepada ruang kerja tersebut.
-
-## Ketahui perkara yang akan ditolak oleh permukaan
-
-- **Gerbang modus.** Panggilan yang menamakan perbualan disemak terhadap [modus](/ms-MY/manual-pengguna/konsep/modus/) perbualan itu. Ejen tidak boleh terlepas daripada modusnya dengan meninggalkan perbualan; modus dicari daripada larian aktifnya.
-- **Pengawal dan pengesahan.** Alat yang mengubah data melalui [dasar tindakan](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/) yang sama seperti bahagian lain produk, dan sesetengahnya meminta seseorang sebelum dijalankan.
-- **Kelulusan alat.** Pemilik pelayan memilih, di bawah **Kelulusan alat** pada halaman yang sama, panggilan alat Control Center sendiri yang melalui titik akhir ini atau oleh ejennya yang dijalankan tanpa bertanya: **Sentiasa tanya**, **Luluskan tulis secara automatik** atau **Luluskan semua secara automatik**. Bacaan sentiasa dibenarkan. Pelayan MCP dalam larian mengikut dasar tindakan larian itu.
-
-`tools/list` menyenaraikan katalog penuh. Lihat [Alat MCP](/ms-MY/manual-pengguna/rujukan/alat-mcp/).
-
-## Pelayan MCP yang digunakan oleh ejen anda
-
-Arah sebaliknya ialah pelayan MCP yang Control Center sambungkan dan serahkan kepada ejen yang dijalankannya. Anda menyediakannya di bawah **Tetapan → Pelayan → Pelayan MCP**, pada dua peringkat: untuk seluruh ruang kerja atau untuk diri anda sendiri. Sama ada cara, Control Center menyambung ke pelayan itu sendiri dan menghantar alatnya ke larian, jadi harness terbina dan Claude Code mendapat alat dan gesaan kelulusan yang sama. Alat muncul sebagai `mcp__<name>__<tool>`.
-
-### Pelayan ruang kerja
-
-Admin ruang kerja menambahnya dalam **Pelayan MCP ruang kerja**. Setiap larian ejen dalam ruang kerja itu mendapat alatnya, dan larian dalam ruang kerja lain tidak.
-
-1. Pilih **Tambah pelayan** dan beri nama pendek: huruf, digit, `-` dan `_`, sehingga 24 aksara.
-2. Pilih **Pengangkutan**:
-   - **Arahan:** satu executable dan argumennya, serta sebarang pembolehubah persekitaran yang diperlukannya.
-   - **HTTP** atau **SSE:** URL itu, serta sebarang header yang diperlukannya, seperti `Authorization: Bearer …`.
-3. Simpan. Semakan: pelayan memaparkan **Disambungkan** dengan bilangan alat.
-
-Nilai pembolehubah persekitaran dan header disimpan sebagai rahsia dan tidak dipaparkan lagi. Untuk menukar nilai, gantikannya; untuk membuangnya, alih keluar namanya.
-
-Arahan dijalankan di mesin pelayan sebagai pengguna pelayan itu sendiri, jadi ia tidak bermula sehingga pemilik pelayan meluluskannya. Sehingga itu ia dipaparkan sebagai **Menunggu kelulusan**. Pelayan URL berfungsi serta-merta, tetapi ia hanya boleh mencapai alamat awam sehingga pemilik pelayan meluluskannya, yang turut membenarkan `localhost` dan rangkaian persendirian. Apabila pemilik pelayan menyimpan pelayan, itu dikira sebagai kelulusan. Jika orang lain menukar cara pelayan bermula atau tempat ia menyambung, ia perlu diluluskan semula. Menghidupkan atau mematikan pelayan mengekalkan kelulusannya.
-
-### Pelayan sendiri
-
-Setiap ahli menambah pelayan sendiri dalam **Pelayan MCP anda**, menggunakan borang yang sama. Dalam ruang kerja ini, pelayan itu milik anda seorang: ahli lain tidak melihatnya, dan pelayan yang anda log masuk bertindak sebagai anda.
-
-- Hanya larian yang anda mulakan dalam ruang kerja ini mendapat alatnya, sama ada larian harness terbina mahupun larian Claude Code. Larian ahli lain, automasi yang tidak dimulakan oleh sesiapa, dan larian
-  anda dalam ruang kerja lain tidak mendapat satu pun daripadanya.
-- Pelayan anda boleh mempunyai nama yang sama dengan pelayan ruang kerja. Dalam larian anda, pelayan anda yang digunakan.
-- Pelayan sendiri dicapai melalui URL dan hanya boleh mencapai alamat awam. Hanya pemilik pelayan boleh menambah pelayan sendiri yang menjalankan arahan.
-
-Kedua-dua pelayan sendiri dan pelayan ruang kerja tidak dihidangkan kepada token MCP atau peranti yang dipasangkan.
-
-### Log masuk ke pelayan
-
-Pelayan URL yang meminta anda log masuk menunjukkan **Memerlukan kebenaran**.
-
-1. Pilih **Log masuk** pada pelayan. Pelayar anda membuka halaman log masuk pelayan itu sendiri.
-2. Luluskan permintaan di situ. Pelayar kembali ke Control Center dan menunjukkan kod.
-3. Taip kod dalam aplikasi. Titik semak: pelayan menunjukkan **Disambungkan**.
-
-Log masuk ke pelayan ruang kerja memerlukan pentadbir ruang kerja, dan selepas itu setiap larian dalam ruang kerja bertindak sebagai akaun yang log masuk. Log masuk ke pelayan anda hanya menjejaskan larian anda. Membuang pelayan turut membuang log masuknya.
-
-## Penyelesaian masalah
-
-### Klien tidak melihat sebarang alat
-
-- Semak kad **Pelayan MCP** menunjukkan berjalan
-- Semak port itu sepadan dengan port `cc_server` anda
-- Pada Claude Code, semak sama ada anda memberikan `--mcp-config` dan
-  `--strict-mcp-config`
+1. Klik **Tambah pelayan**, pilih nama pendek (sehingga 24 aksara: huruf, digit, `-`, `_`), dan pilih **Pengangkutan**:
+   - **Arahan:** boleh laku, argumen, dan pembolehubah persekitaran rahsia (dijalankan pada hos pelayan; memerlukan kelulusan **pemilik pelayan** sebelum dimulakan, dan memaparkan **Menunggu kelulusan** sehingga itu).
+   - **HTTP / SSE:** URL dan pengepala rahsia (URL awam berfungsi serta-merta; `localhost` atau IP persendirian memerlukan kelulusan **pemilik pelayan**). Pelayan ahli peribadi hanya URL melainkan anda pemilik pelayan.
+2. Simpan dan sahkan ia memaparkan **Disambungkan** dengan bilangan alat. Rahsia hanya boleh ditulis dan tidak dipaparkan semula.
+3. **Log masuk OAuth:** jika pelayan URL memaparkan **Memerlukan kebenaran**, klik **Log masuk**, luluskan dalam pelayar, dan tampal kod yang dikembalikan. (Pentadbir log masuk ke pelayan ruang kerja untuk semua larian; log masuk peribadi hanya meliputi larian anda.)
 
 ## Panduan berkaitan
 
-- [Konfigurasikan guardrail](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/)
-- [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
-- [Alat MCP](/ms-MY/manual-pengguna/rujukan/alat-mcp/)
+- [Pembekal model dan penyesuai](/ms-MY/manual-pengguna/panduan-cara/penyesuai/)
+- [Guardrail dan dasar kotak pasir](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/)
+- [Hoskan sendiri pelayan dan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
 
 ## Konsep berkaitan
 
-- [Seni bina](/ms-MY/manual-pengguna/konsep/seni-bina/)
-- [Konteks alat dan caching prompt](/ms-MY/manual-pengguna/konsep/konteks-alat/)
+- [Rujukan alat MCP dan alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-mcp/)
+- [Konteks alat dan mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/)

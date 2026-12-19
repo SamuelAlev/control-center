@@ -1,78 +1,57 @@
 ---
-title: Skonfiguruj guardraile
-description: Ustaw reguły zezwalania, pytania i odmowy dla akcji agentów, przetestuj je sondą A co jeśli? i dostrój autonomię w każdej przestrzeni.
+title: Guardraile i polityki piaskownicy
+description: Ustaw reguły zezwalania, zapytaj najpierw lub odmowy dla działań agentów, zastosuj szablony polityk, testuj reguły i sprawdzaj piaskownicę systemu operacyjnego na swoim serwerze.
 slug: pl-PL/podrecznik/poradniki/konfiguracja-guardraili
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Guardraile decydują, czy działanie agenta zostanie uruchomione, najpierw poprosi o zatwierdzenie, czy zostanie odrzucone. Są egzekwowane po stronie serwera w momencie wywołania narzędzia, nigdy przez instrukcję w prompcie. Napisanie reguły wymaga roli `admin`.
+Control Center egzekwuje dwie niezależne warstwy: **guardraile** (reguły zezwól / zapytaj najpierw / odmów, sprawdzane po stronie serwera przy każdym wywołaniu narzędzia) oraz **piaskownicę systemu operacyjnego** (Seatbelt w macOS, bubblewrap w Linux/WSL2), konfigurowaną przy starcie serwera.
 
-## Ustaw decyzję dla działania
+## Konfiguruj guardraile dla działań
 
-1. Przejdź do **Ustawienia → Obszar roboczy → Uprawnienia agentów**
-2. Wybierz zakres przełącznikiem segmentowym: **Obszar roboczy**, **Agent**
-   (następnie wybierz agenta) lub **Przestrzeń** (następnie wybierz przestrzeń)
-3. W wierszu danego działania wybierz **Zezwól**, **Zapytaj najpierw** lub **Odmów**
-4. Aby usunąć ustawioną regułę, naciśnij przycisk resetowania, który pojawia
-   się na końcu tego wiersza (**Przywróć odziedziczone**) — decyzja wróci do
-   szerszego zakresu
+Wymaga roli `admin`. Otwórz **Ustawienia → Obszar roboczy → Uprawnienia agentów**:
 
-Każdy wiersz pokazuje, skąd pochodzi jego ustawienie: **Ten zakres**, **Odziedziczone** albo **Wbudowana wartość domyślna**. **Usunięcie przestrzeni, pipeline'ów i uruchomień** oraz **Zmiana pipeline'ów, wyzwalaczy i harmonogramów** nie oferują **Zezwól**: każdą z nich zatwierdza osoba. Działania i ich wartości domyślne są wymienione w [Guardraile](/pl-PL/podrecznik/koncepcje/guardraile/#actionclass-celowo-zamknięta-taksonomia).
+1. Wybierz zakres: **Obszar roboczy**, **Agent** albo **Przestrzeń**. Węższe zakresy mają pierwszeństwo (**Przestrzeń > Agent > Obszar roboczy > Ustawienie wstępne trybu > Domyślny**).
+2. Ustaw każde działanie na **Zezwól**, **Zapytaj najpierw** albo **Odmów** (kliknij **Przywróć odziedziczone**, aby usunąć nadpisanie). Nieodpowiedziane monity **Zapytaj najpierw** są automatycznie odrzucane.
+   - *Zawsze pyta:* **Usunięcie przestrzeni, pipeline'ów i uruchomień** oraz **Zmiana pipeline'ów, wyzwalaczy i harmonogramów** nigdy nie oferują opcji **Zezwól**.
+3. **Szablony:** w sekcji **Szablony polityki** zastosuj **Rygorystyczny**, **Zrównoważony** albo **Liberalny** (wszystkie odmawiają wysyłania do `main`, `master`, `release/*` i `production`). Użyj **Kopiuj politykę** / **Wklej politykę**, aby kopiować między obszarami roboczymi.
+4. **Sonda „Co jeśli?”:** przetestuj działanie + opcjonalne polecenie (np. `git push origin main`), agenta, przestrzeń i tryb, aby zobaczyć dokładną decyzję i wygrywającą regułę.
 
-Węższy zakres wygrywa: reguła **Przestrzeń** bije regułę **Agent**, która bije regułę **Obszar roboczy**, więc **Zezwól** na poziomie obszaru roboczego nie nadpisuje **Odmów** ustawionego dla przestrzeni. **Zapytaj najpierw** bez nikogo połączonego, kto mógłby odpowiedzieć, zostaje odrzucone.
+### Stałe zgody i pokrętło autonomii
 
-Punkt kontrolny: ustaw **Push do zdalnego repozytorium** na **Odmów** w zakresie
-obszaru roboczego, a następnie uruchom poniższą sondę A co jeśli? dla
-`git push origin main`. Wynik to `deny` ze źródłem `workspace`.
+- **Stałe zgody (`Approve for 8 hours`):** ograniczone do przestrzeni i celu (np. gałęzi `feature/**`). Przeglądaj je lub **Cofnij** w wierszu działania w sekcji **Uprawnienia agentów → Przestrzeń**. Nigdy nie nadpisują reguły **Odmów**.
+- **Pokrętło autonomii:** w sekcji przestrzeni **Zarządzaj uczestnikami** ustaw każdego agenta na **Domyślny** (= Działa po zatwierdzeniu), **Tylko propozycje** (odrzuca działania objęte bramką), **Działa po zatwierdzeniu** albo **Działa swobodnie** (pomija domyślne monity; jawne reguły **Zapytaj najpierw** nadal pytają).
 
-## Zacznij od szablonu
+*Uwaga:* **Dostęp do sieci** jest sprawdzany na początku uruchomienia — **Odmów** wyłącza sieć w piaskownicy. Odczyty plików przez Claude Code omijają hooki (ograniczone wyłącznie przez piaskownicę systemu operacyjnego).
 
-1. Na tej samej stronie, pod **Szablony polityki**, wybierz **Rygorystyczny**, **Zrównoważony** lub **Liberalny** i naciśnij **Zastosuj**
-2. Dostosuj pojedyncze wiersze w macierzy jak wyżej
+## Sprawdź piaskownicę systemu operacyjnego na serwerze
 
-Szablon zapisuje zwykłe reguły obszaru roboczego, zastępując ustawienie obszaru roboczego dla każdego działania, które nazywa. Każdy szablon odmawia wypychania (push) do `main`, `master`, `release/*` i `production`. **Kopiuj politykę** i **Wklej politykę** przenoszą reguły obszaru roboczego do innego obszaru roboczego.
+Otwórz **Ustawienia → Serwer → Konserwacja → Piaskownica** (pokazuje backend hosta serwera; przełącznik i wybór tam to wyłącznie lokalne preferencje urządzenia) albo sprawdź dziennik uruchamiania serwera:
 
-## Przeglądaj i cofaj zatwierdzenia czasowe
+- `sandbox=native`: każde uruchomienie agenta jest opakowane w piaskownicę systemu operacyjnego.
+- `sandbox=unavailable`: host nie ma backendu piaskownicy (Windows albo Linux bez `bubblewrap`/`socat`). Startują tylko uruchomienia, za które odpowiada osoba będąca **właścicielem serwera**; uruchomienia wszystkich pozostałych są odrzucane komunikatem *„Ten serwer nie ma piaskownicy, więc agenty mogą tu uruchamiać tylko jego właściciel.”*
+- `sandbox=off`: uruchomiono z `--sandbox off` (`CC_SERVER_SANDBOX=off`). Uruchomienia każdego członka startują na hoście bez ograniczeń.
 
-Odpowiedź na kartę zatwierdzenia przyciskiem **Zatwierdź na 8 godzin** zapisuje zatwierdzenie czasowe: regułę, która przepuszcza ten sam rodzaj akcji bez pytania, aż się skończy.
+:::caution[Linux i WSL2]
+Gdy zainstalowany jest bubblewrap, a piaskownica włączona, natywne uruchamianie obecnie kończy się odmową (także dla właściciela). Zobacz [Piaskownice, SSO i mostek czatu](/pl-PL/podrecznik/dokumentacja-referencyjna/backendy-sandboxa/#backendy-piaskownicy).
+:::
 
-1. Przejdź do **Ustawienia → Obszar roboczy → Uprawnienia agentów** i wybierz zakres. Zatwierdzenie zapisuje się dla przestrzeni, z której wzięło się pytanie, więc wybierz **Przestrzeń**, a następnie tę przestrzeń
-2. Pod wierszem akcji przeczytaj wpis: co pozwala (na przykład wypychanie do gałęzi pasujących do `feature/**`), kto go przyznał i kiedy się kończy
-3. Aby zakończyć je teraz, wskaż wpis i naciśnij **Cofnij**. Agenci pytają ponownie, począwszy od następnej akcji
+## Zgody na pliki wykonywalne (macOS)
 
-Zatwierdzenie czasowe nigdy nie unieważnia **Odmów**: jeśli ustawisz akcję na **Odmów**, gdy takie zatwierdzenie jeszcze trwa, jego wpis pokazuje **bez skutku, gdy ustawiono «Odmów»**, aż się skończy albo je cofniesz.
+W macOS uruchomienie plików binarnych z folderów w katalogu domowym, spoza łańcuchów narzędzi i drzew roboczych, pyta raz i zapisuje **Zezwolono** albo **Zablokowany** dla obszaru roboczego. Przeglądaj decyzje lub je **Cofnij** w sekcji **Ustawienia → Serwer → Piaskownica → Zgody na pliki wykonywalne** (cofać mogą administratorzy).
 
-## Przetestuj regułę sondą A co jeśli?
+## Rozwiązywanie problemów
 
-1. Na tej samej stronie przewiń do **A co jeśli?**
-2. Wybierz **Akcję**
-3. Opcjonalnie wypełnij pola **Polecenie (opcjonalnie)** (na przykład `git push origin main`), **Agent (opcjonalnie)**, **Przestrzeń (opcjonalnie)** i **Tryb**
-4. Odczytaj wynik: decyzję, powód i **Źródło:**
-
-Sonda używa tego samego resolvera, co agenty, więc odpowiedź jest dokładna. Wybierz tryb tylko do odczytu, aby zobaczyć warstwę **Preset trybu**, której macierz nie pokazuje.
-
-## Ustaw suwak autonomii przestrzeni
-
-1. Otwórz przestrzeń
-2. Otwórz **Zarządzaj uczestnikami** z nagłówka przestrzeni
-3. W wierszu agenta, w kolumnie **Autonomia**, wybierz **Domyślny**, **Tylko propozycje**, **Działa po zatwierdzeniu** albo **Działa swobodnie**
-
-**Tylko propozycje** odrzuca każde działanie objęte bramką, a agent proponuje je w wiadomości. **Działa swobodnie** pomija tylko pytania, o które żadna reguła nie prosiła; reguła **Zapytaj najpierw** nadal pyta. **Domyślny** działa jak **Działa po zatwierdzeniu**.
-
-## Wiedz, gdzie guardraile nie docierają
-
-- **Odczyty Claude Code** nigdy nie przechodzą przez strażnika. Jego polecenia powłoki, zapisy plików i wywołania sieciowe przechodzą, a jego wypchnięcia idą przez bramkę push jak u każdego agenta.
-- **Własny czasownik wyjściowy trybu** (`submit_plan`, `propose_orchestration`) nie jest blokowany przez **Tylko propozycje**, więc tryb nadal może dostarczyć wynik.
-- **Bez sandboxa** te reguły są całą egzekucją, a nie drugą linią. Sprawdź, w którym przypadku jesteś, w [Konfigurowanie polityk sandboxa](/pl-PL/podrecznik/poradniki/polityki-sandboxa/#sprawdź-czy-uruchomienia-twojego-agenta-działają-w-sandboxie).
+- **Push odrzucony nieoczekiwanie:** `Control Center policy: …` oznacza, że reguła to odrzuciła lub przekroczono czas; `… is not linked to this workspace` oznacza cel, który nie jest połączony z tym obszarem roboczym; brak poświadczenia do wypychania oznacza konieczność zalogowania się w GitHubie, zainstalowania aplikacji GitHub albo sprawdzenia uprawnienia zapisu członka.
+- **Uruchomienie odrzucone z powodu braku piaskownicy:** w Linux zainstaluj `bubblewrap socat` (zob. ostrzeżenie powyżej); w Windows albo aby zezwolić wszystkim członkom na działanie bez ograniczeń, `--sandbox off` może przekazać tylko właściciel serwera.
 
 ## Powiązane poradniki
 
-- [Skonfiguruj polityki sandboxa](/pl-PL/podrecznik/poradniki/polityki-sandboxa/)
-- [Utwórz i skonfiguruj agenta](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
-- [Zarządzaj adapterami i modelami](/pl-PL/podrecznik/poradniki/adaptery/)
+- [Utwórz i skonfiguruj agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
+- [Koszty, obserwowalność i diagnostyka](/pl-PL/podrecznik/poradniki/zarzadzanie-kosztami/)
+- [Samodzielne hostowanie serwera i węzłów floty](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)
 
 ## Powiązane koncepcje
 
-- [Guardraile — jedna polityka dla każdej akcji zmieniającej stan](/pl-PL/podrecznik/koncepcje/guardraile/)
-- [Tryby](/pl-PL/podrecznik/koncepcje/tryby/)
-- [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/)
+- [Piaskownice i guardraile](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/)
+- [Piaskownice, SSO i mostki czatów – dokumentacja](/pl-PL/podrecznik/dokumentacja-referencyjna/backendy-sandboxa/)

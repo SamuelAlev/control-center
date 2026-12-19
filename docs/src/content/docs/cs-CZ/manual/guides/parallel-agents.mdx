@@ -1,72 +1,71 @@
 ---
-title: Spouštějte agenty paralelně
-description: Odešli několik agentů najednou a nenech je, aby si přepisovali práci.
+title: Spouštěj agenty paralelně a společně
+description: Vyhni se kolizím souborů v oddělených prostorech, nech agenty se ptát a delegovat práci jeden na druhého, nebo řiď pomocné workery na pozadí přes /vibe.
 slug: cs-CZ/prirucka/navody/paralelni-agenti
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## Jednotkou izolace je prostor, ne agent
+Protože každý prostor dostane vlastní izolovanou kopii a větev tvých repozitářů, **jednotkou izolace je prostor**, ne agent.
 
-Každý prostor dostane vlastní copy-on-write checkout svých repozitářů na vlastní větvi.
+- **Různé prostory** = oddělené checkouty a větve (bezpečné pro paralelní úpravy).
+- **Stejný prostor** = sdílený checkout a větev (vhodné ke spolupráci, např. jeden upravuje, zatímco jiný kontroluje; současné zápisy do stejného souboru se přepisují).
 
-- Dva agenti v **různých prostorech** pracují v různých checkoutech, na různých větvích.
-- Dva agenti ve **stejném prostoru** pracují ve stejném checkoutu, na stejné větvi. Můžou zapisovat stejné soubory ve stejnou chvíli.
+## Zvol správný postup
 
-Pravidlo, které z toho plyne: **jeden prostor na jednu paralelní úlohu.**
+| Cíl | Použij |
+| --- | --- |
+| Nezávislé programátorské úkoly ve stejný čas | **Oddělené prostory**, jeden na úkol |
+| Dva agenti diskutující nebo upravující a kontrolující jednu změnu | **Jeden prostor**, s `@`-zmínkou obou |
+| Jeden agent řídí několik paralelních podúkolů | **Režim vibe** (`/vibe`) |
+| Pevný rozvětvený pracovní postup (např. kontrola PR) | [pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/) nebo [orchestrace](/cs-CZ/prirucka/navody/plan-studio/) |
 
-## Spouštěj úlohy paralelně — oddělené prostory
+Všechno, co v pracovním prostoru běží, sleduj v **Observabilita → Živé**, kde můžeš prohlížet přepisy a jednotlivé běhy zastavit.
 
-1. Otevři prostor s agentem A a pošli mu úlohu.
-2. Otevři druhý prostor s agentem B a pošli mu jinou úlohu.
+### Vyhni se konfliktům při slučování
 
-## Spolupracuj v jednom prostoru — víc zmínek
+Každému agentovi přiděl odlišný modul nebo rozsah souborů a závislosti nejdřív zkontroluj v [grafu kódu](/cs-CZ/prirucka/navody/pridani-repozitaru/#vyhledávání-v-kódu-pomocí-grafu-kódu). Kolize mezi prostory se projeví jako běžné konflikty Gitu při slučování druhého PR.
 
-V jednom prostoru zmiň přes @ víc než jednoho agenta:
+## Agenti se ptají a delegují práci jeden druhému
 
+Agenti nemusí čekat ani nečinně sedět a čekat na kolegy. Když agent potřebuje pomoc, zavolá:
+
+- **`ask_agent`:** čeká na odpověď (výchozí 600 s, nejvýše 1 800 s), nebo běží **na pozadí**. Po dokončení (nebo selhání či vypršení po 24 hodinách) se tazatel probudí jednou s výsledkem.
+- **`consult_agent`:** přidá do prostoru nejlépe odpovídajícího specialistu podle dovedností a odešle mu stručné zadání.
+- **`request_peer_review`:** vyžádá druhý názor na nález kontroly.
+- **`send_to_agent`:** odešle jednosměrnou zprávu.
+- **`delegate_task`:** vytvoří sledovaný podřízený ticket přiřazený jinému agentovi a když se vyřeší, probudí delegujícího.
+- **`agent_activity`:** prohlédne, co jiný agent dělá, aniž by ho probudil.
+
+Čekající dotazy zobrazíš a rušíš v sekci **Obecné → Dotazy** konverzace (**Zrušit dotaz** zabrání probuzení tazatele; nezastaví běh odpovídajícího).
+
+**Limity vynucované serverem:**
+
+| Limit | Hodnota |
+| --- | --- |
+| Maximální hloubka řetězu dotazů a delegací | 3 |
+| Čekající dotazy na jednoho ptajícího se agenta / cílového agenta | 10 / 20 |
+| Zprávy mezi libovolnou dvojicí agentů | 10 za minutu |
+
+Delegování také blokuje cykly a nikdy nepředá více autonomie nebo rozpočtu, než má delegující agent.
+
+## Řízení workerů na pozadí (`/vibe`)
+
+V **režimu vibe** (jen vestavěný adaptér) se agent konverzace stává **direktorem** s nástroji pouze pro čtení a pěti slovesy pro workery. Píše zadání a ověřuje změněné soubory, zatímco až **8 workerů na pozadí** provádí úpravy.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Oba agenti se odešlou paralelně a proudí do stejného prostoru, s označením
-odesílatele. Protože sdílejí checkout toho prostoru, hodí se to na spolupráci:
-jeden píše a druhý čte, nebo dva agenti uvažují nad stejným stromem. Na dvě
-nezávislé úpravy se to nehodí.
-
-## Rozvětv z pipeline
-
-Vestavěný pipeline `pr_review` je dodaný příklad fan-outu: několik uzlů recenzentů běží souběžně z jednoho spouštěče a uzel **Consolidate (join)** složí jejich zjištění do jedné zprávy. Spusť ho z obrazovky Pipelines a každý recenzent se odešle paralelně. Vlastní nakreslíš podle [Vytvoření pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/).
-
-:::caution[Přiřazení ticketu nic neodešle]
-Přiřazení ticketu agentovi zapíše vlastnictví. Jediná výjimka je ticket přiřazený _týmu_, který probudí vedoucího toho týmu.
-:::
-
-## Sleduj, jak běží
-
-**Observabilita → Živé** ukazuje agenty tohoto pracovního prostoru, jak běží, s tím, co každý dělá, s jejich tokeny a náklady a s ovládáním, kterým ho zastavíš.
-
-## Vyřeš konflikty
-
-Napříč prostory je každý prostor na vlastní větvi, takže srážka se ukáže jako obyčejný Git konflikt při sloučení, když slučuješ druhý pull request.
-
-Uvnitř jednoho prostoru není hranice větve ani zámek: agenti zapisují stejné soubory živě a pozdější zápis ten dřívější prostě přepíše.
-
-Aby se srážky omezily v obou případech:
-
-- Dej každému agentovi vlastní rozsah: jiné soubory, jiné moduly.
-- Než agenta odešleš, ověř grafem kódu, čeho se změna dotkne. Viz
-  [Hledejte kód v grafu kódu](/cs-CZ/prirucka/navody/hledani-kodu/).
-
-Každý běžící agent spotřebovává vlastní modelové tokeny a běžný interaktivní tah nemá strop útraty. Viz [Správa nákladů](/cs-CZ/prirucka/navody/sprava-nakladu/).
+Workery začínají bez historie konverzace, takže dobrá zadání pojmenovávají přesné soubory, příkazy a to, co znamená „hotovo“. Workery končí, když skončí běh, a řídí se stejnými pravidly a schvalovacími výzvami. Pro sekvenční kroky, na sobě závislé, použij [pipeline](/cs-CZ/prirucka/navody/vytvoreni-pipeline/) nebo [Plan Studio](/cs-CZ/prirucka/navody/plan-studio/).
 
 ## Související návody
 
-- [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
-- [Sestavte tým agentů](/cs-CZ/prirucka/navody/sestaveni-tymu-agentu/)
-- [Spravujte náklady](/cs-CZ/prirucka/navody/sprava-nakladu/)
-- [Čtěte Observability](/cs-CZ/prirucka/navody/observabilita/)
-- [Přidejte repozitáře do pracovního prostoru](/cs-CZ/prirucka/navody/pridani-repozitaru/)
+- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
+- [Vytvořte a nakonfigurujte agenty](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
+- [Plány a probuzení událostmi](/cs-CZ/prirucka/navody/plany-a-probuzeni/)
+- [Náklady, pozorovatelnost a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/)
 
 ## Související koncepty
 
-- [Životní cyklus odeslání agenta](/cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani/)
-- [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)
+- [Jak fungují agenti](/cs-CZ/prirucka/koncepty/model-agentu/)
+- [Tickety, pipeline a orchestrace](/cs-CZ/prirucka/koncepty/tickety/)

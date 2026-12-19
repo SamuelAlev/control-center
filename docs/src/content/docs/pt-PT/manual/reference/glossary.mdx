@@ -1,8 +1,8 @@
 ---
 title: Glossário
-description: Definições dos termos-chave usados em todo o Control Center.
+description: Definições em linguagem simples dos termos-chave usados em todo o Control Center.
 slug: pt-PT/manual/referencia/glossario
-sourceHash: bd3739564c317365787770080b714b956a0a66b9
+sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,78 +12,78 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Espaço de trabalho", "O inquilino de nível superior: os seus agentes, repositórios, espaços, documentos, tickets, memória e pipelines vivem na sua própria base de dados, pelo que nada num espaço de trabalho é visível a partir de outro. Todos os endereços dentro da aplicação começam por /workspaces/<id>."],
-["Proprietário do servidor", "A pessoa que configurou o servidor. Só ela cria espaços de trabalho e executa algo na própria máquina do servidor fora de um sandbox; um administrador do espaço de trabalho não é o proprietário do servidor."],
-["Função no espaço de trabalho", "O que um membro pode fazer num espaço de trabalho: proprietário, administrador, membro, visualizador ou convidado. É a pertença, e não um dispositivo emparelhado, que concede o acesso."],
-["Concessão de repositório", "O acesso de um membro a um repositório de um espaço de trabalho: nenhum, leitura, revisão ou escrita. Os proprietários e administradores têm escrita; os outros membros começam sem nenhum, pelo que a pertença nunca abre código que a forja não lhes mostraria."],
-["Nome de utilizador", "O nome que escolhe para si no servidor, usado para as @-menções. Não é o seu início de sessão no GitHub nem em qualquer outro fornecedor."],
-["Contas associadas", "Os seus próprios inícios de sessão no GitHub, GitLab, Bitbucket, Linear, Google Agenda e Slack, em Definições → Você → Perfil. Pertencem-lhe a si, e não a um espaço de trabalho."],
-["Host de código", "Um host de código: GitHub, GitLab ou Bitbucket Cloud. O host de cada repositório é lido a partir do seu remoto origin, e um espaço de trabalho pode conter repositórios nos três."],
-["Repositório", "Um checkout Git registado num espaço de trabalho. O seu remoto origin tem de apontar para um host de código suportado; registar o mesmo checkout num segundo espaço de trabalho cria um segundo repositório, independente."],
-["Árvore de trabalho isolada", "A cópia de um repositório com que um espaço trabalha, no seu próprio ramo. Os agentes e você editam a cópia; o checkout de origem nunca é alterado."],
-["Grafo de código", "O índice dos símbolos de um repositório e da forma como se ligam, usado para pesquisa de código, consultas de impacto e para agrupar os ficheiros de um pull request na revisão."],
-["Identidade do commit", "Quem os commits feitos através do Control Center identificam. O trabalho que inicia é commitado em seu nome, assinado se tiver configurado uma chave de assinatura; o trabalho que ninguém pediu, como uma programação, é commitado como o bot do Control Center."],
-["Chave de assinatura de commits", "A sua própria chave de assinatura SSH, criada e guardada pelo servidor em Definições → Você → Commits. Assina apenas os seus commits; adiciona a parte pública à sua conta na forja."],
-["Espaço", "Onde pessoas e agentes trabalham em conjunto sobre um tema, com as árvores de trabalho isoladas que as suas conversas partilham."],
-["Pasta da barra lateral", "Uma pasta do espaço de trabalho que agrupa espaços na barra lateral. Fica privada até ser partilhada, e a função que concede (leitor, editor, proprietário) passa para os espaços arquivados nela."],
-["Conversa", "Um fluxo de mensagens num espaço, com o seu próprio histórico e modo. Um espaço pode ter várias, e nenhuma é a principal."],
-["Thread", "Uma conversa ancorada a uma mensagem de outra conversa do mesmo espaço, que começa com um contexto de agente novo. As threads não se aninham."],
-["Modo", "A forma como o agente de uma conversa funciona: Agente, Plano ou Orquestrar, definido por conversa. Os agentes revisores correm num modo de revisão só de leitura."],
-["Documento", "Uma página Markdown nos Documentos do espaço de trabalho, com subpáginas, histórico e edição em tempo real. Fica privada para o seu criador até ser partilhada, e os agentes só veem os documentos que lhes foram partilhados."],
-["Tela", "Um quadro branco para desenhar, com formas, setas e texto, partilhado como qualquer outro documento."],
-["Seguir, dirigir e assumir", "Seguir mostra a vista de outra pessoa até navegar para outro lado. Dirigir redireciona um agente em execução a partir da conversa. Assumir pausa o agente numa fronteira de turno para poder editar a sua árvore de trabalho, e depois devolver o controlo."],
+["Espaço de trabalho", "Uma área de projeto isolada, com a sua própria base de dados para agentes, repositórios, espaços, documentos, tickets, memória e pipelines. Os endereços dentro da aplicação começam por /workspaces/<id>."],
+["Proprietário do servidor", "A pessoa que configurou o servidor em primeiro lugar. Só ela cria espaços de trabalho e aprova ou executa no host, fora de um sandbox (distinta de um administrador do espaço de trabalho)."],
+["Função no espaço de trabalho", "O nível de permissão de um membro num espaço de trabalho: proprietário, administrador, membro, visualizador ou convidado."],
+["Concessão de repositório", "Acesso por repositório dentro de um espaço de trabalho: nenhum, leitura, revisão ou escrita. O código continua a exigir acesso de leitura na sua própria conta de início de sessão no host de código."],
+["Nome de utilizador", "O seu identificador no servidor, usado para as @-menções (distinto do seu início de sessão no GitHub ou noutro fornecedor)."],
+["Contas associadas", "Os seus inícios de sessão pessoais no GitHub, GitLab, Bitbucket, Linear, Google Agenda e Slack, em Definições → Você → Perfil."],
+["Host de código", "Um host de código: GitHub, GitLab ou Bitbucket Cloud. Detetado por repositório a partir do respetivo remoto origin."],
+["Repositório", "Um checkout Git registado num espaço de trabalho. Registar a mesma pasta em dois espaços de trabalho cria duas cópias independentes."],
+["Árvore de trabalho isolada", "A cópia separada e o ramo de um repositório que pertence a um espaço. O seu checkout local nunca é alterado."],
+["Grafo de código", "Um índice de símbolos e de ligações de chamadas usado para pesquisa de código, consultas de impacto e para agrupar os grupos de revisão de PR."],
+["Identidade do commit", "O trabalho que inicia é commitado em seu nome (assinado, se configurado); a automação sem supervisão é commitada como o bot do Control Center."],
+["Chave de assinatura de commits", "Uma chave de assinatura SSH gerada e guardada no servidor em Definições → Você → Commits, para assinar os seus commits no GitHub ou GitLab."],
+["Espaço", "Um espaço onde pessoas e agentes colaboram sobre um tema, partilhando cópias isoladas de repositórios entre as suas conversas."],
+["Pasta da barra lateral", "Uma pasta do espaço de trabalho que agrupa espaços na barra lateral. Fica privada até ser partilhada; as funções da pasta passam para os espaços arrumados nela."],
+["Conversa", "Um fluxo de mensagens único dentro de um espaço, com o seu próprio histórico e modo."],
+["Thread", "Uma conversa não aninhada, ancorada a uma mensagem noutra conversa, que começa com um contexto de agente novo."],
+["Modo", "Comportamento por conversa: Agente (com escrita), Plano (só leitura), Orquestrar (só leitura) ou Revisão (só leitura, definida pelo sistema)."],
+["Documento", "Uma página Markdown com subpáginas, histórico e edição em tempo real. Privada até ser partilhada com pessoas, agentes ou com o espaço de trabalho."],
+["Tela", "Um documento de quadro branco para formas, setas, desenhos, incorporações de multimédia e texto, partilhado como qualquer outro documento."],
+["Seguir, orientar e assumir", "Seguir espelha o ecrã de um colega. Orientar coloca orientações em fila para um agente em execução. Assumir pausa as execuções para poder editar a árvore de trabalho em segurança."],
 ["Agente", "Um trabalhador de IA num espaço de trabalho, com um nome, instruções, competências, um adaptador e um modelo."],
-["Adaptador", "O executor que executa os turnos de um agente: Control Center (integrado), que chama diretamente os fornecedores de modelos, ou Claude Code. Fornecedores como Anthropic, OpenAI ou Cursor ligam-se ao adaptador integrado."],
-["Conjunto de contas", "Duas ou mais contas para um fornecedor, ou para o Claude Code, entre as quais a execução roda: fixada, rotação circular ou uma de cada vez. Uma conta sem quota é ignorada até a quota ser reposta."],
-["Competência", "Um conjunto reutilizável de instruções que um agente carrega quando precisa. Uma competência instalada a partir do GitHub fica fixada num commit, e cada instalação passa primeiro por uma verificação."],
-["Equipa", "Um grupo permanente de agentes com um líder. Um ticket atribuído a uma equipa vai para o seu líder."],
-["Execução", "Uma execução de um agente, desde o pedido até ao fim, com o seu próprio registo, custo e transcrição."],
-["Despertar", "Um pedido durável para iniciar ou continuar a execução de um agente, com um motivo e a pessoa em nome de quem age. Toda a execução que o servidor inicia sem que alguém escreva começa como um despertar, e os despertares sobrevivem a um reinício."],
-["Programação", "Uma regra que acorda um agente numa hora, num intervalo, num cron ou ao ritmo do próprio agente, com um fim, um limite de execuções e um limite de custo. Criada com /loop, /schedule ou em Definições → Espaço de trabalho → Programações."],
-["Monitor", "Uma regra que acorda um agente quando algo acontece: as verificações de um pull request terminam, recebe uma revisão ou é integrado, uma tarefa de ambiente termina, um ticket fica resolvido ou uma execução de pipeline termina."],
-["Objetivo", "Trabalho em que um agente persiste, execução após execução, até as verificações e uma revisão só de leitura confirmarem que está concluído, ou uma pessoa o fechar. Iniciado com /goal."],
-["Pergunta", "A pergunta de um agente a um agente par, registada antes de ser entregue e listada em Perguntas no espaço. O agente que perguntou é acordado uma vez com a resposta, ou com o motivo de não haver resposta."],
-["Proposta de melhoria", "Uma alteração à memória, a uma política, a uma nota de agente ou a uma competência que uma revisão sugere depois de um objetivo verificado ou com /refine. Nada muda até uma pessoa a aceitar."],
-["Memória", "O que um espaço de trabalho aprendeu: factos com as suas fontes e as políticas que os agentes seguem. Os agentes pesquisam-na, e pode revê-la em Definições → Espaço de trabalho → Memória."],
-["Estúdio de planos", "O editor de um plano: os seus passos como um grafo, com estimativas de custo, tempo e risco, editado e aprovado antes de qualquer coisa ser executada."],
-["Orquestração", "Um pedido grande que um agente divide num plano de tickets e funções. Depois de uma pessoa aprovar o plano, é executado como um pipeline."],
-["Pipeline", "Um fluxo de trabalho de passos (execuções de agentes, scripts, condições) definido uma vez e iniciado manualmente, por um gatilho ou numa programação. Cada início é uma execução."],
-["Classe de ação", "O tipo de efeito de uma chamada de ferramenta, como apagar um ficheiro, enviar (push), abrir um pull request ou executar no host. As barreiras de proteção decidem por classe se a permitem, perguntam primeiro ou a negam."],
-["Aprovação permanente", "O que deixa Aprovar durante 8 horas num cartão de aprovação: a mesma ação restrita (um ramo, uma pasta, um host, um comando ou uma ferramenta) fica permitida sem perguntar até expirar. Revoga-a em Definições → Espaço de trabalho → Permissões do agente."],
-["Dial de autonomia", "Uma definição por espaço e por agente: Apenas propor, Agir com aprovação ou Agir livremente. Ajusta as barreiras de proteção desse agente nesse espaço."],
-["Sandbox", "O confinamento ao nível do sistema operativo em torno dos comandos de um agente: Seatbelt no macOS, bubblewrap no Linux e WSL2. Quando o servidor não tem nenhum, só arrancam as execuções do proprietário do servidor."],
-["Gateway de execução de agentes", "O endpoint do servidor pelo qual passam os envios (push) para o GitHub de um agente e os seus pedidos aos próprios repositórios. Verifica cada envio contra as suas barreiras de proteção e envia-o com um token que o agente nunca detém."],
-["Rig", "Uma máquina descartável que um agente conduz em direto e que pode observar ou assumir: um navegador, um ambiente de trabalho Linux, um emulador Android, um Simulador iOS ou um terminal fechado."],
-["Recinto", "A fronteira de um rig apoiado por VM: o seu próprio kernel, um disco descartável e uma rede que nega por predefinição. Os rigs móveis são descartáveis, mas usam a rede do anfitrião."],
-["Ambiente", "A definição de uma stack que um espaço pode iniciar para a sua árvore de trabalho (serviços, processos, tarefas e ferramentas), no anfitrião ou num rig. Definida em Definições → Espaço de trabalho → Ambientes."],
-["Modo de código", "A ferramenta repl, que executa um script JavaScript que chama as outras ferramentas da execução e devolve apenas o que o agente precisa. Cada execução a tem quando o servidor consegue executar scripts; Definições → Espaço de trabalho → Modo de código define os limites."],
-["Ferramenta direta", "Uma ferramenta que uma execução chama pelo nome, com o seu esquema em cada pedido: as ferramentas de ficheiros e de shell, ask_user, task, todo_write, search_memory, send_message e os verbos próprios do modo."],
-["Ferramenta só de script", "Uma ferramenta fora do conjunto direto que uma execução só alcança a partir de um script, pelo que a sua descrição nunca chega ao modelo. Quando o servidor não consegue executar os scripts da execução, é carregada na primeira utilização."],
-["Chamada aninhada", "Uma chamada de ferramenta feita por um script. Passa pelo mesmo filtro de modo, pelas mesmas barreiras de proteção e aprovações que uma chamada direta."],
-["Executor do modo de código", "cc_codemode, o programa incluído com o servidor que executa um script depois de se bloquear. O servidor não arranca sem ele."],
-["Execução de código", "O registo de um script: o seu código-fonte, saída, limites e cada chamada de ferramenta que fez, listado em Observabilidade → Execuções de código."],
-["Caixa de entrada", "A página inicial do espaço de trabalho: os pull requests segundo a fase em que se encontram na revisão, e tudo o resto que esteja à espera da sua ação."],
-["Espaço de revisão", "O único espaço por trás da revisão por IA de um pull request, feita no head do pull request. Cada revisor regista ali as suas conclusões."],
-["Conclusão", "Um problema que um revisor de IA regista (guardado como um nó de revisão), com um tipo, uma gravidade, um ficheiro e uma linha, uma confiança e, opcionalmente, uma correção. O veredicto é calculado a partir das conclusões, e não do texto."],
-["Gravidade", "A importância de uma conclusão: Crítico, Maior, Menor, Trivial ou Informativo. As ferramentas recebem-na como uma prioridade, de P0 (Crítico) a P3 (Trivial e Informativo)."],
-["Pronta para consenso", "Uma conclusão que outro revisor confirmou. Um agente não pode confirmar a sua própria."],
-["Nível de revisão", "A profundidade com que uma revisão é feita: leve (um revisor), equilibrada (a predefinição) ou completa (todos os revisores, sem rebaixar nada). Nunca apaga uma conclusão."],
-["Eixo de revisão", "Uma faixa de pontuação de uma revisão: correção, segurança, lacuna de testes, desempenho, visual ou contrato de API. Um eixo controlado que falha só pode tornar o veredicto mais grave."],
-["Veredicto", "O resultado da revisão: Ship, Hold ou Block. Uma conclusão crítica mantida com 70% de confiança ou mais bloqueia; qualquer outra conclusão crítica ou grande retém."],
-["Ticket", "Uma unidade de trabalho, local ou sincronizada com Linear, GitHub Issues, Jira Cloud ou ClickUp, com hierarquia, ligações e um responsável que pode ser uma pessoa, um agente ou uma equipa."],
-["Projeto", "Um grupo local de tickets com a sua própria visão geral e progresso. Não é sincronizado com nenhum fornecedor de tickets."],
-["Reunião", "Uma gravação transcrita no seu próprio computador, com os oradores identificados e um resumo de notas, itens de ação e decisões."],
-["Perfil de voz", "Uma voz guardada que reconhece um orador em várias gravações de um espaço de trabalho."],
-["Evento de calendário", "Uma entrada sincronizada a partir de um Google Agenda ligado. Uma reunião é uma gravação; um evento é o compromisso a que pode pertencer."],
-["cc_server", "O servidor sem interface que detém os dados e executa agentes, pipelines e tudo o resto. As aplicações de desktop, web e telemóvel apenas mostram o que ele serve."],
-["Aplicação de desktop", "A aplicação para macOS, Windows e Linux. Executa o seu próprio servidor ou liga-se a um servidor noutro lado."],
-["Aplicação de telemóvel", "O cliente para telemóvel, emparelhado com o seu servidor através de um código QR. Liga-se ao servidor diretamente ou através de um relay selado de ponta a ponta, e pode fazer menos do que a aplicação de desktop."],
-["Relay", "O intermediário que transporta o tráfego de um dispositivo emparelhado quando este não consegue alcançar o servidor diretamente. Encaminha apenas tramas seladas e não as consegue ler."],
-["Trabalhador da frota", "cc_worker, uma máquina que recebe trabalhos de um servidor e os executa. Não mantém dados próprios."],
-["Control Center Connect", "Um serviço opcional que executa os inícios de sessão nos fornecedores (GitHub, Google, Linear, Slack) para servidores que não registam as suas próprias aplicações: alojado pelo Control Center, autoalojado ou desativado. Nunca vê o conteúdo dos repositórios."],
-["Faixa de início de sessão", "O início de sessão no navegador de um fornecedor: github, google, linear, linear_app ou slack. Corre na sua própria aplicação ou no Connect, consoante o que for escolhido, e nunca recorre à outra."],
-["ID de instalação", "A identidade de um servidor perante um Connect, que admite servidores por esta identidade. Rodar a chave de instalação do servidor altera-a e termina a sessão de toda a gente no Connect."],
-["Conjunto de avaliação", "O teste de um espaço de trabalho ao comportamento dos agentes: um prompt, um agente e modo alvo, e avaliadores. Cinco modelos iniciais vêm com cada espaço de trabalho; Observabilidade → Qualidade lista-os."],
+["Adaptador", "O executor que corre um agente: Control Center (built-in) ou Claude Code."],
+["Conjunto de contas", "Vários inícios de sessão para um fornecedor, ou para o Claude Code, rodados entre si de forma fixada, em rotação circular ou um de cada vez."],
+["Competência", "Um conjunto reutilizável de instruções, analisado e fixado a um commit quando instalado a partir do GitHub (ou carregado a partir da pasta de competências de um repositório)."],
+["Equipa", "Um grupo nomeado de agentes com um líder. Os tickets atribuídos à equipa acordam o respetivo líder."],
+["Execução", "Uma execução de um agente, do pedido até ao fim, com o seu próprio registo, transcrição e custo."],
+["Despertar", "Um pedido durável na base de dados para iniciar ou continuar uma execução de agente numa hora ou num evento; sobrevive a reinícios do servidor."],
+["Programação", "Uma regra que acorda um agente num intervalo, por cron, a uma hora ou com um atraso autorregulado, com limites de execuções e de custo."],
+["Monitor", "Uma regra que acorda um agente quando uma verificação, revisão ou integração de PR, uma tarefa de ambiente, um ticket ou uma execução de pipeline é atualizada."],
+["Objetivo", "Trabalho que um agente prossegue ao longo de execuções limitadas até as verificações e a revisão confirmarem que está concluído, ou uma pessoa o fechar."],
+["Pergunta", "Uma pergunta rastreada a outro agente par, em Geral → Perguntas; acorda o agente que perguntou uma vez, com o resultado."],
+["Proposta de melhoria", "Uma alteração sugerida à memória, a uma política, a uma nota de agente ou a uma competência, produzida após um objetivo verificado ou com /refine. Requer a aceitação de uma pessoa."],
+["Memória", "Conhecimento com âmbito de espaço de trabalho: factos pesquisáveis, políticas ativas sempre injetadas e blocos de notas privados dos agentes."],
+["Estúdio de planos", "O editor visual de grafos para inspecionar, estimar, comparar, editar e aprovar planos e playbooks."],
+["Orquestração", "Um objetivo grande dividido em funções, subtickets e um passo de síntese. Ao aprovar, converte-se de forma determinística numa pipeline."],
+["Pipeline", "Um fluxo DAG reutilizável de execuções de agentes, scripts, roteadores e aprovações, acionado manualmente ou automaticamente."],
+["Classe de ação", "Uma de 18 categorias fechadas de efeito (como gitPush ou fileDelete) que as barreiras de proteção permitem, perguntam primeiro ou negam."],
+["Aprovação permanente", "Uma regra temporária e restrita do espaço, criada ao clicar em Aprovar durante 8 horas num cartão de aprovação. Nunca substitui Negar."],
+["Dial de autonomia", "Uma definição por par (espaço, agente): Padrão, Somente propor, Agir com aprovação ou Agir livremente."],
+["Sandbox", "Confinamento ao nível do sistema operativo à volta dos comandos dos agentes (Seatbelt no macOS, bubblewrap no Linux/WSL2). Sem um, só arrancam as execuções do proprietário do servidor."],
+["Gateway de execução de agentes", "O endpoint do servidor que intermedeia os fetches Git dos agentes e os pushes para o GitHub, verificando as barreiras de proteção com tokens guardados no servidor."],
+["Rig", "Uma máquina descartável que um agente conduz em direto (navegador, ambiente de trabalho Linux, Android, Simulador de iOS ou VM de terminal)."],
+["Recinto", "A fronteira de um rig apoiado por VM: o seu próprio kernel, um disco descartável e uma rede que nega por predefinição."],
+["Ambiente", "Uma definição, do espaço de trabalho, de uma pilha em execução por espaço (compose, CLI, processo, tarefa ou aplicação de desktop), no host ou num rig."],
+["Modo de código", "A ferramenta repl, que executa um script JavaScript bloqueado para chamar outras ferramentas e devolver apenas o que o agente precisa."],
+["Ferramenta direta", "Uma ferramenta central cujo esquema completo segue em cada pedido (ferramentas de ficheiros e de shell, ask_user, task, todo_write, search_memory, send_message e verbos do modo)."],
+["Ferramenta só de script", "Uma ferramenta acessível apenas a partir de um script repl quando o modo de código está disponível (caso contrário, carrega na primeira utilização)."],
+["Chamada aninhada", "Uma chamada de ferramenta feita dentro de um script repl; passa pelo mesmo filtro de modo, barreiras de proteção e pedidos de aprovação que uma chamada direta."],
+["Executor do modo de código", "cc_codemode, o processo incluído que executa scripts repl dentro do bloqueio do sistema operativo."],
+["Execução de código", "O registo de auditoria de um script repl, em Observabilidade → Execuções de código."],
+["Caixa de entrada", "A vista inicial do espaço de trabalho que agrupa aprovações pendentes, problemas de sincronização, objetivos e pull requests que precisam de atenção."],
+["Espaço de revisão", "O espaço isolado por trás da revisão por IA de um PR, extraído no head do PR."],
+["Conclusão", "Um problema estruturado registado por um revisor de IA (nó de revisão), com tipo, gravidade, localização, confiança e, opcionalmente, uma correção."],
+["Gravidade", "Peso da conclusão: Crítica (P0), Grave (P1), Menor (P2), Trivial (P3) ou Informação (P3)."],
+["Pronta para consenso", "Uma conclusão confirmada por outro revisor par (os agentes não podem confirmar a sua própria)."],
+["Nível de revisão", "Profundidade da revisão por IA: leve, equilibrada (predefinida) ou completa. Nunca apaga conclusões."],
+["Eixo de revisão", "Uma faixa de pontuação na revisão por IA: correção, segurança, lacuna de testes, desempenho, visual ou contrato de API."],
+["Veredito", "Resultado da revisão por IA: Ship, Hold ou Block."],
+["Ticket", "Uma unidade de trabalho rastreada (local ou sincronizada com o Linear), com hierarquia, relações e um responsável."],
+["Projeto", "Um agrupamento de tickets apenas local, com uma barra de progresso de conclusão."],
+["Reunião", "Uma chamada gravada e transcrita localmente, com identificação dos oradores, notas, itens de ação e decisões."],
+["Perfil de voz", "Uma impressão vocal guardada que reconhece um orador em reuniões de um mesmo espaço de trabalho."],
+["Evento de calendário", "Um compromisso sincronizado a partir do Google Agenda (pode ser associado a uma gravação de reunião)."],
+["cc_server", "O servidor sem interface que detém todas as bases de dados, credenciais e a execução dos agentes."],
+["Aplicação de desktop", "O cliente nativo para macOS, Windows e Linux. Pode alojar o cc_server localmente ou ligar-se remotamente."],
+["Aplicação de telemóvel", "A aplicação web Remote emparelhada, para aprovações, chat, tickets e PRs no telemóvel (sem terminais, editores nem rigs)."],
+["Relay", "Corretor de reserva que encaminha tráfego cifrado de ponta a ponta entre um telemóvel emparelhado e o servidor, sem ler o texto em claro."],
+["Trabalhador da frota", "cc_worker, um executor sem estado que reserva tarefas do cc_server."],
+["Control Center Connect", "Proxy OAuth opcional que trata dos inícios de sessão dos fornecedores (GitHub, Google, Linear, Slack) sem expor o código dos repositórios."],
+["Faixa de início de sessão", "O fluxo de início de sessão no navegador de um fornecedor: github, google, linear, linear_app ou slack."],
+["ID de instalação", "A identidade de um servidor perante o Connect, derivada da sua chave de instalação."],
+["Conjunto de avaliação", "Uma definição de teste de agente do espaço de trabalho, com prompt, modo, fixture opcional e avaliadores."],
 ];
 
 <StructuredData
@@ -103,169 +103,168 @@ export const glossaryTerms = [
 
 ## Espaços de trabalho e pessoas
 
-**Espaço de trabalho**: O inquilino de nível superior: os seus agentes, repositórios, espaços, documentos, tickets, memória e pipelines vivem na sua própria base de dados, pelo que nada num espaço de trabalho é visível a partir de outro. Todos os endereços dentro da aplicação começam por `/workspaces/<id>`. Ver [Espaços de trabalho e isolamento](/pt-PT/manual/conceitos/espacos-de-trabalho/).
+**Espaço de trabalho**: Uma área de projeto isolada, com a sua própria base de dados para agentes, repositórios, espaços, documentos, tickets, memória e pipelines. Os endereços dentro da aplicação começam por `/workspaces/<id>`. Ver [Espaços de trabalho e multijogador](/pt-PT/manual/conceitos/espacos-de-trabalho/).
 
-**Proprietário do servidor**: A pessoa que configurou o servidor. Só ela cria espaços de trabalho e executa algo na máquina do próprio servidor fora de um sandbox; um administrador do espaço de trabalho não é o proprietário do servidor. Ver [O proprietário do servidor](/pt-PT/manual/conceitos/autorizacao/#o-proprietário-do-servidor).
+**Proprietário do servidor**: A pessoa que configurou o servidor em primeiro lugar. Só ela cria espaços de trabalho e aprova ou executa no host, fora de um sandbox (distinta de um administrador do espaço de trabalho). Ver [Permissões, funções e SSO](/pt-PT/manual/conceitos/autorizacao/#o-proprietário-do-servidor).
 
-**Função no espaço de trabalho**: O que um membro pode fazer num espaço de trabalho: `owner`, `admin`, `member`, `viewer` ou `guest`. A pertença, e não um dispositivo emparelhado, é o que concede o acesso. Ver [Gerir membros](/pt-PT/manual/guias/gerir-membros/).
+**Função no espaço de trabalho**: O nível de permissão de um membro num espaço de trabalho: `owner`, `admin`, `member`, `viewer` ou `guest`. Ver [Membros e acesso ao espaço de trabalho](/pt-PT/manual/guias/gerir-membros/).
 
-**Concessão de repositório**: O acesso de um membro a um repositório de um espaço de trabalho: nenhum, leitura, revisão ou escrita. Os proprietários e administradores têm escrita; os outros membros começam sem nenhum, pelo que a pertença nunca abre código que a forja não lhes mostraria. Ver [Autorização](/pt-PT/manual/conceitos/autorizacao/).
+**Concessão de repositório**: Acesso por repositório dentro de um espaço de trabalho: `none`, `read`, `review` ou `write`. O código continua a exigir acesso de leitura na sua própria conta de início de sessão no host de código. Ver [Permissões, funções e SSO](/pt-PT/manual/conceitos/autorizacao/).
 
-**Nome de utilizador**: O nome que escolhe para si no servidor, usado para as @-menções. Não é o seu início de sessão no GitHub nem em qualquer outro fornecedor.
+**Nome de utilizador**: O seu identificador no servidor, usado para as `@`-menções (distinto do seu início de sessão no GitHub ou noutro fornecedor).
 
-**Contas ligadas**: Os seus próprios inícios de sessão no GitHub, GitLab, Bitbucket, Linear, Google Calendar e Slack, em **Definições → Você → Perfil**. Pertencem-lhe a si, e não a um espaço de trabalho. Ver [Ligar um host de código](/pt-PT/manual/guias/ligar-host-de-codigo/).
+**Contas associadas**: Os seus inícios de sessão pessoais no GitHub, GitLab, Bitbucket, Linear, Google Agenda e Slack, em **Definições → Você → Perfil**. Ver [GitHub, GitLab e Bitbucket](/pt-PT/manual/guias/ligar-host-de-codigo/).
 
 ## Repositórios e código
 
-**Host de código**: Um serviço de alojamento de código: GitHub, GitLab ou Bitbucket Cloud. O host de cada repositório é lido do respetivo remoto `origin`, e um espaço de trabalho pode ter repositórios nos três. Ver [Ligar um host de código](/pt-PT/manual/guias/ligar-host-de-codigo/).
+**Host de código**: Um host de código: GitHub, GitLab ou Bitbucket Cloud. Detetado por repositório a partir do respetivo remoto `origin`. Ver [GitHub, GitLab e Bitbucket](/pt-PT/manual/guias/ligar-host-de-codigo/).
 
-**Repositório**: Um checkout Git registado num espaço de trabalho. O respetivo remoto `origin` tem de apontar para um host de código suportado; registar o mesmo checkout num segundo espaço de trabalho cria um segundo repositório, independente. Ver [Adicionar repositórios](/pt-PT/manual/guias/adicionar-repos/).
+**Repositório**: Um checkout Git registado num espaço de trabalho. Registar a mesma pasta em dois espaços de trabalho cria duas cópias independentes. Ver [Adicionar repositórios e pesquisar código](/pt-PT/manual/guias/adicionar-repos/).
 
-**Worktree isolada**: A cópia de um repositório em que um espaço trabalha, no seu próprio ramo. Os agentes e você editam a cópia; o checkout de origem nunca é alterado. Ver [Espaços](/pt-PT/manual/guias/espacos/).
+**Árvore de trabalho isolada**: A cópia separada e o ramo de um repositório que pertence a um espaço. O seu checkout local nunca é alterado. Ver [Espaços e conversas](/pt-PT/manual/guias/espacos/).
 
-**Grafo de código**: O índice dos símbolos de um repositório e da forma como se ligam, usado na pesquisa de código, nas consultas de impacto e no agrupamento dos ficheiros de um pull request para revisão. Ver [Inteligência de código](/pt-PT/manual/conceitos/inteligencia-de-codigo/).
+**Grafo de código**: Um índice de símbolos e de ligações de chamadas usado para pesquisa de código, consultas de impacto e para agrupar os grupos de revisão de PR. Ver [Memória e inteligência de código](/pt-PT/manual/conceitos/memoria-e-conhecimento/).
 
-**Identidade de commit**: Quem os commits feitos pelo Control Center identificam como autor. O trabalho que você inicia é registado como você, assinado se tiver configurado uma chave de assinatura; o trabalho que ninguém pediu, como uma programação, é registado como o bot do Control Center. Ver [Integração com o GitHub](/pt-PT/manual/guias/integracao-github/).
+**Identidade do commit**: O trabalho que inicia é commitado em seu nome (assinado, se configurado); a automação sem supervisão é commitada como o bot do Control Center. Ver [GitHub, GitLab e Bitbucket](/pt-PT/manual/guias/ligar-host-de-codigo/#crédito-de-commits-e-assinatura-verificada).
 
-**Chave de assinatura de commits**: A sua própria chave de assinatura SSH, criada e guardada pelo servidor em **Definições → Você → Commits**. Assina apenas os seus commits; a respetiva parte pública é adicionada à sua conta no host de código. Ver [Integração com o GitHub](/pt-PT/manual/guias/integracao-github/).
+**Chave de assinatura de commits**: Uma chave de assinatura SSH gerada e guardada no servidor em **Definições → Você → Commits**, para assinar os seus commits no GitHub ou GitLab.
 
 ## Espaços, conversas e documentos
 
-**Espaço**: Onde as pessoas e os agentes trabalham juntos num mesmo tema, com as worktrees isoladas que as suas conversas partilham. Ver [Espaços](/pt-PT/manual/guias/espacos/).
+**Espaço**: Um espaço onde pessoas e agentes colaboram sobre um tema, partilhando cópias isoladas de repositórios entre as suas conversas. Ver [Espaços e conversas](/pt-PT/manual/guias/espacos/).
 
-**Pasta da barra lateral**: Uma pasta do espaço de trabalho que agrupa espaços na barra lateral. É privada até ser partilhada, e o papel que concede (leitor, editor ou proprietário) passa para os espaços que nela estão. Ver [Organizar espaços em pastas](/pt-PT/manual/guias/espacos/#organizar-espaços-em-pastas).
+**Pasta da barra lateral**: Uma pasta do espaço de trabalho que agrupa espaços na barra lateral. Fica privada até ser partilhada; as funções da pasta passam para os espaços arquivados nela.
 
-**Conversa**: Um fluxo de mensagens num espaço, com o seu próprio histórico e modo. Um espaço pode ter várias, e nenhuma é a principal. Ver [Conversar com um agente](/pt-PT/manual/guias/conversar-com-agente/).
+**Conversa**: Um fluxo de mensagens único dentro de um espaço, com o seu próprio histórico e modo.
 
-**Thread**: Uma conversa ancorada a uma mensagem de outra conversa do mesmo espaço, que começa com um contexto de agente novo. As threads não se aninham. Ver [Espaços](/pt-PT/manual/guias/espacos/).
+**Thread**: Uma conversa não aninhada, ancorada a uma mensagem noutra conversa, que começa com um contexto de agente novo.
 
-**Modo**: Como funciona o agente numa conversa: **Agente**, **Plano** ou **Orquestrar**, definido por conversa. Os agentes revisores são executados num modo de revisão só de leitura. Ver [Modos](/pt-PT/manual/conceitos/modos/).
+**Modo**: Comportamento por conversa: **Agente** (com escrita), **Plano** (só leitura), **Orquestrar** (só leitura) ou **Revisão** (só leitura, definida pelo sistema). Ver [Como funcionam os agentes](/pt-PT/manual/conceitos/modelo-de-agentes/#modos-de-conversa).
 
-**Documento**: Uma página Markdown nos **Documentos** do espaço de trabalho, com subpáginas, histórico e edição em tempo real. É privada para quem a criou até ser partilhada, e os agentes veem apenas os documentos partilhados com eles. Ver [Documentos](/pt-PT/manual/guias/documentos/).
+**Documento**: Uma página Markdown com subpáginas, histórico e edição em tempo real. Privada até ser partilhada com pessoas, agentes ou com o espaço de trabalho. Ver [Documentos e telas](/pt-PT/manual/guias/documentos/).
 
-**Canvas**: Um documento de quadro branco para desenhar, com formas, setas e texto, partilhado como qualquer outro documento. Ver [Documentos](/pt-PT/manual/guias/documentos/).
+**Tela**: Um documento de quadro branco para formas, setas, desenhos, incorporações de multimédia e texto, partilhado como qualquer outro documento.
 
-**Seguir, orientar e assumir**: Seguir mostra a vista de outra pessoa até você navegar para outro lado. Orientar redireciona um agente em execução a partir da conversa. Assumir pausa o agente num limite de turno, para que possa editar a respetiva worktree, e depois devolver-lhe o controlo. Ver [Colaboração](/pt-PT/manual/conceitos/multijogador/).
+**Seguir, orientar e assumir**: Seguir espelha o ecrã de um colega. Orientar coloca orientações em fila para um agente em execução. Assumir pausa as execuções para poder editar a árvore de trabalho em segurança. Ver [Espaços de trabalho e multijogador](/pt-PT/manual/conceitos/espacos-de-trabalho/).
 
 ## Agentes e execuções
 
-**Agente**: Um trabalhador de IA num espaço de trabalho, com nome, instruções, competências, um adaptador e um modelo. Ver [O modelo de agente](/pt-PT/manual/conceitos/modelo-de-agentes/).
+**Agente**: Um trabalhador de IA dentro de um espaço de trabalho, com nome, instruções, competências, adaptador e modelo. Ver [O modelo de agente](/pt-PT/manual/conceitos/modelo-de-agentes/).
 
-**Adaptador**: O executor que corre os turnos de um agente: **Control Center (built-in)**, que chama diretamente os fornecedores de modelos, ou **Claude Code**. Fornecedores como Anthropic, OpenAI ou Cursor ligam-se ao adaptador integrado. Ver [Gerir adaptadores e modelos](/pt-PT/manual/guias/adaptadores/).
+**Adaptador**: O executor que corre os turnos de um agente: **Control Center (built-in)** ou **Claude Code**. Ver [Fornecedores de modelos e adaptadores](/pt-PT/manual/guias/adaptadores/).
 
-**Grupo de contas**: Duas ou mais contas de um fornecedor, ou do Claude Code, entre as quais uma execução alterna: fixadas, em round robin ou uma de cada vez. Uma conta sem quota é ignorada até ser reposta. Ver [Alternar entre várias contas](/pt-PT/manual/guias/adaptadores/#alternar-entre-várias-contas).
+**Conjunto de contas**: Vários inícios de sessão para um fornecedor, ou para o Claude Code, rodados entre si de forma fixada, em rotação circular ou um de cada vez.
 
-**Competência**: Um conjunto reutilizável de instruções que um agente carrega quando precisa. Uma competência instalada a partir do GitHub fica fixada a um commit, e cada instalação passa primeiro por uma análise. Ver [Instalar e gerir competências](/pt-PT/manual/guias/gerir-skills/).
+**Competência**: Um conjunto reutilizável de instruções, analisado e fixado a um commit quando instalado a partir do GitHub (ou carregado a partir da pasta de competências de um repositório). Ver [Competências e memória do espaço de trabalho](/pt-PT/manual/guias/gerir-skills/).
 
-**Equipa**: Um grupo permanente de agentes com um líder. Um ticket atribuído a uma equipa vai para o respetivo líder. Ver [Criar uma equipa](/pt-PT/manual/guias/formar-equipa/).
+**Equipa**: Um grupo nomeado de agentes com um líder. Os tickets atribuídos a uma equipa acordam o respetivo líder. Ver [Criar e configurar agentes](/pt-PT/manual/guias/criar-agente/#criar-uma-equipa-de-agentes).
 
-**Executar**: Uma execução de um agente, desde o prompt até ao fim, com o seu próprio registo, custo e transcrição. Ver [Ciclo de vida do despacho do agente](/pt-PT/manual/conceitos/ciclo-de-vida-do-despacho/).
+**Execução**: Uma execução de um agente, do pedido até ao fim, com o seu próprio registo, transcrição e custo.
 
-**Despertar**: Um pedido durável para iniciar ou continuar a execução de um agente, com um motivo e a pessoa em nome de quem age. Toda a execução que o servidor inicia sem que alguém escreva começa como um despertar, e os despertares sobrevivem a um reinício. Ver [Programações e despertares](/pt-PT/manual/guias/programacoes-despertares/).
+**Despertar**: Um pedido durável na base de dados para iniciar ou continuar uma execução de agente numa hora ou num evento; sobrevive a reinícios do servidor. Ver [Programações e despertares por eventos](/pt-PT/manual/guias/programacoes-despertares/).
 
-**Programação**: Uma regra que acorda um agente numa hora, num intervalo, num cron ou ao ritmo do próprio agente, com um fim, um limite de execuções e um limite de custo. Criada com `/loop`, `/schedule` ou **Definições → Espaço de trabalho → Programações**. Ver [Programações e despertares](/pt-PT/manual/guias/programacoes-despertares/).
+**Programação**: Uma regra que acorda um agente num intervalo, por cron, a uma hora ou com um atraso autorregulado, com limites de execuções e de custo.
 
-**Monitor**: Uma regra que acorda um agente quando algo acontece: as verificações de um pull request terminam, recebe uma revisão ou é integrado, uma tarefa de ambiente termina, um ticket se resolve ou uma execução de pipeline termina. Ver [Programações e despertares](/pt-PT/manual/guias/programacoes-despertares/).
+**Monitor**: Uma regra que acorda um agente quando uma verificação, revisão ou integração de PR, uma tarefa de ambiente, um ticket ou uma execução de pipeline é atualizada.
 
-**Objetivo**: Um trabalho em que o agente persiste, execução após execução, até as verificações e uma revisão só de leitura confirmarem que está concluído ou uma pessoa o fechar. Iniciado com `/goal`. Ver [Prosseguir com um objetivo](/pt-PT/manual/guias/perseguir-objetivo/).
+**Objetivo**: Trabalho que um agente prossegue ao longo de execuções limitadas até as verificações e a revisão confirmarem que está concluído, ou uma pessoa o fechar. Ver [Objetivos de longa duração](/pt-PT/manual/guias/perseguir-objetivo/).
 
-**Pergunta**: A pergunta de um agente a um agente par, registada antes de ser entregue e listada em **Perguntas** no espaço. O agente que perguntou é acordado uma vez com a resposta, ou com o motivo de não haver resposta. Ver [Agentes a trabalhar em conjunto](/pt-PT/manual/guias/agentes-em-conjunto/).
+**Pergunta**: Uma pergunta rastreada a outro agente par, em **Geral → Perguntas**; acorda o agente que perguntou uma vez, com o resultado.
 
-**Proposta de melhoria**: Uma alteração à memória, a uma política, às notas de um agente ou a uma competência que uma revisão sugere após um objetivo verificado ou em `/refine`. Nada muda até uma pessoa a aceitar. Ver [Memória e conhecimento](/pt-PT/manual/conceitos/memoria-e-conhecimento/).
+**Proposta de melhoria**: Uma sugestão de edição de memória, política, nota de agente ou competência, produzida após um objetivo verificado ou com `/refine`. Requer aceitação humana.
 
-**Memória**: O que um espaço de trabalho aprendeu: factos com as respetivas fontes, e políticas que os agentes seguem. Os agentes pesquisam-na; você revê-a em **Definições → Espaço de trabalho → Memória**. Ver [Gerir a memória](/pt-PT/manual/guias/gerir-memoria/).
+**Memória**: Conhecimento com âmbito de espaço de trabalho: factos pesquisáveis, políticas ativas sempre injetadas e blocos de notas privados dos agentes. Ver [Memória e inteligência de código](/pt-PT/manual/conceitos/memoria-e-conhecimento/).
 
-**Plan Studio**: O editor de um plano: os seus passos como grafo, com estimativas de custo, tempo e risco, editado e aprovado antes de qualquer coisa ser executada. Ver [Plan Studio](/pt-PT/manual/guias/plan-studio/).
+**Estúdio de planos**: O editor visual de grafos para inspecionar, estimar, comparar, editar e aprovar planos e playbooks. Ver [Modo de plano e Plan Studio](/pt-PT/manual/guias/plan-studio/).
 
-**Orquestração**: Um pedido grande que um agente divide num plano de tickets e papéis. Quando uma pessoa aprova o plano, é executado como um pipeline. Ver [Orquestração](/pt-PT/manual/conceitos/orquestracao/).
+**Orquestração**: Um objetivo grande dividido em funções, subtickets e um passo de síntese. Ao aprovar, converte-se de forma determinística numa pipeline.
 
-**Pipeline**: Um fluxo de trabalho de passos (execuções de agentes, scripts, condições) definido uma vez e iniciado à mão, por um gatilho ou por uma programação. Cada início é uma execução. Ver [Pipelines](/pt-PT/manual/conceitos/pipelines/).
+**Pipeline**: Um fluxo DAG reutilizável de execuções de agentes, scripts, roteadores e aprovações, acionado manualmente ou automaticamente. Ver [Tickets, pipelines e orquestração](/pt-PT/manual/conceitos/tickets/).
 
 ## Segurança e máquinas
 
-**Classe de ação**: O tipo de efeito de uma chamada de ferramenta, como apagar um ficheiro, fazer push, abrir um pull request ou executar no host. As barreiras de proteção decidem, por classe, se a permitem, se perguntam primeiro ou se a negam. Ver [Barreiras de proteção](/pt-PT/manual/conceitos/barreiras/).
+**Classe de ação**: Uma de 18 categorias fechadas de efeito (como `gitPush` ou `fileDelete`) que as barreiras de proteção permitem, perguntam primeiro ou negam. Ver [Sandboxes e barreiras de proteção](/pt-PT/manual/conceitos/sandbox-e-seguranca/).
 
-**Aprovação temporária**: O que **Aprovar durante 8 horas** num cartão de aprovação deixa para trás: a mesma ação restrita (um ramo, uma pasta, um host, um comando ou uma ferramenta) fica permitida sem perguntar até expirar. Você revoga-a em **Definições → Espaço de trabalho → Permissões dos agentes**. Ver [Configurar barreiras de proteção](/pt-PT/manual/guias/configurar-guardrails/).
+**Aprovação permanente**: Uma regra temporária e restrita do espaço, criada ao clicar em **Aprovar durante 8 horas** num cartão de aprovação. Nunca substitui **Negar**.
 
-**Dial de autonomia**: Uma definição por espaço e por agente: **Somente propor**, **Agir com aprovação** ou **Agir livremente**. Ajusta as barreiras de proteção desse agente nesse espaço. Ver [Espaços](/pt-PT/manual/guias/espacos/).
+**Dial de autonomia**: Uma definição por (espaço, agente): **Padrão**, **Somente propor**, **Agir com aprovação** ou **Agir livremente**.
 
-**Sandbox**: O confinamento a nível do sistema operativo à volta dos comandos de um agente: Seatbelt no macOS, bubblewrap no Linux e no WSL2. Quando o servidor não tem nenhum, só arrancam as execuções do proprietário do servidor. Ver [Sandbox e segurança](/pt-PT/manual/conceitos/sandbox-e-seguranca/).
+**Sandbox**: Confinamento ao nível do sistema operativo à volta dos comandos dos agentes (Seatbelt no macOS, bubblewrap no Linux e no WSL2). Sem um, só arrancam as execuções do proprietário do servidor.
 
-**Gateway de execuções de agentes**: O endpoint do servidor por onde passam os push do GitHub de um agente e os seus acessos aos próprios repositórios. Verifica cada push contra as suas barreiras de proteção e envia-o com um token que o agente nunca detém. Ver [Sandbox e segurança](/pt-PT/manual/conceitos/sandbox-e-seguranca/).
+**Gateway de execução de agentes**: O endpoint do servidor que intermedeia os fetches Git dos agentes e os pushes para o GitHub, verificando as barreiras de proteção com tokens guardados no servidor.
 
-**Rig**: Uma máquina descartável que um agente conduz em direto, e que você pode observar ou assumir: um navegador, um ambiente de trabalho Linux, um emulador Android, um Simulador iOS ou um terminal encerrado. Ver [Rigs e recintos](/pt-PT/manual/conceitos/rigs/).
+**Rig**: Uma máquina descartável que um agente conduz em direto (navegador, ambiente de trabalho Linux, Android, Simulador de iOS ou VM de terminal). Ver [Rigs (máquinas descartáveis)](/pt-PT/manual/conceitos/rigs/).
 
-**Recinto**: O limite de um rig com VM: o seu próprio kernel, um disco descartável e uma rede que nega por predefinição. Os rigs móveis são descartáveis, mas usam a rede do host. Ver [Rigs e recintos](/pt-PT/manual/conceitos/rigs/).
+**Recinto**: A fronteira de um rig apoiado por VM: o seu próprio kernel, um disco descartável e uma rede que nega por predefinição.
 
-**Ambiente**: A definição de uma pilha que um espaço pode arrancar para a respetiva worktree (serviços, processos, tarefas e ferramentas), no host ou num rig. Definida em **Definições → Espaço de trabalho → Ambientes**. Ver [Referência de ambientes](/pt-PT/manual/referencia/ambientes/).
+**Ambiente**: Uma definição, do espaço de trabalho, de uma pilha em execução por espaço (compose, CLI, processo, tarefa ou aplicação de desktop), no host ou num rig. Ver [Referência de ambientes e rigs](/pt-PT/manual/referencia/ambientes/).
 
 ## Modo de código
 
-**Modo de código**: A ferramenta `repl`, que executa um script JavaScript que chama as outras ferramentas da execução e devolve apenas o que o agente precisa. Todas as execuções a têm quando o servidor consegue executar scripts; **Definições → Espaço de trabalho → Modo de código** define os limites. Ver [Modo de código](/pt-PT/manual/conceitos/modo-de-codigo/).
+**Modo de código**: A ferramenta `repl`, que executa um script JavaScript bloqueado para chamar outras ferramentas e devolver apenas o que o agente precisa. Ver [Contexto de ferramentas e modo de código](/pt-PT/manual/conceitos/modo-de-codigo/).
 
-**Ferramenta direta**: Uma ferramenta que uma execução chama pelo nome, com o seu esquema em cada pedido: as ferramentas de ficheiros e de shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` e os verbos próprios do modo. Ver [Modo de código](/pt-PT/manual/conceitos/modo-de-codigo/).
+**Ferramenta direta**: Uma ferramenta central cujo esquema completo segue em cada pedido (ferramentas de ficheiros e de shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, verbos do modo).
 
-**Ferramenta exclusiva de script**: Uma ferramenta fora do conjunto direto que uma execução só alcança a partir de um script, por isso a sua descrição nunca chega ao modelo. Quando o servidor não consegue executar os scripts da execução, é carregada na primeira utilização. Ver [Modo de código](/pt-PT/manual/conceitos/modo-de-codigo/).
+**Ferramenta só de script**: Uma ferramenta acessível apenas a partir de um script `repl` quando o modo de código está disponível (caso contrário, carrega na primeira utilização).
 
-**Chamada aninhada**: Uma chamada de ferramenta feita por um script. Passa pelo mesmo filtro de modo, pelas mesmas barreiras de proteção e pelas mesmas aprovações de uma chamada direta. Ver [Modo de código](/pt-PT/manual/conceitos/modo-de-codigo/).
+**Chamada aninhada**: Uma chamada de ferramenta feita dentro de um script `repl`; passa pelo mesmo filtro de modo, barreiras de proteção e pedidos de aprovação que uma chamada direta.
 
-**Executor do modo de código**: `cc_codemode`, o programa incluído no servidor que executa um script depois de se bloquear. O servidor não arranca sem ele. Ver [Modo de código](/pt-PT/manual/conceitos/modo-de-codigo/).
+**Executor do modo de código**: `cc_codemode`, o processo incluído que executa scripts `repl` dentro do bloqueio do sistema operativo.
 
-**Execução de código**: O registo de um script: o seu código-fonte, saída, limites e cada chamada de ferramenta que fez, listado em **Observabilidade → Execuções de código**. Ver [Observabilidade](/pt-PT/manual/guias/observabilidade/).
+**Execução de código**: O registo de auditoria de um script `repl`, em **Observabilidade → Execuções de código**.
 
 ## Pull requests e revisão
 
-**Caixa de entrada**: A página inicial do espaço de trabalho: os pull requests por onde estão na revisão, mais tudo o que esteja à sua espera. Ver [Triar a caixa de entrada](/pt-PT/manual/guias/triar-caixa-de-entrada/).
+**Caixa de entrada**: A vista inicial do espaço de trabalho que agrupa aprovações pendentes, problemas de sincronização, objetivos e pull requests que precisam de atenção. Ver [Caixa de entrada, notificações e feed de novidades](/pt-PT/manual/guias/triar-caixa-de-entrada/).
 
-**Espaço de revisão**: O espaço único por detrás da revisão por IA de um pull request, extraído na head do pull request. Todos os revisores registam aí os seus achados. Ver [Revisão por IA](/pt-PT/manual/conceitos/revisao-com-ia/#um-espaço-de-revisão-por-pr).
+**Espaço de revisão**: O espaço isolado por trás da revisão por IA de um PR, extraído no head do PR. Ver [Revisão de pull requests com IA](/pt-PT/manual/conceitos/revisao-com-ia/).
 
-**Achado**: Um problema que um revisor de IA regista (guardado como um nó de revisão), com um tipo, uma gravidade, um ficheiro e uma linha, uma confiança e, opcionalmente, uma correção. O veredito é calculado a partir dos achados, e não de texto corrido. Ver [Revisão por IA](/pt-PT/manual/conceitos/revisao-com-ia/#nós-de-revisão-constatações-como-dados-não-como-prosa).
+**Conclusão**: Um problema estruturado registado por um revisor de IA (nó de revisão), com tipo, gravidade, localização, confiança e, opcionalmente, uma correção.
 
-**Gravidade**: O quanto um achado importa: **Crítica**, **Grave**, **Menor**, **Trivial** ou **Informação**. As ferramentas recebem-na como prioridade, de `P0` (Crítica) a `P3` (Trivial e Informação). Ver [Revisão por IA](/pt-PT/manual/conceitos/revisao-com-ia/#o-veredicto).
+**Gravidade**: Peso da conclusão: **Crítica** (`P0`), **Grave** (`P1`), **Menor** (`P2`), **Trivial** (`P3`) ou **Informação** (`P3`).
 
-**Pronto para consenso**: Um achado que outro revisor confirmou. Um agente não pode confirmar o seu próprio. Ver [Revisão por IA](/pt-PT/manual/conceitos/revisao-com-ia/#consenso-entre-pares).
+**Pronta para consenso**: Uma conclusão confirmada por outro revisor par (os agentes não podem confirmar a sua própria).
 
-**Nível de revisão**: O grau de profundidade de uma revisão: `light` (um revisor), `balanced` (a predefinição) ou `thorough` (todos os revisores, sem rebaixar nenhum). Nunca apaga um achado. Ver [Revisão por IA](/pt-PT/manual/conceitos/revisao-com-ia/#níveis-de-revisão).
+**Nível de revisão**: Profundidade da revisão por IA: `light`, `balanced` (predefinida) ou `thorough`. Nunca apaga conclusões.
 
-**Eixo de revisão**: Uma via de pontuação de uma revisão: correção, segurança, lacuna de testes, desempenho, visual ou contrato de API. Um eixo de controlo que falha só pode tornar o veredito mais severo. Ver [Revisão por IA](/pt-PT/manual/conceitos/revisao-com-ia/#eixos-de-revisão-e-portões).
+**Eixo de revisão**: Uma faixa de pontuação na revisão por IA: correção, segurança, lacuna de testes, desempenho, visual ou contrato de API.
 
-**Veredito**: O resultado da revisão: **Ship**, **Hold** ou **Block**. Um achado crítico com 70% de confiança ou mais bloqueia; qualquer outro achado crítico ou grave retém. Ver [Revisão por IA](/pt-PT/manual/conceitos/revisao-com-ia/#o-veredicto).
+**Veredito**: Resultado da revisão por IA: **Ship**, **Hold** ou **Block**.
 
 ## Tickets, reuniões e calendário
 
-**Ticket**: Uma unidade de trabalho, local ou sincronizada com o Linear, as GitHub Issues, o Jira Cloud ou o ClickUp, com hierarquia, ligações e um responsável que pode ser uma pessoa, um agente ou uma equipa. Ver [Tickets](/pt-PT/manual/conceitos/tickets/).
+**Ticket**: Uma unidade de trabalho rastreada (local ou sincronizada com o Linear), com hierarquia, relações e um responsável. Ver [Tickets e projetos](/pt-PT/manual/guias/gerir-tickets/).
 
-**Projeto**: Um grupo local de tickets com a sua própria visão geral e progresso. Não é sincronizado com nenhum fornecedor de tickets. Ver [Projetos](/pt-PT/manual/guias/projetos/).
+**Projeto**: Um agrupamento de tickets apenas local, com uma barra de progresso de conclusão.
 
-**Reunião**: Uma gravação transcrita no seu computador, com os oradores distinguidos e um resumo de notas, itens de ação e decisões. Ver [Reuniões](/pt-PT/manual/conceitos/reunioes/).
+**Reunião**: Uma chamada gravada e transcrita no seu computador, com os oradores identificados, notas, itens de ação e decisões. Ver [Reuniões e calendário](/pt-PT/manual/conceitos/reunioes/).
 
-**Perfil de voz**: Uma voz guardada que reconhece um orador entre gravações de um espaço de trabalho. Ver [Reuniões](/pt-PT/manual/conceitos/reunioes/).
+**Perfil de voz**: Uma impressão vocal guardada que reconhece um orador entre reuniões de um espaço de trabalho.
 
-**Evento de calendário**: Uma entrada sincronizada a partir de um Google Calendar ligado. Uma reunião é uma gravação; um evento é o compromisso a que pode pertencer. Ver [Calendário](/pt-PT/manual/conceitos/calendario/).
+**Evento de calendário**: Um compromisso sincronizado a partir do Google Calendar (pode ser associado a uma gravação de reunião).
 
 ## Clientes e implementação
 
-**cc_server**: O servidor sem interface que detém os dados e executa os agentes, pipelines e tudo o resto. As aplicações de computador, web e telemóvel apenas apresentam o que ele serve. Ver [Arquitetura](/pt-PT/manual/conceitos/arquitetura/).
+**cc_server**: O servidor sem interface que detém todas as bases de dados, credenciais e a execução dos agentes. Ver [Arquitetura e implementação](/pt-PT/manual/conceitos/arquitetura/).
 
-**Aplicação para computador**: A aplicação para macOS, Windows e Linux. Executa o seu próprio servidor ou liga-se a um noutro lugar. Ver [Aplicação para computador](/pt-PT/manual/guias/aplicacao-para-computador/).
+**Aplicação de desktop**: O cliente nativo para macOS, Windows e Linux. Pode alojar o `cc_server` localmente ou ligar-se remotamente.
 
-**Aplicação para telemóvel**: O cliente de telemóvel, emparelhado com o seu servidor por um código QR. Chega ao servidor diretamente ou através de uma retransmissão selada ponta a ponta, e pode fazer menos do que a aplicação para computador. Ver [Usar o seu telemóvel](/pt-PT/manual/guias/utilizar-telemovel/).
+**Aplicação de telemóvel**: A aplicação web Remote emparelhada para aprovações, conversas, tickets e pull requests a partir do telemóvel (sem terminais, editores nem rigs). Ver [Aplicação de telemóvel e emparelhamento de dispositivos](/pt-PT/manual/guias/emparelhar-dispositivo/).
 
-**Retransmissão**: O intermediário que transporta o tráfego de um dispositivo emparelhado quando não consegue chegar ao servidor diretamente. Encaminha apenas tramas seladas e não as consegue ler. Ver [Controlo remoto](/pt-PT/manual/conceitos/controlo-remoto/).
+**Relay**: Intermediário de reserva que encaminha o tráfego cifrado de ponta a ponta entre um telemóvel emparelhado e o servidor, sem ler o texto em claro.
 
-**Trabalhador de frota**: `cc_worker`, uma máquina que recebe trabalhos de um servidor e os executa. Não guarda dados próprios. Ver [Executar um trabalhador de frota](/pt-PT/manual/guias/executar-worker-da-frota/).
+**Trabalhador da frota**: `cc_worker`, um executor sem estado que obtém tarefas do `cc_server` em regime de concessão.
 
-**Control Center Connect**: Um serviço opcional que executa os inícios de sessão dos fornecedores (GitHub, Google, Linear, Slack) para servidores que não registam as suas próprias aplicações: alojado pelo Control Center, auto-alojado ou desativado. Nunca vê o conteúdo dos repositórios. Ver [Control Center Connect](/pt-PT/manual/referencia/connect/).
+**Control Center Connect**: Proxy OAuth opcional que trata os inícios de sessão dos fornecedores (GitHub, Google, Linear, Slack) sem expor o código dos repositórios. Ver [Referência do Control Center Connect](/pt-PT/manual/referencia/connect/).
 
-**Faixa de início de sessão**: O início de sessão no navegador de um fornecedor: `github`, `google`, `linear`, `linear_app` ou `slack`. Funciona na sua própria aplicação ou no Connect, conforme o escolhido, e nunca recorre à outra. Ver [Control Center Connect](/pt-PT/manual/referencia/connect/).
+**Faixa de início de sessão**: O fluxo de início de sessão no navegador de um fornecedor: `github`, `google`, `linear`, `linear_app` ou `slack`.
 
-**ID de instalação**: A identidade de um servidor perante um Connect, que admite servidores pelo seu ID de instalação. Trocar a chave de instalação do servidor altera-o e termina a sessão de todos no Connect. Ver [Control Center Connect](/pt-PT/manual/referencia/connect/).
+**ID de instalação**: A identidade de um servidor perante o Connect, derivada da sua chave de instalação.
 
-**Suíte de avaliação**: O teste do comportamento de um agente num espaço de trabalho: um prompt, um agente e modo alvo, e avaliadores. Cinco suítes iniciais vêm com cada espaço de trabalho; **Observabilidade → Qualidade** lista-as. Ver [Avaliações e qualidade](/pt-PT/manual/conceitos/avaliacoes-e-qualidade/).
+**Conjunto de avaliação**: Uma definição de teste de agente de um espaço de trabalho, com prompt, modo, fixture opcional e avaliadores. Ver [Avaliações e qualidade](/pt-PT/manual/conceitos/avaliacoes-e-qualidade/).
 
 ## Ver também
 
-- [Mapa de rotas](/pt-PT/manual/referencia/mapa-de-rotas/)
-- [Arquitetura](/pt-PT/manual/conceitos/arquitetura/)
-- [Espaços de trabalho](/pt-PT/manual/conceitos/espacos-de-trabalho/)
-- [Eventos de domínio](/pt-PT/manual/referencia/eventos-de-dominio/)
+- [Comandos slash, atalhos e rotas](/pt-PT/manual/referencia/comandos-slash/)
+- [Arquitetura e implementação](/pt-PT/manual/conceitos/arquitetura/)
+- [Espaços de trabalho e colaboração multiutilizador](/pt-PT/manual/conceitos/espacos-de-trabalho/)

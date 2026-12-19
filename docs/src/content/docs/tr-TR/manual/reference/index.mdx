@@ -1,38 +1,27 @@
 ---
 title: Referans
-description: Eksiksiz ve olgusal kataloglar — rotalar, araçlar, olaylar, kısayollar, enum’lar ve terimler.
+description: Komut, kısayol, rota, araç, yapılandırma, CLI bayrağı, sandbox, Connect, analiz ve terimler için kısa başvuru tabloları.
 slug: tr-TR/kilavuz/referans
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-Referans sayfaları **nelerin var olduğunu** eksiksiz biçimde, hiçbir yorum katmadan
-anlatır. Ne aradığınızı zaten biliyorsanız bir şeye bakmak için bunları kullanın: tam
-bir araç adı, bir adım türü, bir durum geçişi, bir rota, bir kısayol.
+Belirli bir komutu, bayrağı, araç adını, olayı, rotayı veya sınırı aramak için bu sayfaları kullanın. Açıklamalar için bkz. [Kavramlar](/tr-TR/kilavuz/kavramlar/); adım adım anlatımlar için bkz. [Nasıl yapılır kılavuzları](/tr-TR/kilavuz/nasil-yapilir/).
 
-## Ürün yüzeyi
+## Günlük arama
 
-- [MCP araçları](/tr-TR/kilavuz/referans/mcp-araclari/) — MCP sunucusunun ailelere göre kaydettiği her araç
-- [Yerleşik ajan araçları](/tr-TR/kilavuz/referans/ajan-araclari/): yerleşik harness’ın bir ajana verdiği araçlar; her işlem ve argümanlarıyla birlikte
-- [Slash komutları](/tr-TR/kilavuz/referans/slash-komutlari/) — composer yerleşikleri, `/skill:` ve kullanıcı komutları
-- [Rota haritası](/tr-TR/kilavuz/referans/rota-haritasi/) — her ekran ve ona ulaşan URL
-- [Klavye kısayolları](/tr-TR/kilavuz/referans/klavye-kisayollari/) — eksiksiz tuş ataması kaydı
-- [Alan olayları](/tr-TR/kilavuz/referans/alan-olaylari/) — bir pipeline’ı başlatabilen olaylar ve her birinin taşıdıkları
-- [Rig’ler](/tr-TR/kilavuz/referans/rigler/) — her rig yüzeyi, eylem fiili, yaşam döngüsü durumu, port ve varsayılan
-- [Ortam tanımı](/tr-TR/kilavuz/referans/ortamlar/) — bir ortamın her alanı, bileşen türü, çıkış kodu ve sınırı
+- [Eğik çizgi komutları, kısayollar ve rotalar](/tr-TR/kilavuz/referans/slash-komutlari/) — yazı alanı komutları, tuş atamaları, erişilebilirlik ve uygulama URL'leri
+- [Sözlük](/tr-TR/kilavuz/referans/sozluk/) — Control Center terimlerinin sade dille tanımları
 
-## Yapılandırma
+## Araçlar ve yapılandırma
 
-- [Ajan yapılandırması](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/) — bir ajandaki her alan ve onu neyin okuduğu
-- [Pipeline adım türleri](/tr-TR/kilavuz/referans/pipeline-adimlari/) — adım türleri, gövde anahtarları, yapılandırma ve sonuçlar
-- [`cc_server` CLI](/tr-TR/kilavuz/referans/cc-server-cli/) — her bayrak, ortam değişkeni, alt komut ve veri dizini yolu
-- [Control Center Connect](/tr-TR/kilavuz/referans/connect/) — Connect’in neleri gördüğü, modları, kurulum kimliği, mühürleri ve durum kodları
-- [Yedekleme, dışa ve içe aktarma](/tr-TR/kilavuz/referans/yedekleme/) — anlık görüntü düzeni, her yedekleme işlemi ve aktarım rotası
-- [Sandbox arka uçları](/tr-TR/kilavuz/referans/sandbox-arka-uclari/) — yürütme arka uçları ve kullanılabilirlikleri
-- [SSO yapılandırması](/tr-TR/kilavuz/referans/sso/) — uç noktalar, işlemler ve hata kodları
-- [Sohbet köprüsü](/tr-TR/kilavuz/referans/sohbet-koprusu/) — sağlayıcılar, komutlar, kimlik bilgileri ve işlemler
-- [Kullanım analizleri](/tr-TR/kilavuz/referans/kullanim-analizleri/) — isteğe bağlı anahtar, her olay ve özellik ve asla gönderilmeyenler
+- [MCP ve yerleşik ajan araçları](/tr-TR/kilavuz/referans/mcp-araclari/) — tam MCP kaydı ile yerleşik harness araçları
+- [Ajan yapılandırması ve bilet yaşam döngüsü](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/) — ajan alanları, `.agents/harness.json`, canlı durumlar ve bilet geçişleri
+- [Pipeline adımları ve alan olayları](/tr-TR/kilavuz/referans/pipeline-adimlari/) — düğüm türleri, gövdeler, koşullar, tetikleyiciler ve olay yükleri
+- [Ortamlar ve rig'ler](/tr-TR/kilavuz/referans/ortamlar/) — ortam JSON şeması, bileşen türleri, değişkenler, rig yüzeyleri ve portlar
 
-## Modeller
+## Sunucu, güvenlik ve entegrasyonlar
 
-- [Bilet yaşam döngüsü](/tr-TR/kilavuz/referans/bilet-yasam-dongusu/) — durumlar, geçişler ve iş akışı motoru
-- [Sözlük](/tr-TR/kilavuz/referans/sozluk/) — kılavuzun tamamında kullanılan alan terimleri
+- [`cc_server` CLI ve yedeklemeler](/tr-TR/kilavuz/referans/cc-server-cli/) — CLI bayrakları, ortam değişkenleri, alt komutlar, veri düzeni ve yedek doğrulama
+- [Sandbox'lar, SSO ve sohbet köprüsü](/tr-TR/kilavuz/referans/sandbox-arka-uclari/) — işletim sistemi sandbox arka uçları, SAML/OIDC/SCIM uç noktaları ve hataları ile Slack uygulama kapsamları
+- [Control Center Connect](/tr-TR/kilavuz/referans/connect/) — Connect mimarisi, yapılandırma değişkenleri, mühürler ve güvenlik olayları
+- [Kullanım analizleri](/tr-TR/kilavuz/referans/kullanim-analizleri/) — isteğe bağlı anahtar, olaylar, özellikler ve asla gönderilmeyenler

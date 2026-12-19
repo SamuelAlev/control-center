@@ -96,6 +96,28 @@ class _GatedTranscriber implements SpeechTranscriber {
   }
 }
 
+/// Returns the scripted texts in order, repeating the last.
+class _ScriptedTranscriber implements SpeechTranscriber {
+  _ScriptedTranscriber(this.texts);
+  final List<String> texts;
+  int calls = 0;
+
+  @override
+  bool get isReady => true;
+  @override
+  String get displayName => 'scripted';
+  @override
+  Future<void> initialize() async {}
+  @override
+  Future<void> dispose() async {}
+  @override
+  Stream<TranscriptionResult> transcribe(Stream<List<int>> audio) =>
+      const Stream.empty();
+  @override
+  Future<String> transcribeChunk(Uint8List pcm16) async =>
+      texts[calls < texts.length ? calls++ : texts.length - 1];
+}
+
 Uint8List _pcm(int ms, int amplitude) {
   final n = (16000 * ms) ~/ 1000;
   final out = Uint8List(n * 2);
@@ -268,33 +290,36 @@ void main() {
       await controller.close();
     });
 
-    test('trims long leading silence to preRollMs before speech onset', () async {
-      final fake = _FakeTranscriber();
-      final service = MeetingTranscriptionService(
-        fake,
-        minWindowMs: 500,
-        maxWindowMs: 12000,
-        silenceFlushMs: 300,
-        preRollMs: 250,
-      );
-      final controller = StreamController<Uint8List>();
-      final windows = <TranscribedWindow>[];
-      final sub = service.transcribe(controller.stream).listen(windows.add);
+    test(
+      'trims long leading silence to preRollMs before speech onset',
+      () async {
+        final fake = _FakeTranscriber();
+        final service = MeetingTranscriptionService(
+          fake,
+          minWindowMs: 500,
+          maxWindowMs: 12000,
+          silenceFlushMs: 300,
+          preRollMs: 250,
+        );
+        final controller = StreamController<Uint8List>();
+        final windows = <TranscribedWindow>[];
+        final sub = service.transcribe(controller.stream).listen(windows.add);
 
-      // 2 s of silence, then 600 ms of speech, then 350 ms of silence.
-      controller.add(_pcm(2000, 0));
-      controller.add(_pcm(600, 12000));
-      controller.add(_pcm(350, 0));
-      await controller.close();
-      await sub.asFuture<void>();
-      await sub.cancel();
+        // 2 s of silence, then 600 ms of speech, then 350 ms of silence.
+        controller.add(_pcm(2000, 0));
+        controller.add(_pcm(600, 12000));
+        controller.add(_pcm(350, 0));
+        await controller.close();
+        await sub.asFuture<void>();
+        await sub.cancel();
 
-      expect(windows, hasLength(1));
-      // Speech starts at 2000 ms; with 250 ms pre-roll, startMs is ~1750 ms
-      // (sub-frame rounded), not 0 ms.
-      expect(windows.first.startMs, greaterThanOrEqualTo(1700));
-      expect(windows.first.startMs, lessThanOrEqualTo(1800));
-    });
+        expect(windows, hasLength(1));
+        // Speech starts at 2000 ms; with 250 ms pre-roll, startMs is ~1750 ms
+        // (sub-frame rounded), not 0 ms.
+        expect(windows.first.startMs, greaterThanOrEqualTo(1700));
+        expect(windows.first.startMs, lessThanOrEqualTo(1800));
+      },
+    );
 
     test('skips an isolated brief noise blip below minSpeechMs', () async {
       final fake = _FakeTranscriber();
@@ -399,6 +424,188 @@ void main() {
         expect(decodedTotal, totalBytes);
       },
     );
+  });
+
+  group('MeetingTranscriptionService tentative text', () {
+    test('reads the open window while it is spoken, then the cut window '
+        'replaces it', () async {
+      final fake = _FakeTranscriber();
+      final service = MeetingTranscriptionService(
+        fake,
+        minWindowMs: 100,
+        maxWindowMs: 5000,
+        silenceFlushMs: 50,
+        interimEveryMs: 100,
+        interimMinSpeechMs: 64,
+      );
+      final controller = StreamController<Uint8List>();
+      final events = <String>[];
+      final sub = service
+          .transcribe(
+            controller.stream,
+            onInterim: (w) => events.add('interim:${w?.text}'),
+          )
+          .listen((w) => events.add('window:${w.text}'));
+
+      // Speech arrives in small batches, as it does from a microphone.
+      for (var i = 0; i < 4; i++) {
+        controller.add(_pcm(128, 12000));
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(
+        events.where((e) => e.startsWith('interim:')).length,
+        greaterThanOrEqualTo(2),
+        reason: 'the window is read again as it grows',
+      );
+      expect(events.any((e) => e.startsWith('window:')), isFalse);
+      // Each tentative decode covers the whole open window so far.
+      expect(
+        fake.decodedChunks.last.length,
+        greaterThan(fake.decodedChunks.first.length),
+      );
+
+      controller.add(_pcm(80, 0)); // the pause that cuts the window
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await controller.close();
+      await sub.asFuture<void>();
+      await sub.cancel();
+
+      expect(events.last, startsWith('window:'));
+    });
+
+    Future<List<String>> shortWord(List<String> readings) async {
+      final service = MeetingTranscriptionService(
+        _ScriptedTranscriber(readings),
+        minWindowMs: 100,
+        maxWindowMs: 5000,
+        silenceFlushMs: 50,
+        interimEveryMs: 100,
+        interimMinSpeechMs: 64,
+      );
+      final controller = StreamController<Uint8List>();
+      final events = <String>[];
+      final sub = service
+          .transcribe(
+            controller.stream,
+            onInterim: (w) => events.add('interim:${w?.text}'),
+          )
+          .listen((w) => events.add('window:${w.text}'));
+      for (var i = 0; i < 2; i++) {
+        controller.add(_pcm(128, 12000));
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      await controller.close();
+      await sub.asFuture<void>();
+      await sub.cancel();
+      return events;
+    }
+
+    test('a word that was read while spoken stands when the cut window '
+        'decodes to nothing', () async {
+      final events = await shortWord(['Hey.', '']);
+
+      expect(events.first, 'interim:Hey.');
+      expect(events.last, 'window:Hey.');
+    });
+
+    test('a window that never read as anything stays silent', () async {
+      final events = await shortWord(['']);
+
+      expect(events.where((e) => e.startsWith('window:')), isEmpty);
+    });
+
+    test('a tentative decode that lands after its window was cut is '
+        'discarded', () async {
+      final gated = _GatedTranscriber();
+      final service = MeetingTranscriptionService(
+        gated,
+        minWindowMs: 100,
+        maxWindowMs: 5000,
+        silenceFlushMs: 50,
+        interimEveryMs: 100,
+        interimMinSpeechMs: 64,
+      );
+      final controller = StreamController<Uint8List>();
+      final events = <String>[];
+      final sub = service
+          .transcribe(
+            controller.stream,
+            onInterim: (w) => events.add('interim:${w?.text}'),
+          )
+          .listen((w) => events.add('window:${w.text}'));
+
+      controller.add(_pcm(200, 12000)); // starts a tentative decode
+      controller.add(_pcm(80, 0)); // cuts the window while it is in flight
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      gated.gate.complete();
+      await controller.close();
+      await sub.asFuture<void>();
+      await sub.cancel();
+
+      expect(events, ['window:late']);
+    });
+
+    test(
+      'withdraws the tentative text of a window that comes to nothing',
+      () async {
+        // Reads as speech while tentative, as a non-speech token once cut.
+        final transcriber = _ScriptedTranscriber([
+          'hello there',
+          '[BLANK_AUDIO]',
+        ]);
+        final service = MeetingTranscriptionService(
+          transcriber,
+          minWindowMs: 100,
+          maxWindowMs: 5000,
+          silenceFlushMs: 50,
+          interimEveryMs: 100,
+          interimMinSpeechMs: 64,
+        );
+        final controller = StreamController<Uint8List>();
+        final events = <String>[];
+        final sub = service
+            .transcribe(
+              controller.stream,
+              onInterim: (w) => events.add('interim:${w?.text}'),
+            )
+            .listen((w) => events.add('window:${w.text}'));
+
+        controller.add(_pcm(200, 12000));
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        controller.add(_pcm(80, 0));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await controller.close();
+        await sub.asFuture<void>();
+        await sub.cancel();
+
+        expect(events, ['interim:hello there', 'interim:null']);
+      },
+    );
+
+    test('without a listener for it, only cut windows are decoded', () async {
+      final fake = _FakeTranscriber();
+      final service = MeetingTranscriptionService(
+        fake,
+        minWindowMs: 100,
+        maxWindowMs: 5000,
+        silenceFlushMs: 50,
+        interimEveryMs: 100,
+        interimMinSpeechMs: 64,
+      );
+      final controller = StreamController<Uint8List>();
+      final windows = <TranscribedWindow>[];
+      final sub = service.transcribe(controller.stream).listen(windows.add);
+      for (var i = 0; i < 4; i++) {
+        controller.add(_pcm(128, 12000));
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      await controller.close();
+      await sub.asFuture<void>();
+      await sub.cancel();
+
+      expect(fake.calls, 1);
+      expect(windows.single.text, 'window1');
+    });
   });
 
   group('MeetingTranscriptionService.isNonSpeechArtifact', () {

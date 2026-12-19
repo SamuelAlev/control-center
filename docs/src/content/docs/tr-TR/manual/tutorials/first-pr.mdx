@@ -1,73 +1,48 @@
 ---
 title: İlk pull request'inizi inceleyin
-description: Çalışma tezgahında bir PR açın, farkı okuyun, yorum yapın, onaylayın ve birleştirin.
+description: Bir pull request açın, farkını okuyun, satır içi bir yorum bırakın, onaylayın ve birleştirin.
 slug: tr-TR/kilavuz/ogreticiler/ilk-pr
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Neler oluşturacaksınız
+import { Steps } from '@astrojs/starlight/components';
 
-Bu öğreticinin sonunda şunları yapmış olacaksınız:
+**Ne oluşturacaksınız:** farkı okumaktan birleştirmeye kadar, Control Center'dan ayrılmadan eksiksiz bir pull request incelemesi.
 
-- Control Center'ın PR çalışma tezgahında bir pull request açtınız
-- Farkını okudunuz ve satır içi bir yorum bıraktınız
-- Bir inceleme kararı gönderdiniz
-- PR'ı birleştirdiniz
+**Ön koşullar:** [İlk ajanınızı gönderin](/tr-TR/kilavuz/ogreticiler/ilk-ajan/) tamamlanmış olmalı; ayrıca kayıtlı bir depoda başka birinin açtığı açık bir PR bulunmalı (**İncele** düğmesi kendi PR'larınızda gizlidir) ve birleştirmek için yazma erişiminiz olmalı.
 
-Ön koşullar: [İlk ajanınızı gönderin](/tr-TR/kilavuz/ogreticiler/ilk-ajan/) tamamlanmış olmalı ve bu çalışma alanına kayıtlı bir depoda, başka birinin açtığı açık bir pull request bulunmalı: **İncele** düğmesi kendi pull request'lerinizde gizlidir. Birleştirmek için depoya yazma erişimine ihtiyacınız vardır.
+<Steps>
 
-## 1. Adım: Pull request'i açın
+1. **PR'ı açın**
 
-1. Kenar çubuğundaki **Pull request'ler** öğesine tıklayın
-2. PR'ınızı bulun ve tıklayın
+   Kenar çubuğunda **Pull requests** öğesine tıklayın ve PR'ınızı seçin. PR, **Genel bakış** sekmesinde, **Fark**, **Kaynak denetimi**, **Sohbet** ve **Eylemler** sekmelerinin yanında açılır. Kenar şeridinde en üstte **İncele** ve **Birleştir**, ardından PR'ın durumu, inceleyicileri, kontrolleri ve değişen dosyaları bulunur.
 
-**Kontrol noktası.** PR, **Genel bakış** sekmesinde, **Fark**, **Kaynak denetimi**, **Sohbet** ve **Eylemler** sekmelerinin yanında açılır. Kenardaki şerit, en üstte **İncele** ve **Birleştir** düğmelerini, ardından PR'ın durumunu, inceleyicileri, kontrollerini ve değişen dosyalarını gösterir.
+2. **Farkı okuyun**
 
-## 2. Adım: Farkı okuyun
+   **Fark** sekmesini açın. Dosyalar arasında geçmek için `J` / `K` tuşlarına, bir dosyayı görüntülendi olarak işaretlemek için `V` tuşuna basın (dosya ağacında soluklaşır).
 
-**Fark** sekmesini açın. Dosyalar arasında geçmek için `J` ve `K` tuşlarına basın; okuduğunuz dosyayı görüntülendi olarak işaretlemek için `V` tuşuna basın.
+3. **Satır içi yorum bırakın**
 
-**Kontrol noktası.** İşaretlediğiniz dosyalar soldaki dosya ağacında yumuşakça belirir.
+   Diff'te bir satırın üzerine gelin, kenar boşluğundaki `+` simgesine tıklayın, geri bildiriminizi yazın ve **İnceleme başlat** düğmesine tıklayın. Konuşma dizisinde **İnceleme bekliyor** yazar; bir sonraki adımda incelemeyi göndermeden bu yorum GitHub'a yayımlanmaz.
 
-## 3. Adım: Satır içi bir yorum bırakın
+4. **İncelemenizi gönderin**
 
-1. Farkta bir satırın üzerine gelin: kenar boşluğunda küçük bir `+` belirir
-2. O satıra yorum yazmak için tıklayın
-3. Geri bildiriminizi yazın ve **İnceleme başlat**'a tıklayın
+   Rayın en üstündeki **İncele** düğmesine tıklayın, isteğe bağlı bir özet yazın (taslaklar otomatik kaydedilir) ve **Onayla** düğmesine tıklayın. Satır içi yorumunuz onayla birlikte gönderilir.
 
-**Kontrol noktası.** Konuşma dizisi **İnceleme bekliyor** yazısını gösterir.
+5. **Birleştirin**
 
-:::caution[Sıraya alınmış bir yorum henüz GitHub'da değil]
-**İnceleme başlat** ile eklenen bir yorum, 4. adımda incelemeyi gönderdiğinizde gider.
-:::
+   **Birleştir** düğmesine tıklayın, **Sıkıştır ve birleştir** seçeneğini seçin, gerekirse commit başlığını ve açıklamasını düzenleyin, ardından **Pull request'i birleştir** düğmesine tıklayın. Engeller (başarısız kontroller, bekleyen incelemeler) onaydan önce görünür.
 
-## 4. Adım: Bir inceleme gönderin
+   :::caution[Birleştirme geri alınamaz]
+   Birleştirme, GitHub'daki depoyu günceller ve Control Center'dan geri alınamaz.
+   :::
 
-1. Şeridin en üstündeki **İncele** düğmesine tıklayın
-2. Düzenleyiciye bir özet yazın. Taslak olarak otomatik kaydedilir; böylece yer paylaşımını kapatıp sonra geri dönebilirsiniz.
-3. **Onayla**'ya tıklayın
+</Steps>
 
-**Kontrol noktası.** Düğme artık **Onaylandı** yazar ve satır içi yorumunuz incelemeyle birlikte gönderilir.
-
-## 5. Adım: Birleştirin
-
-1. Şeridin en üstündeki **Birleştir** düğmesine tıklayın
-2. **Sıkıştır ve birleştir**'i seçin
-3. İsterseniz önceden doldurulmuş commit başlığını ve açıklamasını düzenleyin
-4. **Pull request'i birleştir** düğmesine tıklayın
-
-Hâlâ engel oluşturan her şey, örneğin "Kontroller başarısız" ya da "Bazı incelemeler bekliyor", onaylamadan önce listelenir.
-
-:::caution[Birleştirme geri alınamaz]
-Birleştirme, GitHub'daki depoyu değiştirir ve Control Center'dan geri alınamaz.
-:::
-
-**Kontrol noktası.** “Pull request birleştirildi” iletisi görünür ve PR'ın durumu **Birleştirildi** yazar.
-
-Ajanların bir pull request'i sizin yerinize incelemesi için bkz. [Yapay zekâ destekli incelemeyi kullanın](/tr-TR/kilavuz/nasil-yapilir/yz-incelemesi/).
+AI ajanlarının siz incelemeden önce PR'ları incelemesini sağlamak için [Pull request'leri inceleme ve birleştirme](/tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme/#yapay-zekâ-destekli-inceleme) bölümüne bakın.
 
 ## Özet
 
-Bir PR'ı çalışma tezgahında açtınız, farkı okudunuz, satır içi bir yorum bıraktınız, onayladınız ve birleştirdiniz — uygulamadan ayrılmadan.
+Bir PR açtınız, farkı incelediniz, satır içi bir yorum bıraktınız, onayladınız ve tek bir çalışma tezgahından birleştirdiniz.
 
 **Sonraki:** Çok adımlı iş akışlarını otomatikleştirmek için [İlk pipeline'ınızı oluşturun](/tr-TR/kilavuz/ogreticiler/ilk-pipeline/).

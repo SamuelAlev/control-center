@@ -1,107 +1,62 @@
 ---
-title: Creează și gestionează tichete
-description: Creează tichete, du-le prin ciclul lor de viață, etichetează-le și leagă-le, și consemnează cine este responsabil pentru ce.
+title: Tichete și proiecte
+description: Creează și urmărește tichete, grupează-le în proiecte, atribuie proprietari și delegă munca agenților.
 slug: ro-RO/manual/ghiduri-practice/gestioneaza-tichete
-sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
+sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
 ---
 
-Tichetele se creează în furnizorul de tichete al spațiului de lucru: **Local** implicit, sau Linear (vezi [Configurează integrarea Linear](/ro-RO/manual/ghiduri-practice/integrare-linear/)).
+Tichetele urmăresc unități de muncă în interiorul unui spațiu de lucru, folosind implicit furnizorul **Local** (sau Linear; vezi [Linear și sisteme externe de urmărire](/ro-RO/manual/ghiduri-practice/integrare-linear/)). **Proiectele** grupează tichetele local către un obiectiv comun.
 
 ## Creează un tichet
 
-### Din interfață
+- **În aplicație:** deschide **Tichete** din bara laterală, apasă **Tichet nou**, introdu un **Titlu** (obligatoriu), o **Descriere** opțională în markdown, **Stare** (`To do` sau `Backlog`), **Prioritate**, **Asignat** (persoană, agent sau echipă) și **Proiect**, apoi apasă **Creează**. Activează **Creează încă** pentru introducere rapidă.
+- **Dintr-un agent:** cere-i într-un spațiu (de exemplu *„Creează un tichet pentru remedierea expirării autentificării pe conexiuni lente”*). Agentul apelează `create_ticket` și cere aprobare.
 
-1. Dă clic pe **Tichete** în bara laterală a spațiului de lucru.
-2. Apasă **Tichet nou**.
-3. Completează:
-   - **Titlu** — un rezumat scurt. Este singurul câmp obligatoriu.
-   - **Descriere** — markdown, cu o bară de instrumente de formatare.
-   - **Stare** — **De făcut** (implicit) sau **Backlog**.
-   - **Prioritate** — niciuna, urgent, ridicată, medie sau scăzută.
-   - **Asignat** — pe tine sau pe orice agent din spațiul de lucru.
-   - **Proiect** — grupare opțională.
-4. Apasă **Creează** sau activează mai întâi **Creează încă** pentru a ține
-   dialogul deschis și a introduce rapid mai multe tichete.
+## Actualizează, etichetează, leagă și șterge tichete
 
-### De la un agent
+- **Stare:** schimb-o din panoul de proprietăți, din meniul cu clic dreapta sau din bara flotantă de selecție multiplă. Redeschide oricând tichetele **Gata** sau **Anulat**. (Doar agenții setează **Eșuat**; vezi [Configurarea agenților și ciclul de viață al tichetelor](/ro-RO/manual/referinta/configurarea-agentilor/#ciclul-de-viață-al-tichetelor).)
+- **Etichete:** selectează unul sau mai multe rânduri prin casetele de bifare din lista de tichete, deschide **Etichete** din bara flotantă și alege o etichetă (sau **Șterge etichetele**). Agenții pot inventa etichete noi.
+- **Relații:** pe cardul **Relații** al unui tichet (sau clic dreapta → **Leagă de**), adaugă **Sub-issue al…**, **Părinte al…**, **Blocat de…**, **Blochează…**, **Legat de…** sau **Duplicat al…**.
+- **Pull request-uri:** leagă PR-urile deschise din cardul **Pull request-uri legate**.
+- **Colaboratori:** adaugă agenții implicați din **Adaugă colaborator** (înregistrează doar participarea; nu acordă acces).
+- **Ștergere:** folosește **Șterge tichetul** din panoul de proprietăți, din meniul cu clic dreapta sau din bara flotantă.
 
-Cere unui agent într-un spațiu:
-
-> Creează un tichet pentru repararea problemei de expirare a autentificării pe
-> conexiuni lente.
-
-Apelează instrumentul `create_ticket`, care îți cere aprobarea înainte să ruleze.
-
-## Actualizează starea unui tichet
-
-Schimbă-l din rândul **Stare** din panoul de proprietăți al tichetului, din submeniul **Stare** al meniului de click dreapta al unui tichet, sau din cipul **Stare** din bara flotantă după ce selectezi mai multe tichete.
-
-Poți muta un tichet în orice stare listată de selector, inclusiv redeschiderea unuia **Gata** sau **Anulat**. Doar agenții marchează un tichet ca **Eșuat**. Agenții sunt ținuți la ciclul de viață din [Referința ciclului de viață al tichetelor](/ro-RO/manual/referinta/ciclul-de-viata-al-tichetelor/).
-
-Schimbările de stare emit evenimente de domeniu care pot declanșa pipeline-uri. Vezi [Configurează trigger-ele pipeline-urilor](/ro-RO/manual/ghiduri-practice/triggere-pipeline/).
-
-## Atribuie un tichet
-
-1. Deschide tichetul.
-2. În panoul de proprietăți, setează **Asignat** pe tine sau pe un agent.
-
-:::caution[Atribuirea nu pornește nicio lucrare]
-Atribuirea înregistrează proprietatea. Ca să pui un agent la lucru, scrie-i într-un spațiu (vezi [Deleagă lucrul agenților](/ro-RO/manual/ghiduri-practice/deleaga-tichete/)), sau dă unui pipeline un trigger **Tichet asignat**.
+:::note[Sisteme externe de urmărire]
+Ștergerea unui tichet sincronizat îl elimină doar local; poate reapărea la următoarea sincronizare, dacă nu este șters și în sistemul extern de urmărire.
 :::
 
-## Adaugă etichete
+## Deleagă munca unui agent sau unei echipe
 
-Etichetele se aplică din lista de tichete, nu de la un singur tichet.
+Atribuirea unui tichet unui agent individual doar înregistrează proprietatea. Pentru a porni munca:
 
-1. Treci cu cursorul peste un rând din lista de tichete și bifează caseta lui de
-   selectare. Bifează câte ai nevoie; bara flotantă apare de îndată ce ceva este
-   selectat.
-2. În acea bară, deschide butonul **Etichete**.
-3. Alege o etichetă. Ea se adaugă la fiecare tichet selectat care nu o are; etichetele existente nu se șterg niciodată. **Șterge etichetele** le elimină pe toate. Selectorul listează etichetele deja prezente pe un tichet din spațiul de lucru; un agent poate adăuga un nume nou.
+1. Deschide sau creează un spațiu și menționează agentul prin `@`.
+2. Referențiază tichetul cu `#` (composerul completează automat tichetele) și descrie ce vrei să se facă.
 
-## Leagă tichete
+Atribuirea unui tichet către o **echipă** trezește automat liderul echipei, care delegă subsarcini membrilor.
 
-Relațiile stau pe cardul **Relații** al tichetului, în panoul de proprietăți,
-sau în spatele opțiunii **Leagă de** din meniul de clic dreapta al listei.
+Agenții pot diviza singuri munca folosind `delegate_task`, creând un tichet copil atribuit altui agent. Când tichetul copil se termină, eșuează sau este anulat, agentul părinte se trezește. Serverul impune o adâncime maximă de **3**, blochează ciclurile și limitează autonomia și bugetul.
 
-1. Deschide tichetul și găsește cardul **Relații**.
-2. Apasă butonul de adăugare de lângă el și alege relația: **Sub-issue al…**, **Părinte al…**, **Blocat de…**, **Blochează…**, **Legat de…** sau **Duplicat al…**.
-3. Alege tichetul țintă.
+## Organizează munca în proiecte
 
-Fiecare relație listată deschide tichetul legat la click și poate fi eliminată la trecerea cursorului.
+Proiectele sunt grupări doar din Control Center (nu se sincronizează cu Linear).
 
-## Leagă un pull request
+1. Extinde **Tichete** din bara laterală și apasă **Proiect nou**.
+2. Introdu un **Nume proiect**, o **Descriere** opțională și o **Culoare**, apoi apasă **Creează proiect**.
+3. Trimite tichetele pe rând prin **Proiect** din panoul de proprietăți al tichetului sau din meniul cu clic dreapta (un tichet aparține cel mult unui proiect), ori apasă **Tichet nou** în prezentarea proiectului.
 
-Pe cardul **Pull request-uri legate** din panoul de proprietăți, apasă **Leagă pull request** și alege un pull request deschis.
+Prezentarea fiecărui proiect arată o bară de progres finalizate din total și tichetele grupate pe stare. Folosește meniul `…` ca să **Marchează finalizat** / **Marchează activ**, **Arhivează** / **Restaurează**, **Editează proiectul** sau **Șterge proiectul** (tichetele rămân fără proiect). Agenții gestionează tichete, nu proiecte.
 
-## Adaugă colaboratori
-
-Colaboratorii sunt o listă de persoane pe tichet: cine este implicat și în ce calitate. Ei nu acordă acces la nimic.
-
-1. Deschide tichetul.
-2. Apasă controlul cu simbolul persoană-plus de pe cardul **Adaugă colaborator**.
-3. Alege un agent.
-
-Ca să pui un agent într-o conversație, adaugă-l în schimb ca participant din antetul spațiului; vezi [Spații](/ro-RO/manual/ghiduri-practice/spatii/).
-
-## Șterge un tichet
-
-Folosește **Șterge tichetul** în partea de jos a panoului de proprietăți, în
-meniul de clic dreapta sau acțiunea de ștergere a barei flotante, după ce
-selectezi mai multe tichete.
-
-:::caution[Ștergerea este doar locală]
-Un tichet care provine dintr-un tracker extern nu este șters acolo, așa că poate reapărea la următoarea sincronizare. Sub-tichetele lui rămân, ca tichete de nivel superior.
+:::note[Orchestrări]
+Aprobarea unui plan în [Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/) creează automat un proiect și trimite acolo tichetul părinte.
 :::
 
 ## Ghiduri conexe
 
-- [Deleagă munca agenților](/ro-RO/manual/ghiduri-practice/deleaga-tichete/)
-- [Organizează munca cu proiecte](/ro-RO/manual/ghiduri-practice/proiecte/)
-- [Discută cu un agent](/ro-RO/manual/ghiduri-practice/discuta-cu-agent/)
-- [Referință: ciclul de viață al tichetelor](/ro-RO/manual/referinta/ciclul-de-viata-al-tichetelor/)
+- [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/)
+- [Creează și configurează agenți](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
+- [Modul plan și Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/)
+- [Linear și sisteme externe de urmărire](/ro-RO/manual/ghiduri-practice/integrare-linear/)
 
 ## Concepte conexe
 
-- [Tichete și delegare](/ro-RO/manual/concepte/tichete/)
-- [Evenimente de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/#tichete)
+- [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/)

@@ -1,38 +1,27 @@
 ---
 title: Referensi
-description: Katalog lengkap dan faktual — rute, alat, peristiwa, pintasan, enum dan istilah.
+description: Tabel referensi singkat untuk perintah, pintasan, rute, alat, konfigurasi, flag CLI, sandbox, Connect, analitik, dan istilah.
 slug: id-ID/panduan-pengguna/referensi
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-Halaman referensi menjelaskan **apa yang ada**, secara menyeluruh dan tanpa komentar.
-Gunakan halaman ini untuk mencari sesuatu saat Anda sudah tahu apa yang dicari: nama alat
-yang persis, jenis langkah, transisi status, rute, atau pintasan.
+Gunakan halaman ini untuk mencari perintah, flag, nama alat, peristiwa, rute, atau batas tertentu. Untuk penjelasan, lihat [Konsep](/id-ID/panduan-pengguna/konsep/); untuk panduan praktis, lihat [Panduan how-to](/id-ID/panduan-pengguna/panduan-praktis/).
 
-## Permukaan produk
+## Pencarian sehari-hari
 
-- [Alat MCP](/id-ID/panduan-pengguna/referensi/alat-mcp/) — setiap alat yang didaftarkan server MCP, per keluarga
-- [Alat agen bawaan](/id-ID/panduan-pengguna/referensi/alat-agen/): alat yang diberikan harness bawaan kepada agen, dengan setiap operasi dan argumennya
-- [Perintah slash](/id-ID/panduan-pengguna/referensi/perintah-slash/) — bawaan composer, perintah `/skill:` dan perintah pengguna
-- [Peta rute](/id-ID/panduan-pengguna/referensi/peta-rute/) — setiap layar dan URL yang menjangkaunya
-- [Pintasan keyboard](/id-ID/panduan-pengguna/referensi/pintasan-keyboard/) — registri pengikatan tombol selengkapnya
-- [Peristiwa domain](/id-ID/panduan-pengguna/referensi/peristiwa-domain/) — peristiwa yang dapat memulai pipeline dan isi masing-masing
-- [Rigs](/id-ID/panduan-pengguna/referensi/rigs/) — setiap permukaan rig, verb aksi, status siklus hidup, port dan nilai bawaan
-- [Definisi lingkungan](/id-ID/panduan-pengguna/referensi/lingkungan/) — setiap kolom, jenis komponen, kode keluar, dan batas sebuah lingkungan
+- [Perintah slash, pintasan, dan rute](/id-ID/panduan-pengguna/referensi/perintah-slash/) — perintah composer, pintasan, aksesibilitas, dan URL aplikasi
+- [Glosarium](/id-ID/panduan-pengguna/referensi/glosarium/) — definisi istilah Control Center dalam bahasa sederhana
 
-## Konfigurasi
+## Alat dan konfigurasi
 
-- [Konfigurasi agen](/id-ID/panduan-pengguna/referensi/konfigurasi-agen/) — setiap bidang pada agen dan apa yang membacanya
-- [Jenis langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/) — jenis langkah, key body, konfigurasi dan hasil
-- [CLI `cc_server`](/id-ID/panduan-pengguna/referensi/cli-cc-server/) — setiap flag, variabel lingkungan, subperintah dan path direktori data
-- [Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/) — apa yang dilihat Connect, mode-mode, identitas instalasi, segel, dan kode status
-- [Cadangan, ekspor dan impor](/id-ID/panduan-pengguna/referensi/cadangan/) — tata letak snapshot, setiap operasi pencadangan dan rute transfer
-- [Backend sandbox](/id-ID/panduan-pengguna/referensi/backend-sandbox/) — backend eksekusi dan ketersediaannya
-- [Konfigurasi SSO](/id-ID/panduan-pengguna/referensi/sso/) — endpoint, operasi dan kode kesalahan
-- [Jembatan chat](/id-ID/panduan-pengguna/referensi/jembatan-chat/) — penyedia, perintah, kredensial dan operasi
-- [Analitik penggunaan](/id-ID/panduan-pengguna/referensi/analitik-penggunaan/) — sakelar opt-in, setiap event dan properti, serta apa yang tidak pernah dikirim
+- [Alat MCP dan alat agen bawaan](/id-ID/panduan-pengguna/referensi/alat-mcp/) — registri MCP lengkap plus alat harness bawaan
+- [Konfigurasi agen dan siklus hidup tiket](/id-ID/panduan-pengguna/referensi/konfigurasi-agen/) — kolom agen, `.agents/harness.json`, status langsung, dan transisi tiket
+- [Langkah pipeline dan peristiwa domain](/id-ID/panduan-pengguna/referensi/langkah-pipeline/) — jenis node, badan, kondisi, pemicu, dan payload peristiwa
+- [Lingkungan dan rig](/id-ID/panduan-pengguna/referensi/lingkungan/) — skema JSON lingkungan, jenis komponen, variabel, permukaan rig, dan port
 
-## Model
+## Server, keamanan, dan integrasi
 
-- [Siklus hidup tiket](/id-ID/panduan-pengguna/referensi/siklus-hidup-tiket/) — status, transisi dan mesin alur kerja
-- [Glosarium](/id-ID/panduan-pengguna/referensi/glosarium/) — kosakata domain yang digunakan di seluruh panduan ini
+- [CLI `cc_server` dan cadangan](/id-ID/panduan-pengguna/referensi/cli-cc-server/) — flag CLI, variabel env, subperintah, tata letak data, dan validasi cadangan
+- [Sandbox, SSO, dan bridge chat](/id-ID/panduan-pengguna/referensi/backend-sandbox/) — backend sandbox OS, endpoint dan error SAML/OIDC/SCIM, serta cakupan aplikasi Slack
+- [Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/) — arsitektur Connect, variabel konfigurasi, segel, dan peristiwa keamanan
+- [Analitik penggunaan](/id-ID/panduan-pengguna/referensi/analitik-penggunaan/) — sakelar opt-in, peristiwa, properti, dan hal yang tidak pernah dikirim

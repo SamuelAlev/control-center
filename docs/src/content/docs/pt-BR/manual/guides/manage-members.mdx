@@ -1,67 +1,50 @@
 ---
-title: Convidar e gerenciar membros
-description: Convide pessoas para um espaço de trabalho, defina a função e o acesso aos repositórios, transfira a propriedade e remova um membro.
+title: Membros e acesso ao espaço de trabalho
+description: Convide colegas, defina funções e acessos por repositório, transfira a propriedade, remova membros e personalize a identidade do seu espaço de trabalho.
 slug: pt-BR/manual/guias/gerenciar-membros
-sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+sourceHash: a69336659a532bf727ae089631f1053dcf9a6e50
 ---
 
-Você precisa ser administrador do espaço de trabalho para tudo nesta página, exceto **Perfil e identidade**. Os membros ficam em **Configurações → Espaço de trabalho → Membros**.
+Gerencie pessoas em **Configurações → Espaço de trabalho → Membros** (requer um administrador do espaço de trabalho, exceto **Perfil e identidade**).
 
-## Convidar alguém
+## Convidar um colega de equipe
 
-1. Abra **Configurações → Espaço de trabalho → Membros** e clique em **Convidar membro**.
-2. Escolha uma **Função**: **Membro**, **Admin**, **Observador** ou **Convidado**.
-3. Escolha em quanto tempo o convite **Expira em**: **1 dia**, **7 dias** ou **30 dias**.
-4. Em **Acesso aos repositórios**, marque cada repositório que deseja compartilhar e escolha **Leitura**, **Revisão** ou **Escrever**. Os repositórios que você deixar desmarcados continuam ocultos para eles.
-5. Clique em **Criar convite**.
-6. Envie o **Link de convite** ou o **Código de uso único**, ou deixe a pessoa escanear o código QR. O código é exibido apenas uma vez.
+1. Clique em **Convidar membro**.
+2. Escolha uma **Função** (`Member`, `Admin`, `Viewer` ou `Guest`) e a validade (`1 day`, `7 days` ou `30 days`).
+3. Em **Acesso aos repositórios**, marque cada repositório que deseja compartilhar e escolha **Leitura**, **Revisão** ou **Escrever** (os repositórios desmarcados continuam ocultos).
+4. Clique em **Criar convite** e compartilhe o **Link de convite**, o **Código de convite** de uso único (exibido uma vez) ou o QR code.
 
-A pessoa abre o link ou cola o código em **Código de convite** quando se conecta ao seu servidor. Isso cria a conta dela e pareia o dispositivo.
+Ao resgatar o convite, a conta é criada e o dispositivo é emparelhado. Gerencie ou **Revogar** os convites abertos abaixo da lista de membros. Se você vir **O convite aponta para um endereço local**, exponha o servidor primeiro (veja [Hospedar um servidor e workers da frota](/pt-BR/manual/guias/executar-servidor-headless/)).
 
-Se a caixa de diálogo disser **O convite aponta para um endereço local**, as pessoas em outras máquinas ainda não conseguem alcançar o seu servidor. Veja [Garanta que o servidor esteja acessível](/pt-BR/manual/guias/conectar-servidor-remoto/#verifique-se-o-servidor-está-acessível).
+## Funções e acesso aos repositórios
 
-Os convites continuam listados na lista de membros, com o status de cada um. **Revogar** cancela um convite aberto.
+Altere as funções ou clique em **Acesso aos repositórios** na linha de qualquer membro:
 
-## Alterar uma função ou o acesso aos repositórios
-
-Na linha de um membro, escolha uma nova função no menu de funções ou clique em **Acesso aos repositórios** para definir o nível dele em cada repositório.
-
-| Função   | Pode                                                                                                        |
+| Função | Pode fazer |
 | --- | --- |
-| **Responsável** | Tudo, incluindo excluir o espaço de trabalho. Um por espaço de trabalho. |
-| **Admin** | Gerenciar membros, convites, configurações e operações destrutivas. |
-| **Membro** | Trabalho do dia a dia: mensagens, tickets, execuções de agentes. |
-| **Observador**, **Convidado** | Somente leitura. Arquivos com aparência de segredo, como `.env`, ficam ocultos para eles. |
+| **Responsável** | Tudo, incluindo excluir o espaço de trabalho (um por espaço de trabalho) |
+| **Admin** | Gerenciar membros, convites, configurações e ações destrutivas |
+| **Membro** | Trabalho do dia a dia: conversas, tickets, execuções de agentes |
+| **Observador / Convidado** | Somente leitura; arquivos com aparência de segredo (`.env`, etc.) ficam ocultos |
 
-Somente o responsável pode alterar a função de outro administrador. Uma permissão de repositório só libera o código se a conta do forge do próprio membro também puder ler o repositório. Se não puder, a permissão é salva com um aviso, como “Salvo. A conta do GitHub dele ainda não pode ler este repositório, então ele continua oculto para essa pessoa.”. Veja [Autorização](/pt-BR/manual/conceitos/autorizacao/#o-código-segue-a-forja).
+Somente o proprietário pode alterar a função de outro administrador. Uma permissão no repositório só libera o código quando a própria conta do membro no host de código (GitHub, GitLab ou Bitbucket) também consegue ler esse repositório.
 
-## Transferir a propriedade
+## Transferir a propriedade ou remover um membro
 
-O responsável passa o espaço de trabalho para um administrador existente: primeiro torne essa pessoa **Admin**, depois clique em **Transferir a propriedade** na linha dela e confirme. Você passa a ser admin.
+- **Transferir a propriedade:** promova um membro existente a **Admin** e clique em **Transferir a propriedade** na linha dele (você se torna um admin).
+- **Remover um membro:** clique em **Remover**. O acesso é encerrado imediatamente, as execuções ativas param, os despertares pendentes são cancelados, os objetivos são pausados e as mensagens de direcionamento na fila são excluídas. Se a pessoa for a única responsável por algum documento, escolha um **Novo proprietário** antes. Somente o proprietário pode remover um admin; o proprietário deve transferir a propriedade antes de sair.
 
-## Remover um membro
+## Perfil e identidade do espaço de trabalho
 
-Clique em **Remover** na linha da pessoa e confirme. Ela perde o acesso imediatamente, junto com as permissões de repositório. Neste espaço de trabalho:
-
-- as execuções que agem em nome dela são interrompidas,
-- os wakes pendentes dela são cancelados e as metas ativas são pausadas,
-- as mensagens de direcionamento na fila dela são excluídas.
-
-Se ela for a única responsável por algum documento, a caixa de diálogo pede que você escolha um **Novo proprietário** para ela; sem isso, a remoção é recusada.
-
-O responsável não pode ser removido (transfira a propriedade antes), e somente o responsável pode remover um administrador.
-
-## Definir o seu perfil neste espaço de trabalho
-
-**Configurações → Espaço de trabalho → Perfil e identidade** guarda o seu **Nome de exibição**, o seu **E-mail**, o seu **Nome do autor no git** e o seu **E-mail do autor no git** neste espaço de trabalho. Campos vazios usam os valores da sua conta. O autor do git é usado nos seus commits somente quando o seu login no forge não fornece um endereço verificado.
+Abra **Configurações → Espaço de trabalho → Perfil e identidade** para substituir seu **Nome de exibição**, seu **E-mail**, seu **Nome do autor no git** e seu **E-mail do autor no git** neste espaço de trabalho. Campos vazios usam os valores da sua conta. O autor do git é usado somente quando o seu host de código não fornece um endereço verificado.
 
 ## Guias relacionados
 
-- [Emparelhar um dispositivo](/pt-BR/manual/guias/emparelhar-dispositivo/)
-- [Adicionar repos a um espaço de trabalho](/pt-BR/manual/guias/adicionar-repos/)
-- [Escrever documentos e canvas](/pt-BR/manual/guias/documentos/)
+- [Adicionar repositórios e pesquisar código](/pt-BR/manual/guias/adicionar-repos/)
+- [App de celular e pareamento de dispositivos](/pt-BR/manual/guias/emparelhar-dispositivo/)
+- [Login único (SSO e SCIM)](/pt-BR/manual/guias/sso-oidc/)
 
 ## Conceitos relacionados
 
-- [Autorização](/pt-BR/manual/conceitos/autorizacao/)
-- [Multiusuário](/pt-BR/manual/conceitos/multijogador/)
+- [Permissões, funções e SSO](/pt-BR/manual/conceitos/autorizacao/)
+- [Espaços de trabalho e multiplayer](/pt-BR/manual/conceitos/espacos-de-trabalho/)

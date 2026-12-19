@@ -1,70 +1,50 @@
 ---
-title: Inviter et gérer les membres
-description: Inviter des personnes dans un espace de travail, définir leur rôle et leur accès aux dépôts, transférer la propriété et retirer un membre.
+title: Membres et accès à l'espace de travail
+description: Inviter des collègues, définir les rôles et les accès par dépôt, transférer la propriété, retirer des membres et personnaliser l'identité de votre espace de travail.
 slug: fr-FR/manuel/guides/gerer-membres
-sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+sourceHash: a69336659a532bf727ae089631f1053dcf9a6e50
 ---
 
-Vous devez être administrateur de l’espace de travail pour tout ce qui figure sur cette page, sauf **Profil et identité**. Les membres se trouvent dans **Paramètres → Espace de travail → Membres**.
+Gérez les personnes sous **Paramètres → Espace de travail → Membres** (réservé à un administrateur de l'espace de travail, sauf **Profil et identité**).
 
-## Inviter quelqu’un
+## Inviter un collègue
 
-1. Ouvrez **Paramètres → Espace de travail → Membres** et cliquez sur **Inviter un membre**.
-2. Choisissez un **Rôle** : **Membre**, **Admin**, **Lecteur** ou **Invité**.
-3. Dans **Expire dans**, choisissez la durée de l’invitation : **1 jour**, **7 jours** ou **30 jours**.
-4. Sous **Accès aux dépôts**, cochez chaque dépôt à partager et choisissez
-   **Lecture**, **Revue** ou **Écrire**. Les dépôts que vous laissez décochés restent
-   cachés pour eux.
-5. Cliquez sur **Créer l'invitation**.
-6. Envoyez le **Lien d'invitation** ou le **Code à usage unique**, ou laissez-les
-   scanner le code QR. Le code n’est affiché qu’une seule fois.
+1. Cliquez sur **Inviter un membre**.
+2. Choisissez un **Rôle** (`Member`, `Admin`, `Viewer` ou `Guest`) et une expiration (`1 day`, `7 days` ou `30 days`).
+3. Sous **Accès aux dépôts**, cochez chaque dépôt à partager et choisissez **Lecture**, **Revue** ou **Écrire** (les dépôts non cochés restent cachés).
+4. Cliquez sur **Créer l'invitation** et partagez le **Lien d'invitation**, le **Code d'invitation** à usage unique (affiché une seule fois) ou le code QR.
 
-La personne ouvre le lien, ou colle le code dans **Code d'invitation** lorsqu’elle se connecte à votre serveur. Cela crée son compte et associe son appareil.
+L'utilisation de l'invitation crée leur compte et associe leur appareil. Gérez les invitations ouvertes sous la liste des membres, ou utilisez **Révoquer**. Si vous voyez **L'invitation pointe vers une adresse locale**, exposez d'abord le serveur (voir [Auto-héberger un serveur et des travailleurs de flotte](/fr-FR/manuel/guides/executer-serveur-sans-interface/)).
 
-Si la boîte de dialogue affiche **L'invitation pointe vers une adresse locale**, les personnes sur d’autres machines ne peuvent pas encore atteindre votre serveur. Voir [Vérifier que le serveur est accessible](/fr-FR/manuel/guides/connecter-serveur-distant/#vérifier-que-le-serveur-est-joignable).
+## Rôles et accès aux dépôts
 
-Les invitations restent listées sous la liste des membres avec leur statut. **Révoquer** annule une invitation encore ouverte.
+Modifiez les rôles ou cliquez sur **Accès aux dépôts** sur la ligne de n'importe quel membre :
 
-## Modifier un rôle ou l’accès aux dépôts
-
-Sur la ligne d’un membre, choisissez un nouveau rôle dans le menu des rôles, ou cliquez sur **Accès aux dépôts** pour définir son niveau pour chaque dépôt.
-
-| Rôle     | Peut                                                                                                        |
+| Rôle | Peut |
 | --- | --- |
-| **Responsable** | Tout, y compris la suppression de l’espace de travail. Un seul par espace de travail. |
-| **Admin** | Gérer les membres, les invitations, les paramètres et les opérations destructrices. |
-| **Membre** | Travail quotidien : messages, tickets, exécutions d’agents. |
-| **Lecteur**, **Invité** | Lecture seule. Les fichiers qui ressemblent à des secrets, comme `.env`, leur sont masqués. |
+| **Responsable** | Tout, y compris la suppression de l'espace de travail (un seul par espace de travail) |
+| **Admin** | Gérer les membres, les invitations, les paramètres et les actions destructrices |
+| **Membre** | Travail quotidien : discussions, tickets, exécutions d'agents |
+| **Lecteur / Invité** | Lecture seule ; les fichiers de type secret (`.env`, etc.) leur sont masqués |
 
-Seul le responsable peut changer le rôle d’un autre administrateur. Une attribution d’accès à un dépôt n’ouvre le code que si le compte de forge du membre peut aussi lire le dépôt. Sinon, l’attribution est enregistrée avec un avertissement, tel que « Enregistré. Leur compte GitHub ne peut pas encore lire ce dépôt, il leur reste donc masqué. » Voir [Autorisation](/fr-FR/manuel/concepts/autorisation/#le-code-suit-la-forge).
+Seul le responsable peut modifier le rôle d'un autre administrateur. Un droit sur le dépôt n'ouvre le code que si le compte de forge du membre peut aussi lire ce dépôt sur GitHub, GitLab ou Bitbucket.
 
-## Transférer la propriété
+## Transférer la propriété ou retirer un membre
 
-Le responsable transmet l’espace de travail à un administrateur existant : faites-en d’abord un **Admin**, puis cliquez sur **Transférer la propriété** sur sa ligne et confirmez. Vous devenez administrateur.
+- **Transférer la propriété :** promouvez un membre existant au rang d'**Admin**, puis cliquez sur **Transférer la propriété** sur sa ligne (vous devenez administrateur).
+- **Retirer un membre :** cliquez sur **Retirer**. L'accès est retiré immédiatement, les exécutions actives s'arrêtent, les relances en attente sont annulées, les objectifs sont suspendus et les messages de pilotage en file d'attente sont supprimés. Si ce membre est le seul responsable de documents, choisissez d'abord un **Nouveau propriétaire**. Seul le responsable peut retirer un administrateur ; il doit transférer la propriété avant de partir.
 
-## Retirer un membre
+## Profil et identité de l'espace de travail
 
-Cliquez sur **Retirer** sur sa ligne et confirmez. Il perd immédiatement l’accès, ainsi que ses attributions d’accès aux dépôts. Dans cet espace de travail :
-
-- les exécutions agissant pour lui sont arrêtées,
-- ses réveils en attente sont annulés et ses objectifs actifs sont suspendus,
-- ses messages de pilotage en file d’attente sont supprimés.
-
-S’il est le seul responsable de certains documents, la boîte de dialogue vous demande de choisir un **Nouveau propriétaire** pour eux ; sans cela, le retrait est refusé.
-
-Le responsable ne peut pas être retiré (transférez d’abord la propriété), et seul le responsable peut retirer un administrateur.
-
-## Définir votre profil pour cet espace de travail
-
-**Paramètres → Espace de travail → Profil et identité** contient votre **Nom affiché**, votre **E-mail**, votre **Nom d'auteur git** et votre **E-mail d'auteur git** dans cet espace de travail. Les champs vides utilisent les valeurs de votre compte. L’auteur git n’est utilisé pour vos commits que lorsque votre connexion à la forge ne fournit pas d’adresse vérifiée.
+Ouvrez **Paramètres → Espace de travail → Profil et identité** pour remplacer, dans cet espace de travail, votre **Nom affiché**, votre **E-mail**, votre **Nom d'auteur git** et votre **E-mail d'auteur git** (les champs vides utilisent les valeurs du compte ; l'auteur git n'est utilisé que lorsque votre forge ne fournit pas d'adresse vérifiée).
 
 ## Guides pratiques
 
-- [Associer un appareil](/fr-FR/manuel/guides/associer-appareil/)
-- [Ajouter des dépôts à un espace de travail](/fr-FR/manuel/guides/ajouter-des-depots/)
-- [Rédiger des documents et des canevas](/fr-FR/manuel/guides/documents/)
+- [Ajouter des dépôts et rechercher du code](/fr-FR/manuel/guides/ajouter-des-depots/)
+- [Application téléphone et appairage d’appareil](/fr-FR/manuel/guides/associer-appareil/)
+- [Authentification unique (SSO et SCIM)](/fr-FR/manuel/guides/sso-oidc/)
 
 ## Concepts connexes
 
-- [Autorisations](/fr-FR/manuel/concepts/autorisation/)
-- [Multijoueur](/fr-FR/manuel/concepts/multijoueur/)
+- [Autorisations, rôles et SSO](/fr-FR/manuel/concepts/autorisation/)
+- [Espaces de travail et multijoueur](/fr-FR/manuel/concepts/espaces-de-travail/)

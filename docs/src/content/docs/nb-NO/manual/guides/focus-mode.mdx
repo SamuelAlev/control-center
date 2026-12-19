@@ -1,94 +1,42 @@
 ---
-title: Bruk fokusmodus og lydlandskap
-description: Kjør en tidsavgrenset fokusøkt med en flytende nedtellingspille og undertrykte varsler, og form det adaptive lydlandskapet som spilles under den.
-dateModified: 2026-08-17
+title: Tilpass appen
+description: Tilpass temaer, skrifter, editorfarger, fokusmodus, stemningslyder og oppførsel i menylinjen eller ved oppstart.
 slug: nb-NO/handbok/slik-gjor-du/fokusmodus
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-En fokusøkt er en tidsbestemt blokk der Control Center undertrykker ikke-hastende varsler og viser en flytende nedtellingspille over de andre vinduene dine. Et lydlandskap er en endeløs ambient-låt som serveren din syntetiserer live, ut fra stemningen du velger, været der du er og tidspunktet på døgnet. Som standard starter det med en fokusøkt.
+Personlige innstillinger ligger under **Innstillinger → Deg**. Utseendeinnstillinger synkroniseres på tvers av enheter (unntatt linjebryting i diff og skriftfiler lagt til fra disk); innstillinger for skrivebordsappen forblir per enhet.
 
-:::note[Kun skrivebord]
-Den flytende pillen og lydlandskapets miniavspiller er skrivebordsvinduer, og webappen viser ingen systemvarsler, så en fokusøkt har ingenting å vise eller undertrykke der. Lydlandskapet spilles også i webappen.
-:::
+## Tema, språk, skrifter og editor
 
-## Start en fokusøkt
+Åpne **Innstillinger → Deg → Utseende**:
 
-1. Klikk **Start fokusøkt** nederst i sidepanelet
-2. Skriv inn et valgfritt **Mål** i dialogen
-3. Velg en **Varighet**: 25m, 50m, 1h, 1h 30m eller 2h. Standard er 50m, og det
-   siste valget ditt huskes
-4. La **Blokker varslinger** stå på for å dempe ikke-hastende varsler, eller slå det av for å beholde bare tidtakeren
-5. Trykk **Start**
+- **Tema og språk:** velg **System**, **Lys** eller **Mørk**, og grensesnittspråket ditt. Trykk `Cmd/Ctrl+Shift+T` utenfor en område- eller PR-fane for å bytte mellom lys og mørk.
+- **Typografi:** velg **App-skrift** og **Kodeskift** fra **Populært**, **Google fonts**, **Systemskrifter** eller **Legg til fra fil**. Slå på **Kodeskift-ligaturer** for glyfer som `=>` og `!=`.
+- **Diff og Markdown:** velg **Bryt linjer** eller **Rull horisontalt** for lange linjer i diff-er, sett Markdown-**Tabulatorstørrelse** (`2`, `4`, `8`), og sett **Editor → Lagre automatisk** (**Av**, **Etter en forsinkelse**, **Ved fokusendring**).
+- **VS Code-tema:** lim inn en VS Code-fargetema-JSON under **Redigerertema** og klikk **Importer tema** for å matche fargene i editoren din (**Fjern tema** tilbakestiller).
+- **Hurtigsøk:** trykk `Cmd/Ctrl+,` for å åpne innstillinger, `/` for å søke i alle innstillinger, og `J`/`K` for å flytte mellom sider.
 
-Oppføringen i sidepanelet viser nå minuttene som gjenstår, pillen vises over de andre vinduene dine, og med **Start med fokusmodus** på begynner lydlandskapet å spille.
+## Fokusmodus og lydlandskap
 
-Du kan også starte en økt fra ⌘K (**Start fokusøkt**), fra menylinjen eller traypanelet, eller med **⌘⇧⌥F**, som starter en med en gang med din huskede varighet og uten mål.
+Fokusøkter blokkerer ikke-hastende varsler bak en flytende nedtellingspille (skrivebord) og kan automatisk spille av et adaptivt omgivelses-**lydlandskap** (skrivebord og web).
 
-## Les den flytende pillen
+- **Start en fokusøkt:** klikk **Start fokusøkt** nederst i sidepanelet, legg til et valgfritt **Mål**, velg en varighet (`25m`, `50m`, `1h`, `1h 30m`, `2h`), la **Blokker varslinger** være på, og trykk **Start**. (Eller trykk `Cmd/Ctrl+Shift+Alt+F` / bruk `Cmd/Ctrl+K` / menylinjen.)
+- **Flytende pille:** dra den hvor som helst; hold musepekeren over for **Pause / Fortsett** og **Fullfør**. Å lukke pillen lar tidtakeren gå (åpne igjen fra sidepanelet via **Minimer til linje**). Bare **Møte starter snart** og **PR publisert** slipper gjennom.
+- **Avslutt en økt:** klikk **Fullfør** på pillen, **Avslutt fokusøkt** i sidepanelet, trykk `Cmd/Ctrl+Shift+Alt+F`, eller avslutt appen.
+- **Lydlandskap:** klikk **Lydlandskap** nederst i sidepanelet, velg **Fokus**, **Stigning**, **Avslapp** eller **Søvn**, og trykk **Spill av**. Juster den live miksen på **Tone**-panelet (**Mellow–Energetic** / **Spacy–Bright**), sett **Volum**, eller klikk **Løsne avspiller**. Slå av **Start med fokusmodus** for å kjøre dem uavhengig. *(Krever `libmpv` på Linux.)*
 
-Pillen viser tiden som er igjen, målet ditt og en fremdriftslinje, og du kan dra den hvor som helst. Hold musepekeren over den for **Pause** / **Fortsett** og **Fullfør**.
+## Menylinje, systemstatusfelt og oppstart (skrivebord)
 
-Hvis du lukker pillen, fortsetter økten å kjøre. Klikk på minuttene i sidepanelet og velg **Minimer til linje** for å hente den tilbake.
+Åpne **Innstillinger → Deg → Skrivebordsapp**:
 
-## Vet hva som blir undertrykt
-
-Mens en økt kjører med **Blokker varslinger** på, slippes alle varsler unntatt **Møte starter snart** og **PR publisert**. Undertrykte varsler leveres ikke senere. Klokken registrerer dem likevel. Se [Konfigurer varsler](/nb-NO/handbok/slik-gjor-du/varsler/).
-
-## Avslutt en økt
-
-Én av disse avslutter den:
-
-- Klikk på minuttene i sidepanelet og velg **Avslutt fokusøkt**
-- Trykk **Fullfør** på pillen
-- Trykk **⌘⇧⌥F**
-- Velg **Avslutt fokusmodus** i ⌘K
-- La tiden løpe ut
-
-Varslene gjenopptas umiddelbart, og lydlandskapet stopper.
-
-En økt varer én kjøring av appen: å avslutte Control Center avslutter den. Bare varigheten din og valget **Blokker varslinger** huskes.
-
-## Spill av et lydlandskap
-
-1. Klikk **Lydlandskap** nederst i sidepanelet
-2. Velg en **Stemning**: **Fokus**, **Stigning**, **Avslapp** eller **Søvn**
-3. Trykk **Spill av**
-
-**Spilles nå** angir scenen: været, temperaturen og stedet. Stedet hentes fra enheten din når du tillater det, ellers fra serverens nettverksplassering. Trykk på **Oppdater været** for å hente det på nytt.
-
-| Stemning | Lyd                                                                          |
-| ----- | --------------------------------------------------------- |
-| Fokus | Rolig, årvåken atmosfære med en lav puls, ment å ligge under arbeidet |
-| Stigning | Lett melodi med en myk puls, for når arbeidet føles tungt |
-| Avslapp  | Varmere, mer velklingende pad-klanger, ingen takt                            |
-| Søvn     | Lave droner med nesten ingen hendelser, dyp romklang                         |
-
-Å bytte stemning mens det spilles, endrer lyden uten å stoppe den.
-
-## Form lyden
-
-- **Tone** (Fokus, Stigning og Avslapp): dra markøren. Horisontalt går fra **Myk** til **Energisk**, vertikalt fra **Romlig** til **Lys**. Dobbelttrykk for å tilbakestille; piltastene flytter den litt. Tonen din huskes per stemning. Søvn har ingen tonepute.
-- **Volum**: atskilt fra systemvolumet og huskes.
-
-## Løsne miniavspilleren
-
-Mens et lydlandskap spilles, tilbyr dialogen Lydlandskap **Løsne avspiller**. Den flyter som en liten spiller alltid øverst, med spill/pause, scenen og en **Tilbake til appen**-knapp. Bare lukkeknappen fjerner den.
-
-## Kjør dem sammen
-
-**Start med fokusmodus**, i Lydlandskap-dialogen og på som standard, kobler de to sammen: å starte en fokusøkt starter lydlandskapet hvis ingenting spilles, og å avslutte økten stopper det, selv om du startet det for hånd. Slå det av for å holde dem uavhengige.
-
-Lydlandskapet fortsetter aldri av seg selv etter at du har startet appen på nytt. Åpne dialogen og trykk **Spill av**.
-
-## Feilsøking
-
-### Det finnes ingen oppføring for Lydlandskap
-
-På Linux spiller skrivebordsappen av lyd via libmpv. Uten at den er installert, er oppføringen skjult.
+- **Vis i menylinjen / systemstatusfeltet** (på som standard; krever AppIndicator på GNOME): klikk for å bytte arbeidsområder, sjekk godkjenninger under **Venter på deg**, hopp til levende samtaler, se leverandørbruk eller start fokusmodus. Høyreklikk for å avslutte.
+- **Når du lukker vinduet:** velg **Fortsett å kjøre** (standard; holder agenter og varsler aktive) eller **Avslutt**. På Windows/Linux krever det å fortsette å kjøre at ikonet i systemstatusfeltet finnes.
+- **Oppstart:** slå på **Åpne ved pålogging** og eventuelt **Start i bakgrunnen**. På macOS godkjenner du Control Center under **Innloggingsobjekter** hvis du blir bedt om det.
+- **Huskede arbeidsområder:** administrer hvilket arbeidsområde som åpnes som standard for eksterne lenker til repoer registrert i flere arbeidsområder. Klikk **Glem** for å bli spurt igjen.
+- **Gjenopprett standardinnstillinger for enheten:** tilbakestiller systemstatusfelt, lukkeatferd og oppstart i bakgrunnen uten å endre **Åpne ved pålogging**.
 
 ## Relaterte guider
 
-- [Konfigurer varsler](/nb-NO/handbok/slik-gjor-du/varsler/)
-- [Behold appen i menylinjen](/nb-NO/handbok/slik-gjor-du/skrivebordsapp/)
-- [Tastatursnarveier](/nb-NO/handbok/referanse/tastatursnarveier/)
+- [Innboks, varsler og nyhetsstrøm](/nb-NO/handbok/slik-gjor-du/prioriter-innboks/)
+- [Skråstrekkommandoer, snarveier og ruter](/nb-NO/handbok/referanse/skrastrekkommandoer/#hurtigtaster)

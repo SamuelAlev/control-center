@@ -1,106 +1,43 @@
 ---
-title: Code-Modus
-description: Wie ein Agent ein kurzes Skript schreibt, das seine Tools aufruft, statt sie einzeln aufzurufen, wann ein Lauf das kann, wie ein Skript in der Unterhaltung erscheint und wie es eingegrenzt und aufgezeichnet wird.
+title: Tool-Kontext und Code-Modus
+description: Warum Agenten zu Beginn ein kleines direktes Tool-Set sehen, wie der Prompt-Cache warm bleibt und wie Code-Modus-Skripte Tools in einem gesperrten Prozess sicher aufrufen.
 slug: de-DE/handbuch/konzepte/code-modus
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-Ein Agent ruft seine Tools normalerweise einzeln auf. Jeder Aufruf ist ein Modellzug: Der Agent fordert den Aufruf an, das Ergebnis kommt in seinen Kontext zurück, und der Agent liest es, bevor er den nächsten anfordert. Bei Arbeit, die größtenteils mechanisch ist, etwa wenn zwanzig Dateien gelesen werden, um die drei wichtigen zu finden, oder wenn jedes offene Ticket auf ein bestimmtes Label geprüft wird, gehen die meisten dieser Züge und der größte Teil dieses Kontexts für Ergebnisse drauf, die der Agent ohnehin wegwirft.
+Alle rund 200 Control-Center-Tools bei jedem Turn zu senden verschwendet Token und verschlechtert die Genauigkeit des Modells (die Auswahlgenauigkeit sinkt jenseits von etwa 30–50 Tools wegen überlappender Beschreibungen). Control Center löst beides mit einem **kleinen direkten Tool-Set**, **Prompt-Cache-freundlichem Laden** und **Code-Modus (`repl`)**.
 
-Der Code-Modus ist ein Tool, `repl`. Damit schreibt der Agent ein kurzes JavaScript-Skript, das seine anderen Tools aufruft, Schleifen bildet, Ergebnisse filtert und kombiniert und nur zurückgibt, was er braucht. Ein `repl`-Aufruf kann die Arbeit von Dutzenden Tool-Zügen erledigen, und nur die Antwort des Skripts gelangt in den Kontext.
+## Direkte Tools, Nur-Skript-Tools und verzögerte Tools
 
-Jeder Lauf hat `repl`, wenn der Server Skripte ausführen kann. Es gibt nichts einzuschalten: siehe [Wann ein Lauf `repl` hat](#wann-ein-lauf-repl-hat).
+1. **Direktes Set (~15 Tools):** zentrale Datei- und Shell-Tools (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` sowie die Ergebnis-Verben des Modus. Sie werden immer vollständig gesendet.
+2. **Nur-Skript-Tools (wenn `repl` verfügbar ist):** werden in JavaScript-Skripten über `tools.<name>(args)` erreicht. Ihre Schemata erreichen nie den Modell-Prompt, was Token spart und Zwischenergebnisse aus dem Kontext hält.
+3. **Verzögerte Tools (werden beim ersten Gebrauch geladen):** Tools, die Skripte nicht aufrufen dürfen (Freigaben, Delegation, Skills, Richtlinien, `eval`, `compact`), erscheinen nur mit Namen und werden bei Bedarf über `search_tools` (integriertes Harness) oder den ersten direkten Aufruf geladen. Mit `--tool-deferral=off` ist das Verzögern aus, während Nur-Skript-Tools Nur-Skript bleiben.
 
-## Was ein Skript tun kann
+Externe MCP-Clients sehen immer die vollständige `tools/list` (nur Agentenläufe, die Control Center startet, erhalten die gekürzte `repl`-Oberfläche).
 
-Ein Skript ist einfaches JavaScript, geschrieben als Rumpf einer async-Funktion, sodass `await` und `return` auf oberster Ebene funktionieren. Jeder `repl`-Aufruf startet einen neuen, leeren Interpreter.
+## Prompt-Caching
 
-- **Tools aufrufen.** `await tools.read({ path: "README.md" })` ruft ein Tool auf und liefert sein Ergebnis, oder die Promise wird mit einem Fehler abgelehnt, wenn der Aufruf fehlschlägt oder abgelehnt wird. Unabhängige Aufrufe können mit `Promise.allSettled` gleichzeitig laufen.
-- **Tools finden.** `searchTools(query)` und `describeTool(name)` suchen jedes Tool, das das Skript aufrufen darf, auch die der verbundenen MCP-Server.
-- **Ergebnisse zurückgeben.** Nur was das Skript zurückgibt oder ausgibt, kommt zum Agenten zurück.
-- **Werte behalten.** `store(key, value)` und `load(key)` behalten kleine JSON-Werte zwischen Skripten derselben Unterhaltung und desselben Agenten. Ein Skript kann außerdem durch den Verlauf der Unterhaltung und frühere Tool-Ausgaben blättern.
-- **Eine Person fragen.** `await tools.ask_user({ question, options })` stellt eine Frage und wartet auf die Antwort.
+Anbieter-Prompt-Caches gleichen exakte Byte-Präfixe ab (Lesezugriffe kosten etwa 10 % frischer Token und schonen bei Anthropic die Ratenlimits). Um die Trefferquote hoch zu halten, **hängt das Harness nur an**: neue Nachrichten am Ende und neu geladene Tool-Schemata *nach* dem gecachten Tool-Block. Tools und Systemprompt werden eine Stunde gecacht; Subagenten gleicher Form starten versetzt, damit Geschwister den Cache-Eintrag des ersten Kindes lesen, statt ihn neu aufzubauen.
 
-Ein Skript hat keinen Zugriff auf Dateisystem, Netzwerk, Prozesse, Module oder Umgebung: kein `fetch`, `require`, `import` oder `process`. Der einzige Weg nach außen ist ein Tool-Aufruf, und jeder Tool-Aufruf durchläuft dieselben Prüfungen wie ein Aufruf, den der Agent direkt macht. Tool-Aufrufe, die ein Skript bereits gemacht hat, werden nicht rückgängig gemacht, wenn das Skript danach scheitert.
+## Code-Modus (`repl`)
 
-Die vollständige Liste dessen, was ein Skript hat, steht in der [`repl`-Referenz](/de-DE/handbuch/referenz/agenten-tools/#repl--ein-skript-ausführen-das-deine-tools-aufruft).
+Wenn der Skript-Runner des Servers seine Start-Sperrprüfung besteht, erhält jeder Lauf **`repl`**: ein Skript in einfachem JavaScript (`await` und `return` auf oberster Ebene), das schleift, filtert, parallele `Promise.allSettled`-Tool-Aufrufe ausführt, kleine JSON-Werte speichert (`store`/`load`), Tools durchsucht (`searchTools`/`describeTool`) und nur zurückgibt, was der Agent braucht.
 
-## Welche Tools der Agent direkt aufruft
+- **Gleiche Prüfungen, keine Umgehung:** Skripte haben kein `fetch`, `fs`, `require`, `import` oder `process`. Jeder verschachtelte `tools.<name>()`-Aufruf durchläuft exakt denselben Modusfilter, dieselbe Schutzregel und dieselbe Freigabeabfrage wie ein direkter Aufruf (Karten zeigen **Von einem Skript, das der Agent ausführt** mit **Skript anzeigen**).
+- **Grenzen gegen Flut:** höchstens **10** Freigaben und **10** Fragen pro Skript. Lehnst du einen Aufruf ab, werden alle übrigen freizugebenden Aufrufe in diesem Skript abgelehnt.
+- **Keine verlorenen Tools bei Fehlern:** kann der Server aus infrastrukturellen Gründen keine Skripte starten, lädt der Lauf diese Tools für den Rest seiner Laufzeit beim ersten Gebrauch (ohne Berechtigungen zu erweitern).
+- **Vollständiges Audit-Protokoll:** jedes Skript wird vor dem Start protokolliert und unter **Observability → Code-Ausführungen** aufgelistet (Quelltext, Ausgabe, CPU und Speicher sowie jeder verschachtelte Aufruf mit geschwärzten Argumenten).
 
-Der Agent ruft ein kleines direktes Set beim Namen auf (Datei- und Shell-Tools, Fragen, Subagenten, die Checkliste, Speichersuche, Nachrichten und die eigenen Verben seines Modus) sowie `repl`. Jedes andere Tool wird auf einem von zwei Wegen erreicht:
+## Wie Skripte eingegrenzt werden (`cc_codemode`)
 
-- **Nur aus einem Skript**, wenn ein Skript es aufrufen darf. Seine Beschreibung erreicht das Modell nie, daher kostet sie im Prompt nichts. Wird es trotzdem direkt aufgerufen, antwortet es damit, wie man es aus einem Skript aufruft.
-- **Beim ersten Gebrauch geladen**, wenn ein Skript es nicht aufrufen darf: Tools, die andere Agentenläufe starten oder ihnen Nachrichten schicken, Freigaben entscheiden, Richtlinien oder Skills ändern, Teile von Control Center löschen oder automatisieren, eigenen Zustand führen (`eval`) oder die Unterhaltung umschreiben (`checkpoint`, `rewind`, `compact`). Der Agent sieht den Namen, und ein Aufruf lädt es.
+Skripte laufen nie innerhalb von `cc_server`. Jedes läuft in einem eigenen `cc_codemode`-QuickJS-NG-Prozess, der sich *bevor* er das Skript liest selbst sperrt: seccomp und Ressourcenlimits unter Linux, ein standardmäßig verweigerndes Seatbelt-Profil unter macOS oder AppContainer und Job-Objekt unter Windows. Er hat keine Umgebungsvariablen, keine Zugangsdaten und keinen Dateisystem- oder Netzwerkzugriff. Sein einziger Kanal führt zurück zum Server.
 
-[Tool-Kontext und Prompt-Caching](/de-DE/handbuch/konzepte/tool-kontext/) erklärt, warum das direkte Set klein ist und mit oder ohne `repl` gleich bleibt. Die genauen Listen stehen in den Referenzen zu den [MCP-Tools](/de-DE/handbuch/referenz/mcp-tools/#direkt-nur-über-skript-oder-beim-ersten-gebrauch-geladen) und zu den [eingebauten Agenten-Tools](/de-DE/handbuch/referenz/agenten-tools/#alle-tools).
+## Verwandte Anleitungen
 
-Der Code-Modus fügt nie ein Tool hinzu, das der Modus der Unterhaltung nicht erlaubt. Der Tool-Filter des Modus wird zuerst angewendet, und ein Skript kann nur aufrufen, was übrig bleibt.
+- [Modellanbieter und Adapter](/de-DE/handbuch/anleitungen/adapter/#tool-kontext-und-prompt-caching-optimieren)
+- [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/)
 
-## Wann ein Lauf `repl` hat
+## Verwandte Konzepte
 
-Ein Lauf hat `repl`, wenn der Skript-Runner des Servers seine Abschirmungsprüfung bestanden hat ([Wie Skripte eingegrenzt werden](#wie-skripte-eingegrenzt-werden)). Keine Einstellung ändert das. Ein Lauf hat trotzdem kein `repl`, wenn sich der Runner auf dem Rechner des Servers nicht abschirmen kann, auf einer öffentlichen Demo, wenn der Lauf zu keinem Arbeitsbereich gehört oder wenn die Grenzwerte des Arbeitsbereichs oder das Protokoll des Laufs nicht gelesen oder geschrieben werden können. Ein solcher Lauf ruft alle seine Tools direkt auf.
-
-Der Code-Modus funktioniert für Läufe des eingebauten Agenten und für Agenten, die die Tools von Control Center über dessen MCP-Endpunkt erreichen, etwa Claude Code. Nur ein Lauf, den Control Center gestartet hat, erhält am Endpunkt `repl`; jeder andere Client bekommt alle Tools außer `repl`.
-
-**Einstellungen → Arbeitsbereich → Code-Modus** zeigt **Nicht verfügbar** mit dem Grund des Servers, wenn dieser Server keine Skripte ausführen kann, und **Code-Ausführungen anzeigen** öffnet die Skripte, die gelaufen sind.
-
-### Wenn Skripte nicht laufen können
-
-Ein Lauf verliert nie ein Tool, weil der Server seine Skripte nicht ausführen kann. Lehnt der Server ein Skript aus einem Grund ab, der nicht im Skript selbst liegt (Skripte sind nicht verfügbar, rechtzeitig wurde kein Runner-Platz frei, seine Aufzeichnung kann nicht geschrieben werden, oder der Runner kann sich nicht starten oder abschirmen), verwendet der Lauf bis zu seinem Ende keine Skripte mehr:
-
-- ein Lauf des eingebauten Agenten behält `repl`, und jedes Tool, das er nur aus einem Skript erreichte, wird jetzt beim ersten Gebrauch geladen;
-- ein Lauf am MCP-Endpunkt erhält eine Tool-Liste mit allen Tools und ohne `repl`, und sein Client wird darüber informiert, dass sich die Liste geändert hat.
-
-Für diese Tools gelten weiterhin derselbe Modusfilter, dieselben Schutzregeln und Genehmigungen wie zuvor. Ein Skript, das aus eigenem Verschulden scheitert, etwa durch einen Fehler, den es wirft, durch das Erreichen eines Grenzwerts oder durch einen abgelehnten Aufruf, ändert nichts.
-
-Schlägt der Start des Runners aus einem anderen Grund als dem des Skripts fehl, wiederholt der Server seine Abschirmungsprüfung, höchstens einmal pro Minute, und stoppt oder nimmt das Ausführen von Skripten anhand des Ergebnisses wieder auf. Nur eine Prüfung, die beim Start des Servers fehlschlug, erfordert einen Neustart.
-
-## Grenzwerte
-
-Jedes Skript läuft unter Grenzwerten für Zeit, Prozessorzeit, Speicher, Tool-Aufrufe, gleichzeitige Aufrufe und die Ausgabe, die der Agent liest. Ein Admin des Arbeitsbereichs passt sie unter **Einstellungen → Arbeitsbereich → Code-Modus** an (**Grenzwerte anpassen**); der Agent kann für ein einzelnes Skript weniger anfordern, aber nie mehr. Zeit, die ein Skript auf eine Person wartet, zählt nicht. Der Server-Eigentümer begrenzt, wie viele Skripte gleichzeitig laufen und wie viel Speicher eines davon nutzen darf, und kein Arbeitsbereich und kein einzelner Lauf mit seinen Subagenten kann alle Plätze belegen. Standardwerte und Bereiche stehen in der [`repl`-Referenz](/de-DE/handbuch/referenz/agenten-tools/#grenzwerte).
-
-## Genehmigungen und Fragen
-
-Ein Tool-Aufruf aus einem Skript wird genauso geprüft wie ein direkter Aufruf: der Tool-Filter des Modus, die [Schutzregeln für Aktionen](/de-DE/handbuch/konzepte/schutzregeln/), die Genehmigungsabfrage und die eigenen Prüfungen des Tools. Ein Skript kann nichts tun, was der Agent nicht selbst durch den direkten Aufruf des Tools tun könnte.
-
-Braucht der Aufruf eines Skripts eine Genehmigung, steht auf der Genehmigungskarte **Von einem Skript, das der Agent ausführt**, und **Skript anzeigen** öffnet das Skript in der Unterhaltung. Damit ein Skript dich nicht mit Karten überflutet:
-
-- ein Skript kann höchstens 10-mal um Genehmigung bitten und höchstens 10 Fragen stellen;
-- sobald du einen seiner Aufrufe ablehnst, werden seine späteren Aufrufe, die eine Genehmigung brauchen, ohne Nachfrage abgelehnt.
-
-Bei Läufen des eingebauten Agenten zählen Genehmigungsabfragen, die durch Befehle eines Skripts ausgelöst werden, etwa ein git push, zum selben Limit und werden nach einer Ablehnung genauso ohne Nachfrage abgelehnt.
-
-Bei Läufen des eingebauten Agenten wird eine Genehmigung für ein Tool eines externen MCP-Servers nicht gespeichert: Jeder Aufruf fragt erneut nach, es sei denn, der Autonomieregler des Bereichs steht auf **Frei handeln**.
-
-Beendet sich das Skript, bevor du antwortest, wird die Karte zurückgezogen, und eine Antwort, die danach kommt, genehmigt nichts.
-
-## In der Unterhaltung
-
-Ein `repl`-Aufruf erscheint in der Unterhaltung als eine Zeile, deren Titel die kurze Beschreibung des Skripts ist. Aufgeklappt zeigt sie das Skript, seine Ausgabe und die Tool-Aufrufe, die es gemacht hat, unter **Tool-Aufrufe**.
-
-Die Aufrufe sind so angeordnet, wie das Skript geschrieben ist: eine **Schleife**, ein Callback **Für jedes**, Aufrufe, die **Parallel** laufen, jeder Zweig einer Verzweigung und jede **Funktion** bilden eine Gruppe, mit dem bisherigen Ende ihrer Aufrufe. Ein Aufruf, den das Skript noch nicht erreicht hat, zeigt **In Warteschlange**, und einer, an dem es vorbeigegangen ist, zeigt **Skipped**. Lange Gruppen klappen ihre Mitte ein, zeigen aber jeden laufenden, fehlgeschlagenen oder abgelehnten Aufruf weiterhin. Ein Aufruf, den die App nicht einordnen kann, etwa einer in einem `then`-Callback, steht unter **Aufrufe, die im Skript nicht platziert sind**. Sobald das Skript fertig ist, öffnet **Aufzeichnung öffnen** die vollständige Aufzeichnung.
-
-## Die Aufzeichnung
-
-Jedes Skript, das läuft, wird vor seinem Start in seinem Arbeitsbereich aufgezeichnet, und die Aufzeichnung wird beim Ende abgeschlossen. **Observability → Code-Ausführungen** listet sie, neueste zuerst, und lässt sich nach Ergebnis, Lauf oder Agent filtern. Eine Aufzeichnung zeigt:
-
-- das Skript, seine Ausgabe und seine Konsole;
-- wann es startete, wie lange es dauerte, welche Prozessorzeit und welchen Spitzenspeicher es brauchte und ob es über den eingebauten Agenten oder einen externen lief;
-- wie es endete, in einfachen Worten;
-- jeder Tool-Aufruf in Reihenfolge mit seinem Ergebnis, ob er erlaubt war, von einer Person genehmigt oder abgelehnt wurde, wie lange eine Person zur Entscheidung brauchte, seine Argumente (Geheimnisse entfernt) und die Größe seines Ergebnisses. Das Ergebnis selbst wird nicht gespeichert.
-
-Stoppt der Server, während ein Skript läuft, wird die Aufzeichnung beim nächsten Start des Servers geschlossen, und sie vermerkt das. Aufzeichnungen werden mit ihrem Lauf aufbewahrt: Wird der Lauf oder sein Bereich gelöscht, werden sie mitgelöscht. Mitglieder sehen die Aufzeichnungen der Bereiche, die sie öffnen können.
-
-## Wie Skripte eingegrenzt werden
-
-Skripte laufen nie im Server. Jedes Skript läuft in einem eigenen Prozess, einem kleinen Programm, das mit dem Server ausgeliefert wird, `cc_codemode`, und führt JavaScript in der QuickJS-NG-Engine aus. Bevor es das Skript liest, sperrt sich das Programm mit den eigenen Kontrollen des Betriebssystems ab: unter Linux mit einem Systemaufruf-Filter und Ressourcengrenzen, unter macOS mit einem standardmäßig verweigernden Sandbox-Profil, unter Windows mit einem AppContainer und einem Job-Objekt. Danach kann es keine Dateien öffnen, das Netzwerk nicht nutzen, keine Prozesse starten und keine anderen Programme sehen. Es startet ohne Umgebungsvariablen und hält keine Zugangsdaten; sein einziger Kanal ist der Server, der seine Tool-Aufrufe beantwortet.
-
-Der Server prüft die Abschirmung beim Start. Hält die Abschirmung auf diesem Rechner nicht, etwa in einem Container, dessen Sicherheitsprofil einen der Schritte ablehnt, führt der Server dort keine Skripte aus. Ein Skript läuft nie mit weniger Abschirmung. Die Abschirmung unter Windows wurde auf Windows noch nicht ausgeführt.
-
-Siehe [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/#skripte-im-code-modus) dazu, was die Abschirmung abdeckt und was nicht.
-
-## Siehe auch
-
-- [Tool-Kontext und Prompt-Caching](/de-DE/handbuch/konzepte/tool-kontext/): warum die direkte Menge klein ist und mit oder ohne `repl` gleich bleibt.
-- [Eingebaute Agenten-Tools](/de-DE/handbuch/referenz/agenten-tools/#repl--ein-skript-ausführen-das-deine-tools-aufruft): die Eingabe des `repl`-Tools, was ein Skript hat und seine Grenzwerte.
-- [`cc_server` CLI](/de-DE/handbuch/referenz/cc-server-cli/#code-modus): die Grenzwerte, die der Serverinhaber setzt.
+- [Wie Agenten funktionieren](/de-DE/handbuch/konzepte/agentenmodell/)
+- [Referenz der MCP- und eingebauten Agenten-Tools](/de-DE/handbuch/referenz/mcp-tools/)

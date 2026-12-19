@@ -1,79 +1,63 @@
 ---
-title: Skapa och konfigurera en agent
-description: Lägg till en agent i en arbetsyta, ge den en adapter, modell, skills och behörigheter och bekräfta att den körs.
+title: Skapa och konfigurera agenter
+description: Lägg till egna agenter, välj deras adapter och modell, koppla skills, ange behörigheter och gruppera dem i team.
 slug: sv-SE/handbok/how-to-guider/skapa-agent
-sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
+sourceHash: 11a20a706fbae8aa591449591d0de3d013d20f17
 ---
 
-Varje arbetsyta skapas med sex agenter – en CEO plus `qa`, `architect`, `engineer`, `librarian` och `content-synthesizer` – så du har oftast agenter redan innan du har konfigurerat någon.
+Varje ny arbetsyta startar med sex agenter: `ceo`, `qa`, `architect`, `engineer`, `librarian` och `content-synthesizer`. Du kan anpassa dem eller skapa så många nya agenter och team som du behöver.
 
 ## Innan du börjar
 
-- Agenten behöver en backend. Antingen ansluter du en leverantör för den inbyggda harnessen under **Inställningar → Server → Modellleverantörer**, eller så installerar du Claude Code CLI på maskinen som kör `cc_server`.
-- Om du vill att agenten ska ha skills installerar du dem först under **Inställningar → Arbetsyta → Färdigheter**. I agentformuläret kan du bara slå på skills som redan finns i arbetsytan.
+- Anslut en modellleverantör under **Inställningar → Server → Modellleverantörer** (eller installera Claude Code CLI på servermaskinen).
+- Installera de skills du vill koppla under **Inställningar → Arbetsyta → Färdigheter**.
 
-## Lägg till agenten
+## Skapa en agent
 
-1. Öppna **Inställningar → Arbetsyta → Agenter**.
-2. Klicka på **Ny** bredvid listans filter.
+1. Öppna **Inställningar → Arbetsyta → Agenter** och klicka på **Nya**.
+2. Fyll i fliken **Inställningar**:
+   - **Namn:** kort identifierare som används efter `@` (ett ord eller understreck – omnämningar i skrivfältet stoppar vid bindestreck, punkter eller mellanslag).
+   - **Systemprompt:** valfria extra instruktioner som läggs till i agentens prompt.
+   - **Rapporterar till:** valfri länk i organisationsschemat (påverkar inte delegering till team).
+   - **Adapter och modell:** välj **Control Center (built-in)** och en modell från en ansluten leverantör, eller **Claude Code** om dess CLI är installerat på servern.
+   - **Skills:** klicka på chips för att slå på och av arbetsytans skills. (Repo-skopade skills läses in automatiskt; se [Så fungerar agenter](/sv-SE/handbok/koncept/agentmodell/#reposcopade-skills).)
+   - **Avancerat → Tystnadstimeout (minuter):** avsluta en fastnad körning efter 1–240 minuter utan utdata (tomt använder standarden för läget).
+3. Klicka på **Spara ändringar**.
 
-En agent som heter **Namnlös agent** skapas och markeras, med fliken **Inställningar** i dess detaljpanel öppen.
+För en förinstallerad agent återställer **Återställ till standard** dess ursprungliga titel, persona, skills och rapporteringslinje när den sparats. För att ta bort en agent scrollar du till **Farozon** och klickar på **Ta bort**.
 
-## Ge den ett namn
-
-- **Namn** – den korta identifieraren som används i @-omnämnanden, till exempel `alice`. Använd ett ord eller understreck: ett omnämnande slutar vid ett bindestreck, en punkt eller ett mellanslag, så ett namn som innehåller ett sådant kan inte nämnas.
-- **Systemprompt** – valfria extra instruktioner som injiceras som avsnittet Agent instructions; de ersätter inte resten av den sammansatta prompten.
-- **Rapporterar till**: en annan agent. Den avgör inte vem en teamledare delegerar till.
-
-Klicka på **Spara ändringar** längst ned i formuläret. För en medföljande agent återställer **Återställ till standard** bredvid den den medföljande titeln, personan, färdigheterna och rapporteringslinjen; ingenting skrivs förrän du sparar.
-
-## Ge den en adapter och en modell
-
-Rullgardinsmenyn **Adapter** listar de körmiljöer som serverns värd faktiskt har: **Control Center (built-in)** alltid, och **Claude Code** när dess CLI har identifierats på värden. Modellleverantörer som Anthropic, OpenAI eller Cursor kopplas till den inbyggda adaptern, inte som separata körmiljöer.
-
-:::note[En tom adapter betyder den inbyggda loopen]
-Utan någon angiven modell frågar den också Anthropic efter dess standard, så en helt oangiven agent körs bara om du har anslutit ett Anthropic-konto. De medföljande specialisterna levereras med ingetdera; ange båda på varje agent du tänker använda.
+:::note[Standardadapter]
+En agent utan adapter faller tillbaka till **Control Center (built-in)** med Anthropics standardmodell. Förinstallerade agenter i ytterligare arbetsytor startar oinställda – välj en adapter och modell innan du kör dem.
 :::
 
-För den inbyggda adaptern kommer listan direkt från de leverantörer du har anslutit under **Inställningar → Server → Modellleverantörer**, så en leverantör utan sparad inloggningsuppgift bidrar med noll modeller.
+## Ange behörigheter
 
-## Lägg till skills
+Agenter har inga individuella behörighetsreglage. Regler för commit, push, öppning av PR:ar, nätverksåtkomst och värdkommandon finns under **Inställningar → Arbetsyta → Agentbehörigheter**, där du kan begränsa en regel till en enskild agent. Se [Skyddsräcken och sandlådepolicyer](/sv-SE/handbok/how-to-guider/konfigurera-racken/).
 
-Under **Färdigheter** trycker du på en bricka för att slå på eller av en färdighet som är installerad i den här arbetsytan.
+## Bygg ett agentteam
 
-Du väljer inte ett repos egna färdigheter här. Se [Repo-specifika färdigheter](/sv-SE/handbok/koncept/agentmodell/#reposcopade-skills).
+Ett **team** grupperar agenter under en **ledare** som samordnar arbetet och delegerar deluppgifter.
 
-## Finjustera körningen
+1. Öppna **Inställningar → Arbetsyta → Agenter**, klicka på **Team** i sidhuvudet och klicka på **Lägg till team**.
+2. Ange ett **Teamnamn** och en valfri **Beskrivning**, klicka sedan på **Skapa**.
+3. Välj en **Ledare** och lägg eventuellt till **Driftsinstruktioner** som skickas med varje dirigerad uppgift. (Ett team med **Ingen ledare** förblir overksamt.)
+4. Använd **Lägg till medlem** / **Ta bort från team** för att hantera listan.
 
-- Under **Avancerat**:
-  - **Tystnadstimeout (minuter)**: avsluta en körning efter så lång tid utan utdata (1 till 240). Lämna tomt för att använda standarden per läge.
-
-## Bevilja behörigheter
-
-En agent har inga egna behörighetsväxlar. Vad den får pusha, öppna, slå samman eller nå bestäms av åtgärdsreglerna under **Inställningar → Arbetsyta → Agentbehörigheter**, där en regel kan begränsas till den här agenten. Se [Konfigurera skyddsräcken](/sv-SE/handbok/how-to-guider/konfigurera-racken/).
+Dirigera arbete till ett team antingen genom att en agent anropar `assign_ticket` med sitt `team_id`, eller via en pipeline-nod för **Teamdispatch** (`allParallel` skickar till alla medlemmar samtidigt; `manager` skickar bara till ledaren). Team har inget eget utrymme – lägg till medlemmar i en vanlig yta om du vill ha ett gemensamt rum.
 
 ## Verifiera att den körs
 
-1. Öppna **Inställningar → Server → Modellleverantörer** och bekräfta att adaptern du valde rapporterar en installerad version i stället för ”Hittades inte”. Klicka på **Uppdatera** för att söka igen – sökningen körs på maskinen som kör `cc_server`, inte på maskinen du tittar på.
-2. Öppna en yta med agenten och skicka ett meddelande till den, eller @-nämn den i en befintlig yta.
-3. Gå tillbaka till **Inställningar → Arbetsyta → Agenter**, välj agenten och öppna fliken **Loggar**. En körning bör visas med en statusbricka, en varaktighet, en starttid och adaptern den använde.
-
-Om ingen körning visas alls går du igenom [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/).
-
-## Ta bort en agent
-
-Välj den i listan. På fliken **Inställningar** rullar du ned till **Farozon** längst ned i formuläret och klickar på **Ta bort**.
+1. Kontrollera att adaptern rapporterar en installerad version (inte „Not found“) under **Inställningar → Server → Modellleverantörer**; klicka på **Uppdatera** för att köra en ny kontroll på servermaskinen.
+2. Skicka agenten ett meddelande i en yta och kontrollera dess flik **Loggar** under **Inställningar → Arbetsyta → Agenter**. Om inget visas, se [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/#diagnostisera-en-agent).
 
 ## Relaterade guider
 
-- [Kör agenter parallellt](/sv-SE/handbok/how-to-guider/parallella-agenter/)
-- [Bygg ett agentteam](/sv-SE/handbok/how-to-guider/bygg-agentteam/)
-- [Hantera adapters och modeller](/sv-SE/handbok/how-to-guider/adapters/)
-- [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/)
-- [Agentkonfiguration](/sv-SE/handbok/referens/agentkonfiguration/)
+- [Kör agenter parallellt och tillsammans](/sv-SE/handbok/how-to-guider/parallella-agenter/)
+- [Modellleverantörer och adaptrar](/sv-SE/handbok/how-to-guider/adapters/)
+- [Skills och arbetsytans minne](/sv-SE/handbok/how-to-guider/hantera-skills/)
+- [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
 
 ## Relaterade koncept
 
-- [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/)
-- [Lägen](/sv-SE/handbok/koncept/lagen/)
-- [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)
+- [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/)
+- [Sandlådor och räcken](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)

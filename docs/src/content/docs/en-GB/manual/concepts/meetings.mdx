@@ -1,129 +1,40 @@
 ---
-title: Meetings and transcription
-description: How Control Center records a call, transcribes and diarises it on the server, and which single step leaves the host.
+title: Meetings and calendar
+description: How local meeting capture, transcription, and speaker labels work, where data leaves the machine, and how Google Calendar stays in sync.
 slug: en-GB/manual/concepts/meetings
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center can record a call and hand you back a clean writeup (a summary,
-action items and decisions) with speech recognition and speaker separation
-running on your own hardware, in the same workspace your agents live in.
+A **meeting** is a recorded, transcribed call with notes, action items, and decisions. A **calendar event** is a scheduled appointment synced from Google Calendar. You can link them together, though they stay separate records inside one workspace.
 
-## What a meeting is
+## What runs locally vs in the cloud
 
-A **meeting** is a recorded, transcribed session. It is _not_ the same thing as a
-[calendar event](/en-GB/manual/concepts/calendar/): an event is a scheduled commitment
-synced from Google, while a meeting is something you actually recorded. The two
-can be linked, since you can start a recording from an event or link one
-afterwards, but they stay distinct records.
+Audio capture, echo cancellation (desktop), speech-to-text, speaker separation (**diarisation**), and voiceprint matching all run **on your own machines** — nothing leaves the server host.
 
-Every meeting belongs to one workspace and never surfaces in another.
-
-## Where the work happens
-
-The client captures audio and streams it to the **machine running
-`cc_server`**. That host stores the audio, transcribes it and separates the
-speakers. On a standalone desktop that host is the same machine. Pointed at a
-remote server, it is not, so "nothing leaves my laptop" is only true when the
-server is your laptop.
-
-:::caution[The summary leaves the host]
-The transcript and your notes are sent to whatever model provider the
-summarising agent is configured against. For any cloud provider that means the
-full transcript goes to that provider's API. If a transcript must not leave the
-host, point the summarising agent at a local endpoint (Ollama, LM Studio, or
-another local server).
+:::caution[The one step that leaves the host]
+Writing the summary runs as a normal agent turn (`meeting_summary` pipeline), sending the transcript and your rough notes to that agent's configured model provider. Use a local provider (Ollama, LM Studio, vLLM) if transcripts must stay offline.
 :::
 
-Everything before the summary (capture, transcription, echo cancellation,
-diarisation, voiceprint matching) runs on your own machines: echo cancellation
-in the desktop app, the rest on the server host. No outside service is called.
+- **Two-channel capture:** your microphone (`You`) and system audio (`Others`) record separately via driverless OS APIs (Core Audio taps on macOS, WASAPI loopback on Windows, PipeWire/PulseAudio on Linux). In the browser, share a tab or screen with audio enabled.
+- **Speech models:** downloaded on first boot and loaded at server startup (restart after switching in **Settings → Server → Voice & meeting models**): Parakeet TDT 0.6B v3 (default, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB), or Whisper base.en (~198 MB).
+- **Voice profiles:** renaming a speaker can save their voiceprint for automatic recognition in future workspace meetings.
+- **Storage:** raw audio stays under `<dataDir>/meetings/<meetingId>/` with no auto-deletion. Agents have no tool to read meetings directly; decisions reach them only if added to memory.
 
-## The speech model
+## How Google Calendar syncs
 
-Transcription needs a speech model on the server host. The server downloads the
-selected model on first boot, Parakeet TDT 0.6B v3 (multilingual, about 600 MB)
-by default, but it only picks the model up at startup, so **recording and
-dictation start working after the next server restart**. Pick another model in
-**Settings → Server → Voice & meeting models**; changing it also needs a
-restart.
+Calendar accounts belong to one workspace and one member (multiple Google accounts merge into the same views). Credentials never leave the server.
 
-| Model                                 | Size    |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (multilingual)   | ~600 MB |
-| Parakeet TDT 0.6B v2 (English)        | ~480 MB |
-| Whisper large-v3-turbo (multilingual) | ~626 MB |
-| Whisper base.en                       | ~198 MB |
+- **Sign-in path:** the server's own Google client redirects directly back to the server; **Control Center Connect** returns an 8-character code so headless servers behind firewalls need no public URL.
+- **Scopes & writes:** requests `calendar.events`, `calendar.calendarlist.readonly`, and `openid email`. You can only move/resize events you own or organise; Google sends standard guest emails.
+- **Incremental sync:** polls every **2 minutes** (plus on demand), keeping a rolling ±90-day window (older/future months load on demand).
+- **Alerts & linking:** raises **Meeting starting soon** once per event inside your lead time (5–30 min, even with clients closed). Starting a recording from an event seeds its title and links both records (desktop-only). Agents have no calendar tools.
 
-## How capture works
+## Related guides
 
-A meeting records **two audio channels at once**: your microphone, and the
-meeting's audio output, captured without a driver (Core Audio taps on macOS,
-WASAPI loopback on Windows, a PipeWire or PulseAudio monitor on Linux). Because
-the channels are separate, the transcript knows from the start which words are
-yours (**You**) and which are everyone else's (**Others**).
+- [Meetings and calendar](/en-GB/manual/guides/record-meeting/)
+- [Inbox, notifications, and newsfeed](/en-GB/manual/guides/triage-inbox/)
 
-Your own voice also leaks from the speakers back into the mic. The desktop app
-cancels that echo before it sends the audio, and refuses to start a recording if
-its echo canceller cannot load; the server then drops transcript lines that
-repeat the other channel.
+## Related concepts
 
-The web app records too: it takes your mic and the audio of a shared tab or
-screen. The share **must** include audio, which Safari, Firefox and macOS
-full-screen sharing cannot provide.
-
-## Transcription and diarisation
-
-While you record, audio is transcribed in short windows, so the live transcript
-lags speech by a second or two. A window that never rises above a silence
-threshold is skipped, so a consistently very quiet speaker produces no
-transcript.
-
-After you stop, **diarisation** splits the other channel into individual
-speakers (`Person 1`, `Person 2`, …) that you can rename. The number of speakers
-is inferred, not set, so a quiet or overlapping speaker can be merged into a
-neighbour.
-
-## Voice profiles
-
-When you name a diarised speaker, you are asked whether to save their voiceprint
-as a **voice profile**, so Control Center recognises them by name in future
-meetings. Voice profiles belong to the workspace; manage them at
-**Settings → Workspace → Meetings**. Deleting a profile leaves names already
-applied to past meetings intact.
-
-## The summary pipeline
-
-When a recording stops, the built-in **`meeting_summary`**
-[pipeline](/en-GB/manual/concepts/pipelines/) runs. The meeting moves from
-**Recording** to **Processing** to **Done** (or **Failed**).
-
-The summary agent receives the title, your rough notes and the transcript. The
-workspace's **meeting note template**, chosen when you record and managed at
-**Settings → Workspace → Meetings**, shapes what it writes. It returns enhanced
-notes, a summary, action items (each with an optional owner) and decisions,
-which land in their own tabs. If the agent returns nothing usable, the transcript
-is kept, so you never lose the record.
-
-Agents have no tool to read meetings or transcripts. Decisions reach them
-indirectly, as memory facts.
-
-## Auto-detect
-
-On the desktop, the **Meetings** page can notice a meeting from your calendar
-or a running conferencing app and offer to record it. See
-[Let the app offer to record](/en-GB/manual/guides/record-meeting/#let-the-app-offer-to-record).
-
-## Where the audio stays
-
-The recorded audio stays on the server host under
-`<dataDir>/meetings/<meetingId>/`, which is what the meeting's playback bar
-plays. There is no retention limit; reclaiming that disk is a manual job on the
-host.
-
-## See also
-
-- [Record and summarise a meeting](/en-GB/manual/guides/record-meeting/)
-- [Calendar and scheduling](/en-GB/manual/concepts/calendar/): record a meeting straight from a calendar event
-- [Pipelines and automation](/en-GB/manual/concepts/pipelines/): the engine behind `meeting_summary`
-- [Tickets and delegation](/en-GB/manual/concepts/tickets/): turn a meeting's action items into tickets
+- [Workspaces and multiplayer](/en-GB/manual/concepts/workspaces/)
+- [Tickets, pipelines, and orchestration](/en-GB/manual/concepts/tickets/)

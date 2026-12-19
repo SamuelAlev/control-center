@@ -198,22 +198,19 @@ lib/features/agents/presentation/widgets/agent_form_dialog.dart  690
 lib/features/agents/presentation/widgets/org_chart_view.dart  514
 lib/features/calendar/presentation/screens/calendar_screen.dart  532
 lib/features/calendar/presentation/widgets/calendar_event_detail_panel.dart  984
-lib/features/calendar/presentation/widgets/calendar_kalender_host.dart  1056
+lib/features/calendar/presentation/widgets/calendar_kalender_host.dart  1045
 lib/features/calendar/presentation/widgets/calendar_mini_month.dart  303
 lib/features/calendar/presentation/widgets/calendar_sidebar.dart  330
 lib/features/chat_bridges/presentation/widgets/chat_create_app_dialog.dart  393
 lib/features/desktop_app/presentation/tray/tray_panel_usage.dart  309
 lib/features/dispatch/presentation/widgets/credential_gate_overlay.dart  307
-lib/features/documents/presentation/editor/canvas/canvas_surface.dart  333
-lib/features/documents/presentation/editor/canvas/canvas_zoom_bar.dart  309
-lib/features/documents/presentation/editor/document_canvas_editor.dart  326
-lib/features/documents/presentation/widgets/document_history_drawer.dart  311
+lib/features/documents/presentation/widgets/document_history_drawer.dart  312
 lib/features/focus_mode/presentation/screens/focus_pill_window.dart  421
 lib/features/inbox/presentation/inbox_screen.dart  685
 lib/features/inbox/presentation/widgets/inbox_pr_row.dart  568
 lib/features/inbox/presentation/widgets/inbox_section_card.dart  558
 lib/features/meetings/presentation/screens/meeting_detail_screen.dart  826
-lib/features/meetings/presentation/screens/meeting_record_screen.dart  908
+lib/features/meetings/presentation/screens/meeting_record_screen.dart  891
 lib/features/meetings/presentation/screens/meeting_toolbar_window.dart  386
 lib/features/meetings/presentation/screens/meetings_screen.dart  576
 lib/features/meetings/presentation/widgets/detail/meeting_notes_tab.dart  405
@@ -232,7 +229,7 @@ lib/features/messaging/presentation/ide/ide_sidebar_view_strip.dart  633
 lib/features/messaging/presentation/ide/ide_tab_body.dart  308
 lib/features/messaging/presentation/ide/messaging_ide_layout.dart  1458
 lib/features/messaging/presentation/ide/panels/agents_section.dart  662
-lib/features/messaging/presentation/ide/panels/explorer_panel.dart  1772
+lib/features/messaging/presentation/ide/panels/explorer_panel.dart  1692
 lib/features/messaging/presentation/ide/panels/general_panel.dart  562
 lib/features/messaging/presentation/ide/panels/notes_panel.dart  368
 lib/features/messaging/presentation/ide/panels/pull_requests_section.dart  374
@@ -293,16 +290,20 @@ lib/features/newsfeed/presentation/widgets/adblocker_webview.dart  474
 # pr_sidebar_overlay.dart +12, review_accordion_item.dart +11,
 # project_overview_screen.dart +11, and ten files by 1 to 9 lines.
 # Lowered: condition_config_editor.dart by 61 and pr_sidebar.dart by 1.
+# Lowered 2026-12-18: meeting_record_screen.dart by 17, its transcript list
+# moved to meeting_live_transcript_list.dart with the live words under it.
+# Raised 2026-12-18 by 1: document_history_drawer.dart passes the workspace
+# to a canvas revision's preview, which fetches pictures only from that
+# workspace's blobs.
 lib/features/newsfeed/presentation/widgets/article_grid.dart  392
 lib/features/observability/presentation/tool_render/tool_renderers.dart  661
 lib/features/observability/presentation/widgets/insights/insights_toolbar.dart  355
-lib/features/observability/presentation/widgets/insights_charts.dart  325
+lib/features/observability/presentation/widgets/insights_charts.dart  303
 lib/features/observability/presentation/widgets/obs_widgets.dart  571
 lib/features/observability/presentation/widgets/sections/benchmark_section.dart  328
 lib/features/observability/presentation/widgets/sections/fleet_section.dart  566
 lib/features/observability/presentation/widgets/sections/goal_section.dart  349
 lib/features/observability/presentation/widgets/sections/quota_section.dart  450
-lib/features/observability/presentation/widgets/usage/usage_trend_chart.dart  339
 lib/features/orchestration/presentation/widgets/orchestration_proposal_bubble.dart  392
 lib/features/pipelines/presentation/screens/pipeline_run_screen.dart  616
 lib/features/pipelines/presentation/screens/pipeline_editor_screen.dart  1109

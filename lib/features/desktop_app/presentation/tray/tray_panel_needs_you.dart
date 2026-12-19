@@ -4,6 +4,7 @@ import 'package:control_center/features/desktop_app/presentation/tray/tray_panel
 import 'package:control_center/features/desktop_app/providers/tray_status_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_pr_subtitle.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_row_prs.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';

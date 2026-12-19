@@ -1,216 +1,69 @@
 ---
-title: Bir Connect sunucusu çalıştırma
-description: Kendi Control Center Connect’inizi cc-connect Docker imajından çalıştırın ya da cc_server içine yerleştirin; böylece sunucularınız kişileri sizin kaydettiğiniz sağlayıcı uygulamaları üzerinden oturum açtırır.
+title: Control Center Connect’i barındırın
+description: İsteğe bağlı Connect oturum açma hizmetini Docker ile ya da cc_server içine bağlı olarak kendi sunucunuzda barındırın; böylece birden çok sunucu sağlayıcı uygulamalarını paylaşır.
 slug: tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect, kendi uygulamalarını kaydetmemiş sunucular için sağlayıcı oturum açmalarını (GitHub, Google Calendar, Linear, Slack) yürütür. Birkaç sunucunun sizde kalan tek bir uygulama kümesini paylaşması gerektiğinde kendi Connect’inizi çalıştırın. Connect’in neyi görebildiği ve neyi göremediği [Connect başvurusunda](/tr-TR/kilavuz/referans/connect/) yer alır.
+**Control Center Connect**, kendi uygulamalarını kaydetmemiş sunucular için sağlayıcı oturum açmalarını (GitHub, Google Calendar, Linear, Slack) yürütür. Birkaç sunucu tek bir OAuth uygulama kümesini paylaşacaksa kendi Connect örneğinizi çalıştırın. (Tek bir sunucu için **Ayarlar → Sunucu → Tek oturum açma → Sağlayıcı uygulamaları** daha basittir.)
 
-:::note[Buna ihtiyacınız olmayabilir]
-Bir sunucu bunun yerine kendi uygulamalarını kaydedebilir: **Ayarlar → Sunucu → Tek oturum açma → Sağlayıcı uygulamaları**; orada **GitHub uygulamamı oluştur** GitHub’ı tek adımda kurar.
-:::
+Tüm ortam değişkenleri ve güvenlik olayları [Control Center Connect başvurusunda](/tr-TR/kilavuz/referans/connect/) yer alır.
 
-## Önkoşullar
+## Docker’da Connect’i kurun
 
-- Connect için TLS’i sonlandıran bir proxy arkasında, `https://connect.example.com`
-  gibi genel bir **HTTPS** adresi. Düz `http` yalnızca loopback’te kabul edilir
-- Docker ya da ek ortam değişkenleriyle yeniden başlatabileceğiniz bir `cc_server`
-- Hizmet vermek istediğiniz her sağlayıcıda uygulama kaydetme izni
-- Onu kullanacak sunucular ve sahiplerinin erişilebilir olması: her birinin,
-  Connect’in izin listesine eklediğiniz bir kurulum kimliği vardır
+1. **Kalıcı bir HTTPS URL’si seçin** (`CONNECT_PUBLIC_URL`, ör. `https://connect.example.com`). Sağlayıcı yönlendirmeleri, mühürlü kimlik bilgileri ve kurulum kimlikleri buna bağlıdır.
+2. İstediğiniz **sağlayıcı uygulamalarını kaydedin** (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **GitHub uygulaması:** geri çağırma `<base>/oauth/github/callback`, kurulum `<base>/oauth/github/setup` (**Güncellemede yeniden yönlendir** açık; **Kurulum sırasında kullanıcı yetkilendirmesi iste** kapalı; **Kullanıcı yetkilendirme belirteçlerinin süresi dolsun** açık). İzinler: Metadata/Checks/Actions/Commit statuses/Kuruluş üyeleri (Okuma), Contents/PRs/Issues (Okuma ve yazma).
+   - **Google:** `<base>/oauth/google/callback` yönlendirmeli Web uygulaması OAuth istemcisi ve etkin Google Calendar API.
+   - **Linear:** `<base>/oauth/linear/callback` ve `<base>/oauth/linear_app/callback` ile OAuth uygulaması (yalnızca istemci kimliği).
+   - **Slack:** yönlendirmeler `<base>/oauth/slack_oidc/callback` ve `<base>/oauth/slack/callback`, olaylar `<base>/v1/hooks/slack/events`, eğik çizgi komutları `<base>/v1/hooks/slack/commands`, belirteç döndürme açık.
+3. **Kurulum kimliklerini toplayın:** her `cc_server` üzerinde **Ayarlar → Sunucu → Tek oturum açma** altında **Özel bir Connect sunucusu kullan** seçeneğini seçin (ya da `cc_server connect enable --url <base> && cc_server connect status` komutunu çalıştırın) ve **Kurulum kimliğini** kopyalayın.
+4. **Bir mühür anahtarı üretin** (kaybederseniz herkes oturumu kapatır):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **Kapsayıcıyı başlatın** (üretimde bir sürüm etiketi sabitleyin; bir proxy arkasında `CONNECT_TRUST_PROXY` değerini ayarlayın ve `Origin` ile `Sec-Fetch-Site` başlıklarını değiştirmeden iletin; hazır olma denetimi `/readyz` adresindedir):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## 1. Adım: Adresi seçin
+Her sunucunun Connect kartındaki **Test** ile doğrulayın (`cc_server connect status` komutu `Health ok` göstermelidir). Yayımlanmış yapay zekâ incelemelerinin ötesinde bot inceleme yazmalarına izin vermek için kurulum kimliklerini `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` değişkenine ekleyin.
 
-URL’yi şimdi seçin ve koruyun. Sağlayıcı yönlendirmeleri, mühürlü kimlik bilgileri ve her sunucunun kurulum kimliği `CONNECT_PUBLIC_URL`’e bağlıdır; bunu daha sonra değiştirmek, yönlendirmeleri yeniden kaydetmek ve herkesin yeniden oturum açması demektir.
+## `cc_server` içine Connect’i bağlayın
 
-## 2. Adım: Sağlayıcı uygulamalarını kaydedin
+`CONNECT_*` değişkenlerini ve `CC_SERVER_CONNECT_HOST=on` değerini sunucunun `.env` dosyasına yerleştirin (kabukta asla dışa aktarılmaz) ve yeniden başlatın. Connect, `<server>/connect` adresinde sunulur (`CONNECT_ALLOWED_INSTALLS` gerekir; barındıran sunucunun kendisi de dahil; demo modunda hiçbir zaman bağlanmaz).
 
-Yalnızca hizmet vermek istediğiniz sağlayıcıları kaydedin. Değişkenleri eksik bir sağlayıcı dışarıda bırakılır ve sunucular onu kullanılamaz olarak görür. Aşağıdaki `<base>`, sizin `CONNECT_PUBLIC_URL` değerinizdir.
+## Connect’i işletin
 
-| Sağlayıcı      | Kaydedin                                                                                                                                                                                                                                                                                                  | Saklayın                                         |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **GitHub Uygulaması** | Callback URL `<base>/oauth/github/callback`. **Redirect on update** açıkken Setup URL `<base>/oauth/github/setup`. **Request user authorization (OAuth) during installation**’ı kapalı bırakın: açıkken GitHub setup URL’yi yok sayar. **Expire user authorization tokens**’ı açık tutun                     | App id, slug, client id, client secret, özel anahtar           |
-| **Google**     | Yönlendirme URI’si `<base>/oauth/google/callback` olan **Web application** türünde bir OAuth istemcisi ve etkinleştirilmiş Google Calendar API                                                                                                                                                              | Client id, client secret                         |
-| **Linear**     | Callback URL’leri `<base>/oauth/linear/callback` ve `<base>/oauth/linear_app/callback` olan bir OAuth uygulaması                                                                                                                                                                                            | Yalnızca client id                               |
-| **Slack**      | Redirect URL’leri `<base>/oauth/slack_oidc/callback` ve `<base>/oauth/slack/callback`. `<base>/v1/hooks/slack/events` adresinde Event Subscriptions (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). `<base>/v1/hooks/slack/commands` adresinde slash komutları. Token rotation açık | App id, client id, client secret, signing secret |
-
-GitHub App’e şu depo izinlerini verin: **Metadata** okuma, **Contents** okuma ve yazma, **Pull requests** okuma ve yazma, **Issues** okuma ve yazma, **Kontroller**, **Eylemler** ve **Commit statuses** okuma. Ekip inceleme istekleri için kuruluş **Üyeler** okuma iznini ekleyin. Webhook’lar kapalı kalabilir: sunucular yoklama yapar. Uygulamanın ayarlarında bir özel anahtar üretin ve dosyayı, mühür anahtarı gibi, gizli bilgi olarak saklayın.
-
-Connect’inizdeki her sunucu uygulamanın botunu paylaşır; Connect, yayımlanmış yapay zekâ incelemelerini (onaylar dahil) ve inceleme yorumlarını hepsi için bu bot olarak gönderir ([paylaşılan bot](/tr-TR/kilavuz/referans/connect/#paylaşılan-bot)). Botun adına yapılan diğer inceleme yazmaları için sunucunun kurulum kimliği `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` içinde olmalıdır.
-
-## 3. Adım: Kurulum kimliklerini toplayın
-
-Connect yalnızca izin listesindeki sunuculara yanıt verir. Her sunucuda onu
-Connect’inize yönlendirin, ardından kurulum kimliğini okuyun:
-
-1. **Ayarlar → Sunucu → Tek oturum açma** bölümüne gidin, **Control Center
-   Connect** kartını açın ve **Özel bir Connect sunucusu kullan**’ı seçin
-2. URL’nizi girip kaydedin. Kart, sunucunun **Kurulum kimliği**’ni gösterir
-
-Sunucunun ana makinesindeki bir terminalden aynısı şöyledir:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` kurulum kimliğini yazdırır. 5. adım tamamlanana kadar `install_blocked` gösterir; bu beklenen bir durumdur. Bir sunucunun her Connect adresi için farklı bir kurulum kimliği vardır.
-
-## 4. Adım: Bir mühür anahtarı oluşturun
-
-Connect, geri verdiği her kimlik bilgisini bir mühür anahtarıyla şifreler. Bir
-tane oluşturun ve gizli bir dosya olarak saklayın:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-Mühür anahtarını kaybetmek herkesin oturumunu kapatır: onsuz hiçbir mühür
-açılamaz.
-
-## 5. Adım: Kapsayıcıyı başlatın
-
-Her sürüm `ghcr.io/samuelalev/cc-connect` imajını derleme kaynağı bilgisiyle
-(build provenance) yayımlar. Üretimde bir sürüm etiketi sabitleyin.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-Ters proxy’nizi `8790` numaralı bağlantı noktasına yöneltin ve `CONNECT_TRUST_PROXY` değerini Connect’in önündeki proxy sayısına ayarlayın. Proxy, `Origin` ve `Sec-Fetch-Site` başlıklarını değiştirmeden iletmelidir. Bir orkestratörün hazır olma denetimini `/readyz` adresine yöneltin. Her değişken [yapılandırma başvurusunda](/tr-TR/kilavuz/referans/connect/#connect-sunucu-yapılandırması) yer alır.
-
-Yapılandırması açık, güvensiz ya da yarım olduğunda Connect başlamayı reddeder (çıkış kodu `78`) ve hangi değişkenin yanlış olduğunu yazdırır.
-
-Kontrol noktası: her sunucuda Connect kartındaki **Test** düğmesi “Connect çalışıyor.” yazar ve **Her oturum açmanın çalıştığı yer** kaydettiğiniz her sağlayıcı için **Bağlan** gösterir. `cc_server connect status` komutu `Health      ok` ve aynı hatları yazdırır.
-
-## cc_server içinde Connect çalıştırma
-
-Bir sunucu ayrı bir kapsayıcı yerine Connect’i kendisi barındırabilir.
-
-1. `CONNECT_*` değişkenlerini 5. adımdaki gibi sunucunun `.env` dosyasına koyun.
-   Sunucunun ortamında bir Connect gizli anahtarı dışa aktarılmışsa sunucu başlamayı reddeder
-2. `CC_SERVER_CONNECT_HOST=on` ekleyin
-3. Sunucuyu yeniden başlatın. Günlüğü `embedded Connect at <url>` yazdırır
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-Connect bundan sonra `<server>/connect` adresinde sunulur:
-
-- `CONNECT_PUBLIC_URL` varsayılan olarak sunucunun genel URL kökeni artı
-  `/connect` olur. Bir proxy arkasında onu açıkça ayarlayın. Yolu tam olarak
-  `/connect` olmalı ve loopback değilse HTTPS olmalıdır
-- `CONNECT_ALLOWED_INSTALLS`, barındıran sunucunun kendisi de dahil olmak üzere
-  hâlâ zorunludur
-- Demo sunucusu onu asla bağlamaz
-
-Sağlayıcı yönlendirmelerini `https://<server>/connect` adresine göre kaydedin,
-ardından sunucuları (barındıran dahil) 3. adımdaki gibi o URL’ye yönlendirin.
-
-## Birden fazla örnek çalıştırma
-
-Çoğu kuruluş için `CONNECT_STATE=memory` ile tek bir örnek yeterlidir. Tek bir adres arkasındaki birden çok örnek `CONNECT_STATE=redis` ve `CONNECT_BINDINGS=firestore` gerektirir. Paylaşılan bir `CONNECT_DATA_DIR` çalışmaz: ilk Connect onu kilitler.
-
-## Bir sağlayıcı gizli anahtarını değiştirme
-
-Kimsenin oturumu kapanmaz:
-
-1. Sağlayıcıda yeni gizli anahtarı oluşturun ve eskisini saklayın
-2. Eski değeri `NAME_PREVIOUS`’a taşıyın, yenisini `NAME`’e koyun ve
-   `CONNECT_<LANE>_SECRET_GENERATION` değerini artırın. Bağlanmış dosyalar 30
-   saniye içinde alınır
-3. Oturum açmaların yenilenmesini bekleyin, ardından sağlayıcıdaki eski gizli
-   anahtarı silin ve `NAME_PREVIOUS`’u kaldırın
-
-Bir mühür anahtarını değiştirmek için `CONNECT_SEAL_KEYS` içine en başa yeni bir
-`cc-connect-config seal-key` girdisi koyun ve eski girdiyi, onun mühürleri
-yenilenene kadar tutun.
-
-Bir sunucu sahibi, kendi sunucusunun kurulum anahtarını uygulamada döndürür; bkz. [Kurulum anahtarını döndürün](/tr-TR/kilavuz/referans/connect/#kurulum-anahtarını-değiştirme).
-
-## Bir uygulamayı değiştirme
-
-Sunucular, Connect’inizi ilk kullandıklarında onun duyurduğu uygulama ve istemci
-kimliklerini hatırlar. Bir uygulamayı değiştirirseniz her sunucunun Connect kartı
-**Connect’in uygulamaları değişti** gösterir ve Connect üzerinden oturum açmalar,
-sunucunun sahibi **Yeni uygulamalara güven**’e basana kadar duraklar. Geçiş
-yapmadan önce sunucu sahiplerine haber verin; böylece istemin sizden geldiğini
-bilirler.
-
-## Bir sunucuyu engelleme
-
-Kurulum kimliğini `CONNECT_DENY_INSTALLS`’a ekleyin ve yeniden başlatın. Sahibi "Connect bu sunucunun kurulum kimliğini engelledi. Connect sunucunu işleten kişiyle iletişime geç." mesajını görür ve oradaki her Connect oturum açması durur. Halihazırda verilmiş belirteçler kendiliğinden sona erer: kişiye ait olanlar 8 saat, bota ait olanlar 1 saat içinde.
-
-## Saldırılar hakkında bildirim alma
-
-1. `CONNECT_SENTRY_DSN` değerini ayarlayın ve Sentry’de yeni sorunlar için bir uyarı kuralı ekleyin. Sentry neyin ne sıklıkla olduğunu alır; sunucuyu, adresi ya da hesabı asla almaz
-2. `CONNECT_LOG_PUSH_URL` değerini ayarlayın; böylece her günlük satırı kendi günlük deponuzda tutulur ve sonradan olayın arkasında kimin olduğuna bakabilirsiniz. Bu depoyu Connect’i barındıran hesabın dışında tutun
-
-Uyarı verilmesi gereken olaylar [Güvenlik günlüğü olayları](/tr-TR/kilavuz/referans/connect/#güvenlik-günlük-olayları) altında listelenir.
-
-## Sorun giderme
-
-### Bir sunucu Connect’in onu engellediğini söylüyor
-
-Kurulum kimliği `CONNECT_ALLOWED_INSTALLS` içinde değil,
-`CONNECT_DENY_INSTALLS` içinde ya da bir anahtar değiştirmesiyle emekli edilmiş. Kimlik, sahibi anahtarı değiştirdiğinde değişir;
-yenisini isteyin.
-
-### Tek bir sağlayıcıya yapılan her oturum açma başarısız oluyor
-
-Değişkenlerinden biri eksik olabilir; bu yüzden Connect o hattı dışarıda bıraktı. Başlangıç günlüğünü kontrol edin. GitHub için app id, slug, client id, client secret ve özel anahtarın beşi de gerekir; Google için hem client id hem de gizli anahtar gerekir.
-
-### Oturum açmalar bir yönlendirme uyuşmazlığıyla başarısız oluyor
-
-Sağlayıcıda kayıtlı yönlendirme `CONNECT_PUBLIC_URL` ile birebir eşleşmiyor.
-Şemayı, ana makineyi, portu ve yerleştirilmiş bir Connect için `/connect` yolunu
-karşılaştırın.
-
-### Onay sayfasında devam etmek “Bu bağlantının süresi dolmuş” mesajını gösterir
-
-Günlük, `origin` ya da `no_origin` nedeniyle `oauth.done_refused` kaydını gösteriyorsa; proxy `Origin` ya da `Sec-Fetch-Site` başlığını düşürüyor ya da `CONNECT_PUBLIC_URL`, insanların tarayıcılarının kullandığı adres değildir.
-
-### Yapay zekâ incelemeleri onaylamıyor ya da büyük incelemeler başarısız olarak bildiriliyor
-
-Bir kişinin açtığı, değişmemiş bir pull request’in **Ship** incelemesi bir yorum olarak gönderiliyorsa ya da GitHub’da göründüğü hâlde büyük bir inceleme başarısız olarak bildiriliyorsa, Connect’inizi sunucunun sürümüne güncelleyin.
-
-### Herkes yeniden oturum açmak zorunda kaldı
-
-Mühür anahtarı değişti ya da kayboldu, bir sunucu anahtarını değiştirdi ya da bir
-sunucunun verileri başka bir makineye geri yüklendi. Mühürlü bir kimlik bilgisi
-yalnızca onu oluşturan kurulum ve Connect için açılır.
+- **Birden çok örnek:** `CONNECT_STATE=redis` ve `CONNECT_BINDINGS=firestore` kullanın (`CONNECT_DATA_DIR` değerini paylaşmayın).
+- **Oturumu kapatmadan sağlayıcı sırlarını döndürün:** eski değeri `NAME_PREVIOUS`’a taşıyın, yenisini `NAME`’e koyun ve `CONNECT_<LANE>_SECRET_GENERATION` değerini artırın. Bağlanmış dosyalar 30 saniye içinde yeniden yüklenir.
+- **Mühür anahtarlarını döndürün:** `CONNECT_SEAL_KEYS` değerinin başına yeni anahtarı ekleyin ve mühürler yenilenene kadar eski anahtarı tutun.
+- **Bir uygulamayı değiştirme:** sunucu sahipleri **Connect’in uygulamaları değişti** uyarısını görür ve **Yeni uygulamalara güven**’e tıklamalıdır.
+- **Bir sunucuyu engelleyin:** kurulum kimliğini `CONNECT_DENY_INSTALLS` değişkenine ekleyin ve yeniden başlatın (mevcut belirteçler kullanıcılar için 8 saat, botlar için 1 saat içinde sona erer).
+- **Uyarılar:** `CONNECT_SENTRY_DSN` (anonimleştirilmiş sayılar) ve `CONNECT_LOG_PUSH_URL` (denetim günlüğü deposu) değerlerini ayarlayın.
 
 ## İlgili kılavuzlar
 
-- [GitHub App oluşturma](/tr-TR/kilavuz/nasil-yapilir/github-app/)
-- [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
-- [Bir Google Calendar bağlama](/tr-TR/kilavuz/nasil-yapilir/takvim-baglama/)
+- [GitHub, GitLab ve Bitbucket](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/)
+- [Bir sunucuyu ve filo çalışanlarını kendiniz barındırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
+- [Toplantılar ve takvim](/tr-TR/kilavuz/nasil-yapilir/toplanti-kaydetme/)
 
-## İlgili referans
+## İlgili kavramlar
 
-- [Control Center Connect](/tr-TR/kilavuz/referans/connect/)
-- [`cc_server` CLI](/tr-TR/kilavuz/referans/cc-server-cli/)
+- [Control Center Connect referansı](/tr-TR/kilavuz/referans/connect/)
+- [cc_server CLI ve yedekleme başvurusu](/tr-TR/kilavuz/referans/cc-server-cli/)

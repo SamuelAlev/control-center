@@ -1,25 +1,15 @@
 ---
-title: 헤드리스 서버 실행
-description: cc_server 헤드리스 바이너리 또는 Docker 이미지를 실행하고, 클라이언트를 페어링한 뒤 접근 가능하게 만드세요.
-dateModified: 2026-11-08
+title: 서버와 플릿 워커를 직접 호스팅하기
+description: Docker 또는 바이너리로 cc_server를 실행하고, 데스크톱/웹 클라이언트를 페어링해 연결하며, 필요하면 cc_worker 플릿 실행기를 붙이세요.
 slug: ko-KR/매뉴얼/사용-가이드/헤드리스-서버-실행
-sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
+sourceHash: 375a89ad3f83ba91bdf165709e5a527cbaa53f18
 ---
 
-계속 켜 두는 머신에서 `cc_server`를 실행한 다음, 데스크톱, 브라우저 또는 휴대폰에서 연결합니다. 서버는 macOS, Linux, Windows에서 헤드리스로 실행됩니다.
+항상 켜 두는 기기에서 `cc_server`를 실행하면 노트북이 잠들어도 에이전트가 계속 실행되고 팀원들이 서버 하나를 함께 쓸 수 있습니다. 데스크톱 앱, 브라우저([app.usectrl.dev](https://app.usectrl.dev)), 또는 휴대폰에서 연결하세요.
 
-## Docker로 실행(미리 빌드된 이미지)
+## Docker로 실행하기(권장)
 
-모든 릴리스는 백엔드, 두 개의 정적 씬 클라이언트, 선택 사항인 페어링 릴레이 등 네 개의 GHCR 이미지로 구성된 자체 호스팅 스택과 함께, 선택 사항인 `cc-connect` 로그인 서비스([Connect 서버 실행](/ko-KR/매뉴얼/사용-가이드/connect-서버-실행/))도 게시합니다. 자체 호스팅 설치에는 소스 체크아웃이 필요하지 않습니다. 버전 태그(`ghcr.io/samuelalev/<image>:0.0.20`)를 고정하거나 `latest`를 사용하세요.
-
-| 이미지                                             | 무엇인지                                   | 게시 포트        |
-| ------------------------------------------------- | -------------------------------------------- | ---------------- |
-| `ghcr.io/samuelalev/cc-server`                    | 백엔드: 데이터베이스, 에이전트, MCP, 웹훅 | `-p 9030:9030`   |
-| `ghcr.io/samuelalev/cc-webapp`           | 웹 클라이언트(정적 nginx)                | `-p 8080:8080`  |
-| `ghcr.io/samuelalev/cc-remote`        | 휴대폰 컴패니언 PWA(정적 nginx)       | `-p 8081:8080`  |
-| `ghcr.io/samuelalev/cc-signaling-server`     | 암호화된 연결 릴레이(선택 사항)          | `-p 8788:8788`   |
-
-전체 스택을 구성하는 compose 파일:
+버전 태그를 고정하거나(예: `:0.0.20`) `:latest`를 사용하세요. 모든 상태는 `/data`에 저장됩니다.
 
 ```yaml
 services:
@@ -36,7 +26,7 @@ services:
     image: ghcr.io/samuelalev/cc-remote:latest
     ports: ["8081:8080"]
     restart: unless-stopped
-  signaling:
+  signaling: # optional fallback relay when clients cannot reach server directly
     image: ghcr.io/samuelalev/cc-signaling-server:latest
     ports: ["8788:8788"]
     restart: unless-stopped
@@ -45,149 +35,80 @@ volumes:
   cc_data:
 ```
 
-이 중 무엇이든 루프백 너머로 노출하기 전에 확인할 점:
-
-- **`cc-server` 이미지는 `CC_SERVER_INSECURE=1`을 함께 제공합니다**. 그래서 `0.0.0.0`에 바인딩할 수 있습니다.
-  TLS를 종료하는 리버스 프록시(Caddy, Traefik, nginx 또는 Cloudflare Tunnel)를 앞에 두거나 인증서를 마운트하고, `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`를 설정한 다음 `CC_SERVER_INSECURE`를 해제하세요. 모든 플래그에는 `docker run -e …` 또는 `environment:`로 설정할 수 있는 환경 변수가 있습니다.
-  `PORT`를 주입하는 플랫폼(Render, Fly)에서는 이미지가 그 포트에서 수신합니다.
-- **`/data`가 유일한 상태입니다.** 볼륨을 백업하면 컨테이너는 일회용입니다.
-- **프로바이더 시크릿은 `-e`가 아니라 마운트한 `.env`에 두세요.**
-  `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`,
-  `LINEAR_API_KEY` 또는 `SLACK_*SECRET*`이 프로세스 환경에 있으면 서버가 시작을
-  거부합니다. 파일을 `/app/bin/.env`에 읽기 전용으로 마운트하거나
-  (`-v /secure/cc.env:/app/bin/.env:ro`), 설정에서 앱을 구성하세요.
-- **첫 연결 전에 이미지 내부에서 클라이언트를 페어링하세요.** ([클라이언트 페어링](#클라이언트-페어링) 참고):
-
+**루프백 밖으로 노출하기 전에:**
+- 앞단에 TLS 리버스 프록시(Caddy, Traefik, nginx, Cloudflare Tunnel)를 두거나, **또는** 인증서(`CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`)를 마운트하고 `CC_SERVER_INSECURE`를 해제하세요.
+- 프로바이더 시크릿(`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, `SLACK_*SECRET*`)은 읽기 전용으로 마운트한 `/app/bin/.env`에 두고, **절대** `-e`로 넘기지 마세요(이 값들이 서버 환경에 export되어 있으면 서버가 부팅을 거부합니다).
+- 첫 클라이언트를 페어링하세요:
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **시그널링 릴레이는 대체 경로입니다.** 휴대폰은 직접 경로(LAN, tailnet 또는 `wss://`)에 닿을 수 있으면 그 경로를 사용합니다. 클라이언트가 항상 서버에 직접 닿을 수 있다면 릴레이는 건너뛰세요.
+## 바이너리 실행 및 서버 시작하기
 
-## 소스에서 빌드
-
-[fvm](https://fvm.app)을 통한 [Dart SDK](https://dart.dev/get-dart), 이 저장소, 그리고 스테이징 스크립트가 요구하는 네이티브 툴체인(Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake, C++ 컴파일러)이 필요합니다. 저장소 루트에서:
+독립 실행형 아카이브를 내려받거나([설치](/ko-KR/매뉴얼/설치/)) 소스에서 빌드하세요(`scripts/natives/build_natives.sh && scripts/build_server.sh`).
 
 ```bash
-scripts/natives/build_natives.sh
-scripts/build_server.sh
-```
-
-네이티브 라이브러리는 필수입니다. 라이브러리 없이 빌드된 서버는 시작을 거부하고 누락된 라이브러리 이름을 알려 줍니다. 서버에 필요한 미디어 도구를 빠뜨리는 기본 `dart build cli` 대신 `scripts/build_server.sh`를 사용하세요. 실행 파일은 `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`에 생성되며, 아래 명령은 이 폴더가 `PATH`에 있다고 가정합니다. 미리 빌드된 [독립형 서버 아카이브](/ko-KR/매뉴얼/설치/#독립-실행형-서버)도 같은 방식으로 동작합니다.
-
-## 클라이언트 페어링
-
-새 데이터 디렉터리에는 페어링된 기기가 없으므로 `pair` 하위 명령으로 하나를 발급하세요. 첫 시작 전에 실행하거나 실행 중인 서버에 대해 실행할 수 있습니다:
-
-```bash
+# Mint a pairing key (30-day expiry; add --host <ip/dns> --client-url https://app.usectrl.dev for a web QR)
 cc_server pair --data-dir ./data --port 9030
-```
 
-클라이언트의 연결 양식에 붙여 넣을 세 가지 값을 출력합니다:
-
-```
-Connect a thin client (paste into its connect form):
-  Server      ws://localhost:9030/rpc
-  Device id   web-client
-  Pairing key <a freshly generated key>
-```
-
-`localhost`는 다른 머신에서 닿을 수 없으므로, 다른 머신이 접속할 주소를 `--host`로 전달하세요. `--client-url`을 함께 쓰면 웹 클라이언트를 미리 채운 상태로 여는, 터미널에서 스캔 가능한 QR 코드도 출력합니다:
-
-```bash
-cc_server pair --data-dir ./data --port 9030 \
-  --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
-```
-
-이 기기는 서버 소유자의 것입니다. 페어링은 워크스페이스를 만들지 않으며, 첫 워크스페이스는 소유자의 클라이언트가 온보딩 중에 만듭니다. 자격 증명은 30일 후 만료되며, 같은 `--device`로 `pair`를 다시 실행하면 새 자격 증명을 발급합니다. `pair`의 모든 플래그는 [CLI 레퍼런스](/ko-KR/매뉴얼/레퍼런스/cc-server-cli/#pair)에 있습니다.
-
-:::caution[이 QR은 휴대폰용 QR이 아닙니다]
-`--client-url`은 **웹 클라이언트**용 링크를 만듭니다. **Remote** 휴대폰 앱은 실행 중인 클라이언트의 **설정 → 나 → 내 기기**에서 발급한 QR이 필요합니다. [기기 페어링](/ko-KR/매뉴얼/사용-가이드/기기-페어링/)을 참고하세요.
-:::
-
-페어링 키는 비밀로 유지하세요. 처음 연결할 때 서버의 지문을 신뢰할 수 있는 출처와 대조하세요. 클라이언트는 나중에 신원이 바뀌는 서버를 거부하므로, 서버를 교체하면 신뢰할 수 있는 채널을 통해 다시 페어링하세요.
-
-## 서버 시작
-
-루프백에서, 같은 머신의 클라이언트에 필요한 것은 이것뿐입니다:
-
-```bash
+# Local loopback only
 cc_server --data-dir ./data --port 9030
-```
 
-다른 머신에서 접근하려면 모든 인터페이스에 바인딩합니다. TLS 없는 비루프백
-바인딩은 **시작 시 거부되므로**(`Refusing to bind non-loopback address …
-without TLS`) 인증서를 제공하세요:
-
-```bash
+# Public with TLS (non-loopback refuses to start without TLS or --insecure)
 cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
-```
 
-또는 신뢰할 수 있는 네트워크의 리버스 프록시에서 TLS를 종료하고, 그 뒤에서 `--insecure`로 서버를 시작하세요:
-
-```bash
+# Behind a TLS-terminating reverse proxy
 cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure`는 바깥쪽 리스너에만 영향을 줍니다. 클라이언트 세션은 항상 종단 간 암호화됩니다. 프록시, NAT 또는 터널 뒤에 있다면 `--public-url`을 클라이언트가 접속하는 주소로 설정하세요. 기본값은 로컬 바인딩입니다. 서버가 직접 관리하는 터널은 [CLI 레퍼런스](/ko-KR/매뉴얼/레퍼런스/cc-server-cli/#도달-가능성과-tls)의 `--tunnel`을 보거나, **설정 → 서버 → 연결 및 상태**에서 **이 서버 공유**를 켜세요.
+유휴 RAM을 낮게 유지하려면 systemd/launchd 아래에서 `DART_VM_OPTIONS=--new_gen_semi_max_size=8`을 사용하세요. 시작 줄 `cc_server exposure:`에서 `bind`, `tls`, `relay`, `tunnel`, `owner`, `sandbox=native|off|unavailable`을 확인하세요.
 
-서버는 `SIGINT`/`SIGTERM`을 받을 때까지 실행됩니다. 유휴 메모리를 줄여 주는 `DART_VM_OPTIONS=--new_gen_semi_max_size=8`을 설정하고 systemd나 launchd 아래에 두세요.
+- **로그인 선택:** `cc_server connect status|enable --url …|disable`을 실행하거나 `CC_CONNECT_URL`을 설정하세요(`hosted`, `off`, 또는 URL).
+- **웹 오리진:** `cc-webapp`을 직접 호스팅한다면 해당 오리진을 `--allowed-origins`에 추가하세요(기본값은 `https://app.usectrl.dev`와 루프백입니다).
+- **엔드포인트:** `GET /healthz`는 공개이며, `POST /mcp`와 `GET /sse`는 항상 `Authorization: Bearer <token>`이 필요합니다.
 
-### 시작 줄 읽기
+## 데스크톱 또는 웹 클라이언트 연결하기
 
-`cc_server exposure:`로 시작하는 줄은 서버에 도달할 수 있는 범위(`bind`, `tls`, `relay`, `tunnel`), 서버 소유자가 기록되어 있는지(`owner`), 이 머신에서 에이전트가 실행되는 방식(`sandbox`)을 나타냅니다:
+- **새 데스크톱 또는 웹 앱:** **서버에 연결**을 클릭하고 `ws(s)://…/rpc` URL과 **초대 코드** 또는 **기기 ID + 페어링 키**(**페어링 키 사용** 아래)를 입력하세요. 또는 **페어링 링크 붙여넣기**를 사용하세요(연결하기 전에 서버를 미리 보여 줍니다).
+- **데스크톱에서 서버 추가 / 전환:** **설정 → 서버 → 연결 및 상태 → 서버 추가**를 열면(LAN 및 tailnet 검색 포함), **전환**을 클릭해 재시작 없이 실시간으로 바꿀 수 있습니다.
 
-- `sandbox=native`: 모든 에이전트 실행이 OS 샌드박스로 감싸집니다.
-- `sandbox=off`: `--sandbox off`로 서버를 시작했으므로, 모든 구성원의 에이전트가 이 머신에서 제한 없이 실행됩니다.
-- `sandbox=unavailable`: 호스트에 샌드박스 백엔드가 없으므로(Windows, 또는 `bwrap`과 `socat`이 없는 Linux), 서버 소유자가 책임지는 에이전트 실행만 시작됩니다. 그 밖의 사람의 실행은 "이 서버에는 샌드박스가 없으므로 서버 소유자만 여기서 에이전트를 실행할 수 있습니다."라는 메시지와 함께 거부됩니다.
+:::note[자주 발생하는 연결 오류]
+- **브라우저 차단됨:** 해당 오리진을 `--allowed-origins`에 추가하세요.
+- **서버 ID 변경됨:** 클라이언트는 서버 지문을 고정해 두므로, 다시 페어링하기 전에 별도 경로로 확인하세요.
+- **포트 사용 중:** 로컬 데스크톱 서버를 중지하거나 다른 `--port`를 지정하세요.
+- **이 워크스페이스의 멤버가 아님:** 워크스페이스 관리자에게 초대를 요청하세요.
+:::
 
-[샌드박스 정책 구성](/ko-KR/매뉴얼/사용-가이드/샌드박스-정책/#에이전트-실행이-샌드박스로-감싸지는지-확인)을 참고하세요.
+## 플릿 워커(`cc_worker`) 연결하기
 
-## 클라이언트 연결
+플릿 워커는 영구 상태를 보관하지 않고 임대받은 작업을 실행합니다. `cc_server`와 같은 릴리스에서 빌드하세요:
 
-- **데스크톱 앱**: 첫 실행 화면에서 **서버에 연결**을 클릭하거나, 나중에 **설정 → 서버 → 연결 및 상태**에서 서버를 추가합니다. [원격 서버 연결](/ko-KR/매뉴얼/사용-가이드/원격-서버-연결/)을 참고하세요.
-- **웹 클라이언트**: [app.usectrl.dev](https://app.usectrl.dev)(또는 직접 만든 웹 빌드 사본)를 열고 **서버에 연결**을 클릭한 다음, 서버 URL과 **페어링 키 사용**에서 기기 ID, 페어링 키를 입력합니다.
-- **휴대폰**: 실행 중인 클라이언트에서 **Remote** 앱을 페어링하세요. [기기 페어링](/ko-KR/매뉴얼/사용-가이드/기기-페어링/)을 참고하세요.
+:::note[현재 범위]
+일반 에이전트 디스패치는 플릿 워커를 사용하지 않습니다. 워커는 `agentRun` 작업의 `CC_JOB_COMMAND`를 새 클론에서 샌드박스 없이 실행하며, `pipelineStep`, `codeIndex`, `goldenRender`는 `git` 프로브를 실행하고, `benchmark`와 `evalBatch`는 지원되지 않습니다.
+:::
 
-`cc_server`는 웹 번들을 제공하지 않습니다(`GET /`는 404를 반환합니다). 웹 클라이언트는 직접 HTTPS 호스트에 올리고(`cc-webapp` 이미지가 이를 수행합니다), 그 출처를 `--allowed-origins`에 추가하세요. 기본값은 `https://app.usectrl.dev`와 루프백만 허용합니다. `scripts/build_web.sh` 대신 웹 번들을 직접 빌드한다면, 이후 `node tool/stage_resource_assets.mjs build/web`으로 편집기의 리소스 파일을 준비하세요.
-
-## 사람들이 로그인하는 방법 선택
-
-서버 소유자로 처음 연결하는 클라이언트는 이 서버가 GitHub, Google Calendar, Linear
-로그인을 어떻게 처리할지 묻습니다. **Control Center의 앱 사용**, **내 앱 사용**,
-**사용자 지정 Connect 서버 사용** 중 하나입니다. 터미널에서는 같은 선택을 다음과 같이
-합니다.
-
-```bash
-cc_server connect status --data-dir ./data
-cc_server connect enable --url https://connect.example.com --data-dir ./data
-cc_server connect disable --data-dir ./data
-```
-
-대신 서버의 환경이나 `.env`에 `CC_CONNECT_URL`(`hosted`, `off` 또는 URL)을 지정하면 선택이 고정됩니다. **내 앱 사용**을 고르면 각 프로바이더를 **설정 → 서버 → 싱글 사인온 → 프로바이더 앱**에 등록합니다. **내 GitHub 앱 만들기**로 GitHub를 한 번에 설정할 수 있습니다. [GitHub App 만들기](/ko-KR/매뉴얼/사용-가이드/github-app/)와 [Control Center Connect](/ko-KR/매뉴얼/레퍼런스/connect/)를 참고하세요.
-
-Connect를 통한 로그인에는 공개 주소가 필요하지 않습니다. 서버 자체 앱을 통한 로그인은 브라우저를 서버로 돌려보내므로, `--public-url`을 사람들의 브라우저가 도달할 수 있는 주소로 설정하세요. 워크스페이스 관리자는 **설정 → 워크스페이스 → 연동**에서 한 워크스페이스에 대해 이 선택을 재정의할 수 있습니다.
-
-## 포트를 노출하기 전에
-
-- **MCP에는 토큰이 필요합니다.** `POST /mcp` 또는 `GET /sse`에 대한 모든 요청은, 루프백을 포함해, `Authorization: Bearer <token>`을 보내야 합니다. 서버 소유자는 **설정 → 서버 → MCP 서버**에서 토큰을 확인하고 교체합니다. [MCP 서버 사용](/ko-KR/매뉴얼/사용-가이드/mcp-서버/)을 참고하세요.
-- **`GET /healthz`는 공개입니다.** 포트에 접근할 수 있는 누구에게나 서버의 ID, 이름, 신원 지문, 버전을 알려 줍니다.
-
-모든 플래그, 환경 변수, 하위 명령은 [`cc_server` CLI 레퍼런스](/ko-KR/매뉴얼/레퍼런스/cc-server-cli/)에 있습니다. 알 수 없는 플래그는 조용히 무시되므로, 플래그가 효과가 없는 것 같으면 시작 줄을 확인하세요.
+1. **빌드:** `cd apps/cc_worker && fvm dart build cli`(바이너리 위치: `build/cli/<os_arch>/bundle/bin/cc_worker`).
+2. **페어링:** `cc_server pair --data-dir <dir> --device my-worker --label "Build box"`를 실행하고 키를 권한이 제한된 파일에 저장하세요.
+3. **실행:**
+   ```bash
+   ./build/cli/<os_arch>/bundle/bin/cc_worker \
+     --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
+   ```
+   선택 플래그: `--name`, `--max-jobs <n>`(기본값 `4`), 클론 디렉터리용 `CC_WORKER_CACHE`.
+4. **관리:** **관측 가능성 → 실시간 → 워커**를 열어 워커를 **드레인**, **다시 시작**, **해지**, 또는 **제거**하고 **작업**을 확인하세요.
 
 ## 관련 가이드
 
-- [원격 서버 연결](/ko-KR/매뉴얼/사용-가이드/원격-서버-연결/)
-- [기기 페어링](/ko-KR/매뉴얼/사용-가이드/기기-페어링/)
-- [플릿 워커 실행](/ko-KR/매뉴얼/사용-가이드/플릿-워커-실행/)
+- [휴대폰 앱과 기기 페어링](/ko-KR/매뉴얼/사용-가이드/기기-페어링/)
 - [백업 및 복원](/ko-KR/매뉴얼/사용-가이드/백업-및-복원/)
-- [Connect 서버 실행](/ko-KR/매뉴얼/사용-가이드/connect-서버-실행/)
+- [Control Center Connect 호스팅하기](/ko-KR/매뉴얼/사용-가이드/connect-서버-실행/)
+- [MCP 클라이언트와 서버 연결](/ko-KR/매뉴얼/사용-가이드/mcp-서버/)
 
 ## 관련 개념
 
-- [배포와 클라이언트](/ko-KR/매뉴얼/개념/배포/)
-- [원격 제어와 모바일](/ko-KR/매뉴얼/개념/원격-제어/)
+- [아키텍처 및 배포](/ko-KR/매뉴얼/개념/아키텍처/)
+- [cc_server CLI 및 백업 레퍼런스](/ko-KR/매뉴얼/레퍼런스/cc-server-cli/)

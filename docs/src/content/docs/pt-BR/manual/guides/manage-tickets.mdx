@@ -1,108 +1,62 @@
 ---
-title: Criar e gerenciar tickets
-description: Crie tickets, conduza-os pelo ciclo de vida, aplique etiquetas e vínculos e registre quem é responsável por quê.
+title: Tickets e projetos
+description: Crie e acompanhe tickets, agrupe-os em projetos, atribua responsáveis e delegue trabalho a agentes.
 slug: pt-BR/manual/guias/gerenciar-tickets
-sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
+sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
 ---
 
-Os tickets são criados no provedor de tickets do espaço de trabalho: **Local** por padrão, ou o Linear (veja [Configurar a integração com o Linear](/pt-BR/manual/guias/integracao-linear/)).
+Tickets acompanham unidades de trabalho dentro de um espaço de trabalho, usando por padrão o provedor **Local** (ou o Linear; veja [Linear e rastreadores externos](/pt-BR/manual/guias/integracao-linear/)). **Projetos** agrupam tickets em torno de um objetivo compartilhado, localmente.
 
 ## Criar um ticket
 
-### Pela interface
+- **No app:** abra **Tickets** na barra lateral, clique em **Novo ticket**, informe um **Título** (obrigatório) e, opcionalmente, uma **Descrição** em markdown, **Status** (`To do` ou `Backlog`), **Prioridade**, **Responsável** (pessoa, agente ou equipe) e **Projeto**, depois clique em **Criar**. Ative **Criar mais** para entrada rápida.
+- **A partir de um agente:** peça em um espaço (por exemplo, *“Crie um ticket para corrigir o timeout de login em conexões lentas”*). O agente chama `create_ticket` e pede aprovação.
 
-1. Clique em **Tickets** na barra lateral do espaço de trabalho.
-2. Pressione **Novo ticket**.
-3. Preencha:
-   - **Título** — resumo breve. É o único campo obrigatório.
-   - **Descrição** — markdown, com uma barra de formatação.
-   - **Status** — **A fazer** (o padrão) ou **Backlog**.
-   - **Prioridade** — nenhuma, urgente, alta, média ou baixa.
-   - **Responsável** — você mesmo ou qualquer agente do espaço de trabalho.
-   - **Projeto** — agrupamento opcional.
-4. Pressione **Criar**, ou ative antes **Criar mais** para manter a caixa de
-   diálogo aberta e inserir tickets rapidamente.
+## Atualizar, rotular, vincular e excluir tickets
 
-### A partir de um agente
+- **Status:** altere-o pelo painel de propriedades, pelo menu do botão direito ou pela barra flutuante de seleção múltipla. Reabra tickets **Concluído** ou **Cancelled** a qualquer momento. (Somente agentes definem **Falhou**; veja [Configuração de agentes e ciclo de vida de tickets](/pt-BR/manual/referencia/configuracao-de-agentes/#ciclo-de-vida-de-tickets).)
+- **Etiquetas:** selecione uma ou mais linhas pelas caixas de seleção na lista de tickets, abra **Etiquetas** na barra flutuante e escolha uma etiqueta (ou **Limpar etiquetas**). Agentes podem criar novas etiquetas.
+- **Relações:** no card **Relações** de um ticket (ou clique com o botão direito → **Relacionar com**), adicione **Subtarefa de…**, **Pai de…**, **Bloqueado por…**, **Bloqueando…**, **Relacionado a…** ou **Duplicado de…**.
+- **Pull requests:** vincule PRs abertos pelo card **Pull requests vinculados**.
+- **Colaboradores:** adicione agentes envolvidos em **Adicionar colaborador** (registra apenas a participação; não concede acesso).
+- **Excluir:** use **Excluir ticket** no painel de propriedades, no menu do botão direito ou na barra flutuante.
 
-Peça a um agente em um espaço:
-
-> Crie um ticket para corrigir o problema de timeout de login em conexões
-> lentas.
-
-Ela chama a ferramenta `create_ticket`, que pede a sua aprovação antes de ser executada.
-
-## Atualizar o status de um ticket
-
-Altere-o pela linha **Status** na barra de propriedades do ticket, pelo submenu **Status** do menu de clique com o botão direito no ticket, ou pelo chip **Status** na barra flutuante depois de selecionar vários tickets.
-
-Você pode mover um ticket para qualquer status listado no seletor, inclusive reabrir um ticket **Concluído** ou **Cancelled**. Somente agentes marcam um ticket como **Falhou**. Os agentes seguem o ciclo de vida descrito na [Referência do ciclo de vida do ticket](/pt-BR/manual/referencia/ciclo-de-vida-de-tickets/).
-
-As mudanças de status emitem eventos de domínio que podem disparar pipelines. Consulte [Configurar gatilhos de pipeline](/pt-BR/manual/guias/gatilhos-de-pipeline/).
-
-## Atribuir um ticket
-
-1. Abra o ticket.
-2. Na barra de propriedades, defina o **Responsável** como você mesmo ou como um agente.
-
-:::caution[Atribuir não inicia nenhum trabalho]
-A atribuição registra a responsabilidade. Para colocar um agente para trabalhar, envie a ele uma mensagem em um espaço (veja [Delegar trabalho a agentes](/pt-BR/manual/guias/delegar-tickets/)), ou dê a um pipeline um gatilho **Ticket atribuído**.
+:::note[Rastreadores externos]
+Excluir um ticket sincronizado o remove apenas localmente; ele pode reaparecer na próxima sincronização, a menos que seja excluído no rastreador externo.
 :::
 
-## Adicionar etiquetas
+## Delegar trabalho a um agente ou equipe
 
-As etiquetas são aplicadas a partir da lista de tickets, e não de um ticket individual.
+Atribuir um ticket a um agente individual apenas registra a responsabilidade. Para iniciar o trabalho:
 
-1. Passe o cursor sobre uma linha da lista de tickets e marque sua caixa de
-   seleção. Marque quantas precisar; uma barra flutuante aparece assim que algo
-   estiver selecionado.
-2. Nessa barra, abra o chip **Etiquetas**.
-3. Escolha uma etiqueta. Ela é adicionada a todos os tickets selecionados que ainda não a tenham; as etiquetas existentes nunca são apagadas. **Limpar etiquetas** remove todas elas. O seletor lista as etiquetas que já estão em algum ticket do espaço de trabalho; um agente pode adicionar um nome novo.
+1. Abra (ou crie) um espaço e mencione o agente com `@`.
+2. Referencie o ticket com `#` (o composer autocompleta os tickets) e descreva o que você quer que seja feito.
 
-## Vincular tickets
+Atribuir um ticket a uma **equipe** aciona automaticamente o líder da equipe, que delega subtarefas aos membros.
 
-As relações ficam no cartão **Relações** do ticket, na barra de propriedades,
-ou atrás de **Relacionar com** no menu de contexto da lista.
+Agentes também podem dividir o trabalho sozinhos com `delegate_task`, criando um ticket filho atribuído a outro agente. Quando esse ticket filho termina, falha ou é cancelado, o agente pai é despertado. O servidor impõe uma profundidade máxima de **3**, bloqueia ciclos e limita a autonomia e o orçamento.
 
-1. Abra o ticket e encontre o cartão **Relações**.
-2. Pressione o controle de adicionar e escolha a relação: **Subtarefa de…**, **Pai de…**, **Bloqueado por…**, **Bloqueando…**, **Relacionado a…** ou **Duplicado de…**.
-3. Escolha o ticket de destino.
+## Organizar o trabalho com projetos
 
-Cada relação listada abre o ticket vinculado ao clicar e pode ser removida ao passar o cursor sobre ela.
+Projetos são agrupamentos exclusivos do Control Center (não são sincronizados com o Linear).
 
-## Vincular um pull request
+1. Expanda **Tickets** na barra lateral e clique em **Novo projeto**.
+2. Preencha o **Nome do projeto**, uma **Descrição** opcional e a **Cor**, depois clique em **Criar projeto**.
+3. Adicione tickets um a um pelo **Projeto** no painel de propriedades do ticket ou no menu do botão direito (um ticket pertence a no máximo um projeto), ou clique em **Novo ticket** dentro da visão geral do projeto.
 
-No cartão **Pull requests vinculados** na barra de propriedades, pressione **Vincular pull request** e escolha um pull request aberto.
+Cada visão geral do projeto mostra uma barra de progresso de concluídos sobre o total e os tickets agrupados por status. Use o menu `…` para **Marcar como concluído** / **Marcar como ativo**, **Arquivar** / **Restaurar**, **Editar projeto** ou **Excluir projeto** (os tickets são mantidos sem projeto). Agentes gerenciam tickets, não projetos.
 
-## Adicionar colaboradores
-
-Os colaboradores são uma lista no ticket: quem está envolvido e com qual papel. Eles não concedem acesso a nada.
-
-1. Abra o ticket.
-2. Pressione o controle de pessoa com sinal de mais no cartão **Adicionar
-   colaborador**.
-3. Escolha um agente.
-
-Para colocar um agente em uma conversa, adicione-o como participante pelo cabeçalho do espaço; veja [Espaços](/pt-BR/manual/guias/espacos/).
-
-## Excluir um ticket
-
-Use **Excluir ticket** na parte inferior da barra de propriedades, no menu de
-contexto ou na ação de exclusão da barra flutuante depois de selecionar vários
-tickets.
-
-:::caution[A exclusão é somente local]
-Um ticket que veio de um rastreador externo não é excluído lá, então ele pode reaparecer na próxima sincronização. As suas subtarefas permanecem, como tickets de nível superior.
+:::note[Orquestrações]
+Aprovar um plano no [Plan Studio](/pt-BR/manual/guias/plan-studio/) cria automaticamente um projeto e registra nele o ticket pai.
 :::
 
 ## Guias relacionados
 
-- [Delegar trabalho a agentes](/pt-BR/manual/guias/delegar-tickets/)
-- [Organizar o trabalho com projetos](/pt-BR/manual/guias/projetos/)
-- [Conversar com um agente](/pt-BR/manual/guias/conversar-com-agente/)
-- [Referência do ciclo de vida de tickets](/pt-BR/manual/referencia/ciclo-de-vida-de-tickets/)
+- [Espaços e conversas](/pt-BR/manual/guias/espacos/)
+- [Criar e configurar agentes](/pt-BR/manual/guias/criar-agente/)
+- [Modo plano e Plan Studio](/pt-BR/manual/guias/plan-studio/)
+- [Linear e rastreadores externos](/pt-BR/manual/guias/integracao-linear/)
 
 ## Conceitos relacionados
 
-- [Tickets](/pt-BR/manual/conceitos/tickets/)
-- [Eventos de domínio](/pt-BR/manual/referencia/eventos-de-dominio/#tickets)
+- [Tickets, pipelines e orquestração](/pt-BR/manual/conceitos/tickets/)

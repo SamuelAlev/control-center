@@ -1,83 +1,59 @@
 ---
-title: Munka a Plan Studióban
-description: Terv átnézése, szerkesztése, becslése, diffelése és jóváhagyása a Plan Studio szerkesztőjében, valamint paraméterezett playbookok futtatása.
+title: Tervezési mód és Tervstúdió
+description: Kérjen az ügynöktől strukturált tervet vagy teljes csapatszintű orchestrációt, vizsgálja meg a költséget és a kockázatot a Tervstúdióban, és egyetlen jóváhagyással futtassa le.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Arról, hogy mi az az orchestráció és a tervdokumentum, lásd: [Orchestráció](/hu-HU/kezikonyv/fogalmak/orchestracio/) és [Tervmód használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/tervmod/).
+Ha egy feladat túl nagy vagy túl kockázatos ahhoz, hogy azonnal szerkesztésekbe kezdjen, kérjen előbb tervet. A Control Center két tervezési munkafolyamatot kínál, mindkettőt a **Plan Studio**ban tekintheti át:
 
-## Terv megnyitása
+- **Tervezési mód (`/plan`):** egy ügynök csak olvasva kutat, és lépésenkénti tervet nyújt be, amely jóváhagyás után ugyanabban a beszélgetésben fut le.
+- **Orchestráció (`Orchestrate` mód):** egy orchestrátor (általában a CEO-ügynöke) nagy célokat szerepkörökre, részjegyekre, opcionális kutatási és vitafázisokra, majd szintézisre bont; a jóváhagyás futtatható pipeline-ná alakítja.
 
-Egy terv ahhoz a beszélgetéshez tartozik, amely létrehozta: nyomja meg a **Nyitott** gombot a beszélgetésben lévő terv sorában, és a Plan Studio szerkesztőfülként nyílik meg mellette.
+## Tervezési mód (`/plan`)
 
-Az összes terv megtekintéséhez válassza a **Tervek** lehetőséget a parancspalettán (⌘K).
+Váltson a beszélgetés módját **Terv** módra a módválasztó legördülő menüben (a szerkesztőmező bal alsó sarkában), a `Shift+Tab` billentyűkombinációval vagy a `/plan <request>` paranccsal.
 
-Egy **tervdokumentumot** csak olvasható módban nyit meg a rendszer, a gráf fölött az ügynök által feltett tisztázó kérdésekkel és a kapott válaszokkal; Ön átnézi, megbecsüli, majd jóváhagyja vagy elutasítja, és egy jóváhagyott dokumentum mutatja az egyes lépések élő állapotát.
+1. Az ügynök fájlokat olvas, és tisztázó kérdéseket tesz fel, de semmit sem szerkeszt.
+2. Strukturált tervkártyát nyújt be a csevegésben. Ha a futtatás `submit_plan` nélkül fejeződik be, látható figyelmeztetés jelenik meg; ezt olvassa el, ne csak a *befejezett* jelvényt.
+3. Kattintson a **Nyitott** gombra, hogy a Tervstúdióban megnézze (ha 30 másodpercen belül érkezik meg, és Ön figyeli, automatikusan megnyílik).
+4. **Módosítás:** a jóváhagyásra váró terv alatt a csevegésben válaszolva kérhet változtatásokat.
+5. **Jóváhagyás:** kattintson a **Jóváhagyás és futtatás** gombra (csevegésben) vagy a **Terv jóváhagyása** gombra (Tervstúdióban). A beszélgetés visszavált **Ügynök** módba, és minden lépést közvetlenül a szálban futtat.
 
-## A DAG szerkesztése
+## Orchestráció futtatása
 
-Egy **orchestráció** szerkeszthető, amíg javasolt állapotban van. A vászon billentyűzettel vezérelhető:
+1. Nyisson meg vagy hozzon létre egy teret **horgonyjeggyel**, és ha szeretné, váltsa a beszélgetés módját **Orchestrálás** módra.
+2. `@`-említse meg az orchesztrátort (például `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Kattintson a javaslatkártyán lévő **Nyitott** gombra, hogy a Tervstúdióban átnézze, szerkessze és becsülje meg.
+4. Kattintson a **Terv jóváhagyása** gombra (ehhez a tér tárolóihoz írási hozzáférés szükséges). A jóváhagyás felveszi az új szerepköröket, létrehoz egy csapatot és egy projektet, és az Ön nevében futó, determinisztikus pipeline-t indít el.
+5. Kövesse nyomon a haladást a horgonyjegyen, a tér tervsorában vagy a **Pipeline-ok** futtatási oldalon. Ha a költés eléri a terv keretét, a futtatás szünetel, amíg a **Plafon emelése** gombra nem kattint. A korai leállításhoz használja az **Orchestráció megszakítása** vagy a **Futtatás megszakítása** gombot.
 
-1. Nyomja meg az **n** billentyűt egy lépés hozzáadásához. „Új lépés” néven, kijelölve jelenik meg; nevezze át a jobb oldali ellenőrző panelen.
-2. Nyomja meg az **e** billentyűt azon a lépésen, amelynek előbb kell futnia, majd kattintson a tőle függő lépésre (vagy jelölje ki, és nyomjon **Enter**-t) egy függőség összekapcsolásához.
-3. Nyomja meg az **x** billentyűt a kijelölt lépés legújabb függőségének elvágásához, vagy a pontos függőségeket az ellenőrző panel függőségszerkesztőjében kapcsolhatja be és ki.
-4. Nyomja meg a **Törlés** billentyűt a kijelölt lépés eltávolításához.
+## Munka a Tervstúdióban
 
-Az ellenőrző panelen a lépés leírását, szerepét és kimeneti sémáját is szerkesztheti. A szerkesztések rövid szünet után új revízióként mentődnek; az érvényesítési hiba, amely a jóváhagyási sávban látható, blokkolja a mentést, amíg ki nem javítja.
+Bármely tervet megnyithat a beszélgetés kártyájáról, vagy megnyomhatja a `Cmd/Ctrl+K` → **Tervek** billentyűkombinációt. A `/plan` által létrehozott tervdokumentumok csak olvashatók; az **orchestráció** javaslatai a javaslat állapotában szerkeszthetők:
 
-A kutatási, megbeszélési és szintézislépések csak olvashatók, ahogy minden olyan lépés is, amelynek munkája már lefutott.
+- **Gráf szerkesztése (billentyűzettel):** `n` lépést ad hozzá, `e` függőséget köt össze (majd kattintson a célra vagy nyomja le az `Enter` billentyűt), `x` levágja a legutóbbi függőséget, a `Delete` pedig a kijelölt lépést törli. A leírásokat, szerepeket és kimeneti sémákat a jobb oldali vizsgálóban szerkesztheti (a kutatás, a megbeszélés, a szintézis és a már lefutott lépések csak olvashatók).
+- **Költség, idő és kockázat becslése:** kattintson a jóváhagyási sávban a **Becslés** gombra a lépésenkénti költség- és időtartományok, valamint a hatókör megtekintéséhez (*"Nincs még előzmény"* azt jelenti, hogy ismeretlen, nem azt, hogy olcsó).
+- **Eltérések és verziók visszaállítása:** nyissa meg a bal oldalon a **Verziók** elemet a felülvizsgálatok összehasonlításához vagy egy javasolt terv visszaállításához.
+- **Jóváhagyás vagy folytatás:** **Terv jóváhagyása**, **Elutasítás**, **Csomópont folytatása** (szüneteltetett lépéshez) vagy **Futtatás megszakítása**. A **telefonon** egyes lépéseket is jóváhagyhat (**Kijelöltek jóváhagyása és futtatása**), majd később további lépéseket is hozzáadhat (**További lépések jóváhagyása**).
 
-Ha az orchestrátor átdolgozta a tervet, amíg szerkesztett, a mentést a rendszer ezzel utasítja el: „A terv továbbment”. Nyissa meg újra az aktuális revíziót, és ismételje meg a szerkesztést.
+## Playbook futtatása
 
-## Költség-, idő- és kockázatbecslések olvasása
+A **playbook** egy mentett tervsablon, amelynek `{{param}}` helyőrzői vannak:
 
-Nyomja meg a **Becslés** gombot a jóváhagyási sávban.
+1. A Tervek központ **Playbookok** szakaszában (vagy `Cmd/Ctrl+K`) kattintson egy playbookon a **Futtatás** gombra.
+2. Töltse ki a paramétereket, a **Horgonyjegy** mezőben válasszon egy jegyet, majd kattintson a **Terv javaslása** gombra.
 
-- Minden lépés kap egy jelvényt a költségtartománnyal és a mögötte álló korábbi futtatások számával, vagy a „Még nincs előzmény” feliratot, ha a lépés szerepe még soha nem futott. Jelöljön ki egy lépést az időtartam-tartományához és hatósugarához (az érintett fájlok és szimbólumok), vagy „ismeretlen” feliratot, ha a lépés nem nevez meg egyet sem.
-
-Kezelje a „Még nincs előzmény” feliratot úgy, mint „senki sem tudja”, nem úgy, mint „olcsó”. A költségkeret a futtatást akkor is visszatartja, amikor az már fut; lásd: [Orchestráció](/hu-HU/kezikonyv/fogalmak/orchestracio/#a-költségkeret-visszatartja-a-futást).
-
-## Egy revízió összevetése egy korábbi javaslattal
-
-Minden szerkesztés és az orchestrátor minden revíziója hozzáadódik az orchestrációs terv bal oldalán lévő **Verziók** panelhez.
-
-1. Kattintson egy revízióra, hogy összevesse az aktuális javaslattal.
-2. Ha a terv még javasolt állapotban van, kattintson egy revízió visszatekerés ikonjára, hogy visszatérjen hozzá.
-
-## Terv jóváhagyása, elutasítása vagy kiterjesztése
-
-A **Terv jóváhagyása** a jóváhagyási sávban minden lépést jóváhagy; az **Elutasítás** eldobja a tervet. A jóváhagyáshoz, a revízió mentéséhez, a **Kijelöltek jóváhagyása** és a **Csomópont folytatása** művelethez írási hozzáférés szükséges a tér tárolóihoz.
-
-Amint egy orchestráció végrehajtás alatt áll, a sáv megváltozik:
-
-- Ha egy lépés futás közben megállt, hogy kérdezzen, jelölje ki, és nyomja meg a
-  **Csomópont folytatása** gombot a folytatásához.
-- Nyomja meg a **Futtatás megszakítása** gombot a teljes orchestráció leállításához.
-
-A **Csomópont folytatása** és a **Kijelöltek jóváhagyása** annak a személynek a nevében működik, akinek a nevében a futtatás fut (munkaterület-adminisztrátor, ha a futtatás senki nevében nem fut). Egy végrehajtás alatt álló tervdokumentum csak a **Futtatás megszakítása** gombot kínálja.
-
-Telefonon a **Tervek** a munkaterület tervdokumentumait sorolja fel. Ott jóváhagyhat egy teljes tervet, vagy csak a kijelölt lépéseket (**Kijelöltek jóváhagyása és futtatása**), és később további lépéseket is jóváhagyhat (**További lépések jóváhagyása**).
-
-## Playbook futtatása paraméterekkel
-
-A playbook egy mentett tervsablon, amelynek céljában, a lépéscímeiben, a leírásaiban és a promptjaiban `{{param}}` helyőrzők állnak.
-
-1. A központ **Playbookok** szakaszában nyomja meg a playbook **Futtatás** gombját (vagy válassza ki a playbookot a ⌘K palettán).
-2. Töltse ki a paramétereket.
-3. Válassza ki a **Horgonyjegy** elemet, amelyhez a tervet javasolja, majd nyomja meg a **Terv javaslása** gombot.
-
-A playbook futtatása csak **javasol** egy tervet: a Plan Studióban javasoltként nyílik meg, és semmi sem fut, amíg jóvá nem hagyja.
-
-Az ügynökök a `create_playbook` és `run_playbook` eszközökkel hoznak létre és futtatnak playbookokat; lásd az [MCP-eszközök referenciáját](/hu-HU/kezikonyv/referencia/mcp-eszkozok/).
+A playbook futtatása csak tervet javasol — semmi sem fut, amíg nem hagyja jóvá.
 
 ## Kapcsolódó útmutatók
 
-- [Tervmód használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/tervmod/): hogyan készít az ügynök tervdokumentumot a `submit_plan` hívással
-- [Orchestráció futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/orchestracio-futtatasa/): az egyszeri jóváhagyás életciklusa a beszélgetés oldaláról
-- [Pipeline létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/): amikor olyan logikára van szüksége, amit egy playbook nem tud kifejezni
-- [Pipeline-futtatások figyelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-ok-figyelese/): egy jóváhagyott terv motoroldali nézete
+- [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
+- [Pipeline-ok és indítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
+- [Hosszú távú célok](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
+- [Jegyek és projektek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
 
 ## Kapcsolódó fogalmak
 
-- [Orchestráció](/hu-HU/kezikonyv/fogalmak/orchestracio/)
+- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)

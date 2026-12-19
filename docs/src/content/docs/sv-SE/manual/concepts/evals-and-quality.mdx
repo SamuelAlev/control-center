@@ -1,67 +1,44 @@
 ---
 title: Utvärderingar och kvalitet
-description: Eval-sviter och revisionsfästa skillkampanjer, och hur du tolkar deras bevis.
+description: Hur enskilda utvärderingssviter för en uppgift och revisionsfästa skillkampanjer mäter agenters beteende, och hur du läser deras underlag på ett försiktigt sätt.
 slug: sv-SE/handbok/koncept/utvarderingar-och-kvalitet
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Observability → Kvalitet** innehåller både eval-sviter för enskilda uppgifter
-och parade skillkampanjer. En skillkampanj mäter ett paket så som det används av
-en viss modell och en viss harness, inte kvaliteten på dess Markdown i sig.
+**Observability → Kvalitet** spårar två slags kvalitetskontroller: enskilda **utvärderingssviter** för en uppgift och parade **skill-kampanjer**.
 
 ## Eval-sviter
 
-En **eval-svit** är en arbetsytsbunden definition av en uppgift som ska köras
-mot en agent: en prompt, en målagent och ett läge, valfri uppsättning, en
-valfri fixture med fastnålad SHA och en lista med bedömare. Bedömarna är
-deterministiska i första hand; en domare med LLM-rubrik täcker det som
-kontrollerna inte kan uttrycka.
-
-Fem startsviter sås in när en arbetsyta skapas. De täcker orkestreringsförslag, en granskning som hittar en inplanterad bugg, att planläge förblir skrivskyddat, att planläge tar fram en plan och en tur och retur för ett ärende. Äldre arbetsytor fylls inte på i efterhand.
-
-Fliken Kvalitet listar varje svit med dess senaste körningar. Servern kan inte köra en svit: **Kör** slutar med „Kunde inte köra sviten”.
+En **eval-svit** definierar ett upprepbart test mot en agent: prompt, målagent och läge, valfri fixtur vid en fastlåst SHA samt bedömare (deterministiska kontroller först, en LLM-rubrikbedömare för resten). Nya arbetsytor får fem startsviter som täcker orkestreringsförslag, granskning av buggfynd, planläge som skrivskyddat, planutdata och ärendens tur och retur. *(Obs: servern kan för närvarande inte köra sviter direkt – att klicka på **Kör** rapporterar `"Couldn't run the suite"`.)*
 
 ## Skillkampanjer
 
-En kampanj jämför två varianter under samma uppgift och exekveringskonfiguration.
-Kandidaten saknas, är normalt tillgänglig, läses in explicit eller jämförs med en
-tidigare revision eller en fast omgivande skillsuppsättning. Dessa svarar på
-olika frågor; tvingad inläsning är en diagnostik, inte en poäng för vanlig
-upptäckt. [Skillguiden](/sv-SE/handbok/how-to-guider/hantera-skills/#utvärdera-en-skill)
-förklarar hur du väljer en jämförelse och godkänner en budgeterad körning.
+En **skill-kampanj** mäter om ett skill-paket faktiskt hjälper en specifik modell och harness på en uppgiftskorpus, fastlåst till **hashen för hela paketet** (`SKILL.md`, skript, referenser, tillgångar) plus korpusen, adaptern, leverantören och modellen. Om någon fil i skillen ändras blir tidigare underlag ogiltigt.
 
-Bevis tillhör en exakt **hash för hela paketet**: `SKILL.md`, metadata, skript, referenser och resurser. Servern fäster också uppgiftsmängden, adaptern, leverantören och modellen. Att redigera en referens ogiltigförklarar aktuella bevis även om `SKILL.md` är oförändrad. Ett modellalias registrerar vad som begärdes, inte leverantörens oföränderliga vikter.
+- **Matchade grupper:** jämför kandidat *frånvarande*, *tillgänglig*, *tvingad inläsning* (endast diagnostik), *föregående mot nuvarande* eller *sammansättning* mot en identisk baslinje med färsk kontext, hem och fixtur per försök.
+- **Nio medföljande korpusar:** lokala pilotuppgifter som täcker nytta, dirigering, säkerhet, överföring och sammansättning (inte ett offentligt referenstest).
+- **Förlopp och återhämtning:** överlever återanslutningar; avbrytning behåller delresultat; när servern startar om markeras oavslutat arbete som *avbrutet* i stället för att tyst förbruka krediter igen.
 
-Varje försök får färskt kontext-, hem- och fixture-tillstånd. Parade varianter använder samma policy och uppgiftsvillkor utom den deklarerade skillinterventionen. Målet saknas betyder att kandidatens metadata och filer är otillgängliga, inte att alla bakgrundsinstruktioner eller skills har tagits bort.
+## Att läsa underlag försiktigt
 
-Förloppet överlever återanslutningar. Avbrytning behåller delresultat, och en omstart markerar oavslutat arbete som avbrutet i stället för att tyst upprepa betalda anrop.
+- **Utfall slår påståenden:** oberoende verifierare kontrollerar resulterande artefakter och beteende, inte agentens egen rapport.
+- **Inläsning ≠ användbarhet:** att läsa en skillfil bevisar inte att modellen följde den.
+- **Upprepningar ≠ nya uppgifter:** små urval, delkörningar eller okänd kostnad ger *Inget beslut (inte tillräckligt med underlag)* – behandla aldrig ofullständiga resultat som bevis för säkerhet eller förbättring.
+- **Kontrollera enskilda regressioner:** sammanlagda vinster kan dölja trasiga uppgifter eller sidoeffekter. Säkerhetsskanning, körtidssäkerhet och användbarhet är tre separata kontroller.
+- **Blanda aldrig ihop inkompatibla konfigurationer:** resultat gäller endast den exakta modell, harness, policy, fixtur och skilluppsättning som testats.
 
-## Läs bevisen konservativt
+## Inneslutning och gränser
 
-- **Utfallen avgör korrekthet.** Oberoende verifierare kontrollerar artefakter och resulterande beteende, inte agentens påstående att den lyckades.
-- **Inläsning och användbarhet är olika saker.** En filinläsning bevisar inte att modellen följde dess instruktioner; oobserverbar åtkomst förblir okänd.
-- **Behåll den matchade baslinjen.** En enstaka lyckad kandidatkörning fastställer ingen nytta. Räkna in ignorerade skills, misslyckade försök och deras kostnader; behåll inte bara det bästa omförsöket.
-- **Upprepningar är inte nya uppgifter.** Små urval, saknad täckning, identitetsdrift och okända utgifter kan inte motivera att en revision införs. En slutförd kampanj kan ändå vara inte entydig; att inte visa en förbättring är inget bevis för likvärdighet eller regression.
-- **Granska enskilda regressioner.** Aggregerade vinster får inte dölja en skadad uppgift eller en obehörig sidoeffekt. En säkerhetsskanning, körtidssäkerhet och användbarhet är separata bevis.
-- **Slå inte ihop oförenliga resultat.** En annan modell, harness, policy, fixture eller skillkombination är en annan konfiguration.
+- Stöds på den **inbyggda harnessen** och **Claude CLI** (inte på arbetarnoder eller Windows).
+- Varje försök körs i en isolerad gäst utan nätverk och utan åtkomst utanför sin fixtur; saknas inneslutning vägrar körningen att köra (macOS har ingen hård minneskvot; Linux kräver bubblewrap).
+- Bevisexporter är redigerade och begränsade (`256 KiB` per försök, `16 MiB` per export). Syntetiska säkerhetskontroller åsidosätter inte karantän och certifierar inte en skill som säker.
 
-De uppgiftskorpusar som levereras är nio lokalt framtagna pilotuppgifter som täcker nytta, routning och säkerhet för några skillfamiljer, samt överföring och sammansättning på undanhållna uppsättningar. Välj en som passar skillens syfte. De är varken ett offentligt riktmärke eller bevis för att någon installerad skill är användbar.
+## Relaterade guider
 
-## Gränser för exekvering och bevis
-
-- Adaptrarna för **inbyggda harnessen** och **Claude CLI** stöds. Fleet-arbetare och Windows gör det inte.
-- Varje försök körs i en isolerad gäst utan nätverk och utan åtkomst utanför sitt fixture; leverantörsautentiseringsuppgifter stannar på servern. En värd utan inneslutning vägrar köra i stället för att falla tillbaka på ett värdskal. macOS **tillämpar inte en hård minneskvot**; Linux kräver bubblewrap.
-- Claude CLI körs med sina egna verktyg och omgivande skills avstängda och når gästen bara via Control Centers brygga. En ändrad CLI-version eller ändrad verktygsyta gör försöket ogiltigt.
-- Bevis från försök är redigerade och begränsade till 256 KiB; en export är begränsad till 16 MiB och är inte en fullständig återspelning av privata källor.
-- Syntetiska säkerhetskontroller bevisar inte motstånd mot verklig dataexfiltrering, åsidosätter inte en karantän och certifierar inte en skill som säker.
+- [Skills och arbetsytans minne](/sv-SE/handbok/how-to-guider/hantera-skills/)
+- [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
 
 ## Relaterade koncept
 
-- [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/): konfigurationen en svit
-  låser fast
-- [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/): inhägnad och
-  myndighetsgränser
-- [Räcken](/sv-SE/handbok/koncept/racken/): autonomireglaget
-- [Hantera kostnader och budgetar](/sv-SE/handbok/how-to-guider/hantera-kostnader/): utgifter som
-  registreras tillsammans med en körning
-- [Läs om observerbarhet](/sv-SE/handbok/how-to-guider/observerbarhet/): var fliken **Kvalitet** finns
+- [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/)
+- [Sandlådor och räcken](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)

@@ -1,72 +1,46 @@
 ---
 title: Votre premier espace de travail
-description: Créez un espace de travail, enregistrez-y un dépôt et constatez par vous-même la frontière d’isolation.
+description: Créez un espace de travail, enregistrez un dépôt et découvrez comment les espaces de travail restent isolés.
 slug: fr-FR/manuel/tutoriels/premier-espace-de-travail
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Ce que vous allez construire
+import { Steps } from '@astrojs/starlight/components';
 
-À la fin de ce tutoriel, vous disposerez de :
+**Ce que vous allez construire :** un espace de travail de projet avec un dépôt enregistré, un agent prêt à l’emploi et un second espace de travail vide qui montre comment les projets restent séparés.
 
-- Un espace de travail nommé d’après votre projet
-- Un dépôt Git enregistré dedans
-- Six agents amorcés, dont l’un que vous aurez configuré assez bien pour qu’il s’exécute
-- Un second espace de travail, vide, qui démontre la frontière d’isolation
+**Prérequis :** vous devez être propriétaire du serveur (c’est le cas par défaut sur un ordinateur qui exécute son propre serveur), et disposer d’un checkout Git sur la machine serveur dont `origin` pointe vers GitHub, GitLab ou Bitbucket.
 
-La configuration initiale vous a déjà créé un espace de travail. Ce tutoriel en crée un nouveau, pour que vous voyiez chaque étape du processus.
+<Steps>
 
-Vous devez être le propriétaire du serveur, la personne qui l’a installé : seule celle-ci peut créer des espaces de travail. Sur un poste de bureau qui exécute son propre serveur, c’est vous.
+1. **Créer un espace de travail**
 
-Avant de commencer, choisissez un dépôt Git cloné sur la machine qui exécute le serveur, dont le remote `origin` pointe vers github.com, gitlab.com ou bitbucket.org.
+   Cliquez sur la pastille d’espace de travail dans la barre de titre, choisissez **Ajouter un espace de travail…**, saisissez un nom de projet (par exemple `api-service` ou `frontend-v2`), puis cliquez sur **Ajouter un espace de travail**.
 
-## Étape 1 : Créer un espace de travail
+   Control Center bascule vers le nouvel espace de travail et amorce six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer`) ainsi que les pipelines intégrés. Ouvrez **Paramètres → Espace de travail → Agents** pour vérifier qu’ils apparaissent tous avec un anneau de statut vide.
 
-1. Cliquez sur la puce de l’espace de travail dans la barre de titre
-2. Choisissez **Ajouter un espace de travail…**
-3. Saisissez un nom qui identifie le projet, comme « api-service » ou « frontend-v2 »
-4. Cliquez sur **Ajouter un espace de travail**
+2. **Ajouter un dépôt**
 
-Control Center bascule vers le nouvel espace de travail et affiche sa boîte de réception. L’espace de travail comprend un agent CEO, cinq spécialistes (`qa`, `architect`, `engineer`, `librarian` et `content-synthesizer`) et les pipelines intégrés.
+   Ouvrez **Paramètres → Espace de travail → Dépôts**, puis cliquez sur **Ajouter un dépôt**. Parcourez votre checkout sur la machine serveur, sélectionnez-le, puis cliquez sur **Ajouter un dépôt**.
 
-Vérifiez-le : ouvrez **Paramètres → Espace de travail → Agents**. Six agents figurent dans l’effectif, chacun avec un anneau d’état vide, car aucun n’a encore été exécuté.
+   Il doit apparaître dans la liste avec son nom `owner/repo` et son hébergeur de code.
 
-## Étape 2 : Enregistrer un dépôt
+3. **Configurer un agent**
 
-1. Allez dans **Paramètres → Espace de travail → Dépôts**
-2. Cliquez sur **Ajouter un dépôt**
-3. Naviguez jusqu’à votre copie de travail. La boîte de dialogue affiche les dossiers de la machine qui exécute le serveur, et non ceux de votre client.
-4. Sélectionnez la copie de travail et cliquez sur **Ajouter un dépôt**
+   Les agents d’un nouvel espace de travail démarrent sans adaptateur ni modèle. Ouvrez **Paramètres → Espace de travail → Agents**, sélectionnez `engineer`, définissez **Adaptateur** sur `Control Center (built-in)`, choisissez un **Modèle** parmi ceux d’un fournisseur connecté, puis cliquez sur **Enregistrer les modifications**.
 
-Vérifiez-le : le dépôt apparaît dans la liste avec son nom `owner/repo` et sa forge.
+   (Connectez un fournisseur dans **Paramètres → Serveur → Fournisseurs de modèles** si la liste des modèles est vide.)
 
-## Étape 3 : Rendre un agent exécutable
+4. **Vérifier l’isolation de l’espace de travail**
 
-Les agents de cet espace de travail n’ont encore ni adaptateur ni modèle : la configuration initiale ne les a définis que dans votre premier espace de travail. Définissez-en un maintenant.
+   Créez un second espace de travail depuis la pastille de la barre de titre, comme à l’étape 1. Remarquez que **Dépôts**, **Espaces**, les tickets et la mémoire sont vides, et que `engineer` n’a encore ni adaptateur ni modèle.
 
-1. Ouvrez **Paramètres → Espace de travail → Agents**
-2. Sélectionnez `engineer` dans l’effectif
-3. Dans l’onglet **Paramètres**, réglez **Adaptateur** sur `Control Center (built-in)` et choisissez un **Modèle** parmi ceux d’un fournisseur que vous avez connecté sous Paramètres → Serveur → Fournisseurs de modèles
-4. Appuyez sur **Enregistrer les modifications**
+   Chaque espace de travail stocke ses données dans son propre fichier de base de données, afin que rien ne fuite entre les projets. Basculez à nouveau via la pastille de la barre de titre ou **Gérer les espaces de travail**.
 
-Vérifiez-le : rouvrez l’agent et les deux champs conservent vos choix.
-
-## Étape 4 : Constater la frontière d’isolation
-
-Créez un second espace de travail depuis la puce de la barre de titre, exactement comme à l’étape 1. Puis observez-le :
-
-- **Paramètres → Espace de travail → Dépôts** est vide. Le dépôt que vous avez enregistré il y a une minute n’y est pas.
-- **Paramètres → Espace de travail → Agents** contient six agents, mais ce ne sont pas les mêmes : l’adaptateur que vous avez défini à l’étape 3 n’est pas défini ici.
-- La liste des espaces, les tickets et la mémoire sont tous vides.
-
-Chaque espace de travail conserve ses données dans sa propre base de données, de sorte que rien de l’un ne peut atteindre l’autre.
-
-Revenez en arrière avec la puce de la barre de titre, ou ouvrez **Gérer les espaces de travail** pour les voir côte à côte.
-
-Pour le modèle complet, lisez [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/).
+</Steps>
 
 ## Récapitulatif
 
-Vous avez créé un espace de travail, l’avez vu amorcer un CEO et cinq spécialistes, y avez enregistré un dépôt, avez donné à un agent un adaptateur et un modèle, et avez confirmé qu’un second espace de travail n’en partage rien.
+Vous avez créé un espace de travail, enregistré un dépôt, configuré un agent et vérifié qu’un second espace de travail démarre complètement isolé.
 
-**Suivant :** [Lancer votre premier agent](/fr-FR/manuel/tutoriels/premier-agent/) pour mettre l’espace de travail au travail.
+**Ensuite :** [Lancer votre premier agent](/fr-FR/manuel/tutoriels/premier-agent/) pour mettre votre espace de travail au travail.

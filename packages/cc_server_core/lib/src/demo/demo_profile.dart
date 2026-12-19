@@ -823,6 +823,9 @@ class DemoProfile {
     'meeting.watchByWorkspace',
     'meeting.watchDecisionCounts',
     'meeting.watchDecisions',
+    // The words of a recording in progress, held in memory and behind the
+    // meeting's view grant. A demo records nothing, so its stream is empty.
+    'meeting.watchLiveText',
     'meeting.watchSegments',
     'meeting.watchSpeakers',
     'members.watchForWorkspace',

@@ -35,6 +35,12 @@ abstract interface class DocumentRepository {
     int limit = 50,
   });
 
+  /// Whether any document of [workspaceId], one in the trash included,
+  /// names the stored file [ref] in its body or as its preview picture.
+  /// Revisions are not looked at: only what a document shows now holds a
+  /// stored file.
+  Future<bool> anyBodyContains(String workspaceId, String ref);
+
   /// Inserts or updates [document].
   Future<void> upsert(Document document);
 

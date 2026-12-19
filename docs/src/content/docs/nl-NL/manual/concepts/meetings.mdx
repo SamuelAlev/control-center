@@ -1,80 +1,40 @@
 ---
-title: Vergaderingen en transcriptie
-description: Hoe Control Center een gesprek opneemt, op de server transcribeert en diariseert, en waar de ene stap zit die de host verlaat.
+title: Vergaderingen en agenda
+description: Hoe lokale opname van vergaderingen, transcriptie en sprekerlabels werken, waar gegevens de machine verlaten, en hoe Google Calendar synchroon blijft.
 slug: nl-NL/handleiding/concepten/vergaderingen
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center kan een gesprek opnemen en je een net verslag teruggeven (een samenvatting, actiepunten en beslissingen), met spraakherkenning en sprekerscheiding die op je eigen hardware draaien, in dezelfde werkruimte waarin je agenten leven.
+Een **vergadering** is een opgenomen, getranscribeerd gesprek met notities, actiepunten en besluiten. Een **agendagebeurtenis** is een ingeplande afspraak die vanuit Google Calendar wordt gesynchroniseerd. Je kunt ze aan elkaar koppelen, al blijven het aparte records binnen één werkruimte.
 
-## Wat een vergadering is
+## Wat lokaal draait en wat in de cloud
 
-Een **vergadering** is een opgenomen, getranscribeerde sessie. Dat is _niet_ hetzelfde als een [agenda-afspraak](/nl-NL/handleiding/concepten/agenda/): een afspraak is een geplande verplichting die uit Google wordt gesynchroniseerd, terwijl een vergadering iets is dat je daadwerkelijk hebt opgenomen. De twee kunnen gekoppeld worden, want je kunt een opname starten vanuit een afspraak of er achteraf een koppelen, maar het blijven afzonderlijke records.
+Audio-opname, echo-onderdrukking (desktop), spraak-naar-tekst, sprekerscheiding (**diarisatie**) en stemafdrukmatching draaien allemaal **op je eigen machines** — niets verlaat de serverhost.
 
-Elke vergadering hoort bij één werkruimte en duikt nooit in een andere op.
-
-## Waar het werk gebeurt
-
-De client vangt audio op en streamt die naar de **machine waarop `cc_server` draait**. Die host slaat de audio op, transcribeert hem en scheidt de sprekers. Op een standalone desktop is die host dezelfde machine. Wijs je naar een externe server, dan is dat niet zo, dus „er verlaat niets mijn laptop” geldt alleen als de server je laptop is.
-
-:::caution[De samenvatting verlaat de host]
-Het transcript en je notities worden naar de modelaanbieder gestuurd waartegen
-de samenvattende agent is geconfigureerd. Bij een cloudaanbieder betekent dat
-dat het volledige transcript naar de API van die aanbieder gaat. Als een
-transcript de host niet mag verlaten, wijs de samenvattende agent dan naar een
-lokaal endpoint (Ollama, LM Studio of een andere lokale server).
+:::caution[De ene stap die de host verlaat]
+Het schrijven van de samenvatting draait als een normale agentbeurt (`meeting_summary`-pipeline) en stuurt het transcript en je ruwe notities naar de geconfigureerde modelprovider van die agent. Gebruik een lokale provider (Ollama, LM Studio, vLLM) als transcripten offline moeten blijven.
 :::
 
-Alles vóór de samenvatting (opname, transcriptie, echo-onderdrukking, diarisatie, matching van stemafdrukken) draait op je eigen machines: echo-onderdrukking in de desktopapp, de rest op de serverhost. Er wordt geen externe dienst aangeroepen.
+- **Kanaalopname in twee kanalen:** je microfoon (`You`) en systeemaudio (`Others`) worden apart opgenomen via stuurprogrammavrije API's van het besturingssysteem (Core Audio-taps op macOS, WASAPI-loopback op Windows, PipeWire/PulseAudio op Linux). In de browser deel je een tabblad of scherm met audio ingeschakeld.
+- **Spraakmodellen:** worden bij de eerste start gedownload en bij het opstarten van de server geladen (herstart na wijzigen in **Instellingen → Server → Spraak- en vergadermodellen**): Parakeet TDT 0.6B v3 (standaard, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) of Whisper base.en (~198 MB).
+- **Stemprofielen:** als je een spreker een andere naam geeft, kan de stem van die persoon worden opgeslagen voor automatische herkenning in toekomstige vergaderingen van de werkruimte.
+- **Opslag:** ruwe audio blijft staan onder `<dataDir>/meetings/<meetingId>/` zonder automatisch verwijderen. Agenten hebben geen tool om vergaderingen direct te lezen; beslissingen komen alleen bij hen terecht als ze aan het geheugen zijn toegevoegd.
 
-## Het spraakmodel
+## Hoe Google Agenda synchroniseert
 
-Transcriptie heeft een spraakmodel op de serverhost nodig. De server downloadt het gekozen model bij de eerste start, standaard Parakeet TDT 0.6B v3 (meertalig, ongeveer 600 MB), maar hij neemt het model pas bij het opstarten over, dus **opnemen en dicteren werken pas na de volgende herstart van de server**. Kies een ander model bij **Instellingen → Server → Spraak- en vergadermodellen**; ook daarvoor is een herstart nodig.
+Agenda-accounts horen bij één werkruimte en één lid (meerdere Google-accounts worden samengevoegd in dezelfde weergaven). Inloggegevens verlaten de server nooit.
 
-| Model | Grootte |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (meertalig) | ~600 MB |
-| Parakeet TDT 0.6B v2 (Engels) | ~480 MB |
-| Whisper large-v3-turbo (meertalig) | ~626 MB |
-| Whisper base.en | ~198 MB |
+- **Aanmeldingsweg:** de eigen Google-client van de server stuurt je direct terug naar de server; **Control Center Connect** geeft een code van 8 tekens terug, zodat headless servers achter firewalls geen publieke URL nodig hebben.
+- **Scopes en schrijfacties:** vraagt `calendar.events`, `calendar.calendarlist.readonly` en `openid email` aan. Je kunt alleen gebeurtenissen verplaatsen of aanpassen die je zelf bezit of organiseert; Google stuurt standaard gasten-e-mails.
+- **Incrementele synchronisatie:** controleert elke **2 minuten** (en ook op verzoek), met een rollend venster van ±90 dagen (oudere en toekomstige maanden laden op verzoek).
+- **Waarschuwingen en koppelen:** toont **Vergadering begint zo** één keer per gebeurtenis binnen je vooraf ingestelde tijd (5–30 min, ook als de clients gesloten zijn). Een opname starten vanuit een gebeurtenis neemt de titel over en koppelt beide records (alleen desktop). Agenten hebben geen agenda-tools.
 
-## Hoe het opnemen werkt
+## Gerelateerde gidsen
 
-Een vergadering neemt **twee audiokanalen tegelijk** op: je microfoon en de audio-uitvoer van de vergadering, zonder driver vastgelegd (Core Audio-taps op macOS, WASAPI-loopback op Windows, een PipeWire- of PulseAudio-monitor op Linux). Omdat de kanalen gescheiden zijn, weet het transcript vanaf het begin welke woorden van jou zijn (**Jij**) en welke van alle anderen (**Anderen**).
+- [Vergaderingen en agenda](/nl-NL/handleiding/gidsen/vergadering-opnemen/)
+- [Postvak, meldingen en nieuwsfeed](/nl-NL/handleiding/gidsen/postvak-in-trieren/)
 
-Je eigen stem lekt ook van de speakers terug in de microfoon. De desktopapp onderdrukt die echo voordat hij de audio verstuurt, en weigert een opname te starten als zijn echo-canceller niet kan laden; de server laat transcriptregels die het andere kanaal herhalen daarna vallen.
+## Gerelateerde concepten
 
-De webapp neemt ook op: hij neemt je microfoon en de audio van een gedeeld tabblad of scherm. De deling **moet** audio bevatten, wat Safari, Firefox en het delen van het volledige scherm op macOS niet kunnen leveren.
-
-## Transcriptie en diarisatie
-
-Terwijl je opneemt, wordt audio in korte vensters getranscribeerd, zodat het live-transcript een seconde of twee achterloopt op de spraak. Een venster dat nooit boven een stiltedrempel uitkomt, wordt overgeslagen, dus een spreker die consequent heel zacht praat, levert geen transcript op.
-
-Nadat je stopt, splitst **diarisatie** het andere kanaal op in afzonderlijke sprekers (`Person 1`, `Person 2`, …) die je kunt hernoemen. Het aantal sprekers wordt afgeleid, niet ingesteld, dus een stille of overlappende spreker kan bij een buur worden samengevoegd.
-
-## Stemprofielen
-
-Wanneer je een gediariseerde spreker een naam geeft, wordt je gevraagd of je zijn stemafdruk wilt opslaan als een **stemprofiel**, zodat Control Center hem in toekomstige vergaderingen bij naam herkent. Stemprofielen horen bij de werkruimte; beheer ze bij **Instellingen → Werkruimte → Vergaderingen**. Een profiel verwijderen laat namen die al op eerdere vergaderingen zijn toegepast intact.
-
-## De samenvattingspipeline
-
-Wanneer een opname stopt, draait de ingebouwde **`meeting_summary`** [pipeline](/nl-NL/handleiding/concepten/pipelines/). De vergadering gaat van **Opname** naar **Verwerken** naar **Klaar** (of **Mislukt**).
-
-De samenvattingsagent ontvangt de titel, je ruwe aantekeningen en het transcript. Het **sjabloon voor vergadernotities** van de werkruimte, dat je bij het opnemen kiest en beheert bij **Instellingen → Werkruimte → Vergaderingen**, bepaalt hoe hij schrijft. Hij levert verbeterde notities, een samenvatting, actiepunten (elk met een optionele eigenaar) en beslissingen, die in hun eigen tabbladen terechtkomen. Levert de agent niets bruikbaars op, dan blijft het transcript bewaard, zodat je het record nooit kwijtraakt.
-
-Agents hebben geen tool om vergaderingen of transcripten te lezen. Beslissingen bereiken hen indirect, als geheugenfeiten.
-
-## Automatische detectie
-
-Op de desktop kan de pagina **Vergaderingen** een vergadering herkennen aan je agenda of aan een draaiende conferentie-app, en aanbieden die op te nemen. Zie [Laat de app een opname voorstellen](/nl-NL/handleiding/gidsen/vergadering-opnemen/#laat-de-app-aanbieden-om-op-te-nemen).
-
-## Waar de audio blijft
-
-De opgenomen audio blijft op de serverhost onder `<dataDir>/meetings/<meetingId>/`, en dat is wat de afspeelbalk van de vergadering afspeelt. Er is geen bewaartermijn; het vrijmaken van die schijf is een handmatige taak op de host.
-
-## Zie ook
-
-- [Een vergadering opnemen en samenvatten](/nl-NL/handleiding/gidsen/vergadering-opnemen/)
-- [Agenda en planning](/nl-NL/handleiding/concepten/agenda/): neem een vergadering direct op vanuit een agenda-afspraak
-- [Pipelines en automatisering](/nl-NL/handleiding/concepten/pipelines/): de engine achter `meeting_summary`
-- [Tickets en delegatie](/nl-NL/handleiding/concepten/tickets/): zet de actiepunten van een vergadering om in tickets
+- [Werkruimtes en multiplayer](/nl-NL/handleiding/concepten/werkruimtes/)
+- [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/)

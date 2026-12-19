@@ -1,83 +1,57 @@
 ---
-title: Schutzregeln konfigurieren
-description: Setze Regeln für Zulassen, Zuerst fragen und Verweigern bei Agentenaktionen, prüfe sie mit „Was wäre wenn?“ und stelle die Autonomie je Bereich ein.
+title: Schutzregeln und Sandbox-Richtlinien
+description: Lege Regeln für Zulassen, Zuerst fragen oder Verweigern für Agentenaktionen fest, wende Richtlinienvorlagen an, teste Regeln und prüfe die Betriebssystem-Sandbox auf deinem Server.
 slug: de-DE/handbuch/anleitungen/schutzregeln-konfigurieren
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Schutzregeln entscheiden, ob die Aktion eines Agenten läuft, vorher um Freigabe fragt oder abgelehnt wird. Durchgesetzt werden sie serverseitig an der Stelle, an der das Werkzeug aufgerufen wird, nie durch eine Anweisung im Prompt. Eine Regel zu schreiben braucht die Rolle `admin`.
+Control Center erzwingt zwei voneinander unabhängige Ebenen: **Schutzregeln** (Regeln für Zulassen, Zuerst fragen und Verweigern, die bei jedem Tool-Aufruf serverseitig geprüft werden) und die **Betriebssystem-Sandbox** (Seatbelt unter macOS, bubblewrap unter Linux/WSL2), die beim Start des Servers konfiguriert wird.
 
-## Eine Entscheidung für eine Aktion festlegen
+## Schutzregeln für Aktionen konfigurieren
 
-1. Öffne **Einstellungen → Arbeitsbereich → Agent-Berechtigungen**.
-2. Wähle einen Geltungsbereich über die Segmentsteuerung: **Arbeitsbereich**,
-   **Agent** (dann den Agenten) oder **Bereich** (dann den Bereich).
-3. Wähle in der Zeile der Aktion **Zulassen**, **Zuerst fragen** oder **Verweigern**
-4. Um eine gesetzte Regel zu verwerfen, drücke die Zurücksetzen-Schaltfläche
-   am Ende dieser Zeile (**Auf geerbten Wert zurücksetzen**) — die
-   Entscheidung fällt auf den weiteren Geltungsbereich zurück.
+Erfordert die Rolle `admin`. Öffne **Einstellungen → Arbeitsbereich → Agent-Berechtigungen**:
 
-Jede Zeile zeigt, woher ihre Einstellung stammt: **Dieser Bereich**, **Geerbt** oder **Standardwert**. **Bereiche, Pipelines und Läufe löschen** und **Pipelines, Trigger und Zeitpläne ändern** bieten kein **Zulassen** an: Eine Person entscheidet jeweils. Die Aktionen und ihre Standardwerte sind unter [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/#actionclass-eine-bewusst-geschlossene-taxonomie) aufgelistet.
+1. Wähle einen Geltungsbereich: **Arbeitsbereich**, **Agent** oder **Bereich**. Engere Geltungsbereiche haben Vorrang (**Bereich > Agent > Arbeitsbereich > Modus-Voreinstellung > Standard**).
+2. Setze jede Aktion auf **Zulassen**, **Zuerst fragen** oder **Verweigern** (klicke auf **Auf geerbten Wert zurücksetzen**, um eine Überschreibung zu entfernen). Unbeantwortete Abfragen von **Zuerst fragen** werden automatisch verweigert.
+   - *Fragt immer nach:* **Bereiche, Pipelines und Läufe löschen** sowie **Pipelines, Trigger und Zeitpläne ändern** bieten nie **Zulassen** an.
+3. **Vorlagen:** Wende unter **Richtlinienvorlagen** **Streng**, **Ausgewogen** oder **Freizügig** an (alle verweigern Pushes auf `main`, `master`, `release/*` und `production`). Verwende **Richtlinie kopieren** / **Richtlinie einfügen**, um Richtlinien zwischen Arbeitsbereichen zu übertragen.
+4. **Was-wäre-wenn-Prüfung:** Teste eine Aktion mit optionalem Befehl (z. B. `git push origin main`), Agent, Bereich und Modus, um die genaue Entscheidung und die entscheidende Regel zu sehen.
 
-Der engere Bereich gewinnt: Eine Regel für **Bereich** schlägt eine für **Agent**, die wiederum eine für **Arbeitsbereich** schlägt. Ein **Zulassen** im Arbeitsbereich überschreibt also kein für einen Bereich gesetztes **Verweigern**. Ein **Zuerst fragen**, bei dem niemand verbunden ist, der antworten kann, wird verweigert.
+### Dauerhafte Freigaben und Autonomieregler
 
-Kontrollpunkt: Setze **Zu einem Remote pushen** im Geltungsbereich
-Arbeitsbereich auf **Verweigern** und führe danach die Prüfung „Was wäre
-wenn?“ unten für `git push origin main` aus. Das Ergebnis lautet `deny` mit
-Herkunft `workspace`.
+- **Dauerhafte Freigaben (`Approve for 8 hours`):** gelten für den Bereich und das Ziel (z. B. `feature/**`-Branches). Prüfe sie oder **widerrufe** sie in der Zeile der jeweiligen Aktion unter **Agent-Berechtigungen → Bereich**. Sie überschreiben nie eine **Verweigern**-Regel.
+- **Autonomieregler:** Lege im Bereich unter **Teilnehmer verwalten** für jeden Agenten fest: **Standard** (= Mit Genehmigung handeln), **Nur vorschlagen** (lehnt genehmigungspflichtige Aktionen ab), **Mit Genehmigung handeln** oder **Frei handeln** (überspringt Standardabfragen; ausdrückliche **Zuerst fragen**-Regeln fragen weiterhin nach).
 
-## Mit einer Vorlage beginnen
+*Hinweis:* **Auf das Netzwerk zugreifen** wird beim Start des Laufs geprüft — **Verweigern** deaktiviert das Sandbox-Netzwerk. Dateizugriffe zum Lesen von Claude Code umgehen Hooks (begrenzt nur durch die Betriebssystem-Sandbox).
 
-1. Auf derselben Seite wählst du unter **Richtlinienvorlagen** **Streng**, **Ausgewogen** oder **Freizügig** und drückst **Anwenden**
-2. Passe einzelne Zeilen in der Matrix wie oben an
+## Betriebssystem-Sandboxing auf dem Server prüfen
 
-Eine Vorlage schreibt gewöhnliche Arbeitsbereichsregeln und ersetzt deine Arbeitsbereichseinstellung für jede Aktion, die sie nennt. Jede Vorlage verweigert Pushes auf `main`, `master`, `release/*` und `production`. **Richtlinie kopieren** und **Richtlinie einfügen** verschieben die Regeln eines Arbeitsbereichs in einen anderen.
+Öffne **Einstellungen → Server → Wartung → Sandboxing** (zeigt das Sandbox-Backend des Server-Hosts; Schalter und Auswahl dort sind nur lokale Geräteeinstellungen), oder prüfe das Startprotokoll des Servers:
 
-## Dauerfreigaben prüfen und widerrufen
+- `sandbox=native`: Jeder Lauf ist in die Betriebssystem-Sandbox eingebettet.
+- `sandbox=unavailable`: Der Host hat kein Sandbox-Backend (Windows oder Linux ohne `bubblewrap`/`socat`). Nur Läufe, für die der **Server-Eigentümer** einsteht, starten; alle anderen werden mit *„Dieser Server hat keine Sandbox, daher kann hier nur der Server-Eigentümer Agenten ausführen.“* abgewiesen.
+- `sandbox=off`: Gestartet mit `--sandbox off` (`CC_SERVER_SANDBOX=off`). Die Läufe jedes Mitglieds starten ungeschützt auf dem Host.
 
-Wenn du eine Freigabekarte mit **Für 8 Stunden freigeben** beantwortest, wird eine Dauerfreigabe geschrieben: eine Regel, die dieselbe Art von Aktion ohne Nachfrage durchlässt, bis sie endet.
+:::caution[Linux und WSL2]
+Mit installiertem bubblewrap und eingeschalteter Sandbox schlägt der native Dispatch derzeit sicher fehl (auch für den Eigentümer). Siehe [Referenz zu Sandboxes, SSO und Chat-Bridges](/de-DE/handbuch/referenz/sandbox-backends/#sandbox-backends).
+:::
 
-1. Öffne **Einstellungen → Arbeitsbereich → Agent-Berechtigungen** und wähle den Geltungsbereich. Eine Freigabe wird für den Bereich geschrieben, aus dem die Frage kam, also wähle **Bereich** und danach diesen Bereich
-2. Lies unter der Zeile der Aktion den Eintrag: was er erlaubt (zum Beispiel Pushes
-   auf Branches, die `feature/**` entsprechen), wer ihn gegeben hat und wann er endet
-3. Um ihn sofort zu beenden, bewege den Mauszeiger auf den Eintrag und drücke **Widerrufen**. Die Agenten fragen ab ihrer nächsten Aktion wieder nach
+## Ausführungsberechtigungen (macOS)
 
-Eine Dauerfreigabe überschreibt nie **Verweigern**: Setzt du eine Aktion auf **Verweigern**, während eine läuft, zeigt ihr Eintrag **ohne Wirkung bei Verweigern**, bis sie endet oder du sie widerrufst.
+Unter macOS fragt das Ausführen von Binärdateien aus Ordnern im Home-Verzeichnis außerhalb von Toolchains und Worktrees einmalig nach und speichert **Erlaubt** oder **Blockiert** für den Arbeitsbereich. Prüfe Entscheidungen unter **Einstellungen → Server → Sandbox → Ausführungsberechtigungen** und widerrufe sie dort mit **Widerrufen** (Admins können widerrufen).
 
-## Eine Regel mit der Prüfung „Was wäre wenn?“ testen
+## Fehlersuche
 
-1. Scrolle auf derselben Seite zu **Was wäre wenn?**.
-2. Wähle eine **Aktion**
-3. Fülle optional **Befehl (optional)** aus (zum Beispiel `git push origin main`),
-   **Agent (optional)**, **Bereich (optional)** und **Modus**
-4. Lies das Ergebnis: die Entscheidung, den Grund und **Quelle:**.
-
-Der Test nutzt denselben Resolver, gegen den die Agenten laufen, daher ist die Antwort genau. Wähle einen rein lesenden Modus, um die Ebene **Modus-Voreinstellung** zu sehen, die die Matrix nicht zeigt.
-
-## Den Autonomieregler eines Bereichs setzen
-
-1. Öffne den Bereich.
-2. Öffne **Teilnehmer verwalten** in der Kopfzeile des Bereichs.
-3. Wähle unter **Autonomie** in der Zeile des Agenten **Standard**, **Nur vorschlagen**,
-   **Mit Genehmigung handeln** oder **Frei handeln**
-
-**Nur vorschlagen** verweigert jede gesperrte Aktion, und der Agent schlägt sie stattdessen in einer Nachricht vor. **Frei handeln** überspringt nur die Fragen, die keine Regel gestellt hat; eine Regel **Zuerst fragen** fragt weiterhin. **Standard** verhält sich wie **Mit Genehmigung handeln**.
-
-## Wo die Schutzregeln nicht hinreichen
-
-- **Die Lesezugriffe von Claude Code** laufen nie durch die Schutzregeln. Seine Shell-Befehle, Dateischreibvorgänge und Web-Aufrufe tun es, und seine Pushes laufen wie bei jedem Agenten über das Push-Gateway.
-- **Das eigene Ausgabe-Verb eines Modus** (`submit_plan`, `propose_orchestration`) wird von **Nur vorschlagen** nicht blockiert, sodass der Modus trotzdem liefern kann.
-- **Ohne Sandbox** sind diese Regeln die gesamte Durchsetzung, nicht eine zweite Verteidigungslinie. Prüfe, in welchem Fall du bist, mit
-  [Sandbox-Richtlinien konfigurieren](/de-DE/handbuch/anleitungen/sandbox-richtlinien/#prüfen-ob-deine-agentenläufe-in-der-sandbox-laufen).
+- **Push unerwartet abgelehnt:** `Control Center policy: …` bedeutet, dass eine Regel ihn verweigert oder das Zeitlimit überschritten hat; `… is not linked to this workspace` bedeutet ein nicht verknüpftes Ziel; fehlende Push-Zugangsdaten bedeuten, dass du dich bei GitHub anmelden, die GitHub App installieren oder die Schreibberechtigung des Mitglieds prüfen musst.
+- **Lauf mit „no sandbox“ abgelehnt:** Installiere unter Linux `bubblewrap socat` (siehe Warnhinweis oben); unter Windows oder wenn alle Mitglieder ohne Einschränkung laufen sollen, kann nur der Server-Eigentümer `--sandbox off` übergeben.
 
 ## Verwandte Anleitungen
 
-- [Sandbox-Richtlinien konfigurieren](/de-DE/handbuch/anleitungen/sandbox-richtlinien/)
-- [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
-- [Adapter und Modelle verwalten](/de-DE/handbuch/anleitungen/adapter/)
+- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
+- [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/)
+- [Einen Server und Flottenarbeiter selbst hosten](/de-DE/handbuch/anleitungen/headless-server-betreiben/)
 
 ## Verwandte Konzepte
 
-- [Schutzregeln — eine Richtlinie für jede verändernde Aktion](/de-DE/handbuch/konzepte/schutzregeln/)
-- [Modi](/de-DE/handbuch/konzepte/modi/)
-- [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/)
+- [Sandboxes und Schutzregeln](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/)
+- [Sandboxes, SSO und Chat-Brücken-Referenz](/de-DE/handbuch/referenz/sandbox-backends/)

@@ -1,136 +1,97 @@
 ---
-title: Kết nối máy chủ mã
-description: Kết nối GitHub, GitLab hoặc Bitbucket để bề mặt PR, việc đăng ký kho mã và các lượt chạy agent hoạt động — một không gian làm việc có thể dùng cả ba.
+title: GitHub, GitLab và Bitbucket
+description: Kết nối máy chủ mã của bạn (kể cả các không gian làm việc hỗn hợp), thiết lập GitHub App, thêm token tự động hóa và cấu hình ký commit.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma
-sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
+sourceHash: 523d365e7baadf97d8d5b3de8348fe1c86c7eb45
 ---
 
-Control Center làm việc với ba máy chủ mã, được gọi chung là **forge** trong toàn bộ ứng dụng: **GitHub**, **GitLab** và **Bitbucket Cloud**. Không có forge nào là mặc định. Kết nối một forge là mọi thứ hoạt động; kết nối nhiều forge thì một không gian làm việc có thể chứa kho mã từ tất cả chúng cùng lúc.
+Control Center hỗ trợ **GitHub**, **GitLab** và **Bitbucket Cloud** — kể cả trộn lẫn trong cùng một không gian làm việc. Máy chủ mã (forge) của từng kho được tự động nhận diện từ remote `origin` của nó.
 
-Forge là thuộc tính của từng **kho mã**, được đọc từ remote `origin` khi bạn đăng ký kho đó. Bạn không bao giờ phải chọn forge, và không có cài đặt theo không gian làm việc nào để bạn có thể cấu hình sai.
+## Đăng nhập bằng tài khoản của riêng bạn
 
-## Kết nối một forge
+Mở **Cài đặt → Bạn → Hồ sơ → Lưu trữ mã**:
 
-1. Mở **Cài đặt → Bạn → Hồ sơ** (`/settings/you/profile`).
-2. Tìm thẻ **Lưu trữ mã**. Mọi forge được hỗ trợ đều được liệt kê, dù đã kết nối hay chưa.
-3. Trên **GitHub**, nhấn **Đăng nhập GitHub**. Trên **GitLab** hoặc **Bitbucket**, nhấn **Thêm token** và dán một token vào.
+| Máy chủ mã | Cách kết nối | Token / xác thực |
+| --- | --- | --- |
+| **GitHub** | Nhấn **Đăng nhập GitHub** | Chỉ OAuth trên trình duyệt (nhập mã 8 ký tự nếu dùng Connect; tự hoàn tất với App riêng của bạn) |
+| **GitLab** | Nhấn **Thêm token** | Personal access token có phạm vi `api` (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | Nhấn **Thêm token** | Email tài khoản Atlassian + API token (`id.atlassian.com → Security → API tokens`) |
 
-GitHub chỉ dùng để đăng nhập; xem [Thiết lập tích hợp GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/). Mọi thông tin xác thực đều là của bạn, được lưu trên máy chủ và dùng được từ mọi thiết bị bạn đăng nhập. Một token GitLab hoặc Bitbucket hoạt động trong mọi không gian làm việc trên máy chủ; đăng nhập GitHub của bạn cũng vậy, trừ khi một không gian làm việc có ứng dụng đăng nhập riêng, khi đó thẻ sẽ nêu tên nó.
+Đăng nhập cá nhân của bạn được lưu trên máy chủ và dùng từ mọi thiết bị. Hãy xoay token GitLab/Bitbucket bằng **Cập nhật token**, hoặc **Ngắt kết nối** để xóa chúng.
 
-Một hàng hiển thị `Paused: this workspace's sign-in service changed` sẽ giữ đăng nhập của bạn để dùng khi không gian làm việc chuyển trở lại, nên nó không có nút đăng nhập. Khi đăng nhập hoàn toàn không khả dụng, hàng sẽ nói lý do, và quản trị viên có một nút dẫn đến thiết lập khắc phục việc đó.
+:::note[Mã đi theo tài khoản máy chủ mã của bạn]
+Để xem PR hoặc tệp của một kho, bạn cần cả quyền cấp trong không gian làm việc *và* quyền truy cập bằng tài khoản máy chủ mã của riêng bạn. Các kho bị ẩn sẽ hiển thị số lượng và lý do (chưa đăng nhập, thiếu quyền truy cập máy chủ mã, hoặc thiếu quyền cấp trong không gian làm việc).
+:::
 
-### Loại token mà mỗi forge cần
+## Token tự động hóa nền
 
-| Forge         | Token                                                     | Nơi tạo                                                   |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab**    | Personal access token có quyền `api`                      | gitlab.com → User settings → Access tokens                 |
-| **Bitbucket** | API token của Atlassian, cùng với email tài khoản của bạn | id.atlassian.com → Security → API tokens                   |
+Công việc không có người giám sát (thăm dò PR, bình luận đánh giá AI, lượt chạy theo lịch) không bao giờ dùng token cá nhân của thành viên:
 
-Bitbucket xác thực bằng **email tài khoản của bạn làm tên người dùng** và API token làm mật khẩu, vì vậy hộp thoại Bitbucket yêu cầu cả hai. **Access token** của kho, dự án hoặc không gian làm việc Bitbucket không thuộc về một người nào, nên hộp thoại này từ chối nó: thay vào đó nó là một [token tự động hóa](#thêm-token-tự-động-hóa). Điều tương tự áp dụng cho **access token của dự án** hoặc **nhóm** trên GitLab: GitLab được hỏi token thuộc về ai trước khi nó được lưu, và token của bot sẽ bị từ chối tại đây.
+- **GitHub:** dùng **Ứng dụng GitHub** của máy chủ hoặc của không gian làm việc (hoặc Control Center Connect).
+- **GitLab & Bitbucket:** quản trị viên không gian làm việc thêm một **token truy cập dự án/nhóm** (GitLab: `read_api`, `read_repository`, cộng với `api`/`write_repository` để ghi) hoặc **token truy cập kho/dự án/không gian làm việc** (Bitbucket: đọc kho, cộng với ghi PR/kho) trong **Cài đặt → Không gian làm việc → Kho lưu trữ** (theo từng kho) hoặc **Cài đặt → Không gian làm việc → Tích hợp → Token tự động hóa** (toàn bộ máy chủ mã). Token cá nhân bị từ chối tại đây.
 
-Để xoay vòng một token, nhấn **Cập nhật token** và dán token mới, rồi thu hồi token cũ trên nền tảng mã. **Ngắt kết nối** sẽ gỡ nó khỏi mọi không gian làm việc.
+## Thiết lập GitHub App (ứng dụng riêng)
 
-### Công việc nền
+Nếu máy chủ của bạn dùng **Control Center Connect**, bạn có thể bỏ qua bước này — ứng dụng chung sẽ xử lý đăng nhập. Để dùng ứng dụng riêng (bắt buộc nếu các lượt chạy không giám sát cần đẩy mã hoặc mở PR):
 
-Công việc không có người đứng sau (thăm dò pull request, bình luận review bằng AI, các lượt chạy theo lịch và theo webhook) cần một thông tin xác thực riêng:
+1. Với tư cách **chủ sở hữu máy chủ**, mở **Cài đặt → Máy chủ → Đăng nhập một lần → Ứng dụng nhà cung cấp → GitHub**.
+2. Tùy chọn, nhập một **Tổ chức** GitHub và nhấn **Tạo ứng dụng GitHub của tôi**.
+3. Xác nhận trên GitHub. Máy chủ tự động lưu App ID, khóa riêng tư, client ID và client secret (liên kết dùng một lần, hết hạn sau 10 phút) rồi mở trang cài đặt.
+4. Chọn tài khoản hoặc tổ chức sở hữu các kho của bạn, rồi chọn **Tất cả kho** hoặc chọn các kho cụ thể. (Quản trị viên có thể thêm cài đặt sau này trong **Cài đặt → Không gian làm việc → Tích hợp → Cài đặt GitHub App**.)
 
-- **GitHub** dùng GitHub App của máy chủ hoặc của không gian làm việc, hoặc Control Center Connect. Xem [Thông tin xác thực của bạn đại diện cho ai](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/#đăng-nhập-của-bạn-đại-diện-cho-ai).
-- **GitLab** và **Bitbucket** chỉ dùng **token tự động hóa** của kho. Không có token này, công việc nền của kho sẽ tạm dừng và thông báo truy cập kho sẽ nói rõ điều đó. Token cá nhân của bạn không bao giờ thay thế.
+**Ứng dụng riêng của một không gian làm việc (quản trị viên):** trong **Cài đặt → Không gian làm việc → Tích hợp → Control Center Connect**, chọn **Dùng ứng dụng của riêng tôi**, nhấn **Áp dụng**, rồi điền thẻ **Ứng dụng GitHub**. Nó không bao giờ quay về ứng dụng của máy chủ hoặc Connect.
 
-Công việc mà một thành viên yêu cầu (một bình luận, một review, một merge request do agent mở cho họ) vẫn dùng token riêng của thành viên đó.
+<details>
+<summary>Đăng ký GitHub App thủ công hoặc gieo qua .env</summary>
 
-## Thêm token tự động hóa
+Các quyền cần thiết: **Metadata** (Read), **Contents**, **Pull requests**, **Issues** (Read & write), **Checks / Actions / Commit statuses / Organization members** (Read). Đăng ký callback URL `<server origin>/oauth/github/callback` và giữ bật **Expire user authorization tokens**. Nhấn **Kiểm thử** sau khi dán App ID, khóa riêng RSA `.pem`, Client ID và Client secret.
 
-Chỉ quản trị viên không gian làm việc mới thấy hoặc thay đổi token tự động hóa. Mỗi token được kiểm tra với forge khi bạn lưu: token hoạt động như một người (token truy cập cá nhân GitLab, API token Atlassian, hoặc bất kỳ token Bitbucket nào đăng nhập bằng tài khoản của ai đó) bị từ chối, và token không đọc được kho mã mà nó dành cho cũng bị từ chối.
+Với các cài đặt không có giao diện, hãy gieo một lần từ tệp `.env` của máy chủ (đừng bao giờ xuất bí mật trong môi trường shell; trong Docker, gắn vào `/app/bin/.env`):
 
-- **Cho một kho:** mở **Cài đặt → Không gian làm việc → Kho lưu trữ**. Thẻ **Token tự động hóa** liệt kê mọi kho GitLab và Bitbucket cùng bot sẽ hành động ở đó, **Dùng token của không gian làm việc**, hoặc **Không có token. Tự động hóa đang tạm dừng ở đây.** Nhấn **Thêm token** trên dòng của kho.
-- **Cho mọi kho trên một forge:** mở **Cài đặt → Không gian làm việc → Tích hợp**, tìm thẻ **Token tự động hóa** và nhấn **Thêm token** trên dòng GitLab hoặc Bitbucket. Các kho mà token không đọc được sẽ được nêu tên sau khi bạn lưu và vẫn tạm dừng.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-Token của chính kho được ưu tiên hơn token của không gian làm việc. Khi công việc nền đã tạm dừng, quản trị viên cũng sẽ thấy **Thêm token** ngay trên thông báo truy cập kho. **Cập nhật token** thay thế một token; nút thùng rác xóa nó, và bất kỳ kho nào không còn token sẽ tạm dừng. Nếu về sau forge từ chối một token đã lưu (đã bị thu hồi hoặc hết hạn), dòng của nó sẽ nói rõ và các kho mà nó phục vụ sẽ tạm dừng cho đến khi bạn thay thế token.
+</details>
 
-| Forge         | Token tự động hóa                                                                                        | Nơi tạo                                                        |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab**    | Một **access token của dự án** hoặc **nhóm** với `read_api` và `read_repository`; thêm `api` và `write_repository` cho bình luận, merge request và push | Dự án hoặc nhóm → Settings → Access tokens                     |
-| **Bitbucket** | Một **access token của kho**, **dự án** hoặc **không gian làm việc**, có quyền đọc kho, cùng quyền ghi pull request cho bình luận và pull request (quyền ghi kho cho push) | Kho, dự án hoặc không gian làm việc → Settings → Access tokens |
+## Ghi công commit và ký đã xác minh
 
-GitLab hiển thị công việc dưới tên bot user của token; Bitbucket hiển thị dưới tên của access token.
+Công việc bạn khởi chạy được commit dưới tên **bạn** (với email đã xác minh trên máy chủ mã của bạn); các lượt chạy theo lịch và theo webhook được commit dưới tên **Control Center bot** (không bao giờ được ký).
 
-## Bạn chỉ thấy những gì tài khoản của chính bạn có thể thấy
+Mở **Cài đặt → Bạn → Commit**:
 
-Pull request của một kho chỉ đến với bạn khi vai trò của bạn trong không gian làm việc cho phép kho đó **và tài khoản của chính bạn trên forge đó có thể đọc nó**. Quản trị viên và chủ không gian làm việc cũng theo quy tắc này. Khi một số kho bị ẩn, hộp thư đến và hàng đợi PR sẽ cho biết số lượng và lý do, mà không nêu tên:
+- Bật **Ghi công Control Center là đồng tác giả** (quản trị viên đặt mặc định cho không gian làm việc trong **Cài đặt → Không gian làm việc → Chung**).
+- Nhấn **Tạo khóa ký** trong **Commit đã xác minh** và thêm khóa SSH công khai làm **Signing Key** trên GitHub (**Cài đặt → SSH and GPG keys**) hoặc GitLab (**Preferences → SSH Keys**, với loại sử dụng **Đang ký**). Bạn **không** nên thêm nó vào Bitbucket, nơi khóa SSH cũng là khóa đăng nhập.
 
-- **Đăng nhập GitHub để xem pull request từ 3 kho khác**: bạn chưa kết nối forge đó ở đây. Đăng nhập và chúng sẽ xuất hiện
-- **3 kho đang bị ẩn vì tài khoản GitHub của bạn không thể xem chúng**: hãy nhờ người có quyền truy cập trên forge
-- **3 kho đang bị ẩn vì bạn không có quyền truy cập chúng trong không gian làm việc này**: hãy nhờ quản trị viên không gian làm việc cấp quyền
-- **Đang kiểm tra quyền truy cập của bạn đối với 3 kho khác…**: hiển thị thoáng qua trong khi Control Center xác nhận những kho nào tài khoản của bạn có thể đọc
+Khóa riêng tư ở lại trên máy chủ; **Xóa khóa** sẽ ngừng ký ngay lập tức.
 
-Mã cũng tuân theo quy tắc đó. Để mở tệp, diff hoặc tìm kiếm của một kho, hoặc một terminal trên kho đó, bạn cần quyền của nó trong không gian làm việc này và tài khoản forge của chính bạn phải đọc được kho; quản trị viên không gian làm việc cũng vậy, chỉ chủ sở hữu máy chủ là ngoại lệ. Các không gian review và lượt chạy pipeline liên quan đến một pull request mà bạn không thấy cũng sẽ bị ẩn khỏi bạn. Xem [Mã đi theo forge](/vi-VN/so-tay/khai-niem/uy-quyen/#mã-đi-theo-forge).
+## So sánh tính năng của máy chủ mã
 
-## Không gian làm việc hỗn hợp
+Cả ba đều hỗ trợ liệt kê và mở PR, diff, bình luận nội tuyến và cấp cao nhất, đánh giá, hợp nhất và đóng (GitLab gọi chúng là merge request).
 
-Control Center biết bạn là ai **theo từng forge**, nên "cần review của tôi" và "do tôi tạo" đều đúng với từng kho. Một forge bị sập, bị giới hạn tốc độ hoặc chưa được kết nối sẽ không ảnh hưởng đến các forge khác. Một kho mà máy chủ không còn kết nối được sẽ biến khỏi danh sách, và **thông báo truy cập kho** sẽ nêu tên nó cùng cách khắc phục: cài GitHub App vào tổ chức của kho, thêm kho vào danh sách kho của App, tiếp tục một cài đặt đang bị tạm ngưng, nhờ thành viên chịu trách nhiệm đăng nhập lại, hoặc thêm token tự động hóa cho kho GitLab hoặc Bitbucket.
+| Tính năng | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Review theo lô (đang chờ) | Có | Có | Không |
+| Yêu cầu thay đổi | Có | Có | Có |
+| Yêu cầu đánh giá lại / giải quyết thread / đồng bộ trạng thái đã xem | Có | Không | Không |
+| Phản ứng / reviewer của nhóm / PR nháp / nhãn | Có | Có | Không |
+| Trạng thái CI trên PR | Có | Có | Có |
+| Xem chi tiết log của job CI | Có | Có | Không |
+| Chạy lại CI / giải quyết xung đột / chuỗi PR / thăm dò thông báo | Có | Không | Không |
+| Ref đầu PR phía máy chủ | Có | Có | Không |
 
-## Mỗi forge làm được gì
-
-Mọi forge đều hỗ trợ vòng lặp cốt lõi: liệt kê và mở pull request, đọc diff, bình luận trong dòng và ở cấp cao nhất, review, merge và đóng. GitLab gọi pull request là **merge request**. Ngoài phần đó, các forge thực sự khác nhau, và Control Center ẩn những gì một forge không làm được:
-
-| Khả năng                          | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Review theo lô (đang chờ)         |   ✓    |   ✓    |     —     |
-| Yêu cầu thay đổi                  |   ✓    |   ✓    |     ✓     |
-| Yêu cầu review lại                |   ✓    |   —    |     —     |
-| Giải quyết các chuỗi bình luận    |   ✓    |   —    |     —     |
-| Đồng bộ trạng thái "đã xem" theo tệp |   ✓    |   —    |     —     |
-| Biểu tượng cảm xúc                |   ✓    |   ✓    |     —     |
-| Người review là nhóm / group      |   ✓    |   ✓    |     —     |
-| Người review được gợi ý           |   ✓    |   —    |     ✓     |
-| Bản nháp / sẵn sàng để review     |   ✓    |   ✓    |     —     |
-| Nhãn                              |   ✓    |   ✓    |     —     |
-| Kết quả CI trên PR                |   ✓    |   ✓    |     ✓     |
-| Xem chi tiết các bước/log của job CI |   ✓    |   ✓    |     —     |
-| Chạy lại CI                       |   ✓    |   —    |     —     |
-| Giải quyết xung đột merge         |   ✓    |   —    |     —     |
-| Pull request xếp chồng            |   ✓    |   —    |     —     |
-| Mẫu mô tả PR                      |   ✓    |   ✓    |     —     |
-| Thăm dò thông báo                 |   ✓    |   —    |     —     |
-| Hồ sơ người dùng đầy đủ           |   ✓    |   ✓    |     —     |
-| Ref đầu PR phía máy chủ           |   ✓    |   ✓    |     —     |
-
-Khi thiếu một khả năng, tính năng suy giảm một cách trung thực:
-
-- **Trạng thái "đã xem"** vẫn hoạt động, nhưng chỉ trên thiết bị bạn đã đặt nó.
-- **Review theo lô** trên Bitbucket đăng bình luận từng cái một, nên người review thấy chúng đến lần lượt thay vì cùng lúc.
-- **Không có PR head ref** trên Bitbucket nghĩa là khi checkout một pull request, nhánh nguồn của nó sẽ được lấy theo tên, và thao tác này sẽ thất bại khi nhánh đó đã bị xóa.
-
-## Khắc phục sự cố
-
-### Công việc nền trên kho GitLab hoặc Bitbucket đang bị tạm dừng
-
-Kho đó không có token tự động hóa nào đọc được nó. Quản trị viên không gian làm việc sẽ thêm một token cho kho hoặc cho toàn bộ không gian làm việc; xem [Thêm token tự động hóa](#thêm-token-tự-động-hóa). Token cá nhân của bạn không thể bỏ tạm dừng: công việc nền không bao giờ dùng token của thành viên.
-
-### Token GitLab hoặc Bitbucket được chấp nhận nhưng các yêu cầu sau đó thất bại
-
-Lưu sẽ kiểm tra tài khoản đứng sau token, chứ không kiểm tra phạm vi quyền của nó. Hãy kiểm tra phạm vi quyền và thời hạn của token trên forge. Với Bitbucket, hãy nhập email tài khoản Atlassian của bạn cùng với API token.
-
-### Không thể đăng ký kho
-
-Việc đăng ký cần đủ ba điều kiện: đường dẫn nằm trong git work tree, kho có remote `origin`, và remote đó trỏ đến github.com, gitlab.com hoặc bitbucket.org. `origin` cũng phải là chính kho bạn đang liên kết, và một thư mục nằm ngoài bộ nhớ của không gian làm việc chỉ có thể được liên kết bởi chủ sở hữu máy chủ. Xem [Thêm kho vào không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/).
-
-### Tôi có quyền truy cập nhưng kho báo tài khoản của tôi không đọc được
-
-Tài khoản forge của chính bạn không thể đọc kho đó, nên mã của nó vẫn đóng với bạn bất kể không gian làm việc cấp quyền gì. Hãy đăng nhập vào forge trong **Lưu trữ mã** ở trên, hoặc nhận quyền truy cập kho trên forge.
-
-### "Không thể xác nhận quyền truy cập forge của bạn"
-
-Không thể kết nối tới forge để kiểm tra quyền truy cập của bạn, nên Control Center từ chối thay vì đoán. Hãy thử lại sau một lát.
-
-### Một kho báo rằng nó giờ trỏ tới một kho khác
-
-Kho đứng sau đường dẫn đó đã thay đổi: nó bị xóa rồi tạo lại, hoặc được chuyển đi và thay thế. Control Center không gửi gì tới nó cho đến khi quản trị viên không gian làm việc nhấn **Liên kết lại** trên thông báo hoặc trên dòng của kho. Việc đổi tên hay chuyển nhượng đơn thuần được theo dõi tự động và không bao giờ hiện thông báo này.
+Nhấn vào avatar của bất kỳ người dùng hoặc nhóm GitHub nào để mở hồ sơ và lịch sử PR trong không gian làm việc của họ (`/users/<login>`, `/teams/<org>/<team>`). Thanh tiêu đề cũng hiển thị một chip trạng thái khi GitHub, Claude, OpenAI hoặc Kimi báo sự cố.
 
 ## Hướng dẫn liên quan
 
-- [Thêm kho vào không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/)
-- [Thiết lập tích hợp GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/)
-- [Review và merge một PR](/vi-VN/so-tay/huong-dan-thuc-hanh/xem-xet-va-merge-pr/)
-- [Phân loại hộp thư đến](/vi-VN/so-tay/huong-dan-thuc-hanh/phan-loai-hop-thu/)
+- [Thêm kho mã và tìm kiếm mã](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/)
+- [Xem xét và merge pull request](/vi-VN/so-tay/huong-dan-thuc-hanh/xem-xet-va-merge-pr/)
+- [Tự lưu trữ Control Center Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-connect/)
+
+## Khái niệm liên quan
+
+- [Quyền, vai trò và SSO](/vi-VN/so-tay/khai-niem/uy-quyen/)
+- [Tài liệu tham chiếu Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/)

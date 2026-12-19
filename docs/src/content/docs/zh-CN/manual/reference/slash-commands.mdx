@@ -1,142 +1,89 @@
 ---
-title: 斜杠命令
-description: 你可以在输入框中输入的每一个命令：它做什么，以及它在哪里运行。
+title: 斜杠命令、快捷键与路由
+description: 输入框斜杠命令、魔法关键字、键盘快捷键、无障碍说明，以及每一条应用 URL 路由。
 slug: zh-CN/手册/参考/斜杠命令
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-在空间输入框中输入的命令。它们按生效位置分为三组，而这一区别很重要：**本地**命令绝不会作为消息传递，因此既不出现在转录中，也不会到达任何智能体。
+## 斜杠命令
 
-| 运行位置 | 含义                                                                    |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **本地**     | 在客户端处理（或由客户端发起的服务器操作）。该命令绝不会作为消息传递，因此没有智能体能看到它。 |
-| **旁路**      | 针对这段对话做一次服务端模型调用。对话不会被改变。 |
-| **派发**  | 为这条消息启动的运行设置一种模式或指令。                            |
+**本地**在客户端中运行（任何智能体都看不到）；**Side** 对模型进行一次只读调用，且不改变历史记录；**Dispatch** 为运行设置模式或指令。
 
----
+| 命令 | 范围 | 作用 |
+| --- | --- | --- |
+| `/plan [request]` | 本地 → 派发 | 将对话切换为只读的 **规划** 模式（可选的提示词会立即运行） |
+| `/goal [flags] <objective>` | 派发 | 启动一个持久目标（`--budget`、`--max`、`--days`、`--check`、`--checker`、`--fresh`、`--unattended wait\|assume`；直接输入文本会打开访谈）。暂停与停止位于目标卡片上，而非斜杠命令 |
+| `/loop [every <interval>] [flags] <prompt>` | 派发 | 立即开始安排周期性唤醒（最短 60 秒；省略 `every` 则为自定节奏的 1–60 分钟）。标志：`--max`、`--days`（默认 30）、`--budget` |
+| `/schedule <when> [flags] <prompt>` | 派发 | 安排稍后的唤醒（`in 2h`、`at 09:00`、`at <ISO>`、`cron "0 9 * * 1-5"`）。标志与 `/loop` 相同 |
+| `/refine` | 派发 | 简短的只读审查，提出改进建议，位于 **记忆 → 改进** 下（每个对话每 20 分钟最多 1 次） |
+| `/vibe [task]` | 派发（内置） | 导演模式：只读工具加 5 个工作者动词，用于派生并行编辑器 |
+| `/compact` | 本地 → 服务器 | 将较早的历史汇总为压缩上下文（等待当前轮次结束） |
+| `/shake [tool_output\|images\|all]` | 本地 → 服务器 | 丢弃旧的工具输出或截图，不发起任何模型调用（默认 `tool_output`） |
+| `/context [agent]` | 本地 | 打开上下文浏览器标签页（`Context · <name>`），显示每一层的 token 成本 |
+| `/handoff [focus]` | 侧边 | 生成一份冷启动交接文档 |
+| `/btw <question>` | 侧边 | 回答一个旁支问题，且不计入对话记录 |
+| `/tree` | 本地 | 打开分支导航器，从较早的消息继续或分叉 |
+| `/export` | 本地 | 保存独立的 HTML 对话记录（`Documents/ControlCenter/exports/` 或下载） |
+| `/dump` | 本地 | 将对话记录以 Markdown 复制到剪贴板（省略推理内容） |
+| `/todo [subcommand]` | 本地 | 打开或管理清单（`append`、`start`、`done`、`drop`/`rm`、`edit`、`copy`、`export`、`import`） |
+| `/skill:<name> [args]` | 派发（内置） | 应用已安装的工作区技能（仓库技能使用 `/skill:<repo>:<name>`） |
+| `/<custom> [args]` | 派发（内置） | 运行位于 `.agents/commands`、`.agent/commands`、`.claude/commands`、`.codex/commands` 或 `.opencode/commands` 下的 Markdown 命令（`$1`、`$@`、`$ARGUMENTS`） |
 
-## 指挥一次运行
+**魔法关键词（内置执行框架，代码块之外单独出现的小写形式）：** `ultrathink`（本轮最大推理力度）、`orchestrate`（并行委派与验证）。
 
-### `/plan`
+## 键盘快捷键
 
-**本地 → 派发。** 为对话开启计划模式：一个完全只读的工作树，以及上限为 `read` 的工具面。单独一个 `/plan` 只会切换模式，绝不会作为消息传递；如果带上提示词，该行剩余的内容就是启动这次运行的东西。
+在应用内按 `?` 可打开快捷键速查表。`Cmd` 在 macOS 上即 `⌘`，在 Windows/Linux 上为 `Ctrl`。*（网页浏览器会保留 `Cmd/Ctrl` + `T`、`W`、`N`、`1–9`。）*
 
-### `/goal [flags] <objective>`
+| 范围 | 快捷键 | 操作 |
+| --- | --- | --- |
+| **全局** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | 命令面板 / 快捷键表 / 设置 |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | 撤销 / 重做（不在文本框中时） |
+| | `Cmd/Ctrl+Shift+T` | 切换主题（空间和 PR 标签页之外；在这些标签页中，它会重新打开已关闭的标签页） |
+| | `Cmd/Ctrl+Shift+Alt+F` | 切换专注模式 |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | 切换器 / 上一个 / 下一个 / 工作区 1–9 |
+| **收件箱与 PR 列表** | `F` / `R` / `Enter` | 筛选菜单 / 刷新（PR 列表）/ 打开当前焦点的 PR |
+| **PR 详情与空间** | `Cmd/Ctrl+P` / `W` / `Shift+T` | 前往文件 / 关闭标签页 / 重新打开已关闭的标签页（最多 20 个） |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | 打开编辑器 / 切换侧边栏 / 听写 / 新建空间 |
+| | `J` / `K` / `Enter` | 下一个 / 上一个空间，或发送消息（编辑框） |
+| **差异查看器** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | 下一个 / 上一个文件 / 标记为已查看 / 折叠 / 文件列表 / 查找（`Enter`/`Shift+Enter`、`Esc`、`Cmd/Ctrl+C`） |
+| **工作区选择器** | `Cmd/Ctrl+N` / `Enter` | 新建工作区 / 打开所选项 |
+| **设置** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | 搜索 / 下一页 / 上一页 / 新建智能体或仓库 / 重新扫描适配器 |
+| **新闻流** | `J` / `K` / `Enter` / `S` / `R` | 下一条 / 上一条 / 打开 / 收藏 / 刷新 |
+| **个人资料** | `R` / `/` / `Cmd/Ctrl+F` | 刷新 / 聚焦搜索 |
 
-**派发。** 启动一个持久目标：智能体会分段推进目标，跨越重启，直到服务器验证其已完成、某人将其关闭，或它达到某个上限。参见[推进目标](/zh-CN/手册/操作指南/推进目标/)。
+**无障碍：** 完整的键盘导航（Tab/方向键/Home/End），`Escape` 关闭菜单和对话框，`Shift+F10` 打开上下文菜单，`F6` 聚焦最新的通知条，遵循减少动态效果和系统文字缩放设置，桌面端支持双指滑动后退/前进。
 
-先输入 `/goal` 再跟上文字，会打开**目标访谈**——这是一个简短的环节，询问评估者无需主观判断即可裁定的成功标准、必须通过的检查、范围边界和停止条件，然后提供单独的检查器、每段都从头开始，以及让智能体回答它自己的问题。每一步都提供**跳过并按原样运行**。
+## 路由地图
 
-标志可以出现在消息的任何位置：`--budget <dollars>`（目标的预算，默认 50）、`--max <N>`（段数上限）、`--days <N>`（截止时间）、`--check "<command>"`（最多 5 个）、`--checker <agent>`、`--fresh` 和 `--unattended wait|assume`；[开始目标](/zh-CN/手册/操作指南/推进目标/#开始一个目标)说明了每个标志的作用。未知或重复的标志会被拒绝，草稿保留在输入框中。以下章节 `## Success criteria`、`## Boundaries`、`## Stop conditions` 和 `## Checks` 会成为目标的契约。
+**无前缀路由：** `/splash`、`/onboarding`、`/workspaces`、`/workspaces/:workspaceId`（→ `/inbox`）。
 
-`/goal pause`、`/goal resume` 和 `/goal drop` 不是斜杠命令。暂停、继续和停止都位于该对话**通用**面板中的目标卡片上，以及目标的标签页上。
+**工作区路由**（位于 `/workspaces/:workspaceId` 下）：
 
-### `/loop [every <interval>] [flags] <prompt>`
+| 路径 | 参数 | 页面 |
+| --- | --- | --- |
+| `/inbox` | — | 统一收件箱 |
+| `/spaces`、`/spaces/:spaceId` | `?m=`、`?tab=` | 空间，以及消息和标签页的深层链接 |
+| `/documents`、`/mine`、`/shared`、`/trash`、`/:documentId` | — | 文档与画布 |
+| `/tickets`、`/tickets/:ticketId`、`/projects/:projectId` | — | 工单与项目 |
+| `/pull-requests`、`/compose`、`/:owner/:repo/:prNumber` | `?repo=`、`?space=`、`?tab=`、`?comment=`、`?commits=`、`?forge=` | PR 列表、编辑器、工作台 |
+| `/pipelines`、`/run`、`/:runId` | `?pipelineId=`、`?attempt=` | 流水线列表、启动器、运行详情 |
+| `/plans`、`/plans/:kind/:id` | — | 计划工作室（`orchestration` \| `document`） |
+| `/meetings`、`/record`、`/:meetingId` | — | 会议列表、录制器、会议纪要 |
+| `/calendar`、`/calendar/:eventId` | — | 日历视图与事件详情 |
+| `/newsfeed`、`/newsfeed/article/:articleId` | — | 订阅源与阅读器 |
+| `/observability`、`/code-executions`、`/:executionId` | `?tab=`、`?run=`、`?conversation=`、`?agent=`、`?status=` | 用量、洞察、实时、质量、脚本 |
+| `/users/:login`、`/teams/:organization/:slug` | — | GitHub 用户与团队个人资料 |
+| `/api-keys` | — | API 密钥（仅 URL） |
 
-**派发。** 创建一个定时：立即以该提示词唤醒智能体，之后再次唤醒它：每个间隔（至少 60 秒）一次；若不用 `every`，则在智能体每次自行选定的延迟之后（1 到 60 分钟）。`--max <N>` 限制运行次数，`--days <N>` 设定结束时间（默认 30 天），`--budget <dollars>` 限制其花费。参见[定时与唤醒](/zh-CN/手册/操作指南/定时与唤醒/)。
+**设置路由**（`/settings` → `/settings/you/profile`）：
 
-### `/schedule <when> [flags] <prompt>`
-
-**派发。** 创建一个定时，使智能体稍后被唤醒：`in 2h`、`at 09:00`（工作区时区中的下一个该时刻）、`at <ISO time>` 或 `cron "0 9 * * 1-5"`（引号可省略）。接受与 `/loop` 相同的 `--max`、`--days` 和 `--budget`。它会等待其第一个触发时间。
-
-### `/refine`
-
-**派发。** 请求对该对话的工作进行一次简短的只读评审，它可能会提出对记忆、策略、智能体笔记或技能的改进建议。提议会留在 [**设置 → 工作区 → 记忆**](/zh-CN/手册/操作指南/管理记忆/#决定改进) 的**改进**标签页上，直到有人接受它们。每个对话每 20 分钟最多一次评审。
-
-`/goal`、`/loop`、`/schedule` 和 `/refine` 只在你亲自输入的消息中生效，两种适配器均如此；若来自智能体、流水线或唤醒，同样的文本只是普通消息。无法读取的 `/goal`、`/loop` 或 `/schedule` 会保留你的草稿，输入框中文本上方的一行会说明错误所在。
-
-### `/vibe [task]`
-
-**派发。仅限内置 harness。** 把会话变成一名**指挥者**：它自己的工具降为 `read` 加上五个工作进程动词，编辑则由后台工作进程完成。参见[指挥后台工作进程](/zh-CN/手册/操作指南/指挥后台工作进程/)。
-
----
-
-## 管理上下文
-
-### `/compact`
-
-**本地 → 服务器。** 把较早的历史折叠成一份带锚点的摘要，并在压缩后的上下文上继续。它不接受任何参数。若智能体仍在工作，此命令会被拒绝，并提示“智能体仍在工作。请在本轮结束后压缩。”
-
-### `/shake [target]`
-
-**本地 → 服务器。** **不**做摘要地丢弃沉重内容：不调用模型，每个字都保留，只把没人会再读一遍的大块内容清空。
-
-| 目标        | 丢弃内容                             |
-| ------------- | --------------------------------- |
-| `tool_output` | 无异常的较早工具结果（默认） |
-| `images`      | 旧截图，保留它们的文本 |
-| `all`         | 两者                              |
-
-### `/context [agent]`
-
-**本地。** 在独立的标签页中打开这段对话中智能体的上下文浏览器：它上下文窗口的每一段和每一部分——系统提示词、技能、上下文文件、工具 schema、历史和图像——并显示每一部分占用了多少，以及它背后的逐字内容。
-
-在拥有**多个智能体**的空间里，单独一个 `/context` 会打开页头上下文计量条正在读取的那个窗口——也就是最近在这里工作过的那个智能体，它的消息位于轨迹最底部——并且该标签页会被标记为 `Context · <name>`，以说明它属于谁。要切换到另一个，就指名它：`/context qa`（`@` 是可选的）。输入的名称必须完全匹配。
-
----
-
-## 询问这段对话
-
-这些命令只消耗一次模型调用，且**绝不改变对话**。
-
-### `/handoff [focus]`
-
-**旁路。** 为冷启动接手这项工作的人写一份交接文档：任务是什么、已经了解到什么、还剩什么。
-
-### `/btw <question>`
-
-**旁路。** 回答一个关于目前工作进展的问题，而不把问题或答案写进转录。
-
----
-
-## 导航与导出
-
-### `/tree`
-
-**本地。** 打开分支导航器：对话在哪里分叉、当前在哪条路径上，以及如何回到你离开的那一条。参见[分支对话](/zh-CN/手册/操作指南/分支对话/)。
-
-### `/export`
-
-**本地。** 把对话写成一个自包含的 HTML 文件——可折叠的工具卡片，没有样式表、没有脚本、没有图床。在桌面端落到 `Documents/ControlCenter/exports/`，在网页端则下载。
-
-### `/dump`
-
-**本地。** 把转录以 markdown 形式复制到剪贴板，工具调用放在可折叠的块中。推理内容被有意排除在外。
-
----
-
-## 其他命令
-
-### `/todo [subcommand]`
-
-**本地。** 查看和编辑该对话持久化的待办列表。单独一个 `/todo` 会打开编辑器。子命令：`append`、`start`、`done`、`drop`（别名 `rm`）、`edit`、`copy`、`export`、`import`。
-
-### `/skill:<name> [args]`
-
-**派发。仅限内置 harness。** 应用一个已安装的技能。
-
-### `/<your-command> [args]`
-
-**派发。仅限内置 harness。** 仓库中 `.agents/commands`、`.agent/commands`、`.claude/commands`、`.codex/commands` 或 `.opencode/commands` 下的任意 markdown 文件。嵌套的 `foo/bar.md` 也可以通过 `foo:bar` 触达。
-
-模板语法：`$1`、`$@`、`$@[start:length]` 和 `$ARGUMENTS`；若没有占位符，参数会追加到正文末尾。命令的正文会替换你的消息；诸如 `allowed-tools` 或 `model` 之类的 frontmatter 不会改变运行的模型或工具面。仓库命令不会出现在输入框的自动补全中。
-
----
-
-## 魔法关键词
-
-它们不是命令。在内置 harness 上，提示词中任何位置出现的一个独立小写单词，都会为该回合附加一条隐藏指令。
-
-| 单词          | 效果                                                             |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | 该回合使用最高推理强度                              |
-| `orchestrate` | 并行委派相互独立的工作，并验证每个阶段        |
-
-`orchestrate,` 会匹配；`orchestrated`、`orchestrate.ts`、`foo::orchestrate` 和 `orchestrate()` 不会匹配，围栏代码块、内联代码和 XML 区段中的单词会被忽略。
+- **个人：** `profile`（`?section=accounts`）、`appearance`、`audio`、`notifications`、`commits`、`desktop`、`devices`、`newsfeed`、`labs`。
+- **工作区：** `profile`、`general`、`integrations`、`meetings`、`members`、`repositories`、`environments`（`/:definitionId`）、`agents`、`skills`、`/settings/memory`（`facts/:id`、`policies/:id`、`improvements/:id`）、`permissions`、`code-mode`、`schedules`（`/:recordId`）、`/settings/pipelines`（`/:pipelineId`）。
+- **服务器：** `connection`、`sso` *（所有者）*、`providers`（`?adapter=`）、`mcp` *（所有者/管理员）*、`voice`、`rigs`、`sandbox`、`people` *（所有者）*、`audit` *（所有者/管理员）*、`maintenance`（`?section=diagnostics\|backup\|about`）。
 
 ## 另请参阅
 
-- [与智能体聊天](/zh-CN/手册/操作指南/与智能体聊天/)
-- [使用计划模式](/zh-CN/手册/操作指南/计划模式/)
-- [推进目标](/zh-CN/手册/操作指南/推进目标/)
-- [对话历史](/zh-CN/手册/概念/对话历史/)
+- [空间与对话](/zh-CN/手册/操作指南/空间/)
+- [个性化应用](/zh-CN/手册/操作指南/专注模式/)
+- [工作区与多人协作](/zh-CN/手册/概念/工作区/)

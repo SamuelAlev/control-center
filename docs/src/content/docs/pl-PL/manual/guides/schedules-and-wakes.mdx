@@ -1,92 +1,72 @@
 ---
-title: Harmonogramy i wybudzenia
-description: Wybudź agenta później, według harmonogramu albo gdy coś się wydarzy, zobacz, co czeka, i co dzieje się przy restarcie lub limicie użycia.
+title: Harmonogramy i wybudzenia zdarzeniowe
+description: Wybudzaj agentów później według interwału, cronu albo zdarzenia w repozytorium zamiast odpytywać, i zarządzaj oczekującymi wybudzeniami oraz limitami.
 slug: pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Agent nie śpi ani nie odpytuje w trakcie czekania. Agent albo ty ustawiacie **wybudzenie**: trwałe żądanie rozpoczęcia lub kontynuowania uruchomienia agenta w rozmowie o określonym czasie albo gdy coś się wydarzy. Wybudzenia są przechowywane w bazie danych obszaru roboczego, więc przetrwają restart.
+Agenty nie śpią ani nie odpytują w trakcie czekania. Zamiast tego ustawia się **wybudzenie** — trwały wpis w bazie danych, który uruchamia lub wznawia przebieg o ustalonej porze albo gdy zajdzie zdarzenie; przetrwa restarty serwera. Ustawia je ty albo agent.
 
-## Zaplanuj agenta samodzielnie
+## Utwórz harmonogram
 
-Wpisz jedno z poniższych w polu wiadomości rozmowy:
+Wpisz `/loop` (startuje od razu) albo `/schedule` (czeka na swój czas) w dowolnym polu wiadomości:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` bez `every` działa w trybie samodzielnego tempa: po każdym uruchomieniu agent wybiera kolejne opóźnienie, od 1 do 60 minut. Wszystkie formy znajdziesz w [Polecenia ukośnikowe](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/).
+- `--max <N>` ogranicza liczbę przebiegów; `--days <N>` ustawia czas trwania (domyślnie 30, maks. 365); `--budget <dollars>` ogranicza łączne wydatki (domyślnie `$50` albo wartość obszaru roboczego).
+- `HH:MM` i cron używają strefy czasowej obszaru roboczego; znaczniki ISO bez przesunięcia używają UTC. Pole wiadomości pokazuje podgląd, kiedy harmonogram się uruchomi, i sprawdza wpis przed wysłaniem.
 
-- `--max <N>` ogranicza liczbę uruchomień, `--days <N>` kończy harmonogram po tylu dniach (domyślnie 30, najwyżej 365), a `--budget <dollars>` ogranicza, ile harmonogram może wydać łącznie (w przeciwnym razie domyślny budżet obszaru roboczego, na początek 50 dolarów).
-- `/loop` uruchamia pierwsze wykonanie od razu. `/schedule` czeka na swój czas. Godziny `HH:MM` i czasy cron są odczytywane w strefie czasowej obszaru roboczego; czas ISO bez przesunięcia to UTC.
+Możesz też utworzyć go wizualnie w **Ustawienia → Obszar roboczy → Harmonogramy → Nowy harmonogram** (na **telefonie** możesz go wstrzymać, wznowić lub usunąć, a **Powtarzaj** uruchamia cykliczny prompt).
 
-Kompozytor pomaga w ich pisaniu. Wiersz nad tekstem odczytuje wtedy polecenie: kiedy się uruchomi, kiedy się zakończy i czego jeszcze brakuje. Jeśli naciśniesz Enter na poleceniu, którego nie da się odczytać, ten wiersz mówi, co jest nie tak, a szkic zostaje.
+## Wybudzenia zdarzeń ustawiane przez agentów
 
-Harmonogram możesz też utworzyć w **Ustawienia → Obszar roboczy → Harmonogramy** przyciskiem **Nowy harmonogram**: wybierz przestrzeń, rozmowę i agenta, kiedy ma się uruchamiać, od czego zaczyna się każde uruchomienie, zakończenie, limit uruchomień i limit kosztów.
-
-## Co ustawiają agenty
-
-Agenty używają narzędzia `wake_me` do tych samych rzeczy oraz do obserwacji:
+Agenty używają `wake_me` do harmonogramów (maks. 30 dni, domyślnie 7) i **obserwacji**, `list_wakes`, aby je sprawdzić, oraz `cancel_wake`, aby je usunąć:
 
 | Obserwacja | Uruchamia się, gdy |
 | --- | --- |
-| `on:pr_checks` | Sprawdzenia pull requesta przestrzeni się kończą |
-| `on:pr_review` | Pull request przestrzeni dostaje recenzję albo odpowiedź |
-| `on:pr_merged` | Pull request przestrzeni zostaje scalony |
+| `on:pr_checks` | Zakończą się sprawdzenia PR-a (obsługuje `owner/repo#N`) |
+| `on:pr_review` | PR dostaje recenzję lub odpowiedź |
+| `on:pr_merged` | PR zostaje scalony |
 | `on:environment` | Zadanie środowiska przestrzeni kończy się albo środowisko staje się gotowe |
-| `on:ticket:<id>` | Zgłoszenie zostaje rozstrzygnięte |
+| `on:ticket:<id>` | Zgłoszenie zostaje zakończone |
 | `on:pipeline_run:<id>` | Uruchomienie potoku się kończy |
 
-- Obserwacja pull requesta słucha pull requesta przestrzeni albo jednego pull requesta, który nazwie (`on:pr_checks:acme/shop-ui#12`).
-- Własne działania agenta nie uruchamiają jego obserwacji.
-- Harmonogram agenta musi mieć limit uruchomień albo koniec. Kończy się po 7 dniach domyślnie i najwyżej po 30.
-- Agent sprawdza, co ma w kolejce, poleceniem `list_wakes`, i anuluje to, co sam ustawił, poleceniem `cancel_wake`.
-- W wbudowanym harnessie agent może też uruchomić polecenie [w tle](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-agentow/#bash-w-tle) i zostaje wybudzony, gdy się zakończy.
+Własne działania agenta nigdy nie uruchamiają jego obserwacji. W wbudowanym środowisku agenta polecenia `bash` działające w tle też wybudzają agenta po zakończeniu.
 
-## Zobacz, co czeka
+## Sprawdzaj i kontroluj wybudzenia
 
-**W rozmowie.** Gdy na agenta czekają wybudzenia, w nagłówku przestrzeni pojawia się znacznik z ich liczbą (**2 wybudzenia**, albo **1 wstrzymane**), który otwiera listę; sekcja **Wybudza** w panelu **Ogólne** pokazuje tę samą listę. Każde wybudzenie mówi, skąd pochodzi (**Cel**, **Harmonogram**, **Obserwacja**, **Odpowiedź od** agenta, **Reset limitu**, **Odzyskanie**, …), kiedy jest zaplanowane i dlaczego jest wstrzymane.
+- **W rozmowie:** kliknij znacznik wybudzeń w nagłówku przestrzeni (np. `2 wakes` / `1 held`) albo otwórz **Ogólne → Wybudzenia**.
+  - **Dostarcz teraz / Wznów:** tylko osoba, w imieniu której działa wybudzenie.
+  - **Anuluj wybudzenie:** każdy, kto ma dostęp do przestrzeni.
+- **Strona harmonogramów** (**Ustawienia → Obszar roboczy → Harmonogramy**): wyświetla harmonogramy i obserwacje wraz ze statusem (z kolejnymi 3 terminami cron). Każdy z dostępem do przestrzeni może użyć **Wstrzymaj** albo **Usuń**; **Wznów** i **Przedłuż** może tylko właściciel (albo administrator przy nieprzypisanych harmonogramach agentów).
 
-| Przycisk | Co robi | Kto może |
-| --- | --- | --- |
-| **Dostarcz teraz** | Natychmiast dostarcza czekające wybudzenie | Tylko osoba, w czyim imieniu działa wybudzenie |
-| **Wznów** | Zwalnia wstrzymane wybudzenie | Tylko osoba, w czyim imieniu działa wybudzenie |
-| **Anuluj wybudzenie** | Anuluje je | Każdy z dostępem do przestrzeni |
+Uruchomienia zaplanowane nigdy nie łączą się z już trwającą turą (zajęte uruchomienia są po cichu pomijane, chyba że skonfigurowano czekanie) i nie wysyłają powiadomienia, jeśli zakończą się bez błędu i bez wzmianki o kimś.
 
-**Strona harmonogramów.** **Ustawienia → Obszar roboczy → Harmonogramy** wyświetla każdy harmonogram i obserwację, które widzisz, pogrupowane według stanu; harmonogram cron pokazuje swoje trzy następne terminy w Twojej strefie czasowej.
+## Ponowne uruchomienia, zatrzymania i limity użycia
 
-| Działanie | Kto może |
-| --- | --- |
-| **Wstrzymaj**, **Zakończ** | Każdy z dostępem do przestrzeni |
-| **Wznów**, **Przedłuż** | Tylko jej właściciel (administrator obszaru roboczego dla harmonogramu utworzonego przez agenta bez osoby) |
-
-Na telefonie **Powtarzaj** na ekranie celów uruchamia powtarzający się prompt (co tyle minut lub godzin albo sterowany przez agenta) z limitem kosztów i końcem, a ekran **Harmonogramy** wstrzymuje, wznawia i usuwa harmonogramy.
-
-## Jak działa harmonogram
-
-- Uruchomienie harmonogramu nigdy nie dołącza do uruchomienia, które już trwa. Jeśli agent jest zajęty, gdy harmonogram czasowy się uruchamia, to uruchomienie jest cicho pomijane, chyba że harmonogram czeka, aż agent będzie wolny.
-- Uruchomienie rozpoczęte przez harmonogram lub obserwację, które kończy się bez kłopotów, nie powiadamia Cię, chyba że zawiera wzmiankę o kimś.
-
-## Zatrzymanie, restart i limity użycia
-
-- **Zatrzymanie.** Naciśnięcie **Zatrzymaj** w uruchomieniu agenta wstrzymuje jego oczekujące wybudzenia (te, które nie należą do celu) oraz wiadomości, które dla niego zakolejkowałeś. Czekają na **Wznów** albo **Wyślij wstrzymane wiadomości**.
-- **Restart serwera.** Uruchomienie, które rozpocząłeś sam, nie jest wznawiane automatycznie: zostawia wstrzymane wybudzenie **Odzyskanie** i jest kontynuowane po naciśnięciu **Wznów**.
-- **Limit użycia dostawcy.** Gdy uruchomienie zatrzymuje się na limicie użycia dostawcy, a dostawca podaje, kiedy limit się resetuje (w ciągu 7 dni), uruchomienie zostaje wstrzymane. Uruchomienie, które rozpoczął serwer, na przykład segment celu albo uruchomienie harmonogramu, wznawia się samo 30 sekund po resecie. Uruchomienie, które rozpocząłeś ty, czeka na ciebie: rozmowa pokazuje **Wstrzymano przy** limicie użycia dostawcy. **Limit się resetuje o** podanym czasie, z przyciskami **Wznów** (tylko ty) i **Anuluj** (każdy w przestrzeni).
+- **Przycisk zatrzymania:** wstrzymuje oczekujące wybudzenia niezwiązane z celem oraz kolejkowane wiadomości kierujące, dopóki nie klikniesz **Wznów** / **Wyślij wstrzymane wiadomości**.
+- **Ponowne uruchomienie serwera:** przerwane uruchomienia rozpoczęte przez użytkownika pozostawiają wstrzymane wybudzenie **Odzyskanie** czekające na **Wznów** (nigdy nie uruchamiają się ponownie bez pytania).
+- **Limit użycia dostawcy:** uruchomienia rozpoczęte przez serwer wznawiają się automatycznie 30 s po resecie (jeśli reset nastąpi w ciągu 7 dni); uruchomienia rozpoczęte przez użytkownika wstrzymują się i pokazują **Wznów** / **Anuluj**.
 
 ## Limity obszaru roboczego
 
-Administrator obszaru roboczego ustawia limity na tej samej stronie, pod listą harmonogramów:
+Administratorzy konfigurują domyślne ustawienia w **Ustawienia → Obszar roboczy → Harmonogramy**:
 
-- **Limity harmonogramów**: ile aktywnych lub wstrzymanych harmonogramów może mieć jeden agent w jednej rozmowie (10), w obszarze roboczym (50), a łącznie w całym obszarze roboczym (500); domyślny limit kosztów harmonogramu (50 dolarów); oraz strefa czasowa, której używają harmonogramy cron i codzienne podsumowanie (na początku UTC).
-- **Gdy nikt nie odpowiada**: jak długo uruchomienie rozpoczęte przez serwer czeka na odpowiedź lub zatwierdzenie osoby (domyślnie 72 godziny) oraz godzina codziennego podsumowania. Zobacz [Gdy nikt nie odpowiada](/pl-PL/podrecznik/poradniki/realizuj-cel/#gdy-nikt-nie-odpowiada).
+- **Limity harmonogramów:** limity aktywnych i wstrzymanych harmonogramów na rozmowę (`10`), na agenta (`50`), na obszar roboczy (`500`), domyślny limit kosztów (`$50`) oraz strefa czasowa (`UTC`).
+- **Gdy nikt nie odpowiada:** limit czasu na zatwierdzenie lub pytanie dla uruchomień rozpoczętych przez serwer (domyślnie **72 godziny**, zakres 1 h–7 dni) oraz godzina codziennego podsumowania.
 
-## Zobacz także
+## Powiązane poradniki
 
-- [Realizuj cel](/pl-PL/podrecznik/poradniki/realizuj-cel/)
-- [Agenci współpracują](/pl-PL/podrecznik/poradniki/agenci-wspolpracuja/)
-- [Polecenia slash](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/)
-- [Narzędzia wybudzeń i celów](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp/#narzędzia-wybudzeń-i-celów)
+- [Długotrwałe cele](/pl-PL/podrecznik/poradniki/realizuj-cel/)
+- [Uruchamiaj agentów równolegle i wspólnie](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
+- [Potoki i wyzwalacze](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
+
+## Powiązane koncepcje
+
+- [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/)

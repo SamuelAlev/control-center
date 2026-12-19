@@ -1,41 +1,50 @@
 ---
-title: "Architektúra"
-description: Hogyan épül fel a Control Center, hol tárolódnak az adatai és hitelesítő adatai, és mi hagyja el a szervert.
-dateModified: 2026-09-19
+title: Architektúra és telepítés
+description: Egy fejnélküli szerver, amely vékony asztali, webes és telefonos klienseket hajt — hol élnek az adatai, mi hagyja el a gazdagépet, és a telepítés módjai.
 slug: hu-HU/kezikonyv/fogalmak/architektura
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Egy szerver, vékony kliensek
+A Control Center egy fejnélküli szerverből (**`cc_server`**) és vékony kliensekből áll, amelyek megjelenítik az állapotát és továbbítják a műveleteket. Ha az összes klienst bezárja, az ügynökök, a pipeline-ok és az ütemezések tovább futnak.
 
-A Control Center egy fejnélküli szerver, a `cc_server`, és az azt megjelenítő kliensek. A szerver tartja az összes adatbázist, futtat minden ügynököt, pipeline-t és ütemezést, és minden hívást ő intéz a GitHub, a Linear, a Google és a modellszolgáltatók felé. Az asztali alkalmazás, a webalkalmazás és a telefon csak a szerver állapotát jeleníti meg, és továbbítja, amit csinál. Az összes kliens bezárásakor a munka tovább folyik; ha másikat nyit meg, ugyanazt az állapotot látja. A [telepítés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/) bemutatja az üzemeltetés módjait.
+## Hol élnek az adatai és hitelesítő adatai
 
-## Adatok
+- **Szerverszintű adatbázis (`global.db`):** a személyek, a párosított eszközök és a munkaterületek listája.
+- **Munkaterületenkénti adatbázisok (`<id>/workspace.db`):** az ügynökök, repók, terek, jegyek, dokumentumok, memória, pipeline-ok, naplók és jogosultságok — egy egységként mentve, exportálva vagy törölve.
+- **Szerveren tárolt hitelesítő adatok:** a GitHub, GitLab, Bitbucket, Linear, Google és modellszolgáltató-hitelesítő adatai a szerveren maradnak (a kliensek csak a saját eszközpárosítási hitelesítő adataikat tárolják).
+- **Nincs implicit munkaterület:** minden kérés megnevezi a `workspace_id`-ját, és azonnal ellenőrzi a tagságot.
 
-A szerver egy kis, szerverszintű adatbázist tart (a személyeket, a párosított eszközöket, a munkaterületek listáját), valamint minden [munkaterülethez](/hu-HU/kezikonyv/fogalmak/munkateruletek/) egy-egy adatbázist a saját mappájában, a munkaterület worktree-jeivel és fájljaival együtt, így egy munkaterület egységként menthető, exportálható vagy törölhető.
+## Asztali, webes és telefonos kliensek
 
-Nincs olyan munkamenet, amelynek „aktuális munkaterülete” lenne: minden kérés megnevezi azt a munkaterületet, amelyhez tartozik, a szerver pedig minden kérésnél ellenőrzi a tagságát és a szerepkörét abban a munkaterületben. Két ember, vagy két saját eszköz különböző munkaterületeken dolgozhat egyszerre ugyanazon a szerveren.
+| Kliens | Szerep | Szervert üzemeltet? |
+| --- | --- | :---: |
+| **Asztali alkalmazás** (macOS, Windows, Linux) | Teljes alkalmazás, operációs rendszer értesítései, fókuszpirula, LAN-felderítés, beépített olvasó (macOS/Windows), naptáresemény-rögzítés | Opcionális (**Futtatás ebben az alkalmazásban**) |
+| **Webalkalmazás** ([app.usectrl.dev](https://app.usectrl.dev) vagy saját üzemeltetésben) | Ugyanaz a felület böngészőben (megbeszéléseket rögzít a mikrofonon és a megosztott lapon vagy képernyőn, hanggal) | Nem |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) vagy saját üzemeltetésben) | Telepíthető telefonos alkalmazás a bejövő üzenetekhez, jóváhagyásokhoz, csevegéshez, jegyekhez, PR-okhoz, tervekhez és célokhoz (nincsenek terminálok, szerkesztők és állomások) | Nem |
+| **MCP-kliensek** | Szerkesztők és CLI-k, amelyek a `/mcp` és a `/sse` végpontot hívják | Nem |
+| **Flotta-munkavégzők** (`cc_worker`) | Állapot nélküli végrehajtók, amelyek feladatokat bérelnek (nem homokozóban; a normál ügynöki futtatások a `cc_server`-en maradnak) | Nem |
 
-A változások minden csatlakoztatott kliensnél azonnal megjelennek. Ha két ember ugyanazt a mezőt szerkeszti, az győz, amelyet a szerver utolsónak kap. Az, hogy ki van online és hol tartózkodik, élőben látható, de soha nem tárolódik.
+### Telepítési módok
 
-## Hitelesítő adatok
-
-A GitHubra, GitLabra, Bitbucketre, Linearra és Google-re tett bejelentkezések a szerveren, a fiók alatt tárolódnak, így minden eszköz osztozik rajtuk, és más tag nem olvashatja őket. A modellszolgáltatók kulcsai és bejelentkezései is ott tárolódnak. Egy kliens az egyes csatlakozott szerverekhez csak a saját eszközhitelesítő adatát tárolja.
-
-## Ügynökfutások
-
-Az ügynökök a szerver gépén futnak, az operációs rendszer homokozóján belül, ahol van ilyen. A munkaterület minden beszélgetése a munkaterület tárolóinak saját másolatában dolgozik, így az ügynökök soha nem érintik sem a munkapéldányt, sem egymás másolatait. Minden művelet, amelyet egy ügynök végez, átmegy a munkaterület [védelmi szabályain](/hu-HU/kezikonyv/fogalmak/korlatok/). Lásd: [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/).
+- **Az asztalon:** válassza a **Futtatás ebben az alkalmazásban** lehetőséget (a `cc_server` a loopbacken fut, és kilépéskor leáll).
+- **Mindig elérhető szerver:** futtassa a `cc_server`-t egy otthoni szerveren, virtuális gépen vagy Docker-gazdagépen, hogy a munka éjjel-nappal fusson, és a csapattagok megosztva használhassák (a loopbacken túl megbízható TLS-sel rendelkező `wss://` szükséges).
+- **Mindkettő:** az asztali gépek szerverlistát tartanak a **Beállítások → Szerver → Kapcsolat és állapot** alatt, és újraindítás nélkül váltanak közöttük.
 
 ## Mi hagyja el a szervert
 
-- A csatlakoztatott kódtárhelyek, feladatkövetők, naptárak és modellszolgáltatók felé irányuló hívások.
-- Bejelentkezések a [Control Center Connecten](/hu-HU/kezikonyv/referencia/connect/) keresztül, ha a szerver ezt használja a saját szolgáltatói alkalmazásai helyett.
-- Titkosított forgalom a közvetítőn keresztül, ha a telefon nem éri el közvetlenül a szervert. A közvetítő nem tudja elolvasni.
-- A szerver saját magának végzett letöltései: eszközön futó modellek, a kódszerkesztő, a modellek árai, a kiadási megjegyzések és a hírcsatornák.
-- [Használati elemzések](/hu-HU/kezikonyv/referencia/hasznalati-statisztikak/), csak akkor, ha a szerver tulajdonosa bekapcsolja őket.
+- API-hívások a beállított kódhostok, feladatkövetők, naptárak és modellszolgáltatók felé.
+- Bejelentkezések a [Control Center Connect](/hu-HU/kezikonyv/referencia/connect/) szolgáltatáson keresztül (ha a saját alkalmazások helyett van engedélyezve).
+- Végpontok közötti titkosított relé-forgalom, ha a telefon nem tud közvetlenül csatlakozni.
+- A szerver saját letöltései: helyi ML-modellek, kódszerkesztő-eszközök, modellárak, kiadási megjegyzések és az Ön RSS-hírcsatornái.
+- Opcionális [használati elemzések](/hu-HU/kezikonyv/referencia/hasznalati-statisztikak/) (csak akkor, ha a szerver tulajdonosa bekapcsolja őket).
+
+## Kapcsolódó útmutatók
+
+- [Telepítés](/hu-HU/kezikonyv/telepites/)
+- [Szerver és flotta-munkavégzők saját üzemeltetése](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/)
+- [Telefonos alkalmazás és eszközpárosítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)
 
 ## Kapcsolódó fogalmak
 
-- [Telepítés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/): a kliensek és az egyes összetevők futási helye
-- [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/): hogyan érvényesül az elszigetelés
-- [Ügynökindítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/): mi történik, amikor egy ügynöknek üzenetet küldenek
+- [Munkaterületek és többszereplős működés](/hu-HU/kezikonyv/fogalmak/munkateruletek/)
+- [Mobil, csevegési hidak és távoli hozzáférés](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/)

@@ -1,48 +1,42 @@
 ---
-title: Control remoto y móvil
-description: Cómo llega el celular a tu servidor mediante conexiones directas o intermediadas cifradas de extremo a extremo, y el modelo de acceso por capas que mantiene acotado ese alcance.
+title: Móvil, puentes de chat y acceso remoto
+description: Cómo los teléfonos vinculados llegan a tu servidor mediante conexiones cifradas de extremo a extremo, directas o retransmitidas, y cómo los puentes de Slack se conectan hacia afuera sin puertos abiertos.
 slug: es-MX/manual/conceptos/control-remoto
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**El control remoto** empareja tu teléfono con tu `cc_server`, usando **[Remote](https://remote.usectrl.dev/)**, la app complementaria en remote.usectrl.dev, para que puedas responder aprobaciones, seguir y dirigir agentes, clasificar tickets y revisar pull requests lejos de tu escritorio. Lo que puedes hacer ahí se describe en [Usa Control Center en tu teléfono](/es-MX/manual/guias/usar-telefono/). Esta página explica cómo funciona la conexión y qué la mantiene segura.
+Control Center te permite trabajar lejos de tu escritorio a través de dos superficies remotas: la **app remota de teléfono** y el **puente de chat de Slack**; ambas están diseñadas para que tu servidor siga privado y no necesite puertos de entrada abiertos.
 
-## Cómo llega el teléfono al servidor
+## Control remoto y móvil
 
-Un emparejamiento lleva un **descriptor de conexión**: cada ruta hacia el servidor (LAN, tailnet, `wss://` pública, retransmisor) más la huella de identidad del servidor. El teléfono las prueba y usa la mejor a la que pueda llegar. Cuando ninguna es accesible, usa un **retransmisor**: el servidor entra a una sala protegida por invitación en un broker de retransmisión, y los clientes emparejados entran con tokens de admisión de corta duración.
+Al vincular un teléfono (**Ajustes → Tú → Tus dispositivos**), el código QR incorpora un **fragmento** de URL (`https://<pwa-host>/#<payload>`) que contiene cada ruta alcanzable (LAN, tailnet, `wss://` pública, relé), un ID de dispositivo, la clave de vinculación y una caducidad de 30 días. Los navegadores nunca envían los fragmentos de URL al host.
 
-Cada sesión, directa o retransmitida, está cifrada de extremo a extremo entre el teléfono y el servidor. El retransmisor reenvía registros que no puede descifrar, aunque ve direcciones IP, tamaños y tiempos y podría descartar o retrasar el tráfico. El servidor y los servicios con los que se comunica aún ven tu contenido, y el cifrado en tránsito no cifra los datos almacenados en el servidor.
+- **Directo primero, relé de respaldo:** el teléfono elige la mejor ruta disponible. Cuando ninguna es alcanzable, ambos lados se unen a una sala de **relé** con invitación que reenvía tramas **cifradas de extremo a extremo** (el relé ve IP, tamaños y tiempos, nunca el texto plano).
+- **Fijación de huella:** el teléfono confirma y fija la identidad del servidor en la primera conexión, y rechaza las discrepancias posteriores.
+- **Autenticado ≠ confiable:**
+  - Cada solicitud sigue comprobando la **pertenencia al espacio de trabajo** y los **permisos sobre repositorios**.
+  - Los teléfonos tienen un **nivel de cliente inferior**: la administración de dispositivos, las copias de seguridad y exportaciones, SSO, los servidores MCP, los entornos, el control de flota y la toma de control están bloqueados sin importar el rol.
+  - El acceso MCP desde el teléfono se limita a una pequeña lista permitida de tickets, agentes y espacios.
+  - **Límites de frecuencia:** 120 llamadas por minuto (30 mutaciones) compartidas entre los dispositivos de un usuario. Revocar un dispositivo cierra las sesiones activas en segundos.
+  - Las alertas push en segundo plano no incluyen ningún texto del mensaje.
 
-## El enlace de emparejamiento
+*(Nota: los enlaces QR de teléfono y los enlaces web o de escritorio de `cc_server pair --client-url` tienen formatos distintos y no son intercambiables.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Puentes de chat (Slack)
 
-La carga útil viaja en el **fragmento** de la URL, la parte después de `#` que los navegadores no envían al host de la página. Lleva el descriptor de conexión, un id de dispositivo nuevo, una clave de emparejamiento y una fecha de caducidad. El teléfono guarda el emparejamiento en el dispositivo y elimina el fragmento de la barra de direcciones. El código de la propia app puede leer el fragmento, así que usa un host de app confiable y trata el enlace como un secreto.
+El puente de Slack convierte a Slack en una superficie activa de tu espacio de trabajo sin alojar un webhook público:
 
-Hay dos formas de enlace y **no son intercambiables**. El QR del teléfono desde **Ajustes → Tú → Tus dispositivos** es el descriptor completo de arriba, para la app Remote. `cc_server pair --client-url` imprime un enlace más sencillo (URL del servidor, id de dispositivo y clave) para los clientes **web** y de **escritorio**. Ambas credenciales caducan a los 30 días, y las políticas del servidor sobre antigüedad del dispositivo y tiempo de inactividad pueden terminarlas antes.
+- **Solo salida:** tu propia app de Slack usa **Socket Mode**; la app compartida de Control Center enruta las referencias a través de Connect y las consulta con sondeo prolongado. Nada se conecta a tu servidor.
+- **Identidad y pertenencia en cada evento:** los usuarios no vinculados, los no miembros y los roles de solo lectura (`viewer`/`guest`) son rechazados con una explicación en el hilo. La vinculación se hace con un código de un solo uso por MD o con una coincidencia verificada de correo, y nunca sustituye a la pertenencia.
+- **Los comandos generan borradores, las personas crean:** `/cc ticket` solo crea un borrador privado en Ajustes hasta que quien lo envió lo confirma.
+- **Eco y diseño de tarjetas:** los mensajes entrantes llevan una etiqueta de procedencia para que no vuelvan a salir en bucle. Una sola **tarjeta de tarea** en vivo se actualiza en su lugar sobre la respuesta (el streaming requiere la función de pago Agents & AI Apps de Slack; de lo contrario, las respuestas se publican completas). Las credenciales del bot viven junto a la base de datos del espacio de trabajo (excluidas de las copias de seguridad de la base de datos).
 
-Al primer uso, el teléfono te pide confirmar el servidor y luego fija su huella. Un servidor cuya identidad cambia después se rechaza; vuelve a emparejar por un canal de confianza si de verdad lo reemplazaste.
+## Guías relacionadas
 
-## El modelo de acceso
+- [App de teléfono y emparejamiento de dispositivos](/es-MX/manual/guias/emparejar-dispositivo/)
+- [Slack y puentes de chat](/es-MX/manual/guias/integracion-slack/)
 
-Un dispositivo emparejado está **autenticado, pero no es confiable**. Varias comprobaciones independientes impiden que un emparejamiento filtrado se convierta en control total del servidor:
+## Conceptos relacionados
 
-- **La pertenencia es la frontera de acceso.** El emparejamiento demuestra qué dispositivo eres. Lo que puedes leer o cambiar depende de tu rol en el espacio de trabajo que nombra cada solicitud, se comprueba en cada llamada, y de tus permisos de repositorio para todo lo que muestre código. Un dispositivo cuyo usuario no es miembro se rechaza con «No eres miembro de este espacio de trabajo».
-- **Un teléfono es un nivel inferior.** Las operaciones reservadas para clientes completos se rechazan en un teléfono sin importar el rol de su usuario: administrar dispositivos emparejados, copias de seguridad y exportaciones, inicio de sesión único, servidores MCP, entornos, control de procesos y de flota, y tomar el control de un agente en ejecución.
-- **Pocas herramientas MCP.** Si el teléfono llama a herramientas MCP, solo se ofrece una lista corta de herramientas permitidas de tickets, agentes, espacios y mensajes.
-- **Límites de frecuencia por persona.** El tráfico remoto se limita a 120 llamadas por minuto, 30 de ellas cambios, compartidas entre todos los dispositivos de una persona.
-- **Revocación en vivo.** Revocar un dispositivo cierra sus sesiones abiertas en segundos.
-
-## Actualizaciones en vivo
-
-Un teléfono emparejado recibe las mismas actualizaciones en vivo que el escritorio: nuevos mensajes de agentes, tickets asignados a ti y aprobaciones pendientes. El servidor solo reenvía un evento de un espacio de trabajo del que eres miembro. Con las notificaciones en segundo plano activadas, el teléfono también recibe alertas mientras la app está cerrada; no llevan el texto del mensaje.
-
-## Ver también
-
-- [Usa Control Center en tu teléfono](/es-MX/manual/guias/usar-telefono/)
-- [Emparejar un dispositivo](/es-MX/manual/guias/emparejar-dispositivo/)
-- [Implementación y clientes](/es-MX/manual/conceptos/implementacion/): dónde se ubica el teléfono entre los clientes
-- [Espacios de trabajo y aislamiento](/es-MX/manual/conceptos/espacios-de-trabajo/): el alcance por llamada en el que se apoya
-- [Multijugador — identidad, pertenencia y presencia](/es-MX/manual/conceptos/multijugador/): roles, pertenencia y permisos de repositorio
+- [Arquitectura y despliegue](/es-MX/manual/conceptos/arquitectura/)
+- [Permisos, roles y SSO](/es-MX/manual/conceptos/autorizacion/)

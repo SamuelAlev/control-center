@@ -1,13 +1,13 @@
 ---
 title: Pengantar
-description: Control Center adalah kokpit untuk pengembangan perangkat lunak multiagen.
+description: Control Center menyatukan agen AI, tinjauan kode, tiket, dokumen, dan rapat dalam satu ruang kerja.
 slug: id-ID/panduan-pengguna
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center memberi Anda kendali atas fleet agen pengodean AI. Jalankan agen, saksikan mereka bekerja secara real time, tinjau PR mereka, dan kelola repo, ruang kerja, serta integrasi — dari aplikasi desktop native, browser, atau ponsel Anda.
+Control Center adalah ruang kerja tempat Anda dan agen AI mengirimkan pekerjaan bersama. Mengobrol dengan agen, melacak tiket, menulis dokumen, merekam rapat, meninjau pull request, dan mengotomatiskan alur kerja multi-langkah dari desktop, peramban, atau ponsel Anda.
 
 <div className="docs-start not-content">
   <LinkButton href="/id-ID/panduan-pengguna/mulai-cepat/" icon="right-arrow">Mulai cepat</LinkButton>
@@ -16,30 +16,48 @@ Control Center memberi Anda kendali atas fleet agen pengodean AI. Jalankan agen,
 
 ## Yang dapat Anda lakukan
 
-- **Kirimi agen pesan**: space adalah cara utama untuk mengemudikan fleet. @-mention sebuah agen dan agen itu bekerja pada salinannya sendiri dari repositori Anda, sehingga beberapa agen dapat menulis kode dan meninjau secara paralel tanpa menyentuh checkout Anda
-- **Orkestrasi permintaan besar**: beri orkestrator sebuah tujuan, setujui sekali rencana seluruh tim yang dia usulkan, dan [pipeline](/id-ID/panduan-pengguna/konsep/pipeline/) yang dihasilkan akan menjalankannya
-- **Tinjau dan gabungkan PR** dengan penampil diff bawaan, komentar inline, dan tinjauan bertenaga AI
-- **Berikan agen mesin sekali pakai**: [rig](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/) adalah VM sekali pakai (browser, desktop, ponsel, atau terminal terkurung) yang dikemudikan agen sementara Anda menonton langsung dan dapat mengambil alih
-- **Otomatiskan alur kerja** dengan pipeline berbasis DAG yang dipicu oleh peristiwa atau jadwal
-- **Kelola pengetahuan** dengan memori, fakta, dan kebijakan yang dicakup ruang kerja
-- **Lacak pekerjaan** dengan tiket, proyek, dan delegasi yang netral vendor
-- **Rekam rapat** dengan pengambilan, transkripsi, dan diarisasi di mesin Anda sendiri, lalu diringkas menjadi catatan, item tindakan, dan keputusan
-- **Lihat hari Anda** dengan sinkronisasi Google Calendar, RSVP, peringatan rapat, dan rekam-dan-tautkan
-- **Bertindak dari ponsel Anda**: [pasangkan](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/) dengan server Anda untuk menjawab persetujuan, mengikuti dan mengarahkan percakapan, memilah tiket dan meninjau PR, dengan notifikasi saat ada yang memerlukan Anda
-- **Kemudikan agen dari Slack**: jembatani ruang kerja ke aplikasi chat dan sebut bot, balas di thread Slack, atau buat tiket dengan perintah slash — melalui koneksi keluar, sehingga tidak perlu endpoint publik
-- **Integrasikan** dengan GitHub, GitLab, Bitbucket, Linear, Slack dan Google Calendar, serta jangkau alat bawaan Control Center dari agen lain melalui MCP
+<CardGrid>
+  <LinkCard
+    title="Bekerja di space"
+    href="/id-ID/panduan-pengguna/panduan-praktis/space/"
+    description="Mengobrol dengan rekan tim dan agen dalam satu topik. Perubahan kode terjadi di salinan terisolasi dari repo Anda, sehingga file lokal Anda tetap aman."
+  />
+  <LinkCard
+    title="Dokumen, tiket, dan rapat"
+    href="/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/"
+    description="Tulis dokumen dan papan tulis Markdown, kelola tiket, sinkronkan Google Calendar, dan rekam rapat dengan label pembicara serta ringkasan."
+  />
+  <LinkCard
+    title="Tinjau pull request"
+    href="/id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr/"
+    description="Periksa diff, jalankan tinjauan kode AI, beri komentar sebaris, dan gabungkan PR GitHub, GitLab, atau Bitbucket tanpa berpindah tab."
+  />
+  <LinkCard
+    title="Otomatisasi dan orkestrasi"
+    href="/id-ID/panduan-pengguna/panduan-praktis/plan-studio/"
+    description="Ubah permintaan besar menjadi rencana yang disetujui, tetapkan tujuan jangka panjang, atau jalankan pipeline yang dipicu oleh event dan jadwal."
+  />
+</CardGrid>
 
-## Anda tidak perlu menginstalnya
+Anda juga dapat memberi agen mesin virtual sekali pakai (**rig**) untuk menguji aplikasi secara langsung, mengendalikan agen dari **Slack**, menindaklanjuti persetujuan dari **ponsel** Anda, dan menghubungkan alat eksternal melalui **MCP**.
 
-Aplikasi yang sama berjalan di browser Anda di [app.usectrl.dev](https://app.usectrl.dev). Setiap klien adalah renderer tipis di atas server yang memiliki data Anda dan melakukan pekerjaannya: desktop dapat menjalankan server itu untuk Anda, sedangkan aplikasi web terhubung ke server yang Anda jalankan. Lihat [Instal](/id-ID/panduan-pengguna/instal/#gunakan-di-peramban-anda) dan [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/).
+## Mulai berdasarkan peran
 
-## Langkah berikutnya
+- **Baru di Control Center (PM, desainer, atau siapa pun):** ikuti [Mulai cepat](/id-ID/panduan-pengguna/mulai-cepat/), lalu jelajahi [Space](/id-ID/panduan-pengguna/panduan-praktis/space/), [Dokumen](/id-ID/panduan-pengguna/panduan-praktis/dokumen/), dan [Rapat](/id-ID/panduan-pengguna/panduan-praktis/rekam-rapat/).
+- **Developer:** [Tambahkan repositori dan cari kode](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/), [Jalankan agen secara paralel](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/), dan [Tinjau pull request](/id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr/).
+- **Admin dan self-hoster:** [Jalankan server sendiri](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/), [Konfigurasikan guardrail](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/), dan [Siapkan SSO](/id-ID/panduan-pengguna/panduan-praktis/sso-oidc/).
+
+## Desktop atau peramban?
+
+Gunakan aplikasi desktop untuk pengaturan yang paling sederhana (aplikasi ini menjalankan server untuk Anda), atau buka [app.usectrl.dev](https://app.usectrl.dev) di peramban dan hubungkan ke server yang Anda jalankan. Data Anda tetap berada di server Anda dalam kedua kasus. Lihat [Instalasi](/id-ID/panduan-pengguna/instal/) dan [Arsitektur dan deployment](/id-ID/panduan-pengguna/konsep/arsitektur/).
+
+## Jelajahi manual
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Instal" href="/id-ID/panduan-pengguna/instal/" description="Unduhan, persyaratan sistem, dan tempat server berjalan." />
-  <LinkCard title="Mulai cepat" href="/id-ID/panduan-pengguna/mulai-cepat/" description="Jalur lengkap terpendek menuju agen yang bekerja di repo Anda." />
-  <LinkCard title="Tutorial" href="/id-ID/panduan-pengguna/tutorial/" description="Pelajaran yang lebih panjang, berurutan, dimulai dari ruang kerja pertama Anda." />
-  <LinkCard title="Panduan praktis" href="/id-ID/panduan-pengguna/panduan-praktis/" description="Resep untuk satu tugas sekaligus: tambahkan repo, konfigurasikan pagar pengaman, atau pasangkan ponsel Anda." />
-  <LinkCard title="Konsep" href="/id-ID/panduan-pengguna/konsep/" description="Mengapa produk ini bekerja seperti ini, dimulai dari deployment dan klien." />
-  <LinkCard title="Referensi" href="/id-ID/panduan-pengguna/referensi/" description="Tabel lengkap untuk rute, alat MCP, pintasan keyboard, dan CLI server." />
+  <LinkCard title="Instalasi" href="/id-ID/panduan-pengguna/instal/" description="Unduhan, persyaratan sistem, dan peluncuran pertama." />
+  <LinkCard title="Mulai cepat" href="/id-ID/panduan-pengguna/mulai-cepat/" description="Jalankan agen pertama Anda di repo sungguhan dalam lima menit." />
+  <LinkCard title="Tutorial" href="/id-ID/panduan-pengguna/tutorial/" description="Empat pelajaran praktik singkat, berurutan." />
+  <LinkCard title="Panduan praktis" href="/id-ID/panduan-pengguna/panduan-praktis/" description="Resep langkah demi langkah untuk setiap alur kerja." />
+  <LinkCard title="Konsep" href="/id-ID/panduan-pengguna/konsep/" description="Penjelasan singkat tentang cara kerja Control Center." />
+  <LinkCard title="Referensi" href="/id-ID/panduan-pengguna/referensi/" description="Perintah, alat, pengaturan, pintasan keyboard, dan glosarium." />
 </div>

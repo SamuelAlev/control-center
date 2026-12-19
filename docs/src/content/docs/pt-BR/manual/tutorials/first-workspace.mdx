@@ -1,72 +1,46 @@
 ---
 title: Seu primeiro espaço de trabalho
-description: Crie um espaço de trabalho, registre um repositório nele e veja a fronteira de isolamento por conta própria.
+description: Crie um espaço de trabalho, registre um repositório nele e veja como os espaços de trabalho permanecem isolados.
 slug: pt-BR/manual/tutoriais/primeiro-espaco-de-trabalho
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## O que você vai construir
+import { Steps } from '@astrojs/starlight/components';
 
-Ao final deste tutorial, você terá:
+**O que você vai criar:** um espaço de trabalho de projeto com um repositório registrado, um agente pronto para uso e um segundo espaço de trabalho vazio que mostra como os projetos ficam separados.
 
-- Um espaço de trabalho com o nome do seu projeto
-- Um repositório Git registrado nele
-- Seis agentes semeados, um dos quais você configurou o suficiente para executar
-- Um segundo espaço de trabalho, vazio, que comprova a fronteira de isolamento
+**Pré-requisitos:** você precisa ser o proprietário do servidor (isso é padrão em um desktop que roda o próprio servidor) e ter um checkout Git na máquina do servidor cujo `origin` aponte para GitHub, GitLab ou Bitbucket.
 
-O onboarding já criou um espaço de trabalho para você. Este tutorial cria um novo, para que você veja cada parte do processo.
+<Steps>
 
-Você precisa ser o proprietário do servidor, a pessoa que configurou o servidor: somente ela pode criar espaços de trabalho. Em um desktop que executa o próprio servidor, esse é você.
+1. **Crie um espaço de trabalho**
 
-Antes de começar, escolha um checkout do Git na máquina que executa o servidor, cujo remote `origin` aponte para github.com, gitlab.com ou bitbucket.org.
+   Clique no chip do espaço de trabalho na barra de título, escolha **Adicionar espaço de trabalho…**, digite um nome de projeto (como `api-service` ou `frontend-v2`) e clique em **Adicionar espaço de trabalho**.
 
-## Etapa 1: Criar um espaço de trabalho
+   O Control Center muda para o novo espaço de trabalho e cria seis agentes (`ceo`, `qa`, `architect`, `engineer`, `librarian` e `content-synthesizer`), além dos pipelines integrados. Abra **Configurações → Espaço de trabalho → Agentes** para verificar se todos aparecem com anéis de status vazios.
 
-1. Clique no chip do espaço de trabalho na barra de título
-2. Escolha **Adicionar espaço de trabalho…**
-3. Digite um nome que identifique o projeto, como "api-service" ou "frontend-v2"
-4. Clique em **Adicionar espaço de trabalho**
+2. **Adicione um repositório**
 
-O Control Center muda para o novo espaço de trabalho e abre a caixa de entrada dele. O espaço vem com um agente CEO, cinco especialistas (`qa`, `architect`, `engineer`, `librarian` e `content-synthesizer`) e os pipelines integrados.
+   Abra **Configurações → Espaço de trabalho → Repositórios** e clique em **Adicionar repositório**. Navegue até seu checkout na máquina do servidor, selecione-o e clique em **Adicionar repositório**.
 
-Confirme: abra **Configurações → Espaço de trabalho → Agentes**. Há seis agentes na lista, cada um com um anel de status vazio, porque nenhum deles foi executado ainda.
+   Ele deve aparecer listado com o nome `owner/repo` e o host de código.
 
-## Etapa 2: Registrar um repositório
+3. **Configure um agente**
 
-1. Acesse **Configurações → Espaço de trabalho → Repositórios**
-2. Clique em **Adicionar repositório**
-3. Navegue até o seu checkout. O diálogo mostra as pastas da máquina que executa o servidor, não do seu cliente.
-4. Selecione o checkout e clique em **Adicionar repositório**
+   Agentes em um novo espaço de trabalho começam sem adaptador ou modelo. Abra **Configurações → Espaço de trabalho → Agentes**, selecione `engineer`, defina **Adaptador** como `Control Center (built-in)`, escolha um **Modelo** de um provedor conectado e clique em **Guardar alterações**.
 
-Confirme: o repositório aparece na lista com o nome `owner/repo` e o forge dele.
+   (Conecte um provedor em **Configurações → Servidor → Provedores de modelos** se a lista de modelos estiver vazia.)
 
-## Etapa 3: Tornar um agente executável
+4. **Verifique o isolamento do espaço de trabalho**
 
-Os agentes deste espaço de trabalho ainda não têm adaptador nem modelo: o onboarding os configurou apenas no seu primeiro espaço de trabalho. Defina um agora.
+   Crie um segundo espaço de trabalho pelo chip na barra de título, exatamente como no Passo 1. Repare que **Repositórios**, **Espaços**, tickets e memória estão vazios, e `engineer` ainda não tem adaptador nem modelo.
 
-1. Abra **Configurações → Espaço de trabalho → Agentes**
-2. Selecione `engineer` na lista
-3. Na aba **Configurações**, defina **Adaptador** como `Control Center (built-in)` e escolha um **Modelo** de um provedor que você conectou em Configurações → Servidor → Provedores de modelos
-4. Pressione **Guardar alterações**
+   Cada espaço de trabalho guarda seus dados no próprio arquivo de banco de dados, então nada vaza entre projetos. Volte pelo chip na barra de título ou por **Gerenciar espaços de trabalho**.
 
-Confirme: reabra o agente e os dois campos mantêm suas escolhas.
-
-## Etapa 4: Ver a fronteira de isolamento
-
-Crie um segundo espaço de trabalho pelo chip da barra de título, exatamente como na etapa 1. Depois observe:
-
-- **Configurações → Espaço de trabalho → Repositórios** está vazio. O repositório que você registrou há um minuto não está lá.
-- **Configurações → Espaço de trabalho → Agentes** tem seis agentes, mas são outros agentes: o adaptador que você definiu na etapa 3 não está definido aqui.
-- A lista de espaços, os tickets e a memória estão todos vazios.
-
-Cada espaço de trabalho mantém seus dados no próprio banco de dados, então nada em um pode alcançar o outro.
-
-Volte pelo chip da barra de título ou abra **Gerenciar espaços de trabalho** para vê-los lado a lado.
-
-Para o modelo completo, leia [Espaços de trabalho e isolamento](/pt-BR/manual/conceitos/espacos-de-trabalho/).
+</Steps>
 
 ## Resumo
 
-Você criou um espaço de trabalho, viu-o semear um CEO e cinco especialistas, registrou um repositório nele, deu a um agente um adaptador e um modelo e confirmou que um segundo espaço de trabalho não compartilha nada disso.
+Você criou um espaço de trabalho, registrou um repositório, configurou um agente e confirmou que um segundo espaço de trabalho começa totalmente isolado.
 
-**Próximo:** [Despache seu primeiro agente](/pt-BR/manual/tutoriais/primeiro-agente/) para colocar o espaço de trabalho para trabalhar.
+**A seguir:** [Despache seu primeiro agente](/pt-BR/manual/tutoriais/primeiro-agente/) para colocar seu espaço de trabalho para trabalhar.

@@ -1,131 +1,50 @@
 ---
-title: Linear-integráció beállítása
-description: Jelentkezzen be a Linearbe, csatlakoztassa a munkaterület Linear-automatizálását, és válassza a Lineart az új jegyek jegykezelő szolgáltatójának.
+title: Linear és külső követők
+description: Csatlakoztassa a Linear-t személyes műveletekhez és munkaterületi automatizáláshoz, vagy tartsa a jegyeket helyben a Control Centerben.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/linear-integracio
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-A Linearnek két identitása van a Control Centerben, és mindkettő böngészős bejelentkezés: az Öné, ahhoz, amit Ön tesz, és a munkaterület Control Center-alkalmazása, ahhoz, amit az ügynökök és a pipeline-ok tesznek. A Control Center saját jegyeihez egyikre sincs szükség; lásd: [Jegyek létrehozása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/).
+Alapértelmezés szerint a jegyek helyben élnek a Control Centerben (**Helyi**). A **Linear** használatához csatlakoztassa a személyes bejelentkezését (az Ön által végzett műveletekhez) és a munkaterületi automatizálást (a szinkronhoz, pipeline-okhoz és ügynökökhöz). A Jira és a ClickUp szerepel a Beállításokban, de még nem érhető el.
 
-## Előfeltételek
+## Linear engedélyezése munkaterületen
 
-- A szerver be tudja jelentkeztetni az embereket a Linearbe: a Control Center
-  Connecten keresztül, vagy a szerver saját Linear-alkalmazásával
-  ([Saját Linear-alkalmazás regisztrálása](#saját-linear-alkalmazás-regisztrálása)).
-  Ezt a szerver tulajdonosa választja ki a **Beállítások → Szerver → Egyszeri
-  bejelentkezés** helyen
-- Egy munkaterület-adminisztrátor, aki a Lineart választja jegykezelő
-  szolgáltatónak, és csatlakoztatja a Linear-automatizálást
+1. A munkaterület-adminisztrátor megnyitja a **Beállítások → Munkaterület → Integrációk → Jegykezelés** menüpontot, és a **Jegykezelő szolgáltató** értékét **Linear**-re állítja.
+2. Kattintson a **Linear csatlakoztatása automatizáláshoz** gombra, és a böngészőben hagyja jóvá az alkalmazást a Linear munkaterületén (az automatizált jegyek és megjegyzések Control Centerként jelennek meg, nem személyként).
 
-## A Linear kiválasztása a munkaterülethez
+Ha a böngésző egy 8 karakteres kódot mutat (Control Center Connect), írja be a párbeszédpanelbe, vagy hagyja, hogy a `control-center://` hivatkozás automatikusan befejeződjön.
 
-1. Lépjen a **Beállítások → Munkaterület → Integrációk** helyre, és keresse meg a
-   **Jegykezelés** kártyát
-2. Állítsa a **Jegykezelő szolgáltató** értékét **Linear**-re
+## Személyes bejelentkezés
 
-Az ezután létrehozott jegyek Linear-jegyek lesznek. A **Helyi** a jegyeket a szerver saját adatbázisában tartja, és elrejti a Linear-sorokat. A Jira és a ClickUp szerepel a listán, de még nem érhető el.
+1. Nyissa meg a **Beállítások → Ön → Profil → Jegykezelés** menüpontot.
+2. Kattintson a **Bejelentkezés: Linear** gombra, és hagyja jóvá a böngészőben.
 
-## Bejelentkezés a Linearbe
+Az Ön Linear-műveletei mindig a személyes bejelentkezését használják (nincs tartalék másik fiókra). Ez minden munkaterületen működik, kivéve ha egy munkaterület saját bejelentkezési alkalmazásokat használ. Az ügynökök a Control Center eszközein keresztül írnak a Linearbe, amelyek először az **Írás külső követőbe** védelmi szabályt ellenőrzik.
 
-Az Ön saját Linear-bejelentkezése a **Beállítások → Ön → Profil** oldalon, a **Jegykezelés** kártyán található:
+<details>
+<summary>Saját Linear OAuth-alkalmazás regisztrálása (szerver vagy munkaterület)</summary>
 
-1. Kattintson a **Bejelentkezés: Linear** elemre
-2. Hagyja jóvá a böngészőben
-3. A szerver saját alkalmazásával a párbeszédablak ezt magától észreveszi. A
-   Connecten keresztül írja be a böngésző által mutatott 8 karakteres kódot, vagy
-   hagyja, hogy a böngésző a `control-center://` hivatkozáson keresztül
-   megnyissa a Control Centert
+**Szerverszinten (a szerver tulajdonosa, a `Use my own apps` alatt):**
+1. Hozzon létre egy OAuth-alkalmazást a [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new) oldalon.
+2. Adja hozzá mindkét visszahívási URL-t a **Beállítások → Szerver → Egyszeri bejelentkezés → Szolgáltatói alkalmazások → Linear** menüpontból: `<server origin>/oauth/linear/callback` és `<server origin>/oauth/linear_app/callback`.
+3. Illessze be a **Kliens-ID**-t (PKCE-et használ, kliensjelszó nincs). Opcionálisan adjon hozzá egy **Szolgáltatási API-kulcs**ot (a szerver `.env` fájljában `LINEAR_API_KEY`, soha nem exportálva a shell környezetében) tartalékos automatizálási hitelesítésként.
 
-Minden, amit a Control Centerből a Linearben tesz, ezen a bejelentkezésen fut, és
-semmi máson. Ha nincs bejelentkezve, az alkalmazás bejelentkezést kér, ahelyett
-hogy valaki más nevében járna el.
+**Csak egy munkaterületen (adminisztrátor):** a **Beállítások → Munkaterület → Integrációk → Control Center Connect** alatt válassza a **Saját alkalmazások használata** lehetőséget, kattintson az **Alkalmazás** gombra, majd töltse ki a **Linear-alkalmazás** kártyát a visszahívási URL-ekkel és a **Kliens-ID**-vel (és opcionálisan a **Szolgáltatási API-kulcs** megadásával). A kliens-azonosító módosítása kijelentkezteti a munkaterület összes tagját a Linearből, és leválasztja az automatizálást.
 
-A bejelentkezés a szerveren minden munkaterületen működik, kivéve ha egy munkaterületnek saját bejelentkezési alkalmazásai vannak: az a munkaterület saját Linear-bejelentkezést tart fenn. A kártya megmutatja, melyik érvényes.
+</details>
 
-## A Linear-automatizálás csatlakoztatása
+## Gyakori hibák
 
-A **Linear-automatizálás** sor, a **Jegykezelés** kártyán a **Beállítások → Munkaterület → Integrációk** oldalon, a munkaterület Control Center-alkalmazása a
-Linearben. A jegyszinkronizálás, a pipeline-ok és az ügynökök ezen keresztül
-írnak, így az automatikus issue-k és hozzászólások Control Centerként jelennek
-meg, nem egy személyként.
-
-1. Egy munkaterület-adminisztrátor a **Linear csatlakoztatása automatizáláshoz**
-   elemre kattint
-2. A böngészőben jóváhagyja az alkalmazást a Linear-munkaterülethez, ugyanúgy,
-   mint fent
-
-A sor ekkor ezt mutatja: „Csatlakoztatva: _az Ön Linear-munkaterülete_”. Csak
-munkaterület-adminisztrátorok csatlakoztathatják vagy választhatják le.
-
-Az ügynökök a Control Center saját eszközein keresztül írnak jegyeket, amelyek előbb az **Írás külső követőbe** szabályt kérdezik meg.
-
-## Saját Linear-alkalmazás regisztrálása
-
-Ha a **Saját alkalmazások használata** lehetőséget választotta, a saját alkalmazását használja; a Connect alatt a szerver alkalmazása és a szolgáltatói API-kulcs mentve marad, de nincs használatban.
-
-1. Hozzon létre egy OAuth-alkalmazást a
-   [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
-   oldalon
-2. Adja hozzá mindkét visszahívási URL-t, amelyet a **Beállítások → Szerver →
-   Egyszeri bejelentkezés → Szolgáltatói alkalmazások → Linear** a
-   **Visszahívási URL-ek** alatt mutat, szó szerint:
-   `<server origin>/oauth/linear/callback` és
-   `<server origin>/oauth/linear_app/callback`
-3. Illessze be a **Kliens-ID** értékét a Linear-blokkba
-
-Nincs klienstitok: a szerver PKCE-vel jelentkezik be.
-
-Ugyanez a blokk egy opcionális **Szolgáltatási API-kulcsot** is elfogad. Ez a
-szerver saját Linear-hitelesítő adata az automatizáláshoz azokban a
-munkaterületekben, amelyek nem csatlakoztatták a Linear-automatizálást. A
-**Beállításokban** vagy a szerver `.env` fájljában tartsa `LINEAR_API_KEY`
-néven: a szerver nem indul el, ha a `LINEAR_API_KEY` a folyamata környezetébe
-van exportálva.
-
-## Egy munkaterület saját Linear-alkalmazásának beállítása
-
-A munkaterület a szerver alkalmazása helyett saját alkalmazáson keresztül is bejelentkezhet a
-Linearba. Ezt csak munkaterületi adminisztrátor vagy tulajdonos állíthatja be.
-
-1. Hozzon létre egy Linear OAuth-alkalmazást a fenti lépések szerint
-2. Nyissa meg a **Beállítások → Munkaterület → Integrációk** oldalt. A **Control Center Connect** kártyán válassza a **Saját alkalmazások használata** lehetőséget, majd kattintson az **Alkalmazás** gombra
-3. A Jegykezelés alatt megjelenik a **Linear-alkalmazás** kártya. Adja hozzá a Linear-alkalmazáshoz mindkét visszahívási URL-t, amely a kártya **Callback URL** alatt jelenik meg, szó szerint
-4. Illessze be a **Kliens-ID**-t, és opcionálisan a **Szolgáltatási API-kulcsot** ehhez a munkaterület-automatizáláshoz
-
-A munkaterület alkalmazása ezen a munkaterületen minden Linear-bejelentkezést és automatizálási kérést kiszolgál, bárhogyan
-jelentkezteti be a szerver az embereket. Soha nem esik vissza a szerver alkalmazására vagy a Connectre: amíg nincs
-kliensazonosító megadva, a Linear ki van kapcsolva ebben a munkaterületen, és a kártya mondja meg, mi hiányzik. A
-szolgáltatási API-kulcsa csak itt használatos; kulcs nélkül a szinkronizáláshoz a **Linear csatlakoztatása automatizáláshoz**
-szükséges.
-
-A munkaterület bejelentkezési alkalmazásainak váltása, vagy a munkaterület kliensazonosítójának módosítása mindenkit kijelentkeztet ebből a munkaterületből a Linearból, és leválasztja az automatizálását. A tagok újra az új alkalmazáson keresztül jelentkeznek be.
-
-## Hibaelhárítás
-
-### A Linear sor azt írja, hogy a bejelentkezés nincs beállítva
-
-A szervernek nincs sem saját Linear-alkalmazása, sem Connectje. A szerver
-tulajdonosa a **Beállítások → Szerver → Egyszeri bejelentkezés** helyen
-választja ki az egyiket. Ha a munkaterület saját alkalmazást használ, a kártya ehelyett azt
-mutatja, hogy a beállítása nincs befejezve: a munkaterület adminisztrátora a **Linear-alkalmazás** kártyán, a **Beállítások → Munkaterület → Integrációk** helyen adja meg a kliensazonosítót.
-
-### A jegyszinkronizálás hitelesítési hibával meghiúsul
-
-A munkaterület nem csatlakoztatta a Linear-automatizálást, a szervernek pedig
-nincs szolgáltatási API-kulcsa, így a szinkronizálásnak nincs hitelesítő adata.
-Egy munkaterület-adminisztrátor a **Linear csatlakoztatása automatizáláshoz**
-elemre kattint.
-
-### Az automatizálás csatlakoztatása azt írja, hogy a Linear-munkaterület máshol van csatlakoztatva
-
-Annak a Linear-munkaterületnek a Control Center-alkalmazása már egy másik
-Control Center-szerverhez van csatlakoztatva.
+- **„A bejelentkezés nincs beállítva”:** a szerver tulajdonosának kell kiválasztania a Connectet, vagy Linear-alkalmazást regisztrálnia a **Beállítások → Szerver → Egyszeri bejelentkezés** menüpontban (vagy a munkaterület-adminisztrátornak kell befejeznie a **Linear-alkalmazás** kártyát).
+- **Szinkronizálási hitelesítési hiba:** kattintson a **Linear csatlakoztatása automatizáláshoz** gombra a **Beállítások → Munkaterület → Integrációk** alatt.
+- **„A Linear-munkaterület máshol van csatlakoztatva”:** ennek a Linear-munkaterületnek a Control Center-alkalmazása már egy másik szerverhez van kötve.
 
 ## Kapcsolódó útmutatók
 
-- [Jegyek létrehozása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
-- [GitHub-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/)
+- [Jegyek és projektek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
+- [GitHub, GitLab és Bitbucket](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/)
+- [Control Center Connect üzemeltetése](/hu-HU/kezikonyv/gyakorlati-utmutatok/connect-szerver-futtatasa/)
 
 ## Kapcsolódó fogalmak
 
-- [Jegyek és delegálás](/hu-HU/kezikonyv/fogalmak/jegyek/)
+- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)

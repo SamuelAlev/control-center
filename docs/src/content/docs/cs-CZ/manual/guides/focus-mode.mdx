@@ -1,94 +1,42 @@
 ---
-title: Používejte režim soustředění a zvukové krajiny
-description: Spusť časovanou soustředěnou relaci s plovoucí pilulkou odpočtu a potlačenými oznámeními a uprav adaptivní zvukovou krajinu, která pod ní hraje.
-dateModified: 2026-08-17
+title: Přizpůsobení aplikace
+description: Přizpůsob motivy, písma, barvy editoru, režim soustředění, ambientní zvukové krajiny a chování v liště menu nebo při spuštění.
 slug: cs-CZ/prirucka/navody/rezim-soustredeni
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-Soustředěná relace je časově vymezený blok, během kterého Control Center potlačuje nenaléhavá oznámení a nad ostatními okny ukazuje plovoucí pilulku s odpočtem. Zvuková krajina je nekonečná ambientní stopa, kterou server živě skládá podle nálady, kterou zvolíš, počasí venku a denní doby. Ve výchozím nastavení začne spolu s relací soustředění.
+Osobní nastavení najdeš v **Nastavení → Vy**. Nastavení vzhledu se synchronizuje mezi zařízeními (kromě zalamování řádků v diffech a písem přidaných z disku); nastavení desktopové aplikace zůstává na každém zařízení zvlášť.
 
-:::note[Jen na počítači]
-Plovoucí pilulka a mini přehrávač zvukové krajiny jsou okna desktopové aplikace. Webová aplikace nezobrazuje systémová oznámení, takže tam relace soustředění nemá co ukázat ani potlačit. Zvuková krajina hraje i ve webové aplikaci.
-:::
+## Motiv, jazyk, písma a editor
 
-## Spusť soustředěnou relaci
+Otevři **Nastavení → Vy → Vzhled**:
 
-1. Klikni na **Spustit soustředěnou relaci** na spodku postranního panelu
-2. V dialogu napiš volitelný **Cíl**
-3. Zvol **Délku**: 25m, 50m, 1h, 1h 30m nebo 2h. Výchozí je 50m a poslední
-   volba se pamatuje
-4. Nech **Blokovat oznámení** zapnuté, aby se utišila nenaléhavá oznámení, nebo ho vypni, aby zůstal jen časovač
-5. Stiskni **Start**
+- **Motiv a jazyk:** vyber **Systém**, **Světlý** nebo **Tmavý** a svůj jazyk rozhraní. Stiskni `Cmd/Ctrl+Shift+T` mimo kartu prostoru nebo PR a přepni světlý a tmavý režim.
+- **Typografie:** vyber **Písmo aplikace** a **Písmo kódu** z **Oblíbené**, **Google fonts**, **Systémová písma** nebo **Přidat ze souboru**. Zapni **Ligatury písma kódu** pro glyfy jako `=>` a `!=`.
+- **Diffy a Markdown:** vyber **Zalamovat** nebo **Posouvat vodorovně** pro dlouhé řádky v diffech, nastav **Velikost tabulátoru** pro Markdown (`2`, `4`, `8`) a nastav **Editor → Automatické ukládání** (**Vypnuto**, **Po prodlevě**, **Při změně fokusu**).
+- **Motiv VS Code:** vlož JSON barevného motivu VS Code pod **Motiv editoru** a klikni na **Importovat motiv**, aby odpovídal barvám tvého editoru (**Vymazat motiv** vrátí výchozí).
+- **Rychlé hledání:** stiskni `Cmd/Ctrl+,` pro otevření Nastavení, `/` pro hledání libovolného nastavení a `J`/`K` pro přechod mezi stránkami.
 
-Položka v postranním panelu teď ukazuje zbývající minuty, nad ostatními okny se objeví plovoucí pilulka a při zapnutém **Spustit s režimem soustředění** začne hrát zvuková krajina.
+## Režim soustředění a zvukové krajiny
 
-Relaci můžeš spustit také z ⌘K (**Spustit soustředěnou relaci**), z lišty nabídek nebo z tray panelu, nebo klávesou **⌘⇧⌥F**, která spustí relaci hned se zapamatovanou délkou a bez cíle.
+Relace soustředění blokují nenaléhavá upozornění za plovoucí pilulkou odpočtu (desktop) a mohou automaticky přehrávat adaptivní ambientní **soundscape** (desktop i web).
 
-## Přečti plovoucí pilulku
+- **Spusť relaci soustředění:** klikni na **Spustit soustředěnou relaci** dole v postranním panelu, přidej volitelný **Cíl**, vyber délku (`25m`, `50m`, `1h`, `1h 30m`, `2h`), nech zapnuté **Blokovat oznámení** a stiskni **Start**. (Nebo stiskni `Cmd/Ctrl+Shift+Alt+F`, použij `Cmd/Ctrl+K` nebo lištu menu.)
+- **Plovoucí pilulka:** přetáhni ji kamkoli; po najetí myší uvidíš **Pozastavit / Pokračovat** a **Dokončit**. Zavření pilulky nechá časovač běžet (znovu ho otevřeš z postranního panelu přes **Minimalizovat na lištu**). Jen **Schůzka brzy začíná** a **PR zveřejněn** se probijí.
+- **Ukončení relace:** klikni na **Dokončit** na pilulce, na **Ukončit relaci soustředění** v postranním panelu, stiskni `Cmd/Ctrl+Shift+Alt+F`, nebo ukonči aplikaci.
+- **Zvukové krajiny:** klikni na **Soundscapes** dole v postranním panelu, vyber **Soustředění**, **Vzestup**, **Relaxace** nebo **Spánek** a stiskni **Přehrát**. Živý mix tvaruj na podložce **Ladění** (**Mellow–Energetic** / **Spacy–Bright**), nastav **Hlasitost**, nebo klikni na **Vysunout přehrávač**. Vypni **Spustit s režimem soustředění**, aby běžely samostatně. *(Vyžaduje `libmpv` na Linuxu.)*
 
-Pilulka ukazuje zbývající čas, tvůj cíl a ukazatel průběhu a můžeš ji přetáhnout kamkoli. Když na ni najedeš, nabídne **Pozastavit** / **Pokračovat** a **Complete**.
+## Lišta menu, zásobník a spuštění (desktop)
 
-Když pilulku zavřeš, relace běží dál. Klikni na minuty v postranním panelu a vyber **Minimalizovat na lištu**, ať se vrátí.
+Otevři **Nastavení → Vy → Desktopová aplikace**:
 
-## Co se potlačí
-
-Dokud relace běží se zapnutým **Blokovat oznámení**, zahodí se každé oznámení kromě **Schůzka brzy začíná** a **PR zveřejněn**. Potlačená oznámení se později nedoručí. Zvonek je přesto zaznamená. Viz [Nastavení oznámení](/cs-CZ/prirucka/navody/oznameni/).
-
-## Ukonči relaci
-
-Ukončí ji kterákoli z těchto možností:
-
-- Klikni na minuty v postranním panelu a vyber **Ukončit relaci soustředění**
-- Stiskni **Complete** na pilulce
-- Stiskni **⌘⇧⌥F**
-- V ⌘K zvol **Exit focus mode**
-- Nech časovač doběhnout
-
-Oznámení se hned vrátí a zvuková krajina se zastaví.
-
-Relace trvá jedno spuštění aplikace: ukončením Control Center skončí. Pamatují se jen tvoje délka a volba **Blokovat oznámení**.
-
-## Pusť zvukovou krajinu
-
-1. Klikni na **Soundscapes** na spodku postranního panelu
-2. Zvol **Náladu**: **Soustředění**, **Vzestup**, **Relaxace** nebo **Spánek**
-3. Stiskni **Přehrát**
-
-**Právě hraje** pojmenovává scénu: počasí, teplotu a místo. Místo se bere z tvého zařízení, když ho povolíš, jinak ze síťové polohy serveru. Stiskni **Obnovit počasí**, chceš-li ho znovu načíst.
-
-| Nálada      | Zvuk                                                                 |
-| ----- | --------------------------------------------------------- |
-| Soustředění | Jemná, bdělá atmosféra s nízkým pulsem, která sedí pod prací |
-| Vzestup | Nesená melodie s měkkým pulsem, pro chvíle, kdy práce tíží |
-| Relaxace    | Teplejší, souzvučnější plochy, bez rytmu                             |
-| Spánek      | Nízké táhlé tóny, skoro bez událostí, s hlubokým dozvukem            |
-
-Když za běhu přepneš náladu, zvuk se změní, aniž by se přehrávání zastavilo.
-
-## Uprav zvuk
-
-- **Ladění** (Soustředění, Vzestup a Relaxace): přetáhni puk. Vodorovně běží od **Mellow** k **Energetic**, svisle od **Spacy** k **Bright**. Dvojitým klepnutím ho vrátíš na střed, šipkami ho posouváš. Ladění se pamatuje zvlášť pro každou náladu. Nálada Spánek ladicí plochu nemá.
-- **Hlasitost**: oddělená od systémové hlasitosti a pamatuje se.
-
-## Vysuň mini přehrávač
-
-Když se přehrává zvuková krajina, dialog Soundscapes nabízí **Vysunout přehrávač**. Vyplave malý přehrávač vždy navrchu s přehráním a pozastavením, scénou a tlačítkem **Zpět do aplikace**. Odstraní ho jen jeho zavírací tlačítko.
-
-## Spusť je spolu
-
-**Spustit s režimem soustředění** v dialogu Soundscapes, ve výchozím stavu zapnutá, je propojuje: spuštění relace soustředění spustí zvukovou krajinu, pokud nic nehraje, a ukončení relace ji zastaví, i když jsi ji spustil ručně. Vypni to, chceš-li je držet nezávisle.
-
-Zvuková krajina se po restartu aplikace sama nespustí. Otevři dialog a stiskni **Přehrát**.
-
-## Řešení problémů
-
-### Položka Soundscapes chybí
-
-Na Linuxu desktopová aplikace přehrává zvuk přes libmpv. Bez něj se položka skryje.
+- **Zobrazit v liště menu / systémovém zásobníku** (ve výchozím stavu zapnuto; na GNOME vyžaduje AppIndicator): klikni pro přepnutí pracovních prostorů, zkontroluj schválení **Čeká na vás**, přejdi na živé konverzace, zobraz využití poskytovatelů nebo spusť režim soustředění. Pravým tlačítkem ukončíš.
+- **Když zavřeš okno:** zvol **Nechat běžet** (výchozí; udržuje agenty a upozornění aktivní) nebo **Ukončit**. Na Windows a Linuxu vyžaduje nechání běžet ikonu v zásobníku.
+- **Spuštění:** zapni **Otevřít po přihlášení** a volitelně **Spustit na pozadí**. Na macOS, pokud se zeptá, schval Control Center v **Položky přihlášení**.
+- **Zapamatované pracovní prostory:** spravuj, který pracovní prostor se otevře ve výchozím nastavení pro externí odkazy na repozitáře registrované ve více pracovních prostorech. Klikni na **Zapomenout**, aby se ptal znovu.
+- **Obnovit výchozí nastavení zařízení:** resetuje zásobník, chování při zavření a spuštění na pozadí, aniž by se dotkl **Otevřít po přihlášení**.
 
 ## Související návody
 
-- [Nastavte oznámení](/cs-CZ/prirucka/navody/oznameni/)
-- [Ponechání aplikace v liště nabídek](/cs-CZ/prirucka/navody/desktopova-aplikace/)
-- [Klávesové zkratky](/cs-CZ/prirucka/referencni-prirucka/klavesove-zkratky/)
+- [Doručená pošta, oznámení a zpravodajský kanál](/cs-CZ/prirucka/navody/trideni-dorucene-posty/)
+- [Slash příkazy, zkratky a trasy](/cs-CZ/prirucka/referencni-prirucka/slash-prikazy/#klávesové-zkratky)

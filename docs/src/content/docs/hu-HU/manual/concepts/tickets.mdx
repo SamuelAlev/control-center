@@ -1,59 +1,50 @@
 ---
-title: Jegyek és delegálás
-description: Miért követi nyomon a jegy a munkát anélkül, hogy elindítaná, hogyan őrzik a delegálást, és mit birtokol – és mit nem – a szállítói tükör.
+title: Jegyek, pipeline-ok és orchestráció
+description: Hogyan halad a munka az egyes jegyektől és a védett ügynöki delegálástól az ismételhető DAG-pipeline-okon át a jóváhagyott, egész csapatra kiterjedő orchestrációkig.
 slug: hu-HU/kezikonyv/fogalmak/jegyek
-sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
+sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
 ---
 
-A jegy a munka egysége, amelyet a Control Center nyomon követ: cím, törzs, állapot, tulajdonos és egy hely a fában. Nem az a dolog, amin az ügynökök végrehajtódnak: az ügynökmunka a beszélgetésekben él, a futtatás strukturált kimenete pedig a futtatási naplóban.
+A Control Center háromféleképpen szervezheti a munkát, attól függően, mennyire egyértelműek a lépések:
 
-## A hozzárendelés tulajdonjogot rögzít; semmit nem indít el
+| Amikor ezt szeretné…                                  | Használja                                                  |
+| --- | --- |
+| Egy feladat nyomon követése vagy átadása egy ügynöknek | **Jegyek** (és a téren belüli üzenetek) |
+| Egy már ismert folyamat futtatása mindig ugyanúgy | **Pipeline-ok** |
+| Megmondaná a nagy célt, és a csapat javasolná a tervet | **Orchestráció** |
 
-Ha egy jegyet ügynöknek rendel hozzá, az rögzíti, ki a tulajdonosa, és közzétesz egy **Jegy hozzárendelve** [domain-eseményt](/hu-HU/kezikonyv/referencia/domainesemenyek/#jegyek). Futtatást nem indít. Ha azt szeretné, hogy egy adott ügynök dolgozzon egy jegyen, kérje meg egy beszélgetésben, vagy egy folyamatlépés küldje ki, vagy egy másik ügynök delegálja neki.
+## Jegyek és delegálás
 
-Két dolog reagál a hozzárendelésre. Egy **csapat** számára hozzárendelt jegy felébreszti a csapat vezetőjét a névsorával együtt, hogy átadhassa a munkát egy tagnak. És minden olyan folyamat elindul, amelynek eseményindítója a **Jegy hozzárendelve**.
+A **jegy** a munkát rögzíti (cím, állapot, tulajdonos, prioritás, hivatkozások, hierarchia), nem a végrehajtást. Ha egy jegyet ügynöknek rendel, a tulajdonjog rögzül, de futtatás nem indul. (A **csapat** hozzárendelése felébreszti a vezetőt, és a **Jegy hozzárendelve** pipeline-trigger automatikusan elindulhat.)
 
-## Tükör és fedvény
+- **Tükör és rárakódás:** a szinkronizált követőrendszereknél, például a Linearnál a szállító birtokolja a *tükröt* (cím, leírás, prioritás, állapot, címkék, URL); a Control Center a *rárakódást* (hozzárendelés, delegálás, térkapcsolat, szülő, projekt, kapcsolt PR-ek). A törlés csak helyi, ezért a szinkronizált jegyek a következő szinkronizáláskor újra megjelenhetnek.
+- **Életciklus-védőkorlátok:** az ügynököknek a `backlog → open → inProgress → inReview → done` sorrendet kell követniük (valamint a `blocked`, `failed`, `cancelled` állapotokat). Az emberek bármely állapotot szabadon választhatnak, a lezárt jegyek újranyitását is beleértve.
+- **Védett delegálás:** a `delegate_task`, `delegate_ticket` és `ask_agent` szerveroldali ellenőrzéseket futtat: a láncmélység legfeljebb **3** lehet, nincs körkörösség, a delegált autonómia nem haladhatja meg a delegáló autonómiáját, és közös a költségkeret-korlát. Amikor egy gyermekjegy lezárul, a delegáló ügynök felébred.
 
-Egy jegy lehet tisztán helyi, vagy állhat mögötte külső követőrendszer, például a Linear, és mindkettőt egyetlen soron hordozza.
+## Pipeline-ok (ismételhető munkafolyamatok)
 
-A **tükör** (cím, leírás, prioritás, címkék, állapot és a követőrendszer saját kulcsa és URL-je) a követőrendszeré, ha a jegy távoli, és a frissítés újraírja. A **fedvény** (hozzárendelés, delegálás, térkapcsolat, szülő, projekt, kapcsolt PR-ek) csak a Control Centeré: a követőrendszer nem tud róla, a frissítés pedig soha nem nyúl hozzá. Ez a szétválasztás teszi egyáltalán biztonságossá a szinkronizálást.
+A **pipeline** lépések mentett gráfja; egy **futtatás** egy végrehajtás, amely megosztott állapottal és költségekkel rendelkezik, és a szerver újraindításai között is folytatható.
 
-A Control Center jegye az elsődleges törlés szempontjából: egy jegy törlése **csak helyben** történik, így egy szállító által támogatott jegy, amelyet töröl, a következő szinkronizáláskor újra megjelenhet.
+- **Lépéstípus és törzs:** a *típus* vezérli az ütemezést (ha mindegyik sikerült, ha mindegyik befejeződött, vagy egy útválasztó ágon); a *törzs* maga a munka (ügynöki prompt, bash-szkript, PR-komment, jóváhagyási kapu, cél).
+- **Szobák és állapot:** egy **Open conversation** lépés közös munkamásolatot hoz létre a későbbi ügynöklépések számára (minden lépés saját, elnevezett beszélgetést kap). A lépések adatot a közös állapotzsákon keresztül adnak át a `{{key}}` helyőrzőkkel és redukálókkal, nem pedig közvetlenül hívják egymást.
+- **Indítók:** kézi, ütemezés, webhook vagy 24 domain-esemény. A nem kézi indítók személy nélkül futnak (ezért engedélyezésükhöz általában munkaterület-adminisztrátor kell). A 14 beépített pipeline közül nyolc alapból kikapcsolva érkezik – **a pipeline-kapcsoló, nem az indító kapcsolja be őket**.
+- **Beépítettek:** a `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` és `skill_analysis` mindig be vannak kapcsolva; a `workspace_backup` alapértelmezetten be van kapcsolva; alapértelmezetten ki vannak kapcsolva: `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` és `pr_digest`.
+- **Hibavédelmi korlátok:** a több mint 24 órára felfüggesztett lépések (kivéve az orchestrációs jóváhagyásokat és a célokat), valamint az újraindítás miatt megszakadt, nem idempotens lépések hibával állnak le, ahelyett hogy vakon újrafutnának. Az újrapróbálkozások lineáris vagy exponenciális visszalépést használnak, mielőtt a `continueOnFail` érvényesülne.
 
-## Az életciklus-gráf az ügynököket köti, nem Önt
+## Orchestráció (egyszer tervez, determinisztikusan fut)
 
-Az állapotok így futnak: `backlog → open → inProgress → inReview → done`, a
-`blocked` egy mellékág, a `failed` / `cancelled` pedig a többi végállapot.
+Ha egy orchestrátornak (általában `ceo`) nagy célt ad, az strukturált javaslatot ad vissza: az újrafogalmazott **célt**, a **szerepköröket** (meglévő vagy új munkatársak), a **részjegy-DAG-ot**, opcionális **kutatást/vitát**, **szintézist**, és egy **költségkeret**: mindez egy szülőjegyhez és egy megosztott térhez kötődik.
 
-Az átmeneti gráfot csak az ügynökökre és az automatizálásra kényszerítik ki, így egy zavarodott ügynök nem tudja visszafelé sétáltatni a jegyet egy végállapotból. Egy személy bármelyik állapotba átteheti a jegyet, amelyet a választó felsorol, beleértve a lezárt jegy újranyitását is. A gráf az automatizálás korlátja, nem szabály arra, hogyan haladhat a munka. Lásd: [Jegy életciklusa](/hu-HU/kezikonyv/referencia/jegyeletciklus/).
+- **Az ügynökök terveznek, az emberek hagyják jóvá:** nincs olyan ügynöki eszköz, amellyel terv jóváhagyható. Miután a Tervstúdióban jóváhagyták, egy determinisztikus függvény valódi pipeline-ná alakítja (nulla LLM-hívás), új szerepköröket vesz fel a **csapat** tagjai közé, a szülőjegyet egy **projekt** alá helyezi, és az Ön nevében indítja el a futtatást.
+- **Költségkeret-plafon:** minden új lépés előtt a szerver ellenőrzi a költést a költségkerethez képest. A plafonnál a futtatás megáll (a folyamatban lévő lépések befejeződnek), amíg a kérelmező nem kattint a **Plafon emelése** gombra.
 
-## Védett delegálás
+## Kapcsolódó útmutatók
 
-A delegálás az a hely, ahol egy ügynök munkát hoz létre egy másiknak, és ahol a jogosultság kiszivároghat, ezért az őrök a szerveren futnak, nem a prompt utasításaiban. Minden átadás (`delegate_task`, `delegate_ticket`, `ask_agent`) ugyanazokon az ellenőrzéseken megy át, mielőtt bármi létrejönne:
+- [Jegyek és projektek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
+- [Pipeline-ok és indítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
+- [Tervezési mód és Tervstúdió](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/)
 
-- **Mélység**: a háromnál több ügynökből álló láncot a rendszer elutasítja
-- **Ciklus**: a láncban már szereplő ügynöknek, vagy a delegálóra váró ügynöknek visszaküldött átadást a rendszer elutasítja
-- **Autonómiaplafon**: a delegált ügynök autonómiája a térben nem haladhatja meg a delegálóét
-- **Költségvetési keret**: a delegálás a delegáló fennmaradó, kemény határig tartó keretét költi el, és többet nem tud létrehozni
+## Kapcsolódó fogalmak
 
-Az elutasítás indokkal együtt jut el a delegáló ügynökhöz. Amikor egy delegált jegy befejeződik, meghiúsul vagy megszakad, a delegáló ügynököt abban a beszélgetésben ébreszti fel a rendszer, ahonnan delegált.
-
-## Hierarchia, kapcsolatok és projektek
-
-Egy jegynek lehet szülője és alfeladata, és más jegyet blokkolhat, kapcsolódhat hozzá vagy duplikálhat. Egy szülő törlésekor az alfeladatai felsőszintű jegyekké válnak.
-
-A **projekt** a jegyek munkaterületre kiterjedő csoportosítása egy közös cél
-felé. A projektek csak a Control Centerben léteznek, és soha nem
-szinkronizálódnak külső szolgáltatóhoz.
-
-## Lásd még
-
-- [Pipeline-ok és automatizálás](/hu-HU/kezikonyv/fogalmak/pipeline-ok/): a jegyesemények pipeline-t indíthatnak
-- [Orchestráció](/hu-HU/kezikonyv/fogalmak/orchestracio/): honnan származik a gyermekjegyek DAG-ja
-- [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/): kihez van hozzárendelve egy jegy
-- [Domain-események](/hu-HU/kezikonyv/referencia/domainesemenyek/#jegyek): a jegy életciklus-eseményei
-- [Jegyéletciklus](/hu-HU/kezikonyv/referencia/jegyeletciklus/): állapotok, mezők, átmenetek, kapcsolatok
-- [Jegyek létrehozása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
-- [Munka delegálása ügynököknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-delegalasa/)
-- [Munka szervezése projektekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/projektek/)
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
+- [Pipeline-lépések és domain-események referenciája](/hu-HU/kezikonyv/referencia/pipeline-lepesek/)

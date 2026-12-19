@@ -1,145 +1,89 @@
 ---
-title: Slash-kommandon
-description: Varje kommando du kan skriva i meddelandefältet, vad det gör och var det körs.
+title: Slash-kommandon, genvägar och rutter
+description: Kommandon för meddelandefältet, magiska nyckelord, tangentbordsgenvägar, tillgänglighetsnoteringar och alla app-URL-rutter.
 slug: sv-SE/handbok/referens/slash-kommandon
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-Kommandon som skrivs i en ytas meddelandefält. De delas in i tre grupper efter var de får effekt, och skillnaden spelar roll: ett **lokalt** kommando färdas aldrig som ett meddelande, så det varken syns i transkriptet eller når en agent.
+## Slash-kommandon
 
-| Var det körs | Vad det innebär                                                                   |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Lokalt**     | Hanteras i klienten (eller som en serveroperation som klienten initierar). Kommandot färdas aldrig som ett meddelande, så ingen agent ser det. |
-| **Sidledes**      | Ett modellanrop på serversidan om samtalet. Samtalet ändras inte. |
-| **Dispatch**  | Ställer in ett läge eller ett direktiv för körningen som meddelandet startar.                            |
+**Lokal** körs i klienten (ingen agent ser den); **Sidoanrop** kör ett skrivskyddat modellanrop utan att ändra historiken; **Utskick** sätter läge eller direktiv för körningen.
 
----
+| Kommando | Omfattning | Vad det gör |
+| --- | --- | --- |
+| `/plan [request]` | Lokal → utskick | Byt konversationen till skrivskyddat **Plan**-läge (valfri prompt körs direkt) |
+| `/goal [flags] <objective>` | Utskick | Starta ett varaktigt mål (`--budget`, `--max`, `--days`, `--check`, `--checker`, `--fresh`, `--unattended wait\|assume`; ren text öppnar en intervju). Paus och stopp finns på målkortet, inte som snedstreckskommandon |
+| `/loop [every <interval>] [flags] <prompt>` | Utskick | Schemalägg en återkommande väckning som startar nu (minst 60 s; utelämna `every` för självstyrd 1–60 min). Flaggor: `--max`, `--days` (standard 30), `--budget` |
+| `/schedule <when> [flags] <prompt>` | Utskick | Schemalägg en senare väckning (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Samma flaggor som `/loop` |
+| `/refine` | Skicka | Kort skrivskyddad granskning som föreslår förbättringar under **Minne → Förbättringar** (max 1 / 20 min per konversation) |
+| `/vibe [task]` | Skicka (inbyggd) | Regissörsläge: skrivskyddade verktyg + 5 arbetarverb som startar parallella redigerare |
+| `/compact` | Lokal → server | Sammanfattar äldre historik till komprimerad kontext (vänta tills turen är klar) |
+| `/shake [tool_output\|images\|all]` | Lokal → server | Tar bort äldre verktygsutdata och skärmbilder utan modellanrop (standard `tool_output`) |
+| `/context [agent]` | Lokalt | Öppnar fliken för kontextutforskaren (`Context · <name>`) som visar tokenkostnad per lager |
+| `/handoff [focus]` | Sidokanal | Skapar ett överlämningsdokument för en kall start |
+| `/btw <question>` | Sidokanal | Svarar på en sidofråga utan att den läggs till i utskriften |
+| `/tree` | Lokalt | Öppnar grennavigeraren för att fortsätta från eller förgrena ett tidigare meddelande |
+| `/export` | Lokalt | Sparar en fristående HTML-utskrift (`Documents/ControlCenter/exports/` eller nedladdning) |
+| `/dump` | Lokalt | Kopierar utskriften som Markdown till urklippet (resonemang utelämnas) |
+| `/todo [subcommand]` | Lokalt | Öppnar eller hanterar checklistan (`append`, `start`, `done`, `drop`/`rm`, `edit`, `copy`, `export`, `import`) |
+| `/skill:<name> [args]` | Skicka (inbyggd) | Tillämpar en installerad skill i arbetsytan (eller `/skill:<repo>:<name>` för repo-skills) |
+| `/<custom> [args]` | Skicka (inbyggd) | Kör ett Markdown-kommando under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` eller `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-## Styra en körning
+**Magiska nyckelord (inbyggt harness, fristående med gemener utanför kodblock):** `ultrathink` (maximal resonemangsansträngning för turen), `orchestrate` (parallell delegering + verifiering).
 
-### `/plan`
+## Tangentbordsgenvägar
 
-**Lokalt → dispatch.** Aktiverar planläge på samtalet: en helt skrivskyddad worktree och en verktygsyta begränsad till `read`. Ett bart `/plan` växlar bara läget och färdas aldrig som ett meddelande; med en prompt är resten av raden det som startar körningen.
+Tryck på `?` i appen för genvägsöversikten. `Cmd` = `⌘` på macOS, `Ctrl` på Windows/Linux. *(Webbläsare reserverar `Cmd/Ctrl` + `T`, `W`, `N`, `1–9`.)*
 
-### `/goal [flags] <objective>`
+| Omfång | Genväg | Åtgärd |
+| --- | --- | --- |
+| **Globalt** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | Kommandopalett / genvägsöversikt / Inställningar |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | Ångra / gör om (utanför textfält) |
+| | `Cmd/Ctrl+Shift+T` | Växla tema (utanför yt- och PR-flikar, där den öppnar en stängd flik igen) |
+| | `Cmd/Ctrl+Shift+Alt+F` | Växla fokusläge |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | Växlare / föregående / nästa / arbetsyta 1–9 |
+| **Inkorg och PR-lista** | `F` / `R` / `Enter` | Filtermeny / uppdatera (PR-lista) / öppna valt PR |
+| **PR-detalj och yta** | `Cmd/Ctrl+P` / `W` / `Shift+T` | Gå till fil / stäng flik / öppna en stängd flik igen (upp till 20) |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | Öppna redigerare / växla sidofält / diktering / ny yta |
+| | `J` / `K` / `Enter` | Nästa / föregående yta eller skicka meddelande (skrivfältet) |
+| **Diffvisare** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Nästa / föregående fil / markera som granskad / fäll ihop / fillista / sök (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
+| **Arbetsytevältare** | `Cmd/Ctrl+N` / `Enter` | Ny arbetsyta / öppna vald |
+| **Inställningar** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Sök / nästa / föregående sida / ny agent eller nytt repositorium / skanna om adaptrar |
+| **Nyhetsflöde** | `J` / `K` / `Enter` / `S` / `R` | Nästa / föregående / öppna / bokmärk / uppdatera |
+| **Profiler** | `R` / `/` / `Cmd/Ctrl+F` | Uppdatera / fokusera sökning |
 
-**Dispatch.** Startar ett varaktigt mål: agenten arbetar med målet i segment, över omstarter, tills servern verifierar att det är klart, en person stänger det eller det når en gräns. Se [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/).
+**Tillgänglighet:** fullständig tangentbordsnavigering (Tab/pilar/Home/End), `Escape` stänger menyer och dialogrutor, `Shift+F10` öppnar snabbmenyer, `F6` fokuserar det senaste aviseringsmeddelandet, reducerad rörelse och systemets textskalning respekteras, svep med två fingrar bakåt/framåt på skrivbordet.
 
-Om du skriver `/goal` med text först öppnas **målintervjun** — en kort genomgång som frågar efter framgångskriterier som en utvärderare kan avgöra utan omdöme, de kontroller som måste godkännas, gränser för omfånget och stoppvillkor, och sedan erbjuder en separat granskare, nya segment och att besvara sina egna frågor. Varje steg erbjuder **Hoppa över och kör som det är skrivet**.
+## Ruttöversikt
 
-Flaggorna kan stå var som helst i meddelandet: `--budget <dollars>` (målets budget, 50 som standard), `--max <N>` (ett segmenttak), `--days <N>` (en tidsfrist), `--check "<command>"` (upp till 5), `--checker <agent>`, `--fresh` och `--unattended wait|assume`; [Starta ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/#starta-ett-mål) säger vad var och en gör. En okänd eller upprepad flagga nekas och utkastet ligger kvar i skrivfältet. Avsnitten `## Success criteria`, `## Boundaries`, `## Stop conditions` och `## Checks` blir målets kontrakt.
+**Utan prefix:** `/splash`, `/onboarding`, `/workspaces`, `/workspaces/:workspaceId` (→ `/inbox`).
 
-`/goal pause`, `/goal resume` och `/goal drop` är inte slash-kommandon. Pausa, återuppta och stoppa finns på målkortet i samtalets panel **Allmänt** och på målets flik.
+**Arbetsyterutter** (under `/workspaces/:workspaceId`):
 
-### `/loop [every <interval>] [flags] <prompt>`
+| Sökväg | Parametrar | Skärm |
+| --- | --- | --- |
+| `/inbox` | — | Samlad inkorg |
+| `/spaces`, `/spaces/:spaceId` | `?m=`, `?tab=` | Ytor och djuplänk till meddelande/flik |
+| `/documents`, `/mine`, `/shared`, `/trash`, `/:documentId` | — | Dokument och canvas |
+| `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Ärenden och projekt |
+| `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR-lista, skrivfält, arbetsbänk |
+| `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Lista över pipelines, startare, körningsdetalj |
+| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
+| `/meetings`, `/record`, `/:meetingId` | — | Mötesslista, inspelare, referat |
+| `/calendar`, `/calendar/:eventId` | — | Kalendervyer och detaljer för händelse |
+| `/newsfeed`, `/newsfeed/article/:articleId` | — | Flöden och läsare |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Användning, insikter, direkt, kvalitet, skript |
+| `/users/:login`, `/teams/:organization/:slug` | — | GitHub-användar- och team-profiler |
+| `/api-keys` | — | API-nycklar (endast URL) |
 
-**Dispatch.** Skapar ett schema som väcker agenten med prompten nu och sedan igen: med varje intervall (minst 60 sekunder), eller, utan `every`, efter en fördröjning som agenten väljer varje gång (1 till 60 minuter). `--max <N>` begränsar körningarna, `--days <N>` avslutar det (30 dagar som standard), `--budget <dollars>` begränsar dess utgifter. Se [Scheman och väckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/).
+**Inställningsrutter** (`/settings` → `/settings/you/profile`):
 
-### `/schedule <when> [flags] <prompt>`
-
-**Dispatch.** Skapar ett schema som väcker agenten senare: `in 2h`, `at 09:00` (nästa sådan tid i arbetsytans tidszon), `at <ISO time>` eller `cron "0 9 * * 1-5"` (citattecknen är valfria). Tar samma `--max`, `--days` och `--budget` som `/loop`. Det väntar på sin första tid.
-
-### `/refine`
-
-**Dispatch.** Begär en kort skrivskyddad granskning av konversationens arbete, som kan föreslå förbättringar av minne, policyer, agentanteckningar eller skills. Förslagen väntar på fliken **Förbättringar** under [**Inställningar → Arbetsyta → Minne**](/sv-SE/handbok/how-to-guider/hantera-minne/#besluta-om-förbättringar) tills någon godkänner dem. Högst en granskning per konversation var 20:e minut.
-
-`/goal`, `/loop`, `/schedule` och `/refine` agerar bara i ett meddelande som du skriver själv, i båda adaptrarna; från en agent, en pipeline eller en väckning är samma text ett vanligt meddelande. Ett `/goal`, `/loop` eller `/schedule` som inte kan läsas behåller ditt utkast, och en rad ovanför texten i skrivfältet säger vad som är fel.
-
-### `/vibe [task]`
-
-**Dispatch. Endast inbyggt harness.** Förvandlar sessionen till en **regissör**: dess egna verktyg degraderas till `read` plus fem worker-verb, och bakgrundsworkers gör redigeringarna. Se [Styr bakgrundsworkers](/sv-SE/handbok/how-to-guider/styr-bakgrundsworkers/).
-
----
-
-## Hantera kontext
-
-### `/compact`
-
-**Lokalt → server.** Viker äldre historik till en förankrad sammanfattning och fortsätter på den komprimerade kontexten. Den tar inget argument. Medan en agent fortfarande arbetar nekas den med ”En agent arbetar fortfarande. Komprimera när turen är klar.”
-
-### `/shake [target]`
-
-**Lokalt → server.** Tar bort tungt innehåll **utan** att sammanfatta: inget modellanrop, vartenda ord behålls, bara den massa som ingen ändå skulle läsa om töms.
-
-| Målvärde        | Tar bort                             |
-| ------------- | --------------------------------- |
-| `tool_output` | Händelselösa äldre verktygsresultat (standard) |
-| `images`      | Gamla skärmbilder, texten behålls |
-| `all`         | Båda                              |
-
-### `/context [agent]`
-
-**Lokalt.** Öppnar kontextutforskaren för det här samtalets agent i en egen flik:
-varje segment och del av dess kontextfönster — systemprompt, skills, kontextfiler,
-verktygsscheman, historik och bilder — med vad varje del kostar och det
-ordagranna innehållet bakom.
-
-I en yta med **fler än en agent** öppnar ett bart `/context` det fönster som rubrikens kontextmätare läser — den agent som senast arbetade här, alltså den vars meddelande ligger sist i flödet — och fliken märks `Context · <name>` så att det framgår vems den är. Namnge en annan för att byta: `/context qa` (`@` är valfritt). Ett angivet namn måste matcha exakt.
-
----
-
-## Fråga om samtalet
-
-Dessa använder ett modellanrop och **ändrar aldrig konversationen**.
-
-### `/handoff [focus]`
-
-**Sidledes.** Skriver ett överlämningsdokument till den som tar över arbetet utan förkunskaper: vad uppgiften är, vad som har framkommit och vad som återstår.
-
-### `/btw <question>`
-
-**Sidledes.** Besvarar en fråga om arbetet så här långt utan att lägga till frågan eller svaret i transkriptet.
-
----
-
-## Navigera och exportera
-
-### `/tree`
-
-**Lokalt.** Öppnar trädnavigatorn: var samtalet förgrenades, vilken sökväg det ligger på just nu och hur du kommer tillbaka till en du lämnade. Se [Förgrena ett samtal](/sv-SE/handbok/how-to-guider/forgrena-samtal/).
-
-### `/export`
-
-**Lokalt.** Skriver samtalet till en fristående HTML-fil — ihopfällbara verktygskort, ingen stilmall, inget skript, ingen bildvärd. Hamnar i `Documents/ControlCenter/exports/` på skrivbordsappen och laddas ned i webbklienten.
-
-### `/dump`
-
-**Lokalt.** Kopierar transkriptet till urklipp som markdown, med verktygsanrop i ihopfällbara block. Resonemanget utelämnas.
-
----
-
-## Allt annat
-
-### `/todo [subcommand]`
-
-**Lokalt.** Visar och redigerar samtalets sparade checklista. Ett bart `/todo` öppnar redigeraren. Underkommandon: `append`, `start`, `done`, `drop` (alias `rm`), `edit`, `copy`, `export`, `import`.
-
-### `/skill:<name> [args]`
-
-**Dispatch. Endast inbyggt harness.** Tillämpar en installerad skill.
-
-### `/<your-command> [args]`
-
-**Dispatch. Endast inbyggt harness.** Vilken markdown-fil som helst i repot under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` eller `.opencode/commands`. En nästlad `foo/bar.md` nås också som `foo:bar`.
-
-Mallning: `$1`, `$@`, `$@[start:length]` och `$ARGUMENTS`; utan någon platshållare läggs argumenten till i slutet av brödtexten. Kommandots brödtext ersätter ditt meddelande; frontmatter som `allowed-tools` eller `model` ändrar inte körningens modell eller verktygsyta. Repokommandon visas inte i skrivfältets autokomplettering.
-
----
-
-## Magiska nyckelord
-
-Inte kommandon. I det inbyggda harnessen fäster ett fristående ord med gemener var som helst i en prompt en dold instruktion för den turen.
-
-| Ord          | Effekt                                                             |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | Maximal resonemangsansträngning för turen                              |
-| `orchestrate` | Delegera oberoende arbete parallellt och verifiera varje fas        |
-
-`orchestrate,` matchar; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` och `orchestrate()` gör det inte, och ord inuti inhägnade kodblock, inline-kod och XML-avsnitt ignoreras.
+- **Du:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
+- **Arbetsyta:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Server:** `connection`, `sso` *(ägare)*, `providers` (`?adapter=`), `mcp` *(ägare/administratörer)*, `voice`, `rigs`, `sandbox`, `people` *(ägare)*, `audit` *(ägare/administratörer)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Se även
 
-- [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/)
-- [Använd planläge](/sv-SE/handbok/how-to-guider/planlage/)
-- [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)
-- [Samtalshistorik](/sv-SE/handbok/koncept/samtalshistorik/)
+- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
+- [Anpassa appen](/sv-SE/handbok/how-to-guider/fokuslage/)
+- [Arbetsytor och multiplayer](/sv-SE/handbok/koncept/arbetsytor/)

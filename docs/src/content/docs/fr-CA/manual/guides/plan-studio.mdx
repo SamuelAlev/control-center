@@ -1,83 +1,59 @@
 ---
-title: Travailler dans Plan Studio
-description: Examinez, modifiez, estimez, comparez et approuvez un plan dans l’éditeur Plan Studio, puis exécutez des playbooks paramétrés.
+title: Mode plan et Plan Studio
+description: Demandez à un agent de proposer un plan structuré ou une orchestration complète d'équipe, examinez le coût et le risque dans Plan Studio, puis approuvez une seule fois pour l'exécuter.
 slug: fr-CA/manuel/guides/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Pour savoir ce que sont les orchestrations et les documents de plan, consultez [Orchestration](/fr-CA/manuel/concepts/orchestration/) et [Utiliser le mode plan](/fr-CA/manuel/guides/mode-plan/).
+Lorsqu'une tâche est trop vaste ou trop risquée pour passer directement aux modifications, demandez d'abord un plan. Control Center propose deux flux de planification, tous deux examinés dans **Studio de plan** :
 
-## Ouvrir un plan
+- **Mode plan (`/plan`) :** un agent effectue des recherches en lecture seule et soumet un plan étape par étape, qui s'exécute dans la même conversation une fois approuvé.
+- **Orchestration (mode `Orchestrate`) :** un orchestrateur (généralement votre agent CEO) découpe un grand objectif en rôles, sous-tickets, recherche ou discussion facultatives, et synthèse ; l'approbation le transforme en pipeline exécutable.
 
-Un plan appartient à la conversation qui l’a produit : appuyez sur **Ouvert** sur la ligne du plan dans la conversation, et Plan Studio s’ouvre dans un onglet d’éditeur à côté d’elle.
+## Mode plan (`/plan`)
 
-Pour voir tous les plans, choisissez **Plans** dans la palette de commandes (⌘K).
+Passez une conversation en mode **Plan** depuis la liste déroulante des modes (en bas à gauche du compositeur), avec `Shift+Tab`, ou avec `/plan <request>`.
 
-Un **document de plan** s’ouvre en lecture seule, avec les questions de précision que l’agent a posées et les réponses obtenues au-dessus du graphe ; vous le relisez, l’estimez, puis l’approuvez ou le rejetez, et un document approuvé affiche l’état en direct de chaque étape.
+1. L'agent lit les fichiers et pose des questions de précision sans rien modifier.
+2. Il soumet une carte de plan structurée dans la discussion (une exécution qui se termine sans `submit_plan` affiche un avertissement visible ; lisez-le, et pas seulement le badge *terminé*).
+3. Cliquez sur **Ouvert** pour l'examiner dans Plan Studio (il s'ouvre automatiquement s'il arrive dans les 30 secondes pendant que vous le regardez).
+4. **Réviser :** répondez dans la discussion pendant qu'il attend l'approbation pour demander des modifications.
+5. **Approuver :** cliquez sur **Approuver et lancer** (discussion) ou sur **Approuver le plan** (Plan Studio). La conversation repasse en mode **Agent** et exécute chaque étape directement dans le fil.
 
-## Modifier le DAG
+## Lancer une orchestration
 
-Vous pouvez modifier une **orchestration** tant qu’elle est proposed. Le canevas se commande entièrement au clavier :
+1. Ouvrez ou créez un espace avec un **ticket d'ancrage** et passez le mode de la conversation en **Orchestrer** (facultatif).
+2. Mentionnez votre orchestrateur avec `@` (par exemple `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Cliquez sur **Ouvert** sur la carte de proposition pour l'examiner, la modifier et l'estimer dans Plan Studio.
+4. Cliquez sur **Approuver le plan** (exige un accès en écriture aux dépôts de l'espace). L'approbation engage les nouveaux rôles éventuels, crée une équipe et un projet, et lance un pipeline déterministe agissant en votre nom.
+5. Suivez l'avancement sur le ticket d'ancrage, la ligne du plan de l'espace ou la page d'exécution des **Pipelines**. Si les dépenses atteignent le budget du plan, l'exécution se suspend jusqu'à ce que vous cliquiez sur **Relever le plafond**. Arrêtez-la plus tôt avec **Annuler l'orchestration** / **Annuler l’exécution**.
 
-1. Appuyez sur **n** pour ajouter une étape. Elle apparaît sélectionnée sous le nom « Nouvelle étape »; renommez-la dans l’inspecteur à droite.
-2. Appuyez sur **e** sur l’étape qui doit s’exécuter en premier, puis cliquez sur l’étape dépendante (ou sélectionnez-la et appuyez sur **Entrée**) pour relier une dépendance.
-3. Appuyez sur **x** pour supprimer la plus récente dépendance de l’étape sélectionnée, ou basculez les dépendances exactes dans l’éditeur de dépendances de l’inspecteur.
-4. Appuyez sur **Supprimer** pour retirer l’étape sélectionnée.
+## Travailler dans Plan Studio
 
-Dans l’inspecteur, vous pouvez aussi modifier la description, le rôle et le schéma de sortie de l’étape. Les modifications sont enregistrées comme une nouvelle révision après une courte pause; une erreur de validation (affichée dans la barre d’approbation) bloque l’enregistrement jusqu’à ce que vous la corrigiez.
+Ouvrez n'importe quel plan depuis sa carte de conversation ou appuyez sur `Cmd/Ctrl+K` → **Plans**. Les documents de plan (issus de `/plan`) s'ouvrent en lecture seule ; les propositions d'**une orchestration** peuvent être modifiées tant qu'elles sont proposées :
 
-Les étapes de recherche, de discussion et de synthèse sont en lecture seule, de même que toute étape dont le travail a déjà été exécuté.
+- **Modifier le graphe (clavier) :** `n` ajoute une étape, `e` relie une dépendance (puis cliquez sur la cible ou appuyez sur `Enter`), `x` retire la dépendance la plus récente et `Delete` supprime l’étape sélectionnée. Modifiez les descriptions, les rôles et les schémas de sortie dans l’inspecteur de droite (les étapes de recherche, de discussion, de synthèse et celles déjà exécutées sont en lecture seule).
+- **Estimer le coût, le temps et le risque :** cliquez sur **Estimation** dans la barre d’approbation pour obtenir les fourchettes de coût et de durée par étape ainsi que le rayon d’impact (*« Aucun historique pour l’instant »* signifie inconnu, et non pas bon marché).
+- **Comparer et revenir aux versions précédentes :** ouvrez **Versions** à gauche pour comparer les révisions ou revenir à une version antérieure d’un plan proposé.
+- **Approuver ou reprendre :** **Approuver le plan**, **Rejeter**, **Continuer le nœud** (pour une étape suspendue) ou **Annuler l’exécution**. Sur le **téléphone**, vous pouvez approuver des étapes individuelles (**Approuver la sélection et exécuter**), puis élargir l’approbation plus tard (**Approuver des étapes supplémentaires**).
 
-Si l’orchestrateur a révisé le plan pendant que vous modifiiez, votre enregistrement est refusé avec « The plan moved on ». Rouvrez la révision actuelle et refaites votre modification.
+## Exécuter un playbook
 
-## Lire les estimations de coût, de temps et de risque
+On appelle **un playbook** un modèle de plan enregistré comportant des espaces réservés `{{param}}` :
 
-Appuyez sur **Estimer** dans la barre d’approbation.
+1. Dans la section **Playbooks** du hub Plans (ou `Cmd/Ctrl+K`), cliquez sur **Exécuter** pour un playbook.
+2. Remplissez ses paramètres, choisissez un **Ticket d’ancrage**, puis cliquez sur **Proposer le plan**.
 
-- Chaque étape reçoit une pastille avec une fourchette de coût et le nombre d’exécutions passées qui la sous-tendent, ou « Pas encore d’historique » lorsque son rôle ne s’est jamais exécuté. Sélectionnez une étape pour voir sa fourchette de durée et son rayon d’impact (les fichiers et symboles qu’elle touche), ou « inconnu » lorsque l’étape n’en nomme aucun.
-
-Traitez « Pas encore d’historique » comme « personne ne le sait », et non comme « bon marché ». Le budget retient aussi l’exécution une fois qu’elle s’exécute ; voir [Orchestration](/fr-CA/manuel/concepts/orchestration/#le-budget-retient-lexécution).
-
-## Comparer une révision à une proposition antérieure
-
-Chaque modification et chaque révision faite par l’orchestrateur s’ajoute au panneau **Versions**, à gauche d’un plan d’orchestration.
-
-1. Cliquez sur une révision pour la comparer à la proposition actuelle.
-2. Si le plan est encore proposed, cliquez sur l’icône de rembobinage d’une révision pour y revenir.
-
-## Approuver, rejeter ou élargir un plan
-
-**Approuver le plan** dans la barre d’approbation approuve chaque étape ; **Rejeter** abandonne le plan. Approuver, enregistrer une révision, **Approuver la sélection** et **Continuer le nœud** exigent un accès en écriture aux dépôts de l’espace.
-
-Une fois une orchestration en cours d’exécution, la barre change :
-
-- Si une étape s’est arrêtée pour poser une question en cours d’exécution,
-  sélectionnez-la et appuyez sur **Continuer le nœud** pour la reprendre.
-- Appuyez sur **Annuler l’exécution** pour arrêter toute l’orchestration.
-
-**Continuer le nœud** et **Approuver la sélection** appartiennent à la personne pour qui l’exécution agit (un admin de l’espace de travail lorsqu’elle n’agit pour personne). Un document de plan en cours d’exécution ne propose que **Annuler l’exécution**.
-
-Sur le téléphone, **Plans** liste les documents de plan de l’espace de travail. Vous pouvez y approuver un plan entier ou seulement les étapes que vous sélectionnez (**Approuver la sélection et l’exécuter**), et approuver d’autres étapes plus tard (**Approuver des étapes supplémentaires**).
-
-## Exécuter un playbook avec des paramètres
-
-Un playbook est un modèle de plan enregistré comportant des espaces réservés `{{param}}` dans son objectif, ses titres d’étapes, ses descriptions et ses prompts.
-
-1. Dans la section **Playbooks** de la page centrale, appuyez sur **Exécuter** pour le playbook (ou choisissez le playbook dans la palette ⌘K).
-2. Renseignez les paramètres.
-3. Choisissez le **Ticket d’ancrage** contre lequel le plan est proposé, puis appuyez sur **Proposer le plan**.
-
-L’exécution d’un playbook ne fait que **proposer** un plan : il s’ouvre dans Plan Studio à l’état proposed, et rien ne s’exécute tant que vous ne l’approuvez pas.
-
-Les agents créent et exécutent des playbooks avec les outils `create_playbook` et `run_playbook` ; consultez la [référence des outils MCP](/fr-CA/manuel/reference/outils-mcp/).
+Exécuter un playbook ne fait que proposer un plan : rien ne s’exécute tant que vous ne l’avez pas approuvé.
 
 ## Guides connexes
 
-- [Utiliser le mode plan](/fr-CA/manuel/guides/mode-plan/) : comment un agent produit un document de plan avec `submit_plan`
-- [Lancer une orchestration](/fr-CA/manuel/guides/lancer-orchestration/) : le cycle de vie à approbation unique du côté de la conversation
-- [Créer un pipeline](/fr-CA/manuel/guides/creer-pipeline/) : quand vous avez besoin d’une logique qu’un playbook ne peut pas exprimer
-- [Surveiller les exécutions de pipeline](/fr-CA/manuel/guides/surveiller-pipelines/) : la vue du moteur sur un plan approuvé
+- [Espaces et conversations](/fr-CA/manuel/guides/espaces/)
+- [Pipelines et déclencheurs](/fr-CA/manuel/guides/creer-pipeline/)
+- [Objectifs de longue durée](/fr-CA/manuel/guides/poursuivre-objectif/)
+- [Tickets et projets](/fr-CA/manuel/guides/gerer-tickets/)
 
 ## Concepts connexes
 
-- [Orchestration](/fr-CA/manuel/concepts/orchestration/)
+- [Tickets, pipelines et orchestration](/fr-CA/manuel/concepts/tickets/)
+- [Comment fonctionnent les agents](/fr-CA/manuel/concepts/modele-agent/)

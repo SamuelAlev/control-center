@@ -1,211 +1,57 @@
 ---
-title: Backendy sandboxu
-description: Backendy sandboxu, kde se uplatňují, a každý hodnotový objekt, který runtime sandboxu používá.
+title: Sandboxy, SSO a chatový most
+description: Backendy OS sandboxu, terminály hostované na serveru, egress proxy, koncové body SAML/OIDC/SCIM a jejich chyby, a specifikace chatového mostu pro Slack.
 slug: cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu
-sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
+sourceHash: b1810ec7d23c2477bfcf09179e34cdde6202b61b
 ---
 
-Proč každá vrstva existuje, vysvětluje [Sandbox a bezpečnost](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/). Tato stránka vypisuje, co dělá každý backend a jak server vybírá.
+## Backendy sandboxu
 
-## Režimy provozu
+Při startu `cc_server` vybere jedno chování (vypíše se jako `sandbox=<value>`): `native` (zabalené), `off` (`--sandbox off`, bez omezení pro všechny), nebo `unavailable` (Windows vždy, Linux bez `bwrap`/`socat`; bez omezení jen pro vlastníka serveru, ostatní dostanou `sandbox_unavailable`). Vestavěné nástroje pracující se soubory v procesu běží mimo OS sandbox na každém hostiteli.
 
-`cc_server` při startu jednou rozhodne, jak běží agenti na tomto hostiteli, a rozhodnutí platí až do restartu.
-
-| Režim | Kdy | Běh agentů | Řádek při startu |
-| --- | --- | --- | --- |
-| `native` | Sondování našlo backend a `--sandbox` není `off` | Každý běh je obalený: CLI Claude Code a vestavěný agentův `bash` a procesy nástrojů | `agent sandbox ON` plus poznámka o backendu |
-| `off` | Vlastník serveru ho spustil s `--sandbox off` | Běhy každého člena startují na tomto hostiteli bez omezení | `agent sandbox DISABLED by --sandbox off` |
-| `unavailable` | Sandbox je zapnutý, ale sondování nenašlo žádný backend (**na Windows vždy**, a na Linuxu nebo ve WSL2 bez `bwrap` a `socat`) | Startují jen běhy, jejichž odpovědná osoba je [vlastníkem](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru) serveru, a to bez omezení; běhy kohokoli jiného se odmítnou dřív, než se vydá přihlašovací údaj nebo spustí proces. Když není zaznamenán žádný vlastník, nespustí se žádný běh | `no OS-native agent sandbox on this host` a k tomu nápověda k instalaci |
-
-Řádek o expozici vypsaný při startu nese stejné rozhodnutí jako `sandbox=native`, `sandbox=off` nebo `sandbox=unavailable`. `GET /healthz` žádné pole sandboxu nemá.
-
-Odmítnutý běh skončí s kódem `sandbox_unavailable`. Aplikace ho ukáže jako **Agenti na tomto serveru potřebují sandbox**: „Tento server nemá sandbox, takže zde agenty může spouštět jen jeho vlastník. Vlastník může sandbox nainstalovat nebo sandboxing vypnout pro všechny.“
-
-`--sandbox` / `CC_SERVER_SANDBOX` přijímá `on` (výchozí) nebo `off`.
-
-Hostitel není nikdy záložní řešení pro sandboxovaný server: když pro běh nemá žádný sandbox, jeho procesy nástrojů a příkazy `bash` se odmítnou. Vestavěné souborové nástroje agenta v procesu (čtení, zápis, úprava, aplikace patche, hledání, vyhledání souborů, search_files) jsou na každém hostiteli mimo sandbox.
-
-## Přehled backendů
-
-| Backend       | Hodnota   | Platforma                                     | Dostupnost                                                                                                                    |
-| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Izolované VM  | `microvm` | macOS, Linux, Windows (hypervizor microVM)   | Řízeno sondou runtime microVM; platí pro interaktivní terminály — shell běží uvnitř [stanice](/cs-CZ/prirucka/koncepty/stanice/), ne na hostiteli |
-| Nativní       | `native`  | macOS (Seatbelt), Linux a WSL2 (bubblewrap)   | Sonda při startu; Linux odmítne běh, který vyžaduje zákazy zápisu podle globu názvu souboru, a ty bubblewrap vynutit neumí   |
-| Žádný        | `none`    | Vše                                           | Výchozí stav terminálu; odeslání agenta ho používá pod `--sandbox off` a pro běhy vlastníka, když žádný backend není dostupný |
-
-**`microvm` je jediný backend s hranicí jádra** — zátěž opravdu neběží na hostiteli. Výslovná žádost o něj na hostiteli, který VM nespustí, selže; jen neuvedená výchozí hodnota sestoupí na `native`, s řádkem v logu, který to řekne. Skutečný backend relace se hlásí zpátky klientovi a dostane odznak, takže terminál se nikdy nemůže vydávat za uzavřený, když běží na hostiteli. Životní cyklus, obrazy a odchozí provoz samotného VM pokrývá [reference stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/).
-
-## Výsledky sondy
-
-Sonda proběhne jednou, při startu serveru.
-
-| Hostitel                               | `available` | Poznámka / nápověda                                                       |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
-| macOS                                  | `true`      | `sandbox-exec` (Seatbelt) — izolace jmenného prostoru, bez hranice jádra |
-| Linux nebo WSL2 s `bwrap` a `socat`    | `true`      | bubblewrap — izolace jmenného prostoru, bez hranice jádra                |
-| Linux nebo WSL2, chybí jeden z nástrojů | `false`    | `requiresInstall: true`, s nápovědou k instalaci, která pojmenuje chybějící balíčky |
-| Jakákoli jiná platforma                | `false`     | Nativní sandbox se na téhle platformě nenabízí                            |
-
-## Nativní backend
-
-### macOS: Seatbelt
-
-Vygenerovaný profil je **ve výchozím stavu permisivní** (`(allow default)`) a vykrajuje zákazy, protože profil, který ve výchozím stavu všechno zakáže, udělá interaktivní shell nepoužitelný. Agent tak pořád může číst většinu hostitele; tvoje registrované checkouty chrání výslovné zákazy zápisu a přejmenování, ne neviditelnost.
-
-- **Čtení souborového systému**: zakázané pro tajné cesty (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` a zbytek sady zákazů čtení), datový adresář serveru a `.env`
-- **Zápis do souborového systému**: nejdřív se vše nastaví na zákaz, pak se výslovně povolí podcesty, přičemž cesty s povinným zákazem (rc soubory shellu, `.git/hooks`, konfigurace Claude, chráněné checkouty a globální konfigurace gitu) jsou blokované i uvnitř zapisovatelného kořene. Přejmenování a mazání je zakázané na každé zakázané cestě a jejích předcích, takže přejmenování nemůže obejít zákaz zápisu
-- **Proces**: nemohou běžet binárky, které jsou vždy nebezpečné, a pod `$HOME` ani ve sdílených dočasných adresářích neběží nic kromě známých instalačních stromů nástrojů (cache corepacku, npx a `pnpm dlx`, správci verzí node, prohlížeče Playwright, rustup a cargo, Go, fvm a cache pubu, pyenv, uv a pipx, rbenv, sdkman, mise, asdf a `~/.local/bin`), vlastních worktrees běhu, složek schválených v **Nastavení → Server → Sandbox** a soukromého `TMPDIR` relace pod `/private/tmp`, kde mohou běžet programy, které si relace sestaví
-- **Síť**: omezená na porty proxy relace, vlastní koncový bod agenta serveru a DNS; TCP naslouchání je zakázané. Unix sockety jsou povolené jen uvnitř soukromého `TMPDIR` relace, takže SSH agent a ostatní sockety zůstanou nedosažitelné
-- **Vlastní příkazy serveru**: viz [Složky příkazů serveru](#složky-příkazů-serveru)
-- **Spouštěcí soubory**: každá domovská cesta, u které profil zakazuje čtení, je zakázaná i pro zápis, a spouštěcí soubory shellů a relací uživatele serveru (`.zshenv`, `.zlogin`, `.bash_login`, konfigurace fish, uživatelské jednotky systemd, položky autostartu a podobně) mají v každém režimu zákaz zápisu
-
-Vyžaduje `/usr/bin/sandbox-exec`, součást každé instalace macOS.
-
-### Linux: bubblewrap
-
-- **Souborový systém**: jmenný prostor připojení, ve kterém jsou vidět jen navázané cesty; datový adresář serveru je skrytý prázdný adresář
-- **Síť**: nesdílený síťový jmenný prostor; provoz se k proxy na hostiteli dostane přes mosty `socat` na Unix socketech
-- **Proces**: izolace jmenného prostoru PID
-- **Vlastní příkazy serveru a spouštěcí soubory**: stejné ochrany jako na macOS, vyjádřené jako připojení bubblewrap. Na Linuxu zatím nejsou ověřené a chybějící složka příkazů tam ještě může vzniknout
-
-Vyžaduje nainstalované `bubblewrap` a `socat` (`sudo apt-get install bubblewrap socat` na Debianu a Ubuntu) a podporu jmenných prostorů jádra.
-
-Bubblewrap umí zastínit existující cestu, ale neumí zakázat *nový* soubor `.env`, `*.key` nebo `*.pem` uvnitř zapisovatelného bindu. Standardní politika odeslání tyto zákazy podle globu názvu souboru vyžaduje, takže nativní odeslání agenta na Linuxu a WSL2 teď **selže uzavřeně, i když sonda najde bubblewrap**. Nespustí se s potichu slabší politikou.
-
-V praxi Linux nebo WSL2 server dnes spouští agenty jedním ze dvou způsobů. Spuštěný s `--sandbox off` spouští agenty každého člena bez omezení. Bez nainstalovaného bubblewrap nebo `socat` je `unavailable` a spouští jen agenty vlastníka serveru, bez omezení. S oběma nástroji nainstalovanými a sandboxem zapnutým selže každý běh zavřeně, i vlastníkův.
-
-## Složky příkazů serveru
-
-Server jednou při startu najde každou složku, ze které spouští programy: každý záznam svého `PATH`, složky nástrojů uživatele, které sonduje (například `~/.local/bin`, `~/.bun/bin` a globální složky npm, yarn a pnpm), a skutečnou složku za každým odkazem na cestě (odkazy správců verzí jako `~/fvm/default` nebo výchozí verze fnm). Uvnitř sandboxu agent nemůže v těchto složkách přidat, nahradit, smazat ani přejmenovat příkaz, odkaz, který na něj vede, nebo nainstalovaný balíček, do kterého ukazuje připojený příkaz, a nemůže přejmenovat složky nad nimi. Jinak by běh v sandboxu mohl podstrčit program, který server nebo člověk později spustí mimo sandbox.
-
-Co to mění pro běh:
-
-- Globální instalace z běhu v sandboxu selžou s „Operation not permitted“: `npm i -g`, `pnpm add -g`, `yarn global add`, `bun add -g`, `corepack enable`, `pipx install`, `uv tool install`, a `cargo install`, `go install` nebo `dart pub global activate`, když je jejich složka binárek na `PATH` serveru.
-- Přepnutí výchozí verze selže stejně (`fnm default`, `nvm alias default`, `fvm global`), stejně jako když se nástroj aktualizuje sám na místě.
-- Instalace lokální pro projekt (`node_modules/.bin`), `npx`, `pnpm dlx`, správci balíčků řízení přes corepack, cache SDK a běžná sestavení fungují dál.
-
-Aby byl globální nástroj agentům dostupný, nainstaluj ho na samotném serveru, jako uživatel serveru, a restartuj server, aby byl nový příkaz chráněn také. Nebo ho nainstaluj do projektu. Příkaz nainstalovaný po startu serveru je plně chráněný až od dalšího startu.
-
-Vynuceno a otestováno na macOS. Na Linuxu jsou stejná pravidla připojení bubblewrap, která zatím nejsou ověřena. Windows nemá sandbox.
-
-## Žádný backend
-
-Bez sandboxu. Proces běží přímo na hostiteli s jeho souborovým systémem, sítí a přístupem k procesům. Vestavěný `bash` agenta pořád dostane očištěné prostředí a politiku příkazů; Claude Code dědí prostředí serveru. Odeslání agenta ho používá pro každý běh pod `--sandbox off` a na hostiteli bez dostupného backendu jen pro běhy vlastníka serveru. U terminálu je to hostitelský shell, který smí otevřít jen vlastník serveru.
-
-## Terminál hostovaný na serveru
-
-Terminál hostovaný na serveru otevře hostitelský shell jen pro [vlastníka](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru) serveru. Každý ostatní dostane sandboxovaný terminál s omezeními agenta v adresářích pracovního prostoru.
-
-Jak se pro relaci vybírá backend:
-
-| Požadováno | Vlastník serveru | Kdokoli jiný |
+| Backend | Platforma | Poznámky |
 | --- | --- | --- |
-| Nic | Výchozí backend serveru | Výchozí, s `none` nahrazeným `native` |
-| `none` (hostitelský shell) | Hostitelský shell | Odmítnuto: hostitelský shell běží na serveru bez sandboxu |
-| `native` | Nativní sandbox, profil vlastníka | Nativní sandbox, profil agenta |
-| `microvm` | Izolovaná VM | Izolovaná VM |
-| Neznámý název | Odmítnuto | Odmítnuto |
+| `microvm` | macOS, Linux, Windows | Skutečná hranice jádra (stanice pro terminál, prohlížeč a počítač) |
+| `native` | macOS (`sandbox-exec` Seatbelt) | Výchozí povolující režim se zakázaným čtením tajných údajů, zakázaným zápisem do povinných cest a původních checkoutů, omezeným spouštěním pod `$HOME` a odchozím provozem přes proxy pouze přes loopback |
+| `native` | Linux / WSL2 (`bubblewrap` + `socat`) | **Aktuálně selže v uzavřeném režimu** při standardním odeslání, protože bwrap nedokáže zakázat *nové* globy `.env`/`*.key`/`*.pem` uvnitř zapisovatelných připojení |
+| `none` | Vše | Bez omezení (použito pro `--sandbox off`, pouze pro vlastníka při `unavailable`, nebo pro hostitelské shelly vlastníka) |
 
-- **Profil vlastníka.** `$HOME` a pracovní adresář relace jsou zapisovatelné, síť je otevřená a `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` a `~/Library/Keychains` mají zákaz čtení.
-- **Profil agenta.** Stejná politika, pod kterou v tom pracovním prostoru běží agent: zápisy zůstanou v pracovním adresáři, soukromém adresáři běhu, `/tmp` a v částech `$HOME`, do kterých smí agent psát; tajemství mají zákaz čtení; síť je seznam povolených odchozích spojení agenta; programy se spouštějí jen z pracovního adresáře a nainstalovaných nástrojů.
-- Terminál se otevře jen uvnitř adresářů pracovního prostoru. Pracovní adresář mimo ně se odmítne, nikdy se nenahradí jiným.
-- Číst, psát do něj, měnit jeho velikost ani ho zavřít může jen člověk, který terminál otevřel. Každému jinému jeho id vypadá jako neznámé.
+- **Ochrana složek příkazů:** složky na `PATH` a cesty správců nástrojů jsou uvnitř sandboxů chráněny proti zápisu, takže globální instalace (`npm i -g`, `pipx install`, `fnm default`) v rámci běhů selžou (použijte instalace v rámci projektu nebo instalujte na hostiteli a restartujte).
+- **Terminály na serveru:** pouze vlastník serveru dostane `none` (hostitelský shell); ostatní dostanou profil agenta `native`. Terminály vidí jen člen, který je otevřel.
+- **Odchozí síť:** HTTP/HTTPS a SOCKS5 proxy na `127.0.0.1` pro každou relaci vynucují kurátorský základ a seznam povolených pro GitHub (zástupné znaky: `*.example.com` nebo jednoúrovňové `bedrock.*.amazonaws.com`; metadata cloudu a telemetrické cíle jsou vždy zakázány). Volba **Zakázat** u **Přístup k síti** spustí proxy s prázdným seznamem povolených.
+- **Klíčová pole `SandboxSpec`:** `sessionId`, `workspaceId`, `bindMounts`, `networkEnabled`, `egressAllowlist`, `guestWorkdir`, `mode`, `protectedPaths` (registrované checkouty), `runnerStateDirs`, `execGrantRoots`, `toolDirs`, `loopbackPorts`, `environmentScope`, `superviseProcessGroup`. Události: `stdout`, `stderr`, `exit`, `starting`, `ready`, `killed`, `violation`.
 
-Token pro čtení z forge a push brána se na terminály nevztahují.
+## Konfigurace SSO
 
-## Odchozí síť
+Nastavuje se v **Nastavení → Server → Jednotné přihlášení** nebo operacemi RPC `sso.*` (pouze vlastník serveru).
 
-Když se sandbox spustí, odchozí přístup k síti vynucují proxy uvnitř `cc_server`, ne pravidla firewallu v jádře. Běh, který není v sandboxu, tohle vůbec nedostane: proces, který spustí, se k síti dostane přesně tak, jako by se k ní dostal uživatel serveru.
+- **Pole SAML:** `enabled`, `idpMetadataXml`, `spEntityId`, `emailAttribute` (`email`), `displayNameAttribute` (`displayName`), `groupsAttribute` (`groups`), `clockSkewSeconds` (`90`), `allowIdpInitiated` (`false`), `wantResponseSigned` (`false`), `defaultRole` (`member`), `groupRoleMap` (bez `owner`), `autoMember` (`true`), `allowJit` (`true`).
+- **Pole OIDC:** `enabled`, `issuer` (https nebo loopback), `clientId`, `clientSecret` (uložen s právy `0600`), `groupsClaim` (`groups`), plus sdílená pole role a členství.
+- **Pořadí párování účtů:** (1) připnutý `issuer` + NameID/`sub`, (2) ověřený e-mail na *obou* stranách (podepsané tvrzení SAML se počítá jako ověřené; OIDC vyžaduje `email_verified: true`; vlastník serveru ověřuje přes `users.vouchEmail`), (3) vytvoření JIT, pokud je `allowJit` zapnuto.
+- **Koncové body:** `GET /saml/login`, `POST /saml/acs`, `POST /saml/claim`, `GET /saml/metadata`, `GET /oidc/login`, `GET /oidc/callback`, `GET /auth/providers` (CORS `*`), `/scim/v2/Users…` (Bearer), `/scim/v2/Groups` (`501` při push), `/scim/v2/ServiceProviderConfig`.
+- **Operace RPC (`sso.*`):** `getConfig`, `saveConfig`, `status`, `testConnection`, `spMetadata`, `setPairingEnabled`, `sessionPolicy`, `setSessionPolicy`, `scimRegenerateToken`.
+- **Kódy chyb validace SAML:** `signature`, `expired`, `audience`, `destination`, `request_match`, `issuer`, `recipient`, `malformed`, `status`, `invalid`, `internal`.
 
-- Každá sandboxovaná relace dostane vlastní dvojici HTTP/HTTPS a SOCKS5 proxy na `127.0.0.1`; jejím procesům se předají `HTTP_PROXY`, `HTTPS_PROXY` a `ALL_PROXY`; git přes SSH jde přes SOCKS proxy. Na Linuxu jsou proxy jediná cesta ven; na macOS profil nepovoluje nic jiného.
-- Cílový hostitel každého spojení se porovná se seznamem povolených domén relace; všechno ostatní se odmítne. Dva tvary zástupných znaků, každý s právě jednou `*`: úvodní `*.example.com` odpovídá libovolné subdoméně (včetně `a.b.example.com`), ale ne samotnému apexu; prostřední návěští `bedrock.*.amazonaws.com` odpovídá právě jednomu návěští (`bedrock.us-east-1.amazonaws.com`, ne `bedrock.evil.attacker.amazonaws.com`).
-- Seznam povolených je kurátorský základ (poskytovatelé LLM, hostingy gitu, balíčkové registry) plus domény GitHubu. Nelze ho nastavit.
-- Pevný seznam zákazů (endpointy metadat cloudu, cíle telemetrie) má přednost před všemi povoleními.
-- Při vypnuté síti proxy sice startují, ale nepovolí nic. Odeslání ji vypne, když pravidlo **Přístup k síti** na začátku běhu vyjde jako **Zakázat**; **Povolit** a **Nejdřív se zeptat** ji nechají zapnutou.
+## Chatový most
 
-## SandboxSpec
+Slack (`slack`) je jediný poskytovatel: vlastní aplikace používá odchozí **Socket Mode** (bot token `xoxb-`, token na úrovni aplikace `xapp-` s `connections:write`, volitelně obnovovací token `xoxe-` pro konfiguraci); sdílená aplikace dlouze dotazuje Connect.
 
-Specifikace předaná do `SandboxPort.launch`:
+### Požadavky na aplikaci Slack
 
-| Pole                  | Typ       | Popis                                                                      |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionId`       | `String`                                    | Stabilní identifikátor relace (obvykle id prostoru)                                                                                   |
-| `workspaceId`     | `String`                                    | Id vlastnicího pracovního prostoru                                                                                                    |
-| `agentId`         | `String?`                                   | Agent právě navázaný na sandbox, pokud nějaký je                                                                                      |
-| `bindMounts`      | `List<SandboxBindMount>`                    | Připojení hostitel→host; sandbox vidí jen cesty hostitele uvedené tady                                                                |
-| `networkEnabled`  | `bool` (výchozí `true`)                     | Nastaví ho odeslání podle pravidla pro odchozí síťový provoz (vypnuté jen tehdy, když vyjde zakázat). Když je vypnuté, proxy pro danou relaci se pořád spustí, ale seznam povolených je prázdný, takže se každé odchozí spojení odmítne |
-| `egressAllowlist` | `List<String>` (výchozí `[]`)               | Další povolené domény odchozího provozu; podporuje zástupné znaky (`*.example.com` a tvar s jedním prostředním návěštím). Odeslání tohle pole nikdy nenaplní, takže obalený běh dostane vybraný základ plus domény GitHubu |
-| `guestWorkdir`    | `String?`                                   | Výchozí pracovní adresář uvnitř sandboxu; jednotlivá volání `exec` ho umí přepsat                                                     |
-| `mode`            | `Mode` (výchozí `chat`)                     | Vykrajuje pravidla zápisu do souborového systému: `chat` nechává bind mounty zapisovatelné; `review`, `plan` a `orchestrate` jsou jen pro čtení |
-| `protectedPaths`  | `List<String>` (výchozí `[]`)               | Cesty hostitele, které uvnitř sandboxu nesmí být v žádném režimu zapisovatelné                                                        |
-| `runnerStateDirs` | `List<String>` (výchozí `[]`)               | Adresáře hostitele, ve kterých si runner drží vlastní stav, zapisovatelné v každém režimu (zatím je to `CLAUDE_CONFIG_DIR` spravovaný Control Center) |
-| `execGrantRoots`  | `List<String>` (výchozí `[]`)               | Stromy adresářů schválené operátorem, které na macOS znovu otevřou blok exec ze zapisovatelného adresáře. Linux je ignoruje — bwrap nemá v `$HOME` blok exec, který by šlo znovu otevřít |
-| `toolDirs`        | `List<String>` (default `[]`)               | Adresáře nástrojů, které server zapisuje pro běh (jeho git podepisovací nástroj, jeho shimy příkazů prostředí): spustitelné, nikdy zapisovatelné             |
-| `loopbackPorts`   | `List<int>` (default `[]`)                  | Porty loopbacku hostitele, které sandbox dosáhne bez ohledu na nastavení sítě: vlastní koncový bod agenta serveru a push brána                     |
-| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>`, když má prostor definici prostředí, takže proxy běhu povolí názvy hostitelů toho prostředí             |
-| `superviseProcessGroup` | `bool` (default `false`)              | Spouští každý `exec` ve vlastní skupině procesů, takže jeho zastavení zastaví všechno, co spustil                                                       |
+- **Oprávnění bota:** `app_mentions:read`, `assistant:write`, `channels:history`, `chat:write`, `commands`, `groups:history`, `im:history`, `users:read`, `users:read.email`.
+- **Události bota:** `app_home_opened`, `app_mention`, `message.channels`, `message.groups`, `message.im`.
+- **Nastavení:** zapnutý Socket Mode, prázdné adresy požadavků, zapisovatelná záložka **Domovská stránka aplikace → Zprávy**, `always_online`, lomítkový příkaz (výchozí `/cc`: `/cc help`, `/cc ticket <title> | <description>`).
 
-`protectedPaths` drží původní registrované checkouty repozitářů, rozřešené při každém odeslání z repozitářů pracovního prostoru. Agenti pracují jen v copy-on-write worktree dané konverzace, takže originály nesmí jít zevnitř sandboxu zapisovat — na macOS by je jinak plošné povolení zápisu Seatbeltu do `$HOME` nechalo zapisovatelné přes `bash`. Přidají se do sady zákazů zápisu tajemství v každém režimu, včetně `chat`.
+### Klíčové specifikace, úložiště a operace RPC
 
-Každá cesta se zákazem čtení i se zákazem zápisu se vypíše v doslovném zápisu i v zápisu po rozřešení symlinku. Jádro porovnává pravidlo zákazu s rozřešenou cestou, takže pravidlo zapsané proti cestě se symlinkem se nikdy neuplatní — a na macOS je to běžný případ, ne výjimka, protože `/tmp` se rozřeší na `/private/tmp` a `/var/folders/…` na `/private/var/folders/…`. Položky obsahující `*` nebo `?` se berou jako globy a nechají se být; cesta, která se nerozřeší, zůstane zapsaná tak, jak byla.
-
-## SandboxBindMount
-
-| Pole                  | Typ       | Popis                                                                      |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `hostPath`  | `String`                 | Absolutní cesta na hostiteli                                                                           |
-| `guestPath` | `String`                 | Cesta uvnitř sandboxu (u nativního sandboxu se rovná `hostPath`; ponechaná kvůli symetrii adaptérů)   |
-| `readOnly`  | `bool` (výchozí `false`) | Když je true, připojí se jen pro čtení                                                                 |
-
-## SandboxHandle
-
-Vrací ho `SandboxPort.launch`:
-
-| Pole                  | Typ       | Popis                                                                      |
-| ----------- | ---------------------- | ------------------------------------------------------------------------ |
-| `sessionId` | `String`               | Identifikátor relace                                                     |
-| `backend`   | `SandboxBackend`       | Který backend běží                                                       |
-| `state`     | `SandboxState`         | Stav životního cyklu                                                     |
-| `error`     | `Object?`              | Nastavené, když je `state` rovno `error`                                 |
-| `details`   | `Map<String, Object?>` | Soukromá evidence adaptéru (pracovní adresář, PID, cesta k profilu atd.) |
-
-### SandboxState
-
-| Stav        | Popis                                          |
-| ----------- | ------------------------------------------- |
-| `created`   | Specifikace je vytvořená, ale VM ještě nestartovalo |
-| `warm`      | Běží a je připravené spouštět příkazy          |
-| `active`    | Právě provádí příkaz                           |
-| `suspended` | Pozastavené / checkpoint na disku, aby se ušetřila RAM |
-| `destroyed` | Uklizené; handle už neplatí                    |
-| `error`     | Start selhal — viz `SandboxHandle.error`       |
-
-## Události sandboxu
-
-| Typ události | Popis                                                        |
-| ----------- | ------------------------------------------------------------ |
-| `stdout`     | Standardní výstup ze sandboxu                                |
-| `stderr`     | Standardní chybový výstup ze sandboxu                        |
-| `exit`       | Proces sandboxu skončil (nese `exitCode`)                    |
-| `starting`   | Sandbox se spouští                                           |
-| `ready`      | Sandbox je připravený přijímat volání exec                   |
-| `killed`     | Proces ukončil hostitel (OOM, timeout, ruční zastavení)      |
-| `violation`  | Politika sandboxu byla porušena (nese `SandboxViolation`)    |
-
-## SandboxViolation
-
-| Pole                  | Typ       | Popis                                                                      |
-| --------------------- | --------- | -------------------------------------------------------------------------- |
-| `action`              | `String`  | Odmítnuté sloveso (např. `file-read*`, `network-outbound`)                 |
-| `target`              | `String`  | Cesta nebo hostitel, na který odmítnutá operace mířila                     |
-| `raw`                 | `String?` | Surový řádek logu, užitečný při ladění                                     |
-| `pid`                 | `int?`    | Proces, který byl zamítnut, pokud je znám                                        |
-
-Porušení se objeví v přepisu běhu. macOS je čte ze systémového logu; Linux rozpozná hlášky „Operation not permitted“ a „Permission denied“ ve chybovém výstupu příkazu.
+- **Limity:** `39,000` znaků na zprávu, `3,800` na blok streamu, maximální backoff `30s`, kódy propojení `6` znaků / `15 min` / v paměti / pouze DM, koncepty ticketů `24 h` / `200` na pracovní prostor / v paměti, deduplikace událostí `512`.
+- **Stránka přesměrování:** `GET /open/workspaces/<workspaceId>/(spaces|tickets)/<id>` → `control-center://…`.
+- **Limity profilu bota:** `appName` 1–35, `botDisplayName` 1–80, `description` ≤140, `agentDescription` ≤300, `command` ≤32.
+- **Úložiště:** `<dataDir>/<workspaceId>/chat_credentials/<provider>.json` (pouze vlastník, vyloučeno ze záloh DB) + pracovní tabulky `chat_space_links` a `chat_user_links`.
+- **Operace RPC (`chat.*`):** `providers`, `status`, `connect`, `disconnect`, `listUserLinks`, `beginUserLink`, `pendingUserLink`, `confirmUserLink`, `declineUserLink`, `unlinkUser`, `ticketDrafts`, `confirmTicketDraft`, `discardTicketDraft`, `createApp`, `setupLink`, `botProfile`, `updateBotProfile` (reaktivní: `watchUserLinks`, `watchPendingUserLink`, `watchTicketDrafts`).
 
 ## Viz také
 
-- [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)
-- [Nastavte politiky sandboxu](/cs-CZ/prirucka/navody/politiky-sandboxu/)
-- [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/)
-- [CLI cc_server](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/): příznak `--sandbox`
+- [Guardraily a zásady sandboxu](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)
+- [Jednotné přihlášení (SSO a SCIM)](/cs-CZ/prirucka/navody/sso-oidc/)
+- [Slack a chatové mosty](/cs-CZ/prirucka/navody/integrace-slack/)

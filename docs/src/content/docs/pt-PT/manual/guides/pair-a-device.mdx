@@ -1,52 +1,44 @@
 ---
-title: Emparelhar um dispositivo
-description: Emparelhe o seu telemóvel (ou um segundo navegador ou computador) com o seu servidor do Control Center para poder acompanhar a frota à distância.
+title: App do telemóvel e emparelhamento de dispositivos
+description: Emparelhe o seu telemóvel ou outro cliente com um código QR, ative os alertas e aprove ações, conversas e revisões de PR em qualquer lugar.
 slug: pt-PT/manual/guias/emparelhar-dispositivo
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Emparelhe um telemóvel, um segundo navegador ou outra aplicação de ambiente de trabalho com o seu servidor. Consulte [Controlo remoto e telemóvel](/pt-PT/manual/conceitos/controlo-remoto/) para saber como a ligação funciona e qual é o seu modelo de segurança.
+Emparelhe o seu telemóvel, um segundo navegador ou outro computador em **Definições → Você → Seus dispositivos** (é necessária a aplicação de desktop ou a aplicação web; um telemóvel emparelhado não pode emparelhar nem revogar dispositivos).
 
-## Pré-requisitos
+Não é preciso instalar nada no telemóvel: o código QR abre a aplicação web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) ou o seu `cc-remote` alojado por si).
 
-- Um cliente de ambiente de trabalho ou Web ligado ao seu servidor e um espaço de trabalho configurado. Um telemóvel emparelhado não pode emparelhar nem revogar dispositivos.
-- O servidor acessível a partir do dispositivo que está a emparelhar. Na mesma rede, isto funciona sem mais; a partir de mais longe, o relay transporta o tráfego. Se o painel responder **Inacessível** em vez de um código QR ou de credenciais, publique primeiro um caminho: **Partilhar este servidor** em **Definições → Servidor → Ligação e status**, ou o `--public-url` do servidor (consulte [Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/)).
-- Para um telemóvel: não há nada para instalar. O código QR abre a aplicação Web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) por predefinição, ou a sua própria cópia a partir da imagem `cc-remote`).
+## Emparelhar um dispositivo
 
-## Passo 1: Abrir o painel de emparelhamento
+1. Abra **Definições → Você → Seus dispositivos** e clique em **Emparelhar um novo cliente**.
+2. Introduza um nome (por exemplo, `My phone`), escolha **Telefone**, **Navegador web** ou **Aplicação para computador** e clique em **Emparelhar**.
+   - **Telefone:** leia o código QR (ou copie a ligação). Confirme **Ligar a este servidor?** depois de verificar a impressão digital.
+   - **Navegador / desktop:** abra a ligação ou cole-a em **Colar um link de emparelhamento** (ou introduza o ID do dispositivo e a chave de emparelhamento).
+3. Se o painel indicar **Inacessível**, ative **Partilhar este servidor** em **Definições → Servidor → Ligação e status** ou defina `--public-url` no `cc_server`.
 
-Abra **Definições → Você → Seus dispositivos**. Lista os clientes emparelhados com a sua conta neste servidor.
-
-## Passo 2: Emparelhar um novo cliente
-
-Clique em **Emparelhar um novo cliente** no cabeçalho da página, atribua-lhe um
-rótulo (por exemplo, "O meu telemóvel"), escolha o tipo — **Navegador web**,
-**Aplicação para computador** ou **Telefone** — e clique em **Emparelhar**.
-
-- Para um **telemóvel**, aparece um código QR. Leia-o com a câmara do telemóvel, ou copie o link e abra-o em qualquer navegador. Este aponta a aplicação Remote ao seu servidor e transporta a credencial.
-- Para um **navegador** ou um **computador**, copie o link apresentado (ou o id do dispositivo e a chave de emparelhamento) para o novo cliente. Abra o link num navegador ou cole-o em **Colar um link de emparelhamento** na aplicação de ambiente de trabalho.
-
-O telemóvel pergunta **Ligar a este servidor?** antes de guardar fosse o que fosse. Verifique a impressão digital do servidor numa fonte de confiança antes de confirmar.
-
-:::caution[Um código QR lido concede acesso imediatamente]
-Não há um passo de aprovação: um dispositivo emitido fica ativo desde o momento em que é criado. Trate o código QR e a chave de emparelhamento como uma palavra-passe e revogue tudo o que não pretendia entregar.
+:::caution[Trate as ligações de emparelhamento como palavras-passe]
+Um código QR lido concede acesso de imediato, sem aprovação adicional. As credenciais expiram ao fim de **30 dias**. Use **Renomear** ou **Revogar** (corta as sessões ativas em poucos segundos) em **Definições → Você → Seus dispositivos**.
 :::
 
-Para usar o telemóvel a partir daqui, consulte [Usar o Control Center no telemóvel](/pt-PT/manual/guias/utilizar-telemovel/).
+## Usar a aplicação de telemóvel (Remote)
 
-## Gerir dispositivos emparelhados
+Adicione a página ao **ecrã principal** do telemóvel a partir do menu do navegador (obrigatório no iOS/iPadOS para as notificações). O telemóvel muda de espaço de trabalho de forma independente do seu computador e não tem terminais, editores nem rigs.
 
-Em **Definições → Você → Seus dispositivos** pode **Renomear** um dispositivo ou **Revogar** um em que já não confie, como um telemóvel perdido. Revogar termina a sessão ativa em poucos segundos e não pode ser desfeito; emparelhe o dispositivo de novo para o restabelecer.
+Separadores inferiores: **Caixa de entrada**, **Tickets**, **Chat**, **PRs**, **Calendário** e **Notícias**.
 
-As credenciais expiram 30 dias após a emissão, quer tenham sido emitidas aqui, quer com `cc_server pair`. Emparelhe de novo para emitir uma nova.
+- **Ativar notificações:** toque no ícone de definições → **Notificações em segundo plano → Ativar notificações**, depois escolha as categorias (**Agentes**, **Mensagens**, **Tickets**, **Pull requests**, **Calendário**, **Máquinas**). Use **Pausar alertas neste dispositivo** para silenciar temporariamente. Os alertas não incluem o texto das mensagens e exigem HTTPS.
+- **Caixa de entrada:** responda aos cartões **Aprovação necessária** (**Aprovar**, **Negar** ou **Aprovar durante 8 horas**), responda aos cartões **Pergunta para você**, corrija as credenciais bloqueadas e vá aos PRs.
+- **Chat:** leia e inicie conversas, envie anexos, coloque em fila, reordene, edite e direcione mensagens (**Direcionar agora**), e controle execuções (**Parar execução**, **Pausar no próximo turno**, **Retomar**, **Progresso e contexto**).
+- **Tickets e PRs:** crie, atualize e atribua tickets; leia as diferenças dos PRs, deixe comentários em linha, responda a threads, aprove ou peça alterações, e faça merge.
+- **Menu de definições:** abre também **Planos** (aprove todos os passos ou apenas os selecionados), **Objetivos supervisionados** (inicie as programações de **Repetir**), **Programações**, **Permissões e auditoria**, **Ligações e credenciais** e **Desligar este dispositivo**.
 
 ## Guias relacionados
 
-- [Use o Control Center no seu telemóvel](/pt-PT/manual/guias/utilizar-telemovel/)
-- [Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/): tornar o servidor alcançável antes de mais
-- [Ligar a um servidor remoto](/pt-PT/manual/guias/ligar-servidor-remoto/): apontar um cliente completo para ele
+- [Auto-alojar um servidor e trabalhadores da frota](/pt-PT/manual/guias/executar-servidor-headless/)
+- [Caixa de entrada, notificações e feed de notícias](/pt-PT/manual/guias/triar-caixa-de-entrada/)
 
 ## Conceitos relacionados
 
-- [Controlo remoto e telemóvel](/pt-PT/manual/conceitos/controlo-remoto/)
-- [Implementação e clientes](/pt-PT/manual/conceitos/implementacao/)
+- [Telemóvel, pontes de chat e acesso remoto](/pt-PT/manual/conceitos/controlo-remoto/)
+- [Arquitetura e implementação](/pt-PT/manual/conceitos/arquitetura/)

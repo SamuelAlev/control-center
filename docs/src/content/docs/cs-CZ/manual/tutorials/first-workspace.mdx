@@ -1,72 +1,46 @@
 ---
 title: Váš první pracovní prostor
-description: Vytvoř pracovní prostor, zaregistruj do něj repozitář a hranici izolace si ověř sám.
+description: Vytvoř pracovní prostor, zaregistruj repozitář a ověř si, jak zůstávají pracovní prostory izolované.
 slug: cs-CZ/prirucka/tutorialy/prvni-pracovni-prostor
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Co postavíš
+import { Steps } from '@astrojs/starlight/components';
 
-Na konci tohohle tutoriálu budeš mít:
+**Co vytvoříš:** pracovní prostor projektu se zaregistrovaným repozitářem, jednoho agenta připraveného ke spuštění a druhý prázdný pracovní prostor, který ukazuje, jak zůstávají projekty oddělené.
 
-- Pracovní prostor pojmenovaný podle tvého projektu
-- Git repozitář zaregistrovaný do něj
-- Šest založených agentů, z nichž jednoho máš nastaveného tak, aby mohl běžet
-- Druhý, prázdný pracovní prostor, který dokazuje hranici izolace
+**Předpoklady:** musíš být vlastníkem serveru (na ploše, která běží na vlastním serveru, je to výchozí stav) a na počítači se serverem musíš mít Git checkout, jehož `origin` směřuje na GitHub, GitLab nebo Bitbucket.
 
-Úvodní nastavení ti pracovní prostor už vytvořilo. Tenhle tutoriál zakládá nový, abys viděl každou část postupu.
+<Steps>
 
-Musíš být vlastník serveru, tedy člověk, který server nastavil: jen on může zakládat pracovní prostory. Na počítači, kde běží vlastní server, jsi to ty.
+1. **Vytvoř pracovní prostor**
 
-Než začneš, vyber Git checkout na počítači, kde běží server, jehož vzdálený `origin` ukazuje na github.com, gitlab.com nebo bitbucket.org.
+   Klikni na štítek pracovního prostoru v titulním pruhu, zvol **Přidat pracovní prostor…**, zadej název projektu (například `api-service` nebo `frontend-v2`) a klikni na **Přidat pracovní prostor**.
 
-## Krok 1: Vytvoř pracovní prostor
+   Control Center přepne na nový pracovní prostor a vytvoří šest agentů (`ceo`, `qa`, `architect`, `engineer`, `librarian` a `content-synthesizer`) a vestavěné pipeline. Otevři **Nastavení → Pracovní prostor → Agenti** a ověř, že se všichni zobrazují s prázdnými stavovými kroužky.
 
-1. Klepni na čip pracovního prostoru v titulní liště
-2. Zvol **Přidat pracovní prostor…**
-3. Zadej název, podle kterého projekt poznáš, třeba „api-service“ nebo „frontend-v2“
-4. Klikni na **Přidat pracovní prostor**
+2. **Přidej repozitář**
 
-Control Center přepne na nový pracovní prostor a otevře jeho doručené. Pracovní prostor obsahuje agenta CEO, pět specialistů (`qa`, `architect`, `engineer`, `librarian` a `content-synthesizer`) a vestavěné pipeline.
+   Otevři **Nastavení → Pracovní prostor → Repozitáře** a klikni na **Přidat repozitář**. Vyhledej svůj checkout na počítači se serverem, vyber ho a klikni na **Přidat repozitář**.
 
-Ověř to: otevři **Nastavení → Pracovní prostor → Agenti**. V soupisce je šest agentů, každý s dutým stavovým kroužkem, protože zatím žádný neběžel.
+   Měl bys ho vidět v seznamu s názvem `owner/repo` a hostitelem kódu.
 
-## Krok 2: Zaregistruj repozitář
+3. **Nastav jednoho agenta**
 
-1. Jdi do **Nastavení → Pracovní prostor → Repozitáře**
-2. Klepni na **Přidat repozitář**
-3. Procházej, dokud nenajdeš svůj checkout. Dialog ukazuje složky na počítači, kde běží server, ne na tvém klientovi.
-4. Vyber checkout a klikni na **Přidat repozitář**
+   Agenti v novém pracovním prostoru začínají bez adaptéru a modelu. Otevři **Nastavení → Pracovní prostor → Agenti**, vyber `engineer`, nastav **Adaptér** na `Control Center (built-in)`, vyber **Model** od připojeného poskytovatele a klikni na **Uložit změny**.
 
-Ověř to: repozitář se objeví v seznamu se svým názvem `owner/repo` a svým forge.
+   (Pokud je seznam modelů prázdný, připoj poskytovatele v **Nastavení → Server → Poskytovatelé modelů**.)
 
-## Krok 3: Připrav jednoho agenta ke spuštění
+4. **Ověř izolaci pracovního prostoru**
 
-Agenti v tomto pracovním prostoru zatím nemají adaptér ani model: nastavení z úvodu se použilo jen v prvním pracovním prostoru. Nastav je teď.
+   Vytvoř druhý pracovní prostor ze štítku v titulním pruhu stejně jako v kroku 1. Všimni si, že **Repozitáře**, **Prostory**, tickety a paměť jsou prázdné a `engineer` zatím nemá adaptér ani model.
 
-1. Otevři **Nastavení → Pracovní prostor → Agenti**
-2. V soupisce vyber `engineer`
-3. Na kartě **Nastavení** nastav **Adaptér** na `Control Center (built-in)` a vyber **Model** od poskytovatele, kterého máš připojeného v Nastavení → Server → Poskytovatelé modelů
-4. Stiskni **Uložit změny**
+   Každý pracovní prostor ukládá data do vlastního souboru databáze, takže žádná data neprosakují mezi projekty. Přepni zpět pomocí štítku v titulním pruhu nebo **Spravovat pracovní prostory**.
 
-Ověř to: agenta znovu otevři a obě pole drží tvou volbu.
-
-## Krok 4: Podívej se na hranici izolace
-
-Z čipu v titulní liště vytvoř druhý pracovní prostor, přesně jako v kroku 1. Pak se na něj podívej:
-
-- **Nastavení → Pracovní prostor → Repozitáře** je prázdné. Repozitář, který jsi před minutou zaregistroval, tam není.
-- **Nastavení → Pracovní prostor → Agenti** obsahuje šest agentů, ale jsou to jiní. Adaptér, který jsi nastavil v kroku 3, tady nastavený není.
-- Seznam prostorů, tickety i paměť jsou prázdné.
-
-Každý pracovní prostor drží svá data ve vlastní databázi, takže se jeden k druhému nedostanou.
-
-Zpátky se přepneš čipem v titulní liště, nebo otevři **Spravovat pracovní prostory** a uvidíš je vedle sebe.
-
-Celý model popisují [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/).
+</Steps>
 
 ## Shrnutí
 
-Vytvořil jsi pracovní prostor, viděl, jak založí CEO a pět specialistů, zaregistroval do něj repozitář, dal jednomu agentovi adaptér a model a ověřil, že druhý pracovní prostor z toho nesdílí nic.
+Vytvořil jsi pracovní prostor, zaregistroval repozitář, nastavil jednoho agenta a ověřil, že druhý pracovní prostor začíná úplně izolovaný.
 
-**Další:** [Odešlete prvního agenta](/cs-CZ/prirucka/tutorialy/prvni-agent/), ať pracovní prostor začne pracovat.
+**Další:** [Odešlete prvního agenta](/cs-CZ/prirucka/tutorialy/prvni-agent/), ať tvůj pracovní prostor začne pracovat.

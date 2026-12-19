@@ -50,7 +50,8 @@ class CanvasLibraryGate extends StatefulWidget {
 }
 
 class _CanvasLibraryGateState extends State<CanvasLibraryGate> {
-  late bool _ready = (widget.isLoaded ?? () => canvas_lib.canvasLibraryLoaded)();
+  late bool _ready =
+      (widget.isLoaded ?? () => canvas_lib.canvasLibraryLoaded)();
   bool _failed = false;
 
   @override

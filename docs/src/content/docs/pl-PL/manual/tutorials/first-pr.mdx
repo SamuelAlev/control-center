@@ -1,73 +1,48 @@
 ---
 title: Zrecenzuj pierwszy pull request
-description: Otwórz PR w warsztacie, przeczytaj diff, skomentuj, zatwierdź i scal.
+description: Otwórz pull request, przeczytaj jego diff, zostaw komentarz w linii, zatwierdź i scal.
 slug: pl-PL/podrecznik/samouczki/pierwszy-pr
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Co zbudujesz
+import { Steps } from '@astrojs/starlight/components';
 
-Po ukończeniu tego samouczka będziesz mieć:
+**Co zbudujesz:** pełną recenzję pull requesta, od przeczytania diffa po scalenie, bez opuszczania Control Center.
 
-- Otwarty pull request w warsztacie PR Control Center
-- Przeczytany diff i zostawiony komentarz w linii
-- Wysłany werdykt recenzji
-- Scalony PR
+**Wymagania wstępne:** ukończony [Wyślij pierwszego agenta](/pl-PL/podrecznik/samouczki/pierwszy-agent/), otwarty pull request w zarejestrowanym repozytorium, którego autorem jest ktoś inny (przycisk **Recenzja** jest ukryty przy Twoich własnych pull requestach), oraz uprawnienia zapisu, aby scalać.
 
-Wymagania wstępne: ukończony [Wyślij pierwszego agenta](/pl-PL/podrecznik/samouczki/pierwszy-agent/) oraz otwarty pull request w zarejestrowanym w tym obszarze roboczym repozytorium, którego autorem jest ktoś inny: przycisk **Recenzja** jest ukryty przy Twoich własnych pull requestach. Do scalenia potrzebujesz uprawnień zapisu do repozytorium.
+<Steps>
 
-## Krok 1: Otwórz pull request
+1. **Otwórz PR**
 
-1. W pasku bocznym kliknij **Pull requesty**
-2. Znajdź swój PR i kliknij go
+   Kliknij **Pull requesty** na pasku bocznym i wybierz swój PR. Otwiera się na karcie **Przegląd** obok **Diff**, **Kontrola źródła**, **Czat** i **Akcje**. Pasek boczny zawiera **Recenzja**, **Scal**, status, recenzentów, kontrole i zmienione pliki.
 
-**Punkt kontrolny.** PR otwiera się na karcie **Przegląd**, obok **Diff**, **Kontrola źródła**, **Czat** i **Akcje**. Pasek boczny pokazuje u góry **Recenzja** i **Scal**, a niżej status PR-a, recenzentów, kontrole i zmienione pliki.
+2. **Przeczytaj diff**
 
-## Krok 2: Przeczytaj diff
+   Otwórz kartę **Diff**. Naciśnij `J` / `K`, aby przechodzić między plikami, oraz `V`, aby oznaczyć plik jako przejrzany (w drzewie plików jest wtedy wyblakły).
 
-Otwórz kartę **Diff**. Naciśnij `J` i `K`, aby przechodzić między plikami, oraz `V`, aby oznaczyć przeczytany plik jako przejrzany.
+3. **Zostaw komentarz w linii**
 
-**Punkt kontrolny.** Oznaczone pliki płynnie wyblakają w drzewie plików po lewej stronie.
+   Najedź na wiersz w diffie, kliknij `+` w marginesie, napisz swoją uwagę i kliknij **Rozpocznij recenzję**. Wątek pokazuje **Recenzja w toku** — nie jest opublikowany na GitHubie, dopóki nie wyślesz go w następnym kroku.
 
-## Krok 3: Zostaw komentarz w linii
+4. **Wyślij swoją recenzję**
 
-1. Najedź kursorem na wiersz w diffie: na marginesie pojawia się mały przycisk `+`
-2. Kliknij go, aby skomentować ten wiersz
-3. Wpisz uwagi i kliknij **Rozpocznij recenzję**
+   Kliknij **Recenzja** u góry paska bocznego, napisz opcjonalne podsumowanie (szkice zapisują się automatycznie) i kliknij **Zatwierdź**. Twój komentarz w linii zostanie opublikowany razem z zatwierdzeniem.
 
-**Punkt kontrolny.** Wątek pokazuje **Recenzja w toku**.
+5. **Scal**
 
-:::caution[Komentarz w kolejce nie trafił jeszcze na GitHuba]
-Komentarz dodany przez **Rozpocznij recenzję** trafia na GitHuba dopiero po wysłaniu recenzji w kroku 4.
-:::
+   Kliknij **Scal**, wybierz **Scal ze squashowaniem**, w razie potrzeby edytuj tytuł i opis commita, a następnie kliknij **Scal pull request**. Wszelkie blokery (niezaliczone kontrole, oczekujące recenzje) pojawiają się przed potwierdzeniem.
 
-## Krok 4: Wyślij recenzję
+   :::caution[Scalanie jest nieodwracalne]
+   Scalanie aktualizuje repozytorium na GitHubie i nie można tego cofnąć z poziomu Control Center.
+   :::
 
-1. Kliknij **Recenzja** u góry paska bocznego
-2. Napisz podsumowanie w edytorze. Jest zapisywane jako wersja robocza, więc możesz je zamknąć i wrócić.
-3. Kliknij **Zatwierdź**
+</Steps>
 
-**Punkt kontrolny.** Przycisk pokazuje teraz **Zatwierdzony**, a Twój komentarz w linii został opublikowany wraz z recenzją.
-
-## Krok 5: Scal
-
-1. Kliknij **Scal** u góry paska bocznego
-2. Wybierz **Scal ze squashowaniem**
-3. Jeśli chcesz, edytuj wstępnie wypełniony tytuł i opis commita
-4. Kliknij **Scal pull request**
-
-Wszystko, co wciąż stoi na przeszkodzie, na przykład „Kontrole nie przechodzą” lub „Oczekują recenzje”, jest wymienione przed potwierdzeniem.
-
-:::caution[Scalanie jest nieodwracalne]
-Scalanie zmienia repozytorium na GitHubie i nie można go cofnąć z poziomu Control Center.
-:::
-
-**Punkt kontrolny.** Pojawia się komunikat „Pull request scalony”, a status PR-a brzmi **Scalony**.
-
-Aby agenci przeglądali pull requesty za Ciebie, zobacz [Korzystanie z recenzji wspomaganej AI](/pl-PL/podrecznik/poradniki/recenzja-ai/).
+Aby agenci AI recenzowali pull requesty, zanim zrobisz to sam, zobacz [Recenzja i scalanie pull requestów](/pl-PL/podrecznik/poradniki/recenzja-i-scalanie-pr/#recenzja-wspomagana-przez-ai).
 
 ## Podsumowanie
 
-Otworzyłeś PR w warsztacie, przeczytałeś diff, zostawiłeś komentarz w linii, zatwierdziłeś go i scaliłeś — nie wychodząc z aplikacji.
+Otworzyłeś PR, przejrzałeś diff, zostawiłeś komentarz w linii, zatwierdziłeś go i scaliłeś z jednego warsztatu.
 
 **Dalej:** [Zbuduj pierwszy potok](/pl-PL/podrecznik/samouczki/pierwszy-potok/), aby zautomatyzować wieloetapowe przepływy pracy.

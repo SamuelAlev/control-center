@@ -1,136 +1,62 @@
 ---
-title: Cho agent một máy để kiểm thử
-description: Cho agent một trình duyệt, desktop, trình giả lập Android hoặc Trình mô phỏng iOS dùng một lần — xem trực tiếp, kèm quyền điều khiển bạn có thể tiếp quản.
+title: Kiểm thử trên các máy dùng một lần (rigs)
+description: Cho agent trình duyệt, máy tính Linux, trình giả lập Android, Trình mô phỏng iOS hoặc máy ảo terminal dùng một lần mà bạn có thể quan sát và tiếp quản trực tiếp.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/su-dung-rigs
-sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
+sourceHash: 955f7ebad2aab5faca958418f1e3bb966f240305
 ---
 
-Một **rig** là một cỗ máy dùng một lần mà agent mở ra khi cần thực sự thử một việc gì đó: tải một trang, nhấp qua một ứng dụng desktop, chạm khắp một chiếc điện thoại. Bạn có thể xem nó làm việc theo thời gian thực, và giành quyền điều khiển bất cứ lúc nào bạn muốn. Lý do các rig được xây dựng theo cách này được trình bày trong [Rig và enclosure](/vi-VN/so-tay/khai-niem/rigs/).
+**rig** là một máy dùng một lần mà agent mở ra để kiểm thử phần mềm thực sự: tải một ứng dụng web, nhấp qua giao diện máy tính, hoặc thao tác trên một bản build di động. Bạn có thể quan sát trực tiếp và tiếp quản bất cứ lúc nào.
 
 ## Thiết lập một lần
 
-Rig chạy trên máy đang chạy `cc_server` — chính máy đó, không phải máy bạn đang nhìn. **Cài đặt → Máy chủ → Rigs** hiển thị những gì máy chủ của bạn có thể khởi động và mọi máy đang chạy vào lúc này.
+Rig chạy trên máy đang lưu trữ `cc_server`. Kiểm tra tình trạng sẵn sàng và các máy đang chạy trong **Cài đặt → Máy chủ → Rigs**.
 
-| Bề mặt | Chạy trên | Thiết lập |
-|---|---|---|
-| **Terminal (VM)** | Một microVM khởi động từ image Ubuntu được ghim | Không — image được tải tự động trong lần dùng đầu tiên |
-| **Browser (VM)** | Một microVM khởi động từ image Debian được ghim, với Chromium, Firefox hoặc WebKit được cài trong lần dùng đầu tiên | Không — tương tự |
-| **Máy tính (VM)** | QEMU với image desktop Linux có sẵn Chromium, Firefox, WebKit và bộ CLI nền tảng kiểu runner do GitHub vận hành | Cài QEMU (`brew install qemu`), rồi **Tải xuống** hoặc **Nhập** một image desktop trong **Cài đặt → Máy chủ → Rigs** |
-| **Android** | Trình giả lập Android của Google | Cài Android SDK, tạo một AVD và khởi động nó (bên dưới) |
-| **Trình mô phỏng iOS** | CoreSimulator trên máy Mac chạy máy chủ | Cài Xcode và runtime Trình mô phỏng iOS được yêu cầu, rồi cài cầu nối tự động hóa trong **Cài đặt → Máy chủ → Rigs** |
+| Máy | Chạy trên | Thiết lập |
+| --- | --- | --- |
+| **Terminal (VM)** | microVM Ubuntu | Không cần (tự động tải khi dùng lần đầu) |
+| **Browser (VM)** | microVM Debian (Chromium, Firefox, WebKit) | Không cần (tự động tải khi dùng lần đầu) |
+| **Computer (VM)** | Máy tính Linux QEMU | `brew install qemu`, sau đó **Tải xuống** hoặc **Nhập** một image trong cài đặt Rigs |
+| **Android** | Trình giả lập Android | Cài Android SDK, tạo và khởi động một AVD (xuất `ANDROID_HOME` nếu cần) |
+| **Trình mô phỏng iOS** | CoreSimulator (macOS) | Cài Xcode + runtime, rồi nhấp **Cài đặt cầu nối tự động hóa iOS** |
 
-Lần khởi động đầu tiên của mỗi loại sẽ tải image của nó xuống; các máy sau đó khởi động trong vài giây.
+## Mở và điều khiển một máy
 
-Với **Android**, cài Android Studio (hoặc các công cụ SDK dòng lệnh), thêm một thiết bị ảo trong **Device Manager** và khởi động nó. Trang Rigs khi đó sẽ báo Android là khả dụng, hoặc cho bạn biết bước nào còn thiếu. Nếu bạn khởi động `cc_server` từ một shell không nhìn thấy SDK, hãy xuất nó:
+1. Trong một space hoặc trang PR, mở menu `+` của trình soạn thảo → **Máy**.
+2. Chọn **Máy tính**, **Chromium**, **Firefox**, **WebKit**, **Android**, **Trình mô phỏng iOS** hoặc **Terminal**.
+3. Nhấp **Khởi động máy**.
 
-```sh
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-```
+Các tab không bao giờ tự khởi động khi khôi phục bố cục. Khi đóng một tab, hệ thống sẽ hỏi bạn muốn tiếp tục chạy hay tắt. Tab trình duyệt/Android/iOS mặc định dùng chung máy với `browser_use`, `mobile_use` và `ios_use` (các tab bổ sung sẽ mở các máy so sánh riêng). Yêu cầu agent cài đặt các bản build `.apk` hoặc `.app` cho trình mô phỏng trực tiếp từ worktree.
 
-Với **iOS**, máy chủ phải chạy trên macOS có cài Xcode và một runtime Trình mô phỏng iOS.Với tư cách chủ sở hữu máy chủ, hãy nhấn **Cài đặt cầu nối tự động hóa iOS** trên trang Rigs.
+Trong khi bạn giữ quyền điều khiển (**Bạn đang điều khiển**), agent vẫn có thể chụp ảnh màn hình, nhưng các thao tác thay đổi sẽ bị từ chối. Nhấp **Dừng máy** khi hoàn tất.
 
-## Mở một cỗ máy
+:::note[Ai có thể xem và điều khiển]
+Xem yêu cầu quyền đọc đối với các kho mã của space; điều khiển yêu cầu quyền ghi (thành viên chỉ đọc sẽ thấy **Chỉ xem**). Máy terminal cá nhân hoặc máy mang đăng nhập máy chủ mã của riêng bạn chỉ có thể được điều khiển bởi bạn (và các lần chạy thay mặt bạn).
+:::
 
-1. Trong một space hoặc trên trang PR, mở menu `+` của trình soạn thảo.
-2. Trong mục **Máy**, chọn **Máy tính**, **Chromium**, **Firefox**, **WebKit**, **Android** hoặc **Trình mô phỏng iOS**.
-3. Nhấn **Khởi động máy**. Tab hiển thị từng giai đoạn khởi động.
+## Clipboard và tệp
 
-Tab được giới hạn theo cuộc hội thoại, và công cụ agent cũng vậy. Một tab
-Chromium, Firefox hoặc WebKit và `browser_use`, Android và `mobile_use`, hay
-Trình mô phỏng iOS và `ios_use` đều trỏ tới cùng một cỗ máy mặc định. Các ô giao
-diện bổ sung là những cỗ máy so sánh riêng; công cụ agent luôn dùng cỗ máy mặc
-định.
+- **Sao chép / dán:** dùng `Cmd+C`/`Cmd+V` trên macOS (`Ctrl+C` vẫn gửi ngắt tới shell) hoặc `Ctrl+C`/`Ctrl+V` trên Windows/Linux. Dán *vào* được cho phép mặc định; sao chép *ra ngoài* sẽ hiện lời nhắc (cấp quyền 10 phút hoặc **Luôn cho phép** trong **Cài đặt → Máy chủ → Rigs → Quyền truy cập clipboard**).
+- **Kéo tệp vào:** Browser (VM) gửi một thao tác thả thật vào trang; Computer (VM) lưu vào `~/Drops` và sao chép đường dẫn; terminal sao chép tệp (hoặc ảnh đã dán) và gõ đường dẫn của nó.
+- **Kéo tệp ra ngoài:** hoạt động từ Computer (VM) (kéo ra ngoài canvas hoặc sao chép trong trình quản lý tệp).
 
-Để thử một bản build di động, hãy yêu cầu agent cài đặt nó: `mobile_use` nhận một `.apk` và `ios_use` nhận một thư mục `.app` của trình mô phỏng, cả hai đều lấy từ worktree.
+## Truy cập mạng và image tùy chỉnh
 
-Một tab rig không bao giờ tự khởi động máy, kể cả khi bố cục của bạn được khôi phục. Khi đóng tab, hệ thống sẽ hỏi bạn muốn giữ máy tiếp tục chạy hay tắt nó.
+- **Truy cập mạng trình duyệt:** các VM trình duyệt mặc định chỉ truy cập được trang web của sản phẩm. Quản trị viên không gian làm việc có thể cho phép các host staging (`api.example.com`, `*.example.com`) trong **Cài đặt → Máy chủ → Rig → Truy cập mạng trình duyệt (không gian làm việc này)**.
+- **Cho phép mọi host:** chủ máy chủ có thể nhấp biểu tượng khiên (**Quyền trang web → Cho phép mọi host → Khởi động lại không giới hạn**) trên một rig (thao tác này loại bỏ trạng thái guest chưa commit).
+- **Image tùy chỉnh:** quản trị viên có thể ghi đè image Terminal (VM) và Chromium Browser (VM) trong **Image tùy chỉnh (không gian làm việc này)** bằng tham chiếu Docker Hub hoặc GHCR có ghim digest (`@sha256:…`).
 
-## Điều khiển cỗ máy
+## Terminal (VM) và vòng đời
 
-Canvas là của bạn để gõ và nhấp vào bất cứ khi nào không ai khác đang giữ quyền điều khiển độc quyền — hoặc khi chính bạn giữ quyền đó. Trong lúc bạn giữ khóa đó, thẻ trạng thái hiển thị **Bạn đang điều khiển**, agent vẫn có thể chụp màn hình, và máy chủ từ chối các hành động làm thay đổi dữ liệu của nó. Mọi việc bạn làm đều được ghi lại dưới tên bạn.
+Terminal khép kín hiển thị huy hiệu **VM khép kín**, chặn truy cập máy chủ, mặc định chặn kết nối mạng đi ra ngoài, chỉ cho phép `git push` với các terminal do bạn mở (rig của agent chỉ fetch), và khi có yêu cầu sẽ nhập commit của guest về `refs/rigs/<id>/*` mà không di chuyển nhánh của bạn.
 
-Nhấn **Dừng máy** khi bạn xong việc.
-
-### Ai có thể xem và ai có thể điều khiển
-
-Một cỗ máy được mở trong một space sẽ theo các kho mã của space đó, giống như
-chính space đó theo các kho mã của nó (xem [Space theo kho mã của chúng](/vi-VN/so-tay/khai-niem/uy-quyen/#space-đi-theo-kho-mã-của-chúng)):
-
-- **Xem nó** cần quyền đọc space: quyền đọc trên mọi kho mã mà space hiển thị,
-  và đăng nhập forge của chính bạn đọc được từng kho đó. Việc xem bao gồm danh sách
-  máy, màn hình, âm thanh, trạng thái của trình duyệt, các cổng của nó, và đọc bảng
-  nhớ tạm và các tệp của nó.
-- **Điều khiển nó** còn cần một [quyền ghi](/vi-VN/so-tay/khai-niem/uy-quyen/#thay-đổi-mã-cần-quyền-ghi)
-  trên những kho mã đó. Điều khiển bao gồm mở một cỗ máy trong space, gõ và nhấp,
-  nắm quyền điều khiển, khởi động, dừng và đóng nó, chuyển tiếp các cổng của nó, ghi
-  vào bảng nhớ tạm, thả tệp lên nó và dùng micro.
-
-Chỉ với quyền đọc, cỗ máy hiển thị **Chỉ xem**. Một cỗ máy không thuộc space nào thì không tiếp cận được worktree nào, và mọi thành viên của không gian làm việc đều có thể xem và điều khiển nó.
-
-Một cỗ máy mang đăng nhập forge riêng của một người là của người đó để điều khiển: máy terminal của họ, hoặc bất kỳ máy nào được mở cho họ mà quyền truy cập mạng của nó đến được một forge. Chỉ người đó, và các lượt chạy agent chỉ hành động vì riêng họ, mới điều khiển được nó. Quản trị viên không gian làm việc và chủ sở hữu máy chủ cũng không ghi đè điều này. Những người khác mà space cho phép vẫn có thể xem nó. Máy terminal của người khác hoàn toàn không hiển thị với bạn, giống như các phiên terminal của họ.
-
-## Đưa nội dung vào và ra
-
-**Sao chép và dán.** Nhấn tổ hợp sao chép khi đang ở trên canvas và bất cứ thứ gì cỗ máy đã sao chép — văn bản, một hình ảnh, một danh sách tệp — sẽ được đặt vào bảng nhớ tạm của bạn. Dán sẽ gửi nội dung của bạn theo chiều ngược lại. Trên macOS, tổ hợp là ⌘C/⌘V; ⌃C vẫn tới được shell của hệ thống khách dưới dạng tín hiệu ngắt. Trên Windows và Linux, dùng ⌃C/⌃V.
-
-Dán vào một rig được phép theo mặc định. Sao chép ra khỏi một rig sẽ hỏi trước —
-một quyền cấp trong mười phút, hoặc **Luôn cho phép** trong **Cài đặt → Máy chủ
-→ Rigs → Quyền truy cập bảng nhớ tạm**. Hai chiều độc lập với nhau, và chúng đi
-theo bạn, chứ không theo không gian làm việc.
-
-**Kéo tệp vào.** Thả chúng vào bất cứ đâu trên canvas.
-
-- Trên **Browser (VM)**, trang nhận một cú thả *thật* tại đúng điểm bạn thả, nên
-  một vùng tải lên hoạt động y hệt như với tệp cục bộ.
-- Trên **Máy tính (VM)**, các tệp sẽ nằm trong `~/Drops` và đường dẫn của chúng được đặt vào bảng nhớ tạm của máy, nên ⌃V sẽ dán chúng vào trình quản lý tệp hoặc trường tải lên.
-- Trên một **terminal**, tệp được sao chép vào và đường dẫn của nó được gõ tại
-  dấu nhắc, sẵn sàng để truyền cho một lệnh. Dán một *hình ảnh* vào terminal cũng
-  làm điều tương tự: nó được lưu trong cỗ máy và bạn nhận đường dẫn.
-
-**Kéo tệp ra** hoạt động từ Máy tính (VM). Bắt đầu kéo một tệp bên trong cỗ máy, đưa con trỏ ra khỏi canvas, và nó trở thành một thao tác kéo thật trên desktop của bạn. Sao chép tệp trong trình quản lý tệp của cỗ máy rồi dán ở phía bạn cũng hoạt động. Browser (VM) không cung cấp tính năng này.
-
-## Cho phép trình duyệt truy cập thêm máy chủ
-
-Một rig trình duyệt chỉ truy cập được trang sản phẩm cho tới khi bạn cho phép thêm.
-
-- Để cho phép mọi máy trình duyệt của không gian làm việc truy cập site staging của bạn hoặc một máy chủ khác, quản trị viên không gian làm việc thêm nó trong **Cài đặt → Máy chủ → Rigs → Truy cập ra ngoài của trình duyệt (không gian làm việc này)**, mỗi dòng một máy chủ: `api.example.com` hoặc `*.example.com`. Các máy mới sẽ nhận danh sách này.
-- Để mở một máy ra mọi máy chủ, chủ sở hữu máy chủ dùng **Cho phép mọi máy chủ** (biểu tượng khiên trên thanh công cụ của máy, hoặc trong menu **Quyền của trang** của trình duyệt), rồi **Khởi động lại không hạn chế**. Việc khởi động lại sẽ loại bỏ các công việc chưa commit bên trong máy. Cách này hoạt động trên mọi rig khép kín.
-
-Cùng menu **Quyền của trang** cũng trả lời khi một trang yêu cầu camera, micrô, vị trí, thông báo hoặc các quyền trang khác. Một agent cũng có thể trả lời các yêu cầu đó.
-
-## Terminal bên trong một rig
-
-Các terminal trong một space hoặc trên trang PR có thể chạy bên trong một rig thay vì trên chính máy của máy chủ: chọn **Terminal** trong mục **Máy** ở menu `+`. Bảng điều khiển hiển thị huy hiệu **VM khép kín**.
-
-- Không gì bạn chạy chạm tới máy chủ, và mạng mặc định bị chặn.
-- `git push` hoạt động trong một terminal bạn đã mở, bằng quyền truy cập forge của chính bạn. Một rig do agent mở ra chỉ có thể fetch chứ không push được.
-- Một terminal khép kín đã khôi phục sẽ hiển thị **Mở shell** thay vì tự khởi động lúc mở ứng dụng.
-- Cây làm việc của bạn trên máy chủ vẫn là nguồn có thẩm quyền. Những commit bạn tạo bên trong một rig được mang trở lại `refs/rigs/<id>/*` khi bạn yêu cầu; chúng không bao giờ dịch chuyển nhánh của bạn.
-- Một hệ thống khách Linux không thể build cho macOS hoặc chạy `xcodebuild`. Hãy chọn backend native cho việc đó.
-
-Một máy chủ dev trong Terminal (VM) được chuyển tiếp tới máy của bạn tự động: xem [Chuyển tiếp cổng từ một terminal](/vi-VN/so-tay/huong-dan-thuc-hanh/cong-vm/).
-
-## Dùng image riêng của bạn
-
-Quản trị viên không gian làm việc có thể trỏ Terminal (VM) và Chromium Browser (VM) tới các image khác trong **Cài đặt → Máy chủ → Rigs → Image tùy chỉnh (không gian làm việc này)**, ví dụ để cài sẵn toolchain của dự án bạn. Các máy mới sẽ dùng image này; các máy đang chạy giữ image của chúng. Tham chiếu phải là một image từ registry. Ghim nó theo digest (`@sha256:…`) và lưu trên Docker Hub hoặc GitHub Container Registry, vì các host tải xuống của chúng được cho phép tự động. Một image phải chứa gì được ghi trong [tham chiếu rig](/vi-VN/so-tay/tham-chieu/rigs/#cài-đặt-theo-không-gian-làm-việc).
-
-## Khi một rig biến mất
-
-- **Nhàn rỗi**: sau 15 phút không có gì diễn ra, một rig trình duyệt, desktop hoặc di động sẽ đỗ và thức dậy ở thao tác tiếp theo. Một terminal khép kín chờ 45 phút. Sau gấp đôi khoảng nhàn rỗi, nó đóng.
-- **Giới hạn thời gian**: mỗi rig có một thời hạn cứng mà nó không thể gia hạn.
-- **Bộ nhớ**: nếu máy chủ cần chỗ cho một rig mới, nó đóng rig ít được dùng gần đây nhất. Một rig đang có người điều khiển, xem, hoặc có terminal đang mở sẽ không bao giờ bị lấy đi.
-
-Khi một rig khép kín đóng, đĩa của nó bị hủy. Đóng một rig Android sẽ tách khỏi
-trình giả lập trên máy chủ — chứ không xóa nó. Một rig iOS sẽ xóa thiết bị
-CoreSimulator mà nó đã tạo. Hãy mang những gì bạn muốn giữ trở về trước.
+Rig tự tạm dừng sau **15 phút** không hoạt động (45 phút đối với terminal), đóng sau khoảng thời gian gấp đôi đó, và bị thu hồi theo nguyên tắc ít được dùng gần đây nhất khi thiếu bộ nhớ (không bao giờ khi đang được theo dõi hoặc điều khiển). Khi đóng, đĩa VM bị xóa, Android tách khỏi trình giả lập của máy chủ, còn iOS xóa thiết bị simulator tạm thời.
 
 ## Hướng dẫn liên quan
 
-- [Chuyển tiếp cổng từ terminal](/vi-VN/so-tay/huong-dan-thuc-hanh/cong-vm/)
-- [Thiết lập môi trường](/vi-VN/so-tay/huong-dan-thuc-hanh/moi-truong/)
-- [Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/): **Điều khiển một enclosure (rig)** là một lớp hành động bạn có thể đặt thành cho phép, hỏi trước hoặc từ chối
+- [Môi trường phát triển và cổng cục bộ](/vi-VN/so-tay/huong-dan-thuc-hanh/moi-truong/)
+- [Rào chắn và chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)
 
 ## Khái niệm liên quan
 
-- [Rig và enclosure](/vi-VN/so-tay/khai-niem/rigs/)
-- [Tham chiếu rig](/vi-VN/so-tay/tham-chieu/rigs/)
+- [Rig (máy dùng một lần)](/vi-VN/so-tay/khai-niem/rigs/)
+- [Tham chiếu môi trường và rig](/vi-VN/so-tay/tham-chieu/moi-truong/#rig)

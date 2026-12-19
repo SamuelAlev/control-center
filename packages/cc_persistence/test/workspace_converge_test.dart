@@ -1315,6 +1315,148 @@ void main() {
     });
   });
 
+  group('canvases drawn before JSON Canvas', () {
+    // Schema 56 stores a canvas as JSON Canvas. What an earlier build drew
+    // is in a format nothing reads, and is removed with all that hangs on it.
+    void seedBoards(sqlite3.Database db) {
+      String doc(String id, String kind, String content, {String? more}) =>
+          "('$id', 'ws', '$kind', '$id', '$content', 'user', 'u1', 'user', "
+          "'u1'${more ?? ', NULL, NULL'})";
+      db
+        ..execute(
+          'PRAGMA application_id = ${WorkspaceDatabase.fileApplicationId}',
+        )
+        ..execute(
+          'INSERT INTO workspace_meta (id, workspace_id, install_id, '
+          "created_with_schema_version) VALUES (0, 'ws', 'install-1', 54)",
+        )
+        ..execute(
+          'INSERT INTO documents (id, workspace_id, kind, title, content, '
+          'created_by_type, created_by_id, updated_by_type, updated_by_id, '
+          'parent_id, deleted_at) VALUES '
+          '${doc('note', 'text', 'plain heron words')}, '
+          '${doc('board', 'canvas', 'rect sketchword at 0,0')}, '
+          '${doc('binned', 'canvas', 'ellipse', more: ', NULL, 1700000000')}, '
+          '${doc('child', 'text', 'nested page', more: ", 'board', NULL")}',
+        )
+        ..execute(
+          'INSERT INTO document_revisions (id, document_id, workspace_id, '
+          'revision_number, title, content, author_type) VALUES '
+          "('r-note', 'note', 'ws', 1, 'note', 'plain', 'user'), "
+          "('r-board', 'board', 'ws', 1, 'board', 'rect', 'user')",
+        )
+        ..execute(
+          'INSERT INTO document_user_prefs (document_id, workspace_id, '
+          "user_id, pinned) VALUES ('note', 'ws', 'u1', 1), "
+          "('board', 'ws', 'u1', 1)",
+        )
+        ..execute(
+          'INSERT INTO rebac_tuples (workspace_id, object_type, object_id, '
+          'relation, subject_type, subject_id) VALUES '
+          "('ws', 'document', 'note', 'owner', 'user', 'u1'), "
+          "('ws', 'document', 'board', 'owner', 'user', 'u1'), "
+          "('ws', 'document', 'binned', 'owner', 'user', 'u1'), "
+          "('ws', 'document', 'child', 'parent', 'document', 'board')",
+        );
+    }
+
+    const jsonCanvas =
+        '{"nodes":[{"id":"a","type":"text","x":0,"y":0,'
+        '"width":10,"height":10,"text":"kept"}],"edges":[]}';
+
+    test('are removed with their revisions, preferences and access, the '
+        'binned ones too, and everything else is kept', () async {
+      SchemaFixture.load('workspace_v54').writeTo(file.path, seed: seedBoards);
+
+      final db = open(snapshots: '${tmp.path}/pre_upgrade');
+
+      expect(await db.schemaDifferences(), isEmpty);
+      expect(await column(db, 'PRAGMA foreign_key_check'), isEmpty);
+      expect(await column(db, 'SELECT id FROM documents ORDER BY id'), [
+        'child',
+        'note',
+      ]);
+      expect(
+        await column(db, "SELECT parent_id FROM documents WHERE id = 'child'"),
+        [null],
+      );
+      expect(await column(db, 'SELECT id FROM document_revisions'), ['r-note']);
+      expect(await column(db, 'SELECT document_id FROM document_user_prefs'), [
+        'note',
+      ]);
+      expect(
+        await column(db, 'SELECT object_id FROM rebac_tuples ORDER BY 1'),
+        ['note'],
+      );
+      // Search finds the page and nothing of the boards.
+      expect(
+        await column(
+          db,
+          "SELECT count(*) FROM documents_fts WHERE documents_fts MATCH 'heron'",
+        ),
+        [1],
+      );
+      expect(
+        await column(
+          db,
+          'SELECT count(*) FROM documents_fts WHERE documents_fts MATCH '
+          "'sketchword'",
+        ),
+        [0],
+      );
+      expect(warnings, contains(contains('removed 2 canvas document(s)')));
+
+      // A canvas drawn from here on is JSON Canvas: no later converge
+      // touches it.
+      await db.customStatement(
+        'INSERT INTO documents (id, workspace_id, kind, title, content, '
+        'created_by_type, created_by_id, updated_by_type, updated_by_id) '
+        "VALUES ('new', 'ws', 'canvas', 'new', ?, 'user', 'u1', 'user', 'u1')",
+        [jsonCanvas],
+      );
+      warnings.clear();
+      await db.convergeSchema();
+      expect(
+        await column(db, "SELECT content FROM documents WHERE id = 'new'"),
+        [jsonCanvas],
+      );
+      expect(warnings.where((w) => w.contains('canvas')), isEmpty);
+    });
+
+    test('a file already at the JSON Canvas schema keeps its canvases', () async {
+      SchemaFixture.load('workspace_v54').writeTo(
+        file.path,
+        seed: (db) {
+          seedBoards(db);
+          db
+            ..execute(
+              "UPDATE documents SET content = '$jsonCanvas' "
+              "WHERE kind = 'canvas'",
+            )
+            ..execute(
+              'PRAGMA user_version = ${WorkspaceDatabase.jsonCanvasSchemaVersion}',
+            );
+        },
+      );
+
+      final db = open();
+      await db.convergeSchema();
+
+      expect(
+        await column(
+          db,
+          "SELECT id FROM documents WHERE kind = 'canvas' ORDER BY id",
+        ),
+        ['binned', 'board'],
+      );
+      expect(
+        await column(db, 'SELECT id FROM document_revisions ORDER BY id'),
+        ['r-board', 'r-note'],
+      );
+      expect(warnings.where((w) => w.contains('canvas')), isEmpty);
+    });
+  });
+
   test('a fresh file is at the current version, carries the workspace '
       'application id and matches the declared schema', () async {
     final db = open();

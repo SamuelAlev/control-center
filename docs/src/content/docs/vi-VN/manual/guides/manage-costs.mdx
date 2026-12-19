@@ -1,67 +1,64 @@
 ---
-title: Quản lý chi phí
-description: Xem các agent của bạn đang chi bao nhiêu, giới hạn một lượt chạy tự chủ và cắt giảm lượng token dùng.
+title: Chi phí, khả năng quan sát và chẩn đoán
+description: Theo dõi và giới hạn chi tiêu của agent, kiểm tra các lần chạy trực tiếp và nhật ký script, và khắc phục sự cố các agent không khởi động được.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Mỗi lượt chạy agent ghi lại số token và chi phí ước tính. Giá lấy từ danh mục models.dev; một mô hình mà danh mục không định giá được, chẳng hạn mô hình cục bộ, sẽ ghi **$0** trong khi số token vẫn được ghi lại.
+Mở **Quan sát** từ chân thanh bên để kiểm tra mức sử dụng, chi phí, agent đang chạy, đánh giá chất lượng và các lần thực thi trong chế độ code (đọc 2.000 lần chạy mới nhất trên máy chủ). Giá lấy từ models.dev (các model không có giá hoặc cục bộ ghi **$0**).
 
-## Xem bạn đang chi bao nhiêu
+**Chip mức dùng** trên thanh tiêu đề cũng hiển thị các cửa sổ hạn mức gói trực tiếp và số dư trả trước trên các tài khoản đã kết nối.
 
-### Quan sát
+## Các tab Quan sát
 
-Mở **Quan sát** từ chân thanh bên. Tab **Mức dùng** hiển thị tổng token và hoạt động theo thời gian. Tab **Phân tích** là chế độ xem chi phí chính:
-
-- Biểu đồ hoạt động và chi phí, cùng phần chia chi phí giữa agent chính, các subagent và cố vấn của nó
-- Bảng chi phí theo từng agent, xếp hạng các agent có chi phí cao nhất (mười đầu, kèm công tắc hiện tất cả). Chọn một agent để lọc phần còn lại của tab theo agent đó
-
-Các tab khác, và những lượt chạy mà hub đọc, nằm trong [Đọc Observability](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-sat/).
-
-### Mức dùng gói nhà cung cấp
-
-Chip mức dùng trong thanh tiêu đề cho biết bạn đã dùng bao nhiêu của mỗi gói nhà cung cấp đã kết nối, hoặc số dư còn lại của tài khoản trả trước. Mở nó để xem các cửa sổ mức dùng của từng tài khoản và thời điểm chúng đặt lại. Trang của một nhà cung cấp trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình** và bảng khay hệ thống hiển thị thông tin tương tự.
-
-### Các lượt chạy của một agent
-
-**Cài đặt → Không gian làm việc → Agent** → chọn một agent → **Nhật ký** liệt kê các lượt chạy của nó. Tab này không hiển thị chi phí; hãy dùng bảng theo từng agent trên tab **Phân tích** cho việc đó.
-
-## Giới hạn một lượt chạy tự chủ
-
-Các lượt chạy này có giới hạn chi tiêu. Lượt chạy bạn bắt đầu bằng cách gửi một tin nhắn thì không có.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Lượt chạy | Giới hạn |
+| Tab | Nội dung hiển thị |
 | --- | --- |
-| Phân đoạn của một mục tiêu | 5 đô la, hoặc phần ngân sách còn lại của mục tiêu nếu ít hơn |
-| Một mục tiêu | 50 đô la trừ khi bạn truyền `--budget <dollars>` |
-| Đánh giá của một mục tiêu | 2 đô la, hoặc phần còn lại, tính vào mục tiêu |
-| Một lần chạy do một lịch hoặc theo dõi bắt đầu | 5 đô la; lịch dừng ở giới hạn chi phí riêng của nó (50 đô la trừ khi bạn truyền `--budget`, hoặc mặc định của không gian làm việc) |
-| Đánh giá sau một mục tiêu, hoặc `/refine` | 1 đô la |
+| **Mức dùng** | Tổng số token, chuỗi ngày hoạt động, lịch hoạt động 1 năm (Daily / Weekly / Cumulative), xu hướng 7/30 ngày và phân chia theo model |
+| **Phân tích** | Biểu đồ chi phí được lọc theo khoảng thời gian, agent, model, trạng thái hoặc vai trò, **Chi phí theo vai trò** (main / subagent / advisor), **Mô hình token (5 trục)**, các agent hàng đầu, danh sách lần chạy, và số lượng tín hiệu bực bội chỉ cục bộ |
+| **Trực tiếp** | Các agent đang chạy với transcript trực tiếp và **Dừng agent**, **Worker** và **Công việc** của fleet, và **Giới hạn đã cấu hình** / mục tiêu chỉ dùng cục bộ (chỉ mang tính tư vấn, không dừng các lần chạy) |
+| **Chất lượng** | Chiến dịch đánh giá kỹ năng, benchmark các lần chạy gần đây (tỷ lệ thành công, **Chi phí / tác vụ**, số lần thử, báo cáo Markdown có thể sao chép) và bộ đánh giá |
+| **Thực thi code** | Nút ở góc trên bên phải liệt kê mọi script [chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/), có thể lọc theo kết quả, lần chạy hoặc agent |
 
-- Một lượt chạy có giới hạn sẽ dừng khi chi tiêu đã định giá của nó chạm đến giới hạn.
-- Một mục tiêu chạm ngân sách của nó sẽ dừng ở **Hết ngân sách** và chỉ tiếp tục khi có ngân sách cao hơn, mà chỉ người đã bắt đầu nó mới có thể cấp.
-- Một lượt chạy quy trình bị giữ ở giới hạn của điều phối của nó sẽ chờ đến khi người yêu cầu nhấn **Tăng giới hạn** trên trang của lần chạy quy trình đó.
+## Giới hạn chi tiêu tự động và cắt giảm dùng token
 
-## Cắt giảm lượng token dùng
+Các lượt trò chuyện trực tiếp không có giới hạn cứng. Các lần chạy tự động áp dụng những giới hạn sau:
 
-- **Nén một cuộc hội thoại dài.** Gõ `/compact` để gộp lịch sử cũ hơn thành một bản tóm tắt. Xem [Lịch sử hội thoại](/vi-VN/so-tay/khai-niem/lich-su-hoi-thoai/).
-- **Chọn mức nỗ lực suy luận.** **Mức suy luận** của một agent (**Cài đặt → Không gian làm việc → Agent**) cung cấp các mức mà mô hình của nó công bố.
-- **Chọn mô hình cho từng agent.** Một agent phân loại có thể chạy trên mô hình rẻ, trong khi agent kiến trúc chạy trên mô hình đắt tiền.
-- **Tìm các lượt chạy có số token bất thường.** Mở bản ghi của bất kỳ lượt chạy bất thường nào trong danh sách lượt chạy của **Phân tích**. Các nguyên nhân thường gặp là system prompt hoặc persona dài, một cuộc hội thoại đáng lẽ phải được nén, và một tác vụ đáng lẽ phải được tách thành nhiều tác vụ.
+| Loại lần chạy | Giới hạn mặc định |
+| --- | --- |
+| Mục tiêu (`--budget <dollars>`) | Tổng $50 ($5/phân đoạn, $2/lần xem xét được tính vào mục tiêu) |
+| Lịch / lần chạy theo dõi | $5/lần chạy; giới hạn lịch $50 (hoặc `--budget` / mặc định của không gian làm việc) |
+| Xem xét sau mục tiêu hoặc `/refine` | $1 |
+
+Khi một lần chạy có giới hạn đạt đến mức trần, nó sẽ dừng (**Hết ngân sách** đối với mục tiêu; **Tăng giới hạn** đối với pipeline đang bị giữ ở giới hạn điều phối).
+
+**Để giảm mức dùng token:** chạy `/compact` trong các cuộc trò chuyện dài, giảm **Mức suy luận** cho từng agent, dùng mô hình rẻ hơn cho các agent phân loại và tổng hợp, và kiểm tra các bản ghi bất thường trong **Phân tích**.
+
+## Chẩn đoán một agent
+
+Làm theo thứ tự từ trên xuống khi một agent không phản hồi hoặc bị lỗi:
+
+1. **Nhật ký chạy:** mở **Cài đặt → Không gian làm việc → Agent → `<agent>` → Nhật ký → Xem** để xem luồng sự kiện thô (các nút **Dừng** / **Hủy đang chạy** điều khiển các lần chạy đang diễn ra).
+   - *Không có lần chạy nào:* tin nhắn chưa `@`-mention agent đúng cách; hãy kiểm tra bước 2.
+   - *Lỗi ngay lập tức:* khởi chạy thất bại, thiếu thông tin xác thực, hoặc *"Máy chủ này không có sandbox, nên chỉ chủ sở hữu của nó mới có thể chạy agent ở đây"* (xem [Guardrail và chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)).
+   - *Bị kẹt ở trạng thái đang chạy:* dừng nó và kiểm tra **Nâng cao → Thời gian chờ im lặng (phút)**.
+2. **Thăm dò backend:** **Cài đặt → Máy chủ → Nhà cung cấp mô hình → Runner được phát hiện**. Nhấn **Làm mới** để thăm dò lại `PATH` của máy chủ host. (Các ứng dụng khởi chạy từ GUI có thể bỏ sót các mục `PATH` chỉ có trong shell.)
+3. **Sức khỏe máy chủ:** **Cài đặt → Máy chủ → Kết nối & trạng thái**, hoặc `curl http://localhost:9030/healthz`.
+4. **Chẩn đoán host:** **Cài đặt → Máy chủ → Bảo trì → Chẩn đoán & quyền riêng tư** hiển thị các backend sandbox mà host này cung cấp, trạng thái mô hình embedding, và **Mức nhật ký**.
+
+### Các cách khắc phục thường gặp
+
+- **Không thể push hoặc mở PR:** `Control Center policy: …` nghĩa là một guardrail đã từ chối hoặc phê duyệt đã hết hạn (**Cài đặt → Không gian làm việc → Quyền của agent**). Lỗi thông tin xác thực nghĩa là GitHub chưa được kết nối hoặc GitHub App chưa được cài trên kho đó.
+- **Máy chủ không khởi động được:** thiếu thư viện native hoặc code mode runner (không có phương án dự phòng suy giảm). Cài lại, hoặc chạy `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Chế độ code không khả dụng (thiếu `repl`):** kiểm tra **Cài đặt → Không gian làm việc → Chế độ code** hoặc dòng nhật ký khởi động `code_mode=…`.
+- **Hành động bị từ chối âm thầm:** các phê duyệt không được trả lời sẽ tự động bị từ chối khi hết thời gian chờ.
 
 ## Hướng dẫn liên quan
 
-- [Đọc Observability](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-sat/)
-- [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
-- [Quản lý adapter và mô hình](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/)
-- [Chẩn đoán một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/)
-- [Tham chiếu cấu hình agent](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/)
+- [Nhà cung cấp mô hình và adapter](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/)
+- [Mục tiêu chạy dài hạn](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)
+- [Rào chắn và chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)
 
 ## Khái niệm liên quan
 
-- [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/)
+- [Ngữ cảnh công cụ và chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/)
+- [Đánh giá và chất lượng](/vi-VN/so-tay/khai-niem/danh-gia-va-chat-luong/)

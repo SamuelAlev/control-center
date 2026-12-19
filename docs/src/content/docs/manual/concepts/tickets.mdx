@@ -1,85 +1,48 @@
 ---
-title: Tickets and delegation
-description: Why a ticket tracks work without dispatching it, how delegation is guarded and what the vendor mirror does and does not own.
+title: Tickets, pipelines, and orchestration
+description: How work flows from single tickets and guarded agent delegation to repeatable DAG pipelines and approved whole-team orchestrations.
 ---
 
-A ticket is the unit of work Control Center tracks: a title, a body, a status,
-an owner and a place in a tree. It is not what agents execute against:
-agent work lives in conversations and the structured output of a run lives on
-the run log.
+Control Center offers three ways to organize work, depending on how clear the steps are:
 
-## Assignment records ownership; it dispatches nothing
+| When you want to… | Use |
+| --- | --- |
+| Track one task or hand it to one agent | **Tickets** (and messages in a space) |
+| Run a process you already know, the same way every time | **Pipelines** |
+| State a big goal and let a team propose the plan | **Orchestration** |
 
-Assigning a ticket to an agent writes who owns it and publishes a **Ticket
-assigned** [domain event](/manual/reference/domain-events/#tickets). It starts no run.
-If you want a specific agent to work on a ticket, you ask it in a conversation,
-or a pipeline step dispatches it, or another agent delegates to it.
+## Tickets and delegation
 
-Two things do react to an assignment. A ticket assigned to a **team** wakes the
-team's leader with its roster, so it can hand the work to a member. And any
-pipeline with a **Ticket assigned** trigger starts.
+A **ticket** records work (title, status, owner, priority, links, hierarchy), not execution. Assigning a ticket to an agent records ownership without starting a run. (Assigning to a **team** wakes the leader, and a **Ticket assigned** pipeline trigger can start automatically.)
 
-## Mirror and overlay
+- **Mirror + overlay:** for synced trackers like Linear, the vendor owns the *mirror* (title, description, priority, status, labels, URL); Control Center owns the *overlay* (assignment, delegation, space link, parent, project, linked PRs). Deletion is local-only, so synced tickets can reappear on the next sync.
+- **Lifecycle guardrails:** agents must follow `backlog → open → inProgress → inReview → done` (plus `blocked`, `failed`, `cancelled`). Humans can pick any status freely, including reopening finished tickets.
+- **Guarded delegation:** `delegate_task`, `delegate_ticket`, and `ask_agent` run server-side checks: max chain depth **3**, no cycles, delegate autonomy ≤ delegator autonomy, and shared budget envelope. When a child ticket settles, the delegating agent wakes up.
 
-A ticket can be purely local or backed by an external tracker such as Linear,
-and it carries both on one row.
+## Pipelines (repeatable workflows)
 
-The **mirror** (title, description, priority, labels, status and the tracker's
-own key and URL) belongs to the tracker when the ticket is remote, and a refresh
-rewrites it. The **overlay** (assignment, delegation, space link, parent,
-project, linked PRs) is Control Center-only: the tracker knows nothing about
-it and a refresh never touches it. That split is what makes it safe to sync at
-all.
+A **pipeline** is a saved graph of steps; a **run** is one execution with shared state, costs, and resumability across server restarts.
 
-Control Center's ticket is primary for deletion: deleting a ticket is **local
-only**, so a vendor-backed ticket you delete may reappear on the next sync.
+- **Step kind vs body:** the *kind* controls scheduling (after all succeed, after all finish, or on a router branch); the *body* is the work (agent prompt, bash script, PR comment, approval gate, goal).
+- **Rooms & state:** an **Open conversation** step creates a shared checkout for downstream agent steps (each step gets its own named conversation). Steps pass data through a shared state bag via `{{key}}` placeholders and reducers rather than calling each other directly.
+- **Triggers:** manual, schedule, webhook, or 24 domain events. Non-manual triggers run without a person (so enabling them usually requires a workspace admin). Eight of the 14 built-in pipelines ship disabled — **the pipeline switch, not the trigger, turns them on**.
+- **Built-ins:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup`, and `skill_analysis` are always on; `workspace_backup` defaults on; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, and `pr_digest` ship off.
+- **Failure backstops:** steps suspended >24h (except orchestration approvals and goals) and non-idempotent steps interrupted by restart fail instead of re-running blindly. Retries use linear or exponential backoff before `continueOnFail` applies.
 
-## The lifecycle graph binds agents, not you
+## Orchestration (plan once, run deterministically)
 
-Statuses run `backlog → open → inProgress → inReview → done`, with `blocked` as
-a side loop and `failed` / `cancelled` as the other terminal states.
+When you give an orchestrator (usually `ceo`) a large goal, it returns a structured proposal: restated **goal**, **roles** (existing or new hires), **sub-ticket DAG**, optional **research/discussion**, **synthesis**, and a **budget**, anchored on a parent ticket and shared space.
 
-The transition graph is enforced only for agents and automation, so a confused
-agent cannot walk a ticket backwards out of a terminal state. A person may move
-a ticket to any status the picker lists, including reopening a finished one.
-The graph is a guard rail for automation, not a rule about how work is allowed
-to go. See [Ticket lifecycle](/manual/reference/ticket-lifecycle/).
+- **Agents plan, humans approve:** there is no agent tool to approve a plan. Once approved in Plan Studio, a deterministic function converts it into a real pipeline (zero LLM calls), hires new roles into a **team**, files the parent ticket under a **project**, and starts the run acting as you.
+- **Budget ceiling:** before each new step, the server checks spend against the budget. At the cap, the run holds (in-flight steps finish) until the requester clicks **Raise cap**.
 
-## Guarded delegation
+## Related guides
 
-Delegation is where an agent creates work for another agent, and it is the
-place privilege could leak, so the guards run on the server rather than in
-prompt instructions. Every hand-off (`delegate_task`, `delegate_ticket`,
-`ask_agent`) passes the same checks before anything is created:
+- [Tickets and projects](/manual/guides/manage-tickets/)
+- [Pipelines and triggers](/manual/guides/create-pipeline/)
+- [Plan mode and Plan Studio](/manual/guides/plan-studio/)
 
-- **Depth**: a chain deeper than 3 agents is refused
-- **Cycle**: a hand-off back to an agent already in the chain, or to one that
-  is waiting on the delegator, is refused
-- **Autonomy ceiling**: the delegate's autonomy in the space must not exceed
-  the delegator's
-- **Budget envelope**: delegation spends the delegator's remaining hard-stop
-  budget and cannot mint more
+## Related concepts
 
-A refusal reaches the delegating agent with its reason. When a delegated ticket
-completes, fails or is cancelled, the agent that delegated it is woken in the
-conversation it delegated from.
-
-## Hierarchy, links and projects
-
-A ticket can have a parent and sub-issues, and can block, relate to or
-duplicate another ticket. Deleting a parent leaves its sub-issues as top-level
-tickets.
-
-A **project** is a workspace-scoped grouping of tickets toward a shared goal.
-Projects are Control Center-only and never sync to an external provider.
-
-## See also
-
-- [Pipelines and automation](/manual/concepts/pipelines/): ticket events can trigger a pipeline
-- [Orchestration](/manual/concepts/orchestration/): where a DAG of sub-tickets comes from
-- [The agent model](/manual/concepts/agent-model/): who a ticket is assigned to
-- [Domain events](/manual/reference/domain-events/#tickets): the ticket lifecycle events
-- [Ticket lifecycle](/manual/reference/ticket-lifecycle/): statuses, fields, transitions, relations
-- [Create and manage tickets](/manual/guides/manage-tickets/)
-- [Delegate work to agents](/manual/guides/delegate-tickets/)
-- [Organize work with projects](/manual/guides/projects/)
+- [How agents work](/manual/concepts/agent-model/)
+- [Pipeline steps and domain events reference](/manual/reference/pipeline-steps/)

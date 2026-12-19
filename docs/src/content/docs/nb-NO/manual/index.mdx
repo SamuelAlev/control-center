@@ -1,13 +1,13 @@
 ---
 title: Introduksjon
-description: Control Center er cockpiten for programvareutvikling med flere agenter.
+description: Control Center samler AI-agenter, kodegjennomganger, saker, dokumenter og møter i ett arbeidsområde.
 slug: nb-NO/handbok
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center gir deg kommandoen over en flåte av AI-kodeagenter. Send ut agenter, følg dem arbeide i sanntid, gå gjennom PR-ene deres og administrer repoer, arbeidsområder og integrasjoner — fra en innebygd skrivebordsapp, en nettleser eller telefonen din.
+Control Center er et arbeidsområde der du og AI-agenter leverer arbeid sammen. Chat med agenter, følg saker, skriv dokumenter, ta opp møter, gjennomgå pull requests og automatiser arbeidsflyter i flere steg fra skrivebordet, en nettleser eller telefonen din.
 
 <div className="docs-start not-content">
   <LinkButton href="/nb-NO/handbok/hurtigstart/" icon="right-arrow">Hurtigstart</LinkButton>
@@ -16,30 +16,48 @@ Control Center gir deg kommandoen over en flåte av AI-kodeagenter. Send ut agen
 
 ## Hva du kan gjøre
 
-- **Send meldinger til agenter**: områder er den viktigste måten å styre flåten på. @-nevn en agent, og den jobber i sin egen kopi av repoene dine, slik at flere kan kode og gjennomgå parallelt uten å røre arbeidskopien din
-- **Orkestrer de store oppgavene**: gi orkestratoren et mål, godkjenn planen for hele teamet den foreslår én gang, og en generert [pipeline](/nb-NO/handbok/konsepter/pipelines/) kjører den
-- **Gå gjennom og slå sammen PR-er** med en innebygd diff-visning, innebygde kommentarer og AI-drevet gjennomgang
-- **Gi agenter engangsmaskiner**: en [stasjon](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/) er en engangs-VM (en nettleser, et skrivebord, en telefon eller en isolert terminal) som agenten styrer mens du følger med i sanntid og kan overta
-- **Automatiser arbeidsflyter** med DAG-baserte pipelines som utløses av hendelser eller tidsplaner
-- **Administrer kunnskap** med minne, fakta og policyer avgrenset til arbeidsområdet
-- **Følg arbeidet** med leverandørnøytrale saker, prosjekter og delegering
-- **Ta opp møter** med opptak, transkripsjon og diarisering på dine egne maskiner, og deretter oppsummert til notater, tiltak og beslutninger
-- **Se dagen din** med synkronisering mot Google Calendar, RSVP, møtevarsler og ta opp og knytt
-- **Bruk fra telefonen din**: [par den](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/) med serveren din for å svare på godkjenninger, følge og styre samtaler, sortere saker og gjennomgå PR-er, med varsler når noe trenger deg.
-- **Styr agenter fra Slack**: koble et arbeidsområde til en chatteapp og nevn boten, svar i en Slack-tråd eller opprett en sak med en skråstrekkommando — over en utgående tilkobling, så det ikke trengs noe offentlig endepunkt
-- **Integrer** med GitHub, GitLab, Bitbucket, Linear, Slack og Google Calendar, og nå Control Centers egne verktøy fra andre agenter over MCP
+<CardGrid>
+  <LinkCard
+    title="Arbeid i områder"
+    href="/nb-NO/handbok/slik-gjor-du/omrader/"
+    description="Chat med kolleger og agenter om ett tema. Kodeendringer skjer i en isolert kopi av repoet ditt, så de lokale filene dine er trygge."
+  />
+  <LinkCard
+    title="Dokumenter, saker og møter"
+    href="/nb-NO/handbok/slik-gjor-du/administrer-saker/"
+    description="Skriv Markdown-dokumenter og tavler, administrer saker, synkroniser Google Kalender og ta opp møter med taleretiketter og oppsummeringer."
+  />
+  <LinkCard
+    title="Gjennomgå pull requests"
+    href="/nb-NO/handbok/slik-gjor-du/gjennomga-og-sla-sammen-pr/"
+    description="Inspiser differ, kjør AI-kodegjennomganger, kommenter direkte i koden, og slå sammen GitHub-, GitLab- eller Bitbucket-PR-er uten å bytte fane."
+  />
+  <LinkCard
+    title="Automatiser og orkestrer"
+    href="/nb-NO/handbok/slik-gjor-du/plan-studio/"
+    description="Gjør store forespørsler om til godkjente planer, sett langsiktige mål, eller kjør hendelses- og tidsplanstyrte pipelines."
+  />
+</CardGrid>
 
-## Du trenger ikke å installere det
+Du kan også gi agenter engangs virtuelle maskiner (**rigger**) for å teste apper live, styre agenter fra **Slack**, handle på godkjenninger fra **telefonen** din, og koble eksterne verktøy til over **MCP**.
 
-Den samme applikasjonen kjører i nettleseren din på [app.usectrl.dev](https://app.usectrl.dev). Hver klient er en tynn visningsdel over en server som eier dataene dine og gjør arbeidet: skrivebordsappen kan kjøre den serveren for deg, mens nettappen kobler seg til en du selv kjører. Se [Installer](/nb-NO/handbok/installer/#bruk-den-i-nettleseren) og [Distribusjon og klienter](/nb-NO/handbok/konsepter/drift/).
+## Start etter rolle
 
-## Neste steg
+- **Ny i Control Center (PM-er, designere eller andre):** følg [Hurtigstart](/nb-NO/handbok/hurtigstart/), og utforsk deretter [Områder](/nb-NO/handbok/slik-gjor-du/omrader/), [Dokumenter](/nb-NO/handbok/slik-gjor-du/dokumenter/) og [Møter](/nb-NO/handbok/slik-gjor-du/ta-opp-mote/).
+- **Utviklere:** [Legg til repoer og søk i kode](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/), [Kjør agenter parallelt](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/), og [Gjennomgå pull requests](/nb-NO/handbok/slik-gjor-du/gjennomga-og-sla-sammen-pr/).
+- **Administratorer og selvhostere:** [Kjør en server selv](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/), [Konfigurer tillatelsesregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/), og [Sett opp SSO](/nb-NO/handbok/slik-gjor-du/sso-oidc/).
+
+## Skrivebord eller nettleser?
+
+Bruk skrivebordsappen for det enkleste oppsettet (den kjører serveren for deg), eller åpne [app.usectrl.dev](https://app.usectrl.dev) i nettleseren og koble til en server du kjører. Dataene dine blir på serveren din uansett. Se [Installer](/nb-NO/handbok/installer/) og [Arkitektur og distribusjon](/nb-NO/handbok/konsepter/arkitektur/).
+
+## Utforsk håndboken
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Installer" href="/nb-NO/handbok/installer/" description="Nedlastinger, systemkrav og hvor serveren kjører." />
-  <LinkCard title="Hurtigstart" href="/nb-NO/handbok/hurtigstart/" description="Den korteste komplette veien til en agent som jobber i repoet ditt." />
-  <LinkCard title="Veiledninger" href="/nb-NO/handbok/veiledninger/" description="Lengre leksjoner, i rekkefølge, med utgangspunkt i ditt første arbeidsområde." />
-  <LinkCard title="Slik gjør du" href="/nb-NO/handbok/slik-gjor-du/" description="Oppskrifter for én oppgave om gangen: legg til repoer, konfigurer tillatelsesregler eller par telefonen din." />
-  <LinkCard title="Konsepter" href="/nb-NO/handbok/konsepter/" description="Hvorfor produktet virker slik det gjør, med utgangspunkt i drift og klienter." />
-  <LinkCard title="Referanse" href="/nb-NO/handbok/referanse/" description="Komplette tabeller for ruter, MCP-verktøy, tastatursnarveier og server-CLI-en." />
+  <LinkCard title="Installer" href="/nb-NO/handbok/installer/" description="Nedlastinger, systemkrav og første oppstart." />
+  <LinkCard title="Hurtigstart" href="/nb-NO/handbok/hurtigstart/" description="Kjør din første agent på et ekte repo på fem minutter." />
+  <LinkCard title="Veiledninger" href="/nb-NO/handbok/veiledninger/" description="Fire korte praktiske leksjoner, i rekkefølge." />
+  <LinkCard title="Slik gjør du" href="/nb-NO/handbok/slik-gjor-du/" description="Trinn-for-trinn-oppskrifter, gruppert etter arbeidsflyt." />
+  <LinkCard title="Konsepter" href="/nb-NO/handbok/konsepter/" description="Korte forklaringer på hvordan Control Center fungerer." />
+  <LinkCard title="Referanse" href="/nb-NO/handbok/referanse/" description="Kommandoer, verktøy, innstillinger, snarveier og ordliste." />
 </div>

@@ -1,142 +1,89 @@
 ---
-title: Comandi slash
-description: Ogni comando che puoi digitare nel composer, cosa fa e dove viene eseguito.
+title: Comandi slash, scorciatoie e route
+description: Comandi slash del composer, parole chiave magiche, scorciatoie da tastiera, note di accessibilità e ogni route URL dell'app.
 slug: it-IT/manuale/riferimento/comandi-slash
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-Comandi che si digitano nel composer di uno spazio. Si dividono in tre gruppi in base a dove hanno effetto, e la differenza conta: un comando **locale** non viaggia mai come messaggio, quindi non compare nella trascrizione e non raggiunge alcun agente.
+## Comandi slash
 
-| Dove viene eseguito | Che cosa significa                                                                    |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Locale**     | Gestito nel client (o in un'operazione lato server avviata dal client). Il comando non viaggia mai come messaggio, quindi nessun agente lo vede. |
-| **Laterale**      | Una chiamata a un modello lato server sulla conversazione. La conversazione non viene modificata. |
-| **Invio**  | Imposta una modalità o una direttiva per l'esecuzione che il messaggio avvia.                            |
+**Locale** viene eseguito nel client (nessun agente lo vede); **Laterale** esegue una sola chiamata al modello in sola lettura senza modificare la cronologia; **Invio** imposta modalità e direttive per l'esecuzione.
 
----
+| Comando | Ambito | Cosa fa |
+| --- | --- | --- |
+| `/plan [request]` | Locale → invio | Passa la conversazione alla modalità **Piano** in sola lettura (il prompt facoltativo viene eseguito subito) |
+| `/goal [flags] <objective>` | Invio | Avvia un obiettivo durevole (`--budget`, `--max`, `--days`, `--check`, `--checker`, `--fresh`, `--unattended wait\|assume`; il testo semplice apre l'intervista). Pausa e arresto sono nella scheda dell'obiettivo, non come comandi slash |
+| `/loop [every <interval>] [flags] <prompt>` | Invio | Pianifica un risveglio ricorrente che parte subito (minimo 60 s; ometti `every` per la modalità autonoma da 1 a 60 min). Flag: `--max`, `--days` (predefinito 30), `--budget` |
+| `/schedule <when> [flags] <prompt>` | Invio | Pianifica un risveglio successivo (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Stessi flag di `/loop` |
+| `/refine` | Invio | Breve revisione in sola lettura che propone miglioramenti in **Memoria → Miglioramenti** (massimo 1 ogni 20 min per conversazione) |
+| `/vibe [task]` | Invio (integrato) | Modalità direttore: strumenti in sola lettura e 5 verbi di lavoro che avviano editor paralleli |
+| `/compact` | Locale → server | Riassume la cronologia precedente in un contesto compattato (attendi che il turno finisca) |
+| `/shake [tool_output\|images\|all]` | Locale → server | Elimina i vecchi output degli strumenti e le schermate senza chiamate al modello (predefinito `tool_output`) |
+| `/context [agent]` | Locale | Apre la scheda dell'esploratore di contesto (`Context · <name>`) che mostra il costo in token per livello |
+| `/handoff [focus]` | Laterale | Genera un documento di passaggio di consegne per un avvio a freddo |
+| `/btw <question>` | Laterale | Risponde a una domanda secondaria senza aggiungerla alla trascrizione |
+| `/tree` | Locale | Apre il navigatore dei rami per continuare da un messaggio precedente o creare una diramazione da esso |
+| `/export` | Locale | Salva una trascrizione HTML autonoma (in `Documents/ControlCenter/exports/` oppure come download) |
+| `/dump` | Locale | Copia la trascrizione come Markdown negli appunti (il ragionamento viene omesso) |
+| `/todo [subcommand]` | Locale | Apre o gestisce la checklist (`append`, `start`, `done`, `drop`/`rm`, `edit`, `copy`, `export`, `import`) |
+| `/skill:<name> [args]` | Invio (integrato) | Applica una skill installata nello spazio di lavoro (oppure `/skill:<repo>:<name>` per le skill del repository) |
+| `/<custom> [args]` | Invio (integrato) | Esegue un comando Markdown in `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` o `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-## Dirigere un'esecuzione
+**Parole chiave magiche integrate (scritte in minuscolo fuori dai blocchi di codice):** `ultrathink` (massimo sforzo di ragionamento per il turno), `orchestrate` (delega parallela e verifica).
 
-### `/plan`
+## Scorciatoie da tastiera
 
-**Locale → invio.** Attiva la modalità piano sulla conversazione: un worktree completamente in sola lettura e una superficie degli strumenti limitata a `read`. Un `/plan` da solo si limita ad attivare la modalità e non viaggia mai come messaggio; con un prompt, è il resto della riga ad avviare l'esecuzione.
+Premi `?` nell'app per la scheda di riferimento. `Cmd` = `⌘` su macOS, `Ctrl` su Windows/Linux. *(I browser web riservano le combinazioni `Cmd/Ctrl` + `T`, `W`, `N`, `1–9`.)*
 
-### `/goal [flags] <objective>`
+| Ambito | Scorciatoia | Azione |
+| --- | --- | --- |
+| **Globale** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | Palette dei comandi / scheda delle scorciatoie / Impostazioni |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | Annulla / ripeti (fuori dai campi di testo) |
+| | `Cmd/Ctrl+Shift+T` | Cambia tema (fuori dalle schede di uno spazio o di una pull request, dove riapre una scheda chiusa) |
+| | `Cmd/Ctrl+Shift+Alt+F` | Attiva/disattiva modalità focus |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | Selettore / precedente / successivo / spazio di lavoro 1–9 |
+| **Posta in arrivo ed elenco PR** | `F` / `R` / `Enter` | Menu dei filtri / aggiorna (elenco PR) / apri la PR selezionata |
+| **Dettaglio PR e spazio** | `Cmd/Ctrl+P` / `W` / `Shift+T` | Vai al file / chiudi scheda / riapri la scheda chiusa (fino a 20) |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | Apri editor / attiva/disattiva barra laterale / dettatura / nuovo spazio |
+| | `J` / `K` / `Enter` | Spazio successivo / precedente, oppure invia messaggio (campo del messaggio) |
+| **Visualizzatore diff** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | File successivo / precedente / segna come visto / comprimi / elenco dei file / trova (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
+| **Selettore degli spazi di lavoro** | `Cmd/Ctrl+N` / `Enter` | Nuovo spazio di lavoro / apri quello selezionato |
+| **Impostazioni** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Cerca / successiva / precedente pagina / nuovo agente o repository / ripeti la scansione degli adattatori |
+| **Notizie** | `J` / `K` / `Enter` / `S` / `R` | Successiva / precedente / apri / segnalibro / aggiorna |
+| **Profili** | `R` / `/` / `Cmd/Ctrl+F` | Aggiorna / porta il focus sulla ricerca |
 
-**Invio.** Avvia un obiettivo durevole: l'agente lavora sull'obiettivo a segmenti, attraverso i riavvii, finché il server non ne verifica il completamento, una persona non lo chiude o non raggiunge un limite. Vedi [Persegui un obiettivo](/it-IT/manuale/guide/persegui-obiettivo/).
+**Accessibilità:** navigazione completa da tastiera (Tab/frecce/Home/End), `Escape` chiude menu e finestre di dialogo, `Shift+F10` apre i menu contestuali, `F6` sposta il focus sulla notifica più recente, sono rispettate le preferenze di movimento ridotto e di scala del testo di sistema, e su desktop lo scorrimento a due dita consente di tornare indietro e avanti.
 
-Digitare `/goal` con del testo prima apre l'**intervista sull'obiettivo** — una breve sessione che chiede criteri di successo che un valutatore può verificare senza discrezionalità, i controlli che devono superare, i confini di ambito e le condizioni di arresto, poi propone un checker separato, segmenti nuovi e la risposta alle sue domande. Ogni passaggio offre **Salta ed esegui così com'è**.
+## Mappa dei percorsi
 
-I flag possono stare ovunque nel messaggio: `--budget <dollars>` (il budget dell'obiettivo, 50 per impostazione predefinita), `--max <N>` (un limite di segmenti), `--days <N>` (una scadenza), `--check "<command>"` (fino a 5), `--checker <agent>`, `--fresh` e `--unattended wait|assume`; [Avvia un obiettivo](/it-IT/manuale/guide/persegui-obiettivo/#avviare-un-obiettivo) spiega cosa fa ciascuno. Un flag sconosciuto o ripetuto viene rifiutato e la bozza resta nel compositore. Le sezioni `## Success criteria`, `## Boundaries`, `## Stop conditions` e `## Checks` diventano il contratto dell'obiettivo.
+**Senza prefisso:** `/splash`, `/onboarding`, `/workspaces`, `/workspaces/:workspaceId` (→ `/inbox`).
 
-`/goal pause`, `/goal resume` e `/goal drop` non sono comandi slash. Metti in pausa, riprendi e ferma si trovano sulla scheda dell'obiettivo nel pannello **Generale** della conversazione e nella scheda dell'obiettivo stesso.
+**Percorsi dello spazio di lavoro** (sotto `/workspaces/:workspaceId`):
 
-### `/loop [every <interval>] [flags] <prompt>`
+| Percorso | Parametri | Schermata |
+| --- | --- | --- |
+| `/inbox` | — | Posta in arrivo unificata |
+| `/spaces`, `/spaces/:spaceId` | `?m=`, `?tab=` | Spazi e collegamento diretto a messaggio o scheda |
+| `/documents`, `/mine`, `/shared`, `/trash`, `/:documentId` | — | Documenti e canvas |
+| `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Ticket e progetti |
+| `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Elenco PR, composizione, area di lavoro PR |
+| `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Elenco delle pipeline, avvio, dettaglio dell'esecuzione |
+| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
+| `/meetings`, `/record`, `/:meetingId` | — | Elenco delle riunioni, registrazione, resoconto |
+| `/calendar`, `/calendar/:eventId` | — | Viste del calendario e dettaglio dell'evento |
+| `/newsfeed`, `/newsfeed/article/:articleId` | — | Feed e lettore |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Utilizzo, approfondimenti, Live, qualità, script |
+| `/users/:login`, `/teams/:organization/:slug` | — | Profili utente e team di GitHub |
+| `/api-keys` | — | Chiavi API (solo URL) |
 
-**Invio.** Crea una pianificazione che sveglia l'agente con il prompt subito e poi di nuovo: a ogni intervallo (di almeno 60 secondi) oppure, senza `every`, dopo un ritardo che l'agente sceglie ogni volta (da 1 a 60 minuti). `--max <N>` limita le esecuzioni, `--days <N>` la termina (30 giorni per impostazione predefinita), `--budget <dollars>` limita la sua spesa. Vedi [Pianificazioni e risvegli](/it-IT/manuale/guide/pianificazioni-risvegli/).
+**Percorsi delle impostazioni** (`/settings` → `/settings/you/profile`):
 
-### `/schedule <when> [flags] <prompt>`
-
-**Invio.** Crea una pianificazione che sveglia l'agente più tardi: `in 2h`, `at 09:00` (la prossima occorrenza nel fuso orario dello spazio di lavoro), `at <ISO time>` oppure `cron "0 9 * * 1-5"` (le virgolette sono facoltative). Accetta gli stessi `--max`, `--days` e `--budget` di `/loop`. Attende il suo primo orario.
-
-### `/refine`
-
-**Invio.** Chiede una breve revisione in sola lettura del lavoro della conversazione, che può proporre miglioramenti a memoria, policy, note degli agenti o skill. Le proposte attendono nella scheda **Miglioramenti** di [**Impostazioni → Spazio di lavoro → Memoria**](/it-IT/manuale/guide/gestisci-memoria/#decidi-sui-miglioramenti) finché qualcuno non le accetta. Al massimo una revisione per conversazione ogni 20 minuti.
-
-`/goal`, `/loop`, `/schedule` e `/refine` agiscono solo in un messaggio che digiti tu stesso, su entrambi gli adattatori; da un agente, una pipeline o un risveglio lo stesso testo è un messaggio normale. Un `/goal`, `/loop` o `/schedule` che non può essere letto mantiene la tua bozza, e una riga sopra il testo nel compositore indica cosa non va.
-
-### `/vibe [task]`
-
-**Invio. Solo harness integrato.** Trasforma la sessione in un **direttore**: i suoi strumenti si riducono a `read` più cinque verbi per i worker, e sono i worker in background a fare le modifiche. Vedi [Dirigi i worker in background](/it-IT/manuale/guide/dirigi-worker-in-background/).
-
----
-
-## Gestire il contesto
-
-### `/compact`
-
-**Locale → server.** Ripiega la cronologia più vecchia in un riepilogo ancorato e prosegue sul contesto compattato. Non accetta argomenti. Mentre un agente sta ancora lavorando viene rifiutato con «Un agente sta ancora lavorando. Compatta quando il turno termina».
-
-### `/shake [target]`
-
-**Locale → server.** Scarica i contenuti pesanti **senza** riassumerli: nessuna chiamata al modello, ogni parola conservata, viene azzerata solo la massa che nessuno avrebbe mai riletto.
-
-| Destinazione        | Cosa scarica                             |
-| ------------- | --------------------------------- |
-| `tool_output` | Risultati degli strumenti più vecchi e senza nulla di rilevante (predefinito) |
-| `images`      | Vecchi screenshot, conservandone il testo |
-| `all`         | Entrambi                              |
-
-### `/context [agent]`
-
-**Locale.** Apre l'esploratore del contesto per l'agente di questa conversazione in una scheda a sé: ogni segmento e parte della sua finestra di contesto — prompt di sistema, skill, file di contesto, schemi degli strumenti, cronologia e immagini — con quanto costa ciascuno e il contenuto integrale che vi sta dietro.
-
-In uno spazio con **più di un agente**, un `/context` da solo apre la finestra che sta leggendo il misuratore di contesto dell'intestazione — l'agente che ha lavorato qui per ultimo, cioè quello il cui messaggio è in fondo alla sequenza — e la scheda è etichettata `Context · <name>`, così dice di chi è. Nomina un altro per cambiare: `/context qa` (l'`@` è facoltativo). Un nome digitato deve corrispondere esattamente.
-
----
-
-## Chiedere informazioni sulla conversazione
-
-Questi comandi consumano una chiamata al modello e **non modificano mai la conversazione**.
-
-### `/handoff [focus]`
-
-**Laterale.** Scrive un documento di passaggio per chi riprende il lavoro da zero: qual è l'attività, cosa è stato appreso, cosa resta.
-
-### `/btw <question>`
-
-**Laterale.** Risponde a una domanda sul lavoro svolto finora senza aggiungere la domanda né la risposta alla trascrizione.
-
----
-
-## Navigare ed esportare
-
-### `/tree`
-
-**Locale.** Apre il navigatore dei rami: dove la conversazione si è biforcata, su quale percorso si trova ora e come tornare a uno che hai lasciato. Vedi [Ramifica una conversazione](/it-IT/manuale/guide/ramifica-conversazione/).
-
-### `/export`
-
-**Locale.** Scrive la conversazione in un file HTML autonomo: schede degli strumenti comprimibili, nessun foglio di stile, nessuno script, nessun host di immagini. Su desktop finisce in `Documents/ControlCenter/exports/`, sul web si scarica dal browser.
-
-### `/dump`
-
-**Locale.** Copia la trascrizione negli appunti in formato markdown, con le chiamate agli strumenti in blocchi comprimibili. Il ragionamento viene lasciato fuori.
-
----
-
-## Tutto il resto
-
-### `/todo [subcommand]`
-
-**Locale.** Visualizza e modifica la checklist persistente della conversazione. Un `/todo` da solo apre l'editor. Sottocomandi: `append`, `start`, `done`, `drop` (alias `rm`), `edit`, `copy`, `export`, `import`.
-
-### `/skill:<name> [args]`
-
-**Invio. Solo harness integrato.** Applica una skill installata.
-
-### `/<your-command> [args]`
-
-**Invio. Solo harness integrato.** Qualsiasi file markdown sotto `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` o `.opencode/commands` nel repo. Un `foo/bar.md` annidato è raggiungibile anche come `foo:bar`.
-
-Sostituzione dei segnaposto: `$1`, `$@`, `$@[start:length]` e `$ARGUMENTS`; senza alcun segnaposto, gli argomenti vengono aggiunti al corpo. Il corpo del comando sostituisce il tuo messaggio; il frontmatter come `allowed-tools` o `model` non cambia il modello né la superficie degli strumenti dell'esecuzione. I comandi del repo non compaiono nell'autocompletamento del compositore.
-
----
-
-## Parole chiave magiche
-
-Non sono comandi. Nell'harness integrato, una parola autonoma in minuscolo ovunque in un prompt allega un'istruzione nascosta per quel turno.
-
-| Parola          | Effetto                                                             |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | Massimo sforzo di ragionamento per il turno                              |
-| `orchestrate` | Delega il lavoro indipendente in parallelo e verifica ogni fase        |
-
-`orchestrate,` corrisponde; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` e `orchestrate()` no, e le parole dentro i blocchi di codice delimitati, il codice inline e le sezioni XML vengono ignorate.
+- **Tu:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
+- **Spazio di lavoro:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Server:** `connection`, `sso` *(proprietario)*, `providers` (`?adapter=`), `mcp` *(proprietario/amministratori)*, `voice`, `rigs`, `sandbox`, `people` *(proprietario)*, `audit` *(proprietario/amministratori)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Vedi anche
 
-- [Chatta con un agente](/it-IT/manuale/guide/chatta-con-agente/)
-- [Usa la modalità piano](/it-IT/manuale/guide/modalita-piano/)
-- [Persegui un obiettivo](/it-IT/manuale/guide/persegui-obiettivo/)
-- [Cronologia delle conversazioni](/it-IT/manuale/concetti/cronologia-conversazioni/)
+- [Usa gli spazi e le conversazioni](/it-IT/manuale/guide/spazi/)
+- [Personalizza l'app](/it-IT/manuale/guide/modalita-focus/)
+- [Spazi di lavoro e multiplayer](/it-IT/manuale/concetti/spazi-di-lavoro/)

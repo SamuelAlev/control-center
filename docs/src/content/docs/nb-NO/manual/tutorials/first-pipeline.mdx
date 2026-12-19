@@ -1,79 +1,48 @@
 ---
 title: Bygg din første pipeline
-description: Opprett en pipeline, gi den et rom og et agentsteg, og start en kjøring.
+description: Opprett en enkel pipeline med to steg, lagre den og kjør den manuelt.
 slug: nb-NO/handbok/veiledninger/forste-pipeline
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Dette skal du bygge
+import { Steps } from '@astrojs/starlight/components';
 
-Når du er ferdig med denne veiledningen, har du:
+**Det du bygger:** en lagret arbeidsflyt som åpner en samtale på repoet ditt og kjører en agentbasert sjekk av kodekvalitet hver gang du utløser den.
 
-- En lagret pipeline som åpner en samtale på et av repoene dine og sender ut en agent i den
-- Én fullført kjøring, der agentens arbeid er synlig steg for steg
+**Forutsetninger:** [Send ut din første agent](/nb-NO/handbok/veiledninger/forste-agent/) er fullført, med en konfigurert agent og et registrert repo.
 
-Forutsetninger: [Send ut din første agent](/nb-NO/handbok/veiledninger/forste-agent/) er fullført, slik at du har en agent med en adapter og en modell, og et repo koblet til arbeidsområdet.
+<Steps>
 
-## Steg 1: Opprett en pipeline
+1. **Opprett pipelinen**
 
-1. Gå til **Innstillinger → Arbeidsområde → Pipelines**
-2. Klikk **Ny pipeline**
-3. Trykk **Gi nytt navn** (blyanten ved siden av tittelen) og gi den navnet `code_quality_check`
+   Gå til **Innstillinger → Arbeidsområde → Pipelines**, klikk **Ny pipeline**, klikk blyanten (**Gi nytt navn**), og gi den navnet `code_quality_check`.
 
-**Sjekkpunkt.** Lerretet har én utløser av typen **Manuell kjøring**. Den er allerede aktivert, slik at pipelinen kan startes manuelt.
+   Lerretet starter med utløseren **Manuell kjøring** allerede aktivert.
 
-## Steg 2: Åpne en samtale
+2. **Legg til steget Open conversation**
 
-Agentsteg fungerer i et rom som kjøringen åpner først.
+   Dra **Open conversation** fra **Nodebibliotek** over til lerretet, og koble utgangsporten på **Manuell kjøring** til den. Velg noden, velg repoet ditt under **Arkiv som skal klones**, og skriv inn standardgrenen (som `main`) i **Gren (standard)**.
 
-1. Dra **Open conversation** fra **Nodebibliotek** over på lerretet
-2. Dra fra utgangsporten på høyre kant av **Manuell kjøring** over på den nye noden
-3. Velg **Open conversation** og velg under **Arkiv som skal klones** repoet ditt, og skriv standardgrenen, for eksempel `main`, i **Gren (standard)**
+3. **Legg til steget Custom prompt**
 
-**Sjekkpunkt.** En ledning går fra **Manuell kjøring** til **Open conversation**.
+   Dra **Custom prompt** til lerretet og koble **Open conversation** til den. Velg noden og sett:
+   - **Agent:** agenten din fra forrige veiledning
+   - **Promptmal:** `Review the code in this repository for quality issues. List what you find.`
 
-## Steg 3: Legg til agentsteget
+4. **Lagre**
 
-1. Dra **Custom prompt** over på lerretet
-2. Dra fra utgangsporten til **Open conversation** over på den
-3. Velg **Custom prompt** og sett:
-   - **Agent**: agenten din fra forrige veiledning
-   - **Promptmal**: «Se gjennom koden i dette repoet for kvalitetsproblemer. List opp det du finner.»
+   Klikk **Lagre** i toppfeltet. Teksten **Ulagrede endringer** forsvinner.
 
-**Sjekkpunkt.** Feltet **Område** på noden viser **Opened by Open conversation**.
+5. **Kjør og følg med**
 
-## Steg 4: Lagre
+   Klikk **Pipelines** i sidefeltet, klikk **Kjør pipeline**, velg `code_quality_check`, og klikk **Kjør pipeline** i skjemaet.
 
-Trykk **Lagre** i toppteksten til editoren.
+   Klikk på steget **Custom prompt** i kjøringsgrafen for å følge **Agentaktivitet** live, og les den endelige **Utdata** når den er ferdig.
 
-**Sjekkpunkt.** Teksten **Ulagrede endringer** forsvinner.
-
-## Steg 5: Kjør den
-
-1. Klikk **Pipelines** i sidepanelet
-2. Klikk **Kjør pipeline** i toppteksten
-3. Velg `code_quality_check` i listen til venstre
-4. Klikk **Kjør pipeline** på skjemaet — pipelinen din erklærer ingen inndata, så det er ingenting å fylle ut
-
-**Sjekkpunkt.** Et varsel bekrefter at kjøringen er startet, og Control Center åpner kjøringsdetaljene.
-
-## Steg 6: Følg agenten
-
-Klikk på steget **Custom prompt** i grafen for å åpne detaljpanelet:
-
-- **Agentaktivitet** viser agentens kjøring, med en direkte transkripsjon av hva den leser og skriver
-- **Utdata** inneholder det den leverte når den er ferdig
-
-**Sjekkpunkt.** Alle steg står som fullført, og utdataene inneholder agentens gjennomgang.
+</Steps>
 
 ## Oppsummering
 
-Du opprettet en pipeline, ga den et rom i repoet ditt, la til et agentsteg, lagret den, startet en kjøring og fulgte med på agenten mens den arbeidet.
+Du bygget, lagret og kjørte en gjentakbar arbeidsflyt. Større pipelines legger til grener, parallelle steg, løkker og menneskelige godkjenningsporter, alle etter det samme steg-og-koble-mønsteret.
 
-Pipelines blir mye større enn dette — betingede rutere, parallelle grener, join-noder, for-each-fan-out, menneskelige porter — men formen endres aldri: steg i en DAG som fører tilstand videre.
-
-**Neste:** [Koble Slack til arbeidsområdet ditt](/nb-NO/handbok/veiledninger/forste-chatbro/), den siste veiledningen i denne serien.
-
-- [Sett opp pipeline-utløsere](/nb-NO/handbok/slik-gjor-du/pipeline-utlosere/) for å starte pipelines fra hendelser eller en tidsplan
-- [Pipelines og automatisering](/nb-NO/handbok/konsepter/pipelines/) for modellen som ligger bak
-- [Pipeline-stegtyper](/nb-NO/handbok/referanse/pipeline-steg/) for hver stegtype
+**Neste:** utforsk [bruksveiledningene](/nb-NO/handbok/slik-gjor-du/) for vanlige oppgaver, eller se [Pipelines og utløsere](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/) for å kjøre pipelines automatisk etter tidsplaner og hendelser.

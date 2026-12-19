@@ -1,98 +1,73 @@
 ---
-title: Bir çalışma alanına depo ekleme
-description: Ajanların üzerinde çalışabilmesi için Git checkout’larını bir çalışma alanına kaydedin.
+title: Depo ekleme ve kod arama
+description: Git depolarını bir çalışma alanına kaydedin, kod grafiğiyle sembolleri arayın ve güvenli yapısal yeniden düzenlemeler çalıştırın.
 slug: tr-TR/kilavuz/nasil-yapilir/depo-ekleme
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Sunucunun klasörlerinden depo eklemek sunucu sahibi gerektirir; birini kaldırmak ise bir çalışma alanı yöneticisi gerektirir. Depolar **çalışma alanına özgüdür**: iki çalışma alanına kaydedilen aynı checkout, iki bağımsız depo olur.
+Bir depoyu kaydetmek, onu alanlara, ajanlara, PR incelemelerine ve kod grafiğine kullanılabilir kılar. Depolar tek bir çalışma alanına aittir — aynı klasörü iki çalışma alanına kaydetmek, birbirinden bağımsız iki kopya oluşturur.
 
-## Başlamadan önce
+## Depo ekleyin
 
-Bir klasör ancak şu üç koşulun tümü sağlandığında kaydedilebilir:
+Her klasör sunucu makinesinde bulunmalıdır (`--repo-roots` içinde; varsayılan olarak sunucu kullanıcısının ana dizini), bir **Git çalışma ağacı** olmalı ve `github.com`, `gitlab.com` ya da `bitbucket.org` adresini gösteren bir **`origin`** uzak deposuna sahip olmalıdır.
 
-1. Bir **git çalışma ağacının** içindedir.
-2. Bu çalışma ağacının bir **`origin` uzak deposu** vardır.
-3. `origin` uzak deposu **desteklenen bir kod barındırıcıya** işaret eder: github.com, gitlab.com veya bitbucket.org.
+1. **Ayarlar → Çalışma alanı → Depolar** bölümünü açın ve **Depo ekle** düğmesine tıklayın.
+2. Sunucunun klasörlerine göz atın (checkout'lar işaretlidir), bir ya da daha fazla depoyu işaretleyin ve bunları toplu olarak kaydedin.
+3. Uygulama genelinde kullanılan görüntüleme sırasını ayarlamak için satırları sürükleyin.
 
-Bunların dışındaki her şey, kayıt sırasında açık bir mesajla reddedilir: “Folder is not inside a git work tree.”, “No `origin` remote configured for this repository.” veya “The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).”. Yalnızca yerelde çalışan bir mod yoktur.
+Kaydetme, kod indekslemeyi otomatik olarak başlatır. Yeniden indekslemek için istediğiniz zaman herhangi bir satırdaki **Kodu indeksle** düğmesine tıklayın.
 
-Klasör ayrıca `cc_server`'ı barındıran makinede, o sunucunun `--repo-roots` dizinlerinden birinin içinde bulunmalıdır. Bu izin listesi varsayılan olarak sunucu kullanıcısının ev dizinidir ve bir kökün üstüne çıkan gezinme reddedilir. Sunucunun klasörlerinde gezinme yalnızca [sunucu sahibine](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) sunulur, çünkü makinenin kendi dosyalarını listeler. Başkaları, **Depo ekle** düğmesinin olacağı yerde “Depoları sunucu sahibi, sunucunun klasörlerinden ekler.” mesajını görür.
+:::note[Depoları kimler bağlayabilir ve kaldırabilir]
+Çalışma alanının kendi depolamasının dışındaki klasörleri bağlamak **sunucu sahibi** gerektirir; çalışma alanı yöneticileri ise çalışma alanı depolaması içindeki klasörleri bağlayabilir ve depoları kaldırabilir (dizini, izinleri ve saklanan otomasyon belirteçlerini diskteki dosyalara dokunmadan siler). Kodu okumak hem bir çalışma alanı izni *hem de* kendi hesabınızla forge erişimi gerektirir. Bkz. [İzinler, roller ve SSO](/tr-TR/kilavuz/kavramlar/yetkilendirme/).
+:::
 
-Checkout’un nerede yaşayabileceği, onu kimin bağladığına bağlıdır:
+<details>
+<summary>İçe aktarılan klasörler, yeniden bağlama ve yaygın hatalar</summary>
 
-- **Sunucudaki çalışma alanının kendi depolama alanının içinde**: herhangi bir çalışma alanı yöneticisi.
-- **Sunucu diskinde başka bir yerde**: yalnızca [sunucu sahibi](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi), çünkü sunucuyu makinenin kendi dosyalarına yönlendirebilecek tek kişi odur. Başkaları “Yalnızca sunucu sahibi, bu çalışma alanının depolama alanının dışındaki bir klasörü bağlayabilir.” mesajını görür.
-- **Sunucunun veri klasörü** ya da içindeki herhangi bir şey: hiçbir zaman.
+- **Onaylanmamış dış klasörler:** içe aktarılan çalışma alanları, bu klasörler açılmadan ya da indekslenmeden önce sunucu sahibi için **Onayla** / **Tümünü onayla** seçeneklerini gösterir.
+- **Yeniden adlandırılan/devredilen depolar:** bağlantılar kalıcı forge kimliklerini izler ve otomatik olarak güncellenir. Bir depo silinip farklı bir depoyla değiştirildiyse, bir yönetici **Yeniden bağla** düğmesine tıklayana kadar trafik durur.
+- **"Bu yolda hiçbir şey yok"** / **"Bu klasör kullanılamaz"**: klasörü taşıyın ya da geri yükleyin, ya da kaldırıp yeniden ekleyin.
+- **"Forge erişiminizi doğrulayamadık"**: geçici bir forge hatası; kısa süre sonra yeniden deneyin.
 
-Checkout’un `origin`’i, bağladığınız depo olmalıdır. `origin`’i başka bir depoyu adlandıran bir klasör “Bu klasörün origin’i farklı bir depo.” mesajıyla reddedilir.
+</details>
 
-Ayrıca depo forge’unda oturum açmış olmanız ve kendi hesabınızın depoyu görebilmesi gerekir.
+## Kod grafiğiyle kod arayın
 
-## Bir checkout kaydetme
+Kod grafiği **20 dilde** sembolleri ve çağrı kenarlarını ayrıştırır (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB ve Ada); `.gitignore` dosyalarını ve üretilmiş Dart kodunu atlar. Anlama göre arama için **Ayarlar → Sunucu → Bakım → Anlamsal arama** altında gömme modelini yükleyin (aksi takdirde arama yalnızca anahtar kelimeye dayalıdır).
 
-1. **Ayarlar → Çalışma alanı → Depolar** sayfasını açın.
-2. **Depo ekle**'ye tıklayın. İletişim kutusu, sizin değil **sunucunun** dosya sistemine gözatar.
-3. Sunucunun yapılandırılmış kökleri içinde gezinin. Git checkout’u olan klasörler işaretlenir.
-4. İstediğiniz kadarını işaretleyin. Seçim, siz gezinirken korunur; böylece birkaç klasörden checkout toplayabilirsiniz.
-5. Hepsini tek bir toplu işlemde kaydedin.
+Bu araçlara bir ajana sorarak ulaşırsınız:
 
-Tek bir başarısız seçim, toplu işlemin geri kalanını asla düşürmez; reddedilen her yol kendi hatasını gösterir.
+| Araç | Ne yapar |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Sembolleri `hybrid` (varsayılan), `keyword` ya da `semantic` aramasıyla bulur |
+| `code_symbol(workspace_id, repo_id, name)` | Tam bir sembol adını arar |
+| `code_callers(workspace_id, symbol_id, limit?)` | Bu sembolü çağıran sembolleri listeler |
+| `code_callees(workspace_id, symbol_id, limit?)` | Bu sembolün bağlı olduğu sembolleri listeler |
+| `code_impact(workspace_id, symbol_id, depth?)` | Bir sembolü değiştirmenin etkileyeceği her şeyi gösterir (`depth` 1–6, varsayılan 2) |
 
-Bir checkout kaydetmek, onu kod grafiği için indekslemeye başlar. Her satırdaki **Kodu indeksle** düğmesi indeksleyiciyi yeniden çalıştırır; çalışırken ilerleme ve iptal denetimi gösterilir. Bkz. [Kod grafiğiyle kod arama](/tr-TR/kilavuz/nasil-yapilir/kod-arama/).
+Her alanın kopyası arka planda ayrı ayrı indekslenir ve silinmiş dosyalardan kalan eski sonuçlar otomatik olarak filtrelenir.
 
-Listeyi yeniden sıralamak için bir satırın tutamacını sürükleyin; uygulamadaki her depo listesi bu sırayı izler.
+## Yapısal olarak yeniden düzenleyin (`ast_grep` ve `ast_edit`)
 
-## Sunucunun henüz kullanmadığı klasörler
+Geniş kod dönüşümleri ya da API geçişleri için ajanlar, aynı 20 dilde kodu metne göre değil, sözdizimi biçimine göre eşleştirir (dizgileri ve yorumları yok sayarak):
 
-Klasörü çalışma alanının depolama alanının dışında olan ve sunucu sahibinin bağlamadığı bir depo — örneğin içe aktarılmış bir çalışma alanındakiler — satırının altında “Bu klasör çalışma alanının depolama alanının dışında. Bu sunucunun onu kullanmasına izin verdiğinizi onaylayın.” mesajını gösterir. Sunucu sahibi satırdaki **Onayla** düğmesine (ya da listenin üstündeki **Tümünü onayla** düğmesine) tıklayana kadar depo listede kalır, ama açılmaz, hazırlanmaz ve indekslenmez. Bir sembolik bağlantı checkout'u başka bir yere taşıdığında da aynısı olur. Sahibi değilseniz, ona sorun.
+1. **Önce arayın:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` tek bir AST düğümüyle eşleşir (yinelenen adlar aynı kodla eşleşmelidir).
+   - `$$$NAME` bir dizi kardeş öğeyle eşleşir (argümanlar ya da ifadeler).
+   - `$_` her şeyle adsız olarak eşleşir.
+2. **Yeniden yazmayı hazırlayın:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` diskte hiçbir düzenleme yapmadan, `edit_id` ve etkilenen dosyaları içeren bir öneri döndürür.
+3. **Kabul edin ya da reddedin:** `resolve(edit_id: "edit_1", action: "accept")` (hepsi ya da hiçbiri: düzenleme hazırlandıktan sonra herhangi bir dosya değiştiyse, tüm düzenleme reddedilir ve yeniden çalıştırılmalıdır).
+4. **Derleyiciyle doğrulayın:** `lsp(action: "diagnostics", file: "*")` proje denetleyicisini çalıştırır (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## GitHub bağlantısını düzeltme
-
-Bir satırdaki bağlantı simgesi, deponun GitHub sahibini ve depo adını düzenler. Nadiren gerekir: bir bağlantı, deponun forge üzerindeki kalıcı kimliğini izler; bu yüzden bir yeniden adlandırma ya da devir otomatik olarak izlenir. Bir bağlantının hangi forge deposuna işaret ettiğini değiştirmek bir çalışma alanı yöneticisi gerektirir ve bu, forge'a karşı yöneticinin kendi oturum açmasıyla denetlenir.
-
-Yol daha sonra **farklı** bir depoyu adlandırırsa (özgün depo silinip yeniden oluşturulduysa ya da başka biriyle taşınıp değiştirildiyse), Control Center ona hiçbir şey göndermeyi bırakır: token, push, yorum ya da istek yok; bu, kendi incelemeleriniz ve birleştirmeleriniz dahil. Satır ve deponun pull request'leri, bir çalışma alanı yöneticisi **Yeniden bağla**'ya tıklayana kadar "_repo_ artık farklı bir depoyu gösteriyor" yazar.
-
-## Kodu kimin açabileceği
-
-Tek başına depo izni, bir deponun dosyalarını açmaz. Dosyaları, diff’leri, aramayı ya da onun için bir terminali açmak için üyenin Control Center izni olmalı ve kendi forge oturum açmasının depoyu okuyabilmesi gerekir. Çalışma alanı yöneticileri muaf değildir; sunucu sahibi muaftır. Bkz. [Kod forge’u izler](/tr-TR/kilavuz/kavramlar/yetkilendirme/#kod-kod-barındırıcısını-izler).
-
-Aynı kural, depoyu kullanan bir alanı kimin açabileceğini de belirler. Bkz. [Alanlar depolarını izler](/tr-TR/kilavuz/kavramlar/yetkilendirme/#alanlar-depolarını-izler). Bir üyeye depo vermek için bkz. [Üyeleri davet etme ve yönetme](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/).
-
-## Bir depoyu kaldırma
-
-1. **Ayarlar → Çalışma alanı → Depolar** sayfasını açın.
-2. Satırdaki çöp kutusu simgesine tıklayın.
-3. “Depo çalışma alanından kaldırılsın mı?” onayını verin.
-
-Diskteki checkout'a dokunulmaz. Bir depoyu kaldırmak bir çalışma alanı yöneticisi gerektirir. Deponun kod dizinini, her üyenin üzerindeki iznini ve onun için saklanan forge kimlik bilgilerini, örneğin bir GitLab ya da Bitbucket otomasyon token'ını siler. Başka bir çalışma alanına kaydedilen aynı checkout etkilenmez.
-
-## Sorun giderme
-
-### Bir iznim var ama depo hesabımın okuyamadığını söylüyor
-
-Kendi forge hesabınız depoyu okuyamadığı için Control Center, çalışma alanı ona izin vermiş olsa bile kodunu sizden saklar. Henüz yapmadıysanız **Ayarlar → Siz → Profil → Kod barındırma** altında forge’da oturum açın ya da deponun sahibinden forge’da erişim isteyin. Forge hesabınız depoyu okuyabildiği anda depo açılır.
-
-### “Sunucuda bu yolda artık hiçbir şey yok”
-
-Klasör sunucunun makinesinde taşınmış ya da silinmiş. Onu geri koyun ya da bir çalışma alanı yöneticisinin bildirimdeki **Kaldır** ile depoyu kaldırıp geçerli klasöründen yeniden eklemesini isteyin.
-
-### “Bu klasör depo olarak kullanılamaz”
-
-Kayıtlı klasör, sunucunun kendi veri klasörü, içindeki bir şey ya da çalışma alanının depolama klasörünün kendisi. Bunların hiçbiri depo olamaz. Bir çalışma alanı yöneticisi bildirimdeki **Kaldır** ile kaldırır, ardından depoyu checkout’un gerçek klasöründen yeniden ekler.
-
-### “Kod barındırma erişiminiz doğrulanamadı”
-
-Control Center, hesabınızın depoyu okuyabildiğini denetlemek için forge’a ulaşamadı; bu yüzden tahmin yürütmek yerine reddetti. Biraz sonra yeniden deneyin.
+Referansa duyarlı sembol yeniden adlandırmaları için `lsp_rename`, düz dizgiler ya da dosya adları için `search`/`search_files` ve etki analizi için `code_impact` kullanın.
 
 ## İlgili kılavuzlar
 
-- [Kod grafiğiyle kod arama](/tr-TR/kilavuz/nasil-yapilir/kod-arama/)
-- [Üyeleri davet etme ve yönetme](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/)
-- [Ajanları paralel çalıştırma](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/)
-- [GitHub entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/)
-- [İlk çalışma alanınız](/tr-TR/kilavuz/ogreticiler/ilk-calisma-alani/)
+- [Üyeler ve çalışma alanı erişimi](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/)
+- [Ajanları paralel ve birlikte çalıştırın](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/)
+- [MCP istemcilerini ve sunucularını bağlayın](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/)
 
 ## İlgili kavramlar
 
-- [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)
+- [Bellek ve kod zekâsı](/tr-TR/kilavuz/kavramlar/bellek-ve-bilgi/)
+- [Çalışma alanları ve çok kullanıcılı çalışma](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)

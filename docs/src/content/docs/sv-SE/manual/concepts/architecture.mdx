@@ -1,41 +1,50 @@
 ---
-title: Arkitektur
-description: Hur Control Center är uppbyggt, var dina data och autentiseringsuppgifter finns och vad som lämnar servern.
-dateModified: 2026-09-19
+title: Arkitektur och driftsättning
+description: En huvudlös server som driver tunna klienter för skrivbord, webb och telefon – var dina data finns, vad som lämnar värden och sätt att driftsätta.
 slug: sv-SE/handbok/koncept/arkitektur
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## En server, tunna klienter
+Control Center består av en huvudlös server (**`cc_server`**) och tunna klienter som visar dess tillstånd och vidarebefordrar åtgärder. Stäng alla klienter så fortsätter agenter, pipelines och scheman att köra.
 
-Control Center är en enda huvudlös server, `cc_server`, och klienter som visar den. Servern håller varje databas, kör varje agent, pipeline och schema och gör varje anrop till GitHub, Linear, Google och modelleverantörerna. Skrivbordsappen, webbappen och telefonen visar bara serverns tillstånd och vidarebefordrar det du gör. Stänger du alla klienter fortsätter arbetet; öppnar du en annan ser du samma tillstånd. [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/) beskriver sätten att köra den.
+## Var dina data och autentiseringsuppgifter finns
 
-## Dina data
+- **Serveromfattande databas (`global.db`):** personer, parkopplade enheter och listan över arbetsytor.
+- **Databaser per arbetsyta (`<id>/workspace.db`):** agenter, repositorier, ytor, ärenden, dokument, minne, pipelines, loggar och behörigheter – säkerhetskopieras, exporteras eller raderas som en enhet.
+- **Serverlagrade autentiseringsuppgifter:** dina uppgifter för GitHub, GitLab, Bitbucket, Linear, Google och modellleverantörer stannar på servern (klienter lagrar bara sin egen parkopplingsuppgift för enheten).
+- **Ingen implicit arbetsyta:** varje begäran anger sitt `workspace_id` och kontrollerar medlemskapet på stället.
 
-Servern har en liten databas för hela servern (personer, parade enheter, arbetsytelistan) och en databas per [arbetsyta](/sv-SE/handbok/koncept/arbetsytor/), i en egen mapp tillsammans med den arbetsytans worktrees och filer, så att en arbetsyta säkerhetskopieras, exporteras eller tas bort som en enhet.
+## Skrivbord, webb och telefon
 
-Ingen session har en »aktuell arbetsyta«: varje förfrågan anger vilken arbetsyta den gäller, och servern kontrollerar ditt medlemskap och din roll i den arbetsytan vid varje förfrågan. Två personer, eller två av dina egna enheter, kan arbeta i olika arbetsytor på samma server samtidigt.
+| Klient | Roll | Är värd för en server? |
+| --- | --- | :---: |
+| **Skrivbordsapp** (macOS, Windows, Linux) | Fullständig app + aviseringar från operativsystemet, fokuspill, LAN-upptäckt, läsare i appen (macOS/Windows), inspelning av kalenderhändelser | Valfritt (**Kör i den här appen**) |
+| **Webbapp** ([app.usectrl.dev](https://app.usectrl.dev), eller självhostad) | Samma gränssnitt i en webbläsare (spelar in möten via mikrofon och delad flik eller skärm med ljud) | Nej |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) eller självhostad) | Installerbar telefonapp för inkorg, godkännanden, chatt, ärenden, PR:er, planer och mål (inga terminaler, redigerare eller stationer) | Nej |
+| **MCP-klienter** | Redigerare och CLI:er som anropar `/mcp` och `/sse` | Nej |
+| **Arbetarnoder** (`cc_worker`) | Tillståndslösa exekutorer som hyr jobb (inte i sandlåda; vanliga agentkörningar stannar på `cc_server`) | Nej |
 
-Ändringar når varje ansluten klient när de sker. När två personer redigerar samma fält vinner den sista skrivningen som servern tar emot. Vem som är online och var de befinner sig visas live men lagras aldrig.
+### Sätt att driftsätta
 
-## Dina autentiseringsuppgifter
-
-Dina inloggningar till GitHub, GitLab, Bitbucket, Linear och Google lagras på servern under ditt konto, så alla enheter du använder delar dem och ingen annan medlem kan läsa dem. Nycklar och inloggningar för modellleverantörer lagras där också. En klient lagrar bara sin egen enhetsautentisering för varje server den ansluter till.
-
-## Agentkörningar
-
-Agenter körs på serverns maskin, inuti operativsystemets sandlåda där en sådan finns. Varje konversation arbetar i sin egen kopia av arbetsytans repon, så agenter rör aldrig din utcheckning eller varandras. Varje åtgärd en agent tar passerar arbetsytans [skyddsregler](/sv-SE/handbok/koncept/racken/). Se [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/).
+- **På din dator:** välj **Kör i den här appen** (kör `cc_server` på loopback; stoppas när du avslutar appen).
+- **Alltid påslagen server:** kör `cc_server` på en hemserver, VM eller Docker-värd så att arbetet pågår dygnet runt och teammedlemmar delar den (kräver `wss://` med betrott TLS utöver loopback).
+- **Båda:** skrivbordsappar behåller en serverlista under **Inställningar → Server → Anslutning och status** och växlar live utan omstart.
 
 ## Vad lämnar servern
 
-- Anrop till kodplattformarna, ärendesystemen, kalendrarna och modelleverantörerna du ansluter.
-- Inloggningar via [Control Center Connect](/sv-SE/handbok/referens/connect/), om servern använder den i stället för sina egna leverantörsappar.
-- Krypterad trafik via reläet, när en telefon inte kan nå servern direkt. Reläet kan inte läsa den.
-- Nedladdningar som servern gör för egen del: modeller på enheten, kodredigeraren, modellpriser, versionsnoteringar och dina nyhetsflöden.
-- [Användningsanalys](/sv-SE/handbok/referens/anvandningsstatistik/), endast om serverns ägare slår på den.
+- API-anrop till kodvärdar, ärendesystem, kalendrar och modellleverantörer som du konfigurerar.
+- Inloggningar via [Control Center Connect](/sv-SE/handbok/referens/connect/) (om det är aktiverat i stället för egna appar).
+- Ände-till-ände-krypterad trafik via Relä när en telefon inte kan ansluta direkt.
+- Nedladdningar som servern gör för egen del: lokala ML-modeller, tillgångar till kodredigeraren, modellpriser, versionsnoteringar och dina RSS-nyhetsflöden.
+- Valfri [användningsanalys](/sv-SE/handbok/referens/anvandningsstatistik/) (av om inte serverns ägare slår på den).
+
+## Relaterade guider
+
+- [Installera](/sv-SE/handbok/installera/)
+- [Självhosta en server och arbetarnoder](/sv-SE/handbok/how-to-guider/kor-headless-server/)
+- [Telefonapp och parkoppling av enhet](/sv-SE/handbok/how-to-guider/para-enhet/)
 
 ## Relaterade koncept
 
-- [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/): klienterna och var varje del körs
-- [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/): hur isoleringen upprätthålls
-- [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/): vad som händer när du skriver till en agent
+- [Arbetsytor och multiplayer](/sv-SE/handbok/koncept/arbetsytor/)
+- [Mobil, chattbryggor och fjärråtkomst](/sv-SE/handbok/koncept/fjarrstyrning/)

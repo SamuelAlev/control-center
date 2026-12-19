@@ -1,104 +1,78 @@
 ---
-title: Xem xét và merge một PR
-description: Mở bàn làm việc PR, đọc diff, để lại bình luận nội tuyến, gửi một review và hợp nhất.
+title: Xem lại và hợp nhất pull request
+description: Kiểm tra diff, quản lý stack PR, gửi review, chạy đánh giá mã bằng AI, trò chuyện với @usectrl trên GitHub, và hợp nhất.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/xem-xet-va-merge-pr
-sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
+sourceHash: 95d5d8f527b19db77df0fbcdab6627d9c783be31
 ---
 
-## Mở bàn làm việc PR
+Mở **Pull requests** trên thanh bên để kiểm tra, đánh giá và hợp nhất các PR đang mở từ GitHub, GitLab và Bitbucket trong một bàn làm việc. Bạn chỉ thấy các PR mà tài khoản máy chủ mã của chính bạn có thể đọc.
 
-1. Điều hướng đến **Pull requests** trong thanh bên
-2. Chọn một PR từ danh sách
+Chọn nhiều hàng PR để hàng loạt **Đóng**, **Gán cho…**, **Yêu cầu review…**, hoặc (GitHub) **Tạo stack** cho các nhánh nối tiếp.
 
-Danh sách nhóm các pull request đang mở theo kho mã: chọn một kho ở thanh bên trái, rồi thu hẹp danh sách bằng nút bộ lọc và **Tùy chọn hiển thị**.
+## Đọc diff và gửi review
 
-Để thao tác với nhiều pull request cùng lúc, hãy đánh dấu hàng của chúng (ô trong tiêu đề cột của một repository sẽ đánh dấu tất cả), rồi chọn một hành động trên thanh xuất hiện: **Đóng**, **Gán cho…** hoặc **Yêu cầu review…**. Trên GitHub, **Tạo stack** nhóm hai hoặc nhiều pull request của cùng một repository có các nhánh nối tiếp nhau, mỗi nhánh dựa trên nhánh trước đó.
+Mở một PR và chuyển sang tab **Diff**:
 
-Bạn chỉ thấy một pull request khi đăng nhập forge của chính bạn có thể đọc kho mã của nó; xem [Mã theo forge](/vi-VN/so-tay/khai-niem/uy-quyen/#mã-đi-theo-forge).
+- `j` / `k` di chuyển giữa các tệp, `c` thu gọn/mở rộng, `t` đưa tiêu điểm vào cây tệp, `v` đánh dấu một tệp là đã xem và chuyển tiếp, và `Cmd/Ctrl+F` tìm kiếm trong toàn bộ diff.
+- Trên GitHub, một biểu tượng khiên đánh dấu các tệp mà bạn sở hữu qua `CODEOWNERS` (lọc thành **Chỉ các tệp mà tôi là code owner**).
+- **Bình luận nội tuyến:** nhấp vào lề dòng (hoặc `+` trên tiêu đề tệp). Trên GitHub và GitLab, chọn **Thêm bình luận đơn** (đăng ngay) hoặc **Bắt đầu review** / **Thêm vào review** (gom lại cho tới khi bạn gửi). Bitbucket đăng ngay.
+- **Gửi review:** nhấp **Đánh giá** trong cột bên (ẩn với PR của chính bạn hoặc PR đã đóng), viết phần tóm tắt tùy chọn, rồi nhấp **Yêu cầu thay đổi**, **Bình luận**, hoặc **Phê duyệt**. Để phê duyệt mà không có nội dung, nhấp **Phê duyệt** ở dòng của bạn trong **Người review**. Gửi review là không thể hoàn tác.
 
-### Mở một PR từ stack của một space
+## Hợp nhất và xử lý kiểm tra thất bại
 
-Bảng **Kiểm soát mã nguồn** của một space liệt kê các PR được liên kết và khớp nhánh của nó dưới **Pull requests**, nhóm theo kho mã. Khi nhánh base của một PR là nhánh head của PR trước đó, chúng xuất hiện trong một stack có thể thu gọn, được đánh số từ PR dưới cùng (1) lên tới đỉnh. **Xuất bản ngăn xếp** xuất hiện ở đó khi có ít nhất một phần chưa có PR.
+Nhấp **Hợp nhất** trong cột bên (cần quyền ghi trên PR đang mở, không phải bản nháp), chọn **squash**, **merge commit**, hoặc **rebase** (trên Bitbucket, rebase tương ứng với fast-forward), sửa thông điệp commit, xem lại các cảnh báo, rồi xác nhận. Hợp nhất không thể hoàn tác.
 
-Để tự tạo một stack, hãy commit phần hiện tại, mở menu nhánh ở tiêu đề repository trong **Kiểm soát mã nguồn** và chọn **Bắt đầu phần tiếp theo**. Nhánh mới bắt đầu từ commit cuối cùng của bạn, và các commit sau đó chỉ đi vào nhánh này. Cùng menu đó liệt kê các phần dưới **Ngăn xếp** để chuyển đổi giữa chúng; hãy commit hoặc hủy các thay đổi của bạn trước. **Xuất bản ngăn xếp**, nằm dưới dấu `+` của **Pull requests**, đẩy mọi phần lên và mở một pull request nháp cho mỗi phần chưa có, mỗi phần dựa trên phần ngay bên dưới nó.
+- **Xung đột:** nút hiển thị **Giải quyết xung đột** và đề nghị **Nhờ AI sửa xung đột**.
+- **Quy tắc nhánh:** **Bỏ qua và hợp nhất** xuất hiện khi chưa đáp ứng quy tắc (máy chủ mã quyết định bạn có được bỏ qua hay không).
+- **Kiểm tra thất bại:** **Chạy lại** thử lại các job GitHub Actions bị lỗi (cần quyền ghi Actions trên ứng dụng GitHub); **Sửa tất cả bằng agent** soạn một prompt trong khung chat của PR.
 
-Trong phần đầu của PR, huy hiệu stack (biểu tượng lớp kèm số pull request trong stack) mở **Pull request xếp chồng**, một bộ chọn các phần đã xuất bản của stack, phần dưới cùng trước.
+## Mở PR và xây dựng stack
 
-### Commit và push từ Kiểm soát mã nguồn
+- **PR mới:** nhấp **PR mới** trên danh sách PR (hoặc **+** → **Tạo pull request** trong bảng **Kiểm soát mã nguồn** của một space).
+- **Stack:** trong bảng **Kiểm soát mã nguồn** của một space, commit phần 1, mở menu nhánh, rồi chọn **Bắt đầu phần tiếp theo**. Mỗi nhánh mới được xây dựng trên commit trước. Chuyển giữa các phần trong **Ngăn xếp** (commit hoặc hủy thay đổi trước). **Xuất bản ngăn xếp** đẩy mọi phần và mở các PR nháp nối tiếp.
+- **Commit và đồng bộ:** commit thực hiện từ Kiểm soát mã nguồn do bạn là tác giả (được ký nếu bạn thiết lập khóa trong **Cài đặt → Bạn → Commit**) và bỏ qua các Git hook cục bộ. **Kéo các commit PR mới nhất** cập nhật worktree review khi sạch.
 
-Commit do bạn tạo, và được ký nếu bạn đã thiết lập khóa ký trong **Cài đặt → Bạn → Commit** (xem [Thiết lập ghi nhận và ký commit](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/#thiết-lập-ghi-công-và-ký-commit)).
+## Đánh giá bằng AI
 
-Commit được tạo tại đây sẽ bỏ qua các Git hook của kho mã; hãy tự chạy kiểm tra của bạn hoặc chạy trong CI.
+Mở menu PR ở thanh tiêu đề, chọn **Hỏi AI**, rồi chọn **Sáng**, **Cân bằng**, hoặc **Kỹ lưỡng** (mặc định của không gian làm việc nằm trong **Cài đặt → Không gian làm việc → Chung → Chính sách không gian làm việc**). Control Center chạy pipeline `pr_review` và mở tab **Đánh giá**.
 
-Thay đổi mã cần [quyền ghi](/vi-VN/so-tay/khai-niem/uy-quyen/#thay-đổi-mã-cần-quyền-ghi) trên kho mã: lưu hoặc hoàn tác tệp trong trình soạn thảo, **Kéo các commit PR mới nhất**, commit và push, xuất bản một nhánh, và các hành động stack để cắt, checkout hoặc xuất bản một phần. Chỉ với quyền đọc hoặc đánh giá, bạn thấy các tệp và diff, còn các hành động này trả lời "Bạn có thể đọc kho lưu trữ này nhưng không thể thay đổi. Quản trị viên không gian làm việc có thể cấp quyền ghi."
+- **Kết luận:** **Ship**, **Hold**, hoặc **Block**, được tính từ các phát hiện có cấu trúc (xem [Đánh giá pull request bằng AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/)). Các điểm bất đồng giữa người đánh giá hiển thị ở đầu — hãy đọc những mục đó trước.
+- **Xử lý phát hiện:** **Gửi *n* phát hiện tới agent** soạn một prompt sửa lỗi trên nhánh PR; **Bình luận *n* mục đã chọn** đăng bình luận nội tuyến mà không có kết luận.
+- **Đã lỗi thời:** sau các commit mới, nhấp **Đánh giá lại** để chỉ kiểm tra các thay đổi mới.
+- **Xuất bản lên GitHub:** nhấp **Xuất bản lên GitHub** để đăng một review của bot (**Ship** phê duyệt, **Block** yêu cầu thay đổi khi có vấn đề nghiêm trọng, các kết luận khác chỉ bình luận).
 
-**Kéo các commit PR mới nhất** đưa worktree đánh giá lên các commit mới nhất của pull request. Hãy commit hoặc hủy các thay đổi của bạn trước: một worktree có thay đổi chưa commit sẽ không được đồng bộ.
+### Phân công người đánh giá tùy chỉnh hoặc tự động hóa trên PR mới
 
-### Mở một pull request mới
+- **Công cụ MCP:** gọi `dispatch_reviewers(space_id, workspace_id, reviewers: [{ role, scope?, prompt_override? }], concurrency?)` trong một space đánh giá. Số luồng song song mặc định lấy từ **Phân tán review** (`3`) trong **Cài đặt → Không gian làm việc → Chung**.
+- **Bước pipeline:** nối song song các nút **Reviewer (prompt)** vào một nút **Consolidate (join)**.
+- **Tự động kích hoạt:** kéo **PR bên ngoài được mở** vào `pr_review` (*không* dùng **PR đã được công bố** cho `pr_review`, vì nó thiếu `repo_full_name` và `pr_number`).
 
-**PR mới** trong danh sách pull request, hoặc **Tạo pull request** dưới dấu `+` của **Pull requests** trong bảng **Kiểm soát mã nguồn** của một space, sẽ mở một biểu mẫu. Chọn nhánh base và nhánh so sánh, viết tiêu đề và mô tả, rồi nhấp **Tạo pull request** hoặc **Tạo bản nháp**. Từ một space, biểu mẫu so sánh nhánh của space; hãy xuất bản nhánh trước nếu forge chưa thấy nó. Kiểm soát mã nguồn chỉ đưa ra tùy chọn này cho một kho mã trên forge mà nhánh của nó có thay đổi hoặc commit vượt trước base và chưa có pull request nào.
+## Trò chuyện với `@usectrl` từ PR trên GitHub
 
-## Đọc diff
+Khi ứng dụng GitHub đã được cài trên kho mã và tài khoản GitHub của bạn đã được kết nối (cần vai trò ghi và quyền push; người khác sẽ bị bỏ qua lặng lẽ), bạn có thể điều khiển Control Center trực tiếp từ cuộc trò chuyện PR mà không cần webhook:
 
-Mở tab **Diff** để xem toàn bộ diff của PR cùng lúc, kèm một cây tệp để nhảy giữa
-các tệp.
+- Thêm nhãn **`ai-review`** một lần cho mỗi PR để kích hoạt một lượt đánh giá (phản ứng 👀, không có bình luận).
+- Trả lời trực tiếp trong bất kỳ luồng nội tuyến nào của bot (không cần `@mention` cho câu hỏi).
+- Bình luận bất kỳ lệnh nào:
 
-- Nhấn `j` / `k` để di chuyển giữa các tệp, `c` để thu gọn hoặc mở rộng tệp đang
-  chọn, `t` để đưa thanh bên về cây tệp và `⌘F` để tìm kiếm trên toàn bộ diff
-  (`Enter` / `Shift+Enter` để đi qua các kết quả khớp).
-- Nhấn `v` để đánh dấu tệp đang chọn là đã xem, và con trỏ chuyển sang tệp kế tiếp.
-- Trên GitHub, một biểu tượng khiên đánh dấu các tệp mà bạn sở hữu qua `CODEOWNERS` của kho mã, theo tên đăng nhập của bạn hoặc một trong các nhóm của bạn. Menu bộ lọc của cây tệp thu hẹp danh sách xuống **Chỉ các tệp mà tôi là code owner**.
-
-## Để lại bình luận nội tuyến
-
-1. Bấm vào lề của một dòng mã để mở trình soạn gắn với dòng đó, hoặc dùng nút `+`
-   trên tiêu đề tệp để bình luận ở cấp tệp
-2. Viết phản hồi của bạn bằng Markdown
-3. Gửi
-
-Trên GitHub và GitLab, trình soạn đưa ra hai cách gửi: **Thêm bình luận đơn** đăng ngay lập tức, còn **Bắt đầu review** / **Thêm vào review** xếp bình luận vào một review đang chờ, review này sẽ được gửi đi cùng với **Phê duyệt**, **Yêu cầu thay đổi** hoặc **Bình luận**. Bitbucket không có cơ chế gộp review đang chờ, nên ở đó mọi lần gửi đều đăng ngay.
-
-Để bình luận về toàn bộ PR, dùng ô **Để lại bình luận…** dưới dòng thời gian Tổng quan.
-
-## Gửi một review
-
-1. Nhấn **Đánh giá** trong thanh PR (nút này bị ẩn trên PR của chính bạn và trên PR đã đóng hoặc đã hợp nhất)
-2. Viết nội dung review
-3. Nhấn **Yêu cầu thay đổi**, **Bình luận** hoặc **Phê duyệt**
-
-Để phê duyệt mà không kèm nội dung, dùng **Phê duyệt** ở hàng của chính bạn dưới **Người review**.
-
-:::caution[Gửi đi là không thể hoàn tác]
-Một review đã gửi sẽ được đăng lên forge. Control Center không có cách “hủy gửi”.
-:::
-
-## Hợp nhất
-
-Nút **Hợp nhất** xuất hiện khi bạn có quyền ghi và PR đang mở và không phải bản nháp. Nút hiển thị **Giải quyết xung đột** khi nhánh xung đột với base của nó, và **Bỏ qua và hợp nhất** khi PR không đáp ứng các quy tắc nhánh; forge quyết định tài khoản của bạn có được phép bỏ qua chúng hay không.
-
-1. Nhấn **Hợp nhất** để mở bảng hợp nhất
-2. Chọn một phương thức hợp nhất: **squash**, **merge commit** hoặc **rebase**
-   (mặc định là squash). Bitbucket không có hợp nhất rebase thực sự, nên rebase
-   được ánh xạ sang chiến lược fast-forward của nó và thất bại trên nhánh đã
-   phân kỳ
-3. Với squash và merge commit, hãy sửa tiêu đề và mô tả commit đã điền sẵn
-4. Đọc các cảnh báo, chẳng hạn kiểm tra đang thất bại hoặc review đang chờ. Chúng không chặn bạn
-5. Nhấn nút hợp nhất trong bảng để xác nhận
-
-Hợp nhất là không thể hoàn tác và không có cách hoàn tác.
-
-Khi nhánh xung đột, bảng nổi sẽ liệt kê các tệp xung đột thay thế, và **Nhờ AI sửa xung đột** chuyển chúng cho một agent trong chat của PR.
-
-## Xử lý các kiểm tra thất bại
-
-**Chạy lại** khởi động lại một công việc GitHub Actions bị lỗi hoặc đã hủy của commit mới nhất; cần quyền ghi vào kho mã và một GitHub App có quyền đọc và ghi đối với Actions. **Sửa tất cả bằng agent** ghi một lời nhắc về mọi kiểm tra bị lỗi vào khung soạn thảo của PR để bạn gửi.
-
-## Giao PR cho các agent đánh giá
-
-**Hỏi AI** trong menu của PR bắt đầu một đánh giá AI cho PR đang mở ở mức đánh giá bạn chọn. Xem [Sử dụng đánh giá bằng AI](/vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai/) để biết đánh giá làm gì và cách công bố các phát hiện của nó.
+| Bình luận | Hành động |
+| --- | --- |
+| `@usectrl review` | Đánh giá gia tăng các commit mới (hoặc đánh giá toàn bộ nếu chưa có) |
+| `@usectrl full review` | Đánh giá toàn bộ PR |
+| `@usectrl remember <rule>` | Lưu một quy tắc đánh giá cho kho mã (`remember src/api/**: <rule>` giới hạn theo đường dẫn) |
+| `@usectrl ignore [reason]` / `dismiss` | Bỏ qua một phát hiện trong luồng của nó (👎 trên bình luận cũng bỏ qua) |
+| `@usectrl resolve` | Trong luồng của một phát hiện: đánh dấu phát hiện là đã giải quyết |
+| `@usectrl summary` | Viết lại bình luận tóm tắt PR |
+| `@usectrl fix <what>` | Yêu cầu agent đề xuất một bản sửa lỗi tối thiểu |
+| `@usectrl <question>` | Đặt một câu hỏi; được trả lời trong space đánh giá của PR rồi đăng lại |
 
 ## Hướng dẫn liên quan
 
-- [Dùng đánh giá hỗ trợ AI](/vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai/)
-- [Điều phối agent đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-phoi-agent-danh-gia/)
-- [Kết nối máy chủ mã](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/)
+- [GitHub, GitLab và Bitbucket](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/)
+- [Hộp thư đến, thông báo và bảng tin](/vi-VN/so-tay/huong-dan-thuc-hanh/phan-loai-hop-thu/)
+- [Pipeline và trình kích hoạt](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh/)
+
+## Khái niệm liên quan
+
+- [Đánh giá pull request bằng AI](/vi-VN/so-tay/khai-niem/danh-gia-ai/)
+- [Quyền, vai trò và SSO](/vi-VN/so-tay/khai-niem/uy-quyen/)

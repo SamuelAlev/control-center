@@ -1,71 +1,49 @@
 ---
-title: Spazi di lavoro e isolamento
-description: Perché uno spazio di lavoro è un confine di isolamento rigido tra tenant, cosa contiene, cosa è condiviso tra il server e come gli spazi di lavoro vengono creati, eliminati e spostati.
+title: Spazi di lavoro e multiplayer
+description: Perché ogni progetto vive nel proprio database isolato, come persone e agenti collaborano come attori alla pari e in cosa la presenza differisce dai dati salvati.
 slug: it-IT/manuale/concetti/spazi-di-lavoro
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Che cos'è uno spazio di lavoro?
-
-Uno spazio di lavoro è il tenant di isolamento di primo livello in Control Center. Raggruppa agenti, repository, spazi, ticket, memoria, pipeline e membri in un contesto delimitato. Tutto ciò che accade dentro uno spazio di lavoro resta al suo interno.
-
-Uno spazio di lavoro tipico corrisponde a un progetto o a una codebase. Puoi avere spazi di lavoro separati per "api-service", "frontend-v2" e "infrastructure".
+**un'area di lavoro** è il confine intorno a un progetto o a una codebase (ad esempio `api-service` o `frontend-v2`). Tutto ciò che contiene (agenti, repository, spazi, documenti, ticket, memoria, pipeline e membri) resta completamente separato da ogni altro spazio di lavoro.
 
 ## Uno spazio di lavoro, un database
 
-Ogni spazio di lavoro conserva i propri dati nel proprio file di database sul server: agenti, repository, spazi e relative conversazioni, ticket e progetti, memoria, pipeline e relative esecuzioni, stato delle pull request, log delle esecuzioni, membri, inviti e concessioni sui repository. La sua cartella sul server contiene anche ciò che non è una riga di database, come worktree degli spazi, file di agenti e skill e credenziali dei bot di chat. L'indice del codice e una cache dei dati del forge si trovano accanto al database come file separati; entrambi vengono ricostruiti quando mancano e sono esclusi dai backup.
+Su disco, ogni spazio di lavoro ha il proprio file database SQLite e la propria cartella sul server. Gli indici del codice e le cache della forge stanno accanto al database e si ricostruiscono automaticamente (e sono esclusi dai backup).
 
-Poiché il confine è un file, l'isolamento è strutturale e non un filtro che qualcuno deve ricordarsi di applicare. Ogni operazione indica lo spazio di lavoro su cui agisce; sul server non esiste alcuno «spazio di lavoro corrente» implicito. Un id che appartiene a un altro spazio di lavoro viene rifiutato, mai trattato in silenzio. Gli agenti di uno spazio di lavoro non possono inviare messaggi agli agenti di un altro, leggere la memoria di un altro spazio di lavoro né vederne i ticket.
+Poiché l'isolamento è applicato da file separati invece che da un filtro sulle query, ogni operazione del server richiede un `workspace_id` esplicito. Un agente in uno spazio di lavoro non può mai leggere la memoria di un altro spazio di lavoro, inviare messaggi ai suoi agenti o vedere i suoi ticket. Aggiungere la stessa cartella di repository a due spazi di lavoro crea due copie indipendenti.
 
-I repository si aggiungono per spazio di lavoro. Registrare lo stesso checkout in due spazi di lavoro crea due repository indipendenti, ciascuno con il proprio indice del codice e le proprie concessioni. Vedi [Aggiungere repository a uno spazio di lavoro](/it-IT/manuale/guide/aggiungi-repo/).
+**Ciò che resta a livello di server:** l'elenco degli spazi di lavoro, gli account, le preferenze e i dispositivi abbinati degli utenti, il tuo newsfeed personale, la coda di lavoro della flotta e le impostazioni dell'installazione (SSO e limiti della policy gestita).
 
-## È l'appartenenza, non la chiave di abbinamento, a concedere l'accesso
+## Creazione, esportazione ed eliminazione degli spazi di lavoro
 
-Possedere una credenziale di dispositivo autentica un _dispositivo_. Non autorizza nulla all'interno di uno spazio di lavoro. Ogni operazione sullo spazio di lavoro verifica il ruolo del chiamante in quello spazio, e le operazioni che espongono codice verificano anche la concessione per repository del chiamante. Una chiave di abbinamento valida senza appartenenza ottiene `Not a member of this workspace`.
+Solo il **proprietario del server** crea gli spazi di lavoro (un amministratore dello spazio di lavoro non può). Il creatore diventa **proprietario** dello spazio. Ogni nuovo spazio di lavoro parte con sei agenti (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), pipeline integrate e suite di valutazione iniziali.
 
-Vedi [Multiplayer](/it-IT/manuale/concetti/multigiocatore/) per ruoli e presenza, e [Invitare e gestire i membri](/it-IT/manuale/guide/gestisci-membri/) per la procedura.
+Poiché uno spazio di lavoro è un singolo file di database, esportarlo e spostarlo è una copia di file (solo database — vedi [Backup e ripristino](/it-IT/manuale/guide/backup-e-ripristino/)). Solo il **proprietario** dello spazio di lavoro può eliminarlo.
 
-## Ciò che il server condivide tra gli spazi di lavoro
+## Persone e agenti come attori alla pari
 
-Alcune cose sono davvero a livello di server e vivono fuori da ogni spazio di lavoro:
+Ogni azione (messaggi, ticket, revisioni, piani, log di audit) attribuisce una persona specifica o un agente specifico, mai un account generico condiviso.
 
-- l'elenco degli spazi di lavoro, con nome, logo e proprietario di ciascuno;
-- le persone, le loro preferenze e i dispositivi associati: una persona è un unico account
-  in tutti gli spazi di lavoro;
-- il feed di notizie, che è per persona, quindi un feed che aggiungi ti segue in ogni
-  spazio di lavoro;
-- la coda della flotta che assegna i lavori ai worker;
-- impostazioni a livello di installazione come connessioni SSO e policy delle azioni gestite,
-  che possono solo stringere i guardrail di uno spazio di lavoro.
+- **Chiave di abbinamento vs appartenenza:** una chiave di abbinamento autentica un *dispositivo*; l'**appartenenza allo spazio di lavoro** (e le concessioni sui repository) autorizza ciò che quell'utente può vedere e fare.
+- **Due corsie di collaborazione:**
+  - **Presenza in tempo reale (solo in memoria):** chi è online, dove si trova e gli indicatori di digitazione scadono dopo alcuni heartbeat mancati e non vengono mai salvati su disco. Le posizioni rispettano la visibilità dei repository.
+  - **Record durevoli (database):** messaggi, ticket e note risolvono le modifiche concorrenti secondo l'**ordine di ricezione sul server** (vince l'ultima scrittura; le modifiche ai ticket si uniscono per campo).
 
-Le analisi mostrano uno spazio di lavoro alla volta; il selettore e il commutatore degli spazi di lavoro sono gli unici punti che ne elencano più di uno.
+## Segui, guida, prendi il controllo e restituiscilo
 
-## Creare uno spazio di lavoro
+- **Seguire:** clicca sull'avatar di un collega per seguire la sua vista finché non cambi schermata o spazio di lavoro.
+- **Guidare:** inviare un messaggio a un agente in esecuzione lo mette in coda per il successivo confine di turno, invece di interrompere l'esecuzione. (Guidare l'esecuzione di qualcun altro richiede accesso in scrittura al repository.)
+- **Prendere il controllo:** mette in pausa ogni esecuzione attiva nella conversazione al successivo confine di turno pulito (le esecuzioni di Claude Code si fermano invece) e blocca le nuove esecuzioni anche attraverso i riavvii, così puoi modificare la worktree in sicurezza.
+- **Restituire:** riprende le esecuzioni in pausa con un riepilogo delle modifiche nella worktree (titolare o amministratore dello spazio di lavoro).
 
-Solo il [proprietario del server](/it-IT/manuale/concetti/autorizzazione/#il-proprietario-del-server) può creare uno spazio di lavoro. Né un amministratore né il proprietario di uno spazio di lavoro possono crearne un altro. Chi non fa ancora parte di alcuno spazio di lavoro vede **Non fai ancora parte di uno spazio di lavoro**, che gli chiede di far creare uno spazio di lavoro dal proprietario del server o di farsi invitare da un amministratore.
+## Guide correlate
 
-Chi lo crea ne diventa il proprietario. Ogni nuovo spazio di lavoro viene poi popolato con:
-
-- un **agente CEO** più cinque specialisti, `qa`, `architect`, `engineer`,
-  `librarian` e `content-synthesizer`, che riportano al CEO;
-- le **pipeline integrate** e i loro trigger;
-- le **suite di eval iniziali**.
-
-Gli agenti predefiniti non hanno un adattatore né un modello impostati. Scegline uno per agente in
-**Impostazioni → Spazio di lavoro → Agenti**. Vedi [Il modello di agente](/it-IT/manuale/concetti/modello-agenti/).
-
-## Eliminare, esportare e spostare
-
-Solo il **proprietario** dello spazio di lavoro può eliminarlo. L'eliminazione rimuove subito il database e la cartella dello spazio di lavoro e non può essere annullata. I backup pianificati dello spazio di lavoro restano, perché il proprietario del server possa raccoglierli o rimuoverli.
-
-Poiché uno spazio di lavoro è un unico file, spostarlo è un'operazione sui file: un amministratore esporta una copia coerente mentre il server resta in esecuzione, e il proprietario del server la importa in questa installazione o in un'altra. Backup, esportazioni e importazioni contengono solo il database, non il resto della cartella dello spazio di lavoro. Vedi [Backup e ripristino](/it-IT/manuale/guide/backup-e-ripristino/) e [Cosa non contiene un backup](/it-IT/manuale/riferimento/backup/#cosa-non-contiene-un-backup).
+- [Membri e accesso allo spazio di lavoro](/it-IT/manuale/guide/gestisci-membri/)
+- [Usa gli spazi e le conversazioni](/it-IT/manuale/guide/spazi/)
+- [Backup e ripristino](/it-IT/manuale/guide/backup-e-ripristino/)
 
 ## Concetti correlati
 
-- [Multigiocatore](/it-IT/manuale/concetti/multigiocatore/): appartenenza, ruoli e concessioni per repository — la metà accesso dell'isolamento
-- [Il modello degli agenti](/it-IT/manuale/concetti/modello-agenti/): gli agenti appartengono a esattamente uno spazio di lavoro
-- [Memoria e conoscenza](/it-IT/manuale/concetti/memoria-e-conoscenza/): la memoria ha come ambito lo spazio di lavoro
-- [Architettura](/it-IT/manuale/concetti/architettura/): dove si collocano i database nella separazione client/server
-- [Backup e ripristino](/it-IT/manuale/guide/backup-e-ripristino/): creare un'istantanea, spostare uno spazio di lavoro, conservare copie altrove
-- [Backup, esportazione e importazione](/it-IT/manuale/riferimento/backup/): ogni operazione, route, campo del manifest e limite
-- [Aggiungi repo](/it-IT/manuale/guide/aggiungi-repo/): registrare un checkout in uno spazio di lavoro
+- [Permessi, ruoli e SSO](/it-IT/manuale/concetti/autorizzazione/)
+- [Architettura e deployment](/it-IT/manuale/concetti/architettura/)

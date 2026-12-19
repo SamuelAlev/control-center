@@ -1,92 +1,72 @@
 ---
-title: Zeitpläne und Weckrufe
-description: Wecke einen Agenten später, nach Zeitplan oder wenn etwas passiert, sieh, was wartet, und was bei einem Neustart oder einem Nutzungslimit geschieht.
+title: Zeitpläne und ereignisbasierte Weckrufe
+description: Wecke Agenten später in einem Intervall, per Cron oder bei einem Repository-Ereignis, statt zu pollen, und verwalte ausstehende Weckrufe und Limits.
 slug: de-DE/handbuch/anleitungen/zeitplaene-weckrufe
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Ein Agent schläft nicht und fragt auch nicht ständig nach, während er wartet. Er oder du richtet einen **Weckruf** ein: eine dauerhafte Anfrage, den Lauf des Agenten in einer Konversation zu einem Zeitpunkt oder bei einem Ereignis zu starten oder fortzusetzen. Weckrufe werden in der Datenbank des Arbeitsbereichs gespeichert und überstehen daher einen Neustart.
+Agenten schlafen oder pollen beim Warten nie. Stattdessen planst du oder der Agent einen **Weckruf**: einen dauerhaften Datenbankeintrag, der einen Lauf zu einer festgelegten Zeit oder bei einem Ereignis startet oder fortsetzt und Serverneustarts übersteht.
 
-## Einen Agenten selbst planen
+## Einen Zeitplan anlegen
 
-Tippe einen davon in das Eingabefeld einer Konversation:
+Tippe `/loop` (startet sofort) oder `/schedule` (wartet auf seine Zeit) in ein beliebiges Eingabefeld:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` ohne `every` richtet sich selbst aus: Nach jedem Lauf wählt der Agent die nächste Verzögerung, 1 bis 60 Minuten. Jede Form steht in [Slash-Befehle](/de-DE/handbuch/referenz/slash-befehle/).
+- `--max <N>` begrenzt die Läufe, `--days <N>` setzt die Dauer (Standard 30, höchstens 365) und `--budget <dollars>` begrenzt die Gesamtausgaben (Standard `$50` oder der Standard des Arbeitsbereichs).
+- `HH:MM` und Cron verwenden die Zeitzone des Arbeitsbereichs; ISO-Zeitstempel ohne Offset verwenden UTC. Das Eingabefeld zeigt eine Vorschau, wann der Zeitplan auslöst, und prüft vor dem Senden.
 
-- `--max <N>` begrenzt die Läufe, `--days <N>` beendet den Zeitplan nach so vielen Tagen (standardmäßig 30, höchstens 365), und `--budget <dollars>` begrenzt, was der Zeitplan insgesamt ausgeben darf (sonst das Standardbudget des Arbeitsbereichs, zu Beginn 50 Dollar).
-- `/loop` löst seinen ersten Lauf sofort aus. `/schedule` wartet auf seine Zeit. Die Zeiten `HH:MM` und Cron-Zeiten werden in der Zeitzone des Arbeitsbereichs gelesen; eine ISO-Zeit ohne Offset ist UTC.
+Oder erstelle einen visuell unter **Einstellungen → Arbeitsbereich → Zeitpläne → Neuer Zeitplan** (auch zum Pausieren, Fortsetzen und Löschen auf dem **Telefon** verfügbar, wo **Wiederholen** einen wiederkehrenden Prompt startet).
 
-Der Composer hilft dir beim Schreiben. Eine Zeile über deinem Text liest den Befehl zurück: wann er auslöst, wann er endet und was noch fehlt. Drückst du Enter bei einem Befehl, der sich nicht lesen lässt, sagt diese Zeile, was nicht stimmt, und dein Entwurf bleibt erhalten.
+## Von Agenten gesetzte Ereignis-Überwachungen
 
-Du kannst einen Zeitplan auch unter **Einstellungen → Arbeitsbereich → Zeitpläne** mit **Neuer Zeitplan** anlegen: Wähle Bereich, Konversation und Agent, wann er auslöst, womit jeder Lauf beginnt, ein Ende, eine Obergrenze für Läufe und eine Kostengrenze.
-
-## Was Agenten einrichten
-
-Agenten verwenden das Tool `wake_me` für dieselben Dinge und für Überwachungen:
+Agenten nutzen `wake_me` für Zeitpläne (höchstens 30 Tage, Standard 7) und **Überwachungen**, `list_wakes` zum Prüfen und `cancel_wake` zum Entfernen:
 
 | Überwachung | Wird ausgelöst, wenn |
 | --- | --- |
-| `on:pr_checks` | Die Prüfungen der Pull-Request des Bereichs sind abgeschlossen |
-| `on:pr_review` | Die Pull-Request des Bereichs erhält ein Review oder eine Antwort |
-| `on:pr_merged` | Die Pull-Request des Bereichs wird gemergt |
-| `on:environment` | Eine Aufgabe der Environment des Bereichs endet, oder die Environment wird bereit |
-| `on:ticket:<id>` | Ein Ticket wird abgeschlossen |
+| `on:pr_checks` | PR-Prüfungen sind abgeschlossen (unterstützt `owner/repo#N`) |
+| `on:pr_review` | Der PR erhält ein Review oder eine Antwort |
+| `on:pr_merged` | PR wird gemergt |
+| `on:environment` | Eine Aufgabe der Umgebung des Bereichs endet, oder die Umgebung wird bereit |
+| `on:ticket:<id>` | Ticket wird abgeschlossen |
 | `on:pipeline_run:<id>` | Ein Lauf einer Pipeline endet |
 
-- Eine Überwachung einer Pull-Request hört auf die eigene Pull-Request des Bereichs oder auf eine genannte Pull-Request (`on:pr_checks:acme/shop-ui#12`).
-- Die eigenen Aktionen des Agenten lösen seine Überwachungen nicht aus.
-- Der Zeitplan eines Agenten braucht eine Obergrenze für Läufe oder ein Ende. Er endet standardmäßig nach 7 Tagen und höchstens nach 30.
-- Ein Agent listet mit `list_wakes` auf, was bei ihm wartet, und bricht mit `cancel_wake` ab, was er selbst eingerichtet hat.
-- Im eingebauten Harness kann ein Agent außerdem einen Befehl [im Hintergrund](/de-DE/handbuch/referenz/agenten-tools/#bash-im-hintergrund) starten und wird geweckt, sobald er endet.
+Die eigenen Aktionen eines Agenten lösen seine Überwachungen nie aus. Im integrierten Harness wecken auch Hintergrundbefehle `bash` den Agenten, sobald sie beendet sind.
 
-## Sehen, was wartet
+## Weckrufe prüfen und steuern
 
-**In der Konversation.** Wenn für einen Agenten Weckrufe warten, zeigt ein Chip in der Kopfzeile des Bereichs, wie viele es sind (**2 Weckrufe** oder **1 zurückgehalten**), und öffnet die Liste; der Abschnitt **Weckt** im Panel **Allgemein** zeigt dieselbe Liste. Jeder Weckruf sagt, woher er kommt (**Ziel**, **Zeitplan**, **Überwachung**, **Antwort von** einem Agenten, **Nutzungslimit zurückgesetzt**, **Wiederherstellung**, …), wann er fällig ist und warum er zurückgehalten wird.
+- **In einer Unterhaltung:** klicke in der Kopfzeile des Bereichs auf das Weckruf-Chip (z. B. `2 wakes` / `1 held`) oder öffne **Allgemein → Weckrufe**.
+  - **Jetzt zustellen / Fortsetzen:** nur die Person, für die der Weckruf handelt.
+  - **Weckruf abbrechen:** jeder mit Zugriff auf den Bereich.
+- **Seite Zeitpläne** (**Einstellungen → Arbeitsbereich → Zeitpläne**): listet Zeitpläne und Überwachungen nach Status (mit den nächsten 3 Cron-Zeiten). Jeder mit Zugriff auf den Bereich kann **Pause** / **Löschen** nutzen; nur der Eigentümer (oder ein Admin bei nicht zugeordneten Agent-Zeitplänen) kann **Fortsetzen** / **Verlängern** nutzen.
 
-| Schaltfläche | Funktion | Wer kann |
-| --- | --- | --- |
-| **Jetzt zustellen** | Stellt einen ausstehenden Weckruf sofort zu | Nur die Person, für die der Weckruf handelt |
-| **Fortsetzen** | Gibt einen zurückgehaltenen Weckruf frei | Nur die Person, für die der Weckruf handelt |
-| **Weckruf abbrechen** | Bricht ihn ab | Jeder mit Zugriff auf den Bereich |
+Geplante Läufe werden nie in einen bereits laufenden Turn eingefügt (Auslösungen bei belegtem Agenten werden still übersprungen, sofern sie nicht so konfiguriert sind, dass sie warten), und sie senden keine Benachrichtigung, wenn sie sauber abschließen, ohne jemanden zu erwähnen.
 
-**Die Seite Zeitpläne.** **Einstellungen → Arbeitsbereich → Zeitpläne** listet jeden Zeitplan und jede Überwachung, die du sehen kannst, nach Status gruppiert; ein Cron-Zeitplan zeigt seine nächsten drei Zeiten in deiner Zeitzone.
+## Neustarts, Stopps und Nutzungsgrenzen
 
-| Aktion | Wer kann |
-| --- | --- |
-| **Pausieren**, **Löschen** | Jeder mit Zugriff auf den Bereich |
-| **Fortsetzen**, **Verlängern** | Nur der Eigentümer (ein Admin des Arbeitsbereichs für einen Zeitplan, den ein Agent ohne Person angelegt hat) |
-
-Auf dem Telefon startet **Wiederholen** auf dem Zielbildschirm einen sich wiederholenden Prompt (alle so viele Minuten oder Stunden, oder selbst getaktet) mit einer Kostengrenze und einem Ende, und der Bildschirm **Zeitpläne** pausiert, setzt fort und löscht Zeitpläne.
-
-## Wie ein Zeitplan läuft
-
-- Ein Lauf eines Zeitplans tritt nie einem bereits laufenden Lauf bei. Ist der Agent beschäftigt, wenn ein zeitgesteuerter Zeitplan auslöst, wird diese Auslösung still übersprungen, es sei denn, der Zeitplan wartet, bis der Agent frei ist.
-- Ein Lauf, den ein Zeitplan oder eine Überwachung gestartet hat und der ohne Probleme endet, benachrichtigt dich nicht, es sei denn, er erwähnt jemanden.
-
-## Stopp, Neustart und Nutzungslimits
-
-- **Stopp.** Drückst du **Stoppen** beim Lauf eines Agenten, werden seine ausstehenden Weckrufe (die nicht zu einem Ziel gehören) und die Nachrichten, die du für ihn eingereiht hast, zurückgehalten. Sie warten auf **Fortsetzen** oder **Zurückgehaltene Nachrichten senden**.
-- **Ein Neustart des Servers.** Ein Lauf, den du selbst gestartet hast, wird nicht von allein erneut ausgeführt: Er hinterlässt einen zurückgehaltenen Weckruf **Wiederherstellung**, und er wird fortgesetzt, wenn du **Fortsetzen** drückst.
-- **Ein Nutzungslimit des Anbieters.** Stoppt ein Lauf am Nutzungslimit eines Anbieters und nennt der Anbieter den Zeitpunkt des Zurücksetzens (innerhalb von 7 Tagen), wird der Lauf pausiert. Ein Lauf, den der Server gestartet hat, etwa ein Abschnitt eines Ziels oder der Lauf eines Zeitplans, wird 30 Sekunden nach dem Zurücksetzen von selbst fortgesetzt. Bei einem Lauf, den du selbst gestartet hast, wartet er auf dich: Die Konversation zeigt **Pausiert am** Nutzungslimit des Anbieters. **Das Limit wird um** eine Uhrzeit zurückgesetzt, mit **Fortsetzen** (nur du) und **Abbrechen** (jeder im Bereich).
+- **Stopp-Button:** hält ausstehende Weckrufe ohne Ziel und eingereihte Steuernachrichten zurück, bis du auf **Fortsetzen** / **Zurückgehaltene Nachrichten senden** klickst.
+- **Serverneustart:** unterbrochene, von Nutzern gestartete Läufe hinterlassen einen zurückgehaltenen Weckruf **Wiederherstellung**, der auf **Fortsetzen** wartet (sie starten nie ungefragt neu).
+- **Nutzungslimit des Anbieters:** vom Server gestartete Läufe werden 30s nach dem Zurücksetzen automatisch fortgesetzt (wenn das Zurücksetzen innerhalb von 7 Tagen liegt); von Nutzern gestartete Läufe pausieren mit **Fortsetzen** / **Abbrechen**.
 
 ## Grenzen des Arbeitsbereichs
 
-Ein Admin des Arbeitsbereichs legt die Grenzen auf derselben Seite unter der Liste fest:
+Admins konfigurieren Standardwerte unter **Einstellungen → Arbeitsbereich → Zeitpläne**:
 
-- **Grenzen für Zeitpläne**: wie viele aktive oder pausierte Zeitpläne ein Agent in einer Konversation (10), im Arbeitsbereich (50) und im gesamten Arbeitsbereich (500) haben darf; die Standard-Kostengrenze eines Zeitplans (50 Dollar); und die Zeitzone, die Cron-Zeitpläne und die tägliche Übersicht verwenden (zu Beginn UTC).
-- **Wenn niemand antwortet**: wie lange ein Lauf, den der Server gestartet hat, auf die Antwort oder Freigabe einer Person wartet (standardmäßig 72 Stunden), und die Stunde der täglichen Übersicht. Siehe [Wenn niemand antwortet](/de-DE/handbuch/anleitungen/ziel-verfolgen/#wenn-niemand-antwortet).
+- **Zeitplan-Grenzen:** Obergrenzen für aktive und pausierte Zeitpläne pro Unterhaltung (`10`), pro Agent (`50`), pro Arbeitsbereich (`500`), die Standard-Kostenobergrenze (`$50`) und die Zeitzone (`UTC`).
+- **Wenn niemand antwortet:** Zeitlimit für Genehmigungen und Fragen bei vom Server gestarteten Läufen (Standard **72 Stunden**, Bereich 1 h–7 Tage) sowie die Stunde der täglichen Übersicht.
 
-## Siehe auch
+## Verwandte Anleitungen
 
-- [Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/)
-- [Agenten arbeiten zusammen](/de-DE/handbuch/anleitungen/agenten-zusammenarbeit/)
-- [Slash-Befehle](/de-DE/handbuch/referenz/slash-befehle/)
-- [Tools für Weckrufe und Ziele](/de-DE/handbuch/referenz/mcp-tools/#tools-für-weckrufe-und-ziele)
+- [Langlaufende Ziele](/de-DE/handbuch/anleitungen/ziel-verfolgen/)
+- [Agenten parallel und gemeinsam ausführen](/de-DE/handbuch/anleitungen/parallele-agenten/)
+- [Pipelines und Auslöser](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
+
+## Verwandte Konzepte
+
+- [Wie Agenten funktionieren](/de-DE/handbuch/konzepte/agentenmodell/)

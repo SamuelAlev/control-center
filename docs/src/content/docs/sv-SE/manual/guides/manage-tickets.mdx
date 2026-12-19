@@ -1,105 +1,62 @@
 ---
-title: Skapa och hantera ärenden
-description: Skapa ärenden, flytta dem genom deras livscykel, etikettera och länka dem och registrera vem som äger vad.
+title: Ärenden och projekt
+description: Skapa och följ ärenden, gruppera dem i projekt, tilldela ägare och delegera arbete till agenter.
 slug: sv-SE/handbok/how-to-guider/hantera-arenden
-sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
+sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
 ---
 
-Ärenden skapas i arbetsytans ärendesystem: **Lokal** som standard, eller Linear (se [Ställ in Linear-integrationen](/sv-SE/handbok/how-to-guider/linear-integration/)).
+Ärenden spårar arbetsenheter inom en arbetsyta med **Lokal** som standardleverantör (eller Linear; se [Linear och externa ärendesystem](/sv-SE/handbok/how-to-guider/linear-integration/)). **Projekt** grupperar ärenden mot ett gemensamt mål lokalt.
 
 ## Skapa ett ärende
 
-### Från gränssnittet
+- **I appen:** öppna **Ärenden** i sidofältet, klicka på **Nytt ärende**, ange en **Titel** (obligatorisk) och valfri markdown-**Beskrivning**, **Status** (`To do` eller `Backlog`), **Prioritet**, **Tilldelad** (person, agent eller team) och **Projekt**, och klicka sedan på **Skapa**. Aktivera **Skapa fler** för snabb inmatning.
+- **Från en agent:** be i en yta (t.ex. *„Skapa ett ärende för att åtgärda inloggningstimeouten vid långsamma anslutningar”*). Agenten anropar `create_ticket` och begär godkännande.
 
-1. Klicka på **Ärenden** i arbetsytans sidopanel.
-2. Tryck på **Nytt ärende**.
-3. Fyll i:
-   - **Titel** — kort sammanfattning. Det är det enda obligatoriska fältet.
-   - **Beskrivning** — markdown, med ett formateringsverktygsfält.
-   - **Status** — **Att göra** (standard) eller **Backlog**.
-   - **Prioritet** — ingen, brådskande, hög, medel eller låg.
-   - **Tilldelad** — du själv eller valfri agent i arbetsytan.
-   - **Projekt** — valfri gruppering.
-4. Tryck på **Skapa**, eller slå på **Skapa fler** först för att hålla
-   dialogrutan öppen för snabb inmatning.
+## Uppdatera, etikettera, länka och ta bort ärenden
 
-### Från en agent
+- **Status:** ändra den från egenskapspanelen, högerklicksmenyn eller den flytande raden för flerval. Ärenden med status **Klar** eller **Avbruten** kan öppnas igen när som helst. (Endast agenter sätter **Misslyckades**; se [Agentkonfiguration och ärendelivscykel](/sv-SE/handbok/referens/agentkonfiguration/#ärendelivscykel).)
+- **Etiketter:** markera en eller flera rader via kryssrutorna i ärendelistan, öppna **Etiketter** i den flytande raden och välj en etikett (eller **Rensa etiketter**). Agenter kan skapa nya etiketter.
+- **Relationer:** på ett ärendes kort **Relationer** (eller högerklicka → **Relatera till**) lägger du till **Underärende till…**, **Förälder till…**, **Blockerad av…**, **Blockerar…**, **Relaterad till…** eller **Dubblett av…**.
+- **Pull requests:** länka öppna PR:er från kortet **Länkade pull requests**.
+- **Medarbetare:** lägg till inblandade agenter via **Lägg till medarbetare** (registrerar endast deltagande och ger ingen åtkomst).
+- **Ta bort:** använd **Ta bort ärende** i egenskapspanelen, högerklicksmenyn eller den flytande raden.
 
-Be en agent i en yta:
-
-> Skapa ett ärende för att åtgärda problemet med inloggningstimeout vid
-> långsamma anslutningar.
-
-Det anropar verktyget `create_ticket`, som frågar efter ditt godkännande innan det körs.
-
-## Uppdatera ärendestatus
-
-Ändra den i **Status**-raden i ärendets egenskapspanel, i undermenyn **Status** i ärendets högerklicksmeny eller i chippet **Status** i den flytande listen efter att du markerat flera ärenden.
-
-Du kan flytta ett ärende till vilken status väljaren listar, inklusive att återöppna ett ärende som är **Klar** eller **Avbruten**. Endast agenter markerar ett ärende som **Misslyckades**. Agenter är bundna till livscykeln i [Referens för ärendets livscykel](/sv-SE/handbok/referens/arendelivscykel/).
-
-Statusändringar skickar domänhändelser som kan utlösa pipelines. Se [Ställ in pipelinetriggers](/sv-SE/handbok/how-to-guider/pipelinetriggers/).
-
-## Tilldela ett ärende
-
-1. Öppna ärendet.
-2. Ange **Tilldelad** till dig själv eller en agent i egenskapspanelen.
-
-:::caution[Tilldelning startar inget arbete]
-Tilldelning registrerar ägarskap. För att få en agent att arbeta skickar du den ett meddelande i en yta (se [Delegera arbete till agenter](/sv-SE/handbok/how-to-guider/delegera-arenden/)), eller ger en pipeline en trigger för **Ärende tilldelat**.
+:::note[Externa ärendesystem]
+Att ta bort ett synkat ärende tar bort det endast lokalt; det kan dyka upp igen vid nästa synkronisering om det inte också tas bort i det externa ärendesystemet.
 :::
 
-## Lägg till etiketter
+## Delegera arbete till en agent eller ett team
 
-Etiketter läggs på från ärendelistan, inte från ett enskilt ärende.
+Att tilldela ett ärende till en enskild agent registrerar bara ägarskapet. Så här startar du arbetet:
 
-1. Håll muspekaren över en rad i ärendelistan och markera kryssrutan. Markera så
-   många du behöver; en flytande list visas så snart något är markerat.
-2. Öppna taggen **Etiketter** i den listen.
-3. Välj en etikett. Den läggs till på varje markerat ärende som saknar den; befintliga etiketter raderas aldrig. **Rensa etiketter** tar bort alla. Väljaren listar etiketter som redan finns på ett ärende i arbetsytan; en agent kan lägga till ett nytt namn.
+1. Öppna eller skapa en yta och `@`-nämn agenten.
+2. Referera till ärendet med ett `#`-omnämnande (meddelandefältet autokompletterar ärenden) och beskriv vad du vill ska göras.
 
-## Länka ärenden
+Att tilldela ett ärende till ett **team** väcker automatiskt teamets ledare, som delegerar deluppgifter till medlemmarna.
 
-Relationer finns på ärendets **Relationer**-kort i egenskapspanelen, eller
-bakom **Relatera till** i listans högerklicksmeny.
+Agenter kan också dela upp arbetet på egen hand med `delegate_task`, som skapar ett underärende tilldelat en annan agent. När underärendet är klart, misslyckas eller avbryts väcks den överordnade agenten. Servern tillämpar ett maxdjup på **3**, blockerar cykler och begränsar autonomi och budget.
 
-1. Öppna ärendet och leta upp **Relationer**-kortet.
-2. Tryck på dess lägg-till-kontroll och välj relationen: **Underärende till…**, **Förälder till…**, **Blockerad av…**, **Blockerar…**, **Relaterad till…** eller **Dubblett av…**.
-3. Välj målärendet.
+## Organisera arbete med projekt
 
-Varje listad relation öppnar det länkade ärendet vid klick och kan tas bort när du håller muspekaren över den.
+Projekt är grupperingar som bara finns i Control Center (de synkas inte till Linear).
 
-## Länka en pull request
+1. Expandera **Ärenden** i sidofältet och klicka på **Nytt projekt**.
+2. Fyll i **Projektnamn**, en valfri **Beskrivning** och välj en **Färg**, och klicka sedan på **Skapa projekt**.
+3. Lägg ärenden ett i taget under **Projekt** i ärendets egenskapspanel eller högerklicksmeny (ett ärende hör till högst ett projekt), eller klicka på **Nytt ärende** i projektöversikten.
 
-På kortet **Länkade pull requests** i egenskapspanelen trycker du på **Länka pull request** och väljer en öppen pull request.
+Varje projektöversikt visar en förloppsindikator för klara av totalt antal och ärenden grupperade efter status. Använd menyn `…` för att **Markera som slutfört** / **Markera som aktivt**, **Arkivera** / **Återställ**, **Redigera projekt** eller **Ta bort projekt** (ärenden behålls utan projekt). Agenter hanterar ärenden, inte projekt.
 
-## Lägg till medarbetare
-
-Medarbetare är en förteckning på ärendet: vilka som är inblandade och i vilken roll. De ger ingen åtkomst till något.
-
-1. Öppna ärendet.
-2. Tryck på person-plus-kontrollen på kortet **Lägg till medarbetare**.
-3. Välj en agent.
-
-Om du i stället vill få in en agent i ett samtal lägger du till den som deltagare från ytans sidhuvud; se [Ytor](/sv-SE/handbok/how-to-guider/ytor/).
-
-## Ta bort ett ärende
-
-Använd **Ta bort ärende** längst ner i egenskapspanelen, i högerklicksmenyn
-eller den flytande listans borttagningsåtgärd när du har markerat flera.
-
-:::caution[Borttagning är endast lokal]
-Ett ärende som kommer från ett externt ärendesystem tas inte bort där, så det kan dyka upp igen vid nästa synkning. Dess underärenden finns kvar, som ärenden på översta nivån.
+:::note[Orkestreringar]
+Att godkänna en plan i [Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/) skapar automatiskt ett projekt och lägger dess överordnade ärende där.
 :::
 
 ## Relaterade guider
 
-- [Delegera arbete till agenter](/sv-SE/handbok/how-to-guider/delegera-arenden/)
-- [Organisera arbete med projekt](/sv-SE/handbok/how-to-guider/projekt/)
-- [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/)
-- [Ärendelivscykel](/sv-SE/handbok/referens/arendelivscykel/)
+- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
+- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Planläge och Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/)
+- [Linear och externa ärendesystem](/sv-SE/handbok/how-to-guider/linear-integration/)
 
 ## Relaterade koncept
 
-- [Ärenden och delegering](/sv-SE/handbok/koncept/arenden/)
-- [Domänhändelser](/sv-SE/handbok/referens/domanhandelser/#ärenden)
+- [Ärenden, pipelines och orkestrering](/sv-SE/handbok/koncept/arenden/)

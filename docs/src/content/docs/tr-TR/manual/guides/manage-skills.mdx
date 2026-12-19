@@ -1,101 +1,65 @@
 ---
-title: Becerileri kurma ve yönetme
-description: Çalışma alanı becerilerini tarama kapısından geçirerek kurun ve güncelleyin, ardından kaydedilmiş sürümleri bütçeli beceri değerlendirmeleriyle karşılaştırın.
+title: Beceriler ve çalışma alanı belleği
+description: Ajanların yeniden kullanabileceği becerileri kurun, tarayın ve değerlendirin; ajanların hatırladığı olguları, politikaları ve iyileştirme önerilerini inceleyip düzeltin.
 slug: tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme
-sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
+sourceHash: 64322514a0de65664948bcf949ba63662711c567
 ---
 
-Beceriler **Ayarlar → Çalışma alanı → Beceriler** bölümünde, iki sekmede bulunur: **Yüklü** (bu çalışma alanının becerileri; **Yeni beceri** düzenleyicisi dahil) ve **Kaynaklar** (kurulum yapılacak GitHub depoları). Yüklediğiniz beceriler yalnızca bu çalışma alanına aittir.
+**Beceriler**, ajanlara uzmanlık gerektiren görevler için yeniden kullanılabilir talimatlar verir. **Bellek**, ajanların çalışma alanınız hakkında öğrendiklerini aranabilir olgular, etkin politikalar ve çalışma notları olarak saklar.
 
-Bir kaynak deposu güvenilmezdir: adı, açıklaması ve yıldız sayısı onu sahiplenen kişi tarafından yazılır. Her kurulum ve her kaydetme işlemi, bir şey diske ya da bir ajan istemine ulaşmadan önce antivirüs taramasından geçer. Geçen bir tarama bir kabul denetimidir; bir becerinin güvenli ya da faydalı olduğunun kanıtı değildir. Bkz. [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/#beceriler).
+## Becerileri kurma ve yönetme
 
-## Beceri deposu ekleme
+**Ayarlar → Çalışma alanı → Beceriler** bölümünü açın (**Yüklü** sekmesinde **Yeni beceri** bulunur; **Kaynaklar** GitHub depolarını listeler). Beceriler çalışma alanına özgüdür ve her kurulum veya kaydetme işlemi önce bir tedarik zinciri taramasından geçer (**Geçti**, **Uyarı** veya **Karantinada**; karantinadaki kurulumlar açık bir geçersiz kılma onayı gerektirir. Geçen bir tarama bir kabul kontrolüdür, garanti değildir).
 
-1. **Ayarlar → Çalışma alanı → Beceriler** yolunu açın ve **Kaynaklar**
-   sekmesine geçin.
-2. **Depo ekle** düğmesine basın.
-3. Bir GitHub depo URL'si yapıştırın, örneğin
-   `https://github.com/anthropics/skills`, ve onaylayın.
+1. **Kaynaklar** bölümünde **Depo ekle**'ye tıklayın ve bir GitHub URL'si yapıştırın (ör. `https://github.com/anthropics/skills`). Beceriler, bir `SKILL.md` dosyası içeren klasörlerdir.
+2. Bir beceri kartına tıklayarak README'sini, **Tarama kararı** değerini ve dosya sayısını inceleyin, ardından **Yükle**'ye tıklayın (`skills-lock.json` içinde commit'i sabitler).
+3. **Güncelleme var** göründüğünde **Güncelle**'ye tıklayın (karantinadaki güncellemeler reddedilir; mevcut sabitlemeniz yerinde kalır).
+4. **Çağır:** herhangi bir yazı alanından `/skill:<name>` (çalışma alanı veya ajan becerisi) ya da `/skill:<repo>:<name>` (depoya özgü beceri) yazın.
+5. **Yüklemeyi kaldır**, beceriyi ve kilit sabitlemesini siler. Bir kaynak depoyu kaldırmak, zaten kurulmuş becerileri korur.
 
-Bir deponun becerileri, bir `SKILL.md` içeren dizinlerdir. Depo hiç beceri göstermiyorsa, içindeki hiçbir dizin bu kurala uymuyordur.
-
-## Beceri kurma
-
-1. Kenar çubuğunda depoyu seçin ve bir becerinin kartına tıklayın. Ayrıntı görünümünde README, arkasındaki yetenekler ve bulgularla birlikte **Tarama kararı** (**Geçti**, **Uyarı** veya **Karantinada**) ve kaç dosya yazdığı gösterilir.
-2. **Yükle** düğmesine basın.
-3. **Karantinada** bir beceri için, **Riski anlıyorum — yine de yükle** seçeneğini işaretleyene kadar yükleme devre dışı kalır. Bu geçersiz kılma kaydedilir.
-
-Önizleme, bir yüklemenin yazacağı tam dosyaları tarar; dolayısıyla gördüğünüz karar, yüklemenin alacağı karardır. Yükleme, beceriyi `skills-lock.json` içinde geldiği commit’e sabitler. **Ad kullanımda** olarak işaretli bir kart, yerelde başka bir becerinin o adı zaten sahiplendiği anlamına gelir; önce o beceriyi kaldırın.
-
-## Becerileri zaman içinde güncelleme
-
-Depo, sabitlediğiniz commit’in ötesine geçtiğinde bir kart **Güncelleme var** gösterir. Ayrıntı görünümünü açın ve **Güncelle** düğmesine basın. Bir güncelleme aynı taramadan geçer; karantinaya alınan yeni bir sürüm reddedilir ve sahip olduğunuz sürüm yerinde kalır.
+:::note[Depoya özgü beceriler]
+Depolar becerilerini `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` veya `skills/` altında sunabilir. Ajanlar, etkin deponun becerilerini aynı taramadan geçirdikten sonra otomatik yükler (karantinadaki depo becerileri hiçbir geçersiz kılma olmaksızın alıkonur).
+:::
 
 ## Bir beceriyi değerlendirme
 
-1. **Ayarlar → Çalışma alanı → Beceriler** yolunu açın, yüklü beceriyi seçin ve
-   varsa düzenlemeleri kaydedin. **Beceri değerlendirmesi** altında paket
-   hash'ini kontrol edin.
-2. **Değerlendirmeyi başlat** seçeneğini seçin. Becerinin amacına uyan bir **Görev kümesi** ve bir **Adaptör** seçin: **Yerleşik harness**, yapılandırılmış bir sağlayıcıyı ve araç kullanabilen bir modeli kullanır; **Claude CLI** ise varsayılan yönetilen Claude hesabını ve somut bir model tanımlayıcısını kullanır (önce **Ayarlar → Sunucu → Model sağlayıcıları → Claude Code hesapları** altında oturum açın).
-3. Aşağıdaki tablodan bir **Karşılaştırma** seçin.
-4. **Görev başına tekrar** (1–20) ve **Bütçe (ABD senti)** değerlerini ayarlayın.
-   Örneğin `100`, 1 ABD doları demektir. Ücretli sağlayıcı çalışmasına izin
-   vermek için **Değerlendirmeyi başlat** seçeneğini seçin.
-5. Kampanyayı **Gözlemlenebilirlik → Kalite** altında izleyin ya da beceri
-   panelindeki **Kaliteyi aç** üzerinden geri dönün.
+Bir beceriyi benimsemeden veya güncellemeden önce işe yarayıp yaramadığını ölçün:
+
+1. Kurulu beceriyi açın (önce düzenlemeleri kaydedin), **Beceri değerlendirmesi** altında paket karmasını (hash) kontrol edin ve **Değerlendirmeyi başlat**'a tıklayın.
+2. Bir **Görev kümesi**, **Adaptör** (**Yerleşik harness** veya **Claude CLI**), **Karşılaştırma** modu, **Görev başına tekrar** (`1–20`) ve **Bütçe (ABD senti)** seçin.
+3. Sonuçları **Gözlemlenebilirlik → Kalite** bölümünde izleyin. Erken durdurmak için **Çalıştırmayı iptal et**'e, kanıtı dışa aktarmak için **Gizlenmiş JSON'u kopyala**'ya tıklayın.
 
 | Karşılaştırma | Yanıtladığı soru |
 | --- | --- |
-| **Yok ve mevcut karşılaştırması** | Bu becerinin normal keşfi ve kullanımı, ona sahip olmamaya kıyasla sonucu iyileştiriyor mu? |
-| **Önceki ve mevcut karşılaştırması** | Güncelleme, daha önce kaydedilmiş bir sürüme kıyasla davranışı koruyor ya da iyileştiriyor mu? |
-| **Zorunlu yükleme ve yokluk karşılaştırması** | İçerik açıkça yüklendiğinde yardımcı olabiliyor mu? Bu, yükleme sorunlarını teşhis eder; normal keşfi göstermez. |
-| **Bileşim** | Adayın eklenmesi seçili ortam becerilerine yardımcı oluyor mu, yoksa onlarla çakışıyor mu? Temel sürüm, aynı ortam envanterini aday olmadan korur. |
+| **Yok ve mevcut karşılaştırması** | Bu becerinin normal keşfi sonucu iyileştiriyor mu? |
+| **Önceki ve mevcut karşılaştırması** | Bir düzenleme, daha önce değerlendirilmiş bir sürüme göre iyileşme sağlıyor mu? |
+| **Zorunlu yükleme ve yokluk karşılaştırması** | İçerik açıkça yüklendiğinde yardımcı olabiliyor mu? |
+| **Bileşim** | Diğer ortam becerileriyle birlikte yardımcı oluyor mu, yoksa çakışıyor mu? |
 
-**Önceki ve mevcut karşılaştırması** kampanya geçmişinden bir paket hash'i
-gerektirir. Temel sürüm olarak kullanmak istiyorsanız, değiştirmeden önce bir
-sürümü değerlendirin; rastgele Git geçmişi içe aktarılmaz.
+Abonelik planlarında bütçe, API eşdeğeri kullanım üzerinde bir durdurma eşiğidir; API anahtarı sağlayıcıları çağrı başına maliyeti önceden ayırır. Gelecekteki düzenlemeleri otomatik değerlendirmek için (varsayılan olarak kapalı) bir çalışma alanı yöneticisi **Güncelleme ilkesi yapılandırması** altında bir temel kampanya seçer ve **Güncelleme değerlendirmeleri**'ni etkinleştirir.
 
-Bir Claude ya da Codex aboneliğinde bütçe, bir fatura sınırı değil, API eşdeğeri kullanım üzerinde bir durdurma eşiğidir: devam eden bir çağrı bu eşiği aşabilir, ardından başka çağrı başlamaz. Küçük bir bütçe karşılaştırmayı kısmi bırakabilir. API anahtarı sağlayıcıları her çağrının maliyetini önceden ayırır ve bir çağrı bütçeden fazlasını gerektirdiğinde başlatmayı reddedebilir; hata modeli ve asgari tutarı adlandırır. Daha ucuz bir model seçin ya da bütçeyi artırın.
+## Çalışma alanı belleğini inceleme ve düzeltme
 
-Kaydedilmemiş düzenlemeler, kullanılamayan bir hash ve salt okunur demo modu başlatmayı devre dışı bırakır. Sunucu ayrıca çalışma alanı ve depo erişimini, tarama karantinasını, eylem ilkesini, model desteğini, fiyatlandırmayı ve yürütme muhafazasını denetler. Başarısız bir denetimi atlamak yerine çözün.
+**Ayarlar → Çalışma alanı → Bellek** bölümünü açın (ajanlar belleğe yazar, siz düzenlersiniz):
 
-### Okuma, iptal ve dışa aktarma
+- **Olgular:** türe, kapsama (çalışma alanı veya depo), **En son** / **Güven** sıralamasına veya **Geçersiz kılındı** durumuna göre arayın ve filtreleyin. Bir olguya tıklayarak **Düzenle** veya **Sil** seçeneğini kullanın.
+- **Politikalar:** alana göre gruplanır. **Devre dışı bırak** / **Etkinleştir** kullanın (yalnızca etkin politikalar istemlere girer) ya da bir politikayı açıp kuralını veya rolünü düzenleyin ya da silin.
+- **İyileştirmeler:** doğrulanmış bir hedeften veya `/refine` komutundan sonra oluşturulan önerileri (olgular, politikalar, ajan notları veya beceri düzenlemeleri) inceleyin. **Kabul et** veya **Reddet**'e tıklayın (değişmemişse kabul **Geri alındı** işlemiyle geri alınabilir). Beceri ve çalışma alanı genelindeki politika önerileri bir çalışma alanı yöneticisi gerektirir; beceri düzenlemeleri için önce **Değerlendirme çalıştır** gerekir.
+- **Bilgi grafiği:** alanların, konuların, olguların ve politikaların görsel haritası; politikaları yan panelden doğrudan açıp kapatabilirsiniz.
 
-Kısmi, eski ve karara bağlanmamış sonuçlar (**Karar yok (kanıt yetersiz)**) bir revizyonu benimsemek için öneri değildir. Tek tek denemeleri açarak beceri yüklemelerini, araç olaylarını, hataları ve doğrulayıcı kanıtını görün. **Çalıştırmayı iptal et** sıradaki ya da etkin işi durdurur; tamamlanmış denemeler kalır ve harcanan kullanım geri ödenmez. **Gizlenmiş JSON’u kopyala** sınırlı bir kanıt dışa aktarımını kopyalar. Kanıtın nasıl okunacağı için bkz. [Değerlendirmeler ve kalite](/tr-TR/kilavuz/kavramlar/evaller-ve-kalite/).
+Bir ajanın özel çalışma notlarını düzenlemek için **Ayarlar → Çalışma alanı → Ajanlar → `<agent>` → Bellek** bölümünü açın.
 
-### Güncellemelerden sonra yeniden değerlendirme
-
-Ücretli yeniden değerlendirme **varsayılan olarak kapalıdır**. Güncel revizyonu değerlendirdikten sonra bir çalışma alanı yöneticisi **Güncelleme ilkesi yapılandırması** altında bir kampanya seçer ve **Güncelleme değerlendirmeleri** seçeneğini açar. Sonraki her içerik değişikliği, o kampanyanın ayarlarıyla bütçeli bir çalıştırma başlatır. Kapatmak gelecekteki çalıştırmaları durdurur; **Çalıştırmayı iptal et** ise zaten başlamış olanı durdurur.
-
-## Bir becerinin yüklemesini kaldırma, bir depoyu kaldırma
-
-**Yüklemeyi kaldır** (yüklü bir becerinin ayrıntı görünümünde ya da Yüklü sekmesinde silme), becerinin dizinini ve kilit pinini birlikte kaldırır.
-
-**Bir depoyu kaldırmak** kenar çubuğundan yalnızca kataloğu kaldırır: ondan yüklediğiniz beceriler yüklü kalır ve güncellenmeye devam eder.
-
-## Beceri çağırma
-
-Beceriler kendi ad alanları altında çağrılır, böylece yerleşik slash
-komutlarıyla (`/plan`, `/goal`, `/loop`, `/compact`) asla çakışmazlar:
-
-- `/skill:<name>` — bu çalışma alanında kurulu ya da ajana bağlı bir beceri
-- `/skill:<repo>:<name>` — bu alanda çalışma kopyası hazırlanmış bir deponun
-  sunduğu beceri
-
-## Depo kapsamlı beceriler
-
-Çalışma kopyası hazırlanmış bir depo, kendi becerilerini `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` ya da `skills/` altında sunabilir. Bunlar bu sayfa üzerinden **kurulmaz**. Bir ajan yalnızca o anda çalıştığı deponun becerilerini taşır; ajan taşındığında beceriler de değişir. Depo becerileri aynı taramadan geçer; karantinaya alınan bir beceri, hiçbir geçersiz kılma olmadan alıkonur.
-
-Bkz. [Depoya özel beceriler](/tr-TR/kilavuz/kavramlar/ajan-modeli/#depoya-özel-beceriler) ve
-[Slash komutları](/tr-TR/kilavuz/referans/slash-komutlari/).
+:::note[Anlamsal arama]
+Ajanlar, olguları anlama göre sıralamak için `search_memory` çağırır. Ajanlar belleğe yazmadan *önce* gömme modelini **Ayarlar → Sunucu → Bakım → Anlamsal arama** altında yükleyin (daha önce yazılmış olgular sonradan gömülmez).
+:::
 
 ## İlgili kılavuzlar
 
-- [Bir ajanla sohbet etme](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/)
 - [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
-- [Çalışma alanı belleğini yönetin](/tr-TR/kilavuz/nasil-yapilir/bellegi-yonetme/): ajanların önerdiği beceri değişiklikleri
+- [Uzun süreli hedefler](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)
+- [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
 
 ## İlgili kavramlar
 
-- [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/)
+- [Bellek ve kod zekâsı](/tr-TR/kilavuz/kavramlar/bellek-ve-bilgi/)
 - [Eval’ler ve kalite](/tr-TR/kilavuz/kavramlar/evaller-ve-kalite/)

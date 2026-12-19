@@ -1,92 +1,72 @@
 ---
-title: Pianificazioni e risvegli
-description: Risveglia un agente più tardi, su una pianificazione o quando succede qualcosa, vedi cosa è in attesa e cosa succede al riavvio o al limite di utilizzo.
+title: Pianificazioni e risvegli su eventi
+description: Risveglia gli agenti più tardi a intervalli, con cron o su evento di repository invece di interrogarli, e gestisci i risvegli in attesa e i limiti.
 slug: it-IT/manuale/guide/pianificazioni-risvegli
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Un agente non dorme né controlla in continuo mentre attende. L'agente, o tu, imposta un **risveglio**: una richiesta durevole di avviare o proseguire l'esecuzione dell'agente in una conversazione, a un orario o quando succede qualcosa. I risvegli sono conservati nel database dello spazio di lavoro, quindi sopravvivono a un riavvio.
+Gli agenti non dormono né interrogano mentre attendono. Invece, tu o l'agente pianifica un **risveglio**: una voce durevole nel database che avvia o riprende un'esecuzione a un orario stabilito o quando si verifica un evento, sopravvivendo ai riavvii del server.
 
-## Pianifica tu stesso un agente
+## Crea una pianificazione
 
-Scrivi uno di questi comandi nel compositore di una conversazione:
+Digita `/loop` (parte subito) oppure `/schedule` (attende il suo orario) in un campo di composizione qualsiasi:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` senza `every` è a ritmo autonomo: dopo ogni esecuzione l'agente sceglie il ritardo successivo, da 1 a 60 minuti. Ogni forma è in [Comandi slash](/it-IT/manuale/riferimento/comandi-slash/).
+- `--max <N>` limita le esecuzioni; `--days <N>` imposta la durata (predefinita 30, massimo 365); `--budget <dollars>` limita la spesa totale (predefinita `$50` o il valore predefinito dello spazio di lavoro).
+- `HH:MM` e cron usano il fuso orario dello spazio di lavoro; i timestamp ISO senza offset usano UTC. Il campo di composizione mostra in anteprima quando scatta e convalida prima dell'invio.
 
-- `--max <N>` limita le esecuzioni, `--days <N>` termina la pianificazione dopo quel numero di giorni (30 per impostazione predefinita, 365 al massimo) e `--budget <dollars>` limita la spesa totale della pianificazione (altrimenti il budget predefinito dello spazio di lavoro, inizialmente 50 dollari).
-- `/loop` avvia la prima esecuzione subito. `/schedule` attende il suo orario. Gli orari `HH:MM` e quelli cron sono letti nel fuso orario dello spazio di lavoro; un orario ISO senza offset è in UTC.
+Oppure creane una graficamente in **Impostazioni → Spazio di lavoro → Pianificazioni → Nuova pianificazione** (disponibile anche per mettere in pausa, riprendere o eliminare sul **telefono**, dove **Ripeti** avvia un prompt ricorrente).
 
-Il compositore ti aiuta a scriverli. Una riga sopra il testo riporta il comando: quando si attiva, quando termina e cosa manca ancora. Se premi Invio su un comando che non può essere letto, quella riga dice cosa non va e la tua bozza resta.
+## Monitoraggi su evento impostati dagli agenti
 
-Puoi anche creare una pianificazione in **Impostazioni → Spazio di lavoro → Pianificazioni** con **Nuova pianificazione**: scegli lo spazio, la conversazione e l'agente, quando si attiva, da cosa parte ogni esecuzione, una fine, un limite di esecuzioni e un limite di spesa.
-
-## Cosa pianificano gli agenti
-
-Gli agenti usano lo strumento `wake_me` per le stesse cose, e per i monitoraggi:
+Gli agenti usano `wake_me` per le pianificazioni (massimo 30 giorni, predefinito 7) e per i **monitoraggi**, `list_wakes` per ispezionarli e `cancel_wake` per rimuoverli:
 
 | Monitoraggio | Si attiva quando |
 | --- | --- |
-| `on:pr_checks` | I controlli della pull request dello spazio terminano |
-| `on:pr_review` | La pull request dello spazio riceve una revisione o una risposta |
-| `on:pr_merged` | La pull request dello spazio viene unita |
-| `on:environment` | Un'attività dell'ambiente dello spazio termina, oppure l'ambiente diventa pronto |
-| `on:ticket:<id>` | Un ticket raggiunge uno stato finale |
+| `on:pr_checks` | I controlli della PR terminano (supporta `owner/repo#N`) |
+| `on:pr_review` | La pull request riceve una revisione o una risposta |
+| `on:pr_merged` | La PR viene unita |
+| `on:environment` | Un'attività dell'ambiente dello spazio termina oppure l'ambiente diventa pronto |
+| `on:ticket:<id>` | Il ticket si conclude |
 | `on:pipeline_run:<id>` | Un'esecuzione di pipeline termina |
 
-- Un monitoraggio di pull request ascolta la pull request dello spazio, oppure una pull request che indica (`on:pr_checks:acme/shop-ui#12`).
-- Le azioni dell'agente stesso non attivano i suoi monitoraggi.
-- La pianificazione di un agente deve avere un limite di esecuzioni o una fine. Termina dopo 7 giorni per impostazione predefinita e al massimo 30.
-- Un agente elenca ciò che ha in attesa con `list_wakes`, e annulla ciò che ha impostato lui stesso con `cancel_wake`.
-- Con l'harness integrato, un agente può anche avviare un comando [in background](/it-IT/manuale/riferimento/strumenti-agente/#bash-in-background) ed essere risvegliato quando termina.
+Le azioni dell'agente stesso non attivano mai i suoi monitoraggi. Sull'harness integrato, anche i comandi `bash` in background risvegliano l'agente quando terminano.
 
-## Vedi cosa è in attesa
+## Ispeziona e controlla i risvegli
 
-**Nella conversazione.** Quando dei risvegli attendono un agente, un chip nell'intestazione dello spazio mostra quanti sono (**2 risvegli**, oppure **1 trattenuto**) e apre l'elenco; la sezione **Risveglia** del pannello **Generale** mostra lo stesso elenco. Ogni risveglio indica da dove arriva (**Obiettivo**, **Pianificazione**, **Monitoraggio**, **Risposta da** un agente, **Limite ripristinato**, **Ripristino**, …), quando è previsto e perché è trattenuto.
+- **In una conversazione:** fai clic sul chip dei risvegli nell'intestazione dello spazio (ad esempio `2 wakes` / `1 held`) oppure apri **Generale → Risvegli**.
+  - **Consegna subito / Riprendi:** solo la persona per conto della quale agisce il risveglio.
+  - **Annulla risveglio:** chiunque abbia accesso allo spazio.
+- **Pagina Pianificazioni** in **Impostazioni → Spazio di lavoro → Pianificazioni**: elenca pianificazioni e monitoraggi per stato (con i prossimi 3 orari cron). Chiunque abbia accesso allo spazio può **Pausa** / **Elimina**; solo il proprietario (o l'amministratore per le pianificazioni degli agenti senza proprietario) può **Riprendi** / **Prolunga**.
 
-| Pulsante | Cosa fa | Chi può |
-| --- | --- | --- |
-| **Consegna ora** | Consegna subito un risveglio in attesa | Solo la persona per cui agisce il risveglio |
-| **Riprendi** | Rilascia un risveglio trattenuto | Solo la persona per cui agisce il risveglio |
-| **Annulla risveglio** | Lo annulla | Chiunque abbia accesso allo spazio |
+Le esecuzioni pianificate non si uniscono mai a un turno già in corso (le attivazioni con turno occupato vengono saltate in silenzio, a meno che non sia configurata l'attesa) e non inviano alcuna notifica se terminano correttamente senza menzionare nessuno.
 
-**La pagina Pianificazioni.** **Impostazioni → Spazio di lavoro → Pianificazioni** elenca ogni pianificazione e monitoraggio che puoi vedere, raggruppati per stato; una pianificazione cron mostra le sue prossime tre volte nel tuo fuso orario.
+## Riavvii, arresti e limiti di utilizzo
 
-| Azione | Chi può |
-| --- | --- |
-| **Pausa**, **Elimina** | Chiunque abbia accesso allo spazio |
-| **Riprendi**, **Prolunga** | Solo il suo proprietario (un admin dello spazio di lavoro per una pianificazione creata da un agente senza una persona) |
-
-Sul telefono, **Ripeti** nella schermata degli obiettivi avvia un prompt ripetuto (ogni tot minuti o ore, oppure a ritmo autonomo) con un limite di spesa e una fine, e la schermata **Pianificazioni** mette in pausa, riprende ed elimina le pianificazioni.
-
-## Come viene eseguita una pianificazione
-
-- L'esecuzione di una pianificazione non si unisce mai a un'esecuzione già in corso. Se l'agente è occupato quando scatta una pianificazione a orario, quell'attivazione viene saltata in silenzio, a meno che la pianificazione non attenda che l'agente sia libero.
-- Un'esecuzione avviata da una pianificazione o da un monitoraggio che termina senza problemi non ti notifica, a meno che non nomini qualcuno.
-
-## Arresto, riavvio e limiti di utilizzo
-
-- **Ferma.** Premere **Ferma** sull'esecuzione di un agente trattiene i suoi risvegli in attesa (quelli che non appartengono a un obiettivo) e i messaggi che hai messo in coda per lui. Attendono **Riprendi** o **Invia i messaggi trattenuti**.
-- **Un riavvio del server.** Un'esecuzione che hai avviato tu non viene rieseguita da sola: lascia un risveglio **Ripristino** in attesa e continua quando premi **Riprendi**.
-- **Un limite di utilizzo del provider.** Quando un'esecuzione si ferma al limite di utilizzo di un provider e il provider indica quando si ripristina (entro 7 giorni), l'esecuzione viene messa in pausa. Un'esecuzione avviata dal server, come un segmento di un obiettivo o l'esecuzione di una pianificazione, riprende da sola 30 secondi dopo il ripristino. Un'esecuzione che hai avviato tu attende te: la conversazione mostra **In pausa per** il **limite di utilizzo del provider. Il limite si ripristina alle** un orario, con **Riprendi** (solo tu) e **Annulla** (chiunque nello spazio).
+- **Pulsante di arresto:** trattiene i risvegli in attesa non legati a un obiettivo e i messaggi di guida in coda finché non fai clic su **Riprendi** / **Invia i messaggi trattenuti**.
+- **Riavvio del server:** le esecuzioni avviate dall'utente interrotte lasciano un risveglio **Ripristino** trattenuto in attesa di **Riprendi** (non ripartono mai senza una richiesta).
+- **Limite di utilizzo del provider:** le esecuzioni avviate dal server riprendono automaticamente 30s dopo il ripristino (se il ripristino avviene entro 7 giorni); le esecuzioni avviate dall'utente si mettono in pausa con **Riprendi** / **Annulla**.
 
 ## Limiti dello spazio di lavoro
 
-Un admin dello spazio di lavoro imposta i limiti nella stessa pagina, sotto l'elenco:
+Gli amministratori configurano i valori predefiniti in **Impostazioni → Spazio di lavoro → Pianificazioni**:
 
-- **Limiti delle pianificazioni**: quante pianificazioni attive o in pausa un agente può avere in una conversazione (10), nello spazio di lavoro (50) e in tutto lo spazio di lavoro (500); il limite di spesa predefinito di una pianificazione (50 dollari); e il fuso orario usato dalle pianificazioni cron e dal riepilogo giornaliero (UTC inizialmente).
-- **Quando nessuno risponde**: quanto tempo un'esecuzione avviata dal server attende la risposta o l'approvazione di una persona (72 ore per impostazione predefinita), e l'ora del riepilogo giornaliero. Vedi [Quando nessuno risponde](/it-IT/manuale/guide/persegui-obiettivo/#quando-nessuno-risponde).
+- **Limiti delle pianificazioni:** limiti di attive/in pausa per conversazione (`10`), per agente (`50`), per spazio di lavoro (`500`), limite di costo predefinito (`$50`) e fuso orario (`UTC`).
+- **Quando nessuno risponde:** timeout di approvazione/domanda per le esecuzioni avviate dal server (predefinito **72 ore**, intervallo da 1 h a 7 g) e ora del riepilogo giornaliero.
 
-## Vedi anche
+## Guide correlate
 
-- [Persegui un obiettivo](/it-IT/manuale/guide/persegui-obiettivo/)
-- [Agenti che lavorano insieme](/it-IT/manuale/guide/agenti-insieme/)
-- [Comandi slash](/it-IT/manuale/riferimento/comandi-slash/)
-- [Strumenti di risveglio e obiettivo](/it-IT/manuale/riferimento/strumenti-mcp/#strumenti-di-risveglio-e-obiettivo)
+- [Obiettivi di lunga durata](/it-IT/manuale/guide/persegui-obiettivo/)
+- [Esegui agenti in parallelo e insieme](/it-IT/manuale/guide/agenti-in-parallelo/)
+- [Pipeline e trigger](/it-IT/manuale/guide/crea-pipeline/)
+
+## Concetti correlati
+
+- [Come funzionano gli agenti](/it-IT/manuale/concetti/modello-agenti/)

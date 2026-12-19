@@ -225,6 +225,7 @@ class _DocumentHistoryDrawerState extends ConsumerState<DocumentHistoryDrawer> {
       data: (revision) => widget.kind == DocumentKind.canvas
           ? CanvasLibraryGate(
               builder: (context, _, revisionPreview) => revisionPreview(
+                workspaceId: _doc.workspaceId,
                 source: revision.content,
                 semanticLabel: l10n.documentHistoryRevision(
                   selected.revisionNumber,

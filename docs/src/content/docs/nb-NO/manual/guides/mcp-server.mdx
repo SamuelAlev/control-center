@@ -1,44 +1,24 @@
 ---
-title: Bruk MCP-serveren
-description: Pek en ekstern MCP-klient mot Control Centers verktøyserver, send bærertokenet, og gi agentene dine verktøyene til andre MCP-servere.
+title: Koble til MCP-klienter og -servere
+description: Eksponer Control Centers verktøy over MCP til eksterne editorer og CLI-er, og koble eksterne arbeidsområde- eller personlige MCP-servere til agentene dine.
 slug: nb-NO/handbok/slik-gjor-du/mcp-server
-sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
+sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
 ---
 
-Denne guiden viser deg hvordan du kobler en ekstern MCP-klient (Claude Code, en editor, MCP Inspector) til Control Centers egen verktøyserver, og hvordan du kobler til andre MCP-servere hvis verktøy agentene dine får.
+Control Center fungerer på **begge sider** av MCP: den tilbyr sitt eget verktøyregister til eksterne klienter (som Claude Code eller editorer), og den kobler seg til tredjeparts MCP-servere slik at agentene dine kan bruke verktøyene deres.
 
-## Finn endepunktet
+Konfigurer begge under **Innstillinger → Server → MCP-servere**.
 
-MCP-flaten deler den vanlige `cc_server`-lytteren. Det finnes ingen egen
-MCP-port.
+## Eksponer Control Center for eksterne MCP-klienter
 
-| Endepunkt | Metode   | Formål                                                     |
-| -------- | -------- | -------------------------------------------------------- |
-| `/mcp`    | `POST`   | Streamable HTTP-transport — dette er det en klient snakker |
-| `/mcp`    | `DELETE` | Avslutt en økt                                             |
-| `/sse`    | `GET`    | Varselstrøm sendt fra serveren                             |
+MCP-endepunktet deler hovedporten til `cc_server` (standard `9030`, bundet til loopback med mindre den startes med `--bind any`):
 
-En standard lokalinstallasjon ligger altså på `http://127.0.0.1:9030/mcp`.
+- `POST /mcp` (Streamable HTTP) / `DELETE /mcp` (avslutt økt)
+- `GET /sse` (server-sendte varsler)
 
-1. Gå til **Innstillinger → Server → MCP-servere**
-2. Les **MCP-server**-kortet — det viser om serveren kjører eller er stoppet, og
-   hvilken port den lytter på
-
-Flaten er på som standard. Bare serverens eier ser tokenet og kan starte eller stoppe endepunktet.
-
-Serveren binder til loopback som standard, så endepunktet er bare tilgjengelig fra maskinen `cc_server` kjører på, med mindre du startet den med `--bind any`. Send da tokenet fra den andre maskinen, og adresser serveren med dens offentlige vertsnavn.
-
-## Hent tokenet
-
-Hver forespørsel trenger MCP-tokenet til serveren, fra hvilken som helst maskin, også fra loopback. Serveren oppretter det første gang den starter, og det kan ikke slås av.
-
-1. I **Innstillinger → Server → MCP-servere** finner du raden **Autentiseringstoken**
-2. Trykk **Vis token** og kopier det
-3. For å erstatte det trykker du **Roter token**. Hver klient som fortsatt bruker det gamle, avvises til du gir den det nye
-
-## Koble til en klient
-
-Pek klienten mot Streamable HTTP-endepunktet, og send tokenet som `Authorization: Bearer <token>` på hver forespørsel, også `GET /sse`. Et token i URL-en godtas ikke.
+1. Åpne **Innstillinger → Server → MCP-servere** og bekreft at **MCP-server** kjører.
+2. Som **servereieren** klikker du **Vis token** under **Autentiseringstoken** og kopierer det (**Roter token** ugyldiggjør gamle klienter).
+3. Legg det til i klienten din med `Authorization: Bearer <token>` (tokens i URL-er avvises):
 
 ```json
 {
@@ -52,98 +32,30 @@ Pek klienten mot Streamable HTTP-endepunktet, og send tokenet som `Authorization
 }
 ```
 
-For en ikke-interaktiv Claude Code-kjøring sender du konfigurasjonen eksplisitt:
+For Claude Code: `claude --mcp-config /path/to/mcp.json --strict-mcp-config`.
 
-```bash
-claude --mcp-config /path/to/mcp.json --strict-mcp-config
-```
+Hvert arbeidsområdeomfattet verktøy krever `workspace_id` (fra `/workspaces/<workspace_id>/…`). Endepunktet avviser forespørsler fra andre opprinnelser i nettleser (`403`), ukjente `Host`-headere (`403`), ikke-JSON `POST`-body (`415`), og manglende eller ugyldige tokens (`401`). Modusstyring og retningslinjer gjelder som vanlig; under **Verktøygodkjenning** velger servereieren **Spør alltid**, **Godkjenn skriving automatisk** eller **Godkjenn alt automatisk**.
 
-Kontrollpunkt: be klienten liste opp verktøyene sine. Du skal se Control Centers verktøy for saker, områder, minne, kodegrafen og gjennomgang.
+## Koble eksterne MCP-servere til agentene dine
 
-Endepunktet avviser, før det ser på tokenet, alt en nettside kan ha sendt:
+Verktøy fra tilkoblede servere vises for både den innebygde harnessen og Claude Code som `mcp__<name>__<tool>` (med samme retningslinjer og godkjenninger). De eksponeres aldri for det eksterne MCP-tokenet eller sammenkoblede enheter.
 
-| Forespørsel | Svar |
-| ----------------------------------------------------------------------- | ------ |
-| En `Origin`-header som ikke er en side på denne maskinen (`http://localhost`, `http://127.0.0.1` eller `http://[::1]`, med hvilken som helst port) | `403`, «Forespørsler fra andre opprinnelser godtas ikke» |
-| En `Host`-header som verken er denne lytterens loopback-adresse og port eller serverens offentlige vertsnavn | `403`, «Ukjent vert» |
-| En `POST` der kroppen ikke er `application/json` | `415` |
-| Ingen token, eller feil token | `401` |
+- **Arbeidsområde-MCP-servere (administratorer):** delt av alle agentkjøringer i dette arbeidsområdet.
+- **Dine MCP-servere (alle medlemmer):** private for deg i dette arbeidsområdet; bare kjøringer du starter får dem (overstyrer en arbeidsområdeserver med samme navn).
 
-## Avgrens hvert kall til et arbeidsområde
-
-Hvert verktøy som berører data med arbeidsområdeomfang, krever `workspace_id`; et kall uten den avvises:
-
-```json
-{
-  "workspace_id": "acme",
-  "title": "Fix login bug",
-  "priority": "high"
-}
-```
-
-ID-en er den du ser i nettleser- eller app-URL-en: `/workspaces/<workspace_id>/…`. Unntakene er bare verktøy som spenner over arbeidsområder, som `list_workspaces` og nyhetsstrømverktøyene, som opererer på servereierens strømmer. Repo-verktøy sjekker også at repoet er koblet til det arbeidsområdet.
-
-## Vit hva flaten vil avvise
-
-- **Modusstyring.** Et kall som nevner en samtale, sjekkes mot samtalens [modus](/nb-NO/handbok/konsepter/moduser/). En agent kan ikke unnslippe sin modus ved å utelate samtalen: modusen slås opp fra dens aktive kjøring.
-- **Retningslinjer og bekreftelse.** Endrende verktøy går gjennom samme [handlingsregel](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/) som resten av produktet, og noen spør en person før de kjører.
-- **Verktøygodkjenning.** Serverens eier velger, under **Verktøygodkjenning** på samme side, hvilke kall til Control Centers egne verktøy, gjennom dette endepunktet eller av dets agenter, som kjører uten å spørre: **Spør alltid**, **Godkjenn skriving automatisk** eller **Godkjenn alt automatisk**. Lesing er alltid tillatt. MCP-servere inne i en kjøring følger den kjøringens handlingsregel.
-
-`tools/list` annonserer hele katalogen. Se [MCP-verktøy](/nb-NO/handbok/referanse/mcp-verktoy/).
-
-## MCP-servere som agentene bruker
-
-Den andre retningen er MCP-servere som Control Center kobler seg til og gir til agentene det kjører. De settes opp under **Innstillinger → Server → MCP-servere**, på to nivåer: for hele arbeidsområdet, eller for deg selv. Uansett nivå kobler Control Center seg til selve MCP-serveren og sender verktøyene dens videre til kjøringen, slik at det innebygde harnesset og Claude Code får de samme verktøyene og de samme godkjenningsforespørslene. Verktøyene vises som `mcp__<name>__<tool>`.
-
-### MCP-servere for arbeidsområdet
-
-Administratorer av arbeidsområdet legger til disse under **MCP-servere for arbeidsområdet**. Hver agentkjøring i arbeidsområdet får verktøyene deres, og kjøringer i andre arbeidsområder gjør ikke det.
-
-1. Velg **Legg til server** og gi den et kort navn: bokstaver, sifre, `-` og `_`, opptil 24 tegn.
-2. Velg **Transportmåte**:
-   - **Kommando:** en kjørbar fil med argumentene sine, pluss eventuelle miljøvariabler den trenger.
-   - **HTTP** eller **SSE:** URL-en, pluss eventuelle headere den trenger, for eksempel `Authorization: Bearer …`.
-3. Lagre. Kontrollpunkt: MCP-serveren viser **Tilkoblet** med et antall verktøy.
-
-Verdier for miljøvariabler og headere lagres som hemmeligheter og vises aldri igjen. For å endre en verdi erstattes den; for å fjerne den fjernes navnet.
-
-En kommando kjører på maskinen til MCP-serveren som MCP-serverens egen bruker, så den starter ikke før eieren av serveren godkjenner den. Inntil da står det **Venter på godkjenning**. En URL-server fungerer med én gang, men kan bare nå offentlige adresser til eieren godkjenner den, og da tillates også `localhost` og private nettverk. Når eieren lagrer en MCP-server, regnes det som godkjenning. Hvis noen andre endrer hvordan en MCP-server starter eller hvor den kobler seg til, må den godkjennes på nytt. Å slå en MCP-server av eller på beholder godkjenningen.
-
-### Egne servere
-
-Hvert medlem legger til sine egne i **Dine MCP-servere**, med samme skjema. De er bare dine i dette arbeidsområdet: andre medlemmer ser dem ikke, og en server du logger inn på, bruker din identitet.
-
-- Bare kjøringer du starter i dette arbeidsområdet, får verktøyene deres. Det gjelder både innebygde harness-kjøringer og Claude Code-kjøringer. Andres kjøringer, automatisering som ingen startet, og kjøringene dine i andre arbeidsområder får ingen av dem.
-- Serveren din kan ha samme navn som en server i arbeidsområdet. I kjøringene dine er det din som brukes.
-- Din egen server nås via URL og kan bare nå offentlige adresser. Bare eieren av serveren kan legge til en egen som kjører en kommando.
-
-Verken egne MCP-servere eller MCP-servere for arbeidsområdet sendes til MCP-tokenet eller til parede enheter.
-
-### Logg inn på en server
-
-En URL-server som ber deg logge inn, viser **Trenger autorisasjon**.
-
-1. Velg **Logg inn** på serveren. Nettleseren åpner serverens egen innloggingsside.
-2. Godkjenn forespørselen der. Nettleseren går tilbake til Control Center og viser en kode.
-3. Skriv inn koden i appen. Kontrollpunkt: serveren viser **Tilkoblet**.
-
-Å logge inn på en server i arbeidsområdet krever en arbeidsområdeadministrator, og da handler hver kjøring i arbeidsområdet som kontoen som logget inn. Å logge inn på din egen server påvirker bare kjøringene dine. Å fjerne en server fjerner også innloggingen.
-
-## Feilsøking
-
-### Klienten ser ingen verktøy
-
-- Sjekk at **MCP-server**-kortet sier at serveren kjører
-- Sjekk at porten samsvarer med `cc_server`-porten din
-- I Claude Code: sjekk at du sendte med `--mcp-config` og `--strict-mcp-config`
+1. Klikk **Legg til server**, velg et kort navn (opptil 24 tegn: bokstaver, sifre, `-`, `_`), og velg **Transportmåte**:
+   - **Kommando:** kjørbar fil, argumenter og hemmelige miljøvariabler (kjører på serververten; krever godkjenning fra **servereieren** før oppstart, og viser **Venter på godkjenning** til da).
+   - **HTTP / SSE:** URL og hemmelige headere (offentlige URL-er fungerer med en gang; `localhost`/private IP-adresser krever godkjenning fra **servereieren**). Personlige medlemsservere er bare URL-baserte, med mindre du er servereieren.
+2. Lagre og kontroller at den viser **Tilkoblet** med et antall verktøy. Hemmeligheter kan bare skrives og vises aldri igjen.
+3. **OAuth-innlogging:** hvis en URL-server viser **Trenger autorisasjon**, klikk **Logg på**, godkjenn i nettleseren, og lim inn koden som returneres. (Administratorer logger på arbeidsområdeservere for alle kjøringer; personlige innlogginger dekker bare dine kjøringer.)
 
 ## Relaterte guider
 
-- [Konfigurer tillatelsesregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)
-- [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)
-- [MCP-verktøy](/nb-NO/handbok/referanse/mcp-verktoy/)
+- [Modelleverandører og adaptere](/nb-NO/handbok/slik-gjor-du/adaptere/)
+- [Tillatelsesregler og sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)
+- [Driv en server og flåtearbeidere selv](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)
 
 ## Relaterte konsepter
 
-- [Arkitektur](/nb-NO/handbok/konsepter/arkitektur/)
-- [Verktøykontekst og prompt-caching](/nb-NO/handbok/konsepter/verktoykontekst/)
+- [Referanse for MCP- og innebygde agentverktøy](/nb-NO/handbok/referanse/mcp-verktoy/)
+- [Verktøykontekst og kodemodus](/nb-NO/handbok/konsepter/kodemodus/)

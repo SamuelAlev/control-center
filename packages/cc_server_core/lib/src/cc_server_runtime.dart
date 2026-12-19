@@ -243,6 +243,7 @@ import 'package:cc_server_core/src/demo/demo_meeting_service.dart';
 import 'package:cc_server_core/src/demo/demo_review_service.dart';
 import 'package:cc_server_core/src/demo/demo_world.dart'
     show kDemoPipelineIds;
+import 'package:cc_server_core/src/documents/document_file_reaper.dart';
 import 'package:cc_server_core/src/documents/document_owner_handover.dart';
 import 'package:cc_server_core/src/dotenv.dart';
 import 'package:cc_server_core/src/environments/server_environment_adapters.dart';
@@ -1718,6 +1719,8 @@ Future<CcServer> runCcServer({
     rebacRepository: rebacRepository,
     events: eventBus,
   );
+  // A file no document shows any more is deleted a while after it was let go.
+  DocumentFileReaper.start(eventBus, documentRepository, fileCatalog, blobStore);
   // A member removed with nobody to ask leaves no document ownerless.
   scimService.beforeMemberRemoved = (workspaceId, userId) =>
       handDocumentsToWorkspaceOwner(
@@ -7844,6 +7847,7 @@ Future<CcServer> runCcServer({
         contentType: await blobStore.mediaTypeFor(workspaceId, hash),
       );
     },
+    pdfPages: mediaRenderer.renderStoredPdfPage,
     // The write half of the same lane: a screenshot a human attached in the
     // composer. It arrives over HTTP because the RPC socket refuses a frame
     // this size — see [BlobWriter].

@@ -1,147 +1,75 @@
 ---
-title: Adapter und Modelle verwalten
-description: Verbinde Modellanbieter, wähle das Modell, auf dem ein Agent läuft, und prüfe, welche Runner-CLIs der Server-Host hat.
+title: Modellanbieter und Adapter
+description: Verbinde LLM-Anbieter, wechsle zwischen dem eingebauten Harness und Claude Code, rotiere Konten und stimme Werkzeugkontext und Prompt-Caching ab.
 slug: de-DE/handbuch/anleitungen/adapter
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Alles davon liegt auf einer Seite: **Einstellungen → Server → Modellanbieter**.
+Alle Einrichtung von Runnern und Anbietern liegt unter **Einstellungen → Server → Modellanbieter**. Zugangsdaten gelten serverweit (sie werden über alle Arbeitsbereiche geteilt), und die Erkennung prüft immer den `PATH` des **Server-Hosts**.
 
-## Was ein Adapter ist
+## Adapter vs. Anbieter
 
-Ein Adapter ist der _Runner_, der einen Agenten-Turn ausführt. Es gibt zwei:
+Es gibt zwei **Adapter** (Agenten-Runner):
 
-| Adapter                   | CLI      | Transport                                              |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (built-in) | keine    | Prozessinterne Agentenschleife, spricht über HTTP mit den Anbietern |
-| Claude Code               | `claude` | `claude -p --output-format stream-json`                |
+| Adapter | CLI | Ideal für |
+| --- | --- | --- |
+| **Control Center (built-in)** | Keine (läuft im Server) | Volle Modus-Durchsetzung, Pausieren und Fortsetzen, Code-Modus, alle Anbieter |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Mit einem Claude-Pro/Max-Abo oder einer bestehenden Claude-CLI-Einrichtung |
 
-Cursor, Codex, Anthropic, OpenAI und der Rest sind **Anbieter** auf dem eingebauten Adapter, keine eigenen CLIs. Was du _hinzufügen_ kannst, ist ein weiterer Anbieter — jeder Endpunkt, der mit OpenAI oder Anthropic kompatibel ist.
-
-:::note[Die Erkennung prüft den Server, nicht deinen Rechner]
-Die Karte **Erkannte Runner** listet, was `cc_server` auf dem `PATH` des _Server-Hosts_ gefunden hat. Installiere die CLI auf der Maschine, auf der `cc_server` läuft.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini und andere sind **Anbieter**, die an den eingebauten Adapter angeschlossen werden.
 
 ## Einen Modellanbieter verbinden
 
-Der eingebaute Adapter braucht mindestens einen verbundenen Anbieter, bevor er laufen kann.
+Klicke unter **Anbieter & Modelle** auf eine Anbieterzeile, um zu verbinden:
 
-1. Geh zu **Einstellungen → Server → Modellanbieter**
-2. Scrolle zu **Anbieter & Modelle**
-3. Suche deinen Anbieter und verbinde ihn:
+- **OAuth / Browser-Anmeldung:** Kimi Code (Gerätecode; Flatrate-Tarif), OpenAI, Codex (ChatGPT Plus/Pro) und Cursor (OAuth oder API-Schlüssel).
+- **API-Schlüssel:** Anthropic (nur API-Schlüssel; für Pro/Max Claude Code verwenden), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API).
+- **Eigener Anbieter (Ollama, LM Studio, vLLM, privat):** unter **Eigene Anbieter → Anbieter hinzufügen** gibst du einen Namen, den API-Typ (OpenAI- oder Anthropic-kompatibel), die Basis-URL (z. B. `http://localhost:11434/v1`) und optional einen API-Schlüssel ein.
 
-| Anbieter                                                                                                 | So verbindest du ihn                                                                                                          |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | API-Schlüssel. Ein Claude-Pro/Max-Abo ist keine Anmeldung an der Anthropic-API — für diesen Tarif nimm den Claude-Code-Adapter |
-| OpenAI, Codex, Cursor                                                                                    | OAuth-Anmeldung im Browser oder ein API-Schlüssel. Codex ist ChatGPT Plus/Pro über das Codex-Responses-Backend, kein gestarteter CLI-Prozess |
-| Kimi Code                                                                                                | Nur OAuth im Browser — ein Device-Code-Flow. Es ist ein Pauschaltarif, deshalb gibt es keinen Preis je Token                  |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | API-Schlüssel                                                                                                                 |
+Um einen Anbieter für einen Arbeitsbereich einzuschränken, schalte dessen **Erlauben**-Schalter aus.
 
-Kontrolle: Das Badge der Zeile wechselt auf **Verbunden**, und aufgeklappt
-listet sie die Modelle, die dieser Anbieter ausliefert, jedes mit Preis je
-Million Token und Kontextfenster.
-
-Die Zugangsdaten der Anbieter gelten **für den ganzen Host**: Eine Verbindung bedient jeden Arbeitsbereich der Installation. Um eine zu ersetzen, melde dich in ihrer Zeile ab oder entferne den Schlüssel dort und verbinde dich erneut.
-
-### Eigenen Anbieter hinzufügen
-
-Dafür nimmst du Ollama, LM Studio, vLLM oder eine private Bereitstellung.
-
-1. Unter **Anbieter & Modelle**, bei **Eigene Anbieter**, drücke **Anbieter hinzufügen**
-2. Fülle **Name** aus, wähle den **API-Typ** (OpenAI-kompatibel oder
-   Anthropic-kompatibel) und gib die **Basis-URL** an (zum Beispiel
-   `http://localhost:11434/v1`)
-3. Trag einen **API-Schlüssel** ein, wenn der Endpunkt einen braucht, und drücke dann **Anbieter hinzufügen**
-
-## Modell für einen Agenten wählen
-
-1. Geh zu **Einstellungen → Arbeitsbereich → Agenten** und wähle den Agenten
-2. Wähle auf dem Tab **Einstellungen** den **Adapter**
-3. Wähle das **Modell** aus dem Dropdown daneben
-
-Beim eingebauten Adapter listet das Dropdown die Modelle jedes verbundenen Anbieters, ein leeres Dropdown heißt also, dass noch nichts verbunden ist. Preise und Kontextfenster stammen von [models.dev](https://models.dev); ein Modell, das dort fehlt, läuft trotzdem, mit unbekanntem Preis.
-
-:::note[Ein Agent ohne Adapter läuft auf dem eingebauten Loop]
-Die Agenten, die ein neuer Arbeitsbereich anlegt, haben keinen Adapter und kein Modell. Sie laufen auf **Control Center (built-in)** mit dem Standardmodell von Anthropic und scheitern deshalb mit `No credential for provider "anthropic"`, bis du Anthropic verbindest oder Adapter und Modell setzt. Das Onboarding setzt den gewählten Runner auf jedem Agenten, der dann existiert; später angelegte Arbeitsbereiche bleiben ungesetzt.
-:::
+Weise im Bereich **Einstellungen → Arbeitsbereich → Agenten** jedem Agenten einen Adapter und ein Modell zu. Preise und Kontextfenster stammen von [models.dev](https://models.dev) (nicht gelistete Modelle laufen trotzdem mit unbekanntem Preis). Vorbelegte Agenten in neuen Arbeitsbereichen starten ohne Einstellung und greifen bis zur Konfiguration auf den eingebauten Anthropic-Standard zurück.
 
 ## Über mehrere Konten rotieren
 
-Hängst du mehr als ein Konto an einen Runner, wechselt Control Center zum nächsten, wenn einem Konto das Kontingent ausgeht oder seine Anmeldung fehlschlägt.
+Füge zusätzliche Anmeldungen mit **Konto hinzufügen** (unter **Claude-Code-Konten**) oder **Weiteres Konto hinzufügen** (bei OAuth-Anbietern) hinzu. Sobald zwei oder mehr vorhanden sind, wähle eine **Rotation**-Strategie:
 
-1. Füge die Konten hinzu. Für Claude Code drückst du **Konto hinzufügen** unter **Claude-Code-Konten** im Runner von Claude Code, einmal pro Anmeldung. Für einen Anbieter, bei dem du dich im Browser anmeldest, drückst du in dessen Zeile **Weiteres Konto hinzufügen**
-2. Bei zwei oder mehr Konten erscheint darunter ein Steuerelement **Rotation** mit einer Zeile pro Konto. Solange du nichts änderst, wird jedes Konto in der angezeigten Reihenfolge verwendet. Wähle ein Konto ab, um es auszulassen, ordne die übrigen mit **Nach oben verschieben** und **Nach unten verschieben**, und wähle:
+- **Festgelegt:** startet immer mit dem ersten; die anderen dienen als Ausweichlösung.
+- **Reihum:** wechselt bei jedem Dispatch zum nächsten.
+- **Eins nach dem anderen:** erschöpft ein Konto, bevor zum nächsten gewechselt wird.
 
-| Rotation          | Wirkung                                                                        |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Angeheftet**    | Startet immer mit dem ersten Konto. Die übrigen bleiben als Ausweich, falls es fehlschlägt   |
-| **Reihum**        | Verteilt Läufe auf die Konten und wechselt bei jedem Dispatch zum nächsten   |
-| **Nacheinander**  | Verbraucht zuerst das erste Konto, bevor das nächste angefasst wird   |
+Erschöpfte Konten zeigen **Kontingent aufgebraucht bis** den Reset-Zeitpunkt an und werden automatisch übersprungen. Überschreibe die Rotation pro Agent auf dessen Reiter **Konten** (**Auf die Konten des Arbeitsbereichs zurücksetzen** stellt die Vererbung wieder her).
 
-Das ist die Rotation des Arbeitsbereichs. Um einem Agenten eine eigene zu geben, öffne den Agenten unter **Einstellungen → Arbeitsbereich → Agenten** und nutze dessen Tab **Konten**. Er übernimmt die Konten des Arbeitsbereichs, bis du etwas änderst, und **Auf die Konten des Arbeitsbereichs zurücksetzen** bringt sie zurück.
+### Claude-Code-Konten und Verdichtung
 
-Ein Konto, dem das Kontingent ausgeht, zeigt **Kontingent aufgebraucht bis** mit einer Zeitangabe und wird bis dahin übersprungen. Titel, `/btw`-Antworten und `/goal`-Interviews nutzen dieselben Konten wie der Agent, der sie schreibt.
+Control Center legt für jedes Konto von Claude Code eigene Konfigurationsverzeichnisse an und gibt den Befehl `claude auth login` aus, der auf dem Server ausgeführt werden muss. Unter **Komprimierung** stellst du **Automatisch komprimieren nach** (Token-Schwellenwert) und **Inaktive Unterhaltungen komprimieren** so ein, dass vor dem Ablauf der Prompt-Caches komprimiert wird.
 
-## Titel und Zusammenfassungen anpassen
-
-Der Agent **Content synthesizer** schreibt den Text, den Control Center rund um eine Unterhaltung erzeugt: ihren Titel, Antworten auf `/btw`, `/handoff`-Dokumente und das Zielinterview von `/goal`. Er führt jedes Mal eine Vervollständigung ohne Werkzeuge aus, auf seinem eigenen Adapter und Modell, also gib ihm ein kleines, schnelles Modell.
-
-Bearbeite seine **Persona** unter **Einstellungen → Arbeitsbereich → Agenten**, um zu ändern, wie dieser Text klingt: Titellänge, Sprache, Tonfall und die Beispiele, denen er folgt. Das Antwortformat, das jede Funktion auswertet (ein einzeiliger Titel, die Abschnitte des Ziels), ist fest und wird nach deiner Persona angewendet. Lösche den Agenten, um diese Funktionen abzuschalten; er wird nicht wieder angelegt.
-
-## Eine Runner-CLI installieren
-
-Der eingebaute Adapter braucht keine Installation. Für Claude Code
-installierst du die CLI **auf dem Server-Host** mit dem eigenen Paketmanager
-des Tools, zum Beispiel:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Drücke danach oben auf der Seite **Aktualisieren**. Jede erkannte Zeile zeigt
-die aufgelöste Version und den Pfad.
-
-Claude-Code-Anmeldungen stehen unter **Claude-Code-Konten** auf dem Claude-Code-Runner. Control Center legt das Konfigurationsverzeichnis jedes Kontos auf dem Server an und gibt dir den Befehl `claude auth login`, den du dort ausführst; es meldet dich nie selbst an.
-
-Unter **Komprimierung** desselben Runners legt **Automatisch komprimieren nach** die Tokenanzahl fest, ab der Claude Code eine Konversation komprimiert (leer verwendet den Standard von Claude Code). **Inaktive Unterhaltungen komprimieren** komprimiert eine lange Konversation kurz bevor ihr Prompt-Cache abläuft, sodass die Rückkehr günstiger wird; jede Komprimierung belastet deinen Tarif.
-
-:::caution[Zusätzliche Argumente und Umgebungsvariablen bleiben auf diesem Gerät]
-Jede Adapter-Zeile bietet ein Feld **Zusätzliche Argumente** und einen Dialog **Umgebungsvariablen**. Diese Werte werden auf deinem Gerät gespeichert und erreichen nie den Server, daher verwenden Läufe sie nicht. Lege Anbieterschlüssel stattdessen auf der Seite Modellanbieter ab.
+:::note[Lokal gespeicherte Felder]
+Pro Adapter gespeicherte **Zusätzliche Argumente** und **Umgebungsvariablen** bleiben auf deinem Gerät und werden nicht an Server-Läufe gesendet. Lege Zugangsdaten stattdessen unter **Modellanbieter** ab.
 :::
 
-## Festlegen, welche Anbieter ein Arbeitsbereich nutzen darf
+### Content-Synthesizer
 
-1. Schalte unter **Anbieter & Modelle** den Schalter **Erlaubt** in einer Anbieterzeile aus
+Der vorkonfigurierte Agent **Content-Synthesizer** schreibt Unterhaltungstitel, Antworten auf `/btw`, `/handoff`-Dokumente und `/goal`-Interviews. Gib ihm ein kleines, schnelles Modell, passe seine Persona an, um Tonfall und Länge abzustimmen, oder lösche ihn, um diese Funktionen zu deaktivieren.
 
-Seine Modelle fallen für den aktiven Arbeitsbereich aus dem Katalog. Schaltest du den Schalter wieder ein, ist er wieder erlaubt.
+## Tool-Kontext und Prompt-Caching optimieren
 
-## Fehlersuche
+Details dazu, warum Agenten pro Anfrage nur eine Teilmenge der Tools laden, findest du unter [Tool-Kontext und Code-Modus](/de-DE/handbuch/konzepte/code-modus/).
 
-### Ein Runner zeigt „Nicht gefunden“
-
-- Prüfe, dass die CLI auf dem `PATH` **des Server-Hosts** liegt, nicht nur auf deinem
-- Eine über die grafische Oberfläche gestartete Desktop-App startet ihren Server mit einem knappen `PATH`; eine CLI, die nur auf einem Shell-Pfad liegt, kann dafür unsichtbar sein
-- Drücke nach der Installation **Aktualisieren**
-
-### Das Modell-Dropdown ist leer
-
-- Der Adapter ist der eingebaute, und kein Anbieter ist verbunden — verbinde einen unter
-  **Anbieter & Modelle**
-- Oder der Anbieter ist verbunden, dieser Arbeitsbereich lehnt ihn aber über den Schalter ab
-
-### Ein Modell läuft, der Preis steht auf unbekannt
-
-Die Live-Liste der Modelle trägt die ID; Preis und Kontext kommen von models.dev.
-Ein ganz neues Modell oder eines von einem eigenen Anbieter hat noch keinen
-Katalogeintrag.
+- **Prompt prüfen:** Klicke im Kopfbereich einer Unterhaltung auf die Anzeige der Kontextauslastung → **Mehr anzeigen** (oder führe `/context` aus). Prüfe **Tool-Definitionen** / **MCP & dynamische Tools** (direkte Menge) und **Bei Bedarf geladene Tools** (Index für verzögertes Laden; leer bei `--tool-deferral=off`).
+- **Falsche Tool-Auswahl beheben:** Öffne das Lauf-Protokoll (**Agenten → Protokolle → Ansehen**) und suche nach `[harness] loaded N deferred tool(s)`:
+  - *Nichts protokolliert und der Agent meldet ein fehlendes Tool:* Prompt-Problem — sag ihm, er soll danach suchen.
+  - *Suche protokolliert, nichts geladen:* Der Abruf hat nichts gefunden — ergänze in der Beschreibung des MCP-Tools passendere Synonym-Schlüsselwörter.
+  - *Falsches Tool gewählt:* Die Beschreibungen wirken zu ähnlich — führe sie zusammen oder unterscheide sie klar.
+- **Cache-Trefferquoten hoch halten:** Prüfe **Observability → Insights → Cache-Rate**. Wechsle während einer Unterhaltung nicht das Modell oder den Reasoning-Aufwand, komprimiere eher tief als häufig und halte Zeitstempel aus statischen Anweisungen heraus.
 
 ## Verwandte Anleitungen
 
-- [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
-- [Einen Agenten diagnostizieren](/de-DE/handbuch/anleitungen/agent-diagnostizieren/)
-- [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/)
+- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
+- [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/)
+- [MCP-Clients und -Server verbinden](/de-DE/handbuch/anleitungen/mcp-server/)
 
 ## Verwandte Konzepte
 
-- [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/)
-- [Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/)
+- [Wie Agenten funktionieren](/de-DE/handbuch/konzepte/agentenmodell/)
+- [Tool-Kontext und Code-Modus](/de-DE/handbuch/konzepte/code-modus/)

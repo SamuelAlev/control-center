@@ -260,6 +260,25 @@ class DaoFileCatalogRepository implements FileCatalogRepository {
   }
 
   @override
+  Future<void> releaseDrafts(
+    String workspaceId,
+    String path, {
+    required DateTime uploadedBefore,
+  }) => _db(workspaceId).customStatement(
+    '''
+      UPDATE catalog_files SET state = 'discarded', updated_at = ?
+      WHERE workspace_id = ? AND path = ? AND source = 'upload'
+        AND state = 'draft' AND created_at < ?
+    ''',
+    [
+      DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      workspaceId,
+      path,
+      uploadedBefore.millisecondsSinceEpoch ~/ 1000,
+    ],
+  );
+
+  @override
   Future<bool> canReclaim(String workspaceId, String path) async {
     // Both probes use the `path` index on the catalog; no message is read. A
     // message attachment of an uploaded blob is always a claimed (attached,

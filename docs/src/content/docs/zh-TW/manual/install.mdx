@@ -1,96 +1,96 @@
 ---
 title: 安裝
-description: 在瀏覽器中使用 Control Center，或安裝桌面應用程式、設定代理後端，並選擇伺服器的執行位置。
+description: 在 macOS、Windows、Linux 上安裝 Control Center，或在瀏覽器中使用。
 slug: zh-TW/手冊/安裝
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center 有兩種執行方式：以**網頁應用程式**形式在 [app.usectrl.dev](https://app.usectrl.dev) 使用，無須下載任何東西；或是安裝**桌面應用程式**。兩者是同一套應用程式。差別只在於伺服器在哪裡執行：桌面版可以替你執行一個伺服器，網頁應用程式則不行。
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## 在瀏覽器中使用
+Control Center 可作為**桌面應用程式**（可為你代管伺服器）執行，也可作為**網頁應用程式**，透過 [app.usectrl.dev](https://app.usectrl.dev) 連線至你自行執行的伺服器。兩者顯示的是同一個應用程式。
 
-在 [app.usectrl.dev](https://app.usectrl.dev) 開啟，並將它連線到你自行執行的伺服器：
+請從 [GitHub Releases](https://github.com/SamuelAlev/control-center/releases) 下載所有發行成品。
 
-- **在你自己的機器上**：啟動 `cc_server`，並連線到 `ws://localhost:9030`。無須憑證或隧道，你的資料也永遠不會離開你的機器。
-- **在另一台機器上**：伺服器必須能透過 `wss://` 並使用受信任的憑證連線。請參閱[執行無介面伺服器](/zh-TW/手冊/操作指南/執行無介面伺服器/)。
+<Tabs>
+  <TabItem label="macOS">
+    **需求**：macOS 13+（Ventura）、Apple Silicon（`arm64`）、Git，以及約 200 MB 磁碟空間（另需本機模型與儲存庫副本的空間）。
 
-接著請依照[連線至遠端伺服器](/zh-TW/手冊/操作指南/連線至遠端伺服器/)操作。少數功能需要原生視窗，因此僅限桌面版；請參閱[部署與用戶端](/zh-TW/手冊/概念/部署/#用戶端)。
+    下載 `Control-Center-<version>-arm64.dmg`，開啟它，然後將 Control Center 拖曳到 **應用程式** 資料夾。此組建已由 Apple 簽署並完成公證。
 
-## 桌面系統需求
+    Intel Mac 沒有預先建置的下載檔。請見下方的[從原始碼建置](#build-from-source)。
+  </TabItem>
+  <TabItem label="Windows">
+    **需求**：Windows 10+、x64 或 ARM64、Git，以及約 200 MB 磁碟空間。
 
-| 需求         | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| 作業系統版本 | macOS 13+ (Ventura)                                   | Windows 10+ | Ubuntu 22.04+，或其他搭載 glibc 2.35+ 與 GTK 3 的發行版   |
-| 架構         | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git          | 必要                                                  | 必要        | 必要                                                       |
-| 磁碟空間     | 應用程式約 200 MB，另加伺服器的資料目錄               | 約 200 MB   | 約 200 MB                                                  |
+    - **安裝程式（建議）**：`Control-Center-<version>-x64-setup.exe`（或 `arm64-setup.exe`）
+    - **可攜式 zip**：`Control-Center-<version>-windows-x64.zip`（或 `windows-arm64.zip`）
+  </TabItem>
+  <TabItem label="Linux">
+    **需求**：Ubuntu 22.04+、Debian 12+、Fedora 36+，或任何具備 glibc 2.35+ 與 GTK 3 的 x86_64 發行版，以及 Git 與約 200 MB 磁碟空間。
 
-Intel Mac 沒有預先建置的下載檔。請改為[從原始碼建置](#從原始碼建置)。
+    - `Control-Center-<version>-x86_64.AppImage`（支援 [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate)）
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-伺服器的資料目錄會比應用程式大得多：首次啟動時，它會下載裝置端的嵌入、說話者與語音模型（數百 MB），而每則代理對話都會取得其所處理儲存庫各自的副本。會議錄製與聽寫會在語音模型下載完成後，於伺服器下一次重新啟動時開始運作。
+    若要有聲音（會議播放、提示音、音景與 Rig 音訊），請安裝 `libmpv`（Ubuntu 22.04 為 `libmpv1`，較新的 Ubuntu/Debian 為 `libmpv2`，Fedora 為 `mpv-libs`）。未安裝時，音訊控制項會保持隱藏。
+  </TabItem>
+  <TabItem label="瀏覽器">
+    開啟 [app.usectrl.dev](https://app.usectrl.dev) 並連線到你的伺服器：
 
-## 下載
+    - **同一台機器**：啟動 `cc_server`，並連線到 `ws://localhost:9030`（不需要憑證）。
+    - **另一台機器**：必須以受信任的憑證，透過 `wss://` 公開伺服器。請參閱[自架伺服器](/zh-TW/手冊/操作指南/執行無介面伺服器/)。
 
-以下每個成品都來自 [GitHub Releases](https://github.com/SamuelAlev/control-center/releases)。
+    部分作業系統層級的功能仍僅限桌面版；請參閱[架構與部署](/zh-TW/手冊/概念/架構/#桌面網頁與手機)。
+  </TabItem>
+  <TabItem label="獨立伺服器">
+    若要用於常駐機器，請使用無介面伺服器的二進位檔或容器映像檔：
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz`（需要 glibc 2.35+）
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - GHCR 映像檔：`cc-server`、`cc-webapp` 與 `cc-remote`
 
-下載 `Control-Center-<version>-arm64.dmg`，開啟它，然後將 Control Center 拖曳到「應用程式」資料夾。此組建已由 Apple 簽署並完成公證，因此可正常開啟。
+    請參閱[自架伺服器與機群工作者](/zh-TW/手冊/操作指南/執行無介面伺服器/)。
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`：每位使用者的安裝程式。
-- `Control-Center-<version>-windows-x64.zip`：可攜式 zip。
-- `Control-Center-<version>-arm64-setup.exe`：每位使用者的安裝程式。
-- `Control-Center-<version>-windows-arm64.zip`：可攜式 zip。
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-兩者都可在 Ubuntu 22.04 或更新版本上執行（Debian 12、Fedora 36 及後續版本）。聲音（會議播放、聲景、機台音訊與通知提示音）需要系統的 libmpv（Ubuntu 22.04 上為 `libmpv1`，較新的 Ubuntu 與 Debian 上為 `libmpv2`，Fedora 上為 `mpv-libs`）；沒有它，應用程式會在啟動時隱藏這些控制項。
-
-### 獨立伺服器
-
-每個版本也單獨提供無介面伺服器——`cc_server-<version>-macos-arm64.tar.gz`、`cc_server-<version>-linux-x64.tar.gz`、`cc_server-<version>-windows-x64.zip`、`cc_server-<version>-windows-arm64.zip`——以及 GHCR 上的 `cc-server`、`cc-webapp` 與 `cc-remote` 映像。參見[執行無介面伺服器](/zh-TW/手冊/操作指南/執行無介面伺服器/)。
-
-Linux 封存檔需要 glibc 2.35 或更新版本，與應用程式相同。若是較舊的發行版，請改為執行 `cc-server` 映像。
+:::note[本機模型下載]
+首次啟動時，伺服器會下載裝置端的嵌入、說話者與語音模型（數百 MB）。語音模型下載完成後，會議錄製與聽寫會在伺服器下一次重新啟動時開始運作。
+:::
 
 ## 首次啟動
 
-首次啟動時，桌面版會顯示 **歡迎使用 Control Center**。角落的設定按鈕可變更語言與主題。
+在 **歡迎使用 Control Center** 畫面上，選擇啟動方式（並可使用角落的設定圖示變更語言與主題）：
 
-- **在此應用程式執行**：桌面版會在這台機器上啟動自己的伺服器。無須其他設定。這正是[快速入門](/zh-TW/手冊/快速入門/)所假設的設定。
-- **連線至伺服器**：使用其網址以及邀請碼或配對金鑰，連線到在其他地方執行的 `cc_server`。請參閱[連線至遠端伺服器](/zh-TW/手冊/操作指南/連線至遠端伺服器/)。
-- **貼上配對連結**：貼上邀請連結或配對連結。對話框會顯示該連結通往哪台伺服器，只有在你按一下**連線**時才會連線。
+- **在此應用程式執行**：在你的機器上啟動本機伺服器。最適合入門使用。
+- **連線至伺服器**：輸入遠端 `cc_server` 的 URL，以及邀請碼或配對金鑰。
+- **貼上配對連結**：會先預覽目標伺服器，並且只有在你按一下**連線**後才會連線。
 
-伺服器啟動、連線或下載其模型時，浮動的 **伺服器活動** 面板會顯示進度。失敗的步驟會在那裡保留其 **技術詳情**，並在可重試時提供 **重試**。之後你可以在 **設定 → 伺服器 → 連線與狀態** 下新增或切換伺服器。
+浮動的 **伺服器活動** 面板會追蹤啟動與模型下載的進度；若有任何步驟失敗，會顯示 **技術詳情** 與 **重試**。之後你可以在 **設定 → 伺服器 → 連線與狀態** 下切換伺服器。
 
-側邊欄底部的 **說明** 按鈕會開啟 **鍵盤快速鍵**、**新功能**（版本說明）、**診斷與隱私**、用於回報問題的 **建立 GitHub Issue**，以及版本號——點擊版本號會開啟 **關於**。
+## 連接代理後端與程式碼託管
 
-## 更新
-
-在 macOS 與 Windows 上，應用程式會在啟動後不久以及每天檢查一次更新，並且絕不會中斷會議錄製。若要立即檢查，請在 **設定 → 伺服器 → 維護** 下的 **關於** 中使用 **檢查更新**；在 Linux 上則會開啟發佈頁面，而 AppImage 可以透過 [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) 原地更新。第一次開啟新版本時，**新功能** 會顯示其版本說明。獨立伺服器可使用 `cc_server update` 更新；容器則是拉取較新的映像。
-
-## 代理後端
-
-代理透過兩種配接器之一執行。**Control Center (built-in)** 不需要安裝任何東西：請在 **設定 → 伺服器 → 模型供應商** 下連接模型供應商。**Claude Code** 會包裝 `claude` CLI，它必須位於執行伺服器之機器的 `PATH` 上（`npm install -g @anthropic-ai/claude-code`）。請參閱[管理配接器與模型](/zh-TW/手冊/操作指南/配接器/)。
-
-## GitHub 身分驗證
-
-你的 GitHub 登入資訊會以你的帳號儲存在伺服器上，因此你從任何裝置登入都會使用它。入門引導會要求你設定；之後可在 **設定 → 你 → 個人資料** 的 **程式碼託管** 中找到。GitLab 與 Bitbucket 在同一張卡片上使用個人權杖。請參閱[設定 GitHub 整合](/zh-TW/手冊/操作指南/github-整合/)與[連接程式碼託管服務](/zh-TW/手冊/操作指南/連接程式碼託管/)。
+- **代理後端**：**Control Center (built-in)** 不需要安裝 CLI，只要在 **設定 → 伺服器 → 模型供應商** 下登入模型供應商即可使用。若要使用 **Claude Code**，請在伺服器機器上安裝 CLI（`npm install -g @anthropic-ai/claude-code`），然後按一下 **重新整理**。請參閱[模型供應商與配接器](/zh-TW/手冊/操作指南/配接器/)。
+- **程式碼託管**：請在入門引導期間登入 GitHub，或在 **設定 → 你 → 個人資料 → 程式碼託管** 下登入。GitLab 與 Bitbucket 則在同一張卡片中使用個人權杖。請參閱[GitHub、GitLab 與 Bitbucket](/zh-TW/手冊/操作指南/連接程式碼託管/)。
 
 ## 驗證你的設定
 
-1. **設定 → 伺服器 → 模型供應商**會列出兩種配接器。若 CLI 位於伺服器主機的 `PATH` 上，Claude Code 就會顯示為已找到。若缺少，請按 **重新整理**。
-2. **設定 → 工作區 → 存放庫**會列出此工作區的儲存庫，而**新增存放庫**會瀏覽伺服器主機上的資料夾。
-3. **設定 → 工作區 → 代理**會列出你第一個工作區預置的六個代理，每個都附有 **配接器** 與 **模型**。
-4. **設定 → 伺服器 → 維護**，在 **診斷與隱私** 下會報告此主機提供的沙箱後端、嵌入模型的狀態，以及日誌。
+1. **設定 → 伺服器 → 模型供應商**會顯示你的配接器（若伺服器的 `PATH` 上有 Claude Code，則會顯示為已找到）。
+2. **設定 → 工作區 → 存放庫**會列出已註冊的儲存庫，並可瀏覽伺服器資料夾。
+3. **設定 → 工作區 → 代理**會列出六個預置代理，以及各自的配接器與模型。
+4. **設定 → 伺服器 → 維護 → 診斷與隱私**會顯示沙箱支援、嵌入模型狀態與日誌。
 
-## 從原始碼建置
+側邊欄底部的 **說明** 按鈕會提供 **鍵盤快速鍵**、**新功能**、**診斷與隱私**、**建立 GitHub Issue**，以及 **關於**。
 
-每個 Flutter 與 Dart 命令都經由 [fvm](https://fvm.app) 執行。必須具備原生程式庫；缺少它們的建置無法啟動。
+## 更新
+
+- **macOS 與 Windows**：會在啟動後不久及每天自動檢查（錄製期間絕不中斷）。手動檢查：**設定 → 伺服器 → 維護 → 關於 → 檢查更新**。
+- **Linux**：會開啟發行版頁面（或透過 AppImageUpdate 更新 AppImage）。
+- **獨立伺服器／Docker**：執行 `cc_server update`，或拉取較新的映像檔。
+
+<details>
+<summary>從原始碼建置</summary>
+
+每個 Flutter 與 Dart 命令都經由 [fvm](https://fvm.app) 執行。應用程式啟動必須具備原生程式庫。
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -103,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-在 macOS 上，安全儲存需要應用程式由 Apple 團隊簽署；免費的 Apple ID 即可，如同[本機開發簽署](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)所述。若是無介面伺服器，請在備妥原生程式庫後執行 `scripts/build_server.sh`。若是網頁用戶端，請使用 `scripts/build_web.sh`（手機應用程式請加上 `--target remote`）。
+在 macOS 上，安全儲存需要以 Apple 團隊簽署應用程式（免費的 Apple ID 即可；請參閱[本機開發簽署](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)）。無介面伺服器請使用 `scripts/build_server.sh`，網頁建置請使用 `scripts/build_web.sh`（手機應用程式請加上 `--target remote`）。
+
+</details>

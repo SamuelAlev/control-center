@@ -1,65 +1,63 @@
 ---
-title: Ajan modeli
-description: Control Center'da bir ajanın gerçekte ne olduğu, hangi alanlarının davranışı değiştirdiği ve üzerinde çalıştığı adaptörün nelerin uygulanabileceğine nasıl karar verdiği.
+title: Ajanlar nasıl çalışır
+description: Bir ajanın neler içerdiği, mesajınızdan tamamlanan çalıştırmaya kadar neler olduğu, konuşma modlarının nasıl çalıştığı ve geçmişin nasıl sıkıştırılıp dallandırıldığı.
 slug: tr-TR/kilavuz/kavramlar/ajan-modeli
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Ajan nedir?
+Bir **ajan**, bir çalışma alanı içinde adlandırılmış bir yapay zekâ takım arkadaşıdır; talimatlar, beceriler, bir **adaptör** (çalıştırıcı) ve bir **model** içerir. Ajanların ayrı izin anahtarları yoktur — tüm adaptörlerdeki her eylemi [korumalar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/) yönetir.
 
-Bir ajan; bir persona, bir beceri kümesi ve üzerinde çalışacağı bir adaptöre sahip adlandırılmış bir aktördür. Ajanlar da insanlarla aynı anlamda Principal'dir: mesaj yazar, bilet sahibi olur, inceleme bırakır ve aynı kadroda görünür. İşi yapan şey onlardır.
+## İki adaptör
 
-Her ajan tam olarak bir çalışma alanına aittir.
+| Adaptör | Uygular |
+| --- | --- |
+| **Control Center (built-in)** | Her şey: moda göre süzülmüş araç yüzeyi, duraklatma/sürdürme/devralma, tamamlanma sözleşmeleri, kod modu ve her korumanın tamamı |
+| **Claude Code** (`claude` CLI) | Sunucu tarafından sunulan MCP araçları ile korumalardan geçen kabuk, yazma ve web kancaları. Okuma araçları kancaları atlar (yalnızca işletim sistemi sandbox'ı ile sınırlanır). Etkileşimsiz çalıştırmaların takılmaması için `--dangerously-skip-permissions` ile geçirilir |
 
-Tam alan listesi [ajan yapılandırma başvurusunda](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/) yer alır.
-
-## Beceriler
-
-GitHub deposundan kurduğunuz beceriler, diske ya da bir isteme ulaşmadan önce bir tedarik zinciri taramasından geçer ve geldikleri commit'e sabitlenir. Bkz. [becerileri kurma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme/).
+Adaptörü ayarlanmamış ajanlar **Control Center (built-in)** adaptörüne geri döner (yapılandırılana kadar Anthropic'in varsayılan modelini kullanır).
 
 ### Depoya özel beceriler
 
-Bir depo, kendi becerilerini alışılmış yerlerin herhangi birinde (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`) getirebilir. Bir alan, bağlı her depoyu `repos/<name>/` altında yan yana checkout eder, ancak bir ajan aynı anda tek bir depoda çalışır — bu yüzden **yalnızca o deponun** becerilerini taşır ve depo değiştiğinde bunlar da değişir.
+Çalışma alanına kurulu becerilerin yanı sıra bir depo, kendi becerilerini `.agents/skills/`, `.claude/skills/` veya `.opencode/skills/` altında sunabilir. Bir ajan yalnızca etkin deponun becerilerini taşır (başka bir `repos/<name>/` altına *yazarken* değişir). Herhangi bir depo becerisini elle `/skill:<repo>:<name>` ile çağırın.
 
-Hangi deponun etkin olduğu, ajanın dokunduğu dosyalardan çıkarılır: `repos/<name>/` altında bir dosya yazmak o depoyu etkin yapar, oysa depolar arasında yalnızca okuma yapmak yapmaz; böylece bir sembolü kardeş bir servise kadar izlemek, küme bir görevin altından hiçbir zaman değişmez.
+## Mesajdan tamamlanmış çalıştırmaya (gönderim yaşam döngüsü)
 
-Bir beceriyi kendiniz adlandırmak farklıdır: `/skill:<repo>:<name>` alandaki herhangi bir depoya ulaşır.
+Tüm ajan yürütmesi `cc_server` üzerinde gerçekleşir — istemciler yalnızca eylemleri gönderir ve olayları geri akıtır:
 
-Depo becerileri her iki adaptörde de yüklenir ve kurulu bir becerinin geçtiği aynı taramadan geçer.
+1. **İstem oluşturma:** ajan kimliğini, araç kataloğunu, sistem istemini, persona/takım özetini ve becerileri, mod sözleşmesini, uyandırma bağlamını, bellek önekini ve geçerli konuşmanın son geçmişini (50.000 karakterle sınırlı; `/context` ile incelenebilir) katmanlar halinde birleştirir.
+2. **Çalışma ağacı kurulumu:** eklenmiş her deponun kendi dalında, yalıtılmış bir kopyasını hazırlar (yerel çalışma kopyanıza hiçbir zaman dokunmadan).
+3. **Kimlik ve sandbox:** bir kişinin başlattığı iş onun adına işlenir (otomasyon botun adına işler). Çalıştırmalar mümkün olduğunda işletim sistemi sandbox'ı içinde yürütülür (kullanılamadığında sahibi olmayanları reddeder).
+4. **Yürütme sınırları:** **tur sınırı yoktur**. Etkileşimli sohbet çalıştırmalarının maliyet sınırı yoktur; model işini bitirdiğinde, siz durdurduğunuzda ya da sessizlik bekçisi tetiklendiğinde sona ererler (varsayılan `15 min`; salt okunur modlarda `10 min`; ayarlanabilir aralık `1–240 min`). Otonom çalıştırmalar ayrıca bütçe tavanlarında da durur.
+5. **Sonuç:** gerekli bir teslimat (`submit_plan`, `propose_orchestration`) olmadan temiz çıkan bir çalıştırma yine de `completed` olarak kaydedilir, ancak boş ya da eksik teslimat özetini işaretler. Sunucu yeniden başlatmaları hiçbir zaman hata sayılmaz.
 
-## İzinler
+*(Aylık ajan bütçeleri, harcama tavanını aştığında zamanlanmış ve hedef uyandırmalarını duraklatır; gönderdiğiniz etkileşimli mesajlar yine çalışır.)*
 
-Bir ajanın kendine ait izin bayrakları yoktur. Commit oluşturup oluşturamayacağına, push edip edemeyeceğine, pull request açıp açamayacağına, bir takip sistemine yazıp yazamayacağına ya da ağa erişip erişemeyeceğine [eylem korumaları](/tr-TR/kilavuz/kavramlar/korumalar/) karar verir — çalışma alanı, ajan veya alan kapsamında izin ver, önce sor ya da reddet — ve onu hangi adaptör çalıştırırsa çalıştırsın aynı kurallar geçerlidir.
+## Konuşma modları
 
-Bunun nasıl işlediği, dosya sistemi düzeyinde neyin uygulandığı ve neyin uygulanmadığı dâhil, [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/) sayfasındadır.
+**Modlar bir ajana değil, bir konuşmaya aittir.** Aynı alandaki iki sekme kodu paylaşır, ancak farklı modlarda çalışır:
 
-## Neyin uygulanabileceğine adaptör karar verir
+| Mod | Yazılabilir mi? | Amaç |
+| --- | :---: | --- |
+| **Ajan** (`chat`) | Evet | Normal kodlama, hata ayıklama ve sorular |
+| **Plan** (`plan`) | Hayır | `submit_plan` ile biten salt okunur araştırma |
+| **Orkestre et** (`orchestrate`) | Hayır | `propose_orchestration` ile biten salt okunur planlama |
+| **İncele** (`review`) | Hayır | PR inceleme konuşmaları ve boru hattı adımları için sistem tarafından atanır |
 
-Bir ajan üzerindeki en sonuç doğuran tek alan adaptörüdür, çünkü adaptörün taşıma katmanı, Control Center'ın politikasının ne kadarının gerçekten uygulanabilir olduğunu belirler.
+Salt okunur modlar, araştırmanın çalışması için ağ ve gizli veri varsayılanlarını korur, yerleşik harness üzerinde değiştiren araçları kaldırır ve kendi teslimat fiilini asla engellemez. (Claude Code'da, sohbet dışı modlar `--permission-mode plan` geçirir; bu tavsiye niteliğindedir — açılır listenin yanında bir rozet uyarı verir.)
 
-| Taşıma katmanı  | Adaptörler                | Control Center'ın uyguladıkları                                                                                                                                                                                                                                            |
-| ---------------- | ------------------------- | ---------------------------- |
-| Yerleşik harness | Control Center (built-in) | Her şey. Araç yüzeyi moddan _inşa edilir_, bu yüzden izin verilmeyen bir araç yalnızca reddedilmekle kalmaz, görünmez olur; her çağrı onay kapısından ve eylem korumalarından geçer; tamamlama sözleşmesi dürtükleyebilir ve ardından teslimatı olmadan biten bir çalıştırmayı başarısız kılabilir |
-| Claude CLI       | Claude Code               | Kendisine sunulan `mcp__*` araçları ile kabuk, dosya yazma ve web araçları; bunları bir hook çalışmadan önce eylem kurallarına gönderir. Kendi okuma araçları görünmeden çalışır ve yalnızca işletim sistemi sandbox'ı ile sınırlıdır. `--dangerously-skip-permissions` ile başlatılır, çünkü etkileşimsiz `claude -p` aksi hâlde kendi isteminde takılırdı |
+## Konuşma geçmişi, sıkıştırma ve dallanma
 
-Her iki adaptör de çalışma ortasında yönlendirmeyi kabul eder. **Yalnızca yerleşik harness; duraklatma ve sürdürmeyi (dolayısıyla devralmayı), yapısal mod uygulamasını ve tamamlanma sözleşmesini destekler.**
+- **Sıkıştırma:** bağlam dolduğunda (ya da `/compact` komutunda) Control Center sıfır maliyetli **eleme** (eski ve olaysız araç çıktısını bırakma) ve **görsel atma** işlemlerinin yanı sıra model destekli **özetler** kullanır (yazdığınız her mesaj kelimesi kelimesine korunur; etkin hedefler ve uyandırmalar yeniden eklenir). Yerleşik harness kullanıcıları `.agents/harness.json` içinde `masking` ya da görsel `snapshots` seçeneğini açabilir.
+- **Sürdürme:** yerleşik çalıştırmalar, kaydedilmiş tam dökümden (akıl yürütme ve araç baytları dahil) devam eder. Bir konuşmadaki iki ajanın geçmişleri ayrı tutulur.
+- **Oturum ağacı:** her konuşma, bir dal ucu işaretçisi olan bir mesaj ağacıdır. **Dallanma** işaretçiyi taşır (sıfır maliyet, dosyalara dokunulmaz); **çatallama** dalı yeni bir konuşmaya kopyalar; **`checkpoint` / `rewind`** bir keşfi temiz biçimde geri alır.
 
-**Hiçbir** adaptörü olmayan bir ajan **Control Center (built-in)** seçeneğine geri düşer — sunucunun içindeki döngü, yani kurulacak bir CLI yoktur — ve çalıştırma günlüğü `cc-harness` kaydeder. Tohumlanan her ajan adaptörsüz ve modelsiz oluşturulur; bu yüzden yeni bir çalışma alanının altı ajanı da, siz ajan başına bir adaptör ve model belirleyene kadar orada, Anthropic'in varsayılan modeli üzerinde çalışır.
+## İlgili kılavuzlar
 
-## Ajanlar nereden gelir
-
-- **Çalışma alanıyla birlikte tohumlanır.** Her çalışma alanı — yalnızca ilki değil — kendisine bağlı bir CEO ile beş uzman (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) alır; bunlar çalışma alanı oluşturulurken arka planda idempotent biçimde oluşturulur. Bkz. [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/).
-- **Elle eklendi**, Ayarlar → Çalışma alanı → Ajanlar bölümünden.
-- **Onaylanmış bir orkestrasyon tarafından işe alınmış**, önerideki ve mevcut hiçbir ajanın doldurmadığı bir rol için. Bkz. [Orkestrasyon](/tr-TR/kilavuz/kavramlar/orkestrasyon/).
-
-## Canlı durum
-
-Bir ajanın saklanmış bir durumu yoktur. Değerler [ajan yapılandırma başvurusunda](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/#agentlivestate-türetilmiş) listelenmiştir.
+- [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
+- [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
+- [Model sağlayıcıları ve adaptörler](/tr-TR/kilavuz/nasil-yapilir/adaptorler/)
 
 ## İlgili kavramlar
 
-- [Ajan gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/): bir ajan gerçekten çalıştırıldığında ne olur
-- [Modlar](/tr-TR/kilavuz/kavramlar/modlar/): bir ajanın araç yüzeyini şekillendiren konuşma başına ayar
-- [Çok oyunculu ve varlık](/tr-TR/kilavuz/kavramlar/cok-oyunculu/): ajanların Principal oluşu, varlık ve otonomi kadranı
-- [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/): bugün bir çalıştırmayı neyin sınırladığı
-- [Ajan yapılandırması](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/): tam alan listesi
+- [Araç bağlamı ve kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/)
+- [Sandbox'lar ve korumalar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/)

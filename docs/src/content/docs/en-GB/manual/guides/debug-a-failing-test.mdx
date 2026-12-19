@@ -1,107 +1,58 @@
 ---
-title: Debug a failing test with an agent
-description: Have an agent set a breakpoint, launch under a debugger and read a real stack frame instead of adding print statements.
+title: Debug code and explore data
+description: Have agents inspect bugs under a real debugger (DAP) or run stateful Python/JavaScript analysis with inline charts.
 slug: en-GB/manual/guides/debug-a-failing-test
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-The `debug` tool drives a real Debug Adapter Protocol session. A stopped frame shows every local, every caller, and lets the agent evaluate an expression in the frame's own scope, where a print statement answers only the question you thought to ask before running.
+When print statements aren't enough, agents have two interactive runtime tools on the built-in harness: **`debug`** (a real Debug Adapter Protocol session) and **`eval`** (a persistent notebook-style interpreter).
 
-## Before you start
+## Debug a failing test or bug (`debug`)
 
-An adapter starts only when the checkout has the project marker **and** the adapter's binary resolves. Ask the agent to check:
+Ask an agent to set a breakpoint and inspect live stack frames instead of scattering logs:
 
-```
-debug(op: "adapters")
-```
+> The `compute` function in `bin/main.dart` returns the wrong value. Set a breakpoint on the line assigning `product`, launch it under the debugger, and tell me what `a` and `b` actually are.
 
-It answers with what it found, or which half is missing.
+### Supported adapters
+
+The agent checks availability with `debug(op: "adapters")`. Both the project marker and adapter binary must exist (for Python, sandboxed runs check `.venv/bin` / `venv/bin` before `$PATH`).
 
 | Language        | Adapter                      | Marker                                          | Install                            |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter  | `dart debug_adapter`         | `pubspec.yaml`                                   | Ships with the SDK — nothing to do |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Included with SDK |
 | Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Ships with LLVM                    |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Included with LLVM |
 | Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-In a sandboxed run, `debugpy` is looked up in the project's `.venv/bin` or `venv/bin` before `$PATH`; without a sandbox, on `$PATH` only.
+### Typical workflow
 
-## Set the breakpoint first, then launch
+1. **Set breakpoints** (before or after launching): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Launch** (or `attach` to one of the run's forwarded ports): `debug(op: "launch", program: "bin/main.dart")`. If the program exits without stopping, the breakpoint didn't bind (blank, comment, or uncompiled line).
+3. **Inspect:** `stack`, `scopes(frame_id)`, `variables(reference)`, and `evaluate(expression, frame_id)`. Step with `continue`, `step_over`, `step_in`, `step_out`, or `pause`.
+4. **Terminate:** always call `debug(op: "terminate")` to release ports/locks. Sessions auto-close after 30 minutes or on server stop (one session per conversation).
 
-Breakpoints may be set **before** a session exists. Ask the agent something like:
+Output limits: 50 children per scope, 400 chars per value, 30 stack frames.
 
-> The `compute` function in `bin/main.dart` returns the wrong value. Set a breakpoint on the line that assigns `product`, launch it under the debugger and tell me what `a` and `b` actually are.
+## Explore data in a persistent kernel (`eval`)
 
-It will run roughly:
+The `eval` tool keeps variables, imports, and loaded DataFrames alive across calls — ideal for analyzing CSVs, logs, or API payloads without reloading each time.
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+> Load `data/runs.csv` and tell me the p95 duration by agent. Then plot average duration by agent.
 
-The launch reports where it stopped:
+- **Notebook behaviour:** last expression echoes automatically, pandas DataFrames render as tables, and `matplotlib` figures render inline as images (up to 4 per cell).
+- **Python 3 magics:** `%pip install x`, `%cd path`, `!command`, `%%bash`, and `%%timeit` work with no Jupyter install required.
+- **Reset:** `eval(code: "...", reset: true, description: "Start fresh")` discards state and starts clean.
+- **Where it runs:** inside an existing non-pushing Linux terminal rig in the conversation, or else in the run's sandbox on the server (never boots a new rig).
+- **Note:** `eval` cells cannot call Control Center tools; use [`repl`](/en-GB/manual/concepts/code-mode/) scripts when you need to loop over tools.
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
-
-:::caution[If it reports the program exiting instead]
-The breakpoint did not bind. A line that is blank, a comment, or not compiled into the build cannot hold one. Calling `breakpoints` against a live session reports how many of the ones you set were actually placed.
-:::
-
-## Read the frame
-
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
-
-Then walk into it:
-
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
-
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
-
-An object with children reports `[expand: reference N]`. For anything not visible as a local:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-To move on, the agent uses `continue`, `step_over`, `step_in`, `step_out` or `pause`.
-
-## Attach to something already running
-
-For a wedged process rather than one you are starting:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-The port has to be one of the run's own forwarded ports; any other port is refused.
-
-## Finish
-
-```
-debug(op: "terminate")
-```
-
-Always end the session: a stopped process holds whatever it holds, such as a port, a lock or a database connection. A session ends on its own after 30 minutes or when the server stops, and there is one per conversation: a second `launch` is refused until the first ends.
-
-Output is bounded: 50 children per scope, 400 characters per value and 30 stack frames.
-
-## Related concepts
-
-- [Code intelligence](/en-GB/manual/concepts/code-intelligence/)
+Limits: one cell at a time per kernel, capped output (keeps start and end), ends when the run ends.
 
 ## Related guides
 
-- [Diagnose an agent](/en-GB/manual/guides/agent-diagnostics/)
-- [Built-in agent tools](/en-GB/manual/reference/agent-tools/#debug--drive-a-debugger): every `debug` op and argument
+- [Test on disposable machines (rigs)](/en-GB/manual/guides/use-rigs/)
+- [Costs, observability, and diagnostics](/en-GB/manual/guides/manage-costs/)
+
+## Related concepts
+
+- [Memory and code intelligence](/en-GB/manual/concepts/memory-knowledge/)
+- [Tool context and code mode](/en-GB/manual/concepts/code-mode/)

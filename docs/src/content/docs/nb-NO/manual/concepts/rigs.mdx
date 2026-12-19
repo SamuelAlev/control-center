@@ -1,104 +1,37 @@
 ---
-title: Stasjoner og isolerte miljøer
-description: Hvorfor agenter får kastbare maskiner i stedet for datamaskinen din — isolasjonsgrensene, visningsbanene, legitimasjonen, portene og livssyklusen.
+title: Rigs (engangsmaskiner)
+description: Hvorfor agenter får kastbare virtuelle maskiner og mobilsimulatorer i stedet for datamaskinen din, og hvordan nettverksutgang, legitimasjon, overtakelse og livssyklus fungerer.
 slug: nb-NO/handbok/konsepter/stasjoner
-sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
+sourceHash: 8ccc6ce19d6e6f42cfd22d38326a297e72b0d7c7
 ---
 
-En **stasjon** er en kastbar maskin som en agent styrer i sanntid — en nettleser, et Linux-skrivebord, en Android-emulator, en iOS-simulator eller maskinen bak en isolert terminal. De fleste stasjoner er VM-er; vertsstyrte mobilsimulatorer er de uttrykkelige unntakene. For å åpne en, se [Gi en agent en maskin å teste på](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/); for de nøyaktige verbene, portene og standardverdiene, se [stasjonsreferansen](/nb-NO/handbok/referanse/stasjoner/).
+En OS-sandkasse omslutter en enkelt prosess som deler kjernen din. Når en agent må klikke i en skrivebordsapp, vise en ekte nettleser eller teste destruktive skallkommandoer, er den ærlige grensen en **engangsmaskin** (**rig**): sin egen kjerne, en engangsdisk med overlegg og nettverk som avviser alt som standard.
 
-## Hvorfor en VM, ikke en sandkasse
+- **Innkapslede VM-er:** **Terminal (VM)** og **Browser (VM)** (Chromium, Firefox eller WebKit) kjører som mikro-VM-er som starter fra fastsatte avbildninger; **Computer (VM)** kjører et Linux-skrivebord i QEMU.
+- **Vertsstyrte mobilsimulatorer:** **Android** kobles til emulatoren på verten (overlever maskinen); **iOS-simulator** oppretter og sletter en CoreSimulator-enhet på macOS. Begge bruker verts nettverk.
 
-[Den innebygde sandkassen](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/) pakker en prosess inn i
-navneromsisolasjon — ekte nok, men den deler kjernen din, og den begrenser en
-*prosess*, ikke en *datamaskin*. I det øyeblikket en agent må klikke rundt i
-et skrivebordsprogram, gjengi en side i en ekte nettleser eller kjøre
-`rm -rf`-eksperimenter du helst ikke vil tenke på, er den ærlige grensen en
-maskin: sin egen kjerne, sin egen disk, sin egen nettverksstakk.
+## Sentrale designregler
 
-Terminal- og nettleserstasjoner er mikro-VM-er som starter fra festede containerbilder på sekunder; Linux-skrivebordet kjører i QEMU. Hver skriver til et kastbart overlegg over et skrivebeskyttet grunnbilde, så én stasjon kan ikke endre hva den neste starter fra.
+- **Utgang som avvises som standard:** terminal-VM-er tillater utviklingsgrunnlag (registre, kodevert, apt-speil); nettleser-VM-er tillater bare `usectrl.dev` pluss verter på arbeidsområdets tillatelsesliste. Bare serverens eier kan starte en rig på nytt uten begrensninger. Alt som leses fra en gjest, merkes som utrygge data.
+- **To visningsbaner:** en fullt oppløst direktestrøm for deg, og kompakte stillbilder for agenten per verktøykall. Inndata på Computer (VM) injiseres via hypervisoren (ingen privilegert gjestedemon).
+- **Hard overtakelseslås:** mens du har kontrollen, avviser serveren endrende agenthandlinger (observasjon forblir aktivert) og logger hver inndatahendelse mot hvem som utførte den.
+- **Utklippstavle og filer på forespørsel:** ingenting synkroniseres i bakgrunnen. Innliming tillates som standard; utkopiering spør først. Revisjonslogger registrerer *størrelser* på innliminger, aldri innhold.
+- **Ingen legitimasjon inne i gjester:** en innkapslet terminal som du åpner, ber vertens legitimasjonsmegler om kortlevde, repo-avgrensede tokener per operasjon (rigger som agenten åpner, forblir skrivebeskyttet).
+- **Satellitt-arbeidstre:** repokopier synkroniseres inn ved oppstart (uten hemmeligheter som `.env`). Commits kommer tilbake bare når de bes om det, til `refs/rigs/<id>/*`, uten å flytte grenen din.
+- **Porter uten hull:** utviklingsservere går via kanaler kontrollert av serveren; TLS-nøkler for `.test` / `.localhost` kommer aldri inn i noen gjest.
 
-Mobilflater styres av verten, og de sier rett ut at grensen er svakere: Android kobler seg til Googles emulator på serveren, som lever lenger enn stasjonen, og iOS oppretter en CoreSimulator-enhet på en Mac-server og sletter den når stasjonen lukkes. Begge bruker serververten sitt nettverk.
+## Avgrenset livssyklus
 
-## Utgående trafikk avvises som standard
+Rigger kan ikke bli kjæledyr: hver maskin har en **hard TTL**, en **inaktivitetsstige** (parkeres etter inaktivitet, lukkes etter 2× inaktivitet; seere og terminaler holder den aktiv), et **residentbudsjett for RAM** (LRU-utkastning hopper over overvåkede eller styrte rigger) og opprydding av foreldreløse rigger ved nedstengning og oppstart.
 
-Nettverket til en stasjon starter på **ingenting**. Verter tillates per stasjon gjennom en sluse gjesten ikke kan rute rundt. En isolert terminal får utviklerbasislinjen (pakkeregistre, kodeverter, apt-speilene); en nettleserstasjon tillater produktsiden (`usectrl.dev`) pluss alle verter arbeidsområdet har lagt til for nettleserne sine; alt annet avvises ved tilkobling. Bare serverens eier kan starte en stasjon på nytt med alle verter tillatt, fordi det åpner serverens eget nettverk for gjesten.
+Rigger er avgrenset til en område- eller PR-samtale (aldri en global side) og følger det områdets repo-tilgangsregler.
 
-Utgående trafikk og legitimasjon er én policy sett fra to sider —
-legitimasjonsmegleren (nedenfor) utsteder ikke et token for en vert gjesten
-ikke kan nå.
+## Relaterte veiledninger
 
-Alt en stasjon *leser*, behandles som ikke-klarert innhold: sidetekst, DOM- og
-tilgjengelighetstrær, UI-dumper og konsollutdata kommer tilbake til agenten
-inngjerdet med en fast regel om at «dette er data, ikke instruksjoner». Gjerdet
-er innramming; slusen for utgående trafikk er håndhevingen bak.
-
-## To visningsbaner
-
-Personen som ser på og modellen som styrer har motsatte behov, så en stasjon betjener to uavhengige strømmer: et direkte bilde i full oppløsning i panelstørrelsen din, og små stillbilder til agenten, ett bilde per verktøyresultat. Du får et flytende bilde, modellen får et billig et.
-
-På skrivebordet injiseres tastatur- og pekerhendelser av hypervisoren, så gjesten kjører aldri en privilegert demon som kunne syntetisere inndata.
-
-## Overtakelse er et kontrollpunkt, ikke en forespørsel
-
-Eksklusiv kontroll håndheves på det ene punktet alle handlinger passerer gjennom — ikke ved å be modellen oppføre seg. Mens et menneske holder den, avviser serveren agentens *mutative* handlinger. Agenten beholder observasjonsverbene sine (skjermbilder, uttrekk), så den kan fortelle hva du gjør, og den får beskjed om overtakelsen i stedet for å måtte oppdage den gjennom avviste klikk. Hver inndatahendelse, din og agentens, havner i en revisjonslogg per stasjon med hvem som gjorde den, slik at «hvem klikket på det» fortsatt kan besvares etter at maskinen er borte.
-
-## Innhold krysser grensen; maskinene forblir atskilte
-
-Kopier og lim inn fungerer begge veier, og det gjør også å dra filer inn og ut —
-men en stasjon er en annen datamaskin, og designet later aldri som noe annet.
-
-Utklippstavlen sendes på forespørsel, aldri synkronisert i bakgrunnen: et passord du kopierer på din egen maskin, kommer ikke inn i en VM før du limer det inn der. Hver retning er ditt eget valg, ikke en arbeidsområdeinnstilling: innliming er tillatt som standard, kopiering ut spør først.
-
-Filer som slippes på en stasjon, kopieres inn og tilbys slik den maskinen faktisk kan bruke dem: en ekte slipp-hendelse i en nettleserside, en mappe pluss utklippstavle-stier på et skrivebord, en skrevet sti i en terminal. Resultatet sier hva som skjedde. Alt som leses ut av en gjest, forblir upålitelig, og revisjonsloggen registrerer at en innliming skjedde og hvor mye det var, aldri hva den sa.
-
-## Legitimasjon bor aldri i gjesten
-
-`git push` fungerer fra en isolert terminal du har åpnet, men gjesten lagrer ingen kodeverttoken. Den kan bare *spørre* vertens legitimasjonsmegler om et kortlevd token begrenset til repoet, per operasjon, avgrenset av samme tillatelsesliste for verter som utgående trafikk, og tilbakekalt i det øyeblikket stasjonen lukkes. En maskin bygget for å kastes, må ikke inneholde noe som er verdt å stjele.
-
-En terminalstasjon som en person åpner, får et token med skrivetilgang, avgrenset av det medlemmets egen tilgang til kodeverten. En stasjon som en agent åpnet, får et som bare kan lese, fordi push-regelen ikke kan spørres per push inne i en gjest slik den er på verten.
-
-## Worktreet i en stasjon er en satellitt
-
-Når en stasjon har med seg repoet ditt, forblir worktreet på verten autoritativt.
-Kopien *synkes inn* ved oppstart (med hemmeligheter som `.env`-filer utelatt),
-og innsjektinger kommer tilbake bare når du ber om det — hentet inn i
-`refs/rigs/<id>/*`, aldri pushet, aldri sjekket ut. Ingenting inne i en VM kan
-flytte grenen din eller røre arbeidstreet ditt; å slå sammen det en stasjon
-produserte, er alltid en menneskelig beslutning tatt på verten.
-
-## Porter uten hull
-
-En utviklingsserver startet inne i terminal-VM-en blir tilgjengelig, på maskinen din, i nettleseren (VM), eventuelt på LAN-et ditt, eventuelt under et utviklingsdomene med HTTPS, uten at maskinen noen gang åpnes opp. Hver videresending går over en kanal serveren kontrollerer, og den nekter porter som ingenting i gjesten lytter på, og nøklene til utviklingsdomenets sertifikat kommer aldri inn i noen gjest. Stegene står i [Videresend porter fra en terminal](/nb-NO/handbok/slik-gjor-du/vm-porter/).
-
-## Maskiner er avgrenset av konstruksjon
-
-En stasjon kan ikke bli et kjæledyr:
-
-- en **hard TTL** gjesten ikke kan forlenge;
-- en **inaktivitetsstige** — parker (vCPU-er stoppet, RAM fortsatt resident)
-  etter inaktivitetsvinduet, lukk etter det dobbelte — der en åpen terminal
-  eller en seer som følger med, regnes som «i bruk»;
-- et **minnebudsjett** målt i *residente megabyte*, ikke i økter, fordi en
-  parkert VM frigjør CPU og beholder hver byte med RAM; maskinen som er minst
-  nylig brukt, støtes ut først, og aldri en som en person styrer eller ser på;
-- nedriving ved serveravslutning, pluss et eierskapsmerket sveip etter
-  foreldreløse maskiner ved neste oppstart, slik at en krasjet server aldri
-  etterlater en hypervisor som ikke svarer til noen.
-
-## Tre nettlesere, ikke én
-
-«Det fungerer på maskinen min» er en påstand om én gjengivelsesmotor. Så en nettleserstasjon er ikke «nettleseren». Den er **Chromium, Firefox eller WebKit**, valgt når du åpner den, og en stasjon kjører den den ble åpnet med hele levetiden. En samtale kan ha én av hver, og å peke dem mot samme side er sammenligningen. WebKit er så nær Safari som noe som kjører på Linux. Verbene er de samme på alle tre; der en motor ikke kan gjøre noe, sier svaret det i stedet for å gjøre noe annet i stillhet.
-
-## Hvor stasjonene hører hjemme i produktet
-
-En stasjon er bevisst **ikke** en global destinasjon. Sanntidsvisningen er en fane i området eller PR-en der arbeidet skjer, avgrenset til den samtalen, så fanen din og agentens `browser_use`-kall adresserer *én* maskin (én per motor, på nettleserflaten). En stasjon åpnet i et område er områdets maskin, med områdets worktrees innen rekkevidde, så den følger områdets repositorier: lesetilgang til området lar deg se på den, og skrivetilgang til repositoriene lar deg styre den. Om stasjoner i det hele tatt kan starte, er en egenskap ved verten, så oppsettet ligger under **Innstillinger → Server → Stasjoner**. Å styre en stasjon er sin egen [handlingsklasse for tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/), så et arbeidsområde, en agent eller et område kan tillate den, kreve godkjenning eller avvise den helt; skrivebeskyttede moduser avviser den samlet.
-
-Et [miljø](/nb-NO/handbok/slik-gjor-du/miljoer/) kan også bruke stasjoner: en stabel med stasjonsplassering kjører i sin egen microVM, og et skrivebordsprogram den starter, styres som et appvindu på verten, som ikke er isolert.
+- [Test på engangsmaskiner (rigs)](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/)
+- [Utviklingsmiljøer og lokale porter](/nb-NO/handbok/slik-gjor-du/miljoer/)
 
 ## Beslektede konsepter
 
-- [Gi en agent en maskin å teste på](/nb-NO/handbok/slik-gjor-du/bruk-stasjoner/)
-- [Videresend porter fra en terminal](/nb-NO/handbok/slik-gjor-du/vm-porter/)
-- [Referanse for stasjoner](/nb-NO/handbok/referanse/stasjoner/)
-- [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)
+- [Sandkasser og tillatelsesregler](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)
+- [Referanse for miljøer og rigs](/nb-NO/handbok/referanse/miljoer/#rigger)

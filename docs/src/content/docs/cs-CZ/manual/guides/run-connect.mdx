@@ -1,213 +1,69 @@
 ---
-title: Spusťte server Connect
-description: Provozuj vlastní Control Center Connect z obrazu Dockeru cc-connect, nebo ho vestav do cc_server, aby tvoje servery přihlašovaly lidi přes aplikace poskytovatelů, které si zaregistruješ.
+title: Provozuj Control Center Connect
+description: Provozuj volitelnou přihlašovací službu Connect v Dockeru nebo připojenou uvnitř cc_server, aby více serverů sdílelo aplikace poskytovatelů.
 slug: cs-CZ/prirucka/navody/spusteni-serveru-connect
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect provádí přihlášení k poskytovatelům (GitHub, Google Calendar, Linear, Slack) pro servery, které nemají vlastní registrované aplikace. Vlastní Connect provozuj, když má více serverů sdílet jednu sadu aplikací, která zůstane u tebe. Co Connect vidí a co nevidí, je popsáno v [referenci Connect](/cs-CZ/prirucka/referencni-prirucka/connect/).
+**Control Center Connect** provádí přihlášení k poskytovatelům (GitHub, Google Calendar, Linear, Slack) pro servery, které nemají vlastní registrované aplikace. Vlastní Connect provozuj, když má více serverů sdílet jednu sadu aplikací. (Pro jediný server je jednodušší **Nastavení → Server → Jednotné přihlášení → Aplikace poskytovatelů**.)
 
-:::note[Možná ho nepotřebuješ]
-Jeden server si může místo toho zaregistrovat vlastní aplikace: **Nastavení → Server → Jednotné přihlášení → Aplikace poskytovatelů**, kde **Vytvořit moji aplikaci GitHub** nastaví GitHub v jednom kroku.
-:::
+Všechny proměnné prostředí a bezpečnostní události jsou v [referenci Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/).
 
-## Předpoklady
+## Nastavení Connect v Dockeru
 
-- Veřejná adresa **HTTPS** pro Connect, například `https://connect.example.com`,
-  za proxy, která ukončuje TLS. Obyčejné `http` se přijme jen na loopbacku
-- Docker, nebo `cc_server`, který můžeš restartovat s dalšími proměnnými
-  prostředí
-- Oprávnění registrovat aplikace u každého poskytovatele, kterého chceš
-  obsluhovat
-- Servery, které ho budou používat, a jejich vlastníky po ruce: každý má ID
-  instalace, které přidáš na seznam povolených v Connect
+1. **Zvol trvalou adresu HTTPS** (`CONNECT_PUBLIC_URL`, např. `https://connect.example.com`). Přesměrování poskytovatelů, zapečetěné přihlašovací údaje a ID instalací jsou na ni navázané.
+2. **Zaregistruj aplikace poskytovatelů**, které chceš (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **Aplikace GitHub:** callback `<base>/oauth/github/callback`, setup `<base>/oauth/github/setup` (**Redirect on update** zapnuto; **Request user authorization during installation** vypnuto; **Expire user authorization tokens** zapnuto). Oprávnění: Metadata/Checks/Actions/Commit statuses/Org members (čtení), Contents/PRs/Issues (čtení a zápis).
+   - **Google:** webová aplikace OAuth s přesměrováním `<base>/oauth/google/callback` a zapnutým Google Calendar API.
+   - **Linear:** aplikace OAuth s `<base>/oauth/linear/callback` a `<base>/oauth/linear_app/callback` (jen ID klienta).
+   - **Slack:** přesměrování `<base>/oauth/slack_oidc/callback` a `<base>/oauth/slack/callback`, události `<base>/v1/hooks/slack/events`, slash příkazy `<base>/v1/hooks/slack/commands`, rotace tokenů zapnutá.
+3. **Zjisti ID instalací:** na každém `cc_server` vyber v **Nastavení → Server → Jednotné přihlášení** možnost **Použít vlastní server Connect** (nebo spusť `cc_server connect enable --url <base> && cc_server connect status`) a zkopíruj jeho **ID instalace**.
+4. **Vygeneruj klíč pro zapečetění** (jeho ztráta odhlásí všechny uživatele):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **Spusť kontejner** (v produkci připni verzi tagem; za proxy nastav `CONNECT_TRUST_PROXY` a předávej `Origin` a `Sec-Fetch-Site` beze změny; kontrola připravenosti je `/readyz`):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## Krok 1: Zvol adresu
+Ověř tlačítkem **Test** na kartě Connect každého serveru (`cc_server connect status` by měl hlásit `Health ok`). Aby šlo zapisovat revize bota i nad rámec publikovaných AI revizí, přidej ID instalací do `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
 
-Vyber URL hned teď a drž se jí. Přesměrování poskytovatelů, zapečetěné přihlašovací údaje a ID instalace každého serveru jsou vázané na `CONNECT_PUBLIC_URL`. Pozdější změna proto znamená znovu zaregistrovat přesměrování a znovu přihlásit všechny lidi.
+## Připojení Connect uvnitř `cc_server`
 
-## Krok 2: Zaregistruj aplikace poskytovatelů
+Vlož proměnné `CONNECT_*` a `CC_SERVER_CONNECT_HOST=on` do souboru `.env` serveru (nikdy nenastavené v shellovém prostředí) a restartuj. Connect běží na `<server>/connect` (vyžaduje `CONNECT_ALLOWED_INSTALLS`, včetně samotného hostujícího serveru; v demo režimu se nikdy nepřipojuje).
 
-Zaregistruj jen poskytovatele, které chceš obsluhovat. Poskytovatel s neúplnými proměnnými se vynechá a servery ho vidí jako nedostupného. `<base>` níže je tvoje `CONNECT_PUBLIC_URL`.
+## Provoz Connect
 
-| Poskytovatel   | Co zaregistrovat                                                                                                                                                                                                                                                              | Co si nechat                            |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **GitHub App** | Callback URL `<base>/oauth/github/callback`. Setup URL `<base>/oauth/github/setup` se zapnutým **Redirect on update**. **Request user authorization (OAuth) during installation** nech vypnuté: když je zapnuté, GitHub setup URL ignoruje. **Expire user authorization tokens** nech zapnuté | App id, slug, client id, client secret, soukromý klíč |
-| **Google**     | Klient OAuth typu **Web application** s URI přesměrování `<base>/oauth/google/callback` a zapnuté Google Calendar API                                                                                                                                                         | Client id, client secret                |
-| **Linear**     | Aplikace OAuth s callback URL `<base>/oauth/linear/callback` a `<base>/oauth/linear_app/callback`                                                                                                                                                                             | Jen client id                           |
-| **Slack**      | Redirect URL `<base>/oauth/slack_oidc/callback` a `<base>/oauth/slack/callback`. Event Subscriptions na `<base>/v1/hooks/slack/events` (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). Slash příkazy na `<base>/v1/hooks/slack/commands`. Zapnutá rotace tokenů | App id, client id, client secret, signing secret |
-
-Dej GitHub App tato oprávnění k repozitářům: **Metadata** pro čtení, **Contents** pro čtení a zápis, **Pull requests** pro čtení a zápis, **Issues** pro čtení a zápis, **Checks**, **Actions** a **Commit statuses** pro čtení. Pro žádosti o kontrolu od týmů přidej organizační oprávnění **Members** pro čtení. Webhooky můžou zůstat vypnuté, servery se dotazují samy. Privátní klíč vygeneruj v nastavení App a ulož soubor jako tajemství, stejně jako klíč pečetí.
-
-Všechny servery na tvém Connectu sdílejí bota aplikace. Connect zveřejňuje AI kontroly (včetně schválení) a komentáře ke kontrole jako tohoto bota za všechny z nich ([sdílený bot](/cs-CZ/prirucka/referencni-prirucka/connect/#sdílený-bot)). Ostatní zápisy kontroly jako bot potřebují ID instalace serveru v `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
-
-## Krok 3: Posbírej ID instalací
-
-Connect odpovídá jen serverům ze svého seznamu povolených. Na každém serveru ho
-nasměruj na svůj Connect a pak přečti jeho ID instalace:
-
-1. Jdi do **Nastavení → Server → Jednotné přihlášení**, otevři kartu **Control
-   Center Connect** a zvol **Použít vlastní server Connect**
-2. Zadej svou URL a ulož. Karta ukáže **ID instalace** serveru
-
-Z terminálu na hostiteli serveru je to totéž:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` vypíše ID instalace. Dokud nedokončíš krok 5, ukazuje `install_blocked`, což je očekávané. Každý server má jiné ID instalace pro každou adresu Connectu.
-
-## Krok 4: Vytvoř klíč pečetí
-
-Connect každé pověření, které vrací, zašifruje klíčem pečetí. Vytvoř ho a drž
-ho jako soubor s tajemstvím:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-Ztráta klíče pečetí odhlásí všechny: bez něj žádnou pečeť otevřít nejde.
-
-## Krok 5: Spusť kontejner
-
-Každé vydání publikuje `ghcr.io/samuelalev/cc-connect` s provenancí sestavení.
-V produkci připni tag verze.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-Nasměruj reverzní proxy na port `8790` a nastav `CONNECT_TRUST_PROXY` na počet proxy před Connectem. Proxy musí předávat `Origin` a `Sec-Fetch-Site` beze změny. Kontrolu připravenosti orchestrátoru nasměruj na `/readyz`. Každou proměnnou najdeš v [referenci konfigurace](/cs-CZ/prirucka/referencni-prirucka/connect/#konfigurace-serveru-connect).
-
-Connect odmítne nastartovat (kód ukončení `78`), když je jeho konfigurace otevřená, nebezpečná nebo nedokončená, a vypíše, která proměnná je špatně.
-
-Kontrolní bod: na každém serveru tlačítko **Test** na kartě Connect hlásí „Connect funguje.“ a **Kde probíhá každé přihlášení** u každého zaregistrovaného poskytovatele jmenuje **Připojit**. `cc_server connect status` vypíše `Health      ok` a stejné dráhy.
-
-## Vestav Connect do cc_server
-
-Server může Connect hostovat sám, místo samostatného kontejneru.
-
-1. Dej proměnné `CONNECT_*` do souboru `.env` serveru, jako v kroku 5. Server odmítne nastartovat, když je v jeho prostředí exportované tajemství Connectu.
-2. Přidej `CC_SERVER_CONNECT_HOST=on`
-3. Restartuj server. Jeho log vypíše `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-Connect se pak obsluhuje na `<server>/connect`:
-
-- `CONNECT_PUBLIC_URL` je ve výchozím stavu origin veřejné URL serveru plus
-  `/connect`. Za proxy ho nastav výslovně. Jeho cesta musí být přesně
-  `/connect` a musí jít o HTTPS, pokud nejde o loopback
-- `CONNECT_ALLOWED_INSTALLS` je pořád povinné, i pro samotný hostující server
-- Demo server ho nikdy nevestaví
-
-Přesměrování u poskytovatelů zaregistruj proti `https://<server>/connect` a pak
-na tu URL nasměruj servery (i ten hostující), stejně jako v kroku 3.
-
-## Provozuj víc než jednu instanci
-
-Pro většinu organizací stačí jedna instance s `CONNECT_STATE=memory`. Více instancí za jednou adresou potřebuje `CONNECT_STATE=redis` a `CONNECT_BINDINGS=firestore`. Sdílený `CONNECT_DATA_DIR` nefunguje: první Connect ho zamkne.
-
-## Obměň tajemství poskytovatele
-
-Nikdo se neodhlásí:
-
-1. U poskytovatele vytvoř nové tajemství a staré si nech
-2. Starou hodnotu přesuň do `NAME_PREVIOUS`, novou dej do `NAME` a zvyš
-   `CONNECT_<LANE>_SECRET_GENERATION`. Připojené soubory se převezmou do 30
-   sekund
-3. Počkej, až se přihlášení obnoví, pak staré tajemství u poskytovatele smaž
-   a odeber `NAME_PREVIOUS`
-
-Klíč pečetí obměníš tak, že novou položku z `cc-connect-config seal-key` dáš
-v `CONNECT_SEAL_KEYS` na první místo a starou necháš, dokud se její pečetě
-neobnoví.
-
-Vlastník serveru si v aplikaci vymění klíč instalace svého serveru; viz [Výměna klíče instalace](/cs-CZ/prirucka/referencni-prirucka/connect/#výměna-instalačního-klíče).
-
-## Změň aplikaci
-
-Servery si pamatují id aplikací a klientů, které tvůj Connect ohlásil, když ho
-použily poprvé. Když aplikaci vyměníš, karta Connect na každém serveru ukáže
-**Aplikace Connect se změnily** a přihlášení přes Connect se pozastaví, dokud
-jeho vlastník nestiskne **Důvěřovat novým aplikacím**. Vlastníkům serverů to
-řekni předem, aby věděli, že výzva je od tebe.
-
-## Zablokuj server
-
-Přidej jeho ID instalace do `CONNECT_DENY_INSTALLS` a restartuj. Jeho vlastník uvidí „Connect zablokoval ID instalace tohoto serveru. Obraťte se na provozovatele svého serveru Connect.“ a každé přihlášení přes Connect na něm skončí. Tokeny, které už byly vydány, vyprší samy: u osoby do 8 hodin, u bota do 1 hodiny.
-
-## Upozornění na útoky
-
-1. Nastavte `CONNECT_SENTRY_DSN` a v Sentry přidejte pravidlo upozornění pro nové problémy. Sentry dostává, co se stalo a jak často, nikdy server, adresu ani účet
-2. Nastavte `CONNECT_LOG_PUSH_URL`, aby se každý řádek logu uchovával ve vašem vlastním úložišti logů, takže později dohledáte, kdo to byl. Úložiště držte mimo účet, který hostí Connect
-
-Události, které stojí za upozornění, jsou uvedeny v [Události bezpečnostního logu](/cs-CZ/prirucka/referencni-prirucka/connect/#bezpečnostní-události-v-logu).
-
-## Řešení problémů
-
-### Server hlásí, že ho Connect zablokoval
-
-Jeho ID instalace není v `CONNECT_ALLOWED_INSTALLS`, je v `CONNECT_DENY_INSTALLS`, nebo ho
-vyřadila výměna klíče. ID se změní, když vlastník vymění klíč; požádej o nové.
-
-### Každé přihlášení k jednomu poskytovateli selže
-
-Může chybět některá z jeho proměnných, takže Connect dráhu vynechal. Projdi log při startu. GitHub potřebuje všech pět hodnot: app id, slug, client id, client secret a soukromý klíč. Google potřebuje client id i secret.
-
-### Přihlášení selhávají na nesouladu přesměrování
-
-Přesměrování zaregistrované u poskytovatele přesně neodpovídá
-`CONNECT_PUBLIC_URL`. Porovnej schéma, hostitele, port a u vestavěného
-Connect cestu `/connect`.
-
-### Pokračování na stránce souhlasu zobrazí „Tento odkaz vypršel“
-
-Pokud log ukáže `oauth.done_refused` s důvodem `origin` nebo `no_origin`, proxy zahazuje `Origin` nebo `Sec-Fetch-Site`, nebo `CONNECT_PUBLIC_URL` není adresa, kterou prohlížeče lidí používají.
-
-### AI kontroly neschvalují a velké se hlásí jako neúspěšné
-
-Pokud se kontrola **Ship** nezměněného pull requestu, který otevřel člověk, zveřejní jako komentář, nebo se velká kontrola hlásí jako neúspěšná, ačkoli se na GitHubu objeví, aktualizuj svůj Connect na verzi serveru.
-
-### Všichni se museli přihlásit znovu
-
-Klíč pečetí se změnil nebo ztratil, některý server vyměnil svůj klíč, nebo se
-data serveru obnovila na jiný stroj. Zapečetěné pověření se otevře jen pro
-instalaci a Connect, které ho vytvořily.
+- **Více instancí:** použij `CONNECT_STATE=redis` a `CONNECT_BINDINGS=firestore` (nesdílej `CONNECT_DATA_DIR`).
+- **Rotace tajných klíčů poskytovatelů bez odhlášení:** přesuň starou hodnotu do `NAME_PREVIOUS`, novou dej do `NAME` a zvyš `CONNECT_<LANE>_SECRET_GENERATION` (připojené soubory se načtou do 30 sekund).
+- **Rotace klíčů pro zapečetění:** přidej nový klíč na začátek `CONNECT_SEAL_KEYS` a starý ponech, dokud se zapečetění neobnoví.
+- **Výměna aplikace:** vlastníci serveru uvidí **Aplikace Connect se změnily** a musí kliknout na **Důvěřovat novým aplikacím**.
+- **Blokování serveru:** přidej jeho ID instalace do `CONNECT_DENY_INSTALLS` a restartuj (stávající tokeny vyprší do 8 h u uživatelů, do 1 h u botů).
+- **Upozornění:** nastav `CONNECT_SENTRY_DSN` (anonymizované počty) a `CONNECT_LOG_PUSH_URL` (úložiště auditního logu).
 
 ## Související návody
 
-- [Vytvořte GitHub App](/cs-CZ/prirucka/navody/github-app/)
-- [Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
-- [Připojte Google Calendar](/cs-CZ/prirucka/navody/pripojeni-kalendare/)
+- [GitHub, GitLab a Bitbucket](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/)
+- [Provozujte vlastní server a pracovní uzly flotily](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
+- [Schůzky a kalendář](/cs-CZ/prirucka/navody/nahravani-schuzky/)
 
-## Související reference
+## Související koncepty
 
-- [Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/)
-- [CLI `cc_server`](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/)
+- [Reference Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/)
+- [Referenci CLI cc_server a záloh](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/)

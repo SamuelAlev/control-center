@@ -1,106 +1,78 @@
 ---
-title: Einen PR prüfen und mergen
-description: Öffne die PR-Arbeitsfläche, lies den Diff, schreibe Inline-Kommentare, schick ein Review ab und merge.
+title: PRs prüfen und mergen
+description: Diffs prüfen, PR-Stapel verwalten, Reviews abschicken, KI-Code-Reviews ausführen, mit @usectrl auf GitHub sprechen und mergen.
 slug: de-DE/handbuch/anleitungen/pr-pruefen-und-mergen
-sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
+sourceHash: 95d5d8f527b19db77df0fbcdab6627d9c783be31
 ---
 
-## Die PR-Arbeitsfläche öffnen
+Öffne **Pull Requests** in der Seitenleiste, um offene PRs von GitHub, GitLab und Bitbucket in einer Arbeitsfläche zu prüfen, zu reviewen und zu mergen. Du siehst nur PRs, die dein eigenes Code-Host-Konto lesen kann.
 
-1. Geh in der Seitenleiste zu **Pull Requests**
-2. Wähle einen PR aus der Liste
+Wähle mehrere PR-Zeilen aus, um sie gesammelt zu **Schließen**, **Zuweisen an…** oder **Review anfragen…** zu bearbeiten oder (GitHub) **Stack erstellen** für verkettete Branches anzulegen.
 
-Die Liste gruppiert offene Pull Requests nach Repository: Wähle einen in der Leiste links und grenze die Liste mit der Filtertaste und **Anzeigeoptionen** ein.
+## Den Diff lesen und ein Review abschicken
 
-Um mehrere Pull Requests gleichzeitig zu bearbeiten, markiere ihre Zeilen (das Kästchen im Spaltenkopf eines Repositorys markiert alle) und wähle eine Aktion in der Leiste, die erscheint: **Schließen**, **Zuweisen an…** oder **Review anfragen…**. Auf GitHub gruppiert **Stack erstellen** zwei oder mehr Pull Requests desselben Repositorys, deren Branches eine Kette bilden, wobei jeder auf dem vorherigen basiert.
+Öffne einen PR und wechsle zum Reiter **Diff**:
 
-Du siehst einen Pull Request nur, wenn deine eigene Anmeldung beim Forge dessen Repository lesen kann; siehe [Code folgt dem Forge](/de-DE/handbuch/konzepte/autorisierung/#code-folgt-dem-code-host).
+- `j` / `k` wechseln zwischen Dateien, `c` klappt zu bzw. auf, `t` fokussiert den Dateibaum, `v` markiert eine Datei als gesehen und springt weiter, und `Cmd/Ctrl+F` durchsucht den ganzen Diff.
+- Auf GitHub markiert ein Schild die Dateien, die dir über `CODEOWNERS` gehören (Filter: **Nur Dateien, bei denen ich Code-Eigentümer bin**).
+- **Inline-Kommentare:** klicke auf den Zeilenrand (oder auf `+` in einer Dateizeile). Auf GitHub und GitLab wählst du **Einzelnen Kommentar hinzufügen** (wird sofort gepostet) oder **Review starten** / **Zur Review hinzufügen** (sammelt bis zum Absenden). Bitbucket postet sofort.
+- **Review abschicken:** klicke in der Leiste auf **Review** (bei eigenen oder geschlossenen PRs ausgeblendet), schreibe optional eine Zusammenfassung und klicke auf **Änderungen anfordern**, **Kommentar** oder **Genehmigen**. Um ohne Text zu genehmigen, klicke bei deiner eigenen Zeile unter **Reviewer** auf **Genehmigen**. Das Absenden ist unumkehrbar.
 
-### Einen PR aus dem Stapel eines Bereichs öffnen
+## Mergen und fehlschlagende Prüfungen behandeln
 
-Das Panel **Quellcodeverwaltung** eines Bereichs listet seine verknüpften und per Branch zugeordneten PRs unter **Pull Requests**, gruppiert nach Repository. Hat ein PR als Basis-Branch den Head-Branch des vorherigen PR, erscheinen beide in einem einklappbaren Stapel, nummeriert vom untersten PR (1) zur Spitze. Dort erscheint **Stapel veröffentlichen**, sobald mindestens ein Teil noch keinen PR hat.
+Klicke in der Leiste auf **Merge** (erfordert Schreibzugriff auf einen offenen, nicht als Entwurf markierten PR), wähle **Squash**, **Merge-Commit** oder **Rebase** (bei Bitbucket wird Rebase auf Fast-Forward abgebildet), bearbeite die Commit-Nachricht, prüfe Warnungen und bestätige. Ein Merge lässt sich nicht rückgängig machen.
 
-Um selbst einen Stapel aufzubauen, erstelle einen Commit für den aktuellen Teil, öffne das Branch-Menü im Kopfbereich des Repositorys in **Quellcodeverwaltung** und wähle **Nächsten Teil starten**. Der neue Branch beginnt bei deinem letzten Commit, und spätere Commits landen nur auf ihm. Dasselbe Menü listet die Teile unter **Stapel** auf, zwischen denen du wechseln kannst; erstelle vorher einen Commit deiner Änderungen oder verwirf sie. **Stapel veröffentlichen** unter dem `+` von **Pull Requests** pusht jeden Teil und öffnet für jeden Teil ohne Pull Request einen Entwurfs-Pull-Request, der jeweils auf dem Teil darunter basiert.
+- **Konflikte:** Die Schaltfläche heißt **Konflikte lösen** und bietet **KI die Konflikte lösen lassen** an.
+- **Branch-Regeln:** **Umgehen und mergen** erscheint, wenn Regeln nicht erfüllt sind (der Code-Host erzwingt, ob du umgehen darfst).
+- **Fehlschlagende Prüfungen:** **Erneut ausführen** wiederholt fehlgeschlagene GitHub-Actions-Jobs (erfordert die Actions-Schreibberechtigung der GitHub App); **Alle mit Agent beheben** entwirft einen Prompt im Chat des PR.
 
-Im Kopf des PR öffnet das Stapelabzeichen (ein Ebenen-Symbol mit der Anzahl der Pull Requests im Stapel) **Gestapelte Pull Requests**, eine Auswahl der veröffentlichten Teile des Stapels, unten beginnend.
+## PRs öffnen und Stapel aufbauen
 
-### Aus der Quellcodeverwaltung committen und pushen
+- **Neuer PR:** klicke in der PR-Liste auf **Neue PR** (oder auf **+** → **Pull Request erstellen** im Panel **Quellcodeverwaltung** eines Bereichs).
+- **Stapel:** erstelle in einem Bereich im Panel **Quellcodeverwaltung** mit einem Commit Teil 1, öffne das Branch-Menü und wähle **Nächsten Teil starten**. Jeder neue Branch baut auf dem vorherigen Commit auf. Wechsle Teile unter **Stapel** (Änderungen zuerst committen oder verwerfen). **Stapel veröffentlichen** pusht jeden Teil und öffnet verkettete Entwurfs-PRs.
+- **Commits und Synchronisierung:** Commits, die über die Quellcodeverwaltung erstellt werden, sind von dir verfasst (signiert, wenn du unter **Einstellungen → Du → Commits** einen Schlüssel eingerichtet hast) und überspringen lokale Git-Hooks. **Neueste PR-Commits abrufen** aktualisiert den Review-Worktree, wenn er sauber ist.
 
-Die Commits stammen von dir und sind signiert, wenn du unter **Einstellungen → Du → Commits** einen Signierschlüssel eingerichtet hast (siehe [Commit-Zuschreibung und Signatur einrichten](/de-DE/handbuch/anleitungen/github-integration/#commit-nennung-und-signatur-einrichten)).
+## KI-gestütztes Review
 
-Hier erstellte Commits überspringen die Git-Hooks des Repositorys. Führe deine Prüfungen selbst oder in der CI aus.
+Öffne das PR-Menü in der Titelleiste, wähle **Ask AI** und dann **Hell**, **Ausgewogen** oder **Gründlich** (den Standard des Arbeitsbereichs findest du unter **Einstellungen → Arbeitsbereich → Allgemein → Richtlinie des Arbeitsbereichs**). Control Center führt die Pipeline `pr_review` aus und öffnet den Reiter **Review**.
 
-Das Ändern des Codes braucht den [Schreibzugriff](/de-DE/handbuch/konzepte/autorisierung/#code-ändern-braucht-den-schreibzugriff) auf dem Repository: das Speichern oder Zurücksetzen von Dateien im Editor, **Neueste PR-Commits abrufen**, Committen und Pushen, das Veröffentlichen eines Branches sowie die Stack-Aktionen, die einen Teil anlegen, auschecken oder veröffentlichen. Mit nur Lese- oder Review-Zugriff siehst du die Dateien und Diffs, und diese Aktionen antworten „Du kannst dieses Repository lesen, aber nicht ändern. Ein Workspace-Admin kann Schreibzugriff freigeben.“
+- **Urteil:** **Ship**, **Hold** oder **Block**, berechnet aus strukturierten Befunden (siehe [KI-Review für Pull Requests](/de-DE/handbuch/konzepte/ki-review/)). Abweichende Einschätzungen der Reviewer erscheinen oben. Lies sie zuerst.
+- **Auf Befunde reagieren:** **Befunde *n* an Agent senden** entwirft einen Fix-Prompt auf dem PR-Branch; **Ausgewählte *n* kommentieren** postet Inline-Kommentare ohne Urteil.
+- **Veraltet:** Nach neuen Commits klickst du auf **Erneut reviewen**, um nur die neuen Änderungen zu prüfen.
+- **Auf GitHub veröffentlichen:** Klicke auf **Auf GitHub veröffentlichen**, um ein Bot-Review zu posten (**Ship** genehmigt, **Block** bei kritischen Anfragen fordert Änderungen an, alle anderen kommentieren).
 
-**Neueste PR-Commits abrufen** bringt den Review-Worktree auf die neuesten Commits des Pull Requests. Committe oder verwirf zuerst deine Änderungen: Ein Worktree mit nicht committeten Änderungen wird nicht synchronisiert.
+### Eigene Prüfer starten oder bei neuen PRs automatisieren
 
-### Einen neuen Pull Request öffnen
+- **MCP-Tool:** rufe `dispatch_reviewers(space_id, workspace_id, reviewers: [{ role, scope?, prompt_override? }], concurrency?)` in einem Review-Bereich auf. Der Standard für die Parallelität kommt von **Parallele Prüfer** (`3`) unter **Einstellungen → Arbeitsbereich → Allgemein**.
+- **Pipeline-Schritt:** verbinde **Reviewer (prompt)**-Knoten parallel mit einem **Consolidate (join)**-Knoten.
+- **Automatischer Start:** ziehe **Externe PR geöffnet** auf `pr_review` (verwende **PR veröffentlicht** *nicht* für `pr_review`, da dort `repo_full_name` und `pr_number` fehlen).
 
-**Neue PR** in der Liste der Pull Requests oder **Pull Request erstellen** unter dem `+` von **Pull Requests** im Panel **Quellcodeverwaltung** eines Bereichs öffnet ein Formular. Wähle die Basis- und Vergleichs-Branches, schreibe einen Titel und eine Beschreibung und klicke auf **Pull Request erstellen** oder **Als Entwurf erstellen**. Aus einem Bereich heraus vergleicht es den Branch des Bereichs; veröffentliche den Branch zuerst, wenn der Forge ihn noch nicht kennt. Die Quellcodeverwaltung bietet es nur für ein Repository auf einem Forge an, dessen Branch Änderungen oder Commits vor seiner Basis hat und noch keinen Pull Request besitzt.
+## Mit `@usectrl` aus GitHub-PRs sprechen
 
-## Den Diff lesen
+Wenn die GitHub App im Repo installiert ist und dein GitHub-Konto verbunden ist (Schreibrolle und Push-Recht nötig; alle anderen werden stillschweigend ignoriert), kannst du Control Center direkt aus einer PR-Unterhaltung steuern, ganz ohne Webhook:
 
-Öffne den Tab **Diff**, um den ganzen Diff des PR auf einmal zu sehen, mit
-einem Dateibaum zum Springen zwischen den Dateien.
+- Füge einmal pro PR das Label **`ai-review`** hinzu, um ein Review auszulösen (Reaktion 👀, kein Kommentar).
+- Antworte direkt in jedem Bot-Inline-Thread (für Fragen ist keine `@mention` nötig).
+- Kommentiere einen beliebigen Befehl:
 
-- Mit `j` und `k` springst du von Datei zu Datei, mit `c` klappst du die
-  fokussierte Datei zu oder auf, mit `t` stellst du die Seitenleiste wieder auf
-  den Dateibaum, und mit `⌘F` durchsuchst du den ganzen Diff (`Enter` und
-  `Shift+Enter` gehen die Treffer durch).
-- Drücke `v`, um die fokussierte Datei als gesehen zu markieren; der Cursor springt zur nächsten Datei.
-- Auf GitHub markiert ein Schild die Dateien, die dir gehören, über die `CODEOWNERS` des Repositorys, nach deinem Login oder einem deiner Teams. Das Filtermenü des Dateibaums grenzt sie auf **Nur Dateien, bei denen ich Code-Eigentümer bin** ein.
-
-## Inline-Kommentare schreiben
-
-1. Tippe auf den Rand einer Codezeile, um einen Composer an dieser Zeile zu
-   öffnen, oder nutze die Schaltfläche `+` in der Dateikopfzeile für einen
-   Kommentar auf Dateiebene
-2. Schreib dein Feedback in Markdown
-3. Schick ab
-
-Auf GitHub und GitLab bietet der Composer zwei Wege zum Abschicken: **Einzelnen Kommentar hinzufügen** postet sofort, und **Review starten** oder **Zur Review hinzufügen** legt den Kommentar in eine ausstehende Review, die mit **Genehmigen**, **Änderungen anfordern** oder **Kommentieren** rausgeht. Bitbucket bündelt keine ausstehende Review, dort geht jedes Abschicken sofort raus.
-
-Um den PR als Ganzes zu kommentieren, nutze das Feld **Kommentar hinterlassen…** unter der Zeitleiste der Übersicht.
-
-## Ein Review abschicken
-
-1. Klicke in der PR-Seitenleiste auf **Review** (ausgeblendet auf deinen eigenen PRs und auf einem geschlossenen oder zusammengeführten PR)
-2. Schreibe den Text der Review
-3. Klicke auf **Änderungen anfordern**, **Kommentieren** oder **Genehmigen**
-
-Um ohne Text zu genehmigen, nutze **Genehmigen** in deiner eigenen Zeile unter **Reviewer**.
-
-:::caution[Abschicken ist endgültig]
-Eine abgeschickte Review wird auf dem Code-Host veröffentlicht. Zurücknehmen lässt sich das in Control Center nicht.
-:::
-
-## Mergen
-
-Die Schaltfläche **Merge** erscheint, wenn du Schreibzugriff hast und der PR offen und kein Entwurf ist. Sie heißt **Konflikte lösen**, wenn der Branch mit seiner Basis in Konflikt steht, und **Umgehen und mergen**, wenn der PR die Regeln seines Branches nicht erfüllt; ob dein Konto sie umgehen darf, entscheidet der Code-Host.
-
-1. Klicke auf **Merge**, um das Merge-Flyout zu öffnen
-2. Wähle eine Merge-Methode: **Squash and merge** (die Vorgabe), **Create a
-   merge commit** oder **Rebase and merge**. Bitbucket hat keinen echten
-   Rebase-Merge, deshalb wird Rebase auf seine Fast-Forward-Strategie
-   abgebildet und scheitert bei einem divergierten Branch
-3. Bei einem Squash-and-merge-Commit bearbeitest du den vorausgefüllten Commit-Titel und die Beschreibung
-4. Lies die Warnungen, etwa zu fehlschlagenden Checks oder ausstehenden Reviews. Sie halten dich nicht auf
-5. Klicke im Flyout auf **Merge**, um zu bestätigen
-
-Das Mergen ist endgültig und lässt sich nicht rückgängig machen.
-
-Steht der Branch in Konflikt, listet das Flyout stattdessen die betroffenen Dateien auf, und **KI die Konflikte lösen lassen** übergibt sie einem Agenten im Chat des PRs.
-
-## Auf fehlschlagende Checks reagieren
-
-**Erneut ausführen** startet einen fehlgeschlagenen oder abgebrochenen GitHub-Actions-Job des letzten Commits erneut; dafür braucht es Schreibzugriff auf das Repository und eine GitHub App mit Lese- und Schreibzugriff auf Actions. **Alle mit Agent beheben** schreibt für jeden fehlschlagenden Check einen Prompt in den Composer des PRs, den du abschicken kannst.
-
-## Den PR an Reviewer-Agenten übergeben
-
-**Ask AI** im Menü des PRs startet eine KI-Review eines offenen PRs auf der Stufe, die du wählst. Was die Review tut und wie du ihre Befunde veröffentlichst, steht unter [KI-gestützte Review nutzen](/de-DE/handbuch/anleitungen/ki-review/).
+| Kommentar | Aktion |
+| --- | --- |
+| `@usectrl review` | Inkrementelles Review neuer Commits (oder vollständiges Review, falls noch keins existiert) |
+| `@usectrl full review` | Den gesamten PR reviewen |
+| `@usectrl remember <rule>` | Speichert eine Review-Regel fürs Repository (`remember src/api/**: <rule>` beschränkt sie auf einen Pfad) |
+| `@usectrl ignore [reason]` / `dismiss` | Verwirft einen Befund in seinem Thread (👎 auf dem Kommentar verwirft ihn ebenfalls) |
+| `@usectrl resolve` | Markiert im Thread eines Befunds den Befund als erledigt |
+| `@usectrl summary` | Schreibt den Zusammenfassungskommentar des PR neu |
+| `@usectrl fix <what>` | Bittet den Agenten, eine minimale Korrektur vorzuschlagen |
+| `@usectrl <question>` | Stelle eine Frage; sie wird im Review-Bereich des PR beantwortet und zurückgepostet |
 
 ## Verwandte Anleitungen
 
-- [KI-gestützte Review nutzen](/de-DE/handbuch/anleitungen/ki-review/)
-- [Reviewer-Agenten starten](/de-DE/handbuch/anleitungen/reviewer-starten/)
-- [Einen Code-Host verbinden](/de-DE/handbuch/anleitungen/code-host-verbinden/)
+- [GitHub, GitLab und Bitbucket](/de-DE/handbuch/anleitungen/code-host-verbinden/)
+- [Eingang, Benachrichtigungen und Newsfeed](/de-DE/handbuch/anleitungen/posteingang-triagieren/)
+- [Pipelines und Auslöser](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
+
+## Verwandte Konzepte
+
+- [KI-Review für Pull-Requests](/de-DE/handbuch/konzepte/ki-review/)
+- [Berechtigungen, Rollen und SSO](/de-DE/handbuch/konzepte/autorisierung/)

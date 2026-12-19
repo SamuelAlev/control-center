@@ -66,13 +66,35 @@ class AppLocalizationsNl extends AppLocalizations {
       'Herstart de app zodat de nieuwste serverbuild wordt gebruikt.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Werk de verbonden server bij en herstart het cc_server-proces.';
+
+  @override
   String get agentActivityWaiting => 'Wachten op activiteit…';
 
   @override
   String get created => 'Aangemaakt';
 
   @override
-  String get dictationStart => 'Dictaat starten';
+  String dictationStart(String shortcut) {
+    return 'Dictaat starten ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Dictaat stoppen ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Houd vast om te spreken ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Laat los om te stoppen';
+
+  @override
+  String get dictationFinalizing => 'Afronden…';
 
   @override
   String get dictationListening => 'Aan het luisteren…';
@@ -1703,7 +1725,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Crash-, fout- en prestatiediagnostiek wordt verzonden om bugs te helpen oplossen (alleen in release-builds).';
+      'Crash-, fout- en prestatiediagnostiek wordt verzonden om bugs te helpen oplossen.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1714,14 +1736,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Verzend crash-, fout- en prestatiediagnostiek zodat we problemen sneller kunnen oplossen (alleen in release-builds). Je kunt dit altijd wijzigen in Instellingen → Privacy.';
+      'Verzend crash-, fout- en prestatiediagnostiek zodat we problemen sneller kunnen oplossen. Je kunt dit altijd wijzigen in Instellingen → Privacy.';
 
   @override
   String get usageAnalyticsTitle => 'Gebruiksstatistieken delen';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Alle clients van deze server versturen gepseudonimiseerde gebruiksgebeurtenissen (schermen, acties, aantallen), alleen in release-builds. Nooit namen, berichtinhoud, bestandspaden of e-mailadressen.';
+      'Alle clients van deze server versturen gepseudonimiseerde gebruiksgebeurtenissen (schermen, acties, aantallen). Nooit namen, berichtinhoud, bestandspaden of e-mailadressen.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1737,7 +1759,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Verstuur gepseudonimiseerde gebruiksgebeurtenissen vanaf alle clients van deze server, zodat we zien welke functies helpen (alleen in release-builds). Nooit namen, berichtinhoud, bestandspaden of e-mailadressen. Je kunt dit altijd wijzigen in Instellingen → Privacy.';
+      'Verstuur gepseudonimiseerde gebruiksgebeurtenissen vanaf alle clients van deze server, zodat we zien welke functies helpen. Nooit namen, berichtinhoud, bestandspaden of e-mailadressen. Je kunt dit altijd wijzigen in Instellingen → Privacy.';
 
   @override
   String get blocked => 'Geblokkeerd';
@@ -12730,7 +12752,16 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'De draaiende cc_server is $serverVersion, terwijl deze app $appVersion is. Start de app opnieuw op zodat de nieuwste gebundelde server-build wordt gebruikt; bouw hem tijdens de ontwikkeling opnieuw met `dart build cli` in apps/cc_server.';
+    return 'De draaiende cc_server is $serverVersion, terwijl deze app $appVersion is. Start de app opnieuw op zodat de nieuwste gebundelde server-build wordt gebruikt.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'De verbonden server is ouder dan deze app';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'De verbonden cc_server is $serverVersion, terwijl deze app $appVersion is. Werk de server bij en herstart het cc_server-proces.';
   }
 
   @override
@@ -17057,6 +17088,73 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Zet het pictogram in het systeemvak aan om Control Center te laten doorlopen als het venster gesloten is.';
+
+  @override
+  String get desktopSectionDictation => 'Dicteer overal';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Sneltoets';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Druk er in elke app op om te gaan dicteren, en nogmaals om de tekst in te voegen waar je cursor staat.';
+
+  @override
+  String get desktopDictationRecord => 'Sneltoets opnemen';
+
+  @override
+  String get desktopDictationRecording => 'Druk op een sneltoets…';
+
+  @override
+  String get desktopDictationClear => 'Sneltoets verwijderen';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Combineer een modifiertoets met een letter, een cijfer of Spatie, of gebruik een functietoets.';
+
+  @override
+  String get desktopDictationReserved =>
+      'Het systeem of de meeste apps gebruiken deze combinatie al. Kies een andere.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Op dit systeem kunnen apps geen sneltoets vasthouden terwijl een andere app voorop staat.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Control Center toestaan tekst in andere apps te typen';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS vraagt om de toestemming Toegankelijkheid voordat de ene app in de andere mag typen. Zonder die toestemming wordt dictaat gekopieerd en plak je de tekst zelf.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Toestemming vragen';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'Op dit systeem wordt dictaat naar het klembord gekopieerd, zodat je het zelf kunt plakken.';
+
+  @override
+  String get dictationHudInserted => 'Ingevoegd';
+
+  @override
+  String get dictationHudCopied =>
+      'Gekopieerd. Plak het waar je het nodig hebt.';
+
+  @override
+  String get dictationHudNothingHeard => 'Niets gehoord';
+
+  @override
+  String get dictationHudCancel => 'Dictaat annuleren';
+
+  @override
+  String get dictationHudStop => 'Stoppen en invoegen';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut wordt al gebruikt door een andere app of door het systeem. Neem een andere sneltoets op.';
+  }
 
   @override
   String get desktopSectionLogin => 'Opstarten';
@@ -22565,7 +22663,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22660,6 +22758,59 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documentCanvasToolLaser => 'Laseraanwijzer';
 
   @override
+  String get documentCanvasToolFill => 'Vulling';
+
+  @override
+  String get documentCanvasToolEmbed => 'Insluiting';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name is te groot. Een canvas accepteert bestanden tot $megabytes MB.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uploaden van $count bestanden',
+      one: 'Uploaden van $count bestand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestanden geüpload',
+      one: '$count bestand geüpload',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent van $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'Wachten';
+
+  @override
+  String get documentCanvasUploadPaused => 'Gepauzeerd';
+
+  @override
+  String get documentCanvasUploadPause => 'Upload pauzeren';
+
+  @override
+  String get documentCanvasUploadResume => 'Upload hervatten';
+
+  @override
+  String get documentCanvasUploadCancel => 'Upload annuleren';
+
+  @override
   String get documentCanvasToolLock => 'Gereedschap actief houden na tekenen';
 
   @override
@@ -22723,9 +22874,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documentCanvasLink => 'Link';
 
   @override
-  String get documentCanvasEditPoints => 'Punten bewerken';
-
-  @override
   String get documentCanvasLock => 'Vergrendelen';
 
   @override
@@ -22744,19 +22892,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documentCanvasOpacity => 'Dekking';
 
   @override
-  String get documentCanvasFill => 'Vulling';
-
-  @override
   String get documentCanvasSolid => 'Effen';
-
-  @override
-  String get documentCanvasFillHachure => 'Arcering';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Kruisarcering';
-
-  @override
-  String get documentCanvasFillZigzag => 'Zigzag';
 
   @override
   String get documentCanvasStrokeWidth => 'Lijndikte';
@@ -22783,18 +22919,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Gestippeld';
 
   @override
-  String get documentCanvasSloppiness => 'Schetsstijl';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Architect';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Kunstenaar';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Cartoonist';
-
-  @override
   String get documentCanvasEdges => 'Hoeken';
 
   @override
@@ -22804,16 +22928,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documentCanvasRound => 'Rond';
 
   @override
-  String get documentCanvasBreakPolygon => 'Veelhoek openen';
-
-  @override
   String get documentCanvasArrowType => 'Pijltype';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Scherpe knik';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Ronde knik';
 
   @override
   String get documentCanvasArrowheadStart => 'Pijlpunt aan begin';
@@ -22834,32 +22952,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Driehoek';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Driehoek (omtrek)';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Cirkel';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Cirkel (omtrek)';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Ruit (omtrek)';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Kraaienpoot: één';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Kraaienpoot: meerdere';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Kraaienpoot: één of meerdere';
-
-  @override
   String get documentCanvasFont => 'Lettertype';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Handschrift';
 
   @override
   String get documentCanvasFontNormal => 'Normaal';
@@ -22892,20 +22985,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'Midden';
 
   @override
-  String get documentCanvasLinkToElement => 'Koppelen aan element';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Klik op een element om eraan te koppelen';
-
-  @override
-  String get documentCanvasLinkedElement => 'Ander element op dit bord';
-
-  @override
   String get documentCanvasLinkEdit => 'Link bewerken';
-
-  @override
-  String get documentCanvasLinkRemove => 'Link verwijderen';
 
   @override
   String get documentCanvasFindHint => 'Zoeken op canvas';

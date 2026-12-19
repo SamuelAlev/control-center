@@ -1,79 +1,48 @@
 ---
 title: Deine erste Pipeline bauen
-description: Erstelle eine Pipeline, gib ihr einen Raum und einen Agentenschritt und starte einen Lauf.
+description: Eine einfache Pipeline mit zwei Schritten anlegen, speichern und manuell starten.
 slug: de-DE/handbuch/tutorials/erste-pipeline
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Was du baust
+import { Steps } from '@astrojs/starlight/components';
 
-Am Ende dieser Anleitung hast du:
+**Was du baust:** ein gespeicherter Workflow, der eine Unterhaltung zu deinem Repository öffnet und bei jedem Auslösen eine Agenten-Prüfung der Codequalität ausführt.
 
-- Eine gespeicherte Pipeline, die eine Konversation zu einem deiner Repositories öffnet und einen Agenten in sie schickt
-- Einen abgeschlossenen Lauf, bei dem die Arbeit des Agenten Schritt für Schritt sichtbar ist
+**Voraussetzungen:** [Deinen ersten Agenten starten](/de-DE/handbuch/tutorials/erster-agent/) ist abgeschlossen, mit einem konfigurierten Agenten und einem registrierten Repository.
 
-Voraussetzung: [Deinen ersten Agenten starten](/de-DE/handbuch/tutorials/erster-agent/) ist abgeschlossen, du hast also einen Agenten mit Adapter und Modell und ein mit dem Arbeitsbereich verknüpftes Repository.
+<Steps>
 
-## Schritt 1: Eine Pipeline anlegen
+1. **Pipeline anlegen**
 
-1. Geh zu **Einstellungen → Arbeitsbereich → Pipelines**
-2. Klicke auf **Neue Pipeline**
-3. Drück auf **Umbenennen** (den Stift neben dem Titel) und nenne sie `code_quality_check`
+   Gehe zu **Einstellungen → Arbeitsbereich → Pipelines**, klicke auf **Neue Pipeline**, klicke auf den Stift (**Umbenennen**) und benenne sie `code_quality_check`.
 
-**Kontrollpunkt.** Die Fläche enthält einen Auslöser **Manueller Lauf**. Er ist bereits aktiviert, die Pipeline lässt sich also von Hand starten.
+   Das Canvas beginnt mit einem bereits aktivierten Auslöser **Manueller Lauf**.
 
-## Schritt 2: Eine Konversation öffnen
+2. **Schritt „Open conversation“ hinzufügen**
 
-Agentenschritte laufen in einem Raum, den der Lauf zuerst öffnet.
+   Ziehe **Open conversation** aus der **Knotenbibliothek** auf das Canvas und verbinde den Ausgabeport von **Manueller Lauf** damit. Wähle den Knoten aus, wähle dein Repository unter **Zu klonende Repositories** und trage seinen Standard-Branch (etwa `main`) unter **Branch (Standard)** ein.
 
-1. Zieh **Open conversation** aus der **Knotenbibliothek** auf die Fläche
-2. Zieh vom Ausgabeport am rechten Rand von **Manueller Lauf** auf den neuen Knoten
-3. Wähle **Open conversation** und wähle unter **Zu klonende Repositories** dein Repository aus. Im Feld **Branch (Standard)** trägst du dessen Standardbranch ein, etwa `main`
+3. **Schritt „Custom prompt“ hinzufügen**
 
-**Kontrollpunkt.** Eine Verbindung läuft von **Manueller Lauf** zu **Open conversation**.
+   Ziehe **Custom prompt** auf das Canvas und verbinde **Open conversation** damit. Wähle den Knoten aus und setze:
+   - **Agent:** dein Agent aus der vorigen Anleitung
+   - **Prompt-Vorlage:** `Review the code in this repository for quality issues. List what you find.`
 
-## Schritt 3: Den Agentenschritt hinzufügen
+4. **Speichern**
 
-1. Zieh **Custom prompt** auf die Fläche
-2. Zieh vom Ausgabeport von **Open conversation** auf ihn
-3. Wähle **Custom prompt** und setze:
-   - **Agent**: deinen Agenten aus der vorigen Anleitung
-   - **Prompt-Vorlage**: „Prüfe den Code in diesem Repository auf Qualitätsprobleme. Liste auf, was du findest.“
+   Klicke oben auf **Speichern**. Die Beschriftung **Nicht gespeicherte Änderungen** verschwindet.
 
-**Kontrollpunkt.** Das Feld **Bereich** des Knotens lautet **Opened by Open conversation**.
+5. **Ausführen und beobachten**
 
-## Schritt 4: Speichern
+   Klicke in der Seitenleiste auf **Pipelines**, klicke auf **Pipeline ausführen**, wähle `code_quality_check` aus und klicke im Formular auf **Pipeline ausführen**.
 
-Klicke in der Kopfzeile des Editors auf **Speichern**.
+   Klicke im Laufgraphen auf den Schritt **Custom prompt**, um die **Agent-Aktivität** live zu verfolgen, und lies die endgültige **Ausgabe**, sobald er abgeschlossen ist.
 
-**Kontrollpunkt.** Die Beschriftung **Nicht gespeicherte Änderungen** verschwindet.
-
-## Schritt 5: Ausführen
-
-1. Klicke in der Seitenleiste auf **Pipelines**
-2. Klicke in der Kopfzeile auf **Pipeline ausführen**
-3. Wähle in der linken Leiste `code_quality_check`
-4. Klicke im Formular auf **Pipeline ausführen** — deine Pipeline deklariert keine Eingaben, es gibt also nichts auszufüllen
-
-**Kontrollpunkt.** Ein Toast bestätigt, dass der Lauf gestartet ist, und Control Center öffnet die Detailseite des Laufs.
-
-## Schritt 6: Den Agenten beobachten
-
-Klicke im Graphen auf den Schritt **Custom prompt**, um sein Detailpanel zu öffnen:
-
-- **Agent-Aktivität** zeigt den Lauf des Agenten, mit einem Live-Transkript dessen, was er liest und schreibt
-- **Ausgabe** enthält, was er nach Abschluss eingereicht hat
-
-**Kontrollpunkt.** Jeder Schritt steht auf Completed, und seine Ausgabe enthält die Review des Agenten.
+</Steps>
 
 ## Rückblick
 
-Du hast eine Pipeline angelegt, ihr einen Raum in deinem Repository gegeben, einen Agentenschritt hinzugefügt, sie gespeichert, einen Lauf gestartet und dem Agenten bei der Arbeit zugesehen.
+Du hast einen wiederholbaren Workflow gebaut, gespeichert und ausgeführt. Größere Pipelines fügen Verzweigungen, parallele Schritte, Schleifen und manuelle Freigabe-Gates hinzu, alle nach demselben Schritt-und-Verbinden-Muster.
 
-Pipelines werden viel größer als das — bedingte Router, parallele Zweige, Join-Knoten, For-each-Fan-out, menschliche Freigabetore — die Form bleibt dieselbe: Schritte in einem DAG, die Zustand weiterreichen.
-
-**Als Nächstes:** [Slack mit deinem Arbeitsbereich verbinden](/de-DE/handbuch/tutorials/erste-chat-bruecke/), die letzte Anleitung in dieser Reihe.
-
-- [Pipeline-Trigger einrichten](/de-DE/handbuch/anleitungen/pipeline-trigger/), um Pipelines aus Ereignissen oder einem Zeitplan zu starten
-- [Pipelines und Automatisierung](/de-DE/handbuch/konzepte/pipelines/) für das Modell darunter
-- [Pipeline-Schrittarten](/de-DE/handbuch/referenz/pipeline-schritte/) für jede Schrittart
+**Als Nächstes:** Schau dir die [How-to-Anleitungen](/de-DE/handbuch/anleitungen/) für alltägliche Aufgaben an oder lies [Pipelines und Auslöser](/de-DE/handbuch/anleitungen/pipeline-erstellen/), um Pipelines nach Zeitplänen und Ereignissen automatisch laufen zu lassen.

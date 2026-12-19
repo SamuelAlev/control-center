@@ -1,90 +1,59 @@
 ---
-title: Trabalhar no Plan Studio
-description: Reveja, edite, estime, compare e aprove um plano no editor do Plan Studio e execute playbooks com parâmetros.
+title: Modo de plano e Estúdio de planos
+description: Peça a um agente que proponha um plano estruturado ou uma orquestração de equipa inteira, analise o custo e o risco no Estúdio de planos e aprove uma só vez para o executar.
 slug: pt-PT/manual/guias/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Para saber o que são orquestrações e documentos de plano, consulte
-[Orquestração](/pt-PT/manual/conceitos/orquestracao/) e
-[Usar o modo plano](/pt-PT/manual/guias/modo-plano/).
+Quando uma tarefa é demasiado grande ou arriscada para avançar diretamente para as edições, peça primeiro um plano. O Control Center tem dois fluxos de planeamento, ambos revistos no **Estúdio de plano**:
 
-## Abrir um plano
+- **Modo de plano (`/plan`):** um agente pesquisa em modo de apenas leitura e apresenta um plano passo a passo que é executado na mesma conversa depois de aprovado.
+- **Orquestração (modo `Orchestrate`):** um orquestrador (normalmente o seu agente CEO) divide um objetivo grande em funções, sub-tickets, pesquisa/discussão opcional e síntese; aprovar converte-o num pipeline executável.
 
-Um plano pertence à conversa que o produziu: prima **Aberto** na linha do plano, na conversa, e o Plan Studio abre como separador de editor ao lado dela.
+## Modo de plano (`/plan`)
 
-Para ver todos os planos, escolha **Planos** na paleta de comandos (⌘K).
+Mude uma conversa para o modo **Plano** através do menu de modos (canto inferior esquerdo do compositor), de `Shift+Tab` ou de `/plan <request>`.
 
-Um **documento do plano** abre em modo de leitura, com as perguntas de esclarecimento que o agente fez e as respostas obtidas acima do grafo; reveja, estime e aprove ou rejeite o documento, e um documento aprovado mostra o estado em tempo real de cada passo.
+1. O agente lê ficheiros e faz perguntas de esclarecimento sem editar nada.
+2. Apresenta um cartão de plano estruturado na conversa (uma execução que termine sem `submit_plan` publica um aviso visível — leia esse aviso, e não apenas o distintivo *concluído*).
+3. Clique em **Aberto** para o inspecionar no Estúdio de planos (abre automaticamente se chegar nos 30 s seguintes enquanto estiver a acompanhar).
+4. **Reveja:** responda na conversa enquanto aguarda aprovação para pedir alterações.
+5. **Aprove:** clique em **Aprovar e executar** (na conversa) ou em **Aprovar plano** (Estúdio de planos). A conversa volta ao modo **Agente** e executa cada passo diretamente na thread.
 
-## Editar o DAG
+## Executar uma orquestração
 
-Pode editar uma **orquestração** enquanto estiver proposta. A área de desenho funciona com o teclado:
+1. Abra ou crie um espaço com um **ticket âncora** e mude o modo da conversa para **Orquestrar** (opcional).
+2. Mencione o seu orquestrador com `@` (por exemplo, `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Clique em **Aberto** no cartão da proposta para rever, editar e estimar no Estúdio de planos.
+4. Clique em **Aprovar plano** (exige acesso de escrita aos repositórios do espaço). A aprovação contrata quaisquer funções novas, cria uma equipa e um projeto, e lança um pipeline determinístico em seu nome.
+5. Acompanhe o progresso no ticket âncora, na linha de plano do espaço ou na página de execução de **Pipelines**. Se a despesa atingir o orçamento do plano, fica pausado até clicar em **Aumentar limite**. Pare mais cedo com **Cancelar orquestração** / **Cancelar execução**.
 
-1. Prima **n** para adicionar um passo. Este aparece selecionado como «Novo passo»; mude-lhe o nome no inspetor à direita.
-2. Prima **e** no passo que tem de ser executado primeiro e, em seguida, clique
-   no passo dependente (ou selecione-o e prima **Enter**) para ligar uma dependência.
-3. Prima **x** para cortar a dependência mais recente do passo selecionado, ou
-   alterne dependências exatas no editor de dependências do inspetor.
-4. Prima **Eliminar** para remover o passo selecionado.
+## Trabalhar no Estúdio de planos
 
-No inspetor também pode editar a descrição, o papel e o esquema de saída do passo. As edições são guardadas como uma nova revisão após uma breve pausa; um erro de validação, mostrado na barra de aprovação, bloqueia a gravação até o corrigir.
+Abra qualquer plano a partir do cartão da respetiva conversa ou prima `Cmd/Ctrl+K` → **Planos**. Os documentos de plano (criados com `/plan`) abrem em modo de apenas leitura; as propostas de **uma orquestração** podem ser editadas enquanto estiverem propostas:
 
-Os passos de investigação, discussão e síntese são só de leitura, tal como qualquer passo cujo trabalho já tenha sido executado.
+- **Editar o grafo (teclado):** `n` adiciona um passo, `e` liga uma dependência (depois clique no destino ou prima `Enter`), `x` corta a dependência mais recente, e `Delete` remove o passo selecionado. Edite as descrições, as funções e os esquemas de saída no inspetor da direita (os passos de investigação, discussão, síntese e os já executados são só de leitura).
+- **Estimar custo, tempo e risco:** clique em **Estimativa** na barra de aprovação para ver os intervalos de custo e duração por passo e o raio de impacto (*"Sem histórico"* significa desconhecido, não barato).
+- **Comparar e reverter versões:** abra **Versões** à esquerda para comparar revisões ou reverter um plano proposto.
+- **Aprovar ou retomar:** **Aprovar plano**, **Rejeitar**, **Continuar nó** (para um passo em pausa) ou **Cancelar execução**. No **telemóvel**, pode aprovar passos individuais (**Aprovar selecionados e executar**) e alargar mais tarde (**Aprovar passos adicionais**).
 
-Se o orquestrador tiver revisto o plano enquanto editava, a gravação é recusada com «O plano avançou». Reabra a revisão atual e refaça a edição.
+## Executar um playbook
 
-## Ler as estimativas de custo, tempo e risco
+Designa-se por **um playbook** um modelo de plano guardado com marcadores `{{param}}`:
 
-Prima **Estimar** na barra de aprovação.
+1. Na secção **Playbooks** do hub de Planos (ou com `Cmd/Ctrl+K`), clique em **Executar** num playbook.
+2. Preencha os parâmetros, escolha um **Ticket de âncora** e clique em **Propor plano**.
 
-- Cada passo recebe um distintivo com um intervalo de custo e o número de execuções anteriores que o sustentam, ou «Ainda sem histórico» quando o respetivo papel nunca foi executado. Selecione um passo para ver o intervalo de duração e o raio de impacto (os ficheiros e símbolos que toca), ou «desconhecido» quando o passo não indica nenhum.
-
-Trate «Ainda sem histórico» como «ninguém sabe», não como «barato». O orçamento também retém a execução depois de ela estar em curso; veja [Orquestração](/pt-PT/manual/conceitos/orquestracao/#o-orçamento-retém-a-execução).
-
-## Comparar uma revisão com uma proposta anterior
-
-Cada edição e cada revisão feita pelo orquestrador acrescenta-se ao painel **Versões**, à esquerda de um plano de orquestração.
-
-1. Clique numa revisão para a comparar com a proposta atual.
-2. Se o plano ainda estiver proposto, clique no ícone de rebobinar numa revisão
-   para voltar a ela.
-
-## Aprovar, rejeitar ou alargar um plano
-
-**Aprovar plano** na barra de aprovação aprova todos os passos; **Rejeitar** descarta o plano. Aprovar, guardar uma revisão, **Aprovar selecionados** e **Continuar nó** exigem acesso de escrita aos repositórios do espaço.
-
-Quando uma orquestração está em execução, a barra muda:
-
-- Se um passo parou para perguntar a meio da execução, selecione-o e prima
-  **Continuar nó** para o retomar.
-- Prima **Cancelar execução** para parar toda a orquestração.
-
-**Continuar nó** e **Aprovar selecionados** pertencem à pessoa em nome de quem a execução age (um administrador do espaço de trabalho, quando age por ninguém). Um documento de plano em execução oferece apenas **Cancelar execução**.
-
-No telemóvel, **Planos** lista os documentos de plano do espaço de trabalho. Aí pode aprovar um plano inteiro ou apenas os passos que selecionar (**Aprovar selecionados e executar**), e aprovar mais passos depois (**Aprovar passos adicionais**).
-
-## Executar um playbook com parâmetros
-
-Um playbook é um modelo de plano guardado com marcadores `{{param}}` no seu objetivo, nos títulos dos passos, nas descrições e nos prompts.
-
-1. Na secção **Playbooks** do hub, prima **Executar** no playbook (ou escolha o playbook na paleta ⌘K).
-2. Preencha os parâmetros.
-3. Escolha o **Ticket de âncora** em relação ao qual o plano é proposto e, em seguida, prima
-   **Propor plano**.
-
-Executar um playbook apenas **propõe** um plano: abre no Plan Studio como proposto e nada é executado até o aprovar.
-
-Os agentes criam e executam playbooks com as ferramentas `create_playbook` e `run_playbook`;
-consulte a [referência das ferramentas MCP](/pt-PT/manual/referencia/ferramentas-mcp/).
+Executar um playbook apenas propõe um plano — nada é executado até o aprovar.
 
 ## Guias relacionados
 
-- [Usar o modo plano](/pt-PT/manual/guias/modo-plano/): como um agente produz um documento de plano com `submit_plan`
-- [Executar uma orquestração](/pt-PT/manual/guias/executar-orquestracao/): o ciclo de vida de aprovar uma só vez, do lado da conversa
-- [Criar um pipeline](/pt-PT/manual/guias/criar-pipeline/): quando precisa de lógica que um playbook não consegue expressar
-- [Monitorizar execuções de pipeline](/pt-PT/manual/guias/monitorizar-pipelines/): a vista do motor de um plano aprovado
+- [Espaços e conversas](/pt-PT/manual/guias/espacos/)
+- [Pipelines e disparadores](/pt-PT/manual/guias/criar-pipeline/)
+- [Objetivos de longa duração](/pt-PT/manual/guias/perseguir-objetivo/)
+- [Tickets e projetos](/pt-PT/manual/guias/gerir-tickets/)
 
 ## Conceitos relacionados
 
-- [Orquestração](/pt-PT/manual/conceitos/orquestracao/)
+- [Tickets, pipelines e orquestração](/pt-PT/manual/conceitos/tickets/)
+- [Como funcionam os agentes](/pt-PT/manual/conceitos/modelo-de-agentes/)

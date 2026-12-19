@@ -1,72 +1,46 @@
 ---
 title: Ditt første arbeidsområde
-description: Opprett et arbeidsområde, registrer en repo i det og se isolasjonsgrensen med egne øyne.
+description: Opprett et arbeidsområde, registrer et repo, og se hvordan arbeidsområder holdes isolerte.
 slug: nb-NO/handbok/veiledninger/forste-arbeidsomrade
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Dette skal du bygge
+import { Steps } from '@astrojs/starlight/components';
 
-Når du er ferdig med denne veiledningen, har du:
+**Det du bygger:** et prosjektarbeidsområde med et registrert repo, én agent klar til bruk, og et andre tomt arbeidsområde som viser hvordan prosjekter holdes adskilt.
 
-- Et arbeidsområde oppkalt etter prosjektet ditt
-- En Git-repo registrert i det
-- Seks seedede agenter, hvorav du har konfigurert én godt nok til å kjøre
-- Et andre, tomt arbeidsområde som beviser isolasjonsgrensen
+**Forutsetninger:** du må være serverens eier (standard på en desktop som kjører sin egen server), og ha en Git-utsjekking på servermaskinen der `origin` peker mot GitHub, GitLab eller Bitbucket.
 
-Onboarding opprettet allerede et arbeidsområde for deg. Denne veiledningen oppretter et helt nytt, slik at du ser hver del av prosessen.
+<Steps>
 
-Du må være servereier, den som satte opp serveren: bare de kan opprette arbeidsområder. På en desktop som kjører sin egen server er det deg.
+1. **Opprett et arbeidsområde**
 
-Før du starter, velg en Git-checkout på maskinen som kjører serveren, der `origin`-remoten peker til github.com, gitlab.com eller bitbucket.org.
+   Klikk arbeidsområdebrikken i tittellinjen, velg **Legg til arbeidsområde…**, skriv inn et prosjektnavn (som `api-service` eller `frontend-v2`), og klikk **Legg til arbeidsområde**.
 
-## Steg 1: Opprett et arbeidsområde
+   Control Center bytter til det nye arbeidsområdet og legger inn seks agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer`) samt de innebygde pipelinene. Åpne **Innstillinger → Arbeidsområde → Agenter** for å bekrefte at alle vises med tomme statusringer.
 
-1. Klikk på arbeidsområde-brikken i tittellinjen
-2. Velg **Legg til arbeidsområde…**
-3. Skriv inn et navn som identifiserer prosjektet, som «api-service» eller «frontend-v2»
-4. Klikk **Legg til arbeidsområde**
+2. **Legg til et repo**
 
-Control Center bytter til det nye arbeidsområdet og lander i innboksen. Arbeidsområdet får en CEO-agent, fem spesialister (`qa`, `architect`, `engineer`, `librarian` og `content-synthesizer`) og de innebygde pipelinene.
+   Åpne **Innstillinger → Arbeidsområde → Arkiv** og klikk **Legg til arkiv**. Bla til utsjekkingen din på servermaskinen, velg den og klikk **Legg til arkiv**.
 
-Bekreft det: åpne **Innstillinger → Arbeidsområde → Agenter**. Det står seks agenter i agentlisten, hver med en hul statusring fordi ingen av dem har kjørt ennå.
+   Du skal se det listet med navnet `owner/repo` og kodeverten sin.
 
-## Steg 2: Registrer en repo
+3. **Konfigurer én agent**
 
-1. Gå til **Innstillinger → Arbeidsområde → Arkiv**
-2. Klikk **Legg til arkiv**
-3. Bla til checkouten din. Dialogen viser mappene på maskinen som kjører serveren, ikke på klienten din.
-4. Velg checkouten og klikk **Legg til arkiv**
+   Agenter i et nytt arbeidsområde starter uten adapter eller modell. Åpne **Innstillinger → Arbeidsområde → Agenter**, velg `engineer`, sett **Adapter** til `Control Center (built-in)`, velg en **Modell** fra en tilkoblet leverandør, og klikk **Lagre endringer**.
 
-Bekreft det: repoet dukker opp i listen med `owner/repo`-navnet og forgen.
+   (Koble til en leverandør under **Innstillinger → Server → Modellleverandører** hvis modelllisten er tom.)
 
-## Steg 3: Gjør én agent kjørbar
+4. **Kontroller arbeidsområdeisolasjon**
 
-Agentene i dette arbeidsområdet har ingen adapter og ingen modell ennå: onboarding satte dem bare i det første arbeidsområdet ditt. Sett én nå.
+   Opprett et andre arbeidsområde fra arbeidsområdebrikken i tittellinjen, akkurat som i steg 1. Legg merke til at **Arkiv**, **Områder**, saker og minne er tomme, og at `engineer` ikke har adapter eller modell ennå.
 
-1. Åpne **Innstillinger → Arbeidsområde → Agenter**
-2. Velg `engineer` i agentlisten
-3. På fanen **Innstillinger** setter du **Adapter** til `Control Center (built-in)` og velger en **Modell** fra en leverandør du har koblet til under Innstillinger → Server → Modellleverandører
-4. Trykk **Lagre endringer**
+   Hvert arbeidsområde lagrer data i sin egen databasefil, så ingenting lekker mellom prosjekter. Bytt tilbake med arbeidsområdebrikken i tittellinjen eller **Administrer arbeidsområder**.
 
-Bekreft det: åpne agenten på nytt, og de to feltene holder valgene dine.
-
-## Steg 4: Se isolasjonsgrensen
-
-Opprett et andre arbeidsområde fra brikken i tittellinjen, akkurat som i steg 1. Se deretter på det:
-
-- **Innstillinger → Arbeidsområde → Arkiv** er tomt. Repoet du registrerte for et minutt siden, er ikke der.
-- **Innstillinger → Arbeidsområde → Agenter** har seks agenter, men de er andre rader: adapteren du satte i steg 3 er ikke satt her.
-- Områdelisten, sakene og minnet er alle tomme.
-
-Hvert arbeidsområde har sine data i sin egen database, så ingenting i ett kan nå det andre.
-
-Bytt tilbake med brikken i tittellinjen, eller åpne **Administrer arbeidsområder** for å se dem side om side.
-
-For hele modellen kan du lese [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/).
+</Steps>
 
 ## Oppsummering
 
-Du opprettet et arbeidsområde, så det seede en CEO og fem spesialister, registrerte en repo i det, ga én agent en adapter og en modell og bekreftet at et andre arbeidsområde ikke deler noe av det.
+Du opprettet et arbeidsområde, registrerte et repo, konfigurerte én agent, og bekreftet at et andre arbeidsområde starter helt isolert.
 
-**Neste:** [Send ut din første agent](/nb-NO/handbok/veiledninger/forste-agent/) for å sette arbeidsområdet i arbeid.
+**Neste:** [Send ut din første agent](/nb-NO/handbok/veiledninger/forste-agent/) for å sette arbeidsområdet ditt i arbeid.

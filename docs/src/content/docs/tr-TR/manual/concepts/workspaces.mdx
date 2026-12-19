@@ -1,67 +1,49 @@
 ---
-title: Çalışma alanları ve yalıtım
-description: Bir çalışma alanının neden katı bir kiracı sınırı olduğu, içinde neyin bulunduğu, sunucu genelinde neyin paylaşıldığı ve çalışma alanlarının nasıl oluşturulduğu, silindiği ve taşındığı.
+title: Çalışma alanları ve çok oyunculu kullanım
+description: Her projenin neden kendi yalıtılmış veritabanında yaşadığı, insanların ve ajanların eş düzeyli aktörler olarak nasıl birlikte çalıştığı ve canlı varlığın kaydedilmiş veriden nasıl farklı olduğu.
 slug: tr-TR/kilavuz/kavramlar/calisma-alanlari
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Çalışma alanı nedir?
-
-Çalışma alanı, Control Center'daki en üst düzey yalıtım kiracısıdır. Ajanları, depoları, alanları, biletleri, belleği, pipeline'ları ve üyeleri sınırları belirli bir bağlama toplar. Bir çalışma alanının içinde olan her şey orada kalır.
-
-Tipik bir çalışma alanı bir projeye ya da bir kod tabanına karşılık gelir. "api-service", "frontend-v2" ve "infrastructure" için ayrı çalışma alanlarınız olabilir.
+Bir **çalışma alanı**, bir projenin veya kod tabanının etrafındaki sınırdır (ör. `api-service` veya `frontend-v2`). Ajanlar, depolar, alanlar, belgeler, biletler, bellek, pipeline'lar ve üyeler dahil olmak üzere çalışma alanının içindeki her şey, diğer tüm çalışma alanlarından tamamen ayrı kalır.
 
 ## Bir çalışma alanı, bir veritabanı
 
-Her çalışma alanı verilerini sunucudaki kendi veritabanı dosyasında tutar: ajanlar, depolar, alanlar ve onların konuşmaları, biletler ve projeler, bellek, pipeline'lar ve çalıştırmaları, pull request durumu, çalıştırma günlükleri, üyeler, davetler ve depo izinleri. Sunucudaki klasörü ayrıca veritabanı satırı olmayan şeyleri de barındırır: alan worktree'leri, ajan ve beceri dosyaları ile sohbet botu kimlik bilgileri. Kod dizini ve forge verilerinin bir önbelleği, veritabanının yanında ayrı dosyalar olarak durur; ikisi de eksikse yeniden oluşturulur ve yedeklerin dışında bırakılır.
+Diskte her çalışma alanının sunucuda kendi SQLite veritabanı dosyası ve klasörü vardır. Kod dizinleri ve forge önbellekleri veritabanının yanında durur ve otomatik olarak yeniden oluşturulur (yedeklerin dışında tutulur).
 
-Sınır bir dosya olduğundan, izolasyon birinin hatırlaması gereken bir filtre değil, yapısaldır. Her işlem hangi çalışma alanı üzerinde işlem yaptığını adlandırır; sunucuda örtük bir "geçerli çalışma alanı" yoktur. Başka bir çalışma alanına ait bir kimlik reddedilir, sessizce yanıtlanmaz. Bir çalışma alanındaki ajanlar, başka bir çalışma alanındaki ajanlara mesaj gönderemez, o çalışma alanının belleğini okuyamaz ya da biletlerini göremez.
+Yalıtım, bir sorgu filtresi yerine ayrı dosyalarla zorunlu kılındığından, her sunucu işlemi açık bir `workspace_id` gerektirir. Bir çalışma alanındaki bir ajan, başka bir çalışma alanının belleğini okuyamaz, onun ajanlarına mesaj gönderemez veya biletlerini göremez. Aynı depo klasörünü iki çalışma alanına eklemek, iki bağımsız kopya oluşturur.
 
-Depolar çalışma alanı başına eklenir. Aynı checkout'u iki çalışma alanına kaydetmek, her biri kendi kod dizini ve izinleriyle iki bağımsız depo oluşturur. Bkz. [Çalışma alanına depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/).
+**Sunucu genelinde kalanlar:** çalışma alanı listesi, kullanıcı hesapları, tercihler ve eşleştirilmiş cihazlar, kişisel haber akışınız, filo iş kuyruğu ve kurulum genelindeki ayarlar (SSO ve yönetilen politika tavanları).
 
-## Erişimi veren şey eşleştirme anahtarı değil, üyeliktir
+## Çalışma alanlarını oluşturma, dışa aktarma ve silme
 
-Bir cihaz kimlik bilgisine sahip olmak bir _cihazın_ kimliğini doğrular. Çalışma alanının içindeki hiçbir şeye yetki vermez. Her çalışma alanı işlemi, çağıranın o çalışmadaki rolünü denetler; kodu açığa çıkaran işlemler ayrıca çağıranın depo iznini de denetler. Üyeliği olmayan geçerli bir eşleştirme anahtarı `Not a member of this workspace` yanıtını alır.
+Çalışma alanlarını yalnızca **sunucu sahibi** oluşturabilir (bir çalışma alanı yöneticisi oluşturamaz). Oluşturan kişi çalışma alanının **sahibi** olur. Her yeni çalışma alanı altı ajanla (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), yerleşik pipeline'larla ve başlangıç değerlendirme paketleriyle başlatılır.
 
-Roller ve varlık bilgisi için [Çok oyunculu](/tr-TR/kilavuz/kavramlar/cok-oyunculu/), nasıl yapılacağı için [Üyeleri davet etme ve yönetme](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/) bölümüne bakın.
+Bir çalışma alanı tek bir veritabanı dosyası olduğundan, dışa aktarmak ve taşımak bir dosya kopyalamasıdır (yalnızca veritabanları; bkz. [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/)). Yalnızca çalışma alanının **sahibi** onu silebilir.
 
-## Sunucunun çalışma alanları arasında paylaştığı şeyler
+## İnsanlar ve ajanlar eş düzeyli aktörler olarak
 
-Birkaç şey gerçekten sunucu genelindedir ve her çalışma alanının dışında yaşar:
+Her eylem (mesajlar, biletler, incelemeler, planlar, denetim günlükleri) belirli bir kişiye veya belirli bir ajana atfedilir; asla paylaşılan genel bir hesaba değil.
 
-- her birinin adı, logosu ve sahibiyle birlikte çalışma alanlarının listesi;
-- kişiler, tercihleri ve eşleştirilmiş cihazlar: bir kişi her çalışma alanında tek bir hesaptır;
-- haber akışı, kullanıcı başına olduğundan eklediğiniz bir akış sizi her çalışma alanına kadar izler;
-- işleri işçilere kiralayan filo kuyruğu;
-- SSO bağlantıları ve yönetilen eylem politikaları gibi kurulum geneli ayarlar;
-  bunlar yalnızca bir çalışma alanının korumalarını sıkılaştırabilir.
+- **Eşleştirme anahtarı ile üyelik:** bir eşleştirme anahtarı bir *cihazı* doğrular; **çalışma alanı üyeliği** (ve depo yetkileri) o kullanıcının neyi görebileceğini ve neyi yapabileceğini yetkilendirir.
+- **İki işbirliği yolu:**
+  - **Canlı varlık (yalnızca bellekte):** kimin çevrimiçi olduğu, nerede olduğu ve yazıyor göstergeleri, birkaç kaçırılmış kalp atışından sonra sona erer ve asla diske kaydedilmez. Konumlar depo görünürlüğüne uyar.
+  - **Kalıcı kayıtlar (veritabanı):** mesajlar, biletler ve notlar eşzamanlı düzenlemeleri **sunucunun alım sırasına** göre çözer (son yazan kazanır; bilet düzenlemeleri alan alan birleştirilir).
 
-Analizler bir seferinde yalnızca bir çalışma alanını gösterir; çalışma alanı seçici ve geçiş aracı, birden çok çalışma alanını listeleyen tek yerlerdir.
+## Takip et, yönlendir, devral ve geri ver
 
-## Çalışma alanı oluşturma
+- **Takip et:** bir ekip arkadaşının avatarına tıklayarak, siz başka bir yere gidene veya çalışma alanı değiştirene kadar onun görünümüne katılın.
+- **Yönlendir:** çalışan bir ajana mesaj göndermek, çalışmayı öldürmek yerine bir sonraki tur sınırına kuyruğa alır. (Başkasının çalışmasını yönlendirmek depo yazma erişimi gerektirir.)
+- **Devral:** konuşmadaki her etkin çalışmayı bir sonraki temiz tur sınırında duraklatır (Claude Code çalışmaları bunun yerine durur) ve yeniden başlatmalar boyunca yeni çalışmaları engeller; böylece çalışma ağacını güvenle düzenleyebilirsiniz.
+- **Geri ver:** duraklatılmış çalışmaları, çalışma ağacında neyin değiştiğine dair bir özetle sürdürür (tutucu veya çalışma alanı yöneticisi).
 
-Yalnızca [sunucu sahibi](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) bir çalışma alanı oluşturabilir. Bir çalışma alanı yöneticisi ya da sahibi bir tane daha oluşturamaz. Henüz hiçbir çalışma alanında olmayan biri **Henüz bir çalışma alanında değilsiniz** mesajını görür; bu mesaj, sunucu sahibinden bir çalışma alanı oluşturmasını ya da bir çalışma alanı yöneticisinden davet almasını ister.
+## İlgili kılavuzlar
 
-Oluşturan kişi çalışma alanının sahibi olur. Her yeni çalışma alanına ardından şunlar eklenir:
-
-- bir **CEO ajanı** ve CEO'ya rapor veren beş uzman: `qa`, `architect`, `engineer`, `librarian` ve `content-synthesizer`;
-- **yerleşik pipeline'lar** ve tetikleyicileri;
-- **başlangıç eval takımları**.
-
-Tohumlanmış ajanların bir adaptörü ve modeli ayarlı değildir. Bunları ajan ajan **Ayarlar → Çalışma alanı → Ajanlar** bölümünden seçin. Bkz. [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/).
-
-## Silme, dışa aktarma ve taşıma
-
-Yalnızca çalışma alanının **sahibi** onu silebilir. Silme, çalışma alanının veritabanını ve klasörünü aynı anda kaldırır ve geri alınamaz. Çalışma alanının zamanlanmış yedekleri, sunucu sahibinin toplaması ya da silmesi için yerinde kalır.
-
-Çalışma alanı tek bir dosya olduğundan taşımak bir dosya işlemidir: bir yönetici, sunucu çalışmaya devam ederken tutarlı bir kopya dışa aktarır ve sunucu sahibi bunu bu kurulumda ya da başka bir kurulumda içe aktarır. Yedekler, dışa aktarımlar ve içe aktarımlar yalnızca veritabanını taşır, çalışma alanı klasörünün geri kalanını değil. Bkz. [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/) ve [Yedeğin içermediği şeyler](/tr-TR/kilavuz/referans/yedekleme/#bir-yedeğin-içermedikleri).
+- [Üyeler ve çalışma alanı erişimi](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/)
+- [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
+- [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/)
 
 ## İlgili kavramlar
 
-- [Çok oyunculu](/tr-TR/kilavuz/kavramlar/cok-oyunculu/): üyelik, roller ve depo izinleri — yalıtımın erişim yarısı
-- [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/): ajanlar tam olarak bir çalışma alanına aittir
-- [Bellek ve bilgi](/tr-TR/kilavuz/kavramlar/bellek-ve-bilgi/): bellek çalışma alanı kapsamlıdır
-- [Mimari](/tr-TR/kilavuz/kavramlar/mimari/): veritabanlarının istemci/sunucu bölünmesindeki yeri
-- [Yedekleme ve geri yükleme](/tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme/): anlık görüntü almak, bir çalışma alanını taşımak, kopyaları başka yerde tutmak
-- [Yedekleme, dışa ve içe aktarma](/tr-TR/kilavuz/referans/yedekleme/): her işlem, rota, manifest alanı ve sınır
-- [Depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/): bir checkout'u çalışma alanına kaydetmek
+- [İzinler, roller ve SSO](/tr-TR/kilavuz/kavramlar/yetkilendirme/)
+- [Mimari ve dağıtım](/tr-TR/kilavuz/kavramlar/mimari/)

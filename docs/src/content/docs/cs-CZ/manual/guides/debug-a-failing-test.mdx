@@ -1,107 +1,58 @@
 ---
-title: Laděte padající test s agentem
-description: Nech agenta nastavit breakpoint, spustit program pod debuggerem a přečíst skutečný rámec zásobníku místo příkazů print.
+title: Ladění kódu a průzkum dat
+description: Nech agenty zkoumat chyby pod skutečným debuggerem (DAP) nebo spouštět stavovou analýzu v Pythonu a JavaScriptu s vloženými grafy.
 slug: cs-CZ/prirucka/navody/ladeni-padajiciho-testu
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-Nástroj `debug` řídí skutečnou relaci Debug Adapter Protocol. Zastavený rámec ukazuje každou lokální proměnnou a každého volajícího a agent v něm může vyhodnotit výraz ve vlastním rozsahu rámce, kdežto příkaz print odpoví jen na otázku, na kterou jsi myslel před během.
+Když nestačí příkazy print, mají agenti v předpřipraveném harnessu dva interaktivní běhové nástroje: **`debug`** (skutečná relace Debug Adapter Protocol) a **`eval`** (perzistentní interpret ve stylu notebooku).
 
-## Než začneš
+## Ladění padajícího testu nebo chyby (`debug`)
 
-Adaptér se spustí jen tehdy, když pracovní kopie obsahuje značku projektu **a** binárka adaptéru se dá najít. Požádej agenta, aby zkontroloval:
-
-```
-debug(op: "adapters")
-```
-
-Odpoví tím, co našel, nebo řekne, která polovina chybí.
-
-| Jazyk          | Adaptér                      | Značka                                           | Instalace                                             |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Dodává se s SDK, nic se neinstaluje                   |
-| Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                                 |
-| Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Dodává se s LLVM                                      |
-| Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
-
-V běhu v sandboxu se `debugpy` hledá v `.venv/bin` nebo `venv/bin` projektu dříve než v `$PATH`; bez sandboxu jen v `$PATH`.
-
-## Nejdřív breakpoint, potom spuštění
-
-Breakpointy lze nastavit **před** vznikem relace. Zeptej se agenta třeba takto:
+Požádej agenta, aby nastavil breakpoint a prohlédl si živé rámce zásobníku místo rozptýlených logů:
 
 > Funkce `compute` v `bin/main.dart` vrací špatnou hodnotu. Nastav breakpoint na řádku, který přiřazuje `product`, spusť ji pod debuggerem a řekni mi, jaké `a` a `b` ve skutečnosti jsou.
 
-Spustí zhruba tohle:
+### Podporované adaptéry
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+Agent ověřuje dostupnost pomocí `debug(op: "adapters")`. Musí existovat jak značka projektu, tak binárka adaptéru (u Pythonu sandboxované běhy kontrolují `.venv/bin` / `venv/bin` před `$PATH`).
 
-Spuštění nahlásí, kde se zastavilo:
+| Jazyk          | Adaptér                      | Značka                                           | Instalace                                             |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Dodává se s SDK |
+| Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                                 |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Dodává se s LLVM |
+| Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
+### Typický postup
 
-:::caution[Když místo toho hlásí, že program skončil]
-Breakpoint se nenavázal. Prázdný řádek, komentář nebo řádek, který se do sestavení nepřeložil, ho neudrží. Volání `breakpoints` proti živé relaci nahlásí, kolik z nastavených se opravdu umístilo.
-:::
+1. **Nastav breakpointy** (před spuštěním nebo po něm): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Otevřít** (nebo `attach` k jednomu z přeposlaných portů běhu): `debug(op: "launch", program: "bin/main.dart")`. Pokud program skončí, aniž by se zastavil, breakpoint se nenavázal (prázdný, komentovaný nebo nezkompilovaný řádek).
+3. **Prohlédni:** `stack`, `scopes(frame_id)`, `variables(reference)` a `evaluate(expression, frame_id)`. Krokuj pomocí `continue`, `step_over`, `step_in`, `step_out` nebo `pause`.
+4. **Ukonči:** vždy zavolej `debug(op: "terminate")`, aby se uvolnily porty a zámky. Relace se automaticky zavřou po 30 minutách nebo při zastavení serveru (jedna relace na konverzaci).
 
-## Přečti rámec
+Limity výstupu: 50 potomků na rozsah, 400 znaků na hodnotu, 30 rámců zásobníku.
 
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
+## Průzkum dat v perzistentním jádru (`eval`)
 
-Pak jdi dovnitř:
+Nástroj `eval` si mezi voláními uchovává proměnné, importy a načtené DataFrames. Je ideální pro analýzu CSV, logů nebo API payloadů bez opětovného načítání.
 
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
+> Načti `data/runs.csv` a řekni mi p95 trvání podle agenta. Pak vykresli průměrné trvání podle agenta.
 
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
+- **Chování notebooku:** poslední výraz se vypíše automaticky, pandas DataFrames se zobrazují jako tabulky a grafy `matplotlib` se vykreslují přímo jako obrázky (až 4 v jedné buňce).
+- **Magie Pythonu 3:** `%pip install x`, `%cd path`, `!command`, `%%bash` a `%%timeit` fungují bez nutnosti instalovat Jupyter.
+- **Reset:** `eval(code: "...", reset: true, description: "Start fresh")` zahodí stav a začne čistě.
+- **Kde běží:** uvnitř existující nepublikující (non-pushing) Linux terminálové stanice v konverzaci, jinak v sandboxu běhu na serveru (nikdy nespouští novou stanici).
+- **Poznámka:** buňky `eval` nemohou volat nástroje Control Center; když potřebuješ procházet nástroje ve smyčce, použij skripty [`repl`](/cs-CZ/prirucka/koncepty/rezim-kodu/).
 
-Objekt s potomky hlásí `[expand: reference N]`. Pro cokoli, co není vidět jako lokální proměnná:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-Aby pokračoval, agent používá `continue`, `step_over`, `step_in`, `step_out` nebo `pause`.
-
-## Připoj se k tomu, co už běží
-
-U zaseknutého procesu, který nespouštíš ty:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-Port musí být jeden z vlastních přeposlaných portů běhu; jakýkoli jiný port se odmítne.
-
-## Ukonči
-
-```
-debug(op: "terminate")
-```
-
-Relaci vždy ukonči: zastavený proces drží všechno, co drží, například port, zámek nebo spojení s databází. Relace se sama ukončí po 30 minutách nebo když se server zastaví a je jedna na konverzaci: druhý `launch` se odmítne, dokud první neskončí.
-
-Výstup je omezen: 50 potomků na rozsah, 400 znaků na hodnotu a 30 rámců zásobníku.
-
-## Související koncepty
-
-- [Inteligence kódu](/cs-CZ/prirucka/koncepty/inteligence-kodu/)
+Omezení: jedna buňka najednou na jádro, omezený výstup (zachovává začátek a konec), běh končí spolu s během.
 
 ## Související návody
 
-- [Diagnostikujte agenta](/cs-CZ/prirucka/navody/diagnostika-agenta/)
-- [Vestavěné nástroje agentů](/cs-CZ/prirucka/referencni-prirucka/nastroje-agentu/#debug--řízení-debuggeru): každá operace `debug` a její argumenty
+- [Testování na jednorázových strojích (stanicích)](/cs-CZ/prirucka/navody/pouziti-stanic/)
+- [Náklady, pozorovatelnost a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/)
+
+## Související koncepty
+
+- [Paměť a inteligence kódu](/cs-CZ/prirucka/koncepty/pamet-a-znalosti/)
+- [Kontext nástrojů a režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/)

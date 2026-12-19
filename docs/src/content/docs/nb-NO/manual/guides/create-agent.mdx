@@ -1,79 +1,63 @@
 ---
-title: Opprett og konfigurer en agent
-description: Legg til en agent i et arbeidsområde, gi den en adapter, modell, skills og tillatelser, og bekreft at den kjører.
+title: Opprett og konfigurer agenter
+description: Legg til egendefinerte agenter, velg adapter og modell, knytt til ferdigheter, sett tillatelser og grupper dem i team.
 slug: nb-NO/handbok/slik-gjor-du/opprett-agent
-sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
+sourceHash: 11a20a706fbae8aa591449591d0de3d013d20f17
 ---
 
-Hvert arbeidsområde opprettes med seks agenter — en CEO pluss `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer` — så du har som regel agenter før du har konfigurert noen.
+Hvert nytt arbeidsområde starter med seks agenter: `ceo`, `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer`. Du kan tilpasse dem eller opprette så mange nye agenter og team du trenger.
 
 ## Før du begynner
 
-- Agenten trenger et backend. Koble enten til en leverandør for det innebygde harnesset under **Innstillinger → Server → Modellleverandører**, eller installer Claude Code-CLI-en på maskinen som kjører `cc_server`.
-- Hvis du vil at agenten skal ha skills, må du installere dem først under **Innstillinger → Arbeidsområde → Ferdigheter**. Agent-skjemaet lar deg bare slå av og på skills som allerede finnes i arbeidsområdet.
+- Koble til en modellleverandør under **Innstillinger → Server → Modellleverandører** (eller installer Claude Code-CLI-en på serverens maskin).
+- Installer arbeidsområdeferdighetene du vil knytte til under **Innstillinger → Arbeidsområde → Ferdigheter**.
 
-## Legg til agenten
+## Opprett en agent
 
-1. Åpne **Innstillinger → Arbeidsområde → Agenter**.
-2. Klikk **Ny** ved siden av listens filter.
+1. Åpne **Innstillinger → Arbeidsområde → Agenter** og klikk **Nye**.
+2. Fyll ut fanen **Innstillinger**:
+   - **Navn:** kort identifikator som brukes etter `@` (ett ord eller understreker — omtaler i meldingsfeltet stopper ved bindestreker, punktum eller mellomrom).
+   - **Systemprompt:** valgfrie ekstra instruksjoner som legges til agentens prompt.
+   - **Rapporterer til:** valgfri kobling i organisasjonskartet (påvirker ikke delegering i team).
+   - **Adapter og modell:** velg **Control Center (built-in)** pluss en modell fra en tilkoblet leverandør, eller **Claude Code** hvis CLI-en er installert på serveren.
+   - **Ferdigheter:** klikk på brikkene for å slå arbeidsområdeferdigheter av og på. (Repo-spesifikke ferdigheter lastes automatisk; se [Hvordan agenter fungerer](/nb-NO/handbok/konsepter/agentmodell/#repo-avgrensede-skills).)
+   - **Avansert → Stillhetstidsavbrudd (minutter):** stopp en fastkjørt kjøring etter 1–240 minutter uten utdata (tomt bruker standarden for modusen).
+3. Klikk **Lagre endringer**.
 
-En agent som heter **Navnløs agent** opprettes og velges, med **Innstillinger**-fanen i detaljruten åpen.
+For en innebygd agent gjenoppretter **Tilbakestill til standard** den opprinnelige tittelen, personaen, ferdighetene og rapporteringslinjen når du har lagret. For å fjerne en agent, bla ned til **Faresone** og klikk **Slett**.
 
-## Gi den navn
-
-- **Navn** — det korte navnet som brukes i @-nevnelser, for eksempel `alice`. Bruk ett ord, eller understreker mellom ordene: en nevnelse stopper ved bindestrek, punktum eller mellomrom, så et navn som inneholder ett av dem, kan ikke nevnes.
-- **Systemprompt** — valgfrie tilleggsinstruksjoner, injisert som en «Agent instructions»-seksjon; de erstatter ikke resten av den sammensatte prompten.
-- **Rapporterer til**: en annen agent. Den bestemmer ikke hvem en teamleder delegerer til.
-
-Klikk **Lagre endringer** nederst i skjemaet. På en forhåndsinstallert agent legger **Tilbakestill til standard** ved siden av tilbake den forhåndsinnstilte tittelen, personaen, ferdighetene og rapporteringslinjen; ingenting skrives før du lagrer.
-
-## Gi den en adapter og en modell
-
-Nedtrekkslisten **Adapter** viser runnerne som serververten faktisk har: **Control Center (built-in)** alltid, og **Claude Code** når CLI-en er funnet på den verten. Modelleverandører som Anthropic, OpenAI eller Cursor kobles til den innebygde adapteren, ikke som egne runnere.
-
-:::note[En tom adapter betyr den innebygde løkken]
-Er heller ingen modell satt, spør den Anthropic om standarden sin, så en helt usatt agent kjører bare hvis du har koblet til en Anthropic-konto. Spesialistene som følger med, leveres uten noen av dem; sett begge på enhver agent du har tenkt å bruke.
+:::note[Standardadapter]
+En agent uten adapter faller tilbake til **Control Center (built-in)** med Anthropics standardmodell. Innebygde agenter i ekstra arbeidsområder starter uten valg, så velg en adapter og modell før du kjører dem.
 :::
 
-For den innebygde adapteren kommer listen direkte fra leverandørene du har koblet til under **Innstillinger → Server → Modellleverandører**, så en leverandør uten lagret påloggingsinformasjon bidrar med null modeller.
+## Sett tillatelser
 
-## Legg til skills
+Agenter har ikke egne tillatelsesbrytere. Regler for commit, push, åpning av PR-er, nettverkstilgang og vertskommandoer ligger under **Innstillinger → Arbeidsområde → Agenttillatelser**, der du kan begrense en regel til én enkelt agent. Se [Tillatelsesregler og sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/).
 
-Under **Ferdigheter** trykker du på en brikke for å slå en ferdighet installert i dette arbeidsområdet av eller på.
+## Bygg et agentteam
 
-Du velger ikke et repos egne ferdigheter her. Se [Repo-avgrensede ferdigheter](/nb-NO/handbok/konsepter/agentmodell/#repo-avgrensede-skills).
+Et **team** samler agenter under en **leder** som koordinerer arbeidet og delegerer deloppgaver.
 
-## Juster kjøringen
+1. Åpne **Innstillinger → Arbeidsområde → Agenter**, klikk **Team** i headeren, og klikk **Legg til team**.
+2. Skriv inn et **Teamnavn** og eventuelt en **Beskrivelse**, og klikk deretter på **Opprett**.
+3. Velg en **Leder** og legg eventuelt til **Driftsinstruksjoner** som sendes med hver rutet oppgave. (Et team med **Ingen leder** står inaktivt.)
+4. Bruk **Legg til medlem** / **Fjern fra team** for å administrere listen.
 
-- Under **Avansert**:
-  - **Stillhetstidsavbrudd (minutter)**: avslutt en kjøring etter så lang tid uten utdata (1 til 240). La det stå tomt for å bruke standarden per modus.
-
-## Gi tillatelser
-
-En agent har ingen egne tillatelsesbrytere. Hva den får pushe, åpne, slå sammen eller nå, bestemmes av handlingsreglene under **Innstillinger → Arbeidsområde → Agenttillatelser**, der en regel kan begrenses til denne agenten. Se [Konfigurer retningslinjer](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/).
+Send arbeid til et team enten ved at en agent kaller `assign_ticket` med `team_id`, eller gjennom pipeline-noden **Teamutsending** (`allParallel` sender til alle medlemmer samtidig; `manager` sender bare til lederen). Team har ikke et eget område; legg til medlemmer i et vanlig område hvis du vil ha et delt rom.
 
 ## Kontroller at den kjører
 
-1. Åpne **Innstillinger → Server → Modellleverandører** og bekreft at adapteren du valgte, oppgir en installert versjon i stedet for «Ikke funnet». Klikk på **Oppdater** for å sondere på nytt — sonderingen kjører på maskinen som er vert for `cc_server`, ikke på maskinen du ser på.
-2. Åpne et område med agenten og send den en melding, eller @-nevn den i et eksisterende område.
-3. Gå tilbake til **Innstillinger → Arbeidsområde → Agenter**, velg agenten og åpne **Logger**-fanen. En kjøring skal vises med et statusmerke, en varighet, et starttidspunkt og adapteren den brukte.
-
-Hvis det ikke vises noen kjøring i det hele tatt, kan du gå gjennom [Diagnostiser en agent](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/).
-
-## Slett en agent
-
-Velg den i listen. På **Innstillinger**-fanen ruller du ned til **Faresone** nederst i skjemaet og klikker på **Slett**.
+1. Bekreft at adapteren rapporterer en installert versjon (ikke «Ikke funnet») under **Innstillinger → Server → Modellleverandører**; klikk **Oppdater** for å undersøke serverens maskin på nytt.
+2. Send agenten en melding i et område og sjekk fanen **Logger** under **Innstillinger → Arbeidsområde → Agenter**. Hvis ingenting dukker opp, se [Kostnader, observerbarhet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/#diagnostiser-en-agent).
 
 ## Relaterte veiledninger
 
-- [Kjør agenter parallelt](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
-- [Bygg et agentteam](/nb-NO/handbok/slik-gjor-du/bygg-agentteam/)
-- [Administrer adaptere og modeller](/nb-NO/handbok/slik-gjor-du/adaptere/)
-- [Diagnostiser en agent](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/)
-- [Agentkonfigurasjon](/nb-NO/handbok/referanse/agentkonfigurasjon/)
+- [Kjør agenter parallelt og sammen](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
+- [Modelleverandører og adaptere](/nb-NO/handbok/slik-gjor-du/adaptere/)
+- [Ferdigheter og minne for arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-skills/)
+- [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
 
 ## Relaterte konsepter
 
-- [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/)
-- [Moduser](/nb-NO/handbok/konsepter/moduser/)
-- [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)
+- [Slik fungerer agenter](/nb-NO/handbok/konsepter/agentmodell/)
+- [Sandkasser og tillatelsesregler](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)

@@ -4,10 +4,12 @@ import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folder_picker_dialog.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_hover_card.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_pr_subtitle.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_route_selection.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_adornments.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_row_prs.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_menus.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_folder_providers.dart';
@@ -130,6 +132,15 @@ class SpaceSidebarItem extends ConsumerWidget implements CcFluidHoverTarget {
       selected: selected && !quietSelection,
     );
     final prs = ref.watch(spaceRowPrsProvider(space.id));
+    // The space row's own timestamp moves on a rename, not on work: the
+    // card's "updated" is the last message, as the tray's age is.
+    final lastMessageAt = workspaceId == null
+        ? null
+        : ref.watch(
+            workspaceSpaceActivityProvider(
+              workspaceId,
+            ).select((activity) => activity.value?[space.id]?.lastMessageAt),
+          );
 
     return SpaceRow(
       signal: mark,
@@ -137,7 +148,16 @@ class SpaceSidebarItem extends ConsumerWidget implements CcFluidHoverTarget {
       // Quiet selection paints no brand fill, so the status hues stay.
       subtitle: prs.isEmpty
           ? null
-          : SpacePrSubtitle(prs: prs, selected: selected && !quietSelection),
+          : SpacePrSubtitle(
+              prs: prs,
+              selected: selected && !quietSelection,
+              tooltip: false,
+            ),
+      hoverCard: SpaceHoverCard(
+        name: label,
+        updatedAt: lastMessageAt ?? space.updatedAt,
+        prs: prs,
+      ),
       quietSelection: quietSelection,
       cardInset: cardInset,
       selected: selected,

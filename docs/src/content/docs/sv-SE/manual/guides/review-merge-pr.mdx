@@ -1,105 +1,78 @@
 ---
-title: Granska och slå ihop en PR
-description: Öppna en PR-arbetsyta, läs diffen, lämna kommentarer inline, skicka in en granskning och slå ihop.
+title: Granska och slå ihop pull requests
+description: Granska diffar, hantera PR-stackar, skicka in granskningar, köra AI-kodgranskningar, prata med @usectrl på GitHub och slå ihop.
 slug: sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr
-sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
+sourceHash: 95d5d8f527b19db77df0fbcdab6627d9c783be31
 ---
 
-## Öppna PR-arbetsytan
+Öppna **Pull requests** i sidofältet för att granska, godkänna och slå ihop öppna PR:er från GitHub, GitLab och Bitbucket i en och samma arbetsyta. Du ser bara de PR:er som ditt eget konto hos kodvärden kan läsa.
 
-1. Gå till **Pull requests** i sidofältet
-2. Välj en PR i listan
+Markera flera PR-rader för att göra massåtgärder: **Stäng**, **Tilldela till…**, **Be om granskning…** eller (GitHub) **Skapa stack** för kedjade grenar.
 
-Listan grupperar öppna pull requests per arkiv: välj ett i spalten till vänster, och begränsa listan med filterknappen och **Visningsalternativ**.
+## Läs diffen och skicka en granskning
 
-För att agera på flera pull requests samtidigt markerar du deras rader (rutan i en repositorys kolumnrubrik markerar alla) och väljer en åtgärd i raden som visas: **Stäng**, **Tilldela till…** eller **Be om granskning…**. På GitHub grupperar **Skapa stack** två eller fler pull requests i samma repository vars brancher följer på varandra, där varje bygger på den föregående.
+Öppna en PR och byt till fliken **Diff**:
 
-Du ser en pull request bara när din egen inloggning hos kodvärden kan läsa dess arkiv; se [Kod följer kodvärden](/sv-SE/handbok/koncept/auktorisering/#kod-följer-forge-tjänsten).
+- `j` / `k` går mellan filer, `c` fäller ihop eller expanderar, `t` flyttar fokus till filträdet, `v` markerar en fil som sedd och går vidare, och `Cmd/Ctrl+F` söker i hela diffen.
+- På GitHub markerar en sköld de filer du äger via `CODEOWNERS` (filtrera till **Bara filer där jag är code owner**).
+- **Inline-kommentarer:** klicka i radmarginalen (eller på `+` i filrubriken). På GitHub och GitLab väljer du **Lägg till en kommentar** (publiceras direkt) eller **Starta en granskning** / **Lägg till i granskning** (samlas tills du skickar in). Bitbucket publicerar direkt.
+- **Skicka in en granskning:** klicka på **Granskning** i sidopanelen (dold på egna eller stängda PR:er), skriv en valfri sammanfattning och klicka på **Begär ändringar**, **Kommentar** eller **Godkänn**. Om du vill godkänna utan text klickar du på **Godkänn** på din egen rad under **Granskare**. Inskick är oåterkalleligt.
 
-### Öppna en PR från en ytas stack
+## Slå ihop och hantera misslyckade kontroller
 
-Ytans panel **Källkontroll** listar dess länkade och grenmatchade PR:er under **Pull requests**, grupperade per arkiv. När en PR:s basgren är den föregående PR:ens huvudgren visas de i en ihopfällbar stack, numrerad från den nedersta PR:en (1) mot toppen. **Publicera stacken** visas där när minst en del ännu saknar en PR.
+Klicka på **Slå samman** i sidopanelen (kräver skrivåtkomst på en öppen PR som inte är ett utkast), välj **squash**, **merge commit** eller **rebase** (på Bitbucket motsvarar rebase fast-forward), redigera commit-meddelandet, granska eventuella varningar och bekräfta. Sammanslagning kan inte ångras.
 
-För att bygga en stack själv committar du den aktuella delen, öppnar branch-menyn i repositoryts rubrik under **Källkontroll** och väljer **Starta nästa del**. Den nya branchen startar vid din senaste commit, och senare commits hamnar bara på den. Samma meny listar delarna under **Stack** så att du kan växla mellan dem; committa eller kasta dina ändringar först. **Publicera stacken**, under `+` vid **Pull requests**, pushar varje del och öppnar ett utkast till pull request för var och en som saknar en, där var och en bygger på delen under den.
+- **Konflikter:** knappen står **Lös konflikter** och erbjuder **Be AI lösa konflikterna**.
+- **Grenregler:** **Åsidosätt och slå samman** visas när reglerna inte är uppfyllda (kodvärden avgör om du får åsidosätta dem).
+- **Misslyckade kontroller:** **Kör om** kör om misslyckade GitHub Actions-jobb (kräver skrivbehörighet för Actions i GitHub-appen); **Åtgärda alla med agent** skapar ett utkast till en prompt i PR:ens chatt.
 
-I PR:ens rubrik öppnar stackmärket (en lagerikon med antalet pull requests i stacken) **Staplade pull requests**, en väljare över stackens publicerade delar, nedersta först.
+## Öppna PR:er och bygg stackar
 
-### Commit och push från Källkontroll
+- **Ny PR:** klicka på **Ny PR** i PR-listan (eller på **+** → **Skapa pull request** i en ytas panel för **Källkontroll**).
+- **Stackar:** i en ytas panel för **Källkontroll** committar du del 1, öppnar grenmenyn och väljer **Starta nästa del**. Varje ny gren bygger på föregående commit. Byt del under **Stack** (committa eller kassera ändringar först). **Publicera stacken** skickar upp varje del och öppnar kedjade utkast-PR:er.
+- **Commits och synk:** commits som görs från Källkontroll får dig som författare (signerade om du lagt upp en nyckel under **Inställningar → Du → Commits**) och hoppar över lokala Git-hooks. **Hämta senaste PR-commits** uppdaterar granskningsarbetskopian när den är ren.
 
-Commits skapas under ditt namn och signeras om du har lagt in en signeringsnyckel under **Inställningar → Du → Commits** (se [Ställ in commit-kredit och signering](/sv-SE/handbok/how-to-guider/github-integration/#ställ-in-kreditering-och-signering-av-commits)).
+## AI-driven granskning
 
-Commits som görs här hoppar över arkivets Git-hooks; kör dina kontroller själv eller i CI.
+Öppna PR-menyn i namnlisten, välj **Fråga AI** och välj **Ljust**, **Balanserad** eller **Grundlig** (arbetsytans standard finns under **Inställningar → Arbetsyta → Allmänt → Arbetsytepolicy**). Control Center kör pipelinen `pr_review` och öppnar fliken **Granskning**.
 
-Att ändra koden kräver [skrivbehörighet](/sv-SE/handbok/koncept/auktorisering/#ändring-av-kod-kräver-skrivbehörighet) på repot: att spara eller återställa filer i redigeraren, **Hämta senaste PR-commits**, committa och pusha, publicera en gren och de stackåtgärder som skapar, checkar ut eller publicerar en del. Med bara läs- eller granskningsåtkomst ser du filerna och diffarna, och dessa åtgärder svarar "Du kan läsa det här arkivet men inte ändra det. En arbetsytadministratör kan ge skrivåtkomst."
+- **Utfall:** **Ship**, **Hold** eller **Block**, beräknat från strukturerade fynd (se [AI-granskning av pull requests](/sv-SE/handbok/koncept/ai-granskning/)). Oenigheter mellan granskare visas överst. Läs dem först.
+- **Åtgärda fynd:** **Skicka *n* fynd till agent** skapar ett korrigeringsprompt på PR-grenen; **Kommentera *n* valda** publicerar inline-kommentarer utan utfall.
+- **Inaktuell:** efter nya commits klickar du på **Granska igen** för att bara kontrollera de nya ändringarna.
+- **Publicera till GitHub:** klicka på **Publicera till GitHub** för att publicera en enda botgranskning (**Ship** godkänner, **Block** begär ändringar vid kritiska fynd, övriga kommenterar).
 
-**Hämta senaste PR-commits** uppdaterar granskningsarbetsträdet till pull requestens senaste commits. Committa eller kassera dina ändringar först: ett arbetsträd med ej committade ändringar synkas inte.
+### Anpassade granskare eller automatisering vid nya PR:er
 
-### Öppna en ny pull request
+- **MCP-verktyg:** anropa `dispatch_reviewers(space_id, workspace_id, reviewers: [{ role, scope?, prompt_override? }], concurrency?)` i en granskningsyta. Standardparallelliteten kommer från **Granskningsutspridning** (`3`) under **Inställningar → Arbetsyta → Allmänt**.
+- **Pipelinesteg:** koppla **Granskare (prompt)**-noder parallellt till en **Konsolidera (join)**-nod.
+- **Automatisk start:** dra **Extern PR öppnad** till `pr_review` (använd *inte* **PR publicerad** för `pr_review`, eftersom den saknar `repo_full_name` och `pr_number`).
 
-**Ny PR** i listan över pull requests, eller **Skapa pull request** under `+` vid **Pull requests** i ytans panel **Källkontroll**, öppnar ett formulär. Välj bas- och jämförelsegrenarna, skriv en titel och beskrivning, och klicka på **Skapa pull request** eller **Skapa som utkast**. Från en yta jämför det ytans gren; publicera grenen först om kodvärden inte har sett den. Källkontroll erbjuder det bara för ett arkiv på ett kodvärd vars gren har ändringar eller commits före sin bas och ännu ingen pull request.
+## Prata med `@usectrl` från GitHub-PR:er
 
-## Läs diffen
+Med GitHub-appen installerad på repot och ditt GitHub-konto anslutet (skrivroll och pushbehörighet krävs; alla andra ignoreras tyst) kan du styra Control Center direkt från en PR-konversation utan webhook:
 
-Öppna fliken **Diff** för att se hela PR-diffen på en gång, med ett filträd för
-att hoppa mellan filer.
+- Lägg till etiketten **`ai-review`** en gång per PR för att starta en granskning (👀-reaktion, ingen kommentar).
+- Svara direkt i valfri inline-tråd från boten (ingen `@mention` behövs för frågor).
+- Skriv ett kommando i en kommentar:
 
-- Tryck på `j` / `k` för att stega mellan filer, `c` för att fälla ihop eller
-  expandera den fokuserade filen, `t` för att återställa sidofältet till
-  filträdet och `⌘F` för att söka i hela diffen (`Enter` / `Shift+Enter` går
-  igenom träffarna).
-- Tryck på `v` för att markera den fokuserade filen som granskad, och markören går vidare till nästa fil.
-- På GitHub markerar en sköld de filer du äger enligt arkivets `CODEOWNERS`, efter ditt användarnamn eller ett av dina team. Filtermenyn i filträdet begränsar den till **Bara filer där jag är code owner**.
-
-## Lämna kommentarer inline
-
-1. Tryck i rännan på en kodrad för att öppna ett kommentarsfält förankrat vid den
-   raden, eller använd `+`-knappen på en filrubrik för en kommentar på filnivå
-2. Skriv din återkoppling i Markdown
-3. Skicka in
-
-På GitHub och GitLab erbjuder kommentarsfältet två sätt att skicka in: **Lägg till en kommentar** publiceras direkt, och **Starta en granskning** / **Lägg till i granskning** lägger kommentaren i kö till en väntande granskning som skickas med **Godkänn**, **Begär ändringar** eller **Kommentar**. Bitbucket har ingen batchning av väntande granskningar, så där publiceras varje inskickning direkt.
-
-Om du vill kommentera PR:en som helhet använder du fältet **Lämna en kommentar…** under Översiktens tidslinje.
-
-## Skicka in en granskning
-
-1. Tryck på **Granskning** i PR-spalten (den döljs på dina egna PR:er och på en stängd eller sammanslagen PR)
-2. Skriv granskningens text
-3. Tryck på **Begär ändringar**, **Kommentar** eller **Godkänn**
-
-För att godkänna utan text använder du **Godkänn** på din egen rad under **Granskare**.
-
-:::caution[Att skicka in går inte att ångra]
-En inskickad granskning publiceras till kodvärden. Det finns ingen "ångra inskickningen" från Control Center.
-:::
-
-## Slå ihop
-
-Knappen **Slå samman** visas när du har skrivåtkomst och PR:en är öppen och inte ett utkast. Den heter **Lös konflikter** när grenen står i konflikt med sin bas, och **Åsidosätt och slå samman** när PR:en inte uppfyller sina grenregler; kodvärden avgör om ditt konto får åsidosätta dem.
-
-1. Tryck på **Slå samman** för att öppna utfällningspanelen för sammanslagning
-2. Välj en sammanfogningsmetod: **squash**, **merge-commit** eller **rebase**
-   (squash är standard). Bitbucket har ingen riktig rebase-sammanslagning, så
-   rebase mappas till dess fast-forward-strategi och misslyckas på en divergerad
-   gren
-3. För squash och merge-commit redigerar du den förifyllda commit-titeln och commit-beskrivningen.
-4. Läs varningarna, till exempel om kontroller har misslyckats eller granskningar väntar. De blockerar dig inte.
-5. Tryck på sammanfogningsknappen i panelen för att bekräfta
-
-Sammanslagning är oåterkallelig och kan inte ångras.
-
-När grenen står i konflikt visar flyouten i stället de konfliktande filerna, och **Be AI lösa konflikterna** överlämnar dem till en agent i PR:ens chatt.
-
-## Agera på misslyckade kontroller
-
-**Kör om** startar ett misslyckat eller avbrutet GitHub Actions-jobb i senaste commit igen; det kräver skrivåtkomst till repot och en GitHub-app med läs- och skrivbehörighet för Actions. **Åtgärda alla med agent** skriver en prompt om varje misslyckad kontroll i PR:ens kompositör, så att du kan skicka den.
-
-## Lämna över PR:en till granskaragenter
-
-**Fråga AI** i PR:ens meny startar en AI-granskning av en öppen PR på den granskningsnivå du väljer. Se [Använd AI-driven granskning](/sv-SE/handbok/how-to-guider/ai-granskning/) för vad granskningen gör och hur du publicerar dess resultat.
+| Kommentar | Åtgärd |
+| --- | --- |
+| `@usectrl review` | Inkrementell granskning av nya commits (eller fullständig granskning om ingen finns) |
+| `@usectrl full review` | Granska hela PR:en |
+| `@usectrl remember <rule>` | Sparar en granskningsregel för repot (`remember src/api/**: <rule>` avgränsar den till en sökväg) |
+| `@usectrl ignore [reason]` / `dismiss` | Avfärda ett fynd i dess tråd (👎 på kommentaren avfärdar den också) |
+| `@usectrl resolve` | I ett fynds tråd: markerar fyndet som löst |
+| `@usectrl summary` | Skriver om granskningens sammanfattningskommentar på PR:en |
+| `@usectrl fix <what>` | Ber agenten föreslå en minimal korrigering |
+| `@usectrl <question>` | Ställ en fråga; besvaras i PR:ens granskningsyta och postas tillbaka |
 
 ## Relaterade guider
 
-- [Använd AI-driven granskning](/sv-SE/handbok/how-to-guider/ai-granskning/)
-- [Starta granskningsagenter](/sv-SE/handbok/how-to-guider/starta-granskningsagenter/)
-- [Anslut en kodvärd](/sv-SE/handbok/how-to-guider/anslut-kodvard/)
+- [GitHub, GitLab och Bitbucket](/sv-SE/handbok/how-to-guider/anslut-kodvard/)
+- [Inkorg, aviseringar och nyhetsflöde](/sv-SE/handbok/how-to-guider/triagea-inkorg/)
+- [Pipelines och utlösare](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
+
+## Relaterade koncept
+
+- [AI-granskning av pull requests](/sv-SE/handbok/koncept/ai-granskning/)
+- [Behörigheter, roller och SSO](/sv-SE/handbok/koncept/auktorisering/)

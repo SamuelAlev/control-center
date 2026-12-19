@@ -1,158 +1,75 @@
 ---
-title: Kelola adapter dan model
-description: Hubungkan penyedia model, pilih model yang dijalankan agen, dan periksa CLI runner agen mana yang tersedia di host server.
+title: Penyedia model dan adapter
+description: Hubungkan penyedia LLM, beralih antara harness bawaan dan Claude Code, rotasi akun, serta sesuaikan konteks alat dan caching prompt.
 slug: id-ID/panduan-pengguna/panduan-praktis/adapter
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Semua yang ada di sini terletak di satu halaman: **Pengaturan → Server → Penyedia model**.
+Semua pengaturan runner dan penyedia berada di **Pengaturan → Server → Penyedia model**. Kredensial bersifat global server (dibagi di seluruh ruang kerja) dan deteksi selalu memeriksa `PATH` milik **host server**.
 
-## Apa itu adapter
+## Adapter vs penyedia
 
-Adapter adalah _runner_ yang menjalankan giliran agen. Ada dua:
+Ada dua **adapter** (runner agen):
 
-| Adapter                   | CLI      | Transport                                              |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (built-in) | tidak ada | Loop agen dalam proses, berbicara dengan penyedia melalui HTTP |
-| Claude Code               | `claude` | `claude -p --output-format stream-json`                |
+| Adapter | CLI | Paling cocok untuk |
+| --- | --- | --- |
+| **Control Center (built-in)** | Tidak ada (berjalan di dalam server) | Penegakan mode penuh, jeda/lanjut, mode kode, semua penyedia |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Menggunakan langganan Claude Pro/Max atau pengaturan CLI Claude yang sudah ada |
 
-Cursor, Codex, Anthropic, OpenAI, dan lainnya adalah **penyedia** pada adapter bawaan, bukan CLI terpisah. Yang _dapat_ Anda tambahkan adalah penyedia lain: endpoint apa pun yang kompatibel dengan OpenAI atau Anthropic.
-
-:::note[Deteksi memeriksa server, bukan mesin Anda]
-Kartu **Runner terdeteksi** mencantumkan apa yang ditemukan `cc_server` di `PATH`
-_host server_. Instal CLI di mesin yang menjalankan `cc_server`.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini, dan lainnya adalah **penyedia** yang terhubung ke adapter bawaan.
 
 ## Hubungkan penyedia model
 
-Adapter bawaan memerlukan setidaknya satu penyedia yang terhubung sebelum dapat berjalan.
+Di bawah **Penyedia & model**, klik baris penyedia untuk menghubungkan:
 
-1. Buka **Pengaturan → Server → Penyedia model**
-2. Gulir ke **Penyedia & model**
-3. Temukan penyedia Anda dan hubungkan:
+- **OAuth / masuk lewat peramban:** Kimi Code (kode perangkat; paket tarif tetap), atau OpenAI, Codex (ChatGPT Plus/Pro), dan Cursor (OAuth atau kunci API).
+- **Kunci API:** Anthropic (hanya kunci API; gunakan Claude Code untuk Pro/Max), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API).
+- **Penyedia kustom (Ollama, LM Studio, vLLM, privat):** di bawah **Penyedia kustom → Tambah penyedia**, masukkan nama, jenis API (kompatibel OpenAI atau Anthropic), base URL (misalnya `http://localhost:11434/v1`), dan kunci API opsional.
 
-| Penyedia                                                                                                 | Cara menghubungkan                                                                                                            |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | Kunci API. Langganan Claude Pro/Max bukanlah login API Anthropic — gunakan adapter Claude Code untuk paket itu                 |
-| OpenAI, Codex, Cursor                                                                                    | Login OAuth lewat browser, atau kunci API. Codex adalah ChatGPT Plus/Pro melalui backend Codex Responses, bukan spawn CLI      |
-| Kimi Code                                                                                                | Hanya OAuth browser — alur kode perangkat. Ini paket tarif tetap, jadi tidak ada harga per token                              |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | Kunci API                                                                                                                     |
+Untuk membatasi penyedia untuk satu ruang kerja, matikan sakelar **Izinkan**-nya.
 
-Titik pemeriksaan: badge baris berubah menjadi terhubung dan saat diperluas akan
-mencantumkan model yang dilayani penyedia tersebut, masing-masing dengan harga per
-juta token dan jendela konteksnya.
+Tetapkan adapter dan model per agen di bawah **Pengaturan → Ruang kerja → Agen**. Harga dan jendela konteks berasal dari [models.dev](https://models.dev) (model yang tidak terdaftar tetap berjalan dengan harga tidak diketahui). Agen yang dibuat awal di ruang kerja baru dimulai tanpa pengaturan dan menggunakan default Anthropic bawaan hingga dikonfigurasi.
 
-Kredensial penyedia bersifat **global untuk host**: satu koneksi melayani setiap ruang kerja pada instalasi. Untuk menggantinya, keluar atau hapus kunci pada barisnya, lalu hubungkan lagi.
+## Rotasi di antara beberapa akun
 
-### Tambahkan penyedia kustom
+Tambahkan login tambahan dengan **Tambah akun** (di bawah **Akun Claude Code**) atau **Tambah akun lain** (penyedia OAuth). Setelah dua akun atau lebih ada, pilih strategi **Rotasi**:
 
-Gunakan ini untuk Ollama, LM Studio, vLLM, atau deployment pribadi.
+- **Disematkan:** selalu mulai dari yang pertama; yang lain menjadi cadangan.
+- **Bergilir:** maju setiap dispatch.
+- **Satu per satu:** habiskan satu akun sebelum berpindah ke yang berikutnya.
 
-1. Di **Penyedia & model**, pada **Penyedia kustom**, tekan **Tambah penyedia**
-2. Isi **nama**, pilih **Jenis API** (kompatibel OpenAI atau kompatibel
-   Anthropic), dan berikan **Base URL** (misalnya
-   `http://localhost:11434/v1`)
-3. Tambahkan **Kunci API** jika endpoint memerlukannya, lalu tekan **Tambah
-   penyedia**
+Akun yang habis kuotanya menampilkan **kuota habis hingga** reset dan dilewati secara otomatis. Timpa rotasi per agen pada tab **Akun**-nya (**Reset ke akun ruang kerja** memulihkan pewarisan).
 
-## Pilih model untuk agen
+### Akun Claude Code dan pemadatan
 
-1. Buka **Pengaturan → Ruang kerja → Agen** dan pilih agen
-2. Di tab **Pengaturan**, pilih **adapter**
-3. Pilih **model** dari dropdown di sebelahnya
+Control Center membuat direktori konfigurasi terisolasi untuk setiap akun Claude Code dan mencetak perintah `claude auth login` untuk dijalankan di server. Di bawah **Pemadatan**, atur **Padatkan otomatis setelah** (ambang token) dan **Padatkan percakapan yang tidak aktif** untuk memadatkan sebelum prompt cache kedaluwarsa.
 
-Untuk adapter bawaan, daftar lungsur menampilkan model dari setiap penyedia yang terhubung, sehingga daftar lungsur yang kosong berarti belum ada yang terhubung. Harga dan jendela konteks berasal dari [models.dev](https://models.dev); model yang tidak ada di sana tetap dapat berjalan, dengan harga yang tidak diketahui.
-
-:::note[Agen tanpa adapter berjalan di loop bawaan]
-Agen yang diisi otomatis di ruang kerja baru tidak memiliki adapter dan model. Agen tersebut berjalan di **Control Center (built-in)** dengan model bawaan Anthropic, sehingga gagal dengan `No credential for provider "anthropic"` sampai Anda menghubungkan Anthropic atau menetapkan adapter dan modelnya. Onboarding menetapkan runner yang Anda pilih ke setiap agen yang ada saat itu; ruang kerja yang dibuat kemudian dimulai tanpa pengaturan.
+:::note[Kolom khusus lokal]
+**Argumen tambahan** dan **Variabel lingkungan** per adapter tetap berada di perangkat Anda dan tidak dikirim ke run server. Simpan kredensial di **Penyedia model** sebagai gantinya.
 :::
 
-## Berputar di antara beberapa akun
+### Sintesis konten
 
-Lampirkan lebih dari satu akun ke sebuah runner, dan Control Center berpindah ke akun berikutnya ketika sebuah akun kehabisan kuota atau proses masuknya gagal.
+Agen **Sintesis konten** bawaan menulis judul percakapan, balasan `/btw`, dokumen `/handoff`, dan wawancara `/goal`. Berikan model yang kecil dan cepat, edit persona-nya untuk menyesuaikan nada dan panjang, atau hapus agen ini untuk menonaktifkan fitur-fitur tersebut.
 
-1. Tambahkan akunnya. Untuk Claude Code, tekan **Tambah akun** di bawah **Akun Claude Code** pada runner Claude Code, satu kali untuk setiap login. Untuk penyedia yang Anda masuki melalui browser, tekan **Tambah akun lain** pada barisnya
-2. Dengan dua akun atau lebih, kontrol **Rotasi** muncul di bawahnya, dengan satu baris per akun. Sampai Anda mengubah sesuatu, setiap akun digunakan, sesuai urutan yang ditampilkan. Hapus centang pada akun untuk mengeluarkannya, atur urutan sisanya dengan **Pindahkan ke atas** dan **Pindahkan ke bawah**, lalu pilih:
+## Sesuaikan konteks alat dan caching prompt
 
-| Rotasi            | Efek                                                                          |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Disematkan**    | Selalu mulai dari akun pertama. Akun lainnya tetap menjadi cadangan jika gagal   |
-| **Round robin**   | Sebar run ke seluruh akun, berpindah ke akun berikutnya pada setiap pengiriman         |
-| **Satu per satu** | Habiskan akun pertama sebelum menyentuh akun berikutnya                              |
+Untuk detail tentang alasan agen hanya memuat sebagian alat per permintaan, lihat [Konteks alat dan mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/).
 
-Ini adalah rotasi ruang kerja. Untuk memberi satu agen rotasinya sendiri, buka agen tersebut di **Pengaturan → Ruang kerja → Agen** dan gunakan tab **Akun** miliknya; agen itu mewarisi akun ruang kerja sampai Anda mengubah sesuatu, dan **Reset ke akun ruang kerja** akan mengembalikannya.
-
-Akun yang kehabisan kuota menampilkan **kuota habis hingga** dengan waktu tertentu dan dilewati hingga saat itu. Judul, jawaban `/btw`, dan wawancara `/goal` menggunakan akun yang sama dengan agen yang menuliskannya.
-
-## Personalisasi judul dan ringkasan
-
-Agen **Content synthesizer** menulis teks yang dihasilkan Control Center di
-sekitar sebuah percakapan: judulnya, jawaban `/btw`, dokumen `/handoff`, dan
-wawancara tujuan `/goal`. Agen ini menjalankan satu penyelesaian tanpa alat
-setiap kali, pada adapter dan modelnya sendiri, jadi berikan model yang kecil
-dan cepat.
-
-Sunting **persona**-nya di **Pengaturan → Ruang kerja → Agen** untuk mengubah
-cara teks itu dibaca — panjang judul, bahasa, nada, contoh yang diikutinya.
-Format balasan yang diurai setiap fitur (judul satu baris, bagian-bagian tujuan)
-bersifat tetap dan diterapkan setelah persona Anda. Hapus agen untuk mematikan
-fitur-fitur ini; agen tidak akan disemai ulang.
-
-## Instal CLI runner
-
-Adapter bawaan tidak perlu instalasi. Untuk Claude Code, instal CLI-nya **di host
-server** dengan pengelola paket milik alat tersebut, misalnya:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Lalu tekan **Segarkan** di bagian atas halaman. Setiap baris yang terdeteksi
-menampilkan versi dan jalur yang diselesaikan.
-
-Login Claude Code tercantum di bawah **Akun Claude Code** pada runner Claude Code. Control Center membuat direktori konfigurasi tiap akun di server dan memberi Anda perintah `claude auth login` untuk dijalankan di sana; ia tidak pernah masuk untuk Anda.
-
-Di bawah **Pemadatan** pada runner yang sama, **Padatkan otomatis setelah** menetapkan jumlah token saat Claude Code memadatkan percakapan (kosong menggunakan default Claude Code). **Padatkan percakapan yang tidak aktif** memadatkan percakapan panjang tepat sebelum cache prompt-nya kedaluwarsa, sehingga kembali ke percakapan itu lebih murah; setiap pemadatan menggunakan paket Anda.
-
-:::caution[Argumen tambahan dan Variabel lingkungan tetap di perangkat ini]
-Setiap baris adapter menawarkan kolom **Argumen tambahan** dan dialog **Variabel lingkungan**. Nilai-nilai itu disimpan di perangkat Anda dan tidak pernah sampai ke server, sehingga run tidak menggunakannya. Letakkan kunci penyedia di halaman Penyedia model sebagai gantinya.
-:::
-
-## Batasi penyedia yang boleh digunakan ruang kerja
-
-1. Di **Penyedia & model**, matikan sakelar **Izinkan** pada baris penyedia
-
-Model-modelnya keluar dari katalog untuk ruang kerja aktif. Menyalakan kembali sakelar itu akan mengizinkannya lagi.
-
-## Pemecahan masalah
-
-### Runner ditampilkan sebagai tidak ditemukan
-
-- Pastikan CLI ada di `PATH` **host server**, bukan hanya di `PATH` Anda
-- Aplikasi desktop yang diluncurkan melalui GUI menjalankan servernya dengan
-  `PATH` minimal; CLI yang diinstal pada jalur yang hanya tersedia di shell
-  mungkin tidak terlihat olehnya
-- Tekan **Segarkan** setelah menginstal
-
-### Dropdown model kosong
-
-- Adapter yang dipakai adalah adapter bawaan dan tidak ada penyedia yang
-  terhubung — hubungkan satu di **Penyedia & model**
-- Atau penyedia sudah terhubung tetapi ditolak oleh sakelar tata kelola ruang
-  kerja ini
-
-### Model berjalan tetapi harga ditampilkan sebagai tidak diketahui
-
-Daftar model aktif memuat id-nya; harga dan konteks berasal dari models.dev. Model
-yang sangat baru, atau model dari penyedia kustom, belum memiliki entri katalog.
+- **Periksa prompt:** klik indikator penggunaan konteks di header percakapan → **Lihat selengkapnya** (atau jalankan `/context`). Periksa **Definisi alat** / **MCP & alat dinamis** (kumpulan langsung) dan **Alat yang dimuat sesuai permintaan** (indeks tertunda; kosong saat `--tool-deferral=off`).
+- **Perbaiki pilihan alat yang buruk:** buka log run (**Agen → Log → Lihat**) dan cari `[harness] loaded N deferred tool(s)`:
+  - *Tidak ada yang tercatat, dan agen menyatakan alatnya tidak ada:* masalah prompt — suruh agen mencarinya.
+  - *Pencarian tercatat, tetapi tidak ada yang dimuat:* pengambilan meleset — tambahkan kata kunci sinonim yang lebih kaya ke deskripsi alat MCP.
+  - *Alat yang salah dipilih:* deskripsinya terlalu mirip — gabungkan atau bedakan dengan jelas.
+- **Jaga tingkat hit cache tetap tinggi:** periksa **Observabilitas → Insight → Tingkat cache**. Hindari mengganti model atau upaya penalaran di tengah percakapan, padatkan secara mendalam alih-alih sering, dan jauhkan timestamp dari instruksi statis.
 
 ## Panduan terkait
 
 - [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
-- [Diagnosis agen](/id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen/)
-- [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
+- [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
+- [Hubungkan klien dan server MCP](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/)
 
 ## Konsep terkait
 
-- [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/)
-- [Siklus hidup pengiriman agen](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/)
+- [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/)
+- [Konteks alat dan mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/)

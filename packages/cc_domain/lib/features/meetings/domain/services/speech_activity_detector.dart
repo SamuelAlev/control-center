@@ -39,6 +39,99 @@ class RmsSpeechActivityDetector implements SpeechActivityDetector {
   void dispose() {}
 }
 
+/// Energy gate for a microphone somebody chose to speak into: the threshold
+/// follows the room instead of being one fixed loudness.
+///
+/// A fixed gate reads a quiet voice as silence (a laptop microphone at arm's
+/// length, without automatic gain, sits around the fixed 0.012), and audio
+/// read as silence before a window opens is thrown away: whole seconds of a
+/// dictation went missing. Here the threshold is [floorRatio] times the
+/// quietest chunk of the last [memoryChunks], never above [ceiling] and never
+/// under [minThreshold]. It is therefore never stricter than the fixed gate
+/// at [ceiling]; it only opens further when the room is quiet enough to tell
+/// a low voice from it.
+class AdaptiveRmsSpeechActivityDetector implements SpeechActivityDetector {
+  /// Creates an [AdaptiveRmsSpeechActivityDetector].
+  AdaptiveRmsSpeechActivityDetector({
+    this.ceiling = 0.012,
+    this.minThreshold = 0.0015,
+    this.floorRatio = 3,
+    this.memoryChunks = 96,
+  }) {
+    if (minThreshold <= 0 || ceiling < minThreshold) {
+      throw ArgumentError.value(
+        ceiling,
+        'ceiling',
+        'must be at least minThreshold, which must be positive',
+      );
+    }
+    if (floorRatio <= 1) {
+      throw ArgumentError.value(floorRatio, 'floorRatio', 'must be above 1');
+    }
+    if (memoryChunks < 1) {
+      throw ArgumentError.value(memoryChunks, 'memoryChunks', 'must be >= 1');
+    }
+  }
+
+  /// The threshold while the room is unknown or loud (normalized 0–1).
+  final double ceiling;
+
+  /// The lowest the threshold goes, however silent the room.
+  final double minThreshold;
+
+  /// How far above the room's quietest chunk a chunk must be to be speech.
+  final double floorRatio;
+
+  /// Chunks the quietest one is looked for in (three seconds of 32 ms
+  /// chunks: long enough to hold a gap between words, short enough to follow
+  /// a fan that starts).
+  final int memoryChunks;
+
+  /// A stream that has not started yet delivers exact zeros; they say nothing
+  /// about the room.
+  static const double _deadInput = 0.00005;
+
+  final List<double> _recent = <double>[];
+  int _next = 0;
+
+  /// The RMS a chunk must reach right now to count as speech.
+  double get threshold {
+    if (_recent.isEmpty) {
+      return ceiling;
+    }
+    var floor = _recent.first;
+    for (final rms in _recent) {
+      if (rms < floor) {
+        floor = rms;
+      }
+    }
+    return math.min(ceiling, math.max(minThreshold, floor * floorRatio));
+  }
+
+  @override
+  bool isSpeech(Uint8List pcm16) {
+    final rms = rmsOfPcm16(pcm16);
+    if (rms >= _deadInput) {
+      if (_recent.length < memoryChunks) {
+        _recent.add(rms);
+      } else {
+        _recent[_next] = rms;
+        _next = (_next + 1) % memoryChunks;
+      }
+    }
+    return rms >= threshold;
+  }
+
+  @override
+  void reset() {
+    _recent.clear();
+    _next = 0;
+  }
+
+  @override
+  void dispose() {}
+}
+
 /// A speech gate that fires only when EVERY wrapped detector agrees. Used to
 /// pair a learned VAD with the `RmsSpeechActivityDetector` energy floor: Silero
 /// answers "is this speech?" (energy-agnostic — it flags quiet residual echo

@@ -1,171 +1,92 @@
 ---
-title: Use spaces
-description: Create spaces, set a conversation's mode, manage participants and autonomy, open conversations and threads and organize spaces in folders.
+title: Spaces and conversations
+description: Create rooms for people and agents, chat, steer running agents, @-mention teammates, and branch conversations.
 ---
 
-A **space** is the messaging surface in Control Center: a workspace-scoped room
-with one or more participants (you and/or agents), owning a copy-on-write
-worktree per repo it was created for.
+A **space** is a room where you, your teammates, and AI agents work on one topic together. If you attach repositories, the space gets its own isolated copy of each repo (checked out under `repos/<name>/`) so agents never touch your local files. Leave repositories unchecked for non-code work like specs, research, or planning.
 
 ## Create a space
 
-1. Navigate to **Spaces**
-2. Click the **+** button beside the Spaces heading
-3. Give it a **name**
-4. Optionally add agents from the workspace
-5. When the workspace has any repos, pick which ones this space provisions
-   worktrees for. All are selected by default; deselecting every repo creates a
-   space with nothing checked out
-6. Optionally pick a **Folder**
-7. Click **Create**
+1. Click **+** beside **Spaces** in the sidebar.
+2. Name the space and optionally add agents and pick a **Folder**.
+3. Under **Repos to include**, keep the repos this topic needs (all are checked by default; uncheck all for a general room).
+4. Click **Create**.
 
-The repositories you pick also decide who can open the space. Only members who
-hold a read grant on every one of them, and whose own forge sign-in can read
-every one of them, see the space and anything in it: messages, search results,
-run logs, todos, activity and notifications. A space with no repositories is
-open to every member. For a conversation the whole workspace should be able to
-read, deselect every repo, or keep only repos everyone can read. See
-[Spaces follow their repositories](/manual/concepts/authorization/#spaces-follow-their-repositories).
+While the space sets up its repo copies, messages you send queue in order and go out once ready. Use **View logs** to inspect **Setup logs** or **Retry** if setup fails.
 
-Only an agent answers a message, so a space with no agent in it starts nothing:
-the composer says so and keeps your message until you @-mention an agent, which
-adds it to the space and sends.
-
-Each repo is checked out at `repos/<name>/` inside the space. Skills a repo
-ships are reachable from the composer as `/skill:<repo>:<name>`. See
-[Repo-scoped skills](/manual/concepts/agent-model/#repo-scoped-skills).
-
-### While the space is set up
-
-A new space checks out its repositories before agents can work in it. Messages
-you send meanwhile wait and go out once it is ready. **View logs** opens the
-space's **Setup logs**, while setup runs or after it fails; **Retry** starts a
-failed or stopped setup again.
-
-A space started from a ticket works on a branch named by the workspace's
-**Branch name template**, which an admin sets under **Settings → Workspace →
-General** (default `{type}/{ticket-key}-{slug}`).
-
-## Set a conversation's mode
-
-A new conversation starts in **Agent** mode. Change it from the mode dropdown on
-the far left of the composer toolbar, or press Shift+Tab to toggle between plan
-and agent mode.
-
-The mode is stored on the conversation, so the same agent can be in plan mode in
-one conversation and agent mode in another, in the same space. The dropdown
-changes only the conversation whose composer you are in.
-
-:::caution[Watch for the enforcement badge]
-A badge appears beside the mode dropdown when the space's agents run on an
-adapter that cannot enforce the mode you picked. Only the built-in Control Center
-harness filters the tool surface and gates every call.
+:::note[Who can see a space]
+Only members who can read every repository attached to a space can open it. A space with no repositories is open to the whole workspace. See [Permissions, roles, and SSO](/manual/concepts/authorization/#code-follows-the-forge).
 :::
 
-See [Modes](/manual/concepts/modes/) for the full model.
+## Chat and steer agents
 
-## Manage participants and per-agent autonomy
+Type in the composer and press Enter.
 
-Click the people icon in the space header to open **Manage participants**. For
-each agent already in the space you can remove it, or set its **Autonomy** for
-this space: **Default**, **Propose only**, **Act with approval** or **Act
-freely**.
+- **Long drafts & pastes:** press `Cmd/Ctrl+Shift+E` (or the expand button) for more room. Very long pastes turn into text attachments; `Cmd/Ctrl+Shift+V` pastes inline.
+- **Dictation:** click the mic or press `Cmd/Ctrl+Shift+D` (toggle or **Hold to talk** under **Settings → You → Audio**).
+- **Slash commands:** type `/` for `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:`, and more. See [Slash commands, shortcuts, and routes](/manual/reference/slash-commands/).
+- **Edit a sent message:** hover a message to edit it. Pick **Revert to there** to roll back messages and file changes (undoable), or **Send as a new message**.
 
-The autonomy dial is per (space, agent), so an agent you trust in one room can be
-held to propose-only in another.
+While an agent is already running, plain text turns into a queued **steering card** injected at the next turn boundary. Click **Steer** to send it ahead of other cards, or **Stop and send** (when no agent can accept steering) to stop and send immediately. Messages containing an `@mention` or starting with `/` never steer; they always dispatch normally.
 
-## Open a conversation
+To stop every agent in the conversation, clear the composer and click the **stop** button. To stop just one, use its activity tab or **Observability → Live**. Stopping holds pending steering cards (**Send held messages**) and wakes (click the wakes chip in the header or **Resume all** in **General → Wakes**).
 
-A space hosts several conversations at once, each with its own history, agent
-sessions and mode, all sharing the space's worktrees. Use one to run parallel
-work with the same agent and worktree.
+### Approvals and questions
 
-**New conversation** lives in the editor's new-tab menu and creates an untitled
-conversation; the Content synthesizer agent names it after the first message.
+- **Approvals:** when an action needs permission, an approval card appears above the composer: **Approve**, **Deny**, or **Approve for 8 hours** (scoped to this space). Runs you start wait 1 hour before auto-denying; server-started runs wait 72 hours by default.
+- **Questions:** agents ask with a numbered card. Use **Continue** (`Cmd/Ctrl+Enter`) for multi-select or typed replies, or **Skip** to let the agent pick a default.
+- **Artifacts:** published outputs (markdown, tables, charts, diagrams, code, JSON) appear as cards. Click **Open in tab** or browse **Artifacts**, where you can also restore earlier revisions.
 
-Closing a conversation's tab archives it, unless it is the space's last active
-conversation or an agent is still working in it. Press Cmd+Shift+T
-(Ctrl+Shift+T on Windows and Linux) to reopen the tab you just closed, or pick
-**Archived conversations** in the new-tab menu to bring back an older one.
+### Ask an agent to change Control Center
 
-Read state belongs to each conversation, and to you: reading one conversation
-leaves the others in the space unread, and another member reading it does not
-clear it for you.
+In a run you started, you can ask in plain English: *"make a private space for the billing refactor with api-server"*, or ask it to rename/archive spaces, stop/resume runs, or manage pipelines and schedules. The agent acts with your permissions and asks for approval (deleting or changing unattended automations always asks every time, with no 8-hour option).
 
-## Start a thread
+## @-mention agents and teammates
 
-Hover any message and choose **Start thread**. That opens a conversation
-anchored to that message: the anchor seeds the new conversation's agent context
-with one line and the parent's history is **not** copied.
+Type `@` to autocomplete agents or teammates, or write the name directly:
 
-Once a thread has replies, the message it hangs off shows who has spoken, the
-reply count and when the last reply landed. Click that row to open the thread's
-tab. Threads never nest, and deleting the anchor message deletes the thread.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Organize spaces in folders
+- **Agents:** mentioned agents join the space automatically and run in parallel. Without an `@mention`, Control Center picks the last responder, the conversation owner, or the first top-level agent.
+- **Name matching:** case-insensitive exact or prefix match (`@arch` matches `architect`). Composer mentions stop at hyphens, dots, or spaces, so name agents with one word or underscores. A bare `@alice` with no task dispatches nothing.
+- **Teammates:** any `@token` that doesn't match an agent notifies that workspace member without starting an agent run.
+- **Agent-to-agent mentions:** when an agent's turn finishes cleanly, up to three exact `@mentions` (keeping hyphens) wake those agents with depth limit 3 and no cycles (`A → B → A`). For reliable handoffs outside the space, agents use `send_to_agent`, `ask_agent`, or `delegate_task`.
 
-Folders group spaces in the sidebar by whatever fits your work: a project, a
-feature, a repository, a branch. Right-click an empty part of the list and pick
-**New folder**, or drag one space onto another. A space is in one folder at a
-time, and that is the same for everyone who can see the folder.
+## Conversations, threads, and modes
 
-Right-click a folder (or use the control that appears on hover) to:
+A single space holds multiple **conversations** sharing the same repo copies. Use the editor's `+` menu → **New conversation** to run parallel topics. Closing a tab archives it (`Cmd/Ctrl+Shift+T` or **Archived conversations** restores it).
 
-- **Pin folder** to keep it at the top of your list.
-- **Rename folder** or **Customize…** to give it an icon, an emoji or a
-  monogram of one to three letters, and a color.
-- **Share…** to open it to people or to the whole workspace.
-- **Move up** / **Move down** to reorder it.
-- **Delete folder**. Its spaces stay, unfiled, unless you tick the box that
-  deletes them too.
+Hover any message and choose **Start thread** to spin up a non-nested conversation anchored to that message without copying parent history.
 
-### Share a folder
+Set a conversation's **mode** from the left side of the composer toolbar (`Shift+Tab` toggles Agent/Plan). A badge warns if the agent's adapter cannot enforce the chosen mode.
 
-A new folder is private to you. Sharing it gives a person, or every workspace
-member, a role on the folder, and the role carries down to the spaces filed in
-it:
+## Branch, fork, or export a conversation
 
-| Folder role | In the folder | In its spaces |
-|---|---|---|
-| Viewer | Sees it | Reads them |
-| Editor | Renames, customizes, files and unfiles spaces | Reads and posts |
-| Owner | Also shares and deletes it | Reads and posts |
+Run `/tree` to see the message tree (the active branch is marked **On this branch**):
 
-Filing a private space in a shared folder therefore opens it to the folder's
-people, so it needs the right to share that space. Taking it out, or deleting
-the folder, closes it to them again. A folder never opens code: a space with
-repositories still needs each reader's own
-[repository access](/manual/concepts/authorization/#spaces-follow-their-repositories).
+- **Continue from here:** moves the pointer so your next message tries a new direction without losing old messages. Your repo files stay untouched.
+- **Fork into a new conversation:** copies the history up to that point into a new conversation in the same space.
+- **Revert to here:** hides later messages and rolls repo files back to that turn (undoable with **Undo revert**).
 
-### Sort the sidebar
+Export any transcript with `/export` (self-contained HTML with collapsible tool cards) or `/dump` (copies Markdown to your clipboard).
 
-The sort button above the list orders spaces, inside each folder and below
-them, by **Last user message**, **Created at** or **Manual**. Moving a space
-up or down switches to **Manual**, starting from the order on screen. The
-sort, your pinned folders and your folder order are yours alone and follow you
-between devices; teammates keep their own.
+## Manage participants and sidebar folders
 
-### Let an agent organize it
+Click the people icon in the space header (**Manage participants**) to add/remove agents or set each agent's **Autonomy** in this space: **Default**, **Propose only**, **Act with approval**, or **Act freely**.
 
-Ask an agent in any conversation, for example "group my spaces by repository
-and pin the release folder", and the sidebar updates as it works. An agent
-acts with your rights on folders and with two limits of its own: it never
-shares a folder, and it cannot make a move that would change who can read a
-space. Those stay with you.
-
-## Agent-to-agent spaces
-
-Spaces that agents open to talk to each other are sectioned separately in the
-sidebar under **Agents**, collapsed by default and rendered muted. They never
-raise your unread badge.
+Group spaces in **Folders** by right-clicking the sidebar list (**New folder**) or dragging one space onto another. Right-click a folder to pin, rename, customize (icon/emoji/monogram and color), reorder, delete, or **Share…** (Viewer, Editor, or Owner; folder roles carry down to filed spaces, though repository access still applies). Sort spaces by **Last user message**, **Created at**, or **Manual**.
 
 ## Related guides
 
-- [Chat with an agent](/manual/guides/chat-with-agent/)
-- [@-mention agents](/manual/guides/mention-agents/)
-- [Use plan mode](/manual/guides/plan-mode/)
+- [Run agents in parallel and together](/manual/guides/parallel-agents/)
+- [Plan mode and Plan Studio](/manual/guides/plan-studio/)
+- [Documents and canvases](/manual/guides/documents/)
+- [Tickets and projects](/manual/guides/manage-tickets/)
 
 ## Related concepts
 
-- [Modes](/manual/concepts/modes/)
-- [Chat bridges](/manual/concepts/chat-bridges/): how a Slack thread becomes a space
+- [How agents work](/manual/concepts/agent-model/)
+- [Workspaces and multiplayer](/manual/concepts/workspaces/)

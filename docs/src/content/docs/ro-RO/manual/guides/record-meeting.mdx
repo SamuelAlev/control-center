@@ -1,85 +1,78 @@
 ---
-title: Înregistrează și rezumă o întâlnire
-description: Înregistrează un apel, obține o transcriere și transformă-o în note, elemente de acțiune și decizii.
+title: Întâlniri și calendar
+description: Înregistrează apeluri cu transcriere locală și etichete pentru vorbitori, transformă elementele de acțiune în tichete și sincronizează Google Calendar.
 slug: ro-RO/manual/ghiduri-practice/inregistreaza-intalnire
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Vezi [Întâlniri și transcriere](/ro-RO/manual/concepte/intalniri/) pentru a afla cum funcționează.
+Înregistrează întâlnirile direct în Control Center pentru a obține o transcriere cu etichete de vorbitori, note structurate, elemente de acțiune și decizii. Conectează **Google Calendar** pentru a vedea programul, a răspunde la invitații (RSVP), a crea și a muta evenimente și a intra și a înregistra dintr-un singur clic.
 
-## Înainte de a începe
+## Înregistrează o întâlnire
 
-- **Așteaptă modelul vocal, apoi repornește serverul.** Serverul descarcă modelul vocal selectat la prima pornire, dar îl preia abia la pornire. Fără el, înregistrarea eșuează cu `Could not start recording on the host: …`. Ca să alegi alt model, mergi la **Setări → Server → Modele vocale și de întâlniri**; și aceasta necesită o repornire.
-- Acordă permisiunea de **microfon** când sistemul de operare o cere la prima
-  înregistrare.
-- Pe **macOS 14.4+**, audio-ul de sistem nu necesită driver, dar sistemul de operare cere a doua oară o permisiune de _captură audio_. Refuzarea ei face ca pornirea să eșueze cu `System-audio capture permission denied.` Sub macOS 14.4 nu există captură de audio de sistem.
-- Pe **Linux**, `parecord` (pulseaudio-utils) sau `pw-record` (pipewire) trebuie să fie în `PATH`. Fără niciunul, pornirea eșuează cu `No system-audio capture tool found`.
+### Înainte de prima înregistrare
 
-:::caution[Unde ajunge audio-ul întâlnirii tale]
-Înregistrarea și transcrierea rulează pe gazda serverului, dar rezumatul este o rulare obișnuită de agent: transcrierea completă și notele tale merg către orice furnizor de modele folosește agentul care face rezumatul. Îndreaptă acel agent către un furnizor local dacă transcrierea nu trebuie să părăsească mașina.
+- **Model de vorbire:** serverul descarcă modelul de vorbire la prima pornire și îl încarcă la pornire. Alege un model la **Setări → Server → Modele vocale și de întâlniri** (repornește după modificare).
+- **Permisiuni sistem:** acordă permisiunea pentru microfon la prima înregistrare. Pe **macOS 14.4+**, aprobă a doua solicitare de *captură audio* pentru sunetul sistemului. Pe **Linux**, instalează `parecord` (`pulseaudio-utils`) sau `pw-record` (`pipewire`).
+
+:::note[Confidențialitate]
+Captura audio și transcrierea rulează local, pe mașina serverului. Rezumarea trimite transcrierea și notele tale către furnizorul de model al agentului care face rezumatul — indică acelui agent un model local dacă transcrierile trebuie să rămână pe mașină.
 :::
 
-## Pornește o înregistrare
+### Înregistrează și rezumă
 
-1. Deschide **Întâlniri** în bara laterală.
-2. Dă clic pe **Înregistrează întâlnirea**.
+1. Deschide **Întâlniri** în bara laterală și dă clic pe **Înregistrează întâlnirea**.
+   - Pe desktop, sunetul sistemului se captează automat. În browser, distribuie o filă sau un ecran cu sunet activat (Safari, Firefox și distribuirile pe ecran complet din macOS omit adesea sunetul sistemului).
+2. În timpul apelului: notează ciorne în **Notele tale**, alege un **Șablon** pentru a modela rezumatul, **Pauză/Reia** sau **Desprinde** bara flotantă de instrumente (desktop). Transcrierea live etichetează **Tu** vs **Alții**.
+3. Dă clic pe **Oprește și rezumă**. Întâlnirea afișează **Se procesează** cât timp vorbitorii sunt separați și rezumați, apoi trece la **Gata**.
 
-Înregistrarea pornește imediat și captează microfonul tău plus audio-ul de sistem, care poartă vocile celorlalți participanți.
+Cu **Detectează automat întâlnirile** activat (**Setări → Tu → Audio**), aplicația desktop identifică evenimentele active din calendar sau aplicațiile de apel care rulează (Zoom, Webex), oferă **Întâlnire detectată → Înregistrează întâlnirea** și întreabă când apelul pare încheiat.
 
-În browser, audio-ul de sistem este o partajare de ecran care trebuie să includă audio. Partajează un tab de browser (sau tot ecranul) și activează audio-ul tabului sau al sistemului în selector. Safari, Firefox și partajarea ecranului complet pe macOS nu pot furniza adesea asta.
+### Revizuiește rezumatul
 
-### Lasă aplicația să-ți propună înregistrarea
+Deschide filele **Note**, **Transcriere**, **Elemente de acțiune** și **Decizii** pentru a:
 
-Cu **Detectează automat întâlnirile** activat (implicit, în **Setări → Tu → Audio**), pagina **Întâlniri** din aplicația desktop afișează **Întâlnire detectată** când un eveniment din calendarul conectat are loc chiar acum sau rulează o aplicație de conferințe, precum Zoom sau Webex. Dă clic pe **Înregistrează întâlnirea** ca să pornești sau pe **Închide**. Cât timp înregistrezi, întreabă "This meeting looks over. Stop recording?" când apelul pare încheiat.
+- **Redenumește vorbitorii** (și salvează un profil vocal, ca ei să fie etichetați automat la întâlnirile viitoare).
+- **Redă** sunetul, **Editează** câmpurile, bifează elementele de acțiune sau dă clic pe **Exportă** (fișier Markdown sau clipboard).
+- Dă clic pe **Creează tichet** la orice element de acțiune pentru a deschide un tichet legat, pe care îl poți delega unui agent.
+- **Leagă de eveniment**, sau **Reia rezumatul** (doar pe desktop, ca și anularea unei întâlniri aflate în procesare).
 
-## În timpul întâlnirii
+## Conectează Google Calendar
 
-- **Ia note brute** în **Notele tale**. Sunt transmise mai târziu agentului de rezumare, așa că notează orice ar putea scăpa transcrierii.
-- **Alege șablonul de note** în rândul **Șablon**. El modelează rezumatul acestei întâlniri, iar o reluare ulterioară folosește același șablon.
-- **Pauză** și **Reia**. Audio-ul este ignorat cât timp e pus pe pauză.
-- **Desprinde** plutește o bară mică de înregistrare peste celelalte ferestre (pe desktop). Se desprinde și singură când treci la altă aplicație în timpul înregistrării. Ține apăsat butonul ei de oprire ca să încheii înregistrarea.
-- Transcrierea live le marchează cuvintele tale cu **Tu**, iar pe toți cei din apel cu **Alții**.
+Conturile de calendar aparțin unui singur spațiu de lucru și unui singur membru și se sincronizează la fiecare două minute.
 
-:::note[Un vorbitor foarte încet poate să nu fie transcris]
-Audio-ul care nu urcă niciodată peste un prag de liniște este omis, așa că un vorbitor slab sau îndepărtat poate să nu producă nicio transcriere. Dacă microfonul rămâne tăcut cât timp vorbesc ceilalți, ecranul avertizează că microfonul tău poate fi dezactivat.
-:::
+1. Deschide **Calendar** în bara laterală și dă clic pe **Adaugă un cont de calendar** (și la **Setări → Tu → Profil → Google Calendar**).
+2. Dă clic pe **Conectează Google Calendar**, alege contul și aprobă accesul la calendar.
+3. Dacă serverul tău folosește **Control Center Connect**, introdu codul de 8 caractere afișat în browser (sau lasă linkul `control-center://` să îl completeze). Cu aplicația Google proprie a serverului, dialogul se închide automat.
 
-## Oprește și rezumă
+Repetă pentru a îmbina mai multe conturi Google; ascunde calendarele individuale din bara laterală.
 
-1. Apasă **Oprește și rezumă**.
-2. Întâlnirea se deschide, marcată **Se procesează**, cât timp vorbitorii sunt separați și rezumatul este scris.
-3. Trece singură la **Gata** când rezumatul este gata.
+### Gestionează evenimentele și înregistrează din Calendar
 
-## Examinează sinteza
+- **Rezervă:** trage peste grila de timp (săptămână, zi sau lună) sau dă clic pe **+**.
+- **Mută / redimensionează:** trage un eveniment sau marginea lui de jos (doar evenimentele pe care le deții sau le organizezi).
+- **RSVP / șterge:** deschide un eveniment pentru a da clic pe **Da / Poate / Nu** sau pe pictograma coșului de gunoi.
+- **Intră și înregistrează (desktop):** deschide un eveniment din calendar (sau dă clic pe alerta **Întâlnirea începe curând**) și dă clic pe **Intră și înregistrează** pentru a deschide linkul apelului, a porni înregistrarea și a lega automat întâlnirea.
 
-Întâlnirea are filele **Note**, **Transcriere**, **Elemente de acțiune** și **Decizii**. De aici poți:
+<details>
+<summary>Reconectează, deconectează sau folosește propriul client Google OAuth</summary>
 
-- **Redenumește vorbitorii**: schimbă `Person 1` cu un nume real, pentru o linie sau pentru întreaga întâlnire. Salvează profilul vocal când ți se cere, iar vorbitorul este numit automat în întâlnirile viitoare.
-- **Redă** înregistrarea din bara de redare.
-- **Editează** titlul, notele, elementele de acțiune și deciziile și bifează elementele de acțiune pe măsură ce le finalizezi.
-- **Creează tichet** dintr-un element de acțiune: astfel se înregistrează un tichet nou, cu titlul preluat din elementul de acțiune, și este legat înapoi de rând. Alocă-l unui agent chiar din tichet (vezi [Deleagă munca agenților](/ro-RO/manual/ghiduri-practice/deleaga-tichete/)).
-- **Leagă de eveniment** ca să atașezi întâlnirea unui eveniment din calendar.
-- **Reia rezumatul** pentru o nouă trecere, de exemplu după redenumirea vorbitorilor.
-- **Exportă** întâlnirea ca Markdown, într-un fișier sau în clipboard.
+Dacă Google revocă accesul sau se schimbă clientul Google al serverului ori cheia Connect, apare un banner **Reconectează**. Dă clic pe **Reconectează** pentru a reautoriza. Folosește **Deconectează** din bara laterală a calendarului pentru a șterge evenimentele sincronizate și credențialele stocate.
 
-**Reia rezumatul** și oprirea unei întâlniri în procesare sunt disponibile doar pe desktop.
+**Folosește propriul client Google (proprietarul serverului):**
+1. În [Google Cloud Console](https://console.cloud.google.com/apis/credentials), activează **Google Calendar API** și configurează OAuth cu scopurile `calendar.events`, `calendar.calendarlist.readonly`, `openid` și `email` (adaugă-te ca utilizator de test cât timp aplicația nu este verificată).
+2. Creează un client OAuth de tip **Web application** și copiază URI-ul de redirecționare exact din **Setări → Server → Autentificare unică → Aplicații provider → Google → URL-uri de callback** (`<server origin>/oauth/google/callback`).
+3. Lipește **Client id** și **Client secret** acolo sau pune `GOOGLE_OAUTH_CLIENT_ID` și `GOOGLE_OAUTH_CLIENT_SECRET` în fișierul `.env` al serverului (niciodată exportate în mediul shell-ului; în Docker, montează-l la `/app/bin/.env`).
 
-În aplicația desktop, redarea și toate celelalte sunete ale aplicațiilor merg la **Dispozitiv de ieșire** ales în **Setări → Tu → Audio**.
+**Propriul client Google al unui spațiu de lucru (administratorul spațiului de lucru):** la **Setări → Spațiu de lucru → Integrări → Control Center Connect**, alege **Folosește aplicațiile mele**, dă clic pe **Aplică**, apoi completează cardul **Aplicația Google Calendar**. Ține cont că **Folosește aplicațiile mele** comută și GitHub, Linear și căutarea GIF-urilor pentru acel spațiu de lucru.
 
-## Înregistrează direct dintr-un eveniment de calendar
-
-Dacă ai [conectat un calendar](/ro-RO/manual/ghiduri-practice/conecteaza-calendar/), poți sări peste pornirea manuală. Aceasta este doar pe desktop.
-
-1. Deschide evenimentul din **Calendar**.
-2. Apasă **Intră și înregistrează**. Un eveniment fără link de apel afișează în schimb **Înregistrează întâlnirea**.
-
-Control Center deschide linkul de apel în browserul tău, pornește înregistrarea și o leagă de eveniment. Notificarea **Întâlnirea începe curând** oferă aceleași acțiuni **Intră în întâlnire** și **Intră și înregistrează**.
+</details>
 
 ## Ghiduri conexe
 
-- [Conectează un Google Calendar](/ro-RO/manual/ghiduri-practice/conecteaza-calendar/)
-- [Deleagă munca agenților](/ro-RO/manual/ghiduri-practice/deleaga-tichete/)
+- [Tichete și proiecte](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/)
+- [Cutie de intrare, notificări și flux de noutăți](/ro-RO/manual/ghiduri-practice/triaza-inbox/)
+- [Găzduiește Control Center Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/)
 
 ## Concepte conexe
 
-- [Întâlniri și transcriere](/ro-RO/manual/concepte/intalniri/)
+- [Întâlniri și calendar](/ro-RO/manual/concepte/intalniri/)

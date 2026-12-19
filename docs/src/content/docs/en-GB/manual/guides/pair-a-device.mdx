@@ -1,61 +1,44 @@
 ---
-title: Pair a device
-description: Pair your phone (or a second browser or desktop) with your Control Center server so you can follow the fleet remotely.
+title: Phone app and device pairing
+description: Pair your phone or another client with a QR code, enable alerts, and approve actions, chat, and review PRs on the go.
 slug: en-GB/manual/guides/pair-a-device
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Pair a phone, a second browser or another desktop app with your server. See
-[Remote control and mobile](/en-GB/manual/concepts/remote-control/) for how the link
-works and its security model.
+Pair your phone, a second browser, or another desktop from **Settings → You → Your devices** (desktop or web app required; a paired phone cannot pair or revoke devices).
 
-## Prerequisites
+Nothing needs to be installed on your phone: the QR opens the **Remote** web app ([remote.usectrl.dev](https://remote.usectrl.dev/) or your self-hosted `cc-remote`).
 
-- A desktop or web client connected to your server and a workspace set up. A paired phone cannot pair or revoke devices.
-- The server reachable from the device you're pairing. On the same network this just works; from further away the relay carries the traffic. If the panel answers **Not reachable** instead of a QR or credentials, publish a path first: **Share this server** at **Settings → Server → Connection & status**, or the server's `--public-url` (see [Run a headless server](/en-GB/manual/guides/run-headless-server/)).
-- For a phone: nothing to install. The QR opens the **Remote** web app ([remote.usectrl.dev](https://remote.usectrl.dev/) by default, or your own copy from the `cc-remote` image).
+## Pair a device
 
-## Step 1: Open the pairing panel
+1. Open **Settings → You → Your devices** and click **Pair a new client**.
+2. Enter a label (e.g. `My phone`), choose **Phone**, **Web browser**, or **Desktop app**, and click **Pair**.
+   - **Phone:** scan the QR code (or copy the link). Confirm **Connect to this server?** after checking the fingerprint.
+   - **Browser / desktop:** open the link or paste it into **Paste a pairing link** (or enter device id + pairing key).
+3. If the panel reads **Not reachable**, enable **Share this server** under **Settings → Server → Connection & status** or set `--public-url` on `cc_server`.
 
-Open **Settings → You → Your devices**. It lists the clients paired to your
-account on this server.
-
-## Step 2: Pair a new client
-
-Click **Pair a new client** in the page header, give it a label (e.g. "My
-phone"), choose the type — **Web browser**, **Desktop app**, or **Phone** — and
-click **Pair**.
-
-- For a **phone**, a QR code appears. Scan it with the phone's camera, or copy the link and open it in any browser. It points the Remote app at your server and carries the credential.
-- For a **browser** or **desktop**, copy the shown link (or the device id and pairing key) into the new client instead. Open the link in a browser, or paste it into **Paste a pairing link** in the desktop app.
-
-The phone asks **Connect to this server?** before it stores anything. Check the
-server's fingerprint against a trusted source before you confirm.
-
-:::caution[A scanned QR grants access immediately]
-There is no approval step: a minted device is active from the moment it is
-created. Treat the QR and the pairing key like a password and revoke anything
-you did not mean to hand out.
+:::caution[Treat pairing links like passwords]
+A scanned QR grants access immediately with no extra approval. Credentials expire after **30 days**. Use **Rename** or **Revoke** (drops live sessions within seconds) under **Settings → You → Your devices**.
 :::
 
-To use the phone from here on, see [Use Control Center on your phone](/en-GB/manual/guides/use-phone/).
+## Use the phone app (Remote)
 
-## Manage paired devices
+Add the page to your phone's **home screen** from the browser menu (required on iOS/iPadOS for notifications). The phone switches workspaces independently of your desktop and has no terminals, editors, or rigs.
 
-From **Settings → You → Your devices** you can **Rename** a device or **Revoke**
-one you no longer trust, such as a lost phone. Revoking drops its live session
-within seconds and cannot be undone; pair the device again to restore it.
+Bottom tabs: **Inbox**, **Tickets**, **Chat**, **PRs**, **Calendar**, and **News**.
 
-Credentials expire 30 days after they are issued, whether minted here or with
-`cc_server pair`. Pair again to issue a fresh one.
+- **Turn on notifications:** tap the settings icon → **Background notifications → Enable notifications**, then pick categories (**Agents**, **Messages**, **Tickets**, **Pull requests**, **Calendar**, **Machines**). Use **Pause alerts on this device** to mute temporarily. Alerts omit message text and require HTTPS.
+- **Inbox:** answer **Approval required** cards (**Approve**, **Deny**, or **Approve for 8 hours**), reply to **Question for you** cards, fix blocked credentials, and jump to PRs.
+- **Chat:** read/start conversations, send attachments, queue/reorder/edit/steer messages (**Steer now**), and control runs (**Stop run**, **Pause at next turn**, **Resume**, **Progress and context**).
+- **Tickets & PRs:** create/update/assign tickets; read PR diffs, leave inline comments, reply to threads, approve/request changes, and merge.
+- **Settings menu:** also opens **Plans** (approve whole or selected steps), **Supervised goals** (start **Repeat** schedules), **Schedules**, **Permissions and audit**, **Connections and credentials**, and **Disconnect this device**.
 
 ## Related guides
 
-- [Use Control Center on your phone](/en-GB/manual/guides/use-phone/)
-- [Run a headless server](/en-GB/manual/guides/run-headless-server/): make the server reachable in the first place
-- [Connect to a remote server](/en-GB/manual/guides/connect-remote-server/): point a full client at it
+- [Self-host a server and fleet workers](/en-GB/manual/guides/run-headless-server/)
+- [Inbox, notifications, and newsfeed](/en-GB/manual/guides/triage-inbox/)
 
 ## Related concepts
 
-- [Remote control and mobile](/en-GB/manual/concepts/remote-control/)
-- [Deployment and clients](/en-GB/manual/concepts/deployment/)
+- [Mobile, chat bridges, and remote access](/en-GB/manual/concepts/remote-control/)
+- [Architecture and deployment](/en-GB/manual/concepts/architecture/)

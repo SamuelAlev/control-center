@@ -1,102 +1,65 @@
 ---
-title: Instalujte a spravujte skilly
-description: Nainstaluj a aktualizuj skilly pracovního prostoru přes bránu skenu a pak porovnej uložené revize s vyhodnocením skillů s rozpočtem.
+title: Dovednosti a paměť pracovního prostoru
+description: Instaluj, skenuj a vyhodnocuj znovupoužitelné dovednosti agentů a kontroluj nebo opravuj fakta, zásady a návrhy vylepšení, které si agenti pamatují.
 slug: cs-CZ/prirucka/navody/sprava-skillu
-sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
+sourceHash: 64322514a0de65664948bcf949ba63662711c567
 ---
 
-Dovednosti jsou v **Nastavení → Pracovní prostor → Dovednosti**, ve dvou záložkách: **Nainstalováno** (dovednosti tohoto pracovního prostoru, včetně editoru **Nová dovednost**) a **Zdroje** (repozitáře GitHub, ze kterých se instaluje). Dovednosti, které nainstaluješ, patří jen tomuto pracovnímu prostoru.
+**Dovednosti** agentům dávají znovupoužitelné instrukce pro specializované úkoly. **Paměť** ukládá, co se agenti o tvém pracovním prostoru dozvědí, jako vyhledatelná fakta, aktivní zásady a pracovní poznámky.
 
-Zdrojový repozitář je nedůvěryhodný: jeho název, popis i počet hvězdiček píše ten, kdo ho vlastní. Každá instalace i každé uložení projde antivirovým skenem, než se cokoli dostane na disk nebo do promptu agenta. Úspěšný sken je vstupní kontrola, ne důkaz, že je dovednost bezpečná nebo užitečná. Viz [Model agentů](/cs-CZ/prirucka/koncepty/model-agentu/#skilly).
+## Instalace a správa dovedností
 
-## Přidej repozitář se skilly
+Otevři **Nastavení → Pracovní prostor → Dovednosti** (**Nainstalováno** obsahuje **Nová dovednost**; **Zdroje** vypisuje repozitáře GitHubu). Dovednosti jsou vázané na pracovní prostor a každá instalace i uložení nejdřív projde kontrolou dodavatelského řetězce (**Prošlo**, **Varování**, nebo **V karanténě** — instalace v karanténě vyžaduje zaškrtnutí výslovného přepsání; prošlý sken je jen kontrola vstupu, ne záruka).
 
-1. Otevři **Nastavení → Pracovní prostor → Dovednosti** a přepni na kartu
-   **Zdroje**.
-2. Klepni na **Přidat repozitář**.
-3. Vlož URL repozitáře na GitHubu, třeba
-   `https://github.com/anthropics/skills`, a potvrď.
+1. Na **Zdroje** klikni na **Přidat repozitář** a vlož URL GitHubu (např. `https://github.com/anthropics/skills`). Dovednosti jsou složky obsahující `SKILL.md`.
+2. Klikni na kartu dovednosti, prohlédni si její README, **Verdikt skenu** a počet souborů, a pak klikni na **Nainstalovat** (připne commit v `skills-lock.json`).
+3. Klikni na **Aktualizovat**, když se objeví **Dostupná aktualizace** (aktualizace v karanténě se odmítnou; tvoje aktuální připnutí zůstane).
+4. **Vyvolej** dovednost z libovolného editoru zpráv pomocí `/skill:<name>` (dovednost pracovního prostoru nebo agenta) nebo `/skill:<repo>:<name>` (dovednost vázaná na repozitář).
+5. **Odinstalovat** odstraní dovednost a její připnutí v zámku. Odebrání zdrojového repozitáře ponechá už nainstalované dovednosti.
 
-Dovednosti repozitáře jsou adresáře, které obsahují `SKILL.md`. Pokud repozitář žádné dovednosti neukazuje, žádný adresář v něm této konvenci neodpovídá.
-
-## Nainstaluj skill
-
-1. Vyber repozitář v liště a klikni na kartu dovednosti. Detail ukáže její README, **Verdikt skenu** (**Prošlo**, **Varování** nebo **V karanténě**) s oprávněními a nálezy, na kterých stojí, a kolik souborů zapisuje.
-2. Stiskni **Nainstalovat**.
-3. U dovednosti **V karanténě** zůstane instalace vypnutá, dokud nezaškrtneš **Rozumím riziku — přesto nainstalovat**. Přebití se zapíše.
-
-Náhled skenuje přesně ty soubory, které by instalace zapsala, takže verdikt, který vidíš, je verdikt, který instalace dostane. Instalace připne dovednost ke commitu, ze kterého pochází, v `skills-lock.json`. Karta označená **Název se používá** znamená, že jiná dovednost už ten název lokálně vlastní; nejdřív odinstaluj tu jinou.
-
-## Aktualizuj skilly v čase
-
-Karta ukáže **Dostupná aktualizace**, když se repozitář posunul za commit, ke kterému jsi dovednost připnul. Otevři detail a klepni na **Aktualizovat**. Aktualizace prochází stejným skenem; nová verze, která skončí v karanténě, se odmítne a zůstane verze, kterou jsi měl.
+:::note[Dovednosti vázané na repozitář]
+Repozitáře mohou obsahovat dovednosti v `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` nebo `skills/`. Agenti automaticky načtou dovednosti aktivního repozitáře poté, co projdou stejným skenem (dovednost repozitáře v karanténě se zadrží bez možnosti přepsání).
+:::
 
 ## Vyhodnoť skill
 
-1. Otevři **Nastavení → Pracovní prostor → Dovednosti**, vyber nainstalovaný
-   skill a ulož všechny úpravy. Ve **Vyhodnocení dovednosti** zkontroluj hash
-   balíčku.
-2. Vyber **Spustit vyhodnocení**. Zvol **Sadu úloh** odpovídající účelu dovednosti a **Adaptér**: **Vestavěný harness** použije nakonfigurovaného poskytovatele a model schopný používat nástroje; **Claude CLI** použije výchozí spravovaný účet Claude a konkrétní identifikátor modelu (nejdřív se přihlas v **Nastavení → Server → Poskytovatelé modelů → Účty Claude Code**).
-3. Zvol **Porovnání** z tabulky níže.
-4. Nastav **Opakování na úlohu** (1–20) a **Rozpočet (US cents)**. Například
-   `100` znamená 1 americký dolar. Zvol **Spustit vyhodnocení** a tím
-   autorizuj placenou práci poskytovatele.
-5. Sleduj kampaň v **Observabilita → Kvalita**, nebo se vrať přes
-   **Otevřít kvalitu** v panelu skillu.
+Než dovednost přijmeš nebo aktualizuješ, změř, jestli pomáhá:
 
-| Porovnání | Použij ho k odpovědi na |
+1. Otevři nainstalovanou dovednost (nejdřív ulož úpravy), zkontroluj její hash balíčku v **Vyhodnocení dovednosti** a klikni na **Spustit vyhodnocení**.
+2. Vyber **Sadu úloh**, **Adaptér** (**Vestavěný harness** nebo **Claude CLI**), režim **Porovnání**, **Opakování na úlohu** (`1–20`) a **Rozpočet (US cents)**.
+3. Výsledky sleduj v **Observabilita → Kvalita**. Klikni na **Zrušit běh**, chceš-li zastavit předčasně, nebo na **Kopírovat JSON se skrytými údaji**, chceš-li exportovat důkazy.
+
+| Porovnání | Odpovídá na |
 | --- | --- |
-| **Nepřítomné oproti dostupnému** | Zlepšuje běžné objevování a používání tohoto skillu výsledek oproti stavu, kdy chybí? |
-| **Předchozí oproti aktuální** | Zachovává nebo zlepšuje aktualizace chování oproti dříve zachycené revizi? |
-| **Vynucené načtení oproti nepřítomnosti** | Může obsah pomoci, když se načte výslovně? Diagnostikuje to problémy s načítáním; neprokazuje to běžné objevování. |
-| **Složení** | Pomáhá přidání kandidáta, nebo koliduje s vybranými okolními skilly? Výchozí stav zachovává stejný okolní inventář bez kandidáta. |
+| **Nepřítomné oproti dostupnému** | Zlepšuje běžné objevování této dovednosti výsledky? |
+| **Předchozí oproti aktuální** | Zlepšuje úprava oproti dříve vyhodnocené revizi? |
+| **Vynucené načtení oproti nepřítomnosti** | Pomáhá obsah, když se výslovně načte? |
+| **Složení** | Pomáhá, nebo koliduje s ostatními okolními dovednostmi? |
 
-**Předchozí oproti aktuální** potřebuje hash balíčku z historie kampaní.
-Vyhodnoť revizi, než ji nahradíš, pokud ji chceš použít jako výchozí stav;
-libovolná historie Gitu se neimportuje.
+U předplatných je rozpočet prahem pro zastavení na využití ekvivalentní API; poskytovatelé s API klíčem rezervují náklady na volání předem. Aby se budoucí úpravy vyhodnocovaly automaticky (ve výchozím stavu vypnuto), správce pracovního prostoru vybere základní kampaň v **Nastavení zásad aktualizací** a zapne **Vyhodnocování aktualizací**.
 
-U předplatného Claude nebo Codex je rozpočet prahem pro zastavení na využití v ekvivalentu API, ne limitem faktury: hovor, který běží, ho může překročit, a pak už nezačnou další. Malý rozpočet může nechat porovnání neúplné. Poskytovatelé s API klíčem předem rezervují náklady každého volání a odmítnou start, pokud jedno volání potřebuje víc, než je rozpočet; chyba pojmenuje model a minimum. Vyber levnější model nebo zvyš rozpočet.
+## Kontrola a oprava paměti pracovního prostoru
 
-Neuložené úpravy, nedostupný hash a režim demo jen pro čtení spuštění zablokují. Server navíc kontroluje přístup k pracovnímu prostoru a repozitáři, karanténu skenu, zásady akcí, podporu modelu, ceny a izolaci spouštění. Neúspěšnou kontrolu vyřeš, neobcházej.
+Otevři **Nastavení → Pracovní prostor → Paměť** (agenti zapisují paměť, ty ji spravuješ):
 
-### Čtení, rušení a export
+- **Fakta:** hledej a filtruj podle typu, rozsahu (pracovní prostor nebo repozitář), **Nedávné** / **Jistota**, nebo **Nahrazeno**. Klikni na fakt a vyber **Upravit** nebo **Smazat**.
+- **Zásady:** seskupené podle oblasti. Použij **Deaktivovat** / **Aktivovat** (do promptů vstupují jen aktivní zásady), nebo otevři zásadu a uprav její pravidlo či roli, případně ji smaž.
+- **Vylepšení:** zkontroluj návrhy vytvořené po ověřeném cíli nebo `/refine` (fakta, zásady, poznámky agentů nebo úpravy dovedností). Klikni na **Přijmout** nebo **Odmítnout** (přijetí může být **Vráceno zpět**, pokud se od té doby nic nezměnilo). Návrhy dovedností a zásad pro celý pracovní prostor potřebují správce pracovního prostoru; úpravy dovedností vyžadují nejdřív **Spustit vyhodnocení**.
+- **Graf znalostí:** vizuální mapa oborů, témat, faktů a zásad; zásady přepínáš přímo z postranního panelu.
 
-Částečné, zastaralé a nerozhodnuté výsledky (**Bez rozhodnutí (nedostatek důkazů)**) nejsou doporučením přijmout revizi. Otevři jednotlivé pokusy a uvidíš načtení dovedností, události nástrojů, chyby a důkazy verifikátoru. **Zrušit běh** zastaví čekající i aktivní práci; dokončené pokusy zůstanou a utracené využití se nevrací. **Kopírovat JSON se skrytými údaji** zkopíruje omezený export důkazů. Jak důkazy číst, viz [Evaly a kvalita](/cs-CZ/prirucka/koncepty/evaly-a-kvalita/).
+Soukromý pracovní koncept agenta upravíš v **Nastavení → Pracovní prostor → Agenti → `<agent>` → Paměť**.
 
-### Po aktualizacích vyhodnoť znovu
-
-Placené opakované vyhodnocení je **ve výchozím stavu vypnuté**. Poté co vyhodnotíš aktuální revizi, administrátor pracovního prostoru vybere kampaň v **Nastavení zásad aktualizací** a zapne **Vyhodnocování aktualizací**. Každá pozdější změna obsahu pak spustí běh s rozpočtem podle nastavení této kampaně. Vypnutím se zastaví budoucí běhy; **Zrušit běh** zastaví ten, který už začal.
-
-## Odinstaluj skill, odeber repozitář
-
-**Odinstalovat** (v detailu nainstalované dovednosti, nebo ji smaž na kartě Nainstalováno) odebere adresář dovednosti i její pin v zámku najednou.
-
-**Odebrání repozitáře** z lišty odebere jen katalog: dovednosti, které jsi z něj nainstaloval, zůstanou nainstalované a dál se aktualizují.
-
-## Vyvolej skill
-
-Skilly se vyvolávají ve vlastním jmenném prostoru, takže se nikdy nestřetnou
-s vestavěnými slash příkazy (`/plan`, `/goal`, `/loop`, `/compact`):
-
-- `/skill:<name>` — skill nainstalovaný v tomhle pracovním prostoru, nebo
-  připojený k agentovi
-- `/skill:<repo>:<name>` — skill, který si veze repozitář vycheckoutovaný
-  v tomhle prostoru
-
-## Skilly vázané na repozitář
-
-Vycheckoutovaný repozitář může obsahovat vlastní dovednosti v `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` nebo `skills/`. Přes tuhle stránku se **nenainstalují**. Agent nese jen dovednosti repozitáře, ve kterém právě pracuje; při přesunu se vymění. Dovednosti repozitáře procházejí stejným skenem; dovednost v karanténě se zadrží bez možnosti přebití.
-
-Viz [Skilly vázané na repozitář](/cs-CZ/prirucka/koncepty/model-agentu/#skilly-vázané-na-repozitář)
-a [Slash příkazy](/cs-CZ/prirucka/referencni-prirucka/slash-prikazy/).
+:::note[Sémantické vyhledávání]
+Agenti volají `search_memory`, aby seřadili fakta podle významu. Embeddingový model nainstaluj v **Nastavení → Server → Údržba → Sémantické vyhledávání** *dřív*, než agenti začnou zapisovat paměť (dřívější fakta se zpětně nevkládají do embeddingů).
+:::
 
 ## Související návody
 
-- [Chatujte s agentem](/cs-CZ/prirucka/navody/chat-s-agentem/)
-- [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
-- [Spravuj paměť pracovního prostoru](/cs-CZ/prirucka/navody/sprava-pameti/): změny dovedností, které agenti navrhují
+- [Vytvořte a nakonfigurujte agenty](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
+- [Dlouhodobé cíle](/cs-CZ/prirucka/navody/usilujte-o-cil/)
+- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
 
 ## Související koncepty
 
-- [Model agentů](/cs-CZ/prirucka/koncepty/model-agentu/)
+- [Paměť a inteligence kódu](/cs-CZ/prirucka/koncepty/pamet-a-znalosti/)
 - [Evaly a kvalita](/cs-CZ/prirucka/koncepty/evaly-a-kvalita/)

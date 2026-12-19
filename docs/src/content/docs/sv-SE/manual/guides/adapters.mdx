@@ -1,158 +1,75 @@
 ---
-title: Hantera adapters och modeller
-description: Anslut modellleverantörer, välj vilken modell en agent körs på och se vilka CLI-verktyg för agentkörare som finns på servervärden.
+title: Modellleverantörer och adapters
+description: Anslut LLM-leverantörer, byt mellan den inbyggda harnessen och Claude Code, rotera konton och finjustera verktygskontext och prompt-caching.
 slug: sv-SE/handbok/how-to-guider/adapters
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Allt här finns på en och samma sida: **Inställningar → Server → Modellleverantörer**.
+All konfiguration för körare och leverantörer finns under **Inställningar → Server → Modellleverantörer**. Autentiseringsuppgifter är globala för hela servern (delade mellan arbetsytor), och identifieringen undersöker alltid **servervärdens** `PATH`.
 
-## Vad en adapter är
+## Adapters kontra leverantörer
 
-En adapter är den _körare_ som utför en agenttur. Det finns två:
+Det finns två **adaptrar** (agentkörare):
 
-| Adapter                   | CLI      | Transport                                           |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (inbyggd)  | ingen    | Agentloop i processen, pratar med leverantörer över HTTP |
-| Claude Code               | `claude` | `claude -p --output-format stream-json`             |
+| Adapter | CLI | Bäst för |
+| --- | --- | --- |
+| **Control Center (built-in)** | Inget (körs i servern) | Full lägesupprätthållning, paus och återupptagning, kodläge, alla leverantörer |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Användning av en Claude Pro/Max-prenumeration eller en befintlig Claude CLI-installation |
 
-Cursor, Codex, Anthropic, OpenAI och alla de andra är **leverantörer** på den inbyggda adaptern, inte separata CLI:n. Det du _kan_ lägga till är en till leverantör — vilken OpenAI- eller Anthropic-kompatibel endpoint som helst.
-
-:::note[Detekteringen söker av servern, inte din maskin]
-Kortet **Upptäckta körare** listar vad `cc_server` hittade på _servervärdens_ `PATH`. Installera CLI:t på den maskin som kör `cc_server`.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini och andra är **leverantörer** som kopplas in till den inbyggda adaptern.
 
 ## Anslut en modellleverantör
 
-Den inbyggda adaptern behöver minst en ansluten leverantör innan den kan köra.
+Under **Leverantörer och modeller** klickar du på en leverantörsrad för att ansluta:
 
-1. Gå till **Inställningar → Server → Modellleverantörer**
-2. Bläddra till **Leverantörer och modeller**
-3. Hitta din leverantör och anslut den:
+- **OAuth / inloggning i webbläsaren:** Kimi Code (enhetskod; platt abonnemang), eller OpenAI, Codex (ChatGPT Plus/Pro) och Cursor (OAuth eller API-nyckel).
+- **API-nyckel:** Anthropic (endast API-nyckel; använd Claude Code för Pro/Max), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API).
+- **Anpassad leverantör (Ollama, LM Studio, vLLM, privat):** under **Anpassade leverantörer → Lägg till leverantör** anger du ett namn, API-typ (OpenAI- eller Anthropic-kompatibel), bas-URL (t.ex. `http://localhost:11434/v1`) och valfri API-nyckel.
 
-| Leverantör                                                                                               | Så ansluter du                                                                                                                |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | API-nyckel. Ett Claude Pro/Max-abonnemang är inte en Anthropic API-inloggning — använd Claude Code-adaptern för den planen  |
-| OpenAI, Codex, Cursor                                                                                    | Inloggning med OAuth i webbläsaren, eller en API-nyckel. Codex är ChatGPT Plus/Pro via Codex Responses-backenden, inte en CLI-start |
-| Kimi Code                                                                                                | Endast OAuth i webbläsaren — ett device code-flöde. Det är en plan med fast pris, så den har inget pris per token           |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | API-nyckel                                                                                                                    |
+För att begränsa en leverantör för en arbetsyta stänger du av dess **tillåt**-växel.
 
-Kontrollpunkt: radens etikett ändras till ansluten och när du fäller ut den
-listar den modellerna som leverantören tillhandahåller, var och en med sitt pris
-per miljon tokens och sitt kontextfönster.
-
-Leverantörsuppgifter är **värdglobala**: en anslutning betjänar varje arbetsyta i installationen. För att byta ut en, logga ut eller ta bort nyckeln på dess rad och anslut igen.
-
-### Lägg till en egen leverantör
-
-Använd det här för Ollama, LM Studio, vLLM eller en privat driftsättning.
-
-1. I **Leverantörer och modeller**, under **Egna leverantörer**, trycker du på
-   **Lägg till leverantör**
-2. Fyll i ett **namn**, välj **API-typ** (OpenAI-kompatibel eller
-   Anthropic-kompatibel) och ange **bas-URL:en** (till exempel
-   `http://localhost:11434/v1`)
-3. Lägg till en **API-nyckel** om endpointen behöver en, och tryck sedan på
-   **Lägg till leverantör**
-
-## Välj en modell för en agent
-
-1. Gå till **Inställningar → Arbetsyta → Agenter** och välj agenten
-2. På fliken **Inställningar**, välj **adaptern**
-3. Välj **modellen** i listrutan bredvid
-
-För den inbyggda adaptern listar rullgardinsmenyn modellerna för varje ansluten leverantör, så en tom rullgardinsmeny betyder att ingenting är anslutet ännu. Priser och kontextfönster kommer från [models.dev](https://models.dev); en modell som saknas där körs ändå, med okänt pris.
-
-:::note[En agent utan adapter körs på den inbyggda loopen]
-De agenter som en ny arbetsyta förses med har ingen adapter och ingen modell. De körs på **Control Center (built-in)** med Anthropics standardmodell, så de misslyckas med `No credential for provider "anthropic"` tills du ansluter Anthropic eller anger deras adapter och modell. Introduktionen anger den körare du väljer på varje agent som finns då; arbetsytor som skapas senare startar utan värde.
-:::
+Tilldela en adapter och modell per agent under **Inställningar → Arbetsyta → Agenter**. Priser och kontextfönster kommer från [models.dev](https://models.dev) (modeller som inte finns listade körs fortfarande med okänt pris). Agenter som skapas i nya arbetsytor startar utan inställning och faller tillbaka på den inbyggda Anthropic-standarden tills de konfigureras.
 
 ## Rotera mellan flera konton
 
-Koppla fler än ett konto till en körare så går Control Center vidare till nästa när ett konto tar slut på kvot eller när dess inloggning misslyckas.
+Lägg till extra inloggningar med **Lägg till konto** (under **Claude Code-konton**) eller **Lägg till ett annat konto** (OAuth-leverantörer). När två eller fler finns väljer du en strategi under **Rotation**:
 
-1. Lägg till kontona. För Claude Code trycker du på **Lägg till konto** under **Claude Code-konton** på Claude Code-köraren, en gång per inloggning. För en leverantör du loggar in på i webbläsaren trycker du på **Lägg till ett annat konto** på dess rad
-2. Med två eller fler konton visas en kontroll för **Rotation** under dem, med en rad per konto. Tills du ändrar något används varje konto, i den ordning som visas. Avmarkera ett konto för att utelämna det, ordna de övriga med **Flytta upp** och **Flytta ned**, och välj:
+- **Fast:** startar alltid på det första; övriga är reserv.
+- **Rundgång:** går vidare till nästa vid varje körningsstart.
+- **Ett i taget:** använd upp ett konto innan du går vidare till nästa.
 
-| Rotation          | Effekt                                                                        |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Fäst**          | Startar alltid på det första kontot. De övriga finns kvar som reserv om det misslyckas   |
-| **Round robin**   | Sprider körningar över kontona och går vidare till nästa vid varje utskick              |
-| **En i taget**    | Töm det första kontot innan nästa används                                              |
+Uttömda konton visar **slut på kvot till** återställning och hoppas över automatiskt. Åsidosätt rotationen per agent på fliken **Konton** (**Återställ till arbetsytans konton** återställer arvet).
 
-Detta är arbetsytans rotation. För att ge en agent en egen öppnar du agenten under **Inställningar → Arbetsyta → Agenter** och använder dess flik **Konton**; den ärver arbetsytans konton tills du ändrar något, och **Återställ till arbetsytans konton** går tillbaka.
+### Claude Code-konton och komprimering
 
-Ett konto som tar slut på kvot visar **Ur kvot till** med en tid och hoppas över till dess. Titlar, `/btw`-svar och `/goal`-intervjuer använder samma konton som agenten som skriver dem.
+Control Center skapar isolerade konfigurationskataloger för varje Claude Code-konto och skriver ut kommandot `claude auth login` som ska köras på servern. Under **Komprimering** ställer du in **Komprimera automatiskt efter** (tokentröskel) och **Komprimera inaktiva konversationer** så att de komprimeras innan promptcachen går ut.
 
-## Anpassa titlar och sammanfattningar
-
-Agenten **Content synthesizer** skriver texten som Control Center genererar
-kring en konversation: dess titel, `/btw`-svar, `/handoff`-dokument och
-intervjun för `/goal`-målet. Den kör ett verktygsfritt slutförande varje gång,
-på sin egen adapter och modell, så ge den en liten och snabb modell.
-
-Redigera dess **persona** i **Inställningar → Arbetsyta → Agenter** för att
-ändra hur texten låter: titellängd, språk, ton, exemplen den följer. Svarsformatet
-som varje funktion tolkar (en enradstitel, målets avsnitt) är fast och tillämpas
-efter din persona. Ta bort agenten för att stänga av dessa funktioner; den
-återskapas inte.
-
-## Installera ett körar-CLI
-
-Den inbyggda adaptern kräver ingen installation. För Claude Code installerar du
-dess CLI **på servervärden** med verktygets egen pakethanterare, till exempel:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Tryck sedan på **Uppdatera** högst upp på sidan. Varje upptäckt rad visar den
-upplösta versionen och sökvägen.
-
-Claude Code-inloggningar listas under **Claude Code-konton** på Claude Code-adaptern. Control Center skapar varje kontos konfigurationsmapp på servern och ger dig kommandot `claude auth login` att köra där; den loggar aldrig in åt dig.
-
-Under **Komprimering** på samma körare anger **Komprimera automatiskt efter** antalet tokens vid vilket Claude Code komprimerar en konversation (tomt används Claude Codes standard). **Komprimera inaktiva konversationer** komprimerar en lång konversation strax innan dess promptcache går ut, så det kostar mindre att återuppta den; varje komprimering använder din plan.
-
-:::caution[Extra argument och miljövariabler stannar på den här enheten]
-Varje adapterrad har ett fält för **Extra argument** och en dialogruta för **Miljövariabler**. De värdena lagras på din enhet och når aldrig servern, så körningar använder dem inte. Lägg leverantörsnycklar på sidan Modellleverantörer i stället.
+:::note[Fält som bara finns lokalt]
+Adapterspecifika **Extra argument** och **Miljövariabler** stannar på din enhet och skickas inte till serverkörningar. Lägg i stället autentiseringsuppgifter under **Modellleverantörer**.
 :::
 
-## Begränsa vilka leverantörer en arbetsyta får använda
+### Innehållssyntetiserare
 
-1. I **Leverantörer och modeller**, slå av **Tillåt**-reglaget på en
-   leverantörsrad
+Den förinstallerade agenten **Innehållssyntetiserare** skriver konversationstitlar, `/btw`-svar, `/handoff`-dokument och `/goal`-intervjuer. Ge den en liten, snabb modell, redigera dess persona för att justera ton och längd, eller ta bort den för att inaktivera dessa funktioner.
 
-Dess modeller faller bort ur katalogen för den aktiva arbetsytan. Slår du på reglaget igen tillåts den igen.
+## Finjustera verktygskontext och promptcaching
 
-## Felsökning
+Information om varför agenter bara läser in en delmängd av verktygen per förfrågan finns i [Verktygskontext och kodläge](/sv-SE/handbok/koncept/kodlage/).
 
-### En körare visas som inte hittad
-
-- Kontrollera att CLI:t finns i **servervärdens** `PATH`, inte bara i din
-- En skrivbordsapp som startas från ett GUI startar sin server med en minimal
-  `PATH`; ett CLI som installerats under en sökväg som bara skalet känner till
-  kan vara osynligt för den
-- Tryck på **Uppdatera** efter installationen
-
-### Listrutan för modeller är tom
-
-- Adaptern är den inbyggda och ingen leverantör är ansluten — anslut en i
-  **Leverantörer och modeller**
-- Eller så är leverantören ansluten men nekad av arbetsytans styrningsreglage
-
-### En modell körs men priset visas som okänt
-
-Den aktuella modellistan bär id:t; pris och kontext kommer från models.dev. En
-helt ny modell, eller en från en egen leverantör, har ingen post i katalogen
-ännu.
+- **Granska prompten:** klicka på indikatorn för kontextanvändning i en konversationsrubrik → **Visa mer** (eller kör `/context`). Kontrollera **Verktygsdefinitioner** / **MCP och dynamiska verktyg** (direkt uppsättning) och **Verktyg som läses in vid behov** (index för fördröjd inläsning; tomt när `--tool-deferral=off`).
+- **Åtgärda felaktiga verktygsval:** öppna körloggen (**Agenter → Loggar → Visa**) och sök efter `[harness] loaded N deferred tool(s)`:
+  - *Inget loggat och agenten påstod att verktyget saknades:* promptproblem — be den söka.
+  - *Sökning loggad, inget inläst:* hämtningsmiss — lägg till rikare synonymnyckelord i MCP-verktygets beskrivning.
+  - *Fel verktyg valdes:* beskrivningarna liknar varandra för mycket — slå ihop dem eller skilj dem tydligt åt.
+- **Håll cacheträffarna höga:** kontrollera **Observability → Insikter → Cacheträffar**. Undvik att byta modell eller resonemangsnivå mitt i en konversation, komprimera djupt snarare än ofta och håll tidsstämplar utanför statiska instruktioner.
 
 ## Relaterade guider
 
-- [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/)
-- [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/)
-- [Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
+- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
+- [Anslut MCP-klienter och -servrar](/sv-SE/handbok/how-to-guider/mcp-server/)
 
 ## Relaterade koncept
 
-- [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/)
-- [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/)
+- [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/)
+- [Verktygskontext och kodläge](/sv-SE/handbok/koncept/kodlage/)

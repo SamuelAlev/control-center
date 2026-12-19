@@ -1,145 +1,89 @@
 ---
-title: "Slash-parancsok"
-description: "Minden parancs, amelyet beírhat az üzenetszerkesztőbe: mit tesz, és hol fut."
+title: Slash-parancsok, billentyűparancsok és útvonalak
+description: A composer perjel-parancsai, varázsszavak, billentyűparancsok, hozzáférhetőségi megjegyzések és az alkalmazás összes URL-útvonala.
 slug: hu-HU/kezikonyv/referencia/slash-parancsok
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-A tér üzenetszerkesztőjébe beírt parancsok. Aszerint, hogy hol fejtik ki hatásukat, három csoportba esnek, és a különbség számít: egy **helyi** parancs soha nem utazik üzenetként, így sem az átiratban nem jelenik meg, sem ügynökhöz nem jut el.
+## Slash-parancsok
 
-| Hol fut    | Mit jelent                                                                    |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Helyi**  | A kliensben (vagy egy kliens által kezdeményezett szerverműveletben) dolgozódik fel. A parancs soha nem utazik üzenetként, így egyetlen ügynök sem látja. |
-| **Oldalsó** | Egy szerveroldali modellhívás a beszélgetésről. A beszélgetés nem változik.  |
-| **Kiosztás** | Módot vagy direktívát állít be ahhoz a futtatáshoz, amelyet az üzenet elindít. |
+A **Helyi** a kliensben fut (egyik ügynök sem látja); a **Mellék** egyetlen, csak olvasó modellhívást futtat az előzmények módosítása nélkül; a **Kiküldés** módot és irányelveket állít be a futtatáshoz.
 
----
+| Parancs | Hatókör | Mit csinál |
+| --- | --- | --- |
+| `/plan [request]` | Helyi → kiküldés | Átváltja a beszélgetést csak olvasható **Terv** módba (az opcionális prompt azonnal fut) |
+| `/goal [flags] <objective>` | Kiküldés | Tartós célt indít (`--budget`, `--max`, `--days`, `--check`, `--checker`, `--fresh`, `--unattended wait\|assume`; a sima szöveg interjút indít). A szüneteltetés és a leállítás a célkártyán történik, nem perjel-parancsként |
+| `/loop [every <interval>] [flags] <prompt>` | Kiküldés | Ütemezett ébresztőt indít, azonnal kezdve (legalább 60 s; a `every` elhagyásával önütemezett, 1–60 perces). Kapcsolók: `--max`, `--days` (alapértelmezés 30), `--budget` |
+| `/schedule <when> [flags] <prompt>` | Kiküldés | Későbbi ébresztőt ütemez (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Ugyanazok a kapcsolók, mint a `/loop` esetén |
+| `/refine` | Indítás | Rövid, csak olvasásra szánt átnézés, amely fejlesztési javaslatokat tesz a **Memória → Fejlesztések** alatt (beszélgetésenként legfeljebb 1 / 20 perc) |
+| `/vibe [task]` | Indítás (beépített) | Igazgatómód: csak olvasási eszközök és 5 munkavégző ige, amelyek párhuzamos szerkesztőket indítanak |
+| `/compact` | Helyi → szerver | Régebbi előzmények összefoglalása tömörített kontextusba (várjon, amíg a kör befejeződik) |
+| `/shake [tool_output\|images\|all]` | Helyi → szerver | Régi eszközkimenetek vagy képernyőképek eldobása nulla modellhívással (alapértelmezés: `tool_output`) |
+| `/context [agent]` | Helyi | Kontextuskutató lap megnyitása (`Context · <name>`), amely rétegenként mutatja a tokenköltséget |
+| `/handoff [focus]` | Mellék | Hidegindítási átadó dokumentum létrehozása |
+| `/btw <question>` | Mellék | Mellékes kérdés megválaszolása anélkül, hogy bekerülne az átiratba |
+| `/tree` | Helyi | Ágnavigátor megnyitása, amellyel egy korábbi üzenetből folytatható vagy elágaztatható a beszélgetés |
+| `/export` | Helyi | Önálló HTML-átirat mentése (`Documents/ControlCenter/exports/` vagy letöltés) |
+| `/dump` | Helyi | Átirat másolása Markdownként a vágólapra (az érvelés nélkül) |
+| `/todo [subcommand]` | Helyi | Ellenőrzőlista megnyitása vagy kezelése (`append`, `start`, `done`, `drop`/`rm`, `edit`, `copy`, `export`, `import`) |
+| `/skill:<name> [args]` | Indítás (beépített) | Telepített munkaterület-képesség alkalmazása (vagy `/skill:<repo>:<name>` tárolóképességek esetén) |
+| `/<custom> [args]` | Indítás (beépített) | Markdown-parancs futtatása a `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` vagy `.opencode/commands` mappa alatt (`$1`, `$@`, `$ARGUMENTS`) |
 
-## Egy futtatás irányítása
+**Varázsszavak (beépített harnesszel, kisbetűvel, kódblokkon kívül önállóan):** `ultrathink` (maximális érvelési erőfeszítés a körre), `orchestrate` (párhuzamos delegálás és ellenőrzés).
 
-### `/plan`
+## Billentyűparancsok
 
-**Helyi → kiosztás.** Bekapcsolja a beszélgetés tervmódját: egy teljesen csak olvasható worktree-t és `read`-re korlátozott eszközfelületet. Az önmagában álló `/plan` csak átváltja a módot, és soha nem utazik üzenetként; prompttal a sor többi része indítja el a futtatást.
+Nyomja meg a `?` billentyűt az alkalmazásban a gyorsbillentyű-összefoglalóhoz. A `Cmd` macOS-en `⌘`, Windows és Linux alatt `Ctrl`. *(A webböngészők a `Cmd/Ctrl` + `T`, `W`, `N`, `1–9` kombinációkat foglalják le.)*
 
-### `/goal [flags] <objective>`
+| Hatókör | Gyorsbillentyű | Művelet |
+| --- | --- | --- |
+| **Globális** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | Parancspaletta / gyorsbillentyű-összefoglaló / Beállítások |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | Visszavonás / újra (szövegmezőn kívül) |
+| | `Cmd/Ctrl+Shift+T` | Téma váltása (tér- és PR-fülön kívül, ahol újra megnyitja a bezárt fület) |
+| | `Cmd/Ctrl+Shift+Alt+F` | Fókuszmód váltása |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | Váltó / előző / következő / munkaterület 1–9 |
+| **Bejövő és PR-lista** | `F` / `R` / `Enter` | Szűrőmenü / frissítés (PR-lista) / a fókuszált PR megnyitása |
+| **PR-részletek és tér** | `Cmd/Ctrl+P` / `W` / `Shift+T` | Ugrás fájlhoz / lap bezárása / bezárt lap újranyitása (legfeljebb 20) |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | Szerkesztő megnyitása / oldalsáv váltása / diktálás / új tér |
+| | `J` / `K` / `Enter` | Következő / előző tér vagy üzenetküldés (szerkesztő) |
+| **Diff-nézegető** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Következő / előző fájl / megtekintettként jelölés / összecsukás / fájllista / keresés (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
+| **Munkaterület-választó** | `Cmd/Ctrl+N` / `Enter` | Új munkaterület / a kijelölt megnyitása |
+| **Beállítások** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Keresés / következő / előző oldal / új ügynök vagy tároló / adapterek újraszkennelése |
+| **Hírfolyam** | `J` / `K` / `Enter` / `S` / `R` | Következő / előző / megnyitás / könyvjelző / frissítés |
+| **Profilok** | `R` / `/` / `Cmd/Ctrl+F` | Frissítés / keresés fókuszálása |
 
-**Kiosztás.** Tartós célt indít: az ügynök szakaszokban dolgozik a célkitűzésen, újraindításokon át, amíg a szerver ellenőrzi, hogy kész, egy személy le nem zárja, vagy el nem éri egy korlátot. Lásd: [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/).
+**Akadálymentesítés:** teljes billentyűzetes navigáció (Tab/nyilak/Home/End), az `Escape` bezárja a menüket és párbeszédablakokat, a `Shift+F10` megnyitja a helyi menüket, az `F6` a legújabb értesítésre fókuszál, a csökkentett mozgás és a rendszer szövegméretezése támogatott, asztali gépen pedig kétujjas csúsztatással lehet vissza- és előrelépni.
 
-Ha a `/goal` után szöveget ír, először a **célkitűzési interjú** nyílik meg — egy rövid menet, amely olyan sikerességi kritériumokat kér, amelyeket egy értékelő ítélet nélkül el tud dönteni, az ellenőrzéseket, amelyeknek át kell menniük, a hatókör határait és a leállási feltételeket, majd felkínál egy külön ellenőrzőt, friss szakaszokat és azt, hogy válaszoljon a saját kérdéseire. Minden lépés felkínálja a **Kihagyás és futtatás ahogy írva van** lehetőséget.
+## Útvonaltérkép
 
-A kapcsolók az üzenet bármely helyén állhatnak: `--budget <dollars>` (a cél költségkerete, alapértelmezés szerint 50), `--max <N>` (egy szakaszkorlát), `--days <N>` (határidő), `--check "<command>"` (legfeljebb 5), `--checker <agent>`, `--fresh` és `--unattended wait|assume`; a [Cél indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/#cél-indítása) leírja, mit tesz mindegyik. Ismeretlen vagy ismétlődő kapcsoló visszautasításra kerül, a piszkozat pedig a szerkesztőben marad. A `## Success criteria`, `## Boundaries`, `## Stop conditions` és `## Checks` szakaszok lesznek a cél szerződése.
+**Előtag nélkül:** `/splash`, `/onboarding`, `/workspaces`, `/workspaces/:workspaceId` (→ `/inbox`).
 
-A `/goal pause`, a `/goal resume` és a `/goal drop` nem slash-parancs. A szüneteltetés, a folytatás és a leállítás a beszélgetés **Általános** paneljén lévő célkártyán és a cél lapján érhető el.
+**Munkaterület-útvonalak** (a `/workspaces/:workspaceId` alatt):
 
-### `/loop [every <interval>] [flags] <prompt>`
+| Útvonal | Paraméterek | Képernyő |
+| --- | --- | --- |
+| `/inbox` | — | Egységes bejövő |
+| `/spaces`, `/spaces/:spaceId` | `?m=`, `?tab=` | Terek és üzenet-, illetve lapmélylink |
+| `/documents`, `/mine`, `/shared`, `/trash`, `/:documentId` | — | Dokumentumok és vásznak |
+| `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Jegyek és projektek |
+| `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR-lista, szerkesztő, munkapad |
+| `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Pipeline-lista, indító, futtatás részletei |
+| `/plans`, `/plans/:kind/:id` | — | Tervstúdió (`orchestration` \| `document`) |
+| `/meetings`, `/record`, `/:meetingId` | — | Értekezletlista, felvevő, összefoglaló |
+| `/calendar`, `/calendar/:eventId` | — | Naptárnézetek és naptáresemény részletei |
+| `/newsfeed`, `/newsfeed/article/:articleId` | — | Hírfolyamok és cikkolvasó |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Használat, Elemzések, Élő, Minőség, szkriptek |
+| `/users/:login`, `/teams/:organization/:slug` | — | GitHub-felhasználói és -csapatprofilok |
+| `/api-keys` | — | API-kulcsok (csak URL) |
 
-**Kiosztás.** Ütemezést hoz létre, amely most, a prompttal ébreszti fel az ügynököt, majd utána újra és újra: minden intervallumban (legalább 60 másodperc), vagy `every` nélkül egy késleltetés után, amelyet az ügynök minden alkalommal maga választ (1 és 60 perc között). A `--max <N>` a futtatásokat korlátozza, a `--days <N>` véget vet neki (alapértelmezés szerint 30 nap), a `--budget <dollars>` a költését korlátozza. Lásd: [Ütemezések és ébresztők](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/).
+**Beállítások útvonalai** (`/settings` → `/settings/you/profile`):
 
-### `/schedule <when> [flags] <prompt>`
-
-**Kiosztás.** Ütemezést hoz létre, amely később ébreszti az ügynököt: `in 2h`, `at 09:00` (a következő ilyen időpont a munkaterület időzónájában), `at <ISO time>` vagy `cron "0 9 * * 1-5"` (az idézőjelek elhagyhatók). Ugyanazokat a `--max`, `--days` és `--budget` kapcsolókat fogadja, mint a `/loop`. Az első időpontjára vár.
-
-### `/refine`
-
-**Kiosztás.** Rövid, csak olvasható átnézést kér a beszélgetés munkájáról, amely javaslatot tehet a memóriára, szabályzatokra, ügynökjegyzetekre vagy képességekre. A javaslatok a [**Beállítások → Munkaterület → Memória**](/hu-HU/kezikonyv/gyakorlati-utmutatok/memoria-kezelese/#fejlesztésekről-való-döntés) **Fejlesztések** lapján várnak, amíg valaki el nem fogadja őket. Beszélgetésenként legfeljebb egy átnézés lehet 20 percenként.
-
-A `/goal`, `/loop`, `/schedule` és `/refine` csak olyan üzenetben működik, amelyet Ön maga gépel be, mindkét adapteren; egy ügynöktől, egy pipeline-tól vagy egy ébresztőből ugyanaz a szöveg közönséges üzenet. Egy olyan `/goal`, `/loop` vagy `/schedule` parancs, amelyet nem lehet beolvasni, megtartja a piszkozatot, a beviteli mező feletti sor pedig megmondja, mi a baj.
-
-### `/vibe [task]`
-
-**Kiosztás. Csak beépített harness.** A munkamenetet **irányítóvá** alakítja: a saját eszközei `read`-re és öt worker-igére szűkülnek, a szerkesztést pedig háttér-workerek végzik. Lásd: [Háttér-workerek irányítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/hatter-workerek-iranyitasa/).
-
----
-
-## A kontextus kezelése
-
-### `/compact`
-
-**Helyi → szerver.** Régebbi előzményeket horgonyzott összefoglalóba hajt össze, és a tömörített kontextuson folytatja. Nincs argumentuma. Ha egy ügynök még dolgozik, a parancs ezzel az üzenettel utasítja vissza: „Egy ügynök még dolgozik. Tömörítsen, amikor a kör véget ér.”
-
-### `/shake [target]`
-
-**Helyi → szerver.** Súlyos tartalmat dob el **összefoglalás nélkül**: nincs modellhívás, minden szó megmarad, és csak az a tömeg tűnik el, amelyet senki sem fog újra elolvasni.
-
-| Célpont       | Mit dob el                        |
-| ------------- | --------------------------------- |
-| `tool_output` | Eseménytelen régebbi eszközerzedmények (alapértelmezett) |
-| `images`      | Régi képernyőképek, a szövegüket megtartva |
-| `all`         | Mindkettő                         |
-
-### `/context [agent]`
-
-**Helyi.** A beszélgetés ügynökének kontextusböngészőjét nyitja meg egy saját
-lapon: a kontextusablaka minden szegmensét és részét — rendszerprompt, készségek,
-kontextusfájlok, eszközsémák, előzmények és képek —, azzal együtt, hogy mennyibe
-kerül mindegyik, és a mögötte lévő szó szerinti tartalommal.
-
-Egy **több ügynökkel rendelkező** térben az önmagában álló `/context` azt az ablakot nyitja meg, amelyet a fejléc kontextusmérője olvas — azt az ügynököt, amelyik legutóbb itt dolgozott, azaz amelyiknek az üzenete a nyomvonal alján van —, a lap pedig `Context · <name>` címkét kap, így megmondja, kié. Nevezzen meg másikat a váltáshoz: `/context qa` (a `@` elhagyható). A beírt névnek pontosan egyeznie kell.
-
----
-
-## Kérdezés a beszélgetésről
-
-Ezek egyetlen modellhívást használnak, és **soha nem változtatják meg a beszélgetést**.
-
-### `/handoff [focus]`
-
-**Oldalsó.** Átadási dokumentumot ír annak, aki hidegen veszi át a munkát: mi a feladat, mit tanultunk meg, mi maradt.
-
-### `/btw <question>`
-
-**Oldalsó.** Megválaszol egy kérdést az eddigi munkáról anélkül, hogy a kérdést vagy a választ beírná az átiratba.
-
----
-
-## Navigálás és exportálás
-
-### `/tree`
-
-**Helyi.** Megnyitja az elágazások navigátorát: hol ágazott el a beszélgetés, melyik úton van éppen, és hogyan térhet vissza egy otthagyott útra. Lásd: [Beszélgetés elágaztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/beszelgetes-elagaztatasa/).
-
-### `/export`
-
-**Helyi.** A beszélgetést egy önálló HTML-fájlba írja — összecsukható eszközkártyák, stíluslap, szkript és képhoszt nélkül. Asztali gépen a `Documents/ControlCenter/exports/` könyvtárba kerül, weben pedig letöltésként érkezik.
-
-### `/dump`
-
-**Helyi.** Az átiratot markdownként a vágólapra másolja, az eszközhívásokkal összecsukható blokkokban. A gondolatmenet kimarad.
-
----
-
-## Minden más
-
-### `/todo [subcommand]`
-
-**Helyi.** Megtekinti és szerkeszti a beszélgetés tartósított tennivalólistáját. Az önmagában álló `/todo` megnyitja a szerkesztőt. Alparancsok: `append`, `start`, `done`, `drop` (alias `rm`), `edit`, `copy`, `export`, `import`.
-
-### `/skill:<name> [args]`
-
-**Kiosztás. Csak beépített harness.** Egy telepített képességet alkalmaz.
-
-### `/<your-command> [args]`
-
-**Kiosztás. Csak beépített harness.** Bármely markdown-fájl a repóban a `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` vagy `.opencode/commands` alatt. Egy beágyazott `foo/bar.md` `foo:bar` alakban is elérhető.
-
-Sablonozás: `$1`, `$@`, `$@[start:length]` és `$ARGUMENTS`; ha nincs helyőrző, az argumentumok a törzs végére kerülnek. A parancs törzse helyettesíti az üzenetét; az olyan frontmatter, mint az `allowed-tools` vagy a `model`, nem változtatja meg a futtatás modelljét vagy eszközfelületét. A repóparancsok nem jelennek meg a beviteli mező automatikus kiegészítésében.
-
----
-
-## Mágikus kulcsszavak
-
-Nem parancsok. A beépített harnessen egy önmagában álló kisbetűs szó a prompt bármely helyén rejtett utasítást csatol az adott körhöz.
-
-| Szó           | Hatás                                                             |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | Maximális érvelési erőfeszítés a körhöz                            |
-| `orchestrate` | Független munka párhuzamos delegálása, és minden fázis ellenőrzése  |
-
-Az `orchestrate,` illeszkedik; az `orchestrated`, az `orchestrate.ts`, a `foo::orchestrate` és az `orchestrate()` nem; a kerített kódblokkokon, a soron belüli kódon és az XML-szakaszokon belüli szavak figyelmen kívül maradnak.
+- **Ön:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
+- **Munkaterület:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Szerver:** `connection`, `sso` *(tulajdonos)*, `providers` (`?adapter=`), `mcp` *(tulajdonos/adminok)*, `voice`, `rigs`, `sandbox`, `people` *(tulajdonos)*, `audit` *(tulajdonos/adminok)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Lásd még
 
-- [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)
-- [Tervmód használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/tervmod/)
-- [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
-- [Beszélgetési előzmények](/hu-HU/kezikonyv/fogalmak/beszelgetesi-elozmenyek/)
+- [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
+- [Az alkalmazás személyre szabása](/hu-HU/kezikonyv/gyakorlati-utmutatok/fokuszmod/)
+- [Munkaterületek és többszereplős működés](/hu-HU/kezikonyv/fogalmak/munkateruletek/)

@@ -1,103 +1,65 @@
 ---
-title: Installer og administrer skills
-description: Installer og oppdater skills i arbeidsområdet gjennom skanningsporten, og sammenlign deretter lagrede revisjoner med budsjetterte skillevalueringer.
+title: Ferdigheter og minne i arbeidsområdet
+description: Installer, skann og evaluer gjenbrukbare agentferdigheter, og gå gjennom eller korriger fakta, retningslinjer og forbedringsforslag som agenter husker.
 slug: nb-NO/handbok/slik-gjor-du/administrer-skills
-sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
+sourceHash: 64322514a0de65664948bcf949ba63662711c567
 ---
 
-Skills ligger under **Innstillinger → Arbeidsområde → Ferdigheter**, i to faner: **Installert** (arbeidsområdets skills, med en **Ny ferdighet**-editor) og **Kilder** (GitHub-repoer å installere fra). Skills du installerer, tilhører bare dette arbeidsområdet.
+**Ferdigheter** gir agenter gjenbrukbare instruksjoner for spesialiserte oppgaver. **Minne** lagrer det agenter lærer om arbeidsområdet ditt, som søkbare fakta, aktive retningslinjer og arbeidsnotater.
 
-Et kilderepo er ikke til å stole på: navnet, beskrivelsen og stjernetellingen er skrevet av den som eier det. Hver installasjon og hver lagring passerer antivirus-skanningen før noe når disken eller en agentprompt. En bestått skanning er en adgangskontroll, ikke bevis for at en skill er trygg eller nyttig. Se [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/#skills).
+## Installer og administrer ferdigheter
 
-## Legg til et skill-repo
+Åpne **Innstillinger → Arbeidsområde → Ferdigheter** (**Installert** inkluderer **Ny ferdighet**; **Kilder** lister GitHub-repoer). Ferdigheter er avgrenset til arbeidsområdet, og hver installasjon og lagring passerer en skanning for forsyningskjeden først (**Bestått**, **Warning** eller **I karantene** — installasjoner i karantene krever at du huker av for en eksplisitt overstyring; en bestått skanning er en adgangssjekk, ikke en garanti).
 
-1. Åpne **Innstillinger → Arbeidsområde → Ferdigheter**, og bytt til
-   **Kilder**-fanen.
-2. Trykk **Legg til arkiv**.
-3. Lim inn URL-en til et GitHub-repo, f.eks.
-   `https://github.com/anthropics/skills`, og bekreft.
+1. På **Kilder** klikker du **Legg til arkiv** og limer inn en GitHub-URL (f.eks. `https://github.com/anthropics/skills`). Ferdigheter er mapper som inneholder en `SKILL.md`.
+2. Klikk et ferdighetskort for å gå gjennom README, **Skanningsutfall** og antall filer, og klikk deretter **Installer** (fester committen i `skills-lock.json`).
+3. Klikk **Oppdater** når **Oppdatering tilgjengelig** vises (oppdateringer i karantene avvises; din nåværende fiksering forblir).
+4. **Kall** fra skrivefeltet med `/skill:<name>` (arbeidsområde- eller agentferdighet) eller `/skill:<repo>:<name>` (repo-avgrenset ferdighet).
+5. **Avinstaller** fjerner ferdigheten og låsefestingen. Fjerning av et kilderepo beholder ferdigheter som allerede er installert.
 
-Et repos skills er mappene som inneholder en `SKILL.md`. Viser repoet ingen skills, samsvarer ingen mappe i det med den konvensjonen.
-
-## Installer en skill
-
-1. Velg repoet i listen til venstre og klikk på en skills kort. Detaljvisningen viser README-en, **Skanningsutfall** (**Bestått**, **Warning** eller **I karantene**) med egenskapene og funnene bak det, og hvor mange filer den skriver.
-2. Trykk **Installer**.
-3. For en skill **I karantene** forblir installasjonen deaktivert til du krysser av for **Jeg forstår risikoen — installer likevel**. Denne overstyringen registreres.
-
-Forhåndsvisningen skanner de nøyaktige filene en installasjon ville skrevet, så utfallet du ser, er utfallet installasjonen får. Installasjonen fester skillen til commiten den kom fra i `skills-lock.json`. Et kort merket **Navn i bruk** betyr at en annen skill allerede eier navnet lokalt; avinstaller den først.
-
-## Oppdater skills over tid
-
-Et kort viser **Oppdatering tilgjengelig** når repoet har gått forbi commiten du festet. Åpne detaljvisningen og trykk **Oppdater**. En oppdatering passerer den samme skanningen; en ny versjon som settes i karantene, avvises, og versjonen du hadde, blir liggende.
+:::note[Repo-avgrensede ferdigheter]
+Repoer kan levere ferdigheter i `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. Agenter laster automatisk det aktive repoets ferdigheter etter at de har passert samme skanning (ferdigheter i karantene holdes tilbake uten noen overstyring).
+:::
 
 ## Evaluer en skill
 
-1. Åpne **Innstillinger → Arbeidsområde → Ferdigheter**, velg den installerte
-   skillen og lagre eventuelle endringer. Under **Evaluering av ferdighet** kan
-   du kontrollere pakkehashen.
-2. Velg **Start evaluering**. Velg en **Oppgavesamling** som passer til skillens formål, og en **Adapter**: **Innebygd harness** bruker en konfigurert leverandør og en verktøykyndig modell; **Claude CLI** bruker den forvaltede Claude-kontoen som standard og en konkret modellidentifikator (logg inn under **Innstillinger → Server → Modellleverandører → Claude Code-kontoer** først).
-3. Velg en **Sammenligning** fra tabellen nedenfor.
-4. Angi **Gjentakelser per oppgave** (1–20) og **Budsjett (US cents)**. For
-   eksempel betyr `100` 1 amerikansk dollar. Velg **Start evaluering** for å
-   godkjenne betalt arbeid hos leverandøren.
-5. Følg kampanjen under **Observabilitet → Kvalitet**, eller gå tilbake via
-   **Åpne Quality** i skillpanelet.
+Før du tar i bruk eller oppdaterer en ferdighet, mål om den hjelper:
 
-| Sammenligning | Bruk den til å svare på |
+1. Åpne den installerte ferdigheten (lagre redigeringer først), sjekk pakkehashen under **Evaluering av ferdighet**, og klikk **Start evaluering**.
+2. Velg en **Oppgavesamling**, **Adapter** (**Innebygd harness** eller **Claude CLI**), **Sammenligning**-modus, **Gjentakelser per oppgave** (`1–20`) og **Budsjett (US cents)**.
+3. Følg resultatene i **Observabilitet → Kvalitet**. Klikk **Avbryt kjøring** for å stoppe tidlig, eller **Kopier sladdet JSON** for å eksportere bevis.
+
+| Sammenligning | Svarer på |
 | --- | --- |
-| **Fraværende kontra tilgjengelig** | Forbedrer vanlig oppdagelse og bruk av denne skillen resultatet sammenlignet med ikke å ha den? |
-| **Forrige kontra gjeldende** | Bevarer eller forbedrer oppdateringen atferden mot en tidligere fanget revisjon? |
-| **Tvungen innlasting kontra fraværende** | Kan innholdet hjelpe når det lastes inn eksplisitt? Dette diagnostiserer innlastingsproblemer; det viser ikke vanlig oppdagelse. |
-| **Sammensetning** | Hjelper det å legge til kandidaten, eller kommer det i konflikt med de valgte bakgrunnsskillene? Referansen beholder den samme bakgrunnsbeholdningen uten kandidaten. |
+| **Fraværende kontra tilgjengelig** | Forbedrer vanlig oppdagelse av denne ferdigheten resultatene? |
+| **Forrige kontra gjeldende** | Forbedrer en endring en tidligere evaluert revisjon? |
+| **Tvungen innlasting kontra fraværende** | Hjelper innholdet når det lastes inn eksplisitt? |
+| **Sammensetning** | Hjelper det, eller kommer det i konflikt med andre aktive ferdigheter? |
 
-**Forrige kontra gjeldende** trenger en pakkehash fra kampanjehistorikken.
-Evaluer en revisjon før du erstatter den hvis du vil bruke den som referanse;
-vilkårlig Git-historikk importeres ikke.
+På abonnementsplaner er budsjett en stoppgrense for bruk tilsvarende API-priser; API-nøkkelleverandører reserverer kostnaden per kall på forhånd. For å evaluere fremtidige endringer automatisk (av som standard) velger en arbeidsområdeadministrator en referansekampanje under **Konfigurasjon av oppdateringsregler** og aktiverer **Evaluering av oppdateringer**.
 
-På et Claude- eller Codex-abonnement er budsjettet en stoppgrense på bruk tilsvarende API-priser, ikke en fakturagrense: et kall som pågår kan overskride den, og så starter ingen flere kall. Et lite budsjett kan la sammenligningen stå delvis ferdig. Leverandører med API-nøkkel reserverer kostnaden for hvert kall på forhånd og kan nekte å starte når ett kall trenger mer enn budsjettet; feilen oppgir modellen og minimumsbeløpet. Velg en billigere modell eller øk budsjettet.
+## Gjennomgå og korriger arbeidsområdeminne
 
-Ulagrede endringer, en utilgjengelig hash og skrivebeskyttet demomodus deaktiverer start. Serveren kontrollerer også tilgang til arbeidsområde og repo, karantene fra skanningen, handlingsregler, modellstøtte, priser og kjøringsisolering. Løs en mislykket kontroll i stedet for å omgå den.
+Åpne **Innstillinger → Arbeidsområde → Minne** (agenter skriver minne; du kuraterer det):
 
-### Les, avbryt og eksporter
+- **Fakta:** søk og filtrer etter type, omfang (arbeidsområde eller repo), **Nylig**, **Sikkerhet** eller **Erstattet**. Klikk et faktum for å bruke **Rediger** eller **Slett**.
+- **Retningslinjer:** gruppert etter domene. Bruk **Deaktiver** / **Aktiver** (bare aktive retningslinjer kommer med i prompter), eller åpne en for å redigere regelen eller rollen, eller slette den.
+- **Forbedringer:** gå gjennom forslag som opprettes etter et verifisert mål eller `/refine` (fakta, retningslinjer, agentnotater eller ferdighetsendringer). Klikk **Godta** eller **Avvis** (en godkjenning kan **Rullet tilbake** hvis den ikke er endret siden). Ferdighets- og retningslinjeforslag for hele arbeidsområdet krever en arbeidsområdeadministrator; ferdighetsendringer krever **Kjør evaluering** først.
+- **Kunnskapsgraf:** visuelt kart over domener, emner, fakta og retningslinjer; slå retningslinjer av og på direkte fra sidepanelet.
 
-Delvise, utdaterte og uavgjorte resultater (**Ingen avgjørelse (for lite bevis)**) er ikke anbefalinger om å ta i bruk en revisjon. Åpne enkeltforsøk for å se skill-innlastinger, verktøyhendelser, feil og verifiseringsbevis. **Avbryt kjøring** stopper køet eller aktivt arbeid; fullførte forsøk består, og brukt forbruk refunderes ikke. **Kopier sladdet JSON** kopierer en avgrenset beviseksport. Se [Evals og kvalitet](/nb-NO/handbok/konsepter/evals-og-kvalitet/) for hvordan du leser beviset.
+For å redigere en agents private arbeidsnotater åpner du **Innstillinger → Arbeidsområde → Agenter → `<agent>` → Minne**.
 
-### Reevaluer etter oppdateringer
-
-Betalt re-evaluering er **av som standard**. Etter at den gjeldende revisjonen er evaluert, velger en arbeidsområdeadmin en kampanje under **Konfigurasjon av oppdateringsregler** og slår på **Evaluering av oppdateringer**. Hver senere endring av innholdet starter da en budsjettert kjøring med kampanjens innstillinger. Slår du det av, stopper fremtidige kjøringer; **Avbryt kjøring** stopper en som allerede er startet.
-
-## Avinstaller en skill, fjern et repo
-
-**Avinstaller** (i detaljvisningen for en installert skill, eller slett i Installert-fanen) fjerner skillens mappe og festet i låsen samtidig.
-
-**Fjerning av et repo** fra listen fjerner bare katalogen: skills du installerte fra det, forblir installert og oppdateres fortsatt.
-
-## Påkall en skill
-
-Skills påkalles under sitt eget navnerom, så de kolliderer aldri med innebygde
-skråstrekkommandoer (`/plan`, `/goal`, `/loop`, `/compact`):
-
-- `/skill:<name>` — en skill installert i dette arbeidsområdet, eller knyttet
-  til agenten
-- `/skill:<repo>:<name>` — en skill som leveres av et repo som er sjekket ut i
-  dette området
-
-## Repo-avgrensede skills
-
-Et utsjekket repo kan levere egne skills, i `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. De installeres **ikke** gjennom denne siden. En agent har bare skillene til repoet den jobber i akkurat nå; de byttes ut når den flytter seg. Repo-skills passerer den samme skanningen; en skill i karantene holdes tilbake, uten noen overstyring.
-
-Se [Repo-avgrensede
-skills](/nb-NO/handbok/konsepter/agentmodell/#repo-avgrensede-skills) og
-[Skråstrekkommandoer](/nb-NO/handbok/referanse/skrastrekkommandoer/).
+:::note[Semantisk søk]
+Agenter kaller `search_memory` for å rangere fakta etter betydning. Installer embedding-modellen under **Innstillinger → Server → Vedlikehold → Semantisk søk** *før* agenter skriver minne: fakta som ble skrevet tidligere, blir aldri embeddet.
+:::
 
 ## Relaterte guider
 
-- [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/)
-- [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
-- [Administrer arbeidsområdets minne](/nb-NO/handbok/slik-gjor-du/administrer-minne/): skill-endringer agenter foreslår
+- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
+- [Langvarige mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)
+- [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
 
 ## Relaterte konsepter
 
-- [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/)
+- [Minne og kodeintelligens](/nb-NO/handbok/konsepter/minne-og-kunnskap/)
 - [Evals og kvalitet](/nb-NO/handbok/konsepter/evals-og-kvalitet/)

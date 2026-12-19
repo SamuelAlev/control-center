@@ -26,7 +26,7 @@ class CcIconButton extends StatelessWidget {
   /// Creates a [CcIconButton].
   const CcIconButton({
     super.key,
-    required this.icon,
+    required IconData this.icon,
     required this.onPressed,
     this.variant = CcButtonVariant.ghost,
     this.size = CcButtonSize.md,
@@ -36,10 +36,34 @@ class CcIconButton extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
-  });
+  }) : glyphBuilder = null;
+
+  /// A button whose glyph is drawn rather than taken from the icon font: a
+  /// live meter, a glyph that changes shape. [glyphBuilder] receives the
+  /// color the button's state calls for and should fill the same 16px the
+  /// icons do, so the button keeps its size.
+  const CcIconButton.custom({
+    super.key,
+    required Widget Function(BuildContext context, Color color)
+    this.glyphBuilder,
+    required this.onPressed,
+    this.variant = CcButtonVariant.ghost,
+    this.size = CcButtonSize.md,
+    this.color,
+    this.tooltip,
+    this.focusNode,
+    this.autofocus = false,
+    this.semanticLabel,
+  }) : icon = null,
+       loading = false;
 
   /// The icon to render (16px) centered in the box.
-  final IconData icon;
+  /// Null on a [CcIconButton.custom] button, which draws [glyphBuilder].
+  final IconData? icon;
+
+  /// Draws the glyph of a [CcIconButton.custom] button in the color the
+  /// button's state gives it.
+  final Widget Function(BuildContext context, Color color)? glyphBuilder;
 
   /// Tap handler. When null the button is disabled.
   final VoidCallback? onPressed;
@@ -156,7 +180,9 @@ class CcIconButton extends StatelessWidget {
         }
 
         final iconColor = disabled ? fg : (color ?? fg);
-        Widget icon = CcIcon(this.icon, size: glyphSize, color: iconColor);
+        Widget icon =
+            glyphBuilder?.call(context, iconColor) ??
+            CcIcon(this.icon!, size: glyphSize, color: iconColor);
         if (loading) {
           icon = _SpinningIcon(child: icon);
         }

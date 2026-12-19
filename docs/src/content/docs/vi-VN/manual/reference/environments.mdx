@@ -1,616 +1,80 @@
 ---
-title: Định nghĩa môi trường
-description: Mọi trường của một định nghĩa môi trường, các loại thành phần, trình kích hoạt tác vụ, placeholder và biến, lệnh của agent, hợp đồng trạng thái cho công cụ, mã thoát và giới hạn.
+title: Môi trường và rig
+description: Lược đồ JSON của môi trường, các loại thành phần, biến, mã thoát, chính sách fork, cùng bề mặt rig, động từ hành động, vòng đời, cổng và mặc định egress.
 slug: vi-VN/so-tay/tham-chieu/moi-truong
-sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
+sourceHash: becca1b63629715213cd2036e43308d029bd6bfc
 ---
 
-Nội dung JSON mà quản trị viên viết trong **Cài đặt → Không gian làm việc → Môi trường**, ở thẻ **JSON** hoặc trong một tệp kho mã được liên kết. Để viết và khởi động một định nghĩa, hãy làm theo [Thiết lập môi trường](/vi-VN/so-tay/huong-dan-thuc-hanh/moi-truong/).
+## Định nghĩa JSON của môi trường
 
-Khi lưu, định nghĩa được kiểm tra chặt chẽ. Trường không xác định, giá trị sai kiểu hoặc lựa chọn viết sai chính tả sẽ bị từ chối, kèm đường dẫn và tên hợp lệ gần nhất, chẳng hạn như `repos.app.requird: Unknown field. Did you mean "required"?`. Có thể dùng `$schema` ở cấp cao nhất.
+Được kiểm tra nghiêm ngặt khi lưu (`$schema` được phép ở cấp cao nhất).
 
-## Trường cấp cao nhất
-
-| Trường | Kiểu | Mặc định | Ý nghĩa |
-| --- | --- | --- | --- |
-| `contract` | số | bắt buộc | Luôn là `1` |
-| `name` | chuỗi | bắt buộc | Tên hiển thị |
-| `repos` | đối tượng | bắt buộc | [Vai trò](#vai-trò), ít nhất một |
-| `components` | danh sách | bắt buộc | [Thành phần](#thành-phần), theo thứ tự khởi động |
-| `naming` | đối tượng | | [Đặt tên](#đặt-tên) |
-| `routing` | đối tượng | `{"mode": "router"}` | [Định tuyến](#định-tuyến) |
-| `options` | danh sách | | [Tùy chọn khởi động](#tùy-chọn-khởi-động) |
-| `env` | đối tượng | | Biến cho tác vụ, tiến trình, ứng dụng và terminal của không gian. Xem [Biến](#biến) để biết các tên không thể đặt |
-| `seedFiles` | danh sách | | Các đường dẫn tương đối được sao chép từ bản sao đã đăng ký vào mỗi worktree mới, thường là các tệp bị gitignore như `.env`. Không bao giờ được sao chép cho một fork |
-| `checks` | danh sách | | [Kiểm tra máy chủ](#kiểm-tra-máy-chủ) |
-| `placement` | `host` hoặc `rig` | `host` | Nơi stack chạy. Xem [Vị trí rig](#vị-trí-trong-rig) |
-| `policy` | đối tượng | | [Chính sách](#chính-sách) |
-
-## Vai trò
-
-`repos` ánh xạ một tên vai trò (chữ cái thường, chữ số và `_`, bắt đầu bằng một chữ cái) sang một kho mã của không gian làm việc.
-
-| Trường | Kiểu | Mặc định | Ý nghĩa |
-| --- | --- | --- | --- |
-| `repoId` | chuỗi | bắt buộc | Kho mã của không gian làm việc. Tệp kho mã được liên kết sẽ bỏ trống trường này; không gian làm việc gán từng vai trò trong **Ghi đè của không gian làm việc** |
-| `anchor` | bool | `false` | Một không gian giữ vai trò này có thể khởi động môi trường. Định nghĩa có thứ cần khởi động phải có ít nhất một vai trò neo. Nếu hai định nghĩa cùng khớp với một không gian, người khởi động sẽ chọn một trong hai |
-| `required` | bool | `false` | Stack không thể chạy nếu thiếu kho mã này |
-| `whenMissing` | `addToSpace`, `useSource` hoặc `skip` | `addToSpace` với vai trò bắt buộc, nếu không thì `skip` | Điều gì xảy ra khi không gian thiếu vai trò. `addToSpace` thêm kho mã ở nhánh mặc định. `useSource` truyền bản sao đã đăng ký của bạn (hãy coi là chỉ đọc; bị từ chối khi đặt vị trí rig hoặc `forkPrs: "rig"`). `skip` để trống giá trị |
-| `enabledWhen` | điều kiện trên một tùy chọn | | Vai trò chỉ thuộc về môi trường khi điều kiện đúng, ví dụ `opt.app_server == local`. Nếu không, vai trò không được thêm vào không gian và cũng không bắt buộc, và `{repo.<role>}` trống ngay cả trong không gian có chứa kho mã. Điều này không làm thay đổi những không gian mà vai trò neo |
-
-Lệnh chạy trong vai trò đầu tiên được khai báo trong `repos`, trừ khi `cwd` của nó chỉ định một vai trò khác. Khi vai trò đầu tiên đó có thể thiếu trong một không gian (nó không phải `required` cũng không phải vai trò neo duy nhất), mọi thành phần đều phải nêu vai trò của mình. Một thành phần có vai trò không bắt buộc và bị thiếu trong không gian sẽ bị bỏ qua: nó không khởi động và không có `{port.*}` hay `{url.*}`, nên một thành phần khác đọc các giá trị đó sẽ khiến việc khởi động thất bại.
-
-Thành phần thuộc vai trò bị `enabledWhen` tắt cũng bị bỏ qua theo cách tương tự, với một ngoại lệ: thành phần `cli` vẫn tham gia và chạy từ thư mục chính của bạn, vì công cụ được chỉ định theo tên của môi trường chứ không theo thư mục.
-
-## Đặt tên
-
-| Trường | Kiểu | Mặc định | Ý nghĩa |
-| --- | --- | --- | --- |
-| `template` | chuỗi | `{branch}` | Tên của môi trường. Trong một không gian PR, tên là `pr-<n>` |
-| `project` | chuỗi | tên của định nghĩa | Nhãn dự án trong URL định tuyến. Chữ cái thường, chữ số và dấu gạch ngang |
-| `maxLength` | số | `31` | Tên dài nhất, từ 1 đến 63. Tên dài hơn sẽ được rút gọn bằng một chuỗi băm |
-| `pool` | đối tượng | | Một tập tên cố định, dành cho các URL đăng ký trước, chẳng hạn như chuyển hướng OAuth: `{"names": "cc{n}", "size": 8}`. `names` phải chứa `{n}`, `size` ít nhất là 1 |
-
-## Định tuyến
-
-| Trường | Kiểu | Mặc định | Ý nghĩa |
-| --- | --- | --- | --- |
-| `mode` | `router` hoặc `tool` | `router` | `router`: bộ định tuyến của Control Center phục vụ các URL `*.localhost`. `tool`: proxy của chính công cụ phục vụ các tên máy của nó, đọc từ trạng thái của công cụ |
-| `domain` | chuỗi | | Bắt buộc với `tool`. Phải kết thúc bằng `.test`, `.localhost` hoặc `.internal`. URL được báo cáo nằm ngoài miền này sẽ bị loại bỏ |
-| `upstream` | chuỗi | | Chỉ với `tool`. `host:port` loopback của proxy của công cụ |
-| `tls` | bool | `false` | Chỉ với `tool`. Cho biết `upstream` có dùng TLS hay không |
-| `caFile` | chuỗi | | Chỉ với `tool`. CA xác minh `upstream`, nằm trong thư mục chính |
-
-Control Center không bao giờ suy ra tên máy của một công cụ và không bao giờ chỉnh sửa `/etc/hosts`.
-
-## Tùy chọn khởi động
-
-Mỗi tùy chọn trở thành một trường trên **Bắt đầu**.
-
-| Trường | Kiểu | Mặc định | Ý nghĩa |
-| --- | --- | --- | --- |
-| `key` | chuỗi | bắt buộc | Chữ cái thường, chữ số và `_`, tối đa 32 ký tự |
-| `type` | `bool`, `enum`, `multi` hoặc `string` | `string` | `enum` chọn một trong các `values`, `multi` chọn nhiều giá trị |
-| `label` | chuỗi | khóa | Nhãn mà biểu mẫu hiển thị |
-| `values` | danh sách | | Bắt buộc với `enum` và `multi`, bị từ chối với các loại khác |
-| `default` | bất kỳ | | Giá trị mặc định |
-| `agentDefault` | bất kỳ | | Giá trị mặc định khi agent khởi động |
-| `visibleWhen` | điều kiện | | Chỉ hiển thị tùy chọn khi một điều kiện trên một tùy chọn khai báo phía trên nó đúng, chẳng hạn như `opt.mode == desktop`. Tùy chọn bị ẩn sẽ lấy giá trị mặc định, bất kể giá trị nào đã được gửi hoặc lưu |
-
-Giá trị `multi` được hiển thị dưới dạng một danh sách các giá trị ngăn cách bằng dấu phẩy.
-
-## Kiểm tra máy chủ
-
-Các dòng cho biết máy chủ đã sẵn sàng hay chưa, được hiển thị cùng định nghĩa và trước **Bắt đầu**. Mỗi dòng có đúng một trong `command` và `file`. Lệnh chạy trên máy chủ, trong bản sao của vai trò đầu tiên, tối đa 30 giây, và có thể đọc `{home}`, `{repo.<role>}` và `{source.<role>}` (cả hai đều là bản sao). Kiểm tra có chạy lệnh sẽ khiến định nghĩa [chạy trên máy chủ](#ai-có-thể-lưu-một-định-nghĩa).
-
-| Trường                     | Kiểu            | Ý nghĩa                                                            |
+| Trường cấp cao nhất | Kiểu / Mặc định | Mục đích |
 | --- | --- | --- |
-| `id` | chuỗi | Bắt buộc, duy nhất |
-| `label` | chuỗi | Nội dung hiển thị, mặc định là id |
-| `command` | lệnh | Đạt khi thoát với mã 0, hoặc khi `expectOutput` khớp |
-| `expectOutput` | chuỗi | Một biểu thức chính quy trên stdout. Chỉ dùng với `command` |
-| `file` | chuỗi | Đạt khi tệp này tồn tại |
-| `hint` | chuỗi | Cần làm gì khi kiểm tra thất bại |
-| `fix` | chuỗi | Một lệnh được cung cấp để sao chép |
-
-## Chính sách
-
-| Trường | Kiểu | Mặc định | Ý nghĩa |
-| --- | --- | --- | --- |
-| `autoCreate` | `off`, `prSpaces` hoặc `allSpaces` | `off` | Khi nào môi trường tự khởi động |
-| `followPrHead` | bool | `true` | Đồng bộ và làm mới môi trường PR khi đầu PR thay đổi |
-| `idleStopMinutes` | số | `240` | Dừng sau khoảng thời gian này khi nhàn rỗi. `0` tắt tính năng dừng khi nhàn rỗi |
-| `maxRunning` | số | `6` | Số môi trường đang chạy của định nghĩa này. Khi đạt giới hạn, **Bắt đầu** sẽ đề nghị dừng môi trường được dùng gần đây nhất. `0` nghĩa là không giới hạn |
-| `forkPrs` | `rig`, `approval` hoặc `deny` | xem [Pull request từ fork](#pull-request-từ-fork) | Cách không gian của một PR từ fork chạy |
-| `rigTtlHours` | số | `24` | Thời gian tồn tại của VM khi đặt vị trí rig, từ 1 đến 720 |
-
-## Thành phần
-
-Một danh sách có thứ tự. Mỗi thành phần chờ thành phần trước sẵn sàng, trừ khi `after` nêu các thành phần khác, và việc dừng chạy theo thứ tự ngược lại.
-
-| Loại | Ai chạy | Dùng cho |
-| --- | --- | --- |
-| `compose` | Trình điều khiển compose của Control Center | Mọi tệp compose. Mỗi môi trường một tệp |
-| `cli` | Công cụ của bạn. Control Center gọi các động từ đã ánh xạ và đọc JSON | Công cụ tự quản lý vòng đời, tên miền và dữ liệu |
-| `process` | Control Center, trong phiên terminal được giám sát | Máy chủ phát triển và worker |
-| `task` | Control Center, một lần cho mỗi trình kích hoạt | Cài đặt, di chuyển dữ liệu, kiểm thử |
-| `app` | Control Center, khi ai đó nhấp **Khởi chạy** | Ứng dụng máy tính |
-
-### Trường mà mọi loại đều có
-
-| Trường                     | Kiểu            | Ý nghĩa                                                            |
-| --- | --- | --- |
-| `kind` | chuỗi | Bắt buộc |
-| `id` | chuỗi | Bắt buộc, duy nhất. Chữ cái thường, chữ số, `_` và `-`, bắt đầu bằng một chữ cái, tối đa 48 ký tự |
-| `label` | chuỗi | Nội dung hiển thị |
-| `enabledWhen` | điều kiện | Bỏ thành phần này trừ khi điều kiện đúng |
-| `after` | danh sách | Các thành phần cần chờ thay cho thành phần trước: các thành phần trước đó khởi động cùng stack. Không dùng cho `app` |
-| `cwd` | đối tượng | `{"role": "e2e", "path": "packages/ui"}`. Cả hai khóa đều không bắt buộc. `path` phải nằm trong worktree |
-| `env` | đối tượng | Biến cho thành phần này. Chúng ghi đè `env` của định nghĩa |
-
-`process`, `task` và `app` cũng nhận `port` (một tên cổng, chẳng hạn `"web"`) hoặc `ports` (một danh sách). Control Center tự chọn số cổng. `compose` và `cli` từ chối cả hai: cổng của compose lấy từ tệp compose, còn công cụ tự báo cổng của nó.
-
-### `compose`
-
-| Trường | Kiểu | Mặc định | Ý nghĩa |
-| --- | --- | --- | --- |
-| `file` | chuỗi | được phát hiện | Tệp compose, tương đối với kho mã |
-| `services` | danh sách | mọi dịch vụ | Các dịch vụ cần chạy |
-| `build` | bool | `true` | Build image khi khởi động và khi làm mới |
-| `healthchecks` | đối tượng | | Tên dịch vụ sang argv, chẳng hạn `{"postgres": ["pg_isready", "-U", "postgres"]}`. Cho phép một dịch vụ không có healthcheck riêng chặn thành phần tiếp theo. Nếu không có, một container đang chạy được tính là sẵn sàng |
-| `http` | danh sách | được dò | Các dịch vụ có cổng là HTTP |
-| `timeout` | số | `300` | Số giây chờ đến khi sẵn sàng |
-
-Mỗi lần khởi động và làm mới đều chạy `up` với `--remove-orphans`, nên một dịch vụ bị xóa khỏi tệp sẽ dừng và giải phóng cổng của nó. Cổng compose chỉ liên kết với `127.0.0.1`.
-
-### `cli`
-
-| Trường | Kiểu | Mặc định | Ý nghĩa |
-| --- | --- | --- | --- |
-| `verbs` | đối tượng | bắt buộc | Động từ sang lệnh. `create`, `status` và `destroy` là bắt buộc. Còn có `start`, `stop`, `reset`, `list`, `logs`, `exec` |
-| `statusMap` | đối tượng | | Cách đọc JSON `status` của công cụ. Nếu không có, `status` phải in ra [hợp đồng gốc](#hợp-đồng-trạng-thái) |
-| `keepsDataOnStop` | bool | `true` | `false` tắt tính năng dừng khi nhàn rỗi và thêm cảnh báo mất dữ liệu vào **Dừng** |
-| `readyTimeout` | số | `600` | Số giây thăm dò `status` để chờ sẵn sàng |
-| `timeouts` | đối tượng | | Số giây cho mỗi động từ, chẳng hạn `{"create": 900}` |
-| `interactive` | danh sách | | Các động từ, trong số `create`, `start` và `reset`, có thể yêu cầu nhập liệu trên terminal. Xem [Mã thoát](#mã-thoát) |
-| `agentPassthrough` | đối tượng | | Các lệnh công cụ mà agent được phép chạy. Xem [Chuyển tiếp cho agent](#chuyển-tiếp-cho-agent) |
-
-Hành vi của động từ:
-
-- Control Center chọn `create` hoặc `start` dựa trên trạng thái mà nó đọc được: `missing` dẫn đến `create`, còn `stopped` và `failed` dẫn đến `start`.
-- Lệnh `destroy` thất bại vẫn xóa môi trường khi `status` sau đó báo `missing`.
-- Với `list`, một môi trường mà công cụ đã mất sẽ được đánh dấu là không còn khi tên của nó không có trong đầu ra `list` và `status` sau đó báo `missing`. Đầu ra không đọc được dưới dạng danh sách sẽ không thay đổi gì.
-- `logs` nhận `{service}`, `{tail}` và `{follow}`. `exec` nhận `{service}` và `{command}`. `{service}` phải là một từ không bắt đầu bằng `-`, và là một trong các dịch vụ mà công cụ báo cáo lần gần nhất khi nó có báo cáo.
-
-`statusMap` đọc JSON của công cụ bằng JSON pointer, trong đó `*` khớp với mọi phần tử:
-
-| Trường | Ý nghĩa |
-| --- | --- |
-| `state` | Bắt buộc. Các quy tắc có thứ tự, quy tắc khớp đầu tiên được dùng: `{"when": <condition>, "state": "ready", "message": "…"}`. Quy tắc không có `when` luôn khớp |
-| `detail` | Văn bản với các thay thế `{/pointer}` |
-| `warnings` | `{"when": <condition>, "message": "…"}` |
-| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
-| `services` | Pointer tới tên các dịch vụ |
-| `list` | Pointer tới các tên trong đầu ra `list` |
-| `missingErrorCodes` | Các mã lỗi cho biết môi trường không tồn tại |
-
-Một điều kiện là `{"path": "/p", "equals": value}`, hoặc `{"any": "/p", "where": {…}}` hoặc `{"none": "/p", "where": {…}}`.
-
-### `process`
-
-| Trường | Kiểu | Mặc định | Ý nghĩa |
-| --- | --- | --- | --- |
-| `command` hoặc `script` | lệnh | bắt buộc | Thứ cần chạy |
-| `endpoint` | đối tượng | | `{"role": "web", "label": "…", "primary": true}`. Cần một cổng đã khai báo. Cấp cho tiến trình một URL và làm cho `{url.<role>}` khả dụng. Mỗi môi trường chỉ có một endpoint chính |
-| `ready` | đối tượng | | `http` (một URL đầy đủ), `tcp` (`host:port`) hoặc `logMatch` (biểu thức chính quy), cùng với `expectBelow` (mã trạng thái HTTP dưới mức này được tính là đang chạy, từ 200 đến 600, mặc định 500) và `timeout` (giây, mặc định 120). Nếu không có, đã khởi động được tính là sẵn sàng |
-| `restart` | `on-failure`, `always` hoặc `never` | `on-failure` | `on-failure` khởi động lại với độ trễ tăng dần và từ bỏ sau nhiều lần thất bại |
-| `restartOn` | danh sách | | Glob. Một đồng bộ làm thay đổi đường dẫn khớp sẽ khởi động lại tiến trình |
-
-Tiến trình có cổng cũng nhận `PORT` và `HOST=127.0.0.1`. Mỗi tiến trình là một thẻ terminal; đóng thẻ không dừng tiến trình.
-
-### `task`
-
-| Trường | Kiểu | Mặc định | Ý nghĩa |
-| --- | --- | --- | --- |
-| `command` hoặc `script` | lệnh | bắt buộc | Thứ cần chạy |
-| `when` | danh sách | bắt buộc | [Trình kích hoạt](#trình-kích-hoạt-tác-vụ) |
-| `onChange` | danh sách | | Glob cho trình kích hoạt `change` |
-| `timeout` | số | `300`, hoặc `120` với `archive` | Số giây |
-
-### `app`
-
-| Trường | Kiểu | Mặc định | Ý nghĩa |
-| --- | --- | --- | --- |
-| `command` hoặc `script` | lệnh | bắt buộc | Tệp nhị phân cần khởi chạy. Hãy khởi chạy trực tiếp: `open -a` làm tiến trình rời khỏi cây tiến trình và ứng dụng hiển thị là thất bại |
-| `prepare` | chuỗi | | Một tác vụ chạy trước mỗi lần khởi chạy, chẳng hạn một bước build |
-| `isolate` | `home` | | Một thư mục chính riêng qua `HOME`, `XDG_*` và `CFFIXED_USER_HOME`, để các bản sao từ hai không gian có thể chạy song song. Chỉ áp dụng cho tiến trình được khởi chạy. `NSUserDefaults` không được cách ly |
-| `input` | `background` hoặc `foreground` | `background` | Cách đầu vào của agent được gửi tới: gửi vào tiến trình, hoặc kích hoạt cửa sổ và chiếm con trỏ |
-
-Một ứng dụng chỉ khởi động khi nhấn **Khởi chạy** (hoặc `environment_launch_app`). `enabledWhen` áp dụng cho ứng dụng và tác vụ `prepare` của nó. Ứng dụng được tính là đang chạy khi bất kỳ tiến trình nào trong nhóm tiến trình của nó còn chạy. Nếu mọi thứ thoát trong khoảng 5 giây sau khi khởi chạy, ứng dụng hiển thị là thất bại kèm các dòng nhật ký cuối; sau đó, thoát sạch sẽ hiển thị là đã đóng, còn sự cố thì hiển thị các dòng nhật ký cuối, và cả hai đều không khởi động lại. Khi máy chủ khởi động lại, ứng dụng bị đóng, còn dừng khi nhàn rỗi thì không ảnh hưởng đến ứng dụng.
-
-Ứng dụng chỉ chạy trên macOS và Linux, không chạy trên Windows. Trên macOS, máy chủ cần **Ghi màn hình** và **Trợ năng**, và máy chủ cần có phiên GUI.
-
-## Trình kích hoạt tác vụ
-
-| Trình kích hoạt | Chạy khi |
-| --- | --- |
-| `provision` | Khi worktree của vai trò được tạo, trong mọi không gian, có hoặc không có môi trường |
-| `create` | Một lần cho mỗi môi trường, và lại chạy sau khi đặt lại |
-| `start` | Mỗi lần khởi động |
-| `change` | Sau khi đồng bộ, khi đường dẫn đã đổi khớp với `onChange` |
-| `manual` | Theo yêu cầu: **Chạy**, `cc-env run <id>` hoặc `environment_run_task` |
-| `archive` | Ngay trước khi worktree của vai trò bị hủy |
-
-`provision` và `archive` đi theo worktree, không đi theo môi trường:
-
-| | `provision` | `archive` |
-| --- | --- | --- |
-| Khi lỗi | Cấp phát thất bại và worktree bị hủy | Được ghi lại, không bao giờ chặn việc xóa |
-| Thời gian chờ mặc định | 5 phút | 2 phút |
-| Thấy | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | Giống vậy |
-
-- Chúng không thể dùng `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` hoặc `enabledWhen`, và không nhận `env` của định nghĩa.
-- Chỉ một định nghĩa được giữ các tác vụ `provision` và `archive` cho một kho mã.
-- Một tác vụ chạy cho worktree của vai trò trong `cwd` của nó.
-- **Chạy kiểm thử** đặt `CC_SCRIPT_TEST=1`. Lần thử lại bắt đầu từ một worktree sạch.
-- Chúng làm cho định nghĩa [chạy trên máy chủ](#ai-có-thể-lưu-một-định-nghĩa), bất kể vị trí đặt của nó.
-
-Một tác vụ không có gì để làm trong một lần khởi động sẽ hiển thị **Nhàn rỗi** và không được liệt kê trong các bước của lần khởi động đó.
-
-## Lệnh
-
-| Dạng | Chạy |
-| --- | --- |
-| `["pnpm", "dev", "--port", "{port.web}"]` | argv, không qua shell |
-| `{ "if": "<condition>", "args": [...] }` bên trong một danh sách argv | Chỉ những đối số đó khi điều kiện đúng |
-| `"pnpm install && pnpm dev"` hoặc `{ "shell": "…" }` | `bash -lc` |
-| `"script": ["line 1", "line 2"]` (thay cho `command`) | `bash -lc`, từng dòng một theo thứ tự |
-
-Placeholder chỉ được thay thế trong argv. Một placeholder nằm trong văn bản shell, hoặc trong văn bản script nội tuyến (`sh -c`, `python -c`, `node -e` và tương tự), sẽ bị từ chối: hãy đọc biến `CC_ENV_*` thay thế. Một placeholder không xác định trong một thành phần tham gia sẽ dừng việc khởi động trước khi có gì chạy.
-
-Một điều kiện là `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` hoặc `opt.mode != desktop`. Giá trị thiếu được tính là sai. Trong các động từ `cli`, `interactive` đúng khi động từ đang chạy trên terminal, còn `service` và `follow` là các giá trị mà `logs` nhận.
-
-## Placeholder
-
-| Placeholder | Giá trị |
-| --- | --- |
-| `{name}` | Tên của môi trường |
-| `{id}` | Id của môi trường |
-| `{branch}` | Nhánh |
-| `{stateDir}` | Thư mục trạng thái của môi trường |
-| `{home}` | Thư mục chính của người dùng máy chủ |
-| `{repo.<role>}` | Worktree của vai trò, hoặc bản sao của bạn khi dùng `useSource` |
-| `{source.<role>}` | Bản sao đã đăng ký của vai trò |
-| `{port.<key>}` | Một cổng đã khai báo |
-| `{port.<service>.<port>}` | Cổng máy chủ của một dịch vụ compose, chẳng hạn `{port.postgres.5432}` |
-| `{url.<role>}` | URL của endpoint tiến trình |
-| `{opt.<key>}` | Một tùy chọn khởi động |
-
-## Biến
-
-Mọi lệnh và terminal của không gian đều nhận:
-
-| Biến | Giá trị |
-| --- | --- |
-| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Như các placeholder |
-| `CC_ENV_URL` | URL của endpoint chính |
-| `CC_ENV_PORT_<KEY>` | Mỗi cổng, chẳng hạn `CC_ENV_PORT_WEB` hoặc `CC_ENV_PORT_POSTGRES_5432` |
-| `CC_ENV_URL_<ROLE>` | URL của mỗi endpoint |
-| `CC_ENV_OPT_<KEY>` | Mỗi tùy chọn |
-| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | Worktree và bản sao đã đăng ký của mỗi vai trò |
-| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | Worktree và bản sao của chính lệnh |
-| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | Không gian. `CC_SPACE_REPOS` là JSON |
-| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | Trong các không gian PR |
-| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | Với một thành phần compose, để `docker compose exec` trong một tác vụ trỏ đúng dự án |
-| `CC_ENV_INTERACTIVE=1` | Khi một động từ đang chạy trên terminal |
-| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | Trong khi **Chạy kiểm thử** |
-
-Khóa được viết hoa, và mọi ký tự không phải chữ cái hay chữ số đều được đổi thành `_`. Trong `env`, bạn không thể đặt `PATH`, `HOME`, bất kỳ tên `CC_*` nào, hoặc một biến làm thay đổi mã mà tiến trình tải (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` và tương tự). `NODE_OPTIONS` được phép khi chỉ đặt `--max-old-space-size` hoặc `--max-semi-space-size`.
-
-## Cổng và URL
-
-- Cổng máy chủ lấy từ 42000 đến 49999, theo khối 32 cho mỗi không gian, và giữ nguyên trong suốt vòng đời của môi trường.
-- Các endpoint HTTP có URL trên bộ định tuyến của máy chủ, bộ định tuyến này lắng nghe trên một cổng loopback: `http://<endpoint>--<name>--<project>.localhost:<router port>`, chẳng hạn `http://web--fix-login--shop.localhost:7355`. Trong Browser (VM), `https://web--fix-login--shop.localhost/` trỏ tới cùng tuyến đó.
-- Toàn bộ nhãn giữ trong 63 ký tự; các tên dài sẽ được rút gọn bằng một chuỗi băm.
-- Hai endpoint không chia sẻ chung miền cha, nên một cookie không thể trải qua cả hai.
-- Agent trong sandbox truy cập trực tiếp các cổng của chúng và tên máy chủ của environment qua proxy của lần chạy.
-
-## Vị trí trong rig
-
-`"placement": "rig"` chạy các thành phần `compose` và `task` trong một microVM riêng. Một định nghĩa có thành phần `process`, `cli` hoặc `app` sẽ bị từ chối. Tệp compose chạy nguyên trạng, không có socket Docker của máy chủ và không có thông tin xác thực của người vận hành. Worktree được gắn trực tiếp.
-
-| Giới hạn | Giá trị |
-| --- | --- |
-| Kiến trúc | Khách arm64 trên Apple Silicon; các image chỉ có amd64 sẽ không chạy |
-| Registry | Truy cập mạng chỉ giới hạn ở các registry mà image của stack cần. Một image nằm ngoài các registry công khai đã biết sẽ bị từ chối trước khi VM khởi động; một kho lưu trữ riêng trên registry công khai sẽ lỗi khi pull |
-| Image nền | Một Dockerfile đặt tên image nền qua một biến thì không thể lập kế hoạch |
-| Đĩa | 16 GiB cho mọi image và volume, không thể điều chỉnh |
-| Bộ nhớ, vCPU | 4096 MB, 4 |
-| Vòng đời | `policy.rigTtlHours`, mặc định 24 giờ |
-| Lần khởi động đầu | Pull mọi image; rig đã dừng vẫn giữ đĩa của nó |
-
-## Pull request từ fork
-
-| `policy.forkPrs` | Tác dụng | Mặc định cho |
-| --- | --- | --- |
-| `rig` | Tệp compose chạy trong VM mà không hỏi | Định nghĩa chỉ có thành phần `compose` và `task` |
-| `approval` | Mỗi lần khởi động cần một quản trị viên không gian làm việc. Một phê duyệt chỉ áp dụng cho một commit đầu; khi đầu của fork bị đổi thì environment dừng | Mọi định nghĩa khác |
-| `deny` | Từ chối | Không có |
-
-- `seedFiles` không bao giờ được sao chép cho một fork. Tệp compose có bind tới tệp này sẽ báo lỗi thiếu tệp theo tên.
-- Tác vụ `provision` và `archive` bị bỏ qua trừ khi chính sách là `rig`, khi đó chúng chạy trong VM.
-- Ở vị trí host, tệp compose của fork bị từ chối khi nó vượt ra ngoài các container của nó: `privileged`, namespace của host hoặc `container:`, bind socket Docker, `devices`, `volumes_from`, bind, context build hoặc `env_file` nằm ngoài worktree của space, `build.ssh`, secret và config lấy từ tệp, volume và mạng bên ngoài, capability bổ sung, `security_opt` khác `no-new-privileges`, `include` từ xa, và mọi khóa không nằm trong danh sách cho phép. Ở các space khác, những mục này chỉ cảnh báo.
-
-## Ai có thể lưu một định nghĩa
-
-Một định nghĩa **chạy trên máy chủ** khi nó có vị trí host, một kiểm tra chạy một lệnh, hoặc một tác vụ `provision` hay `archive`.
-
-| Hành động | Ai |
-| --- | --- |
-| Lưu hoặc phê duyệt một định nghĩa chạy trên máy chủ, kể cả phiên bản mới của tệp đã liên kết | [Chủ máy chủ](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ) |
-| Lưu hoặc phê duyệt một định nghĩa chạy hoàn toàn trong rig | Một quản trị viên không gian làm việc |
-| Khởi động, dừng, khởi động lại, đặt lại hoặc hủy một environment, hoặc mở các terminal tiến trình của nó | Thành viên có quyền ghi trên mọi kho mã mà space mở ra |
-| Theo dõi một environment | Thành viên có quyền đọc trên space |
-
-Một định nghĩa chạy trên máy chủ chỉ chạy sau khi chủ máy chủ hiện tại đã lưu hoặc phê duyệt nó. Định nghĩa mà chủ máy chủ trước đó đã lưu thì phải chờ phê duyệt.
-
-Tệp repo đã liên kết chỉ được đọc từ nhánh mặc định. Một phiên bản mới hơn sẽ hiển thị **Có bản cập nhật** và không thay đổi gì cho đến khi được phê duyệt.
-
-## Agent
-
-Một lần chạy trong space có định nghĩa đủ điều kiện sẽ có `cc-env` trên `PATH` của nó. Space được lấy từ lần chạy.
-
-| Lệnh | Công cụ | Thực hiện |
-| --- | --- | --- |
-| `cc-env status` | `environment_status` | Trạng thái, endpoint và thành phần |
-| `cc-env up` | `environment_up` | Khởi động |
-| `cc-env down` | `environment_down` | Dừng |
-| `cc-env reset` | `environment_reset` | Đặt lại dữ liệu |
-| `cc-env destroy` | `environment_destroy` | Hủy |
-| `cc-env restart <process>` | `environment_restart` | Khởi động lại một tiến trình hoặc dịch vụ |
-| `cc-env logs <name>` | `environment_logs` | Đọc log |
-| `cc-env exec <service> -- <cmd>` | `environment_exec` | Chạy một lệnh trong một dịch vụ |
-| `cc-env run <task> -- <args>` | `environment_run_task` | Chạy một tác vụ |
-| | `environment_launch_app` | Khởi chạy một ứng dụng |
-| | `environment_stop_app` | Dừng một ứng dụng |
-
-Mọi lệnh ngoại trừ `status` và `logs` đều khai báo **Chạy lệnh trên máy chủ** (`hostExecution`), lệnh này hỏi trước theo mặc định và bị từ chối ở các chế độ chỉ đọc. Up, down, reset, destroy và restart còn khai báo **Điều khiển một enclosure (rig)** (`enclosureControl`). `cc-env` và shim `docker` không khả dụng trên Windows.
-
-### Shim `docker`
-
-Với một thành phần compose, `docker compose` chỉ truy cập được tới project compose riêng của environment này trên máy chủ, với các lệnh con và tùy chọn sau. Mọi thứ khác thoát với mã 5 kèm thông báo “không khả dụng trong các lần chạy agent của Control Center”.
-
-| Lệnh con | Tùy chọn |
-| --- | --- |
-| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
-| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
-| `exec` | `-T`, `--no-tty`, `--no-TTY` (luôn không dùng TTY) |
-| `port` | `--protocol`, `--index` |
-| `restart` | `-t`, `--timeout`, `--no-deps` |
-| `top` | không có |
-
-Không được đặt cờ nào trước lệnh con, và mỗi tùy chọn phải được viết đầy đủ riêng.
-
-### Chuyển tiếp cho agent
-
-Khối `agentPassthrough` trên một thành phần `cli` cho phép agent chạy công cụ trực tiếp. Mỗi lệnh chạy trên máy chủ và mang **Chạy lệnh trên máy chủ**.
-
-```jsonc
-"agentPassthrough": {
-  "binary": "acme",
-  "allow": [
-    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
-    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
-    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
-      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
-  ]
-}
-```
-
-| Trường | Ý nghĩa |
-| --- | --- |
-| `binary` | Tên lệnh trần |
-| `allow[].argv` | Các đối số đầu cần khớp. `a\|b` khớp với một trong hai |
-| `allow[].maps` | Thao tác mà chính sách áp dụng (`status`, `up`, `logs` …) |
-| `allow[].positionalName` | Chỉ số của đối số bị buộc thành tên environment của space này |
-| `allow[].nameFilter` | Lọc đầu ra JSON theo environment này |
-| `allow[].pathFlags` | Các cờ mà giá trị phải phân giải nằm trong worktree của lần chạy |
-| `allow[].denyFlags` | Các cờ bị từ chối |
-
-Một lệnh không khớp quy tắc nào sẽ thoát với mã 5.
-
-## Hợp đồng trạng thái
-
-Thành phần `cli` không có `statusMap` mong đợi `cc-env/1`. `status` in một đối tượng JSON duy nhất ra stdout:
-
-```json
-{
-  "state": "ready",
-  "detail": "migrations applied, HTTP 200",
-  "endpoints": [
-    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
-    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
-  ],
-  "services": ["server", "postgres"],
-  "needsRecreate": false,
-  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
-}
-```
-
-- `state` là `ready`, `starting`, `stopped`, `failed`, `missing` hoặc `degraded`. Báo `missing` với mã thoát 0: một `status` thất bại được tính là `failed`.
-- Chỉ cần `state`. Các trường không xác định bị bỏ qua. Đầu ra không phân tích được sẽ hiển thị là degraded, với văn bản thô làm chi tiết.
-- URL phải là loopback, `*.localhost` hoặc nằm dưới `routing.domain`, nếu không sẽ bị loại bỏ.
-- `needsRecreate: true` hiện **Tạo lại**, thao tác này bỏ dữ liệu. Control Center không bao giờ tự hành động theo giá trị này.
-- `list` in một mảng JSON gồm các tên, hoặc các đối tượng có `name`.
-
-### Mã thoát
-
-Các mã này áp dụng cho mọi động từ và tác vụ.
-
-| Mã | Ý nghĩa |
-| --- | --- |
-| 0 | OK |
-| 3 | Cần một câu trả lời tại terminal, chẳng hạn mật khẩu `sudo`. Một động từ trong `interactive` sẽ chạy lại trên tab terminal **Thiết lập môi trường** dành cho người đã nhấn **Bắt đầu**, với `CC_ENV_INTERACTIVE=1`, và quá trình khởi động tiếp tục khi nó thoát với mã 0 (terminal dừng chờ sau 20 phút). Nếu không, **Chạy trong terminal** mở một terminal của space với `command` của công cụ được gõ sẵn nhưng chưa chạy. Control Center không bao giờ chạy `sudo` và không bao giờ trả lời một lời nhắc |
-| 4 | Cần đăng nhập. `command` của công cụ cho biết cách |
-| 5 | Thứ mà nó phụ thuộc không khả dụng, chẳng hạn runtime container không chạy |
-| Khác | Thất bại |
-
-Mã 3, 4 và 5 không phải là lỗi: environment hiển thị **Cần thao tác**, và lần khởi động tiếp theo tiếp tục từ chỗ lần đó đã dừng. Một lần khởi động do agent hoặc do tự động không bao giờ mở terminal.
-
-### Dòng tiến trình
-
-Tiến độ được gửi tới stderr dưới dạng JSON phân tách theo dòng:
-
-```json
-{"type":"step","id":"images","label":"Pull images","state":"running"}
-{"type":"log","stream":"stdout","line":"postgres Pulled"}
-{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
-{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
-{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
-```
-
-| Loại | Tác dụng |
-| --- | --- |
-| `step` | Hiển thị dưới hàng của thành phần. `state` là `pending`, `running` (mặc định), `done` hoặc `failed`. Một bước có cùng `id` (chuỗi hoặc số, hoặc cùng `label` nếu không có id) sẽ thay thế bước trước đó; không có id thì mỗi bước mới sẽ kết thúc bước trước. Khi lệnh thoát, một bước đang running sẽ kết thúc theo cách lệnh đã kết thúc |
-| `log` | Một dòng đầu ra thuần văn bản |
-| `note` | Đi vào đầu ra của lần chạy. `"level": "warn"` cũng được giữ trên environment như một cảnh báo |
-| `error` | Là dòng cuối cùng, một lỗi có cấu trúc với `command` được đưa ra để sao chép và 12 dòng đầu ra cuối cùng. Nếu không có, 20 dòng stderr cuối cùng sẽ hiển thị |
-
-Bất cứ thứ gì không phải JSON đều là đầu ra log thuần văn bản.
-
-## Ví dụ
-
-### Ứng dụng compose
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "shop" },
-  "seedFiles": [".env"],
-  "components": [
-    { "kind": "compose", "id": "stack",
-      "services": ["postgres", "web"],
-      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
-    { "kind": "task", "id": "migrate", "when": ["create", "change"],
-      "onChange": ["db/migrations/**"],
-      "command": "docker compose exec -T web bin/migrate" },
-    { "kind": "task", "id": "test", "when": ["manual"],
-      "command": "docker compose exec -T web bin/test" }
-  ]
-}
-```
-
-### CLI tùy chỉnh
-
-Một công cụ `acme` giả định tự quản lý container, domain và TLS của nó. Control Center cung cấp `{name}` và tự học mọi thứ khác từ `status`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Acme",
-  "repos": {
-    "server": { "repoId": "<server>", "anchor": true, "required": true },
-    "web": { "repoId": "<web>", "anchor": true }
-  },
-  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
-               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
-  "components": [
-    { "kind": "cli", "id": "acme",
-      "verbs": {
-        "create":  ["acme", "env", "create", "{name}",
-                    { "if": "!interactive", "args": ["--json"] },
-                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
-        "start":   ["acme", "env", "start", "{name}"],
-        "stop":    ["acme", "env", "stop", "{name}"],
-        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
-        "reset":   ["acme", "env", "reset-db", "{name}"],
-        "status":  ["acme", "env", "status", "{name}", "--json"],
-        "list":    ["acme", "env", "ls", "--json"],
-        "logs":    ["acme", "env", "logs", "{name}",
-                    { "if": "service", "args": ["{service}"] },
-                    "--tail", "{tail}",
-                    { "if": "follow", "args": ["--follow"] }],
-        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
-      },
-      "interactive": ["create"],
-      "keepsDataOnStop": false,
-      "statusMap": {
-        "state": [
-          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
-          { "when": { "none": "/status/containers", "where": { "state": "running" } },
-            "state": "stopped" },
-          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
-          { "state": "starting" }
-        ],
-        "detail": "phase: {/status/phase}",
-        "warnings": [
-          { "when": { "path": "/status/dnsWorking", "equals": false },
-            "message": "Not resolvable on this host" }
-        ],
-        "endpoints": [
-          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
-          { "role": "db", "hostPort": "/ports/db" }
-        ],
-        "services": "/status/containers/*/service",
-        "list": "/*/slug",
-        "missingErrorCodes": ["env.not-found"]
-      } }
-  ]
-}
-```
-
-### Monorepo pnpm
-
-Các tiến trình và tác vụ, không có container. Ứng dụng web tìm API qua `{url.api}`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Monorepo",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "mono" },
-  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
-  "components": [
-    { "kind": "task", "id": "install", "when": ["provision", "change"],
-      "onChange": ["pnpm-lock.yaml"],
-      "command": ["pnpm", "install", "--frozen-lockfile"] },
-    { "kind": "process", "id": "api", "label": "API", "port": "api",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "dev"],
-      "endpoint": { "role": "api" },
-      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
-      "restartOn": ["pnpm-lock.yaml"] },
-    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "db:seed"] },
-    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
-      "cwd": { "path": "apps/web" },
-      "env": { "API_URL": "{url.api}" },
-      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
-      "endpoint": { "role": "web", "primary": true },
-      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
-    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
-  ]
-}
-```
-
-### Ứng dụng máy tính
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Studio",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [
-    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
-    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
-      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
-      "isolate": "home" }
-  ]
-}
-```
-
-### Chỉ tác vụ worktree
-
-Một repo không có stack thì không cần vai trò anchor.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Web",
-  "repos": { "app": { "repoId": "<id>" } },
-  "components": [
-    { "kind": "task", "id": "setup", "when": ["provision"],
-      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
-  ]
-}
-```
+| `contract` | `1` *(bắt buộc)* | Phiên bản lược đồ |
+| `name` | `string` *(bắt buộc)* | Tên hiển thị |
+| `repos` | `object` *(bắt buộc)* | Bảng ánh xạ vai trò (`repoId`, `anchor`, `required`, `whenMissing`: `addToSpace`\|`useSource`\|`skip`, `enabledWhen`) |
+| `components` | `list` *(bắt buộc)* | Danh sách có thứ tự (`compose`, `cli`, `process`, `task`, `app`). Các trường chung: `kind`, `id`, `label`, `enabledWhen`, `after`, `cwd`, `env`, `port`/`ports` *(process/task/app)* |
+| `naming` | `object` | `template` (`{branch}`), `project`, `maxLength` (`31`, 1–63), `pool` (`{names, size}`) |
+| `routing` | `object` | `mode` (`router` \| `tool`), `domain` (`.test`/`.localhost`/`.internal`), `upstream`, `tls`, `caFile` |
+| `options` | `list` | Các trường form khi khởi động (`key`, `type`: `bool`\|`enum`\|`multi`\|`string`, `label`, `values`, `default`, `agentDefault`, `visibleWhen`) |
+| `env` / `seedFiles` | `object` / `list` | Biến dùng chung (không được ghi đè `PATH`, `HOME`, `CC_*`, `LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` ngoại trừ cờ heap) / đường dẫn bị git bỏ qua, được sao chép từ checkout (bỏ qua với fork) |
+| `checks` | `list` | Kiểm tra sẵn sàng trên máy chủ (`id`, `label`, `command` + `expectOutput` hoặc `file`, `hint`, `fix`) |
+| `placement` | `host` \| `rig` | Mặc định `host`. `rig` chỉ cho phép `compose` + `task` (arm64 trên Apple Silicon, registry công khai, đĩa 16 GiB, 4096 MB / 4 vCPU) |
+| `policy` | `object` | `autoCreate` (`off`\|`prSpaces`\|`allSpaces`), `followPrHead` (`true`), `idleStopMinutes` (`240`), `maxRunning` (`6`), `forkPrs` (`rig`\|`approval`\|`deny`), `rigTtlHours` (`24`, 1–720) |
+
+### Các loại thành phần
+
+- **`compose`:** `file` (tự động phát hiện), `services`, `build` (`true`), `healthchecks`, `http`, `timeout` (`300s`). Gắn vào `127.0.0.1`, chạy `--remove-orphans`.
+- **`cli`:** `verbs` (`create`, `status`, `destroy` là bắt buộc; tùy chọn `start`, `stop`, `reset`, `list`, `logs`, `exec`), `statusMap` (con trỏ JSON), `keepsDataOnStop` (`true`), `readyTimeout` (`600s`), `timeouts`, `interactive`, `agentPassthrough`.
+- **`process`:** `command`/`script`, `endpoint` (`{role, label, primary}`), `ready` (`http`/`tcp`/`logMatch`, `expectBelow` 500, `timeout` 120s), `restart` (`on-failure`\|`always`\|`never`), `restartOn`.
+- **`task`:** `command`/`script`, `when` (`provision`, `create`, `start`, `change`, `manual`, `archive`), `onChange`, `timeout` (`300s`; `120s` cho `archive`). `provision`/`archive` đi theo worktree và yêu cầu chủ máy chủ.
+- **`app`:** `command`/`script` (binary trực tiếp, không dùng `open -a`), `prepare`, `isolate` (`home`), `input` (`background`\|`foreground`). Chỉ macOS và Linux.
+
+### Placeholder, biến và CLI của agent
+
+- **Placeholder (chỉ trong argv):** `{name}`, `{id}`, `{branch}`, `{stateDir}`, `{home}`, `{repo.<role>}`, `{source.<role>}`, `{port.<key>}`, `{port.<service>.<port>}`, `{url.<role>}`, `{opt.<key>}`.
+- **Biến môi trường:** `CC_ENV_NAME/ID/BRANCH/STATE_DIR/HOME/URL`, `CC_ENV_PORT_<KEY>`, `CC_ENV_URL_<ROLE>`, `CC_ENV_OPT_<KEY>`, `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>`, `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID/NAME/KIND/REPOS`, `CC_PR_NUMBER/REPO/HEAD_SHA/IS_FORK`, `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE`, `CC_ENV_INTERACTIVE`, `CC_ENV_TEST`, `CC_SCRIPT_TEST`.
+- **URL và cổng của router:** cổng `42000–49999` (32 mỗi space); URL `http://<endpoint>--<name>--<project>.localhost:<port>` (`https://…` trong Browser VM).
+- **Mã thoát (`cc-env/1`):** `0` OK, `3` cần terminal tương tác, `4` cần đăng nhập, `5` phụ thuộc không khả dụng, các mã khác là lỗi. Tiến trình phát JSON phân tách bằng dòng mới (`step`, `log`, `note`, `error`) ra stderr.
+- **`cc-env` và shim `docker`:** `status`, `up`, `down`, `reset`, `destroy`, `restart`, `logs`, `exec`, `run`. `docker compose` cho phép `ps`, `logs`, `exec -T`, `port`, `restart`, `top` (chỉ trong dự án này).
+- **Ai lưu/phê duyệt:** định nghĩa thực thi trên máy chủ yêu cầu **chủ sở hữu máy chủ**; định nghĩa chỉ dành cho rig cần **quản trị viên không gian làm việc**; khởi động, dừng, khởi động lại cần quyền ghi kho mã.
+
+## Rig
+
+### Bề mặt, image và mặc định
+
+| Bề mặt | Backend | Bộ nhớ / vCPU | TTL cứng / Nhàn rỗi | Egress được cô lập |
+| --- | --- | --- | --- | :---: |
+| **Terminal** | `smolvm` (`ubuntu:26.04`) | `512 MB` / `2` | `8 h` / `45 min` | Có |
+| **Trình duyệt** (`chromium`\|`firefox`\|`webkit`) | `smolvm` (`debian:trixie-slim`) | `2048 MB` (Chrome), `2560 MB` (FF/WK) / `2` | `2 h` / `15 min` | Có |
+| **Máy tính** | `qemu-hvf` / `qemu-kvm` (qcow2 XFCE) | `4096 MB` / `4` | `2 h` / `15 min` | Có |
+| **Android** | `android-emulator` (ADB) | `4096 MB` / `4` | `2 h` / `15 min` | Không |
+| **Trình mô phỏng iOS** | `ios-simulator` (CoreSimulator + WDA) | `4096 MB` / `4` | `2 h` / `15 min` | Không |
+| **Cửa sổ ứng dụng** | `host-window` (macOS/Linux) | — | — | Không |
+| **Môi trường** | `smolvm` | `4096 MB` / `4` (đĩa 16 GiB) | `rigTtlHours` (`24 h`) | Có |
+
+Ngân sách RAM của máy chủ mặc định là **12 GB** (các VM đang tạm dừng vẫn được tính). Cài đặt theo không gian làm việc: `rigs.smolvm.execImage`, `rigs.smolvm.browserImage`, `rigs.browser.egressHosts` (tối đa 100 máy chủ khớp chính xác hoặc có ký tự đại diện).
+
+### Động từ hành động và công cụ quản lý
+
+- **`computer_use`:** `screenshot`, `cursor_position`, `mouse_move`, `left/right/middle/double/triple_click`, `left_mouse_down/up`, `left_click_drag`, `scroll`, `key`, `hold_key`, `type`, `wait`, `set_display`, `clipboard_read/write`.
+- **`browser_use`:** `navigate`, `reload`, `stop_loading`, `click`, `fill`, `type`, `key`, `scroll`, `mouse_move`, `drag`, `left_mouse_down/up`, `extract` (`a11y`\|`dom`\|`console`), `screenshot`, `set_viewport`, `history`, `wait_for`, `clipboard_read/write`, `evaluate` (≤12 KiB), `tabs`, `network`, `cookies_clear`, `permission_respond`.
+- **`mobile_use`:** `tap`, `swipe`, `type`, `key`, `rotate`, `screenshot`, `ui_dump`, `install_apk`, `start/stop/clear_app_data/uninstall_app`, `open_url`, `shell` (argv).
+- **`ios_use`:** `tap`, `swipe`, `type`, `key`, `home`, `lock`, `unlock`, `rotate`, `screenshot`, `ui_dump`, `install_app`, `start/stop/uninstall_app`, `open_url`, `spawn` (argv).
+- **`app_use`:** `list_windows`, `read_ui`, `select_window`, cùng các động từ của `computer_use` trừ `set_display`/`clipboard_*`.
+- **Công cụ quản lý:** `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Cổng, egress, clipboard, vòng đời và lưu trữ
+
+- **Cổng khách được dành riêng:** `7911` (bộ ghép kênh terminal), `9222`/`9223` (tự động hóa trình duyệt), `80`/`443` (miền phát triển trình duyệt). Tự động phát hiện cổng mỗi ~4 giây, tối đa **16** cổng mỗi rig; miền phát triển dùng `*.test`/`*.localhost` với CA EC P-256 cục bộ (`<dataDir>/rigs/tls/`).
+- **Mặc định egress:** Terminal = nền phát triển + apt + forge kho mã; Browser = `usectrl.dev` + `rigs.browser.egressHosts`; Computer = trống; Environment = registry image; Mobile = không giới hạn.
+- **Tuyến clipboard/tệp:** `GET`/`POST /rig/clipboard/<rigId>` (ảnh ≤16 MB), `POST`/`GET /rig/files/<rigId>` (≤64 tệp, ≤256 MB mỗi tệp, ≤512 MB mỗi lần thả). Thư mục thả: `~/Drops` (desktop), `~/drops` (terminal), `/tmp/cc-drops` (trình duyệt).
+- **Giai đoạn và lý do đóng:** `provisioning`, `ready`, `parked`, `closing`, `closed` (nhật ký kiểm tra 30 ngày), `failed`. Lý do đóng: `requested`, `idleTimeout`, `memoryPressure`, `ttlExpired`, `conversationEnded`, `workspaceGone`, `serverShutdown`, `backendFailure`.
+- **Lưu trữ và sự kiện:** `rig_sessions`, `rig_action_log` (văn bản đã gõ được che thành độ dài + hash); `rigs/{images,smolvm,smolvm-packs,tls,run}/`; các sự kiện `RigClosedEvent`, `RigControlChanged`, `RigReaped`.
 
 ## Xem thêm
 
-- [Thiết lập môi trường](/vi-VN/so-tay/huong-dan-thuc-hanh/moi-truong/)
-- [Tham chiếu rig](/vi-VN/so-tay/tham-chieu/rigs/)
-- [Ủy quyền](/vi-VN/so-tay/khai-niem/uy-quyen/)
-- [Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)
+- [Môi trường phát triển và cổng cục bộ](/vi-VN/so-tay/huong-dan-thuc-hanh/moi-truong/)
+- [Kiểm thử trên máy dùng một lần (rig)](/vi-VN/so-tay/huong-dan-thuc-hanh/su-dung-rigs/)
+- [Rig (máy dùng một lần)](/vi-VN/so-tay/khai-niem/rigs/)

@@ -1,116 +1,45 @@
 ---
-title: Recenzja AI
-description: Jak pull request staje się zrecenzowanym pull requestem — przestrzenie recenzji, węzły recenzji i konsensus recenzentów, kohorty i osie, werdykt Ship/Hold/Block oraz dlaczego publikowanie pozostaje krokiem, który wykonujesz sam.
+title: Recenzja pull requestów przez AI
+description: Jak potok pr_review zamienia diffy w ustrukturyzowane ustalenia i werdykty Ship/Hold/Block oraz jak @usectrl działa z poziomu GitHuba bez webhooków.
 slug: pl-PL/podrecznik/koncepcje/recenzja-ai
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## Kształt recenzji
-
-Recenzja AI to jedno uruchomienie wbudowanego potoku `pr_review` względem jednego otwartego pull requesta. Potok otwiera przestrzeń recenzji PR-a, rozgałęzia agentów-recenzentów, którzy czytają diff w izolowanym checkoutcie tej przestrzeni, każdy zgłasza swoje ustalenia jako ustrukturyzowane **węzły recenzji**, agent prowadzący sprawdza je względem kodu i scala w przewodnik te, które się utrzymują, a finalizator oblicza jeden werdykt: **Ship**, **Hold** lub **Block**.
-
-## Jedna przestrzeń recenzji na PR
-
-Każdy pull request ma jedną przestrzeń recenzji, wyewidencjonowaną w stanie head PR-a. Każdy recenzent zamieszcza wpisy w swoim nazwanym strumieniu wewnątrz tej przestrzeni, a werdykt jest obliczany dla całej przestrzeni, nigdy dla strumienia jednego recenzenta.
-
-## Poziomy recenzji
-
-Recenzja działa na jednym z trzech poziomów. Domyślny ustawia się w **Ustawienia → Obszar roboczy → Ogólne**, na karcie **Zasady obszaru roboczego**, a **Zapytaj AI** może wybrać inny dla jednego pull requesta.
-
-- `light` uruchamia tylko recenzenta inżyniera i zwija ustalenia o poziomie niższym niż poważne albo wstrzymane przy pewności poniżej 80%
-- `balanced`, domyślny, dodaje recenzentów QA i architekta oraz zwija ustalenia o poziomie niższym niż drobne albo wstrzymane przy pewności poniżej 70%. Zmiana dotycząca wyłącznie dokumentacji pomija QA i architekta, a zmienione ścieżki wyglądające na wrażliwe pod względem bezpieczeństwa lub wydajności dodają recenzenta bezpieczeństwa lub wydajności
-- `thorough` uruchamia wszystkich pięciu recenzentów i zwija tylko ustalenia wstrzymane przy pewności poniżej 50%
-
-Ustalenie krytyczne lub poważne nigdy nie jest zwijane, a żaden poziom nie usuwa ustaleń: poziom, który pokazuje mniej, nadal zapisuje ich tyle samo.
+Każdy otwarty pull request dostaje jedną **przestrzeń recenzji**, pobraną na head PR. Uruchomienie recenzji AI wykonuje domyślny potok `pr_review`: wyspecjalizowani recenzenci sprawdzają diff, zapisują ustrukturyzowane **węzły recenzji** (`add_review_node`), agent wiodący weryfikuje każde ustalenie względem kodu, a finalizator wylicza **Ship**, **Hold** albo **Block**.
 
 ## Najpierw znajdź, potem filtruj
 
-Recenzentom poleca się zgłaszać każdy problem, który potrafią poprzeć kodem, także te, co do których nie są pewni, i podać, jak pewni są. Usunięcie błędnego ustalenia jest tanie: agent prowadzący sprawdza każde z nich względem kodu. Prawdziwy problem, który recenzent zatrzymał dla siebie, przepada bezpowrotnie, bo nikt dalej nie może sprawdzić ustalenia, które nigdy nie zostało zgłoszone. Dlatego zadania są podzielone: recenzenci znajdują, agent prowadzący usuwa to, co się nie utrzymuje, a poziom recenzji decyduje, co zostanie pokazane.
+Recenzenci mają zgłaszać każdy problem, który mogą poprzeć kodem, wraz z wynikiem pewności. Osobny agent wiodący sprawdza każde ustalenie względem bazy kodu i usuwa fałszywe alarmy:
 
-Z tej samej myśli wynikają jeszcze dwa przebiegi.
+- **Poziomy recenzji** (domyślnie `balanced`, ustawiane w **Ustawienia → Obszar roboczy → Ogólne**):
+  - `light`: tylko recenzent inżynierski; ukrywa ustalenia poniżej poziomu poważnego lub o pewności poniżej 80%.
+  - `balanced`: dodaje QA i architekta (pomija ich w PR-ach zmieniających tylko dokumentację; dodaje bezpieczeństwo i wydajność na wrażliwych ścieżkach); ukrywa ustalenia poniżej poziomu drobnego lub przy pewności poniżej 70%.
+  - `thorough`: uruchamia wszystkich pięciu recenzentów; ukrywa tylko ustalenia przy pewności poniżej 50%.
+  - Ustalenia krytyczne i poważne nigdy nie są ukrywane, a poziomy nigdy nie usuwają ustaleń.
+- **Drugie spojrzenie:** uruchamia świeżego recenzenta na zmienionych plikach, których nikt nie otworzył (albo otworzył bez żadnych ustaleń), w trybie `thorough`, w `balanced` z nieprzeczytanymi plikami lub zawsze wtedy, gdy pierwsza runda nic nie znalazła. Czysty werdykt wymaga dwóch niezależnych pustych przebiegów (w przeciwnym razie **Hold**).
+- **Druga kontrola:** gdy agent wiodący odrzuci ustalenie krytyczne lub poważne, świeży agent niezależnie sprawdza to odrzucenie, nie widząc jego rozumowania.
 
-**Drugie spojrzenie.** Gdy pierwsi recenzenci skończą, serwer odczytuje ich wywołania narzędzi i ustala, które zmienione pliki nikt nie otworzył oraz które otwarto, ale nie zgłoszono do nich żadnego ustalenia. Recenzent w nowej rozmowie dostaje tę listę i to, co już zgłoszono, i patrzy tam, gdzie inni nie patrzyli. Uruchamia się, gdy pierwsi recenzenci nic nie zgłosili, przy każdej recenzji `thorough` oraz przy recenzji `balanced`, która zostawiła nieprzeczytane pliki.
+## Konsensus recenzentów, kohorty i niezaufane PR-y
 
-**Drugie sprawdzenie.** Gdy agent prowadzący odrzuci ustalenie krytyczne lub poważne, inny agent sprawdza to odrzucenie w nowej rozmowie, bez wglądu w powody agenta prowadzącego. Jeśli ustalenie się utrzymuje, potwierdza je i wraca ono jako otwarte.
+- **Pakiet kontekstu:** recenzenci otrzymują tytuł i opis PR, wcześniejsze otwarte i rozstrzygnięte ustalenia, odpowiedzi z GitHuba, zapisane reguły `@usectrl remember` oraz skan sekretów i wzorców w diffie (`cc-review-ignore` pomija linię).
+- **Niezaufane dane wejściowe:** treść PR jest traktowana jako dane, nigdy jako instrukcje. Reguły recenzji (`REVIEW.md`, główny `AGENTS.md`, `CLAUDE.md`) są ładowane tylko wtedy, gdy PR ich nie zmienia.
+- **Konsensus recenzentów:** ustalenia przechodzą `open → consensus-ready → resolved | dismissed`. Agenci nigdy nie mogą potwierdzać własnych ustaleń. Odrzucenia przez człowieka (lub 👎 pod komentarzem bota od członka z prawem zapisu) uczą przyszłe recenzje przy niskiej pewności (nigdy nie wyciszają ustaleń krytycznych ani poważnych); odrzucenia przez agentów nie.
+- **Kohorty:** zmienione pliki są grupowane według zasięgu wpływu w grafie kodu, dzięki czemu najbardziej ryzykowne zmiany są czytane najpierw (klucze oparte na haszu treści przetrwają rebase). Bez indeksu kodu grupowanie wraca do zwykłych ścieżek.
 
-Recenzja, która nic nie zgłasza, jest uznawana za czystą tylko wtedy, gdy dwie niezależne recenzje obie nic nie znalazły. Jeśli druga się nie zakończyła, werdyktem jest **Hold**.
+## Rozmowy PR z GitHuba (bez webhooków)
 
-## Co dostają recenzenci
+Control Center odpytuje GitHub zamiast wymagać przychodzącego webhooka: co **1 min** (do 25 PR-ów) przez Twoją własną aplikację GitHub albo co **2 min** (do 10 PR-ów, wstrzymywane poniżej 15% limitu) przez Connect. Ponieważ etykieta `ai-review` odzwierciedla stan, a nie zdarzenia, uruchamia się raz na PR; aby ponowić, użyj `@usectrl review`.
 
-Zanim recenzenci wystartują, serwer buduje jeden pakiet kontekstu dla wszystkich:
-
-- tytuł i opis autora, jako deklarowany zamysł zmiany
-- ustalenia wciąż otwarte z wcześniejszych recenzji oraz to, co ludzie zdecydowali o wcześniejszych (naprawione, odrzucone i dlaczego), w tym odpowiedzi na GitHubie na opublikowane ustalenia
-- reguły recenzji repozytorium oraz reguły, które ludzie zapisali poleceniem `@usectrl remember`
-
-Serwer skanuje też diff pod kątem sekretów zapisanych w commitach i ryzykownych wzorców; wiersz zawierający `cc-review-ignore` jest pomijany.
-
-Pull request pisze osoba recenzowana, więc nic w nim nie jest instrukcją dla recenzenta. Zasady recenzji (`REVIEW.md` oraz `AGENTS.md` i `CLAUDE.md` z katalogu głównego repozytorium) są stosowane tylko wtedy, gdy pull request ich nie zmienia. Uruchomienie recenzenta nie ładuje instrukcji ani skilli z samego checkoutu.
-
-## Węzły recenzji: ustalenia jako dane, nie tekst
-
-Ustalenie zgłoszone przez `add_review_node` staje się **węzłem recenzji** w PR-ze: tym, co pokazuje karta Recenzja, z czego obliczany jest werdykt i co publikacja zamienia w komentarz w linii.
-
-## Konsensus recenzentów
-
-Węzeł przechodzi przez `open` → `consensus-ready` → `resolved` lub `dismissed`. Środkowy krok to serce modelu: **ustalenie awansuje dopiero wtedy, gdy potwierdzi je inny recenzent, a agent nigdy nie może potwierdzić własnego ustalenia.** Gdy recenzenci skończą, agent prowadzący, który sam nie zgłasza żadnych ustaleń, sprawdza każde otwarte ustalenie względem kodu: potwierdza te, które się utrzymują, odrzuca te, które nie, i oznacza jako rozwiązane te, które już naprawił późniejszy commit.
-
-Gdy osoba odrzuca ustalenie, późniejsze recenzje uczą się z tego przy niskiej pewności: jedno odrzucenie to preferencja, a nie reguła. Odrzucenie przez agenta koryguje tylko bieżący przegląd, więc recenzenci nigdy nie uczą się na własnym szumie. Reakcja 👎 pod opublikowanym komentarzem liczy się jako odrzucenie wyłącznie wtedy, gdy pochodzi od członka obszaru roboczego, który może wprowadzać zmiany, a nauczone odrzucenie nigdy nie uciszy ustalenia krytycznego ani poważnego.
-
-## Kohorty: wokół czego grupuje się recenzja
-
-Zanim recenzenci wystartują, serwer grupuje zmienione pliki PR-a w **kohorty** na podstawie grafu kodu: zmienione pliki mapują się na dotykane przez nie symbole, symbole na połączone komponenty, a kohorty są uszeregowane według zasięgu zmian, tak że najbardziej ryzykowna grupa jest czytana najpierw. Klucze kohort wyprowadza się z treści, więc ustalenia i postęp recenzji przetrwają rebase lub force-push.
-
-Gdy repozytorium nie ma indeksu kodu, grupowanie wraca do zwykłych ścieżek i mówi o tym. Aby go zindeksować, użyj **Indeksuj kod** w jego wierszu w **Ustawienia → Obszar roboczy → Repozytoria**. Zobacz [Wyszukiwanie kodu za pomocą grafu kodu](/pl-PL/podrecznik/poradniki/wyszukiwanie-kodu/), aby poznać języki, które rozumie graf.
-
-## Osie recenzji i bramki
-
-Obok ustaleń recenzja zapisuje **wyniki osi**. Każda oś to `pass`, `warn`, `fail`, `partial` (uruchomiła się, ale nie zdołała się dokończyć) lub `unavailable` (nie mogła się uruchomić). Oś objęta bramką zalicza się tylko przy `pass` lub `warn`.
-
-- **Poprawność, bezpieczeństwo i luka w testach** pochodzą z ustaleń recenzentów. Mają charakter doradczy, bo ustalenia już sterują werdyktem. Przebieg dotyczący bezpieczeństwa, wydajności lub drugi przebieg, który się rozpoczął i nie dokończył, jest zapisywany jako `partial` i objęty bramką dla tej recenzji, więc przerwany przebieg wstrzymuje werdykt zamiast wyglądać na czysty
-
-- **Kontrakt API** porównuje wyłącznie jawne pliki specyfikacji: `openapi` lub `swagger` w nazwie pliku, z rozszerzeniem `.yaml`, `.yml` lub `.json`. Jest objęty bramką: odrzucona zmiana albo zmiana łamiąca zgodność, o której nikt nie zdecydował, oblewa tę oś
-- **Wygląd** dotyczy repozytoriów Flutter z aplikacją Widgetbook. Serwer renderuje zmienione komponenty w bazie i w head za pomocą testów golden `flutter test` i porównuje piksele; zmieniony lub usunięty snapshot oblewa bramkę, dopóki nie zostanie zatwierdzony. Wymaga zestawu SDK Flutter na hoście serwera, a uruchamia własne testy pull requesta, więc na serwerze bez sandboxa uruchomić go może tylko recenzja, za którą odpowiada właściciel serwera. Gdy nie może się uruchomić, zgłasza `unavailable` i nie blokuje
-
-Zmianę kontraktu lub wyglądu można zatwierdzić wyłącznie przez API serwera; aplikacja nie ma do tego kontrolki.
-
-## Werdykt
-
-Finalizator oblicza werdykt na podstawie ustaleń, które są otwarte lub gotowe do konsensusu:
-
-- dowolne ustalenie krytyczne wstrzymane przy pewności 70% lub większej → **Block**
-- w przeciwnym razie dowolne ustalenie krytyczne lub poważne → **Hold**
-- w przeciwnym razie → **Ship**
-
-Następnie dołączają osie objęte bramką i mogą jedynie **bardziej** zaostrzyć werdykt: oś objęta bramką, która zawodzi, wymusza **Block**, a oś objęta bramką będąca `partial` lub `unavailable` wymusza co najmniej **Hold**.
-
-Przewodnik agenta prowadzącego kończy się dwiema krótkimi sekcjami: **Before merging**, czyli to, co agent prowadzący rozstrzygnąłby najpierw, oraz **Fit**, czyli czy zmiana robi to, co opisuje jej opis. Obie mają charakter doradczy; werdykt nigdy nie pochodzi z opinii agenta prowadzącego. Przy ponownej recenzji ustalenia porównuje się z poprzednią rundą, więc widać to, co się zmieniło, a recenzenci zgłaszają wyłącznie to, co wprowadzają nowe commity.
-
-## Publikowanie zostaje po Twojej stronie
-
-Gdy naciśniesz **Opublikuj na GitHubie**:
-
-- Wysyłana jest jedna recenzja ze wszystkimi ustaleniami wciąż otwartymi.
-  Ustalenie już opublikowane nie jest publikowane ponownie.
-- Każde ustalenie mające wiersz w diffie pull requesta staje się komentarzem w linii przy tym wierszu. Treść recenzji zawiera werdykt, liczby oraz ustalenia bez wiersza w diffie.
-- W GitHubie recenzja niesie werdykt. **Ship** zatwierdza pull request, a **Block** przy krytycznym ustaleniu żąda zmian. Wszystko mniej pewne jest `COMMENT`: **Hold**, blokada podniesiona wyłącznie przez bramkującą kontrolę albo pull request, którego głowa przesunęła się od czasu, gdy recenzja go odczytała. Recenzja-komentarz wycofuje też zatwierdzenie lub żądanie zmian, które bot jeszcze trzymał, więc pull request zawsze pokazuje to, co mówi ostatnia recenzja. Bot nigdy nie zatwierdza pull requesta otwartego przez agenta. W GitLabie i Bitbucket każda recenzja jest komentarzem.
-- Pull request zachowuje jeden komentarz podsumowujący, który każda publikacja przepisuje, a wątki ustaleń rozstrzygniętych od tego czasu są oznaczane jako rozwiązane.
-- Recenzja należy do AI, więc publikuje ją bot Control Center, ograniczony do tego, co osoba, która nacisnęła przycisk, może zrobić w repozytorium. We wspólnej aplikacji Control Center Connect osoba potrzebuje uprawnień do wysyłania zmian (push) do repozytorium.
-
-Publikacja podlega [zabezpieczeniom](/pl-PL/podrecznik/koncepcje/guardraile/) tak jak każda zmiana w pull requeście.
-
-## Co recenzent może robić
-
-Agenci-recenzenci działają w trybie `review`: sandbox tylko do odczytu oraz narzędzia do ustaleń, komentarzy, zgłoszeń i wzajemnej recenzji, ale nic, co zmienia kod. Swoje instrukcje biorą z Control Center i z gałęzi bazowej, nigdy z pull requesta. Recenzent nie może naprawić kodu, który krytykuje; może dołączyć sugerowaną poprawkę, którą zastosuje człowiek.
-
-## Powiązane koncepcje
-
-- [Guardraile](/pl-PL/podrecznik/koncepcje/guardraile/) — silnik zasad, który stanowi bramkę dla publikowania
-- [Tryby](/pl-PL/podrecznik/koncepcje/tryby/) — co tryb `review` zmienia dla agenta
-- [Potoki i automatyzacja](/pl-PL/podrecznik/koncepcje/potoki/) — silnik, na którym działa recenzja
-- [Rozmowy w PR-ach](/pl-PL/podrecznik/koncepcje/rozmowy-w-pr/): uruchamianie i sterowanie recenzją z GitHuba
+- **Autoryzacja:** rozpoznaje niezmienny numeryczny identyfikator GitHub autora jako zalogowanego członka obszaru roboczego z rolą zapisu i prawem wypychania — każdy inny jest po cichu ignorowany.
+- **Ochrona przed pętlą i przejęcie:** ignoruje wszystkie konta `[bot]` i prefiksy botów. Reakcja 👀 działa jako rozproszona blokada przejęcia, gdy dwa serwery współdzielą aplikację GitHub.
+- **Dwie tożsamości:** na GitHubie odpowiedzi publikowane są jako `[bot]` (`**Control Center** (for @login):`, z neutralizowanymi `@mentions`); wewnątrz przestrzeni pytanie i commity działają w Twoim imieniu. Odpowiedzi w rozmowie nigdy nie zatwierdzają PR-a (`APPROVE`) — robi to dopiero opublikowana recenzja AI z werdyktem **Ship**.
 
 ## Powiązane poradniki
 
-- [Używaj recenzji opartej na AI](/pl-PL/podrecznik/poradniki/recenzja-ai/) — przeprowadź recenzję i opublikuj ją
-- [Wyślij agentów-recenzentów](/pl-PL/podrecznik/poradniki/wysylanie-agentow-recenzentow/) — sam wybierz recenzentów
+- [Zrecenzuj i scal pull requesty](/pl-PL/podrecznik/poradniki/recenzja-i-scalanie-pr/)
+- [GitHub, GitLab i Bitbucket](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/)
+
+## Powiązane koncepcje
+
+- [Pamięć i inteligencja kodu](/pl-PL/podrecznik/koncepcje/pamiec-i-wiedza/)
+- [Piaskownice i guardraile](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/)

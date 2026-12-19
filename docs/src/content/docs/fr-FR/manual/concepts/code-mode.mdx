@@ -1,106 +1,43 @@
 ---
-title: Mode code
-description: Comment un agent écrit un court script qui appelle ses outils au lieu de les appeler un par un, lorsqu’une exécution peut le faire, comment un script se lit dans la conversation, et comment il est confiné et enregistré.
+title: Contexte d’outils et mode code
+description: Pourquoi les agents voient d’abord un petit ensemble d’outils directs, comment les caches de prompt restent chauds, et comment les scripts du mode code appellent les outils en toute sécurité dans un processus verrouillé.
 slug: fr-FR/manuel/concepts/mode-code
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-Un agent appelle normalement ses outils un par un. Chaque appel correspond à un tour du modèle : l’agent demande l’appel, le résultat revient dans son contexte, et l’agent le lit avant de demander le suivant. Pour un travail surtout mécanique, comme lire vingt fichiers pour trouver les trois qui comptent ou vérifier chaque ticket ouvert pour un libellé donné, la plupart de ces tours et la plupart de ce contexte sont consacrés à des résultats que l’agent jette ensuite.
+Envoyer les quelque 200 outils de Control Center à chaque tour gaspille des jetons et dégrade la précision du modèle (la précision de sélection chute au-delà d’environ 30 à 50 outils, à cause des descriptions qui se chevauchent). Control Center résout les deux problèmes avec un **petit ensemble d’outils directs**, un **chargement compatible avec le cache de prompt** et le **mode code (`repl`)**.
 
-Le mode code est un seul outil, `repl`. Avec lui, l’agent écrit un court script JavaScript qui appelle ses autres outils, boucle, filtre et combine leurs résultats, et ne renvoie que ce dont il a besoin. Un seul appel à `repl` peut accomplir le travail de dizaines de tours d’outils, et seule la réponse du script entre dans le contexte.
+## Outils directs, réservés aux scripts et différés
 
-Chaque exécution a `repl` lorsque le serveur peut exécuter des scripts. Il n’y a rien à activer : voir [Lorsqu’une exécution a `repl`](#lorsquune-exécution-a-repl).
+1. **Ensemble direct (environ 15 outils) :** outils fichiers et shell de base (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, et les verbes de livrable du mode, toujours envoyés en entier.
+2. **Outils réservés aux scripts (lorsque `repl` est disponible) :** utilisés dans les scripts JavaScript via `tools.<name>(args)`. Leurs schémas n’atteignent jamais le prompt du modèle, ce qui économise des jetons et garde les résultats intermédiaires hors du contexte.
+3. **Outils différés (chargés à la première utilisation) :** outils que les scripts ne peuvent pas appeler (approbations, délégation, compétences, politique, `eval`, `compact`). Ils n’apparaissent que par leur nom et se chargent à la demande via `search_tools` (harnais intégré) ou au premier appel direct. Avec `--tool-deferral=off`, le report est désactivé, mais les outils réservés aux scripts restent réservés aux scripts.
 
-## Ce qu’un script peut faire
+Les clients MCP externes voient toujours la liste `tools/list` complète (seules les exécutions d’agents lancées par Control Center reçoivent la surface réduite `repl`).
 
-Un script est du JavaScript brut, écrit comme le corps d’une fonction async, de sorte que `await` et `return` fonctionnent au niveau supérieur. Chaque appel à `repl` démarre un interpréteur neuf et vide.
+## Le cache de prompts
 
-- **Appeler des outils.** `await tools.read({ path: "README.md" })` appelle un outil et se résout avec son résultat, ou est rejeté avec une erreur lorsque l’appel échoue ou est refusé. Les appels indépendants peuvent s’exécuter ensemble avec `Promise.allSettled`.
-- **Trouver des outils.** `searchTools(query)` et `describeTool(name)` recherchent n’importe quel outil que le script peut appeler, y compris ceux des serveurs MCP connectés.
-- **Renvoyer des résultats.** Seul ce que le script renvoie ou affiche revient à l’agent.
-- **Conserver des valeurs.** `store(key, value)` et `load(key)` conservent de petites valeurs JSON entre les scripts de la même conversation et du même agent. Un script peut aussi parcourir l’historique de la conversation et les sorties d’outils précédentes.
-- **Demander à une personne.** `await tools.ask_user({ question, options })` pose une question et attend la réponse.
+Les caches de prompt des fournisseurs correspondent à des préfixes d’octets exacts (une lecture coûte environ 10 % des jetons frais et économise les limites de débit sur Anthropic). Pour garder des taux de succès élevés, le harnais **n’ajoute qu’en fin** : nouveaux messages à la fin, et schémas d’outils nouvellement chargés *après* le bloc d’outils en cache. Les outils et le prompt système sont mis en cache pendant une heure ; les sous-agents de même forme échelonnent leur démarrage pour que leurs frères lisent l’entrée de cache du premier enfant au lieu de la reconstruire.
 
-Un script n’a aucun accès au système de fichiers, au réseau, aux processus, aux modules ni à l’environnement : ni `fetch`, ni `require`, ni `import`, ni `process`. La seule sortie est un appel d’outil, et chaque appel d’outil passe par les mêmes contrôles qu’un appel fait directement par l’agent. Les appels d’outils qu’un script a déjà faits ne sont pas annulés lorsque le script échoue ensuite.
+## Mode code (`repl`)
 
-La liste complète de ce qu’un script possède se trouve dans la [référence de `repl`](/fr-FR/manuel/reference/outils-agent/#repl--exécuter-un-script-qui-appelle-vos-outils).
+Lorsque le lanceur de scripts du serveur réussit son contrôle de verrouillage au démarrage, chaque exécution reçoit **`repl`** : un script JavaScript simple et asynchrone (`await` et `return` au niveau supérieur) qui boucle, filtre, lance des appels d’outils parallèles `Promise.allSettled`, stocke de petites valeurs JSON (`store`/`load`), recherche des outils (`searchTools`/`describeTool`) et ne renvoie que ce dont l’agent a besoin.
 
-## Quels outils l’agent appelle directement
+- **Mêmes contrôles, aucun contournement :** les scripts n’ont ni `fetch`, ni `fs`, ni `require`, ni `import`, ni `process`. Chaque appel imbriqué `tools.<name>()` passe exactement par le même filtre de mode, le même garde-fou et la même invite d’approbation qu’un appel direct (les cartes affichent **Depuis un script que l'agent exécute** avec **Afficher le script**).
+- **Limites anti-inondation :** au maximum **10** approbations et **10** questions par script. Refuser un appel rejette tous les autres appels soumis à contrôle dans ce script.
+- **Aucun outil perdu en cas d’échec :** si le serveur ne peut pas lancer de scripts pour une raison d’infrastructure, l’exécution revient à charger ces outils à la première utilisation pour le reste de sa durée (sans élargir les permissions).
+- **Trace complète :** chaque script est journalisé avant son démarrage et listé sous **Observabilité → Exécutions de code** (source, sortie, CPU et mémoire, et chaque appel imbriqué avec ses arguments masqués).
 
-L’agent appelle par son nom un petit ensemble direct (outils de fichiers et de shell, questions, sous-agents, liste de contrôle, recherche en mémoire, messages et verbes propres à son mode), ainsi que `repl`. Chaque autre outil est atteint de l’une des deux façons suivantes :
+## Comment les scripts sont confinés (`cc_codemode`)
 
-- **Uniquement depuis un script**, lorsqu’un script peut l’appeler. Sa description n’atteint jamais le modèle, elle ne coûte donc rien dans le prompt. Appelé directement malgré tout, il répond en indiquant comment l’appeler depuis un script.
-- **Chargé à la première utilisation**, lorsqu’un script ne peut pas l’appeler : outils qui démarrent ou envoient des messages à d’autres exécutions d’agents, qui décident des approbations, modifient la politique ou les compétences, suppriment ou automatisent des parties de Control Center, gardent leur propre état (`eval`) ou réécrivent la conversation (`checkpoint`, `rewind`, `compact`). L’agent voit le nom, et l’appeler le charge.
+Les scripts ne tournent jamais à l’intérieur de `cc_server`. Chacun s’exécute dans un processus QuickJS-NG `cc_codemode` distinct, qui se verrouille lui-même *avant* de lire le script : seccomp et limites de ressources sous Linux, profil Seatbelt à refus par défaut sous macOS, ou AppContainer et job object sous Windows. Il n’a aucune variable d’environnement, aucun identifiant et aucun accès au système de fichiers ou au réseau ; son seul canal est le retour vers le serveur.
 
-[Contexte des outils et mise en cache des prompts](/fr-FR/manuel/concepts/contexte-des-outils/) explique pourquoi l’ensemble direct est petit et identique avec ou sans `repl`. Les listes exactes figurent dans les références [outils MCP](/fr-FR/manuel/reference/outils-mcp/#direct-réservé-aux-scripts-ou-chargé-au-premier-usage) et [outils intégrés de l’agent](/fr-FR/manuel/reference/outils-agent/#tous-les-outils).
+## Guides pratiques
 
-Le mode code n’ajoute jamais un outil que le mode de la conversation n’autorise pas. Le filtre d’outils du mode est appliqué en premier, et un script ne peut appeler que ce qui reste.
+- [Fournisseurs de modèles et adaptateurs](/fr-FR/manuel/guides/adaptateurs/#ajuster-le-contexte-des-outils-et-le-cache-de-prompts)
+- [Coûts, observabilité et diagnostics](/fr-FR/manuel/guides/gerer-couts/)
 
-## Lorsqu’une exécution a `repl`
+## Concepts connexes
 
-Une exécution a `repl` lorsque l’exécuteur de scripts du serveur a passé sa vérification de verrouillage ([Comment les scripts sont confinés](#comment-les-scripts-sont-confinés)). Aucun réglage ne modifie cela. Une exécution n’a pas `repl` lorsque l’exécuteur ne peut pas se verrouiller sur la machine du serveur, sur une démo publique, lorsque l’exécution n’appartient à aucun espace de travail, ou lorsque les limites de l’espace de travail ou le journal de l’exécution ne peuvent être ni lus ni écrits. Une telle exécution appelle tous ses outils directement.
-
-Le mode code fonctionne pour les exécutions de l’agent intégré et pour les agents qui atteignent les outils de Control Center via son point de terminaison MCP, comme Claude Code. Seule une exécution que Control Center a démarrée reçoit `repl` sur ce point de terminaison ; tout autre client reçoit tous les outils sauf `repl`.
-
-**Paramètres → Espace de travail → Mode code** affiche **Indisponible**, avec la raison donnée par le serveur, lorsque ce serveur ne peut pas exécuter de scripts, et **Voir les exécutions de code** ouvre les scripts qui ont été exécutés.
-
-### Quand les scripts ne peuvent pas s’exécuter
-
-Une exécution ne perd jamais un outil parce que le serveur ne peut pas exécuter ses scripts. Lorsque le serveur refuse un script pour une raison qui n’est pas celle du script (scripts indisponibles, aucune place d’exécuteur libérée à temps, enregistrement du script impossible, ou exécuteur incapable de démarrer ou de se verrouiller), l’exécution cesse d’utiliser des scripts pour le reste de sa durée de vie :
-
-- une exécution de l’agent intégré garde `repl`, et chaque outil qu’elle n’atteignait que depuis un script se charge désormais à la première utilisation ;
-- une exécution sur le point de terminaison MCP reçoit une liste d’outils contenant tous les outils et aucun `repl`, et son client est informé que la liste a changé.
-
-Ces outils passent le même filtre de mode, les mêmes garde-fous et les mêmes approbations qu’auparavant. Un script qui échoue par son propre fait, en levant une erreur, en atteignant une limite ou en ayant un appel refusé, ne change rien.
-
-Lorsque l’exécuteur ne parvient pas à démarrer pour une raison qui n’est pas celle du script, le serveur répète sa vérification de verrouillage, au plus une fois par minute, et arrête ou reprend l’exécution des scripts selon le résultat. Seule une vérification qui a échoué au démarrage du serveur nécessite un redémarrage.
-
-## Limites
-
-Chaque script s’exécute sous des limites de temps, de temps processeur, de mémoire, d’appels d’outils, d’appels simultanés et de sortie lue par l’agent. Un administrateur de l’espace de travail les ajuste dans **Paramètres → Espace de travail → Mode code** (**Ajuster les limites**) ; l’agent ne peut en demander de moindres que pour un script donné, jamais de plus grandes. Le temps qu’un script passe à attendre une personne ne compte pas. Le propriétaire du serveur plafonne le nombre de scripts exécutés en même temps et la mémoire qu’un script peut utiliser, et aucun espace de travail, ni une seule exécution avec ses sous-agents, ne peut accaparer toutes les places. Les valeurs par défaut et les plages figurent dans la [référence de `repl`](/fr-FR/manuel/reference/outils-agent/#limites).
-
-## Approbations et questions
-
-Un appel d’outil émis par un script est contrôlé exactement comme un appel direct : le filtre d’outils du mode, les [garde-fous d’action](/fr-FR/manuel/concepts/garde-fous/), la demande d’approbation et les contrôles propres à l’outil. Un script ne peut rien faire que l’agent ne pourrait faire en appelant lui-même l’outil.
-
-Lorsque l’appel d’un script nécessite une approbation, la carte d’approbation indique **Depuis un script que l'agent exécute**, et **Afficher le script** ouvre le script dans la conversation. Pour éviter qu’un script ne vous noie sous les cartes :
-
-- un script peut demander une approbation au plus 10 fois, et poser au plus 10 questions ;
-- une fois que vous refusez l’un de ses appels, ses appels ultérieurs qui nécessitent une approbation sont refusés sans être soumis.
-
-Pour les exécutions de l’agent intégré, les demandes d’approbation provoquées par les commandes qu’un script exécute, comme un push, comptent dans la même limite et s’arrêtent après un refus de la même manière.
-
-Dans une exécution de l’agent intégré, une approbation pour un outil d’un serveur MCP externe n’est pas mémorisée : chaque appel demande à nouveau, sauf si l’autonomie de l’espace est réglée sur **Agir librement**.
-
-Si le script se termine avant votre réponse, la carte est retirée, et une réponse donnée ensuite n’approuve rien.
-
-## Dans la conversation
-
-Un appel `repl` apparaît dans la conversation sous la forme d’une ligne portant la description du script. L’ouvrir affiche le script, sa sortie et les appels d’outils qu’il a faits sous **Appels d’outils**.
-
-Les appels sont disposés selon la façon dont le script est écrit : une **Boucle**, un rappel **Pour chacun**, des appels exécutés **En parallèle**, chaque branche d’un embranchement et chaque **Fonction** forment un groupe, avec l’état de fin de leurs appels jusqu’ici. Un appel que le script n’a pas encore atteint affiche **En file d'attente**, et un appel qu’il a sauté affiche **Skipped**. Les longs groupes replient leur milieu mais gardent visibles chaque appel en cours, échoué ou refusé. Un appel que l’application ne sait pas placer, comme un appel fait dans un rappel `then`, est listé sous **Appels non placés dans le script**. Une fois le script terminé, **Ouvrir l'enregistrement** ouvre son enregistrement complet.
-
-## L’enregistrement
-
-Chaque script exécuté est enregistré dans son espace de travail avant de démarrer, et l’enregistrement est complété à sa fin. **Observabilité → Exécutions de code** les liste, les plus récents en premier, filtrés par résultat, exécution ou agent. Un enregistrement affiche :
-
-- le script, sa sortie et sa console ;
-- le moment de son démarrage, sa durée, le temps processeur et le pic de mémoire utilisés, et si elle s’est exécutée via l’agent intégré ou un agent externe ;
-- comment il s’est terminé, en termes simples ;
-- chaque appel d’outil, dans l’ordre, avec son résultat, indiquant s’il a été autorisé, approuvé par une personne ou refusé, le temps qu’une personne a mis pour décider, ses arguments (secrets retirés) et la taille de son résultat. Le résultat lui-même n’est pas conservé.
-
-Si le serveur s’arrête pendant qu’un script s’exécute, l’enregistrement est clos au redémarrage du serveur, et il le signale. Les enregistrements sont conservés avec leur exécution : supprimer l’exécution ou son espace supprime leurs enregistrements. Les membres voient les enregistrements des espaces qu’ils peuvent ouvrir.
-
-## Comment les scripts sont confinés
-
-Les scripts ne s’exécutent jamais à l’intérieur du serveur. Chaque script s’exécute dans son propre processus, un petit programme fourni avec le serveur, `cc_codemode`, qui exécute du JavaScript dans le moteur QuickJS-NG. Avant de lire le script, le programme se verrouille lui-même avec les contrôles propres au système d’exploitation : sous Linux, un filtre d’appels système et des limites de ressources ; sous macOS, un profil de bac à sable qui refuse par défaut ; sous Windows, un AppContainer et un job object. Ensuite, il ne peut ni ouvrir de fichiers, ni utiliser le réseau, ni lancer de processus, ni voir d’autres programmes. Il démarre sans variables d’environnement et ne détient aucun identifiant ; son seul canal est le serveur, qui répond à ses appels d’outils.
-
-Le serveur vérifie le verrouillage au démarrage. Si le verrouillage ne tient pas sur cette machine, par exemple dans un conteneur dont le profil de sécurité refuse l’une des étapes, le serveur n’exécute aucun script là-bas. Un script ne s’exécute jamais avec moins de confinement. Le verrouillage Windows n’a pas encore été exécuté sous Windows.
-
-Voir [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/#scripts-en-mode-code) pour ce que couvre le verrouillage et ce qu’il ne couvre pas.
-
-## Voir aussi
-
-- [Contexte des outils et cache de prompts](/fr-FR/manuel/concepts/contexte-des-outils/) : pourquoi l’ensemble direct est petit et identique avec ou sans `repl`.
-- [Outils d’agent intégrés](/fr-FR/manuel/reference/outils-agent/#repl--exécuter-un-script-qui-appelle-vos-outils) : l’entrée de l’outil `repl`, ce qu’un script possède et ses limites.
-- [CLI `cc_server`](/fr-FR/manuel/reference/cc-server-cli/#mode-code) : les limites que fixe le responsable du serveur.
+- [Comment fonctionnent les agents](/fr-FR/manuel/concepts/modele-agent/)
+- [Référence des outils MCP et des outils intégrés aux agents](/fr-FR/manuel/reference/outils-mcp/)

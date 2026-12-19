@@ -1,104 +1,78 @@
 ---
-title: Semak dan cantumkan PR
-description: Buka meja kerja PR, baca diff, tinggalkan komen sebaris, hantar semakan dan cantumkan.
+title: Semak dan cantumkan pull request
+description: Periksa diff, urus tindanan PR, hantar semakan, jalankan semakan kod AI, bercakap dengan @usectrl di GitHub, dan cantumkan.
 slug: ms-MY/manual-pengguna/panduan-cara/semak-dan-cantumkan-pr
-sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
+sourceHash: 95d5d8f527b19db77df0fbcdab6627d9c783be31
 ---
 
-## Buka meja kerja PR
+Buka **Pull request** dalam bar sisi untuk memeriksa, menyemak, dan mencantumkan PR terbuka daripada GitHub, GitLab, dan Bitbucket dalam satu meja kerja. Anda hanya melihat PR yang akaun forge anda sendiri boleh baca.
 
-1. Navigasi ke **Pull request** di bar sisi
-2. Pilih satu PR daripada senarai
+Pilih berbilang baris PR untuk **Tutup**, **Tugaskan kepada…**, **Minta semakan…**, atau (GitHub) **Cipta tindanan** untuk cawangan berantai.
 
-Senarai ini mengumpulkan pull request terbuka mengikut repositori: pilih satu di rel sebelah kiri, dan persempitkan senarai dengan butang penapis dan **Pilihan paparan**.
+## Baca diff dan hantar semakan
 
-Untuk bertindak ke atas beberapa pull request sekaligus, tandakan barisnya (kotak dalam pengepala lajur repositori menandakan kesemuanya) dan pilih tindakan dalam bar yang muncul: **Tutup**, **Tugaskan kepada…** atau **Minta semakan…**. Pada GitHub, **Cipta tindanan** mengumpulkan dua atau lebih pull request daripada satu repositori yang cabangnya bersambung, setiap satu berasaskan yang sebelumnya.
+Buka PR dan tukar kepada tab **Diff**:
 
-Anda hanya melihat pull request jika log masuk forge anda sendiri boleh membaca repositorinya; lihat [Kod mengikut forge](/ms-MY/manual-pengguna/konsep/kebenaran/#kod-mengikut-forge).
+- `j` / `k` untuk bergerak antara fail, `c` untuk runtuh atau kembang, `t` memfokuskan pepohon fail, `v` menandakan fail sudah dilihat dan maju, dan `Cmd/Ctrl+F` mencari seluruh diff.
+- Pada GitHub, perisai menandakan fail yang anda miliki melalui `CODEOWNERS` (tapis kepada **Hanya fail yang saya pemilik kodnya**).
+- **Komen sebaris:** klik margin baris (atau `+` pada pengepala fail). Pada GitHub dan GitLab, pilih **Tambah komen tunggal** (dihantar serta-merta) atau **Mula semakan** / **Tambah ke semakan** (dikumpulkan sehingga anda menghantar). Bitbucket menghantar serta-merta.
+- **Hantar semakan:** klik **Semakan** dalam rel (tersembunyi pada PR anda sendiri atau yang ditutup), tulis ringkasan pilihan, dan klik **Minta perubahan**, **Komen**, atau **Luluskan**. Untuk meluluskan tanpa badan, klik **Luluskan** pada baris anda sendiri di bawah **Penyemak**. Penghantaran tidak boleh dibatalkan.
 
-### Buka PR daripada tindanan sesuatu ruang
+## Cantumkan dan tangani pemeriksaan yang gagal
 
-Panel **Kawalan sumber** sesuatu ruang menyenaraikan PR yang dipautkan dan PR yang dipadankan cawangannya di bawah **Pull request**, dikumpulkan mengikut repositori. Apabila cawangan asas satu PR ialah cawangan head PR sebelumnya, ia muncul dalam tindanan yang boleh diruntuhkan, dinomborkan dari PR bawah (1) ke arah hujung. **Terbitkan tindanan** muncul di sana apabila sekurang-kurangnya satu bahagian belum mempunyai PR.
+Klik **Cantum** dalam rel (memerlukan akses tulis pada PR terbuka, bukan draf), pilih **squash**, **merge commit**, atau **rebase** (pada Bitbucket, rebase dipetakan kepada fast-forward), edit mesej komit, semak sebarang amaran, dan sahkan. Penggabungan tidak boleh dibatalkan.
 
-Untuk membina tindanan sendiri, komit bahagian semasa, buka menu cawangan pada pengepala repositori dalam **Kawalan sumber** dan pilih **Mulakan bahagian seterusnya**. Cawangan baharu bermula pada komit terakhir anda, dan komit kemudian hanya mendarat padanya. Menu yang sama menyenaraikan bahagian di bawah **Tindanan** untuk bertukar antara mereka; komit atau buang perubahan anda dahulu. **Terbitkan tindanan**, di bawah `+` bagi **Pull request**, menolak setiap bahagian dan membuka pull request draf untuk setiap bahagian yang belum ada, setiap satu berasaskan bahagian di bawahnya.
+- **Konflik:** butang dibaca **Selesaikan konflik** dan menawarkan **Minta AI membetulkan konflik**.
+- **Peraturan cawangan:** **Pintas dan cantum** muncul apabila peraturan tidak dipenuhi (forge menguatkuasakan sama ada anda dibenarkan memintas).
+- **Pemeriksaan gagal:** **Jalankan semula** mencuba semula kerja GitHub Actions yang gagal (memerlukan kebenaran tulis Actions pada GitHub App); **Betulkan semua dengan ejen** merangka gesaan dalam sembang PR.
 
-Dalam pengepala PR, lencana tindanan (ikon lapisan dengan bilangan pull request dalam tindanan) membuka **Pull request bertindan**, pemilih bahagian tindanan yang diterbitkan, bahagian bawah dahulu.
+## Buka PR dan bina tindanan
 
-### Komit dan tolak daripada Kawalan sumber
+- **PR baharu:** klik **PR baharu** pada senarai PR (atau **+** → **Cipta pull request** dalam panel **Kawalan sumber** ruang).
+- **Tindanan:** dalam panel **Kawalan sumber** ruang, komit bahagian 1, buka menu cawangan, dan pilih **Mulakan bahagian seterusnya**. Setiap cawangan baharu dibina di atas komit sebelumnya. Tukar bahagian di bawah **Tindanan** (komit atau buang perubahan dahulu). **Terbitkan tindanan** menolak setiap bahagian dan membuka PR draf yang berantai.
+- **Komit & segerak:** komit yang dibuat dari Kawalan sumber dikarang oleh anda (ditandatangani jika anda menyediakan kunci dalam **Tetapan → Anda → Komit**) dan melangkau cangkuk Git tempatan. **Tarik komit PR terkini** mengemas kini worktree semakan apabila bersih.
 
-Komit ditulis oleh anda, dan ditandatangani jika anda menyediakan kunci penandatanganan dalam **Tetapan → Anda → Komit** (lihat [Tetapkan kredit dan penandatanganan komit](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/#tetapkan-kredit-pengarang-dan-tandatangan-komit)).
+## Semakan dikuasakan AI
 
-Komit yang dibuat di sini melangkau hook Git repositori; jalankan semakan anda sendiri atau dalam CI.
+Buka menu PR dalam bar tajuk, pilih **Tanya AI**, dan pilih **Cerah**, **Seimbang**, atau **Menyeluruh** (lalai ruang kerja terdapat di bawah **Tetapan → Ruang kerja → Umum → Dasar ruang kerja**). Control Center menjalankan pipeline `pr_review` dan membuka tab **Semakan**.
 
-Mengubah kod memerlukan [geran tulis](/ms-MY/manual-pengguna/konsep/kebenaran/#mengubah-kod-memerlukan-geran-tulis) pada repositori: menyimpan atau membatalkan fail dalam editor, **Pull commit PR terkini**, mengkomit dan menolak, menerbitkan cawangan, dan tindakan tindanan yang memotong, memeriksa atau menerbitkan bahagian. Dengan akses baca atau semakan sahaja anda melihat fail dan diff, dan tindakan ini menjawab "Anda boleh membaca repositori ini tetapi tidak boleh mengubahnya. Admin ruang kerja boleh memberikan akses tulis."
+- **Keputusan:** **Ship**, **Hold**, atau **Block**, dikira daripada penemuan berstruktur (lihat [Semakan PR AI](/ms-MY/manual-pengguna/konsep/semakan-ai/)). Percanggahan penyemak muncul di bahagian atas; baca yang itu dahulu.
+- **Ambil tindakan ke atas penemuan:** **Hantar *n* penemuan kepada ejen** merangka gesaan pembetulan pada cawangan PR; **Komen *n* yang dipilih** menghantar komen sebaris tanpa keputusan.
+- **Lapuk:** selepas komit baharu, klik **Semak semula** untuk menyemak perubahan baharu sahaja.
+- **Terbitkan ke GitHub:** klik **Terbitkan ke GitHub** untuk menghantar satu semakan bot (**Ship** meluluskan, **Block** pada kritikal meminta perubahan, yang lain memberi komen).
 
-**Tarik komit PR terkini** membawa worktree semakan kepada komit terbaharu pull request itu. Komit atau buang perubahan anda dahulu: worktree yang mempunyai perubahan tidak akan disegerakkan.
+### Hantar penyemak tersuai atau automasikan pada PR baharu
 
-### Buka pull request baharu
+- **Alat MCP:** panggil `dispatch_reviewers(space_id, workspace_id, reviewers: [{ role, scope?, prompt_override? }], concurrency?)` dalam ruang semakan. Concurrency lalai diambil daripada **Fan-out semakan** (`3`) di bawah **Tetapan → Ruang kerja → Umum**.
+- **Langkah pipeline:** sambungkan nod **Reviewer (prompt)** secara selari ke dalam nod **Consolidate (join)**.
+- **Pencetus automatik:** seret **PR luaran dibuka** ke `pr_review` (*jangan* gunakan **PR diterbitkan** untuk `pr_review`, kerana ia tidak mempunyai `repo_full_name` dan `pr_number`).
 
-**PR baharu** pada senarai pull request, atau **Cipta pull request** di bawah `+` **Pull request** dalam panel **Kawalan sumber** ruang, membuka borang. Pilih cawangan asas dan cawangan perbandingan, tulis tajuk dan perihalan, dan klik **Cipta pull request** atau **Cipta sebagai draf**. Dari ruang, ia membandingkan cawangan ruang itu; terbitkan cawangan dahulu jika forge belum melihatnya. Kawalan sumber hanya menawarkannya untuk repositori pada forge yang cawangannya mempunyai perubahan atau komit di hadapan asasnya dan belum ada pull request.
+## Bercakap dengan `@usectrl` daripada PR GitHub
 
-## Baca diff
+Dengan aplikasi GitHub dipasang pada repositori dan akaun GitHub anda disambungkan (peranan tulis dan akses push diperlukan; orang lain diabaikan secara senyap), anda boleh memacu Control Center terus dari perbualan PR tanpa webhook:
 
-Buka tab **Diff** untuk melihat keseluruhan diff PR sekali gus, dengan pokok fail
-untuk melompat antara fail.
+- Tambah label **`ai-review`** sekali bagi setiap PR untuk mencetuskan semakan (reaksi 👀, tanpa komen).
+- Balas terus dalam mana-mana benang sebaris bot (tiada `@mention` diperlukan untuk soalan).
+- Komen mana-mana arahan:
 
-- Tekan `j` / `k` untuk melangkah antara fail, `c` untuk meruntuhkan atau
-  mengembangkan fail yang difokuskan, `t` untuk mengembalikan bar sisi kepada
-  pokok fail dan `⌘F` untuk mencari merentas keseluruhan diff (`Enter` /
-  `Shift+Enter` menelusuri padanan).
-- Tekan `v` untuk menanda fail yang difokuskan sebagai sudah dilihat, dan kursor bergerak ke fail seterusnya.
-- Pada GitHub, perisai menandakan fail yang anda miliki melalui `CODEOWNERS` repositori, mengikut log masuk anda atau salah satu pasukan anda. Menu penapis pepohon fail mempersempitkannya kepada **Hanya fail yang saya pemilik kodnya**.
-
-## Tinggalkan komen sebaris
-
-1. Ketik margin baris kod untuk membuka komposer yang bersauh pada baris itu, atau
-   gunakan butang `+` pada pengepala fail untuk komen peringkat fail
-2. Tulis maklum balas anda dalam Markdown
-3. Hantar
-
-Pada GitHub dan GitLab, komposer menawarkan dua cara hantar: **Tambah komen tunggal** disiarkan serta-merta, manakala **Mula semakan** / **Tambah ke semakan** memasukkan komen ke dalam semakan tertunda yang keluar bersama **Luluskan**, **Minta perubahan** atau **Komen**. Bitbucket tidak mempunyai kumpulan semakan tertunda, jadi di sana setiap hantaran disiarkan serta-merta.
-
-Untuk mengulas PR secara keseluruhan, gunakan medan **Tinggalkan komen…** di bawah garis masa Gambaran keseluruhan.
-
-## Hantar semakan
-
-1. Tekan **Semakan** dalam bar sisi PR (ia tersembunyi pada PR anda sendiri dan pada PR yang ditutup atau dicantum)
-2. Tulis badan semakan
-3. Tekan **Minta perubahan**, **Komen** atau **Luluskan**
-
-Untuk meluluskan tanpa badan, guna **Luluskan** pada baris anda sendiri di bawah **Penyemak**.
-
-:::caution[Penghantaran tidak boleh dipulihkan]
-Semakan yang dihantar diterbitkan ke forge. Tiada "batalkan penghantaran" daripada Control Center.
-:::
-
-## Cantum
-
-Butang **Cantum** muncul apabila anda mempunyai akses tulis dan PR itu terbuka serta bukan draf. Ia dilabelkan **Selesaikan konflik** apabila cabang berkonflik dengan asasnya, dan **Pintas dan cantum** apabila PR tidak memenuhi peraturan cabangnya; forge menentukan sama ada akaun anda boleh memintas peraturan itu.
-
-1. Tekan **Cantum** untuk membuka panel timbul cantuman
-2. Pilih kaedah cantuman: **squash**, **commit cantuman** atau **rebase** (squash
-   ialah lalai). Bitbucket tiada cantuman rebase sebenar, jadi rebase dipetakan
-   kepada strategi fast-forward-nya dan gagal pada cawangan yang menyimpang
-3. Untuk cantuman squash dan commit, edit tajuk dan penerangan commit yang telah diisi awal
-4. Baca amaran, seperti pemeriksaan yang gagal atau semakan yang tertunda. Ia tidak menyekat anda
-5. Tekan butang cantum dalam panel itu untuk mengesahkan
-
-Pencantuman tidak boleh dipulihkan dan tiada buat asal.
-
-Apabila cabang berkonflik, flyout menyenaraikan fail yang berkonflik, dan **Minta AI membetulkan konflik** menyerahkannya kepada ejen dalam sembang PR.
-
-## Bertindak terhadap pemeriksaan yang gagal
-
-**Jalankan semula** memulakan semula kerja GitHub Actions yang gagal atau dibatalkan bagi commit terbaharu; ia memerlukan akses tulis ke repositori dan GitHub App dengan akses baca dan tulis kepada Actions. **Betulkan semua dengan ejen** menulis gesaan tentang setiap pemeriksaan yang gagal ke dalam penggubah PR untuk anda hantar.
-
-## Serahkan PR kepada ejen penyemak
-
-**Tanya AI** dalam menu PR memulakan semakan AI bagi PR terbuka pada tahap semakan yang anda pilih. Lihat [Gunakan semakan AI](/ms-MY/manual-pengguna/panduan-cara/semakan-ai/) untuk apa yang dilakukan semakan dan cara menerbitkan dapatannya.
+| Komen | Tindakan |
+| --- | --- |
+| `@usectrl review` | Semakan tambahan bagi komit baharu (atau semakan penuh jika tiada) |
+| `@usectrl full review` | Semak keseluruhan PR |
+| `@usectrl remember <rule>` | Simpan peraturan semakan repositori (`remember src/api/**: <rule>` menghadkannya mengikut laluan) |
+| `@usectrl ignore [reason]` / `dismiss` | Abaikan penemuan dalam benangnya (👎 pada komen juga mengabaikannya) |
+| `@usectrl resolve` | Tandakan penemuan sebagai diselesaikan dalam benangnya |
+| `@usectrl summary` | Tulis semula komen ringkasan PR |
+| `@usectrl fix <what>` | Minta ejen mencadangkan pembetulan minimum |
+| `@usectrl <question>` | Tanya soalan; dijawab dalam ruang semakan PR dan dihantar semula |
 
 ## Panduan berkaitan
 
-- [Gunakan semakan berkuasa AI](/ms-MY/manual-pengguna/panduan-cara/semakan-ai/)
-- [Hantar ejen penyemak](/ms-MY/manual-pengguna/panduan-cara/hantar-ejen-penyemak/)
-- [Sambungkan hos kod](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/)
+- [GitHub, GitLab, dan Bitbucket](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/)
+- [Peti masuk, pemberitahuan, dan suapan berita](/ms-MY/manual-pengguna/panduan-cara/triage-peti-masuk/)
+- [Pipeline dan pencetus](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
+
+## Konsep berkaitan
+
+- [Semakan AI bagi permintaan tarik](/ms-MY/manual-pengguna/konsep/semakan-ai/)
+- [Kebenaran, peranan, dan SSO](/ms-MY/manual-pengguna/konsep/kebenaran/)

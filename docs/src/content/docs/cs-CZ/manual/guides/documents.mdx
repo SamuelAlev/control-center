@@ -1,71 +1,58 @@
 ---
-title: Psaní dokumentů a plátna
-description: Vytvářej Markdown dokumenty a plátna, vnořuj je a sdílej, obnov dřívější verzi a předej je agentovi.
+title: Dokumenty a plátna
+description: Piš dokumenty v Markdownu, kresli na tabuli plátna, organizuj podstránky, sdílej s lidmi nebo agenty a obnovuj historii.
 slug: cs-CZ/prirucka/navody/dokumenty
-sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+sourceHash: 497ca77ab73e7fc3459e03b0bce515ed64b5480f
 ---
 
-**Dokumenty** v postranním panelu obsahují textové dokumenty a plátna pracovního prostoru. Dokument je soukromý, dokud ho nasdílíš, a ani správce pracovního prostoru ho neotevře. Dokumenty jsou v desktopové a webové aplikaci.
+V postranním panelu použij **Dokumenty** k psaní specifikací, poznámek a plánů v Markdownu, nebo načrtni architekturu a toky na tabuli **plátna**. Dokumenty jsou dostupné v desktopové a webové aplikaci.
 
-## Vytvoření dokumentu
+Nové dokumenty jsou nejdřív soukromé (ani správci pracovního prostoru je neotevřou), dokud je nesdílíš.
+
+## Vytvoření dokumentu nebo plátna
 
 1. Otevři **Dokumenty** v postranním panelu.
-2. Klikni na **Nový** a vyber **Nový dokument** nebo **Nové plátno**.
-3. Klikni na název, abys ho přejmenoval, a na ikonu vedle něj vyber ikonu nebo emoji.
+2. Klikni na **Nové** a vyber **Nový dokument** nebo **Nové plátno**.
+3. Klikni na název a přejmenuj ho, nebo na ikonu vedle něj vyber ikonu či emoji.
 
-Změny se ukládají průběžně, jak píšeš. Když někdo jiný změní stejný dokument ve stejný okamžik, vybereš mezi **Ponechat moji verzi** a **Načíst nejnovější verzi**.
+Změny se ukládají automaticky. Když budou dva lidé upravovat ve stejný okamžik, zvol **Ponechat moji verzi** nebo **Načíst nejnovější verzi**. Procházej přes **Nedávné**, **Moje dokumenty** a **Sdíleno se mnou**, nebo použij **Pin to Documents** a **Favorite** z menu `…`.
 
-Záložky centra jsou **Nedávné**, **Moje dokumenty** a **Sdíleno se mnou**. Hledání se shoduje s názvy a textem. **Pin to Documents** v nabídce `…` dokumentu ho pro tebe udrží nahoře v centru; **Favorite** ho označí hvězdičkou.
-
-## Napsání textového dokumentu
+## Psaní textového dokumentu
 
 - Přepínej mezi **Upravit**, **Rozdělit** a **Náhled** na panelu nástrojů.
-- Napiš `/` pro nadpisy, seznamy, kontrolní seznamy, bloky kódu, citace, upozornění, tabulky a oddělovače.
-- Přidej obrázek tlačítkem **Insert image**, přetažením souboru na editor, nebo v desktopové aplikaci vložením ze schránky.
+- Napiš `/` pro vložení nadpisů, seznamů, kontrolních seznamů, bloků kódu, citací, upozornění, tabulek a oddělovačů.
+- Přidej obrázky pomocí **Insert image**, přetažením nebo vložením (desktop).
 
 ## Kreslení na plátno
 
-Plátno je tabule s tvary, šipkami, čárami, textem, volným kreslením a obrázky. Vyber prvky, které chceš stylovat, zarovnat, seskupit, zamknout nebo propojit.
+Plátno podporuje tvary, šipky, čáry, text, kreslení volnou rukou, barvy (**Výplň**), seskupování, zarovnání, zamykání a odkazy.
 
-Pro export tabule otevři nabídku `…` → **Stáhnout** a vyber **Export PNG (.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** nebo **Download Markdraw (.markdraw)**. Textový dokument se stáhne jako Markdown.
+- Přetáhni na tabuli obrázek, video nebo PDF (až 24 MB). Videa se přehrají přímo a PDF se stránkují na místě.
+- Použij **Vložit** k vložení živé webové stránky do rámce.
+- Exportuj přes `…` → **Stáhnout** jako **PNG**, **SVG**, **PDF** nebo **JSON Canvas** (`.canvas`). Textové dokumenty se exportují jako Markdown.
 
-## Uspořádání stránek
+## Organizace, obnova a mazání
 
-- **Add page** pod názvem dokumentu nebo **Add document page** v jeho nabídce `…` vytvoří podstránku. Stránky lze vnořovat až do 16 úrovní.
-- **Move to** přesune dokument pod jiný dokument nebo zpět do **My documents (top level)**. **Remove from parent document** to udělá jedním krokem.
-- **Duplikovat** zkopíruje dokument.
+- **Podstránky:** klikni na **Add page** pod nadpisem (nebo na **Add document page** v menu `…`) a vnořuj až do 16 úrovní. Podstránky dědí přístup k zobrazení a úpravám od nadřazeného dokumentu; sdílení a mazání zůstávají u jejich vlastníků.
+- **Přesun a duplikace:** použij **Move to** (nebo **Remove from parent document**) a **Duplikovat**.
+- **Historie verzí:** otevři `…` → **Show document history**, zobraz náhled libovolné revize a klikni na **Restore revision** (uloží se jako nová revize, nic se neztratí).
+- **Smazání a obnova:** **Smazat** přesune dokument do **Nedávno smazané** (přístupné z menu hubu). Obnov ho tam, nebo ho můžeš **Smazat trvale**.
 
-Podstránku může otevřít a upravit každý, kdo může otevřít a upravit její nadřazený dokument. Sdílení a mazání zůstávají u jejích vlastních vlastníků.
-
-## Obnovení dřívější verze
-
-1. Otevři nabídku `…` → **Show document history**.
-2. Vyber revizi a zobraz její náhled spolu s tím, kdo ji vytvořil.
-3. Klikni na **Restore revision**. Stará verze se vrátí jako nová revize, takže nic nezmizí. K tomu potřebuješ přístup k úpravám.
-
-## Sdílení dokumentu
+## Sdílení s týmem a agenty
 
 1. Klikni na **Sdílet** u dokumentu.
-2. Vyber osobu, agenta nebo tým, zvol roli **Prohlížeč**, **Editor** nebo **Vlastník** a přidej je. Tým může být prohlížeč nebo editor, ne vlastník.
-3. Chceš-li ho zpřístupnit všem, zapni **Workspace members** a vyber zobrazení, nebo úpravy. Agenti pracovního prostoru jsou zahrnuti.
+2. Přidej osobu, agenta nebo tým jako **Prohlížeč**, **Editor** nebo **Vlastník** (týmy mohou být Prohlížeč nebo Editor).
+3. Nebo zapni **Workspace members** (zahrnuje agenty pracovního prostoru) pro přístup k zobrazení nebo úpravám.
 
-Dokument sdílí, přesouvá nebo maže jen vlastník, a posledního vlastníka nelze odebrat. **Copy link** zkopíruje odkaz, který dokument otevře komukoli s přístupem. Co která role smí, najdeš v [Sdílení dokumentů, složek a prostorů](/cs-CZ/prirucka/koncepty/autorizace/#sdílení-dokumentů-složek-a-prostorů).
+Použij **Kopírovat odkaz** pro sdílení přímého odkazu. Dokument mohou sdílet, přesouvat nebo mazat jen vlastníci a poslední vlastník nemůže být odebrán.
 
-## Smazání a obnovení dokumentu
-
-**Smazat** v nabídce `…` přesune dokument do **Nedávno smazané**, kam se dostaneš z nabídky centra (**View recently deleted documents**). Jeho vlastníci ho odtud mohou **Obnovit**, nebo **Smazat trvale**, což smaže i jeho historii a nejde to vrátit zpět. Obnovená podstránka, jejíž nadřazený dokument už neexistuje, se vrátí na nejvyšší úroveň.
-
-## Předání dokumentu agentovi
-
-Napiš `@` do editoru zprávy a vyber dokument, který připojíš ke své zprávě. Agent dostane jeho text. Plátno dostane jako obrázek, pokud model agenta umí číst obrázky, jinak jako jeho zdroj.
-
-Agenti mohou také sami vypisovat, číst, vytvářet, upravovat a mazat dokumenty, ale jen ty, které s nimi byly sdíleny. Dokument, který agent vytvoří, patří jemu a tomu, kdo spustil běh. Viz [Nástroje pro dokumenty](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/#nástroje-pro-dokumenty).
+Dokument předáš agentovi v chatu tak, že v editoru zprávy napíšeš `@` a dokument připojíš. Textové dokumenty předávají Markdown; plátna předají obrázek, pokud model agenta čte obrázky, jinak surový zdroj. Agenti mohou také číst, vytvářet, upravovat a mazat dokumenty sdílené s nimi (viz [MCP a vestavěné nástroje agentů](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/#dovednosti-plány-artefakty-a-dokumenty)).
 
 ## Související návody
 
-- [Používejte prostory](/cs-CZ/prirucka/navody/prostory/)
-- [Chatujte s agentem](/cs-CZ/prirucka/navody/chat-s-agentem/)
+- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
+- [Dovednosti a paměť pracovního prostoru](/cs-CZ/prirucka/navody/sprava-skillu/)
 
 ## Související koncepty
 
-- [Oprávnění](/cs-CZ/prirucka/koncepty/autorizace/)
+- [Oprávnění, role a SSO](/cs-CZ/prirucka/koncepty/autorizace/)

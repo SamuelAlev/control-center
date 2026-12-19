@@ -1,84 +1,78 @@
 ---
-title: Gravar e resumir uma reunião
-description: Grave uma chamada, obtenha uma transcrição e transforme-a em notas, tarefas e decisões.
+title: Reuniões e calendário
+description: Grave chamadas com transcrição local e etiquetas de intervenientes, transforme itens de ação em tickets e sincronize o Google Calendar.
 slug: pt-PT/manual/guias/gravar-reuniao
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Consulte [Reuniões e transcrição](/pt-PT/manual/conceitos/reunioes/) para saber como funciona.
+Grave reuniões diretamente no Control Center para obter uma transcrição com identificação dos intervenientes, notas estruturadas, itens de ação e decisões. Ligue o **Google Calendar** para ver a sua agenda, responder a convites, criar e mover eventos e entrar e gravar com um clique.
 
-## Antes de começar
+## Gravar uma reunião
 
-- **Aguarde pelo modelo de fala e reinicie o servidor.** O servidor transfere o modelo de fala selecionado no primeiro arranque, mas só o carrega ao arrancar. Sem ele, a gravação falha com `Could not start recording on the host: …`. Para escolher outro modelo, aceda a **Definições → Servidor → Modelos de voz e reunião**; isso também exige um reinício.
-- Conceda a permissão de **microfone** quando o seu sistema operativo a pedir na primeira gravação.
-- No **macOS 14.4+**, o áudio do sistema não precisa de controlador, mas o sistema operativo pede uma segunda vez a permissão de _captura de áudio_. Negá-la faz falhar o início com `System-audio capture permission denied.` Abaixo do macOS 14.4 não existe captura de áudio do sistema.
-- No **Linux**, `parecord` (pulseaudio-utils) ou `pw-record` (pipewire) têm de estar no `PATH`. Sem nenhum dos dois, o início falha com `No system-audio capture tool found`.
+### Antes da primeira gravação
 
-:::caution[Para onde vai o áudio da sua reunião]
-A gravação e a transcrição correm no host do servidor, mas o relatório é uma execução normal de agente: a transcrição completa e as suas notas seguem para o fornecedor de modelos que o agente que faz o resumo utilizar. Aponte esse agente para um fornecedor local se a transcrição não puder sair da máquina.
+- **Modelo de voz:** o servidor transfere o seu modelo de voz no primeiro arranque e carrega-o no início. Escolha um modelo em **Definições → Servidor → Modelos de voz e reunião** (reinicie após alterar).
+- **Permissões do sistema:** conceda a permissão do microfone na primeira gravação. No **macOS 14.4+**, aprove o segundo pedido de *captura de áudio* para o áudio do sistema. No **Linux**, instale `parecord` (`pulseaudio-utils`) ou `pw-record` (`pipewire`).
+
+:::note[Privacidade]
+A captura e a transcrição de áudio são executadas localmente na máquina do servidor. Gerar o resumo envia a transcrição e as suas notas para o fornecedor do modelo do agente de resumo — aponte esse agente para um modelo local se as transcrições tiverem de ficar na máquina.
 :::
 
-## Iniciar uma gravação
+### Capturar e resumir
 
-1. Abra **Reuniões** na barra lateral.
-2. Clique em **Gravar reunião**.
+1. Abra **Reuniões** na barra lateral e clique em **Gravar reunião**.
+   - No desktop, o áudio do sistema é capturado automaticamente. No navegador, partilhe um separador ou um ecrã com o áudio ativado (o Safari, o Firefox e as partilhas de ecrã completo do macOS muitas vezes omitem o áudio do sistema).
+2. Durante a chamada: escreva notas rápidas em **Suas notas**, escolha um **Modelo** para moldar o resumo, use **Pausar/Retomar** ou **Destacar** a barra flutuante (no desktop). A transcrição em direto identifica **Você** e **Outros**.
+3. Clique em **Parar e resumir**. A reunião mostra **A processar** enquanto os intervenientes são separados e resumidos, depois passa para **Concluído**.
 
-A gravação começa de imediato e captura o seu microfone e o áudio do sistema, que transporta a voz dos outros participantes.
+Com **Detetar reuniões automaticamente** ativado (**Definições → Você → Áudio**), a aplicação de desktop deteta eventos ativos do calendário ou aplicações de chamada em execução (Zoom, Webex) e oferece **Reunião detetada → Gravar reunião**, e pergunta quando a chamada parece ter terminado.
 
-No navegador, o áudio do sistema é uma partilha de ecrã que tem de incluir áudio. Partilhe um separador do navegador (ou o ecrã inteiro) e ative o áudio do separador ou do sistema no seletor. O Safari, o Firefox e a partilha em ecrã inteiro no macOS muitas vezes não conseguem fornecê-lo.
+### Rever o texto final
 
-### Deixar a aplicação oferecer a gravação
+Abra os separadores **Notas**, **Transcrição**, **Tarefas** e **Decisões** para:
 
-Com **Detetar reuniões automaticamente** ativado (é a predefinição, em **Definições → Você → Áudio**), a página **Reuniões** da aplicação para computador mostra **Reunião detectada** quando um evento do seu calendário ligado está a decorrer neste momento ou quando uma aplicação de conferência, como o Zoom ou o Webex, está em execução. Clique em **Gravar reunião** para começar, ou em **Dispensar**. Enquanto grava, pergunta «Esta reunião parece ter terminado. Parar a gravação?» quando a chamada parece ter acabado.
+- **Renomear os intervenientes** (e guardar um perfil de voz para que sejam identificados automaticamente nas reuniões seguintes).
+- **Reproduzir** o áudio, **Editar** campos, marcar itens de ação ou clicar em **Exportar** (ficheiro Markdown ou área de transferência).
+- Clique em **Criar ticket** em qualquer item de ação para criar um ticket associado que pode delegar num agente.
+- **Vincular a evento**, ou **Refazer resumo** (apenas no desktop, tal como cancelar uma reunião em processamento).
 
-## Durante a reunião
+## Ligar o Google Calendar
 
-- **Tome notas aproximadas** em **Suas notas**. São entregues mais tarde ao agente de resumo, por isso anote tudo o que a transcrição possa perder.
-- **Escolha o modelo de notas** na linha **Modelo**. Este define a forma do resumo desta reunião, e uma reexecução posterior usa o mesmo modelo.
-- **Pausar** e **Retomar**. O áudio é ignorado enquanto estiver em pausa.
-- **Destacar** flutua uma pequena barra de gravação sobre as outras janelas (no computador). Também se destaca sozinha quando muda para outra aplicação durante a gravação. Mantenha premido o respetivo botão de paragem para terminar a gravação.
-- A transcrição ao vivo identifica as suas palavras como **Você** e todos na chamada como **Outros**.
+As contas de calendário pertencem a um espaço de trabalho e a um único membro, e sincronizam a cada dois minutos.
 
-:::note[Um falante muito baixo pode não ser transcrito]
-O áudio que nunca ultrapassa um limiar de silêncio é ignorado, pelo que um falante ténue ou distante pode não produzir transcrição. Se o microfone continuar em silêncio enquanto os outros falam, o ecrã avisa que o seu microfone pode estar silenciado.
-:::
+1. Abra o **Calendário** na barra lateral e clique em **Adicionar conta de calendário** (também em **Definições → Você → Perfil → Google Calendar**).
+2. Clique em **Ligar o Google Calendar**, escolha a sua conta e aprove o acesso ao calendário.
+3. Se o seu servidor usar **Control Center Connect**, introduza o código de 8 caracteres mostrado no navegador (ou deixe que o link `control-center://` o conclua). Com a aplicação Google do próprio servidor, o diálogo fecha-se automaticamente.
 
-## Parar e resumir
+Repita para juntar várias contas Google e ocultar calendários individuais da barra lateral.
 
-1. Clique em **Parar e resumir**.
-2. A reunião abre, marcada como **A processar**, enquanto os falantes são separados e o resumo é escrito.
-3. Passa a **Concluído** automaticamente quando o resumo estiver pronto.
+### Gerir eventos e gravar a partir do Calendário
 
-## Rever o relatório
+- **Marcar:** arraste pela grelha horária (semana, dia ou mês) ou clique em **+**.
+- **Mover / redimensionar:** arraste um evento ou a sua borda inferior (apenas eventos que possui ou organiza).
+- **Responder / eliminar:** abra um evento para clicar em **Sim / Talvez / Não** ou no ícone do lixo.
+- **Entrar e gravar (desktop):** abra um evento do calendário (ou clique no alerta **Reunião prestes a começar**) e clique em **Entrar e gravar** para abrir a ligação da chamada, iniciar a gravação e associar a reunião automaticamente.
 
-A reunião tem os separadores **Notas**, **Transcrição**, **Tarefas** e **Decisões**. A partir daqui pode:
+<details>
+<summary>Voltar a ligar, desligar ou usar o seu próprio cliente OAuth do Google</summary>
 
-- **Renomear falantes**: altere `Person 1` para um nome real, para uma linha ou para a reunião inteira. Guarde o perfil de voz quando for pedido, e o falante passa a ser identificado automaticamente nas reuniões seguintes.
-- **Reproduzir** a gravação a partir da barra de reprodução.
-- **Editar** o título, as notas, as tarefas e as decisões, e marcar as tarefas como concluídas à medida que as completa.
-- **Criar ticket** a partir de uma tarefa: isto cria um ticket novo com o título da tarefa, e liga-o de volta à linha. Atribua-o a um agente a partir do próprio ticket (consulte [Delegar trabalho a agentes](/pt-PT/manual/guias/delegar-tickets/)).
-- **Vincular a evento** para associar a reunião a um evento do calendário.
-- **Refazer resumo** para uma nova passagem, por exemplo depois de renomear falantes.
-- **Exportar** a reunião como Markdown, para um ficheiro ou para a área de transferência.
+Se o Google revogar o acesso, ou se a chave do cliente Google do servidor ou a chave do Connect mudar, aparece um aviso **Voltar a ligar**. Clique em **Voltar a ligar** para reautorizar. Use **Desligar** na barra lateral do calendário para apagar os eventos sincronizados e as credenciais guardadas.
 
-**Refazer resumo** e parar uma reunião em processamento só existem na aplicação para computador.
+**Usar o seu próprio cliente Google (proprietário do servidor):**
+1. Na [Google Cloud Console](https://console.cloud.google.com/apis/credentials), ative a **Google Calendar API** e configure o OAuth com os âmbitos `calendar.events`, `calendar.calendarlist.readonly`, `openid` e `email` (adicione-se como utilizador de teste enquanto a aplicação não for verificada).
+2. Crie um cliente OAuth de **Aplicação Web** e copie o URI de redirecionamento exato de **Definições → Servidor → Início de sessão único → Aplicações do fornecedor → Google → URLs de retorno** (`<server origin>/oauth/google/callback`).
+3. Cole o **Id de cliente** e o **Segredo de cliente** ali, ou coloque `GOOGLE_OAUTH_CLIENT_ID` e `GOOGLE_OAUTH_CLIENT_SECRET` no ficheiro `.env` do servidor (nunca exportados no ambiente do shell; em Docker, monte-o em `/app/bin/.env`).
 
-Na aplicação para computador, a reprodução e todos os outros sons da aplicação vão para o **Dispositivo de saída** escolhido em **Definições → Você → Áudio**.
+**Cliente Google próprio de um espaço de trabalho (administrador do espaço de trabalho):** em **Definições → Espaço de trabalho → Integrações → Control Center Connect**, escolha **Usar as minhas próprias apps**, clique em **Aplicar** e depois preencha o cartão da **aplicação Google Calendar**. Note que **Usar as minhas próprias apps** também muda o GitHub, o Linear e a pesquisa de GIF para esse espaço de trabalho.
 
-## Gravar diretamente a partir de um evento de calendário
-
-Se já [ligou um calendário](/pt-PT/manual/guias/ligar-calendario/), pode dispensar o início manual. Isto só está disponível na aplicação para computador.
-
-1. Abra o evento a partir do **Calendário**.
-2. Clique em **Entrar e gravar**. Um evento sem ligação de chamada mostra **Gravar reunião** em vez disso.
-
-O Control Center abre a ligação da chamada no seu navegador, inicia a gravação e associa-a ao evento. A notificação **Reunião prestes a começar** oferece as mesmas ações **Entrar na reunião** e **Entrar e gravar**.
+</details>
 
 ## Guias relacionados
 
-- [Ligar um Google Calendar](/pt-PT/manual/guias/ligar-calendario/)
-- [Delegar trabalho a agentes](/pt-PT/manual/guias/delegar-tickets/)
+- [Tickets e projetos](/pt-PT/manual/guias/gerir-tickets/)
+- [Caixa de entrada, notificações e feed de notícias](/pt-PT/manual/guias/triar-caixa-de-entrada/)
+- [Alojar o Control Center Connect](/pt-PT/manual/guias/executar-servidor-connect/)
 
 ## Conceitos relacionados
 
-- [Reuniões e transcrição](/pt-PT/manual/conceitos/reunioes/)
+- [Reuniões e calendário](/pt-PT/manual/conceitos/reunioes/)

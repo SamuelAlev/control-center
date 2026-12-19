@@ -1,91 +1,47 @@
 ---
-title: Memori dan pengetahuan
-description: Bagaimana Control Center menyimpan pengetahuan agen, apa yang benar-benar sampai ke prompt agen, dan mengapa pembacaan memori bersifat fail-open.
+title: Memori dan kecerdasan kode
+description: Bagaimana memori ruang kerja (fakta, kebijakan, catatan sementara) sampai ke prompt agen, dan bagaimana graf kode, LSP, pencarian struktural, dan debugger saling melengkapi.
 slug: id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## Untuk apa memori
+Control Center memberi agen dua jenis kesadaran yang tahan lama: **memori** (apa yang diputuskan dan dipelajari tim Anda) dan **kecerdasan kode** (apa yang didefinisikan, dipanggil, dan dikompilasi kode Anda).
 
-Tanpa memori, setiap percakapan agen dimulai dari nol: konvensi yang sama harus
-dijelaskan ulang, keputusan yang sama diperdebatkan ulang, jalan buntu yang sama
-ditelusuri ulang. Memori adalah penyimpanan bercakupan ruang kerja yang bertahan
-lintas eksekusi, dan keberadaannya membuat pengetahuan yang dihasilkan satu agen
-dapat ditemukan agen lain di kemudian hari.
+## Memori ruang kerja: fakta, kebijakan, dan catatan sementara
 
-Memori memiliki tiga lapisan dan ketiganya menjawab pertanyaan yang berbeda:
+| Lapisan | Tujuan | Cara sampai ke prompt |
+| --- | --- | --- |
+| **Fakta** | Pengetahuan dengan skor keyakinan (konvensi, hasil, keputusan) | Dicari melalui `search_memory` (ditambah daftar pendek kata kunci saat dispatch) |
+| **Kebijakan** | Aturan yang harus diikuti agen, dikelompokkan per domain | **Semua kebijakan aktif** disuntikkan ke setiap dispatch, tanpa penyaringan |
+| **Memori kerja** | Catatan sementara privat per agen | Disuntikkan ke prompt agen tersebut apa adanya |
 
-1. **Fakta** — apa yang benar (sebuah konvensi, sebuah hasil, sebuah keputusan).
-2. **Kebijakan** — apa yang harus dilakukan agen tentangnya (aturan normatif).
-3. **Memori kerja** — apa yang sedang setengah jalan dikerjakan satu agen.
+- **Riwayat alih-alih penimpaan:** menentang fakta akan menggantikan yang lama alih-alih menimpanya, sehingga jejak audit tetap terjaga.
+- **Cakupan:** domain berlaku untuk seluruh ruang kerja atau terbatas pada satu repositori (fakta yang terikat repositori berada di peringkat lebih tinggi di dalam repositori tersebut).
+- **Pembuka dispatch:** berisi setiap kebijakan aktif, catatan sementara agen, dan hingga 5 fakta yang cocok dengan kata kunci (~1.200 karakter, hanya untuk tugas ≥20 karakter). Agen memanggil `search_memory` untuk pengingatan hibrida kata kunci + semantik (pengingatan semantik memerlukan model embedding terpasang *sebelum* fakta ditulis).
+- **Siapa yang menulis:** agen menulis melalui `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory`, dan `harmonize_memory`. Setelah tujuan terverifikasi atau `/refine`, **perbaikan** yang diusulkan menunggu persetujuan manusia.
 
-Perbedaan ini penting karena ketiganya mencapai agen melalui jalur yang berbeda.
-Fakta dicari. Kebijakan didorong. Memori kerja bersifat privat.
-
-## Fakta
-
-Fakta adalah potongan pengetahuan singkat dalam sebuah domain dan topik, dengan tingkat keyakinan. Tipenya menentukan seberapa cepat ia memudar saat diingat kembali: komitmen dengan batas waktu memudar dengan cepat, sedangkan fakta stabil tentang seseorang atau basis kode tidak. Siapa yang menyatakannya memberi keyakinan awal (seseorang dihitung lebih dari inferensi agen), dan menyebutkannya kembali akan menaikkannya.
-
-Fakta tidak pernah disunting di tempat saat dibantah. Menulis fakta menjalankan
-deteksi konflik terhadap fakta berdomain dan bertopik sama, lalu menggantikan
-yang kalah dan mencatat satu baris konflik. Jejak auditnya itulah intinya: Anda
-selalu dapat melihat apa yang dahulu diyakini dan apa yang menggantikannya.
-
-## Kebijakan
-
-Kebijakan adalah aturan normatif yang diturunkan dari fakta, bercakupan ruang kerja dan domain, dan bisa aktif atau tidak.
-
-Setiap kebijakan **aktif** di ruang kerja disuntikkan ke **setiap** pengiriman, tanpa penyaringan — tidak ada penyaringan menurut domain, peran, tugas, atau ruang. Ini perlu diketahui sebelum Anda menulis kebijakan kedua puluh, karena kebijakan bersaing memperebutkan jendela konteks yang sama dengan tugasnya. Peran yang diwajibkan sebuah kebijakan hanya menjelaskan kepada siapa aturan itu ditujukan; ia tidak menghentikan aturan itu sampai ke semua orang lain.
-
-## Domain
-
-Domain mengelompokkan fakta dan kebijakan dalam satu ruang kerja. Domain bersifat seluruh ruang kerja (`architecture`) atau dibatasi ke satu repositori. Nama yang sama di kedua cakupan adalah dua penyimpanan independen: fakta yang benar untuk satu basis kode tidak menimpa fakta seluruh ruang kerja. Recall mengurutkan memori bercakupan repo lebih dahulu ketika agen bekerja di repo itu; ia tidak menyaring sisanya keluar.
-
-## Kontrol akses bersifat fail-open untuk pembacaan
-
-Pemberian akses memetakan peran agen dan domain ke `none`, `read`, atau `write`.
-
-:::caution[Pemberian yang tidak ada berarti read, bukan penolakan]
-Jika tidak ada pemberian untuk peran dan domain, izin efektifnya adalah **`read`**. Satu-satunya penulisan yang memeriksa pemberian adalah `propose_policy`, yang memerlukan `write`; penulisan fakta tidak diperiksa. Menempatkan konten sensitif di sebuah domain memori tidak membatasi siapa yang dapat membacanya kecuali Anda secara eksplisit menulis pemberian `none` untuk setiap peran yang tidak boleh melihatnya. Tidak ada UI untuk pemberian; pemberian diatur lewat operasi `memory_access_grant.*`.
+:::note[Izin baca memori]
+Pembacaan memori bersifat fail-open secara default: entri `memory_access_grant.*` yang hilang default ke `read`, sementara penulisan kebijakan (`propose_policy`) memerlukan `write` yang eksplisit. Tulis grant `none` yang eksplisit jika suatu peran tidak boleh membaca domain.
 :::
 
-Asimetri ini — longgar untuk pembacaan, ketat untuk penulisan kebijakan — adalah pertukaran yang disengaja. Memori paling berguna saat beredar, dan penolakan pembacaan menghasilkan agen yang diam-diam tahu lebih sedikit, bukan agen yang melaporkan masalah. Penolakan penulisan kebijakan, sebaliknya, bersifat nyaring dan dapat diperbaiki, jadi di situlah penegakannya berada.
+## Kecerdasan kode: empat alat yang saling melengkapi
 
-## Memori kerja
+| Mekanisme | Pertanyaan yang dijawab | Mengapa ada |
+| --- | --- | --- |
+| **Graf kode** (tree-sitter) | Simbol apa saja yang ada dan apa yang bergantung padanya? | Cepat dan murah untuk radius dampak di 20 bahasa — tanpa perlu type checker |
+| **Server bahasa (LSP)** | Apakah ini terkompilasi, dan apa tipenya? | Dibungkus di sekitar `write`, `edit`, dan `apply_patch` sehingga **hanya error kompilator yang baru diperkenalkan** muncul segera setelah suntingan |
+| **Pencarian struktural** (`ast_grep` / `ast_edit`) | Di mana *bentuk* sintaksis ini muncul? | Mengurai tata bahasa yang sebenarnya (mengabaikan string/komentar; `$X` yang berulang harus cocok dengan kode yang identik). Penulisan ulang dipentaskan sebagai usulan dan di-commit **semua atau tidak sama sekali** |
+| **Debugger (DAP)** | Apa yang benar di sini saat runtime? | Bingkai stack yang dihentikan menampilkan setiap variabel lokal dan pemanggil sekaligus, menghindari siklus debug dengan print (tertutup otomatis setelah 30 menit) |
 
-Setiap agen memiliki buku catatan teks bebas. Catatan ini bertahan lintas run, bersifat privat untuk agen itu, dan disuntikkan ke prompt-nya pada setiap pengiriman. Di sinilah "saya sudah setengah jalan merefaktor auth" tersimpan: keadaan yang layak dibawa ke run berikutnya tetapi tidak layak diangkat menjadi fakta permanen.
+Server bahasa hanya dijalankan dari daftar izin bawaan (binary lokal proyek seperti `node_modules/.bin` hanya berjalan di dalam sandbox), dimulai saat diperlukan, dan dimatikan saat menganggur.
 
-## Apa yang benar-benar sampai ke prompt agen
+## Panduan terkait
 
-Saat pengiriman, preambul memori disusun dari tepat tiga hal:
-
-- **Setiap kebijakan ruang kerja yang aktif**.
-- **Memori kerja agen itu sendiri**, apa adanya.
-- **Daftar pendek fakta yang cocok secara kata kunci** untuk tugas ini — paling
-  banyak lima, dalam anggaran ~1.200 karakter dan hanya ketika deskripsi tugas
-  panjangnya minimal 20 karakter. Tugas yang lebih pendek tidak mendapat fakta
-  sama sekali.
-
-Daftar pendek hanya berbasis kata kunci agar pengiriman tetap cepat. Preambul ditutup dengan menyuruh agen memverifikasi butir-butir yang menopang keputusan dengan `search_memory`, tempat model recall lengkap berada. Tidak ada pemberian akses yang diperiksa pada jalur ini.
-
-## Recall
-
-Alat `search_memory` yang dihadapi agen mencari berdasarkan kata kunci, berdasarkan makna, atau keduanya (default). Pencarian gabungan juga menimbang fakta terbaru dan fakta yang terhubung dengan kecocokan terbaik, sehingga dapat memunculkan fakta yang menjawab pertanyaan tanpa berbagi kata apa pun, dan ia menyebarkan hasilnya agar lima pengulangan dari satu fakta tidak menggeser empat fakta yang berbeda.
-
-:::note[Recall semantik tidak aktif sampai model terpasang]
-Pencarian berdasarkan makna hanya berfungsi setelah model embedding di perangkat telah diunduh, dan fakta yang ditulis sebelum itu tidak pernah mendapat vektor.
-:::
-
-Kotak pencarian di halaman Memori adalah filter yang lebih sederhana, jadi "saya sudah mencari dan tidak menemukannya" di UI bukan bukti bahwa agen tidak akan menemukannya.
-
-## Siapa yang menulis memori
-
-Agen menulis memori; orang meninjaunya. Agen mengusulkan fakta dan kebijakan dengan `propose_fact` dan `propose_policy` (`supersede_fact` / `supersede_policy` untuk menggantinya). `remember` menulis item berumur pendek yang kemudian dapat dipromosikan menjadi fakta oleh `consolidate_memory`, sedangkan `record_observation` dan `update_my_notes` menulis catatan pribadi. `consolidate_memory` menggabungkan dan memangkas fakta, dan `harmonize_memory` merekonsiliasi keyakinan yang menyimpang di antara agen. Agenlah yang menjalankannya; tidak ada yang menjalankannya dengan pengatur waktu.
-
-Setelah tujuan terverifikasi, atau saat Anda mengetik `/refine`, sebuah tinjauan singkat dapat mengusulkan **perbaikan**: sebuah fakta, sebuah kebijakan, catatan tentang agen, atau perubahan skill. Perbaikan tersebut hanya berlaku jika seseorang menerimanya. Penjelajah memori di **Pengaturan → Ruang kerja → Memori** adalah tempat Anda mengoreksi memori dan memutuskan perbaikan; lihat [Kelola memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-memori/).
+- [Skill dan memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/)
+- [Tambahkan repositori dan cari kode](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/)
+- [Debug kode dan jelajahi data](/id-ID/panduan-pengguna/panduan-praktis/debug-pengujian-gagal/)
 
 ## Konsep terkait
 
-- [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/): peran adalah acuan penulisan pemberian akses
-- [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/): memori bercakupan ruang kerja dan berada di berkas basis data ruang kerja itu sendiri
-- [Kelola memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-memori/): bekerja dengan memori dalam praktik
+- [Ruang kerja dan multiplayer](/id-ID/panduan-pengguna/konsep/ruang-kerja/)
+- [Tinjauan pull request AI](/id-ID/panduan-pengguna/konsep/tinjauan-ai/)

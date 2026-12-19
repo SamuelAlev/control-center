@@ -2,7 +2,7 @@ import 'package:cc_domain/features/documents/domain/value_objects/document_icon.
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
 
 /// A workspace-scoped collaborative document (`text` Markdown, `canvas`
-/// `.markdraw` diagram, or `blocks` reserved for Artifacts unification).
+/// JSON Canvas board, or `blocks` reserved for Artifacts unification).
 class Document {
   /// Creates a [Document].
   Document({
@@ -58,7 +58,7 @@ class Document {
   /// Optional custom icon or emoji badge.
   final DocumentIcon? icon;
 
-  /// Head document body (Markdown, `.markdraw`, or `blocks@1` envelope).
+  /// Head document body (Markdown, JSON Canvas, or `blocks@1` envelope).
   final String content;
 
   /// Current head revision id (optimistic-concurrency token).

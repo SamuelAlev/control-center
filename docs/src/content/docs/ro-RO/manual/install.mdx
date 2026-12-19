@@ -1,97 +1,96 @@
 ---
 title: Instalare
-description: Folosește Control Center în browser sau instalează aplicația desktop, configurează un backend de agenți și alege unde rulează serverul.
+description: Instalează Control Center pe macOS, Windows, Linux sau folosește-l în browser.
 slug: ro-RO/manual/instalare
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center rulează în două moduri: ca **aplicație web** la [app.usectrl.dev](https://app.usectrl.dev), fără nimic de descărcat, sau ca **aplicație desktop** pe care o instalezi. Sunt aceeași aplicație. Diferența este unde rulează serverul: desktopul poate rula unul pentru tine, aplicația web nu poate.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Folosește-o în browser
+Control Center rulează ca **aplicație desktop** (care poate găzdui serverul pentru tine) sau ca **aplicație web** la [app.usectrl.dev](https://app.usectrl.dev), conectată la un server pe care îl rulezi. Ambele afișează aceeași aplicație.
 
-Deschide [app.usectrl.dev](https://app.usectrl.dev) și conectează-l la un server pe care îl rulezi:
+Descarcă fiecare artefact al versiunii de pe [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
 
-- **Pe propria mașină**: pornește `cc_server` și conectează-te la `ws://localhost:9030`. Nu este nevoie de certificat sau tunel, iar datele tale nu părăsesc niciodată mașina.
-- **Pe o altă mașină**: serverul trebuie să poată fi accesat prin `wss://` cu un certificat de încredere. Vezi [Rulează un server fără interfață](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/).
+<Tabs>
+  <TabItem label="macOS">
+    **Necesar:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, ~200 MB pe disc (plus spațiu pentru modelele locale și copiile depozitelor).
 
-Apoi urmează [Conectează-te la un server de la distanță](/ro-RO/manual/ghiduri-practice/conectare-la-server-remote/). Câteva funcții au nevoie de o fereastră nativă și rămân doar pentru desktop; vezi [Implementare și clienți](/ro-RO/manual/concepte/implementare/#clienții).
+    Descarcă `Control-Center-<version>-arm64.dmg`, deschide-l și trage Control Center în **Applications**. Este semnat și notarizat de Apple.
 
-## Cerințe de sistem pentru desktop
+    Macurile Intel nu au o descărcare precompilată; vezi [Construiește din sursă](#build-from-source) mai jos.
+  </TabItem>
+  <TabItem label="Windows">
+    **Necesar:** Windows 10+, x64 sau ARM64, Git, ~200 MB pe disc.
 
-| Cerință      | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| Versiune de sistem | macOS 13+ (Ventura)                             | Windows 10+ | Ubuntu 22.04+ sau altă distribuție cu glibc 2.35+ și GTK 3 |
-| Arhitectură  | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git          | Necesar                                               | Necesar     | Necesar                                                    |
-| Spațiu pe disc | ~200 MB pentru aplicație, plus directorul de date al serverului | ~200 MB | ~200 MB                                        |
+    - **Program de instalare (recomandat):** `Control-Center-<version>-x64-setup.exe` (sau `arm64-setup.exe`)
+    - **Arhivă portabilă:** `Control-Center-<version>-windows-x64.zip` (sau `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Necesar:** Ubuntu 22.04+, Debian 12+, Fedora 36+ sau orice distribuție x86_64 cu glibc 2.35+ și GTK 3, Git, ~200 MB pe disc.
 
-Macurile Intel nu au nicio descărcare precompilată. În schimb,
-[construiește din sursă](#construiește-din-sursă).
+    - `Control-Center-<version>-x86_64.AppImage` (suportă [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-Directorul de date al serverului crește mai mult decât aplicația: la prima pornire descarcă modelele locale de embedding, de recunoaștere a vorbitorului și de vorbire (câteva sute de megaocteți), iar fiecare conversație a agentului primește propria copie a depozitelor cu care lucrează. Înregistrarea și dictarea întâlnirilor încep să funcționeze după următoarea repornire a serverului, odată ce modelul de vorbire s-a descărcat.
+    Pentru sunet (redarea întâlnirilor, sunetele de notificare, peisajele sonore și audio-ul stațiilor), instalează `libmpv` (`libmpv1` pe Ubuntu 22.04, `libmpv2` pe Ubuntu/Debian mai noi, `mpv-libs` pe Fedora). Fără el, comenzile audio rămân ascunse.
+  </TabItem>
+  <TabItem label="Browser">
+    Deschide [app.usectrl.dev](https://app.usectrl.dev) și conectează-te la serverul tău:
 
-## Descărcare
+    - **Pe același calculator:** pornește `cc_server` și conectează-te la `ws://localhost:9030` (nu este nevoie de certificat).
+    - **Pe alt calculator:** expune serverul prin `wss://` cu un certificat de încredere. Vezi [Găzduiește un server propriu](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/).
 
-Fiecare artefact de mai jos provine din [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
+    Câteva funcții la nivel de sistem de operare rămân doar pentru desktop; vezi [Arhitectură și implementare](/ro-RO/manual/concepte/arhitectura/#desktop-web-și-telefon).
+  </TabItem>
+  <TabItem label="Standalone server">
+    Folosește binarele sau imaginile de container ale serverului fără interfață pentru o mașină care rulează permanent:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (necesită glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - Imagini GHCR: `cc-server`, `cc-webapp` și `cc-remote`
 
-Descarcă `Control-Center-<version>-arm64.dmg`, deschide-l și trage Control Center în dosarul Applications. Buildul este semnat și notarizat de Apple, așa că se deschide normal.
+    Vezi [Găzduiește un server și lucrătorii de flotă](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: un instalator per utilizator.
-- `Control-Center-<version>-windows-x64.zip`: un zip portabil.
-- `Control-Center-<version>-arm64-setup.exe`: un instalator per utilizator.
-- `Control-Center-<version>-windows-arm64.zip`: un zip portabil.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Ambele rulează pe Ubuntu 22.04 sau mai nou (Debian 12, Fedora 36 și versiunile ulterioare). Sunetul (redarea întâlnirilor, peisajul sonor, audio-ul din stații și sunetele de notificare) are nevoie de libmpv-ul sistemului (`libmpv1` pe Ubuntu 22.04, `libmpv2` pe Ubuntu și Debian mai noi, `mpv-libs` pe Fedora); fără el, aplicația pornește cu acele controale ascunse.
-
-### Server autonom
-
-Fiecare versiune include și serverul headless separat — `cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`, `cc_server-<version>-windows-arm64.zip` — alături de imaginile `cc-server`, `cc-webapp` și `cc-remote` de pe GHCR. Vezi [Rulează un server headless](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/).
-
-Arhiva Linux are nevoie de glibc 2.35 sau mai nou, la fel ca aplicația. Pe o distribuție mai veche rulează în schimb imaginea `cc-server`.
+:::note[Descărcări de modele locale]
+La prima pornire, serverul descarcă modelele de pe dispozitiv pentru embedding, identificarea vorbitorului și vorbire (câteva sute de MB). Înregistrarea întâlnirilor și dictarea se activează la următoarea repornire, după ce modelul de vorbire termină de descărcat.
+:::
 
 ## Prima lansare
 
-La prima lansare, desktopul afișează **Bun venit în Control Center**. Butonul de setări din colț schimbă limba și tema.
+La ecranul **Bun venit în Control Center**, alege cum vrei să începi (iar din pictograma de setări din colț schimbi limba și tema):
 
-- **Rulează în această aplicație**: desktopul pornește un server propriu pe această mașină. Nimic altceva de configurat. Aceasta este configurația pe care o presupune [pornirea rapidă](/ro-RO/manual/pornire-rapida/).
-- **Conectează-te la un server**: conectează-te la un `cc_server` care rulează în altă parte, cu adresa lui URL și un cod de invitație sau o cheie de asociere. Vezi [Conectează-te la un server de la distanță](/ro-RO/manual/ghiduri-practice/conectare-la-server-remote/).
-- **Lipește un link de asociere**: lipește un link de invitație sau de asociere. Dialogul arată spre ce server duce linkul și se conectează doar când dai clic pe **Conectează**.
+- **Rulează în această aplicație:** pornește un server local pe calculatorul tău. Cel mai potrivit pentru început.
+- **Conectează-te la un server:** introdu URL-ul unui `cc_server` de la distanță, plus un cod de invitație sau o cheie de asociere.
+- **Lipește un link de asociere:** previzualizează serverul către care duce linkul și te conectează doar după ce dai clic pe **Conectează**.
 
-Cât timp serverul pornește, se conectează sau își descarcă modelele, un panou plutitor **Activitatea serverului** arată progresul. Un pas care eșuează își păstrează acolo **Detalii tehnice**, cu **Reîncearcă** acolo unde poate fi reluat. Poți adăuga sau schimba servere mai târziu, la **Setări → Server → Conexiune și stare**.
+Panoul plutitor **Activitatea serverului** urmărește pornirea și descărcările de modele, cu **Detalii tehnice** și **Reîncearcă** dacă ceva eșuează. Poți schimba serverele mai târziu la **Setări → Server → Conexiune și stare**.
 
-Butonul **Ajutor** de la baza barei laterale deschide **Scurtături de tastatură**, **Noutăți** (notele de lansare), **Diagnosticări și confidențialitate**, **Creează un issue pe GitHub** pentru a raporta o problemă, precum și versiunea, care deschide **Despre**.
+## Conectează un backend de agent și o gazdă de cod
 
-## Actualizări
-
-Pe macOS și Windows, aplicația verifică actualizările la scurt timp după pornire și apoi o dată pe zi și nu întrerupe niciodată înregistrarea unei întâlniri. Pentru a verifica acum, folosește **Verifică actualizări** din **Setări → Server → Întreținere**, sub **Despre**; pe Linux se deschide pagina de lansări, iar AppImage se poate actualiza direct cu [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). La prima deschidere a unei versiuni noi, **Noutăți** arată notele ei de lansare. Un server independent se actualizează cu `cc_server update`; un container, descărcând o imagine mai nouă.
-
-## Backend de agenți
-
-Agenții rulează printr-unul dintre cele două adaptoare. **Control Center (built-in)** nu necesită nimic instalat: conectează un provider de modele la **Setări → Server → Provideri de modele**. **Claude Code** învelește CLI-ul `claude`, care trebuie să fie în `PATH`-ul mașinii care rulează serverul (`npm install -g @anthropic-ai/claude-code`). Vezi [Gestionează adaptoarele și modelele](/ro-RO/manual/ghiduri-practice/adaptoare/).
-
-## Autentificare GitHub
-
-Autentificarea ta GitHub este stocată pe server, în contul tău, astfel că fiecare dispozitiv din care te conectezi o folosește. Configurarea inițială o cere; după aceea se află la **Setări → Tu → Profil**, în **Găzduire de cod**. GitLab și Bitbucket primesc un token personal pe același card. Vezi [Configurează integrarea GitHub](/ro-RO/manual/ghiduri-practice/integrare-github/) și [Conectează o gazdă de cod](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/).
+- **Backend de agent:** **Control Center (built-in)** funcționează fără instalare de CLI; doar autentifică-te la un provider de modele la **Setări → Server → Provideri de modele**. Pentru a folosi **Claude Code**, instalează CLI-ul pe calculatorul serverului (`npm install -g @anthropic-ai/claude-code`) și apasă **Reîmprospătează**. Vezi [Provideri de modele și adaptoare](/ro-RO/manual/ghiduri-practice/adaptoare/).
+- **Găzduire de cod:** autentifică-te în GitHub în timpul configurării inițiale sau la **Setări → Tu → Profil → Găzduire de cod**. GitLab și Bitbucket folosesc un token personal pe același card. Vezi [GitHub, GitLab și Bitbucket](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/).
 
 ## Verifică-ți configurarea
 
-1. **Setări → Server → Provideri de modele** listează ambele adaptoare. Claude Code apare ca găsit dacă CLI-ul său se află în `PATH`-ul gazdei serverului. Apasă **Reîmprospătează** dacă lipsește.
-2. **Setări → Spațiu de lucru → Depozite** listează repo-urile acestui spațiu de lucru, iar **Adaugă depozit** răsfoiește folderele gazdei serverului.
-3. **Setări → Spațiu de lucru → Agenți** listează cei șase agenți creați implicit în primul tău spațiu de lucru, fiecare cu un **Adaptor** și un **Model**.
-4. **Setări → Server → Întreținere**, sub **Diagnosticări și confidențialitate**, raportează backend-urile sandbox oferite de această gazdă, starea modelului de embedding și jurnalizarea.
+1. **Setări → Server → Provideri de modele** îți arată adaptoarele (Claude Code apare ca găsit dacă se află în `PATH`-ul serverului).
+2. **Setări → Spațiu de lucru → Depozite** listează depozitele înregistrate și îți permite să răsfoiești folderele serverului.
+3. **Setări → Spațiu de lucru → Agenți** listează cei șase agenți creați implicit, fiecare cu adaptorul și modelul său.
+4. **Setări → Server → Întreținere → Diagnosticări și confidențialitate** arată suportul pentru sandbox, starea modelului de embedding și jurnalele.
 
-## Construiește din sursă
+Butonul **Ajutor** de la baza barei laterale îți oferă **Scurtături de tastatură**, **Noutăți**, **Diagnosticări și confidențialitate**, **Creează un issue pe GitHub** și **Despre**.
 
-Fiecare comandă Flutter și Dart trece prin [fvm](https://fvm.app). Bibliotecile native sunt obligatorii; un build fără ele nu pornește.
+## Actualizări
+
+- **macOS și Windows:** verifică automat puțin după pornire și apoi zilnic (fără a întrerupe niciodată o înregistrare). Verificare manuală: **Setări → Server → Întreținere → Despre → Caută actualizări**.
+- **Linux:** deschide pagina cu versiuni (sau actualizează AppImage-ul prin AppImageUpdate).
+- **Server independent / Docker:** rulează `cc_server update` sau descarcă o imagine mai nouă.
+
+<details>
+<summary>Construiește din sursă</summary>
+
+Fiecare comandă Flutter și Dart trece prin [fvm](https://fvm.app). Bibliotecile native sunt necesare pentru ca aplicația să pornească.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -104,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Pe macOS, stocarea securizată are nevoie ca aplicația să fie semnată de o echipă Apple; un Apple ID gratuit este suficient, așa cum este descris la [semnarea pentru dezvoltare locală](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Pentru serverul fără interfață, rulează `scripts/build_server.sh` după ce ai pregătit bibliotecile native. Pentru clienții web, folosește `scripts/build_web.sh` (`--target remote` pentru aplicația de telefon).
+Pe macOS, stocarea securizată necesită ca aplicația să fie semnată de o echipă Apple; este suficient un Apple ID gratuit, așa cum este descris la [semnarea pentru dezvoltare locală](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Folosește `scripts/build_server.sh` pentru serverul fără interfață și `scripts/build_web.sh` (`--target remote` pentru aplicația de telefon) pentru build-urile web.
+
+</details>

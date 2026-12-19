@@ -1,13 +1,13 @@
 ---
 title: Bevezetés
-description: A Control Center a többügynökös szoftverfejlesztés pilótafülkéje.
+description: Control Center munkaterületbe hozza össze az AI-ügynököket, a kódellenőrzéseket, a jegyeket, a dokumentumokat és az értekezleteket.
 slug: hu-HU/kezikonyv
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-A Control Center irányítást ad egy MI-kódoló ügynökökből álló flotta fölött. Indítson ügynököket, nézze őket valós időben dolgozni, nézze át a PR-jeiket, és kezelje a repókat, munkaterületeket és integrációkat — natív asztali alkalmazásból, böngészőből vagy a telefonjáról.
+A Control Center olyan munkaterület, ahol Ön és az AI-ügynökök együtt szállítják a munkát. Beszélgessen az ügynökökkel, kövesse nyomon a jegyeket, írjon dokumentumokat, rögzítsen értekezleteket, nézzen át pull requesteket, és automatizáljon többlépéses munkafolyamatokat asztali gépről, böngészőből vagy telefonról.
 
 <div className="docs-start not-content">
   <LinkButton href="/hu-HU/kezikonyv/gyors-kezdes/" icon="right-arrow">Gyors kezdés</LinkButton>
@@ -16,30 +16,48 @@ A Control Center irányítást ad egy MI-kódoló ügynökökből álló flotta 
 
 ## Mit tehet meg
 
-- **Üzenjen az ügynököknek**: a terek a flotta vezérlésének elsődleges módja. @-említse meg az ügynököt, és az a repóinak saját másolatában dolgozik, így több ügynök is kódolhat és nézhet át párhuzamosan anélkül, hogy hozzányúlna az Ön checkoutjához
-- **Orchestrálja a nagy kéréseket**: adjon az orchestratornak egy célt, hagyja jóvá egyszer az általa javasolt, az egész csapatra szóló tervet, és egy generált [pipeline](/hu-HU/kezikonyv/fogalmak/pipeline-ok/) végrehajtja azt
-- **Nézze át és fésülje össze a PR-eket** beépített diff-megjelenítővel, soron belüli megjegyzésekkel és MI-alapú átnézéssel
-- **Adjon az ügynököknek eldobható gépeket**: az [állomás](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/) egy eldobható VM (egy böngésző, egy asztali környezet, egy telefon vagy egy elszigetelt terminál), amelyet az ügynök vezet, miközben Ön élőben nézi, és át is veheti az irányítást.
-- **Automatizálja a munkafolyamatokat** események vagy ütemezések által indított, DAG-alapú pipeline-okkal
-- **Kezelje a tudást** munkaterület-hatókörű memóriával, tényekkel és szabályzatokkal
-- **Kövesse nyomon a munkát** szállítófüggetlen jegyekkel, projektekkel és delegálással
-- **Rögzítse a megbeszéléseket** a saját gépein futó rögzítéssel, átírással és beszélőszétválasztással, majd összefoglalva jegyzetekké, teendőkké és döntésekké
-- **Lássa át a napját** a Google Calendar szinkronizálásával, RSVP-vel, megbeszélés-értesítésekkel, valamint rögzítéssel és összekapcsolással
-- **Irányítás telefonról**: [párosítsa](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/) a kiszolgálójával, hogy jóváhagyásokra válaszoljon, kövesse és irányítsa a beszélgetéseket, átnézze a jegyeket és a PR-eket, értesítésekkel, ha valamire szükség van Önnek.
-- **Vezérelje az ügynököket Slackből**: kössön össze egy munkaterületet egy csevegőalkalmazással, és említse meg a botot, válaszoljon egy Slack-szálban, vagy nyisson jegyet egy slash-paranccsal — kimenő kapcsolaton keresztül, így nincs szükség nyilvános végpontra
-- **Integráljon** a GitHubbal, a GitLabbal, a Bitbuckettel, a Linearral, a Slackkel és a Google Calendarral, és más ügynökök MCP-n keresztül is elérhetik a Control Center saját eszközeit
+<CardGrid>
+  <LinkCard
+    title="Munka terekben"
+    href="/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/"
+    description="Csevegjen csapattársaival és ügynökeivel egy témán. A kódmódosítások a repó elkülönített másolatában történnek, így a helyi fájljai biztonságban maradnak."
+  />
+  <LinkCard
+    title="Dokumentumok, jegyek és értekezletek"
+    href="/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/"
+    description="Írjon Markdown-dokumentumokat és táblákat, kezelje a jegyeket, szinkronizálja a Google Naptárat, és rögzítsen értekezleteket beszélőcímkékkel és összefoglalókkal."
+  />
+  <LinkCard
+    title="Pull requestek átnézése"
+    href="/hu-HU/kezikonyv/gyakorlati-utmutatok/pr-atnezese-es-osszefesulese/"
+    description="Vizsgálja meg a diffeket, futtasson AI-kódellenőrzést, kommentáljon soronként, és olvassza össze a GitHub-, GitLab- vagy Bitbucket-PR-okat lapváltás nélkül."
+  />
+  <LinkCard
+    title="Automatizálás és koordinálás"
+    href="/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/"
+    description="Alakítson nagy kéréseket jóváhagyott tervekké, állítson be hosszú távú célokat, vagy futtasson esemény- és ütemezés-vezérelt pipeline-okat."
+  />
+</CardGrid>
 
-## Nem kell telepítenie
+Az ügynököknek eldobható virtuális gépeket (**állomásokat**) is adhat, hogy élesben teszteljék az alkalmazásokat, **Slack**-ből irányíthatja az ügynököket, a **telefonján** jóváhagyhatja a műveleteket, és **MCP**-n keresztül külső eszközöket csatlakoztathat.
 
-Ugyanez az alkalmazás fut a böngészőjében a [app.usectrl.dev](https://app.usectrl.dev) címen. Minden kliens egy vékony megjelenítő egy olyan szerver fölött, amely birtokolja az adatait, és elvégzi a munkát: az asztali alkalmazás futtathatja ezt a szervert Ön helyett, a webalkalmazás pedig egy Ön által futtatott szerverhez csatlakozik. Lásd: [Telepítés](/hu-HU/kezikonyv/telepites/#használat-a-böngészőben) és [Üzembe helyezés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/).
+## Kiindulás szerepkör szerint
 
-## Következő lépések
+- **Új a Control Centerben (PM-ek, tervezők vagy bárki más):** kövesse a [Gyors kezdés](/hu-HU/kezikonyv/gyors-kezdes/) útmutatót, majd ismerkedjen meg a [Terekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/), a [Dokumentumokkal](/hu-HU/kezikonyv/gyakorlati-utmutatok/dokumentumok/) és az [Értekezletekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/megbeszeles-rogzitese/).
+- **Fejlesztők:** [Repók hozzáadása és kód keresése](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/), [Ügynökök párhuzamos futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/), és [Pull requestek átnézése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pr-atnezese-es-osszefesulese/).
+- **Adminisztrátorok és saját szerver üzemeltetők:** [Szerver saját üzemeltetése](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/), [Korlátok beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/), és [SSO beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc/).
+
+## Asztali alkalmazás vagy böngésző?
+
+Az egyszerű beállításhoz használja az asztali alkalmazást (az Ön helyett elindítja a szervert), vagy nyissa meg böngészőben az [app.usectrl.dev](https://app.usectrl.dev) oldalt, és csatlakozzon egy Ön által futtatott szerverhez. Adatai mindkét esetben az Ön szerverén maradnak. Lásd: [Telepítés](/hu-HU/kezikonyv/telepites/) és [Architektúra és telepítés](/hu-HU/kezikonyv/fogalmak/architektura/).
+
+## A kézikönyv felfedezése
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Telepítés" href="/hu-HU/kezikonyv/telepites/" description="Letöltések, rendszerkövetelmények és hogy hol fut a szerver." />
-  <LinkCard title="Gyors kezdés" href="/hu-HU/kezikonyv/gyors-kezdes/" description="A legrövidebb teljes út odáig, hogy egy ügynök az Ön repóján dolgozzon." />
-  <LinkCard title="Oktatóanyagok" href="/hu-HU/kezikonyv/oktatoanyagok/" description="Hosszabb leckék sorrendben, az első munkaterületétől kezdve." />
-  <LinkCard title="Gyakorlati útmutatók" href="/hu-HU/kezikonyv/gyakorlati-utmutatok/" description="Receptek egyszerre egy feladatra: repók hozzáadása, korlátok konfigurálása vagy a telefon párosítása." />
-  <LinkCard title="Fogalmak" href="/hu-HU/kezikonyv/fogalmak/" description="Miért úgy működik a termék, ahogy: a telepítéssel és a kliensekkel kezdve." />
-  <LinkCard title="Referencia" href="/hu-HU/kezikonyv/referencia/" description="Teljes táblázatok az útvonalakhoz, MCP-eszközökhöz, billentyűparancsokhoz és a szerver parancssori felületéhez." />
+  <LinkCard title="Telepítés" href="/hu-HU/kezikonyv/telepites/" description="Letöltések, rendszerkövetelmények és az első indítás." />
+  <LinkCard title="Gyors kezdés" href="/hu-HU/kezikonyv/gyors-kezdes/" description="Első ügynöke futtatása valódi repón öt perc alatt." />
+  <LinkCard title="Oktatóanyagok" href="/hu-HU/kezikonyv/oktatoanyagok/" description="Négy rövid, gyakorlati lecke, sorrendben." />
+  <LinkCard title="Gyakorlati útmutatók" href="/hu-HU/kezikonyv/gyakorlati-utmutatok/" description="Lépésenkénti receptek munkafolyamatonként csoportosítva." />
+  <LinkCard title="Fogalmak" href="/hu-HU/kezikonyv/fogalmak/" description="Rövid magyarázatok arról, hogyan működik a Control Center." />
+  <LinkCard title="Referencia" href="/hu-HU/kezikonyv/referencia/" description="Parancsok, eszközök, beállítások, billentyűparancsok és szószedet." />
 </div>

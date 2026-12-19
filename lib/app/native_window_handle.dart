@@ -37,18 +37,19 @@ nativeapi.Window? nativeWindowOf(WindowController controller) {
   }
 }
 
-/// Shows [controller]'s window now, in front and focused, rather than on the
-/// engine's first frame — which never comes while frames are disabled, as
-/// they are whenever this app has no visible window.
-void showNativeWindowNow(WindowController controller) {
+/// Shows [controller]'s window now, in front and (unless [focus] is false)
+/// focused, rather than on the engine's first frame — which never comes while
+/// frames are disabled, as they are whenever this app has no visible window.
+void showNativeWindowNow(WindowController controller, {bool focus = true}) {
   final window = nativeWindowOf(controller);
   if (window == null) {
     return;
   }
   try {
-    window
-      ..show()
-      ..focus();
+    window.show();
+    if (focus) {
+      window.focus();
+    }
   } finally {
     window.dispose();
   }

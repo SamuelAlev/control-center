@@ -49,10 +49,12 @@ class RpcDictationControl implements DictationControlPort {
 
   @override
   Stream<DictationPartial> watchPartials(String dictationId) => _client
-      .subscribe('dictation.watchPartials', {'dictation_id': dictationId})
+      // Ordered events, never a replayed or merged snapshot (see the query).
+      .subscribeEvents('dictation.watchPartials', {'dictation_id': dictationId})
       .map(
         (m) => DictationPartial(
           text: m['text'] as String? ?? '',
+          isInterim: m['is_interim'] as bool? ?? false,
           isFinal: m['is_final'] as bool? ?? false,
         ),
       );

@@ -1,91 +1,52 @@
 ---
-title: Triage your inbox
-description: Work the unified inbox — clear what blocks you, review what waits on you and track your own PRs.
+title: Inbox, notifications, and newsfeed
+description: Triage approvals and pull requests in the inbox, tune notification rules and quiet hours, and follow RSS/Atom feeds.
 ---
 
-The inbox collects everything that blocks you or explicitly asks for you:
-pending agent approvals, failed ticket syncs, goals and proposals waiting for a
-decision, and every pull request that involves you as reviewer or author.
+Three surfaces help you stay on top of work without noise: your **Inbox** (what needs action now), **Notifications** (alerts across desktop, web, and phone), and your personal **Newsfeed** (RSS/Atom reading).
 
-## Open the inbox
+## Triage your inbox
 
-1. Click **Inbox** in the sidebar. Its badge counts pending agent approvals,
-   failed syncs and open PRs awaiting your review.
-2. Or press <kbd>⌘K</kbd> and run the **Inbox** navigation command.
+Click **Inbox** in the sidebar (or press `Cmd/Ctrl+K` → **Inbox**). Its badge counts pending agent approvals, failed syncs, and PRs waiting for your review.
 
-## Read the inbox
+- **Needs your attention strip:** surfaces pending agent confirmations, failed ticket syncs, goals needing review/answers, and improvement proposals — most urgent first. Click **Review** or **Open** on each card; cards clear automatically once resolved.
+- **Pull request sections:** **Needs your review** (including team review requests), **Returned to you**, **Approved**, **Drafts**, **Waiting for reviewers**, **Merging and recently merged**, and **Waiting for author**. PRs from GitHub, GitLab, and Bitbucket appear together.
+- **Filter fast:** press `f` (outside a text field) to filter by status, author, reviewer, repo, date, or quick-to-review. Collapse sections you aren't triaging. Inbox filters stay independent of the PR queue.
+- **Act:** click any row to open the PR workbench, or refresh from the toolbar to re-poll every forge.
 
-The pinned **Needs your attention** strip sits above the pull requests, most
-urgent first, then longest waiting. Below it, PRs are grouped by what happens
-next: **Needs your review**, **Returned to you**, **Approved**, **Drafts**,
-**Waiting for reviewers**, **Merging and recently merged**, **Waiting for
-author**. The top sections are what needs _you_; the rest are where _your_ PRs
-stand. **Needs your review** includes PRs that still request a team you belong
-to.
+## Configure notifications
 
-Pull requests from every forge in the workspace sit in the same sections. A
-forge that is down or not connected leaves the rest intact; see
-[Connect a code host](/manual/guides/connect-forges/#mixed-workspaces).
-**You're all caught up** shows only when the inbox can trust its emptiness.
-Otherwise it says why it may be wrong, for example **Couldn't confirm your
-GitHub account** or **GitHub might be down**.
+Notifications appear in the **bell** (last 200 per workspace, synced read state), as **desktop OS alerts** with sound, and as **phone alerts** via the Remote app (see [Phone app and device pairing](/manual/guides/pair-a-device/)).
 
-## Clear the attention strip
+Open **Settings → You → Notifications** to toggle categories across **Agents** (`Agent finished`, `Agent needs attention`), **Pull requests** (published, merged, mentions, review requests, checks, threads, reminders), **Messages** (mentions), **Tickets** (assigned, status changed), **Calendar** (`Meeting starting soon`, `Calendar disconnected`), and **Machines** (`Enclosure updates`).
 
-Each strip card has one next action:
+- **Answer approvals from notifications (desktop):** **Agent needs attention** alerts are time-sensitive, show **Approve** / **Deny** buttons directly, remind you at 3, 10, 25, and 45 minutes if unanswered, and dismiss when handled.
+- **Mute a repo:** click **Mute this repository** on a PR notification in the bell (undo under **Muted repositories**).
+- **Quiet hours & sound:** under **Schedule**, turn on **Quiet hours** (default 22:00–08:00) and set the meeting **Alert lead time** (5–30 min, default 5). Under **Sound**, choose a tone and volume. **Meeting starting soon** and **PR published** are **urgent** and break through quiet hours and focus mode.
+- **Bell controls:** use **Mark all as read**, **Clear all**, or per-item menu actions. Opening the bell doesn't auto-mark items read.
 
-1. If a card is a pending agent confirmation, click **Review** — you land in
-   that agent's space with its pending confirmation. Approve or reject there
-   (see [Chat with an agent](/manual/guides/chat-with-agent/)).
-2. If a card says **Sync failed** for a vendor, click **Open** — you land on
-   **Settings → Workspace → Integrations**, whose **Sync health** card shows each
-   connection's last sync and offers **Sync now**.
-3. If a card says **Goal waits for review** or **Goal needs you**, click
-   **Review** — you land on the goal's page, where you approve it, resume it or
-   answer what it waits on (see [Pursue a goal](/manual/guides/pursue-a-goal/)).
-   Only goals you may act on are listed.
-4. If a card says **Improvement proposed**, click **Review** — you land on the
-   proposal, where you accept or reject it.
-5. Cards disappear on their own once the underlying state resolves (the agent
-   is answered, the sync recovers, the goal moves on, the proposal is decided)
-   — there is nothing to dismiss manually.
+:::tip[macOS tip]
+Set Control Center's alert style to **Persistent** in **macOS System Settings → Notifications** so approval cards stay visible until you act.
+:::
 
-## Filter to what is blocking
+<details>
+<summary>When notifications are suppressed or quiet</summary>
 
-1. Press <kbd>f</kbd> (with no text field focused) to open the filter menu, or
-   click the filter button in the toolbar.
-2. Pick any combination of status, author, reviewers, content, repo
-   owner/name, date windows, or quick-to-review. Facet counts in the menu show
-   how many inbox items each option matches.
-3. Active filters appear as chips in the bar above the list; click a chip's
-   ✕ to drop that criterion.
-4. Use the left rail to jump between sections, and click a section header to
-   collapse one you don't triage (for example **Drafts** while clearing
-   reviews).
+Desktop alerts are skipped if notifications/the category are off, you're already viewing that screen, focus mode has **Block notifications** on (except urgent), or quiet hours are active (except urgent). The bell still logs them. Goals/schedules that finish normally arrive quietly (bell only, no sound). Un-mentioned human chat messages never notify, and in shared spaces agent replies ping whoever started that run.
 
-Filters here are independent of the PR queue — narrowing the inbox never
-changes the queue's filters and vice versa.
+</details>
 
-## Act on a PR item
+## Curate your newsfeed
 
-1. Click any row to open the PR detail page.
-2. If the PR is in **Needs your review**, review it and submit your decision —
-   see [Review and merge a PR](/manual/guides/review-merge-pr/).
-3. If the PR is in **Returned to you** (changes requested or CI failed), push
-   fixes from your checkout or hand the follow-up to an agent.
-4. If the PR is in **Approved**, merge it from the detail page.
-5. If you'd rather delegate a review than do it yourself, see
-   [Dispatch reviewers](/manual/guides/dispatch-reviewers/).
+Your **Newsfeed** is private to you and follows you across every workspace and device (14 feeds are seeded on first use).
 
-The inbox updates live. If you suspect stale data, click the refresh control in
-the toolbar to check every connected forge now.
+1. Click **Newsfeed** in the sidebar to switch between **All**, **Unread**, and **Saved**, filter by source or search, and toggle grid vs list layout. Opening an article marks it read; the bookmark saves it.
+2. Open **Settings → You → Newsfeed** to **Add feed** (RSS/Atom URL, name, and optional custom `User-Agent`). Feeds on private/local networks are refused.
+3. Click **Refresh all** anytime (auto-refreshes every 30 minutes). Toggle a feed off to pause it, or delete and re-add to edit.
+4. **Built-in reader (macOS/Windows desktop):** **Open articles in app** and **Block ads, trackers & cookie banners** are on by default. Refresh filter lists under **Filter lists**, or allowlist broken sites under **Trusted sites**. On Linux and web, articles open in your browser.
 
 ## Related guides
 
-- [Review and merge a PR](/manual/guides/review-merge-pr/)
-- [Chat with an agent](/manual/guides/chat-with-agent/)
-- [Dispatch reviewers](/manual/guides/dispatch-reviewers/)
-
-## Related concepts
-
-- [Dispatch lifecycle](/manual/concepts/dispatch-lifecycle/)
+- [Personalize the app](/manual/guides/focus-mode/)
+- [Review and merge pull requests](/manual/guides/review-merge-pr/)
+- [Phone app and device pairing](/manual/guides/pair-a-device/)

@@ -65,13 +65,35 @@ class AppLocalizationsRu extends AppLocalizations {
       'Перезапустите приложение, чтобы подтянуть свежую сборку сервера.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Обновите подключённый сервер и перезапустите его процесс cc_server.';
+
+  @override
   String get agentActivityWaiting => 'Ожидание активности…';
 
   @override
   String get created => 'Создано';
 
   @override
-  String get dictationStart => 'Начать диктовку';
+  String dictationStart(String shortcut) {
+    return 'Начать диктовку ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Остановить диктовку ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Удерживайте, чтобы говорить ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Отпустите, чтобы остановить';
+
+  @override
+  String get dictationFinalizing => 'Завершаю…';
 
   @override
   String get dictationListening => 'Слушаю…';
@@ -1714,7 +1736,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Диагностика сбоев, ошибок и производительности отправляется, чтобы быстрее исправлять баги (только в release-сборках).';
+      'Диагностика сбоев, ошибок и производительности отправляется, чтобы быстрее исправлять баги.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1725,14 +1747,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Отправляйте диагностику сбоев, ошибок и производительности, чтобы мы быстрее исправляли проблемы (только в release-сборках). Это можно изменить в любой момент в «Настройки → Конфиденциальность».';
+      'Отправляйте диагностику сбоев, ошибок и производительности, чтобы мы быстрее исправляли проблемы. Это можно изменить в любой момент в «Настройки → Конфиденциальность».';
 
   @override
   String get usageAnalyticsTitle => 'Отправлять статистику использования';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Все клиенты этого сервера отправляют псевдонимизированные события использования (экраны, действия, счётчики), только в release-сборках. Имена, содержимое сообщений, пути к файлам и адреса электронной почты не отправляются никогда.';
+      'Все клиенты этого сервера отправляют псевдонимизированные события использования (экраны, действия, счётчики). Имена, содержимое сообщений, пути к файлам и адреса электронной почты не отправляются никогда.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1748,7 +1770,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Отправляйте псевдонимизированные события использования со всех клиентов этого сервера, чтобы мы видели, какие функции полезны (только в release-сборках). Имена, содержимое сообщений, пути к файлам и адреса электронной почты не отправляются никогда. Это можно изменить в любой момент в «Настройки → Конфиденциальность».';
+      'Отправляйте псевдонимизированные события использования со всех клиентов этого сервера, чтобы мы видели, какие функции полезны. Имена, содержимое сообщений, пути к файлам и адреса электронной почты не отправляются никогда. Это можно изменить в любой момент в «Настройки → Конфиденциальность».';
 
   @override
   String get blocked => 'Заблокирован';
@@ -12870,7 +12892,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'Запущенный cc_server — $serverVersion, а это приложение — $appVersion. Перезапустите приложение, чтобы подхватить последнюю встроенную сборку сервера; при разработке пересоберите её командой `dart build cli` в apps/cc_server.';
+    return 'Запущенный cc_server — $serverVersion, а это приложение — $appVersion. Перезапустите приложение, чтобы подхватить последнюю встроенную сборку сервера.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'Подключённый сервер старше этого приложения';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'Подключённый cc_server имеет версию $serverVersion, а это приложение $appVersion. Обновите сервер и перезапустите его процесс cc_server.';
   }
 
   @override
@@ -17236,6 +17267,72 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Включите значок в трее, чтобы Control Center продолжал работать с закрытым окном.';
+
+  @override
+  String get desktopSectionDictation => 'Диктовка где угодно';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Сочетание клавиш';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Нажмите его в любом приложении, чтобы начать диктовку, и ещё раз, чтобы вставить текст туда, где стоит курсор.';
+
+  @override
+  String get desktopDictationRecord => 'Записать сочетание';
+
+  @override
+  String get desktopDictationRecording => 'Нажмите сочетание клавиш…';
+
+  @override
+  String get desktopDictationClear => 'Удалить сочетание';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Сочетайте клавишу-модификатор с буквой, цифрой или пробелом либо используйте функциональную клавишу.';
+
+  @override
+  String get desktopDictationReserved =>
+      'Эта комбинация уже используется системой или большинством приложений. Выберите другую.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Эта система не позволяет приложениям сохранять сочетание клавиш, когда на переднем плане другое приложение.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Разрешить Control Center вводить текст в других приложениях';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS запрашивает разрешение «Универсальный доступ», прежде чем одно приложение сможет вводить текст в другое. Без него продиктованный текст копируется, и вставлять его придётся вручную.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Запросить разрешение';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'В этой системе продиктованный текст копируется в буфер обмена, чтобы вы могли вставить его вручную.';
+
+  @override
+  String get dictationHudInserted => 'Вставлено';
+
+  @override
+  String get dictationHudCopied => 'Скопировано. Вставьте туда, где нужно.';
+
+  @override
+  String get dictationHudNothingHeard => 'Ничего не услышано';
+
+  @override
+  String get dictationHudCancel => 'Отменить диктовку';
+
+  @override
+  String get dictationHudStop => 'Остановить и вставить';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut уже используется другим приложением или системой. Задайте другое сочетание клавиш.';
+  }
 
   @override
   String get desktopSectionLogin => 'Запуск';
@@ -22823,7 +22920,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22918,6 +23015,63 @@ class AppLocalizationsRu extends AppLocalizations {
   String get documentCanvasToolLaser => 'Лазерная указка';
 
   @override
+  String get documentCanvasToolFill => 'Заливка';
+
+  @override
+  String get documentCanvasToolEmbed => 'Встраивание';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name слишком большой. Доска принимает файлы размером до $megabytes МБ.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Загружается $count файла',
+      many: 'Загружается $count файлов',
+      few: 'Загружается $count файла',
+      one: 'Загружается $count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Загружено $count файла',
+      many: 'Загружено $count файлов',
+      few: 'Загружено $count файла',
+      one: 'Загружено $count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent из $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'В очереди';
+
+  @override
+  String get documentCanvasUploadPaused => 'Приостановлено';
+
+  @override
+  String get documentCanvasUploadPause => 'Приостановить загрузку';
+
+  @override
+  String get documentCanvasUploadResume => 'Возобновить загрузку';
+
+  @override
+  String get documentCanvasUploadCancel => 'Отменить загрузку';
+
+  @override
   String get documentCanvasToolLock =>
       'Оставлять инструмент активным после рисования';
 
@@ -22983,9 +23137,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get documentCanvasLink => 'Ссылка';
 
   @override
-  String get documentCanvasEditPoints => 'Редактировать точки';
-
-  @override
   String get documentCanvasLock => 'Заблокировать';
 
   @override
@@ -23004,19 +23155,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get documentCanvasOpacity => 'Непрозрачность';
 
   @override
-  String get documentCanvasFill => 'Заливка';
-
-  @override
   String get documentCanvasSolid => 'Сплошная';
-
-  @override
-  String get documentCanvasFillHachure => 'Штриховка';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Перекрёстная штриховка';
-
-  @override
-  String get documentCanvasFillZigzag => 'Зигзаг';
 
   @override
   String get documentCanvasStrokeWidth => 'Толщина обводки';
@@ -23043,18 +23182,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Точки';
 
   @override
-  String get documentCanvasSloppiness => 'Неровность';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Архитектор';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Художник';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Карикатурист';
-
-  @override
   String get documentCanvasEdges => 'Углы';
 
   @override
@@ -23064,16 +23191,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get documentCanvasRound => 'Скруглённые';
 
   @override
-  String get documentCanvasBreakPolygon => 'Разомкнуть многоугольник';
-
-  @override
   String get documentCanvasArrowType => 'Тип стрелки';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Острая ломаная';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Скруглённая ломаная';
 
   @override
   String get documentCanvasArrowheadStart => 'Начало стрелки';
@@ -23094,32 +23215,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Треугольник';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Треугольник (контур)';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Круг';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Круг (контур)';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Ромб (контур)';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Воронья лапка: один';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Воронья лапка: много';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Воронья лапка: один или много';
-
-  @override
   String get documentCanvasFont => 'Шрифт';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Рукописный';
 
   @override
   String get documentCanvasFontNormal => 'Обычный';
@@ -23152,20 +23248,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'По середине';
 
   @override
-  String get documentCanvasLinkToElement => 'Ссылка на элемент';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Нажмите элемент, чтобы создать на него ссылку';
-
-  @override
-  String get documentCanvasLinkedElement => 'Другой элемент на доске';
-
-  @override
   String get documentCanvasLinkEdit => 'Изменить ссылку';
-
-  @override
-  String get documentCanvasLinkRemove => 'Удалить ссылку';
 
   @override
   String get documentCanvasFindHint => 'Поиск на доске';

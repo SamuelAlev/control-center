@@ -1,70 +1,52 @@
 ---
 title: Trimite primul agent
-description: Creează un agent, dă-i un spațiu și o sarcină și privește cum curge rularea înapoi.
+description: Creează un agent, trimite-i o sarcină într-un spațiu și inspectează rularea încheiată.
 slug: ro-RO/manual/tutoriale/primul-agent
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## Ce vei construi
+import { Steps } from '@astrojs/starlight/components';
 
-La finalul acestui tutorial, vei avea:
+**Ce vei construi:** propriul tău agent configurat, un spațiu în care să vorbești cu el și o rulare încheiată, care lucrează pe o copie izolată a depozitului tău.
 
-- Un agent pe care l-ai creat și configurat singur
-- Un spațiu în care vorbești tu și acel agent
-- O rulare finalizată, cu lucrul agentului într-un worktree izolat și un rând în jurnalul de rulare al agentului
+**Cerințe preliminare:** [Primul tău spațiu de lucru](/ro-RO/manual/tutoriale/primul-spatiu-de-lucru/) finalizat, cu un depozit înregistrat și cel puțin un furnizor de modele conectat.
 
-Cerințe preliminare: [Primul tău spațiu de lucru](/ro-RO/manual/tutoriale/primul-spatiu-de-lucru/) finalizat, astfel încât acest spațiu de lucru să aibă un repo înregistrat și cel puțin un furnizor de modele conectat.
+<Steps>
 
-## Pasul 1: Creează un agent
+1. **Creează un agent**
 
-1. Mergi la **Setări → Spațiu de lucru → Agenți**
-2. Apasă pe **Nou**. Un agent numit „Agent fără nume” este creat și selectat în listă; îl configurezi pe loc.
-3. În fila **Setări**, completează:
-   - **Nume**: ceva scurt și memorabil, cum ar fi `alice`. Este ceea ce tastezi după `@`.
-   - **Titlu**: ce face, de ex. „Inginer backend”
-- **Adaptor**: `Control Center (built-in)`
-   - **Model**: alege din lista pe care o servește furnizorul conectat
-4. Apasă **Salvează modificările**
+   Deschide **Setări → Spațiu de lucru → Agenți** și apasă **Noi**. Pe fila **Setări**, completează:
+   - **Nume:** un identificator scurt folosit după `@`, de exemplu `alice`
+   - **Titlu:** de exemplu `Backend engineer`
+   - **Adaptor:** `Control Center (built-in)`
+   - **Model:** orice model de la furnizorul tău conectat
 
-**Punct de control.** Rândul din listă arată numele agentului tău și un inel de stare gol.
+   Apasă **Salvează modificările**. Agentul apare în listă cu un inel de stare gol.
 
-## Pasul 2: Pornește un spațiu
+2. **Creează un spațiu**
 
-1. În bara laterală, găsește secțiunea **Spații** și apasă butonul **+**
-2. Dă un nume spațiului
-3. Sub **Adaugă agenți**, selectează agentul pe care tocmai l-ai creat
-4. Sub **Depozite de inclus**, lasă selectat depozitul pe care l-ai înregistrat
-5. Apasă **Creează**
+   Apasă **+** lângă **Spații** din bara laterală, dă un nume spațiului, selectează noul agent sub **Adaugă agenți**, lasă bifat depozitul sub **Depozite de inclus** și apasă **Creează**.
 
-Spațiul se deschide. Control Center pregătește o copie a depozitului pentru acest spațiu, pe propria ramură. Checkout-ul tău nu este schimbat niciodată.
+   Control Center pregătește o copie separată a depozitului, pe propria ramură. Checkout-ul tău local nu este editat niciodată.
 
-## Pasul 3: Trimite o sarcină
+3. **Trimite o sarcină**
 
-Tastează o sarcină concretă și mică pentru repo-ul pe care l-ai înregistrat. Ceva cu un rezultat verificabil funcționează cel mai bine: adaugă un test, corectează un lint, redenumește un simbol.
+   Scrie o sarcină mică, ușor de verificat (cum ar fi adăugarea unui test, repararea unei probleme de lint sau redenumirea unui simbol) și apasă Enter. Dacă există un singur agent în spațiu, nu trebuie să îl menționezi cu `@`.
 
-Apasă Enter. Cu un singur agent în spațiu, un mesaj simplu îl trezește; nu este nevoie să îl menționezi cu `@`.
+   Butonul de trimitere devine buton de oprire cât timp agentul transmite gândurile, apelurile de instrumente și modificările.
 
-**Punct de control.** Butonul de trimitere al composerului se transformă în buton de oprire, iar răspunsul agentului începe să sosească.
+4. **Verifică jurnalul rulării**
 
-## Pasul 4: Privește-l cum lucrează
+   Dacă agentul pune o întrebare, răspunde direct în chat. Când se termină, deschide **Setări → Spațiu de lucru → Agenți**, selectează agentul și deschide **Jurnale**.
 
-Conversația arată rularea pe măsură ce se întâmplă: raționamentul agentului, fiecare apel de instrument (citiri și scrieri de fișiere, căutări, comenzi de shell) cu rezultatul său și rezumatul său.
+   Vei vedea un rând de rulare cu starea, durata, marcajele de timp și adaptorul, iar inelul din listă devine plin.
 
-Dacă agentul te întreabă ceva, răspunde în conversație și își continuă lucrul.
+</Steps>
 
-## Pasul 5: Verifică rezultatul
-
-1. Deschide **Setări → Spațiu de lucru → Agenți** și selectează-ți agentul
-2. Deschide fila **Jurnale**
-
-**Punct de control.** Un rând de rulare, care arată starea, durata, orele de început și de sfârșit și adaptorul pe care a rulat. Inelul din listă este acum plin.
-
-Când vrei această muncă ca pull request, cere agentului din aceeași conversație să îl deschidă. Îți cere aprobarea înainte să facă push și din nou înainte să deschidă pull request-ul.
+Vrei să transformi rezultatul într-un pull request? Cere agentului în același chat. Îți va cere aprobarea înainte să facă push sau să deschidă PR-ul.
 
 ## Recapitulare
 
-Ai creat un agent, i-ai configurat adaptorul și modelul, i-ai dat un spațiu și o sarcină și ai privit cum o rulare reală se încheie într-un worktree izolat fără să atingi checkout-ul.
+Ai creat un agent, i-ai dat un spațiu și o sarcină reală și ai confirmat că a rulat în siguranță pe propria copie a depozitului tău.
 
-**În continuare:** [Revizuiește primul pull request](/ro-RO/manual/tutoriale/primul-pr/) ca să înveți fluxul de revizuire.
-
-Pentru mai multe despre agenți: [Modelul agenților](/ro-RO/manual/concepte/modelul-agentilor/). Pentru detalii despre trimitere: [Ciclul de viață al trimiterii agenților](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/).
+**În continuare:** [Revizuiește primul pull request](/ro-RO/manual/tutoriale/primul-pr/) ca să inspectezi diff-urile, să comentezi și să îmbini. Pentru mai multe informații, vezi [Cum funcționează agenții](/ro-RO/manual/concepte/modelul-agentilor/).

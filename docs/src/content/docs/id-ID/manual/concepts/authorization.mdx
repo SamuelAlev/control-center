@@ -1,107 +1,58 @@
 ---
-title: Otorisasi — siapa yang boleh melakukan apa, dan bagaimana Anda membuktikannya
-description: Peran, berbagi per objek, dan grant repositori di balik keputusan akses Control Center, posisi pemilik server di atasnya, serta jejak audit tempat setiap keputusan tercatat.
+title: Izin, peran, dan SSO
+description: Cara peran ruang kerja, hak akses repositori, berbagi objek, batas pemilik server, pengikatan subjek SSO, dan jejak audit bekerja bersama.
 slug: id-ID/panduan-pengguna/konsep/otorisasi
-sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
+sourceHash: 208d76b6c94b60584a7b746a57340991686c391e
 ---
 
-Control Center menjawab dua pertanyaan otorisasi, dan keduanya sungguh
-berbeda. **“Bolehkah orang ini memanggil operasi ini?”** menyangkut manusia,
-peran, dan repositori. **“Bolehkah agen ini menimbulkan efek ini?”**
-menyangkut tindakan, argumen, dan radius dampak — pertanyaan itu dibahas di
-[Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/).
+Control Center memisahkan dua pertanyaan: **"Bolehkah orang ini melakukan ini?"** (halaman ini) dan **"Bolehkah agen ini menyebabkan efek ini?"** ([Sandbox dan guardrail](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)). Setiap pemeriksaan dijalankan di server; klien hanya menyembunyikan tombol yang tidak tersedia.
 
-Halaman ini membahas pertanyaan pertama, plus catatan yang ditinggalkan keduanya. Setiap keputusan dibuat di server; klien hanya menyembunyikan kontrol yang akan ditolak.
+## Peran ruang kerja dan peran kustom
 
-## Peran
-
-Lima peran bawaan, **Pemilik, Admin, Anggota, Penampil, Tamu**, menentukan apa yang boleh dilakukan seseorang di ruang kerja (lihat [Kelola anggota](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/#ubah-peran-atau-akses-repositori)). Kepemilikan adalah satu kursi per ruang kerja, yang dialihkan secara eksplisit dengan **Alihkan kepemilikan**; deprovisioning single sign-on menolak pemilik ruang kerja, jadi alihkan dulu.
-
-**Peran kustom bersifat mengurangi.** Peran kustom menyebut satu preset dasar (`admin`, `member`, `viewer`, atau `guest` — tidak pernah `owner`) dan sekumpulan izin yang DIHAPUS darinya — “admin, tetapi tidak dapat mengelola anggota”. Peran ini tidak pernah dapat memberikan lebih dari dasarnya. Aplikasi belum memiliki editor untuk peran kustom: peran dibuat melalui operasi `roles.upsert` pada server, lalu daftar anggota dapat menugaskannya.
-
-Di bawah peran terdapat **pemberian izin per repo** (`none` / `read` /
-`review` / `write`, lihat [Mengubah kode membutuhkan izin tulis](#mengubah-kode-membutuhkan-izin-tulis)): keanggotaan ruang kerja tidak pernah diam-diam
-melampaui hak istimewa host kode. Setiap permukaan yang mengekspos kode
-memeriksanya — termasuk yang menjangkau kode dari samping, seperti terminal
-atau sesi editor yang dibuka pada worktree sebuah space.
+Lima peran bawaan mengatur setiap ruang kerja: **pemilik** (satu kursi, pengalihan eksplisit), **admin**, **anggota**, **penampil**, dan **tamu**. Peran kustom (dibuat melalui `roles.upsert`) bersifat **pengurangan**: ia dimulai dari preset dasar (`admin`, `member`, `viewer`, atau `guest`) lalu menghapus izin, tidak pernah menambahkannya.
 
 ## Kode mengikuti forge
 
-Izin saja tidak membuka kode sebuah repositori. Untuk melihat berkasnya, diff, atau hasil pencariannya, atau membuka terminal di atasnya, anggota memerlukan izin Control Center **dan** proses masuk forge mereka sendiri harus dapat membaca repositori tersebut. Admin ruang kerja tidak dikecualikan; pemilik server dikecualikan, karena checkout-nya berada di mesin mereka. Repositori tanpa remote forge hanya memerlukan izin.
+Keanggotaan saja tidak pernah mengekspos kode:
 
-- Ketika admin memberikan izin repositori kepada seseorang yang akun forge-nya tidak dapat membacanya, izin tetap disimpan dan admin melihat peringatan.
-- Ketika forge tidak dapat dihubungi untuk memeriksa, jawabannya adalah tidak, bukan tebakan: orang itu melihat "Tidak dapat memastikan akses GitHub Anda. Coba lagi." (dengan nama forge mereka) dan mencoba lagi nanti.
-- Pull request dan semua yang dibuat darinya mengikuti aturan yang sama.
+- **Akses baca** memerlukan hak akses repositori Control Center (`read` / `review` / `write`) **dan** akses baca melalui sign-in forge milik anggota itu sendiri (termasuk admin; hanya pemilik server yang dikecualikan). Jika forge tidak dapat dijangkau, akses gagal tertutup.
+- **Tinjau** menambahkan persetujuan dan tinjauan PR; **Tulis** menambahkan pengeditan file, sinkronisasi head PR, commit, push, stack, dan menjalankan run agen yang memodifikasi.
+- **Space mengikuti repositorinya:** sebuah space (beserta pesan, log, hasil pencarian, notifikasi, dan rig-nya) hanya terlihat oleh anggota yang dapat membaca setiap repo yang dilampirkan padanya. Space tanpa repo terbuka untuk seluruh ruang kerja.
 
-### Mengubah kode membutuhkan izin tulis
+## Berbagi tingkat objek
 
-Izin repositori memiliki tiga tingkat, dan setiap tingkat mencakup tingkat sebelumnya:
-
-- **read**: melihat berkas, diff, dan hasil pencarian repositori, dengan syarat proses masuk forge Anda sendiri juga dapat membacanya.
-- **review**: read, ditambah menyetujui, meminta perubahan, dan tindakan tinjauan lainnya pada pull request-nya.
-- **write**: review, ditambah mengubah kode dan menjalankan run agen yang menulis ke repositori. Mengubah kode mencakup menyimpan atau membatalkan berkas di editor, menyinkronkan worktree ke head pull request-nya, commit dan push, menerbitkan cabang, serta tindakan stack yang membuat, memeriksa, atau menerbitkan sebuah bagian.
-
-Setiap push yang dibuat untuk seseorang, baik oleh dirinya sendiri maupun oleh run agen yang dia minta, memeriksa izin tulisnya pada repositori itu saat push dilakukan, di GitHub, GitLab, dan Bitbucket sama saja. Menerbitkan stack memeriksa setiap repositori dalam stack sebelum mendorong salah satunya.
-
-Penolakan menyebut izin yang kurang. Tanpa akses baca, aplikasi menampilkan "Anda tidak memiliki akses baca ke repositori ini. Admin ruang kerja dapat memberikannya." Dengan akses baca tetapi tanpa akses tulis, aplikasi menampilkan "Anda dapat membaca repositori ini tetapi tidak dapat mengubahnya. Admin ruang kerja dapat memberikan akses tulis."
-
-### Space mengikuti repositorinya
-
-Apa yang ditulis agen tentang kode ikut mengikuti kode itu. Konten sebuah space (pesan, transkrip dan keluaran alat, hasil pencarian, log run, todo, aktivitas, dan notifikasi) membawa kode dari repositori yang dikerjakannya, sehingga sebuah space hanya terbuka bagi anggota yang memegang izin baca atas setiap repositori yang digunakan space itu, dan yang proses masuk forge-nya sendiri dapat membaca repositori tersebut. Itu adalah repositori yang dipilih untuk space itu, atau seluruh repositori ruang kerja bila tidak ada pilihan yang tercatat. Space yang dibuat tanpa repositori terbuka bagi setiap anggota.
-
-Space yang tidak dapat dibuka seseorang tidak ditampilkan kepadanya di mana pun, termasuk pencarian, log run, todo, aktivitas, dan notifikasi. Admin ruang kerja memegang setiap izin tetapi tidak dikecualikan dari bagian forge; pemilik server dikecualikan.
-
-Untuk percakapan yang harus dapat dibaca semua orang, buat space tanpa repositori, atau hanya dengan repositori yang dapat dibaca semua orang.
-
-## Berbagi dokumen, folder, dan space
-
-Beberapa hal dibagikan satu per satu, dengan peran pada objek tersebut:
-
-- **Dokumen** bersifat privat bagi pembuatnya sampai dibagikan. **Penampil** hanya membaca, **Editor** juga dapat mengubah, **Pemilik** juga dapat membagikan dan menghapus. Dokumen dapat dibagikan kepada orang, agen, tim, atau setiap anggota ruang kerja.
-- **Folder sidebar** bersifat privat bagi pembuatnya sampai dibagikan kepada orang atau seluruh ruang kerja, dengan tiga peran yang sama. Peran sebuah folder diteruskan ke space yang disimpan di dalamnya (lihat [Bagikan folder](/id-ID/panduan-pengguna/panduan-praktis/space/#bagikan-folder)).
-- **Space privat** hanya terbuka bagi orang yang menjadi anggotanya. Pemiliknya menambahkan anggota lain dan menghapusnya. Admin ruang kerja dapat menyerahkannya atau menghapusnya, tetapi tidak dapat membacanya.
-
-Berbagi tidak pernah menggantikan bagian repositori: space dengan repositori tetap memerlukan grant pembaca dan akses baca forge pada masing-masing repositori tersebut. Saat seorang anggota dihapus, admin menentukan siapa yang mengambil alih dokumen yang hanya dimiliki anggota itu.
+- **Dokumen & folder sidebar:** privat sampai dibagikan sebagai **Penampil**, **Editor**, atau **Pemilik** (peran folder berlaku ke space yang diarsipkan di dalamnya, meski akses repo tetap berlaku).
+- **Space privat:** hanya terbuka bagi anggota yang memiliki kursi. Admin ruang kerja dapat menugaskan ulang atau menghapusnya, tetapi tidak dapat membacanya.
 
 ## Pemilik server
 
-Orang yang menyiapkan server adalah **pemiliknya**. Server mencatatnya sekali, pada start pertama, dan tidak ada yang dikirim melalui jaringan yang dapat mengubahnya. Admin ruang kerja, atau pemilik ruang kerja, bukanlah pemilik server: siapa pun dapat diberi ruang kerja, tetapi mesin server hanya memiliki satu pemilik.
+**Pemilik server** dicatat sekali saat boot pertama dan mewakili kendali atas mesin host. Admin ruang kerja atau pemilik ruang kerja *bukan* pemilik server. Hanya pemilik server yang dapat:
 
-**Tidak ada yang berjalan di mesin server itu sendiri di luar sandbox kecuali pemilik server memulainya atau menyetujui jenis eksekusi host tersebut.** Secara konkret, hanya pemilik server yang dapat:
+- Membuat ruang kerja, menjalankan shell host, membuka editor kode yang tertanam atau native, atau menelusuri folder di luar penyimpanan ruang kerja.
+- Menyimpan/menyetujui lingkungan eksekusi host, atau menjalankan agen di server tanpa sandbox (`--sandbox off`).
+- Menambahkan server MCP pribadi berbasis perintah, atau menyetujui server MCP ruang kerja berbasis perintah/jaringan privat.
+- Mengonfirmasi alamat email untuk pencocokan SSO, mengelola SSO/penyedia/token MCP/Connect di seluruh instalasi serta cadangan seluruh instalasi, dan melihat serta menghentikan semua proses agen yang berjalan.
 
-- Membuat ruang kerja. Orang lain melihat layar yang meminta mereka agar pemilik membuatnya atau admin ruang kerja mengundang mereka.
-- Membuka shell host di terminal yang dihosting server. Orang lain mendapat terminal dalam sandbox, dengan batasan agen, di dalam direktori milik ruang kerja.
-- Membuka editor kode tertanam. Editor berjalan sebagai pengguna server itu sendiri, dengan terminal, tugas, dan ekstensinya.
-- Membuka pull request atau worktree percakapan di editor native. Editor dimulai di layar server itu sendiri, sebagai pengguna server.
-- Menyimpan atau menyetujui definisi [lingkungan](/id-ID/panduan-pengguna/referensi/lingkungan/#siapa-yang-dapat-menyimpan-definisi) yang menjalankan apa pun di host: penempatan host, pemeriksaan yang menjalankan perintah, atau tugas provisi atau arsip.
-- Menjalankan agen di server yang mesinnya tidak memiliki sandbox. Run milik orang lain ditolak di sana, kecuali pemilik memulai server dengan `--sandbox off`, yang menjalankan agen setiap anggota tanpa pembatasan (lihat [Agen di host tanpa sandbox](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/#agen-di-host-tanpa-sandbox)).
-- Menautkan checkout repositori yang berada di luar penyimpanan ruang kerja, mengonfirmasi tautan yang sudah ada sebelum aturan itu, dan menelusuri folder server saat menambahkan repositori (lihat [Tambahkan repositori](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/)).
-- Melihat dan menghentikan setiap proses agen yang berjalan di server. Orang lain hanya melihat dan menghentikan run agen langsung di ruang kerja yang mereka ikuti.
-- Menambahkan Server MCP miliknya sendiri yang menjalankan perintah di mesin server. Server milik semua orang lain dijangkau melalui URL (lihat [Server milik Anda sendiri](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/#server-milik-anda-sendiri)).
-- Menyetujui server MCP ruang kerja yang menjalankan perintah di mesin server atau menjangkau jaringan privatnya (lihat [Server ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/#server-ruang-kerja)).
-- Mengonfirmasi alamat email seseorang, agar single sign-on dapat mencocokkannya (lihat [Hubungkan penyedia OpenID Connect](/id-ID/panduan-pengguna/panduan-praktis/sso-oidc/#bagaimana-login-mencocokkan-akun-yang-sudah-ada)).
-- Mengubah pengaturan seluruh instalasi: SSO, kredensial penyedia, endpoint MCP dan tokennya, pengelolaan model, Connect, dan cadangan seluruh instalasi.
+## Masuk tunggal (SAML 2.0 & OIDC)
 
-## Jejak audit
+Kedua protokol berjalan **dimediasi browser** (IdP tidak perlu menjangkau server Anda; hanya panggilan SCIM yang masuk ke dalam) dan menerbitkan kredensial perangkat standar:
 
-Setiap keputusan guardrail, **mengizinkan dan menolak**, ditambahkan ke jejak audit per-ruang kerja yang berantai hash, ditampilkan sebagai **Jejak audit otorisasi** pada **Pengaturan → Ruang kerja → Izin agen**. Setiap entri mencatat siapa yang bertindak, atas nama siapa, tindakannya, keputusannya, dan **aturan yang memutuskan**, sehingga menjawab "apa yang sebenarnya dilakukan agen ini, dan siapa yang mengizinkannya?", bukan hanya "apa yang kita blokir?".
+- **Verifikasi:** SAML memvalidasi tanda tangan IdP, audience, tujuan, jendela validitas, dan proteksi replay (respons yang tidak diminta dan dimulai IdP dinonaktifkan secara default). OIDC mengambil klaim langsung dari endpoint token melalui TLS.
+- **Pengikatan subjek:** login pertama mengikat identitas yang tidak dapat diubah (`issuer` + NameID / `sub`). Login berikutnya dengan email daur ulang dari subjek lain ditolak. Akun yang sudah ada hanya cocok jika *kedua* IdP dan Control Center memverifikasi email tersebut.
+- **SCIM & pemetaan grup:** pemetaan grup ke peran berjalan saat login (SSO tidak pernah dapat memberikan `owner`). Deprovisioning SCIM langsung mencabut semua sesi, menghapus keanggotaan, dan menandai akun sebagai nonaktif (menolak pemilik ruang kerja).
 
-Entri dirantai: hash setiap entri mencakup hash entri sebelumnya, sehingga mengedit, menghapus, atau mengubah urutan baris mana pun memutus setiap hash setelahnya. **Verifikasi rantai** menurunkan ulang keseluruhannya dan menyebutkan mata rantai pertama yang tidak valid.
+## Dua jejak audit yang tahan perubahan
 
-Jejak disimpan selama 180 hari. Entri yang lebih lama digantikan oleh checkpoint yang membawa hash entri terakhir yang dihapus, sehingga yang tersisa tetap dapat diverifikasi.
-
-### Log audit
-
-**Pengaturan → Server → Log audit** menjawab pertanyaan yang berbeda: siapa mengubah apa, di mana, dan bagaimana hasilnya. Halaman ini membaca dua jejak dalam satu tabel. Pemilik server melihat operasi server itu sendiri (pengaturan server, SSO, cadangan, dan sejenisnya), yang dicatat dengan nama argumennya tetapi tidak pernah nilainya. Setiap admin ruang kerja melihat aktivitas dari setiap ruang kerja yang ia kelola. Saring berdasarkan **Pelaku**, **Ruang kerja**, **Hasil** (**Berhasil**, **Ditolak**, **Gagal**), dan **Waktu**, atau cari; penolakan muncul sebagai **Ditolak**. Halaman ini hanya ditampilkan kepada pemilik server dan admin ruang kerja.
-
-## Konsep terkait
-
-- [Guardrails](/id-ID/panduan-pengguna/konsep/pagar-pengaman/): apa yang boleh dilakukan agen, dan aturan di balik setiap keputusan
-- [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/): apa yang menahan run agen di mesin server
-- [Ruang kerja](/id-ID/panduan-pengguna/konsep/ruang-kerja/): batas tempat setiap peran dan grant berada
+- **Jejak audit otorisasi** (**Pengaturan → Ruang kerja → Izin agen**): log berhash-berantai dari setiap keputusan guardrail (izinkan dan tolak) yang menampilkan pelaku, tindakan, keputusan, dan aturan yang memutuskan. **Verifikasi rantai** mendeteksi setiap pengeditan atau penghapusan; disimpan selama **180 hari** dengan hash checkpoint.
+- **Log audit** (**Pengaturan → Server → Log audit**): pemilik server melihat operasi server (hanya nama argumen, tanpa nilai); admin ruang kerja melihat aktivitas ruang kerja. Filter menurut **Pelaku**, **Ruang kerja**, **Hasil**, dan **Waktu**.
 
 ## Panduan terkait
 
-- [Kelola anggota](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/): peran dan akses repositori
-- [Tulis dokumen dan kanvas](/id-ID/panduan-pengguna/panduan-praktis/dokumen/#bagikan-dokumen): bagikan dokumen
-- [Konfigurasi pagar pengaman](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)
+- [Anggota dan akses ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/)
+- [Masuk tunggal (SSO & SCIM)](/id-ID/panduan-pengguna/panduan-praktis/sso-oidc/)
+- [Guardrail dan kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)
+
+## Konsep terkait
+
+- [Ruang kerja dan multiplayer](/id-ID/panduan-pengguna/konsep/ruang-kerja/)
+- [Sandbox dan guardrail](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)

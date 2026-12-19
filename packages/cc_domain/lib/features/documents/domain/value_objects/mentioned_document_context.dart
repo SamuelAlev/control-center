@@ -3,7 +3,8 @@ import 'package:cc_domain/features/documents/domain/value_objects/document_kind.
 
 /// A `@<document>` reference resolved on the server after verifying the
 /// sender's ReBAC `view` permission, carried onto the agent dispatch so each
-/// target agent decides between vision PNG injection and Markdown/markdraw text.
+/// target agent decides between vision PNG injection and Markdown or JSON
+/// Canvas text.
 class MentionedDocumentContext {
   /// Creates a [MentionedDocumentContext].
   const MentionedDocumentContext({
@@ -37,7 +38,7 @@ class MentionedDocumentContext {
   /// Document kind (`text`, `canvas`, or `blocks`).
   final DocumentKind kind;
 
-  /// Canonical body (Markdown or `.markdraw`).
+  /// Canonical body (Markdown or JSON Canvas).
   final String content;
 
   /// Current revision id, if known.
@@ -66,7 +67,7 @@ class MentionedDocumentContext {
     );
     final format = switch (kind) {
       DocumentKind.text => 'markdown',
-      DocumentKind.canvas => 'markdraw',
+      DocumentKind.canvas => 'jsoncanvas',
       DocumentKind.blocks => 'blocks',
     };
     return '<attached_document id="$id" title="${_escapeAttr(title)}" '
@@ -77,12 +78,12 @@ class MentionedDocumentContext {
   }
 
   /// Short metadata note emitted when a canvas PNG screenshot is attached as
-  /// an image input rather than inline `.markdraw` source.
+  /// an image input rather than inline JSON Canvas source.
   String toCanvasImageNote() =>
       '<attached_document id="$id" title="${_escapeAttr(title)}" '
       'kind="canvas" format="image"'
       '${revisionId != null ? ' revision="$revisionId"' : ''}>'
-      'Canvas screenshot attached as image. Use read_document if you need the raw .markdraw source.'
+      'Canvas screenshot attached as image. Use read_document if you need the JSON Canvas source.'
       '</attached_document>';
 
   static String _escapeAttr(String value) => value
@@ -121,7 +122,7 @@ typedef FormattedDocumentContexts = ({String textBlock, List<String> imageRefs})
 
 /// Formats [docs] for an agent turn: canvas documents with a fresh PNG
 /// preview attach their blob ref + image note when [supportsImageInput] is true;
-/// otherwise text and `.markdraw` source are inlined.
+/// otherwise text and JSON Canvas source are inlined.
 FormattedDocumentContexts formatMentionedDocumentsForPrompt(
   List<MentionedDocumentContext> docs, {
   required bool supportsImageInput,

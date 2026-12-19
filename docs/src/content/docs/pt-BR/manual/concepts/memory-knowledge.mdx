@@ -1,94 +1,47 @@
 ---
-title: Memória e conhecimento
-description: Como o Control Center armazena o conhecimento dos agentes, o que de fato chega ao prompt de um agente e por que as leituras de memória são fail-open.
+title: Memória e inteligência de código
+description: Como a memória do espaço de trabalho (fatos, políticas e blocos de rascunho) chega aos prompts dos agentes, e como o grafo de código, o LSP, a busca estrutural e o depurador se complementam.
 slug: pt-BR/manual/conceitos/memoria-e-conhecimento
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## Para que serve a memória
+O Control Center oferece aos agentes dois tipos de conhecimento durável: **memória** (o que sua equipe decidiu e aprendeu) e **inteligência de código** (o que seu código define, chama e compila).
 
-Sem memória, toda conversa com um agente começa do zero: a mesma convenção
-precisa ser explicada de novo, a mesma decisão precisa ser debatida de novo, o
-mesmo beco sem saída precisa ser explorado de novo. A memória é o armazenamento
-com escopo de espaço de trabalho que sobrevive às execuções e existe para que o
-conhecimento produzido por um agente possa ser encontrado por outro mais tarde.
+## Memória do espaço de trabalho: fatos, políticas e blocos de rascunho
 
-Ela tem três camadas, e elas respondem a perguntas diferentes:
+| Camada | Finalidade | Como chega ao prompt |
+| --- | --- | --- |
+| **Fatos** | Conhecimento com um índice de confiança (convenções, resultados, decisões) | Pesquisado via `search_memory` (mais uma pequena lista de palavras-chave no despacho) |
+| **Políticas** | Regras que os agentes devem seguir, agrupadas por domínio | **Todas as políticas ativas** são injetadas em cada despacho, sem filtro |
+| **Memória de trabalho** | Bloco de rascunho privado por agente | Injetado textualmente no prompt desse agente |
 
-1. **Fatos** — o que é verdade (uma convenção, um resultado, uma decisão).
-2. **Políticas** — o que os agentes devem fazer a respeito (uma regra normativa).
-3. **Memória de trabalho** — o que um agente estava no meio de fazer.
+- **Histórico em vez de sobrescrita:** contradizer um fato substitui o antigo em vez de sobrescrevê-lo, mantendo uma trilha de auditoria.
+- **Escopo:** os domínios são de todo o espaço de trabalho ou restritos a um repositório (fatos de escopo de repositório têm prioridade dentro desse repositório).
+- **Preâmbulo de despacho:** inclui todas as políticas ativas, o bloco de rascunho do agente e até 5 fatos correspondentes por palavra-chave (~1.200 caracteres, somente para tarefas com 20 caracteres ou mais). Os agentes chamam `search_memory` para recuperação híbrida por palavra-chave e semântica (a recuperação semântica exige que o modelo de embeddings esteja instalado *antes* de os fatos serem gravados).
+- **Quem grava:** os agentes gravam via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` e `harmonize_memory`. Após um objetivo verificado ou um `/refine`, as **melhorias** propostas aguardam aprovação humana.
 
-A distinção importa porque elas chegam ao agente por caminhos diferentes. Os
-fatos são pesquisados. As políticas são empurradas. A memória de trabalho é
-privada.
-
-## Fatos
-
-Um fato é um pequeno trecho de conhecimento em um domínio e um tema, com uma confiança. O tipo dele decide a velocidade com que perde força na recuperação: um compromisso com prazo perde força rapidamente, enquanto um fato estável sobre uma pessoa ou uma base de código não perde. Quem o afirmou define a confiança inicial (uma pessoa conta mais do que a inferência de um agente), e mencioná-lo de novo a aumenta.
-
-Fatos nunca são editados no lugar quando são contraditos. Gravar um fato executa
-a detecção de conflitos contra fatos do mesmo domínio e do mesmo tópico e
-substitui o perdedor, registrando uma linha de conflito. A trilha de auditoria é
-o ponto: você sempre pode ver o que se acreditava antes e o que tomou o seu
-lugar.
-
-## Políticas
-
-Uma política é uma regra normativa derivada de fatos, com escopo de um espaço de trabalho e de um domínio, que está ativa ou não.
-
-Toda política **ativa** do espaço de trabalho é injetada em **todos** os despachos, sem filtro — nenhum filtro por domínio, papel, tarefa ou espaço. Vale a pena saber disso antes de escrever sua vigésima política, porque as políticas disputam a mesma janela de contexto que a tarefa. O papel exigido de uma política descreve a quem a regra se destina; ele não impede que a regra chegue a todos os demais.
-
-## Domínios
-
-Um domínio agrupa fatos e políticas dentro de um espaço de trabalho. Um domínio é ou de todo o espaço de trabalho (`architecture`) ou com escopo de um repositório. O mesmo nome nos dois escopos são dois armazenamentos independentes: um fato que é verdadeiro para uma base de código não sobrescreve o de todo o espaço de trabalho. A recuperação classifica primeiro a memória com escopo de repositório quando o agente está trabalhando nesse repositório; ela não filtra o restante.
-
-## O controle de acesso é fail-open para leituras
-
-As concessões de acesso mapeiam um papel de agente e um domínio para `none`, `read` ou `write`.
-
-:::caution[Uma concessão ausente significa leitura, não negação]
-Quando não há concessão para um papel e um domínio, a permissão efetiva é **`read`**. A única gravação que verifica uma concessão é `propose_policy`, que exige `write`; gravações de fatos não são verificadas. Colocar conteúdo sensível em um domínio de memória não restringe quem pode lê-lo, a menos que você tenha gravado explicitamente uma concessão `none` para cada papel que não deveria vê-lo. Não há interface para concessões; elas são definidas pelas operações `memory_access_grant.*`.
+:::note[Permissões de leitura de memória]
+As leituras de memória abrem em caso de falha por padrão: entradas `memory_access_grant.*` ausentes assumem `read`, enquanto as gravações de políticas (`propose_policy`) exigem `write` explícito. Grave uma permissão `none` explícita se uma função não puder ler um domínio.
 :::
 
-A assimetria — branda nas leituras, rígida nas gravações de políticas — é uma troca deliberada. A memória é mais útil quando circula, e uma negação de leitura produz um agente que silenciosamente sabe menos, em vez de um que relata um problema. Uma negação de gravação de política, em contrapartida, é ruidosa e corrigível, então é aí que está a aplicação da regra.
+## Inteligência de código: quatro ferramentas complementares
 
-## Memória de trabalho
+| Mecanismo | Pergunta que responde | Por que existe |
+| --- | --- | --- |
+| **Grafo de código** (tree-sitter) | Quais símbolos existem e do que dependem? | Raio de impacto rápido e barato em 20 linguagens, sem precisar de verificador de tipos |
+| **Servidor de linguagem (LSP)** | Isto compila, e qual é o seu tipo? | Envolve `write`, `edit` e `apply_patch`, para que **apenas erros de compilação recém-introduzidos** apareçam imediatamente após uma edição |
+| **Busca estrutural** (`ast_grep` / `ast_edit`) | Onde esta *forma* de sintaxe aparece? | Analisa a gramática real (ignora strings e comentários; um `$X` repetido precisa casar com código idêntico). Reescritas são preparadas como propostas e confirmadas **tudo ou nada** |
+| **Depurador (DAP)** | O que era verdadeiro bem aqui, em tempo de execução? | Frames de pilha pausados revelam todas as variáveis locais e chamadores de uma vez, evitando loops de depuração com print (fecha-se automaticamente após 30 min) |
 
-Cada agente tem um bloco de anotações em texto livre. Ele persiste entre execuções, é privado daquele agente e é injetado no prompt dele a cada despacho. É onde vive "eu estava no meio da refatoração da autenticação" — o estado que vale a pena levar para a próxima execução, mas que não vale a pena promover a fato durável.
+Servidores de linguagem só são iniciados a partir de uma lista de permissões integrada (binários locais do projeto, como `node_modules/.bin`, só rodam dentro de um sandbox), iniciam de forma preguiçosa, sob demanda, e são encerrados quando ociosos.
 
-## O que de fato chega ao prompt de um agente
+## Guias relacionados
 
-No despacho, o preâmbulo de memória é montado a partir de exatamente três
-coisas:
-
-- **Toda política ativa do espaço de trabalho**.
-- **A própria memória de trabalho do agente**, na íntegra.
-- **Uma lista curta de fatos correspondentes por palavra-chave** para esta
-  tarefa — no máximo cinco, dentro de um orçamento de ~1.200 caracteres e
-  somente quando a descrição da tarefa tem pelo menos 20 caracteres. Tarefas
-  mais curtas não recebem fato nenhum.
-
-A lista curta é somente por palavra-chave para manter o despacho rápido. O preâmbulo termina dizendo ao agente para verificar os itens essenciais com `search_memory`, que é onde vive o modelo completo de recuperação. Nenhuma concessão de acesso é consultada nesse caminho.
-
-## Recuperação
-
-A ferramenta `search_memory`, voltada ao agente, busca por palavra-chave, por significado ou pelos dois (o padrão). A busca combinada também pondera fatos recentes e fatos ligados às melhores correspondências, então pode trazer à tona um fato que responde à pergunta sem compartilhar nenhuma de suas palavras, e diversifica os resultados para que cinco reformulações de um mesmo fato não empurrem para fora quatro fatos diferentes.
-
-:::note[A recuperação semântica fica em silêncio até o modelo ser instalado]
-A busca por significado só funciona depois que o modelo de embeddings no dispositivo tiver sido baixado, e os fatos gravados antes disso nunca ganham vetores.
-:::
-
-A caixa de busca na página Memória é um filtro mais simples, então "eu pesquisei e não encontrei" na interface não é prova de que o agente não vai encontrar.
-
-## Quem grava a memória
-
-Agentes gravam a memória; as pessoas a revisam. Agentes propõem fatos e políticas com `propose_fact` e `propose_policy` (`supersede_fact` / `supersede_policy` para substituí-los). `remember` grava um item de curta duração que `consolidate_memory` pode, depois, promover a fato, e `record_observation` e `update_my_notes` gravam o rascunho privado. `consolidate_memory` mescla e poda fatos, e `harmonize_memory` reconcilia crenças que divergiram entre agentes; os agentes executam essas ações, nada as executa em um temporizador.
-
-Depois de um objetivo verificado, ou quando você digita `/refine`, uma revisão curta pode propor **melhorias**: um fato, uma política, uma observação sobre o agente ou uma mudança de skill. Elas só se aplicam quando alguém as aceita. O navegador de memória em **Configurações → Espaço de trabalho → Memória** é onde você corrige a memória e decide sobre as melhorias; veja [Gerenciar a memória do espaço de trabalho](/pt-BR/manual/guias/gerenciar-memoria/).
+- [Skills e memória do espaço de trabalho](/pt-BR/manual/guias/gerenciar-skills/)
+- [Adicionar repositórios e pesquisar código](/pt-BR/manual/guias/adicionar-repos/)
+- [Depurar código e explorar dados](/pt-BR/manual/guias/depurar-teste-com-falha/)
 
 ## Conceitos relacionados
 
-- [O modelo de agentes](/pt-BR/manual/conceitos/modelo-de-agentes/): os papéis são aquilo sobre o que as concessões são gravadas
-- [Espaços de trabalho e isolamento](/pt-BR/manual/conceitos/espacos-de-trabalho/): a memória tem escopo de espaço de trabalho e fica no arquivo de banco de dados próprio desse espaço de trabalho
-- [Gerenciar a memória do espaço de trabalho](/pt-BR/manual/guias/gerenciar-memoria/): trabalhando com memória na prática
+- [Espaços de trabalho e multiplayer](/pt-BR/manual/conceitos/espacos-de-trabalho/)
+- [Revisão de pull request com IA](/pt-BR/manual/conceitos/revisao-com-ia/)

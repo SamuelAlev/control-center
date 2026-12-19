@@ -1,70 +1,52 @@
 ---
 title: Despache seu primeiro agente
-description: Crie um agente, dê a ele um espaço e uma tarefa e veja a execução ser transmitida de volta.
+description: Crie um agente, envie a ele uma tarefa em um espaço e inspecione a execução concluída.
 slug: pt-BR/manual/tutoriais/primeiro-agente
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## O que você vai construir
+import { Steps } from '@astrojs/starlight/components';
 
-Ao final deste tutorial, você terá:
+**O que você vai criar:** o seu próprio agente configurado, um espaço para conversar com ele e uma execução concluída trabalhando em uma cópia isolada do seu repositório.
 
-- Um agente que você mesmo criou e configurou
-- Um espaço onde você e esse agente conversam
-- Uma execução concluída, com o trabalho do agente em um worktree isolado e uma linha no log de execução do agente
+**Pré-requisitos:** [Seu primeiro espaço de trabalho](/pt-BR/manual/tutoriais/primeiro-espaco-de-trabalho/) concluído, com um repositório registrado e pelo menos um provedor de modelos conectado.
 
-Pré-requisitos: [Seu primeiro espaço de trabalho](/pt-BR/manual/tutoriais/primeiro-espaco-de-trabalho/) concluído, para que este espaço de trabalho tenha um repo registrado e pelo menos um provedor de modelos conectado.
+<Steps>
 
-## Etapa 1: Criar um agente
+1. **Crie um agente**
 
-1. Acesse **Configurações → Espaço de trabalho → Agentes**
-2. Clique em **Novo**. Um agente chamado “Agente sem nome” é criado e selecionado na lista de agentes; você o configura ali mesmo.
-3. Na aba **Configurações**, preencha:
-   - **Nome**: algo curto e memorável, como `alice`. É o que você digita depois de `@`.
-   - **Título**: o que ele faz, por exemplo “Engenheiro de backend”
-- **Adaptador**: `Control Center (built-in)`
-   - **Modelo**: escolha na lista que o provedor conectado serve
-4. Pressione **Guardar alterações**
+   Abra **Configurações → Espaço de trabalho → Agentes** e clique em **Novo**. Na aba **Configurações**, preencha:
+   - **Nome:** um identificador curto usado depois de `@`, como `alice`
+   - **Título:** ex.: `Backend engineer`
+   - **Adaptador:** `Control Center (built-in)`
+   - **Modelo:** qualquer modelo do seu provedor conectado
 
-**Ponto de verificação.** A linha da lista de agentes mostra o nome do seu agente e um anel de status vazado.
+   Clique em **Guardar alterações**. O agente aparece na lista com um anel de status vazio.
 
-## Etapa 2: Iniciar um espaço
+2. **Crie um espaço**
 
-1. Na barra lateral, encontre a seção **Espaços** e clique no botão **+**
-2. Dê um nome ao espaço
-3. Em **Adicionar agentes**, selecione o agente que você acabou de criar
-4. Em **Repos a incluir**, deixe selecionado o repo que você registrou
-5. Clique em **Criar**
+   Clique em **+** ao lado de **Espaços** na barra lateral, dê um nome ao espaço, selecione seu novo agente em **Adicionar agentes**, deixe seu repositório marcado em **Repos a incluir** e clique em **Criar**.
 
-O espaço abre. O Control Center prepara uma cópia do repo para este espaço, em um branch próprio. O seu checkout nunca é alterado.
+   O Control Center prepara uma cópia separada do repositório em um branch próprio. Seu checkout local nunca é editado.
 
-## Etapa 3: Enviar uma tarefa
+3. **Envie uma tarefa**
 
-Digite uma tarefa pequena e concreta para o repo que você registrou. Algo com um resultado verificável funciona melhor: adicionar um teste, corrigir um lint, renomear um símbolo.
+   Digite uma tarefa pequena e verificável (como adicionar um teste, corrigir um problema de lint ou renomear um símbolo) e pressione Enter. Com apenas um agente no espaço, você não precisa mencioná-lo com `@`.
 
-Pressione Enter. Com um único agente no espaço, uma mensagem simples o desperta; você não precisa mencioná-lo com `@`.
+   O botão de enviar vira um botão de parar enquanto o agente transmite seus pensamentos, chamadas de ferramentas e edições.
 
-**Ponto de verificação.** O botão de enviar do compositor vira um botão de parar, e a resposta do agente começa a chegar.
+4. **Verifique o registro de execução**
 
-## Etapa 4: Ver o agente trabalhar
+   Se o agente fizer uma pergunta, responda diretamente no chat. Quando ele terminar, abra **Configurações → Espaço de trabalho → Agentes**, selecione seu agente e abra **Registros**.
 
-A conversa mostra a execução enquanto ela acontece: o raciocínio do agente, cada chamada de ferramenta (leituras e escritas de arquivos, buscas, comandos de shell) com o seu resultado, e o resumo dele.
+   Você verá uma linha de execução com status, duração, horários e o adaptador, e o anel do agente na lista fica sólido.
 
-Se o agente lhe perguntar algo, responda na conversa e ele continua.
+</Steps>
 
-## Etapa 5: Conferir o resultado
-
-1. Abra **Configurações → Espaço de trabalho → Agentes** e selecione o seu agente
-2. Abra a aba **Registros**
-
-**Ponto de verificação.** Uma linha de execução, mostrando o status, a duração, os horários de início e de término e o adaptador em que ela rodou. O anel do agente na lista fica sólido agora.
-
-Quando quiser esse trabalho como um pull request, peça ao agente, na mesma conversa, que abra um. Ele pede a sua aprovação antes de enviar e de novo antes de abrir o pull request.
+Quer transformar o resultado em um pull request? Peça ao agente no mesmo chat. Ele vai pedir sua aprovação antes de enviar o código ou abrir o PR.
 
 ## Recapitulação
 
-Você criou um agente, configurou o adaptador e o modelo dele, deu a ele um espaço e uma tarefa e viu uma execução real terminar em uma worktree isolada sem tocar no seu checkout.
+Você criou um agente, deu a ele um espaço e uma tarefa real, e confirmou que ele rodou com segurança na própria cópia do seu repositório.
 
-**A seguir:** [Revise sua primeira pull request](/pt-BR/manual/tutoriais/primeira-pr/) para aprender o fluxo de revisão.
-
-Para saber mais sobre agentes: [O modelo de agentes](/pt-BR/manual/conceitos/modelo-de-agentes/). Para detalhes do despacho: [Ciclo de vida do despacho de agentes](/pt-BR/manual/conceitos/ciclo-de-vida-do-despacho/).
+**A seguir:** [Revise seu primeiro pull request](/pt-BR/manual/tutoriais/primeira-pr/) para inspecionar diffs, comentar e fazer o merge. Para mais contexto, veja [Como os agentes funcionam](/pt-BR/manual/conceitos/modelo-de-agentes/).

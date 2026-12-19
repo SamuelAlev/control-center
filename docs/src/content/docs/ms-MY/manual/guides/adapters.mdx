@@ -1,156 +1,75 @@
 ---
-title: Urus penyesuai dan model
-description: Sambungkan penyedia model, pilih model yang dijalankan oleh ejen dan semak CLI pelari ejen yang ada pada hos pelayan.
+title: Penyedia model dan penyesuai
+description: Sambungkan penyedia LLM, tukar antara harness terbina dalam dan Claude Code, putar akaun, serta laraskan konteks alat dan cache prompt.
 slug: ms-MY/manual-pengguna/panduan-cara/penyesuai
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Semua ini terletak pada satu halaman: **Tetapan → Pelayan → Penyedia model**.
+Semua persediaan pelari dan penyedia terletak di **Tetapan → Pelayan → Penyedia model**. Kelayakan adalah global pelayan (dikongsi merentasi ruang kerja), dan pengesanan sentiasa memeriksa **`PATH` hos pelayan**.
 
-## Apa itu penyesuai
+## Penyesuai berbanding penyedia
 
-Penyesuai ialah _pelari_ yang melaksanakan giliran ejen. Terdapat dua:
+Terdapat dua **penyesuai** (pelari ejen):
 
-| Penyesuai                  | CLI      | Pengangkutan                                        |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (built-in)  | tiada    | Gelung ejen dalam proses, bercakap dengan penyedia melalui HTTP |
-| Claude Code                | `claude` | `claude -p --output-format stream-json`             |
+| Penyesuai | CLI | Paling sesuai untuk |
+| --- | --- | --- |
+| **Control Center (built-in)** | Tiada (berjalan dalam pelayan) | Penguatkuasaan mod penuh, jeda/sambung semula, mod kod, semua penyedia |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Menggunakan langganan Pro/Max Claude atau persediaan CLI Claude sedia ada |
 
-Cursor, Codex, Anthropic, OpenAI dan lain-lain ialah **penyedia** pada penyesuai terbina, bukan CLI yang berasingan. Apa yang _boleh_ anda tambah ialah penyedia lain: mana-mana titik akhir yang serasi dengan OpenAI atau Anthropic.
-
-:::note[Pengesanan menyiasat pelayan, bukan mesin anda]
-Kad **Pelari dikesan** menyenaraikan apa yang `cc_server` jumpai pada `PATH` _hos pelayan_. Pasang CLI itu pada mesin yang menjalankan `cc_server`.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini, dan lain-lain ialah **penyedia** yang dipasang ke dalam penyesuai terbina dalam.
 
 ## Sambungkan penyedia model
 
-Penyesuai terbina memerlukan sekurang-kurangnya satu penyedia yang disambungkan sebelum ia boleh berjalan.
+Di bawah **Penyedia & model**, klik baris penyedia untuk menyambung:
 
-1. Pergi ke **Tetapan → Pelayan → Penyedia model**
-2. Tatal ke **Penyedia & model**
-3. Cari penyedia anda dan sambungkannya:
+- **Log masuk OAuth / pelayar:** Kimi Code (kod peranti; pelan kadar tetap), atau OpenAI, Codex (ChatGPT Plus/Pro), dan Cursor (OAuth atau kunci API).
+- **Kunci API:** Anthropic (kunci API sahaja; gunakan Claude Code untuk Pro/Max), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API).
+- **Penyedia tersuai (Ollama, LM Studio, vLLM, persendirian):** di bawah **Penyedia tersuai → Tambah penyedia**, masukkan nama, jenis API (serasi OpenAI atau serasi Anthropic), URL asas (contohnya `http://localhost:11434/v1`), dan kunci API secara pilihan.
 
-| Penyedia                                                                                                 | Cara menyambung                                                                                                               |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | Kunci API. Langganan Claude Pro/Max bukan log masuk API Anthropic — gunakan penyesuai Claude Code untuk pelan itu            |
-| OpenAI, Codex, Cursor                                                                                    | Log masuk OAuth penyemak imbas, atau kunci API. Codex ialah ChatGPT Plus/Pro melalui bahagian belakang Codex Responses, bukan spawn CLI |
-| Kimi Code                                                                                                | OAuth penyemak imbas sahaja — aliran kod peranti. Ia pelan kadar rata, jadi ia tiada harga per token                          |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | Kunci API                                                                                                                     |
+Untuk menyekat penyedia bagi satu ruang kerja, matikan suis **benarkan**.
 
-Titik semak: lencana baris itu bertukar menjadi disambungkan dan apabila
-dikembangkan ia menyenaraikan model yang disajikan oleh penyedia itu, setiap satu
-dengan harga per juta token dan tetingkap konteksnya.
+Tetapkan penyesuai dan model bagi setiap ejen di bawah **Tetapan → Ruang kerja → Ejen**. Harga dan tetingkap konteks datang daripada [models.dev](https://models.dev) (model yang tidak tersenarai tetap berjalan dengan harga tidak diketahui). Ejen benih dalam ruang kerja baharu bermula tanpa ditetapkan dan jatuh kembali kepada lalai Anthropic terbina dalam sehingga dikonfigurasikan.
 
-Kelayakan penyedia bersifat **peringkat hos**: satu sambungan melayani setiap ruang kerja pada pemasangan itu. Untuk menggantikan satu, log keluar atau buang kunci pada barisnya dan sambung semula.
+## Putar merentasi berbilang akaun
 
-### Tambah penyedia tersuai
+Tambah log masuk tambahan dengan **Tambah akaun** (di bawah **Akaun Claude Code**) atau **Tambah akaun lain** (penyedia OAuth). Setelah dua atau lebih wujud, pilih strategi **Putaran**:
 
-Gunakan ini untuk Ollama, LM Studio, vLLM atau penerapan persendirian.
+- **Ditetapkan:** sentiasa bermula pada yang pertama; yang lain ialah sandaran.
+- **Bergilir:** maju pada setiap penghantaran.
+- **Satu demi satu:** habiskan satu akaun sebelum beralih ke yang seterusnya.
 
-1. Dalam **Penyedia & model**, di bawah **Penyedia tersuai**, tekan **Tambah penyedia**
-2. Isi **Nama**, pilih **Jenis API** (serasi OpenAI atau serasi Anthropic) dan
-   berikan **URL asas** (contohnya `http://localhost:11434/v1`)
-3. Tambah **Kunci API** jika titik akhir itu memerlukannya, kemudian tekan
-   **Tambah penyedia**
+Akaun yang telah habis kuota menunjukkan **kehabisan kuota sehingga** tetapan semula dan dilangkau secara automatik. Gantikan putaran bagi setiap ejen pada tab **Akaun** (**Tetapkan semula ke akaun ruang kerja** memulihkan pewarisan).
 
-## Pilih model untuk ejen
+### Akaun Claude Code dan pemadatan
 
-1. Pergi ke **Tetapan → Ruang kerja → Ejen** dan pilih ejen itu
-2. Pada tab **Tetapan**, pilih **penyesuai**
-3. Pilih **model** daripada menu lungsur di sebelahnya
+Control Center mencipta direktori konfigurasi terasing bagi setiap akaun Claude Code dan mencetak arahan `claude auth login` untuk dijalankan pada pelayan. Di bawah **Pemadatan**, tetapkan **Padatkan secara automatik selepas** (ambang token) dan **Padatkan perbualan melahu** untuk memadatkan sebelum cache prompt tamat tempoh.
 
-Bagi penyesuai terbina, senarai juntai bawah menyenaraikan model bagi setiap penyedia yang disambungkan, jadi juntai bawah yang kosong bermakna belum ada apa-apa yang disambungkan. Harga dan tetingkap konteks datang daripada [models.dev](https://models.dev); model yang tiada di situ tetap berjalan, dengan harga yang tidak diketahui.
-
-:::note[Ejen tanpa penyesuai berjalan pada gelung terbina]
-Ejen yang disemai oleh ruang kerja baharu tidak mempunyai penyesuai dan tiada model. Mereka berjalan pada **Control Center (built-in)** dengan model lalai Anthropic, jadi ia gagal dengan `No credential for provider "anthropic"` sehingga anda menyambungkan Anthropic atau menetapkan penyesuai dan model mereka. Onboarding menetapkan pelari yang anda pilih pada setiap ejen yang sedia ada ketika itu; ruang kerja yang dicipta kemudian bermula tanpa ditetapkan.
+:::note[Medan setempat sahaja]
+Setiap penyesuai **Argumen tambahan** dan **Pemboleh ubah persekitaran** kekal pada peranti anda dan tidak dihantar ke larian pelayan. Letakkan kelayakan dalam **Penyedia model** sebaliknya.
 :::
 
-## Putar merentas beberapa akaun
+### Pensintesis kandungan
 
-Lampirkan lebih daripada satu akaun pada pelari dan Control Center beralih ke yang seterusnya apabila sesuatu akaun kehabisan kuota atau log masuknya gagal.
+Ejen **Pensintesis kandungan** yang disemai menulis tajuk perbualan, balasan `/btw`, dokumen `/handoff`, dan temu bual `/goal`. Berikan model yang kecil dan pantas, sunting persona untuk melaraskan nada dan panjang, atau padamkannya untuk melumpuhkan ciri-ciri tersebut.
 
-1. Tambah akaun. Bagi Claude Code, tekan **Tambah akaun** di bawah **Akaun Claude Code**
-   pada pelari Claude Code, sekali bagi setiap log masuk. Bagi penyedia yang anda log masuk
-   dalam pelayar, tekan **Tambah akaun lain** pada barisnya
-2. Dengan dua akaun atau lebih, kawalan **Putaran** muncul di bawahnya, dengan satu
-   baris bagi setiap akaun. Sehingga anda menukar sesuatu, setiap akaun digunakan, mengikut
-   susunan yang ditunjukkan. Nyahtanda akaun untuk mengecualikannya, susun yang lain dengan
-   **Alih ke atas** dan **Alih ke bawah**, dan pilih:
+## Laraskan konteks alat dan caching prompt
 
-| Putaran           | Kesan                                                                         |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Disematkan**    | Sentiasa mula pada akaun pertama. Yang lain kekal sebagai sandaran jika ia gagal   |
-| **Pusingan giliran** | Agih larian merentas akaun, beralih ke yang seterusnya pada setiap penghantaran    |
-| **Satu pada satu masa** | Habiskan akaun pertama sebelum menyentuh yang seterusnya                      |
+Untuk butiran tentang sebab ejen hanya memuatkan sebahagian alat bagi setiap permintaan, lihat [Konteks alat dan mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/).
 
-Ini ialah putaran ruang kerja. Untuk memberi satu ejen akaunnya sendiri, buka ejen itu di **Tetapan → Ruang kerja → Ejen** dan gunakan tab **Akaun** ejen itu; ia mewarisi akaun ruang kerja sehingga anda menukar sesuatu, dan **Tetapkan semula ke akaun ruang kerja** mengembalikannya.
-
-Akaun yang kehabisan kuota memaparkan **kehabisan kuota sehingga** satu masa dan dilangkau sehingga itu. Tajuk, jawapan `/btw` dan temu bual `/goal` menggunakan akaun yang sama seperti ejen yang menulisnya.
-
-## Peribadikan tajuk dan ringkasan
-
-Ejen **Content synthesizer** menulis teks yang dijana oleh Control Center di sekeliling sesuatu perbualan: tajuknya, jawapan `/btw`, dokumen `/handoff` dan temu bual objektif `/goal`. Ia menjalankan satu penyiapan tanpa alat setiap kali, pada penyesuai dan modelnya sendiri, jadi berikan model yang kecil dan pantas.
-
-Sunting **persona** ejen ini dalam **Tetapan → Ruang kerja → Ejen** untuk menukar cara teks itu dibaca — panjang tajuk, bahasa, nada, contoh yang diikutinya. Format balasan yang dihuraikan oleh setiap ciri (tajuk satu baris, bahagian objektif) adalah tetap dan digunakan selepas persona anda. Padamkan ejen untuk mematikan ciri-ciri ini; ia tidak akan disemai semula.
-
-## Pasang CLI pelari
-
-Penyesuai terbina tidak memerlukan pemasangan. Untuk Claude Code, pasang CLI-nya
-**pada hos pelayan** dengan pengurus pakej alat itu sendiri, contohnya:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Kemudian tekan **Muat semula** di bahagian atas halaman. Setiap baris yang
-dikesan menunjukkan versi dan laluan yang diselesaikan.
-
-Log masuk Claude Code disenaraikan di bawah **Akaun Claude Code** pada pelari Claude Code.
-Control Center mencipta direktori konfigurasi bagi setiap akaun pada pelayan dan memberi anda arahan
-`claude auth login` untuk dijalankan di sana; ia tidak pernah log masuk untuk anda.
-
-Di bawah **Pemadatan** pada pelari yang sama, **Padatkan secara automatik selepas** menetapkan kiraan token yang pada ketika itu Claude Code memadatkan perbualan (kosong menggunakan lalai Claude Code). **Padatkan perbualan melahu** memadatkan perbualan panjang sejurus sebelum cache promptnya tamat tempoh, supaya kembali kepadanya kurang kosnya; setiap pemadatan menggunakan pelan anda.
-
-:::caution[Argumen tambahan dan pemboleh ubah persekitaran kekal pada peranti ini]
-Setiap baris penyesuai menawarkan medan **Argumen tambahan** dan dialog **Pemboleh ubah persekitaran**. Nilai tersebut disimpan pada peranti anda dan tidak sekali-kali sampai ke pelayan, jadi larian tidak menggunakannya. Letakkan kunci penyedia pada halaman Penyedia model sebaliknya.
-:::
-
-## Hadkan penyedia yang boleh digunakan oleh sesuatu ruang kerja
-
-1. Dalam **Penyedia & model**, matikan suis **Benarkan** pada baris penyedia
-
-Modelnya keluar daripada katalog bagi ruang kerja aktif. Menghidupkan suis semula membenarkannya lagi.
-
-## Penyelesaian masalah
-
-### Pelari ditunjukkan sebagai tidak dijumpai
-
-- Pastikan CLI itu ada pada `PATH` **hos pelayan**, bukan hanya `PATH` anda
-- Aplikasi desktop yang dilancarkan melalui GUI memulakan pelayannya dengan
-  `PATH` yang minimum; CLI yang dipasang di bawah laluan khusus shell mungkin
-  tidak kelihatan kepadanya
-- Tekan **Muat semula** selepas memasang
-
-### Menu lungsur model kosong
-
-- Penyesuainya ialah penyesuai terbina dan tiada penyedia disambungkan —
-  sambungkan satu dalam **Penyedia & model**
-- Atau penyedia itu disambungkan tetapi ditolak oleh suis tadbir urus ruang kerja
-  ini
-
-### Model berjalan tetapi harga ditunjukkan sebagai tidak diketahui
-
-Senarai model langsung membawa id itu; harga dan konteks datang daripada
-models.dev. Model yang baharu sepenuhnya, atau model daripada penyedia tersuai,
-belum ada entri katalog.
+- **Periksa prompt:** klik penunjuk penggunaan konteks dalam pengepala perbualan → **Lihat lagi** (atau jalankan `/context`). Semak **Takrifan alat** / **Alat MCP & dinamik** (set langsung) dan **Alat dimuatkan atas permintaan** (indeks tertunda; kosong apabila `--tool-deferral=off`).
+- **Betulkan pilihan alat yang salah:** buka log larian (**Ejen → Log → Lihat**) dan cari `[harness] loaded N deferred tool(s)`:
+  - *Tiada apa dilog & ejen mendakwa alat itu tiada:* masalah prompt — suruh ia mencari alat itu.
+  - *Carian dilog, tiada yang dimuatkan:* carian terlepas — tambah kata kunci sinonim yang lebih kaya pada perihalan alat MCP.
+  - *Alat yang salah dipilih:* perihalan kelihatan terlalu serupa — gabungkannya atau bezakan dengan jelas.
+- **Pastikan kadar hit cache tinggi:** semak **Pemerhatian → Wawasan → Kadar cache**. Elakkan menukar model atau usaha penaakulan di tengah perbualan, padatkan secara mendalam dan bukan kerap, dan pastikan cap masa tidak berada dalam arahan statik.
 
 ## Panduan berkaitan
 
 - [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
-- [Diagnosis ejen](/ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen/)
-- [Urus kos](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
+- [Kos, kebolehcerapan, dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
+- [Sambungkan klien dan pelayan MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/)
 
 ## Konsep berkaitan
 
-- [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/)
-- [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/)
+- [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/)
+- [Konteks alat dan mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/)

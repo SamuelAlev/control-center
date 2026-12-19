@@ -1,87 +1,78 @@
 ---
-title: Eine Besprechung aufzeichnen und zusammenfassen
-description: Nimm ein Gespräch auf, hol ein Transkript und mach daraus Notizen, Aufgaben und Entscheidungen.
+title: Besprechungen und Kalender
+description: Nimm Anrufe mit lokaler Transkription und Sprecherkennzeichnung auf, mach aus Aufgaben Tickets und synchronisiere Google Calendar.
 slug: de-DE/handbuch/anleitungen/besprechung-aufzeichnen
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Wie das funktioniert, steht unter [Besprechungen und Transkription](/de-DE/handbuch/konzepte/besprechungen/).
+Nimm Besprechungen direkt in Control Center auf, um ein Transkript mit Sprecherkennzeichnung, strukturierte Notizen, Aufgaben und Entscheidungen zu erhalten. Verbinde **Google Calendar**, um deinen Kalender zu sehen, auf Termine zu antworten, Termine zu erstellen oder zu verschieben und mit einem Klick beizutreten und aufzunehmen.
 
-## Vor dem Start
+## Eine Besprechung aufnehmen
 
-- **Warte auf das Sprachmodell und starte den Server danach neu.** Der Server lädt das gewählte Sprachmodell beim ersten Start herunter, übernimmt es aber erst beim Start.
-  Ohne es schlägt die Aufnahme mit `Could not start recording on the host: …` fehl.
-  Um ein anderes Modell zu wählen, gehst du zu **Einstellungen → Server → Sprach- und Meeting-Modelle**; auch das braucht einen Neustart.
-- Erteile die Berechtigung für das **Mikrofon**, wenn das Betriebssystem beim
-  ersten Aufnehmen danach fragt.
-- Unter **macOS 14.4+** braucht das Systemaudio keinen Treiber, aber das Betriebssystem fragt ein zweites Mal nach einer Berechtigung zur _Audioaufnahme_. Verweigerst du sie, schlägt der Start mit `System-audio capture permission denied.` fehl. Unterhalb von macOS 14.4 gibt es keine Aufnahme des Systemaudios.
-- Unter **Linux** müssen `parecord` (pulseaudio-utils) oder `pw-record` (pipewire) auf dem `PATH` liegen. Fehlt beides, schlägt der Start mit `No system-audio capture tool found` fehl.
+### Vor der ersten Aufnahme
 
-:::caution[Wohin das Audio deiner Besprechung geht]
-Aufnahme und Transkription laufen auf dem Host von cc_server. Die Zusammenfassung ist ein gewöhnlicher Agentenlauf: Das vollständige Transkript und deine Notizen gehen an den Modellanbieter, den der zusammenfassende Agent nutzt. Richte den Agenten auf einen lokalen Anbieter, wenn das Transkript die Maschine nicht verlassen darf.
+- **Sprachmodell:** Der Server lädt dein Sprachmodell beim ersten Start herunter und lädt es beim Start. Wähle ein Modell unter **Einstellungen → Server → Sprach- und Meeting-Modelle** (nach einer Änderung neu starten).
+- **Betriebssystemberechtigungen:** Erteile beim ersten Aufnehmen die Mikrofonberechtigung. Unter **macOS 14.4+** bestätigst du die zweite Abfrage *Audioaufnahme* für Systemaudio. Unter **Linux** installierst du `parecord` (`pulseaudio-utils`) oder `pw-record` (`pipewire`).
+
+:::note[Datenschutz]
+Aufnahme und Transkription laufen lokal auf dem Server-Rechner. Die Zusammenfassung sendet das Transkript und deine Notizen an den Modellanbieter des zusammenfassenden Agenten. Richte den Agenten auf ein lokales Modell, wenn Transkripte den Rechner nicht verlassen dürfen.
 :::
 
-## Eine Aufnahme starten
+### Aufnehmen und zusammenfassen
 
-1. Öffne **Besprechungen** in der Seitenleiste.
-2. Klicke auf **Besprechung aufnehmen**.
+1. Öffne **Meetings** in der Seitenleiste und klicke auf **Besprechung aufnehmen**.
+   - Auf dem Desktop wird das Systemaudio automatisch erfasst. Im Browser teilst du einen Tab oder Bildschirm mit aktiviertem Audio (Safari, Firefox und macOS-Vollbildfreigaben lassen Systemaudio oft weg).
+2. Während des Gesprächs notierst du grobe Stichpunkte unter **Deine Notizen**, wählst eine **Vorlage** für die Zusammenfassung, nutzt **Pausieren/Fortsetzen** oder löst die schwebende Symbolleiste über **Ablösen** heraus (nur Desktop). Das Live-Transkript kennzeichnet **Du** und **Andere**.
+3. Klicke auf **Stoppen und zusammenfassen**. Die Besprechung zeigt **Verarbeitung**, während Sprecher getrennt und zusammengefasst werden, und wechselt dann zu **Erledigt**.
 
-Die Aufnahme beginnt sofort und erfasst dein Mikrofon sowie das Systemaudio, das die anderen Teilnehmer enthält.
+Wenn **Meetings automatisch erkennen** unter **Einstellungen → Du → Audio** aktiviert ist, erkennt die Desktop-App aktive Kalendertermine oder laufende Anruf-Apps (Zoom, Webex) und bietet **Meeting erkannt → Besprechung aufnehmen** an. Sie fragt nach, wenn der Anruf vorbei zu sein scheint.
 
-Im Browser ist das Systemaudio eine Bildschirmfreigabe, die eine Audiospur enthalten muss. Gib einen Browser-Tab (oder deinen ganzen Bildschirm) frei und aktiviere im Auswahldialog Tab- oder Systemaudio. Safari, Firefox und die Vollbildfreigabe unter macOS können es oft nicht liefern.
+### Die Zusammenfassung prüfen
 
-### Die App die Aufnahme anbieten lassen
+Öffne die Reiter **Notizen**, **Transkript**, **Aufgaben** und **Entscheidungen**, um:
 
-Bei eingeschaltetem **Meetings automatisch erkennen** (die Voreinstellung, unter **Einstellungen → Du → Audio**) zeigt die Seite **Meetings** der Desktop-App **Meeting erkannt**, wenn gerade ein Termin in deinem verbundenen Kalender läuft oder eine Konferenz-App wie Zoom oder Webex läuft. Klicke auf **Besprechung aufnehmen**, um zu starten, oder auf **Ablehnen**. Während du aufnimmst, fragt sie „Diese Besprechung scheint vorbei. Aufnahme beenden?“, sobald der Anruf beendet scheint.
+- **Sprecher umbenennen** (und ein Stimmprofil speichern, damit sie bei künftigen Besprechungen automatisch zugeordnet werden).
+- **Abspielen** für Audio, **Bearbeiten** für Felder, Aufgaben abhaken oder auf **Exportieren** klicken (Markdown-Datei oder Zwischenablage).
+- Klicke bei einem Aufgabenpunkt auf **Ticket erstellen**, um ein verknüpftes Ticket anzulegen, das du an einen Agenten delegieren kannst.
+- **Mit Termin verknüpfen** oder **Zusammenfassung neu erstellen** (nur Desktop, ebenso das Abbrechen einer laufenden Verarbeitung).
 
-## Während der Besprechung
+## Google Calendar verbinden
 
-- **Mach grobe Notizen** in **Deine Notizen**. Sie werden später an den Zusammenfassungsagenten gegeben, also notiere alles, was das Transkript verpassen könnte.
-- **Wähle die Notizvorlage** in der Zeile **Vorlage**. Sie formt die Zusammenfassung dieser Besprechung, und ein späterer Neulauf nutzt dieselbe Vorlage.
-- **Pause** und **Fortsetzen**. Während der Pause wird Audio ignoriert.
-- **Ablösen** schwebt eine kleine Aufnahmeleiste über deinen anderen Fenstern (Desktop). Sie löst sich auch von selbst ab, wenn du während der Aufnahme zu einer anderen App wechselst. Halte ihre Stopp-Schaltfläche gedrückt, um die Aufnahme zu beenden.
-- Das Live-Transkript kennzeichnet deine Worte mit **Du** und alle anderen im Anruf mit **Andere**.
+Kalenderkonten gehören zu einem Arbeitsbereich und einem Mitglied und werden alle zwei Minuten synchronisiert.
 
-:::note[Ein sehr leiser Sprecher wird unter Umständen nicht transkribiert]
-Audio, das nie über die Stille-Schwelle steigt, wird übersprungen. Ein leiser oder entfernter Sprecher kann daher kein Transkript erzeugen. Bleibt das Mikrofon still, während andere sprechen, warnt der Bildschirm, dass dein Mikrofon stummgeschaltet sein könnte.
-:::
+1. Öffne **Kalender** in der Seitenleiste und klicke auf **Kalenderkonto hinzufügen** (auch unter **Einstellungen → Du → Profil → Google Calendar**).
+2. Klicke auf **Google Calendar verbinden**, wähle dein Konto und bestätige den Kalenderzugriff.
+3. Wenn dein Server **Control Center Connect** verwendet, gib den 8-stelligen Code ein, der im Browser angezeigt wird (oder lass den Link `control-center://` ihn vervollständigen). Mit der eigenen Google-App des Servers schließt sich der Dialog automatisch.
 
-## Stoppen und zusammenfassen
+Wiederhole den Vorgang, um mehrere Google-Konten zusammenzuführen, und blende einzelne Kalender in der Seitenleiste aus.
 
-1. Klicke auf **Stoppen und zusammenfassen**.
-2. Die Besprechung öffnet sich, markiert mit **Verarbeitung**, während die Sprecher getrennt und die Zusammenfassung geschrieben werden.
-3. Sie wechselt von selbst zu **Erledigt**, sobald die Zusammenfassung fertig ist.
+### Termine verwalten und aus dem Kalender aufnehmen
 
-## Die Zusammenfassung prüfen
+- **Buchen:** ziehe über das Zeitraster (Woche, Tag oder Monat) oder klicke auf **+**.
+- **Verschieben / Größe ändern:** ziehe einen Termin oder seine untere Kante (nur Termine, die du besitzt oder organisierst).
+- **Antworten / Löschen:** öffne einen Termin, um **Ja / Vielleicht / Nein** anzuklicken oder das Papierkorbsymbol zu nutzen.
+- **Beitreten und aufnehmen (Desktop):** öffne einen Kalendertermin (oder klicke auf die Warnung **Meeting beginnt bald**) und klicke auf **Beitreten und aufnehmen**, um den Anruflink zu öffnen, die Aufnahme zu starten und die Besprechung automatisch zu verknüpfen.
 
-Die Besprechung hat die Reiter **Notizen**, **Transkript**, **Aufgaben** und **Entscheidungen**. Von hier aus kannst du:
+<details>
+<summary>Erneut verbinden, trennen oder einen eigenen Google-OAuth-Client verwenden</summary>
 
-- **Sprecher umbenennen**: ändere `Person 1` in einen echten Namen, für eine Zeile oder die ganze Besprechung. Speichere das Stimmprofil, wenn du dazu aufgefordert wirst, dann wird der Sprecher in künftigen Besprechungen automatisch benannt.
-- **Abspielen** spielt die Aufnahme über die Wiedergabeleiste ab.
-- **Bearbeite** den Titel, die Notizen, Aufgaben und Entscheidungen und hake Aufgaben ab, sobald du sie erledigt hast.
-- **Ticket erstellen** aus einer Aufgabe: Das legt ein neues Ticket an, betitelt mit der Aufgabe, und verknüpft es mit der Zeile. Weise es vom Ticket aus einem Agenten zu (siehe [Arbeit an Agenten delegieren](/de-DE/handbuch/anleitungen/tickets-delegieren/)).
-- **Mit Termin verknüpfen**, um die Besprechung an einen Kalendertermin anzuhängen.
-- **Zusammenfassung neu erstellen** für einen frischen Durchlauf, etwa nach dem Umbenennen von Sprechern.
-- **Exportieren** die Besprechung als Markdown, in eine Datei oder in die Zwischenablage.
+Wenn Google den Zugriff widerruft oder sich der Google-Client bzw. der Connect-Schlüssel des Servers ändert, erscheint ein Banner **Erneut verbinden**. Klicke auf **Erneut verbinden**, um die Autorisierung zu erneuern. Mit **Trennen** in der Kalender-Seitenleiste löschst du synchronisierte Termine und gespeicherte Zugangsdaten.
 
-**Zusammenfassung neu erstellen** und das Abbrechen einer laufenden Besprechung sind nur auf dem Desktop verfügbar.
+**Eigenen Google-Client verwenden (Server-Eigentümer):**
+1. Aktiviere in der [Google Cloud Console](https://console.cloud.google.com/apis/credentials) die **Google Calendar API** und konfiguriere OAuth mit den Scopes `calendar.events`, `calendar.calendarlist.readonly`, `openid` und `email` (solange die App nicht verifiziert ist, trage dich als Testnutzer ein).
+2. Erstelle einen OAuth-Client vom Typ **Webanwendung** und kopiere die exakte Weiterleitungs-URI aus **Einstellungen → Server → Single sign-on → Anbieter-Apps → Google → Callback-URLs** (`<server origin>/oauth/google/callback`).
+3. Füge **Client-ID** und **Client-Secret** dort ein oder lege `GOOGLE_OAUTH_CLIENT_ID` und `GOOGLE_OAUTH_CLIENT_SECRET` in die `.env`-Datei des Servers (wird nie in der Shell-Umgebung exportiert; bei Docker unter `/app/bin/.env` einhängen).
 
-In der Desktop-App werden Wiedergabe und alle anderen App-Töne über das **Ausgabegerät** ausgegeben, das unter **Einstellungen → Du → Audio** gewählt ist.
+**Der eigene Google-Client eines Arbeitsbereichs (Arbeitsbereichs-Admin):** Wähle unter **Einstellungen → Arbeitsbereich → Integrationen → Control Center Connect** die Option **Eigene Apps verwenden**, klicke auf **Anwenden** und fülle dann die Karte **Google Calendar app** aus. Beachte, dass **Eigene Apps verwenden** für diesen Arbeitsbereich auch GitHub, Linear und die GIF-Suche umstellt.
 
-## Direkt aus einem Kalendertermin aufnehmen
-
-Wenn du [einen Kalender verbunden](/de-DE/handbuch/anleitungen/kalender-verbinden/) hast, kannst du den manuellen Start überspringen. Das gibt es nur auf dem Desktop.
-
-1. Öffne den Termin unter **Kalender**.
-2. Klicke auf **Beitreten und aufnehmen**. Ein Termin ohne Beitrittslink zeigt stattdessen **Besprechung aufnehmen**.
-
-Control Center öffnet den Anruflink in deinem Browser, startet die Aufnahme und verknüpft sie mit dem Termin. Die Benachrichtigung **Meeting beginnt bald** bietet dieselben Aktionen **Meeting beitreten** und **Beitreten und aufnehmen**.
+</details>
 
 ## Verwandte Anleitungen
 
-- [Einen Google Calendar verbinden](/de-DE/handbuch/anleitungen/kalender-verbinden/)
-- [Arbeit an Agenten delegieren](/de-DE/handbuch/anleitungen/tickets-delegieren/)
+- [Tickets und Projekte](/de-DE/handbuch/anleitungen/tickets-verwalten/)
+- [Eingang, Benachrichtigungen und Newsfeed](/de-DE/handbuch/anleitungen/posteingang-triagieren/)
+- [Control Center Connect hosten](/de-DE/handbuch/anleitungen/connect-server-betreiben/)
 
 ## Verwandte Konzepte
 
-- [Besprechungen und Transkription](/de-DE/handbuch/konzepte/besprechungen/)
+- [Besprechungen und Kalender](/de-DE/handbuch/konzepte/besprechungen/)

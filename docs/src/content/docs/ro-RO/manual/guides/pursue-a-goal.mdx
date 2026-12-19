@@ -1,127 +1,71 @@
 ---
-title: Urmărește un obiectiv
-description: Dă unui agent un obiectiv pe care îl urmărește în mai multe rulări și reporniri, definește ce înseamnă terminat și decide când este încheiat.
+title: Obiective de lungă durată
+description: Dă unui agent un obiectiv pe care îl urmărește în rulări limitate și reporniri, până când verificările și revizuirea confirmă că este terminat.
 slug: ro-RO/manual/ghiduri-practice/urmareste-obiectiv
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-Un obiectiv este lucrul la care un agent lucrează până când se îndeplinește ce înseamnă terminat. Agentul lucrează în **segmente**: rulări limitate pe care serverul le pornește unul după altul, peste reporniri, până când obiectivul este verificat, o persoană îl închide sau ajunge la o limită. Agentul nu poate încheia un obiectiv spunând că este terminat.
+Un **obiectiv** este munca pe care un agent o urmărește în continuare, în rulări limitate (**segmente**) și după reporniri ale serverului, până când verificările și o revizuire confirmă că este terminată, o persoană îl închide sau se atinge o limită. Un agent nu poate închide un obiectiv doar afirmând că este terminat.
 
 ## Pornește un obiectiv
 
-Scrie `/goal` și obiectivul în compozitorul unei conversații:
+Scrie `/goal` în câmpul de scriere al unei conversații (`/goal` fără argumente deschide un interviu ghidat):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Scrierea `/goal` cu text întâi deschide interviul despre obiectiv. Fiecare pas poate fi omis.
-
 | Opțiune | Înseamnă |
 | --- | --- |
-| `--budget <dollars>` | Cât poate cheltui în total obiectivul. Implicit 50 de dolari |
-| `--max <N>` | Numărul maxim de segmente pe care le poate parcurge obiectivul. Implicit nu există limită |
-| `--days <N>` | Un termen limită, peste atâtea zile de acum |
-| `--check "<command>"` | O comandă care trebuie să reușească înainte ca obiectivul să se poată încheia, rulată în worktree. Repetă pentru mai multe, cel mult 5 |
-| `--checker <agent>` | Un alt agent care analizează afirmația că obiectivul este terminat, după nume sau id |
-| `--fresh` | Pornește fiecare segment fără istoricul conversației, doar din obiectiv și din notele lui |
-| `--unattended wait` or `--unattended assume` | Ce se întâmplă cu întrebările agentului când nimeni nu răspunde (vezi [Când nimeni nu răspunde](#când-nimeni-nu-răspunde)) |
+| `--budget <dollars>` | Plafon total al cheltuielilor (implicit `$50`) |
+| `--max <N>` | Numărul maxim de segmente (implicit nelimitat) |
+| `--days <N>` | Termen limită, în zile de acum |
+| `--check "<cmd>"` | Comandă care trebuie să reușească înainte de finalizare (cel mult 5; rulează în sandbox-ul worktree-ului) |
+| `--checker <agent>` | Un agent separat care analizează afirmația de finalizare, după nume sau id |
+| `--fresh` | Pornește fiecare segment doar din notele obiectivului, fără istoricul conversației |
+| `--unattended wait` \| `assume` | Dacă se pune pe pauză la întrebările fără răspuns sau se presupune după 10 min |
 
-- Un indicator necunoscut, un indicator repetat, o valoare greșită sau mai mult de 5 verificări sunt refuzate. Ciorna ta rămâne, iar rândul de deasupra ei spune de ce.
-- Un agent urmărește un singur obiectiv odată într-un spațiu de lucru. Un al doilea `/goal` pentru același agent este refuzat cât timp primul este activ.
+Un singur obiectiv activ per agent și per spațiu de lucru. Poți include secțiuni structurate (`## Success criteria` până la 12, `## Boundaries`, `## Stop conditions` și `## Checks` — până la 5, 300s implicit / 1.800s maxim, sau `environment task <name>`).
 
-### Ce înseamnă terminat
+## Cum progresează și se încheie un obiectiv
 
-Obiectivul poate avea secțiuni care devin contractul obiectivului:
+După fiecare segment, serverul verifică progresul:
 
-```text
-/goal make the importer handle files over 2 GB
+- **A făcut progres:** pornește următorul segment.
+- **Așteaptă o trezire configurată** (program, urmărire, întrebare sau tichet delegat): așteaptă după ea.
+- **Niciun progres (de 3 ori la rând):** se pune pe pauză (*Niciun progres în ultimele segmente*).
+- **Eșec (de 3 ori la rând):** obiectivul eșuează.
+- **A întrebat o persoană:** se pune pe pauză (**Are nevoie de o persoană**).
+- **A atins o limită de utilizare a furnizorului** (cu ora resetării în 7 zile): se pune pe pauză fără penalizare și reia la 30 de secunde după resetare.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+Când agentul apelează `complete_goal` cu dovezi:
 
-## Boundaries
-- Don't change the public API
+1. **Verificările rulează** într-un sandbox (niciodată direct pe gazdă; dacă nu există sandbox, obiectivul se oprește pentru o persoană).
+2. **Un revizor evaluează** rezultatul (verificatorul obiectivului, cel al spațiului sau agentul însuși — autorevizuirea este marcată **Verificat de el însuși**). Folosirea unui verificator de la alt furnizor evită punctele oarbe.
+3. **Verdict:** *Gata* finalizează obiectivul. *Nu este gata* trimite constatările înapoi agentului (după 3 respingeri sau un verdict incert, obiectivul așteaptă decizia ta).
 
-## Stop conditions
-- A migration would drop data
+## Urmărire, control și reguli pentru rulările fără supraveghere
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Urmărești progresul pe cardul **Obiective** din panoul **General**, în fila completă **Obiectiv** (**Acum**, **Ce înseamnă terminat**, **Verificare**, **Programe și treziri**) sau în **Inbox**.
 
-- **Criterii de succes**: cel mult 12, fiecare de cel mult 300 de caractere.
-- **Verificări**: cel mult 5. O verificare rulează în worktree sau ca o sarcină numită a [mediului](/ro-RO/manual/ghiduri-practice/medii/) spațiului. Fiecare are implicit 300 de secunde și cel mult 1.800.
-
-Un obiectiv fără criterii lasă agentul să decidă când este terminat, iar unul fără verificare se bazează doar pe revizuire.
-
-## Cum continuă un obiectiv
-
-După fiecare segment, serverul decide ce urmează, din ce a făcut segmentul:
-
-- **A făcut progres.** Începe următorul segment.
-- **Așteaptă ceva ce a pregătit**: un program, o urmărire, o întrebare către alt agent sau un tichet delegat. Obiectivul așteaptă după el.
-- **Nu a făcut progres.** După 3 segmente fără progres, obiectivul se pune pe pauză: **Niciun progres în ultimele segmente.**
-- **A eșuat.** După 3 eșecuri la rând, obiectivul eșuează.
-- **A întrebat o persoană.** Obiectivul rămâne până când cineva răspunde: **Are nevoie de o persoană**.
-
-Obiectivul se oprește și la bugetul său (**Buget epuizat**), la plafonul de segmente sau la termenul limită.
-
-## Când agentul spune că a terminat
-
-Agentul afirmă că obiectivul este terminat, cu dovezi pentru fiecare criteriu. Apoi:
-
-1. **Serverul rulează verificările** într-un sandbox, niciodată direct pe mașina serverului. Fără sandbox pe server, obiectivul se oprește cu **Nu este disponibil niciun sandbox pentru a-și rula verificările.**
-2. **Un revizor analizează rezultatul**, când au trecut toate verificările sau nu există niciuna. Revizorul este verificatorul obiectivului, altfel verificatorul spațiului, altfel agentul obiectivului. Acesta răspunde că obiectivul este terminat, că nu este terminat sau că nu poate spune.
-3. **Terminat**: obiectivul se încheie. **Nu este terminat**: agentul primește constatările revizorului și continuă să lucreze. După 3 runde în care nu este terminat, sau când revizorul nu poate spune, obiectivul așteaptă după tine: **Așteaptă revizuire: spune că este terminat, iar nimic nu a confirmat asta**.
-
-Un verificator de la alt furnizor decât agentul obiectivului are șanse mai mici să aibă aceleași puncte oarbe. Fără un verificator separat, agentul își revizuiește propria muncă, iar obiectivul înregistrează **Verificat de el însuși (fără verificator separat)**.
-
-## Urmărește progresul unui obiectiv
-
-- **În conversație**: cardul obiectivului din secțiunea **Obiective** a panoului **General** arată reținerea, segmentul, cheltuiala față de buget, timpul rămas, ce înseamnă terminat, verificările și ultimul verdict.
-- **Fila obiectivului**: deschide cardul ca să vezi obiectivul ca pe o filă în spațiul lui, cu **Acum**, **Ce înseamnă terminat**, **Verificare** (afirmația, fiecare verificare cu rezultatul ei, revizuirea pe criteriu) și **Programe și treziri**.
-- **Inbox-ul**: apare acolo un obiectiv care așteaptă revizuire sau are nevoie de tine.
-
-## Modifică sau oprește un obiectiv
-
-| Acțiune | Cine poate |
-| --- | --- |
-| **Pune obiectivul în pauză**, **Oprește obiectivul** | Oricine are acces la spațiu |
-| **Reia obiectivul**, **Mărește bugetul** | Doar persoana care a pornit obiectivul (un admin al spațiului de lucru, pentru un obiectiv pe care nu l-a pornit nimeni) |
-| **Aprobă finalizarea** | Oricine are acces la spațiu, cât timp obiectivul așteaptă revizuire. Un obiectiv pe care l-a pornit un pipeline: doar persoana care a pornit rularea respectivă (un admin al spațiului de lucru, când nimeni nu a pornit-o) |
-
-- **Aprobă finalizarea** închide obiectivul ca terminat pe cuvântul tău. Obiectivul înregistrează **Închis de o persoană fără o verificare reușită**.
-
-## Când nimeni nu răspunde
-
-Când un segment adresează o persoană o întrebare sau cere o aprobare și nimeni nu răspunde, cererea așteaptă implicit 72 de ore. Apoi o aprobare se consideră refuzată, o întrebare rămâne fără răspuns, iar obiectivul se pune pe pauză: **O întrebare sau o cerere de aprobare adresată unei persoane a rămas fără răspuns.** Un admin al spațiului de lucru setează timpul (de la 1 oră la 7 zile) în **Setări → Spațiu de lucru → Programe → Când nimeni nu răspunde**.
-
-Cu `--unattended assume`, agentul spune care este presupunerea lui și continuă după 10 minute fără răspuns, când condițiile de oprire o permit.
-
-## Limite de utilizare și reporniri
-
-- **O limită de utilizare a providerului.** Când un segment se oprește la limita de utilizare a unui provider, iar providerul spune când se resetează (în 7 zile), obiectivul se pune pe pauză fără penalizare: **Pus pe pauză la limita de utilizare · se reia la** o anumită oră. Continuă la 30 de secunde după resetare.
+- **Pauză / Oprire:** oricine are acces la spațiu.
+- **Reia / Mărește bugetul:** persoana care a pornit obiectivul (sau administratorul spațiului de lucru, pentru obiectivele fără proprietar).
+- **Aprobă finalizarea:** oricine are acces la spațiu cât timp așteaptă revizuirea (solicitantul sau administratorul, pentru obiectivele pornite dintr-un pipeline). Înregistrează *Închis de o persoană fără o verificare trecută*.
+- **Când nimeni nu răspunde:** rulările pornite de server așteaptă implicit **72 de ore** (administratorul setează între 1 oră și 7 zile la **Setări → Spațiu de lucru → Programe**), apoi se refuză sau se pun pe pauză. Cu `--unattended assume`, agentul enunță o presupunere după 10 minute, dacă condițiile de oprire permit.
 
 ## Îmbunătățiri după un obiectiv
 
-După ce un obiectiv trece verificarea, o revizuire scurtă, doar în citire (cel mult 1 dolar), poate propune îmbunătățiri: un fapt de memorie, o politică, o notă despre agent sau o modificare a unui skill. Scrie `/refine` ca să ceri aceeași revizuire pentru lucrul din conversație.
+După ce trece verificarea (sau la `/refine`), o revizuire scurtă, doar în citire (cel mult `$1`), poate propune fapte din memorie, politici, note ale agentului sau modificări ale abilităților, sub **Setări → Spațiu de lucru → Memorie → Îmbunătățiri**. Nimic nu se schimbă până la acceptare (modificările abilităților și politicile spațiului de lucru necesită un administrator; modificările abilităților necesită mai întâi o evaluare).
 
-Propunerile apar în **Setări → Spațiu de lucru → Memorie**, pe fila **Îmbunătățiri**.
+Obiectivele pot rula și în pipeline-uri, folosind pasul **Pursue a goal** (`goal.pursue`).
 
-- O propunere nu schimbă nimic până când cineva o acceptă.
-- O modificare a unui skill sau a unei politici pentru întregul spațiu de lucru necesită un admin al spațiului de lucru (**Decide un admin**).
-- O modificare a unui skill cere mai întâi o evaluare: apasă **Rulează evaluarea** ca să o compari cu skill-ul curent.
+## Ghiduri conexe
 
-## Într-un pipeline
+- [Programe și treziri pe evenimente](/ro-RO/manual/ghiduri-practice/programe-si-treziri/)
+- [Skill-uri și memorie a spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/)
+- [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
 
-Un pipeline poate porni un obiectiv cu pasul **Pursue a goal** (`goal.pursue`). Pasul așteaptă până când obiectivul se încheie și transmite mai departe rezumatul și verdictul. Vezi [Pași de pipeline](/ro-RO/manual/referinta/pasi-pipeline/).
+## Concepte conexe
 
-## Vezi și
-
-- [Programe și treziri](/ro-RO/manual/ghiduri-practice/programe-si-treziri/)
-- [Agenți care lucrează împreună](/ro-RO/manual/ghiduri-practice/agenti-impreuna/)
-- [Gestionează costurile](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
-- [Comenzi slash](/ro-RO/manual/referinta/comenzi-slash/)
+- [Cum lucrează agenții](/ro-RO/manual/concepte/modelul-agentilor/)
+- [Sandboxuri și guardrail-uri](/ro-RO/manual/concepte/sandbox-si-securitate/)

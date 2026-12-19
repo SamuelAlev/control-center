@@ -3,6 +3,7 @@ import 'dart:convert' show utf8;
 import 'package:cc_domain/features/documents/domain/entities/document.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/documents/presentation/editor/document_canvas_upload_transport.dart';
 import 'package:control_center/features/documents/presentation/editor/document_markdown_io.dart'
     show DocumentImageUploadFn, documentFileSlug;
 import 'package:control_center/features/documents/presentation/widgets/document_move_dialog.dart';
@@ -69,6 +70,51 @@ class DocumentDetailActions {
         return null;
       }
     };
+  }
+
+  /// How a board sends a dropped file: in pieces from a certain size, so
+  /// that it reports how far it is and can be held and taken up again.
+  CanvasUploadTransport get canvasUploads {
+    final svc = ref.read(spaceAttachmentUploadServiceProvider(workspaceId));
+    return CanvasUploadTransport(
+      piecesFromBytes: SpaceAttachmentUploadService.piecesFromBytes,
+      send:
+          (
+            bytes, {
+            required uploadId,
+            required name,
+            required mimeType,
+            required from,
+            required onConfirmed,
+            required hold,
+          }) async {
+            final stored =
+                bytes.length < SpaceAttachmentUploadService.piecesFromBytes
+                ? await svc.upload(
+                    ComposerAttachment(
+                      id: 'doc-$uploadId',
+                      kind: mimeType.startsWith('image/') ? 'image' : 'file',
+                      label: name,
+                      bytes: bytes,
+                      mimeType: mimeType,
+                    ),
+                  )
+                : await svc.uploadInPieces(
+                    bytes,
+                    uploadId: uploadId,
+                    name: name,
+                    mediaType: mimeType,
+                    from: from,
+                    onConfirmed: onConfirmed,
+                    hold: hold,
+                  );
+            return stored == null
+                ? null
+                : (ref: stored.blobRef, fileId: stored.fileId);
+          },
+      abandon: (uploadId, name) => svc.abandonPieces(uploadId, name: name),
+      discard: svc.discard,
+    );
   }
 
   /// Copies [text] to clipboard and shows a confirmation toast.

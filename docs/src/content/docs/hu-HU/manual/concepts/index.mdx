@@ -1,58 +1,30 @@
 ---
 title: Fogalmak
-description: Így működik a Control Center, és miért épült ilyen módon — a háttérolvasmány az útmutatók mögött.
+description: Rövid, közérthető magyarázatok arról, hogyan működik a Control Center és miért.
 slug: hu-HU/kezikonyv/fogalmak
-sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
+sourceHash: 786f19ecb2a96b53d3093533031e70d682e5262b
 ---
 
-Ezek az oldalak azt magyarázzák el, **hogyan működik a Control Center, és miért**. Ha egy konkrét feladatot szeretne elvégezni, lapozzon a [gyakorlati útmutatókhoz](/hu-HU/kezikonyv/gyakorlati-utmutatok/); ha valamit ki szeretne keresni, forduljon a [referenciához](/hu-HU/kezikonyv/referencia/).
+Ezek az oldalak azt magyarázzák el, **hogyan működik a Control Center és miért**. Lépésről lépésre bemutatott feladatokhoz lapozzon a [gyakorlati útmutatókhoz](/hu-HU/kezikonyv/gyakorlati-utmutatok/); a pontos kapcsolókért és táblázatokért lásd a [Referenciát](/hu-HU/kezikonyv/referencia/).
 
-## Alapmodell
+## Alapgondolatok
 
-- [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/) — a bérlői határ, és hogy miért az adatbázis elrendezése kényszeríti ki, nem pedig a lekérdezések fegyelme
-- [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/): mi az ügynök, a készségei és engedélyei, valamint hogy adaptere mit tud kikényszeríteni
-- [Ügynökindítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/): mi történik az üzenetétől a futás végéig, és hogyan rögzítik a futást
-- [Módok](/hu-HU/kezikonyv/fogalmak/modok/) — hogyan változtatja meg a `chat`, `plan`, `review` és `orchestrate` azt, hogy egy ügynök mit tehet
-- [Eszközkontextus és promptgyorsítótár](/hu-HU/kezikonyv/fogalmak/eszkozkontextus/) — miért csak az eszközei egy részét látja egy ügynök, hogyan érheti el a többit, és mi tartja melegen a szolgáltató gyorsítótárát
-- [Kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) — az ügynökök rövid szkriptet írnak, amely meghívja az eszközeiket, a korlátok, amelyek között fut, és az, hogyan van elszigetelve és rögzítve a szkript
-- [Kódintelligencia](/hu-HU/kezikonyv/fogalmak/kodintelligencia/) — a kódgráf, a nyelvi szerver, a strukturális keresés és a hibakereső
-- [Beszélgetési előzmények](/hu-HU/kezikonyv/fogalmak/beszelgetesi-elozmenyek/) — tartósítás, tömörítés és egy átirat elágaztatása
+- [Munkaterületek és többszereplős működés](/hu-HU/kezikonyv/fogalmak/munkateruletek/) — projektenkénti adatbázisok, egyenrangú szereplők, élő jelenlét kontra mentett adatok, és átvétel
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/) — adapterek, indítási életciklus, módok, tömörítés és munkamenetfák
+- [Memória és kódintelligencia](/hu-HU/kezikonyv/fogalmak/memoria-es-tudas/) — tények, szabályzatok, kódgráf, LSP, strukturális keresés és hibakeresés
+- [Megbeszélések és naptár](/hu-HU/kezikonyv/fogalmak/megbeszelesek/) — helyi rögzítés és átírás, a felhőbeli összefoglaló lépés és a Google Naptár szinkronizálása
 
-## Biztonság és vezérlés
+## Munkairányítás és minőség
 
-Mit érinthet egy ügynök, és ki dönt erről.
+- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/) — tükör- és rétegjegyek, DAG-pipeline-ok és egyszer jóváhagyott orchestrációk
+- [MI-alapú pull request-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/) — átnézési szintek, társi konszenzus, hatósugár szerinti kohorszok és webhookmentes `@usectrl` lekérdezés
+- [Kiértékelések és minőség](/hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg/) — kiértékelési csomagok, verzióhoz rögzített készségkampányok és a bizonyítékok óvatos olvasása
+- [Eszközkontextus és kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) — kis közvetlen eszközkészletek, promptgyorsítótárazás és homokozóban futó `repl`-szkriptek
 
-- [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) — mi korlátozza valójában ma egy ügynök futását
-- [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/) — egyetlen szabályzatmotor minden módosító művelethez, és hogyan oldódik fel egy szabály
-- [Jogosultság](/hu-HU/kezikonyv/fogalmak/jogosultsag/): szerepkörök, tárolóengedélyek, megosztás, a szerver tulajdonosa és az auditnapló
-- [Állomások és elszigetelt környezetek](/hu-HU/kezikonyv/fogalmak/allomasok/) — miért kapnak az ügynökök eldobható VM-eket az Ön gépe helyett, és mi is valójában a határ
+## Biztonság, architektúra és elérés
 
-## A munka irányítása
-
-Hogyan lesz a szándékból elvégzett munka.
-
-- [Jegyek és delegálás](/hu-HU/kezikonyv/fogalmak/jegyek/) — a szállítófüggetlen munkaegység, amelyet az egész flotta használ
-- [Pipeline-ok és automatizálás](/hu-HU/kezikonyv/fogalmak/pipeline-ok/) — DAG-munkafolyamatok, eseményindítók és folytatható futások
-- [Orchestráció](/hu-HU/kezikonyv/fogalmak/orchestracio/) — egy cél, egy jóváhagyás, egy generált pipeline
-- [MI-átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/) — hogyan lesz egy PR-ből átnézett PR: átnézési terek, társi konszenzus, tengelyek és a Ship/Hold/Block ítélet
-- [PR-beszélgetések](/hu-HU/kezikonyv/fogalmak/pr-beszelgetesek/) — egy GitHub-említés vagy az `ai-review` címke megválaszolása magából a kódhosztból
-- [Memória és tudás](/hu-HU/kezikonyv/fogalmak/memoria-es-tudas/) — tények, szabályzatok, és hogy mit tudhat egy ügynök
-- [Kiértékelések és minőség](/hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg/): kiértékelési csomagok, készségkampányok és azok bizonyítékainak értelmezése
-
-## Emberek és elérés
-
-Munka más emberekkel, és a flotta elérése máshonnan.
-
-- [Többszereplős mód és jelenlét](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/) — emberek és ügynökök egyenrangú résztvevőként, és mi szabályozza a hozzáférést
-- [Egyszeri bejelentkezés](/hu-HU/kezikonyv/fogalmak/egyszeri-bejelentkezes/) — SAML- és OIDC-bejelentkezés
-- [Csevegőhidak](/hu-HU/kezikonyv/fogalmak/csevegohidak/) — miért kifelé indítja a kapcsolatot a Slack-híd, és mi jogosítja fel a csevegőből érkező üzenetet
-- [Távoli vezérlés és mobil](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/) — hogyan ér el egy telefon az Ön szerveréhez, és a köré épülő biztonsági modell
-- [Megbeszélések és átírás](/hu-HU/kezikonyv/fogalmak/megbeszelesek/): rögzítés és átírás a saját gépeken, valamint az összefoglalás, az egyetlen lépés, amely elhagyja a gazdagépet
-- [Naptár és ütemezés](/hu-HU/kezikonyv/fogalmak/naptar/) — Google Calendar szinkronizálás és megbeszélésértesítések
-
-## A motorháztető alatt
-
-Maga a rendszer, annak felépítése.
-
-- [Architektúra](/hu-HU/kezikonyv/fogalmak/architektura/): egy szerver és vékony kliensek, hol élnek az adatai és hitelesítő adatai, és mi hagyja el a szervert
-- [Telepítés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/) — hogyan viszonyul az asztali, webes és telefonos kliens egyetlen szerverhez
+- [Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) — operációs rendszer szintű homokozás, push-átjáró, 18 művelettípus és autonómia
+- [Jogosultságok, szerepkörök és SSO](/hu-HU/kezikonyv/fogalmak/jogosultsag/) — szerepkörök, repó-jogosultságok, a szerver tulajdonosa, SAML/OIDC-alanyrögzítés és auditnaplók
+- [Állomások (eldobható gépek)](/hu-HU/kezikonyv/fogalmak/allomasok/) — microVM-ek, alapértelmezetten tiltó kimenő hálózat, közvetített hitelesítő adatok és korlátozott élettartamok
+- [Mobil, csevegési hidak és távoli hozzáférés](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/) — végpontok közötti titkosított párosítás, telefonos korlátok és kimenő Slack-hidak
+- [Architektúra és telepítés](/hu-HU/kezikonyv/fogalmak/architektura/) — egy szerver, vékony kliensek, hol élnek az adatok és mi hagyja el a gazdagépet

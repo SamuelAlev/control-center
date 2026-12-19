@@ -14,6 +14,7 @@ import 'package:cc_domain/features/meetings/domain/services/meeting_transcript_f
 import 'package:cc_domain/features/meetings/domain/services/meeting_transcription_port.dart';
 import 'package:cc_domain/features/meetings/domain/services/speech_transcriber.dart';
 import 'package:cc_domain/features/meetings/domain/services/transcribed_window.dart';
+import 'package:cc_domain/features/meetings/domain/value_objects/meeting_live_text.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/meetings/meeting_echo_filter.dart';
 import 'package:cc_infra/src/meetings/meeting_transcription_service.dart';
@@ -163,12 +164,31 @@ class MeetingRecordingService {
       workspaceId: workspaceId,
       meetingId: meetingId,
       repository: _repository,
-      transcription: MeetingTranscriptionService(_transcriber),
+      transcription: MeetingTranscriptionService(
+        _transcriber,
+        interimEveryMs: 500,
+      ),
       meWav: meWav,
       themWav: themWav,
     )..start();
     _sessions[_key(workspaceId, meetingId)] = session;
     return meetingId;
+  }
+
+  /// What each side of the open recording [meetingId] is saying right now,
+  /// before it settles into a segment (see [MeetingLiveText]): the current
+  /// words first, so a late watcher is not blank until the next change, then
+  /// every change until the recording ends. When [workspaceId] has no such
+  /// recording open, a single empty frame.
+  Stream<MeetingLiveText> watchLiveText(
+    String workspaceId,
+    String meetingId,
+  ) async* {
+    final session = _sessions[_key(workspaceId, meetingId)];
+    yield session?.currentLiveText ?? MeetingLiveText.none;
+    if (session != null) {
+      yield* session.liveText;
+    }
   }
 
   /// Feeds one PCM16 (16 kHz mono) [pcm] batch on [channel] into the open
@@ -337,6 +357,76 @@ class _RecordingSession {
   final Set<Future<void>> _inflight = {};
   bool _closed = false;
 
+  // The tentative reading of each side's open window. A meeting decodes its
+  // open windows less eagerly than a dictation does: two channels share the
+  // recognizer with every other session for the length of the meeting.
+  final StreamController<MeetingLiveText> _live =
+      StreamController<MeetingLiveText>.broadcast();
+  MeetingLiveText _liveText = MeetingLiveText.none;
+  String _meInterim = '';
+  String _themInterim = '';
+
+  // Microphone windows that are cut but not yet segments: the echo filter
+  // holds each one (briefly, or for as long as the other side was playing)
+  // before accepting or dropping it. Their words stay on the live line
+  // meanwhile, so what the speaker just said does not vanish and come back.
+  final Map<TranscribedWindow, Timer> _heldMe = {};
+
+  /// Longer than the echo filter's longest hold: a window it dropped as echo
+  /// leaves the live line by this.
+  static const Duration _heldMeExpiry = Duration(seconds: 15);
+
+  Stream<MeetingLiveText> get liveText => _live.stream;
+
+  MeetingLiveText get currentLiveText => _liveText;
+
+  void _setInterim(MeetingSpeaker speaker, String text) {
+    if (speaker == MeetingSpeaker.me) {
+      _meInterim = text;
+    } else {
+      _themInterim = text;
+    }
+    _emitLive();
+  }
+
+  void _emitLive() {
+    final next = MeetingLiveText(
+      me: [
+        for (final w in _heldMe.keys) w.text,
+        if (_meInterim.isNotEmpty) _meInterim,
+      ].join(' '),
+      them: _themInterim,
+    );
+    if (next == _liveText || _live.isClosed) {
+      return;
+    }
+    _liveText = next;
+    _live.add(next);
+  }
+
+  void _releaseHeld(TranscribedWindow window) {
+    final timer = _heldMe.remove(window);
+    if (timer != null) {
+      timer.cancel();
+      _emitLive();
+    }
+  }
+
+  Future<void> _closeLive() async {
+    for (final timer in _heldMe.values) {
+      timer.cancel();
+    }
+    _heldMe.clear();
+    if (_live.isClosed) {
+      return;
+    }
+    if (!_liveText.isEmpty) {
+      _liveText = MeetingLiveText.none;
+      _live.add(MeetingLiveText.none);
+    }
+    await _live.close();
+  }
+
   void start() {
     _clock.start();
     // 12 s max transcription windows can delay "them" emission relative to an
@@ -348,7 +438,10 @@ class _RecordingSession {
       bufferMs: 20000,
     );
     _meTx = _transcription
-        .transcribe(_me.stream)
+        .transcribe(
+          _me.stream,
+          onInterim: (w) => _setInterim(MeetingSpeaker.me, w?.text ?? ''),
+        )
         .listen(
           (w) => _offer(MeetingSpeaker.me, w),
           onError: (Object e, StackTrace s) => CcInfraLog.warning(
@@ -361,7 +454,10 @@ class _RecordingSession {
           },
         );
     _themTx = _transcription
-        .transcribe(_them.stream)
+        .transcribe(
+          _them.stream,
+          onInterim: (w) => _setInterim(MeetingSpeaker.them, w?.text ?? ''),
+        )
         .listen(
           (w) => _offer(MeetingSpeaker.them, w),
           onError: (Object e, StackTrace s) => CcInfraLog.warning(
@@ -411,6 +507,13 @@ class _RecordingSession {
   }
 
   void _offer(MeetingSpeaker speaker, TranscribedWindow window) {
+    // The window's settled text takes over from its tentative reading. The
+    // other side's becomes a segment at once; the microphone's waits on the
+    // echo filter, and stays on the live line until then.
+    if (speaker == MeetingSpeaker.me && !_live.isClosed) {
+      _heldMe[window] = Timer(_heldMeExpiry, () => _releaseHeld(window));
+    }
+    _setInterim(speaker, '');
     _echo.add(
       EchoCandidate(
         speaker: speaker,
@@ -421,6 +524,7 @@ class _RecordingSession {
   }
 
   Future<void> _persist(MeetingSpeaker speaker, TranscribedWindow window) {
+    _releaseHeld(window);
     final future = _repository.appendSegment(
       MeetingSegment(
         id: _uuid.v4(),
@@ -448,6 +552,7 @@ class _RecordingSession {
     await Future.wait([_meDone.future, _themDone.future]);
     await _meTx?.cancel();
     await _themTx?.cancel();
+    await _closeLive();
     await _echo.drain();
     // Let any fire-and-forget "them" commits enroll, then await all appends.
     await Future<void>.delayed(Duration.zero);
@@ -467,6 +572,7 @@ class _RecordingSession {
     _echo.dispose();
     await _meTx?.cancel();
     await _themTx?.cancel();
+    await _closeLive();
     if (!_me.isClosed) {
       await _me.close();
     }

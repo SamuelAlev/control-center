@@ -1,81 +1,40 @@
 ---
-title: Réunions et transcription
-description: Comment Control Center enregistre un appel, le transcrit et sépare les locuteurs sur le serveur — et où se joue la seule étape qui quitte l’hôte.
+title: Réunions et agenda
+description: Comment fonctionnent la capture locale des réunions, la transcription et l’étiquetage des locuteurs, où les données quittent la machine, et comment Google Agenda reste synchronisé.
 slug: fr-FR/manuel/concepts/reunions
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center peut enregistrer un appel et vous remettre un compte rendu propre (un résumé, des tâches et des décisions), grâce à la reconnaissance vocale et à la séparation des locuteurs qui s’exécutent sur votre propre matériel, dans le même espace de travail que celui où vivent vos agents.
+Dans Control Center, **une réunion** est un appel enregistré et transcrit, avec des notes, des actions à mener et des décisions. Un **événement de calendrier** est un rendez-vous planifié, synchronisé depuis Google Agenda. Vous pouvez les relier entre eux, même s’ils restent des enregistrements distincts dans un même espace de travail.
 
-## Qu’est-ce qu’une réunion
+## Ce qui s’exécute en local et ce qui passe par le cloud
 
-**Une réunion** est une séance enregistrée et transcrite. Ce n’est _pas_ la même chose qu’un [événement de calendrier](/fr-FR/manuel/concepts/calendrier/) : un événement est un engagement planifié synchronisé depuis Google, tandis qu’une réunion est quelque chose que vous avez réellement enregistré. Les deux peuvent être liés, puisque vous pouvez démarrer un enregistrement depuis un événement ou en associer un après coup, mais ils restent des enregistrements distincts.
+La capture audio, l’annulation d’écho (bureau), la reconnaissance vocale, la séparation des locuteurs (**diarisation**) et la correspondance des empreintes vocales s’exécutent **sur vos propres machines** ; rien ne quitte l’hôte du serveur.
 
-Chaque réunion appartient à un seul espace de travail et n’apparaît jamais dans un autre.
-
-## Où le travail s’effectue
-
-Le client capte l’audio et le transmet à la **machine qui exécute `cc_server`**. Cet hôte stocke l’audio, le transcrit et sépare les locuteurs. Sur un poste de travail autonome, cet hôte est la même machine. Dirigé vers un serveur distant, ce n’est plus le cas : « rien ne quitte mon ordinateur portable » n’est donc vrai que lorsque le serveur est votre ordinateur portable.
-
-:::caution[Le résumé quitte l’hôte]
-La transcription et vos notes sont envoyées au fournisseur de modèles pour
-lequel l’agent de synthèse est configuré. Pour tout fournisseur cloud, cela
-signifie que la transcription complète est transmise à l’API de ce fournisseur.
-Si une transcription ne doit pas quitter l’hôte, pointez l’agent de synthèse
-vers un point de terminaison local (Ollama, LM Studio ou un autre serveur
-local).
+:::caution[L’unique étape qui quitte l’hôte]
+La rédaction du résumé s’exécute comme un tour d’agent normal (pipeline `meeting_summary`) et envoie la transcription et vos notes brutes au fournisseur de modèle configuré pour cet agent. Utilisez un fournisseur local (Ollama, LM Studio, vLLM) si les transcriptions doivent rester hors ligne.
 :::
 
-Tout ce qui précède le résumé (capture, transcription, annulation d’écho, diarisation, correspondance des empreintes vocales) s’exécute sur vos propres machines : l’annulation d’écho dans l’application de bureau, le reste sur l’hôte du serveur. Aucun service externe n’est appelé.
+- **Capture à deux canaux :** votre microphone (`You`) et l’audio système (`Others`) s’enregistrent séparément via des API du système d’exploitation sans pilote (prises Core Audio sous macOS, boucle WASAPI sous Windows, PipeWire/PulseAudio sous Linux). Dans le navigateur, partagez un onglet ou un écran avec le son activé.
+- **Modèles vocaux :** téléchargés au premier démarrage et chargés au lancement du serveur (redémarrez après un changement dans **Paramètres → Serveur → Modèles vocaux et de réunion**) : Parakeet TDT 0.6B v3 (par défaut, ~600 Mo), Parakeet TDT 0.6B v2 (~480 Mo), Whisper large-v3-turbo (~626 Mo) ou Whisper base.en (~198 Mo).
+- **Profils vocaux :** renommer un intervenant peut enregistrer son empreinte vocale pour une reconnaissance automatique lors des prochaines réunions de l’espace de travail.
+- **Stockage :** l’audio brut est conservé dans `<dataDir>/meetings/<meetingId>/` sans suppression automatique. Les agents n’ont aucun outil pour lire directement les réunions ; les décisions ne leur parviennent que si elles sont ajoutées à la mémoire.
 
-## Le modèle de parole
+## Synchronisation de Google Agenda
 
-La transcription nécessite un modèle de parole sur l’hôte du serveur. Le serveur télécharge le modèle sélectionné au premier démarrage, Parakeet TDT 0.6B v3 (multilingue, environ 600 Mo) par défaut, mais il ne le charge qu’au démarrage ; **l’enregistrement et la dictée ne fonctionnent donc qu’après le prochain redémarrage du serveur**. Choisissez un autre modèle dans **Paramètres → Serveur → Modèles vocaux et de réunion** ; le changer nécessite aussi un redémarrage.
+Les comptes d’agenda appartiennent à un seul espace de travail et à un seul membre (plusieurs comptes Google fusionnent dans les mêmes vues). Les identifiants ne quittent jamais le serveur.
 
-| Modèle | Taille |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (multilingue) | ~600 Mo |
-| Parakeet TDT 0.6B v2 (anglais) | ~480 Mo |
-| Whisper large-v3-turbo (multilingue) | ~626 Mo |
-| Whisper base.en | ~198 Mo |
+- **Chemin de connexion :** le client Google propre au serveur redirige directement vers le serveur ; **Control Center Connect** renvoie un code de 8 caractères afin que les serveurs sans accès public derrière un pare-feu n’aient besoin d’aucune URL publique.
+- **Périmètres d’accès et écritures :** demande `calendar.events`, `calendar.calendarlist.readonly` et `openid email`. Vous ne pouvez déplacer ou redimensionner que les événements que vous possédez ou organisez ; Google envoie les e-mails standard aux invités.
+- **Synchronisation incrémentielle :** interroge toutes les **2 minutes** (et à la demande), en conservant une fenêtre glissante de ±90 jours (les mois passés ou futurs se chargent à la demande).
+- **Alertes et liaison :** affiche **Réunion imminente** une fois par événement dans votre délai d’anticipation (5–30 min, même lorsque les clients sont fermés). Démarrer un enregistrement à partir d’un événement reprend son titre et relie les deux éléments (bureau uniquement). Les agents n’ont aucun outil d’agenda.
 
-## Comment fonctionne la capture
+## Guides pratiques
 
-Une réunion enregistre **deux canaux audio à la fois** : votre microphone, et la sortie audio de la réunion, capturée sans pilote (Core Audio taps sous macOS, bouclage WASAPI sous Windows, un moniteur PipeWire ou PulseAudio sous Linux). Les canaux étant séparés, la transcription sait dès le départ quels mots sont les vôtres (**Vous**) et lesquels appartiennent à tous les autres (**Autres**).
+- [Réunions et agenda](/fr-FR/manuel/guides/enregistrer-reunion/)
+- [Boîte de réception, notifications et fil d’actualité](/fr-FR/manuel/guides/trier-boite-de-reception/)
 
-Votre propre voix se diffuse aussi depuis les haut-parleurs vers le micro. L’application de bureau annule cet écho avant d’envoyer l’audio, et refuse de démarrer un enregistrement si son annuleur d’écho ne peut pas se charger ; le serveur supprime ensuite les lignes de transcription qui répètent l’autre canal.
+## Concepts connexes
 
-L’application web enregistre aussi : elle prend votre micro et l’audio d’un onglet ou d’un écran partagé. Le partage **doit** inclure l’audio, ce que Safari, Firefox et le partage plein écran de macOS ne peuvent pas fournir.
-
-## Transcription et diarisation
-
-Pendant l’enregistrement, l’audio est transcrit par courtes fenêtres, si bien que la transcription en direct accuse un retard d’une ou deux secondes sur la parole. Une fenêtre qui ne dépasse jamais un seuil de silence est ignorée ; un locuteur constamment très discret ne produit donc aucune transcription.
-
-Après l’arrêt, la **diarisation** sépare l’autre canal en locuteurs individuels (`Person 1`, `Person 2`, …) que vous pouvez renommer. Le nombre de locuteurs est déduit, et non défini, si bien qu’un locuteur discret ou qui se chevauche peut être fusionné avec un voisin.
-
-## Profils vocaux
-
-Lorsque vous nommez un locuteur diarisé, on vous demande si vous voulez enregistrer son empreinte vocale comme **un profil vocal**, afin que Control Center le reconnaisse par son nom lors des prochaines réunions. Les profils vocaux appartiennent à l’espace de travail ; gérez-les dans **Paramètres → Espace de travail → Réunions**. Supprimer un profil laisse intacts les noms déjà appliqués aux réunions passées.
-
-## Le pipeline de résumé
-
-Lorsqu’un enregistrement s’arrête, le [pipeline](/fr-FR/manuel/concepts/pipelines/) intégré **`meeting_summary`** s’exécute. La réunion passe de **Enregistrement** à **Traitement**, puis à **Terminé** (ou **Failed**).
-
-L’agent de résumé reçoit le titre, vos notes brutes et la transcription. Le **modèle de note de réunion** de l’espace de travail, choisi lors de l’enregistrement et géré dans **Paramètres → Espace de travail → Réunions**, détermine ce qu’il rédige. Il renvoie des notes améliorées, un résumé, des tâches (chacune avec un responsable facultatif) et des décisions, qui arrivent dans leurs propres onglets. Si l’agent ne renvoie rien d’utilisable, la transcription est conservée, de sorte que vous ne perdez jamais l’enregistrement.
-
-Les agents n’ont aucun outil pour lire les réunions ou les transcriptions. Les décisions leur parviennent indirectement, sous forme de faits de mémoire.
-
-## Détection automatique
-
-Sur le poste de bureau, la page **Réunions** peut repérer une réunion à partir de votre calendrier ou d’une application de visioconférence en cours d’exécution, et proposer de l’enregistrer. Voir [Laisser l’application proposer l’enregistrement](/fr-FR/manuel/guides/enregistrer-reunion/#laisser-lapplication-proposer-lenregistrement).
-
-## Où reste l’audio
-
-L’audio enregistré reste sur l’hôte du serveur, sous `<dataDir>/meetings/<meetingId>/`, ce que lit la barre de lecture de la réunion. Il n’existe aucune limite de conservation ; récupérer cet espace disque est une tâche manuelle sur l’hôte.
-
-## Voir aussi
-
-- [Enregistrer et résumer une réunion](/fr-FR/manuel/guides/enregistrer-reunion/)
-- [Calendrier et planification](/fr-FR/manuel/concepts/calendrier/) : enregistrez une réunion directement depuis un événement de calendrier
-- [Pipelines et automatisation](/fr-FR/manuel/concepts/pipelines/) : le moteur derrière `meeting_summary`
-- [Tickets et délégation](/fr-FR/manuel/concepts/tickets/) : transformez les tâches d’une réunion en tickets
+- [Espaces de travail et multijoueur](/fr-FR/manuel/concepts/espaces-de-travail/)
+- [Tickets, pipelines et orchestration](/fr-FR/manuel/concepts/tickets/)

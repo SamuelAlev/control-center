@@ -1,149 +1,58 @@
 ---
-title: Yetkilendirme — kimin neyi yapabileceği ve bunu nasıl kanıtladığınız
-description: Control Center’ın erişim kararlarının arkasındaki roller, depo yetkileri ve nesne başına paylaşım; bunların üstündeki sunucu sahibinin yeri ve her kararın düştüğü denetim izleri.
+title: İzinler, roller ve SSO
+description: Çalışma alanı rolleri, depo yetkileri, nesne paylaşımı, sunucu sahibi sınırı, SSO konusunu sabitleme ve denetim izlerinin birlikte nasıl işlediği.
 slug: tr-TR/kilavuz/kavramlar/yetkilendirme
-sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
+sourceHash: 208d76b6c94b60584a7b746a57340991686c391e
 ---
 
-Control Center iki yetkilendirme sorusunu yanıtlar ve bu ikisi gerçekten
-farklıdır. **"Bu kişi bu işlemi çağırabilir mi?"** sorusu insanlarla, rollerle
-ve depolarla ilgilidir. **"Bu ajan bu etkiye yol açabilir mi?"** sorusu ise
-eylemlerle, argümanlarla ve hasar yarıçapıyla ilgilidir — o soru
-[Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/) sayfasının konusudur.
+Control Center iki soruyu ayırır: **“Bu kişi bunu yapabilir mi?”** (bu sayfa) ve **“Bu ajan bu etkiye neden olabilir mi?”** ([Sandbox'lar ve korumalar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/)). Her denetim sunucuda çalışır; istemciler yalnızca kullanılamayan düğmeleri gizler.
 
-Bu sayfa ilk soruyu ele alır; ayrıca ikisinin de geride bıraktığı kaydı. Her karar sunucuda verilir; bir istemci yalnızca reddedilecek denetimleri gizler.
+## Çalışma alanı rolleri ve özel roller
 
-## Roller
-
-Beş yerleşik rol, **Sahip, Yönetici, Üye, İzleyici, Misafir**, bir çalışma alanında bir kişinin neler yapabileceğini belirler (bkz. [Üyeleri yönetme](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/#rolü-veya-depo-erişimini-değiştirin)). Sahiplik, çalışma alanı başına tek bir koltuktur ve açıkça **Sahipliği devret** ile devredilir; SCIM ile sağlamadan çıkarma bir çalışma alanı sahibini reddeder, bu yüzden önce devredin.
-
-**Özel roller çıkarımsaldır.** Özel bir rol, bir temel ön ayarı (`admin`, `member`, `viewer` veya `guest` — asla `owner` değil) ve temelinden ÇIKARILAN izinler kümesini adlandırır — “yönetici, ancak üyeleri yönetemez”. Temelinden daha fazlasını asla veremez. Uygulamanın henüz özel roller için bir düzenleyicisi yok: rol, sunucunun `roles.upsert` işlemiyle oluşturulur; üye listesi ardından ona rol atayabilir.
-
-Rollerin altında **depo başına izinler** (`none` / `read` / `review` /
-`write`, bkz. [Kodu değiştirmek yazma izni gerektirir](#kodu-değiştirmek-yazma-izni-gerektirir)) yer alır: çalışma alanı üyeliği, kod barındırıcısının verdiğinden
-fazla ayrıcalığı asla sessizce sağlamaz. Kodu açığa çıkaran her yüzey bunları
-denetler — koda dolaylı yollardan erişenler de dahil: bir alanın çalışma
-ağacı üzerinde açılan terminal ya da düzenleyici oturumu gibi.
+Her çalışma alanını beş yerleşik rol yönetir: **sahibi** (tek koltuk, açık devir), **yöneticisi**, **üye**, **izleyici** ve **misafir**. Özel roller (`roles.upsert` ile oluşturulan) **çıkarıcıdır** — bir temel ön ayardan (`admin`, `member`, `viewer` veya `guest`) başlarlar ve izinleri kaldırır, asla eklemezler.
 
 ## Kod, kod barındırıcısını izler
 
-Tek başına bir depo izni, bir deponun kodunu açmaz. Dosyalarını, diff'lerini ya da
-arama sonuçlarını görmek veya üzerinde bir terminal açmak için bir üyenin Control
-Center iznine **ve** kendi kod barındırıcı oturum açmasının o depoyu okuyabilmesi
-gerekir. Çalışma alanı yöneticileri muaf değildir; sunucu sahibi muaftır, çünkü
-çalışma kopyası onun makinesindedir. Kod barındırıcı bağlantısı olmayan bir depo
-yalnızca izne ihtiyaç duyar.
+Üyelik tek başına kodu asla açmaz:
 
-- Bir yönetici, kod barındırıcı hesabı depoyu okuyamayan birine bir depo izni
-  verdiğinde, izin kaydedilir ve yönetici bir uyarı görür.
-- Kod barındırıcıya denetim için ulaşılamadığında cevap hayırdır, asla tahmin
-  değildir: kişi, kod barındırıcısının adıyla birlikte "GitHub erişiminiz doğrulanamadı.
-  Yeniden deneyin." mesajını görür ve daha sonra tekrar dener.
-- Pull request’ler ve onlardan yapılan her şey aynı kuralı izler.
+- **Okuma erişimi**, bir Control Center depo yetkisi (`read` / `review` / `write`) **ve** üyenin kendi forge oturum açmasıyla okuma erişimi gerektirir (yöneticiler dahil; yalnızca sunucu sahibi muaftır). Forge'a ulaşılamazsa erişim reddedilir.
+- **İncele** PR onaylarını ve incelemelerini ekler; **Yaz** dosya düzenleme, PR head'lerini senkronize etme, commit, push, yığınlar ve değiştiren ajan çalıştırmalarını yönlendirme ekler.
+- **Alanlar depolarını izler:** bir alan (ve mesajları, günlükleri, arama sonuçları, bildirimleri ve rig'leri), bağlı her depoyu okuyabilen üyelere görünür. Hiç deposu olmayan bir alan tüm çalışma alanına açıktır.
 
-### Kodu değiştirmek yazma izni gerektirir
+## Nesne düzeyinde paylaşım
 
-Bir depo izni üç düzeydedir ve her biri bir öncekini içerir:
-
-- **read**: deponun dosyalarını, diff’lerini ve arama sonuçlarını görmek; kendi kod barındırıcı
-  oturum açmanızın da onu okuyabilmesi koşuluyla.
-- **review**: read, artı pull request’lerinde onaylama, değişiklik isteme ve diğer inceleme eylemleri.
-- **write**: review, artı kodu değiştirmek ve depoya yazan ajan çalıştırmalarını yönetmek. Kodu
-  değiştirmek; düzenleyicide dosyaları kaydetmeyi ya da geri almayı, bir worktree’yi pull request’in
-  head’ine eşitlemeyi, commit atmayı ve push etmeyi, bir dalı yayımlamayı ve bir parçayı kesen,
-  kontrol eden ya da yayımlayan yığın eylemlerini kapsar.
-
-Bir kişi adına yapılan her push (kişinin kendisi ya da onun istediği bir ajan çalıştırması tarafından) o anda, GitHub, GitLab ve Bitbucket'ta aynı biçimde, o depodaki yazma iznini denetler. Bir yığını yayımlamak, bunlardan herhangi birini push etmeden önce yığındaki her depoyu denetler.
-
-Bir red, eksik izni adlandırır. Okuma erişimi olmadan uygulama şunu söyler: "Bu depoyu okuma
-erişiminiz yok. Bir çalışma alanı yöneticisi erişim verebilir." Okuma erişimi var ama yazma
-erişimi yoksa şunu söyler: "Bu depoyu okuyabilirsiniz ama değiştiremezsiniz. Bir çalışma alanı
-yöneticisi yazma erişimi verebilir."
-
-### Alanlar depolarını izler
-
-Ajanların koda dair yazdıkları, kodu izler. Bir alanın içeriği (mesajları,
-transkriptleri ve araç çıktıları, arama sonuçları, çalıştırma günlükleri, yapılacaklar,
-etkinlik ve bildirimleri), üzerinde çalıştığı depoların kodunu taşır; bu yüzden bir
-alan, yalnızca kullandığı her depoda okuma izni olan ve kendi kod barındırıcı oturum
-açması bu depoları okuyabilen bir üye için açılır. Bunlar alan için seçilmiş
-depolardır ya da alanda bir seçim kaydedilmemişse çalışma alanının tüm depolarıdır.
-Hiç depo olmadan oluşturulan bir alan her üyeye açıktır.
-
-Açamadıkları bir alan, onlar için hiçbir yerde listelenmez; arama, çalıştırma
-günlükleri, yapılacaklar, etkinlik ve bildirimler dahil. Çalışma alanı yöneticileri
-her izne sahiptir ama kod barındırıcı yarısından muaf değildir; sunucu sahibi ise
-muaftır.
-
-Herkesin okuyabilmesi gereken bir konuşma için alanı depo olmadan ya da yalnızca
-herkesin okuyabildiği depolarla oluşturun.
-
-## Belgeleri, klasörleri ve alanları paylaşma
-
-Bazı şeyler tek tek, o tek nesne üzerindeki bir rolle paylaşılır:
-
-- **Belgeler** paylaşılana kadar oluşturanlarına özeldir. **İzleyici** okur, **Düzenleyici** ayrıca değiştirir, **Sorumlu** ayrıca paylaşır ve siler. Bir belge kişilerle, ajanlarla, ekiplerle ya da çalışma alanının her üyesiyle paylaşılabilir.
-- **Kenar çubuğu klasörleri**, kişilerle ya da tüm çalışma alanıyla paylaşılana kadar oluşturanlarına özeldir; aynı üç rol geçerlidir. Bir klasörün rolü, içine yerleştirilmiş alanlara aktarılır (bkz. [Bir klasörü paylaşma](/tr-TR/kilavuz/nasil-yapilir/alanlar/#klasörü-paylaşın)).
-- **Özel bir alan** yalnızca orada yer alan kişilere açıktır. Sahibi, başkalarını alana ekler ve alanı siler. Bir çalışma alanı yöneticisi, alanı devredebilir ya da silebilir, ama okuyamaz.
-
-Paylaşım, depo tarafının yerini asla tutmaz: depoları olan bir alan, her birinde yine okuyucunun iznine ve forge okuma erişimine ihtiyaç duyar. Bir üye kaldırıldığında, yönetici yalnızca o üyenin sahip olduğu belgeleri kimin devralacağını belirler.
+- **Belgeler ve kenar çubuğu klasörleri:** **İzleyici**, **Düzenleyici** ya da **Sorumlu** olarak paylaşılana dek özeldir (klasör rolleri, dosyalanmış alanlara kademeli olarak uygulanır; depo erişimi yine de geçerlidir).
+- **Özel alanlar:** yalnızca koltuk sahibi üyeler tarafından açılabilir. Çalışma alanı yöneticileri bunları yeniden atayabilir ya da silebilir, ancak okuyamaz.
 
 ## Sunucu sahibi
 
-Sunucuyu kuran kişi sunucunun **sahibidir**. Sunucu bunu ilk başlatmada bir kez
-kaydeder ve ağ üzerinden gönderilen hiçbir şey bunu değiştirmez. Bir çalışma alanı
-yöneticisi ya da bir çalışma alanı sahibi sunucu sahibi değildir: herkese bir çalışma
-alanı verilebilir, ama sunucunun makinesinin tek bir sahibi vardır.
+**Sunucu sahibi** ilk başlatmada bir kez kaydedilir ve ana makine üzerindeki kontrolü temsil eder — bir çalışma alanı yöneticisi veya çalışma alanı sahibi sunucu sahibi *değildir*. Yalnızca sunucu sahibi şunları yapabilir:
 
-**Sunucunun kendi makinesinde, sunucu sahibi başlatmadıkça ya da bu tür bir ana makine
-çalıştırmasını onaylamadıkça, hiçbir şey sandbox dışında çalışmaz.** Somut olarak
-yalnızca sunucu sahibi şunları yapabilir:
+- Çalışma alanları oluşturma, ana makine kabukları çalıştırma, gömülü ya da yerel kod düzenleyiciyi açma veya çalışma alanı depolamasının dışındaki klasörleri tarama.
+- Ana makine yürütme ortamlarını kaydetme veya onaylama ya da sandbox'sız bir sunucuda ajanları çalıştırma (`--sandbox off`).
+- Yalnızca komut tabanlı kişisel MCP sunucuları ekleme ya da komut/özel ağ çalışma alanı MCP sunucularını onaylama.
+- E-posta adreslerini SSO eşleştirmesi için onaylama; kurulum genelindeki SSO, sağlayıcılar, MCP token'ı, Connect ve tüm kurulum yedeklemelerini yönetme; tüm çalışan ajan süreçlerini görme ve durdurma.
 
-- Çalışma alanı oluşturmak. Diğerleri, sahibin bir tane oluşturmasını ya da bir
-  çalışma alanı yöneticisinin onları davet etmesini isteyen bir ekran görür.
-- Sunucuda barındırılan terminalde ana makine kabuğunu açmak. Diğerleri, çalışma
-  alanının kendi dizinlerinde, bir ajanın sınırlarıyla, sandbox'lı bir terminal alır.
-- Gömülü kod düzenleyicisini açmak. Sunucunun kendi kullanıcısı olarak çalışır; terminali,
-  görevleri ve eklentileriyle birlikte.
-- Bir pull request'i ya da bir konuşmanın worktree'sini yerel bir düzenleyicide açmak.
-  Düzenleyici, sunucunun kendi ekranında, sunucunun kullanıcısı olarak başlar.
-- Ana makinede herhangi bir şey çalıştıran bir [ortam](/tr-TR/kilavuz/referans/ortamlar/#tanımı-kimler-kaydedebilir) tanımını kaydetmek ya da onaylamak: ana makinede yerleştirme, bir komut çalıştıran bir denetim ya da bir sağlama ya da arşivleme görevi.
-- Sandbox'ı olmayan bir makinede çalışan bir sunucuda ajan çalıştırmak. Diğerlerinin
-  çalıştırmaları orada reddedilir; sahip sunucuyu `--sandbox off` ile başlatmadıkça,
-  bu da her üyenin ajanlarını sınırsız çalıştırır (bkz.
-  [Sandbox olmayan bir ana makinede ajanlar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/#sandbox-olmayan-bir-ana-makinedeki-ajanlar)).
-- Çalışma alanının kendi depolama alanının dışındaki bir depo çalışma kopyasını
-  bağlamak, bu kuraldan önce bağlanmış birini onaylamak ve bir depo eklerken sunucunun
-  klasörlerine göz atmak (bkz. [Depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/)).
-- Sunucudaki her çalışan ajan sürecini görmek ve durdurmak. Diğerleri yalnızca
-  üyesi oldukları çalışma alanlarındaki canlı ajan çalıştırmalarını görür ve durdurur.
-- Sunucu makinesinde bir komut çalıştıran, kendilerine ait bir MCP sunucusu ekleyebilir. Diğer herkesin kendi sunucuları URL ile erişilir (bkz. [Kendi sunucularınız](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/#kendi-sunucularınız)).
-- Sunucu makinesinde bir komut çalıştıran ya da özel ağına erişen bir çalışma alanı MCP sunucusunu
-  onaylar (bkz. [Çalışma alanı sunucuları](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/#çalışma-alanı-sunucuları)).
-- Bir kişinin e-posta adresini onaylamak, böylece tek oturum açma onu eşleştirebilsin
-  (bkz. [Bir OpenID Connect sağlayıcısı bağlama](/tr-TR/kilavuz/nasil-yapilir/sso-oidc/#oturum-açmaların-mevcut-hesaplarla-nasıl-eşleştiği)).
-- Kurulum genelindeki ayarları değiştirmek: SSO, sağlayıcı kimlik bilgileri, MCP uç noktası ve belirteci, model yönetimi, Connect ve kurulumun tamamının yedekleri.
+## Tek oturum açma (SAML 2.0 & OIDC)
 
-## Denetim kaydı
+Her iki protokol de **tarayıcı aracılı** çalışır (IdP'nin sunucunuza ulaşması gerekmez; yalnızca SCIM çağrıları içeri gelir) ve standart bir cihaz kimlik bilgisi verir:
 
-Her koruma kararı, **izin verme ve reddetme** dahil, çalışma alanı başına, karma zincirli bir denetim izine eklenir ve **Yetkilendirme denetim kaydı** olarak **Ayarlar → Çalışma alanı → Ajan izinleri** altında gösterilir. Her kayıt kimin işlem yaptığını, hangi kişi adına yaptığını, eylemi, kararı ve **kararı veren kuralı** kaydeder; böylece yalnızca “neyi engelledik?” değil, “bu ajan gerçekte ne yaptı ve kim yetki verdi?” sorusunu yanıtlar.
+- **Doğrulama:** SAML, IdP imzasını, hedef kitleyi, varış adresini, geçerlilik penceresini ve tekrar oynatma korumasını doğrular (IdP'nin başlatmadığı istenmemiş yanıtlar varsayılan olarak kapalıdır). OIDC talepleri doğrudan token uç noktasından TLS üzerinden alır.
+- **Konu sabitleme:** ilk giriş, değişmez kimliği (`issuer` + NameID / `sub`) sabitler. Aynı e-postayı başka bir konudan yeniden kullanan sonraki girişler reddedilir. Mevcut hesaplar yalnızca *hem* IdP hem de Control Center e-postayı doğruladığında eşleşir.
+- **SCIM ve grup eşleştirme:** grup-rol eşleştirmesi girişte çalışır (SSO asla `owner` veremez). SCIM ile hesap kaldırma tüm oturumları hemen iptal eder, üyelikleri kaldırır ve hesabı devre dışı bırakılmış olarak işaretler (çalışma alanı sahiplerini reddeder).
 
-Kayıtlar zincirlenmiştir: her birinin hash’i bir öncekini kapsar; dolayısıyla herhangi bir satırı düzenlemek, silmek ya da yeniden sıralamak, ondan sonraki her hash’i bozar. **Zinciri doğrula** her şeyi yeniden türetir ve tutmayan ilk halkayı adlandırır.
+## Kurcalamayı belli eden iki denetim izi
 
-Kayıt 180 gün tutulur. Daha eski kayıtlar, son silinen kaydın hash’ini taşıyan bir kontrol noktasıyla değiştirilir; böylece kalanlar yine doğrulanır.
-
-### Denetim günlüğü
-
-**Ayarlar → Sunucu → Denetim günlüğü** farklı bir soruyu yanıtlar: kimin neyi, nerede değiştirdiğini ve nasıl sonuçlandığını. Tek bir tabloda iki izi okur. Sunucu sahibi, sunucunun kendi işlemlerini (sunucu ayarları, SSO, yedekler ve benzerleri) görür; bunlar argümanlarının adlarıyla kaydedilir, ama asla değerleriyle kaydedilmez. Her çalışma alanı yöneticisi, yönettiği her çalışma alanının etkinliğini görür. **İşlemi yapan**, **Çalışma alanı**, **Sonuç** (**Başarılı**, **Reddedildi**, **Başarısız**) ve **Zaman** ile filtreleyin ya da arama yapın; reddedilen istekler **Reddedildi** olarak görünür. Sayfa yalnızca sunucu sahibine ve çalışma alanı yöneticilerine gösterilir.
-
-## İlgili kavramlar
-
-- [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/): bir ajanın neler yapabileceği ve her kararın arkasındaki kurallar
-- [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/): sunucunun makinesinde bir ajan çalışmasını neyin sınırladığı
-- [Çalışma alanları](/tr-TR/kilavuz/kavramlar/calisma-alanlari/): her rolün ve yetkinin içinde yaşadığı sınır
+- **Yetkilendirme denetim izi** (**Ayarlar → Çalışma alanı → Ajan izinleri**): her koruma kararını (izin ve ret) kaydeden, işlemi yapanı, eylemi, kararı ve karar veren kuralı gösteren karma zincirli bir günlük. **Zinciri doğrula** her düzenlemeyi ya da silmeyi tespit eder; denetim izi, kontrol noktası karmalarıyla **180 gün** saklanır.
+- **Denetim günlüğü** (**Ayarlar → Sunucu → Denetim günlüğü**): sunucu sahibi sunucu işlemlerini görür (yalnızca argüman adları, değer yok); çalışma alanı yöneticileri çalışma alanı etkinliğini görür. **İşlemi yapan**, **Çalışma alanı**, **Sonuç** ve **Zaman** ile filtreleyin.
 
 ## İlgili kılavuzlar
 
-- [Üyeleri yönetme](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/): roller ve depo erişimi
-- [Belgeler ve tuvalleri yazma](/tr-TR/kilavuz/nasil-yapilir/belgeler/#bir-belgeyi-paylaşın): bir belgeyi paylaşma
-- [Korumaları yapılandırma](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)
+- [Üyeler ve çalışma alanı erişimi](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/)
+- [Tek oturum açma (SSO & SCIM)](/tr-TR/kilavuz/nasil-yapilir/sso-oidc/)
+- [Korumalar ve sandbox politikaları](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)
+
+## İlgili kavramlar
+
+- [Çalışma alanları ve çok kullanıcılı çalışma](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)
+- [Sandbox'lar ve korumalar](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/)

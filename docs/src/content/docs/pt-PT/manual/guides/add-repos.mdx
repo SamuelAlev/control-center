@@ -1,98 +1,73 @@
 ---
-title: Adicionar repos a um espaço de trabalho
-description: Registe checkouts Git num espaço de trabalho para que os agentes possam trabalhar neles.
+title: Adicionar repositórios e pesquisar código
+description: Registe repositórios Git num espaço de trabalho, pesquise símbolos com o grafo de código e execute refatorações estruturais seguras.
 slug: pt-PT/manual/guias/adicionar-repos
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Adicionar um repositório a partir das pastas do servidor requer o proprietário do servidor; remover um requer um administrador do espaço de trabalho. Os repositórios têm **âmbito de espaço de trabalho**: o mesmo checkout registado em dois espaços de trabalho passa a ser dois repositórios independentes.
+Registar um repositório torna-o disponível para espaços, agentes, revisões de PR e o grafo de código. Os repositórios pertencem a um único espaço de trabalho — registar a mesma pasta em dois espaços de trabalho cria duas cópias independentes.
 
-## Antes de começar
+## Adicionar um repositório
 
-Uma pasta só pode ser registada se estas três condições se verificarem:
+Cada pasta tem de estar na máquina do servidor (dentro de `--repo-roots`, por predefinição o diretório pessoal do utilizador do servidor), ser uma **árvore de trabalho Git** e ter um remoto **`origin`** a apontar para `github.com`, `gitlab.com` ou `bitbucket.org`.
 
-1. Está dentro de uma **árvore de trabalho git**.
-2. Essa árvore de trabalho tem um **remoto `origin`**.
-3. O remoto `origin` aponta para uma **forge suportada**: github.com, gitlab.com ou bitbucket.org.
+1. Abra **Definições → Espaço de trabalho → Repositórios** e clique em **Adicionar repositório**.
+2. Percorra as pastas do servidor (os checkouts estão assinalados), marque um ou mais repositórios e registe-os em lote.
+3. Arraste as linhas para definir a ordem de apresentação usada em toda a aplicação.
 
-Qualquer outra situação é recusada no momento do registo com uma mensagem explícita: “Folder is not inside a git work tree.”, “No `origin` remote configured for this repository.” ou “The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).”. Não existe um modo apenas local.
+O registo inicia automaticamente a indexação de código. Clique em **Indexar código** numa linha em qualquer altura para voltar a indexar.
 
-A pasta também tem de estar na máquina que aloja o `cc_server`, dentro de um dos diretórios `--repo-roots` desse servidor. Essa lista de autorizações tem como predefinição o diretório pessoal do utilizador do servidor, e a navegação acima de uma raiz é recusada. A navegação pelas pastas do servidor só é oferecida ao [proprietário do servidor](/pt-PT/manual/conceitos/autorizacao/#o-proprietário-do-servidor), porque lista os ficheiros próprios da máquina. Qualquer outra pessoa vê "O proprietário do servidor adiciona repositórios a partir das pastas do servidor." no lugar onde estaria o botão **Adicionar repositório**.
+:::note[Quem pode ligar e remover repositórios]
+Ligar pastas fora do armazenamento próprio do espaço de trabalho requer o **proprietário do servidor**; os administradores do espaço de trabalho podem ligar pastas dentro do armazenamento do espaço de trabalho e remover repositórios (eliminando o índice, as concessões e os tokens de automação guardados, sem tocar nos ficheiros em disco). Ler código requer tanto uma concessão no espaço de trabalho *como* acesso ao host de código com a sua própria conta. Veja [Permissões, funções e SSO](/pt-PT/manual/conceitos/autorizacao/).
+:::
 
-Onde o checkout pode estar depende de quem o associa:
+<details>
+<summary>Pastas importadas, reassociação e erros comuns</summary>
 
-- **Dentro do armazenamento do próprio espaço de trabalho** no servidor: qualquer administrador do espaço de trabalho.
-- **Em qualquer outro ponto do disco do servidor**: apenas o [proprietário do servidor](/pt-PT/manual/conceitos/autorizacao/#o-proprietário-do-servidor), porque só ele pode apontar o servidor para os ficheiros próprios da máquina. Qualquer outra pessoa vê "Apenas o proprietário do servidor pode associar uma pasta fora do armazenamento deste espaço de trabalho."
-- **A pasta de dados do servidor**, ou qualquer coisa dentro dela: nunca.
+- **Pastas externas não confirmadas:** os espaços de trabalho importados mostram **Confirmar** / **Confirmar todos** para o proprietário do servidor antes de essas pastas serem abertas ou indexadas.
+- **Repositórios renomeados/transferidos:** as associações seguem os IDs permanentes do host de código e atualizam-se automaticamente. Se um repositório foi eliminado e substituído por outro diferente, o tráfego fica parado até um administrador clicar em **Associar novamente**.
+- **"Não existe nada neste caminho"** / **"Esta pasta não pode ser utilizada"**: mova ou restaure a pasta, ou remova-a e volte a adicioná-la.
+- **"Não foi possível confirmar o seu acesso ao host de código"**: falha temporária do host de código; tente novamente dentro de momentos.
 
-O `origin` do checkout tem de ser o repositório que está a associar. Uma pasta cujo `origin` nomeia outro repositório é recusada com "A origem dessa pasta é outro repositório."
+</details>
 
-Também precisa de ter sessão iniciada na forja do repositório, e a sua própria conta tem de conseguir ver o repositório.
+## Pesquisar código com o grafo de código
 
-## Registar um checkout
+O grafo de código analisa símbolos e arestas de chamadas em **20 linguagens** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB e Ada), ignorando os ficheiros `.gitignore` e o Dart gerado. Instale o modelo de embeddings em **Definições → Servidor → Manutenção → Pesquisa semântica** para pesquisar por significado (caso contrário, a pesquisa é apenas por palavras-chave).
 
-1. Abra **Definições → Espaço de trabalho → Repositórios**.
-2. Carregue em **Adicionar repositório**. O diálogo navega pelo sistema de ficheiros **do servidor**, e não pelo seu.
-3. Navegue dentro das raízes configuradas do servidor. As pastas que são checkouts git são assinaladas.
-4. Assinale quantas quiser. A seleção mantém-se enquanto navega, pelo que pode reunir checkouts de várias pastas.
-5. Registe-os num único lote.
+Acede a estas ferramentas pedindo a um agente:
 
-Uma seleção falhada nunca deixa de fora o resto do lote; cada caminho recusado mostra o seu próprio erro.
+| Ferramenta | O que faz |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Encontra símbolos usando pesquisa `hybrid` (predefinida), `keyword` ou `semantic` |
+| `code_symbol(workspace_id, repo_id, name)` | Procura um nome de símbolo exato |
+| `code_callers(workspace_id, symbol_id, limit?)` | Lista os símbolos que chamam este |
+| `code_callees(workspace_id, symbol_id, limit?)` | Lista os símbolos de que este depende |
+| `code_impact(workspace_id, symbol_id, depth?)` | Mostra tudo o que é afetado ao alterar um símbolo (`depth` 1–6, predefinido 2) |
 
-Registar um checkout começa a indexá-lo para o grafo de código. O botão **Indexar código** de cada linha volta a executar o indexador, com progresso e um controlo de cancelamento enquanto corre. Consulte [Pesquisar código com o grafo de código](/pt-PT/manual/guias/pesquisar-codigo/).
+Cada cópia de espaço é indexada separadamente em segundo plano, e os resultados obsoletos de ficheiros eliminados são filtrados automaticamente.
 
-Arraste a pega de uma linha para reordenar a lista; todas as listas de repos na aplicação seguem essa ordem.
+## Refatorar de forma estrutural (`ast_grep` e `ast_edit`)
 
-## Pastas que o servidor ainda não usa
+Para migrações amplas de código ou de APIs, os agentes fazem correspondência de código pela forma sintática e não pelo texto (ignorando cadeias de caracteres e comentários) nas mesmas 20 linguagens:
 
-Um repositório cuja pasta está fora do armazenamento do espaço de trabalho e que o proprietário do servidor não associou, como um num espaço de trabalho importado, mostra "Esta pasta está fora do armazenamento do espaço de trabalho. Confirme que este servidor pode utilizá-la." sob a sua linha. Até o proprietário do servidor carregar em **Confirmar** na linha (ou em **Confirmar todos** acima da lista), continua listado, mas não é aberto, provisionado nem indexado. O mesmo acontece quando uma ligação simbólica desviou o checkout para outro local. Se não for o proprietário, peça-lhe que o faça.
+1. **Pesquise primeiro:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` corresponde a um nó da AST (nomes repetidos têm de corresponder a código idêntico).
+   - `$$$NAME` corresponde a uma sequência de irmãos (argumentos/instruções).
+   - `$_` corresponde a qualquer coisa, de forma anónima.
+2. **Prepare uma reescrita:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` devolve uma proposta com `edit_id` e os ficheiros afetados, sem editar o disco.
+3. **Aceite ou descarte:** `resolve(edit_id: "edit_1", action: "accept")` (tudo ou nada: se algum ficheiro mudou desde a preparação, a edição inteira é recusada e tem de ser executada de novo).
+4. **Verifique com o compilador:** `lsp(action: "diagnostics", file: "*")` executa o verificador do projeto (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Corrigir a ligação ao GitHub
-
-O ícone de ligação numa linha edita o proprietário no GitHub e o nome do repositório. Raramente é preciso: uma ligação segue o id permanente do repositório no forge, pelo que uma mudança de nome ou uma transferência são seguidas automaticamente. Alterar o repositório do forge para onde uma ligação aponta exige um administrador do espaço de trabalho, verificado no forge com o início de sessão do próprio administrador.
-
-Se o caminho passar a nomear um repositório **diferente** (o original foi eliminado e recriado, ou movido e substituído por outro), o Control Center deixa de lhe enviar seja o que for: nenhum token, push, comentário ou pedido, incluindo as suas próprias revisões e merges. A linha e as pull requests do repositório mostram "_repo_ agora aponta para outro repositório" até um administrador do espaço de trabalho carregar em **Associar novamente**.
-
-## Quem pode abrir o código
-
-Uma concessão sobre um repositório não abre sozinha os ficheiros de um repositório. Para abrir ficheiros, diffs, pesquisa ou um terminal dele, um membro precisa da concessão do Control Center, e o seu próprio início de sessão na forja tem de conseguir ler o repositório. Os administradores do espaço de trabalho não são isentos; o proprietário do servidor é. Veja [O código segue a forja](/pt-PT/manual/conceitos/autorizacao/#código-segue-a-forja).
-
-A mesma regra decide quem pode abrir um espaço que usa o repositório. Veja [Os espaços seguem os seus repositórios](/pt-PT/manual/conceitos/autorizacao/#os-espaços-seguem-os-seus-repositórios). Para conceder repositórios a um membro, veja [Convidar e gerir membros](/pt-PT/manual/guias/gerir-membros/).
-
-## Remover um repo
-
-1. Abra **Definições → Espaço de trabalho → Repositórios**.
-2. Clique no ícone do caixote do lixo na linha.
-3. Confirme “Remover repositório do espaço de trabalho?”
-
-O checkout no disco não é tocado. Remover um repositório exige um administrador do espaço de trabalho. Elimina o índice de código do repositório, a concessão de cada membro sobre ele e as credenciais do forge guardadas para ele, como um token de automação do GitLab ou do Bitbucket. O mesmo checkout registado noutro espaço de trabalho não é afetado.
-
-## Resolução de problemas
-
-### Tenho uma concessão mas o repositório diz que a minha conta não o consegue ler
-
-A sua própria conta na forja não consegue ler o repositório, por isso o Control Center mantém o seu código fora do seu alcance, mesmo que o espaço de trabalho lho tenha concedido. Inicie sessão na forja em **Definições → Você → Perfil → Hospedagem de código**, se ainda não o fez, ou peça ao dono do repositório na forja que lhe dê acesso. O repositório abre assim que a sua conta na forja o conseguir ler.
-
-### "Já não existe nada neste caminho do servidor"
-
-A pasta foi movida ou eliminada na máquina do servidor. Reponha-a, ou peça a um administrador do espaço de trabalho que remova o repositório com **Remover** no aviso e o adicione de novo a partir da pasta atual.
-
-### "Esta pasta não pode ser utilizada como repositório"
-
-A pasta guardada é a pasta de dados do próprio servidor, algo que esteja dentro dela, ou a própria pasta de armazenamento do espaço de trabalho. Nenhuma destas pode ser um repositório. Um administrador do espaço de trabalho remove-o com **Remover** no aviso, e depois adiciona o repositório de novo a partir da pasta real do checkout.
-
-### "Não foi possível confirmar o seu acesso na forja"
-
-O Control Center não conseguiu contactar a forja para verificar que a sua conta consegue ler o repositório, por isso recusou em vez de adivinhar. Tente novamente daqui a pouco.
+Use `lsp_rename` para renomear símbolos tendo em conta as referências, `search`/`search_files` para cadeias simples ou nomes de ficheiros, e `code_impact` para o raio de impacto.
 
 ## Guias relacionados
 
-- [Pesquisar código com o grafo de código](/pt-PT/manual/guias/pesquisar-codigo/)
-- [Convidar e gerir membros](/pt-PT/manual/guias/gerir-membros/)
-- [Executar agentes em paralelo](/pt-PT/manual/guias/agentes-em-paralelo/)
-- [Configurar a integração com o GitHub](/pt-PT/manual/guias/integracao-github/)
-- [O seu primeiro espaço de trabalho](/pt-PT/manual/tutoriais/primeiro-espaco-de-trabalho/)
+- [Membros e acesso ao espaço de trabalho](/pt-PT/manual/guias/gerir-membros/)
+- [Execute agentes em paralelo e em conjunto](/pt-PT/manual/guias/agentes-em-paralelo/)
+- [Ligar clientes e servidores MCP](/pt-PT/manual/guias/servidor-mcp/)
 
 ## Conceitos relacionados
 
-- [Espaços de trabalho e isolamento](/pt-PT/manual/conceitos/espacos-de-trabalho/)
+- [Memória e inteligência de código](/pt-PT/manual/conceitos/memoria-e-conhecimento/)
+- [Espaços de trabalho e colaboração multiutilizador](/pt-PT/manual/conceitos/espacos-de-trabalho/)

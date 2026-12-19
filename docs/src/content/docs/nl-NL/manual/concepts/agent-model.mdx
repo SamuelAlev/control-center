@@ -1,65 +1,63 @@
 ---
-title: Het agentmodel
-description: Wat een agent in Control Center nu eigenlijk is, welke velden het gedrag veranderen en hoe de adapter waarop hij draait bepaalt wat er kan worden afgedwongen.
+title: Hoe agents werken
+description: Wat er in een agent zit, wat er gebeurt van je bericht tot de afgeronde run, hoe gespreksmodi werken en hoe de geschiedenis wordt gecomprimeerd en vertakt.
 slug: nl-NL/handleiding/concepten/agentmodel
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Wat is een agent?
+Een **agent** is een benoemde AI-teamgenoot binnen één werkruimte, met instructies, skills, een **adapter** (de runner) en een **model**. Agents hebben geen aparte toegangsschakelaars — [beveiligingsregels](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/) bepalen elke actie bij alle adapters.
 
-Een agent is een benoemde actor met een persona, een set skills en een adapter om op te draaien. Agenten zijn principalen in dezelfde zin als mensen: ze schrijven berichten, bezitten tickets, laten reviews achter en staan op dezelfde ledenlijst. Zij zijn degenen die het werk doen.
+## De twee adapters
 
-Elke agent hoort bij precies één werkruimte.
+| Adapter | Handhaaft |
+| --- | --- |
+| **Control Center (built-in)** | Alles: het op modus gefilterde toolaanbod, pauzeren/hervatten/overnemen, afrondingscontracten, codemodus en elke beveiligingsregel |
+| **Claude Code** (`claude` CLI) | Aangeboden MCP-tools plus shell/schrijf/web-hooks via beveiligingsregels. Leestools omzeilen hooks (alleen begrensd door de sandbox van het besturingssysteem). Doorgegeven `--dangerously-skip-permissions`, zodat niet-interactieve runs niet blijven hangen |
 
-De volledige veldenlijst staat in de [referentie voor agentconfiguratie](/nl-NL/handleiding/referentie/agentconfiguratie/).
-
-## Skills
-
-Skills die je installeert uit een GitHub-repository doorlopen een supply-chainscan voordat iets op de schijf of in een prompt terechtkomt, en ze zijn vastgezet op de commit waaruit ze komen. Zie [skills installeren en beheren](/nl-NL/handleiding/gidsen/skills-beheren/).
+Agents zonder ingestelde adapter vallen terug op **Control Center (built-in)** (met het standaardmodel van Anthropic totdat je er een instelt).
 
 ### Repo-gebonden skills
 
-Een repo kan zijn eigen skills meeleveren, op elk van de gebruikelijke plekken (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Een ruimte checkt elke gekoppelde repo naast elkaar uit onder `repos/<name>/`, maar een agent werkt per keer in één repo — dus hij heeft **alleen de skills van die repo** bij zich, en die wisselen wanneer hij verhuist.
+Naast skills die in de werkruimte zijn geïnstalleerd, kan een repository er zelf meeleveren onder `.agents/skills/`, `.claude/skills/` of `.opencode/skills/`. Een agent draagt alleen de skills van de actieve repo (die wisselen wanneer hij *schrijft* onder een andere `repos/<name>/`). Start elke repo-skill handmatig met `/skill:<repo>:<name>`.
 
-Welke repo actief is, wordt afgeleid uit de bestanden die de agent aanraakt: een bestand schrijven onder `repos/<name>/` maakt die repo actief, terwijl alleen maar lezen over repo's heen dat niet doet. Een symbool achternagaan tot in een zusterservice haalt de set dus nooit onder een taak vandaan.
+## Van bericht tot afgeronde run (dispatchlevenscyclus)
 
-Zelf een skill noemen is iets anders: `/skill:<repo>:<name>` bereikt elke repo in de ruimte.
+Alle agentuitvoering gebeurt op `cc_server` — clients sturen alleen acties en ontvangen events terug als stroom:
 
-Repo-skills worden op beide adapters geladen en doorlopen dezelfde scan als een geïnstalleerde skill.
+1. **Promptopbouw:** lagen met agentidentiteit, toolcatalogus, systeemprompt, persona/teambriefing/skills, modus-contract, wekcontext, geheugeninleiding en de recente geschiedenis van het huidige gesprek (begrensd op 50.000 tekens; inspecteer met `/context`).
+2. **Worktree-instelling:** zorgt voor een geïsoleerde kopie van elke gekoppelde repository op de eigen branch (raakt je lokale checkout nooit aan).
+3. **Identiteit en sandbox:** werk dat een persoon start, committet als die persoon (automatisering committet als de bot). Runs draaien binnen de sandbox van het besturingssysteem waar beschikbaar (of weigeren niet-eigenaren wanneer die niet beschikbaar is).
+4. **Uitvoeringsgrenzen:** er is **geen beurtplafond**. Interactieve chatruns hebben geen kostenplafond; ze eindigen wanneer het model klaar is, wanneer jij ze stopt, of wanneer de stiltewaakhond afgaat (standaard `15 min`; `10 min` in modi met alleen-lezen rechten; instelbaar tussen `1–240 min`). Autonome runs stoppen ook bij hun budgetplafond.
+5. **Resultaat:** een run die schoon eindigt zonder verplicht resultaat (`submit_plan`, `propose_orchestration`) wordt nog steeds als `completed` vastgelegd, maar krijgt een melding voor een lege of ontbrekende resultaatsamenvatting. Herstarts van de server tellen nooit als fouten.
 
-## Machtigingen
+*(Maandelijkse agentbudgetten pauzeren geplande en doel-wekbeurten zodra de uitgaven het plafond overschrijden; interactieve berichten die je stuurt, worden nog steeds uitgevoerd.)*
 
-Een agent draagt geen eigen machtigingsvlaggen. Of hij een commit mag maken, mag pushen, een pull request mag openen, naar een tracker mag schrijven of het netwerk mag bereiken, beslissen de [actiebeveiligingen](/nl-NL/handleiding/concepten/beveiligingen/) — toestaan, eerst vragen of weigeren, op het bereik werkruimte, agent of ruimte — en dezelfde regels gelden welke adapter hem ook draait.
+## Gespreksmodi
 
-Zie [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/) voor hoe dat werkt, waaronder wat er op bestandssysteemniveau wel en niet wordt afgedwongen.
+**Modi horen bij een gesprek, niet bij een agent.** Twee tabbladen in dezelfde ruimte delen code terwijl ze verschillende modi draaien:
 
-## De adapter bepaalt wat er kan worden afgedwongen
+| Modus | Schrijfbaar? | Doel |
+| --- | :---: | --- |
+| **Agent** (`chat`) | Ja | Gewoon coderen, debuggen en vragen |
+| **Plan** (`plan`) | Nee | Onderzoek met alleen-lezen rechten dat eindigt in `submit_plan` |
+| **Orkestreren** (`orchestrate`) | Nee | Planning met alleen-lezen rechten die eindigt in `propose_orchestration` |
+| **Review** (`review`) | Nee | Door het systeem toegewezen voor pull-requestreviewgesprekken en pipelinestappen |
 
-Het veld met de grootste gevolgen op een agent is zijn adapter, want het transport van de adapter bepaalt hoeveel van het beleid van Control Center daadwerkelijk kan worden afgedwongen.
+Modi met alleen-lezen rechten behouden de standaardinstellingen voor netwerk en geheimen, zodat onderzoek werkt. De tools die wijzigingen doorvoeren, worden uit de ingebouwde harness verwijderd, en ze blokkeren nooit hun eigen resultaatwerkwoord. (In Claude Code geven niet-chatmodi `--permission-mode plan` door, wat adviserend is — een badge naast de keuzelijst waarschuwt daarvoor.)
 
-| Transport           | Adapters                  | Wat Control Center afdwingt                                                                                                                                                                                                                                                |
-| ---------------- | ------------------------- | ---------------------------- |
-| Ingebouwde harness  | Control Center (built-in) | Alles. Het tooloppervlak wordt _gebouwd_ vanuit de modus, dus een niet-toegestane tool is onzichtbaar in plaats van alleen maar geweigerd; elke call passeert de goedkeuringspoort en de actiebeveiligingen; het voltooiingscontract kan een zetje geven en daarna een run laten mislukken die eindigt zonder zijn oplevering |
-| Claude CLI       | Claude Code               | De `mcp__*`-tools die het worden aangeboden, plus zijn shell-, bestandsschrijf- en webtools, die een hook vóór uitvoering naar de actieregels stuurt. Zijn eigen leestools draaien ongezien, alleen begrensd door de OS-sandbox. Hij wordt gestart met `--dangerously-skip-permissions`, omdat een niet-interactieve `claude -p` anders zou blijven hangen op zijn eigen prompt |
+## Gespreksgeschiedenis, compactie en vertakking
 
-Beide adapters nemen bijsturing midden in een run aan. **Alleen de ingebouwde harness ondersteunt pauzeren en hervatten (en dus overname), structurele afdwinging van de modus en het afrondingscontract.**
+- **Compactie:** wanneer de context vol raakt (of bij `/compact`), gebruikt Control Center kosteloze **weglating** (oude tooluitvoer zonder bijzonderheden laten vallen) en **beeldafvoer**, plus door een model gemaakte **samenvattingen** (elk bericht dat je schreef blijft woordelijk bewaard, met actieve doelen/wekbeurten opnieuw toegevoegd). Gebruikers van de ingebouwde harness kunnen in `.agents/harness.json` kiezen voor `masking` of visuele `snapshots`.
+- **Hervatten:** runs van de ingebouwde harness hervatten vanuit het exacte opgeslagen transcript (redenering + toolbytes). Twee agents in één gesprek houden aparte geschiedenissen bij.
+- **Sessieboom:** elk gesprek is een berichtenboom met een aanwijzer naar het uiteinde van een tak. **Vertakken** verplaatst de aanwijzer (kosteloos, bestanden blijven onaangeroerd); **forken** kopieert de tak naar een nieuw gesprek; **`checkpoint` / `rewind`** draait een verkenning netjes terug.
 
-Een agent **zonder** adapter valt terug op **Control Center (built-in)** — de loop in de server, dus er is geen CLI te installeren — en zijn runlog registreert `cc-harness`. Elke geseede agent wordt aangemaakt zonder adapter of model, dus de zes agenten van een verse werkruimte draaien daar allemaal, op Anthropics standaardmodel, tot je per agent een adapter en model instelt.
+## Gerelateerde gidsen
 
-## Waar agenten vandaan komen
-
-- **Geseed met de werkruimte.** Elke werkruimte — niet alleen de eerste — krijgt een CEO plus vijf specialisten (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) die aan hem rapporteren, idempotent op de achtergrond aangemaakt wanneer de werkruimte wordt aangemaakt. Zie [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/).
-- **Handmatig toegevoegd** op Instellingen → Werkruimte → Agents.
-- **Aangenomen door een goedgekeurde orkestratie**, voor een rol in het voorstel die geen bestaande agent vervult. Zie [Orkestratie](/nl-NL/handleiding/concepten/orkestratie/).
-
-## Livestatus
-
-Een agent heeft geen opgeslagen status. De waarden staan in de [referentie voor agentconfiguratie](/nl-NL/handleiding/referentie/agentconfiguratie/#agentlivestate-afgeleid).
+- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
+- [Modelproviders en adapters](/nl-NL/handleiding/gidsen/adapters/)
 
 ## Gerelateerde concepten
 
-- [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/): wat er gebeurt wanneer een agent daadwerkelijk draait
-- [Modi](/nl-NL/handleiding/concepten/modi/): de instelling per gesprek die het tooloppervlak van een agent vormt
-- [Multiplayer](/nl-NL/handleiding/concepten/multiplayer/): agenten als principalen, aanwezigheid en de autonomieregelaar
-- [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/): wat een run vandaag begrenst
-- [Agentconfiguratie](/nl-NL/handleiding/referentie/agentconfiguratie/): de volledige veldenlijst
+- [Toolcontext en codemodus](/nl-NL/handleiding/concepten/codemodus/)
+- [Sandboxes en beveiligingsregels](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/)

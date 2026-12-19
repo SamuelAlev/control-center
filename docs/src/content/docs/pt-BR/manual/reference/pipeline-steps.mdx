@@ -1,383 +1,95 @@
 ---
-title: Etapas de pipeline
-description: Referência para os tipos de etapa de pipeline, a biblioteca de nós, as chaves de corpo das etapas, a configuração delas e os resultados das etapas.
+title: Etapas de pipeline e eventos de domínio
+description: Tipos de etapa, biblioteca de nós, 34 chaves de corpo, status de execução, campos de configuração, eventos de gatilho e variáveis de carga útil.
 slug: pt-BR/manual/referencia/etapas-de-pipeline
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-Uma etapa de pipeline tem dois eixos independentes:
+## Tipos de etapa (`StepKind`)
 
-- **Tipo** (`StepKind`) — como o motor _agenda_ a etapa em relação aos seus gatilhos.
-- **Chave de corpo** — qual corpo registrado _executa_ o trabalho da etapa.
-
-## Tipos de etapa
-
-| Tipo       | Semântica de agendamento                                                                                                                                                                                                                 |
-| ---------- | -------------------- |
-| `trigger`  | Um nó de início, um por gatilho (manual, agendamento, webhook ou evento). Não faz trabalho; seu corpo é o `pipeline.trigger` sem operação. Uma execução entra no início que corresponde ao que a iniciou e ignora as conexões dos outros. |
-| `listen`   | Executa quando todas as etapas de entrada tiverem sido concluídas. Se uma etapa de entrada for ignorada, ou um roteador seguir outro ramo, esta etapa também é ignorada. O editor a chama de **Iniciar quando: qualquer etapa de entrada terminar**. |
-| `join`     | Executa quando todas as etapas que ela aguarda tiverem chegado a um estado final, inclusive as ignoradas. O editor a chama de **Iniciar quando: todas as etapas de entrada tiverem terminado**. |
-| `router`   | Ramificação condicional: o corpo retorna uma chave de rota, somente a aresta de saída com essa chave é disparada, e as outras ramificações são ignoradas. |
-| `forEach`  | Agendada como `listen`. O corpo `flow.forEach` faz a iteração; o motor não cria uma etapa filha por item. |
-| `terminal` | Sentinela do agendador, sem corpo. A execução é concluída quando uma etapa terminal é alcançada por um ramo concluído. O editor a adiciona e conecta para você. |
+| Tipo | Comportamento |
+| --- | --- |
+| `trigger` | Etapa inicial (`pipeline.trigger`, sem operação). A execução entra somente no gatilho correspondente |
+| `listen` | Executa quando todas as etapas de entrada são concluídas (pulada se alguma etapa anterior for pulada) |
+| `join` | Executa quando todas as etapas de entrada atingem qualquer estado final (inclusive as puladas) |
+| `router` | Retorna uma chave de rota; dispara somente a aresta `routeKey` de saída correspondente e pula as demais |
+| `forEach` | Agendado como `listen`; `flow.forEach` despacha uma vez com os prompts dos itens concatenados |
+| `terminal` | Sentinela de conclusão (adicionada automaticamente pelo editor) |
 
 ## Biblioteca de nós
 
-As entradas da **Biblioteca de nós** do editor, com o tipo e o corpo que cada uma adiciona. Os gatilhos ficam na sua própria seção **Gatilhos**; veja [Configurar gatilhos de pipeline](/pt-BR/manual/guias/gatilhos-de-pipeline/).
-
-| ID da paleta             | Nome                          | Grupo        | Tipo     | Chave de corpo |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | Script bash                   | Código       | listen   | `pipeline.bashScript` |
-| `bash.clonePr`           | Clonar branch do PR           | Revisão de PR | listen  | `pipeline.bashScript` (preset de script: `gh pr view`, depois `gh repo clone` da branch de origem) |
-| `messaging.createSpace`  | Abrir conversa                | Mensagens    | listen   | `messaging.createSpace` |
-| `prReview.comment`       | Publicar comentário no PR     | Revisão de PR | listen   | `prReview.comment` |
-| `prompt.reviewer`        | Revisor (prompt)              | Revisão de PR | listen   | `conversation.promptAgent` (preset de prompt de revisor) |
-| `prompt.join`            | Consolidar (join)             | Agentes      | join     | `conversation.promptAgent` (preset de prompt de consolidação) |
-| `prompt.custom`          | Prompt personalizado          | Agentes      | listen   | `conversation.promptAgent` |
-| `goal.pursue`            | Perseguir um objetivo         | Agentes      | listen   | `goal.pursue` |
-| `messaging.postSpace`    | Publicar no espaço            | Mensagens    | listen   | `messaging.postSpace` |
-| `pipeline.notify`        | Enviar notificação            | Mensagens    | listen   | `pipeline.notify` |
-| `pipeline.condition`     | Condição / switch (roteador)  | Fluxo e lógica | router | `pipeline.condition` (preset de switch) |
-| `condition.fileExists`   | Se o arquivo existir (roteador) | Fluxo e lógica | router | `pipeline.condition` (um predicado `fileExists`) |
-| `condition.anyOf`        | Se qualquer arquivo existir (roteador OR) | Fluxo e lógica | router | `pipeline.condition` (`fileExists` sobre vários caminhos) |
-| `condition.allOf`        | Todas as condições (roteador AND) | Fluxo e lógica | router | `pipeline.condition` (`and` de predicados `fileExists`) |
-| `team.dispatch`          | Despacho de equipe            | Agentes      | listen   | `team.dispatch` |
-| `human.gate`             | Portão de aprovação           | Fluxo e lógica | listen | `human.gate` |
-| `flow.forEach`           | Para cada (mapa)              | Fluxo e lógica | forEach | `flow.forEach` |
-| `flow.callPipeline`      | Chamar sub-pipeline           | Fluxo e lógica | listen | `flow.callPipeline` |
-| `repos.cleanup`          | Limpar worktrees              | Fluxo e lógica | listen | `repos.cleanup` |
-| `backup.workspace`       | Fazer backup do espaço de trabalho | Fluxo e lógica | listen | `backup.workspace` |
-| `backup.deleteOlderThan` | Excluir backups mais antigos que | Fluxo e lógica | listen | `backup.deleteOlderThan` |
-
-As duas entradas bash ficam ocultas em um servidor de demonstração público. Somente um administrador do espaço de trabalho pode salvar um pipeline com uma etapa bash.
-
-## Corpos das etapas
-
-Há 34 corpos registrados, todos listados abaixo. A configuração é lida do `PipelineNodeConfig` da etapa (veja abaixo), salvo indicação em contrário; "chaves de estado" são lidas do estado do pipeline ou do payload do gatilho no momento da execução. Salvar um pipeline cuja etapa usa um corpo não registrado falha com `Step "<id>" uses unknown body "<key>".`
-
-### `pipeline.trigger`
-
-Corpo sem operação de um nó `trigger`: conclui imediatamente para que o motor dispare os ouvintes desse início. Sem configuração.
-
-### `pipeline.bashScript`
-
-Etapa de shell sem agente (`bash -c`). Os placeholders `{{key}}` no script são substituídos a partir do estado + payload do gatilho, com valores escapados para o shell.
-
-| Campo de configuração | Descrição                                                        |
-| ------------ | ------------------------------------------------ |
-| `script`              | Comando de shell a executar (obrigatório)              |
-| `outputKey`           | Chave de estado que recebe o stdout aparado quando a saída é 0 |
-
-Executa dentro do sandbox do sistema operacional do host, com cwd `<cc_root>/pipelines/<pipelineRunId>/` (compartilhado por todas as etapas bash de uma execução); um host sem sandbox faz a etapa falhar. O diretório de dados do servidor e o arquivo `.env` ficam ilegíveis, o git e o `gh` não veem nenhuma configuração do host, e `GH_TOKEN` / `GITHUB_TOKEN` contêm um token `read` de um único repositório somente quando `repo_full_name` (estado ou payload do gatilho) indica um repositório do GitHub vinculado ao espaço de trabalho. Criar ou editar um pipeline com esta etapa exige um administrador do espaço de trabalho. Também grava `<stepId>_runDir` no estado. Uma saída diferente de zero faz a etapa falhar, com o fim do stderr.
-
-### `messaging.createSpace`
-
-Abre o espaço em que as etapas de agente da execução trabalham e publica o id dele em `outputKey` (os embutidos e a paleta usam `pipeline_space_id`). Etapas de agente entram em uma sala e nunca abrem uma, então uma etapa de agente sem sala falha no despacho.
-
-| Campo de configuração / extras | Descrição |
-| ----------------------------- | ----------- |
-| `repoIds`                     | Repositórios a fazer checkout, como `<repoId>` ou `<repoId>@<branch>`; placeholders `{{key}}` são permitidos. Vazio significa nenhum |
-| `extras.allRepos`             | Faz checkout de cada repositório do espaço de trabalho |
-| `extras.agentIds`             | Agentes com que a sala abre |
-| `extras.spaceName`            | Nome da sala (padrão: o rótulo do nó); aceita `{{key}}` |
-| `extras.mode`                 | `chat`, `plan` ou `review` (padrão `review`): o modo da conversa permanente da sala e de cada fluxo que uma etapa abre ali sem nomear o seu próprio |
-| `extras.createConversation`   | Também abre uma conversa nomeada (`extras.conversationTitle`), publicada como `pipeline_conversation_id`. Desligado por padrão |
-| `extras.awaitReady`           | Aguarda o checkout; depois grava `repo_local_path` (um repositório) e `space_repo_paths` |
-| `extras.readyTimeoutMs`       | Por quanto tempo aguardar o checkout (padrão 180 segundos) |
-| `extras.pathOutputKey`        | Chave de estado para o caminho do checkout, no lugar de `repo_local_path` |
-| `extras.spaceId`              | Reutiliza um espaço existente em vez de abrir um |
-| `extras.pr`                   | Usa o espaço próprio do pull request, do pull request que o payload do gatilho indica |
-| `extras.hidden`               | Mantém a sala fora da barra lateral |
-
-O campo **Repositórios a clonar** do editor trata uma seleção vazia como todos os repositórios, enquanto este corpo não faz checkout de nenhum a menos que `extras.allRepos` esteja definido. Selecionar todos os repositórios sem digitar uma branch também salva uma seleção vazia.
-
-### `conversation.promptAgent`
-
-Nó genérico de prompt e despacho: renderiza o prompt, despacha o agente para a sala e suspende até que a execução termine. O payload `submit_output` do agente é coletado no estado sob `outputKey`. Um placeholder de prompt que não resolve nada faz a etapa falhar e informa as chaves ausentes.
-
-| Campo de configuração | Descrição                                                        |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`                  | UUID do agente no escopo do espaço de trabalho a despachar (obrigatório) |
-| `prompt`                   | Texto de instrução; aceita substituição `{{key}}` (obrigatório) |
-| `outputKey`                | Chave de estado do output coletado                            |
-| `outputSchema`             | JSON Schema que o output precisa satisfazer                   |
-| `label`                    | Rótulo humano exibido no canvas                               |
-| `extras.spaceId`           | A sala: `{{pipeline_space_id}}` para a sala da própria execução, ou um id de espaço existente (obrigatório) |
-| `extras.conversationTitle` | Fluxo nomeado dentro dessa sala (opcional; sem ele, a mensagem cai na conversa permanente da sala) |
-| `extras.mode`              | Modo do fluxo que esta etapa abre (`chat`, `plan` ou `review`). Sem ele: o modo da sala na própria sala da execução; caso contrário, `review` |
-
-### `goal.pursue`
-
-Inicia um objetivo durável (veja [Perseguir um objetivo](/pt-BR/manual/guias/perseguir-objetivo/)) e suspende até que o objetivo termine. O editor o mostra como **Pursue a goal**.
-
-| Campo de configuração | Descrição                                                        |
-| ---------------------- | ----------- |
-| `agentId` | O agente que persegue o objetivo (obrigatório) |
-| `prompt` | O objetivo; aceita substituição de `{{key}}` (obrigatório) |
-| `outputKey` | Chave de estado para o resultado (obrigatório) |
-| `extras.spaceId` | A sala em que o objetivo trabalha (obrigatório, como todo passo de agente) |
-| `extras.budgetMicros` | O orçamento do objetivo em microdólares, de 1 a 1.000.000.000 (obrigatório) |
-| `extras.maxRuns` | Um limite de segmentos, de 1 a 1.000 (opcional) |
-| `extras.deadlineHours` | Horas a partir do momento em que a etapa inicia o objetivo, de 1 a 2.160 (opcional) |
-| `extras.contract` | O que significa concluído: critérios e verificações (opcional) |
-
-O resultado em `outputKey` é `{summary, verdict}`, em que `verdict` é o veredito do revisor com seus itens e preocupações, ou null.
-
-| O objetivo | A etapa |
-| -------- | -------- |
-| concluído | conclui |
-| falhou, foi cancelado ou esgotou o orçamento | falha (`retry` e `continueOnFail` se aplicam); uma etapa repetida inicia um novo objetivo |
-| pausado, inclusive aguardando a revisão de uma pessoa | fica suspensa, isenta da varredura de vivacidade de 24 horas |
-
-Um objetivo iniciado por uma execução de pipeline tem seu custo lançado na orquestração dessa execução, inclusive a revisão dele. Quando a execução do pipeline é cancelada, falha ou termina enquanto o objetivo trabalha, o objetivo é cancelado.
-
-### `pipeline.condition`
-
-Corpo de roteador — lê `config.extras`, avalia uma condição e retorna `StepResult.route(key)`. As condições **não** são expressões JavaScript; duas formas de escrita são aceitas, em ordem de prioridade:
-
-- **Árvore de predicados** (`extras.predicate`) — uma árvore booleana que roteia `"true"` / `"false"`. Cada nó é um mapa com um `type`:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — verdadeiro quando qualquer caminho listado existe no disco; `negate` o inverte; `recursive` também pesquisa subdiretórios (ignorando `.git`, `node_modules`, `build`, `.dart_tool`). Caminhos relativos são resolvidos em relação a `state[baseKey]` (padrão `repo_local_path`) ou, na ausência dele, ao diretório do espaço de trabalho por execução.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operadores `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; lê o estado do pipeline, não o sistema de arquivos.
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — grupos booleanos.
-  - `{"type": "not", "of": <predicate>}` — negação.
-- **Switch** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; roteia para o primeiro caso que o valor de estado contém, sem diferenciar maiúsculas de minúsculas, ou, na ausência dele, para `default`.
-
-As arestas que saem do nó carregam um `routeKey` que precisa corresponder à chave retornada. A chave escolhida também é gravada no estado como `<stepId>_route`.
-
-### `prReview.comment`
-
-Publica os achados consolidados, ou o `extras.message` próprio da etapa, como um comentário de revisão de PR pelo cliente de PR do GitHub.
-
-| Chave                   | Lido de            | Descrição                                                     |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`        | Payload do gatilho | `owner/repo` (obrigatório)                                    |
-| `pr_number`             | Payload do gatilho | Número da PR — int positivo ou string numérica (obrigatório)  |
-| `consolidated_findings` | Estado             | Corpo do comentário quando a etapa não tem uma `message`      |
-
-A pull request vem somente do payload do gatilho da execução, nunca de um estado que uma etapa possa reescrever no meio da execução. As @-menções no texto publicado são neutralizadas, então o comentário não notifica ninguém.
-
-Uma `message` renderiza os seus marcadores `{{key}}` assim:
-
-- `repo_full_name`, `repo_owner`, `repo_name` e `pr_number` renderizam a pull request em que a etapa publica.
-- `author` é renderizado a partir do payload do gatilho, como está, somente quando é um nome de usuário válido no forge; qualquer outro valor faz a etapa falhar.
-- `consolidated_findings` é renderizado como markdown bruto, com as suas @-menções neutralizadas.
-- Todo outro valor é renderizado como texto literal: em uma linha, com a pontuação de markdown escapada e as @-menções neutralizadas.
-- Um marcador que não resolve para nada faz a etapa falhar.
-
-Retorna `StepResult.terminal` com `comment_review_id` e `commented_at` no estado.
-
-### `messaging.postSpace`
-
-Publica uma mensagem em um espaço de mensagens.
-
-| Chave de estado | Descrição                     |
-| ----------- | ------------------------------------------------- |
-| `space_id`      | Espaço de destino (obrigatório)                   |
-| `content`       | Corpo da mensagem, lido literalmente do estado (obrigatório) |
-
-Grava `posted_space_id` e `posted_at` no estado.
-
-### `pipeline.notify`
-
-Envia uma notificação quando a etapa executa: para a pessoa que iniciou a execução, ou para o espaço de trabalho quando ninguém a iniciou (um início por evento, agendamento ou webhook). O editor a mostra como **Enviar notificação**, com os campos **Título** e **Mensagem**.
-
-| Campo de configuração / extras | Descrição |
-| ----------------------- | ----------- |
-| `extras.title`          | Título; aceita `{{key}}`. Usa como alternativa `label` e, depois, "Pipeline complete" |
-| `extras.body`           | Mensagem; aceita `{{key}}`. Usa `prompt` como alternativa |
-| `extras.prTab`          | Abre esta aba do pull request indicado por `repo_owner` / `repo_name` (ou `repo_full_name`) e `pr_number`, quando a execução o traz |
-| `extras.includeSpaceId` | Vincula a notificação a `review_space_id` ou `space_id` do estado |
-
-Grava `notified`, `title` e `body` no estado. Uma execução de teste não envia nada.
-
-### `team.dispatch`
-
-Despacha uma equipe inteira em vez de um único agente e depois suspende até que as execuções dos membros terminem.
-
-| Campo de configuração | Descrição                                                        |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                   | Equipe no escopo do espaço de trabalho a despachar (obrigatório; mutuamente exclusivo com `agentId`)  |
-| `prompt`                                   | Texto do objetivo; aceita substituição `{{key}}` (obrigatório)                                        |
-| `dispatchMode`                             | `allParallel` (padrão — uma tarefa por membro) ou `manager` (despacha apenas o líder para coordenar)  |
-| `outputKey`                                | Chave de estado dos outputs coletados dos membros                                                     |
-| `outputSchema`, `label`, `extras.spaceId`  | Como em `conversation.promptAgent`                                                                    |
-
-### `human.gate`
-
-Portão de aprovação. Despacha o agente aprovador para a sala com o prompt do portão e um contrato de saída `{decision, reason}`, depois suspende até que o aprovador envie via `submit_output`.
-
-| Campo de configuração | Descrição                                                        |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                   | O agente aprovador (obrigatório)                                              |
-| `prompt`                    | Prompt do portão (opcional; um padrão é usado quando ausente)                 |
-| `outputKey`                 | Chave de estado para o payload `{decision, reason}` coletado (padrão da paleta `approval_decision`) |
-| `outputSchema`              | Padrão: um schema de aprovação (`decision`: `approved` / `rejected`, `reason`) |
-| `label`, `extras.spaceId`   | Como em `conversation.promptAgent`                                            |
-
-Um roteador do tipo switch a jusante pode ramificar com base em `decision`.
-
-### `flow.forEach`
-
-Map / fan-out sobre uma coleção de estado: renderiza o prompt uma vez por item e depois despacha o agente **uma única vez**, com esses prompts concatenados (separadores `---`), e suspende até que essa execução termine. Uma coleção vazia é concluída imediatamente com uma lista vazia. Não é um despacho paralelo por item.
-
-| Campo de configuração | Descrição                                                        |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`             | Agente a despachar por item (obrigatório)                        |
-| `prompt`              | Prompt por item; aceita substituição `{{key}}` (obrigatório)     |
-| `extras.iterableKey`  | Chave de estado que contém a coleção (obrigatória)               |
-| `extras.itemKey`      | Chave à qual o item atual é vinculado no prompt (padrão `item`)  |
-| `outputKey`           | Chave de estado do output coletado (um despacho, não uma lista)  |
-| `extras.spaceId`     | Como em `conversation.promptAgent`                               |
-
-### `flow.callPipeline`
-
-Executa outro pipeline como uma execução filha. A etapa fica suspensa até que a filha alcance um estado terminal; em seguida, o estado final da filha é mesclado sob `outputKey`. Uma filha que falha ou é cancelada faz a etapa falhar.
-
-| Campo de configuração | Descrição                                                        |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | Pipeline filho a executar (obrigatório; um pipeline não pode chamar a si mesmo) |
-| `inputKeys`           | Chaves de estado copiadas para o payload do gatilho da filha     |
-| `extras.inputs`     | Entradas da filha como nome → template; um `{{key}}` isolado passa o valor sem alteração. Prevalece sobre `inputKeys` de mesmo nome |
-| `outputKey`         | Chave de estado do estado final mesclado da filha (padrão da paleta `subflow_result`) |
-
-### `repos.cleanup`
-
-Remove worktrees isoladas obsoletas; escolhe seu modo a partir do payload do gatilho. Respeita a flag `dryRun` da execução.
-
-| Chave de estado | Descrição                     |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                    | Libera as worktrees desse ticket                                                     |
-| `repo_full_name` + `pr_number` | Libera a worktree efêmera do editor de PR                                            |
-| `space_id`                     | Derruba as worktrees e a pasta dessa conversa                                        |
-| (nenhuma das anteriores)       | Varre o espaço de trabalho: diretórios que sumiram, espaços mortos, pastas órfãs de conversas |
-
-`outputKey` (opcional) recebe uma string de resumo.
-
-### `backup.workspace`
-
-Faz backup do espaço de trabalho atual e grava o caminho do backup sob `outputKey`. Falha em um host sem backups de espaço de trabalho.
-
-### `backup.deleteOlderThan`
-
-Exclui os backups deste espaço de trabalho mais antigos que `extras.retentionDays` (um número inteiro positivo, padrão 30) e grava o que removeu sob `outputKey`. Nunca toca nos backups de outro espaço de trabalho.
-
-### `code.index`
-
-Indexação em segundo plano com tree-sitter: percorre um repositório e ingere os seus símbolos e arestas no grafo de código do espaço de trabalho, transmitindo o progresso para a etapa. Uma gramática que não carrega faz a etapa falhar.
-
-| Chave de estado | Descrição                     |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | Repo a indexar (obrigatório)          |
-| `repo_local_path` | Caminho local do checkout (obrigatório) |
-
-### `skills.analyze`
-
-Executa a análise de cadeia de suprimentos das skills sobre as skills instaladas no espaço de trabalho e registra cada veredito.
-
-### `meeting.inspect`
-
-Lê o que a gravação de uma reunião deixou para trás e grava `meeting_has_audio`, `meeting_can_diarize` e `meeting_voice_profiles` no estado, para os roteadores de `meeting_summary`. Não altera nada.
-
-### `meeting.diarize`
-
-Diarização de falantes offline. Lê o áudio retido da reunião, agrupa-o em falantes (`Person 1`, `Person 2`, …), reatribui os rótulos dos segmentos da transcrição e reescreve o estado `transcript`; também emite `diarization_spans` para a etapa paralela `meeting.updateTranscript`. Repassa a transcrição inalterada quando nenhum áudio foi retido ou os modelos não estão instalados.
-
-| Chave de estado | Descrição                     |
-| ------------- | ----------------------------- |
-| `meeting_id`    | Reunião a diarizar (obrigatório) |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-Corpos determinísticos de persistência do resumo de reunião. Cada um lê `meeting_id` e o payload estruturado `meeting_outcome` da etapa de agente (`{summary, enhancedNotes, actionItems[], decisions[]}`) do estado e grava sua parte em sua própria tabela — notas, itens de ação ou decisões. Linhas já salvas nunca são apagadas em uma execução degradada.
-
-### Outros corpos integrados
-
-Essas são usadas pelos pipelines integrados e pelas orquestrações geradas.
-
-| Chave de corpo                     | Descrição                                                                                                                                                                                |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | Reconhecimento de falantes entre reuniões: compara os falantes diarizados com os perfis de voz salvos e aplica automaticamente as correspondências confiáveis. No-op sem perfis/embeddings.  |
-| `meeting.updateTranscript`         | Aplica os rótulos `Person N` de `diarization_spans` e mescla os fragmentos por janela em turnos por falante, depois persiste a transcrição limpa. No-op quando a diarização não produziu nada. |
-| `meeting.assemblePlayback`         | Monta a faixa de reprodução mixada da reunião a partir dos WAVs retidos por canal. No-op quando nenhum áudio foi retido.                                                                  |
-| `orchestration.markPhase`          | No fim do DAG de trabalho, grava sentinelas de falha para subtickets sem output e muda a orquestração para `synthesizing`.                                                                 |
-| `orchestration.persistDeliverable` | Grava o output da síntese no ticket pai, o conclui, publica o entregável e marca a orquestração como `completed`.                                                                          |
-| `orchestration.awaitApproval`      | Portão de aprovação parcial: conclui imediatamente quando a chave de nó da etapa está no conjunto aprovado da orquestração; caso contrário, suspende até que uma aprovação posterior a retome. Isento do tempo limite de 24 horas para etapas suspensas. |
-| `prReview.prepareContext`          | Primeira etapa da revisão de PR: carrega `REVIEW.md` e as regras de caminho, delimita o diff em relação às passagens anteriores, executa as regras estáticas de diff e decide quais revisores especialistas são executados. |
-| `prReview.coverage`                | Lista o que os primeiros revisores leram e encontraram e quais arquivos alterados ninguém abriu, e decide se a revisão de lacunas é executada. |
-| `prReview.collectDismissed`        | Lista os achados críticos e importantes descartados nesta passagem e decide se a segunda verificação é executada. |
-| `prReview.collectFindings`         | Lista cada achado aberto no espaço de revisão para o líder verificador. |
-| `prReview.finalize`                | A última etapa do pipeline de revisão de PR: classifica os nós de revisão acumulados em grupos de consenso e calcula o veredito da PR. |
-
-## Status de execuções e etapas
-
-| Status         | Significado                                                                      |
-| ------------- | ------- |
-| **Pending**   | Criada, ainda não iniciada                    |
-| **Na fila**    | Apenas execuções: retida porque o **Execuções paralelas máx.** do pipeline está cheio |
-| **Running**   | Em execução                                   |
-| **Suspended** | Aguardando um agente, uma pessoa, uma meta ou uma execução filha; para uma execução, também retida no teto de custo de sua orquestração |
-| **Completed** | Terminada com sucesso                         |
-| **Failed**    | Terminada com um erro                         |
-| **Skipped**   | Apenas etapas: um roteador seguiu outro ramo, uma etapa anterior foi ignorada ou `runWhen` não foi atendido |
-| **Cancelled** | Interrompida por uma pessoa ou pelo sistema |
-
-## Resultados das etapas
-
-O corpo de uma etapa retorna um `StepResult`. Todas as fábricas aceitam um mapa opcional `mutatedState` mesclado ao estado do pipeline, exceto `failed`.
-
-| Factory                     | Assinatura                                                      | Descrição                                                                  |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | Conclusão normal; as etapas de escuta a jusante são avaliadas              |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | Conclusão do roteador; seleciona o ramo a jusante cujo `routeKey` corresponde |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | Pausa até que um tipo específico de evento de domínio seja emitido         |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | Pausa até que todas as tarefas listadas alcancem um estado terminal        |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | A execução do pipeline terminou — não há mais etapas                       |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | A etapa falhou com uma mensagem de erro                                    |
-
-## StepRetryPolicy
-
-Comportamento de nova tentativa para o corpo de um nó que falha (`PipelineNodeConfig.retryPolicy`; null desativa as novas tentativas).
-
-| Campo            | Tipo                    | Descrição                                                                                                                                     |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | Total de tentativas incluindo a primeira (3 = 1 tentativa + 2 novas tentativas); precisa ser ≥ 1 |
-| `backoff`        | `String` | `linear` ou `exponential` (padrão)                                                |
-| `initialDelayMs` | `int`    | Atraso antes da primeira nova tentativa, em milissegundos; os atrasos seguintes crescem conforme o `backoff` |
-
-## PipelineNodeConfig
-
-Configuração por nó carregada dentro da definição da etapa. Nós integrados e personalizados compartilham esse formato; cada corpo lê apenas os campos que lhe interessam.
-
-| Campo            | Tipo                    | Descrição                                                                                                                                     |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | Modelo de prompt com substituição `{{key}}`                                                                                                    |
-| `script`         | `String?`               | Corpo de script bash com substituição `{{key}}`                                                                                                |
-| `agentId`        | `String?`               | UUID do agente no escopo do espaço de trabalho a despachar                                                                                     |
-| `inputKeys`      | `List<String>`          | Chaves de estado que este nó consome como entrada                                                                                              |
-| `repoIds`        | `List<String>`          | Repos dos quais o nó `messaging.createSpace` faz checkout. Salvá-lo em uma etapa de agente é recusado |
-| `outputKey`      | `String?`               | Chave de estado sob a qual o output deste nó é gravado                                                                                          |
-| `label`          | `String?`               | Rótulo humano exibido no canvas (o padrão é o ID da etapa)                                                                                      |
-| `outputSchema`   | `Map<String, dynamic>?` | JSON Schema (subconjunto) que o valor de output precisa satisfazer                                                                              |
-| `reducer`        | `String?`               | Estratégia de mesclagem quando ramos paralelos gravam no mesmo `outputKey`: `append`, `mergeLists`, `mergeMaps`, `sum` ou `override` (padrão)   |
-| `retryPolicy`    | `StepRetryPolicy?`      | Política de novas tentativas em caso de falha do corpo; null = uma única tentativa                                                              |
-| `continueOnFail` | `bool`                  | Quando verdadeiro, uma falha terminal não faz a execução falhar; o erro é guardado em `state['_stepErrors'][stepId]`                             |
-| `timeoutMs`      | `int?`                  | Tempo limite em tempo real para o corpo do nó, em milissegundos; null = sem tempo limite                                                        |
-| `teamId`         | `String?`               | Equipe a despachar (nós `team.dispatch`); mutuamente exclusivo com `agentId`                                                                    |
-| `dispatchMode`   | `String?`               | Modo de execução da equipe: `allParallel` ou `manager`                                                                                         |
-| `extras`         | `Map<String, dynamic>`  | Configuração livre específica do corpo (por exemplo, `iterableKey`, `pipelineId`, árvores de condição)                                          |
-
-Extras que todo corpo respeita:
-
-| Chave | Descrição |
-| ---------------------- | ----------- |
-| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. A etapa só executa se o valor da chave estiver em `in` (`null` na lista corresponde a uma chave ausente); caso contrário, é registrada como ignorada, com `skippedOutput` gravado sob `outputKey` e `skippedReason` exibido na execução |
-| `extras.failedOutput`  | Com `continueOnFail`, o texto deixado sob `outputKey` quando a etapa falha, no lugar de `{failed: true, error: …}` |
-| `extras.idempotent`    | `false` marca uma etapa cujo efeito colateral não deve ser repetido: se o servidor parar durante a execução, a execução falha em vez de executá-la novamente |
+| ID na paleta | Nome | Tipo | Chave de corpo |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Script bash / Clonar branch do PR | `listen` | `pipeline.bashScript` *(somente admin; em sandbox)* |
+| `messaging.createSpace` | Abrir conversa | `listen` | `messaging.createSpace` |
+| `prReview.comment` | Publicar comentário no PR | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | Revisor / Personalizado / Consolidar | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | Perseguir um objetivo | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | Publicar no espaço / Enviar notificação | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Roteadores (switch / fileExists) | `router` | `pipeline.condition` |
+| `team.dispatch` | Despacho de equipe | `listen` | `team.dispatch` |
+| `human.gate` | Portão de aprovação | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | Para cada / Chamar sub-pipeline | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | Limpar worktrees | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | Fazer backup / Excluir backups antigos | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## Configurações principais do corpo das etapas
+
+- **`pipeline.bashScript`:** `script`, `outputKey`. Executa no sandbox do sistema operacional do host (`<cc_root>/pipelines/<runId>/`); `GH_TOKEN` somente leitura se `repo_full_name` estiver definido; grava `<stepId>_runDir`.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Publica `pipeline_space_id`.
+- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Coleta `submit_output`; falha em `{{key}}` não resolvido.
+- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Isento do tempo limite de 24 h em estado suspenso.
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) ou `extras.switchKey` + `cases[]` + `default`.
+- **`prReview.comment`:** lê `repo_full_name`, `pr_number` (somente no payload do gatilho), `consolidated_findings` ou `extras.message` (menções `@` neutralizadas).
+- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
+- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (padrão `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (um único despacho concatenado).
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (sem auto-recursão).
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** limpam worktrees obsoletos (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, ou varredura), backup e poda (`extras.retentionDays`, padrão 30), índice tree-sitter, varredura de skills.
+- **Corpos internos:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+
+## Status de execuções e etapas, resultados e configuração
+
+- **Status:** `Pending`, `Queued` (limite de concorrência), `Running`, `Suspended` (limite de 24 h, exceto aprovações de orquestração e objetivos), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **Fábricas de `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+
+## Eventos de domínio de gatilho (24)
+
+Todas as execuções recebem `workspace_id`, `pipeline_run_id`, `step_id` e `requested_by_user_id` (quando iniciadas pelo usuário). Eventos duplicados enquanto uma execução está ativa são unidos (exceto `SpaceDeleted`, `SpaceArchived`, `EnvironmentProcessExited`).
+
+| Grupo | Rótulo no seletor | Tipo de evento | Variáveis de carga útil |
+| --- | --- | --- | --- |
+| **PRs** | PR externo aberto | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| | PR publicado | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
+| | Status do PR alterado *(filtrável)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
+| | PR mesclado | `PrMerged` | `pr_id`, `agent_id` |
+| | Head do PR alterado | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
+| | Revisão ficou desatualizada | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
+| **Tickets** | Ticket criado | `TicketCreated` | `ticket_id` |
+| | Status do ticket alterado | `TicketStatusChanged` | `ticket_id`, `from`, `to` |
+| | Ticket atribuído | `TicketAssigned` | `ticket_id`, `ticket_title`, `ticket_body`, `ticket_url` |
+| | Ticket concluído | `TicketCompleted` | `ticket_id` |
+| | Ticket com falha | `TicketFailed` | `ticket_id`, `error_message` |
+| | Ticket cancelado | `TicketCancelled` | `ticket_id` |
+| **Espaços** | Mensagem recebida | `MessageReceived` | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` |
+| | Espaço excluído / arquivado | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | Provisionamento do espaço alterado | `SpaceProvisioningChanged` | `space_id`, `status` |
+| **Ambiente** | Status do ambiente alterado | `EnvironmentStatusChanged` | `space_id`, `environment_id`, `status` |
+| | Ambiente pronto | `EnvironmentReady` | `space_id`, `environment_id`, `url` |
+| | Ambiente destruído | `EnvironmentDestroyed` | `space_id`, `environment_id` |
+| | Processo do ambiente encerrado | `EnvironmentProcessExited` | `space_id`, `environment_id`, `component_id`, `exit_code` |
+| **Espaço de trabalho** | Repositório adicionado | `RepoAdded` | `repo_id`, `repo_local_path`, `repo_name`, `analyze_architecture` |
+| | Skill atualizada | `SkillUpdated` | `slug`, `origin`, `computed_hash`, `scan_verdict` |
+| | Limite de orçamento ultrapassado | `BudgetThresholdCrossed` | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` |
+| | Gravação de reunião interrompida | `MeetingRecordingStopped` | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` |
+
+**Outros inícios:** Manual (entradas declaradas; Repositório define `repo_id`, `repo_local_path`, `repo_full_name`, `repo_owner`, `repo_name`), Programação (`trigger_id`, `planned_at`), Webhook (`trigger_id`, `raw_body`, `payload`, `eventAction`).
+
+**Eventos que não são gatilhos (somente app, alertas e despertares):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, `Task*`, `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest`, `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`, `PrWatch*`, `PipelineRun*`, `PipelineNotificationRequested`, `TicketReassigned`, `TicketDetailsUpdated`, `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged`, `Workspace*`, `ImportedAuthorityAccepted`, `CalendarAuthExpired`, `MeetingStartingSoon`, `RigControlChanged`, `RigReaped`, `RigClosedEvent`.
 
 ## Veja também
 
-- [Pipelines](/pt-BR/manual/conceitos/pipelines/)
-- [Criar um pipeline](/pt-BR/manual/guias/criar-pipeline/)
-- [Gatilhos de pipeline](/pt-BR/manual/guias/gatilhos-de-pipeline/)
-- [Executar um pipeline](/pt-BR/manual/guias/executar-pipeline/)
-- [Eventos de domínio](/pt-BR/manual/referencia/eventos-de-dominio/): eventos que disparam e as variáveis que enviam
+- [Pipelines e gatilhos](/pt-BR/manual/guias/criar-pipeline/)
+- [Tickets, pipelines e orquestração](/pt-BR/manual/conceitos/tickets/)
+- [Configuração de agentes e ciclo de vida de tickets](/pt-BR/manual/referencia/configuracao-de-agentes/)

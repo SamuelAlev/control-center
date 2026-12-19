@@ -1,65 +1,63 @@
 ---
-title: Mô hình agent
-description: Agent thực ra là gì trong Control Center, những trường nào của nó làm thay đổi hành vi và cách adapter mà nó chạy trên đó quyết định những gì có thể được thi hành.
+title: Cách agent hoạt động
+description: Các thành phần cấu tạo nên một agent, điều gì xảy ra từ tin nhắn của bạn đến khi lần chạy hoàn tất, cách các chế độ hội thoại hoạt động, và cách lịch sử được nén và rẽ nhánh.
 slug: vi-VN/so-tay/khai-niem/mo-hinh-agent
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Agent là gì?
+Một **agent** là một đồng đội AI có tên trong một không gian làm việc, gồm hướng dẫn, kỹ năng, một **adapter** (bộ chạy) và một **mô hình**. Agent không có công tắc quyền riêng — [rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/) điều chỉnh mọi hành động trên tất cả adapter.
 
-Agent là một tác nhân có tên, với một persona, một tập kỹ năng và một adapter để chạy trên đó. Agent là những chủ thể theo đúng nghĩa mà con người là vậy: chúng viết tin nhắn, sở hữu phiếu, để lại bản rà soát và xuất hiện trên cùng một danh sách hiện diện. Chúng chính là những thứ thực sự làm ra công việc.
+## Hai adapter
 
-Mỗi agent thuộc về đúng một không gian làm việc.
+| Adapter | Thực thi |
+| --- | --- |
+| **Control Center (built-in)** | Mọi thứ: bề mặt công cụ được lọc theo chế độ, tạm dừng/tiếp tục/tiếp quản, hợp đồng hoàn thành, chế độ code và mọi rào chắn |
+| **Claude Code** (`claude` CLI) | Các công cụ MCP được phục vụ cùng hook shell/ghi/web đi qua rào chắn. Công cụ đọc bỏ qua hook (chỉ bị giới hạn bởi sandbox của hệ điều hành). Được truyền `--dangerously-skip-permissions` để các lần chạy không tương tác không bị treo |
 
-Danh sách trường đầy đủ nằm trong [tham chiếu cấu hình agent](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/).
-
-## Kỹ năng
-
-Các kỹ năng bạn cài từ một kho GitHub phải vượt qua bước quét chuỗi cung ứng trước khi được ghi xuống đĩa hoặc đưa vào prompt, và được ghim vào commit mà chúng đến từ. Xem [cài đặt và quản lý kỹ năng](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/).
+Agent chưa đặt adapter sẽ dùng **Control Center (built-in)** (dùng mô hình mặc định của Anthropic cho đến khi được cấu hình).
 
 ### Kỹ năng theo phạm vi kho mã
 
-Một kho mã có thể mang theo kỹ năng của riêng nó, ở bất kỳ vị trí quy ước nào (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Một space checkout mọi kho mã được liên kết song song dưới `repos/<name>/`, nhưng một agent chỉ làm việc trong một kho mã tại một thời điểm — nên nó chỉ mang **kỹ năng của chính kho mã đó**, và bộ kỹ năng sẽ đổi khi nó chuyển sang kho khác.
+Ngoài các kỹ năng đã cài trong không gian làm việc, một kho mã có thể đi kèm kỹ năng riêng dưới `.agents/skills/`, `.claude/skills/` hoặc `.opencode/skills/`. Agent chỉ mang kỹ năng của kho đang hoạt động (đổi sang kỹ năng khác khi nó *ghi* vào `repos/<name>/` của kho khác). Gọi thủ công bất kỳ kỹ năng nào của kho bằng `/skill:<repo>:<name>`.
 
-Kho mã nào đang hoạt động được suy ra từ những tệp mà agent chạm vào: ghi một tệp dưới `repos/<name>/` sẽ biến kho đó thành kho đang hoạt động, còn chỉ đọc xuyên qua các kho thì không, nên việc lần theo một ký hiệu sang một dịch vụ anh em sẽ không bao giờ hoán đổi bộ kỹ năng ngay dưới chân một tác vụ.
+## Từ tin nhắn đến lần chạy hoàn tất (vòng đời điều phối)
 
-Tự gọi tên một kỹ năng thì khác: `/skill:<repo>:<name>` có thể tới bất kỳ kho nào trong space.
+Mọi việc thực thi agent đều diễn ra trên `cc_server` — các client chỉ gửi hành động và nhận sự kiện trả về:
 
-Các kỹ năng của kho được tải trên cả hai adapter và vượt qua cùng bước quét mà một kỹ năng đã cài phải vượt qua.
+1. **Lắp ráp prompt:** gộp danh tính agent, danh mục công cụ, system prompt, persona/tóm tắt nhóm/kỹ năng, hợp đồng chế độ, ngữ cảnh lượt đánh thức, phần mở đầu bộ nhớ, và lịch sử gần đây của hội thoại hiện tại (giới hạn 50.000 ký tự; xem bằng `/context`).
+2. **Thiết lập worktree:** đảm bảo một bản sao riêng biệt của mỗi kho đính kèm trên nhánh riêng của nó (không bao giờ chạm vào bản checkout cục bộ của bạn).
+3. **Danh tính & sandbox:** công việc do người dùng bắt đầu được commit dưới tên họ (tự động hóa commit dưới tên bot). Các lần chạy thực thi trong sandbox của hệ điều hành khi có sẵn (hoặc từ chối người không phải chủ khi không có).
+4. **Giới hạn thực thi:** **không có trần số lượt**. Các lần chạy trò chuyện tương tác không có giới hạn chi phí; chúng kết thúc khi mô hình hoàn tất, khi bạn dừng nó, hoặc khi bộ giám sát im lặng kích hoạt (mặc định `15 min`; `10 min` ở các chế độ chỉ đọc; có thể ghi đè `1–240 min`). Các lần chạy tự trị cũng dừng khi đạt ngân sách.
+5. **Kết quả:** một lần chạy thoát sạch nhưng thiếu sản phẩm bắt buộc (`submit_plan`, `propose_orchestration`) vẫn ghi nhận `completed`, nhưng gắn cờ bản tóm tắt sản phẩm rỗng hoặc thiếu. Việc khởi động lại máy chủ không bao giờ được tính là lỗi.
 
-## Quyền hạn
+*(Ngân sách agent hàng tháng sẽ tạm dừng các lượt đánh thức theo lịch hoặc theo mục tiêu khi chi tiêu vượt ngưỡng; tin nhắn tương tác bạn gửi vẫn chạy.)*
 
-Agent không mang cờ quyền hạn riêng. Việc nó có được tạo commit, push, mở pull request, ghi vào tracker hay truy cập mạng hay không do [rào chắn hành động](/vi-VN/so-tay/khai-niem/rao-chan/) quyết định — cho phép, hỏi trước hoặc từ chối, ở phạm vi không gian làm việc, agent hoặc space — và cùng các quy tắc đó áp dụng bất kể adapter nào chạy nó.
+## Chế độ hội thoại
 
-Xem [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/) để biết cơ chế này hoạt động thế nào, bao gồm những gì được và không được thi hành ở mức hệ thống tệp.
+**Chế độ thuộc về hội thoại, không thuộc agent.** Hai tab trong cùng một space dùng chung mã nhưng chạy ở các chế độ khác nhau:
 
-## Adapter quyết định những gì có thể được thi hành
+| Chế độ | Có thể ghi? | Mục đích |
+| --- | :---: | --- |
+| **Agent** (`chat`) | Có | Lập trình thông thường, gỡ lỗi và đặt câu hỏi |
+| **Kế hoạch** (`plan`) | Không | Nghiên cứu chỉ đọc, kết thúc bằng `submit_plan` |
+| **Điều phối** (`orchestrate`) | Không | Lập kế hoạch chỉ đọc, kết thúc bằng `propose_orchestration` |
+| **Đánh giá** (`review`) | Không | Do hệ thống gán cho các hội thoại review PR và các bước pipeline |
 
-Trường có hệ quả lớn nhất trên một agent là adapter của nó, bởi phương thức vận chuyển của adapter quyết định bao nhiêu phần chính sách của Control Center thực sự có thể được thi hành.
+Các chế độ chỉ đọc giữ mặc định về mạng và bí mật để nghiên cứu vẫn hoạt động, gỡ các công cụ thay đổi trạng thái trên harness tích hợp, và không bao giờ chặn động từ sản phẩm của chính chúng. (Trên Claude Code, các chế độ không phải chat truyền `--permission-mode plan`, mang tính khuyến nghị — một huy hiệu cảnh báo bên cạnh menu thả xuống.)
 
-| Phương thức vận chuyển | Adapter                   | Những gì Control Center thi hành                                                                                                                                                                                                                                          |
-| ---------------- | ------------------------- | ---------------------------- |
-| Harness tích hợp       | Control Center (built-in) | Mọi thứ. Bề mặt công cụ được _dựng_ từ chế độ, nên một công cụ không được phép sẽ vô hình chứ không chỉ đơn thuần bị từ chối; mọi lệnh gọi đều đi qua cổng phê duyệt và các rào chắn thao tác; hợp đồng hoàn thành có thể thúc rồi đánh dấu thất bại một lượt chạy kết thúc mà không có sản phẩm bàn giao |
-| Claude CLI       | Claude Code               | Các công cụ `mcp__*` mà nó được phục vụ, cùng với công cụ shell, ghi tệp và web của nó, được một hook gửi tới chính sách hành động trước khi chạy. Các công cụ đọc của chính nó chạy mà không ai thấy, chỉ bị giới hạn bởi sandbox của hệ điều hành. Nó được khởi chạy với `--dangerously-skip-permissions`, vì `claude -p` không tương tác nếu không sẽ bị chặn bởi prompt của chính nó |
+## Lịch sử hội thoại, nén và rẽ nhánh
 
-Cả hai adapter đều nhận điều hướng giữa lượt chạy. **Chỉ harness tích hợp mới hỗ trợ tạm dừng và tiếp tục (và do đó cả tiếp quản), thực thi chế độ theo cấu trúc và hợp đồng hoàn thành.**
+- **Nén:** khi ngữ cảnh đầy (hoặc khi dùng `/compact`), Control Center dùng **loại bỏ** không tốn chi phí (bỏ đầu ra công cụ cũ không có gì đáng chú ý) và **loại bỏ hình ảnh**, cùng với **tóm tắt** bằng mô hình (mọi tin nhắn bạn viết đều được giữ nguyên văn, và các mục tiêu/lượt đánh thức đang hoạt động được gắn lại). Người dùng harness tích hợp có thể chọn `masking` hoặc `snapshots` thị giác trong `.agents/harness.json`.
+- **Tiếp tục:** các lần chạy tích hợp tiếp tục từ đúng bản ghi đã lưu (suy luận và byte công cụ). Hai agent trong cùng một hội thoại giữ lịch sử riêng biệt.
+- **Cây phiên:** mỗi hội thoại là một cây tin nhắn có con trỏ đỉnh nhánh. **Rẽ nhánh** di chuyển con trỏ (không tốn chi phí, tệp không đổi); **tách nhánh** sao chép nhánh vào một hội thoại mới; **`checkpoint` / `rewind`** quay lui một quá trình khám phá một cách gọn gàng.
 
-Một agent **không có** adapter sẽ quay về **Control Center (built-in)** — vòng lặp bên trong máy chủ, nên không có CLI nào phải cài — và nhật ký lượt chạy của nó ghi lại `cc-harness`. Mọi agent được gieo tạo đều được tạo ra mà không có adapter hay mô hình, nên sáu agent của một không gian làm việc mới đều chạy ở đó, trên mô hình mặc định của Anthropic, cho tới khi bạn đặt adapter và mô hình cho từng agent.
+## Hướng dẫn liên quan
 
-## Agent đến từ đâu
-
-- **Được gieo tạo cùng không gian làm việc.** Mọi không gian làm việc — không chỉ cái đầu tiên — đều có một CEO cùng năm chuyên gia (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) báo cáo cho nó, được tạo một cách lũy đẳng trong nền khi không gian làm việc được tạo. Xem [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/).
-- **Thêm thủ công** tại Cài đặt → Không gian làm việc → Agent.
-- **Được thuê bởi một điều phối đã được phê duyệt**, cho một vai trò trong đề xuất mà không agent hiện có nào đảm nhiệm. Xem [Điều phối](/vi-VN/so-tay/khai-niem/dieu-phoi/).
-
-## Trạng thái trực tiếp
-
-Một agent không có trạng thái được lưu. Các giá trị được liệt kê trong [tham chiếu cấu hình agent](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/#agentlivestate-giá-trị-dẫn-xuất).
+- [Tạo và cấu hình agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
+- [Space và hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
+- [Nhà cung cấp mô hình và adapter](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/)
 
 ## Khái niệm liên quan
 
-- [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/): điều gì xảy ra khi một agent thực sự được chạy
-- [Chế độ](/vi-VN/so-tay/khai-niem/che-do/): thiết lập theo từng cuộc trò chuyện định hình bề mặt công cụ của agent
-- [Đa người dùng và hiện diện](/vi-VN/so-tay/khai-niem/da-nguoi-dung/): agent với tư cách chủ thể, hiện diện và núm tự chủ
-- [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/): những gì đang giới hạn một lượt chạy hiện nay
-- [Tham chiếu cấu hình agent](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/): danh sách đầy đủ các trường
+- [Ngữ cảnh công cụ và chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/)
+- [Sandbox và rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)

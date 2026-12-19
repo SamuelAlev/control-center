@@ -1,83 +1,77 @@
 ---
-title: Ta opp og oppsummer et møte
-description: Ta opp en samtale, få et transkript og gjør det om til notater, tiltak og beslutninger.
+title: Møter og kalender
+description: Ta opp samtaler med lokal transkripsjon og talerlabeler, gjør handlingspunkter om til saker, og synkroniser Google Calendar.
 slug: nb-NO/handbok/slik-gjor-du/ta-opp-mote
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Se [Møter og transkripsjon](/nb-NO/handbok/konsepter/moter/) for hvordan det fungerer.
+Ta opp møter direkte i Control Center for å få et transkript med talerlabeler, strukturerte notater, handlingspunkter og beslutninger. Koble til **Google Calendar** for å se timeplanen din, svare på invitasjoner (RSVP), opprette og flytte hendelser, og bli med og ta opp med ett klikk.
 
-## Før du begynner
+## Ta opp et møte
 
-- **Vent på talemodellen, og start serveren på nytt.** Serveren laster ned den valgte talemodellen ved første oppstart, men tar den i bruk først ved oppstart. Uten den mislykkes opptaket med `Could not start recording on the host: …`. For å velge en annen modell går du til **Innstillinger → Server → Stemme- og møtemodeller**; også det krever en omstart.
-- Gi tilgang til **mikrofon** når operativsystemet spør ved første opptak.
-- På **macOS 14.4+** trenger systemlyd ingen driver, men operativsystemet spør en gang til om tillatelse til _lydopptak_. Nekter du, mislykkes starten med `System-audio capture permission denied.` Under macOS 14.4 finnes det ingen systemlydopptak.
-- På **Linux** må `parecord` (pulseaudio-utils) eller `pw-record` (pipewire) ligge på `PATH`. Uten noen av dem mislykkes starten med `No system-audio capture tool found`.
+### Før den første innspillingen
 
-:::caution[Hvor møtelyden din havner]
-Opptak og transkripsjon kjører på serververten, men referatet er en vanlig agentkjøring: hele transkriptet og notatene dine går til modellleverandøren sammendragsagenten bruker. Pek den agenten mot en lokal leverandør hvis transkriptet ikke må forlate maskinen.
+- **Talemodell:** serveren laster ned talemodellen din ved første oppstart og laster den ved oppstart. Velg en modell under **Innstillinger → Server → Stemme- og møtemodeller** (start på nytt etter endring).
+- **Systemtillatelser:** gi mikrofontillatelse ved første opptak. På **macOS 14.4+** godkjenner du den andre forespørselen om *lydopptak* for systemlyd. På **Linux** installerer du `parecord` (`pulseaudio-utils`) eller `pw-record` (`pipewire`).
+
+:::note[Personvern]
+Lydopptak og transkripsjon kjører lokalt på servermaskinen. Oppsummering sender transkriptet og notatene dine til oppsummeringsagentens modellleverandør. Pek den agenten mot en lokal modell hvis transkripter må bli på maskinen.
 :::
 
-## Start et opptak
+### Ta opp og oppsummer
 
-1. Åpne **Møter** i sidepanelet.
-2. Klikk **Ta opp møte**.
+1. Åpne **Møter** i sidepanelet og klikk **Ta opp møte**.
+   - På skrivebordet fanges systemlyd automatisk. I nettleseren deler du en fane eller skjerm med lyd påslått (Safari, Firefox og delinger av hel skjerm i macOS utelater ofte systemlyd).
+2. Under samtalen: skriv grove notater i **Dine notater**, velg en **Mal** for å forme oppsummeringen, **Pause/Fortsett**, eller **Løsne** den flytende verktøylinjen (skrivebord). Liveteksten merker **Deg** mot **Andre**.
+3. Klikk **Stopp og oppsummer**. Møtet viser **Behandler** mens talere skilles og oppsummeres, og bytter deretter til **Ferdig**.
 
-Opptaket starter med en gang og fanger opp mikrofonen din pluss systemlyden, som bærer de andre deltakerne.
+Med **Oppdag møter automatisk** på (**Innstillinger → Deg → Lyd**) finner skrivebordsappen aktive kalenderhendelser eller kjørende samtaleapper (Zoom, Webex) og tilbyr **Møte oppdaget → Ta opp møte**, og spør når samtalen ser ut til å være over.
 
-I nettleseren er systemlyden en skjermdeling som må inneholde lyd. Del en nettleserfane (eller hele skjermen) og slå på fane- eller systemlyd i velgeren. Safari, Firefox og fullskjermdeling på macOS kan ofte ikke levere den.
+### Gjennomgå oppsummeringen
 
-### La appen tilby å ta opp
+Åpne fanene **Notater**, **Transkript**, **Tiltak** og **Beslutninger** for å:
 
-Med **Oppdag møter automatisk** på (standard, i **Innstillinger → Deg → Lyd**) viser skrivebordsappens **Møter**-side **Møte oppdaget** når en hendelse i din tilkoblede kalender pågår nå, eller et konferanseprogram som Zoom eller Webex kjører. Klikk **Ta opp møte** for å starte, eller **Avvis**. Mens du tar opp, spør den «Dette møtet ser ut til å være over. Stoppe opptaket?» når samtalen ser ut til å være over.
+- **Gi nytt navn til talere** (og lagre en stemmeprofil slik at de merkes automatisk i fremtidige møter).
+- **Spill av** lyd, **Rediger** felt, kryss av handlingspunkter, eller klikk **Eksporter** (Markdown-fil eller utklippstavle).
+- Klikk **Opprett sak** på et handlingspunkt for å opprette en koblet sak du kan delegere til en agent.
+- **Knytt til hendelse**, eller **Kjør sammendrag på nytt** (kun skrivebord, det samme gjelder avbrytelse av et møte som behandles).
 
-## Under møtet
+## Koble til Google Calendar
 
-- **Skriv grove notater** i **Dine notater**. De overleveres til sammendragsagenten senere, så noter ned alt transkriptet kan overse.
-- **Velg notatmalen** i raden **Mal**. Den former sammendraget for dette møtet, og en senere kjøring bruker samme mal.
-- **Pause** og **Fortsett**. Lyd ignoreres mens opptaket er satt på pause.
-- **Løsne** flytter en liten opptakslinje over de andre vinduene dine (skrivebord). Den løsner seg også selv når du bytter til et annet program midt i opptaket. Hold inne stoppknappen for å avslutte opptaket.
-- Den direkte transkripsjonen merker ordene dine **Deg** og alle i samtalen **Andre**.
+Kalenderkontoer tilhører ett arbeidsområde og ett medlem, og synkroniseres hvert annet minutt.
 
-:::note[En svært stille taler blir kanskje ikke transkribert]
-Lyd som aldri kommer over en stillhetsterskel hoppes over, så en svak eller fjern taler kan gi null transkripsjon. Hvis mikrofonen forblir stille mens andre snakker, advarer skjermen om at mikrofonen din kanskje er dempet.
-:::
+1. Åpne **Kalender** i sidepanelet og klikk **Legg til kalenderkonto** (også under **Innstillinger → Deg → Profil → Google Calendar**).
+2. Klikk **Koble til Google Calendar**, velg kontoen din og godkjenn tilgang til kalenderen.
+3. Hvis serveren din bruker **Control Center Connect**, skriv inn den 8-tegns koden som vises i nettleseren (eller la `control-center://`-lenken fullføre den). Med serverens egen Google-app lukkes dialogen automatisk.
 
-## Stopp og oppsummer
+Gjenta for å slå sammen flere Google-kontoer, og skjul enkeltkalendere fra sidepanelet.
 
-1. Klikk på **Stopp og oppsummer**.
-2. Møtet åpnes, merket **Behandler**, mens talerne skilles og sammendraget skrives.
-3. Det endres til **Ferdig** av seg selv når sammendraget er klart.
+### Administrer hendelser og ta opp fra Kalender
 
-## Gå gjennom referatet
+- **Reserver:** dra over tidsrutenettet (uke/dag/måned) eller klikk **+**.
+- **Flytt / endre størrelse:** dra en hendelse eller nederste kant (kun hendelser du eier eller arrangerer).
+- **Svar / slett:** åpne en hendelse for å klikke **Ja / Kanskje / Nei**, eller søppelikonet.
+- **Bli med og ta opp (skrivebord):** åpne en kalenderhendelse (eller klikk varselet **Møte starter snart**) og klikk **Bli med og ta opp** for å åpne samtalelenken, starte opptak og knytte møtet automatisk.
 
-Møtet har fanene **Notater**, **Transkript**, **Tiltak** og **Beslutninger**. Herfra kan du:
+<details>
+<summary>Koble til på nytt, koble fra, eller ta med din egen Google OAuth-klient</summary>
 
-- **Gi talere nye navn**: endre `Person 1` til et virkelig navn, for én linje eller hele møtet. Lagre stemmeprofilen når du blir bedt om det, så får talerne navn automatisk i fremtidige møter.
-- **Spill av** opptaket fra avspillingslinjen.
-- **Rediger** tittelen, notatene, tiltakene og beslutningene, og kryss av for tiltak etter hvert som du fullfører dem.
-- **Opprett sak** fra et tiltak: dette oppretter en ny sak uten tildeling, med tittelen fra tiltaket, og lenker den tilbake til raden. Tildel den til en agent fra selve saken (se [Deleger arbeid til agenter](/nb-NO/handbok/slik-gjor-du/deleger-saker/)).
-- **Knytt til hendelse** for å feste møtet til en kalenderhendelse.
-- **Kjør sammendrag på nytt** for en ny gjennomgang, for eksempel etter at du har gitt talere nye navn.
-- **Eksporter** møtet som Markdown, til en fil eller utklippstavlen.
+Hvis Google tilbakekaller tilgangen, eller serverens Google-klient eller Connect-nøkkel endres, vises en banner med **Koble til på nytt**. Klikk **Koble til på nytt** for å autorisere på nytt. Bruk **Koble fra** i kalenderens sidepanel for å slette synkroniserte hendelser og lagrede legitimasjoner.
 
-**Kjør sammendrag på nytt** og stopp av et møte under behandling er bare tilgjengelig på skrivebordet.
+**Ta med egen Google-klient (servereier):**
+1. I [Google Cloud Console](https://console.cloud.google.com/apis/credentials) aktiverer du **Google Calendar API** og konfigurerer OAuth med scopene `calendar.events`, `calendar.calendarlist.readonly`, `openid` og `email` (legg deg selv til som testbruker mens appen er uverifisert).
+2. Opprett en OAuth-klient av typen **Webapplikasjon** og kopier den nøyaktige omdirigerings-URI-en fra **Innstillinger → Server → Enkel pålogging → Leverandørapper → Google → Callback URLs** (`<server origin>/oauth/google/callback`).
+3. Lim inn **Client id** og **Client secret** der, eller legg `GOOGLE_OAUTH_CLIENT_ID` og `GOOGLE_OAUTH_CLIENT_SECRET` i serverens `.env`-fil (eksporteres aldri i skallmiljøet; i Docker monteres den på `/app/bin/.env`).
 
-I skrivebordsappen sendes avspilling og all annen lyd fra andre apper til **Utdataenhet** valgt under **Innstillinger → Deg → Lyd**.
+**Egen Google-klient for ett arbeidsområde (arbeidsområdeadministrator):** under **Innstillinger → Arbeidsområde → Integrasjoner → Control Center Connect** velger du **Bruk mine egne apper**, klikker **Bruk**, og fyller deretter inn kortet **Google Calendar-app**. Merk at **Bruk mine egne apper** også bytter GitHub, Linear og GIF-søk for det arbeidsområdet.
 
-## Ta opp direkte fra en kalenderhendelse
-
-Hvis du har [koblet til en kalender](/nb-NO/handbok/slik-gjor-du/koble-til-kalender/), kan du hoppe over den manuelle starten. Dette er bare for skrivebordet.
-
-1. Åpne hendelsen fra **Kalender**.
-2. Klikk på **Bli med og ta opp**. En hendelse uten lenke til samtalen viser **Ta opp møte** i stedet.
-
-Control Center åpner samtalelenken i nettleseren din, starter opptaket og knytter det til hendelsen. Varselet **Møte starter snart** tilbyr de samme handlingene **Bli med i møte** og **Bli med og ta opp**.
+</details>
 
 ## Relaterte veiledninger
 
-- [Koble til en Google Calendar](/nb-NO/handbok/slik-gjor-du/koble-til-kalender/)
-- [Deleger arbeid til agenter](/nb-NO/handbok/slik-gjor-du/deleger-saker/)
+- [Saker og prosjekter](/nb-NO/handbok/slik-gjor-du/administrer-saker/)
+- [Innboks, varsler og nyhetsstrøm](/nb-NO/handbok/slik-gjor-du/prioriter-innboks/)
+- [Vær vert for Control Center Connect](/nb-NO/handbok/slik-gjor-du/kjor-connect-server/)
 
 ## Relaterte konsepter
 

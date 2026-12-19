@@ -1,44 +1,24 @@
 ---
-title: Używaj serwera MCP
-description: Wskaż zewnętrznemu klientowi MCP serwer narzędzi Control Center, wyślij jego token okaziciela i przekaż swoim agentom narzędzia innych serwerów MCP.
+title: Łącz klientów i serwery MCP
+description: Udostępniaj narzędzia Control Center przez MCP zewnętrznym edytorom i CLI oraz podłączaj zewnętrzne serwery MCP obszaru roboczego lub osobiste do swoich agentów.
 slug: pl-PL/podrecznik/poradniki/serwer-mcp
-sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
+sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
 ---
 
-Ten poradnik pokazuje, jak połączyć zewnętrznego klienta MCP (Claude Code, edytor, MCP Inspector) z własnym serwerem narzędzi Control Center oraz jak połączyć inne serwery MCP, których narzędzia dostają Twoi agenci.
+Control Center działa po **obu stronach** MCP: udostępnia własny rejestr narzędzi zewnętrznym klientom (takim jak Claude Code czy edytory) i łączy się z serwerami MCP innych dostawców, dzięki czemu agenty mogą używać ich narzędzi.
 
-## Znajdź punkt końcowy
+Skonfiguruj oba w **Ustawienia → Serwer → Serwery MCP**.
 
-Powierzchnia MCP korzysta z głównego nasłuchu `cc_server`. Nie ma osobnego
-portu MCP.
+## Udostępnij Control Center zewnętrznym klientom MCP
 
-| Punkt końcowy | Metoda   | Przeznaczenie                                                |
-| -------- | -------- | -------------------------------------------------------- |
-| `/mcp`        | `POST`   | Transport Streamable HTTP — właśnie tym posługuje się klient  |
-| `/mcp`        | `DELETE` | Zakończ sesję                                                |
-| `/sse`        | `GET`    | Strumień powiadomień wysyłanych przez serwer                  |
+Punkt końcowy MCP współdzieli główny port `cc_server` (domyślnie `9030`, związany z pętlą zwrotną, chyba że uruchomiono go z `--bind any`):
 
-Domyślna instalacja lokalna działa więc pod `http://127.0.0.1:9030/mcp`.
+- `POST /mcp` (Streamable HTTP) / `DELETE /mcp` (zakończenie sesji)
+- `GET /sse` (powiadomienia wysyłane przez serwer)
 
-1. Przejdź do **Ustawienia → Serwer → Serwery MCP**
-2. Odczytaj kartę **Serwer MCP** — pokazuje, czy działa, czy jest zatrzymany,
-   oraz port, na którym nasłuchuje
-
-Ta powierzchnia jest domyślnie włączona. Tylko właściciel serwera widzi token i może uruchomić lub zatrzymać punkt końcowy.
-
-Serwer domyślnie wiąże się z loopbackiem, więc punkt końcowy jest osiągalny tylko z maszyny, na której działa `cc_server` — chyba że uruchomiono go z `--bind any`. Wtedy wyślij token z innej maszyny, adresując serwer jego publiczną nazwą hosta.
-
-## Pobierz token
-
-Każde żądanie wymaga tokenu MCP serwera, z dowolnej maszyny, także z loopbacku. Serwer tworzy go przy pierwszym uruchomieniu i nie można go wyłączyć.
-
-1. W **Ustawienia → Serwer → Serwery MCP** znajdź wiersz **Token uwierzytelniający**
-2. Naciśnij **Pokaż token** i skopiuj go
-3. Aby go zastąpić, naciśnij **Zrotuj token**. Każdy klient, który wciąż używa starego, jest odrzucany, dopóki nie dostanie nowego
-
-## Połącz klienta
-
-Skieruj klienta na punkt końcowy Streamable HTTP i wysyłaj token jako `Authorization: Bearer <token>` przy każdym żądaniu, także `GET /sse`. Token w adresie URL nie jest akceptowany.
+1. Otwórz **Ustawienia → Serwer → Serwery MCP** i sprawdź, czy **serwer MCP** działa.
+2. Jako **właścicielem serwera** kliknij **Pokaż token** w sekcji **Token uwierzytelniający** i skopiuj go (**Zrotuj token** unieważnia starych klientów).
+3. Dodaj go do swojego klienta za pomocą `Authorization: Bearer <token>` (tokeny w adresach URL są odrzucane):
 
 ```json
 {
@@ -52,98 +32,30 @@ Skieruj klienta na punkt końcowy Streamable HTTP i wysyłaj token jako `Authori
 }
 ```
 
-W przypadku nieinteraktywnego uruchomienia Claude Code przekaż konfigurację jawnie:
+W przypadku Claude Code: `claude --mcp-config /path/to/mcp.json --strict-mcp-config`.
 
-```bash
-claude --mcp-config /path/to/mcp.json --strict-mcp-config
-```
+Każde narzędzie o zakresie obszaru roboczego wymaga `workspace_id` (z `/workspaces/<workspace_id>/…`). Punkt końcowy odrzuca żądania przeglądarki z innego źródła (`403`), nieznane nagłówki `Host` (`403`), treści `POST` niebędące JSON-em (`415`) oraz brakujące lub błędne tokeny (`401`). Ograniczenia trybów i zabezpieczenia działają normalnie; w ramach **Zatwierdzanie narzędzi** właściciel serwera wybiera **Zawsze pytaj**, **Automatycznie zatwierdzaj zapisy** albo **Automatycznie zatwierdzaj wszystko**.
 
-Punkt kontrolny: poproś klienta o wyliczenie swoich narzędzi. Powinieneś zobaczyć narzędzia Control Center dotyczące zgłoszeń, przestrzeni, pamięci, grafu kodu i recenzji.
+## Połącz zewnętrzne serwery MCP dla swoich agentów
 
-Punkt końcowy odrzuca, zanim sprawdzi token, wszystko, co mogła wysłać strona internetowa:
+Narzędzia z połączonych serwerów pojawiają się zarówno w wbudowanym harnessie, jak i w Claude Code jako `mcp__<name>__<tool>` (z tymi samymi zabezpieczeniami i zatwierdzeniami). Nigdy nie są udostępniane zewnętrznemu tokenowi MCP ani sparowanym urządzeniom.
 
-| Żądanie | Odpowiedź |
-| ----------------------------------------------------------------------- | ------ |
-| Nagłówek `Origin`, który nie jest stroną na tej maszynie (`http://localhost`, `http://127.0.0.1` lub `http://[::1]`, dowolny port) | `403`, „Żądania między domenami nie są przyjmowane” |
-| Nagłówek `Host`, który nie jest ani adresem loopback i portem tego nasłuchu, ani publiczną nazwą hosta serwera | `403`, „Nieznany host” |
-| `POST`, którego treść nie jest `application/json` | `415` |
-| Brak tokenu albo zły token | `401` |
+- **Serwery MCP obszaru roboczego (administratorzy):** współdzielone przez wszystkie uruchomienia agentów w tym obszarze roboczym.
+- **Twoje serwery MCP (dowolny członek):** prywatne dla ciebie w tym obszarze roboczym; otrzymują je tylko uruchomienia, które sam zainicjujesz (zastępują serwer obszaru roboczego o tej samej nazwie).
 
-## Ogranicz każde wywołanie do obszaru roboczego
-
-Każde narzędzie dotykające danych o zasięgu obszaru roboczego wymaga `workspace_id`; wywołanie bez niego jest odrzucane:
-
-```json
-{
-  "workspace_id": "acme",
-  "title": "Fix login bug",
-  "priority": "high"
-}
-```
-
-Identyfikator to ten z adresu URL w przeglądarce lub aplikacji: `/workspaces/<workspace_id>/…`. Jedyne wyjątki to narzędzia obejmujące wiele obszarów roboczych, jak `list_workspaces` i narzędzia newsfeeda, które działają na kanałach właściciela serwera. Narzędzia powiązane z repozytorium sprawdzają też, czy repozytorium jest połączone z tym obszarem roboczym.
-
-## Wiedz, czego powierzchnia odmówi
-
-- **Bramkowanie trybem.** Wywołanie, które wskazuje rozmowę, jest sprawdzane względem [trybu](/pl-PL/podrecznik/koncepcje/tryby/) tej rozmowy. Agent nie może obejść swojego trybu, pomijając rozmowę: tryb jest odczytywany z jego aktywnego uruchomienia.
-- **Zabezpieczenia i potwierdzenie.** Narzędzia modyfikujące przechodzą przez tę samą [politykę działań](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/), co reszta produktu, a niektóre pytają osobę przed uruchomieniem.
-- **Zatwierdzanie narzędzi.** Właściciel serwera wybiera w **Zatwierdzanie narzędzi** na tej samej stronie, które wywołania narzędzi Control Center, przez ten punkt końcowy lub przez jego agentów, uruchamiają się bez pytania: **Zawsze pytaj**, **Automatycznie zatwierdzaj zapisy** albo **Automatycznie zatwierdzaj wszystko**. Odczyty są zawsze dozwolone. Serwery MCP wewnątrz uruchomienia podlegają polityce działań tego uruchomienia.
-
-`tools/list` zwraca pełny katalog. Zob. [Narzędzia MCP](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp/).
-
-## Serwery MCP używane przez agentów
-
-Drugi kierunek to serwery MCP, z którymi Control Center się łączy i które przekazuje agentom, jakie uruchamia. Konfiguruje się je w **Ustawienia → Serwer → Serwery MCP**, na dwóch poziomach: dla całego obszaru roboczego albo dla siebie. W obu przypadkach Control Center łączy się z samym serwerem i przekazuje jego narzędzia do uruchomienia, więc wbudowany harness i Claude Code dostają te same narzędzia oraz te same prośby o zatwierdzenie. Narzędzia pojawiają się jako `mcp__<name>__<tool>`.
-
-### Serwery obszaru roboczego
-
-Administratorzy obszaru roboczego dodają je w **Serwery MCP obszaru roboczego**. Każde uruchomienie agenta w obszarze roboczym dostaje ich narzędzia, a uruchomienia w innych obszarach roboczych nie.
-
-1. Wybierz **Dodaj serwer** i nadaj mu krótką nazwę: litery, cyfry, `-` i `_`, do 24 znaków.
-2. Wybierz **Sposób połączenia**:
-   - **Polecenie:** plik wykonywalny i jego argumenty oraz zmienne środowiskowe, których potrzebuje.
-   - **HTTP** lub **SSE:** adres URL oraz nagłówki, których potrzebuje, na przykład `Authorization: Bearer …`.
-3. Zapisz. Punkt kontrolny: serwer pokazuje **Połączono** i liczbę narzędzi.
-
-Wartości zmiennych środowiskowych i nagłówków są zapisywane jako sekrety i nigdy nie są pokazywane ponownie. Aby zmienić wartość, zastąp ją; aby ją usunąć, usuń nazwę.
-
-Polecenie działa na maszynie serwera jako własny użytkownik serwera, dlatego nie uruchomi się, dopóki właściciel serwera go nie zatwierdzi. Do tego czasu widnieje przy nim **Oczekuje na zatwierdzenie**. Serwer z URL działa od razu, ale do zatwierdzenia przez właściciela serwera może łączyć się tylko z publicznymi adresami; zatwierdzenie pozwala też na `localhost` i sieci prywatne. Gdy właściciel zapisze serwer, liczy się to jako zatwierdzenie. Jeśli ktokolwiek inny zmieni sposób uruchamiania serwera albo adres połączenia, potrzebne jest ponowne zatwierdzenie. Włączenie lub wyłączenie serwera nie zmienia zatwierdzenia.
-
-### Własne serwery
-
-Każdy członek dodaje własne w **Twoje serwery MCP**, używając tego samego formularza. Są tylko Twoje w tym obszarze roboczym: inni członkowie ich nie widzą, a serwer, do którego się zalogujesz, działa w Twoim imieniu.
-
-- Tylko uruchomienia, które rozpoczynasz w tym obszarze roboczym, dostają jego narzędzia: zarówno wbudowane uruchomienia harnessu, jak i uruchomienia Claude Code. Uruchomienia innego członka, automatyzacje, których nikt nie uruchomił, i Twoje uruchomienia w innych obszarach roboczych nie dostają żadnego z nich.
-- Twój serwer może mieć tę samą nazwę co serwer obszaru roboczego. W Twoich uruchomieniach używany jest Twój.
-- Własny serwer jest osiągany przez URL i może łączyć się tylko z publicznymi adresami. Tylko właściciel serwera może dodać własny serwer, który uruchamia polecenie.
-
-Ani własne serwery, ani serwery obszaru roboczego nie są udostępniane tokenowi MCP ani sparowanym urządzeniom.
-
-### Logowanie do serwera
-
-Serwer URL, który prosi o zalogowanie, pokazuje **Wymaga autoryzacji**.
-
-1. Wybierz **Zaloguj się** przy serwerze. Twoja przeglądarka otwiera stronę logowania samego serwera.
-2. Zatwierdź żądanie na tej stronie. Przeglądarka wraca do Control Center i pokazuje kod.
-3. Wpisz kod w aplikacji. Punkt kontrolny: serwer pokazuje **Połączono**.
-
-Zalogowanie się do serwera obszaru roboczego wymaga administratora obszaru roboczego, a wtedy każde uruchomienie w tym obszarze działa jako konto, które się zalogowało. Zalogowanie się do własnego serwera wpływa tylko na Twoje uruchomienia. Usunięcie serwera usuwa też jego logowanie.
-
-## Rozwiązywanie problemów
-
-### Klient nie widzi żadnych narzędzi
-
-- Sprawdź, czy karta **Serwer MCP** pokazuje, że działa
-- Sprawdź, czy port zgadza się z portem Twojego `cc_server`
-- W Claude Code sprawdź, czy przekazano `--mcp-config` i `--strict-mcp-config`
+1. Kliknij **Dodaj serwer**, wybierz krótką nazwę (do 24 znaków: litery, cyfry, `-`, `_`) i wybierz **Sposób połączenia**:
+   - **Polecenie:** plik wykonywalny, argumenty i zmienne środowiskowe z sekretami (uruchamiane na hoście serwera; przed startem musi zostać zatwierdzone jako **właścicielem serwera**, do tego czasu wyświetla **Oczekuje na zatwierdzenie**).
+   - **HTTP / SSE:** adres URL i nagłówki z sekretami (publiczne adresy działają od razu; `localhost` i prywatne adresy IP wymagają zatwierdzenia jako **właścicielem serwera**). Osobiste serwery członków przyjmują tylko adres URL, chyba że jesteś właścicielem serwera.
+2. Zapisz i sprawdź, czy wpis pokazuje **Połączono** z liczbą narzędzi. Sekrety są tylko do zapisu i nigdy więcej nie są wyświetlane.
+3. **Logowanie OAuth:** jeśli serwer z adresem URL pokazuje **Wymaga autoryzacji**, kliknij **Zaloguj się**, zatwierdź w przeglądarce i wklej zwrócony kod. (Administratorzy logują się do serwerów obszaru roboczego dla wszystkich uruchomień; osobiste logowania obejmują tylko twoje uruchomienia.)
 
 ## Powiązane poradniki
 
-- [Skonfiguruj guardraile](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/)
-- [Uruchom serwer headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)
-- [Narzędzia MCP](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp/)
+- [Dostawcy modeli i adaptery](/pl-PL/podrecznik/poradniki/adaptery/)
+- [Guardraile i polityki piaskownicy](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/)
+- [Samodzielne hostowanie serwera i węzłów floty](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)
 
 ## Powiązane koncepcje
 
-- [Architektura](/pl-PL/podrecznik/koncepcje/architektura/)
-- [Kontekst narzędzi i buforowanie promptów](/pl-PL/podrecznik/koncepcje/kontekst-narzedzi/)
+- [Referencja narzędzi MCP i wbudowanych narzędzi agenta](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp/)
+- [Kontekst narzędzi i tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/)

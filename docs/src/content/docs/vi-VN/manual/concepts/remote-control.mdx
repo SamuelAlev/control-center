@@ -1,48 +1,42 @@
 ---
-title: Điều khiển từ xa và di động
-description: Cách điện thoại tiếp cận máy chủ của bạn qua các kết nối mã hóa đầu-cuối, trực tiếp hoặc qua môi giới, và mô hình truy cập phân tầng giữ cho phạm vi tiếp cận đó luôn hẹp.
+title: Di động, cầu nối chat và truy cập từ xa
+description: Cách điện thoại đã ghép đôi tiếp cận máy chủ của bạn qua các kết nối mã hóa đầu-cuối, trực tiếp hoặc qua relay, và cách cầu nối Slack kết nối ra ngoài mà không cần mở cổng.
 slug: vi-VN/so-tay/khai-niem/dieu-khien-tu-xa
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Điều khiển từ xa** ghép nối điện thoại của bạn với `cc_server` của bạn, dùng **[Remote](https://remote.usectrl.dev/)**, ứng dụng đồng hành tại remote.usectrl.dev, để bạn có thể phê duyệt, theo dõi và điều khiển agent, phân loại phiếu và đánh giá pull request khi không ngồi tại bàn. Những gì bạn có thể làm ở đó được mô tả trong [Dùng Control Center trên điện thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/dung-dien-thoai/). Trang này giải thích cách kết nối hoạt động và điều gì giữ nó an toàn.
+Control Center cho phép bạn làm việc xa màn hình desktop qua hai bề mặt từ xa là **Ứng dụng điện thoại từ xa** và **cầu nối chat Slack**. Cả hai được thiết kế để máy chủ của bạn luôn riêng tư và không cần mở cổng vào.
 
-## Điện thoại kết nối đến máy chủ như thế nào
+## Điều khiển từ xa và di động
 
-Một lần ghép nối mang theo một **bản mô tả kết nối**: mọi đường dẫn đến máy chủ (LAN, tailnet, `wss://` công khai, relay) cộng với dấu vân tay danh tính của máy chủ. Điện thoại thử từng đường và dùng đường tốt nhất mà nó có thể tiếp cận. Khi không đường nào tiếp cận được, nó đi qua một **relay**: máy chủ tham gia một phòng có cổng mời trên một broker relay, và các client đã ghép nối tham gia vào phòng đó bằng token nhận vào có thời hạn ngắn.
+Khi bạn ghép đôi một điện thoại (**Cài đặt → Bạn → Thiết bị của bạn**), mã QR nhúng một **phân đoạn** URL (`https://<pwa-host>/#<payload>`) chứa mọi đường dẫn có thể truy cập (LAN, tailnet, `wss://` công khai, relay), một ID thiết bị, khóa ghép đôi và hạn 30 ngày. Trình duyệt không bao giờ gửi phân đoạn URL tới máy chủ.
 
-Mọi phiên, trực tiếp hay qua relay, đều được mã hóa đầu cuối giữa điện thoại và máy chủ. Relay chuyển tiếp các bản ghi mà nó không giải mã được, dù nó thấy địa chỉ IP, kích thước và thời gian và có thể làm rơi hoặc trì hoãn lưu lượng. Máy chủ và các dịch vụ mà nó nói chuyện cùng vẫn thấy nội dung của bạn, và mã hóa khi truyền không mã hóa dữ liệu được lưu trên máy chủ.
+- **Trực tiếp trước, relay dự phòng:** điện thoại chọn đường khả dụng tốt nhất. Khi không đường nào truy cập được, cả hai bên tham gia một phòng **relay** có lời mời, chuyển tiếp các khung **mã hóa đầu-cuối** (relay chỉ thấy IP, kích thước và thời gian, không thấy nội dung rõ).
+- **Ghim vân tay:** điện thoại xác nhận và ghim danh tính của máy chủ ở lần kết nối đầu tiên, từ chối mọi lần không khớp sau đó.
+- **Đã xác thực không đồng nghĩa với đáng tin cậy:**
+  - Mọi yêu cầu vẫn kiểm tra **tư cách thành viên không gian làm việc** và **quyền truy cập kho mã**.
+  - Điện thoại thuộc **cấp client thấp hơn**: quản lý thiết bị, sao lưu và xuất dữ liệu, SSO, máy chủ MCP, môi trường, điều khiển fleet và tiếp quản đều bị chặn bất kể vai trò.
+  - Quyền truy cập MCP từ điện thoại bị giới hạn trong một danh sách cho phép nhỏ gồm ticket, agent và space.
+  - **Giới hạn tốc độ:** 120 lệnh gọi/phút (30 thao tác thay đổi), dùng chung cho các thiết bị của một người dùng. Thu hồi một thiết bị sẽ đóng các phiên đang hoạt động trong vài giây.
+  - Các cảnh báo đẩy chạy nền không chứa nội dung tin nhắn nào.
 
-## Liên kết ghép nối
+*(Lưu ý: liên kết QR trên điện thoại và liên kết web/desktop của `cc_server pair --client-url` có định dạng khác nhau và không thể dùng thay cho nhau.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Cầu nối chat (Slack)
 
-Payload đi trong **URL fragment**, phần sau dấu `#` mà trình duyệt không gửi đến host của trang. Nó mang bản mô tả kết nối, một id thiết bị mới, một khóa ghép nối và một thời điểm hết hạn. Điện thoại lưu cặp ghép nối trên thiết bị và gỡ fragment khỏi thanh địa chỉ. Mã của ứng dụng có thể đọc fragment, nên hãy dùng một host ứng dụng đáng tin cậy và coi liên kết như một bí mật.
+Cầu nối Slack biến Slack thành một bề mặt trực tiếp trên không gian làm việc của bạn mà không cần lưu trữ webhook công khai:
 
-Có hai dạng liên kết và chúng **không thể dùng thay cho nhau**. Mã QR trên điện thoại từ **Cài đặt → Bạn → Thiết bị của bạn** là bản mô tả đầy đủ ở trên, dành cho app Remote. `cc_server pair --client-url` in ra một liên kết đơn giản hơn (URL máy chủ, id thiết bị và khóa) cho các client **web** và **desktop**. Cả hai thông tin xác thực đều hết hạn sau 30 ngày, và các chính sách toàn máy chủ về tuổi thiết bị và thời gian chờ không hoạt động có thể kết thúc chúng sớm hơn.
+- **Chỉ đi ra ngoài:** app Slack riêng của bạn dùng **Socket Mode**; app Control Center dùng chung định tuyến các tham chiếu qua Connect và long-poll chúng. Không có gì kết nối vào máy chủ của bạn.
+- **Danh tính và tư cách thành viên trên mọi sự kiện:** người dùng chưa liên kết, người không phải thành viên và các vai trò chỉ đọc (`viewer`/`guest`) bị từ chối kèm giải thích ngay trong luồng. Liên kết thực hiện qua mã một lần trong DM hoặc khớp email đã xác minh, và không bao giờ thay thế tư cách thành viên.
+- **Lệnh soạn nháp, người tạo:** `/cc ticket` chỉ tạo một bản nháp riêng trong Cài đặt cho đến khi người gửi xác nhận.
+- **Phản hồi lại và thiết kế thẻ:** tin nhắn đến mang một thẻ nguồn gốc để không quay ngược ra ngoài. Một **thẻ tác vụ** duy nhất được cập nhật tại chỗ phía trên câu trả lời (hiển thị theo luồng cần tính năng Agents & AI Apps trả phí của Slack; nếu không, câu trả lời được đăng nguyên khối). Thông tin xác thực bot được lưu cạnh cơ sở dữ liệu không gian làm việc (bị loại khỏi bản sao lưu DB).
 
-Lần đầu sử dụng, điện thoại yêu cầu bạn xác nhận máy chủ, rồi ghim dấu vân tay của máy chủ. Một máy chủ mà danh tính sau này thay đổi sẽ bị từ chối; hãy ghép nối lại qua một kênh đáng tin cậy nếu bạn thực sự đã thay thế nó.
+## Hướng dẫn liên quan
 
-## Mô hình truy cập
+- [Ứng dụng điện thoại và ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/)
+- [Slack và cầu nối chat](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-slack/)
 
-Một thiết bị đã ghép nối là **đã xác thực, không phải đáng tin cậy**. Nhiều kiểm tra độc lập ngăn một lần ghép nối bị lộ trở thành toàn quyền điều khiển máy chủ:
+## Khái niệm liên quan
 
-- **Tư cách thành viên là ranh giới.** Việc ghép nối chứng minh bạn là thiết bị nào. Bạn được đọc hoặc thay đổi những gì phụ thuộc vào vai trò của bạn trong không gian làm việc mà mỗi yêu cầu nêu tên, được kiểm tra ở mỗi lần gọi, và phụ thuộc vào quyền truy cập kho mã của bạn đối với bất cứ thứ gì hiển thị mã. Một thiết bị có người dùng không phải thành viên sẽ bị từ chối với thông báo “Không phải thành viên của không gian làm việc này”.
-- **Điện thoại là một tầng thấp hơn.** Các thao tác dành cho client đầy đủ sẽ bị từ chối với điện thoại, bất kể vai trò của người dùng là gì: quản lý thiết bị đã ghép nối, sao lưu và xuất dữ liệu, đăng nhập một lần (SSO), máy chủ MCP, môi trường, điều khiển tiến trình và đội worker, và tiếp quản một agent đang chạy.
-- **Ít công cụ MCP.** Nếu điện thoại gọi công cụ MCP, chỉ có một danh sách cho phép ngắn gồm các công cụ phiếu, agent, không gian và tin nhắn được cung cấp.
-- **Giới hạn tốc độ theo từng người.** Lưu lượng từ Remote bị giới hạn ở 120 lệnh gọi mỗi phút, trong đó 30 là thay đổi, dùng chung cho mọi thiết bị của một người.
-- **Thu hồi tức thì.** Thu hồi một thiết bị sẽ đóng các phiên đang mở của nó trong vài giây.
-
-## Cập nhật trực tiếp
-
-Điện thoại đã ghép nối nhận cùng các cập nhật trực tiếp như máy tính để bàn: tin nhắn mới của agent, phiếu được gán cho bạn, phê duyệt đang chờ. Máy chủ chỉ chuyển tiếp một sự kiện cho một không gian làm việc mà bạn là thành viên. Khi bật thông báo nền, điện thoại cũng nhận cảnh báo khi ứng dụng đóng; các cảnh báo này không mang nội dung tin nhắn.
-
-## Xem thêm
-
-- [Dùng Control Center trên điện thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/dung-dien-thoai/)
-- [Ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/)
-- [Triển khai và máy khách](/vi-VN/so-tay/khai-niem/trien-khai/): điện thoại nằm ở đâu trong các tầng máy khách
-- [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/): phạm vi theo từng lời gọi mà trang này dựa vào
-- [Đa người dùng — danh tính, tư cách thành viên và hiện diện](/vi-VN/so-tay/khai-niem/da-nguoi-dung/): vai trò, tư cách thành viên và quyền cấp theo kho
+- [Kiến trúc và triển khai](/vi-VN/so-tay/khai-niem/kien-truc/)
+- [Quyền, vai trò và SSO](/vi-VN/so-tay/khai-niem/uy-quyen/)

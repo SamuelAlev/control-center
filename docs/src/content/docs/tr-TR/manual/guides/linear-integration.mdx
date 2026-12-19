@@ -1,116 +1,50 @@
 ---
-title: Linear entegrasyonunu kurma
-description: Linear’a oturum açın, bir çalışma alanının Linear otomasyonunu bağlayın ve yeni biletler için bilet sağlayıcısı olarak Linear’ı seçin.
+title: Linear ve harici takip araçları
+description: Kişisel işlemler ve çalışma alanı otomasyonu için Linear'ı bağlayın ya da biletleri Control Center içinde yerel olarak tutun.
 slug: tr-TR/kilavuz/nasil-yapilir/linear-entegrasyonu
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-Linear’ın Control Center’da iki kimliği vardır ve ikisi de tarayıcı oturum açmasıdır: yaptıklarınız için sizinki, ajanların ve pipeline’ların yaptıkları için ise çalışma alanının Control Center uygulaması. Control Center’ın kendi içinde tutulan biletler için ikisine de ihtiyacınız yoktur; bkz. [Bilet oluşturma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/).
+Varsayılan olarak biletler Control Center içinde yerel olarak tutulur (**Yerel**). **Linear** kullanmak için hem kişisel oturum açmanızı (yaptığınız işlemler için) hem de çalışma alanı otomasyonunu (senkronizasyon, pipeline'lar ve ajanlar için) bağlayın. Jira ve ClickUp Ayarlar'da listelenir ancak henüz kullanılamaz.
 
-## Önkoşullar
+## Bir çalışma alanı için Linear'ı etkinleştirin
 
-- Sunucu kişileri Linear’a oturum açtırabiliyor olmalı: Control Center Connect
-  üzerinden ya da sunucunun kendi Linear uygulamasıyla
-  ([Kendi Linear uygulamanızı kaydetme](#kendi-linear-uygulamanızı-kaydetme)).
-  Seçimi sunucu sahibi **Ayarlar → Sunucu → Tek oturum açma** bölümünde yapar
-- Linear’ı bilet sağlayıcısı olarak seçmek ve Linear otomasyonunu bağlamak için
-  bir çalışma alanı yöneticisi
+1. Bir çalışma alanı yöneticisi **Ayarlar → Çalışma alanı → Entegrasyonlar → Biletler** bölümünü açar ve **Bilet sağlayıcısı** alanını **Linear** olarak ayarlar.
+2. **Otomasyon için Linear'ı bağla** düğmesine tıklayın ve tarayıcıda Linear çalışma alanınız için uygulamayı onaylayın (otomatik oluşturulan işler ve yorumlar bir kişi olarak değil, Control Center olarak görünür).
 
-## Çalışma alanı için Linear’ı seçme
+Tarayıcıda 8 karakterlik bir kod görünürse (Control Center Connect), kodu iletişim kutusuna yazın ya da `control-center://` bağlantısının işlemi kendiliğinden tamamlamasına izin verin.
 
-1. **Ayarlar → Çalışma alanı → Entegrasyonlar** bölümüne gidin ve **Biletler** kartını
-   bulun
-2. **Bilet sağlayıcısı** değerini **Linear** olarak ayarlayın
+## Kişisel olarak oturum açın
 
-Bundan sonra oluşturduğunuz biletler Linear biletleri olur. **Yerel**, biletleri bu sunucunun kendi veritabanında tutar ve Linear satırlarını gizler. Jira ve ClickUp listelenir, ancak henüz kullanılamaz.
+1. **Ayarlar → Siz → Profil → Biletler** bölümünü açın.
+2. **Linear hesabıyla oturum aç** düğmesine tıklayın ve tarayıcınızda onaylayın.
 
-## Linear’a oturum açma
+Kendi Linear işlemleriniz her zaman kişisel oturum açmanızı kullanır (başka birine geri dönüş yoktur). Bir çalışma alanı kendi oturum açma uygulamalarını kullanmadığı sürece tüm çalışma alanlarında çalışır. Ajanlar Linear'a Control Center araçları üzerinden yazar; bu araçlar önce **Harici takip sistemine yaz** korumasına bakar.
 
-Kendi Linear oturum açmanız **Ayarlar → Siz → Profil** bölümünde, **Biletler** kartındadır:
+<details>
+<summary>Kendi Linear OAuth uygulamanızı kaydedin (sunucu ya da çalışma alanı)</summary>
 
-1. **Linear hesabıyla oturum aç**’a tıklayın
-2. Tarayıcınızda onaylayın
-3. Sunucunun kendi uygulamasıyla iletişim kutusu bunu kendiliğinden fark eder.
-   Connect üzerinden ise tarayıcının gösterdiği 8 karakterlik kodu yazın ya da
-   `control-center://` bağlantısıyla Control Center’ı açmasına izin verin
+**Sunucu genelinde (sunucu sahibi, `Use my own apps` altında):**
+1. [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new) adresinde bir OAuth uygulaması oluşturun.
+2. **Ayarlar → Sunucu → Tek oturum açma → Sağlayıcı uygulamaları → Linear** bölümünden her iki geri çağırma URL'sini ekleyin: `<server origin>/oauth/linear/callback` ve `<server origin>/oauth/linear_app/callback`.
+3. **İstemci id** değerini yapıştırın (PKCE kullanır, istemci sırrı yoktur). İsterseniz yedek otomasyon kimlik doğrulaması olarak bir **Hizmet API anahtarı** (sunucunun `.env` dosyasındaki `LINEAR_API_KEY`, kabuk ortamına asla aktarılmaz) ekleyebilirsiniz.
 
-Control Center’dan Linear’da yaptığınız her şey bu oturum açmayla ve başka hiçbir
-şeyle çalışmaz. Oturum açmadıysanız uygulama, başka biri olarak hareket etmek
-yerine oturum açmanızı ister.
+**Yalnızca bir çalışma alanı için (yönetici):** **Ayarlar → Çalışma alanı → Entegrasyonlar → Control Center Connect** altında **Kendi uygulamalarımı kullan** seçeneğini seçin, **Uygula** düğmesine tıklayın ve **Linear uygulaması** kartını geri çağırma URL'leri ile **İstemci id** (ve isteğe bağlı **Hizmet API anahtarı**) bilgileriyle doldurun. İstemci id değiştirildiğinde o çalışma alanındaki herkesin Linear oturumu kapanır ve otomasyon bağlantısı kesilir.
 
-Oturum açma, çalışma alanının kendi oturum açma uygulamaları olmadığı sürece sunucudaki her çalışma alanında geçerlidir: o çalışma alanı kendi Linear oturum açmasını korur ve kart hangisinin geçerli olduğunu söyler.
+</details>
 
-## Linear otomasyonunu bağlama
+## Sık karşılaşılan sorunlar
 
-**Linear otomasyonu** satırı, **Ayarlar → Çalışma alanı → Entegrasyonlar** bölümündeki **Biletler** kartında, çalışma alanının Linear’daki Control Center
-uygulamasıdır. Bilet senkronizasyonu, pipeline’lar ve ajanlar onunla yazar;
-böylece otomatik issue’lar ve yorumlar bir kişi olarak değil, Control Center
-olarak görünür.
-
-1. Bir çalışma alanı yöneticisi **Otomasyon için Linear’ı bağla**’ya tıklar
-2. Uygulamayı yukarıdaki gibi tarayıcıda Linear çalışma alanı için onaylar
-
-Satır bundan sonra "_Linear çalışma alanınız_ ile bağlı" yazar. Onu yalnızca
-çalışma alanı yöneticileri bağlayabilir ya da bağlantısını kesebilir.
-
-Ajanlar biletleri, önce **Harici takip sistemine yaz** kuralını soran Control Center’ın kendi araçlarıyla yazar.
-
-## Kendi Linear uygulamanızı kaydetme
-
-**Kendi uygulamalarımı kullan** seçeneğini belirlediğinizde kendi uygulamanızı kullanın; Connect altında sunucunun uygulaması ve servis API anahtarı kayıtlı kalır, ancak kullanılmaz.
-
-1. [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
-   adresinde bir OAuth uygulaması oluşturun
-2. **Ayarlar → Sunucu → Tek oturum açma → Sağlayıcı uygulamaları → Linear**
-   bölümünün **Geri çağırma URL’leri** altında gösterdiği iki geri çağırma
-   URL’sini de birebir ekleyin: `<server origin>/oauth/linear/callback` ve
-   `<server origin>/oauth/linear_app/callback`
-3. **İstemci id** değerini Linear bloğuna yapıştırın
-
-İstemci sırrı yoktur: sunucu PKCE ile oturum açar.
-
-Aynı blok isteğe bağlı bir **Hizmet API anahtarı** alır. Bu, Linear otomasyonunu
-bağlamamış çalışma alanlarında otomasyon için sunucunun kendi Linear kimlik
-bilgisidir. Onu **Ayarlar**’da ya da sunucunun `.env` dosyasında `LINEAR_API_KEY`
-olarak tutun: `LINEAR_API_KEY` süreç ortamına dışa aktarıldığında sunucu
-başlamayı reddeder.
-
-## Bir çalışma alanına kendi Linear uygulamasını verme
-
-Bir çalışma alanı, Linear’a sunucunun uygulaması yerine kendi uygulaması üzerinden oturum açabilir. Bunu yalnızca bir çalışma alanı yöneticisi veya sahibi ayarlayabilir.
-
-1. Yukarıdaki adımlarda olduğu gibi bir Linear OAuth uygulaması oluşturun
-2. **Ayarlar → Çalışma alanı → Entegrasyonlar** bölümüne gidin. **Control Center Connect** kartında **Kendi uygulamalarımı kullan** seçeneğini seçin ve **Uygula**’ya tıklayın
-3. Biletler altında **Linear uygulaması** kartı görünür. Kartın **Geri çağırma URL’leri** altında gösterdiği her iki callback URL’sini Linear uygulamasına birebir ekleyin
-4. Uygulamanın **İstemci id**’sini ve isteğe bağlı olarak bu çalışma alanının otomasyonu için bir **Hizmet API anahtarı**nı yapıştırın
-
-Çalışma alanının uygulaması, sunucunun insanları nasıl oturum açtırdığından bağımsız olarak bu çalışma alanındaki her Linear oturum açmasını ve otomasyon isteğini yanıtlar. Sunucunun uygulamasına ya da Connect’e asla geri dönmez: bir istemci id’si ayarlanana kadar Linear bu çalışma alanında kapalıdır ve kart neyin eksik olduğunu söyler. Hizmet API anahtarı yalnızca burada kullanılır; anahtar yoksa senkronizasyon için **Otomasyon için Linear’ı bağla** gerekir.
-
-Çalışma alanının oturum açma uygulamalarını değiştirmek ya da çalışma alanının istemci kimliğini değiştirmek, bu çalışma alanındaki herkesi Linear’dan çıkarır ve otomasyonunun bağlantısını keser. Herkes yeni uygulama üzerinden yeniden oturum açar.
-
-## Sorun giderme
-
-### Linear satırı oturum açmanın ayarlanmadığını söylüyor
-
-Sunucunun ne kendi Linear uygulaması ne de Connect’i var. Sunucu sahibi
-**Ayarlar → Sunucu → Tek oturum açma** bölümünde birini seçer. Çalışma alanı kendi uygulamalarını kullandığında satır bunun yerine kurulumunun tamamlanmadığını söyler: bir çalışma alanı yöneticisi istemci id’sini **Ayarlar → Çalışma alanı → Entegrasyonlar** bölümünde, **Linear uygulaması** kartına ekler.
-
-### Bilet senkronizasyonu bir kimlik doğrulama hatasıyla başarısız oluyor
-
-Çalışma alanında bağlı bir Linear otomasyonu, sunucuda da hizmet API anahtarı
-yok; bu yüzden senkronizasyonun kimlik bilgisi yok. Bir çalışma alanı yöneticisi
-**Otomasyon için Linear’ı bağla**’ya tıklar.
-
-### Otomasyonu bağlarken Linear çalışma alanının başka bir yerde bağlı olduğu söyleniyor
-
-O Linear çalışma alanının Control Center uygulaması zaten başka bir Control
-Center sunucusuna bağlı.
+- **"Oturum açma kurulu değil":** sunucu sahibinin **Ayarlar → Sunucu → Tek oturum açma** altında Connect'i seçmesi ya da bir Linear uygulaması kaydetmesi gerekir (ya da çalışma alanı yöneticisi **Linear uygulaması** kartını tamamlar).
+- **Eşitleme kimlik doğrulama hatası:** **Ayarlar → Çalışma alanı → Entegrasyonlar** altında **Otomasyon için Linear'ı bağla** düğmesine tıklayın.
+- **"Linear çalışma alanı başka yerde bağlı":** o Linear çalışma alanının Control Center uygulaması zaten başka bir sunucuya bağlı.
 
 ## İlgili kılavuzlar
 
-- [Bilet oluşturma ve yönetme](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/)
-- [GitHub entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/)
+- [Biletler ve projeler](/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/)
+- [GitHub, GitLab ve Bitbucket](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/)
+- [Control Center Connect'i barındırın](/tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma/)
 
 ## İlgili kavramlar
 
-- [Biletler ve devretme](/tr-TR/kilavuz/kavramlar/biletler/)
+- [Biletler, pipeline'lar ve orkestrasyon](/tr-TR/kilavuz/kavramlar/biletler/)

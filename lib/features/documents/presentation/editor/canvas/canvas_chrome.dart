@@ -1,6 +1,6 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_board.dart';
 import 'package:flutter/widgets.dart';
-import 'package:markdraw/markdraw.dart' show MarkdrawController;
 
 /// Edge length of a canvas control: 32px with a pointer, 44px for touch.
 double canvasControlSize({required bool compact}) => compact ? 44 : 32;
@@ -58,8 +58,12 @@ enum CanvasChipEmphasis {
   /// Ink fill: the one active tool.
   solid,
 
-  /// Neutral wash: the chosen option in a row of style options.
+  /// Neutral wash: a chosen toggle in a bar.
   wash,
+
+  /// One option in a labelled row of the style panel: it rests on a wash,
+  /// so the row reads as a set, and takes the accent tint when chosen.
+  option,
 }
 
 /// A square icon control on canvas chrome: a tool, an action or one option
@@ -125,9 +129,16 @@ class CanvasChip extends StatelessWidget {
           final disabled = states.contains(WidgetState.disabled);
           final hovered = states.contains(WidgetState.hovered);
           final pressed = states.contains(WidgetState.pressed);
+          final option = emphasis == CanvasChipEmphasis.option;
           final Color fill;
           if (solid) {
             fill = primary.bg;
+          } else if (option) {
+            fill = isSelected
+                ? t.accentSoft
+                : pressed || hovered
+                ? t.hoverStrong
+                : t.hover;
           } else if (pressed || isSelected) {
             fill = t.hoverStrong;
           } else if (hovered) {
@@ -139,7 +150,9 @@ class CanvasChip extends StatelessWidget {
               ? t.textDisabled
               : solid
               ? primary.fg
-              : isSelected || hovered || pressed
+              : option && isSelected
+              ? t.accentText
+              : option || isSelected || hovered || pressed
               ? t.textPrimary
               : t.textSecondary;
           return AnimatedContainer(
@@ -180,17 +193,14 @@ class CanvasBarDivider extends StatelessWidget {
   }
 }
 
-/// Opens a popover or menu from canvas chrome without ending what the board
-/// was doing.
+/// Keeps the board's keyboard where it was while a popover of the chrome is
+/// open, and gives it back when the popover closes.
 ///
-/// A popover takes keyboard focus. The board commits text the moment its
-/// editor loses focus, so a popover opened mid-edit would end the edit. This
-/// holds the edit open while the popover is up and hands focus back when it
-/// closes: to the text being edited, otherwise to the board so its shortcuts
-/// keep working.
+/// A popover takes the focus. Text being typed on the board would take that
+/// as "done typing", so the board is told to hold on; when the popover
+/// closes, the text field (or the board itself) has the keyboard again.
 class CanvasOverlayFocus {
-  /// Creates the hold for [canvas]. Pass [overlay] as the popover's
-  /// controller.
+  /// Creates the focus keeper for a popover over [canvas].
   CanvasOverlayFocus(this.canvas) {
     // Registered before the popover adds its own listener, so the hold is in
     // place before focus moves.
@@ -198,14 +208,13 @@ class CanvasOverlayFocus {
   }
 
   /// The board.
-  final MarkdrawController canvas;
+  final CanvasBoard canvas;
 
-  /// Opens and closes the popover.
+  /// The popover's controller.
   final CcOverlayController overlay = CcOverlayController();
 
   bool _open = false;
-  bool _wasEditing = false;
-  TextSelection? _selection;
+  bool _wasTyping = false;
 
   void _onChanged() {
     if (overlay.isOpen == _open) {
@@ -213,21 +222,22 @@ class CanvasOverlayFocus {
     }
     _open = overlay.isOpen;
     if (_open) {
-      _wasEditing = canvas.editingTextElementId != null;
-      _selection = _wasEditing
-          ? canvas.editableTextKey.currentState?.textEditingValue.selection
-          : null;
-      if (_wasEditing) {
-        canvas.suppressFocusCommit = true;
+      _wasTyping = canvas.editing != null;
+      if (_wasTyping) {
+        canvas.holdTextCommit = true;
       }
-    } else if (_wasEditing) {
-      canvas.restoreTextFocus(true, _selection);
+    } else if (_wasTyping && canvas.editing != null) {
+      canvas
+        ..textFocusNode.requestFocus()
+        ..holdTextCommit = false;
     } else {
-      canvas.keyboardFocusNode.requestFocus();
+      canvas
+        ..holdTextCommit = false
+        ..keyboardFocusNode.requestFocus();
     }
   }
 
-  /// Releases the controller. Call from the owner's `dispose`.
+  /// Releases the popover's controller.
   void dispose() {
     overlay
       ..removeListener(_onChanged)

@@ -65,13 +65,35 @@ class AppLocalizationsMs extends AppLocalizations {
       'Mulakan semula apl supaya ia mengambil binaan pelayan terkini.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Kemas kini pelayan yang disambungkan dan mulakan semula proses cc_server-nya.';
+
+  @override
   String get agentActivityWaiting => 'Menunggu aktiviti…';
 
   @override
   String get created => 'Dicipta';
 
   @override
-  String get dictationStart => 'Mula dikte';
+  String dictationStart(String shortcut) {
+    return 'Mula dikte ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Henti dikte ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Tekan untuk bercakap ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Lepaskan untuk henti';
+
+  @override
+  String get dictationFinalizing => 'Memuktamadkan…';
 
   @override
   String get dictationListening => 'Mendengar…';
@@ -1700,7 +1722,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Diagnostik ranap, ralat dan prestasi dihantar untuk membantu membetulkan pepijat (binaan keluaran sahaja).';
+      'Diagnostik ranap, ralat dan prestasi dihantar untuk membantu membetulkan pepijat.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1711,14 +1733,14 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Hantar diagnostik ranap, ralat dan prestasi supaya kami dapat membetulkan masalah lebih cepat (binaan keluaran sahaja). Anda boleh mengubah ini pada bila-bila masa dalam Tetapan → Privasi.';
+      'Hantar diagnostik ranap, ralat dan prestasi supaya kami dapat membetulkan masalah lebih cepat. Anda boleh mengubah ini pada bila-bila masa dalam Tetapan → Privasi.';
 
   @override
   String get usageAnalyticsTitle => 'Kongsi analitik penggunaan';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Semua klien pelayan ini menghantar peristiwa penggunaan berpseudonim (skrin, tindakan, kiraan), binaan keluaran sahaja. Tidak sekali-kali nama, kandungan mesej, laluan fail atau alamat e-mel.';
+      'Semua klien pelayan ini menghantar peristiwa penggunaan berpseudonim (skrin, tindakan, kiraan). Tidak sekali-kali nama, kandungan mesej, laluan fail atau alamat e-mel.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1734,7 +1756,7 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Hantar peristiwa penggunaan berpseudonim daripada semua klien pelayan ini supaya kami tahu ciri yang membantu (binaan keluaran sahaja). Tidak sekali-kali nama, kandungan mesej, laluan fail atau alamat e-mel. Anda boleh mengubah ini pada bila-bila masa dalam Tetapan → Privasi.';
+      'Hantar peristiwa penggunaan berpseudonim daripada semua klien pelayan ini supaya kami tahu ciri yang membantu. Tidak sekali-kali nama, kandungan mesej, laluan fail atau alamat e-mel. Anda boleh mengubah ini pada bila-bila masa dalam Tetapan → Privasi.';
 
   @override
   String get blocked => 'Disekat';
@@ -12704,7 +12726,16 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'cc_server yang berjalan ialah $serverVersion manakala apl ini ialah $appVersion. Mulakan semula apl supaya ia mengambil binaan pelayan dibungkus terkini; dalam pembangunan, bina semula dengan `dart build cli` dalam apps/cc_server.';
+    return 'cc_server yang berjalan ialah $serverVersion manakala apl ini ialah $appVersion. Mulakan semula apl supaya ia mengambil binaan pelayan dibungkus terkini.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'Pelayan yang disambungkan lebih lama daripada apl ini';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'cc_server yang disambungkan ialah $serverVersion manakala apl ini ialah $appVersion. Kemas kini pelayan dan mulakan semula proses cc_server-nya.';
   }
 
   @override
@@ -17017,6 +17048,73 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Hidupkan ikon dulang supaya Control Center terus berjalan walaupun tetingkapnya ditutup.';
+
+  @override
+  String get desktopSectionDictation => 'Dikte di mana-mana';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Pintasan';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Tekan dalam mana-mana apl untuk mula dikte, dan sekali lagi untuk memasukkan teks di tempat kursor anda berada.';
+
+  @override
+  String get desktopDictationRecord => 'Rakam pintasan';
+
+  @override
+  String get desktopDictationRecording => 'Tekan pintasan…';
+
+  @override
+  String get desktopDictationClear => 'Alih keluar pintasan';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Gabungkan kekunci pengubah dengan huruf, digit atau Spacebar, atau gunakan kekunci fungsi.';
+
+  @override
+  String get desktopDictationReserved =>
+      'Sistem atau kebanyakan aplikasi sudah menggunakan gabungan itu. Pilih yang lain.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Sistem ini tidak membenarkan apl mengekalkan pintasan semasa apl lain berada di hadapan.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Benarkan Control Center menaip dalam apl lain';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS meminta kebenaran Kebolehcapaian sebelum satu apl boleh menaip dalam apl lain. Tanpanya, teks yang didikte disalin dan anda perlu menampalnya sendiri.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Minta kebenaran';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'Pada sistem ini, teks yang didikte disalin ke papan keratan untuk anda tampal.';
+
+  @override
+  String get dictationHudInserted => 'Dimasukkan';
+
+  @override
+  String get dictationHudCopied =>
+      'Disalin. Tampalkannya di tempat yang anda perlukan.';
+
+  @override
+  String get dictationHudNothingHeard => 'Tiada bunyi dikesan';
+
+  @override
+  String get dictationHudCancel => 'Batalkan dikte';
+
+  @override
+  String get dictationHudStop => 'Henti dan masukkan';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut sudah digunakan oleh apl lain atau oleh sistem. Rakam pintasan yang lain.';
+  }
 
   @override
   String get desktopSectionLogin => 'Permulaan';
@@ -22511,7 +22609,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22606,6 +22704,57 @@ class AppLocalizationsMs extends AppLocalizations {
   String get documentCanvasToolLaser => 'Penunjuk laser';
 
   @override
+  String get documentCanvasToolFill => 'Isi';
+
+  @override
+  String get documentCanvasToolEmbed => 'Benam';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name terlalu besar. Kanvas menerima fail sehingga $megabytes MB.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Memuat naik $count fail',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fail dimuat naik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent daripada $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'Menunggu';
+
+  @override
+  String get documentCanvasUploadPaused => 'Dijeda';
+
+  @override
+  String get documentCanvasUploadPause => 'Jeda muat naik';
+
+  @override
+  String get documentCanvasUploadResume => 'Sambung semula muat naik';
+
+  @override
+  String get documentCanvasUploadCancel => 'Batal muat naik';
+
+  @override
   String get documentCanvasToolLock => 'Kekalkan alat aktif selepas melukis';
 
   @override
@@ -22669,9 +22818,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get documentCanvasLink => 'Pautan';
 
   @override
-  String get documentCanvasEditPoints => 'Edit titik';
-
-  @override
   String get documentCanvasLock => 'Kunci';
 
   @override
@@ -22690,19 +22836,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get documentCanvasOpacity => 'Kelegapan';
 
   @override
-  String get documentCanvasFill => 'Isi';
-
-  @override
   String get documentCanvasSolid => 'Pepejal';
-
-  @override
-  String get documentCanvasFillHachure => 'Garisan hachure';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Garisan silang';
-
-  @override
-  String get documentCanvasFillZigzag => 'Zigzag';
 
   @override
   String get documentCanvasStrokeWidth => 'Lebar garis';
@@ -22729,18 +22863,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Titik-titik';
 
   @override
-  String get documentCanvasSloppiness => 'Gaya lakaran';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Arkitek';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Artis';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Kartunis';
-
-  @override
   String get documentCanvasEdges => 'Hujung';
 
   @override
@@ -22750,16 +22872,10 @@ class AppLocalizationsMs extends AppLocalizations {
   String get documentCanvasRound => 'Bulat';
 
   @override
-  String get documentCanvasBreakPolygon => 'Pecahkan poligon';
-
-  @override
   String get documentCanvasArrowType => 'Jenis anak panah';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Siku tajam';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Siku bulat';
 
   @override
   String get documentCanvasArrowheadStart => 'Hujung anak panah mula';
@@ -22780,32 +22896,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Segi tiga';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Garis luar segi tiga';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Bulatan';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Garis luar bulatan';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Garis luar berlian';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: satu';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: banyak';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Crow\'s foot: satu atau banyak';
-
-  @override
   String get documentCanvasFont => 'Fon';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Tulisan tangan';
 
   @override
   String get documentCanvasFontNormal => 'Normal';
@@ -22838,19 +22929,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'Jajar tengah menegak';
 
   @override
-  String get documentCanvasLinkToElement => 'Pautkan kepada elemen';
-
-  @override
-  String get documentCanvasLinkPickElement => 'Klik elemen untuk memautkannya';
-
-  @override
-  String get documentCanvasLinkedElement => 'Elemen lain pada papan ini';
-
-  @override
   String get documentCanvasLinkEdit => 'Edit pautan';
-
-  @override
-  String get documentCanvasLinkRemove => 'Alih keluar pautan';
 
   @override
   String get documentCanvasFindHint => 'Cari pada kanvas';

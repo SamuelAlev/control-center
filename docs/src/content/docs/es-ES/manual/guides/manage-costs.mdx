@@ -1,67 +1,64 @@
 ---
-title: Gestionar costes
-description: Consulta cuánto están gastando tus agentes, pon un tope a una ejecución autónoma y reduce el uso de tokens.
+title: Costos, observabilidad y diagnósticos
+description: Haz seguimiento y limita el gasto de los agentes, inspecciona las ejecuciones en vivo y los registros de scripts, y resuelve problemas de agentes que no arrancan.
 slug: es-ES/manual/guias/gestionar-costes
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Cada ejecución de agente registra sus tokens y un coste estimado. Los precios provienen del catálogo de models.dev; un modelo que el catálogo no puede valorar, como un modelo local, registra **$0** mientras sus recuentos de tokens se siguen registrando.
+Abre **Observabilidad** desde el pie de la barra lateral para revisar el uso, los costos, los agentes en vivo, las evaluaciones de calidad y las ejecuciones del modo código (lee las 2.000 ejecuciones más recientes del servidor). Los precios provienen de models.dev (los modelos sin precio o locales registran **$0**).
 
-## Ver cuánto estás gastando
+El **chip de uso** de la barra de título también muestra las ventanas de cuota del plan en vivo y los saldos prepagados de las cuentas conectadas.
 
-### Observabilidad
+## Pestañas de observabilidad
 
-Abre **Observabilidad** desde el pie de la barra lateral. La pestaña **Uso** muestra los totales de tokens y la actividad a lo largo del tiempo. La pestaña **Resumen** es la vista principal de costes:
-
-- Gráficos de actividad y de coste, y reparto del coste entre el agente principal, sus subagentes y su asesor
-- Los agentes con mayor coste (los diez primeros, con un interruptor para verlos todos). Selecciona uno para filtrar el resto de la pestaña a ese agente
-
-Las demás pestañas, y las ejecuciones que lee el hub, se explican en [Leer Observabilidad](/es-ES/manual/guias/observabilidad/).
-
-### Uso del plan del proveedor
-
-El chip de uso de la barra de título muestra cuánto has usado de cada plan de proveedor conectado, o el saldo que queda en una cuenta prepagada. Ábrelo para ver las ventanas de uso de cada cuenta y cuándo se reinician. La página de un proveedor en **Ajustes → Servidor → Proveedores de modelos** y el panel de la bandeja muestran lo mismo.
-
-### Las ejecuciones de un solo agente
-
-**Ajustes → Espacio de trabajo → Agentes** → selecciona un agente → **Registros** enumera sus ejecuciones. Esta pestaña no muestra el coste; para eso, usa la tabla por agente de la pestaña **Resumen**.
-
-## Poner un tope a una ejecución autónoma
-
-Estas ejecuciones tienen un tope de gasto. Una ejecución que inicias enviando un mensaje no lo tiene.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Ejecución | Tope |
+| Pestaña | Qué muestra |
 | --- | --- |
-| Un segmento de un objetivo | 5 dólares, o lo que quede del presupuesto del objetivo si es menos |
-| Un objetivo | 50 dólares, salvo que pases `--budget <dollars>` |
-| La revisión de un objetivo | 2 dólares, o lo que quede, cargados al objetivo |
-| Una ejecución que inicia una programación o una vigilancia | 5 dólares; la programación se detiene en su propio tope de coste (50 dólares, salvo que pases `--budget`, o el valor por defecto del espacio de trabajo) |
-| La revisión tras un objetivo, o `/refine` | 1 dólar |
+| **Uso** | Tokens totales, rachas activas, calendario de actividad de 1 año (diario / semanal / acumulado), tendencias de 7 y 30 días y reparto por modelo |
+| **Resumen** | Gráficos de costos filtrados por rango, agente, modelo, estado o rol, **Costo por rol** (principal / subagente / asesor), **Modelo de tokens (5 ejes)**, agentes principales, lista de ejecuciones y recuentos de señales de frustración solo locales |
+| **En vivo** | Agentes en ejecución con la transcripción en vivo y **Detener agente**, **Trabajadores** y **Trabajos** de la flota, y **Límites configurados** / objetivos de uso solo locales (solo orientativos; no detienen las ejecuciones) |
+| **Calidad** | Campañas de evaluación de skills, comparativa de ejecuciones recientes (tasa de éxito, **Costo / tarea**, ensayos e informe en Markdown copiable) y suites de evaluación |
+| **Ejecuciones de código** | Botón superior derecho que lista cada script de [modo código](/es-ES/manual/conceptos/modo-codigo/), filtrable por resultado, ejecución o agente |
 
-- Una ejecución limitada se detiene cuando su gasto con precio alcanza el límite.
-- Un objetivo que alcanza su presupuesto se detiene en **Presupuesto agotado** y solo se reanuda con un presupuesto mayor, que solo puede dar la persona que lo inició.
-- Una ejecución de pipeline retenida en el límite de su orquestación espera hasta que quien la pidió pulse **Subir límite** en la página de la ejecución de pipeline.
+## Limitar el gasto autónomo y reducir el uso de tokens
 
-## Reducir el uso de tokens
+Los turnos de chat interactivos no tienen un límite estricto. Las ejecuciones autónomas aplican estos límites:
 
-- **Compacta una conversación larga.** Escribe `/compact` para plegar el historial anterior en un resumen. Consulta [Historial de conversación](/es-ES/manual/conceptos/historial-de-conversacion/).
-- **Elige el nivel de esfuerzo.** El **Esfuerzo de razonamiento** de un agente (**Ajustes → Espacio de trabajo → Agentes**) ofrece los niveles que publica su modelo.
-- **Elige el modelo por agente.** Un agente de triaje puede usar un modelo barato mientras un agente de arquitectura usa uno caro.
-- **Busca ejecuciones con recuentos de tokens desproporcionados.** Abre la transcripción de cualquier ejecución inusual en la lista de ejecuciones de **Resumen**. Las causas habituales son un prompt de sistema o una persona largos, una conversación que debería haberse compactado y una tarea que debería haber sido varias.
+| Tipo de ejecución | Límite predeterminado |
+| --- | --- |
+| Objetivo (`--budget <dollars>`) | $50 en total ($5 por segmento y $2 por revisión, cargados al objetivo) |
+| Ejecución de programación o vigilancia | $5 por ejecución; límite de programación de $50 (o `--budget` / valor predeterminado del espacio de trabajo) |
+| Revisión posterior al objetivo o `/refine` | $1 |
+
+Cuando una ejecución con límite alcanza su tope, se detiene (**Presupuesto agotado** en los objetivos; **Subir límite** en las ejecuciones de pipeline retenidas en un límite de orquestación).
+
+**Para reducir el uso de tokens:** ejecuta `/compact` en los chats largos, baja el **Esfuerzo de razonamiento** de cada agente, usa modelos más económicos para los agentes de triaje y síntesis, y revisa las transcripciones atípicas en **Resumen**.
+
+## Diagnosticar un agente
+
+Revisa de arriba abajo cuando un agente no responde o falla:
+
+1. **Registros de ejecución:** abre **Ajustes → Espacio de trabajo → Agentes → `<agent>` → Registros → Ver** para ver el flujo bruto de eventos (**Detener** y **Detener en ejecución** controlan las ejecuciones en curso).
+   - *Sin ejecuciones:* el mensaje no `@`-mencionó correctamente al agente; revisa el paso 2.
+   - *Error inmediato:* fallo al iniciar, credencial ausente o *"Este servidor no tiene sandbox, así que solo su propietario puede ejecutar agentes aquí"* (consulta [Salvaguardas y políticas de sandbox](/es-ES/manual/guias/configurar-barandillas/)).
+   - *Bloqueado en ejecución:* deténlo y revisa **Avanzado → Tiempo de espera por silencio (minutos)**.
+2. **Sonda del backend:** **Ajustes → Servidor → Proveedores de modelos → Runners detectados**. Haz clic en **Actualizar** para volver a sondear el `PATH` del host del servidor. (Las apps iniciadas desde la interfaz gráfica pueden no ver las entradas de `PATH` que solo existen en la shell.)
+3. **Estado del servidor:** **Ajustes → Servidor → Conexión y estado**, o `curl http://localhost:9030/healthz`.
+4. **Diagnóstico del host:** **Ajustes → Servidor → Mantenimiento → Diagnóstico y privacidad** muestra los backends de entorno aislado, el estado del modelo de embeddings y el **Nivel de registro**.
+
+### Soluciones habituales
+
+- **No se puede hacer push ni abrir un PR:** `Control Center policy: …` significa que una barrera lo denegó o que una aprobación caducó (**Ajustes → Espacio de trabajo → Permisos de agentes**). Los errores de credenciales significan que GitHub no está conectado o que la app de GitHub no está instalada en ese repositorio.
+- **El servidor no arranca:** falta una biblioteca nativa o el ejecutor del modo código (no hay ningún modo degradado de respaldo). Reinstala, o ejecuta `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Modo código no disponible (`repl` ausente):** revisa **Ajustes → Espacio de trabajo → Modo código** o la línea de registro de inicio `code_mode=…`.
+- **Acción denegada en silencio:** las aprobaciones sin respuesta se deniegan automáticamente al agotarse el tiempo de espera.
 
 ## Guías relacionadas
 
-- [Leer Observabilidad](/es-ES/manual/guias/observabilidad/)
-- [Crear y configurar un agente](/es-ES/manual/guias/crear-agente/)
-- [Gestionar adaptadores y modelos](/es-ES/manual/guias/adaptadores/)
-- [Diagnosticar un agente](/es-ES/manual/guias/diagnosticar-agente/)
-- [Referencia de configuración de agentes](/es-ES/manual/referencia/configuracion-de-agentes/)
+- [Proveedores de modelos y adaptadores](/es-ES/manual/guias/adaptadores/)
+- [Objetivos de larga duración](/es-ES/manual/guias/perseguir-objetivo/)
+- [Barreras de protección y políticas de sandbox](/es-ES/manual/guias/configurar-barandillas/)
 
 ## Conceptos relacionados
 
-- [Ciclo de vida del despacho de agentes](/es-ES/manual/conceptos/ciclo-de-vida-del-despacho/)
+- [Herramientas de contexto y modo código](/es-ES/manual/conceptos/modo-codigo/)
+- [Evaluaciones y calidad](/es-ES/manual/conceptos/evaluaciones-y-calidad/)

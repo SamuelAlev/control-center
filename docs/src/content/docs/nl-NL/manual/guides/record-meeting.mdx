@@ -1,84 +1,78 @@
 ---
-title: Een vergadering opnemen en samenvatten
-description: Neem een gesprek op, krijg een transcript en zet het om in notities, actiepunten en beslissingen.
+title: Vergaderingen en agenda
+description: Neem gesprekken op met lokale transcriptie en sprekerlabels, zet actiepunten om in tickets en synchroniseer Google Agenda.
 slug: nl-NL/handleiding/gidsen/vergadering-opnemen
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Zie [Vergaderingen en transcriptie](/nl-NL/handleiding/concepten/vergaderingen/) voor hoe het werkt.
+Neem vergaderingen rechtstreeks in Control Center op voor een transcript met sprekerlabels, gestructureerde notities, actiepunten en beslissingen. Verbind **Google Agenda** om je planning te zien, op uitnodigingen te reageren, gebeurtenissen aan te maken en te verplaatsen, en met één klik deel te nemen en op te nemen.
 
-## Voordat je begint
+## Een vergadering opnemen
 
-- **Wacht op het spraakmodel en herstart daarna de server.** De server downloadt het geselecteerde spraakmodel bij de eerste boot, maar past het pas bij het opstarten toe. Zonder dat mislukt de opname met `Could not start recording on the host: …`. Wil je een ander model kiezen, ga dan naar **Instellingen → Server → Spraak- en vergadermodellen**; ook dat vereist een herstart.
-- Geef toestemming voor de **microfoon** wanneer je besturingssysteem daar bij de eerste opname om vraagt.
-- Op **macOS 14.4+** heeft systeemaudio geen driver nodig, maar het besturingssysteem vraagt een tweede keer om toestemming voor het _vastleggen van audio_. Weiger je die, dan mislukt de start met `System-audio capture permission denied.` Onder macOS 14.4 is er geen systeemaudiovastlegging.
-- Op **Linux** moeten `parecord` (pulseaudio-utils) of `pw-record` (pipewire) op het `PATH` staan. Zonder een van beide mislukt de start met `No system-audio capture tool found`.
+### Voordat je voor het eerst opneemt
 
-:::caution[Waar je vergaderaudio naartoe gaat]
-Opname en transcriptie draaien op de serverhost, maar het verslag is een gewone agentrun: het volledige transcript en je notities gaan naar de modelaanbieder die de samenvattende agent gebruikt. Wijs die agent naar een lokale aanbieder als het transcript de machine niet mag verlaten.
+- **Spraakmodel:** de server downloadt je spraakmodel bij de eerste start en laadt het bij het opstarten. Kies een model onder **Instellingen → Server → Spraak- en vergadermodellen** (herstart na het wijzigen).
+- **Besturingssysteempermissies:** verleen microfoontoestemming bij de eerste opname. Op **macOS 14.4+** keur je de tweede prompt *audio capture* voor systeemaudio goed. Op **Linux** installeer je `parecord` (`pulseaudio-utils`) of `pw-record` (`pipewire`).
+
+:::note[Privacy]
+Audio-opname en transcriptie draaien lokaal op de servermachine. Samenvatten stuurt het transcript en je notities naar de modelprovider van de samenvattende agent. Laat die agent een lokaal model gebruiken als transcripten het apparaat niet mogen verlaten.
 :::
 
-## Een opname starten
+### Opnemen en samenvatten
 
-1. Open **Vergaderingen** in de zijbalk.
-2. Klik op **Vergadering opnemen**.
+1. Open **Vergaderingen** in de zijbalk en klik op **Vergadering opnemen**.
+   - Op desktop legt systeemaudio automatisch vast. In de browser deel je een tabblad of scherm met audio ingeschakeld (Safari, Firefox en schermdelingen van macOS op volledig scherm bevatten vaak geen systeemaudio).
+2. Tijdens het gesprek: noteer ruwe aantekeningen in **Jouw notities**, kies een **Sjabloon** om de samenvatting vorm te geven, gebruik **Pauzeren/Hervatten**, of zet de zwevende werkbalk los met **Losmaken** (desktop). Het live-transcript labelt **Jij** versus **Anderen**.
+3. Klik op **Stoppen en samenvatten**. De vergadering toont **Verwerken** terwijl sprekers worden gescheiden en samengevat, en schakelt daarna over naar **Klaar**.
 
-De opname begint meteen en legt je microfoon en de systeemaudio vast, die de andere deelnemers bevat.
+Met **Vergaderingen automatisch detecteren** ingeschakeld (**Instellingen → Jij → Audio**) herkent de desktopapp actieve agenda-afspraken of draaiende belapps (Zoom, Webex) en biedt **Vergadering gedetecteerd → Vergadering opnemen** aan. Ze vraagt ook wanneer het gesprek voorbij lijkt.
 
-In de browser is de systeemaudio een schermdeling die audio moet bevatten. Deel een browsertabblad (of je hele scherm) en zet tab- of systeemaudio aan in de kiezer. Safari, Firefox en schermdeling op volledig scherm in macOS kunnen die vaak niet leveren.
+### Het verslag bekijken
 
-### Laat de app aanbieden om op te nemen
+Open de tabbladen **Notities**, **Transcript**, **Actiepunten** en **Beslissingen** om:
 
-Met **Vergaderingen automatisch detecteren** aan (de standaard, in **Instellingen → Jij → Audio**) toont de pagina **Vergaderingen** van de desktop-app **Vergadering gedetecteerd** wanneer er nu een gebeurtenis in je verbonden agenda loopt of een conferentie-app zoals Zoom of Webex draait. Klik op **Vergadering opnemen** om te starten, of op **Afwijzen**. Terwijl je opneemt, vraagt hij "Deze vergadering lijkt voorbij. Opname stoppen?" zodra het gesprek lijkt te zijn afgelopen.
+- **Sprekers hernoemen** (en een stemprofiel opslaan zodat ze in toekomstige vergaderingen automatisch worden gelabeld).
+- **Afspelen** van audio, **Bewerken** van velden, actiepunten afvinken, of klik op **Exporteren** (Markdown-bestand of klembord).
+- Klik op **Ticket aanmaken** bij een actiepunt om een gekoppeld ticket aan te maken dat je aan een agent kunt delegeren.
+- **Koppelen aan gebeurtenis**, of **Samenvatting opnieuw maken** (alleen op desktop, net als het annuleren van een vergadering die wordt verwerkt).
 
-## Tijdens de vergadering
+## Google Agenda verbinden
 
-- **Maak ruwe notities** in **Jouw notities**. Ze worden later aan de samenvattingsagent gegeven, dus noteer alles wat het transcript zou kunnen missen.
-- **Kies het notitiesjabloon** in de rij **Sjabloon**. Het bepaalt de vorm van de samenvatting van deze vergadering, en een latere herrun gebruikt hetzelfde sjabloon.
-- **Pauzeren** en **Hervatten**. Audio wordt genegeerd terwijl het gepauzeerd is.
-- **Losmaken** zet een klein opnamewerkbalkje boven je andere vensters (desktop). Het maakt zich ook zelf los wanneer je midden in een opname naar een andere app gaat. Houd de stopknop ingedrukt om de opname te beëindigen.
-- Het live transcript labelt je woorden **Jij** en iedereen in het gesprek **Anderen**.
+Agenda-accounts horen bij één werkruimte en één lid, en synchroniseren elke twee minuten.
 
-:::note[Een zeer zachte spreker wordt mogelijk niet getranscribeerd]
-Audio die nooit boven een stiltedrempel uitkomt, wordt overgeslagen, dus een zwakke of verre spreker kan geen transcript opleveren. Als de microfoon stil blijft terwijl anderen praten, waarschuwt het scherm dat je microfoon misschien gedempt is.
-:::
+1. Open **Agenda** in de zijbalk en klik op **Agenda-account toevoegen** (ook onder **Instellingen → Jij → Profiel → Google Agenda**).
+2. Klik op **Google Agenda verbinden**, kies je account en keur de toegang tot de agenda goed.
+3. Als je server **Control Center Connect** gebruikt, voer je de achttekenige code in die in de browser wordt getoond (of laat de link `control-center://` die invullen). Met de eigen Google-app van de server sluit het dialoogvenster automatisch.
 
-## Stoppen en samenvatten
+Herhaal dit om meerdere Google-accounts samen te voegen; verberg afzonderlijke agenda's in de zijbalk.
 
-1. Klik op **Stoppen en samenvatten**.
-2. De vergadering opent, gemarkeerd als **Verwerken**, terwijl sprekers worden gescheiden en de samenvatting wordt geschreven.
-3. Hij wordt vanzelf **Klaar** wanneer de samenvatting klaar is.
+### Gebeurtenissen beheren en opnemen vanuit Agenda
 
-## Het verslag bekijken
+- **Inplannen:** sleep over het tijdraster (week/dag/maand) of klik op **+**.
+- **Verplaatsen / formaat wijzigen:** sleep een gebeurtenis of de onderrand ervan (alleen gebeurtenissen die je bezit of organiseert).
+- **Reageren / verwijderen:** open een gebeurtenis om op **Ja / Misschien / Nee** te klikken, of op het prullenbakpictogram.
+- **Deelnemen en opnemen (desktop):** open een agenda-gebeurtenis (of klik op de melding **Vergadering begint zo**) en klik op **Deelnemen en opnemen** om de belinklink te openen, de opname te starten en de vergadering automatisch te koppelen.
 
-De vergadering heeft de tabbladen **Notities**, **Transcript**, **Actiepunten** en **Beslissingen**. Vanaf hier kun je:
+<details>
+<summary>Opnieuw verbinden, verbreken of je eigen Google OAuth-client gebruiken</summary>
 
-- **Sprekers hernoemen**: wijzig `Person 1` in een echte naam, voor één regel of de hele vergadering. Sla het stemprofiel op wanneer dat gevraagd wordt, dan wordt de spreker in toekomstige vergaderingen automatisch benoemd.
-- **Afspelen** de opname vanuit de afspeelbalk.
-- **Bewerken** de titel, notities, actiepunten en beslissingen, en vink actiepunten af terwijl je ze afrondt.
-- **Ticket aanmaken** vanuit een actiepunt: hiermee maak je een nieuw ticket aan met het actiepunt als titel, en dat wordt teruggekoppeld aan de rij. Wijs het toe aan een agent vanuit het ticket zelf (zie [Werk delegeren aan agenten](/nl-NL/handleiding/gidsen/tickets-delegeren/)).
-- **Koppelen aan gebeurtenis** om de vergadering aan een agenda-gebeurtenis te koppelen.
-- **Samenvatting opnieuw maken** voor een frisse ronde, bijvoorbeeld na het hernoemen van sprekers.
-- **Exporteren** van de vergadering als Markdown, naar een bestand of het klembord.
+Als Google de toegang intrekt of de Google-client of Connect-sleutel van de server verandert, verschijnt een banner **Opnieuw verbinden**. Klik op **Opnieuw verbinden** om opnieuw toestemming te geven. Gebruik **Verbinding verbreken** in de zijbalk van de agenda om gesynchroniseerde gebeurtenissen en opgeslagen inloggegevens te wissen.
 
-**Samenvatting opnieuw maken** en het stoppen van een vergadering die wordt verwerkt, zijn alleen op de desktop beschikbaar.
+**Je eigen Google-client meenemen (serverbeheerder):**
+1. Schakel in de [Google Cloud Console](https://console.cloud.google.com/apis/credentials) de **Google Calendar API** in en configureer OAuth met de scopes `calendar.events`, `calendar.calendarlist.readonly`, `openid` en `email` (voeg jezelf als testgebruiker toe zolang de app niet is geverifieerd).
+2. Maak een OAuth-client van het type **Webapplicatie** en kopieer de exacte redirect-URI uit **Instellingen → Server → Single sign-on → Provider-apps → Google → Callback URLs** (`<server origin>/oauth/google/callback`).
+3. Plak de **Client-id** en het **Client-secret** daar, of zet `GOOGLE_OAUTH_CLIENT_ID` en `GOOGLE_OAUTH_CLIENT_SECRET` in het `.env`-bestand van de server (nooit geëxporteerd in de shell-omgeving; in Docker koppel je het aan `/app/bin/.env`).
 
-Afspelen en alle andere app-geluiden gaan in de desktopapp naar het **Uitvoerapparaat** dat je kiest in **Instellingen → Jij → Audio**.
+**Eigen Google-client van één werkruimte (werkruimtebeheerder):** ga naar **Instellingen → Werkruimte → Integraties → Control Center Connect**, kies **Mijn eigen apps gebruiken**, klik op **Toepassen** en vul daarna de kaart **Google Agenda-app** in. Let op: **Mijn eigen apps gebruiken** schakelt voor die werkruimte ook GitHub, Linear en GIF-zoekopdrachten om.
 
-## Rechtstreeks opnemen vanuit een agenda-afspraak
-
-Als je [een agenda hebt verbonden](/nl-NL/handleiding/gidsen/agenda-verbinden/), kun je de handmatige start overslaan. Dit is alleen op de desktop beschikbaar.
-
-1. Open de afspraak vanuit **Agenda**.
-2. Klik op **Deelnemen en opnemen**. Een afspraak zonder vergaderlink toont in plaats daarvan **Vergadering opnemen**.
-
-Control Center opent de gesprekslink in je browser, start de opname en koppelt die aan de gebeurtenis. De melding **Vergadering begint zo** biedt dezelfde acties **Deelnemen aan vergadering** en **Deelnemen en opnemen**.
+</details>
 
 ## Gerelateerde gidsen
 
-- [Een Google Calendar verbinden](/nl-NL/handleiding/gidsen/agenda-verbinden/)
-- [Werk delegeren aan agenten](/nl-NL/handleiding/gidsen/tickets-delegeren/)
+- [Tickets en projecten](/nl-NL/handleiding/gidsen/tickets-beheren/)
+- [Postvak, meldingen en nieuwsfeed](/nl-NL/handleiding/gidsen/postvak-in-trieren/)
+- [Control Center Connect hosten](/nl-NL/handleiding/gidsen/connect-server-draaien/)
 
 ## Gerelateerde concepten
 
-- [Vergaderingen en transcriptie](/nl-NL/handleiding/concepten/vergaderingen/)
+- [Vergaderingen en agenda](/nl-NL/handleiding/concepten/vergaderingen/)

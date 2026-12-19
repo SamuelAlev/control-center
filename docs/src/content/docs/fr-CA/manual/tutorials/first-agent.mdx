@@ -1,70 +1,52 @@
 ---
 title: Lancer votre premier agent
-description: Créez un agent, donnez-lui un espace et une tâche, puis regardez l’exécution se dérouler en direct.
+description: Créez un agent, envoyez-lui une tâche dans un espace et inspectez l'exécution terminée.
 slug: fr-CA/manuel/tutoriels/premier-agent
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## Ce que vous allez créer
+import { Steps } from '@astrojs/starlight/components';
 
-À la fin de ce tutoriel, vous aurez :
+**Ce que vous allez construire :** votre propre agent configuré, un espace pour discuter avec lui et une exécution terminée sur une copie isolée de votre dépôt.
 
-- Un agent que vous avez créé et configuré vous-même
-- Un espace où vous et cet agent clavardez
-- Une exécution terminée, avec le travail de l’agent dans un arbre de travail isolé et une ligne dans le journal d’exécution de l’agent
+**Prérequis :** avoir terminé [Votre premier espace de travail](/fr-CA/manuel/tutoriels/premier-espace-de-travail/), avec un dépôt enregistré et au moins un fournisseur de modèles connecté.
 
-Prérequis : [Votre premier espace de travail](/fr-CA/manuel/tutoriels/premier-espace-de-travail/) est terminé, de sorte que cet espace de travail compte un dépôt enregistré et au moins un fournisseur de modèles connecté.
+<Steps>
 
-## Étape 1 : Créer un agent
+1. **Créez un agent**
 
-1. Allez dans **Paramètres → Espace de travail → Agents**
-2. Cliquez sur **Nouveau**. Un agent appelé « Agent sans nom » est créé et sélectionné dans la liste des agents ; vous le configurez sur place.
-3. Dans l’onglet **Paramètres**, remplissez :
-   - **Nom** : quelque chose de court et mémorable, comme `alice`. C’est ce que vous tapez après `@`.
-   - **Titre** : ce qu’il fait, par ex. « Développeur backend »
-- **Adaptateur** : `Control Center (built-in)`
-   - **Modèle** : choisissez dans la liste que sert le fournisseur connecté
-4. Appuyez sur **Enregistrer les modifications**
+   Ouvrez **Paramètres → Espace de travail → Agents** et cliquez sur **Nouveaux**. Dans l'onglet **Paramètres**, renseignez :
+   - **Nom :** un court identifiant utilisé après `@`, comme `alice`
+   - **Titre :** par ex. `Backend engineer`
+   - **Adaptateur :** `Control Center (built-in)`
+   - **Modèle :** n'importe quel modèle du fournisseur connecté
 
-**Point de contrôle.** La ligne de l’agent dans la liste affiche son nom et un anneau d’état vide.
+   Cliquez sur **Enregistrer les modifications**. L'agent apparaît dans la liste avec un anneau de statut creux.
 
-## Étape 2 : Démarrer un espace
+2. **Créez un espace**
 
-1. Dans la barre latérale, repérez la section **Espaces** et cliquez sur le bouton **+**
-2. Donnez un nom à l’espace
-3. Sous **Ajouter des agents**, sélectionnez l’agent que vous venez de créer
-4. Sous **Dépôts à inclure**, laissez sélectionné le dépôt que vous avez enregistré
-5. Cliquez sur **Créer**
+   Cliquez sur **+** à côté de **Espaces** dans la barre latérale, nommez l'espace, sélectionnez votre nouvel agent sous **Ajouter des agents**, laissez votre dépôt coché sous **Dépôts à inclure**, puis cliquez sur **Créer**.
 
-L’espace s’ouvre. Control Center prépare une copie du dépôt pour cet espace, sur sa propre branche. Votre checkout n’est jamais modifié.
+   Control Center prépare une copie distincte du dépôt sur sa propre branche. Votre copie locale n'est jamais modifiée.
 
-## Étape 3 : Envoyer une tâche
+3. **Envoyez une tâche**
 
-Saisissez une tâche concrète et petite sur le dépôt que vous avez enregistré. Une tâche dont le résultat est vérifiable fonctionne le mieux : ajoutez un test, corrigez un avertissement de lint, renommez un symbole.
+   Tapez une petite tâche vérifiable (comme ajouter un test, corriger un problème de lint ou renommer un symbole) et appuyez sur Enter. Avec un seul agent dans l'espace, vous n'avez pas besoin de le mentionner avec `@`.
 
-Appuyez sur Entrée. Avec un seul agent dans l’espace, un message ordinaire le réveille ; vous n’avez pas besoin de le mentionner avec `@`.
+   Le bouton d'envoi se transforme en bouton d'arrêt pendant que l'agent diffuse ses réflexions, ses appels d'outils et ses modifications.
 
-**Point de contrôle.** Le bouton d’envoi du composeur devient un bouton d’arrêt, et la réponse de l’agent commence à arriver.
+4. **Vérifiez le journal d'exécution**
 
-## Étape 4 : Le regarder travailler
+   Si l'agent pose une question, répondez directement dans le clavardage. Lorsqu'il a terminé, ouvrez **Paramètres → Espace de travail → Agents**, sélectionnez votre agent et ouvrez **Journaux**.
 
-La conversation affiche l’exécution au fur et à mesure : le raisonnement de l’agent, chaque appel d’outil (lectures et écritures de fichiers, recherches, commandes shell) avec son résultat, et son résumé.
+   Vous verrez une ligne d'exécution avec son état, sa durée, ses horodatages et l'adaptateur utilisé, et l'anneau de l'agent devient plein.
 
-Si l’agent vous pose une question, répondez dans la conversation et il poursuit.
+</Steps>
 
-## Étape 5 : Vérifier le résultat
-
-1. Ouvrez **Paramètres → Espace de travail → Agents** et sélectionnez votre agent
-2. Ouvrez l’onglet **Journaux**
-
-**Point de contrôle.** Une ligne d’exécution, affichant son état, sa durée, ses heures de début et de fin et l’adaptateur utilisé. L’anneau de l’agent dans la liste est maintenant plein.
-
-Lorsque vous voulez ce travail sous forme de demande d’extraction, demandez à l’agent, dans la même conversation, d’en ouvrir une. Il demande votre approbation avant de pousser et de nouveau avant d’ouvrir la demande d’extraction.
+Vous voulez transformer le résultat en demande de tirage ? Demandez à l'agent dans le même clavardage. Il demandera votre approbation avant de pousser ou d'ouvrir la demande.
 
 ## Récapitulatif
 
-Vous avez créé un agent, configuré son adaptateur et son modèle, lui avez donné un espace et une tâche, et avez regardé une vraie exécution se terminer dans un arbre de travail isolé sans toucher à votre checkout.
+Vous avez créé un agent, lui avez confié un espace et une vraie tâche, et confirmé qu'il s'est exécuté en toute sécurité dans sa propre copie de votre dépôt.
 
-**Ensuite :** [Examiner votre première demande de tirage](/fr-CA/manuel/tutoriels/premiere-pr/) pour apprendre le flux de révision.
-
-Pour en savoir plus sur les agents : [Le modèle d’agent](/fr-CA/manuel/concepts/modele-agent/). Pour les détails du lancement : [Cycle de vie du lancement d’un agent](/fr-CA/manuel/concepts/cycle-de-vie-du-lancement/).
+**Suivant :** [Examiner votre première demande de tirage](/fr-CA/manuel/tutoriels/premiere-pr/) pour inspecter les différences, commenter et fusionner. Pour en savoir plus, voir [Fonctionnement des agents](/fr-CA/manuel/concepts/modele-agent/).

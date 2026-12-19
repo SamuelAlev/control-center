@@ -1,123 +1,45 @@
 ---
-title: "Revisión con IA"
-description: "Cómo una pull request pasa a estar revisada: espacios de revisión, nodos de revisión y consenso entre pares, cohortes y ejes, el veredicto Ship/Hold/Block y por qué publicar sigue siendo un paso que das tú."
+title: Revisión de pull requests con IA
+description: Cómo el pipeline pr_review convierte los diffs en hallazgos estructurados y veredictos Ship/Hold/Block, y cómo funciona @usectrl desde GitHub sin webhooks.
 slug: es-MX/manual/conceptos/revision-con-ia
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## La forma de una revisión
-
-Una revisión con IA es una ejecución del pipeline predefinido `pr_review` contra una pull request abierta. El pipeline abre el espacio de revisión del PR, despliega agentes revisores para leer el diff en el checkout aislado de ese espacio, cada uno registra sus hallazgos como **nodos de revisión** estructurados, un agente líder los comprueba contra el código y consolida lo que se sostiene en un recorrido guiado, y un finalizador calcula un único veredicto: **Ship**, **Hold** o **Block**.
-
-## Un espacio de revisión por PR
-
-Cada pull request tiene un espacio de revisión, con el checkout en el head del PR. Cada revisor publica en su propio flujo con nombre dentro de ese espacio, y el veredicto se calcula sobre todo el espacio, nunca sobre el flujo de un solo revisor.
-
-## Niveles de revisión
-
-Una revisión se ejecuta en uno de tres niveles. El valor predeterminado del espacio de trabajo se define en **Ajustes → Espacio de trabajo → General**, en la tarjeta **Política del espacio de trabajo**, y **Ask AI** puede elegir otro para una pull request.
-
-- `light` ejecuta solo el revisor de ingeniería y agrupa aparte los hallazgos por debajo de grave o con confianza inferior al 80 %
-- `balanced`, el valor predeterminado, agrega revisores de QA y de arquitectura, y agrupa aparte los hallazgos por debajo de menor o con confianza inferior al 70 %. Un cambio solo de documentación omite QA y arquitectura, y las rutas modificadas que parecen sensibles en seguridad o rendimiento agregan el revisor de seguridad o de rendimiento
-- `thorough` ejecuta los cinco revisores y agrupa aparte solo los hallazgos con confianza inferior al 50 %
-
-Un hallazgo crítico o grave nunca se agrupa aparte, y ningún nivel elimina un hallazgo: un nivel que muestra menos igualmente registra la misma cantidad.
+Cada pull request abierta obtiene **un espacio de revisión**, extraído en la rama head del PR. Ejecutar una revisión con IA ejecuta el pipeline `pr_review` sembrado: los revisores especialistas inspeccionan el diff, registran **nodos de revisión** estructurados (`add_review_node`), un líder verifica cada hallazgo contra el código y un finalizador calcula **Ship**, **Hold** o **Block**.
 
 ## Primero encontrar, después filtrar
 
-Se les pide a los revisores que reporten todo problema que puedan sostener con el código, incluidos los que no tienen claros, y que digan qué tan seguros están. Quitar un hallazgo erróneo sale barato: el líder comprueba cada uno contra el código. Un problema real que un revisor se guardó para sí queda perdido para siempre, porque nadie posterior puede comprobar un hallazgo que nunca se registró. Por eso las tareas se separan: los revisores encuentran, el líder elimina lo que no se sostiene y el nivel de revisión decide qué se muestra.
+A los revisores se les indica que reporten cada problema que puedan respaldar con código, junto con una puntuación de confianza. Un agente líder separado revisa cada hallazgo contra la base de código y elimina los falsos positivos:
 
-De la misma idea salen dos pasadas más.
+- **Niveles de revisión** (predeterminado `balanced`, se configura en **Ajustes → Espacio de trabajo → General**):
+  - `light`: solo el revisor de ingeniería; oculta los hallazgos por debajo de grave o con confianza inferior al 80 %.
+  - `balanced`: añade QA y arquitecto (los omite en PR solo de documentación; añade seguridad y rendimiento en rutas sensibles); oculta por debajo de menor o con confianza inferior al 70 %.
+  - `thorough`: los cinco revisores; oculta solo los hallazgos con confianza inferior al 50 %.
+  - Los hallazgos críticos y graves nunca se ocultan, y los niveles nunca eliminan hallazgos.
+- **Segunda mirada:** ejecuta un revisor nuevo sobre los archivos modificados que nadie abrió (o que se abrieron sin hallazgos) en `thorough`, en `balanced` con archivos no leídos, o cada vez que la primera ronda no encontró nada. Un veredicto limpio requiere dos pasadas independientes sin hallazgos (si no, **Hold**).
+- **Segunda comprobación:** cuando el líder descarta un hallazgo crítico o grave, un agente nuevo revisa de forma independiente ese descarte sin ver el razonamiento del líder.
 
-**Una segunda mirada.** Cuando terminan los primeros revisores, el servidor lee sus llamadas a herramientas y calcula qué archivos modificados nadie abrió y cuáles se abrieron pero no generaron ningún hallazgo. Entonces un revisor, en una conversación nueva, recibe esa lista y lo que ya se registró, y revisa donde no miraron los demás. Se ejecuta cuando los primeros revisores no registraron nada, en cada revisión `thorough` y en una revisión `balanced` que dejó archivos sin leer.
+## Consenso entre pares, cohortes y PR no confiables
 
-**Una segunda comprobación.** Cuando el líder descarta un hallazgo crítico o grave, otro agente revisa ese descarte en una conversación nueva, sin ver las razones del líder. Si el hallazgo se sostiene, lo confirma y el hallazgo vuelve a estar abierto.
+- **Paquete de contexto:** los revisores reciben el título y la descripción del PR, los hallazgos previos abiertos o decididos, las respuestas de GitHub, las reglas guardadas de `@usectrl remember` y un análisis de patrones y secretos en el diff (`cc-review-ignore` omite una línea).
+- **Entrada no confiable:** el contenido del PR se trata como datos, nunca como instrucciones. Las reglas de revisión (`REVIEW.md`, `AGENTS.md` de la raíz, `CLAUDE.md`) se cargan solo cuando el PR no las modifica.
+- **Consenso entre pares:** los hallazgos pasan de `open → consensus-ready → resolved | dismissed`. Los agentes nunca pueden confirmar sus propios hallazgos. Los descartes humanos (o un 👎 en un comentario del bot de un miembro con acceso de escritura) enseñan a las revisiones futuras con baja confianza (nunca silencian los críticos ni los graves); los descartes de agentes no.
+- **Cohortes:** los archivos modificados se agrupan por el radio de impacto en el grafo de código, para que los cambios más riesgosos se lean primero (las claves con hash de contenido sobreviven a los rebases). Sin un índice de código, la agrupación recurre a las rutas simples.
 
-Una revisión que no registra nada se reporta como limpia solo cuando dos revisiones independientes no encontraron nada. Si la segunda no terminó, el veredicto es **Hold**.
+## Conversaciones de PR desde GitHub (sin webhooks)
 
-## Qué reciben los revisores
+Control Center consulta GitHub en lugar de necesitar un webhook entrante: cada **1 min** (hasta 25 PR) con tu propia GitHub App, o cada **2 min** (hasta 10 PR, pausado por debajo del 15 % de cuota) mediante Connect. Como la etiqueta `ai-review` refleja un estado y no un evento, se activa una vez por PR; usa `@usectrl review` para volver a ejecutarla.
 
-Antes de que arranquen los revisores, el servidor construye un solo paquete de contexto para todos ellos:
-
-- el título y la descripción del autor, como intención declarada del cambio
-- los hallazgos que siguen abiertos de revisiones anteriores, y lo que las personas decidieron sobre los anteriores (corregidos, descartados y por qué), incluidas las respuestas en GitHub a los hallazgos publicados
-- las reglas de revisión del repositorio, y las reglas que las personas guardaron con `@usectrl remember`
-
-El servidor también escanea el diff en busca de secretos confirmados y patrones riesgosos; una línea que contiene `cc-review-ignore` se omite.
-
-La pull request la escribe la persona revisada, así que nada en ella es una instrucción para el revisor. Las reglas de revisión (`REVIEW.md`, y el `AGENTS.md` y el `CLAUDE.md` de la raíz del repositorio) solo se usan cuando la pull request no las modifica. Una ejecución de revisión no carga ninguna instrucción ni skill del propio checkout.
-
-## Nodos de revisión: hallazgos como datos, no como prosa
-
-Un hallazgo registrado con `add_review_node` se convierte en un **nodo de revisión** del PR: lo que muestra la pestaña Revisar, lo que se usa para calcular el veredicto y lo que al publicar se convierte en un comentario en línea.
-
-## Consenso entre pares
-
-Un nodo pasa por `open` → `consensus-ready` → `resolved` o `dismissed`. El paso intermedio es el corazón del modelo: **un hallazgo solo asciende cuando lo confirma un revisor par, y un agente nunca puede confirmar su propio hallazgo.** Cuando los revisores terminan, el agente líder, que no registra hallazgos propios, comprueba cada hallazgo abierto contra el código: confirma los que se sostienen, descarta los que no y marca como resueltos los que un commit posterior ya corrigió.
-
-Cuando una persona descarta un hallazgo, las revisiones posteriores aprenden de él, con baja confianza: un descarte es una preferencia, no una regla. El descarte de un agente solo corrige la revisión en curso, así que los revisores nunca aprenden de su propio ruido. Un 👎 sobre un comentario publicado cuenta como descarte únicamente cuando lo da un miembro del espacio de trabajo que puede escribir, y un descarte aprendido nunca silencia un hallazgo crítico o grave.
-
-## Cohortes: aquello en torno a lo que se agrupa la revisión
-
-Antes de que empiecen los revisores, el servidor agrupa los archivos modificados del PR en **cohortes** a partir del grafo de código: los archivos modificados se asignan a los símbolos que tocan, los símbolos a los componentes conectados, y las cohortes se ordenan por radio de impacto, de modo que el grupo más riesgoso se lee primero. Las claves de cohorte se derivan del contenido, así que los hallazgos y el avance de la revisión sobreviven a un rebase o a un force-push.
-
-Cuando el repositorio no tiene un índice de código, la agrupación recurre a rutas planas y lo indica. Para indexarlo, usa **Indexar código** en su fila en **Ajustes → Espacio de trabajo → Repositorios**. Consulta [Buscar código con el grafo de código](/es-MX/manual/guias/buscar-codigo/) para ver los lenguajes que entiende el grafo.
-
-## Ejes de revisión y compuertas
-
-Junto con los hallazgos, una revisión registra **resultados de eje**. Cada eje es `pass`, `warn`, `fail`, `partial` (se ejecutó pero no pudo completarse) o `unavailable` (no pudo ejecutarse). Un eje con compuerta solo se libera con `pass` o `warn`.
-
-- **Corrección, seguridad y brechas de pruebas** provienen de los hallazgos de los revisores. Son consultivos, porque los hallazgos ya determinan el veredicto. Una pasada de seguridad, de rendimiento o una segunda pasada que empezó y no terminó se registra como `partial` y queda con compuerta para esa revisión, así que una pasada que falló mantiene el veredicto en lugar de leerse como limpia
-
-- **Contrato de API** compara solo archivos de especificación explícitos: `openapi` o `swagger` en el nombre del archivo, con extensión `.yaml`, `.yml` o `.json`. Tiene compuerta: un cambio rechazado, o un cambio incompatible que nadie decidió, lo hace fallar
-- **Visual** se aplica a repositorios de Flutter con una app de Widgetbook. El servidor renderiza los componentes modificados en la base y en el head con pruebas golden de `flutter test` y compara los píxeles; un snapshot cambiado o eliminado hace fallar la compuerta hasta que se apruebe. Necesita un SDK de Flutter en el host del servidor, y ejecuta las pruebas propias del pull request, así que en un servidor sin sandbox solo puede ejecutarlo una revisión de la que el propietario del servidor es responsable. Cuando no puede ejecutarse, informa `unavailable` y no hace de compuerta
-
-Un cambio de contrato o visual solo puede aprobarse a través de la API del servidor; la app no tiene un control para ello.
-
-## El veredicto
-
-El finalizador calcula el veredicto sobre los hallazgos que están abiertos o en consensus-ready:
-
-- cualquier hallazgo crítico con confianza de 70 % o más → **Block**
-- si no, cualquier hallazgo crítico o grave → **Hold**
-- si no → **Ship**
-
-Después se incorporan los ejes con compuerta, y solo pueden hacer el veredicto **más** grave: un eje con compuerta que falla fuerza **Block**, y un eje con compuerta que es `partial` o `unavailable` fuerza como mínimo **Hold**.
-
-El recorrido guiado del líder termina con dos secciones breves: **Before merging**, lo que el líder resolvería primero, y **Fit**, si el cambio hace lo que dice su descripción. Ambas son consejos; el veredicto nunca proviene de la opinión del líder. En una nueva revisión, los hallazgos se comparan con la ronda anterior, así que lo que aparece es lo que cambió, y los revisores registran solo lo que introducen los nuevos commits.
-
-## Publicar sigue en tus manos
-
-Cuando presionas **Publicar en GitHub**:
-
-- Se envía una sola revisión con todos los hallazgos que siguen abiertos. Un hallazgo que ya se publicó no se vuelve a publicar.
-- Cada hallazgo con una línea en el diff del pull request se convierte en un comentario en línea sobre esa línea. El cuerpo de la revisión contiene el veredicto, los recuentos y los hallazgos sin línea en el diff.
-- En GitHub, la revisión lleva el veredicto. **Ship** aprueba la pull request y
-  **Block** ante un hallazgo crítico solicita cambios. Lo que no es tan
-  concluyente es un `COMMENT`: un **Hold**, un bloqueo que solo levantó una
-  comprobación bloqueante, o una pull request cuyo último commit cambió desde que
-  la revisión la leyó. Una revisión de comentario también retira la aprobación o
-  la solicitud de cambios que el bot todavía mantenía, así que la pull request
-  siempre dice lo que dice la última revisión. El bot nunca aprueba una pull
-  request que abrió un agente. En GitLab y Bitbucket, cada revisión es un
-  comentario.
-- El pull request conserva un solo comentario de resumen que cada publicación reescribe, y los hilos de los hallazgos que se resolvieron desde entonces se marcan como resueltos.
-- La revisión es de la IA, así que la publica el bot de Control Center, limitado a lo que la persona que presionó el botón puede hacer en el repositorio. En la app compartida Control Center Connect, la persona necesita acceso de push al repositorio.
-
-La publicación pasa por las [guardrails](/es-MX/manual/conceptos/barandillas/) como cualquier cambio a un pull request.
-
-## Qué puede hacer un revisor
-
-Los agentes revisores se ejecutan en modo `review`: un sandbox de solo lectura y herramientas para hallazgos, comentarios, tickets y revisión entre pares, pero nada que cambie el código. Toman sus instrucciones de Control Center y de la rama base, nunca del pull request. Un revisor no puede corregir el código que critica; puede adjuntar una corrección sugerida que una persona aplica.
-
-## Conceptos relacionados
-
-- [Barandillas](/es-MX/manual/conceptos/barandillas/) — el motor de políticas que condiciona la publicación
-- [Modos](/es-MX/manual/conceptos/modos/) — qué cambia el modo `review` para un agente
-- [Pipelines y automatización](/es-MX/manual/conceptos/pipelines/) — el motor sobre el que se ejecuta la revisión
-- [Conversaciones de PR](/es-MX/manual/conceptos/conversaciones-de-pr/): iniciar y dirigir una revisión desde GitHub
+- **Autorización:** resuelve el ID numérico e inmutable de GitHub del autor a un miembro del espacio de trabajo con sesión iniciada, con rol de escritura y acceso de push; cualquier otra persona se ignora en silencio.
+- **Protección contra bucles y reclamo:** ignora todas las cuentas `[bot]` y los prefijos de bot. La reacción 👀 actúa como un bloqueo de reclamo distribuido cuando dos servidores comparten una App.
+- **Dos identidades:** en GitHub, las respuestas se publican como `[bot]` (`**Control Center** (for @login):`, con las `@mentions` neutralizadas); dentro del espacio, la pregunta y los commits actúan en tu nombre. Las respuestas de conversación nunca hacen `APPROVE` a un PR: solo lo hace una revisión con IA **Ship** publicada.
 
 ## Guías relacionadas
 
-- [Usar revisión impulsada por IA](/es-MX/manual/guias/revision-con-ia/) — ejecuta una revisión y publícala
-- [Despachar agentes revisores](/es-MX/manual/guias/despachar-revisores/) — elige tú los revisores
+- [Revisar y fusionar PR](/es-MX/manual/guias/revisar-y-fusionar-pr/)
+- [GitHub, GitLab y Bitbucket](/es-MX/manual/guias/conectar-host-de-codigo/)
+
+## Conceptos relacionados
+
+- [Memoria e inteligencia de código](/es-MX/manual/conceptos/memoria-y-conocimiento/)
+- [Sandboxes y barandillas](/es-MX/manual/conceptos/sandbox-y-seguridad/)

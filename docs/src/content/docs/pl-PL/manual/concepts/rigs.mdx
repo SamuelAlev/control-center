@@ -1,107 +1,37 @@
 ---
-title: Rigi i izolacje
-description: Dlaczego agenci dostają jednorazowe maszyny zamiast Twojego komputera — granice izolacji, tory wyświetlania, poświadczenia, porty i cykl życia.
+title: Rigi (jednorazowe maszyny)
+description: Dlaczego agenci dostają jednorazowe maszyny wirtualne i symulatory urządzeń mobilnych zamiast Twojego komputera oraz jak działają ruch sieciowy wychodzący, poświadczenia, przejęcie sterowania i cykl życia.
 slug: pl-PL/podrecznik/koncepcje/rigi
-sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
+sourceHash: 8ccc6ce19d6e6f42cfd22d38326a297e72b0d7c7
 ---
 
-**Rig** to jednorazowa maszyna, którą agent steruje w czasie rzeczywistym: przeglądarka, pulpit Linuksa, emulator Androida, Symulator iOS albo maszyna stojąca za odizolowanym terminalem. Większość rigów to VM-y; zarządzane przez hosta symulatory mobilne są wyraźnymi wyjątkami. Aby otworzyć rig, zobacz [Daj agentowi maszynę do testów](/pl-PL/podrecznik/poradniki/uzywanie-rigow/); dokładne operacje, porty i wartości domyślne znajdziesz w [dokumentacji referencyjnej rigów](/pl-PL/podrecznik/dokumentacja-referencyjna/rigi/).
+Piaskownica systemowa opakowuje pojedynczy proces, który współdzieli Twoje jądro. Gdy agent musi kliknąć aplikację na pulpicie, uruchomić prawdziwą przeglądarkę albo przetestować destrukcyjne polecenia powłoki, uczciwą granicą jest **jednorazowa maszyna** (**rig**): ma własne jądro, jednorazowy dysk z nakładką (overlay) i sieć, która domyślnie odmawia dostępu.
 
-## Dlaczego VM, a nie sandbox
+- **Zamknięte maszyny wirtualne:** **Terminal (VM)** i **Przeglądarka (VM)** (Chromium, Firefox lub WebKit) działają jako mikromaszyny wirtualne uruchamiające przypięte obrazy; **Computer (VM)** uruchamia pulpit Linux w QEMU.
+- **Symulatory mobilne zarządzane przez hosta:** **Android** podłącza się do emulatora hosta (przeżywa rig); **Symulator iOS** tworzy i usuwa urządzenie CoreSimulator na macOS. Oba korzystają z sieci hosta.
 
-[Natywny sandbox](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/) zamyka proces w
-izolacji przestrzeni nazw — prawdziwej, ale dzieli z Tobą jądro i ogranicza
-*proces*, a nie *komputer*. Gdy tylko agent musi klikać po aplikacji desktopowej,
-renderować stronę w prawdziwej przeglądarce albo przeprowadzać eksperymenty z
-`rm -rf`, o których wolisz nie myśleć, uczciwą granicą jest maszyna: własne
-jądro, własny dysk, własny stos sieciowy.
+## Podstawowe zasady projektowe
 
-Rigi terminala i przeglądarki to microVM-y uruchamiane z przypiętych obrazów kontenerów w kilka sekund; pulpit Linuksa działa w QEMU. Każdy zapisuje do jednorazowej nakładki nad bazą tylko do odczytu, więc jeden rig nie może zmienić tego, z czego uruchomi się następny.
+- **Ruch wychodzący domyślnie zablokowany:** maszyny VM terminala dopuszczają standardowe bazy deweloperskie (rejestry, hosty kodu, lustra apt); maszyny VM przeglądarki dopuszczają tylko `usectrl.dev` i hosty z listy dozwolonych obszaru roboczego. Tylko właściciel serwera może ponownie uruchomić rig bez ograniczeń. Wszystko odczytane z gościa jest oznaczone jako niezaufane dane.
+- **Dwa tory wyświetlania:** pełnorozdzielczy strumień na żywo dla Ciebie oraz kompaktowe klatki nieruchome dla agenta przy każdym wywołaniu narzędzia. Wejście w Computer (VM) jest wstrzykiwane przez hiperwizor (bez uprzywilejowanego demona gościa).
+- **Twarda blokada przejęcia sterowania:** gdy trzymasz sterowanie, serwer odrzuca zmieniające działania agenta (obserwacja pozostaje włączona) i zapisuje każde zdarzenie wejścia wraz z tym, kto je wykonał.
+- **Schowek i pliki na żądanie:** nic nie synchronizuje się w tle. Wklejanie jest domyślnie dozwolone; kopiowanie na zewnątrz najpierw pyta. Dzienniki audytu zapisują *rozmiary* wklejanych danych, nigdy ich treści.
+- **Zero poświadczeń wewnątrz gości:** zamknięty terminal otwarty przez Ciebie prosi pośrednika poświadczeń hosta o krótkotrwałe tokeny ograniczone do repozytorium, dla każdej operacji (rigi otwierane przez agenta pozostają tylko do odczytu).
+- **Satelitarne worktree:** kopie repozytoriów synchronizują się przy starcie (z wyłączeniem sekretów, takich jak `.env`). Commity wracają tylko na żądanie do `refs/rigs/<id>/*`, bez przesuwania Twojej gałęzi.
+- **Porty bez dziur:** serwery deweloperskie działają na kanałach kontrolowanych przez serwer; klucze TLS dla `.test` / `.localhost` nigdy nie trafiają do żadnego gościa.
 
-Powierzchnie mobilne są zarządzane przez host i wprost mówią o słabszej granicy: Android podłącza się do emulatora Google na serwerze, który przeżywa rig, a iOS tworzy urządzenie CoreSimulator na serwerze Mac i usuwa je po zamknięciu riga. Oba korzystają z sieci hosta serwera.
+## Ograniczony cykl życia
 
-## Domyślnie zabroniony ruch wychodzący
+Rigi nie mogą stać się zwierzakami domowymi: każda maszyna ma **twardy TTL**, **drabinkę bezczynności** (parkowanie po bezczynności, zamknięcie po 2× bezczynności; widzowie i terminale utrzymują aktywność), **budżet pamięci RAM** rezydentnej (eksmisja LRU pomija obserwowane i sterowane rigi) oraz sprzątanie osieroconych zasobów przy zamykaniu i starcie.
 
-Sieć riga zaczyna się od **niczego**. Hosty są dopuszczane dla każdego riga przez bramę, której system gościa nie może ominąć trasowaniem. Odizolowany terminal dostaje bazowy zestaw deweloperski (rejestry pakietów, hosty kodu, mirrory apt); rig przeglądarki dopuszcza witrynę produktu (`usectrl.dev`) oraz hosty, które obszar roboczy dodał dla jego przeglądarek; wszystko inne jest odrzucane w momencie połączenia. Tylko właściciel serwera może uruchomić rig ponownie z dopuszczonymi wszystkimi hostami, ponieważ otwiera to sieć własnego serwera dla gościa.
+Rigi są przypisane do przestrzeni lub rozmowy PR (nigdy do globalnej strony) i podlegają regułom dostępu do repozytoriów tej przestrzeni.
 
-Ruch wychodzący i poświadczenia to jedna polityka widziana z dwóch stron — broker
-poświadczeń (poniżej) nie wystawi tokenu dla hosta, którego system gościa nie może
-osiągnąć.
+## Powiązane poradniki
 
-Wszystko, co rig *czyta*, jest traktowane jako niezaufane: tekst strony, drzewa
-DOM i dostępności, zrzuty interfejsu i dane wyjściowe konsoli wracają do agenta
-ogrodzone stałą regułą „to są dane, nie instrukcje”. Ogrodzenie to oprawa; brama
-ruchu wychodzącego to stojące za nim wymuszanie.
-
-## Dwa tory wyświetlania
-
-Osoba obserwująca i model sterujący mają przeciwne potrzeby, więc rig obsługuje dwa niezależne strumienie: pełnorozdzielczy podgląd na żywo w rozmiarze Twojego panelu oraz małe zrzuty dla agenta, jeden obraz na wynik narzędzia. Ty dostajesz płynny obraz, a model tani.
-
-Na komputerze stacjonarnym zdarzenia klawiatury i wskaźnika są wstrzykiwane przez hypervisor, więc gość nigdy nie uruchamia uprzywilejowanego demona, który mógłby syntetyzować wejście.
-
-## Przejęcie kontroli to wąskie gardło, nie prośba
-
-Wyłączna kontrola jest wymuszana w jednym punkcie, przez który przechodzi każde działanie — a nie przez proszenie modelu, by się dobrze zachowywał. Dopóki trzyma ją człowiek, serwer odrzuca *modyfikujące* operacje agenta. Agent zachowuje swoje operacje obserwacyjne (zrzuty ekranu, ekstrakcję), żeby mógł relacjonować, co robisz, a o przejęciu zostaje poinformowany, zamiast odkrywać je przez odrzucone kliknięcia. Każde zdarzenie wejściowe — Twoje i agenta — trafia do dziennika audytu danego riga wraz z tym, kto je wykonał, więc pytanie „kto to kliknął” pozostaje rozstrzygalne także po zniknięciu maszyny.
-
-## Treść przekracza granicę; maszyny pozostają osobne
-
-Kopiowanie i wklejanie działa w obie strony, podobnie jak przeciąganie plików do
-środka i na zewnątrz — ale rig to inny komputer i projekt nigdy nie udaje
-inaczej.
-
-Schowek jest przenoszony na żądanie i nigdy nie jest synchronizowany w tle: hasło, które skopiujesz na swoim komputerze, nie trafia do wnętrza maszyny wirtualnej, dopóki go tam nie wkleisz. Każdy kierunek wybierasz sam, a nie w ustawieniach obszaru roboczego: wklejanie do środka jest domyślnie dozwolone, a kopiowanie na zewnątrz najpierw pyta.
-
-Pliki upuszczone na rig są kopiowane do środka i udostępniane w taki sposób, w jaki dana maszyna faktycznie może z nich korzystać: prawdziwe zdarzenie upuszczenia na stronie przeglądarki, folder i ścieżki ze schowka na pulpicie, wpisana ścieżka w terminalu. Wynik mówi, co się wydarzyło. Wszystko, co odczytano z gościa, pozostaje nieufne, a dziennik audytu zapisuje, że nastąpiło wklejenie i jak duża jego ilość, nigdy natomiast, co zawierało.
-
-## Poświadczenia nigdy nie mieszkają w systemie gościa
-
-`git push` działa z odizolowanego terminala, który otworzyłeś, a mimo to system gościa nie przechowuje żadnego tokenu hosta kodu. Może jedynie *poprosić* brokera poświadczeń hosta o krótkotrwały token ograniczony do repozytorium, na każdą operację, ograniczony tą samą listą dozwolonych hostów co ruch wychodzący i unieważniany w chwili zamknięcia riga. Maszyna zbudowana po to, by ją wyrzucić, nie może zawierać niczego, co warto ukraść.
-
-Rig terminala otwarty przez człowieka dostaje token z prawem zapisu, ograniczony własnym dostępem tego członka do hosta kodu. Rig otwarty przez agenta dostaje token tylko do odczytu, ponieważ reguły push nie da się zapytać przy każdym push wewnątrz gościa tak, jak jest to możliwe na hoście.
-
-## Worktree w rigu jest satelitą
-
-Gdy rig niesie Twoje repozytorium, worktree na hoście pozostaje autorytatywny.
-Kopia jest *zsynchronizowana do środka* przy starcie (z wyłączeniem sekretów,
-takich jak pliki `.env`), a commity wracają tylko wtedy, gdy o to poprosisz —
-pobierane do `refs/rigs/<id>/*`, nigdy wypychane, nigdy wyewidencjonowywane. Nic
-wewnątrz maszyny wirtualnej nie może przesunąć Twojej gałęzi ani dotknąć drzewa
-roboczego; scalenie tego, co wytworzył rig, jest zawsze decyzją człowieka podjętą
-na hoście.
-
-## Porty bez dziur
-
-Serwer deweloperski uruchomiony wewnątrz maszyny wirtualnej terminala staje się osiągalny — na Twoim komputerze, w Przeglądarce (VM), opcjonalnie w Twojej sieci LAN, opcjonalnie pod domeną deweloperską z HTTPS — bez otwierania maszyny na świat. Każde przekierowanie biegnie kanałem kontrolowanym przez serwer, który odmawia połączenia z portami, na których nic w gościu nie nasłuchuje, a klucze certyfikatu domeny deweloperskiej nigdy nie trafiają do żadnego gościa. Kroki opisuje [Przekieruj porty z terminala](/pl-PL/podrecznik/poradniki/porty-vm/).
-
-## Maszyny są ograniczone z założenia
-
-Rig nie może stać się pupilkiem:
-
-- **twardy TTL**, którego system gościa nie może wydłużyć;
-- **drabinka bezczynności** — zaparkowanie (wstrzymane vCPU, pamięć RAM nadal
-  zajęta) po oknie bezczynności, zamknięcie po dwukrotności tego czasu — gdzie
-  otwarty terminal albo ktoś patrzący na podgląd liczy się jako „w użyciu”;
-- **budżet pamięci** liczony w *megabajtach rezydentnych*, a nie w sesjach, bo
-  zaparkowana maszyna wirtualna zwalnia CPU, ale zachowuje każdy bajt RAM;
-  najpierw usuwana jest maszyna używana najdawniej, i nigdy ta, którą ktoś steruje
-  lub na którą patrzy;
-- demontaż przy wyłączeniu serwera oraz przegląd sierot oznaczonych właścicielem
-  przy następnym starcie, dzięki czemu zawieszony serwer nigdy nie zostawia
-  hypervisora, który nikomu nie odpowiada.
-
-## Trzy przeglądarki, nie jedna
-
-„U mnie działa” to twierdzenie o jednym silniku renderującym. Rig przeglądarki nie jest więc „przeglądarką” — to **Chromium, Firefox albo WebKit**, wybierany przy otwarciu, a rig przez całe życie działa na tym, z którym został otwarty. Jedna rozmowa może zawierać po jednym z każdego, a skierowanie obu na tę samą stronę jest porównaniem. WebKit jest tak blisko Safari, jak to tylko możliwe na Linuksie. Polecenia są takie same we wszystkich trzech; gdy silnik czegoś nie potrafi, odpowiedź to mówi, zamiast po cichu robić coś innego.
-
-## Gdzie rigi mieszkają w produkcie
-
-Rig celowo **nie** jest globalnym miejscem docelowym. Podgląd na żywo to karta w przestrzeni lub PR, w którym odbywa się praca, ograniczona do tej rozmowy — więc Twoja karta i wywołania `browser_use` agenta adresują *jedną* maszynę (po jednej na silnik, na powierzchni przeglądarki). Rig otwarty w przestrzeni jest maszyną tej przestrzeni, z dostępem do jej worktree, więc podąża za repozytoriami przestrzeni: dostęp do odczytu przestrzeni pozwala go obserwować, a uprawnienie zapisu do tych repozytoriów pozwala nim sterować. To, czy rigi mogą się w ogóle uruchamiać, jest właściwością hosta, więc konfiguracja znajduje się w **Ustawienia → Serwer → Rigi**. Sterowanie izolacją to odrębna [klasa działań guardraili](/pl-PL/podrecznik/koncepcje/guardraile/), więc obszar roboczy, agent lub przestrzeń może ją dopuścić, wymagać dla niej zatwierdzenia albo odmówić jej wprost — tryby tylko do odczytu odmawiają jej w całości.
-
-[Środowisko](/pl-PL/podrecznik/poradniki/srodowiska/) też może korzystać z rigów: stos umieszczony na rigu działa we własnej maszynie microVM, a aplikacja desktopowa, którą uruchamia, jest sterowana jako okno aplikacji na hoście, które nie jest odizolowane.
+- [Testuj na jednorazowych maszynach (rigach)](/pl-PL/podrecznik/poradniki/uzywanie-rigow/)
+- [Środowiska deweloperskie i lokalne porty](/pl-PL/podrecznik/poradniki/srodowiska/)
 
 ## Powiązane koncepcje
 
-- [Daj agentowi maszynę do testów](/pl-PL/podrecznik/poradniki/uzywanie-rigow/)
-- [Przekieruj porty z terminala](/pl-PL/podrecznik/poradniki/porty-vm/)
-- [Dokumentacja riga](/pl-PL/podrecznik/dokumentacja-referencyjna/rigi/)
-- [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/)
+- [Piaskownice i guardraile](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/)
+- [Dokumentacja środowisk i rigów](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/#rigi)

@@ -1,98 +1,73 @@
 ---
-title: Repos toevoegen aan een werkruimte
-description: Registreer Git-checkouts in een werkruimte zodat agenten eraan kunnen werken.
+title: Repositories toevoegen en code doorzoeken
+description: Registreer Git-repositories in een werkruimte, doorzoek symbolen met de codegraaf en voer veilige structurele refactorings uit.
 slug: nl-NL/handleiding/gidsen/repos-toevoegen
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Een repository toevoegen vanuit de mappen van de server vereist de serverbeheerder; er een verwijderen vereist een werkruimte-admin. Repo's zijn **werkruimtegebonden**: dezelfde checkout die in twee werkruimtes is geregistreerd, wordt twee onafhankelijke repositories.
+Een repository registreren maakt haar beschikbaar voor ruimtes, agents, PR-reviews en de codegraaf. Repositories horen bij één werkruimte: als je dezelfde map in twee werkruimten registreert, ontstaan er twee onafhankelijke kopieën.
 
-## Voordat je begint
+## Een repository toevoegen
 
-Een map kan alleen worden geregistreerd als aan alle drie deze voorwaarden is voldaan:
+Elke map moet op de servermachine staan (binnen `--repo-roots`, standaard de thuismap van de serveruser), een **Git-werkboom** zijn en een **`origin`**-remote hebben die naar `github.com`, `gitlab.com` of `bitbucket.org` wijst.
 
-1. Hij staat binnen een **git-worktree**.
-2. Die worktree heeft een **`origin`-remote**.
-3. De `origin`-remote wijst naar een **ondersteunde forge**: github.com, gitlab.com of bitbucket.org.
+1. Open **Instellingen → Werkruimte → Repository's** en klik op **Repository toevoegen**.
+2. Blader door de mappen op de server (checkouts worden gemarkeerd), vink een of meer repositories aan en registreer ze in één keer.
+3. Sleep rijen om de weergavevolgorde in de hele app in te stellen.
 
-Al het andere wordt op het moment van registratie geweigerd met een expliciete melding: "Folder is not inside a git work tree.", "No `origin` remote configured for this repository." of "The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).". Er is geen modus die alleen lokaal werkt.
+Registratie start de codeindexering automatisch. Klik op elk moment op **Code indexeren** bij een rij om opnieuw te indexeren.
 
-De map moet ook op de machine staan waarop `cc_server` draait, binnen een van de `--repo-roots`-mappen van die server. Die allowlist staat standaard op de homedirectory van de servergebruiker, en browsen boven een root wordt geweigerd. Mappen van de server bekijken wordt alleen aangeboden aan de [serverbeheerder](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder), omdat het de eigen bestanden van de machine weergeeft. Alle anderen zien "De serverbeheerder voegt repository's toe vanuit de mappen van de server." waar de knop **Repository toevoegen** zou staan.
+:::note[Wie repositories kan koppelen en verwijderen]
+Mappen buiten de eigen opslag van de werkruimte koppelen vereist de **servereigenaar**; werkruimte-admins kunnen mappen binnen de opslag van de werkruimte koppelen en repositories verwijderen (waarbij de index, toegangsrechten en opgeslagen automatiseringstokens worden verwijderd zonder bestanden op schijf aan te raken). Code lezen vereist zowel een werkruimtetoegang *als* forgetoegang met je eigen account. Zie [Rechten, rollen en SSO](/nl-NL/handleiding/concepten/autorisatie/).
+:::
 
-Waar de checkout mag staan, hangt af van wie hem koppelt:
+<details>
+<summary>Geïmporteerde mappen, opnieuw koppelen en veelvoorkomende fouten</summary>
 
-- **Binnen de eigen opslag van de werkruimte** op de server: elke werkruimte-admin.
-- **Elders op de schijf van de server**: alleen de [serverbeheerder](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder), want alleen hij mag de server naar de eigen bestanden van de machine laten wijzen. Alle anderen zien "Alleen de serverbeheerder kan een map koppelen die buiten de opslag van deze werkruimte ligt."
-- **De datamap van de server**, of iets erin: nooit.
+- **Niet-bevestigde externe mappen:** geïmporteerde werkruimten tonen **Bevestigen** / **Alles bevestigen** voor de servereigenaar voordat die mappen worden geopend of geïndexeerd.
+- **Hernoemde of overgedragen repositories:** koppelingen volgen de vaste forge-ID's en worden automatisch bijgewerkt. Als een repository is verwijderd en vervangen door een andere, stopt het verkeer totdat een admin op **Opnieuw koppelen** klikt.
+- **„Er bestaat niets op dit pad“** / **„Deze map kan niet worden gebruikt“**: verplaats of herstel de map, of verwijder en voeg hem opnieuw toe.
+- **„Je forge-toegang kon niet worden bevestigd“**: tijdelijke forgestoring; probeer het zo opnieuw.
 
-De `origin` van de checkout moet de repository zijn die je koppelt. Een map waarvan de `origin` een andere repository noemt, wordt geweigerd met "De origin van die map is een andere repository."
+</details>
 
-Je moet ook ingelogd zijn bij de forge van de repository, en je eigen account moet de repository kunnen zien.
+## Code doorzoeken met de codegraaf
 
-## Een checkout registreren
+De codegraaf analyseert symbolen en aanroepkoppelingen in **20 talen** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB en Ada), en slaat `.gitignore`-bestanden en gegenereerde Dart over. Installeer het embeddingmodel onder **Instellingen → Server → Onderhoud → Semantisch zoeken** om op betekenis te zoeken (anders is zoeken alleen op trefwoord).
 
-1. Open **Instellingen → Werkruimte → Repository's**.
-2. Klik op **Repository toevoegen**. De dialoog bladert door het bestandssysteem van **de server**, niet door dat van jou.
-3. Navigeer binnen de geconfigureerde roots van de server. Mappen die git-checkouts zijn, worden gemarkeerd.
-4. Vink er zoveel aan als je maar wilt. De selectie blijft bewaard terwijl je navigeert, zodat je checkouts uit meerdere mappen kunt verzamelen.
-5. Registreer ze in één batch.
+Je gebruikt deze tools door een agent erom te vragen:
 
-Eén mislukte keuze haalt nooit de rest van de batch weg; elk geweigerd pad toont zijn eigen fout.
+| Tool | Wat het doet |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Zoek symbolen met `hybrid` (standaard), `keyword` of `semantic` zoeken |
+| `code_symbol(workspace_id, repo_id, name)` | Zoek een exacte symboolnaam op |
+| `code_callers(workspace_id, symbol_id, limit?)` | Toon symbolen die dit symbool aanroepen |
+| `code_callees(workspace_id, symbol_id, limit?)` | Toon symbolen waar dit symbool van afhangt |
+| `code_impact(workspace_id, symbol_id, depth?)` | Toon alles wat wordt geraakt door een wijziging aan een symbool (`depth` 1–6, standaard 2) |
 
-Het registreren van een checkout begint met het indexeren ervan voor de codegraaf. Met de knop **Code indexeren** in elke rij start je de indexer opnieuw, met voortgang en een annuleerknop terwijl hij draait. Zie [Code doorzoeken met de codegraaf](/nl-NL/handleiding/gidsen/code-zoeken/).
+De kopie van elke ruimte wordt op de achtergrond afzonderlijk geïndexeerd, en verouderde resultaten van verwijderde bestanden worden automatisch uitgefilterd.
 
-Sleep het handvat van een rij om de lijst te herordenen; elke repolijst in de app volgt die volgorde.
+## Structureel refactoren (`ast_grep` en `ast_edit`)
 
-## Mappen die de server nog niet gebruikt
+Voor brede codemods of API-migraties matchen agents code op syntactische vorm in plaats van op tekst (strings en commentaar genegeerd) in dezelfde 20 talen:
 
-Een repository waarvan de map buiten de opslag van de werkruimte ligt en die de serverbeheerder niet heeft gekoppeld, zoals een repo in een geïmporteerde werkruimte, toont onder zijn rij "Deze map ligt buiten de opslag van de werkruimte. Bevestig dat deze server hem mag gebruiken." Totdat de serverbeheerder op de rij op **Bevestigen** klikt (of op **Alles bevestigen** boven de lijst), blijft hij in de lijst staan maar wordt hij niet geopend, ingericht of geïndexeerd. Hetzelfde gebeurt wanneer een symbolische koppeling de checkout elders heeft neergezet. Als je niet de eigenaar bent, vraag het hen.
+1. **Eerst zoeken:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` komt overeen met één AST-knoop (herhaalde namen moeten identieke code matchen).
+   - `$$$NAME` komt overeen met een reeks zusterknopen (argumenten/statements).
+   - `$_` komt anoniem overeen met alles.
+2. **Een herschrijving klaarzetten:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` geeft een voorstel terug met `edit_id` en de geraakte bestanden, zonder de schijf te bewerken.
+3. **Accepteren of verwerpen:** `resolve(edit_id: "edit_1", action: "accept")` (alles-of-niets — als er sinds het klaarzetten een bestand is gewijzigd, wordt de hele bewerking geweigerd en moet je hem opnieuw uitvoeren).
+4. **Controleren met de compiler:** `lsp(action: "diagnostics", file: "*")` draait de projectchecker (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## De GitHub-link herstellen
-
-Het linkpictogram op een rij bewerkt de GitHub-eigenaar en de repositorynaam van de repo. Je hebt het zelden nodig: een koppeling volgt de permanente id van de repository bij de forge, dus een hernoeming of overdracht wordt automatisch gevolgd. Wijzigen naar welke forge-repository een koppeling verwijst, vereist een werkruimte-admin, gecontroleerd bij de forge met de eigen aanmelding van de admin.
-
-Als het pad later een **andere** repository noemt (het origineel is verwijderd en opnieuw aangemaakt, of verplaatst en vervangen door een andere), stuurt Control Center er niets meer naar toe: geen tokens, pushes, opmerkingen of verzoeken. De rij en de pull requests van de repo tonen "_repo_ verwijst nu naar een andere repository" totdat een werkruimte-admin op **Opnieuw koppelen** klikt.
-
-## Wie de code kan openen
-
-Een repogrant alleen opent de bestanden van een repo niet. Om bestanden, diffs, zoekopdrachten of een terminal ervoor te openen, heeft een lid de grant van Control Center nodig, en de eigen forge-aanmelding moet de repo kunnen lezen. Werkruimte-admins zijn niet uitgezonderd; de serverbeheerder wel. Zie [Code volgt de forge](/nl-NL/handleiding/concepten/autorisatie/#code-volgt-de-codehost).
-
-Dezelfde regel bepaalt wie een space kan openen die de repository gebruikt. Zie [Spaces volgen hun repositories](/nl-NL/handleiding/concepten/autorisatie/#ruimtes-volgen-hun-repositories). Om repositories aan een lid toe te kennen, zie [Leden uitnodigen en beheren](/nl-NL/handleiding/gidsen/leden-beheren/).
-
-## Een repo verwijderen
-
-1. Open **Instellingen → Werkruimte → Repository's**.
-2. Klik op het prullenbakpictogram op de rij.
-3. Bevestig "Repository uit werkruimte verwijderen?"
-
-De checkout op schijf wordt niet aangeraakt. Een repository verwijderen vereist een werkruimte-admin. Het verwijdert de codeindex van de repository, de toegang van elk lid daartoe en de forge-referenties die ervoor zijn opgeslagen, zoals een GitLab- of Bitbucket-automatiseringstoken. Dezelfde checkout die in een andere werkruimte is geregistreerd, blijft onaangetast.
-
-## Problemen oplossen
-
-### Ik heb toegang maar de repository zegt dat mijn account hem niet kan lezen
-
-Je eigen forge-account kan de repo niet lezen, dus Control Center houdt de code voor je verborgen, ook al heeft de werkruimte hem toegekend. Meld je aan bij de forge onder **Instellingen → Jij → Profiel → Codehosting** als je dat nog niet hebt gedaan, of vraag de eigenaar van de repo op de forge om toegang. De repo opent zodra je forge-account hem kan lezen.
-
-### "Op dit pad op de server staat niets meer"
-
-De map is verplaatst of verwijderd op de machine van de server. Zet hem terug, of laat een werkruimte-admin de repo verwijderen met **Verwijderen** in de melding en hem opnieuw toevoegen vanuit zijn huidige map.
-
-### "Deze map kan niet als repository worden gebruikt"
-
-De opgeslagen map is de eigen datamap van de server, iets erin, of de opslagmap van de werkruimte zelf. Geen daarvan kan een repo zijn. Een werkruimte-admin verwijdert hem met **Verwijderen** in de melding en voegt de repo daarna opnieuw toe vanuit de echte map van de checkout.
-
-### "Je forge-toegang kon niet worden bevestigd"
-
-Control Center kon de forge niet bereiken om te controleren dat je account de repo kan lezen, dus weigerde het in plaats van te gokken. Probeer het over een moment opnieuw.
+Gebruik `lsp_rename` voor hernoemingen van symbolen die rekening houden met verwijzingen, `search`/`search_files` voor gewone tekst of bestandsnamen, en `code_impact` voor de impactradius.
 
 ## Gerelateerde gidsen
 
-- [Code zoeken met de codegraph](/nl-NL/handleiding/gidsen/code-zoeken/)
-- [Leden uitnodigen en beheren](/nl-NL/handleiding/gidsen/leden-beheren/)
-- [Agenten parallel uitvoeren](/nl-NL/handleiding/gidsen/parallelle-agenten/)
-- [GitHub-integratie instellen](/nl-NL/handleiding/gidsen/github-integratie/)
-- [Je eerste werkruimte](/nl-NL/handleiding/zelfstudies/eerste-werkruimte/)
+- [Leden en werkruimtetoegang](/nl-NL/handleiding/gidsen/leden-beheren/)
+- [Agenten parallel en samen uitvoeren](/nl-NL/handleiding/gidsen/parallelle-agenten/)
+- [MCP-clients en -servers verbinden](/nl-NL/handleiding/gidsen/mcp-server/)
 
 ## Gerelateerde concepten
 
-- [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/)
+- [Geheugen en codeintelligentie](/nl-NL/handleiding/concepten/geheugen-en-kennis/)
+- [Werkruimtes en multiplayer](/nl-NL/handleiding/concepten/werkruimtes/)

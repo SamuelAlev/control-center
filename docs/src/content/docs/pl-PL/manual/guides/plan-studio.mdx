@@ -1,83 +1,59 @@
 ---
-title: Pracuj w Plan Studio
-description: Przeglądaj, edytuj, szacuj, porównuj i zatwierdzaj plan w edytorze Plan Studio oraz uruchamiaj sparametryzowane playbooki.
+title: Tryb planu i Plan Studio
+description: Poproś agenta o ustrukturyzowany plan lub całościową orkiestrację zespołu, sprawdź koszt i ryzyko w Plan Studio i zatwierdź raz, aby uruchomić.
 slug: pl-PL/podrecznik/poradniki/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Czym są orkiestracje i dokumenty planów, opisują [Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/) i [Używaj trybu planu](/pl-PL/podrecznik/poradniki/tryb-planu/).
+Gdy zadanie jest zbyt duże lub ryzykowne, by od razu wchodzić w edycje, poproś najpierw o plan. Control Center ma dwa przepływy planowania, oba przeglądane w **Plan Studio**:
 
-## Otwieranie planu
+- **Tryb planu (`/plan`):** jeden agent bada w trybie tylko do odczytu i składa plan krok po kroku, który po zatwierdzeniu wykonuje się w tej samej rozmowie.
+- **Orkiestracja (tryb `Orchestrate`):** orkiestrator (zwykle agent CEO) dzieli duży cel na role, podzgłoszenia, opcjonalne badania lub dyskusję oraz syntezę — zatwierdzenie zamienia to w uruchamialny potok.
 
-Plan należy do rozmowy, która go utworzyła: naciśnij **Otwórz** w wierszu planu w rozmowie, a Plan Studio otworzy się jako karta edytora obok rozmowy.
+## Tryb planu (`/plan`)
 
-Aby zobaczyć wszystkie plany, wybierz **Plany** w palecie poleceń (⌘K).
+Przełącz rozmowę w tryb **Plan** za pomocą listy trybów (dolny lewy róg pola wiadomości), `Shift+Tab` albo `/plan <request>`.
 
-**Dokument planu** otwiera się tylko do odczytu, a nad grafem znajdują się pytania doprecyzowujące, które zadał agent, i odpowiedzi, które otrzymał; sprawdzasz go, szacujesz i zatwierdzasz lub odrzucasz, a zatwierdzony dokument pokazuje bieżący stan każdego kroku.
+1. Agent czyta pliki i zadaje pytania doprecyzowujące, niczego nie edytując.
+2. Składa w czacie kartę planu o strukturze (uruchomienie, które zakończy się bez `submit_plan`, wyświetla widoczne ostrzeżenie — przeczytaj je, a nie tylko odznakę *zakończone*).
+3. Kliknij **Otwórz**, aby zajrzeć do planu w Plan Studio (otwiera się automatycznie, jeśli pojawi się w ciągu 30 s, gdy go obserwujesz).
+4. **Poprawki:** odpowiedz w czacie, gdy plan czeka na zatwierdzenie, aby poprosić o zmiany.
+5. **Zatwierdzenie:** kliknij **Zatwierdź i uruchom** (w czacie) albo **Zatwierdź plan** (w Plan Studio). Rozmowa wraca do trybu **Agent** i wykonuje każdy krok bezpośrednio w wątku.
 
-## Edytowanie DAG
+## Uruchamianie orkiestracji
 
-Możesz edytować **orkiestrację**, dopóki jest proponowana. Kanwę obsługuje się z klawiatury:
+1. Otwórz lub utwórz przestrzeń z **kotwicą zgłoszenia** i przełącz tryb rozmowy na **Orkiestruj** (opcjonalnie).
+2. Wspomnij orkiestratora przez `@` (np. `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Kliknij **Otwórz** na karcie propozycji, aby przejrzeć, edytować i oszacować ją w Plan Studio.
+4. Kliknij **Zatwierdź plan** (wymaga dostępu do zapisu do repozytoriów przestrzeni). Zatwierdzenie zatrudnia nowe role, tworzy zespół i projekt oraz uruchamia deterministyczny potok działający w twoim imieniu.
+5. Śledź postęp na zgłoszeniu kotwiczącym, w wierszu planu przestrzeni albo na stronie uruchomienia **Potoki**. Jeśli wydatki osiągną budżet planu, plan wstrzymuje się, dopóki nie klikniesz **Podnieś limit**. Zatrzymaj wcześniej przyciskiem **Anuluj orkiestrację** / **Anuluj uruchomienie**.
 
-1. Naciśnij **n**, aby dodać krok. Pojawia się zaznaczony jako „Nowy krok”; zmień jego nazwę w inspektorze po prawej.
-2. Naciśnij **e** na kroku, który musi uruchomić się pierwszy, a następnie kliknij krok zależny (albo zaznacz go i naciśnij **Enter**), aby połączyć zależność.
-3. Naciśnij **x**, aby odciąć najnowszą zależność zaznaczonego kroku, albo przełącz dokładne zależności w edytorze zależności inspektora.
-4. Naciśnij **Usuń**, aby usunąć zaznaczony krok.
+## Praca w Plan Studio
 
-W inspektorze możesz też edytować opis kroku, rolę i schemat wyjścia. Edycje zapisują się jako nowa wersja po krótkiej pauzie; błąd walidacji (pokazywany na pasku zatwierdzania) blokuje zapis, dopóki go nie poprawisz.
+Otwórz dowolny plan z jego karty w rozmowie albo naciśnij `Cmd/Ctrl+K` → **Plany**. Dokumenty planów (z `/plan`) otwierają się tylko do odczytu; plan zawierający **orkiestrację** można edytować, dopóki jest proponowany:
 
-Kroki badawcze, dyskusyjne i syntezy są tylko do odczytu, tak samo jak każdy krok, którego praca już się wykonała.
+- **Edytuj graf (klawiatura):** `n` dodaje krok, `e` łączy zależność (potem kliknij cel albo naciśnij `Enter`), `x` usuwa najnowszą zależność, a `Delete` usuwa zaznaczony krok. Opisy, role i schematy wyjściowe edytujesz w prawym inspektorze (kroki badań, dyskusji, syntezy i już uruchomione są tylko do odczytu).
+- **Oszacuj koszt, czas i ryzyko:** kliknij **Szacunek** w pasku zatwierdzania, aby zobaczyć zakresy kosztu i czasu dla każdego kroku oraz zasięg zmian (*„Brak historii”* oznacza nieznane, a nie tanie).
+- **Porównaj i przywróć wersje:** otwórz **Wersje** po lewej, aby porównać rewizje albo przywrócić proponowany plan.
+- **Zatwierdź lub wznów:** **Zatwierdź plan**, **Odrzuć**, **Kontynuuj węzeł** (dla wstrzymanego kroku) albo **Anuluj uruchomienie**. Na **telefonie** możesz zatwierdzać pojedyncze kroki (**Zatwierdź zaznaczone i uruchom**) i później poszerzać zakres (**Zatwierdź dodatkowe kroki**).
 
-Jeśli orkiestrator poprawił plan podczas twojej edycji, zapis zostanie odrzucony z komunikatem "The plan moved on". Otwórz ponownie bieżącą wersję i wykonaj edycję od nowa.
+## Uruchom playbook
 
-## Odczytywanie szacunków kosztu, czasu i ryzyka
+**playbook** to zapisany szablon planu z symbolami zastępczymi `{{param}}`:
 
-Naciśnij **Oszacuj** na pasku zatwierdzania.
+1. W sekcji **Playbooki** w centrum planów (albo `Cmd/Ctrl+K`) kliknij **Uruchom** przy playbooku.
+2. Wypełnij jego parametry, wybierz **Zakotwiczone zgłoszenie** i kliknij **Zaproponuj plan**.
 
-- Każdy krok dostaje plakietkę z zakresem kosztu i liczbą poprzednich uruchomień, na których się opiera, albo „Brak historii”, gdy jego rola nigdy się nie uruchomiła. Zaznacz krok, aby zobaczyć jego zakres czasu trwania i zasięg zmian (pliki i symbole, których dotyczy), albo „nieznany”, gdy krok nie wskazuje żadnych.
-
-„Brak historii” traktuj jako „nikt nie wie”, a nie jako „tanie”. Budżet obejmuje też uruchomienie, gdy już działa; zobacz [Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/#budżet-wstrzymuje-uruchomienie).
-
-## Porównywanie wersji z wcześniejszą propozycją
-
-Każda edycja i każda wersja utworzona przez orkiestratora dopisuje się do panelu **Wersje** po lewej stronie planu orkiestracji.
-
-1. Kliknij wersję, aby porównać ją z bieżącą propozycją.
-2. Jeśli plan wciąż jest proponowany, kliknij ikonę cofnięcia przy wersji, aby do niej wrócić.
-
-## Zatwierdzanie, odrzucanie i rozszerzanie planu
-
-**Zatwierdź plan** na pasku zatwierdzania zatwierdza każdy krok; **Odrzuć** odrzuca plan. Zatwierdzanie, zapisywanie wersji, **Zatwierdź wybrane** i **Kontynuuj węzeł** wymagają dostępu do zapisu do repozytoriów przestrzeni.
-
-Gdy orkiestracja się wykonuje, pasek się zmienia:
-
-- Jeśli krok zatrzymał się w trakcie uruchomienia, aby o coś zapytać, zaznacz go
-  i naciśnij **Kontynuuj węzeł**, aby go wznowić.
-- Naciśnij **Anuluj uruchomienie**, aby zatrzymać całą orkiestrację.
-
-**Kontynuuj węzeł** i **Zatwierdź wybrane** należą do osoby, w imieniu której działa uruchomienie (a gdy działa ono w imieniu nikogo, do administratora obszaru roboczego). Wykonywany dokument planu oferuje tylko **Anuluj uruchomienie**.
-
-Na telefonie **Plany** wyświetla dokumenty planów obszaru roboczego. Tam możesz zatwierdzić cały plan albo tylko wybrane kroki (**Zatwierdź wybrane i uruchom**), a także zatwierdzić więcej kroków później (**Zatwierdź dodatkowe kroki**).
-
-## Uruchamianie playbooka z parametrami
-
-Playbook to zapisany szablon planu z symbolami zastępczymi `{{param}}` w celu, tytułach kroków, opisach i promptach.
-
-1. W sekcji **Playbooki** centrum naciśnij **Uruchom** przy playbooku (albo wybierz playbook w palecie ⌘K).
-2. Wypełnij parametry.
-3. Wybierz **Zakotwiczone zgłoszenie**, względem którego plan jest proponowany, a następnie naciśnij **Zaproponuj plan**.
-
-Uruchomienie playbooka tylko **proponuje** plan: otwiera się on w Plan Studio jako proponowany, a nic się nie wykonuje, dopóki go nie zatwierdzisz.
-
-Agenci tworzą i uruchamiają playbooki za pomocą narzędzi MCP `create_playbook` i `run_playbook`; zobacz [dokumentację narzędzi MCP](/pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp/).
+Uruchomienie playbooka tylko proponuje plan — nic się nie wykonuje, dopóki go nie zatwierdzisz.
 
 ## Powiązane poradniki
 
-- [Używaj trybu planu](/pl-PL/podrecznik/poradniki/tryb-planu/): jak agent tworzy dokument planu za pomocą `submit_plan`
-- [Uruchom orkiestrację](/pl-PL/podrecznik/poradniki/uruchamianie-orkiestracji/): cykl życia zatwierdzenia jednokrotnego od strony rozmowy
-- [Utwórz potok](/pl-PL/podrecznik/poradniki/tworzenie-potoku/): gdy potrzebujesz logiki, której playbook nie wyrazi
-- [Monitoruj uruchomienia potoków](/pl-PL/podrecznik/poradniki/monitorowanie-potokow/): widok silnika na zatwierdzony plan
+- [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/)
+- [Potoki i wyzwalacze](/pl-PL/podrecznik/poradniki/tworzenie-potoku/)
+- [Długotrwałe cele](/pl-PL/podrecznik/poradniki/realizuj-cel/)
+- [Zgłoszenia i projekty](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
 
 ## Powiązane koncepcje
 
-- [Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/)
+- [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/)
+- [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/)

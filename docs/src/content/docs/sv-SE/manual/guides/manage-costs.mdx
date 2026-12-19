@@ -1,67 +1,64 @@
 ---
-title: Hantera kostnader
-description: Se vad dina agenter gör av med, sätt ett tak för en autonom körning och minska tokenanvändningen.
+title: Kostnader, observability och diagnostik
+description: Följ och begränsa agenternas utgifter, inspektera live-körningar och skriptloggar samt felsök agenter som inte startar.
 slug: sv-SE/handbok/how-to-guider/hantera-kostnader
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Varje agentkörning registrerar sina tokens och en uppskattad kostnad. Priserna kommer från katalogen på models.dev; en modell som katalogen inte kan prissätta, till exempel en lokal modell, registrerar **$0** medan dess tokenantal ändå registreras.
+Öppna **Observability** från sidofotens sidofält för att granska användning, kostnader, levande agenter, kvalitetsutvärderingar och kodkörningar i kodläge (läser de 2 000 senaste körningarna på servern). Priser hämtas från models.dev (omprissatta och lokala modeller registreras med **$0**).
 
-## Se vad du gör av med
+**Användningschipet** i namnlisten visar också live-planens kvotfönster och förbetalda saldon för anslutna konton.
 
-### Observability
+## Flikar i Observability
 
-Öppna **Observability** från sidofältets sidfot. Fliken **Användning** visar totala tokens och aktivitet över tid. Fliken **Insikter** är den huvudsakliga kostnadsvyn:
-
-- Diagram för aktivitet och kostnad, samt kostnad uppdelad på huvudagenten, dess subagenter och dess rådgivare
-- Agenterna med högst kostnad (de tio främsta, med en växel för alla). Välj en för att filtrera resten av fliken till den agenten
-
-Övriga flikar, och vilka körningar hubben läser, finns i [Läs om Observability](/sv-SE/handbok/how-to-guider/observerbarhet/).
-
-### Leverantörsplanens användning
-
-Användningschippet i namnlisten visar hur mycket av varje ansluten leverantörsplan du har använt, eller det återstående saldot på ett förbetalt konto. Öppna det för att se varje kontos användningsfönster och när de återställs. En leverantörs sida under **Inställningar → Server → Modellleverantörer** och menyradspanelen visar samma sak.
-
-### En enskild agents körningar
-
-**Inställningar → Arbetsyta → Agenter** → välj en agent → **Loggar** listar dess körningar. Den här fliken visar ingen kostnad; använd tabellen per agent på fliken **Insikter** för det.
-
-## Sätt ett kostnadstak för en autonom körning
-
-Dessa körningar har ett kostnadstak. En körning du startar genom att skicka ett meddelande har inget.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Körning | Tak |
+| Flik | Vad den visar |
 | --- | --- |
-| Ett måls segment | 5 dollar, eller det som återstår av målets budget om det är mindre |
-| Ett mål | 50 dollar om du inte anger `--budget <dollars>` |
-| Ett måls granskning | 2 dollar, eller det som återstår, debiterat målet |
-| En körning som ett schema eller en bevakning startar | 5 dollar; schemat stoppar vid sin egen kostnadsgräns (50 dollar om du inte anger `--budget`, eller arbetsytans standard) |
-| Granskningen efter ett mål, eller `/refine` | 1 dollar |
+| **Användning** | Totalt antal tokens, aktiva serier, 1-årig aktivitetskalender (Dagligen / Veckovis / Kumulativt), 7- och 30-dagarstrender och modellfördelning |
+| **Insikter** | Kostnadsdiagram filtrerade efter intervall, agent, modell, status och roll, **Kostnad per roll** (huvud / underagent / rådgivare), **Tokenmodell (5 axlar)**, främsta agenter, körlista och lokala räkningar av signaler för frustration |
+| **Live** | Körande agenter med live-transkript och **Avsluta agent**, flottans **Workers** och **Jobb**, samt lokala **Konfigurerade gränser** / mål (endast rådgivande, de stoppar inte körningar) |
+| **Kvalitet** | Utvärderingskampanjer för skills, benchmark för senaste körningarna (framgångsgrad, **Kostnad / uppgift**, försök, kopierbar Markdown-rapport) och utvärderingssviter |
+| **Kodkörningar** | Knappen längst upp till höger som listar varje [kodläge](/sv-SE/handbok/koncept/kodlage/)-skript, filtrerbart efter utfall, körning eller agent |
 
-- En körning med tak stoppas när dess prissatta utgifter når taket.
-- Ett mål som når sin budget stannar vid **Budgeten är slut** och återupptas bara med en högre budget, som bara den person som startade det kan ge.
-- En pipeline-körning som hålls vid sin orkestrerings tak väntar tills dess begärare trycker på **Höj gräns** på pipeline-körningens sida.
+## Begränsa autonoma utgifter och minska tokenanvändning
 
-## Minska tokenanvändningen
+Interaktiva chattomgångar har ingen hård gräns. Autonoma körningar tillämpar dessa gränser:
 
-- **Komprimera en lång konversation.** Skriv `/compact` för att vika äldre historik till en sammanfattning. Se [Konversationshistorik](/sv-SE/handbok/koncept/samtalshistorik/).
-- **Välj ansträngningsnivå.** Agentens **Resonemangsinsats** (**Inställningar → Arbetsyta → Agenter**) erbjuder de nivåer dess modell publicerar.
-- **Välj modell per agent.** En triageagent kan köra på en billig modell medan en arkitekturagent kör på en dyr.
-- **Leta efter körningar med orimligt många tokens.** Öppna avskriften för allt ovanligt i körlistan under **Insikter**. Vanliga orsaker är en lång systemprompt eller persona, en konversation som borde ha komprimerats, och en uppgift som borde ha delats upp i flera.
+| Körningstyp | Standardgräns |
+| --- | --- |
+| Mål (`--budget <dollars>`) | 50 USD totalt (5 USD per segment, 2 USD per granskning som debiteras målet) |
+| Schema- eller bevakningskörning | 5 USD per körning; schemagräns på 50 USD (eller `--budget` / arbetsytans standard) |
+| Granskning efter mål eller `/refine` | 1 USD |
+
+När en körning med gräns når taket stoppas den (**Budgeten är slut** för mål; **Höj gräns** för pipelinekörningar som hålls vid en orkestreringsgräns).
+
+**För att minska tokenanvändningen:** kör `/compact` i långa chattar, sänk **Resonemangsinsats** per agent, använd billigare modeller för triage- och syntesagenter, och granska avvikande transkript i **Insikter**.
+
+## Diagnostisera en agent
+
+Arbeta uppifrån och ned när en agent inte svarar eller misslyckas:
+
+1. **Körloggar:** öppna **Inställningar → Arbetsyta → Agenter → `<agent>` → Loggar → Visa** för den råa händelseströmmen (**Stoppa** och **Avsluta körning** styr pågående körningar).
+   - *Inga körningar:* meddelandet nämnde inte agenten korrekt med `@`; kontrollera steg 2.
+   - *Omedelbart fel:* startfel, saknad autentiseringsuppgift, eller *"This server has no sandbox, so only its owner can run agents here"* (se [Skyddsregler och sandlådepolicyer](/sv-SE/handbok/how-to-guider/konfigurera-racken/)).
+   - *Fastnat i körning:* stoppa den och kontrollera **Avancerat → Tystnadstimeout (minuter)**.
+2. **Backendprobe:** **Inställningar → Server → Modellleverantörer → Upptäckta körare**. Klicka på **Uppdatera** för att köra om sonderingen mot serverns värds `PATH`. (Appar som startats från det grafiska gränssnittet kan missa `PATH`-poster som bara finns i skalet.)
+3. **Serverhälsa:** **Inställningar → Server → Anslutning och status**, eller `curl http://localhost:9030/healthz`.
+4. **Värddiagnostik:** **Inställningar → Server → Underhåll → Diagnostik och integritet** visar sandlådebackends, inbäddningsmodellens status och **Loggnivå**.
+
+### Vanliga åtgärder
+
+- **Kan inte pusha eller öppna en PR:** `Control Center policy: …` betyder att en skyddsregel nekade åtgärden eller att ett godkännande gick ut (**Inställningar → Arbetsyta → Agentbehörigheter**). Autentiseringsfel betyder att GitHub inte är anslutet, eller att GitHub-appen inte är installerad på det repot.
+- **Servern startar inte:** ett native-bibliotek eller kodlägesköraren saknas (det finns ingen degraderad reserv). Installera om, eller kör `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Kodläge otillgängligt (`repl` saknas):** kontrollera **Inställningar → Arbetsyta → Kodläge** eller loggraden vid start `code_mode=…`.
+- **Åtgärd tyst nekad:** obesvarade godkännanden nekas automatiskt vid timeout.
 
 ## Relaterade guider
 
-- [Läs om Observability](/sv-SE/handbok/how-to-guider/observerbarhet/)
-- [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/)
-- [Hantera adapters och modeller](/sv-SE/handbok/how-to-guider/adapters/)
-- [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/)
-- [Agentkonfiguration](/sv-SE/handbok/referens/agentkonfiguration/)
+- [Modellleverantörer och adaptrar](/sv-SE/handbok/how-to-guider/adapters/)
+- [Långvariga mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)
+- [Räcken och sandlådepolicyer](/sv-SE/handbok/how-to-guider/konfigurera-racken/)
 
 ## Relaterade koncept
 
-- [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/)
+- [Verktygskontext och kodläge](/sv-SE/handbok/koncept/kodlage/)
+- [Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/)

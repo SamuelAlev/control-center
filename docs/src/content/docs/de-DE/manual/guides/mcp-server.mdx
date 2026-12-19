@@ -1,45 +1,24 @@
 ---
-title: Den MCP-Server nutzen
-description: Richte einen externen MCP-Client auf den Werkzeugserver von Control Center, sende sein Bearer-Token und gib deinen Agenten die Werkzeuge anderer MCP-Server.
+title: MCP-Clients und -Server verbinden
+description: Stelle die Werkzeuge von Control Center per MCP externen Editoren und CLIs bereit und binde externe MCP-Server für den Arbeitsbereich oder persönliche MCP-Server in deine Agenten ein.
 slug: de-DE/handbuch/anleitungen/mcp-server
-sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
+sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
 ---
 
-Diese Anleitung zeigt dir, wie du einen externen MCP-Client (Claude Code, einen Editor, den MCP Inspector) mit dem eigenen Werkzeugserver von Control Center verbindest und wie du andere MCP-Server verbindest, deren Werkzeuge deine Agenten erhalten.
+Control Center arbeitet auf **beiden Seiten** von MCP: Es stellt seine eigene Werkzeug-Registry externen Clients (etwa Claude Code oder Editoren) bereit und verbindet sich mit MCP-Servern von Drittanbietern, damit deine Agenten deren Werkzeuge nutzen können.
 
-## Den Endpunkt finden
+Konfiguriere beides unter **Einstellungen → Server → MCP-Server**.
 
-Die MCP-Oberfläche teilt sich den Listener von `cc_server`. Einen eigenen
-MCP-Port gibt es nicht.
+## Control Center für externe MCP-Clients bereitstellen
 
-| Endpunkt | Methode  | Zweck                                                    |
-| -------- | -------- | -------------------------------------------------------- |
-| `/mcp`   | `POST`   | Streamable-HTTP-Transport — darüber spricht ein Client  |
-| `/mcp`   | `DELETE` | Eine Sitzung beenden                                     |
-| `/sse`   | `GET`    | Benachrichtigungsstrom per Server-Sent Events           |
+Der MCP-Endpunkt nutzt den Haupt-Port von `cc_server` gemeinsam (Standard `9030`, an Loopback gebunden, sofern nicht mit `--bind any` gestartet):
 
-Eine lokale Standardinstallation erreichst du also unter
-`http://127.0.0.1:9030/mcp`.
+- `POST /mcp` (Streamable HTTP) / `DELETE /mcp` (Sitzung beenden)
+- `GET /sse` (serverseitige Benachrichtigungen per Server-Sent Events)
 
-1. Geh zu **Einstellungen → Server → MCP-Server**
-2. Lies die Karte **MCP-Server** — sie zeigt **Läuft** oder **Gestoppt** und
-   den Port, auf dem sie lauscht
-
-Die Oberfläche ist standardmäßig eingeschaltet. Nur der Serverinhaber sieht das Token und kann den Endpunkt starten oder stoppen.
-
-Der Server bindet standardmäßig an Loopback, daher ist der Endpunkt nur von der Maschine erreichbar, auf der `cc_server` läuft, außer du hast ihn mit `--bind any` gestartet. Sende das Token dann von der anderen Maschine und adressiere den Server über seinen öffentlichen Hostnamen.
-
-## Das Token besorgen
-
-Jede Anfrage braucht das MCP-Token des Servers, von jeder Maschine aus, auch von Loopback. Der Server erzeugt es beim ersten Start; es lässt sich nicht abschalten.
-
-1. Unter **Einstellungen → Server → MCP-Server** findest du die Zeile **Authentifizierungstoken**
-2. Drücke **Token anzeigen** und kopiere es
-3. Um es zu ersetzen, drücke **Token erneuern**. Jeder Client, der noch das alte nutzt, wird abgewiesen, bis du ihm das neue gibst
-
-## Einen Client verbinden
-
-Richte deinen Client auf den Streamable-HTTP-Endpunkt und sende das Token bei jeder Anfrage als `Authorization: Bearer <token>`, auch bei `GET /sse`. Ein Token in der URL wird nicht akzeptiert.
+1. Öffne **Einstellungen → Server → MCP-Server** und prüfe, ob **MCP-Server** läuft.
+2. Klicke als **Server-Eigentümer** unter **Authentifizierungstoken** auf **Token anzeigen** und kopiere es (**Token erneuern** macht alte Clients ungültig).
+3. Trage es in deinem Client mit `Authorization: Bearer <token>` ein (Tokens in URLs werden abgelehnt):
 
 ```json
 {
@@ -53,99 +32,30 @@ Richte deinen Client auf den Streamable-HTTP-Endpunkt und sende das Token bei je
 }
 ```
 
-Für einen nicht interaktiven Claude-Code-Lauf übergib die Konfiguration ausdrücklich:
+Für Claude Code: `claude --mcp-config /path/to/mcp.json --strict-mcp-config`.
 
-```bash
-claude --mcp-config /path/to/mcp.json --strict-mcp-config
-```
+Jedes Werkzeug mit Arbeitsbereichsbezug benötigt `workspace_id` (aus `/workspaces/<workspace_id>/…`). Der Endpunkt lehnt browserseitige Anfragen von fremden Ursprüngen (`403`), unbekannte `Host`-Header (`403`), `POST`-Bodies, die kein JSON sind (`415`), sowie fehlende oder ungültige Token (`401`) ab. Die Modus-Steuerung und Leitplanken gelten normal; unter **Tool-Freigabe** wählt der Server-Eigentümer **Immer fragen**, **Schreibzugriffe freigeben** oder **Alles freigeben**.
 
-Kontrollpunkt: Bitte den Client, seine Werkzeuge aufzulisten. Du solltest Werkzeuge von Control Center für Tickets, Bereiche, Gedächtnis, Code-Graph und Review sehen.
+## Externe MCP-Server für deine Agenten anbinden
 
-Der Endpunkt lehnt, bevor er das Token prüft, alles ab, was eine Webseite gesendet haben könnte:
+Werkzeuge verbundener Server erscheinen sowohl für das integrierte Harness als auch für Claude Code als `mcp__<name>__<tool>` (mit denselben Leitplanken und Freigaben). Sie werden dem externen MCP-Token oder gekoppelten Geräten nie bereitgestellt.
 
-| Anfrage                                                                 | Antwort |
-| ----------------------------------------------------------------------- | ------ |
-| Ein `Origin`-Header, der keine Seite auf dieser Maschine ist (`http://localhost`, `http://127.0.0.1` oder `http://[::1]`, beliebiger Port) | `403`, "Cross-origin requests are not accepted" |
-| Ein `Host`-Header, der weder die Loopback-Adresse und der Port dieses Listeners noch der öffentliche Host-Name des Servers ist | `403`, "Unknown host" |
-| Ein `POST`, dessen Body nicht `application/json` ist                    | `415`   |
-| Kein Token oder ein falsches                                            | `401`   |
+- **Arbeitsbereichs-MCP-Server (Admins):** werden von jedem Agentenlauf in diesem Arbeitsbereich gemeinsam genutzt.
+- **Deine MCP-Server (jedes Mitglied):** nur für dich in diesem Arbeitsbereich; nur Läufe, die du startest, erhalten sie (sie überschreiben einen Arbeitsbereichs-Server mit gleichem Namen).
 
-## Jeden Aufruf auf einen Arbeitsbereich begrenzen
-
-Jedes Werkzeug, das arbeitsbereichsbezogene Daten berührt, verlangt `workspace_id`; ein Aufruf ohne sie wird abgelehnt:
-
-```json
-{
-  "workspace_id": "acme",
-  "title": "Fix login bug",
-  "priority": "high"
-}
-```
-
-Die ID ist die aus der URL in deinem Browser oder deiner App: `/workspaces/<workspace_id>/…`. Die einzigen Ausnahmen sind Werkzeuge, die tatsächlich arbeitsbereichsübergreifend sind, etwa `list_workspaces` und die Newsfeed-Werkzeuge, die auf die Feeds des Serverinhabers wirken. Repo-bezogene Werkzeuge prüfen außerdem, ob das Repo mit diesem Arbeitsbereich verknüpft ist.
-
-## Wissen, was die Oberfläche ablehnt
-
-- **Modusprüfung.** Ein Aufruf, der eine Unterhaltung nennt, wird gegen den [Modus](/de-DE/handbuch/konzepte/modi/) dieser Unterhaltung geprüft. Ein Agent kann seinen Modus nicht umgehen, indem er die Unterhaltung weglässt: Der Modus wird aus seinem aktiven Lauf ermittelt.
-- **Schutzregeln und Bestätigung.** Schreibende Werkzeuge durchlaufen dieselbe [Aktionsrichtlinie](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/) wie der Rest des Produkts, und einige fragen eine Person, bevor sie laufen.
-- **Werkzeugfreigabe.** Der Serverinhaber wählt unter **Tool-Freigabe** auf derselben Seite, welche Aufrufe der eigenen Werkzeuge von Control Center, über diesen Endpunkt oder durch seine Agenten, ohne Nachfrage laufen: **Immer fragen**, **Schreibzugriffe freigeben** oder **Alles freigeben**. Lesezugriffe sind immer erlaubt. MCP-Server innerhalb eines Laufs folgen der Aktionsrichtlinie dieses Laufs.
-
-`tools/list` listet den vollständigen Katalog auf. Siehe [MCP-Werkzeuge](/de-DE/handbuch/referenz/mcp-tools/).
-
-## MCP-Server, die Agenten nutzen
-
-Die andere Richtung sind MCP-Server, zu denen Control Center sich verbindet und die es an die Agenten weitergibt, die es startet. Sie werden unter **Einstellungen → Server → MCP-Server** eingerichtet, auf zwei Ebenen: für den ganzen Arbeitsbereich oder für dich selbst. In beiden Fällen verbindet sich Control Center mit dem Server selbst und übergibt dessen Werkzeuge an den Lauf. Dadurch erhalten das eingebaute Harness und Claude Code dieselben Werkzeuge und dieselben Freigabeabfragen. Werkzeuge erscheinen als `mcp__<name>__<tool>`.
-
-### Arbeitsbereich-Server
-
-Arbeitsbereich-Admins fügen diese unter **Workspace-MCP-Server** hinzu. Jeder Agentenlauf im Arbeitsbereich erhält deren Werkzeuge, Läufe in anderen Arbeitsbereichen nicht.
-
-1. **Server hinzufügen** auswählen und einen kurzen Namen vergeben: Buchstaben, Ziffern, `-` und `_`, bis zu 24 Zeichen.
-2. Wähle die **Transportart**:
-   - **Befehl:** ein ausführbares Programm mit seinen Argumenten sowie alle benötigten Umgebungsvariablen.
-   - **HTTP** oder **SSE:** die URL sowie alle benötigten Header, etwa `Authorization: Bearer …`.
-3. Speichern. Kontrollpunkt: Der Server zeigt **Verbunden** mit einer Anzahl an Werkzeugen.
-
-Werte von Umgebungsvariablen und Headern werden als Secrets gespeichert und danach nie mehr angezeigt. Zum Ändern eines Werts wird er ersetzt; zum Entfernen wird der Name gelöscht.
-
-Ein Befehl läuft auf der Maschine des Servers unter dessen eigenem Benutzer und startet daher erst, wenn der Serverinhaber ihn freigibt. Bis dahin steht dort **Wartet auf Freigabe**. Ein URL-Server funktioniert sofort, erreicht aber nur öffentliche Adressen, bis der Serverinhaber ihn freigibt; danach sind auch `localhost` und private Netzwerke erlaubt. Wenn der Serverinhaber einen Server speichert, gilt das als Freigabe. Ändert jemand anderes, wie ein Server startet oder wohin er sich verbindet, ist erneut eine Freigabe nötig. Einen Server ein- oder auszuschalten behält die Freigabe.
-
-### Deine eigenen Server
-
-Jedes Mitglied fügt seine eigenen unter **Deine MCP-Server** hinzu, mit demselben Formular. Sie gehören nur dir in diesem Arbeitsbereich: andere Mitglieder sehen sie nicht, und ein Server, bei dem du dich anmeldest, handelt als du.
-
-- Nur Läufe, die du in diesem Arbeitsbereich startest, erhalten ihre Werkzeuge, eingebaute Harness-Läufe und Claude-Code-Läufe gleichermaßen. Läufe eines anderen Mitglieds, Automatisierungen, die niemand gestartet hat, und deine Läufe in anderen Arbeitsbereichen erhalten keines davon.
-- Dein Server darf denselben Namen tragen wie ein Arbeitsbereich-Server. In deinen Läufen wird deiner verwendet.
-- Dein eigener Server wird über eine URL angesprochen und erreicht nur öffentliche Adressen. Einen eigenen Server, der einen Befehl ausführt, kann nur der Serverinhaber hinzufügen.
-
-Weder eigene noch Arbeitsbereich-Server werden an den MCP-Token oder an gekoppelte Geräte ausgeliefert.
-
-### Bei einem Server anmelden
-
-Ein URL-Server, der eine Anmeldung verlangt, zeigt **Autorisierung erforderlich**.
-
-1. Wähle bei dem Server **Anmelden**. Dein Browser öffnet die Anmeldeseite des Servers selbst.
-2. Bestätige die Anfrage dort. Der Browser kehrt zu Control Center zurück und zeigt einen Code.
-3. Gib den Code in der App ein. Kontrollpunkt: Der Server zeigt **Verbunden**.
-
-Die Anmeldung bei einem Arbeitsbereich-Server setzt einen Arbeitsbereich-Admin voraus; danach handelt jeder Lauf im Arbeitsbereich als das Konto, das sich angemeldet hat. Die Anmeldung bei deinem eigenen Server betrifft nur deine Läufe. Einen Server zu entfernen entfernt auch seine Anmeldung.
-
-## Fehlerbehebung
-
-### Der Client sieht keine Werkzeuge
-
-- Prüfe, ob die Karte **MCP-Server** **Läuft** anzeigt
-- Prüfe, ob der Port zu deinem `cc_server`-Port passt
-- Bei Claude Code prüfe, ob du `--mcp-config` und `--strict-mcp-config`
-  übergeben hast
+1. Klicke auf **Server hinzufügen**, wähle einen kurzen Namen (bis zu 24 Zeichen: Buchstaben, Ziffern, `-` und `_`) und wähle die **Transportart**:
+   - **Befehl:** ausführbare Datei, Argumente und geheime Umgebungsvariablen (läuft auf dem Server-Host; erfordert die Freigabe durch den **Server-Eigentümer**, bevor er startet – bis dahin wird **Wartet auf Freigabe** angezeigt).
+   - **HTTP / SSE:** URL und geheime Header (öffentliche URLs funktionieren sofort; `localhost`/private IPs erfordern die Freigabe durch den **Server-Eigentümer**). Persönliche Server von Mitgliedern akzeptieren nur URLs, außer du bist Server-Eigentümer.
+2. Speichere und prüfe, ob der Eintrag **Verbunden** mit einer Werkzeuganzahl anzeigt. Geheimnisse sind nur schreibbar und werden nie wieder angezeigt.
+3. **OAuth-Anmeldung:** Wenn ein URL-Server **Autorisierung erforderlich** anzeigt, klicke auf **Anmelden**, bestätige im Browser und füge den zurückgegebenen Code ein. (Admins melden sich bei Arbeitsbereichs-Servern für alle Läufe an; persönliche Anmeldungen decken nur deine Läufe ab.)
 
 ## Verwandte Anleitungen
 
-- [Schutzregeln konfigurieren](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/)
-- [Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/)
-- [MCP-Tools](/de-DE/handbuch/referenz/mcp-tools/)
+- [Modellanbieter und Adapter](/de-DE/handbuch/anleitungen/adapter/)
+- [Schutzregeln und Sandbox-Richtlinien](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/)
+- [Einen Server und Flottenarbeiter selbst hosten](/de-DE/handbuch/anleitungen/headless-server-betreiben/)
 
 ## Verwandte Konzepte
 
-- [Architektur](/de-DE/handbuch/konzepte/architektur/)
-- [Werkzeugkontext und Prompt-Caching](/de-DE/handbuch/konzepte/tool-kontext/)
+- [Referenz der MCP- und eingebauten Agenten-Tools](/de-DE/handbuch/referenz/mcp-tools/)
+- [Tool-Kontext und Code-Modus](/de-DE/handbuch/konzepte/code-modus/)

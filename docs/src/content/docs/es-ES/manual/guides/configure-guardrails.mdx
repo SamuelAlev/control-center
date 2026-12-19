@@ -1,79 +1,57 @@
 ---
-title: Configurar barandillas
-description: Define reglas de permitir, preguntar primero y denegar para las acciones de los agentes, pruébalas con la sonda de hipótesis y ajusta la autonomía de cada espacio.
+title: Barandillas y políticas de sandbox
+description: Define reglas de permitir, preguntar primero o denegar para las acciones de los agentes, aplica plantillas de política, prueba reglas y comprueba el sandboxing del sistema operativo en tu servidor.
 slug: es-ES/manual/guias/configurar-barandillas
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Las barandillas deciden si la acción de un agente se ejecuta, si primero pide aprobación o si se rechaza. Se aplican en el servidor, en el momento en que se llama a la herramienta, nunca mediante una instrucción en un prompt. Escribir una regla requiere el rol `admin`.
+Control Center aplica dos capas independientes: las **barandillas** (reglas de permitir, preguntar primero o denegar, comprobadas en el servidor en cada llamada a una herramienta) y el **sandbox del sistema operativo** (Seatbelt en macOS, bubblewrap en Linux/WSL2), configurado al arrancar el servidor.
 
-## Establecer una decisión para una acción
+## Configurar barandillas de acción
 
-1. Ve a **Ajustes → Espacio de trabajo → Permisos de agentes**
-2. Elige un ámbito con el control segmentado: **Espacio de trabajo**, **Agente**
-   (y luego elige el agente) o **Espacio** (y luego elige el espacio)
-3. En la fila de la acción, elige **Permitir**, **Preguntar primero** o **Denegar**
-4. Para eliminar una regla que hayas definido, pulsa el botón de restablecimiento
-   que aparece al final de esa fila (**Restablecer al valor heredado**): la
-   decisión vuelve al ámbito más amplio
+Requiere el rol `admin`. Abre **Ajustes → Espacio de trabajo → Permisos de agentes**:
 
-Cada fila muestra de dónde viene su ajuste: **Este ámbito**, **Heredado** o **Valor predeterminado**. **Eliminar espacios, pipelines y ejecuciones** y **Cambiar pipelines, disparadores y programaciones** no ofrecen **Permitir**: una persona responde a cada una. Las acciones y sus valores predeterminados se listan en [Barandillas](/es-ES/manual/conceptos/barandillas/#actionclass-una-taxonomía-deliberadamente-cerrada).
+1. Elige un ámbito: **Espacio de trabajo**, **Agente** o **Espacio**. Los ámbitos más específicos prevalecen (**Espacio > Agente > Espacio de trabajo > Preajuste de modo > Predeterminado**).
+2. Define cada acción como **Permitir**, **Preguntar primero** o **Denegar** (haz clic en **Restablecer al valor heredado** para quitar una excepción). Las solicitudes de **Preguntar primero** sin respuesta se deniegan automáticamente.
+   - *Siempre pregunta:* **Eliminar espacios, pipelines y ejecuciones** y **Cambiar pipelines, disparadores y programaciones** nunca ofrecen **Permitir**.
+3. **Plantillas:** en **Plantillas de política**, aplica **Estricta**, **Equilibrada** o **Permisiva** (todas deniegan los push a `main`, `master`, `release/*` y `production`). Usa **Copiar la política** / **Pegar la política** para copiarla entre espacios de trabajo.
+4. **Sonda de hipótesis:** prueba una acción y un comando opcional (por ejemplo, `git push origin main`), un agente, un espacio y un modo para ver la decisión exacta y la regla que gana.
 
-Gana el ámbito más estrecho: una regla de **Espacio** vence a una de **Agente**, que a su vez vence a una de **Espacio de trabajo**; así, un **Permitir** en el espacio de trabajo no anula un **Denegar** definido para un espacio. Un **Preguntar primero** sin nadie conectado para responder se deniega.
+### Aprobaciones permanentes y dial de autonomía
 
-Punto de control: define **Enviar a un remoto** como **Denegar** en el ámbito del
-espacio de trabajo y luego ejecuta la sonda de hipótesis de más abajo sobre
-`git push origin main`. El resultado indica `deny` con origen `workspace`.
+- **Aprobaciones permanentes (`Approve for 8 hours`):** limitadas al espacio y al destino (por ejemplo, ramas `feature/**`). Revísalas o **Revocar** en la fila de la acción en **Permisos de agentes → Espacio**. Nunca anulan lo marcado como **Denegar**.
+- **Dial de autonomía:** en **Gestionar participantes** de un espacio, define cada agente como **Predeterminada** (= Actuar con aprobación), **Solo proponer** (rechaza las acciones restringidas), **Actuar con aprobación** o **Actuar libremente** (omite las confirmaciones predeterminadas; las reglas explícitas de **Preguntar primero** siguen preguntando).
 
-## Empezar desde una plantilla
+*Nota:* **Acceder a la red** se comprueba al inicio de la ejecución — **Denegar** desactiva la red del sandbox. Las lecturas de archivos de Claude Code omiten los hooks (limitadas solo por el sandbox del sistema operativo).
 
-1. En la misma página, en **Plantillas de política**, elige **Estricta**, **Equilibrada** o **Permisiva** y pulsa **Aplicar**
-2. Ajusta filas individuales de la matriz tal como se indica arriba
+## Comprobar el sandboxing del sistema operativo en el servidor
 
-Una plantilla escribe reglas ordinarias del espacio de trabajo, sustituyendo tu ajuste del espacio de trabajo para cada acción que nombra. Todas las plantillas deniegan los push a `main`, `master`, `release/*` y `production`. **Copiar la política** y **Pegar la política** mueven las reglas de un espacio de trabajo a otro.
+Abre **Ajustes → Servidor → Mantenimiento → Sandboxing** (muestra el backend del host del servidor; el interruptor y el selector de ahí son solo preferencias locales del dispositivo), o revisa el registro de arranque del servidor:
 
-## Revisar y revocar aprobaciones temporales
+- `sandbox=native`: cada ejecución de agente va envuelta en el sandbox del sistema operativo.
+- `sandbox=unavailable`: el host no tiene backend de sandbox (Windows, o Linux sin `bubblewrap` ni `socat`). Solo arrancan las ejecuciones de las que responde el **propietario del servidor**; a los demás se les rechaza con *«Este servidor no tiene sandbox, así que solo su propietario puede ejecutar agentes aquí.»*
+- `sandbox=off`: iniciado con `--sandbox off` (`CC_SERVER_SANDBOX=off`). Las ejecuciones de todos los miembros arrancan sin confinar en el host.
 
-Responder a una tarjeta de aprobación con **Aprobar durante 8 horas** escribe una aprobación temporal: una regla que deja pasar el mismo tipo de acción sin preguntar hasta que termine.
+:::caution[Linux y WSL2]
+Con bubblewrap instalado y el sandbox activado, la ejecución nativa falla actualmente de forma cerrada (incluso para el propietario). Consulta [Referencia de sandboxes, SSO y puente de chat](/es-ES/manual/referencia/backends-de-entorno-aislado/#backends-de-sandbox).
+:::
 
-1. Ve a **Ajustes → Espacio de trabajo → Permisos de agentes** y elige el ámbito. Una aprobación se escribe para el espacio del que procede la pregunta, así que elige **Espacio** y luego ese espacio
-2. Debajo de la fila de la acción, lee la entrada: qué permite (por ejemplo, push a ramas que coinciden con `feature/**`), quién la concedió y cuándo termina
-3. Para terminarla ahora, sitúate sobre la entrada y pulsa **Revocar**. Los agentes vuelven a preguntar desde su siguiente acción
+## Concesiones de ejecutables (macOS)
 
-Una aprobación temporal nunca anula **Denegar**: si pones una acción en **Denegar** mientras hay una en curso, su entrada dice **sin efecto mientras esté en Denegar** hasta que termine o la revoques.
+En macOS, ejecutar binarios desde carpetas del directorio personal fuera de las toolchains o los worktrees pide confirmación una vez y guarda **Permitido** o **Bloqueado** para el espacio de trabajo. Revisa o **Revocar** las decisiones en **Ajustes → Servidor → Sandbox → Concesiones de ejecutables** (los administradores pueden revocarlas).
 
-## Probar una regla con la sonda de hipótesis
+## Solución de problemas
 
-1. En la misma página, desplázate hasta **¿Qué pasaría si?**
-2. Elige una **Acción**
-3. Opcionalmente, rellena **Comando (opcional)** (por ejemplo `git push origin main`), **Agente (opcional)**, **Espacio (opcional)** y **Modo**
-4. Lee el resultado: la decisión, el motivo y **Origen:**
-
-La prueba usa el mismo resolutor que usan los agentes, así que la respuesta es exacta. Elige un modo de solo lectura para ver la capa **Preajuste del modo**, que la matriz no muestra.
-
-## Definir el dial de autonomía de un espacio
-
-1. Abre el espacio
-2. Abre **Gestionar participantes** desde el encabezado del espacio
-3. En **Autonomía**, en la fila del agente, elige **Predeterminada**, **Solo proponer**,
-   **Actuar con aprobación** o **Actuar libremente**
-
-**Solo proponer** rechaza cada acción sujeta a control, y el agente la propone en un mensaje en su lugar. **Actuar libremente** omite solo las preguntas que ninguna regla pidió; una regla **Preguntar primero** sigue preguntando. **Predeterminada** se comporta como **Actuar con aprobación**.
-
-## Saber dónde no llegan las barandillas
-
-- **Las lecturas de Claude Code** nunca pasan por la barrera. Sus comandos de shell, escrituras de archivos y llamadas web sí pasan, y sus push van por la puerta de push como los de cualquier agente.
-- **El propio verbo de salida de un modo** (`submit_plan`, `propose_orchestration`) no se bloquea con **Solo proponer**, así que el modo sigue pudiendo entregar su resultado.
-- **Sin un sandbox**, estas reglas son toda la aplicación, no una segunda línea. Comprueba en cuál de los dos casos estás con [Configurar políticas de sandbox](/es-ES/manual/guias/politicas-de-entorno-aislado/#comprobar-si-tus-ejecuciones-de-agente-están-en-un-entorno-aislado).
+- **Push rechazado inesperadamente:** `Control Center policy: …` significa que una regla lo denegó o expiró el tiempo de espera; `… is not linked to this workspace` significa un destino no vinculado; la falta de credencial para el push significa que debes iniciar sesión en GitHub, instalar la App de GitHub o revisar la concesión de escritura del miembro.
+- **La ejecución se rechaza con «sin sandbox»:** en Linux instala `bubblewrap socat` (ver la advertencia de arriba); en Windows, o para permitir a todos los miembros ejecutar sin confinar, solo el propietario del servidor puede usar `--sandbox off`.
 
 ## Guías relacionadas
 
-- [Configurar políticas del entorno aislado](/es-ES/manual/guias/politicas-de-entorno-aislado/)
-- [Crear y configurar un agente](/es-ES/manual/guias/crear-agente/)
-- [Gestionar adaptadores y modelos](/es-ES/manual/guias/adaptadores/)
+- [Crear y configurar agentes](/es-ES/manual/guias/crear-agente/)
+- [Costes, observabilidad y diagnósticos](/es-ES/manual/guias/gestionar-costes/)
+- [Alojar tú mismo un servidor y workers de flota](/es-ES/manual/guias/ejecutar-servidor-headless/)
 
 ## Conceptos relacionados
 
-- [Barandillas: una política para cada acción que muta el sistema](/es-ES/manual/conceptos/barandillas/)
-- [Modos](/es-ES/manual/conceptos/modos/)
-- [Entorno aislado y seguridad](/es-ES/manual/conceptos/entorno-aislado-y-seguridad/)
+- [Sandboxes y barreras de protección](/es-ES/manual/conceptos/entorno-aislado-y-seguridad/)
+- [Referencia de sandboxes, SSO y puentes de chat](/es-ES/manual/referencia/backends-de-entorno-aislado/)

@@ -1,48 +1,42 @@
 ---
-title: Fernsteuerung und Mobil
-description: Wie das Telefon deinen Server über direkte oder vermittelte Ende-zu-Ende-verschlüsselte Verbindungen erreicht und das geschichtete Zugriffsmodell, das diesen Weg eng hält.
+title: Mobil, Chat-Brücken und Fernzugriff
+description: Wie gekoppelte Telefone deinen Server über Ende-zu-Ende-verschlüsselte Direktverbindungen oder Relais erreichen und wie Slack-Brücken ohne offene Ports ausgehend verbinden.
 slug: de-DE/handbuch/konzepte/fernsteuerung
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Fernsteuerung** koppelt dein Telefon mit deinem `cc_server` über **[Remote](https://remote.usectrl.dev/)**, die Begleit-App unter remote.usectrl.dev, damit du Freigaben beantworten, Agenten folgen und steuern, Tickets sichten und Pull Requests prüfen kannst, ohne am Schreibtisch zu sitzen. Was du dort tun kannst, beschreibt [Control Center auf dem Telefon nutzen](/de-DE/handbuch/anleitungen/telefon-nutzen/). Diese Seite erklärt, wie die Verbindung funktioniert und was sie sicher hält.
+Control Center lässt dich über zwei Fernzugänge außerhalb deines Desktops arbeiten, die **Telefon-App für Fernzugriff** und die **Slack-Chat-Brücke**. Beide sind so gebaut, dass dein Server privat bleibt und keine offenen eingehenden Ports braucht.
 
-## So erreicht das Telefon den Server
+## Fernsteuerung und Mobilgeräte
 
-Eine Kopplung trägt einen **Verbindungsdeskriptor**: jeden Weg zum Server (LAN, Tailnet, öffentliches `wss://`, Relay) plus den Identitäts-Fingerabdruck des Servers. Das Telefon probiert sie aus und nutzt den besten erreichbaren Weg. Ist keiner erreichbar, geht es über ein **Relay**: Der Server tritt einem einladungsgeschützten Raum bei einem Relay-Broker bei, und gekoppelte Clients treten ihm mit kurzlebigen Zutrittstokens bei.
+Wenn du ein Telefon koppelst (**Einstellungen → Du → Deine Geräte**), enthält der QR-Code ein URL-**Fragment** (`https://<pwa-host>/#<payload>`) mit jedem erreichbaren Pfad (LAN, Tailnet, öffentliches `wss://`, Relais), einer Geräte-ID, dem Kopplungsschlüssel und einem Ablauf nach 30 Tagen. Browser senden URL-Fragmente niemals an den Host.
 
-Jede Sitzung, direkt oder über das Relay, ist zwischen Telefon und Server Ende-zu-Ende verschlüsselt. Das Relay leitet Datensätze weiter, die es nicht entschlüsseln kann, sieht aber IP-Adressen, Größen und Zeitpunkte und könnte Datenverkehr verwerfen oder verzögern. Der Server und die Dienste, mit denen er spricht, sehen deine Inhalte weiterhin, und Verschlüsselung auf dem Transportweg verschlüsselt keine Daten, die auf dem Server gespeichert sind.
+- **Direkt zuerst, Relais als Ausweichweg:** das Telefon wählt den besten erreichbaren Weg. Ist keiner erreichbar, betreten beide Seiten einen über Einladung geschützten **Relais**-Raum, der **Ende-zu-Ende-verschlüsselte** Frames weiterleitet (das Relais sieht IPs, Größen und Timing, nie Klartext).
+- **Fingerabdruck-Pinning:** das Telefon bestätigt die Identität des Servers beim ersten Verbinden und hinterlegt sie, und lehnt künftige Abweichungen ab.
+- **Authentifiziert ≠ vertrauenswürdig:**
+  - Jede Anfrage prüft weiterhin die **Arbeitsbereich-Mitgliedschaft** und die **Repository-Berechtigungen**.
+  - Telefone sind eine **niedrigere Client-Stufe**: Geräteverwaltung, Backups und Exporte, SSO, MCP-Server, Umgebungen, Flottensteuerung und Übernahme sind unabhängig von der Rolle gesperrt.
+  - Der MCP-Zugriff vom Telefon ist auf eine kleine Zulassungsliste für Tickets, Agenten und Bereiche beschränkt.
+  - **Ratenlimits:** 120 Aufrufe pro Minute (30 Änderungen), geteilt über alle Geräte eines Benutzers. Das Widerrufen eines Geräts beendet laufende Sitzungen innerhalb weniger Sekunden.
+  - Hintergrund-Push-Benachrichtigungen enthalten keinerlei Nachrichtentext.
 
-## Der Kopplungslink
+*(Hinweis: QR-Links für Telefone und `cc_server pair --client-url`-Links für Web und Desktop haben unterschiedliche Formate und sind nicht austauschbar.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Chat-Brücken (Slack)
 
-Die Nutzlast steckt im URL-**Fragment**, dem Teil nach `#`, den Browser nicht an den Host der Seite senden. Sie enthält den Verbindungsdeskriptor, eine neue Geräte-ID, einen Kopplungsschlüssel und ein Ablaufdatum. Das Telefon speichert die Kopplung auf dem Gerät und entfernt das Fragment aus der Adresszeile. Der Code der App selbst kann das Fragment lesen, deshalb sollte ein vertrauenswürdiger App-Host verwendet werden, und der Link ist wie ein Geheimnis zu behandeln.
+Die Slack-Brücke macht Slack zu einer Live-Oberfläche deines Arbeitsbereichs, ohne einen öffentlichen Webhook zu betreiben:
 
-Es gibt zwei Linkformen, und sie sind **nicht austauschbar**. Der QR-Code des Telefons unter **Einstellungen → Du → Deine Geräte** ist der vollständige Deskriptor von oben, für die Remote-App. `cc_server pair --client-url` gibt einen einfacheren Link aus (Server-URL, Geräte-ID und Schlüssel) für die **Web**- und **Desktop**-Clients. Beide Zugangsdaten laufen nach 30 Tagen ab, und serverweite Richtlinien für das Alter und die Leerlaufzeit von Geräten können sie früher beenden.
+- **Nur ausgehend:** deine eigene Slack-App nutzt **Socket Mode**; die gemeinsame Control-Center-App leitet Verweise über Connect weiter und fragt sie per Long-Polling ab. Nichts wählt sich in deinen Server ein.
+- **Identität und Mitgliedschaft bei jedem Ereignis:** nicht verknüpfte Benutzer, Nicht-Mitglieder und Rollen mit reinem Lesezugriff (`viewer`/`guest`) werden mit einer Erklärung im Thread abgelehnt. Verknüpft wird über einen einmaligen Code per Direktnachricht oder eine verifizierte E-Mail-Übereinstimmung; das ersetzt nie die Mitgliedschaft.
+- **Befehle entwerfen, Personen erstellen:** `/cc ticket` erstellt nur einen privaten Entwurf in den Einstellungen, bis der Absender ihn bestätigt.
+- **Echo & Kartendesign:** eingehende Nachrichten tragen einen Herkunftsvermerk, damit sie nicht zurückschleifen. Eine einzige **Aufgabenkarte** wird direkt über der Antwort laufend aktualisiert (Streaming setzt Slacks kostenpflichtiges Feature Agents & AI Apps voraus; andernfalls werden Antworten als Ganzes gepostet). Bot-Zugangsdaten liegen neben der Arbeitsbereichs-Datenbank und sind von DB-Backups ausgenommen.
 
-Beim ersten Gebrauch bittet das Telefon dich, den Server zu bestätigen, und pinnt dann dessen Fingerabdruck. Ein Server, dessen Identität sich später ändert, wird abgelehnt; kopple dich über einen vertrauenswürdigen Kanal neu, wenn du ihn wirklich ersetzt hast.
+## Verwandte Anleitungen
 
-## Das Zugriffsmodell
+- [Telefon-App und Geräte-Kopplung](/de-DE/handbuch/anleitungen/geraet-koppeln/)
+- [Slack und Chat-Brücken](/de-DE/handbuch/anleitungen/slack-integration/)
 
-Ein gekoppeltes Gerät ist **authentifiziert, nicht vertrauenswürdig**. Mehrere unabhängige Prüfungen verhindern, dass eine durchgesickerte Kopplung zur vollen Kontrolle über den Server wird:
+## Verwandte Konzepte
 
-- **Die Mitgliedschaft ist die Grenze.** Die Kopplung weist nach, welches Gerät du bist. Was du lesen oder ändern darfst, ergibt sich aus deiner Rolle im Arbeitsbereich, den jede Anfrage nennt, und wird bei jedem Aufruf geprüft, und für alles, was Code zeigt, aus deinen Repository-Berechtigungen. Ein Gerät, dessen Nutzer kein Mitglied ist, wird mit „Kein Mitglied dieses Arbeitsbereichs“ abgelehnt.
-- **Ein Telefon ist eine niedrigere Stufe.** Vorgänge, die vollen Clients vorbehalten sind, werden für ein Telefon abgelehnt, unabhängig von der Rolle seines Nutzers: Verwaltung gekoppelter Geräte, Backups und Exporte, Single Sign-On, MCP-Server, Umgebungen, Prozess- und Flottensteuerung sowie das Übernehmen eines laufenden Agenten.
-- **Wenige MCP-Werkzeuge.** Ruft das Telefon MCP-Werkzeuge auf, werden nur eine kurze Erlaubnisliste aus Ticket-, Agenten-, Bereichs- und Nachrichten-Werkzeugen angeboten.
-- **Ratenlimits pro Person.** Der Fernverkehr ist auf 120 Aufrufe pro Minute begrenzt, davon 30 Änderungen, und die Grenze wird über alle Geräte einer Person geteilt.
-- **Sofortiger Entzug.** Wird ein Gerät widerrufen, werden seine offenen Sitzungen innerhalb von Sekunden beendet.
-
-## Live-Aktualisierungen
-
-Ein gekoppeltes Telefon erhält dieselben Live-Updates wie der Desktop: neue Nachrichten von Agenten, dir zugewiesene Tickets und wartende Freigaben. Der Server leitet ein Ereignis nur für einen Arbeitsbereich weiter, dessen Mitglied du bist. Sind Hintergrundbenachrichtigungen eingeschaltet, erhält das Telefon auch bei geschlossener App Warnungen; sie enthalten keinen Nachrichtentext.
-
-## Siehe auch
-
-- [Control Center auf dem Telefon nutzen](/de-DE/handbuch/anleitungen/telefon-nutzen/)
-- [Ein Gerät koppeln](/de-DE/handbuch/anleitungen/geraet-koppeln/)
-- [Bereitstellung und Clients](/de-DE/handbuch/konzepte/bereitstellung/): wo das Telefon unter den Clients steht
-- [Arbeitsbereiche und Isolation](/de-DE/handbuch/konzepte/arbeitsbereiche/): die Eingrenzung pro Aufruf, auf der das hier aufbaut
-- [Multiplayer — Identität, Mitgliedschaft und Präsenz](/de-DE/handbuch/konzepte/multiplayer/): Rollen, Mitgliedschaft und Repo-Freigaben
+- [Architektur und Deployment](/de-DE/handbuch/konzepte/architektur/)
+- [Berechtigungen, Rollen und SSO](/de-DE/handbuch/konzepte/autorisierung/)

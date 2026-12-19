@@ -17,6 +17,11 @@ class AppLog {
   /// Current effective log level.
   static AppLogLevel get level => _level;
 
+  /// A second destination for every emitted line, or null. The desktop's
+  /// debug build points it at a file, so a line can be read without the
+  /// terminal `flutter run` was started from.
+  static void Function(String line)? mirror;
+
   /// Re-initialise the effective log level. Called once at app startup
   /// from the Riverpod provider and again whenever the user changes it
   /// in General Settings.
@@ -24,8 +29,18 @@ class AppLog {
     _level = level;
   }
 
-  /// Returns `true` when [messageLevel] is loud enough to be emitted.
+  /// Returns `true` when [messageLevel] is loud enough to be emitted. The
+  /// [mirror] takes everything down to debug whatever the chosen level: the
+  /// level is a saved preference that starts at none, and a file nobody
+  /// asked to fill would otherwise stay empty exactly when it is needed.
   static bool _shouldLog(AppLogLevel messageLevel) {
+    if (mirror != null && messageLevel.index <= AppLogLevel.debug.index) {
+      return true;
+    }
+    return _toConsole(messageLevel);
+  }
+
+  static bool _toConsole(AppLogLevel messageLevel) {
     if (_level == AppLogLevel.none) {
       return false;
     }
@@ -37,7 +52,7 @@ class AppLog {
     if (!_shouldLog(AppLogLevel.error)) {
       return;
     }
-    _emit('E', tag, message, error: error, stackTrace: st);
+    _emit(AppLogLevel.error, 'E', tag, message, error: error, stackTrace: st);
   }
 
   /// Log a warning.
@@ -45,7 +60,7 @@ class AppLog {
     if (!_shouldLog(AppLogLevel.warning)) {
       return;
     }
-    _emit('W', tag, message);
+    _emit(AppLogLevel.warning, 'W', tag, message);
   }
 
   /// Log general information.
@@ -53,7 +68,7 @@ class AppLog {
     if (!_shouldLog(AppLogLevel.info)) {
       return;
     }
-    _emit('I', tag, message);
+    _emit(AppLogLevel.info, 'I', tag, message);
   }
 
   /// Log debug details.
@@ -61,7 +76,7 @@ class AppLog {
     if (!_shouldLog(AppLogLevel.debug)) {
       return;
     }
-    _emit('D', tag, message);
+    _emit(AppLogLevel.debug, 'D', tag, message);
   }
 
   /// Log verbose / noisy diagnostics.
@@ -69,10 +84,11 @@ class AppLog {
     if (!_shouldLog(AppLogLevel.verbose)) {
       return;
     }
-    _emit('V', tag, message);
+    _emit(AppLogLevel.verbose, 'V', tag, message);
   }
 
   static void _emit(
+    AppLogLevel level,
     String severity,
     String tag,
     String message, {
@@ -91,6 +107,10 @@ class AppLog {
     }
 
     final line = buffer.toString();
+    mirror?.call(line);
+    if (!_toConsole(level)) {
+      return;
+    }
 
     // Structured sink: shows up in the DevTools "Logging" view.
     developer.log(line, name: tag, error: error, stackTrace: stackTrace);
@@ -101,4 +121,3 @@ class AppLog {
     debugPrint(line);
   }
 }
-

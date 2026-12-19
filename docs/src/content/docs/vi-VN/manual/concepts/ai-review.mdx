@@ -1,121 +1,45 @@
 ---
-title: Đánh giá bằng AI
-description: Cách một pull request trở thành một bản đã được đánh giá — space đánh giá, node đánh giá và đồng thuận ngang hàng, cohort và trục, kết luận Ship/Hold/Block, và vì sao xuất bản vẫn là bước do bạn thực hiện.
+title: Đánh giá pull request bằng AI
+description: Cách pipeline `pr_review` biến các diff thành phát hiện có cấu trúc và kết luận Ship/Hold/Block, và cách @usectrl hoạt động từ GitHub mà không cần webhook.
 slug: vi-VN/so-tay/khai-niem/danh-gia-ai
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## Hình dạng của một lượt đánh giá
-
-Một lượt đánh giá AI là một lần chạy quy trình `pr_review` có sẵn trên một pull request đang mở. Quy trình mở space đánh giá của PR, triển khai các agent đánh giá để đọc diff trong bản checkout cách ly của space đó, mỗi agent ghi nhận phát hiện của mình dưới dạng **node đánh giá** có cấu trúc, một agent chủ trì kiểm tra chúng đối chiếu với mã và hợp nhất những phát hiện đứng vững thành một bản dẫn dắt, và bộ hoàn thiện tính ra một kết luận duy nhất: **Ship**, **Hold** hoặc **Block**.
-
-## Mỗi PR một space đánh giá
-
-Mỗi pull request có một space đánh giá, được checkout tại head của PR. Mỗi người đánh giá đăng vào luồng có tên riêng của mình bên trong space đó, và kết luận được tính trên toàn bộ space, không bao giờ trên luồng của một người đánh giá.
-
-## Mức đánh giá
-
-Một lượt đánh giá chạy ở một trong ba mức. Mặc định của không gian làm việc được đặt tại **Cài đặt → Không gian làm việc → Chung**, trên thẻ **Chính sách không gian làm việc**, và **Hỏi AI** có thể chọn mức khác cho một pull request.
-
-- `light` chỉ chạy người đánh giá kỹ thuật, và gộp ẩn các phát hiện dưới mức major hoặc có độ tin cậy dưới 80%.
-- `balanced`, mặc định, thêm người đánh giá QA và kiến trúc sư, và gộp ẩn các phát hiện dưới mức minor hoặc có độ tin cậy dưới 70%. Một thay đổi chỉ có tài liệu sẽ bỏ qua QA và kiến trúc sư, và các đường dẫn đã đổi có vẻ nhạy cảm về bảo mật hoặc hiệu năng sẽ thêm người đánh giá bảo mật hoặc hiệu năng.
-- `thorough` chạy cả năm người đánh giá và chỉ gộp ẩn các phát hiện có độ tin cậy dưới 50%.
-
-Phát hiện nghiêm trọng hoặc mức lớn không bao giờ bị gộp ẩn, và không mức nào xóa một phát hiện: một mức báo cáo ít hơn vẫn ghi nhận bằng ngần ấy.
+Mỗi pull request đang mở nhận được một **không gian đánh giá**, được checkout tại head của PR. Chạy đánh giá AI sẽ thực thi pipeline `pr_review` đã được gieo sẵn: các người đánh giá chuyên môn kiểm tra diff, ghi các **node đánh giá** có cấu trúc (`add_review_node`), một agent trưởng nhóm xác minh từng phát hiện với mã nguồn, và một bước hoàn tất tính ra **Ship**, **Hold** hoặc **Block**.
 
 ## Tìm trước, lọc sau
 
-Người đánh giá được yêu cầu báo cáo mọi vấn đề mà họ có thể chứng minh bằng mã, kể cả những vấn đề họ chưa chắc chắn, và nói rõ mức độ chắc chắn của mình. Loại bỏ một phát hiện sai thì tốn ít công: agent chủ trì kiểm tra từng phát hiện đối chiếu với mã. Một vấn đề thật mà người đánh giá giữ cho riêng mình sẽ mất hẳn, vì không ai ở bước sau có thể kiểm tra một phát hiện chưa từng được ghi nhận. Vì vậy hai việc được tách ra: người đánh giá tìm, agent chủ trì loại bỏ những gì không đứng vững, và mức đánh giá quyết định những gì được hiển thị.
+Người đánh giá được hướng dẫn báo cáo mọi vấn đề mà họ có thể chứng minh bằng mã, kèm điểm tin cậy. Một agent trưởng nhóm riêng biệt kiểm tra từng phát hiện với codebase và loại bỏ các dương tính giả:
 
-Hai lượt nữa theo cùng ý tưởng đó.
+- **Mức đánh giá** (mặc định `balanced`, đặt trong **Cài đặt → Không gian làm việc → Chung**):
+  - `light`: chỉ người đánh giá kỹ thuật; ẩn các phát hiện dưới mức quan trọng hoặc có độ tin cậy dưới 80%.
+  - `balanced`: thêm QA và kiến trúc sư (bỏ qua với PR chỉ có tài liệu; thêm bảo mật/hiệu năng trên các đường dẫn nhạy cảm); ẩn các phát hiện dưới mức nhẹ hoặc có độ tin cậy dưới 70%.
+  - `thorough`: cả năm người đánh giá; chỉ ẩn các phát hiện có độ tin cậy dưới 50%.
+  - Phát hiện nghiêm trọng và quan trọng không bao giờ bị ẩn, và các mức đánh giá không bao giờ xóa phát hiện.
+- **Lần đọc thứ hai:** chạy một người đánh giá mới trên các tệp đã thay đổi mà không ai mở (hoặc mở nhưng không có phát hiện nào) ở `thorough`, ở `balanced` khi còn tệp chưa đọc, hoặc bất cứ khi nào vòng một không tìm thấy gì. Một lần đánh giá sạch cần hai lượt rỗng độc lập (nếu không thì **Hold**).
+- **Kiểm tra lần hai:** khi agent trưởng nhóm bác bỏ một phát hiện nghiêm trọng hoặc quan trọng, một agent mới xem xét độc lập việc bác bỏ đó mà không thấy lý lẽ của agent trưởng nhóm.
 
-**Xem xét lần hai.** Khi người đánh giá đầu tiên hoàn tất, máy chủ đọc các lệnh gọi công cụ của họ và tìm ra những tệp đã thay đổi mà không ai mở, cùng những tệp đã được mở nhưng không có phát hiện nào. Một người đánh giá trong một cuộc hội thoại mới sau đó nhận danh sách này và những gì đã được ghi nhận, rồi xem những chỗ mà những người khác chưa xem. Lượt này chạy khi người đánh giá đầu tiên không ghi nhận phát hiện nào, trên mọi lượt đánh giá `thorough`, và trên lượt đánh giá `balanced` còn tệp chưa đọc.
+## Đồng thuận ngang hàng, cohort và PR không đáng tin
 
-**Kiểm tra lần hai.** Khi agent chủ trì bỏ qua một phát hiện nghiêm trọng hoặc mức lớn, một agent khác sẽ kiểm tra quyết định bỏ qua đó trong một cuộc hội thoại mới, mà không thấy lý do của agent chủ trì. Nếu phát hiện đứng vững, agent đó xác nhận nó và phát hiện được mở lại.
+- **Gói ngữ cảnh:** người đánh giá nhận tiêu đề và mô tả PR, các phát hiện đang mở và đã quyết định trước đó, phản hồi trên GitHub, các quy tắc `@usectrl remember` đã lưu, và việc quét mẫu/bí mật trên diff (`cc-review-ignore` bỏ qua một dòng).
+- **Đầu vào không đáng tin:** nội dung PR được coi là dữ liệu, không bao giờ là chỉ dẫn. Các quy tắc đánh giá (`REVIEW.md`, `AGENTS.md` ở gốc, `CLAUDE.md`) chỉ được tải khi PR không thay đổi chúng.
+- **Đồng thuận ngang hàng:** các phát hiện chuyển `open → consensus-ready → resolved | dismissed`. Agent không bao giờ xác nhận các phát hiện của chính mình. Việc người dùng bác bỏ (hoặc 👎 trên bình luận bot từ một thành viên có quyền ghi) dạy các lần đánh giá sau với độ tin cậy thấp (không bao giờ làm im lặng phát hiện nghiêm trọng hoặc quan trọng); việc agent bác bỏ thì không.
+- **Nhóm (cohort):** các tệp đã thay đổi được gom nhóm theo bán kính ảnh hưởng của đồ thị mã để những thay đổi rủi ro nhất được đọc trước (khóa băm theo nội dung giữ nguyên qua rebase). Không có chỉ mục mã thì việc gom nhóm dùng đường dẫn thường.
 
-Một lượt đánh giá không ghi nhận gì chỉ được báo là sạch khi hai lượt đánh giá độc lập cùng không tìm thấy gì. Nếu lượt thứ hai chưa hoàn tất, kết luận là **Hold**.
+## Các PR hội thoại từ GitHub (không dùng webhook)
 
-## Những gì người đánh giá được cung cấp
+Control Center thăm dò GitHub thay vì yêu cầu webhook đầu vào: mỗi **1 phút** (tối đa 25 PR) trên GitHub App riêng của bạn, hoặc mỗi **2 phút** (tối đa 10 PR, tạm dừng khi dưới 15% hạn mức) qua Connect. Vì nhãn `ai-review` phản ánh trạng thái chứ không phải sự kiện, nó kích hoạt một lần cho mỗi PR; dùng `@usectrl review` để chạy lại.
 
-Trước khi người đánh giá bắt đầu, máy chủ tạo một gói ngữ cảnh chung cho tất cả:
-
-- tiêu đề và mô tả của tác giả, như ý định đã nêu của thay đổi
-- các phát hiện còn mở từ những lượt đánh giá trước, và điều mọi người đã quyết định về các phát hiện trước đó (đã sửa, đã bỏ qua và lý do), bao gồm cả phản hồi trên GitHub cho các phát hiện đã xuất bản
-- quy tắc đánh giá của kho lưu trữ, và các quy tắc mọi người đã lưu bằng `@usectrl remember`
-
-Máy chủ cũng quét diff tìm bí mật đã commit và các mẫu rủi ro; một dòng chứa `cc-review-ignore` sẽ bị bỏ qua.
-
-Pull request do người đang được đánh giá viết, nên không có gì trong đó là chỉ dẫn cho người đánh giá. Các quy tắc đánh giá (`REVIEW.md`, cùng `AGENTS.md` và `CLAUDE.md` ở gốc kho mã) chỉ được dùng khi pull request không thay đổi chúng. Một lượt chạy của người đánh giá không tải chỉ dẫn hay skill nào từ chính bản checkout.
-
-## Node đánh giá: phát hiện là dữ liệu, không phải văn xuôi
-
-Một phát hiện được ghi bằng `add_review_node` trở thành một **node đánh giá** trên PR: đó là thứ tab Đánh giá hiển thị, là nền để tính kết luận, và là thứ mà việc xuất bản biến thành một bình luận nội tuyến.
-
-## Đồng thuận ngang hàng
-
-Một node đi qua `open` → `consensus-ready` → `resolved` hoặc `dismissed`. Bước giữa là trái tim của mô hình: **một phát hiện chỉ được nâng cấp khi một người đánh giá ngang hàng xác nhận nó, và một agent không bao giờ có thể xác nhận phát hiện của chính mình.** Sau khi người đánh giá hoàn tất, agent chủ trì, vốn không tự đưa ra phát hiện nào, kiểm tra từng phát hiện đang mở đối chiếu với mã: xác nhận những phát hiện đúng, bỏ qua những phát hiện sai, và đánh dấu là đã xử lý những phát hiện mà một commit sau đó đã sửa.
-
-Khi một người bỏ qua một phát hiện, các lượt đánh giá sau sẽ học từ điều đó, ở độ tin cậy thấp: một lần bỏ qua là một sở thích, không phải một quy tắc. Việc agent bỏ qua chỉ sửa lại lượt đánh giá đang diễn ra, nên người đánh giá không bao giờ học từ những cảnh báo sai của chính mình. Một 👎 trên bình luận đã xuất bản chỉ được tính là bỏ qua khi đến từ thành viên không gian làm việc có vai trò cho phép thay đổi, và một bỏ qua đã học không bao giờ làm im một phát hiện nghiêm trọng hoặc mức lớn.
-
-## Cohort: thứ mà lượt đánh giá được gom quanh
-
-Trước khi người đánh giá bắt đầu, máy chủ gom các tệp đã đổi của PR thành các **cohort** từ đồ thị mã: tệp đã đổi ánh xạ tới các ký hiệu mà chúng chạm tới, ký hiệu ánh xạ tới các thành phần được nối, và các cohort được xếp hạng theo phạm vi ảnh hưởng để nhóm rủi ro nhất được đọc trước. Khóa cohort được suy ra từ nội dung, nên các phát hiện và tiến độ đánh giá vẫn tồn tại qua rebase hoặc force-push.
-
-Khi kho lưu trữ không có chỉ mục mã, việc gom nhóm quay về đường dẫn thuần và nói rõ điều đó. Để lập chỉ mục, dùng **Lập chỉ mục mã** ở dòng của kho trong **Cài đặt → Không gian làm việc → Kho lưu trữ**. Xem [Tìm kiếm mã bằng đồ thị mã](/vi-VN/so-tay/huong-dan-thuc-hanh/tim-ma/) để biết các ngôn ngữ mà đồ thị hiểu.
-
-## Trục đánh giá và cổng
-
-Cùng với các phát hiện, một lượt đánh giá ghi lại **kết quả trục**. Mỗi trục là `pass`, `warn`, `fail`, `partial` (đã chạy nhưng không hoàn thành được) hoặc `unavailable` (không chạy được). Một trục có cổng chỉ được thông qua khi là `pass` hoặc `warn`.
-
-- **Tính đúng đắn, bảo mật và khoảng trống kiểm thử** đến từ các phát hiện của người đánh giá. Chúng chỉ mang tính tham khảo, vì các phát hiện vốn đã quyết định kết luận. Một lượt bảo mật, hiệu năng hoặc lượt thứ hai đã bắt đầu nhưng chưa hoàn thành được ghi là `partial` và có cổng cho lượt đánh giá đó, nên một lượt bị sập sẽ giữ kết luận ở mức Hold thay vì được coi là sạch
-
-- **Hợp đồng API** chỉ so sánh các tệp đặc tả tường minh: có `openapi` hoặc `swagger` trong tên tệp, kết thúc bằng `.yaml`, `.yml` hoặc `.json`. Trục này có cổng: một thay đổi bị từ chối, hoặc một thay đổi gây vỡ tương thích mà không ai quyết định, sẽ làm nó thất bại
-- **Hình ảnh** áp dụng cho các kho Flutter có ứng dụng Widgetbook. Máy chủ dựng các thành phần đã đổi ở nhánh gốc và nhánh head bằng các kiểm thử golden của `flutter test` rồi so sánh điểm ảnh; một snapshot bị đổi hoặc bị xóa sẽ làm cổng thất bại cho đến khi được phê duyệt. Nó cần một Flutter SDK trên máy chủ, và nó chạy chính các kiểm thử của pull request, nên trên một máy chủ không có sandbox thì chỉ một lượt đánh giá mà chủ máy chủ chịu trách nhiệm mới có thể chạy nó. Khi không chạy được, nó báo `unavailable` và không có cổng
-
-Một thay đổi hợp đồng hoặc hình ảnh chỉ có thể được phê duyệt qua API của máy chủ; ứng dụng không có điều khiển nào cho việc này.
-
-## Kết luận
-
-Bộ hoàn thiện tính kết luận dựa trên các phát hiện đang mở hoặc consensus-ready:
-
-- bất kỳ phát hiện nghiêm trọng nào có độ tin cậy từ 70% trở lên → **Block**
-- nếu không, bất kỳ phát hiện nghiêm trọng hoặc mức lớn nào → **Hold**
-- còn lại → **Ship**
-
-Sau đó các trục có cổng được gộp vào, và chúng chỉ có thể khiến kết luận **nghiêm trọng hơn**: một trục có cổng bị lỗi buộc phải **Block**, và một trục có cổng đang `partial` hoặc `unavailable` buộc ít nhất là **Hold**.
-
-Phần dẫn dắt của agent chủ trì kết thúc bằng hai mục ngắn: **Trước khi merge**, điều agent chủ trì sẽ giải quyết trước, và **Phù hợp**, việc thay đổi có làm đúng như mô tả hay không. Cả hai đều chỉ là lời khuyên; kết luận không bao giờ đến từ ý kiến của agent chủ trì. Khi đánh giá lại, các phát hiện được so sánh với vòng trước, nên điều hiển thị là những gì đã thay đổi, và người đánh giá chỉ ghi nhận những gì các commit mới đưa vào.
-
-## Xuất bản vẫn thuộc về bạn
-
-Khi bạn nhấn **Xuất bản lên GitHub**:
-
-- Một lượt đánh giá được gửi với mọi phát hiện vẫn đang mở. Phát hiện đã được đăng rồi sẽ không được đăng lại.
-- Mọi phát hiện có một dòng trong diff của pull request đều trở thành bình luận nội tuyến trên dòng đó. Phần thân của lượt đánh giá chứa kết luận, số lượng và các phát hiện không có dòng nào trong diff.
-- Trên GitHub, đánh giá mang kết luận. **Ship** phê duyệt pull request và **Block**
-  khi có phát hiện nghiêm trọng thì yêu cầu thay đổi. Mọi kết luận kém chắc chắn hơn
-  là một `COMMENT`: **Hold**, một lần chặn chỉ do kiểm tra có cổng đưa ra, hoặc một
-  pull request mà head đã thay đổi kể từ khi đánh giá đọc nó. Một đánh giá dạng bình
-  luận cũng rút lại phê duyệt hoặc yêu cầu thay đổi mà bot còn giữ, nên pull request
-  luôn cho biết kết luận của đánh giá mới nhất. Bot không bao giờ phê duyệt một pull
-  request do agent mở. Trên GitLab và Bitbucket, mọi đánh giá đều là bình luận.
-- Pull request giữ một bình luận tóm tắt duy nhất mà mỗi lần xuất bản đều viết lại, và các luồng của những phát hiện đã được giải quyết kể từ đó sẽ được đánh dấu là đã xử lý.
-- Lượt đánh giá thuộc về AI, nên bot Control Center đăng nó, bị giới hạn bởi những gì người nhấn nút có thể làm trên kho lưu trữ. Với ứng dụng Control Center Connect dùng chung, người đó cần quyền push vào kho lưu trữ.
-
-Việc xuất bản chịu sự kiểm soát của [guardrail](/vi-VN/so-tay/khai-niem/rao-chan/) giống như mọi thay đổi trên một pull request.
-
-## Người đánh giá được làm gì
-
-Các agent đánh giá chạy ở chế độ `review`: một sandbox chỉ đọc và các công cụ cho phát hiện, bình luận, phiếu và đánh giá ngang hàng, nhưng không có gì làm thay đổi mã. Chúng nhận chỉ dẫn từ Control Center và từ nhánh gốc, không bao giờ từ pull request. Một người đánh giá không thể sửa mã mà nó phê bình; nó có thể đính kèm một bản sửa đề xuất để con người áp dụng.
-
-## Khái niệm liên quan
-
-- [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/) — công cụ chính sách kiểm soát việc xuất bản
-- [Chế độ](/vi-VN/so-tay/khai-niem/che-do/) — chế độ `review` thay đổi điều gì ở một agent
-- [Quy trình và tự động hóa](/vi-VN/so-tay/khai-niem/quy-trinh/) — công cụ mà lượt đánh giá chạy trên đó
-- [Trò chuyện PR](/vi-VN/so-tay/khai-niem/hoi-thoai-pr/): bắt đầu và điều hướng một lượt đánh giá từ GitHub
+- **Ủy quyền:** phân giải ID GitHub số bất biến của tác giả thành một thành viên không gian làm việc đã đăng nhập, có vai trò ghi và quyền đẩy code — người khác bị bỏ qua một cách lặng lẽ.
+- **Vòng lặp bảo vệ & yêu cầu:** bỏ qua mọi tài khoản `[bot]` và tiền tố bot. Biểu tượng 👀 đóng vai trò khóa yêu cầu phân tán khi hai máy chủ dùng chung một App.
+- **Hai danh tính:** trên GitHub, phản hồi được đăng dưới `[bot]` (`**Control Center** (for @login):`, với `@mentions` được vô hiệu hóa); bên trong space, câu hỏi và commit hoạt động dưới danh nghĩa bạn. Phản hồi hội thoại không bao giờ `APPROVE` một PR — chỉ một đánh giá AI **Ship** đã xuất bản mới làm vậy.
 
 ## Hướng dẫn liên quan
 
-- [Dùng đánh giá hỗ trợ AI](/vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai/) — chạy một lượt đánh giá và xuất bản nó
-- [Điều phối agent đánh giá](/vi-VN/so-tay/huong-dan-thuc-hanh/dieu-phoi-agent-danh-gia/) — tự bạn chọn những người đánh giá
+- [Xem xét và merge pull request](/vi-VN/so-tay/huong-dan-thuc-hanh/xem-xet-va-merge-pr/)
+- [GitHub, GitLab và Bitbucket](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/)
+
+## Khái niệm liên quan
+
+- [Bộ nhớ và trí tuệ mã nguồn](/vi-VN/so-tay/khai-niem/bo-nho-va-tri-thuc/)
+- [Sandbox và rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)

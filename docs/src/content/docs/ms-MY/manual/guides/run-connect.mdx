@@ -1,201 +1,69 @@
 ---
-title: Jalankan pelayan Connect
-description: Jalankan Control Center Connect anda sendiri daripada imej Docker cc-connect, atau pasang dalam cc_server, supaya pelayan anda mendaftar masuk orang melalui apl pembekal yang anda daftarkan.
+title: Hoskan Control Center Connect
+description: Hoskan sendiri perkhidmatan log masuk Connect pilihan dengan Docker atau dilekapkan dalam cc_server, supaya beberapa pelayan berkongsi apl pembekal.
 slug: ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-connect
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect menjalankan log masuk pembekal (GitHub, Google Calendar, Linear, Slack) untuk pelayan yang belum mendaftarkan apl mereka sendiri. Jalankan Connect anda sendiri apabila beberapa pelayan patut berkongsi satu set apl yang kekal dengan anda. Apa yang boleh dan tidak boleh dilihat oleh Connect ada dalam [rujukan Connect](/ms-MY/manual-pengguna/rujukan/connect/).
+**Control Center Connect** mengendalikan log masuk pembekal (GitHub, Google Calendar, Linear, Slack) untuk pelayan yang tidak mendaftarkan apl sendiri. Jalankan contoh Connect anda sendiri apabila beberapa pelayan patut berkongsi satu set apl OAuth. (Untuk satu pelayan, **Tetapan → Pelayan → Daftar masuk tunggal → Apl penyedia** lebih mudah.)
 
-:::note[Anda mungkin tidak memerlukannya]
-Sebuah pelayan boleh mendaftarkan apl sendiri sebaliknya: **Tetapan → Pelayan → Daftar masuk tunggal → Apl penyedia**, di mana **Cipta aplikasi GitHub saya** menyediakan GitHub dalam satu langkah.
-:::
+Semua pemboleh ubah persekitaran dan peristiwa keselamatan ada dalam [rujukan Control Center Connect](/ms-MY/manual-pengguna/rujukan/connect/).
 
-## Prasyarat
+## Sediakan Connect dalam Docker
 
-- Alamat **HTTPS** awam untuk Connect, contohnya `https://connect.example.com`, di belakang proksi yang menamatkan TLS. HTTP
-  biasa hanya diterima pada loopback
-- Docker, atau `cc_server` yang boleh anda mulakan semula dengan pemboleh ubah persekitaran tambahan
-- Kebenaran untuk mendaftarkan apl dengan setiap pembekal yang ingin anda layani
-- Pelayan yang akan menggunakannya, dengan pemiliknya berhampiran: setiap pelayan mempunyai ID pemasangan yang anda tambah
-  ke senarai benar Connect
+1. **Pilih URL HTTPS kekal** (`CONNECT_PUBLIC_URL`, contohnya `https://connect.example.com`). Ubah hala pembekal, kelayakan termeterai, dan id pemasangan terikat kepadanya.
+2. **Daftarkan apl pembekal** yang anda mahu (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **Apl GitHub:** panggil balik `<base>/oauth/github/callback`, persediaan `<base>/oauth/github/setup` (**Ubah hala semasa kemas kini** dihidupkan; **Minta kebenaran pengguna semasa pemasangan** dimatikan; **Luput token kebenaran pengguna** dihidupkan). Kebenaran: Metadata/Checks/Actions/Commit statuses/Org members (Baca), Contents/PRs/Issues (Baca & tulis).
+   - **Google:** klien OAuth Web app dengan ubah hala `<base>/oauth/google/callback` dan Google Calendar API didayakan.
+   - **Linear:** apl OAuth dengan `<base>/oauth/linear/callback` dan `<base>/oauth/linear_app/callback` (ID klien sahaja).
+   - **Slack:** ubah hala `<base>/oauth/slack_oidc/callback` dan `<base>/oauth/slack/callback`, peristiwa `<base>/v1/hooks/slack/events`, arahan slash `<base>/v1/hooks/slack/commands`, putaran token dihidupkan.
+3. **Kumpulkan id pemasangan:** pada setiap `cc_server`, pilih **Gunakan pelayan Connect tersuai** di bawah **Tetapan → Pelayan → Daftar masuk tunggal** (atau jalankan `cc_server connect enable --url <base> && cc_server connect status`) dan salin **ID pemasangan** tersebut.
+4. **Jana kunci meterai** (kehilangannya akan mengeluarkan semua orang daripada log masuk):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **Mulakan bekas** (pin tag versi dalam pengeluaran; tetapkan `CONNECT_TRUST_PROXY` di belakang proksi dan hantar `Origin` serta `Sec-Fetch-Site` tanpa diubah; semakan kesediaan ialah `/readyz`):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## Langkah 1: Pilih alamatnya
+Sahkan dengan **Uji** pada kad Connect setiap pelayan (`cc_server connect status` sepatutnya menunjukkan `Health ok`). Untuk membenarkan tulisan semakan bot melebihi semakan AI yang diterbitkan, tambah id pemasangan ke `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
 
-Pilih URL sekarang dan simpannya. Ubah hala pembekal, bukti kelayakan termeterai dan ID pemasangan setiap pelayan semuanya terikat kepada `CONNECT_PUBLIC_URL`, jadi menukarnya kemudian bermakna mendaftar semula ubah hala dan setiap orang log masuk semula.
+## Lekapkan Connect dalam `cc_server`
 
-## Langkah 2: Daftarkan apl pembekal
+Letakkan pembolehubah `CONNECT_*` bersama `CC_SERVER_CONNECT_HOST=on` dalam fail `.env` pelayan (jangan sekali-kali dieksport dalam persekitaran shell) dan mulakan semula. Connect dilayan pada `<server>/connect` (memerlukan `CONNECT_ALLOWED_INSTALLS`, termasuk pelayan hos itu sendiri; tidak sekali-kali dilekapkan dalam mod demo).
 
-Daftarkan hanya pembekal yang ingin anda layani. Pembekal yang pemboleh ubahnya tidak lengkap akan ditinggalkan, dan pelayan melihatnya sebagai tidak tersedia. `<base>` di bawah ialah `CONNECT_PUBLIC_URL` anda.
+## Operasikan Connect
 
-| Pembekal       | Daftar                                                                                                                                                                                                                                                               | Simpan                                  |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **GitHub App** | Callback URL `<base>/oauth/github/callback`. Setup URL `<base>/oauth/github/setup` dengan **Redirect on update** dihidupkan. Biarkan **Request user authorization (OAuth) during installation** dimatikan: jika dihidupkan, GitHub mengabaikan setup URL. Biarkan **Expire user authorization tokens** dihidupkan | ID app, slug, ID klien, rahsia klien, kunci peribadi |
-| **Google**     | Klien OAuth jenis **Web application** dengan URI ubah hala `<base>/oauth/google/callback`, dan Google Calendar API didayakan                                                                                                                                       | ID klien, rahsia klien                  |
-| **Linear**     | Aplikasi OAuth dengan callback URL `<base>/oauth/linear/callback` dan `<base>/oauth/linear_app/callback`                                                                                                                                                              | Hanya ID klien                          |
-| **Slack**      | Redirect URL `<base>/oauth/slack_oidc/callback` dan `<base>/oauth/slack/callback`. Event Subscriptions di `<base>/v1/hooks/slack/events` (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). Slash command di `<base>/v1/hooks/slack/commands`. Hidupkan token rotation | ID app, ID klien, rahsia klien, signing secret |
-
-Berikan GitHub App kebenaran repositori berikut: **Metadata** baca sahaja, **Contents** baca dan tulis, **Pull request** baca dan tulis, **Issues** baca dan tulis, **Semakan**, **Tindakan** dan **Commit statuses** baca sahaja. Tambah kebenaran organisasi **Members** baca sahaja untuk permintaan semakan pasukan. Webhook boleh dibiarkan mati: pelayan membuat pengundian. Jana kunci persendirian dalam tetapan App dan simpan fail itu sebagai rahsia, sama seperti kunci pemeteraian.
-
-Setiap pelayan pada Connect anda berkongsi bot App itu, dan Connect menyiarkan semakan AI yang diterbitkan (termasuk kelulusan) serta ulasan semakan sebagai bot itu bagi kesemuanya ([bot yang dikongsi](/ms-MY/manual-pengguna/rujukan/connect/#bot-yang-dikongsi)). Tulisan semakan lain sebagai bot memerlukan ID pemasangan pelayan dalam `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
-
-## Langkah 3: Kumpulkan ID pemasangan
-
-Connect hanya menjawab pelayan dalam senarai benarnya. Pada setiap pelayan, tunjuk ia kepada Connect anda, kemudian baca ID
-pemasangannya:
-
-1. Pergi ke **Tetapan → Pelayan → Daftar masuk tunggal**, buka kad **Control Center Connect** dan pilih **Gunakan pelayan Connect tersuai**
-2. Masukkan URL anda dan simpan. Kad memaparkan **ID pemasangan** pelayan
-
-Daripada terminal pada hos pelayan, perkara yang sama ialah:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` mencetak ID pemasangan. Ia memaparkan `install_blocked` sehingga Langkah 5 selesai, dan itu dijangka. Setiap pelayan mempunyai ID pemasangan yang berbeza bagi setiap alamat Connect.
-
-## Langkah 4: Cipta kunci pemeteraian
-
-Connect menyulitkan setiap kelayakan yang dipulangkannya dengan kunci pemeteraian. Cipta satu dan simpan sebagai fail rahsia:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-Kehilangan kunci pemeteraian akan mengeluarkan semua orang: tiada pemeteraian boleh dibuka tanpanya.
-
-## Langkah 5: Mulakan kontena
-
-Setiap keluaran menerbitkan `ghcr.io/samuelalev/cc-connect` dengan provenans binaan. Dalam pengeluaran, pinkan tag versi.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-Halakan proksi songsang anda ke port `8790` dan tetapkan `CONNECT_TRUST_PROXY` kepada bilangan proksi di hadapan Connect. Proksi mesti menghantar `Origin` dan `Sec-Fetch-Site` tanpa diubah. Halakan semakan kesediaan pengorkestrasi ke `/readyz`. Setiap pemboleh ubah ada dalam [rujukan konfigurasi](/ms-MY/manual-pengguna/rujukan/connect/#konfigurasi-pelayan-connect).
-
-Connect enggan bermula (kod keluar `78`) apabila konfigurasinya terbuka, tidak selamat atau separuh siap, dan mencetak pemboleh ubah mana yang salah.
-
-Titik semak: pada setiap pelayan, **Uji** pada kad Connect memaparkan "Connect berfungsi.", dan **Tempat setiap log masuk berjalan** menamakan **Sambung** untuk setiap pembekal yang anda daftarkan. `cc_server connect status` mencetak `Health      ok` dan lorong yang sama.
-
-## Pasang Connect dalam cc_server
-
-Pelayan boleh menjalankan Connect sendiri dan bukannya kontena berasingan.
-
-1. Letakkan pemboleh ubah `CONNECT_*` dalam fail `.env` pelayan, seperti dalam Langkah 5. Pelayan enggan bermula apabila rahsia Connect dieksport dalam persekitarannya
-2. Tambah `CC_SERVER_CONNECT_HOST=on`
-3. Mulakan semula pelayan. Lognya mencetak `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-Connect kemudian dilayani di `<server>/connect`:
-
-- `CONNECT_PUBLIC_URL` secara lalai ialah origin URL awam pelayan ditambah `/connect`. Tetapkannya secara eksplisit di belakang
-  proksi. Laluannya mesti tepat `/connect`, dan mesti HTTPS kecuali loopback
-- `CONNECT_ALLOWED_INSTALLS` masih diperlukan, termasuk untuk pelayan hos itu sendiri
-- Pelayan demo tidak sekali-kali memasangnya
-
-Daftarkan ubah hala pembekal terhadap `https://<server>/connect`, kemudian tunjukkan pelayan (termasuk pelayan hos) kepada URL itu
-seperti dalam Langkah 3.
-
-## Jalankan lebih daripada satu instance
-
-Satu instans dengan `CONNECT_STATE=memory` sudah memadai untuk kebanyakan organisasi. Beberapa instans di sebalik satu alamat memerlukan `CONNECT_STATE=redis` dan `CONNECT_BINDINGS=firestore`. `CONNECT_DATA_DIR` yang dikongsi tidak berfungsi: Connect yang pertama mengunci direktori itu.
-
-## Putar rahsia pembekal
-
-Tiada siapa yang dilog keluar:
-
-1. Cipta rahsia baharu di pembekal dan simpan yang lama
-2. Pindahkan nilai lama ke `NAME_PREVIOUS`, letakkan yang baharu dalam `NAME`, dan naikkan `CONNECT_<LANE>_SECRET_GENERATION`.
-   Fail yang dilekapkan diambil dalam masa 30 saat
-3. Tunggu log masuk menyegarkan diri, kemudian padam rahsia lama di pembekal dan buang `NAME_PREVIOUS`
-
-Untuk memutar kunci pemeteraian, letakkan entri `cc-connect-config seal-key` baharu di hadapan `CONNECT_SEAL_KEYS` dan simpan
-entri lama sehingga pemeteraiannya telah disegarkan.
-
-Pemilik pelayan menukar kunci pemasangan pelayan mereka sendiri dalam aplikasi; lihat [Tukar kunci pemasangan](/ms-MY/manual-pengguna/rujukan/connect/#putar-kunci-pemasangan).
-
-## Tukar apl
-
-Pelayan mengingati ID apl dan ID klien yang Connect anda umumkan kali pertama mereka menggunakannya. Jika anda menggantikan
-apl, kad Connect setiap pelayan akan memaparkan **Apl Connect telah berubah**, dan log masuk melalui Connect dijeda sehingga
-pemiliknya menekan **Percayai aplikasi baharu**. Beritahu pemilik pelayan sebelum anda bertukar, supaya mereka tahu
-bahawa gesaan itu daripada anda.
-
-## Sekat pelayan
-
-Tambah ID pemasangannya ke `CONNECT_DENY_INSTALLS` dan mulakan semula. Pemiliknya akan melihat "Connect telah menyekat ID pemasangan pelayan ini. Hubungi pengendali pelayan Connect anda." dan setiap log masuk Connect pada pelayan itu akan berhenti. Token yang telah diserahkan tamat tempoh sendiri: dalam masa 8 jam untuk token orang, 1 jam untuk token bot.
-
-## Dapatkan makluman mengenai serangan
-
-1. Tetapkan `CONNECT_SENTRY_DSN` dan tambah peraturan amaran dalam Sentry untuk isu baharu. Sentry menerima apa yang berlaku dan kekerapannya, tidak pernah pelayan, alamat atau akaun
-2. Tetapkan `CONNECT_LOG_PUSH_URL` untuk menyimpan setiap baris log dalam stor log anda sendiri, supaya anda boleh mencari kemudian siapa yang berada di sebalik kejadian itu. Simpan stor itu di luar akaun yang menjadi hos kepada Connect
-
-Peristiwa yang patut diberi amaran disenaraikan di bawah [Peristiwa log keselamatan](/ms-MY/manual-pengguna/rujukan/connect/#peristiwa-log-keselamatan).
-
-## Penyelesaian masalah
-
-### Sebuah pelayan memaklumkan Connect telah menyekatnya
-
-ID pemasangannya tiada dalam `CONNECT_ALLOWED_INSTALLS`, ia ada dalam `CONNECT_DENY_INSTALLS`, atau ia telah dibersarakan oleh putaran kunci. ID berubah apabila pemilik
-pelayan memutar kunci; minta ID yang baharu.
-
-### Setiap log masuk ke satu pembekal gagal
-
-Salah satu pemboleh ubahnya mungkin hilang, jadi Connect mengeluarkan lorong itu. Semak log permulaan. GitHub memerlukan kelima-limanya: ID apl, slug, ID klien, rahsia klien dan kunci persendirian; Google memerlukan ID klien dan rahsia klien.
-
-### Log masuk gagal dengan ralat ketidakpadanan ubah hala
-
-Ubah hala yang didaftarkan dengan pembekal tidak sepadan tepat dengan `CONNECT_PUBLIC_URL`. Bandingkan skema, hos, port dan
-laluan `/connect` untuk Connect yang dipasang.
-
-### Meneruskan pada halaman persetujuan menunjukkan "Pautan ini telah tamat tempoh"
-
-Jika log menunjukkan `oauth.done_refused` dengan sebab `origin` atau `no_origin`, proksi itu menggugurkan `Origin` atau `Sec-Fetch-Site`, atau `CONNECT_PUBLIC_URL` bukan alamat yang digunakan oleh pelayar orang ramai.
-
-### Semakan AI tidak meluluskan, atau semakan besar dilaporkan gagal
-
-Jika semakan **Ship** bagi pull request yang tidak berubah dan dibuka oleh seseorang disiarkan sebagai komen, atau semakan besar dilaporkan gagal walaupun ia muncul di GitHub, kemas kini Connect anda kepada versi pelayan.
-
-### Semua orang perlu log masuk semula
-
-Kunci pemeteraian berubah atau hilang, sebuah pelayan memutar kuncinya, atau data pelayan dipulihkan ke mesin lain. Kelayakan
-yang dimeterai hanya boleh dibuka untuk pemasangan dan Connect yang mencipta.
+- **Pelbagai contoh:** gunakan `CONNECT_STATE=redis` dan `CONNECT_BINDINGS=firestore` (jangan kongsi `CONNECT_DATA_DIR`).
+- **Putar rahsia pembekal tanpa log keluar:** pindahkan nilai lama ke `NAME_PREVIOUS`, letakkan yang baharu dalam `NAME`, dan naikkan `CONNECT_<LANE>_SECRET_GENERATION` (fail yang dilekapkan dimuat semula dalam masa 30 saat).
+- **Putar kunci meterai:** tambah kunci baharu di hadapan `CONNECT_SEAL_KEYS` dan simpan kunci lama sehingga meterai disegarkan.
+- **Menggantikan apl:** pemilik pelayan melihat **Aplikasi Connect telah berubah** dan mesti klik **Percayai aplikasi baharu**.
+- **Sekat pelayan:** tambah id pemasangannya ke `CONNECT_DENY_INSTALLS` dan mulakan semula (token sedia ada tamat dalam masa 8j untuk pengguna, 1j untuk bot).
+- **Makluman:** tetapkan `CONNECT_SENTRY_DSN` (kiraan tanpa nama) dan `CONNECT_LOG_PUSH_URL` (storan log audit).
 
 ## Panduan berkaitan
 
-- [Cipta GitHub App](/ms-MY/manual-pengguna/panduan-cara/github-app/)
-- [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
-- [Sambungkan Google Calendar](/ms-MY/manual-pengguna/panduan-cara/sambungkan-kalendar/)
+- [GitHub, GitLab, dan Bitbucket](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/)
+- [Hoskan sendiri pelayan dan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
+- [Mesyuarat dan kalendar](/ms-MY/manual-pengguna/panduan-cara/rakam-mesyuarat/)
 
-## Rujukan berkaitan
+## Konsep berkaitan
 
-- [Control Center Connect](/ms-MY/manual-pengguna/rujukan/connect/)
-- [Arahan `cc_server`](/ms-MY/manual-pengguna/rujukan/cli-cc-server/)
+- [Rujukan Control Center Connect](/ms-MY/manual-pengguna/rujukan/connect/)
+- [Rujukan CLI cc_server dan sandaran](/ms-MY/manual-pengguna/rujukan/cli-cc-server/)

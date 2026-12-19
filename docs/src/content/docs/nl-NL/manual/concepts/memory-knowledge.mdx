@@ -1,93 +1,47 @@
 ---
-title: Geheugen en kennis
-description: Hoe Control Center de kennis van agenten opslaat, wat er daadwerkelijk in de prompt van een agent terechtkomt en waarom het lezen van geheugen fail-open is.
+title: Geheugen en codeintelligentie
+description: Hoe het werkgeheugen van de werkruimte (feiten, beleidsregels en scratchpads) in agentprompts terechtkomt, en hoe de codegraaf, LSP, structurele zoektocht en debugger elkaar aanvullen.
 slug: nl-NL/handleiding/concepten/geheugen-en-kennis
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## Waar geheugen voor dient
+Control Center geeft agenten twee soorten blijvend inzicht: **geheugen** (wat je team heeft besloten en geleerd) en **codeintelligentie** (wat je code definieert, aanroept en compileert).
 
-Zonder geheugen begint elk gesprek met een agent weer bij nul: dezelfde conventie
-moet opnieuw worden uitgelegd, dezelfde beslissing opnieuw worden bediscussieerd,
-hetzelfde doodlopende spoor opnieuw worden verkend. Geheugen is de opslag die aan
-de werkruimte is gebonden en runs overleeft, en het bestaat zodat kennis die de
-ene agent heeft geproduceerd, later door een andere agent vindbaar is.
+## Werkgeheugen van de werkruimte: feiten, beleidsregels en scratchpads
 
-Het kent drie lagen, die elk een andere vraag beantwoorden:
+| Laag | Doel | Hoe het de prompt bereikt |
+| --- | --- | --- |
+| **Feiten** | Kennis met een betrouwbaarheidsscore (conventies, uitkomsten, beslissingen) | Doorzocht via `search_memory` (plus een korte zoeklijst op trefwoord bij dispatch) |
+| **Beleidsregels** | Regels die agenten moeten volgen, gegroepeerd per domein | **Alle actieve beleidsregels** worden ongefilterd in elke dispatch opgenomen |
+| **Werkgeheugen** | Privé scratchpad per agent | Wordt letterlijk in de prompt van die agent opgenomen |
 
-1. **Feiten** — wat waar is (een conventie, een uitkomst, een beslissing).
-2. **Beleidsregels** — wat agenten ermee moeten doen (een normatieve regel).
-3. **Werkgeheugen** — waar één agent middenin zat.
+- **Geschiedenis boven overschrijven:** een feit dat tegenspreekt, vervangt het oude feit in plaats van het te overschrijven, zodat er een auditspoor blijft.
+- **Bereik:** domeinen zijn ofwel werkruimtebreed, ofwel gekoppeld aan één repository (feiten met repositorybereik scoren hoger binnen die repository).
+- **Dispatch-preambule:** bevat elk actief beleid, het scratchpad van de agent en tot 5 op trefwoord gevonden feiten (~1.200 tekens, alleen voor taken van ≥20 tekens). Agenten roepen `search_memory` aan voor hybride herinnering op trefwoord en semantiek (semantische herinnering vereist dat het embeddingmodel is geïnstalleerd *voordat* feiten worden geschreven).
+- **Wie schrijft:** agenten schrijven via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` en `harmonize_memory`. Na een geverifieerd doel of `/refine` wachten voorgestelde **verbeteringen** op menselijke goedkeuring.
 
-Het onderscheid is belangrijk omdat ze via verschillende routes bij de agent
-terechtkomen. Feiten worden gezocht. Beleidsregels worden gepusht. Werkgeheugen
-is privé.
-
-## Feiten
-
-Een feit is een kort stuk kennis binnen een domein en onderwerp, met een betrouwbaarheid. Het type bepaalt hoe snel het bij het ophalen vervaagt: een afgebakende toezegging vervaagt snel, terwijl een stabiel feit over een persoon of een codebase niet vervaagt. Wie het feit heeft vastgesteld, bepaalt de startbetrouwbaarheid (een persoon telt zwaarder dan de gevolgtrekking van een agent), en het opnieuw noemen ervan verhoogt die betrouwbaarheid.
-
-Feiten worden nooit ter plekke bewerkt als ze worden tegengesproken. Bij het
-schrijven van een feit wordt conflictdetectie uitgevoerd tegen feiten in
-hetzelfde domein met hetzelfde onderwerp, waarna de verliezer wordt vervangen en
-er een conflictrij wordt vastgelegd. Het auditspoor is juist het doel: je kunt
-altijd zien wat eerder werd geloofd en wat daarvoor in de plaats kwam.
-
-## Beleidsregels
-
-Een beleidsregel is een normatieve regel die uit feiten is afgeleid, gebonden aan een werkruimte en een domein, en die actief of niet actief is.
-
-Elke **actieve** beleidsregel in de werkruimte wordt bij **elke** dispatch geïnjecteerd, ongefilterd: er wordt niet gefilterd op domein, rol, taak of ruimte. Dit is goed om te weten voordat je je twintigste beleidsregel schrijft, want beleidsregels concurreren om hetzelfde contextvenster als de taak. De vereiste rol van een beleidsregel beschrijft op wie de regel is gericht; hij houdt de regel niet tegen dat die iedereen anders bereikt.
-
-## Domeinen
-
-Een domein groepeert feiten en beleidsregels binnen een werkruimte. Een domein is ofwel werkruimtebreed (`architecture`) ofwel gebonden aan één repository. Dezelfde naam in beide bereiken staat voor twee onafhankelijke opslagen: een feit dat geldt voor de ene codebase overschrijft niet het werkruimtebrede feit. Het ophalen rangschikt geheugen dat aan de repository is gebonden bovenaan wanneer de agent in die repository werkt; het filtert de rest niet weg.
-
-## Toegangsbeheer is fail-open voor lezen
-
-Toegangsverleningen koppelen een agentrol en een domein aan `none`, `read` of `write`.
-
-:::caution[Een ontbrekende toegangsverlening betekent lezen, niet weigeren]
-Wanneer er voor een rol en een domein geen toegangsverlening bestaat, is de effectieve machtiging **`read`**. De enige schrijfactie die op een toegangsverlening wordt gecontroleerd, is `propose_policy`, die `write` vereist; feitschrijfacties worden niet gecontroleerd. Gevoelige inhoud in een geheugendomein zetten beperkt niet wie het kan lezen, tenzij je expliciet een `none`-toegangsverlening hebt geschreven voor elke rol die het niet mag zien. Er is geen UI voor toegangsverleningen; ze worden ingesteld via de `memory_access_grant.*`-operaties.
+:::note[Leesrechten voor geheugen]
+Lezen van geheugen is standaard fail-open: ontbrekende `memory_access_grant.*`-items vallen terug op `read`, terwijl het schrijven van beleid (`propose_policy`) expliciete `write` vereist. Schrijf een expliciete `none`-toegang als een rol een domein niet mag lezen.
 :::
 
-De asymmetrie (soepel bij lezen, streng bij het schrijven van beleidsregels) is een bewuste afweging. Geheugen is het nuttigst wanneer het circuleert, en een geweigerde leesactie levert een agent op die stilletjes minder weet, in plaats van een agent die een probleem meldt. Een geweigerde schrijfactie voor een beleidsregel is daarentegen luidruchtig en corrigeerbaar, dus daar zit de handhaving.
+## Codeintelligentie: vier complementaire tools
 
-## Werkgeheugen
+| Mechanisme | Vraag die het beantwoordt | Waarom het bestaat |
+| --- | --- | --- |
+| **Codegraaf** (tree-sitter) | Welke symbolen bestaan er en wat hangt ervan af? | Snelle, goedkope impactradius over 20 talen, zonder typechecker |
+| **Taalserver (LSP)** | Compileert dit, en wat is het type? | Omheen `write`, `edit` en `apply_patch` gelegd, zodat na een bewerking **alleen nieuw geïntroduceerde** compilerfouten direct verschijnen |
+| **Structurele zoektocht** (`ast_grep` / `ast_edit`) | Waar komt deze syntaxisvorm voor? | Parseert de echte grammatica (negeert tekenreeksen en commentaar; herhaalde `$X` moet identieke code zijn). Herschrijvingen worden als voorstellen klaargezet en **alles-of-niets** doorgevoerd |
+| **Debugger (DAP)** | Wat was hier op dit moment waar? | Gestopte stackframes tonen meteen alle lokale variabelen en aanroepers, zodat printdebuglussen worden voorkomen (sluit na 30 minuten automatisch) |
 
-Elke agent heeft een kladblok met vrije tekst. Het blijft bestaan tussen runs, is privé voor die agent en wordt bij elke dispatch in zijn prompt geïnjecteerd. Hier leeft „ik was halverwege het refactoren van auth” — de toestand die het waard is om mee te nemen naar de volgende run, maar niet om te promoveren naar een blijvend feit.
+Taalservers starten alleen vanuit een ingebouwde allowlist (projectlokale binaries zoals `node_modules/.bin` draaien alleen binnen een sandbox), starten lui op verzoek en sluiten af als ze inactief zijn.
 
-## Wat er daadwerkelijk in de prompt van een agent terechtkomt
+## Gerelateerde gidsen
 
-Bij een dispatch wordt de geheugenpreamble samengesteld uit precies drie dingen:
-
-- **Elke actieve beleidsregel in de werkruimte**.
-- **Het eigen werkgeheugen van de agent**, letterlijk.
-- **Een op trefwoorden gematchte shortlist van feiten** voor deze taak —
-  maximaal vijf, binnen een budget van ~1.200 tekens en alleen wanneer de
-  taakomschrijving minstens 20 tekens lang is. Kortere taken krijgen helemaal
-  geen feiten.
-
-De shortlist is uitsluitend op trefwoorden gebaseerd om de dispatch snel te houden. De preamble sluit af met de instructie aan de agent om dragende items te verifiëren met `search_memory`, waar het volledige ophaalmodel zit. Op dit pad worden geen toegangsverleningen geraadpleegd.
-
-## Ophalen
-
-De voor de agent bedoelde tool `search_memory` zoekt op trefwoord, op betekenis of op beide (de standaard). De gecombineerde zoekopdracht weegt ook recente feiten en feiten die aan de beste treffers zijn gekoppeld, zodat ze een feit naar boven kan halen dat de vraag beantwoordt zonder één van de woorden te delen, en ze spreidt de resultaten zodat vijf herformuleringen van één feit niet vier andere verdringen.
-
-:::note[Semantisch ophalen blijft stil totdat het model is geïnstalleerd]
-Zoeken op betekenis werkt pas nadat het embeddingmodel op het apparaat is gedownload; feiten die daarvoor zijn geschreven, krijgen nooit vectoren.
-:::
-
-Het zoekveld op de pagina Geheugen is een eenvoudiger filter, dus „ik heb gezocht en het niet gevonden” in de UI is geen bewijs dat de agent het niet zal vinden.
-
-## Wie schrijft het geheugen
-
-Agenten schrijven geheugen; mensen beoordelen het. Agenten stellen feiten en beleid voor met `propose_fact` en `propose_policy` (`supersede_fact` / `supersede_policy` om ze te vervangen). `remember` schrijft een kortlevend item dat `consolidate_memory` later mogelijk tot feit kan bevorderen, en `record_observation` en `update_my_notes` schrijven het privé-scratchpad. `consolidate_memory` voegt feiten samen en snoeit ze, en `harmonize_memory` brengt overtuigingen die tussen agenten zijn uiteengelopen weer in lijn; agenten voeren ze uit, niets voert ze uit op een timer.
-
-Na een geverifieerd doel, of wanneer je `/refine` typt, kan een korte review **verbeteringen** voorstellen: een feit, een beleid, een notitie over de agent of een skillwijziging. Ze worden alleen toegepast als iemand ze accepteert. De geheugenbrowser onder **Instellingen → Werkruimte → Geheugen** is de plek om geheugen te corrigeren en over verbeteringen te beslissen; zie [Werkruimtegeheugen beheren](/nl-NL/handleiding/gidsen/geheugen-beheren/).
+- [Skills en werkruimtegeheugen](/nl-NL/handleiding/gidsen/skills-beheren/)
+- [Repositories toevoegen en code doorzoeken](/nl-NL/handleiding/gidsen/repos-toevoegen/)
+- [Code debuggen en data verkennen](/nl-NL/handleiding/gidsen/falende-test-debuggen/)
 
 ## Gerelateerde concepten
 
-- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/): rollen zijn waar de toegangsverleningen tegenaan worden geschreven
-- [Werkruimtes en isolatie](/nl-NL/handleiding/concepten/werkruimtes/): geheugen is gebonden aan de werkruimte en leeft in het eigen databasebestand van die werkruimte
-- [Werkruimtegeheugen beheren](/nl-NL/handleiding/gidsen/geheugen-beheren/): in de praktijk met geheugen werken
+- [Werkruimtes en multiplayer](/nl-NL/handleiding/concepten/werkruimtes/)
+- [AI-review van pull requests](/nl-NL/handleiding/concepten/ai-review/)

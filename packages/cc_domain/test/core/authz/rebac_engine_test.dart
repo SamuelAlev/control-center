@@ -418,6 +418,12 @@ class _InMemoryDocumentRepository implements DocumentRepository {
   }
 
   @override
+  Future<bool> anyBodyContains(String workspaceId, String text) async =>
+      _docs.values.any(
+        (d) => d.workspaceId == workspaceId && d.content.contains(text),
+      );
+
+  @override
   Future<void> upsert(Document document) async {
     _docs[_key(document.workspaceId, document.id)] = document;
     _changes.add(null);
@@ -555,7 +561,7 @@ void main() {
         actor: RebacSubject.user('u2'),
         title: 'Team Spec',
         kind: DocumentKind.canvas,
-        content: '# markdraw',
+        content: '{"nodes":[{"id":"a","type":"text","x":0,"y":0,"width":80,"height":40,"text":"spec"}],"edges":[]}',
       );
 
       // Grant team:t1#member editor access (a1 is member, u1 is leader, a2 is neither).
@@ -1019,13 +1025,15 @@ void main() {
     });
 
     test('canvas preview invalidated on coalesced edit, delete/restore parent cascade, duplicate fallback, batch caps, XML escape', () async {
+      const canvasV1 = '{"nodes":[{"id":"a","type":"text","x":0,"y":0,"width":80,"height":40,"text":"v1"}],"edges":[]}';
+      const canvasV2 = '{"nodes":[{"id":"a","type":"text","x":0,"y":0,"width":80,"height":40,"text":"v2"}],"edges":[]}';
       // Canvas coalesced edit clears stale preview; mismatched/non-canvas updatePreview fails.
       final canvas = await service.create(
         workspaceId: 'ws1',
         actor: RebacSubject.user('u1'),
         title: 'Canvas One',
         kind: DocumentKind.canvas,
-        content: 'v1',
+        content: canvasV1,
       );
       final withPreview = await service.updatePreview(
         workspaceId: 'ws1',
@@ -1051,7 +1059,7 @@ void main() {
         workspaceId: 'ws1',
         actor: RebacSubject.user('u1'),
         documentId: canvas.id,
-        content: 'v2',
+        content: canvasV2,
       );
       // A coalesced body change keeps one history entry but re-keys it: the
       // id is the concurrency token, so the old one must stop matching.

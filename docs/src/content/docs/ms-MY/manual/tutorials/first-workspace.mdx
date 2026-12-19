@@ -1,72 +1,46 @@
 ---
 title: Ruang kerja pertama anda
-description: Cipta ruang kerja, daftarkan repo ke dalamnya dan saksikan sendiri sempadan pengasingannya.
+description: Cipta ruang kerja, daftarkan repositori, dan lihat bagaimana ruang kerja kekal terasing.
 slug: ms-MY/manual-pengguna/tutorial/ruang-kerja-pertama
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Apa yang akan anda bina
+import { Steps } from '@astrojs/starlight/components';
 
-Menjelang akhir tutorial ini, anda akan mempunyai:
+**Apa yang akan anda bina:** ruang kerja projek dengan repositori yang didaftarkan, satu ejen yang sedia dijalankan, dan ruang kerja kedua yang kosong yang menunjukkan bagaimana projek kekal berasingan.
 
-- Ruang kerja yang dinamakan sempena projek anda
-- Repositori Git yang didaftarkan ke dalamnya
-- Enam ejen yang disemai, satu daripadanya telah anda konfigurasikan dengan cukup baik untuk dijalankan
-- Ruang kerja kedua yang kosong, yang membuktikan sempadan pengasingan
+**Prasyarat:** anda perlu menjadi pemilik pelayan (benar secara lalai pada desktop yang menjalankan pelayannya sendiri), dan mempunyai checkout Git pada mesin pelayan yang `origin`-nya menunjuk ke GitHub, GitLab, atau Bitbucket.
 
-Onboarding sudah mencipta satu ruang kerja untuk anda. Tutorial ini mencipta yang baharu, supaya anda melihat setiap bahagian proses itu.
+<Steps>
 
-Anda perlu menjadi pemilik pelayan, orang yang menyediakan pelayan itu: hanya mereka boleh mencipta ruang kerja. Pada desktop yang menjalankan pelayannya sendiri, itu ialah anda.
+1. **Cipta ruang kerja**
 
-Sebelum anda mula, pilih checkout Git pada mesin yang menjalankan pelayan, yang `origin` remote-nya menunjuk ke github.com, gitlab.com atau bitbucket.org.
+   Klik cip ruang kerja dalam bar tajuk, pilih **Tambah ruang kerja…**, masukkan nama projek (seperti `api-service` atau `frontend-v2`), dan klik **Tambah ruang kerja**.
 
-## Langkah 1: Cipta ruang kerja
+   Control Center beralih ke ruang kerja baharu dan menyemai enam ejen (`ceo`, `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer`) serta pipeline terbina dalam. Buka **Tetapan → Ruang kerja → Ejen** untuk mengesahkan kesemuanya muncul dengan cincin status berongga.
 
-1. Klik cip ruang kerja pada bar tajuk
-2. Pilih **Tambah ruang kerja…**
-3. Masukkan nama yang mengenal pasti projek itu, seperti "api-service" atau "frontend-v2"
-4. Klik **Tambah ruang kerja**
+2. **Tambah repositori**
 
-Control Center bertukar ke ruang kerja baharu dan terus ke peti masuknya. Ruang kerja itu datang dengan ejen CEO, lima pakar (`qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer`) dan pipeline terbina dalam.
+   Buka **Tetapan → Ruang kerja → Repositori** dan klik **Tambah repositori**. Semak imbas ke checkout anda pada mesin pelayan, pilih, dan klik **Tambah repositori**.
 
-Titik semak: buka **Tetapan → Ruang kerja → Ejen**. Enam ejen berada dalam senarai itu, masing-masing dengan cincin status berongga kerana belum ada yang pernah dijalankan.
+   Anda sepatutnya melihatnya tersenarai dengan nama `owner/repo` dan hos kod.
 
-## Langkah 2: Daftarkan repositori
+3. **Konfigurasikan satu ejen**
 
-1. Pergi ke **Tetapan → Ruang kerja → Repositori**
-2. Klik **Tambah repositori**
-3. Semak imbas ke checkout anda. Dialog itu memaparkan folder pada mesin yang menjalankan pelayan, bukan pada klien anda.
-4. Pilih checkout itu dan klik **Tambah repositori**
+   Ejen dalam ruang kerja baharu bermula tanpa penyesuai atau model. Buka **Tetapan → Ruang kerja → Ejen**, pilih `engineer`, tetapkan **Penyesuai** kepada `Control Center (built-in)`, pilih **Model** daripada penyedia yang disambungkan, dan klik **Simpan perubahan**.
 
-Titik semak: repo itu muncul dalam senarai bersama nama `owner/repo` dan forjnya.
+   (Sambungkan penyedia di bawah **Tetapan → Pelayan → Penyedia model** jika senarai model kosong.)
 
-## Langkah 3: Jadikan seorang ejen boleh dijalankan
+4. **Semak pengasingan ruang kerja**
 
-Ejen dalam ruang kerja ini belum mempunyai penyesuai dan model: onboarding hanya menetapkannya dalam ruang kerja pertama anda. Tetapkan satu sekarang.
+   Cipta ruang kerja kedua daripada cip bar tajuk sama seperti dalam Langkah 1. Perhatikan bahawa **Repositori**, **Ruang**, tiket, dan memori kosong, dan `engineer` belum mempunyai penyesuai atau model.
 
-1. Buka **Tetapan → Ruang kerja → Ejen**
-2. Pilih `engineer` dalam senarai ejen
-3. Pada tab **Tetapan**, tetapkan **Penyesuai** kepada `Control Center (built-in)` dan pilih **Model** daripada penyedia yang anda sambungkan di bawah Tetapan → Pelayan → Penyedia model
-4. Tekan **Simpan perubahan**
+   Setiap ruang kerja menyimpan datanya dalam fail pangkalan datanya sendiri, jadi tiada apa yang bocor antara projek. Tukar semula dengan cip bar tajuk atau **Urus ruang kerja**.
 
-Titik semak: buka semula ejen itu dan kedua-dua medan itu mengekalkan pilihan anda.
-
-## Langkah 4: Lihat sempadan pengasingan
-
-Cipta ruang kerja kedua daripada cip bar tajuk, tepat seperti dalam langkah 1. Kemudian perhatikannya:
-
-- **Tetapan → Ruang kerja → Repositori** kosong. Repo yang anda daftarkan sebentar tadi tidak ada di sana.
-- **Tetapan → Ruang kerja → Ejen** mengandungi enam ejen, tetapi ia ejen yang berbeza: penyesuai yang anda tetapkan dalam langkah 3 tidak ditetapkan di sini.
-- Senarai ruang, tiket dan memori semuanya kosong.
-
-Setiap ruang kerja menyimpan datanya dalam pangkalan datanya sendiri, jadi tiada apa dalam satu ruang kerja boleh mencapai yang lain.
-
-Tukar kembali dengan cip bar tajuk, atau buka **Urus ruang kerja** untuk melihatnya bersebelahan.
-
-Untuk model penuhnya, baca [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/).
+</Steps>
 
 ## Ringkasan
 
-Anda mencipta satu ruang kerja, menyaksikannya menyemai seorang CEO dan lima pakar, mendaftarkan repo ke dalamnya, memberikan seorang ejen penyesuai dan model serta mengesahkan bahawa ruang kerja kedua tidak berkongsi satu pun daripadanya.
+Anda telah mencipta ruang kerja, mendaftarkan repo, mengkonfigurasi satu ejen, dan mengesahkan bahawa ruang kerja kedua bermula sepenuhnya terasing.
 
-**Seterusnya:** [Hantar ejen pertama anda](/ms-MY/manual-pengguna/tutorial/ejen-pertama/) untuk menggerakkan ruang kerja itu.
+**Seterusnya:** [Hantar ejen pertama anda](/ms-MY/manual-pengguna/tutorial/ejen-pertama/) untuk menggerakkan ruang kerja anda.

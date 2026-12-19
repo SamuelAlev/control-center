@@ -1,78 +1,60 @@
 ---
 title: Schnellstart
-description: Installiere Control Center, richte einen Agenten ein und sieh zu, wie er an deinem Repo arbeitet.
+description: Richte Control Center ein und sende deine erste Aufgabe in fünf Minuten an einen KI-Agenten.
 slug: de-DE/handbuch/schnellstart
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-Das ist der kürzeste vollständige Weg von null bis zu einem Agenten, der an deinem eigenen Code arbeitet. Geh ihn der Reihe nach; jeder Schritt hängt vom vorherigen ab.
+import { Steps } from '@astrojs/starlight/components';
 
-Du brauchst Git, ein GitHub-Konto und entweder ein Konto bei einem Modellanbieter (Anthropic, OpenAI, Codex, Cursor, Kimi Code oder ein beliebiger Anbieter mit API-Schlüssel) oder die bereits installierte Claude Code CLI. Alles andere richtest du unterwegs ein.
+Folge diesen Schritten, um von einer frischen Installation zu einem Agenten zu gelangen, der an deinem Repository arbeitet.
 
-## Schritt 1: Installieren und starten
+**Du brauchst:** Git, ein GitHub-Konto (oder GitLab- bzw. Bitbucket-Konto) und entweder ein Konto bei einem Modellanbieter (Anthropic, OpenAI, Codex, Cursor, Kimi Code oder einen API-Schlüssel) oder die lokal installierte Claude Code CLI.
 
-Installiere Control Center wie unter [Installation](/de-DE/handbuch/installation/) beschrieben und öffne es.
-
-Beim ersten Start zeigt der Desktop **Willkommen bei Control Center**. Wähle **In dieser App ausführen**. Control Center startet auf diesem Rechner seinen eigenen Server; das Panel **Serveraktivität** zeigt den Fortschritt, danach öffnet sich das Onboarding.
-
-:::note[Lieber nichts installieren?]
-Dieselbe App läuft im Browser unter [app.usectrl.dev](https://app.usectrl.dev), aber ein Browser-Tab kann den Server nicht selbst hosten, also betreibst du selbst einen. Siehe [Installation](/de-DE/handbuch/installation/#im-browser-nutzen).
+:::tip[Dem Server eines Teammitglieds beitreten?]
+Bitte die Person um einen Einladungs- oder Kopplungslink, klicke beim ersten Start auf **Kopplungslink einfügen** und springe direkt zu **Schritt 5**.
 :::
 
-## Schritt 2: Das Onboarding durchgehen
+<Steps>
 
-Das Onboarding führt seine Schritte der Reihe nach aus. Auf einem Desktop, der seinen eigenen Server betreibt, bist du der Server-Eigentümer und siehst daher alle Schritte:
+1. **Installieren und starten**
 
-1. **Du**: wähle deinen Benutzernamen.
-2. **Anmeldung**: Wähle, wie dieser Server Personen bei GitHub, Google Calendar und Linear anmeldet — **Apps von Control Center verwenden**, **Eigene Apps verwenden** oder **Eigenen Connect-Server verwenden**. Mit eigenen Apps richtet **Meine GitHub-App erstellen** GitHub in einem Schritt ein. Ändern kannst du das später unter **Einstellungen → Server → Single sign-on**.
-3. **Verbinden**: Melde dich bei GitHub an oder füge ein Token für GitLab oder Bitbucket ein.
-4. **Arbeitsbereich**: Benenne deinen ersten Arbeitsbereich und wähle optional ein Logo. Beim Anlegen entstehen sechs Agenten — ein CEO sowie `qa`, `architect`, `engineer`, `librarian` und `content-synthesizer` — und die eingebauten Pipelines.
-5. **Sandbox**: hält eine Sandbox-Präferenz fest. Beide Entscheidungen lassen dich weitergehen.
-6. **Adapter**: Wähle den Adapter und das Modell, das Agenten standardmäßig nutzen sollen. Wähle **Control Center (built-in)** und melde dich dann in der Anbieterauswahl, die erscheint, bei einem Modellanbieter an — die Modellliste bleibt leer, bis einer verbunden ist. Deine Wahl wird bei jedem angelegten Agenten gesetzt.
-7. **Stimme (optional)**: Installiere ein Sprachmodell auf dem Gerät fürs Diktat, oder überspringe den Schritt.
+   Lade die App herunter und öffne sie (siehe [Installation](/de-DE/handbuch/installation/)). Wähle auf **Willkommen bei Control Center** die Option **In dieser App ausführen**. Das Panel **Serveraktivität** zeigt den Start, danach öffnet sich das Onboarding.
 
-Control Center öffnet danach den Posteingang deines Arbeitsbereichs.
+2. **Onboarding abschließen**
 
-:::note[Was einen Agentenlauf begrenzt]
-Agentenbefehle laufen in der Betriebssystem-Sandbox des Hosts, sofern eine verfügbar ist. Jede Unterhaltung arbeitet in ihrer eigenen Kopie deiner Repositories. Siehe [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/) dazu, was jede Plattform unterstützt.
-:::
+   - **Du:** wähle deinen Benutzernamen.
+   - **Anmeldung:** wähle **Apps von Control Center verwenden** (am schnellsten), **Eigene Apps verwenden** (mit dem Einzelschritt **Meine GitHub-App erstellen**) oder **Eigenen Connect-Server verwenden**.
+   - **Verbinden:** melde dich bei GitHub an oder füge ein GitLab- oder Bitbucket-Token ein.
+   - **Arbeitsbereich:** benenne deinen ersten Arbeitsbereich. Er startet mit sechs Agenten (`ceo`, `qa`, `architect`, `engineer`, `librarian` und `content-synthesizer`) sowie den eingebauten Pipelines.
+   - **Sandbox:** wähle deine Sandbox-Einstellung.
+   - **Adapter:** wähle **Control Center (built-in)** und melde dich bei einem Modellanbieter an, damit die Modellliste gefüllt wird. Deine Wahl gilt für alle sechs angelegten Agenten.
+   - **Stimme (optional):** installiere ein lokales Sprachmodell für das Diktat oder überspringe es vorerst.
 
-## Schritt 3: Ein Repository hinzufügen
+3. **Ein Repository hinzufügen**
 
-Geh zu **Einstellungen → Arbeitsbereich → Repositorys** und klicke auf **Repository hinzufügen**.
+   Öffne **Einstellungen → Arbeitsbereich → Repositorys** und klicke auf **Repository hinzufügen**. Durchsuche die Ordner auf dem Server-Rechner, markiere einen Git-Checkout, dessen `origin` auf GitHub, GitLab oder Bitbucket zeigt, und registriere ihn.
 
-Der Dialog durchsucht die Ordner auf dem Rechner, auf dem der Server läuft, beginnend im Home-Verzeichnis seines Benutzers. Markiere deinen Checkout und registriere ihn. Es muss ein Git-Checkout sein, dessen `origin`-Remote auf github.com, gitlab.com oder bitbucket.org zeigt.
+4. **Prüfe das Modell deines Agenten**
 
-## Schritt 4: Adapter und Modell des Agenten prüfen
+   Öffne **Einstellungen → Arbeitsbereich → Agenten**, wähle `engineer` und prüfe, dass **Adapter** und **Modell** ausgefüllt sind. (Agenten in zusätzlichen Arbeitsbereichen, die du später anlegst, starten leer und brauchen beide Einstellungen.)
 
-Gehe zu **Einstellungen → Arbeitsbereich → Agenten** und wähle den Agenten `engineer`. Prüfe auf dem Tab **Einstellungen**, dass **Adapter** und **Modell** zeigen, was du im Onboarding gewählt hast. Agenten in einem Arbeitsbereich, den du später anlegst, starten ohne sie: Setze beide hier und drücke **Änderungen speichern**.
+5. **Eine Aufgabe senden**
 
-## Schritt 5: Dem Agenten eine Aufgabe schicken
+   Klicke in der Seitenleiste auf **+** neben **Bereiche**, benenne den Bereich, füge unter **Agenten hinzufügen** `engineer` hinzu und klicke auf **Erstellen**. Tippe eine kleine Aufgabe für dein Repo ein und drücke Enter.
 
-1. Such in der Seitenleiste den Abschnitt **Bereiche** und klicke auf **+**.
-2. Benenne den Bereich, füge den Agenten `engineer` unter **Agenten hinzufügen** hinzu und lege ihn an.
-3. Tippe eine konkrete, kleine Aufgabe zum Repo, das du registriert hast, und drücke Enter.
+   Control Center gibt dem Bereich eine eigene, isolierte Kopie deines Repositorys. Dein lokaler Checkout wird nie verändert.
 
-Control Center stellt für diese Unterhaltung eine eigene Kopie der Repos des Arbeitsbereichs bereit und dispatcht den Lauf. Dein Quell-Checkout wird nie verändert.
+6. **Den Lauf beobachten**
 
-## Schritt 6: Bei der Arbeit zusehen
+   Die Senden-Schaltfläche wird zu einer Stopp-Schaltfläche, während der Agent seine Überlegungen, Tool-Aufrufe und Änderungen streamt. Wenn er fertig ist, öffne **Einstellungen → Arbeitsbereich → Agenten → `engineer` → Logs**, um Laufzusammenfassung, Dauer und Status zu sehen.
 
-Du solltest der Reihe nach sehen:
-
-- Die Senden-Schaltfläche des Composers wird zur Stopp-Schaltfläche, weil ein Agent in dieser Unterhaltung arbeitet
-- Reasoning-Abschnitte, Werkzeugaufrufe und Text des Agenten streamen ins Transkript
-- Die Senden-Schaltfläche kommt zurück, wenn der Lauf endet
-
-Öffne dann **Einstellungen → Arbeitsbereich → Agenten**, wähle den Agenten und prüfe den Tab **Protokolle**: eine Laufzeile mit Status, Dauer und dem Adapter, auf dem er gelaufen ist.
-
-Das ist die Schleife. Alles andere in Control Center — Pull-Request-Review, Pipelines, Tickets, Besprechungen, Slack — hängt daran.
+</Steps>
 
 ## Nächste Schritte
 
-- [Dein erster Arbeitsbereich](/de-DE/handbuch/tutorials/erster-arbeitsbereich/): derselbe Stoff, langsamer, mit dem Isolationsmodell erklärt
-- [Deinen ersten Pull Request prüfen](/de-DE/handbuch/tutorials/erster-pr/): den Branch eines Agenten durch Review und Merge führen
-- [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/): woraus ein Agent besteht
-- [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/): der Rest des Agentenformulars
-- [Eine Orchestrierung ausführen](/de-DE/handbuch/anleitungen/orchestrierung-ausfuehren/): ein Ziel, eine Freigabe, eine erzeugte Pipeline
-- [Ein Gerät koppeln](/de-DE/handbuch/anleitungen/geraet-koppeln/): die Flotte von überall verfolgen
-- [Bereitstellung und Clients](/de-DE/handbuch/konzepte/bereitstellung/): wie Desktop-, Web- und Smartphone-Clients zum Server stehen
+- [Dein erster Arbeitsbereich](/de-DE/handbuch/tutorials/erster-arbeitsbereich/): geh Arbeitsbereiche in Ruhe durch und sieh, wie Isolation funktioniert
+- [Deinen ersten Pull Request prüfen](/de-DE/handbuch/tutorials/erster-pr/): prüfe Diffs, kommentiere inline und merge
+- [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/): Threads, @-Erwähnungen, Modi und Branching
+- [Planmodus und Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/): verwandle große Anfragen in einen freigegebenen Plan
+- [Telefon-App und Gerätekopplung](/de-DE/handbuch/anleitungen/geraet-koppeln/): steuere Agenten und genehmige Aktionen unterwegs

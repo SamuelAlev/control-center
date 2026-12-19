@@ -1,79 +1,63 @@
 ---
-title: Een agent maken en configureren
-description: Voeg een agent toe aan een werkruimte, geef hem een adapter, model, skills en machtigingen en controleer dat hij draait.
+title: Agents maken en configureren
+description: Voeg aangepaste agents toe, kies hun adapter en model, koppel skills, stel machtigingen in en groepeer ze in teams.
 slug: nl-NL/handleiding/gidsen/agent-maken
-sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
+sourceHash: 11a20a706fbae8aa591449591d0de3d013d20f17
 ---
 
-Elke werkruimte begint met zes agents — een CEO plus `qa`, `architect`, `engineer`, `librarian` en `content-synthesizer` — dus je hebt meestal al agents voordat je er zelf een hebt geconfigureerd.
+Elke nieuwe werkruimte begint met zes agents: `ceo`, `qa`, `architect`, `engineer`, `librarian` en `content-synthesizer`. Je kunt die aanpassen of zoveel nieuwe agents en teams maken als je nodig hebt.
 
 ## Voordat je begint
 
-- De agent heeft een backend nodig. Verbind een provider voor de ingebouwde harness onder **Instellingen → Server → Modelaanbieders**, of installeer de Claude Code CLI op de machine die `cc_server` host.
-- Wil je dat de agent skills meedraagt, installeer ze dan eerst onder **Instellingen → Werkruimte → Vaardigheden**. Het agentformulier laat je alleen skills aan- en uitzetten die al in de werkruimte bestaan.
+- Koppel een modelprovider onder **Instellingen → Server → Modelaanbieders** (of installeer de Claude Code-CLI op de servermachine).
+- Installeer de werkruimte-skills die je wilt koppelen onder **Instellingen → Werkruimte → Vaardigheden**.
 
-## De agent toevoegen
+## Een agent maken
 
-1. Open **Instellingen → Werkruimte → Agenten**.
-2. Klik op **Nieuw** naast het filter van de agentenlijst.
+1. Open **Instellingen → Werkruimte → Agenten** en klik op **Nieuw**.
+2. Vul het tabblad **Instellingen** in:
+   - **Naam:** korte identificatie die na `@` wordt gebruikt (één woord of underscores — vermeldingen in de composer stoppen bij koppeltekens, punten of spaties).
+   - **Systeemprompt:** optionele extra instructies die aan de prompt van de agent worden toegevoegd.
+   - **Rapporteert aan:** optionele koppeling in het organogram (heeft geen invloed op de delegatie aan teams).
+   - **Adapter & model:** kies **Control Center (built-in)** met een model van een gekoppelde provider, of **Claude Code** als de CLI op de server is geïnstalleerd.
+   - **Skills:** klik op chips om werkruimte-skills aan of uit te zetten. (Skills met repo-bereik worden automatisch geladen; zie [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/#repo-gebonden-skills).)
+   - **Geavanceerd → Stilte-time-out (minuten):** beëindig een vastgelopen run na 1–240 minuten zonder uitvoer (leeg gebruikt de standaard van de modus).
+3. Klik op **Wijzigingen opslaan**.
 
-Een agent met de naam **Naamloze agent** wordt aangemaakt en geselecteerd, met het tabblad **Instellingen** van het detailpaneel open.
+Bij een meegeleverde agent herstelt **Standaard herstellen** na het opslaan de oorspronkelijke titel, persona, skills en rapportagelijn. Om een agent te verwijderen, scroll je naar **Gevarenzone** en klik je op **Verwijderen**.
 
-## De agent een naam geven
-
-- **Naam** — de korte identificatie die in @-vermeldingen wordt gebruikt, bijvoorbeeld `alice`. Gebruik één woord, of underscores: een vermelding stopt bij een koppelteken, een punt of een spatie, dus een naam die er één bevat kan niet worden vermeld.
-- **Systeem-prompt** — optionele extra instructies, geïnjecteerd als een sectie Agent instructions; ze vervangen de rest van de samengestelde prompt niet.
-- **Rapporteert aan**: een andere agent. Die bepaalt niet naar wie een teamleider delegeert.
-
-Klik onderaan het formulier op **Wijzigingen opslaan**. Bij een meegeleverde agent zet **Standaard herstellen** ernaast de meegeleverde titel, persona, vaardigheden en rapportagelijn terug; er wordt niets geschreven tot je opslaat.
-
-## Een adapter en een model geven
-
-De vervolgkeuzelijst **Adapter** toont de runners die de serverhost echt heeft: altijd **Control Center (built-in)**, en **Claude Code** wanneer de CLI op die host is gedetecteerd. Modelproviders zoals Anthropic, OpenAI of Cursor hangen aan de ingebouwde adapter, en zijn geen aparte runners.
-
-:::note[Een lege adapter betekent de ingebouwde lus]
-Zonder ingesteld model vraagt hij Anthropic om diens standaard, dus een volledig oningestelde agent draait alleen als je een Anthropic-account hebt verbonden. De meegeleverde specialisten komen zonder beide; stel ze allebei in bij elke agent die je wilt gebruiken.
+:::note[Standaardadapter]
+Een agent zonder adapter valt terug op **Control Center (built-in)** met het standaardmodel van Anthropic. Meegeleverde agents in extra werkruimten beginnen zonder instelling — kies een adapter en model voordat je ze uitvoert.
 :::
 
-Voor de ingebouwde adapter komt de lijst rechtstreeks van de providers die je onder **Instellingen → Server → Modelaanbieders** hebt verbonden, dus een provider zonder opgeslagen inloggegevens draagt nul modellen bij.
+## Machtigingen instellen
 
-## Skills toevoegen
+Agents hebben geen afzonderlijke machtigingsschakelaars. Regels voor committen, pushen, PR's openen, netwerktoegang en hostcommando's staan onder **Instellingen → Werkruimte → Agentmachtigingen**, waar je elke regel tot één agent kunt beperken. Zie [Guardrails en sandboxbeleid](/nl-NL/handleiding/gidsen/beveiligingen-configureren/).
 
-Onder **Vaardigheden** tik je op een chip om een vaardigheid die in deze werkruimte is geïnstalleerd aan of uit te zetten.
+## Een agentteam samenstellen
 
-Je kiest hier geen vaardigheden van een repo zelf. Zie [Vaardigheden per repo](/nl-NL/handleiding/concepten/agentmodel/#repo-gebonden-skills).
+Een **team** groepeert agents onder een **leider** die het werk coördineert en deeltaken delegeert.
 
-## De run afstemmen
+1. Open **Instellingen → Werkruimte → Agenten**, klik in de koptekst op **Teams** en klik op **Add team**.
+2. Voer een **Teamnaam** en optioneel een **Beschrijving** in en klik op **Aanmaken**.
+3. Kies een **Leider** en voeg eventueel **Werkinstructies** toe die bij elke doorgestuurde taak worden meegegeven. (Een team met **Geen leider** blijft inactief.)
+4. Gebruik **Lid toevoegen** / **Verwijderen uit team** om de ledenlijst te beheren.
 
-- Onder **Geavanceerd**:
-  - **Stilte-time-out (minuten)**: beëindig een run na deze tijd zonder uitvoer (1 tot 240). Laat het veld leeg om de standaard per modus te gebruiken.
-
-## Machtigingen verlenen
-
-Een agent heeft geen eigen machtigingsschakelaars. Wat hij mag pushen, openen, mergen of bereiken, leggen de actieregels vast onder **Instellingen → Werkruimte → Agentmachtigingen**, waar een regel tot deze agent kan worden beperkt. Zie [Guardrails instellen](/nl-NL/handleiding/gidsen/beveiligingen-configureren/).
+Stuur werk naar een team door een agent `assign_ticket` aan te laten roepen met zijn `team_id`, of via een pipeline-knoop **Teamdispatch** (`allParallel` stuurt elk lid tegelijk aan; `manager` stuurt alleen naar de leider). Teams hebben geen eigen ruimte — voeg leden toe aan een gewone ruimte als je een gedeelde ruimte wilt.
 
 ## Controleren of hij draait
 
-1. Open **Instellingen → Server → Modelaanbieders** en controleer dat de adapter die je hebt gekozen een geïnstalleerde versie meldt en niet “Niet gevonden”. Klik op **Vernieuwen** om de detectie opnieuw uit te voeren — de detectie draait op de machine die `cc_server` host, niet op de machine waarnaar je kijkt.
-2. Open een ruimte met de agent en stuur hem een bericht, of @-vermeld hem in een bestaande ruimte.
-3. Ga terug naar **Instellingen → Werkruimte → Agenten**, selecteer de agent en open het tabblad **Logboeken**. Er zou een run moeten verschijnen met een statusbadge, een duur, een starttijd en de adapter die hij heeft gebruikt.
-
-Verschijnt er helemaal geen run, doorloop dan [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/).
-
-## Een agent verwijderen
-
-Selecteer hem in de agentenlijst. Scrol op het tabblad **Instellingen** naar de **Gevarenzone** onderaan het formulier en klik op **Verwijderen**.
+1. Controleer of de adapter een geïnstalleerde versie meldt (niet „Niet gevonden“) onder **Instellingen → Server → Modelaanbieders**; klik op **Vernieuwen** om de servermachine opnieuw te controleren.
+2. Stuur de agent een bericht in een ruimte en controleer het tabblad **Logboeken** onder **Instellingen → Werkruimte → Agenten**. Verschijnt er niets, zie dan [Kosten, observeerbaarheid en diagnose](/nl-NL/handleiding/gidsen/kosten-beheren/#een-agent-diagnosticeren).
 
 ## Gerelateerde gidsen
 
-- [Agenten parallel uitvoeren](/nl-NL/handleiding/gidsen/parallelle-agenten/)
-- [Een agententeam opbouwen](/nl-NL/handleiding/gidsen/agententeam-opbouwen/)
-- [Adapters en modellen beheren](/nl-NL/handleiding/gidsen/adapters/)
-- [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/)
-- [Agentconfiguratie](/nl-NL/handleiding/referentie/agentconfiguratie/)
+- [Agenten parallel en samen uitvoeren](/nl-NL/handleiding/gidsen/parallelle-agenten/)
+- [Modelproviders en adapters](/nl-NL/handleiding/gidsen/adapters/)
+- [Skills en werkruimtegeheugen](/nl-NL/handleiding/gidsen/skills-beheren/)
+- [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
 
 ## Gerelateerde concepten
 
-- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/)
-- [Modi](/nl-NL/handleiding/concepten/modi/)
-- [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/)
+- [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)
+- [Sandboxes en beveiligingsregels](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/)

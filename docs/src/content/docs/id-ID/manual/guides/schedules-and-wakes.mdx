@@ -1,92 +1,72 @@
 ---
-title: Jadwal dan pengingat
-description: Bangunkan agen nanti, sesuai jadwal atau saat sesuatu terjadi, lihat apa yang menunggu, dan apa yang terjadi saat restart atau batas penggunaan.
+title: Jadwal dan pengingat berbasis peristiwa
+description: Bangunkan agen nanti pada interval, cron, atau peristiwa repositori alih-alih melakukan polling, lalu kelola pengingat yang tertunda dan batasnya.
 slug: id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Agen tidak tidur atau melakukan polling saat menunggu. Agen itu, atau Anda, memasang **pembangunan**: permintaan tahan lama untuk memulai atau melanjutkan run agen dalam sebuah percakapan pada suatu waktu atau saat sesuatu terjadi. Pembangunan disimpan di basis data ruang kerja, sehingga tetap ada setelah restart.
+Agen tidak pernah tidur atau melakukan polling saat menunggu. Sebagai gantinya, Anda atau agen menjadwalkan **pengingat**: entri basis data yang tahan lama yang memulai atau melanjutkan run pada waktu yang ditentukan atau saat suatu peristiwa terjadi, dan bertahan melewati restart server.
 
-## Jadwalkan agen sendiri
+## Buat jadwal
 
-Ketik salah satu perintah ini di kolom penulisan percakapan:
+Ketik `/loop` (langsung dimulai) atau `/schedule` (menunggu waktunya) di kolom pesan mana pun:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` tanpa `every` mengatur iramanya sendiri: setelah setiap run, agen memilih jeda berikutnya, 1 hingga 60 menit. Setiap bentuk ada di [Perintah slash](/id-ID/panduan-pengguna/referensi/perintah-slash/).
+- `--max <N>` membatasi run; `--days <N>` menentukan durasi (bawaan 30, maksimum 365); `--budget <dollars>` membatasi total belanja (bawaan `$50` atau bawaan ruang kerja).
+- `HH:MM` dan cron menggunakan zona waktu ruang kerja; timestamp ISO tanpa offset menggunakan UTC. Kolom pesan menampilkan pratinjau waktu pemicuannya dan memvalidasi sebelum dikirim.
 
-- `--max <N>` membatasi jumlah run, `--days <N>` mengakhiri jadwal setelah sekian hari (30 secara bawaan, paling banyak 365), dan `--budget <dollars>` membatasi total yang boleh dibelanjakan jadwal (jika tidak, anggaran bawaan ruang kerja, awalnya 50 dolar).
-- `/loop` memicu run pertamanya segera. `/schedule` menunggu waktunya. Waktu `HH:MM` dan cron dibaca dalam zona waktu ruang kerja; waktu ISO tanpa offset dianggap UTC.
+Atau buat satu secara visual di **Pengaturan → Ruang kerja → Jadwal → Jadwal baru** (juga tersedia untuk menjeda, melanjutkan, atau menghapus di **ponsel**, tempat **Ulangi** memulai prompt berulang).
 
-Composer membantu Anda menulisnya. Baris di atas teks Anda membacakan kembali perintahnya: kapan ia dipicu, kapan berakhir, dan apa yang masih kurang. Jika Anda menekan Enter pada perintah yang tidak dapat dibaca, baris itu menjelaskan apa yang salah dan draf Anda tetap ada.
+## Pemantauan peristiwa yang ditetapkan agen
 
-Anda juga dapat membuat jadwal di **Pengaturan → Ruang kerja → Jadwal** dengan **Jadwal baru**: pilih space, percakapan, dan agen, kapan jadwal aktif, apa yang dimulai setiap run, akhir, batas run, dan batas biaya.
-
-## Yang disiapkan agen
-
-Agen memakai alat `wake_me` untuk hal yang sama, dan untuk pantauan:
+Agen menggunakan `wake_me` untuk jadwal (maks. 30 hari, bawaan 7) dan **pantauan**, `list_wakes` untuk memeriksanya, dan `cancel_wake` untuk menghapusnya:
 
 | Pantauan | Aktif saat |
 | --- | --- |
-| `on:pr_checks` | Pemeriksaan pull request milik space selesai |
-| `on:pr_review` | Pull request milik space mendapat tinjauan atau balasan |
-| `on:pr_merged` | Pull request milik space digabungkan |
-| `on:environment` | Sebuah tugas dari lingkungan space keluar, atau lingkungan menjadi siap |
-| `on:ticket:<id>` | Sebuah tiket mencapai keadaan final |
-| `on:pipeline_run:<id>` | Sebuah run pipeline berakhir |
+| `on:pr_checks` | Pemeriksaan PR selesai (mendukung `owner/repo#N`) |
+| `on:pr_review` | PR menerima tinjauan atau balasan |
+| `on:pr_merged` | PR digabungkan |
+| `on:environment` | Tugas lingkungan space keluar, atau lingkungan menjadi siap |
+| `on:ticket:<id>` | Tiket tuntas |
+| `on:pipeline_run:<id>` | Run pipeline berakhir |
 
-- Pantauan pull request mendengar pull request milik space, atau satu pull request yang disebutnya (`on:pr_checks:acme/shop-ui#12`).
-- Aksi agen itu sendiri tidak memicu pantauannya.
-- Jadwal agen harus memiliki batas run atau akhir. Jadwal berakhir setelah 7 hari secara bawaan dan paling lama 30 hari.
-- Agen membuat daftar apa yang menunggunya dengan `list_wakes`, dan membatalkan yang dipasangnya sendiri dengan `cancel_wake`.
-- Pada harness bawaan, agen juga dapat memulai perintah [di latar belakang](/id-ID/panduan-pengguna/referensi/alat-agen/#bash-di-latar-belakang) dan dibangunkan saat perintah itu berakhir.
+Tindakan agen sendiri tidak pernah memicu pantauannya. Pada harness bawaan, perintah `bash` latar belakang juga membangunkan agen saat keluar.
 
-## Lihat apa yang menunggu
+## Lihat dan kendalikan pengingat
 
-**Dalam percakapan.** Saat ada pengingat yang menunggu agen, sebuah chip di header space menampilkan jumlahnya (**2 pengingat**, atau **1 ditahan**) dan membuka daftarnya; bagian **Membangunkan** pada panel **Umum** menampilkan daftar yang sama. Setiap pengingat menyebutkan asalnya (**Tujuan**, **Jadwal**, **Pantauan**, **Balasan dari** agen, **Batas direset**, **Pemulihan**, …), kapan jatuh tempo, dan mengapa ditahan.
+- **Dalam percakapan:** klik chip pengingat di header space (misalnya `2 wakes` / `1 held`) atau buka **Umum → Pengingat**.
+  - **Kirim sekarang / Lanjutkan:** hanya orang yang diwakili oleh pengingat ini.
+  - **Batalkan pengingat:** siapa pun yang memiliki akses ke space.
+- **Halaman Jadwal** (**Pengaturan → Ruang kerja → Jadwal**): menampilkan jadwal dan pantauan menurut status (dengan 3 waktu cron berikutnya). Siapa pun dengan akses space dapat **Jeda** / **Hapus**; hanya pemilik (atau admin untuk jadwal agen tanpa pemilik) dapat **Lanjutkan** / **Perpanjang**.
 
-| Tombol | Yang dilakukannya | Siapa yang bisa |
-| --- | --- | --- |
-| **Kirim sekarang** | Mengirimkan pengingat yang menunggu sekarang juga | Hanya orang yang diwakili pengingat itu |
-| **Lanjutkan** | Melepaskan pengingat yang ditahan | Hanya orang yang diwakili pengingat itu |
-| **Batalkan pengingat** | Membatalkannya | Siapa pun yang punya akses ke space |
+Run terjadwal tidak pernah digabungkan ke giliran yang sedang berjalan (pemicu saat sibuk dilewati tanpa suara kecuali dikonfigurasi untuk menunggu), dan tidak mengirim notifikasi jika selesai dengan baik tanpa menyebut seseorang.
 
-**Halaman Jadwal.** **Pengaturan → Ruang kerja → Jadwal** menampilkan setiap jadwal dan pantauan yang dapat Anda lihat, dikelompokkan menurut status; jadwal cron menampilkan tiga waktu berikutnya dalam zona waktu Anda.
+## Mulai ulang, penghentian, dan batas penggunaan
 
-| Tindakan | Siapa yang bisa |
-| --- | --- |
-| **Jeda**, **Hapus** | Siapa pun yang punya akses ke space |
-| **Lanjutkan**, **Perpanjang** | Hanya pemiliknya (admin ruang kerja untuk jadwal yang dibuat agen tanpa seseorang) |
-
-Di ponsel, **Ulangi** pada layar tujuan memulai prompt berulang (setiap sekian menit atau jam, atau mengatur iramanya sendiri) dengan batas biaya dan akhir, dan layar **Jadwal** menjeda, melanjutkan, dan menghapus jadwal.
-
-## Cara jadwal berjalan
-
-- Run jadwal tidak pernah bergabung dengan run yang sudah berjalan. Jika agen sibuk saat jadwal berwaktu aktif, pemicuan itu dilewati tanpa suara, kecuali jadwalnya menunggu sampai agen bebas.
-- Run yang dimulai oleh jadwal atau pantauan dan berakhir tanpa masalah tidak memberi tahu Anda, kecuali menyebut seseorang.
-
-## Berhenti, restart, dan batas penggunaan
-
-- **Berhenti.** Menekan **Berhenti** pada run agen menahan pengingatnya yang menunggu (yang bukan milik tujuan) dan pesan yang Anda antrekan untuknya. Keduanya menunggu **Lanjutkan** atau **Kirim pesan yang ditahan**.
-- **Server dimulai ulang.** Run yang Anda mulai sendiri tidak dijalankan ulang dengan sendirinya: ia meninggalkan wake **Pemulihan** yang ditahan, dan run itu dilanjutkan saat Anda menekan **Lanjutkan**.
-- **Batas penggunaan penyedia.** Saat run berhenti di batas penggunaan penyedia dan penyedia menyebutkan kapan batasnya direset (dalam 7 hari), run itu dijeda. Run yang dimulai server, seperti segmen tujuan atau run jadwal, dilanjutkan sendiri 30 detik setelah reset. Run yang Anda mulai menunggu Anda: percakapan menampilkan **Dijeda di** **batas penggunaan penyedia. Batas direset pada** sebuah waktu, dengan **Lanjutkan** (hanya Anda) dan **Batal** (siapa pun di space).
+- **Tombol berhenti:** menahan pengingat non-tujuan yang tertunda dan pesan arahan yang antre hingga Anda mengklik **Lanjutkan** / **Kirim pesan yang ditahan**.
+- **Mulai ulang server:** run yang dimulai pengguna dan terhenti menyisakan pengingat **Pemulihan** yang ditahan dan menunggu **Lanjutkan** (run tersebut tidak pernah dimulai ulang tanpa diminta).
+- **Batas penggunaan penyedia:** run yang dimulai server dilanjutkan otomatis 30 detik setelah reset (jika reset dalam 7 hari); run yang dimulai pengguna dijeda dengan **Lanjutkan** / **Batal**.
 
 ## Batas ruang kerja
 
-Admin ruang kerja mengatur batasnya di halaman yang sama, di bawah daftar:
+Admin mengonfigurasi default di bawah **Pengaturan → Ruang kerja → Jadwal**:
 
-- **Batas jadwal**: berapa banyak jadwal aktif atau dijeda yang boleh dimiliki satu agen dalam satu percakapan (10), dalam satu ruang kerja (50), dan di seluruh ruang kerja (500); batas biaya bawaan sebuah jadwal (50 dolar); dan zona waktu yang dipakai jadwal cron dan ringkasan harian (UTC secara awal).
-- **Saat tidak ada yang menjawab**: berapa lama run yang dimulai server menunggu jawaban atau persetujuan seseorang (72 jam secara bawaan), dan jam untuk ringkasan harian. Lihat [Saat tidak ada yang menjawab](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/#saat-tidak-ada-yang-menjawab).
+- **Batas jadwal:** batas jadwal aktif/dijeda per percakapan (`10`), per agen (`50`), per ruang kerja (`500`), batas biaya default (`$50`), dan zona waktu (`UTC`).
+- **Saat tidak ada yang menjawab:** batas waktu persetujuan/pertanyaan untuk run yang dimulai server (default **72 jam**, rentang 1 jam–7 hari) dan jam ringkasan harian.
 
-## Lihat juga
+## Panduan terkait
 
-- [Kejar tujuan](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)
-- [Agen bekerja bersama](/id-ID/panduan-pengguna/panduan-praktis/agen-bekerja-bersama/)
-- [Perintah slash](/id-ID/panduan-pengguna/referensi/perintah-slash/)
-- [Alat pengingat dan tujuan](/id-ID/panduan-pengguna/referensi/alat-mcp/#alat-pengingat-dan-tujuan)
+- [Tujuan jangka panjang](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)
+- [Jalankan agen secara paralel dan bersama-sama](/id-ID/panduan-pengguna/panduan-praktis/agen-paralel/)
+- [Pipeline dan pemicu](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
+
+## Konsep terkait
+
+- [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/)

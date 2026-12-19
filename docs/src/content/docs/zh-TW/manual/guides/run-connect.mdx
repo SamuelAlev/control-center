@@ -1,205 +1,69 @@
 ---
-title: 執行 Connect 伺服器
-description: 以 cc-connect Docker 映像執行你自己的 Control Center Connect，或將它掛載在 cc_server 內，讓你的伺服器透過你註冊的供應商應用程式讓人們登入。
+title: 自行架設 Control Center Connect
+description: 以 Docker 或掛載在 cc_server 內自行架設可選的 Connect 登入服務，讓多台伺服器共用供應商應用程式。
 slug: zh-TW/手冊/操作指南/執行-connect-伺服器
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect 會為尚未註冊自己應用程式的伺服器執行供應商登入（GitHub、Google Calendar、Linear、Slack）。當數台伺服器應共用同一組應用程式，且該組應用程式仍由你掌控時，請自行執行 Connect。Connect 能看到與不能看到的內容，請參閱[Connect 參考](/zh-TW/手冊/參考/connect/)。
+**Control Center Connect** 為不想註冊自有應用程式的伺服器處理供應商登入（GitHub、Google Calendar、Linear、Slack）。當多台伺服器應共用同一組 OAuth 應用程式時，請自行執行 Connect 實例。（若只有單一伺服器，**設定 → 伺服器 → 單一登入 → 供應商應用程式** 較為簡單。）
 
-:::note[你可能不需要它]
-單一伺服器可以改為註冊自己的應用程式：在 **設定 → 伺服器 → 單一登入 → 供應商應用程式** 中，**建立我的 GitHub 應用程式**能一步設定好 GitHub。
-:::
+所有環境變數與安全事件都列在 [Control Center Connect 參考](/zh-TW/手冊/參考/connect/) 中。
 
-## 先決條件
+## 在 Docker 中設定 Connect
 
-- 一個供 Connect 使用的公開 **HTTPS** 位址，例如 `https://connect.example.com`，
-  位於一個終止 TLS 的代理伺服器後方。純 `http` 只在回送位址上被接受
-- Docker，或一台你可以帶著額外環境變數重新啟動的 `cc_server`
-- 有權向你想服務的每個供應商註冊應用程式
-- 將使用它的伺服器，以及能隨時聯絡上的伺服器擁有者：每台伺服器都有一個安裝 ID，
-  要加入 Connect 的允許清單
+1. **選擇永久的 HTTPS URL**（`CONNECT_PUBLIC_URL`，例如 `https://connect.example.com`）。供應商重新導向、密封憑證與安裝 ID 都會綁定至此 URL。
+2. **註冊你需要的供應商應用程式**（`<base>` = `CONNECT_PUBLIC_URL`）：
+   - **GitHub App：** 回呼 `<base>/oauth/github/callback`，設定 `<base>/oauth/github/setup`（開啟 **Redirect on update**；關閉 **Request user authorization during installation**；開啟 **Expire user authorization tokens**）。權限：Metadata／Checks／Actions／Commit statuses／Org members（唯讀）、Contents／PRs／Issues（讀寫）。
+   - **Google：** 網頁應用程式 OAuth 用戶端，重新導向為 `<base>/oauth/google/callback`，並啟用 Google Calendar API。
+   - **Linear：** OAuth 應用程式，使用 `<base>/oauth/linear/callback` 與 `<base>/oauth/linear_app/callback`（僅需用戶端 ID）。
+   - **Slack：** 重新導向為 `<base>/oauth/slack_oidc/callback` 與 `<base>/oauth/slack/callback`，事件為 `<base>/v1/hooks/slack/events`，斜線指令為 `<base>/v1/hooks/slack/commands`，並開啟權杖輪替。
+3. **收集安裝 ID：** 在每台 `cc_server` 上，於 **設定 → 伺服器 → 單一登入** 下選擇 **使用自訂 Connect 伺服器**（或執行 `cc_server connect enable --url <base> && cc_server connect status`），並複製其 **安裝 ID**。
+4. **產生密封金鑰**（遺失將使所有人登出）：
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **啟動容器**（正式環境請固定版本標籤；位於 Proxy 後方時請設定 `CONNECT_TRUST_PROXY`，並原樣傳遞 `Origin` 與 `Sec-Fetch-Site`；就緒檢查路徑為 `/readyz`）：
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## 步驟 1：選擇位址
+在每台伺服器的 Connect 卡片上使用 **測試** 進行驗證（`cc_server connect status` 應顯示 `Health ok`）。若要允許機器人審查寫入超出已發布 AI 審查的範圍，請將安裝 ID 加入 `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`。
 
-現在就挑好網址並保留下來。供應商重新導向、封存的憑證，以及每台伺服器的安裝 ID，都綁定到 `CONNECT_PUBLIC_URL`，因此之後變更它，就表示要重新註冊重新導向，而且每個人都得重新登入。
+## 在 `cc_server` 內掛載 Connect
 
-## 步驟 2：註冊供應商應用程式
+將 `CONNECT_*` 變數與 `CC_SERVER_CONNECT_HOST=on` 放入伺服器的 `.env` 檔案中（絕不可在 shell 環境中匯出），然後重新啟動。Connect 會在 `<server>/connect` 提供服務（需要 `CONNECT_ALLOWED_INSTALLS`，且須包含主機伺服器本身；示範模式下絕不掛載）。
 
-只註冊你想服務的供應商。變數不完整的供應商會被排除在外，伺服器會看到它無法使用。下方的 `<base>` 就是你的 `CONNECT_PUBLIC_URL`。
+## 營運 Connect
 
-| 供應商         | 註冊                                                                                                                                                                                                                                                                 | 保留                                    |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **GitHub App** | 回呼網址 `<base>/oauth/github/callback`。設定網址 `<base>/oauth/github/setup`，並開啟 **Redirect on update**。讓 **Request user authorization (OAuth) during installation** 保持關閉：開啟時，GitHub 會忽略設定網址。保持 **Expire user authorization tokens** 開啟 | App id、slug、用戶端 id、用戶端密鑰、私密金鑰    |
-| **Google**     | 一個類型為 **Web application** 的 OAuth 用戶端，重新導向 URI 為 `<base>/oauth/google/callback`，並啟用 Google Calendar API                                                                                                                                          | 用戶端 id、用戶端密鑰                   |
-| **Linear**     | 一個 OAuth 應用程式，回呼網址為 `<base>/oauth/linear/callback` 與 `<base>/oauth/linear_app/callback`                                                                                                                                                                | 只需用戶端 id                           |
-| **Slack**      | 重新導向網址 `<base>/oauth/slack_oidc/callback` 與 `<base>/oauth/slack/callback`。Event Subscriptions 位於 `<base>/v1/hooks/slack/events`（`app_mention`、`message.*`、`assistant_thread_*`、`app_uninstalled`、`tokens_revoked`）。斜線指令位於 `<base>/v1/hooks/slack/commands`。開啟權杖輪替 | App id、用戶端 id、用戶端密鑰、簽章密鑰 |
-
-為 GitHub App 授予下列儲存庫權限：**Metadata** 讀取、**Contents** 讀取與寫入、**Pull requests** 讀取與寫入、**Issues** 讀取與寫入，以及 **Checks**、**Actions** 與 **Commit statuses** 讀取。為了團隊審查請求，請加上組織 **Members** 讀取。Webhook 可以保持關閉：伺服器會輪詢。在 App 的設定中產生私鑰，並像封存金鑰一樣，把該檔案當作機密保存。
-
-你的 Connect 上的每台伺服器都共用 App 的機器人，而 Connect 會以該機器人的身分，為所有伺服器發布 AI 審查（包括核准）與審查留言（[共用機器人](/zh-TW/手冊/參考/connect/#共用的機器人)）。其他以機器人身分進行的審查寫入，則需要伺服器的安裝 ID，並設定在 `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` 中。
-
-## 步驟 3：收集安裝 ID
-
-Connect 只回應允許清單上的伺服器。在每台伺服器上，把它指向你的 Connect，然後讀取
-它的安裝 ID：
-
-1. 前往 **設定 → 伺服器 → 單一登入**，開啟 **Control Center Connect** 卡片，選擇
-   **使用自訂 Connect 伺服器**
-2. 輸入你的網址並儲存。卡片會顯示伺服器的**安裝 ID**
-
-在伺服器主機的終端機中，同樣的操作如下：
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` 會印出安裝 ID。在完成步驟 5 之前，它會顯示 `install_blocked`，這是預期中的情況。每個 Connect 位址對伺服器而言，都有不同的安裝 ID。
-
-## 步驟 4：建立封存金鑰
-
-Connect 會用一把封存金鑰加密它交回的每一份憑證。產生一把，並將它保存為機密檔案：
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-遺失封存金鑰會讓所有人登出：沒有它，任何封存都無法開啟。
-
-## 步驟 5：啟動容器
-
-每次發行都會發布附帶建置來源證明的 `ghcr.io/samuelalev/cc-connect`。在正式環境中請
-固定版本標籤。
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-將你的反向代理指向連接埠 `8790`，並把 `CONNECT_TRUST_PROXY` 設為 Connect 前方的代理數量。代理必須原樣傳遞 `Origin` 與 `Sec-Fetch-Site`。把編排器的就緒檢查指向 `/readyz`。所有變數都列在[設定參考](/zh-TW/手冊/參考/connect/#connect-伺服器設定)中。
-
-當設定是開放的、不安全的或只完成一半時，Connect 會拒絕啟動（結束代碼 `78`），並印出是哪個變數有誤。
-
-檢查點：在每台伺服器上，Connect 卡片的 **測試** 會顯示「Connect 運作正常。」，而**每種登入在哪裡進行**會為你註冊的每個供應商標示 **連線**。`cc_server connect status` 會印出 `Health      ok` 與相同的通道。
-
-## 在 cc_server 內掛載 Connect
-
-伺服器可以自行代管 Connect，而不必使用獨立的容器。
-
-1. 把 `CONNECT_*` 變數放進伺服器的 `.env` 檔案，做法同步驟 5。
-   當 Connect 的任何機密被匯出在伺服器的環境中時，伺服器會拒絕啟動
-2. 加上 `CC_SERVER_CONNECT_HOST=on`
-3. 重新啟動伺服器。它的日誌會印出 `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-接著 Connect 會在 `<server>/connect` 提供服務：
-
-- `CONNECT_PUBLIC_URL` 預設為伺服器公開網址的來源加上 `/connect`。位於代理伺服器
-  後方時，請明確設定它。它的路徑必須正好是 `/connect`，而且除非是回送位址，否則
-  必須使用 HTTPS
-- `CONNECT_ALLOWED_INSTALLS` 仍然是必要的，包括代管它的伺服器本身
-- 示範伺服器永遠不會掛載它
-
-請以 `https://<server>/connect` 註冊供應商的重新導向，然後如步驟 3 所述，把各伺服器
-（包括代管的那一台）指向該網址。
-
-## 執行多個執行個體
-
-對多數組織而言，一個使用 `CONNECT_STATE=memory` 的實例就足夠。若要讓多個實例位於同一個位址之後，需要 `CONNECT_STATE=redis` 與 `CONNECT_BINDINGS=firestore`。共用的 `CONNECT_DATA_DIR` 無法運作：第一個 Connect 會將它鎖定。
-
-## 輪替供應商密鑰
-
-不會有任何人被登出：
-
-1. 在供應商處建立新的密鑰，並保留舊的
-2. 把舊值移到 `NAME_PREVIOUS`，把新值放進 `NAME`，並調高
-   `CONNECT_<LANE>_SECRET_GENERATION`。掛載的檔案會在 30 秒內被讀取
-3. 等待各登入重新整理，然後在供應商處刪除舊密鑰，並移除 `NAME_PREVIOUS`
-
-若要輪替封存金鑰，請把一個新的 `cc-connect-config seal-key` 項目放在
-`CONNECT_SEAL_KEYS` 的最前面，並保留舊項目，直到它的封存都已重新整理為止。
-
-伺服器擁有者可以在應用程式中輪替自己伺服器的安裝金鑰；請參閱[輪替安裝金鑰](/zh-TW/手冊/參考/connect/#輪替安裝金鑰)。
-
-## 更換應用程式
-
-伺服器會記住你的 Connect 在它們第一次使用時公告的應用程式 ID 與用戶端 ID。如果你
-更換了某個應用程式，每台伺服器的 Connect 卡片都會顯示 **Connect 的應用程式已變更**，
-而透過 Connect 的登入會暫停，直到其擁有者按下**信任新應用程式**。在切換之前請先通知
-各伺服器擁有者，讓他們知道這個提示來自你。
-
-## 封鎖伺服器
-
-把它的安裝 ID 加進 `CONNECT_DENY_INSTALLS` 並重新啟動。其擁有者會看到「Connect 已封鎖此伺服器的安裝 ID。請聯絡你的 Connect 伺服器營運者。」，而它上面所有透過 Connect 的登入都會停止。已發出的權杖會自行過期：人員的權杖在 8 小時內，機器人的權杖在 1 小時內。
-
-## 接收攻擊通知
-
-1. 設定 `CONNECT_SENTRY_DSN`，並在 Sentry 中為新問題加入警示規則。Sentry 接收發生了什麼事以及發生的次數，絕不接收伺服器、位址或帳號
-2. 設定 `CONNECT_LOG_PUSH_URL`，把每條日誌行保存在你自己的日誌儲存空間，以便事後查出究竟是哪台伺服器、哪個位址或哪個帳號。該儲存空間應設於託管 Connect 的帳號之外
-
-值得發出警示的事件，列在[安全記錄事件](/zh-TW/手冊/參考/connect/#安全性記錄事件)之下。
-
-## 疑難排解
-
-### 伺服器表示 Connect 封鎖了它
-
-它的安裝 ID 不在 `CONNECT_ALLOWED_INSTALLS` 中、在 `CONNECT_DENY_INSTALLS` 中，或已因金鑰輪替而退役。
-當其擁有者輪替金鑰時，這個 ID 會改變；請向對方索取新的 ID。
-
-### 對某個供應商的每次登入都失敗
-
-它的某個變數可能缺漏，因此 Connect 把該通道排除在外。請檢查啟動日誌。GitHub 需要 App id、slug、用戶端 id、用戶端密鑰與私鑰這五項；Google 需要用戶端 id 與密鑰兩者。
-
-### 登入因重新導向不符而失敗
-
-向供應商註冊的重新導向與 `CONNECT_PUBLIC_URL` 不完全相符。請比對通訊協定、主機、
-連接埠，以及掛載式 Connect 的 `/connect` 路徑。
-
-### 在同意頁面繼續時顯示「此連結已過期」
-
-若日誌顯示 `oauth.done_refused`，且原因為 `origin` 或 `no_origin`，代表代理丟掉了 `Origin` 或 `Sec-Fetch-Site`，或是 `CONNECT_PUBLIC_URL` 不是人們瀏覽器所使用的位址。
-
-### AI 審查不會核准，或大型審查被回報為失敗
-
-若人員開啟的未變更 pull request 的 **Ship** 審查以留言形式發布，或大型審查被回報為失敗，儘管它在 GitHub 上已經出現，請將你的 Connect 更新到與伺服器相同的版本。
-
-### 所有人都必須重新登入
-
-封存金鑰已變更或遺失、某台伺服器輪替了它的金鑰，或某台伺服器的資料被還原到另一台
-機器上。封存的憑證只會為建立它的那個安裝與 Connect 開啟。
+- **多個實例：** 使用 `CONNECT_STATE=redis` 與 `CONNECT_BINDINGS=firestore`（不要共用 `CONNECT_DATA_DIR`）。
+- **輪替供應商密鑰而不登出：** 將舊值移到 `NAME_PREVIOUS`，把新值放入 `NAME`，並遞增 `CONNECT_<LANE>_SECRET_GENERATION`（掛載的檔案會在 30 秒內重新載入）。
+- **輪替密封金鑰：** 將新金鑰加到 `CONNECT_SEAL_KEYS` 前面，並保留舊金鑰，直到密封重新整理完成。
+- **更換應用程式：** 伺服器擁有者會看到 **Connect 的應用程式已變更**，並必須點擊 **信任新應用程式**。
+- **封鎖伺服器：** 將其安裝 ID 加入 `CONNECT_DENY_INSTALLS` 並重新啟動（既有權杖對使用者會於 8 小時內過期，對機器人則為 1 小時內）。
+- **警示：** 設定 `CONNECT_SENTRY_DSN`（匿名化計數）與 `CONNECT_LOG_PUSH_URL`（稽核日誌儲存）。
 
 ## 相關指南
 
-- [建立 GitHub App](/zh-TW/手冊/操作指南/github-app/)
-- [執行無介面伺服器](/zh-TW/手冊/操作指南/執行無介面伺服器/)
-- [連接 Google Calendar](/zh-TW/手冊/操作指南/連接日曆/)
+- [GitHub、GitLab 與 Bitbucket](/zh-TW/手冊/操作指南/連接程式碼託管/)
+- [自行託管伺服器與機群工作者](/zh-TW/手冊/操作指南/執行無介面伺服器/)
+- [會議與行事曆](/zh-TW/手冊/操作指南/錄製會議/)
 
-## 相關參考
+## 相關概念
 
-- [Control Center Connect](/zh-TW/手冊/參考/connect/)
-- [`cc_server` CLI](/zh-TW/手冊/參考/cc-server-cli/)
+- [Control Center Connect 參考](/zh-TW/手冊/參考/connect/)
+- [cc_server CLI 與備份參考](/zh-TW/手冊/參考/cc-server-cli/)

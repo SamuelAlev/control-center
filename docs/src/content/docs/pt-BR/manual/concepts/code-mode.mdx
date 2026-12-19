@@ -1,106 +1,43 @@
 ---
-title: Modo de código
-description: Como um agente escreve um script curto que chama as suas ferramentas em vez de chamá-las uma por uma, quando uma execução pode fazer isso, como um script aparece na conversa, e como ele é confinado e registrado.
+title: Contexto de ferramentas e modo de código
+description: Por que os agentes veem um pequeno conjunto direto de ferramentas logo no início, como o cache de prompt permanece aquecido e como os scripts do modo de código chamam ferramentas com segurança em um processo fortemente restrito.
 slug: pt-BR/manual/conceitos/modo-de-codigo
-sourceHash: 68ad7163a6b0f59e003ac27a78363cf4a8db2299
+sourceHash: b543ed4012d9229cbf0754a46450500ce154e9a9
 ---
 
-Normalmente, um agente chama as suas ferramentas uma por vez. Cada chamada é um turno do modelo: o agente pede a chamada, o resultado volta para o contexto dele, e o agente lê o resultado antes de pedir a próxima. Em trabalho sobretudo mecânico, como ler vinte arquivos para encontrar os três que importam ou verificar cada ticket aberto em busca de um rótulo, a maior parte desses turnos e a maior parte desse contexto são gastos com resultados que o agente descarta.
+Enviar todas as cerca de 200 ferramentas do Control Center a cada turno desperdiça tokens e reduz a precisão do modelo (a precisão de seleção cai acima de 30 a 50 ferramentas por causa de descrições sobrepostas). O Control Center resolve os dois problemas com um **pequeno conjunto direto de ferramentas**, **carregamento amigável ao cache de prompt** e o **modo de código (`repl`)**.
 
-O modo de código é uma única ferramenta, `repl`. Com ela, o agente escreve um script curto em JavaScript que chama as suas outras ferramentas, faz laços, filtra e combina os resultados, e devolve apenas o que é necessário. Uma única chamada de `repl` pode fazer o trabalho de dezenas de turnos de ferramenta, e só a resposta do script entra no contexto.
+## Ferramentas diretas, somente de script e adiadas
 
-Toda execução tem `repl` quando o servidor consegue rodar scripts. Não há nada para ativar: veja [Quando uma execução tem `repl`](#quando-uma-execução-tem-repl).
+1. **Conjunto direto (~15 ferramentas):** ferramentas centrais de arquivo e shell (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` e os verbos de entrega do modo, sempre enviadas por completo.
+2. **Ferramentas somente de script (quando `repl` está disponível):** acessadas dentro de scripts JavaScript via `tools.<name>(args)`. Seus esquemas nunca chegam ao prompt do modelo, o que economiza tokens e mantém os resultados intermediários fora do contexto.
+3. **Ferramentas adiadas (carregadas no primeiro uso):** ferramentas que scripts não podem chamar (aprovações, delegação, skills, política, `eval`, `compact`) aparecem apenas pelo nome e são carregadas sob demanda via `search_tools` (harness integrado) ou na primeira chamada direta. Com `--tool-deferral=off`, o adiamento é desligado, enquanto as ferramentas somente de script continuam sendo somente de script.
 
-## O que um script pode fazer
+Clientes MCP externos sempre veem o `tools/list` completo (somente execuções de agentes iniciadas pelo Control Center recebem a superfície reduzida `repl`).
 
-Um script é JavaScript simples, escrito como o corpo de uma função assíncrona, então `await` e `return` funcionam no nível superior. Cada chamada de `repl` inicia um interpretador novo e vazio.
+## Cache de prompts
 
-- **Chamar ferramentas.** `await tools.read({ path: "README.md" })` chama uma ferramenta e resolve para o resultado dela, ou é rejeitada com um erro quando a chamada falha ou é negada. Chamadas independentes podem rodar juntas com `Promise.allSettled`.
-- **Encontrar ferramentas.** `searchTools(query)` e `describeTool(name)` localizam qualquer ferramenta que o script pode chamar, inclusive as de servidores MCP conectados.
-- **Devolver resultados.** Só o que o script retorna ou imprime volta para o agente.
-- **Guardar valores.** `store(key, value)` e `load(key)` guardam pequenos valores JSON entre scripts da mesma conversa e do mesmo agente. Um script também pode percorrer o histórico da conversa e as saídas de ferramentas anteriores.
-- **Perguntar a uma pessoa.** `await tools.ask_user({ question, options })` faz uma pergunta e aguarda a resposta.
+Caches de prompt dos provedores correspondem a prefixos de bytes exatos (leituras custam cerca de 10% dos tokens novos e poupam limites de taxa na Anthropic). Para manter altas as taxas de acerto, o harness **só acrescenta**: novas mensagens no final e novos esquemas de ferramentas carregados *depois* do bloco de ferramentas em cache. Ferramentas e o prompt do sistema ficam em cache por uma hora; subagentes do mesmo formato escalonam a inicialização para que os irmãos leiam a entrada de cache do primeiro filho em vez de reconstruí-la.
 
-Um script não tem acesso a sistema de arquivos, rede, processos, módulos nem ambiente: nada de `fetch`, `require`, `import` ou `process`. A única saída é uma chamada de ferramenta, e toda chamada de ferramenta passa pelas mesmas verificações de uma chamada que o agente faz diretamente. As chamadas de ferramenta que um script já fez não são desfeitas quando o script falha depois.
+## Modo de código (`repl`)
 
-A lista completa do que um script tem está na [referência de `repl`](/pt-BR/manual/referencia/ferramentas-de-agente/#repl--executar-um-script-que-chama-as-suas-ferramentas).
+Quando o check de bloqueio na inicialização do executor de scripts do servidor passa, cada execução recebe **`repl`**: um script assíncrono em JavaScript puro (`await` e `return` no nível superior) que faz loops, filtra, executa chamadas de ferramentas em paralelo com `Promise.allSettled`, armazena pequenos valores JSON (`store`/`load`), busca ferramentas (`searchTools`/`describeTool`) e retorna apenas o que o agente precisa.
 
-## Quais ferramentas o agente chama diretamente
+- **Mesmas verificações, zero desvio:** scripts não têm `fetch`, `fs`, `require`, `import` nem `process`. Cada chamada aninhada `tools.<name>()` passa exatamente pelo mesmo filtro de modo, pela mesma salvaguarda e pelo mesmo prompt de aprovação de uma chamada direta (os cards mostram **De um script que o agente está executando** com **Mostrar script**).
+- **Limites anti-inundação:** no máximo **10** aprovações e **10** perguntas por script. Recusar uma chamada rejeita todas as chamadas restritas restantes naquele script.
+- **Nenhuma ferramenta perdida em caso de falha:** se o servidor não puder iniciar scripts por motivo de infraestrutura, a execução passa a carregar essas ferramentas no primeiro uso pelo restante da execução (sem ampliar permissões).
+- **Registro de auditoria completo:** todo script é registrado antes de iniciar e listado em **Observabilidade → Execuções de código** (código-fonte, saída, CPU e memória, e cada chamada aninhada com argumentos redigidos).
 
-O agente chama por nome um conjunto direto pequeno (ferramentas de arquivo e de shell, perguntas, subagentes, a lista de verificação, busca de memória, mensagens e os verbos do próprio modo) mais `repl`. Todas as outras ferramentas são alcançadas de uma de duas formas:
+## Como os scripts são confinados (`cc_codemode`)
 
-- **Somente a partir de um script**, quando um script pode chamá-la. A descrição dela nunca chega ao modelo, então não custa nada no prompt. Se for chamada diretamente mesmo assim, responde com a forma de chamá-la a partir de um script.
-- **Carregada no primeiro uso**, quando um script não pode chamá-la: ferramentas que iniciam ou enviam mensagens a outras execuções de agentes, decidem aprovações, alteram política ou skills, excluem ou automatizam partes do Control Center, mantêm estado próprio (`eval`) ou reescrevem a conversa (`checkpoint`, `rewind`, `compact`). O agente vê o nome, e chamá-la a carrega.
+Scripts nunca rodam dentro do `cc_server`. Cada um roda em um processo `cc_codemode` QuickJS-NG separado, que se bloqueia *antes* de ler o script: seccomp e limites de recursos no Linux, perfil Seatbelt de negação por padrão no macOS, ou AppContainer e job object no Windows. Ele não tem variáveis de ambiente, credenciais nem acesso a arquivos ou rede; seu único canal é de volta ao servidor.
 
-[Contexto de ferramentas e cache de prompt](/pt-BR/manual/conceitos/contexto-de-ferramentas/) explica por que o conjunto direto é pequeno e o mesmo com ou sem `repl`. As listas exatas estão nas referências [ferramentas MCP](/pt-BR/manual/referencia/ferramentas-mcp/#direta-somente-de-script-ou-carregada-no-primeiro-uso) e [ferramentas de agente integradas](/pt-BR/manual/referencia/ferramentas-de-agente/#todas-as-ferramentas).
+## Guias relacionados
 
-O modo de código nunca adiciona uma ferramenta que o modo da conversa não permite. O filtro de ferramentas do modo é aplicado primeiro, e um script só pode chamar o que sobrou.
+- [Provedores de modelo e adaptadores](/pt-BR/manual/guias/adaptadores/#ajustar-o-contexto-de-ferramentas-e-o-cache-de-prompts)
+- [Custos, observabilidade e diagnósticos](/pt-BR/manual/guias/gerenciar-custos/)
 
-## Quando uma execução tem `repl`
+## Conceitos relacionados
 
-Uma execução tem `repl` quando o verificador de bloqueio do executor de scripts do servidor foi aprovado ([Como os scripts são confinados](#como-os-scripts-são-isolados)). Nenhuma configuração muda isso. Uma execução ainda não tem `repl` quando o executor não consegue se bloquear na máquina do servidor, em uma demonstração pública, quando a execução não pertence a nenhum espaço de trabalho, ou quando os limites do espaço de trabalho ou o registro da execução não podem ser lidos ou gravados. Uma execução assim chama todas as suas ferramentas diretamente.
-
-O modo de código funciona para execuções do agente integrado e para agentes que alcançam as ferramentas do Control Center pelo endpoint MCP, como o Claude Code. Somente uma execução que o Control Center iniciou recebe `repl` nesse endpoint; qualquer outro cliente recebe todas as ferramentas, exceto `repl`.
-
-**Configurações → Espaço de trabalho → Modo de código** mostra **Indisponível** com o motivo do servidor quando este servidor não consegue rodar scripts, e **Ver execuções de código** abre os scripts que rodaram.
-
-### Quando os scripts não podem rodar
-
-Uma execução nunca perde uma ferramenta porque o servidor não consegue rodar os scripts dela. Quando o servidor recusa um script por um motivo que não é do próprio script (os scripts estão indisponíveis, nenhum lugar de execução foi liberado a tempo, o registro não pode ser gravado, ou o executor não consegue iniciar ou se bloquear), a execução deixa de usar scripts pelo resto da sua vida:
-
-- uma execução do agente integrado mantém `repl`, e toda ferramenta que ela alcançava somente a partir de um script passa a ser carregada no primeiro uso;
-- uma execução no endpoint MCP recebe uma lista de ferramentas com todas as ferramentas e sem `repl`, e o cliente dela é avisado de que a lista mudou.
-
-Essas ferramentas passam pelo mesmo filtro de modo, pelas mesmas barreiras e aprovações de antes. Um script que falha por conta própria, ao lançar um erro, esgotar um limite ou ter uma chamada negada, não muda nada.
-
-Quando o executor não inicia por um motivo que não é do script, o servidor repete sua verificação de bloqueio, no máximo uma vez por minuto, e para ou retoma a execução de scripts conforme o resultado. Somente uma verificação que falhou na inicialização do servidor exige reinício.
-
-## Limites
-
-Cada script roda sob limites de tempo, tempo de processador, memória, chamadas de ferramenta, chamadas simultâneas e da saída que o agente lê. Um administrador do espaço de trabalho os ajusta em **Configurações → Espaço de trabalho → Modo de código** (**Ajustar limites**); o agente pode pedir menos para um script, nunca mais. O tempo que um script passa esperando uma pessoa não conta. O dono do servidor limita quantos scripts rodam ao mesmo tempo e quanta memória um deles pode usar, e nenhum espaço de trabalho, nem uma execução isolada com seus subagentes, pode ocupar todos os lugares. Os padrões e intervalos estão na [referência de `repl`](/pt-BR/manual/referencia/ferramentas-de-agente/#limites).
-
-## Aprovações e perguntas
-
-Uma chamada de ferramenta feita por um script é verificada exatamente como uma chamada direta: o filtro de ferramentas do modo, as [barreiras de ação](/pt-BR/manual/conceitos/barreiras/), o pedido de aprovação e as verificações próprias da ferramenta. Um script não consegue fazer nada que o agente não conseguiria fazer chamando a ferramenta diretamente.
-
-Quando a chamada de um script precisa de aprovação, o cartão de aprovação mostra **De um script que o agente está executando**, e **Mostrar script** abre o script na conversa. Para evitar que um script encha você de cartões:
-
-- um script pode pedir aprovação no máximo 10 vezes e fazer no máximo 10 perguntas;
-- depois que você recusa uma das chamadas dele, as chamadas seguintes que precisam de aprovação são recusadas sem perguntar.
-
-Para execuções do agente integrado, pedidos de aprovação causados pelos comandos que um script executa, como um push, contam para o mesmo limite e param depois de uma recusa do mesmo modo.
-
-Em uma execução do agente integrado, uma aprovação para uma ferramenta de um servidor MCP externo não é lembrada: cada chamada pede de novo, a menos que a autonomia do espaço esteja definida como **Agir livremente**.
-
-Se o script terminar antes de você responder, o cartão é retirado, e uma resposta dada depois disso não aprova nada.
-
-## Na conversa
-
-Uma chamada de `repl` aparece na conversa como uma linha rotulada com a descrição do script. Ao expandi-la, aparecem o script, a saída dele e as chamadas de ferramenta feitas pelo script em **Chamadas de ferramentas**.
-
-As chamadas são dispostas como o script foi escrito: um **Loop**, um retorno de chamada **Para cada**, chamadas executadas **Em paralelo**, cada ramo de uma bifurcação e cada **Função** formam um grupo, com o modo como suas chamadas terminaram até agora. Uma chamada que o script ainda não alcançou aparece como **Na fila**, e uma que ele passou aparece como **Skipped**. Grupos longos recolhem o meio, mas mantêm à vista cada chamada em execução, com falha ou negada. Uma chamada que o app não consegue posicionar, como uma feita em um retorno de chamada `then`, aparece em **Chamadas não posicionadas no script**. Depois que o script termina, **Abrir registro** abre o registro completo dele.
-
-## O registro
-
-Todo script que roda é registrado no seu espaço de trabalho antes de começar, e o registro é concluído quando ele termina. **Observabilidade → Execuções de código** lista os scripts, do mais recente para o mais antigo, filtrados por resultado, execução ou agente. Um registro mostra:
-
-- o script, a saída dele e o console;
-- quando começou, quanto tempo levou, o tempo de processador e o pico de memória usados, e se rodou pelo agente integrado ou por um externo;
-- como terminou, em linguagem simples;
-- cada chamada de ferramenta, em ordem, com seu resultado, se foi permitida, aprovada por uma pessoa ou negada, quanto tempo uma pessoa levou para decidir, seus argumentos (sem segredos) e o tamanho do resultado. O próprio resultado não é guardado.
-
-Se o servidor parar enquanto um script roda, o registro é fechado quando o servidor inicia de novo, e isso é indicado. Os registros ficam guardados junto da sua execução: excluir a execução ou o espaço dela exclui os registros. Os membros veem os registros dos espaços que podem abrir.
-
-## Como os scripts são isolados
-
-Scripts nunca rodam dentro do servidor. Cada script roda no próprio processo, um pequeno programa distribuído com o servidor, o `cc_codemode`, que executa JavaScript no motor QuickJS-NG. Antes de ler o script, o programa se bloqueia com os controles do próprio sistema operacional: no Linux, um filtro de chamadas de sistema e limites de recursos; no macOS, um perfil de sandbox que nega tudo por padrão; no Windows, um AppContainer e um job object. Depois disso, ele não consegue abrir arquivos, usar a rede, iniciar processos nem ver outros programas. Ele começa sem variáveis de ambiente e não guarda credenciais; seu único canal é o servidor, que responde às chamadas de ferramenta dele.
-
-O servidor verifica o bloqueio ao iniciar. Se o bloqueio não se sustentar naquela máquina, por exemplo dentro de um contêiner cujo perfil de segurança recusa uma das etapas, o servidor não roda nenhum script ali. Um script nunca roda com menos isolamento. O bloqueio no Windows ainda não foi testado em uma máquina Windows.
-
-Veja [Sandbox e segurança](/pt-BR/manual/conceitos/sandbox-e-seguranca/#scripts-no-modo-de-código) para o que o bloqueio cobre e o que não cobre.
-
-## Veja também
-
-- [Contexto de ferramentas e cache de prompts](/pt-BR/manual/conceitos/contexto-de-ferramentas/): por que o conjunto direto é pequeno e o mesmo com ou sem `repl`.
-- [Ferramentas de agente integradas](/pt-BR/manual/referencia/ferramentas-de-agente/#repl--executar-um-script-que-chama-as-suas-ferramentas): a entrada da ferramenta `repl`, o que um script tem e seus limites.
-- [CLI do `cc_server`](/pt-BR/manual/referencia/cc-server-cli/#modo-de-código): os limites que o proprietário do servidor define.
+- [Como os agentes funcionam](/pt-BR/manual/conceitos/modelo-de-agentes/)
+- [Referência de MCP e ferramentas integradas de agentes](/pt-BR/manual/referencia/ferramentas-mcp/)

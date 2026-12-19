@@ -1,71 +1,44 @@
 ---
 title: Kiértékelések és minőség
-description: Értékelési csomagok és verzióhoz rögzített készségkampányok, valamint ezek bizonyítékainak értelmezése.
+description: Hogyan mérik az egyfeladatos kiértékelési csomagok és a verzióhoz rögzített készségkampányok az ügynökök viselkedését, és hogyan olvassák biztonságosan a bizonyítékaikat.
 slug: hu-HU/kezikonyv/fogalmak/kiertekelesek-es-minoseg
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-A **Megfigyelhetőség → Minőség** oldal egyfeladatos kiértékelési csomagokat és
-párosított készségkampányokat egyaránt tartalmaz. Egy készségkampány egy
-csomagot mér, ahogy egy adott modell és harness használja, nem a Markdown
-minőségét önmagában.
+A **Megfigyelhetőség → Minőség** két típusú minőségellenőrzést követ nyomon: egyfeladatos **kiértékelési csomagokat** és párosított **készségkiértékelési kampányokat**.
 
 ## Kiértékelési csomagok
 
-A **kiértékelési csomag** egy munkaterület-hatókörű definíció egy ügynökkel
-futtatandó feladatra: egy prompt, egy célügynök és -mód, opcionális előkészítés,
-egy opcionális, rögzített SHA-jú fixture és az értékelők listája. Az értékelők
-elsősorban determinisztikusak; egy LLM-rubrikán alapuló bíráló fedi le azt,
-amit ezek az ellenőrzések nem tudnak kifejezni.
-
-A munkaterület létrehozásakor öt kezdő csomag töltődik be. Ezek lefedik az orchestrációs javaslatokat, egy olyan átnézést, amely megtalál egy beültetett hibát, a tervmód csak olvasható maradását, a tervmód tervkészítését és egy jegy oda-vissza útját. A régebbi munkaterületek nem kapnak utólagos feltöltést.
-
-A Minőség fül minden csomagot a legutóbbi futtatásaival együtt sorol fel. A szerver nem tud csomagot végrehajtani: a **Futtatás** gombra kattintva a „A csomagot nem lehet futtatni” üzenet jelenik meg.
+Egy **kiértékelési csomag** ismétlhető tesztet határoz meg egy ügynökhöz: a prompt, a cél-ügynök és -mód, egy opcionális fixture rögzített SHA-n, valamint az értékelők (először a determinisztikus ellenőrzések, a többihez egy LLM-rubrikás bíráló). Az új munkaterületek öt kezdő csomagot kapnak, amelyek az orchestrációs javaslatokat, a hibakereső átnézéseket, a csak olvasható tervezési módot, a terv-kimenetet és a jegy-körutakat fedik le. *(Megjegyzés: a szerver jelenleg nem tudja közvetlenül futtatni a csomagokat — a **Futtatás** gombra kattintva a `"Couldn't run the suite"` üzenet jelenik meg.)*
 
 ## Készségkampányok
 
-A kampány két ágat hasonlít össze ugyanazon feladat- és végrehajtási
-konfiguráció mellett. A jelölt vagy hiányzik, vagy szokásosan elérhető, vagy
-kifejezetten be van töltve, esetleg egy korábbi verzióval vagy rögzített
-környezeti készségkészlettel vetik össze. Ezek különböző kérdésekre válaszolnak;
-a kényszerített betöltés diagnosztika, nem a szokásos felderítés pontszáma. A
-[készségekről szóló
-útmutató](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/#készség-értékelése)
-elmagyarázza, hogyan válasszon összehasonlítást, és hogyan engedélyezzen
-költségkerethez kötött futtatást.
+Egy **készségkampány** azt méri, hogy egy készségcsomag valóban segít-e egy adott modellnek és harnessnek egy feladatkorpuszon, a **teljes csomag hash-éhez** (`SKILL.md`, szkriptek, hivatkozások, eszközök) rögzítve, valamint a korpusz, az adapter, a szolgáltató és a modell szerint. Bármely fájl módosítása a készségben érvénytelenít minden korábbi bizonyítékot.
 
-A bizonyíték egy pontos, **teljes csomagra vonatkozó hash**-hez tartozik: `SKILL.md`, metaadatok, szkriptek, hivatkozások és erőforrások. A szerver emellett rögzíti a feladatkészletet, az adaptert, a szolgáltatót és a modellt. Egy hivatkozás szerkesztése érvényteleníti a jelenlegi bizonyítékot akkor is, ha a `SKILL.md` változatlan. A modellálnév azt rögzíti, amit kértek, nem a szolgáltató változtathatatlan súlyait.
+- **Párosított karok:** összehasonlítja a jelöltet: *hiányzik*, *elérhető*, *kényszerített betöltés* (csak diagnosztikai), *előző vs jelenlegi* vagy *kompozíció* állapotát egy azonos alapvonallal, friss kontextussal, otthonnal és fixture-rel minden próbálkozáshoz.
+- **Kilenc szállított korpusz:** helyi kísérleti feladatok, amelyek a hasznosságot, az útvonalválasztást, a biztonságot, az átvitelt és a kompozíciót fedik le (nem nyilvános benchmark).
+- **Haladás és helyreállítás:** túléli az újrakapcsolódásokat; a megszakítás megtartja a részleges eredményeket; a szerver újraindítása a befejezetlen munkát *megszakítottként* jelöli meg, ahelyett hogy csendben újra költené a krediteket.
 
-Minden próbálkozás friss kontextust, friss home-könyvtárat és friss fixture-állapotot kap. A párosított ágak ugyanazt a szabályzatot és feladatfeltételeket használják, kivéve a bejelentett készségbeavatkozást. A cél hiánya azt jelenti, hogy a jelölt metaadatai és fájljai nem érhetők el, nem azt, hogy minden háttérutasítást vagy készséget eltávolítottak.
+## Bizonyítékok óvatos olvasása
 
-Az előrehaladás túléli az újracsatlakozásokat; a megszakítás megtartja a részeredményeket, az újraindítás pedig a befejezetlen munkát megszakítottként jelöli meg, ahelyett hogy csendben megismételné a fizetett hívásokat.
+- **Az eredmények felülírják az állításokat:** a független ellenőrzők a kapott műtermékeket és a viselkedést vizsgálják, nem az ügynök önjelentését.
+- **Betöltés ≠ hasznosság:** egy készségfájl elolvasása nem bizonyítja, hogy a modell követte.
+- **Ismétlések ≠ új feladatok:** a kis minták, a részleges futtatások vagy az ismeretlen költés *Nincs döntés (nincs elég bizonyíték)* eredményt hoz — soha ne tekintsük a nem meggyőző eredményeket a biztonság vagy a javulás bizonyítékának.
+- **Ellenőrizze az egyes visszaeséseket:** az összesített nyereség elrejthet sérült feladatokat vagy mellékhatásokat. A biztonsági vizsgálat, a futásidejű biztonság és a hasznosság három külön ellenőrzés.
+- **Összeférhetetlen konfigurációkat soha ne vonjon össze:** az eredmények csak a pontosan tesztelt modellre, harnessre, szabályzatra, fixture-re és készségkészletre érvényesek.
 
-## A bizonyítékok óvatos olvasása
+## Elszigetelés és korlátok
 
-- **Az eredmények döntik el a helyességet.** Független ellenőrzők vizsgálják a műtermékeket és az abból fakadó viselkedést, nem azt az állítást, hogy az ügynök sikerrel járt.
-- **A betöltés és a hasznosság két külön dolog.** Egy fájl beolvasása nem bizonyítja, hogy a modell követte az utasításait; a nem megfigyelhető hozzáférés ismeretlen marad.
-- **Tartsa meg az illesztett alapszintet.** Egy sikeres jelöltfuttatás önmagában nem igazol előnyt. Számolja bele a figyelmen kívül hagyott készségeket, a sikertelen próbálkozásokat és azok költségeit; ne csak a legjobb ismétlést tartsa meg.
-- **Az ismétlések nem új feladatok.** Kis minták, hiányzó lefedettség, identitáseltolódás és ismeretlen költés nem igazolhatják egy változat átvételét. Egy befejezett kampány még lehet nem dönthető el; a javulás elmaradása nem bizonyítja az egyenértékűséget vagy a visszaesést.
-- **Vizsgálja meg az egyes visszaeséseket.** Az összesített nyereség nem rejthet el egy károsodott feladatot vagy jogosulatlan mellékhatást. A biztonsági átvizsgálás, a futásidejű biztonság és a hasznosság külön bizonyítékok.
-- **Ne vonjon össze nem illő eredményeket.** Egy másik modell, harness, szabályzat, fixture vagy készségkombináció más konfiguráció.
+- A **beépített harness** és a **Claude CLI** támogatott (a flotta-munkavégzőkön és Windowson nem).
+- Minden próbálkozás egy korlátozott vendégben fut, hálózat és a fixture-ön kívüli hozzáférés nélkül; a hiányzó elszigetelés esetén a futtatás megtagadódik (a macOS nem ad kemény memóriakvótát; a Linuxhoz bubblewrap szükséges).
+- Az értékelési exportok redaktáltak és korlátozottak (`256 KiB` próbálkozásonként, `16 MiB` exportonként). A szintetikus biztonsági ellenőrzések nem írják felül a karantént, és nem tanúsítják biztonságosnak a készséget.
 
-A szállított feladatkorpuszok kilenc helyben írt kísérleti csomag, amelyek néhány készségcsaládra a hasznosságot, az útválasztást és a biztonságot fedik le, valamint a félretett átvitelt és összetételt. Válasszon egyet, amely illik a készség céljához. Ezek nem nyilvános benchmarkok, és nem bizonyítják, hogy bármelyik telepített készség hasznos.
+## Kapcsolódó útmutatók
 
-## Végrehajtási és bizonyítékhatárok
-
-- A **beépített harness** és a **Claude CLI** adapterek támogatottak. A flottamunkások és a Windows viszont nem.
-- Minden próbálkozás egy korlátozott vendégben fut, hálózat nélkül és a fixture-ön kívüli hozzáférés nélkül; a szolgáltatói hitelesítő adatok a szerveren maradnak. Konténerezés nélküli gazdagép a futtatást megtagadja, ahelyett hogy visszaesne a gazdagép shelljére. A macOS **nem kényszerít ki kemény memóriakvótát**; a Linuxhoz bubblewrap szükséges.
-- A Claude CLI úgy fut, hogy saját eszközei és környezeti készségei le vannak tiltva, és a vendéget csak a Control Center hídján keresztül éri el. A CLI megváltozott verziója vagy eszközfelülete érvényteleníti a próbálkozást.
-- A próbálkozások bizonyítékai szerkesztettek és legfeljebb 256 KiB-ra korlátozottak; az export legfeljebb 16 MiB-os, és nem a privát forrásoké teljes visszajátszása.
-- A szintetikus biztonsági ellenőrzések nem bizonyítják a valódi adatkiszivárogtatással szembeni ellenállást, nem írják felül a karantént, és nem tanúsítanak egy készséget biztonságosnak.
+- [Készségek és munkaterületi memória](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/)
+- [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
 
 ## Kapcsolódó fogalmak
 
-- [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/): az a
-  konfiguráció, amelyet egy csomag rögzít
-- [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/): az
-  elkülönítés és a hatáskörök határai
-- [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/): az autonómiaszabályzó
-- [Költségek és keretek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/):
-  a futtatás mellett rögzített költés
-- [Olvassa el a megfigyelhetőséget](/hu-HU/kezikonyv/gyakorlati-utmutatok/megfigyelhetoseg/): hol található a **Minőség** fül
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
+- [Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)

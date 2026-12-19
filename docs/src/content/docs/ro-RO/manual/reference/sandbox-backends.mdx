@@ -1,211 +1,57 @@
 ---
-title: Backend-uri sandbox
-description: Backend-urile sandbox, unde se aplică și fiecare obiect-valoare folosit de runtime-ul sandbox-ului.
+title: Sandbox-uri, SSO și punte de chat
+description: Backend-uri sandbox ale sistemului de operare, terminale găzduite pe server, proxy-uri de ieșire, endpoint-uri și erori SAML/OIDC/SCIM, precum și specificațiile punții de chat Slack.
 slug: ro-RO/manual/referinta/backend-uri-sandbox
-sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
+sourceHash: b1810ec7d23c2477bfcf09179e34cdde6202b61b
 ---
 
-Motivul pentru care există fiecare strat este explicat în [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/). Această pagină listează ce face fiecare backend și cum alege serverul.
+## Backend-uri sandbox
 
-## Posturi
+La pornire, `cc_server` alege o singură postură (afișată ca `sandbox=<value>`): `native` (împachetat), `off` (`--sandbox off`, neconfinat pentru toți) sau `unavailable` (întotdeauna pe Windows, pe Linux fără `bwrap`/`socat`; neconfinat doar pentru proprietar, ceilalți primesc `sandbox_unavailable`). Instrumentele de fișiere integrate în proces rulează în afara sandbox-ului sistemului de operare, pe fiecare gazdă.
 
-`cc_server` decide o singură dată la pornire cum rulează agenții pe această gazdă, iar decizia rămâne valabilă până la repornire.
-
-| Postură | Când | Rulările agenților | Linia de pornire |
-| --- | --- | --- | --- |
-| `native` | Sondajul a găsit un backend și `--sandbox` nu este `off` | Fiecare rulare este învelită: Claude Code CLI și procesele `bash` și de unelte ale agentului integrat | `agent sandbox ON` plus nota backend-ului |
-| `off` | Proprietarul serverului l-a pornit cu `--sandbox off` | Rulările fiecărui membru pornesc neizolate pe această gazdă | `agent sandbox DISABLED by --sandbox off` |
-| `unavailable` | Sandbox-ul este pornit, dar sondajul nu a găsit niciun backend (**Windows întotdeauna**, și Linux sau WSL2 fără `bwrap` și `socat`) | Pornesc neizolate doar rulările a căror persoană responsabilă este [proprietarul](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului) serverului; rulările oricui altcuiva sunt refuzate înainte ca un credențial să fie emis sau un proces să pornească. Fără un proprietar înregistrat, nicio rulare nu pornește | `no OS-native agent sandbox on this host` plus sugestia de instalare |
-
-Linia de expunere afișată la pornire poartă aceeași decizie ca `sandbox=native`, `sandbox=off` sau `sandbox=unavailable`. `GET /healthz` nu are niciun câmp pentru sandbox.
-
-O rulare refuzată eșuează cu codul `sandbox_unavailable`. Aplicația o afișează ca **Agenții au nevoie de un sandbox pe acest server**: „Acest server nu are sandbox, deci doar proprietarul lui poate rula aici agenți. Proprietarul poate instala sandbox-ul sau poate dezactiva sandboxing-ul pentru toată lumea.”
-
-`--sandbox` / `CC_SERVER_SANDBOX` acceptă `on` (implicit) sau `off`.
-
-Gazda nu este niciodată o alternativă pentru un server cu sandbox: dacă nu are un sandbox de oferit unei rulări, procesele ei de unelte și comenzile `bash` sunt refuzate. Unelte de fișiere in-process ale agentului integrat (citire, scriere, editare, aplicare de patch, căutare, găsire, search_files) sunt în afara sandbox-ului pe fiecare gazdă.
-
-## Prezentare generală a backend-urilor
-
-| Backend     | Valoare     | Platformă                                      | Disponibilitate                                                                                                      |
-| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| VM izolat | `microvm` | macOS, Linux, Windows (microVM hypervisor)    | Condiționat de sondă pe runtime-ul microVM; se aplică terminalelor interactive — shell-ul rulează într-o [stație](/ro-RO/manual/concepte/statii/), nu pe gazdă |
-| Nativ      | `native`  | macOS (Seatbelt), Linux și WSL2 (bubblewrap) | Sondat la pornire; Linux refuză o rulare care necesită interdicții de scriere pe globuri de nume de fișiere, pe care bubblewrap nu le poate impune |
-| Niciunul      | `none`    | Toate                                           | Implicitul terminalului; trimiterea agenților îl folosește sub `--sandbox off` și pentru rulările proprii ale proprietarului când nu este disponibil niciun backend |
-
-**`microvm` este singurul backend cu o graniță de kernel** — sarcina de lucru chiar nu rulează pe gazdă. Cererea lui explicită pe o gazdă care nu poate porni un VM eșuează; doar un implicit nespecificat coboară la `native`, cu o linie de jurnal care spune asta. Backend-ul real al sesiunii este marcat cu o insignă, așa că un terminal nu poate pretinde niciodată că este izolat în timp ce rulează pe gazdă. Ciclul de viață, imaginile și ieșirea în rețea pentru VM-ul însuși sunt acoperite de [referința pentru stații](/ro-RO/manual/referinta/statii/).
-
-## Rezultatele sondei
-
-Sonda rulează o singură dată, la pornirea serverului.
-
-| Gazdă                                   | `available` | Notă / indiciu                                                               |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
-| macOS                                  | `true`      | `sandbox-exec` (Seatbelt) — izolare la nivel de namespace, fără graniță de kernel       |
-| Linux sau WSL2 cu `bwrap` și `socat` | `true`      | bubblewrap — izolare la nivel de namespace, fără graniță de kernel                      |
-| Linux sau WSL2 căruia îi lipsește oricare dintre instrumente      | `false`     | `requiresInstall: true`, cu un indiciu de instalare care numește pachetele lipsă |
-| Orice altă platformă                     | `false`     | Sandbox-ul nativ nu este oferit pe această platformă                            |
-
-## Backend-ul nativ
-
-### macOS: Seatbelt
-
-Profilul generat este **permisiv implicit** (`(allow default)`) și decupează interdicții, pentru că un profil complet cu refuz implicit face un shell interactiv inutilizabil. Un agent poate citi în continuare cea mai mare parte a gazdei; checkout-urile tale înregistrate sunt protejate prin interdicții explicite de scriere și de redenumire, nu prin invizibilitate.
-
-- **Citirile din sistemul de fișiere**: interzise pentru căile secrete (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` și restul setului cu citire interzisă), directorul de date al serverului și `.env`
-- **Scrierile în sistemul de fișiere**: resetate la refuz, apoi permisiuni explicite, cu căile cu interdicție obligatorie (fișierele rc ale shell-ului, `.git/hooks`, configurația Claude, checkout-urile protejate, configurația globală a git-ului) blocate chiar și în interiorul unei rădăcini inscriptibile. Redenumirile și ștergerile sunt interzise pe fiecare cale interzisă și pe strămoșii ei, așa că o redenumire nu poate ocoli o interdicție de scriere
-- **Proces**: binarele mereu periculoase nu pot rula, iar nimic din `$HOME` sau din directoarele temporare partajate nu rulează, cu excepția directoarelor de instalare cunoscute ale toolchain-urilor (corepack, cache-urile npx și `pnpm dlx`, managerii de versiuni node, browserele Playwright, rustup și cargo, Go, fvm și cache-ul pub, pyenv, uv și pipx, rbenv, sdkman, mise, asdf și `~/.local/bin`), worktree-urile proprii ale rulării, dosarele aprobate în **Setări → Server → Sandbox** și directorul temporar privat al sesiunii, `TMPDIR`, sub `/private/tmp`, unde pot rula programele pe care le construiește
-- **Rețea**: restricționată la porturile proxy ale sesiunii, la endpoint-ul propriu de agent al serverului și la DNS; ascultarea TCP este interzisă. Socketurile Unix sunt permise doar în interiorul `TMPDIR`-ului privat al sesiunii, astfel încât agentul tău SSH și celelalte socketuri rămân inaccesibile
-- **Comenzile serverului**: vezi [Dosarele cu comenzi ale serverului](#folderele-de-comenzi-ale-serverului)
-- **Fișierele de pornire**: fiecare cale de acasă pe care profilul o interzice la citire este interzisă și la scriere, iar fișierele de pornire ale shell-urilor și sesiunilor utilizatorului serverului (`.zshenv`, `.zlogin`, `.bash_login`, configurația fish, unitățile de utilizator systemd, intrările de autostart și altele asemenea) sunt interzise la scriere în orice mod
-
-Cerințe: `/usr/bin/sandbox-exec`, parte din orice instalare de macOS.
-
-### Linux: bubblewrap
-
-- **Sistemul de fișiere**: un namespace de montare în care sunt vizibile doar căile legate; directorul de date al serverului este un director gol și ascuns
-- **Rețea**: un namespace de rețea nepartajat; traficul ajunge la proxy-urile gazdei prin punți de socketuri Unix `socat`
-- **Procese**: izolare prin namespace PID
-- **Comenzile serverului și fișierele de pornire**: aceleași protecții ca pe macOS, exprimate ca montări bind bubblewrap. Nu sunt verificate încă pe Linux, iar un folder de comenzi lipsă poate fi încă creat acolo
-
-Cerințe: `bubblewrap` și `socat` instalate (`sudo apt-get install bubblewrap socat` pe Debian/Ubuntu) și suport pentru namespace-uri de kernel.
-
-Bubblewrap poate umbri o cale existentă, dar nu poate interzice un fișier `.env`, `*.key` sau `*.pem` *nou* în interiorul unei legături inscriptibile. Politica standard de trimitere cere aceste interdicții pe globuri de nume de fișiere, așa că trimiterea nativă a agenților **eșuează închis pe Linux/WSL2 chiar și atunci când sonda găsește bubblewrap**. Nu rulează cu o politică slăbită în tăcere.
-
-În practică, un server Linux sau WSL2 rulează azi agenții în unul dintre două feluri. Pornit cu `--sandbox off`, rulează agenții fiecărui membru fără izolare. Fără bubblewrap sau `socat` instalate, este `unavailable` și rulează doar agenții proprietarului serverului, fără izolare. Cu ambele unelte instalate și sandbox-ul pornit, fiecare rulare se închide la eșec, inclusiv cele ale proprietarului.
-
-## Folderele de comenzi ale serverului
-
-Serverul găsește, o singură dată la pornire, fiecare folder din care rulează programe: fiecare intrare din `PATH`, folderele de unelte per utilizator pe care le sondează (precum `~/.local/bin`, `~/.bun/bin` și folderele globale npm, yarn și pnpm) și folderul real din spatele fiecărei legături de pe drum (legături de manageri de versiuni precum `~/fvm/default` sau un default fnm). În interiorul unui sandbox, un agent nu poate adăuga, înlocui, șterge sau redenumi o comandă în acele foldere, legătura care duce către una sau pachetul instalat către care indică o comandă legată și nu poate redenumi folderele de deasupra lor. Altfel, o rulare sandboxată ar putea planta un program pe care serverul sau persoana îl pornește mai târziu în afara sandbox-ului.
-
-Ce schimbă asta pentru o rulare:
-
-- Instalările globale dintr-o rulare sandboxată eșuează cu „Operation not permitted”: `npm i -g`, `pnpm add -g`, `yarn global add`, `bun add -g`, `corepack enable`, `pipx install`, `uv tool install`, iar `cargo install`, `go install` sau `dart pub global activate` când folderul lor bin este în `PATH`-ul serverului.
-- Schimbarea unui default de versiune eșuează la fel (`fnm default`, `nvm alias default`, `fvm global`), ca și un instrument care se actualizează singur pe loc.
-- Instalările locale de proiect (`node_modules/.bin`), `npx`, `pnpm dlx`, managerii de pachete gestionați de corepack, cache-urile SDK-urilor și build-urile obișnuite continuă să funcționeze.
-
-Ca să fie disponibil un instrument global pentru agenți, instalează-l pe serverul însuși, ca utilizatorul serverului, și repornește serverul, ca și noua comandă să fie protejată. Sau instalează-l în proiect. O comandă instalată după pornirea serverului este protejată complet abia de la următoarea pornire.
-
-Aplicată și testată pe macOS. Pe Linux, aceleași reguli sunt montări bind bubblewrap care nu sunt verificate încă. Windows nu are sandbox.
-
-## Backend-ul none
-
-Fără sandbox. Procesul rulează direct pe gazdă, cu accesul gazdei la sistemul de fișiere, rețea și procese. Instrumentul `bash` al agentului integrat primește în continuare un mediu sanitizat și politica de comenzi; Claude Code moștenește mediul serverului. Trimiterea agenților îl folosește pentru fiecare rulare sub `--sandbox off` și, pe o gazdă fără niciun backend disponibil, doar pentru rulările proprii ale proprietarului serverului. Pentru un terminal este shell-ul gazdei, pe care îl poate deschide doar proprietarul serverului.
-
-## Terminalul găzduit de server
-
-Terminalul găzduit de server deschide shell-ul gazdei doar pentru [proprietarul](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului) serverului. Ceilalți primesc un terminal sandboxat, cu limitele unui agent, în directoarele proprii ale spațiului de lucru.
-
-Cum se alege backend-ul pentru o sesiune:
-
-| Cerut | Proprietarul serverului | Oricine altcineva |
+| Backend | Platformă | Note |
 | --- | --- | --- |
-| Nimic | Backend-ul implicit al serverului | Implicitul, cu `none` înlocuit cu `native` |
-| `none` (shell-ul gazdei) | Shell-ul gazdei | Refuzat: shell-ul gazdei rulează pe server fără sandbox |
-| `native` | Sandbox nativ, profilul proprietarului | Sandbox nativ, profilul de agent |
-| `microvm` | VM izolat | VM izolat |
-| Un nume necunoscut | Refuzat | Refuzat |
+| `microvm` | macOS, Linux, Windows | Limită reală de kernel (stații pentru terminal, browser și computer) |
+| `native` | macOS (`sandbox-exec` Seatbelt) | Implicit permisiv, cu secrete cu citire interzisă explicită, căi obligatorii cu scriere interzisă și checkout-uri originale, exec restricționat sub `$HOME`, egress de proxy doar pe loopback |
+| `native` | Linux / WSL2 (`bubblewrap` + `socat`) | **În prezent eșuează închis** la dispatch-ul standard, deoarece bwrap nu poate interzice *noi* glob-uri `.env`/`*.key`/`*.pem` în interiorul legăturilor scriibile |
+| `none` | Toate | Fără confinare (folosit pentru `--sandbox off`, doar pentru proprietar la `unavailable` sau pentru shell-urile de gazdă ale proprietarului) |
 
-- **Profilul proprietarului.** `$HOME` și directorul de lucru al sesiunii sunt inscriptibile, rețeaua este deschisă, iar `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` și `~/Library/Keychains` au citirea interzisă.
-- **Profilul de agent.** Aceeași politică sub care rulează un agent în spațiul de lucru respectiv: scrierile rămân în directorul de lucru, într-un director privat de rulare, în `/tmp` și în părțile din `$HOME` pe care un agent le poate scrie; secretele au citirea interzisă; rețeaua este lista de permisiuni de ieșire a agentului; programele rulează doar din directorul de lucru și din toolchain-urile instalate.
-- Un terminal se deschide doar în directoarele proprii ale spațiului de lucru. Un director de lucru din afara lor este refuzat, niciodată înlocuit cu altul.
-- Doar persoana care a deschis un terminal îl poate citi, scrie în el, redimensiona sau închide. Pentru oricine altcineva, id-ul lui pare necunoscut.
+- **Protecția folderelor de comenzi:** folderele din `PATH` și căile managerilor de unelte sunt protejate la scriere în sandbox-uri, astfel că instalările globale (`npm i -g`, `pipx install`, `fnm default`) eșuează în rulări (folosește instalări locale proiectului sau instalează pe gazdă și repornește).
+- **Terminale găzduite pe server:** doar proprietarul serverului primește `none` (shell de gazdă); ceilalți primesc profilul de agent `native`. Terminalele sunt vizibile doar membrului care le-a deschis.
+- **Egress de rețea:** proxy-urile HTTP/HTTPS și SOCKS5 pe `127.0.0.1`, per sesiune, impun o bază selectată și lista de permisiuni GitHub (wildcard-uri: `*.example.com` sau `bedrock.*.amazonaws.com` cu o singură etichetă; metadatele cloud și sinkurile de telemetrie sunt mereu blocate). **Refuză** la **Accesează rețeaua** pornește proxy-urile cu o listă de permisiuni goală.
+- **Câmpuri-cheie `SandboxSpec`:** `sessionId`, `workspaceId`, `bindMounts`, `networkEnabled`, `egressAllowlist`, `guestWorkdir`, `mode`, `protectedPaths` (checkout-uri înregistrate), `runnerStateDirs`, `execGrantRoots`, `toolDirs`, `loopbackPorts`, `environmentScope`, `superviseProcessGroup`. Evenimente: `stdout`, `stderr`, `exit`, `starting`, `ready`, `killed`, `violation`.
 
-Tokenul de forjă doar în citire și poarta de push nu se aplică terminalelor.
+## Configurarea SSO
 
-## Ieșirea în rețea
+Se configurează la **Setări → Server → Autentificare unică** sau prin operațiile RPC `sso.*` (doar proprietarul serverului).
 
-Când este lansat un sandbox, accesul de ieșire în rețea este impus de proxy-uri din `cc_server`, nu de reguli de firewall la nivel de kernel. O rulare care nu este sandboxată nu primește nimic din toate acestea: un proces pornit de ea ajunge la rețea exact așa cum ar face-o utilizatorul serverului.
+- **Câmpuri SAML:** `enabled`, `idpMetadataXml`, `spEntityId`, `emailAttribute` (`email`), `displayNameAttribute` (`displayName`), `groupsAttribute` (`groups`), `clockSkewSeconds` (`90`), `allowIdpInitiated` (`false`), `wantResponseSigned` (`false`), `defaultRole` (`member`), `groupRoleMap` (fără `owner`), `autoMember` (`true`), `allowJit` (`true`).
+- **Câmpuri OIDC:** `enabled`, `issuer` (https sau loopback), `clientId`, `clientSecret` (stocat `0600`), `groupsClaim` (`groups`), plus câmpurile comune de rol și apartenență.
+- **Ordinea de potrivire a conturilor:** (1) `issuer` fixat + NameID/`sub`, (2) e-mail verificat de *ambele* părți (o asertare SAML semnată contează drept verificată; OIDC cere `email_verified: true`; proprietarul serverului verifică prin `users.vouchEmail`), (3) creare JIT dacă `allowJit` este activ.
+- **Endpoint-uri:** `GET /saml/login`, `POST /saml/acs`, `POST /saml/claim`, `GET /saml/metadata`, `GET /oidc/login`, `GET /oidc/callback`, `GET /auth/providers` (CORS `*`), `/scim/v2/Users…` (Bearer), `/scim/v2/Groups` (`501` la push), `/scim/v2/ServiceProviderConfig`.
+- **Operații RPC (`sso.*`):** `getConfig`, `saveConfig`, `status`, `testConnection`, `spMetadata`, `setPairingEnabled`, `sessionPolicy`, `setSessionPolicy`, `scimRegenerateToken`.
+- **Coduri de eroare la validarea SAML:** `signature`, `expired`, `audience`, `destination`, `request_match`, `issuer`, `recipient`, `malformed`, `status`, `invalid`, `internal`.
 
-- Fiecare sesiune sandboxată primește propria pereche de proxy-uri HTTP/HTTPS și SOCKS5 pe `127.0.0.1`, iar procesele sale primesc `HTTP_PROXY`, `HTTPS_PROXY` și `ALL_PROXY`; git prin SSH trece prin proxy-ul SOCKS. Pe Linux, proxy-urile sunt singura ieșire; pe macOS, profilul nu permite nimic altceva.
-- Gazda țintă a fiecărei conexiuni este potrivită cu lista de permisiuni de domenii a sesiunii; orice altceva este refuzat. Două forme de wildcard, fiecare cu exact un `*`: un `*.example.com` la început potrivește orice subdomeniu (inclusiv `a.b.example.com`), dar nu apexul însuși; un `bedrock.*.amazonaws.com` cu etichetă la mijloc potrivește exact o etichetă (`bedrock.us-east-1.amazonaws.com`, nu `bedrock.evil.attacker.amazonaws.com`).
-- Lista de permisiuni este o bază de referință selectată (furnizori de LLM, găzduire git, registre de pachete) plus domeniile GitHub. Nu este configurabilă.
-- O listă fixă de interdicții (puncte finale de metadate din cloud, destinații de telemetrie) are prioritate față de toate permisiunile.
-- Cu rețeaua oprită, proxy-urile pornesc în continuare, dar nu permit nimic. Trimiterea o oprește când regula **Accesează rețeaua** se rezolvă la **Refuză** la pornirea rulării; **Permite** și **Întreabă întâi** o lasă pornită.
+## Punte de chat
 
-## SandboxSpec
+Slack (`slack`) este singurul furnizor: aplicația proprie folosește **Socket Mode** de ieșire (token de bot `xoxb-`, token de nivel aplicație `xapp-` cu `connections:write`, opțional token de reîmprospătare a configurării `xoxe-`); aplicația comună face long-polling către Connect.
 
-Specificația transmisă către `SandboxPort.launch`:
+### Cerințele aplicației Slack
 
-| Câmp                 | Tip      | Descriere                                                                |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionId`       | `String`                                    | Identificator stabil de sesiune (de obicei id-ul spațiului)                                                                                          |
-| `workspaceId`     | `String`                                    | Id-ul spațiului de lucru proprietar                                                                                                                         |
-| `agentId`         | `String?`                                   | Agentul legat în prezent de sandbox, dacă există                                                                                                |
-| `bindMounts`      | `List<SandboxBindMount>`                    | Montări gazdă→invitat; sandbox-ul vede doar căile de gazdă listate aici                                                                         |
-| `networkEnabled`  | `bool` (implicit `true`)                     | Setat la trimitere din regula de ieșire în rețea (oprit doar când se rezolvă la refuz). Când este oprit, proxy-urile per sesiune pornesc totuși, dar lista de permisiuni este goală, așa că fiecare conexiune de ieșire este refuzată |
-| `egressAllowlist` | `List<String>` (implicit `[]`)               | Domenii de ieșire suplimentare permise; wildcard-uri acceptate (`*.example.com`, plus o formă de mijloc cu o singură etichetă). Trimiterea nu populează niciodată acest câmp, așa că o rulare învelită primește baza de referință atent selectată plus domeniile GitHub |
-| `guestWorkdir`    | `String?`                                   | Directorul de lucru implicit din interiorul sandbox-ului; apelurile `exec` individuale îl pot suprascrie                                                       |
-| `mode`            | `Mode` (implicit `chat`)                     | Decupează regulile de scriere în sistemul de fișiere: `chat` păstrează montările bind inscriptibile; `review`, `plan` și `orchestrate` sunt doar pentru citire                      |
-| `protectedPaths`  | `List<String>` (implicit `[]`)               | Căi de gazdă care nu trebuie să fie niciodată inscriptibile în interiorul sandbox-ului, în orice mod                                                                      |
-| `runnerStateDirs` | `List<String>` (implicit `[]`)               | Directoare de gazdă în care runner-ul își păstrează propria stare, inscriptibile în orice mod (un `CLAUDE_CONFIG_DIR` gestionat de Control Center este cel actual) |
-| `execGrantRoots`  | `List<String>` (implicit `[]`)               | Arbori de directoare aprobați de operator care redeschid blocarea de execuție pentru directoare inscriptibile pe macOS. Linux le ignoră — bwrap nu are nicio blocare de execuție pe `$HOME` de redeschis |
-| `toolDirs`        | `List<String>` (default `[]`)               | Directoare ale uneltelor scrise de server pentru rulare (semnatarul său git, shim-urile sale de comenzi de mediu): executabile, niciodată inscriptibile             |
-| `loopbackPorts`   | `List<int>` (default `[]`)                  | Porturi de loopback ale gazdei pe care sandbox-ul le atinge indiferent de setarea rețelei: endpoint-ul propriu de agent al serverului și poarta de push                     |
-| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>` când spațiul are o definiție de mediu, astfel încât proxy-ul rulării să admită numele de gazdă ale acelui mediu             |
-| `superviseProcessGroup` | `bool` (default `false`)              | Rulează fiecare `exec` în propriul grup de procese, astfel încât oprirea lui oprește tot ce a pornit             |
+- **Scopuri de bot:** `app_mentions:read`, `assistant:write`, `channels:history`, `chat:write`, `commands`, `groups:history`, `im:history`, `users:read`, `users:read.email`.
+- **Evenimente de bot:** `app_home_opened`, `app_mention`, `message.channels`, `message.groups`, `message.im`.
+- **Setări:** Socket Mode activat, URL-uri de cerere goale, fila **App Home → Messages** scriibilă, `always_online`, comandă slash (`/cc` implicit: `/cc help`, `/cc ticket <title> | <description>`).
 
-`protectedPaths` conține checkout-urile originale ale repo-urilor înregistrate, rezolvate la fiecare trimitere din repo-urile spațiului de lucru. Agenții lucrează exclusiv în worktree-uri copy-on-write per conversație, așa că originalele nu trebuie să fie niciodată inscriptibile din interiorul sandbox-ului — pe macOS, permisiunea generală de scriere în `$HOME` a Seatbelt le-ar lăsa altfel inscriptibile prin `bash`. Ele se alătură setului cu scriere interzisă pentru secrete în fiecare mod, inclusiv `chat`.
+### Specificații-cheie, stocare și operații RPC
 
-Fiecare cale cu citire interzisă și cu scriere interzisă este emisă atât în grafia ei literală, cât și în cea rezolvată prin symlink. Kernelul potrivește o regulă de interdicție cu calea rezolvată, așa că o regulă scrisă pe o cale cu symlink nu se declanșează niciodată — iar pe macOS acesta este cazul obișnuit, nu cel exotic, fiindcă `/tmp` se rezolvă la `/private/tmp`, iar `/var/folders/…` la `/private/var/folders/…`. Intrările care conțin `*` sau `?` sunt tratate ca globuri și lăsate în pace; o cale care nu se rezolvă este păstrată așa cum a fost scrisă.
-
-## SandboxBindMount
-
-| Câmp                 | Tip      | Descriere                                                                |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `hostPath`  | `String`                 | Cale absolută pe gazdă                                                                               |
-| `guestPath` | `String`                 | Cale în interiorul sandbox-ului (cu sandbox-ul nativ aceasta este egală cu `hostPath`; păstrată pentru simetria adaptoarelor) |
-| `readOnly`  | `bool` (implicit `false`) | Montează doar pentru citire când este true                                                                               |
-
-## SandboxHandle
-
-Returnat de `SandboxPort.launch`:
-
-| Câmp                 | Tip      | Descriere                                                                |
-| ----------- | ---------------------- | ------------------------------------------------------------------------ |
-| `sessionId` | `String`               | Identificator de sesiune                                                       |
-| `backend`   | `SandboxBackend`       | Ce backend rulează                                                 |
-| `state`     | `SandboxState`         | Starea ciclului de viață                                                          |
-| `error`     | `Object?`              | Setat când `state` este `error`                                              |
-| `details`   | `Map<String, Object?>` | Evidență privată a adaptorului (director de lucru, PID, calea profilului etc.) |
-
-### SandboxState
-
-| Stare       | Descriere                                 |
-| ----------- | ------------------------------------------- |
-| `created`   | Specificația a fost creată, dar VM-ul nu a pornit încă |
-| `warm`      | Rulează și este gata să execute comenzi          |
-| `active`    | Execută în prezent o comandă               |
-| `suspended` | Pauzat / salvat ca punct de control pe disc pentru a economisi RAM   |
-| `destroyed` | Desființat; handle-ul nu mai este valid    |
-| `error`     | Lansarea a eșuat — vezi `SandboxHandle.error`   |
-
-## Evenimente de sandbox
-
-| Tip de eveniment  | Descriere                                                  |
-| ----------- | ------------------------------------------------------------ |
-| `stdout`    | Ieșirea standard a sandbox-ului                             |
-| `stderr`    | Eroarea standard a sandbox-ului                              |
-| `exit`      | Procesul sandbox-ului s-a încheiat (poartă `exitCode`)                  |
-| `starting`  | Sandbox-ul pornește                                       |
-| `ready`     | Sandbox-ul este gata să accepte apeluri exec                        |
-| `killed`    | Procesul a fost omorât de gazdă (OOM, timeout, oprire manuală)       |
-| `violation` | O politică de sandbox a fost încălcată (poartă un `SandboxViolation`) |
-
-## SandboxViolation
-
-| Câmp                 | Tip      | Descriere                                                                |
-| --------------------- | --------- | -------------------------------------------------------------------------- |
-| `action`              | `String`  | Verbul refuzat (de ex. `file-read*`, `network-outbound`)                    |
-| `target`              | `String`  | Calea sau gazda care a fost ținta operației refuzate                   |
-| `raw`                 | `String?` | Linia brută de jurnal, utilă pentru depanare                                         |
-| `pid`                 | `int?`    | Procesul care a fost refuzat, când este cunoscut                                        |
-
-Încălcările apar în transcriptul rulării. macOS le citește din jurnalul sistemului; Linux recunoaște „Operation not permitted” și „Permission denied” în ieșirea de eroare a unei comenzi.
+- **Limite:** `39,000` caractere per mesaj, bucată de stream de `3,800`, backoff maxim `30s`, coduri de legare de `6` caractere / `15 min` / în memorie / doar DM, ciorne de tichete de `24 h` / `200` per spațiu de lucru / în memorie, deduplicare evenimente `512`.
+- **Pagină de redirecționare:** `GET /open/workspaces/<workspaceId>/(spaces|tickets)/<id>` → `control-center://…`.
+- **Limite profil bot:** `appName` 1–35, `botDisplayName` 1–80, `description` ≤140, `agentDescription` ≤300, `command` ≤32.
+- **Stocare:** `<dataDir>/<workspaceId>/chat_credentials/<provider>.json` (doar pentru proprietar, exclus din copiile de rezervă ale bazei de date) + tabelele de spațiu de lucru `chat_space_links` și `chat_user_links`.
+- **Operații RPC (`chat.*`):** `providers`, `status`, `connect`, `disconnect`, `listUserLinks`, `beginUserLink`, `pendingUserLink`, `confirmUserLink`, `declineUserLink`, `unlinkUser`, `ticketDrafts`, `confirmTicketDraft`, `discardTicketDraft`, `createApp`, `setupLink`, `botProfile`, `updateBotProfile` (reactive: `watchUserLinks`, `watchPendingUserLink`, `watchTicketDrafts`).
 
 ## Vezi și
 
-- [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/)
-- [Politici de sandbox](/ro-RO/manual/ghiduri-practice/politici-sandbox/)
-- [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/)
-- [CLI cc_server](/ro-RO/manual/referinta/cc-server-cli/): flag-ul `--sandbox`
+- [Politici de guardrail și sandbox](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)
+- [Autentificare unică (SSO și SCIM)](/ro-RO/manual/ghiduri-practice/sso-oidc/)
+- [Slack și punțile de chat](/ro-RO/manual/ghiduri-practice/integrare-slack/)

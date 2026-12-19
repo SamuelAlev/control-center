@@ -59,6 +59,8 @@ part 'local_rpc_server_auth.dart';
 part 'local_rpc_server_backup.dart';
 part 'local_rpc_server_codeserver.dart';
 part 'local_rpc_server_media.dart';
+part 'local_rpc_server_pdf.dart';
+part 'local_rpc_server_upload.dart';
 part 'local_rpc_server_resources.dart';
 part 'local_rpc_server_rig.dart';
 
@@ -291,6 +293,7 @@ class LocalRpcServer implements McpHostServer {
     this.meetingAudio,
     this.workspaceLogo,
     this.blob,
+    this.pdfPages,
     this.blobPut,
     this.backupExport,
     this.backupSnapshotArchive,
@@ -381,6 +384,9 @@ class LocalRpcServer implements McpHostServer {
   /// host with no blob store — the route then 404s and the transcript renders
   /// the tool call without its screenshot.
   final BlobResolver? blob;
+
+  /// Renders a page of a stored PDF for `/blob?page=`. See [PdfPageRenderer].
+  final PdfPageRenderer? pdfPages;
 
   /// Stores an uploaded image for `POST /blob`. Null on a host with no blob
   /// store — the route then 404s and the composer reports the attachment as
@@ -722,6 +728,8 @@ class LocalRpcServer implements McpHostServer {
   /// disables the route (no backup port on this host). Nothing accumulates
   /// here: the handler deletes the staged file on every path out.
   final String? backupUploadDir;
+
+  final _blobUploads = _BlobUploads();
 
   MediaCache? _mediaCacheInstance;
 
@@ -1531,6 +1539,10 @@ class LocalRpcServer implements McpHostServer {
       await _closeProxy(res, HttpStatus.notFound);
       return;
     }
+    if (q.containsKey('page') || q.containsKey('pages')) {
+      await _servePdfPage(request, resolved.file, 'pdf:$workspaceId:$hash');
+      return;
+    }
     if (q['download'] == '1') {
       final requestedName = (q['name'] ?? hash).replaceAll('\\', '/');
       final lastSlash = requestedName.lastIndexOf('/');
@@ -1621,63 +1633,15 @@ class LocalRpcServer implements McpHostServer {
     final mediaType =
         request.headers.contentType?.mimeType ?? 'application/octet-stream';
 
-    // Bounded BEFORE the body is buffered. The store refuses an over-sized
-    // blob too, but that check happens after the bytes are already in memory —
-    // this one is what stops an unbounded read.
-    final declared = request.contentLength;
-    if (declared > _maxBlobUploadBytes) {
-      await _closeProxy(res, HttpStatus.requestEntityTooLarge);
+    final userId = device.userId!;
+    if (q.containsKey('u')) {
+      await _storeBlobPiece(request, workspaceId, userId, name, mediaType);
       return;
     }
-    final bytes = <int>[];
-    try {
-      await for (final chunk in request) {
-        bytes.addAll(chunk);
-        if (bytes.length > _maxBlobUploadBytes) {
-          await _closeProxy(res, HttpStatus.requestEntityTooLarge);
-          return;
-        }
-      }
-    } on Object catch (e) {
-      _w('blob upload read failed for $workspaceId: $e');
-      await _closeProxy(res, HttpStatus.badRequest);
-      return;
+    final bytes = await _readBlobBody(request, _maxBlobUploadBytes);
+    if (bytes != null) {
+      await _finishBlob(res, workspaceId, userId, name, bytes, mediaType);
     }
-    if (bytes.isEmpty) {
-      await _closeProxy(res, HttpStatus.badRequest);
-      return;
-    }
-
-    ({String ref, int bytes, String mediaType, String fileId})? stored;
-    try {
-      stored = await writer(
-        workspaceId: workspaceId,
-        uploaderUserId: device.userId!,
-        name: name,
-        bytes: bytes,
-        mediaType: mediaType,
-      );
-    } on Object catch (e) {
-      _w('blob upload failed for $workspaceId: $e');
-      await _closeProxy(res, HttpStatus.internalServerError);
-      return;
-    }
-    if (stored == null) {
-      await _closeProxy(res, HttpStatus.requestEntityTooLarge);
-      return;
-    }
-    res
-      ..statusCode = HttpStatus.ok
-      ..headers.contentType = ContentType.json
-      ..write(
-        jsonEncode({
-          'ref': stored.ref,
-          'bytes': stored.bytes,
-          'media_type': stored.mediaType,
-          'file_id': stored.fileId,
-        }),
-      );
-    await res.close();
   }
 
   /// Serves a selectable font variant over `/proxy/font` for Flutter's loader

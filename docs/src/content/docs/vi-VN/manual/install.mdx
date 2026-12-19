@@ -1,96 +1,96 @@
 ---
 title: Cài đặt
-description: Dùng Control Center trong trình duyệt hoặc cài ứng dụng desktop, thiết lập backend agent và chọn nơi máy chủ của nó chạy.
+description: Cài đặt Control Center trên macOS, Windows, Linux, hoặc dùng trong trình duyệt.
 slug: vi-VN/so-tay/cai-dat
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center chạy theo hai cách: dưới dạng **ứng dụng web** tại [app.usectrl.dev](https://app.usectrl.dev), không cần tải xuống gì, hoặc dưới dạng **ứng dụng desktop** mà bạn cài đặt. Chúng là cùng một ứng dụng. Khác biệt nằm ở nơi máy chủ chạy: desktop có thể chạy một máy chủ cho bạn, còn ứng dụng web thì không.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Dùng trong trình duyệt của bạn
+Control Center chạy dưới dạng **ứng dụng desktop** (có thể tự chạy máy chủ cho bạn) hoặc dưới dạng **ứng dụng web** tại [app.usectrl.dev](https://app.usectrl.dev) kết nối tới một máy chủ do bạn tự chạy. Cả hai đều hiển thị cùng một ứng dụng.
 
-Mở [app.usectrl.dev](https://app.usectrl.dev) và kết nối nó tới một máy chủ mà bạn chạy:
+Tải xuống mọi tệp phát hành từ [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
 
-- **Trên máy của bạn**: khởi động `cc_server` và kết nối tới `ws://localhost:9030`. Không cần chứng chỉ hay tunnel, và dữ liệu của bạn không bao giờ rời khỏi máy.
-- **Trên một máy khác**: máy chủ phải truy cập được qua `wss://` với chứng chỉ đáng tin cậy. Xem [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/).
+<Tabs>
+  <TabItem label="macOS">
+    **Yêu cầu:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, khoảng 200 MB dung lượng đĩa (cộng thêm dung lượng cho mô hình cục bộ và bản sao kho mã).
 
-Sau đó làm theo [Kết nối tới máy chủ từ xa](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-tu-xa/). Một số tính năng cần cửa sổ gốc và chỉ có trên desktop; xem [Triển khai và máy khách](/vi-VN/so-tay/khai-niem/trien-khai/#các-máy-khách).
+    Tải `Control-Center-<version>-arm64.dmg`, mở tệp, rồi kéo Control Center vào **Applications**. Ứng dụng được Apple ký và công chứng.
 
-## Yêu cầu hệ thống cho desktop
+    Máy Mac Intel không có bản tải xuống dựng sẵn; xem [Xây dựng từ mã nguồn](#build-from-source) bên dưới.
+  </TabItem>
+  <TabItem label="Windows">
+    **Yêu cầu:** Windows 10+, x64 hoặc ARM64, Git, khoảng 200 MB dung lượng đĩa.
 
-| Yêu cầu             | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| Phiên bản hệ điều hành | macOS 13+ (Ventura)                                | Windows 10+ | Ubuntu 22.04+ hoặc bản phân phối khác có glibc 2.35+ và GTK 3 |
-| Kiến trúc           | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git                 | Bắt buộc                                              | Bắt buộc    | Bắt buộc                                                   |
-| Dung lượng đĩa      | ~200 MB cho ứng dụng, cộng thêm thư mục dữ liệu của máy chủ | ~200 MB | ~200 MB                                                    |
+    - **Trình cài đặt (khuyến nghị):** `Control-Center-<version>-x64-setup.exe` (hoặc `arm64-setup.exe`)
+    - **Bản zip portable:** `Control-Center-<version>-windows-x64.zip` (hoặc `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Yêu cầu:** Ubuntu 22.04+, Debian 12+, Fedora 36+, hoặc bất kỳ bản phân phối x86_64 nào có glibc 2.35+ và GTK 3, Git, khoảng 200 MB dung lượng đĩa.
 
-Máy Mac Intel không có bản tải xuống dựng sẵn. Hãy [xây dựng từ mã nguồn](#xây-dựng-từ-mã-nguồn).
+    - `Control-Center-<version>-x86_64.AppImage` (hỗ trợ [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-Thư mục dữ liệu của máy chủ lớn hơn ứng dụng: ở lần khởi động đầu tiên, nó tải về các mô hình embedding, nhận diện người nói và giọng nói chạy trên thiết bị (vài trăm megabyte), và mỗi cuộc trò chuyện của agent có một bản sao riêng của các kho mã mà nó làm việc trên. Ghi âm cuộc họp và đọc chính tả bắt đầu hoạt động sau lần khởi động lại tiếp theo của máy chủ, khi mô hình giọng nói đã tải xong.
+    Để có âm thanh (phát lại cuộc họp, tiếng chuông, âm nền và âm thanh của rig), hãy cài `libmpv` (`libmpv1` trên Ubuntu 22.04, `libmpv2` trên Ubuntu/Debian mới hơn, `mpv-libs` trên Fedora). Nếu không có nó, các điều khiển âm thanh sẽ vẫn bị ẩn.
+  </TabItem>
+  <TabItem label="Browser">
+    Mở [app.usectrl.dev](https://app.usectrl.dev) và kết nối tới máy chủ của bạn:
 
-## Tải xuống
+    - **Cùng máy:** khởi động `cc_server` và kết nối tới `ws://localhost:9030` (không cần chứng chỉ).
+    - **Máy khác:** phơi máy chủ qua `wss://` với chứng chỉ đáng tin cậy. Xem [Tự lưu trữ máy chủ](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/).
 
-Mọi tệp phát hành bên dưới đều đến từ [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
+    Một số tính năng mức hệ điều hành vẫn chỉ có trên desktop; xem [Kiến trúc và triển khai](/vi-VN/so-tay/khai-niem/kien-truc/#desktop-web-và-điện-thoại).
+  </TabItem>
+  <TabItem label="Standalone server">
+    Dùng binary máy chủ độc lập hoặc image container cho một máy luôn bật:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (cần glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - Image GHCR: `cc-server`, `cc-webapp` và `cc-remote`
 
-Tải `Control-Center-<version>-arm64.dmg`, mở nó và kéo Control Center vào Applications. Bản dựng được ký và được Apple công chứng, nên nó mở bình thường.
+    Xem [Tự lưu trữ máy chủ và worker fleet](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: trình cài đặt theo từng người dùng.
-- `Control-Center-<version>-windows-x64.zip`: tệp zip di động.
-- `Control-Center-<version>-arm64-setup.exe`: trình cài đặt theo từng người dùng.
-- `Control-Center-<version>-windows-arm64.zip`: tệp zip di động.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Cả hai đều chạy trên Ubuntu 22.04 hoặc mới hơn (Debian 12, Fedora 36 trở lên). Âm thanh (phát lại cuộc họp, soundscape, âm thanh rig và âm báo thông báo) cần libmpv của hệ thống (`libmpv1` trên Ubuntu 22.04, `libmpv2` trên Ubuntu và Debian mới hơn, `mpv-libs` trên Fedora); nếu không có nó, ứng dụng khởi động với các điều khiển đó bị ẩn.
-
-### Máy chủ độc lập
-
-Mỗi bản phát hành cũng mang theo máy chủ không giao diện riêng — `cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`, `cc_server-<version>-windows-arm64.zip` — cùng với các ảnh `cc-server`, `cc-webapp` và `cc-remote` trên GHCR. Xem [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/).
-
-Bản lưu trữ Linux cần glibc 2.35 trở lên, giống như ứng dụng. Trên một bản phân phối cũ hơn, hãy chạy image `cc-server` thay thế.
+:::note[Tải mô hình cục bộ]
+Lần khởi động đầu tiên, máy chủ tải về các mô hình embedding, nhận diện người nói và nhận dạng giọng nói chạy trên thiết bị (vài trăm MB). Ghi âm cuộc họp và đọc chính tả sẽ kích hoạt ở lần khởi động lại tiếp theo, sau khi mô hình giọng nói tải xong.
+:::
 
 ## Lần khởi chạy đầu tiên
 
-Ở lần khởi chạy đầu tiên, ứng dụng desktop hiển thị **Chào mừng đến với Control Center**. Nút cài đặt ở góc màn hình dùng để đổi ngôn ngữ và chủ đề.
+Ở màn hình **Chào mừng đến với Control Center**, chọn cách bắt đầu (và dùng biểu tượng cài đặt ở góc để đổi ngôn ngữ và chủ đề):
 
-- **Chạy trong ứng dụng này**: ứng dụng desktop tự khởi động máy chủ riêng của nó trên máy này. Không cần cấu hình gì thêm. Đây là thiết lập mà [bắt đầu nhanh](/vi-VN/so-tay/bat-dau-nhanh/) giả định.
-- **Kết nối tới máy chủ**: kết nối tới một `cc_server` chạy ở nơi khác bằng URL và mã mời hoặc khóa ghép nối. Xem [Kết nối tới máy chủ từ xa](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-tu-xa/).
-- **Dán liên kết ghép nối**: dán một liên kết mời hoặc liên kết ghép nối. Hộp thoại cho biết liên kết dẫn tới máy chủ nào và chỉ kết nối khi bạn nhấp vào **Kết nối**.
+- **Chạy trong ứng dụng này:** khởi động một máy chủ cục bộ trên máy của bạn. Phù hợp nhất để bắt đầu.
+- **Kết nối tới máy chủ:** nhập URL `cc_server` từ xa cùng với mã mời hoặc khóa ghép nối.
+- **Dán liên kết ghép nối:** xem trước máy chủ đích và chỉ kết nối sau khi bạn nhấp **Kết nối**.
 
-Trong khi máy chủ khởi động, kết nối hoặc tải các mô hình, một bảng nổi **Hoạt động của máy chủ** hiển thị tiến trình. Một bước bị lỗi sẽ giữ **Chi tiết kỹ thuật** tại đó, kèm **Thử lại** ở nơi có thể thử lại. Bạn có thể thêm hoặc chuyển máy chủ sau này trong **Cài đặt → Máy chủ → Kết nối & trạng thái**.
+Bảng nổi **Hoạt động của máy chủ** theo dõi quá trình khởi động và tải mô hình, kèm **Chi tiết kỹ thuật** và **Thử lại** nếu có lỗi. Bạn có thể đổi máy chủ sau này trong **Cài đặt → Máy chủ → Kết nối & trạng thái**.
 
-Nút **Trợ giúp** ở chân thanh bên mở **Phím tắt**, **Có gì mới** (ghi chú phát hành), **Chẩn đoán & quyền riêng tư**, **Tạo issue trên GitHub** để báo lỗi, và số phiên bản, mở **Giới thiệu**.
+## Kết nối backend agent và máy chủ mã
 
-## Cập nhật
-
-Trên macOS và Windows, ứng dụng kiểm tra cập nhật ngay sau khi khởi động và mỗi ngày một lần, và không bao giờ làm gián đoạn việc ghi âm cuộc họp. Để kiểm tra ngay, dùng **Kiểm tra cập nhật** trong **Cài đặt → Máy chủ → Bảo trì**, mục **Giới thiệu**; trên Linux, nó mở trang phát hành, và AppImage có thể tự cập nhật tại chỗ bằng [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). Lần đầu bạn mở một phiên bản mới, **Có gì mới** sẽ hiển thị ghi chú phát hành. Một máy chủ độc lập được cập nhật bằng `cc_server update`; một container thì bằng cách kéo một image mới hơn.
-
-## Backend agent
-
-Agent chạy qua một trong hai adapter. **Control Center (built-in)** không cần cài đặt gì: kết nối một nhà cung cấp mô hình trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình**. **Claude Code** bọc CLI `claude`, phải có trên `PATH` của máy đang chạy máy chủ (`npm install -g @anthropic-ai/claude-code`). Xem [Quản lý adapter và mô hình](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/).
-
-## Xác thực GitHub
-
-Đăng nhập GitHub của bạn được lưu trên máy chủ dưới tài khoản của bạn, nên mọi thiết bị bạn đăng nhập đều dùng nó. Thiết lập ban đầu sẽ hỏi bạn; sau đó nó nằm trong **Cài đặt → Bạn → Hồ sơ**, mục **Lưu trữ mã**. GitLab và Bitbucket dùng một token cá nhân trên cùng thẻ đó. Xem [Thiết lập tích hợp GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/) và [Kết nối một nền tảng lưu trữ mã](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/).
+- **Backend agent:** **Control Center (built-in)** hoạt động mà không cần cài CLI; chỉ cần đăng nhập vào một nhà cung cấp mô hình trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình**. Để dùng **Claude Code**, cài CLI trên máy chủ (`npm install -g @anthropic-ai/claude-code`) rồi nhấn **Làm mới**. Xem [Nhà cung cấp mô hình và adapter](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/).
+- **Lưu trữ mã:** đăng nhập GitHub trong quá trình thiết lập ban đầu hoặc trong **Cài đặt → Bạn → Hồ sơ → Lưu trữ mã**. GitLab và Bitbucket dùng token cá nhân trên cùng thẻ này. Xem [GitHub, GitLab và Bitbucket](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/).
 
 ## Kiểm tra thiết lập của bạn
 
-1. **Cài đặt → Máy chủ → Nhà cung cấp mô hình** liệt kê cả hai adapter. Claude Code hiển thị là đã tìm thấy nếu CLI của nó nằm trên `PATH` của máy chủ. Nhấn **Làm mới** nếu nó bị thiếu.
-2. **Cài đặt → Không gian làm việc → Kho lưu trữ** liệt kê các kho mã của không gian làm việc này, và **Thêm kho lưu trữ** duyệt các thư mục của máy chủ.
-3. **Cài đặt → Không gian làm việc → Agent** liệt kê sáu agent mà không gian làm việc đầu tiên của bạn đã tạo sẵn, mỗi agent có một **Bộ điều hợp** và một **Mô hình**.
-4. **Cài đặt → Máy chủ → Bảo trì**, trong mục **Chẩn đoán & quyền riêng tư**, báo cáo các backend sandbox mà máy chủ này cung cấp, trạng thái của mô hình embedding, và việc ghi nhật ký.
+1. **Cài đặt → Máy chủ → Nhà cung cấp mô hình** hiển thị các adapter của bạn (Claude Code hiển thị là đã tìm thấy khi có trên `PATH` của máy chủ).
+2. **Cài đặt → Không gian làm việc → Kho lưu trữ** liệt kê các kho mã đã đăng ký và cho phép bạn duyệt các thư mục của máy chủ.
+3. **Cài đặt → Không gian làm việc → Agent** liệt kê sáu agent được tạo sẵn cùng adapter và mô hình của từng agent.
+4. **Cài đặt → Máy chủ → Bảo trì → Chẩn đoán & quyền riêng tư** hiển thị hỗ trợ sandbox, trạng thái mô hình embedding và nhật ký.
 
-## Xây dựng từ mã nguồn
+Nút **Trợ giúp** ở cuối thanh bên mở **Phím tắt**, **Có gì mới**, **Chẩn đoán & quyền riêng tư**, **Tạo issue trên GitHub** và **Giới thiệu**.
 
-Mọi lệnh Flutter và Dart đều đi qua [fvm](https://fvm.app). Các thư viện native là bắt buộc; một bản build thiếu chúng sẽ không khởi động.
+## Cập nhật
+
+- **macOS và Windows:** tự kiểm tra ngay sau khi khởi chạy và mỗi ngày (không bao giờ làm gián đoạn một lần ghi âm). Kiểm tra thủ công: **Cài đặt → Máy chủ → Bảo trì → Giới thiệu → Kiểm tra cập nhật**.
+- **Linux:** mở trang phát hành (hoặc cập nhật AppImage qua AppImageUpdate).
+- **Máy chủ độc lập / Docker:** chạy `cc_server update`, hoặc kéo image mới hơn.
+
+<details>
+<summary>Xây dựng từ mã nguồn</summary>
+
+Mọi lệnh Flutter và Dart đều dùng [fvm](https://fvm.app). Các thư viện native là bắt buộc để ứng dụng khởi động.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -103,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Trên macOS, kho lưu trữ bảo mật cần ứng dụng được ký bởi một nhóm Apple; một Apple ID miễn phí là đủ, như được mô tả trong [ký phát triển cục bộ](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Với máy chủ không giao diện, chạy `scripts/build_server.sh` sau khi chuẩn bị các thư viện native. Với các client web, dùng `scripts/build_web.sh` (`--target remote` cho ứng dụng điện thoại).
+Trên macOS, kho lưu trữ bảo mật yêu cầu ký bằng một nhóm Apple (Apple ID miễn phí cũng được; xem [ký phát triển cục bộ](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)). Dùng `scripts/build_server.sh` cho máy chủ không giao diện và `scripts/build_web.sh` (`--target remote` cho ứng dụng điện thoại) cho bản build web.
+
+</details>

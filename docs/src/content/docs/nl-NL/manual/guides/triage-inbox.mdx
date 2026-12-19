@@ -1,71 +1,54 @@
 ---
-title: Je postvak in triëren
-description: Werk het uniforme postvak af — ruim op wat je blokkeert, beoordeel wat op je wacht en volg je eigen PR's.
+title: Postvak in, meldingen en nieuwsfeed
+description: Sorteer goedkeuringen en pull requests in het postvak, stel meldingsregels en stille uren in en volg RSS/Atom-feeds.
 slug: nl-NL/handleiding/gidsen/postvak-in-trieren
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-Het postvak verzamelt alles dat je blokkeert of uitdrukkelijk om jou vraagt: openstaande agentgoedkeuringen, mislukte ticketsynchronisaties, doelen en voorstellen die op een besluit wachten, en elke pull request waarbij je als reviewer of auteur betrokken bent.
+Drie onderdelen helpen je op de hoogte blijven van je werk zonder ruis: je **Postvak in** (wat nu actie vraagt), **Meldingen** (waarschuwingen op desktop, web en telefoon) en je persoonlijke **Nieuwsfeed** (RSS/Atom-lezen).
 
-## Het postvak openen
+## Je postvak sorteren
 
-1. Klik op **Postvak in** in de sidebar. De badge telt openstaande
-   agentgoedkeuringen, mislukte synchronisaties en open PR's die op jouw review
-   wachten.
-2. Of druk op <kbd>⌘K</kbd> en voer het navigatiecommando **Postvak in** uit.
+Klik in de zijbalk op **Postvak in** (of druk op `Cmd/Ctrl+K` → **Postvak in**). De teller telt openstaande goedkeuringen van agenten, mislukte synchronisaties en PR's die op jouw review wachten.
 
-## Het postvak lezen
+- **Strook met wat je aandacht nodig heeft:** toont openstaande bevestigingen van agenten, mislukte ticketsynchronisaties, doelen die een review of antwoorden nodig hebben, en verbeteringsvoorstellen, het dringendst eerst. Klik op elke kaart op **Review** of **Open**; kaarten verdwijnen automatisch zodra ze zijn afgehandeld.
+- **Pull-request-secties:** **Wacht op jouw review** (inclusief verzoeken om teamreview), **Terug naar jou**, **Goedgekeurd**, **Concepten**, **Wacht op reviewers**, **Bezig met mergen en recent gemerged** en **Wacht op de auteur**. PR's van GitHub, GitLab en Bitbucket verschijnen samen.
+- **Snel filteren:** druk op `f` (buiten een tekstveld) om te filteren op status, auteur, reviewer, repo, datum of snelle review. Klap secties die je niet sorteert in. Filters van het postvak blijven los van de PR-wachtrij.
+- **Actie:** klik op een rij om de PR-werkbank te openen, of vernieuw via de werkbalk om elke forge opnieuw op te vragen.
 
-De vastgezette strook **Vraagt je aandacht** staat boven de pull requests, het meest urgent eerst, dan het langst wachtend. Daaronder zijn de pull requests gegroepeerd naar wat er daarna gebeurt: **Wacht op jouw review**, **Terug naar jou**, **Goedgekeurd**, **Concepten**, **Wacht op reviewers**, **Bezig met mergen en recent gemerged** en **Wacht op de auteur**. De bovenste secties zijn wat _jou_ vraagt; de rest is waar _jouw_ pull requests staan. **Wacht op jouw review** bevat ook pull requests die nog een team vragen waarvan jij lid bent.
+## Meldingen instellen
 
-Pull requests van elke forge in de werkruimte staan in dezelfde secties. Een forge die niet bereikbaar is of niet is verbonden, laat de rest intact; zie [Een codehost verbinden](/nl-NL/handleiding/gidsen/codehost-verbinden/#gemengde-werkruimtes). **Je bent helemaal bij** verschijnt alleen wanneer het postvak zijn leegte kan vertrouwen. Anders zegt het waarom het mis kan zijn, bijvoorbeeld **Kon je GitHub-account niet bevestigen** of **GitHub is mogelijk offline**.
+Meldingen verschijnen in de **bel** (laatste 200 per werkruimte, met gesynchroniseerde leesstatus), als **bureaubladmeldingen** van het besturingssysteem met geluid, en als **telefoonmeldingen** via de Remote-app (zie [Telefoonapp en apparaten koppelen](/nl-NL/handleiding/gidsen/apparaat-koppelen/)).
 
-## De aandachtstrook wegwerken
+Open **Instellingen → Jij → Meldingen** om categorieën aan of uit te zetten onder **Agenten** (`Agent finished`, `Agent needs attention`), **Pull requests** (gepubliceerd, gemerged, vermeldingen, reviewverzoeken, checks, threads en herinneringen), **Berichten** (vermeldingen), **Tickets** (toegewezen, status gewijzigd), **Agenda** (`Meeting starting soon`, `Calendar disconnected`) en **Machines** (`Enclosure updates`).
 
-Elke kaart in de strook heeft één vervolgactie:
+- **Goedkeuringen beantwoorden vanuit meldingen (desktop):** meldingen **Agent heeft aandacht nodig** zijn tijdgevoelig, tonen rechtstreeks de knoppen **Goedkeuren** en **Weigeren**, herinneren je na 3, 10, 25 en 45 minuten als je niet hebt gereageerd, en verdwijnen zodra ze zijn afgehandeld.
+- **Een repo dempen:** klik op **Deze repository dempen** bij een pull-request-melding in de bel (ongedaan maken onder **Gedempte repositories**).
+- **Stille uren en geluid:** zet onder **Schema** de **Stille uren** aan (standaard 22:00–08:00) en stel de **Voorlooptijd melding** voor vergaderingen in (5–30 min, standaard 5). Kies onder **Geluid** een toon en volume. **Vergadering begint zo** en **PR gepubliceerd** zijn **dringend** en komen door stille uren en de focusmodus heen.
+- **Bedieningselementen van de bel:** gebruik **Alles als gelezen markeren**, **Alles wissen** of de menuacties per item. Het openen van de bel markeert items niet automatisch als gelezen.
 
-1. Als een kaart een openstaande agentbevestiging is, klik dan op **Beoordelen** —
-   je komt uit in de ruimte van die agent met zijn openstaande bevestiging. Keur
-   daar goed of wijs af (zie
-   [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/)).
-2. Als een kaart **Synchronisatie mislukt** zegt voor een leverancier, klik dan op **Open** — je komt op **Instellingen → Werkruimte → Integraties**, waarvan de kaart **Synchronisatiestatus** de laatste synchronisatie van elke verbinding toont en **Nu synchroniseren** aanbiedt.
-3. Als een kaart **Doel wacht op review** of **Doel heeft jou nodig** zegt, klik dan op **Review** — je komt op de pagina van het doel, waar je het goedkeurt, hervat of beantwoordt waar het op wacht (zie [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/)). Alleen doelen waarop je kunt handelen worden getoond.
-4. Als een kaart **Verbetering voorgesteld** zegt, klik op **Beoordelen** — je komt op het voorstel, waar je het accepteert of afwijst.
-3. Kaarten verdwijnen vanzelf zodra de onderliggende toestand is opgelost (de agent heeft antwoord gekregen, de synchronisatie herstelt, het doel gaat verder, het voorstel is beslist) — er is niets om handmatig weg te klikken.
+:::tip[macOS-tip]
+Zet de waarschuwingsstijl van Control Center op **Persistent** in **macOS-systeeminstellingen → Meldingen**, zodat goedkeuringskaarten zichtbaar blijven totdat je handelt.
+:::
 
-## Filteren op wat blokkeert
+<details>
+<summary>Wanneer meldingen zijn onderdrukt of stil staan</summary>
 
-1. Druk op <kbd>f</kbd> (zonder dat een tekstveld focus heeft) om het filtermenu
-   te openen, of klik op de filterknop in de werkbalk.
-2. Kies een willekeurige combinatie van status, auteur, reviewers, inhoud,
-   repo-eigenaar/naam, datumvensters of snel te reviewen. De facettellingen in
-   het menu tonen op hoeveel postvakitems elke optie past.
-3. Actieve filters verschijnen als chips in de balk boven de lijst; klik op de ✕
-   van een chip om dat criterium te laten vallen.
-4. Gebruik de linkerrail om tussen secties te springen, en klik op een sectiekop om een sectie in te klappen die je niet afhandelt (bijvoorbeeld **Concepten** terwijl je reviews wegwerkt).
+Bureaubladmeldingen worden overgeslagen als meldingen of de categorie uit staan, als je dat scherm al bekijkt, als de focusmodus **Meldingen blokkeren** aan heeft (behalve dringende), of als stille uren actief zijn (behalve dringende). De bel registreert ze wel. Doelen en schema's die normaal eindigen, komen stilletjes binnen (alleen in de bel, zonder geluid). Chatberichten van mensen zonder vermelding leveren nooit een melding op, en in gedeelde ruimtes sturen agentantwoorden een melding naar degene die die run is gestart.
 
-Filters hier staan los van de PR-wachtrij — het postvak verfijnen verandert nooit
-de filters van de wachtrij en andersom.
+</details>
 
-## Actie ondernemen op een PR-item
+## Je nieuwsfeed inrichten
 
-1. Klik op een willekeurige rij om de PR-detailpagina te openen.
-2. Staat de PR in **Wacht op jouw review**, review hem dan en dien je beslissing
-   in — zie
-   [Een PR reviewen en mergen](/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/).
-3. Staat de PR in **Terug naar jou** (wijzigingen gevraagd of CI mislukt), push
-   dan fixes vanaf je checkout of geef de follow-up aan een agent.
-4. Staat de PR in **Goedgekeurd**, merge hem dan vanaf de detailpagina.
-5. Wil je een review liever delegeren dan zelf doen, zie [Reviewer-agenten starten](/nl-NL/handleiding/gidsen/reviewers-starten/).
+Je **Nieuwsfeed** is privé voor jou en volgt je over elke werkruimte en elk apparaat (14 feeds worden bij het eerste gebruik vooraf ingesteld).
 
-Het postvak werkt live bij. Als je vermoedt dat gegevens verouderd zijn, klik dan op de verversknop in de werkbalk om nu elke verbonden forge te controleren.
+1. Klik in de zijbalk op **Nieuwsfeed** om te wisselen tussen **Alles**, **Ongelezen** en **Opgeslagen**, filter op bron of zoek, en schakel tussen raster- en lijstweergave. Een artikel openen markeert het als gelezen; het bladwijzerpictogram slaat het op.
+2. Open **Instellingen → Jij → Nieuwsfeed** om een **Feed toevoegen** (RSS/Atom-URL, naam en optioneel een eigen `User-Agent`). Feeds op privé- of lokale netwerken worden geweigerd.
+3. Klik op **Alles vernieuwen** wanneer je wilt (vernieuwt zichzelf elke 30 minuten). Zet een feed uit om die te pauzeren, of verwijder en voeg opnieuw toe om te wijzigen.
+4. **Ingebouwde lezer (macOS/Windows-desktop):** **Artikelen in app openen** en **Advertenties, trackers en cookiebanners blokkeren** staan standaard aan. Vernieuw filterlijsten onder **Filterlijsten**, of zet kapotte sites op de toelatingslijst onder **Vertrouwde sites**. Op Linux en in de webversie openen artikelen in je browser.
 
 ## Gerelateerde gidsen
 
-- [Een PR reviewen en mergen](/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/)
-- [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/)
-- [Reviewer-agenten starten](/nl-NL/handleiding/gidsen/reviewers-starten/)
-
-## Gerelateerde concepten
-
-- [De levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/)
+- [Personaliseer de app](/nl-NL/handleiding/gidsen/focusmodus/)
+- [Pull-requests reviewen en mergen](/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/)
+- [Telefoonapp en apparaatkoppeling](/nl-NL/handleiding/gidsen/apparaat-koppelen/)

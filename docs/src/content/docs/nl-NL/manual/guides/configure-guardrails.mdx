@@ -1,84 +1,57 @@
 ---
-title: Beveiligingen configureren
-description: Stel regels voor toestaan, eerst vragen en weigeren in voor agentacties, test ze met de wat-als-probe en stem de autonomie per ruimte af.
+title: Guardrails en sandboxbeleid
+description: Stel regels voor toestaan, eerst vragen of weigeren in voor agentacties, pas beleidssjablonen toe, test regels en controleer de OS-sandbox op je server.
 slug: nl-NL/handleiding/gidsen/beveiligingen-configureren
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Beveiligingen bepalen of de actie van een agent wordt uitgevoerd, eerst om goedkeuring vraagt of wordt geweigerd. Ze worden server-side afgedwongen op het moment dat de tool wordt aangeroepen, nooit door een instructie in een prompt. Een regel schrijven vereist de rol `admin`.
+Control Center past twee onafhankelijke lagen af: **guardrails** (regels voor toestaan, eerst vragen en weigeren, die bij elke toolaanroep op de server worden gecontroleerd) en de **OS-sandbox** (Seatbelt op macOS, bubblewrap op Linux/WSL2) die bij het opstarten van de server wordt ingesteld.
 
-## Stel een beslissing in voor een actie
+## Guardrails voor acties configureren
 
-1. Ga naar **Instellingen → Werkruimte → Agentmachtigingen**
-2. Kies een bereik met de segmentschakelaar: **Werkruimte**, **Agent** (kies
-   daarna de agent) of **Ruimte** (kies daarna de ruimte)
-3. Kies op de rij van de actie **Toestaan**, **Eerst vragen** of **Weigeren**
-4. Wil je een regel die je hebt ingesteld weghalen, druk dan op de resetknop die
-   aan het einde van die rij verschijnt (**Terug naar overgenomen waarde**) — de
-   beslissing valt dan terug op het bredere bereik
+Vereist de rol `admin`. Open **Instellingen → Werkruimte → Agentmachtigingen**:
 
-Elke rij toont waar de instelling vandaan komt: **Dit bereik**, **Overgenomen** of **Standaardwaarde**. **Ruimtes, pipelines en runs verwijderen** en **Pipelines, triggers en schema's wijzigen** bieden geen **Toestaan**: een persoon beantwoordt elk van die acties. De acties en hun standaardwaarden staan vermeld in [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/#actionclass-een-bewust-gesloten-taxonomie).
+1. Kies een bereik: **Werkruimte**, **Agent** of **Ruimte**. Smallere bereiken winnen (**Ruimte > Agent > Werkruimte > Modusvoorinstelling > Standaard**).
+2. Stel elke actie in op **Toestaan**, **Eerst vragen** of **Weigeren** (klik op **Terug naar overgenomen waarde** om een overschrijving te verwijderen). Onbeantwoorde prompts van **Eerst vragen** worden automatisch geweigerd.
+   - *Vraagt altijd:* **Ruimtes, pipelines en runs verwijderen** en **Pipelines, triggers en schema's wijzigen** bieden nooit **Toestaan** aan.
+3. **Sjablonen:** pas onder **Beleidssjablonen** **Strikt**, **Gebalanceerd** of **Ruim** toe (alle regels weigeren pushes naar `main`, `master`, `release/*` en `production`). Gebruik **Beleid kopiëren** / **Beleid plakken** om te kopiëren tussen werkruimten.
+4. **Wat-als-probe:** test een actie + optioneel commando (bijv. `git push origin main`), agent, ruimte en modus om de exacte beslissing en winnende regel te zien.
 
-Het smalste bereik wint: een regel van **Ruimte** verslaat een regel van **Agent**, die op zijn beurt een regel van **Werkruimte** verslaat, dus een **Toestaan** op werkruimteniveau overschrijft geen **Weigeren** dat voor een ruimte is ingesteld. Een **Eerst vragen** waarop niemand verbonden is om te antwoorden, wordt geweigerd.
+### Vaste goedkeuringen en de autonomieknop
 
-Controlepunt: zet **Naar een remote pushen** op **Weigeren** op het niveau van de
-werkruimte en voer hieronder de wat-als-probe uit voor `git push origin main`.
-Het resultaat luidt `deny` met bron `workspace`.
+- **Vaste goedkeuringen (`Approve for 8 hours`):** gelden voor de ruimte en het doel (bijv. `feature/**`-branches). Bekijk ze of trek ze in met **Intrekken** onder de rij van de actie bij **Agentmachtigingen → Ruimte**. Ze overschrijven nooit een **Weigeren**.
+- **Autonomieknop:** stel in de **Deelnemers beheren** van een ruimte voor elke agent **Standaard** (= Handelen met goedkeuring), **Alleen voorstellen** (weigert acties die goedkeuring vereisen), **Handelen met goedkeuring** of **Vrij handelen** (slaat standaardprompts over; expliciete regels voor **Eerst vragen** vragen nog steeds).
 
-## Begin met een sjabloon
+*Let op:* **Toegang tot het netwerk** wordt bij het starten van een run gecontroleerd — **Weigeren** schakelt het sandboxnetwerk uit. Bestandslezingen van Claude Code omzeilen hooks (alleen begrensd door de OS-sandbox).
 
-1. Kies op dezelfde pagina onder **Beleidssjablonen** **Strikt**, **Gebalanceerd**
-   of **Ruim** en druk op **Toepassen**
-2. Pas afzonderlijke rijen in de matrix aan zoals hierboven
+## OS-sandboxing op de server controleren
 
-Een sjabloon schrijft gewone werkruimteregels en vervangt je werkruimte-instelling voor elke actie die het noemt. Elk sjabloon weigert pushes naar `main`, `master`, `release/*` en `production`. **Beleid kopiëren** en **Beleid plakken** verplaatsen de regels van een werkruimte naar een andere werkruimte.
+Open **Instellingen → Server → Onderhoud → Sandboxing** (toont de backend van de serverhost; de schakelaar en keuzelijst daar zijn alleen lokale apparaatvoorkeuren), of controleer het opstartlogboek van de server:
 
-## Doorlopende goedkeuringen bekijken en intrekken
+- `sandbox=native`: elke run is ingepakt in de OS-sandbox.
+- `sandbox=unavailable`: de host heeft geen backend (Windows, of Linux zonder `bubblewrap`/`socat`). Alleen runs waarvoor de **servereigenaar** verantwoordelijk is, starten; alle anderen worden geweigerd met *"Deze server heeft geen sandbox, dus alleen de servereigenaar kan hier agents uitvoeren."*
+- `sandbox=off`: gestart met `--sandbox off` (`CC_SERVER_SANDBOX=off`). De runs van elk lid starten ongeconfineerd op de host.
 
-Een goedkeuringskaart beantwoorden met **Goedkeuren voor 8 uur** schrijft een doorlopende goedkeuring: een regel die dezelfde soort actie zonder vraag doorlaat tot ze eindigt.
+:::caution[Linux en WSL2]
+Met bubblewrap geïnstalleerd en de sandbox aan, wordt de native dispatch momenteel geweigerd (ook voor de eigenaar). Zie [Sandboxen, SSO en referentie voor chatbruggen](/nl-NL/handleiding/referentie/sandboxbackends/#sandboxbackends).
+:::
 
-1. Ga naar **Instellingen → Werkruimte → Agentmachtigingen** en kies het bereik. Een goedkeuring wordt geschreven voor de ruimte waaruit de vraag kwam, dus kies **Ruimte** en daarna die ruimte
-2. Lees onder de rij van de actie het item: wat het toestaat (bijvoorbeeld pushes
-   naar branches die overeenkomen met `feature/**`), wie het heeft gegeven en wanneer het eindigt
-3. Om het nu te beëindigen, wijs je het item aan en druk je op **Intrekken**. Agenten vragen vanaf hun volgende actie opnieuw
+## Uitvoeringstoestemmingen (macOS)
 
-Een doorlopende goedkeuring bespaart alleen een vraag. Ze overschrijft nooit **Weigeren**: zet je een actie op **Weigeren** terwijl er een loopt, dan toont het item **niet van kracht bij Weigeren** totdat het eindigt of je het intrekt.
+Op macOS vraagt het uitvoeren van binaries uit mappen in de thuismap buiten toolchains en worktrees één keer om toestemming en slaat **Toegestaan** of **Geblokkeerd** op voor de werkruimte. Bekijk beslissingen of trek ze in met **Intrekken** onder **Instellingen → Server → Sandbox → Uitvoeringstoestemmingen** (admins kunnen intrekken).
 
-## Een regel testen met de wat-als-probe
+## Problemen oplossen
 
-1. Scroll op dezelfde pagina naar **Wat als?**
-2. Kies een **Actie**
-3. Vul optioneel **Opdracht (optioneel)** in (bijvoorbeeld `git push origin main`),
-   **Agent (optioneel)**, **Ruimte (optioneel)** en **Modus**
-4. Lees het resultaat: de beslissing, de reden en **Bron:**
-
-De test gebruikt dezelfde resolver als de agents, dus het antwoord is exact. Kies een alleen-lezen modus om de laag **Modusvoorinstelling** te zien, die de matrix niet toont.
-
-## De autonomieschakelaar van een ruimte instellen
-
-1. Open de ruimte
-2. Open **Deelnemers beheren** vanuit de ruimtekop
-3. Kies onder **Autonomie** op de rij van de agent een van **Standaard**, **Alleen voorstellen**,
-   **Handelen met goedkeuring** of **Vrij handelen**
-
-**Alleen voorstellen** weigert elke actie waarvoor een poort geldt, en de agent stelt die in een bericht voor. **Vrij handelen** slaat alleen de vragen over waar geen regel om vroeg; een regel **Eerst vragen** vraagt nog steeds. **Standaard** gedraagt zich als **Handelen met goedkeuring**.
-
-## Weten waar beveiligingen niet reiken
-
-- **De leesacties van Claude Code** gaan nooit door de bewaking. Zijn shellcommando's, bestandsschrijfacties en webaanroepen wel, en zijn pushes lopen via de pushgateway, net als die van elke agent.
-- **Het eigen uitvoerwerkwoord van een modus** (`submit_plan`,
-  `propose_orchestration`) wordt niet geblokkeerd door **Alleen voorstellen**, zodat de modus toch kan leveren.
-- **Zonder sandbox** zijn deze regels de volledige handhaving, niet een tweede linie. Controleer in welk geval je zit met
-  [Sandboxbeleid configureren](/nl-NL/handleiding/gidsen/sandboxbeleid/#controleren-of-je-agentruns-in-een-sandbox-draaien).
+- **Push onverwacht geweigerd:** `Control Center policy: …` betekent dat een regel dit heeft geweigerd of een time-out heeft veroorzaakt; `… is not linked to this workspace` betekent een niet-gekoppeld doel; een ontbrekend pushcredential betekent dat je je moet aanmelden bij GitHub, de GitHub-app moet installeren, of het schrijfrecht van het lid moet controleren.
+- **Run geweigerd met "no sandbox":** installeer op Linux `bubblewrap socat` (zie de waarschuwing hierboven); op Windows, of om alle leden ongeconfineerd toe te staan, kan alleen de servereigenaar `--sandbox off` gebruiken.
 
 ## Gerelateerde gidsen
 
-- [Sandboxbeleid configureren](/nl-NL/handleiding/gidsen/sandboxbeleid/)
-- [Een agent maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
-- [Adapters en modellen beheren](/nl-NL/handleiding/gidsen/adapters/)
+- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
+- [Een server en fleet-workers zelf hosten](/nl-NL/handleiding/gidsen/headless-server-draaien/)
 
 ## Gerelateerde concepten
 
-- [Beveiligingen — één beleid voor elke muterende actie](/nl-NL/handleiding/concepten/beveiligingen/)
-- [Modi](/nl-NL/handleiding/concepten/modi/)
-- [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/)
+- [Sandboxes en beveiligingsregels](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/)
+- [Sandboxes, SSO en referentie voor chatbruggen](/nl-NL/handleiding/referentie/sandboxbackends/)

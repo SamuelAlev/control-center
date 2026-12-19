@@ -1,142 +1,57 @@
 ---
-title: Sandbox și securitate
-description: Ce limitează de fapt un agent în Control Center astăzi, până unde ajunge sandbox-ul de sistem și ce granițe rezistă pe o gazdă care nu are niciun backend.
+title: Sandboxuri și limite de siguranță
+description: Cum limitează straturile independente de izolare raza de impact a unui agent, cum funcționează motorul unificat de politici permite, întreabă sau refuză și cum trec push-urile prin Control Center.
 slug: ro-RO/manual/concepte/sandbox-si-securitate
-sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
+sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
 ---
 
-Un agent citește fișiere, rulează comenzi shell și apelează API-uri externe în numele tău.
-Eșecul care te îngrijorează este rareori rea-voință — este un agent care citește greșit o cale și
-îți rescrie checkout-ul de lucru, sau unul care împinge o ramură pe care nu terminai de revizuit.
-Așa că întrebarea la care trebuie să răspundă produsul nu este „este agentul demn de încredere”,
-ci „care este raza de impact atunci când greșește”.
+Întrebarea de securitate pentru agenții IA nu este *„este agentul de încredere?”*, ci *„care este raza de impact când greșește?”*. Control Center răspunde la aceasta cu **straturi independente**, astfel încât, dacă unul nu este disponibil, celelalte rămân valabile.
 
-Control Center răspunde la asta pe straturi, iar straturile sunt independente intenționat. Dacă
-lipsește unul, celelalte rezistă în continuare. Asta contează, pentru că stratul cel mai exterior
-— sandbox-ul de sistem — este singurul condiționat: depinde de faptul că gazda oferă un backend,
-iar pe Windows niciuna nu o face. Acolo unde lipsește, serverul nu rulează discret agenții tuturor fără el.
+## Sandboxing de sistem la pornire
 
-## Agenți pe o gazdă fără sandbox
+La pornire, `cc_server` alege un singur mod pentru întreg serverul:
 
-Serverul decide o singură dată la pornire cum rulează agenții pe mașina lui și păstrează decizia până la repornire:
+- **Cu sandbox (`sandbox=native`):** învelește comenzile shell și procesele instrumentelor în sandboxul sistemului de operare gazdă (Seatbelt pe macOS; bubblewrap pe Linux/WSL2, notă: dispecerul nativ Linux eșuează în prezent în mod închis; vezi [referința](/ro-RO/manual/referinta/backend-uri-sandbox/#backend-uri-sandbox)).
+- **Dezactivat (`--sandbox off`):** proprietarul serverului rulează explicit agenții fiecărui membru neizolat, direct pe gazdă.
+- **Indisponibil (`sandbox=unavailable`):** gazda nu are niciun backend de sandbox (Windows sau Linux fără `bwrap`/`socat`). Pornesc doar rulările pentru care răspunde **proprietarul serverului**; ceilalți sunt refuzați înainte ca credențialele să fie emise.
 
-- **În sandbox.** Gazda are un backend (Seatbelt pe macOS, bubblewrap pe Linux și WSL2), iar sandbox-ul este pornit. Fiecare rulare este învelită.
-- **Oprit.** Proprietarul serverului a pornit serverul cu `--sandbox off`. Agenții fiecărui membru rulează neizolați pe această mașină. Aceasta este alegerea proprietarului pentru toți cei care folosesc serverul, nu o setare pentru o singură rulare.
-- **Indisponibil.** Sandbox-ul este pornit, dar gazda nu are niciun backend. O rulare pornește doar când persoana responsabilă de ea este [proprietarul](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului) serverului: persoana care a cerut-o sau, pentru un program, un webhook sau altă automatizare, persoana de care este legată. Rularea oricui altcuiva este refuzată înainte ca o acreditare să fie emisă sau un proces să pornească, cu „Acest server nu are sandbox, deci doar proprietarul lui poate rula aici agenți. Proprietarul poate instala sandbox-ul sau poate dezactiva sandboxing-ul pentru toată lumea.”
+Verificările obiectivelor rulează într-un sandbox de unică folosință (se oprește dacă nu există unul); recenziile obiectivelor rulează întotdeauna doar în citire, fără `bash`, web sau subagenți.
 
-Motivul este proprietatea mașinii. Un agent neizolat poate face orice poate face contul de utilizator al serverului, deci îl rulează doar persoana care deține acel cont, dacă nu decide altfel pentru toată lumea. Un server Windows se află mereu în cazul indisponibil. Linux are propria particularitate, acoperită în [referința backend-urilor sandbox](/ro-RO/manual/referinta/backend-uri-sandbox/#linux-bubblewrap): dispecerul nativ eșuează închis acolo, chiar cu bubblewrap instalat.
+## Straturi de apărare mereu active
 
-Aceeași regulă acoperă și lucrurile mai mici care pornesc un proces pentru tine:
+Chiar și fără un sandbox de sistem de operare, cinci granițe se mențin pe fiecare gazdă:
 
-- **O verificare vizuală a unui pull request**, care rulează propriile teste golden ale pull request-ului, rulează în sandbox, fără constrângeri sub `--sandbox off`, iar fără sandbox doar pentru cererile pentru care răspunde proprietarul serverului.
-- **Procesele de instrumente și `bash`** dintr-o rulare nu revin niciodată pe gazdă. Dacă serverul este setat să învelească agenții în sandbox, dar nu are un sandbox care să-l dea unei rulări, acestea sunt refuzate.
-- **Verificările unui obiectiv** rulează într-un sandbox de unică folosință peste worktree-ul conversației, izolate la fel ca `bash`-ul propriu al agentului. Fără sandbox nu rulează, iar obiectivul se oprește pentru o persoană; sub `--sandbox off` rulează cum rulează `bash`-ul agentului.
-- **Revizuirea unui obiectiv** rulează doar în citire: doar citiri, worktree-urile montate doar în citire, fără `bash`, fără subagenți, fără web.
+1. **Copii izolate ale depozitului:** fiecare spațiu lucrează în propriul worktree copy-on-write (sau `git worktree` pe Windows), niciodată în copia ta înregistrată.
+2. **Limitarea căilor pentru instrumentele de fișiere:** instrumentele integrate de fișiere rezolvă căile (inclusiv legăturile simbolice) față de worktree și atașamente, blocând scrierile în afara acestora.
+3. **Suprafața instrumentelor modului:** modurile doar în citire (`plan`, `review`, `orchestrate`) elimină instrumentele de modificare și refuză direct comenzile shell care modifică date.
+4. **Limite de siguranță unificate:** fiecare apel de instrument care modifică date și fiecare apel de script trece printr-un singur motor de politici (permite / întreabă mai întâi / refuză). Solicitările fără răspuns se refuză automat.
+5. **Credențiale brokerate și mediu curățat:** tokenuri GitHub doar în citire, pe rulare, revocate la ieșire, plus `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND` eliminate.
 
-## Ce limitează de fapt un agent
+## Push-urile trec prin poarta de rulare a agentului
 
-Cinci lucruri mărginesc o rulare de agent pe orice gazdă, cu sau fără sandbox. Niciunul dintre ele nu este o graniță de kernel; toate sunt reale.
+`git`-ul unui agent nu deține nicio credențială, iar tokenul său `gh` este doar în citire. Fiecare push pe GitHub trece prin **poarta de rulare a agentului** a `cc_server`, care verifică referințele țintă față de **Push către un remote** (astfel încât *„interzice push-urile pe `main`”* rămâne valabil chiar dacă un script încearcă să ascundă comanda) și trimite doar cu un token păstrat pe server, pentru un depozit în care membrul responsabil are acces de scriere. Push-urile refuzate apar direct în ieșirea git: `! [remote rejected] main -> main (Control Center policy: …)`.
 
-**Propriul worktree copy-on-write.** Fiecare conversație își primește propriul checkout al fiecărui repo legat (un `git worktree` pe Windows). Repository-ul înregistrat pe care l-ai adăugat în spațiul de lucru nu este directorul în care lucrează agentul. Două conversații care ating același repo nu își văd reciproc modificările, iar niciuna nu îți editează checkout-ul.
+## Limite de siguranță: un singur motor de politici, 18 clase de acțiune
 
-**Confinarea căilor în instrumentele de fișiere ale agentului încorporat.** Ele rezolvă fiecare cale față de directorul de lucru al rulării, worktree-urile conversației și atașamentele spațiului și refuză orice cale care ajunge în afara lor, inclusiv symlink-urile. De aceea un agent nu poate scrie cu `write` în `~/.ssh`, chiar dacă sandbox-ul nu intră în discuție.
+Fiecare instrument care modifică date se mapează la una sau mai multe dintre cele 18 clase închise de acțiune (evaluate pe **Spațiu > Agent > Spațiu de lucru > Preset de mod > Implicit încorporat**; specificitatea câștigă primul, cea mai restrictivă rupe egalitatea):
 
-**Suprafața de instrumente a modului.** [Modul](/ro-RO/manual/concepte/moduri/) unei conversații
-decide ce instrumente sunt materializate pentru rulare. În modurile doar pentru citire (`plan`,
-`review`, `orchestrate`) instrumentele care modifică starea pur și simplu nu se află în registru,
-iar politica de comenzi shell a acestor moduri refuză categoric fiecare comandă care modifică
-starea — `git commit`, `git push`, `npm install`, `docker` și restul — în loc să ceară aprobarea
-pentru ele. Un instrument care nu este prezent nu poate fi apelat, ceea ce este o garanție mai
-puternică decât un instrument prezent și filtrat.
-
-**Guardrail-urile unificate de acțiuni.** Fiecare instrument care modifică starea declară clasele
-de efect pe care le poate produce, iar motorul de politici rezolvă fiecare dintre ele la permite,
-cere aprobare sau refuză înainte ca apelul să ruleze. Un `prompt` fără niciun aprobator conectat
-se rezolvă la _refuzat_ — o întrebare la care nimeni nu poate răspunde nu este niciodată un da.
-Vezi [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/) pentru modelul de rezolvare.
-
-**Date de autentificare emise de broker și un mediu sanitizat.** Datele de autentificare sunt emise la fiecare lansare și revocate când rularea se încheie, iar tokenul GitHub pe care îl are o rulare poate citi, dar nu poate face push — vezi „Push-urile trec prin Control Center” mai jos. `bash`-ul agentului încorporat și Claude Code din sandbox pornesc cu un mediu curățat de variabilele de injecție ale linkerului dinamic și ale interpretorului (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` și rudele lor). Claude Code fără sandbox moștenește mediul serverului.
-
-### Unde aceste limite se subțiază
-
-Instrumentele de fișiere ale agentului încorporat rulează în procesul serverului, deci niciun sandbox nu le poate învelii: doar `bash` trece prin sandbox. Limita lor este verificarea căilor de mai sus.
-
-Acolo unde niciun backend nu învelește `bash` (fiecare rulare sub `--sandbox off` și rulările proprietarului pe o gazdă fără unul), politica de comenzi este singurul lucru care stă între o comandă de shell și restul discului. În modul `chat` interzice de-a dreptul escaladarea privilegiilor, distrugerea sistemului și a discurilor și evadarea din container sau din namespace, iar rescrierile istoriei (`git reset --hard`, `git clean`), instalările și publicările de pachete, `docker run` și modificările de release, depozit, secrete și workflow-uri din GitHub CLI cer întâi confirmare. Orice nu se află pe niciuna dintre liste rulează. Lanțurile, pipeline-urile și subshell-urile sunt verificate câte o comandă pe rând, iar cel mai strict răspuns câștigă.
-
-Claude Code este cazul în care sandbox-ul are cea mai mare greutate. Este lansat cu `--dangerously-skip-permissions`, pentru că un `claude -p` fără interacțiune s-ar bloca altfel pe propria solicitare. Înainte ca instrumentele sale `Bash`, de scriere a fișierelor și web să ruleze, un hook întreabă regulile Control Center; citirile sale nu sunt văzute niciodată. Acolo unde există un backend, întreaga CLI rulează în sandbox; acolo unde nu există niciunul, nimic nu limitează ce citește.
-
-## Push-urile trec prin Control Center
-
-Nu există indicatori de permisiune per agent. Dacă un agent poate crea un
-commit, face push, deschide un pull request, scrie într-un tracker sau ajunge la
-rețea decid [guardrail-urile](/ro-RO/manual/concepte/guardrail-uri/) — permite, întreabă
-întâi sau refuză — iar aceleași reguli se aplică indiferent de adaptorul care
-rulează agentul.
-
-Un push este acțiunea care trebuie să reziste chiar și în fața unui agent care încearcă să ocolească o regulă, așa că este impus prin ceea ce deține agentul, nu prin ceea ce rulează. `git` al unei rulări nu deține niciun credențial, iar tokenul pe care `gh` îl primește pentru propriul depozit doar citește. Fiecare push pe GitHub merge la **gateway-ul rulărilor de agenți** de pe `cc_server`, care citește ce ref-uri actualizează push-ul, întreabă regula **Push către un remote** (așa că se aplică „refuză push-urile pe `main`”) și abia apoi transmite push-ul pe un token pe care agentul nu-l vede niciodată. Gateway-ul transmite doar către un depozit legat de spațiul de lucru, pentru care persoana în numele căreia acționează rularea are dreptul de scriere. Un push refuzat apare chiar în ieșirea git:
-
-```text
- ! [remote rejected] main -> main (Control Center policy: …)
-```
-
-Fetch-urile trec și ele prin gateway, pe GitHub, GitLab și Bitbucket, cu un credențial pe care rularea nu îl vede niciodată. Un fetch nu întreabă pe nimeni, iar doar o interdicție pe **Accesează rețeaua** îl refuză.
-
-Celelalte comenzi de shell întâlnesc o poartă mai blândă. Liniile de comandă din `bash`-ul agentului încorporat și din `Bash`-ul Claude Code sunt clasificate și verificate față de regula corespunzătoare: `git commit` și rudele sale sunt **Creează un commit**, instalările de pachete **Instalează un pachet**, iar `curl` și `wget` **Accesează rețeaua**. Scrierile `gh pr` și `gh issue` nu funcționează într-o rulare, al cărei token doar citește, iar agentul este îndrumat spre instrumentele proprii Control Center, care întreabă regulile pentru pull request și tracker. Un agent hotărât să ascundă o comandă (`eval`, un fișier de script, un apel API brut) poate trece de clasificator. Push-urile nu depind de asta.
-
-Nicio cheie API de ticketing nu este pusă într-un sandbox. Regula **Accesează rețeaua** este citită o singură dată, la pornirea rulării: o interdicție oprește rețeaua sandbox-ului, în timp ce permiterea și cererea de confirmare o lasă pornită, iar `web_fetch` și `web_search` ale agentului încorporat cer confirmare la fiecare apel.
-
-## Repository-urile pe care un agent le poate doar citi
-
-O rulare de agent poate schimba doar checkout-urile repository-urilor pe care persoana în numele căreia acționează deține [grantul de scriere](/ro-RO/manual/concepte/autorizare/#modificarea-codului-necesită-grantul-de-scriere). Administratorii spațiului de lucru îl dețin pe fiecare repository legat. O rulare pe care nu a cerut-o nimeni, cum ar fi un program sau o altă automatizare, este judecată de aceeași persoană responsabilă de care este legat tokenul ei de automatizare.
-
-Într-un spațiu cu un repository pe care persoana aceea îl poate doar citi, agentul poate în continuare să citească și să caute în repository, dar nu îi poate schimba fișierele. Instrumentele lui de fișiere refuză cu un mesaj care începe cu `<repo> is read-only for this run`, iar într-un sandbox checkout-ul este doar pentru citire pentru orice proces, deci o comandă de shell care scrie acolo eșuează cu „Operation not permitted”. Asta include `git commit` și un build sau un test care își scrie rezultatul în checkout.
-
-Asta se decide o singură dată, când pornește rularea. O schimbare de grant intră în vigoare la următoarea rulare a agentului, la fel și un repository adăugat în spațiu în timpul unei rulări.
-
-Acolo unde proprietarul serverului a oprit sandbox-ul, sunt refuzate doar instrumentele de fișiere ale agentului și instrumentele de scriere ale Claude Code, iar comenzile de shell pot schimba în continuare checkout-ul. Oricum, nimic nu poate fi împins fără grantul de scriere, pentru că fiecare push este verificat față de el.
-
-## Ce adaugă sandbox-ul și unde se oprește
-
-Pe Linux, `bubblewrap` construiește un mount namespace, deci agentul vede cu adevărat doar ce a fost legat în el. Pe macOS, profilul Seatbelt pornește de la „allow” și decupează interdicțiile, pentru că un profil complet deny-by-default face un shell interactiv inutilizabil: agentul poate în continuare _citi_ cea mai mare parte a gazdei, iar checkout-urile tale înregistrate sunt protejate prin interdicții explicite de scriere și de redenumire, nu prin invizibilitate. Ambele sunt izolare la nivel de namespace, nu o graniță de securitate a kernelului. Când lucrarea are nevoie de una, folosește o [stație](/ro-RO/manual/concepte/statii/).
-
-Pe fiecare backend:
-
-- O rulare vede propriul director de lucru, worktree-urile conversației, configurația agentului său (doar în citire) și atașamentele spațiului (doar în citire). Directorul altui agent, directorul de date al serverului, bazele sale de date și secretele nu sunt accesibile niciodată.
-- Checkout-urile tale înregistrate, fișierele cu secrete (`~/.ssh`, `~/.aws`, credențialele de cloud și ale platformelor de găzduire a codului) și fișierele de pornire ale shell-ului nu pot fi scrise.
-- O rulare nu poate adăuga sau înlocui o comandă în folderele din care serverul rulează programe, deci instalările globale eșuează cu „Operation not permitted”, în timp ce instalările locale proiectului și rulările în stil `npx` continuă să funcționeze. Vezi [Folderele de comenzi ale serverului](/ro-RO/manual/referinta/backend-uri-sandbox/#folderele-de-comenzi-ale-serverului).
-- Rețeaua ajunge doar la o listă de domenii permise (furnizori de modele, găzduire git, registre de pachete) și niciodată la endpoint-urile de metadate din cloud.
-- Pe macOS, nimic din folderul de acasă nu rulează decât toolchain-urile instalate, worktree-urile proprii ale rulării și folderele pe care le-ai aprobat, iar programele construite de o rulare rulează din directorul ei temporar privat. Prima dată când un agent are nevoie de un program dintr-un alt folder primești un card; deciziile sunt listate sub [**Setări → Server → Sandbox**](/ro-RO/manual/ghiduri-practice/politici-sandbox/#revizuiește-și-revocă-granturile-de-executabile).
-
-O operațiune blocată apare în transcrierea rulării, numind ce a fost încercat și ce a fost blocat. Vine din sandbox, nu dintr-o regulă de guardrail.
-
-Terminalul găzduit de server deschide shell-ul gazdei doar pentru [proprietarul](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului) serverului. Ceilalți primesc un terminal în sandbox, cu limitele unui agent, în directoarele spațiului de lucru. Doar persoana care a deschis un terminal poate scrie în el, să-l citească sau să-l închidă.
-
-## Scripturi în modul cod
-
-Scripturile [modului cod](/ro-RO/manual/concepte/mod-cod/#cum-sunt-izolate-scripturile) nu depind deloc de sandboxul agentului: fiecare rulează în propriul proces, `cc_codemode`, care se blochează singur înainte să citească scriptul.
-
-| Gazdă | Ce aplică runner-ul asupra lui însuși |
+| Implicit | Clase de acțiune |
 | --- | --- |
-| Linux | O listă de permisiuni pentru apelurile de sistem (seccomp) care îi lasă puțin mai mult decât citirea intrării, scrierea ieșirii, gestionarea propriei memorii, citirea ceasurilor și ieșirea; fără privilegii noi și fără capabilities; fără core dump-uri; fără scrieri în fișiere, fără procese noi și cel mult trei fișiere deschise; 3 GiB de spațiu de adrese; o limită fermă de timp de procesor. Landlock se adaugă acolo unde kernel-ul îl are. |
-| macOS | Un profil de sandbox care refuză implicit și care refuză, de asemenea, informațiile despre procese, verificările de existență a fișierelor, informațiile despre sistem și hardware și apelurile de kernel aferente; fără core dump-uri, fără scrieri în fișiere și o limită fermă de timp de procesor. |
-| Windows | Un AppContainer nou pentru fiecare script, într-un job care permite un singur proces, 3 GiB de memorie și nicio interfață de utilizator, cu cod dinamic, procese copil și apeluri win32k dezactivate. **Încă nerulat pe Windows.** |
+| **Întreabă întâi** | `fileDelete`, `gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `hostExecution`, `controlPlaneWrite`, `runStart` |
+| **Întreabă mereu** *(nu se permite `Allow`)* | `controlPlaneDelete`, `automationChange` |
+| **Permite** *(se bazează pe sandbox)* | `fileWriteOutsideWorktree`, `gitCommit`, `networkEgress`, `secretAccess`, `packageInstall`, `processSpawn`, `workspaceMutation`, `enclosureControl` |
 
-Ce nu acoperă asta: un script poate face în continuare orice permit instrumentele rulării, pentru că apelurile lui sunt apeluri reale de instrumente; pe macOS poate afla în continuare dacă există un id de proces; iar o defecțiune în motorul JavaScript sau în kernel este contracarată de blocare, nu exclusă de ea.
-
-## Confirmările vin de la guardrail-uri, nu de la sandbox
-
-Sandbox-ul nu are nicio cale de aprobare. Când vezi o confirmare într-un spațiu (aprobă acest push, aprobă această ștergere), ea a fost ridicată de motorul de guardrail-uri sau de politica de comenzi _înainte_ ca acțiunea să ajungă la runtime. Tocmai de aceea o întrebare fără un aprobator conectat este o refuzare: decizia se ia înainte ca ceva să ruleze.
-
-## Concepte conexe
-
-- [Mod cod](/ro-RO/manual/concepte/mod-cod/): scripturi care apelează instrumente și runner-ul care le izolează
-- [Stații și medii izolate](/ro-RO/manual/concepte/statii/): pasul de deasupra sandbox-ului — când munca are nevoie de o mașină întreagă de unică folosință cu o graniță de kernel, nu de un proces învelit
-- [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/): stratul de politici de deasupra pragului oferit de sistemul de operare și de unde vin de fapt aprobările
-- [Ciclul de viață al trimiterii agenților](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/): unde se încadrează izolarea în fluxul de trimitere
-- [Moduri](/ro-RO/manual/concepte/moduri/): cum îngustează un mod suprafața de instrumente și politica de comenzi
-- [Referință pentru backend-urile de sandbox](/ro-RO/manual/referinta/backend-uri-sandbox/): backend-urile și configurarea lor
+- **Constrângeri de argumente:** regulile pot potrivi căi (`repos/**`, `!**/.env`), referințe git (`['**', '!main']`), gazde (`*.internal`), prefixe de comenzi, instrumente exacte sau numărul de ștergeri. Regulile constrânse au prioritate față de cele neconstrânse din același domeniu.
+- **Clase de plan de control:** instrumentele care modifică Control Center însuși cer un om în spatele rulării; doar acea persoană (sau un admin) poate aproba, iar `controlPlaneDelete` / `automationChange` nu pot fi setate niciodată la **Permite**.
+- **Aprobări permanente (`Approve for 8 hours`):** scriu reguli înguste, limitate și cu expirare (de ex. `feature/**` într-un singur spațiu). Ele sar peste solicitări, dar nu peste refuzuri.
+- **Cadranul autonomiei:** profil pe (spațiu, agent) (`Propose only`, `Act with approval`, `Act freely`), stratificat peste același motor.
 
 ## Ghiduri conexe
 
-- [Configurează politicile de sandbox](/ro-RO/manual/ghiduri-practice/politici-sandbox/): verifică dacă rulările sunt în sandbox și revizuiește acordările de executabile
-- [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/): ce acoperă verificările de diagnosticare
+- [Politici de guardrail și sandbox](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)
+- [Permisiuni, roluri și SSO](/ro-RO/manual/concepte/autorizare/)
+
+## Concepte conexe
+
+- [Stații (mașini de unică folosință)](/ro-RO/manual/concepte/statii/)
+- [Sandboxuri, SSO și referința punților de chat](/ro-RO/manual/referinta/backend-uri-sandbox/)

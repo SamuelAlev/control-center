@@ -2,6 +2,9 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_adornments.dart';
 import 'package:flutter/widgets.dart';
 
+/// Hover dwell before a row's full name, or its card, shows.
+const Duration _kDwell = Duration(milliseconds: 700);
+
 /// Space between the signal and the title.
 const double _kSignalGap = 6;
 
@@ -24,6 +27,7 @@ class SpaceRowLabel extends StatelessWidget {
     this.subtitle,
     this.trailingLabel,
     this.count,
+    this.titleTooltip = true,
   });
 
   /// Primary line.
@@ -65,6 +69,10 @@ class SpaceRowLabel extends StatelessWidget {
   /// Optional count chip. Null hides it.
   final int? count;
 
+  /// Whether a hover dwell on the title shows the whole name. False on a
+  /// row whose flyout already carries it.
+  final bool titleTooltip;
+
   /// Body at medium for spaces; bodySm at regular for conversations.
   TextStyle get _labelStyle {
     final conversation = labelFontSize <= CcTypography.bodySm.fontSize!;
@@ -84,6 +92,11 @@ class SpaceRowLabel extends StatelessWidget {
     // The chip leaves with the other trailing chrome: as the row narrows it
     // would overflow the title line.
     final showCount = count != null && !transitioning;
+    final title = CcScrambleText(
+      label,
+      scrambling: labelScrambling,
+      style: _labelStyle,
+    );
     final titleLine = Row(
       children: [
         // The title and its chip take the free width so the caption always
@@ -95,17 +108,15 @@ class SpaceRowLabel extends StatelessWidget {
               Flexible(
                 child: ExcludeSemantics(
                   excluding: titleNamesRow,
-                  child: CcTooltip(
-                    message: label,
-                    showDelay: const Duration(milliseconds: 700),
-                    placement: CcTooltipPlacement.end,
-                    maxWidth: 480,
-                    child: CcScrambleText(
-                      label,
-                      scrambling: labelScrambling,
-                      style: _labelStyle,
-                    ),
-                  ),
+                  child: !titleTooltip
+                      ? title
+                      : CcTooltip(
+                          message: label,
+                          showDelay: _kDwell,
+                          placement: CcTooltipPlacement.end,
+                          maxWidth: 480,
+                          child: title,
+                        ),
                 ),
               ),
               if (showCount) ...[

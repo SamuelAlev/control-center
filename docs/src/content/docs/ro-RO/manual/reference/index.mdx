@@ -1,38 +1,27 @@
 ---
 title: Referință
-description: Cataloage complete și factuale — rute, instrumente, evenimente, scurtături, enum-uri și termeni.
+description: Liste de referință concise pentru comenzi, scurtături, rute, instrumente, configurare, opțiuni CLI, sandbox-uri, Connect, analitice și termeni.
 slug: ro-RO/manual/referinta
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-Paginile de referință descriu **ce există**, exhaustiv și fără comentarii. Folosește-le
-ca să cauți ceva atunci când știi deja ce urmărești: un nume exact de instrument,
-un tip de pas, o tranziție de stare, o rută, o scurtătură.
+Folosește aceste pagini ca să cauți o comandă, un flag, un nume de instrument, un eveniment, o rută sau o limită exactă. Pentru explicații, vezi [Concepte](/ro-RO/manual/concepte/); pentru ghiduri pas cu pas, vezi [Ghiduri practice](/ro-RO/manual/ghiduri-practice/).
 
-## Suprafața produsului
+## Căutări uzuale
 
-- [Instrumente MCP](/ro-RO/manual/referinta/instrumente-mcp/) — fiecare instrument pe care îl înregistrează serverul MCP, pe familii
-- [Instrumente agent integrate](/ro-RO/manual/referinta/instrumente-agent/): instrumentele pe care harness-ul integrat le oferă unui agent, cu fiecare operațiune și argumentele sale
-- [Comenzi slash](/ro-RO/manual/referinta/comenzi-slash/) — comenzi integrate ale compozitorului, `/skill:` și comenzi ale utilizatorilor
-- [Hartă de rute](/ro-RO/manual/referinta/harta-de-rute/) — fiecare ecran și URL-ul care duce la el
-- [Scurtături de tastatură](/ro-RO/manual/referinta/scurtaturi-de-tastatura/) — registrul complet de asocieri de taste
-- [Evenimente de domeniu](/ro-RO/manual/referinta/evenimente-de-domeniu/) — evenimentele care pot porni un pipeline și ce transportă fiecare
-- [Stații](/ro-RO/manual/referinta/statii/) — fiecare suprafață de stație, verb de acțiune, stare din ciclul de viață, port și valoare implicită
-- [Definiția mediului](/ro-RO/manual/referinta/medii/) — fiecare câmp, tip de componentă, cod de ieșire și limită a unui mediu
+- [Comenzi slash, scurtături și rute](/ro-RO/manual/referinta/comenzi-slash/) — comenzile compozitorului, combinațiile de taste, accesibilitatea și adresele URL ale aplicației
+- [Glosar](/ro-RO/manual/referinta/glosar/) — definiții în limbaj simplu ale termenilor Control Center
 
-## Configurare
+## Instrumente și configurare
 
-- [Configurarea agenților](/ro-RO/manual/referinta/configurarea-agentilor/) — fiecare câmp al unui agent și cine îl citește
-- [Tipuri de pași din pipeline](/ro-RO/manual/referinta/pasi-pipeline/) — tipuri de pași, chei de corp, configurare și rezultate
-- [CLI `cc_server`](/ro-RO/manual/referinta/cc-server-cli/) — fiecare flag, variabilă de mediu, subcomandă și cale de director de date
-- [Control Center Connect](/ro-RO/manual/referinta/connect/) — ce vede Connect, modurile sale, identitatea instalării, sigiliile și codurile de stare
-- [Backup, export și import](/ro-RO/manual/referinta/backup/) — structura snapshot-ului, fiecare operație de backup și rută de transfer
-- [Backend-uri sandbox](/ro-RO/manual/referinta/backend-uri-sandbox/) — backend-urile de execuție și disponibilitatea lor
-- [Configurare SSO](/ro-RO/manual/referinta/sso/) — endpoint-uri, operații și coduri de eroare
-- [Punte de chat](/ro-RO/manual/referinta/punte-de-chat/) — provideri, comenzi, acreditări și operații
-- [Statistici de utilizare](/ro-RO/manual/referinta/statistici-de-utilizare/) — comutatorul opt-in, fiecare eveniment și proprietate și ce nu se trimite niciodată
+- [Instrumente MCP și integrate ale agentului](/ro-RO/manual/referinta/instrumente-mcp/) — registrul MCP complet, plus instrumentele integrate ale harness-ului
+- [Configurarea agenților și ciclul de viață al tichetelor](/ro-RO/manual/referinta/configurarea-agentilor/) — câmpurile agenților, `.agents/harness.json`, stările live și tranzițiile tichetelor
+- [Pași de pipeline și evenimente de domeniu](/ro-RO/manual/referinta/pasi-pipeline/) — tipurile de noduri, corpurile, condițiile, declanșatoarele și payload-urile evenimentelor
+- [Medii și stații](/ro-RO/manual/referinta/medii/) — schema JSON a mediului, tipurile de componente, variabilele, suprafețele stațiilor și porturile
 
-## Modele
+## Server, securitate și integrări
 
-- [Ciclul de viață al tichetelor](/ro-RO/manual/referinta/ciclul-de-viata-al-tichetelor/) — stări, tranziții și motorul de flux de lucru
-- [Glosar](/ro-RO/manual/referinta/glosar/) — vocabularul de domeniu folosit în tot manualul
+- [`cc_server` CLI și copii de rezervă](/ro-RO/manual/referinta/cc-server-cli/) — opțiunile CLI, variabilele de mediu, subcomenzile, structura datelor și validarea copiilor de rezervă
+- [Sandbox-uri, SSO și punte de chat](/ro-RO/manual/referinta/backend-uri-sandbox/) — backend-urile sandbox ale sistemului de operare, endpoint-urile și erorile SAML/OIDC/SCIM, precum și scopurile aplicației Slack
+- [Control Center Connect](/ro-RO/manual/referinta/connect/) — arhitectura Connect, variabilele de configurare, sigiliile și evenimentele de securitate
+- [Statistici de utilizare](/ro-RO/manual/referinta/statistici-de-utilizare/) — comutatorul opt-in, evenimentele, proprietățile și ce nu se trimite niciodată

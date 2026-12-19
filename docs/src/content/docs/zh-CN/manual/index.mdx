@@ -1,13 +1,13 @@
 ---
 title: 简介
-description: Control Center 是多智能体软件开发的驾驶舱。
+description: Control Center 将 AI 智能体、代码审查、工单、文档和会议整合到一个工作区中。
 slug: zh-CN/手册
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center 让你指挥一整个 AI 编码智能体机群。派发智能体、实时观看它们工作、审查它们的 PR，并管理仓库、工作区和集成——无论是在原生桌面应用、浏览器还是手机上。
+Control Center 是一个由你与 AI 智能体共同交付工作的工作区。你可以与智能体对话、跟踪工单、编写文档、录制会议、审查拉取请求，并从桌面、浏览器或手机上自动化多步骤工作流。
 
 <div className="docs-start not-content">
   <LinkButton href="/zh-CN/手册/快速开始/" icon="right-arrow">快速开始</LinkButton>
@@ -16,30 +16,48 @@ Control Center 让你指挥一整个 AI 编码智能体机群。派发智能体�
 
 ## 你可以做什么
 
-- **给智能体发消息**：空间是驱动机群的主要方式。用 @ 提及一个智能体，它会在自己的仓库副本中工作，因此多个智能体可以并行编码和审查，而不会碰你的检出。
-- **编排宏大需求**：给编排器一个目标，只需批准一次它提出的全团队计划，随后一条生成的[流水线](/zh-CN/手册/概念/流水线/)就会执行它
-- **审查和合并 PR**：内置 diff 查看器、行内评论和 AI 驱动的审查
-- **交给智能体一台可丢弃的机器**：[机台](/zh-CN/手册/操作指南/使用机台/)是一台用完即弃的虚拟机——可能是一个浏览器、一个桌面、一部手机，或一个隔离终端——智能体操控它，而你可以实时观看并随时接管。
-- **自动化工作流**：使用由事件或日程触发的、基于 DAG 的流水线
-- **管理知识**：具备工作区范围的记忆、事实和策略
-- **跟踪工作**：与厂商无关的工单、项目和委派
-- **录制会议**：在你自己的设备上完成采集、转写与说话人分离，再汇总为笔记、待办事项与决策
-- **一览你的一天**：Google Calendar 同步、RSVP、会议提醒和录制并链接
-- **从手机操作**：[与你的服务器配对](/zh-CN/手册/操作指南/配对设备/)，即可在手机上处理审批、跟进和引导对话、分流工单并审查 PR，并在有事项需要你处理时收到通知。
-- **从 Slack 指挥智能体**：把工作区桥接到聊天应用，然后提及机器人、在 Slack 线程中回复，或用斜杠命令提交工单——全程走一条出站连接，因此无需公网端点
-- **集成**：对接 GitHub、GitLab、Bitbucket、Linear、Slack 和 Google Calendar，并可通过 MCP 让其他智能体使用 Control Center 自身的工具。
+<CardGrid>
+  <LinkCard
+    title="在空间中工作"
+    href="/zh-CN/手册/操作指南/空间/"
+    description="与队友和智能体围绕同一个主题聊天。代码更改在你仓库的隔离副本中进行，因此你的本地文件保持安全。"
+  />
+  <LinkCard
+    title="文档、工单和会议"
+    href="/zh-CN/手册/操作指南/管理工单/"
+    description="编写 Markdown 文档和白板，管理工单，同步 Google 日历，并录制带有说话人标签和摘要的会议。"
+  />
+  <LinkCard
+    title="审查拉取请求"
+    href="/zh-CN/手册/操作指南/审查并合并-pr/"
+    description="检查差异，运行 AI 代码审查，添加行内评论，并在不切换标签页的情况下合并 GitHub、GitLab 或 Bitbucket 的 PR。"
+  />
+  <LinkCard
+    title="自动化与编排"
+    href="/zh-CN/手册/操作指南/plan-studio/"
+    description="把大型请求转为已批准的计划，设定长期运行的目标，或运行由事件和定时触发的流水线。"
+  />
+</CardGrid>
 
-## 你不必安装它
+你还可以为智能体分配一次性虚拟机（**机台**）来实时测试应用，通过 **Slack** 驱动智能体，在你的 **手机** 上处理审批，并通过 **MCP** 连接外部工具。
 
-同一个应用也可以在浏览器中通过 [app.usectrl.dev](https://app.usectrl.dev) 运行。每个客户端都是一个轻量渲染器，背后是一个负责保存数据并完成工作的服务器：桌面端可以替你运行该服务器，而 Web 应用则连接到你自己运行的服务器。参见[安装](/zh-CN/手册/安装/#在浏览器中使用)与[部署与客户端](/zh-CN/手册/概念/部署/)。
+## 按角色开始
 
-## 下一步
+- **初次使用 Control Center（产品经理、设计师或其他人）：** 先阅读[快速开始](/zh-CN/手册/快速开始/)，然后了解[空间](/zh-CN/手册/操作指南/空间/)、[文档](/zh-CN/手册/操作指南/文档/)和[会议](/zh-CN/手册/操作指南/录制会议/)。
+- **开发者：** [添加仓库并搜索代码](/zh-CN/手册/操作指南/添加仓库/)、[并行运行智能体](/zh-CN/手册/操作指南/并行智能体/)，以及[审查拉取请求](/zh-CN/手册/操作指南/审查并合并-pr/)。
+- **管理员与自托管者：** [自托管服务器](/zh-CN/手册/操作指南/运行无界面服务器/)、[配置护栏](/zh-CN/手册/操作指南/配置护栏/)，以及[设置 SSO](/zh-CN/手册/操作指南/sso-oidc/)。
+
+## 桌面端还是浏览器？
+
+如需最简单的设置，请使用桌面应用（它会为你运行服务器）；或者在浏览器中打开 [app.usectrl.dev](https://app.usectrl.dev)，并连接到你自己运行的服务器。无论哪种方式，你的数据都保存在你的服务器上。参见[安装](/zh-CN/手册/安装/)和[架构与部署](/zh-CN/手册/概念/架构/)。
+
+## 浏览手册
 
 <div className="docs-pathways not-content">
-  <LinkCard title="安装" href="/zh-CN/手册/安装/" description="下载、系统要求，以及服务器运行在哪里。" />
-  <LinkCard title="快速开始" href="/zh-CN/手册/快速开始/" description="让智能体开始处理你仓库的最短完整路径。" />
-  <LinkCard title="教程" href="/zh-CN/手册/教程/" description="按顺序编排的长篇课程，从你的第一个工作区开始。" />
-  <LinkCard title="操作指南" href="/zh-CN/手册/操作指南/" description="一次一个任务的实用配方：添加仓库、配置护栏或配对手机。" />
-  <LinkCard title="概念" href="/zh-CN/手册/概念/" description="解释产品为何如此运作，从部署与客户端讲起。" />
-  <LinkCard title="参考" href="/zh-CN/手册/参考/" description="路由、MCP 工具、键盘快捷键和服务器 CLI 的完整表格。" />
+  <LinkCard title="安装" href="/zh-CN/手册/安装/" description="下载、系统要求和首次启动。" />
+  <LinkCard title="快速开始" href="/zh-CN/手册/快速开始/" description="五分钟内让你的第一个智能体在真实仓库上运行。" />
+  <LinkCard title="教程" href="/zh-CN/手册/教程/" description="按顺序排列的四节简短实操课程。" />
+  <LinkCard title="操作指南" href="/zh-CN/手册/操作指南/" description="按工作流分组的分步指南。" />
+  <LinkCard title="概念" href="/zh-CN/手册/概念/" description="简要说明 Control Center 的运作方式。" />
+  <LinkCard title="参考" href="/zh-CN/手册/参考/" description="命令、工具、设置、快捷键和术语表。" />
 </div>

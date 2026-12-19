@@ -1,122 +1,45 @@
 ---
-title: Tinjauan AI
-description: Bagaimana sebuah pull request menjadi pull request yang sudah ditinjau — space tinjauan, node tinjauan dan konsensus sesama peninjau, kohort dan sumbu, putusan Ship/Hold/Block, dan mengapa publikasi tetap menjadi langkah yang Anda ambil.
+title: Tinjauan pull request AI
+description: Cara pipeline pr_review mengubah diff menjadi temuan terstruktur dan vonis Ship/Hold/Block, serta cara @usectrl bekerja dari GitHub tanpa webhook.
 slug: id-ID/panduan-pengguna/konsep/tinjauan-ai
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## Bentuk sebuah tinjauan
-
-Tinjauan AI adalah satu eksekusi pipeline `pr_review` bawaan terhadap satu pull request yang terbuka. Pipeline membuka space tinjauan milik PR, menyebar agen peninjau untuk membaca diff di checkout terisolasi space tersebut, masing-masing mencatat temuannya sebagai **node tinjauan** terstruktur, agen pemimpin memeriksanya terhadap kode lalu mengonsolidasikan yang sahih menjadi penelusuran terpandu, dan komponen finalisasi menghitung satu putusan: **Ship**, **Hold**, atau **Block**.
-
-## Satu space tinjauan per PR
-
-Setiap pull request memiliki satu space tinjauan, yang di-checkout pada head PR. Setiap peninjau memposting ke stream bernamanya sendiri di dalam space itu, dan putusan dihitung untuk seluruh space, tidak pernah untuk stream satu peninjau.
-
-## Tingkat tinjauan
-
-Tinjauan berjalan pada salah satu dari tiga tingkat. Default ruang kerja diatur di **Pengaturan → Ruang kerja → Umum**, pada kartu **Kebijakan ruang kerja**, dan **Tanya AI** dapat memilih tingkat lain untuk satu pull request.
-
-- `light` hanya menjalankan peninjau engineer, dan mengelompokkan jauh temuan di bawah major atau yang ditahan dengan keyakinan di bawah 80%
-- `balanced`, bawaan, menambahkan peninjau QA dan architect, dan mengelompokkan jauh temuan di bawah minor atau yang ditahan dengan keyakinan di bawah 70%. Perubahan yang hanya dokumentasi melewati QA dan architect, dan path yang berubah dan tampak sensitif terhadap keamanan atau performa menambahkan peninjau security atau performance
-- `thorough` menjalankan kelima peninjau, dan hanya mengelompokkan jauh temuan yang ditahan dengan keyakinan di bawah 50%
-
-Temuan critical atau major tidak pernah dikelompokkan jauh, dan tidak ada tingkat yang menghapus temuan: tingkat yang menampilkan lebih sedikit tetap mengajukan sama banyaknya.
+Setiap pull request yang terbuka mendapat satu **ruang review**, yang di-checkout pada head PR. Menjalankan tinjauan AI mengeksekusi pipeline `pr_review` bawaan: peninjau spesialis memeriksa diff, mencatat **node tinjauan** terstruktur (`add_review_node`), seorang lead memverifikasi setiap temuan terhadap kode, dan seorang finalizer menghitung **Ship**, **Hold**, atau **Block**.
 
 ## Temukan dulu, saring kemudian
 
-Peninjau diminta melaporkan setiap masalah yang bisa mereka dukung dengan kode, termasuk yang mereka tidak yakini, dan menyatakan seberapa yakin mereka. Menghapus temuan yang keliru itu murah: agen pemimpin memeriksa setiap temuan terhadap kode. Masalah nyata yang disimpan sendiri oleh seorang peninjau hilang untuk selamanya, karena tidak ada tahap berikutnya yang bisa memeriksa temuan yang tidak pernah diajukan. Jadi kedua tugas dipisah: peninjau menemukan, agen pemimpin menghapus yang tidak tepat, dan tingkat tinjauan menentukan apa yang ditampilkan.
+Peninjau diinstruksikan untuk melaporkan setiap masalah yang dapat mereka dukung dengan kode beserta skor keyakinan. Agen lead terpisah memeriksa setiap temuan terhadap basis kode dan menghapus positif palsu:
 
-Dua penelusuran tambahan mengikuti gagasan yang sama.
+- **Tingkat tinjauan** (default `balanced`, diatur di **Pengaturan → Ruang kerja → Umum**):
+  - `light`: hanya engineer; menyembunyikan temuan di bawah major atau dengan keyakinan di bawah 80%.
+  - `balanced`: menambahkan QA dan architect (melewatkannya untuk PR yang hanya berisi dokumentasi; menambahkan security/performance pada jalur sensitif); menyembunyikan temuan di bawah minor atau dengan keyakinan di bawah 70%.
+  - `thorough`: kelima peninjau; hanya menyembunyikan temuan dengan keyakinan di bawah 50%.
+  - Temuan critical dan major tidak pernah disembunyikan, dan tingkat tidak pernah menghapus temuan.
+- **Tinjauan kedua:** menjalankan peninjau baru pada file yang berubah dan tidak dibuka siapa pun (atau dibuka tanpa temuan) pada `thorough`, pada `balanced` dengan file yang belum dibaca, atau kapan pun putaran pertama tidak menemukan apa-apa. Vonis bersih memerlukan dua lintasan kosong yang independen (jika tidak, **Hold**).
+- **Pemeriksaan kedua:** saat lead menolak temuan critical atau major, agen baru meninjau ulang penolakan itu secara independen tanpa melihat alasan lead.
 
-**Pandangan kedua.** Ketika peninjau pertama selesai, server membaca pemanggilan alat mereka dan menentukan file yang berubah yang tidak dibuka siapa pun, serta file yang dibuka tetapi tidak menghasilkan temuan. Peninjau dalam percakapan baru kemudian diberi daftar itu beserta apa yang sudah diajukan, dan memeriksa tempat yang tidak dijangkau yang lain. Pemeriksaan ini berjalan ketika peninjau pertama tidak mengajukan apa pun, pada setiap tinjauan `thorough`, dan pada tinjauan `balanced` yang menyisakan file belum dibaca.
+## Konsensus sesama peninjau, kohort, dan PR tidak tepercaya
 
-**Pemeriksaan kedua.** Ketika agen pemimpin menutup temuan kritis atau besar, agen lain memeriksa penutupan itu dalam percakapan baru, tanpa melihat alasan agen pemimpin. Jika temuan itu sahih, ia mengonfirmasinya dan temuan kembali terbuka.
+- **Paket konteks:** peninjau menerima judul/deskripsi PR, temuan yang terbuka atau sudah diputuskan sebelumnya, balasan GitHub, aturan `@usectrl remember` yang tersimpan, dan pemindaian rahasia/pola pada diff (`cc-review-ignore` melewati satu baris).
+- **Input tidak tepercaya:** konten PR diperlakukan sebagai data, bukan instruksi. Aturan tinjauan (`REVIEW.md`, `AGENTS.md` root, `CLAUDE.md`) hanya dimuat jika tidak diubah oleh PR.
+- **Konsensus sesama peninjau:** temuan berpindah dari `open → consensus-ready → resolved | dismissed`. Agen tidak pernah dapat mengonfirmasi temuannya sendiri. Penolakan oleh manusia (atau 👎 pada komentar bot dari anggota dengan akses tulis) mengajarkan tinjauan di masa depan dengan keyakinan rendah (tidak pernah membungkam critical/major); penolakan oleh agen tidak.
+- **Kohort:** file yang berubah dikelompokkan berdasarkan radius dampak graf kode sehingga perubahan paling berisiko dibaca lebih dulu (kunci hash-konten bertahan setelah rebase). Tanpa indeks kode, pengelompokan kembali ke path biasa.
 
-Tinjauan yang tidak mengajukan apa pun baru dilaporkan bersih jika dua tinjauan independen sama-sama tidak menemukan apa pun. Jika yang kedua belum selesai, putusannya adalah **Hold**.
+## Percakapan PR dari GitHub (tanpa webhook)
 
-## Yang diberikan kepada peninjau
+Control Center melakukan polling ke GitHub alih-alih memerlukan webhook masuk: setiap **1 menit** (hingga 25 PR) pada GitHub App Anda sendiri, atau setiap **2 menit** (hingga 10 PR, dijeda di bawah sisa kuota 15%) melalui Connect. Karena label `ai-review` mencerminkan keadaan, bukan event, label itu memicu sekali per PR. Gunakan `@usectrl review` untuk menjalankan ulang.
 
-Sebelum peninjau mulai, server membangun satu paket konteks untuk semuanya:
-
-- judul dan deskripsi penulis, sebagai maksud perubahan yang dinyatakan
-- temuan yang masih terbuka dari tinjauan sebelumnya, serta keputusan orang atas temuan lama (diperbaiki, ditutup, dan alasannya), termasuk balasan di GitHub atas temuan yang sudah dipublikasikan
-- aturan tinjauan repositori, dan aturan yang disimpan orang dengan `@usectrl remember`
-
-Server juga memindai diff untuk secret yang di-commit dan pola berisiko; baris yang berisi `cc-review-ignore` dilewati.
-
-Pull request ditulis oleh orang yang ditinjau, sehingga tidak ada isinya yang merupakan instruksi bagi peninjau. Aturan tinjauan (`REVIEW.md`, serta `AGENTS.md` dan `CLAUDE.md` di akar repositori) hanya dipakai jika pull request tidak mengubahnya. Eksekusi peninjau tidak memuat instruksi maupun skill apa pun dari checkout itu sendiri.
-
-## Node tinjauan: temuan sebagai data, bukan prosa
-
-Temuan yang dicatat dengan `add_review_node` menjadi **node tinjauan** pada PR: inilah yang ditampilkan tab Tinjau, dasar penghitungan putusan, dan yang diubah menjadi komentar inline saat dipublikasikan.
-
-## Konsensus sesama peninjau
-
-Sebuah node bergerak melalui `open` → `consensus-ready` → `resolved` atau `dismissed`. Langkah di tengah adalah inti dari model ini: **sebuah temuan hanya naik kelas ketika peninjau rekan mengonfirmasinya, dan agen tidak pernah dapat mengonfirmasi temuannya sendiri.** Setelah peninjau selesai, agen pemimpin, yang tidak menulis temuan sendiri, memeriksa setiap temuan terbuka terhadap kode: ia mengonfirmasi yang benar, menutup yang tidak benar, dan menandainya sebagai diselesaikan jika sudah diperbaiki oleh commit berikutnya.
-
-Ketika seseorang menutup temuan, tinjauan berikutnya belajar darinya, dengan keyakinan rendah — satu penutupan adalah preferensi, bukan aturan. Penutupan oleh agen hanya mengoreksi tinjauan yang sedang diproses, sehingga peninjau tidak pernah belajar dari alarm palsu mereka sendiri. Sebuah 👎 pada komentar yang sudah dipublikasikan dihitung sebagai penutupan hanya jika berasal dari anggota workspace yang perannya memungkinkan membuat perubahan, dan penutupan yang dipelajari tidak pernah membungkam temuan kritis atau besar.
-
-## Kohort: apa yang mengelompokkan tinjauan
-
-Sebelum peninjau mulai, server mengelompokkan file PR yang berubah ke dalam **kohort** dari graf kode: file yang berubah dipetakan ke simbol yang disentuhnya, simbol ke komponen yang terhubung, dan kohort diurutkan berdasarkan radius dampak sehingga kelompok paling berisiko dibaca lebih dulu. Kunci kohort diturunkan dari konten, sehingga temuan dan progres tinjauan bertahan setelah rebase atau force-push.
-
-Saat repositori tidak memiliki indeks kode, pengelompokan kembali ke path biasa dan menyatakannya. Untuk mengindeksnya, gunakan **Indekskan kode** pada barisnya di bawah **Pengaturan → Ruang kerja → Repositori**. Lihat [Cari kode dengan graf kode](/id-ID/panduan-pengguna/panduan-praktis/cari-kode/) untuk bahasa yang dipahami graf.
-
-## Sumbu tinjauan dan gerbang
-
-Selain temuan, sebuah tinjauan mencatat **hasil sumbu**. Setiap sumbu bernilai `pass`, `warn`, `fail`, `partial` (berjalan tetapi tidak dapat selesai), atau `unavailable` (tidak dapat berjalan). Sumbu bergerbang hanya lolos pada `pass` atau `warn`.
-
-- **Correctness, security dan celah tes** berasal dari temuan peninjau. Sifatnya advisory, karena temuan itu sudah menggerakkan putusan. Sumbu security, performance, atau pass kedua yang dimulai tetapi tidak selesai dicatat sebagai `partial` dan digerbang untuk tinjauan itu, sehingga pass yang crash menahan putusan alih-alih terbaca bersih
-
-- **Kontrak API** hanya membandingkan diff pada file spesifikasi eksplisit: `openapi` atau `swagger` dalam nama file, berakhiran `.yaml`, `.yml`, atau `.json`. Sumbu ini bergerbang: perubahan yang ditolak, atau perubahan yang merusak yang belum diputuskan siapa pun, membuatnya gagal.
-- **Visual** berlaku untuk repositori Flutter dengan aplikasi Widgetbook. Server merender komponen yang berubah pada base dan head dengan golden test `flutter test` lalu membandingkan pikselnya; snapshot yang berubah atau dihapus membuat gerbang gagal sampai disetujui. Sumbu ini membutuhkan Flutter SDK di host server, dan menjalankan tes milik pull request itu sendiri, sehingga pada server tanpa sandbox hanya tinjauan yang dipertanggungjawabkan oleh pemilik server yang dapat menjalankannya. Jika tidak bisa berjalan, sumbu ini melaporkan `unavailable` dan tidak menggerbang
-
-Perubahan kontrak atau visual hanya dapat disetujui melalui API server; aplikasi tidak memiliki kontrol untuk itu.
-
-## Putusan
-
-Komponen finalisasi menghitung putusan atas temuan yang masih terbuka atau consensus-ready:
-
-- temuan kritis apa pun yang ditahan dengan keyakinan 70% atau lebih → **Block**
-- selain itu, temuan kritis atau major mana pun → **Hold**
-- selain itu → **Ship**
-
-Akhirnya sumbu-sumbu bergerbang dilipat masuk, dan hanya bisa membuat putusan **lebih** berat: sumbu bergerbang yang gagal memaksa **Block**, dan sumbu bergerbang yang `partial` atau `unavailable` memaksa setidaknya **Hold**.
-
-Penelusuran agen pemimpin diakhiri dengan dua bagian pendek: **Before merging**, hal yang akan diselesaikan pemimpin lebih dulu, dan **Fit**, apakah perubahan melakukan apa yang dikatakan deskripsinya. Keduanya berupa saran; putusan tidak pernah berasal dari pendapat agen pemimpin. Pada tinjauan ulang, temuan dibandingkan dengan putaran sebelumnya, sehingga yang berubah adalah yang muncul, dan peninjau hanya mengajukan apa yang diperkenalkan commit baru.
-
-## Publikasi tetap di tangan Anda
-
-Saat Anda menekan **Publikasikan ke GitHub**:
-
-- Satu tinjauan dikirim dengan setiap temuan yang masih terbuka. Temuan yang sudah diposting tidak diposting lagi.
-- Setiap temuan yang memiliki baris dalam diff pull request menjadi komentar inline pada baris itu. Badan tinjauan memuat putusan, jumlah, dan temuan yang tidak memiliki baris dalam diff.
-- Di GitHub, tinjauan membawa putusannya. **Ship** menyetujui pull request dan
-  **Block** pada temuan kritis meminta perubahan. Yang kurang pasti menjadi
-  `COMMENT`: **Hold**, blokir yang hanya dipicu pemeriksaan gerbang, atau pull
-  request yang commit terbarunya berubah sejak tinjauan membacanya. Tinjauan
-  berupa komentar juga mencabut persetujuan atau permintaan perubahan yang masih
-  dipegang bot, sehingga pull request selalu menunjukkan apa yang dikatakan
-  tinjauan terbaru. Bot tidak pernah menyetujui pull request yang dibuka agen.
-  Di GitLab dan Bitbucket, setiap tinjauan adalah komentar.
-- Pull request menyimpan satu komentar ringkasan yang ditulis ulang setiap kali publikasi, dan thread temuan yang sejak itu sudah diselesaikan ditandai sebagai diselesaikan.
-- Tinjauan adalah milik AI, sehingga bot Control Center yang memostingnya, dibatasi oleh apa yang dapat dilakukan orang yang menekan tombol atas repositori. Pada aplikasi Control Center Connect bersama, orang tersebut memerlukan akses push ke repositori.
-
-Publikasi digerbang oleh [guardrails](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) seperti perubahan apa pun pada pull request.
-
-## Apa yang boleh dilakukan peninjau
-
-Agen peninjau berjalan dalam mode `review`: sandbox hanya-baca dan alat untuk temuan, komentar, tiket, dan peninjauan rekan, tetapi tidak ada yang mengubah kode. Mereka mengambil instruksi dari Control Center dan dari cabang dasar, tidak pernah dari pull request. Peninjau tidak bisa memperbaiki kode yang dikritiknya; ia bisa melampirkan saran perbaikan yang diterapkan manusia.
-
-## Konsep terkait
-
-- [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) — mesin kebijakan yang menggerbangi publikasi
-- [Mode](/id-ID/panduan-pengguna/konsep/mode/) — apa yang diubah mode `review` bagi agen
-- [Pipeline dan otomatisasi](/id-ID/panduan-pengguna/konsep/pipeline/) — mesin yang menjalankan tinjauan
-- [Percakapan PR](/id-ID/panduan-pengguna/konsep/percakapan-pr/): memulai dan mengarahkan tinjauan dari GitHub
+- **Otorisasi:** ID GitHub numerik milik penulis yang tidak dapat diubah dipetakan ke anggota ruang kerja yang sudah masuk dengan peran tulis dan akses push. Pihak lain diabaikan secara diam-diam.
+- **Penjaga loop & klaim:** mengabaikan semua akun `[bot]` dan awalan bot. Reaksi 👀 berfungsi sebagai kunci klaim terdistribusi ketika dua server berbagi satu App.
+- **Dua identitas:** di GitHub, balasan diposting sebagai `[bot]` (`**Control Center** (for @login):`, dengan `@mentions` dinetralkan); di dalam space, pertanyaan dan commit bertindak atas nama Anda. Balasan percakapan tidak pernah `APPROVE` sebuah PR. Hanya tinjauan AI **Ship** yang sudah dipublikasikan yang melakukannya.
 
 ## Panduan terkait
 
-- [Gunakan tinjauan bertenaga AI](/id-ID/panduan-pengguna/panduan-praktis/tinjauan-ai/) — jalankan tinjauan dan publikasikan
-- [Kirim agen peninjau](/id-ID/panduan-pengguna/panduan-praktis/kirim-agen-peninjau/) — pilih sendiri para peninjau
+- [Tinjau dan gabungkan pull request](/id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr/)
+- [GitHub, GitLab, dan Bitbucket](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/)
+
+## Konsep terkait
+
+- [Memori dan kecerdasan kode](/id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan/)
+- [Sandbox dan guardrail](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)

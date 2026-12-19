@@ -66,13 +66,35 @@ class AppLocalizationsTr extends AppLocalizations {
       'En son sunucu derlemesini almak için uygulamayı yeniden başlatın.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Bağlı sunucuyu güncelle ve cc_server sürecini yeniden başlat.';
+
+  @override
   String get agentActivityWaiting => 'Etkinlik bekleniyor…';
 
   @override
   String get created => 'Oluşturuldu';
 
   @override
-  String get dictationStart => 'Dikteyi başlat';
+  String dictationStart(String shortcut) {
+    return 'Dikteyi başlat ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Dikteyi durdur ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Konuşmak için basılı tut ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Bırakarak durdur';
+
+  @override
+  String get dictationFinalizing => 'Sonlandırılıyor…';
 
   @override
   String get dictationListening => 'Dinleniyor…';
@@ -1692,7 +1714,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Hataları gidermeye yardımcı olmak için çökme, hata ve performans tanıları gönderilir (yalnızca yayın derlemeleri).';
+      'Hataları gidermeye yardımcı olmak için çökme, hata ve performans tanıları gönderilir.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1704,14 +1726,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Sorunları daha hızlı giderebilmemiz için çökme, hata ve performans tanıları gönderin (yalnızca yayın derlemeleri). Bunu istediğiniz zaman Ayarlar → Gizlilik bölümünden değiştirebilirsiniz.';
+      'Sorunları daha hızlı giderebilmemiz için çökme, hata ve performans tanıları gönderin. Bunu istediğiniz zaman Ayarlar → Gizlilik bölümünden değiştirebilirsiniz.';
 
   @override
   String get usageAnalyticsTitle => 'Kullanım analizlerini paylaş';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Bu sunucunun tüm istemcileri takma adlı kullanım olayları (ekranlar, eylemler, sayımlar) gönderir, yalnızca yayın derlemelerinde. Asla adlar, mesaj içeriği, dosya yolları veya e-posta adresleri gönderilmez.';
+      'Bu sunucunun tüm istemcileri takma adlı kullanım olayları (ekranlar, eylemler, sayımlar) gönderir. Asla adlar, mesaj içeriği, dosya yolları veya e-posta adresleri gönderilmez.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1727,7 +1749,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Hangi özelliklerin işe yaradığını görebilmemiz için bu sunucunun tüm istemcilerinden takma adlı kullanım olayları gönderin (yalnızca yayın derlemeleri). Asla adlar, mesaj içeriği, dosya yolları veya e-posta adresleri gönderilmez. Bunu istediğiniz zaman Ayarlar → Gizlilik bölümünden değiştirebilirsiniz.';
+      'Hangi özelliklerin işe yaradığını görebilmemiz için bu sunucunun tüm istemcilerinden takma adlı kullanım olayları gönderin. Asla adlar, mesaj içeriği, dosya yolları veya e-posta adresleri gönderilmez. Bunu istediğiniz zaman Ayarlar → Gizlilik bölümünden değiştirebilirsiniz.';
 
   @override
   String get blocked => 'Engellendi';
@@ -12680,7 +12702,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'Çalışan cc_server $serverVersion sürümünde, bu uygulama $appVersion. En son paketlenmiş sunucu derlemesini alması için uygulamayı yeniden başlat; geliştirmede apps/cc_server içinde `dart build cli` ile yeniden derle.';
+    return 'Çalışan cc_server $serverVersion sürümünde, bu uygulama $appVersion. En son paketlenmiş sunucu derlemesini alması için uygulamayı yeniden başlat.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle => 'Bağlı sunucu bu uygulamadan daha eski';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'Bağlı cc_server $serverVersion sürümünde, bu uygulama $appVersion. Sunucuyu güncelle ve cc_server sürecini yeniden başlat.';
   }
 
   @override
@@ -16986,6 +17016,73 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Control Center\'ın penceresi kapalıyken çalışmaya devam etmesi için tepsi simgesini açın.';
+
+  @override
+  String get desktopSectionDictation => 'Her yerde dikte et';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Kısayol';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Herhangi bir uygulamada basarak dikteyi başlatın, tekrar basarak metni imlecin olduğu yere ekleyin.';
+
+  @override
+  String get desktopDictationRecord => 'Kısayolu kaydet';
+
+  @override
+  String get desktopDictationRecording => 'Bir kısayola basın…';
+
+  @override
+  String get desktopDictationClear => 'Kısayolu kaldır';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Bir değiştirici tuşu bir harf, rakam veya boşluk tuşuyla birleştirin ya da bir işlev tuşu kullanın.';
+
+  @override
+  String get desktopDictationReserved =>
+      'Sistem veya çoğu uygulama bu kombinasyonu zaten kullanıyor. Başka bir kombinasyon seçin.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Bu sistem, başka bir uygulama öndeyken uygulamaların kısayol tutmasına izin vermiyor.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Control Center\'ın diğer uygulamalara yazmasına izin ver';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS, bir uygulamanın başka bir uygulamaya yazabilmesi için önce Erişilebilirlik iznini ister. Bu izin olmadan dikte edilen metin kopyalanır ve onu kendiniz yapıştırırsınız.';
+
+  @override
+  String get desktopDictationPermissionAction => 'İzin iste';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'Bu sistemde dikte edilen metin, yapıştırmanız için panoya kopyalanır.';
+
+  @override
+  String get dictationHudInserted => 'Eklendi';
+
+  @override
+  String get dictationHudCopied =>
+      'Kopyalandı. İhtiyacınız olan yere yapıştırın.';
+
+  @override
+  String get dictationHudNothingHeard => 'Hiçbir şey duyulmadı';
+
+  @override
+  String get dictationHudCancel => 'Dikteyi iptal et';
+
+  @override
+  String get dictationHudStop => 'Durdur ve ekle';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut zaten başka bir uygulama veya sistem tarafından kullanılıyor. Farklı bir kısayol kaydedin.';
+  }
 
   @override
   String get desktopSectionLogin => 'Başlangıç';
@@ -22471,7 +22568,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22566,6 +22663,59 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentCanvasToolLaser => 'Lazer işaretçi';
 
   @override
+  String get documentCanvasToolFill => 'Dolgu';
+
+  @override
+  String get documentCanvasToolEmbed => 'Yerleştirme';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name çok büyük. Tuval en fazla $megabytes MB boyutundaki dosyaları kabul eder.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosya yükleniyor',
+      one: '$count dosya yükleniyor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosya yüklendi',
+      one: '$count dosya yüklendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent / $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'Bekliyor';
+
+  @override
+  String get documentCanvasUploadPaused => 'Duraklatıldı';
+
+  @override
+  String get documentCanvasUploadPause => 'Yüklemeyi duraklat';
+
+  @override
+  String get documentCanvasUploadResume => 'Yüklemeye devam et';
+
+  @override
+  String get documentCanvasUploadCancel => 'Yüklemeyi iptal et';
+
+  @override
   String get documentCanvasToolLock => 'Çizimden sonra aracı etkin tut';
 
   @override
@@ -22629,9 +22779,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentCanvasLink => 'Bağlantı';
 
   @override
-  String get documentCanvasEditPoints => 'Noktaları düzenle';
-
-  @override
   String get documentCanvasLock => 'Kilitle';
 
   @override
@@ -22650,19 +22797,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentCanvasOpacity => 'Opaklık';
 
   @override
-  String get documentCanvasFill => 'Dolgu';
-
-  @override
   String get documentCanvasSolid => 'Düz';
-
-  @override
-  String get documentCanvasFillHachure => 'Taramalı';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Çapraz tarama';
-
-  @override
-  String get documentCanvasFillZigzag => 'Zikzak';
 
   @override
   String get documentCanvasStrokeWidth => 'Çizgi kalınlığı';
@@ -22689,18 +22824,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Noktalı';
 
   @override
-  String get documentCanvasSloppiness => 'Çizim düzensizliği';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Mimar';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Sanatçı';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Karikatürist';
-
-  @override
   String get documentCanvasEdges => 'Köşeler';
 
   @override
@@ -22710,16 +22833,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentCanvasRound => 'Yuvarlak';
 
   @override
-  String get documentCanvasBreakPolygon => 'Çokgeni aç';
-
-  @override
   String get documentCanvasArrowType => 'Ok türü';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Keskin dirsek';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Yuvarlak dirsek';
 
   @override
   String get documentCanvasArrowheadStart => 'Başlangıç ucu';
@@ -22740,32 +22857,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Üçgen';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Üçgen çerçeve';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Daire';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Daire çerçeve';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Eşkenar dörtgen çerçeve';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Kargatırnağı: bir';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Kargatırnağı: çok';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Kargatırnağı: bir veya çok';
-
-  @override
   String get documentCanvasFont => 'Yazı tipi';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'El yazısı';
 
   @override
   String get documentCanvasFontNormal => 'Normal';
@@ -22798,20 +22890,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'Dikey ortaya hizala';
 
   @override
-  String get documentCanvasLinkToElement => 'Bir öğeye bağla';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Bağlamak için bir öğeye tıklayın';
-
-  @override
-  String get documentCanvasLinkedElement => 'Bu tuvaldeki başka bir öğe';
-
-  @override
   String get documentCanvasLinkEdit => 'Bağlantıyı düzenle';
-
-  @override
-  String get documentCanvasLinkRemove => 'Bağlantıyı kaldır';
 
   @override
   String get documentCanvasFindHint => 'Tuvalde bul';

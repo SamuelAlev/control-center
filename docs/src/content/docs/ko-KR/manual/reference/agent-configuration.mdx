@@ -1,155 +1,86 @@
 ---
-title: 에이전트 구성
-description: 에이전트 엔터티의 모든 필드와 에이전트가 사용하는 열거형입니다.
+title: 에이전트 구성과 티켓 수명 주기
+description: 에이전트 엔터티 필드, 열거형, .agents/harness.json 설정, 셸 훅, 실시간 상태, 티켓 상태 전이 및 필드.
 slug: ko-KR/매뉴얼/레퍼런스/에이전트-구성
-sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
+sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 ---
-
-앱에서 에이전트를 만들거나 편집하는 단계별 안내는 [에이전트 생성 및 구성](/ko-KR/매뉴얼/사용-가이드/에이전트-생성/)을 참고하세요.
 
 ## 에이전트 엔터티 필드
 
-| 필드                    | 타입                   | 필수 | 설명                                                                                                                                                                                                |
-| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | `String`               | 예   | 고유한 에이전트 식별자                                                                                                                                                                              |
-| `name`                  | `String`               | 예   | @멘션에 쓰이는 짧은 식별자                                                                                                                                                                          |
-| `title`                 | `String`               | 예   | 사람이 읽을 수 있는 역할 직함                                                                                                                                                                       |
-| `agentMdPath`           | `String`               | 예   | 에이전트의 `.md` 정의 파일에 대한 절대 경로                                                                                                                                                          |
-| `workspaceId`           | `String`               | 예   | 소유 워크스페이스(널 불가)                                                                                                                                                                          |
-| `reportsTo`             | `String?`              | 아니요 | 상위 에이전트 ID                                                                                                                                                                                   |
-| `skills`                | `AgentSkills`          | 예   | 스킬 식별자 집합                                                                                                                                                                                    |
-| `persona`               | `String?`              | 아니요 | 자유 형식의 행동 지침                                                                                                                                                                              |
-| `systemPrompt`          | `String?`              | 아니요   | 추가 지침으로, 조합된 프롬프트에 "Agent instructions" 섹션으로 추가됩니다. 나머지 프롬프트를 대체하지 않습니다                                                                       |
-| `adapterId`             | `String?`              | 아니요   | 추론 어댑터 ID: `cc-harness`(Control Center, 내장) 또는 `claude-code`. null이면 `cc-harness`에서 실행됩니다                                                                                          |
-| `modelId`               | `String?`              | 아니요 | 어댑터 내의 모델 id                                                                                                                                                                                |
-| `strictMode`            | `bool`                 | 아니요   | 기본값 `false`. **엄격한 신원 확인**으로 표시됩니다. 행과 에이전트의 `AGENTS.md`에 기록되며, 실행 시점에는 아무것도 이를 읽지 않습니다                                                              |
-| `effort`                | `String?`              | 아니요 | 추론 수준 id(예: `'low'`, `'xhigh'`), 선택한 모델의 `thinkingLevels`에서 가져옵니다                                                                                                                |
-| `contextSize`           | `int?`                 | 아니요   | 최대 컨텍스트 창 크기(토큰 단위)입니다. 내장 하네스는 이 값으로 창을 제한합니다. Claude Code에서는 모델 ID가 창을 결정하며, 컨텍스트 미터는 이 값을 기준으로 측정합니다                                                |
-| `role`                  | `AgentRole?`           | 아니요 | 에이전트 역할                                                                                                                                                                                      |
-| `monthlyBudgetMicros`    | `int`                  | 아니요 | 월 지출 상한(마이크로달러 단위, 기본값 `0`은 무제한)                                                                                                                                                        |
-| `silenceTimeoutMinutes` | `int?`                 | 아니요   | 무응답 시간 제한(silence timeout) 재정의(분 단위)입니다. null이거나 1–240 범위여야 합니다                                                                                                |
-| `maxConcurrentTasks`    | `int`                  | 아니요 | 기본값 `1`. 프레즌스 모델이 보고하는 용량 수치입니다(실행 중 및 대기 중 개수를 이 값과 비교합니다)                                                                                                  |
-| `visibility`            | `AgentVisibility`      | 아니요 | 기본값 `workspace`                                                                                                                                                                                 |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | 아니요   | 거버넌스 상태(기본값 `active`)입니다. 예산 강제 중지가 기록하며, 조직도와 프레즌스 로스터에 렌더링됩니다                                                                             |
-| `budgetPolicyId`        | `String?`              | 아니요 | 공유 예산 정책 id입니다. null이면 `monthlyBudgetMicros`가 직접 적용됩니다                                                                                                                            |
-| `createdAt`             | `DateTime`             | 예   | 생성 타임스탬프                                                                                                                                                                                    |
-
-`name`과 `title`은 모두 비어 있으면 안 됩니다. 에이전트 양식에는 `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility`, `maxConcurrentTasks` 필드가 없습니다.
-
-## AgentRole 열거형
-
-| 역할       | 레이블   | 설명              |
-| ---------- | -------- | ------------------------------------ |
-| `ceo`      | CEO      | 전략 방향과 거버넌스   |
-| `coder`    | Coder    | 코드 작성과 리뷰           |
-| `reviewer` | Reviewer | PR과 코드 리뷰    |
-| `qa`       | QA       | 테스트와 품질 보증 |
-| `designer` | Designer | UX/UI 디자인                         |
-| `security` | Security | 취약점 평가             |
-| `devops`   | DevOps   | 인프라와 배포     |
-| `pm`       | PM       | 요구 사항과 우선순위      |
-| `general`  | General  | 범용, 특정 전문 분야 없음        |
-
-## AgentVisibility 열거형
-
-| 값         | 설명                                                                                  |
-| ----------- | ------------------------------------------------------- |
-| `workspace` | 기본값입니다. 알 수 없거나 null인 저장 값은 이 값으로 파싱됩니다 |
-| `private`   | 만든 사용자에게만 비공개                                |
-
-## AgentLifecycleStatus 열거형
-
-| 값         | 설명                                                                                  |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `active`   | 기본값입니다. 웨이크가 전달되는 유일한 상태입니다                                  |
-| `paused`   | 예산 강제 중지가 설정합니다. 보내는 메시지는 여전히 디스패치되며, 웨이크는 최대 7일 동안 대기합니다 |
-| `archived` | 은퇴 처리되어 활성 로스터에서 숨겨지며, 그 웨이크는 건너뜁니다                          |
-
-## 권한
-
-에이전트는 권한 플래그를 갖지 않습니다. 푸시, 풀 리퀘스트 열기와 게시, 트래커에 쓰기, 네트워크 이그레스는 작업 클래스(`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`)이며, [가드레일](/ko-KR/매뉴얼/개념/가드레일/)이 워크스페이스, 에이전트, 스페이스 범위에서 해석합니다.
-
-## AgentSkills
-
-대소문자를 구분하지 않는, 변경할 수 없는 스킬 식별자 집합입니다.
-
-```
-{'flutter', 'dart', 'rest-api'}
-```
-
-## 하네스 설정
-
-내장 하네스에서는 `.agents/harness.json` 파일이 실행을 조정합니다. 먼저 실행의 작업 디렉터리에서 읽고, 그다음 에이전트 자신의 폴더(`agents/<slug>/`)에서 읽습니다. 처음 찾은 파일이 사용되며, 파싱되지 않는 파일은 기본값을 줍니다. 모든 키는 선택 사항입니다.
-
-| 키 | 값 | 효과 |
+| 필드 | 타입 | 비고 |
 | --- | --- | --- |
-| `streamRules` | `{pattern, reminder}`의 목록 | 모델의 스트리밍 출력이 정규 표현식 `pattern`과 일치하면 해당 턴은 중단되고, `reminder`가 시스템 메시지로 추가되어 다시 시작됩니다. 각 규칙은 실행당 최대 한 번만 발동합니다 |
-| `advisor.enabled` | `true` / `false` (기본값) | 실행의 진행 상황을 검토하는 두 번째 모델을 켭니다 |
-| `advisor.model` | 모델 ID | 어드바이저의 모델이며, 실행의 제공자가 제공하는 모델이어야 합니다. 기본값은 실행 자체의 모델입니다 |
-| `advisor.everyTurns` | 1 이상의 정수(기본값 `3`) | 도구를 호출하는 턴 중 몇 턴마다 어드바이저에게 질문할지 정합니다 |
-| `advisor.instructions` | 텍스트 | 어드바이저의 지침에 추가됩니다 |
-| `compaction.policy` | `current`(기본값), `masking`, `hybrid` | `masking`은 오래된 도구 결과를 에이전트가 다시 읽을 수 있는 핸들로 바꾸고, 그것만으로 부족할 때만 요약합니다. `hybrid`는 마스킹하고 요약합니다 |
-| `compaction.snapshots` | `true` / `false` (기본값) | 모델이 이미지를 읽을 수 있을 때, 오래된 기록을 요약 대신 이미지로 접습니다 |
-| `toolExecution.maxParallel` | 정수(기본값 `4`) | 동시에 실행되는 도구 호출의 최대 개수 |
-| `toolExecution.overlapReadOnly` | `true` / `false` (기본값) | 모델이 아직 스트리밍 중일 때 읽기 전용 도구 호출을 시작합니다 |
+| `id`, `workspaceId` | `String` | 고유 ID와 소유 워크스페이스(필수) |
+| `name`, `title` | `String` | 짧은 `@` 멘션 ID와 역할 제목(필수, 비어 있을 수 없음) |
+| `agentMdPath` | `String` | 에이전트 `.md` 정의 파일의 경로 |
+| `reportsTo` | `String?` | 상위 에이전트 ID |
+| `skills` | `AgentSkills` | 대소문자를 구분하지 않는 변경 불가 스킬 ID 집합 |
+| `persona`, `systemPrompt` | `String?` | 행동 페르소나와 추가된 **에이전트 지침** |
+| `adapterId`, `modelId` | `String?` | `cc-harness`(null이면 기본값) 또는 `claude-code`; 모델 ID |
+| `effort` | `String?` | 추론 수준 ID(모델의 `thinkingLevels`에서 가져옴) |
+| `contextSize` | `int?` | 최대 컨텍스트 토큰 수(기본 제공 harness를 제한하고 Claude Code 사용량을 측정) |
+| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
+| `visibility` | `AgentVisibility` | `workspace`(기본값) 또는 `private` |
+| `lifecycleStatus` | `AgentLifecycleStatus` | `active`(기본값), `paused`(예산 중지, 최대 7일 대기), `archived` |
+| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | 마이크로달러 단위의 월 상한(`0`은 무제한) 또는 공유 정책 |
+| `silenceTimeoutMinutes` | `int?` | 재정의 값(`1–240`) |
+| `maxConcurrentTasks` | `int` | 기본값 `1`(동시 점유 용량) |
+| `strictMode` | `bool` | **엄격한 신원 확인**으로 저장되며, 런타임에는 사용되지 않음 |
+| `createdAt` | `DateTime` | 생성 시각 |
 
-이 파일의 `hooks` 블록은 무시됩니다. 훅은 서버의 훅 폴더(아래 참고)에서만 읽습니다.
+**파생 `AgentLiveState`(정렬 순서):** `running`(0) → `blocked`(1) → `failed`(2) → `queued`(3, 실행별로만) → `succeeded`(4, 실행별로만) → `idle`(5) → `neverRun`(6).
 
-## 셸 훅
+## `.agents/harness.json`(기본 제공 harness)
 
-셸 훅을 쓰면 서버 소유자가 에이전트 실행 주변에서 자체 스크립트를 실행할 수 있습니다. 세션 시작 시 한 번, 각 도구 호출 전과 후, 에이전트가 턴을 끝내려 할 때, 그리고 압축 전에 실행할 수 있습니다. 서버 소유자만 서버 머신에서 직접 설정하며, 앱에는 이를 설정하는 항목이 없고 이를 쓰는 작업도 없습니다.
+먼저 실행 작업 디렉터리에서, 그다음 `agents/<slug>/`에서 불러옵니다(모든 키는 선택 사항이며, 이 파일 안의 `hooks`는 무시됩니다):
 
-에이전트의 훅은 서버 데이터 디렉터리 아래 에이전트 자신의 폴더에 있습니다:
+| 키 | 기본값 | 효과 |
+| --- | --- | --- |
+| `streamRules` | `[]` | `[{pattern, reminder}]`: 출력이 정규식과 일치하면 턴을 한 번 중단하고 다시 시작 |
+| `advisor.enabled` / `model` / `everyTurns` / `instructions` | `false` / 실행의 값 / `3` / — | 진행 상황을 검토하는 보조 advisor 모델 |
+| `compaction.policy` | `current` | `current`, `masking`, 또는 `hybrid` |
+| `compaction.snapshots` | `false` | 오래된 기록을 비전 이미지로 접습니다 |
+| `toolExecution.maxParallel` / `overlapReadOnly` | `4` / `false` | 동시에 실행할 최대 도구 수, 읽기 전용 도구를 스트림 도중에 시작 |
 
-```text
-<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
-```
+## 셸 훅(서버 소유자 전용)
 
-`<agent slug>`는 워크스페이스에서 에이전트 폴더의 이름입니다(`agents/<slug>/`).
+`<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json`에 직접 둡니다(shebang이 있는 실행 가능한 스크립트, 30초 제한 시간, 자격 증명이 전혀 없는 샌드박스에서 실행):
 
-`hooks.json`은 다섯 키 중 하나를 훅 폴더 기준 상대 경로의 스크립트에 매핑합니다:
+| 키 | 시점 | 종료 코드 동작 |
+| --- | --- | --- |
+| `sessionStart` | 실행 시작 | 관찰용 |
+| `preTool` | 도구마다 실행 전 | **Fail-closed:** `0`이면 허용하고, 그 밖의 값은 거부합니다(도구 실행을 직렬로 강제) |
+| `postTool` | 도구마다 실행 후 | 관찰용 |
+| `stop` | 턴 종료 | **Fail-open:** `2` + 표준 출력(최대 2,000자, 최대 3회)이면 실행을 계속하며, Claude Code에서도 연결됨 |
+| `preCompact` | 압축 전 | `0`이면 표준 출력(최대 1,000자)을 focus에 덧붙이며, Claude Code에서도 연결됨 |
 
-| 키             | 실행 시점                 | 종료 코드의 의미                                               |
-| -------------- | ------------------------- | -------------------------------------------------------------- |
-| `sessionStart` | 실행이 시작될 때 한 번    | 없음. 훅은 관찰만 합니다                                       |
-| `preTool`      | 도구 호출 전마다          | `0`이면 호출을 허용하며, 그 밖의 값은 호출을 거부합니다        |
-| `postTool`     | 도구 호출 후마다          | 없음. 훅은 관찰만 합니다                                       |
-| `stop` | 에이전트가 턴을 끝내려 할 때 | `2`이고 표준 출력에 텍스트가 있으면 그 텍스트로 실행이 계속되며, 그 밖의 모든 경우에는 턴이 끝납니다 |
-| `preCompact` | 압축 전 | `0`: 표준 출력은 요약이 유지해야 할 내용에 추가됩니다 |
+## 티켓 수명 주기
 
-- 각 스크립트는 셸이나 인자 없이 독립 실행 파일로 시작되므로, 실행 권한이 있어야 하며 셔뱅(shebang) 줄로 시작해야 합니다. 이벤트는 stdin으로 JSON을 받습니다. 이벤트 이름과, 도구 훅의 경우 도구 이름 및 인자(`preTool`) 또는 결과(`postTool`)가 담깁니다.
-- 훅은 실행의 도구 프로세스 중 하나로, 해당 실행의 에이전트 디렉터리에서 실행됩니다. 서버가 에이전트를 샌드박스로 격리하면 실행의 샌드박스 안에서 돌아갑니다. 최소한의 환경만 받으며 실행의 자격 증명은 하나도 받지 않습니다. forge나 제공업체 토큰도, 게이트웨이 접근도 없습니다.
-- 각 훅은 30초를 가집니다. `sessionStart`, `preTool`, `postTool`의 출력은 읽은 뒤 버려집니다.
-- `preTool`은 실패 시 닫힙니다. 0이 아닌 종료 코드, 시간 초과, 시작할 수 없는 스크립트는 도구 호출을 거부합니다.
-- 절대 경로이거나, 없거나, 훅 폴더를 벗어나는 경로(링크를 해석한 뒤 기준)는 거부되며, 실행 로그에 어떤 훅이 왜 거부되었는지 나옵니다. 거부되었거나 읽을 수 없는 `preTool` 훅은 고쳐질 때까지 모든 도구 호출을 거부합니다.
+### 상태와 별칭
 
-### stop 및 preCompact 훅
+camelCase로 저장됩니다(null은 `open`으로 해석): `backlog`, `open`(`todo`, `ready`, `pending`, `new`), `inProgress`(`doing`, `started`, `active`, `wip`), `blocked`(`stuck`), `inReview`(`review`, `reviewing`), `done`(`closed`, `complete`, `completed`, `finished`), `failed`(`error`, `errored`), `cancelled`(`canceled`, `abandoned`, `dropped`).
 
-- `stop`은 `event: "stop"`, 에이전트의 마지막 메시지(`last_message`), `stop_hook_active`(이번 stop이 훅이 일으킨 계속 실행 뒤에 오면 true)와 `block_count`(지금까지 실행을 계속하게 한 횟수, 0부터 시작)를 받습니다. 실행을 계속하려면 `2`로 종료하고 에이전트가 다음에 할 일을 출력합니다. 텍스트는 2,000자까지 잘려 시스템 메시지로 에이전트에게 전달됩니다.
-- `stop` 훅은 한 실행에서 최대 3번까지 실행을 계속하게 합니다. 그 뒤에는 다시 실행되지 않으며 턴이 끝납니다.
-- `stop`은 실패 시 열림으로 동작합니다. 시간 초과, 시작하지 못하는 스크립트, `2`가 아닌 종료 코드, 표준 출력이 비어 있는 `2` 모두 턴을 끝나게 하므로, 고장 난 훅이 실행을 열어 둘 수 없습니다.
-- `preCompact`는 `event: "pre_compact"`를 받습니다. 표준 출력은 1,000자까지 잘려 압축의 초점에 추가됩니다. 실패한 스크립트는 아무것도 추가하지 않습니다.
+### 허용되는 전이(에이전트와 자동화에만 적용, 사람은 자유롭게 이동)
 
-셸 훅은 내장 하네스에 적용됩니다. Claude Code에서는 `stop`과 `preCompact` 훅도 실행됩니다. Claude Code 자체의 `Stop`과 `PreCompact` 훅이 서버에 요청하고, 서버가 소유자의 스크립트를 같은 방식으로 실행합니다. 나머지 세 키는 내장 하네스에만 적용됩니다. 설정된 `preTool` 또는 `postTool` 훅이 있으면 실행은 도구를 한 번에 하나씩 호출합니다.
+| 출발 | 허용되는 대상(자기 자신 포함) |
+| --- | --- |
+| `backlog`    | `open`, `cancelled`                                  |
+| `open`       | `inProgress`, `blocked`, `cancelled`                 |
+| `inProgress` | `blocked`, `inReview`, `done`, `failed`, `cancelled` |
+| `blocked`    | `inProgress`, `cancelled`                            |
+| `inReview`   | `inProgress`, `done`, `failed`, `cancelled`          |
+| `done` / `failed` / `cancelled` | 종료 상태(나가는 전이 없음) |
 
-## AgentLiveState(파생)
+### 우선순위, 공급자, 출처, 관계
 
-저장되지 않습니다. 값은 일곱 가지이며, 로스터 정렬 순서대로 나열합니다:
-
-| 상태        | `sortPriority` | 조건                                                                                                     |
-| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `running`   | 0              | 실행 로그 중 상태가 `running`인 것이 있습니다                                                            |
-| `blocked`   | 1              | 최신 실행의 활성 상태가 `blocked`, `stalled`, `looping` 중 하나입니다                                    |
-| `failed`    | 2              | 최신 실행의 상태가 `error`이거나, 활성 상태가 `failed` 또는 `dead`입니다                                 |
-| `queued`    | 3              | 실행이 디스패치되었지만 실행 중이 아닙니다. 같은 에이전트의 다른 실행 뒤에 대기 중이거나, 기록되었지만 아직 시작되지 않았습니다 |
-| `succeeded` | 4              | 실행이 성공적으로 끝났습니다                                                                             |
-| `idle`      | 5              | 에이전트가 이전에 실행된 적이 있고 진행 중인 작업이 없습니다                                             |
-| `neverRun`  | 6              | 실행 로그가 없습니다                                                                                     |
-
-`queued`와 `succeeded`는 **실행 단위 전용**이며, 대화의 실행 트리에 표시됩니다. 에이전트의 로스터 상태는 항상 `neverRun`, `running`, `failed`, `blocked`, `idle` 중 하나입니다.
+- **우선순위 (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
+- **공급자:** `local`(기본값), `linear`(원격 미러); `jira`와 `clickup`은 곧 제공 예정으로 표시됩니다. GitHub Issues 동기화는 `provider: local` + `originKind: externalSync`로 저장됩니다.
+- **출처:** `manual`(기본값), `externalSync`(벤더에서 가져오기). 선언만 되고 사용되지 않음: `pipelineStep`, `agentDelegation`, `recovery`.
+- **관계:** 저장된 간선 `blocks`, `relates_to`, `duplicate_of`(및 `parentTicketId`)에서 `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`가 파생됩니다.
+- **변경 집중 지점:** `TicketWorkflowService`는 워크스페이스 소유권을 확인하고(`WorkspaceMismatchException`), 낙관적 `version` 재시도를 사용하며, 강제하지 않는 한 전이를 적용합니다.
+- **미러 필드 대 오버레이 필드:** 미러(`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) 대 오버레이(`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
 
 ## 함께 보기
 
 - [에이전트 생성 및 구성](/ko-KR/매뉴얼/사용-가이드/에이전트-생성/)
-- [에이전트 모델](/ko-KR/매뉴얼/개념/에이전트-모델/)
-- [에이전트 디스패치 수명주기](/ko-KR/매뉴얼/개념/디스패치-수명주기/)
+- [티켓과 프로젝트](/ko-KR/매뉴얼/사용-가이드/티켓-관리/)
+- [파이프라인 단계와 도메인 이벤트](/ko-KR/매뉴얼/레퍼런스/파이프라인-단계/)

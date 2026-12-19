@@ -1,94 +1,42 @@
 ---
-title: Usar el modo concentración y los paisajes sonoros
-description: Ejecuta una sesión de concentración con temporizador, con una píldora de cuenta atrás flotante y las notificaciones silenciadas, y da forma al paisaje sonoro adaptable que suena por debajo.
-dateModified: 2026-08-17
+title: Personaliza la app
+description: Personaliza temas, fuentes, colores del editor, modo concentración, paisajes sonoros ambientales y el comportamiento de la barra de menús o del inicio.
 slug: es-ES/manual/guias/modo-concentracion
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-Una sesión de concentración es un bloque con temporizador durante el cual Control Center suprime las notificaciones no urgentes y muestra una píldora de cuenta atrás flotante sobre tus demás ventanas. Un paisaje sonoro es una pista ambiental sin fin que tu servidor sintetiza en directo a partir del ambiente que elijas, el tiempo que haga donde estás y la hora del día. Por defecto, empieza con una sesión de concentración.
+Las preferencias personales se gestionan en **Ajustes → Tú**. Los ajustes de apariencia se sincronizan entre dispositivos (excepto el ajuste de salto de línea en diferencias y los archivos de fuente añadidos desde el disco); los ajustes de la app de escritorio son por dispositivo.
 
-:::note[Solo escritorio]
-La píldora flotante y el minirreproductor del paisaje sonoro son ventanas de escritorio, y la aplicación web no muestra notificaciones del sistema, así que una sesión de concentración allí no tiene nada que mostrar ni silenciar. El paisaje sonoro también suena en la aplicación web.
-:::
+## Tema, idioma, fuentes y editor
 
-## Iniciar una sesión de concentración
+Abre **Ajustes → Tú → Apariencia**:
 
-1. Haz clic en **Iniciar sesión de enfoque** en la parte inferior de la barra lateral
-2. En el cuadro de diálogo, escribe un **Objetivo** opcional
-3. Elige una **Duración**: 25m, 50m, 1h, 1h 30m o 2h. El valor predeterminado es
-   50m y se recuerda tu última elección
-4. Deja **Bloquear notificaciones** activado para silenciar las notificaciones no urgentes, o desactívalo para mantener solo el temporizador
-5. Pulsa **Iniciar**
+- **Tema e idioma:** elige **Sistema**, **Claro** u **Oscuro**, y tu idioma de la interfaz. Pulsa `Cmd/Ctrl+Shift+T` fuera de una pestaña de espacio/PR para alternar entre claro y oscuro.
+- **Tipografía:** elige **Fuente de la app** y **Fuente de código** entre **Populares**, **Google Fonts**, **Fuentes del sistema** o **Añadir desde archivo**. Activa **Ligaduras de la fuente de código** para glifos como `=>` y `!=`.
+- **Diferencias y Markdown:** elige **Ajustar** o **Desplazar horizontalmente** para las líneas largas en las diferencias, define el **Tamaño de tabulación** de Markdown (`2`, `4`, `8`) y define **Editor → Guardado automático** (**Desactivado**, **Tras un retraso**, **Al cambiar el foco**).
+- **Tema de VS Code:** pega un JSON de tema de color de VS Code en **Tema del editor** y haz clic en **Importar tema** para igualar los colores de tu editor (**Borrar tema** restablece).
+- **Búsqueda rápida:** pulsa `Cmd/Ctrl+,` para abrir Ajustes, `/` para buscar cualquier ajuste y `J`/`K` para moverte entre páginas.
 
-La entrada de la barra lateral ahora muestra los minutos restantes, la píldora aparece sobre tus demás ventanas y, con **Iniciar con el modo concentración** activado, el paisaje sonoro empieza a sonar.
+## Modo concentración y paisajes sonoros
 
-También puedes iniciar una sesión desde ⌘K (**Iniciar sesión de enfoque**), desde el menú de la barra o el panel de la bandeja, o con **⌘⇧⌥F**, que inicia una de inmediato con tu duración recordada y sin objetivo.
+Las sesiones de concentración bloquean las alertas no urgentes tras una píldora flotante de cuenta atrás (escritorio) y pueden reproducir automáticamente **un paisaje sonoro** ambiental adaptable (escritorio y web).
 
-## Leer la píldora flotante
+- **Iniciar una sesión de concentración:** haz clic en **Iniciar sesión de enfoque** en la parte inferior de la barra lateral, añade un **Objetivo** opcional, elige una duración (`25m`, `50m`, `1h`, `1h 30m`, `2h`), deja activado **Bloquear notificaciones** y pulsa **Iniciar**. (O bien pulsa `Cmd/Ctrl+Shift+Alt+F`, usa `Cmd/Ctrl+K` o la barra de menús.)
+- **Píldora flotante:** arrástrala a cualquier lugar; pasa el ratón por encima para ver **Pausar / Reanudar** y **Completar**. Cerrar la píldora no detiene el temporizador (vuelve a abrirla desde la barra lateral con **Minimizar a barra**). Solo **Reunión a punto de empezar** y **PR publicada** atraviesan el bloqueo.
+- **Finalizar una sesión:** haz clic en **Completar** en la píldora, en **Finalizar sesión de concentración** de la barra lateral, pulsa `Cmd/Ctrl+Shift+Alt+F` o cierra la app.
+- **Paisajes sonoros:** haz clic en **Paisajes sonoros** en la parte inferior de la barra lateral, elige **Concentración**, **Ascenso**, **Relajación** o **Sueño** y pulsa **Reproducir**. Ajusta la mezcla en directo con el panel **Ajuste** (**Mellow–Energetic** / **Spacy–Bright**), define su **Volumen** o haz clic en **Separar el reproductor**. Desactiva **Iniciar con el modo concentración** para usarlos de forma independiente. *(Requiere `libmpv` en Linux.)*
 
-La píldora muestra el tiempo restante, tu objetivo y una barra de progreso, y puedes arrastrarla a cualquier parte. Pasa el cursor sobre ella para ver **Pausar** / **Reanudar** y **Complete**.
+## Barra de menús, bandeja y arranque (escritorio)
 
-Si cierras la píldora, la sesión sigue en marcha. Haz clic en los minutos de la barra lateral y elige **Minimizar a barra** para volver a mostrarla.
+Abre **Ajustes → Tú → App de escritorio**:
 
-## Saber qué se suprime
-
-Mientras una sesión se ejecuta con **Bloquear notificaciones** activado, se descarta toda notificación salvo **Reunión a punto de empezar** y **PR publicada**. Las notificaciones silenciadas no se entregan después. La campana sí las registra. Consulta [Configurar notificaciones](/es-ES/manual/guias/notificaciones/).
-
-## Terminar una sesión
-
-Cualquiera de estas acciones la termina:
-
-- Haz clic en los minutos de la barra lateral y elige **Finalizar sesión de concentración**
-- Pulsa **Complete** en la píldora
-- Pulsa **⌘⇧⌥F**
-- Elige **Exit focus mode** en ⌘K
-- Deja que el temporizador llegue a cero
-
-La píldora se cierra, las notificaciones se reanudan de inmediato y el paisaje sonoro se detiene.
-
-Una sesión dura lo que dura una ejecución de la aplicación: al salir de Control Center, termina. Solo se recuerdan tu duración y tu opción de **Bloquear notificaciones**.
-
-## Reproducir un paisaje sonoro
-
-1. Haz clic en **Paisajes sonoros** en la parte inferior de la barra lateral
-2. Elige un **Ambiente**: **Concentración**, **Ascenso**, **Relajación** o **Sueño**
-3. Pulsa **Reproducir**
-
-**Reproduciendo ahora** indica la escena: el tiempo, la temperatura y la ubicación. La ubicación viene de tu dispositivo cuando lo permites; si no, de la ubicación de red del servidor. Pulsa **Actualizar el tiempo** para volver a obtenerla.
-
-| Ambiente    | Sonido                                                                                       |
-| ----- | --------------------------------------------------------- |
-| Concentración | Ambiente suave y atento, con un pulso grave, para sonar de fondo mientras trabajas |
-| Ascenso | Melodía animada con un pulso suave, para cuando el trabajo pesa |
-| Relajación  | Pads más cálidos y consonantes, sin ritmo                                                     |
-| Sueño       | Drones graves casi sin eventos, con mucha reverberación                                       |
-
-Cambiar de ambiente mientras suena cambia el sonido sin detenerlo.
-
-## Dar forma al sonido
-
-- **Ajuste** (Concentración, Ascenso y Relajación): arrastra el control. En horizontal va de **Suave** a **Enérgico**, y en vertical, de **Espacial** a **Brillante**. Toca dos veces para volver al centro; las teclas de flecha lo desplazan. Tu ajuste se recuerda por ambiente. Sueño no tiene pad de ajuste.
-- **Volumen**: independiente del volumen del sistema y se recuerda.
-
-## Separar el minirreproductor
-
-Mientras suena un paisaje sonoro, el diálogo Paisajes sonoros ofrece **Separar el reproductor**. Flota un pequeño reproductor siempre visible con reproducir/pausar, la escena y un botón **Volver a la aplicación**. Solo su botón de cerrar lo quita.
-
-## Usarlas juntas
-
-**Iniciar con el modo concentración**, en el diálogo Paisajes sonoros y activado por defecto, vincula ambas cosas: al iniciar una sesión de concentración arranca el paisaje sonoro si no suena nada, y al terminar la sesión lo detiene, incluso si lo iniciaste a mano. Desactívalo para mantenerlas independientes.
-
-El paisaje sonoro nunca se reanuda por sí solo tras reiniciar la aplicación. Abre el diálogo y pulsa **Reproducir**.
-
-## Solución de problemas
-
-### No hay entrada de Paisajes sonoros
-
-En Linux, la aplicación de escritorio reproduce el audio mediante libmpv. Si no está instalado, la entrada se oculta.
+- **Mostrar en la barra de menús / bandeja del sistema** (activado por defecto; requiere AppIndicator en GNOME): haz clic para cambiar de espacio de trabajo, revisar las aprobaciones de **Te necesita**, saltar a las conversaciones en vivo, ver el uso por proveedor o iniciar el modo concentración. Haz clic con el botón derecho para salir.
+- **Al cerrar la ventana:** elige **Mantener en marcha** (predeterminado; mantiene activos los agentes y las alertas) o **Salir**. En Windows y Linux, mantener la app en marcha requiere el icono de la bandeja.
+- **Arranque:** activa **Abrir al iniciar sesión** y, si quieres, **Iniciar en segundo plano**. En macOS, aprueba Control Center en **Elementos de inicio de sesión** si se te pide.
+- **Espacios de trabajo recordados:** gestiona qué espacio de trabajo se abre por defecto para los enlaces externos a repos registrados en varios espacios. Haz clic en **Olvidar** para que se te vuelva a preguntar.
+- **Restaurar valores del dispositivo:** restablece la bandeja, el comportamiento al cerrar y el arranque en segundo plano sin tocar **Abrir al iniciar sesión**.
 
 ## Guías relacionadas
 
-- [Configurar notificaciones](/es-ES/manual/guias/notificaciones/)
-- [Mantener la aplicación en la barra de menús](/es-ES/manual/guias/aplicacion-escritorio/)
-- [Atajos de teclado](/es-ES/manual/referencia/atajos-de-teclado/)
+- [Bandeja de entrada, notificaciones y feed de noticias](/es-ES/manual/guias/triar-bandeja-de-entrada/)
+- [Comandos slash, atajos y rutas](/es-ES/manual/referencia/comandos-slash/#atajos-de-teclado)

@@ -1,73 +1,71 @@
 ---
-title: Executar agentes em paralelo
-description: Despache vários agentes de uma vez e evite que o trabalho deles colida.
+title: Execute agentes em paralelo e em conjunto
+description: Evite colisões de arquivos com espaços separados, deixe agentes perguntarem e delegarem uns aos outros, ou direcione workers em segundo plano com /vibe.
 slug: pt-BR/manual/guias/agentes-em-paralelo
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## A unidade de isolamento é o espaço, não o agente
+Como cada espaço recebe sua própria cópia isolada e branch dos seus repositórios, **o espaço é a unidade de isolamento**, não o agente.
 
-Cada espaço recebe o seu próprio checkout copy-on-write dos repositórios, em seu próprio branch.
+- **Espaços diferentes** = checkouts e branches separados (seguro para edições paralelas).
+- **Mesmo espaço** = checkout e branch compartilhados (bom para colaborar, por exemplo, uma pessoa edita enquanto outra revisa; gravações simultâneas no mesmo arquivo se sobrescrevem).
 
-- Dois agentes em **espaços diferentes** trabalham em checkouts diferentes, em branches diferentes.
-- Dois agentes no **mesmo espaço** trabalham no mesmo checkout, no mesmo branch. Eles podem gravar os mesmos arquivos ao mesmo tempo.
+## Escolher o padrão certo
 
-A regra que daí decorre: **um espaço por tarefa em paralelo.**
+| Objetivo | Use |
+| --- | --- |
+| Tarefas de programação independentes ao mesmo tempo | **Espaços separados**, um por tarefa |
+| Dois agentes discutindo ou editando, e revisando uma mudança | **Um espaço**, mencionando os dois com `@` |
+| Um agente dirigindo várias subtarefas paralelas | **Modo vibe** (`/vibe`) |
+| Fluxo fixo de fan-out (por exemplo, revisão de PR) | Um [pipeline](/pt-BR/manual/guias/criar-pipeline/) ou uma [orquestração](/pt-BR/manual/guias/plan-studio/) |
 
-## Executar tarefas em paralelo — espaços separados
+Acompanhe tudo o que está em execução no espaço de trabalho em **Observabilidade → Ao vivo**, onde você pode inspecionar transcrições e parar execuções individuais.
 
-1. Abra um espaço com o agente A e envie a ele uma tarefa.
-2. Abra um segundo espaço com o agente B e envie a ele outra tarefa.
+### Evitar conflitos de merge
 
-## Trabalhar em conjunto em um espaço — várias menções
+Dê a cada agente um módulo ou escopo de arquivos distinto e verifique as dependências no [grafo de código](/pt-BR/manual/guias/adicionar-repos/#pesquisar-código-com-o-grafo-de-código) antes. Colisões entre espaços aparecem como conflitos normais de merge do Git ao fazer o merge do segundo PR.
 
-Em um único espaço, mencione com @ mais de um agente:
+## Agentes perguntando e delegando uns aos outros
 
+Agentes não precisam ficar consultando nem ociosos esperando colegas. Quando um agente precisa de ajuda, ele chama:
+
+- **`ask_agent`:** aguarda uma resposta (padrão de 600 s, máximo de 1.800 s) ou roda **em segundo plano**. Quando terminar (ou falhar ou expirar após 24 h), quem perguntou é despertado uma vez com o resultado.
+- **`consult_agent`:** adiciona ao espaço o especialista mais compatível pelas skills e despacha um briefing.
+- **`request_peer_review`:** solicita uma segunda opinião sobre uma constatação de revisão.
+- **`send_to_agent`:** envia uma mensagem unidirecional.
+- **`delegate_task`:** cria um ticket filho rastreado, atribuído a outro agente, e desperta o delegador quando ele é concluído.
+- **`agent_activity`:** inspeciona o que outro agente está fazendo, sem despertá-lo.
+
+Veja e cancele as perguntas pendentes na seção **Geral → Perguntas** da conversa (**Cancelar pergunta** impede que quem perguntou seja despertado; não interrompe a execução de quem respondeu).
+
+**Limites impostos pelo servidor:**
+
+| Limite | Valor |
+| --- | --- |
+| Profundidade máxima de cadeia para perguntas e delegações | 3 |
+| Perguntas pendentes por agente que pergunta / por agente alvo | 10 / 20 |
+| Mensagens entre qualquer par de agentes | 10 por minuto |
+
+A delegação também bloqueia ciclos e nunca concede mais autonomia ou orçamento do que o agente delegador possui.
+
+## Dirigir workers em segundo plano (`/vibe`)
+
+No **modo vibe** (somente o adaptador integrado), o agente da conversa vira um **diretor**, com ferramentas somente leitura e cinco verbos de worker. Ele escreve os briefings e verifica os arquivos alterados enquanto até **8 workers em segundo plano** fazem a edição.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Os dois agentes são despachados em paralelo e transmitem no mesmo espaço,
-etiquetados pelo remetente. Como compartilham o checkout do espaço, use isto
-para colaboração — um escrevendo, outro lendo, ou dois agentes raciocinando
-sobre a mesma árvore —, e não para duas edições independentes.
-
-## Fazer fan-out a partir de um pipeline
-
-O pipeline `pr_review` integrado é o exemplo incluído de um fan-out: vários nós revisores são executados ao mesmo tempo a partir de um único gatilho, e um nó **Consolidate (join)** reúne os achados deles em um único relatório. Execute-o na tela de pipelines e cada revisor será despachado em paralelo. Veja [Criar um pipeline](/pt-BR/manual/guias/criar-pipeline/) para desenhar o seu próprio.
-
-:::caution[Atribuir um ticket não despacha nada]
-Atribuir um ticket a um agente registra a propriedade. A única exceção é um ticket atribuído a uma _equipe_, que desperta o líder dessa equipe.
-:::
-
-## Acompanhar a execução
-
-**Observabilidade → Ao vivo** mostra os agentes deste espaço de trabalho enquanto executam, com o que cada um está fazendo, seus tokens e custo, e um controle para interrompê-lo.
-
-## Lidar com conflitos
-
-Entre espaços, cada espaço está no seu próprio branch, então uma colisão aparece como um conflito de merge comum do Git quando você faz merge da segunda pull request.
-
-Dentro de um espaço não há fronteira de branch nem bloqueio: os agentes estão gravando os mesmos arquivos ao vivo, e o perdedor é simplesmente sobrescrito.
-
-Para reduzir colisões em qualquer dos casos:
-
-- Dê a cada agente um escopo distinto — arquivos diferentes, módulos
-  diferentes.
-- Use o grafo de código para verificar o que uma alteração toca antes de
-  despachar. Consulte [Pesquisar código com o grafo de código](/pt-BR/manual/guias/pesquisar-codigo/).
-
-Cada agente em execução gasta tokens do próprio modelo, e um turno interativo normal não tem teto de gastos. Veja [Gerenciar custos](/pt-BR/manual/guias/gerenciar-custos/).
+Workers começam sem histórico da conversa, então bons briefings nomeiam arquivos exatos, comandos e o que significa “concluído”. Workers terminam quando a execução termina e seguem os mesmos guardrails e pedidos de aprovação. Para etapas sequenciais que dependem umas das outras, use um [pipeline](/pt-BR/manual/guias/criar-pipeline/) ou o [Plan Studio](/pt-BR/manual/guias/plan-studio/).
 
 ## Guias relacionados
 
-- [Criar e configurar um agente](/pt-BR/manual/guias/criar-agente/)
-- [Montar uma equipe de agentes](/pt-BR/manual/guias/montar-equipe/)
-- [Gerenciar custos](/pt-BR/manual/guias/gerenciar-custos/)
-- [Consultar a observabilidade](/pt-BR/manual/guias/observabilidade/)
-- [Adicionar repos a um espaço de trabalho](/pt-BR/manual/guias/adicionar-repos/)
+- [Espaços e conversas](/pt-BR/manual/guias/espacos/)
+- [Criar e configurar agentes](/pt-BR/manual/guias/criar-agente/)
+- [Programações e despertares por eventos](/pt-BR/manual/guias/programacoes-e-despertares/)
+- [Custos, observabilidade e diagnósticos](/pt-BR/manual/guias/gerenciar-custos/)
 
 ## Conceitos relacionados
 
-- [Ciclo de vida do despacho de agentes](/pt-BR/manual/conceitos/ciclo-de-vida-do-despacho/)
-- [Sandbox e segurança](/pt-BR/manual/conceitos/sandbox-e-seguranca/)
+- [Como os agentes funcionam](/pt-BR/manual/conceitos/modelo-de-agentes/)
+- [Tickets, pipelines e orquestração](/pt-BR/manual/conceitos/tickets/)

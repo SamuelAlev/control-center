@@ -1,72 +1,44 @@
 ---
 title: Evals und Qualität
-description: Eval-Suites und revisionsgebundene Skill-Kampagnen und wie ihre Nachweise zu deuten sind.
+description: Wie Eval-Suiten für einzelne Aufgaben und an Revisionen gebundene Skill-Kampagnen das Verhalten von Agenten messen und wie du ihre Nachweise sicher liest.
 slug: de-DE/handbuch/konzepte/evals-und-qualitaet
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Observability → Qualität** enthält sowohl Eval-Suites für einzelne Aufgaben
-als auch gepaarte Skill-Kampagnen. Eine Skill-Kampagne misst ein Paket, wie es
-ein bestimmtes Modell und Harness nutzt, nicht die Qualität seines Markdowns
-allein.
+**Observability → Qualität** verfolgt zwei Arten von Qualitätsprüfungen: Einzelaufgaben-**Eval-Suiten** und gepaarte **Skill-Evaluierungskampagnen**.
 
 ## Eval-Suites
 
-Eine **Eval-Suite** ist eine an den Arbeitsbereich gebundene Definition einer
-Aufgabe, die gegen einen Agenten läuft: ein Prompt, ein Zielagent und ein
-Modus, eine optionale Vorbereitung, eine optionale Fixture mit
-festgeschriebenem SHA und eine Liste von Gradern. Grader sind zuerst
-deterministisch; ein Richter mit LLM-Rubrik deckt ab, was diese Prüfungen
-nicht ausdrücken können.
-
-Fünf Starter-Suites werden angelegt, wenn ein Arbeitsbereich entsteht. Sie decken Orchestrierungsvorschläge ab, ein Review, das einen eingebrachten Fehler findet, den Planmodus, der schreibgeschützt bleibt, den Planmodus, der einen Plan erzeugt, und einen Ticket-Roundtrip. Ältere Arbeitsbereiche werden nicht nachträglich angelegt.
-
-Der Reiter Qualität listet jede Suite mit ihren letzten Läufen auf. Der Server kann eine Suite nicht ausführen: **Ausführen** endet mit „Die Suite konnte nicht ausgeführt werden“.
+Eine **Eval-Suite** definiert einen wiederholbaren Test gegen einen Agenten: Prompt, Zielagent und Modus, optionales Fixture an einem festen SHA und Bewerter (deterministische Prüfungen zuerst, ein LLM-Rubrik-Richter für den Rest). Neue Arbeitsbereiche legen fünf Startsuiten an, die Orchestrierungsvorschläge, Bug-Finding-Reviews, den Nur-Lese-Planmodus, Planausgaben und Ticket-Rundläufe abdecken. *(Hinweis: Der Server kann Suiten derzeit nicht direkt ausführen. Ein Klick auf **Ausführen** meldet `"Couldn't run the suite"`.)*
 
 ## Skill-Kampagnen
 
-Eine Kampagne vergleicht zwei Arme unter derselben Aufgabe und
-Ausführungskonfiguration. Der Kandidat fehlt, ist normal verfügbar,
-ausdrücklich geladen oder wird mit einer früheren Revision oder einem festen
-Bestand an Umgebungs-Skills verglichen. Diese beantworten unterschiedliche
-Fragen; erzwungenes Laden ist eine Diagnose, kein Wert für die normale
-Entdeckung. Der
-[Skills-Leitfaden](/de-DE/handbuch/anleitungen/skills-verwalten/#einen-skill-evaluieren)
-erklärt, wie du einen Vergleich wählst und einen budgetierten Lauf
-autorisierst.
+Eine **Skill-Kampagne** misst, ob ein Skill-Paket einem bestimmten Modell und Harness bei einer Aufgabenmenge tatsächlich hilft. Sie ist an den **Hash des gesamten Pakets** (`SKILL.md`, Skripte, Referenzen, Assets) sowie an den Korpus, Adapter, Anbieter und das Modell gebunden. Jede Änderung einer Datei im Skill macht frühere Nachweise ungültig.
 
-Nachweise gehören zu einem exakten **Hash des ganzen Pakets**: `SKILL.md`, Metadaten, Skripte, Referenzen und Assets. Der Server pinnt außerdem Korpus, Adapter, Anbieter und Modell. Das Bearbeiten einer Referenz macht aktuelle Nachweise ungültig, selbst wenn `SKILL.md` unverändert ist. Ein Modellalias erfasst, was angefordert wurde, nicht unveränderliche Anbietergewichte.
+- **Gepaarte Arme:** vergleicht den Kandidaten *abwesend*, *verfügbar*, *erzwungen geladen* (nur diagnostisch), *vorher gegen jetzt* oder *Komposition* gegen eine identische Baseline mit frischem Kontext, Home-Verzeichnis und Fixture je Versuch.
+- **Neun mitgelieferte Korpora:** lokale Pilotaufgaben zu Nutzen, Routing, Sicherheit, Transfer und Komposition (kein öffentlicher Benchmark).
+- **Fortschritt und Wiederherstellung:** übersteht Verbindungsabbrüche; Abbrechen behält Teilergebnisse; Neustarts des Servers markieren unfertige Arbeit als *unterbrochen*, statt Credits stillschweigend erneut auszugeben.
 
-Jeder Versuch bekommt frischen Kontext, Home- und Fixture-Zustand. Gepaarte Arme nutzen dieselbe Richtlinie und dieselben Aufgabenbedingungen, außer der erklärten Skill-Intervention. Ziel-abwesend heißt, dass Metadaten und Dateien des Kandidaten nicht verfügbar sind, nicht dass alle Hintergrundanweisungen oder Skills entfernt wurden.
+## Nachweise vorsichtig lesen
 
-Der Fortschritt übersteht Wiederverbindungen. Abbrechen behält Teilergebnisse, und ein Neustart markiert unvollendete Arbeit als unterbrochen, statt kostenpflichtige Aufrufe stillschweigend zu wiederholen.
+- **Ergebnisse schlagen Behauptungen:** unabhängige Prüfer kontrollieren die entstandenen Artefakte und das Verhalten, nicht den Eigenbericht des Agenten.
+- **Laden ≠ Nutzen:** das Lesen einer Skill-Datei beweist nicht, dass das Modell ihr gefolgt ist.
+- **Wiederholungen ≠ neue Aufgaben:** kleine Stichproben, Teilläufe oder unbekannte Ausgaben ergeben *Keine Entscheidung (nicht genug Nachweise)*. Inkonklusive Ergebnisse gelten nie als Beweis für Sicherheit oder Verbesserung.
+- **Einzelne Regressionen prüfen:** Gesamtgewinne können kaputte Aufgaben oder Nebenwirkungen verbergen. Sicherheitsscan, Laufzeitsicherheit und Nützlichkeit sind drei getrennte Prüfungen.
+- **Inkompatible Konfigurationen nie zusammenwerfen:** Ergebnisse gelten nur für genau das getestete Modell, Harness, die getestete Richtlinie, das Fixture und den Skill-Satz.
 
-## Nachweise zurückhaltend lesen
+## Abschottung und Grenzen
 
-- **Ergebnisse entscheiden über die Korrektheit.** Unabhängige Prüfer kontrollieren Artefakte und resultierendes Verhalten, nicht die Behauptung des Agenten, er sei erfolgreich gewesen.
-- **Laden und Nützlichkeit sind verschieden.** Ein gelesener Dateiinhalt beweist nicht, dass das Modell seine Anweisungen befolgt hat; nicht beobachtbarer Zugriff bleibt unbekannt.
-- **Behalte die passende Vergleichsbasis.** Ein erfolgreicher Kandidatenlauf allein belegt keinen Nutzen. Zähle ignorierte Skills, fehlgeschlagene Versuche und ihre Kosten mit; behalte nicht nur den besten Wiederholungsversuch.
-- **Wiederholungen sind keine neuen Aufgaben.** Kleine Stichproben, fehlende Abdeckung, Identitätsdrift und unbekannte Ausgaben können es nicht rechtfertigen, eine Überarbeitung zu übernehmen. Eine abgeschlossene Kampagne kann dennoch nicht eindeutig sein; das Ausbleiben einer Verbesserung ist kein Beweis für Gleichwertigkeit oder Regression.
-- **Untersuche einzelne Regressionen.** Aggregierte Gewinne dürfen keine geschädigte Aufgabe oder unautorisierte Nebenwirkung verdecken. Ein Sicherheitsscan, die Laufzeitsicherheit und die Nützlichkeit sind getrennte Nachweise.
-- **Fasse unvereinbare Ergebnisse nicht zusammen.** Ein anderes Modell, Harness, eine andere Richtlinie, Fixture oder Skill-Kombination ist eine andere Konfiguration.
+- Unterstützt auf dem **integrierten Harness** und der **Claude CLI** (nicht auf Flottenarbeitern oder Windows).
+- Jeder Versuch läuft in einem abgeschotteten Gast ohne Netzwerk und ohne Zugriff außerhalb seines Fixtures; fehlt die Abschottung, verweigert der Lauf die Ausführung (macOS erzwingt kein hartes Speicherkontingent; Linux erfordert bubblewrap).
+- Nachweis-Exporte sind geschwärzt und begrenzt (`256 KiB` je Versuch, `16 MiB` je Export). Synthetische Sicherheitsprüfungen heben keine Quarantäne auf und zertifizieren keinen Skill als sicher.
 
-Die mitgelieferten Aufgabenkorpora sind neun lokal erstellte Pilotkorpora für Nützlichkeit, Routing und Sicherheit bei einigen Skill-Familien sowie zurückgehaltene Fälle für Transfer und Komposition. Wähle einen, der zum Zweck des Skills passt. Sie sind kein öffentlicher Benchmark und auch kein Nachweis, dass ein installierter Skill nützlich ist.
+## Verwandte Anleitungen
 
-## Grenzen von Ausführung und Nachweisen
-
-- Die Adapter **eingebaute Harness** und **Claude CLI** werden unterstützt. Fleet-Worker und Windows nicht.
-- Jeder Versuch läuft in einem abgeschotteten Gast ohne Netzwerk und ohne Zugriff außerhalb seines Fixtures; Anbieter-Zugangsdaten bleiben auf dem Server. Ein Host ohne Abschottung verweigert den Lauf, statt auf eine Host-Shell zurückzufallen. macOS **erzwingt aber kein hartes Speicherkontingent**; Linux erfordert bubblewrap.
-- Claude CLI läuft mit deaktivierten eigenen Werkzeugen und Umgebungs-Skills und erreicht den Gast nur über die Brücke von Control Center. Eine geänderte CLI-Version oder Werkzeugoberfläche macht den Versuch ungültig.
-- Nachweise eines Versuchs werden geschwärzt und auf 256 KiB begrenzt; ein Export ist auf 16 MiB begrenzt und keine vollständige Wiedergabe privater Quellen.
-- Synthetische Sicherheitsprüfungen beweisen keine Widerstandskraft gegen echten Datenabfluss, heben keine Quarantäne auf und zertifizieren einen Skill nicht als sicher.
+- [Skills und Arbeitsbereichs-Gedächtnis](/de-DE/handbuch/anleitungen/skills-verwalten/)
+- [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/)
 
 ## Verwandte Konzepte
 
-- [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/): die Konfiguration, die eine Suite
-  festschreibt
-- [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/): Kapselung und
-  Autoritätsgrenzen
-- [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/): der Autonomieregler
-- [Kosten und Budgets verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/): Ausgaben, die neben
-  einem Lauf erfasst werden
-- [Observability lesen](/de-DE/handbuch/anleitungen/beobachtbarkeit/): wo der Reiter **Qualität** liegt
+- [Wie Agenten funktionieren](/de-DE/handbuch/konzepte/agentenmodell/)
+- [Sandboxes und Schutzregeln](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/)

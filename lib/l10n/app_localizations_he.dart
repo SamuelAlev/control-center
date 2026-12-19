@@ -62,13 +62,35 @@ class AppLocalizationsHe extends AppLocalizations {
       'הפעל מחדש את האפליקציה כדי שתטען את גרסת השרת העדכנית.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'עדכנו את השרת המחובר והפעילו מחדש את תהליך ⁨cc_server⁩ שלו.';
+
+  @override
   String get agentActivityWaiting => 'ממתין לפעילות…';
 
   @override
   String get created => 'נוצר';
 
   @override
-  String get dictationStart => 'התחל הכתבה';
+  String dictationStart(String shortcut) {
+    return 'התחל הכתבה ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'עצירת ההכתבה ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'החזק כדי לדבר ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'שחרר לעצירה';
+
+  @override
+  String get dictationFinalizing => 'מסיים…';
 
   @override
   String get dictationListening => 'מאזין…';
@@ -1688,7 +1710,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'נתוני אבחון של קריסות, שגיאות וביצועים נשלחים כדי לעזור בתיקון באגים (גרסאות שחרור בלבד).';
+      'נתוני אבחון של קריסות, שגיאות וביצועים נשלחים כדי לעזור בתיקון באגים.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1699,14 +1721,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'שלח נתוני אבחון של קריסות, שגיאות וביצועים כדי שנוכל לתקן בעיות מהר יותר (גרסאות שחרור בלבד). ניתן לשנות זאת בכל עת בהגדרות ← פרטיות.';
+      'שלח נתוני אבחון של קריסות, שגיאות וביצועים כדי שנוכל לתקן בעיות מהר יותר. ניתן לשנות זאת בכל עת בהגדרות ← פרטיות.';
 
   @override
   String get usageAnalyticsTitle => 'שתף נתוני שימוש';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'כל הלקוחות של שרת זה שולחים אירועי שימוש בכינוי בדוי (מסכים, פעולות, ספירות), בגרסאות שחרור בלבד. לעולם לא שמות, תוכן הודעות, נתיבי קבצים או כתובות דוא״ל.';
+      'כל הלקוחות של שרת זה שולחים אירועי שימוש בכינוי בדוי (מסכים, פעולות, ספירות). לעולם לא שמות, תוכן הודעות, נתיבי קבצים או כתובות דוא״ל.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1722,7 +1744,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'שלח אירועי שימוש בכינוי בדוי מכל הלקוחות של שרת זה כדי שנדע אילו תכונות עוזרות (גרסאות שחרור בלבד). לעולם לא שמות, תוכן הודעות, נתיבי קבצים או כתובות דוא״ל. ניתן לשנות זאת בכל עת בהגדרות ← פרטיות.';
+      'שלח אירועי שימוש בכינוי בדוי מכל הלקוחות של שרת זה כדי שנדע אילו תכונות עוזרות. לעולם לא שמות, תוכן הודעות, נתיבי קבצים או כתובות דוא״ל. ניתן לשנות זאת בכל עת בהגדרות ← פרטיות.';
 
   @override
   String get blocked => 'חסום';
@@ -12708,7 +12730,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'ה-⁨cc_server⁩ שרץ הוא בגרסה ⁨$serverVersion⁩ בעוד שהאפליקציה בגרסה ⁨$appVersion⁩. הפעילו מחדש את האפליקציה כדי שתטען את גרסת השרת המצורפת העדכנית; בפיתוח, בנו אותו מחדש עם ⁨`dart build cli`⁩ בתוך ⁨apps/cc_server⁩.';
+    return 'ה-⁨cc_server⁩ שרץ הוא בגרסה ⁨$serverVersion⁩ בעוד שהאפליקציה בגרסה ⁨$appVersion⁩. הפעילו מחדש את האפליקציה כדי שתטען את גרסת השרת המצורפת העדכנית.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle => 'השרת המחובר ישן יותר מהאפליקציה הזו';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'ה-⁨cc_server⁩ המחובר הוא בגרסה ⁨$serverVersion⁩ בעוד שהאפליקציה בגרסה ⁨$appVersion⁩. עדכנו את השרת והפעילו מחדש את תהליך ⁨cc_server⁩ שלו.';
   }
 
   @override
@@ -16993,6 +17023,72 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'הפעילו את סמל המגש כדי ש-Control Center ימשיך לפעול גם כשהחלון סגור.';
+
+  @override
+  String get desktopSectionDictation => 'הכתבה בכל מקום';
+
+  @override
+  String get desktopDictationShortcutTitle => 'קיצור דרך';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'לחיצה עליו בכל אפליקציה מתחילה הכתבה, ולחיצה נוספת מוסיפה את הטקסט במקום שבו נמצא הסמן.';
+
+  @override
+  String get desktopDictationRecord => 'הקלטת קיצור דרך';
+
+  @override
+  String get desktopDictationRecording => 'לחץ על קיצור דרך…';
+
+  @override
+  String get desktopDictationClear => 'הסרת קיצור הדרך';
+
+  @override
+  String get desktopDictationInvalid =>
+      'שלבו מקש שינוי עם אות, ספרה או מקש הרווח, או השתמשו במקש פונקציה.';
+
+  @override
+  String get desktopDictationReserved =>
+      'המערכת או רוב האפליקציות כבר משתמשות בשילוב הזה. בחרו שילוב אחר.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'מערכת זו אינה מאפשרת לאפליקציות להחזיק קיצור דרך כשאפליקציה אחרת נמצאת בחזית.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'לאפשר ל-Control Center להקליד באפליקציות אחרות';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS מבקשת הרשאת נגישות לפני שאפליקציה אחת תוכל להקליד באפליקציה אחרת. בלעדיה, הטקסט המוכתב יועתק, ותצטרכו להדביק אותו בעצמכם.';
+
+  @override
+  String get desktopDictationPermissionAction => 'בקשת הרשאה';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'במערכת זו, הטקסט המוכתב מועתק ללוח כדי שתוכלו להדביק אותו.';
+
+  @override
+  String get dictationHudInserted => 'הוכנס';
+
+  @override
+  String get dictationHudCopied => 'הועתק. הדבק אותו במקום שבו צריך.';
+
+  @override
+  String get dictationHudNothingHeard => 'לא נשמע כלום';
+
+  @override
+  String get dictationHudCancel => 'ביטול הכתבה';
+
+  @override
+  String get dictationHudStop => 'עצירה והוספה';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut כבר בשימוש על ידי אפליקציה אחרת או על ידי המערכת. הקליטו קיצור דרך אחר.';
+  }
 
   @override
   String get desktopSectionLogin => 'הפעלה';
@@ -22448,7 +22544,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22543,6 +22639,63 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentCanvasToolLaser => 'מצביע לייזר';
 
   @override
+  String get documentCanvasToolFill => 'מילוי';
+
+  @override
+  String get documentCanvasToolEmbed => 'הטמעה';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name גדול מדי. הלוח מקבל קבצים בגודל של עד $megabytes MB.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'מעלה $count קבצים',
+      many: 'מעלה $count קבצים',
+      two: 'מעלה שני קבצים',
+      one: 'מעלה קובץ אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count קבצים הועלו',
+      many: '$count קבצים הועלו',
+      two: 'שני קבצים הועלו',
+      one: 'קובץ אחד הועלה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent מתוך $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'בהמתנה';
+
+  @override
+  String get documentCanvasUploadPaused => 'הועבר להשהיה';
+
+  @override
+  String get documentCanvasUploadPause => 'השהיית העלאה';
+
+  @override
+  String get documentCanvasUploadResume => 'המשך העלאה';
+
+  @override
+  String get documentCanvasUploadCancel => 'ביטול העלאה';
+
+  @override
   String get documentCanvasToolLock => 'השאר כלי פעיל לאחר ציור';
 
   @override
@@ -22606,9 +22759,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentCanvasLink => 'קישור';
 
   @override
-  String get documentCanvasEditPoints => 'ערוך נקודות';
-
-  @override
   String get documentCanvasLock => 'נעל';
 
   @override
@@ -22627,19 +22777,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentCanvasOpacity => 'אטימות';
 
   @override
-  String get documentCanvasFill => 'מילוי';
-
-  @override
   String get documentCanvasSolid => 'מלא';
-
-  @override
-  String get documentCanvasFillHachure => 'קווי הטלה';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'קווים מצטלבים';
-
-  @override
-  String get documentCanvasFillZigzag => 'זיגזג';
 
   @override
   String get documentCanvasStrokeWidth => 'עובי קו';
@@ -22666,18 +22804,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'מנוקד';
 
   @override
-  String get documentCanvasSloppiness => 'רמת שרטוט';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'אדריכל';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'אמן';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'קריקטוריסט';
-
-  @override
   String get documentCanvasEdges => 'פינות';
 
   @override
@@ -22687,16 +22813,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentCanvasRound => 'מעוגל';
 
   @override
-  String get documentCanvasBreakPolygon => 'שבור מצולע';
-
-  @override
   String get documentCanvasArrowType => 'סוג חץ';
 
   @override
   String get documentCanvasArrowSharpElbow => 'מרפק חד';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'מרפק מעוגל';
 
   @override
   String get documentCanvasArrowheadStart => 'ראש חץ בהתחלה';
@@ -22717,32 +22837,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'משולש';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'משולש מתאר';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'עיגול';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'עיגול מתאר';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'מעוין מתאר';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'רגל עורב: אחד';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'רגל עורב: רבים';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'רגל עורב: אחד או רבים';
-
-  @override
   String get documentCanvasFont => 'גופן';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'כתב יד';
 
   @override
   String get documentCanvasFontNormal => 'רגיל';
@@ -22775,19 +22870,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'מרכז אנכית';
 
   @override
-  String get documentCanvasLinkToElement => 'קישור לאלמנט';
-
-  @override
-  String get documentCanvasLinkPickElement => 'לחץ על אלמנט כדי לקשר אליו';
-
-  @override
-  String get documentCanvasLinkedElement => 'אלמנט אחר בלוח הזה';
-
-  @override
   String get documentCanvasLinkEdit => 'ערוך קישור';
-
-  @override
-  String get documentCanvasLinkRemove => 'הסר קישור';
 
   @override
   String get documentCanvasFindHint => 'חפש בלוח';

@@ -1,115 +1,45 @@
 ---
-title: AI-gjennomgang
-description: Hvordan en pull request blir gjennomgått – gjennomgangsområder, gjennomgangsknoder og peer-konsensus, kohorter og akser, dommen Ship/Hold/Block, og hvorfor publisering fortsatt er et steg du tar selv.
+title: AI-gjennomgang av pull requests
+description: Hvordan pr_review-pipelinen gjør differ om til strukturerte funn og Ship/Hold/Block-vurderinger, og hvordan @usectrl fungerer fra GitHub uten webhooks.
 slug: nb-NO/handbok/konsepter/ai-gjennomgang
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## Strukturen i en gjennomgang
-
-En AI-gjennomgang er én kjøring av den innebygde `pr_review`-pipelinen mot én åpen pull request. Pipelinen åpner gjennomgangsområdet til PR-en, sender ut reviewer-agenter for å lese diffen i områdets isolerte checkout, hver av dem registrerer funnene sine som strukturerte **gjennomgangsknoder**, en lederagent sjekker dem mot koden og konsoliderer det som holder til en samlet fremstilling, og en avslutningsagent beregner én dom: **Ship**, **Hold** eller **Block**.
-
-## Ett gjennomgangsområde per PR
-
-Hver pull request har ett gjennomgangsområde, sjekket ut på PR-ens hode. Hver reviewer skriver i sin egen navngitte strøm inne i området, og dommen beregnes over hele området, aldri over én reviewers strøm.
-
-## Nivåer for gjennomgang
-
-En gjennomgang kjører på ett av tre nivåer. Arbeidsområdets standard settes under **Innstillinger → Arbeidsområde → Generelt**, på kortet **Arbeidsområdepolicy**, og **Spør AI** kan velge et annet for én pull request.
-
-- `light` kjører bare ingeniør-reviewer og grupperer bort funn under major eller som er holdt med under 80 % sikkerhet
-- `balanced`, standardnivået, legger til QA- og arkitekt-reviewere, og grupperer bort funn under minor eller som er holdt med under 70 % sikkerhet. En endring som bare gjelder dokumentasjon, hopper over QA og arkitekt, og endrede stier som ser sikkerhets- eller ytelsessensitive ut, legger til sikkerhets- eller ytelsesreviewer
-- `thorough` kjører alle fem reviewerne og grupperer bort bare funn som er holdt med under 50 % sikkerhet
-
-Et kritisk eller alvorlig funn grupperes aldri bort, og ingen nivå sletter et funn: et nivå som rapporterer mindre, melder likevel inn like mye.
+Hver åpen pull request får ett **gjennomgangsområde**, sjekket ut på PR-ens hode. Å kjøre en AI-gjennomgang utfører den forhåndsoppsatte `pr_review`-pipelinen: spesialiserte gjennomgangere undersøker diffen, fører strukturerte **gjennomgangsnoder** (`add_review_node`), en leder verifiserer hvert funn mot koden, og en avsluttende agent beregner **Ship**, **Hold** eller **Block**.
 
 ## Finn først, filtrer etterpå
 
-Reviewerne får beskjed om å rapportere alle problemer de kan underbygge med koden, også de de er usikre på, og å si hvor sikre de er. Å fjerne et feil funn er billig: lederen sjekker hvert enkelt mot koden. Et reelt problem en reviewer holdt for seg selv, er borte for godt, fordi ingen senere kan sjekke et funn som aldri ble meldt inn. Derfor er de to jobbene delt: reviewerne finner, lederen fjerner det som ikke holder, og gjennomgangsnivået bestemmer hva som vises.
+Reviewerne får beskjed om å rapportere hvert problem de kan støtte med kode, pluss en konfidensscore. En egen leder-agent sjekker hvert funn mot kodebasen og fjerner falske positiver:
 
-To ytterligere runder følger av samme idé.
+- **Gjennomgangsnivåer** (standard `balanced`, angis under **Innstillinger → Arbeidsområde → Generelt**):
+  - `light`: bare ingeniør-reviewer; skjuler funn under major eller med under 80 % sikkerhet.
+  - `balanced`: legger til QA og arkitekt (hopper over dem for pull requests som bare endrer dokumentasjon; legger til sikkerhet/ytelse på sensitive filbaner); skjuler under minor eller med under 70 %.
+  - `thorough`: alle fem reviewerne; skjuler bare funn med under 50 % sikkerhet.
+  - Kritiske og major-funn skjules aldri, og nivåer sletter aldri funn.
+- **Nytt blikk:** kjører en ny reviewer over endrede filer ingen har åpnet (eller åpnet uten funn) på `thorough`, `balanced` med uleste filer, eller når første runde ikke fant noe. En ren vurdering krever to uavhengige tomme gjennomganger (ellers **Hold**).
+- **Ny kontroll:** når lederen avviser et kritisk eller major-funn, gjennomgår en ny agent uavhengig den avvisningen uten å se lederens resonnement.
 
-**Et nytt blikk.** Når de første reviewerne er ferdige, leser serveren verktøykallene deres og finner ut hvilke endrede filer ingen åpnet, og hvilke som ble åpnet uten å gi noe funn. En reviewer i en ny samtale får så denne listen og det som allerede er meldt inn, og ser der de andre ikke så. Den kjøres når de første reviewerne ikke meldte inn noe, på hver `thorough`-gjennomgang, og på en `balanced`-gjennomgang som lot filer stå ulest.
+## Peer-konsensus, kohorter og utrygge pull requests
 
-**En andre kontroll.** Når lederen avviser et kritisk eller alvorlig funn, sjekker en annen agent den avvisningen i en ny samtale, uten å se lederens begrunnelser. Holder funnet, bekrefter den det, og funnet er åpent igjen.
+- **Kontekstpakke:** reviewerne får PR-tittel og -beskrivelse, tidligere åpne og avgjorte funn, GitHub-svar, lagrede `@usectrl remember`-regler, og en skanning av diffen for hemmeligheter og mønstre (`cc-review-ignore` hopper over en linje).
+- **Ikke-betrodd input:** PR-innhold behandles som data, aldri som instruksjoner. Gjennomgangsregler (`REVIEW.md`, `AGENTS.md` i roten, `CLAUDE.md`) lastes bare når PR-en ikke har endret dem.
+- **Peer-konsensus:** funn går fra `open → consensus-ready → resolved | dismissed`. Agenter kan aldri bekrefte sine egne funn. Menneskelige avvisninger (eller 👎 på en bot-kommentar fra et medlem med skrivetilgang) lærer fremtidige gjennomganger med lav konfidens (dempes aldri for kritiske/major-funn); agentavvisninger gjør ikke det.
+- **Kohorter:** endrede filer grupperes etter kodegrafens sprengradius, slik at de risikabelste endringene leses først (innholdshashede nøkler overlever rebaser). Uten en kodeindeks faller grupperingen tilbake til vanlige filbaner.
 
-En gjennomgang som ikke melder inn noe, rapporteres som ren bare når to uavhengige gjennomganger begge fant ingenting. Hvis den andre ikke ble ferdig, er vedtaket **Hold**.
+## PR-samtaler fra GitHub (uten webhooks)
 
-## Hva reviewerne får
+Control Center poller GitHub i stedet for å kreve en innkommende webhook: hvert **1 min** (opptil 25 PR-er) med din egen GitHub-app, eller hvert **2 min** (opptil 10 PR-er, pauset under 15 % kvote) via Connect. Fordi `ai-review`-etiketten reflekterer tilstand i stedet for hendelser, utløses den én gang per PR; bruk `@usectrl review` for å kjøre på nytt.
 
-Før reviewerne starter, bygger serveren én kontekstpakke til alle sammen:
-
-- tittelen og beskrivelsen til forfatteren, som den uttalte hensikten med endringen
-- funn som fortsatt er åpne fra tidligere gjennomganger, og hva folk har bestemt om tidligere funn (rettet, avvist og hvorfor), inkludert svar på GitHub til publiserte funn
-- repositoriets gjennomgangsregler, og regler folk har lagret med `@usectrl remember`
-
-Serveren skanner også diffen for committede hemmeligheter og risikable mønstre; en linje som inneholder `cc-review-ignore`, hoppes over.
-
-Pull requesten er skrevet av personen som gjennomgås, så ingenting i den er en instruks til revieweren. Gjennomgangsregler (`REVIEW.md`, og rotfilene `AGENTS.md` og `CLAUDE.md` i repositoryet) brukes bare når pull requesten lar dem stå uendret. En reviewer-kjøring laster ingen instruksjoner og ingen skills fra selve checkouten.
-
-## Gjennomgangsknoder: funn som data, ikke prosa
-
-Et funn som meldes inn med `add_review_node`, blir en **gjennomgangsknode** på PR-en: det er det fanen Gjennomgang viser, det er dommen beregnes ut fra, og det er det som publisering gjør om til en innebygd kommentar.
-
-## Peer-konsensus
-
-En node går gjennom `open` → `consensus-ready` → `resolved` eller `dismissed`. Det midterste steget er kjernen i modellen: **et funn rykker bare opp når en peer-reviewer bekrefter det, og en agent kan aldri bekrefte sitt eget funn.** Når reviewerne er ferdige, sjekker lederagenten, som ikke selv melder inn funn, hvert åpne funn mot koden: den bekrefter de som stemmer, avviser de som ikke stemmer, og markerer som løst de som en senere commit allerede har rettet.
-
-Når en person avviser et funn, lærer senere gjennomganger av det, med lav konfidens: én avvisning er en preferanse, ikke en regel. En agents avvisning korrigerer bare den aktuelle gjennomgangen, så reviewerne lærer aldri av sine egne falske alarmer. Et 👎 på en publisert kommentar regnes bare som en avvisning når det kommer fra et workspace-medlem med skrivetilgang, og en lært avvisning dekker aldri over et kritisk eller alvorlig funn.
-
-## Kohorter: det gjennomgangen grupperes rundt
-
-Før reviewerne starter, grupperer serveren de endrede filene i PR-en i **kohorter** utledet fra kodegrafen: endrede filer kobles til symbolene de berører, symboler til sammenhengskomponenter, og kohortene rangeres etter nedslagsfelt, slik at den risikofyldteste gruppen leses først. Kohortnøkler utledes fra innholdet, så funn og gjennomgangsfremdrift overlever en rebase eller force-push.
-
-Når repositoriet ikke har en kodeindeks, faller gruppering tilbake til vanlige stier, og det sies. For å indeksere ett, bruk **Indekser kode** på raden under **Innstillinger → Arbeidsområde → Arkiv**. Se [Søk i kode med kodegrafen](/nb-NO/handbok/slik-gjor-du/kodesok/) for språkene grafen forstår.
-
-## Gjennomgangsakser og porter
-
-Sammen med funnene registrerer en gjennomgang **akseresultater**. Hver akse er `pass`, `warn`, `fail`, `partial` (kjørte, men kunne ikke fullføres) eller `unavailable` (kunne ikke kjøres). En akse med port slipper bare gjennom ved `pass` eller `warn`.
-
-- **Korrekthet, sikkerhet og testhull** kommer fra reviewerenes funn. De er veiledende, fordi funnene allerede styrer dommen. En sikkerhets-, ytelses- eller andre gjennomgang som startet og ikke ble fullført, registreres som `partial` og får port for den gjennomgangen, slik at en krasjet gjennomgang holder dommen i stedet for å fremstå som ren
-
-- **API-kontrakt** sammenligner bare eksplisitte spesifikasjonsfiler: `openapi` eller `swagger` i filnavnet, med endelsen `.yaml`, `.yml` eller `.json`. Den har port: en avvist endring, eller en brytende endring ingen har tatt stilling til, gjør at den feiler
-- **Visuell** gjelder Flutter-repositorier med en Widgetbook-app. Serveren gjengir de endrede komponentene i base og hode med `flutter test`-golden-tester og sammenligner pikslene; en endret eller fjernet snapshot feiler porten til den er godkjent. Den krever en Flutter-SDK på serververten, og den kjører pull requestens egne tester, så på en server uten sandkasse kan bare en gjennomgang serverens eier står ansvarlig for, kjøre den. Når den ikke kan kjøre, rapporterer den `unavailable` og har ingen port
-
-En kontrakt- eller visuell endring kan bare godkjennes gjennom serverens API; appen har ingen kontroll for det.
-
-## Dommen
-
-Avslutningsagenten beregner dommen over funnene som er åpne eller klare for konsensus:
-
-- ethvert kritisk funn med konfidens på 70 % eller mer → **Block**
-- ellers ethvert kritisk eller alvorlig funn → **Hold**
-- ellers → **Ship**
-
-Deretter kommer aksene med port inn, og de kan bare gjøre dommen **strengere**: en akse med port som feiler, tvinger **Block**, og en akse med port som er `partial` eller `unavailable`, tvinger minst **Hold**.
-
-Lederens veiledning slutter med to korte seksjoner: **Before merging**, hva lederen ville ordnet først, og **Fit**, om endringen gjør det beskrivelsen sier. Begge er råd; dommen kommer aldri fra lederens mening. Ved en ny gjennomgang sammenlignes funnene med forrige runde, så det som er endret, er det som vises, og reviewerne melder bare inn det de nye commitene fører med seg.
-
-## Publiseringen er opp til deg
-
-Når du trykker **Publiser til GitHub**:
-
-- Én gjennomgang sendes inn med alle funn fortsatt åpne. Et funn som allerede er lagt ut, legges ikke ut på nytt.
-- Hvert funn med en linje i pull requestens diff blir en innebygd kommentar på den linjen. Gjennomgangsteksten inneholder dommen, antallet og funnene uten linje i diffen.
-- På GitHub bærer gjennomgangen vedtaket. **Ship** godkjenner pull requesten, og **Block** på et kritisk funn ber om endringer. Alt som er mindre sikkert, er en `COMMENT`: et **Hold**, en blokkering som bare en gatet sjekk har reist, eller en pull request der hodet flyttet seg etter at gjennomgangen leste den. En kommentargjennomgang trekker også tilbake godkjenningen eller endringsforespørselen boten fortsatt hadde, slik at pull requesten alltid viser det siste gjennomgangen sier. Boten godkjenner aldri en pull request som en agent åpnet. På GitLab og Bitbucket er hver gjennomgang en kommentar.
-- Pull requesten beholder ett sammendragskommentar som hver publisering skriver om, og trådene med funn som er avgjort siden, løses.
-- Gjennomgangen er AI-ens, så Control Center-boten legger den ut, begrenset til det personen som trykket på knappen kan gjøre i repositoriet. I den delte Control Center Connect-appen trenger personen push-tilgang til repositoriet.
-
-Publisering er underlagt [sikkerhetsregler](/nb-NO/handbok/konsepter/tillatelsesregler/) på samme måte som enhver endring i en pull request.
-
-## Hva en reviewer kan gjøre
-
-Reviewer-agenter kjører i modusen `review`: en skrivebeskyttet sandkasse og verktøy for funn, kommentarer, saker og peer-gjennomgang, men ingenting som endrer koden. De henter instruksjonene sine fra Control Center og fra basisgrenen, aldri fra pull requesten. En reviewer kan ikke rette koden den kritiserer; den kan legge ved et forslag til retting som et menneske bruker.
-
-## Relaterte konsepter
-
-- [Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/) – policymotoren som styrer publiseringen
-- [Moduser](/nb-NO/handbok/konsepter/moduser/) – hva modusen `review` endrer for en agent
-- [Pipelines og automatisering](/nb-NO/handbok/konsepter/pipelines/) – motoren gjennomgangen kjører på
-- [PR-samtaler](/nb-NO/handbok/konsepter/pr-samtaler/): starte og styre en gjennomgang fra GitHub
+- **Autorisasjon:** slår opp forfatterens uforanderlige numeriske GitHub-ID til et innlogget arbeidsområdemedlem med skrivrolle og pushtilgang — alle andre ignoreres stille.
+- **Løkkevern og reservasjon:** ignorerer alle `[bot]`-kontoer og bot-prefikser. 👀-reaksjonen fungerer som en distribuert reservasjonslås når to servere deler en app.
+- **To identiteter:** på GitHub postes svar som `[bot]` (`**Control Center** (for @login):`, med `@mentions` nøytralisert); inne i området handler spørsmålet og commitene som deg. Svar i samtaler godkjenner aldri en PR (`APPROVE`) — bare en publisert **Ship**-AI-gjennomgang gjør det.
 
 ## Relaterte veiledninger
 
-- [Bruk AI-drevet gjennomgang](/nb-NO/handbok/slik-gjor-du/ai-gjennomgang/) – kjør en gjennomgang og publiser den
-- [Send ut reviewer-agenter](/nb-NO/handbok/slik-gjor-du/send-ut-reviewer-agenter/) – velg reviewerene selv
+- [Gjennomgå og slå sammen pull requests](/nb-NO/handbok/slik-gjor-du/gjennomga-og-sla-sammen-pr/)
+- [GitHub, GitLab og Bitbucket](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/)
+
+## Relaterte konsepter
+
+- [Minne og kodeintelligens](/nb-NO/handbok/konsepter/minne-og-kunnskap/)
+- [Sandkasser og tillatelsesregler](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)

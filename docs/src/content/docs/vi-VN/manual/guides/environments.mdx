@@ -1,26 +1,21 @@
 ---
-title: Thiết lập môi trường
-description: Cho mỗi space và pull request một stack đang chạy riêng, với compose, CLI tùy chỉnh, tiến trình được giám sát hoặc ứng dụng máy tính.
+title: Environment phát triển và cổng cục bộ
+description: Định nghĩa một stack đang chạy cho mỗi space và pull request, đồng thời chuyển tiếp cổng terminal tới máy của bạn, trình duyệt, Android hoặc tên miền phát triển.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/moi-truong
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-**Môi trường** là stack đang chạy của một space: các dịch vụ mà một nhánh cần, tách biệt với mọi space khác, hiển thị trong thanh bên và agent có thể truy cập. Pull request cũng có một môi trường, vì mỗi PR vốn đã có space riêng.
+Một **Environment** cấp cho mỗi space (và pull request) các dịch vụ đang chạy, dev server, tác vụ hoặc ứng dụng desktop riêng. Với các dev server tạm thời khởi chạy trong terminal, **chuyển tiếp cổng** sẽ phơi chúng ra cho máy của bạn, trình duyệt đóng kín, trình giả lập Android, hoặc LAN mà không bị trùng.
 
-Quản trị viên không gian làm việc viết **định nghĩa** một lần. Sau đó thành viên nhấn **Bắt đầu** trong phần **Môi trường** của thanh bên space hoặc PR. Định nghĩa nằm trong cơ sở dữ liệu của không gian làm việc, nên một nhánh tính năng không bao giờ thay đổi thứ Control Center chạy, dù các công cụ vẫn chạy mã của nhánh đó.
+Mọi trường định nghĩa và giới hạn đều có trong [Environment và Rig](/vi-VN/so-tay/tham-chieu/moi-truong/).
 
-Mọi trường, loại thành phần và giới hạn đều có trong [tham chiếu định nghĩa môi trường](/vi-VN/so-tay/tham-chieu/moi-truong/).
+## Thiết lập một định nghĩa Environment
 
-## Trước khi bắt đầu
+Một quản trị viên không gian làm việc viết định nghĩa một lần (chủ máy chủ phải lưu hoặc phê duyệt các định nghĩa chạy trên máy chủ host; quản trị viên có thể lưu các định nghĩa chỉ chạy trên VM).
 
-- Viết một định nghĩa cần một quản trị viên không gian làm việc. Một định nghĩa chạy bất kỳ thứ gì trên máy chủ (đặt trên host, một kiểm tra chạy một lệnh, hoặc một tác vụ `provision` hay `archive`) chỉ có thể được lưu hoặc phê duyệt bởi [chủ máy chủ](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ). Một quản trị viên có thể lưu một định nghĩa chạy hoàn toàn trong một VM.
-- Khởi động, dừng hoặc khởi động lại một môi trường cần quyền ghi trên mọi kho mã trong không gian.
-
-## Tạo định nghĩa
-
-1. Mở **Cài đặt → Không gian làm việc → Môi trường**, hoặc nhấp **Thiết lập môi trường** trong mục **Môi trường** của một không gian chưa có môi trường nào.
-2. Nhấp **Định nghĩa mới**, rồi **Định nghĩa trống** hoặc **Tạo bản nháp từ repo**. Bản nháp quét kho mã để tìm tệp compose, `Procfile` và script trong `package.json`, còn bạn xem lại kết quả.
-3. Điền biểu mẫu, hoặc dùng thẻ **JSON**. Một kho compose đơn giản cần chừng này:
+1. Mở **Cài đặt → Không gian làm việc → Môi trường** (hoặc nhấp **Thiết lập môi trường** trong thanh bên của một space).
+2. Nhấp **Định nghĩa mới** → **Định nghĩa trống** hoặc **Tạo bản nháp từ repo** (tự động quét các tệp compose, `Procfile` và script `package.json`).
+3. Chỉnh sửa biểu mẫu hoặc thẻ **JSON**. Một định nghĩa compose tối thiểu trông như sau:
 
    ```jsonc
    {
@@ -31,70 +26,50 @@ Mọi trường, loại thành phần và giới hạn đều có trong [tham ch
    }
    ```
 
-   Mọi thứ khác đều có giá trị mặc định: tệp compose được phát hiện, mọi dịch vụ đều chạy, cổng được gán, điểm cuối HTTP được phát hiện và môi trường được đặt tên theo nhánh. Tham chiếu có [ví dụ](/vi-VN/so-tay/tham-chieu/moi-truong/#ví-dụ) cho một công cụ CLI, một monorepo pnpm và một ứng dụng desktop.
-4. Lưu. Một trường mà trình soạn không thể chấp nhận được liệt kê dưới **Sửa các mục này trước khi lưu**, kèm đường dẫn của nó.
-5. Nhấp **Chạy kiểm thử**. Thao tác này khởi động một môi trường dùng một lần, chờ đến khi sẵn sàng rồi hủy nó.
+4. Nhấp **Lưu**, rồi **Chạy kiểm thử** để khởi động, xác minh và tháo một bản sao dùng một lần.
 
-Để giữ một định nghĩa trong một repo, dùng **Liên kết tệp repo**, gắn từng vai trò của tệp với một kho mã của không gian làm việc dưới **Vai trò trong tệp này**, rồi nhấp **Liên kết và phê duyệt**. Control Center chỉ đọc tệp từ nhánh mặc định và chỉ chạy phiên bản đã được phê duyệt. Một phiên bản mới hơn hiển thị **Có bản cập nhật** và không thay đổi gì cho đến khi ai đó nhấp **Phê duyệt phiên bản này**. **Ghi đè của không gian làm việc** thay đổi các gắn kết vai trò hoặc bất kỳ trường nào khác cho không gian làm việc này; nội dung của chính tệp là chỉ đọc ở đó.
+**Giữ định nghĩa trong repo của bạn:** nhấp **Liên kết tệp repo**, gắn từng vai trò với một repo của không gian làm việc trong **Vai trò trong tệp này**, rồi nhấp **Liên kết và phê duyệt**. Control Center chỉ đọc nhánh mặc định và chỉ chạy phiên bản đã phê duyệt cho đến khi ai đó nhấp **Phê duyệt phiên bản này**.
 
-### Phê duyệt một định nghĩa chạy trên máy chủ
-
-Một định nghĩa chạy trên host phải đợi cho đến khi chủ máy chủ hiện tại đã lưu hoặc phê duyệt nó. Cho đến lúc đó, thành viên thấy "Chủ máy chủ chưa phê duyệt môi trường này, nên nó không thể chạy trên máy chủ này." Với tư cách chủ máy chủ, bạn thấy "Chạy trên máy chủ này. Phê duyệt để cho phép nó khởi động." dưới hàng của nó, cùng **Phê duyệt**, và **Xem xét và phê duyệt** trên một môi trường đang bị giữ.
-
-Một quản trị viên không gian làm việc lưu một định nghĩa như vậy sẽ bị từ chối với thông báo "Chỉ chủ máy chủ mới có thể lưu hoặc phê duyệt một môi trường chạy trên máy chủ host. Quản trị viên không gian làm việc có thể dùng một môi trường chạy trong rig."
+:::note[Phê duyệt host, fork và VM]
+- **Thực thi trên host:** các định nghĩa chạy trên máy chủ host chờ đến khi **chủ sở hữu máy chủ** hiện tại nhấp **Phê duyệt**.
+- **PR từ fork:** các định nghĩa `compose` + `task` chạy fork trong microVM theo mặc định; các định nghĩa khác yêu cầu quản trị viên phê duyệt cho mỗi lần khởi động (đặt `policy.forkPrs` để ghi đè hoặc `deny`).
+- **Đặt VM:** đặt `"placement": "rig"` (hoặc **Placement → In a VM**) cho các stack `compose` + `task` không có quyền truy cập Docker trên host (chỉ registry công khai).
 
 ## Khởi động và dùng một môi trường
 
-1. Trong một không gian hoặc PR, mở mục **Môi trường** của thanh bên và nhấp **Bắt đầu**. Nếu định nghĩa có tùy chọn, chọn chúng trong biểu mẫu.
-2. Theo dõi các thành phần khởi động. Một thành phần cần bạn sẽ hiển thị **Cần thao tác** (xem bên dưới).
-3. Mở một endpoint bằng **Mở trong tab**, **Sao chép URL** hoặc **Mở trong Browser (VM)**. URL có dạng `http://web--fix-login--shop.localhost:7355` và không cần mục hosts.
-4. Làm việc với một thành phần từ hàng của nó: **Nhật ký** mở nhật ký của nó trong một tab, **Khởi động lại** khởi động lại nó, **Mở** mở terminal của một tiến trình, **Chạy** chạy một tác vụ và **Exec** chạy một lệnh trong một dịch vụ.
-5. Nhấp **Dừng** khi bạn xong, hoặc **Hủy bỏ** để xóa môi trường và dữ liệu của nó. **Thêm thao tác môi trường** cũng có **Làm mới**, **Đặt lại dữ liệu** và, với quản trị viên, **Sửa định nghĩa**.
+Trong thanh bên của một space hoặc PR, mở **Môi trường** và nhấp **Bắt đầu** (yêu cầu quyền ghi vào các repo của space).
 
-Một môi trường nhàn rỗi dừng sau 4 giờ theo mặc định. Mỗi terminal của không gian nhận các cổng và URL của môi trường dưới dạng biến `CC_ENV_*`.
+- Endpoint nhận URL `*.localhost` tự động (như `http://web--fix-login--shop.localhost:7355`) với **Mở trong tab**, **Sao chép URL**, và **Mở trong Browser (VM)**.
+- Các thao tác theo từng thành phần: **Nhật ký**, **Khởi động lại**, **Mở** (terminal), **Chạy** (tác vụ), và **Exec**.
+- Nhấp **Dừng** hoặc **Hủy bỏ** khi xong (**Thêm thao tác môi trường** có **Làm mới**, **Đặt lại dữ liệu**, và **Sửa định nghĩa**). Môi trường nhàn rỗi tự dừng sau 4 giờ theo mặc định.
+- Terminal nhận các biến `CC_ENV_*` port và URL. Agent dùng công cụ `cc-env` / `environment_*` (các lệnh trên host thuộc rào chắn **Chạy lệnh trên máy chủ**).
+- **Cần hành động:** nếu một công cụ cần câu trả lời thiết lập, đăng nhập, hoặc Docker, hãy làm theo lời nhắc của terminal hoặc nhấp **Thử lại**. Các lần khởi động agent không bao giờ mở terminal tương tác.
 
-### Khi hiển thị Cần thao tác
+### Script thiết lập và ứng dụng desktop
 
-Công cụ đang đợi một người, không phải bị hỏng:
+- Thêm một `task` với `"when": ["provision"]` hoặc `["archive"]` để chạy thiết lập và gỡ bỏ cho mỗi worktree (ngay cả khi không khởi động Environment). Một tác vụ `provision` thất bại sẽ làm thất bại thiết lập space.
+- Thêm một thành phần `app` trỏ trực tiếp tới một binary desktop đã build (không dùng `open -a`; cấp quyền **Screen Recording** và **Accessibility** cho macOS một lần; không hỗ trợ trên Windows). Dùng **Khởi chạy** hoặc **Dựng lại và khởi chạy lại**; agent điều khiển nó qua `app_use`.
 
-- **Cần thiết lập việc này trên máy chủ**: công cụ cần một câu trả lời, chẳng hạn mật khẩu `sudo`. Nếu định nghĩa cho phép, một tab terminal **Thiết lập môi trường** mở cho người đã nhấn **Bắt đầu**; trả lời ở đó và việc khởi động tiếp tục. Nếu không, nhấp **Chạy trong terminal**, chạy lệnh, rồi **Thử lại**.
-- **Cần bạn đăng nhập**: chạy lệnh đăng nhập mà công cụ hiển thị, rồi **Thử lại**.
-- **Một thứ cần thiết không khả dụng**: khởi động thứ còn thiếu, chẳng hạn Docker, rồi **Thử lại**.
+## Chuyển tiếp cổng từ terminal
 
-Lần khởi động do agent thực hiện không bao giờ mở terminal; nó đợi bạn.
+Khi bạn khởi động dev server (`pnpm dev`, `python -m http.server 8000`) bên trong **Terminal (VM)** của space hoặc terminal trên host, biểu tượng phích cắm ở góc trên bên phải của terminal sẽ có một chấm. Nhấp vào đó để quản lý các chuyển tiếp thuộc space (`3000 → 3000`: cổng guest ở bên trái, cổng cục bộ ở bên phải).
 
-## Chạy script thiết lập của kho mã
+- **Máy tính này:** nhấp **Sao chép URL cục bộ** (`http://localhost:<right-hand port>`, chỉ loopback).
+- **Browser (VM):** mở `localhost:<left-hand port>` (hoặc cổng bên phải đã ánh xạ lại) trong cùng cuộc hội thoại. Không bao giờ bind `--host` hoặc IP LAN cho trình duyệt VM.
+- **Trình giả lập Android:** mở tab **Android** của space sẽ tự động chạy `adb reverse` cho cổng đó (chuyển space sẽ đổi mục tiêu của trình giả lập dùng chung). iOS Simulator dùng trực tiếp loopback của Mac.
+- **Mạng cục bộ:** `…` → **Chia sẻ trên mạng cục bộ** để lộ `<server-ip>:<random port>` (**Chỉ cục bộ** sẽ hoàn tác).
+- **Tên miền dev HTTPS:** `…` → **Đặt tên miền Browser (.test)** ánh xạ một tên `.test` hoặc `.localhost` duy nhất bên trong Browser (VM) với chứng chỉ hợp lệ (`https://myapp.test`).
+- **Chuyển tiếp thủ công & tự động:** tắt **Tự chuyển tiếp cổng** hoặc nhấp **Thêm cổng** để giữ một ánh xạ cố định qua các lần khởi động lại.
 
-Để chạy thiết lập và dọn dẹp với mọi worktree của một kho mã, ngay cả trong các không gian không ai khởi động môi trường, thêm một `task` với `"when": ["provision"]` hoặc `["archive"]`. Một định nghĩa chỉ chứa các tác vụ như vậy không cần vai trò neo. Một tác vụ `provision` thất bại sẽ làm thất bại việc thiết lập của không gian. Xem [tác vụ worktree](/vi-VN/so-tay/tham-chieu/moi-truong/#trình-kích-hoạt-tác-vụ).
-
-## Cho agent dùng môi trường
-
-Agent trong không gian có thể kiểm tra, khởi động và dừng môi trường của nó, đọc nhật ký và chạy tác vụ qua `cc-env` hoặc các công cụ `environment_*`. Chúng chỉ tác động lên môi trường của không gian riêng và không bao giờ có socket Docker. Lệnh chạy trên host thuộc **Chạy lệnh trên máy chủ** trong [chính sách bảo vệ](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/), mục này hỏi trước theo mặc định. Hãy bảo agent đọc endpoint từ `environment_status` thay vì đoán URL.
-
-## Chạy pull request từ fork
-
-Code của một fork là không đáng tin. Theo mặc định, một định nghĩa chỉ gồm các thành phần `compose` và `task` chạy stack của fork trong một microVM mà không hỏi, và mọi định nghĩa khác cần quản trị viên cho mỗi lần khởi động. Đặt `policy.forkPrs` để thay đổi điều đó, hoặc thành `deny` để từ chối fork. [Pull request từ fork](/vi-VN/so-tay/tham-chieu/moi-truong/#pull-request-từ-fork) liệt kê những gì thay đổi với một fork.
-
-## Chạy stack trong một VM
-
-Đặt `"placement": "rig"` (**Vị trí → Trong một VM** trong biểu mẫu) để chạy một định nghĩa chỉ gồm các thành phần `compose` và `task` trong một microVM chuyên dụng cho mỗi không gian, không có socket Docker của host. Khách là arm64 trên Apple Silicon và image phải đến từ một registry công khai. Xem [Đặt trong rig](/vi-VN/so-tay/tham-chieu/moi-truong/#vị-trí-trong-rig).
-
-## Chạy một ứng dụng desktop
-
-1. Thêm một thành phần `app` có `command` là binary đã build. Khởi chạy trực tiếp: với `open -a`, ứng dụng hiện là lỗi ngay sau khi khởi chạy.
-2. Trên máy chủ macOS, cấp cho Control Center **Ghi màn hình** và **Trợ năng** một lần trong Cài đặt hệ thống. Máy chủ cần một phiên đồ họa; ứng dụng desktop không chạy trên Windows.
-3. Nhấp **Khởi chạy** trên hàng của ứng dụng. **Dựng lại và khởi chạy lại** chạy tác vụ `prepare` của nó và ứng dụng một lần nữa.
-
-Agent điều khiển cửa sổ của ứng dụng bằng `app_use`, công cụ này chỉ đến các tiến trình của môi trường này. Lần khởi chạy do agent thực hiện hỏi trước theo mặc định, và đầu vào của agent dừng khi một người đang điều khiển.
+Thay đổi chuyển tiếp yêu cầu quyền ghi vào các repo của space; thành viên chỉ đọc vẫn có thể xem chúng.
 
 ## Hướng dẫn liên quan
 
-- [Dùng space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
-- [Chuyển tiếp cổng từ terminal](/vi-VN/so-tay/huong-dan-thuc-hanh/cong-vm/)
-- [Cho agent một máy để kiểm thử](/vi-VN/so-tay/huong-dan-thuc-hanh/su-dung-rigs/)
-- [Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)
+- [Kiểm thử trên máy dùng một lần (rig)](/vi-VN/so-tay/huong-dan-thuc-hanh/su-dung-rigs/)
+- [Space và hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
+- [Rào chắn và chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)
 
 ## Khái niệm liên quan
 
-- [Ủy quyền](/vi-VN/so-tay/khai-niem/uy-quyen/): ai có thể lưu, phê duyệt và khởi động
-- [Rig và enclosure](/vi-VN/so-tay/khai-niem/rigs/)
+- [Rig (máy dùng một lần)](/vi-VN/so-tay/khai-niem/rigs/)
+- [Tham chiếu Environment và Rig](/vi-VN/so-tay/tham-chieu/moi-truong/)

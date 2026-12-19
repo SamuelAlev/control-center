@@ -1,107 +1,58 @@
 ---
 title: How-to guides
-description: Task-oriented recipes — pick the goal you have and follow the steps.
+description: Step-by-step recipes grouped by workflow — from everyday collaboration to self-hosting.
 ---
 
-Each guide solves **one problem for someone who already knows their way around**. They
-assume you have Control Center installed and a workspace set up, they state a goal in
-the title and they stop when the goal is met.
+Pick the task you want to accomplish. Guides are grouped by role and workflow so you can jump straight to what applies to you.
 
-## Agents
+## Everyday collaboration
 
-- [Create and configure an agent](/manual/guides/create-agent/)
-- [Run agents in parallel](/manual/guides/parallel-agents/)
-- [Build an agent team](/manual/guides/build-team/)
-- [Pursue a goal](/manual/guides/pursue-a-goal/)
-- [Schedules and wakes](/manual/guides/schedules-and-wakes/)
-- [Agents working together](/manual/guides/agents-working-together/)
-- [Direct background workers](/manual/guides/direct-background-workers/)
-- [Manage costs](/manual/guides/manage-costs/)
-- [Read Observability](/manual/guides/observability/)
-- [Diagnose an agent](/manual/guides/agent-diagnostics/)
-- [Tune an agent's tool context](/manual/guides/tune-tool-context/)
-- [Debug a failing test](/manual/guides/debug-a-failing-test/)
-- [Explore data in a kernel](/manual/guides/explore-data-in-a-kernel/)
+For everyone: PMs, designers, and developers.
 
-## Workspaces
+- [Spaces and conversations](/manual/guides/spaces/) — create rooms, chat, steer, `@`-mention, and branch
+- [Documents and canvases](/manual/guides/documents/) — write Markdown docs, sketch whiteboards, and share
+- [Tickets and projects](/manual/guides/manage-tickets/) — create, track, group, and delegate work
+- [Meetings and calendar](/manual/guides/record-meeting/) — record calls with local transcripts and sync Google Calendar
+- [Inbox, notifications, and newsfeed](/manual/guides/triage-inbox/) — triage approvals and PRs, tune alerts, and follow feeds
+- [Personalize the app](/manual/guides/focus-mode/) — themes, fonts, focus mode, soundscapes, and menu bar
 
-- [Add repos to a workspace](/manual/guides/add-repos/)
-- [Invite and manage members](/manual/guides/manage-members/)
-- [Write documents and canvases](/manual/guides/documents/)
-- [Manage workspace memory](/manual/guides/manage-memory/)
-- [Install and manage skills](/manual/guides/manage-skills/)
-- [Search code with the code graph](/manual/guides/code-search/)
-- [Refactor structurally](/manual/guides/structural-refactor/)
-- [Give an agent a machine to test on](/manual/guides/use-rigs/)
-- [Forward ports from a terminal](/manual/guides/vm-ports/)
+## Agents and code
 
-## Pull requests
+For developers working directly with repositories and AI agents.
 
-- [Review and merge a PR](/manual/guides/review-merge-pr/)
-- [Use AI-powered review](/manual/guides/ai-review/)
-- [Dispatch reviewer agents](/manual/guides/dispatch-reviewers/)
-- [Talk to Control Center from a GitHub PR](/manual/guides/github-pr-conversations/)
+- [Create and configure agents](/manual/guides/create-agent/) — custom agents, skills, permissions, and teams
+- [Run agents in parallel and together](/manual/guides/parallel-agents/) — separate spaces, peer asks, delegation, and `/vibe`
+- [Review and merge pull requests](/manual/guides/review-merge-pr/) — diffs, stacks, AI reviews, `@usectrl`, and merging
+- [Add repositories and search code](/manual/guides/add-repos/) — register repos, code graph search, and structural refactors
+- [Dev environments and local ports](/manual/guides/environments/) — per-space stacks and port forwarding
+- [Test on disposable machines (rigs)](/manual/guides/use-rigs/) — browsers, desktops, Android, iOS, and enclosed terminals
+- [Debug code and explore data](/manual/guides/debug-a-failing-test/) — DAP debugger and persistent Python/JS kernels
+- [Skills and workspace memory](/manual/guides/manage-skills/) — install/evaluate skills and curate facts and policies
+- [Model providers and adapters](/manual/guides/adapters/) — connect LLMs, rotate accounts, and tune tool context
+- [Costs, observability, and diagnostics](/manual/guides/manage-costs/) — spend caps, insights, live runs, and troubleshooting
 
-## Messaging
+## Plans, goals, and automation
 
-- [Chat with an agent](/manual/guides/chat-with-agent/)
-- [Use spaces](/manual/guides/spaces/)
-- [Set up environments](/manual/guides/environments/)
-- [@-mention agents](/manual/guides/mention-agents/)
-- [Use plan mode](/manual/guides/plan-mode/)
-- [Branch a conversation](/manual/guides/branch-a-conversation/)
-- [Triage your inbox](/manual/guides/triage-inbox/)
-
-## Pipelines and plans
-
-- [Create a pipeline](/manual/guides/create-pipeline/)
-- [Run a pipeline manually](/manual/guides/run-pipeline/)
-- [Set up pipeline triggers](/manual/guides/pipeline-triggers/)
-- [Monitor pipeline runs](/manual/guides/monitor-pipelines/)
-- [Run an orchestration](/manual/guides/run-orchestration/)
-- [Work in Plan Studio](/manual/guides/plan-studio/)
-
-## Ticketing
-
-- [Create and manage tickets](/manual/guides/manage-tickets/)
-- [Delegate work to agents](/manual/guides/delegate-tickets/)
-- [Organize work with projects](/manual/guides/projects/)
-
-## Meetings and calendar
-
-- [Record and summarize a meeting](/manual/guides/record-meeting/)
-- [Connect a Google Calendar](/manual/guides/connect-calendar/)
-
-## Server and deployment
-
-- [Run a headless server](/manual/guides/run-headless-server/)
-- [Run a Connect server](/manual/guides/run-connect/)
-- [Connect to a remote server](/manual/guides/connect-remote-server/)
-- [Run a fleet worker](/manual/guides/run-fleet-worker/)
-- [Back up and restore](/manual/guides/back-up-and-restore/)
-- [Pair a device](/manual/guides/pair-a-device/)
-- [Use Control Center on your phone](/manual/guides/use-phone/)
-- [Connect an OpenID Connect provider](/manual/guides/sso-oidc/)
-- [Provision users with SCIM](/manual/guides/sso-scim/)
+- [Plan mode and Plan Studio](/manual/guides/plan-studio/) — `/plan`, orchestrations, cost estimates, and playbooks
+- [Long-running goals](/manual/guides/pursue-a-goal/) — multi-run objectives verified by checks and review
+- [Schedules and event wakes](/manual/guides/schedules-and-wakes/) — `/loop`, `/schedule`, and PR/event watches
+- [Pipelines and triggers](/manual/guides/create-pipeline/) — build, trigger, monitor, and retry DAG workflows
 
 ## Integrations
 
-- [Connect a code host](/manual/guides/connect-forges/)
-- [Set up GitHub integration](/manual/guides/github-integration/)
-- [Create the GitHub App](/manual/guides/github-app/)
-- [Set up Linear integration](/manual/guides/linear-integration/)
-- [Set up Slack integration](/manual/guides/slack-integration/)
-- [Link your Slack account](/manual/guides/link-chat-account/)
-- [Customize the chat bot](/manual/guides/customize-chat-bot/)
-- [Use the MCP server](/manual/guides/mcp-server/)
-- [Curate your newsfeed](/manual/guides/newsfeed/)
+- [GitHub, GitLab, and Bitbucket](/manual/guides/connect-forges/) — personal sign-ins, GitHub App, automation tokens, and signing
+- [Linear and external trackers](/manual/guides/linear-integration/) — connect Linear for personal and automated ticket sync
+- [Slack and chat bridges](/manual/guides/slack-integration/) — drive agents and draft tickets from Slack
+- [Connect MCP clients and servers](/manual/guides/mcp-server/) — serve Control Center tools and plug external servers in
 
-## Your environment
+## Team, security, and self-hosting
 
-- [Keep the app in the menu bar](/manual/guides/desktop-app/)
-- [Personalize the app](/manual/guides/personalize/)
-- [Configure notifications](/manual/guides/notifications/)
-- [Use focus mode and soundscapes](/manual/guides/focus-mode/)
-- [Manage adapters and models](/manual/guides/adapters/)
-- [Configure sandbox policies](/manual/guides/sandbox-policies/)
-- [Configure guardrails](/manual/guides/configure-guardrails/)
+For workspace admins and server owners.
+
+- [Members and workspace access](/manual/guides/manage-members/) — invites, roles, repo grants, and ownership transfer
+- [Guardrails and sandbox policies](/manual/guides/configure-guardrails/) — allow/ask/deny rules, templates, and OS sandboxes
+- [Self-host a server and fleet workers](/manual/guides/run-headless-server/) — Docker, binaries, client connections, and `cc_worker`
+- [Phone app and device pairing](/manual/guides/pair-a-device/) — QR pairing and the Remote mobile app
+- [Host Control Center Connect](/manual/guides/run-connect/) — self-host shared OAuth sign-in infrastructure
+- [Back up and restore](/manual/guides/back-up-and-restore/) — live snapshots, moves, and off-host sync
+- [Single sign-on (SSO & SCIM)](/manual/guides/sso-oidc/) — OIDC, SAML 2.0, browser config checks, and SCIM

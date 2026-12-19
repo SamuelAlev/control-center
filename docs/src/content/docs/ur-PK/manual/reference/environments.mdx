@@ -1,616 +1,80 @@
 ---
-title: ماحول کی تعریف
-description: ماحول کی تعریف کا ہر فیلڈ، component کی اقسام، task ٹریگرز، placeholders اور متغیرات، ایجنٹ کمانڈز، ٹولز کے لیے اسٹیٹس کنٹریکٹ، exit codes اور حدیں۔
+title: ماحول اور رِگز
+description: ماحول کی JSON اسکیما، کمپوننٹ کی اقسام، متغیرات، خروج کے کوڈز، فورک کی پالیسیاں، اور رِگ کی سطحیں، ایکشن کے افعال، لائف سائیکل، پورٹس اور ایگریس کی پہلے سے طے شدہ ترتیبات۔
 slug: ur-PK/ہدایت-نامہ/حوالہ/mahol
-sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
+sourceHash: becca1b63629715213cd2036e43308d029bd6bfc
 ---
 
-وہ JSON جو ایڈمن **ترتیبات → ورک اسپیس → ماحول** کے تحت لکھتا ہے، **JSON** ٹیب میں یا کسی جڑی ہوئی ریپو فائل میں۔ ایک لکھنے اور شروع کرنے کے لیے، [ماحول سیٹ اپ کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ماحول/) پر عمل کریں۔
+## ماحول کی تعریف کا JSON
 
-محفوظ کرتے وقت تعریف کو سختی سے جانچا جاتا ہے۔ نامعلوم فیلڈ، غلط قسم کی قدر یا غلط املا والا انتخاب اپنے راستے اور قریب ترین درست نام کے ساتھ مسترد ہوتا ہے، جیسے `repos.app.requird: Unknown field. Did you mean "required"?`۔ سب سے اوپر کا `$schema` قبول ہے۔
+اسے محفوظ کرتے وقت سختی سے جانچا جاتا ہے (اوپری سطح پر `$schema` کی اجازت ہے)۔
 
-## سب سے اوپر کے فیلڈز
-
-| فیلڈ | قسم | پہلے سے طے شدہ | مطلب |
-| --- | --- | --- | --- |
-| `contract` | نمبر | لازمی | ہمیشہ `1` |
-| `name` | سٹرنگ | لازمی | ڈسپلے نام |
-| `repos` | آبجیکٹ | لازمی | [کردار](#کردار)، کم از کم ایک |
-| `components` | فہرست | لازمی | [کمپوننٹس](#کمپوننٹس)، شروع ہونے کی ترتیب میں |
-| `naming` | آبجیکٹ | | [نام دہی](#نام-دہی) |
-| `routing` | آبجیکٹ | `{"mode": "router"}` | [روٹنگ](#روٹنگ) |
-| `options` | فہرست | | [آغاز کے اختیارات](#آغاز-کے-اختیارات) |
-| `env` | آبجیکٹ | | tasks، پراسیسز، ایپس اور اسپیس ٹرمینلز کے متغیرات۔ وہ نام جو آپ مقرر نہیں کر سکتے، دیکھیں [متغیرات](#متغیرات) |
-| `seedFiles` | فہرست | | رجسٹر شدہ checkout سے ہر نئے worktree میں نقل ہونے والے نسبتی راستے، عموماً gitignored فائلیں جیسے `.env`۔ fork کے لیے کبھی نقل نہیں ہوتے |
-| `checks` | فہرست | | [ہوسٹ چیکس](#ہوسٹ-چیکس) |
-| `placement` | `host` یا `rig` | `host` | stack کہاں چلتا ہے۔ دیکھیں [رِگ پلیسمنٹ](#رگ-پلیسمنٹ) |
-| `policy` | آبجیکٹ | | [پالیسی](#پالیسی) |
-
-## کردار
-
-`repos` کردار کے نام (چھوٹے حروف، ہندسے اور `_`، حرف سے شروع ہونے والے) کو ورک اسپیس ریپو سے جوڑتا ہے۔
-
-| فیلڈ | قسم | پہلے سے طے شدہ | مطلب |
-| --- | --- | --- | --- |
-| `repoId` | سٹرنگ | لازمی | ورک اسپیس ریپو۔ جڑی ہوئی ریپو فائل اسے چھوڑ دیتی ہے؛ ورک اسپیس ہر کردار کو **ورک اسپیس اوور رائیڈز** کے تحت جوڑتی ہے |
-| `anchor` | بولین | `false` | وہ اسپیس جو یہ کردار رکھتی ہے ماحول شروع کر سکتی ہے۔ جس تعریف میں شروع کرنے کے لیے کچھ ہو اسے کم از کم ایک anchor درکار ہے۔ اگر دو تعریفیں ایک اسپیس سے ملیں تو ماحول شروع کرنے والا شخص ایک چنتا ہے |
-| `required` | بولین | `false` | stack اس ریپو کے بغیر نہیں چل سکتا |
-| `whenMissing` | `addToSpace`، `useSource` یا `skip` | لازمی کردار کے لیے `addToSpace`، ورنہ `skip` | جب اسپیس میں کردار نہ ہو تو کیا ہوتا ہے۔ `addToSpace` ریپو کو اس کی پہلے سے طے شدہ شاخ پر شامل کرتا ہے۔ `useSource` آپ کا رجسٹر شدہ checkout دیتا ہے (اسے صرف پڑھنے والا سمجھیں؛ rig placement یا `forkPrs: "rig"` کے ساتھ مسترد ہوتا ہے)۔ `skip` اسے غیر مقرر چھوڑ دیتا ہے |
-| `enabledWhen` | آپشن پر شرط | | یہ کردار ماحول کا حصہ صرف اس وقت تک ہے جب تک شرط پوری ہو، مثلاً `opt.app_server == local`۔ بصورت دیگر یہ اسپیس میں شامل نہیں ہوتا اور لازمی نہیں ہوتا، اور `{repo.<role>}` اس اسپیس میں بھی خالی ہوتا ہے جس میں ریپو موجود ہو۔ یہ نہیں بدلتا کہ کردار کن اسپیسز کا anchor ہے |
-
-ایک کمانڈ `repos` میں اعلان کردہ پہلے کردار میں چلتی ہے، جب تک اس کا `cwd` کوئی اور نام نہ دے۔ جب وہ پہلا کردار اسپیس سے غائب ہو سکتا ہو (نہ تو `required` ہے نہ ہی واحد anchor)، تو ہر component کو اپنے کردار کا نام دینا ہوگا۔ وہ component جس کا کردار اختیاری ہو اور اسپیس میں غائب ہو، چھوڑ دیا جاتا ہے: وہ شروع نہیں ہوتا اور اس کے پاس `{port.*}` یا `{url.*}` نہیں ہوتے، اس لیے جو دوسرا component انہیں پڑھتا ہے وہ شروع ہونے میں ناکام ہوتا ہے۔
-
-وہ کمپوننٹ جس کا کردار `enabledWhen` بند کرتا ہے اسی طرح چھوڑ دیا جاتا ہے، ایک استثنا کے ساتھ: `cli` کمپوننٹ پھر بھی شامل رہتا ہے اور آپ کی ہوم ڈائریکٹری سے چلتا ہے، کیونکہ ٹول کو ماحول کے نام سے مخاطب کیا جاتا ہے، فولڈر سے نہیں۔
-
-## نام دہی
-
-| فیلڈ | قسم | پہلے سے طے شدہ | مطلب |
-| --- | --- | --- | --- |
-| `template` | سٹرنگ | `{branch}` | ماحول کا نام۔ PR اسپیس میں نام `pr-<n>` ہوتا ہے |
-| `project` | سٹرنگ | تعریف کا نام | روٹر URLs میں پروجیکٹ کا لیبل۔ چھوٹے حروف، ہندسے اور ہائفن |
-| `maxLength` | نمبر | `31` | سب سے لمبا نام، 1 سے 63۔ لمبے نام hash کے ساتھ مختصر کیے جاتے ہیں |
-| `pool` | آبجیکٹ | | ناموں کا ایک مقررہ سیٹ، ان URLs کے لیے جنہیں آپ پیشگی رجسٹر کرتے ہیں جیسے OAuth redirects: `{"names": "cc{n}", "size": 8}`۔ `names` میں `{n}` ہونا لازمی ہے، `size` کم از کم 1 ہے |
-
-## روٹنگ
-
-| فیلڈ | قسم | پہلے سے طے شدہ | مطلب |
-| --- | --- | --- | --- |
-| `mode` | `router` یا `tool` | `router` | `router`: Control Center کا روٹر `*.localhost` URLs پیش کرتا ہے۔ `tool`: ٹول کا اپنا proxy اس کے ہوسٹ ناموں کو پیش کرتا ہے، جو اس کے اسٹیٹس سے پڑھے جاتے ہیں |
-| `domain` | سٹرنگ | | `tool` کے ساتھ لازمی۔ `.test`، `.localhost` یا `.internal` پر ختم ہونا ضروری ہے۔ اس سے باہر کا رپورٹ شدہ URL ہٹا دیا جاتا ہے |
-| `upstream` | سٹرنگ | | صرف `tool` کے لیے۔ ٹول کے proxy کا loopback `host:port` |
-| `tls` | بولین | `false` | صرف `tool` کے لیے۔ آیا `upstream` TLS استعمال کرتا ہے |
-| `caFile` | سٹرنگ | | صرف `tool` کے لیے۔ CA جو `upstream` کی تصدیق کرتا ہے، ہوم ڈائریکٹری کے تحت |
-
-Control Center کبھی ٹول کے ہوسٹ نام اخذ نہیں کرتا اور کبھی `/etc/hosts` میں ترمیم نہیں کرتا۔
-
-## آغاز کے اختیارات
-
-ہر اختیار **شروع** پر ایک فیلڈ بن جاتا ہے۔
-
-| فیلڈ | قسم | پہلے سے طے شدہ | مطلب |
-| --- | --- | --- | --- |
-| `key` | سٹرنگ | لازمی | چھوٹے حروف، ہندسے اور `_`، 32 حروف تک |
-| `type` | `bool`، `enum`، `multi` یا `string` | `string` | `enum` ایک `values` چنتا ہے، `multi` کئی |
-| `label` | سٹرنگ | کلید | فارم کیا دکھاتا ہے |
-| `values` | فہرست | | `enum` اور `multi` کے لیے لازمی، ورنہ مسترد |
-| `default` | کوئی بھی | | پہلے سے طے شدہ قدر |
-| `agentDefault` | کوئی بھی | | ایجنٹ کے آغاز کے لیے پہلے سے طے شدہ قدر |
-| `visibleWhen` | شرط | | اختیار صرف اس وقت دکھاتا ہے جب اوپر اعلان کردہ کسی اختیار کی شرط پوری ہو، جیسے `opt.mode == desktop`۔ چھپا ہوا اختیار اپنی پہلے سے طے شدہ قدر لیتا ہے، جو بھی بھیجی یا محفوظ کی گئی ہو |
-
-`multi` قدر کاما سے جڑی فہرست کے طور پر پڑھی جاتی ہے۔
-
-## ہوسٹ چیکس
-
-وہ قطاریں جو بتاتی ہیں کہ ہوسٹ تیار ہے یا نہیں، تعریف کے ساتھ اور **شروع** سے پہلے دکھائی جاتی ہیں۔ ہر ایک میں `command` اور `file` میں سے بالکل ایک ہوتا ہے۔ ایک کمانڈ پہلے کردار کے checkout میں ہوسٹ پر زیادہ سے زیادہ 30 سیکنڈ تک چلتی ہے، اور `{home}`، `{repo.<role>}` اور `{source.<role>}` پڑھ سکتی ہے (دونوں checkout ہیں)۔ جو چیک کمانڈ چلاتا ہے وہ تعریف کو [ہوسٹ پر چلنے](#تعریف-کون-محفوظ-کر-سکتا-ہے) والی بنا دیتا ہے۔
-
-| فیلڈ                      | قسم            | مطلب                                                             |
+| اوپری سطح کا فیلڈ | قسم / پہلے سے طے شدہ | مقصد |
 | --- | --- | --- |
-| `id` | سٹرنگ | لازمی، منفرد |
-| `label` | سٹرنگ | کیا دکھانا ہے، پہلے سے طے شدہ طور پر id |
-| `command` | کمانڈ | exit 0 پر پاس ہوتا ہے، یا جب `expectOutput` مل جائے |
-| `expectOutput` | سٹرنگ | stdout پر ایک regular expression۔ صرف `command` کے ساتھ |
-| `file` | سٹرنگ | جب یہ فائل موجود ہو تو پاس ہوتا ہے |
-| `hint` | سٹرنگ | ناکام ہونے پر کیا کریں |
-| `fix` | سٹرنگ | ایک کمانڈ جو نقل کرنے کے لیے پیش کی جاتی ہے |
-
-## پالیسی
-
-| فیلڈ | قسم | پہلے سے طے شدہ | مطلب |
-| --- | --- | --- | --- |
-| `autoCreate` | `off`، `prSpaces` یا `allSpaces` | `off` | ماحول خود بخود کب شروع ہوتے ہیں |
-| `followPrHead` | بولین | `true` | جب PR کا head حرکت کرے تو PR ماحول کو ہم آہنگ اور تازہ کریں |
-| `idleStopMinutes` | نمبر | `240` | اتنی دیر بے کار رہنے کے بعد روکیں۔ `0` بے کار ہونے پر روکنا بند کرتا ہے |
-| `maxRunning` | نمبر | `6` | اس تعریف کے چلتے ہوئے ماحول۔ حد پر، **شروع** سب سے کم حال میں استعمال ہونے والے کو روکنے کی پیشکش کرتا ہے۔ `0` کا مطلب کوئی حد نہیں |
-| `forkPrs` | `rig`، `approval` یا `deny` | دیکھیں [fork pull requests](#فورک-پل-ریکویسٹس) | fork PR کی اسپیس کیسے چلتی ہے |
-| `rigTtlHours` | نمبر | `24` | rig placement پر VM کی عمر، 1 سے 720 |
-
-## کمپوننٹس
-
-ترتیب وار فہرست۔ ہر کمپوننٹ پچھلے کے تیار ہونے کا انتظار کرتا ہے، جب تک `after` دوسروں کا نام نہ دے، اور روکنا الٹ ترتیب میں چلتا ہے۔
-
-| قسم | کون چلاتا ہے | استعمال |
-| --- | --- | --- |
-| `compose` | Control Center کا compose driver | کوئی بھی compose فائل۔ ہر ماحول کے لیے ایک |
-| `cli` | آپ کا ٹول۔ Control Center میپ شدہ افعال بلاتا ہے اور JSON پڑھتا ہے | ایسا ٹول جو اپنا لائف سائیکل، ڈومینز اور ڈیٹا خود سنبھالتا ہے |
-| `process` | Control Center، نگرانی شدہ ٹرمینل سیشن میں | ڈیو سرورز اور ورکرز |
-| `task` | Control Center، ہر ٹرگر پر ایک بار | انسٹال، مائیگریشنز، ٹیسٹ |
-| `app` | Control Center، جب کوئی **ایپ کھولیں** پر کلک کرے | ڈیسک ٹاپ ایپ |
-
-### ہر قسم کے لیے فیلڈز
-
-| فیلڈ                      | قسم            | مطلب                                                             |
-| --- | --- | --- |
-| `kind` | سٹرنگ | لازمی |
-| `id` | سٹرنگ | لازمی، منفرد۔ چھوٹے حروف، ہندسے، `_` اور `-`، حرف سے شروع، 48 حروف تک |
-| `label` | سٹرنگ | کیا دکھانا ہے |
-| `enabledWhen` | شرط | شرط پوری نہ ہو تو کمپوننٹ کو چھوڑ دیتا ہے |
-| `after` | فہرست | پچھلے کے بجائے انتظار کرنے والے کمپوننٹس: پہلے کے وہ کمپوننٹس جو stack کے ساتھ شروع ہوتے ہیں۔ `app` پر نہیں |
-| `cwd` | آبجیکٹ | `{"role": "e2e", "path": "packages/ui"}`۔ دونوں اختیاری۔ `path` worktree کے اندر رہتا ہے |
-| `env` | آبجیکٹ | اس کمپوننٹ کے متغیرات۔ یہ تعریف کے `env` کو اووررائیڈ کرتے ہیں |
-
-`process`، `task` اور `app` `port` (ایک پورٹ کا نام، جیسے `"web"`) یا `ports` (فہرست) بھی لیتے ہیں۔ Control Center نمبر چنتا ہے۔ `compose` اور `cli` دونوں سے انکار کرتے ہیں: compose کے پورٹس compose فائل سے آتے ہیں، اور ٹول اپنے پورٹس خود رپورٹ کرتا ہے۔
-
-### `compose`
-
-| فیلڈ | قسم | پہلے سے طے شدہ | مطلب |
-| --- | --- | --- | --- |
-| `file` | سٹرنگ | دریافت شدہ | compose فائل، ریپو کے نسبت سے |
-| `services` | فہرست | ہر سروس | چلانے والی سروسز |
-| `build` | بولین | `true` | شروع اور تازہ کاری پر images بنائیں |
-| `healthchecks` | آبجیکٹ | | سروس کا نام سے argv، جیسے `{"postgres": ["pg_isready", "-U", "postgres"]}`۔ اپنا healthcheck نہ رکھنے والی سروس اگلے کمپوننٹ کو روکنے دیتی ہے۔ اس کے بغیر، چلتا ہوا container تیار شمار ہوتا ہے |
-| `http` | فہرست | جانچا جاتا ہے | وہ سروسز جن کے پورٹس HTTP ہیں |
-| `timeout` | نمبر | `300` | تیار ہونے کے انتظار کے سیکنڈ |
-
-ہر آغاز اور تازہ کاری `up` کو `--remove-orphans` کے ساتھ چلاتی ہے، تاکہ فائل سے ہٹائی گئی سروس رک جائے اور اپنا پورٹ آزاد کرے۔ Compose پورٹس صرف `127.0.0.1` سے باندھے جاتے ہیں۔
-
-### `cli`
-
-| فیلڈ | قسم | پہلے سے طے شدہ | مطلب |
-| --- | --- | --- | --- |
-| `verbs` | آبجیکٹ | لازمی | فعل سے کمانڈ۔ `create`، `status` اور `destroy` لازمی ہیں۔ اس کے علاوہ `start`، `stop`، `reset`، `list`، `logs`، `exec` |
-| `statusMap` | آبجیکٹ | | ٹول کا اپنا `status` JSON کیسے پڑھا جائے۔ اس کے بغیر `status` کو [نیٹو کنٹریکٹ](#اسٹیٹس-کنٹریکٹ) چھاپنا ہوگا |
-| `keepsDataOnStop` | بولین | `true` | `false` بے کار ہونے پر روکنا بند کرتا ہے اور **روکیں** میں ڈیٹا ضائع ہونے کی انتباہ شامل کرتا ہے |
-| `readyTimeout` | نمبر | `600` | تیار ہونے کے لیے `status` کو پولنگ کے سیکنڈ |
-| `timeouts` | آبجیکٹ | | ہر فعل کے سیکنڈ، جیسے `{"create": 900}` |
-| `interactive` | فہرست | | وہ افعال جو `create`، `start` اور `reset` میں سے ہیں اور ٹرمینل پر ان پٹ مانگ سکتے ہیں۔ دیکھیں [خروج کے کوڈز](#خروج-کے-کوڈز) |
-| `agentPassthrough` | آبجیکٹ | | ٹول کی وہ کمانڈز جو ایجنٹ چلا سکتے ہیں۔ دیکھیں [ایجنٹ پاس تھرو](#ایجنٹ-پاس-تھرو) |
-
-فعل کا رویہ:
-
-- Control Center اس اسٹیٹس سے جو وہ پڑھتا ہے `create` یا `start` چنتا ہے: `missing` کو `create` کی طرف لے جاتا ہے، `stopped` اور `failed` کو `start` کی طرف۔
-- ناکام ہونے والا `destroy` پھر بھی ماحول ہٹا دیتا ہے جب `status` بعد میں `missing` رپورٹ کرے۔
-- `list` کے ساتھ، ایک ماحول جو ٹول نے کھو دیا ہو اسے گم شدہ نشان زد کیا جاتا ہے جب اس کا نام `list` میں نہ ہو اور `status` پھر `missing` کہے۔ جو آؤٹ پٹ فہرست کے طور پر نہ پڑھا جا سکے وہ کچھ نہیں بدلتا۔
-- `logs` کو `{service}`، `{tail}` اور `{follow}` ملتے ہیں۔ `exec` کو `{service}` اور `{command}` ملتے ہیں۔ `{service}` ایک لفظ ہونا لازمی ہے جو `-` سے شروع نہ ہو، اور ان سروسز میں سے ایک ہو جنہیں ٹول نے آخری بار رپورٹ کیا، اگر اس نے کوئی رپورٹ کی ہو۔
-
-`statusMap` ٹول کا JSON JSON pointers کے ساتھ پڑھتا ہے، جہاں `*` ہر آئٹم سے ملتا ہے:
-
-| فیلڈ | مطلب |
-| --- | --- |
-| `state` | لازمی۔ ترتیب وار اصول، پہلا مماثل جیتتا ہے: `{"when": <condition>, "state": "ready", "message": "…"}`۔ `when` کے بغیر اصول ہمیشہ مماثل ہوتا ہے |
-| `detail` | `{/pointer}` متبادلات والا متن |
-| `warnings` | `{"when": <condition>, "message": "…"}` |
-| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
-| `services` | سروس کے ناموں کا pointer |
-| `list` | `list` آؤٹ پٹ کے ناموں کا pointer |
-| `missingErrorCodes` | وہ error codes جن کا مطلب ہے ماحول موجود نہیں |
-
-ایک شرط `{"path": "/p", "equals": value}` ہے، یا `{"any": "/p", "where": {…}}` یا `{"none": "/p", "where": {…}}`۔
-
-### `process`
-
-| فیلڈ | قسم | پہلے سے طے شدہ | مطلب |
-| --- | --- | --- | --- |
-| `command` یا `script` | کمانڈ | لازمی | کیا چلانا ہے |
-| `endpoint` | آبجیکٹ | | `{"role": "web", "label": "…", "primary": true}`۔ اعلان کردہ پورٹ درکار ہے۔ پراسیس کو ایک URL دیتا ہے اور `{url.<role>}` دستیاب کرتا ہے۔ ہر ماحول کا ایک primary |
-| `ready` | آبجیکٹ | | `http` (مکمل URL)، `tcp` (`host:port`) یا `logMatch` (regular expression)، ساتھ `expectBelow` (HTTP اسٹیٹس جس سے کم ہو تو اپ سمجھا جاتا ہے، 200 سے 600، پہلے سے طے شدہ 500) اور `timeout` (سیکنڈ، پہلے سے طے شدہ 120)۔ اس کے بغیر، شروع ہونا تیار شمار ہوتا ہے |
-| `restart` | `on-failure`، `always` یا `never` | `on-failure` | `on-failure` backoff کے ساتھ دوبارہ شروع کرتا ہے اور بار بار ناکامی کے بعد ہار مان لیتا ہے |
-| `restartOn` | فہرست | | گلوبز۔ ایک سنک جو کسی مماثل راستے کو بدلے، پروسیس کو دوبارہ شروع کرتا ہے |
-
-جس پروسیس کا پورٹ ہو اسے `PORT` اور `HOST=127.0.0.1` بھی ملتے ہیں۔ ہر پروسیس ایک ٹرمینل ٹیب ہے؛ ٹیب بند کرنے سے پروسیس نہیں رکتا۔
-
-### `task`
-
-| فیلڈ | قسم | پہلے سے طے شدہ | مطلب |
-| --- | --- | --- | --- |
-| `command` یا `script` | کمانڈ | لازمی | کیا چلانا ہے |
-| `when` | فہرست | لازمی | [ٹرگرز](#ٹاسک-ٹرگرز) |
-| `onChange` | فہرست | | `change` ٹرگر کے لیے گلوبز |
-| `timeout` | نمبر | `300`، یا `archive` کے ساتھ `120` | سیکنڈ |
-
-### `app`
-
-| فیلڈ | قسم | پہلے سے طے شدہ | مطلب |
-| --- | --- | --- | --- |
-| `command` یا `script` | کمانڈ | لازمی | وہ بائنری جسے لانچ کرنا ہے۔ اسے براہ راست لانچ کریں: `open -a` پروسیس ٹری سے باہر رہ جاتا ہے اور ایپ ناکام دکھائی دیتی ہے |
-| `prepare` | سٹرنگ | | ایک ٹاسک جو ہر لانچ سے پہلے چلتا ہے، جیسے بلڈ |
-| `isolate` | `home` | | ایک نجی ہوم، `HOME`، `XDG_*` اور `CFFIXED_USER_HOME` کے ذریعے، تاکہ دو اسپیسز کی نقلیں ساتھ ساتھ چل سکیں۔ یہ صرف لانچ ہونے والے پروسیس پر لاگو ہوتا ہے۔ `NSUserDefaults` الگ نہیں ہوتا |
-| `input` | `background` یا `foreground` | `background` | ایجنٹ کا ان پٹ کیسے پہنچتا ہے: پروسیس کو بھیجا جائے، یا ونڈو کو فعال کر کے کرسر لے لیا جائے |
-
-ایک ایپ صرف **ایپ کھولیں** (یا `environment_launch_app`) پر شروع ہوتی ہے۔ `enabledWhen` ایپ اور اس کے `prepare` ٹاسک پر لاگو ہوتا ہے۔ جب تک اس کے process group کا کوئی پروسیس چلتا ہے، یہ چلتی ہوئی شمار ہوتی ہے۔ اگر لانچ کے تقریباً 5 سیکنڈ کے اندر سب کچھ ختم ہو جائے تو یہ آخری لاگ لائنوں کے ساتھ ناکام دکھائی دیتی ہے؛ اس کے بعد صاف خروج بند ہونا دکھاتا ہے اور کریش آخری لاگ لائنیں دکھاتا ہے، اور دونوں صورتوں میں یہ دوبارہ شروع نہیں ہوتی۔ سرور کے ری اسٹارٹ پر یہ بند ہو جاتی ہے، اور بیکار ہونے پر رکنا اسے متاثر نہیں کرتا۔
-
-ایپس macOS اور Linux پر کام کرتی ہیں، Windows پر نہیں۔ macOS پر سرور کو **اسکرین ریکارڈنگ** اور **رسائی** درکار ہے، اور ہوسٹ پر GUI سیشن ہونا ضروری ہے۔
-
-## ٹاسک ٹرگرز
-
-| ٹرگر | کب چلتا ہے |
-| --- | --- |
-| `provision` | جب کسی کردار کا ورک ٹری کسی بھی اسپیس میں بنتا ہے، ماحول کے ساتھ یا اس کے بغیر |
-| `create` | ہر ماحول میں ایک بار، اور ری سیٹ کے بعد دوبارہ |
-| `start` | ہر شروع پر |
-| `change` | سنک کے بعد، جب بدلا ہوا پاتھ `onChange` سے ملے |
-| `manual` | درخواست پر: **چلائیں**، `cc-env run <id>` یا `environment_run_task` |
-| `archive` | کردار کا ورک ٹری ختم ہونے سے ٹھیک پہلے |
-
-`provision` اور `archive` ورک ٹری کی پیروی کرتے ہیں، ماحول کی نہیں:
-
-| | `provision` | `archive` |
-| --- | --- | --- |
-| ناکامی پر | پروویژننگ ناکام ہوتی ہے اور worktree ختم ہوتا ہے | درج ہوتا ہے، حذف کرنے کو کبھی نہیں روکتا |
-| ڈیفالٹ ٹائم آؤٹ | 5 منٹ | 2 منٹ |
-| دیکھتا ہے | `CC_WORKSPACE_PATH`، `CC_ROOT_PATH`، `CC_SPACE_ID`، `CC_SPACE_NAME`، `CC_SPACE_KIND`، `CC_REPO_NAME` | وہی |
-
-- یہ `{name}`، `{port.*}`، `{url.*}`، `{opt.*}` یا `enabledWhen` استعمال نہیں کر سکتے، اور انہیں تعریف کا `env` نہیں ملتا۔
-- کسی ریپو کے لیے صرف ایک تعریف `provision` اور `archive` ٹاسکس رکھ سکتی ہے۔
-- ٹاسک اپنے `cwd` کردار کے ورک ٹری کے لیے چلتا ہے۔
-- **ٹیسٹ چلائیں** `CC_SCRIPT_TEST=1` سیٹ کرتا ہے۔ دوبارہ کوشش ایک صاف ورک ٹری سے شروع ہوتی ہے۔
-- یہ تعریف کو، اس کے placement سے قطع نظر، [ہوسٹ پر چلنے](#تعریف-کون-محفوظ-کر-سکتا-ہے) والی بنا دیتے ہیں۔
-
-کسی شروع میں کچھ کرنے کو نہ ہو تو ٹاسک **بیکار** پڑھا جاتا ہے اور اس شروع کے مراحل میں درج نہیں ہوتا۔
-
-## کمانڈز
-
-| شکل | چلتا ہے |
-| --- | --- |
-| `["pnpm", "dev", "--port", "{port.web}"]` | argv، کوئی شیل نہیں |
-| argv فہرست کے اندر `{ "if": "<condition>", "args": [...] }` | یہ دلائل صرف اس صورت میں جب شرط درست ہو |
-| `"pnpm install && pnpm dev"` یا `{ "shell": "…" }` | `bash -lc` |
-| `"script": ["line 1", "line 2"]` (`command` کی جگہ) | `bash -lc`، ایک کے بعد دوسری لائن |
-
-پلیس ہولڈرز صرف argv میں پھیلتے ہیں۔ شیل متن کے اندر، یا inline script متن کے اندر (`sh -c`، `python -c`، `node -e` اور اس جیسے)، پلیس ہولڈر قبول نہیں ہوتا: اس کے بجائے `CC_ENV_*` متغیر پڑھیں۔ کسی حصہ لینے والے جزو میں نامعلوم پلیس ہولڈر کوئی بھی چیز چلنے سے پہلے شروع کو روک دیتا ہے۔
-
-شرط `opt.seed`، `!opt.seed`، `repo.web`، `opt.mode == desktop` یا `opt.mode != desktop` ہوتی ہے۔ غائب قدر غلط شمار ہوتی ہے۔ `cli` verbs میں `interactive` درست ہوتا ہے جب verb ٹرمینل پر چل رہا ہو، اور `service` اور `follow` وہ قدریں ہیں جو `logs` وصول کرتا ہے۔
-
-## پلیس ہولڈرز
-
-| پلیس ہولڈر | قدر |
-| --- | --- |
-| `{name}` | ماحول کا نام |
-| `{id}` | ماحول کا id |
-| `{branch}` | برانچ |
-| `{stateDir}` | ماحول کی state ڈائریکٹری |
-| `{home}` | سرور صارف کی ہوم ڈائریکٹری |
-| `{repo.<role>}` | کردار کا ورک ٹری، یا `useSource` کے ساتھ آپ کا چیک آؤٹ |
-| `{source.<role>}` | کردار کا رجسٹر کیا ہوا چیک آؤٹ |
-| `{port.<key>}` | ایک اعلان کردہ پورٹ |
-| `{port.<service>.<port>}` | کمپوز سروس کا ہوسٹ پورٹ، جیسے `{port.postgres.5432}` |
-| `{url.<role>}` | ایک پروسیس اینڈ پوائنٹ کا URL |
-| `{opt.<key>}` | ایک شروع کرنے کا آپشن |
-
-## متغیرات
-
-ہر کمانڈ اور اسپیس ٹرمینل کو یہ ملتے ہیں:
-
-| متغیر | قدر |
-| --- | --- |
-| `CC_ENV_NAME`، `CC_ENV_ID`، `CC_ENV_BRANCH`، `CC_ENV_STATE_DIR`، `CC_ENV_HOME` | پلیس ہولڈرز کی طرح |
-| `CC_ENV_URL` | بنیادی اینڈ پوائنٹ کا URL |
-| `CC_ENV_PORT_<KEY>` | ہر پورٹ، جیسے `CC_ENV_PORT_WEB` یا `CC_ENV_PORT_POSTGRES_5432` |
-| `CC_ENV_URL_<ROLE>` | ہر اینڈ پوائنٹ کا URL |
-| `CC_ENV_OPT_<KEY>` | ہر آپشن |
-| `CC_ENV_REPO_<ROLE>`، `CC_ENV_SOURCE_<ROLE>` | ہر کردار کا ورک ٹری اور چیک آؤٹ |
-| `CC_WORKSPACE_PATH`، `CC_ROOT_PATH` | کمانڈ کا اپنا ورک ٹری اور چیک آؤٹ |
-| `CC_SPACE_ID`، `CC_SPACE_NAME`، `CC_SPACE_KIND`، `CC_SPACE_REPOS` | اسپیس۔ `CC_SPACE_REPOS` JSON ہے |
-| `CC_PR_NUMBER`، `CC_PR_REPO`، `CC_PR_HEAD_SHA`، `CC_PR_IS_FORK` | PR اسپیسز میں |
-| `COMPOSE_PROJECT_NAME`، `COMPOSE_FILE` | compose جزو کے ساتھ، تاکہ ٹاسک میں `docker compose exec` درست پروجیکٹ تک پہنچے |
-| `CC_ENV_INTERACTIVE=1` | جب verb ٹرمینل پر چل رہا ہو |
-| `CC_ENV_TEST=1`، `CC_SCRIPT_TEST=1` | **ٹیسٹ چلائیں** کے دوران |
-
-کلیدیں بڑے حروف میں لکھی جاتی ہیں، اور حروف اور ہندسوں کے علاوہ ہر چیز `_` بن جاتی ہے۔ `env` میں آپ `PATH`، `HOME`، کوئی بھی `CC_*` نام، یا وہ متغیر سیٹ نہیں کر سکتے جو کسی پروسیس کے لوڈ ہونے والے کوڈ کو بدلتا ہو (`LD_*`، `DYLD_*`، `GIT_*`، `BASH_ENV`، `PYTHONPATH`، `NODE_OPTIONS` اور اس جیسے)۔ `NODE_OPTIONS` کی اجازت ہے جب یہ صرف `--max-old-space-size` یا `--max-semi-space-size` سیٹ کرے۔
-
-## پورٹس اور URLs
-
-- ہوسٹ پورٹس 42000 سے 49999 تک آتے ہیں، فی اسپیس 32 کے بلاکس میں، اور ماحول کی زندگی بھر ایک جیسے رہتے ہیں۔
-- HTTP اینڈ پوائنٹس کو سرور کے راؤٹر پر ایک URL ملتا ہے، جو loopback کے ایک پورٹ پر سنتا ہے: `http://<endpoint>--<name>--<project>.localhost:<router port>`، جیسے `http://web--fix-login--shop.localhost:7355`۔ Browser (VM) میں `https://web--fix-login--shop.localhost/` اسی راستے تک پہنچتا ہے۔
-- پورا لیبل 63 حروف کے اندر رہتا ہے؛ لمبے نام ہیش کے ساتھ مختصر کیے جاتے ہیں۔
-- دو اینڈ پوائنٹس کا کوئی مشترکہ parent domain نہیں، اس لیے ایک کوکی دونوں تک نہیں جا سکتی۔
-- سینڈ باکس ایجنٹس اپنے پورٹس تک براہ راست پہنچتے ہیں اور اپنے ماحول کے ہوسٹ نیمز تک رن کے پراکسی کے ذریعے۔
-
-## رگ پلیسمنٹ
-
-`"placement": "rig"` ایک وقف microVM میں `compose` اور `task` اجزا چلاتا ہے۔ `process`، `cli` یا `app` اجزا والی تعریف مسترد ہو جاتی ہے۔ compose فائل بغیر تبدیلی کے چلتی ہے، بغیر ہوسٹ Docker socket کے اور بغیر آپریٹر کریڈینشلز کے۔ ورک ٹری براہ راست mount ہوتا ہے۔
-
-| حد | قدر |
-| --- | --- |
-| آرکیٹیکچر | Apple Silicon پر arm64 گیسٹس؛ صرف amd64 والی images نہیں چلیں گی |
-| رجسٹریز | نیٹ ورک رسائی صرف ان رجسٹریز تک محدود ہے جن کی اسٹیک کی images کو ضرورت ہے۔ معروف عوامی رجسٹریز سے باہر کی image VM بوٹ سے پہلے مسترد ہو جاتی ہے؛ عوامی رجسٹری پر نجی ریپوزٹری pull کے وقت ناکام ہوتی ہے |
-| بیس images | جو Dockerfile اپنی بیس image کو کسی متغیر کے ذریعے نامزد کرتا ہے، اس کی منصوبہ بندی نہیں ہو سکتی |
-| ڈسک | ہر image اور volume کے لیے 16 GiB، ناقابلِ تبدیل |
-| میموری، vCPUs | 4096 MB، 4 |
-| عمر | `policy.rigTtlHours`، ڈیفالٹ 24 گھنٹے |
-| پہلا بوٹ | ہر image pull کرتا ہے؛ رکا ہوا rig اپنی ڈسک رکھتا ہے |
-
-## فورک پل ریکویسٹس
-
-| `policy.forkPrs` | اثر | ڈیفالٹ برائے |
-| --- | --- | --- |
-| `rig` | compose فائل بغیر پوچھے VM میں چلتی ہے | صرف `compose` اور `task` کمپوننٹس والی تعریفیں |
-| `approval` | ہر شروع کو ایک ورک اسپیس ایڈمن درکار ہے۔ ایک منظوری ایک head commit کا احاطہ کرتی ہے؛ fork کا head بدل جائے تو ماحول رک جاتا ہے | باقی ہر تعریف |
-| `deny` | مسترد | کوئی نہیں |
-
-- fork کے لیے `seedFiles` کبھی کاپی نہیں ہوتیں۔ وہ compose فائل جو کسی ایسی فائل کو bind کرے، غائب فائل کا نام لے کر رپورٹ کرتی ہے۔
-- `provision` اور `archive` ٹاسکس چھوڑ دیے جاتے ہیں، الا یہ کہ پالیسی `rig` ہو، تب وہ VM میں چلتے ہیں۔
-- ہوسٹ placement پر fork کی compose فائل مسترد ہوتی ہے جب وہ اپنے کنٹینرز سے آگے پہنچے: `privileged`، ہوسٹ یا `container:` namespaces، Docker socket کا bind، `devices`، `volumes_from`، binds، build contexts یا `env_file`s جو اسپیس کے ورک ٹریز سے باہر ہوں، `build.ssh`، فائل سے secrets اور configs، بیرونی volumes اور networks، اضافی capabilities، `no-new-privileges` کے علاوہ `security_opt`، remote `include`، اور allowlist میں نہ ہونے والی کوئی بھی key۔ دوسری اسپیسز پر یہ صرف انتباہ دیتی ہیں۔
-
-## تعریف کون محفوظ کر سکتا ہے
-
-ایک تعریف **ہوسٹ پر چلتی ہے** جب اس کا ہوسٹ placement ہو، کوئی check جو کمانڈ چلائے، یا `provision` یا `archive` ٹاسک ہو۔
-
-| عمل | کون |
-| --- | --- |
-| ہوسٹ پر چلنے والی تعریف محفوظ یا منظور کریں، بشمول کسی linked فائل کا نیا ورژن | [سرور کا مالک](/ur-PK/ہدایت-نامہ/تصورات/اجازت/#سرور-کا-مالک) |
-| مکمل طور پر rig میں چلنے والی تعریف محفوظ یا منظور کریں | ایک ورک اسپیس ایڈمن |
-| ماحول شروع، بند، ری اسٹارٹ، ری سیٹ یا ختم کرنا، یا اس کے پروسیس ٹرمینلز کھولنا | وہ ممبرز جنہیں اسپیس کے ہر ظاہر ہونے والے ریپو تک رائٹ رسائی ہو |
-| ماحول کی نگرانی کرنا | وہ ممبرز جنہیں اسپیس تک ریڈ رسائی ہو |
-
-ہوسٹ پر چلنے والی تعریف صرف اس وقت چلتی ہے جب موجودہ سرور مالک نے اسے محفوظ یا منظور کیا ہو۔ جسے پچھلے مالک نے محفوظ کیا تھا وہ منظوری کا انتظار کرتی ہے۔
-
-ایک linked ریپو فائل صرف ڈیفالٹ برانچ سے پڑھی جاتی ہے۔ نیا ورژن **اپ ڈیٹ دستیاب** دکھاتا ہے اور منظور ہونے تک کچھ نہیں بدلتا۔
-
-## ایجنٹس
-
-ایک اسپیس میں اہل تعریف والے رن کو اپنے `PATH` پر `cc-env` ملتا ہے۔ اسپیس رن سے آتی ہے۔
-
-| کمانڈ | ٹول | کام |
-| --- | --- | --- |
-| `cc-env status` | `environment_status` | حالت، اینڈ پوائنٹس اور اجزا |
-| `cc-env up` | `environment_up` | شروع |
-| `cc-env down` | `environment_down` | بند |
-| `cc-env reset` | `environment_reset` | ڈیٹا ری سیٹ |
-| `cc-env destroy` | `environment_destroy` | ختم |
-| `cc-env restart <process>` | `environment_restart` | ایک پروسیس یا سروس ری اسٹارٹ |
-| `cc-env logs <name>` | `environment_logs` | لاگ پڑھنا |
-| `cc-env exec <service> -- <cmd>` | `environment_exec` | ایک سروس میں کمانڈ چلانا |
-| `cc-env run <task> -- <args>` | `environment_run_task` | ایک ٹاسک چلانا |
-| | `environment_launch_app` | ایپ لانچ کرنا |
-| | `environment_stop_app` | ایپ روکنا |
-
-`status` اور `logs` کے علاوہ ہر کمانڈ **میزبان پر کمانڈز چلائیں** (`hostExecution`) کا اعلان کرتی ہے، جو ڈیفالٹ طور پر پہلے پوچھتی ہے اور صرف پڑھنے والے موڈز میں مسترد ہوتی ہے۔ up، down، reset، destroy اور restart **انکلوژر چلائیں (رگ)** (`enclosureControl`) کا بھی اعلان کرتے ہیں۔ `cc-env` اور `docker` شم Windows پر دستیاب نہیں۔
-
-### شم `docker`
-
-کمپوز کمپوننٹ کے ساتھ، `docker compose` ہوسٹ پر صرف اسی ماحول کے اپنے compose پروجیکٹ تک پہنچتا ہے، ان سب-کمانڈز اور آپشنز کے ساتھ۔ کوئی اور چیز exit 5 کے ساتھ ختم ہوتی ہے اور پیغام آتا ہے: “not available in Control Center agent runs”۔
-
-| سب-کمانڈ | آپشنز |
-| --- | --- |
-| `ps` | `-a`، `--all`، `-q`، `--quiet`، `--services`، `--no-trunc`، `--format`، `--status` |
-| `logs` | `-n`، `--tail`، `-t`، `--timestamps`، `--no-color`، `--no-log-prefix`، `--since`، `--until` |
-| `exec` | `-T`، `--no-tty`، `--no-TTY` (ہمیشہ TTY کے بغیر) |
-| `port` | `--protocol`، `--index` |
-| `restart` | `-t`، `--timeout`، `--no-deps` |
-| `top` | کوئی نہیں |
-
-کوئی بھی flag سب-کمانڈ سے پہلے نہیں آ سکتا، اور ہر آپشن الگ سے پورا لکھا جاتا ہے۔
-
-### ایجنٹ پاس تھرو
-
-`cli` جزو پر `agentPassthrough` بلاک ایجنٹس کو ٹول براہ راست چلانے دیتا ہے۔ ہر کمانڈ ہوسٹ پر چلتی ہے اور **میزبان پر کمانڈز چلائیں** کا اعلان کرتی ہے۔
-
-```jsonc
-"agentPassthrough": {
-  "binary": "acme",
-  "allow": [
-    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
-    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
-    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
-      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
-  ]
-}
-```
-
-| فیلڈ | مطلب |
-| --- | --- |
-| `binary` | صرف کمانڈ کا نام |
-| `allow[].argv` | وہ ابتدائی دلائل جن سے مماثلت ہو۔ `a\|b` دونوں میں سے کسی ایک سے مماثل ہوتا ہے |
-| `allow[].maps` | وہ آپریشن جس کی پالیسی لاگو ہوتی ہے (`status`، `up`، `logs` …) |
-| `allow[].positionalName` | اس دلیل کا انڈیکس جو اس اسپیس کے ماحول کے نام پر مجبور ہو |
-| `allow[].nameFilter` | JSON آؤٹ پٹ کو اس ماحول تک فلٹر کریں |
-| `allow[].pathFlags` | وہ flags جن کی قدریں رن کے ورک ٹریز کے اندر حل ہونی چاہئیں |
-| `allow[].denyFlags` | مسترد شدہ flags |
-
-جو کمانڈ کسی قاعدے سے مماثل نہ ہو وہ exit 5 کے ساتھ ختم ہوتی ہے۔
-
-## اسٹیٹس کنٹریکٹ
-
-`statusMap` کے بغیر `cli` جزو `cc-env/1` کی توقع رکھتا ہے۔ `status` stdout پر ایک JSON آبجیکٹ پرنٹ کرتا ہے:
-
-```json
-{
-  "state": "ready",
-  "detail": "migrations applied, HTTP 200",
-  "endpoints": [
-    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
-    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
-  ],
-  "services": ["server", "postgres"],
-  "needsRecreate": false,
-  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
-}
-```
-
-- `state` کی قدر `ready`، `starting`، `stopped`، `failed`، `missing` یا `degraded` ہوتی ہے۔ `missing` کو exit 0 کے ساتھ رپورٹ کریں: ناکام `status` `failed` شمار ہوتا ہے۔
-- صرف `state` درکار ہے۔ نامعلوم فیلڈز نظر انداز ہوتی ہیں۔ جو آؤٹ پٹ پارس نہ ہو سکے وہ خام متن کے ساتھ degraded دکھائی دیتا ہے۔
-- URL کو loopback، `*.localhost` یا `routing.domain` کے تحت ہونا چاہیے، ورنہ چھوڑ دیا جاتا ہے۔
-- `needsRecreate: true` **دوبارہ بنائیں** دکھاتا ہے، جو ڈیٹا ضائع کرتا ہے۔ Control Center اس پر خود کبھی عمل نہیں کرتا۔
-- `list` ناموں کا JSON array پرنٹ کرتا ہے، یا ایسے objects کا جن میں `name` ہو۔
-
-### خروج کے کوڈز
-
-یہ ہر verb اور ٹاسک پر لاگو ہوتے ہیں۔
-
-| کوڈ | مطلب |
-| --- | --- |
-| 0 | ٹھیک |
-| 3 | ٹرمینل پر ایک جواب درکار ہے، جیسے `sudo` کا پاس ورڈ۔ `interactive` میں verb **ماحول کا سیٹ اپ** ٹرمینل ٹیب پر دوبارہ چلتا ہے، اس شخص کے لیے جس نے **شروع** دبایا تھا، `CC_ENV_INTERACTIVE=1` کے ساتھ، اور exit 0 پر شروع جاری رہتا ہے (ٹرمینل 20 منٹ بعد ہار مان لیتا ہے)۔ ورنہ **ٹرمینل میں چلائیں** ایک اسپیس ٹرمینل کھولتا ہے جس میں ٹول کا `command` ٹائپ ہو چکا ہوتا ہے مگر چلایا نہیں جاتا۔ Control Center کبھی `sudo` نہیں چلاتا اور کسی prompt کا جواب نہیں دیتا |
-| 4 | سائن ان درکار ہے۔ ٹول کی `command` بتاتی ہے کہ کیسے |
-| 5 | جس چیز پر یہ انحصار کرتا ہے وہ دستیاب نہیں، جیسے کوئی کنٹینر رن ٹائم جو نہیں چل رہا |
-| دیگر | ناکامی |
-
-کوڈز 3، 4 اور 5 ناکامیاں نہیں ہیں: ماحول **کارروائی درکار ہے** پڑھتا ہے، اور اگلا شروع وہیں سے جاری ہوتا ہے جہاں یہ رکا تھا۔ ایجنٹ کی طرف سے، یا خودکار شروع، کبھی ٹرمینل نہیں کھولتی۔
-
-### پیش رفت کی لائنیں
-
-پیش رفت stderr پر لائن سے الگ JSON کے طور پر جاتی ہے:
-
-```json
-{"type":"step","id":"images","label":"Pull images","state":"running"}
-{"type":"log","stream":"stdout","line":"postgres Pulled"}
-{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
-{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
-{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
-```
-
-| قسم | اثر |
-| --- | --- |
-| `step` | جزو کی قطار کے نیچے دکھایا جاتا ہے۔ `state` ہے `pending`، `running` (ڈیفالٹ)، `done` یا `failed`۔ ایک ہی `id` والا قدم (string یا number، یا اس کے بغیر ایک ہی `label`) پہلے والے قدم کی جگہ لیتا ہے؛ ids کے بغیر ہر نیا قدم پچھلے کو ختم کر دیتا ہے۔ جب کمانڈ ختم ہوتی ہے تو چلتا ہوا قدم اسی طرح ختم ہوتا ہے جیسے کمانڈ ختم ہوئی |
-| `log` | سادہ آؤٹ پٹ کی ایک لائن |
-| `note` | رن کے آؤٹ پٹ میں جاتا ہے۔ `"level": "warn"` ماحول پر ایک انتباہ کے طور پر بھی رہتا ہے |
-| `error` | آخری لائن کے طور پر، ایک ساخت یافتہ خرابی جس میں `command` کاپی کرنے کے لیے پیش ہوتی ہے اور آؤٹ پٹ کی آخری 12 لائنیں۔ اس کے بغیر stderr کی آخری 20 لائنیں دکھائی جاتی ہیں |
-
-جو JSON نہ ہو وہ سادہ لاگ آؤٹ پٹ ہے۔
-
-## مثالیں
-
-### Compose ایپ
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "shop" },
-  "seedFiles": [".env"],
-  "components": [
-    { "kind": "compose", "id": "stack",
-      "services": ["postgres", "web"],
-      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
-    { "kind": "task", "id": "migrate", "when": ["create", "change"],
-      "onChange": ["db/migrations/**"],
-      "command": "docker compose exec -T web bin/migrate" },
-    { "kind": "task", "id": "test", "when": ["manual"],
-      "command": "docker compose exec -T web bin/test" }
-  ]
-}
-```
-
-### کسٹم CLI
-
-ایک فرضی `acme` ٹول جو اپنے کنٹینرز، ڈومینز اور TLS کا مالک ہے۔ Control Center `{name}` فراہم کرتا ہے اور باقی سب `status` سے سیکھتا ہے۔
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Acme",
-  "repos": {
-    "server": { "repoId": "<server>", "anchor": true, "required": true },
-    "web": { "repoId": "<web>", "anchor": true }
-  },
-  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
-               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
-  "components": [
-    { "kind": "cli", "id": "acme",
-      "verbs": {
-        "create":  ["acme", "env", "create", "{name}",
-                    { "if": "!interactive", "args": ["--json"] },
-                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
-        "start":   ["acme", "env", "start", "{name}"],
-        "stop":    ["acme", "env", "stop", "{name}"],
-        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
-        "reset":   ["acme", "env", "reset-db", "{name}"],
-        "status":  ["acme", "env", "status", "{name}", "--json"],
-        "list":    ["acme", "env", "ls", "--json"],
-        "logs":    ["acme", "env", "logs", "{name}",
-                    { "if": "service", "args": ["{service}"] },
-                    "--tail", "{tail}",
-                    { "if": "follow", "args": ["--follow"] }],
-        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
-      },
-      "interactive": ["create"],
-      "keepsDataOnStop": false,
-      "statusMap": {
-        "state": [
-          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
-          { "when": { "none": "/status/containers", "where": { "state": "running" } },
-            "state": "stopped" },
-          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
-          { "state": "starting" }
-        ],
-        "detail": "phase: {/status/phase}",
-        "warnings": [
-          { "when": { "path": "/status/dnsWorking", "equals": false },
-            "message": "Not resolvable on this host" }
-        ],
-        "endpoints": [
-          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
-          { "role": "db", "hostPort": "/ports/db" }
-        ],
-        "services": "/status/containers/*/service",
-        "list": "/*/slug",
-        "missingErrorCodes": ["env.not-found"]
-      } }
-  ]
-}
-```
-
-### pnpm مونو ریپو
-
-صرف پروسیسز اور ٹاسکس، کوئی کنٹینر نہیں۔ ویب ایپ `{url.api}` کے ذریعے API تک پہنچتی ہے۔
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Monorepo",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "mono" },
-  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
-  "components": [
-    { "kind": "task", "id": "install", "when": ["provision", "change"],
-      "onChange": ["pnpm-lock.yaml"],
-      "command": ["pnpm", "install", "--frozen-lockfile"] },
-    { "kind": "process", "id": "api", "label": "API", "port": "api",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "dev"],
-      "endpoint": { "role": "api" },
-      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
-      "restartOn": ["pnpm-lock.yaml"] },
-    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "db:seed"] },
-    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
-      "cwd": { "path": "apps/web" },
-      "env": { "API_URL": "{url.api}" },
-      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
-      "endpoint": { "role": "web", "primary": true },
-      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
-    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
-  ]
-}
-```
-
-### ڈیسک ٹاپ ایپ
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Studio",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [
-    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
-    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
-      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
-      "isolate": "home" }
-  ]
-}
-```
-
-### صرف ورک ٹری ٹاسکس
-
-ایک ریپو جس میں کوئی اسٹیک نہ ہو اسے anchor کردار کی ضرورت نہیں۔
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Web",
-  "repos": { "app": { "repoId": "<id>" } },
-  "components": [
-    { "kind": "task", "id": "setup", "when": ["provision"],
-      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
-  ]
-}
-```
+| `contract` | `1` *(لازمی)* | اسکیما کا ورژن |
+| `name` | `string` *(لازمی)* | ڈسپلے نام |
+| `repos` | `object` *(لازمی)* | کردار کا نقشہ (`repoId`, `anchor`, `required`, `whenMissing`: `addToSpace`\|`useSource`\|`skip`, `enabledWhen`) |
+| `components` | `list` *(لازمی)* | ترتیب وار فہرست (`compose`, `cli`, `process`, `task`, `app`)۔ عام فیلڈز: `kind`, `id`, `label`, `enabledWhen`, `after`, `cwd`, `env`, `port`/`ports` *(process/task/app)* |
+| `naming` | `object` | `template` (`{branch}`), `project`, `maxLength` (`31`, 1–63), `pool` (`{names, size}`) |
+| `routing` | `object` | `mode` (`router` \| `tool`), `domain` (`.test`/`.localhost`/`.internal`), `upstream`, `tls`, `caFile` |
+| `options` | `list` | اسٹارٹ فارم کے فیلڈز (`key`, `type`: `bool`\|`enum`\|`multi`\|`string`, `label`, `values`, `default`, `agentDefault`, `visibleWhen`) |
+| `env` / `seedFiles` | `object` / `list` | مشترکہ متغیرات (`PATH`, `HOME`, `CC_*`, `LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` کو اووررائیڈ نہیں کیا جا سکتا، سوائے heap flags کے) / checkout سے کاپی ہونے والے gitignored راستے (forks پر چھوڑ دیے جاتے ہیں) |
+| `checks` | `list` | ہوسٹ کی تیاری کی جانچیں (`id`, `label`, `command` + `expectOutput` یا `file`, `hint`, `fix`) |
+| `placement` | `host` \| `rig` | پہلے سے طے شدہ `host`۔ `rig` صرف `compose` + `task` کی اجازت دیتا ہے (Apple Silicon پر arm64، عوامی رجسٹریز، 16 GiB ڈسک، 4096 MB / 4 vCPU) |
+| `policy` | `object` | `autoCreate` (`off`\|`prSpaces`\|`allSpaces`), `followPrHead` (`true`), `idleStopMinutes` (`240`), `maxRunning` (`6`), `forkPrs` (`rig`\|`approval`\|`deny`), `rigTtlHours` (`24`, 1–720) |
+
+### کمپوننٹ کی اقسام
+
+- **`compose`:** `file` (خودکار طور پر دریافت ہوتی ہے)، `services`، `build` (`true`)، `healthchecks`، `http`، `timeout` (`300s`)۔ یہ `127.0.0.1` سے بائنڈ ہوتا ہے اور `--remove-orphans` چلاتا ہے۔
+- **`cli`:** `verbs` (`create`، `status`، `destroy` لازمی؛ اختیاری `start`، `stop`، `reset`، `list`، `logs`، `exec`)، `statusMap` (JSON pointers)، `keepsDataOnStop` (`true`)، `readyTimeout` (`600s`)، `timeouts`، `interactive`، `agentPassthrough`۔
+- **`process`:** `command`/`script`، `endpoint` (`{role, label, primary}`)، `ready` (`http`/`tcp`/`logMatch`، `expectBelow` 500، `timeout` 120s)، `restart` (`on-failure`\|`always`\|`never`)، `restartOn`۔
+- **`task`:** `command`/`script`، `when` (`provision`، `create`، `start`، `change`، `manual`، `archive`)، `onChange`، `timeout` (`300s`؛ `archive` کے لیے `120s`)۔ `provision`/`archive` worktree کی پیروی کرتے ہیں اور سرور کے مالک کا تقاضا کرتے ہیں۔
+- **`app`:** `command`/`script` (ڈائریکٹ بائنری، `open -a` نہیں)، `prepare`، `isolate` (`home`)، `input` (`background`\|`foreground`)۔ صرف macOS اور Linux۔
+
+### پلیس ہولڈرز، متغیرات اور ایجنٹ CLI
+
+- **پلیس ہولڈرز (صرف argv):** `{name}`, `{id}`, `{branch}`, `{stateDir}`, `{home}`, `{repo.<role>}`, `{source.<role>}`, `{port.<key>}`, `{port.<service>.<port>}`, `{url.<role>}`, `{opt.<key>}`۔
+- **ماحول کے متغیرات:** `CC_ENV_NAME/ID/BRANCH/STATE_DIR/HOME/URL`, `CC_ENV_PORT_<KEY>`, `CC_ENV_URL_<ROLE>`, `CC_ENV_OPT_<KEY>`, `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>`, `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID/NAME/KIND/REPOS`, `CC_PR_NUMBER/REPO/HEAD_SHA/IS_FORK`, `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE`, `CC_ENV_INTERACTIVE`, `CC_ENV_TEST`, `CC_SCRIPT_TEST`۔
+- **راؤٹر URLs اور پورٹس:** پورٹس `42000–49999` (فی اسپیس 32)؛ URLs `http://<endpoint>--<name>--<project>.localhost:<port>` (Browser VM میں `https://…`)۔
+- **Exit codes (`cc-env/1`):** `0` OK، `3` interactive terminal درکار، `4` sign-in درکار، `5` dependency دستیاب نہیں، باقی سب ناکامی۔ پیش رفت stderr پر ہر سطر میں ایک JSON (`step`, `log`, `note`, `error`) کی شکل میں خارج ہوتی ہے۔
+- **`cc-env` اور `docker` shim:** `status`, `up`, `down`, `reset`, `destroy`, `restart`, `logs`, `exec`, `run`۔ `docker compose` میں `ps`، `logs`، `exec -T`، `port`، `restart`، `top` کی اجازت ہے (صرف اسی پروجیکٹ تک محدود)۔
+- **کون محفوظ کرتا اور منظوری دیتا ہے:** ہوسٹ پر عمل درآمد کی تعریفوں کے لیے **سرور مالک** درکار ہے؛ صرف رِگ والی تعریفوں کے لیے **ورک اسپیس ایڈمن** درکار ہے؛ start/stop/restart کے لیے ریپو لکھنے کی رسائی درکار ہے۔
+
+## رِگز
+
+### سطحیں، امیجز اور ڈیفالٹس
+
+| سطح | بیک اینڈ | میموری / vCPU | سخت TTL / آئیڈل | محدود ایگریس |
+| --- | --- | --- | --- | :---: |
+| **ٹرمینل** | `smolvm` (`ubuntu:26.04`) | `512 MB` / `2` | `8 h` / `45 min` | ہاں |
+| **براؤزر** (`chromium`\|`firefox`\|`webkit`) | `smolvm` (`debian:trixie-slim`) | `2048 MB` (Chrome)، `2560 MB` (FF/WK) / `2` | `2 h` / `15 min` | ہاں |
+| **کمپیوٹر** | `qemu-hvf` / `qemu-kvm` (qcow2 XFCE) | `4096 MB` / `4` | `2 h` / `15 min` | ہاں |
+| **Android** | `android-emulator` (ADB) | `4096 MB` / `4` | `2 h` / `15 min` | نہیں |
+| **iOS سمیولیٹر** | `ios-simulator` (CoreSimulator + WDA) | `4096 MB` / `4` | `2 h` / `15 min` | نہیں |
+| **ایپ ونڈو** | `host-window` (macOS/Linux) | — | — | نہیں |
+| **ماحول** | `smolvm` | `4096 MB` / `4` (16 GiB ڈسک) | `rigTtlHours` (`24 h`) | ہاں |
+
+میزبان کی RAM کا پہلے سے طے شدہ بجٹ **12 GB** ہے (روکی ہوئی VMs بھی شمار ہوتی ہیں)۔ ورک اسپیس کی فی ترتیبات: `rigs.smolvm.execImage`, `rigs.smolvm.browserImage`, `rigs.browser.egressHosts` (100 تک exact/wildcard hosts)۔
+
+### ایکشن verbs اور انتظامی ٹولز
+
+- **`computer_use`:** `screenshot`, `cursor_position`, `mouse_move`, `left/right/middle/double/triple_click`, `left_mouse_down/up`, `left_click_drag`, `scroll`, `key`, `hold_key`, `type`, `wait`, `set_display`, `clipboard_read/write`۔
+- **`browser_use`:** `navigate`, `reload`, `stop_loading`, `click`, `fill`, `type`, `key`, `scroll`, `mouse_move`, `drag`, `left_mouse_down/up`, `extract` (`a11y`\|`dom`\|`console`), `screenshot`, `set_viewport`, `history`, `wait_for`, `clipboard_read/write`, `evaluate` (≤12 KiB), `tabs`, `network`, `cookies_clear`, `permission_respond`۔
+- **`mobile_use`:** `tap`, `swipe`, `type`, `key`, `rotate`, `screenshot`, `ui_dump`, `install_apk`, `start/stop/clear_app_data/uninstall_app`, `open_url`, `shell` (argv)۔
+- **`ios_use`:** `tap`, `swipe`, `type`, `key`, `home`, `lock`, `unlock`, `rotate`, `screenshot`, `ui_dump`, `install_app`, `start/stop/uninstall_app`, `open_url`, `spawn` (argv)۔
+- **`app_use`:** `list_windows`, `read_ui`, `select_window`، اور `computer_use` کے verbs میں سے `set_display`/`clipboard_*` کے علاوہ باقی سب۔
+- **انتظامی ٹولز:** `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`۔
+
+### پورٹس، ایگریس، کلپ بورڈ، لائف سائیکل اور اسٹوریج
+
+- **محفوظ گیسٹ پورٹس:** `7911` (ٹرمینل ملٹی پلیکسر)، `9222`/`9223` (براؤزر خودکار عمل)، `80`/`443` (براؤزر ڈیولپمنٹ ڈومینز)۔ آٹو فارورڈ ہر ~4s میں دریافت کرتا ہے، فی رِگ زیادہ سے زیادہ **16** پورٹس؛ ڈیولپمنٹ ڈومینز `*.test`/`*.localhost` استعمال کرتے ہیں اور مقامی EC P-256 CA (`<dataDir>/rigs/tls/`) کے ساتھ۔
+- **ایگریس کے ڈیفالٹس:** ٹرمینل = ڈیولپمنٹ بیس لائن + apt + repo forge؛ براؤزر = `usectrl.dev` + `rigs.browser.egressHosts`؛ کمپیوٹر = خالی؛ ماحول = امیج رجسٹریز؛ موبائل = غیر محدود۔
+- **کلپ بورڈ اور فائل راؤٹس:** `GET`/`POST /rig/clipboard/<rigId>` (≤16 MB امیج)، `POST`/`GET /rig/files/<rigId>` (≤64 فائلیں، ہر ایک ≤256 MB، ≤512 MB فی ڈراپ)۔ ڈراپ ڈائریکٹریز: `~/Drops` (ڈیسک ٹاپ)، `~/drops` (ٹرمینل)، `/tmp/cc-drops` (براؤزر)۔
+- **مراحل اور بندش کی وجوہات:** `provisioning`، `ready`، `parked`، `closing`، `closed` (30 دن کا آڈٹ)، `failed`۔ بندش کی وجوہات: `requested`، `idleTimeout`، `memoryPressure`، `ttlExpired`، `conversationEnded`، `workspaceGone`، `serverShutdown`، `backendFailure`۔
+- **اسٹوریج اور ایونٹس:** `rig_sessions`، `rig_action_log` (ٹائپ کیا گیا متن صرف لمبائی اور hash کی شکل میں محفوظ ہوتا ہے)؛ `rigs/{images,smolvm,smolvm-packs,tls,run}/`؛ ایونٹس `RigClosedEvent`، `RigControlChanged`، `RigReaped`۔
 
 ## مزید دیکھیں
 
-- [ماحول سیٹ اپ کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ماحول/)
-- [رگز کا حوالہ](/ur-PK/ہدایت-نامہ/حوالہ/رگز/)
-- [اجازت](/ur-PK/ہدایت-نامہ/تصورات/اجازت/)
-- [گارڈریلز کنفیگر کریں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/گارڈریلز-کنفیگر-کریں/)
+- [ڈیولپمنٹ ماحول اور لوکل پورٹس](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/ماحول/)
+- [ضائع ہونے والی مشینوں پر ٹیسٹ کریں (رِگز)](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/رگز-استعمال-کریں/)
+- [رِگز (ضائع ہونے والی مشینیں)](/ur-PK/ہدایت-نامہ/تصورات/رگز/)

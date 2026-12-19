@@ -1,170 +1,57 @@
 ---
-title: Bac à sable et sécurité
-description: Ce qui limite réellement un agent dans Control Center aujourd’hui, jusqu’où va le bac à sable du système d’exploitation et quelles frontières tiennent sur un hôte dépourvu de backend.
+title: Bacs à sable et garde-fous
+description: Comment des couches de confinement indépendantes limitent le rayon d'action d'un agent, comment fonctionne le moteur de politiques unifié autoriser/demander/refuser, et comment les poussées passent par Control Center.
 slug: fr-CA/manuel/concepts/bac-a-sable-et-securite
-sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
+sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
 ---
 
-Un agent lit des fichiers, exécute des commandes de shell et appelle des API
-externes pour votre compte. La défaillance qui vous préoccupe est rarement de la
-malveillance — c’est un agent qui se trompe de chemin et réécrit votre copie de
-travail, ou qui pousse une branche que vous n’aviez pas fini d’examiner. La
-question à laquelle le produit doit donc répondre n’est pas « l’agent est-il
-digne de confiance », mais « quel est le rayon d’impact quand il se trompe ».
+La question de sécurité pour les agents IA n'est pas *« l'agent est-il digne de confiance ? »* — c'est *« quel est le rayon d'action lorsqu'il commet une erreur ? »* Control Center y répond par des **couches indépendantes**, de sorte que si l'une est indisponible, les autres tiennent encore.
 
-Control Center y répond par couches, et ces couches sont indépendantes à dessein.
-Si l’une manque, les autres tiennent quand même. C’est important, parce que la
-couche la plus externe — le bac à sable du système d’exploitation — est la seule
-conditionnelle : elle dépend de l’hôte qui offre un backend, et sous Windows
-aucun hôte n’en offre. Là où il manque, le serveur n’exécute pas silencieusement les
-agents de tout le monde sans lui.
+## Bacs à sable du système d'exploitation au démarrage
 
-## Agents sur un hôte sans bac à sable
+Au démarrage, `cc_server` choisit un seul mode pour l'ensemble du serveur :
 
-Le serveur décide une fois, au démarrage, de la façon dont les agents s’exécutent sur
-sa machine, et conserve cette décision jusqu’à son redémarrage :
+- **Bac à sable (`sandbox=native`) :** enveloppe les commandes shell et les processus d'outils dans le bac à sable du système d'exploitation de l'hôte (Seatbelt sur macOS ; bubblewrap sur Linux/WSL2 — notez que l'exécution native sous Linux échoue actuellement en mode fermé ; voir [référence](/fr-CA/manuel/reference/backends-de-bac-a-sable/#backends-de-bac-à-sable)).
+- **Désactivé (`--sandbox off`) :** le propriétaire du serveur exécute explicitement les agents de chaque membre sans confinement sur l'hôte.
+- **Indisponible (`sandbox=unavailable`) :** l'hôte n'a aucun backend (Windows, ou Linux sans `bwrap`/`socat`). Seules les exécutions dont le **propriétaire du serveur** est responsable démarrent ; toutes les autres sont refusées avant la création d'identifiants.
 
-- **Dans le bac à sable.** L’hôte dispose d’un backend (Seatbelt sur macOS, bubblewrap sous Linux et WSL2) et le bac à sable est activé. Chaque exécution est enveloppée.
-- **Désactivé.** Le propriétaire du serveur a démarré le serveur avec `--sandbox off`.
-  Les agents de chaque membre s’exécutent sans confinement sur cette machine. C’est le
-  choix du propriétaire pour tous ceux qui utilisent le serveur, et non un réglage
-  pour une seule exécution.
-- **Indisponible.** Le bac à sable est activé, mais l’hôte n’a aucun backend. Une
-  exécution ne démarre que lorsque la personne qui en répond est le
-  [propriétaire](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur) du serveur : celle
-  qui l’a demandée, ou, pour une planification, un webhook ou une autre automatisation,
-  la personne à laquelle elle est liée. L’exécution de toute autre personne est refusée
-  avant qu’un jeton ne soit émis ou qu’un processus ne démarre, avec « Ce serveur n’a
-  pas de bac à sable : seul son propriétaire peut y lancer des agents. Le propriétaire
-  peut installer le bac à sable ou le désactiver pour tout le monde. »
+Les vérifications d'objectifs s'exécutent dans un bac à sable à usage unique (elles s'arrêtent s'il n'en existe aucun) ; les révisions d'objectifs s'exécutent toujours en lecture seule, sans `bash`, sans web ni sous-agents.
 
-La raison tient à la propriété de la machine. Un agent non confiné peut faire tout ce
-que peut faire le compte utilisateur du serveur ; seule la personne qui possède ce
-compte en lance donc un, sauf si elle décide autrement pour tout le monde. Un serveur
-Windows se trouve toujours dans le cas indisponible. Linux a sa particularité, traitée
-dans la [référence des backends de bac à sable](/fr-CA/manuel/reference/backends-de-bac-a-sable/#linux--bubblewrap) :
-l’envoi natif échoue actuellement en mode fermé même avec bubblewrap installé.
+## Couches de défense toujours actives
 
-La même règle s’applique aux petits éléments qui lancent un processus pour vous :
+Même sans bac à sable du système d'exploitation, cinq frontières tiennent sur chaque hôte :
 
-- **La vérification visuelle d’une pull request**, qui exécute les propres tests golden de la pull request, s’exécute dans le bac à sable, sans confinement avec `--sandbox off`, et sans bac à sable uniquement pour les demandes dont le propriétaire du serveur est responsable.
-- **Les processus d’outils et `bash`** d’une exécution ne se rabattent jamais sur l’hôte.
-  Si le serveur est configuré pour mettre les agents dans un bac à sable, mais qu’aucun
-  bac à sable n’est disponible pour une exécution, celle-ci est refusée.
-- **Les vérifications d’un objectif** s’exécutent dans un bac à sable à usage unique, sur l’arbre de travail de la conversation, confinées comme le `bash` de l’agent. Sans bac à sable, elles ne s’exécutent pas et l’objectif s’arrête en attendant une personne ; avec `--sandbox off`, elles s’exécutent comme le `bash` de l’agent.
-- **La révision d’un objectif** s’exécute en lecture seule : lecture seulement, arbres de travail montés en lecture seule, pas de `bash`, pas de sous-agents, pas de web.
+1. **Copies de dépôt isolées :** chaque espace travaille dans sa propre copie en écriture différée (ou `git worktree` sous Windows), jamais dans votre copie enregistrée.
+2. **Confinement des chemins des outils de fichiers :** les outils de fichiers intégrés résolvent les chemins (liens symboliques compris) par rapport à l'arbre de travail et aux pièces jointes, et bloquent les écritures à l'extérieur.
+3. **Surface d'outils du mode :** les modes en lecture seule (`plan`, `review`, `orchestrate`) retirent les outils de mutation et refusent purement et simplement les commandes shell de mutation.
+4. **Garde-fous unifiés :** chaque appel d'outil de mutation et chaque appel de script passe par un seul moteur de politiques (autoriser / demander d'abord / refuser). Les invites sans réponse sont refusées automatiquement.
+5. **Identifiants courtés et environnement assaini :** jetons GitHub en lecture seule par exécution, révoqués à la sortie, plus suppression de `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
-## Ce qui limite réellement un agent
+## Les poussées passent par la passerelle d'exécution d'agent
 
-Cinq éléments bornent l’exécution d’un agent sur tous les hôtes, avec ou sans bac à sable. Aucun d’eux n’est une frontière du noyau ; tous sont réels.
+Le `git` d'un agent ne détient aucun identifiant, et son jeton `gh` est en lecture seule. Chaque poussée vers GitHub passe par la **passerelle d'exécution d'agent** de `cc_server`, qui vérifie les références cibles par rapport à **Pousser vers un dépôt distant** (de sorte que *« refuser les poussées vers `main` »* tient même si un script tente de dissimuler la commande) et ne transmet qu'avec un jeton détenu par le serveur, pour un dépôt où le membre responsable a un accès en écriture. Les poussées refusées apparaissent directement dans la sortie de git : `! [remote rejected] main -> main (Control Center policy: …)`.
 
-**Son propre arbre de travail en copie sur écriture.** Chaque conversation obtient sa propre copie de travail de chaque dépôt lié (un `git worktree` sous Windows). Le dépôt enregistré que vous avez ajouté à l’espace de travail n’est pas le répertoire dans lequel travaille l’agent. Deux conversations qui touchent le même dépôt ne peuvent pas voir les modifications de l’autre, et aucune des deux ne modifie votre copie de travail.
+## Garde-fous : un seul moteur de politiques, 18 classes d'actions
 
-**Le confinement des chemins dans les outils de fichiers de l’agent intégré.** Ces outils résolvent chaque chemin par rapport au répertoire de travail de l’exécution, aux arbres de travail de la conversation et aux pièces jointes de l’espace, et refusent tout ce qui aboutit à l’extérieur, liens symboliques compris. C’est pourquoi un agent ne peut pas faire un `write` dans `~/.ssh`, même sans bac à sable en jeu.
+Chaque outil de mutation correspond à une ou plusieurs des 18 classes d'actions fermées (évaluées dans l'ordre **Espace > Agent > Espace de travail > Préréglage de mode > Valeur par défaut intégrée** ; la spécificité l'emporte d'abord, puis la plus restrictive départage les égalités) :
 
-**La surface d’outils du mode.** Le [mode](/fr-CA/manuel/concepts/modes/) d’une
-conversation décide quels outils sont matérialisés pour l’exécution, point. Dans
-les modes en lecture seule (`plan`, `review`, `orchestrate`), les outils de
-mutation ne figurent tout simplement pas dans le registre, et la politique de
-commandes de shell de ces modes refuse carrément toute commande de mutation —
-`git commit`, `git push`, `npm install`, `docker` et le reste — plutôt que de
-demander une approbation. Un outil absent ne peut pas être appelé, ce qui est une
-garantie plus forte qu’un outil présent mais contrôlé.
-
-**Les garde-fous d’actions unifiés.** Chaque outil de mutation déclare les
-classes d’effets qu’il peut produire, et le moteur de politiques résout chacune
-d’elles en autorisation, en demande d’approbation ou en refus avant que l’appel
-s’exécute. Une décision `prompt` sans approbateur connecté se résout en _refus_ —
-une question que personne ne peut répondre n’est jamais un oui. Voir
-[Garde-fous](/fr-CA/manuel/concepts/garde-fous/) pour le modèle de résolution.
-
-**Des identifiants délivrés par le courtier et un environnement assaini.** Les identifiants sont émis à chaque lancement et révoqués à la fin de l’exécution, et le jeton GitHub d’une exécution peut lire, mais pas pousser : voir « Les poussées passent par Control Center » plus bas. Le `bash` de l’agent intégré, ainsi que Claude Code dans le bac à sable, démarrent avec un environnement dépourvu des variables d’injection de l’éditeur de liens dynamique et de l’interpréteur (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` et leurs semblables). Claude Code sans bac à sable hérite de l’environnement du serveur.
-
-### Là où ces limites s’amincissent
-
-Les outils de fichiers de l’agent intégré s’exécutent dans le processus du serveur : aucun bac à sable ne peut les encadrer. Seul `bash` passe par le bac à sable ; leur limite est la vérification des chemins ci-dessus.
-
-Là où aucun backend n’encadre `bash` (chaque exécution sous `--sandbox off`, et les exécutions du propriétaire sur un hôte qui n’en a pas), la politique de commandes est la seule barrière entre une commande shell et le reste du disque. En mode `chat`, elle refuse en dur l’élévation de privilèges, la destruction du système et des disques, ainsi que l’évasion de conteneur ou d’espace de noms, et demande d’abord confirmation pour les réécritures d’historique (`git reset --hard`, `git clean`), l’installation de paquets et les publications, `docker run`, ainsi que les modifications de releases, de dépôts, de secrets et de workflows via GitHub CLI. Tout ce qui n’est sur aucune de ces listes s’exécute. Les chaînes, les tubes et les sous-shells sont vérifiés une commande à la fois, et la réponse la plus stricte l’emporte.
-
-Claude Code est le cas où le bac à sable porte le plus de poids. Il est lancé avec `--dangerously-skip-permissions`, car un `claude -p` non interactif se bloquerait indéfiniment sur sa propre invite. Avant que ses outils `Bash`, d’écriture de fichiers et web ne s’exécutent, un hook interroge les règles de Control Center ; ses lectures ne passent jamais par ce contrôle. Lorsqu’un backend existe, la CLI entière s’exécute dans le bac à sable ; lorsqu’il n’en existe aucun, rien ne limite ce qu’elle lit.
-
-## Les poussées passent par Control Center
-
-Il n’existe aucun indicateur d’autorisation par agent. Le droit pour un agent de
-créer un commit, de pousser, d’ouvrir une pull request, d’écrire dans un outil
-de suivi ou d’atteindre le réseau relève des
-[garde-fous](/fr-CA/manuel/concepts/garde-fous/) — autoriser, demander d’abord ou
-refuser — et les mêmes règles s’appliquent quel que soit l’adaptateur qui
-exécute l’agent.
-
-Une poussée est l’action qui doit tenir même face à un agent qui contourne une règle ; elle est donc appliquée par ce que l’agent détient, et non par ce qu’il exécute. Le `git` d’une exécution ne détient aucun identifiant, et le jeton que son `gh` obtient pour son propre dépôt ne fait que lire. Chaque poussée GitHub passe par la **passerelle d’exécution d’agent** de `cc_server`, qui lit les refs que la poussée met à jour, interroge la règle **Pousser vers un dépôt distant** (de sorte que « refuser les poussées vers `main` » s’applique), puis ne transmet la poussée qu’avec un jeton que l’agent ne voit jamais. La passerelle ne transmet qu’à un dépôt lié à l’espace de travail sur lequel la personne pour laquelle l’exécution agit détient l’autorisation d’écriture. Une poussée refusée apparaît dans la sortie de git elle-même :
-
-```text
- ! [remote rejected] main -> main (Control Center policy: …)
-```
-
-Les récupérations (fetch) passent aussi par la passerelle, sur GitHub, GitLab et Bitbucket, avec un identifiant que l’exécution ne voit jamais. Une récupération n’interroge personne, et seul un refus sur **Accéder au réseau** la bloque.
-
-Les autres commandes shell rencontrent une barrière plus souple. Les lignes de commande du `bash` de l’agent intégré et du `Bash` de Claude Code sont classées et vérifiées par la règle correspondante : `git commit` et ses semblables relèvent de **Créer un commit**, les installations de paquets de **Installer un paquet**, et `curl` et `wget` de **Accéder au réseau**. Les écritures `gh pr` et `gh issue` ne fonctionnent pas dans une exécution, dont le jeton ne fait que lire, et l’agent est orienté vers les outils propres à Control Center, qui interrogent les règles relatives aux pull requests et au suivi. Un agent déterminé à dissimuler une commande (`eval`, un fichier de script, un appel d’API brut) peut contourner le classificateur. Les poussées n’en dépendent pas.
-
-Aucune clé d’API d’outil de suivi n’est placée dans un bac à sable. La règle **Accéder au réseau** est lue une seule fois, au démarrage de l’exécution : un refus coupe le réseau du bac à sable, tandis que « autoriser » et « demander d’abord » le laissent actif, et les outils `web_fetch` et `web_search` de l’agent intégré demandent toujours confirmation à chaque appel.
-
-## Dépôts qu’un agent ne peut que lire
-
-Une exécution d’agent ne peut modifier les copies de travail que des dépôts sur lesquels la personne pour laquelle elle agit détient [l’autorisation d’écriture](/fr-CA/manuel/concepts/autorisation/#modifier-du-code-exige-lautorisation-décriture). Les administrateurs d’espace de travail la détiennent sur chaque dépôt lié. Une exécution que personne n’a demandée, comme une planification ou une autre automatisation, est jugée selon la personne responsable à laquelle son jeton d’automatisation est lié.
-
-Dans un espace qui contient un dépôt que cette personne ne peut que lire, l’agent peut toujours lire et chercher dans ce dépôt, mais il ne peut pas en modifier les fichiers. Ses outils de fichiers refusent avec un message qui commence par `<repo> is read-only for this run`, et, dans un bac à sable, la copie de travail est en lecture seule pour chaque processus, de sorte qu’une commande shell qui y écrit échoue avec « Operation not permitted ». Cela vaut pour `git commit`, ainsi que pour une compilation ou un test qui écrit sa sortie dans la copie de travail.
-
-Cette décision est prise une seule fois, au démarrage de l’exécution. Un changement d’autorisation prend effet à la prochaine exécution de l’agent, de même qu’un dépôt ajouté à l’espace pendant une exécution.
-
-Là où le propriétaire du serveur a désactivé le bac à sable, seuls les outils de fichiers propres à l’agent et les outils d’écriture de Claude Code sont refusés, et les commandes shell peuvent toujours modifier la copie de travail. Rien ne peut être poussé sans l’autorisation d’écriture dans les deux cas, car chaque poussée y est vérifiée.
-
-## Ce que le bac à sable ajoute et où il s’arrête
-
-Sous Linux, `bubblewrap` construit un espace de montage, de sorte que l’agent ne voit réellement que ce qui y a été lié. Sous macOS, le profil Seatbelt part de « allow » et y retire des refus, car un profil entièrement fermé par défaut rendrait un shell interactif inutilisable : l’agent peut encore _lire_ la majeure partie de l’hôte, et vos copies de travail enregistrées sont protégées par des refus explicites d’écriture et de renommage plutôt que par l’invisibilité. Ces deux mécanismes sont une isolation au niveau de l’espace de noms, pas une frontière de sécurité du noyau. Lorsque le travail en a besoin, utilisez un [rig](/fr-CA/manuel/concepts/rigs/).
-
-Sur chaque backend :
-
-- Une exécution voit son propre répertoire de travail, les arbres de travail de la conversation, la configuration de son agent (en lecture seule) et les pièces jointes de l’espace (en lecture seule). Le répertoire d’un autre agent, le répertoire de données du serveur, ses bases de données et ses secrets ne sont jamais accessibles.
-- Vos copies de travail enregistrées, les fichiers secrets (`~/.ssh`, `~/.aws`, identifiants cloud et d’hébergeur de code) et les fichiers de démarrage du shell ne peuvent pas être écrits.
-- Une exécution ne peut ajouter ni remplacer une commande dans les dossiers depuis lesquels le serveur lance des programmes ; les installations globales échouent donc avec « Operation not permitted », tandis que les installations locales au projet et les exécutions de type `npx` continuent de fonctionner. Voir [Les dossiers de commandes du serveur](/fr-CA/manuel/reference/backends-de-bac-a-sable/#les-dossiers-de-commandes-du-serveur).
-- Le réseau n’atteint qu’une liste d’autorisation de domaines (fournisseurs de modèles, hébergeurs git, registres de paquets), et jamais les points de terminaison de métadonnées cloud.
-- Sous macOS, rien dans votre dossier personnel ne s’exécute, sauf les chaînes d’outils installées, les arbres de travail de l’exécution et les dossiers que vous avez approuvés, ainsi que les programmes qu’une exécution compile, qui s’exécutent depuis son répertoire temporaire privé. La première fois qu’un agent a besoin d’un programme situé dans un autre dossier, vous recevez une carte ; les décisions sont listées sous [**Paramètres → Serveur → Sandbox**](/fr-CA/manuel/guides/politiques-de-bac-a-sable/#examiner-et-révoquer-les-autorisations-dexécution).
-
-Une opération bloquée apparaît dans la transcription de l’exécution, avec le nom de ce qui a été tenté et de ce qui a été bloqué. Elle provient du bac à sable, et non d’une règle de garde-fou.
-
-Le terminal hébergé sur le serveur n’ouvre le shell de l’hôte que pour le
-[propriétaire](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur) du serveur. Tous les
-autres obtiennent un terminal dans un bac à sable, soumis aux limites d’un agent, dans
-les répertoires propres à l’espace de travail. Seule la personne qui a ouvert un
-terminal peut y écrire, le lire ou le fermer.
-
-## Scripts en mode code
-
-Les scripts du [mode code](/fr-CA/manuel/concepts/mode-code/#comment-les-scripts-sont-confinés) ne dépendent pas du tout du bac à sable de l’agent : chacun s’exécute dans son propre processus, `cc_codemode`, qui se verrouille lui-même avant de lire le script.
-
-| Hôte | Ce que l’exécuteur s’applique à lui-même |
+| Par défaut | Classes d'actions |
 | --- | --- |
-| Linux | Une liste d’autorisation d’appels système (seccomp) ne lui laissant guère plus que la lecture de son entrée, l’écriture de sa sortie, la gestion de sa propre mémoire, la lecture des horloges et la sortie ; aucun nouveau privilège ni aucune capacité ; aucun vidage mémoire ; aucune écriture de fichier, aucun nouveau processus et trois fichiers ouverts au plus ; 3 Gio d’espace d’adressage ; une limite stricte de temps processeur. Landlock est ajouté là où le noyau le prend en charge. |
-| macOS | Un profil de bac à sable qui refuse par défaut et refuse aussi les informations sur les processus, les vérifications d’existence de fichiers, les informations système et matérielles et les appels système noyau associés ; aucun vidage mémoire, aucune écriture de fichier et une limite stricte de temps processeur. |
-| Windows | Un nouvel AppContainer pour chaque script, dans un objet de tâche qui n’autorise qu’un processus, 3 Gio de mémoire et aucune interface utilisateur, avec le code dynamique, les processus enfants et les appels win32k désactivés. **Pas encore exécuté sous Windows.** |
+| **Demander d'abord** | `fileDelete`, `gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `hostExecution`, `controlPlaneWrite`, `runStart` |
+| **Toujours demander** *(aucun `Allow` permis)* | `controlPlaneDelete`, `automationChange` |
+| **Autoriser** *(s'appuie sur le bac à sable)* | `fileWriteOutsideWorktree`, `gitCommit`, `networkEgress`, `secretAccess`, `packageInstall`, `processSpawn`, `workspaceMutation`, `enclosureControl` |
 
-Ce que cela ne couvre pas : un script peut toujours faire tout ce que permettent les outils de l’exécution, car ses appels d’outils sont de vrais appels d’outils ; sous macOS, il peut toujours savoir si un identifiant de processus existe ; et une faille dans le moteur JavaScript ou dans le noyau est contenue par le verrouillage, sans être exclue par lui.
-
-## Les confirmations viennent des garde-fous, pas du bac à sable
-
-Le bac à sable n’a aucun chemin d’approbation. Lorsque vous voyez une confirmation dans un espace (approuver cette poussée, approuver cette suppression), elle a été soulevée par le moteur de garde-fous ou par la politique de commandes _avant_ que l’action n’atteigne le moteur d’exécution. C’est aussi pourquoi une question sans approbateur connecté vaut refus : la décision est prise avant que quoi que ce soit ne s’exécute.
-
-## Concepts connexes
-
-- [Mode code](/fr-CA/manuel/concepts/mode-code/) : scripts qui appellent des outils, et l’exécuteur qui les confine
-- [Rigs et enceintes](/fr-CA/manuel/concepts/rigs/) : l’échelon au-dessus du bac à sable — quand le travail exige une machine jetable entière avec une frontière de noyau, pas un processus enveloppé
-- [Garde-fous](/fr-CA/manuel/concepts/garde-fous/) : la couche de politiques au-dessus du plancher du système d’exploitation et l’origine réelle des approbations
-- [Cycle de vie du lancement d’un agent](/fr-CA/manuel/concepts/cycle-de-vie-du-lancement/) : où l’isolation s’insère dans le flux de lancement
-- [Modes](/fr-CA/manuel/concepts/modes/) : comment un mode rétrécit la surface d’outils et la politique de commandes
-- [Référence des backends de bac à sable](/fr-CA/manuel/reference/backends-de-bac-a-sable/) : les backends et leur configuration
+- **Contraintes sur les arguments :** les règles peuvent correspondre à des chemins (`repos/**`, `!**/.env`), des références git (`['**', '!main']`), des hôtes (`*.internal`), des préfixes de commande, des outils exacts ou des nombres de suppressions. Les règles contraintes l'emportent sur les règles non contraintes dans le même périmètre.
+- **Classes de plan de contrôle :** les outils qui modifient Control Center lui-même exigent une personne derrière l'exécution, seule cette personne (ou un administrateur) peut approuver, et `controlPlaneDelete` / `automationChange` ne peuvent jamais être réglés sur **Autoriser**.
+- **Approbations permanentes (`Approve for 8 hours`) :** rédigent des règles étroites, délimitées et à échéance (p. ex. `feature/**` dans un seul espace). Elles évitent les invites, jamais les refus.
+- **Réglage d'autonomie :** profil par (espace, agent) (`Propose only`, `Act with approval`, `Act freely`), superposé au même moteur.
 
 ## Guides connexes
 
-- [Configurer les politiques de bac à sable](/fr-CA/manuel/guides/politiques-de-bac-a-sable/) : vérifier si les exécutions sont placées dans un bac à sable et revoir les autorisations d’exécutables
-- [Exécuter les diagnostics d’un agent](/fr-CA/manuel/guides/diagnostiquer-agent/) : ce que couvrent les vérifications de diagnostic
+- [Politiques de garde-fous et de bac à sable](/fr-CA/manuel/guides/configurer-garde-fous/)
+- [Permissions, rôles et SSO](/fr-CA/manuel/concepts/autorisation/)
+
+## Concepts connexes
+
+- [Rigs (machines jetables)](/fr-CA/manuel/concepts/rigs/)
+- [Bacs à sable, SSO et référence du pont de clavardage](/fr-CA/manuel/reference/backends-de-bac-a-sable/)

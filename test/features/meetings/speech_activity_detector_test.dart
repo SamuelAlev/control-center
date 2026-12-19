@@ -31,6 +31,90 @@ void main() {
     });
   });
 
+  group('AdaptiveRmsSpeechActivityDetector', () {
+    // 32 ms chunks. Amplitude 20 is a quiet room (RMS 0.0006), 200 a low
+    // voice into a laptop microphone (0.006): half the fixed gate's 0.012.
+    Uint8List room() => _pcm(512, 20);
+    Uint8List lowVoice() => _pcm(512, 200);
+
+    test('a low voice in a quiet room is speech, which a fixed gate '
+        'calls silence', () {
+      final detector = AdaptiveRmsSpeechActivityDetector();
+      for (var i = 0; i < 10; i++) {
+        expect(detector.isSpeech(room()), isFalse);
+      }
+      expect(detector.isSpeech(lowVoice()), isTrue);
+      expect(const RmsSpeechActivityDetector().isSpeech(lowVoice()), isFalse);
+    });
+
+    test('keeps hearing a voice that goes on, through the gaps in it', () {
+      final detector = AdaptiveRmsSpeechActivityDetector();
+      detector.isSpeech(room());
+      var heard = 0;
+      // Twenty seconds: six chunks of voice, two of room, over and over.
+      for (var i = 0; i < 625; i++) {
+        final voiced = i % 8 < 6;
+        final speech = detector.isSpeech(voiced ? lowVoice() : room());
+        expect(speech, voiced, reason: 'chunk $i');
+        heard += speech ? 1 : 0;
+      }
+      expect(heard, greaterThan(460));
+    });
+
+    test('is never stricter than its ceiling', () {
+      final detector = AdaptiveRmsSpeechActivityDetector();
+      expect(detector.threshold, detector.ceiling);
+      // A loud room (RMS 0.06): three times that is far above the ceiling.
+      for (var i = 0; i < 100; i++) {
+        detector.isSpeech(_pcm(512, 2000));
+      }
+      expect(detector.threshold, detector.ceiling);
+      expect(detector.isSpeech(_pcm(512, 500)), isTrue); // 0.015
+    });
+
+    test('a stream that has not started says nothing about the room', () {
+      final detector = AdaptiveRmsSpeechActivityDetector();
+      for (var i = 0; i < 20; i++) {
+        expect(detector.isSpeech(_pcm(512, 0)), isFalse);
+      }
+      expect(detector.threshold, detector.ceiling);
+    });
+
+    test('forgets a quiet moment once the room is louder for good', () {
+      final detector = AdaptiveRmsSpeechActivityDetector(memoryChunks: 8);
+      detector.isSpeech(room());
+      expect(detector.threshold, closeTo(0.0018, 0.0002));
+      for (var i = 0; i < 8; i++) {
+        detector.isSpeech(_pcm(512, 100)); // a fan: RMS 0.003
+      }
+      expect(detector.threshold, closeTo(0.0092, 0.0005));
+      expect(detector.isSpeech(_pcm(512, 100)), isFalse);
+    });
+
+    test('reset forgets the room', () {
+      final detector = AdaptiveRmsSpeechActivityDetector();
+      detector.isSpeech(room());
+      expect(detector.threshold, lessThan(detector.ceiling));
+      detector.reset();
+      expect(detector.threshold, detector.ceiling);
+    });
+
+    test('refuses settings that could not gate anything', () {
+      expect(
+        () => AdaptiveRmsSpeechActivityDetector(ceiling: 0.001),
+        throwsArgumentError,
+      );
+      expect(
+        () => AdaptiveRmsSpeechActivityDetector(floorRatio: 1),
+        throwsArgumentError,
+      );
+      expect(
+        () => AdaptiveRmsSpeechActivityDetector(memoryChunks: 0),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('RmsSpeechActivityDetector', () {
     test('flags speech at/above the threshold and silence below it', () {
       const detector = RmsSpeechActivityDetector(threshold: 0.05);

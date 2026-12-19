@@ -8,6 +8,7 @@ import 'package:cc_domain/cc_domain.dart'
         ValidationException;
 import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
+import 'package:cc_domain/features/documents/domain/canvas/canvas_codec.dart';
 import 'package:cc_domain/features/documents/domain/services/document_service.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
@@ -125,7 +126,31 @@ class ListDocumentsTool extends McpTool {
   }
 }
 
-/// Reads a single document (markdown or `.markdraw` + fresh canvas preview if
+/// What a canvas body looks like, for the tools that take one.
+const String canvasFormatHint =
+    'JSON Canvas (jsoncanvas.org) is {"nodes":[...],"edges":[...]}. A node has '
+    'id, type (text, file, link or group), x, y, width, height, and text '
+    '(Markdown), url or label by type; optional color ("1"-"6" or "#rrggbb") '
+    'and, on a text node, style.shape (rectangle, ellipse, diamond or none) '
+    'and style.background (a group takes style.background too). A link node '
+    'with "embed":true shows its https page, picture, video or PDF on the '
+    'board instead of a card. A file node shows a picture, video or PDF only '
+    'for a stored file ("file":"blob:sha256:<hash>", with optional name and '
+    'mime); any other file value is a card naming it. An edge has id, '
+    'fromNode, toNode, and optional '
+    'fromSide/toSide (top, right, bottom, left), toEnd (arrow or none), label '
+    'and color. Later nodes are drawn on top; a group holds the nodes inside '
+    'its box.';
+
+/// What the board will leave out of the canvas body just saved, for the
+/// agent that wrote it: a node of an unknown type, an edge to a node that
+/// is not there. The body is stored as written.
+List<String> _canvasWarnings(DocumentKind kind, String content) =>
+    kind == DocumentKind.canvas && content.trim().isNotEmpty
+    ? CanvasCodec.parse(content).issues.take(20).toList()
+    : const [];
+
+/// Reads a single document (Markdown or JSON Canvas + fresh canvas preview if
 /// available) after verifying ReBAC `view` permission.
 class ReadDocumentTool extends McpTool {
   /// Creates a [ReadDocumentTool].
@@ -149,7 +174,7 @@ class ReadDocumentTool extends McpTool {
   @override
   String get description =>
       'Reads a workspace document\'s metadata, permissions, and full content '
-      '(Markdown for text documents, .markdraw source — and PNG screenshot '
+      '(Markdown for text documents, JSON Canvas source — and PNG screenshot '
       'when available — for canvas documents).';
 
   @override
@@ -231,7 +256,7 @@ class ReadDocumentTool extends McpTool {
   }
 }
 
-/// Creates a new `text` (Markdown) or `canvas` (`.markdraw`) document.
+/// Creates a new `text` (Markdown) or `canvas` (JSON Canvas) document.
 ///
 /// Automatically grants `owner` to the calling agent AND to the active run's
 /// requesting human user (when present) so the human sees and controls what
@@ -257,7 +282,8 @@ class CreateDocumentTool extends McpTool {
 
   @override
   String get description =>
-      'Creates a new workspace document (text Markdown or .markdraw canvas). '
+      'Creates a new workspace document (text Markdown or a JSON Canvas '
+      'board). '
       'You and the user who requested your run become owners. Optionally '
       'nest under parent_id or share read-only with the workspace.';
 
@@ -279,7 +305,9 @@ class CreateDocumentTool extends McpTool {
       },
       'content': {
         'type': 'string',
-        'description': 'Initial Markdown (for text) or .markdraw (for canvas).',
+        'description':
+            'Initial Markdown (for text) or JSON Canvas 1.0 (for canvas). '
+            '$canvasFormatHint',
       },
       'parent_id': {
         'type': 'string',
@@ -369,6 +397,7 @@ class CreateDocumentTool extends McpTool {
         coOwnerUserId: requesterUserId,
         shareWithWorkspace: arguments['share_with_workspace'] == true,
       );
+      final warnings = _canvasWarnings(doc.kind, doc.content);
       return CallResult.success(
         jsonEncode({
           'id': doc.id,
@@ -376,6 +405,7 @@ class CreateDocumentTool extends McpTool {
           'kind': doc.kind.storageName,
           'current_revision_id': doc.currentRevisionId,
           'parent_id': doc.parentId,
+          if (warnings.isNotEmpty) 'canvas_warnings': warnings,
         }),
       );
     } on NotFoundException catch (e) {
@@ -426,7 +456,9 @@ class EditDocumentTool extends McpTool {
       'title': {'type': 'string', 'description': 'Optional new title.'},
       'content': {
         'type': 'string',
-        'description': 'Full replacement body (omit when using old_text/new_text).',
+        'description':
+            'Full replacement body (omit when using old_text/new_text). A '
+            'canvas takes JSON Canvas 1.0. $canvasFormatHint',
       },
       'old_text': {
         'type': 'string',
@@ -531,6 +563,9 @@ class EditDocumentTool extends McpTool {
         summary: arguments['summary'] as String?,
         forceNewRevision: true,
       );
+      final warnings = nextContent == null
+          ? const <String>[]
+          : _canvasWarnings(updated.kind, nextContent);
       return CallResult.success(
         jsonEncode({
           'id': updated.id,
@@ -538,6 +573,7 @@ class EditDocumentTool extends McpTool {
           'kind': updated.kind.storageName,
           'current_revision_id': updated.currentRevisionId,
           'updated_at': updated.updatedAt.toUtc().toIso8601String(),
+          if (warnings.isNotEmpty) 'canvas_warnings': warnings,
         }),
       );
     } on NotFoundException catch (e) {

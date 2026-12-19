@@ -1,68 +1,71 @@
 ---
-title: Agenten parallel ausführen
-description: Schick mehrere Agenten gleichzeitig los und halte ihre Arbeit auseinander.
+title: Agenten parallel und gemeinsam ausführen
+description: Vermeide Dateikonflikte mit getrennten Bereichen, lass Agenten einander fragen und delegieren oder steuere Hintergrund-Worker mit /vibe.
 slug: de-DE/handbuch/anleitungen/parallele-agenten
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## Die Einheit der Isolation ist der Bereich, nicht der Agent
+Da jeder Bereich eine eigene isolierte Kopie und einen eigenen Branch deiner Repositories erhält, ist **der Bereich die Einheit der Isolation**, nicht der Agent.
 
-Jeder Bereich bekommt seinen eigenen Copy-on-Write-Checkout seiner Repositories, auf einem eigenen Branch.
+- **Verschiedene Bereiche** = getrennte Checkouts und Branches (sicher für parallele Änderungen).
+- **Gleicher Bereich** = gemeinsamer Checkout und Branch (gut für Zusammenarbeit, z. B. wenn einer ändert und ein anderer prüft; gleichzeitige Schreibzugriffe auf dieselbe Datei überschreiben sich gegenseitig).
 
-- Zwei Agenten in **verschiedenen Bereichen** arbeiten in verschiedenen Checkouts, auf verschiedenen Branches.
-- Zwei Agenten im **selben Bereich** arbeiten im selben Checkout, auf demselben Branch. Sie können dieselben Dateien gleichzeitig schreiben.
+## Das passende Muster wählen
 
-Die Regel, die daraus folgt: **ein Bereich je paralleler Aufgabe.**
+| Ziel | Verwenden |
+| --- | --- |
+| Unabhängige Coding-Aufgaben zur gleichen Zeit | **Getrennte Bereiche**, einer pro Aufgabe |
+| Zwei Agenten diskutieren oder bearbeiten und prüfen eine Änderung | **Ein Bereich**, mit `@`-Erwähnung beider |
+| Ein Agent steuert mehrere parallele Teilaufgaben | **Vibe-Modus** (`/vibe`) |
+| Fester Fan-out-Workflow (z. B. PR-Review) | Eine [Pipeline](/de-DE/handbuch/anleitungen/pipeline-erstellen/) oder [Orchestrierung](/de-DE/handbuch/anleitungen/plan-studio/) |
 
-## Aufgaben parallel ausführen — getrennte Bereiche
+Beobachte alles, was im gesamten Arbeitsbereich läuft, unter **Observability → Live**, wo du Transkripte prüfen und einzelne Läufe stoppen kannst.
 
-1. Öffne einen Bereich mit Agent A und schick ihm eine Aufgabe.
-2. Öffne einen zweiten Bereich mit Agent B und schick ihm eine andere Aufgabe.
+### Merge-Konflikte vermeiden
 
-## In einem Bereich zusammenarbeiten — mehrere Erwähnungen
+Gib jedem Agenten einen eigenen Modul- oder Dateibereich und prüfe Abhängigkeiten zuerst im [Code-Graphen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/#code-mit-dem-code-graph-durchsuchen). Kollisionen über Bereiche hinweg zeigen sich als normale Git-Merge-Konflikte, wenn der zweite PR zusammengeführt wird.
 
-Erwähne in einem einzigen Bereich mehr als einen Agenten mit @:
+## Agenten einander fragen und delegieren lassen
 
+Agenten müssen nicht pollen oder untätig auf Teamkollegen warten. Wenn ein Agent Hilfe braucht, ruft er auf:
+
+- **`ask_agent`:** wartet auf eine Antwort (Standard 600 s, maximal 1.800 s) oder läuft **im Hintergrund**. Ist das Ergebnis da (oder ist die Anfrage nach 24 Stunden fehlgeschlagen bzw. abgelaufen), weckt sie den Fragenden einmal mit dem Ergebnis.
+- **`consult_agent`:** fügt den passendsten Spezialisten anhand seiner Skills dem Bereich hinzu und schickt ihm eine Kurzbeschreibung.
+- **`request_peer_review`:** fordert eine zweite Meinung zu einem Review-Befund an.
+- **`send_to_agent`:** sendet eine einseitige Nachricht.
+- **`delegate_task`:** erstellt ein nachverfolgbares untergeordnetes Ticket, das einem anderen Agenten zugewiesen ist, und weckt den Delegierenden, sobald es abgeschlossen ist.
+- **`agent_activity`:** prüft, was ein anderer Agent gerade tut, ohne ihn zu wecken.
+
+Offene Fragen siehst und brichst du im Abschnitt **Allgemein → Anfragen** der Unterhaltung ab (**Anfrage abbrechen** verhindert das Wecken des Fragenden; es stoppt nicht den Lauf des Antwortenden).
+
+**Vom Server erzwungene Grenzen:**
+
+| Grenze | Wert |
+| --- | --- |
+| Maximale Kettentiefe für Anfragen und Delegationen | 3 |
+| Ausstehende Fragen je fragendem Agenten / Zielagent | 10 / 20 |
+| Nachrichten zwischen beliebigen Agentenpaaren | 10 pro Minute |
+
+Delegation blockiert außerdem Zyklen und gewährt nie mehr Autonomie oder Budget, als der delegierende Agent selbst hält.
+
+## Hintergrund-Worker direkt steuern (`/vibe`)
+
+Im **Vibe-Modus** (nur integrierter Adapter) wird der Agent der Unterhaltung zum **Direktor** mit schreibgeschützten Werkzeugen und fünf Worker-Verben. Er schreibt Briefings und prüft geänderte Dateien, während bis zu **8 Hintergrund-Worker** die Bearbeitung übernehmen.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Beide Agenten werden parallel losgeschickt und streamen in denselben Bereich, mit Absender markiert. Weil sie sich den Checkout des Bereichs teilen, nimm das für Zusammenarbeit — einer schreibt, einer liest, oder zwei Agenten denken über denselben Baum nach — nicht für zwei unabhängige Bearbeitungen.
-
-## Aus einer Pipeline auffächern
-
-Die eingebaute Pipeline `pr_review` ist das mitgelieferte Beispiel eines Fan-outs: Mehrere Reviewer-Knoten laufen gleichzeitig von einem Auslöser, und ein Knoten **Consolidate (join)** faltet ihre Befunde zu einem Bericht. Startest du sie vom Bildschirm Pipelines, wird jeder Reviewer parallel losgeschickt. Wie du eine eigene zeichnest, steht unter [Eine Pipeline erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/).
-
-:::caution[Ein Ticket zuzuweisen schickt nichts los]
-Ein Ticket einem Agenten zuzuweisen hält die Zuständigkeit fest. Die eine Ausnahme ist ein Ticket, das einem _Team_ zugewiesen ist; das weckt den Teamleiter dieses Teams.
-:::
-
-## Die Läufe beobachten
-
-**Observability → Live** zeigt die Agenten dieses Arbeitsbereichs, während sie laufen, mit dem, was jeder gerade tut, seinen Tokens und Kosten sowie einer Steuerung zum Anhalten.
-
-## Konflikte behandeln
-
-Über mehrere Bereiche hinweg liegt jeder Bereich auf seinem eigenen Branch, ein Zusammenstoß erscheint also als gewöhnlicher Git-Merge-Konflikt, wenn du den zweiten Pull Request mergst.
-
-Innerhalb eines Bereichs gibt es keine Branch-Grenze und keine Sperre: Die Agenten schreiben dieselben Dateien live, und der Verlierer wird einfach überschrieben.
-
-Kollisionen reduzierst du in beiden Fällen so:
-
-- Gib jedem Agenten einen eigenen Umfang — andere Dateien, andere Module.
-- Nutze den Code-Graph, um vor dem Losschicken zu prüfen, was eine Änderung berührt. Siehe [Code mit dem Code-Graph suchen](/de-DE/handbuch/anleitungen/code-suche/).
-
-Jeder laufende Agent verbraucht eigene Modell-Tokens, und ein normaler interaktiver Zug hat keine Kostenobergrenze. Siehe [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/).
+Worker starten ohne Unterhaltungsverlauf, daher nennen gute Briefings exakte Dateien, Befehle und was „fertig“ bedeutet. Worker enden, wenn der Lauf endet, und folgen denselben Leitplanken und Freigabeabfragen. Für aufeinander aufbauende Schritte nutze stattdessen eine [Pipeline](/de-DE/handbuch/anleitungen/pipeline-erstellen/) oder [Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/).
 
 ## Verwandte Anleitungen
 
-- [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
-- [Ein Agententeam aufbauen](/de-DE/handbuch/anleitungen/agententeam-aufbauen/)
-- [Kosten verwalten](/de-DE/handbuch/anleitungen/kosten-verwalten/)
-- [Observability lesen](/de-DE/handbuch/anleitungen/beobachtbarkeit/)
-- [Repos zu einem Arbeitsbereich hinzufügen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/)
+- [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/)
+- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
+- [Zeitpläne und Ereignis-Weckrufe](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/)
+- [Kosten, Observability und Diagnose](/de-DE/handbuch/anleitungen/kosten-verwalten/)
 
 ## Verwandte Konzepte
 
-- [Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/)
-- [Sandbox und Sicherheit](/de-DE/handbuch/konzepte/sandbox-und-sicherheit/)
+- [Wie Agenten funktionieren](/de-DE/handbuch/konzepte/agentenmodell/)
+- [Tickets, Pipelines und Orchestrierung](/de-DE/handbuch/konzepte/tickets/)

@@ -1,3 +1,143 @@
+diff --git a/cxx_impl/src/platform/macos/shortcut_manager_macos.mm b/cxx_impl/src/platform/macos/shortcut_manager_macos.mm
+index 8753fc5e7528fe114ee85f2a38bdde19c09fc44b..3ed0c6077f9d3a83edb70d377353cb0d0bfc9e2d 100644
+--- a/cxx_impl/src/platform/macos/shortcut_manager_macos.mm
++++ b/cxx_impl/src/platform/macos/shortcut_manager_macos.mm
+@@ -6,6 +6,9 @@
+ #include <vector>
+ 
+ #import <Carbon/Carbon.h>
++#import <Cocoa/Cocoa.h>
++#include <dispatch/dispatch.h>
++#include <pthread.h>
+ 
+ #include "../../shortcut_manager.h"
+ #include "../shared/shortcut_native_key.h"
+@@ -251,6 +254,10 @@ class ShortcutManagerImpl final : public ShortcutManager::Impl {
+       RemoveEventHandler(handler_);
+       handler_ = nullptr;
+     }
++    if (monitor_) {
++      [NSEvent removeMonitor:monitor_];
++      monitor_ = nil;
++    }
+   }
+ 
+   bool IsSupported() override { return true; }
+@@ -336,18 +343,77 @@ class ShortcutManagerImpl final : public ShortcutManager::Impl {
+   }
+ 
+   void EnsureHandler() {
+-    std::lock_guard<std::mutex> lock(handler_mutex_);
+-    if (handler_) {
+-      return;
++    {
++      std::lock_guard<std::mutex> lock(handler_mutex_);
++      if (handler_requested_) {
++        return;
++      }
++      handler_requested_ = true;
+     }
+ 
++    // Control Center patch: hot keys are taken in two places on the main
++    // thread, neither of them the application target this used. AppKit sends
++    // a hot key event to the thread's event DISPATCHER target first, and a
++    // handler there that answers noErr ends the event before it reaches the
++    // application target. Other libraries in the same process install such a
++    // handler and answer noErr for every hot key, theirs or not
++    // (super_native_extensions does), and with that no shortcut of ours ever
++    // fired.
++    //   1. A local event monitor sees the event before AppKit dispatches it,
++    //      whatever handlers exist and in whatever order they were installed.
++    //      It takes our hot keys and passes on every other event.
++    //   2. A handler on the dispatcher target covers a main thread that runs
++    //      without NSApplication's event loop, where no monitor is called.
++    // An event the monitor took is never dispatched, so nothing fires twice.
++    // Off the main thread the installation is queued, never waited for: the
++    // caller may hold a lock the main thread is about to take.
++    if (pthread_main_np() != 0) {
++      InstallOnMainThread();
++    } else {
++      dispatch_async(dispatch_get_main_queue(), ^{
++        InstallOnMainThread();
++      });
++    }
++  }
++
++  void InstallOnMainThread() {
+     const EventTypeSpec event_types[] = {
+         {kEventClassKeyboard, kEventHotKeyPressed},
+         {kEventClassKeyboard, kEventHotKeyReleased},
+     };
++    EventHandlerRef installed = nullptr;
++    InstallEventHandler(GetEventDispatcherTarget(), HotKeyHandler, 2, event_types, this,
++                        &installed);
++    ShortcutManagerImpl* self = this;
++    id monitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskSystemDefined
++                                                       handler:^NSEvent*(NSEvent* event) {
++                                                         return self->TakeHotKeyEvent(event)
++                                                                    ? nil
++                                                                    : event;
++                                                       }];
++    std::lock_guard<std::mutex> lock(handler_mutex_);
++    handler_ = installed;
++    monitor_ = monitor;
++  }
+ 
+-    InstallEventHandler(GetApplicationEventTarget(), HotKeyHandler, 2, event_types, this,
+-                        &handler_);
++  // True when [event] is one of our hot keys, which is then handled here.
++  bool TakeHotKeyEvent(NSEvent* event) {
++    EventRef ref = static_cast<EventRef>(const_cast<void*>(event.eventRef));
++    if (!ref || GetEventClass(ref) != kEventClassKeyboard) {
++      return false;
++    }
++    const UInt32 kind = GetEventKind(ref);
++    if (kind != kEventHotKeyPressed && kind != kEventHotKeyReleased) {
++      return false;
++    }
++    EventHotKeyID hotkey_id;
++    if (GetEventParameter(ref, kEventParamDirectObject, typeEventHotKeyID, nullptr,
++                          sizeof(hotkey_id), nullptr, &hotkey_id) != noErr ||
++        hotkey_id.signature != kHotKeySignature) {
++      return false;
++    }
++    HandleHotKey(static_cast<ShortcutId>(hotkey_id.id), kind);
++    return true;
+   }
+ 
+   void HandleHotKey(ShortcutId shortcut_id, UInt32 event_kind) {
+@@ -376,6 +442,8 @@ class ShortcutManagerImpl final : public ShortcutManager::Impl {
+ 
+   std::mutex handler_mutex_;
+   EventHandlerRef handler_ = nullptr;
++  id monitor_ = nil;
++  bool handler_requested_ = false;
+ };
+ 
+ ShortcutManager::ShortcutManager()
+diff --git a/cxx_impl/src/platform/macos/window_macos.mm b/cxx_impl/src/platform/macos/window_macos.mm
+index 1d0011ea103d92c36086e1020003d703dcd5841e..642fe641fffa73bec1aa344a62c30ce4e46c5828 100644
+--- a/cxx_impl/src/platform/macos/window_macos.mm
++++ b/cxx_impl/src/platform/macos/window_macos.mm
+@@ -425,6 +425,18 @@ static BOOL NativeApiWindowIsFocusable(NSWindow* window) {
+ - (BOOL)canBecomeMainWindow {
+   return NO;
+ }
++// Control Center patch: the window goes back to the class it was created
++// with before AppKit tears it down. -[NSWindow dealloc] removes an observer
++// it registered at init ("_windowLayerContext"), and under the swapped class
++// that removal throws NSRangeException "not registered as an observer",
++// which ends the process: every non-activating window crashed the app when
++// it was destroyed (reproduced on macOS 27 with a bare NSWindow).
++- (void)dealloc {
++  Class original = objc_getAssociatedObject(self, kWindowOriginalClassKey);
++  if (original && original != object_getClass(self)) {
++    object_setClass(self, original);
++  }
++}
+ @end
+ 
+ static BOOL NativeApiWindowIsNonActivating(NSWindow* window) {
 diff --git a/cxx_impl/src/platform/windows/window_manager_windows.cpp b/cxx_impl/src/platform/windows/window_manager_windows.cpp
 index 290b452f44896c180dd0d74fa77fe6d4e872792d..926e014beb65dd71c4500ad3cebee79e749b2d97 100644
 --- a/cxx_impl/src/platform/windows/window_manager_windows.cpp
@@ -40,7 +180,7 @@ index 290b452f44896c180dd0d74fa77fe6d4e872792d..926e014beb65dd71c4500ad3cebee79e
  }
  
 diff --git a/hook/build.dart b/hook/build.dart
-index 5177b31..842849a 100644
+index 5177b3112a795a84e042319e047115bce218974f..842849ae0bae2f0638eaf8ba8434b1854d83f460 100644
 --- a/hook/build.dart
 +++ b/hook/build.dart
 @@ -183,6 +183,33 @@ void main(List<String> args) async {

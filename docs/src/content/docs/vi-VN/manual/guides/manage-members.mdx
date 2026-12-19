@@ -1,67 +1,50 @@
 ---
-title: Mời và quản lý thành viên
-description: Mời người vào không gian làm việc, đặt vai trò và quyền truy cập kho của họ, chuyển quyền sở hữu và xóa thành viên.
+title: Thành viên và quyền truy cập không gian làm việc
+description: Mời đồng đội, đặt vai trò và quyền truy cập theo từng kho, chuyển quyền sở hữu, xóa thành viên và tùy chỉnh danh tính không gian làm việc của bạn.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien
-sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+sourceHash: a69336659a532bf727ae089631f1053dcf9a6e50
 ---
 
-Bạn cần là quản trị viên không gian làm việc để thực hiện mọi thao tác trên trang này, trừ **Hồ sơ & danh tính**. Thành viên nằm ở **Cài đặt → Không gian làm việc → Thành viên**.
+Quản lý thành viên trong **Cài đặt → Không gian làm việc → Thành viên** (yêu cầu quản trị viên không gian làm việc, ngoại trừ **Hồ sơ & danh tính**).
 
-## Mời một người
+## Mời đồng đội
 
-1. Mở **Cài đặt → Không gian làm việc → Thành viên** và nhấn **Mời thành viên**.
-2. Chọn **Vai trò**: **Thành viên**, **Quản trị viên**, **Người xem** hoặc **Khách**.
-3. Chọn thời hạn lời mời **Hết hạn sau**: **1 ngày**, **7 ngày** hoặc **30 ngày**.
-4. Trong **Quyền truy cập kho**, chọn từng kho để chia sẻ và chọn **Đọc**, **Đánh giá** hoặc **Viết**. Các kho bạn để trống sẽ tiếp tục bị ẩn đối với họ.
-5. Nhấn **Tạo lời mời**.
-6. Gửi **Liên kết mời** hoặc **Mã dùng một lần**, hoặc để họ quét mã QR. Mã chỉ được hiển thị một lần.
+1. Nhấn **Mời thành viên**.
+2. Chọn **Vai trò** (`Member`, `Admin`, `Viewer` hoặc `Guest`) và thời hạn (`1 day`, `7 days` hoặc `30 days`).
+3. Trong **Quyền truy cập kho**, chọn từng kho để chia sẻ và chọn **Đọc**, **Đánh giá** hoặc **Viết** (các kho không được chọn sẽ tiếp tục bị ẩn).
+4. Nhấn **Tạo lời mời** và chia sẻ **Liên kết mời**, **Mã mời** dùng một lần (chỉ hiển thị một lần), hoặc mã QR.
 
-Người đó mở liên kết, hoặc dán mã vào **Mã mời** khi họ kết nối với máy chủ của bạn. Thao tác này sẽ tạo tài khoản của họ và ghép nối thiết bị của họ.
+Khi họ dùng lời mời, tài khoản của họ được tạo và thiết bị được ghép nối. Quản lý hoặc **Thu hồi** các lời mời đang mở bên dưới danh sách thành viên. Nếu bạn thấy **Lời mời trỏ tới địa chỉ local**, hãy mở máy chủ ra mạng trước (xem [Tự lưu trữ máy chủ và fleet worker](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)).
 
-Nếu hộp thoại hiển thị **Lời mời trỏ tới địa chỉ local**, những người ở máy khác chưa thể truy cập máy chủ của bạn. Xem [Đảm bảo máy chủ có thể truy cập được](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-tu-xa/#đảm-bảo-có-thể-truy-cập-tới-máy-chủ).
+## Vai trò và quyền truy cập kho
 
-Lời mời vẫn được liệt kê dưới danh sách thành viên cùng trạng thái của chúng. **Thu hồi** sẽ hủy một lời mời còn mở.
+Thay đổi vai trò hoặc nhấn **Quyền truy cập repo** trên hàng của bất kỳ thành viên nào:
 
-## Đổi vai trò hoặc quyền truy cập kho
-
-Trên dòng của một thành viên, chọn vai trò mới từ menu vai trò, hoặc nhấn **Quyền truy cập repo** để đặt mức của họ cho từng kho.
-
-| Vai trò  | Được phép                                                                                            |
+| Vai trò | Có thể làm |
 | --- | --- |
-| **Người phụ trách** | Mọi quyền, kể cả xóa không gian làm việc. Mỗi không gian làm việc có một người. |
-| **Quản trị viên** | Quản lý thành viên, lời mời, cài đặt và các thao tác phá hủy. |
-| **Thành viên** | Công việc hằng ngày: tin nhắn, phiếu, lượt chạy agent. |
-| **Người xem**, **Khách** | Chỉ đọc. Các tệp trông như bí mật, chẳng hạn `.env`, bị ẩn khỏi họ. |
+| **Người phụ trách** | Mọi quyền, kể cả xóa không gian làm việc (mỗi không gian làm việc có một người) |
+| **Quản trị viên** | Quản lý thành viên, lời mời, cài đặt và các thao tác phá hủy |
+| **Thành viên** | Công việc hằng ngày: trò chuyện, phiếu, lượt chạy agent |
+| **Người xem / Khách** | Chỉ đọc; các tệp giống bí mật (`.env`, v.v.) bị ẩn |
 
-Chỉ người phụ trách mới có thể đổi vai trò của một quản trị viên khác. Quyền truy cập kho chỉ mở mã khi chính tài khoản forge của thành viên cũng đọc được kho đó. Nếu không, quyền truy cập vẫn được lưu kèm cảnh báo, chẳng hạn "Đã lưu. Tài khoản GitHub của họ chưa thể đọc kho này, nên kho vẫn bị ẩn đối với họ." Xem [Phân quyền](/vi-VN/so-tay/khai-niem/uy-quyen/#mã-đi-theo-forge).
+Chỉ người phụ trách mới có thể thay đổi vai trò của quản trị viên khác. Quyền truy cập kho mã chỉ mở mã khi chính tài khoản máy chủ mã của thành viên cũng đọc được kho đó trên GitHub/GitLab/Bitbucket.
 
-## Chuyển quyền sở hữu
+## Chuyển quyền sở hữu hoặc xóa thành viên
 
-Người phụ trách giao không gian làm việc cho một quản trị viên hiện có: trước tiên đặt họ làm **Quản trị viên**, rồi nhấn **Chuyển quyền sở hữu** trên dòng của họ và xác nhận. Bạn sẽ trở thành quản trị viên.
+- **Chuyển quyền sở hữu:** thăng cấp một thành viên hiện có lên **Quản trị viên**, rồi nhấn **Chuyển quyền sở hữu** trên hàng của họ (bạn sẽ trở thành quản trị viên).
+- **Xóa thành viên:** nhấn **Xóa**. Quyền truy cập bị thu hồi ngay, các lần chạy đang hoạt động dừng lại, các lượt đánh thức đang chờ bị hủy, các mục tiêu tạm dừng, và các tin nhắn điều hướng đang xếp hàng bị xóa. Nếu họ là chủ sở hữu duy nhất của tài liệu nào, hãy chọn **Chủ sở hữu mới** trước. Chỉ người phụ trách mới có thể xóa quản trị viên; người phụ trách phải chuyển quyền sở hữu trước khi rời đi.
 
-## Xóa một thành viên
+## Hồ sơ & danh tính không gian làm việc
 
-Nhấn **Xóa** trên dòng của họ và xác nhận. Họ mất quyền truy cập ngay lập tức, cùng với quyền truy cập kho của họ. Trong không gian làm việc này:
-
-- các lượt chạy đang hành động thay cho họ sẽ bị dừng,
-- các lần đánh thức đang chờ của họ sẽ bị hủy và các mục tiêu đang hoạt động của họ sẽ bị tạm dừng,
-- các tin nhắn định hướng đang xếp hàng của họ sẽ bị xóa.
-
-Nếu họ là người phụ trách duy nhất của bất kỳ tài liệu nào, hộp thoại sẽ yêu cầu bạn chọn **Chủ sở hữu mới** cho họ; nếu không chọn, việc xóa sẽ bị từ chối.
-
-Không thể xóa người phụ trách (hãy chuyển quyền sở hữu trước), và chỉ người phụ trách mới có thể xóa một quản trị viên.
-
-## Đặt hồ sơ của bạn cho không gian làm việc này
-
-**Cài đặt → Không gian làm việc → Hồ sơ & danh tính** chứa **Tên hiển thị**, **Email**, **Tên tác giả Git** và **Email tác giả Git** của bạn trong không gian làm việc này. Các trường trống sẽ dùng giá trị của tài khoản bạn. Tác giả git chỉ được dùng cho commit của bạn khi đăng nhập forge không cung cấp địa chỉ đã xác minh.
+Mở **Cài đặt → Không gian làm việc → Hồ sơ & danh tính** để ghi đè **Tên hiển thị**, **Email**, **Tên tác giả Git** và **Email tác giả Git** của bạn trong không gian làm việc này (để trống sẽ dùng giá trị mặc định của tài khoản; tác giả Git chỉ được dùng khi máy chủ mã không cung cấp email đã xác minh).
 
 ## Hướng dẫn liên quan
 
-- [Ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/)
-- [Thêm kho mã vào không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/)
-- [Viết tài liệu và canvas](/vi-VN/so-tay/huong-dan-thuc-hanh/tai-lieu/)
+- [Thêm kho mã và tìm kiếm mã](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/)
+- [Ứng dụng điện thoại và ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/)
+- [Đăng nhập một lần (SSO & SCIM)](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-oidc/)
 
 ## Khái niệm liên quan
 
-- [Ủy quyền](/vi-VN/so-tay/khai-niem/uy-quyen/)
-- [Đa người dùng](/vi-VN/so-tay/khai-niem/da-nguoi-dung/)
+- [Quyền, vai trò và SSO](/vi-VN/so-tay/khai-niem/uy-quyen/)
+- [Không gian làm việc và cộng tác nhiều người](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/)

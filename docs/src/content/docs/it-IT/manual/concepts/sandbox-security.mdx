@@ -1,149 +1,57 @@
 ---
-title: Sandbox e sicurezza
-description: Cosa vincola davvero un agente in Control Center oggi, fin dove arriva il sandbox del sistema operativo e quali confini tengono su un host privo di backend.
+title: Sandbox e salvaguardie
+description: Come livelli di contenimento indipendenti limitano il raggio d'azione di un agente, come funziona il motore unificato di policy consenti/chiedi/nega e come i push passano attraverso Control Center.
 slug: it-IT/manuale/concetti/sandbox-e-sicurezza
-sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
+sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
 ---
 
-Un agente legge file, esegue comandi shell e chiama API esterne per tuo conto. Il
-guasto che ti preoccupa raramente è la malizia — è un agente che fraintende un
-percorso e riscrive il tuo checkout di lavoro, o che esegue il push di un branch che
-non avevi finito di revisionare. Quindi la domanda a cui il prodotto deve rispondere
-non è «l'agente è affidabile?» ma «qual è il raggio d'impatto quando sbaglia?».
+La domanda sulla sicurezza per gli agenti IA non è *«l'agente è affidabile?»*: è *«qual è il raggio d'azione quando commette un errore?»*. Control Center risponde con **livelli indipendenti**, così, se uno non è disponibile, gli altri continuano a tenere.
 
-Control Center risponde a questa domanda per strati, e gli strati sono indipendenti
-di proposito. Se ne manca uno, gli altri tengono comunque. Questo conta, perché lo
-strato più esterno — il sandbox del sistema operativo — è l'unico condizionale:
-dipende dal fatto che l'host offra un backend, e su Windows nessun host lo fa.
-Dove manca, il server non esegue di nascosto le esecuzioni di tutti senza di esso.
+## Sandbox del sistema operativo all'avvio
 
-## Agenti su un host senza sandbox
+All'avvio, `cc_server` sceglie una modalità per l'intero server:
 
-Il server decide una volta all'avvio come vengono eseguiti gli agenti sulla sua macchina, e mantiene quella decisione fino al riavvio:
+- **Con sandbox (`sandbox=native`):** avvolge i comandi shell e i processi degli strumenti nel sandbox del sistema operativo host (Seatbelt su macOS; bubblewrap su Linux/WSL2 — nota che la dispatch nativa su Linux oggi fallisce in modo chiuso; vedi [riferimento](/it-IT/manuale/riferimento/backend-sandbox/#backend-del-sandbox)).
+- **Disattivato (`--sandbox off`):** il proprietario del server esegue esplicitamente gli agenti di ogni membro senza confinamento, direttamente sull'host.
+- **Non disponibile (`sandbox=unavailable`):** l'host non ha un backend (Windows, o Linux senza `bwrap` o `socat`). Partono solo le esecuzioni di cui risponde il **proprietario del server**; tutte le altre vengono rifiutate prima che le credenziali vengano generate.
 
-- **In sandbox.** L'host ha un backend (Seatbelt su macOS, bubblewrap su Linux e WSL2) e il sandbox è attivo. Ogni esecuzione è incapsulata.
-- **Disattivato.** Il proprietario del server ha avviato il server con `--sandbox off`. Gli agenti di ogni membro girano senza confinamento su questa macchina. È una scelta del proprietario per tutti quelli che usano il server, non un'impostazione per una singola esecuzione.
-- **Non disponibile.** Il sandbox è attivo ma l'host non ha alcun backend. Un'esecuzione parte solo quando la persona responsabile è il [proprietario](/it-IT/manuale/concetti/autorizzazione/#il-proprietario-del-server) del server: chi l'ha richiesta, oppure, per una pianificazione, un webhook o un'altra automazione, la persona a cui è legata. Le esecuzioni di tutti gli altri vengono rifiutate prima che venga emessa una credenziale o parta un processo, con il messaggio «Questo server non ha una sandbox, quindi solo il suo proprietario può eseguire agenti qui. Il proprietario può installare la sandbox oppure disattivarla per tutti.»
+I controlli degli obiettivi girano in un sandbox monouso (si ferma se non ne esiste uno); le revisioni degli obiettivi girano sempre in sola lettura, senza `bash`, web o sottoagenti.
 
-Il motivo è la proprietà della macchina. Un agente senza confinamento può fare tutto ciò che può fare l'account utente del server, quindi solo chi possiede quell'account esegue un agente di questo tipo, a meno che non decida diversamente per tutti. Un server Windows si trova sempre nel caso «non disponibile». Linux ha una particolarità propria, trattata nel [riferimento sui backend del sandbox](/it-IT/manuale/riferimento/backend-sandbox/#linux-bubblewrap): l'invio nativo attualmente fallisce in modo chiuso anche con bubblewrap installato.
+## Livelli di difesa sempre attivi
 
-La stessa regola vale per le piccole cose che avviano un processo per tuo conto:
+Anche senza un sandbox del sistema operativo, cinque confini tengono su ogni host:
 
-- **Il controllo visivo di una pull request**, che esegue i test golden della pull request stessa, gira nel sandbox, senza confinamento sotto `--sandbox off`, e senza sandbox solo per le richieste di cui risponde il proprietario del server.
-- **I processi degli strumenti e `bash`** in un'esecuzione non ricadono mai sull'host. Se il server è impostato per incapsulare gli agenti ma non ha un sandbox da dare a un'esecuzione, quest'ultima viene rifiutata.
-- **I controlli di un obiettivo** vengono eseguiti in una sandbox monouso sul worktree della conversazione, confinati come il `bash` dell'agente. Senza sandbox non vengono eseguiti e l'obiettivo si ferma in attesa di una persona; con `--sandbox off` vengono eseguiti come il `bash` dell'agente.
-- **La revisione di un obiettivo** viene eseguita in sola lettura: solo letture, worktree montati in sola lettura, niente `bash`, niente subagenti, niente web.
+1. **Copie del repository isolate:** ogni spazio lavora nella propria worktree copy-on-write (o `git worktree` su Windows), mai nel tuo checkout registrato.
+2. **Confinamento dei percorsi degli strumenti file:** gli strumenti file integrati risolvono i percorsi (link simbolici inclusi) rispetto alla worktree e agli allegati, bloccando le scritture al di fuori di essi.
+3. **Superficie degli strumenti per modalità:** le modalità in sola lettura (`plan`, `review`, `orchestrate`) eliminano gli strumenti mutanti e negano senza eccezioni i comandi shell mutanti.
+4. **Guardrail unificati:** ogni chiamata a uno strumento mutante e ogni chiamata di script passa per un unico motore di policy (consenti / chiedi prima / nega). Le richieste senza risposta vengono negate automaticamente.
+5. **Credenziali intermediate e ambiente sanificato:** token GitHub in sola lettura per ogni esecuzione, revocati all'uscita, più la rimozione di `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
-## Cosa vincola davvero un agente
+## I push passano dal gateway di esecuzione degli agenti
 
-Cinque cose delimitano un'esecuzione di agente su ogni host, con o senza sandbox. Nessuna di esse è un confine del kernel; tutte sono reali.
+Il `git` di un agente non detiene alcuna credenziale, e il suo token `gh` è in sola lettura. Ogni push su GitHub passa dal **gateway di esecuzione dell'agente** di `cc_server`, che verifica i ref di destinazione rispetto a **Eseguire il push a un remoto** (così *«nega i push su `main`»* vale anche se uno script prova a nascondere il comando) e inoltra solo con un token detenuto dal server per un repository in cui il membro responsabile ha permesso di scrittura. I push rifiutati compaiono direttamente nell'output di git: `! [remote rejected] main -> main (Control Center policy: …)`.
 
-**Il suo worktree copy-on-write.** Ogni conversazione ottiene un proprio checkout di ciascun repository collegato (un `git worktree` su Windows). Il repository registrato che hai aggiunto allo spazio di lavoro non è la directory in cui lavora l'agente. Due conversazioni che toccano lo stesso repository non possono vedere le modifiche l'una dell'altra e nessuna delle due sta modificando il tuo checkout.
+## Guardrail: un motore di policy, 18 classi di azione
 
-**Il confinamento dei percorsi negli strumenti per i file dell'harness integrato.** Risolvono ogni percorso rispetto alla directory di lavoro dell'esecuzione, ai worktree della conversazione e agli allegati dello spazio, e rifiutano qualsiasi cosa finisca all'esterno, inclusi i symlink. Ecco perché un agente non può fare `write` su `~/.ssh` anche senza alcun sandbox in gioco.
+Ogni strumento mutante corrisponde a una o più delle 18 classi di azione chiuse (valutate su **Spazio > Agente > Spazio di lavoro > Preset di modalità > Default integrato**; vince la specificità, a parità prevale la più restrittiva):
 
-**La superficie degli strumenti della modalità.** La
-[modalità](/it-IT/manuale/concetti/modalita/) di una conversazione decide quali
-strumenti vengono materializzati per l'esecuzione. Nelle modalità di sola lettura
-(`plan`, `review`, `orchestrate`) gli strumenti mutanti semplicemente non sono nel
-registro e la policy dei comandi shell per quelle modalità nega del tutto ogni
-comando mutante — `git commit`, `git push`, `npm install`, `docker` e gli altri —
-anziché chiedere conferma. Uno strumento che non è presente non può essere chiamato,
-il che è una garanzia più forte di uno strumento presente e vincolato.
-
-**I guardrail unificati delle azioni.** Ogni strumento mutante dichiara le classi di
-effetto che può produrre e il motore di policy risolve ciascuna in allow, prompt o
-deny prima che la chiamata venga eseguita. Un prompt senza alcun approvatore collegato
-si risolve in _denied_ — una domanda a cui nessuno può rispondere non è mai un sì.
-Vedi [Guardrail](/it-IT/manuale/concetti/guardrail/) per il modello di risoluzione.
-
-**Credenziali del broker e ambiente ripulito.** Le credenziali vengono coniate a ogni avvio e revocate alla fine dell'esecuzione, e il token GitHub di un'esecuzione può leggere ma non eseguire push — vedi «I push passano da Control Center» più sotto. Il `bash` dell'harness integrato e Claude Code dentro il sandbox partono con un ambiente ripulito dai vettori di iniezione del linker dinamico e dell'interprete (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` e simili). Claude Code senza sandbox eredita l'ambiente del server.
-
-### Dove quei confini si assottigliano
-
-Gli strumenti per i file dell'agente integrato girano dentro il processo del server, quindi nessun sandbox può incapsularli: solo `bash` passa dal sandbox. Il loro limite è il controllo dei percorsi descritto sopra.
-
-Dove nessun backend incapsula `bash` (ogni esecuzione sotto `--sandbox off`, e le esecuzioni del proprietario su un host che non ne ha uno), la policy dei comandi è l'unica cosa che separa un comando di shell dal resto del disco. In modalità `chat` nega in modo definitivo l'escalation dei privilegi, la distruzione di sistema e dei dischi e l'evasione da container o namespace, e chiede prima di riscrivere la cronologia (`git reset --hard`, `git clean`), installare e pubblicare pacchetti, eseguire `docker run` e apportare modifiche a release, repository, segreti e workflow tramite la CLI di GitHub. Tutto ciò che non compare in nessuna delle due liste viene eseguito. Catene, pipeline e subshell vengono controllate un comando alla volta, e vince la risposta più restrittiva.
-
-Claude Code è il caso in cui il sandbox pesa di più. Viene avviato con `--dangerously-skip-permissions`, perché un `claude -p` non interattivo resterebbe altrimenti bloccato per sempre sul proprio prompt. Prima che i suoi strumenti `Bash`, di scrittura file e web vengano eseguiti, un hook interroga le regole di Control Center; le sue letture non vengono mai viste. Dove esiste un backend, l'intera CLI gira dentro il sandbox; dove non ce n'è nessuno, niente limita ciò che legge.
-
-## I push passano da Control Center
-
-Non esistono flag di permesso per agente. Se un agente può creare un commit,
-eseguire un push, aprire una pull request, scrivere su un tracker o raggiungere
-la rete lo decidono i [guardrail](/it-IT/manuale/concetti/guardrail/) — consenti, chiedi
-prima o nega — e le stesse regole valgono qualunque sia l'adapter che esegue
-l'agente.
-
-Un push è l'azione che deve reggere anche contro un agente che prova ad aggirare una regola, quindi viene applicato in base a ciò che l'agente possiede, non a ciò che esegue. Il `git` di un'esecuzione non possiede alcuna credenziale, e il token che il suo `gh` ottiene per il proprio repository può solo leggere. Ogni push verso GitHub passa dal **gateway delle esecuzioni degli agenti** su `cc_server`, che legge quali ref il push aggiorna, interroga la regola **Eseguire il push a un remoto** (così si applica «nega i push su `main`») e solo allora inoltra il push con un token che l'agente non vede mai. Il gateway inoltra solo verso un repository collegato allo spazio di lavoro sul quale la persona per cui agisce l'esecuzione detiene la concessione di scrittura. Un push rifiutato compare nell'output di git stesso:
-
-```text
- ! [remote rejected] main -> main (Control Center policy: …)
-```
-
-Anche i fetch passano dal gateway, su GitHub, GitLab e Bitbucket, con una credenziale che l'esecuzione non vede mai. Un fetch non chiede a nessuno, e solo un diniego su **Accedere alla rete** lo rifiuta.
-
-Gli altri comandi di shell incontrano un varco più morbido. Le righe di comando del `bash` dell'harness integrato e del `Bash` di Claude Code vengono classificate e verificate rispetto alla regola corrispondente: `git commit` e simili sono **Creare un commit**, le installazioni di pacchetti **Installare un pacchetto**, `curl` e `wget` **Accedere alla rete**. Le scritture `gh pr` e `gh issue` non funzionano in un'esecuzione, il cui token può solo leggere, e l'agente viene indirizzato agli strumenti di Control Center, che interrogano le regole su pull request e tracker. Un agente deciso a nascondere un comando (`eval`, un file di script, una chiamata API diretta) può superare il classificatore. I push non dipendono da questo.
-
-Nessuna chiave API di ticketing viene messa in un sandbox. La regola **Accedere alla rete** viene letta una sola volta, all'avvio dell'esecuzione: un diniego spegne la rete del sandbox, mentre consenti e chiedi prima la lasciano attiva, e i `web_fetch` e `web_search` dell'agente integrato chiedono comunque a ogni chiamata.
-
-## Repositori che un agente può solo leggere
-
-Un'esecuzione di agente può modificare i checkout solo dei repository su cui la persona per cui agisce ha la [concessione di scrittura](/it-IT/manuale/concetti/autorizzazione/#modificare-il-codice-richiede-la-concessione-di-scrittura). Gli amministratori dello spazio di lavoro la hanno su ogni repository collegato. Un'esecuzione che nessuno ha richiesto, come una pianificazione o un'altra automazione, è valutata dalla stessa persona responsabile a cui è legato il suo token di automazione.
-
-In uno spazio con un repository che quella persona può solo leggere, l'agente può ancora leggere e cercare in quel repository, ma non può modificarne i file. I suoi strumenti per i file rifiutano con un messaggio che inizia con `<repo> is read-only for this run`, e dentro un sandbox il checkout è in sola lettura per ogni processo, quindi un comando di shell che vi scrive fallisce con "Operation not permitted". Questo vale anche per `git commit` e per una build o un test che scrive il proprio output dentro il checkout.
-
-Questo viene deciso una volta, all'avvio dell'esecuzione. Un cambio di concessione ha effetto alla prossima esecuzione dell'agente, e lo stesso vale per un repository aggiunto allo spazio durante un'esecuzione.
-
-Dove il proprietario del server ha disattivato il sandbox, vengono rifiutati solo gli strumenti file dell'agente e gli strumenti di scrittura di Claude Code, e i comandi di shell possono ancora modificare il checkout. In entrambi i casi non si può pushare nulla senza la concessione di scrittura, perché ogni push è verificato rispetto ad essa.
-
-## Cosa aggiunge il sandbox e dove si ferma
-
-Su Linux `bubblewrap` costruisce un mount namespace, quindi l'agente vede davvero solo ciò che vi è stato montato. Su macOS il profilo Seatbelt parte da "allow" e ritaglia i divieti, perché un profilo che nega tutto per impostazione predefinita renderebbe inutilizzabile una shell interattiva: l'agente può ancora _leggere_ gran parte dell'host, e i tuoi checkout registrati sono protetti da divieti espliciti di scrittura e rinomina anziché dall'invisibilità. Entrambi sono isolamento a livello di namespace, non un confine di sicurezza del kernel. Quando il lavoro lo richiede, usa un [rig](/it-IT/manuale/concetti/rig/).
-
-Su ogni backend:
-
-- Un'esecuzione vede la propria directory di lavoro, i worktree della conversazione, la configurazione del proprio agente (in sola lettura) e gli allegati dello spazio (in sola lettura).
-  La directory di un altro agente, la directory dei dati del server, i suoi database e i suoi segreti non sono mai raggiungibili.
-- I tuoi checkout registrati, i file segreti (`~/.ssh`, `~/.aws`, le credenziali di cloud e forge) e i file di avvio della shell non possono essere scritti.
-- Un'esecuzione non può aggiungere o sostituire un comando nelle cartelle da cui il server avvia i programmi, quindi le installazioni globali falliscono con "Operation not permitted" mentre le installazioni locali al progetto e le esecuzioni in stile `npx` continuano a funzionare. Vedi [Le cartelle dei comandi del server](/it-IT/manuale/riferimento/backend-sandbox/#le-cartelle-dei-comandi-del-server).
-- La rete raggiunge solo un'allowlist di domini (fornitori di modelli, hosting git, registry dei pacchetti) e non raggiunge mai gli endpoint di metadati del cloud.
-- Su macOS, sotto la tua cartella home si esegue solo ciò che proviene da toolchain installate, dai worktree dell'esecuzione e dalle cartelle che hai approvato; i programmi che un'esecuzione compila girano dalla sua directory temporanea privata. La prima volta che un agente ha bisogno di un programma da un'altra cartella ricevi una scheda; le decisioni sono elencate in [**Impostazioni → Server → Sandbox**](/it-IT/manuale/guide/policy-sandbox/#rivedi-e-revoca-le-autorizzazioni-di-esecuzione).
-
-Un'operazione bloccata compare nella trascrizione dell'esecuzione, indicando che cosa si è tentato e che cosa è stato bloccato. Proviene dal sandbox, non da una regola dei guardrail.
-
-Il terminale ospitato sul server apre la shell dell'host solo per il
-[proprietario](/it-IT/manuale/concetti/autorizzazione/#il-proprietario-del-server) del server. Tutti gli
-altri ottengono un terminale in sandbox, con i limiti di un agente, nelle directory dello
-spazio di lavoro. Solo la persona che ha aperto un terminale può digitarvi, leggerlo o
-chiuderlo.
-
-## Script in modalità codice
-
-Gli script della [modalità codice](/it-IT/manuale/concetti/modalita-codice/#come-sono-isolati-gli-script) non dipendono affatto dal sandbox dell'agente: ciascuno gira nel proprio processo, `cc_codemode`, che si blocca da solo prima di leggere lo script.
-
-| Host | Ciò che il runner applica a sé stesso |
+| Default | Classi di azione |
 | --- | --- |
-| Linux | Una lista di chiamate di sistema consentite (seccomp) che gli lascia poco più della lettura del suo input, la scrittura del suo output, la gestione della propria memoria, la lettura degli orologi e l'uscita; nessun nuovo privilegio e nessuna capability; nessun core dump; nessuna scrittura su file, nessun nuovo processo e al massimo tre file aperti; 3 GiB di spazio di indirizzi; un limite rigido al tempo di processore. Landlock viene aggiunto dove il kernel lo supporta. |
-| macOS | Un profilo di sandbox che nega tutto per impostazione predefinita e che rifiuta anche le informazioni sui processi, i controlli di esistenza dei file, le informazioni su sistema e hardware e le chiamate di kernel correlate; nessun core dump, nessuna scrittura su file e un limite rigido al tempo di processore. |
-| Windows | Un nuovo AppContainer per ogni script, in un job che consente un solo processo, 3 GiB di memoria e nessuna interfaccia utente, con codice dinamico, processi figli e chiamate win32k disabilitati. **Non ancora eseguito su Windows.** |
+| **Chiedi prima** | `fileDelete`, `gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `hostExecution`, `controlPlaneWrite`, `runStart` |
+| **Chiede sempre** *(nessun `Allow` consentito)* | `controlPlaneDelete`, `automationChange` |
+| **Consenti** *(si affida al sandbox)* | `fileWriteOutsideWorktree`, `gitCommit`, `networkEgress`, `secretAccess`, `packageInstall`, `processSpawn`, `workspaceMutation`, `enclosureControl` |
 
-Ciò che questo non copre: uno script può comunque fare tutto ciò che consentono gli strumenti della run, perché le sue chiamate sono chiamate reali; su macOS può ancora scoprire se un id di processo esiste; e un difetto del motore JavaScript o del kernel viene contenuto dall'isolamento, non escluso da esso.
-
-## Le conferme vengono dai guardrail, non dal sandbox
-
-Il sandbox non ha alcun percorso di approvazione. Quando vedi una conferma in uno spazio — approva questo push, approva questa eliminazione — è stata sollevata dal motore dei guardrail o dalla policy dei comandi _prima_ che l'azione raggiungesse il runtime. Ecco anche perché una domanda senza un approvatore collegato è un diniego: la decisione viene presa prima che qualcosa venga eseguito.
-
-## Concetti correlati
-
-- [Modalità codice](/it-IT/manuale/concetti/modalita-codice/): script che chiamano strumenti, e il runner che li isola
-- [Rig e recinti](/it-IT/manuale/concetti/rig/): il gradino sopra il sandbox — quando il lavoro richiede un'intera macchina usa e getta con un confine del kernel, non un processo incapsulato
-- [Guardrail](/it-IT/manuale/concetti/guardrail/): lo strato di policy sopra il pavimento del sistema operativo e da dove vengono davvero le approvazioni
-- [Ciclo di vita dell'invio degli agenti](/it-IT/manuale/concetti/ciclo-di-vita-invio/): dove si colloca l'isolamento nel flusso di invio
-- [Modalità](/it-IT/manuale/concetti/modalita/): come una modalità restringe la superficie degli strumenti e la policy dei comandi
-- [Riferimento sui backend del sandbox](/it-IT/manuale/riferimento/backend-sandbox/): i backend e la loro configurazione
+- **Vincoli sugli argomenti:** le regole possono corrispondere a percorsi (`repos/**`, `!**/.env`), ref git (`['**', '!main']`), host (`*.internal`), prefissi di comando, strumenti esatti o conteggi di eliminazioni. Le regole vincolate hanno la precedenza su quelle non vincolate nello stesso ambito.
+- **Classi del piano di controllo:** gli strumenti che modificano Control Center stesso richiedono una persona dietro l'esecuzione, solo quella persona (o un amministratore) può approvare, e `controlPlaneDelete` / `automationChange` non possono mai essere impostati su **Consenti**.
+- **Approvazioni permanenti (`Approve for 8 hours`):** scrivono regole mirate, strette e a scadenza (ad es. `feature/**` in uno spazio). Saltano i prompt, mai i rifiuti.
+- **Quadrante dell'autonomia:** profilo per coppia (spazio, agente) (`Propose only`, `Act with approval`, `Act freely`) stratificato con lo stesso motore.
 
 ## Guide correlate
 
-- [Configura le policy del sandbox](/it-IT/manuale/guide/policy-sandbox/): verifica se le esecuzioni sono in sandbox e rivedi le concessioni di eseguibili
-- [Esegui la diagnostica di un agente](/it-IT/manuale/guide/diagnostica-agente/): cosa coprono i controlli diagnostici
+- [Guardrail e politiche della sandbox](/it-IT/manuale/guide/configura-guardrail/)
+- [Permessi, ruoli e SSO](/it-IT/manuale/concetti/autorizzazione/)
+
+## Concetti correlati
+
+- [Rig (macchine usa e getta)](/it-IT/manuale/concetti/rig/)
+- [Sandbox, SSO e riferimento dei bridge per chat](/it-IT/manuale/riferimento/backend-sandbox/)

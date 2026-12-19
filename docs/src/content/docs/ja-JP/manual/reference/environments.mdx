@@ -1,616 +1,80 @@
 ---
-title: 環境定義
-description: 環境定義のすべてのフィールド、コンポーネントの種類、タスクトリガー、プレースホルダーと変数、エージェントコマンド、ツールのステータス契約、終了コード、上限。
+title: 環境とリグ
+description: 環境の JSON スキーマ、コンポーネントの種類、変数、終了コード、フォークポリシー、およびリグのサーフェス、アクションの動詞、ライフサイクル、ポート、エグレスの既定値。
 slug: ja-JP/マニュアル/リファレンス/環境
-sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
+sourceHash: becca1b63629715213cd2036e43308d029bd6bfc
 ---
 
-管理者が **設定 → ワークスペース → 環境** の **JSON** タブ、またはリンクされたリポジトリのファイルに書く JSON です。作成と開始の手順は、[環境を設定する](/ja-JP/マニュアル/ハウツーガイド/環境/) に従ってください。
+## 環境定義の JSON
 
-保存時には定義を厳密にチェックします。未知のフィールド、型の誤り、綴りの誤った選択肢は、そのパスと最も近い有効な名前とともに拒否されます。例：`repos.app.requird: Unknown field. Did you mean "required"?`。トップレベルの `$schema` は許可されます。
+保存時に厳密に検証されます（トップレベルで `$schema` を指定できます）。
 
-## トップレベルのフィールド
-
-| フィールド | 型 | 既定値 | 内容 |
-| --- | --- | --- | --- |
-| `contract` | 数値 | 必須 | 常に `1` |
-| `name` | 文字列 | 必須 | 表示名 |
-| `repos` | オブジェクト | 必須 | [役割](#ロール)。1 つ以上 |
-| `components` | リスト | 必須 | [コンポーネント](#コンポーネント)。開始順 |
-| `naming` | オブジェクト | | [命名](#命名) |
-| `routing` | オブジェクト | `{"mode": "router"}` | [ルーティング](#ルーティング) |
-| `options` | リスト | | [開始オプション](#開始オプション) |
-| `env` | オブジェクト | | タスク、プロセス、アプリ、スペースのターミナル用の変数。設定できない名前は [変数](#変数) を参照 |
-| `seedFiles` | リスト | | 登録済みのチェックアウトから新しいワークツリーにコピーする相対パス。通常は `.env` などの gitignore されたファイル。フォークの場合は決してコピーされない |
-| `checks` | リスト | | [ホストチェック](#ホストチェック) |
-| `placement` | `host` または `rig` | `host` | スタックを実行する場所。[リグへの配置](#リグ配置) を参照 |
-| `policy` | オブジェクト | | [ポリシー](#ポリシー) |
-
-## ロール
-
-`repos` は役割名（小文字、数字、`_`。文字で始まる）をワークスペースのリポジトリに対応付けます。
-
-| フィールド | 型 | 既定値 | 内容 |
-| --- | --- | --- | --- |
-| `repoId` | 文字列 | 必須 | ワークスペースのリポジトリ。リンクされたリポジトリファイルでは省略します。ワークスペースが各役割を **ワークスペースの上書き** の下で割り当てます |
-| `anchor` | 真偽値 | `false` | この役割を持つスペースは環境を開始できます。開始する対象がある定義には、少なくとも 1 つのアンカーが必要です。2 つの定義がスペースに一致する場合は、開始する人が選びます |
-| `required` | 真偽値 | `false` | このリポジトリがないとスタックは実行できません |
-| `whenMissing` | `addToSpace`、`useSource` または `skip` | 必須の役割では `addToSpace`、それ以外は `skip` | スペースにその役割がない場合の動作。`addToSpace` はデフォルトブランチでリポジトリを追加します。`useSource` は登録済みのチェックアウトを渡します（読み取り専用として扱ってください。リグへの配置または `forkPrs: "rig"` の場合は拒否されます）。`skip` は未設定のままにします |
-| `enabledWhen` | オプションに対する条件 | | 条件が成り立つ間だけ、ロールは環境の一部になります（例: `opt.app_server == local`）。それ以外の場合は、スペースに追加されず必須にもならず、リポジトリを持つスペースでも `{repo.<role>}` は空になります。ロールがアンカーとするスペースは変わりません |
-
-コマンドは、`cwd` が別の役割を指定しない限り、`repos` で最初に宣言された役割で実行されます。その最初の役割がスペースにない可能性がある場合（`required` でも唯一のアンカーでもない場合）、すべてのコンポーネントは役割を指定しなければなりません。任意の役割がスペースになく、その役割のコンポーネントは除外されます。開始されず、`{port.*}` や `{url.*}` も持たないため、それらを読む別のコンポーネントは開始に失敗します。
-
-`enabledWhen` で無効になるロールのコンポーネントも同じように除外されます。ただし例外があり、`cli` コンポーネントは引き続き対象となり、ホームディレクトリから実行されます。ツールはフォルダーではなく、環境の名前で指定されるためです。
-
-## 命名
-
-| フィールド | 型 | 既定値 | 内容 |
-| --- | --- | --- | --- |
-| `template` | 文字列 | `{branch}` | 環境の名前。PR スペースでは名前は `pr-<n>` になります |
-| `project` | 文字列 | 定義の名前 | ルーター URL のプロジェクトラベル。小文字、数字、ハイフン |
-| `maxLength` | 数値 | `31` | 最長の名前（1〜63）。より長い名前はハッシュで短縮されます |
-| `pool` | オブジェクト | | OAuth のリダイレクトなど、事前に登録する URL 用の固定の名前の集合: `{"names": "cc{n}", "size": 8}`。`names` には `{n}` を含める必要があり、`size` は 1 以上です |
-
-## ルーティング
-
-| フィールド | 型 | 既定値 | 内容 |
-| --- | --- | --- | --- |
-| `mode` | `router` または `tool` | `router` | `router`: Control Center のルーターが `*.localhost` の URL を提供します。`tool`: ツール自身のプロキシがそのホスト名を提供し、ステータスから読み取ります |
-| `domain` | 文字列 | | `tool` の場合は必須。`.test`、`.localhost`、`.internal` のいずれかで終わる必要があります。報告された URL がこの範囲外の場合は破棄されます |
-| `upstream` | 文字列 | | `tool` のみ。ツールのプロキシのループバック `host:port` |
-| `tls` | 真偽値 | `false` | `tool` のみ。`upstream` が TLS を使うかどうか |
-| `caFile` | 文字列 | | `tool` のみ。`upstream` を検証する CA（ホームディレクトリ配下） |
-
-Control Center はツールのホスト名を導出せず、`/etc/hosts` も編集しません。
-
-## 開始オプション
-
-各オプションは **開始** のフィールドになります。
-
-| フィールド | 型 | 既定値 | 内容 |
-| --- | --- | --- | --- |
-| `key` | 文字列 | 必須 | 小文字、数字、`_`。32 文字まで |
-| `type` | `bool`、`enum`、`multi` または `string` | `string` | `enum` は `values` から 1 つを選び、`multi` は複数を選びます |
-| `label` | 文字列 | キー | フォームに表示される内容 |
-| `values` | リスト | | `enum` と `multi` では必須。それ以外では拒否されます |
-| `default` | 任意 | | 既定値 |
-| `agentDefault` | 任意 | | エージェントによる開始の既定値 |
-| `visibleWhen` | 条件 | | 上に宣言されたオプションに関する条件が成り立つ間だけ、そのオプションを表示します（例: `opt.mode == desktop`）。非表示のオプションは、送信または保存された値に関係なく既定値を使います |
-
-`multi` の値は、カンマ区切りのリストとして読まれます。
-
-## ホストチェック
-
-ホストの準備ができているかを示す行で、定義と **開始** の前に表示されます。各行は `command` と `file` のどちらか一方だけを持ちます。コマンドは最初の役割のチェックアウトでホスト上で最大 30 秒まで実行され、`{home}`, `{repo.<role>}`, `{source.<role>}`（どちらもチェックアウト）を読めます。コマンドを実行するチェックは、その定義を [ホスト上で実行](#定義を保存できるユーザー) させます。
-
-| フィールド                      | 型            | 意味                                                             |
+| トップレベルのフィールド | 型 / 既定値 | 用途 |
 | --- | --- | --- |
-| `id` | 文字列 | 必須、一意 |
-| `label` | 文字列 | 表示する内容。既定では id |
-| `command` | コマンド | 終了コード 0 で合格、または `expectOutput` に一致したとき合格 |
-| `expectOutput` | 文字列 | 標準出力に対する正規表現。`command` と併用する場合のみ |
-| `file` | 文字列 | このファイルが存在すれば合格 |
-| `hint` | 文字列 | 失敗したときにすることを示すヒント |
-| `fix` | 文字列 | コピー用に提示されるコマンド |
-
-## ポリシー
-
-| フィールド | 型 | 既定値 | 内容 |
-| --- | --- | --- | --- |
-| `autoCreate` | `off`、`prSpaces` または `allSpaces` | `off` | 環境が自動的に開始されるタイミング |
-| `followPrHead` | 真偽値 | `true` | PR のヘッドが動いたとき、PR 環境を同期して更新します |
-| `idleStopMinutes` | 数値 | `240` | アイドル状態がこの時間続くと停止します。`0` でアイドル停止をオフにします |
-| `maxRunning` | 数値 | `6` | この定義の実行中の環境数。上限に達すると、**開始** は最も長く使われていない環境の停止を提案します。`0` は上限なし |
-| `forkPrs` | `rig`、`approval` または `deny` | [フォーク プルリクエスト](#フォークのプルリクエスト) を参照 | フォークのプルリクエストのスペースの実行方法 |
-| `rigTtlHours` | 数値 | `24` | リグへの配置時の VM の寿命。1〜720 |
-
-## コンポーネント
-
-順序付きリストです。各コンポーネントは、`after` が他を指定しない限り前のコンポーネントの準備完了を待ち、停止は逆順に実行されます。
-
-| 種類 | 実行するもの | 用途 |
-| --- | --- | --- |
-| `compose` | Control Center の compose ドライバー | 任意の compose ファイル。環境ごとに 1 つ |
-| `cli` | あなたのツール。Control Center は対応付けた動詞を呼び出して JSON を読みます | ライフサイクル、ドメイン、データを自分で管理するツール |
-| `process` | Control Center。監視付きのターミナルセッションで実行 | 開発サーバーとワーカー |
-| `task` | Control Center。トリガーごとに 1 回 | インストール、マイグレーション、テスト |
-| `app` | Control Center。誰かが **起動** をクリックしたとき | デスクトップアプリ |
-
-### すべての種類が受け取るフィールド
-
-| フィールド                      | 型            | 意味                                                             |
-| --- | --- | --- |
-| `kind` | 文字列 | 必須 |
-| `id` | 文字列 | 必須、一意。小文字、数字、`_`、`-`。文字で始まり、48 文字まで |
-| `label` | 文字列 | 表示する内容 |
-| `enabledWhen` | 条件 | 条件が成り立たない限り、コンポーネントを除外します |
-| `after` | リスト | 前のコンポーネントの代わりに待つコンポーネント: 先に開始するコンポーネントを指定します。`app` では使えません |
-| `cwd` | オブジェクト | `{"role": "e2e", "path": "packages/ui"}`。どちらも任意。`path` はワークツリー内に収まります |
-| `env` | オブジェクト | このコンポーネントの変数。定義の `env` を上書きします |
-
-`process`, `task` および `app` は、`port`（1 つのポート名、例: `"web"`）または `ports`（リスト）も受け取ります。ポートの番号は Control Center が選びます。`compose` と `cli` は両方を拒否します。compose のポートは compose ファイルから決まり、ツールは自分でポートを報告します。
-
-### `compose`
-
-| フィールド | 型 | 既定値 | 内容 |
-| --- | --- | --- | --- |
-| `file` | 文字列 | 検出 | compose ファイル（リポジトリからの相対パス） |
-| `services` | リスト | すべてのサービス | 実行するサービス |
-| `build` | 真偽値 | `true` | 開始時と更新時にイメージをビルドします |
-| `healthchecks` | オブジェクト | | サービス名から argv へのマップ（例: `{"postgres": ["pg_isready", "-U", "postgres"]}`）。独自のヘルスチェックを持たないサービスでも次のコンポーネントを待たせられます。なければ、実行中のコンテナーが準備完了とみなされます |
-| `http` | リスト | 検査済み | ポートが HTTP のサービス |
-| `timeout` | 数値 | `300` | 準備完了まで待つ秒数 |
-
-開始と更新のたびに `up` と `--remove-orphans` 付きで実行されるため、ファイルから削除されたサービスは停止し、ポートを解放します。compose のポートは `127.0.0.1` にのみバインドされます。
-
-### `cli`
-
-| フィールド | 型 | 既定値 | 内容 |
-| --- | --- | --- | --- |
-| `verbs` | オブジェクト | 必須 | 動詞からコマンドへのマップ。`create`, `status`, `destroy` は必須。他に `start`, `stop`, `reset`, `list`, `logs`, `exec` |
-| `statusMap` | オブジェクト | | ツール自身の `status` JSON の読み方。なければ、`status` は[ネイティブ契約](#ステータスの契約)で出力する必要があります |
-| `keepsDataOnStop` | 真偽値 | `true` | `false` にするとアイドル停止がオフになり、**停止** にデータ損失の警告が加わります |
-| `readyTimeout` | 数値 | `600` | 準備完了を待つため `status` を問い合わせる秒数 |
-| `timeouts` | オブジェクト | | 動詞ごとの秒数（例: `{"create": 900}`） |
-| `interactive` | リスト | | ターミナルで入力を求めてよい動詞（`create`, `start`, `reset` のうち）。[終了コード](#終了コード) を参照 |
-| `agentPassthrough` | オブジェクト | | エージェントが実行してよいツールコマンド。[エージェントの素通し](#エージェントのパススルー) を参照 |
-
-動詞の動作:
-
-- Control Center は、読み取ったステータスから `create` または `start` を選びます。`missing` は `create` に、`stopped` と `failed` は `start` につながります。
-- 失敗した `destroy` でも、その後 `status` が `missing` と報告すれば環境は削除されます。
-- `list` では、名前が `list` にないうえに `status` が `missing` と言う場合、ツールが失った環境は消えたとマークされます。リストとして読めない出力では何も変わりません。
-- `logs` は `{service}`, `{tail}`, `{follow}` を受け取ります。`exec` は `{service}` と `{command}` を受け取ります。`{service}` は `-` で始まらない 1 語で、ツールが報告していた場合は最後に報告したサービスのいずれかである必要があります。
-
-`statusMap` は、ツールの JSON を JSON ポインターで読みます。`*` はすべての項目に一致します:
-
-| フィールド | 意味 |
-| --- | --- |
-| `state` | 必須。順序付きルール。最初に一致したものが有効: `{"when": <condition>, "state": "ready", "message": "…"}`。`when` のないルールは常に一致します |
-| `detail` | `{/pointer}` の置換を含むテキスト |
-| `warnings` | `{"when": <condition>, "message": "…"}` |
-| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
-| `services` | サービス名へのポインター |
-| `list` | `list` の出力にある名前へのポインター |
-| `missingErrorCodes` | 環境が存在しないことを意味するエラーコード |
-
-条件は `{"path": "/p", "equals": value}`、または `{"any": "/p", "where": {…}}` や `{"none": "/p", "where": {…}}` です。
-
-### `process`
-
-| フィールド | 型 | 既定値 | 内容 |
-| --- | --- | --- | --- |
-| `command` または `script` | コマンド | 必須 | 実行する内容 |
-| `endpoint` | オブジェクト | | `{"role": "web", "label": "…", "primary": true}`。宣言済みのポートが必要です。プロセスに URL を与え、`{url.<role>}` を使えるようにします。環境ごとにプライマリは 1 つ |
-| `ready` | オブジェクト | | `http`（完全な URL）、`tcp`（`host:port`）または `logMatch`（正規表現）。加えて `expectBelow`（稼働中とみなす HTTP ステータスの上限、200〜600、既定値 500）と `timeout`（秒、既定値 120）。なければ、開始したことが準備完了とみなされます |
-| `restart` | `on-failure`、`always` または `never` | `on-failure` | `on-failure` はバックオフ付きで再起動し、繰り返し失敗すると諦めます |
-| `restartOn` | リスト | | グロブ。一致するパスを変更する同期は、プロセスを再起動します |
-
-ポートを持つプロセスは `PORT` と `HOST=127.0.0.1` も受け取ります。各プロセスはターミナルのタブになります。タブを閉じてもプロセスは停止しません。
-
-### `task`
-
-| フィールド | 型 | 既定値 | 内容 |
-| --- | --- | --- | --- |
-| `command` または `script` | コマンド | 必須 | 実行する内容 |
-| `when` | リスト | 必須 | [トリガー](#タスクのトリガー) |
-| `onChange` | リスト | | `change` トリガー用のグロブ |
-| `timeout` | 数値 | `300`、`archive` の場合は `120` | 秒 |
-
-### `app`
-
-| フィールド | 型 | 既定値 | 内容 |
-| --- | --- | --- | --- |
-| `command` または `script` | コマンド | 必須 | 起動するバイナリ。直接起動してください。`open -a` はプロセスツリーから外れ、アプリが失敗と表示されます |
-| `prepare` | 文字列 | | 起動のたびに実行するタスク（ビルドなど） |
-| `isolate` | `home` | | `HOME`、`XDG_*`、`CFFIXED_USER_HOME` を通じた非公開のホームで、2 つのスペースのコピーを並べて実行できます。起動したプロセスにのみ適用されます。`NSUserDefaults` は分離されません |
-| `input` | `background` または `foreground` | `background` | エージェントの入力の届け方: プロセスに投稿するか、ウィンドウをアクティブにしてカーソルを取るか |
-
-アプリは **起動** （または `environment_launch_app`）でのみ開始します。`enabledWhen` はアプリとその `prepare` タスクに適用されます。プロセスグループ内のいずれかのプロセスが実行中の間は、実行中とみなされます。起動から約 5 秒以内にすべてが終了すると、最後のログ行とともに失敗と表示されます。その後は、正常終了は閉じたと表示され、クラッシュは最後のログ行を表示します。どちらの場合も再起動はしません。サーバーの再起動でアプリは閉じられ、アイドル停止はアプリに影響しません。
-
-アプリは macOS と Linux で動作し、Windows では動作しません。macOS ではサーバーに **画面収録** と **アクセシビリティ** が必要で、ホストには GUI セッションが必要です。
-
-## タスクのトリガー
-
-| トリガー | 実行タイミング |
-| --- | --- |
-| `provision` | ロールのワークツリーが作成されたとき（どのスペースでも、環境の有無を問わず） |
-| `create` | 環境ごとに 1 回、およびリセット後にもう一度 |
-| `start` | 起動のたび |
-| `change` | 同期の後、変更されたパスが `onChange` に一致したとき |
-| `manual` | 要求時：**実行**、`cc-env run <id>`、`environment_run_task` |
-| `archive` | ロールのワークツリーが破棄される直前 |
-
-`provision` と `archive` は環境ではなくワークツリーに従います:
-
-| | `provision` | `archive` |
-| --- | --- | --- |
-| 失敗時 | プロビジョニングが失敗し、ワークツリーは破棄される | 記録され、削除を妨げることはない |
-| デフォルトのタイムアウト | 5 分 | 2 分 |
-| 参照できる変数 | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | 同じ |
-
-- これらは `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` や `enabledWhen` を使えず、定義の `env` も受け取りません。
-- 1 つのリポジトリについて `provision` と `archive` のタスクを持てる定義は 1 つだけです。
-- タスクは、その `cwd` の役割のワークツリーで実行されます。
-- **テストを実行** は `CC_SCRIPT_TEST=1` を設定します。再試行は、きれいなワークツリーから始まります。
-- 配置に関係なく、それ自体が定義を [ホスト上で実行](#定義を保存できるユーザー) させます。
-
-何もする必要のないタスクは、その開始で **アイドル** と表示され、その開始のステップとして一覧されません。
-
-## コマンド
-
-| 形式 | 実行内容 |
-| --- | --- |
-| `["pnpm", "dev", "--port", "{port.web}"]` | argv、シェルなし |
-| argv リスト内の `{ "if": "<condition>", "args": [...] }` | 条件が成り立つときだけそれらの引数 |
-| `"pnpm install && pnpm dev"` または `{ "shell": "…" }` | `bash -lc` |
-| `"script": ["line 1", "line 2"]`（`command` の代わり） | `bash -lc`、1 行ずつ順に |
-
-プレースホルダーは argv の中でのみ展開されます。シェルのテキストや、インラインのスクリプトテキスト（`sh -c`, `python -c`, `node -e` など）の中のプレースホルダーは拒否されます。代わりに `CC_ENV_*` 変数を読んでください。参加するコンポーネントに未知のプレースホルダーがあると、何も実行される前に開始が止まります。
-
-条件は `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop`, `opt.mode != desktop` です。値がない場合は偽です。`cli` の動詞では、動詞がターミナルで実行されている間 `interactive` が真になり、`service` と `follow` は `logs` が受け取る値です。
-
-## プレースホルダー
-
-| プレースホルダー | 値 |
-| --- | --- |
-| `{name}` | 環境の名前 |
-| `{id}` | 環境の id |
-| `{branch}` | ブランチ |
-| `{stateDir}` | 環境の状態ディレクトリ |
-| `{home}` | サーバーユーザーのホームディレクトリ |
-| `{repo.<role>}` | 役割のワークツリー。`useSource` の場合はあなたのチェックアウト |
-| `{source.<role>}` | 役割の登録済みチェックアウト |
-| `{port.<key>}` | 宣言済みのポート |
-| `{port.<service>.<port>}` | compose サービスのホストポート（例: `{port.postgres.5432}`） |
-| `{url.<role>}` | プロセスのエンドポイントの URL |
-| `{opt.<key>}` | 開始オプション |
-
-## 変数
-
-すべてのコマンドとスペースのターミナルは次を受け取ります:
-
-| 変数 | 値 |
-| --- | --- |
-| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | プレースホルダーと同じ |
-| `CC_ENV_URL` | プライマリのエンドポイントの URL |
-| `CC_ENV_PORT_<KEY>` | 各ポート（例: `CC_ENV_PORT_WEB`, `CC_ENV_PORT_POSTGRES_5432`） |
-| `CC_ENV_URL_<ROLE>` | 各エンドポイントの URL |
-| `CC_ENV_OPT_<KEY>` | 各オプション |
-| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | 各ロールのワークツリーとチェックアウト |
-| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | コマンド自身のワークツリーとチェックアウト |
-| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | スペース。`CC_SPACE_REPOS` は JSON です |
-| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | PR スペースでのみ設定されます |
-| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | compose コンポーネントがある場合。タスク内の `docker compose exec` が正しいプロジェクトに届くようにします |
-| `CC_ENV_INTERACTIVE=1` | 動詞がターミナルで実行されている間 |
-| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | **テストを実行**中 |
-
-キーは英字と数字以外の文字がすべて `_` に変わったうえで大文字になります。`env` では `PATH`、`HOME`、任意の `CC_*` の名前、そして読み込まれるコードを変える変数（`LD_*`、`DYLD_*`、`GIT_*`、`BASH_ENV`、`PYTHONPATH`、`NODE_OPTIONS` など）は設定できません。`NODE_OPTIONS` は `--max-old-space-size` または `--max-semi-space-size` のみを設定する場合に許可されます。
-
-## ポートと URL
-
-- ホストポートは 42000 から 49999 までで、32 個ずつのブロックとしてスペースごとに割り当てられます。環境の存続期間中は変わりません。
-- HTTP エンドポイントには、サーバーのルーターに URL が割り当てられます。ルーターは 1 つのループバックポートで待ち受けます: `http://<endpoint>--<name>--<project>.localhost:<router port>`。例えば `http://web--fix-login--shop.localhost:7355` です。Browser (VM) では、`https://web--fix-login--shop.localhost/` で同じルートに届きます。
-- ラベル全体は 63 文字以内に収まります。長い名前はハッシュを付けて短縮されます。
-- 2 つのエンドポイントは親ドメインを共有しないため、1 つの Cookie が両方にまたがることはできません。
-- サンドボックス化されたエージェントは、ポートには直接、環境のホスト名には実行のプロキシを経由して到達します。
-
-## リグ配置
-
-`"placement": "rig"` を指定すると、`compose` と `task` のコンポーネントは専用の microVM で実行されます。`process`、`cli`、`app` のコンポーネントを含む定義は拒否されます。compose ファイルは変更されずに実行され、ホストの Docker ソケットや運用者の資格情報は渡されません。ワークツリーはライブでマウントされます。
-
-| 制限 | 値 |
-| --- | --- |
-| アーキテクチャ | Apple シリコン上の arm64 ゲスト。amd64 専用のイメージは実行されません |
-| レジストリ | ネットワークアクセスは、スタックのイメージに必要なレジストリに限られます。既知の公開レジストリ以外のイメージは、VM の起動前に拒否されます。公開レジストリ上のプライベートリポジトリは、プル時に失敗します |
-| ベースイメージ | 変数でベースイメージを指定している Dockerfile は計画できません |
-| ディスク | すべてのイメージとボリュームに対して 16 GiB。調整はできません |
-| メモリ、vCPU | 4096 MB、4 |
-| 有効期間 | `policy.rigTtlHours`。既定では 24 時間です |
-| 初回起動 | すべてのイメージをプルします。停止中のリグはディスクを保持します |
-
-## フォークのプルリクエスト
-
-| `policy.forkPrs` | 効果 | 既定の対象 |
-| --- | --- | --- |
-| `rig` | compose ファイルは確認なしで VM 内で実行される | `compose` と `task` コンポーネントだけの定義 |
-| `approval` | 起動のたびにワークスペース管理者の承認が必要です。承認は 1 つの head コミットに有効で、フォークの head が変わると環境は停止します | ほかのすべての定義 |
-| `deny` | 拒否 | なし |
-
-- `seedFiles` はフォークにはコピーされません。これを参照する compose ファイルは、欠けているファイルを名前で報告します。
-- `provision` と `archive` のタスクはスキップされます。ポリシーが `rig` の場合は VM 内で実行されます。
-- ホスト配置の場合、フォークの compose ファイルは、コンテナの外に及ぶ記述があると拒否されます。具体的には、`privileged`、ホストまたは `container:` の名前空間、Docker ソケットのバインド、`devices`、`volumes_from`、バインド、スペースのワークツリー外にある build コンテキストや `env_file`、`build.ssh`、ファイル由来のシークレットと設定、外部のボリュームとネットワーク、追加のケーパビリティ、`no-new-privileges` 以外の `security_opt`、リモートの `include`、許可リストにないキーです。ほかのスペースでは、これらは警告のみになります。
-
-## 定義を保存できるユーザー
-
-ホスト配置がある、コマンドを実行するチェックがある、または `provision` か `archive` のタスクがある定義は、**ホスト上で実行されます**。
-
-| 操作 | 実行できるユーザー |
-| --- | --- |
-| ホストで実行される定義の保存または承認（リンクされたファイルの新しいバージョンを含む） | [サーバー所有者](/ja-JP/マニュアル/コンセプト/認可/#サーバーオーナー) |
-| 完全にリグ内で実行される定義の保存または承認 | ワークスペース管理者 |
-| 環境の開始、停止、再起動、リセット、破棄、またはそのプロセスターミナルを開くこと | スペースが公開しているすべてのリポジトリへの書き込み権限を持つメンバー |
-| 環境を監視する | スペースへの読み取り権限を持つメンバー |
-
-ホストで実行される定義は、現在のサーバー所有者が保存または承認した後にのみ実行されます。前の所有者が保存した定義は、承認を待ちます。
-
-リンクされたリポジトリのファイルは、デフォルトブランチからのみ読み込まれます。新しいバージョンがあると **更新あり** と表示されますが、承認されるまで何も変わりません。
-
-## エージェント
-
-対象となる定義があるスペースでの実行には、`PATH` に `cc-env` が追加されます。スペースは実行から決まります。
-
-| コマンド | ツール | 動作 |
-| --- | --- | --- |
-| `cc-env status` | `environment_status` | 状態、エンドポイント、コンポーネント |
-| `cc-env up` | `environment_up` | 開始 |
-| `cc-env down` | `environment_down` | 停止 |
-| `cc-env reset` | `environment_reset` | データをリセット |
-| `cc-env destroy` | `environment_destroy` | 破棄 |
-| `cc-env restart <process>` | `environment_restart` | プロセスまたはサービスを再起動 |
-| `cc-env logs <name>` | `environment_logs` | ログを読む |
-| `cc-env exec <service> -- <cmd>` | `environment_exec` | サービスでコマンドを実行 |
-| `cc-env run <task> -- <args>` | `environment_run_task` | タスクを実行 |
-| | `environment_launch_app` | アプリを起動 |
-| | `environment_stop_app` | アプリを停止 |
-
-`status` と `logs` を除くすべてのコマンドは、**ホストでコマンドを実行**（`hostExecution`）を宣言します。これは既定で確認を求め、読み取り専用モードでは拒否されます。up、down、reset、destroy、restart は、**エンクロージャー（リグ）を操作**（`enclosureControl`）も宣言します。`cc-env` と `docker` シムは Windows では利用できません。
-
-### `docker` シム
-
-compose コンポーネントがある場合、`docker compose` はホスト上でこの環境自身の compose プロジェクトにのみ到達し、以下のサブコマンドとオプションだけを使えます。それ以外は終了コード 5 で終わり、「Control Center のエージェント実行では利用できません」と表示されます。
-
-| サブコマンド | オプション |
-| --- | --- |
-| `ps` | `-a`、`--all`、`-q`、`--quiet`、`--services`、`--no-trunc`、`--format`、`--status` |
-| `logs` | `-n`、`--tail`、`-t`、`--timestamps`、`--no-color`、`--no-log-prefix`、`--since`、`--until` |
-| `exec` | `-T`、`--no-tty`、`--no-TTY`（常に TTY なし） |
-| `port` | `--protocol`、`--index` |
-| `restart` | `-t`、`--timeout`、`--no-deps` |
-| `top` | なし |
-
-サブコマンドの前にフラグを置くことはできず、各オプションは個別に指定します。
-
-### エージェントのパススルー
-
-`cli` コンポーネントの `agentPassthrough` ブロックにより、エージェントはツールを直接実行できます。各コマンドはホスト上で実行され、**ホストでコマンドを実行**を伴います。
-
-```jsonc
-"agentPassthrough": {
-  "binary": "acme",
-  "allow": [
-    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
-    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
-    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
-      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
-  ]
-}
-```
-
-| フィールド | 意味 |
-| --- | --- |
-| `binary` | 単なるコマンド名 |
-| `allow[].argv` | 照合する先頭の引数。`a\|b` はどちらにも一致します |
-| `allow[].maps` | 適用されるポリシーの対象となる操作（`status`、`up`、`logs` …） |
-| `allow[].positionalName` | このスペースの環境名に強制される引数のインデックス |
-| `allow[].nameFilter` | JSON 出力をこの環境に絞り込む |
-| `allow[].pathFlags` | 値が実行のワークツリー内で解決されなければならないフラグ |
-| `allow[].denyFlags` | 拒否されるフラグ |
-
-どのルールにも一致しないコマンドは、終了コード 5 で終わります。
-
-## ステータスの契約
-
-`statusMap` のない `cli` コンポーネントは `cc-env/1` を想定します。`status` は標準出力に 1 つの JSON オブジェクトを出力します:
-
-```json
-{
-  "state": "ready",
-  "detail": "migrations applied, HTTP 200",
-  "endpoints": [
-    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
-    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
-  ],
-  "services": ["server", "postgres"],
-  "needsRecreate": false,
-  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
-}
-```
-
-- `state` は `ready`、`starting`、`stopped`、`failed`、`missing`、`degraded` のいずれかです。`missing` は終了コード 0 で報告してください。`status` が失敗すると `failed` として扱われます。
-- 必要なのは `state` だけです。未知のフィールドは無視されます。解析できない出力は、生のテキストを詳細として、degraded と表示されます。
-- URL はループバック、`*.localhost`、または `routing.domain` の配下である必要があり、それ以外は破棄されます。
-- `needsRecreate: true` は **再作成** を表示します。これはデータを破棄します。Control Center がこの値だけで動くことはありません。
-- `list` は名前の JSON 配列、または `name` を持つオブジェクトの配列を出力します。
-
-### 終了コード
-
-以下はすべての動詞とタスクに適用されます。
-
-| コード | 意味 |
-| --- | --- |
-| 0 | OK |
-| 3 | ターミナルでの応答が必要な場合（`sudo` のパスワードなど）。`interactive` の動詞は、**開始**を押した人の **環境のセットアップ** ターミナルタブで、`CC_ENV_INTERACTIVE=1` を付けて再度実行されます。終了コード 0 で終わると開始が続行されます（ターミナルは 20 分で諦めます）。それ以外の場合、**ターミナルで実行** はスペースのターミナルを開き、ツールの `command` を入力しますが実行はしません。Control Center は `sudo` を実行せず、プロンプトに応答しません |
-| 4 | サインインが必要です。ツールの `command` に方法が書かれています |
-| 5 | 依存しているものが利用できません（例：実行されていないコンテナランタイム） |
-| その他 | 失敗 |
-
-終了コード 3、4、5 は失敗ではありません。環境には **対応が必要** と表示され、次回の開始はその停止した箇所から再開されます。エージェントによる開始、または自動の開始では、ターミナルは決して開きません。
-
-### 進行行
-
-進捗は改行区切りの JSON として stderr に出力します。
-
-```json
-{"type":"step","id":"images","label":"Pull images","state":"running"}
-{"type":"log","stream":"stdout","line":"postgres Pulled"}
-{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
-{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
-{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
-```
-
-| 種類 | 効果 |
-| --- | --- |
-| `step` | コンポーネントの行の下に表示されます。`state` は `pending`、`running`（既定）、`done`、`failed` のいずれかです。同じ `id`（文字列または数値、または id がない場合は同じ `label`）を持つステップは、前のものを置き換えます。id がなければ、新しいステップごとに前のステップが終了します。コマンドが終了すると、実行中のステップはコマンドの終わり方と同じ形で終了します |
-| `log` | プレーンな出力の 1 行 |
-| `note` | 実行の出力に出力されます。`"level": "warn"` の場合は、警告として環境にも残ります |
-| `error` | 最後の行として表示される構造化されたエラーです。`command` はコピー用に提示され、出力の最後の 12 行も含まれます。構造化エラーがない場合は、stderr の最後の 20 行が表示されます |
-
-JSON でないものはすべて、プレーンなログ出力として扱われます。
-
-## 例
-
-### Compose アプリ
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "shop" },
-  "seedFiles": [".env"],
-  "components": [
-    { "kind": "compose", "id": "stack",
-      "services": ["postgres", "web"],
-      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
-    { "kind": "task", "id": "migrate", "when": ["create", "change"],
-      "onChange": ["db/migrations/**"],
-      "command": "docker compose exec -T web bin/migrate" },
-    { "kind": "task", "id": "test", "when": ["manual"],
-      "command": "docker compose exec -T web bin/test" }
-  ]
-}
-```
-
-### カスタム CLI
-
-独自の `acme` ツールの例です。このツールは自身のコンテナ、ドメイン、TLS を管理します。Control Center は `{name}` を指定し、それ以外は `status` から学習します。
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Acme",
-  "repos": {
-    "server": { "repoId": "<server>", "anchor": true, "required": true },
-    "web": { "repoId": "<web>", "anchor": true }
-  },
-  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
-               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
-  "components": [
-    { "kind": "cli", "id": "acme",
-      "verbs": {
-        "create":  ["acme", "env", "create", "{name}",
-                    { "if": "!interactive", "args": ["--json"] },
-                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
-        "start":   ["acme", "env", "start", "{name}"],
-        "stop":    ["acme", "env", "stop", "{name}"],
-        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
-        "reset":   ["acme", "env", "reset-db", "{name}"],
-        "status":  ["acme", "env", "status", "{name}", "--json"],
-        "list":    ["acme", "env", "ls", "--json"],
-        "logs":    ["acme", "env", "logs", "{name}",
-                    { "if": "service", "args": ["{service}"] },
-                    "--tail", "{tail}",
-                    { "if": "follow", "args": ["--follow"] }],
-        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
-      },
-      "interactive": ["create"],
-      "keepsDataOnStop": false,
-      "statusMap": {
-        "state": [
-          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
-          { "when": { "none": "/status/containers", "where": { "state": "running" } },
-            "state": "stopped" },
-          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
-          { "state": "starting" }
-        ],
-        "detail": "phase: {/status/phase}",
-        "warnings": [
-          { "when": { "path": "/status/dnsWorking", "equals": false },
-            "message": "Not resolvable on this host" }
-        ],
-        "endpoints": [
-          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
-          { "role": "db", "hostPort": "/ports/db" }
-        ],
-        "services": "/status/containers/*/service",
-        "list": "/*/slug",
-        "missingErrorCodes": ["env.not-found"]
-      } }
-  ]
-}
-```
-
-### pnpm モノレポ
-
-プロセスとタスクのみで、コンテナはありません。Web アプリは `{url.api}` を通して API を見つけます。
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Monorepo",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "mono" },
-  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
-  "components": [
-    { "kind": "task", "id": "install", "when": ["provision", "change"],
-      "onChange": ["pnpm-lock.yaml"],
-      "command": ["pnpm", "install", "--frozen-lockfile"] },
-    { "kind": "process", "id": "api", "label": "API", "port": "api",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "dev"],
-      "endpoint": { "role": "api" },
-      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
-      "restartOn": ["pnpm-lock.yaml"] },
-    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "db:seed"] },
-    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
-      "cwd": { "path": "apps/web" },
-      "env": { "API_URL": "{url.api}" },
-      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
-      "endpoint": { "role": "web", "primary": true },
-      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
-    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
-  ]
-}
-```
-
-### デスクトップアプリ
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Studio",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [
-    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
-    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
-      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
-      "isolate": "home" }
-  ]
-}
-```
-
-### ワークツリーのタスクのみ
-
-スタックのないリポジトリには、アンカーロールは不要です。
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Web",
-  "repos": { "app": { "repoId": "<id>" } },
-  "components": [
-    { "kind": "task", "id": "setup", "when": ["provision"],
-      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
-  ]
-}
-```
+| `contract` | `1` *(必須)* | スキーマのバージョン |
+| `name` | `string` *(必須)* | 表示名 |
+| `repos` | `object` *(必須)* | ロールのマップ（`repoId`、`anchor`、`required`、`whenMissing`: `addToSpace`\|`useSource`\|`skip`、`enabledWhen`） |
+| `components` | `list` *(必須)* | 順序付きのリスト（`compose`、`cli`、`process`、`task`、`app`）。共通のフィールド: `kind`、`id`、`label`、`enabledWhen`、`after`、`cwd`、`env`、`port`/`ports` *(process/task/app)* |
+| `naming` | `object` | `template`（`{branch}`）、`project`、`maxLength`（`31`、1〜63）、`pool`（`{names, size}`） |
+| `routing` | `object` | `mode`（`router` \| `tool`）、`domain`（`.test`/`.localhost`/`.internal`）、`upstream`、`tls`、`caFile` |
+| `options` | `list` | 開始フォームのフィールド（`key`、`type`: `bool`\|`enum`\|`multi`\|`string`、`label`、`values`、`default`、`agentDefault`、`visibleWhen`） |
+| `env` / `seedFiles` | `object` / `list` | 共有変数（`PATH`、`HOME`、`CC_*`、`LD_*`、`DYLD_*`、`GIT_*`、`BASH_ENV`、`PYTHONPATH`、`NODE_OPTIONS` は、ヒープフラグを除いて上書きできません）／チェックアウトからコピーされる gitignore 対象のパス（フォークではスキップされます） |
+| `checks` | `list` | ホストの準備状況チェック（`id`、`label`、`command` と `expectOutput` または `file`、`hint`、`fix`） |
+| `placement` | `host` \| `rig` | 既定は `host`。`rig` で使えるのは `compose` と `task` のみです（Apple Silicon では arm64、公開レジストリ、16 GiB のディスク、4096 MB / 4 vCPU） |
+| `policy` | `object` | `autoCreate`（`off`\|`prSpaces`\|`allSpaces`）、`followPrHead`（`true`）、`idleStopMinutes`（`240`）、`maxRunning`（`6`）、`forkPrs`（`rig`\|`approval`\|`deny`）、`rigTtlHours`（`24`、1〜720） |
+
+### コンポーネントの種類
+
+- **`compose`:** `file`（自動検出）、`services`、`build`（`true`）、`healthchecks`、`http`、`timeout`（`300s`）。`127.0.0.1` にバインドし、`--remove-orphans` を実行します。
+- **`cli`:** `verbs`（`create`、`status`、`destroy` は必須、省略可能なものは `start`、`stop`、`reset`、`list`、`logs`、`exec`）、`statusMap`（JSON ポインター）、`keepsDataOnStop`（`true`）、`readyTimeout`（`600s`）、`timeouts`、`interactive`、`agentPassthrough`。
+- **`process`:** `command`/`script`、`endpoint`（`{role, label, primary}`）、`ready`（`http`/`tcp`/`logMatch`、`expectBelow` 500、`timeout` 120s）、`restart`（`on-failure`\|`always`\|`never`）、`restartOn`。
+- **`task`:** `command`/`script`、`when`（`provision`、`create`、`start`、`change`、`manual`、`archive`）、`onChange`、`timeout`（`300s`、`archive` の場合は `120s`）。`provision`/`archive` はワークツリーに従い、サーバー所有者が必要です。
+- **`app`:** `command`/`script`（`open -a` ではなく直接のバイナリ）、`prepare`、`isolate`（`home`）、`input`（`background`\|`foreground`）。macOS と Linux のみ対応。
+
+### プレースホルダー、変数、エージェント CLI
+
+- **プレースホルダー（argv のみ）:** `{name}`、`{id}`、`{branch}`、`{stateDir}`、`{home}`、`{repo.<role>}`、`{source.<role>}`、`{port.<key>}`、`{port.<service>.<port>}`、`{url.<role>}`、`{opt.<key>}`。
+- **環境変数:** `CC_ENV_NAME/ID/BRANCH/STATE_DIR/HOME/URL`、`CC_ENV_PORT_<KEY>`、`CC_ENV_URL_<ROLE>`、`CC_ENV_OPT_<KEY>`、`CC_ENV_REPO_<ROLE>`、`CC_ENV_SOURCE_<ROLE>`、`CC_WORKSPACE_PATH`、`CC_ROOT_PATH`、`CC_SPACE_ID/NAME/KIND/REPOS`、`CC_PR_NUMBER/REPO/HEAD_SHA/IS_FORK`、`COMPOSE_PROJECT_NAME`、`COMPOSE_FILE`、`CC_ENV_INTERACTIVE`、`CC_ENV_TEST`、`CC_SCRIPT_TEST`。
+- **ルーターの URL とポート:** ポート `42000–49999`（スペースごとに 32）。URL は `http://<endpoint>--<name>--<project>.localhost:<port>`（ブラウザー VM では `https://…`）。
+- **終了コード（`cc-env/1`）:** `0` は成功、`3` は対話型ターミナルが必要、`4` はサインインが必要、`5` は依存関係が利用できない、それ以外は失敗。進行状況は改行区切りの JSON（`step`、`log`、`note`、`error`）として stderr に出力されます。
+- **`cc-env` と `docker` シム:** `status`、`up`、`down`、`reset`、`destroy`、`restart`、`logs`、`exec`、`run`。`docker compose` では `ps`、`logs`、`exec -T`、`port`、`restart`、`top` が使えます（このプロジェクトのみに限定）。
+- **保存と承認ができる人:** ホストでの実行を伴う定義には **サーバー所有者** が必要です。リグのみの定義には **ワークスペース管理者** が必要です。開始、停止、再起動にはリポジトリへの書き込みアクセスが必要です。
+
+## リグ
+
+### サーフェス、イメージ、既定値
+
+| サーフェス | バックエンド | メモリ / vCPU | ハード TTL / アイドル | エグレスの隔離 |
+| --- | --- | --- | --- | :---: |
+| **ターミナル** | `smolvm`（`ubuntu:26.04`） | `512 MB` / `2` | `8 h` / `45 min` | はい |
+| **ブラウザ** (`chromium`\|`firefox`\|`webkit`) | `smolvm`（`debian:trixie-slim`） | `2048 MB`（Chrome）、`2560 MB`（FF/WK） / `2` | `2 h` / `15 min` | はい |
+| **コンピュータ** | `qemu-hvf` / `qemu-kvm`（qcow2 XFCE） | `4096 MB` / `4` | `2 h` / `15 min` | はい |
+| **Android** | `android-emulator`（ADB） | `4096 MB` / `4` | `2 h` / `15 min` | いいえ |
+| **iOSシミュレータ** | `ios-simulator`（CoreSimulator + WDA） | `4096 MB` / `4` | `2 h` / `15 min` | いいえ |
+| **アプリウィンドウ** | `host-window`（macOS/Linux） | — | — | いいえ |
+| **環境** | `smolvm` | `4096 MB` / `4`（16 GiB のディスク） | `rigTtlHours`（`24 h`） | はい |
+
+ホストの RAM 予算の既定値は **12 GB** です（待機中の VM も数えます）。ワークスペースごとの設定: `rigs.smolvm.execImage`、`rigs.smolvm.browserImage`、`rigs.browser.egressHosts`（最大 100 件の完全一致またはワイルドカードのホスト）。
+
+### アクションの動詞と管理ツール
+
+- **`computer_use`:** `screenshot`、`cursor_position`、`mouse_move`、`left/right/middle/double/triple_click`、`left_mouse_down/up`、`left_click_drag`、`scroll`、`key`、`hold_key`、`type`、`wait`、`set_display`、`clipboard_read/write`。
+- **`browser_use`:** `navigate`、`reload`、`stop_loading`、`click`、`fill`、`type`、`key`、`scroll`、`mouse_move`、`drag`、`left_mouse_down/up`、`extract`（`a11y`\|`dom`\|`console`）、`screenshot`、`set_viewport`、`history`、`wait_for`、`clipboard_read/write`、`evaluate`（12 KiB 以下）、`tabs`、`network`、`cookies_clear`、`permission_respond`。
+- **`mobile_use`:** `tap`、`swipe`、`type`、`key`、`rotate`、`screenshot`、`ui_dump`、`install_apk`、`start/stop/clear_app_data/uninstall_app`、`open_url`、`shell`（argv）。
+- **`ios_use`:** `tap`、`swipe`、`type`、`key`、`home`、`lock`、`unlock`、`rotate`、`screenshot`、`ui_dump`、`install_app`、`start/stop/uninstall_app`、`open_url`、`spawn`（argv）。
+- **`app_use`:** `list_windows`、`read_ui`、`select_window`。加えて、`computer_use` の動詞から `set_display`/`clipboard_*` を除いたもの。
+- **管理ツール:** `rig_list`、`rig_open`、`rig_open_device`、`rig_park`、`rig_resume`、`rig_exec`、`rig_files`、`rig_ports`、`rig_record`、`rig_close`。
+
+### ポート、エグレス、クリップボード、ライフサイクル、ストレージ
+
+- **予約済みのゲストポート:** `7911`（ターミナルマルチプレクサー）、`9222`/`9223`（ブラウザの自動化）、`80`/`443`（ブラウザの開発用ドメイン）。自動転送は約 4 秒ごとにポートを検出し、リグあたり最大 **16** ポートです。開発用ドメインは `*.test`/`*.localhost` を使い、ローカルの EC P-256 CA（`<dataDir>/rigs/tls/`）を使用します。
+- **エグレスの既定値:** ターミナル = 開発用ベースライン + apt + リポジトリのフォージ。ブラウザ = `usectrl.dev` + `rigs.browser.egressHosts`。コンピュータ = 空。環境 = イメージレジストリ。モバイル = 無制限。
+- **クリップボードとファイルのルート:** `GET`/`POST /rig/clipboard/<rigId>`（画像は 16 MB 以下）、`POST`/`GET /rig/files/<rigId>`（64 ファイル以下、各 256 MB 以下、ドロップごとに 512 MB 以下）。ドロップ用ディレクトリ: `~/Drops`（デスクトップ）、`~/drops`（ターミナル）、`/tmp/cc-drops`（ブラウザ）。
+- **フェーズと終了理由:** `provisioning`、`ready`、`parked`、`closing`、`closed`（監査 30 日）、`failed`。終了理由: `requested`、`idleTimeout`、`memoryPressure`、`ttlExpired`、`conversationEnded`、`workspaceGone`、`serverShutdown`、`backendFailure`。
+- **ストレージとイベント:** `rig_sessions`、`rig_action_log`（入力されたテキストは長さとハッシュのみに編集されます）。`rigs/{images,smolvm,smolvm-packs,tls,run}/`。イベント `RigClosedEvent`、`RigControlChanged`、`RigReaped`。
 
 ## 関連項目
 
-- [環境をセットアップする](/ja-JP/マニュアル/ハウツーガイド/環境/)
-- [リグのリファレンス](/ja-JP/マニュアル/リファレンス/リグ/)
-- [認可](/ja-JP/マニュアル/コンセプト/認可/)
-- [ガードレールを設定](/ja-JP/マニュアル/ハウツーガイド/ガードレール設定/)
+- [開発環境とローカルポート](/ja-JP/マニュアル/ハウツーガイド/環境/)
+- [使い捨てのマシン（リグ）でテストする](/ja-JP/マニュアル/ハウツーガイド/リグの利用/)
+- [リグ（使い捨てのマシン）](/ja-JP/マニュアル/コンセプト/リグ/)

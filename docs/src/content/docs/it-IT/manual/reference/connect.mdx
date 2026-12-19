@@ -1,351 +1,46 @@
 ---
 title: Riferimento di Control Center Connect
-description: Cosa Connect vede e non vede mai, le tre modalità, la scelta propria di uno spazio di lavoro, l'identità di installazione, le credenziali sigillate, la fiducia nella configurazione e ogni impostazione, operazione e codice di stato.
+description: Cosa Connect vede e non vede mai, modalità, override per spazio di lavoro, credenziali sigillate, operazioni, codici di stato, variabili d'ambiente ed eventi di sicurezza.
 slug: it-IT/manuale/riferimento/connect
-sourceHash: 0d36d409bcb2cc46c600ab1a350ca7c8d82743d2
+sourceHash: 0c526a958f56aa7389f20650f35a5f3e8f830c6f
 ---
 
-Control Center Connect esegue gli accessi ai provider per i server che non hanno
-registrato app proprie. Un server usa il Connect ospitato da Control Center, un
-Connect gestito dalla sua organizzazione
-([Esegui un server Connect](/it-IT/manuale/guide/esegui-server-connect/)),
-oppure nessuno. La scelta si trova in **Impostazioni → Server → Accesso single
-sign-on → Control Center Connect**, in `cc_server connect` o in
-`CC_CONNECT_URL`. Uno spazio di lavoro segue la scelta, a meno che un amministratore non scelga altro per quello
-spazio di lavoro in **Impostazioni → Spazio di lavoro → Integrazioni** ([Scelta per spazio di lavoro](#scelta-per-spazio-di-lavoro)).
+Connect gestisce gli accessi OAuth (`github`, `google`, `linear`, `linear_app`, `slack`) e la ricerca di GIF Klipy (`klipy`) per i server che non hanno le proprie app del provider. Si imposta in **Impostazioni → Server → Accesso single sign-on**, con `cc_server connect` oppure con `CC_CONNECT_URL` (`hosted` \| `off` \| URL).
 
-## Canali
+## Modalità e override per spazio di lavoro
 
-Ogni provider è un canale. Con **Usa le mie app** (o finché nessuno ha scelto), un canale usa l'app del server quando è configurata
-per intero, altrimenti non è disponibile. Con Connect di Control Center o un Connect personalizzato, Connect
-gestisce ogni canale che serve: le app del server restano salvate ma non sono usate per gli accessi,
-l'automazione del server o lo stato che il server riporta. Uno spazio di lavoro che ha scelto la propria opzione esegue ogni canale secondo quella scelta.
+- **Modalità del server:** `unset`, `hosted` (`https://connect.usectrl.dev`, configurazione firmata Ed25519), `custom` (HTTPS o `http` su loopback, fissa gli ID di app e client al primo utilizzo), `off` (solo app proprie).
+- **Override per spazio di lavoro** (**Impostazioni → Spazio di lavoro → Integrazioni**): `inherit` (*Uguale a questo server*), `hosted`, `own` (non ricade mai su server o Connect), `custom` (solo HTTPS pubblico; bloccato se `CC_CONNECT_URL` blocca il server).
 
-| Canale       | Un'app propria richiede                          | Tramite Connect                                           |
-| ------------ | ------------------------------------------------ | --------------------------------------------------------- |
-| `github`     | Id app, chiave privata, client id e client secret | Le persone accedono alla GitHub App condivisa            |
-| `google`     | Client id e client secret                        | Le persone collegano Google Calendar                      |
-| `linear`     | Client id                                        | Le persone accedono a Linear                              |
-| `linear_app` | Client id                                        | Un amministratore dello spazio di lavoro collega l'attore app di Linear |
-| `slack`      | Il collegamento all'app Slack propria di uno spazio di lavoro | Un amministratore dello spazio di lavoro collega Slack all'app Slack condivisa |
-| `klipy`      | `KLIPY_APP_KEY`                                  | La ricerca di GIF, tramite proxy di Connect               |
+## Cosa vede Connect e cosa non vede mai
 
-Un'app propria configurata solo in parte mette il suo canale in errore, mai in
-un ripiego silenzioso su Connect. Uno spazio di lavoro su **Usa le mie app** non passa mai
-dalle app del server né da alcun Connect, per nessun provider. Cambiare la scelta di Connect del server non
-disconnette nessuno da uno spazio di lavoro che ha fatto la sua scelta.
+| Vede | Non vede mai |
+| --- | --- |
+| ID di installazione, firme delle richieste, ID opaco dello spazio di lavoro dentro il sigillo | Codice sorgente, contenuti dei repo, diff, testo delle PR non ancora pubblicato |
+| Testo di revisione o commento pubblicato come bot (solo in memoria, mai salvato né registrato) | Ticket, trascrizioni, contenuti del database dello spazio di lavoro |
+| Account durante l'accesso, repo di destinazione per il token GitHub a un repo | Segreti delle app del server, token di aggiornamento a riposo, segreti Linear |
+| Associazione del team Slack, riferimenti agli eventi, testo dei comandi slash, query Klipy | Testo dei messaggi Slack (scartato all'arrivo), password, chiavi di abbinamento o LLM |
 
-## Cosa Connect vede e non vede mai
+Gli accessi preparati e i nonce scadono dopo **10 min** (5 codici errati terminano l'accesso); i token GitHub a un repo valgono ≤8 h; i token del bot ≤1 h.
 
-| Connect vede                                                                                  | Connect non vede mai                                                  |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| L'id di installazione del server e le firme delle richieste                                                | Codice sorgente, contenuto dei repository o diff                             |
-| Il testo e i percorsi dei file delle revisioni, dei commenti di revisione e delle risposte che pubblica come bot, solo in memoria: mai archiviati né registrati | Testo di pull request che non gli viene chiesto di pubblicare                              |
-| L'account del provider che ha effettuato l'accesso, durante l'accesso                         | Ticket, trascrizioni o qualsiasi cosa nel database di uno spazio di lavoro |
-| A quale spazio di lavoro appartiene una credenziale, come id opaco dentro il sigillo           | I segreti delle app proprie del server: non lasciano mai il server |
-| Il repository per cui viene emesso un token GitHub limitato a un repository                   | I token di aggiornamento a riposo: esistono solo dentro i sigilli che il server conserva |
-| Il team Slack associato al server                                                             | I segreti di Linear: il server scambia da sé il codice di Linear      |
-| I termini di ricerca delle GIF, quando fa da proxy a Klipy                                    | Password, chiavi di abbinamento o chiavi dei fornitori di modelli     |
-| I riferimenti agli eventi Slack (team, canale, id del messaggio) e il testo degli slash command | Il testo dei messaggi Slack: Connect lo scarta all'arrivo e il server legge il messaggio direttamente da Slack |
+- **Identità di installazione:** una chiave `connect_install_key` a 32 byte deriva una chiave Ed25519 per Connect (firma RFC 9421) e un **ID di installazione** di 26 caratteri.
+- **Bot condiviso:** ogni server può leggere e commentare e pubblicare le revisioni AI (approva **Ship**, richiede modifiche su **Block** critico; non esegue mai push né apre PR e non approva le PR aperte dagli agenti). Le altre scritture di revisione del bot richiedono `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
+- **Operazioni:** proprietario del server (`connect.{status, configure, test, confirmPins, rotateKey}`), spazio di lavoro (`workspaceConnect.{status, set, test, confirmPins}`), utente (`oauth.{lanes, begin, status, complete, connections, disconnect}`).
+- **Codici di stato:** `hosted_unprovisioned`, `signature`, `rollback`, `unreachable`, `install_blocked`, `pins_changed`, `protocol`.
 
-Connect conserva accessi in sospeso, nonce e cache per al massimo 10 minuti, e contatori
-d'uso orari per al massimo due ore. Un token GitHub limitato a un repository emesso come
-persona resta registrato, sigillato all'accesso che l'ha richiesto, finché non scade (al
-massimo 8 ore), così Connect può riemetterlo e revocarlo alla disconnessione. I suoi unici
-record duraturi sono le associazioni Slack (a quale server è associato ogni team Slack) e
-gli id di installazione ritirati e, come digest e non come id, quali server e account hanno effettuato l'accesso. Gli errori riportano un codice, mai la risposta del
-provider. I log registrano gli id di installazione solo come hash con chiave, e un token
-GitHub solo come `hashed_token` che il registro di audit dell'organizzazione GitHub mostra
-per esso, così un proprietario dell'organizzazione può far corrispondere i due.
+## Variabili d'ambiente del server Connect
 
-## Modalità
+Ogni segreto accetta `NAME_FILE` (ricaricato entro 30 s); i segreti **doppi** accettano anche `NAME_PREVIOUS` / `NAME_PREVIOUS_FILE`. Una configurazione non valida termina con codice `78`.
 
-| Modalità | Impostazione                | Comportamento                                                                                            |
-| -------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Non impostata | Server nuovo           | Nessun canale usa Connect. L'onboarding chiede al proprietario del server di scegliere                   |
-| `hosted` | **Usa le app di Control Center** | `https://connect.usectrl.dev`, con una configurazione firmata offline. Le app del server non sono usate |
-| `custom` | **Usa un server Connect personalizzato** | Un Connect a un URL HTTPS (`http` solo su loopback), considerato attendibile al primo uso. Le app del server non sono usate |
-| `off`    | **Usa le mie app**          | Nessun canale usa Connect. Solo le app proprie fanno accedere le persone                                 |
-
-`CC_CONNECT_URL` nell'ambiente del server o nel suo `.env` blocca la scelta:
-`hosted`, `off` o un URL Connect. Impostazioni mostra allora il blocco e non può
-modificarlo.
-
-Un server legge la configurazione di Connect al massimo ogni 10 minuti e attende
-al massimo 5 secondi per ogni chiamata. Quando Connect non è raggiungibile,
-resta in uso l'ultima configurazione valida e Impostazioni la segnala come non
-aggiornata.
-
-## Scelta per spazio di lavoro
-
-**Impostazioni → Spazio di lavoro → Integrazioni → Control Center Connect** sostituisce la scelta del server per un
-solo spazio di lavoro. Ogni membro la vede e vede dove gira ogni accesso; solo un amministratore dello spazio di
-lavoro può cambiarla.
-
-| Scelta                                   | Comportamento                                                                                                                                                                                                  |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Come questo server**                   | Il default. Lo spazio di lavoro usa qualunque cosa abbia scelto il proprietario del server; l'opzione lo indica                                                                                                |
-| **Usa le app di Control Center**         | Il Connect ospitato da Control Center, qualunque cosa usi il server                                                                                                                                             |
-| **Usa le mie app**                       | Solo le app dello spazio di lavoro: la sua GitHub App, il client Google, l'applicazione Linear, la chiave Klipy e l'app Slack. Un provider senza app qui è disattivato; un'app parziale è un errore di configurazione |
-| **Usa un server Connect personalizzato** | Un Connect a un indirizzo HTTPS che lo spazio di lavoro indica. Gli indirizzi su rete privata o locale vengono rifiutati                                                                                      |
-
-- Qualunque scelta diversa da **Come questo server** mantiene per ogni persona gli accessi a GitHub e Linear in uno
-  slot dello spazio di lavoro, quindi non si mescolano mai con quelli a livello di server
-- Il cambio chiede prima conferma: tutti nello spazio di lavoro accedono di nuovo a GitHub, Linear e Google Calendar
-  tramite le nuove app
-- La connessione all'app Slack propria dello spazio di lavoro funziona con ogni scelta; **Aggiungi Control Center a
-  Slack** segue la scelta
-- `CC_CONNECT_URL` blocca anche la possibilità, per gli spazi di lavoro, di avere un Connect proprio: possono seguire
-  il server o usare le proprie app
-- Il Connect personalizzato di uno spazio di lavoro è considerato attendibile al primo uso solo per quello spazio di
-  lavoro: **Considera attendibili le nuove app** lì non cambia mai ciò che considerano attendibile il server o un
-  altro spazio di lavoro
-
-## Identità di installazione
-
-| Elemento       | Cos'è                                                                                                            |
-| -------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Chiave di installazione | Un seed di 32 byte nel file dei segreti del server (`connect_install_key`), separato dalle chiavi di abbinamento dei dispositivi |
-| Chiave per Connect | Una chiave Ed25519 derivata dal seed e dall'indirizzo del Connect. Ogni richiesta a Connect è firmata con essa (RFC 9421) |
-| Id di installazione | 26 caratteri derivati da quella chiave pubblica. Mostrato in Impostazioni e da `cc_server connect status`  |
-
-Lo stesso server ha un id di installazione diverso per ogni indirizzo Connect.
-L'id cambia solo quando la chiave viene ruotata.
-
-## Credenziali sigillate
-
-Un accesso tramite Connect restituisce un **sigillo della credenziale**: un blob
-cifrato che solo il Connect che l'ha creato può aprire. È legato al provider,
-all'indirizzo di Connect, all'id di installazione, allo spazio di lavoro,
-all'account del provider, all'app e alla generazione del segreto.
-
-- Il server conserva il sigillo e l'id di installazione per cui è stato
-  sigillato. I token di accesso restano in memoria
-- Per aggiornare, il server rimanda il sigillo e riceve un nuovo token di accesso
-  e un nuovo sigillo
-- Un sigillo il cui id di installazione o indirizzo di Connect non corrisponde
-  più viene eliminato alla lettura successiva, e quella persona accede di nuovo.
-  Succede dopo una rotazione della chiave, un passaggio a un altro Connect o una
-  directory dati ripristinata su un server diverso
-- Un sigillo che Connect non riesce ad aprire viene rifiutato con `access_denied`
-
-## Installazioni GitHub
-
-Un'installazione della GitHub App condivisa è utilizzabile da ogni server. Connect non conserva alcun record di quale server possa usarla.
-
-- **Installa l'app GitHub** in **Impostazioni → Spazio di lavoro → Integrazioni** apre la pagina di installazione dell'app su GitHub
-- Un token limitato a un repository richiede che l'app sia installata presso il proprietario del repository e che la persona che ha effettuato l'accesso abbia accesso al repository. È un token proprio di quella persona, limitato al suo ruolo, mai di più
-- Un'organizzazione limita Control Center su GitHub: rimuovendo l'installazione, restringendo i suoi repository o rimuovendo la persona
-- Un'organizzazione che impone una lista di IP consentiti per GitHub non può usare il Connect ospitato, i cui indirizzi non sono fissi. Registra invece una propria GitHub App, sui propri server o su un Connect che gestisce
-- **Disconnetti** revoca solo quell'accesso: Connect usa il suo token di aggiornamento una volta e cancella ciò che quella richiesta restituisce, cancella il proprio token utente e i token limitati a un repository che Connect ha emesso per lui. Una copia del suo sigillo conservata altrove smette di funzionare. Gli accessi della persona su altri server e spazi di lavoro continuano a funzionare. Per rimuovere del tutto Control Center da un account GitHub, revocalo su GitHub in **Impostazioni → Applicazioni → App GitHub autorizzate → Revoca**
-
-### Il bot condiviso
-
-I token emessi come bot della App (`as: app`) mostrano lo stesso bot su GitHub per ogni server che usa lo stesso Connect: GitHub non può distinguere quei server.
-
-- Ogni server può far leggere e commentare il bot: `read`, `review` e `comment` (commenti, etichette, assegnatari e reazioni su issue e pull request)
-- Per ogni server, Connect stesso pubblica come bot: una revisione AI pubblicata con il suo verdetto, commenti di revisione inline, risposte in un thread di revisione e la rivendicazione 👀 su un commento di revisione. Prima verifica che la persona che ha fatto la richiesta possa fare push sul repository
-- Una revisione AI pubblicata viene approvata con **Ship** e richiede modifiche con **Block** quando c'è un rilievo critico; qualsiasi altro esito è un commento, che ritira anche il verdetto precedente del bot. Il bot non approva mai una pull request aperta da un agente. Su un Connect condiviso un'approvazione può arrivare da qualunque server dove qualcuno che può fare push ha effettuato l'accesso, quindi escludi il bot dai revisori obbligatori di un branch, oppure usa la tua app GitHub. Ogni altra approvazione automatica viene rifiutata
-- Ogni altra scrittura di revisione come bot (`bot`, che scrive sulle pull request), come una richiesta di revisori, è consentita solo per i server che l'operatore di Connect elenca in `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`. Ogni altro server riceve `needs_requester` e applica la modifica con il token personale della persona responsabile, a suo nome
-- Push, creazione di un branch e apertura di una pull request (`write`) non vengono mai emessi come bot condiviso. Usano sempre l'accesso proprio di chi ha fatto la richiesta
-- Un server o uno spazio di lavoro con una propria GitHub App mantiene il bot per tutto questo, revisioni comprese
-
-### Cosa devono sapere proprietari e membri dell'organizzazione
-
-- Un server su cui qualcuno ha effettuato l'accesso detiene il suo token utente della App, per le chiamate che solo la persona può fare: fino a 8 ore per token, rinnovato finché non si disconnette. Può agire come lei su ogni repository su cui è installata la App condivisa e a cui lei può accedere. Connect può tagliare fuori un server in modo definitivo (un'installazione ritirata o negata), ma un token già consegnato resta valido finché non scade
-- Installare la GitHub App condivisa su un'organizzazione dà il consenso per ogni server Control Center su cui un membro accede, non per un solo server
-- Il Connect ospitato conserva la sua chiave di sigillo e la chiave privata della App GitHub condivisa in variabili d'ambiente, non in un key vault che si limita a firmare o decifrare
-- Un'organizzazione che vuole un proprio confine registra una propria GitHub App ed esegue il proprio Connect ([Esegui un server Connect](/it-IT/manuale/guide/esegui-server-connect/)), oppure configura la App sui propri server
-
-## Fiducia nella configurazione
-
-| Connect | Come il server si fida della sua configurazione                                                                                           |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Ospitato | Verifica una firma Ed25519 rispetto a chiavi compilate nella build. Rifiuta un'epoca inferiore alla più alta che ha visto (`rollback`)   |
-| Personalizzato | Al primo uso fissa l'id app e il client id di GitHub, i client id di Google e Linear, e gli id app e client di Slack. Un cambiamento sospende gli accessi tramite Connect (`pins_changed`) finché il proprietario del server non preme **Considera attendibili le nuove app** |
-
-## Operazioni
-
-Le impostazioni Connect del server sono riservate al proprietario del server.
-
-| Operazione            | Effetto                                                                                |
-| --------------------- | -------------------------------------------------------------------------------------- |
-| `connect.status`      | Modalità, URL, blocco, id di installazione, stato di salute, epoca della configurazione e origine di ogni canale |
-| `connect.configure`   | Imposta `hosted`, `custom` (con `url`) o `off`                                          |
-| `connect.test`        | Recupera di nuovo la configurazione e riporta lo stato di salute                        |
-| `connect.confirmPins` | Accetta gli identificatori modificati di un Connect personalizzato                      |
-| `connect.rotateKey`   | Emette una nuova chiave di installazione e un nuovo id di installazione (`force` lo sostituisce anche quando un Connect non riesce a ritirare la vecchia chiave); vedi [Ruota la chiave di installazione](#ruota-la-chiave-di-installazione) |
-
-Le scelte di uno spazio di lavoro hanno le proprie operazioni, ciascuna con il nome dello spazio di lavoro:
-
-| Operazione                     | Chi                                | Effetto                                                                                                    |
-| ------------------------------ | ------------------ | ----------------------------------------------------------------------------------- |
-| `workspaceConnect.status`      | Qualsiasi membro                   | La scelta, cosa risolve, stato di salute e origine di ogni provider. Id di installazione e pin in sospeso solo per gli amministratori |
-| `workspaceConnect.set`         | Amministratore dello spazio di lavoro | Imposta `inherit`, `hosted`, `custom` (con `url`) o `own`                                                  |
-| `workspaceConnect.test`        | Amministratore dello spazio di lavoro | Recupera di nuovo la configurazione Connect dello spazio di lavoro e riporta lo stato di salute            |
-| `workspaceConnect.confirmPins` | Amministratore dello spazio di lavoro | Accetta gli identificatori modificati del Connect personalizzato dello spazio di lavoro                    |
-
-Gli accessi stessi usano `oauth.lanes`, `oauth.begin`, `oauth.status`,
-`oauth.complete`, `oauth.connections` e `oauth.disconnect`. La persona è sempre
-il chiamante che ha effettuato l'accesso.
-
-## Accesso tramite Connect
-
-1. Il server chiede a Connect di avviare il canale e riceve l'URL di
-   autorizzazione del provider, che verifica prima di mostrarlo. GitHub mostra sempre il selettore di account
-2. La persona approva nel browser. Il provider torna a Connect
-3. Connect mostra cosa il server che ha avviato l'accesso potrà fare come la persona, e per quanto tempo, e chiede di continuare solo se è stata la persona stessa ad avviare l'accesso. Indica anche quando il browser è su una rete diversa da quella da cui è stato avviato l'accesso. **Annulla** termina l'accesso: il codice del provider non viene mai usato
-4. Dopo **Continua**, Connect mostra un codice di 8 caratteri e un link `control-center://oauth-done`. Chi
-   ottiene il codice ottiene l'accesso appena approvato, quindi va condiviso solo dove l'accesso è stato avviato
-5. La persona digita il codice nell'app, oppure segue il link. Il server rivendica l'accesso con il codice e la
-   propria prova della richiesta
-
-Un accesso scade dopo 10 minuti. Cinque codici errati lo interrompono. Un link che questa app non ha avviato viene rifiutato con **Accesso non avviato qui**. Una chiamata oltre uno dei [limiti](#configurazione-log-e-limiti) di Connect viene rifiutata con `rate_limited`, e il server riprova più tardi senza disconnettere nessuno. Un accesso oltre il limite della persona viene annullato su GitHub e rifiutato.
-
-## Ruota la chiave di installazione
-
-Ruotala quando il file dei segreti del server potrebbe essere trapelato. Possono farlo solo il proprietario del server, e solo nell'app:
-
-1. Apri **Impostazioni → Server → Accesso single sign-on** e, nella scheda **Control Center Connect**, premi **Ruota la chiave**, poi conferma
-2. Se compare **Connect non è riuscito a ritirare la vecchia chiave**, riprova una volta che Connect è raggiungibile, oppure premi **Rigenera comunque**
-3. Con un Connect personalizzato, invia al suo operatore il nuovo **ID di installazione** da inserire nella lista consentita
-
-Durante la rotazione:
-
-- Disconnette tutti da ogni canale che passa da Connect. Per ogni server Connect con cui è stata usata la
-  vecchia chiave, il server revoca gli accessi GitHub e Slack che vi detiene (un accesso Google non ha nulla da
-  revocare e decade)
-- Ritira il vecchio id di installazione presso ciascuno di quei server Connect, firmato con la vecchia chiave e
-  provato con un sigillo di credenziale che il server detiene da quel Connect. Da allora Connect rifiuta ogni
-  richiesta fatta con la vecchia chiave, quindi un sigillo o una copia della vecchia chiave presa da questo server
-  non serve a nulla, e gli spazi di lavoro Slack associati al vecchio id vengono liberati così da poter connettersi
-  di nuovo. I token già consegnati restano validi finché non scadono (un'ora per un token del bot, otto ore per
-  quello di una persona). Un server Connect da cui questo server non detiene alcun sigillo non ha nulla da
-  ritirare e viene saltato
-- Poi dà al server una nuova chiave di installazione e un nuovo id di installazione
-- Si ferma prima di cambiare chiave se un server Connect non è raggiungibile o rifiuta di ritirare il vecchio id. **Rigenera comunque** cambia chiave in ogni caso; il vecchio id di installazione resta poi utilizzabile presso quel Connect finché i suoi token non scadono, al massimo 8 ore per GitHub
-- Lascia intatti gli accessi tramite le app del server
-
-## Codici di stato
-
-| Codice                 | Significato                                                          |
-| ---------------------- | -------------------------------------------------------------------- |
-| `hosted_unprovisioned` | Questa build non ha alcuna chiave di configurazione ospitata         |
-| `signature`            | La configurazione ospitata non ha superato la verifica della firma   |
-| `rollback`             | Connect ha servito una configurazione più vecchia di quella già vista dal server |
-| `unreachable`          | Il server non riesce a raggiungere Connect                           |
-| `install_blocked`      | Connect non consente questo id di installazione, oppure è stato ritirato |
-| `pins_changed`         | Un Connect personalizzato ha annunciato identificatori di app diversi |
-| `protocol`             | Connect ha risposto in una forma che questo server non comprende     |
-
-## Configurazione del server Connect
-
-Un Connect che gestisci ([Esegui un server Connect](/it-IT/manuale/guide/esegui-server-connect/)) prende ogni impostazione da una variabile d'ambiente. Qualsiasi segreto può arrivare da un file montato: imposta `NAME_FILE` al posto di `NAME` (impostarli entrambi viene rifiutato). Connect rilegge il file al massimo ogni 30 secondi e mantiene l'ultimo valore valido. I segreti contrassegnati come **doppio** accettano anche `NAME_PREVIOUS` (o `NAME_PREVIOUS_FILE`) durante una rotazione.
-
-Connect rifiuta di avviarsi (codice di uscita `78`) quando la sua configurazione è aperta, insicura o incompleta, e stampa quale variabile è errata. Un provider le cui variabili sono incomplete viene escluso dalla configurazione e risponde `provider_unavailable`.
-
-### Indirizzo e accesso
-
-| Variabile                       | Predefinito | Significato                                                                                                                    |
-| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `CONNECT_PUBLIC_URL`            | obbligatoria | L'URL pubblico canonico. HTTPS, oppure `http` solo su loopback. Un percorso indica un montaggio. Niente query né frammento    |
-| `CONNECT_ALLOWED_INSTALLS`      | obbligatorio  | Id di installazione separati da virgole. `*` è accettato solo insieme a una configurazione firmata                                           |
-| `CONNECT_DENY_INSTALLS`         |             | Id di installazione rifiutati anche quando sono autorizzati                                                                    |
-| `CONNECT_GITHUB_ALLOWED_OWNERS` |             | Id numerici di proprietari GitHub. Se impostata, i token dei repository vengono emessi solo per i repository di loro proprietà. Non limita chi può accedere: una persona autorizzata a usare questo Connect riceve comunque il proprio token utente dell'App. Per servire una sola organizzazione, mantieni l'App privata a quella sola organizzazione |
-| `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` |      | Id di installazione per i quali il bot della App può effettuare scritture di revisione diverse da una revisione AI pubblicata, dai commenti di revisione e dalle risposte. Vuoto per impostazione predefinita; `*` viene rifiutato, e ogni id deve essere anche consentito |
-| `CONNECT_HOST`, `CONNECT_PORT`  | `0.0.0.0`, `8790` | Indirizzo e porta di ascolto                                                                                             |
-| `CONNECT_TRUST_PROXY`           | `0`         | Salti di proxy attendibili in `X-Forwarded-For` (da 0 a 8). Usato per i limiti per indirizzo, l'indicazione di rete della pagina di accesso e l'indirizzo registrato nel log. Dietro un proxy, `0` conta ogni client come il proxy, e il log lo segnala una volta                |
-
-### Canali dei provider
-
-| Variabile                       | Predefinito | Significato                                                                                                                    |
-| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| `CONNECT_GITHUB_APP_ID`, `CONNECT_GITHUB_APP_SLUG`, `CONNECT_GITHUB_CLIENT_ID` |          | La GitHub App                                                               |
-| `CONNECT_GITHUB_CLIENT_SECRET`                                              |             | Segreto, doppio                                                             |
-| `CONNECT_GITHUB_APP_PRIVATE_KEY` |  | Segreto. La chiave privata della App (PEM) |
-| `CONNECT_GOOGLE_CLIENT_ID`, `CONNECT_GOOGLE_CLIENT_SECRET`                  |             | Il client Google. Il segreto è doppio                                       |
-| `CONNECT_LINEAR_CLIENT_ID`                                                  |             | L'applicazione Linear. Nessun segreto                                       |
-| `CONNECT_SLACK_APP_ID`, `CONNECT_SLACK_CLIENT_ID`                           |             | L'app Slack                                                                 |
-| `CONNECT_SLACK_CLIENT_SECRET`, `CONNECT_SLACK_SIGNING_SECRET`               |             | Segreti, doppi                                                              |
-| `CONNECT_KLIPY_APP_KEY`                                                     |             | Chiave di ricerca GIF di Klipy. Segreto, doppio                             |
-| `CONNECT_KLIPY_MODE`                                                        | `proxy`     | `proxy` tiene la chiave in Connect; `key` la consegna ai server             |
-| `CONNECT_<LANE>_SECRET_GENERATION`                                          | `1`         | GitHub, Google e Slack: la generazione registrata nei nuovi sigilli         |
-| `CONNECT_<LANE>_MIN_SEAL_GENERATION`                                        | `1`         | GitHub, Google e Slack: i sigilli più vecchi devono accedere di nuovo       |
-| `CONNECT_<LANE>_ACCEPTS_NEW`                                                | `true`  | GitHub, Google, Linear e Slack: `false` blocca i nuovi accessi mentre quelli esistenti continuano a rinnovarsi |
-
-### Sigilli, stato e archiviazione
-
-| Variabile                       | Predefinito | Significato                                                                                                                    |
-| --------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `CONNECT_SEAL_BACKEND`                                    | `local`                    | `local` o `gcp-kms`                                                                                        |
-| `CONNECT_SEAL_KEYS`                                       |                            | Segreto, obbligatorio per `local`. Voci `kid:key` separate da virgole, la più recente per prima; le più vecchie decifrano ancora |
-| `CONNECT_KMS_KEY`                                         |                            | `projects/…/locations/…/keyRings/…/cryptoKeys/…`, obbligatorio per `gcp-kms`                               |
-| `CONNECT_STATE`                                           | `memory`                   | `memory` per una sola istanza, `redis` per più istanze. Un archivio di memoria pieno rifiuta nuovi accessi e richieste piuttosto che dimenticare una voce attiva                                                     |
-| `CONNECT_REDIS_URL`                                       |                            | Segreto. `redis://` o `rediss://`. Redis 6.2 o successivo con `maxmemory-policy noeviction`, entrambi verificati all'avvio                                                                          |
-| `CONNECT_REDIS_CA_FILE`                                   |                            | Bundle di CA per `rediss://`                                                                               |
-| `CONNECT_BINDINGS`                                        | `file`                     | Dove risiedono le associazioni dei team Slack: `file` o `firestore`                                        |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` nell'immagine) | Contiene `bindings.json` e `sightings.txt`. Bloccata da un solo Connect: una seconda istanza sulla stessa directory non parte |
-| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | database `(default)`       | Per `CONNECT_BINDINGS=firestore`. Connect non si avvia quando Firestore non risponde                                                                           |
-
-### Configurazione, log e limiti
-
-| Variabile                       | Predefinito | Significato                                                                                                                    |
-| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| `CONNECT_SIGNED_CONFIG_FILE`            |                    | Una configurazione firmata offline, servita così com'è e riletta ogni 30 secondi. Usata dal Connect ospitato di Control Center |
-| `CONNECT_SIGNED_CONFIG`                 |                    | La stessa configurazione firmata in linea, letta una volta all'avvio. Impostarle entrambe viene rifiutato                 |
-| `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Le chiavi rispetto a cui deve essere verificata la configurazione firmata                          |
-| `CONNECT_CONFIG_EPOCH`                  | `1`                | L'epoca della configurazione generata da un Connect self-hosted                                     |
-| `CONNECT_LOG_HMAC_KEY`                  | casuale per processo | Segreto. Impostala per mantenere stabili, tra riavvii e istanze, i tag che sostituiscono gli id di installazione |
-| `CONNECT_SENTRY_DSN` |  | Segreto. Un DSN Sentry https a cui vengono segnalate le righe di errore e i segnali di sicurezza: il tipo di errore, i frame dello stack, la route e l'id della richiesta, mai un messaggio, un corpo o un header |
-| `CONNECT_SENTRY_ENVIRONMENT` | `self-hosted` | L'ambiente Sentry |
-| `CONNECT_LOG_PUSH_URL` | | Un indirizzo `https` a cui vengono inviate a blocchi anche tutte le righe di log. `http` semplice solo su loopback o su un host `.internal` |
-| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Segreto. L'header `Authorization` inviato con ogni blocco, come `Basic …` o `Bearer …` |
-| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` invia un array per blocco, `ndjson` una riga per ogni riga di log |
-| `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Riportati da `/v1/version`                                                                          |
-| `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Richieste per installazione                                                                         |
-| `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Richieste per indirizzo (un indirizzo IPv6 conta per /64)                                                                             |
-| `CONNECT_RATE_GLOBAL_PER_SECOND`        | `500`              | Richieste per l'intera istanza                                                                     |
-| `CONNECT_RATE_SLACK_HOOK_IP_PER_MINUTE` | `600` | Consegne di eventi e comandi Slack per indirizzo, contate separatamente dalle altre richieste |
-| `CONNECT_RATE_SLACK_HOOK_GLOBAL_PER_SECOND` | `100` | Consegne di eventi e comandi Slack per l'intera istanza |
-| `CONNECT_RATE_SLACK_TEAM_PER_MINUTE`    | `600`              | Eventi Slack per team                                                                               |
-| `CONNECT_RATE_KLIPY_PER_MINUTE`         | `120`              | Ricerche di GIF per installazione                                                                   |
-| `CONNECT_RATE_KLIPY_IP_PER_MINUTE` | `240` | Ricerche di GIF per indirizzo, su tutti i server |
-| `CONNECT_RATE_LOGINS_IP_PER_10_MINUTES` | `60` | Accessi avviati per indirizzo |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR` | `30` | Token GitHub emessi per account GitHub su un server (accessi, rinnovi, token dei repository) |
-| `CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_CEILING_PER_HOUR` | 4 × il valore sopra (`120`) | Lo stesso per account GitHub su tutti i server |
-| `CONNECT_RATE_GITHUB_TOKENS_IP_PER_HOUR` | `600` | Token GitHub emessi per indirizzo |
-| `CONNECT_RATE_GITHUB_EXCHANGE_CEILING_PER_HOUR` | `500` | Nuovi accessi GitHub per l'intera app |
-| `CONNECT_RATE_GITHUB_APP_MINTS_INSTALL_PER_HOUR` | `120` | Token del bot per server |
-| `CONNECT_RATE_GITHUB_APP_MINTS_ACCOUNT_PER_HOUR` | `240` | Token del bot per account GitHub che li richiede, su tutti i server |
-| `CONNECT_RATE_GITHUB_APP_CEILING_PER_HOUR` | `3000` | Token del bot per l'intera app |
-| `CONNECT_RATE_GITHUB_TOKEN_CEILING_PER_HOUR` | `1500` | Rinnovi e token dei repository per l'intera app. I nuovi accessi hanno un proprio limite, sopra |
-| `CONNECT_GITHUB_TOKEN_CAP_WARN` | `10` | Token dei repository attivi che un account GitHub può avere prima che Connect scriva un avviso nel log |
-| `CONNECT_RATE_RETIRE_IP_PER_HOUR` | `10` | Id di installazione ritirati per indirizzo (per /48 per IPv6) |
-
-I limiti di richieste per installazione, per indirizzo e per istanza contano per istanza; gli altri sono condivisi tramite lo store di stato.
-
-### Endpoint di stato
-
-| Percorso      | Risponde                                                                                          |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `/healthz`    | Il processo risponde. Il controllo di salute dell'immagine (`cc-connect --healthcheck`) lo verifica              |
-| `/readyz`     | Gli store di stato e di associazione rispondono e Redis, quando usato, continua a eseguire `maxmemory-policy noeviction` |
-| `/v1/version` | Protocollo, versione e digest dell'immagine                                                                |
-
-### Eventi di log di sicurezza
-
-| Evento                          | Livello | Significa                                                                                                      |
-| ------------------------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
-| `security.refusals`            | error | Un tipo di rifiuto ripetuto. Un server bloccato o ritirato che continua a chiamare, o un accesso bruciato da codici di conferma errati, conta subito; firme non valide, replay e limiti esauriti dopo una raffica |
-| `security.install_first_seen`  | warn  | Un server ha fatto accedere qualcuno per la prima volta                                                             |
-| `security.account_new_install` | error | Un account che aveva già effettuato l'accesso su un server ha effettuato l'accesso su un altro: una persona indotta ad approvare il server di un estraneo, oppure una persona con due server |
-| `security.sightings_unrecorded` | warn, error | Un primo accesso non ha potuto essere registrato (lo store ha fallito, o contiene 200.000 digest). L'accesso è andato a buon fine |
-| `oauth.done_refused`           | warn  | Una risposta della pagina di consenso è stata rifiutata. Il motivo `origin` o `no_origin` significa che il proxy ha eliminato `Origin` o `Sec-Fetch-Site`, oppure che `CONNECT_PUBLIC_URL` non è l'indirizzo che usano i browser |
-
-Per distinguere i nuovi dai noti, Connect conserva in `sightings.txt` i digest degli id di installazione e degli id account, mai gli id stessi.
+- **Indirizzo e accesso:** `CONNECT_PUBLIC_URL` *(obbligatoria)*, `CONNECT_ALLOWED_INSTALLS` *(obbligatoria)*, `CONNECT_DENY_INSTALLS`, `CONNECT_GITHUB_ALLOWED_OWNERS`, `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`, `CONNECT_HOST` (`0.0.0.0`), `CONNECT_PORT` (`8790`), `CONNECT_TRUST_PROXY` (`0`–`8`).
+- **Lane dei provider:** `CONNECT_GITHUB_{APP_ID, APP_SLUG, CLIENT_ID, CLIENT_SECRET*, APP_PRIVATE_KEY}`, `CONNECT_GOOGLE_{CLIENT_ID, CLIENT_SECRET*}`, `CONNECT_LINEAR_CLIENT_ID`, `CONNECT_SLACK_{APP_ID, CLIENT_ID, CLIENT_SECRET*, SIGNING_SECRET*}`, `CONNECT_KLIPY_{APP_KEY*, MODE=proxy|key}`, `CONNECT_<LANE>_{SECRET_GENERATION, MIN_SEAL_GENERATION, ACCEPTS_NEW}`. *(`*` = segreto doppio.)*
+- **Sigilli e stato:** `CONNECT_SEAL_BACKEND` (`local`\|`gcp-kms`), `CONNECT_SEAL_KEYS`, `CONNECT_KMS_KEY`, `CONNECT_STATE` (`memory`\|`redis`), `CONNECT_REDIS_URL`, `CONNECT_REDIS_CA_FILE`, `CONNECT_BINDINGS` (`file`\|`firestore`), `CONNECT_DATA_DIR` (`/data`), `CONNECT_FIRESTORE_{PROJECT, DATABASE}`.
+- **Configurazione, log e limiti:** `CONNECT_SIGNED_CONFIG[_FILE]`, `CONNECT_CONFIG_PUBLIC_KEYS`, `CONNECT_CONFIG_EPOCH` (`1`), `CONNECT_LOG_HMAC_KEY`, `CONNECT_SENTRY_{DSN, ENVIRONMENT}`, `CONNECT_LOG_PUSH_{URL, AUTHORIZATION, FORMAT=json|ndjson}`, `CONNECT_{VERSION, IMAGE_DIGEST}`, e i limiti `CONNECT_RATE_*` (predefiniti per installazione `600/m`, per IP `300/m`, globale `500/s`, hook Slack `600/m` per IP / `100/s` globale / `600/m` per team, Klipy `120/m` per installazione / `240/m` per IP, accessi `60/10m` per IP, token GitHub `30/h` per account-installazione / `120/h` per account / `600/h` per IP / `500/h` per scambio / `1500/h` tetto massimo, mint dei bot `120/h` per installazione / `240/h` per account / `3000/h` tetto massimo, revoca `10/h` per IP).
+- **Endpoint di stato:** `/healthz`, `/readyz`, `/v1/version`.
+- **Eventi del log di sicurezza:** `security.refusals`, `security.install_first_seen`, `security.account_new_install`, `security.sightings_unrecorded`, `oauth.done_refused`.
 
 ## Vedi anche
 
-- [Esegui un server Connect](/it-IT/manuale/guide/esegui-server-connect/)
-- [Crea la GitHub App](/it-IT/manuale/guide/github-app/)
-- [CLI di `cc_server`](/it-IT/manuale/riferimento/cc-server-cli/)
+- [Ospita Control Center Connect](/it-IT/manuale/guide/esegui-server-connect/)
+- [GitHub, GitLab e Bitbucket](/it-IT/manuale/guide/collega-host-di-codice/)
+- [Riferimento della CLI e dei backup di `cc_server`](/it-IT/manuale/riferimento/cc-server-cli/)

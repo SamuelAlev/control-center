@@ -1,26 +1,21 @@
 ---
-title: Nastavení prostředí
-description: Dej každému prostoru a pull requestu vlastní běžící stack, s compose, vlastním CLI, hlídanými procesy nebo desktopovou aplikací.
+title: Vývojová prostředí a lokální porty
+description: Definuj běžící stack pro každý prostor a pull request a přeposílej porty terminálu do svého počítače, prohlížečů, Androidu nebo vývojových domén.
 slug: cs-CZ/prirucka/navody/prostredi
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-**Prostředí** je běžící stack jednoho prostoru: služby, které větev potřebuje, izolované od všech ostatních prostorů, viditelné v postranním panelu a dostupné agentům. Mají ho i pull requesty, protože PR už vlastní prostor má.
+**Prostředí** dává každému prostoru (a pull requestu) vlastní běžící služby, vývojové servery, úlohy nebo desktopovou aplikaci. Pro ad-hoc vývojové servery spuštěné v terminálu **přesměrování portů** zpřístupní je tvému počítači, uzavřenému prohlížeči, emulátoru Androidu nebo LAN bez kolizí.
 
-Správce pracovního prostoru jednou napíše **definici**. Členové pak kliknou na **Start** v části **Prostředí** postranního panelu prostoru nebo PR. Definice jsou uložené v databázi pracovního prostoru, takže větev s funkcí nikdy nezmění, co Control Center spouští, i když nástroje kód této větve dál spouštějí.
+Každé pole definice a limit jsou v [Prostředí a stanice](/cs-CZ/prirucka/referencni-prirucka/prostredi/).
 
-Každé pole, druh komponenty a limit jsou v [referenci definice prostředí](/cs-CZ/prirucka/referencni-prirucka/prostredi/).
+## Nastavení definice prostředí
 
-## Než začneš
+Správce pracovního prostoru definici zapíše jednou (vlastník serveru musí uložit nebo schválit definice, které běží na hostiteli; správci mohou ukládat definice jen pro VM).
 
-- Zápis definice vyžaduje správce pracovního prostoru. Definici, která na hostiteli serveru spouští cokoli (umístění na hostiteli, kontrola spouštějící příkaz, nebo úloha `provision` či `archive`), může uložit nebo schválit jen [vlastník serveru](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru). Správce může uložit takovou, která běží celá ve VM.
-- Spuštění, zastavení nebo restart prostředí vyžaduje přístup k zápisu do každého repozitáře v prostoru.
-
-## Vytvoření definice
-
-1. Otevři **Nastavení → Pracovní prostor → Prostředí**, nebo klikni na **Nastavit prostředí** v sekci **Prostředí** prostoru, který žádné nemá.
-2. Klikni na **Nová definice** a pak na **Prázdná definice** nebo **Návrh z repozitáře**. Koncept prohledá repozitář a najde soubory compose, `Procfile` a skripty v `package.json`, výsledek zkontroluješ.
-3. Vyplň formulář, nebo použij kartu **JSON**. Jednoduchý compose repozitář potřebuje tohle:
+1. Otevři **Nastavení → Pracovní prostor → Prostředí** (nebo klikni na **Nastavit prostředí** v postranním panelu prostoru).
+2. Klikni na **Nová definice** → **Prázdná definice** nebo **Návrh z repozitáře** (automaticky prohledá soubory compose, `Procfile` a skripty v `package.json`).
+3. Uprav formulář, nebo kartu **JSON**. Minimální definice compose vypadá takto:
 
    ```jsonc
    {
@@ -31,70 +26,51 @@ Každé pole, druh komponenty a limit jsou v [referenci definice prostředí](/c
    }
    ```
 
-   Vše ostatní má výchozí hodnotu: soubor compose se najde, běží všechny služby, přidělí se porty, rozpoznají se koncové body HTTP a prostředí dostane název podle větve. V referenci jsou [příklady](/cs-CZ/prirucka/referencni-prirucka/prostredi/#příklady) pro CLI nástroj, pnpm monorepo a desktopovou aplikaci.
-4. Ulož. Pole, které editor nepřijme, je uvedeno pod **Před uložením opravte** i s cestou.
-5. Klikni na **Spustit test**. Spustí se jednorázové prostředí, Control Center počká na jeho připravenost a zruší ho.
+4. Klikni na **Uložit** a pak na **Spustit test**, který spustí, ověří a ukončí dočasnou kopii.
 
-Chceš-li definici uložit v repozitáři, použij **Propojit soubor z repozitáře**, každou roli souboru přiřaď k repozitáři pracovního prostoru v **Role v tomto souboru** a klikni na **Propojit a schválit**. Control Center čte soubor jen z výchozí větve a spouští jen schválenou verzi. Novější verze ukáže **Dostupná aktualizace** a nic nezmění, dokud ji někdo nepotvrdí tlačítkem **Schválit tuto verzi**. **Přepsání pracovního prostoru** mění přiřazení rolí nebo jakékoli jiné pole pro tento pracovní prostor; vlastní text souboru je tam jen pro čtení.
+**Uchovávej definice v repozitáři:** klikni na **Propojit soubor z repozitáře**, každou roli přiřaď k repozitáři pracovního prostoru v **Role v tomto souboru** a klikni na **Propojit a schválit**. Control Center čte jen výchozí větev a spouští jen schválenou verzi, dokud ji někdo nepotvrdí tlačítkem **Schválit tuto verzi**.
 
-### Schválení definice, která běží na serveru
-
-Definice, která běží na hostiteli, čeká, dokud ji aktuální vlastník serveru neuloží nebo neschválí. Dokud to neudělá, členové vidí: „Vlastník serveru toto prostředí ještě neschválil, takže na tomto serveru nemůže běžet.“ Jako vlastník serveru vidíš pod jeho řádkem: „Běží na tomto serveru. Schval ho, aby se mohlo spustit.“ s tlačítkem **Schválit** a u pozastaveného prostředí **Zkontrolovat a schválit**.
-
-Správce pracovního prostoru, který takovou definici uloží, dostane odmítnutí: „Jen vlastník serveru může uložit nebo schválit prostředí, které běží na hostiteli serveru. Správce pracovního prostoru může použít takové, které běží v rigu.“
+:::note[Schválení na hostiteli, forky a VM]
+- **Spouštění na hostiteli:** definice, které běží na hostiteli serveru, čekají, dokud je aktuální **vlastník serveru** nekline na **Schválit**.
+- **Forky PR:** definice `compose` a `task` spouštějí forky ve výchozím stavu v microVM; ostatní vyžadují schválení správcem pro každé spuštění (nastavením `policy.forkPrs` lze přepsat nebo nastavit na `deny`).
+- **Umístění do VM:** nastav `"placement": "rig"` (nebo **Umístění → Ve VM**) pro zásobníky `compose` + `task` bez jakéhokoli přístupu Dockeru na hostiteli (jen veřejné registry).
+:::
 
 ## Spuštění a použití prostředí
 
-1. V prostoru nebo PR otevři sekci **Prostředí** v postranním panelu a klikni na **Start**. Pokud má definice možnosti, vyber je ve formuláři.
-2. Sleduj, jak se komponenty spouštějí. Komponenta, která potřebuje tvoji pozornost, ukáže **Vyžaduje akci** (viz níže).
-3. Otevři koncový bod tlačítkem **Otevřít na kartě**, **Kopírovat URL** nebo **Otevřít v Browser (VM)**. URL vypadají třeba takto: `http://web--fix-login--shop.localhost:7355` a nepotřebují žádné záznamy v souboru hosts.
-4. Pracuj s komponentou z jejího řádku: **Protokoly** otevře její protokoly na kartě, **Restartovat** ji restartuje, **Otevřít** otevře terminál procesu, **Spustit** spustí úlohu a **Exec** spustí příkaz ve službě.
-5. Až skončíš, klikni na **Zastavit**, nebo na **Zničit**, které odstraní prostředí a jeho data. **Další akce prostředí** navíc nabízí **Obnovit**, **Obnovit data** a pro správce **Upravit definici**.
+V postranním panelu prostoru nebo PR otevři **Prostředí** a klikni na **Start** (vyžaduje přístup k zápisu do repozitářů prostoru).
 
-Nečinné prostředí se ve výchozím nastavení zastaví po 4 hodinách. Každý terminál prostoru dostane porty a URL prostředí jako proměnné `CC_ENV_*`.
+- Koncové body dostanou automatické URL `*.localhost` (například `http://web--fix-login--shop.localhost:7355`) s **Otevřít na kartě**, **Kopírovat URL** a **Otevřít v Browser (VM)**.
+- Akce jednotlivých komponent: **Protokoly**, **Restartovat**, **Otevřít** (terminál), **Spustit** (úloha) a **Exec**.
+- Až skončíš, klikni na **Zastavit**, nebo na **Zničit** (**Další akce prostředí** nabízí **Obnovit**, **Obnovit data** a **Upravit definici**). Nečinná prostředí se ve výchozím nastavení zastaví po 4 hodinách.
+- Terminály dostávají proměnné portů a URL `CC_ENV_*`. Agenti používají nástroje `cc-env` / `environment_*` (příkazy na hostiteli spadají pod pravidla **Spouštět příkazy na hostiteli**).
+- **Vyžaduje akci:** pokud nástroj potřebuje odpověď na nastavení, přihlášení nebo Docker, postupuj podle výzvy v terminálu nebo klikni na **Zopakovat**. Spuštění agentem nikdy neotevírají interaktivní terminály.
 
-### Když se zobrazí Vyžaduje akci
+### Skripty pro nastavení a desktopové aplikace
 
-Nástroj čeká na člověka, není rozbitý:
+- Přidej `task` s `"when": ["provision"]` nebo `["archive"]`, aby se nastavení nebo úklid spustily u každého worktree (i bez spuštění prostředí). Neúspěšný úkol `provision` shodí nastavení prostoru.
+- Přidej komponentu `app`, která míří přímo na sestavenou binárku desktopu (ne `open -a`; jednou na macOS povol **Záznam obrazovky** a **Zpřístupnění**; na Windows nepodporováno). Použij **Otevřít** nebo **Znovu sestavit a spustit**; agenti ji ovládají přes `app_use`.
 
-- **Toto je třeba nastavit na serveru**: nástroj potřebuje odpověď, třeba heslo pro `sudo`. Pokud to definice dovoluje, otevře se pro toho, kdo stiskl **Start**, karta terminálu **Nastavení prostředí**; odpověz tam a spuštění pokračuje. Jinak klikni na **Spustit v terminálu**, spusť příkaz a pak na **Zopakovat**.
-- **Je potřeba se přihlásit**: spusť přihlašovací příkaz, který nástroj ukáže, a pak klikni na **Zopakovat**.
-- **Něco, co je potřeba, není dostupné**: spusť, co chybí, třeba Docker, a pak klikni na **Zopakovat**.
+## Přesměrování portů z terminálu
 
-Spuštění, které udělá agent, nikdy neotevře terminál; počká na tebe.
+Když spustíš vývojový server (`pnpm dev`, `python -m http.server 8000`) uvnitř prostoru **Terminal (VM)** nebo v terminálu hostitele, ikona zásuvky v pravém horním rohu terminálu dostane tečku. Klikni na ni a spravuj přesměrování pro prostor (`3000 → 3000`: port VM vlevo, lokální port vpravo).
 
-## Spouštění skriptů pro přípravu a úklid repozitáře
+- **Tento počítač:** klikni na **Kopírovat místní URL** (`http://localhost:<right-hand port>`, jen loopback).
+- **Browser (VM):** otevři `localhost:<left-hand port>` (nebo přemapovaný port vpravo) ve stejné konverzaci. Nikdy nenastavuj `--host` ani IP adresu LAN pro prohlížeč VM.
+- **Emulátor Androidu:** otevření záložky **Android** prostoru automaticky spustí `adb reverse` pro ten port (přepnutí prostoru přesměruje sdílený emulátor). iOS Simulator sdílí loopback Macu přímo.
+- **Místní síť:** `…` → **Sdílet v místní síti** zpřístupní `<server-ip>:<random port>` (**Jen místně** to vrátí zpět).
+- **HTTPS doména pro vývoj:** `…` → **Nastavit doménu prohlížeče (.test)** namapuje jedinečný název `.test` nebo `.localhost` uvnitř Browser (VM) s platným certifikátem (`https://myapp.test`).
+- **Ruční přesměrování a automatické:** vypni **Automaticky předávat porty** nebo klikni na **Přidat port**, aby sis zachoval pevné mapování i přes restarty.
 
-Chceš-li spouštět přípravu i úklid u každého worktree repozitáře, i v prostorech, kde nikdo prostředí nespouští, přidej `task` s `"when": ["provision"]` nebo `["archive"]`. Definice obsahující jen takové úlohy nepotřebuje kotvicí roli. Úloha `provision`, která selže, shodí přípravu prostoru. Viz [úlohy worktree](/cs-CZ/prirucka/referencni-prirucka/prostredi/#spouštěče-úloh).
-
-## Nechte agenty ho používat
-
-Agenti v prostoru mohou prostředí kontrolovat, spouštět a zastavovat, číst jeho protokoly a spouštět úlohy přes `cc-env` nebo nástroje `environment_*`. Působí jen na prostředí svého prostoru a nikdy nedostanou socket Dockeru. Příkazy, které běží na hostiteli, spadají pod **Spouštět příkazy na hostiteli** v [pravidlech ochrany](/cs-CZ/prirucka/navody/nastaveni-guardrailu/), které se standardně ptá. Řekni agentům, ať koncové body čtou z `environment_status`, a neodhadují URL.
-
-## Spouštění pull requestů z forků
-
-Kód forku není důvěryhodný. Ve výchozím nastavení definice obsahující jen komponenty `compose` a `task` spustí zásobník forku v microVM bez výzvy; každá jiná definice vyžaduje správce pro každé spuštění. Nastav `policy.forkPrs`, chceš-li to změnit, nebo na `deny`, chceš-li forky odmítat. [Pull requesty z forků](/cs-CZ/prirucka/referencni-prirucka/prostredi/#pull-requesty-z-forků) vypisují, co se u forku mění.
-
-## Spuštění zásobníku ve VM
-
-Nastav `"placement": "rig"` (**Umístění → Ve VM** ve formuláři), aby definice obsahující jen komponenty `compose` a `task` běžela pro každý prostor v samostatné microVM bez socketu Dockeru hostitele. Hosté jsou arm64 na Apple Silicon a obrazy musí pocházet z veřejného registru. Viz [Umístění v rigu](/cs-CZ/prirucka/referencni-prirucka/prostredi/#umístění-v-rigu).
-
-## Spuštění desktopové aplikace
-
-1. Přidej komponentu `app`, jejíž `command` je sestavená binárka. Spusť ji přímo: s `open -a` se aplikace hned po spuštění zobrazí jako selhaná.
-2. Na serveru s macOS jednou uděl Control Center oprávnění **Záznam obrazovky** a **Zpřístupnění** v Nastavení systému. Server potřebuje grafickou relaci; desktopové aplikace na Windows neběží.
-3. Klikni na **Otevřít** na řádku aplikace. **Znovu sestavit a spustit** spustí její úlohu `prepare` a aplikaci znovu.
-
-Agenti ovládají okna aplikace přes `app_use`, který dosáhne jen na procesy tohoto prostředí. Spuštění agentem se standardně ptá a vstup agenta se zastaví, dokud má člověk ovládání.
+Změna přesměrování vyžaduje přístup k zápisu do repozitářů prostoru; členové jen pro čtení je mohou zobrazit.
 
 ## Související návody
 
-- [Používejte prostory](/cs-CZ/prirucka/navody/prostory/)
-- [Přesměrujte porty z terminálu](/cs-CZ/prirucka/navody/porty-vm/)
-- [Dejte agentovi stroj na testování](/cs-CZ/prirucka/navody/pouziti-stanic/)
-- [Nastavte guardraily](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)
+- [Testování na jednorázových strojích (stanicích)](/cs-CZ/prirucka/navody/pouziti-stanic/)
+- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
+- [Guardraily a zásady sandboxu](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)
 
 ## Související koncepty
 
-- [Oprávnění](/cs-CZ/prirucka/koncepty/autorizace/): kdo může ukládat, schvalovat a spouštět
-- [Rigy a ohrady](/cs-CZ/prirucka/koncepty/stanice/)
+- [Stanice (jednorázové stroje)](/cs-CZ/prirucka/koncepty/stanice/)
+- [Reference prostředí a stanic](/cs-CZ/prirucka/referencni-prirucka/prostredi/)

@@ -1,125 +1,69 @@
 ---
-title: Pursue a goal
-description: Give an agent an objective it keeps working on across runs and restarts, define what done means, and decide when it is finished.
+title: Long-running goals
+description: Give an agent an objective it pursues across bounded runs and restarts until checks and review confirm it is done.
 ---
 
-A goal is work an agent keeps at until what done means is met. The agent works in **segments**: bounded runs that the server starts one after another, across restarts, until the goal is verified, a person closes it, or it reaches a limit. The agent cannot close a goal by saying it is done.
+A **goal** is work an agent keeps pursuing across bounded runs (**segments**) and server restarts until verification checks and a review confirm it is done, a person closes it, or a limit is reached. An agent cannot close a goal simply by claiming it is finished.
 
 ## Start a goal
 
-Type `/goal` and the objective in a conversation's composer:
+Type `/goal` in a conversation composer (bare `/goal` opens a guided interview):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Typing `/goal` with text first opens the objective interview. Every step can be skipped.
-
 | Flag | Meaning |
 | --- | --- |
-| `--budget <dollars>` | What the whole goal may spend. 50 dollars by default |
-| `--max <N>` | The most segments the goal may take. No cap by default |
-| `--days <N>` | A deadline, that many days from now |
-| `--check "<command>"` | A command that must pass before the goal can finish, run in the worktree. Repeat for more, at most 5 |
-| `--checker <agent>` | Another agent that reviews the claim that the goal is done, by name or id |
-| `--fresh` | Start each segment without the conversation's history, from the goal and its notes only |
-| `--unattended wait` or `--unattended assume` | What happens to the agent's questions when nobody answers (see [When nobody answers](#when-nobody-answers)) |
+| `--budget <dollars>` | Total spend cap (default `$50`) |
+| `--max <N>` | Max segments (default unlimited) |
+| `--days <N>` | Deadline in days from now |
+| `--check "<cmd>"` | Command that must pass before finishing (max 5; runs in worktree sandbox) |
+| `--checker <agent>` | Separate agent that reviews the done claim (name or id) |
+| `--fresh` | Start each segment from goal notes only, without chat history |
+| `--unattended wait` \| `assume` | Whether to pause on unanswered questions or assume after 10 min |
 
-- An unknown flag, a repeated flag, a bad value and more than 5 checks are refused. Your draft stays, and the line above it says why.
-- An agent pursues one goal at a time in a workspace. A second `/goal` for the same agent is refused while the first is active.
+One active goal per agent per workspace. You can include structured sections (`## Success criteria` up to 12, `## Boundaries`, `## Stop conditions`, and `## Checks` — up to 5, 300s default / 1,800s max, or `environment task <name>`).
 
-### What done means
+## How a goal progresses and finishes
 
-The objective can carry sections that become the goal's contract:
+After each segment, the server checks progress:
 
-```text
-/goal make the importer handle files over 2 GB
+- **Made progress:** starts the next segment.
+- **Waiting on a setup wake** (schedule, watch, ask, or delegated ticket): waits for it.
+- **No progress (3 in a row):** pauses (*No progress in its last segments*).
+- **Failed (3 in a row):** fails the goal.
+- **Asked a person:** pauses (**Needs a person**).
+- **Hit a provider usage limit** (with reset time within 7 days): pauses without a strike and resumes 30s after reset.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+When the agent calls `complete_goal` with evidence:
 
-## Boundaries
-- Don't change the public API
+1. **Checks run** inside a sandbox (never bare host; if no sandbox exists, the goal stops for a person).
+2. **A reviewer evaluates** the result (the goal's checker, space's checker, or the agent itself — self-review is flagged **Verified by itself**). Using a checker on a different provider avoids blind spots.
+3. **Verdict:** *Done* completes the goal. *Not done* sends findings back to the agent (after 3 rejections or an uncertain verdict, the goal waits for you).
 
-## Stop conditions
-- A migration would drop data
+## Follow, control, and unattended rules
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Follow progress on the **Goals** card in the **General** panel, the full **Goal** tab (**Now**, **What done means**, **Verification**, **Schedules and wakes**), or the **Inbox**.
 
-- **Success criteria**: at most 12, each at most 300 characters.
-- **Checks**: at most 5. A check runs in the worktree or as a named task of the space's [environment](/manual/guides/environments/). Each has 300 seconds by default and 1,800 at most.
-
-A goal with no criteria lets the agent decide when it is done, and a goal with no check relies on review alone.
-
-## How a goal continues
-
-After each segment the server decides what comes next, from what the segment did:
-
-- **It made progress.** The next segment starts.
-- **It is waiting on something it set up**: a schedule, a watch, a question to another agent or a delegated ticket. The goal waits for it.
-- **It made no progress.** After 3 segments without progress the goal pauses: **No progress in its last segments.**
-- **It failed.** After 3 failures in a row the goal fails.
-- **It asked a person.** The goal holds until someone answers: **Needs a person**.
-
-The goal also stops at its budget (**Budget exhausted**), its segment cap or its deadline.
-
-## When the agent says it is done
-
-The agent claims the goal is done with evidence for each criterion. Then:
-
-1. **The server runs the checks** in a sandbox, never on the server's machine directly. With no sandbox on the server, the goal stops with **No sandbox is available to run its checks.**
-2. **A reviewer looks at the result**, when every check passed or there are none. The reviewer is the goal's checker, else the space's checker, else the goal's own agent. It answers that the goal is done, not done, or that it cannot tell.
-3. **Done**: the goal completes. **Not done**: the agent gets the reviewer's findings and keeps working. After 3 rounds that are not done, or when the reviewer cannot tell, the goal waits for you: **Waiting for review: it says it is done, and nothing confirmed it**.
-
-A checker on a different provider from the goal's agent is less likely to share its blind spots. Without a separate checker the agent reviews its own work, and the goal records **Verified by itself (no separate checker)**.
-
-## Follow a goal
-
-- **In the conversation**: the goal card in the **Goals** section of the **General** panel shows the hold, the segment, spend against the budget, time left, what done means, the checks and the last verdict.
-- **The goal tab**: open the card to see the goal as a tab in its space, with **Now**, **What done means**, **Verification** (the claim, each check with its output, the review per criterion) and **Schedules and wakes**.
-- **The inbox**: a goal that waits for review or needs you appears there.
-
-## Change or stop a goal
-
-| Action | Who can |
-| --- | --- |
-| **Pause goal**, **Stop goal** | Anyone with access to the space |
-| **Resume goal**, **Raise budget** | Only the person who started the goal (a workspace admin for a goal nobody started) |
-| **Approve completion** | Anyone with access to the space, while the goal waits for review. A goal a pipeline started: only the person who started that run (a workspace admin when nobody did) |
-
-- **Approve completion** closes the goal as done on your word. The goal records **Closed by a person without a passing check**.
-
-## When nobody answers
-
-When a segment asks a person a question or for an approval and nobody answers, the request waits 72 hours by default. Then an approval counts as denied, a question as unanswered, and the goal pauses: **A question or approval request to a person went unanswered.** A workspace admin sets the time (1 hour to 7 days) under **Settings → Workspace → Schedules → When nobody answers**.
-
-With `--unattended assume`, the agent states its assumption and goes on after 10 minutes without an answer, when its stop conditions allow.
-
-## Usage limits and restarts
-
-- **A provider usage limit.** When a segment stops at a provider's usage limit and the provider says when it resets (within 7 days), the goal pauses without a strike: **Paused at the usage limit · resumes** a time. It continues 30 seconds after the reset.
+- **Pause / Stop:** anyone with space access.
+- **Resume / Raise budget:** the person who started the goal (or workspace admin for unowned goals).
+- **Approve completion:** anyone with space access while waiting for review (requester/admin for pipeline-started goals). Records *Closed by a person without a passing check*.
+- **When nobody answers:** server-started runs wait **72 hours** by default (admin sets 1h–7d under **Settings → Workspace → Schedules**), then deny/pause. With `--unattended assume`, the agent states an assumption after 10 minutes if stop conditions allow.
 
 ## Improvements after a goal
 
-After a goal passes verification, a short read-only review (at most 1 dollar) may propose improvements: a memory fact, a policy, a note on the agent, or a change to a skill. Type `/refine` to ask for the same review of the conversation's work.
+After verification passes (or on `/refine`), a short read-only review (max `$1`) may propose memory facts, policies, agent notes, or skill edits under **Settings → Workspace → Memory → Improvements**. Nothing changes until accepted (skill edits and workspace policies require an admin; skill edits require an evaluation first).
 
-Proposals appear under **Settings → Workspace → Memory**, on the **Improvements** tab.
+Goals can also run inside pipelines using the **Pursue a goal** step (`goal.pursue`).
 
-- A proposal changes nothing until someone accepts it.
-- A change to a skill, or to a policy for the whole workspace, needs a workspace admin (**An admin decides**).
-- A skill change needs an evaluation first: press **Run evaluation** to compare it with the current skill.
+## Related guides
 
-## In a pipeline
+- [Schedules and event wakes](/manual/guides/schedules-and-wakes/)
+- [Skills and workspace memory](/manual/guides/manage-skills/)
+- [Costs, observability, and diagnostics](/manual/guides/manage-costs/)
 
-A pipeline can start a goal with the **Pursue a goal** step (`goal.pursue`). The step waits until the goal ends and passes on its summary and verdict. See [Pipeline steps](/manual/reference/pipeline-steps/).
+## Related concepts
 
-## See also
-
-- [Schedules and wakes](/manual/guides/schedules-and-wakes/)
-- [Agents working together](/manual/guides/agents-working-together/)
-- [Manage costs](/manual/guides/manage-costs/)
-- [Slash commands](/manual/reference/slash-commands/)
+- [How agents work](/manual/concepts/agent-model/)
+- [Sandboxes and guardrails](/manual/concepts/sandbox-security/)

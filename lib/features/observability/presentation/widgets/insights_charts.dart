@@ -6,7 +6,9 @@ import 'package:control_center/features/observability/presentation/obs_format.da
 import 'package:control_center/features/observability/presentation/widgets/obs_widgets.dart';
 import 'package:control_center/features/observability/providers/insights_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
+import 'package:control_center/shared/widgets/charts/chart_category_axis.dart';
 import 'package:control_center/shared/widgets/charts/chart_hover.dart';
+import 'package:control_center/shared/widgets/charts/chart_value_axis.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/widgets.dart';
 
@@ -50,7 +52,8 @@ class ObsActivityChart extends StatelessWidget {
         peak = bucket.runs;
       }
     }
-    final maxY = peak <= 0 ? 1.0 : peak.toDouble();
+    final axis = ChartValueAxis.forPeak(peak, wholeSteps: true);
+    final maxY = axis.max;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,9 +83,9 @@ class ObsActivityChart extends StatelessWidget {
                   minY: 0,
                   maxY: maxY,
                   alignment: BarChartAlignment.spaceAround,
-                  gridData: _grid(t),
+                  gridData: _grid(t, axis),
                   borderData: FlBorderData(show: false),
-                  titlesData: _titles(labels, t),
+                  titlesData: _titles(context, labels, t, axis),
                   barTouchData: const BarTouchData(enabled: false),
                   barGroups: [
                     for (var i = 0; i < buckets.length; i++)
@@ -173,7 +176,8 @@ class ObsCostChart extends StatelessWidget {
         peak = dollars;
       }
     }
-    final maxY = peak <= 0 ? 1.0 : peak;
+    final axis = ChartValueAxis.forPeak(peak);
+    final maxY = axis.max;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,9 +203,9 @@ class ObsCostChart extends StatelessWidget {
                 LineChartData(
                   minY: 0,
                   maxY: maxY,
-                  gridData: _grid(t),
+                  gridData: _grid(t, axis),
                   borderData: FlBorderData(show: false),
-                  titlesData: _titles(labels, t),
+                  titlesData: _titles(context, labels, t, axis),
                   lineTouchData: const LineTouchData(enabled: false),
                   lineBarsData: [
                     LineChartBarData(
@@ -264,62 +268,36 @@ double _rodWidth(int bucketCount) {
   return 14;
 }
 
-FlGridData _grid(DesignSystemTokens t) => FlGridData(
+FlGridData _grid(DesignSystemTokens t, ChartValueAxis axis) => FlGridData(
   drawVerticalLine: false,
+  horizontalInterval: axis.step,
   getDrawingHorizontalLine: (_) =>
       FlLine(color: t.borderSecondary, strokeWidth: 1),
 );
 
-FlTitlesData _titles(List<String> categories, DesignSystemTokens t) {
+FlTitlesData _titles(
+  BuildContext context,
+  List<String> categories,
+  DesignSystemTokens t,
+  ChartValueAxis axis,
+) {
   final style = CcTypography.caption.copyWith(
     color: t.textTertiary,
     fontSize: 10,
   );
-  // At most ~6 x labels, whatever the bucket count.
-  final stride = (categories.length / 6).ceil().clamp(1, 1000);
   return FlTitlesData(
     topTitles: const AxisTitles(),
     rightTitles: const AxisTitles(),
-    leftTitles: AxisTitles(
-      sideTitles: SideTitles(
-        showTitles: true,
-        reservedSize: 40,
-        getTitlesWidget: (value, _) => Text(
-          fmtCount(value.round()),
-          style: style,
-          // RTL carve-out: fl_chart draws in physical coordinates — the
-          // y-axis gutter is fixed to the plot's left edge, so its labels
-          // align against the axis line; the time x-axis stays LTR per the
-          // chart-canvas policy.
-          textAlign: TextAlign.right,
-        ),
-      ),
+    leftTitles: chartValueAxisTitles(
+      axis: axis,
+      style: style,
+      reservedSize: 40,
+      format: (value) => axis.label(value, fmtCount),
     ),
-    bottomTitles: AxisTitles(
-      sideTitles: SideTitles(
-        showTitles: true,
-        reservedSize: 28,
-        // One tick per bucket. Left to fl_chart the line chart picks a
-        // pixel-derived interval and hands back FRACTIONAL x values, which
-        // `value.round()` then collapses into the same label repeated across
-        // the axis.
-        interval: 1,
-        getTitlesWidget: (value, _) {
-          final i = value.round();
-          if (i < 0 || i >= categories.length || i % stride != 0) {
-            return const SizedBox.shrink();
-          }
-          return Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: Text(
-              categories[i],
-              style: style,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          );
-        },
-      ),
+    bottomTitles: chartCategoryAxisTitles(
+      labels: categories,
+      style: style,
+      textDirection: Directionality.of(context),
     ),
   );
 }

@@ -1,38 +1,27 @@
 ---
 title: Referanse
-description: Fullstendige, faktabaserte kataloger — ruter, verktøy, hendelser, snarveier, enumerasjoner og begreper.
+description: Konsise oppslagstabeller for kommandoer, snarveier, ruter, verktøy, konfigurasjon, CLI-flagg, sandkasser, Connect, analyse og begreper.
 slug: nb-NO/handbok/referanse
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-Referansesidene beskriver **hva som finnes**, uttømmende og uten kommentarer. Bruk dem
-til å slå opp noe når du allerede vet hva du leter etter: et eksakt verktøynavn, en
-stegtype, en statusovergang, en rute, en snarvei.
+Bruk disse sidene til å slå opp en eksakt kommando, et flagg, et verktøynavn, en hendelse, en rute eller en grense. For forklaringer, se [Konsepter](/nb-NO/handbok/konsepter/); for gjennomganger, se [Veiledninger](/nb-NO/handbok/slik-gjor-du/).
 
-## Produktflaten
+## Oppslag i daglig bruk
 
-- [MCP-verktøy](/nb-NO/handbok/referanse/mcp-verktoy/) — hvert verktøy MCP-serveren registrerer, gruppert etter familie
-- [Innebygde agentverktøy](/nb-NO/handbok/referanse/agentverktoy/): verktøyene den innebygde harnessen gir en agent, med hver operasjon og dens argumenter
-- [Skråstrekkommandoer](/nb-NO/handbok/referanse/skrastrekkommandoer/) — innebygde kommandoer i komponisten, `/skill:` og brukerkommandoer
-- [Rutekart](/nb-NO/handbok/referanse/rutekart/) — hver skjerm og URL-en som fører til den
-- [Tastatursnarveier](/nb-NO/handbok/referanse/tastatursnarveier/) — hele registeret over tastaturbindinger
-- [Domenehendelser](/nb-NO/handbok/referanse/domenehendelser/) — hver hendelse som kan starte en pipeline, og hva hver bærer
-- [Stasjoner](/nb-NO/handbok/referanse/stasjoner/) — hver stasjonsflate, handlingsverb, livssyklustilstand, port og standardverdi
-- [Miljødefinisjon](/nb-NO/handbok/referanse/miljoer/) — hvert felt, komponenttype, avslutningskode og grense for et miljø
+- [Skråstrekkommandoer, snarveier og ruter](/nb-NO/handbok/referanse/skrastrekkommandoer/) — kommandoer i komponisten, snarveier, tilgjengelighet og app-URL-er
+- [Ordliste](/nb-NO/handbok/referanse/ordliste/) — klartekstdefinisjoner av Control Center-begreper
 
-## Konfigurasjon
+## Verktøy og konfigurasjon
 
-- [Agentkonfigurasjon](/nb-NO/handbok/referanse/agentkonfigurasjon/) — hvert felt på en agent og hva som leser det
-- [Pipeline-stegtyper](/nb-NO/handbok/referanse/pipeline-steg/) — stegtyper, kroppsnøkler, konfigurasjon og resultater
-- [`cc_server` CLI](/nb-NO/handbok/referanse/cc-server-cli/) — hvert flagg, hver miljøvariabel, hver underkommando og hver sti i datakatalogen
-- [Control Center Connect](/nb-NO/handbok/referanse/connect/) — hva Connect ser, modusene, installasjonsidentiteten, seglene og statuskodene
-- [Sikkerhetskopi, eksport og import](/nb-NO/handbok/referanse/sikkerhetskopi/) — oppsettet av et øyeblikksbilde, hver sikkerhetskopioperasjon og hver overføringsrute
-- [Sandkasse-backender](/nb-NO/handbok/referanse/sandkasse-backender/) — kjøringsbackendene og tilgjengeligheten deres
-- [SSO-konfigurasjon](/nb-NO/handbok/referanse/sso/) — endepunkter, operasjoner og feilkoder
-- [Chatbro](/nb-NO/handbok/referanse/chatbro/) — leverandører, kommandoer, påloggingsinformasjon og operasjoner
-- [Bruksanalyse](/nb-NO/handbok/referanse/bruksanalyse/) — samtykkebryteren, hver hendelse og egenskap, og hva som aldri sendes
+- [MCP- og innebygde agentverktøy](/nb-NO/handbok/referanse/mcp-verktoy/) — hele MCP-registeret pluss de innebygde verktøyene i agentkjøretiden
+- [Agentkonfigurasjon og livssyklus for saker](/nb-NO/handbok/referanse/agentkonfigurasjon/) — agentfelt, `.agents/harness.json`, tilstander i sanntid og overganger for saker
+- [Pipeline-steg og domenehendelser](/nb-NO/handbok/referanse/pipeline-steg/) — nodetyper, innhold, betingelser, utløsere og hendelsesnyttelaster
+- [Miljøer og rigger](/nb-NO/handbok/referanse/miljoer/) — JSON-skjema for miljø, komponenttyper, variabler, rig-grensesnitt og porter
 
-## Modeller
+## Server, sikkerhet og integrasjoner
 
-- [Livssyklus for saker](/nb-NO/handbok/referanse/livssyklus-for-saker/) — statusser, overganger og arbeidsflytmotoren
-- [Ordliste](/nb-NO/handbok/referanse/ordliste/) — domenevokabularet som brukes gjennom hele håndboken
+- [`cc_server`-CLI og sikkerhetskopier](/nb-NO/handbok/referanse/cc-server-cli/) — CLI-flagg, miljøvariabler, underkommandoer, oppsett av datakatalog og validering av sikkerhetskopier
+- [Sandkasser, SSO og chat-bro](/nb-NO/handbok/referanse/sandkasse-backender/) — OS-sandkassebackender, SAML/OIDC/SCIM-endepunkter og -feil, og Slack-appens omfang
+- [Control Center Connect](/nb-NO/handbok/referanse/connect/) — Connect-arkitektur, konfigurasjonsvariabler, segl og sikkerhetshendelser
+- [Bruksanalyse](/nb-NO/handbok/referanse/bruksanalyse/) — samtykkebryteren, hendelser, egenskaper og hva som aldri sendes

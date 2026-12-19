@@ -1,127 +1,71 @@
 ---
-title: Persegui un obiettivo
-description: Dai a un agente un obiettivo su cui continua a lavorare tra esecuzioni e riavvii, definisci cosa significa completato e decidi quando è terminato.
+title: Obiettivi a lungo termine
+description: Assegna a un agente un obiettivo che persegue attraverso esecuzioni limitate e riavvii finché controlli e revisione ne confermano il completamento.
 slug: it-IT/manuale/guide/persegui-obiettivo
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-Un obiettivo è un lavoro su cui un agente continua a lavorare finché non è soddisfatto ciò che significa completato. L'agente lavora in **segmenti**: esecuzioni limitate che il server avvia una dopo l'altra, anche attraverso i riavvii, finché l'obiettivo non viene verificato, una persona non lo chiude o non raggiunge un limite. L'agente non può chiudere un obiettivo dichiarando di aver finito.
+Un **obiettivo** è un lavoro che un agente continua a perseguire attraverso esecuzioni limitate (**segmenti**) e riavvii del server, finché le verifiche e una revisione ne confermano il completamento, una persona lo chiude o viene raggiunto un limite. Un agente non può chiudere un obiettivo semplicemente affermando che è terminato.
 
 ## Avviare un obiettivo
 
-Scrivi `/goal` e l'obiettivo nel compositore di una conversazione:
+Digita `/goal` in un campo di composizione di una conversazione (`/goal` da solo apre un'intervista guidata):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Digitare `/goal` con del testo come prima cosa apre l'intervista sull'obiettivo. Ogni passaggio può essere saltato.
-
 | Opzione | Significato |
 | --- | --- |
-| `--budget <dollars>` | Quanto può spendere l'obiettivo in totale. Di default 50 dollari |
-| `--max <N>` | Il numero massimo di segmenti che l'obiettivo può fare. Di default nessun limite |
-| `--days <N>` | Una scadenza, tra quel numero di giorni da adesso |
-| `--check "<command>"` | Un comando che deve superarsi prima che l'obiettivo possa terminare, eseguito nel worktree. Ripeti per averne altri, al massimo 5 |
-| `--checker <agent>` | Un altro agente che esamina l'affermazione che l'obiettivo è completato, per nome o id |
-| `--fresh` | Avvia ogni segmento senza la cronologia della conversazione, solo dall'obiettivo e dalle sue note |
-| `--unattended wait` o `--unattended assume` | Cosa succede alle domande dell'agente quando nessuno risponde (vedi [Quando nessuno risponde](#quando-nessuno-risponde)) |
+| `--budget <dollars>` | Limite di spesa totale (predefinito `$50`) |
+| `--max <N>` | Numero massimo di segmenti (predefinito illimitato) |
+| `--days <N>` | Scadenza in giorni da adesso |
+| `--check "<cmd>"` | Comando che deve superarsi prima di concludere (massimo 5; eseguito nel sandbox del worktree) |
+| `--checker <agent>` | Agente separato che esamina l'affermazione di completamento (per nome o id) |
+| `--fresh` | Avvia ogni segmento solo dalle note dell'obiettivo, senza cronologia della chat |
+| `--unattended wait` \| `assume` | Se mettere in pausa alle domande senza risposta oppure presumere dopo 10 min |
 
-- Un'opzione sconosciuta, un'opzione ripetuta, un valore non valido e più di 5 controlli vengono rifiutati. La bozza resta e la riga sopra di essa spiega il motivo.
-- Un agente persegue un obiettivo alla volta in uno spazio di lavoro. Un secondo `/goal` per lo stesso agente viene rifiutato finché il primo è attivo.
+Un solo obiettivo attivo per agente e per spazio di lavoro. Puoi includere sezioni strutturate (`## Success criteria` fino a 12, `## Boundaries`, `## Stop conditions` e `## Checks` — fino a 5, 300 s di default / 1.800 s al massimo, oppure `environment task <name>`).
 
-### Cosa significa completato
+## Come progredisce e termina un obiettivo
 
-L'obiettivo può contenere sezioni che diventano il contratto dell'obiettivo:
+Dopo ogni segmento, il server verifica l'avanzamento:
 
-```text
-/goal make the importer handle files over 2 GB
+- **Progressi compiuti:** avvia il segmento successivo.
+- **In attesa di un risveglio predisposto** (pianificazione, monitoraggio, richiesta o ticket delegato): attende quel risveglio.
+- **Nessun progresso (3 di seguito):** l'obiettivo va in pausa (*Nessun progresso negli ultimi segmenti*).
+- **Fallito (3 di seguito):** l'obiettivo fallisce.
+- **Richiesta a una persona:** l'obiettivo va in pausa (**Serve una persona**).
+- **Raggiunto il limite di utilizzo del provider** (con orario di ripristino entro 7 giorni): va in pausa senza contare un errore e riprende 30 s dopo il ripristino.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+Quando l'agente chiama `complete_goal` con le prove:
 
-## Boundaries
-- Don't change the public API
+1. **I controlli vengono eseguiti** in una sandbox (mai direttamente sull'host; se non esiste una sandbox, l'obiettivo si ferma in attesa di una persona).
+2. **Un revisore valuta** il risultato (il verificatore dell'obiettivo, quello dello spazio oppure l'agente stesso: l'autorevisione viene segnalata come **Verificato autonomamente**). Usare un verificatore di un provider diverso evita i punti ciechi.
+3. **Verdetto:** *Completato* conclude l'obiettivo. *Non completato* rinvia i rilievi all'agente (dopo 3 rifiuti o un verdetto incerto, l'obiettivo attende te).
 
-## Stop conditions
-- A migration would drop data
+## Seguire, controllare e regole senza presidio
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Segui l'avanzamento nella scheda **Obiettivi** del pannello **Generale**, nella scheda **Obiettivo** completa (**Adesso**, **Cosa significa completato**, **Verifica**, **Pianificazioni e risvegli**) oppure in **Posta in arrivo**.
 
-- **Criteri di successo**: al massimo 12, ciascuno di al massimo 300 caratteri.
-- **Controlli**: al massimo 5. Un controllo viene eseguito nel worktree o come attività con nome dell'[ambiente](/it-IT/manuale/guide/ambienti/) dello spazio. Ognuno ha 300 secondi per impostazione predefinita e al massimo 1.800.
-
-Un obiettivo senza criteri lascia all'agente la decisione su quando è completato, e un obiettivo senza controlli si affida alla sola revisione.
-
-## Come prosegue un obiettivo
-
-Dopo ogni segmento il server decide cosa viene dopo, in base a ciò che il segmento ha fatto:
-
-- **Ha fatto progressi.** Parte il segmento successivo.
-- **Sta aspettando qualcosa che ha predisposto**: una pianificazione, un monitoraggio, una domanda a un altro agente o un ticket delegato. L'obiettivo attende.
-- **Non ha fatto progressi.** Dopo 3 segmenti senza progressi l'obiettivo va in pausa: **Nessun progresso negli ultimi segmenti.**
-- **Non è riuscito.** Dopo 3 errori di seguito l'obiettivo fallisce.
-- **Ha fatto una domanda a una persona.** L'obiettivo resta in attesa finché qualcuno non risponde: **Serve una persona**.
-
-L'obiettivo si ferma anche al suo budget (**Budget esaurito**), al limite di segmenti o alla scadenza.
-
-## Quando l'agente dichiara di aver finito
-
-L'agente dichiara l'obiettivo completato, con le prove per ciascun criterio. Poi:
-
-1. **Il server esegue i controlli** in una sandbox, mai direttamente sulla macchina del server. Se sul server non c'è alcuna sandbox, l'obiettivo si ferma con **Nessuna sandbox è disponibile per eseguire i suoi controlli.**
-2. **Un revisore esamina il risultato**, quando tutti i controlli sono stati superati o non ce ne sono. Il revisore è quello dell'obiettivo, altrimenti quello dello spazio, altrimenti l'agente dell'obiettivo stesso. Risponde che l'obiettivo è completato, non completato, oppure che non può stabilirlo.
-3. **Completato**: l'obiettivo si chiude. **Non completato**: l'agente riceve i rilievi del revisore e continua a lavorare. Dopo 3 round non completati, o quando il revisore non può dirlo, l'obiettivo attende te: **In attesa di revisione: dichiara di essere completato, ma nulla lo ha confermato**.
-
-Un checker di un provider diverso da quello dell'agente dell'obiettivo ha meno probabilità di condividere i suoi punti ciechi. Senza un checker separato l'agente esamina il proprio lavoro e l'obiettivo registra **Verificato dall'agente stesso (nessun checker separato)**.
-
-## Seguire un obiettivo
-
-- **Nella conversazione**: la scheda dell'obiettivo nella sezione **Obiettivi** del pannello **Generale** mostra il trattenimento, il segmento, la spesa rispetto al budget, il tempo restante, cosa significa completato, i controlli e l'ultimo verdetto.
-- **La scheda dell'obiettivo**: apri la scheda per vedere l'obiettivo come scheda nel suo spazio, con **Adesso**, **Cosa significa completato**, **Verifica** (l'affermazione, ogni controllo con il suo output, la revisione per criterio) e **Pianificazioni e risvegli**.
-- **La casella di posta**: un obiettivo che attende una revisione o ha bisogno di te compare lì.
-
-## Modificare o fermare un obiettivo
-
-| Azione | Chi può |
-| --- | --- |
-| **Metti in pausa l'obiettivo**, **Ferma l'obiettivo** | Chiunque abbia accesso allo spazio |
-| **Riprendi l'obiettivo**, **Aumenta budget** | Solo chi ha avviato l'obiettivo (un admin dello spazio di lavoro per un obiettivo che nessuno ha avviato) |
-| **Approva completamento** | Chiunque abbia accesso allo spazio, mentre l'obiettivo attende la revisione. Un obiettivo avviato da una pipeline: solo la persona che ha avviato quell'esecuzione (un admin dello spazio di lavoro quando nessuno l'ha avviata) |
-
-- **Approva completamento** chiude l'obiettivo come completato sulla tua parola. L'obiettivo registra **Chiuso da una persona senza un controllo superato**.
-
-## Quando nessuno risponde
-
-Quando un segmento fa una domanda a una persona o chiede un'approvazione e nessuno risponde, la richiesta attende 72 ore per impostazione predefinita. Poi un'approvazione conta come negata, una domanda come senza risposta, e l'obiettivo va in pausa: **Una domanda o una richiesta di approvazione a una persona è rimasta senza risposta.** Un admin dello spazio di lavoro imposta il tempo (da 1 ora a 7 giorni) in **Impostazioni → Spazio di lavoro → Pianificazioni → Quando nessuno risponde**.
-
-Con `--unattended assume`, l'agente dichiara la sua ipotesi e prosegue dopo 10 minuti senza risposta, quando le sue condizioni di arresto lo consentono.
-
-## Limiti di utilizzo e riavvii
-
-- **Un limite di utilizzo del provider.** Quando un segmento si ferma al limite di utilizzo di un provider e il provider indica quando si ripristina (entro 7 giorni), l'obiettivo va in pausa senza contare come errore: **In pausa al limite di utilizzo · riprende** a un orario. Riprende 30 secondi dopo il ripristino.
+- **Pausa / Stop:** chiunque abbia accesso allo spazio.
+- **Riprendi / Aumenta il budget:** la persona che ha avviato l'obiettivo (o l'amministratore dello spazio di lavoro per gli obiettivi senza proprietario).
+- **Approva il completamento:** chiunque abbia accesso allo spazio mentre l'obiettivo attende la revisione (richiedente o amministratore per gli obiettivi avviati da una pipeline). Registra *Chiuso da una persona senza un controllo superato*.
+- **Se nessuno risponde:** le esecuzioni avviate dal server attendono **72 ore** per impostazione predefinita (l'amministratore imposta da 1 ora a 7 giorni in **Impostazioni → Spazio di lavoro → Pianificazioni**), poi vengono negate o messe in pausa. Con `--unattended assume`, l'agente dichiara un'ipotesi dopo 10 minuti, se le condizioni di arresto lo consentono.
 
 ## Miglioramenti dopo un obiettivo
 
-Dopo che un obiettivo supera la verifica, una breve revisione in sola lettura (al massimo 1 dollaro) può proporre miglioramenti: un fatto di memoria, una policy, una nota sull'agente o una modifica a una skill. Digita `/refine` per chiedere la stessa revisione del lavoro della conversazione.
+Dopo il superamento della verifica (o con `/refine`), una breve revisione in sola lettura (massimo `$1`) può proporre fatti di memoria, politiche, note dell'agente o modifiche alle skill in **Impostazioni → Spazio di lavoro → Memoria → Miglioramenti**. Nulla cambia finché non viene accettato (le modifiche alle skill e le politiche dello spazio di lavoro richiedono un amministratore; le modifiche alle skill richiedono prima una valutazione).
 
-Le proposte compaiono in **Impostazioni → Spazio di lavoro → Memoria**, nella scheda **Miglioramenti**.
+Gli obiettivi possono essere eseguiti anche all'interno delle pipeline, tramite il passaggio **Pursue a goal** (`goal.pursue`).
 
-- Una proposta non cambia nulla finché qualcuno non la accetta.
-- Una modifica a una skill, o a una policy per l'intero spazio di lavoro, richiede un admin dello spazio di lavoro (**Decide un admin**).
-- Una modifica a una skill richiede prima una valutazione: premi **Esegui valutazione** per confrontarla con la skill attuale.
+## Guide correlate
 
-## In una pipeline
+- [Pianificazioni e risvegli su evento](/it-IT/manuale/guide/pianificazioni-risvegli/)
+- [Skill e memoria dello spazio di lavoro](/it-IT/manuale/guide/gestisci-skill/)
+- [Costi, osservabilità e diagnostica](/it-IT/manuale/guide/gestisci-costi/)
 
-Una pipeline può avviare un obiettivo con il passaggio **Pursue a goal** (`goal.pursue`). Il passaggio attende la fine dell'obiettivo e passa il suo riepilogo e il verdetto. Vedi [Passaggi delle pipeline](/it-IT/manuale/riferimento/passaggi-pipeline/).
+## Concetti correlati
 
-## Vedi anche
-
-- [Pianificazioni e risvegli](/it-IT/manuale/guide/pianificazioni-risvegli/)
-- [Agenti che lavorano insieme](/it-IT/manuale/guide/agenti-insieme/)
-- [Gestisci i costi](/it-IT/manuale/guide/gestisci-costi/)
-- [Comandi slash](/it-IT/manuale/riferimento/comandi-slash/)
+- [Come funzionano gli agenti](/it-IT/manuale/concetti/modello-agenti/)
+- [Sandbox e guardrail](/it-IT/manuale/concetti/sandbox-e-sicurezza/)

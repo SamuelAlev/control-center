@@ -3,7 +3,7 @@ enum DocumentKind {
   /// Rich Markdown text document edited with live Markdown styling.
   text,
 
-  /// Excalidraw-compatible diagramming canvas serialized as `.markdraw`.
+  /// A whiteboard, stored as JSON Canvas (`.canvas`, jsoncanvas.org).
   canvas,
 
   /// Typed block document (reserved for Phase-0 Artifacts unification).

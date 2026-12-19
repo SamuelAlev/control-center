@@ -1,73 +1,48 @@
 ---
 title: Gjennomgå din første pull request
-description: Åpne en PR i arbeidsbenken, les diffen, kommenter, godkjenn og slå sammen.
+description: Åpne en PR i arbeidsbenken, les diffen, legg igjen en innebygd kommentar, godkjenn og slå sammen.
 slug: nb-NO/handbok/veiledninger/forste-pr
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Det du skal bygge
+import { Steps } from '@astrojs/starlight/components';
 
-Ved slutten av denne veiledningen har du:
+**Det du bygger:** en komplett gjennomgang av en pull request, fra lesing av diffen til sammenslåing, uten å forlate Control Center.
 
-- Åpnet en pull request i Control Centers PR-arbeidsbenk
-- Lest diffen og lagt igjen en innebygd kommentar
-- Sendt inn et vedtak i en gjennomgang
-- Slått sammen PR-en
+**Forutsetninger:** [Send ut din første agent](/nb-NO/handbok/veiledninger/forste-agent/) er fullført, pluss en åpen PR i et registrert repo som noen andre har åpnet (knappen **Gjennomgang** er skjult på dine egne PR-er), og skrivetilgang for å slå sammen.
 
-Forutsetninger: [Send ut din første agent](/nb-NO/handbok/veiledninger/forste-agent/) er fullført, og det finnes en åpen pull request i et repo som er registrert i dette arbeidsområdet, og som noen andre har åpnet: **Gjennomgang**-knappen er skjult på dine egne PR-er. For å slå sammen trenger du skrivetilgang til repoet.
+<Steps>
 
-## Steg 1: Åpne pull requesten
+1. **Åpne PR-en**
 
-1. Klikk **Pull requests** i sidepanelet
-2. Finn PR-en din og klikk på den
+   Klikk **Pull requests** i sidefeltet og velg PR-en din. Den åpnes på **Oversikt** sammen med **Diff**, **Kildekontroll**, **Chat** og **Handlinger**. Sidepanelet inneholder **Gjennomgang**, **Slå sammen**, status, gjennomgåere, sjekker og endrede filer.
 
-**Sjekkpunkt.** PR-en åpnes på fanen **Oversikt**, ved siden av **Diff**, **Kildekontroll**, **Chat** og **Handlinger**. Panelet på siden viser **Gjennomgang** og **Slå sammen** øverst, deretter PR-ens status, gjennomgåere, sjekker og endrede filer.
+2. **Les diffen**
 
-## Steg 2: Les diffen
+   Åpne fanen **Diff**. Trykk `J` / `K` for å hoppe mellom filer og `V` for å merke en fil som sett (den tones ned i filtreet).
 
-Åpne fanen **Diff**. Trykk `J` og `K` for å gå fra fil til fil, og `V` for å markere filen du har lest som sett.
+3. **Legg igjen en innebygd kommentar**
 
-**Sjekkpunkt.** Filene du markerte blekner i filtreet til venstre.
+   Hold musepekeren over en linje i diffen, klikk `+` i margen, skriv tilbakemeldingen din og klikk **Start en gjennomgang**. Tråden viser **Ventende gjennomgang** — den postes ikke til GitHub før du sender inn i neste steg.
 
-## Steg 3: Legg igjen en innebygd kommentar
+4. **Send inn gjennomgangen din**
 
-1. Hold markøren over en linje i diffen: en liten `+` vises i margen
-2. Klikk på den for å kommentere på den linjen
-3. Skriv tilbakemeldingen din og klikk **Start en gjennomgang**
+   Klikk **Gjennomgang** øverst i sidepanelet, skriv et valgfritt sammendrag (utkast lagres automatisk), og klikk **Godkjenn**. Den innebygde kommentaren din postes sammen med godkjenningen.
 
-**Sjekkpunkt.** Tråden viser **Ventende gjennomgang**.
+5. **Slå sammen**
 
-:::caution[En køet kommentar er ikke på GitHub ennå]
-En kommentar lagt til med **Start en gjennomgang** sendes først når du sender inn gjennomgangen i steg 4.
-:::
+   Klikk **Slå sammen**, velg **Squash og slå sammen**, rediger commit-tittelen og -beskrivelsen ved behov, og klikk **Slå sammen pull request**. Eventuelle blokkeringer (feilende sjekker, ventende gjennomganger) vises før bekreftelse.
 
-## Steg 4: Send inn en gjennomgang
+   :::caution[Sammenslåing kan ikke angres]
+   Sammenslåing oppdaterer repoet på GitHub og kan ikke angres fra Control Center.
+   :::
 
-1. Klikk **Gjennomgang** øverst i panelet
-2. Skriv et sammendrag i komponisten. Det lagres automatisk som utkast, så du kan lukke overlegget og komme tilbake senere.
-3. Klikk **Godkjenn**
+</Steps>
 
-**Sjekkpunkt.** Knappen viser nå **Godkjent**, og den innebygde kommentaren din er publisert sammen med gjennomgangen.
-
-## Steg 5: Slå sammen
-
-1. Klikk **Slå sammen** øverst i panelet
-2. Velg **Squash og slå sammen**
-3. Rediger den forhåndsutfylte commit-tittelen og -beskrivelsen hvis du vil
-4. Klikk **Slå sammen pull request**
-
-Alt som fortsatt står i veien, for eksempel «Sjekker feiler» eller «Noen gjennomganger venter», listes opp før du bekrefter.
-
-:::caution[Sammenslåing kan ikke angres]
-Sammenslåing endrer repoet på GitHub og kan ikke angres fra Control Center.
-:::
-
-**Sjekkpunkt.** Meldingen «Pull request slått sammen» vises, og statusen til PR-en viser **Sammenslått**.
-
-For å la agenter gjennomgå en pull request for deg, se [Bruk AI-drevet gjennomgang](/nb-NO/handbok/slik-gjor-du/ai-gjennomgang/).
+For å la AI-agenter gjennomgå PR-er før du gjør det selv, se [Gjennomgå og slå sammen PR-er](/nb-NO/handbok/slik-gjor-du/gjennomga-og-sla-sammen-pr/#ai-drevet-gjennomgang).
 
 ## Oppsummering
 
-Du åpnet en PR i arbeidsbenken, leste diffen, la igjen en innebygd kommentar, godkjente den og slo den sammen uten å forlate appen.
+Du åpnet en PR, gikk gjennom diffen, la igjen en innebygd kommentar, godkjente den og slo den sammen fra én arbeidsbenk.
 
 **Neste:** [Bygg din første pipeline](/nb-NO/handbok/veiledninger/forste-pipeline/) for å automatisere arbeidsflyter med flere steg.

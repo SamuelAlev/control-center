@@ -1,94 +1,47 @@
 ---
-title: Mémoire et connaissances
-description: Comment Control Center stocke les connaissances des agents, ce qui aboutit réellement dans le prompt d'un agent et pourquoi les lectures de la mémoire sont fail-open.
+title: Mémoire et intelligence du code
+description: Comment la mémoire de l'espace de travail (faits, politiques, bloc-notes) atteint les prompts des agents, et comment le graphe de code, le LSP, la recherche structurelle et le débogueur se complètent.
 slug: fr-CA/manuel/concepts/memoire-et-connaissances
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## À quoi sert la mémoire
+Control Center offre aux agents deux types de connaissance durable : la **mémoire** (ce que votre équipe a décidé et appris) et l'**intelligence du code** (ce que votre code définit, appelle et compile).
 
-Sans mémoire, chaque conversation avec un agent repart de zéro : il faut
-réexpliquer la même convention, redébattre la même décision, réexplorer la même
-impasse. La mémoire est le magasin à portée de l'espace de travail qui survit
-aux exécutions, et elle existe pour que les connaissances produites par un
-agent puissent être trouvées plus tard par un autre.
+## Mémoire de l'espace de travail : faits, politiques et bloc-notes
 
-Elle comporte trois couches, qui répondent à des questions différentes :
+| Couche | Rôle | Comment elle atteint le prompt |
+| --- | --- | --- |
+| **Faits** | Connaissances assorties d'un score de confiance (conventions, résultats, décisions) | Recherchés via `search_memory` (plus une petite liste de mots-clés au moment de l'envoi) |
+| **Politiques** | Règles que les agents doivent suivre, regroupées par domaine | **Toutes les politiques actives** sont injectées dans chaque envoi, sans filtre |
+| **Mémoire de travail** | Bloc-notes privé de chaque agent | Injecté tel quel dans le prompt de cet agent |
 
-1. **Faits** — ce qui est vrai (une convention, un résultat, une décision).
-2. **Politiques** — ce que les agents doivent en faire (une règle normative).
-3. **Mémoire de travail** — ce qu'un agent était en train de faire.
+- **Historique plutôt qu'écrasement :** contredire un fait remplace l'ancien au lieu de l'écraser, ce qui conserve une piste d'audit.
+- **Portée :** les domaines sont soit à l'échelle de l'espace de travail, soit limités à un seul dépôt (les faits propres à un dépôt sont mieux classés à l'intérieur de celui-ci).
+- **Préambule d'envoi :** inclut chaque politique active, le bloc-notes de l'agent et jusqu'à 5 faits correspondant aux mots-clés (~1 200 caractères, seulement pour les tâches d'au moins 20 caractères). Les agents appellent `search_memory` pour un rappel hybride par mots-clés et sémantique (le rappel sémantique exige que le modèle d'intégration soit installé *avant* l'écriture des faits).
+- **Qui écrit :** les agents écrivent via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` et `harmonize_memory`. Après un objectif vérifié ou un `/refine`, les **améliorations** proposées attendent l'approbation d'une personne.
 
-La distinction importe parce que ces couches atteignent l'agent par des chemins
-différents. Les faits sont recherchés. Les politiques sont poussées. La mémoire
-de travail est privée.
-
-## Faits
-
-Un fait est une courte connaissance rattachée à un domaine et à un sujet, assortie d’un niveau de confiance. Son type détermine la vitesse à laquelle il s’estompe au rappel : un engagement limité dans le temps s’estompe rapidement, tandis qu’un fait stable sur une personne ou une base de code ne s’estompe pas. Qui l’a énoncé fixe sa confiance initiale (une personne compte davantage que l’inférence d’un agent), et le mentionner à nouveau la fait monter.
-
-Un fait n'est jamais modifié sur place lorsqu'il est contredit. L'écriture d'un
-fait déclenche une détection de conflits contre les faits du même domaine et du
-même sujet, puis supplante le perdant et consigne une ligne de conflit. La
-piste de vérification est le but : vous pouvez toujours voir ce qui était tenu
-pour vrai avant et ce qui l'a remplacé.
-
-## Politiques
-
-Une politique est une règle normative dérivée de faits, rattachée à un espace de travail et à un domaine, et qui est soit active, soit inactive.
-
-Chaque politique **active** de l’espace de travail est injectée dans **chaque** lancement, sans filtrage — aucun filtrage par domaine, rôle, tâche ou espace. Cela vaut la peine de le savoir avant d’écrire votre vingtième politique, car les politiques se disputent la même fenêtre de contexte que la tâche. Le rôle requis d’une politique indique à qui la règle s’adresse ; il n’empêche pas la règle d’atteindre tous les autres.
-
-## Domaines
-
-Un domaine regroupe des faits et des politiques au sein d’un espace de travail. Un domaine est soit à l’échelle de l’espace de travail (`architecture`), soit rattaché à un seul dépôt. Un même nom dans les deux portées désigne deux magasins indépendants : un fait vrai pour une base de code n’écrase pas celui à l’échelle de l’espace de travail. Le rappel classe en premier la mémoire à portée de dépôt lorsque l’agent travaille dans ce dépôt ; il n’écarte pas le reste pour autant.
-
-## Le contrôle d'accès est fail-open pour les lectures
-
-Les autorisations d’accès associent un rôle d’agent et un domaine à `none`, `read` ou `write`.
-
-:::caution[Une autorisation absente signifie lecture, pas refus]
-Lorsqu’aucune autorisation n’existe pour un couple rôle et domaine, la permission effective est **`read`**. La seule écriture qui vérifie une autorisation est `propose_policy`, qui exige `write` ; les écritures de faits ne sont pas vérifiées. Placer du contenu sensible dans un domaine de mémoire ne restreint pas qui peut le lire, à moins que vous n’ayez explicitement écrit une autorisation `none` pour chaque rôle qui ne devrait pas le voir. Il n’existe aucune interface pour les autorisations ; elles se définissent par les opérations `memory_access_grant.*`.
+:::note[Autorisations de lecture de la mémoire]
+Les lectures de la mémoire sont fail-open par défaut : les entrées `memory_access_grant.*` absentes valent `read`, tandis que les écritures de politiques (`propose_policy`) exigent `write` explicite. Écrivez une autorisation `none` explicite si un rôle ne doit pas lire un domaine.
 :::
 
-L’asymétrie — souple sur les lectures, stricte sur les écritures de politiques — est un compromis délibéré. La mémoire est plus utile lorsqu’elle circule, et un refus de lecture produit un agent qui en sait silencieusement moins plutôt qu’un agent qui signale un problème. Un refus d’écriture de politique, en revanche, est bruyant et corrigeable ; c’est donc là que se trouve l’application des règles.
+## Intelligence du code : quatre outils complémentaires
 
-## Mémoire de travail
+| Mécanisme | Question à laquelle il répond | Raison d'être |
+| --- | --- | --- |
+| **Graphe de code** (tree-sitter) | Quels symboles existent et de quoi dépendent-ils ? | Rayon d'impact rapide et peu coûteux sur 20 langages, sans vérificateur de types |
+| **Serveur de langage (LSP)** | Est-ce que ceci compile, et quel est son type ? | Enveloppé autour de `write`, `edit` et `apply_patch` afin que **seules les erreurs de compilation nouvellement introduites** apparaissent immédiatement après une modification |
+| **Recherche structurelle** (`ast_grep` / `ast_edit`) | Où apparaît cette *forme* syntaxique ? | Analyse la vraie grammaire (ignore les chaînes et les commentaires ; les `$X` répétés doivent correspondre à un code identique). Les réécritures sont mises en attente comme propositions et validées **en bloc, tout ou rien** |
+| **Débogueur (DAP)** | Qu'est-ce qui était vrai ici, à l'exécution ? | Les cadres de pile arrêtés révèlent toutes les variables locales et tous les appelants d'un coup, évitant les boucles de débogage par impression (fermeture automatique après 30 min) |
 
-Chaque agent dispose d’un bloc-notes en texte libre. Il persiste d’une exécution à l’autre, est privé à cet agent et est injecté dans son prompt à chaque lancement. C’est là que vit « j’étais à mi-chemin du refactoring de l’authentification » — l’état qu’il vaut la peine de transporter vers l’exécution suivante, mais qui ne mérite pas d’être promu en fait durable.
+Les serveurs de langage ne se lancent qu'à partir d'une liste d'autorisation intégrée (les binaires propres au projet, comme `node_modules/.bin`, ne s'exécutent qu'à l'intérieur d'un bac à sable), démarrent paresseusement à la demande et s'arrêtent lorsqu'ils sont inactifs.
 
-## Ce qui aboutit réellement dans le prompt d'un agent
+## Guides connexes
 
-Au lancement, le préambule de mémoire est assemblé à partir de exactement trois
-éléments :
-
-- **Chaque politique active de l'espace de travail**.
-- **La mémoire de travail de l'agent lui-même**, mot pour mot.
-- **Une liste restreinte de faits correspondant aux mots-clés** pour cette
-  tâche — au plus cinq, dans un budget d'environ 1 200 caractères, et
-  uniquement lorsque la description de la tâche compte au moins 20 caractères.
-  Les tâches plus courtes n'obtiennent aucun fait.
-
-La liste restreinte n’utilise que les mots-clés, pour garder le lancement rapide. Le préambule se termine en demandant à l’agent de vérifier les éléments porteurs avec `search_memory`, là où réside le modèle de rappel complet. Aucune autorisation d’accès n’est consultée sur ce chemin.
-
-## Rappel
-
-L’outil `search_memory`, destiné aux agents, recherche par mot-clé, par sens, ou les deux (par défaut). La recherche combinée pondère aussi les faits récents et les faits liés aux meilleures correspondances ; elle peut donc faire remonter un fait qui répond à la question sans partager aucun de ses mots, et elle répartit les résultats afin que cinq reformulations d’un même fait n’évincent pas quatre faits différents.
-
-:::note[Le rappel sémantique reste muet tant que le modèle n’est pas installé]
-La recherche par sens ne fonctionne qu’une fois le modèle d’embeddings local téléchargé, et les faits écrits avant ce moment n’obtiennent jamais de vecteurs.
-:::
-
-La zone de recherche de la page Mémoire est un filtre plus simple ; « j’ai cherché et je ne l’ai pas trouvé » dans l’interface ne prouve donc pas que l’agent ne le trouvera pas.
-
-## Qui écrit la mémoire
-
-Les agents écrivent la mémoire ; les personnes la révisent. Les agents proposent des faits et des politiques avec `propose_fact` et `propose_policy` (`supersede_fact` / `supersede_policy` pour les remplacer). `remember` écrit un élément de courte durée que `consolidate_memory` peut ensuite promouvoir en fait, et `record_observation` et `update_my_notes` écrivent le bloc-notes privé. `consolidate_memory` fusionne et élague les faits, et `harmonize_memory` réconcilie les croyances divergentes entre agents ; ce sont les agents qui les lancent, rien ne les exécute selon un minuteur.
-
-Après un objectif vérifié, ou lorsque vous tapez `/refine`, un bref examen peut proposer des **améliorations** : un fait, une politique, une note sur l’agent ou une modification de compétence. Elles ne s’appliquent que lorsqu’une personne les accepte. Le navigateur de mémoire, à **Paramètres → Espace de travail → Mémoire**, sert à corriger la mémoire et à décider des améliorations ; voir [Gérer la mémoire de l’espace de travail](/fr-CA/manuel/guides/gerer-memoire/).
+- [Compétences et mémoire de l’espace de travail](/fr-CA/manuel/guides/gerer-skills/)
+- [Ajouter des dépôts et rechercher du code](/fr-CA/manuel/guides/ajouter-des-depots/)
+- [Déboguer du code et explorer des données](/fr-CA/manuel/guides/deboguer-test-en-echec/)
 
 ## Concepts connexes
 
-- [Le modèle d'agent](/fr-CA/manuel/concepts/modele-agent/) : les rôles sont ce sur quoi les autorisations sont écrites
-- [Espaces de travail et isolation](/fr-CA/manuel/concepts/espaces-de-travail/) : la mémoire est à portée de l'espace de travail et vit dans le fichier de base de données propre à cet espace de travail
-- [Gérer la mémoire de l'espace de travail](/fr-CA/manuel/guides/gerer-memoire/) : travailler avec la mémoire en pratique
+- [Espaces de travail et multijoueur](/fr-CA/manuel/concepts/espaces-de-travail/)
+- [Révision par IA de demandes d'extraction](/fr-CA/manuel/concepts/revision-par-ia/)

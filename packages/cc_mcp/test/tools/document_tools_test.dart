@@ -81,6 +81,12 @@ class _MemDocRepo implements DocumentRepository {
   }
 
   @override
+  Future<bool> anyBodyContains(String workspaceId, String text) async =>
+      _docs.values.any(
+        (d) => d.workspaceId == workspaceId && d.content.contains(text),
+      );
+
+  @override
   Future<void> upsert(Document document) async {
     _docs['${document.workspaceId}:${document.id}'] = document;
   }

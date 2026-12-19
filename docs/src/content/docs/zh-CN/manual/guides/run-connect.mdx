@@ -1,204 +1,69 @@
 ---
-title: 运行 Connect 服务器
-description: 使用 cc-connect Docker 镜像运行你自己的 Control Center Connect，或将它挂载在 cc_server 内，让你的服务器通过你注册的提供商应用让人们登录。
+title: 托管 Control Center Connect
+description: 使用 Docker 自托管可选的 Connect 登录服务，或将其挂载在 cc_server 内，让多台服务器共用提供商应用。
 slug: zh-CN/手册/操作指南/运行-connect-服务器
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect 会为尚未注册自己应用的服务器执行提供商登录（GitHub、Google Calendar、Linear、Slack）。当多台服务器应共用同一组应用，且该组应用由你掌控时，就运行你自己的 Connect。Connect 能看到什么、不能看到什么，见 [Connect 参考](/zh-CN/手册/参考/connect/)。
+**Control Center Connect** 为不注册自有应用的服务器处理提供商登录（GitHub、Google 日历、Linear、Slack）。当多台服务器应共用同一组 OAuth 应用时，请运行你自己的 Connect 实例。（对于单台服务器，使用 **设置 → 服务器 → 单点登录 → 提供商应用** 更简单。）
 
-:::note[你可能不需要它]
-单个服务器也可以改为注册自己的应用：在 **设置 → 服务器 → 单点登录 → 提供商应用** 中，**创建我的 GitHub 应用** 能一步完成 GitHub 设置。
-:::
+所有环境变量和安全事件都记录在 [Control Center Connect 参考](/zh-CN/手册/参考/connect/) 中。
 
-## 先决条件
+## 在 Docker 中设置 Connect
 
-- 一个供 Connect 使用的公开 **HTTPS** 地址，例如 `https://connect.example.com`，
-  位于终止 TLS 的代理服务器之后。纯 `http` 仅在回环地址上被接受
-- Docker，或一台可以带上额外环境变量重新启动的 `cc_server`
-- 有权为你想服务的每个提供商注册应用
-- 将使用它的服务器，以及能随时联系到的服务器所有者：每台服务器都有一个安装 ID，
-  需要加入 Connect 的允许列表
+1. **选择一个永久的 HTTPS URL**（`CONNECT_PUBLIC_URL`，例如 `https://connect.example.com`）。提供商重定向、密封凭据和安装 ID 都与其绑定。
+2. **注册你需要的提供商应用**（`<base>` 即 `CONNECT_PUBLIC_URL`）：
+   - **GitHub App：** 回调 `<base>/oauth/github/callback`，设置 `<base>/oauth/github/setup`（**更新时重定向** 开启；**安装期间请求用户授权** 关闭；**使用户授权令牌过期** 开启）。权限：Metadata/Checks/Actions/Commit statuses/Org members（读取），Contents/PRs/Issues（读取和写入）。
+   - **Google：** 带有重定向 `<base>/oauth/google/callback` 的 Web 应用 OAuth 客户端，并已启用 Google Calendar API。
+   - **Linear：** OAuth 应用，带有 `<base>/oauth/linear/callback` 和 `<base>/oauth/linear_app/callback`（仅需客户端 ID）。
+   - **Slack：** 重定向 `<base>/oauth/slack_oidc/callback` 和 `<base>/oauth/slack/callback`，事件 `<base>/v1/hooks/slack/events`，斜杠命令 `<base>/v1/hooks/slack/commands`，并开启令牌轮换。
+3. **收集安装 ID：** 在每台 `cc_server` 上，于 **设置 → 服务器 → 单点登录** 下选择 **使用自定义 Connect 服务器**（或运行 `cc_server connect enable --url <base> && cc_server connect status`），并复制其 **安装 ID**。
+4. **生成密封密钥**（丢失该密钥会导致所有人被登出）：
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **启动容器**（生产环境中固定版本标签；在代理之后设置 `CONNECT_TRUST_PROXY`，并原样传递 `Origin` 和 `Sec-Fetch-Site`；就绪检查路径为 `/readyz`）：
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## 步骤 1：选择地址
+使用每台服务器 Connect 卡片上的 **测试** 进行验证（`cc_server connect status` 应显示 `Health ok`）。若要允许机器人写入超出已发布 AI 评审范围的评审内容，请将安装 ID 添加到 `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`。
 
-现在就确定好地址并保留下来。提供商重定向、封存的凭据以及每台服务器的安装 ID，都绑定到 `CONNECT_PUBLIC_URL`。之后更改它，就意味着要重新注册重定向，而且每个人都得重新登录。
+## 在 `cc_server` 内挂载 Connect
 
-## 步骤 2：注册提供商应用
+将 `CONNECT_*` 变量以及 `CC_SERVER_CONNECT_HOST=on` 放入服务器的 `.env` 文件（切勿在 shell 环境中导出），然后重启。Connect 在 `<server>/connect` 提供服务（需要 `CONNECT_ALLOWED_INSTALLS`，包括托管该服务的服务器本身；在演示模式下切勿挂载）。
 
-只注册你想服务的提供商。变量不完整的提供商会被排除在外，服务器会看到它不可用。下表中的 `<base>` 就是你的 `CONNECT_PUBLIC_URL`。
+## 运维 Connect
 
-| 提供商         | 注册                                                                                                                                                                                                                                                                 | 保留                                    |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **GitHub App** | 回调地址 `<base>/oauth/github/callback`。设置地址 `<base>/oauth/github/setup`，并开启 **Redirect on update**。保持 **Request user authorization (OAuth) during installation** 关闭：开启时，GitHub 会忽略设置地址。保持 **Expire user authorization tokens** 开启 | App id、slug、客户端 id、客户端密钥、私钥    |
-| **Google**     | 一个类型为 **Web application** 的 OAuth 客户端，重定向 URI 为 `<base>/oauth/google/callback`，并启用 Google Calendar API                                                                                                                                             | 客户端 id、客户端密钥                   |
-| **Linear**     | 一个 OAuth 应用，回调地址为 `<base>/oauth/linear/callback` 与 `<base>/oauth/linear_app/callback`                                                                                                                                                                      | 仅需客户端 id                           |
-| **Slack**      | 重定向地址 `<base>/oauth/slack_oidc/callback` 与 `<base>/oauth/slack/callback`。Event Subscriptions 位于 `<base>/v1/hooks/slack/events`（`app_mention`、`message.*`、`assistant_thread_*`、`app_uninstalled`、`tokens_revoked`）。斜杠命令位于 `<base>/v1/hooks/slack/commands`。开启令牌轮换 | App id、客户端 id、客户端密钥、签名密钥 |
-
-为 GitHub App 授予以下仓库权限：**Metadata** 读取、**Contents** 读取与写入、**Pull requests** 读取与写入、**Issues** 读取与写入，以及 **检查**、**操作** 与 **Commit statuses** 读取。为了团队的审查请求，还需加上组织的 **成员** 读取权限。Webhook 可以保持关闭：服务器会轮询。在 App 的设置中生成私钥，并像封存密钥一样把该文件作为机密保存。
-
-你的 Connect 上的每台服务器都共用 App 的机器人。Connect 会以该机器人的身份，代所有服务器发布 AI 审查（包括批准）和审查评论（[共用机器人](/zh-CN/手册/参考/connect/#共享的机器人)）。以机器人身份进行的其他审查写入，则需要在 `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` 中填写服务器的安装 ID。
-
-## 步骤 3：收集安装 ID
-
-Connect 只响应允许列表中的服务器。在每台服务器上，把它指向你的 Connect，然后读取
-它的安装 ID：
-
-1. 前往 **设置 → 服务器 → 单点登录**，打开 **Control Center Connect** 卡片，选择
-   **使用自定义 Connect 服务器**
-2. 输入你的地址并保存。卡片会显示服务器的**安装 ID**
-
-在服务器主机的终端中，同样的操作如下：
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` 会打印出安装 ID。在完成步骤 5 之前，它会显示 `install_blocked`，这是预期中的情况。同一台服务器在每个 Connect 地址上的安装 ID 各不相同。
-
-## 步骤 4：创建封存密钥
-
-Connect 会用一把封存密钥加密它交回的每一份凭据。生成一把，并将它保存为机密文件：
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-丢失封存密钥会让所有人登出：没有它，任何封存都无法打开。
-
-## 步骤 5：启动容器
-
-每次发布都会发布附带构建来源证明的 `ghcr.io/samuelalev/cc-connect`。在生产环境中请
-固定版本标签。
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-将反向代理指向端口 `8790`，并把 `CONNECT_TRUST_PROXY` 设为 Connect 前面的代理数量。代理必须原样透传 `Origin` 和 `Sec-Fetch-Site`。将编排器的就绪检查指向 `/readyz`。所有变量都列在[配置参考](/zh-CN/手册/参考/connect/#connect-服务器配置)中。
-
-当配置是开放的、不安全的或只完成了一半时，Connect 会拒绝启动（退出码 `78`），并打印出是哪个变量有误。
-
-检查点：在每台服务器上，Connect 卡片上的 **测试** 会显示“Connect 工作正常。”，而 **每种登录在哪里进行** 会为你注册的每个提供商标注 **连接**。`cc_server connect status` 会打印出 `Health      ok` 以及相同的通道。
-
-## 在 cc_server 内挂载 Connect
-
-服务器可以自行托管 Connect，而无需单独的容器。
-
-1. 把 `CONNECT_*` 变量放进服务器的 `.env` 文件，做法同步骤 5。
-   当 Connect 的某个机密在服务器的环境中被导出时，服务器会拒绝启动
-2. 添加 `CC_SERVER_CONNECT_HOST=on`
-3. 重新启动服务器。它的日志会打印 `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-随后 Connect 会在 `<server>/connect` 提供服务：
-
-- `CONNECT_PUBLIC_URL` 默认为服务器公开地址的来源加上 `/connect`。位于代理之后时，
-  请明确设置它。它的路径必须正好是 `/connect`，并且除非是回环地址，否则必须使用 HTTPS
-- `CONNECT_ALLOWED_INSTALLS` 仍然是必需的，包括托管它的服务器本身
-- 演示服务器永远不会挂载它
-
-请以 `https://<server>/connect` 注册提供商的重定向，然后按步骤 3 所述，把各台服务器
-（包括托管的那台）指向该地址。
-
-## 运行多个实例
-
-对于大多数组织，一个使用 `CONNECT_STATE=memory` 的实例就够用了。若多个实例位于同一地址之后，则需要 `CONNECT_STATE=redis` 和 `CONNECT_BINDINGS=firestore`。共享的 `CONNECT_DATA_DIR` 无法工作：第一个 Connect 会将其锁定。
-
-## 轮换提供商密钥
-
-不会有任何人被登出：
-
-1. 在提供商处创建新密钥，并保留旧密钥
-2. 把旧值移到 `NAME_PREVIOUS`，把新值放入 `NAME`，并调高
-   `CONNECT_<LANE>_SECRET_GENERATION`。挂载的文件会在 30 秒内被读取
-3. 等待各登录刷新，然后在提供商处删除旧密钥，并移除 `NAME_PREVIOUS`
-
-若要轮换封存密钥，请把一个新的 `cc-connect-config seal-key` 条目放在
-`CONNECT_SEAL_KEYS` 的最前面，并保留旧条目，直到它的封存都已刷新为止。
-
-服务器所有者可以在应用中轮换自己服务器的安装密钥；参见[轮换安装密钥](/zh-CN/手册/参考/connect/#轮换安装密钥)。
-
-## 更换应用
-
-服务器会记住你的 Connect 在首次使用时公布的应用 ID 与客户端 ID。如果你更换了某个
-应用，每台服务器的 Connect 卡片都会显示 **Connect 的应用已更改**，而通过 Connect 的
-登录会暂停，直到其所有者点击**信任新应用**。切换之前，请先通知各台服务器的所有者，让
-他们知道这个提示来自你。
-
-## 封锁服务器
-
-把它的安装 ID 加入 `CONNECT_DENY_INSTALLS` 并重新启动。其所有者会看到“Connect 已阻止此服务器的安装 ID。请联系你的 Connect 服务器运营者。”，而它上面所有通过 Connect 的登录都会停止。已经发出的令牌会自行过期：人的令牌最多 8 小时，机器人的令牌最多 1 小时。
-
-## 接收攻击告警
-
-1. 设置 `CONNECT_SENTRY_DSN`，并在 Sentry 中为新问题添加告警规则。Sentry 接收发生了什么以及发生的频率，绝不接收服务器、地址或账户
-2. 设置 `CONNECT_LOG_PUSH_URL`，将每条日志行保存到你自己的日志存储中，以便事后查明究竟是哪台服务器、哪个地址或哪个账户。该存储应放在托管 Connect 的账户之外
-
-值得发出警报的事件列在[安全日志事件](/zh-CN/手册/参考/connect/#安全日志事件)下。
-
-## 故障排除
-
-### 服务器提示 Connect 封锁了它
-
-它的安装 ID 不在 `CONNECT_ALLOWED_INSTALLS` 中，在 `CONNECT_DENY_INSTALLS` 中，或已被密钥轮换退役。
-当其所有者轮换密钥时，这个 ID 会改变；请向对方索取新的 ID。
-
-### 对某个提供商的所有登录都失败
-
-它的某个变量可能缺失，因此 Connect 把该通道排除在外。请检查启动日志。GitHub 需要 App id、slug、客户端 id、客户端密钥与私钥这五项；Google 需要客户端 id 与密钥两者。
-
-### 登录因重定向不匹配而失败
-
-在提供商处注册的重定向与 `CONNECT_PUBLIC_URL` 不完全一致。请核对协议、主机、端口，
-以及挂载式 Connect 的 `/connect` 路径。
-
-### 在同意页面上继续时显示“此链接已过期”
-
-如果日志显示 `oauth.done_refused`，且原因为 `origin` 或 `no_origin`，则说明代理丢弃了 `Origin` 或 `Sec-Fetch-Site`，或者 `CONNECT_PUBLIC_URL` 不是人们浏览器所使用的地址。
-
-### AI 审查未批准，或大型审查被报告为失败
-
-如果某人打开的、未变更拉取请求上的 **Ship** 审查以评论形式发布，或者大型审查尽管已出现在 GitHub 上却被报告为失败，请将你的 Connect 更新到与服务器相同的版本。
-
-### 所有人都必须重新登录
-
-封存密钥已更改或丢失、某台服务器轮换了它的密钥，或某台服务器的数据被还原到了另一台
-机器上。封存的凭据只会为创建它的那个安装与 Connect 打开。
+- **多个实例：** 使用 `CONNECT_STATE=redis` 和 `CONNECT_BINDINGS=firestore`（不要共享 `CONNECT_DATA_DIR`）。
+- **轮换提供商密钥且不登出：** 将旧值移到 `NAME_PREVIOUS`，将新值放入 `NAME`，并递增 `CONNECT_<LANE>_SECRET_GENERATION`（挂载的文件会在 30 秒内重新加载）。
+- **轮换密封密钥：** 将新密钥添加到 `CONNECT_SEAL_KEYS` 的开头，并保留旧密钥，直到密封刷新。
+- **替换应用：** 服务器所有者会看到 **Connect 的应用已更改**，并必须点击 **信任新应用**。
+- **屏蔽服务器：** 将其安装 ID 添加到 `CONNECT_DENY_INSTALLS` 并重启（现有令牌对用户会在 8 小时内过期，对机器人则在 1 小时内过期）。
+- **告警：** 设置 `CONNECT_SENTRY_DSN`（匿名计数）和 `CONNECT_LOG_PUSH_URL`（审计日志存储）。
 
 ## 相关指南
 
-- [创建 GitHub App](/zh-CN/手册/操作指南/github-app/)
-- [运行无界面服务器](/zh-CN/手册/操作指南/运行无界面服务器/)
-- [连接 Google Calendar](/zh-CN/手册/操作指南/连接日历/)
+- [GitHub、GitLab 与 Bitbucket](/zh-CN/手册/操作指南/连接代码托管/)
+- [自托管服务器与集群工作节点](/zh-CN/手册/操作指南/运行无界面服务器/)
+- [会议与日历](/zh-CN/手册/操作指南/录制会议/)
 
-## 相关参考
+## 相关概念
 
-- [Control Center Connect](/zh-CN/手册/参考/connect/)
-- [`cc_server` CLI](/zh-CN/手册/参考/cc-server-cli/)
+- [Control Center Connect 参考](/zh-CN/手册/参考/connect/)
+- [cc_server 命令行与备份参考](/zh-CN/手册/参考/cc-server-cli/)

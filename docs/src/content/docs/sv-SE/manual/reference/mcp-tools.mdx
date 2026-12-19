@@ -1,452 +1,143 @@
 ---
-title: MCP-verktyg
-description: Komplett katalog över de MCP-verktyg som cc_server registrerar, per familj.
+title: MCP och inbyggda agentverktyg
+description: Komplett katalog över MCP-verktyg som registreras av cc_server, plus inbyggda verktyg i agentramverket, tillåtna verktyg per läge och begränsningar för kodläge.
 slug: sv-SE/handbok/referens/mcp-verktyg
-sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
+sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 ---
 
-`cc_server` har ett enda MCP-register (JSON-RPC 2.0) för verktyg, som betjänas på serverns huvudport (standard `9030`) under `POST /mcp` och `GET /sse`, med protokollversion `2024-11-05`. Varje klient når samma register: externa MCP-klienter, den inbyggda agentkörningen och Claude Code-körningar. Externa MCP-servrar bryggas in i samma register i egna lager: ett per arbetsyta för de servrar dess administratörer konfigurerar, och ett för varje medlems egna servrar i arbetsytan. Den här endpointen listar, anropar och söker i dem bara för en agentkörning: arbetsytans egna servrar, plus de egna servrarna för medlemmen som startade körningen. MCP-token och parkopplade enheter ser dem aldrig (se [MCP-servrar som agenterna använder](/sv-SE/handbok/how-to-guider/mcp-server/#mcp-servrar-som-agenterna-använder)).
-
-En fullständig server registrerar 184 verktyg. De fem [kodgrafverktygen](#kodgrafverktyg) behöver ett kodgrafindex, och `repl` behöver kodlägesköraren. `cc_server` startar med båda.
-
-:::note[Externa klienter ser alltid hela katalogen]
-`tools/list` beskärs aldrig, med två undantag. Medlemmars egna MCP-servrar listas bara för en körning som deras ägare startade. En agentkörning på en server som kan köra [kodläge](/sv-SE/handbok/koncept/kodlage/)-skript listas med `repl`, [direktverktygen](#direkt-enbart-i-skript-eller-inläst-vid-första-användning) och de verktyg ett skript inte får anropa. Resten anropar den från ett skript, och ett direkt anrop till ett av dem besvaras med hur det anropas från `repl`. MCP-klienter avvisar varje namn som saknas i deras cachade lista, så ett verktyg som döljs där skulle vara onåbart.
-
-Den **inbyggda harnessen** skickar bara en liten direkt uppsättning definitioner per förfrågan och når resten från skript eller läser in dem vid första användning. Det ändrar inte det här registret. Se [Verktygskontext och promptcache](/sv-SE/handbok/koncept/verktygskontext/).
-:::
-
-## Gemensamma parametrar
-
-### `workspace_id`
-
-**Obligatorisk** för varje verktyg som rör data knuten till en arbetsyta. Ett saknat eller ogiltigt `workspace_id` ger ett uttryckligt fel, och ett värde som inte matchar målentitetens arbetsyta avvisas i stället för att tyst ignoreras. Utelämna den på de verkligt globala verktygen: `list_workspaces` och de sex nyhetsflödesverktygen (`list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`), som följer serverägarens användarspecifika flödeslista. Upptäcktsverktygen (`search_tool_bm25`, `list_my_tools`) tar den frivilligt så att de kan klassificera anropbarhet efter samtalsläge. När en agent skickas ut av servern tvingas arbetsytan fram på serversidan, så agenten kan inte nå en annan arbetsyta genom att skicka in ett främmande id.
-
-## Verktygsupptäckt
-
-Båda frågar lägesvakten, så de rapporterar vad som kan anropas i det _aktuella_ samtalsläget.
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `search_tool_bm25` | Sök i verktygskatalogen med nyckelord; returnerar matchande verktyg, deras argumentscheman och huruvida var och ett är anropbart just nu |
-| `list_my_tools`    | Lista de verktyg som är anropbara just nu i det här samtalet, filtrerat efter dess läge                                     |
-
-Ett tredje upptäcktsverktyg, **`search_tools`**, finns bara inuti den inbyggda harnessen och ingår inte i det här MCP-registret. Till skillnad från `search_tool_bm25` **läser** det in scheman för det det hittar, så att agenten kan anropa en träff i sin nästa tur.
-
-## Kodläge
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------ | ----------- |
-| `repl` | Kör ett JavaScript-skript som anropar körningens övriga verktyg som `tools.<id>(args)` och returnerar bara det det behöver. Listas bara för en agentkörning på en server som kan köra [Kodläge](/sv-SE/handbok/koncept/kodlage/)-skript. Varje kapslat anrop passerar samma grind som ett `tools/call`. Tar `code`, `description`, `timeout_ms?`, `max_output_tokens?` |
-
-### Direkt, enbart i skript eller inläst vid första användning
-
-För en körning med `repl` (inbyggd harness eller MCP-endpointen) anropas ett direkt verktyg med namn, ett verktyg som ett skript inte får anropa läses in vid första användning om det inte är direkt, och alla andra verktyg anropas från ett skript:
-
-| Grupp | Verktyg |
-| ----- | ----- |
-| Direkt: full definition i varje förfrågan | `send_message`, `todo_write`, `search_memory` och `ask_user` från det här registret, plus harnessens egna `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` och `task`. Varje läge lägger till sina egna verb: `add_review_node`, `confirm_review_node`, `dismiss_review_node` och `resolve_review_node` i granskningsläget, `submit_plan` och `exit_plan_mode` i planläget, `propose_orchestration` i orkestreringsläget |
-| Inte anropbart från ett skript | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
-| Enbart från ett skript | Alla andra verktyg, inklusive verktygen från anslutna MCP-servrar |
-
-`create_ticket` kan bara anropas från ett skript när det saknar en `assignee`. När servern inte kan köra en körnings skript läses dess skriptbundna verktyg in vid första användning i stället ([När skript inte kan köras](/sv-SE/handbok/koncept/kodlage/#när-skript-inte-kan-köras)).
-
-## Agentverktyg
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------------- | ----------------------------------------- |
-| `list_agents` | Lista de registrerade agenterna i en arbetsyta   |
-
-## Meddelanden och delegering mellan agenter
-
-Agenter pratar med varandra över ytor (varaktigt, synligt i listan). `ask_agent` antingen väntar på svaret (`mode: wait`, 600 sekunder som standard, högst 1 800) eller returnerar direkt (`mode: background`); i båda fallen väcks frågeställaren en gång med svaret när det inte kom tillbaka direkt. `send_to_agent`, `ask_agent`, `consult_agent`, `request_peer_review` och `delegate_task` passerar samma grind på servern: djup (3), cykeldetektering, budgetram, autonomitak och en hastighetsgräns per par av agenter. Avsändarens identitet kommer alltid från den anropande körningen. Se [Agenter som samarbetar](/sv-SE/handbok/how-to-guider/agenter-samarbetar/).
-
-| Verktyg        | Beskrivning                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `send_to_agent` | Skicka ett enkelriktat meddelande till en annan agent, adresserat med `to_agent_id` eller exakt `to_agent_name`; svarar med `delivery_status` `woken`, `queued_behind_run` eller `refused` |
-| `ask_agent`     | Ställ en fråga till en annan agent; vänta på svaret, eller fortsätt och väck när det kommer    |
-| `delegate_task` | Delegera en uppgift till en annan agent som ett spårat underordnat ärende                      |
-| `consult_agent` | Lägg till den specialist som matchar bäst på skills i ytan och skicka ut den med en fokuserad uppdragsbeskrivning |
-| `todo_read`     | Läs det här samtalets sparade uppgiftschecklista                                               |
-| `agent_activity` | Läs vad en annan agent gör nu och gjorde senast (status, aktuellt verktyg, senaste meddelanden), utan att väcka den |
-
-## Verktyg för väckningar och mål
-
-En agent använder dessa i stället för att vila eller fråga på nytt. Var och en agerar bara för den anropande agenten i dess egen konversation; agenten är aldrig ett argument. Se [Scheman och väckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/) och [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/).
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------------- | ----------- |
-| `wake_me` | Be om att bli väckt senare: vid en tidpunkt (`in:20m`, `at:<ISO time>`), med ett intervall (`every:30m`), med en cron (`cron:0 9 * * 1-5`, med `tz`), i egen takt inne i en självstyrd loop (`next`, med `delay` från 1 till 60 minuter), eller när något händer (`on:pr_checks`, `on:pr_review`, `on:pr_merged`, `on:environment`, `on:ticket:<id>`, `on:pipeline_run:<id>`). Valfria `note`, `max_runs`, `expires_in`, `when_busy` (`skip` eller `queue`) och `deliver` (`run` eller `notify`) |
-| `list_wakes` | Listar vad agenten har i väntan i den här konversationen: scheman, bevakningar, väntande väckningar och obesvarade frågor |
-| `cancel_wake` | Avbryt ett schema eller en bevakning som agenten själv satt upp, med dess id |
-| `goal_status` | Läs agentens aktiva mål: kontrakt, segment, utgifter och kvarvarande budget, varningar för inga framsteg, parkering, senaste verifiering och väntande målväckningar |
-
-`complete_goal` (under [Verktyg för planer, playbooks och artefakter](#verktyg-för-planer-playbooks-och-artefakter)) är det enda sättet för en agent att säga att ett mål är klart, och det är ett påstående, inte en slutförning.
-
-## Skill-verktyg
-
-Varje installation och uppdatering passerar en skanningsgrind som stänger vid fel innan något skill-innehåll når disken eller en agentprompt.
-
-| Verktyg        | Beskrivning                                                                                     |
-| -------------------- | ------------------------------------------------------------------------- |
-| `list_skills`        | Lista de skill-slugs som finns i en arbetsyta                               |
-| `create_skill`       | Skapa en ny skill från markdown-innehåll                                    |
-| `install_skill`      | Installera en skills hela katalog från ett GitHub-repo vid en pinnad ref     |
-| `update_skill`       | Uppdatera en installerad GitHub-skill till en ny ref, skanna och pinna om   |
-| `list_skill_updates` | Lista skills som har en nyare version tillgänglig                           |
-| `verify_skills`      | Verifiera låsta skills mot deras innehållshashar på disken                   |
-| `pin_skill`          | Hasha en befintlig skill på disken in i `skills-lock.json`                  |
-
-## Verktyg för planer, playbooks och artefakter
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `submit_plan`      | Planlägets utdatakontrakt: avge ett typat `PlanDocument` som öppnas i Plan Studio                                     |
-| `create_playbook`  | Spara en plan som en namngiven, versionshanterad mall med typade `{{param}}`-platshållare                             |
-| `run_playbook`     | Instansiera en playbook med parametervärden och producera en plan som operatören godkänner                            |
-| `publish_artifact` | Publicera en ordnad lista av typade block (markdown, tabell, diagram, mermaid, kod, JSON) som renderas nativt i klienten |
-| `revise_artifact`  | Ersätt innehållet i en publicerad artefakt                                                                             |
-| `list_artifacts`   | Lista arbetsytans artefakter                                                                                           |
-| `get_artifact`     | Läs en artefakt                                                                                                        |
-| `complete_goal` | Påstå att agentens aktiva mål är uppnått, med underlag för varje kriterium; servern kör därefter kontrollerna och en granskning |
-
-## Dokumentverktyg
-
-[Arbetsytedokument](/sv-SE/handbok/how-to-guider/dokument/) är Markdown-text eller canvasar. Varje anrop kontrolleras mot dokumentets egen delning, med agenten som subjekt: den ser och ändrar bara dokument som delats med den.
-
-| Verktyg        | Beskrivning                                                                                     |
-| ----------------- | ----------- |
-| `list_documents`  | Lista de dokument som anroparen får se, valfritt efter sökfråga, typ eller förälder |
-| `read_document`   | Läs ett dokuments metadata, behörigheter och innehåll (Markdown, eller en canvas källa och en PNG när en sådan finns) |
-| `create_document` | Skapa ett text- eller canvasdokument, valfritt under en förälder eller delat skrivskyddat med arbetsytan. Agenten och personen som begärde körningen blir ägare |
-| `edit_document`   | Redigera ett dokument med en exakt `old_text`/`new_text`-ersättning eller hela innehållet, och/eller dess titel. Kräver `base_revision_id` från `read_document` |
-| `delete_document` | Flyttar ett dokument som anroparen äger till Nyligen raderat |
-
-## Verktyg för arbetsytor
-
-| Verktyg        | Beskrivning                                                                                     |
-| ----------------- | ------------------------------------------------------------------------ |
-| `list_workspaces` | Lista alla arbetsytor med deras id:n och namn (globalt; ingen `workspace_id`) |
-
-## Repo-verktyg
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_repos` | Lista de repos som är registrerade i en arbetsyta. Agentanropare får sina samtals isolerade copy-on-write-worktree-sökvägar, aldrig originalutcheckningarna |
-| `render_media` | Renderar en bild, upp till fyra video- eller animationsbildrutor eller upp till fyra PDF-sidor från en fil, som bilder som modellen kan läsa |
-
-## Pull request- och stackverktyg
-
-Dessa agerar i körningens egen yta och på de grenar den har skickat upp. Pull requests öppnas och redigeras som den person som bad om körningen.
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------------------------- | ----------- |
-| `open_pull_request`       | Öppnar en pull request från en gren som körningen skickat upp, eller dess ytgren, till en basgren (`repo`, `head`, `base`, `title`, `body`, `draft`). Svarar med numret och URL:en |
-| `update_pull_request`     | Ändrar titeln och/eller beskrivningen på körningens egna öppna pull request. Beskrivningen ersätter hela den nuvarande |
-| `comment_on_pull_request` | Kommenterar körningens egna pull request, som Control Center-boten |
-| `stack_status`            | Listar ytans staplade grenar, underst till överst, med den aktuella markerad |
-| `stack_cut`               | Startar nästa staplade del: en ny gren vid HEAD, eller vid en förfader (`at`) så att den nya grenen behåller commits ovanför den. Vägrar en smutsig arbetskopia |
-| `stack_checkout`          | Checkar ut en gren som redan finns i ytans stack. Vägrar en smutsig arbetskopia |
-| `stack_publish`           | Pushar varje lager och öppnar en pull request i utkastläge för varje lager som saknar en; var och en riktar sig mot grenen under den (`draft: false` öppnar dem redo för granskning) |
-
-## Meddelandeverktyg
-
-| Verktyg        | Beskrivning                                                                                     |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `list_spaces`        | Lista meddelandeytorna i en arbetsyta                                   |
-| `get_messages`       | Hämta meddelanden från en yta                                             |
-| `send_message` | Skickar ett meddelande till en yta som anropande agent. Nekas för en yta som personen som körningen agerar för inte kan läsa, och för en annan yta än körningens egen om inte personen får skriva där |
-| `get_space_notes`    | Läs en ytas delade överlämningsdokument                                   |
-| `update_space_notes` | Ersätt en ytas delade överlämningsdokument                                |
-| `todo_write`         | Ersätt det här samtalets uppgiftschecklista i ett anrop (skicka in hela listan) |
-| `ask_user`             | Ställer en fråga till personen i körningens samtal och väntar på svaret (`question`, `context`, `options`, `allow_free_text`, `multi_select`). Samtalet och agenten kommer från körningen |
-
-### Sidofältets mappar
-
-Mappar grupperar ytor i sidofältet. Båda verktygen agerar för den person som startade körningen och avvisar en körning som inte agerar för en enskild person. En ändring visas i personens app när den görs.
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_space_folders` | Listar personens mappar med ytorna i dem, de ytor som inte ligger i någon mapp, och personens egna sortering, fästningar och ordning |
-| `organize_space_folders` | Tillämpar mappändringar i ordning (skapa, byta namn och ändra ikon och färg, ta bort, placera en yta) och anger personens egen sortering, fästa mappar och ordning |
-
-`organize_space_folders` stannar vid första avvisade åtgärd och anger vilka som tillämpades. En mapp den skapar är privat för personen. Den delar aldrig en mapp och tar aldrig bort en yta, och den avvisar en flyttning som skulle ändra vem som kan läsa en yta: att placera en privat yta i en mapp, eller ta ut en ur en delad mapp, är ett beslut för personen i appen.
-
-## Control Center-verktyg
-
-Med dessa verktyg använder en agent Control Center själv: ytor, samtal, körningarna i dem, pipelines och scheman. Alla följer samma regler:
-
-- **Agenten agerar som personen den arbetar för.** Den personen kommer från körningen, aldrig från ett argument, och varje kontroll som personens eget klick skulle passera gäller för anropet. Det personen inte kan se svarar som om det inte fanns.
-- **En körning som agerar för ingen ändrar ingenting.** Ett pipeline-steg som ingen startade för hand och en körning som en annan agent väckte nekas alla verktyg nedan som ändrar något. En körning som startats av ett schema för en person agerar för den personen, frågar den, och nekas om ingen svarar i tid.
-- **En person tillfrågas först.** Varje ändring visar ett godkännandekort vars text servern skriver utifrån det den slagit upp (ytans namn, hur många samtal en borttagning tar bort), aldrig utifrån agentens formulering. Endast personen som körningen agerar för, eller en administratör i arbetsytan, kan besvara det. Radering och ändring av det som körs utan tillsyn frågar alltid; se [de fyra klasserna om Control Center själv](/sv-SE/handbok/koncept/racken/#klasser-som-gäller-control-center-självt).
-
-### Ytor och samtal
-
-| Verktyg                  | Frågar som           | Beskrivning |
-| ------------------------ | -------------------- | ----------- |
-| `get_space`              | (läs)                | En yta: dess namn, agenterna och personerna i den, dess repositorier och dess samtal med deras läge |
-| `create_space`           | `controlPlaneWrite`  | Skapar en yta för personen, sätter in de namngivna agenterna och checkar ut de namngivna repositorierna; `private` håller den enbart för personen |
-| `update_space`           | `controlPlaneWrite`  | Byter namn på, arkiverar eller återställer en yta, anger dess repositorier, sätter in eller tar bort agenter. Stannar vid första avvisade ändring och redovisar vad som tillämpats |
-| `share_space`            | `controlPlaneWrite`  | Ger en person, en agent eller ett team rollen visare, redigerare eller ägare på en yta, eller tar bort den. Personen måste få dela ytan |
-| `delete_space`           | `controlPlaneDelete` | Raderar en yta med dess samtal, meddelanden och arbetskopior. Nekas för körningens egen yta och för en yta där en körning pågår |
-| `create_conversation`    | `controlPlaneWrite`  | Skapar ett tomt samtal med en titel och ett läge. Startar ingen körning |
-| `update_conversation`    | `controlPlaneWrite`  | Byter namn på ett samtal, anger dess läge, arkiverar eller öppnar det igen. Ett samtal raderas aldrig |
-
-### Körningar
-
-| Verktyg                  | Frågar som           | Beskrivning |
-| ------------------------ | -------------------- | ----------- |
-| `list_runs`              | (läs)                | Körningarna som pågår i en yta: agent, samtal, starttid |
-| `stop_run`               | `controlPlaneWrite`  | Stoppar en annan agents körning; den registreras som avbruten |
-| `pause_run`              | `controlPlaneWrite`  | Pausar en annan agents körning vid nästa gräns mellan turer (endast inbyggd agent; resultatet anger när en körning inte kan pausas) |
-| `resume_run`             | `runStart`           | Återupptar en pausad körning, som förbrukar igen |
-| `message_agent_in_space` | `runStart`           | Postar ett meddelande som anropande agent i ett samtal i en annan yta och väcker en agent som sitter där. Personen måste kunna skriva i den ytan |
-
-Ingen av de tre körningskontrollerna agerar på den körning som anropar dem. `message_agent_in_space` går genom samma delegeringsgrind och hastighetsgräns per par som [`send_to_agent`](#meddelanden-och-delegering-mellan-agenter), och körningen den startar agerar för ingen, så den kan inte använda verktygen i det här avsnittet själv.
-
-### Pipelines
-
-| Verktyg                  | Frågar som           | Beskrivning |
-| ------------------------- | -------------------- | ----------- |
-| `list_pipelines`          | (läs)                | Pipelines med en sammanfattning av deras steg, om var och en är aktiverad, och deras utlösare med armeringsstatus |
-| `get_pipeline`            | (läs)                | En pipelines fullständiga definition |
-| `validate_pipeline`       | (läs)                | Kontrollerar en definition exakt så som en sparning skulle göra och returnerar felen och stegändringarna mot den lagrade pipelinen, utan att skriva något |
-| `save_pipeline`           | `automationChange`   | Skapar eller redigerar en pipeline. Kortet visar stegändringarna. En ny pipeline startar inaktiverad, och en sparning ändrar aldrig om den är aktiverad |
-| `enable_pipeline`         | `automationChange`   | Aktiverar en pipeline så att dess armerade utlösare avfyras |
-| `disable_pipeline`        | `controlPlaneWrite`  | Inaktiverar en pipeline |
-| `delete_pipeline`         | `controlPlaneDelete` | Raderar en pipeline med dess utlösare. Nekas medan en av dess körningar står i kö eller pågår; avslutade körningar finns kvar i historiken |
-| `save_pipeline_trigger`   | `automationChange`   | Skapar eller redigerar en utlösare. Den lagras alltid oarmerad, och en webhook-URL returneras aldrig till agenten: personen kopierar den från utlösarens sida |
-| `arm_pipeline_trigger`    | `automationChange`   | Armerar en utlösare, enligt samma regler som när en person armerar den |
-| `disarm_pipeline_trigger` | `controlPlaneWrite`  | Avarmerar en utlösare |
-| `delete_pipeline_trigger` | `controlPlaneDelete` | Raderar en utlösare |
-| `list_pipeline_runs`      | (läs)                | Senaste körningarna med deras status |
-| `get_pipeline_run`        | (läs)                | En körning med dess steg och slutet av varje stegs utdata |
-| `start_pipeline`          | `runStart`           | Startar en körning för hand, med indata |
-| `retry_pipeline_run`      | `runStart`           | Försöker om en körning |
-| `cancel_pipeline_run`     | `controlPlaneWrite`  | Avbryter en körning |
-| `delete_pipeline_run`     | `controlPlaneDelete` | Raderar en avslutad körning |
-
-Varje regel som en persons egen sparning eller armering passerar gäller oförändrad: vem som får armera en utlösare över vilka steg, skalsteg bara för administratörer, inbyggda pipelines. En körning som en pipeline startade sparar, aktiverar, armerar, startar eller försöker om just den pipelinen aldrig, och inte heller en körning som startade den (`self_modifying_automation`). Att radera en pipeline medan en av dess körningar står i kö eller pågår nekas även för personer.
-
-### Scheman
-
-| Verktyg                  | Frågar som           | Beskrivning |
-| ----------------- | -------------------- | ----------- |
-| `list_schedules`  | (läs)                | Arbetsytans scheman som personen kan se |
-| `save_schedule`   | `automationChange`   | Skapar ett schema som väcker en agent i ett samtal, som personen. Det bär alla gränser för ett agentskapat schema: ett körningstak eller ett utgångsdatum, högst 30 dagar, standardtaket för kostnad |
-| `pause_schedule`  | `controlPlaneWrite`  | Pausar ett schema |
-| `delete_schedule` | `controlPlaneDelete` | Raderar ett schema |
-
-En agent kan inte återuppta ett schema, redigera det eller höja dess gränser; de stannar hos personen på [schemasidan](/sv-SE/handbok/how-to-guider/scheman-vackningar/). `wake_me` är fortfarande verktyget för en agents egna samtal.
-
-### Skicka personen till en sida
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------------- | ----------- |
-| `show_in_app` | Slår upp en sida i appen (en yta, ett samtal, ett ärende, en pipeline-körning, en inställningssida) till en länk som agenten lägger i sitt svar. Anropas utan sida listar den sidorna och markerar de som innehåller det som bara en person gör |
-
-En länk från `show_in_app` öppnas i appen när den klickas. Appen öppnar bara länkar som matchar den här listan över sidor; andra sökvägar i appen i ett meddelande ignoreras. Att ansluta ett konto, medlemmar och roller, behörighetsregler, leverantörsnycklar, MCP-servrar och sandlådan har inget agentverktyg: agenten länkar i stället till sidan.
-
-## Granskningsverktyg
-
-| Verktyg        | Beskrivning                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `start_ai_review`          | Starta AI-granskningen för en PR: beräkna granskningsområdena, skicka ut specialistgranskare i PR-ytan, skriv genomgången och slutför |
-| `add_review_node`          | Lägg till ett strukturerat granskningsfynd (fil, rad, prioritet P0–P3) i en granskningsyta            |
-| `confirm_review_node`      | Bekräfta en kollegas fynd; författaren kan inte bekräfta sitt eget                                     |
-| `resolve_review_node`      | Markera ett fynd som åtgärdat efter att faktiskt ha gjort ändringen; publicerar ett spår i granskningsytan |
-| `dismiss_review_node`      | Avvisa ett fynd som inte är tillämpligt; registrerar ett undertryckningsfaktum så att granskare slutar flagga det igen |
-| `request_peer_review`      | Be en annan granskaragent om en andra titt på ett fynd                                                 |
-| `dispatch_reviewers`       | Skicka ut matchade granskaragenter i en granskningsyta, samtidigt                                     |
-| `submit_reviewer_verdict`  | Publicera en ship/hold/block-dom per granskare med konfidens och en förklaring                          |
-| `finalize_review`          | Beräkna samsyn per nod och domen per PR och stäng granskningen                                          |
-| `set_cohort_summary`       | Ange en granskningskohorts sammandrag på vardagligt språk                                              |
-| `add_review_diagram`       | Bifoga ett strukturerat, grafverifierat diagram (`sequence`, `entityRelation`, `stateMachine`) till en kohort |
-| `publish_review_to_github` | Publicera den slutförda granskningen till GitHub som inline-kommentarer plus en sammanfattande brödtext |
-
-## Minnesverktyg
-
-| Verktyg        | Beskrivning                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `search_memory`         | Sök efter fakta och policyer (nyckelord, semantiskt eller hybrid – hybrid är standard)               |
-| `propose_fact`          | Lagra ett kort markdown-faktum i en domän                                                           |
-| `supersede_fact`        | Markera ett faktum som ersatt av ett annat                                                          |
-| `propose_policy`        | Lagra en normativ regel i en domän (kräver skrivbehörighet på den)                                   |
-| `supersede_policy`      | Dra tillbaka en policy – markerar den inaktiv men behåller den för revision                         |
-| `list_policies`         | Lista aktiva policyer, valfritt filtrerat på domän                                                  |
-| `list_memory_domains`   | Lista arbetsytans minnesdomäner med antal fakta och policyer                                         |
-| `record_observation`    | Registrera en rå observation i agentens arbetsminne                                                 |
-| `get_my_notes`          | Läs den anropande agentens anteckningsblock i arbetsminnet                                          |
-| `update_my_notes`       | Uppdatera den anropande agentens anteckningsblock i arbetsminnet                                     |
-| `remember`              | Lägg till en anteckning i agentens heta arbetsminne för den här sessionen (begränsat av TTL och antal) |
-| `consolidate_memory`    | Kör en konsolideringsomgång ("sömn"): vräk ut utgångna heta poster, rulla in varaktiga som långtidsfakta |
-| `harmonize_memory`      | Kör harmonisering av övertygelser mellan agenter (SHMR) och flagga motsägelser                       |
-| `list_memory_conflicts` | Lista upptäckta motsägelser och hur var och en löstes                                               |
-
-## Styrningsverktyg
-
-| Verktyg        | Beskrivning                                                                                     |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `create_goal`                | Skapa ett organisatoriskt mål (på företags-, team-, agent- eller uppgiftsnivå)                        |
-| `list_goals`                 | Lista mål med nivå, status och aggregerad framdrift                                                   |
-| `update_goal_progress`       | Ange framdriften för ett mål                                                                          |
-| `create_approval`            | Öppna ett styrelsegodkännande för en styrd åtgärd (planavslut, sammanslagning, release, anställning, anpassad) i det anropande agentens namn. Bara agentkörningar |
-| `list_approvals`             | Lista godkännanden, valfritt filtrerat på status                                                      |
-| `decide_approval`            | Registrera det anropande agentens beslut: godkänn, avvisa, begär omarbetning eller skicka in på nytt. Bara agentkörningar |
-| `comment_approval`           | Kommentera ett styrelsegodkännande som den anropande agenten. Bara agentkörningar                     |
-| `exit_plan_mode`             | Öppna (och, när det godkänts, förbruka) ett `plan_exit`-godkännande och växla samtalet ut ur planläget |
-| `agent_heartbeat`            | Rapportera livstecken (vid liv, inaktiv, fastnad); tystnad växlar körningshälsan till nyligen-förlorad och sedan offline |
-| `list_runtime_health`        | Lista varje agents körningshälsa                                                                      |
-| `list_agent_presence`        | Lista varje agents närvaro (hälsa, livscykel, körande och köade antal, kapacitet)                     |
-| `get_org_chart`              | Läs rapporteringsträdet, med VD i roten, nästlat efter `reports_to`                                   |
-| `create_work_product`        | Skapa en varaktig leverabel kopplad till ett ärende                                                   |
-| `save_work_product_revision` | Spara en ny version; skicka `base_revision_id` för att avvisas vid en samtidig redigering              |
-| `list_work_products`         | Lista arbetsprodukter, valfritt filtrerat till ett ärende                                             |
-| `get_work_product`           | Läs en arbetsprodukt med dess versionshistorik                                                        |
-
-## Kodgrafverktyg
-
-Registreras bara när servern har ett kodgrafindex. Indexet täcker den medföljande grammatikuppsättningen (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); symboler på andra språk finns inte med.
-
-| Verktyg        | Beskrivning                                                                                     |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `search_code`  | Sök i indexerade symboler på namn, signatur och doc-kommentar (hybrid BM25 + semantisk) |
-| `code_symbol`  | Slå upp symboler på exakt namn; returnerar `file:line` och signatur                |
-| `code_callers` | Lista de symboler som anropar eller är beroende av en symbol (inkommande kanter)   |
-| `code_callees` | Lista de symboler som en symbol anropar eller är beroende av (utgående kanter)     |
-| `code_impact`  | Beräkna en symbols transitiva påverkansradie, till ett djup                        |
-
-## Ärendeverktyg
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `create_ticket`           | Skapa ett ärende hos den konfigurerade leverantören                                                                          |
-| `get_ticket`              | Hämta ett ärende med id                                                                                                      |
-| `list_tickets`            | Lista ärenden, valfritt filtrerat på status eller tilldelad                                                                  |
-| `update_ticket`           | Uppdatera status, titel, beskrivning, prioritet eller etiketter (status accepterar alias som `in_progress` / `completed`)    |
-| `assign_ticket`           | Tilldela ett ärende till en agent och/eller ett team                                                                         |
-| `reassign_ticket`         | Omfördela ett ärende till en annan agent                                                                                     |
-| `add_ticket_collaborator` | Bjud in en agent att samarbeta om ett ärende (läggs till i ärendets yta)                                                    |
-| `comment_on_ticket`       | Kommentera ett ärende                                                                                                        |
-| `close_ticket`            | Stäng ett ärende (markerar det som klart) med valfri utdata                                                                  |
-| `fail_ticket`             | Markera ett ärende som misslyckat med ett felmeddelande                                                                      |
-| `delegate_ticket`         | Delegera ett ärende till en agent och skapa ett spårat ärende                                                                |
-| `ticket_pr_link`          | Länka eller avlänka ett ärende och en pull request via PR-nodens id (`action`: `link` \| `unlink`)                           |
-| `ticket_relation`         | Lägg till eller ta bort en relation mellan två ärenden – `blocked_by`, `blocking`, `related_to`, `duplicate_of`, `duplicated_by`, `sub_issue_of`, `parent_of` (`action`: `add` \| `remove`) |
-| `list_ticket_relations`   | Lista ett ärendes förälder, delärenden och beroendelänkar                                                                    |
-
-## Verktyg för team och pipelines
-
-| Verktyg        | Beskrivning                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `record_team_activity` | Registrera en teamledares aktivitetspost mot ett ärende                                                                        |
-| `preview_trigger`      | Testkör vilka pipelinekörningar en hypotetisk händelse skulle starta, utan att något verkställs                                |
-| `submit_output`        | Skicka in den strukturerade utdatanyttolasten för anroparens aktuella pipelinekörning; valideras mot körningens deklarerade utdataschema |
-
-## Orkestreringsverktyg
-
-| Verktyg        | Beskrivning                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `propose_orchestration` | Avge en strukturerad plan för orkestrering av flera agenter för ett enda förhandsgodkännande; validerar och returnerar eventuella överträdelser |
-
-## Nyhetsflödesverktyg
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------------------- | ------------------------------------------------------------ |
-| `list_feeds`        | Lista de registrerade RSS-/Atom-flödena                      |
-| `list_articles`     | Lista artiklar, valfritt filtrerat på flöde, olästa eller sparade |
-| `get_article`       | Hämta en artikel                                             |
-| `set_article_read`  | Markera en artikel som läst eller oläst                      |
-| `set_article_saved` | Spara eller avspara en artikel                               |
-| `refresh_feeds`     | Hämta om varje aktiverat flöde nu                            |
-
-## Miljöverktyg
-
-Dessa agerar på miljön i körningens egen yta; ytan och agenten kommer från körningen, och enbart MCP-token kan inte anropa dem. Verktyg som kör något på värden deklarerar `hostExecution`, som frågar som standard och nekas i skrivskyddade lägen. Se [Agenter](/sv-SE/handbok/referens/miljoer/#agenter) i referensen för miljödefinitionen.
-
-| Verktyg        | Beskrivning                                                                                     |
-| ------------------------ | ----------- |
-| `environment_status`     | Miljöns tillstånd, komponenter, slutpunkter och portar |
-| `environment_logs`       | De sista raderna från en process eller tjänst, inramade som opålitlig data |
-| `environment_up`         | Startar miljön, eller återanvänder den om den är igång; returnerar när varje komponent är klar eller när en har misslyckats |
-| `environment_down`       | Stoppar miljön |
-| `environment_restart`    | Startar om en process eller tjänst |
-| `environment_reset`      | Återställer miljöns data till utgångsläget |
-| `environment_destroy`    | Förstör miljön och allt i den |
-| `environment_exec`       | Kör ett kommando inne i en tjänst |
-| `environment_run_task`   | Kör en namngiven uppgift i definitionen, till exempel `test` eller `lint`, och väntar på den |
-| `environment_launch_app` | Bygger och öppnar ytans skrivbordsapp på serverns skärm |
-| `environment_stop_app`   | Stänger ytans skrivbordsapp |
-| `app_use`                | Styr fönstren i skrivbordsappen som startats i ytan, direkt på värden. Deklarerar även `fileWriteOutsideWorktree` och `fileDelete` |
-
-## Verktyg för avskilda miljöer (stationer)
-
-Styr engångsmaskiner (en innesluten webbläsare eller ett Linux-skrivbord, en Android-emulator eller en iOS-simulator) inifrån en körning. Huruvida en maskin kan starta besvaras per anrop. Upprepade anrop i ett samtal återanvänder en maskin; skärmbilder returneras som bildinnehåll med en budget på en bild per resultat, och extraherat sida-/gränssnittsinnehåll inramas som opålitlig data. De fyra användningsverktygen plus `rig_close` deklarerar `enclosureControl`-[åtgärdsklassen](/sv-SE/handbok/koncept/racken/) (användningsverktygen deklarerar också `networkEgress` och `processSpawn`; `mobile_use` och `ios_use` deklarerar också `packageInstall`), så skrivskyddade lägen nekar dem. `rig_list` deklarerar ingen – den läser bara arbetsytans tillstånd. Hela verbförrådet per yta finns i [stationsreferensen](/sv-SE/handbok/referens/stationer/#åtgärdsverb).
-
-| Verktyg        | Beskrivning                                                                                     |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `computer_use` | Styr ett Linux-skrivbord i en avskild VM: flytta, klicka, dra, rulla, skriva, ändra storlek, urklipp, skärmbild |
-| `browser_use`  | Styr en headless Chromium, Firefox eller WebKit (`engine`): navigera, klicka, fylla i, extrahera (a11y/DOM/konsol), urklipp, skärmbild |
-| `mobile_use`   | Styr Android över ADB: inspektera/mata in, skärmbilder, installera/starta/stoppa/återställa/avinstallera appar, djuplänkar och argv-formade enhetskommandon |
-| `ios_use`      | Styr iOS-simulatorn via WebDriverAgent/CoreSimulator: inspektera/mata in, skärmbilder, installera/starta/stoppa/avinstallera appar, djuplänkar och argv-formade simulatorprocesser |
-| `rig_list`     | Listar stationerna i körningens yta med yta, fas, kvarvarande tid, minne, skärmstorlek, styrenhet och portar |
-| `rig_open`     | Öppnar en webbläsare, ett Linux-skrivbord eller en Linux-terminal i körningens yta, eller återanvänder den som finns där |
-| `rig_open_device` | Öppnar en Android-emulator eller en iOS-simulator (deklarerar även `hostExecution`) |
-| `rig_park`     | Pausar en körande maskin |
-| `rig_resume`   | Väcker en parkerad maskin |
-| `rig_exec`     | Kör ett kommando med argumentlista i en Linux-maskin som en agent öppnat |
-| `rig_files`    | Skickar filer från körningens arbetskatalog till en maskin, eller hämtar ut en fil |
-| `rig_ports`    | Listar, lägger till och tar bort en maskins vidarebefordrade portar och anger en utvecklingsdomän |
-| `rig_record`   | Spelar in en kort serie skärmbildsrutor |
-| `rig_close`    | Förstör en station och kassera dess ägda maskintillstånd                                        |
-
-Hanteringsverktygen beskrivs i [stationsreferensen](/sv-SE/handbok/referens/stationer/#hanteringsverktyg). En agents öppning tränger aldrig undan en annan maskin: när minnesbudgeten är full nekas den, och agenten får veta vilka overksamma maskiner i dess yta den kan stänga.
-
-Bara agentkörningar kan anropa de här verktygen; alla andra anropare nekas. En körning når bara stationerna i den yta den leasades för: `space_id` kommer från körningens behörighet, aldrig från anropet, och en station i en annan yta, eller i ingen yta, svarar exakt som en saknad.
-
-## Verktygsgrindar per läge
-
-Varje samtalsläge har en tillåtelselista. En enda tabell används av både MCP-slutpunkten och den inbyggda harnessen, och ett blockerat anrop returnerar skälet.
-
-| Läge          | Verktygsyta                                                                                                                                                                                                                         |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chat`        | Alla registrerade verktyg; ingen tillåtelselista                                                                                                                                                                                     |
-| `plan`        | En kurerad tillåtelselista. Inga worktree-skrivningar och inga `create`- / `assign`- / `delegate`-ärendeverb, men minne, artefakter, att-göra-poster, `submit_plan`, `exit_plan_mode` och ärendeslutförandeverben på det utskickade ärendet är tillåtna |
-| `review`      | En kurerad tillåtelselista: granskningsdeltagande, kommunikation, skrivskyddade kontexthämtare och hela uppsättningen ärendeverb inklusive `create_ticket` och `assign_ticket`                                                     |
-| `orchestrate` | En kurerad tillåtelselista: forsknings- och läsverktyg plus `propose_orchestration`, `create_playbook` och `run_playbook`. Anställning, nedbrytning och ärendeavslut sker deterministiskt efter godkännande, aldrig mitt i körningen |
-
-Tillåtet i alla lägen oavsett tillåtelselista:
-
-| Uppsättning        | Verktyg                                                                                                                                                                                                                                                           |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Minne, artefakter och dokument | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
-| Kodgraf            | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`                                                                                                                                                                                       |
-| Körningsmekanik    | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake` |
-
-Plan- och granskningsläget tillåter också `environment_status` och `environment_logs`. `repl` vidgar ingenting: varje anrop ett skript gör kontrolleras mot samma tillåtelselista under sitt eget namn.
-
-## Verktyg bakom godkännande
-
-Ett verktyg kan deklarera `requiresApproval`: personen tillfrågas innan det körs.
-
-Registrerade verktyg som deklarerar det: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-
-Oberoende av detta grindar de enhetliga åtgärdsräckena varje verktyg som deklarerar en icke-tom uppsättning `ActionClass`. Ett `prompt`-beslut utan ansluten godkännare nekas. Se [Räcken](/sv-SE/handbok/koncept/racken/).
-
-## Förmågor utan verktyg bakom sig
-
-De här har inget verktyg, så ett namn du kan ha sett hänvisat till någon annanstans returnerar "unknown tool":
-
-| Förmåga                                 | Var den finns i stället                                                                      |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Att anställa, avskeda eller redigera en agent | Agentgränssnittet. Det finns inget `hire_agent` / `fire_agent` / `update_agent`-verktyg     |
-| Skapa en arbetsyta                    | Endast appen, och endast serverns ägare                                                      |
-| Projekt (skapa / lista / uppdatera / lägga in) | Ärendegränssnittet. Projekt är en operatörsyta – se [Projekt](/sv-SE/handbok/how-to-guider/projekt/) |
-| Felsökning per agent                    | Ingenting. Det finns ingen `doctor` – se [Felsök en agent](/sv-SE/handbok/how-to-guider/felsok-agent/) |
-| Kalender och möten                   | Endast appen. Agenter kan inte läsa din kalender, dina möten, transkript, åtgärdspunkter eller beslut; sammanfattningarna kommer från den inbyggda [`meeting_summary`-pipelinen](/sv-SE/handbok/koncept/moten/) |
+`cc_server` tillhandahåller ett MCP-register (JSON-RPC 2.0, `2024-11-05`) på `POST /mcp` och `GET /sse` på port `9030` (**184 verktyg** på en fullständig server med kodgraf och kodlägeskörare). Externa MCP-servrar visas i sina egna lager (`mcp__<name>__<tool>`) endast för agentkörningar (aldrig för externa MCP-token eller parkopplade enheter).
+
+Alla verktyg med arbetsyteomfattning kräver **`workspace_id`** (globala undantag: `list_workspaces`, nyhetsflödesverktyg; valfritt för `search_tool_bm25` / `list_my_tools`).
+
+## Direkta verktyg, verktyg endast för skript och verktyg vid första användning
+
+När kodläge (`repl`) är tillgängligt:
+- **Direkta (alltid skickade):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, samt inbyggda `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task` och aktiva lägesverb (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
+- **Kan inte anropas från skript (laddas vid första användning):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, samt `create_ticket` *med* `assignee`, och inbyggda `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Endast skript:** alla andra verktyg (inklusive anslutna MCP-servrar). Om skript inte kan köras laddas de vid första användning i stället.
+
+## MCP-verktygskatalog
+
+### Upptäckt, kodläge och arbetsyta
+
+| Verktyg | Syfte |
+| --- | --- |
+| `search_tool_bm25` / `list_my_tools` | Sök med nyckelord eller lista verktyg som kan anropas i det aktuella läget |
+| `repl` | Kör JavaScript som anropar `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
+| `list_workspaces` | Lista arbetsytor (globalt; ingen `workspace_id`) |
+| `list_agents` | Lista registrerade agenter i en arbetsyta |
+| `list_repos` | Lista registrerade repositorier (worktree-sökvägar för agentanropare) |
+| `render_media` | Renderar en bild, upp till 4 video- eller animationsbildrutor eller upp till 4 PDF-sidor |
+
+### Meddelanden mellan agenter, delegering, väckningar och mål
+
+*(Djupgräns 3, cykelkontroll, hastighetsgräns 10/min per par, autonomi- och budgettak.)*
+
+| Verktyg | Syfte |
+| --- | --- |
+| `send_to_agent` | Envägsmeddelande (`woken` / `queued_behind_run` / `refused`) |
+| `ask_agent` | Fråga en annan agent (`mode: wait` standard 600 s/max 1 800 s, eller `background`) |
+| `delegate_task` | Skapa ett spårat underordnat ärende tilldelat en annan agent |
+| `consult_agent` | Lägg till den specialist som matchar bäst på skills och skicka ut uppdragsbeskrivningen |
+| `agent_activity` | Läs en annan agents status, verktyg och meddelanden utan att väcka den |
+| `wake_me` | Schemalägg en väckning (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
+| `list_wakes` / `cancel_wake` | Lista eller avbryt agentens scheman, bevakningar och väntande väckningar |
+| `goal_status` / `complete_goal` | Läs aktiv målstatus, eller skicka in ett påstående om att målet är klart för verifiering |
+
+### Skills, planer, artefakter och dokument
+
+| Verktyg | Syfte |
+| --- | --- |
+| `list_skills` / `create_skill` | Lista arbetsytans skills eller skapa en från Markdown |
+| `install_skill` / `update_skill` | Installera eller uppdatera GitHub-skill på fastlåst ref (kräver godkänd skanning) |
+| `list_skill_updates` / `verify_skills` / `pin_skill` | Kontrollera uppdateringar, verifiera hashar eller fäst en lokal skill i `skills-lock.json` |
+| `submit_plan` | Leverabel i planläget (`PlanDocument` i Plan Studio) |
+| `create_playbook` / `run_playbook` | Spara eller instansiera en parametriserad planmall med `{{param}}` |
+| `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Publicera, revidera eller läsa rika blockartefakter |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Åtkomst till arbetsytans dokument och canvasar som delas med agenten (`edit_document` kräver `base_revision_id`) |
+
+### Pull requests, staplar och meddelanden
+
+| Verktyg | Syfte |
+| --- | --- |
+| `open_pull_request` / `update_pull_request` / `comment_on_pull_request` | Öppna eller redigera PR som den begärande användaren; kommentera som bot |
+| `stack_status` / `stack_cut` / `stack_checkout` / `stack_publish` | Hantera och publicera staplade grenar |
+| `list_spaces` / `get_messages` / `send_message` | Läs eller publicera i tillgängliga ytor |
+| `get_space_notes` / `update_space_notes` | Läs eller ersätt ytans delade överlämningsdokument |
+| `todo_read` / `todo_write` | Läs eller ersätt samtalets checklista |
+| `ask_user` | Ställ en strukturerad kortfråga till operatören och vänta |
+| `list_space_folders` / `organize_space_folders` | Ordna den begärande användarens privata mappar, sortering, fästen och ordning |
+
+### Control Center-verktyg (`ControlPlaneTool`)
+
+Agera som den begärande medlemmen (nekas för körningar utan ägare). Borttagningar och automationsändringar frågar alltid varje gång (`controlPlaneDelete` / `automationChange`).
+
+- **Ytor och samtal:** `get_space` *(läs)*, `create_space`, `update_space`, `share_space`, `delete_space` *(frågar alltid)*, `create_conversation`, `update_conversation`.
+- **Körningar:** `list_runs` *(läs)*, `stop_run`, `pause_run` *(endast inbyggda)*, `resume_run`, `message_agent_in_space`.
+- **Pipelines:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(läs)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(frågar alltid)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(frågar alltid)*; `list_pipeline_runs`, `get_pipeline_run` *(läs)*; `start_pipeline`, `retry_pipeline_run`.
+- **Scheman:** `list_schedules` *(läs)*, `save_schedule` *(frågar alltid)*, `pause_schedule`, `delete_schedule` *(frågar alltid)*.
+- **Navigering:** `show_in_app` (omvandlar en entitet eller inställningssida till en länk i appen).
+
+### Granskning, minne, styrning och kodgraf
+
+- **Granskning:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Minne:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
+- **Styrning:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Kodgraf (20 språk):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
+
+### Ärenden, pipelines, orkestrering, nyhetsflöde, miljöer och stationer
+
+- **Ärenden:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Team och pipelines:** `record_team_activity`, `preview_trigger`, `submit_output`.
+- **Orkestrering:** `propose_orchestration`.
+- **Nyhetsflöde (globalt):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
+- **Miljöer (endast agentkörningar):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
+- **Stationer (endast agentkörningar):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Lägesgrindar och godkännanden
+
+- **`chat`:** alla verktyg. **`plan`:** skrivskyddade verktyg samt minne, artefakter, dokument, kodgraf, väckningar, `submit_plan`, `exit_plan_mode`, `environment_status` och `environment_logs`. **`review`:** granskning, kommunikation, läsningar, fullständiga ärendeverb samt `environment_status` och `environment_logs`. **`orchestrate`:** läsning och undersökning + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **Verktyg med uttryckligt `requiresApproval`:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
+- **Inget verktyg finns för:** att anställa, redigera eller avskeda agenter, skapa arbetsytor, hantera projekt, diagnostik (`doctor`) eller läsa kalender, möten och transkript.
+
+## Inbyggda agentverktyg (endast i ramverket)
+
+Exponeras inte över externt MCP.
+
+| Verktyg | Nivå | Nyckelargument | `repl` |
+| --- | --- | --- | --- |
+| `read` / `write` / `edit` | `read` / `write` | `path`, `offset/limit/sel`, `content`, `old_text/new_text/replace_all/edits[]` | Direkt |
+| `apply_patch` | `write` | `edits[]` (`path`, `file_hash`, `start_line`, `end_line`, `replacement`) | Endast skript |
+| `search` / `find` / `search_files` | `read` | regex `pattern`/`glob`/`path`, fuzzy `query` | Direkt (`search_files`: skript) |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, `run_in_background`, `timeout_seconds` (600/3,600), `notify` | Direkt (ingen bakgrund från skript) |
+| `bash_output` / `bash_kill` | `exec` | `handle` (högst 4 samtidiga bakgrundskommandon) | Endast skript |
+| `read_output` | `read` | `handle`, `offset`, `limit` | Direkt |
+| `web_fetch` / `web_search` | `exec` | `url` / `query` (följer nätverkspolicyn) | Endast skript |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Direkt |
+| `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1,000 tecken) | Första användning |
+| `search_tools` | `read` | `query`, `limit` (laddar matchande scheman) | Direkt (om uppskjutna verktyg finns) |
+| `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Endast skript |
+| `lsp_rename` | `write` | `file`, `line`, `symbol`, `new_name` | Endast skript |
+| `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Endast skript |
+| `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adaptrar: `dart`, `debugpy`, `lldb`, `delve` | Endast skript |
+| `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (högst 4 bilder per cell) | Första användning |
+| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Direkt (vibe-läge) |
+
+### Begränsningar för kodläge (`repl`)
+
+| Gräns | Standard | Intervall |
+| --- | --- | --- |
+| Väggtid (exkl. mänskliga väntetider) | `5 min` | `1 s – 25 min` |
+| CPU-tid | `30 s` | `1 s – 2 min` |
+| Minne | `256 MiB` | `16 MiB – 1 GiB` |
+| Verktygsanrop per skript | `500` | `1 – 5,000` |
+| Samtidiga skrivskyddade anrop | `8` | `1 – 32` |
+| Utdatabudget | `10,000 tokens` | `100 – 50,000` |
+
+Fasta gränser: `256 KiB` källkod, `1 MiB` / `16,384` värden per anropsargument, `16 KiB` kommandosträng, `4 MiB` resultat, `256 KiB` lagrat värde, `1 MiB` totalt för `store`, `4` bilder, `10` godkännanden och `10` frågor per skript, `200` uppslag (`2s` CPU) per skript.
 
 ## Se även
 
-- [Använd Control Center som MCP-server](/sv-SE/handbok/how-to-guider/mcp-server/)
-- [Inbyggda agentverktyg](/sv-SE/handbok/referens/agentverktyg/)
-- [Lägen](/sv-SE/handbok/koncept/lagen/)
-- [Räcken](/sv-SE/handbok/koncept/racken/)
+- [Anslut MCP-klienter och -servrar](/sv-SE/handbok/how-to-guider/mcp-server/)
+- [Verktygskontext och kodläge](/sv-SE/handbok/koncept/kodlage/)
+- [Referens för miljöer och stationer](/sv-SE/handbok/referens/miljoer/)

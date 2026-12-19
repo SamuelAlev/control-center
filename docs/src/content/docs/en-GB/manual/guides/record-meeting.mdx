@@ -1,106 +1,78 @@
 ---
-title: Record and summarise a meeting
-description: Record a call, get a transcript and turn it into notes, action items and decisions.
+title: Meetings and calendar
+description: Record calls with local transcription and speaker labels, turn action items into tickets, and sync Google Calendar.
 slug: en-GB/manual/guides/record-meeting
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-See [Meetings and transcription](/en-GB/manual/concepts/meetings/) for how it works.
+Record meetings directly in Control Center to get a transcript with speaker labels, structured notes, action items, and decisions. Connect **Google Calendar** to see your schedule, RSVP, create/move events, and join-and-record in one click.
 
-## Before you start
+## Record a meeting
 
-- **Wait for the speech model, then restart the server.** The server downloads
-  the selected speech model on first boot but only picks it up at startup.
-  Without it, recording fails with `Could not start recording on the host: …`.
-  To pick a different model, go to **Settings → Server → Voice & meeting
-  models**; that also needs a restart.
-- Grant **microphone** permission when your OS asks on the first record.
-- On **macOS 14.4+**, system audio needs no driver, but the OS asks a second time for an _audio capture_ permission. Denying it fails the start with `System-audio capture permission denied.` Below macOS 14.4 there is no system-audio capture.
-- On **Linux**, `parecord` (pulseaudio-utils) or `pw-record` (pipewire) must be on the `PATH`. Without either the start fails with `No system-audio capture tool found`.
+### Before your first recording
 
-:::caution[Where your meeting audio goes]
-Recording and transcription run on the server host, but the writeup is an
-ordinary agent run: the full transcript and your notes go to whatever model
-provider the summarising agent uses. Point that agent at a local provider if the
-transcript must not leave the machine.
+- **Speech model:** the server downloads your speech model on first boot and loads it at startup. Pick a model under **Settings → Server → Voice & meeting models** (restart after changing).
+- **OS permissions:** grant microphone permission on first record. On **macOS 14.4+**, approve the second *audio capture* prompt for system audio. On **Linux**, install `parecord` (`pulseaudio-utils`) or `pw-record` (`pipewire`).
+
+:::note[Privacy]
+Audio capture and transcription run locally on the server machine. Summarising sends the transcript and your notes to the summarising agent's model provider — point that agent at a local model if transcripts must stay on-machine.
 :::
 
-## Start a recording
+### Capture and summarise
 
-1. Open **Meetings** in the sidebar.
-2. Click **Record meeting**.
+1. Open **Meetings** in the sidebar and click **Record meeting**.
+   - On desktop, system audio captures automatically. In the browser, share a tab or screen with audio enabled (Safari, Firefox, and macOS full-screen shares often omit system audio).
+2. During the call: jot rough notes in **Your notes**, pick a **Template** to shape the summary, **Pause/Resume**, or **Pop out** the floating toolbar (desktop). The live transcript labels **You** vs **Others**.
+3. Click **Stop & summarise**. The meeting shows **Processing** while speakers are separated and summarised, then switches to **Done**.
 
-Recording starts immediately and captures your microphone plus the system audio,
-which carries the other participants.
+With **Auto-detect meetings** on (**Settings → You → Audio**), the desktop app spots active calendar events or running call apps (Zoom, Webex) and offers **Meeting detected → Record meeting**, and asks when the call looks over.
 
-In the browser, the system audio is a screen share that must include audio.
-Share a browser tab (or your whole screen) and turn on tab or system audio in
-the picker. Safari, Firefox and full-screen sharing on macOS often cannot
-supply it.
+### Review the writeup
 
-### Let the app offer to record
+Open the **Notes**, **Transcript**, **Action items**, and **Decisions** tabs to:
 
-With **Auto-detect meetings** on (the default, in **Settings → You → Audio**),
-the desktop app's **Meetings** page shows **Meeting detected** when an event on
-your connected calendar is happening now or a conferencing app such as Zoom or
-Webex is running. Click **Record meeting** to start, or **Dismiss**. While you
-record, it asks "This meeting looks over. Stop recording?" once the call seems
-to have ended.
+- **Rename speakers** (and save a voice profile so they auto-label in future meetings).
+- **Play** audio, **Edit** fields, check off action items, or click **Export** (Markdown file or clipboard).
+- Click **Create ticket** on any action item to file a linked ticket you can delegate to an agent.
+- **Link to event**, or **Re-run summary** (desktop-only, as is cancelling a processing meeting).
 
-## During the meeting
+## Connect Google Calendar
 
-- **Take rough notes** in **Your notes**. They're handed to the summary agent later, so jot down anything the transcript might miss.
-- **Pick the note template** in the **Template** row. It shapes this meeting's summary, and a later re-run uses the same template.
-- **Pause** and **Resume**. Audio is ignored while paused.
-- **Pop out** floats a small recording toolbar over your other windows (desktop). It also pops out by itself when you switch to another app mid-recording. Hold its stop button to end the recording.
-- The live transcript tags your words **You** and everyone on the call **Others**.
+Calendar accounts belong to one workspace and one member, and sync every two minutes.
 
-:::note[A very quiet speaker may not be transcribed]
-Audio that never rises above a silence threshold is skipped, so a faint or
-distant speaker can produce no transcript. If the mic stays silent while others
-talk, the screen warns that your mic may be muted.
-:::
+1. Open **Calendar** in the sidebar and click **Add calendar account** (also under **Settings → You → Profile → Google Calendar**).
+2. Click **Connect Google Calendar**, pick your account, and approve calendar access.
+3. If your server uses **Control Center Connect**, enter the 8-character code shown in the browser (or let the `control-center://` link complete it). With the server's own Google app, the dialog closes automatically.
 
-## Stop and summarise
+Repeat to merge multiple Google accounts; hide individual calendars from the sidebar.
 
-1. Click **Stop & summarise**.
-2. The meeting opens, marked **Processing**, while speakers are separated and the summary is written.
-3. It changes to **Done** on its own when the summary is ready.
+### Manage events and record from Calendar
 
-## Review the write-up
+- **Book:** drag across the time grid (week/day/month) or click **+**.
+- **Move / resize:** drag an event or its bottom edge (events you own/organise only).
+- **RSVP / delete:** open an event to click **Yes / Maybe / No** or the trash icon.
+- **Join and record (desktop):** open a calendar event (or click the **Meeting starting soon** alert) and click **Join and record** to open the call link, start recording, and link the meeting automatically.
 
-The meeting has **Notes**, **Transcript**, **Action items** and **Decisions** tabs. From here you can:
+<details>
+<summary>Reconnect, disconnect, or bring your own Google OAuth client</summary>
 
-- **Rename speakers**: change `Person 1` to a real name, for one line or the whole meeting. Save the voice profile when asked, and the speaker is named automatically in future meetings.
-- **Play** the recording from the playback bar.
-- **Edit** the title, notes, action items and decisions, and check off action items as you complete them.
-- **Create ticket** from an action item: this files a new ticket titled with the action item and links it back to the row. Assign it to an agent from the ticket itself (see [Delegate work to agents](/en-GB/manual/guides/delegate-tickets/)).
-- **Link to event** to attach the meeting to a calendar event.
-- **Re-run summary** for a fresh pass, for example after renaming speakers.
-- **Export** the meeting as Markdown, to a file or the clipboard.
+If Google revokes access or the server's Google client/Connect key changes, a **Reconnect** banner appears. Click **Reconnect** to re-authorise. Use **Disconnect** in the calendar sidebar to wipe synced events and stored credentials.
 
-**Re-run summary** and stopping a processing meeting are desktop-only.
+**Bring your own Google client (server owner):**
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), enable the **Google Calendar API** and configure OAuth with scopes `calendar.events`, `calendar.calendarlist.readonly`, `openid`, and `email` (add yourself as a test user while unverified).
+2. Create a **Web application** OAuth client and copy the exact redirect URI from **Settings → Server → Single sign-on → Provider apps → Google → Callback URLs** (`<server origin>/oauth/google/callback`).
+3. Paste the **Client id** and **Client secret** there, or place `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` in the server's `.env` file (never exported in the shell environment; in Docker mount at `/app/bin/.env`).
 
-In the desktop app, playback and every other app sound go to the **Output
-device** picked in **Settings → You → Audio**.
+**One workspace's own Google client (workspace admin):** under **Settings → Workspace → Integrations → Control Center Connect**, pick **Use my own apps**, click **Apply**, then fill in the **Google Calendar app** card. Note that **Use my own apps** switches GitHub, Linear, and GIF search for that workspace too.
 
-## Record straight from a calendar event
-
-If you've [connected a calendar](/en-GB/manual/guides/connect-calendar/), you can skip
-the manual start. This is desktop-only.
-
-1. Open the event from **Calendar**.
-2. Click **Join and record**. An event without a call link shows **Record meeting** instead.
-
-Control Center opens the call link in your browser, starts the recording and
-links it to the event. The **Meeting starting soon** notification offers the
-same **Join meeting** and **Join and record** actions.
+</details>
 
 ## Related guides
 
-- [Connect a Google Calendar](/en-GB/manual/guides/connect-calendar/)
-- [Delegate work to agents](/en-GB/manual/guides/delegate-tickets/)
+- [Tickets and projects](/en-GB/manual/guides/manage-tickets/)
+- [Inbox, notifications, and newsfeed](/en-GB/manual/guides/triage-inbox/)
+- [Host Control Center Connect](/en-GB/manual/guides/run-connect/)
 
 ## Related concepts
 
-- [Meetings and transcription](/en-GB/manual/concepts/meetings/)
+- [Meetings and calendar](/en-GB/manual/concepts/meetings/)

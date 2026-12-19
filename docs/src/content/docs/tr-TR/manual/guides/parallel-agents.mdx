@@ -1,72 +1,71 @@
 ---
-title: Ajanları paralel çalıştırma
-description: Birkaç ajanı aynı anda gönderin ve işlerinin birbirine çarpmasını önleyin.
+title: Ajanları paralel ve birlikte çalıştırma
+description: Ayrı alanlarla dosya çakışmalarını önleyin, ajanların birbirine soru sormasına ve iş devretmesine izin verin ya da /vibe ile arka plan çalışanlarını yönlendirin.
 slug: tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## Yalıtımın birimi ajan değil, alandır
+Her alan, depolarınızın kendi yalıtılmış kopyasını ve dalını aldığı için **izolasyon birimi ajan değil, alandır**.
 
-Her alan, kendi dalında, depolarının kendi copy-on-write checkout’unu alır.
+- **Farklı alanlar** = ayrı çalışma kopyaları ve dallar (paralel düzenlemeler için güvenli).
+- **Aynı alan** = paylaşılan çalışma kopyası ve dal (işbirliği için iyi, ör. biri düzenlerken diğeri inceler; aynı dosyaya eşzamanlı yazmalar birbirinin üzerine yazar).
 
-- **Farklı alanlardaki** iki ajan, farklı checkout’larda ve farklı dallarda çalışır.
-- **Aynı alandaki** iki ajan, aynı checkout’ta ve aynı dalda çalışır. Aynı dosyalara aynı anda yazabilirler.
+## Doğru deseni seçme
 
-Bundan çıkan kural: **her paralel görev için bir alan.**
+| Hedef | Kullanın |
+| --- | --- |
+| Aynı anda bağımsız kodlama görevleri | **Ayrı alanlar**, görev başına bir tane |
+| Bir değişikliği tartışan veya düzenleyip inceleyen iki ajan | **Tek alan**, ikisini de `@` ile anarak |
+| Birden fazla paralel alt görevi yöneten tek bir ajan | **Vibe modu** (`/vibe`) |
+| Sabit yayılım iş akışı (ör. PR incelemesi) | Bir [pipeline](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/) veya [orkestrasyon](/tr-TR/kilavuz/nasil-yapilir/plan-studio/) |
 
-## Görevleri paralel çalıştırma — ayrı alanlar
+Çalışma alanında çalışan her şeyi **Gözlemlenebilirlik → Canlı** bölümünde izleyin; burada transkriptleri inceleyebilir ve tek tek çalıştırmaları durdurabilirsiniz.
 
-1. A ajanıyla bir alan açın ve ona bir görev gönderin.
-2. B ajanıyla ikinci bir alan açın ve ona farklı bir görev gönderin.
+### Birleştirme çakışmalarından kaçınma
 
-## Tek alanda birlikte çalışma — birden çok anma
+Her ajana ayrı bir modül veya dosya kapsamı verin ve önce bağımlılıkları [kod grafiği](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/#kod-grafiğiyle-kod-arayın) ile kontrol edin. Alanlar arasındaki çakışmalar, ikinci PR birleştirilirken normal Git birleştirme çakışmaları olarak görünür.
 
-Tek bir alanda birden fazla ajanı @ ile anın:
+## Ajanların birbirine soru sorması ve iş devretmesi
 
+Ajanların takım arkadaşlarını yoklaması veya onları boşuna beklemesi gerekmez. Bir ajanın yardıma ihtiyacı olduğunda şunu çağırır:
+
+- **`ask_agent`:** bir yanıt bekler (varsayılan 600 sn, en fazla 1.800 sn) ya da **arka planda** çalışır. Tamamlandığında (ya da 24 saat sonra başarısız veya süresi dolmuş olarak), soran ajan sonuçla bir kez uyandırılır.
+- **`consult_agent`:** becerilerine göre en uygun uzmanı alana ekler ve ona bir brif gönderir.
+- **`request_peer_review`:** bir inceleme bulgusu hakkında ikinci bir görüş ister.
+- **`send_to_agent`:** tek yönlü bir ileti gönderir.
+- **`delegate_task`:** başka bir ajana atanmış, izlenen bir alt bilet oluşturur ve sonuçlandığında devreden ajanı uyandırır.
+- **`agent_activity`:** başka bir ajanı uyandırmadan neler yaptığını inceler.
+
+Bekleyen soruları konuşmanın **Genel → Sorular** bölümünde görüntüleyin ve iptal edin (**Soruyu iptal et** soranı uyandırmayı engeller; yanıtlayanın çalıştırmasını durdurmaz).
+
+**Sunucu tarafından uygulanan sınırlar:**
+
+| Sınır | Değer |
+| --- | --- |
+| Soru ve devirler için en fazla zincir derinliği | 3 |
+| Soran ajan / hedef ajan başına bekleyen sorular | 10 / 20 |
+| Herhangi bir ajan çifti arasındaki mesajlar | Dakikada 10 |
+
+Devretme ayrıca döngüleri engeller ve devreden ajanın sahip olduğundan fazla özerklik ya da bütçe asla vermez.
+
+## Arka plan çalışanlarını yönlendirme (`/vibe`)
+
+**Vibe modunda** (yalnızca yerleşik adaptör), sohbetin ajanı salt okunur araçlara ve beş çalışan komutuna sahip bir **yönetmen** olur. Brifleri yazar ve değişen dosyaları doğrular; en fazla **8 arka plan çalışanı** düzenleme işini yapar.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-İki ajan da paralel gönderilir ve gönderene göre etiketlenerek aynı alana akar.
-Alanın checkout'unu paylaştıkları için bunu işbirliği amacıyla kullanın — biri
-yazarken diğeri okurken ya da iki ajan aynı ağaç üzerinde akıl yürütürken —
-birbirinden bağımsız iki düzenleme için değil.
-
-## Bir pipeline'dan yelpaze şeklinde dağıtma
-
-Yerleşik `pr_review` pipeline’ı, bir fan-out’un ürünle birlikte gelen örneğidir: tek bir tetikleyiciyle birkaç inceleyici düğümü eşzamanlı çalışır ve bir **Consolidate (join)** düğümü bulgularını tek bir raporda toplar. Bunu pipeline'lar ekranından çalıştırın; her inceleyici paralel gönderilir. Kendi pipeline’ınızı çizmek için bkz. [Pipeline oluşturma](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/).
-
-:::caution[Bir bileti atamak hiçbir şey göndermez]
-Bir bileti bir ajana atamak yalnızca sahipliği kaydeder. Tek istisna, bir _ekibe_ atanan bilettir; o da o ekibin liderini uyandırır.
-:::
-
-## Çalışmalarını izleme
-
-**Gözlemlenebilirlik → Canlı**, bu çalışma alanının ajanlarını çalışırken gösterir: her birinin ne yaptığı, token’ları ve maliyeti ile onu durdurmak için bir denetim.
-
-## Çakışmaları ele alma
-
-Alanlar arasında her alan kendi dalındadır; bu yüzden ikinci pull request’i birleştirdiğinizde çarpışma sıradan bir Git birleştirme çakışması olarak ortaya çıkar.
-
-Tek bir alanın içinde ne bir dal sınırı ne de bir kilit vardır: ajanlar aynı dosyalara canlı olarak yazar ve kaybeden basitçe üzerine yazılır.
-
-Her iki durumda da çarpışmaları azaltmak için:
-
-- Her ajana belirgin bir kapsam verin — farklı dosyalar, farklı modüller.
-- Göndermeden önce bir değişikliğin nelere dokunduğunu kod grafiğiyle kontrol
-  edin. Bkz. [Kod grafiğiyle kod arama](/tr-TR/kilavuz/nasil-yapilir/kod-arama/).
-
-Çalışan her ajan kendi model token’larını harcar ve normal bir etkileşimli turun harcama üst sınırı yoktur. Bkz. [Maliyetleri yönetme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/).
+Çalışanlar konuşma geçmişi olmadan başlar; bu nedenle iyi brifler tam dosyaları, komutları ve “tamamlandı”nın ne anlama geldiğini belirtir. Çalışanlar çalıştırma bitince sona erer ve aynı korumalara ve onay istemlerine uyar. Birbirine bağlı sıralı adımlar için bunun yerine bir [pipeline](/tr-TR/kilavuz/nasil-yapilir/pipeline-olusturma/) veya [Plan Studio](/tr-TR/kilavuz/nasil-yapilir/plan-studio/) kullanın.
 
 ## İlgili kılavuzlar
 
+- [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
 - [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
-- [Ajan ekibi kurma](/tr-TR/kilavuz/nasil-yapilir/ajan-ekibi-kurma/)
-- [Maliyetleri yönetme](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
-- [Gözlemlenebilirliği okuyun](/tr-TR/kilavuz/nasil-yapilir/gozlemlenebilirlik/)
-- [Bir çalışma alanına depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/)
+- [Zamanlamalar ve olay uyandırmaları](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/)
+- [Maliyetler, gözlemlenebilirlik ve tanılama](/tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme/)
 
 ## İlgili kavramlar
 
-- [Ajan gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/)
-- [Sandbox ve güvenlik](/tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik/)
+- [Ajanlar nasıl çalışır](/tr-TR/kilavuz/kavramlar/ajan-modeli/)
+- [Biletler, pipeline'lar ve orkestrasyon](/tr-TR/kilavuz/kavramlar/biletler/)

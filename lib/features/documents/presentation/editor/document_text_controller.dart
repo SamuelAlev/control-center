@@ -283,7 +283,9 @@ void insertMarkdownImageRef(
 }) {
   final val = controller.value;
   final sel = val.selection;
-  final start = sel.isValid ? sel.start.clamp(0, val.text.length) : val.text.length;
+  final start = sel.isValid
+      ? sel.start.clamp(0, val.text.length)
+      : val.text.length;
   final end = sel.isValid ? sel.end.clamp(start, val.text.length) : start;
   final md = '![$alt]($url)';
   final nextText = val.text.replaceRange(start, end, md);
@@ -301,10 +303,7 @@ void _applyValue(
 }
 
 /// Shared Markdown toolbar actions backed by `markdown_syntax_actions.dart`.
-void applyDocumentFormat(
-  TextEditingController controller,
-  String actionId,
-) {
+void applyDocumentFormat(TextEditingController controller, String actionId) {
   switch (actionId) {
     case 'bold':
       _applyValue(controller, (v) => wrapSelection(v, '**', '**'));
@@ -346,7 +345,9 @@ void applyDocumentFormat(
 void insertMarkdownSnippet(TextEditingController controller, String snippet) {
   final val = controller.value;
   final sel = val.selection;
-  final start = sel.isValid ? sel.start.clamp(0, val.text.length) : val.text.length;
+  final start = sel.isValid
+      ? sel.start.clamp(0, val.text.length)
+      : val.text.length;
   final end = sel.isValid ? sel.end.clamp(start, val.text.length) : start;
   final updated = val.text.replaceRange(start, end, snippet);
   controller.value = TextEditingValue(
@@ -358,7 +359,9 @@ void insertMarkdownSnippet(TextEditingController controller, String snippet) {
 /// A `/command` token ending at the caret, at line start or after whitespace.
 final RegExp _slashQuery = RegExp(r'(?:^|\s)(/[^\s/]*)$');
 
-final RegExp _blobMdImage = RegExp(r'!\[([^\]]*)\]\((blob:sha256:[0-9a-fA-F]+)\)');
+final RegExp _blobMdImage = RegExp(
+  r'!\[([^\]]*)\]\((blob:sha256:[0-9a-fA-F]+)\)',
+);
 
 /// Rewrites `![alt](blob:sha256:...)` references into signed `/blob` URLs so
 /// `StyledMarkdownBody` renders pasted workspace images smoothly.

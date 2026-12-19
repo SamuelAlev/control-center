@@ -1,52 +1,44 @@
 ---
-title: Associa un dispositivo
-description: Associa il telefono (o un secondo browser o desktop) al tuo server Control Center per seguire la flotta da remoto.
+title: App per telefono e abbinamento dei dispositivi
+description: Abbina il telefono o un altro client con un codice QR, attiva gli avvisi e approva azioni, chat e revisioni delle PR in mobilità.
 slug: it-IT/manuale/guide/associa-dispositivo
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Associa un telefono, un secondo browser o un'altra app desktop al tuo server. Vedi [Controllo remoto e mobile](/it-IT/manuale/concetti/controllo-remoto/) per come funziona il collegamento e il suo modello di sicurezza.
+Abbina il telefono, un secondo browser o un altro desktop da **Impostazioni → Tu → I tuoi dispositivi** (richiede l'app desktop o l'app web; un telefono abbinato non può abbinare né revocare dispositivi).
 
-## Prerequisiti
+Non serve installare nulla sul telefono: il QR apre l'app web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) o il tuo `cc-remote` self-hosted).
 
-- Un client desktop o web connesso al tuo server e uno spazio di lavoro configurato. Un telefono associato non può associare né revocare dispositivi.
-- Il server raggiungibile dal dispositivo che stai associando. Sulla stessa rete funziona e basta; da più lontano il traffico passa dal relay. Se il pannello risponde **Non raggiungibile** invece di un codice QR o delle credenziali, pubblica prima un percorso: **Condividi questo server** in **Impostazioni → Server → Connessione e stato**, oppure l'opzione `--public-url` del server (vedi [Esegui un server headless](/it-IT/manuale/guide/esegui-server-headless/)).
-- Per un telefono: niente da installare. Il codice QR apre l'app web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) per impostazione predefinita, oppure la tua copia dall'immagine `cc-remote`).
+## Abbina un dispositivo
 
-## Passaggio 1: apri il pannello di abbinamento
+1. Apri **Impostazioni → Tu → I tuoi dispositivi** e fai clic su **Associa un nuovo client**.
+2. Inserisci un'etichetta (ad esempio `My phone`), scegli **Telefono**, **Browser web** o **App desktop**, e fai clic su **Associa**.
+   - **Telefono:** scansiona il codice QR (oppure copia il link). Conferma **Connetti a questo server?** dopo aver verificato l'impronta.
+   - **Browser / desktop:** apri il link oppure incollalo in **Incolla un link di abbinamento** (o inserisci l'ID del dispositivo e la chiave di abbinamento).
+3. Se il pannello indica **Non raggiungibile**, attiva **Condividi questo server** in **Impostazioni → Server → Connessione e stato** oppure imposta `--public-url` su `cc_server`.
 
-Apri **Impostazioni → Tu → I tuoi dispositivi**. Elenca i client associati al tuo account su questo server.
-
-## Passaggio 2: associa un nuovo client
-
-Fai clic su **Associa un nuovo client** nell'intestazione della pagina, assegnagli
-un nome (ad es. «Il mio telefono»), scegli il tipo — **Browser web**, **App
-desktop** o **Telefono** — e fai clic su **Associa**.
-
-- Per un **telefono** compare un codice QR. Inquadralo con la fotocamera del telefono, oppure copia il link e aprilo in un qualsiasi browser. Indica all'app Remote il tuo server e trasporta la credenziale.
-- Per un **browser** o un **desktop**, copia invece il link mostrato (oppure l'ID del dispositivo e la chiave di abbinamento) nel nuovo client. Apri il link in un browser, oppure incollalo in **Incolla un link di abbinamento** nell'app desktop.
-
-Il telefono chiede **Connetti a questo server?** prima di memorizzare qualsiasi cosa. Verifica l'impronta del server rispetto a una fonte attendibile prima di confermare.
-
-:::caution[Un codice QR inquadrato concede l'accesso immediatamente]
-Non esiste alcun passaggio di approvazione: un dispositivo creato è attivo dal momento in cui viene creato. Tratta il codice QR e la chiave di abbinamento come una password e revoca tutto ciò che non intendevi distribuire.
+:::caution[Tratta i link di abbinamento come password]
+Un codice QR scansionato concede subito l'accesso, senza ulteriori approvazioni. Le credenziali scadono dopo **30 giorni**. Usa **Rinomina** o **Revoca** (interrompe le sessioni attive entro pochi secondi) in **Impostazioni → Tu → I tuoi dispositivi**.
 :::
 
-Per usare il telefono da qui in poi, vedi [Usa Control Center sul telefono](/it-IT/manuale/guide/usa-sul-telefono/).
+## Usa l'app per telefono (Remote)
 
-## Gestisci i dispositivi associati
+Aggiungi la pagina alla **schermata Home** del telefono dal menu del browser (obbligatorio su iOS e iPadOS per le notifiche). Il telefono cambia spazio di lavoro in modo indipendente dal desktop e non ha terminali, editor o rig.
 
-Da **Impostazioni → Tu → I tuoi dispositivi** puoi usare **Rinomina** per rinominare un dispositivo o **Revoca** per revocare quello di cui non ti fidi più, come un telefono smarrito. La revoca interrompe la sua sessione attiva entro pochi secondi e non può essere annullata; associa di nuovo il dispositivo per ripristinarlo.
+Schede in basso: **Posta in arrivo**, **Ticket**, **Chat**, **PR**, **Calendario** e **Notizie**.
 
-Le credenziali scadono 30 giorni dopo essere state emesse, che siano generate qui o con `cc_server pair`. Associa di nuovo per emetterne una nuova.
+- **Attiva le notifiche:** tocca l'icona delle impostazioni → **Notifiche in background → Attiva notifiche**, poi scegli le categorie (**Agenti**, **Messaggi**, **Ticket**, **Pull request**, **Calendario**, **Macchine**). Usa **Sospendi avvisi su questo dispositivo** per silenziarli temporaneamente. Gli avvisi non includono il testo dei messaggi e richiedono HTTPS.
+- **Posta in arrivo:** rispondi alle schede **Approvazione richiesta** (**Approva**, **Nega** o **Approva per 8 ore**), rispondi alle schede **Domanda per te**, correggi le credenziali bloccate e vai alle PR.
+- **Chat:** leggi e avvia conversazioni, invia allegati, metti in coda, riordina, modifica o indirizza i messaggi (**Indirizza ora**) e controlla le esecuzioni (**Interrompi esecuzione**, **Metti in pausa al prossimo turno**, **Riprendi**, **Avanzamento e contesto**).
+- **Ticket e PR:** crea, aggiorna e assegna i ticket; leggi le diff delle PR, lascia commenti in linea, rispondi ai thread, approva o richiedi modifiche e unisci.
+- **Menu delle impostazioni:** apre anche **Piani** (approva interi piani o passi selezionati), **Obiettivi supervisionati** (avvia pianificazioni **Ripeti**), **Pianificazioni**, **Permessi e audit**, **Connessioni e credenziali** e **Disconnetti questo dispositivo**.
 
 ## Guide correlate
 
-- [Usa Control Center sul telefono](/it-IT/manuale/guide/usa-sul-telefono/)
-- [Esegui un server headless](/it-IT/manuale/guide/esegui-server-headless/): rendi raggiungibile il server in primo luogo
-- [Connettiti a un server remoto](/it-IT/manuale/guide/connetti-server-remoto/): punta su di esso un client completo
+- [Ospita da te un server e i worker di flotta](/it-IT/manuale/guide/esegui-server-headless/)
+- [Posta in arrivo, notifiche e newsfeed](/it-IT/manuale/guide/gestisci-posta-in-arrivo/)
 
 ## Concetti correlati
 
-- [Controllo remoto e mobile](/it-IT/manuale/concetti/controllo-remoto/)
-- [Deployment e client](/it-IT/manuale/concetti/deployment/)
+- [Mobile, bridge di chat e accesso remoto](/it-IT/manuale/concetti/controllo-remoto/)
+- [Architettura e deployment](/it-IT/manuale/concetti/architettura/)

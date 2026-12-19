@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:control_center/app/tray/native_desktop_shell.dart';
+import 'package:control_center/app/tray/native_system_dictation_host.dart';
 import 'package:control_center/bootstrap/server_backend.dart';
 import 'package:control_center/bootstrap/session_overrides.dart';
 import 'package:control_center/core/infrastructure/audio/audio_output_settings.dart';
@@ -11,6 +12,7 @@ import 'package:control_center/core/providers/desktop_shell_provider.dart';
 import 'package:control_center/core/providers/locale_provider.dart';
 import 'package:control_center/core/providers/shutdown_progress_provider.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
+import 'package:control_center/core/providers/system_dictation_host_provider.dart';
 import 'package:control_center/core/storage/observable_key_value_backend.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/core/utils/app_log.dart';
@@ -104,6 +106,9 @@ class DesktopBackendSession {
           // Process-wide, like the tray icon and the window it drives: a
           // server switch hands the next container the same shell.
           desktopShellProvider.overrideWithValue(NativeDesktopShell.instance),
+          systemDictationHostProvider.overrideWithValue(
+            NativeSystemDictationHost.instance,
+          ),
         ],
       ),
     );

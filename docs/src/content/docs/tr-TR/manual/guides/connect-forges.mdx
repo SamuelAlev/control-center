@@ -1,136 +1,97 @@
 ---
-title: Bir kod barındırıcısı bağlama
-description: PR yüzeyi, depo kaydı ve ajan çalıştırmaları çalışsın diye GitHub, GitLab veya Bitbucket’ı bağlayın — tek bir çalışma alanı üçünü birden kullanabilir.
+title: GitHub, GitLab ve Bitbucket
+description: Kod barındırıcılarınızı bağlayın (karma çalışma alanları dahil), GitHub App'i kurun, otomasyon belirteçleri ekleyin ve commit imzalamayı yapılandırın.
 slug: tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama
-sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
+sourceHash: 523d365e7baadf97d8d5b3de8348fe1c86c7eb45
 ---
 
-Control Center, uygulama genelinde **forge** olarak adlandırılan üç kod barındırıcısıyla çalışır: **GitHub**, **GitLab** ve **Bitbucket Cloud**. Hiçbiri varsayılan değildir. Birini bağlayın, her şey çalışır; birkaçını bağlayın, tek bir çalışma alanı hepsinden aynı anda depo barındırabilir.
+Control Center **GitHub**, **GitLab** ve **Bitbucket Cloud** destekler; aynı çalışma alanında karıştırılmış olsa bile. Her deponun kod barındırıcısı (forge), `origin` uzak deposundan otomatik olarak algılanır.
 
-Forge, her **deponun** bir özelliğidir ve depoyu kaydettiğinizde `origin` remote’undan okunur. Onu asla siz seçmezsiniz ve yanlış yapılabilecek çalışma alanı başına bir ayar yoktur.
+## Kendi hesabınızla oturum açın
 
-## Bir forge bağlama
+**Ayarlar → Siz → Profil → Kod barındırma** bölümünü açın:
 
-1. **Ayarlar → Siz → Profil**'ı açın (`/settings/you/profile`).
-2. **Kod barındırma** kartını bulun. Desteklenen her forge, bağlı olsun olmasın listelenir.
-3. **GitHub**’da **GitHub hesabıyla oturum aç**’a basın. **GitLab** ya da **Bitbucket**’ta **Token ekle**’ye basıp bir token yapıştırın.
+| Forge | Nasıl bağlanılır | Belirteç / kimlik doğrulama |
+| --- | --- | --- |
+| **GitHub** | **GitHub'a giriş yap** düğmesine tıklayın | Yalnızca tarayıcı OAuth'u (Connect kullanıyorsanız 8 karakterli kodu girin; kendi App'inizle otomatik tamamlanır) |
+| **GitLab** | **Token ekle** düğmesine tıklayın | `api` kapsamlı kişisel erişim belirteci (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | **Token ekle** düğmesine tıklayın | Atlassian hesap e-postası ve API belirteci (`id.atlassian.com → Security → API tokens`) |
 
-GitHub yalnızca oturum açma içindir; bkz. [GitHub entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/). Her kimlik bilgisi size aittir, sunucuda tutulur ve oturum açtığınız her cihazdan kullanılır. Bir GitLab ya da Bitbucket token'ı sunucudaki her çalışma alanında çalışır; GitHub oturum açmanız da öyle, yalnızca bir çalışma alanının kendi oturum açma uygulamaları varsa bunun dışında kalır ve kart bunu adıyla belirtir.
+Kişisel oturum açma bilginiz sunucuda saklanır ve her cihazdan kullanılır. GitLab ve Bitbucket belirteçlerini **Token'ı güncelle** ile döndürün ya da bunları temizlemek için **Bağlantıyı kes** seçeneğini kullanın.
 
-`Paused: this workspace's sign-in service changed` yazan bir satır, çalışma alanı geri döndüğünde kullanılmak üzere oturum açmanızı saklar; bu nedenle bir oturum açma düğmesi sunmaz. Oturum açma hiç kullanılamıyorsa satır nedenini söyler ve yöneticiler bunu düzeltecek ayara giden bir düğme görür.
+:::note[Kod, forge hesabınızı izler]
+Bir deponun PR'larını ya da dosyalarını görmek için hem bir çalışma alanı izni *hem de* kendi forge hesabınızla erişim gerekir. Gizli depolar, bir sayı ve nedeni gösterir (oturum açılmamış, forge erişimi eksik ya da çalışma alanı izni eksik).
+:::
 
-### Her forge hangi token’ı ister
+## Arka plan otomasyon belirteçleri
 
-| Forge         | Token                                                                                                    | Nerede oluşturulur                                  |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab**    | `api` kapsamlı bir kişisel erişim token’ı                                                                 | gitlab.com → User settings → Access tokens          |
-| **Bitbucket** | Bir Atlassian API token’ı ve hesap e-postanız                                                             | id.atlassian.com → Security → API tokens            |
+Gözetimsiz işler (PR yoklaması, yapay zekâ inceleme yorumları, zamanlanmış çalıştırmalar) hiçbir zaman bir üyenin kişisel belirtecini kullanmaz:
 
-Bitbucket, **kullanıcı adı olarak hesap e-postanızla** ve parola olarak API token’ıyla kimlik doğrular; bu yüzden Bitbucket iletişim kutusu ikisini de ister. Bir Bitbucket deposunun, projesinin veya çalışma alanının **erişim token’ı** hiçbir kişiye ait değildir, bu yüzden bu iletişim kutusu onu reddeder: bunun yerine bir [otomasyon token’ı](#otomasyon-token-ekleme) olarak eklenir. Aynı durum GitLab **proje** ya da **grup erişim token’ı** için de geçerlidir: GitLab, token kaydedilmeden önce token’ın kime ait olduğunu sorar ve burada bir botun token’ı reddedilir.
+- **GitHub:** sunucunun ya da çalışma alanının **GitHub Uygulaması**nı (ya da Control Center Connect'i) kullanır.
+- **GitLab ve Bitbucket:** çalışma alanı yöneticileri, **Ayarlar → Çalışma alanı → Depolar** altında (depo başına) ya da **Ayarlar → Çalışma alanı → Entegrasyonlar → Otomasyon belirteçleri** altında (tüm forge için) bir **proje/grup erişim belirteci** (GitLab: `read_api`, `read_repository`, yazmalar için ayrıca `api`/`write_repository`) ya da **depo/proje/çalışma alanı erişim belirteci** (Bitbucket: depo okuma, ayrıca PR/depo yazma) ekler. Kişisel belirteçler burada reddedilir.
 
-Bir token'ı yenilemek için **Token'ı güncelle** düğmesine basın ve yenisini yapıştırın, ardından eskisini kod platformunda iptal edin. **Bağlantıyı kes**, onu her çalışma alanından kaldırır.
+## Bir GitHub App kurun (kendi uygulamalarınız)
 
-### Arka plan işleri
+Sunucunuz **Control Center Connect** kullanıyorsa bunu atlayabilirsiniz; paylaşılan App oturum açmayı yönetir. Kendi App'inizi kullanmak için (gözetimsiz çalıştırmaların push yapması ya da PR açması gerekiyorsa zorunludur):
 
-Arka planda çalışan, arkasında bir kişi olmayan işler (pull request yoklaması, yapay zeka inceleme yorumları, zamanlanmış ve webhook çalıştırmaları) kendi kimlik bilgisine ihtiyaç duyar:
+1. **Sunucu sahibi** olarak **Ayarlar → Sunucu → Tek oturum açma → Sağlayıcı uygulamaları → GitHub** bölümünü açın.
+2. İsterseniz bir GitHub **Kuruluşu** girin ve **GitHub uygulamamı oluştur** düğmesine tıklayın.
+3. GitHub'da onaylayın. Sunucu App kimliğini, özel anahtarı, istemci kimliğini ve istemci gizli anahtarını otomatik olarak saklar (tek kullanımlık bağlantı, 10 dakika içinde sona erer) ve kurulum sayfasını açar.
+4. Depolarınıza sahip hesabı ya da kuruluşu seçin ve **Tüm depolar** seçeneğini ya da belirli depoları seçin. (Yöneticiler kurulumları daha sonra **Ayarlar → Çalışma alanı → Entegrasyonlar → GitHub App kurulumları** altına ekleyebilir.)
 
-- **GitHub** sunucunun ya da çalışma alanının GitHub App'ini veya Control Center Connect'i kullanır. Bkz. [Kimlik bilginizin kime ait olduğu](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/#kimlik-bilginiz-kimin-adına-konuşur).
-- **GitLab** ve **Bitbucket** yalnızca deponun **otomasyon token'ını** kullanır. Token olmadan depodaki arka plan işleri duraklar ve depo erişim bildirimi bunu söyler. Kişisel token'ınız hiçbir zaman onun yerine geçmez.
+**Bir çalışma alanının kendi App'i (yönetici):** **Ayarlar → Çalışma alanı → Entegrasyonlar → Control Center Connect** altında **Kendi uygulamalarımı kullan** seçeneğini işaretleyin, **Uygula** düğmesine tıklayın ve **GitHub Uygulaması** kartını doldurun. Sunucu App'ine ya da Connect'e hiçbir zaman geri dönmez.
 
-Bir üyenin istediği işler (bir yorum, bir inceleme, onun için açılan bir ajan merge request’i) hâlâ o üyenin kendi token’ını kullanır.
+<details>
+<summary>GitHub App'i elle kaydedin ya da .env dosyasından ilk değerleri yükleyin</summary>
 
-## Otomasyon token ekleme
+Gerekli izinler: **Metadata** (Okuma), **Contents**, **Pull requests**, **Issues** (Okuma ve yazma), **Checks / Actions / Commit statuses / Organization members** (Okuma). Geri çağırma URL'si olarak `<server origin>/oauth/github/callback` kaydedin ve **Kullanıcı yetkilendirme belirteçlerinin süresini dolsun** seçeneğini açık bırakın. App kimliğini, RSA `.pem` özel anahtarını, Client ID ve Client secret değerlerini yapıştırdıktan sonra **Test** düğmesine tıklayın.
 
-Otomasyon token’larını yalnızca çalışma alanı yöneticileri görebilir ve değiştirebilir. Her token, kaydettiğinizde forge ile denetlenir: kişi gibi davranan bir token reddedilir (bir GitLab kişisel erişim token’ı, bir Atlassian API token’ı ya da birinin hesabına giriş yapan herhangi bir Bitbucket token’ı) ve depoyu okuyamayan bir token da reddedilir.
+Başsız kurulumlar için sunucunun `.env` dosyasından ilk değerleri bir kez yükleyin (sırları asla kabuk ortam değişkenlerine dışa aktarmayın; Docker'da `/app/bin/.env` yoluna bağlayın):
 
-- **Tek bir depo için:** **Ayarlar → Çalışma alanı → Depolar**’ı açın. **Otomasyon belirteçleri** kartı, her GitLab ve Bitbucket deposunu orada işlem yapan botla birlikte listeler: **Çalışma alanının belirtecini kullanır** ya da **Belirteç yok. Otomasyon burada duraklatıldı.** Deponun satırında **Token ekle**’ye basın.
-- **Bir forge’daki her depo için:** **Ayarlar → Çalışma alanı → Entegrasyonlar**’ı açın, **Otomasyon belirteçleri** kartını bulun ve GitLab ya da Bitbucket satırında **Token ekle**’ye basın. Token’ın okuyamadığı depolar, kaydettikten sonra adlandırılır ve duraklatılmış kalır.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-Deponun kendi token'ı, çalışma alanının token'ına göre önceliklidir. Arka plan işleri zaten duraklatılmışsa yöneticiler, depo erişim bildirimi üzerinde doğrudan **Token ekle** düğmesini de görür. **Token'ı güncelle** bir token'ı değiştirir; çöp kutusu düğmesi onu kaldırır ve token'ı kalmayan her depo duraklar. Forge, saklanan bir token'ı daha sonra reddederse (iptal edilmiş ya da süresi dolmuş), satırı bunu söyler ve o token'ın kapsadığı depolar siz değiştirene kadar duraklar.
+</details>
 
-| Forge         | Otomasyon token’ı                                                                                                                                                  | Nerede oluşturulur                                                  |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab**    | `read_api` ve `read_repository` yetkili bir **proje** ya da **grup erişim token’ı**; yorumlar, merge request’ler ve push’lar için `api` ve `write_repository` ekleyin | Proje ya da grup → Settings → Access tokens                         |
-| **Bitbucket** | Depo okuma yetkili bir **depo**, **proje** ya da **çalışma alanı erişim token’ı**; yorumlar ve pull request’ler için pull request yazma yetkisiyle birlikte (push’lar için depo yazma) | Depo, proje ya da çalışma alanı → Settings → Access tokens          |
+## Commit katkısı ve doğrulanmış imzalama
 
-GitLab işi token’ın bot kullanıcısı olarak gösterir; Bitbucket ise erişim token’ının adı altında gösterir.
+Başlattığınız işler **sizin** adınıza commit edilir (doğrulanmış forge e-postanızın altında); zamanlanmış ve webhook çalıştırmaları ise **Control Center botu** olarak commit eder (hiçbir zaman imzalanmaz).
 
-## Yalnızca kendi hesabınızın görebildiklerini görürsünüz
+**Ayarlar → Siz → Commit'ler** bölümünü açın:
 
-Bir deponun pull request’leri size yalnızca çalışma alanındaki rolünüz o depoya izin verdiğinde **ve kendi hesabınız o forge’da depoyu okuyabildiğinde** ulaşır. Çalışma alanı yöneticileri ve sahibi de aynı kuralı izler. Bazı depolar gizlendiğinde gelen kutusu ve PR kuyruğu kaç tane olduğunu ve nedenini söyler; ancak depoların adını vermez:
+- **Control Center’ı ortak yazar olarak belirt** seçeneğini değiştirin (yöneticiler çalışma alanı varsayılanını **Ayarlar → Çalışma alanı → Genel** altında ayarlar).
+- **Doğrulanmış commit'ler** altında **İmzalama anahtarı oluştur** düğmesine tıklayın ve ortak SSH anahtarını GitHub'da (**Ayarlar → SSH ve GPG anahtarları**) bir **Signing Key** olarak ya da GitLab'de (**Tercihler → SSH Keys**, kullanım türü **İmzalanıyor**) ekleyin. Bitbucket'a **eklemeyin**; orada SSH anahtarları aynı zamanda oturum açma anahtarı olarak kullanılır.
 
-- **3 depodaki pull request’leri de görmek için GitHub hizmetinde oturum aç**: bu forge’u burada henüz bağlamadınız. Oturum açın, depolar görünür
-- **GitHub hesabın göremediği için 3 depo gizlendi**: forge’da erişimi olan birinden yardım isteyin
-- **Bu çalışma alanında erişimin olmadığı için 3 depo gizlendi**: bir çalışma alanı yöneticisinden erişim isteyin
-- **3 depoya daha erişimin kontrol ediliyor…**: Control Center hesabınızın neleri okuyabildiğini doğrularken kısa bir süre görünür
+Özel anahtar sunucuda kalır; **Anahtarı sil** seçeneği imzalamayı hemen durdurur.
 
-Kod da aynı kuralı izler. Bir deponun dosyalarını, diff'lerini, aramasını ya da üzerindeki bir terminali açmak için bu çalışma alanında o depoya ait izne ve kendi forge hesabınızın depoyu okuyabilmesine ihtiyacınız vardır; çalışma alanı yöneticileri de öyle, yalnızca sunucu sahibi muaftır. Göremediğiniz bir pull request'e ait inceleme alanları ve pipeline çalıştırmaları da sizden gizlenir. Bkz. [Kod forge'u izler](/tr-TR/kilavuz/kavramlar/yetkilendirme/#kod-kod-barındırıcısını-izler).
+## Forge özelliklerinin karşılaştırması
 
-## Karma çalışma alanları
+Üçü de PR'ları listelemeyi ve açmayı, diff'leri, satır içi ve üst düzey yorumları, incelemeleri, birleştirmeyi ve kapatmayı destekler (GitLab bunlara merge request der).
 
-Control Center kim olduğunuzu **her forge için ayrı** bilir; bu yüzden "benden inceleme bekleniyor" ve "bana ait" görünümleri her depo için doğru çalışır. Bir forge kapalıysa, hız sınırına takıldıysa ya da bağlı değilse diğerleri etkilenmez. Sunucunun artık ulaşamadığı bir depo listeden düşer ve **depo erişim bildirimi** onu düzeltme adımıyla birlikte adlandırır: GitHub App'i deponun kuruluşuna yükleyin, depoyu App'in depolarına ekleyin, askıya alınmış bir kurulumu yeniden etkinleştirin, sorumlu üyenin yeniden oturum açmasını sağlayın ya da bir GitLab veya Bitbucket deposu için otomasyon token'ı ekleyin.
+| Özellik | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Bekleyen (toplu) incelemeler | Evet | Evet | Hayır |
+| Değişiklik iste | Evet | Evet | Evet |
+| Yeniden inceleme iste / konuları çöz / görüntülenme durumunu eşitle | Evet | Hayır | Hayır |
+| Tepkiler / ekip incelemecileri / taslak PR'lar / etiketler | Evet | Evet | Hayır |
+| PR üzerinde CI durumu | Evet | Evet | Evet |
+| CI iş günlüklerine ayrıntılı bakma | Evet | Evet | Hayır |
+| CI'yi yeniden çalıştırma / çakışma çözümü / PR yığınları / bildirim yoklaması | Evet | Hayır | Hayır |
+| Sunucu tarafında PR head ref | Evet | Evet | Hayır |
 
-## Her forge neler yapabilir
-
-Her forge temel döngüyü destekler: pull request'leri listelemek ve açmak, diff'leri okumak, satır içi ve üst düzey yorum yapmak, incelemek, birleştirmek ve kapatmak. GitLab, pull request'e **merge request** adını verir. Bunun ötesinde forge'lar birbirinden farklıdır ve Control Center, bir forge'ın yapamadığı şeyi gizler:
-
-| Yetenek                                          | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Toplu (bekleyen) incelemeler                     |   ✓    |   ✓    |     —     |
-| Değişiklik isteme                                |   ✓    |   ✓    |     ✓     |
-| Bir incelemeyi yeniden iste       |   ✓    |   —    |     —     |
-| Yorum dizilerini çözümle          |   ✓    |   —    |     —     |
-| Dosya başına “görüldü” durumunun eşitlenmesi     |   ✓    |   —    |     —     |
-| Emoji tepkileri                                  |   ✓    |   ✓    |     —     |
-| Ekip / grup inceleyicileri                       |   ✓    |   ✓    |     —     |
-| Önerilen inceleyiciler                           |   ✓    |   —    |     ✓     |
-| Taslak / incelemeye hazır         |   ✓    |   ✓    |     —     |
-| Etiketler                         |   ✓    |   ✓    |     —     |
-| PR’daki CI sonuçları                             |   ✓    |   ✓    |     ✓     |
-| Bir CI işinin adımlarına/loglarına inebilme      |   ✓    |   ✓    |     —     |
-| CI'yi yeniden çalıştır            |   ✓    |   —    |     —     |
-| Birleştirme çakışmalarını çöz     |   ✓    |   —    |     —     |
-| Yığılmış pull request’ler                        |   ✓    |   —    |     —     |
-| PR açıklama şablonları                           |   ✓    |   ✓    |     —     |
-| Bildirim yoklaması                               |   ✓    |   —    |     —     |
-| Zengin kullanıcı profilleri                      |   ✓    |   ✓    |     —     |
-| Sunucu tarafında PR head ref                     |   ✓    |   ✓    |     —     |
-
-Bir yetenek eksikse özellik dürüstçe geriler:
-
-- **Görüldü durumu** yine çalışır, ama yalnızca onu ayarladığınız cihazda.
-- Bitbucket’ta **toplu incelemeler** yorum yorum gönderilir; böylece inceleyiciler onları hepsi bir anda değil, tek tek gelirken görür.
-- Bitbucket’ta **PR head ref olmaması**, bir pull request’i checkout etmenin kaynak dalını adıyla çekmesi anlamına gelir; bu da o dal silindiğinde başarısız olur.
-
-## Sorun giderme
-
-### GitLab veya Bitbucket deposunda arka plan işleri duraklatılmış
-
-Depoda onu okuyabilen bir otomasyon token’ı yok. Bir çalışma alanı yöneticisi depo için ya da tüm çalışma alanı için bir tane ekler; bkz. [Otomasyon token ekleme](#otomasyon-token-ekleme). Kendi kişisel token’ınız bunu devreye sokmaz: arka plan işleri hiçbir zaman bir üyenin token’ını kullanmaz.
-
-### Bir GitLab ya da Bitbucket token’ı kabul ediliyor ama sonraki istekler başarısız oluyor
-
-Kaydetme, token'ın kapsamlarını değil, token'ın arkasındaki hesabı denetler. Token'ın kapsamlarını ve son kullanma tarihini forge üzerinde kontrol edin. Bitbucket için Atlassian hesap e-postanızı API token'ıyla birlikte girin.
-
-### Bir depo kaydolmuyor
-
-Kayıt için üçünün de olması gerekir: yol bir git çalışma ağacının içinde olmalı, bir `origin` remote’u bulunmalı ve bu remote github.com, gitlab.com ya da bitbucket.org adresini göstermeli. Ayrıca `origin`, bağladığınız depo olmalıdır; çalışma alanının kendi depolama alanının dışındaki bir klasörü yalnızca sunucu sahibi bağlayabilir. Bkz. [Bir çalışma alanına depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/).
-
-### Bir iznim var ama depo hesabımın okuyamadığını söylüyor
-
-Kendi forge hesabınız o depoyu okuyamıyor, bu yüzden çalışma alanının izni ne olursa olsun kodu size kapalıdır. Yukarıdaki **Kod barındırma** altında forge’da oturum açın ya da forge’da depoya erişim isteyin.
-
-### “Kod barındırma erişiminiz doğrulanamadı”
-
-Erişiminizi kontrol etmek için forge’a ulaşılamadı; bu yüzden Control Center tahmin yürütmek yerine reddetti. Biraz sonra yeniden deneyin.
-
-### Bir depo artık farklı bir depoyu gösteriyor
-
-Bu yolun arkasındaki depo değişti: silinip yeniden oluşturuldu ya da taşınıp yerine bir başkası konuldu. Bir çalışma alanı yöneticisi bildirimde ya da deponun satırında **Yeniden bağla** düğmesine tıklayana kadar Control Center ona hiçbir şey göndermez. Basit bir yeniden adlandırma ya da devir kendiliğinden izlenir ve bu uyarıyı hiç göstermez.
+Herhangi bir GitHub kullanıcısının ya da ekibinin avatarına tıklayarak profilini ve çalışma alanı PR geçmişini açın (`/users/<login>`, `/teams/<org>/<team>`). GitHub, Claude, OpenAI ya da Kimi kesinti bildirdiğinde başlık çubuğunda bir durum çipi de görünür.
 
 ## İlgili kılavuzlar
 
-- [Bir çalışma alanına depo ekleme](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/)
-- [GitHub entegrasyonunu kurma](/tr-TR/kilavuz/nasil-yapilir/github-entegrasyonu/)
-- [Bir PR’ı inceleme ve birleştirme](/tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme/)
-- [Gelen kutunuzu triyaj etme](/tr-TR/kilavuz/nasil-yapilir/gelen-kutusu-triyaji/)
+- [Depoları ekleyin ve kodu arayın](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/)
+- [PR'ları inceleme ve birleştirme](/tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme/)
+- [Control Center Connect'i barındırın](/tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma/)
+
+## İlgili kavramlar
+
+- [İzinler, roller ve SSO](/tr-TR/kilavuz/kavramlar/yetkilendirme/)
+- [Control Center Connect referansı](/tr-TR/kilavuz/referans/connect/)

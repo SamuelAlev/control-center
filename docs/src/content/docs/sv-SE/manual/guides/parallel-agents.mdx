@@ -1,68 +1,71 @@
 ---
-title: Kör agenter parallellt
-description: Skicka ut flera agenter samtidigt och se till att deras arbete inte krockar.
+title: Kör agenter parallellt och tillsammans
+description: Undvik filkollisioner med separata ytor, låt agenter fråga och delegera till varandra, eller styr bakgrundsarbetare med `/vibe`.
 slug: sv-SE/handbok/how-to-guider/parallella-agenter
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## Isoleringsenheten är ytan, inte agenten
+Eftersom varje yta får en egen isolerad kopia och gren av dina repositorier är **ytan den isolerade enheten**, inte agenten.
 
-Varje yta får sin egen copy-on-write-utcheckning av sina arkiv, på sin egen gren.
+- **Olika ytor** = separata checkouts och grenar (säkert för parallella ändringar).
+- **Samma yta** = delad checkout och gren (bra för samarbete, t.ex. när en agent redigerar medan en annan granskar; samtidiga skrivningar till samma fil skriver över varandra).
 
-- Två agenter i **olika ytor** arbetar i olika utcheckningar, på olika grenar.
-- Två agenter i **samma yta** arbetar i samma utcheckning, på samma gren. De kan skriva samma filer samtidigt.
+## Välj rätt mönster
 
-Regeln som följer: **en yta per parallell uppgift.**
+| Mål | Använd |
+| --- | --- |
+| Oberoende kodningsuppgifter samtidigt | **Separata ytor**, en per uppgift |
+| Två agenter som diskuterar eller redigerar och granskar en ändring | **En yta**, där båda `@`-nämns |
+| En agent som styr flera parallella deluppgifter | **Vibe-läge** (`/vibe`) |
+| Fast fan-out-arbetsflöde (t.ex. PR-granskning) | En [pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/) eller [orkestrering](/sv-SE/handbok/how-to-guider/plan-studio/) |
 
-## Kör uppgifter parallellt — separata ytor
+Se allt som körs i arbetsytan under **Observability → Live**, där du kan inspektera transkript och stoppa enskilda körningar.
 
-1. Öppna en yta med agent A och skicka en uppgift till den.
-2. Öppna en andra yta med agent B och skicka en annan uppgift till den.
+### Undvik sammanslagningskonflikter
 
-## Samarbeta i en yta — flera omnämnanden
+Ge varje agent en egen modul- eller filomfattning, och kontrollera beroenden i [kodgrafen](/sv-SE/handbok/how-to-guider/lagg-till-repos/#sök-i-kod-med-kodgrafen) först. Kollisioner mellan ytor visar sig som vanliga Git-sammanslagningskonflikter när den andra PR:en slås ihop.
 
-I en och samma yta kan du @-nämna fler än en agent:
+## Agenter som frågar och delegerar till varandra
 
+Agenter behöver inte pollera eller sitta sysslolösa och vänta på teammedlemmar. När en agent behöver hjälp anropar den:
+
+- **`ask_agent`:** väntar på ett svar (standard 600 s, högst 1 800 s) eller körs **i bakgrunden**. När den är klar (eller har misslyckats eller löpt ut efter 24 timmar) väcks den som frågade en gång med resultatet.
+- **`consult_agent`:** lägger till den bäst matchande specialisten efter skills till ytan och skickar en kort uppgift.
+- **`request_peer_review`:** begär en andra åsikt om ett granskningsfynd.
+- **`send_to_agent`:** skickar ett envägsmeddelande.
+- **`delegate_task`:** skapar ett spårat underärende tilldelat en annan agent och väcker delegeraren när det avslutas.
+- **`agent_activity`:** inspekterar vad en annan agent gör utan att väcka den.
+
+Visa och avbryt väntande frågor i konversationens avsnitt **Allmänt → Frågor** (**Avbryt fråga** förhindrar att frågeställaren väcks; det stoppar inte svararens körning).
+
+**Gränser som servern tillämpar:**
+
+| Gräns | Värde |
+| --- | --- |
+| Högsta kedjedjup för frågor och delegeringar | 3 |
+| Väntande frågor per frågande agent / per mottagande agent | 10 / 20 |
+| Meddelanden mellan valfritt par av agenter | 10 per minut |
+
+Delegering blockerar också cykler och ger aldrig mer autonomi eller budget än den delegerande agenten har.
+
+## Styr bakgrundsarbetare (`/vibe`)
+
+I **vibe-läge** (endast inbyggd adapter) blir konversationens agent en **regissör** med skrivskyddade verktyg plus fem arbetarverb. Den skriver instruktioner och verifierar ändrade filer medan upp till **8 bakgrundsarbetare** sköter redigeringen.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Båda agenterna skickas ut parallellt och strömmar in i samma yta, märkta med avsändare. Eftersom de delar ytans utcheckning använder du det här för samarbete — en som skriver, en som läser, eller två agenter som resonerar om samma träd — inte för två oberoende redigeringar.
-
-## Utskick från en pipeline
-
-Den inbyggda pipelinen `pr_review` är det medföljande exemplet på ett utskick: flera granskarnoder körs samtidigt från en enda trigger, och en **Consolidate (join)**-nod samlar deras fynd i en rapport. Kör den från pipelines-skärmen så skickas varje granskare ut parallellt. Se [Skapa en pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/) för att rita din egen.
-
-:::caution[Att tilldela ett ärende skickar inte ut något]
-Att tilldela ett ärende till en agent registrerar ägarskap. Det enda undantaget är ett ärende som tilldelas ett _team_, vilket väcker teamets ledare.
-:::
-
-## Se dem köra
-
-**Observability → Live** visar arbetsytans agenter medan de körs, med vad var och en gör, dess tokens och kostnad och en kontroll för att stoppa den.
-
-## Hantera konflikter
-
-Mellan ytor ligger varje yta på sin egen gren, så en kollision visar sig som en vanlig Git-mergekonflikt när du slår ihop den andra pull requesten.
-
-Inom en och samma yta finns ingen grengräns och inget lås: agenterna skriver samma filer live, och den som förlorar skrivs helt enkelt över.
-
-För att minska kollisioner i båda fallen:
-
-- Ge varje agent ett eget område — olika filer, olika moduler.
-- Använd kodgrafen för att kontrollera vad en ändring rör innan du skickar ut. Se [Sök kod med kodgrafen](/sv-SE/handbok/how-to-guider/sok-kod/).
-
-Varje agent som körs förbrukar sina egna modelltokens, och en vanlig interaktiv tur har ingen utgiftsgräns. Se [Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/).
+Arbetare startar utan konversationshistorik, så bra instruktioner anger exakta filer, kommandon och vad som menas med „klart”. Arbetare avslutas när körningen avslutas och följer samma skyddsregler och godkännandefrågor. För sekventiella steg som beror på varandra, använd en [pipeline](/sv-SE/handbok/how-to-guider/skapa-pipeline/) eller [Plan Studio](/sv-SE/handbok/how-to-guider/plan-studio/) i stället.
 
 ## Relaterade guider
 
-- [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/)
-- [Bygg ett agentteam](/sv-SE/handbok/how-to-guider/bygg-agentteam/)
-- [Hantera kostnader](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
-- [Läs om Observability](/sv-SE/handbok/how-to-guider/observerbarhet/)
-- [Lägg till repos i en arbetsyta](/sv-SE/handbok/how-to-guider/lagg-till-repos/)
+- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
+- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Scheman och händelseväckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/)
+- [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
 
 ## Relaterade koncept
 
-- [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/)
-- [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)
+- [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/)
+- [Ärenden, pipelines och orkestrering](/sv-SE/handbok/koncept/arenden/)

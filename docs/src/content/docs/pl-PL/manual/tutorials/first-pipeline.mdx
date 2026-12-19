@@ -1,79 +1,48 @@
 ---
 title: Zbuduj pierwszy potok
-description: Utwórz potok, przydziel mu pokój i krok agenta, a następnie uruchom przebieg.
+description: Utwórz prosty dwuetapowy potok, zapisz go i uruchom ręcznie.
 slug: pl-PL/podrecznik/samouczki/pierwszy-potok
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Co zbudujesz
+import { Steps } from '@astrojs/starlight/components';
 
-Po ukończeniu tego samouczka będziesz mieć:
+**Co zbudujesz:** zapisany przepływ pracy, który otwiera rozmowę w repozytorium i uruchamia kontrolę jakości kodu przez agenta, za każdym razem gdy go uruchomisz.
 
-- Zapisany potok, który otwiera rozmowę w jednym z Twoich repozytoriów i uruchamia w niej agenta
-- Jeden ukończony przebieg, z widoczną pracą agenta krok po kroku
+**Wymagania wstępne:** ukończony [Wyślij pierwszego agenta](/pl-PL/podrecznik/samouczki/pierwszy-agent/), ze skonfigurowanym agentem i zarejestrowanym repozytorium.
 
-Wymagania wstępne: ukończony [Wyślij pierwszego agenta](/pl-PL/podrecznik/samouczki/pierwszy-agent/), czyli agent z adapterem i modelem, oraz repozytorium podłączone do obszaru roboczego.
+<Steps>
 
-## Krok 1: Utwórz potok
+1. **Utwórz potok**
 
-1. Przejdź do **Ustawienia → Obszar roboczy → Potoki**
-2. Kliknij **Nowy potok**
-3. Naciśnij **Zmień nazwę** (ołówek obok tytułu) i nadaj mu nazwę `code_quality_check`
+   Przejdź do **Ustawienia → Obszar roboczy → Potoki**, kliknij **Nowy potok**, kliknij ikonę ołówka (**Zmień nazwę**) i nadaj nazwę `code_quality_check`.
 
-**Punkt kontrolny.** Płótno zawiera jeden wyzwalacz **Uruchomienie ręczne**. Jest już włączony, więc potok można uruchomić ręcznie.
+   Tablica zaczyna się od już włączonego wyzwalacza **Uruchomienie ręczne**.
 
-## Krok 2: Otwórz rozmowę
+2. **Dodaj krok Open conversation**
 
-Kroki agenta działają w pokoju, który przebieg najpierw otwiera.
+   Przeciągnij **Open conversation** z **Biblioteki węzłów** na tablicę i połącz z nim port wyjściowy **Uruchomienie ręczne**. Wybierz węzeł, w sekcji **Repozytoria do sklonowania** wybierz swoje repozytorium, a w polu **Gałąź (domyślna)** wpisz jego domyślną gałąź (np. `main`).
 
-1. Przeciągnij **Open conversation** z **Biblioteki węzłów** na płótno
-2. Przeciągnij od portu wyjściowego po prawej krawędzi **Uruchomienie ręczne** na nowy węzeł
-3. Zaznacz **Open conversation**, a potem w polu **Repozytoria do sklonowania** wybierz swoje repozytorium i wpisz jego domyślną gałąź, na przykład `main`, w polu **Gałąź (domyślna)**
+3. **Dodaj krok Custom prompt**
 
-**Punkt kontrolny.** Przewód biegnie od **Uruchomienie ręczne** do **Open conversation**.
+   Przeciągnij **Custom prompt** na tablicę i połącz z nim **Open conversation**. Wybierz węzeł i ustaw:
+   - **Agent:** swojego agenta z poprzedniego samouczka
+   - **Szablon promptu:** `Review the code in this repository for quality issues. List what you find.`
 
-## Krok 3: Dodaj krok agenta
+4. **Zapisz**
 
-1. Przeciągnij **Custom prompt** na płótno
-2. Przeciągnij od portu wyjściowego **Open conversation** na niego
-3. Zaznacz **Custom prompt** i ustaw:
-   - **Agent**: swojego agenta z poprzedniego samouczka
-   - **Szablon promptu**: „Przejrzyj kod w tym repozytorium pod kątem problemów z jakością. Wypisz, co znajdziesz.”
+   Kliknij **Zapisz** w nagłówku. Etykieta **Niezapisane zmiany** znika.
 
-**Punkt kontrolny.** Pole **Przestrzeń** w węźle pokazuje **Otwarte przez Open conversation**.
+5. **Uruchom i obserwuj**
 
-## Krok 4: Zapisz
+   Kliknij **Potoki** na pasku bocznym, kliknij **Uruchom potok**, wybierz `code_quality_check` i kliknij **Uruchom potok** w formularzu.
 
-Naciśnij **Zapisz** w nagłówku edytora.
+   Kliknij krok **Custom prompt** na grafie uruchomienia, aby na żywo obserwować **Aktywność agenta**, a po zakończeniu przeczytać końcowe **Wyjście**.
 
-**Punkt kontrolny.** Podpis **Niezapisane zmiany** znika.
-
-## Krok 5: Uruchom go
-
-1. Kliknij **Potoki** na pasku bocznym
-2. Kliknij **Uruchom potok** w nagłówku
-3. Wybierz `code_quality_check` na lewej szynie
-4. Kliknij **Uruchom potok** w formularzu — Twój potok nie deklaruje żadnych danych wejściowych, więc nie ma czego wypełniać
-
-**Punkt kontrolny.** Powiadomienie typu toast potwierdza rozpoczęcie uruchomienia, a Control Center otwiera szczegóły uruchomienia.
-
-## Krok 6: Obserwuj agenta
-
-Kliknij krok **Custom prompt** na grafie, aby otworzyć jego panel:
-
-- **Aktywność agenta** pokazuje przebieg agenta z zapisem na żywo tego, co czyta i zapisuje
-- **Wyjście** zawiera to, co agent przekazał po zakończeniu
-
-**Punkt kontrolny.** Każdy krok widnieje jako ukończony, a wyjście kroku zawiera recenzję agenta.
+</Steps>
 
 ## Podsumowanie
 
-Utworzyłeś potok, przydzieliłeś mu pokój w swoim repozytorium, dodałeś krok agenta, zapisałeś go, uruchomiłeś przebieg i obserwowałeś pracę agenta.
+Zbudowałeś, zapisałeś i uruchomiłeś powtarzalny przepływ pracy. Większe potoki dodają rozgałęzienia, równoległe kroki, pętle i bramki zatwierdzania przez człowieka, wszystkie według tego samego wzorca: krok i połączenie.
 
-Potoki bywają znacznie większe — routery warunkowe, równoległe gałęzie, węzły złączeń, rozgałęzienia for-each, bramki dla człowieka — ale ich kształt nigdy się nie zmienia: kroki w DAG, przekazujące stan.
-
-**Dalej:** [Połącz Slack z obszarem roboczym](/pl-PL/podrecznik/samouczki/pierwszy-most-czatu/), ostatni samouczek w tej serii.
-
-- [Skonfiguruj wyzwalacze potoków](/pl-PL/podrecznik/poradniki/wyzwalacze-potokow/), aby uruchamiać potoki na podstawie zdarzeń lub harmonogramu
-- [Potoki i automatyzacja](/pl-PL/podrecznik/koncepcje/potoki/) — model, który za tym stoi
-- [Rodzaje kroków potoku](/pl-PL/podrecznik/dokumentacja-referencyjna/kroki-potoku/) — każdy typ kroku
+**Dalej:** poznaj [Przewodniki](/pl-PL/podrecznik/poradniki/) dotyczące codziennych zadań lub sprawdź [Potoki i wyzwalacze](/pl-PL/podrecznik/poradniki/tworzenie-potoku/), aby uruchamiać potoki automatycznie według harmonogramów i zdarzeń.

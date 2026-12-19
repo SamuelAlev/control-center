@@ -1,73 +1,48 @@
 ---
 title: Granska din första pull request
-description: Öppna en PR i arbetsbänken, läs diffen, kommentera, godkänn och slå ihop.
+description: Öppna en pull request, läs dess diff, lämna en kommentar på en rad, godkänn och slå ihop.
 slug: sv-SE/handbok/guider/forsta-pr
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Det här bygger du
+import { Steps } from '@astrojs/starlight/components';
 
-I slutet av den här guiden har du:
+**Vad du bygger:** en komplett granskning av en pull request, från att läsa diffen till sammanslagning, utan att lämna Control Center.
 
-- Öppnat en pull request i Control Centers PR-arbetsbänk
-- Läst dess diff och lämnat en kommentar i raden
-- Skickat in ett granskningsutfall
-- Slagit ihop PR:en
+**Förkunskaper:** [Starta din första agent](/sv-SE/handbok/guider/forsta-agent/) slutförd, plus en öppen PR i ett registrerat repositorium som någon annan har öppnat (knappen **Granskning** är dold på dina egna PR:er) och skrivåtkomst för att slå ihop.
 
-Förkunskaper: [Starta din första agent](/sv-SE/handbok/guider/forsta-agent/) slutförd, och en öppen pull request på ett arkiv som är registrerat i den här arbetsytan och som någon annan har öppnat: knappen **Granskning** är dold på dina egna pull requests. För att slå samman behöver du skrivåtkomst till arkivet.
+<Steps>
 
-## Steg 1: Öppna pull requesten
+1. **Öppna PR:en**
 
-1. Klicka på **Pull requests** i sidofältet
-2. Hitta din PR och klicka på den
+   Klicka på **Pull requests** i sidofältet och välj din PR. Den öppnas på **Översikt** bredvid **Diff**, **Källkontroll**, **Chatt** och **Åtgärder**. Sidopanelen innehåller **Granskning**, **Slå samman**, status, granskare, kontroller och ändrade filer.
 
-**Kontrollpunkt.** Pull requesten öppnas på fliken **Översikt**, bredvid **Diff**, **Källkontroll**, **Chatt** och **Åtgärder**. Sidopanelen visar **Granskning** och **Slå samman** överst, följt av pull requestens status, granskare, kontroller och ändrade filer.
+2. **Läs diffen**
 
-## Steg 2: Läs diffen
+   Öppna fliken **Diff**. Tryck på `J` / `K` för att hoppa mellan filer och på `V` för att markera en fil som granskad (den tonas ned i filträdet).
 
-Öppna fliken **Diff**. Tryck på `J` och `K` för att flytta mellan filerna och på `V` för att markera filen du har läst som granskad.
+3. **Lämna en kommentar på en rad**
 
-**Kontrollpunkt.** Filerna du markerade tonas in i filträdet till vänster.
+   För muspekaren över en rad i diffen, klicka på `+` i marginalen, skriv din återkoppling och klicka på **Starta en granskning**. Tråden visar **Väntande granskning** — den publiceras inte på GitHub förrän du skickar in den i nästa steg.
 
-## Steg 3: Lämna en kommentar i raden
+4. **Skicka in din granskning**
 
-1. Håll muspekaren över en rad i diffen: ett litet `+` visas i kanten
-2. Klicka på det för att kommentera just den raden
-3. Skriv din feedback och klicka på **Starta en granskning**
+   Klicka på **Granskning** överst i sidopanelen, skriv en valfri sammanfattning (utkast sparas automatiskt) och klicka på **Godkänn**. Din kommentar på raden publiceras tillsammans med godkännandet.
 
-**Kontrollpunkt.** Tråden visar **Väntande granskning**.
+5. **Slå samman**
 
-:::caution[En köad kommentar finns inte på GitHub ännu]
-En kommentar som läggs till med **Starta en granskning** skickas först när du skickar in granskningen i steg 4.
-:::
+   Klicka på **Slå samman**, välj **Squasha och slå samman**, redigera commit-titeln/beskrivningen vid behov och klicka på **Slå samman pull request**. Eventuella hinder (misslyckade kontroller, väntande granskningar) visas innan du bekräftar.
 
-## Steg 4: Skicka in en granskning
+   :::caution[Sammanslagning går inte att ångra]
+   Sammanslagning uppdaterar repositoriet på GitHub och kan inte ångras från Control Center.
+   :::
 
-1. Klicka på **Granskning** överst i sidopanelen
-2. Skriv en sammanfattning i kommentarsfältet. Den sparas som ett utkast, så du kan stänga den och komma tillbaka.
-3. Klicka på **Godkänn**
+</Steps>
 
-**Kontrollpunkt.** Knappen visar nu **Godkänd**, och din kommentar i raden publiceras tillsammans med granskningen.
-
-## Steg 5: Slå ihop
-
-1. Klicka på **Slå samman** överst i sidopanelen
-2. Välj **Squasha och slå samman**
-3. Redigera den förifyllda commit-titeln och commit-beskrivningen om du vill
-4. Klicka på **Slå samman pull request**
-
-Allt som fortfarande står i vägen, till exempel ”Kontroller misslyckas” eller ”Vissa granskningar väntar”, listas innan du bekräftar.
-
-:::caution[Sammanslagning går inte att ångra]
-Sammanslagning ändrar arkivet på GitHub och kan inte ångras från Control Center.
-:::
-
-**Kontrollpunkt.** Meddelandet ”Pull request sammanslagen” visas och pull requestens status visar **Sammanslagen**.
-
-Om du vill att agenter ska granska en pull request åt dig, se [Använd AI-driven granskning](/sv-SE/handbok/how-to-guider/ai-granskning/).
+Om du vill låta AI-agenter granska PR:er innan du gör det, se [Granska och slå ihop pull requests](/sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr/#ai-driven-granskning).
 
 ## Sammanfattning
 
-Du öppnade en PR i arbetsbänken, läste diffen, lämnade en kommentar i raden, godkände den och slog ihop — utan att lämna appen.
+Du öppnade en PR, gick igenom diffen, lämnade en kommentar på en rad, godkände den och slog ihop den från en och samma arbetsbänk.
 
 **Nästa:** [Bygg din första pipeline](/sv-SE/handbok/guider/forsta-pipeline/) för att automatisera arbetsflöden i flera steg.

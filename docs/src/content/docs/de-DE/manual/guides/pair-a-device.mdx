@@ -1,52 +1,44 @@
 ---
-title: Ein Gerät koppeln
-description: Kopple dein Telefon (oder einen zweiten Browser oder Desktop) mit deinem Control Center-Server, damit du die Flotte aus der Ferne verfolgen kannst.
+title: Telefon-App und Gerätekopplung
+description: Koppele dein Telefon oder einen anderen Client per QR-Code, aktiviere Benachrichtigungen und genehmige Aktionen, chatte und prüfe PRs unterwegs.
 slug: de-DE/handbuch/anleitungen/geraet-koppeln
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Koppele ein Telefon, einen zweiten Browser oder eine andere Desktop-App mit deinem Server. Wie die Verbindung funktioniert und welches Sicherheitsmodell dahintersteht, steht unter [Fernsteuerung und Mobil](/de-DE/handbuch/konzepte/fernsteuerung/).
+Koppele dein Telefon, einen zweiten Browser oder einen anderen Desktop über **Einstellungen → Du → Deine Geräte** (Desktop- oder Web-App erforderlich; ein gekoppeltes Telefon kann keine Geräte koppeln oder widerrufen).
 
-## Voraussetzungen
+Auf dem Telefon muss nichts installiert werden: Der QR-Code öffnet die Web-App **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) oder dein selbst gehostetes `cc-remote`).
 
-- Ein Desktop- oder Web-Client, der mit deinem Server verbunden ist, und ein eingerichteter Arbeitsbereich. Ein gekoppeltes Telefon kann keine Geräte koppeln oder widerrufen.
-- Der Server ist von dem Gerät aus erreichbar, das du koppelst. Im selben Netz funktioniert das von selbst; von weiter weg trägt das Relay den Verkehr. Antwortet das Panel mit **Nicht erreichbar** statt mit einem QR oder Zugangsdaten, veröffentliche zuerst einen Weg: **Diesen Server teilen** unter **Einstellungen → Server → Verbindung und Status** oder die Option `--public-url` des Servers (siehe [Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/)).
-- Für ein Telefon: nichts zu installieren. Der QR öffnet die Web-App **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) standardmäßig oder deine eigene Kopie aus dem Image `cc-remote`).
+## Ein Gerät koppeln
 
-## Schritt 1: Den Kopplungsbereich öffnen
+1. Öffne **Einstellungen → Du → Deine Geräte** und klicke auf **Neuen Client koppeln**.
+2. Gib eine Bezeichnung ein (z. B. `My phone`), wähle **Telefon**, **Webbrowser** oder **Desktop-App** und klicke auf **Koppeln**.
+   - **Telefon:** scanne den QR-Code (oder kopiere den Link). Bestätige **Mit diesem Server verbinden?**, nachdem du den Fingerabdruck geprüft hast.
+   - **Browser / Desktop:** öffne den Link oder füge ihn unter **Kopplungslink einfügen** ein (oder gib Geräte-ID und Kopplungsschlüssel ein).
+3. Wenn das Panel **Nicht erreichbar** anzeigt, aktiviere **Diesen Server teilen** unter **Einstellungen → Server → Verbindung und Status** oder setze `--public-url` auf `cc_server`.
 
-Öffne **Einstellungen → Du → Deine Geräte**. Dort stehen die Clients, die mit deinem Konto auf diesem Server gekoppelt sind.
-
-## Schritt 2: Einen neuen Client koppeln
-
-Klicke in der Kopfzeile der Seite auf **Neuen Client koppeln**, gib eine
-Bezeichnung ein (z. B. „Mein Telefon“), wähle den Typ — **Webbrowser**,
-**Desktop-App** oder **Telefon** — und klicke auf **Koppeln**.
-
-- Bei einem **Telefon** erscheint ein QR-Code. Scanne ihn mit der Kamera des Telefons, oder kopiere den Link und öffne ihn in einem beliebigen Browser. Er richtet die Remote-App auf deinen Server aus und trägt die Zugangsdaten.
-- Bei einem **Browser** oder **Desktop** kopierst du stattdessen den angezeigten Link (oder die Geräte-ID und den Kopplungsschlüssel) in den neuen Client. Öffne den Link in einem Browser oder füge ihn in der Desktop-App unter **Kopplungslink einfügen** ein.
-
-Das Telefon fragt **Mit diesem Server verbinden?**, bevor es etwas speichert. Vergleiche den Fingerabdruck des Servers mit einer vertrauenswürdigen Quelle, bevor du bestätigst.
-
-:::caution[Ein gescannter QR gewährt sofort Zugriff]
-Es gibt keinen Freigabeschritt: Ein ausgestelltes Gerät ist ab dem Moment der Erstellung aktiv. Behandle den QR und den Kopplungsschlüssel wie ein Passwort und widerrufe alles, was du nicht weitergeben wolltest.
+:::caution[Kopplungslinks wie Passwörter behandeln]
+Ein gescannter QR-Code gewährt sofort Zugriff, ohne weitere Freigabe. Zugangsdaten verfallen nach **30 Tagen**. Nutze **Umbenennen** oder **Widerrufen** (beendet laufende Sitzungen innerhalb von Sekunden) unter **Einstellungen → Du → Deine Geräte**.
 :::
 
-Um das Telefon ab jetzt zu verwenden, siehe [Control Center auf deinem Telefon verwenden](/de-DE/handbuch/anleitungen/telefon-nutzen/).
+## Die Telefon-App (Remote) nutzen
 
-## Gekoppelte Geräte verwalten
+Füge die Seite über das Browser-Menü dem **Home-Bildschirm** deines Telefons hinzu (unter iOS/iPadOS für Benachrichtigungen erforderlich). Das Telefon wechselt Arbeitsbereiche unabhängig von deinem Desktop und hat keine Terminals, Editoren oder Rigs.
 
-Unter **Einstellungen → Du → Deine Geräte** kannst du ein Gerät **Umbenennen** oder eines **Widerrufen**, dem du nicht mehr traust, etwa ein verlorenes Telefon. Widerrufen beendet seine aktive Sitzung innerhalb weniger Sekunden und lässt sich nicht rückgängig machen; koppele das Gerät erneut, um es wiederherzustellen.
+Untere Tabs: **Posteingang**, **Tickets**, **Chat**, **PRs**, **Kalender** und **News**.
 
-Zugangsdaten laufen 30 Tage nach ihrer Ausstellung ab, egal ob sie hier oder mit `cc_server pair` erstellt wurden. Koppele erneut, um neue zu erhalten.
+- **Benachrichtigungen aktivieren:** tippe auf das Einstellungssymbol → **Hintergrundbenachrichtigungen → Benachrichtigungen aktivieren** und wähle dann Kategorien (**Agenten**, **Nachrichten**, **Tickets**, **Pull Requests**, **Kalender**, **Computer**). Mit **Warnungen auf diesem Gerät pausieren** stummschaltest du sie vorübergehend. Warnungen enthalten keinen Nachrichtentext und erfordern HTTPS.
+- **Posteingang:** beantworte Karten mit **Genehmigung erforderlich** (**Genehmigen**, **Verweigern** oder **Für 8 Stunden freigeben**), antworte auf Karten mit **Frage an dich**, behebe blockierte Anmeldedaten und springe zu PRs.
+- **Chat:** lies und starte Unterhaltungen, sende Anhänge, reihe Nachrichten ein, ordne sie neu, bearbeite sie oder steuere sie mit **Jetzt steuern**, und steuere Läufe (**Lauf stoppen**, **Bei nächstem Zug pausieren**, **Fortsetzen**, **Fortschritt und Kontext**).
+- **Tickets und PRs:** erstelle, aktualisiere und weise Tickets zu; lies PR-Diffs, hinterlasse Inline-Kommentare, antworte in Threads, genehmige oder fordere Änderungen an und führe Merges durch.
+- **Einstellungsmenü:** öffnet außerdem **Pläne** (ganze oder ausgewählte Schritte genehmigen), **Überwachte Ziele** (startet **Wiederholen**-Zeitpläne), **Zeitpläne**, **Berechtigungen und Protokoll**, **Verbindungen und Zugangsdaten** sowie **Dieses Gerät trennen**.
 
 ## Verwandte Anleitungen
 
-- [Control Center auf dem Telefon nutzen](/de-DE/handbuch/anleitungen/telefon-nutzen/)
-- [Einen Headless-Server betreiben](/de-DE/handbuch/anleitungen/headless-server-betreiben/): den Server überhaupt erst erreichbar machen
-- [Mit einem Remote-Server verbinden](/de-DE/handbuch/anleitungen/remote-server-verbinden/): einen vollständigen Client darauf ausrichten
+- [Einen Server und Flottenarbeiter selbst hosten](/de-DE/handbuch/anleitungen/headless-server-betreiben/)
+- [Eingang, Benachrichtigungen und Newsfeed](/de-DE/handbuch/anleitungen/posteingang-triagieren/)
 
 ## Verwandte Konzepte
 
-- [Fernsteuerung und Mobil](/de-DE/handbuch/konzepte/fernsteuerung/)
-- [Bereitstellung und Clients](/de-DE/handbuch/konzepte/bereitstellung/)
+- [Mobil, Chat-Brücken und Fernzugriff](/de-DE/handbuch/konzepte/fernsteuerung/)
+- [Architektur und Deployment](/de-DE/handbuch/konzepte/architektur/)

@@ -1,470 +1,143 @@
 ---
-title: MCP-verktøy
-description: Fullstendig katalog over MCP-verktøyene cc_server registrerer, gruppert etter familie.
+title: MCP- og innebygde agentverktøy
+description: Fullstendig katalog over MCP-verktøy registrert av cc_server, pluss innebygde verktøy for agentkjøretiden, modusenes tillatelseslister og begrensninger for kodemodus.
 slug: nb-NO/handbok/referanse/mcp-verktoy
-sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
+sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 ---
 
-`cc_server` er vert for ett MCP-verktøyregister (JSON-RPC 2.0), som serveres på serverens hovedport (standard `9030`) på `POST /mcp` og `GET /sse`, med protokollversjon `2024-11-05`. Alle klienter når det samme registeret: eksterne MCP-klienter, den innebygde agentkjøretiden og Claude Code-kjøringer. Eksterne MCP-servere kobles inn i det samme registeret i egne lag: ett per arbeidsområde for MCP-serverne arbeidsområdets administratorer konfigurerer, og ett for hvert medlems egne MCP-servere i det. Dette endepunktet lister, kaller og søker i dem bare for en agentkjøring: MCP-serverne i eget arbeidsområde, pluss de egne MCP-serverne til medlemmet som startet kjøringen. MCP-tokenet og parede enheter ser dem aldri (se [MCP-servere som agentene bruker](/nb-NO/handbok/slik-gjor-du/mcp-server/#mcp-servere-som-agentene-bruker)).
+`cc_server` tilbyr ett MCP-register (JSON-RPC 2.0, `2024-11-05`) på `POST /mcp` og `GET /sse` på port `9030` (**184 verktøy** på en fullstendig server med kodegraf og kjører for kodemodus). Eksterne MCP-servere vises i egne lag (`mcp__<name>__<tool>`) bare for agentkjøringer (aldri for eksterne MCP-tokener eller parede enheter).
 
-En full server registrerer 184 verktøy. De fem [kodegrafverktøyene](#kodegraf-verktøy) trenger en kodegrafindeks, og `repl` trenger kjøreren for kodemodus; `cc_server` starter med begge.
+Alle arbeidsområdeomfattede verktøy krever **`workspace_id`** (globale unntak: `list_workspaces` og nyhetsstrøm-verktøy; valgfritt på `search_tool_bm25` / `list_my_tools`).
 
-:::note[Eksterne klienter ser alltid hele katalogen]
-`tools/list` kuttes aldri ned, med to unntak. Medlemmenes egne MCP-servere listes bare for en kjøring som eieren startet. En agentkjøring på en server som kan kjøre [kodemodus](/nb-NO/handbok/konsepter/kodemodus/)-skript listes med `repl`, [direkte verktøy](#direkte-bare-for-skript-eller-lastet-ved-første-bruk) og verktøyene et skript ikke kan kalle. Den kaller resten fra et skript, og et direkte kall til ett av dem besvares med hvordan det kalles fra `repl`. MCP-klienter avviser ethvert navn som mangler i deres bufrede liste, så et verktøy som er skjult der, ville vært uoppnåelig.
+## Direkte, kun skript og ved første bruk
 
-Det **innebygde harnesset** sender bare et lite direkte sett med definisjoner per forespørsel og når resten fra skript, eller laster dem ved første bruk. Det endrer ikke dette registeret. Se [Verktøykontekst og promptbuffer](/nb-NO/handbok/konsepter/verktoykontekst/).
-:::
+Når kodemodus (`repl`) er tilgjengelig:
+- **Direkte (alltid sendt):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, pluss innebygde `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task`, og aktive modusverb (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
+- **Ikke kallbare fra skript (lastes ved første bruk):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, pluss `create_ticket` *med* `assignee`, og innebygde `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Kun skript:** alle andre verktøy (inkludert tilkoblede MCP-servere). Hvis skript ikke kan kjøres, lastes de ved første bruk i stedet.
 
-## Felles parametere
+## MCP-verktøykatalog
 
-### `workspace_id`
+### Oppdagelse, kodemodus og arbeidsområde
 
-**Påkrevd** på hvert verktøy som berører data med arbeidsområdeomfang. En
-manglende eller ugyldig `workspace_id` gir en eksplisitt feil, og en verdi som
-ikke samsvarer med arbeidsområdet til enheten det gjelder, avvises i stedet for
-å ignoreres i stillhet. Utelat den på de virkelig globale verktøyene:
-`list_workspaces` og de seks nyhetsstrømverktøyene (`list_feeds`,
-`list_articles`, `get_article`, `set_article_read`, `set_article_saved`,
-`refresh_feeds`), som går på servereierens strømliste per bruker.
-Oppdagelsesverktøyene (`search_tool_bm25`, `list_my_tools`) tar den valgfritt,
-slik at de kan klassifisere kallbarhet etter samtalemodus. Når en agent sendes ut
-av serveren, tvinges arbeidsområdet på serversiden, så agenten kan ikke nå et
-annet arbeidsområde ved å sende inn en fremmed id.
-
-## Verktøyoppdagelse
-
-Begge bruker modusvakten, så de rapporterer hva som er kallbart i den _gjeldende_ samtalemodusen.
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `search_tool_bm25` | Søk i verktøykatalogen etter nøkkelord; returnerer verktøyene som matcher, argumentskjemaene deres og om hvert av dem er kallbart akkurat nå |
-| `list_my_tools`    | List opp verktøyene som er kallbare akkurat nå i denne samtalen, filtrert etter samtalens modus                                  |
-
-Et tredje oppdagelsesverktøy, **`search_tools`**, finnes bare inne i den innebygde harnessen og er ikke en del av dette MCP-registeret. I motsetning til `search_tool_bm25` **laster** det skjemaene til det det finner, slik at agenten kan kalle et treff på neste tur.
-
-## Kodemodus
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------ | ----------- |
-| `repl` | Kjør et JavaScript-skript som kaller kjøringens andre verktøy som `tools.<id>(args)` og bare returnerer det det trenger. Listes bare til en agentkjøring på en server som kan kjøre [kodemodus](/nb-NO/handbok/konsepter/kodemodus/)-skript. Hvert nøstede kall går gjennom samme gate som et `tools/call`. Tar imot `code`, `description`, `timeout_ms?`, `max_output_tokens?`   |
-
-### Direkte, bare for skript eller lastet ved første bruk
-
-For en kjøring med `repl` (innebygd harness eller MCP-endepunkt) kalles et direkte verktøy med navn, et verktøy et skript ikke kan kalle lastes ved første bruk med mindre det er direkte, og alle andre verktøy kalles fra et skript:
-
-| Gruppe | Verktøy |
-| ----- | ----- |
-| Direkte: full definisjon i hver forespørsel | `send_message`, `todo_write`, `search_memory` og `ask_user` fra dette registeret, pluss harnessens egne `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` og `task`. Hver modus legger til egne verb: `add_review_node`, `confirm_review_node`, `dismiss_review_node` og `resolve_review_node` i gjennomgangsmodus, `submit_plan` og `exit_plan_mode` i planmodus, `propose_orchestration` i orkestreringsmodus |
-| Ikke kallbart fra et skript | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
-| Bare fra et skript | Alle andre verktøy, også verktøyene til tilkoblede MCP-servere |
-
-`create_ticket` er kallbart fra et skript bare uten en `assignee`. Når serveren ikke kan kjøre en kjørings skript, lastes dens verktøy som bare kjøres fra skript ved første bruk i stedet ([Når skript ikke kan kjøres](/nb-NO/handbok/konsepter/kodemodus/#når-skript-ikke-kan-kjøres)).
-
-## Agentverktøy
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------------- | ----------------------------------------- |
+| Verktøy | Formål |
+| --- | --- |
+| `search_tool_bm25` / `list_my_tools` | Søk med nøkkelord i, eller list opp, verktøy som kan kalles i gjeldende modus |
+| `repl` | Kjør JavaScript som kaller `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
+| `list_workspaces` | List opp arbeidsområder (globalt; ingen `workspace_id`) |
 | `list_agents` | List opp de registrerte agentene i et arbeidsområde |
-
-## Agent-til-agent-meldinger og delegering
-
-Agenter snakker med hverandre over områder (varige, synlige i oversikten). `ask_agent` venter enten på svaret (`mode: wait`, 600 sekunder som standard, høyst 1 800) eller returnerer med én gang (`mode: background`); uansett blir spørreren vekket én gang med svaret når svaret ikke kom tilbake innenfor kallet. `send_to_agent`, `ask_agent`, `consult_agent`, `request_peer_review` og `delegate_task` går gjennom samme porttest på serversiden: dybde (3), syklusdeteksjon, budsjettramme, autonomitak og en hastighetsgrense per par av agenter. Avsenderens identitet kommer alltid fra den kallende kjøringen. Se [Agenter som samarbeider](/nb-NO/handbok/slik-gjor-du/agenter-samarbeider/).
-
-| Verktøy        | Beskrivelse                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `send_to_agent` | Send en enveis melding til en annen agent, adressert med `to_agent_id` eller nøyaktig `to_agent_name`; svarer med `delivery_status` `woken`, `queued_behind_run` eller `refused` |
-| `ask_agent`     | Still et spørsmål til en annen agent; vent på svaret, eller fortsett og bli vekket når det kommer          |
-| `delegate_task` | Deleger en oppgave til en annen agent som en sporet, underordnet sak                                       |
-| `consult_agent` | Legg den spesialisten som matcher best ut fra skills, til i området og send den ut med en fokusert oppgavebeskrivelse |
-| `todo_read`     | Les denne samtalens lagrede gjøremålsliste                                                                 |
-| `agent_activity` | Les hva en annen agent gjør nå og gjorde sist (status, nåværende verktøy, siste meldinger), uten å vekke den |
-
-## Verktøy for vekking og mål
-
-En agent bruker disse i stedet for å sove eller spørre gjentatte ganger. Hver virker bare for den kallende agenten i sin egen samtale; agenten er aldri et argument. Se [Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/) og [Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/).
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------------- | ----------- |
-| `wake_me` | Få å bli vekket senere: på et tidspunkt (`in:20m`, `at:<ISO time>`), med et intervall (`every:30m`), på en cron (`cron:0 9 * * 1-5`, med `tz`), i sitt eget tempo inni en selvstyrt løkke (`next`, med `delay` fra 1 til 60 minutter), eller når noe skjer (`on:pr_checks`, `on:pr_review`, `on:pr_merged`, `on:environment`, `on:ticket:<id>`, `on:pipeline_run:<id>`). Valgfritt: `note`, `max_runs`, `expires_in`, `when_busy` (`skip` eller `queue`) og `deliver` (`run` eller `notify`) |
-| `list_wakes` | List det agenten har som venter i denne samtalen: tidsplaner, overvåkinger, ventende vekkinger og ubesvarte spørsmål |
-| `cancel_wake` | Avbryt en tidsplan eller overvåking agenten satte opp selv, med dens id |
-| `goal_status` | Les agentens aktive mål: kontrakt, segment, forbruk og gjenstående budsjett, strekene for manglende fremdrift, tilbakeholdelse, siste verifisering og ventende målvekkinger |
-
-`complete_goal` (under [Verktøy for planer, playbooks og artefakter](#verktøy-for-planer-playbooks-og-artefakter)) er den eneste måten en agent sier at et mål er ferdig på, og det er en påstand, ikke en fullføring.
-
-## Skill-verktøy
-
-Hver installasjon og oppdatering passerer en skanneport som feiler lukket, før
-noe skill-innhold når disken eller en agentprompt.
-
-| Verktøy        | Beskrivelse                                                                                     |
-| -------------------- | ------------------------------------------------------------------------- |
-| `list_skills`        | List opp skill-slugene som er tilgjengelige i et arbeidsområde                  |
-| `create_skill`       | Opprett en ny skill fra markdown-innhold                                        |
-| `install_skill`      | Installer hele katalogen til en skill fra et GitHub-repositorium på en festet ref |
-| `update_skill`       | Oppdater en installert GitHub-skill til en ny ref, med ny skanning og ny festing |
-| `list_skill_updates` | List opp skills der en nyere versjon er tilgjengelig                            |
-| `verify_skills`      | Verifiser låste skills mot innholdshashene deres på disk                        |
-| `pin_skill`          | Hash en eksisterende skill på disk inn i `skills-lock.json`                     |
-
-## Verktøy for planer, playbooks og artefakter
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `submit_plan`      | Planmodusens utdatakontrakt: send inn et typet `PlanDocument` som åpnes i Plan Studio                                    |
-| `create_playbook`  | Lagre en plan som en navngitt, versjonert mal med typede `{{param}}`-plassholdere                                        |
-| `run_playbook`     | Instansier en playbook med parameterverdier og lag en plan som operatøren godkjenner                                     |
-| `publish_artifact` | Publiser en ordnet liste med typede blokker (markdown, tabell, diagram, mermaid, kode, JSON) som vises naturlig i klienten |
-| `revise_artifact`  | Erstatt innholdet i en publisert artefakt                                                                                |
-| `list_artifacts`   | List opp arbeidsområdets artefakter                                                                                      |
-| `get_artifact`     | Les én artefakt                                                                                                          |
-| `complete_goal` | Påstå at agentens aktive mål er oppnådd, med bevis for hvert kriterium; serveren kjører deretter sjekkene og en gjennomgang |
-
-## Dokumentverktøy
-
-[Arbeidsområdedokumenter](/nb-NO/handbok/slik-gjor-du/dokumenter/) er Markdown-tekst eller lerret. Hvert kall sjekkes mot dokumentets egen deling, med agenten som subjekt: den ser og endrer bare dokumenter som er delt med den.
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ----------------- | ----------- |
-| `list_documents`  | Lister dokumentene kalleren kan se, eventuelt etter søkestreng, type eller overordnet dokument |
-| `read_document`   | Leser et dokuments metadata, tillatelser og innhold (Markdown, eller et lerrets kilde og en PNG når den er tilgjengelig) |
-| `create_document` | Oppretter et tekst- eller lerretsdokument, eventuelt under et overordnet dokument eller delt skrivebeskyttet med arbeidsområdet. Agenten og personen som ba om kjøringen blir eiere |
-| `edit_document`   | Redigerer et dokument med en eksakt erstatning av `old_text`/`new_text` eller hele innholdet, og/eller tittelen. Krever `base_revision_id` fra `read_document` |
-| `delete_document` | Flytt et dokument som kalleren eier til Nylig slettet |
-
-## Verktøy for arbeidsområder
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ----------------- | ------------------------------------------------------------------------ |
-| `list_workspaces` | List opp alle arbeidsområder med id-ene og navnene deres (globalt; ingen `workspace_id`) |
-
-## Repo-verktøy
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_repos` | List opp repoene som er registrert i et arbeidsområde. Agentkallere får samtalens isolerte copy-on-write-worktree-stier, aldri de opprinnelige utsjekkingene           |
-| `render_media` | Gjengi et bilde, opptil fire video- eller animasjonsbilder, eller opptil fire PDF-sider fra en fil som bilder modellen kan lese |
-
-## Pull request- og stackverktøy
-
-Disse handler om kjøringens eget område og grenene den har pushet. Pull requests åpnes og redigeres som personen som ba om kjøringen.
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------------------------- | ----------- |
-| `open_pull_request`       | Åpne en pull request fra en gren kjøringen har pushet, eller dens områdegren, inn i en basegren (`repo`, `head`, `base`, `title`, `body`, `draft`). Svarer med nummeret og URL-en |
-| `update_pull_request`     | Endre tittelen og/eller beskrivelsen til kjøringens egen åpne pull request. Beskrivelsen erstatter hele den nåværende |
-| `comment_on_pull_request` | Kommenter på kjøringens egen pull request, som Control Center-boten |
-| `stack_status`            | List områdets stablede grener, nederst til øverst, med den gjeldende merket |
-| `stack_cut`               | Start neste stablede del: en ny gren ved HEAD, eller ved en forfar (`at`) slik at den nye grenen beholder commitene over den. Avviser et urent arbeidstre |
-| `stack_checkout`          | Sjekk ut en gren som allerede er i områdets stabel. Avviser et urent arbeidstre |
-| `stack_publish`           | Push hvert lag og åpne en utkast-pull request for hvert lag som ikke har en, der hver peker mot grenen under seg (`draft: false` åpner dem klare for gjennomgang) |
-
-## Meldingsverktøy
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `list_spaces`        | List opp meldingsområdene i et arbeidsområde                                      |
-| `get_messages`       | Hent meldinger fra et område                                                      |
-| `send_message` | Send en melding til et område som den kallende agenten. Avvises for et område personen kjøringen handler for ikke kan lese, og for et annet område enn kjøringens eget, med mindre denne personen kan skrive der |
-| `get_space_notes`    | Les et områdes delte overleveringsdokument                                        |
-| `update_space_notes` | Erstatt et områdes delte overleveringsdokument                                    |
-| `todo_write`         | Erstatt denne samtalens gjøremålsliste i ett kall (send inn hele listen)           |
-| `ask_user`             | Still personen et spørsmål i kjøringens samtale og vent på svaret (`question`, `context`, `options`, `allow_free_text`, `multi_select`). Samtalen og agenten kommer fra kjøringen |
-
-### Mapper i sidepanelet
-
-Mapper grupperer områder i sidepanelet. Begge verktøyene handler på vegne av personen som startet kjøringen, og avviser en kjøring som ikke handler for én enkelt person. En endring vises i den personens app etter hvert som den gjøres.
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_space_folders` | Lister personens mapper med områdene i dem, områdene uten mappe, og personens egen sortering, festede mapper og rekkefølge |
-| `organize_space_folders` | Bruker mappeendringer i rekkefølge (opprette, gi nytt navn og endre ikon og farge, slette, legge et område i en mappe) og setter personens egen sortering, festede mapper og rekkefølge |
-
-`organize_space_folders` stopper ved første avviste operasjon og melder hvilke som ble utført. En mappe den oppretter, er privat for personen. Den deler aldri en mappe og sletter aldri et område, og den avviser en flytting som ville endret hvem som kan lese et område: å legge et privat område i en mappe, eller å ta et ut av en delt mappe, er en avgjørelse for personen i appen.
-
-## Control Center-verktøy
-
-Med disse verktøyene bruker en agent Control Center selv: områder, samtaler, kjøringene i dem, pipelines og tidsplaner. Alle følger de samme reglene:
-
-- **Agenten handler som personen den jobber for.** Den personen kommer fra kjøringen, aldri fra et argument, og alle kontroller som et personens eget klikk ville passert, gjelder for kallet. Det personen ikke kan se, besvares som om det ikke fantes.
-- **En kjøring som handler for ingen, endrer ingenting.** Et pipeline-steg som ingen startet for hånd, og en kjøring som en annen agent vekket, avvises av alle verktøyene under som endrer noe. En kjøring som en persons tidsplan startet, handler for den personen, spør dem, og nektes når ingen svarer i tide.
-- **En person spørres først.** Hver endring viser et godkjenningskort der teksten skrives av serveren ut fra det den slo opp (områdets navn, hvor mange samtaler en sletting fjerner), aldri fra agentens formulering. Bare personen kjøringen handler for, eller en administrator i arbeidsområdet, kan svare på det. Sletting, og endring av det som kjører uten tilsyn, spør hver gang; se [de fire klassene om Control Center selv](/nb-NO/handbok/konsepter/tillatelsesregler/#klasser-om-control-center-selv).
-
-### Områder og samtaler
-
-| Verktøy                  | Spør som             | Beskrivelse |
-| ------------------------ | -------------------- | ----------- |
-| `get_space`              | (lesing)             | Ett område: navnet, agentene og personene i det, repositoriene og samtalene med deres modus |
-| `create_space`           | `controlPlaneWrite`  | Opprett et område for personen, sett inn de navngitte agentene og sjekk ut de navngitte repositoriene; `private` gjør det til deres alene |
-| `update_space`           | `controlPlaneWrite`  | Gi nytt navn til, arkiver eller gjenopprett et område, sett dets repositorier, sett inn eller fjern agenter. Stopper ved den første avviste endringen og rapporterer hva som ble brukt |
-| `share_space`            | `controlPlaneWrite`  | Gi en person, en agent eller et team rollen viewer, editor eller owner på et område, eller fjern den. Personen må ha lov til å dele området |
-| `delete_space`           | `controlPlaneDelete` | Slett et område med dets samtaler, meldinger og arbeidstrær. Avvises for kjøringens eget område og for et område med en kjøring som pågår |
-| `create_conversation`    | `controlPlaneWrite`  | Opprett en tom samtale med en tittel og en modus. Starter ingen kjøring |
-| `update_conversation`    | `controlPlaneWrite`  | Gi nytt navn til en samtale, sett modusen, arkiver eller åpne den igjen. En samtale slettes aldri |
-
-### Kjøringer
-
-| Verktøy                  | Spør som             | Beskrivelse |
-| ------------------------ | -------------------- | ----------- |
-| `list_runs`              | (lesing)             | Kjøringene som pågår i et område: agent, samtale, starttidspunkt |
-| `stop_run`               | `controlPlaneWrite`  | Stopp en annen agents kjøring; den registreres som avbrutt |
-| `pause_run`              | `controlPlaneWrite`  | Sett en annen agents kjøring på pause ved dens neste tur-grense (bare innebygd agent; resultatet sier når en kjøring ikke kan settes på pause) |
-| `resume_run`             | `runStart`           | Gjenoppta en kjøring som er satt på pause, og den bruker penger igjen |
-| `message_agent_in_space` | `runStart`           | Post en melding som den kallende agenten i en samtale i et annet område, og vekk en agent som er satt inn der. Personen må kunne skrive i det området |
-
-Ingen av de tre kjøringskontrollene virker på kjøringen som kaller dem. `message_agent_in_space` passerer samme delegeringsport og hastighetsgrense per par som [`send_to_agent`](#agent-til-agent-meldinger-og-delegering), og kjøringen den starter handler for ingen, så den kan ikke bruke verktøyene i denne seksjonen selv.
-
-### Pipelines
-
-| Verktøy                  | Spør som             | Beskrivelse |
-| ------------------------- | -------------------- | ----------- |
-| `list_pipelines`          | (lesing)             | Pipelines med et sammendrag av stegene deres, om hvert er aktivert, og utløserne med armert-status |
-| `get_pipeline`            | (lesing)             | Én pipelines fulle definisjon |
-| `validate_pipeline`       | (lesing)             | Sjekk en definisjon nøyaktig slik en lagring ville gjort, og returner feilene og stegendringene mot den lagrede pipelinen, uten å skrive noe |
-| `save_pipeline`           | `automationChange`   | Opprett eller rediger en pipeline. Kortet viser stegendringene. En ny pipeline starter deaktivert, og en lagring endrer aldri om en er aktivert |
-| `enable_pipeline`         | `automationChange`   | Aktiver en pipeline slik at dens armerte utløsere avfyres |
-| `disable_pipeline`        | `controlPlaneWrite`  | Deaktiver en pipeline |
-| `delete_pipeline`         | `controlPlaneDelete` | Slett en pipeline med dens utløsere. Avvises mens en av dens kjøringer er i kø eller pågår; fullførte kjøringer blir i historikken |
-| `save_pipeline_trigger`   | `automationChange`   | Opprett eller rediger en utløser. Den lagres alltid uarmert, og en webhook-URL returneres aldri til agenten: personen kopierer den fra utløserens side |
-| `arm_pipeline_trigger`    | `automationChange`   | Armer en utløser, etter de samme reglene som gjelder når en person armerer den |
-| `disarm_pipeline_trigger` | `controlPlaneWrite`  | Uarmer en utløser |
-| `delete_pipeline_trigger` | `controlPlaneDelete` | Slett en utløser |
-| `list_pipeline_runs`      | (lesing)             | Nylige kjøringer med deres status |
-| `get_pipeline_run`        | (lesing)             | Én kjøring med dens steg og slutten av hvert stegs utdata |
-| `start_pipeline`          | `runStart`           | Start en kjøring for hånd, med inndata |
-| `retry_pipeline_run`      | `runStart`           | Prøv en kjøring på nytt |
-| `cancel_pipeline_run`     | `controlPlaneWrite`  | Avbryt en kjøring |
-| `delete_pipeline_run`     | `controlPlaneDelete` | Slett en fullført kjøring |
-
-Hver regel som personens egen lagring eller armering passerer, gjelder uendret: hvem som kan armere en utløser over hvilke steg, skall-steg bare for administratorer, og innebygde pipelines. En kjøring som en pipeline startet, lagrer, aktiverer, armerer, starter eller prøver på nytt den samme pipelinen, eller en som startet den (`self_modifying_automation`). Å slette en pipeline mens en av dens kjøringer er i kø eller pågår, avvises også for personer.
-
-### Tidsplaner
-
-| Verktøy                  | Spør som             | Beskrivelse |
-| ----------------- | -------------------- | ----------- |
-| `list_schedules`  | (lesing)             | Arbeidsområdets tidsplaner som personen kan se |
-| `save_schedule`   | `automationChange`   | Opprett en tidsplan som vekker en agent i en samtale, som personen. Den bærer alle grensene til en agentlaget tidsplan: en kjøringsgrense eller en utløpsdato, høyst 30 dager, standard kostnadsgrense |
-| `pause_schedule`  | `controlPlaneWrite`  | Sett en tidsplan på pause |
-| `delete_schedule` | `controlPlaneDelete` | Slett en tidsplan |
-
-En agent kan ikke gjenoppta en tidsplan, redigere en eller heve grensene; disse blir hos personen på [tidsplansiden](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/). `wake_me` er fortsatt verktøyet for en agents egen samtale.
-
-### Å sende personen til en side
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------------- | ----------- |
-| `show_in_app` | Finn en side i appen (et område, en samtale, en sak, en pipeline-kjøring eller en innstillingsside) og gjør den om til en lenke agenten legger i svaret sitt. Kalles uten side, lister den sidene og markerer dem som inneholder det bare en person kan gjøre |
-
-En lenke fra `show_in_app` åpnes i appen når den klikkes. Appen åpner bare lenker som samsvarer med denne listen over sider; enhver annen sti i appen i en melding ignoreres. Å koble til en konto, medlemmer og roller, tillatelsesregler, leverandørnøkler, MCP-servere og sandkassen har ingen agentverktøy: agenten lenker til siden i stedet.
-
-## Verktøy for gjennomgang
-
-| Verktøy        | Beskrivelse                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `start_ai_review`          | Start AI-gjennomgangen for en PR: beregn områdene som skal gjennomgås, send ut spesialistreviewere til PR-ens gjennomgangsområde, skriv den samlede fremstillingen og fullfør |
-| `add_review_node`          | Legg til et strukturert gjennomgangsfunn (fil, linje, prioritet P0–P3) i et gjennomgangsområde |
-| `confirm_review_node`      | Bekreft et funn fra en kollega; forfatteren kan ikke bekrefte sitt eget                        |
-| `resolve_review_node`      | Merk et funn som rettet etter at endringen faktisk er gjort; legger inn et spor i gjennomgangsområdet |
-| `dismiss_review_node`      | Avvis et funn som ikke er relevant; registrerer et undertrykkingsfaktum, slik at reviewere slutter å flagge det på nytt |
-| `request_peer_review`      | Be en annen reviewer-agent om en ny vurdering av et funn                                        |
-| `dispatch_reviewers`       | Send ut matchede reviewer-agenter til et gjennomgangsområde, samtidig                          |
-| `submit_reviewer_verdict`  | Legg inn en ship/hold/block-dom per reviewer med konfidens og en forklaring                     |
-| `finalize_review`          | Beregn konsensus per node og dommen for PR-en, og lukk gjennomgangen                            |
-| `set_cohort_summary`       | Angi et klarspråkssammendrag for en gjennomgangskohort                                          |
-| `add_review_diagram`       | Fest et strukturert, grafverifisert diagram (`sequence`, `entityRelation`, `stateMachine`) til en kohort |
-| `publish_review_to_github` | Publiser den fullførte gjennomgangen til GitHub som inline-kommentarer pluss en sammendragstekst |
-
-## Minneverktøy
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `search_memory`         | Søk i fakta og policyer (nøkkelord, semantisk eller hybrid – hybrid er standard)                     |
-| `propose_fact`          | Lagre et kort markdown-faktum i et domene                                                            |
-| `supersede_fact`        | Merk et faktum som erstattet av et annet                                                             |
-| `propose_policy`        | Lagre en normativ regel i et domene (krever skrivetilgang til det)                                   |
-| `supersede_policy`      | Trekk tilbake en policy – merker den inaktiv mens den beholdes for revisjon                          |
-| `list_policies`         | List opp aktive policyer, valgfritt filtrert på domene                                               |
-| `list_memory_domains`   | List opp arbeidsområdets minnedomener med antall fakta og policyer                                   |
-| `record_observation`    | Registrer en rå observasjon i agentens arbeidsminne                                                  |
-| `get_my_notes`          | Les den kallende agentens kladdeblokk i arbeidsminnet                                                |
-| `update_my_notes`       | Oppdater den kallende agentens kladdeblokk i arbeidsminnet                                           |
-| `remember`              | Legg til et notat i agentens varme arbeidsminne for denne økten (begrenset av TTL og antall)         |
-| `consolidate_memory`    | Kjør en konsolideringsrunde («søvn»): kast ut utløpte varme elementer og rull varige inn i langsiktige fakta |
-| `harmonize_memory`      | Kjør harmonisering av overbevisninger på tvers av agenter (SHMR) og flagg motsetninger               |
-| `list_memory_conflicts` | List opp oppdagede motsetninger og hvordan hver av dem ble løst                                      |
-
-## Styringsverktøy
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `create_goal`                | Opprett et organisasjonsmål (på selskaps-, team-, agent- eller oppgavenivå)                                   |
-| `list_goals`                 | List opp mål med nivå, status og samlet framdrift                                                             |
-| `update_goal_progress`       | Angi framdriften til et mål                                                                                   |
-| `create_approval`            | Åpne en styregodkjenning for en regulert handling (avslutning av plan, sammenslåing, utgivelse, ansettelse, egendefinert) i den kallende agentens navn. Bare agentkjøringer |
-| `list_approvals`             | List opp godkjenninger, valgfritt filtrert på status                                                          |
-| `decide_approval`            | Registrer den kallende agentens avgjørelse: godkjenn, avvis, be om revisjon eller send inn på nytt. Bare agentkjøringer |
-| `comment_approval`           | Kommenter en styregodkjenning som den kallende agenten. Bare agentkjøringer                                   |
-| `exit_plan_mode`             | Åpne (og, når den er godkjent, forbruk) en `plan_exit`-godkjenning og vipp samtalen ut av planmodus            |
-| `agent_heartbeat`            | Rapporter livstegn (alive, idle, stuck); stillhet vipper kjøretidshelsen til nylig tapt og deretter frakoblet |
-| `list_runtime_health`        | List opp kjøretidshelsen til hver agent                                                                      |
-| `list_agent_presence`        | List opp tilstedeværelsen til hver agent (helse, livssyklus, antall kjørende og i kø, kapasitet)              |
-| `get_org_chart`              | Les rapporteringstreet med CEO i roten, nestet etter `reports_to`                                             |
-| `create_work_product`        | Opprett en varig leveranse knyttet til en sak                                                                 |
-| `save_work_product_revision` | Lagre en ny revisjon; send inn `base_revision_id` for å bli avvist ved en samtidig redigering                 |
-| `list_work_products`         | List opp arbeidsprodukter, valgfritt filtrert til én sak                                                      |
-| `get_work_product`           | Les et arbeidsprodukt med revisjonshistorikken sin                                                            |
-
-## Kodegraf-verktøy
-
-Registreres bare når serveren har en kodegraf-indeks. Indeksen dekker det leverte grammatikksettet (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); symboler på andre språk finnes ikke.
-
-| Verktøy        | Beskrivelse                                                                                     |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `search_code`  | Søk i indekserte symboler etter navn, signatur og dokkommentar (hybrid BM25 + semantisk) |
-| `code_symbol`  | Slå opp symboler etter nøyaktig navn; returnerer `file:line` og signatur           |
-| `code_callers` | List opp symbolene som kaller eller er avhengige av et symbol (inngående kanter)   |
-| `code_callees` | List opp symbolene et symbol kaller eller er avhengig av (utgående kanter)         |
-| `code_impact`  | Beregn den transitive påvirkningsradiusen til et symbol, til en gitt dybde         |
-
-## Saksverktøy
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `create_ticket`           | Opprett en sak hos leverandøren som er konfigurert                                                                           |
-| `get_ticket`              | Hent én sak etter id                                                                                                         |
-| `list_tickets`            | List opp saker, valgfritt filtrert på status eller tildelt person                                                            |
-| `update_ticket`           | Oppdater status, tittel, beskrivelse, prioritet eller etiketter (status godtar aliaser som `in_progress` / `completed`)      |
-| `assign_ticket`           | Tildel en sak til en agent og/eller et team                                                                                   |
-| `reassign_ticket`         | Tildel en sak på nytt til en annen agent                                                                                     |
-| `add_ticket_collaborator` | Inviter en agent til å samarbeide om en sak (legges til i området til saken)                                                 |
-| `comment_on_ticket`       | Kommenter en sak                                                                                                             |
-| `close_ticket`            | Lukk en sak (merker den som fullført) med valgfritt utdata                                                                    |
-| `fail_ticket`             | Merk en sak som mislykket med en feilmelding                                                                                 |
-| `delegate_ticket`         | Deleger en sak til en agent og opprett en sporet sak                                                                         |
-| `ticket_pr_link`          | Koble til eller fra en sak og en pull request etter PR-node-id (`action`: `link` \| `unlink`)                                |
-| `ticket_relation`         | Legg til eller fjern en relasjon mellom to saker – `blocked_by`, `blocking`, `related_to`, `duplicate_of`, `duplicated_by`, `sub_issue_of`, `parent_of` (`action`: `add` \| `remove`) |
-| `list_ticket_relations`   | List opp en saks overordnede sak, undersaker og avhengighetskoblinger                                                        |
-
-## Team- og pipeline-verktøy
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `record_team_activity` | Registrer en aktivitetsoppføring for en teamleder mot en sak                                                                   |
-| `preview_trigger`      | Tørrkjør hvilke pipeline-kjøringer en tenkt hendelse ville starte, uten å utføre noe                                           |
-| `submit_output`        | Send inn den strukturerte utdatalasten for den kallende partens gjeldende pipeline-kjøring; valideres mot utdataskjemaet som kjøringen har erklært |
-
-## Orkestreringsverktøy
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `propose_orchestration` | Send inn en strukturert orkestreringsplan for flere agenter til én forhåndsgodkjenning; validerer og returnerer eventuelle brudd |
-
-## Nyhetsstrømverktøy
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------------------- | ------------------------------------------------------------ |
-| `list_feeds`        | List opp de registrerte RSS-/Atom-strømmene                  |
-| `list_articles`     | List opp artikler, valgfritt filtrert på strøm, ulest eller lagret |
-| `get_article`       | Hent én artikkel                                             |
-| `set_article_read`  | Merk en artikkel som lest eller ulest                        |
-| `set_article_saved` | Lagre eller fjern lagringen av en artikkel                   |
-| `refresh_feeds`     | Hent alle aktiverte strømmer på nytt nå                      |
-
-## Miljøverktøy
-
-Disse handler om områdets miljø i kjøringen; området og agenten kommer fra kjøringen, og bare MCP-tokenet kan ikke kalle dem. Verktøy som kjører noe på verten, erklærer `hostExecution`, som spør som standard og avvises i skrivebeskyttede moduser. Se [Agenter](/nb-NO/handbok/referanse/miljoer/#agenter) i referansen for miljødefinisjonen.
-
-| Verktøy        | Beskrivelse                                                                                     |
-| ------------------------ | ----------- |
-| `environment_status`     | Miljøets tilstand, komponenter, endepunkter og porter |
-| `environment_logs`       | De siste linjene fra en prosess eller tjeneste, innrammet som ikke-klarerte data |
-| `environment_up`         | Start miljøet, eller gjenbruk det hvis det er oppe; returnerer når hver komponent er klar eller én feilet |
-| `environment_down`       | Stopp miljøet |
-| `environment_restart`    | Start én prosess eller tjeneste på nytt |
-| `environment_reset`      | Tilbakestill miljøets data til utgangspunktet |
-| `environment_destroy`    | Ødelegg miljøet og alt i det |
-| `environment_exec`       | Kjør en kommando inne i én tjeneste |
-| `environment_run_task`   | Kjør en navngitt oppgave i definisjonen, som `test` eller `lint`, og vent på den |
-| `environment_launch_app` | Bygg og åpne områdets skrivebordsapp på serverens skjerm |
-| `environment_stop_app`   | Lukk områdets skrivebordsapp |
-| `app_use`                | Styr vinduene i skrivebordsappen som er startet i området, direkte på verten. Erklærer også `fileWriteOutsideWorktree` og `fileDelete` |
-
-## Verktøy for isolerte miljøer (stasjoner)
-
-Styr engangsmaskiner (en innesluttet nettleser eller et Linux-skrivebord, en Android-emulator eller en iOS-simulator) fra inne i en kjøring. Om en maskin kan starte, besvares per kall. Gjentatte kall i én samtale gjenbruker én maskin; skjermbilder returneres som bildeinnhold med et budsjett på ett bilde per resultat, og uthentet side- og grensesnittinnhold rammes inn som ikke-klarerte data. De fire bruksverktøyene pluss `rig_close` erklærer handlingsklassen [`enclosureControl`](/nb-NO/handbok/konsepter/tillatelsesregler/) (bruksverktøyene erklærer også `networkEgress` og `processSpawn`; `mobile_use` og `ios_use` erklærer også `packageInstall`), så skrivebeskyttede moduser avviser dem. `rig_list` erklærer ingen – den leser bare arbeidsområdets tilstand. Det fulle verbvokabularet per flate står i [stasjonsreferansen](/nb-NO/handbok/referanse/stasjoner/#handlingsverb).
-
-| Verktøy        | Beskrivelse                                                                                     |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `computer_use` | Styr et Linux-skrivebord i en innesluttet VM: flytt, klikk, dra, rull, skriv, endre størrelse, utklippstavle, skjermbilde |
-| `browser_use`  | Styr en headless Chromium, Firefox eller WebKit (`engine`): naviger, klikk, fyll ut, hent ut (a11y/DOM/konsoll), utklippstavle, skjermbilde |
-| `mobile_use`   | Styr Android over ADB: inspiser/gi input, skjermbilder, installer/start/stopp/nullstill/avinstaller apper, dype lenker og enhetskommandoer formet som argv |
-| `ios_use`      | Styr iOS-simulatoren gjennom WebDriverAgent/CoreSimulator: inspiser/gi input, skjermbilder, installer/start/stopp/avinstaller apper, dype lenker og simulatorprosesser formet som argv |
-| `rig_list`     | List opp stasjonene i kjøringens område med flate, fase, gjenstående tid, minne, skjermstørrelse, kontroller og porter |
-| `rig_open`     | Åpne en nettleser, et Linux-skrivebord eller en Linux-terminal i kjøringens område, eller gjenbruk den som finnes der |
-| `rig_open_device` | Åpne en Android-emulator eller en iOS-simulator (erklærer også `hostExecution`) |
-| `rig_park`     | Sett en kjørende maskin på pause |
-| `rig_resume`   | Vekk en parkert maskin |
-| `rig_exec`     | Kjør en kommando med argumentliste i en Linux-maskin som en agent åpnet |
-| `rig_files`    | Send filer fra kjøringens arbeidskatalog inn i en maskin, eller hent én fil ut |
-| `rig_ports`    | List opp, legg til og fjern en maskins videresendte porter, og sett et utviklingsdomene |
-| `rig_record`   | Ta opp en kort serie skjermbilder |
-| `rig_close`    | Ødelegg en stasjon og forkast maskintilstanden den eier                                          |
-
-Administrasjonsverktøyene er beskrevet i [stasjonsreferansen](/nb-NO/handbok/referanse/stasjoner/#administrasjonsverktøy). En agents åpning fjerner aldri en annen maskin: når minnebudsjettet er fullt, avvises den, og agenten får vite hvilke inaktive maskiner i området den kunne lukke.
-
-Bare agentkjøringer kan kalle disse verktøyene; alle andre kallere avvises. En kjøring når bare stasjonene i området den ble leid for: `space_id` kommer fra kjøringens tilgang, aldri fra kallet, og en stasjon i et annet område, eller i ingen område, svarer nøyaktig som en som mangler.
-
-## Verktøyporting etter modus
-
-Hver samtalemodus har en tillatelsesliste. Én tabell betjener både MCP-endepunktet og den innebygde harness-en, og et blokkert kall returnerer årsaken.
-
-| Modus         | Verktøyflate                                                                                                                                                                                                                        |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chat`        | Alle registrerte verktøy; ingen tillatelsesliste                                                                                                                                                                                    |
-| `plan`        | En kuratert tillatelsesliste. Ingen skriving til worktreet og ingen `create`- / `assign`- / `delegate`-saksverb, men minne, artefakter, gjøremål, `submit_plan`, `exit_plan_mode` og verbene for fullføring av saken som er sendt ut, er tillatt |
-| `review`      | En kuratert tillatelsesliste: gjennomgangsdeltakelse, kommunikasjon, skrivebeskyttede konteksthentinger og hele settet med saksverb, inkludert `create_ticket` og `assign_ticket`                                                    |
-| `orchestrate` | En kuratert tillatelsesliste: research- og leseverktøy pluss `propose_orchestration`, `create_playbook` og `run_playbook`. Ansettelser, dekomponering og fullføring av saker skjer deterministisk etter godkjenning, aldri midt i en kjøring |
-
-Tillatt i alle moduser, uavhengig av tillatelseslisten:
-
-| Sett                | Verktøy                                                                                                                                                                                                                                                           |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Minne, artefakter og dokumenter | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
-| Kodegraf            | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`                                                                                                                                                                                       |
-| Kjøringsmekanikk    | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake` |
-
-Plan- og gjennomgangsmodus tillater også `environment_status` og `environment_logs`. `repl` utvider ingenting: hvert kall et skript gjør, sjekkes mot samme tillatelsesliste under sitt eget navn.
-
-## Verktøy med godkjenningsport
-
-Et verktøy kan erklære `requiresApproval`: personen spørres før det kjøres.
-
-Registrerte verktøy som erklærer det: `create_ticket`, `update_ticket`,
-`assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`,
-`create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`,
-`comment_approval`, `create_work_product`, `save_work_product_revision`,
-`install_skill`, `update_skill`.
-
-Uavhengig av dette håndhever de samlede tillatelsesreglene for handlinger en
-port for ethvert verktøy som erklærer et ikke-tomt sett med `ActionClass`. En
-`prompt`-avgjørelse uten en tilkoblet godkjenner avvises. Se
-[Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/).
-
-## Evner uten et verktøy bak seg
-
-Disse har ingen verktøy, så et navn du kan ha sett referert andre steder, returnerer «unknown tool»:
-
-| Evne                                     | Hvor den bor i stedet                                                                         |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Å ansette, si opp eller redigere en agent | Agentgrensesnittet. Det finnes ikke noe `hire_agent` / `fire_agent` / `update_agent`-verktøy   |
-| Opprette et arbeidsområde                    | Appen, bare serverens eier                                                                   |
-| Prosjekter (opprett / list opp / oppdater / plasser) | Saksgrensesnittet. Prosjekter er en operatørflate – se [Prosjekter](/nb-NO/handbok/slik-gjor-du/prosjekter/) |
-| Diagnostikk per agent                     | Ingenting. Det finnes ingen `doctor` – se [Diagnostiser en agent](/nb-NO/handbok/slik-gjor-du/diagnostiser-agent/) |
-| Kalender og møter                   | Bare appen. Agenter kan ikke lese kalenderen, møtene, transkripsjonene, handlingspunktene eller beslutningene dine; sammendrag kommer fra den innebygde [`meeting_summary`-pipelinen](/nb-NO/handbok/konsepter/moter/) |
+| `list_repos` | List registrerte repo (arbeidstrær for agentkallere) |
+| `render_media` | Gjengi et bilde, opptil 4 video- eller animasjonsrammer, eller opptil 4 PDF-sider |
+
+### Meldinger mellom agenter, delegering, vekkinger og mål
+
+*(Dybdegrense 3, syklussjekk, hastighetsgrense 10/min per par, grenser for autonomi og budsjett.)*
+
+| Verktøy | Formål |
+| --- | --- |
+| `send_to_agent` | Enveismelding (`woken` / `queued_behind_run` / `refused`) |
+| `ask_agent` | Spør en jevnbyrdig agent (`mode: wait` standard 600 s / maks 1 800 s, eller `background`) |
+| `delegate_task` | Deleger en oppgave til en annen agent som en sporet underordnet sak |
+| `consult_agent` | Legg til den best matchende spesialisten etter ferdigheter, og send ut oppdragsbeskrivelsen |
+| `agent_activity` | Les en annen agents status, verktøy og meldinger uten å vekke den |
+| `wake_me` | Planlegg en vekking (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
+| `list_wakes` / `cancel_wake` | List opp eller avbryt denne agentens tidsplaner, overvåkinger og ventende vekkinger |
+| `goal_status` / `complete_goal` | Les status for aktivt mål, eller send inn en fullføringspåstand for verifisering |
+
+### Ferdigheter, planer, artefakter og dokumenter
+
+| Verktøy | Formål |
+| --- | --- |
+| `list_skills` / `create_skill` | List opp arbeidsområdets ferdigheter, eller opprett en fra Markdown |
+| `install_skill` / `update_skill` | Installer eller oppdater en GitHub-ferdighet på fast ref (skannet før bruk) |
+| `list_skill_updates` / `verify_skills` / `pin_skill` | Sjekk oppdateringer, verifiser hasher, eller lås en lokal ferdighet i `skills-lock.json` |
+| `submit_plan` | Leveranse i planmodus (`PlanDocument` i Plan Studio) |
+| `create_playbook` / `run_playbook` | Lagre eller instansier en parameterisert plan-mal med `{{param}}` |
+| `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Publiser, revider eller les rike blokkartefakter |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Tilgang til arbeidsområdets dokumenter og lerreter som er delt med agenten (`edit_document` krever `base_revision_id`) |
+
+### Pull-requester, stabler og meldinger
+
+| Verktøy | Formål |
+| --- | --- |
+| `open_pull_request` / `update_pull_request` / `comment_on_pull_request` | Åpne og endre PR som den som ber om det; kommenter som bot |
+| `stack_status` / `stack_cut` / `stack_checkout` / `stack_publish` | Administrer og publiser stablede grener |
+| `list_spaces` / `get_messages` / `send_message` | Les eller post i tilgjengelige områder |
+| `get_space_notes` / `update_space_notes` | Les eller erstatt områdets delte overleveringsdokument |
+| `todo_read` / `todo_write` | Les eller erstatt samtalens sjekkliste |
+| `ask_user` | Still operatøren et strukturert kortspørsmål og vent |
+| `list_space_folders` / `organize_space_folders` | Organiser den forespørrende brukerens private mapper, sortering, pinner og rekkefølge |
+
+### Control Center-verktøy (`ControlPlaneTool`)
+
+Handler som det forespørrende medlemmet (avvist for kjøringer uten eier). Sletting og automatiseringsendringer spør alltid hver gang (`controlPlaneDelete` / `automationChange`).
+
+- **Områder og samtaler:** `get_space` *(lesing)*, `create_space`, `update_space`, `share_space`, `delete_space` *(spør alltid)*, `create_conversation`, `update_conversation`.
+- **Kjøringer:** `list_runs` *(lesing)*, `stop_run`, `pause_run` *(kun innebygd)*, `resume_run`, `message_agent_in_space`.
+- **Pipelines:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(lesing)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(spør alltid)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(spør alltid)*; `list_pipeline_runs`, `get_pipeline_run` *(lesing)*; `start_pipeline`, `retry_pipeline_run`.
+- **Tidsplaner:** `list_schedules` *(lesing)*, `save_schedule` *(spør alltid)*, `pause_schedule`, `delete_schedule` *(spør alltid)*.
+- **Navigasjon:** `show_in_app` (finner en enhet eller innstillingsside som en lenke i appen).
+
+### Gjennomgang, minne, styring og kodegraf
+
+- **Gjennomgang:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Minne:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
+- **Styring:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Kodegraf (20 språk):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
+
+### Saker, pipelines, orkestrering, nyhetsstrøm, miljøer og rigger
+
+- **Saker:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Team og pipelines:** `record_team_activity`, `preview_trigger`, `submit_output`.
+- **Orkestrering:** `propose_orchestration`.
+- **Nyhetsstrøm (globalt):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
+- **Miljøer (kun agentkjøringer):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
+- **Rigger (kun agentkjøringer):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Modusstyring og godkjenninger
+
+- **`chat`:** alle verktøy. **`plan`:** skrivebeskyttet + minne, artefakter, dokumenter, kodegraf, vekkinger, `submit_plan`, `exit_plan_mode`, `environment_status` og `environment_logs`. **`review`:** gjennomgang + kommunikasjon + lesing + fulle sakverb + `environment_status`/`environment_logs`. **`orchestrate`:** lesing og undersøkelse + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **Eksplisitte `requiresApproval`-verktøy:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
+- **Ingen verktøy finnes for:** å ansette, redigere eller si opp agenter, opprette arbeidsområder, administrere prosjekter, diagnostikk (`doctor`), eller lese kalender, møter og transkripsjoner.
+
+## Innebygde agentverktøy (kun i agentkjøretiden)
+
+Ikke eksponert over ekstern MCP.
+
+| Verktøy | Nivå | Nøkkelargumenter | `repl` |
+| --- | --- | --- | --- |
+| `read` / `write` / `edit` | `read` / `write` | `path`, `offset/limit/sel`, `content`, `old_text/new_text/replace_all/edits[]` | Direkte |
+| `apply_patch` | `write` | `edits[]` (`path`, `file_hash`, `start_line`, `end_line`, `replacement`) | Kun i skript |
+| `search` / `find` / `search_files` | `read` | regex `pattern`/`glob`/`path`, fuzzy `query` | Direkte (`search_files`: skript) |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, `run_in_background`, `timeout_seconds` (600/3 600), `notify` | Direkte (ingen bakgrunn fra skript) |
+| `bash_output` / `bash_kill` | `exec` | `handle` (maks 4 samtidige bakgrunnskommandoer) | Kun i skript |
+| `read_output` | `read` | `handle`, `offset`, `limit` | Direkte |
+| `web_fetch` / `web_search` | `exec` | `url` / `query` (følger nettverkspolicyen) | Kun i skript |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Direkte |
+| `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1 000 tegn) | Ved første bruk |
+| `search_tools` | `read` | `query`, `limit` (laster inn samsvarende skjemaer) | Direkte (hvis utsatte verktøy finnes) |
+| `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Kun i skript |
+| `lsp_rename` | `write` | `file`, `line`, `symbol`, `new_name` | Kun i skript |
+| `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Kun i skript |
+| `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adaptere: `dart`, `debugpy`, `lldb`, `delve` | Kun i skript |
+| `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (maks 4 bilder per celle) | Ved første bruk |
+| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Direkte (vibe-modus) |
+
+### Grenser for kodemodus (`repl`)
+
+| Grense | Standard | Område |
+| --- | --- | --- |
+| Veggtid (uten menneskelige ventetider) | `5 min` | `1 s – 25 min` |
+| CPU-tid | `30 s` | `1 s – 2 min` |
+| Minne | `256 MiB` | `16 MiB – 1 GiB` |
+| Verktøykall per skript | `500` | `1 – 5,000` |
+| Samtidige kall som bare leser | `8` | `1 – 32` |
+| Utdatabudsjett | `10,000 tokens` | `100 – 50,000` |
+
+Faste grenser: `256 KiB` kilde, `1 MiB` / `16,384` verdier per kallargument, `16 KiB` kommandostreng, `4 MiB` resultat, `256 KiB` lagret verdi, `1 MiB` totalt for `store`, `4` bilder, `10` godkjenninger og `10` spørsmål per skript, `200` oppslag (`2s` CPU) per skript.
 
 ## Se også
 
-- [Bruk MCP-serveren](/nb-NO/handbok/slik-gjor-du/mcp-server/)
-- [Innebygde agentverktøy](/nb-NO/handbok/referanse/agentverktoy/)
-- [Moduser](/nb-NO/handbok/konsepter/moduser/)
-- [Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/)
+- [Koble til MCP-klienter og -servere](/nb-NO/handbok/slik-gjor-du/mcp-server/)
+- [Verktøykontekst og kodemodus](/nb-NO/handbok/konsepter/kodemodus/)
+- [Referanse for miljøer og rigs](/nb-NO/handbok/referanse/miljoer/)

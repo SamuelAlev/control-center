@@ -63,13 +63,35 @@ class AppLocalizationsAr extends AppLocalizations {
       'أعد تشغيل التطبيق ليلتقط أحدث إصدار من الخادم.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'حدّث الخادم المتصل وأعد تشغيل عملية cc_server الخاصة به.';
+
+  @override
   String get agentActivityWaiting => 'في انتظار النشاط…';
 
   @override
   String get created => 'أُنشئ';
 
   @override
-  String get dictationStart => 'بدء الإملاء';
+  String dictationStart(String shortcut) {
+    return 'بدء الإملاء ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'إيقاف الإملاء ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'اضغط مطولًا للتحدث ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'حرّر للإيقاف';
+
+  @override
+  String get dictationFinalizing => 'جارٍ الإنهاء…';
 
   @override
   String get dictationListening => 'جارٍ الاستماع…';
@@ -1711,7 +1733,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'تُرسل تشخيصات الأعطال والأخطاء والأداء للمساعدة في إصلاح المشكلات (إصدارات النشر فقط).';
+      'تُرسل تشخيصات الأعطال والأخطاء والأداء للمساعدة في إصلاح المشكلات.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1722,14 +1744,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'أرسل تشخيصات الأعطال والأخطاء والأداء لنتمكن من إصلاح المشكلات أسرع (إصدارات النشر فقط). يمكنك تغيير هذا في أي وقت من الإعدادات ← الخصوصية.';
+      'أرسل تشخيصات الأعطال والأخطاء والأداء لنتمكن من إصلاح المشكلات أسرع. يمكنك تغيير هذا في أي وقت من الإعدادات ← الخصوصية.';
 
   @override
   String get usageAnalyticsTitle => 'مشاركة تحليلات الاستخدام';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'تُرسل كل عملاء هذا الخادم أحداث استخدام مستعارة الهوية (الشاشات والإجراءات والأعداد)، في إصدارات النشر فقط. لا تُرسل أبدًا الأسماء أو محتوى الرسائل أو مسارات الملفات أو عناوين البريد الإلكتروني.';
+      'تُرسل كل عملاء هذا الخادم أحداث استخدام مستعارة الهوية (الشاشات والإجراءات والأعداد). لا تُرسل أبدًا الأسماء أو محتوى الرسائل أو مسارات الملفات أو عناوين البريد الإلكتروني.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1745,7 +1767,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'أرسل أحداث استخدام مستعارة الهوية من كل عملاء هذا الخادم لنعرف أي الميزات مفيدة (إصدارات النشر فقط). لا تُرسل أبدًا الأسماء أو محتوى الرسائل أو مسارات الملفات أو عناوين البريد الإلكتروني. يمكنك تغيير هذا في أي وقت من الإعدادات ← الخصوصية.';
+      'أرسل أحداث استخدام مستعارة الهوية من كل عملاء هذا الخادم لنعرف أي الميزات مفيدة. لا تُرسل أبدًا الأسماء أو محتوى الرسائل أو مسارات الملفات أو عناوين البريد الإلكتروني. يمكنك تغيير هذا في أي وقت من الإعدادات ← الخصوصية.';
 
   @override
   String get blocked => 'محظور';
@@ -12911,7 +12933,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'إصدار cc_server قيد التشغيل هو ⁨$serverVersion⁩ بينما هذا التطبيق ⁨$appVersion⁩. أعد تشغيل التطبيق ليلتقط أحدث نسخة مضمَّنة من الخادم؛ وفي أثناء التطوير، أعد بناءه بالأمر ⁨`dart build cli`⁩ في ⁨apps/cc_server⁩.';
+    return 'إصدار cc_server قيد التشغيل هو ⁨$serverVersion⁩ بينما هذا التطبيق ⁨$appVersion⁩. أعد تشغيل التطبيق ليلتقط أحدث نسخة مضمَّنة من الخادم.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle => 'الخادم المتصل أقدم من هذا التطبيق';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'إصدار cc_server المتصل قيد التشغيل هو ⁨$serverVersion⁩ بينما هذا التطبيق ⁨$appVersion⁩. حدّث الخادم وأعد تشغيل عملية cc_server الخاصة به.';
   }
 
   @override
@@ -17262,6 +17292,72 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'شغّل أيقونة علبة النظام ليبقى Control Center قيد التشغيل بعد إغلاق نافذته.';
+
+  @override
+  String get desktopSectionDictation => 'الإملاء في أي مكان';
+
+  @override
+  String get desktopDictationShortcutTitle => 'الاختصار';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'اضغطه في أي تطبيق لبدء الإملاء، واضغطه مرة أخرى لإدراج النص حيث يقع المؤشر.';
+
+  @override
+  String get desktopDictationRecord => 'تسجيل الاختصار';
+
+  @override
+  String get desktopDictationRecording => 'اضغط اختصارًا…';
+
+  @override
+  String get desktopDictationClear => 'إزالة الاختصار';
+
+  @override
+  String get desktopDictationInvalid =>
+      'اجمع مفتاح تعديل مع حرف أو رقم أو مفتاح المسافة، أو استخدم مفتاحًا وظيفيًا.';
+
+  @override
+  String get desktopDictationReserved =>
+      'يستخدم النظام أو معظم التطبيقات هذا الاختصار بالفعل. اختر اختصارًا آخر.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'لا يسمح هذا النظام للتطبيقات بالاحتفاظ باختصار عندما يكون تطبيق آخر في المقدمة.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'السماح لـ Control Center بالكتابة في تطبيقات أخرى';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'يطلب macOS إذن إمكانية الوصول قبل أن يُسمح لتطبيق بالكتابة في تطبيق آخر. وبدونه يُنسخ النص المُملى، وتلصقه بنفسك.';
+
+  @override
+  String get desktopDictationPermissionAction => 'طلب الإذن';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'في هذا النظام، يُنسخ النص المُملى إلى الحافظة لتلصقه بنفسك.';
+
+  @override
+  String get dictationHudInserted => 'تمت الإضافة';
+
+  @override
+  String get dictationHudCopied => 'تم النسخ. ألصقه حيث تحتاجه.';
+
+  @override
+  String get dictationHudNothingHeard => 'لم يُسمع شيء';
+
+  @override
+  String get dictationHudCancel => 'إلغاء الإملاء';
+
+  @override
+  String get dictationHudStop => 'إيقاف وإدراج';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut مستخدم بالفعل من تطبيق آخر أو من النظام. سجّل اختصارًا مختلفًا.';
+  }
 
   @override
   String get desktopSectionLogin => 'بدء التشغيل';
@@ -22820,7 +22916,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22915,6 +23011,67 @@ class AppLocalizationsAr extends AppLocalizations {
   String get documentCanvasToolLaser => 'مؤشر ليزر';
 
   @override
+  String get documentCanvasToolFill => 'التعبئة';
+
+  @override
+  String get documentCanvasToolEmbed => 'تضمين';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name كبير جدًا. تستوعب اللوحة ملفات بحجم يصل إلى $megabytes ميغابايت.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'جارٍ رفع $count ملف',
+      many: 'جارٍ رفع $count ملفًا',
+      few: 'جارٍ رفع $count ملفات',
+      two: 'جارٍ رفع ملفين',
+      one: 'جارٍ رفع ملفًا واحدًا',
+      zero: 'جارٍ رفع $count ملف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم رفع $count ملف',
+      many: 'تم رفع $count ملفًا',
+      few: 'تم رفع $count ملفات',
+      two: 'تم رفع ملفين',
+      one: 'تم رفع ملف واحد',
+      zero: 'تم رفع $count ملف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent من $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'في الانتظار';
+
+  @override
+  String get documentCanvasUploadPaused => 'متوقف مؤقتًا';
+
+  @override
+  String get documentCanvasUploadPause => 'إيقاف الرفع مؤقتًا';
+
+  @override
+  String get documentCanvasUploadResume => 'متابعة الرفع';
+
+  @override
+  String get documentCanvasUploadCancel => 'إلغاء الرفع';
+
+  @override
   String get documentCanvasToolLock => 'إبقاء الأداة نشطة بعد الرسم';
 
   @override
@@ -22978,9 +23135,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get documentCanvasLink => 'رابط';
 
   @override
-  String get documentCanvasEditPoints => 'تحرير النقاط';
-
-  @override
   String get documentCanvasLock => 'قفل';
 
   @override
@@ -22999,19 +23153,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get documentCanvasOpacity => 'العتامة';
 
   @override
-  String get documentCanvasFill => 'التعبئة';
-
-  @override
   String get documentCanvasSolid => 'مصمت';
-
-  @override
-  String get documentCanvasFillHachure => 'تظليل متوازٍ';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'تظليل متقاطع';
-
-  @override
-  String get documentCanvasFillZigzag => 'تعرّج';
 
   @override
   String get documentCanvasStrokeWidth => 'سمك الحد';
@@ -23038,18 +23180,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'منقط';
 
   @override
-  String get documentCanvasSloppiness => 'مستوى الرسم اليدوي';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'مهندس معماري';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'فنان';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'رسام كاريكاتير';
-
-  @override
   String get documentCanvasEdges => 'الحواف';
 
   @override
@@ -23059,16 +23189,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get documentCanvasRound => 'مستديرة';
 
   @override
-  String get documentCanvasBreakPolygon => 'فك المضلع';
-
-  @override
   String get documentCanvasArrowType => 'نوع السهم';
 
   @override
   String get documentCanvasArrowSharpElbow => 'كوع حاد';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'كوع مستدير';
 
   @override
   String get documentCanvasArrowheadStart => 'رأس السهم في البداية';
@@ -23089,32 +23213,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'مثلث';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'مثلث بالمخطط';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'دائرة';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'دائرة بالمخطط';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'معيّن بالمخطط';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: واحد';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: متعدد';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Crow\'s foot: واحد أو متعدد';
-
-  @override
   String get documentCanvasFont => 'الخط';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'بخط اليد';
 
   @override
   String get documentCanvasFontNormal => 'عادي';
@@ -23147,19 +23246,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'توسيط عمودي';
 
   @override
-  String get documentCanvasLinkToElement => 'رابط إلى عنصر';
-
-  @override
-  String get documentCanvasLinkPickElement => 'انقر على عنصر لربطه';
-
-  @override
-  String get documentCanvasLinkedElement => 'عنصر آخر على هذه اللوحة';
-
-  @override
   String get documentCanvasLinkEdit => 'تحرير الرابط';
-
-  @override
-  String get documentCanvasLinkRemove => 'إزالة الرابط';
 
   @override
   String get documentCanvasFindHint => 'بحث في اللوحة';

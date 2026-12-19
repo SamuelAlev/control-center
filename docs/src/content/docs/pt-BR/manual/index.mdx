@@ -1,13 +1,13 @@
 ---
 title: Introdução
-description: O Control Center é o painel de comando do desenvolvimento de software multiagentes.
+description: O Control Center reúne agentes de IA, revisões de código, tickets, documentos e reuniões em um só espaço de trabalho.
 slug: pt-BR/manual
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-O Control Center coloca uma frota de agentes de codificação com IA sob o seu comando. Despache agentes, acompanhe o trabalho deles em tempo real, revise as PRs e gerencie repos, espaços de trabalho e integrações — em um aplicativo de desktop nativo, no navegador ou no celular.
+O Control Center é um espaço de trabalho onde você e os agentes de IA entregam trabalho juntos. Converse com agentes, acompanhe tickets, escreva documentos, grave reuniões, revise pull requests e automatize fluxos de trabalho com várias etapas a partir do seu desktop, de um navegador ou do seu celular.
 
 <div className="docs-start not-content">
   <LinkButton href="/pt-BR/manual/inicio-rapido/" icon="right-arrow">Início rápido</LinkButton>
@@ -16,30 +16,48 @@ O Control Center coloca uma frota de agentes de codificação com IA sob o seu c
 
 ## O que você pode fazer
 
-- **Envie mensagens aos agentes**: os espaços são a principal forma de conduzir a frota. Mencione um agente com @ e ele trabalha na própria cópia dos seus repositórios, de modo que vários podem codificar e revisar em paralelo sem tocar na sua cópia de trabalho
-- **Orquestre os grandes pedidos**: dê um objetivo ao orquestrador, aprove uma única vez o plano de toda a equipe que ele propõe e um [pipeline](/pt-BR/manual/conceitos/pipelines/) gerado o executa
-- **Revise e faça merge de PRs** com um visualizador de diff integrado, comentários em linha e revisão com IA
-- **Entregue máquinas descartáveis aos agentes**: um [rig](/pt-BR/manual/guias/usar-rigs/) é uma VM descartável (um navegador, um desktop, um celular ou um terminal isolado) que o agente opera enquanto você assiste ao vivo e pode assumir o controle
-- **Automatize fluxos de trabalho** com pipelines baseados em DAG, disparados por eventos ou agendamentos
-- **Gerencie conhecimento** com memória, fatos e políticas no escopo do espaço de trabalho
-- **Acompanhe o trabalho** com tickets, projetos e delegação independentes de fornecedor
-- **Grave reuniões** com captura, transcrição e diarização nas suas próprias máquinas, depois resumidas em notas, itens de ação e decisões
-- **Veja o seu dia** com sincronização com o Google Calendar, RSVP, alertas de reunião e gravação com vinculação
-- **Atue pelo seu celular**: [pareie-o](/pt-BR/manual/guias/emparelhar-dispositivo/) com o seu servidor para responder a aprovações, acompanhar e direcionar conversas, triar tickets e revisar PRs, com notificações quando algo precisar de você
-- **Comande agentes pelo Slack**: conecte um espaço de trabalho a um aplicativo de chat e mencione o bot, responda em uma thread do Slack ou abra um ticket com um comando slash — por uma conexão de saída, sem precisar de endpoint público
-- **Integre** com GitHub, GitLab, Bitbucket, Linear, Slack e Google Calendar, e alcance as ferramentas do próprio Control Center a partir de outros agentes via MCP
+<CardGrid>
+  <LinkCard
+    title="Trabalhe em espaços"
+    href="/pt-BR/manual/guias/espacos/"
+    description="Converse com colegas e agentes sobre um mesmo tema. As alterações de código acontecem em uma cópia isolada do seu repositório, então os seus arquivos locais ficam seguros."
+  />
+  <LinkCard
+    title="Documentos, tickets e reuniões"
+    href="/pt-BR/manual/guias/gerenciar-tickets/"
+    description="Escreva documentos e quadros em Markdown, gerencie tickets, sincronize o Google Agenda e grave reuniões com identificação de falantes e resumos."
+  />
+  <LinkCard
+    title="Revise pull requests"
+    href="/pt-BR/manual/guias/revisar-e-fazer-merge-de-pr/"
+    description="Inspecione diffs, execute revisões de código com IA, comente em linha e faça o merge de PRs do GitHub, GitLab ou Bitbucket sem trocar de aba."
+  />
+  <LinkCard
+    title="Automatize e oriente"
+    href="/pt-BR/manual/guias/plan-studio/"
+    description="Transforme pedidos grandes em planos aprovados, defina objetivos de longa duração ou execute pipelines disparados por eventos e programações."
+  />
+</CardGrid>
 
-## Você não precisa instalá-lo
+Você também pode entregar aos agentes máquinas virtuais descartáveis (**rigs**) para testar apps ao vivo, controlar agentes pelo **Slack**, agir sobre aprovações pelo seu **celular** e conectar ferramentas externas por **MCP**.
 
-O mesmo aplicativo roda no seu navegador em [app.usectrl.dev](https://app.usectrl.dev). Cada cliente é um renderizador fino sobre um servidor que é dono dos seus dados e faz o trabalho: o desktop pode executar esse servidor para você, enquanto o aplicativo web se conecta a um que você executa. Veja [Instalação](/pt-BR/manual/instalar/#usar-no-navegador) e [Implantação e clientes](/pt-BR/manual/conceitos/implantacao/).
+## Comece pelo seu papel
 
-## Próximos passos
+- **Novo no Control Center (PMs, designers ou qualquer pessoa):** siga o [Início rápido](/pt-BR/manual/inicio-rapido/) e depois explore [Espaços](/pt-BR/manual/guias/espacos/), [Documentos](/pt-BR/manual/guias/documentos/) e [Reuniões](/pt-BR/manual/guias/gravar-reuniao/).
+- **Desenvolvedores:** [Adicione repositórios e pesquise código](/pt-BR/manual/guias/adicionar-repos/), [Execute agentes em paralelo](/pt-BR/manual/guias/agentes-em-paralelo/) e [Revise pull requests](/pt-BR/manual/guias/revisar-e-fazer-merge-de-pr/).
+- **Administradores e quem hospeda:** [Hospede um servidor próprio](/pt-BR/manual/guias/executar-servidor-headless/), [Configure guardrails](/pt-BR/manual/guias/configurar-guardrails/) e [Configure o SSO](/pt-BR/manual/guias/sso-oidc/).
+
+## App desktop ou navegador?
+
+Use o app desktop para a configuração mais simples (ele executa o servidor para você) ou abra [app.usectrl.dev](https://app.usectrl.dev) no navegador e conecte-se a um servidor que você mesmo executa. Seus dados ficam no seu servidor de qualquer forma. Veja [Instalação](/pt-BR/manual/instalar/) e [Arquitetura e implantação](/pt-BR/manual/conceitos/arquitetura/).
+
+## Explore o manual
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Instalar" href="/pt-BR/manual/instalar/" description="Downloads, requisitos de sistema e onde o servidor roda." />
-  <LinkCard title="Início rápido" href="/pt-BR/manual/inicio-rapido/" description="O caminho completo mais curto até um agente trabalhando no seu repo." />
-  <LinkCard title="Tutoriais" href="/pt-BR/manual/tutoriais/" description="Lições mais longas, em ordem, começando pelo seu primeiro espaço de trabalho." />
-  <LinkCard title="Guias" href="/pt-BR/manual/guias/" description="Receitas para uma tarefa de cada vez: adicionar repositórios, configurar guardrails ou parear o seu celular." />
-  <LinkCard title="Conceitos" href="/pt-BR/manual/conceitos/" description="Por que o produto funciona como funciona, começando por implantação e clientes." />
-  <LinkCard title="Referência" href="/pt-BR/manual/referencia/" description="Tabelas completas de rotas, ferramentas MCP, atalhos de teclado e a CLI do servidor." />
+  <LinkCard title="Instalação" href="/pt-BR/manual/instalar/" description="Downloads, requisitos de sistema e primeira execução." />
+  <LinkCard title="Início rápido" href="/pt-BR/manual/inicio-rapido/" description="Execute seu primeiro agente em um repositório real em cinco minutos." />
+  <LinkCard title="Tutoriais" href="/pt-BR/manual/tutoriais/" description="Quatro lições práticas e curtas, em ordem." />
+  <LinkCard title="Guias práticos" href="/pt-BR/manual/guias/" description="Receitas passo a passo, agrupadas por fluxo de trabalho." />
+  <LinkCard title="Conceitos" href="/pt-BR/manual/conceitos/" description="Explicações curtas sobre como o Control Center funciona." />
+  <LinkCard title="Referência" href="/pt-BR/manual/referencia/" description="Comandos, ferramentas, configurações, atalhos e glossário." />
 </div>

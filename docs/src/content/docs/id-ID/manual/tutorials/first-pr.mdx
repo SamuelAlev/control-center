@@ -1,73 +1,48 @@
 ---
 title: Tinjau pull request pertama Anda
-description: Buka PR di workbench, baca diff, beri komentar, setujui, dan gabungkan.
+description: Buka pull request, baca diff-nya, tinggalkan komentar sebaris, setujui, dan gabungkan.
 slug: id-ID/panduan-pengguna/tutorial/pr-pertama
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Yang akan Anda bangun
+import { Steps } from '@astrojs/starlight/components';
 
-Pada akhir tutorial ini, Anda sudah:
+**Yang akan Anda bangun:** tinjauan pull request lengkap, dari membaca diff hingga menggabungkan, tanpa meninggalkan Control Center.
 
-- Membuka pull request di workbench PR Control Center
-- Membaca diff-nya dan meninggalkan komentar sebaris
-- Mengirim verdikt tinjauan
-- Menggabungkan PR
+**Prasyarat:** [Kirim agen pertama Anda](/id-ID/panduan-pengguna/tutorial/agen-pertama/) sudah selesai, ditambah satu pull request terbuka di repo terdaftar yang dibuka oleh orang lain (tombol **Tinjau** disembunyikan pada PR Anda sendiri) dan akses tulis untuk menggabungkan.
 
-Prasyarat: [Kirim agen pertama Anda](/id-ID/panduan-pengguna/tutorial/agen-pertama/) sudah selesai, dan ada satu pull request terbuka di repositori yang terdaftar di ruang kerja ini yang dibuka oleh orang lain: tombol **Tinjau** disembunyikan pada pull request Anda sendiri. Untuk menggabungkan, Anda memerlukan akses tulis ke repositori.
+<Steps>
 
-## Langkah 1: Buka pull request
+1. **Buka PR**
 
-1. Klik **Pull requests** di bilah sisi
-2. Temukan PR Anda dan klik
+   Klik **Pull requests** di bilah sisi dan pilih PR Anda. PR terbuka di **Ikhtisar** bersama **Diff**, **Kontrol sumber**, **Chat**, dan **Tindakan**. Rel samping memuat **Tinjau**, **Gabungkan**, status, peninjau, pemeriksaan, dan berkas yang diubah.
 
-**Titik pemeriksaan.** PR terbuka pada tab **Ikhtisar**, di samping **Diff**, **Kontrol sumber**, **Chat** dan **Tindakan**. Rel di sisi menampilkan **Tinjau** dan **Gabungkan** di bagian atas, lalu status PR, peninjau, pemeriksaan, dan berkas yang diubah.
+2. **Baca diff**
 
-## Langkah 2: Baca diff
+   Buka tab **Diff**. Tekan `J` / `K` untuk berpindah antar berkas dan `V` untuk menandai berkas sebagai sudah dilihat (berkas akan memudar di pohon berkas).
 
-Buka tab **Diff**. Tekan `J` dan `K` untuk berpindah dari berkas ke berkas, dan `V` untuk menandai berkas yang sudah Anda baca sebagai telah dilihat.
+3. **Tinggalkan komentar sebaris**
 
-**Titik pemeriksaan.** Berkas yang Anda tandai memudar di pohon berkas di sebelah kiri.
+   Arahkan kursor ke baris di diff, klik `+` di margin, tulis umpan balik Anda, lalu klik **Mulai tinjauan**. Thread menampilkan **Menunggu tinjauan**. Thread belum dikirim ke GitHub sampai Anda mengirimkannya pada langkah berikutnya.
 
-## Langkah 3: Tinggalkan komentar sebaris
+4. **Kirim tinjauan Anda**
 
-1. Arahkan kursor ke sebuah baris di diff: tanda `+` kecil muncul di gutter
-2. Klik tanda itu untuk berkomentar pada baris tersebut
-3. Ketik masukan Anda dan klik **Mulai tinjauan**
+   Klik **Tinjau** di bagian atas rel, tulis ringkasan opsional (draf tersimpan otomatis), lalu klik **Setujui**. Komentar sebaris Anda terkirim bersama persetujuan.
 
-**Titik pemeriksaan.** Utas menampilkan **Menunggu tinjauan**.
+5. **Gabungkan**
 
-:::caution[Komentar yang masuk antrean belum ada di GitHub]
-Komentar yang ditambahkan dengan **Mulai tinjauan** baru dikirim saat Anda mengirim tinjauan pada langkah 4.
-:::
+   Klik **Gabungkan**, pilih **Squash dan gabungkan**, edit judul atau deskripsi commit jika perlu, lalu klik **Gabungkan pull request**. Hambatan apa pun (pemeriksaan gagal, tinjauan tertunda) muncul sebelum konfirmasi.
 
-## Langkah 4: Kirim tinjauan
+   :::caution[Penggabungan tidak dapat dibatalkan]
+   Menggabungkan memperbarui repositori di GitHub dan tidak dapat dibatalkan dari Control Center.
+   :::
 
-1. Klik **Tinjau** di bagian atas rel
-2. Tulis ringkasan di composer. Isinya tersimpan sebagai draf, jadi Anda bisa menutupnya dan kembali lagi.
-3. Klik **Setujui**
+</Steps>
 
-**Titik pemeriksaan.** Tombol kini bertuliskan **Disetujui**, dan komentar sebaris Anda dikirim bersama tinjauan.
-
-## Langkah 5: Gabungkan
-
-1. Klik **Gabungkan** di bagian atas rel
-2. Pilih **Squash dan gabungkan**
-3. Edit judul dan deskripsi commit yang telah diisi sebelumnya jika Anda ingin
-4. Klik **Gabungkan pull request**
-
-Hal apa pun yang masih menghalangi, misalnya "Pemeriksaan gagal" atau "Beberapa tinjauan masih tertunda", dicantumkan sebelum Anda mengonfirmasi.
-
-:::caution[Penggabungan tidak dapat dibatalkan]
-Menggabungkan mengubah repositori di GitHub dan tidak dapat dibatalkan dari Control Center.
-:::
-
-**Titik pemeriksaan.** Pesan "Pull request digabungkan" muncul dan status PR berbunyi **Digabung**.
-
-Untuk meminta agen meninjau pull request untuk Anda, lihat [Gunakan tinjauan bertenaga AI](/id-ID/panduan-pengguna/panduan-praktis/tinjauan-ai/).
+Untuk membiarkan agen AI meninjau PR sebelum Anda, lihat [Tinjau dan gabungkan pull request](/id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr/#tinjauan-dengan-ai).
 
 ## Rekap
 
-Anda membuka PR di workbench, membaca diff, meninggalkan komentar sebaris, menyetujuinya, dan menggabungkannya tanpa meninggalkan aplikasi.
+Anda membuka PR, memeriksa diff, meninggalkan komentar sebaris, menyetujuinya, dan menggabungkannya dari satu workbench.
 
 **Berikutnya:** [Bangun pipeline pertama Anda](/id-ID/panduan-pengguna/tutorial/pipeline-pertama/) untuk mengotomatiskan alur kerja multi-langkah.

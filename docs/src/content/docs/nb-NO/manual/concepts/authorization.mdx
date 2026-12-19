@@ -1,110 +1,58 @@
 ---
-title: Autorisasjon — hvem får gjøre hva, og hvordan du beviser det
-description: Rollene, repositorietilgangene og delingen per objekt bak Control Centers tilgangsvedtak, serverens eiers plass over dem, og revisjonssporene hvert vedtak havner i.
+title: Tillatelser, roller og SSO
+description: Hvordan arbeidsområderoller, repository-tilganger, objektdeling, grensen for serverens eier, SSO-subjektlåsing og revisjonsspor virker sammen.
 slug: nb-NO/handbok/konsepter/autorisasjon
-sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
+sourceHash: 208d76b6c94b60584a7b746a57340991686c391e
 ---
 
-Control Center svarer på to autorisasjonsspørsmål, og de er genuint
-forskjellige. **«Får denne personen kalle denne operasjonen?»** handler om
-mennesker, roller og repoer. **«Får denne agenten forårsake denne effekten?»**
-handler om handlinger, argumenter og skadeomfang — det spørsmålet dekkes av
-[Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/).
+Control Center skiller mellom to spørsmål: **«Kan denne personen gjøre dette?»** (denne siden) og **«Kan denne agenten forårsake denne effekten?»** ([Sandkasser og tillatelsesregler](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)). Hver sjekk kjører på serveren; klienter skjuler bare utilgjengelige knapper.
 
-Denne siden handler om det første spørsmålet, i tillegg til nedtegnelsen begge etterlater seg. Hver beslutning tas på serveren; en klient skjuler bare kontroller som ville blitt avvist.
+## Arbeidsområderoller og egendefinerte roller
 
-## Roller
-
-Fem innebygde roller, **eier, admin, medlem, leser, gjest**, bestemmer hva en person kan gjøre i et arbeidsområde (se [Administrer medlemmer](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/#endre-rolle-eller-repotilgang)). Eierskap er ett enkelt sete per arbeidsområde og overføres eksplisitt med **Overfør eierskap**; deprovisjonering via single sign-on avviser en eier av et arbeidsområde, så overfør først.
-
-**Egendefinerte roller er subtraktive.** En egendefinert rolle angir et basisforhåndsvalg (`admin`, `member`, `viewer` eller `guest`, aldri `owner`) og et sett med tillatelser som FJERNES fra det, «admin, men kan ikke administrere medlemmer». Den kan aldri gi mer enn basisen sin. Appen har ingen redigering for egendefinerte roller ennå: en rolle opprettes gjennom serverens operasjon `roles.upsert`, og medlemslisten kan deretter tildele den.
-
-Under rollene ligger **tilganger per repo** (`none` / `read` / `review` /
-`write`, se [Endring av kode krever skrivetilgang](#endring-av-kode-krever-skrivetilgang)):
-medlemskap i et arbeidsområde gir aldri i stillhet større rettigheter
-enn kodeverten. Enhver flate som eksponerer kode, sjekker dem — også de som når
-koden på omveier, som en terminal eller en editorsesjon åpnet på et områdes
-worktree.
+Fem innebygde roller styrer hvert arbeidsområde: **eier** (ett sete, eksplisitt overføring), **admin**, **medlem**, **leser** og **gjest**. Egendefinerte roller (opprettet via `roles.upsert`) er **subtraktive** — de starter fra en basisforhåndsinnstilling (`admin`, `member`, `viewer` eller `guest`) og fjerner tillatelser, og legger aldri til dem.
 
 ## Kode følger plattformen
 
-En tilgang alene åpner ikke et repos kode. For å se filene, diffene eller søkeresultatene, eller for å åpne en terminal på det, trenger et medlem Control Center-tilgangen **og** at deres egen pålogging hos kodeplattformen kan lese repoet. Arbeidsområdeadministratorer er ikke unntatt; serverens eier er det, fordi checkouten ligger på deres maskin. Et repo uten fjern-repo hos plattformen trenger bare tilgangen.
+Medlemskap alene eksponerer aldri kode:
 
-- Når en administrator gir noen tilgang til et repo som deres konto på kodeplattformen ikke kan lese, lagres tilgangen, og administratoren ser en advarsel.
-- Når plattformen ikke kan nåes for å sjekke, er svaret nei, aldri en gjetning: personen ser «Kunne ikke bekrefte tilgangen din til GitHub. Prøv igjen.» (med plattformens navn) og prøver igjen senere.
-- Pull-forespørsler og alt laget fra dem følger samme regel.
+- **Lesetilgang** krever en Repository-tilgang i Control Center (`read` / `review` / `write`) **og** lesetilgang via medlemmets egen pålogging i kodeverten (også admins; bare serverens eier er unntatt). Hvis kodeverten er utilgjengelig, feiler tilgangen lukket.
+- **Gjennomgang** legger til PR-godkjenninger/-gjennomganger; **Skriv** legger til redigering av filer, synkronisering av PR-hoder, commits, push, stabler og styring av agentkjøringer som endrer data.
+- **Områder følger repoene sine:** et område (og dets meldinger, logger, søkeresultater, varsler og rigger) er synlig bare for medlemmer som kan lese alle repoer knyttet til det. Et område uten repoer er åpent for hele arbeidsområdet.
 
-### Endring av kode krever skrivetilgang
+## Deling på objektnivå
 
-En repotilgang har tre nivåer, og hvert inkluderer det før:
-
-- **read**: se repoets filer, differ og søkeresultater, forutsatt at din egen pålogging hos kodeplattformen også kan lese det.
-- **review**: read, pluss godkjenning, forespørsler om endringer og de andre gjennomgangshandlingene på dens pull-forespørsler.
-- **write**: review, pluss å endre koden og kjøre agentkjøringer som skriver til repoet. Å endre koden dekker å lagre eller tilbakestille filer i editoren, synkronisere et worktree til pull-forespørselens hode, committe og pushe, publisere en gren, og stabelhandlingene som kutter, sjekker ut eller publiserer en del.
-
-Hver push gjort for en person, enten av dem selv eller av en agentkjøring de ba om, sjekker deres skrivetilgang på repoet i det øyeblikket pushen skjer, like mye på GitHub, GitLab og Bitbucket. Å publisere en stabel sjekker hvert repo i stabelen før den pusher noen av dem.
-
-Et avslag sier hvilken tilgang som mangler. Uten lesetilgang sier appen "Du har ikke lesetilgang til dette arkivet. En arbeidsområdeadministrator kan gi den." Med lesetilgang, men ikke skrivetilgang, sier den "Du kan lese dette arkivet, men ikke endre det. En arbeidsområdeadministrator kan gi skrivetilgang."
-
-### Områder følger repoene sine
-
-Det agenter skrev om kode, følger koden. Et områdes innhold (meldinger, transkripter og verktøyutdata, søkeresultater, kjøringslogger, gjøremål, aktivitet og varsler) bærer koden til repoene det jobber med, så et område åpnes bare for et medlem som har en leseføring på hvert repo området bruker, og hvis egen pålogging hos plattformen kan lese dem. Det er repoene valgt for området, eller alle arbeidsområdets repoer når området ikke har noe valg registrert. Et område uten repoer er åpent for alle medlemmer.
-
-Et område noen ikke kan åpne, vises ikke for dem noe sted, heller ikke i søk, kjøringslogger, gjøremål, aktivitet og varsler. Arbeidsområdeadministratorer har alle tilganger, men er ikke unntatt fra plattform-halvdelen; serverens eier er det.
-
-For en samtale alle skal kunne lese, opprett området uten repoer, eller bare med repoer alle kan lese.
-
-## Deling av dokumenter, mapper og områder
-
-Noe deles ett og ett, med en rolle på det ene objektet:
-
-- **Dokumenter** er private for den som opprettet dem, til de deles. **Leser** kan lese, **Redigerer** kan også endre, **Eier** kan også dele og slette. Et dokument kan deles med personer, agenter, team eller alle arbeidsområdemedlemmer.
-- **Mapper i sidepanelet** er private for den som opprettet dem, til de deles med personer eller hele arbeidsområdet, med de samme tre rollene. En mappes rolle går videre til områdene som er plassert i den (se [Del en mappe](/nb-NO/handbok/slik-gjor-du/omrader/#del-en-mappe)).
-- **Et privat område** er bare åpent for personene som er plassert i det. Eieren plasserer andre og sletter det. En arbeidsområdeadministrator kan overlate det eller slette det, men kan ikke lese det.
-
-Deling erstatter aldri repositoriedelen: et område med repositorier trenger fortsatt leserens tilgangsgrant og lesetilgang i forgen for hvert av dem. Når et medlem fjernes, navngir administratoren hvem som tar over dokumentene som bare de eide.
+- **Dokumenter og sidepanelmapper:** private til de deles som **Leser**, **Redigerer** eller **Eier** (mapperoller arver seg til områder som ligger i mappen, men repotilgang gjelder fortsatt).
+- **Private områder:** åpne bare for medlemmer med sete. Arbeidsområdeadministratorer kan tildele dem på nytt eller slette dem, men aldri lese dem.
 
 ## Serverens eier
 
-Personen som satte opp serveren, er dens **eier**. Serveren registrerer dem én gang, ved første oppstart, og ingenting som sendes over nettverket endrer det. En arbeidsområdeadministrator, eller en arbeidsområdeeier, er ikke serverens eier: alle kan få et arbeidsområde, men serverens maskin har én eier.
+**servereieren** registreres én gang ved første oppstart og representerer kontroll over vertsmaskinen — en arbeidsområdeadministrator eller arbeidsområdeeier er *ikke* servereieren. Bare servereieren kan:
 
-**Ingenting kjører på serverens egen maskin utenfor en sandkasse med mindre serverens eier startet det eller godkjente den typen vertskjøring.** Konkret kan bare serverens eier:
+- Opprette arbeidsområder, kjøre vertsskall, åpne den innebygde/native kodeeditoren, eller bla i mapper utenfor lagringen for arbeidsområdet.
+- Lagre/godkjenne vertskjøremiljøer eller kjøre agenter på en server uten sandkasse (`--sandbox off`).
+- Legge til personlige MCP-servere basert på kommandoer, eller godkjenne arbeidsområde-MCP-servere basert på kommandoer/privat nettverk.
+- Bekrefte e-postadresser for SSO-matching, administrere SSO/leverandører/MCP-token/Connect/sikkerhetskopier for hele installasjonen, og se og stoppe alle kjørende agentprosesser.
 
-- Opprette et arbeidsområde. Alle andre ser en skjerm som ber dem få eieren til å opprette ett, eller en arbeidsområdeadministrator til å invitere dem.
-- Åpne vertsskallet i den serverkjørte terminalen. Alle andre får en terminal i sandkasse, med en agents begrensninger, i arbeidsområdets egne mapper.
-- Åpne den innebygde kodeeditoren. Den kjører som serverens egen bruker, med terminalen, oppgavene og utvidelsene sine.
-- Åpne en pull-forespørsel eller et samtales worktree i en native editor. Editoren starter på serverens egen skjerm, som serverens bruker.
-- Lagre eller godkjenne en [miljødefinisjon](/nb-NO/handbok/referanse/miljoer/#hvem-kan-lagre-en-definisjon) som kjører noe på verten: vertsplassering, en sjekk som kjører en kommando, eller en provisjons- eller arkiveringsoppgave.
-- Kjøre agenter på en server der maskinen ikke har sandkasse. Alle andres kjøringer avvises der, med mindre eieren startet serveren med `--sandbox off`, som kjører alles agenter uten begrensninger (se [Agenter på en vert uten sandkasse](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/#agenter-på-en-vert-uten-sandkasse)).
-- Koble til en repo-checkout som ligger utenfor arbeidsområdets egen lagring, bekrefte en som er koblet før den regelen, og bla i serverens mapper når et repo legges til (se [Legg til repoer](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/)).
-- Se og stoppe alle kjørende agentprosesser på serveren. Alle andre ser og stopper bare levende agentkjøringer i arbeidsområder de tilhører.
-- Legge til en egen MCP-server som kjører en kommando på serverens maskin. Andres egne servere nås via URL (se [Egne servere](/nb-NO/handbok/slik-gjor-du/mcp-server/#egne-servere)).
-- Godkjenne en MCP-server for arbeidsområdet som kjører en kommando på maskinen til
-  serveren eller når det private nettverket dens (se
-  [MCP-servere for arbeidsområdet](/nb-NO/handbok/slik-gjor-du/mcp-server/#mcp-servere-for-arbeidsområdet)).
-- Bekrefte en persons e-postadresse, slik at enkel pålogging kan matche den (se [Koble til en OpenID Connect-leverandør](/nb-NO/handbok/slik-gjor-du/sso-oidc/#slik-matcher-pålogginger-eksisterende-kontoer)).
-- Endre installasjonsomfattende innstillinger: SSO, leverandørenes påloggingsinformasjon, MCP-endepunktet og tokenet, modellhåndtering, Connect og sikkerhetskopier av hele installasjonen.
+## Enkel pålogging (SAML 2.0 og OIDC)
 
-## Revisjonssporet
+Begge protokollene kjører **via nettleseren** (identitetsleverandøren trenger ikke å nå serveren din; bare SCIM-kall går innover) og utsteder en standard enhetslegitimasjon:
 
-Hver beslutning fra sikkerhetsregler, **både tillatelse og avvisning**, legges til i et revisjonsspor per arbeidsområde med hashkjede, vist som **Autorisasjonsrevisjonsspor** under **Innstillinger → Arbeidsområde → Agenttillatelser**. Hver oppføring registrerer hvem som handlet, personen det ble gjort for, handlingen, beslutningen og **regelen som avgjorde**, så den svarer på «hva gjorde agenten egentlig, og hvem ga tillatelse?», ikke bare «hva blokkerte vi?».
+- **Verifisering:** SAML validerer signatur fra IdP, målgruppe, mål, gyldighetsvindu og replay-beskyttelse (uoppfordrede IdP-initierte svar er av som standard). OIDC henter påstander direkte fra token-endepunktet over TLS.
+- **Subjektlåsing:** første pålogging låser den uforanderlige identiteten (`issuer` + NameID / `sub`). Senere pålogginger med en resirkulert e-post fra et annet subjekt avvises. Eksisterende kontoer matcher bare når *både* identitetsleverandøren og Control Center bekrefter e-posten.
+- **SCIM og gruppekobling:** gruppe-til-rolle-koblingen kjører ved pålogging (SSO kan aldri gi `owner`). SCIM-avprovisjonering trekker tilbake alle økter umiddelbart, fjerner medlemskap og markerer kontoen som deaktivert (avviser arbeidsområdeeiere).
 
-Oppføringene er kjedet sammen: hashen til hver oppføring dekker den forrige, så å redigere, slette eller omorganisere en rad bryter alle hasher etter den. **Verifiser kjede** utleder hele kjeden på nytt og navngir det første leddet som ikke holder.
+## To manipulasjonssikre revisjonsspor
 
-Revisjonssporet beholdes i 180 dager. Eldre oppføringer erstattes av et kontrollpunkt som bærer hashen til den siste fjernede oppføringen, slik at det som gjenstår, fortsatt kan verifiseres.
-
-### Revisjonsloggen
-
-**Innstillinger → Server → Revisjonslogg** svarer på et annet spørsmål: hvem som endret hva, hvor, og hvordan det endte. Den leser to spor i én tabell. Serverens eier ser serverens egne operasjoner (serverinnstillinger, SSO, sikkerhetskopier og lignende), registrert med navnene på argumentene, men aldri verdiene. Hver arbeidsområdeadministrator ser aktiviteten i alle arbeidsområdene de administrerer. Filtrer på **Aktør**, **Arbeidsområde**, **Utfall** (**Lyktes**, **Nektet**, **Mislyktes**) og **Tid**, eller søk; avvisninger vises som **Nektet**. Siden vises bare for serverens eier og arbeidsområdeadministratorer.
-
-## Beslektede konsepter
-
-- [Sikkerhetsregler](/nb-NO/handbok/konsepter/tillatelsesregler/): hva en agent får gjøre, og reglene bak hvert vedtak
-- [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/): hva som holder en agentkjøring på serverens maskin
-- [Arbeidsområder](/nb-NO/handbok/konsepter/arbeidsomrader/): grensen alle roller og tilganger ligger innenfor
+- **Revisjonsspor for autorisasjon** (**Innstillinger → Arbeidsområde → Agenttillatelser**): hashkjedet logg over hver regelbeslutning (tillat og nekt) som viser aktør, handling, beslutning og avgjørende regel. **Verifiser kjede** oppdager enhver redigering/sletting; beholdes i **180 dager** med sjekkpunkt-hasher.
+- **Revisjonslogg** (**Innstillinger → Server → Revisjonslogg**): serverens eier ser serveroperasjoner (bare argumentnavn, ingen verdier); arbeidsområdeadministratorer ser aktivitet i arbeidsområdet. Filtrer etter **Aktør**, **Arbeidsområde**, **Utfall** og **Tid**.
 
 ## Relaterte veiledninger
 
-- [Administrer medlemmer](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/): roller og repositorietilgang
-- [Skriv dokumenter og lerreter](/nb-NO/handbok/slik-gjor-du/dokumenter/#del-et-dokument): del et dokument
-- [Konfigurer tillatelsesregler](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)
+- [Medlemmer og tilgang til arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/)
+- [Enkel pålogging (SSO og SCIM)](/nb-NO/handbok/slik-gjor-du/sso-oidc/)
+- [Tillatelsesregler og sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler/)
+
+## Beslektede konsepter
+
+- [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/)
+- [Sandkasser og tillatelsesregler](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)

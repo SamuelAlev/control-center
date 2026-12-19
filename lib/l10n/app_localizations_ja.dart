@@ -61,13 +61,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get agentActivityUnsupportedHint => '最新のサーバービルドを反映するため、アプリを再起動してください。';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      '接続先のサーバーを更新し、cc_serverプロセスを再起動してください。';
+
+  @override
   String get agentActivityWaiting => 'アクティビティを待機中…';
 
   @override
   String get created => '作成';
 
   @override
-  String get dictationStart => '音声入力を開始';
+  String dictationStart(String shortcut) {
+    return '音声入力を開始（$shortcut）';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return '音声入力を停止（$shortcut）';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return '長押しで話す（$shortcut）';
+  }
+
+  @override
+  String get dictationReleaseToStop => '離すと停止';
+
+  @override
+  String get dictationFinalizing => '確定中…';
 
   @override
   String get dictationListening => '聞き取り中…';
@@ -1656,7 +1678,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'バグ修正のため、クラッシュ、エラー、パフォーマンスの診断情報が送信されます（リリースビルドのみ）。';
+      'バグ修正のため、クラッシュ、エラー、パフォーマンスの診断情報が送信されます。';
 
   @override
   String get errorReportingOffSubtitle => '診断はオフです。クラッシュやエラーのレポートは送信されません。';
@@ -1666,14 +1688,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      '問題をより早く修正できるよう、クラッシュ、エラー、パフォーマンスの診断情報を送信します（リリースビルドのみ）。設定 → プライバシーでいつでも変更できます。';
+      '問題をより早く修正できるよう、クラッシュ、エラー、パフォーマンスの診断情報を送信します。設定 → プライバシーでいつでも変更できます。';
 
   @override
   String get usageAnalyticsTitle => '利用状況の分析を共有';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'このサーバーのすべてのクライアントが、仮名化された利用イベント（画面、操作、件数）を送信します（リリースビルドのみ）。名前、メッセージの内容、ファイルパス、メールアドレスは一切送信しません。';
+      'このサーバーのすべてのクライアントが、仮名化された利用イベント（画面、操作、件数）を送信します。名前、メッセージの内容、ファイルパス、メールアドレスは一切送信しません。';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1689,7 +1711,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'どの機能が役立っているかを把握するため、このサーバーのすべてのクライアントから仮名化された利用イベントを送信します（リリースビルドのみ）。名前、メッセージの内容、ファイルパス、メールアドレスは一切送信しません。設定 → プライバシーでいつでも変更できます。';
+      'どの機能が役立っているかを把握するため、このサーバーのすべてのクライアントから仮名化された利用イベントを送信します。名前、メッセージの内容、ファイルパス、メールアドレスは一切送信しません。設定 → プライバシーでいつでも変更できます。';
 
   @override
   String get blocked => 'ブロック中';
@@ -12434,7 +12456,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return '実行中のcc_serverは$serverVersionですが、このアプリは$appVersionです。アプリを再起動すると、最新の同梱サーバービルドが読み込まれます。開発中は、apps/cc_serverで `dart build cli` を実行して再ビルドしてください。';
+    return '実行中のcc_serverは$serverVersionですが、このアプリは$appVersionです。アプリを再起動すると、最新の同梱サーバービルドが読み込まれます。';
+  }
+
+  @override
+  String get serverStaleRemoteTitle => '接続先のサーバーがこのアプリより古くなっています';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return '接続先のcc_serverは$serverVersionですが、このアプリは$appVersionです。サーバーを更新し、cc_serverプロセスを再起動してください。';
   }
 
   @override
@@ -16603,6 +16633,72 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'ウィンドウを閉じても Control Center を実行し続けるには、トレイアイコンをオンにしてください。';
+
+  @override
+  String get desktopSectionDictation => 'どこでも音声入力';
+
+  @override
+  String get desktopDictationShortcutTitle => 'ショートカット';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'どのアプリでも押すと音声入力を開始し、もう一度押すとカーソル位置にテキストを挿入します。';
+
+  @override
+  String get desktopDictationRecord => 'ショートカットを記録';
+
+  @override
+  String get desktopDictationRecording => 'ショートカットを押してください…';
+
+  @override
+  String get desktopDictationClear => 'ショートカットを削除';
+
+  @override
+  String get desktopDictationInvalid =>
+      '修飾キーと、文字、数字、スペースキーのいずれかを組み合わせるか、ファンクションキーを使ってください。';
+
+  @override
+  String get desktopDictationReserved =>
+      'この組み合わせは、システムやほとんどのアプリで既に使われています。別の組み合わせを選んでください。';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'このシステムでは、別のアプリが前面にあるときにアプリがショートカットを保持することはできません。';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Control Center が他のアプリに入力することを許可';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      '他のアプリに入力するには、先に macOS の「アクセシビリティ」の許可が必要です。許可がない場合、音声入力されたテキストはコピーされるので、自分で貼り付けてください。';
+
+  @override
+  String get desktopDictationPermissionAction => '許可をリクエスト';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'このシステムでは、音声入力されたテキストはクリップボードにコピーされるので、貼り付けてください。';
+
+  @override
+  String get dictationHudInserted => '挿入しました';
+
+  @override
+  String get dictationHudCopied => 'コピーしました。必要な場所に貼り付けてください。';
+
+  @override
+  String get dictationHudNothingHeard => '音声が検出されませんでした';
+
+  @override
+  String get dictationHudCancel => '音声入力をキャンセル';
+
+  @override
+  String get dictationHudStop => '停止して挿入';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut は別のアプリまたはシステムで既に使われています。別のショートカットを記録してください。';
+  }
 
   @override
   String get desktopSectionLogin => '起動';
@@ -21894,7 +21990,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -21989,6 +22085,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documentCanvasToolLaser => 'レーザーポインター';
 
   @override
+  String get documentCanvasToolFill => '塗りつぶし';
+
+  @override
+  String get documentCanvasToolEmbed => '埋め込み';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name は大きすぎます。キャンバスに追加できるファイルは最大 $megabytes MB です。';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のファイルをアップロード中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のファイルをアップロード済み',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent / $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => '待機中';
+
+  @override
+  String get documentCanvasUploadPaused => '一時停止中';
+
+  @override
+  String get documentCanvasUploadPause => 'アップロードを一時停止';
+
+  @override
+  String get documentCanvasUploadResume => 'アップロードを再開';
+
+  @override
+  String get documentCanvasUploadCancel => 'アップロードをキャンセル';
+
+  @override
   String get documentCanvasToolLock => '描画後もツールを維持';
 
   @override
@@ -22052,9 +22199,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documentCanvasLink => 'リンク';
 
   @override
-  String get documentCanvasEditPoints => '点を編集';
-
-  @override
   String get documentCanvasLock => 'ロック';
 
   @override
@@ -22073,19 +22217,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documentCanvasOpacity => '不透明度';
 
   @override
-  String get documentCanvasFill => '塗りつぶし';
-
-  @override
   String get documentCanvasSolid => 'ソリッド';
-
-  @override
-  String get documentCanvasFillHachure => 'ハッチング';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'クロスハッチ';
-
-  @override
-  String get documentCanvasFillZigzag => 'ジグザグ';
 
   @override
   String get documentCanvasStrokeWidth => '線の太さ';
@@ -22112,18 +22244,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documentCanvasStrokeDotted => '点線';
 
   @override
-  String get documentCanvasSloppiness => '手書き感';
-
-  @override
-  String get documentCanvasSloppinessArchitect => '建築家';
-
-  @override
-  String get documentCanvasSloppinessArtist => '画家';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => '漫画家';
-
-  @override
   String get documentCanvasEdges => '角';
 
   @override
@@ -22133,16 +22253,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documentCanvasRound => '丸い';
 
   @override
-  String get documentCanvasBreakPolygon => '多角形を開く';
-
-  @override
   String get documentCanvasArrowType => '矢印の種類';
 
   @override
   String get documentCanvasArrowSharpElbow => '角ばった直角';
-
-  @override
-  String get documentCanvasArrowRoundElbow => '丸い直角';
 
   @override
   String get documentCanvasArrowheadStart => '始点の矢じり';
@@ -22163,31 +22277,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => '三角形';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => '三角形（枠線）';
-
-  @override
-  String get documentCanvasArrowheadCircle => '円';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => '円（枠線）';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'ひし形（枠線）';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'カラスの足: 1';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'カラスの足: 多';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany => 'カラスの足: 1または多';
-
-  @override
   String get documentCanvasFont => 'フォント';
-
-  @override
-  String get documentCanvasFontHandDrawn => '手書き風';
 
   @override
   String get documentCanvasFontNormal => '標準';
@@ -22220,19 +22310,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => '垂直方向に中央揃え';
 
   @override
-  String get documentCanvasLinkToElement => '要素にリンク';
-
-  @override
-  String get documentCanvasLinkPickElement => 'リンク先の要素をクリックしてください';
-
-  @override
-  String get documentCanvasLinkedElement => 'このボード上の別の要素';
-
-  @override
   String get documentCanvasLinkEdit => 'リンクを編集';
-
-  @override
-  String get documentCanvasLinkRemove => 'リンクを削除';
 
   @override
   String get documentCanvasFindHint => 'キャンバス内を検索';

@@ -95,6 +95,12 @@ void main() {
       closeTo(tester.getCenter(tree()).dy, 1),
     );
     expect(tester.takeException(), isNull);
+    // The revealed row is also the selected one, and the only one.
+    expect(tester.getSemantics(target), isSemantics(isSelected: true));
+    expect(
+      tester.getSemantics(find.text('file_${index + 1}.dart')),
+      isSemantics(isSelected: false),
+    );
   }
 
   Future<void> selectView(WidgetTester tester, IdeSidebarView view) async {

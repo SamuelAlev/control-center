@@ -1,383 +1,95 @@
 ---
-title: סוגי שלבי פייפליין
-description: מדריך עזר לסוגי שלבי פייפליין, לספריית הצמתים, למפתחות הגוף של השלבים, להגדרותיהם ולתוצאות השלבים.
+title: שלבי פייפליין ואירועי תחום
+description: סוגי שלבים, ספריית צמתים, 34 מפתחות גוף, סטטוסים של הרצה, שדות תצורה, אירועי טריגר ומשתני מטען.
 slug: he-IL/מדריך-למשתמש/עזר/שלבי-פייפליין
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-לשלב בפייפליין יש שני צירים בלתי תלויים:
+## סוגי שלבים (`StepKind`)
 
-- **סוג** (`StepKind`) — כיצד המנוע _מתזמן_ את השלב ביחס לטריגרים שלו.
-- **מפתח גוף** — איזה גוף רשום _מבצע_ את עבודת השלב.
-
-## סוגי שלבים
-
-| סוג        | סמנטיקת תזמון                                                                                                                                                                                                                            |
-| ---------- | -------------------- |
-| `trigger`  | צומת התחלה, אחד לכל טריגר (ידני, תזמון, webhook או אירוע). אינו מבצע עבודה; הגוף שלו הוא `pipeline.trigger` שאינו עושה דבר. הרצה נכנסת להתחלה שתואמת למה שהתחיל אותה, ומתעלמת מהקשתות של האחרות. |
-| `listen`   | פועל כשכל השלבים הנכנסים הושלמו. אם שלב נכנס מדולג, או שהסתעפות מותנית בוחרת ענף אחר, גם שלב זה מדולג. העורך קורא לזה **התחל כאשר: שלב נכנס כלשהו מסתיים**. |
-| `join`     | פועל כשכל השלבים שהוא ממתין להם הגיעו למצב סופי, כולל שלבים שדולגו. העורך קורא לזה **התחל כאשר: כל השלבים הנכנסים הסתיימו**. |
-| `router`   | הסתעפות מותנית: הגוף מחזיר מפתח ניתוב, רק הקשת היוצאת עם מפתח זה מופעלת, והענפים האחרים מדולגים. |
-| `forEach`  | מתוזמן כמו `listen`. גוף `flow.forEach` הוא שמבצע את האיטרציה; המנוע לא יוצר שלב בן אחד לכל פריט. |
-| `terminal` | זקיף של המתזמן בלי גוף. ההרצה מסתיימת כשמגיעים לשלב terminal דרך ענף שהושלם. העורך מוסיף אותו ומחבר אותו עבורכם. |
+| סוג | התנהגות |
+| --- | --- |
+| `trigger` | צומת התחלה (`pipeline.trigger`, ללא פעולה). הרצה נכנסת רק לטריגר המתאים |
+| `listen` | רץ כאשר כל השלבים הנכנסים הושלמו (מדולג אם שלב קודם כלשהו דולג) |
+| `join` | רץ כאשר כל השלבים הנכנסים מגיעים לכל מצב סופי (כולל מדולגים) |
+| `router` | מחזיר מפתח ניתוב; מפעיל רק את קשת היציאה `routeKey` התואמת, ומדלג על האחרות |
+| `forEach` | מתוזמן כמו `listen`; `flow.forEach` שולח פעם אחת עם הנחיות הפריטים המשורשרות |
+| `terminal` | שומר קצה לסיום (מתווסף אוטומטית על ידי העורך) |
 
 ## ספריית צמתים
 
-הרשומות ב**ספריית צמתים** של העורך, עם הסוג והגוף שכל אחת מוסיפה. טריגרים נמצאים בקטע **טריגרים** משלהם; ראו [הגדרת טריגרים לפייפליין](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/טריגרים-לפייפליין/).
-
-| מזהה פלטה               | שם                            | קבוצה        | סוג      | מפתח גוף |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | סקריפט Bash                   | קוד          | listen   | `pipeline.bashScript` |
-| `bash.clonePr`           | שיבוט ענף PR                  | סקירת PR     | listen   | `pipeline.bashScript` (סקריפט מוכן: `gh pr view`, ואז `gh repo clone` של ענף הראש) |
-| `messaging.createSpace`  | פתיחת שיחה                    | הודעות       | listen   | `messaging.createSpace` |
-| `prReview.comment`       | פרסום תגובה ל-PR              | סקירת PR     | listen   | `prReview.comment` |
-| `prompt.reviewer`        | סוקר (הנחיה)                  | סקירת PR     | listen   | `conversation.promptAgent` (הגדרה מוכנה של הנחיית סוקר) |
-| `prompt.join`            | איחוד (join)                  | סוכנים       | join     | `conversation.promptAgent` (הגדרה מוכנה של הנחיית איחוד) |
-| `prompt.custom`          | הנחיה מותאמת                  | סוכנים       | listen   | `conversation.promptAgent` |
-| `goal.pursue`            | Pursue a goal                 | סוכנים       | listen   | `goal.pursue` |
-| `messaging.postSpace`    | פרסום למרחב                   | הודעות       | listen   | `messaging.postSpace` |
-| `pipeline.notify`        | שליחת התראה                   | הודעות       | listen   | `pipeline.notify` |
-| `pipeline.condition`     | תנאי / מתג (הסתעפות)          | זרימה ולוגיקה | router   | `pipeline.condition` (הגדרה מוכנה של מתג) |
-| `condition.fileExists`   | אם הקובץ קיים (הסתעפות)       | זרימה ולוגיקה | router   | `pipeline.condition` (תנאי `fileExists` יחיד) |
-| `condition.anyOf`        | אם קובץ כלשהו קיים (OR, הסתעפות) | זרימה ולוגיקה | router   | `pipeline.condition` (`fileExists` על כמה נתיבים) |
-| `condition.allOf`        | כל התנאים (AND, הסתעפות)      | זרימה ולוגיקה | router   | `pipeline.condition` (`and` של תנאי `fileExists`) |
-| `team.dispatch`          | שיגור צוות                    | סוכנים       | listen   | `team.dispatch` |
-| `human.gate`             | שער אישור                     | זרימה ולוגיקה | listen   | `human.gate` |
-| `flow.forEach`           | לכל אחד (מיפוי)               | זרימה ולוגיקה | forEach  | `flow.forEach` |
-| `flow.callPipeline`      | קריאה לתת-פייפליין            | זרימה ולוגיקה | listen   | `flow.callPipeline` |
-| `repos.cleanup`          | ניקוי עצי עבודה               | זרימה ולוגיקה | listen   | `repos.cleanup` |
-| `backup.workspace`       | גיבוי סביבת עבודה             | זרימה ולוגיקה | listen   | `backup.workspace` |
-| `backup.deleteOlderThan` | מחיקת גיבויים ישנים מ-        | זרימה ולוגיקה | listen   | `backup.deleteOlderThan` |
-
-שתי הרשומות של bash מוסתרות בשרת הדגמה ציבורי. רק מנהל סביבת עבודה יכול לשמור פייפליין עם שלב bash.
-
-## גופי שלבים
-
-יש 34 גופים רשומים, כולם מפורטים להלן. ההגדרה נקראת מ-`PipelineNodeConfig` של השלב (ראו להלן) אלא אם צוין אחרת; «מפתחות מצב» נקראים ממצב הפייפליין או ממטען הטריגר בזמן הביצוע. שמירת פייפליין שבו שלב מציין גוף שאינו רשום נכשלת עם `Step "<id>" uses unknown body "<key>".`
-
-### `pipeline.trigger`
-
-גוף שאינו עושה דבר של צומת `trigger`: מסתיים מיד כדי שהמנוע יתפצל אל המאזינים של ההתחלה הזו. ללא תצורה.
-
-### `pipeline.bashScript`
-
-שלב מעטפת בלי סוכן (`bash -c`). מחזיקי המקום `{{key}}` בסקריפט מוחלפים ממצב + מטען הטריגר בערכים שעברו escaping עבור המעטפת.
-
-| שדה תצורה           | תיאור                                                            |
-| ------------ | ------------------------------------------------ |
-| `script`    | פקודת מעטפת להרצה (נדרש)                             |
-| `outputKey` | מפתח מצב שמקבל את ה-stdout המקוצץ ביציאה 0            |
-
-פועל בתוך ארגז החול של מערכת ההפעלה של המארח, כשה-cwd הוא `<cc_root>/pipelines/<pipelineRunId>/` (משותף לכל שלבי ה-bash בהרצה); במארח בלי ארגז חול השלב נכשל. תיקיית הנתונים של השרת וקובץ ה-`.env` שלו אינם קריאים, git ו-`gh` אינם רואים שום תצורה של המארח, ו-`GH_TOKEN` / `GITHUB_TOKEN` מחזיקים אסימון `read` למאגר אחד רק כש-`repo_full_name` (במצב או במטען הטריגר) מציין מאגר GitHub שמקושר לסביבת העבודה. יצירה או עריכה של פייפליין עם השלב הזה דורשות מנהל סביבת עבודה. כמו כן כותב `<stepId>_runDir` למצב. יציאה שאינה אפס מכשילה את השלב עם זנב ה-stderr.
-
-### `messaging.createSpace`
-
-פותח את המרחב שבו שלבי הסוכן של ההרצה עובדים ומפרסם את מזההו תחת `outputKey` (המובנים והפלטה משתמשים ב-`pipeline_space_id`). שלבי סוכן מצטרפים לחדר ולעולם אינם פותחים אחד, ולכן שלב סוכן ללא חדר נכשל בשיגור.
-
-| שדה הגדרה / extras            | תיאור |
-| ----------------------------- | ----------- |
-| `repoIds`                     | מאגרים לשליפה, כ-`<repoId>` או `<repoId>@<branch>`; מותרים מציינים מקום מסוג `{{key}}`. ריק פירושו ללא |
-| `extras.allRepos`             | שליפת כל מאגרי סביבת העבודה |
-| `extras.agentIds`             | הסוכנים שהחדר נפתח איתם |
-| `extras.spaceName`            | שם החדר (ברירת מחדל: התווית של הצומת); נתמך `{{key}}` |
-| `extras.mode`                 | `chat`, `plan` או `review` (ברירת מחדל `review`): המצב של השיחה הקבועה של החדר ושל כל זרם שהשלב פותח שם בלי לציין מצב משלו |
-| `extras.createConversation`   | פותח גם שיחה בשם (`extras.conversationTitle`), מפורסמת כ-`pipeline_conversation_id`. כבוי כברירת מחדל |
-| `extras.awaitReady`           | ממתין לשליפה; לאחר מכן כותב את `repo_local_path` (מאגר אחד) ואת `space_repo_paths` |
-| `extras.readyTimeoutMs`       | כמה זמן להמתין לשליפה (ברירת מחדל 180 שניות) |
-| `extras.pathOutputKey`        | מפתח מצב לנתיב השליפה במקום `repo_local_path` |
-| `extras.spaceId`              | שימוש במרחב קיים במקום פתיחת אחד חדש |
-| `extras.pr`                   | שימוש במרחב של בקשת המשיכה עצמה, עבור בקשת המשיכה שמטען הטריגר מציין |
-| `extras.hidden`               | הסתרת החדר מסרגל הצד |
-
-שדה **מאגרים לשיבוט** בעורך מתייחס לבחירה ריקה כאל כל המאגרים, ואילו גוף זה אינו שולף אף מאגר אלא אם `extras.allRepos` מוגדר. בחירת כל המאגרים ללא הקלדת ענף שומרת גם היא בחירה ריקה.
-
-### `conversation.promptAgent`
-
-צומת כללי של הנחיה ושיגור: מרנדר את ההנחיה, שולח את הסוכן אל החדר ומושהה עד שההרצה מסתיימת. המטען של `submit_output` מהסוכן נאסף אל המצב תחת `outputKey`. מציין מקום בהנחיה שאינו מתפענח לשום דבר נכשל את השלב ומציין את המפתחות החסרים.
-
-| שדה תצורה           | תיאור                                                            |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`                  | UUID של סוכן בתחום סביבת העבודה שישלח (נדרש)                  |
-| `prompt`                   | טקסט ההנחיה; תומך בהחלפת `{{key}}` (נדרש)                     |
-| `outputKey`                | מפתח מצב לפלט הנאסף                                          |
-| `outputSchema`             | סכימת JSON שהפלט חייב לעמוד בה                               |
-| `label`                    | תווית אנושית המוצגת על הקנבס                                 |
-| `extras.spaceId`           | החדר: `{{pipeline_space_id}}` לחדר של ההרצה עצמה, או מזהה מרחב קיים (חובה) |
-| `extras.conversationTitle` | זרם בעל שם בתוך אותו חדר (אופציונלי; בלעדיו התור נוחת בשיחה הקבועה של החדר) |
-| `extras.mode`              | המצב של הזרם שהשלב פותח (`chat`, `plan` או `review`). בלעדיו: מצב החדר בחדר של ההרצה עצמה, אחרת `review` |
-
-### `goal.pursue`
-
-מתחיל מטרה עמידה (ראו [השגת מטרה](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/השגת-מטרה/)) ומושהה עד שהמטרה מסתיימת. העורך מציג אותו כ-**Pursue a goal**.
-
-| שדה תצורה           | תיאור                                                            |
-| ---------------------- | ----------- |
-| `agentId` | הסוכן שמפתח את המטרה (חובה) |
-| `prompt` | היעד; תומך בהחלפה `{{key}}` (חובה) |
-| `outputKey` | מפתח מצב לתוצאה (חובה) |
-| `extras.spaceId` | החדר שבו המטרה עובדת (חובה, כמו בכל שלב של סוכן) |
-| `extras.budgetMicros` | תקציב המטרה במיקרו־דולרים, מ-1 עד 1,000,000,000 (חובה) |
-| `extras.maxRuns` | תקרת מקטעים, מ-1 עד 1,000 (אופציונלי) |
-| `extras.deadlineHours` | שעות מהרגע שהשלב מתחיל את המטרה, מ-1 עד 2,160 (אופציונלי) |
-| `extras.contract` | מה נחשב כהושלם: קריטריונים ובדיקות (אופציונלי) |
-
-התוצאה תחת `outputKey` היא `{summary, verdict}`, כאשר `verdict` הוא פסק הדין של הסוקר עם הפריטים וההערות שלו, או null.
-
-| המטרה | השלב |
-| -------- | -------- |
-| הושלמה | מסתיים |
-| נכשלה, בוטלה או תקציב מוצה | נכשל (`retry` ו-`continueOnFail` חלים); שלב שמנסה שוב מתחיל מטרה חדשה |
-| מושהה, כולל ממתין לסקירה של אדם | נשאר מושהה, פטור מסריקת הזמינות של 24 שעות |
-
-מטרה שמתחילה משורת פייפליין מחויבת לתזמור של אותה הרצה, כולל הסקירה שלה. כשהרצת הפייפליין מבוטלת, נכשלת או מסתיימת בזמן שהמטרה עובדת, המטרה מבוטלת.
-
-### `pipeline.condition`
-
-גוף מנתב — קורא את `config.extras`, מעריך תנאי ומחזיר `StepResult.route(key)`. תנאים **אינם** ביטויי JavaScript; נתמכות שתי צורות כתיבה, לפי סדר עדיפות:
-
-- **עץ פרדיקטים** (`extras.predicate`) — עץ בוליאני שמנתב `"true"` / `"false"`. כל צומת הוא מפה עם `type`:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — אמת כשאחד מהנתיבים המפורטים קיים בדיסק; `negate` הופך זאת; `recursive` מחפש גם בתת־תיקיות (תוך דילוג על `.git`, `node_modules`, `build`, `.dart_tool`). נתיבים יחסיים נפתרים מול `state[baseKey]` (ברירת מחדל `repo_local_path`), ואם אין — מול ספריית סביבת העבודה של אותה הרצה.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — אופרטורים `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; קורא את מצב הפייפליין, לא את מערכת הקבצים.
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — קבוצות בוליאניות.
-  - `{"type": "not", "of": <predicate>}` — שלילה.
-- **Switch** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; מנתב למקרה הראשון שערך המצב מכיל בלי תלות ברישיות, ואם אין — ל-`default`.
-
-קשתות היוצאות מהצומת נושאות `routeKey` שחייב להתאים למפתח המוחזר. המפתח שנבחר נכתב גם למצב כ-`<stepId>_route`.
-
-### `prReview.comment`
-
-מפרסם את הממצאים המאוחדים, או את `extras.message` של השלב עצמו, כהערת סקירה של בקשת המשיכה דרך לקוח ה-PR של GitHub.
-
-| מפתח | נקרא מ | תיאור |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name` | מטען ההפעלה | `owner/repo` (חובה) |
-| `pr_number` | מטען ההפעלה | מספר בקשת המשיכה, מספר שלם חיובי או מחרוזת מספרית (חובה) |
-| `consolidated_findings` | מצב | גוף ההערה כשלשלב אין `message` |
-
-בקשת המשיכה מגיעה רק ממטען ההפעלה של הריצה, לעולם לא ממצב שהשלב יכול לכתוב מחדש במהלך הריצה. אזכורי @ בטקסט שמפורסם מנוטרלים, כך שההערה אינה שולחת התראה לאיש.
-
-`message` מציג את הממלאים `{{key}}` שלו כך:
-
-- `repo_full_name`, `repo_owner`, `repo_name` ו-`pr_number` מציגים את בקשת המשיכה שהשלב מפרסם עליה.
-- `author` מוצג ממטען ההפעלה, כמות שהוא, רק כשהוא שם משתמש תקף ב-forge; אחרת השלב נכשל.
-- `consolidated_findings` מוצג כ-markdown גולמי, עם אזכורי ה-@ שלו מנוטרלים.
-- כל ערך אחר מוצג כטקסט מילולי: בשורה אחת, עם תווי פיסוק של markdown מבוטלים ואזכורי @ מנוטרלים.
-- ממלא שאינו נפתר לכלום גורם לשלב להיכשל.
-
-מחזיר `StepResult.terminal` עם `comment_review_id` ו-`commented_at` במצב.
-
-### `messaging.postSpace`
-
-מפרסם הודעה למרחב הודעות.
-
-| מפתח מצב    | תיאור                          |
-| ----------- | ------------------------------------------------- |
-| `space_id` | מרחב היעד (נדרש)                              |
-| `content`  | גוף ההודעה, נקרא כלשונו מהמצב (נדרש)           |
-
-כותב `posted_space_id` ו-`posted_at` למצב.
-
-### `pipeline.notify`
-
-שולח התראה כשהשלב פועל: לאדם שהתחיל את ההרצה, או לסביבת העבודה כשאף אחד לא התחיל (התחלה באירוע, תזמון או webhook). העורך מציג אותו כ-**שליחת התראה**, עם השדות **כותרת** ו-**הודעה**.
-
-| שדה הגדרה / extras            | תיאור |
-| ----------------------- | ----------- |
-| `extras.title`          | כותרת; נתמך `{{key}}`. נופל ל-`label`, ואז ל-"Pipeline complete" |
-| `extras.body`           | הודעה; נתמך `{{key}}`. נופל ל-`prompt` |
-| `extras.prTab`          | פותח את הלשונית הזו של בקשת המשיכה שמצוינת על ידי `repo_owner` / `repo_name` (או `repo_full_name`) ו-`pr_number`, כשההרצה נושאת אחת כזו |
-| `extras.includeSpaceId` | קישור ההתראה ל-`review_space_id` או ל-`space_id` מהמצב |
-
-כותב ל-`notified`, `title` ו-`body` למצב. הרצה יבשה אינה שולחת דבר.
-
-### `team.dispatch`
-
-שולח צוות שלם במקום סוכן יחיד, ואז משהה עד שההרצות של החברים מסתיימות.
-
-| שדה תצורה           | תיאור                                                            |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                | צוות בתחום סביבת העבודה שישלח (נדרש; בלעדי הדדית עם `agentId`)                                       |
-| `prompt`                                | טקסט המטרה; תומך בהחלפת `{{key}}` (נדרש)                                                            |
-| `dispatchMode`                          | `allParallel` (ברירת מחדל — משימה אחת לכל חבר) או `manager` (לשלוח רק את המוביל כדי לתאם)            |
-| `outputKey`                             | מפתח מצב לפלטי החברים הנאספים                                                                       |
-| `outputSchema`, `label`, `extras.spaceId` | כמו ב-`conversation.promptAgent`                                                                    |
-
-### `human.gate`
-
-שער אישור. שולח את סוכן המאשר אל החדר עם הנחיית השער וחוזה פלט `{decision, reason}`, ואז משהה עד שהמאשר מגיש דרך `submit_output`.
-
-| שדה תצורה           | תיאור                                                            |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`               | סוכן המאשר (נדרש)                                                                 |
-| `prompt`                | הנחיית השער (אופציונלי; בהיעדרה משתמשים בברירת מחדל)                              |
-| `outputKey`                 | מפתח מצב למטען `{decision, reason}` שנאסף (ברירת המחדל בפלטה `approval_decision`) |
-| `outputSchema`          | ברירת מחדל היא סכימת אישור (`decision`: `approved` / `rejected`, `reason`)         |
-| `label`, `extras.spaceId` | כמו ב-`conversation.promptAgent`                                                  |
-
-הסתעפות מסוג מתג במורד הזרם יכולה להסתעף לפי `decision`.
-
-### `flow.forEach`
-
-מיפוי / התפצלות על פני אוסף במצב: מרנדר את ההנחיה פעם אחת לכל פריט, ואז שולח את הסוכן **פעם אחת** עם ההנחיות האלה משורשרות (`---` כמפרידים) ומשהה עד שההרצה הזו מסתיימת. אוסף ריק מסתיים מיד עם רשימה ריקה. זה אינו שליחה מקבילה אחת לכל פריט.
-
-| שדה תצורה           | תיאור                                                            |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | סוכן שישלח לכל פריט (נדרש)                                        |
-| `prompt`             | הנחיה לכל פריט; תומכת בהחלפת `{{key}}` (נדרש)                     |
-| `extras.iterableKey` | מפתח מצב שמחזיק את האוסף (נדרש)                                   |
-| `extras.itemKey`     | המפתח שאליו הפריט הנוכחי נקשר בהנחיה (ברירת מחדל `item`)          |
-| `outputKey`          | מפתח מצב לפלט הנאסף (שליחה אחת, לא רשימה)                          |
-| `extras.spaceId` | כמו ב-`conversation.promptAgent` |
-
-### `flow.callPipeline`
-
-מריץ פייפליין אחר כהרצת בן. השלב מושהה עד שהבן מגיע למצב סופי, ואז מצבו הסופי של הבן ממוזג תחת `outputKey`. בן שנכשל או בוטל מכשיל את השלב.
-
-| שדה תצורה           | תיאור                                                            |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | הפייפליין הבן להרצה (נדרש; פייפליין אינו יכול לקרוא לעצמו) |
-| `inputKeys`          | מפתחות מצב שמועתקים אל מטען הטריגר של הבן                          |
-| `extras.inputs` | קלטי הבן כשם ← תבנית; `{{key}}` יחיד מעביר את הערך ללא שינוי. גובר על `inputKeys` באותו שם |
-| `outputKey` | מפתח מצב למצבו הסופי הממוזג של הבן (ברירת המחדל בפלטה: `subflow_result`) |
-
-### `repos.cleanup`
-
-מסיר עצי עבודה מבודדים מיושנים; בוחר את המצב שלו ממטען הטריגר. מכבד את הדגל `dryRun` של ההרצה.
-
-| מפתח מצב    | תיאור                          |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                   | משחרר את עצי העבודה של אותו כרטיס                                                        |
-| `repo_full_name` + `pr_number` | משחרר את עץ העבודה האפמרלי של עורך ה-PR                                                |
-| `space_id`                    | מפרק את עצי העבודה והתיקייה של אותה שיחה                                                 |
-| (אף אחד מהנ״ל)                | סורק את סביבת העבודה: תיקיות שנעלמו, מרחבים מתים, תיקיות שיחה מיותמות                     |
-
-`outputKey` (אופציונלי) מקבל מחרוזת סיכום.
-
-### `backup.workspace`
-
-מגבה את סביבת העבודה הנוכחית וכותב את נתיב הגיבוי תחת `outputKey`. נכשל במארח שאין בו גיבויי סביבת עבודה.
-
-### `backup.deleteOlderThan`
-
-מוחק את הגיבויים של סביבת עבודה זו שישנים מ-`extras.retentionDays` (מספר שלם חיובי, ברירת מחדל 30) וכותב תחת `outputKey` מה הוסר. הוא לעולם לא נוגע בגיבויים של סביבת עבודה אחרת.
-
-### `code.index`
-
-אינדוקס tree-sitter ברקע: עובר על מאגר ומכניס את הסמלים והקשתות שלו לגרף הקוד של סביבת העבודה, ומזרים את ההתקדמות לתוך השלב. דקדוק שאינו נטען מכשיל את השלב.
-
-| מפתח מצב    | תיאור                          |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | מאגר לאינדוקס (נדרש)                   |
-| `repo_local_path` | נתיב מקומי של הצ׳קאאוט (נדרש)           |
-
-### `skills.analyze`
-
-מריץ את סריקת שרשרת האספקה של הכישורים על הכישורים המותקנים בסביבת העבודה ומתעד כל פסיקה.
-
-### `meeting.inspect`
-
-קורא מה השאירה אחריה הקלטת הפגישה וכותב למצב את `meeting_has_audio`, `meeting_can_diarize` ו-`meeting_voice_profiles` עבור הנתבים של `meeting_summary`. אינו משנה דבר.
-
-### `meeting.diarize`
-
-הפרדת דוברים במצב לא מקוון. קוראת את האודיו שנשמר של הפגישה, מקבצת אותו לדוברים (`Person 1`, `Person 2`, …), מתייגת מחדש את מקטעי התמלול ומשכתבת את מצב ה-`transcript`; כמו כן פולטת `diarization_spans` עבור השלב המקביל `meeting.updateTranscript`. מעבירה את התמלול ללא שינוי כשלא נשמר אודיו או כשהמודלים אינם מותקנים.
-
-| מפתח מצב    | תיאור                          |
-| ------------- | ----------------------------- |
-| `meeting_id` | פגישה להפרדת דוברים (נדרש)      |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-גופי שמירה דטרמיניסטיים של סיכום פגישה. כל אחד קורא `meeting_id` ואת המטען המובנה `meeting_outcome` של שלב הסוכן (`{summary, enhancedNotes, actionItems[], decisions[]}`) מהמצב וכותב את חלקו לטבלה משלו — הערות, פריטי משימה או החלטות. רשומות שנשמרו קודם לעולם אינן נמחקות בהרצה פגומה.
-
-### גופים מובנים נוספים
-
-אלה משרתים את הפייפליינים המובנים ואת התזמורות שנוצרו.
-
-| מפתח גוף                          | תיאור                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`        | זיהוי דוברים בין פגישות: מתאים דוברים שהופרדו לפרופילי קול שמורים ומחיל אוטומטית התאמות בטוחות. אינו עושה דבר בלי פרופילים או הטמעות.                                                                                                                                                                                                                                                                       |
-| `meeting.updateTranscript`        | מחיל תוויות `Person N` מ-`diarization_spans` וממזג מקטעים לפי חלון לתורות לפי דובר, ואז שומר את התמלול הנקי. אינו עושה דבר כשההפרדה לא הניבה כלום.                                                                                                                                                                                                                                                          |
-| `meeting.assemblePlayback`        | מרכיב את רצועת ההשמעה המעורבת של הפגישה מקובצי WAV שנשמרו לכל ערוץ. אינו עושה דבר כששום אודיו לא נשמר.                                                                                                                                                                                                                                                                                                      |
-| `orchestration.markPhase`         | בסוף ה-DAG של העבודה, כותב זקיפי כשל לתת־כרטיסים בלי פלט ומעביר את התזמור ל-`synthesizing`.                                                                                                                                                                                                                                                                                                                |
-| `orchestration.persistDeliverable` | כותב את פלט הסינתזה לכרטיס האב, משלים אותו, מפרסם את התוצר ומסמן את התזמור כ-`completed`.                                                                                                                                                                                                                                                                                                                  |
-| `orchestration.awaitApproval` | שער אישור חלקי: מסתיים מיד כשמפתח הצומת של השלב נמצא בקבוצת המאושרים של התזמור, ואחרת מושהה עד שאישור מאוחר יותר מחדש אותו. פטור מהפסק הזמן של 24 שעות לשלב מושהה. |
-| `prReview.prepareContext` | השלב הראשון של סקירת ה-PR: טוען את `REVIEW.md` וכללי נתיבים, מצמצם את ההבדלים מול מעברים קודמים, מריץ את כללי ההבדלים הסטטיים ומחליט אילו סוקרים מומחים ירוצו. |
-| `prReview.coverage` | מציין מה קראו ומצאו הסוקרים הראשונים ואילו קבצים ששונו ואף אחד לא פתח, ומחליט אם סקירת הפערים רצה. |
-| `prReview.collectDismissed` | מציין את הממצאים הקריטיים והמשמעותיים שנדחו במעבר זה, ומחליט אם הבדיקה השנייה רצה. |
-| `prReview.collectFindings` | מציין כל ממצא פתוח במרחב הסקירה עבור המוביל המאמת. |
-| `prReview.finalize` | השלב האחרון של פייפליין סקירת ה-PR: ממיין את צומתי הסקירה המצטברים לקבוצות קונצנזוס ומחשב את ההכרעה לכל PR. |
-
-## סטטוסים של הרצות ושלבים
-
-| סטטוס          | משמעות                                                                          |
-| ------------- | ------- |
-| **ממתין**    | נוצר, טרם התחיל                                  |
-| **ממתין בתור** | הרצות בלבד: ממתינה כי **מקסימום הרצות במקביל** של הפייפליין מלא |
-| **פועל**     | מתבצע                                            |
-| **מושהה** | ממתין לסוכן, לאדם, ליעד או להרצת בן; בהרצה, מוחזקת גם בתקרת העלות של התזמור שלה |
-| **הושלם**    | הסתיים בהצלחה                                    |
-| **נכשל**     | הסתיים בשגיאה                                    |
-| **דולג** | לשלבים בלבד: נתב בחר ענף אחר, שלב קודם דולג, או ש-`runWhen` לא התקיים |
-| **בוטל** | נעצר על ידי אדם או על ידי המערכת |
-
-## תוצאות שלב
-
-גוף שלב מחזיר `StepResult`. כל המפעלים מקבלים מפת `mutatedState` אופציונלית שממוזגת אל מצב הפייפליין, למעט `failed`.
-
-| מפעל                        | חתימה                                                           | תיאור                                                                     |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | השלמה תקינה; המאזינים במורד הזרם מוערכים                                   |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | השלמת מנתב; בוחרת את הענף במורד הזרם שה-`routeKey` שלו תואם                 |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | השהיה עד שאירוע תחום מסוג מסוים נורה                                        |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | השהיה עד שכל המשימות המפורטות מגיעות למצב סופי                             |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | הרצת הפייפליין הסתיימה — אין שלבים נוספים                                  |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | השלב נכשל עם הודעת שגיאה                                                   |
-
-## StepRetryPolicy
-
-התנהגות ניסיון חוזר לגוף צומת שנכשל (`PipelineNodeConfig.retryPolicy`; null מבטל ניסיונות חוזרים).
-
-| שדה              | סוג                     | תיאור                                                                                                                                                                                   |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | סך הניסיונות כולל הראשון (3 = ניסיון אחד + 2 ניסיונות חוזרים); חייב להיות ≥ 1      |
-| `backoff`        | `String` | `linear` או `exponential` (ברירת מחדל)                                            |
-| `initialDelayMs` | `int`    | השהיה לפני הניסיון החוזר הראשון, במילישניות; ההשהיות הבאות גדלות לפי `backoff`     |
-
-## PipelineNodeConfig
-
-תצורה לפי צומת, הנישאת בתוך הגדרת השלב. גם צמתים מובנים וגם צמתים מותאמים חולקים את הצורה הזו; כל גוף קורא רק את השדות שמעניינים אותו.
-
-| שדה              | סוג                     | תיאור                                                                                                                                                                                   |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | תבנית הנחיה עם החלפת `{{key}}`                                                                                                                                                           |
-| `script`         | `String?`               | גוף סקריפט bash עם החלפת `{{key}}`                                                                                                                                                       |
-| `agentId`        | `String?`               | UUID של סוכן בתחום סביבת העבודה שישלח                                                                                                                                                    |
-| `inputKeys`      | `List<String>`          | מפתחות מצב שהצומת צורך כקלט                                                                                                                                                              |
-| `repoIds` | `List<String>` | מאגרים שצומת `messaging.createSpace` מבצע להם צ׳קאאוט. שמירתו בשלב סוכן נדחית |
-| `outputKey`      | `String?`               | מפתח המצב שתחתיו נכתב הפלט של הצומת                                                                                                                                                      |
-| `label`          | `String?`               | תווית אנושית המוצגת על הקנבס (ברירת מחדל: מזהה השלב)                                                                                                                                      |
-| `outputSchema`   | `Map<String, dynamic>?` | סכימת JSON (תת־קבוצה) שערך הפלט חייב לעמוד בה                                                                                                                                            |
-| `reducer`        | `String?`               | אסטרטגיית מיזוג כשענפים מקבילים כותבים לאותו `outputKey`: `append`, `mergeLists`, `mergeMaps`, `sum` או `override` (ברירת מחדל)                                                          |
-| `retryPolicy`    | `StepRetryPolicy?`      | מדיניות ניסיון חוזר בכשל גוף; null = ניסיון אחד                                                                                                                                           |
-| `continueOnFail` | `bool`                  | כשהוא true, כשל סופי אינו מכשיל את ההרצה; השגיאה נשמרת תחת `state['_stepErrors'][stepId]`                                                                                                 |
-| `timeoutMs`      | `int?`                  | פסק זמן בשעון אמת לגוף הצומת, במילישניות; null = אין פסק זמן                                                                                                                              |
-| `teamId`         | `String?`               | צוות לשליחה (צומתי `team.dispatch`); בלעדי הדדית עם `agentId`                                                                                                                             |
-| `dispatchMode`   | `String?`               | מצב הרצה של הצוות: `allParallel` או `manager`                                                                                                                                            |
-| `extras` | `Map<String, dynamic>` | תצורה חופשית לפי גוף (למשל `iterableKey`, `pipelineId`, עצי תנאים) |
-
-תוספות שכל גוף מכבד:
-
-| מפתח | תיאור |
-| ---------------------- | ----------- |
-| `extras.runWhen` | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. השלב רץ רק כשערך המפתח נמצא ב-`in` (`null` ברשימה תואם מפתח חסר); אחרת הוא נרשם כדולג, עם `skippedOutput` שנכתב תחת `outputKey` ו-`skippedReason` שמוצג בהרצה |
-| `extras.failedOutput` | עם `continueOnFail`, הטקסט שנשאר תחת `outputKey` כשהשלב נכשל, במקום `{failed: true, error: …}` |
-| `extras.idempotent` | `false` מסמן שלב שאסור לחזור על ההשפעה הצדדית שלו: אם השרת נעצר בזמן שרץ, ההרצה נכשלת במקום לרוץ שוב |
+| מזהה בפלטה | שם | סוג | מפתח גוף |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | סקריפט Bash / שכפול ענף PR | `listen` | `pipeline.bashScript` *(למנהלים בלבד; בארגז חול)* |
+| `messaging.createSpace` | פתיחת שיחה | `listen` | `messaging.createSpace` |
+| `prReview.comment` | פרסום תגובה ל-PR | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | סוקר / מותאם אישית / איחוד | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | השגת מטרה | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | פרסום למרחב / שליחת התראה | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | מנתבים (switch / fileExists) | `router` | `pipeline.condition` |
+| `team.dispatch` | שיגור צוות | `listen` | `team.dispatch` |
+| `human.gate` | שער אישור | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | לכל אחד / קריאה לתת-פייפליין | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | ניקוי עצי עבודה | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | גיבוי / מחיקת גיבויים ישנים | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## תצורות מרכזיות של גוף שלב
+
+- **`pipeline.bashScript`:** `script`, `outputKey`. רץ בארגז החול של מערכת ההפעלה של המארח (`<cc_root>/pipelines/<runId>/`); `GH_TOKEN` לקריאה בלבד אם `repo_full_name` מוגדר; כותב `<stepId>_runDir`.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. מפרסם `pipeline_space_id`.
+- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. אוסף את `submit_output`; נכשל על `{{key}}` שלא נפתר.
+- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. פטור ממגבלת ההשהיה של 24 שעות.
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) או `extras.switchKey` + `cases[]` + `default`.
+- **`prReview.comment`:** קורא `repo_full_name`, `pr_number` (רק ממטען הטריגר), `consolidated_findings` או `extras.message` (תיוגי `@` מנוטרלים).
+- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
+- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (ברירת מחדל `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (שיגור יחיד ומשורשר).
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (ללא רקורסיה עצמית).
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** ניקוי עצי עבודה מיושנים (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, או סריקה כללית), גיבוי וגיזום (`extras.retentionDays`, ברירת מחדל 30), אינדקס tree-sitter, סריקת מיומנויות.
+- **גופים פנימיים:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+
+## סטטוסים של הרצות ושלבים, תוצאות ותצורה
+
+- **סטטוסים:** `Pending`, `Queued` (מגבלת מקביליות), `Running`, `Suspended` (מגבלה של 24 שעות, למעט אישורי תזמור ומטרות), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **פונקציות היצירה של `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+
+## אירועי תחום של טריגרים (24)
+
+לכל ההרצות מגיעים `workspace_id`, `pipeline_run_id`, `step_id` ו-`requested_by_user_id` (כשההרצה התחילה על ידי משתמש). אירועים כפולים בזמן שהרצה פעילה מאוחדים (חוץ מ-`SpaceDeleted`, `SpaceArchived`, `EnvironmentProcessExited`).
+
+| קבוצה | תווית בבורר | סוג אירוע | משתני מטען |
+| --- | --- | --- | --- |
+| **PRs** | PR חיצוני נפתח | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| | PR פורסמה | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
+| | סטטוס PR השתנה *(ניתן לסינון)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
+| | PR מוזגה | `PrMerged` | `pr_id`, `agent_id` |
+| | ראש ה-PR השתנה | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
+| | סקירה הפכה מיושנת | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
+| **כרטיסים** | כרטיס נוצר | `TicketCreated` | `ticket_id` |
+| | סטטוס כרטיס השתנה | `TicketStatusChanged` | `ticket_id`, `from`, `to` |
+| | כרטיס הוקצה | `TicketAssigned` | `ticket_id`, `ticket_title`, `ticket_body`, `ticket_url` |
+| | כרטיס הושלם | `TicketCompleted` | `ticket_id` |
+| | כרטיס נכשל | `TicketFailed` | `ticket_id`, `error_message` |
+| | כרטיס בוטל | `TicketCancelled` | `ticket_id` |
+| **מרחבים** | הודעה התקבלה | `MessageReceived` | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` |
+| | מרחב נמחק / הועבר לארכיון | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | הקצאת מרחב השתנתה | `SpaceProvisioningChanged` | `space_id`, `status` |
+| **סביבה** | סטטוס סביבה השתנה | `EnvironmentStatusChanged` | `space_id`, `environment_id`, `status` |
+| | סביבה מוכנה | `EnvironmentReady` | `space_id`, `environment_id`, `url` |
+| | סביבה נמחקה | `EnvironmentDestroyed` | `space_id`, `environment_id` |
+| | תהליך סביבה יצא | `EnvironmentProcessExited` | `space_id`, `environment_id`, `component_id`, `exit_code` |
+| **סביבת עבודה** | מאגר נוסף | `RepoAdded` | `repo_id`, `repo_local_path`, `repo_name`, `analyze_architecture` |
+| | מיומנות עודכנה | `SkillUpdated` | `slug`, `origin`, `computed_hash`, `scan_verdict` |
+| | סף תקציב נחצה | `BudgetThresholdCrossed` | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` |
+| | הקלטת פגישה הופסקה | `MeetingRecordingStopped` | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` |
+
+**התחלות אחרות:** ידנית (קלטים מוצהרים; מאגר מגדיר `repo_id`, `repo_local_path`, `repo_full_name`, `repo_owner`, `repo_name`), לוח זמנים (`trigger_id`, `planned_at`), Webhook (`trigger_id`, `raw_body`, `payload`, `eventAction`).
+
+**אירועים שאינם של טריגרים (לאפליקציה, להתראות ולהשכמות בלבד):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, `Task*`, `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest`, `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`, `PrWatch*`, `PipelineRun*`, `PipelineNotificationRequested`, `TicketReassigned`, `TicketDetailsUpdated`, `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged`, `Workspace*`, `ImportedAuthorityAccepted`, `CalendarAuthExpired`, `MeetingStartingSoon`, `RigControlChanged`, `RigReaped`, `RigClosedEvent`.
 
 ## ראו גם
 
-- [פייפליינים](/he-IL/מדריך-למשתמש/מושגים/פייפליינים/)
-- [יצירת פייפליין](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/יצירת-פייפליין/)
-- [הגדרת טריגרים לפייפליין](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/טריגרים-לפייפליין/)
-- [הפעלת פייפליין](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/הפעלת-פייפליין/)
-- [אירועי דומיין](/he-IL/מדריך-למשתמש/עזר/אירועי-תחום/): אירועי הפעלה והמשתנים שהם שולחים
+- [פייפליינים וטריגרים](/he-IL/מדריך-למשתמש/מדריכים-מעשיים/יצירת-פייפליין/)
+- [כרטיסים, פייפליינים ותזמור](/he-IL/מדריך-למשתמש/מושגים/כרטיסים/)
+- [הגדרת סוכן ומחזור חיי כרטיס](/he-IL/מדריך-למשתמש/עזר/הגדרת-סוכן/)

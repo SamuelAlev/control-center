@@ -1,155 +1,86 @@
 ---
-title: Konfigurasi agen
-description: Setiap bidang pada entitas agen dan enum yang digunakannya.
+title: Konfigurasi agen dan siklus hidup tiket
+description: Bidang entitas agen, enum, pengaturan .agents/harness.json, hook shell, status langsung, serta transisi dan bidang status tiket.
 slug: id-ID/panduan-pengguna/referensi/konfigurasi-agen
-sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
+sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 ---
-
-Untuk panduan langkah demi langkah dalam membuat atau mengedit agen di aplikasi, lihat [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/).
 
 ## Bidang entitas agen
 
-| Bidang                  | Tipe                   | Wajib | Deskripsi                                                                                                                                                                                           |
-| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | `String`               | Ya    | Pengenal unik agen                                                                                                                                                                                  |
-| `name`                  | `String`               | Ya    | Pengenal pendek untuk @-mention                                                                                                                                                                     |
-| `title`                 | `String`               | Ya    | Judul peran yang terbaca manusia                                                                                                                                                                    |
-| `agentMdPath`           | `String`               | Ya    | Jalur absolut ke file definisi `.md` agen                                                                                                                                                           |
-| `workspaceId`           | `String`               | Ya    | Ruang kerja pemilik (tidak boleh null)                                                                                                                                                              |
-| `reportsTo`             | `String?`              | Tidak | ID agen induk                                                                                                                                                                                       |
-| `skills`                | `AgentSkills`          | Ya    | Kumpulan pengenal skill                                                                                                                                                                             |
-| `persona`               | `String?`              | Tidak | Instruksi perilaku berupa teks bebas                                                                                                                                                                |
-| `systemPrompt`          | `String?`              | Tidak    | Instruksi tambahan, ditambahkan ke prompt yang tersusun sebagai bagian "Agent instructions". Tidak menggantikan sisa prompt                                                                       |
-| `adapterId`             | `String?`              | Tidak    | Id adapter inferensi: `cc-harness` (Control Center, built-in) atau `claude-code`. Jika null, berjalan di `cc-harness`                                                                                          |
-| `modelId`               | `String?`              | Tidak | ID model di dalam adapter                                                                                                                                                                           |
-| `strictMode`            | `bool`                 | Tidak    | Default `false`. Ditampilkan sebagai **Pemeriksaan identitas ketat**. Dituliskan ke baris dan ke `AGENTS.md` agen; tidak ada yang membacanya saat run                                                              |
-| `effort`                | `String?`              | Tidak | ID tingkat penalaran (mis. `'low'`, `'xhigh'`), bersumber dari `thinkingLevels` model yang dipilih                                                                                                   |
-| `contextSize`           | `int?`                 | Tidak    | Ukuran jendela konteks maksimum, dalam token. Harness built-in membatasi jendelanya di sini; untuk Claude Code, id model menentukan jendelanya dan inilah yang diukur oleh meter konteks                                                                       |
-| `role`                  | `AgentRole?`           | Tidak | Peran agen                                                                                                                                                                                          |
-| `monthlyBudgetMicros`    | `int`                  | Tidak | Batas pengeluaran bulanan dalam mikrodolar (default `0`, tak terbatas)                                                                                                                                     |
-| `silenceTimeoutMinutes` | `int?`                 | Tidak    | Penimpaan batas waktu diam dalam menit; harus null atau dalam rentang 1–240                                                                                                                                       |
-| `maxConcurrentTasks`    | `int`                  | Tidak | Default `1`. Angka kapasitas yang dilaporkan model kehadiran (jumlah yang berjalan dan yang mengantre dibandingkan dengannya)                                                                        |
-| `visibility`            | `AgentVisibility`      | Tidak | Default `workspace`                                                                                                                                                                                 |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | Tidak    | Status tata kelola (default `active`). Ditulis oleh penghentian paksa anggaran dan ditampilkan pada bagan organisasi serta daftar kehadiran                                                                             |
-| `budgetPolicyId`        | `String?`              | Tidak | ID kebijakan anggaran bersama; saat null `monthlyBudgetMicros` berlaku langsung                                                                                                                      |
-| `createdAt`             | `DateTime`             | Ya    | Stempel waktu pembuatan                                                                                                                                                                             |
-
-`name` dan `title` harus keduanya tidak kosong. Formulir agen tidak memiliki kolom untuk `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility`, atau `maxConcurrentTasks`.
-
-## Enum AgentRole
-
-| Peran      | Label    | Deskripsi                        |
-| ---------- | -------- | ------------------------------------ |
-| `ceo`      | CEO      | Arah strategis dan tata kelola       |
-| `coder`    | Coder    | Menulis dan meninjau kode            |
-| `reviewer` | Reviewer | Tinjauan PR dan kode                 |
-| `qa`       | QA       | Pengujian dan jaminan kualitas   |
-| `designer` | Designer | Desain UX/UI                         |
-| `security` | Security | Penilaian kerentanan                 |
-| `devops`   | DevOps   | Infrastruktur dan deployment     |
-| `pm`       | PM       | Kebutuhan dan prioritas              |
-| `general`  | General  | Umum, tanpa spesialisasi             |
-
-## Enum AgentVisibility
-
-| Nilai      | Deskripsi                                                                              |
-| ----------- | ------------------------------------------------------- |
-| `workspace` | Default; nilai tersimpan yang tidak dikenal dan null diuraikan menjadi nilai ini |
-| `private`   | Privat bagi pengguna pembuatnya                              |
-
-## Enum AgentLifecycleStatus
-
-| Nilai      | Deskripsi                                                                              |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `active`   | Default. Satu-satunya status yang menerima wake                                       |
-| `paused`   | Disetel oleh penghentian paksa anggaran. Pesan yang Anda kirim tetap diteruskan; wake menunggu, paling lama 7 hari |
-| `archived` | Dipensiunkan dan disembunyikan dari daftar aktif. Wake-nya dilewati                    |
-
-## Izin
-
-Agen tidak membawa flag izin. Push, membuka dan memublikasikan pull request, menulis ke pelacak, dan egress jaringan adalah kelas aksi (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) yang diselesaikan oleh [pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) pada cakupan ruang kerja, agen, atau space.
-
-## AgentSkills
-
-Kumpulan pengenal skill yang tidak dapat diubah dan tidak peka huruf besar-kecil.
-
-```
-{'flutter', 'dart', 'rest-api'}
-```
-
-## Pengaturan harness
-
-Pada harness bawaan, berkas `.agents/harness.json` menyetel run. Berkas dibaca dari direktori kerja run terlebih dahulu, lalu dari folder agen itu sendiri (`agents/<slug>/`); berkas pertama yang ditemukan yang dipakai, dan berkas yang tidak dapat diurai memakai nilai bawaan. Semua kunci bersifat opsional.
-
-| Kunci | Nilai | Efek |
+| Bidang | Tipe | Catatan |
 | --- | --- | --- |
-| `streamRules` | Daftar `{pattern, reminder}` | Ketika keluaran model yang distreaming cocok dengan ekspresi reguler `pattern`, giliran dibatalkan dan dimulai ulang dengan `reminder` ditambahkan sebagai pesan sistem. Setiap aturan terpicu paling banyak sekali per run |
-| `advisor.enabled` | `true` / `false` (bawaan) | Mengaktifkan model kedua yang meninjau kemajuan run |
-| `advisor.model` | ID model | Model penasihat, salah satu yang disajikan penyedia run. Bawaannya model run itu sendiri |
-| `advisor.everyTurns` | Bilangan bulat, minimal 1 (bawaan `3`) | Seberapa sering, dalam giliran yang memanggil alat, penasihat ditanyai |
-| `advisor.instructions` | Teks | Ditambahkan ke instruksi penasihat |
-| `compaction.policy` | `current` (bawaan), `masking`, `hybrid` | `masking` mengganti hasil alat yang usang dengan handle yang dapat dibaca kembali oleh agen dan hanya meringkas ketika itu tidak cukup; `hybrid` menyamarkan dan meringkas |
-| `compaction.snapshots` | `true` / `false` (bawaan) | Melipat riwayat lama menjadi gambar, alih-alih ringkasan, ketika model membaca gambar |
-| `toolExecution.maxParallel` | Bilangan bulat (bawaan `4`) | Jumlah pemanggilan alat terbanyak yang berjalan sekaligus |
-| `toolExecution.overlapReadOnly` | `true` / `false` (bawaan) | Memulai pemanggilan alat hanya-baca selagi model masih melakukan streaming |
+| `id`, `workspaceId` | `String` | ID unik dan ruang kerja pemilik (wajib) |
+| `name`, `title` | `String` | ID mention `@` singkat dan judul peran (wajib, tidak boleh kosong) |
+| `agentMdPath` | `String` | Jalur ke file definisi agen `.md` |
+| `reportsTo` | `String?` | ID agen induk |
+| `skills` | `AgentSkills` | Kumpulan ID skill yang tidak dapat diubah dan tidak peka huruf besar-kecil |
+| `persona`, `systemPrompt` | `String?` | Persona perilaku dan **Instruksi agen** yang ditambahkan |
+| `adapterId`, `modelId` | `String?` | `cc-harness` (bawaan jika null) atau `claude-code`; ID model |
+| `effort` | `String?` | ID tingkat penalaran (dari `thinkingLevels` model) |
+| `contextSize` | `int?` | Maksimum token konteks (membatasi built-in; mengukur Claude Code) |
+| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
+| `visibility` | `AgentVisibility` | `workspace` (bawaan) atau `private` |
+| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (bawaan), `paused` (berhenti karena anggaran; menunggu ≤7 hari), `archived` |
+| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Batas bulanan dalam mikrodolar (`0` = tak terbatas) atau kebijakan bersama |
+| `silenceTimeoutMinutes` | `int?` | Penimpaan (`1–240`) |
+| `maxConcurrentTasks` | `int` | Bawaan `1` (kapasitas kehadiran) |
+| `strictMode` | `bool` | Disimpan sebagai **Pemeriksaan identitas ketat**; tidak digunakan saat runtime |
+| `createdAt` | `DateTime` | Stempel waktu pembuatan |
 
-Blok `hooks` dalam berkas ini diabaikan; hook hanya dibaca dari folder hook server (di bawah).
+**`AgentLiveState` turunan (urutan pengurutan):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, hanya per run) → `succeeded` (4, hanya per run) → `idle` (5) → `neverRun` (6).
 
-## Hook shell
+## `.agents/harness.json` (harness bawaan)
 
-Hook shell memungkinkan pemilik server menjalankan skrip mereka sendiri di sekitar run agen: sekali saat sesi dimulai, sebelum setiap pemanggilan alat, setelah setiap pemanggilan alat, saat agen akan mengakhiri gilirannya, dan sebelum kompaksi. Hanya pemilik server yang menyiapkannya, secara manual, di mesin server. Tidak ada pengaturan di aplikasi dan tidak ada operasi yang menulisnya.
+Dimuat dari direktori kerja run terlebih dahulu, lalu `agents/<slug>/` (semua kunci bersifat opsional; `hooks` di dalam file ini diabaikan):
 
-Untuk agen, hook berada di folder miliknya di bawah direktori data server:
+| Kunci | Bawaan | Efek |
+| --- | --- | --- |
+| `streamRules` | `[]` | `[{pattern, reminder}]`: membatalkan dan memulai ulang giliran sekali jika output cocok dengan regex |
+| `advisor.enabled` / `model` / `everyTurns` / `instructions` | `false` / milik run / `3` / — | Model penasihat sekunder yang meninjau kemajuan |
+| `compaction.policy` | `current` | `current`, `masking`, atau `hybrid` |
+| `compaction.snapshots` | `false` | Melipat riwayat lama menjadi gambar visual |
+| `toolExecution.maxParallel` / `overlapReadOnly` | `4` / `false` | Alat paralel maksimum; mulai alat hanya-baca di tengah aliran |
 
-```text
-<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
-```
+## Hook shell (hanya pemilik server)
 
-`<agent slug>` adalah nama folder agen di ruang kerja (`agents/<slug>/`).
+Ditempatkan secara manual di `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (skrip yang dapat dieksekusi dengan shebang, batas waktu 30 detik, dan berada di dalam sandbox tanpa kredensial sama sekali):
 
-`hooks.json` memetakan salah satu dari lima kunci ke sebuah skrip, dengan path relatif terhadap folder hook:
+| Kunci | Kapan | Perilaku kode keluar |
+| --- | --- | --- |
+| `sessionStart` | Saat run dimulai | Hanya observasi |
+| `preTool` | Sebelum setiap alat | **Fail-closed:** `0` mengizinkan; selain itu menolak (memaksa eksekusi alat secara serial) |
+| `postTool` | Setelah setiap alat | Hanya observasi |
+| `stop` | Akhir giliran | **Fail-open:** `2` + stdout (≤2.000 karakter, maks 3×) melanjutkan run; juga terhubung di Claude Code |
+| `preCompact` | Sebelum pemadatan | `0` menambahkan stdout (≤1.000 karakter) ke fokus; juga terhubung di Claude Code |
 
-| Kunci          | Kapan dijalankan             | Arti kode keluarnya                                              |
-| -------------- | ------------------------- | -------------------------------------------------------------- |
-| `sessionStart` | Sekali, saat run dimulai     | Tidak ada; hook hanya mengamati                                  |
-| `preTool`      | Sebelum setiap pemanggilan alat | `0` mengizinkan pemanggilan; selain itu menolaknya            |
-| `postTool`     | Setelah setiap pemanggilan alat | Tidak ada; hook hanya mengamati                               |
-| `stop` | Saat agen akan mengakhiri gilirannya | `2` dengan teks di stdout membuat run terus berjalan dengan teks itu; selain itu, giliran dibiarkan berakhir |
-| `preCompact` | Sebelum kompaksi | `0`: stdout-nya ditambahkan ke apa yang harus dipertahankan ringkasan |
+## Siklus hidup tiket
 
-- Setiap skrip dijalankan sebagai executable tersendiri, tanpa shell dan tanpa argumen, sehingga ia harus dapat dieksekusi dan dimulai dengan baris shebang. Ia menerima peristiwa sebagai JSON di stdin: nama peristiwa, dan untuk hook alat, nama alat beserta argumennya (`preTool`) atau hasilnya (`postTool`).
-- Hook berjalan sebagai salah satu proses alat run, di direktori agen untuk run tersebut. Ketika server menjalankan agen di sandbox, hook berjalan di dalam sandbox run. Ia mendapat lingkungan minimal dan tidak ada kredensial run: tidak ada token forge atau penyedia, dan tidak ada akses gateway.
-- Setiap hook memiliki 30 detik. Output dari `sessionStart`, `preTool` dan `postTool` dibaca lalu dibuang.
-- `preTool` gagal tertutup. Kode keluar bukan nol, timeout, atau skrip yang tidak dapat dimulai akan menolak pemanggilan alat.
-- Path yang absolut, tidak ada, atau yang keluar dari folder hook (tautan diselesaikan terlebih dahulu) ditolak, dan log run menyatakan hook mana yang ditolak dan alasannya. `preTool` yang ditolak atau tidak dapat dibaca akan menolak setiap pemanggilan alat sampai diperbaiki.
+### Status dan alias
 
-### Hook stop dan preCompact
+Disimpan dalam camelCase (null diurai sebagai `open`): `backlog`, `open` (`todo`, `ready`, `pending`, `new`), `inProgress` (`doing`, `started`, `active`, `wip`), `blocked` (`stuck`), `inReview` (`review`, `reviewing`), `done` (`closed`, `complete`, `completed`, `finished`), `failed` (`error`, `errored`), `cancelled` (`canceled`, `abandoned`, `dropped`).
 
-- `stop` menerima `event: "stop"`, pesan terakhir agen (`last_message`), `stop_hook_active` (true saat stop ini mengikuti kelanjutan yang dipicu hook) dan `block_count` (berapa kali sejauh ini ia telah membuat run terus berjalan, dimulai dari 0). Untuk membuat run terus berjalan, ia keluar dengan `2` dan mencetak apa yang harus dilakukan agen berikutnya. Teks itu, dipotong menjadi 2.000 karakter, sampai ke agen sebagai pesan sistem.
-- Hook `stop` membuat run terus berjalan paling banyak 3 kali dalam sebuah run. Setelah itu ia tidak dijalankan lagi, dan giliran berakhir.
-- `stop` gagal terbuka. Timeout, skrip yang tidak dapat dimulai, keluaran apa pun selain `2`, atau keluaran `2` tanpa apa pun di stdout membiarkan giliran berakhir, sehingga hook yang rusak tidak dapat menahan run tetap terbuka.
-- `preCompact` menerima `event: "pre_compact"`. Stdout-nya, dipotong menjadi 1.000 karakter, ditambahkan ke fokus kompaksi. Skrip yang gagal tidak menambahkan apa pun.
+### Transisi yang diizinkan (hanya agen dan otomatisasi; manusia bebas melompat)
 
-Hook shell berlaku untuk harness bawaan. Di Claude Code, hook `stop` dan `preCompact` juga berjalan: hook `Stop` dan `PreCompact` milik Claude Code meminta server, dan server menjalankan skrip pemilik dengan cara yang sama. Tiga kunci lainnya hanya berlaku untuk harness bawaan. `preTool` atau `postTool` yang dikonfigurasi membuat run memanggil alatnya satu per satu.
+| Dari | Target yang diizinkan (ditambah diri sendiri) |
+| --- | --- |
+| `backlog`    | `open`, `cancelled`                                  |
+| `open`       | `inProgress`, `blocked`, `cancelled`                 |
+| `inProgress` | `blocked`, `inReview`, `done`, `failed`, `cancelled` |
+| `blocked`    | `inProgress`, `cancelled`                            |
+| `inReview`   | `inProgress`, `done`, `failed`, `cancelled`          |
+| `done` / `failed` / `cancelled` | Terminal (tanpa tepi keluar) |
 
-## AgentLiveState (turunan)
+### Prioritas, penyedia, asal, dan relasi
 
-Tidak disimpan. Tujuh nilai, dalam urutan pengurutan daftar:
-
-| Status      | `sortPriority` | Kondisi                                                                                                            |
-| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `running`   | 0              | Ada log run yang berstatus `running`                                                                                |
-| `blocked`   | 1              | Liveness run terbaru adalah `blocked`, `stalled`, atau `looping`                                                     |
-| `failed`    | 2              | Status run terbaru adalah `error`, atau liveness-nya `failed` atau `dead`                                           |
-| `queued`    | 3              | Sebuah run dikirim tetapi tidak sedang dieksekusi — tertahan di belakang run lain dari agen yang sama, atau sudah ditulis tetapi belum dimulai |
-| `succeeded` | 4              | Run selesai dengan sukses                                                                                           |
-| `idle`      | 5              | Agen sudah pernah berjalan dan tidak ada yang sedang diproses                                                        |
-| `neverRun`  | 6              | Tidak ada log run                                                                                                   |
-
-`queued` dan `succeeded` **hanya per run**, ditampilkan di pohon run sebuah percakapan. Status daftar sebuah agen selalu `neverRun`, `running`, `failed`, `blocked`, atau `idle`.
+- **Prioritas (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
+- **Penyedia:** `local` (bawaan), `linear` (cermin jarak jauh); `jira` dan `clickup` ditampilkan sebagai segera hadir. Sinkronisasi GitHub Issues disimpan sebagai `provider: local` + `originKind: externalSync`.
+- **Asal:** `manual` (bawaan), `externalSync` (tarikan dari vendor). Dideklarasikan tetapi tidak digunakan: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Relasi:** tepi tersimpan `blocks`, `relates_to`, `duplicate_of` (plus `parentTicketId`) menurunkan `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
+- **Titik mutasi:** `TicketWorkflowService` memeriksa kepemilikan ruang kerja (`WorkspaceMismatchException`), menggunakan percobaan ulang `version` secara optimistik, dan menegakkan transisi kecuali dipaksa.
+- **Bidang cermin vs overlay:** cermin (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) vs overlay (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
 
 ## Lihat juga
 
 - [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
-- [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/)
-- [Siklus hidup pengiriman agen](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/)
+- [Tiket dan proyek](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/)
+- [Langkah pipeline dan event domain](/id-ID/panduan-pengguna/referensi/langkah-pipeline/)

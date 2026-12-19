@@ -1,77 +1,46 @@
 ---
 title: Build your first pipeline
-description: Create a pipeline, give it a room and an agent step, and start a run.
+description: Create a simple two-step pipeline, save it, and run it manually.
 ---
 
-## What you will build
+import { Steps } from '@astrojs/starlight/components';
 
-By the end of this tutorial, you will have:
+**What you'll build:** a saved workflow that opens a conversation on your repository and runs an agent code-quality check whenever you trigger it.
 
-- A saved pipeline that opens a conversation on one of your repositories and dispatches an agent into it
-- One completed run, with the agent's work visible step by step
+**Prerequisites:** [Dispatch your first agent](/manual/tutorials/first-agent/) completed, with a configured agent and a registered repository.
 
-Prerequisites: [Dispatch your first agent](/manual/tutorials/first-agent/) completed, so you have an agent with an adapter and a model, and a repository linked to the workspace.
+<Steps>
 
-## Step 1: Create a pipeline
+1. **Create the pipeline**
 
-1. Go to **Settings → Workspace → Pipelines**
-2. Click **New pipeline**
-3. Press **Rename** (the pencil beside the title) and name it `code_quality_check`
+   Go to **Settings → Workspace → Pipelines**, click **New pipeline**, click the pencil (**Rename**), and name it `code_quality_check`.
 
-**Checkpoint.** The canvas holds one **Manual run** trigger. It is already enabled, so the pipeline can be started by hand.
+   The canvas starts with a **Manual run** trigger already enabled.
 
-## Step 2: Open a conversation
+2. **Add an Open conversation step**
 
-Agent steps work in a room the run opens first.
+   Drag **Open conversation** from the **Node library** onto the canvas, and wire the output port of **Manual run** to it. Select the node, pick your repository under **Repositories to clone**, and enter its default branch (like `main`) in **Branch (default)**.
 
-1. Drag **Open conversation** from the **Node library** onto the canvas
-2. Drag from the output port on the right edge of **Manual run** onto the new node
-3. Select **Open conversation** and, under **Repositories to clone**, pick your repository and type its default branch, such as `main`, in **Branch (default)**
+3. **Add a Custom prompt step**
 
-**Checkpoint.** A wire runs from **Manual run** to **Open conversation**.
+   Drag **Custom prompt** onto the canvas and wire **Open conversation** into it. Select the node and set:
+   - **Agent:** your agent from the previous tutorial
+   - **Prompt template:** `Review the code in this repository for quality issues. List what you find.`
 
-## Step 3: Add the agent step
+4. **Save**
 
-1. Drag **Custom prompt** onto the canvas
-2. Drag from the output port of **Open conversation** onto it
-3. Select **Custom prompt** and set:
-   - **Agent**: your agent from the previous tutorial
-   - **Prompt template**: "Review the code in this repository for quality issues. List what you find."
+   Click **Save** in the header. The **Unsaved changes** label clears.
 
-**Checkpoint.** The node's **Space** field reads **Opened by Open conversation**.
+5. **Run and watch**
 
-## Step 4: Save
+   Click **Pipelines** in the sidebar, click **Run pipeline**, select `code_quality_check`, and click **Run pipeline** on the form.
 
-Press **Save** in the editor header.
+   Click the **Custom prompt** step on the run graph to watch **Agent activity** live and read the final **Output** once it completes.
 
-**Checkpoint.** The **Unsaved changes** caption clears.
-
-## Step 5: Run it
-
-1. Click **Pipelines** in the sidebar
-2. Click **Run pipeline** in the header
-3. Pick `code_quality_check` in the left rail
-4. Click **Run pipeline** on the form — your pipeline declares no inputs, so there is nothing to fill in
-
-**Checkpoint.** A toast confirms the run started and Control Center opens the run detail.
-
-## Step 6: Watch the agent
-
-Click the **Custom prompt** step on the graph to open its panel:
-
-- **Agent activity** shows the agent's run, with a live transcript of what it reads and writes
-- **Output** holds what it submitted once it finishes
-
-**Checkpoint.** Every step reads completed and the step's output holds the agent's review.
+</Steps>
 
 ## Recap
 
-You created a pipeline, gave it a room on your repository, added an agent step, saved it, started a run and watched the agent work.
+You built, saved, and ran a repeatable workflow. Larger pipelines add branches, parallel steps, loops, and human approval gates, all following the same step-and-wire pattern.
 
-Pipelines get much larger than this — conditional routers, parallel branches, join nodes, for-each fan-out, human gates — but the shape never changes: steps in a DAG, passing state.
-
-**Next:** [Bridge Slack to your workspace](/manual/tutorials/first-chat-bridge/), the last tutorial in this sequence.
-
-- [Set up pipeline triggers](/manual/guides/pipeline-triggers/) to start pipelines from events or a schedule
-- [Pipelines and automation](/manual/concepts/pipelines/) for the model underneath
-- [Pipeline step kinds](/manual/reference/pipeline-steps/) for every step type
+**Next:** explore the [How-to guides](/manual/guides/) to tackle everyday tasks, or check [Pipelines and triggers](/manual/guides/create-pipeline/) to run pipelines automatically on schedules and events.

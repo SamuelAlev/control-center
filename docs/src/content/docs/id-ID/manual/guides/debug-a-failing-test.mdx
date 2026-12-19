@@ -1,107 +1,58 @@
 ---
-title: Debug pengujian yang gagal dengan agen
-description: Minta agen menetapkan breakpoint, menjalankan program di bawah debugger, dan membaca stack frame sungguhan alih-alih menambahkan pernyataan print.
+title: Debug kode dan jelajahi data
+description: Minta agen memeriksa bug di bawah debugger sungguhan (DAP) atau menjalankan analisis Python/JavaScript yang menyimpan status dengan grafik sebaris.
 slug: id-ID/panduan-pengguna/panduan-praktis/debug-pengujian-gagal
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-Alat `debug` menjalankan sesi Debug Adapter Protocol yang sesungguhnya. Frame yang berhenti menampilkan setiap variabel lokal dan setiap pemanggil, serta membiarkan agen mengevaluasi ekspresi dalam scope frame itu sendiri; pernyataan print hanya menjawab pertanyaan yang sempat Anda pikirkan sebelum menjalankannya.
+Saat pernyataan print tidak cukup, agen memiliki dua alat runtime interaktif pada harness bawaan: **`debug`** (sesi Debug Adapter Protocol sungguhan) dan **`eval`** (interpreter bergaya notebook yang persisten).
 
-## Sebelum memulai
+## Debug tes yang gagal atau bug (`debug`)
 
-Adapter hanya mulai jika checkout memiliki penanda proyek **dan** binary adapter dapat ditemukan. Minta agen untuk memeriksa:
-
-```
-debug(op: "adapters")
-```
-
-Alat itu menjawab dengan apa yang ditemukannya, atau menjelaskan bagian mana yang hilang.
-
-| Bahasa          | Adapter                      | Penanda                                         | Instalasi                            |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter  | `dart debug_adapter`         | `pubspec.yaml`                                   | Sudah termasuk dalam SDK — tidak ada yang perlu dilakukan |
-| Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                |
-| Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Sudah termasuk dalam LLVM            |
-| Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
-
-Dalam run dengan sandbox, `debugpy` dicari di `.venv/bin` atau `venv/bin` proyek sebelum `$PATH`; tanpa sandbox, hanya di `$PATH`.
-
-## Tetapkan breakpoint dulu, baru jalankan
-
-Breakpoint dapat diatur **sebelum** sesi ada. Minta agen sesuatu seperti:
+Minta agen menetapkan breakpoint dan memeriksa stack frame langsung, alih-alih menyebarkan log:
 
 > Fungsi `compute` di `bin/main.dart` mengembalikan nilai yang salah. Tetapkan breakpoint pada baris yang menetapkan `product`, jalankan di bawah debugger, dan beri tahu saya berapa nilai `a` dan `b` sebenarnya.
 
-Agen akan menjalankan kira-kira:
+### Adapter yang didukung
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+Agen memeriksa ketersediaan dengan `debug(op: "adapters")`. Penanda proyek dan biner adapter keduanya harus ada (untuk Python, run sandbox memeriksa `.venv/bin` / `venv/bin` sebelum `$PATH`).
 
-Peluncuran melaporkan di mana program berhenti:
+| Bahasa          | Adapter                      | Penanda                                         | Instalasi                            |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Sudah termasuk dalam SDK |
+| Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Sudah termasuk dalam LLVM |
+| Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
+### Alur kerja umum
 
-:::caution[Jika yang dilaporkannya justru program yang keluar]
-Breakpoint tidak terpasang. Baris yang kosong, berupa komentar, atau tidak dikompilasi ke dalam build tidak dapat menampung breakpoint. Memanggil `breakpoints` terhadap sesi yang aktif melaporkan berapa banyak breakpoint yang Anda tetapkan yang benar-benar dipasang.
-:::
-
-## Baca frame
-
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
-
-Lalu telusuri masuk ke dalamnya:
-
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
-
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
-
-Objek yang memiliki anak melaporkan `[expand: reference N]`. Untuk apa pun yang tidak terlihat sebagai variabel lokal:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-Untuk melanjutkan, agen menggunakan `continue`, `step_over`, `step_in`, `step_out`, atau `pause`.
-
-## Attach ke proses yang sudah berjalan
-
-Untuk proses yang macet, bukan proses yang Anda jalankan sendiri:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-Port harus merupakan salah satu port yang diteruskan milik run itu; port lain ditolak.
-
-## Selesaikan
-
-```
-debug(op: "terminate")
-```
-
-Selalu akhiri sesi: proses yang berhenti tetap memegang apa pun yang dipegangnya, seperti port, kunci, atau koneksi database. Sesi berakhir dengan sendirinya setelah 30 menit atau saat server berhenti, dan hanya ada satu per percakapan: `launch` kedua ditolak sampai yang pertama berakhir.
+1. **Tetapkan breakpoint** (sebelum atau sesudah meluncurkan): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Luncurkan** (atau `attach` ke salah satu port yang diteruskan dari run): `debug(op: "launch", program: "bin/main.dart")`. Jika program keluar tanpa berhenti, breakpoint tidak terikat (baris kosong, komentar, atau baris yang belum dikompilasi).
+3. **Periksa:** `stack`, `scopes(frame_id)`, `variables(reference)`, dan `evaluate(expression, frame_id)`. Lanjutkan dengan `continue`, `step_over`, `step_in`, `step_out`, atau `pause`.
+4. **Akhiri:** selalu panggil `debug(op: "terminate")` untuk melepas port dan kunci. Sesi berakhir otomatis setelah 30 menit atau saat server berhenti (satu sesi per percakapan).
 
 Keluaran dibatasi: 50 anak per scope, 400 karakter per nilai, dan 30 frame stack.
 
-## Konsep terkait
+## Jelajahi data dalam kernel persisten (`eval`)
 
-- [Kecerdasan kode](/id-ID/panduan-pengguna/konsep/kecerdasan-kode/)
+Alat `eval` menyimpan variabel, impor, dan DataFrame yang dimuat tetap hidup di antara panggilan. Ini ideal untuk menganalisis CSV, log, atau payload API tanpa memuat ulang setiap kali.
+
+> Muat `data/runs.csv` dan beri tahu saya durasi p95 per agen. Lalu plot rata-rata durasi per agen.
+
+- **Perilaku notebook:** ekspresi terakhir ditampilkan otomatis, DataFrame pandas dirender sebagai tabel, dan figure `matplotlib` dirender sebaris sebagai gambar (hingga 4 per sel).
+- **Magic Python 3:** `%pip install x`, `%cd path`, `!command`, `%%bash`, dan `%%timeit` berfungsi tanpa memerlukan instalasi Jupyter.
+- **Reset:** `eval(code: "...", reset: true, description: "Start fresh")` membuang status dan memulai dari awal.
+- **Lokasi eksekusi:** di dalam terminal rig Linux non-push yang sudah ada dalam percakapan, atau jika tidak, di sandbox run pada server (tidak pernah membuat rig baru).
+- **Catatan:** sel `eval` tidak dapat memanggil tool Control Center. Gunakan skrip [`repl`](/id-ID/panduan-pengguna/konsep/mode-kode/) saat Anda perlu melakukan loop pada tool.
+
+Batas: satu sel dalam satu waktu per kernel, keluaran dibatasi (menjaga awal dan akhir), dan berakhir saat run berakhir.
 
 ## Panduan terkait
 
-- [Diagnosis agen](/id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen/)
-- [Alat agen bawaan](/id-ID/panduan-pengguna/referensi/alat-agen/#debug--mengemudikan-debugger): setiap op dan argumen `debug`
+- [Uji di mesin sekali pakai (rig)](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/)
+- [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
+
+## Konsep terkait
+
+- [Memori dan kecerdasan kode](/id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan/)
+- [Konteks alat dan mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/)

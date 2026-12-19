@@ -1,182 +1,86 @@
 ---
-title: Nastavte integraci Slack
-description: Připoj Slack k pracovnímu prostoru Control Center, přes sdílenou aplikaci Control Center nebo přes vlastní, aby ze Slacku členové mohli řídit agenty.
+title: Slack a mosty chatu
+description: Připoj Slack bez veřejné URL, propoj účty členů, přizpůsob bota a řiď agenty nebo z vláken koncipuj tickety.
 slug: cs-CZ/prirucka/navody/integrace-slack
-sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
+sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
 ---
 
-Pro první průchod s průvodcem viz [Propojte Slack s pracovním prostorem](/cs-CZ/prirucka/tutorialy/prvni-chatovy-most/).
+Propoj pracovní prostor se **Slackem**, aby členové týmu mohli `@`-zmiňovat agenty, sledovat odpovědi ve vláknech a koncipovat tickety přímo ze Slacku. Most se připojuje *ven* přes Socket Mode, takže tvůj server **nepotřebuje žádnou veřejnou URL, tunel ani otevřený port**.
 
-## Předpoklady
+Vyžaduje roli `owner` nebo `admin` v pracovním prostoru a oprávnění instalovat aplikace Slack.
 
-- Role `owner` nebo `admin` v pracovním prostoru Control Center — připojení chatové aplikace je změna nastavení pracovního prostoru
-- Oprávnění vytvářet a instalovat aplikace v pracovním prostoru Slacku
-- Nic veřejně dostupného: server nepotřebuje příchozí port, tunel ani doménu
+## Varianta 1: sdílená aplikace Control Center (nejrychlejší)
 
-## Sdílená aplikace, nebo vlastní
+Dostupné, když pracovní prostor používá **Control Center Connect** se zapnutým Slackem.
 
-Pracovní prostor běží vždy právě na jedné z nich.
+1. Otevři **Nastavení → Pracovní prostor → Integrace → Mosty chatu**.
+2. Klikni na **Přidat do Slacku**, přihlas se, vyber svůj pracovní prostor Slack a schval. (První instalaci musí schválit správce nebo vlastník Slacku.)
+3. Zadej kód z prohlížeče do dialogu, pokud se zeptá, nebo nech přesměrování dokončit.
 
-| Režim | Co potřebuje | Co dostaneš |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **Sdílená aplikace Control Center** | Přihlašovací aplikace pracovního prostoru běží přes Control Center Connect (volba serveru v **Nastavení → Server → Jednotné přihlášení**, nebo vlastní volba pracovního prostoru v **Nastavení → Pracovní prostor → Integrace**) a Connect obsluhuje Slack | Jedno kliknutí a přihlášení přes Slack. Žádnou aplikaci nevytváříš, žádný token nevkládáš, nic neobměňuješ |
-| **Vlastní aplikace** | Aplikace Slack ve tvém pracovním prostoru Slacku, vytvořená jednou ze tří cest níže | Vlastní jméno bota, popisy a slash příkaz, upravitelné z Control Center |
+*Poznámka:* každý pracovní prostor Slack se najednou připojuje k jednomu serveru Control Center. Sdílená aplikace při připojení neuchovává text zpráv (jen odkazy) a **Přizpůsobit bota** není k dispozici.
 
-Chceš-li přepnout režim, odpoj se a připoj se druhým způsobem.
+## Varianta 2: vlastní aplikace Slack
 
-### Přidej sdílenou aplikaci Control Center
+Vlastní aplikace ti umožní přizpůsobit název bota, popisy a příkaz lomítka.
 
-1. Jdi do **Nastavení → Pracovní prostor → Integrace** a sjeď ke kartě **Mosty chatu**
-2. V bloku Slack najdi řádek **Přidat Control Center do Slack** a klikni na **Přidat do Slack**
-3. Prohlížeč otevře Slack. Přihlas se přes Slack, vyber pracovní prostor Slacku a instalaci schval
-4. Když prohlížeč ukáže kód, zadej ho do dialogu, který nechal Control Center otevřený. Když tě prohlížeč do aplikace vrátí sám, není co opisovat
-5. Toast pojmenuje pracovní prostor Slacku, do kterého se aplikace přidala, a blok Slack ukáže, že spojení běží na sdílené aplikaci Control Center
+1. Otevři **Nastavení → Pracovní prostor → Integrace → Mosty chatu** a zvol **Vytvořit aplikaci za mě** (doporučeno):
+   - **S průvodcem (upravitelné z Control Center):** vlož obnovovací token konfigurace aplikace (`xoxe-…`) z [api.slack.com/apps](https://api.slack.com/apps), uprav název a příkaz a klikni na **Vytvořit aplikaci**.
+   - **Vytvořit v Slack (předvyplněno):** klikni na **Vytvořit v Slack**, otevře se Slack s předvyplněnými rozsahy oprávnění, událostmi, Socket Mode a `/cc`.
+   - **Ručně:** vytvoř aplikaci sám se zapnutým Socket Mode (prázdné URL požadavků), zapisovatelnou záložkou **App Home → Messages**, lomítkovým příkazem `/cc` a oprávněními a událostmi podle [reference Sandboxů, SSO a mostu chatu](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/#chatový-most).
+2. V Slacku vygeneruj **token na úrovni aplikace** (`xapp-…` s `connections:write`) v části **Základní informace**, pak **Install App** a zkopíruj **Bot User OAuth Token** (`xoxb-…`).
+3. Klikni na **Připojit Slack** (nebo **Vložit přihlašovací údaje**), zadej `xoxb-…`, `xapp-…` a volitelně `xoxe-…`, a klikni na **Připojit**.
 
-Aplikaci smí přidat jen admin pracovního prostoru a při prvním připojení pracovního prostoru Slacku musí být osoba, která schvaluje ve Slacku, admin nebo vlastník tohoto pracovního prostoru Slacku. Řádek řekne, proč nejde spustit, když přihlašovací aplikace tohoto pracovního prostoru jsou vlastní místo Connect, když tvůj Connect nemá aplikaci Slack, nebo když má tenhle pracovní prostor už připojenou vlastní aplikaci Slack.
+## Vyzkoušej a pozvi bota
 
-Čím se liší od vlastní aplikace:
+Počkej, až štítek stavu ukáže **Živé**, a pak ve Slacku:
 
-- Connect si ponechá jen odkaz na každou zprávu Slacku, ne její text. Text slash příkazu přes Connect projde, a proto [`/cc ticket`](#návrhy-ticketů-ze-slacku) jen připraví návrh
-- Jméno bota, popisy a slash příkaz patří sdílené aplikaci. Není tu **Přizpůsobit bota**
-- Pracovní prostor Slacku se připojuje vždy jen k jednomu serveru Control Center. Přidání aplikace z druhého serveru se odmítne hláškou „Tento pracovní prostor Slacku je už připojen k jinému serveru Control Center.“ Před přesunem ho odpoj na prvním serveru
+1. Spusť v kanálu `/invite @your-bot-name`.
+2. Zmiň `@your-bot-name` s úkolem (např. `@your-bot-name summarize the open PRs`).
+3. Objeví se odpověď ve vláknu a v Control Center se otevře odpovídající prostor (s **View in Control Center**).
 
-### Vlastní aplikace: tři cesty, jak ji získat
+Odpovědi mimo DM se spouštějí jen na `@mentions` nebo ve vláknech, která bot už vlastní.
 
-| Cesta | Co dodáš | Co udělá Control Center |
-| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **S průvodcem** | Token konfigurace aplikace (`xoxe-…`) | Vytvoří aplikaci se správnými scopes, událostmi, Socket Mode a slash příkazem a tobě nechá dva kroky, pro které Slack nemá API |
-| **Vytvořit v Slack** | Nic | Otevře Slack se stejnou konfigurací předvyplněnou; vybereš pracovní prostor a potvrdíš |
-| **Ručně** | Tokeny hotové aplikace | Ověří je a připojí |
+## Propoj svůj účet Slack
 
-Jen cesta s průvodcem nechá aplikaci upravitelnou z Control Center ([Přizpůsobte chatbota](/cs-CZ/prirucka/navody/prizpusobeni-chatbota/)). Tuhle možnost můžeš přidat později, když se znovu připojíš s tokenem konfigurace aplikace.
+Každý člen si propojí svou identitu Slacku jednou na pracovní prostor, aby akce běžely pod jeho jménem:
 
-## Varianta A: aplikaci vytvoří Control Center
+- **S kódem:** otevři **Nastavení → Ty → Profil → Propojené chatovací účty**, klikni na **Propojit můj účet Slack**, pošli botovi v přímé zprávě jednorázový 6znakový kód (vyprší za **15 minut**) a v dialogu klikni na **Potvrdit**. (Funguje jen v přímých zprávách pro plnohodnotné členy Slacku.)
+- **Automatická shoda e-mailu:** pokud se tvůj ověřený e-mail v Control Center (nastavený přes SSO/SCIM nebo potvrzený vlastníkem serveru) shoduje s tvým e-mailem ve Slacku a už jsi členem pracovního prostoru, propojení proběhne automaticky.
 
-1. Na [api.slack.com/apps](https://api.slack.com/apps) vygeneruj pár tokenů konfigurace aplikace a zkopíruj **refresh** token (`xoxe-…`)
-2. V Control Center jdi do **Nastavení → Pracovní prostor → Integrace** a sjeď ke kartě **Mosty chatu**
-3. V bloku Slack klikni na **Vytvořit aplikaci za mě**
-4. Vlož token, uprav název aplikace, jméno bota, popisy a slash příkaz, pak klikni na **Vytvořit aplikaci**
-5. Dokonči dva zbývající kroky, které dialog ukáže, každý jako odkaz do Slacku:
-   - **Basic Information → App-Level Tokens**: vygeneruj token se scopem `connections:write` (`xapp-…`)
-   - **Install App**: nainstaluj do pracovního prostoru a zkopíruj **Bot User OAuth Token** (`xoxb-…`)
-6. Klikni na **Vložit přihlašovací údaje** a pokračuj na [Připojení](#připojení)
-
-Token konfigurace se při každém použití otočí. Control Center si otočenou hodnotu ukládá průběžně, takže ho už nemusíš vkládat znovu.
-
-## Varianta B: vytvoření ve Slacku, předvyplněné
-
-1. V Control Center jdi do **Nastavení → Pracovní prostor → Integrace** a sjeď ke kartě **Mosty chatu**
-2. V bloku Slack klikni na **Vytvořit aplikaci za mě**
-3. Uprav název aplikace, jméno bota, popisy a slash příkaz. Tyhle hodnoty jedou s odkazem
-4. Klikni na **Vytvořit v Slack**. Prohlížeč otevře stránku Slacku pro vytvoření aplikace s předvyplněnou konfigurací
-5. Vyber pracovní prostor Slacku a potvrď
-6. Zpět v Control Center dokonči dva zbývající kroky, které dialog ukáže:
-   - **Basic Information → App-Level Tokens**: vygeneruj token se scopem `connections:write` (`xapp-…`)
-   - **Install App**: nainstaluj do pracovního prostoru a zkopíruj **Bot User OAuth Token** (`xoxb-…`)
-7. Klikni na **Vložit přihlašovací údaje** a pokračuj na [Připojení](#připojení)
-
-## Varianta C: aplikaci postavíš sám
-
-Aplikaci vytvoř na [api.slack.com/apps](https://api.slack.com/apps) a nastav ji takhle:
-
-- **Socket Mode** zapnutý a všechny adresy URL požadavků prázdné
-- Rozsahy tokenu bota a události bota uvedené v [Požadavcích na aplikaci Slack](/cs-CZ/prirucka/referencni-prirucka/chatovy-most/#požadavky-na-aplikaci-slack). Bez `message.channels` a `message.groups` odpovědi uvnitř propojeného vlákna nikdy nedorazí
-- Slash příkaz, ve výchozím stavu `/cc` (jakýkoli název funguje)
-- **App Home**: karta Zprávy zapnutá a zapisovatelná, aby mohli členové posílat botovi přímé zprávy
-- Token na úrovni aplikace s `connections:write`, pak aplikaci nainstaluj a zkopíruj OAuth token uživatele bota
-
-## Připojení
-
-Takhle se tokeny vlastní aplikace dostanou do Control Center. Sdílená aplikace nic z toho nepotřebuje.
-
-1. Jdi do **Nastavení → Pracovní prostor → Integrace** a sjeď ke kartě **Mosty chatu**
-2. V bloku Slack klikni na **Připojit Slack**
-3. Vyplň pole:
-
-| Pole | Hodnota | Kde to ve Slacku je |
-| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Token bota** | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token |
-| **Token na úrovni aplikace** | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **Token konfigurace aplikace** (volitelné) | `xoxe-…` | Pár tokenů konfigurace aplikace na api.slack.com/apps |
-
-4. Klikni na **Připojit**
-
-Control Center ověří token bota u Slacku ještě před uložením, takže překlep se ohlásí hned. Špatný token na úrovni aplikace se ukáže o chvíli později jako chyba připojení na stejném řádku.
-
-Připojení také znovu aktivuje každé dříve propojené vlákno Slacku, takže opětovné připojení naváže na existující konverzace.
-
-## Ověření
-
-Řádek Slacku ukazuje stavový štítek: **Živě**, **Připojování…**, **Chyba připojení** (vedle něj vlastní chyba Slacku) nebo **Nepřipojeno**. Kontrola od začátku do konce:
-
-1. Ve Slacku pozvi bota do kanálu: `/invite @your-bot-name`
-2. Zmiň ho s požadavkem
-3. Objeví se odpověď ve vláknu Slacku a v Control Center odpovídající prostor
-
-Každý člen, který chce most používat, si pak propojí vlastní účet. Viz [Propojte účet Slack](/cs-CZ/prirucka/navody/propojeni-chatoveho-uctu/).
-
-První zmínka v kanálu založí konverzaci a naklonuje repozitáře, ve kterých agent pracuje, což může u velkého repozitáře chvíli trvat. Karta nad odpovědí ukazuje každý krok nastavení a pak **View in Control Center** otevře konverzaci v desktopové aplikaci.
+Správci spravují seznam a mohou kohokoli odpojit v **Nastavení → Pracovní prostor → Integrace → Mosty chatu → Propojené účty**.
 
 ## Návrhy ticketů ze Slacku
 
-Každý propojený člen s rolí s právem zápisu může ze Slacku navrhnout ticket:
+Každý propojený člen s rolí, která může zapisovat, může spustit:
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Text před `|` je název, text za ním popis. Bot odpoví, že ticket připravil jako návrh. Zatím se nic nevytvoří: návrh na tebe čeká v **Nastavení → Vy → Profil → Návrhy ticketů z chatu**, kde můžeš opravit název a popis, a pak kliknout na **Vytvořit ticket** nebo **Zahodit**.
+Tím vznikne soukromý **koncept**, který čeká v **Nastavení → Ty → Profil → Koncepty ticketů z chatu** (klikni na **Vytvořit ticket** nebo **Zahodit**). Koncepty vyprší po 1 dni nebo při restartu serveru.
 
-- Návrh vidí jen člen, který příkaz spustil
-- Návrh, který necháš ležet, se po dni zahodí a restart serveru zahodí všechny návrhy
+## Přizpůsob bota, obnov tokeny nebo odpoj
 
-## Rotace tokenu
+- **Přizpůsobit bota** (vlastní aplikace jen s tokenem `xoxe-…`): uprav název aplikace (1–35), název bota (1–80), krátký popis (≤140), úvod v DM (≤300), lomítkový příkaz (`a–z 0–9 _ -`, ≤32) a přepínač DM. Pokud se změní oprávnění, klikni na **Znovu nainstalovat aplikaci**, až to bude vyžadováno.
+- **Obnova tokenů:** otevři dialog připojení a vlož nové hodnoty `xoxb-…` / `xapp-…`.
+- **Odpojení:** klikni na **Odpojit** (jen správci). Stávající propojená vlákna a propojené účty přežijí opětovné připojení.
 
-To platí pro tvou vlastní aplikaci. Novou hodnotu vlož znovu do dialogu připojení a klikni na **Připojit**. Oba povinné tokeny musí být při každém připojení vyplněné; volitelný token konfigurace aplikace si uloženou hodnotu nechá, když pole necháš prázdné.
+<details>
+<summary>Řešení potíží</summary>
 
-## Odpojení
+- **`Connection error`:** zkontroluj `invalid_auth` / `token_revoked` (znovu vlož tokeny) nebo `missing_scope` (přidej oprávnění, znovu nainstaluj v Slacku a znovu se připoj).
+- **Bot ignoruje zmínky:** ověř `/invite @bot`, že je účet propojený, že má roli `member` nebo vyšší (ne `viewer`/`guest`) a že pracovní prostor má aspoň jednoho agenta.
+- **Celé odpovědi místo streamování:** streamovací API Slacku vyžaduje Agents & AI Apps na placeném plánu. Zprávy delší než 40 000 znaků se zkrátí na 39 000 znaků a obsahují odkaz na celý přepis.
 
-Na řádku Slacku klikni na **Odpojit** (jen admini). Spojení se zavře a přihlašovací údaje se zapomenou. U sdílené aplikace Control Center navíc odinstaluje bota z pracovního prostoru Slacku a uvolní ho pro připojení k jinému serveru.
-
-Propojená vlákna a propojené účty zůstanou zachovaná: opětovné připojení stejné aplikace obnoví každé propojené vlákno Slacku.
-
-## Řešení problémů
-
-### Řádek hlásí „Chyba připojení“
-
-Přečti chybu zobrazenou vedle štítku. Odmítnutý přihlašovací údaj (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) zastaví most, dokud tokeny znovu nevložíš do dialogu připojení.
-
-Chyba `missing_scope` znamená, že aplikace je nainstalovaná s méně scopes, než most potřebuje. Chybějící scope přidej, aplikaci ve Slacku znovu nainstaluj a pak se znovu připoj.
-
-### Bot na zmínku neodpoví
-
-- **Je bot v kanálu?** Slack doručí zprávy kanálu jen aplikacím, které jsou členy. Spusť `/invite @your-bot-name`
-- **Jsi propojený?** Nepropojený člen dostane v tom vláknu Slacku odpověď s návodem, jak se propojit. Viz [Propojte účet Slack](/cs-CZ/prirucka/navody/propojeni-chatoveho-uctu/)
-- **Jsi člen pracovního prostoru s rolí s právem zápisu?** `viewer` nebo `guest` se dozví, že jeho role je jen ke čtení
-- **Má pracovní prostor nějaké agenty?** Nová konverzace probudí agenta CEO pracovního prostoru, nebo jeho prvního agenta. Bez agentů se zpráva uloží, ale nemá, kdo by odpověděl
-
-### V kanálu odpovídá, obyčejné zprávy ignoruje
-
-Je to záměr. Mimo přímou zprávu most jedná jen u zprávy, která bota zmiňuje, nebo u odpovědi uvnitř vlákna Slacku, které už vlastní.
-
-### Odpovědi přijdou jako jedna velká zpráva místo streamu
-
-Řádek hlásí „Živé streamování je pro tuto aplikaci Slack vypnuté — odpovědi přijdou jako jedna zpráva.“ Streamované odpovědi Slacku potřebují funkci Agents & AI Apps na placeném tarifu; když ji Slack odmítne, most posílá celé odpovědi po zbytek života toho spojení. Totéž platí pro kartu úkolu nad odpovědí. Celý přepis je vždy v Control Center.
-
-### „Control Center k úpravě bota potřebuje token konfigurace aplikace“
-
-Řádek **Přizpůsobit bota** je neaktivní, protože spojení nemá token konfigurace aplikace. To se čeká u aplikace vytvořené ručně nebo přes **Vytvořit v Slack**. Vygeneruj pár tokenů na api.slack.com/apps a připoj se znovu s vyplněným tokenem.
-
-### Dlouhá odpověď je useknutá
-
-Slack omezuje jednu zprávu na 40 000 znaků, takže most zkrátí na 39 000 a připojí odkaz do Control Center. Celý text je vždy v přepisu prostoru.
+</details>
 
 ## Související návody
 
-- [Propojte účet Slack](/cs-CZ/prirucka/navody/propojeni-chatoveho-uctu/)
-- [Přizpůsobte chatbota](/cs-CZ/prirucka/navody/prizpusobeni-chatbota/)
-- [Chatový most](/cs-CZ/prirucka/referencni-prirucka/chatovy-most/)
+- [Tickety a projekty](/cs-CZ/prirucka/navody/sprava-ticketu/)
+- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
+- [Členové a přístup do pracovního prostoru](/cs-CZ/prirucka/navody/sprava-clenu/)
 
 ## Související koncepty
 
-- [Chatové mosty](/cs-CZ/prirucka/koncepty/chatove-mosty/)
+- [Mobil, chatové mosty a vzdálený přístup](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/)
+- [Reference Sandboxů, SSO a mostu chatu](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/#chatový-most)

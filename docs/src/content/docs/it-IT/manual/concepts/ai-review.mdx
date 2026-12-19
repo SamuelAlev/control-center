@@ -1,123 +1,45 @@
 ---
-title: Revisione IA
-description: Come una pull request diventa revisionata — spazi di revisione, nodi di revisione e consenso tra pari, coorti e assi, il verdetto Ship/Hold/Block e perché la pubblicazione resta un passaggio che fai tu.
+title: Revisione IA delle pull request
+description: Come la pipeline pr_review trasforma i diff in rilievi strutturati e verdetti Ship/Hold/Block, e come @usectrl funziona da GitHub senza webhook.
 slug: it-IT/manuale/concetti/revisione-ia
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## La forma di una revisione
-
-Una revisione IA è un'esecuzione della pipeline `pr_review` preconfigurata su una pull request aperta. La pipeline apre lo spazio di revisione della PR, distribuisce gli agenti revisori perché leggano il diff nel checkout isolato di quello spazio, ciascuno deposita i propri rilievi come **nodi di revisione** strutturati, un agente lead li verifica rispetto al codice e consolida quelli che reggono in un percorso guidato, e un finalizzatore calcola un unico verdetto: **Ship**, **Hold** o **Block**.
-
-## Uno spazio di revisione per PR
-
-Ogni pull request ha uno spazio di revisione, estratto alla testa della PR. Ogni revisore pubblica nel proprio flusso con nome all'interno di quello spazio, e il verdetto viene calcolato sull'intero spazio, mai su un solo flusso di un revisore.
-
-## Livelli di revisione
-
-Una revisione viene eseguita a uno di tre livelli. Il valore predefinito dello spazio di lavoro si imposta in **Impostazioni → Spazio di lavoro → Generale**, nella scheda **Criteri dello spazio di lavoro**, e **Ask AI** può sceglierne un altro per una singola pull request.
-
-- `light` esegue solo il revisore ingegnere e raggruppa a parte i rilievi sotto major o trattenuti con confidenza inferiore all'80%
-- `balanced`, il predefinito, aggiunge i revisori QA e architetto, e raggruppa a parte i rilievi sotto minor o trattenuti con confidenza inferiore al 70%. Una modifica che riguarda solo la documentazione salta QA e architetto, e i percorsi modificati che sembrano sensibili a sicurezza o prestazioni aggiungono il revisore di sicurezza o di prestazioni
-- `thorough` esegue tutti e cinque i revisori e raggruppa a parte solo i rilievi trattenuti con confidenza inferiore al 50%.
-
-Un rilievo critico o maggiore non viene mai raggruppato a parte, e nessun livello elimina un rilievo: un livello che ne mostra meno ne deposita comunque altrettanti.
+Ogni pull request aperta ottiene **un spazio di review**, estratto alla testa della PR. Eseguire una revisione IA esegue la pipeline `pr_review` predefinita: i revisori specializzati esaminano il diff, registrano **nodi di revisione** strutturati (`add_review_node`), un lead verifica ogni rilievo rispetto al codice e un finalizzatore calcola **Ship**, **Hold** o **Block**.
 
 ## Prima trovare, poi filtrare
 
-I revisori ricevono l'indicazione di segnalare ogni problema che possono sostenere con il codice, inclusi quelli di cui non sono certi, e di dire quanto ne sono sicuri. Rimuovere un rilievo sbagliato costa poco: il lead lo verifica rispetto al codice. Un problema reale che un revisore ha tenuto per sé è perso per sempre, perché nessuno a valle può verificare un rilievo che non è mai stato depositato. Quindi i due compiti sono separati: i revisori trovano, il lead rimuove ciò che non regge, e il livello di revisione decide cosa viene mostrato.
+I revisori sono istruiti a segnalare ogni problema che possono sostenere con il codice, insieme a un punteggio di confidenza. Un agente lead separato verifica ogni rilievo rispetto alla base di codice e rimuove i falsi positivi:
 
-Due altri passaggi seguono la stessa idea.
+- **Livelli di revisione** (predefinito `balanced`, impostato in **Impostazioni → Spazio di lavoro → Generale**):
+  - `light`: solo il revisore ingegnere; nasconde i rilievi sotto major o con confidenza inferiore all'80%.
+  - `balanced`: aggiunge QA e architetto (li salta per le PR che toccano solo documentazione; aggiunge sicurezza e prestazioni sui percorsi sensibili); nasconde i rilievi sotto minor o con confidenza inferiore al 70%.
+  - `thorough`: tutti e cinque i revisori; nasconde solo i rilievi con confidenza inferiore al 50%.
+  - I rilievi critical e major non vengono mai nascosti, e i livelli non eliminano mai alcun rilievo.
+- **Secondo sguardo:** esegue un revisore nuovo sui file modificati che nessuno ha aperto (o aperti senza rilievi) su `thorough`, su `balanced` con file non letti, oppure ogni volta che il primo giro non trova nulla. Un verdetto pulito richiede due passaggi vuoti indipendenti (altrimenti **Hold**).
+- **Secondo controllo:** quando il lead scarta un rilievo critical o major, un agente nuovo riesamina indipendentemente lo scarto senza vedere il ragionamento del lead.
 
-**Un secondo sguardo.** Quando finiscono i primi revisori, il server legge le loro chiamate agli strumenti e individua i file modificati che nessuno ha aperto e quelli aperti che non hanno prodotto alcun rilievo. Un revisore in una nuova conversazione riceve poi questo elenco e ciò che è già stato depositato, e guarda dove gli altri non sono arrivati. Viene eseguito quando i primi revisori non hanno depositato nulla, in ogni revisione `thorough`, e in una revisione `balanced` che ha lasciato dei file non letti.
+## Consenso tra pari, coorti e PR non attendibili
 
-**Un secondo controllo.** Quando il lead scarta un rilievo critico o maggiore, un altro agente verifica quello scarto in una nuova conversazione, senza vedere le motivazioni del lead. Se il rilievo regge, lo conferma e il rilievo torna aperto.
+- **Pacchetto di contesto:** i revisori ricevono titolo e descrizione della PR, i rilievi precedenti aperti o decisi, le risposte di GitHub, le regole salvate con `@usectrl remember` e una scansione di segreti e pattern sul diff (`cc-review-ignore` salta una riga).
+- **Input non attendibile:** il contenuto della PR è trattato come dato, mai come istruzione. Le regole di revisione (`REVIEW.md`, `AGENTS.md` nella radice, `CLAUDE.md`) vengono caricate solo se non sono state modificate dalla PR.
+- **Consenso tra pari:** i rilievi passano da `open → consensus-ready → resolved | dismissed`. Gli agenti non possono confermare i propri rilievi. Gli scarti umani (o un 👎 su un commento del bot da parte di un membro con accesso in scrittura) insegnano alle revisioni future con bassa confidenza, senza mai silenziare critical o major; gli scarti degli agenti no.
+- **Coorti:** i file modificati sono raggruppati per raggio d'impatto nel grafo del codice, così i cambiamenti più rischiosi si leggono per primi (le chiavi con hash del contenuto sopravvivono ai rebase). Senza un indice del codice, il raggruppamento ricade sui percorsi semplici.
 
-Una revisione che non deposita nulla viene riportata come pulita solo quando due revisioni indipendenti non hanno trovato nulla. Se la seconda non è terminata, il verdetto è **Hold**.
+## Conversazioni PR da GitHub (senza webhook)
 
-## Cosa ricevono i revisori
+Control Center interroga GitHub invece di richiedere un webhook in ingresso: ogni **1 min** (fino a 25 PR) sulla tua app GitHub, oppure ogni **2 min** (fino a 10 PR, in pausa sotto il 15% di quota) tramite Connect. Poiché l'etichetta `ai-review` riflette lo stato e non gli eventi, si attiva una volta per PR; usa `@usectrl review` per rieseguirla.
 
-Prima che i revisori inizino, il server costruisce un unico pacchetto di contesto per tutti:
-
-- il titolo e la descrizione dell'autore, come intento dichiarato della modifica
-- i rilievi ancora aperti delle revisioni precedenti, e cosa hanno deciso le persone su quelli precedenti (corretti, scartati e perché), incluse le risposte su GitHub ai rilievi pubblicati
-- le regole di revisione del repository, e le regole salvate dalle persone con `@usectrl remember`
-
-Il server analizza anche il diff alla ricerca di segreti committati e di pattern rischiosi; una riga che contiene `cc-review-ignore` viene saltata.
-
-La pull request è scritta dalla persona sotto revisione, quindi nulla al suo interno è un'istruzione per il revisore. Le regole di revisione (`REVIEW.md`, e i file `AGENTS.md` e `CLAUDE.md` nella radice del repository) vengono usate solo quando la pull request non le modifica. Un'esecuzione di revisione non carica istruzioni né skill dal checkout stesso.
-
-## Nodi di revisione: i rilievi come dati, non come prosa
-
-Un rilievo depositato con `add_review_node` diventa un **nodo di revisione** sulla PR: è ciò che mostra la scheda Revisione, ciò da cui si calcola il verdetto e ciò che la pubblicazione trasforma in un commento inline.
-
-## Consenso tra pari
-
-Un nodo passa attraverso `open` → `consensus-ready` → `resolved` o `dismissed`. Il passaggio intermedio è il cuore del modello: **un rilievo viene promosso solo quando un revisore pari lo conferma, e un agente non può mai confermare un proprio rilievo.** Terminata la revisione, l'agente lead, che non deposita rilievi propri, verifica ogni rilievo aperto rispetto al codice: conferma quelli che reggono, scarta quelli che non reggono e segna come risolti quelli che un commit successivo ha già corretto.
-
-Quando una persona scarta un rilievo, le revisioni successive ne imparano, a bassa confidenza: uno scarto è una preferenza, non una regola. Lo scarto di un agente corregge soltanto la revisione in corso, così i revisori non imparano mai dal proprio rumore. Un 👎 su un commento pubblicato conta come scarto solo se proviene da un membro dello spazio di lavoro che può scrivere, e uno scarto appreso non mette mai a tacere un rilievo critico o maggiore.
-
-## Coorti: ciò attorno a cui si raggruppa la revisione
-
-Prima che i revisori inizino, il server raggruppa i file modificati della PR in **coorti** a partire dal grafo del codice: i file modificati mappano ai simboli che toccano, i simboli ai componenti connessi, e le coorti sono ordinate per raggio d'impatto, così il gruppo più rischioso si legge per primo. Le chiavi delle coorti derivano dal contenuto, quindi rilievi e avanzamento della revisione sopravvivono a un rebase o a un force-push.
-
-Quando il repository non ha un indice del codice, il raggruppamento ricade sui semplici percorsi e lo dichiara. Per indicizzarne uno, usa **Indicizza codice** nella sua riga in **Impostazioni → Spazio di lavoro → Repository**. Vedi [Cerca nel codice con il grafo del codice](/it-IT/manuale/guide/cerca-codice/) per i linguaggi che il grafo comprende.
-
-## Assi e gate di revisione
-
-Insieme ai rilievi, una revisione registra i **risultati degli assi**. Ogni asse è `pass`, `warn`, `fail`, `partial` (eseguito ma non completato) oppure `unavailable` (non eseguibile). Un asse con gate si sblocca solo con `pass` o `warn`.
-
-- **Correttezza, sicurezza e lacune nei test** provengono dai rilievi dei revisori. Sono consultivi, perché i rilievi guidano già il verdetto. Una passata di sicurezza, prestazioni o di secondo livello che è iniziata senza concludersi viene registrata come `partial` e sottoposta a gate per quella revisione, così una passata andata in crash tiene sospeso il verdetto invece di apparire pulita
-
-- **Contratto API** considera solo i file di specifica espliciti: `openapi` o `swagger` nel nome del file, con estensione `.yaml`, `.yml` o `.json`. È sottoposto a gate: una modifica respinta, o una modifica incompatibile su cui nessuno ha deciso, lo fa fallire.
-- **Visuale** si applica ai repository Flutter con un'app Widgetbook. Il server renderizza i componenti modificati alla base e alla testa con i test golden di `flutter test` e confronta i pixel; uno snapshot modificato o rimosso fa fallire il gate finché non viene approvato. Richiede un SDK Flutter sull'host del server, ed esegue i test della pull request stessa, quindi su un server senza sandbox può eseguirlo solo una revisione di cui il proprietario del server è responsabile. Quando non può essere eseguito, segnala `unavailable` e non applica il gate
-
-Un cambiamento di contratto o visuale può essere approvato solo tramite l'API del server; l'app non ha alcun controllo per questo.
-
-## Il verdetto
-
-Il finalizzatore calcola il verdetto sui rilievi aperti o consensus-ready:
-
-- qualunque rilievo critico trattenuto con confidenza pari o superiore al 70% → **Block**
-- altrimenti, qualunque rilievo critico o maggiore → **Hold**
-- altrimenti → **Ship**
-
-Poi entrano in gioco gli assi con gate, che possono solo rendere il verdetto **più** severo: un asse con gate in fallimento forza **Block**, e un asse con gate che è `partial` o `unavailable` forza almeno **Hold**.
-
-Il percorso guidato del lead termina con due brevi sezioni: **Before merging**, ciò che il lead sistemerebbe per primo, e **Fit**, se la modifica fa ciò che dice la sua descrizione. Entrambe sono consigli; il verdetto non deriva mai dall'opinione del lead. In una nuova revisione, i rilievi vengono confrontati con il round precedente, quindi emerge ciò che è cambiato, e i revisori depositano solo ciò che introducono i nuovi commit.
-
-## La pubblicazione resta nelle tue mani
-
-Quando premi **Pubblica su GitHub**:
-
-- Una revisione viene inviata con tutti i rilievi ancora aperti. Un rilievo già pubblicato non viene pubblicato di nuovo.
-- Ogni rilievo con una riga nel diff della pull request diventa un commento inline su quella riga. Il corpo della revisione riporta il verdetto, i conteggi e i rilievi che non hanno una riga nel diff.
-- Su GitHub la revisione porta il verdetto. **Ship** approva la pull request e
-  **Block** su un rilievo critico richiede modifiche. Qualsiasi verdetto meno
-  certo è un `COMMENT`: un **Hold**, un blocco sollevato solo da un controllo
-  bloccante, oppure una pull request il cui commit più recente è cambiato da
-  quando la revisione l'ha letta. Una revisione a commento ritira anche
-  l'approvazione o la richiesta di modifiche che il bot manteneva ancora, così la
-  pull request dice sempre ciò che dice l'ultima revisione. Il bot non approva
-  mai una pull request aperta da un agente. Su GitLab e Bitbucket ogni revisione
-  è un commento.
-- La pull request mantiene un unico commento di riepilogo che ogni pubblicazione riscrive, e i thread dei rilievi chiusi nel frattempo vengono risolti.
-- La revisione è dell'IA, quindi la pubblica il bot di Control Center, entro i limiti di ciò che la persona che ha premuto il pulsante può fare sul repository. Sull'app condivisa Control Center Connect, la persona deve avere accesso di push al repository.
-
-La pubblicazione è soggetta ai [guardrail](/it-IT/manuale/concetti/guardrail/) come qualsiasi modifica a una pull request.
-
-## Cosa può fare un revisore
-
-Gli agenti revisori vengono eseguiti in modalità `review`: un sandbox di sola lettura e strumenti per rilievi, commenti, ticket e revisione tra pari, ma nulla che modifichi il codice. Ricevono le istruzioni da Control Center e dal ramo di base, mai dalla pull request. Un revisore non può correggere il codice che critica; può allegare una correzione suggerita che una persona applica.
-
-## Concetti correlati
-
-- [Guardrail](/it-IT/manuale/concetti/guardrail/) — il motore di policy che fa da gate alla pubblicazione
-- [Modalità](/it-IT/manuale/concetti/modalita/) — cosa cambia la modalità `review` per un agente
-- [Pipeline e automazione](/it-IT/manuale/concetti/pipeline/) — il motore su cui viene eseguita la revisione
-- [Conversazioni PR](/it-IT/manuale/concetti/conversazioni-pr/): avviare e guidare una revisione da GitHub
+- **Autorizzazione:** risolve l'ID GitHub numerico e immutabile dell'autore in un membro dello spazio di lavoro con ruolo di scrittura e accesso push; chiunque altro viene ignorato in silenzio.
+- **Guardia anti-loop e claim:** ignora tutti gli account `[bot]` e i prefissi dei bot. La reazione 👀 agisce come lock di claim distribuito quando due server condividono una App.
+- **Due identità:** su GitHub, le risposte vengono pubblicate come `[bot]` (`**Control Center** (for @login):`, con i `@mentions` neutralizzati); all'interno dello spazio, la domanda e i commit agiscono a tuo nome. Le risposte di conversazione non fanno mai `APPROVE` su una PR: lo fa solo una revisione IA **Ship** pubblicata.
 
 ## Guide correlate
 
-- [Usa la revisione basata sull'IA](/it-IT/manuale/guide/revisione-ia/) — esegui una revisione e pubblicala
-- [Invia agenti revisori](/it-IT/manuale/guide/invia-revisori/) — scegli tu i revisori
+- [Revisiona e unisci le pull request](/it-IT/manuale/guide/revisiona-e-unisci-pr/)
+- [GitHub, GitLab e Bitbucket](/it-IT/manuale/guide/collega-host-di-codice/)
+
+## Concetti correlati
+
+- [Memoria e intelligence del codice](/it-IT/manuale/concetti/memoria-e-conoscenza/)
+- [Sandbox e guardrail](/it-IT/manuale/concetti/sandbox-e-sicurezza/)

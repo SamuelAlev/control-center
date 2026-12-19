@@ -1,132 +1,62 @@
 ---
-title: Een agent een testmachine geven
-description: Geef een agent een wegwerp-browser, -desktop, -Android-emulator of -iOS-simulator — live te volgen, met bediening die je kunt overnemen.
+title: Test op wegwerpmachines (rigs)
+description: Geef agenten een wegwerpbrowser, Linux-desktop, Android-emulator, iOS-simulator of terminal-VM die je live kunt volgen en overnemen.
 slug: nl-NL/handleiding/gidsen/rigs-gebruiken
-sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
+sourceHash: 955f7ebad2aab5faca958418f1e3bb966f240305
 ---
 
-Een **rig** is een wegwerpmachine die een agent opent wanneer hij iets echt moet uitproberen: een pagina laden, door een desktopapp klikken, wat rondtikken op een telefoon. Je kunt hem in realtime aan het werk zien en de bediening overnemen wanneer je maar wilt. Waarom rigs zo zijn opgebouwd, staat in [Rigs en omhullingen](/nl-NL/handleiding/concepten/rigs/).
+Een **rig** is een wegwerpmachine die een agent opent om software echt te testen: een webapp laden, door een desktop-UI klikken of door een mobiele build tikken. Je kunt live meekijken en op elk moment de controle overnemen.
 
-## Eenmalig instellen
+## Eenmalige installatie
 
-Rigs draaien op de machine die `cc_server` host — dezelfde machine, niet degene waar je naar kijkt. **Instellingen → Server → Rigs** toont wat je server kan opstarten en elke machine die nu draait.
+Rigs draaien op de machine waarop `cc_server` draait. Bekijk de beschikbaarheid en de draaiende machines onder **Instellingen → Server → Rigs**.
 
-| Oppervlak | Draait op | Installatie |
-|---|---|---|
-| **Terminal (VM)** | Een microVM die een vastgezet Ubuntu-image opstart | Geen — het image wordt bij het eerste gebruik automatisch opgehaald |
-| **Browser (VM)** | Een microVM die een vastgezet Debian-image opstart, met Chromium, Firefox of WebKit dat bij het eerste gebruik wordt geïnstalleerd | Geen — hetzelfde |
-| **Computer (VM)** | QEMU met een Linux-desktopimage dat Chromium, Firefox, WebKit en een CLI-basis in de stijl van een door GitHub gehoste runner meelevert | Installeer QEMU (`brew install qemu`) en gebruik daarna **Downloaden** of **Importeren** voor een desktopimage onder **Instellingen → Server → Rigs** |
-| **Android** | Google's Android-emulator | Installeer de Android SDK, maak een AVD aan en start die (hieronder) |
-| **iOS-simulator** | CoreSimulator op de Mac van de server | Installeer Xcode en de gevraagde iOS-runtime en installeer daarna de automatiseringsbridge onder **Instellingen → Server → Rigs** |
+| Machine | Draait op | Installatie |
+| --- | --- | --- |
+| **Terminal (VM)** | Ubuntu-microVM | Geen (wordt bij het eerste gebruik automatisch gedownload) |
+| **Browser (VM)** | Debian-microVM (Chromium, Firefox, WebKit) | Geen (wordt bij het eerste gebruik automatisch gedownload) |
+| **Computer (VM)** | Linux-desktop in QEMU | `brew install qemu`, daarna **Downloaden** of **Importeren** van een image in de Rigs-instellingen |
+| **Android** | Android-emulator | Installeer de Android SDK, maak een AVD aan en start die (exporteer `ANDROID_HOME` indien nodig) |
+| **iOS-simulator** | CoreSimulator (macOS) | Installeer Xcode en de runtime, klik daarna op **iOS-automatiseringsbridge installeren** |
 
-De eerste keer dat elk soort start, wordt de image gedownload; latere machines komen in een paar seconden op gang.
+## Een machine openen en bedienen
 
-Voor **Android** installeer je Android Studio (of de SDK-tools voor de opdrachtregel), voeg je een virtueel apparaat toe in **Device Manager** en start je dat. De Rigs-pagina meldt Android dan als beschikbaar, of vertelt welke stap ontbreekt. Als je `cc_server` start vanuit een shell die de SDK niet kan zien, exporteer je hem:
+1. Open in een ruimte of op een PR-pagina het `+`-menu van de editor → **Machines**.
+2. Kies **Computer**, **Chromium**, **Firefox**, **WebKit**, **Android**, **iOS-simulator** of **Terminal**.
+3. Klik op **Machine starten**.
 
-```sh
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-```
+Tabbladen starten nooit automatisch bij het herstellen van de indeling. Als je een tabblad sluit, wordt gevraagd of het moet blijven draaien of moet afsluiten. Het standaard browser-, Android- of iOS-tabblad deelt de machine met `browser_use`, `mobile_use` en `ios_use` (extra tabbladen openen aparte vergelijkingsmachines). Vraag agenten om `.apk`- of simulator-`.app`-builds rechtstreeks vanuit de worktree te installeren.
 
-Voor **iOS** moet de server draaien op macOS met Xcode en een geïnstalleerde iOS Simulator-runtime. Als serverbeheerder druk je op de Rigs-pagina op **iOS-automatiseringsbridge installeren**.
+Zolang jij de controle hebt (**Jij hebt de besturing**), kunnen agenten nog steeds schermafbeeldingen maken, maar wijzigende acties worden geweigerd. Klik op **Machine stoppen** als je klaar bent.
 
-## Een machine openen
+:::note[Wie kan meekijken en bedienen]
+Meekijken vereist leestoegang tot de repo's van de ruimte; bedienen vereist schrijftoegang (leden met alleen leesrechten zien **Alleen kijken**). Persoonlijke terminalmachines of machines met je eigen forge-aanmeldingen kunnen alleen door jou worden bediend (en door runs die namens jou handelen).
+:::
 
-1. In een ruimte of op een PR-pagina open je het `+`-menu van de editor.
-2. Kies onder **Machines** **Computer**, **Chromium**, **Firefox**, **WebKit**, **Android** of **iOS-simulator**.
-3. Druk op **Machine starten**. Het tabblad toont elke opstartfase.
+## Klembord en bestanden
 
-Het tabblad is gebonden aan het gesprek, en de agenttool ook. Een Chromium-,
-Firefox- of WebKit-tabblad en `browser_use`, Android en `mobile_use`, of de
-iOS-simulator en `ios_use` richten zich op dezelfde standaardmachine. Extra
-plekken in de UI zijn aparte vergelijkingsmachines; agenttools gebruiken altijd
-de standaardmachine.
+- **Kopiëren en plakken:** gebruik `Cmd+C`/`Cmd+V` op macOS (`Ctrl+C` stuurt nog steeds een onderbreking naar shells) of `Ctrl+C`/`Ctrl+V` op Windows en Linux. Plakken *in* is standaard toegestaan; kopiëren *uit* vraagt om toestemming (10 minuten, of **Altijd toestaan** onder **Instellingen → Server → Rigs → Klembordtoegang**).
+- **Bestanden naar binnen slepen:** Browser (VM) levert een echte paginadrop af; Computer (VM) slaat op in `~/Drops` en kopieert de paden; terminals kopiëren het bestand (of de geplakte afbeelding) en typen het pad.
+- **Bestanden naar buiten slepen:** werkt vanuit Computer (VM) (slepen buiten het canvas, of kopiëren in de bestandsbeheerder).
 
-Om een mobiele build te testen, vraag je de agent hem te installeren: `mobile_use` neemt een `.apk` en `ios_use` een `.app`-map van de simulator, beide vanuit de worktree.
+## Netwerktoegang en eigen images
 
-Een rigtab start nooit zelf een machine, ook niet wanneer je indeling wordt hersteld. Als je de tab sluit, wordt gevraagd of je de machine blijft draaien of hem afsluit.
+- **Uitgaand browserverkeer:** browser-VM's bereiken standaard alleen de productsite. Werkruimtebeheerders kunnen stagingservers toestaan (`api.example.com`, `*.example.com`) onder **Instellingen → Server → Rigs → Uitgaand browserverkeer (deze werkruimte)**.
+- **Alle hosts toestaan:** de servereigenaar kan op het schildpictogram klikken (**Sitemachtigingen → Alle hosts toestaan → Opnieuw starten zonder beperkingen**) op één rig (verwijdert niet-vastgelegde gaststatus).
+- **Aangepaste images:** beheerders kunnen de images van Terminal (VM) en Chromium Browser (VM) overschrijven onder **Aangepaste images (deze werkruimte)** met Docker Hub- of GHCR-verwijzingen die met een digest zijn vastgepind (`@sha256:…`).
 
-## De machine aansturen
+## Terminal (VM) en levenscyclus
 
-Het canvas is van jou om in te typen en te klikken, zolang niemand anders de exclusieve besturing heeft — of wanneer jij die hebt. Zolang jij die vergrendeling vasthoudt, luidt het statuslabel **Jij hebt de besturing**, kan de agent nog steeds schermafbeeldingen maken, en weigert de server zijn wijzigende acties. Alles wat je doet, wordt op je naam vastgelegd.
+Afgeschermde terminals tonen een **Afgeschermde VM**-badge, blokkeren toegang tot de host, weigeren standaard uitgaand netwerkverkeer, staan `git push` alleen toe voor terminals die je zelf hebt geopend (agent-rigs halen alleen op) en importeren gastcommits op verzoek terug naar `refs/rigs/<id>/*` zonder je branch te verplaatsen.
 
-Druk op **Machine stoppen** als je klaar bent.
-
-### Wie kan kijken en wie kan aansturen
-
-Een machine die in een ruimte is geopend, volgt de repositories van die ruimte, net zoals de ruimte zelf dat doet (zie [Ruimtes volgen hun repositories](/nl-NL/handleiding/concepten/autorisatie/#ruimtes-volgen-hun-repositories)):
-
-- **Kijken** vereist leestoegang tot de ruimte: een leesgrant op elke repository die de ruimte beschikbaar stelt, en je eigen forge-aanmelding moet elk ervan kunnen lezen. Kijken omvat de lijst met machines, het scherm, het geluid, de staat van de browser, de poorten, en het lezen van het klembord en de bestanden.
-- **Aansturen** vereist daarnaast een [schrijfgrant](/nl-NL/handleiding/concepten/autorisatie/#code-wijzigen-vereist-de-schrijfgrant) op die repositories. Aansturen omvat een machine in de ruimte openen, typen en klikken, de besturing overnemen, de machine starten, stoppen en sluiten, zijn poorten doorsturen, naar het klembord schrijven, bestanden erop neerzetten en de microfoon gebruiken.
-
-Met alleen leestoegang toont de machine **Alleen kijken**. Een machine die bij geen enkele ruimte hoort, bereikt geen worktree, en elk lid van de werkruimte kan hem bekijken en aansturen.
-
-Een machine met de eigen inloggegevens van één persoon is van die persoon om aan te sturen: hun terminalmachine, of elke machine die voor hen is geopend en waarvan de netwerktoegang een forge bereikt. Alleen die persoon, en agentruns die alleen voor hem handelen, kunnen hem aansturen. Werkruimtebeheerders en de serverbeheerder heffen dit niet op. Anderen die de ruimte toelaat, kunnen hem nog wel bekijken. De terminal van iemand anders verschijnt voor jou helemaal niet, net zoals hun terminalsessies.
-
-## Spullen erin en eruit halen
-
-**Kopiëren en plakken.** Druk de kopieercombinatie boven het canvas en wat de machine heeft gekopieerd — tekst, een afbeelding, een lijst met bestanden — belandt op jouw klembord. Plakken stuurt het jouwe de andere kant op. Op macOS is de combinatie ⌘C/⌘V; ⌃C bereikt een gast-shell nog steeds als onderbreking. Op Windows en Linux gebruik je ⌃C/⌃V.
-
-Plakken in een rig is standaard toegestaan. Kopiëren uit een rig vraagt eerst
-om toestemming — een machtiging van tien minuten, of **Altijd toestaan** onder
-**Instellingen → Server → Rigs → Klembordtoegang**. De twee richtingen zijn
-onafhankelijk, en ze volgen jou, niet de werkruimte.
-
-**Bestanden naar binnen slepen.** Zet ze neer waar dan ook op het canvas.
-
-- Op de **Browser (VM)** ontvangt de pagina een *echte* drop op het punt waar je
-  loslaat, dus een uploadzone gedraagt zich precies zoals bij een lokaal
-  bestand.
-- Op de **Computer (VM)** komen de bestanden in `~/Drops` terecht en gaan hun paden op het klembord van de machine, zodat ⌃V ze in een bestandsbeheerder of uploadveld plakt.
-- Op een **terminal** wordt het bestand naar binnen gekopieerd en wordt het pad
-  bij de prompt getypt, klaar om aan een commando mee te geven. Een
-  *afbeelding* in een terminal plakken doet hetzelfde: hij wordt in de machine
-  opgeslagen en je krijgt het pad.
-
-**Bestanden naar buiten slepen** werkt vanaf de Computer (VM). Begin een bestand binnen de machine te slepen, beweeg de aanwijzer buiten het canvas, en het wordt een echte sleepbeweging op je desktop. Bestanden kopiëren in de bestandsbeheerder van de machine en ze aan jouw kant plakken werkt ook. De Browser (VM) biedt dit niet.
-
-## Een browser meer hosts laten bereiken
-
-Een browserrig bereikt alleen de productsite totdat je meer toestaat.
-
-- Om elke browsermachine van de werkruimte je staging-site of een andere host te laten bereiken, voegt een werkruimtebeheerder die toe onder **Instellingen → Server → Rigs → Uitgaand browserverkeer (deze werkruimte)**, één per regel: `api.example.com` of `*.example.com`. Nieuwe machines krijgen de lijst.
-- Om één machine voor elke host open te zetten, gebruikt de serverbeheerder **Alle hosts toestaan** (het schildje in de werkbalk van de machine, of in het menu **Sitemachtigingen** van een browser), en daarna **Opnieuw starten zonder beperkingen**. Bij het opnieuw starten gaat ongecommitteerd werk binnen de machine verloren. Dit werkt op elke ingesloten rig.
-
-Hetzelfde menu **Sitemachtigingen** beantwoordt een pagina die vraagt om camera, microfoon, locatie, meldingen of andere sitemachtigingen. Een agent kan die ook beantwoorden.
-
-## Terminals in een rig
-
-De terminals in een ruimte of op een PR-pagina kunnen in een rig draaien in plaats van op de eigen machine van de server: kies **Terminal** onder **Machines** in het `+`-menu. Het paneel toont de badge **Afgeschermde VM**.
-
-- Niets wat je uitvoert bereikt de host, en het netwerk is standaard geweigerd.
-- `git push` werkt in een terminal die je hebt geopend, met je eigen forge-toegang. Een rig die een agent heeft geopend, kan wel ophalen maar niet pushen.
-- Een hersteld ingesloten terminal toont **Shell openen** in plaats van bij het starten op te starten.
-- Je worktree op de host blijft de bron van waarheid. Commits die je in een rig maakt, worden op verzoek teruggezet naar `refs/rigs/<id>/*`; ze verplaatsen nooit je branch.
-- Een Linux-gast kan niet voor macOS bouwen of `xcodebuild` uitvoeren. Kies daarvoor de native backend.
-
-Een dev-server in de Terminal (VM) wordt automatisch naar je machine doorgestuurd: zie [Poorten doorsturen vanuit een terminal](/nl-NL/handleiding/gidsen/vm-poorten/).
-
-## Je eigen image gebruiken
-
-Een werkruimtebeheerder kan de Terminal (VM) en de Chromium Browser (VM) naar andere images laten verwijzen onder **Instellingen → Server → Rigs → Aangepaste images (deze werkruimte)**, bijvoorbeeld om de toolchain van je project vooraf te installeren. Nieuwe machines pakken dat op; draaiende machines houden hun eigen image. De verwijzing moet een registry-image zijn. Zet hem vast op een digest (`@sha256:…`) en host hem op Docker Hub of GitHub Container Registry, waarvan de downloadhosts automatisch worden toegelaten. Wat een image moet bevatten, staat in de [rigs-referentie](/nl-NL/handleiding/referentie/rigs/#instellingen-per-werkruimte).
-
-## Wanneer een rig verdwijnt
-
-- **Inactief**: na 15 minuten zonder activiteit parkeert een browser-, desktop- of mobiele rig en wordt hij wakker bij de volgende actie. Een ingesloten terminal wacht 45 minuten. Na twee keer het inactiviteitsvenster sluit hij.
-- **Tijdslimiet**: elke rig heeft een harde levensduur die hij niet kan verlengen.
-- **Geheugen**: als de server ruimte nodig heeft voor een nieuwe rig, sluit hij de minst recent gebruikte. Een rig die iemand bestuurt, bekijkt of waarin een terminal openstaat, wordt nooit afgepakt.
-
-Als een ingesloten rig sluit, wordt zijn schijf weggegooid. Het sluiten van een
-Android-rig ontkoppelt van de host-emulator — hij wordt niet verwijderd. Een
-iOS-rig verwijdert het CoreSimulator-apparaat dat hij heeft aangemaakt. Haal
-eerst alles wat je wilt bewaren terug.
+Rigs gaan na **15 min** inactiviteit in de wachtstand (45 min voor terminals), sluiten na het dubbele van dat venster en worden bij geheugendruk verwijderd op basis van het minst recente gebruik (nooit terwijl ze worden bekeken of bestuurd). Bij sluiting worden de VM-schijven gewist, koppelt Android los van de emulator op de host en verwijdert iOS het tijdelijke simulatorapparaat.
 
 ## Gerelateerde gidsen
 
-- [Poorten doorsturen vanaf een terminal](/nl-NL/handleiding/gidsen/vm-poorten/)
-- [Omgevingen instellen](/nl-NL/handleiding/gidsen/omgevingen/)
-- [Beveiligingen configureren](/nl-NL/handleiding/gidsen/beveiligingen-configureren/): **Een omhulling (rig) aansturen** is een actieklasse die je kunt instellen op toestaan, eerst vragen of weigeren.
+- [Ontwikkelomgevingen en lokale poorten](/nl-NL/handleiding/gidsen/omgevingen/)
+- [Beveiligingsregels en sandboxbeleid](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)
 
 ## Gerelateerde concepten
 
-- [Rigs en enclosures](/nl-NL/handleiding/concepten/rigs/)
-- [Rigs-referentie](/nl-NL/handleiding/referentie/rigs/)
+- [Rigs (wegwerpmachines)](/nl-NL/handleiding/concepten/rigs/)
+- [Omgevingen en rigs-referentie](/nl-NL/handleiding/referentie/omgevingen/#rigs)

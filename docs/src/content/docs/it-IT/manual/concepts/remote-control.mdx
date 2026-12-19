@@ -1,48 +1,42 @@
 ---
-title: Controllo remoto e mobile
-description: Come il telefono raggiunge il tuo server attraverso connessioni dirette o intermediarie cifrate end-to-end, e il modello di accesso a livelli che mantiene quella portata ristretta.
+title: Telefono, bridge per chat e accesso remoto
+description: Come i telefoni abbinati raggiungono il tuo server tramite connessioni dirette o relay cifrati end-to-end, e come i bridge Slack si collegano in uscita senza porte aperte.
 slug: it-IT/manuale/concetti/controllo-remoto
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Il controllo remoto** associa il telefono al tuo `cc_server`, usando **[Remote](https://remote.usectrl.dev/)**, l'app companion su remote.usectrl.dev, così puoi rispondere alle approvazioni, seguire e guidare gli agenti, smistare i ticket e rivedere le pull request lontano dalla scrivania. Ciò che puoi fare lì è descritto in [Usa Control Center sul telefono](/it-IT/manuale/guide/usa-sul-telefono/). Questa pagina spiega come funziona la connessione e che cosa la rende sicura.
+Control Center ti permette di lavorare lontano dal desktop attraverso due superfici remote, l'**App per telefono remoto** e il **bridge per chat Slack**, entrambe progettate perché il tuo server resti privato e non richieda porte in ingresso aperte.
 
-## Come il telefono raggiunge il server
+## Controllo remoto e mobile
 
-Un'associazione porta con sé un **descrittore di connessione**: ogni percorso verso il server (LAN, tailnet, `wss://` pubblico, relay) più l'impronta di identità del server. Il telefono prova i percorsi e usa il migliore che riesce a raggiungere. Quando nessuno è raggiungibile, passa da un **relay**: il server entra in una stanza sul broker relay protetta da invito, e i client associati vi entrano con token di ammissione a breve scadenza.
+Quando abbini un telefono (**Impostazioni → Tu → I tuoi dispositivi**), il codice QR incorpora un **frammento** dell'URL (`https://<pwa-host>/#<payload>`) che contiene ogni percorso raggiungibile (LAN, tailnet, `wss://` pubblico, relay), un ID dispositivo, la chiave di abbinamento e una scadenza di 30 giorni. I browser non inviano mai i frammenti dell'URL all'host.
 
-Ogni sessione, diretta o tramite relay, è cifrata end-to-end tra il telefono e il server. Il relay inoltra record che non può decifrare, anche se vede indirizzi IP, dimensioni e tempistiche e potrebbe scartare o ritardare il traffico. Il server e i servizi con cui parla vedono comunque i tuoi contenuti, e la cifratura in transito non cifra i dati memorizzati sul server.
+- **Connessione diretta prima, relay come ripiego:** il telefono sceglie il percorso migliore raggiungibile. Quando nessuno è raggiungibile, entrambi i lati entrano in una stanza **relay** protetta da invito che inoltra fotogrammi **cifrati end-to-end** (il relay vede IP, dimensioni e tempi, mai il testo in chiaro).
+- **Fissaggio dell'impronta:** il telefono conferma e fissa l'identità del server al primo collegamento, rifiutando le discrepanze successive.
+- **Autenticato ≠ attendibile:**
+  - Ogni richiesta controlla comunque l'**appartenenza allo spazio di lavoro** e le **concessioni sui repository**.
+  - I telefoni sono un **livello client inferiore**: gestione dei dispositivi, backup ed esportazioni, SSO, server MCP, ambienti, controllo della flotta e presa di controllo sono bloccati indipendentemente dal ruolo.
+  - L'accesso MCP dal telefono è limitato a una piccola lista di ammissione di ticket, agenti e spazi.
+  - **Limiti di frequenza:** 120 chiamate al minuto (30 modifiche) condivise tra i dispositivi di un utente. Revocare un dispositivo chiude le sessioni attive entro pochi secondi.
+  - Le notifiche push in background non contengono alcun testo del messaggio.
 
-## Il link di associazione
+*(Nota: i link QR del telefono e i link web/desktop `cc_server pair --client-url` hanno formati diversi e non sono intercambiabili.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Bridge per chat (Slack)
 
-Il payload viaggia nel **frammento** dell'URL, la parte dopo `#` che i browser non inviano all'host della pagina. Contiene il descrittore di connessione, un nuovo id del dispositivo, una chiave di associazione e una scadenza. Il telefono memorizza l'associazione sul dispositivo e rimuove il frammento dalla barra degli indirizzi. Il codice dell'app stessa può leggere il frammento, quindi usa un host dell'app attendibile e tratta il link come un segreto.
+Il bridge Slack rende Slack una superficie attiva sul tuo spazio di lavoro senza ospitare un webhook pubblico:
 
-Ci sono due forme di link e **non sono intercambiabili**. Il QR del telefono da **Impostazioni → Tu → I tuoi dispositivi** è il descrittore completo descritto sopra, per l'app Remote. `cc_server pair --client-url` stampa un link più semplice (URL del server, id del dispositivo e chiave) per i client **web** e **desktop**. Entrambe le credenziali scadono dopo 30 giorni, e le politiche globali del server su età del dispositivo e inattività possono farle scadere prima.
+- **Solo in uscita:** la tua app Slack usa **Socket Mode**; l'app condivisa di Control Center instrada i riferimenti tramite Connect e li interroga con long-polling. Nulla si collega in ingresso al tuo server.
+- **Identità e appartenenza in ogni evento:** gli utenti non collegati, i non membri e i ruoli in sola lettura (`viewer`/`guest`) vengono rifiutati con una spiegazione nel thread. Il collegamento avviene tramite un codice monouso in DM o una corrispondenza di email verificata, e non sostituisce mai l'appartenenza.
+- **I comandi preparano, le persone creano:** `/cc ticket` crea solo una bozza privata in Impostazioni finché il mittente non la conferma.
+- **Eco e design della scheda:** i messaggi in entrata portano un tag di provenienza così non tornano indietro. Una sola **scheda attività** live si aggiorna sul posto sopra la risposta (lo streaming richiede la funzione a pagamento Agents & AI Apps di Slack; altrimenti le risposte vengono pubblicate intere). Le credenziali del bot risiedono accanto al database dello spazio di lavoro (escluse dai backup del database).
 
-Al primo utilizzo il telefono ti chiede di confermare il server, poi ne fissa l'impronta. Un server la cui identità cambia in seguito viene rifiutato; se lo hai davvero sostituito, riassocia il dispositivo tramite un canale attendibile.
+## Guide correlate
 
-## Il modello di accesso
+- [App per telefono e associazione del dispositivo](/it-IT/manuale/guide/associa-dispositivo/)
+- [Slack e bridge per chat](/it-IT/manuale/guide/integrazione-slack/)
 
-Un dispositivo associato è **autenticato, non attendibile**. Diversi gate indipendenti impediscono che un'associazione trapelata diventi il pieno controllo del server:
+## Concetti correlati
 
-- **L'appartenenza è il confine.** L'associazione dimostra quale dispositivo sei. Ciò che puoi leggere o modificare dipende dal tuo ruolo nello spazio di lavoro indicato da ogni richiesta, verificato a ogni chiamata, e dalle tue concessioni sui repository per tutto ciò che mostra codice. Un dispositivo il cui utente non è membro viene rifiutato con "Non sei membro di questo spazio di lavoro".
-- **Un telefono è un livello inferiore.** Le operazioni riservate ai client completi vengono rifiutate per un telefono, qualunque sia il ruolo del suo utente: gestire i dispositivi associati, backup ed esportazioni, single sign-on, server MCP, ambienti, controllo di processi e della flotta, e prendere il controllo di un agente in esecuzione.
-- **Pochi strumenti MCP.** Se il telefono chiama strumenti MCP, vengono offerti solo un breve elenco di strumenti consentiti per ticket, agenti, spazi e messaggi.
-- **Limiti di frequenza per persona.** Il traffico remoto è limitato a 120 chiamate al minuto, di cui 30 modifiche, condiviso tra tutti i dispositivi di una persona.
-- **Revoca immediata.** Revocare un dispositivo chiude le sue sessioni aperte entro pochi secondi.
-
-## Aggiornamenti in tempo reale
-
-Un telefono associato riceve gli stessi aggiornamenti in tempo reale del desktop: nuovi messaggi degli agenti, ticket assegnati a te, approvazioni in attesa. Il server inoltra un evento solo per uno spazio di lavoro di cui sei membro. Con le notifiche in background attivate, il telefono riceve anche avvisi a app chiusa; non contengono il testo del messaggio.
-
-## Vedi anche
-
-- [Usa Control Center sul telefono](/it-IT/manuale/guide/usa-sul-telefono/)
-- [Associa un dispositivo](/it-IT/manuale/guide/associa-dispositivo/)
-- [Deployment e client](/it-IT/manuale/concetti/deployment/): dove si colloca il telefono tra i client
-- [Spazi di lavoro e isolamento](/it-IT/manuale/concetti/spazi-di-lavoro/): l'ambito per chiamata su cui questo si appoggia
-- [Multigiocatore — identità, appartenenza e presenza](/it-IT/manuale/concetti/multigiocatore/): ruoli, appartenenza e concessioni per repository
+- [Architettura e deployment](/it-IT/manuale/concetti/architettura/)
+- [Permessi, ruoli e SSO](/it-IT/manuale/concetti/autorizzazione/)

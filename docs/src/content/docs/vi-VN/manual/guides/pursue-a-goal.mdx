@@ -1,127 +1,71 @@
 ---
-title: Theo đuổi một mục tiêu
-description: Giao cho agent một mục tiêu mà nó tiếp tục thực hiện qua nhiều lần chạy và khi khởi động lại, xác định thế nào là hoàn thành, và quyết định khi nào nó đã xong.
+title: Mục tiêu chạy dài
+description: Giao cho agent một mục tiêu mà nó theo đuổi qua các lần chạy có giới hạn và khi khởi động lại, cho tới khi kiểm tra và đánh giá xác nhận đã hoàn thành.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-Mục tiêu là công việc mà agent tiếp tục thực hiện cho đến khi đáp ứng phần Hoàn thành khi của nó. Agent làm việc theo **phân đoạn**: các lần chạy có giới hạn mà máy chủ khởi động lần lượt, qua cả các lần khởi động lại, cho đến khi mục tiêu được xác minh, một người đóng nó, hoặc nó chạm một giới hạn. Agent không thể đóng mục tiêu bằng cách nói rằng nó đã xong.
+Một **mục tiêu** là công việc mà agent tiếp tục theo đuổi qua các lần chạy có giới hạn (**phân đoạn**) và khi máy chủ khởi động lại, cho tới khi các kiểm tra xác minh và một đánh giá xác nhận nó đã xong, một người đóng nó, hoặc đạt đến giới hạn. Agent không thể đóng một mục tiêu chỉ bằng cách khẳng định rằng nó đã xong.
 
 ## Bắt đầu một mục tiêu
 
-Gõ `/goal` và mục tiêu vào ô soạn của cuộc trò chuyện:
+Gõ `/goal` trong ô soạn của cuộc hội thoại (chỉ gõ `/goal` sẽ mở một cuộc phỏng vấn có hướng dẫn):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Gõ `/goal` kèm văn bản trước sẽ mở cuộc phỏng vấn về mục tiêu. Mọi bước đều có thể bỏ qua.
-
 | Cờ | Ý nghĩa |
 | --- | --- |
-| `--budget <dollars>` | Tổng chi tiêu được phép của toàn bộ mục tiêu. Mặc định là 50 đô la |
-| `--max <N>` | Số phân đoạn nhiều nhất mà mục tiêu được có. Mặc định không giới hạn |
-| `--days <N>` | Một hạn chót, tính bằng số ngày đó kể từ bây giờ |
-| `--check "<command>"` | Một lệnh phải chạy đạt trước khi mục tiêu có thể hoàn thành, chạy trong worktree. Lặp lại để thêm kiểm chứng, tối đa 5 |
-| `--checker <agent>` | Một agent khác đánh giá khẳng định rằng mục tiêu đã xong, theo tên hoặc id |
-| `--fresh` | Bắt đầu mỗi phân đoạn mà không có lịch sử của cuộc trò chuyện, chỉ dựa vào mục tiêu và ghi chú của nó |
-| `--unattended wait` hoặc `--unattended assume` | Điều gì xảy ra với các câu hỏi của agent khi không ai trả lời (xem [Khi không ai trả lời](#khi-không-ai-trả-lời)) |
+| `--budget <dollars>` | Giới hạn tổng chi tiêu (mặc định `$50`) |
+| `--max <N>` | Số phân đoạn tối đa (mặc định không giới hạn) |
+| `--days <N>` | Hạn chót tính bằng số ngày kể từ bây giờ |
+| `--check "<cmd>"` | Lệnh phải chạy đạt trước khi kết thúc (tối đa 5; chạy trong sandbox của worktree) |
+| `--checker <agent>` | Agent riêng đánh giá khẳng định hoàn thành (tên hoặc id) |
+| `--fresh` | Bắt đầu mỗi phân đoạn chỉ từ ghi chú mục tiêu, không có lịch sử trò chuyện |
+| `--unattended wait` \| `assume` | Tạm dừng khi có câu hỏi chưa được trả lời, hoặc tự giả định sau 10 phút |
 
-- Cờ không rõ, cờ lặp lại, giá trị sai và hơn 5 kiểm chứng đều bị từ chối. Bản nháp của bạn vẫn còn, và dòng phía trên nó nêu lý do.
-- Một agent theo đuổi một mục tiêu tại một thời điểm trong một không gian làm việc. Lệnh `/goal` thứ hai cho cùng agent sẽ bị từ chối khi mục tiêu đầu tiên còn đang hoạt động.
+Mỗi agent chỉ có một mục tiêu đang hoạt động trong mỗi không gian làm việc. Bạn có thể đưa vào các mục có cấu trúc (`## Success criteria` tối đa 12, `## Boundaries`, `## Stop conditions`, và `## Checks` — tối đa 5, mặc định 300s / tối đa 1.800s, hoặc `environment task <name>`).
 
-### Hoàn thành khi
+## Mục tiêu tiến triển và kết thúc như thế nào
 
-Mục tiêu có thể chứa các phần trở thành hợp đồng của nó:
+Sau mỗi phân đoạn, máy chủ kiểm tra tiến độ:
 
-```text
-/goal make the importer handle files over 2 GB
+- **Có tiến triển:** phân đoạn tiếp theo bắt đầu.
+- **Đang chờ một lượt đánh thức đã thiết lập** (Lịch, Theo dõi, Yêu cầu, hoặc phiếu đã ủy thác): chờ lượt đó.
+- **Không có tiến triển (3 lần liên tiếp):** tạm dừng (*Không có tiến triển trong các phân đoạn gần nhất*).
+- **Thất bại (3 lần liên tiếp):** mục tiêu thất bại.
+- **Đã hỏi một người:** tạm dừng (**Cần một người**).
+- **Chạm giới hạn sử dụng của nhà cung cấp** (có thời điểm đặt lại trong 7 ngày): tạm dừng, không tính là một lần thất bại, và tiếp tục 30 giây sau khi đặt lại.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+Khi agent gọi `complete_goal` kèm bằng chứng:
 
-## Boundaries
-- Don't change the public API
+1. **Các kiểm tra chạy** trong sandbox (không bao giờ trực tiếp trên máy host; nếu không có sandbox, mục tiêu dừng chờ một người).
+2. **Người đánh giá xem xét** kết quả (người kiểm tra của mục tiêu, người kiểm tra của space, hoặc chính agent — tự đánh giá được gắn cờ **Tự xác minh**). Dùng một người kiểm tra từ nhà cung cấp khác giúp tránh điểm mù.
+3. **Kết luận:** *Hoàn thành* hoàn tất mục tiêu. *Chưa hoàn thành* gửi các phát hiện về cho agent (sau 3 lần bị từ chối hoặc kết luận không chắc chắn, mục tiêu chờ bạn).
 
-## Stop conditions
-- A migration would drop data
+## Theo dõi, điều khiển và quy tắc khi không có người
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Theo dõi tiến độ trên thẻ **Mục tiêu** trong bảng **Chung**, tab **Mục tiêu** đầy đủ (**Hiện tại**, **Hoàn thành khi**, **Xác minh**, **Lịch và lượt đánh thức**), hoặc **Hộp thư**.
 
-- **Tiêu chí thành công**: tối đa 12, mỗi tiêu chí tối đa 300 ký tự.
-- **Kiểm chứng**: tối đa 5. Một kiểm chứng chạy trong worktree hoặc như một tác vụ có tên trong [môi trường](/vi-VN/so-tay/huong-dan-thuc-hanh/moi-truong/) của không gian. Mỗi kiểm chứng có 300 giây mặc định và tối đa 1.800 giây.
-
-Mục tiêu không có tiêu chí sẽ để agent tự quyết định khi nào nó xong, và mục tiêu không có kiểm chứng chỉ dựa vào đánh giá.
-
-## Cách một mục tiêu tiếp tục
-
-Sau mỗi phân đoạn, máy chủ quyết định bước tiếp theo dựa trên những gì phân đoạn đã làm:
-
-- **Có tiến triển.** Phân đoạn tiếp theo bắt đầu.
-- **Đang chờ thứ nó đã thiết lập**: một lịch, một theo dõi, một câu hỏi gửi agent khác hoặc một ticket đã ủy thác. Mục tiêu chờ nó.
-- **Không có tiến triển.** Sau 3 phân đoạn không có tiến triển, mục tiêu tạm dừng: **Không có tiến triển trong các phân đoạn gần nhất.**
-- **Thất bại.** Sau 3 lần thất bại liên tiếp, mục tiêu sẽ thất bại.
-- **Agent hỏi một người.** Mục tiêu giữ cho đến khi có người trả lời: **Cần một người**.
-
-Mục tiêu cũng dừng khi hết ngân sách (**Hết ngân sách**), khi chạm giới hạn số phân đoạn, hoặc khi đến hạn chót.
-
-## Khi agent nói rằng nó đã xong
-
-Agent khẳng định mục tiêu đã xong, kèm bằng chứng cho từng tiêu chí. Khi đó:
-
-1. **Máy chủ chạy các kiểm chứng** trong một sandbox, không bao giờ trực tiếp trên máy của máy chủ. Nếu máy chủ không có sandbox, mục tiêu dừng với **Không có sandbox để chạy các kiểm chứng.**
-2. **Một người đánh giá xem kết quả**, khi mọi kiểm chứng đã đạt hoặc không có kiểm chứng nào. Người đánh giá là người kiểm tra của mục tiêu, nếu không thì là người kiểm tra của không gian, nếu không thì là chính agent của mục tiêu. Người đó trả lời rằng mục tiêu đã xong, chưa xong, hoặc không thể xác định.
-3. **Xong**: mục tiêu hoàn thành. **Chưa xong**: agent nhận các phát hiện của agent đánh giá và tiếp tục làm việc. Sau 3 vòng chưa xong, hoặc khi agent đánh giá không thể xác định, mục tiêu chờ bạn: **Đang chờ đánh giá: mục tiêu nói đã xong, nhưng chưa có gì xác nhận**.
-
-Một bộ kiểm tra từ nhà cung cấp khác với agent của mục tiêu ít có khả năng chung điểm mù. Nếu không có bộ kiểm tra riêng, agent tự đánh giá công việc của chính nó, và mục tiêu ghi **Tự xác minh (không có bộ kiểm tra riêng)**.
-
-## Theo dõi một mục tiêu
-
-- **Trong cuộc trò chuyện**: thẻ mục tiêu trong mục **Mục tiêu** của bảng **Chung** hiển thị trạng thái tạm giữ, phân đoạn, chi tiêu so với ngân sách, thời gian còn lại, hoàn thành khi, các kiểm chứng và kết luận gần nhất.
-- **Trang mục tiêu**: mở thẻ để xem mục tiêu như một tab trong không gian của nó, với **Hiện tại**, **Hoàn thành khi**, **Xác minh** (kết luận, từng kiểm chứng cùng đầu ra của nó, đánh giá theo từng tiêu chí) và **Lịch và lượt đánh thức**.
-- **Hộp thư đến**: một mục tiêu đang chờ đánh giá hoặc cần bạn sẽ xuất hiện ở đó.
-
-## Thay đổi hoặc dừng một mục tiêu
-
-| Hành động | Ai có thể |
-| --- | --- |
-| **Tạm dừng mục tiêu**, **Dừng mục tiêu** | Bất kỳ ai có quyền truy cập không gian |
-| **Tiếp tục mục tiêu**, **Tăng ngân sách** | Chỉ người đã bắt đầu mục tiêu (quản trị viên không gian làm việc với mục tiêu mà không ai bắt đầu) |
-| **Phê duyệt hoàn thành** | Bất kỳ ai có quyền truy cập không gian, trong khi mục tiêu đang chờ đánh giá. Mục tiêu do một quy trình khởi động: chỉ người đã khởi động lần chạy đó (quản trị viên không gian làm việc khi không ai khởi động) |
-
-- **Phê duyệt hoàn thành** đóng mục tiêu là đã xong theo lời bạn. Mục tiêu ghi **Một người đã đóng mà không có kiểm chứng đạt**.
-
-## Khi không ai trả lời
-
-Khi một phân đoạn hỏi một người một câu hỏi hoặc xin phê duyệt và không ai trả lời, yêu cầu chờ 72 giờ theo mặc định. Sau đó, một phê duyệt được coi là bị từ chối, một câu hỏi là chưa được trả lời, và mục tiêu tạm dừng: **Một câu hỏi hoặc yêu cầu phê duyệt gửi cho người đã không được trả lời.** Quản trị viên không gian làm việc đặt thời gian (từ 1 giờ đến 7 ngày) tại **Cài đặt → Không gian làm việc → Lịch → Khi không ai trả lời**.
-
-Với `--unattended assume`, agent nêu giả định của nó và tiếp tục sau 10 phút không có câu trả lời, khi các điều kiện dừng của nó cho phép.
-
-## Giới hạn sử dụng và khởi động lại
-
-- **Giới hạn sử dụng của nhà cung cấp.** Khi một phân đoạn dừng ở giới hạn sử dụng của nhà cung cấp và nhà cung cấp cho biết khi nào nó được đặt lại (trong vòng 7 ngày), mục tiêu tạm dừng mà không tính là lỗi: **Tạm dừng ở giới hạn sử dụng · tiếp tục lúc** một thời điểm. Nó tiếp tục 30 giây sau khi đặt lại.
+- **Tạm dừng / Dừng:** bất kỳ ai có quyền truy cập space.
+- **Tiếp tục / Tăng ngân sách:** người đã bắt đầu mục tiêu (hoặc quản trị viên không gian làm việc với mục tiêu không có chủ sở hữu).
+- **Phê duyệt hoàn thành:** bất kỳ ai có quyền truy cập space trong lúc chờ đánh giá (người yêu cầu hoặc quản trị viên với mục tiêu do pipeline khởi chạy). Ghi nhận *Đóng bởi một người mà không có kiểm tra đạt*.
+- **Khi không ai trả lời:** các lần chạy do máy chủ khởi chạy chờ **72 giờ** theo mặc định (quản trị viên đặt từ 1 giờ đến 7 ngày trong **Cài đặt → Không gian làm việc → Lịch**), sau đó từ chối hoặc tạm dừng. Với `--unattended assume`, agent nêu một giả định sau 10 phút nếu điều kiện dừng cho phép.
 
 ## Cải tiến sau một mục tiêu
 
-Sau khi một mục tiêu vượt qua xác minh, một đánh giá chỉ đọc ngắn (tối đa 1 đô la) có thể đề xuất cải tiến: một dữ kiện bộ nhớ, một chính sách, một ghi chú về agent, hoặc một thay đổi cho skill. Gõ `/refine` để yêu cầu cùng đánh giá đó cho công việc của cuộc trò chuyện.
+Sau khi xác minh đạt (hoặc khi dùng `/refine`), một lượt đánh giá ngắn chỉ đọc (tối đa `$1`) có thể đề xuất dữ kiện bộ nhớ, chính sách, ghi chú agent hoặc chỉnh sửa kỹ năng trong **Cài đặt → Không gian làm việc → Bộ nhớ → Cải tiến**. Không có gì thay đổi cho tới khi được chấp nhận (chỉnh sửa kỹ năng và chính sách không gian làm việc cần quản trị viên; chỉnh sửa kỹ năng cần đánh giá trước).
 
-Đề xuất xuất hiện trong **Cài đặt → Không gian làm việc → Bộ nhớ**, ở tab **Cải tiến**.
+Mục tiêu cũng có thể chạy trong pipeline bằng bước **Pursue a goal** (`goal.pursue`).
 
-- Một đề xuất không thay đổi gì cho đến khi có người chấp nhận.
-- Thay đổi một skill, hoặc một chính sách cho toàn bộ không gian làm việc, cần quản trị viên không gian làm việc (**Quản trị viên quyết định**).
-- Thay đổi skill cần được đánh giá trước: nhấn **Chạy đánh giá** để so sánh nó với skill hiện tại.
+## Hướng dẫn liên quan
 
-## Trong một quy trình
+- [Lịch và lượt đánh thức theo sự kiện](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/)
+- [Kỹ năng và bộ nhớ không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/)
+- [Chi phí, khả năng quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
 
-Một quy trình có thể bắt đầu một mục tiêu bằng bước **Pursue a goal** (`goal.pursue`). Bước này chờ cho đến khi mục tiêu kết thúc và chuyển tiếp bản tóm tắt và kết luận của nó. Xem [Các bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/).
+## Khái niệm liên quan
 
-## Xem thêm
-
-- [Lịch và lượt đánh thức](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/)
-- [Các agent phối hợp](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-phoi-hop/)
-- [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
-- [Lệnh slash](/vi-VN/so-tay/tham-chieu/lenh-slash/)
+- [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)
+- [Sandbox và rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)

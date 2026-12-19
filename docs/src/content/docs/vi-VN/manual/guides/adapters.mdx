@@ -1,158 +1,75 @@
 ---
-title: Quản lý adapter và mô hình
-description: Kết nối nhà cung cấp mô hình, chọn mô hình mà agent chạy trên đó và kiểm tra máy chủ có những CLI runner agent nào.
+title: Nhà cung cấp mô hình và adapter
+description: Kết nối các nhà cung cấp LLM, chuyển đổi giữa harness tích hợp sẵn và Claude Code, luân phiên tài khoản, và điều chỉnh ngữ cảnh công cụ cùng prompt caching.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/adapter
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Mọi thứ ở đây nằm trên một trang: **Cài đặt → Máy chủ → Nhà cung cấp mô hình**.
+Mọi thiết lập runner và nhà cung cấp nằm tại **Cài đặt → Máy chủ → Nhà cung cấp mô hình**. Thông tin xác thực dùng chung toàn máy chủ (cho mọi không gian làm việc), và việc phát hiện luôn dò **máy chủ** qua `PATH` của máy chủ.
 
-## Adapter là gì
+## Adapter và nhà cung cấp
 
-Adapter là _runner_ thực thi một lượt agent. Có hai adapter:
+Có hai **adapter** (runner agent):
 
-| Adapter                     | CLI      | Truyền tải                                                     |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (tích hợp sẵn) | không có | Vòng lặp agent trong tiến trình, nói chuyện với nhà cung cấp qua HTTP |
-| Claude Code                 | `claude` | `claude -p --output-format stream-json`                        |
+| Adapter | CLI | Phù hợp nhất với |
+| --- | --- | --- |
+| **Control Center (built-in)** | Không có (chạy trong máy chủ) | Thực thi chế độ đầy đủ, tạm dừng/tiếp tục, chế độ code, tất cả nhà cung cấp |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Dùng gói đăng ký Claude Pro/Max hoặc thiết lập CLI Claude sẵn có |
 
-Cursor, Codex, Anthropic, OpenAI và những cái còn lại là **nhà cung cấp** trên adapter tích hợp sẵn, không phải CLI riêng. Thứ bạn _có thể_ thêm là một nhà cung cấp khác — bất kỳ endpoint tương thích OpenAI hoặc Anthropic nào.
-
-:::note[Việc phát hiện thăm dò máy chủ, không phải máy của bạn]
-Thẻ **Runner đã phát hiện** liệt kê những gì `cc_server` tìm thấy trên `PATH` của _máy chủ_. Hãy cài CLI trên máy chạy `cc_server`.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini và các nhà cung cấp khác là **nhà cung cấp** được cắm vào adapter tích hợp sẵn.
 
 ## Kết nối nhà cung cấp mô hình
 
-Adapter tích hợp sẵn cần ít nhất một nhà cung cấp đã kết nối trước khi có thể chạy.
+Trong **Nhà cung cấp & mô hình**, nhấp vào một hàng nhà cung cấp để kết nối:
 
-1. Mở **Cài đặt → Máy chủ → Nhà cung cấp mô hình**
-2. Cuộn xuống **Nhà cung cấp & mô hình**
-3. Tìm nhà cung cấp của bạn và kết nối:
+- **OAuth / đăng nhập qua trình duyệt:** Kimi Code (mã thiết bị; gói cước cố định), hoặc OpenAI, Codex (ChatGPT Plus/Pro), và Cursor (OAuth hoặc khóa API).
+- **Khóa API:** Anthropic (chỉ khóa API; dùng Claude Code cho Pro/Max), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API).
+- **Nhà cung cấp tùy chỉnh (Ollama, LM Studio, vLLM, riêng tư):** trong **Nhà cung cấp tùy chỉnh → Thêm nhà cung cấp**, nhập tên, loại API (tương thích OpenAI hoặc Anthropic), base URL (ví dụ `http://localhost:11434/v1`) và khóa API tùy chọn.
 
-| Nhà cung cấp                                                                                             | Cách kết nối                                                                                                                  |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | Khóa API. Gói đăng ký Claude Pro/Max không phải là đăng nhập API Anthropic — hãy dùng adapter Claude Code cho gói đó          |
-| OpenAI, Codex, Cursor                                                                                    | Đăng nhập OAuth qua trình duyệt, hoặc dùng khóa API. Codex là ChatGPT Plus/Pro thông qua backend Codex Responses, không phải một CLI được khởi chạy |
-| Kimi Code                                                                                                | Chỉ OAuth qua trình duyệt — luồng mã thiết bị. Đây là gói cước trọn gói nên không có giá theo token                           |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | Khóa API                                                                                                                      |
+Để giới hạn một nhà cung cấp cho một không gian làm việc, hãy tắt công tắc **Cho phép** của nó.
 
-Điểm kiểm tra: nhãn của hàng chuyển thành Đã kết nối và khi mở rộng, hàng đó
-liệt kê các mô hình mà nhà cung cấp phục vụ, kèm giá trên mỗi triệu token và
-cửa sổ ngữ cảnh của từng mô hình.
+Gán adapter và mô hình cho từng agent trong **Cài đặt → Không gian làm việc → Agent**. Giá và cửa sổ ngữ cảnh lấy từ [models.dev](https://models.dev) (các mô hình không có trong danh sách vẫn chạy được nhưng với giá không xác định). Các agent được gieo sẵn trong không gian làm việc mới bắt đầu ở trạng thái chưa đặt và dùng mặc định Anthropic tích hợp sẵn cho đến khi được cấu hình.
 
-Thông tin xác thực nhà cung cấp là **dùng chung trên toàn máy chủ**: một kết nối phục vụ mọi không gian làm việc trên cài đặt. Để thay một kết nối, hãy đăng xuất hoặc xóa khóa trên hàng của nó rồi kết nối lại.
+## Luân phiên giữa nhiều tài khoản
 
-### Thêm nhà cung cấp tùy chỉnh
+Thêm đăng nhập bổ sung bằng **Thêm tài khoản** (trong **Tài khoản Claude Code**) hoặc **Thêm tài khoản khác** (với các nhà cung cấp OAuth). Khi có từ hai tài khoản trở lên, hãy chọn một chiến lược **Luân phiên**:
 
-Dùng mục này cho Ollama, LM Studio, vLLM hoặc một triển khai riêng.
+- **Ghim:** luôn bắt đầu với tài khoản đầu tiên; các tài khoản khác là dự phòng.
+- **Vòng tròn:** chuyển sang tài khoản kế tiếp ở mỗi lần khởi chạy.
+- **Lần lượt từng cái:** dùng hết một tài khoản rồi mới chuyển sang tài khoản tiếp theo.
 
-1. Trong **Nhà cung cấp & mô hình**, ở mục **Nhà cung cấp tùy chỉnh**, nhấn
-   **Thêm nhà cung cấp**
-2. Điền **tên**, chọn **loại API** (tương thích OpenAI hoặc tương thích
-   Anthropic) và nhập **URL gốc** (ví dụ `http://localhost:11434/v1`)
-3. Thêm **khóa API** nếu endpoint cần, rồi nhấn **Thêm nhà cung cấp**
+Các tài khoản đã cạn quota hiển thị **hết quota đến** thời điểm đặt lại và được tự động bỏ qua. Ghi đè luân phiên cho từng agent trên tab **Tài khoản** của nó (**Đặt lại theo tài khoản của không gian làm việc** để khôi phục kế thừa).
 
-## Chọn mô hình cho agent
+### Tài khoản Claude Code và nén ngữ cảnh
 
-1. Mở **Cài đặt → Không gian làm việc → Agent** và chọn agent
-2. Trên tab **Cài đặt**, chọn **adapter**
-3. Chọn **mô hình** từ danh sách thả xuống bên cạnh
+Control Center tạo các thư mục cấu hình riêng biệt cho từng tài khoản Claude Code và in ra lệnh `claude auth login` để chạy trên máy chủ. Trong mục **Nén ngữ cảnh**, đặt **Tự động nén sau** (ngưỡng token) và **Nén các cuộc trò chuyện không hoạt động** để nén trước khi bộ nhớ đệm prompt hết hạn.
 
-Với adapter tích hợp sẵn, danh sách thả xuống liệt kê các mô hình của mọi nhà cung cấp đã kết nối, nên một danh sách trống nghĩa là chưa kết nối gì cả. Giá và cửa sổ ngữ cảnh lấy từ [models.dev](https://models.dev); một mô hình thiếu ở đó vẫn chạy được, với giá không xác định.
-
-:::note[Một agent không có adapter chạy trên vòng lặp tích hợp sẵn]
-Các agent mà một không gian làm việc mới khởi tạo không có adapter và không có mô hình. Chúng chạy trên **Control Center (built-in)** với mô hình mặc định của Anthropic, nên chúng thất bại với `No credential for provider "anthropic"` cho đến khi bạn kết nối Anthropic hoặc đặt adapter và mô hình của chúng. Quá trình thiết lập ban đầu đặt runner mà bạn chọn cho mọi agent đã tồn tại tại thời điểm đó; các không gian làm việc được tạo sau sẽ bắt đầu ở trạng thái chưa đặt.
+:::note[Chỉ lưu trên máy]
+**Tham số thêm** và **Biến môi trường** của từng adapter chỉ nằm trên thiết bị của bạn và không được gửi tới các lượt chạy trên máy chủ. Thay vào đó, hãy đặt thông tin xác thực trong **Nhà cung cấp mô hình**.
 :::
 
-## Xoay vòng qua nhiều tài khoản
+### Trình tổng hợp nội dung
 
-Gắn nhiều hơn một tài khoản vào một runner và Control Center sẽ chuyển sang tài khoản tiếp theo khi một tài khoản hết hạn mức hoặc đăng nhập của nó thất bại.
+Agent **Trình tổng hợp nội dung** được gieo sẵn sẽ viết tiêu đề cuộc trò chuyện, trả lời `/btw`, tài liệu `/handoff` và các cuộc phỏng vấn `/goal`. Hãy gán cho nó một mô hình nhỏ và nhanh, chỉnh sửa persona để điều chỉnh giọng điệu và độ dài, hoặc xóa nó để tắt các tính năng đó.
 
-1. Thêm các tài khoản. Với Claude Code, nhấn **Thêm tài khoản** dưới **Tài khoản Claude Code** trên runner Claude Code, mỗi lần đăng nhập một lần. Với một nhà cung cấp mà bạn đăng nhập qua trình duyệt, nhấn **Thêm tài khoản khác** trên hàng của nó
-2. Với hai tài khoản trở lên, một điều khiển **Luân phiên** xuất hiện bên dưới chúng, với một hàng cho mỗi tài khoản. Cho đến khi bạn thay đổi gì đó, mọi tài khoản đều được dùng, theo thứ tự hiển thị. Bỏ chọn một tài khoản để loại nó ra, sắp xếp phần còn lại bằng **Di chuyển lên** và **Di chuyển xuống**, rồi chọn:
+## Điều chỉnh ngữ cảnh công cụ và bộ nhớ đệm prompt
 
-| Luân phiên | Tác dụng |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Đã ghim** | Luôn bắt đầu ở tài khoản đầu tiên. Các tài khoản khác vẫn là phương án dự phòng nếu nó thất bại |
-| **Xoay vòng** | Phân bổ các lượt chạy qua các tài khoản, chuyển sang tài khoản tiếp theo ở mỗi lần điều phối |
-| **Từng cái một** | Dùng hết tài khoản đầu tiên trước khi chạm vào tài khoản tiếp theo |
+Để biết lý do các agent chỉ tải một tập con công cụ cho mỗi yêu cầu, xem [Ngữ cảnh công cụ và chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/).
 
-Đây là luân phiên của không gian làm việc. Để cấp cho một agent riêng, hãy mở agent trong **Cài đặt → Không gian làm việc → Agent** và dùng tab **Tài khoản** của nó; nó kế thừa các tài khoản của không gian làm việc cho đến khi bạn thay đổi gì đó, và **Đặt lại theo tài khoản của không gian làm việc** sẽ quay lại như cũ.
-
-Một tài khoản hết hạn mức sẽ hiện **hết hạn mức đến** một thời điểm và bị bỏ qua cho đến lúc đó. Tiêu đề, câu trả lời `/btw` và các cuộc phỏng vấn `/goal` dùng cùng các tài khoản với agent viết chúng.
-
-## Tùy chỉnh tiêu đề và tóm tắt
-
-Agent **Content synthesizer** viết phần văn bản mà Control Center tạo ra xung quanh
-một cuộc trò chuyện: tiêu đề, câu trả lời `/btw`, tài liệu `/handoff` và phần
-phỏng vấn mục tiêu `/goal`. Mỗi lần nó chạy một lượt hoàn thành không dùng công cụ,
-trên adapter và mô hình riêng của nó, vì vậy hãy cấp cho nó một mô hình nhỏ và nhanh.
-
-Chỉnh sửa **persona** của nó trong **Cài đặt → Không gian làm việc → Agent** để đổi
-cách văn bản này được viết: độ dài tiêu đề, ngôn ngữ, giọng điệu, các ví dụ nó làm
-theo. Định dạng phản hồi mà mỗi tính năng phân tích (tiêu đề một dòng, các mục của
-mục tiêu) là cố định và được áp dụng sau persona của bạn. Xóa agent để tắt các tính
-năng này; agent sẽ không được tạo lại.
-
-## Cài đặt CLI runner
-
-Adapter tích hợp sẵn không cần cài đặt gì. Với Claude Code, hãy cài CLI của nó
-**trên máy chủ** bằng trình quản lý gói của chính công cụ đó, ví dụ:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Sau đó nhấn **Làm mới** ở đầu trang. Mỗi hàng được phát hiện hiển thị phiên bản
-và đường dẫn đã phân giải.
-
-Các đăng nhập Claude Code được liệt kê dưới **Tài khoản Claude Code** trên bộ điều hợp Claude Code. Control Center tạo thư mục cấu hình của mỗi tài khoản trên máy chủ và đưa cho bạn lệnh `claude auth login` để chạy ở đó; nó không bao giờ tự đăng nhập thay bạn.
-
-Dưới **Nén ngữ cảnh** trên cùng runner, **Tự động nén sau** đặt số token mà tại đó Claude Code nén một cuộc trò chuyện (để trống sẽ dùng mặc định của Claude Code). **Nén các cuộc trò chuyện không hoạt động** nén một cuộc trò chuyện dài ngay trước khi bộ nhớ đệm prompt của nó hết hạn, nên quay lại nó sẽ tốn ít hơn; mỗi lần nén đều dùng gói của bạn.
-
-:::caution[Tham số thêm và Biến môi trường chỉ nằm trên thiết bị này]
-Mỗi hàng adapter có trường **Tham số thêm** và hộp thoại **Biến môi trường**. Những giá trị đó được lưu trên thiết bị của bạn và không bao giờ đến máy chủ, nên các lần chạy không dùng chúng. Hãy đặt khóa nhà cung cấp trên trang Nhà cung cấp mô hình thay vào đó.
-:::
-
-## Hạn chế nhà cung cấp mà không gian làm việc được dùng
-
-1. Trong **Nhà cung cấp & mô hình**, tắt công tắc **Cho phép** trên hàng của một
-   nhà cung cấp
-
-Các mô hình của nó bị loại khỏi danh mục của không gian làm việc đang hoạt động. Bật lại công tắc sẽ cho phép nó hoạt động trở lại.
-
-## Xử lý sự cố
-
-### Runner hiển thị là không tìm thấy
-
-- Kiểm tra xem CLI có nằm trên `PATH` của **máy chủ** hay không, chứ không chỉ
-  trên `PATH` của bạn
-- Ứng dụng desktop khởi chạy từ GUI sinh tiến trình máy chủ với `PATH` tối
-  thiểu; một CLI chỉ được cài trong đường dẫn dành riêng cho shell có thể không
-  hiển thị với nó
-- Nhấn **Làm mới** sau khi cài
-
-### Danh sách thả xuống mô hình trống
-
-- Adapter đang là loại tích hợp sẵn và chưa có nhà cung cấp nào được kết nối —
-  hãy kết nối một nhà cung cấp trong **Nhà cung cấp & mô hình**
-- Hoặc nhà cung cấp đã được kết nối nhưng bị công tắc quản trị của không gian
-  làm việc này từ chối
-
-### Mô hình chạy được nhưng giá hiển thị là không xác định
-
-Danh sách mô hình trực tiếp mang id; giá và ngữ cảnh đến từ models.dev. Một mô
-hình hoàn toàn mới, hoặc đến từ nhà cung cấp tùy chỉnh, chưa có mục trong danh
-mục.
+- **Kiểm tra prompt:** nhấn vào chỉ báo mức sử dụng ngữ cảnh trong đầu cuộc trò chuyện → **Xem thêm** (hoặc chạy `/context`). Kiểm tra **Định nghĩa công cụ** / **MCP và công cụ động** (tập trực tiếp) và **Công cụ tải khi cần** (chỉ mục hoãn; trống khi `--tool-deferral=off`).
+- **Sửa lựa chọn công cụ sai:** mở nhật ký lượt chạy (**Agent → Nhật ký → Xem**) và tìm `[harness] loaded N deferred tool(s)`:
+  - *Không ghi gì và agent báo thiếu công cụ:* vấn đề ở prompt — hãy bảo nó tìm kiếm.
+  - *Có ghi lần tìm kiếm nhưng không tải gì:* lỗi truy hồi — hãy thêm các từ khóa đồng nghĩa phong phú hơn vào mô tả của công cụ MCP.
+  - *Chọn sai công cụ:* mô tả trông quá giống nhau — hãy gộp chúng hoặc phân biệt rõ ràng.
+- **Giữ tỷ lệ trúng bộ nhớ đệm cao:** kiểm tra **Quan sát → Insights → Tỷ lệ bộ nhớ đệm**. Tránh đổi mô hình hoặc mức nỗ lực suy luận giữa cuộc trò chuyện, nén sâu thay vì nén thường xuyên, và đừng đưa dấu thời gian vào các chỉ dẫn tĩnh.
 
 ## Hướng dẫn liên quan
 
-- [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
-- [Chẩn đoán một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/)
-- [Quản lý chi phí](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
+- [Tạo và cấu hình agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/)
+- [Chi phí, khả năng quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
+- [Kết nối client và máy chủ MCP](/vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp/)
 
 ## Khái niệm liên quan
 
-- [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)
-- [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/)
+- [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)
+- [Ngữ cảnh công cụ và chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/)

@@ -1,107 +1,58 @@
 ---
-title: Nyahpepijat ujian yang gagal dengan ejen
-description: Minta ejen menetapkan titik henti, melancarkan di bawah penyahpepijat dan membaca bingkai tindanan sebenar dan bukannya menambah pernyataan cetak.
+title: Nyahpepijat kod dan terokai data
+description: Minta ejen memeriksa pepijat di bawah penyahpepijat sebenar (DAP) atau menjalankan analisis Python/JavaScript berstatus dengan carta sebaris.
 slug: ms-MY/manual-pengguna/panduan-cara/nyahpepijat-ujian-gagal
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-Alat `debug` memacu sesi Debug Adapter Protocol yang sebenar. Bingkai yang dihentikan memaparkan setiap pembolehubah tempatan dan setiap pemanggil, dan membolehkan ejen menilai ungkapan dalam skop bingkai itu sendiri, tempat pernyataan cetak hanya menjawab soalan yang anda fikirkan untuk ditanya sebelum menjalankan program.
+Apabila pernyataan cetak tidak mencukupi, ejen mempunyai dua alat masa larian interaktif pada harness terbina dalam: **`debug`** (sesi Debug Adapter Protocol sebenar) dan **`eval`** (penterjemah gaya buku nota yang berterusan).
 
-## Sebelum anda bermula
+## Nyahpepijat ujian atau pepijat yang gagal (`debug`)
 
-Penyesuai hanya bermula apabila checkout mempunyai penanda projek **dan** binari penyesuai dapat diselesaikan. Minta ejen menyemaknya:
+Minta ejen menetapkan titik henti dan memeriksa bingkai timbunan langsung dan bukannya menaburkan log:
 
-```
-debug(op: "adapters")
-```
+> Fungsi `compute` dalam `bin/main.dart` memulangkan nilai yang salah. Tetapkan titik henti pada baris yang memberikan `product`, lancarkannya di bawah penyahpepijat, dan beritahu saya apa sebenarnya `a` dan `b`.
 
-Ia menjawab dengan apa yang dijumpainya, atau bahagian mana yang hilang.
+### Penyesuai yang disokong
+
+Ejen menyemak ketersediaan dengan `debug(op: "adapters")`. Kedua-dua penanda projek dan binari penyesuai mesti wujud (untuk Python, larian sandbox menyemak `.venv/bin` / `venv/bin` sebelum `$PATH`).
 
 | Bahasa          | Penyesuai                    | Penanda                      | Pemasangan                         |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter  | `dart debug_adapter`         | `pubspec.yaml`                                   | Datang bersama SDK — tiada apa yang perlu dibuat |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Termasuk bersama SDK |
 | Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Datang bersama LLVM                    |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Termasuk bersama LLVM |
 | Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-Dalam larian sandbox, `debugpy` dicari dalam `.venv/bin` atau `venv/bin` projek sebelum `$PATH`; tanpa sandbox, pada `$PATH` sahaja.
+### Aliran kerja biasa
 
-## Tetapkan titik henti dahulu, kemudian lancarkan
+1. **Tetapkan titik henti** (sebelum atau selepas melancarkan): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Lancarkan** (atau `attach` kepada salah satu port yang dimajukan bagi larian): `debug(op: "launch", program: "bin/main.dart")`. Jika program keluar tanpa berhenti, titik henti tidak terikat (baris kosong, komen atau baris yang belum dikompilasi).
+3. **Periksa:** `stack`, `scopes(frame_id)`, `variables(reference)`, dan `evaluate(expression, frame_id)`. Melangkah dengan `continue`, `step_over`, `step_in`, `step_out`, atau `pause`.
+4. **Tamatkan:** sentiasa panggil `debug(op: "terminate")` untuk membebaskan port dan kunci. Sesi ditutup secara automatik selepas 30 minit atau apabila pelayan dihentikan (satu sesi bagi setiap perbualan).
 
-Titik henti boleh ditetapkan **sebelum** sesi wujud. Minta ejen sesuatu seperti:
+Had output: 50 anak setiap skop, 400 aksara setiap nilai dan 30 bingkai timbunan.
 
-> Fungsi `compute` dalam `bin/main.dart` memulangkan nilai yang salah. Tetapkan titik henti pada baris yang memberikan `product`, lancarkannya di bawah penyahpepijat dan beritahu saya apa sebenarnya `a` dan `b`.
+## Terokai data dalam kernel berterusan (`eval`)
 
-Ia akan menjalankan kira-kira:
+Alat `eval` mengekalkan pembolehubah, import dan DataFrame yang dimuatkan kekal hidup merentasi panggilan, sesuai untuk menganalisis CSV, log atau muatan API tanpa memuatkan semula setiap kali.
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+> Muatkan `data/runs.csv` dan beritahu saya tempoh p95 mengikut ejen. Kemudian plotkan purata tempoh mengikut ejen.
 
-Pelancaran melaporkan di mana ia berhenti:
+- **Kelakuan buku nota:** ungkapan terakhir digema secara automatik, DataFrame pandas dipaparkan sebagai jadual, dan figura `matplotlib` dipaparkan sebaris sebagai imej (sehingga 4 setiap sel).
+- **Magik Python 3:** `%pip install x`, `%cd path`, `!command`, `%%bash` dan `%%timeit` berfungsi tanpa perlu pemasangan Jupyter.
+- **Tetap semula:** `eval(code: "...", reset: true, description: "Start fresh")` membuang keadaan dan memulakan dengan bersih.
+- **Tempat ia dijalankan:** dalam terminal rig Linux sedia ada dalam perbualan yang tidak menolak perubahan (non-pushing), atau sebaliknya dalam sandbox larian pada pelayan (tidak pernah membuat rig baharu).
+- **Nota:** sel `eval` tidak dapat memanggil alat Control Center; gunakan skrip [`repl`](/ms-MY/manual-pengguna/konsep/mod-kod/) apabila anda perlu menggelung alat.
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
-
-:::caution[Jika ia melaporkan program keluar sebaliknya]
-Titik henti tidak terikat. Baris yang kosong, komen, atau yang tidak dikompil ke dalam binaan tidak boleh memegangnya. Memanggil `breakpoints` terhadap sesi yang sedang berjalan melaporkan berapa banyak yang anda tetapkan benar-benar diletakkan.
-:::
-
-## Baca bingkai
-
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
-
-Kemudian masuk ke dalamnya:
-
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
-
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
-
-Objek yang mempunyai anak melaporkan `[expand: reference N]`. Bagi apa-apa yang tidak kelihatan sebagai pembolehubah tempatan:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-Untuk meneruskan, ejen menggunakan `continue`, `step_over`, `step_in`, `step_out` atau `pause`.
-
-## Lampirkan pada sesuatu yang sedang berjalan
-
-Bagi proses yang tersekat, bukan yang anda mulakan:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-Port mesti salah satu port yang diteruskan sendiri oleh larian itu; mana-mana port lain ditolak.
-
-## Selesai
-
-```
-debug(op: "terminate")
-```
-
-Sentiasa tamatkan sesi: proses yang dihentikan memegang apa sahaja yang dipeganginya, seperti port, kunci atau sambungan pangkalan data. Sesi tamat dengan sendirinya selepas 30 minit atau apabila pelayan berhenti, dan terdapat satu setiap perbualan: `launch` kedua ditolak sehingga yang pertama tamat.
-
-Output dihadkan: 50 anak setiap skop, 400 aksara setiap nilai dan 30 bingkai timbunan.
-
-## Konsep berkaitan
-
-- [Kecerdasan kod](/ms-MY/manual-pengguna/konsep/kepintaran-kod/)
+Had: satu sel pada satu masa bagi setiap kernel, output dihadkan (mengekalkan permulaan dan akhir), berakhir apabila larian tamat.
 
 ## Panduan berkaitan
 
-- [Diagnosis ejen](/ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen/)
-- [Alat ejen terbina](/ms-MY/manual-pengguna/rujukan/alat-ejen/#debug--memandu-penyahpepijat): setiap operasi `debug` dan argumennya
+- [Uji pada mesin pakai buang (stesen)](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/)
+- [Kos, kebolehcerapan, dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
+
+## Konsep berkaitan
+
+- [Memori dan kepintaran kod](/ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan/)
+- [Konteks alat dan mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/)

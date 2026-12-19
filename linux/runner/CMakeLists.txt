@@ -9,6 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME}
   "main.cc"
   "my_application.cc"
+  "system_paste.cc"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )
 
@@ -31,6 +32,11 @@ target_link_options(${BINARY_NAME} PRIVATE
 # Add dependency libraries. Add any application-specific dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
+# system_paste.cc calls Xlib itself (GTK keeps it a private dependency) and
+# loads libXtst at run time instead of linking it.
+pkg_check_modules(X11 REQUIRED IMPORTED_TARGET x11)
+target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::X11)
+target_link_libraries(${BINARY_NAME} PRIVATE ${CMAKE_DL_LIBS})
 # EGL through libepoxy, as the engine calls it: my_application.cc releases the
 # contexts the engine's OpenGL renderer leaves current. GTK links epoxy itself.
 pkg_check_modules(EPOXY REQUIRED IMPORTED_TARGET epoxy)

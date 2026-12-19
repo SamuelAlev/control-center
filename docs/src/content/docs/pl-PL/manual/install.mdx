@@ -1,106 +1,96 @@
 ---
 title: Instalacja
-description: Korzystaj z Control Center w przeglądarce albo zainstaluj aplikację desktopową, skonfiguruj backend agenta i wybierz, gdzie działa jego serwer.
+description: Zainstaluj Control Center na macOS, Windows lub Linuksie albo korzystaj z niego w przeglądarce.
 slug: pl-PL/podrecznik/instalacja
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center działa na dwa sposoby: jako **aplikacja webowa** pod adresem [app.usectrl.dev](https://app.usectrl.dev), bez niczego do pobrania, albo jako **aplikacja desktopowa**, którą instalujesz. To ta sama aplikacja. Różnica to miejsce, w którym działa serwer: aplikacja desktopowa może uruchomić go za Ciebie, a aplikacja webowa nie.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Używaj w przeglądarce
+Control Center działa jako **aplikacja desktopowa** (która może za Ciebie hostować serwer) albo jako **aplikacja webowa** pod adresem [app.usectrl.dev](https://app.usectrl.dev), połączona z serwerem, który uruchamiasz. Oba warianty pokazują tę samą aplikację.
 
-Otwórz [app.usectrl.dev](https://app.usectrl.dev) i połącz go z serwerem, który uruchamiasz:
+Pobierz wszystkie artefakty wydania z [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
 
-- **Na własnej maszynie**: uruchom `cc_server` i połącz się z `ws://localhost:9030`. Nie potrzeba certyfikatu ani tunelu, a Twoje dane nigdy nie opuszczają Twojej maszyny.
-- **Na innej maszynie**: serwer musi być osiągalny przez `wss://` z zaufanym certyfikatem. Zobacz [Uruchom serwer bez interfejsu](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/).
+<Tabs>
+  <TabItem label="macOS">
+    **Wymagania:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, około 200 MB na dysku (plus miejsce na lokalne modele i kopie repozytoriów).
 
-Następnie postępuj według [Połącz się ze zdalnym serwerem](/pl-PL/podrecznik/poradniki/laczenie-ze-zdalnym-serwerem/). Kilka funkcji wymaga natywnego okna i pozostaje dostępnych tylko w wersji desktopowej; zobacz [Wdrażanie i klienci](/pl-PL/podrecznik/koncepcje/wdrazanie/#klienci).
+    Pobierz `Control-Center-<version>-arm64.dmg`, otwórz go i przeciągnij Control Center do **Aplikacje**. Jest podpisany i notaryzowany przez Apple.
 
-## Wymagania systemowe aplikacji desktopowej
+    Maki z procesorami Intel nie mają gotowego pliku do pobrania; zobacz [Zbuduj ze źródeł](#build-from-source) poniżej.
+  </TabItem>
+  <TabItem label="Windows">
+    **Wymagania:** Windows 10+, x64 lub ARM64, Git, około 200 MB na dysku.
 
-| Wymaganie       | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| Wersja systemu  | macOS 13+ (Ventura)                                   | Windows 10+ | Ubuntu 22.04+ lub inna dystrybucja z glibc 2.35+ i GTK 3   |
-| Architektura    | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git             | Wymagany                                              | Wymagany    | Wymagany                                                   |
-| Miejsce na dysku | ~200 MB dla aplikacji plus katalog danych serwera   | ~200 MB     | ~200 MB                                                    |
+    - **Instalator (zalecany):** `Control-Center-<version>-x64-setup.exe` (lub `arm64-setup.exe`)
+    - **Zip przenośny:** `Control-Center-<version>-windows-x64.zip` (lub `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Wymagania:** Ubuntu 22.04+, Debian 12+, Fedora 36+ lub dowolna dystrybucja x86_64 z glibc 2.35+ i GTK 3, Git, około 200 MB na dysku.
 
-Dla Maców z procesorami Intel nie ma gotowego pliku do pobrania. Zamiast tego
-[zbuduj ze źródeł](#zbuduj-ze-źródeł).
+    - `Control-Center-<version>-x86_64.AppImage` (obsługuje [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-Katalog danych serwera rośnie bardziej niż aplikacja: przy pierwszym uruchomieniu pobiera modele na urządzenie do osadzeń, rozpoznawania mówców i mowy (kilkaset megabajtów), a każda rozmowa z agentem dostaje własną kopię repozytoriów, nad którymi pracuje. Nagrywanie spotkań i dyktowanie zaczynają działać po kolejnym restarcie serwera, gdy model mowy zostanie pobrany.
+    Aby mieć dźwięk (odtwarzanie spotkań, sygnały, dźwięki tła i dźwięk rigów), zainstaluj `libmpv` (`libmpv1` na Ubuntu 22.04, `libmpv2` na nowszym Ubuntu/Debian, `mpv-libs` na Fedorze). Bez niego elementy sterowania dźwiękiem pozostają ukryte.
+  </TabItem>
+  <TabItem label="Browser">
+    Otwórz [app.usectrl.dev](https://app.usectrl.dev) i połącz się ze swoim serwerem:
 
-## Pobieranie
+    - **Na tym samym komputerze:** uruchom `cc_server` i połącz się z `ws://localhost:9030` (certyfikat nie jest potrzebny).
+    - **Na innej maszynie:** serwer musi być osiągalny przez `wss://` z zaufanym certyfikatem. Zobacz [Hostuj serwer samodzielnie](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/).
 
-Każdy z poniższych artefaktów pochodzi z
-[GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
+    Kilka funkcji systemowych pozostaje dostępnych tylko w aplikacji desktopowej; zobacz [Architektura i wdrażanie](/pl-PL/podrecznik/koncepcje/architektura/#desktop-web-i-telefon).
+  </TabItem>
+  <TabItem label="Standalone server">
+    Użyj binarnych plików serwera bez interfejsu albo obrazów kontenerów na maszynie, która działa stale:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (wymaga glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - Obrazy GHCR: `cc-server`, `cc-webapp` i `cc-remote`
 
-Pobierz `Control-Center-<version>-arm64.dmg`, otwórz go i przeciągnij Control Center do folderu Aplikacje. Build jest podpisany i notaryzowany przez Apple, więc otwiera się normalnie.
+    Zobacz [Hostuj serwer samodzielnie i węzły floty](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: instalator dla użytkownika.
-- `Control-Center-<version>-windows-x64.zip`: przenośny plik zip.
-- `Control-Center-<version>-arm64-setup.exe`: instalator dla użytkownika.
-- `Control-Center-<version>-windows-arm64.zip`: przenośny plik zip.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Oba działają na Ubuntu 22.04 lub nowszym (Debian 12, Fedora 36 i późniejsze). Dźwięk (odtwarzanie spotkań, pejzaż dźwiękowy, dźwięk rigów i dźwięki powiadomień) wymaga systemowego libmpv (`libmpv1` na Ubuntu 22.04, `libmpv2` na nowszym Ubuntu i Debianie, `mpv-libs` na Fedorze); bez niego aplikacja startuje z tymi elementami sterującymi ukrytymi.
-
-### Samodzielny serwer
-
-Każde wydanie zawiera też sam serwer headless osobno —
-`cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`,
-`cc_server-<version>-windows-arm64.zip` — obok obrazów `cc-server`, `cc-webapp`
-i `cc-remote` w GHCR. Zobacz
-[Uruchom serwer headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/).
-
-Archiwum Linuksa wymaga glibc 2.35 lub nowszego, tak jak aplikacja. Na starszej dystrybucji uruchom zamiast tego obraz `cc-server`.
+:::note[Lokalne pobieranie modeli]
+Przy pierwszym uruchomieniu serwer pobiera modele na urządzenie do osadzeń, rozpoznawania mówców i mowy (kilkaset megabajtów). Nagrywanie spotkań i dyktowanie zaczynają działać przy kolejnym uruchomieniu serwera, gdy model mowy zostanie pobrany.
+:::
 
 ## Pierwsze uruchomienie
 
-Przy pierwszym uruchomieniu aplikacja desktopowa wyświetla ekran **Witamy w Control Center**. Przycisk ustawień w rogu zmienia język i motyw.
+Na ekranie **Witamy w Control Center** wybierz sposób startu (przycisk ustawień w rogu zmienia język i motyw):
 
-- **Uruchom w tej aplikacji**: aplikacja desktopowa uruchamia własny serwer na tej maszynie. Niczego więcej nie trzeba konfigurować. To konfiguracja, którą zakłada [Szybki start](/pl-PL/podrecznik/szybki-start/).
-- **Połącz z serwerem**: połącz się z `cc_server` działającym gdzie indziej, podając jego URL i kod zaproszenia lub klucz parowania. Zobacz [Połącz się ze zdalnym serwerem](/pl-PL/podrecznik/poradniki/laczenie-ze-zdalnym-serwerem/).
-- **Wklej link parowania**: wklej link zaproszenia lub parowania. Okno dialogowe
-  pokazuje, do którego serwera prowadzi link, i łączy się dopiero po kliknięciu
-  **Połącz**.
+- **Uruchom w tej aplikacji:** uruchamia lokalny serwer na Twoim komputerze. Najlepsze na początek.
+- **Połącz z serwerem:** wpisz adres zdalnego `cc_server` oraz kod zaproszenia lub klucz parowania.
+- **Wklej link parowania:** pokazuje, do którego serwera prowadzi link, i łączy się dopiero po kliknięciu **Połącz**.
 
-Gdy serwer się uruchamia, łączy lub pobiera swoje modele, pływający panel **Aktywność serwera** pokazuje postęp. Krok, który się nie powiódł, zachowuje tam **Szczegóły techniczne**, wraz z **Ponów**, jeśli można go ponowić. Serwery możesz dodawać lub przełączać później w **Ustawienia → Serwer → Połączenie i status**.
+Pływający panel **Aktywność serwera** pokazuje postęp uruchamiania i pobierania modeli, a w razie błędu zawiera **Szczegóły techniczne** oraz **Ponów**. Serwery możesz przełączać później w **Ustawienia → Serwer → Połączenie i status**.
 
-Przycisk **Pomoc** u dołu paska bocznego otwiera **Skróty klawiszowe**, **Co nowego** (informacje o wydaniu), **Diagnostykę i prywatność**, **Utwórz zgłoszenie w GitHubie**, aby zgłosić problem, oraz wersję, która otwiera **O aplikacji**.
+## Połącz backend agenta i hosting kodu
 
-## Aktualizacje
-
-Na macOS i Windows aplikacja sprawdza aktualizacje krótko po uruchomieniu i raz dziennie, i nigdy nie przerywa nagrywania spotkania. Aby sprawdzić teraz, użyj **Sprawdź aktualizacje** w **Ustawienia → Serwer → Konserwacja**, w sekcji **O aplikacji**; w Linuksie otwiera się strona wydań, a AppImage może aktualizować się w miejscu za pomocą [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). Przy pierwszym otwarciu nowej wersji **Co nowego** pokazuje jej informacje o wydaniu. Samodzielny serwer aktualizuje się poleceniem `cc_server update`; kontener, pobierając nowszy obraz.
-
-## Backend agenta
-
-Agenci działają przez jeden z dwóch adapterów. **Control Center (built-in)** nie wymaga instalowania niczego: podłącz dostawcę modelu w **Ustawienia → Serwer → Dostawcy modeli**. **Claude Code** opakowuje CLI `claude`, które musi znajdować się w `PATH` maszyny uruchamiającej serwer (`npm install -g @anthropic-ai/claude-code`). Zobacz [Zarządzanie adapterami i modelami](/pl-PL/podrecznik/poradniki/adaptery/).
-
-## Uwierzytelnianie w GitHub
-
-Twoje logowanie do GitHub jest przechowywane na serwerze w Twoim koncie, więc każde urządzenie, z którego się logujesz, z niego korzysta. Onboarding o nie pyta; potem znajdziesz je w **Ustawienia → Ty → Profil**, w sekcji **Hosting kodu**. GitLab i Bitbucket przyjmują osobisty token na tej samej karcie. Zobacz [Konfiguracja integracji z GitHub](/pl-PL/podrecznik/poradniki/integracja-github/) oraz [Połącz hosting kodu](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/).
+- **Backend agenta:** **Control Center (built-in)** działa bez instalacji CLI; wystarczy zalogować się u dostawcy modeli w **Ustawienia → Serwer → Dostawcy modeli**. Aby użyć **Claude Code**, zainstaluj CLI na maszynie serwera (`npm install -g @anthropic-ai/claude-code`) i naciśnij **Odśwież**. Zobacz [Dostawcy modeli i adaptery](/pl-PL/podrecznik/poradniki/adaptery/).
+- **Hosting kodu:** zaloguj się do GitHuba podczas onboardingu lub w **Ustawienia → Ty → Profil → Hosting kodu**. GitLab i Bitbucket używają osobistego tokenu na tej samej karcie. Zobacz [GitHub, GitLab i Bitbucket](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/).
 
 ## Zweryfikuj konfigurację
 
-1. **Ustawienia → Serwer → Dostawcy modeli** wylicza oba adaptery. Claude Code jest wykrywany, jeśli jego CLI znajduje się w `PATH` hosta serwera. Jeśli go brakuje, naciśnij **Odśwież**.
-2. **Ustawienia → Obszar roboczy → Repozytoria** wylicza repozytoria tego obszaru
-   roboczego, a **Dodaj repozytorium** przegląda foldery hosta serwera.
-3. **Ustawienia → Obszar roboczy → Agenci** wylicza sześciu agentów, których utworzył Twój pierwszy obszar roboczy, każdy z polami **Adapter** i **Model**.
-4. **Ustawienia → Serwer → Konserwacja**, w sekcji **Diagnostyka i prywatność**, raportuje backendy sandboxa
-   oferowane przez ten host, stan modelu embeddingów i logowanie.
+1. **Ustawienia → Serwer → Dostawcy modeli** pokazuje Twoje adaptery (Claude Code jest wykrywany, gdy jego CLI znajduje się w `PATH` serwera).
+2. **Ustawienia → Obszar roboczy → Repozytoria** wylicza repozytoria tego obszaru roboczego i pozwala przeglądać foldery serwera.
+3. **Ustawienia → Obszar roboczy → Agenci** wylicza sześciu wstępnie utworzonych agentów wraz z ich adapterem i modelem.
+4. **Ustawienia → Serwer → Konserwacja → Diagnostyka i prywatność** pokazuje obsługę piaskownicy, stan modelu embeddingów i logi.
 
-## Zbuduj ze źródeł
+Przycisk **Pomoc** u dołu paska bocznego otwiera **Skróty klawiszowe**, **Co nowego**, **Diagnostykę i prywatność**, **Utwórz zgłoszenie w GitHubie** oraz **O aplikacji**.
 
-Każde polecenie Fluttera i Darta przechodzi przez [fvm](https://fvm.app). Biblioteki natywne są wymagane; build bez nich się nie uruchomi.
+## Aktualizacje
+
+- **macOS i Windows:** sprawdzają aktualizacje krótko po uruchomieniu i potem raz dziennie (nigdy nie przerywając nagrywania). Ręczne sprawdzenie: **Ustawienia → Serwer → Konserwacja → O aplikacji → Sprawdź aktualizacje**.
+- **Linux:** otwiera stronę wydań (albo aktualizuje AppImage przez AppImageUpdate).
+- **Samodzielny serwer / Docker:** uruchom `cc_server update` albo pobierz nowszy obraz.
+
+<details>
+<summary>Zbuduj ze źródeł</summary>
+
+Każde polecenie Fluttera i Darta idzie przez [fvm](https://fvm.app). Biblioteki natywne są wymagane do uruchomienia aplikacji.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -113,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-W macOS bezpieczny magazyn wymaga aplikacji podpisanej przez zespół Apple; wystarczy darmowe Apple ID, jak opisano w sekcji [podpisywanie na potrzeby lokalnego rozwoju](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Do serwera bez interfejsu uruchom `scripts/build_server.sh` po przygotowaniu bibliotek natywnych. Dla klientów webowych użyj `scripts/build_web.sh` (`--target remote` dla aplikacji telefonu).
+W macOS bezpieczne przechowywanie wymaga podpisania aplikacji zespołem Apple; wystarczy darmowe Apple ID, jak opisano w [podpisywaniu na potrzeby lokalnego rozwoju](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Do serwera bez interfejsu użyj `scripts/build_server.sh`, a do buildów webowych `scripts/build_web.sh` (`--target remote` dla aplikacji telefonu).
+
+</details>

@@ -1,94 +1,42 @@
 ---
-title: Gunakan mode fokus dan soundscape
-description: Jalankan sesi fokus berbatas waktu dengan pil hitung mundur yang melayang dan notifikasi yang disenyapkan, lalu bentuk soundscape adaptif yang diputar di baliknya.
-dateModified: 2026-08-17
+title: Personalisasi aplikasi
+description: Sesuaikan tema, font, warna editor, mode fokus, soundscape ambient, dan perilaku bilah menu atau startup.
 slug: id-ID/panduan-pengguna/panduan-praktis/mode-fokus
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-Sesi fokus adalah blok berwaktu saat Control Center menyenyapkan notifikasi yang tidak mendesak dan menampilkan pil hitung mundur di atas jendela Anda yang lain. Soundscape adalah trek ambient tanpa akhir yang disintesis server Anda secara langsung dari suasana yang Anda pilih, cuaca di tempat Anda berada, dan waktu dalam sehari. Secara default, ia dimulai bersama sesi fokus.
+Preferensi pribadi berada di bawah **Pengaturan → Anda**. Pengaturan tampilan disinkronkan di seluruh perangkat (kecuali pembungkusan baris diff dan file font yang ditambahkan dari disk). Pengaturan aplikasi desktop tetap per perangkat.
 
-:::note[Hanya desktop]
-Pil yang melayang dan pemutar mini soundscape adalah jendela desktop, dan aplikasi web tidak menampilkan notifikasi sistem, sehingga sesi fokus di sana tidak punya apa pun untuk ditampilkan atau disenyapkan. Soundscape tetap diputar di aplikasi web.
-:::
+## Tema, bahasa, font, dan editor
 
-## Mulai sesi fokus
+Buka **Pengaturan → Anda → Tampilan**:
 
-1. Klik **Mulai sesi fokus** di bagian bawah sidebar
-2. Di dialog, ketik **Tujuan** opsional
-3. Pilih **Durasi**: 25m, 50m, 1h, 1h 30m, atau 2h. Default-nya 50m dan pilihan
-   terakhir Anda diingat
-4. Biarkan **Blokir notifikasi** aktif untuk menyenyapkan notifikasi yang tidak mendesak, atau matikan agar hanya timer yang tetap berjalan
-5. Tekan **Mulai**
+- **Tema & bahasa:** pilih **Sistem**, **Terang**, atau **Gelap**, dan bahasa UI Anda. Tekan `Cmd/Ctrl+Shift+T` di luar tab space/PR untuk beralih antara terang dan gelap.
+- **Tipografi:** pilih **Font aplikasi** dan **Font kode** dari **Populer**, **Google fonts**, **Font sistem**, atau **Tambah dari file**. Aktifkan atau nonaktifkan **Ligatur font kode** untuk glyph seperti `=>` dan `!=`.
+- **Diff & Markdown:** pilih **Bungkus** atau **Geser horizontal** untuk baris panjang di diff, atur **Ukuran tab** Markdown (`2`, `4`, `8`), dan atur **Editor → Simpan otomatis** (**Nonaktif**, **Setelah jeda**, **Saat fokus berubah**).
+- **Tema VS Code:** tempel JSON tema warna VS Code di bawah **Tema editor** dan klik **Impor tema** untuk menyamakan warna editor Anda (**Hapus tema** untuk mengatur ulang).
+- **Pencarian cepat:** tekan `Cmd/Ctrl+,` untuk membuka Pengaturan, `/` untuk mencari pengaturan apa pun, dan `J`/`K` untuk berpindah antar halaman.
 
-Entri sidebar kini menampilkan sisa menit, pil muncul di atas jendela Anda yang lain dan, dengan **Mulai dengan mode fokus** aktif, soundscape mulai diputar.
+## Mode fokus dan soundscape
 
-Anda juga dapat memulai sesi dari ⌘K (**Mulai sesi fokus**), dari menu bar atau panel tray, atau dengan **⌘⇧⌥F**, yang langsung memulai satu sesi dengan durasi yang Anda ingat dan tanpa tujuan.
+Sesi fokus memblokir peringatan yang tidak mendesak di balik pil hitung mundur yang melayang (desktop) dan dapat memutar **soundscape** ambient adaptif secara otomatis (desktop dan web).
 
-## Membaca pil yang melayang
+- **Mulai sesi fokus:** klik **Mulai sesi fokus** di bagian bawah sidebar, tambahkan **Tujuan** opsional, pilih durasi (`25m`, `50m`, `1h`, `1h 30m`, `2h`), biarkan **Blokir notifikasi** aktif, lalu tekan **Mulai**. (Atau tekan `Cmd/Ctrl+Shift+Alt+F` / gunakan `Cmd/Ctrl+K` / bilah menu.)
+- **Pil mengambang:** seret ke mana saja; arahkan kursor untuk **Jeda / Lanjutkan** dan **Selesai**. Menutup pil membuat timer tetap berjalan (buka kembali dari sidebar melalui **Kecilkan ke bar**). Hanya **Rapat segera dimulai** dan **PR dipublikasikan** yang tetap diteruskan.
+- **Mengakhiri sesi:** klik **Selesai** pada pil, **Akhiri sesi fokus** di sidebar, tekan `Cmd/Ctrl+Shift+Alt+F`, atau keluar dari aplikasi.
+- **Soundscape:** klik **Soundscape** di bagian bawah sidebar, pilih **Fokus**, **Bangkit**, **Santai**, atau **Tidur**, lalu tekan **Putar**. Atur campuran langsung pada bantalan **Penyetelan** (**Tenang–Energik** / **Luas–Cerah**), atur **Volume**-nya, atau klik **Keluarkan pemutar**. Matikan **Mulai dengan mode fokus** untuk menjalankannya secara terpisah. *(Memerlukan `libmpv` di Linux.)*
 
-Pil menampilkan waktu yang tersisa, tujuan Anda, dan bilah kemajuan, dan Anda dapat menyeretnya ke mana saja. Arahkan kursor ke pil untuk **Jeda** / **Lanjutkan** dan **Selesai**.
+## Bilah menu, tray, dan startup (desktop)
 
-Jika Anda menutup pil, sesi tetap berjalan. Klik menit di sidebar dan pilih **Kecilkan ke bar** untuk memunculkannya kembali.
+Buka **Pengaturan → Anda → Aplikasi desktop**:
 
-## Ketahui apa yang disenyapkan
-
-Selama sesi berjalan dengan **Blokir notifikasi** aktif, setiap notifikasi dibuang kecuali **Rapat segera dimulai** dan **PR dipublikasikan**. Notifikasi yang disenyapkan tidak dikirim kemudian. Lonceng tetap mencatatnya. Lihat [Mengonfigurasi notifikasi](/id-ID/panduan-pengguna/panduan-praktis/notifikasi/).
-
-## Akhiri sesi
-
-Salah satu dari tindakan berikut akan mengakhirinya:
-
-- Klik menit di sidebar dan pilih **Akhiri sesi fokus**
-- Tekan **Selesaikan** di pil
-- Tekan **⌘⇧⌥F**
-- Pilih **Keluar dari mode fokus** di ⌘K
-- Biarkan timer habis
-
-Notifikasi segera dilanjutkan dan soundscape berhenti.
-
-Sesi hanya berlaku selama satu run aplikasi: keluar dari Control Center mengakhirinya. Hanya durasi dan pilihan **Blokir notifikasi** Anda yang diingat.
-
-## Putar soundscape
-
-1. Klik **Soundscape** di bagian bawah sidebar
-2. Pilih **Suasana**: **Fokus**, **Bangkit**, **Santai** atau **Tidur**
-3. Tekan **Putar**
-
-**Sedang diputar** menyebutkan adegannya: cuaca, suhu, dan lokasi. Lokasi berasal dari perangkat Anda jika Anda mengizinkannya, jika tidak dari lokasi jaringan server. Tekan **Segarkan cuaca** untuk mengambilnya kembali.
-
-| Suasana | Suara                                                                                  |
-| ----- | --------------------------------------------------------- |
-| Fokus | Ambiens yang lembut dan waspada dengan denyut rendah, untuk mengiringi pekerjaan |
-| Bangkit | Melodi yang membangkitkan semangat dengan denyut lembut, untuk saat pekerjaan terasa berat |
-| Santai  | Pad yang lebih hangat dan lebih konsonan, tanpa ketukan                                |
-| Tidur   | Drone rendah dengan hampir tanpa peristiwa, reverb dalam                               |
-
-Beralih suasana saat sedang diputar mengubah suara tanpa menghentikannya.
-
-## Bentuk suaranya
-
-- **Penyetelan** (Fokus, Bangkit, dan Santai): seret keping. Sumbu horizontal berjalan dari **Lembut** ke **Enerjik**, sumbu vertikal dari **Angkasa** ke **Cerah**. Ketuk dua kali untuk mengatur ulang; tombol panah menggeser keping. Penyetelan Anda diingat per suasana. Suasana Tidur tidak memiliki pad penyetelan.
-- **Volume**: terpisah dari volume sistem dan diingat.
-
-## Keluarkan pemutar mini
-
-Selama soundscape diputar, dialog Soundscape menawarkan **Keluarkan pemutar**. Pemutar kecil yang selalu berada di atas itu melayang dengan tombol putar/jeda, adegan, dan tombol **Kembali ke aplikasi**. Hanya tombol tutupnya yang dapat menghapusnya.
-
-## Jalankan keduanya bersamaan
-
-**Mulai dengan mode fokus**, di dialog Soundscape dan aktif secara default, menghubungkan keduanya: memulai sesi fokus akan memulai soundscape jika tidak ada yang diputar, dan mengakhiri sesi akan menghentikannya, bahkan jika Anda memulainya secara manual. Matikan untuk membuat keduanya berdiri sendiri.
-
-Soundscape tidak pernah dilanjutkan sendiri setelah Anda memulai ulang aplikasi. Buka dialog dan tekan **Putar**.
-
-## Pemecahan masalah
-
-### Tidak ada entri Soundscape
-
-Di Linux, aplikasi desktop memutar audio melalui libmpv. Tanpa libmpv terpasang, entri ini disembunyikan.
+- **Tampilkan di bilah menu / baki sistem** (aktif secara default; memerlukan AppIndicator di GNOME): klik untuk berpindah ruang kerja, periksa persetujuan **Menunggu Anda**, lompat ke percakapan langsung, lihat penggunaan provider, atau mulai mode fokus. Klik kanan untuk keluar.
+- **Saat Anda menutup jendela:** pilih **Biarkan berjalan** (default; menjaga agen dan peringatan tetap aktif) atau **Keluar**. Di Windows/Linux, membiarkan berjalan memerlukan ikon baki sistem.
+- **Startup:** aktifkan **Buka saat masuk** dan opsional **Mulai di latar belakang**. Di macOS, setujui Control Center di **Login Items** jika diminta.
+- **Ruang kerja yang diingat:** kelola ruang kerja mana yang dibuka secara default untuk tautan eksternal ke repo yang terdaftar di beberapa ruang kerja. Klik **Lupakan** agar ditanya lagi.
+- **Pulihkan default perangkat:** mengatur ulang tray, perilaku tutup, dan startup latar belakang tanpa menyentuh **Buka saat masuk**.
 
 ## Panduan terkait
 
-- [Konfigurasi notifikasi](/id-ID/panduan-pengguna/panduan-praktis/notifikasi/)
-- [Biarkan aplikasi tetap di menu bar](/id-ID/panduan-pengguna/panduan-praktis/aplikasi-desktop/)
-- [Pintasan keyboard](/id-ID/panduan-pengguna/referensi/pintasan-keyboard/)
+- [Kotak masuk, notifikasi, dan umpan berita](/id-ID/panduan-pengguna/panduan-praktis/triage-kotak-masuk/)
+- [Perintah slash, pintasan, dan rute](/id-ID/panduan-pengguna/referensi/perintah-slash/#pintasan-keyboard)

@@ -1,145 +1,89 @@
 ---
-title: Slash komutları
-description: Yazı alanına yazabileceğiniz her komut; ne yaptığı ve nerede çalıştığı.
+title: Eğik çizgi komutları, kısayollar ve rotalar
+description: Yazı alanındaki eğik çizgi komutları, sihirli anahtar sözcükler, klavye kısayolları, erişilebilirlik notları ve her uygulama URL rotası.
 slug: tr-TR/kilavuz/referans/slash-komutlari
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-Bir alanın yazı alanına yazılan komutlar. Etki ettikleri yere göre üç gruba ayrılırlar ve bu fark önemlidir: **yerel** bir komut hiçbir zaman mesaj olarak iletilmez; bu yüzden ne transkriptte görünür ne de bir ajana ulaşır.
+## Eğik çizgi komutları
 
-| Nerede çalışır | Bu ne demek                                                                                         |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Yerel**      | İstemcide (veya istemcinin başlattığı bir sunucu işleminde) ele alınır. Komut hiçbir zaman mesaj olarak iletilmez; bu yüzden onu hiçbir ajan görmez. |
-| **Yanal**      | Konuşma hakkında sunucu tarafında tek bir model çağrısı. Konuşma değişmez.                          |
-| **Gönderim**   | Mesajın başlattığı çalıştırma için bir mod veya yönerge belirler.                                   |
+**Yerel** komutlar istemcide çalışır (hiçbir ajan görmez); **Yan** komutlar geçmişi değiştirmeden tek bir salt okunur model çağrısı yapar; **Gönderim** çalıştırma için modu ve yönergeleri ayarlar.
 
----
+| Komut | Kapsam | Ne yapar |
+| --- | --- | --- |
+| `/plan [request]` | Yerel → gönderim | Konuşmayı salt okunur **Plan** moduna geçirir (isteğe bağlı istem hemen çalışır) |
+| `/goal [flags] <objective>` | Gönderim | Kalıcı bir hedef başlatır (`--budget`, `--max`, `--days`, `--check`, `--checker`, `--fresh`, `--unattended wait\|assume`; çıplak metin görüşmeyi açar). Duraklatma ve durdurma hedef kartında bulunur, eğik çizgi komutu olarak değil |
+| `/loop [every <interval>] [flags] <prompt>` | Gönderim | Şimdi başlayan yinelenen bir uyandırma zamanlar (en az 60 sn; kendi kendine zamanlanan 1–60 dk için `every` atlanır). Bayraklar: `--max`, `--days` (varsayılan 30), `--budget` |
+| `/schedule <when> [flags] <prompt>` | Gönderim | Daha sonraki bir uyandırma zamanlar (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). `/loop` ile aynı bayraklar |
+| `/refine` | Dispatch | **Bellek → İyileştirmeler** altında iyileştirme önerileri sunan kısa, salt okunur bir inceleme (konuşma başına en fazla 1 / 20 dk) |
+| `/vibe [task]` | Dispatch (yerleşik) | Yönetmen modu: salt okunur araçlar ile paralel düzenleyicileri başlatan 5 çalışan fiili |
+| `/compact` | Yerel → sunucu | Eski geçmişi sıkıştırılmış bağlama özetler (tur bitene kadar bekleyin) |
+| `/shake [tool_output\|images\|all]` | Yerel → sunucu | Eski araç çıktılarını veya ekran görüntülerini model çağrısı yapmadan kaldırır (varsayılan `tool_output`) |
+| `/context [agent]` | Yerel | Her katmanın token maliyetini gösteren bağlam gezgini sekmesini açar (`Context · <name>`) |
+| `/handoff [focus]` | Yan | Sıfırdan başlamak için bir devir belgesi oluşturur |
+| `/btw <question>` | Yan | Konuşma dökümüne eklemeden yan bir soruyu yanıtlar |
+| `/tree` | Yerel | Önceki bir iletiden devam etmek veya oradan dallanmak için dal gezginini açar |
+| `/export` | Yerel | Kendi kendine yeten HTML dökümü kaydeder (`Documents/ControlCenter/exports/` veya indirme) |
+| `/dump` | Yerel | Konuşma dökümünü Markdown olarak panoya kopyalar (akıl yürütme dahil değildir) |
+| `/todo [subcommand]` | Yerel | Kontrol listesini açar veya yönetir (`append`, `start`, `done`, `drop`/`rm`, `edit`, `copy`, `export`, `import`) |
+| `/skill:<name> [args]` | Dispatch (yerleşik) | Kurulu bir çalışma alanı becerisini uygular (depo becerileri için `/skill:<repo>:<name>`) |
+| `/<custom> [args]` | Dispatch (yerleşik) | `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` veya `.opencode/commands` altındaki Markdown komutunu çalıştırır (`$1`, `$@`, `$ARGUMENTS`) |
 
-## Bir çalıştırmayı yönlendirme
+**Sihirli anahtar sözcükler (yerleşik harness, kod bloklarının dışında, tek başına ve küçük harflerle):** `ultrathink` (tur için en yüksek akıl yürütme çabası), `orchestrate` (paralel devretme ve doğrulama).
 
-### `/plan`
+## Klavye kısayolları
 
-**Yerel → gönderim.** Konuşmada plan modunu etkinleştirir: tamamen salt okunur bir çalışma ağacı ve `read` ile sınırlanmış bir araç yüzeyi. Yalın bir `/plan` yalnızca modu değiştirir ve asla mesaj olarak iletilmez; bir istemle birlikte yazıldığında satırın geri kalanı çalıştırmayı başlatır.
+Kısayol özeti için uygulama içinde `?` tuşuna basın. `Cmd`, macOS'te `⌘`, Windows ve Linux'ta `Ctrl` tuşudur. *(Web tarayıcıları `Cmd/Ctrl` + `T`, `W`, `N`, `1–9` tuşlarını kendine ayırır.)*
 
-### `/goal [flags] <objective>`
+| Kapsam | Kısayol | Eylem |
+| --- | --- | --- |
+| **Genel** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | Komut paleti / kısayol kâğıdı / Ayarlar |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | Geri al / yinele (metin alanlarının dışında) |
+| | `Cmd/Ctrl+Shift+T` | Temayı değiştir (alan veya PR sekmelerinin dışında; orada kapalı sekmeyi yeniden açar) |
+| | `Cmd/Ctrl+Shift+Alt+F` | Odak modunu aç/kapat |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | Geçiş menüsü / önceki / sonraki / çalışma alanı 1–9 |
+| **Gelen kutusu ve PR listesi** | `F` / `R` / `Enter` | Filtre menüsü / yenile (PR listesi) / odaklanılan PR'ı aç |
+| **PR ayrıntısı ve Alan** | `Cmd/Ctrl+P` / `W` / `Shift+T` | Dosyaya git / sekmeyi kapat / kapalı sekmeyi yeniden aç (en fazla 20) |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | Düzenleyiciyi aç / kenar çubuğunu aç/kapat / dikte / yeni alan |
+| | `J` / `K` / `Enter` | Sonraki / önceki alan veya mesajı gönder (yazı alanı) |
+| **Fark görüntüleyici** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Sonraki / önceki dosya / görüntülendi olarak işaretle / daralt / dosya listesi / bul (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
+| **Çalışma alanı seçici** | `Cmd/Ctrl+N` / `Enter` | Yeni çalışma alanı / seçileni aç |
+| **Ayarlar** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Ara / sonraki / önceki sayfa / yeni ajan veya depo / adaptörleri yeniden tara |
+| **Haber akışı** | `J` / `K` / `Enter` / `S` / `R` | Sonraki / önceki / aç / yer imi ekle / yenile |
+| **Profiller** | `R` / `/` / `Cmd/Ctrl+F` | Yenile / aramaya odaklan |
 
-**Gönderim.** Dayanıklı bir hedef başlatır: ajan amacı bölümler halinde, yeniden başlatmalar boyunca üzerinde çalışır; sunucu tamamlandığını doğrulayana, bir kişi kapatana ya da bir sınıra ulaşana kadar. Bkz. [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/).
+**Erişilebilirlik:** tam klavye gezinmesi (Tab/oklar/Home/End), `Escape` menüleri ve iletişim kutularını kapatır, `Shift+F10` bağlam menülerini açar, `F6` en yeni bildirime odaklanır; azaltılmış hareket ve sistem metin ölçeklendirmesi desteklenir; masaüstünde iki parmakla kaydırarak geri ve ileri gidilir.
 
-`/goal` komutunu önce metinle yazmak **hedefi netleştir** görüşmesini açar — bir değerlendiricinin yargıya başvurmadan karara bağlayabileceği başarı ölçütlerini, geçmesi gereken kontrolleri, kapsam sınırlarını ve durma koşullarını soran kısa bir geçiş; ardından ayrı bir denetleyici, taze bölümler ve kendi sorularını yanıtlama seçeneğini sunar. Her adım **Atla ve yazıldığı gibi çalıştır** seçeneğini sunar.
+## Rota haritası
 
-Bayraklar mesajın herhangi bir yerinde durabilir: `--budget <dollars>` (hedefin bütçesi, varsayılan 50), `--max <N>` (bir bölüm sınırı), `--days <N>` (bir son tarih), `--check "<command>"` (en fazla 5), `--checker <agent>`, `--fresh` ve `--unattended wait|assume`; [Bir hedef başlatma](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/#hedef-başlatma) her birinin ne yaptığını açıklar. Bilinmeyen ya da tekrarlanan bir bayrak reddedilir ve taslak yazı alanında kalır. `## Success criteria`, `## Boundaries`, `## Stop conditions` ve `## Checks` bölümleri hedefin sözleşmesi olur.
+**Öneksiz:** `/splash`, `/onboarding`, `/workspaces`, `/workspaces/:workspaceId` (→ `/inbox`).
 
-`/goal pause`, `/goal resume` ve `/goal drop` slash komutu değildir. Duraklatma, devam ettirme ve durdurma, konuşmanın **Genel** panelindeki hedef kartında ve hedefin sekmesinde bulunur.
+**Çalışma alanı rotaları** (`/workspaces/:workspaceId` altında):
 
-### `/loop [every <interval>] [flags] <prompt>`
+| Yol | Parametreler | Ekran |
+| --- | --- | --- |
+| `/inbox` | — | Birleşik gelen kutusu |
+| `/spaces`, `/spaces/:spaceId` | `?m=`, `?tab=` | Alanlar ve ileti/sekme derin bağlantısı |
+| `/documents`, `/mine`, `/shared`, `/trash`, `/:documentId` | — | Belgeler ve tuvaller |
+| `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Biletler ve projeler |
+| `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR listesi, oluşturucu, çalışma tezgahı |
+| `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Pipeline listesi, başlatıcı, çalıştırma ayrıntısı |
+| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
+| `/meetings`, `/record`, `/:meetingId` | — | Toplantı listesi, kayıt aracı, özet |
+| `/calendar`, `/calendar/:eventId` | — | Takvim görünümleri ve etkinlik ayrıntısı |
+| `/newsfeed`, `/newsfeed/article/:articleId` | — | Akışlar ve okuyucu |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Kullanım, Insights, Live, Quality, betikler |
+| `/users/:login`, `/teams/:organization/:slug` | — | GitHub kullanıcı ve ekip profilleri |
+| `/api-keys` | — | API anahtarları (yalnızca URL) |
 
-**Gönderim.** Ajanı istemle şimdi ve ardından yeniden uyandıran bir zamanlama oluşturur: her aralıkta (en az 60 saniye) ya da `every` yoksa ajanın her seferinde seçtiği bir gecikmeden sonra (1 ila 60 dakika). `--max <N>` çalıştırmaları sınırlar, `--days <N>` sonlandırır (varsayılan 30 gün), `--budget <dollars>` harcamasını sınırlar. Bkz. [Zamanlamalar ve uyandırmalar](/tr-TR/kilavuz/nasil-yapilir/zamanlamalar-ve-uyandirmalar/).
+**Ayarlar rotaları** (`/settings` → `/settings/you/profile`):
 
-### `/schedule <when> [flags] <prompt>`
-
-**Gönderim.** Ajanı daha sonra uyandıran bir zamanlama oluşturur: `in 2h`, `at 09:00` (çalışma alanının saat diliminde bir sonraki böyle zaman), `at <ISO time>` ya da `cron "0 9 * * 1-5"` (tırnaklar isteğe bağlıdır). `/loop` ile aynı `--max`, `--days` ve `--budget` alır. İlk zamanını bekler.
-
-### `/refine`
-
-**Gönderim.** Konuşmanın çalışması üzerine kısa, salt okunur bir inceleme ister; inceleme bellek, politikalar, ajan notları veya skill’ler için iyileştirmeler önerebilir. Öneriler, biri kabul edene kadar [**Ayarlar → Çalışma alanı → Bellek**](/tr-TR/kilavuz/nasil-yapilir/bellegi-yonetme/#i̇yileştirmelere-karar-verin) sayfasındaki **İyileştirmeler** sekmesinde bekler. Her konuşma için 20 dakikada en fazla bir inceleme yapılır.
-
-`/goal`, `/loop`, `/schedule` ve `/refine` yalnızca kendi yazdığınız bir mesajda, her iki adaptörde de etkinleşir; bir ajandan, bir pipeline’dan veya bir uyandırmadan gelen aynı metin sıradan bir mesajdır. Okunamayan bir `/goal`, `/loop` veya `/schedule` taslağınızı korur; yazı alanındaki metnin üstündeki bir satır neyin yanlış olduğunu söyler.
-
-### `/vibe [task]`
-
-**Gönderim. Yalnızca yerleşik harness.** Oturumu bir **yönlendirici**ye dönüştürür: kendi araçları `read` ve beş worker fiiline iner; düzenlemeleri arka plan worker'ları yapar. Bkz. [Arka plan worker'larını doğrudan yönetme](/tr-TR/kilavuz/nasil-yapilir/arka-plan-workerlarini-yonetme/).
-
----
-
-## Bağlamı yönetme
-
-### `/compact`
-
-**Yerel → sunucu.** Daha eski geçmişi bağlanmış bir özete katlar ve sıkıştırılmış bağlam üzerinde devam eder. Argüman almaz. Bir ajan hâlâ çalışırken “Bir ajan hâlâ çalışıyor. Tur bittiğinde sıkıştırın.” mesajıyla reddedilir.
-
-### `/shake [target]`
-
-**Yerel → sunucu.** Ağır içeriği **özetlemeden** atar: model çağrısı yok, her kelime korunur, yalnızca kimsenin bir daha okumayacağı yığın boşaltılır.
-
-| Hedef         | Attığı                            |
-| ------------- | --------------------------------- |
-| `tool_output` | Olaysız geçen eski araç sonuçları (varsayılan) |
-| `images`      | Eski ekran görüntüleri; metinleri korunur |
-| `all`         | Her ikisi                         |
-
-### `/context [agent]`
-
-**Yerel.** Bu konuşmanın ajanı için bağlam gezginini kendi sekmesinde açar:
-bağlam penceresinin her segmenti ve her parçası — sistem istemi, beceriler,
-bağlam dosyaları, araç şemaları, geçmiş ve görüntüler — her birinin maliyeti ve
-arkasındaki birebir içerikle birlikte.
-
-**Birden fazla ajan** içeren bir alanda, yalın bir `/context` üstbilgideki bağlam göstergesinin okuduğu pencereyi açar — yani burada en son çalışan ajanın, izdeki en alttaki iletisi olan ajanın penceresini — ve sekme `Context · <name>` olarak etiketlenir; böylece kimin olduğu belli olur. Başka bir ajana geçmek için adını verin: `/context qa` (`@` isteğe bağlıdır). Yazılan ad tam olarak eşleşmelidir.
-
----
-
-## Konuşma hakkında soru sorma
-
-Bunlar bir model çağrısı harcar ve **konuşmayı asla değiştirmez**.
-
-### `/handoff [focus]`
-
-**Yanal.** İşi sıfırdan devralan kişi için bir devir belgesi yazar: görev nedir, neler öğrenildi, geriye ne kaldı.
-
-### `/btw <question>`
-
-**Yanal.** Şimdiye kadarki işle ilgili bir soruyu, soruyu da yanıtı da transkripte eklemeden yanıtlar.
-
----
-
-## Gezinme ve dışa aktarma
-
-### `/tree`
-
-**Yerel.** Ağaç gezginini açar: konuşmanın nerede çatallandığını, şu anda hangi yolda olduğunu ve bıraktığınız bir yola nasıl geri döneceğinizi gösterir. Bkz. [Bir konuşmayı dallandırma](/tr-TR/kilavuz/nasil-yapilir/konusmayi-dallandirma/).
-
-### `/export`
-
-**Yerel.** Konuşmayı kendi kendine yeten bir HTML dosyasına yazar — katlanabilir araç kartları, stil sayfası yok, betik yok, görsel sunucusu yok. Masaüstünde `Documents/ControlCenter/exports/` altına düşer, web'de indirilir.
-
-### `/dump`
-
-**Yerel.** Transkripti, araç çağrılarını katlanabilir bloklar hâlinde içererek markdown olarak panoya kopyalar. Akıl yürütme dışarıda bırakılır.
-
----
-
-## Geri kalan her şey
-
-### `/todo [subcommand]`
-
-**Yerel.** Konuşmanın kalıcılaştırılmış todo listesini görüntüler ve düzenler. Yalın bir `/todo` düzenleyiciyi açar. Alt komutlar: `append`, `start`, `done`, `drop` (`rm` takma adı), `edit`, `copy`, `export`, `import`.
-
-### `/skill:<name> [args]`
-
-**Gönderim. Yalnızca yerleşik harness.** Yüklü bir skill'i uygular.
-
-### `/<your-command> [args]`
-
-**Gönderim. Yalnızca yerleşik harness.** Depodaki `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` veya `.opencode/commands` altındaki herhangi bir markdown dosyası. İç içe bir `foo/bar.md` dosyası `foo:bar` olarak da erişilebilir.
-
-Şablonlama: `$1`, `$@`, `$@[start:length]` ve `$ARGUMENTS`; yer tutucu yoksa argümanlar gövdenin sonuna eklenir. Komutun gövdesi mesajınızın yerini alır; ön madde (frontmatter) içindeki `allowed-tools` veya `model` gibi alanlar çalıştırmanın modelini ya da araç yüzeyini değiştirmez. Depo komutları, yazı alanının otomatik tamamlamasında görünmez.
-
----
-
-## Sihirli anahtar sözcükler
-
-Komut değildirler. Yerleşik harness'te, bir istemin herhangi bir yerinde tek başına duran küçük harfli bir sözcük, o tur için gizli bir yönerge ekler.
-
-| Sözcük        | Etki                                                             |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | Tur için azami akıl yürütme çabası                              |
-| `orchestrate` | Bağımsız işleri paralel olarak devretme ve her aşamayı doğrulama  |
-
-`orchestrate,` eşleşir; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` ve `orchestrate()` eşleşmez; çitli kod bloklarının, satır içi kodun ve XML bölümlerinin içindeki sözcükler yok sayılır.
+- **Siz:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
+- **Çalışma alanı:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Sunucu:** `connection`, `sso` *(sunucu sahibi)*, `providers` (`?adapter=`), `mcp` *(sunucu sahibi/yöneticiler)*, `voice`, `rigs`, `sandbox`, `people` *(sunucu sahibi)*, `audit` *(sunucu sahibi/yöneticiler)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Ayrıca bakınız
 
-- [Bir ajanla sohbet etme](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/)
-- [Plan modunu kullanma](/tr-TR/kilavuz/nasil-yapilir/plan-modu/)
-- [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)
-- [Konuşma geçmişi](/tr-TR/kilavuz/kavramlar/konusma-gecmisi/)
+- [Alanlar ve konuşmalar](/tr-TR/kilavuz/nasil-yapilir/alanlar/)
+- [Uygulamayı kişiselleştirin](/tr-TR/kilavuz/nasil-yapilir/odak-modu/)
+- [Çalışma alanları ve çok kullanıcılı çalışma](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)

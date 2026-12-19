@@ -66,13 +66,35 @@ class AppLocalizationsPt extends AppLocalizations {
       'Reinicie a aplicação para que use a versão mais recente do servidor.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Atualize o servidor conectado e reinicie o processo do cc_server.';
+
+  @override
   String get agentActivityWaiting => 'Aguardando atividade…';
 
   @override
   String get created => 'Criado';
 
   @override
-  String get dictationStart => 'Iniciar ditado';
+  String dictationStart(String shortcut) {
+    return 'Iniciar ditado ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Parar ditado ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Manter para falar ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Solte para parar';
+
+  @override
+  String get dictationFinalizing => 'A finalizar…';
 
   @override
   String get dictationListening => 'A ouvir…';
@@ -1705,7 +1727,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Diagnósticos de falhas, erros e desempenho são enviados para ajudar a corrigir bugs (apenas em versões de produção).';
+      'Diagnósticos de falhas, erros e desempenho são enviados para ajudar a corrigir bugs.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1716,14 +1738,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Envie diagnósticos de falhas, erros e desempenho para nos ajudar a corrigir problemas mais rápido (apenas em versões de produção). Você pode alterar isso a qualquer momento em Configurações → Privacidade.';
+      'Envie diagnósticos de falhas, erros e desempenho para nos ajudar a corrigir problemas mais rápido. Você pode alterar isso a qualquer momento em Configurações → Privacidade.';
 
   @override
   String get usageAnalyticsTitle => 'Compartilhar análises de uso';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Todos os clientes deste servidor enviam eventos de uso pseudonimizados (telas, ações, contagens), apenas em versões de produção. Nunca nomes, conteúdo de mensagens, caminhos de arquivos ou endereços de e-mail.';
+      'Todos os clientes deste servidor enviam eventos de uso pseudonimizados (telas, ações, contagens). Nunca nomes, conteúdo de mensagens, caminhos de arquivos ou endereços de e-mail.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1739,7 +1761,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Envie eventos de uso pseudonimizados de todos os clientes deste servidor para sabermos quais recursos ajudam (apenas em versões de produção). Nunca nomes, conteúdo de mensagens, caminhos de arquivos ou endereços de e-mail. Você pode alterar isso a qualquer momento em Configurações → Privacidade.';
+      'Envie eventos de uso pseudonimizados de todos os clientes deste servidor para sabermos quais recursos ajudam. Nunca nomes, conteúdo de mensagens, caminhos de arquivos ou endereços de e-mail. Você pode alterar isso a qualquer momento em Configurações → Privacidade.';
 
   @override
   String get blocked => 'Bloqueado';
@@ -12748,7 +12770,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'O cc_server em execução é $serverVersion enquanto este aplicativo é $appVersion. Reinicie o aplicativo para que ele use a versão mais recente do servidor integrado; em desenvolvimento, recompile-o com `dart build cli` em apps/cc_server.';
+    return 'O cc_server em execução é $serverVersion enquanto este aplicativo é $appVersion. Reinicie o aplicativo para que ele use a versão mais recente do servidor integrado.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'O servidor conectado é anterior a este aplicativo';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'O cc_server conectado é $serverVersion enquanto este aplicativo é $appVersion. Atualize o servidor e reinicie o processo do cc_server.';
   }
 
   @override
@@ -17088,6 +17119,72 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Ative o ícone na bandeja para manter o Control Center em execução com a janela fechada.';
+
+  @override
+  String get desktopSectionDictation => 'Dite em qualquer lugar';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Atalho';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Pressione em qualquer app para começar a ditar e novamente para inserir o texto onde está o cursor.';
+
+  @override
+  String get desktopDictationRecord => 'Gravar atalho';
+
+  @override
+  String get desktopDictationRecording => 'Pressione um atalho…';
+
+  @override
+  String get desktopDictationClear => 'Remover atalho';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Combine uma tecla modificadora com uma letra, um número ou Espaço, ou use uma tecla de função.';
+
+  @override
+  String get desktopDictationReserved =>
+      'O sistema ou a maioria dos aplicativos já usa essa combinação. Escolha outra.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Este sistema não permite que os apps mantenham um atalho enquanto outro app está em primeiro plano.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Permitir que o Control Center digite em outros apps';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'O macOS pede a permissão de Acessibilidade antes de um app poder digitar em outro. Sem ela, o texto ditado é copiado e você mesmo o cola.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Pedir permissão';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'Neste sistema, o texto ditado é copiado para a área de transferência para você colar.';
+
+  @override
+  String get dictationHudInserted => 'Inserido';
+
+  @override
+  String get dictationHudCopied => 'Copiado. Cole onde precisar.';
+
+  @override
+  String get dictationHudNothingHeard => 'Nada foi captado';
+
+  @override
+  String get dictationHudCancel => 'Cancelar ditado';
+
+  @override
+  String get dictationHudStop => 'Parar e inserir';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut já é usado por outro app ou pelo sistema. Grave um atalho diferente.';
+  }
 
   @override
   String get desktopSectionLogin => 'Inicialização';
@@ -22597,7 +22694,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22692,6 +22789,59 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documentCanvasToolLaser => 'Ponteiro laser';
 
   @override
+  String get documentCanvasToolFill => 'Preenchimento';
+
+  @override
+  String get documentCanvasToolEmbed => 'Incorporação';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name é grande demais. O quadro aceita arquivos de até $megabytes MB.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enviando $count arquivos',
+      one: 'Enviando $count arquivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos enviados',
+      one: '$count arquivo enviado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent de $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'Aguardando';
+
+  @override
+  String get documentCanvasUploadPaused => 'Pausado';
+
+  @override
+  String get documentCanvasUploadPause => 'Pausar envio';
+
+  @override
+  String get documentCanvasUploadResume => 'Retomar envio';
+
+  @override
+  String get documentCanvasUploadCancel => 'Cancelar envio';
+
+  @override
   String get documentCanvasToolLock =>
       'Manter a ferramenta ativa após desenhar';
 
@@ -22757,9 +22907,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documentCanvasLink => 'Link';
 
   @override
-  String get documentCanvasEditPoints => 'Editar pontos';
-
-  @override
   String get documentCanvasLock => 'Bloquear';
 
   @override
@@ -22778,19 +22925,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documentCanvasOpacity => 'Opacidade';
 
   @override
-  String get documentCanvasFill => 'Preenchimento';
-
-  @override
   String get documentCanvasSolid => 'Sólido';
-
-  @override
-  String get documentCanvasFillHachure => 'Hachura';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Hachura cruzada';
-
-  @override
-  String get documentCanvasFillZigzag => 'Ziguezague';
 
   @override
   String get documentCanvasStrokeWidth => 'Espessura do traço';
@@ -22817,18 +22952,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Pontilhado';
 
   @override
-  String get documentCanvasSloppiness => 'Irregularidade';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Arquiteto';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Artista';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Cartunista';
-
-  @override
   String get documentCanvasEdges => 'Cantos';
 
   @override
@@ -22838,16 +22961,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documentCanvasRound => 'Arredondados';
 
   @override
-  String get documentCanvasBreakPolygon => 'Abrir polígono';
-
-  @override
   String get documentCanvasArrowType => 'Tipo de seta';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Cotovelo reto';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Cotovelo arredondado';
 
   @override
   String get documentCanvasArrowheadStart => 'Ponta inicial';
@@ -22868,32 +22985,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Triângulo';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Triângulo vazado';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Círculo';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Círculo vazado';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Losango vazado';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Pé de galinha: um';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Pé de galinha: muitos';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Pé de galinha: um ou muitos';
-
-  @override
   String get documentCanvasFont => 'Fonte';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Manuscrita';
 
   @override
   String get documentCanvasFontNormal => 'Normal';
@@ -22926,20 +23018,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'Meio';
 
   @override
-  String get documentCanvasLinkToElement => 'Vincular a um elemento';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Clique em um elemento para vinculá-lo';
-
-  @override
-  String get documentCanvasLinkedElement => 'Outro elemento neste quadro';
-
-  @override
   String get documentCanvasLinkEdit => 'Editar link';
-
-  @override
-  String get documentCanvasLinkRemove => 'Remover link';
 
   @override
   String get documentCanvasFindHint => 'Pesquisar no quadro';
@@ -23710,6 +23789,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
       'Nenhuma atividade foi registada para esta execução';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Atualize o servidor ligado e reinicie o respetivo processo cc_server.';
+
+  @override
   String get agentActivityWaiting => 'A aguardar atividade…';
 
   @override
@@ -23868,14 +23951,14 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Envie diagnósticos de falhas, erros e desempenho para nos ajudar a corrigir problemas mais rápido (apenas em versões de produção). Você pode alterar isso a qualquer momento em Definições → Privacidade.';
+      'Envie diagnósticos de falhas, erros e desempenho para nos ajudar a corrigir problemas mais rápido. Você pode alterar isso a qualquer momento em Definições → Privacidade.';
 
   @override
   String get usageAnalyticsTitle => 'Partilhar análises de utilização';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Todos os clientes deste servidor enviam eventos de utilização pseudonimizados (ecrãs, ações, contagens), apenas em versões de produção. Nunca nomes, conteúdo de mensagens, caminhos de ficheiros ou endereços de e-mail.';
+      'Todos os clientes deste servidor enviam eventos de utilização pseudonimizados (ecrãs, ações, contagens). Nunca nomes, conteúdo de mensagens, caminhos de ficheiros ou endereços de e-mail.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -23891,7 +23974,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Envie eventos de utilização pseudonimizados de todos os clientes deste servidor para sabermos que funcionalidades ajudam (apenas em versões de produção). Nunca nomes, conteúdo de mensagens, caminhos de ficheiros ou endereços de e-mail. Pode alterar isto a qualquer momento em Definições → Privacidade.';
+      'Envie eventos de utilização pseudonimizados de todos os clientes deste servidor para sabermos que funcionalidades ajudam. Nunca nomes, conteúdo de mensagens, caminhos de ficheiros ou endereços de e-mail. Pode alterar isto a qualquer momento em Definições → Privacidade.';
 
   @override
   String get deletePipelineRun => 'Eliminar execução do pipeline';
@@ -25105,7 +25188,16 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'O cc_server em execução é $serverVersion enquanto esta aplicação é $appVersion. Reinicie a aplicação para que ela use a versão mais recente do servidor integrado; em desenvolvimento, recompile-o com `dart build cli` em apps/cc_server.';
+    return 'O cc_server em execução é $serverVersion enquanto esta aplicação é $appVersion. Reinicie a aplicação para que ela use a versão mais recente do servidor integrado.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'O servidor ligado é anterior a esta aplicação';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'O cc_server ligado é $serverVersion enquanto esta aplicação é $appVersion. Atualize o servidor e reinicie o respetivo processo cc_server.';
   }
 
   @override
@@ -27194,17 +27286,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get documentCanvasTextAlignCenter => 'Centrar';
 
   @override
-  String get documentCanvasLinkToElement => 'Ligar a um elemento';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Clique num elemento para o ligar';
-
-  @override
   String get documentCanvasLinkEdit => 'Editar ligação';
-
-  @override
-  String get documentCanvasLinkRemove => 'Remover ligação';
 
   @override
   String get documentCanvasFindNoResults => 'Sem resultados';

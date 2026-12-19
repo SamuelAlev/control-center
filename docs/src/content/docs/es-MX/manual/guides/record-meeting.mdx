@@ -1,85 +1,78 @@
 ---
-title: Grabar y resumir una reunión
-description: Graba una llamada, obtén una transcripción y conviértela en notas, tareas y decisiones.
+title: Reuniones y calendario
+description: Graba llamadas con transcripción local y etiquetas de hablante, convierte los elementos de acción en tickets y sincroniza Google Calendar.
 slug: es-MX/manual/guias/grabar-reunion
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Consulta [Reuniones y transcripción](/es-MX/manual/conceptos/reuniones/) para saber cómo funciona.
+Graba reuniones directamente en Control Center para obtener una transcripción con etiquetas de hablante, notas estructuradas, elementos de acción y decisiones. Conecta **Google Calendar** para ver tu agenda, responder invitaciones (RSVP), crear o mover eventos, y unirte y grabar con un solo clic.
 
-## Antes de empezar
+## Grabar una reunión
 
-- **Espera al modelo de voz y reinicia el servidor.** El servidor descarga el modelo de voz seleccionado en el primer arranque, pero solo lo toma al iniciar. Sin él, la grabación falla con `Could not start recording on the host: …`. Para elegir otro modelo, ve a **Ajustes → Servidor → Modelos de voz y reuniones**; eso también requiere un reinicio.
-- Concede el permiso de **micrófono** cuando tu sistema operativo lo pida en la
-  primera grabación.
-- En **macOS 14.4+**, el audio del sistema no necesita controlador, pero el sistema operativo pide por segunda vez un permiso de _captura de audio_. Si lo deniegas, el inicio falla con `System-audio capture permission denied.` Por debajo de macOS 14.4 no hay captura de audio del sistema.
-- En **Linux**, `parecord` (pulseaudio-utils) o `pw-record` (pipewire) deben estar en el `PATH`. Sin ninguno de los dos, el inicio falla con `No system-audio capture tool found`.
+### Antes de tu primera grabación
 
-:::caution[Adónde va el audio de tu reunión]
-La grabación y la transcripción se ejecutan en el host del servidor, pero el resumen es una ejecución de agente normal: la transcripción completa y tus notas van al proveedor de modelos que use el agente que resume. Apunta ese agente a un proveedor local si la transcripción no debe salir de la máquina.
+- **Modelo de voz:** el servidor descarga tu modelo de voz en el primer arranque y lo carga al iniciar. Elige un modelo en **Ajustes → Servidor → Modelos de voz y reuniones** (reinicia después de cambiarlo).
+- **Permisos del sistema:** concede permiso de micrófono al grabar por primera vez. En **macOS 14.4+**, aprueba el segundo aviso de *captura de audio* para el audio del sistema. En **Linux**, instala `parecord` (`pulseaudio-utils`) o `pw-record` (`pipewire`).
+
+:::note[Privacidad]
+La captura de audio y la transcripción se ejecutan localmente en la máquina del servidor. Al resumir, la transcripción y tus notas se envían al proveedor de modelos del agente que resume; configura ese agente para usar un modelo local si las transcripciones deben quedarse en la máquina.
 :::
 
-## Iniciar una grabación
+### Capturar y resumir
 
-1. Abre **Reuniones** en la barra lateral.
-2. Haz clic en **Grabar reunión**.
+1. Abre **Reuniones** en la barra lateral y haz clic en **Grabar reunión**.
+   - En el escritorio, el audio del sistema se captura automáticamente. En el navegador, comparte una pestaña o pantalla con audio habilitado (Safari, Firefox y las pantallas completas de macOS suelen omitir el audio del sistema).
+2. Durante la llamada: escribe notas rápidas en **Tus notas**, elige una **Plantilla** para dar forma al resumen, usa **Pausar/Reanudar** o **Separar** la barra flotante (escritorio). La transcripción en vivo etiqueta **Tú** frente a **Otros**.
+3. Haz clic en **Detener y resumir**. La reunión muestra **Procesando** mientras se separan los hablantes y se resume, y luego cambia a **Hecho**.
 
-La grabación empieza de inmediato y captura tu micrófono más el audio del sistema, que lleva el de los demás participantes.
+Con **Detección automática de reuniones** activada (**Ajustes → Tú → Audio**), la app de escritorio detecta eventos activos del calendario o apps de llamadas en ejecución (Zoom, Webex) y ofrece **Reunión detectada → Grabar reunión**, y pregunta cuando la llamada parece haber terminado.
 
-En el navegador, el audio del sistema es un uso compartido de pantalla que debe incluir audio. Comparte una pestaña del navegador (o toda la pantalla) y activa el audio de la pestaña o del sistema en el selector. Safari, Firefox y el uso compartido de pantalla completa en macOS a menudo no pueden proporcionarlo.
+### Revisar el resumen
 
-### Deja que la app te ofrezca grabar
+Abre las pestañas **Notas**, **Transcripción**, **Tareas** y **Decisiones** para:
 
-Con **Detección automática de reuniones** activada (es la opción predeterminada, en **Ajustes → Tú → Audio**), la página **Reuniones** de la app de escritorio muestra **Reunión detectada** cuando hay un evento de tu calendario conectado en curso o cuando se ejecuta una app de videoconferencia como Zoom o Webex. Haz clic en **Grabar reunión** para empezar, o en **Descartar**. Mientras grabas, pregunta «Esta reunión parece haber terminado. ¿Detener la grabación?» cuando la llamada parece haber terminado.
+- **Renombrar a los hablantes** (y guardar un perfil de voz para que se etiqueten solos en futuras reuniones).
+- **Reproducir** audio, **Editar** campos, marcar como completados los elementos de acción o hacer clic en **Exportar** (archivo Markdown o portapapeles).
+- Haz clic en **Crear ticket** en cualquier elemento de acción para crear un ticket vinculado que puedas delegar a un agente.
+- **Vincular a evento**, o **Rehacer resumen** (solo en escritorio, al igual que cancelar una reunión en proceso).
 
-## Durante la reunión
+## Conectar Google Calendar
 
-- **Toma notas rápidas** en **Tus notas**. Se pasan más tarde al agente de resumen, así que apunta cualquier cosa que la transcripción pueda pasar por alto.
-- **Elige la plantilla de notas** en la fila **Plantilla**. Da forma al resumen de esta reunión, y una repetición posterior usa la misma plantilla.
-- **Pausar** y **Reanudar**. El audio se ignora mientras está en pausa.
-- **Separar** flota una pequeña barra de grabación sobre tus otras ventanas (en el escritorio). También se separa sola cuando cambias a otra app durante la grabación. Mantén pulsado su botón de detener para terminar la grabación.
-- La transcripción en vivo etiqueta tus palabras como **Tú** y las de todos los de la llamada como **Otros**.
+Las cuentas de calendario pertenecen a un espacio de trabajo y a un miembro, y se sincronizan cada dos minutos.
 
-:::note[Un hablante muy bajo puede no transcribirse]
-Se omite el audio que nunca supera un umbral de silencio, así que un hablante tenue o lejano puede no producir transcripción. Si el micrófono permanece en silencio mientras otros hablan, la pantalla advierte que tu micrófono podría estar silenciado.
-:::
+1. Abre **Calendario** en la barra lateral y haz clic en **Añadir cuenta de calendario** (también en **Ajustes → Tú → Perfil → Google Calendar**).
+2. Haz clic en **Conectar Google Calendar**, elige tu cuenta y aprueba el acceso al calendario.
+3. Si tu servidor usa **Control Center Connect**, escribe el código de 8 caracteres que aparece en el navegador (o deja que el enlace `control-center://` lo complete). Con la app de Google propia del servidor, el diálogo se cierra automáticamente.
 
-## Detener y resumir
+Repite el proceso para combinar varias cuentas de Google, y oculta calendarios individuales en la barra lateral.
 
-1. Haz clic en **Detener y resumir**.
-2. La reunión se abre marcada como **Procesando** mientras se separan los hablantes y se redacta el resumen.
-3. Cambia a **Hecho** por sí sola cuando el resumen está listo.
+### Administrar eventos y grabar desde Calendario
 
-## Revisar el resumen
+- **Reservar:** arrastra sobre la cuadrícula de tiempo (semana/día/mes) o haz clic en **+**.
+- **Mover / cambiar tamaño:** arrastra un evento o su borde inferior (solo eventos que organizas o de los que eres propietario).
+- **Responder / eliminar:** abre un evento para hacer clic en **Sí / Tal vez / No** o en el ícono de la papelera.
+- **Unirse y grabar (escritorio):** abre un evento del calendario (o haz clic en la alerta **Reunión a punto de empezar**) y haz clic en **Unirse y grabar** para abrir el enlace de la llamada, iniciar la grabación y vincular la reunión automáticamente.
 
-La reunión tiene las pestañas **Notas**, **Transcripción**, **Tareas** y **Decisiones**. Desde aquí puedes:
+<details>
+<summary>Volver a conectar, desconectar o usar tu propio cliente OAuth de Google</summary>
 
-- **Cambiar el nombre de los hablantes**: cambia `Person 1` por un nombre real, para una línea o para toda la reunión. Guarda el perfil de voz cuando se te pida, y el hablante se nombrará automáticamente en las reuniones futuras.
-- **Reproducir** la grabación desde la barra de reproducción.
-- **Editar** el título, las notas, las tareas y las decisiones, y marca las tareas como hechas a medida que las completas.
-- **Crear ticket** a partir de una tarea: crea un ticket nuevo con el título de la tarea y lo enlaza de vuelta a la fila. Asígnalo a un agente desde el propio ticket (consulta [Delegar trabajo a agentes](/es-MX/manual/guias/delegar-tickets/)).
-- **Vincular a evento** para adjuntar la reunión a un evento del calendario.
-- **Rehacer resumen** para una nueva pasada, por ejemplo después de cambiar el nombre de los hablantes.
-- **Exportar** la reunión como Markdown, a un archivo o al portapapeles.
+Si Google revoca el acceso o cambia el cliente de Google del servidor o la clave de Connect, aparece un aviso de **Volver a conectar**. Haz clic en **Volver a conectar** para volver a autorizar. Usa **Desconectar** en la barra lateral del calendario para borrar los eventos sincronizados y las credenciales guardadas.
 
-**Rehacer resumen** y detener una reunión en procesamiento solo están disponibles en el escritorio.
+**Usar tu propio cliente de Google (propietario del servidor):**
+1. En la [Google Cloud Console](https://console.cloud.google.com/apis/credentials), habilita la **Google Calendar API** y configura OAuth con los ámbitos `calendar.events`, `calendar.calendarlist.readonly`, `openid` y `email` (agrégate como usuario de prueba mientras la app no esté verificada).
+2. Crea un cliente OAuth de **Aplicación web** y copia la URI de redireccionamiento exacta de **Ajustes → Servidor → Inicio de sesión único → Aplicaciones de proveedor → Google → URL de callback** (`<server origin>/oauth/google/callback`).
+3. Pega el **Id de cliente** y el **Secreto de cliente** ahí, o coloca `GOOGLE_OAUTH_CLIENT_ID` y `GOOGLE_OAUTH_CLIENT_SECRET` en el archivo `.env` del servidor (nunca exportados en el entorno de la shell; en Docker, móntalo en `/app/bin/.env`).
 
-En la aplicación de escritorio, la reproducción y el sonido de todas las demás aplicaciones salen por el **Dispositivo de salida** que elijas en **Configuración → Tú → Audio**.
+**Cliente de Google propio de un espacio de trabajo (administrador del espacio de trabajo):** en **Ajustes → Espacio de trabajo → Integraciones → Control Center Connect**, elige **Usar mis propias apps**, haz clic en **Aplicar** y luego completa la tarjeta de la **app de Google Calendar**. Ten en cuenta que **Usar mis propias apps** también cambia GitHub, Linear y la búsqueda de GIF para ese espacio de trabajo.
 
-## Grabar directamente desde un evento del calendario
-
-Si has [conectado un calendario](/es-MX/manual/guias/conectar-calendario/), puedes omitir el inicio manual. Esto es exclusivo del escritorio.
-
-1. Abre el evento desde **Calendario**.
-2. Haz clic en **Unirse y grabar**. Un evento sin enlace de llamada muestra **Grabar reunión** en su lugar.
-
-Control Center abre el enlace de la llamada en tu navegador, inicia la grabación y la vincula al evento. La notificación **Reunión a punto de empezar** ofrece las mismas acciones **Unirse a la reunión** y **Unirse y grabar**.
+</details>
 
 ## Guías relacionadas
 
-- [Conectar un Google Calendar](/es-MX/manual/guias/conectar-calendario/)
-- [Delegar trabajo a agentes](/es-MX/manual/guias/delegar-tickets/)
+- [Tickets y proyectos](/es-MX/manual/guias/administrar-tickets/)
+- [Bandeja de entrada, notificaciones y novedades](/es-MX/manual/guias/clasificar-bandeja-de-entrada/)
+- [Alojar Control Center Connect](/es-MX/manual/guias/ejecutar-servidor-connect/)
 
 ## Conceptos relacionados
 
-- [Reuniones y transcripción](/es-MX/manual/conceptos/reuniones/)
+- [Reuniones y calendario](/es-MX/manual/conceptos/reuniones/)

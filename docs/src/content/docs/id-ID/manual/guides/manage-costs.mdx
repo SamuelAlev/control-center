@@ -1,67 +1,64 @@
 ---
-title: Kelola biaya
-description: Lihat berapa pengeluaran agen Anda, batasi run otonom, dan pangkas pemakaian token.
+title: Biaya, observabilitas, dan diagnostik
+description: Lacak dan batasi pengeluaran agen, periksa run yang berjalan dan log skrip, serta atasi masalah agen yang gagal dimulai.
 slug: id-ID/panduan-pengguna/panduan-praktis/kelola-biaya
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Setiap run agen mencatat tokennya dan perkiraan biayanya. Harga berasal dari katalog models.dev; model yang tidak dapat diberi harga oleh katalog, seperti model lokal, mencatat **$0** sementara jumlah tokennya tetap dicatat.
+Buka **Observabilitas** dari footer sidebar untuk memeriksa penggunaan, biaya, agen yang berjalan, evaluasi kualitas, dan eksekusi mode kode (membaca 2.000 run terbaru di server). Harga berasal dari models.dev (model tanpa harga atau lokal mencatat **$0**).
 
-## Lihat pengeluaran Anda
+**Chip penggunaan** di title bar juga menampilkan jendela kuota paket langsung dan saldo prabayar di seluruh akun terhubung.
 
-### Observabilitas
+## Tab Observabilitas
 
-Buka **Observabilitas** dari bagian bawah sidebar. Tab **Penggunaan** menampilkan total token dan aktivitas dari waktu ke waktu. Tab **Wawasan** adalah tampilan biaya utama:
-
-- Grafik aktivitas dan biaya, serta pembagian biaya antara agen utama, subagennya, dan penasihatnya
-- Agen dengan biaya tertinggi (sepuluh teratas, dengan sakelar untuk menampilkan semua). Pilih satu untuk memfilter sisa tab ke agen tersebut
-
-Tab lainnya, dan run mana yang dibaca hub, ada di [Baca Observabilitas](/id-ID/panduan-pengguna/panduan-praktis/observabilitas/).
-
-### Penggunaan paket penyedia
-
-Chip penggunaan di title bar menunjukkan berapa banyak dari setiap paket penyedia yang terhubung telah dipakai, atau saldo yang tersisa pada akun prabayar. Buka chip itu untuk melihat jendela penggunaan setiap akun dan kapan waktunya direset. Halaman penyedia di bawah **Pengaturan → Server → Penyedia model** dan panel tray menampilkan hal yang sama.
-
-### Run satu agen
-
-**Pengaturan → Ruang kerja → Agen** → pilih agen → **Log** mencantumkan run-nya. Tab ini tidak menampilkan biaya; gunakan tabel agen pada tab **Wawasan** untuk itu.
-
-## Batasi run otonom
-
-Run ini punya batas pengeluaran. Run yang Anda mulai dengan mengirim pesan tidak.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Run | Batas |
+| Tab | Yang ditampilkan |
 | --- | --- |
-| Segmen tujuan | 5 dolar, atau sisa anggaran tujuan jika lebih kecil |
-| Tujuan | 50 dolar kecuali Anda meneruskan `--budget <dollars>` |
-| Tinjauan tujuan | 2 dolar, atau sisanya, dibebankan ke tujuan |
-| Run yang dimulai jadwal atau pantauan | 5 dolar; jadwal berhenti pada batas biayanya sendiri (50 dolar kecuali Anda meneruskan `--budget`, atau bawaan ruang kerja) |
-| Tinjauan setelah tujuan, atau `/refine` | 1 dolar |
+| **Penggunaan** | Total token, rangkaian aktif, kalender aktivitas 1 tahun (Harian / Mingguan / Kumulatif), tren 7/30 hari, dan pembagian model |
+| **Wawasan** | Grafik biaya yang difilter berdasarkan rentang/agen/model/status/peran, **Biaya menurut peran** (utama / subagen / penasihat), **Model token (5 sumbu)**, agen teratas, daftar run, dan jumlah sinyal frustrasi yang hanya lokal |
+| **Langsung** | Agen yang berjalan dengan transkrip langsung + **Hentikan agen**, **Pekerja** & **Job** fleet, serta **Batas terkonfigurasi** / tujuan yang hanya lokal (hanya saran, tidak menghentikan run) |
+| **Kualitas** | Kampanye evaluasi skill, benchmark run terbaru (tingkat keberhasilan, **Biaya / tugas**, percobaan, laporan Markdown yang dapat disalin), dan suite evaluasi |
+| **Eksekusi kode** | Tombol kanan atas yang mencantumkan setiap skrip [mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/), dapat disaring berdasarkan hasil, run, atau agen |
 
-- Run yang memiliki batas berhenti saat belanja yang diberi harga mencapai batas tersebut.
-- Tujuan yang mencapai anggarannya berhenti pada **Anggaran habis** dan hanya dilanjutkan dengan anggaran yang lebih tinggi, yang hanya bisa diberikan oleh orang yang memulainya.
-- Run pipeline yang ditahan pada batas orkestrasinya menunggu sampai peminta menekan **Naikkan batas** di halaman run pipeline.
+## Batasi pengeluaran otonom dan pangkas penggunaan token
 
-## Pangkas pemakaian token
+Obrolan interaktif tidak memiliki batas keras. Run otonom menerapkan batas berikut:
 
-- **Padatkan percakapan panjang.** Ketik `/compact` untuk melipat riwayat lama menjadi ringkasan. Lihat [Riwayat percakapan](/id-ID/panduan-pengguna/konsep/riwayat-percakapan/).
-- **Pilih tingkat upaya.** **Upaya penalaran** milik agen (**Pengaturan → Ruang kerja → Agen**) menawarkan tingkat yang dipublikasikan oleh modelnya.
-- **Pilih model per agen.** Agen triase dapat berjalan dengan model yang murah, sementara agen arsitektur berjalan dengan model yang mahal.
-- **Cari run dengan jumlah token yang tidak wajar.** Buka transkrip apa pun yang tidak biasa di daftar run **Wawasan**. Penyebab umumnya adalah system prompt atau persona yang panjang, percakapan yang seharusnya sudah dipadatkan, dan tugas yang seharusnya dipecah menjadi beberapa tugas.
+| Jenis run | Batas default |
+| --- | --- |
+| Tujuan (`--budget <dollars>`) | $50 total ($5 per segmen, $2 per tinjauan dibebankan ke tujuan) |
+| Run jadwal / pantauan | $5 per run; batas jadwal $50 (atau `--budget` / default ruang kerja) |
+| Tinjauan pascatujuan atau `/refine` | $1 |
+
+Saat run yang memiliki batas mencapai plafonnya, run berhenti (**Anggaran habis** untuk tujuan; **Naikkan batas** pada run pipeline yang ditahan di batas orkestrasi).
+
+**Untuk mengurangi penggunaan token:** jalankan `/compact` pada obrolan panjang, turunkan **Upaya penalaran** per agen, gunakan model yang lebih murah untuk agen triase dan sintesis, dan periksa transkrip yang menyimpang di **Wawasan**.
+
+## Mendiagnosis agen
+
+Kerjakan dari atas ke bawah saat agen tidak merespons atau gagal:
+
+1. **Log run:** buka **Pengaturan → Ruang kerja → Agen → `<agent>` → Log → Lihat** untuk aliran event mentah (**Berhenti** / **Hentikan yang berjalan** mengendalikan run yang sedang berjalan).
+   - *Tidak ada run:* pesan tidak me-mention agen dengan `@` secara benar; periksa langkah 2.
+   - *Kesalahan langsung:* kegagalan peluncuran, kredensial yang hilang, atau *"Server ini tidak memiliki sandbox, jadi hanya pemiliknya yang dapat menjalankan agen di sini"* (lihat [Kebijakan guardrail dan sandbox](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)).
+   - *Macet berjalan:* hentikan run, lalu periksa **Lanjutan → Batas waktu diam (menit)**.
+2. **Probe backend:** **Pengaturan → Server → Penyedia model → Runner terdeteksi**. Klik **Segarkan** untuk memeriksa ulang `PATH` host server. (Aplikasi yang dijalankan lewat GUI mungkin melewatkan entri `PATH` yang hanya ada di shell.)
+3. **Kesehatan server:** **Pengaturan → Server → Koneksi & status**, atau `curl http://localhost:9030/healthz`.
+4. **Diagnostik host:** **Pengaturan → Server → Pemeliharaan → Diagnostik & privasi** menampilkan backend sandbox, status model embedding, dan **Level log**.
+
+### Perbaikan umum
+
+- **Tidak dapat push atau membuka PR:** `Control Center policy: …` berarti guardrail menolak tindakan tersebut atau persetujuan sudah kedaluwarsa (**Pengaturan → Ruang kerja → Izin agen**). Kesalahan kredensial berarti GitHub belum terhubung atau GitHub App belum dipasang di repositori tersebut.
+- **Server tidak bisa dijalankan:** pustaka native atau code mode runner hilang (tanpa fallback terdegradasi). Pasang ulang, atau jalankan `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Mode kode tidak tersedia (`repl` hilang):** periksa **Pengaturan → Ruang kerja → Mode kode** atau baris log startup `code_mode=…`.
+- **Tindakan diam-diam ditolak:** persetujuan yang tidak dijawab ditolak otomatis saat batas waktu habis.
 
 ## Panduan terkait
 
-- [Baca Observabilitas](/id-ID/panduan-pengguna/panduan-praktis/observabilitas/)
-- [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
-- [Kelola adapter dan model](/id-ID/panduan-pengguna/panduan-praktis/adapter/)
-- [Diagnosis agen](/id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen/)
-- [Konfigurasi agen](/id-ID/panduan-pengguna/referensi/konfigurasi-agen/)
+- [Penyedia model dan adapter](/id-ID/panduan-pengguna/panduan-praktis/adapter/)
+- [Tujuan jangka panjang](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)
+- [Guardrail dan kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)
 
 ## Konsep terkait
 
-- [Siklus hidup pengiriman agen](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/)
+- [Konteks alat dan mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/)
+- [Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/)

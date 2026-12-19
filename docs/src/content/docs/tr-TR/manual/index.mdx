@@ -1,13 +1,13 @@
 ---
 title: Giriş
-description: Control Center, çok ajanlı yazılım geliştirmenin kokpitidir.
+description: Control Center, AI ajanlarını, kod incelemelerini, biletleri, dokümanları ve toplantıları tek bir çalışma alanında bir araya getirir.
 slug: tr-TR/kilavuz
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center, bir YZ kodlama ajanları filosuna komuta etmenizi sağlar. Ajanları başlatın, gerçek zamanlı olarak çalışmalarını izleyin, PR'larını inceleyin; depoları, çalışma alanlarını ve entegrasyonları yönetin — yerel bir masaüstü uygulamasından, bir tarayıcıdan ya da telefonunuzdan.
+Control Center, sizin ve AI ajanlarının birlikte iş teslim ettiği bir çalışma alanıdır. Ajanlarla sohbet edin, biletleri takip edin, dokümanlar yazın, toplantıları kaydedin, pull request'leri inceleyin ve çok adımlı iş akışlarını masaüstünüzden, bir tarayıcıdan veya telefonunuzdan otomatikleştirin.
 
 <div className="docs-start not-content">
   <LinkButton href="/tr-TR/kilavuz/hizli-baslangic/" icon="right-arrow">Hızlı başlangıç</LinkButton>
@@ -16,30 +16,48 @@ Control Center, bir YZ kodlama ajanları filosuna komuta etmenizi sağlar. Ajanl
 
 ## Neler yapabilirsiniz
 
-- **Ajanlara mesaj gönderin**: alanlar, filoyu yönlendirmenin birincil yoludur. Bir ajanı @ ile anın; ajan depolarınızın kendi kopyasında çalışır, böylece birkaçı checkout'unuza dokunmadan paralel olarak kod yazıp inceleme yapabilir
-- **Büyük talepleri orkestre edin**: orkestratöre bir hedef verin, önerdiği tüm ekip planını bir kez onaylayın ve oluşturulan bir [pipeline](/tr-TR/kilavuz/kavramlar/pipelinelar/) bunu çalıştırır
-- **PR'ları inceleyin ve birleştirin**: yerleşik bir diff görüntüleyici, satır içi yorumlar ve YZ destekli incelemeyle
-- **Ajanlara tek kullanımlık makineler verin**: bir [rig](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/) tek kullanımlık bir VM'dir (bir tarayıcı, bir masaüstü, bir telefon ya da yalıtılmış bir terminal); ajan siz canlı izlerken onu sürer ve devralabilirsiniz.
-- **Akışları otomatikleştirin**: olaylarla ya da zamanlamalarla tetiklenen DAG tabanlı pipeline'lar kullanın
-- **Bilgiyi yönetin**: çalışma alanı kapsamlı bellek, olgular ve politikalar kullanın
-- **İşi takip edin**: satıcıdan bağımsız biletler, projeler ve devretmeyle
-- **Toplantıları kaydedin**: kendi makinelerinizde yakalama, transkripsiyon ve konuşmacı ayırmayla; ardından notlara, eylem öğelerine ve kararlara özetlenir
-- **Gününüzü görün**: Google Calendar eşitleme, RSVP, toplantı uyarıları ve kaydet-ve-bağla ile
-- **Telefonunuzdan işlem yapın**: onayları yanıtlamak, konuşmaları takip edip yönlendirmek, biletleri değerlendirmek ve PR'ları incelemek için sunucunuzla [eşleştirin](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/); bir şey sizi beklediğinde bildirim alırsınız.
-- **Ajanları Slack'ten yönetin**: bir çalışma alanını bir sohbet uygulamasına köprüleyin ve botu @ ile anın, bir Slack dizisinde yanıtlayın ya da bir slash komutuyla bilet açın — giden bir bağlantı üzerinden, yani genel bir uç nokta gerekmez
-- **Entegre olun**: GitHub, GitLab, Bitbucket, Linear, Slack ve Google Calendar ile; ayrıca diğer ajanlardan MCP üzerinden Control Center'ın kendi araçlarına ulaşın.
+<CardGrid>
+  <LinkCard
+    title="Alanlarda çalışın"
+    href="/tr-TR/kilavuz/nasil-yapilir/alanlar/"
+    description="Bir konu üzerinde ekip arkadaşlarınız ve ajanlarla sohbet edin. Kod değişiklikleri deponuzun yalıtılmış bir kopyasında gerçekleşir, bu yüzden yerel dosyalarınız güvende kalır."
+  />
+  <LinkCard
+    title="Dokümanlar, biletler ve toplantılar"
+    href="/tr-TR/kilavuz/nasil-yapilir/biletleri-yonetme/"
+    description="Markdown dokümanları ve beyaz tahtalar yazın, biletleri yönetin, Google Takvim'i eşitleyin ve konuşmacı etiketleri ile özetlerle toplantıları kaydedin."
+  />
+  <LinkCard
+    title="Pull request'leri inceleyin"
+    href="/tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme/"
+    description="Diff'leri inceleyin, AI kod incelemeleri çalıştırın, satır içi yorum yapın ve GitHub, GitLab veya Bitbucket PR'larını sekme değiştirmeden birleştirin."
+  />
+  <LinkCard
+    title="Otomatikleştirin ve orkestre edin"
+    href="/tr-TR/kilavuz/nasil-yapilir/plan-studio/"
+    description="Büyük istekleri onaylanmış planlara dönüştürün, uzun süreli hedefler belirleyin veya olay ve zamanlama tabanlı pipeline'ları çalıştırın."
+  />
+</CardGrid>
 
-## Yüklemek zorunda değilsiniz
+Ayrıca ajanlara uygulamaları canlı olarak test etmeleri için tek kullanımlık sanal makineler (**rig'ler**) verebilir, ajanları **Slack**'ten yönetebilir, onaylara **telefonunuzdan** yanıt verebilir ve harici araçları **MCP** üzerinden bağlayabilirsiniz.
 
-Aynı uygulama tarayıcınızda [app.usectrl.dev](https://app.usectrl.dev) adresinde çalışır. Her istemci, verilerinize sahip olan ve işi yapan bir sunucunun ince bir görüntüleyicisidir: masaüstü bu sunucuyu sizin için çalıştırabilir, web uygulaması ise sizin çalıştırdığınız bir sunucuya bağlanır. Bkz. [Kurulum](/tr-TR/kilavuz/kurulum/#tarayıcınızda-kullanın) ve [Dağıtım ve istemciler](/tr-TR/kilavuz/kavramlar/dagitim/).
+## Role göre başlayın
 
-## Sonraki adımlar
+- **Control Center'da yeniyseniz (PM'ler, tasarımcılar veya herkes):** [Hızlı başlangıç](/tr-TR/kilavuz/hizli-baslangic/) bölümünü izleyin, ardından [Alanlar](/tr-TR/kilavuz/nasil-yapilir/alanlar/), [Belgeler](/tr-TR/kilavuz/nasil-yapilir/belgeler/) ve [Toplantılar](/tr-TR/kilavuz/nasil-yapilir/toplanti-kaydetme/) bölümlerini keşfedin.
+- **Geliştiriciyseniz:** [Depoları ekleyin ve kodda arama yapın](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/), [ajanları paralel çalıştırın](/tr-TR/kilavuz/nasil-yapilir/paralel-ajanlar/) ve [pull request'leri inceleyin](/tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme/).
+- **Yöneticiler ve kendi sunucusunu barındıranlar:** [Bir sunucuyu kendiniz barındırın](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/), [korumaları yapılandırın](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/) ve [SSO'yu ayarlayın](/tr-TR/kilavuz/nasil-yapilir/sso-oidc/).
+
+## Masaüstü mü, tarayıcı mı?
+
+En basit kurulum için masaüstü uygulamasını kullanın (sunucuyu sizin için çalıştırır) ya da tarayıcınızda [app.usectrl.dev](https://app.usectrl.dev) adresini açıp çalıştırdığınız bir sunucuya bağlanın. Verileriniz her iki durumda da sunucunuzda kalır. Bkz. [Kurulum](/tr-TR/kilavuz/kurulum/) ve [Mimari ve dağıtım](/tr-TR/kilavuz/kavramlar/mimari/).
+
+## Kılavuzu keşfedin
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Kurulum" href="/tr-TR/kilavuz/kurulum/" description="İndirmeler, sistem gereksinimleri ve sunucunun nerede çalıştığı." />
-  <LinkCard title="Hızlı başlangıç" href="/tr-TR/kilavuz/hizli-baslangic/" description="Bir ajanın deponuz üzerinde çalışmasına giden en kısa eksiksiz yol." />
-  <LinkCard title="Öğreticiler" href="/tr-TR/kilavuz/ogreticiler/" description="İlk çalışma alanınızla başlayan, sırayla ilerleyen daha uzun dersler." />
-  <LinkCard title="Nasıl yapılır" href="/tr-TR/kilavuz/nasil-yapilir/" description="Tek seferde tek görev için tarifler: depo ekleyin, korumaları yapılandırın veya telefonunuzu eşleştirin." />
-  <LinkCard title="Kavramlar" href="/tr-TR/kilavuz/kavramlar/" description="Ürünün neden böyle çalıştığı; dağıtım ve istemcilerle başlar." />
-  <LinkCard title="Referans" href="/tr-TR/kilavuz/referans/" description="Rotalar, MCP araçları, klavye kısayolları ve sunucu CLI'si için eksiksiz tablolar." />
+  <LinkCard title="Kurulum" href="/tr-TR/kilavuz/kurulum/" description="İndirmeler, sistem gereksinimleri ve ilk açılış." />
+  <LinkCard title="Hızlı başlangıç" href="/tr-TR/kilavuz/hizli-baslangic/" description="Gerçek bir depoda ilk ajanınızı beş dakikada çalıştırın." />
+  <LinkCard title="Öğreticiler" href="/tr-TR/kilavuz/ogreticiler/" description="Sırayla ilerleyen dört kısa uygulamalı ders." />
+  <LinkCard title="Nasıl yapılır" href="/tr-TR/kilavuz/nasil-yapilir/" description="İş akışına göre gruplanmış adım adım tarifler." />
+  <LinkCard title="Kavramlar" href="/tr-TR/kilavuz/kavramlar/" description="Control Center'ın nasıl çalıştığına dair kısa açıklamalar." />
+  <LinkCard title="Referans" href="/tr-TR/kilavuz/referans/" description="Komutlar, araçlar, ayarlar, kısayollar ve sözlük." />
 </div>

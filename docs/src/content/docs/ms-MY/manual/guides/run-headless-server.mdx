@@ -1,25 +1,15 @@
 ---
-title: Jalankan pelayan tanpa kepala
-description: Jalankan binari `cc_server` tanpa kepala atau imej Docker-nya, gandingkan klien dengannya dan jadikannya boleh dicapai.
-dateModified: 2026-11-08
+title: Hoskan sendiri pelayan dan pekerja armada
+description: Jalankan cc_server melalui Docker atau binari, gandingkan dan sambungkan klien desktop atau web, dan lampirkan pelaksana armada cc_worker secara pilihan.
 slug: ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala
-sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
+sourceHash: 375a89ad3f83ba91bdf165709e5a527cbaa53f18
 ---
 
-Jalankan `cc_server` pada mesin yang sentiasa hidup, kemudian sambung kepadanya dari desktop, pelayar atau telefon anda. Pelayan berjalan tanpa kepala pada macOS, Linux atau Windows.
+Jalankan `cc_server` pada mesin yang sentiasa aktif supaya ejen terus berjalan apabila komputer riba anda tidur dan rakan sepasukan berkongsi satu pelayan. Sambung dari apl desktop, pelayar ([app.usectrl.dev](https://app.usectrl.dev)), atau telefon.
 
-## Jalankan dalam Docker (imej prabina)
+## Jalankan dengan Docker (disyorkan)
 
-Setiap keluaran menerbitkan tindanan pengehosan sendiri bagi empat imej GHCR — bahagian belakang, dua klien nipis statik dan geganti penggandingan pilihan — serta perkhidmatan log masuk pilihan `cc-connect` ([Jalankan pelayan Connect](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-connect/)). Pemasangan pengehosan sendiri tidak memerlukan semakan keluar sumber. Sematkan tag versi (`ghcr.io/samuelalev/<image>:0.0.20`) atau ikut `latest`.
-
-| Imej                                             | Apanya                                        | Menerbitkan     |
-| ------------------------------------------------- | -------------------------------------------- | ---------------- |
-| `ghcr.io/samuelalev/cc-server`                    | Bahagian belakang: pangkalan data, ejen, MCP, webhook | `-p 9030:9030`  |
-| `ghcr.io/samuelalev/cc-webapp`           | Klien web (nginx statik)                      | `-p 8080:8080`  |
-| `ghcr.io/samuelalev/cc-remote`        | PWA pendamping telefon (nginx statik)         | `-p 8081:8080`  |
-| `ghcr.io/samuelalev/cc-signaling-server`     | Geganti sambungan tersulit (pilihan)         | `-p 8788:8788`  |
-
-Keseluruhan tindanan sebagai fail compose:
+Pin tag versi (contohnya `:0.0.20`) atau gunakan `:latest`. Semua keadaan disimpan dalam `/data`.
 
 ```yaml
 services:
@@ -36,7 +26,7 @@ services:
     image: ghcr.io/samuelalev/cc-remote:latest
     ports: ["8081:8080"]
     restart: unless-stopped
-  signaling:
+  signaling: # optional fallback relay when clients cannot reach server directly
     image: ghcr.io/samuelalev/cc-signaling-server:latest
     ports: ["8788:8788"]
     restart: unless-stopped
@@ -45,145 +35,80 @@ volumes:
   cc_data:
 ```
 
-Sebelum anda mendedahkan mana-mana daripada ini melebihi loopback:
-
-- **Imej `cc-server` membawa `CC_SERVER_INSECURE=1`** supaya ia boleh mengikat `0.0.0.0`. Letakkan proksi songsang yang menamatkan TLS (Caddy, Traefik, nginx atau Cloudflare Tunnel) di hadapannya, atau pasang sijil, tetapkan `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` dan nyahtetapkan `CC_SERVER_INSECURE`. Setiap bendera ada pemboleh ubah persekitaran yang boleh anda tetapkan dengan `docker run -e …` atau `environment:`. Pada platform yang menyuntik `PORT` (Render, Fly), imej itu mendengar padanya.
-- **`/data` ialah satu-satunya keadaan.** Sandarkan volum dan kontena itu boleh dibuang.
-- **Rahsia pembekal masuk ke `.env` yang dilekapkan, tidak sekali-kali melalui `-e`.** Pelayan enggan bermula apabila
-  `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` atau `SLACK_*SECRET*` berada dalam
-  persekitaran prosesnya. Lekapkan fail itu sebagai baca sahaja pada `/app/bin/.env` (`-v /secure/cc.env:/app/bin/.env:ro`), atau
-  konfigurasikan apl dalam Tetapan.
-- **Gandingkan klien dari dalam imej** sebelum sambungan pertama (lihat [Gandingkan klien](#gandingkan-klien)):
-
+**Sebelum mendedahkan melebihi loopback:**
+- Letakkan proksi TLS terbalik (Caddy, Traefik, nginx, Cloudflare Tunnel) di hadapan, **atau** lekapkan sijil (`CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`) dan nyahtetapkan `CC_SERVER_INSECURE`.
+- Simpan rahsia pembekal (`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, `SLACK_*SECRET*`) dalam `/app/bin/.env` yang dilekapkan dan hanya boleh dibaca, **jangan sekali-kali** `-e` (pelayan enggan bermula jika ia dieksport dalam persekitarannya).
+- Gandingkan klien pertama anda:
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **Geganti isyarat ialah sandaran.** Telefon menggunakan laluan terus (LAN, tailnet atau `wss://`) apabila ia boleh dicapai. Langkau geganti jika klien anda sentiasa mencapai pelayan secara terus.
+## Jalankan binari dan mulakan pelayan
 
-## Bina daripada sumber
-
-Anda memerlukan [Dart SDK](https://dart.dev/get-dart) melalui [fvm](https://fvm.app), repositori ini, dan toolchain natif yang diminta oleh skrip staging (Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake dan pengkompil C++). Dari akar repositori:
+Muat turun arkib kendiri ([Pemasangan](/ms-MY/manual-pengguna/pasang/)) atau bina daripada sumber (`scripts/natives/build_natives.sh && scripts/build_server.sh`).
 
 ```bash
-scripts/natives/build_natives.sh
-scripts/build_server.sh
-```
-
-Pustaka natif diperlukan: pelayan yang dibina tanpanya enggan bermula dan menamakan pustaka yang hilang. Gunakan `scripts/build_server.sh` dan bukannya `dart build cli` biasa, yang meninggalkan alat media yang diperlukan pelayan. Fail boleh laku terletak di `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`; arahan di bawah mengandaikan folder itu ada pada `PATH` anda. [Arkib pelayan berdiri sendiri](/ms-MY/manual-pengguna/pasang/#pelayan-berdiri-sendiri) yang telah dibina berfungsi dengan cara yang sama.
-
-## Gandingkan klien
-
-Direktori data baharu tidak mempunyai peranti yang digandingkan, jadi cipta satu dengan subperintah `pair`. Ia boleh dijalankan sebelum permulaan pertama atau terhadap pelayan yang sedang berjalan:
-
-```bash
+# Mint a pairing key (30-day expiry; add --host <ip/dns> --client-url https://app.usectrl.dev for a web QR)
 cc_server pair --data-dir ./data --port 9030
-```
 
-Ia mencetak tiga nilai untuk ditampal ke dalam borang sambungan klien:
-
-```
-Connect a thin client (paste into its connect form):
-  Server      ws://localhost:9030/rpc
-  Device id   web-client
-  Pairing key <a freshly generated key>
-```
-
-Berikan `--host` dengan alamat yang akan disambungi oleh mesin lain, kerana `localhost` tidak boleh dicapai dari sana. Dengan `--client-url`, ia juga mencetak kod QR terminal yang boleh diimbas dan membuka klien web yang sudah diisi:
-
-```bash
-cc_server pair --data-dir ./data --port 9030 \
-  --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
-```
-
-Peranti itu milik pemilik pelayan. Penggandingan tidak pernah mencipta ruang kerja: klien pemilik mencipta yang pertama semasa onboarding. Kelayakan tamat tempoh selepas 30 hari; jalankan `pair` sekali lagi untuk `--device` yang sama bagi mengeluarkan yang baharu. Semua bendera `pair` ada dalam [rujukan CLI](/ms-MY/manual-pengguna/rujukan/cli-cc-server/#pair).
-
-:::caution[Kod QR ini bukan kod QR telefon]
-`--client-url` membina pautan untuk **klien web**. Aplikasi telefon **Remote** memerlukan kod QR yang ditempa daripada **Tetapan → Anda → Peranti anda** dalam klien yang sedang berjalan. Lihat [Gandingkan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/).
-:::
-
-Simpan kunci gandingan sebagai rahsia. Pada sambungan pertama, semak cap jari pelayan dengan sumber yang dipercayai; klien menolak pelayan yang identitinya berubah kemudian, jadi gandingkan semula melalui saluran yang dipercayai jika anda menggantikan pelayan.
-
-## Mulakan pelayan
-
-Pada loopback, iaitu semua yang diperlukan oleh klien pada mesin yang sama:
-
-```bash
+# Local loopback only
 cc_server --data-dir ./data --port 9030
-```
 
-Untuk mencapainya dari mesin lain, ikat setiap antara muka. Ikatan bukan
-loopback tanpa TLS **ditolak pada permulaan** (`Refusing to bind non-loopback
-address … without TLS`), jadi sediakan sijil:
-
-```bash
+# Public with TLS (non-loopback refuses to start without TLS or --insecure)
 cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
-```
 
-Atau tamatkan TLS dalam proksi songsang pada rangkaian persendirian yang dipercayai dan mulakan pelayan dengan `--insecure` di belakangnya:
-
-```bash
+# Behind a TLS-terminating reverse proxy
 cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` hanya menjejaskan pendengar luar: sesi klien sentiasa disulitkan hujung-ke-hujung. Di belakang proksi, NAT atau terowong, tetapkan `--public-url` kepada alamat yang disambungi oleh klien; ia lalai kepada ikatan tempatan. Untuk terowong yang diuruskan pelayan sendiri, lihat `--tunnel` dalam [rujukan CLI](/ms-MY/manual-pengguna/rujukan/cli-cc-server/#kebolehcapaian-dan-tls), atau aktifkan **Kongsi pelayan ini** dalam **Tetapan → Pelayan → Sambungan & status**.
+Gunakan `DART_VM_OPTIONS=--new_gen_semi_max_size=8` di bawah systemd atau launchd untuk mengekalkan RAM melahu yang rendah. Semak baris permulaan `cc_server exposure:` untuk `bind`, `tls`, `relay`, `tunnel`, `owner`, dan `sandbox=native|off|unavailable`.
 
-Pelayan berjalan sehingga `SIGINT`/`SIGTERM`. Letakkannya di bawah systemd atau launchd dengan `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, yang mengekalkan memori semasa melahu pada tahap rendah.
+- **Pilihan log masuk:** jalankan `cc_server connect status|enable --url …|disable` atau tetapkan `CC_CONNECT_URL` (`hosted`, `off`, atau URL).
+- **Asal web:** jika anda menghoskan `cc-webapp` sendiri, tambah asalnya ke `--allowed-origins` (lalai ialah `https://app.usectrl.dev` + loopback).
+- **Titik akhir:** `GET /healthz` adalah awam; `POST /mcp` dan `GET /sse` sentiasa memerlukan `Authorization: Bearer <token>`.
 
-### Baca baris permulaan
+## Sambungkan klien desktop atau web
 
-Baris yang bermula dengan `cc_server exposure:` menyatakan sejauh mana pelayan boleh dicapai (`bind`, `tls`, `relay`, `tunnel`), sama ada pemilik pelayan direkodkan (`owner`) dan bagaimana ejen berjalan pada mesin ini (`sandbox`):
+- **Apl desktop atau web baharu:** klik **Sambung ke pelayan**, masukkan URL `ws(s)://…/rpc` serta sama ada **kod jemputan** atau **id peranti + kunci pasangan** (di bawah **Guna kunci pasangan**). Atau gunakan **Tampal pautan pasangan** (pratonton pelayan sebelum menyambung).
+- **Tambah / tukar pelayan pada desktop:** buka **Tetapan → Pelayan → Sambungan & status → Tambah pelayan** (termasuk penemuan LAN/tailnet), kemudian klik **Tukar** (langsung, tanpa mula semula).
 
-- `sandbox=native`: setiap larian ejen dibalut dalam sandbox OS.
-- `sandbox=off`: anda memulakan pelayan dengan `--sandbox off`, jadi ejen setiap ahli berjalan tanpa sekatan pada mesin ini.
-- `sandbox=unavailable`: hos tiada bahagian belakang sandbox (Windows, atau Linux tanpa `bwrap` dan `socat`), jadi hanya larian ejen yang pemilik pelayan bertanggungjawab ke atasnya boleh bermula. Larian orang lain ditolak dengan "Pelayan ini tiada kotak pasir, jadi hanya pemiliknya boleh menjalankan ejen di sini."
+:::note[Ralat sambungan biasa]
+- **Penyemak imbas disekat:** tambah asalnya ke `--allowed-origins`.
+- **Identiti pelayan berubah:** klien mengunci cap jari pelayan; sahkan di luar jalur sebelum memasangkan semula.
+- **Port sedang digunakan:** hentikan mana-mana pelayan desktop tempatan atau luluskan `--port` yang lain.
+- **Bukan ahli ruang kerja ini:** minta jemputan daripada pentadbir ruang kerja.
+:::
 
-Lihat [Konfigurasi dasar kotak pasir](/ms-MY/manual-pengguna/panduan-cara/polisi-kotak-pasir/#semak-sama-ada-larian-ejen-anda-dikotak-pasirkan).
+## Lampirkan pekerja armada (`cc_worker`)
 
-## Sambungkan klien
+Pekerja armada melaksanakan tugas yang dipajak tanpa menyimpan keadaan kekal. Bina daripada keluaran yang sama dengan `cc_server`:
 
-- **Aplikasi desktop**: pada skrin larian pertama klik **Sambung ke pelayan**, atau tambah pelayan itu kemudian di **Tetapan → Pelayan → Sambungan & status**. Lihat [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/).
-- **Klien web**: buka [app.usectrl.dev](https://app.usectrl.dev) (atau salinan binaan web anda sendiri), klik **Sambung ke pelayan**, dan masukkan URL pelayan serta, di bawah **Guna kunci pasangan**, id peranti dan kunci penggandingan.
-- **Telefon**: gandingkan aplikasi **Remote** daripada klien yang sedang berjalan. Lihat [Gandingkan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/).
+:::note[Skop semasa]
+Penghantaran ejen biasa tidak menggunakan pekerja armada. Pekerja menjalankan `CC_JOB_COMMAND` bagi tugas `agentRun` (tanpa kotak pasir) dalam klon baharu; `pipelineStep`, `codeIndex`, dan `goldenRender` menjalankan probe `git`; `benchmark` dan `evalBatch` tidak disokong.
+:::
 
-`cc_server` tidak menyajikan bundle web (`GET /` mengembalikan 404). Hoskan klien web sendiri pada mana-mana hos HTTPS (imej `cc-webapp` melakukan ini) dan tambah asalnya pada `--allowed-origins`; lalainya hanya membenarkan `https://app.usectrl.dev`, serta loopback. Jika anda membina bundle web dengan tangan dan bukannya `scripts/build_web.sh`, sediakan fail sumber editor selepas itu dengan `node tool/stage_resource_assets.mjs build/web`.
-
-## Pilih cara orang log masuk
-
-Klien pertama yang bersambung sebagai pemilik pelayan akan ditanya bagaimana pelayan ini mendaftar masuk orang ke GitHub,
-Google Calendar dan Linear: **Gunakan aplikasi Control Center**, **Gunakan aplikasi saya sendiri**, atau **Gunakan pelayan
-Connect tersuai**. Dari terminal, pilihan yang sama ialah:
-
-```bash
-cc_server connect status --data-dir ./data
-cc_server connect enable --url https://connect.example.com --data-dir ./data
-cc_server connect disable --data-dir ./data
-```
-
-`CC_CONNECT_URL` (`hosted`, `off` atau URL) dalam persekitaran atau `.env` pelayan mengunci pilihan itu sebagai gantinya. Dengan **Gunakan aplikasi saya sendiri**, daftarkan setiap pembekal dalam **Tetapan → Pelayan → Daftar masuk tunggal → Apl penyedia**; **Cipta aplikasi GitHub saya** menyediakan GitHub dalam satu langkah. Lihat [Cipta GitHub App](/ms-MY/manual-pengguna/panduan-cara/github-app/) dan [Control Center Connect](/ms-MY/manual-pengguna/rujukan/connect/).
-
-Log masuk melalui Connect tidak memerlukan alamat awam untuknya. Log masuk melalui apl pelayan sendiri menghantar pelayar kembali ke pelayan, jadi tetapkan `--public-url` kepada alamat yang boleh dicapai oleh pelayar orang ramai. Pentadbir ruang kerja boleh mengatasi pilihan itu untuk satu ruang kerja di bawah **Tetapan → Ruang kerja → Integrasi**.
-
-## Sebelum anda mendedahkan port
-
-- **MCP memerlukan tokennya.** Setiap permintaan ke `POST /mcp` atau `GET /sse`, termasuk dari loopback, mesti menghantar `Authorization: Bearer <token>`. Pemilik pelayan membaca dan menjana semula tokennya dalam **Tetapan → Pelayan → Pelayan MCP**. Lihat [Gunakan pelayan MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/).
-- **`GET /healthz` adalah awam.** Ia melaporkan id pelayan, nama, cap jari identiti dan versi kepada sesiapa yang boleh mencapai port itu.
-
-Setiap bendera, pemboleh ubah persekitaran dan subperintah ada dalam [rujukan CLI `cc_server`](/ms-MY/manual-pengguna/rujukan/cli-cc-server/). Bendera yang tidak dikenali diabaikan secara senyap, jadi semak baris permulaan apabila bendera nampak tidak memberi kesan.
+1. **Bina:** `cd apps/cc_worker && fvm dart build cli` (binari di `build/cli/<os_arch>/bundle/bin/cc_worker`).
+2. **Gandingkan:** `cc_server pair --data-dir <dir> --device my-worker --label "Build box"` dan simpan kunci dalam fail yang terhad.
+3. **Jalankan:**
+   ```bash
+   ./build/cli/<os_arch>/bundle/bin/cc_worker \
+     --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
+   ```
+   Bendera pilihan: `--name`, `--max-jobs <n>` (lalai `4`), `CC_WORKER_CACHE` untuk direktori klon.
+4. **Urus:** buka **Pemerhatian → Langsung → Pekerja** untuk **Salirkan**, **Sambung**, **Tarik balik**, atau **Buang** pekerja dan periksa **Tugas**.
 
 ## Panduan berkaitan
 
-- [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/)
-- [Gandingkan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)
-- [Jalankan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pekerja-armada/)
+- [Apl telefon dan penggandingan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)
 - [Sandarkan dan pulihkan](/ms-MY/manual-pengguna/panduan-cara/sandarkan-dan-pulihkan/)
-- [Jalankan pelayan Connect](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-connect/)
+- [Hoskan Control Center Connect](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-connect/)
+- [Sambungkan klien dan pelayan MCP](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/)
 
 ## Konsep berkaitan
 
-- [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/)
-- [Kawalan jauh dan mudah alih](/ms-MY/manual-pengguna/konsep/kawalan-jauh/)
+- [Seni bina dan pengerahan](/ms-MY/manual-pengguna/konsep/seni-bina/)
+- [Rujukan CLI cc_server dan sandaran](/ms-MY/manual-pengguna/rujukan/cli-cc-server/)

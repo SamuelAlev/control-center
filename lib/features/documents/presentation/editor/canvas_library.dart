@@ -22,14 +22,14 @@ Future<void> loadCanvasLibrary() {
   if (_loaded) {
     return Future<void>.value();
   }
-  return _loading ??= Future.wait<void>([
-    editor.loadLibrary(),
-    preview.loadLibrary(),
-  ]).then<void>((_) {
-    _loaded = true;
-  }).whenComplete(() {
-    _loading = null;
-  });
+  return _loading ??=
+      Future.wait<void>([editor.loadLibrary(), preview.loadLibrary()])
+          .then<void>((_) {
+            _loaded = true;
+          })
+          .whenComplete(() {
+            _loading = null;
+          });
 }
 
 /// The Canvas editor constructor. Only after [loadCanvasLibrary] completed.
@@ -39,6 +39,7 @@ Future<void> loadCanvasLibrary() {
 DocumentCanvasEditorBuilder get canvasEditorBuilder =>
     ({
       key,
+      required workspaceId,
       required documentId,
       required title,
       required content,
@@ -46,12 +47,14 @@ DocumentCanvasEditorBuilder get canvasEditorBuilder =>
       required previewRevisionId,
       required canEdit,
       required onSaveContent,
-      onUploadPreviewBytes,
+      onUploadBlob,
+      uploads,
       onPreviewReady,
       initialViewport,
       onViewportChanged,
     }) => editor.DocumentCanvasEditor(
       key: key,
+      workspaceId: workspaceId,
       documentId: documentId,
       title: title,
       content: content,
@@ -59,7 +62,8 @@ DocumentCanvasEditorBuilder get canvasEditorBuilder =>
       previewRevisionId: previewRevisionId,
       canEdit: canEdit,
       onSaveContent: onSaveContent,
-      onUploadPreviewBytes: onUploadPreviewBytes,
+      onUploadBlob: onUploadBlob,
+      uploads: uploads,
       onPreviewReady: onPreviewReady,
       initialViewport: initialViewport,
       onViewportChanged: onViewportChanged,
@@ -67,9 +71,10 @@ DocumentCanvasEditorBuilder get canvasEditorBuilder =>
 
 /// The revision preview constructor. Only after [loadCanvasLibrary] completed.
 CanvasRevisionPreviewBuilder get canvasRevisionPreviewBuilder =>
-    ({key, required source, required semanticLabel}) =>
+    ({key, required workspaceId, required source, required semanticLabel}) =>
         preview.CanvasRevisionPreview(
           key: key,
+          workspaceId: workspaceId,
           source: source,
           semanticLabel: semanticLabel,
         );

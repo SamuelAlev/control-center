@@ -1,145 +1,89 @@
 ---
-title: Slash-commando’s
-description: Elk commando dat je in de composer kunt typen, wat het doet en waar het draait.
+title: Slash-commando’s, sneltoetsen en routes
+description: Composercommando’s, magische trefwoorden, sneltoetsen, toegankelijkheidsnotities en elke app-URL-route.
 slug: nl-NL/handleiding/referentie/slash-commandos
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-Commando’s die je in de composer van een ruimte typt. Ze vallen in drie groepen op basis van waar ze effect hebben, en dat verschil is belangrijk: een **lokaal** commando reist nooit als bericht mee, dus het verschijnt niet in het transcript en bereikt geen agent.
+## Slash-commando’s
 
-| Waar het draait | Wat dat betekent                                                                    |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Lokaal**      | Wordt in de client afgehandeld (of in een door de client gestarte serverop). Het commando reist nooit als bericht mee, dus geen enkele agent ziet het. |
-| **Zijdelings**  | Eén modelaanroep aan de serverkant over het gesprek. Het gesprek wordt niet gewijzigd. |
-| **Dispatch**    | Stelt een modus of richtlijn in voor de run die het bericht start.                   |
+**Lokaal** draait in de client (geen agent ziet het); **Zijdelings** draait één alleen-lezen modelaanroep zonder de geschiedenis te wijzigen; **Verzending** stelt modus of richtlijnen voor de run in.
 
----
+| Commando | Bereik | Wat het doet |
+| --- | --- | --- |
+| `/plan [request]` | Lokaal → verzending | Schakel het gesprek over naar alleen-lezen **Plan**-modus (een optionele prompt draait direct) |
+| `/goal [flags] <objective>` | Verzending | Start een duurzaam doel (`--budget`, `--max`, `--days`, `--check`, `--checker`, `--fresh`, `--unattended wait\|assume`; kale tekst opent het interview). Pauzeren en stoppen staan op de doelkaart, niet als slash-commando’s |
+| `/loop [every <interval>] [flags] <prompt>` | Verzending | Plan een terugkerende wekbeurt die nu start (minimaal 60 s; laat `every` weg voor een zelf-geplande cyclus van 1–60 min). Vlaggen: `--max`, `--days` (standaard 30), `--budget` |
+| `/schedule <when> [flags] <prompt>` | Verzending | Plan een latere wekbeurt (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Dezelfde vlaggen als `/loop` |
+| `/refine` | Dispatch | Korte alleen-lezen review met verbetervoorstellen onder **Geheugen → Verbeteringen** (max. 1 per 20 min per gesprek) |
+| `/vibe [task]` | Dispatch (ingebouwd) | Regiemodus: alleen-lezentools + 5 workerwerkwoorden die parallelle editors starten |
+| `/compact` | Lokaal → server | Vat oudere geschiedenis samen tot gecomprimeerde context (wacht tot de beurt is afgerond) |
+| `/shake [tool_output\|images\|all]` | Lokaal → server | Verwijder oude tooluitvoer of screenshots zonder modelaanroepen (standaard `tool_output`) |
+| `/context [agent]` | Lokaal | Open het tabblad contextverkenner (`Context · <name>`) met de tokenkosten per laag |
+| `/handoff [focus]` | Zijkanaal | Genereer een overdrachtsdocument voor een koude start |
+| `/btw <question>` | Zijkanaal | Beantwoord een zijvraag zonder die aan het transcript toe te voegen |
+| `/tree` | Lokaal | Open de vertakkingsnavigator om vanaf een eerder bericht verder te gaan of te vertakken |
+| `/export` | Lokaal | Sla een op zichzelf staand HTML-transcript op (`Documents/ControlCenter/exports/` of download) |
+| `/dump` | Lokaal | Kopieer het transcript als Markdown naar het klembord (redenering weggelaten) |
+| `/todo [subcommand]` | Lokaal | Open of beheer de checklist (`append`, `start`, `done`, `drop`/`rm`, `edit`, `copy`, `export`, `import`) |
+| `/skill:<name> [args]` | Dispatch (ingebouwd) | Pas een geïnstalleerde werkruimteskill toe (of `/skill:<repo>:<name>` voor reposkills) |
+| `/<custom> [args]` | Dispatch (ingebouwd) | Voer een Markdown-opdracht uit onder `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` of `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-## Een run sturen
+**Magische trefwoorden (ingebouwd harnas, op zichzelf staand in kleine letters buiten codeblokken):** `ultrathink` (maximale redeneerinspanning voor de beurt), `orchestrate` (parallelle delegatie + verificatie).
 
-### `/plan`
+## Sneltoetsen
 
-**Lokaal → dispatch.** Zet planmodus aan voor het gesprek: een volledig alleen-lezen worktree en een tooloppervlak dat beperkt is tot `read`. Een kale `/plan` zet alleen de modus om en reist nooit als bericht mee; met een prompt is de rest van de regel wat de run start.
+Druk in de app op `?` voor het spiekbriefje. `Cmd` = `⌘` op macOS, `Ctrl` op Windows/Linux. *(Webbrowsers reserveren `Cmd/Ctrl` + `T`, `W`, `N`, `1–9`.)*
 
-### `/goal [flags] <objective>`
+| Bereik | Sneltoets | Actie |
+| --- | --- | --- |
+| **Globaal** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | Opdrachtpalet / sneltoetsenoverzicht / Instellingen |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | Ongedaan maken / opnieuw (buiten tekstvelden) |
+| | `Cmd/Ctrl+Shift+T` | Thema wisselen (buiten ruimte- en PR-tabs, waar hij een gesloten tabblad opnieuw opent) |
+| | `Cmd/Ctrl+Shift+Alt+F` | Focusmodus wisselen |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | Wisselaar / vorige / volgende / werkruimte 1–9 |
+| **Postvak & pull-requestlijst** | `F` / `R` / `Enter` | Filtermenu / vernieuwen (pull-requestlijst) / geselecteerde PR openen |
+| **PR-detail & ruimte** | `Cmd/Ctrl+P` / `W` / `Shift+T` | Ga naar bestand / tabblad sluiten / gesloten tabblad opnieuw openen (tot 20) |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | Editor openen / zijbalk wisselen / dicteren / nieuwe ruimte |
+| | `J` / `K` / `Enter` | Volgende / vorige ruimte of bericht verzenden (opsteller) |
+| **Diff-viewer** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Volgend / vorig bestand / markeren als bekeken / samenvouwen / bestandslijst / zoeken (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
+| **Werkruimtekiezer** | `Cmd/Ctrl+N` / `Enter` | Nieuwe werkruimte / geselecteerde openen |
+| **Instellingen** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Zoeken / volgende / vorige pagina / nieuwe agent of repo / adapters opnieuw scannen |
+| **Nieuwsfeed** | `J` / `K` / `Enter` / `S` / `R` | Volgende / vorige / openen / bookmarken / vernieuwen |
+| **Profielen** | `R` / `/` / `Cmd/Ctrl+F` | Vernieuwen / zoekveld focussen |
 
-**Dispatch.** Start een duurzaam doel: de agent werkt aan het doel in segmenten, over herstarts heen, tot de server verifieert dat het klaar is, een persoon het sluit, of het een limiet bereikt. Zie [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/).
+**Toegankelijkheid:** volledige toetsenbordnavigatie (Tab/pijltjes/Home/End), `Escape` sluit menu's en dialogen, `Shift+F10` opent contextmenu's, `F6` zet de focus op de nieuwste melding, verminderde beweging en systeemtekstschaling worden gerespecteerd, twee-vingerswipe terug/vooruit op desktop.
 
-Als je `/goal` typt met eerst tekst, opent het **doelinterview** — een korte ronde die vraagt naar succescriteria die een beoordelaar zonder eigen oordeel kan vaststellen, de controles die moeten slagen, de grenzen van het bereik en stopvoorwaarden, en daarna een aparte controleur, nieuwe segmenten en het beantwoorden van zijn eigen vragen aanbiedt. Elke stap biedt **Overslaan en uitvoeren zoals geschreven**.
+## Routekaart
 
-Vlaggen mogen overal in het bericht staan: `--budget <dollars>` (het budget van het doel, standaard 50), `--max <N>` (een segmentlimiet), `--days <N>` (een deadline), `--check "<command>"` (maximaal 5), `--checker <agent>`, `--fresh` en `--unattended wait|assume`; [Een doel starten](/nl-NL/handleiding/gidsen/doel-nastreven/#een-doel-starten) legt uit wat elke vlag doet. Een onbekende of herhaalde vlag wordt geweigerd en het concept blijft in het invoerveld. De secties `## Success criteria`, `## Boundaries`, `## Stop conditions` en `## Checks` worden het contract van het doel.
+**Zonder prefix:** `/splash`, `/onboarding`, `/workspaces`, `/workspaces/:workspaceId` (→ `/inbox`).
 
-`/goal pause`, `/goal resume` en `/goal drop` zijn geen slash-commando’s. Pauzeren, hervatten en stoppen staan op de doelkaart in het paneel **Algemeen** van het gesprek en op het tabblad van het doel.
+**Werkruimteroutes** (onder `/workspaces/:workspaceId`):
 
-### `/loop [every <interval>] [flags] <prompt>`
+| Pad | Parameters | Scherm |
+| --- | --- | --- |
+| `/inbox` | — | Gecombineerd postvak |
+| `/spaces`, `/spaces/:spaceId` | `?m=`, `?tab=` | Ruimtes en diepe link naar bericht/tabblad |
+| `/documents`, `/mine`, `/shared`, `/trash`, `/:documentId` | — | Documenten en canvassen |
+| `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tickets en projecten |
+| `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | Pull-requestlijst, opsteller, workbench |
+| `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Pipelinelijst, startscherm, rundetail |
+| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
+| `/meetings`, `/record`, `/:meetingId` | — | Vergaderlijst, opnamescherm, verslag |
+| `/calendar`, `/calendar/:eventId` | — | Agenda-weergaven en detail van een afspraak |
+| `/newsfeed`, `/newsfeed/article/:articleId` | — | Feeds en lezer |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Gebruik, Inzichten, Live, Kwaliteit, scripts |
+| `/users/:login`, `/teams/:organization/:slug` | — | GitHub-gebruikers- en teamprofielen |
+| `/api-keys` | — | API-sleutels (alleen URL) |
 
-**Dispatch.** Maakt een schema dat de agent nu met de prompt wekt, en daarna opnieuw: elk interval (minimaal 60 seconden), of, zonder `every`, na een vertraging die de agent elke keer kiest (1 tot 60 minuten). `--max <N>` begrenst de runs, `--days <N>` beëindigt het (standaard 30 dagen), `--budget <dollars>` begrenst de uitgaven. Zie [Schema's en wekbeurten](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/).
+**Instellingsroutes** (`/settings` → `/settings/you/profile`):
 
-### `/schedule <when> [flags] <prompt>`
-
-**Dispatch.** Maakt een schema dat de agent later wekt: `in 2h`, `at 09:00` (de eerstvolgende zodanige tijd in de tijdzone van de werkruimte), `at <ISO time>` of `cron "0 9 * * 1-5"` (de aanhalingstekens zijn optioneel). Neemt dezelfde `--max`, `--days` en `--budget` als `/loop`. Het wacht op zijn eerste tijdstip.
-
-### `/refine`
-
-**Dispatch.** Vraagt om een korte alleen-lezen review van het werk in het gesprek, die verbeteringen aan geheugen, beleid, agentnotities of skills kan voorstellen. Voorstellen wachten op het tabblad **Verbeteringen** van [**Instellingen → Werkruimte → Geheugen**](/nl-NL/handleiding/gidsen/geheugen-beheren/#verbeteringen-beoordelen) tot iemand ze accepteert. Hoogstens één review per gesprek elke 20 minuten.
-
-`/goal`, `/loop`, `/schedule` en `/refine` werken alleen in een bericht dat je zelf typt, op beide adapters; vanuit een agent, een pipeline of een wekbeurt is dezelfde tekst een gewoon bericht. Een `/goal`, `/loop` of `/schedule` die niet gelezen kan worden, houdt je concept vast, en een regel boven de tekst in de composer zegt wat er mis is.
-
-### `/vibe [task]`
-
-**Dispatch. Alleen ingebouwde harness.** Maakt van de sessie een **regisseur**: zijn eigen tools beperken zich tot `read` plus vijf worker-werkwoorden, en achtergrondworkers doen het bewerken. Zie [Achtergrondworkers sturen](/nl-NL/handleiding/gidsen/achtergrondworkers-sturen/).
-
----
-
-## Context beheren
-
-### `/compact`
-
-**Lokaal → server.** Vouwt oudere geschiedenis samen tot een verankerde samenvatting en gaat verder op de gecomprimeerde context. Het neemt geen argument. Terwijl een agent nog werkt, wordt het geweigerd met „Er werkt nog een agent. Comprimeer wanneer de beurt is afgerond.“
-
-### `/shake [target]`
-
-**Lokaal → server.** Gooit zware inhoud weg **zonder** samen te vatten: geen modelaanroep, elk woord blijft behouden, alleen de bulk die toch niemand opnieuw zou lezen wordt gewist.
-
-| Doel          | Wat er wegvalt                    |
-| ------------- | --------------------------------- |
-| `tool_output` | Gebeurtenisloze oudere toolresultaten (standaard) |
-| `images`      | Oude schermafbeeldingen, waarbij de tekst behouden blijft |
-| `all`         | Beide                             |
-
-### `/context [agent]`
-
-**Lokaal.** Opent de contextverkenner voor de agent van dit gesprek in een eigen
-tabblad: elk segment en onderdeel van zijn contextvenster — systeemprompt, skills,
-contextbestanden, toolschema’s, geschiedenis en afbeeldingen — met wat elk kost en
-de letterlijke inhoud erachter.
-
-In een ruimte met **meer dan één agent** opent een kale `/context` het venster dat de contextmeter in de koptekst uitleest — de agent die hier het laatst heeft gewerkt, degene wiens bericht onderaan het spoor staat — en het tabblad is gelabeld als `Context · <name>`, zodat duidelijk is van wie het is. Noem een andere naam om te wisselen: `/context qa` (de `@` is optioneel). Een getypte naam moet exact overeenkomen.
-
----
-
-## Vragen stellen over het gesprek
-
-Deze gebruiken één modelaanroep en **veranderen het gesprek nooit**.
-
-### `/handoff [focus]`
-
-**Zijdelings.** Schrijft een overdrachtsdocument voor wie het werk er koud oppakt: wat de taak is, wat er is geleerd, wat er nog rest.
-
-### `/btw <question>`
-
-**Zijdelings.** Beantwoordt een vraag over het werk tot nu toe zonder de vraag of het antwoord aan het transcript toe te voegen.
-
----
-
-## Navigeren en exporteren
-
-### `/tree`
-
-**Lokaal.** Opent de taknavigator: waar het gesprek zich splitste, welk pad het nu volgt, en hoe je terugkomt bij een pad dat je hebt verlaten. Zie [Een gesprek vertakken](/nl-NL/handleiding/gidsen/gesprek-vertakken/).
-
-### `/export`
-
-**Lokaal.** Schrijft het gesprek naar een op zichzelf staand HTML-bestand — inklapbare toolkaarten, geen stylesheet, geen script, geen imagehost. Komt terecht in `Documents/ControlCenter/exports/` op desktop en wordt gedownload op het web.
-
-### `/dump`
-
-**Lokaal.** Kopieert het transcript als markdown naar het klembord, met toolaanroepen in inklapbare blokken. Redeneringen worden bewust weggelaten.
-
----
-
-## Al het overige
-
-### `/todo [subcommand]`
-
-**Lokaal.** Bekijkt en bewerkt de opgeslagen checklist van het gesprek. Een kale `/todo` opent de editor. Subcommando’s: `append`, `start`, `done`, `drop` (alias `rm`), `edit`, `copy`, `export`, `import`.
-
-### `/skill:<name> [args]`
-
-**Dispatch. Alleen ingebouwde harness.** Past een geïnstalleerde skill toe.
-
-### `/<your-command> [args]`
-
-**Dispatch. Alleen ingebouwde harness.** Elk markdown-bestand onder `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` of `.opencode/commands` in de repo. Een genest `foo/bar.md` is ook bereikbaar als `foo:bar`.
-
-Sjablonen: `$1`, `$@`, `$@[start:length]` en `$ARGUMENTS`; zonder plaatshouder worden de argumenten aan de hoofdtekst toegevoegd. De hoofdtekst van het commando vervangt je bericht; frontmatter zoals `allowed-tools` of `model` verandert het model of het toolvlak van de run niet. Repocommando’s verschijnen niet in de automatische aanvulling van de composer.
-
----
-
-## Magische trefwoorden
-
-Geen commando’s. Op de ingebouwde harness hangt een losstaand woord in kleine letters, waar dan ook in een prompt, een verborgen instructie aan die beurt.
-
-| Woord         | Effect                                                             |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | Maximale redeneerinspanning voor de beurt                          |
-| `orchestrate` | Delegeer onafhankelijk werk parallel en verifieer elke fase        |
-
-`orchestrate,` komt overeen; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` en `orchestrate()` niet, en woorden binnen omheinde codeblokken, inline code en XML-secties worden genegeerd.
+- **Jij:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
+- **Werkruimte:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Server:** `connection`, `sso` *(eigenaar)*, `providers` (`?adapter=`), `mcp` *(eigenaar/beheerders)*, `voice`, `rigs`, `sandbox`, `people` *(eigenaar)*, `audit` *(eigenaar/beheerders)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Zie ook
 
-- [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/)
-- [Planmodus gebruiken](/nl-NL/handleiding/gidsen/planmodus/)
-- [Een doel nastreven](/nl-NL/handleiding/gidsen/doel-nastreven/)
-- [Gespreksgeschiedenis](/nl-NL/handleiding/concepten/gespreksgeschiedenis/)
+- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
+- [Personaliseer de app](/nl-NL/handleiding/gidsen/focusmodus/)
+- [Werkruimtes en multiplayer](/nl-NL/handleiding/concepten/werkruimtes/)

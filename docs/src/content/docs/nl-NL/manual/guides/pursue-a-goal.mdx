@@ -1,127 +1,71 @@
 ---
-title: Een doel nastreven
-description: Geef een agent een doel waar hij over runs en herstarts heen aan blijft werken, bepaal wat klaar betekent en bepaal wanneer het af is.
+title: Langlopende doelen
+description: Geef een agent een doel dat hij over begrensde runs en herstarts heen nastreeft totdat checks en review bevestigen dat het af is.
 slug: nl-NL/handleiding/gidsen/doel-nastreven
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-Een doel is werk waar een agent aan blijft werken totdat aan wat klaar betekent is voldaan. De agent werkt in **segmenten**: begrensde runs die de server na elkaar start, ook over herstarts heen, totdat het doel is geverifieerd, een persoon het sluit of het een limiet bereikt. De agent kan een doel niet sluiten door te zeggen dat het klaar is.
+Een **doel** is werk dat een agent blijft nastreven over begrensde runs (**segmenten**) en serverherstarts heen, totdat verificatiechecks en een review bevestigen dat het af is, een persoon het sluit, of een limiet is bereikt. Een agent kan een doel niet sluiten door simpelweg te beweren dat het af is.
 
 ## Een doel starten
 
-Typ `/goal` en het doel in het invoerveld van een gesprek:
+Typ `/goal` in een gesprekscomposer (alleen `/goal` opent een begeleid interview):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Typ `/goal` met eerst tekst om het interview over het doel te openen. Elke stap kan worden overgeslagen.
-
 | Vlag | Betekenis |
 | --- | --- |
-| `--budget <dollars>` | Hoeveel het hele doel mag uitgeven. Standaard 50 dollar |
-| `--max <N>` | Het grootste aantal segmenten dat het doel mag nemen. Standaard geen limiet |
-| `--days <N>` | Een deadline, zoveel dagen vanaf nu |
-| `--check "<command>"` | Een commando dat moet slagen voordat het doel af kan zijn, uitgevoerd in de worktree. Herhaal voor meer, maximaal 5 |
-| `--checker <agent>` | Een andere agent die de bewering controleert dat het doel klaar is, op naam of id |
-| `--fresh` | Start elk segment zonder de geschiedenis van het gesprek, alleen vanuit het doel en de notities erbij |
-| `--unattended wait` of `--unattended assume` | Wat er met de vragen van de agent gebeurt als niemand antwoordt (zie [Als niemand antwoordt](#als-niemand-antwoordt)) |
+| `--budget <dollars>` | Totaal uitgavenplafond (standaard `$50`) |
+| `--max <N>` | Max. segmenten (standaard onbeperkt) |
+| `--days <N>` | Deadline, zoveel dagen vanaf nu |
+| `--check "<cmd>"` | Commando dat moet slagen voordat het werk wordt afgerond (max. 5; wordt uitgevoerd in de worktree-sandbox) |
+| `--checker <agent>` | Een andere agent die de bewering controleert dat het doel klaar is (naam of id) |
+| `--fresh` | Start elk segment alleen vanuit het doel en de doelnotities, zonder chatgeschiedenis |
+| `--unattended wait` \| `assume` | Of er bij onbeantwoorde vragen wordt gepauzeerd, of na 10 minuten wordt aangenomen |
 
-- Een onbekende vlag, een herhaalde vlag, een ongeldige waarde en meer dan 5 controles worden geweigerd. Je concept blijft staan, en de regel erboven zegt waarom.
-- Een agent werkt in een werkruimte aan één doel tegelijk. Een tweede `/goal` voor dezelfde agent wordt geweigerd zolang het eerste actief is.
+Eén actief doel per agent per werkruimte. Je kunt gestructureerde secties opnemen (`## Success criteria` tot 12, `## Boundaries`, `## Stop conditions` en `## Checks`, tot 5, standaard 300 s / maximaal 1.800 s, of `environment task <name>`).
 
-### Wat klaar betekent
+## Hoe een doel voortgang boekt en eindigt
 
-Het doel kan secties bevatten die het contract van het doel worden:
+Na elk segment controleert de server de voortgang:
 
-```text
-/goal make the importer handle files over 2 GB
+- **Voortgang geboekt:** het volgende segment start.
+- **Wacht op een ingestelde wekbeurt** (schema, bewaking, vraag of gedelegeerd ticket): het doel wacht erop.
+- **Geen voortgang (3 achter elkaar):** pauzeert (*Geen voortgang in de laatste segmenten*).
+- **Mislukt (3 achter elkaar):** laat het doel mislukken.
+- **Een persoon gevraagd:** pauzeert (**Heeft een persoon nodig**).
+- **Gebruikslimiet van een provider bereikt** (met resettijd binnen 7 dagen): pauzeert zonder strike en hervat 30 s na de reset.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+Wanneer de agent `complete_goal` aanroept met bewijs:
 
-## Boundaries
-- Don't change the public API
+1. **Checks worden uitgevoerd** in een sandbox (nooit op de kale host; als er geen sandbox bestaat, wacht het doel op een persoon).
+2. **Een reviewer beoordeelt** het resultaat (de checker van het doel, de checker van de ruimte of de agent zelf; zelfreview wordt gemarkeerd als **Door zichzelf geverifieerd**). Een checker bij een andere provider voorkomt blinde vlekken.
+3. **Oordeel:** *Klaar* voltooit het doel. *Niet klaar* stuurt bevindingen terug naar de agent (na 3 afwijzingen of een onzeker oordeel wacht het doel op jou).
 
-## Stop conditions
-- A migration would drop data
+## Volgen, besturen en regels zonder toezicht
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Volg de voortgang op de kaart **Doelen** in het paneel **Algemeen**, op het volledige tabblad **Doel** (**Nu**, **Wat klaar betekent**, **Verificatie**, **Schema's en wekbeurten**), of in het **Postvak in**.
 
-- **Succescriteria**: maximaal 12, elk maximaal 300 tekens.
-- **Controles**: maximaal 5. Een controle draait in de worktree of als benoemde taak van de [omgeving](/nl-NL/handleiding/gidsen/omgevingen/) van de space. Elke controle heeft standaard 300 seconden en maximaal 1.800.
-
-Een doel zonder criteria laat de agent beslissen wanneer het klaar is, en een doel zonder controle vertrouwt alleen op review.
-
-## Hoe een doel doorgaat
-
-Na elk segment bepaalt de server wat er daarna komt, op basis van wat het segment heeft gedaan:
-
-- **Het heeft voortgang geboekt.** Het volgende segment begint.
-- **Het wacht op iets dat het zelf heeft opgezet**: een schema, een bewaking, een vraag aan een andere agent of een gedelegeerd ticket. Het doel wacht erop.
-- **Het heeft geen voortgang geboekt.** Na 3 segmenten zonder voortgang pauzeert het doel: **Geen voortgang in de laatste segmenten.**
-- **Het is mislukt.** Na 3 mislukkingen achter elkaar mislukt het doel.
-- **Het heeft een persoon iets gevraagd.** Het doel blijft staan tot iemand antwoordt: **Heeft een persoon nodig**.
-
-Het doel stopt ook bij zijn budget (**Budget uitgeput**), zijn segmentlimiet of zijn deadline.
-
-## Wanneer de agent zegt dat het klaar is
-
-De agent beweert dat het doel klaar is, met bewijs voor elk criterium. Daarna:
-
-1. **De server voert de controles uit** in een sandbox, nooit rechtstreeks op de machine van de server. Zonder sandbox op de server stopt het doel met **Er is geen sandbox beschikbaar om de controles uit te voeren.**
-2. **Een reviewer kijkt naar het resultaat**, wanneer alle controles zijn geslaagd of er geen zijn. De reviewer is de controleur van het doel, anders die van de space, anders de eigen agent van het doel. Die antwoordt dat het doel klaar is, niet klaar, of dat hij het niet kan bepalen.
-3. **Klaar**: het doel is voltooid. **Niet klaar**: de agent krijgt de bevindingen van de reviewer en werkt door. Na 3 rondes die niet klaar zijn, of wanneer de reviewer het niet kan zeggen, wacht het doel op jou: **Wacht op review: het zegt dat het klaar is, en niets heeft dat bevestigd**.
-
-Een checker bij een andere provider dan de agent van het doel deelt minder waarschijnlijk zijn blinde vlekken. Zonder aparte checker beoordeelt de agent zijn eigen werk, en het doel noteert **Zelf geverifieerd (geen aparte checker)**.
-
-## Een doel volgen
-
-- **In het gesprek**: de doelkaart in de sectie **Doelen** van het paneel **Algemeen** toont de wachtstand, het segment, de uitgaven ten opzichte van het budget, de resterende tijd, wat klaar betekent, de controles en het laatste oordeel.
-- **Het doeltabblad**: open de kaart om het doel te zien als tabblad in zijn space, met **Nu**, **Wat klaar betekent**, **Verificatie** (de claim, elke controle met zijn uitvoer, de review per criterium) en **Schema's en wekbeurten**.
-- **De inbox**: een doel dat op review wacht of jou nodig heeft, verschijnt daar.
-
-## Een doel wijzigen of stoppen
-
-| Actie | Wie kan |
-| --- | --- |
-| **Doel pauzeren**, **Doel stoppen** | Iedereen met toegang tot de space |
-| **Doel hervatten**, **Budget verhogen** | Alleen de persoon die het doel is gestart (een werkruimtebeheerder voor een doel dat niemand heeft gestart) |
-| **Afronden goedkeuren** | Iedereen met toegang tot de space, zolang het doel op review wacht. Een doel dat een pipeline is gestart: alleen de persoon die die run is gestart (een werkruimtebeheerder wanneer niemand dat deed) |
-
-- **Afronden goedkeuren** sluit het doel als klaar op jouw woord. Het doel noteert **Gesloten door een persoon zonder geslaagde controle**.
-
-## Als niemand antwoordt
-
-Wanneer een segment een persoon een vraag stelt of om een goedkeuring vraagt en niemand antwoordt, wacht het verzoek standaard 72 uur. Daarna telt een goedkeuring als geweigerd, een vraag als onbeantwoord, en pauzeert het doel: **Een vraag of goedkeuringsverzoek aan een persoon is onbeantwoord.** Een werkruimtebeheerder stelt de tijd in (1 uur tot 7 dagen) onder **Instellingen → Werkruimte → Schema's → Als niemand antwoordt**.
-
-Met `--unattended assume` zegt de agent zijn aanname en gaat door na 10 minuten zonder antwoord, wanneer zijn stopvoorwaarden dat toestaan.
-
-## Gebruikslimieten en herstarts
-
-- **Een gebruikslimiet van de provider.** Wanneer een segment stopt bij de gebruikslimiet van een provider en de provider zegt wanneer die wordt gereset (binnen 7 dagen), pauzeert het doel zonder strafpunt: **Gepauzeerd bij de gebruikslimiet · wordt hervat** om een tijdstip. Het gaat door 30 seconden na de reset.
+- **Pauzeren / Stoppen:** iedereen met toegang tot de ruimte.
+- **Hervatten / Budget verhogen:** de persoon die het doel is gestart (of de werkruimtebeheerder voor doelen zonder eigenaar).
+- **Afronding goedkeuren:** iedereen met toegang tot de ruimte terwijl het op review wacht (aanvrager of beheerder voor doelen die door een pipeline zijn gestart). Legt vast: *Gesloten door een persoon zonder geslaagde check*.
+- **Als niemand antwoordt:** door de server gestarte runs wachten standaard **72 uur** (een beheerder stelt 1 u tot 7 d in onder **Instellingen → Werkruimte → Schema's**), daarna weigeren of pauzeren. Met `--unattended assume` formuleert de agent na 10 minuten een aanname als de stopvoorwaarden dat toestaan.
 
 ## Verbeteringen na een doel
 
-Nadat een doel de verificatie heeft doorstaan, kan een korte alleen-lezen review (maximaal 1 dollar) verbeteringen voorstellen: een feit voor het geheugen, een beleid, een notitie over de agent of een wijziging in een skill. Typ `/refine` om dezelfde review van het werk in het gesprek te vragen.
+Na geslaagde verificatie (of bij `/refine`) kan een korte review met alleen-lezen rechten (max `$1`) geheugenfeiten, beleid, agentnotities of skill-wijzigingen voorstellen onder **Instellingen → Werkruimte → Geheugen → Verbeteringen**. Er verandert niets totdat het wordt geaccepteerd (skill-wijzigingen en werkruimtebeleid vereisen een beheerder; skill-wijzigingen vereisen eerst een evaluatie).
 
-Voorstellen verschijnen onder **Instellingen → Werkruimte → Geheugen**, op het tabblad **Verbeteringen**.
+Doelen kunnen ook binnen pipelines draaien met de stap **Pursue a goal** (`goal.pursue`).
 
-- Een voorstel verandert niets totdat iemand het accepteert.
-- Een wijziging aan een skill, of aan een beleid voor de hele werkruimte, heeft een werkruimtebeheerder nodig (**Een beheerder beslist**).
-- Een skill-wijziging heeft eerst een evaluatie nodig: druk op **Evaluatie uitvoeren** om hem te vergelijken met de huidige skill.
+## Gerelateerde gidsen
 
-## In een pipeline
+- [Schema's en wekbeurten op gebeurtenissen](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/)
+- [Skills en werkruimtegeheugen](/nl-NL/handleiding/gidsen/skills-beheren/)
+- [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
 
-Een pipeline kan een doel starten met de stap **Pursue a goal** (`goal.pursue`). De stap wacht tot het doel eindigt en geeft de samenvatting en het oordeel door. Zie [Pipeline-stapsoorten](/nl-NL/handleiding/referentie/pipeline-stappen/).
+## Gerelateerde concepten
 
-## Zie ook
-
-- [Schema's en wekbeurten](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/)
-- [Agents laten samenwerken](/nl-NL/handleiding/gidsen/agents-laten-samenwerken/)
-- [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/)
-- [Slash-commando's](/nl-NL/handleiding/referentie/slash-commandos/)
+- [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)
+- [Sandboxes en beveiligingsregels](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/)

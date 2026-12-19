@@ -1,101 +1,65 @@
 ---
-title: Pasang dan urus kemahiran
-description: Pasang dan kemas kini kemahiran ruang kerja melalui pintu imbasan, kemudian bandingkan semakan tersimpan dengan penilaian kemahiran yang berbelanjawan.
+title: Kemahiran dan memori ruang kerja
+description: Pasang, imbas dan nilai kemahiran ejen boleh guna semula, serta semak atau betulkan fakta, dasar dan cadangan penambahbaikan yang diingati ejen.
 slug: ms-MY/manual-pengguna/panduan-cara/urus-kemahiran
-sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
+sourceHash: 64322514a0de65664948bcf949ba63662711c567
 ---
 
-Kemahiran terdapat di **Tetapan → Ruang kerja → Kemahiran**, dalam dua tab: **Dipasang** (kemahiran ruang kerja ini, termasuk editor **Kemahiran baharu**) dan **Sumber** (repositori GitHub untuk dipasang). Kemahiran yang anda pasang hanya milik ruang kerja ini.
+**Kemahiran** memberi ejen arahan boleh guna semula untuk tugas khusus. **Memori** menyimpan apa yang dipelajari ejen tentang ruang kerja anda sebagai fakta boleh dicari, dasar aktif dan nota kerja.
 
-Repositori sumber tidak dipercayai: nama, penerangan dan bilangan bintangnya ditulis oleh sesiapa sahaja yang memilikinya. Setiap pemasangan dan setiap simpanan melalui imbasan antivirus sebelum apa-apa pun sampai ke cakera atau prompt ejen. Imbasan yang lulus ialah semakan penerimaan, bukan bukti bahawa sesuatu kemahiran itu selamat atau berguna. Lihat [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/#kemahiran).
+## Pasang dan urus kemahiran
 
-## Tambah repositori kemahiran
+Buka **Tetapan → Ruang kerja → Kemahiran** (**Dipasang** termasuk **Kemahiran baharu**; **Sumber** menyenaraikan repositori GitHub). Kemahiran diskop kepada ruang kerja dan setiap pemasangan atau simpanan melalui imbasan rantaian bekalan dahulu (**Lulus**, **Amaran** atau **Dikuarantin** — pemasangan yang dikuarantin memerlukan tanda pengatasan yang eksplisit; imbasan yang lulus ialah semakan kemasukan, bukan jaminan).
 
-1. Buka **Tetapan → Ruang kerja → Kemahiran** dan tukar ke tab **Sumber**.
-2. Tekan **Tambah repositori**.
-3. Tampal URL repositori GitHub, contohnya `https://github.com/anthropics/skills`,
-   dan sahkan.
+1. Pada **Sumber**, klik **Tambah repositori** dan tampal URL GitHub (cth. `https://github.com/anthropics/skills`). Kemahiran ialah folder yang mengandungi `SKILL.md`.
+2. Klik kad kemahiran untuk menyemak README, **Keputusan imbasan** dan bilangan fail, kemudian klik **Pasang** (menyemat commit dalam `skills-lock.json`).
+3. Klik **Kemas kini** apabila **Kemas kini tersedia** muncul (kemas kini yang dikuarantin ditolak; sematan semasa anda kekal).
+4. **Panggil** dari mana-mana komposer dengan `/skill:<name>` (kemahiran ruang kerja atau ejen) atau `/skill:<repo>:<name>` (kemahiran diskop repo).
+5. **Nyahpasang** membuang kemahiran dan sematan kunci. Membuang repo sumber mengekalkan kemahiran yang telah dipasang.
 
-Kemahiran sesuatu repositori ialah direktori yang mengandungi `SKILL.md`. Jika repositori tidak menunjukkan sebarang kemahiran, tiada direktori di dalamnya yang sepadan dengan konvensyen itu.
-
-## Pasang kemahiran
-
-1. Pilih repositori dalam bar sisi dan klik kad kemahiran. Paparan butiran menunjukkan README-nya, **Keputusan imbasan** (**Lulus**, **Amaran** atau **Dikuarantin**) dengan keupayaan dan penemuan di sebaliknya, serta bilangan fail yang ditulisnya.
-2. Tekan **Pasang**.
-3. Bagi kemahiran **Dikuarantin**, pemasangan kekal dilumpuhkan sehingga anda menanda **Saya faham risikonya — pasang juga**. Pengatasan itu direkodkan.
-
-Pratonton mengimbas fail tepat yang akan ditulis oleh pemasangan, jadi keputusan yang anda lihat ialah keputusan yang diperoleh pemasangan. Pemasangan menyemat kemahiran itu pada commit asalnya dalam `skills-lock.json`. Kad yang ditanda **Nama sedang digunakan** bermakna kemahiran lain yang berbeza sudah memiliki nama itu secara tempatan — nyahpasang yang itu dahulu.
-
-## Kemas kini kemahiran dari semasa ke semasa
-
-Kad menunjukkan **Kemas kini tersedia** apabila repositori telah bergerak melepasi commit yang anda sematkan. Buka paparan butiran dan tekan **Kemas kini**. Kemas kini melalui imbasan yang sama; versi baharu yang dikuarantin ditolak dan versi yang anda miliki kekal.
+:::note[Kemahiran diskop repo]
+Repo boleh menyertakan kemahiran dalam `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/`, atau `skills/`. Ejen secara automatik memuatkan kemahiran repo aktif selepas melepasi imbasan yang sama (kemahiran repo yang dikuarantin ditahan tanpa pengatasan).
+:::
 
 ## Nilai kemahiran
 
-1. Buka **Tetapan → Ruang kerja → Kemahiran**, pilih kemahiran yang dipasang dan
-   simpan sebarang suntingan. Dalam **Penilaian kemahiran**, semak hash pakej.
-2. Pilih **Mulakan penilaian**. Pilih **Korpus tugas** yang sepadan dengan tujuan kemahiran itu dan **Penyesuai**: **Harness terbina** menggunakan penyedia yang dikonfigurasikan dan model yang boleh menggunakan alat; **Claude CLI** menggunakan akaun Claude terurus lalai (log masuk dahulu di **Tetapan → Pelayan → Penyedia model → Akaun Claude Code**) dan pengecam model yang konkrit.
-3. Pilih **Perbandingan** daripada jadual di bawah.
-4. Tetapkan **Ulangan bagi setiap tugas** (1–20) dan **Bajet (sen AS)**. Sebagai
-   contoh, `100` bermakna AS$1. Pilih **Mulakan penilaian** untuk membenarkan
-   kerja penyedia berbayar.
-5. Ikuti kempen itu dalam **Kebolehcerapan → Kualiti**, atau kembali melalui
-   **Buka Kualiti** dalam panel kemahiran.
+Sebelum menerima pakai atau mengemas kini kemahiran, ukur sama ada ia membantu:
 
-| Perbandingan | Gunakannya untuk menjawab |
+1. Buka kemahiran yang dipasang (simpan suntingan dahulu), semak hash pakej di bawah **Penilaian kemahiran**, dan klik **Mulakan penilaian**.
+2. Pilih **Korpus tugas**, **Penyesuai** (**Harness terbina** atau **Claude CLI**), mod **Perbandingan**, **Ulangan bagi setiap tugas** (`1–20`), dan **Bajet (sen AS)**.
+3. Jejaki keputusan dalam **Kebolehcerapan → Kualiti**. Klik **Batal larian** untuk berhenti awal atau **Salin JSON yang telah disunting** untuk mengeksport bukti.
+
+| Perbandingan | Menjawab |
 | --- | --- |
-| **Tiada lwn tersedia** | Adakah penemuan dan penggunaan biasa kemahiran ini menambah baik hasil berbanding tidak memilikinya? |
-| **Terdahulu lwn semasa** | Adakah kemas kini mengekalkan atau menambah baik tingkah laku berbanding semakan yang ditangkap sebelum ini? |
-| **Muat paksa lwn tiada** | Bolehkah kandungan itu membantu apabila dimuatkan secara eksplisit? Ini mendiagnosis masalah pemuatan; ia tidak membuktikan penemuan biasa. |
-| **Komposisi** | Adakah menambah calon membantu atau bercanggah dengan kemahiran latar yang dipilih? Garis dasar mengekalkan inventori latar yang sama tanpa calon itu. |
+| **Tiada lwn tersedia** | Adakah penemuan biasa kemahiran ini menambah baik hasil? |
+| **Terdahulu lwn semasa** | Adakah suntingan menambah baik semakan yang telah dinilai sebelum ini? |
+| **Muat paksa lwn tiada** | Adakah kandungan membantu apabila dimuatkan secara eksplisit? |
+| **Komposisi** | Adakah ia membantu atau bercanggah bersama kemahiran ambien lain? |
 
-**Terdahulu lwn semasa** memerlukan hash pakej daripada sejarah kempen. Nilai
-satu semakan sebelum menggantikannya jika anda mahu menggunakannya sebagai
-garis dasar; sejarah Git sewenang-wenangnya tidak diimport.
+Pada pelan langganan, bajet ialah ambang henti ke atas penggunaan setara API; pembekal kunci API menempah kos setiap panggilan terlebih dahulu. Untuk menilai suntingan akan datang secara automatik (dimatikan secara lalai), pentadbir ruang kerja memilih kempen garis dasar di bawah **Konfigurasi dasar kemas kini** dan mendayakan **Penilaian kemas kini**.
 
-Pada langganan Claude atau Codex, bajet ialah ambang henti pada penggunaan setara API, bukan had invois: panggilan yang sedang berjalan boleh melebihinya, dan selepas itu tiada panggilan lain bermula. Bajet yang kecil boleh menjadikan perbandingan separa. Penyedia kunci API memperuntukkan kos setiap panggilan terlebih dahulu dan boleh enggan bermula apabila satu panggilan memerlukan lebih daripada bajet; ralat itu menamakan model dan minimumnya. Pilih model yang lebih murah atau naikkan bajet.
+## Semak dan betulkan memori ruang kerja
 
-Suntingan yang belum disimpan, hash yang tidak tersedia dan mod demo baca sahaja melumpuhkan pelancaran. Pelayan juga menyemak akses ruang kerja/repositori, kuarantin imbasan, dasar tindakan, sokongan model, harga dan pengasingan pelaksanaan. Selesaikan semakan yang gagal dan jangan memintasnya.
+Buka **Tetapan → Ruang kerja → Memori** (ejen menulis memori; anda yang mengkurasinya):
 
-### Baca, batal dan eksport
+- **Fakta:** cari dan tapis mengikut jenis, skop (ruang kerja atau repo), **Terkini** / **Keyakinan**, atau **Diganti**. Klik fakta untuk **Sunting** atau **Padam**.
+- **Dasar:** dikumpulkan mengikut domain. Gunakan **Nyahaktifkan** / **Aktifkan** (hanya dasar aktif memasuki prompt), atau buka satu untuk menyunting peraturan atau peranannya atau memadamkannya.
+- **Penambahbaikan:** semak cadangan yang dicipta selepas matlamat yang disahkan atau `/refine` (fakta, dasar, nota ejen, atau suntingan kemahiran). Klik **Terima** atau **Tolak** (penerimaan boleh **Dikembalikan** jika tidak berubah sejak itu). Cadangan kemahiran dan dasar seluruh ruang kerja memerlukan pentadbir ruang kerja; suntingan kemahiran memerlukan **Jalankan penilaian** dahulu.
+- **Graf pengetahuan:** peta visual domain, topik, fakta dan dasar; togol dasar terus dari panel sisi.
 
-Keputusan separa, lapuk dan belum diputuskan (**Tiada keputusan (bukti tidak mencukupi)**) bukanlah cadangan untuk menerima semakan. Buka percubaan individu untuk melihat muatan kemahiran, peristiwa alat, ralat dan bukti pengesah. **Batal larian** menghentikan kerja yang beratur atau aktif; percubaan yang telah selesai kekal dan penggunaan yang telah dibelanjakan tidak dikembalikan. **Salin JSON yang telah disunting** menyalin eksport bukti yang terhad. Lihat [Penilaian dan kualiti](/ms-MY/manual-pengguna/konsep/evals-dan-kualiti/) untuk cara membaca bukti itu.
+Untuk menyunting papan conteng kerja peribadi ejen, buka **Tetapan → Ruang kerja → Ejen → `<agent>` → Memori**.
 
-### Nilai semula selepas kemas kini
-
-Penilaian semula berbayar **dimatikan secara lalai**. Selepas menilai semakan semasa, pentadbir ruang kerja memilih kempen di bawah **Konfigurasi dasar kemas kini** dan menghidupkan **Penilaian kemas kini**. Setiap perubahan kandungan seterusnya kemudian memulakan larian yang dibajetkan dengan tetapan kempen itu. Mematikannya menghentikan larian akan datang; **Batal larian** menghentikan larian yang sudah bermula.
-
-## Nyahpasang kemahiran, buang repositori
-
-**Nyahpasang** (pada paparan butiran kemahiran yang dipasang, atau padam dalam tab Dipasang) membuang direktori kemahiran itu dan sematannya dalam fail lock sekali gus.
-
-**Membuang repositori** dari rel hanya membuang katalognya: kemahiran yang anda pasang daripadanya kekal dipasang dan masih dikemas kini.
-
-## Panggil kemahiran
-
-Kemahiran dipanggil di bawah namespace-nya sendiri, jadi ia tidak pernah
-bercanggah dengan perintah slash terbina (`/plan`, `/goal`, `/loop`, `/compact`):
-
-- `/skill:<name>` — kemahiran yang dipasang dalam ruang kerja ini, atau yang
-  dilampirkan pada ejen
-- `/skill:<repo>:<name>` — kemahiran yang disertakan oleh repo yang
-  di-checkout dalam ruang ini
-
-## Kemahiran berskop repositori
-
-Repo yang di-checkout boleh menyertakan kemahirannya sendiri, dalam `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` atau `skills/`. Semua itu **tidak** dipasang melalui halaman ini. Ejen hanya membawa kemahiran repo tempat ia sedang bekerja; kemahiran itu bertukar apabila ia berpindah. Kemahiran repo melalui imbasan yang sama; kemahiran yang dikuarantin ditahan tanpa sebarang pengatasan.
-
-Lihat [Kemahiran berskop
-repositori](/ms-MY/manual-pengguna/konsep/model-ejen/#kemahiran-berskop-repositori)
-dan [Perintah slash](/ms-MY/manual-pengguna/rujukan/perintah-slash/).
+:::note[Carian semantik]
+Ejen memanggil `search_memory` untuk menyusun fakta mengikut maksud. Pasang model pembenaman di bawah **Tetapan → Pelayan → Penyelenggaraan → Carian semantik** *sebelum* ejen menulis memori (fakta yang ditulis lebih awal tidak dibenamkan secara retroaktif).
+:::
 
 ## Panduan berkaitan
 
-- [Sembang dengan ejen](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/)
 - [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
-- [Urus memori ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-memori/): perubahan kemahiran yang dicadangkan ejen
+- [Matlamat jangka panjang](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)
+- [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/)
 
 ## Konsep berkaitan
 
-- [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/)
+- [Memori dan kepintaran kod](/ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan/)
 - [Evals dan kualiti](/ms-MY/manual-pengguna/konsep/evals-dan-kualiti/)

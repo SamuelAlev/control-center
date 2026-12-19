@@ -1,41 +1,50 @@
 ---
-title: Seni bina
-description: Cara Control Center disusun, di mana data dan kelayakan anda disimpan, dan apa yang keluar dari pelayan.
-dateModified: 2026-09-19
+title: Seni bina dan penempatan
+description: Satu pelayan tanpa kepala yang menggerakkan klien desktop, web dan telefon yang ringan — tempat data anda disimpan, apa yang keluar dari hos, dan cara untuk menempatkan.
 slug: ms-MY/manual-pengguna/konsep/seni-bina
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Satu pelayan, klien nipis
+Control Center terdiri daripada satu pelayan tanpa kepala (**`cc_server`**) dan klien ringan yang memaparkan keadaannya dan memajukan tindakan. Tutup setiap klien dan ejen, pipeline, serta jadual terus berjalan.
 
-Control Center ialah satu pelayan tanpa antara muka, `cc_server`, dan klien yang memaparkannya. Pelayan memegang setiap pangkalan data, menjalankan setiap ejen, pipeline dan jadual, serta membuat setiap panggilan ke GitHub, Linear, Google dan penyedia model. Apl desktop, apl web dan telefon hanya memaparkan keadaan pelayan dan memajukan apa yang anda lakukan. Tutup setiap klien dan kerja terus berjalan; buka yang lain dan anda melihat keadaan yang sama. [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/) meliputi cara-cara menjalankannya.
+## Di mana data dan kelayakan anda disimpan
 
-## Data anda
+- **Pangkalan data seluruh pelayan (`global.db`):** orang, peranti yang dipasangkan, dan senarai ruang kerja.
+- **Pangkalan data setiap ruang kerja (`<id>/workspace.db`):** ejen, repositori, ruang, tiket, dokumen, memori, pipeline, log, dan geran — dibuat sandar, dieksport, atau dipadam sebagai satu unit.
+- **Kelayakan yang dipegang pelayan:** kelayakan GitHub, GitLab, Bitbucket, Linear, Google, dan penyedia model anda kekal pada pelayan (klien hanya menyimpan kelayakan penggandingan peranti mereka sendiri).
+- **Tiada ruang kerja tersirat:** setiap permintaan menamakan `workspace_id`-nya dan menyemak keahlian serta-merta.
 
-Pelayan menyimpan satu pangkalan data kecil peringkat pelayan (orang, peranti yang dipasangkan, senarai ruang kerja) dan satu pangkalan data bagi setiap [ruang kerja](/ms-MY/manual-pengguna/konsep/ruang-kerja/), dalam folder sendiri bersama worktree dan fail ruang kerja itu, supaya satu ruang kerja disandarkan, dieksport atau dipadamkan sebagai satu unit.
+## Desktop, web, dan telefon
 
-Tiada sesi mempunyai "ruang kerja semasa": setiap permintaan menamakan ruang kerja yang dimaksudkannya, dan pelayan menyemak keahlian serta peranan anda dalam ruang kerja itu pada setiap permintaan. Dua orang, atau dua peranti anda sendiri, boleh bekerja dalam ruang kerja yang berbeza pada pelayan yang sama serentak.
+| Klien | Peranan | Menjadi hos pelayan? |
+| --- | --- | :---: |
+| **Apl desktop** (macOS, Windows, Linux) | Apl penuh + pemberitahuan OS, pil fokus, penemuan LAN, pembaca dalam apl (macOS/Windows), rakaman acara kalendar | Pilihan (**Jalankan dalam apl ini**) |
+| **Apl web** ([app.usectrl.dev](https://app.usectrl.dev) atau dihoskan sendiri) | UI yang sama dalam pelayar (merakam mesyuarat melalui mikrofon + tab/skrin dikongsi dengan audio) | Tidak |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) atau dihoskan sendiri) | Apl telefon yang boleh dipasang untuk peti masuk, kelulusan, sembang, tiket, PR, pelan, matlamat (tiada terminal/editor/stesen) | Tidak |
+| **Klien MCP** | Editor/CLI yang memanggil `/mcp` dan `/sse` | Tidak |
+| **Pekerja armada** (`cc_worker`) | Pelaksana tanpa keadaan yang menyewa kerja (tidak dalam kotak pasir; larian ejen biasa kekal pada `cc_server`) | Tidak |
 
-Perubahan sampai kepada setiap klien yang bersambung sebaik sahaja ia berlaku. Apabila dua orang mengedit medan yang sama, tulisan terakhir yang diterima pelayan menang. Siapa yang dalam talian dan di mana mereka berada dipaparkan secara langsung, tetapi tidak sekali-kali disimpan.
+### Cara menempatkan
 
-## Kelayakan anda
-
-Log masuk anda ke GitHub, GitLab, Bitbucket, Linear dan Google disimpan pada pelayan di bawah akaun anda, supaya setiap peranti yang anda gunakan berkongsinya dan tiada ahli lain boleh membacanya. Kunci dan log masuk penyedia model turut disimpan di sana. Klien hanya menyimpan kelayakan peranti sendiri bagi setiap pelayan yang ia sambungi.
-
-## Larian ejen
-
-Ejen berjalan pada mesin pelayan, di dalam kotak pasir sistem pengendalian jika ada. Setiap perbualan bekerja dalam salinan repositori ruang kerja sendiri, supaya ejen tidak pernah menyentuh checkout anda atau checkout satu sama lain. Setiap tindakan yang diambil oleh ejen melalui [garis panduan](/ms-MY/manual-pengguna/konsep/guardrail/) ruang kerja. Lihat [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/).
+- **Pada desktop anda:** pilih **Jalankan dalam apl ini** (menjalankan `cc_server` pada loopback; berhenti apabila anda keluar).
+- **Pelayan sentiasa hidup:** jalankan `cc_server` pada pelayan rumah, VM, atau hos Docker supaya kerja berjalan 24/7 dan rakan sepasukan berkongsinya (memerlukan `wss://` dengan TLS yang dipercayai di luar loopback).
+- **Kedua-duanya:** desktop menyimpan senarai pelayan di bawah **Tetapan → Pelayan → Sambungan & status** dan bertukar secara langsung tanpa memulakan semula.
 
 ## Apa yang keluar dari pelayan
 
-- Panggilan ke forge, pengesan isu, kalendar dan penyedia model yang anda sambungkan.
-- Log masuk melalui [Control Center Connect](/ms-MY/manual-pengguna/rujukan/connect/), jika pelayan menggunakannya dan bukan apl penyedianya sendiri.
-- Trafik tersulit melalui geganti, apabila telefon tidak dapat mencapai pelayan secara terus. Geganti tidak dapat membacanya.
-- Muat turun yang dibuat oleh pelayan untuk dirinya sendiri: model pada peranti, editor kod, harga model, nota keluaran dan suapan berita anda.
-- [Analitik penggunaan](/ms-MY/manual-pengguna/rujukan/analitik-penggunaan/), hanya jika pemilik pelayan menghidupkannya.
+- Panggilan API ke hos kod, penjejak, kalendar, dan penyedia model yang anda konfigurasikan.
+- Log masuk melalui [Control Center Connect](/ms-MY/manual-pengguna/rujukan/connect/) (jika didayakan dan bukannya aplikasi sendiri).
+- Trafik geganti yang disulitkan hujung-ke-hujung apabila telefon tidak dapat menyambung secara langsung.
+- Muat turun kendiri: model ML tempatan, aset editor kod, harga model, nota keluaran, dan suapan berita RSS anda.
+- [Analitik penggunaan](/ms-MY/manual-pengguna/rujukan/analitik-penggunaan/) secara sukarela (dimatikan melainkan didayakan oleh pemilik pelayan).
+
+## Panduan berkaitan
+
+- [Pemasangan](/ms-MY/manual-pengguna/pasang/)
+- [Hoskan sendiri pelayan dan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
+- [Apl telefon dan penggandingan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)
 
 ## Konsep berkaitan
 
-- [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/): klien dan tempat setiap bahagian berjalan
-- [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/): bagaimana pengasingan dikuatkuasakan
-- [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/): apa yang berlaku apabila anda menghantar mesej kepada ejen
+- [Ruang kerja dan berbilang pemain](/ms-MY/manual-pengguna/konsep/ruang-kerja/)
+- [Mudah alih, jambatan sembang, dan akses jauh](/ms-MY/manual-pengguna/konsep/kawalan-jauh/)

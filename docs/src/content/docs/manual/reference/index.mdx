@@ -1,36 +1,25 @@
 ---
 title: Reference
-description: Complete, factual catalogs — routes, tools, events, shortcuts, enums and terms.
+description: Concise lookup tables for commands, shortcuts, routes, tools, configuration, CLI flags, sandboxes, Connect, analytics, and terms.
 ---
 
-Reference pages describe **what is there**, exhaustively and without commentary. Use
-them to look something up when you already know what you are after: an exact tool name,
-a step kind, a status transition, a route, a shortcut.
+Use these pages to look up an exact command, flag, tool name, event, route, or limit. For explanations, see [Concepts](/manual/concepts/); for walkthroughs, see [How-to guides](/manual/guides/).
 
-## The product surface
+## Everyday lookup
 
-- [MCP tools](/manual/reference/mcp-tools/) — every tool the MCP server registers, by family
-- [Built-in agent tools](/manual/reference/agent-tools/): the tools the built-in harness gives an agent, with every operation and its arguments
-- [Slash commands](/manual/reference/slash-commands/) — composer builtins, `/skill:` and user commands
-- [Route map](/manual/reference/route-map/) — every screen and the URL that reaches it
-- [Keyboard shortcuts](/manual/reference/keyboard-shortcuts/) — the full keybinding registry
-- [Domain events](/manual/reference/domain-events/) — the events that can start a pipeline and what each carries
-- [Rigs](/manual/reference/rigs/) — every rig surface, action verb, lifecycle state, port and default
-- [Environment definition](/manual/reference/environments/) — every field, component kind, exit code and limit of an environment
+- [Slash commands, shortcuts, and routes](/manual/reference/slash-commands/) — composer commands, keybindings, accessibility, and app URLs
+- [Glossary](/manual/reference/glossary/) — plain-English definitions of Control Center terms
 
-## Configuration
+## Tools and configuration
 
-- [Agent configuration](/manual/reference/agent-configuration/) — every field on an agent and what reads it
-- [Pipeline step kinds](/manual/reference/pipeline-steps/) — step kinds, body keys, configuration and results
-- [`cc_server` CLI](/manual/reference/cc-server-cli/) — every flag, environment variable, subcommand and data-directory path
-- [Control Center Connect](/manual/reference/connect/) — what Connect sees, its modes, install identity, seals and status codes
-- [Backup, export and import](/manual/reference/backup/) — the snapshot layout, every backup operation and transfer route
-- [Sandbox backends](/manual/reference/sandbox-backends/) — the execution backends and their availability
-- [SSO configuration](/manual/reference/sso/) — endpoints, operations and error codes
-- [Chat bridge](/manual/reference/chat-bridge/) — providers, commands, credentials and operations
-- [Usage analytics](/manual/reference/telemetry/) — the opt-in switch, every event and property, and what is never sent
+- [MCP and built-in agent tools](/manual/reference/mcp-tools/) — the full MCP registry plus built-in harness tools
+- [Agent configuration and ticket lifecycle](/manual/reference/agent-configuration/) — agent fields, `.agents/harness.json`, live states, and ticket transitions
+- [Pipeline steps and domain events](/manual/reference/pipeline-steps/) — node kinds, bodies, conditions, triggers, and event payloads
+- [Environments and rigs](/manual/reference/environments/) — environment JSON schema, component kinds, variables, rig surfaces, and ports
 
-## Models
+## Server, security, and integrations
 
-- [Ticket lifecycle](/manual/reference/ticket-lifecycle/) — statuses, transitions and the workflow engine
-- [Glossary](/manual/reference/glossary/) — the domain vocabulary used throughout the manual
+- [`cc_server` CLI and backups](/manual/reference/cc-server-cli/) — CLI flags, env vars, subcommands, data layout, and backup validation
+- [Sandboxes, SSO, and chat bridge](/manual/reference/sandbox-backends/) — OS sandbox backends, SAML/OIDC/SCIM endpoints & errors, and Slack app scopes
+- [Control Center Connect](/manual/reference/connect/) — Connect architecture, configuration variables, seals, and security events
+- [Usage analytics](/manual/reference/telemetry/) — opt-in switch, events, properties, and what is never sent

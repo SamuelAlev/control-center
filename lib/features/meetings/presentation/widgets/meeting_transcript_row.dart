@@ -27,6 +27,7 @@ class MeetingTranscriptRow extends StatelessWidget {
     this.query = '',
     this.timeColumnWidth = 58,
     this.compact = false,
+    this.tentative = false,
   });
 
   /// Builds a row from a [MeetingSegment].
@@ -43,7 +44,8 @@ class MeetingTranscriptRow extends StatelessWidget {
   }) : speaker = segment.speaker,
        startMs = segment.startMs,
        text = segment.text,
-       speakerLabel = segment.speakerLabel;
+       speakerLabel = segment.speakerLabel,
+       tentative = false;
 
   /// Which space the line came from.
   final MeetingSpeaker speaker;
@@ -75,6 +77,10 @@ class MeetingTranscriptRow extends StatelessWidget {
 
   /// Whether to use tighter padding (notes-pane reference list).
   final bool compact;
+
+  /// Whether [text] is the recognizer's reading of words still being spoken:
+  /// muted, and without a timestamp, until it settles into a segment.
+  final bool tentative;
 
   /// Case-insensitive substring to highlight, if any.
   final String query;
@@ -139,7 +145,7 @@ class MeetingTranscriptRow extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: 3),
               child: Text(
-                MeetingFormat.stamp(startMs),
+                tentative ? '' : MeetingFormat.stamp(startMs),
                 style: meetingMeta(context, fontSize: 11),
               ),
             ),
@@ -167,7 +173,7 @@ class MeetingTranscriptRow extends StatelessWidget {
                 _HighlightedText(
                   text: text,
                   query: query,
-                  color: ds.fg,
+                  color: tentative ? ds.textPlaceholder : ds.fg,
                   highlight: ds.brightYellow,
                 ),
               ],

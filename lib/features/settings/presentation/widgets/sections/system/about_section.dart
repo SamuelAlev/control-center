@@ -4,9 +4,9 @@ import 'package:control_center/core/providers/server_build_provider.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
 import 'package:control_center/features/settings/providers/settings_platform.dart';
 import 'package:control_center/l10n/app_localizations.dart';
-import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/desktop_update_action.dart';
 import 'package:control_center/shared/widgets/section_card.dart';
+import 'package:control_center/shared/widgets/server_stale_alert.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,17 +52,7 @@ class AboutSection extends ConsumerWidget {
             ),
           if (older == true) ...[
             const SizedBox(height: 8),
-            CcAlert(
-              title: l10n.serverStaleTitle,
-              description: Text(
-                l10n.serverStaleBody(
-                  server!.version ?? '?',
-                  BuildInfo.buildVersion,
-                ),
-              ),
-              variant: CcAlertVariant.warning,
-              icon: AppIcons.alertTriangle,
-            ),
+            ServerStaleAlert(server: server!),
           ],
           const SizedBox(height: 12),
           if (ref.watch(runsInBrowserProvider))

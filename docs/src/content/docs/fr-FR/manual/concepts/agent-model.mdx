@@ -1,65 +1,63 @@
 ---
-title: Le modèle d’agent
-description: Ce qu’est réellement un agent dans Control Center, quels champs modifient son comportement et comment l’adaptateur sur lequel il s’exécute détermine ce qui peut être appliqué.
+title: Comment fonctionnent les agents
+description: Ce qui compose un agent, ce qui se passe entre votre message et l’exécution terminée, comment fonctionnent les modes de conversation, et comment l’historique est compacté et ramifié.
 slug: fr-FR/manuel/concepts/modele-agent
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Qu’est-ce qu’un agent ?
+Dans un espace de travail, **un agent** est un coéquipier IA nommé, avec des instructions, des compétences, un **adaptateur** (l’exécuteur) et **un modèle**. Les agents n’ont pas de bascules de permission distinctes : les [garde-fous](/fr-FR/manuel/concepts/bac-a-sable-et-securite/) régissent chaque action, quel que soit l’adaptateur.
 
-Un agent est un acteur nommé, doté d’une persona, d’un ensemble de skills et d’un adaptateur sur lequel s’exécuter. Les agents sont des acteurs de plein droit, au même sens que les humains : ils rédigent des messages, possèdent des tickets, déposent des revues et figurent dans la même liste. Ce sont eux qui font le travail.
+## Les deux adaptateurs
 
-Chaque agent appartient à exactement un espace de travail.
+| Adaptateur | Applique |
+| --- | --- |
+| **Control Center (built-in)** | Tout : surface d’outils filtrée par mode, pause, reprise et prise de contrôle, contrats d’achèvement, mode code et chaque garde-fou |
+| **Claude Code** (`claude` CLI) | Outils MCP servis et crochets shell, écriture et web passant par les garde-fous. Les outils de lecture contournent les crochets (limités seulement par le bac à sable du système d’exploitation). Lancé avec `--dangerously-skip-permissions` pour que les exécutions non interactives ne se bloquent pas |
 
-La liste complète des champs figure dans la [référence de configuration des agents](/fr-FR/manuel/reference/configuration-des-agents/).
-
-## Skills
-
-Les skills que vous installez depuis un dépôt GitHub passent une analyse de la chaîne d’approvisionnement avant d’atteindre le disque ou un prompt, et sont épinglés au commit dont ils proviennent. Voir [installer et gérer les skills](/fr-FR/manuel/guides/gerer-skills/).
+Les agents sans adaptateur défini utilisent **Control Center (built-in)** par défaut (avec le modèle par défaut d’Anthropic tant qu’ils ne sont pas configurés).
 
 ### Skills limités au dépôt
 
-Un dépôt peut fournir ses propres skills, dans n’importe lequel des emplacements conventionnels (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Un espace extrait chaque dépôt lié côte à côte sous `repos/<name>/`, mais un agent travaille dans un seul dépôt à la fois — il ne porte donc que **les skills de ce dépôt**, et ils sont échangés lorsqu’il change de dépôt.
+Outre les compétences installées dans l’espace de travail, un dépôt peut fournir les siennes sous `.agents/skills/`, `.claude/skills/` ou `.opencode/skills/`. Un agent ne porte que les compétences du dépôt actif (elles changent lorsqu’il *écrit* dans un autre `repos/<name>/`). Invoquez manuellement n’importe quelle compétence de dépôt avec `/skill:<repo>:<name>`.
 
-Le dépôt actif est déduit des fichiers que l’agent touche : écrire un fichier sous `repos/<name>/` fait de ce dépôt le dépôt actif, alors que la simple lecture d’un dépôt à l’autre ne le fait pas ; ainsi, suivre un symbole jusque dans un service voisin ne fait jamais changer l’ensemble sous les pieds d’une tâche.
+## Du message à l’exécution terminée (cycle de vie de la distribution)
 
-Nommer un skill vous-même est différent : `/skill:<repo>:<name>` atteint n’importe quel dépôt de l’espace.
+Toute l’exécution des agents a lieu sur `cc_server` ; les clients ne font qu’envoyer des actions et renvoyer des événements en continu :
 
-Les skills de dépôt sont chargés sur les deux adaptateurs et passent la même analyse qu’un skill installé.
+1. **Assemblage du prompt :** superpose l’identité de l’agent, le catalogue d’outils, le prompt système, la persona, le brief d’équipe, les compétences, le contrat de mode, le contexte de relance, le préambule de mémoire et l’historique récent de la conversation en cours (limité à 50 000 caractères ; à consulter avec `/context`).
+2. **Configuration de l’arbre de travail :** crée une copie isolée de chaque dépôt rattaché, sur sa propre branche (sans jamais toucher à votre copie locale).
+3. **Identité et bac à sable :** les commits d’un travail lancé par une personne sont à son nom (ceux de l’automatisation sont au nom du bot). Les exécutions tournent dans le bac à sable du système d’exploitation lorsqu’il est disponible (sinon, elles sont refusées aux non-propriétaires).
+4. **Limites d’exécution :** il n’y a **aucun plafond de tours**. Les exécutions de chat interactif n’ont pas de plafond de coût ; elles se terminent lorsque le modèle a fini, lorsque vous les arrêtez, ou lorsque le chien de garde d’inactivité se déclenche (`15 min` par défaut ; `10 min` dans les modes en lecture seule ; réglable de `1–240 min`). Les exécutions autonomes s’arrêtent aussi à leur plafond de budget.
+5. **Résultat :** une exécution qui se termine proprement sans livrable requis (`submit_plan`, `propose_orchestration`) est tout de même enregistrée comme `completed`, mais signale un résumé de livrable vide ou manquant. Les redémarrages du serveur ne comptent jamais comme des échecs.
 
-## Autorisations
+*(Les budgets mensuels des agents suspendent les relances planifiées et liées aux objectifs une fois que les dépenses dépassent le plafond ; les messages interactifs que vous envoyez s’exécutent toujours.)*
 
-Un agent ne porte aucun indicateur d’autorisation qui lui soit propre. Le droit de créer un commit, de pousser, d’ouvrir une pull request, d’écrire dans un outil de suivi ou d’atteindre le réseau relève des [garde-fous d’action](/fr-FR/manuel/concepts/garde-fous/) — autoriser, demander d’abord ou refuser, à la portée de l’espace de travail, de l’agent ou de l’espace — et les mêmes règles s’appliquent quel que soit l’adaptateur qui l’exécute.
+## Modes de conversation
 
-Voir [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/) pour le fonctionnement de ce mécanisme, y compris ce qui est ou n’est pas appliqué au niveau du système de fichiers.
+**Les modes appartiennent à une conversation, pas à un agent.** Deux onglets du même espace partagent le code tout en exécutant des modes différents :
 
-## L’adaptateur décide de ce qui peut être appliqué
+| Mode | Modifiable ? | Objet |
+| --- | :---: | --- |
+| **Agent** (`chat`) | Oui | Codage courant, débogage et questions |
+| **Plan** (`plan`) | Non | Recherche en lecture seule se terminant par `submit_plan` |
+| **Orchestrer** (`orchestrate`) | Non | Planification en lecture seule se terminant par `propose_orchestration` |
+| **Revue** (`review`) | Non | Attribué par le système aux conversations de revue de PR et aux étapes de pipeline |
 
-Le champ le plus déterminant d’un agent est son adaptateur, car le transport de l’adaptateur détermine quelle part de la politique de Control Center peut réellement être appliquée.
+Les modes en lecture seule conservent les valeurs par défaut du réseau et des secrets afin que la recherche fonctionne, retirent les outils qui modifient l’état dans le harnais intégré, et ne bloquent jamais leur propre verbe de livrable. (Sur Claude Code, les modes autres que chat passent `--permission-mode plan`, qui est indicatif : un badge le signale à côté du menu déroulant.)
 
-| Transport        | Adaptateurs               | Ce que Control Center applique                                                                                                                                                                                                                                             |
-| ---------------- | ------------------------- | ---------------------------- |
-| Harnais intégré  | Control Center (built-in) | Tout. La surface d’outils est _construite_ à partir du mode, si bien qu’un outil interdit est invisible plutôt que simplement refusé ; chaque appel passe la porte d’approbation et les garde-fous d’action ; le contrat d’achèvement peut aiguillonner puis faire échouer une exécution qui se termine sans son livrable |
-| Claude CLI       | Claude Code               | Les outils `mcp__*` qui lui sont fournis, plus son shell, ses écritures de fichiers et ses outils web, qu’un hook envoie aux règles d’action avant leur exécution. Ses propres outils de lecture s’exécutent sans être vus, bornés seulement par le bac à sable du système d’exploitation. Il est lancé avec `--dangerously-skip-permissions`, car un `claude -p` non interactif bloquerait sinon sur sa propre invite |
+## Historique de conversation, compactage et ramification
 
-Les deux adaptateurs acceptent le pilotage en cours d’exécution. **Seul le harnais intégré prend en charge la pause et la reprise (et donc la prise en main), l’application structurelle du mode et le contrat d’achèvement.**
+- **Compactage :** lorsque le contexte se remplit (ou avec `/compact`), Control Center utilise une **élision** sans coût (suppression des anciennes sorties d’outils sans événement notable) et le **retrait des images**, ainsi que des **résumés** produits par le modèle (chaque message que vous avez écrit est conservé mot pour mot, avec les objectifs et relances actifs réattachés). Les utilisateurs du harnais intégré peuvent opter pour `masking` ou pour des `snapshots` visuels dans `.agents/harness.json`.
+- **Reprise :** les exécutions du harnais intégré reprennent à partir de la transcription exacte sauvegardée (raisonnement et octets des outils). Deux agents dans une même conversation gardent des historiques séparés.
+- **Arbre de session :** chaque conversation est un arbre de messages avec un pointeur de branche. La **ramification** déplace le pointeur (sans coût, fichiers intacts) ; la **bifurcation** copie la branche dans une nouvelle conversation ; **`checkpoint` / `rewind`** annule proprement une exploration.
 
-Un agent **sans** adaptateur retombe sur **Control Center (built-in)** — la boucle à l’intérieur du serveur, donc aucune CLI à installer — et son journal d’exécution consigne `cc-harness`. Chaque agent amorcé est créé sans adaptateur ni modèle, si bien que les six agents d’un espace de travail neuf s’exécutent tous là, sur le modèle par défaut d’Anthropic, tant que vous n’avez pas défini un adaptateur et un modèle par agent.
+## Guides pratiques
 
-## D’où viennent les agents
-
-- **Amorcés avec l’espace de travail.** Chaque espace de travail — pas seulement le premier — reçoit un CEO plus cinq spécialistes (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) qui lui rendent compte, créés de manière idempotente en arrière-plan à la création de l’espace de travail. Voir [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/).
-- **Ajouté à la main** dans Paramètres → Espace de travail → Agents.
-- **Embauché par une orchestration approuvée**, pour un rôle de la proposition qu’aucun agent existant ne remplit. Voir [Orchestration](/fr-FR/manuel/concepts/orchestration/).
-
-## État en direct
-
-Un agent n’a aucun statut stocké. Les valeurs sont listées dans la [référence de configuration des agents](/fr-FR/manuel/reference/configuration-des-agents/#agentlivestate-dérivé).
+- [Créer et configurer des agents](/fr-FR/manuel/guides/creer-agent/)
+- [Espaces et conversations](/fr-FR/manuel/guides/espaces/)
+- [Fournisseurs de modèles et adaptateurs](/fr-FR/manuel/guides/adaptateurs/)
 
 ## Concepts connexes
 
-- [Cycle de vie du lancement d’un agent](/fr-FR/manuel/concepts/cycle-de-vie-du-lancement/) : ce qui se passe lorsqu’un agent est réellement exécuté
-- [Modes](/fr-FR/manuel/concepts/modes/) : le réglage propre à chaque conversation qui façonne la surface d’outils d’un agent
-- [Multijoueur](/fr-FR/manuel/concepts/multijoueur/) : les agents comme acteurs de plein droit, la présence et le réglage d’autonomie
-- [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/) : ce qui contraint une exécution aujourd’hui
-- [Configuration des agents](/fr-FR/manuel/reference/configuration-des-agents/) : la liste complète des champs
+- [Contexte d’outils et mode code](/fr-FR/manuel/concepts/mode-code/)
+- [Bac à sable et garde-fous](/fr-FR/manuel/concepts/bac-a-sable-et-securite/)

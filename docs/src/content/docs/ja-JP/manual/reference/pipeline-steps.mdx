@@ -1,383 +1,95 @@
 ---
-title: パイプラインステップ
-description: パイプラインのステップの種類、ノードライブラリ、ステップの本体キー、その設定、ステップ結果のリファレンス。
+title: パイプラインステップとドメインイベント
+description: ステップの種類、ノードライブラリ、34 の本体キー、実行ステータス、設定フィールド、トリガーイベント、ペイロード変数。
 slug: ja-JP/マニュアル/リファレンス/パイプラインステップ
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-パイプラインのステップには、互いに独立した 2 つの軸があります:
+## ステップの種類（`StepKind`）
 
-- **種別**（`StepKind`）— エンジンがトリガーに対してそのステップをどのように*スケジュール*するか。
-- **ボディキー** — 登録されたどのボディが、ステップの作業を _実行_ するかを示します。
-
-## ステップの種類
-
-| 種別       | スケジューリングのセマンティクス                                                                                                                                                                                                                     |
-| ---------- | -------------------- |
-| `trigger`  | 開始ノードです。トリガーごとに 1 つあります（手動、スケジュール、Webhook、イベント）。何の作業もしません。そのボディは何もしない `pipeline.trigger` です。実行は、自分を開始したものに一致する開始ノードに入り、他の開始ノードへの接続は無視します。 |
-| `listen`   | 入力のステップがすべて完了したときに実行されます。入力のステップがスキップされた場合、またはルーターが別の分岐を選んだ場合、このステップもスキップされます。エディターでは **開始条件: いずれかの入力ステップが完了したとき** と呼ばれます。 |
-| `join`     | 待機しているすべてのステップが、スキップされたものを含めて終了状態に達したときに実行されます。エディターでは **開始条件: 入力のステップがすべて完了したとき** と呼ばれます。 |
-| `router`   | 条件分岐。ボディがルートキーを返し、そのキーを持つ出力エッジだけが発火します。他の分岐はスキップされます。 |
-| `forEach`  | `listen` と同様にスケジュールされます。反復処理は `flow.forEach` ボディが行い、エンジンは項目ごとに 1 つのステップを生成しません。 |
-| `terminal` | ボディを持たないスケジューラーのセンチネルです。終端ステップが完了したブランチを経て到達すると、実行が完了します。エディターがこれを追加して接続します。 |
+| 種類 | 動作 |
+| --- | --- |
+| `trigger` | 開始ノード（`pipeline.trigger`、何もしません）。実行は一致するトリガーにのみ入ります |
+| `listen` | 入力のすべてのステップが完了すると実行されます（上流のいずれかがスキップされた場合はスキップされます） |
+| `join` | 入力のすべてのステップがいずれかの終了状態（スキップを含む）に達すると実行されます |
+| `router` | ルートキーを返します。一致する送信 `routeKey` のエッジのみを発火し、他はスキップします |
+| `forEach` | `listen` と同様にスケジュールされます。`flow.forEach` は、連結された項目のプロンプトで一度だけディスパッチします |
+| `terminal` | 完了の番兵（エディターが自動で追加します） |
 
 ## ノードライブラリ
 
-エディターの **ノードライブラリ** の項目で、それぞれが追加する種類とボディを示します。トリガーは独自の **トリガー** セクションにあります。[パイプライントリガーを設定する](/ja-JP/マニュアル/ハウツーガイド/パイプライントリガー/)を参照してください。
-
-| パレット ID               | 名前                          | グループ     | 種類     | ボディキー |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | Bash スクリプト               | コード       | listen   | `pipeline.bashScript` |
-| `bash.clonePr`           | PR のブランチをクローン       | PR レビュー  | listen   | `pipeline.bashScript`（プリセットのスクリプト: `gh pr view` の後、head ブランチを `gh repo clone`） |
-| `messaging.createSpace`  | 会話を開く                    | メッセージング | listen   | `messaging.createSpace` |
-| `prReview.comment`       | PR にコメントを投稿           | PR レビュー  | listen   | `prReview.comment` |
-| `prompt.reviewer`        | レビュアー（プロンプト）      | PR レビュー  | listen   | `conversation.promptAgent`（レビュアーのプロンプトのプリセット） |
-| `prompt.join`            | 統合（join）                  | エージェント | join     | `conversation.promptAgent`（統合のプロンプトのプリセット） |
-| `prompt.custom`          | カスタムプロンプト            | エージェント | listen   | `conversation.promptAgent` |
-| `goal.pursue`            | ゴールを追求する              | エージェント | listen   | `goal.pursue` |
-| `messaging.postSpace`    | スペースに投稿                | メッセージング | listen   | `messaging.postSpace` |
-| `pipeline.notify`        | 通知を送信                    | メッセージング | listen   | `pipeline.notify` |
-| `pipeline.condition`     | 条件 / 切り替え（ルーター）   | フローとロジック | router   | `pipeline.condition`（切り替えのプリセット） |
-| `condition.fileExists`   | ファイルが存在する場合（ルーター） | フローとロジック | router   | `pipeline.condition`（`fileExists` の述語 1 つ） |
-| `condition.anyOf`        | いずれかのファイルが存在する（OR ルーター） | フローとロジック | router   | `pipeline.condition`（複数のパスに対する `fileExists`） |
-| `condition.allOf`        | すべての条件（AND ルーター）  | フローとロジック | router   | `pipeline.condition`（`fileExists` 述語の `and`） |
-| `team.dispatch`          | チームへのディスパッチ        | エージェント | listen   | `team.dispatch` |
-| `human.gate`             | 承認ゲート                    | フローとロジック | listen   | `human.gate` |
-| `flow.forEach`           | 各項目に対して（マップ）      | フローとロジック | forEach  | `flow.forEach` |
-| `flow.callPipeline`      | サブパイプラインを呼び出す    | フローとロジック | listen   | `flow.callPipeline` |
-| `repos.cleanup`          | ワークツリーをクリーンアップ  | フローとロジック | listen   | `repos.cleanup` |
-| `backup.workspace`       | ワークスペースをバックアップ  | フローとロジック | listen   | `backup.workspace` |
-| `backup.deleteOlderThan` | これより古いバックアップを削除 | フローとロジック | listen   | `backup.deleteOlderThan` |
-
-2 つの bash 項目は、公開デモサーバーでは非表示になります。bash ステップを含むパイプラインを保存できるのは、ワークスペースの管理者だけです。
-
-## ステップボディ
-
-登録されたボディは 34 個あり、すべて以下に示します。特に断りがない限り、設定はステップの `PipelineNodeConfig`（後述）から読み取られます。「ステート キー」は、実行時にパイプラインのステートまたはトリガーのペイロードから読み取られます。未登録のボディを指定したステップを含むパイプラインを保存すると、`Step "<id>" uses unknown body "<key>".` で失敗します。
-
-### `pipeline.trigger`
-
-`trigger` ノードの何もしないボディです。すぐに完了するため、エンジンはそのスタートのリスナーへファンアウトします。設定はありません。
-
-### `pipeline.bashScript`
-
-エージェントを使わないシェルステップ（`bash -c`）です。スクリプト内の `{{key}}` プレースホルダーは、ステート + トリガーペイロードからシェルエスケープ済みの値で置換されます。
-
-| 設定フィールド        | 説明                                                     |
-| ------------ | ------------------------------------------------ |
-| `script`     | 実行するシェルコマンド（必須）              |
-| `outputKey`  | 終了コード 0 のときにトリム済みの stdout を受け取るステートキー |
-
-ホストの OS サンドボックス内で、cwd を `<cc_root>/pipelines/<pipelineRunId>/`（実行内のすべての bash ステップで共有）として実行されます。サンドボックスのないホストではステップが失敗します。サーバーのデータディレクトリと `.env` ファイルは読み取れず、git と `gh` にはホストの設定が一切見えません。`GH_TOKEN` / `GITHUB_TOKEN` には、`repo_full_name`（ステートまたはトリガーのペイロード）がワークスペースにリンクされた GitHub リポジトリを指す場合にのみ、1 つのリポジトリ用の `read` トークンが入ります。このステップを含むパイプラインの作成や編集には、ワークスペースの管理者の権限が必要です。また、`<stepId>_runDir` をステートに書き込みます。ゼロ以外の終了コードは、stderr の末尾とともにステップを失敗させます。
-
-### `messaging.createSpace`
-
-実行のエージェントステップが作業するスペースを開き、そのIDを `outputKey` の下に公開します（組み込みとパレットは `pipeline_space_id` を使います）。エージェントステップはルームに参加するだけで、ルームを開くことはありません。そのため、ルームのないエージェントステップはディスパッチで失敗します。
-
-| 設定フィールド / 追加項目     | 説明 |
-| ----------------------------- | ----------- |
-| `repoIds`                     | チェックアウトするリポジトリ。`<repoId>` または `<repoId>@<branch>` 形式で指定します。`{{key}}` のプレースホルダーを使えます。空の場合はなしです |
-| `extras.allRepos`             | ワークスペースのすべてのリポジトリをチェックアウトします |
-| `extras.agentIds`             | ルームを開く際に配置するエージェント |
-| `extras.spaceName`            | ルーム名（既定はノードのラベル）。`{{key}}` を使えます |
-| `extras.mode`                 | `chat`、`plan`、または `review`（既定は `review`）。ルームの常設会話と、そこで名前を指定せずに開かれるすべてのストリームのモードです |
-| `extras.createConversation`   | 名前付きの会話（`extras.conversationTitle`）も開き、`pipeline_conversation_id` として公開します。既定では無効です |
-| `extras.awaitReady`           | チェックアウトを待ちます。その後、`repo_local_path`（1 つのリポジトリ）と `space_repo_paths` を書き込みます |
-| `extras.readyTimeoutMs`       | チェックアウトを待つ時間（既定は 180 秒） |
-| `extras.pathOutputKey`        | `repo_local_path` の代わりに、チェックアウト先のパスを格納するステートキー |
-| `extras.spaceId`              | 新たに開く代わりに、既存のスペースを再利用します |
-| `extras.pr`                   | トリガーのペイロードが指定するプルリクエストについて、そのプルリクエスト自身のスペースを使います |
-| `extras.hidden`               | ルームをサイドバーに表示しません |
-
-エディターの **クローンするリポジトリ** フィールドは、空の選択をすべてのリポジトリとして扱いますが、このボディは `extras.allRepos` を設定しない限り何もチェックアウトしません。ブランチを入力せずにすべてのリポジトリを選択した場合も、空の選択として保存されます。
-
-### `conversation.promptAgent`
-
-汎用のプロンプトとディスパッチのノードです。プロンプトをレンダリングし、エージェントをルームにディスパッチして、実行が終了するまで中断します。エージェントの `submit_output` ペイロードは、`outputKey` の下でステートに取り込まれます。何も解決されないプロンプトのプレースホルダーがあると、ステップは失敗し、不足しているキーの名前が示されます。
-
-| 設定フィールド        | 説明                                                     |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`          | ディスパッチするワークスペーススコープのエージェント UUID（必須）           |
-| `prompt`           | 指示テキスト。`{{key}}` の置換に対応（必須） |
-| `outputKey`        | 回収された出力のステートキー                           |
-| `outputSchema`     | 出力が満たす必要のある JSON Schema                          |
-| `label`            | キャンバスに表示される人間向けラベル                              |
-| `extras.spaceId`           | ルーム。実行自身のルームには `{{pipeline_space_id}}`、または既存のスペース ID（必須） |
-| `extras.conversationTitle` | そのルーム内の名前付きストリーム（任意。指定しない場合、ターンはルームの常設会話に入ります） |
-| `extras.mode`              | このステップが開くストリームのモード（`chat`、`plan`、または `review`）。指定しない場合は、実行自身のルームではルームのモード、それ以外は `review` |
-
-### `goal.pursue`
-
-永続的なゴールを開始し（[ゴールを追求する](/ja-JP/マニュアル/ハウツーガイド/ゴールを追求/)を参照）、ゴールが終わるまで中断します。エディターでは **Pursue a goal** と表示されます。
-
-| 設定フィールド        | 説明                                                     |
-| ---------------------- | ----------- |
-| `agentId` | ゴールを追求するエージェント（必須） |
-| `prompt` | 目的。`{{key}}` の置換に対応します（必須） |
-| `outputKey` | 結果のための状態キー（必須） |
-| `extras.spaceId` | ゴールが動作するルーム（必須。他のエージェントのステップと同様） |
-| `extras.budgetMicros` | ゴールの予算（マイクロドル単位）、1 から 1,000,000,000（必須） |
-| `extras.maxRuns` | セグメントの上限、1 から 1,000（省略可能） |
-| `extras.deadlineHours` | ステップがゴールを開始してからの時間（時間単位）、1 から 2,160（省略可能） |
-| `extras.contract` | 完了の条件: 基準とチェック（省略可能） |
-
-`outputKey` の下の結果は `{summary, verdict}` です。`verdict` はレビュアーの判定で、その項目と懸念を含みます。ない場合は null です。
-
-| ゴール | ステップ |
-| -------- | -------- |
-| 完了 | 完了する |
-| 失敗、キャンセル、または予算切れ | 失敗します（`retry` と `continueOnFail` が適用されます）。再試行されたステップは新しいゴールを開始します |
-| 一時停止（担当者のレビュー待ちを含む） | 中断されたままになり、24 時間の生存確認の対象外です |
-
-パイプライン実行によって開始されたゴールは、そのパイプライン実行のオーケストレーションに計上され、そのレビューも含みます。ゴールが作業中にパイプライン実行がキャンセルされるか、失敗するか、完了した場合、ゴールはキャンセルされます。
-
-### `pipeline.condition`
-
-ルーターボディです — `config.extras` を読み取り、条件を評価して `StepResult.route(key)` を返します。条件は JavaScript 式では**ありません**。2 つの記述形式を優先順にサポートしています:
-
-- **述語ツリー**（`extras.predicate`）— `"true"` / `"false"` にルーティングするブールツリーです。各ノードは `type` を持つマップです:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — リストされたパスのいずれかがディスク上に存在するときに true になります。`negate` はそれを反転させます。`recursive` はサブディレクトリも検索します（`.git`、`node_modules`、`build`、`.dart_tool` をスキップ）。相対パスは `state[baseKey]`（デフォルトは `repo_local_path`）を基準に解決され、そうでなければ実行ごとのワークスペースディレクトリを基準にします。
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — 演算子は `equals`、`notEquals`、`contains`、`exists`、`notExists`、`empty`、`notEmpty`、`gt`、`lt` です。ファイルシステムではなく、パイプラインのステートを読み取ります。
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — ブールグループです。
-  - `{"type": "not", "of": <predicate>}` — 否定です。
-- **スイッチ**（`extras.switchKey`）— `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`。ステートの値が大文字小文字を区別せずに含む最初の case へルーティングし、どれにも含まれなければ `default` へルーティングします。
-
-ノードから出るエッジは、返されたキーと一致しなければならない `routeKey` を持ちます。選ばれたキーは、`<stepId>_route` としてステートにも書き込まれます。
-
-### `prReview.comment`
-
-統合された指摘、またはそのステップ自身の `extras.message` を、GitHub PR クライアントを介して PR レビューコメントとして投稿します。
-
-| キー                      | 取得元           | 説明                                                  |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`          | トリガーペイロード | `owner/repo`（必須）                                  |
-| `pr_number`               | トリガーペイロード | PR 番号 — 正の int または数値文字列（必須）           |
-| `consolidated_findings`   | ステート         | `message` がないステップの場合のコメント本文          |
-
-プルリクエストは、実行のトリガーペイロードからのみ取得されます。ステップが実行中に書き換えられるステートからは取得されません。投稿されるテキスト内の @メンションは無効化されるため、コメントは誰にも通知しません。
-
-`message` は、次のように `{{key}}` プレースホルダーを描画します:
-
-- `repo_full_name`、`repo_owner`、`repo_name`、`pr_number` は、ステップが投稿するプルリクエストを描画します。
-- `author` は、フォージ上で有効なユーザー名である場合に限り、トリガーペイロードからそのまま描画されます。それ以外の場合はステップが失敗します。
-- `consolidated_findings` は生の Markdown として描画され、その中の @メンションは無効化されます。
-- それ以外のすべての値はリテラルテキストとして描画されます。1 行にまとめられ、Markdown の記号はエスケープされ、@メンションは無効化されます。
-- 何も解決されないプレースホルダーがあると、ステップは失敗します。
-
-ステートに `comment_review_id` と `commented_at` を伴う `StepResult.terminal` を返します。
-
-### `messaging.postSpace`
-
-メッセージングスペースにメッセージを投稿します。
-
-| ステートキー     | 説明                   |
-| ----------- | ------------------------------------------------- |
-| `space_id`  | 対象のスペース（必須）                           |
-| `content`   | メッセージ本文。ステートからそのまま読み取られます（必須） |
-
-`posted_space_id` と `posted_at` をステートに書き込みます。
-
-### `pipeline.notify`
-
-ステップが実行されると通知を送信します。送信先は、実行を開始した人です。誰も開始していない場合（イベント、スケジュール、Webhook による開始）は、ワークスペースに送信されます。エディターでは **通知を送信** と表示され、**タイトル** と **メッセージ** のフィールドがあります。
-
-| 設定フィールド / 追加項目     | 説明 |
-| ----------------------- | ----------- |
-| `extras.title`          | タイトル。`{{key}}` をサポートします。`label` にフォールバックし、次に「パイプライン完了」にフォールバックします |
-| `extras.body`           | メッセージ。`{{key}}` をサポートします。`prompt` にフォールバックします |
-| `extras.prTab`          | 実行に含まれる場合に、`repo_owner` / `repo_name`（または `repo_full_name`）と `pr_number` で指定されたプルリクエストのこのタブを開きます |
-| `extras.includeSpaceId` | 通知を、ステートの `review_space_id` または `space_id` にリンクします |
-
-`notified`、`title`、`body` をステートに書き込みます。ドライランでは何も送信されません。
-
-### `team.dispatch`
-
-単一のエージェントではなくチーム全体をディスパッチし、メンバーの実行が完了するまでサスペンドします。
-
-| 設定フィールド        | 説明                                                     |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                    | ディスパッチするワークスペーススコープのチーム（必須。`agentId` とは排他的）                     |
-| `prompt`                                    | ゴールのテキスト。`{{key}}` の置換に対応（必須）                                               |
-| `dispatchMode`                              | `allParallel`（デフォルト — メンバーごとに 1 タスク）または `manager`（調整役のリーダーだけをディスパッチ） |
-| `outputKey`                                 | 回収されたメンバー出力のステートキー                                                          |
-| `outputSchema`, `label`, `extras.spaceId` | `conversation.promptAgent` と同様                                                                       |
-
-### `human.gate`
-
-承認ゲートです。ゲートプロンプトと `{decision, reason}` の出力契約を伴って、承認者エージェントをルームへディスパッチし、承認者が `submit_output` を介して送信するまでサスペンドします。
-
-| 設定フィールド        | 説明                                                     |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                   | 承認者エージェント（必須）                                                  |
-| `prompt`                    | ゲートプロンプト（任意。省略時はデフォルトが使われます）                          |
-| `outputKey`                 | 回収された `{decision, reason}` ペイロードのステートキー（パレットの既定値は `approval_decision`） |
-| `outputSchema`              | デフォルトは承認スキーマ（`decision`: `approved` / `rejected`、`reason`） |
-| `label`, `extras.spaceId` | `conversation.promptAgent` と同様                                                  |
-
-下流のスイッチルーターは、`decision` で分岐できます。
-
-### `flow.forEach`
-
-ステートのコレクションに対するマップ／ファンアウトです。項目ごとにプロンプトを 1 回レンダリングし、それらのプロンプトを連結した（`---` 区切り）うえでエージェントを**1 回**ディスパッチし、その実行が完了するまでサスペンドします。空のコレクションは、空のリストとともに即座に完了します。項目ごとに 1 回ずつ並列ディスパッチするわけではありません。
-
-| 設定フィールド        | 説明                                                     |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | 項目ごとにディスパッチするエージェント（必須）                           |
-| `prompt`             | 項目ごとのプロンプト。`{{key}}` の置換に対応（必須）     |
-| `extras.iterableKey` | コレクションを保持するステートキー（必須）                     |
-| `extras.itemKey`     | プロンプト内で現在の項目がバインドされるキー（デフォルトは `item`） |
-| `outputKey`          | 回収された出力のステートキー（1 回のディスパッチで、リストではありません） |
-| `extras.spaceId`     | `conversation.promptAgent` と同様                               |
-
-### `flow.callPipeline`
-
-別のパイプラインを子の実行として実行します。ステップは子が終端状態に達するまでサスペンドし、その後、子の最終ステートが `outputKey` の下にマージされます。失敗またはキャンセルされた子は、ステップを失敗させます。
-
-| 設定フィールド        | 説明                                                     |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | 実行する子パイプライン（必須。パイプラインは自身を呼び出せません） |
-| `inputKeys`         | 子のトリガーペイロードへコピーされるステートキー              |
-| `extras.inputs`     | 子の入力を名前 → テンプレートで指定します。単独の `{{key}}` は値をそのまま渡します。同じ名前の `inputKeys` より優先されます |
-| `outputKey`         | 子の最終的なマージ済みステートのステートキー（パレットの既定値は `subflow_result`） |
-
-### `repos.cleanup`
-
-古くなった分離ワークツリーを削除します。モードはトリガーペイロードから選びます。実行の `dryRun` フラグを尊重します。
-
-| ステートキー     | 説明                   |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                   | そのチケットのワークツリーを解放します                                                       |
-| `repo_full_name` + `pr_number` | 一時的な PR エディターのワークツリーを解放します                                             |
-| `space_id`                    | その会話のワークツリーとフォルダを破棄します                                    |
-| （上記のいずれでもない）           | ワークスペースをスイープします: 消えたディレクトリ、死んだスペース、孤立した会話フォルダ |
-
-`outputKey`（任意）は要約文字列を受け取ります。
-
-### `backup.workspace`
-
-現在のワークスペースをバックアップし、バックアップのパスを `outputKey` の下に書き込みます。ワークスペースのバックアップに対応していないホストでは失敗します。
-
-### `backup.deleteOlderThan`
-
-`extras.retentionDays`（正の整数、既定値は 30）より古い、このワークスペースのバックアップを削除し、削除した内容を `outputKey` の下に書き込みます。別のワークスペースのバックアップには決して触れません。
-
-### `code.index`
-
-バックグラウンドの tree-sitter インデックス作成です。リポジトリを走査し、そのシンボルとエッジをワークスペースのコードグラフに取り込み、進捗をステップにストリーミングします。文法の読み込みに失敗すると、ステップも失敗します。
-
-| ステートキー     | 説明                   |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | インデックスを作成するリポジトリ（必須）              |
-| `repo_local_path` | チェックアウトのローカルパス（必須） |
-
-### `skills.analyze`
-
-ワークスペースにインストールされたスキルに対してサプライチェーンスキャンを実行し、各判定を記録します。
-
-### `meeting.inspect`
-
-ミーティングの録音が残したものを読み取り、`meeting_summary` ルーター向けに `meeting_has_audio`、`meeting_can_diarize`、`meeting_voice_profiles` をステートに書き込みます。何も変更しません。
-
-### `meeting.diarize`
-
-オフラインの話者分離です。ミーティングで保持されている音声を読み込み、話者（`Person 1`、`Person 2`、…）へクラスタリングし、文字起こしのセグメントにラベルを付け直し、`transcript` ステートを書き換えます。並行する `meeting.updateTranscript` ステップ向けに `diarization_spans` も出力します。音声が保持されていない場合やモデルがインストールされていない場合は、文字起こしをそのまま通します。
-
-| ステートキー     | 説明                   |
-| ------------- | ----------------------------- |
-| `meeting_id`  | 話者分離するミーティング（必須） |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-決定論的なミーティング要約の永続化ボディです。それぞれが、ステートから `meeting_id` とエージェントステップの構造化された `meeting_outcome` ペイロード（`{summary, enhancedNotes, actionItems[], decisions[]}`）を読み取り、自身の担当部分（ノート、アクションアイテム、または決定事項）を自身のテーブルに書き込みます。以前に保存された行が、劣化した実行で消去されることはありません。
-
-### その他の組み込みボディ
-
-これらは、組み込みパイプラインと生成されたオーケストレーションに使われます。
-
-| ボディキー                           | 説明                                                                                                                                                                              |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | ミーティングをまたぐ話者認識です。話者分離された話者を保存済みの音声プロファイルと照合し、確度の高い一致を自動適用します。プロファイル／埋め込みがない場合は何もしません。                         |
-| `meeting.updateTranscript`         | `diarization_spans` から `Person N` ラベルを適用し、ウィンドウごとの断片を話者ごとの発話へマージして、クリーンアップされた文字起こしを永続化します。話者分離が何も生成しなかった場合は何もしません。 |
-| `meeting.assemblePlayback`         | 保持されているチャンネルごとの WAV から、ミーティングのミックス再生トラックを組み立てます。音声が保持されていない場合は何もしません。                                                                           |
-| `orchestration.markPhase`          | 作業 DAG の最後に、出力のないサブチケットの失敗センチネルを書き込み、オーケストレーションを `synthesizing` に切り替えます。                                                       |
-| `orchestration.persistDeliverable` | 統合の出力を親チケットに書き込み、それを完了させ、成果物を投稿して、オーケストレーションを `completed` としてマークします。                                                           |
-| `orchestration.awaitApproval`      | 部分承認ゲートです。ステップのノードキーがオーケストレーションの承認済みセットに含まれていれば即座に完了し、そうでなければ後続の承認が再開するまでサスペンドします。24 時間のサスペンドステップのタイムアウトから免除されます。 |
-| `prReview.prepareContext`          | PR レビューの最初のステップです。`REVIEW.md` とパスのルールを読み込み、差分を以前のパスと比べてスコープを決め、静的な差分ルールを実行して、どの専門レビュアーを実行するかを決めます。          |
-| `prReview.coverage`                | 最初のレビュアーが読んだものと見つけたもの、および誰も開かなかった変更ファイルを一覧し、ギャップレビューを実行するかどうかを決めます。                                                           |
-| `prReview.collectDismissed`        | このパスで却下された重大および主要な指摘を一覧し、セカンドチェックを実行するかどうかを決めます。                                                                                  |
-| `prReview.collectFindings`         | 検証リーダーのために、レビュースペース内のすべての未解決の指摘を一覧します。                                                                                                                     |
-| `prReview.finalize`                | PR レビューパイプラインの最後のステップです。蓄積されたレビューノードをコンセンサスバケットに振り分け、PR ごとの判定を算出します。                                                     |
-
-## 実行とステップのステータス
-
-| ステータス     | 意味                                                                             |
-| ------------- | ------- |
-| **保留中** | 作成済みだが、まだ開始されていない |
-| **キュー待ち**    | 実行のみ: パイプラインの **最大並列実行数** が上限に達しているため保留されています |
-| **実行中** | 実行している |
-| **一時停止** | エージェント、人、ゴール、または子の実行の応答を待っています。実行の場合は、そのオーケストレーションのコスト上限でも保留されています |
-| **完了** | 正常に終了した |
-| **失敗** | エラーで終了した |
-| **スキップ済み** | ステップのみ: ルーターが別の分岐を選んだ、上流のステップがスキップされた、または `runWhen` の条件が満たされなかった |
-| **キャンセル済み** | 人またはシステムによって停止されました |
-
-## ステップの結果
-
-ステップボディは `StepResult` を返します。すべてのファクトリは、パイプラインステートにマージされる任意の `mutatedState` マップを受け取ります。ただし `failed` は例外です。
-
-| ファクトリ                     | シグネチャ                                                       | 説明                                                               |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | 通常の完了。下流のリスナーが評価されます                     |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | ルーターの完了。`routeKey` が一致する下流のブランチを選択します |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | 特定のドメインイベント種別が発火するまで一時停止します                            |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | リストされたすべてのタスクが終端状態に達するまで一時停止します                         |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | パイプライン実行が終了しました — これ以上のステップはありません                              |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | ステップがエラーメッセージとともに失敗しました                                     |
-
-## StepRetryPolicy
-
-失敗するノードボディの再試行動作です（`PipelineNodeConfig.retryPolicy`。null は再試行を無効にします）。
-
-| フィールド            | 型                    | 説明                                                                                                                           |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | 最初の試行を含む総試行回数（3 = 1 回の試行 + 2 回の再試行）。≥ 1 でなければなりません        |
-| `backoff`        | `String` | `linear` または `exponential`（デフォルト）                                            |
-| `initialDelayMs` | `int`    | 最初の再試行前の遅延（ミリ秒）。以降の遅延は `backoff` に従って増加します |
-
-## PipelineNodeConfig
-
-ステップ定義の内部に保持される、ノードごとの設定です。組み込みノードとカスタムノードはどちらもこの形を共有し、各ボディは自身が関心のあるフィールドだけを読み取ります。
-
-| フィールド            | 型                    | 説明                                                                                                                           |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | `{{key}}` 置換対応のプロンプトテンプレート                                                                                           |
-| `script`         | `String?`               | `{{key}}` 置換対応の Bash スクリプトボディ                                                                                          |
-| `agentId`        | `String?`               | ディスパッチするワークスペーススコープのエージェント UUID                                                                                               |
-| `inputKeys`      | `List<String>`          | このノードが入力として消費するステートキー                                                                                                |
-| `repoIds`        | `List<String>`          | `messaging.createSpace` ノードがチェックアウトするリポジトリです。エージェントステップで保存すると拒否されます |
-| `outputKey`      | `String?`               | このノードの出力が書き込まれるステートキー                                                                                         |
-| `label`          | `String?`               | キャンバスに表示される人間向けラベル（デフォルトはステップ ID）                                                                             |
-| `outputSchema`   | `Map<String, dynamic>?` | 出力値が満たす必要のある JSON Schema（サブセット）                                                                                    |
-| `reducer`        | `String?`               | 並列ブランチが同じ `outputKey` に書き込むときのマージ戦略: `append`、`mergeLists`、`mergeMaps`、`sum`、または `override`（デフォルト） |
-| `retryPolicy`    | `StepRetryPolicy?`      | ボディ失敗時の再試行ポリシー。null = 1 回だけ試行                                                                                   |
-| `continueOnFail` | `bool`                  | true のとき、終端の失敗は実行を失敗させません。エラーは `state['_stepErrors'][stepId]` の下に退避されます                        |
-| `timeoutMs`      | `int?`                  | ノードボディの実時間タイムアウト（ミリ秒）。null = タイムアウトなし                                                               |
-| `teamId`         | `String?`               | ディスパッチするチーム（`team.dispatch` ノード）。`agentId` とは排他的                                                           |
-| `dispatchMode`   | `String?`               | チームの実行モード: `allParallel` または `manager`                                                                                       |
-| `extras`         | `Map<String, dynamic>`  | 自由形式のボディ固有の設定（例: `iterableKey`、`pipelineId`、条件ツリー）                                                    |
-
-すべてのボディが従う extras:
-
-| キー                    | 説明 |
-| ---------------------- | ----------- |
-| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`。ステップは、キーの値が `in` に含まれる場合にのみ実行されます（リスト内の `null` は、欠けているキーに一致します）。それ以外の場合はスキップとして記録され、`skippedOutput` が `outputKey` の下に書き込まれ、`skippedReason` が実行に表示されます |
-| `extras.failedOutput`  | `continueOnFail` を指定すると、ステップが失敗したときに `{failed: true, error: …}` の代わりに `outputKey` の下に残るテキストです |
-| `extras.idempotent`    | `false` は、副作用を繰り返してはならないステップを示します。実行中にサーバーが停止した場合、再実行される代わりに実行が失敗します |
+| パレット ID | 名前 | 種類 | 本体のキー |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Bash スクリプト / PR ブランチをクローン | `listen` | `pipeline.bashScript` *（管理者のみ。サンドボックス化）* |
+| `messaging.createSpace` | 会話を開く | `listen` | `messaging.createSpace` |
+| `prReview.comment` | PR にコメントを投稿 | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | レビュアー / カスタム / 統合 | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | ゴールを追求する | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | スペースに投稿 / 通知を送信 | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | ルーター（switch / fileExists） | `router` | `pipeline.condition` |
+| `team.dispatch` | チームへのディスパッチ | `listen` | `team.dispatch` |
+| `human.gate` | 承認ゲート | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | 各要素について / サブパイプラインを呼び出す | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | ワークツリーをクリーンアップ | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | バックアップを作成 / 古いバックアップを削除 | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## 主要ステップ本体の設定
+
+- **`pipeline.bashScript`:** `script`、`outputKey`。ホスト OS のサンドボックス（`<cc_root>/pipelines/<runId>/`）で実行されます。`repo_full_name` が設定されている場合は読み取り専用の `GH_TOKEN` を使用します。`<stepId>_runDir` を書き込みます。
+- **`messaging.createSpace`:** `repoIds`（`<id>[@<branch>]`）、`extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`。`pipeline_space_id` を公開します。
+- **`conversation.promptAgent`:** `agentId`、`prompt`、`outputKey`、`outputSchema`、`extras.{spaceId, conversationTitle, mode}`。`submit_output` を収集します。解決されていない `{{key}}` では失敗します。
+- **`goal.pursue`:** `agentId`、`prompt`、`outputKey`、`extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`。24 時間の中断タイムアウトの対象外です。
+- **`pipeline.condition`:** `extras.predicate`（`fileExists`、`comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`、`and`/`or`/`not` → `"true"`/`"false"`）、または `extras.switchKey` + `cases[]` + `default`。
+- **`prReview.comment`:** `repo_full_name`、`pr_number`（トリガーのペイロードのみ）、`consolidated_findings`、または `extras.message`（`@` によるメンションは無効化されます）を読み取ります。
+- **`team.dispatch`:** `teamId`、`prompt`、`dispatchMode`（`allParallel` \| `manager`）、`outputKey`、`extras.spaceId`。
+- **`human.gate`:** `agentId`、`prompt?`、`outputKey`（デフォルトは `approval_decision`）、`outputSchema`（`{decision, reason}`）。
+- **`flow.forEach`:** `agentId`、`prompt`、`extras.{iterableKey, itemKey, spaceId}`、`outputKey`（連結された単一のディスパッチ）。
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`、`inputKeys`、`outputKey`（自己の再帰はできません）。
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** 古いワークツリーを整理します（`ticket_id`、`repo_full_name` + `pr_number`、`space_id`、またはスイープ）。バックアップ / 整理（`extras.retentionDays`、デフォルトは 30）、tree-sitter インデックス、スキルのスキャン。
+- **内部本体:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`、`orchestration.{markPhase, persistDeliverable, awaitApproval}`、`prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`。
+
+## 実行とステップのステータス、結果、設定
+
+- **ステータス:** `Pending`、`Queued`（同時実行の上限）、`Running`、`Suspended`（オーケストレーションの承認とゴールを除き 24 時間の上限）、`Completed`、`Failed`、`Skipped`、`Cancelled`。
+- **`StepResult` のファクトリ:** `ok`、`route(key)`、`suspendUntilEvent(type)`、`suspendUntilTasksComplete(ids)`、`terminal`、`failed(msg)`。
+- **`PipelineNodeConfig`:** `prompt`、`script`、`agentId`、`teamId`、`dispatchMode`、`inputKeys`、`repoIds`、`outputKey`、`label`、`outputSchema`、`reducer`（`append`、`mergeLists`、`mergeMaps`、`sum`、`override`）、`retryPolicy`（`{maxAttempts, backoff: linear|exponential, initialDelayMs}`）、`continueOnFail`、`timeoutMs`、`extras`（`runWhen`、`failedOutput`、`idempotent: false`）。
+
+## トリガーのドメインイベント（24）
+
+すべての実行は `workspace_id`、`pipeline_run_id`、`step_id`、および（ユーザーが開始した場合）`requested_by_user_id` を受け取ります。実行中の重複イベントは統合されます（`SpaceDeleted`、`SpaceArchived`、`EnvironmentProcessExited` を除く）。
+
+| グループ | ピッカーのラベル | イベントの種類 | ペイロード変数 |
+| --- | --- | --- | --- |
+| **PR** | 外部 PR がオープン | `ExternalPrDetected` | `repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`author` |
+| | PR が公開された | `PullRequestPublished` | `pr_id`、`repo_owner`、`repo_name` |
+| | PR のステータスが変わった *（フィルター可能）* | `PullRequestStatusChanged` | `status`; `pr_id`、`repo_full_name`、`pr_number` |
+| | PR のマージ | `PrMerged` | `pr_id`、`agent_id` |
+| | PR のヘッドが変わった | `PrHeadChanged` | `repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`previous_head_sha`、`head_sha` |
+| | レビューが古くなった | `ReviewBecameStale` | `space_id`、`repo_owner`、`repo_name`、`repo_full_name`、`pr_number`、`pr_title`、`reviewed_head_sha`、`head_sha` |
+| **チケット** | チケットの作成 | `TicketCreated` | `ticket_id` |
+| | チケットのステータスが変わった | `TicketStatusChanged` | `ticket_id`、`from`、`to` |
+| | チケットの割り当て | `TicketAssigned` | `ticket_id`、`ticket_title`、`ticket_body`、`ticket_url` |
+| | チケットの完了 | `TicketCompleted` | `ticket_id` |
+| | チケットの失敗 | `TicketFailed` | `ticket_id`、`error_message` |
+| | チケットのキャンセル | `TicketCancelled` | `ticket_id` |
+| **スペース** | メッセージの受信 | `MessageReceived` | `space_id`、`message_id`、`sender_name`、`content_preview`、`is_agent_message` |
+| | スペースの削除 / アーカイブ | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | スペースのプロビジョニングが変わった | `SpaceProvisioningChanged` | `space_id`、`status` |
+| **環境** | 環境のステータスが変わった | `EnvironmentStatusChanged` | `space_id`、`environment_id`、`status` |
+| | 環境の準備ができた | `EnvironmentReady` | `space_id`、`environment_id`、`url` |
+| | 環境の破棄 | `EnvironmentDestroyed` | `space_id`、`environment_id` |
+| | 環境のプロセスが終了した | `EnvironmentProcessExited` | `space_id`、`environment_id`、`component_id`、`exit_code` |
+| **ワークスペース** | リポジトリの追加 | `RepoAdded` | `repo_id`、`repo_local_path`、`repo_name`、`analyze_architecture` |
+| | スキルの更新 | `SkillUpdated` | `slug`、`origin`、`computed_hash`、`scan_verdict` |
+| | 予算しきい値の超過 | `BudgetThresholdCrossed` | `scope_type`、`scope_id`、`spent_micros`、`budget_micros`、`is_hard_stop` |
+| | ミーティングの録音停止 | `MeetingRecordingStopped` | `meeting_id`、`title`、`user_notes`、`transcript`、`summary_instructions` |
+
+**他の開始:** 手動（宣言された入力。リポジトリは `repo_id`、`repo_local_path`、`repo_full_name`、`repo_owner`、`repo_name` を設定します）、スケジュール（`trigger_id`、`planned_at`）、Webhook（`trigger_id`、`raw_body`、`payload`、`eventAction`）。
+
+**トリガー以外のイベント（アプリ / アラート / 起動のみ）:** `AgentRunSettled`（`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`）、`AgentRunCompleted`、`AgentAwaitingInput`、`AgentInputResolved`、`AgentActionBlocked`、`Task*`、`GoalSettled`、`WakeRuleEnded`、`ImprovementProposed`、`WaitingDigest`、`PrReviewRequested`、`PrMentioned`、`ExternalPrMerged`、`PrReminderDue`、`PrWatch*`、`PipelineRun*`、`PipelineNotificationRequested`、`TicketReassigned`、`TicketDetailsUpdated`、`SpaceCreated`、`DocumentChanged`、`RebacTupleChanged`、`Workspace*`、`ImportedAuthorityAccepted`、`CalendarAuthExpired`、`MeetingStartingSoon`、`RigControlChanged`、`RigReaped`、`RigClosedEvent`。
 
 ## 関連項目
 
-- [パイプライン](/ja-JP/マニュアル/コンセプト/パイプライン/)
-- [パイプラインを作成する](/ja-JP/マニュアル/ハウツーガイド/パイプライン作成/)
-- [パイプライントリガーを設定](/ja-JP/マニュアル/ハウツーガイド/パイプライントリガー/)
-- [パイプラインを手動実行](/ja-JP/マニュアル/ハウツーガイド/パイプライン実行/)
-- [ドメインイベント](/ja-JP/マニュアル/リファレンス/ドメインイベント/): トリガーイベントと、それらが送信する変数
+- [パイプラインとトリガー](/ja-JP/マニュアル/ハウツーガイド/パイプライン作成/)
+- [チケット、パイプライン、オーケストレーション](/ja-JP/マニュアル/コンセプト/チケット/)
+- [エージェントの構成とチケットのライフサイクル](/ja-JP/マニュアル/リファレンス/エージェント設定/)

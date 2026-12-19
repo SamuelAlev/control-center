@@ -1,4 +1,3 @@
-import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/server_build_provider.dart';
 import 'package:control_center/core/server/server_connection_config.dart';
@@ -10,6 +9,7 @@ import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/connection_error_alert.dart';
 import 'package:control_center/shared/widgets/section_card.dart';
 import 'package:control_center/shared/widgets/server_connect/server_connect_dialog.dart';
+import 'package:control_center/shared/widgets/server_stale_alert.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -84,17 +84,7 @@ class _ServerConnectionSectionState
           ),
           if (!inBrowser && staleLocal) ...[
             const SizedBox(height: 8),
-            CcAlert(
-              title: l10n.serverStaleTitle,
-              description: Text(
-                l10n.serverStaleBody(
-                  serverBuild!.version ?? '?',
-                  BuildInfo.buildVersion,
-                ),
-              ),
-              variant: CcAlertVariant.warning,
-              icon: AppIcons.alertTriangle,
-            ),
+            ServerStaleAlert(server: serverBuild!),
           ],
           const SizedBox(height: 8),
           for (final entry in state.entries) ...[

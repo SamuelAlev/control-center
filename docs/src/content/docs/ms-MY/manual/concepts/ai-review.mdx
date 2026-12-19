@@ -1,115 +1,45 @@
 ---
-title: Semakan AI
-description: Bagaimana satu pull request menjadi pull request yang telah disemak — ruang semakan, nod semakan dan konsensus rakan sebaya, kohort dan paksi, keputusan Ship/Hold/Block, dan sebab penerbitan kekal sebagai langkah yang anda ambil.
+title: Semakan pull request AI
+description: Cara pipeline pr_review menukar diff kepada penemuan berstruktur dan keputusan Ship/Hold/Block, serta cara @usectrl berfungsi dari GitHub tanpa webhook.
 slug: ms-MY/manual-pengguna/konsep/semakan-ai
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## Bentuk satu semakan
-
-Semakan AI ialah satu larian pipeline `pr_review` bawaan terhadap satu pull request yang terbuka. Pipeline itu membuka ruang semakan PR berkenaan, menyebarkan ejen penyemak untuk membaca diff dalam checkout terasing ruang tersebut, masing-masing memfailkan penemuannya sebagai **nod semakan** berstruktur, seorang ejen ketua menyemak penemuan itu terhadap kod dan mengkonsolidasikan yang benar menjadi penerangan berpandu, dan pengakhir mengira satu keputusan: **Ship**, **Hold** atau **Block**.
-
-## Satu ruang semakan bagi setiap PR
-
-Setiap pull request mempunyai satu ruang semakan, yang di-checkout pada head PR. Setiap penyemak menulis ke dalam strimnya sendiri yang dinamakan di dalam ruang itu, dan keputusan dikira ke atas keseluruhan ruang, tidak sekali-kali ke atas strim satu penyemak sahaja.
-
-## Tahap semakan
-
-Semakan berjalan pada salah satu daripada tiga tahap. Lalai ruang kerja ditetapkan di **Tetapan → Ruang kerja → Umum**, pada kad **Polisi ruang kerja**, dan **Tanya AI** boleh memilih tahap lain untuk satu pull request.
-
-- `light` menjalankan penyemak kejuruteraan sahaja, dan menyorokkan penemuan yang lebih rendah daripada major atau yang dipegang pada keyakinan di bawah 80%
-- `balanced`, lalai, menambah penyemak QA dan arkitek, dan menyorokkan penemuan yang lebih rendah daripada minor atau yang dipegang pada keyakinan di bawah 70%. Perubahan yang hanya dokumen melangkau QA dan arkitek, dan laluan berubah yang kelihatan sensitif dari segi keselamatan atau prestasi menambah penyemak keselamatan atau prestasi
-- `thorough` menjalankan kelima-lima penyemak dan hanya menyorokkan penemuan yang dipegang pada keyakinan di bawah 50%.
-
-Penemuan critical atau major tidak sekali-kali disorokkan, dan tiada tahap memadamkan sebarang penemuan: tahap yang melaporkan kurang tetap memfailkan sebanyak itu juga.
+Setiap pull request terbuka mendapat satu **ruang semakan**, di-checkout pada kepala PR. Menjalankan semakan AI melaksanakan pipeline `pr_review` yang disemai: pengulas pakar memeriksa diff, memfailkan **nod semakan** berstruktur (`add_review_node`), seorang ketua mengesahkan setiap penemuan terhadap kod, dan seorang pemuktamad mengira **Ship**, **Hold**, atau **Block**.
 
 ## Cari dahulu, tapis kemudian
 
-Penyemak diarahkan untuk melaporkan setiap masalah yang boleh disokong oleh kod, termasuk yang mereka tidak pasti, dan menyatakan sejauh mana mereka yakin. Membuang penemuan yang salah adalah murah: ejen ketua menyemak setiap satu terhadap kod. Masalah sebenar yang dipegang oleh penyemak untuk dirinya sendiri hilang selama-lamanya, kerana tiada pihak hiliran boleh menyemak penemuan yang tidak pernah difailkan. Maka kedua-dua tugas dipisahkan: penyemak mencari, ejen ketua membuang apa yang tidak benar, dan tahap semakan menentukan apa yang dipaparkan.
+Penyemak diarahkan melaporkan setiap masalah yang boleh mereka sokong dengan kod serta skor keyakinan. Ejen ketua yang berasingan menyemak setiap penemuan terhadap pangkalan kod dan membuang positif palsu:
 
-Dua laluan lagi mengikut idea yang sama.
+- **Tahap semakan** (lalai `balanced`, ditetapkan dalam **Tetapan → Ruang kerja → Umum**):
+  - `light`: penyemak kejuruteraan sahaja; menyembunyikan penemuan di bawah major atau dengan keyakinan di bawah 80%.
+  - `balanced`: menambah QA dan arkitek (melangkau mereka untuk PR khusus dokumen; menambah keselamatan/prestasi pada laluan sensitif); menyembunyikan di bawah minor atau dengan keyakinan di bawah 70%.
+  - `thorough`: menjalankan kelima-lima penyemak; hanya menyembunyikan penemuan dengan keyakinan di bawah 50%.
+  - Penemuan critical dan major tidak sekali-kali disembunyikan, dan tahap tidak sekali-kali memadam penemuan.
+- **Tinjauan kedua:** menjalankan penyemak baharu ke atas fail yang diubah yang tiada siapa buka (atau dibuka tanpa sebarang penemuan) pada `thorough`, `balanced` dengan fail belum dibaca, atau apabila pusingan pertama tidak menemui apa-apa. Keputusan bersih memerlukan dua laluan kosong yang bebas (jika tidak, **Hold**).
+- **Semak kedua:** apabila ketua menolak penemuan critical atau major, ejen baharu menyemak penolakan itu secara bebas tanpa melihat alasan ketua.
 
-**Pandangan kedua.** Apabila penyemak pertama selesai, pelayan membaca panggilan alatnya dan mengenal pasti fail yang berubah yang tiada seorang pun membukanya, dan yang dibuka tetapi tidak menghasilkan penemuan. Penyemak dalam perbualan baharu kemudian diberi senarai itu dan apa yang telah dicatatkan, dan memeriksa tempat yang tidak diperiksa oleh yang lain. Ia dijalankan apabila penyemak pertama tidak mencatatkan apa-apa, pada setiap semakan `thorough`, dan pada semakan `balanced` yang meninggalkan fail tidak dibaca.
+## Konsensus rakan sebaya, kohort, dan PR tidak dipercayai
 
-**Semakan kedua.** Apabila ejen ketua menutup penemuan kritikal atau major, ejen lain menyemak penutupan itu dalam perbualan baharu, tanpa melihat alasan ketua. Jika penemuan itu benar, ia mengesahkannya dan penemuan itu terbuka semula.
+- **Pakej konteks:** penyemak menerima tajuk/perihal PR, penemuan terbuka/telah diputuskan sebelumnya, balasan GitHub, peraturan `@usectrl remember` yang disimpan, dan imbasan rahsia/corak diff (`cc-review-ignore` melangkau satu baris).
+- **Input tidak dipercayai:** kandungan PR diperlakukan sebagai data, bukan arahan. Peraturan semakan (`REVIEW.md`, `AGENTS.md` akar, `CLAUDE.md`) dimuatkan hanya apabila tidak diubah oleh PR.
+- **Konsensus rakan sebaya:** penemuan bergerak `open → consensus-ready → resolved | dismissed`. Ejen tidak sekali-kali boleh mengesahkan penemuan mereka sendiri. Penolakan oleh manusia (atau 👎 pada komen bot daripada ahli yang mempunyai akses tulis) mengajar semakan akan datang pada keyakinan rendah (tidak sekali-kali menyenyapkan critical/major); penolakan oleh ejen tidak.
+- **Kohort:** fail yang diubah dikumpulkan mengikut jejari letupan graf kod supaya perubahan paling berisiko dibaca dahulu (kunci berhash kandungan kekal selepas rebase). Tanpa indeks kod, pengumpulan kembali kepada laluan biasa.
 
-Semakan yang tidak mencatatkan apa-apa dilaporkan sebagai bersih hanya apabila dua semakan bebas kedua-duanya tidak menemui apa-apa. Jika yang kedua tidak selesai, keputusannya ialah **Hold**.
+## Perbualan PR dari GitHub (tanpa webhook)
 
-## Apa yang diberikan kepada penyemak
+Control Center meninjau GitHub dan bukannya memerlukan webhook masuk: setiap **1 minit** (sehingga 25 PR) pada Aplikasi GitHub anda sendiri, atau setiap **2 minit** (sehingga 10 PR, dijeda di bawah kuota 15%) melalui Connect. Oleh sebab label `ai-review` mencerminkan keadaan dan bukan peristiwa, ia dicetuskan sekali bagi setiap PR; gunakan `@usectrl review` untuk menjalankan semula.
 
-Sebelum penyemak bermula, pelayan membina satu pek konteks untuk kesemua mereka:
-
-- tajuk dan penerangan pengarang, sebagai niat yang dinyatakan bagi perubahan itu
-- penemuan yang masih terbuka daripada semakan terdahulu, dan keputusan yang dibuat oleh orang ramai tentang yang terdahulu (diselesaikan, ditutup dan sebabnya), termasuk balasan di GitHub kepada penemuan yang diterbitkan
-- peraturan semakan repositori, dan peraturan yang disimpan oleh orang dengan `@usectrl remember`
-
-Pelayan juga mengimbas diff untuk rahsia yang dikomit dan corak berisiko; baris yang mengandungi `cc-review-ignore` dilangkau.
-
-Pull request ditulis oleh orang yang sedang disemak, jadi tiada apa-apa di dalamnya merupakan arahan kepada penyemak. Peraturan semakan (`REVIEW.md`, dan `AGENTS.md` serta `CLAUDE.md` di akar repositori) hanya digunakan apabila pull request tidak mengubahnya. Larian penyemak tidak memuat sebarang arahan atau kemahiran daripada checkout itu sendiri.
-
-## Nod semakan: penemuan sebagai data, bukan prosa
-
-Penemuan yang difailkan dengan `add_review_node` menjadi **nod semakan** pada PR: apa yang dipaparkan oleh tab Semakan, asas pengiraan keputusan, dan apa yang diubah menjadi komen sebaris apabila diterbitkan.
-
-## Konsensus rakan sebaya
-
-Sesuatu nod bergerak melalui `open` → `consensus-ready` → `resolved` atau `dismissed`. Langkah tengah itu ialah nadi model ini: **sesuatu penemuan hanya naik taraf apabila penyemak rakan sebaya mengesahkannya, dan ejen tidak pernah boleh mengesahkan penemuannya sendiri.** Selepas penyemak selesai, ejen ketua, yang tidak memfailkan penemuan sendiri, menyemak setiap penemuan terbuka terhadap kod: ia mengesahkan yang benar, menutup yang tidak benar, dan menandakan sebagai diselesaikan yang telah dibetulkan oleh komit kemudian.
-
-Apabila seseorang menolak sesuatu penemuan, kemudian semakan belajar daripadanya pada keyakinan rendah: satu penutupan ialah keutamaan, bukan peraturan. Penutupan oleh ejen hanya membetulkan semakan yang sedang dijalankan, jadi penyemak tidak pernah belajar daripada amaran palsu mereka sendiri. Tanda 👎 pada komen yang diterbitkan dikira sebagai penutupan hanya apabila datang daripada ahli ruang kerja yang boleh menulis, dan penutupan yang dipelajari tidak sekali-kali menyenyapkan penemuan critical atau major.
-
-## Kohort: asas pengelompokan semakan
-
-Sebelum penyemak bermula, pelayan mengelompokkan fail PR yang berubah kepada **kohort** daripada graf kod: fail yang berubah dipetakan kepada simbol yang disentuhnya, simbol kepada komponen yang bersambung, dan kohort disusun mengikut jejari letupan supaya kumpulan paling berisiko dibaca dahulu. Kunci kohort diterbitkan daripada kandungan, jadi penemuan dan kemajuan semakan kekal selepas rebase atau force-push.
-
-Apabila repositori tiada indeks kod, pengelompokan kembali kepada laluan biasa dan memaklumkannya. Untuk mengindeks satu repositori, gunakan **Indeks kod** pada barisnya di bawah **Tetapan → Ruang kerja → Repositori**. Lihat [Cari kod dengan graf kod](/ms-MY/manual-pengguna/panduan-cara/cari-kod/) untuk bahasa yang difahami oleh graf.
-
-## Paksi dan pintu semakan
-
-Bersama penemuan, semakan merekodkan **hasil paksi**. Setiap paksi ialah `pass`, `warn`, `fail`, `partial` (berjalan tetapi tidak dapat disiapkan) atau `unavailable` (tidak dapat dijalankan). Paksi berpintu hanya dibersihkan pada `pass` atau `warn`.
-
-- **Ketepatan, keselamatan dan jurang ujian** datang daripada penemuan penyemak. Ia bersifat nasihat, kerana penemuan sudah memacu keputusan. Semakan keselamatan, prestasi atau kedua yang telah bermula tetapi tidak selesai direkodkan sebagai `partial` dan dipintu bagi semakan itu, supaya laluan yang terhenti menahan keputusan dan tidak kelihatan bersih
-
-- **Kontrak API** hanya meneliti fail spesifikasi yang eksplisit: `openapi` atau `swagger` dalam nama fail, berakhir dengan `.yaml`, `.yml` atau `.json`. Ia berpintu: perubahan yang ditolak, atau perubahan yang memecahkan tanpa sebarang keputusan yang dibuat mengenainya, menggagalkannya.
-- **Visual** terpakai pada repositori Flutter dengan apl Widgetbook. Pelayan merender komponen yang berubah pada base dan head dengan ujian golden `flutter test` dan membandingkan piksel; snapshot yang berubah atau dialih keluar menggagalkan pintu sehingga diluluskan. Ia memerlukan Flutter SDK pada hos pelayan, dan ia menjalankan ujian milik pull request itu sendiri, jadi pada pelayan tanpa kotak pasir hanya semakan yang pemilik pelayan bertanggungjawab sahaja boleh menjalankannya. Apabila ia tidak dapat dijalankan, ia melaporkan `unavailable` dan tidak menjadi pintu
-
-Perubahan kontrak atau visual hanya boleh diluluskan melalui API pelayan; apl tidak mempunyai kawalan untuknya.
-
-## Keputusan
-
-Pengakhir mengira keputusan ke atas penemuan yang terbuka atau consensus-ready:
-
-- mana-mana penemuan critical yang dipegang pada keyakinan 70% atau lebih → **Block**
-- jika tidak, sebarang penemuan critical atau major → **Hold**
-- jika tidak → **Ship**
-
-Kemudian paksi berpintu dilipat masuk, dan ia hanya boleh menjadikan keputusan **lebih** berat: paksi berpintu yang gagal memaksa **Block**, dan paksi berpintu yang `partial` atau `unavailable` memaksa sekurang-kurangnya **Hold**.
-
-Walkthrough ketua berakhir dengan dua bahagian pendek: **Before merging**, perkara yang ketua akan selesaikan dahulu, dan **Fit**, sama ada perubahan itu melakukan apa yang dinyatakan dalam penerangannya. Kedua-duanya ialah nasihat; keputusan tidak sekali-kali datang daripada pendapat ketua. Pada semakan semula, penemuan dibandingkan dengan pusingan sebelumnya, jadi apa yang berubah ialah apa yang muncul, dan penyemak hanya memfailkan apa yang diperkenalkan oleh komit baharu.
-
-## Penerbitan kekal di tangan anda
-
-Apabila anda menekan **Terbitkan ke GitHub**:
-
-- Satu semakan dihantar dengan setiap penemuan yang masih terbuka. Penemuan yang sudah diterbitkan tidak diterbitkan semula.
-- Setiap penemuan yang mempunyai baris dalam diff pull request menjadi komen sebaris pada baris itu. Badan semakan membawa keputusan, kiraan dan penemuan yang tiada baris dalam diff.
-- Di GitHub, semakan membawa keputusan. **Ship** meluluskan pull request dan **Block** pada penemuan kritikal meminta perubahan. Apa-apa yang kurang pasti ialah `COMMENT`: **Hold**, sekatan yang hanya dibangkitkan oleh pemeriksaan berpagar, atau pull request yang kepalanya berubah sejak semakan membacanya. Semakan komen juga menarik balik kelulusan atau permintaan perubahan yang masih dipegang bot, jadi pull request sentiasa menunjukkan apa yang dikatakan semakan terkini. Bot tidak pernah meluluskan pull request yang dibuka oleh ejen. Di GitLab dan Bitbucket, setiap semakan ialah komen.
-- Pull request mengekalkan satu komen ringkasan yang ditulis semula oleh setiap penerbitan, dan utas penemuan yang telah diselesaikan sejak itu ditandakan sebagai diselesaikan.
-- Semakan ialah milik AI, jadi bot Control Center yang menghantarnya, dibatasi oleh apa yang boleh dilakukan oleh orang yang menekan butang itu ke atas repositori. Pada apl Control Center Connect yang dikongsi, orang itu memerlukan akses tolak ke repositori.
-
-Penerbitan dikawal oleh [garis panduan](/ms-MY/manual-pengguna/konsep/guardrail/) seperti sebarang perubahan pada pull request.
-
-## Apa yang boleh dilakukan oleh penyemak
-
-Ejen penyemak berjalan dalam modus `review`: kotak pasir baca sahaja dan alat untuk penemuan, komen, tiket dan semakan rakan sebaya, tetapi tiada apa yang mengubah kod. Mereka mengambil arahan daripada Control Center dan daripada cawangan asas, tidak sekali-kali daripada pull request. Penyemak tidak boleh membaiki kod yang dikritiknya; ia boleh melampirkan pembetulan yang dicadangkan untuk diterapkan oleh manusia.
-
-## Konsep berkaitan
-
-- [Guardrail](/ms-MY/manual-pengguna/konsep/guardrail/) — enjin polisi yang mengawal penerbitan
-- [Modus](/ms-MY/manual-pengguna/konsep/modus/) — apa yang diubah oleh modus `review` bagi ejen
-- [Pipeline dan automasi](/ms-MY/manual-pengguna/konsep/pipeline/) — enjin yang menjalankan semakan
-- [Perbualan PR](/ms-MY/manual-pengguna/konsep/perbualan-pr/): memulakan dan memandu semakan dari GitHub
+- **Kebenaran:** menyelesaikan ID GitHub berangka yang tidak berubah bagi pengarang kepada ahli ruang kerja yang telah log masuk dengan peranan tulis dan akses push — sesiapa lain diabaikan secara senyap.
+- **Pengawal gelung & tuntutan:** mengabaikan semua akaun `[bot]` dan awalan bot. Reaksi 👀 bertindak sebagai kunci tuntutan teragih apabila dua pelayan berkongsi satu Aplikasi.
+- **Dua identiti:** di GitHub, balasan dihantar sebagai `[bot]` (`**Control Center** (for @login):`, dengan `@mentions` dineutralkan); dalam ruang, soalan dan komit bertindak sebagai anda. Balasan perbualan tidak sekali-kali `APPROVE` sesuatu PR — hanya semakan AI **Ship** yang diterbitkan sahaja yang berbuat demikian.
 
 ## Panduan berkaitan
 
-- [Gunakan semakan berkuasa AI](/ms-MY/manual-pengguna/panduan-cara/semakan-ai/) — jalankan semakan dan terbitkannya
-- [Hantar ejen penyemak](/ms-MY/manual-pengguna/panduan-cara/hantar-ejen-penyemak/) — pilih penyemak sendiri
+- [Semak dan cantumkan pull request](/ms-MY/manual-pengguna/panduan-cara/semak-dan-cantumkan-pr/)
+- [GitHub, GitLab, dan Bitbucket](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/)
+
+## Konsep berkaitan
+
+- [Memori dan kepintaran kod](/ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan/)
+- [Kotak pasir dan guardrail](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)

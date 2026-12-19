@@ -1,70 +1,52 @@
 ---
 title: Dispatch your first agent
-description: Create an agent, give it a space and a task and watch the run stream back.
+description: Create an agent, send it a task in a space, and inspect the completed run.
 slug: en-GB/manual/tutorials/first-agent
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## What you will build
+import { Steps } from '@astrojs/starlight/components';
 
-By the end of this tutorial, you will have:
+**What you'll build:** your own configured agent, a space to talk with it, and one completed run working on an isolated copy of your repository.
 
-- An agent you created and configured yourself
-- A space where you and that agent talk
-- One completed run, with the agent's work in an isolated worktree and a row in the agent's run log
+**Prerequisites:** [Your first workspace](/en-GB/manual/tutorials/first-workspace/) completed, with a repo registered and at least one model provider connected.
 
-Prerequisites: [Your first workspace](/en-GB/manual/tutorials/first-workspace/) completed, so this workspace has a repo registered and at least one model provider connected.
+<Steps>
 
-## Step 1: Create an agent
+1. **Create an agent**
 
-1. Go to **Settings → Workspace → Agents**
-2. Click **New**. An agent called "Unnamed agent" is created and selected in the roster; you configure it in place.
-3. On the **Settings** tab, fill in:
-   - **Name**: something short and memorable, like `alice`. This is what you type after `@`.
-   - **Title**: what it does, e.g. "Backend engineer"
-- **Adapter**: `Control Center (built-in)`
-   - **Model**: choose from the list the connected provider serves
-4. Press **Save changes**
+   Open **Settings → Workspace → Agents** and click **New**. On the **Settings** tab, fill in:
+   - **Name:** a short identifier used after `@`, like `alice`
+   - **Title:** e.g. `Backend engineer`
+   - **Adapter:** `Control Center (built-in)`
+   - **Model:** any model from your connected provider
 
-**Checkpoint.** The roster row shows your agent's name and a hollow status ring.
+   Click **Save changes**. The agent appears in the roster with a hollow status ring.
 
-## Step 2: Start a space
+2. **Create a space**
 
-1. In the sidebar, find the **Spaces** section and click the **+** button
-2. Give the space a name
-3. Under **Add agents**, select the agent you just created
-4. Under **Repos to include**, leave the repo you registered selected
-5. Click **Create**
+   Click **+** beside **Spaces** in the sidebar, name the space, select your new agent under **Add agents**, leave your repo checked under **Repos to include**, and click **Create**.
 
-The space opens. Control Center prepares a copy of the repo for this space, on its own branch. Your checkout is never changed.
+   Control Center prepares a separate copy of the repo on its own branch. Your local checkout is never edited.
 
-## Step 3: Send a task
+3. **Send a task**
 
-Type one concrete, small task against the repo you registered. Something with a checkable outcome works best: add a test, fix a lint, rename a symbol.
+   Type a small, verifiable task (like adding a test, fixing a lint issue, or renaming a symbol) and press Enter. With only one agent in the space, you don't need to `@`-mention it.
 
-Press Enter. With a single agent in the space, a plain message wakes it; you do not need to `@`-mention it.
+   The send button turns into a stop button while the agent streams its thoughts, tool calls, and edits.
 
-**Checkpoint.** The composer's send button turns into a stop button and the agent's reply starts arriving.
+4. **Check the run log**
 
-## Step 4: Watch it work
+   If the agent asks a question, answer right in the chat. When it finishes, open **Settings → Workspace → Agents**, select your agent, and open **Logs**.
 
-The conversation shows the run as it happens: the agent's reasoning, each tool call (file reads and writes, searches, shell commands) with its result, and its summary.
+   You'll see one run row with its status, duration, timestamps, and adapter, and the roster ring turns solid.
 
-If the agent asks you something, answer in the conversation and it carries on.
+</Steps>
 
-## Step 5: Check the result
-
-1. Open **Settings → Workspace → Agents** and select your agent
-2. Open the **Logs** tab
-
-**Checkpoint.** One run row, showing its status, duration, start and finish times and the adapter it ran on. The roster ring is now solid.
-
-When you want this work as a pull request, ask the agent in the same conversation to open one. It asks for your approval before it pushes and again before it opens the pull request.
+Want to turn the result into a pull request? Ask the agent in the same chat. It will ask for your approval before pushing or opening the PR.
 
 ## Recap
 
-You created an agent, configured its adapter and model, gave it a space and a task and watched a real run finish in an isolated worktree without touching your checkout.
+You created an agent, gave it a space and a real task, and confirmed it ran safely in its own copy of your repository.
 
-**Next:** [Review your first pull request](/en-GB/manual/tutorials/first-pr/) to learn the review workflow.
-
-For more on agents: [The agent model](/en-GB/manual/concepts/agent-model/). For dispatch details: [Agent dispatch lifecycle](/en-GB/manual/concepts/dispatch-lifecycle/).
+**Next:** [Review your first pull request](/en-GB/manual/tutorials/first-pr/) to inspect diffs, comment, and merge. For more background, see [How agents work](/en-GB/manual/concepts/agent-model/).

@@ -7,6 +7,7 @@ import 'package:control_center/core/infrastructure/speech/dictation_controller.d
 import 'package:control_center/core/infrastructure/speech/voice_model_control.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/widgets/composer/voice/voice_level_bars.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -18,7 +19,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// handler — no central dispatcher handler, so the dispatcher never consumes it).
 const String dictationPushToTalkCommandId = 'dictation.pushToTalk';
 
-/// Composer mic button — server-backed streaming dictation (PRD 25 §2).
+/// The microphone button of a text field that takes dictation (the composer,
+/// the document editor) — server-backed streaming dictation (PRD 25 §2).
+///
+/// Pressed, it becomes the stop control at once, with the live level of the
+/// voice as its glyph; the words appear in the field as they are spoken,
+/// muted until the host has settled them, and a spinner stands in while the
+/// last ones settle.
 /// The button is enabled ONLY when the connected server reports an installed voice model;
 /// otherwise it is disabled with a "set up a voice model" tooltip.
 /// The keyboard shortcut is the [dictationPushToTalkCommandId] chord; it is handled here
@@ -30,7 +37,12 @@ class VoiceButton extends ConsumerStatefulWidget {
     super.key,
     required this.onPartial,
     required this.composerFocused,
+    this.size = CcButtonSize.md,
   });
+
+  /// The button's size: the composer's default, or smaller in a dense
+  /// toolbar.
+  final CcButtonSize size;
 
   /// Forwards the accumulated dictation transcript to the composer. `isFinal`
   /// marks the session's terminal update (commit the pending span).
@@ -44,9 +56,7 @@ class VoiceButton extends ConsumerStatefulWidget {
   ConsumerState<VoiceButton> createState() => _VoiceButtonState();
 }
 
-class _VoiceButtonState extends ConsumerState<VoiceButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse;
+class _VoiceButtonState extends ConsumerState<VoiceButton> {
 
   /// Where this button's own session is. Only this button's session forwards
   /// partials (a second composer's button stays quiet), and at most one start
@@ -77,6 +87,10 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
   /// then never clears it.
   bool _stopRequested = false;
 
+  /// The dictation controller, kept from the first start so [dispose] can
+  /// end a session without touching `ref`.
+  DictationController? _dictation;
+
   // Derived in build() for the hardware-key handler, which runs outside build.
   bool _enabled = false;
   bool _holdMode = false;
@@ -84,10 +98,6 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
   @override
   void initState() {
     super.initState();
-    _pulse = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    );
     HardwareKeyboard.instance.addHandler(_onHardwareKey);
   }
 
@@ -105,7 +115,20 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onHardwareKey);
-    _pulse.dispose();
+    // A button that leaves mid-session (its field closed, its toolbar
+    // changed mode) can no longer be told to stop, and the session is the
+    // one microphone the app has: end it. A start still in flight ends
+    // itself when it returns to an unmounted button.
+    if (_session == _Session.recording) {
+      final dictation = _dictation;
+      if (dictation != null) {
+        // After this frame: ending a session changes provider state, which
+        // must not happen while the tree is being torn down.
+        scheduleMicrotask(
+          () => unawaited(dictation.cancel().catchError((Object _) {})),
+        );
+      }
+    }
     super.dispose();
   }
 
@@ -116,11 +139,14 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
     if (_session != _Session.idle) {
       return;
     }
-    _session = _Session.starting;
+    // Shown at once: the button turns into the recording control on the
+    // press, not once the microphone and the host have answered.
+    setState(() => _session = _Session.starting);
     _stopRequested = false;
     // Captured before the await: the button can be gone when it returns, and
     // a session it opened must still be ended without touching `ref`.
     final controller = ref.read(dictationControllerProvider.notifier);
+    _dictation = controller;
     var started = false;
     try {
       started = await controller.start();
@@ -130,6 +156,9 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
       }
     }
     if (!started) {
+      if (mounted) {
+        setState(() {});
+      }
       return;
     }
     final stopNow = _stopRequested;
@@ -161,7 +190,7 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
       case _Session.recording:
         break;
     }
-    _session = _Session.stopping;
+    setState(() => _session = _Session.stopping);
     final finalText = await ref
         .read(dictationControllerProvider.notifier)
         .stopAndDrain();
@@ -250,24 +279,6 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
         DictationErrorKind.micDenied => l10n.microphonePermissionDenied,
         _ => l10n.dictationFailedToStart,
       });
-    }
-  }
-
-  // The dot pulses only while it is shown, and holds still at full strength
-  // when motion is reduced.
-  void _syncPulse({required bool listening}) {
-    if (!listening) {
-      if (_pulse.isAnimating) {
-        _pulse.stop();
-      }
-      return;
-    }
-    if (CcMotion.reduced(context)) {
-      _pulse
-        ..stop()
-        ..value = 1;
-    } else if (!_pulse.isAnimating) {
-      _pulse.repeat(reverse: true);
     }
   }
 
@@ -361,82 +372,96 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
         return;
       }
       if (next.phase == DictationPhase.listening) {
-        if (next.transcript != (prev?.transcript ?? '')) {
-          widget.onPartial(next.transcript, isFinal: false);
+        if (next.text != (prev?.text ?? '')) {
+          widget.onPartial(next.text, isFinal: false);
         }
-      } else {
+      } else if (_session == _Session.recording) {
         // idle or error: the session ended without this button stopping it.
+        // Hand the field the last words as settled, so nothing stays muted.
+        widget.onPartial(prev?.text ?? '', isFinal: true);
         setState(() => _session = _Session.idle);
         _keyboardHold = false;
         _pointerHold = false;
       }
     });
 
-    final listening = _sessionActive && dictation.isListening;
-    _syncPulse(listening: listening);
-    final Color? color;
-    final String tooltip;
-    if (!_enabled) {
-      color = null;
-      tooltip = l10n.dictationUnavailable;
-    } else if (dictation.hasError) {
-      color = ds.textErrorPrimary;
-      tooltip = switch (dictation.errorKind) {
-        DictationErrorKind.micDenied => l10n.microphonePermissionDenied,
-        _ => l10n.dictationFailedToStart,
-      };
-    } else if (listening) {
-      color = ds.textErrorPrimary;
-      tooltip = l10n.dictationListening;
-    } else {
-      color = null;
-      tooltip = _holdMode ? l10n.dictationHoldToTalkTitle : l10n.dictationStart;
-    }
+    final binding = KeybindingRegistry.find(dictationPushToTalkCommandId);
+    final shortcut = binding?.displayLabel(defaultTargetPlatform) ?? '';
 
     // Hold-to-talk needs pointer-down/up, which a tap callback cannot see, so
     // the pointer handlers observe raw events around the button. In hold mode
     // a pointer's tap is a no-op (the Listener already started/stopped); any
     // other activation toggles.
+    final onPressed = !_enabled
+        ? null
+        : _holdMode
+        ? _onHoldModePressed
+        : () => unawaited(_toggle());
+
+    final Widget button;
+    switch (_session) {
+      case _Session.stopping:
+        // The host is settling the last words. Nothing to press: the text
+        // lands on its own.
+        button = CcTooltip(
+          message: l10n.dictationFinalizing,
+          child: Semantics(
+            label: l10n.dictationFinalizing,
+            child: SizedBox.square(
+              dimension: switch (widget.size) {
+                CcButtonSize.xs => 24,
+                CcButtonSize.sm => 32,
+                CcButtonSize.md => 40,
+                CcButtonSize.lg => 48,
+              },
+              child: Center(
+                child: CcSpinner(size: 16, color: ds.textSecondary),
+              ),
+            ),
+          ),
+        );
+      case _Session.starting:
+      case _Session.recording:
+        // The stop control, with the voice's own level as its glyph.
+        final levels = ref
+            .read(dictationControllerProvider.notifier)
+            .voiceLevels;
+        button = CcIconButton.custom(
+          glyphBuilder: (context, color) =>
+              VoiceLevelBars(levels: levels, color: color),
+          variant: CcButtonVariant.destructive,
+          size: widget.size,
+          onPressed: onPressed,
+          tooltip: _pointerHold || _keyboardHold
+              ? l10n.dictationReleaseToStop
+              : l10n.dictationStop(shortcut),
+        );
+      case _Session.idle:
+        final failed = _enabled && dictation.hasError;
+        button = CcIconButton(
+          icon: AppIcons.mic,
+          size: widget.size,
+          onPressed: onPressed,
+          color: failed ? ds.textErrorPrimary : null,
+          tooltip: !_enabled
+              ? l10n.dictationUnavailable
+              : failed
+              ? switch (dictation.errorKind) {
+                  DictationErrorKind.micDenied =>
+                    l10n.microphonePermissionDenied,
+                  _ => l10n.dictationFailedToStart,
+                }
+              : _holdMode
+              ? l10n.dictationHoldToTalkTooltip(shortcut)
+              : l10n.dictationStart(shortcut),
+        );
+    }
+
     return Listener(
       onPointerDown: _onPointerDown,
       onPointerUp: _onPointerUp,
       onPointerCancel: _onPointerCancel,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CcIconButton(
-            icon: AppIcons.mic,
-            onPressed: !_enabled
-                ? null
-                : _holdMode
-                ? _onHoldModePressed
-                : () => unawaited(_toggle()),
-            color: color,
-            tooltip: tooltip,
-          ),
-          if (listening)
-            PositionedDirectional(
-              top: 7,
-              end: 7,
-              // Decoration: the button's tooltip already says "listening".
-              child: ExcludeSemantics(
-                child: IgnorePointer(
-                  child: FadeTransition(
-                    opacity: _pulse,
-                    child: Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: ds.textErrorPrimary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+      child: button,
     );
   }
 }

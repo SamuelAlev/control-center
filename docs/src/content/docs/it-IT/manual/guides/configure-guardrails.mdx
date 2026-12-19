@@ -1,81 +1,57 @@
 ---
-title: Configura i guardrail
-description: Imposta regole Consenti, Chiedi prima e Nega per le azioni degli agenti, provale con la sonda «E se?» e regola l'autonomia per spazio.
+title: Guardrail e politiche della sandbox
+description: Imposta regole Consenti, Chiedi prima o Nega per le azioni degli agenti, applica modelli di criteri, verifica le regole e controlla la sandbox del sistema operativo sul tuo server.
 slug: it-IT/manuale/guide/configura-guardrail
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-I guardrail decidono se un'azione di un agente viene eseguita, se chiede prima un'approvazione o se viene rifiutata. Vengono applicati lato server nel punto in cui lo strumento viene chiamato, mai tramite un'istruzione in un prompt. Scrivere una regola richiede il ruolo `admin`.
+Control Center applica due livelli indipendenti: i **guardrail** (regole consenti / chiedi prima / nega, verificate lato server a ogni chiamata di strumento) e la **sandbox del sistema operativo** (Seatbelt su macOS, bubblewrap su Linux/WSL2) configurata all'avvio del server.
 
-## Imposta una decisione per un'azione
+## Configura i guardrail delle azioni
 
-1. Vai su **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti**
-2. Scegli un ambito con il controllo segmentato: **Spazio di lavoro**, **Agente**
-   (poi scegli l'agente) o **Spazio** (poi scegli lo spazio)
-3. Sulla riga dell'azione, scegli **Consenti**, **Chiedi prima** o **Nega**
-4. Per eliminare una regola che hai impostato, premi il pulsante di ripristino che
-   compare alla fine di quella riga (**Ripristina al valore ereditato**) — la
-   decisione torna all'ambito più ampio
+Richiede il ruolo `admin`. Apri **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti**:
 
-Ogni riga mostra da dove viene la sua impostazione: **Questo ambito**, **Ereditato** o **Predefinito**. **Eliminare spazi, pipeline ed esecuzioni** e **Modificare pipeline, trigger e pianificazioni** non offrono **Consenti**: una persona risponde per ciascuna. Le azioni e i loro valori predefiniti sono elencati in [Guardrail](/it-IT/manuale/concetti/guardrail/#actionclass-una-tassonomia-chiusa-di-proposito).
+1. Scegli un ambito: **Spazio di lavoro**, **Agente** o **Spazio**. Gli ambiti più stretti hanno la precedenza (**Spazio > Agente > Spazio di lavoro > Preset della modalità > Predefinito**).
+2. Imposta ogni azione su **Consenti**, **Chiedi prima** o **Nega** (fai clic su **Ripristina al valore ereditato** per rimuovere un'eccezione). Le richieste di **Chiedi prima** senza risposta vengono negate automaticamente.
+   - *Chiede sempre:* **Eliminare spazi, pipeline ed esecuzioni** e **Modificare pipeline, trigger e pianificazioni** non offrono mai **Consenti**.
+3. **Modelli:** in **Modelli di criteri**, applica **Rigorosa**, **Bilanciata** o **Permissiva** (tutti negano i push verso `main`, `master`, `release/*` e `production`). Usa **Copia i criteri** / **Incolla i criteri** per copiarli tra spazi di lavoro.
+4. **Sonda «E se?»:** prova un'azione + un comando facoltativo (per esempio `git push origin main`), un agente, uno spazio e una modalità per vedere la decisione esatta e la regola vincente.
 
-Vince l'ambito più ristretto: una regola **Spazio** prevale su una regola **Agente**, che a sua volta prevale su una regola **Spazio di lavoro**, quindi un **Consenti** a livello di spazio di lavoro non sostituisce un **Nega** impostato per uno spazio. Un **Chiedi prima** senza nessuno connesso a rispondere viene negato.
+### Approvazioni permanenti e quadrante dell'autonomia
 
-Verifica: imposta **Eseguire il push a un remoto** su **Nega** nell'ambito dello
-spazio di lavoro, poi esegui la sonda «E se?» qui sotto su `git push origin main`.
-Il risultato è `deny` con origine `workspace`.
+- **Approvazioni permanenti (`Approve for 8 hours`):** valgono per lo spazio e il bersaglio (per esempio rami `feature/**`). Rivedile o **Revoca** nella riga dell'azione in **Autorizzazioni degli agenti → Spazio**. Non sovrascrivono mai una regola **Nega**.
+- **Quadrante dell'autonomia:** in **Gestisci partecipanti** di uno spazio, imposta ogni agente su **Predefinito** (= Agisci con approvazione), **Solo proposta** (rifiuta le azioni soggette ad approvazione), **Agisci con approvazione** oppure **Agisci liberamente** (salta le richieste predefinite; le regole esplicite **Chiedi prima** continuano a chiedere).
 
-## Parti da un modello
+*Nota:* **Accedere alla rete** viene verificato all'avvio dell'esecuzione — **Nega** disattiva la rete della sandbox. Le letture di file di Claude Code aggirano gli hook (limitate solo dalla sandbox del sistema operativo).
 
-1. Nella stessa pagina, sotto **Modelli di criteri**, scegli **Rigorosa**, **Bilanciata**
-   o **Permissiva** e premi **Applica**
-2. Modifica le singole righe della matrice come sopra
+## Verifica la sandbox del sistema operativo sul server
 
-Un modello scrive regole ordinarie dello spazio di lavoro, sostituendo l'impostazione dello spazio di lavoro per ogni azione che nomina. Ogni modello nega i push verso `main`, `master`, `release/*` e `production`. **Copia i criteri** e **Incolla i criteri** spostano le regole di uno spazio di lavoro su un altro.
+Apri **Impostazioni → Server → Manutenzione → Sandboxing** (mostra il backend dell'host del server; l'interruttore e il selettore lì sono solo preferenze locali del dispositivo), oppure controlla il log di avvio del server:
 
-## Verifica e revoca le approvazioni temporanee
+- `sandbox=native`: ogni esecuzione è avvolta nella sandbox del sistema operativo.
+- `sandbox=unavailable`: l'host non ha un backend (Windows, oppure Linux senza `bubblewrap`/`socat`). Partono solo le esecuzioni di cui risponde il **proprietario del server**; tutte le altre vengono rifiutate con *"Questo server non ha una sandbox, quindi solo il suo proprietario può eseguire agenti qui."*
+- `sandbox=off`: avviato con `--sandbox off` (`CC_SERVER_SANDBOX=off`). Le esecuzioni di ogni membro partono senza confinamento sull'host.
 
-Rispondere a una scheda di approvazione con **Approva per 8 ore** scrive un'approvazione temporanea: una regola che lascia passare lo stesso tipo di azione senza chiedere fino alla sua scadenza.
+:::caution[Linux e WSL2]
+Con bubblewrap installato e la sandbox attiva, l'avvio nativo oggi fallisce in chiusura (anche per il proprietario). Vedi [Riferimento su sandbox, SSO e bridge di chat](/it-IT/manuale/riferimento/backend-sandbox/#backend-del-sandbox).
+:::
 
-1. Vai su **Impostazioni → Spazio di lavoro → Autorizzazioni degli agenti** e scegli l'ambito. Un'approvazione viene scritta per lo spazio da cui proviene la domanda, quindi scegli **Spazio** e poi quello spazio
-2. Sotto la riga dell'azione leggi la voce: che cosa consente (per esempio, push verso branch che corrispondono a `feature/**`), chi l'ha concessa e quando termina
-3. Per terminarla subito, punta la voce e premi **Revoca**. Gli agenti chiedono di nuovo a partire dalla loro azione successiva
+## Concessioni di esecuzione (macOS)
 
-Un'approvazione temporanea non sostituisce mai **Nega**: se imposti un'azione su **Nega** mentre ne è in corso una, la sua voce riporta **senza effetto mentre è su Nega** finché non termina o non la revochi.
+Su macOS, eseguire binari da cartelle della home al di fuori di toolchain e worktree chiede una volta sola e salva **Consentito** o **Bloccato** per lo spazio di lavoro. Rivedi le decisioni o **Revoca** in **Impostazioni → Server → Sandbox → Concessioni di esecuzione** (gli amministratori possono revocarle).
 
-## Prova una regola con la sonda «E se?»
+## Risoluzione dei problemi
 
-1. Sulla stessa pagina, scorri fino a **E se?**
-2. Scegli un'**Azione**
-3. Se vuoi, compila **Comando (facoltativo)** (per esempio `git push origin main`),
-   **Agente (facoltativo)**, **Spazio (facoltativo)** e **Modalità**
-4. Leggi il risultato: la decisione, il motivo e **Origine:**
-
-La sonda usa lo stesso risolutore su cui girano gli agenti, quindi la risposta è esatta. Scegli una modalità in sola lettura per vedere il livello **Preimpostazione della modalità**, che la matrice non mostra.
-
-## Imposta il selettore dell'autonomia di uno spazio
-
-1. Apri lo spazio
-2. Apri **Gestisci partecipanti** dall'intestazione dello spazio
-3. Sotto **Autonomia**, sulla riga dell'agente, scegli **Predefinito**, **Solo proposta**,
-   **Agisci con approvazione** o **Agisci liberamente**
-
-**Solo proposta** rifiuta ogni azione soggetta a controllo, e l'agente la propone invece in un messaggio. **Agisci liberamente** salta solo le domande che nessuna regola ha richiesto; una regola **Chiedi prima** continua a chiedere. **Predefinito** si comporta come **Agisci con approvazione**.
-
-## Sapere dove i guardrail non arrivano
-
-- **Le letture di Claude Code** non passano mai dal guardrail. I suoi comandi di shell, le scritture di file e le chiamate web sì, e i suoi push passano dal gateway dei push come quelli di ogni agente.
-- Il **verbo di output di una modalità** (`submit_plan`, `propose_orchestration`) non viene bloccato da **Solo proposta**, quindi la modalità può comunque consegnare il suo risultato.
-- **Senza sandbox**, queste regole sono l'intero meccanismo di applicazione, non una seconda linea di difesa. Verifica in quale caso ti trovi con [Configura le policy del sandbox](/it-IT/manuale/guide/policy-sandbox/#verifica-se-le-esecuzioni-dei-tuoi-agenti-sono-isolate-nel-sandbox).
+- **Push rifiutato inaspettatamente:** `Control Center policy: …` significa che una regola lo ha negato o è scaduto il timeout; `… is not linked to this workspace` significa un bersaglio non collegato; una credenziale di push mancante significa accedere a GitHub, installare la GitHub App o verificare la concessione di scrittura del membro.
+- **Esecuzione rifiutata con "nessuna sandbox":** su Linux installa `bubblewrap socat` (vedi l'avvertenza sopra); su Windows, o per consentire a tutti i membri l'esecuzione senza confinamento, solo il proprietario del server può passare `--sandbox off`.
 
 ## Guide correlate
 
-- [Configura le policy del sandbox](/it-IT/manuale/guide/policy-sandbox/)
-- [Crea e configura un agente](/it-IT/manuale/guide/crea-agente/)
-- [Gestisci adapter e modelli](/it-IT/manuale/guide/adapter/)
+- [Crea e configura agenti](/it-IT/manuale/guide/crea-agente/)
+- [Costi, osservabilità e diagnostica](/it-IT/manuale/guide/gestisci-costi/)
+- [Ospita da te un server e i worker di flotta](/it-IT/manuale/guide/esegui-server-headless/)
 
 ## Concetti correlati
 
-- [Guardrail — una sola policy per ogni azione che modifica lo stato](/it-IT/manuale/concetti/guardrail/)
-- [Modalità](/it-IT/manuale/concetti/modalita/)
-- [Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/)
+- [Sandbox e guardrail](/it-IT/manuale/concetti/sandbox-e-sicurezza/)
+- [Sandbox, SSO e riferimento dei bridge per chat](/it-IT/manuale/riferimento/backend-sandbox/)

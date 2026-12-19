@@ -1,78 +1,60 @@
 ---
 title: Mula pantas
-description: Pasang Control Center, konfigurasikan satu ejen dan saksikan ia bekerja pada repo anda.
+description: Siapkan Control Center dan hantar tugasan pertama anda kepada ejen AI dalam masa lima minit.
 slug: ms-MY/manual-pengguna/mula-pantas
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-Inilah laluan lengkap yang paling pendek daripada kosong sehingga ejen berjalan pada kod anda sendiri. Ikutinya mengikut urutan; setiap langkah bergantung pada langkah sebelumnya.
+import { Steps } from '@astrojs/starlight/components';
 
-Anda memerlukan Git, akaun GitHub dan sama ada akaun penyedia model (Anthropic, OpenAI, Codex, Cursor, Kimi Code, atau mana-mana penyedia yang mempunyai kunci API) atau CLI Claude Code yang sudah dipasang. Semua yang lain disediakan sepanjang perjalanan.
+Ikuti langkah-langkah ini untuk beralih daripada pemasangan baharu kepada ejen yang bekerja pada repositori anda.
 
-## Langkah 1: Pasang dan lancarkan
+**Anda perlukan:** Git, akaun GitHub (atau GitLab/Bitbucket), dan sama ada akaun penyedia model (Anthropic, OpenAI, Codex, Cursor, Kimi Code, atau kunci API) atau CLI Claude Code yang dipasang secara tempatan.
 
-Pasang Control Center seperti yang diterangkan dalam [Pasang](/ms-MY/manual-pengguna/pasang/), kemudian bukanya.
-
-Pada pelancaran pertama desktop memaparkan **Selamat datang ke Control Center**. Pilih **Jalankan dalam apl ini**. Control Center memulakan pelayannya sendiri pada mesin ini; panel **Aktiviti pelayan** menunjukkan kemajuannya, kemudian onboarding terbuka.
-
-:::note[Tidak mahu memasang apa-apa?]
-Aplikasi yang sama berjalan dalam pelayar di [app.usectrl.dev](https://app.usectrl.dev), tetapi tab pelayar tidak boleh menghoskan pelayan, jadi anda perlu menjalankan satu sendiri. Lihat [Pasang](/ms-MY/manual-pengguna/pasang/#gunakan-dalam-penyemak-imbas-anda).
+:::tip[Menyertai pelayan rakan sepasukan?]
+Minta jemputan atau pautan pasangan daripada mereka, klik **Tampal pautan pasangan** pada pelancaran pertama, dan langkau ke **Langkah 5**.
 :::
 
-## Langkah 2: Selesaikan onboarding
+<Steps>
 
-Onboarding menjalankan langkahnya mengikut urutan. Pada desktop yang menjalankan pelayannya sendiri anda ialah pemilik pelayan, jadi anda melihat semuanya:
+1. **Pasang dan lancarkan**
 
-1. **Anda**: pilih nama pengguna anda.
-2. **Log masuk**: pilih cara pelayan ini mendaftar masuk orang ke GitHub, Google Calendar dan Linear — **Gunakan aplikasi Control Center**, **Gunakan aplikasi saya sendiri**, atau **Gunakan pelayan Connect tersuai**. Dengan apl sendiri, **Cipta aplikasi GitHub saya** menyediakan GitHub dalam satu langkah. Anda boleh menukarnya kemudian dalam **Tetapan → Pelayan → Daftar masuk tunggal**.
-3. **Sambung**: log masuk ke GitHub, atau tampal token GitLab atau Bitbucket.
-4. **Ruang kerja**: namakan ruang kerja pertama anda dan secara pilihan pilih logo. Menciptanya menyemai enam ejen — seorang CEO serta `qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer` — dan pipeline terbina dalam.
-5. **Kotak pasir**: merekod keutamaan kotak pasir. Mana-mana pilihan membolehkan anda teruskan.
-6. **Penyesuai**: pilih penyesuai dan model yang sepatutnya menjadi lalai ejen. Pilih **Control Center (built-in)**, kemudian gunakan pemilih penyedia yang muncul untuk log masuk ke penyedia model — senarai model kekal kosong sehingga satu disambungkan. Pilihan anda ditetapkan pada setiap ejen yang disemai.
-7. **Suara (pilihan)**: pasang model pertuturan pada peranti untuk diktasi, atau langkau.
+   Muat turun dan buka apl (lihat [Pasang](/ms-MY/manual-pengguna/pasang/)). Pada **Selamat datang ke Control Center**, pilih **Jalankan dalam apl ini**. Panel **Aktiviti pelayan** menjejak permulaan, kemudian onboarding dibuka.
 
-Control Center kemudian membuka peti masuk ruang kerja anda.
+2. **Lengkapkan onboarding**
 
-:::note[Apa yang mengehadkan larian ejen]
-Arahan ejen berjalan dalam kotak pasir OS hos jika ada. Setiap perbualan bekerja dalam salinan repositori anda sendiri. Lihat [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/) untuk apa yang disokong oleh setiap platform.
-:::
+   - **Anda:** pilih nama pengguna anda.
+   - **Log masuk:** pilih **Gunakan aplikasi Control Center** (paling pantas), **Gunakan aplikasi saya sendiri** (**Cipta aplikasi GitHub saya** tersedia dalam satu langkah), atau **Gunakan pelayan Connect tersuai**.
+   - **Sambung:** log masuk ke GitHub, atau tampal token GitLab atau Bitbucket.
+   - **Ruang kerja:** namakan ruang kerja pertama anda. Ia bermula dengan enam ejen (`ceo`, `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer`) serta pipeline terbina dalam.
+   - **Sandbox:** pilih keutamaan pengurungan kotak pasir anda.
+   - **Penyesuai:** pilih **Control Center (built-in)** dan log masuk ke penyedia model supaya senarai model diisi. Pilihan anda digunakan untuk semua enam ejen yang disemai.
+   - **Suara (pilihan):** pasang model pertuturan pada peranti untuk diktasi, atau langkau buat masa ini.
 
-## Langkah 3: Tambah repositori
+3. **Tambah repositori**
 
-Pergi ke **Tetapan → Ruang kerja → Repositori** dan klik **Tambah repositori**.
+   Buka **Tetapan → Ruang kerja → Repositori** dan klik **Tambah repositori**. Semak imbas folder pada mesin pelayan, tandakan checkout Git yang `origin`-nya menunjuk ke GitHub, GitLab, atau Bitbucket, dan daftarkannya.
 
-Dialog melayari folder pada mesin yang menjalankan pelayan, bermula dari direktori home penggunanya. Tanda checkout anda dan daftarkannya. Ia mesti checkout git yang remote `origin`-nya menunjuk ke github.com, gitlab.com atau bitbucket.org.
+4. **Semak model ejen anda**
 
-## Langkah 4: Semak penyesuai dan model ejen
+   Buka **Tetapan → Ruang kerja → Ejen**, pilih `engineer`, dan sahkan **Penyesuai** dan **Model** telah diisi. (Ejen dalam ruang kerja tambahan yang anda cipta kemudian bermula kosong dan memerlukan kedua-duanya ditetapkan.)
 
-Pergi ke **Tetapan → Ruang kerja → Ejen** dan pilih ejen `engineer`. Pada tab **Tetapan**, semak bahawa **Penyesuai** dan **Model** menunjukkan apa yang anda pilih dalam onboarding. Ejen dalam ruang kerja yang anda cipta kemudian bermula tanpanya: tetapkan kedua-duanya di sini dan tekan **Simpan perubahan**.
+5. **Hantar tugasan**
 
-## Langkah 5: Hantar tugasan kepada ejen
+   Dalam bar sisi, klik **+** di sebelah **Ruang**, namakan ruang itu, tambah `engineer` di bawah **Tambah ejen**, dan klik **Cipta**. Taip tugasan kecil untuk repo anda dan tekan Enter.
 
-1. Dalam bar sisi, cari bahagian **Ruang** dan klik butang **+**.
-2. Namakan ruang itu, tambah ejen `engineer` di bawah **Tambah ejen** dan ciptakannya.
-3. Taip tugasan kecil yang konkrit terhadap repo yang anda daftarkan dan tekan Enter.
+   Control Center memberi ruang itu salinan terasing repositori anda sendiri. Checkout tempatan anda tidak pernah disentuh.
 
-Control Center memberi perbualan ini salinan repositori ruang kerja sendiri dan menghantar larian itu. Checkout sumber anda tidak pernah disentuh.
+6. **Lihat ia berjalan**
 
-## Langkah 6: Saksikan ia bekerja
+   Butang hantar bertukar menjadi butang henti semasa ejen menstrim penaakulan, panggilan alat dan suntingannya. Apabila ia selesai, buka **Tetapan → Ruang kerja → Ejen → `engineer` → Log** untuk melihat ringkasan larian, tempoh dan status.
 
-Anda sepatutnya melihat, mengikut urutan:
-
-- Butang hantar penggubah mesej bertukar menjadi butang henti, kerana ada ejen sedang bekerja dalam perbualan ini
-- Penaakulan ejen, panggilan alat dan teks mengalir masuk ke dalam transkrip
-- Butang hantar muncul kembali apabila larian tamat
-
-Kemudian buka **Tetapan → Ruang kerja → Ejen**, pilih ejen itu dan semak tab **Log**: satu baris larian, dengan status, tempoh, masa mula dan masa tamat serta penyesuai yang menjalankannya.
-
-Itulah gelungnya. Semua yang lain dalam Control Center — semakan pull request, pipeline, tiket, mesyuarat, Slack — bergantung padanya.
+</Steps>
 
 ## Langkah seterusnya
 
-- [Ruang kerja pertama anda](/ms-MY/manual-pengguna/tutorial/ruang-kerja-pertama/): perkara yang sama, dengan lebih perlahan, dan model pengasingan dijelaskan
-- [Semak pull request pertama anda](/ms-MY/manual-pengguna/tutorial/pr-pertama/): bawa cawangan ejen melalui semakan dan cantuman
-- [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/): apa yang membentuk seorang ejen
-- [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/): selebihnya borang ejen
-- [Jalankan orkestrasi](/ms-MY/manual-pengguna/panduan-cara/jalankan-orkestrasi/): satu matlamat, satu kelulusan, pipeline yang dijana
-- [Gandingkan telefon anda](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/): ikuti armada dari mana-mana
-- [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/): bagaimana klien desktop, web dan telefon berkaitan dengan pelayan
+- [Ruang kerja pertama anda](/ms-MY/manual-pengguna/tutorial/ruang-kerja-pertama/): teliti ruang kerja dengan perlahan dan lihat cara pengasingan berfungsi
+- [Semak pull request pertama anda](/ms-MY/manual-pengguna/tutorial/pr-pertama/): semak diff, komen sebaris, dan cantumkan
+- [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/): benang, sebutan @, mod, dan percabangan
+- [Mod pelan dan Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/): tukar permintaan besar kepada pelan yang diluluskan
+- [Apl telefon dan gandingan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/): pandu ejen dan lulus tindakan semasa bergerak

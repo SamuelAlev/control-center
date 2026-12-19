@@ -1,616 +1,80 @@
 ---
-title: Définition d'environnement
-description: Tous les champs d'une définition d'environnement, les types de composants, les déclencheurs de tâches, les espaces réservés et les variables, les commandes d'agent, le contrat d'état des outils, les codes de sortie et les limites.
+title: Environnements et rigs
+description: Schéma JSON des environnements, types de composants, variables, codes de sortie, politiques de bifurcation, ainsi que surfaces des rigs, verbes d’action, cycle de vie, ports et valeurs par défaut de sortie réseau.
 slug: fr-CA/manuel/reference/environnements
-sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
+sourceHash: becca1b63629715213cd2036e43308d029bd6bfc
 ---
 
-Le JSON qu'un administrateur écrit sous **Paramètres → Espace de travail → Environnements**, dans l'onglet **JSON** ou dans un fichier de dépôt lié. Pour l'écrire et le démarrer, suivez [Configurer des environnements](/fr-CA/manuel/guides/environnements/).
+## Définition JSON d’un environnement
 
-L'enregistrement vérifie une définition de façon stricte. Un champ inconnu, une valeur du mauvais type ou un choix mal orthographié est refusé, avec son chemin et le nom valide le plus proche, par exemple `repos.app.requird: Unknown field. Did you mean "required"?`. Un `$schema` de premier niveau est permis.
+Validé strictement à l’enregistrement (`$schema` autorisé au niveau supérieur).
 
-## Champs de premier niveau
-
-| Champ | Type | Par défaut | Signification |
-| --- | --- | --- | --- |
-| `contract` | nombre | requis | Toujours `1` |
-| `name` | chaîne | requis | Nom affiché |
-| `repos` | objet | requis | [Rôles](#rôles), au moins un |
-| `components` | liste | requis | [Composants](#composants), dans l'ordre de démarrage |
-| `naming` | objet | | [Nommage](#nommage) |
-| `routing` | objet | `{"mode": "router"}` | [Routage](#routage) |
-| `options` | liste | | [Options de démarrage](#options-de-démarrage) |
-| `env` | objet | | Variables pour les tâches, processus, applications et terminaux d'espace. Voir [Variables](#variables) pour les noms que vous ne pouvez pas définir |
-| `seedFiles` | liste | | Chemins relatifs copiés de votre copie locale enregistrée dans chaque nouvel arbre de travail, généralement des fichiers ignorés par Git comme `.env`. Jamais copiés pour un fork |
-| `checks` | liste | | [Vérifications de l'hôte](#vérifications-de-lhôte) |
-| `placement` | `host` ou `rig` | `host` | Où la pile s'exécute. Voir [Placement sur un rig](#placement-en-rig) |
-| `policy` | objet | | [Politique](#politique) |
-
-## Rôles
-
-`repos` associe un nom de rôle (lettres minuscules, chiffres et `_`, commençant par une lettre) à un dépôt de l'espace de travail.
-
-| Champ | Type | Par défaut | Signification |
-| --- | --- | --- | --- |
-| `repoId` | chaîne | requis | Le dépôt de l'espace de travail. Un fichier de dépôt lié l'omet; l'espace de travail lie chaque rôle sous **Remplacements de l'espace de travail** |
-| `anchor` | booléen | `false` | Un espace qui détient ce rôle peut démarrer l'environnement. Une définition qui a quelque chose à démarrer a besoin d'au moins une ancre. Si deux définitions correspondent à un espace, la personne qui en démarre une choisit |
-| `required` | booléen | `false` | La pile ne peut pas s'exécuter sans ce dépôt |
-| `whenMissing` | `addToSpace`, `useSource` ou `skip` | `addToSpace` pour un rôle requis, sinon `skip` | Ce qui se passe lorsque l'espace n'a pas le rôle. `addToSpace` ajoute le dépôt à sa branche par défaut. `useSource` transmet votre copie locale enregistrée (à traiter en lecture seule; refusé avec un placement sur un rig ou `forkPrs: "rig"`). `skip` laisse la valeur non définie |
-| `enabledWhen` | condition sur une option | | Le rôle ne fait partie de l'environnement que tant que la condition est vraie, par exemple `opt.app_server == local`. Sinon, il n'est pas ajouté à l'espace ni requis, et `{repo.<role>}` est vide même dans un espace qui détient le dépôt. Cela ne change pas les espaces que ce rôle ancre |
-
-Une commande s'exécute dans le premier rôle déclaré dans `repos`, sauf si son `cwd` en nomme un autre. Lorsque ce premier rôle pourrait manquer à un espace (il n'est ni `required` ni l'unique ancre), chaque composant doit nommer son rôle. Un composant dont le rôle est facultatif et absent de l'espace est laissé de côté : il ne démarre pas et n'a pas de `{port.*}` ni de `{url.*}`, de sorte qu'un autre composant qui les lit fait échouer le démarrage.
-
-Un composant dont le rôle est désactivé par `enabledWhen` est laissé de côté de la même façon, à une exception près : un composant `cli` participe tout de même et s'exécute depuis le dossier personnel, parce qu'un outil est désigné par le nom de l'environnement et non par un dossier.
-
-## Nommage
-
-| Champ | Type | Par défaut | Signification |
-| --- | --- | --- | --- |
-| `template` | chaîne | `{branch}` | Le nom de l'environnement. Dans un espace de demande de fusion, le nom est `pr-<n>` |
-| `project` | chaîne | le nom de la définition | Étiquette de projet dans les URL du routeur. Lettres minuscules, chiffres et tirets |
-| `maxLength` | nombre | `31` | Nom le plus long, de 1 à 63. Les noms plus longs sont raccourcis avec un hachage |
-| `pool` | objet | | Un ensemble fixe de noms, pour les URL que vous enregistrez à l'avance, comme les redirections OAuth : `{"names": "cc{n}", "size": 8}`. `names` doit contenir `{n}`, `size` vaut au moins 1 |
-
-## Routage
-
-| Champ | Type | Par défaut | Signification |
-| --- | --- | --- | --- |
-| `mode` | `router` ou `tool` | `router` | `router` : le routeur de Control Center sert les URL `*.localhost`. `tool` : le proxy de l'outil sert ses propres noms d'hôte, lus à partir de son statut |
-| `domain` | chaîne | | Requis avec `tool`. Doit se terminer par `.test`, `.localhost` ou `.internal`. Une URL signalée hors de ce domaine est ignorée |
-| `upstream` | chaîne | | `tool` seulement. `host:port` de boucle locale du proxy de l'outil |
-| `tls` | booléen | `false` | `tool` seulement. Indique si `upstream` utilise TLS |
-| `caFile` | chaîne | | `tool` seulement. Autorité de certification qui vérifie `upstream`, sous le répertoire personnel |
-
-Control Center ne dérive jamais les noms d'hôte d'un outil et ne modifie jamais `/etc/hosts`.
-
-## Options de démarrage
-
-Chaque option devient un champ de **Démarrer**.
-
-| Champ | Type | Par défaut | Signification |
-| --- | --- | --- | --- |
-| `key` | chaîne | requis | Lettres minuscules, chiffres et `_`, jusqu'à 32 caractères |
-| `type` | `bool`, `enum`, `multi` ou `string` | `string` | `enum` choisit une valeur parmi `values`, `multi` plusieurs |
-| `label` | chaîne | la clé | Ce que le formulaire affiche |
-| `values` | liste | | Requis pour `enum` et `multi`, refusé sinon |
-| `default` | quelconque | | La valeur par défaut |
-| `agentDefault` | quelconque | | La valeur par défaut pour un démarrage par un agent |
-| `visibleWhen` | condition | | Affiche l'option seulement tant qu'une condition sur une option déclarée plus haut est vraie, comme `opt.mode == desktop`. Une option masquée prend sa valeur par défaut, quelle que soit la valeur envoyée ou enregistrée |
-
-Une valeur `multi` se lit comme une liste séparée par des virgules.
-
-## Vérifications de l'hôte
-
-Lignes qui indiquent si l'hôte est prêt, affichées avec la définition et avant **Démarrer**. Chacune a exactement un de `command` et `file`. Une commande s'exécute sur l'hôte dans la copie locale du premier rôle, pendant au plus 30 secondes, et peut lire `{home}`, `{repo.<role>}` et `{source.<role>}` (toutes deux la copie locale). Une vérification qui exécute une commande rend la définition [exécutée sur l'hôte](#qui-peut-enregistrer-une-définition).
-
-| Champ                      | Type            | Signification                                                       |
+| Champ de niveau supérieur | Type / Par défaut | Rôle |
 | --- | --- | --- |
-| `id` | chaîne | Requis, unique |
-| `label` | chaîne | Ce qui s'affiche, par défaut l'identifiant |
-| `command` | commande | Réussit à la sortie 0, ou lorsque `expectOutput` correspond |
-| `expectOutput` | chaîne | Une expression régulière sur la sortie standard. Seulement avec `command` |
-| `file` | chaîne | Réussit lorsque ce fichier existe |
-| `hint` | chaîne | Quoi faire en cas d'échec |
-| `fix` | chaîne | Une commande proposée à la copie |
-
-## Politique
-
-| Champ | Type | Par défaut | Signification |
-| --- | --- | --- | --- |
-| `autoCreate` | `off`, `prSpaces` ou `allSpaces` | `off` | Quand les environnements démarrent d'eux-mêmes |
-| `followPrHead` | booléen | `true` | Synchronise et actualise un environnement de demande de fusion lorsque la tête de la demande bouge |
-| `idleStopMinutes` | nombre | `240` | Arrêt après cette durée d'inactivité. `0` désactive l'arrêt sur inactivité |
-| `maxRunning` | nombre | `6` | Environnements en cours d'exécution de cette définition. À la limite, **Démarrer** propose d'arrêter le moins récemment utilisé. `0` signifie aucune limite |
-| `forkPrs` | `rig`, `approval` ou `deny` | voir [Demandes de fusion issues d'un fork](#pull-requests-de-fork) | Comment s'exécute l'espace d'une demande de fusion issue d'un fork |
-| `rigTtlHours` | nombre | `24` | Durée de vie de la VM au placement sur un rig, de 1 à 720 |
-
-## Composants
-
-Une liste ordonnée. Chaque composant attend que le précédent soit prêt, sauf si `after` en nomme d'autres, et l'arrêt se fait dans l'ordre inverse.
-
-| Type | Qui l’exécute | Usage |
-| --- | --- | --- |
-| `compose` | Le pilote compose de Control Center | Tout fichier compose. Un seul par environnement |
-| `cli` | Votre outil. Control Center appelle les verbes associés et lit du JSON | Un outil qui gère son cycle de vie, ses domaines et ses données |
-| `process` | Control Center, dans une session de terminal supervisée | Serveurs de développement et workers |
-| `task` | Control Center, une fois par déclencheur | Installations, migrations, tests |
-| `app` | Control Center, quand quelqu’un clique sur **Lancer** | Une application de bureau |
-
-### Champs communs à tous les types
-
-| Champ                      | Type            | Signification                                                       |
-| --- | --- | --- |
-| `kind` | chaîne | Requis |
-| `id` | chaîne | Requis, unique. Lettres minuscules, chiffres, `_` et `-`, commençant par une lettre, jusqu'à 48 caractères |
-| `label` | chaîne | Ce qui s'affiche |
-| `enabledWhen` | condition | Laisse le composant de côté sauf si la condition est vraie |
-| `after` | liste | Composants à attendre au lieu du précédent : composants antérieurs qui démarrent avec la pile. Pas sur `app` |
-| `cwd` | objet | `{"role": "e2e", "path": "packages/ui"}`. Les deux sont facultatifs. `path` reste dans l'arbre de travail |
-| `env` | objet | Variables pour ce composant. Elles remplacent le `env` de la définition |
-
-`process`, `task` et `app` acceptent aussi `port` (un seul nom de port, comme `"web"`) ou `ports` (une liste). Control Center choisit les numéros. `compose` et `cli` refusent les deux : les ports de compose viennent du fichier compose, et un outil signale ses propres ports.
-
-### `compose`
-
-| Champ | Type | Par défaut | Signification |
-| --- | --- | --- | --- |
-| `file` | chaîne | détecté | Le fichier compose, relatif au dépôt |
-| `services` | liste | chaque service | Services à exécuter |
-| `build` | booléen | `true` | Construit les images au démarrage et à l'actualisation |
-| `healthchecks` | objet | | Nom de service vers argv, comme `{"postgres": ["pg_isready", "-U", "postgres"]}`. Permet à un service sans vérification de santé propre de bloquer le composant suivant. Sans elle, un conteneur en marche compte comme prêt |
-| `http` | liste | détecté | Services dont les ports sont HTTP |
-| `timeout` | nombre | `300` | Secondes d'attente de l'état prêt |
-
-Chaque démarrage et actualisation exécute `up` avec `--remove-orphans`, de sorte qu'un service retiré du fichier s'arrête et libère son port. Les ports compose ne se lient qu'à `127.0.0.1`.
-
-### `cli`
-
-| Champ | Type | Par défaut | Signification |
-| --- | --- | --- | --- |
-| `verbs` | objet | requis | Verbe vers commande. `create`, `status` et `destroy` sont requis. Aussi `start`, `stop`, `reset`, `list`, `logs`, `exec` |
-| `statusMap` | objet | | Comment lire le JSON `status` de l'outil. Sans lui, `status` doit afficher le [contrat natif](#contrat-détat) |
-| `keepsDataOnStop` | booléen | `true` | `false` désactive l'arrêt sur inactivité et ajoute un avertissement de perte de données à **Arrêter** |
-| `readyTimeout` | nombre | `600` | Secondes pendant lesquelles interroger `status` jusqu'à l'état prêt |
-| `timeouts` | objet | | Secondes par verbe, comme `{"create": 900}` |
-| `interactive` | liste | | Verbes, parmi `create`, `start` et `reset`, qui peuvent demander une saisie dans un terminal. Voir [Codes de sortie](#codes-de-sortie) |
-| `agentPassthrough` | objet | | Commandes d'outil que les agents peuvent exécuter. Voir [Transmission aux agents](#passage-direct-pour-les-agents) |
-
-Comportement des verbes :
-
-- Control Center choisit `create` ou `start` d'après le statut lu : `missing` mène à `create`, `stopped` et `failed` mènent à `start`.
-- Un `destroy` qui échoue supprime tout de même l'environnement lorsque `status` indique ensuite `missing`.
-- Avec `list`, un environnement perdu par l'outil est marqué disparu lorsque son nom est absent de `list` et que `status` indique ensuite `missing`. Une sortie qui ne peut pas être lue comme une liste ne change rien.
-- `logs` reçoit `{service}`, `{tail}` et `{follow}`. `exec` reçoit `{service}` et `{command}`. `{service}` doit être un seul mot qui ne commence pas par `-`, et l'un des services que l'outil a signalés en dernier, lorsqu'il en a signalé.
-
-`statusMap` lit le JSON de l'outil avec des pointeurs JSON, où `*` correspond à chaque élément :
-
-| Champ | Signification |
-| --- | --- |
-| `state` | Requis. Règles ordonnées, la première correspondante l'emporte : `{"when": <condition>, "state": "ready", "message": "…"}`. Une règle sans `when` correspond toujours |
-| `detail` | Texte avec substitutions `{/pointer}` |
-| `warnings` | `{"when": <condition>, "message": "…"}` |
-| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
-| `services` | Pointeur vers les noms de services |
-| `list` | Pointeur vers les noms de la sortie de `list` |
-| `missingErrorCodes` | Codes d'erreur qui signifient que l'environnement n'existe pas |
-
-Une condition est `{"path": "/p", "equals": value}`, ou `{"any": "/p", "where": {…}}` ou `{"none": "/p", "where": {…}}`.
-
-### `process`
-
-| Champ | Type | Par défaut | Signification |
-| --- | --- | --- | --- |
-| `command` ou `script` | commande | requis | Ce qu'il faut exécuter |
-| `endpoint` | objet | | `{"role": "web", "label": "…", "primary": true}`. Requiert un port déclaré. Donne une URL au processus et rend `{url.<role>}` disponible. Un seul point principal par environnement |
-| `ready` | objet | | `http` (une URL complète), `tcp` (`host:port`) ou `logMatch` (une expression régulière), plus `expectBelow` (statut HTTP sous lequel le processus compte comme actif, de 200 à 600, 500 par défaut) et `timeout` (secondes, 120 par défaut). Sans lui, démarré compte comme prêt |
-| `restart` | `on-failure`, `always` ou `never` | `on-failure` | `on-failure` redémarre avec un délai croissant et abandonne après des échecs répétés |
-| `restartOn` | liste | | Motifs glob. Une synchronisation qui modifie un chemin correspondant redémarre le processus |
-
-Un processus avec un port reçoit aussi `PORT` et `HOST=127.0.0.1`. Chaque processus est un onglet de terminal; fermer l'onglet n'arrête pas le processus.
-
-### `task`
-
-| Champ | Type | Par défaut | Signification |
-| --- | --- | --- | --- |
-| `command` ou `script` | commande | requis | Ce qu'il faut exécuter |
-| `when` | liste | requis | [Déclencheurs](#déclencheurs-de-tâches) |
-| `onChange` | liste | | Motifs glob pour le déclencheur `change` |
-| `timeout` | nombre | `300`, ou `120` avec `archive` | Secondes |
-
-### `app`
-
-| Champ | Type | Par défaut | Signification |
-| --- | --- | --- | --- |
-| `command` ou `script` | commande | requis | Le binaire à lancer. Lancez-le directement : `open -a` laisse l'arborescence de processus et l'application s'affiche en échec |
-| `prepare` | chaîne | | Une tâche à exécuter avant chaque lancement, comme une compilation |
-| `isolate` | `home` | | Un répertoire personnel privé via `HOME`, `XDG_*` et `CFFIXED_USER_HOME`, pour que des copies de deux espaces puissent tourner côte à côte. S'applique au seul processus lancé. `NSUserDefaults` n'est pas isolé |
-| `input` | `background` ou `foreground` | `background` | Comment arrive la saisie de l'agent : envoyée au processus, ou en activant la fenêtre et en prenant le curseur |
-
-Une application ne démarre qu'à **Lancer** (ou `environment_launch_app`). `enabledWhen` s'applique à l'application et à sa tâche `prepare`. Elle est considérée comme en cours tant qu'un processus de son groupe de processus tourne. Si tout se termine dans les 5 secondes environ suivant un lancement, elle s'affiche en échec avec ses dernières lignes de journal; après, une sortie propre s'affiche comme fermée et un plantage affiche les dernières lignes de journal, et ni l'un ni l'autre ne la redémarre. Un redémarrage du serveur la ferme, et l'arrêt sur inactivité ne la touche pas.
-
-Les applications fonctionnent sur macOS et Linux, pas sur Windows. Sur macOS, le serveur a besoin de **Enregistrement de l’écran** et de **Accessibilité**, et l'hôte a besoin d'une session graphique.
-
-## Déclencheurs de tâches
-
-| Déclencheur | S’exécute |
-| --- | --- |
-| `provision` | Lorsque l'arbre de travail du rôle est créé, dans n'importe quel espace, avec ou sans environnement |
-| `create` | Une fois par environnement, puis de nouveau après une réinitialisation |
-| `start` | À chaque démarrage |
-| `change` | Après une synchronisation, si un chemin modifié correspond à `onChange` |
-| `manual` | À la demande : **Exécuter**, `cc-env run <id>` ou `environment_run_task` |
-| `archive` | Juste avant la destruction de l'arbre de travail du rôle |
-
-`provision` et `archive` suivent l'arbre de travail, et non l'environnement :
-
-| | `provision` | `archive` |
-| --- | --- | --- |
-| En cas d’échec | Le provisionnement échoue et l’arbre de travail est détruit | Enregistré, ne bloque jamais la suppression |
-| Délai par défaut | 5 minutes | 2 minutes |
-| Voit | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | Les mêmes |
-
-- Ils ne peuvent pas utiliser `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` ni `enabledWhen`, et ne reçoivent pas le `env` de la définition.
-- Une seule définition peut détenir des tâches `provision` et `archive` pour un dépôt.
-- Une tâche s'exécute pour l'arbre de travail du rôle de son `cwd`.
-- **Lancer le test** définit `CC_SCRIPT_TEST=1`. Une nouvelle tentative repart d'un arbre de travail propre.
-- Elles rendent la définition [exécutée sur l'hôte](#qui-peut-enregistrer-une-définition), quel que soit son placement.
-
-Une tâche sans rien à faire dans un démarrage affiche **Inactif** et n'est pas listée parmi les étapes de ce démarrage.
-
-## Commandes
-
-| Forme | Exécute |
-| --- | --- |
-| `["pnpm", "dev", "--port", "{port.web}"]` | argv, sans shell |
-| `{ "if": "<condition>", "args": [...] }` dans une liste argv | Ces arguments seulement lorsque la condition est vraie |
-| `"pnpm install && pnpm dev"` ou `{ "shell": "…" }` | `bash -lc` |
-| `"script": ["line 1", "line 2"]` (à la place de `command`) | `bash -lc`, une ligne après l'autre |
-
-Les espaces réservés ne se développent que dans argv. Un espace réservé dans du texte shell, ou dans du texte de script en ligne (`sh -c`, `python -c`, `node -e` et similaires), est refusé : lisez plutôt la variable `CC_ENV_*`. Un espace réservé inconnu dans un composant qui y participe arrête le démarrage avant que quoi que ce soit ne s'exécute.
-
-Une condition est `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` ou `opt.mode != desktop`. Une valeur absente est fausse. Dans les verbes `cli`, `interactive` est vrai pendant que le verbe s'exécute dans un terminal, et `service` et `follow` sont les valeurs que reçoit `logs`.
-
-## Espaces réservés
-
-| Espace réservé | Valeur |
-| --- | --- |
-| `{name}` | Le nom de l'environnement |
-| `{id}` | L'identifiant de l'environnement |
-| `{branch}` | La branche |
-| `{stateDir}` | Le répertoire d'état de l'environnement |
-| `{home}` | Le répertoire personnel de l'utilisateur du serveur |
-| `{repo.<role>}` | L'arbre de travail du rôle, ou votre copie locale avec `useSource` |
-| `{source.<role>}` | La copie locale enregistrée du rôle |
-| `{port.<key>}` | Un port déclaré |
-| `{port.<service>.<port>}` | Le port hôte d'un service compose, comme `{port.postgres.5432}` |
-| `{url.<role>}` | L'URL d'un point de terminaison de processus |
-| `{opt.<key>}` | Une option de démarrage |
-
-## Variables
-
-Chaque commande et chaque terminal d'espace reçoivent :
-
-| Variable | Valeur |
-| --- | --- |
-| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Comme les espaces réservés |
-| `CC_ENV_URL` | L'URL du point de terminaison principal |
-| `CC_ENV_PORT_<KEY>` | Chaque port, comme `CC_ENV_PORT_WEB` ou `CC_ENV_PORT_POSTGRES_5432` |
-| `CC_ENV_URL_<ROLE>` | Chaque URL de point de terminaison |
-| `CC_ENV_OPT_<KEY>` | Chaque option |
-| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | L'arbre de travail et la copie locale de chaque rôle |
-| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | L'arbre de travail et la copie locale propres à la commande |
-| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | L'espace. `CC_SPACE_REPOS` est du JSON |
-| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | Dans les espaces de demande de fusion |
-| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | Avec un composant compose, pour que `docker compose exec` dans une tâche atteigne le bon projet |
-| `CC_ENV_INTERACTIVE=1` | Pendant qu'un verbe s'exécute dans un terminal |
-| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | Pendant **Lancer le test** |
-
-Les clés sont en majuscules, et tout caractère autre qu'une lettre ou un chiffre devient `_`. Dans `env`, vous ne pouvez pas définir `PATH`, `HOME`, aucun nom `CC_*`, ni une variable qui modifie le code chargé par un processus (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` et similaires). `NODE_OPTIONS` est permis lorsqu'il ne définit que `--max-old-space-size` ou `--max-semi-space-size`.
-
-## Ports et URL
-
-- Les ports hôte vont de 42000 à 49999, par blocs de 32 par espace, et restent les mêmes pendant toute la vie de l'environnement.
-- Les points de terminaison HTTP reçoivent une URL sur le routeur du serveur, qui écoute sur un seul port de boucle locale : `http://<endpoint>--<name>--<project>.localhost:<router port>`, comme `http://web--fix-login--shop.localhost:7355`. Dans le navigateur (VM), `https://web--fix-login--shop.localhost/` atteint la même route.
-- L'étiquette complète reste dans 63 caractères; les noms longs sont raccourcis avec un hachage.
-- Deux points de terminaison ne partagent aucun domaine parent, si bien qu’un même cookie ne peut pas couvrir les deux.
-- Les agents en bac à sable atteignent leurs ports directement et les noms d’hôte de leur environnement par le proxy de l’exécution.
-
-## Placement en rig
-
-`"placement": "rig"` exécute les composants `compose` et `task` dans une microVM dédiée. Une définition qui contient des composants `process`, `cli` ou `app` est refusée. Le fichier compose s’exécute sans modification, sans socket Docker de l’hôte et sans identifiants d’opérateur. Le worktree est monté en direct.
-
-| Limite | Valeur |
-| --- | --- |
-| Architecture | Invités arm64 sur Apple Silicon ; les images réservées à amd64 ne s’exécutent pas |
-| Registres | L’accès réseau est limité aux registres dont les images de la pile ont besoin. Une image hors des registres publics connus est refusée avant le démarrage de la VM ; un dépôt privé sur un registre public échoue au moment du tirage |
-| Images de base | Un Dockerfile qui nomme son image de base par une variable ne peut pas être planifié |
-| Disque | 16 Gio pour chaque image et chaque volume, non réglable |
-| Mémoire, processeurs virtuels | 4096 Mo, 4 |
-| Durée de vie | `policy.rigTtlHours`, 24 heures par défaut |
-| Premier démarrage | Tire chaque image ; un rig arrêté conserve son disque |
-
-## Pull requests de fork
-
-| `policy.forkPrs` | Effet | Par défaut pour |
-| --- | --- | --- |
-| `rig` | Le fichier compose s’exécute dans une VM, sans invite | Les définitions n’ayant que des composants `compose` et `task` |
-| `approval` | Chaque démarrage nécessite un administrateur de l’espace de travail. Une approbation couvre un commit de tête ; si la tête du fork bouge, l’environnement s’arrête | Toutes les autres définitions |
-| `deny` | Refusé | Aucune |
-
-- `seedFiles` ne sont jamais copiés pour un fork. Un fichier compose qui en lie un signale le fichier manquant par son nom.
-- Les tâches `provision` et `archive` sont ignorées, sauf si la politique est `rig` : elles s’exécutent alors dans la VM.
-- Au placement sur l’hôte, le fichier compose d’un fork est refusé lorsqu’il dépasse ses conteneurs : `privileged`, les espaces de noms de l’hôte ou `container:`, un montage du socket Docker, `devices`, `volumes_from`, les montages (binds), les contextes de build ou les `env_file` hors des worktrees de l’espace, `build.ssh`, les secrets et configurations issus d’un fichier, les volumes et réseaux externes, les capacités supplémentaires, `security_opt` autre que `no-new-privileges`, les `include` distants et toute clé absente de la liste autorisée. Sur les autres espaces, ceux-ci ne font qu’avertir.
-
-## Qui peut enregistrer une définition
-
-Une définition **s’exécute sur l’hôte** lorsqu’elle a un placement sur l’hôte, une vérification qui exécute une commande, ou une tâche `provision` ou `archive`.
-
-| Action | Qui |
-| --- | --- |
-| Enregistrer ou approuver une définition qui s’exécute sur l’hôte, y compris une nouvelle version d’un fichier lié | Le [propriétaire du serveur](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur) |
-| Enregistrer ou approuver une définition qui s’exécute entièrement dans un rig | Un administrateur de l’espace de travail |
-| Démarrer, arrêter, redémarrer, réinitialiser ou détruire un environnement, ou ouvrir ses terminaux de processus | Les membres ayant un accès en écriture à chaque dépôt exposé par l’espace |
-| Suivre un environnement | Les membres ayant un accès en lecture à l’espace |
-
-Une définition qui s’exécute sur l’hôte ne s’exécute qu’après que le propriétaire actuel du serveur l’a enregistrée ou approuvée. Une définition enregistrée par un propriétaire précédent attend l’approbation.
-
-Un fichier de dépôt lié est lu depuis la branche par défaut uniquement. Une version plus récente affiche **Mise à jour disponible** et ne change rien tant qu’elle n’est pas approuvée.
-
-## Agents
-
-Une exécution dans un espace qui possède une définition admissible reçoit `cc-env` dans son `PATH`. L’espace provient de l’exécution.
-
-| Commande | Outil | Effet |
-| --- | --- | --- |
-| `cc-env status` | `environment_status` | État, points de terminaison et composants |
-| `cc-env up` | `environment_up` | Démarrer |
-| `cc-env down` | `environment_down` | Arrêter |
-| `cc-env reset` | `environment_reset` | Réinitialiser les données |
-| `cc-env destroy` | `environment_destroy` | Détruire |
-| `cc-env restart <process>` | `environment_restart` | Redémarrer un processus ou un service |
-| `cc-env logs <name>` | `environment_logs` | Lire les journaux |
-| `cc-env exec <service> -- <cmd>` | `environment_exec` | Exécuter une commande dans un service |
-| `cc-env run <task> -- <args>` | `environment_run_task` | Exécuter une tâche |
-| | `environment_launch_app` | Lancer une application |
-| | `environment_stop_app` | Arrêter une application |
-
-Chaque commande, sauf `status` et `logs`, déclare **Exécuter des commandes sur l'hôte** (`hostExecution`), qui demande d’abord confirmation par défaut et est refusée dans les modes en lecture seule. Up, down, reset, destroy et restart déclarent aussi **Piloter une enceinte (rig)** (`enclosureControl`). `cc-env` et le shim `docker` ne sont pas disponibles sous Windows.
-
-### Le shim `docker`
-
-Avec un composant compose, `docker compose` n’atteint que le projet compose de cet environnement sur l’hôte, avec ces sous-commandes et options. Tout le reste sort avec le code 5 et le message « non disponible dans les exécutions d’agent de Control Center ».
-
-| Sous-commande | Options |
-| --- | --- |
-| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
-| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
-| `exec` | `-T`, `--no-tty`, `--no-TTY` (toujours sans TTY) |
-| `port` | `--protocol`, `--index` |
-| `restart` | `-t`, `--timeout`, `--no-deps` |
-| `top` | aucune |
-
-Aucun indicateur ne peut précéder la sous-commande, et chaque option est écrite séparément.
-
-### Passage direct pour les agents
-
-Un bloc `agentPassthrough` sur un composant `cli` permet aux agents d’exécuter l’outil directement. Chaque commande s’exécute sur l’hôte et porte **Exécuter des commandes sur l'hôte**.
-
-```jsonc
-"agentPassthrough": {
-  "binary": "acme",
-  "allow": [
-    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
-    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
-    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
-      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
-  ]
-}
-```
-
-| Champ | Signification |
-| --- | --- |
-| `binary` | Un nom de commande nu |
-| `allow[].argv` | Les arguments de tête à faire correspondre. `a\|b` correspond à l’un ou l’autre |
-| `allow[].maps` | L’opération dont la politique s’applique (`status`, `up`, `logs` …) |
-| `allow[].positionalName` | Index de l’argument forcé au nom d’environnement de cet espace |
-| `allow[].nameFilter` | Filtre la sortie JSON sur cet environnement |
-| `allow[].pathFlags` | Indicateurs dont les valeurs doivent se résoudre dans les worktrees de l’exécution |
-| `allow[].denyFlags` | Indicateurs refusés |
-
-Une commande qui ne correspond à aucune règle sort avec le code 5.
-
-## Contrat d’état
-
-Un composant `cli` sans `statusMap` attend `cc-env/1`. `status` affiche un seul objet JSON sur stdout :
-
-```json
-{
-  "state": "ready",
-  "detail": "migrations applied, HTTP 200",
-  "endpoints": [
-    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
-    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
-  ],
-  "services": ["server", "postgres"],
-  "needsRecreate": false,
-  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
-}
-```
-
-- `state` vaut `ready`, `starting`, `stopped`, `failed`, `missing` ou `degraded`. Signalez `missing` avec le code 0 : un `status` en échec compte comme `failed`.
-- Seul `state` est requis. Les champs inconnus sont ignorés. Une sortie qui ne peut pas être analysée apparaît comme dégradée, avec le texte brut en détail.
-- Une URL doit être en bouclage, en `*.localhost` ou sous `routing.domain`, sinon elle est ignorée.
-- `needsRecreate: true` affiche **Recréer**, qui supprime les données. Control Center n’agit jamais de lui-même sur cette valeur.
-- `list` affiche un tableau JSON de noms, ou d’objets avec un `name`.
-
-### Codes de sortie
-
-Ces règles s’appliquent à chaque verbe et à chaque tâche.
-
-| Code | Signification |
-| --- | --- |
-| 0 | OK |
-| 3 | Une réponse est requise sur un terminal, par exemple un mot de passe `sudo`. Un verbe en `interactive` s’exécute à nouveau dans un onglet de terminal **Configuration de l’environnement** pour la personne qui a appuyé sur **Démarrer**, avec `CC_ENV_INTERACTIVE=1`, et le démarrage se poursuit lorsqu’il sort avec le code 0 (le terminal abandonne au bout de 20 minutes). Sinon, **Exécuter dans le terminal** ouvre un terminal de l’espace avec la `command` de l’outil saisie mais non exécutée. Control Center n’exécute jamais `sudo` et ne répond jamais à une invite |
-| 4 | Connexion requise. La `command` de l’outil indique comment |
-| 5 | Quelque chose dont il dépend n’est pas disponible, comme un moteur de conteneurs qui ne tourne pas |
-| Autre | Échec |
-
-Les codes 3, 4 et 5 ne sont pas des échecs : l’environnement affiche **Action requise** et le démarrage suivant reprend là où celui-ci s’est arrêté. Un démarrage par un agent, ou un démarrage automatique, n’ouvre jamais de terminal.
-
-### Lignes de progression
-
-La progression va sur stderr, en JSON délimité par des sauts de ligne :
-
-```json
-{"type":"step","id":"images","label":"Pull images","state":"running"}
-{"type":"log","stream":"stdout","line":"postgres Pulled"}
-{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
-{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
-{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
-```
-
-| Type | Effet |
-| --- | --- |
-| `step` | Affiché sous la ligne du composant. `state` vaut `pending`, `running` (par défaut), `done` ou `failed`. Une étape portant le même `id` (une chaîne ou un nombre, ou le même `label` sans identifiant) remplace la précédente ; sans identifiants, chaque nouvelle étape termine la précédente. Lorsque la commande se termine, une étape en cours se termine de la même façon que la commande |
-| `log` | Une ligne de sortie brute |
-| `note` | Va dans la sortie de l’exécution. `"level": "warn"` laisse aussi un avertissement sur l’environnement |
-| `error` | En dernière ligne, une erreur structurée avec `command` proposée à la copie et les 12 dernières lignes de sortie. Sans elle, les 20 dernières lignes d’erreur standard s’affichent |
-
-Tout ce qui n’est pas du JSON est une sortie de journal brute.
-
-## Exemples
-
-### Application compose
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "shop" },
-  "seedFiles": [".env"],
-  "components": [
-    { "kind": "compose", "id": "stack",
-      "services": ["postgres", "web"],
-      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
-    { "kind": "task", "id": "migrate", "when": ["create", "change"],
-      "onChange": ["db/migrations/**"],
-      "command": "docker compose exec -T web bin/migrate" },
-    { "kind": "task", "id": "test", "when": ["manual"],
-      "command": "docker compose exec -T web bin/test" }
-  ]
-}
-```
-
-### CLI personnalisée
-
-Un outil `acme` fictif qui gère ses propres conteneurs, domaines et TLS. Control Center fournit `{name}` et apprend tout le reste à partir de `status`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Acme",
-  "repos": {
-    "server": { "repoId": "<server>", "anchor": true, "required": true },
-    "web": { "repoId": "<web>", "anchor": true }
-  },
-  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
-               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
-  "components": [
-    { "kind": "cli", "id": "acme",
-      "verbs": {
-        "create":  ["acme", "env", "create", "{name}",
-                    { "if": "!interactive", "args": ["--json"] },
-                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
-        "start":   ["acme", "env", "start", "{name}"],
-        "stop":    ["acme", "env", "stop", "{name}"],
-        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
-        "reset":   ["acme", "env", "reset-db", "{name}"],
-        "status":  ["acme", "env", "status", "{name}", "--json"],
-        "list":    ["acme", "env", "ls", "--json"],
-        "logs":    ["acme", "env", "logs", "{name}",
-                    { "if": "service", "args": ["{service}"] },
-                    "--tail", "{tail}",
-                    { "if": "follow", "args": ["--follow"] }],
-        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
-      },
-      "interactive": ["create"],
-      "keepsDataOnStop": false,
-      "statusMap": {
-        "state": [
-          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
-          { "when": { "none": "/status/containers", "where": { "state": "running" } },
-            "state": "stopped" },
-          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
-          { "state": "starting" }
-        ],
-        "detail": "phase: {/status/phase}",
-        "warnings": [
-          { "when": { "path": "/status/dnsWorking", "equals": false },
-            "message": "Not resolvable on this host" }
-        ],
-        "endpoints": [
-          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
-          { "role": "db", "hostPort": "/ports/db" }
-        ],
-        "services": "/status/containers/*/service",
-        "list": "/*/slug",
-        "missingErrorCodes": ["env.not-found"]
-      } }
-  ]
-}
-```
-
-### Monorepo pnpm
-
-Des processus et des tâches, sans conteneurs. L’application web trouve l’API par `{url.api}`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Monorepo",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "mono" },
-  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
-  "components": [
-    { "kind": "task", "id": "install", "when": ["provision", "change"],
-      "onChange": ["pnpm-lock.yaml"],
-      "command": ["pnpm", "install", "--frozen-lockfile"] },
-    { "kind": "process", "id": "api", "label": "API", "port": "api",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "dev"],
-      "endpoint": { "role": "api" },
-      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
-      "restartOn": ["pnpm-lock.yaml"] },
-    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "db:seed"] },
-    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
-      "cwd": { "path": "apps/web" },
-      "env": { "API_URL": "{url.api}" },
-      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
-      "endpoint": { "role": "web", "primary": true },
-      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
-    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
-  ]
-}
-```
-
-### Application de bureau
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Studio",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [
-    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
-    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
-      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
-      "isolate": "home" }
-  ]
-}
-```
-
-### Tâches de worktree uniquement
-
-Un dépôt sans pile n’a pas besoin de rôle d’ancrage.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Web",
-  "repos": { "app": { "repoId": "<id>" } },
-  "components": [
-    { "kind": "task", "id": "setup", "when": ["provision"],
-      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
-  ]
-}
-```
+| `contract` | `1` *(requis)* | Version du schéma |
+| `name` | `string` *(requis)* | Nom affiché |
+| `repos` | `object` *(requis)* | Table des rôles (`repoId`, `anchor`, `required`, `whenMissing` : `addToSpace`\|`useSource`\|`skip`, `enabledWhen`) |
+| `components` | `list` *(requis)* | Liste ordonnée (`compose`, `cli`, `process`, `task`, `app`). Champs communs : `kind`, `id`, `label`, `enabledWhen`, `after`, `cwd`, `env`, `port`/`ports` *(process/task/app)* |
+| `naming` | `object` | `template` (`{branch}`), `project`, `maxLength` (`31`, 1–63), `pool` (`{names, size}`) |
+| `routing` | `object` | `mode` (`router` \| `tool`), `domain` (`.test`/`.localhost`/`.internal`), `upstream`, `tls`, `caFile` |
+| `options` | `list` | Champs du formulaire de démarrage (`key`, `type` : `bool`\|`enum`\|`multi`\|`string`, `label`, `values`, `default`, `agentDefault`, `visibleWhen`) |
+| `env` / `seedFiles` | `object` / `list` | Variables partagées (ne peuvent pas remplacer `PATH`, `HOME`, `CC_*`, `LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS`, sauf les options de tas) / chemins copiés depuis la copie de travail, ignorés par Git (ignorés pour les bifurcations) |
+| `checks` | `list` | Vérifications de disponibilité de l’hôte (`id`, `label`, `command` + `expectOutput` ou `file`, `hint`, `fix`) |
+| `placement` | `host` \| `rig` | Par défaut `host`. `rig` n’autorise que `compose` + `task` (arm64 sur Apple Silicon, registres publics, disque de 16 GiB, 4096 MB / 4 vCPU) |
+| `policy` | `object` | `autoCreate` (`off`\|`prSpaces`\|`allSpaces`), `followPrHead` (`true`), `idleStopMinutes` (`240`), `maxRunning` (`6`), `forkPrs` (`rig`\|`approval`\|`deny`), `rigTtlHours` (`24`, 1–720) |
+
+### Types de composants
+
+- **`compose`:** `file` (découvert automatiquement), `services`, `build` (`true`), `healthchecks`, `http`, `timeout` (`300s`). Se lie à `127.0.0.1` et exécute `--remove-orphans`.
+- **`cli`:** `verbs` (`create`, `status`, `destroy` obligatoires ; `start`, `stop`, `reset`, `list`, `logs`, `exec` facultatifs), `statusMap` (pointeurs JSON), `keepsDataOnStop` (`true`), `readyTimeout` (`600s`), `timeouts`, `interactive`, `agentPassthrough`.
+- **`process`:** `command`/`script`, `endpoint` (`{role, label, primary}`), `ready` (`http`/`tcp`/`logMatch`, `expectBelow` 500, `timeout` 120s), `restart` (`on-failure`\|`always`\|`never`), `restartOn`.
+- **`task`:** `command`/`script`, `when` (`provision`, `create`, `start`, `change`, `manual`, `archive`), `onChange`, `timeout` (`300s` ; `120s` pour `archive`). `provision`/`archive` suivent le worktree et exigent le propriétaire du serveur.
+- **`app`:** `command`/`script` (binaire direct, pas `open -a`), `prepare`, `isolate` (`home`), `input` (`background`\|`foreground`). macOS et Linux seulement.
+
+### Espaces réservés, variables et CLI d’agent
+
+- **Espaces réservés (argv seulement) :** `{name}`, `{id}`, `{branch}`, `{stateDir}`, `{home}`, `{repo.<role>}`, `{source.<role>}`, `{port.<key>}`, `{port.<service>.<port>}`, `{url.<role>}`, `{opt.<key>}`.
+- **Variables d’environnement :** `CC_ENV_NAME/ID/BRANCH/STATE_DIR/HOME/URL`, `CC_ENV_PORT_<KEY>`, `CC_ENV_URL_<ROLE>`, `CC_ENV_OPT_<KEY>`, `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>`, `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID/NAME/KIND/REPOS`, `CC_PR_NUMBER/REPO/HEAD_SHA/IS_FORK`, `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE`, `CC_ENV_INTERACTIVE`, `CC_ENV_TEST`, `CC_SCRIPT_TEST`.
+- **URL du routeur et ports :** ports `42000–49999` (32 par espace) ; URL `http://<endpoint>--<name>--<project>.localhost:<port>` (`https://…` dans la VM du navigateur).
+- **Codes de sortie (`cc-env/1`) :** `0` OK, `3` terminal interactif requis, `4` connexion requise, `5` dépendance indisponible, autre = échec. La progression émet du JSON délimité par des sauts de ligne (`step`, `log`, `note`, `error`) sur stderr.
+- **`cc-env` et shim `docker` :** `status`, `up`, `down`, `reset`, `destroy`, `restart`, `logs`, `exec`, `run`. `docker compose` autorise `ps`, `logs`, `exec -T`, `port`, `restart`, `top` (limité à ce projet seulement).
+- **Qui enregistre et approuve :** les définitions d’exécution sur l’hôte exigent le **propriétaire du serveur** ; les définitions réservées aux rigs exigent un **administrateur d’espace de travail** ; démarrer, arrêter et redémarrer exigent un accès en écriture au dépôt.
+
+## Rigs
+
+### Surfaces, images et valeurs par défaut
+
+| Surface | Backend | Mémoire / vCPU | TTL max / inactivité | Sortie réseau confinée |
+| --- | --- | --- | --- | :---: |
+| **Terminal** | `smolvm` (`ubuntu:26.04`) | `512 MB` / `2` | `8 h` / `45 min` | Oui |
+| **Navigateur** (`chromium`\|`firefox`\|`webkit`) | `smolvm` (`debian:trixie-slim`) | `2048 MB` (Chrome), `2560 MB` (FF/WK) / `2` | `2 h` / `15 min` | Oui |
+| **Ordinateur** | `qemu-hvf` / `qemu-kvm` (qcow2 XFCE) | `4096 MB` / `4` | `2 h` / `15 min` | Oui |
+| **Android** | `android-emulator` (ADB) | `4096 MB` / `4` | `2 h` / `15 min` | Non |
+| **Simulateur iOS** | `ios-simulator` (CoreSimulator + WDA) | `4096 MB` / `4` | `2 h` / `15 min` | Non |
+| **Fenêtre d’application** | `host-window` (macOS/Linux) | — | — | Non |
+| **Environnement** | `smolvm` | `4096 MB` / `4` (disque de 16 GiB) | `rigTtlHours` (`24 h`) | Oui |
+
+La RAM de l’hôte est fixée par défaut à **12 GB** (les VM en pause comptent toujours). Paramètres par espace de travail : `rigs.smolvm.execImage`, `rigs.smolvm.browserImage`, `rigs.browser.egressHosts` (jusqu’à 100 hôtes exacts ou avec caractères génériques).
+
+### Verbes d’action et outils de gestion
+
+- **`computer_use` :** `screenshot`, `cursor_position`, `mouse_move`, `left/right/middle/double/triple_click`, `left_mouse_down/up`, `left_click_drag`, `scroll`, `key`, `hold_key`, `type`, `wait`, `set_display`, `clipboard_read/write`.
+- **`browser_use` :** `navigate`, `reload`, `stop_loading`, `click`, `fill`, `type`, `key`, `scroll`, `mouse_move`, `drag`, `left_mouse_down/up`, `extract` (`a11y`\|`dom`\|`console`), `screenshot`, `set_viewport`, `history`, `wait_for`, `clipboard_read/write`, `evaluate` (≤12 KiB), `tabs`, `network`, `cookies_clear`, `permission_respond`.
+- **`mobile_use` :** `tap`, `swipe`, `type`, `key`, `rotate`, `screenshot`, `ui_dump`, `install_apk`, `start/stop/clear_app_data/uninstall_app`, `open_url`, `shell` (argv).
+- **`ios_use` :** `tap`, `swipe`, `type`, `key`, `home`, `lock`, `unlock`, `rotate`, `screenshot`, `ui_dump`, `install_app`, `start/stop/uninstall_app`, `open_url`, `spawn` (argv).
+- **`app_use` :** `list_windows`, `read_ui`, `select_window`, plus les verbes de `computer_use` sauf `set_display`/`clipboard_*`.
+- **Outils de gestion :** `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Ports, sortie réseau, presse-papiers, cycle de vie et stockage
+
+- **Ports invité réservés :** `7911` (multiplexeur de terminal), `9222`/`9223` (automatisation du navigateur), `80`/`443` (domaines de développement du navigateur). Le transfert automatique détecte les ports toutes les ~4 s, jusqu’à **16** ports par rig ; les domaines de développement utilisent `*.test`/`*.localhost` avec une CA locale EC P-256 (`<dataDir>/rigs/tls/`).
+- **Sorties réseau par défaut :** Terminal = base de développement + apt + forge du dépôt ; Navigateur = `usectrl.dev` + `rigs.browser.egressHosts` ; Ordinateur = vide ; Environnement = registres d’images ; Mobile = sans restriction.
+- **Routes presse-papiers et fichiers :** `GET`/`POST /rig/clipboard/<rigId>` (image ≤16 MB), `POST`/`GET /rig/files/<rigId>` (≤64 fichiers, ≤256 MB chacun, ≤512 MB par dépôt). Dossiers de dépôt : `~/Drops` (bureau), `~/drops` (terminal), `/tmp/cc-drops` (navigateur).
+- **Phases et raisons de fermeture :** `provisioning`, `ready`, `parked`, `closing`, `closed` (journal d’audit de 30 j), `failed`. Raisons de fermeture : `requested`, `idleTimeout`, `memoryPressure`, `ttlExpired`, `conversationEnded`, `workspaceGone`, `serverShutdown`, `backendFailure`.
+- **Stockage et événements :** `rig_sessions`, `rig_action_log` (texte saisi expurgé à sa longueur et son empreinte) ; `rigs/{images,smolvm,smolvm-packs,tls,run}/` ; événements `RigClosedEvent`, `RigControlChanged`, `RigReaped`.
 
 ## Voir aussi
 
-- [Configurer des environnements](/fr-CA/manuel/guides/environnements/)
-- [Référence des rigs](/fr-CA/manuel/reference/rigs/)
-- [Autorisation](/fr-CA/manuel/concepts/autorisation/)
-- [Configurer les garde-fous](/fr-CA/manuel/guides/configurer-garde-fous/)
+- [Environnements de développement et ports locaux](/fr-CA/manuel/guides/environnements/)
+- [Tester sur des machines jetables (rigs)](/fr-CA/manuel/guides/utiliser-rigs/)
+- [Rigs (machines jetables)](/fr-CA/manuel/concepts/rigs/)

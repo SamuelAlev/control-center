@@ -1,70 +1,52 @@
 ---
 title: Az első ügynök elindítása
-description: Hozzon létre egy ügynököt, adjon neki egy teret és egy feladatot, és kövesse élőben, ahogy a futás visszaérkezik.
+description: Hozzon létre egy ügynököt, adjon neki egy teret és egy feladatot, majd kövesse nyomon a befejezett futtatást.
 slug: hu-HU/kezikonyv/oktatoanyagok/elso-ugynok
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## Mit fog felépíteni
+import { Steps } from '@astrojs/starlight/components';
 
-Az oktatóanyag végére a következőkkel rendelkezik:
+**Amit elkészít:** saját, beállított ügynökét, egy teret, ahol beszélgethet vele, és egy befejezett futtatást, amely a tároló elszigetelt másolatán dolgozik.
 
-- Egy ügynök, amelyet Ön hozott létre és konfigurált
-- Egy tér, ahol Ön és az az ügynök beszélget
-- Egy befejezett futás, az ügynök munkája egy elszigetelt worktree-ben, és egy sor az ügynök futásnaplójában
+**Előfeltételek:** elvégzett [Az első munkaterületed](/hu-HU/kezikonyv/oktatoanyagok/elso-munkaterulet/), regisztrált tárolóval és legalább egy csatlakoztatott modellszolgáltatóval.
 
-Előfeltétel: [Az első munkaterületed](/hu-HU/kezikonyv/oktatoanyagok/elso-munkaterulet/) elvégzése, így ebben a munkaterületben van regisztrált repó és legalább egy csatlakoztatott modellszolgáltató.
+<Steps>
 
-## 1. lépés: Ügynök létrehozása
+1. **Ügynök létrehozása**
 
-1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot
-2. Kattintson az **Új** elemre. Létrejön egy „Névtelen ügynök” nevű ügynök, amely ki lesz jelölve a névsorban; helyben konfigurálja.
-3. A **Beállítások** lapon adja meg a következőket:
-   - **Név**: valami rövid és könnyen megjegyezhető, például `alice`. Ezt írja be a `@` után.
-   - **Cím**: mit csinál, például „Backend-fejlesztő”
-- **Adapter**: `Control Center (built-in)`
-   - **Modell**: válasszon a csatlakoztatott szolgáltató által kínált listából
-4. Nyomja meg a **Módosítások mentése** gombot
+   Nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, és kattintson az **Új** gombra. A **Beállítások** fülön töltse ki:
+   - **Név:** rövid azonosító, amelyet a `@` jel után használ, például `alice`
+   - **Cím:** pl. `Backend engineer`
+   - **Adapter:** `Control Center (built-in)`
+   - **Modell:** bármely modell a csatlakoztatott szolgáltatótól
 
-**Ellenőrzési pont.** A névsor sorában az ügynök neve és egy üreges állapotgyűrű látható.
+   Kattintson a **Módosítások mentése** gombra. Az ügynök megjelenik a névsorban, üres állapotjelzőkörrel.
 
-## 2. lépés: Tér indítása
+2. **Tér létrehozása**
 
-1. Az oldalsávon keresse meg a **Terek** szakaszt, és kattintson a **+** gombra
-2. Adjon nevet a térnek
-3. Az **Ügynökök hozzáadása** alatt válassza ki az imént létrehozott ügynököt
-4. A **Bevonandó tárolók** alatt hagyja kijelölve a regisztrált tárolót
-5. Kattintson a **Létrehozás** elemre
+   Kattintson az oldalsávon a **Terek** melletti **+** gombra, nevezze el a teret, válassza ki az új ügynökét a **Ügynökök hozzáadása** alatt, hagyja bejelölve a tárolóját a **Bevonandó tárolók** alatt, majd kattintson a **Létrehozás** gombra.
 
-A tér megnyílik. A Control Center a tárolóról másolatot készít ehhez a térhez, saját ágon. Az Ön checkoutja soha nem módosul.
+   A Control Center a tárolóról külön másolatot készít a saját ágán. Az Ön helyi checkoutja soha nem módosul.
 
-## 3. lépés: Feladat küldése
+3. **Feladat küldése**
 
-Írjon be egy konkrét, kis feladatot a regisztrált tárolóhoz. Ellenőrizhető eredménnyel rendelkező feladat működik a legjobban: tesztet adni, lintet javítani, szimbólumot átnevezni.
+   Írjon be egy kis, ellenőrizhető feladatot (például egy teszt hozzáadását, egy lint-hiba javítását vagy egy szimbólum átnevezését), majd nyomja meg az Entert. Ha a térben csak egy ügynök van, nem kell `@`-al megemlítenie.
 
-Nyomja meg az Entert. Egyetlen ügynök esetén a térben egy egyszerű üzenet felébreszti; nem kell `@`-említéssel megjelölnie.
+   Amíg az ügynök a gondolatait, eszközhívásait és szerkesztéseit streameli, a küldés gomb leállítás gombbá változik.
 
-**Ellenőrzési pont.** Az üzenetszerkesztő küldés gombja leállítás gombbá alakul, és megkezdődik az ügynök válaszának érkezése.
+4. **A futtatási napló ellenőrzése**
 
-## 4. lépés: Nézze, ahogy dolgozik
+   Ha az ügynök kérdést tesz fel, válaszoljon közvetlenül a csevegésben. Ha végzett, nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, válassza ki az ügynökét, és nyissa meg a **Naplók** fület.
 
-A beszélgetés a futást annak közben mutatja: az ügynök gondolatmenetét, minden eszközhívást (fájlolvasások és -írások, keresések, shell-parancsok) az eredményével együtt, valamint az összefoglalóját.
+   Egy futássor jelenik meg az állapotával, időtartamával, az időbélyegekkel és az adapterrel, a névsor gyűrűje pedig tömörré válik.
 
-Ha az ügynök kérdez Öntől valamit, válaszoljon a beszélgetésben, és az ügynök tovább dolgozik.
+</Steps>
 
-## 5. lépés: Az eredmény ellenőrzése
-
-1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot, és válassza ki az ügynökét
-2. Nyissa meg a **Naplók** lapot
-
-**Ellenőrzési pont.** Egy futássor, amely az állapotát, időtartamát, kezdési és befejezési idejét, valamint az általa használt adaptert mutatja. A névsor gyűrűje mostantól tömör.
-
-Ha ezt a munkát pull requestként szeretné, kérje meg az ügynököt ugyanabban a beszélgetésben, hogy nyisson egyet. A push előtt és a pull request megnyitása előtt is jóváhagyását kéri.
+Ha ezt a munkát pull requestként szeretné, kérje meg az ügynököt ugyanabban a csevegésben, hogy nyisson egyet. A push és a PR megnyitása előtt jóváhagyását kéri.
 
 ## Összefoglaló
 
-Létrehozott egy ügynököt, beállította az adapterét és a modelljét, adott neki egy teret és egy feladatot, és végignézte, ahogy egy valódi futás befejeződik egy elszigetelt worktree-ben anélkül, hogy hozzányúlt volna a checkoutjához.
+Létrehozott egy ügynököt, adott neki egy teret és egy valódi feladatot, és megerősítette, hogy az a tároló saját másolatán biztonságosan futott.
 
-**Következő:** [Az első pull request átnézése](/hu-HU/kezikonyv/oktatoanyagok/elso-pr/), hogy megismerje az átnézési folyamatot.
-
-További információ az ügynökökről: [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/). Az indítás részleteiről: [Ügynökindítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/).
+**Következő:** [Az első pull request átnézése](/hu-HU/kezikonyv/oktatoanyagok/elso-pr/), hogy átnézze a diffeket, kommentelhessen és összefésülhessen. Az alapokhoz lásd: [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/).

@@ -1,52 +1,44 @@
 ---
-title: Para en enhet
-description: Parkoppla din telefon (eller en andra webbläsare eller skrivbordsapp) med din Control Center-server så att du kan följa flottan på distans.
+title: Telefonappen och enhetsparkoppling
+description: Parkoppla din telefon eller en annan klient med en QR-kod, aktivera aviseringar och godkänn åtgärder, chatta och granska PR:er när du är på språng.
 slug: sv-SE/handbok/how-to-guider/para-enhet
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Parkoppla en telefon, en andra webbläsare eller en annan skrivbordsapp med din server. Se [Fjärrstyrning och mobil](/sv-SE/handbok/koncept/fjarrstyrning/) för hur länken fungerar och dess säkerhetsmodell.
+Parkoppla din telefon, en andra webbläsare eller ett annat skrivbord från **Inställningar → Du → Dina enheter** (kräver skrivbords- eller webbapp; en parkopplad telefon kan varken parkoppla eller återkalla enheter).
 
-## Förutsättningar
+Du behöver inte installera något på telefonen: QR-koden öppnar webbappen **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) eller din egenvärdade `cc-remote`).
 
-- En skrivbords- eller webbklient ansluten till din server och en arbetsyta som är uppsatt. En parkopplad telefon kan inte parkoppla eller återkalla enheter.
-- Servern är nåbar från enheten du parkopplar. På samma nätverk fungerar det direkt; på längre avstånd bär reläet trafiken. Om panelen svarar **Inte nåbar** i stället för en QR-kod eller uppgifter, publicera en väg först: **Dela den här servern** under **Inställningar → Server → Anslutning och status**, eller serverns `--public-url` (se [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/)).
-- För en telefon: inget att installera. QR-koden öppnar webbappen **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) som standard, eller din egen kopia från `cc-remote`-imagen).
+## Parkoppla en enhet
 
-## Steg 1: Öppna parkopplingspanelen
+1. Öppna **Inställningar → Du → Dina enheter** och klicka på **Parkoppla en ny klient**.
+2. Ange en etikett (t.ex. `My phone`), välj **Telefon**, **Webbläsare** eller **Skrivbordsapp** och klicka på **Parkoppla**.
+   - **Telefon:** skanna QR-koden (eller kopiera länken). Bekräfta **Anslut till den här servern?** efter att du kontrollerat fingeravtrycket.
+   - **Webbläsare / skrivbord:** öppna länken eller klistra in den i **Klistra in en parkopplingslänk** (eller ange enhetens id och parkopplingsnyckel).
+3. Om panelen visar **Inte nåbar** aktiverar du **Dela den här servern** under **Inställningar → Server → Anslutning och status** eller anger `--public-url` på `cc_server`.
 
-Öppna **Inställningar → Du → Dina enheter**. Där listas klienterna som är parkopplade till ditt konto på den här servern.
-
-## Steg 2: Parkoppla en ny klient
-
-Klicka på **Parkoppla en ny klient** i sidhuvudet, ge den en etikett (t.ex. "Min
-telefon"), välj typ — **Webbläsare**, **Skrivbordsapp** eller **Telefon** — och
-klicka på **Parkoppla**.
-
-- För en **telefon** visas en QR-kod. Skanna den med telefonens kamera, eller kopiera länken och öppna den i valfri webbläsare. Den riktar Remote-appen mot din server och bär autentiseringsuppgiften.
-- För en **webbläsare** eller **skrivbordsapp** kopierar du i stället den visade länken (eller enhets-ID:t och parkopplingsnyckeln) till den nya klienten. Öppna länken i en webbläsare, eller klistra in den under **Klistra in en parkopplingslänk** i skrivbordsappen.
-
-Telefonen frågar **Anslut till den här servern?** innan den lagrar något. Kontrollera serverns fingeravtryck mot en betrodd källa innan du bekräftar.
-
-:::caution[En skannad QR-kod ger åtkomst direkt]
-Det finns inget godkännandesteg: en utfärdad enhet är aktiv från det att den skapas. Behandla QR-koden och parkopplingsnyckeln som ett lösenord och återkalla allt du inte menade att dela ut.
+:::caution[Behandla parkopplingslänkar som lösenord]
+En skannad QR-kod ger omedelbar åtkomst utan extra godkännande. Autentiseringsuppgifter upphör efter **30 dagar**. Använd **Byt namn** eller **Återkalla** (avslutar aktiva sessioner inom några sekunder) under **Inställningar → Du → Dina enheter**.
 :::
 
-Om du vill använda telefonen härifrån och framåt, se [Använd Control Center i telefonen](/sv-SE/handbok/how-to-guider/anvand-telefon/).
+## Använd telefonappen (Remote)
 
-## Hantera parkopplade enheter
+Lägg till sidan på telefonens **startskärm** från webbläsarmenyn (krävs på iOS och iPadOS för aviseringar). Telefonen byter arbetsyta oberoende av skrivbordet och saknar terminaler, editorer och stationer.
 
-Under **Inställningar → Du → Dina enheter** kan du **Byt namn** på en enhet eller **Återkalla** en du inte längre litar på, till exempel en förlorad telefon. Återkallning avbryter dess aktiva session inom några sekunder och kan inte ångras; parkoppla enheten igen för att återställa den.
+Flikar längst ned: **Inkorg**, **Ärenden**, **Chatt**, **PR:er**, **Kalender** och **Nyheter**.
 
-Autentiseringsuppgifter upphör att gälla 30 dagar efter att de utfärdats, oavsett om de skapades här eller med `cc_server pair`. Parkoppla igen för att få en ny.
+- **Aktivera aviseringar:** tryck på inställningsikonen → **Bakgrundsaviseringar → Aktivera aviseringar** och välj sedan kategorier (**Agenter**, **Meddelanden**, **Ärenden**, **Pull requests**, **Kalender**, **Datorer**). Använd **Pausa aviseringar på den här enheten** för att tillfälligt tysta dem. Aviseringar utelämnar meddelandetext och kräver HTTPS.
+- **Inkorg:** besvara kort med **Godkännande krävs** (**Godkänn**, **Neka** eller **Godkänn i 8 timmar**), svara på kort med **Fråga till dig**, åtgärda blockerade autentiseringsuppgifter och hoppa till PR:erna.
+- **Chatt:** läs och starta konversationer, skicka bilagor, köa, ordna om, redigera och styra meddelanden (**Styr nu**), och styra körningar (**Stoppa körning**, **Pausa vid nästa tur**, **Återuppta**, **Förlopp och kontext**).
+- **Ärenden och PR:er:** skapa, uppdatera och tilldela ärenden; läs PR-diffar, lämna inline-kommentarer, svara i trådar, godkänn eller begär ändringar, och slå ihop.
+- **Inställningsmenyn:** öppnar även **Planer** (godkänn hela eller valda steg), **Övervakade mål** (starta **Upprepa**-scheman), **Scheman**, **Behörigheter och granskningslogg**, **Anslutningar och autentiseringsuppgifter** och **Koppla bort den här enheten**.
 
 ## Relaterade guider
 
-- [Använd Control Center på din telefon](/sv-SE/handbok/how-to-guider/anvand-telefon/)
-- [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/): gör servern nåbar över huvud taget
-- [Anslut till en fjärrserver](/sv-SE/handbok/how-to-guider/anslut-fjarrserver/): rikta en fullständig klient mot den
+- [Självhosta en server och arbetarnoder](/sv-SE/handbok/how-to-guider/kor-headless-server/)
+- [Inkorg, aviseringar och nyhetsflöde](/sv-SE/handbok/how-to-guider/triagea-inkorg/)
 
 ## Relaterade koncept
 
-- [Fjärrstyrning och mobil](/sv-SE/handbok/koncept/fjarrstyrning/)
-- [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/)
+- [Mobil, chattbryggor och fjärråtkomst](/sv-SE/handbok/koncept/fjarrstyrning/)
+- [Arkitektur och driftsättning](/sv-SE/handbok/koncept/arkitektur/)

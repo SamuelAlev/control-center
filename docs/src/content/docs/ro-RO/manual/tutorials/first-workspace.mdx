@@ -1,72 +1,46 @@
 ---
 title: Primul tău spațiu de lucru
-description: Creează un spațiu de lucru, înregistrează un repo în el și vezi singur granița de izolare.
+description: Creează un spațiu de lucru, înregistrează un depozit și vezi cum rămân spațiile de lucru izolate.
 slug: ro-RO/manual/tutoriale/primul-spatiu-de-lucru
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Ce vei construi
+import { Steps } from '@astrojs/starlight/components';
 
-La finalul acestui tutorial vei avea:
+**Ce vei construi:** un spațiu de lucru de proiect cu un depozit înregistrat, un agent gata de rulare și un al doilea spațiu de lucru gol, care arată cum rămân proiectele separate.
 
-- Un spațiu de lucru numit după proiectul tău
-- Un depozit Git înregistrat în el
-- Șase agenți populați, dintre care unul configurat suficient de bine încât să ruleze
-- Un al doilea spațiu de lucru, gol, care demonstrează granița de izolare
+**Cerințe preliminare:** trebuie să fii proprietarul serverului (implicit, pe un desktop care rulează propriul server) și să ai pe mașina serverului un checkout Git al cărui `origin` indică spre GitHub, GitLab sau Bitbucket.
 
-Onboarding-ul ți-a creat deja un spațiu de lucru. Acest tutorial creează unul nou, ca să vezi fiecare parte a procesului.
+<Steps>
 
-Trebuie să fii proprietarul serverului, persoana care a configurat serverul: doar ea poate crea spații de lucru. Pe un desktop care rulează propriul server, ești tu.
+1. **Creează un spațiu de lucru**
 
-Înainte să începi, alege un checkout Git de pe mașina care rulează serverul, al cărui remote `origin` indică spre github.com, gitlab.com sau bitbucket.org.
+   Apasă cipul spațiului de lucru din bara de titlu, alege **Adaugă spațiu de lucru…**, introdu un nume de proiect (cum ar fi `api-service` sau `frontend-v2`) și apasă **Adaugă spațiu de lucru**.
 
-## Pasul 1: Creează un spațiu de lucru
+   Control Center trece la noul spațiu de lucru și creează șase agenți (`ceo`, `qa`, `architect`, `engineer`, `librarian` și `content-synthesizer`), plus pipeline-urile integrate. Deschide **Setări → Spațiu de lucru → Agenți** ca să verifici că apar toți, cu inele de stare goale.
 
-1. Apasă cipul de spațiu de lucru din bara de titlu
-2. Alege **Adaugă spațiu de lucru…**
-3. Introdu un nume care identifică proiectul, cum ar fi „api-service” sau „frontend-v2”
-4. Fă clic pe **Adaugă spațiu de lucru**
+2. **Adaugă un depozit**
 
-Control Center trece la noul spațiu de lucru și te duce la inbox-ul lui. Spațiul de lucru vine cu un agent CEO, cinci specialiști (`qa`, `architect`, `engineer`, `librarian` și `content-synthesizer`) și pipeline-urile integrate.
+   Deschide **Setări → Spațiu de lucru → Depozite** și apasă **Adaugă depozit**. Caută checkout-ul tău de pe mașina serverului, selectează-l și apasă **Adaugă depozit**.
 
-Confirmă: deschide **Setări → Spațiu de lucru → Agenți**. Șase agenți sunt în listă, fiecare cu un inel de stare gol, pentru că niciunul nu a rulat încă.
+   Ar trebui să îl vezi listat, cu numele `owner/repo` și gazda de cod.
 
-## Pasul 2: Înregistrează un depozit
+3. **Configurează un agent**
 
-1. Mergi la **Setări → Spațiu de lucru → Depozite**
-2. Apasă **Adaugă depozit**
-3. Caută checkout-ul tău. Dialogul arată folderele de pe mașina care rulează serverul, nu de pe clientul tău.
-4. Selectează checkout-ul și apasă **Adaugă depozit**
+   Agenții dintr-un spațiu de lucru nou pornesc fără adaptor sau model. Deschide **Setări → Spațiu de lucru → Agenți**, selectează `engineer`, setează **Adaptor** la `Control Center (built-in)`, alege un **Model** de la un furnizor conectat și apasă **Salvează modificările**.
 
-Confirmă: depozitul apare în listă cu numele său `owner/repo` și cu forge-ul său.
+   (Conectează un furnizor din **Setări → Server → Provideri de modele** dacă lista de modele este goală.)
 
-## Pasul 3: Fă un agent să poată rula
+4. **Verifică izolarea spațiului de lucru**
 
-Agenții din acest spațiu de lucru nu au încă niciun adaptor și niciun model: onboarding-ul i-a setat doar în primul tău spațiu de lucru. Setează unul acum.
+   Creează un al doilea spațiu de lucru din cipul din bara de titlu, exact ca la pasul 1. Observă că **Depozite**, **Spații**, tichetele și memoria sunt goale, iar `engineer` nu are încă adaptor sau model.
 
-1. Deschide **Setări → Spațiu de lucru → Agenți**
-2. Selectează `engineer` în listă
-3. În tabul **Setări**, setează **Adaptor** la `Control Center (built-in)` și alege un **Model** dintr-un provider pe care l-ai conectat la Setări → Server → Provideri de modele
-4. Apasă **Salvează modificările**
+   Fiecare spațiu de lucru își stochează datele în propriul fișier de bază de date, deci nimic nu se scurge între proiecte. Revino cu cipul din bara de titlu sau cu **Gestionează spațiile de lucru**.
 
-Confirmă: redeschide agentul și cele două câmpuri păstrează alegerile tale.
-
-## Pasul 4: Vezi granița de izolare
-
-Creează un al doilea spațiu de lucru din cipul din bara de titlu, exact ca la pasul 1. Apoi privește-l:
-
-- **Setări → Spațiu de lucru → Depozite** este gol. Depozitul pe care l-ai înregistrat acum un minut nu este acolo.
-- **Setări → Spațiu de lucru → Agenți** conține șase agenți, dar sunt alți agenți: adaptorul pe care l-ai setat la pasul 3 nu este setat aici.
-- Lista de spații, tichetele și memoria sunt toate goale.
-
-Fiecare spațiu de lucru își păstrează datele în propria bază de date, așa că nimic dintr-unul nu poate ajunge la celălalt.
-
-Comută înapoi cu cipul din bara de titlu sau deschide **Gestionează spațiile de lucru** ca să le vezi alături.
-
-Pentru modelul complet, citește [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/).
+</Steps>
 
 ## Recapitulare
 
-Ai creat un spațiu de lucru, l-ai văzut cum populează un CEO și cinci specialiști, ai înregistrat un depozit în el, ai dat unui agent un adaptor și un model și ai confirmat că un al doilea spațiu de lucru nu împarte nimic din toate acestea.
+Ai creat un spațiu de lucru, ai înregistrat un depozit, ai configurat un agent și ai verificat că un al doilea spațiu de lucru pornește complet izolat.
 
 **În continuare:** [Trimite primul agent](/ro-RO/manual/tutoriale/primul-agent/) ca să pui spațiul de lucru la treabă.

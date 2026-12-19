@@ -1,26 +1,21 @@
 ---
-title: Konfigurowanie środowisk
-description: Daj każdej przestrzeni i każdemu pull requestowi własny działający stos, z compose, własnym CLI, nadzorowanymi procesami lub aplikacją desktopową.
+title: Środowiska deweloperskie i przekierowywanie portów lokalnych
+description: Zdefiniuj działający stos dla każdej przestrzeni i pull requesta oraz przekazuj porty terminala na swój komputer, do przeglądarek, Androida lub domen deweloperskich.
 slug: pl-PL/podrecznik/poradniki/srodowiska
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-**Środowisko** to działający stos jednej przestrzeni: usługi potrzebne gałęzi, odizolowane od wszystkich innych przestrzeni, widoczne na pasku bocznym i dostępne dla agentów. Mają je także pull requesty, bo PR ma już własną przestrzeń.
+**Środowisko** daje każdej przestrzeni (i pull requestowi) własne działające usługi, serwery deweloperskie, zadania lub aplikację desktopową. Dla doraźnych serwerów deweloperskich uruchomionych w terminalu **przekierowywanie portów** udostępnia je na Twoim komputerze, w zamkniętej przeglądarce, emulatorze Androida lub w sieci LAN, bez kolizji.
 
-Administrator obszaru roboczego raz pisze **definicję**. Członkowie klikają potem **Uruchom** w sekcji **Środowisko** paska bocznego przestrzeni lub PR. Definicje są przechowywane w bazie danych obszaru roboczego, więc gałąź funkcji nigdy nie zmienia tego, co uruchamia Control Center, choć narzędzia nadal wykonują kod tej gałęzi.
+Każde pole definicji i każdy limit opisano w [Środowiska i rigi](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/).
 
-Każde pole, rodzaj komponentu i limit znajdziesz w [dokumentacji definicji środowiska](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/).
+## Konfigurowanie definicji środowiska
 
-## Zanim zaczniesz
+Administrator obszaru roboczego pisze definicję raz (właściciel serwera musi zapisać lub zatwierdzić definicje działające na hoście serwera; administratorzy mogą zapisywać definicje wyłącznie dla maszyn wirtualnych).
 
-- Zapisanie definicji wymaga administratora obszaru roboczego. Definicja, która uruchamia cokolwiek na hoście serwera (umieszczenie na hoście, sprawdzenie uruchamiające polecenie albo zadanie `provision` lub `archive`), może zostać zapisana lub zatwierdzona tylko przez [właściciela serwera](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera). Administrator może zapisać taką, która działa w całości w maszynie wirtualnej.
-- Uruchamianie, zatrzymywanie i restartowanie środowiska wymaga dostępu do zapisu do każdego repozytorium w przestrzeni.
-
-## Tworzenie definicji
-
-1. Otwórz **Ustawienia → Obszar roboczy → Środowiska** albo kliknij **Skonfiguruj środowisko** w sekcji **Środowisko** przestrzeni, która go nie ma.
-2. Kliknij **Nowa definicja**, a potem **Pusta definicja** lub **Szkic z repozytorium**. Szkic szuka w repozytorium plików compose, `Procfile` i skryptów `package.json`, a wynik sprawdzasz samodzielnie.
-3. Wypełnij formularz albo użyj karty **JSON**. Zwykłe repozytorium compose potrzebuje tyle:
+1. Otwórz **Ustawienia → Obszar roboczy → Środowiska** (albo kliknij **Skonfiguruj środowisko** na pasku bocznym przestrzeni).
+2. Kliknij **Nowa definicja** → **Pusta definicja** lub **Szkic z repozytorium** (automatycznie skanuje pliki compose, `Procfile` i skrypty `package.json`).
+3. Edytuj formularz albo kartę **JSON**. Minimalna definicja compose wygląda tak:
 
    ```jsonc
    {
@@ -31,70 +26,51 @@ Każde pole, rodzaj komponentu i limit znajdziesz w [dokumentacji definicji śro
    }
    ```
 
-   Cała reszta ma wartości domyślne: plik compose jest wykrywany, wszystkie usługi działają, porty są przydzielane, punkty końcowe HTTP są wykrywane, a środowisko dostaje nazwę od gałęzi. W dokumentacji są [przykłady](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/#przykłady) dla narzędzia CLI, monorepo pnpm i aplikacji desktopowej.
-4. Zapisz. Pole, którego edytor nie przyjmie, pojawia się na liście **Popraw to przed zapisaniem** wraz ze ścieżką.
-5. Kliknij **Uruchom test**. Uruchomi się jednorazowe środowisko, Control Center poczeka na gotowość i je zniszczy.
+4. Kliknij **Zapisz**, a potem **Uruchom test**, aby uruchomić, sprawdzić i zamknąć jednorazową kopię.
 
-Aby trzymać definicję w repozytorium, użyj **Połącz plik z repozytorium**, przypisz każdą rolę pliku do repozytorium obszaru roboczego w sekcji **Role w tym pliku** i kliknij **Połącz i zatwierdź**. Control Center czyta plik tylko z domyślnej gałęzi i uruchamia wyłącznie zatwierdzoną wersję. Nowsza wersja pokazuje **Dostępna aktualizacja** i nic nie zmienia, dopóki ktoś nie kliknie **Zatwierdź tę wersję**. **Nadpisania obszaru roboczego** zmieniają przypisania ról albo dowolne inne pole dla tego obszaru roboczego; tekst samego pliku jest tam tylko do odczytu.
+**Trzymaj definicje w repozytorium:** kliknij **Połącz plik z repozytorium**, przypisz każdą rolę do repozytorium obszaru roboczego w sekcji **Role w tym pliku** i kliknij **Połącz i zatwierdź**. Control Center czyta tylko domyślną gałąź i uruchamia wyłącznie zatwierdzoną wersję, dopóki ktoś nie kliknie **Zatwierdź tę wersję**.
 
-### Zatwierdź definicję uruchamianą na serwerze
-
-Definicja uruchamiana na hoście czeka, aż obecny właściciel serwera ją zapisze lub zatwierdzi. Do tego czasu członkowie widzą komunikat „Właściciel serwera jeszcze nie zatwierdził tego środowiska, więc nie może działać na tym serwerze”. Jako właściciel serwera widzisz pod jego wierszem komunikat „Działa na tym serwerze. Zatwierdź je, aby pozwolić na start.” wraz z przyciskiem **Zatwierdź**, a przy wstrzymanym środowisku przycisk **Przejrzyj i zatwierdź**.
-
-Administrator obszaru roboczego, który zapisze taką definicję, zostaje odrzucony komunikatem „Tylko właściciel serwera może zapisać lub zatwierdzić środowisko działające na hoście serwera. Administrator obszaru roboczego może używać takiego, które działa w rigu”.
+:::note[Zatwierdzenie hosta, forki i maszyny wirtualne]
+- **Wykonanie na hoście:** definicje działające na hoście serwera czekają na kliknięcie **Zatwierdź** przez osobę będącą **właścicielem serwera**.
+- **Forki PR:** definicje `compose` i `task` uruchamiają forki domyślnie w microVM; pozostałe wymagają zgody administratora przy każdym starcie (ustaw `policy.forkPrs`, aby to zmienić, albo `deny`).
+- **Umieszczenie w VM:** ustaw `"placement": "rig"` (albo **Umieszczenie → W VM**) dla stosów `compose` i `task` bez dostępu do Dockera hosta (tylko publiczne rejestry).
+:::
 
 ## Uruchom środowisko i korzystaj z niego
 
-1. W przestrzeni albo PR-ze otwórz sekcję **Środowisko** w pasku bocznym i kliknij **Uruchom**. Jeśli definicja ma opcje, wybierz je w formularzu.
-2. Obserwuj, jak komponenty się uruchamiają. Komponent, który wymaga Twojej uwagi, pokazuje **Wymaga działania** (zobacz niżej).
-3. Otwórz endpoint przyciskiem **Otwórz w karcie**, **Kopiuj URL** albo **Otwórz w Browser (VM)**. Adresy wyglądają tak: `http://web--fix-login--shop.localhost:7355` i nie wymagają wpisów w hosts.
-4. Pracuj z komponentem z jego wiersza: **Logi** otwiera jego logi w karcie, **Uruchom ponownie** go restartuje, **Otwórz** otwiera terminal procesu, **Uruchom** wykonuje zadanie, a **Exec** uruchamia polecenie w usłudze.
-5. Kliknij **Zatrzymaj**, gdy skończysz, albo **Zniszcz**, aby usunąć środowisko i jego dane. **Więcej działań środowiska** zawiera też **Odśwież**, **Zresetuj dane** i, dla administratorów, **Edytuj definicję**.
+W przestrzeni lub na pasku bocznym PR otwórz **Środowisko** i kliknij **Uruchom** (wymaga dostępu do zapisu w repozytoriach przestrzeni).
 
-Bezczynne środowisko zatrzymuje się domyślnie po 4 godzinach. Każdy terminal w przestrzeni dostaje porty i adresy URL środowiska jako zmienne `CC_ENV_*`.
+- Punkty końcowe dostają automatyczne adresy URL `*.localhost` (na przykład `http://web--fix-login--shop.localhost:7355`) z opcjami **Otwórz w karcie**, **Kopiuj URL** i **Otwórz w Browser (VM)**.
+- Działania dla poszczególnych komponentów: **Logi**, **Uruchom ponownie**, **Otwórz** (terminal), **Uruchom** (zadanie) i **Exec**.
+- Kliknij **Zatrzymaj** lub **Zniszcz**, gdy skończysz (**Więcej działań środowiska** zawiera **Odśwież**, **Zresetuj dane** i **Edytuj definicję**). Bezczynne środowiska zatrzymują się domyślnie po 4 godzinach.
+- Terminale otrzymują zmienne portów i adresów URL `CC_ENV_*`. Agenci używają narzędzi `cc-env` / `environment_*` (polecenia na hoście podlegają zasadom **Uruchamiaj polecenia na hoście**).
+- **Wymagana akcja:** jeśli narzędzie wymaga odpowiedzi na pytanie konfiguracyjne, logowania lub Dockera, postępuj zgodnie z podpowiedzią w terminalu albo kliknij **Ponów**. Uruchomienia agentów nigdy nie otwierają interaktywnych terminali.
 
-### Gdy pojawia się „Wymaga działania”
+### Skrypty konfiguracyjne i aplikacje desktopowe
 
-Narzędzie czeka na osobę, a nie jest zepsute:
+- Dodaj `task` z `"when": ["provision"]` lub `["archive"]`, aby uruchamiać konfigurację i porządki przy każdym drzewie roboczym (nawet bez uruchamiania środowiska). Nieudane zadanie `provision` kończy się błędem konfiguracji przestrzeni.
+- Dodaj komponent `app` wskazujący bezpośrednio na zbudowany plik binarny aplikacji desktopowej (nie `open -a`; jednorazowo przyznaj w macOS **Nagrywanie ekranu** i **Dostępność**; nieobsługiwane w Windows). Użyj **Uruchom aplikację** albo **Przebuduj i uruchom ponownie**; agenci obsługują ją przez `app_use`.
 
-- **To trzeba skonfigurować na serwerze**: narzędzie potrzebuje odpowiedzi, na przykład hasła `sudo`. Jeśli definicja na to pozwala, dla osoby, która nacisnęła **Uruchom**, otwiera się karta terminala **Konfiguracja środowiska**; odpowiedz tam, a start się dokończy. W przeciwnym razie kliknij **Uruchom w terminalu**, uruchom polecenie, a potem **Ponów**.
-- **Musisz się zalogować**: uruchom polecenie logowania, które pokazuje narzędzie, a potem **Ponów**.
-- **Wymagany składnik jest niedostępny**: uruchom to, czego brakuje, na przykład Docker, a potem **Ponów**.
+## Przekierowywanie portów z terminala
 
-Start wywołany przez agenta nigdy nie otwiera terminala; czeka na Ciebie.
+Gdy uruchamiasz serwer deweloperski (`pnpm dev`, `python -m http.server 8000`) w **Terminalu (VM)** przestrzeni albo w terminalu hosta, ikona wtyczki w prawym górnym rogu terminala dostaje kropkę. Kliknij ją, aby zarządzać przekierowaniami przypisanymi do przestrzeni (`3000 → 3000`: port gościa po lewej, port lokalny po prawej).
 
-## Uruchamiaj skrypty konfiguracji repozytorium
+- **Ten komputer:** kliknij **Kopiuj lokalny adres URL** (`http://localhost:<right-hand port>`, tylko pętla zwrotna).
+- **Browser (VM):** otwórz `localhost:<left-hand port>` (albo przemapowany port po prawej) w tej samej rozmowie. Nigdy nie wiąż `--host` ani adresu IP LAN dla przeglądarki VM.
+- **Emulator Androida:** otwarcie karty **Android** przestrzeni automatycznie uruchamia `adb reverse` dla tego portu (przełączanie przestrzeni przestawia współdzielony emulator). iOS Simulator współdzieli bezpośrednio pętlę zwrotną Maca.
+- **Sieć lokalna:** `…` → **Udostępnij w sieci lokalnej** udostępnia `<server-ip>:<random port>` (**Tylko lokalnie** cofa).
+- **Domena HTTPS dla deweloperów:** `…` → **Ustaw domenę przeglądarki (.test)** mapuje unikalną nazwę `.test` lub `.localhost` w Browser (VM) z ważnym certyfikatem (`https://myapp.test`).
+- **Ręczne i automatyczne przekierowania:** wyłącz **Automatyczne przekierowywanie portów** albo kliknij **Dodaj port**, aby zachować stałe mapowanie po restartach.
 
-Aby uruchamiać konfigurację i sprzątanie przy każdym worktree repozytorium, nawet w przestrzeniach, w których nikt nie uruchamia środowiska, dodaj `task` z `"when": ["provision"]` albo `["archive"]`. Definicja zawierająca wyłącznie takie zadania nie potrzebuje roli kotwicy. Zadanie `provision`, które się nie powiedzie, przerywa konfigurację przestrzeni. Zobacz [zadania worktree](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/#wyzwalacze-zadań).
-
-## Pozwól agentom z niego korzystać
-
-Agenci w przestrzeni mogą sprawdzać, uruchamiać i zatrzymywać jej środowisko, czytać logi i uruchamiać zadania przez `cc-env` albo narzędzia `environment_*`. Działają tylko na środowisku swojej przestrzeni i nigdy nie dostają gniazda Dockera. Polecenia uruchamiane na hoście podlegają regule **Uruchamiaj polecenia na hoście** w [zabezpieczeniach](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/), która domyślnie pyta najpierw. Powiedz agentom, aby odczytywali endpointy z `environment_status`, zamiast zgadywać adres URL.
-
-## Uruchamiaj pull requesty z forków
-
-Kod forka jest niezaufany. Domyślnie definicja zawierająca tylko komponenty `compose` i `task` uruchamia stos forka w mikromaszynie wirtualnej bez pytania, a każda inna definicja wymaga administratora przy każdym starcie. Ustaw `policy.forkPrs`, aby to zmienić, albo na `deny`, aby odrzucać forki. [Pull requesty z forków](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/#pull-requesty-z-forków) wymieniają, co zmienia się dla forka.
-
-## Uruchom stos w maszynie wirtualnej
-
-Ustaw `"placement": "rig"` (**Placement → In a VM** w formularzu), aby uruchamiać definicję zawierającą wyłącznie komponenty `compose` i `task` w dedykowanej mikromaszynie wirtualnej dla każdej przestrzeni, bez gniazda Dockera hosta. Gośćmi są maszyny arm64 na Apple Silicon, a obrazy muszą pochodzić z publicznego rejestru. Zobacz [Umieszczenie w rigu](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/#umieszczenie-w-rigu).
-
-## Uruchom aplikację desktopową
-
-1. Dodaj komponent `app`, którego `command` to zbudowany plik binarny. Uruchom go bezpośrednio: przy `open -a` aplikacja pokazuje się jako błędna zaraz po starcie.
-2. Na serwerze macOS przyznaj raz Control Center uprawnienia **Nagrywanie ekranu** i **Dostępność** w Ustawieniach systemowych. Serwer potrzebuje sesji graficznej; aplikacje desktopowe nie działają w systemie Windows.
-3. Kliknij **Uruchom aplikację** w wierszu aplikacji. **Przebuduj i uruchom ponownie** uruchamia jej zadanie `prepare` i aplikację od nowa.
-
-Agenci sterują oknami aplikacji przez `app_use`, które sięga tylko do procesów tego środowiska. Uruchomienia aplikacji przez agenta domyślnie pytają najpierw, a wejście agenta zatrzymuje się, gdy kontrolę ma osoba.
+Zmiana przekierowań wymaga dostępu do zapisu w repozytoriach przestrzeni; członkowie z dostępem tylko do odczytu nadal mogą je przeglądać.
 
 ## Powiązane poradniki
 
-- [Używaj przestrzeni](/pl-PL/podrecznik/poradniki/przestrzenie/)
-- [Przekieruj porty z terminala](/pl-PL/podrecznik/poradniki/porty-vm/)
-- [Daj agentowi maszynę do testów](/pl-PL/podrecznik/poradniki/uzywanie-rigow/)
-- [Skonfiguruj guardraile](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/)
+- [Testuj na jednorazowych maszynach (rigach)](/pl-PL/podrecznik/poradniki/uzywanie-rigow/)
+- [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/)
+- [Guardraile i polityki piaskownicy](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/)
 
 ## Powiązane koncepcje
 
-- [Autoryzacja](/pl-PL/podrecznik/koncepcje/autoryzacja/): kto może zapisywać, zatwierdzać i uruchamiać
-- [Rigi i obudowy](/pl-PL/podrecznik/koncepcje/rigi/)
+- [Rigi (jednorazowe maszyny)](/pl-PL/podrecznik/koncepcje/rigi/)
+- [Dokumentacja środowisk i rigów](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/)

@@ -1,72 +1,46 @@
 ---
 title: Không gian làm việc đầu tiên của bạn
-description: Tạo một không gian làm việc, đăng ký một kho mã vào đó và tự mình xem ranh giới cô lập.
+description: Tạo một không gian làm việc, đăng ký một kho mã và xem cách các không gian làm việc được cô lập.
 slug: vi-VN/so-tay/huong-dan/khong-gian-lam-viec-dau-tien
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Những gì bạn sẽ xây dựng
+import { Steps } from '@astrojs/starlight/components';
 
-Kết thúc bài hướng dẫn này, bạn sẽ có:
+**Bạn sẽ xây dựng:** một không gian làm việc dự án với một kho mã đã đăng ký, một agent sẵn sàng chạy và một không gian làm việc thứ hai còn trống để cho thấy các dự án được tách biệt ra sao.
 
-- Một không gian làm việc mang tên dự án của bạn
-- Một kho mã Git đã được đăng ký vào đó
-- Sáu agent được gieo sẵn, trong đó một agent đã được bạn cấu hình đủ tốt để chạy
-- Một không gian làm việc thứ hai, trống, chứng minh ranh giới cô lập
+**Điều kiện tiên quyết:** bạn phải là chủ máy chủ (mặc định đúng trên máy tính chạy máy chủ riêng), và có một checkout Git trên máy chủ mà `origin` trỏ tới GitHub, GitLab hoặc Bitbucket.
 
-Quá trình thiết lập ban đầu đã tạo sẵn một không gian làm việc cho bạn. Bài hướng dẫn này tạo một không gian làm việc mới, để bạn thấy mọi phần của quy trình.
+<Steps>
 
-Bạn cần là chủ sở hữu máy chủ, người đã thiết lập máy chủ: chỉ họ mới có thể tạo không gian làm việc. Trên máy tính để bàn đang chạy máy chủ riêng, đó là bạn.
+1. **Tạo một không gian làm việc**
 
-Trước khi bắt đầu, hãy chọn một bản checkout Git trên máy đang chạy máy chủ, có remote `origin` trỏ đến github.com, gitlab.com hoặc bitbucket.org.
+   Nhấn vào chip không gian làm việc trên thanh tiêu đề, chọn **Thêm không gian làm việc…**, nhập tên dự án (như `api-service` hoặc `frontend-v2`), rồi nhấn **Thêm không gian làm việc**.
 
-## Bước 1: Tạo một không gian làm việc
+   Control Center chuyển sang không gian làm việc mới và gieo sẵn sáu agent (`ceo`, `qa`, `architect`, `engineer`, `librarian` và `content-synthesizer`) cùng các pipeline tích hợp sẵn. Mở **Cài đặt → Không gian làm việc → Agent** để kiểm tra tất cả đều xuất hiện với vòng trạng thái rỗng.
 
-1. Nhấp vào chip không gian làm việc trên thanh tiêu đề
-2. Chọn **Thêm không gian làm việc…**
-3. Nhập một tên nhận diện dự án, chẳng hạn “api-service” hoặc “frontend-v2”
-4. Nhấp **Thêm không gian làm việc**
+2. **Thêm một kho mã**
 
-Control Center chuyển sang không gian làm việc mới và mở hộp thư đến của nó. Không gian làm việc có sẵn một agent CEO, năm chuyên gia (`qa`, `architect`, `engineer`, `librarian` và `content-synthesizer`) và các pipeline tích hợp sẵn.
+   Mở **Cài đặt → Không gian làm việc → Kho lưu trữ** và nhấn **Thêm kho lưu trữ**. Duyệt đến checkout của bạn trên máy chủ, chọn nó rồi nhấn **Thêm kho lưu trữ**.
 
-Điểm kiểm tra: mở **Cài đặt → Không gian làm việc → Agent**. Sáu agent có trong danh sách, mỗi agent mang một vòng trạng thái rỗng vì chưa có agent nào chạy.
+   Bạn sẽ thấy nó được liệt kê với tên `owner/repo` và máy chủ mã của nó.
 
-## Bước 2: Đăng ký một kho mã
+3. **Cấu hình một agent**
 
-1. Vào **Cài đặt → Không gian làm việc → Kho lưu trữ**
-2. Nhấp **Thêm kho lưu trữ**
-3. Duyệt đến bản checkout của bạn. Hộp thoại hiển thị các thư mục trên máy đang chạy máy chủ, không phải trên máy khách của bạn.
-4. Chọn bản checkout và nhấp **Thêm kho lưu trữ**
+   Agent trong một không gian làm việc mới bắt đầu mà chưa có bộ điều hợp hay mô hình. Mở **Cài đặt → Không gian làm việc → Agent**, chọn `engineer`, đặt **Bộ điều hợp** thành `Control Center (built-in)`, chọn một **Mô hình** từ nhà cung cấp đã kết nối, rồi nhấn **Lưu thay đổi**.
 
-Điểm kiểm tra: kho mã xuất hiện trong danh sách với tên `owner/repo` và forge của nó.
+   (Kết nối một nhà cung cấp trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình** nếu danh sách mô hình trống.)
 
-## Bước 3: Làm cho một agent chạy được
+4. **Kiểm tra cô lập không gian làm việc**
 
-Các agent trong không gian làm việc này chưa có adapter và mô hình: thiết lập ban đầu chỉ đặt chúng trong không gian làm việc đầu tiên của bạn. Hãy đặt một cái ngay bây giờ.
+   Tạo một không gian làm việc thứ hai từ chip trên thanh tiêu đề giống như ở Bước 1. Lưu ý rằng **Kho lưu trữ**, **Không gian**, phiếu và bộ nhớ đều trống, và `engineer` chưa có bộ điều hợp hay mô hình.
 
-1. Mở **Cài đặt → Không gian làm việc → Agent**
-2. Chọn `engineer` trong danh sách
-3. Trong thẻ **Cài đặt**, đặt **Bộ điều hợp** thành `Control Center (built-in)` và chọn một **Mô hình** từ nhà cung cấp bạn đã kết nối tại Cài đặt → Máy chủ → Nhà cung cấp mô hình
-4. Nhấn **Lưu thay đổi**
+   Mỗi không gian làm việc lưu dữ liệu trong tệp cơ sở dữ liệu riêng, nên không có gì rò rỉ giữa các dự án. Quay lại bằng chip trên thanh tiêu đề hoặc **Quản lý không gian làm việc**.
 
-Điểm kiểm tra: mở lại agent và hai trường vẫn giữ lựa chọn của bạn.
-
-## Bước 4: Xem ranh giới cô lập
-
-Tạo một không gian làm việc thứ hai từ chip trên thanh tiêu đề, đúng như ở bước 1. Rồi hãy nhìn vào nó:
-
-- **Cài đặt → Không gian làm việc → Kho lưu trữ** trống. Kho mã bạn đăng ký một phút trước không có ở đó.
-- **Cài đặt → Không gian làm việc → Agent** có sáu agent, nhưng chúng là những agent khác: bộ điều hợp bạn đặt ở bước 3 không được đặt ở đây.
-- Danh sách space, phiếu và bộ nhớ đều trống.
-
-Mỗi không gian làm việc giữ dữ liệu trong cơ sở dữ liệu riêng, nên không có gì trong một không gian có thể truy cập không gian kia.
-
-Chuyển lại bằng chip trên thanh tiêu đề, hoặc mở **Quản lý không gian làm việc** để xem chúng cạnh nhau.
-
-Để có mô hình đầy đủ, hãy đọc [Không gian làm việc và cô lập](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/).
+</Steps>
 
 ## Tóm tắt
 
-Bạn đã tạo một không gian làm việc, xem nó gieo sẵn một CEO và năm chuyên gia, đăng ký một kho mã vào đó, gán cho một agent adapter và mô hình, và xác nhận rằng không gian làm việc thứ hai không chia sẻ thứ nào trong số đó.
+Bạn đã tạo một không gian làm việc, đăng ký một kho mã, cấu hình một agent và xác nhận rằng một không gian làm việc thứ hai bắt đầu hoàn toàn cô lập.
 
-**Tiếp theo:** [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/) để đưa không gian làm việc vào việc.
+**Tiếp theo:** [Điều phối agent đầu tiên](/vi-VN/so-tay/huong-dan/agent-dau-tien/) để đưa không gian làm việc của bạn vào việc.

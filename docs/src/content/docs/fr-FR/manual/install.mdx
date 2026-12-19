@@ -1,97 +1,96 @@
 ---
 title: Installer
-description: Utilisez Control Center dans le navigateur ou installez l’application de bureau, configurez un backend d’agent et choisissez où s’exécute son serveur.
+description: Installez Control Center sur macOS, Windows, Linux, ou utilisez-le dans le navigateur.
 slug: fr-FR/manuel/installer
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center fonctionne de deux façons : en **application web** sur [app.usectrl.dev](https://app.usectrl.dev), sans rien à télécharger, ou en **application de bureau** que vous installez. Il s’agit de la même application. La différence tient à l’endroit où s’exécute le serveur : le bureau peut en lancer un pour vous, l’application web ne le peut pas.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## L’utiliser dans votre navigateur
+Control Center s’exécute comme **application de bureau** (qui peut héberger le serveur pour vous) ou comme **application web** à l’adresse [app.usectrl.dev](https://app.usectrl.dev), connectée à un serveur que vous exploitez. Les deux affichent la même application.
 
-Ouvrez [app.usectrl.dev](https://app.usectrl.dev) et connectez-le à un serveur que vous exécutez :
+Téléchargez tous les artefacts de version depuis [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
 
-- **Sur votre propre machine** : démarrez `cc_server` et connectez-vous à `ws://localhost:9030`. Aucun certificat ni tunnel n’est nécessaire, et vos données ne quittent jamais votre machine.
-- **Sur une autre machine** : le serveur doit être joignable via `wss://` avec un certificat de confiance. Voir [Exécuter un serveur sans interface](/fr-FR/manuel/guides/executer-serveur-sans-interface/).
+<Tabs>
+  <TabItem label="macOS">
+    **Configuration requise :** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, environ 200 Mo d’espace disque (plus l’espace nécessaire aux modèles locaux et aux copies de dépôts).
 
-Suivez ensuite [Se connecter à un serveur distant](/fr-FR/manuel/guides/connecter-serveur-distant/). Quelques fonctionnalités exigent une fenêtre native et restent réservées au bureau ; voir [Déploiement et clients](/fr-FR/manuel/concepts/deploiement/#les-clients).
+    Téléchargez `Control-Center-<version>-arm64.dmg`, ouvrez-le et glissez Control Center dans **Applications**. Il est signé et notarisé par Apple.
 
-## Configuration système requise pour le bureau
+    Les Mac Intel n’ont pas de téléchargement précompilé ; voir [Compiler depuis les sources](#build-from-source) ci-dessous.
+  </TabItem>
+  <TabItem label="Windows">
+    **Configuration requise :** Windows 10+, x64 ou ARM64, Git, environ 200 Mo d’espace disque.
 
-| Exigence                        | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| Version du système d’exploitation | macOS 13+ (Ventura)                                 | Windows 10+ | Ubuntu 22.04+ ou une autre distribution avec glibc 2.35+ et GTK 3 |
-| Architecture                    | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git                             | Requis                                                | Requis      | Requis                                                     |
-| Espace disque                   | ~200 Mo pour l’application, plus le répertoire de données du serveur | ~200 Mo     | ~200 Mo                                                    |
+    - **Installeur (recommandé) :** `Control-Center-<version>-x64-setup.exe` (ou `arm64-setup.exe`)
+    - **Archive portable :** `Control-Center-<version>-windows-x64.zip` (ou `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Configuration requise :** Ubuntu 22.04+, Debian 12+, Fedora 36+, ou toute distribution x86_64 avec glibc 2.35+ et GTK 3, Git, environ 200 Mo d’espace disque.
 
-Les Mac Intel n’ont pas de téléchargement précompilé.
-[Compilez à partir des sources](#compiler-à-partir-des-sources) à la place.
+    - `Control-Center-<version>-x86_64.AppImage` (prend en charge [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-Le répertoire de données du serveur grossit davantage que l’application : au premier démarrage, il télécharge les modèles embarqués d’embedding, de locuteur et de parole (plusieurs centaines de mégaoctets), et chaque conversation d’agent obtient sa propre copie des dépôts sur lesquels elle travaille. La dictée et l’enregistrement de réunions fonctionnent après le prochain redémarrage du serveur, une fois le modèle de parole téléchargé.
+    Pour le son (lecture des réunions, carillons, ambiances sonores, audio des rigs), installez `libmpv` (`libmpv1` sur Ubuntu 22.04, `libmpv2` sur les Ubuntu et Debian plus récents, `mpv-libs` sur Fedora). Sans lui, les commandes audio restent masquées.
+  </TabItem>
+  <TabItem label="Browser">
+    Ouvrez [app.usectrl.dev](https://app.usectrl.dev) et connectez-vous à votre serveur :
 
-## Téléchargement
+    - **Même machine :** démarrez `cc_server` et connectez-vous à `ws://localhost:9030` (aucun certificat n’est nécessaire).
+    - **Autre machine :** exposez le serveur via `wss://` avec un certificat de confiance. Voir [Auto-hébergez un serveur](/fr-FR/manuel/guides/executer-serveur-sans-interface/).
 
-Chaque artefact ci-dessous provient des [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
+    Quelques fonctionnalités propres au système d’exploitation restent réservées au bureau ; voir [Architecture et déploiement](/fr-FR/manuel/concepts/architecture/#bureau-web-et-téléphone).
+  </TabItem>
+  <TabItem label="Standalone server">
+    Utilisez les binaires du serveur sans interface ou les images de conteneur pour une machine toujours allumée :
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (nécessite glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - Images GHCR : `cc-server`, `cc-webapp` et `cc-remote`
 
-Téléchargez `Control-Center-<version>-arm64.dmg`, ouvrez-le et glissez Control Center dans Applications. La compilation est signée et notarisée par Apple, elle s’ouvre donc normalement.
+    Voir [Auto-hébergez un serveur et des travailleurs de flotte](/fr-FR/manuel/guides/executer-serveur-sans-interface/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe` : un installateur par utilisateur.
-- `Control-Center-<version>-windows-x64.zip` : une archive zip portable.
-- `Control-Center-<version>-arm64-setup.exe` : un installateur par utilisateur.
-- `Control-Center-<version>-windows-arm64.zip` : une archive zip portable.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Les deux fonctionnent sur Ubuntu 22.04 ou plus récent (Debian 12, Fedora 36 et suivants). Le son (lecture des réunions, ambiance sonore, audio des rigs et carillons de notification) nécessite le libmpv du système (`libmpv1` sur Ubuntu 22.04, `libmpv2` sur Ubuntu et Debian plus récents, `mpv-libs` sur Fedora) ; sans lui, l’application démarre avec ces contrôles masqués.
-
-### Serveur autonome
-
-Chaque version publiée fournit aussi le serveur sans interface à part — `cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`, `cc_server-<version>-windows-arm64.zip` — aux côtés des images `cc-server`, `cc-webapp` et `cc-remote` sur GHCR. Voir [Exécuter un serveur sans interface](/fr-FR/manuel/guides/executer-serveur-sans-interface/).
-
-L’archive Linux exige glibc 2.35 ou plus récent, comme l’application. Sur une distribution plus ancienne, exécutez plutôt l’image `cc-server`.
+:::note[Téléchargement des modèles locaux]
+Au premier démarrage, le serveur télécharge les modèles embarqués d’embedding, de locuteur et de parole (plusieurs centaines de Mo). L’enregistrement de réunions et la dictée s’activent au redémarrage suivant, une fois le modèle de parole téléchargé.
+:::
 
 ## Premier lancement
 
-Au premier lancement, le bureau affiche **Bienvenue dans Control Center**. Le bouton des paramètres dans le coin change la langue et le thème.
+Sur l’écran **Bienvenue dans Control Center**, choisissez le mode de démarrage (et utilisez l’icône des paramètres dans le coin pour la langue et le thème) :
 
-- **Exécuter dans cette application** : le bureau lance son propre serveur sur cette machine. Rien d’autre à configurer. C’est la configuration que suppose le [démarrage rapide](/fr-FR/manuel/demarrage-rapide/).
-- **Se connecter à un serveur** : connectez-vous à un `cc_server` qui tourne ailleurs, avec son URL et un code d’invitation ou une clé d’association. Voir [Se connecter à un serveur distant](/fr-FR/manuel/guides/connecter-serveur-distant/).
-- **Coller un lien d’appairage** : collez un lien d’invitation ou d’appairage. La boîte de dialogue indique vers quel serveur mène le lien et ne se connecte que lorsque vous cliquez sur **Se connecter**.
+- **Exécuter dans cette application :** démarre un serveur local sur votre machine. Idéal pour commencer.
+- **Se connecter à un serveur :** saisissez l’URL d’un `cc_server` distant, plus un code d’invitation ou une clé d’appairage.
+- **Coller un lien d’appairage :** prévisualise le serveur cible et ne se connecte qu’après un clic sur **Se connecter**.
 
-Pendant que le serveur démarre, se connecte ou télécharge ses modèles, un panneau flottant **Activité du serveur** affiche la progression. Une étape en échec conserve ses **Détails techniques** à cet endroit, avec **Réessayer** lorsqu’elle peut être relancée. Vous pouvez ajouter ou changer de serveur plus tard sous **Paramètres → Serveur → Connexion et état**.
+Le panneau flottant **Activité du serveur** suit le démarrage et les téléchargements de modèles, avec **Détails techniques** et **Réessayer** en cas d’échec. Vous pouvez changer de serveur plus tard sous **Paramètres → Serveur → Connexion et état**.
 
-Le bouton **Aide** au pied de la barre latérale ouvre les **Raccourcis clavier**, les **Nouveautés** (notes de version), **Diagnostics et confidentialité**, **Créer un ticket GitHub** pour signaler un problème, et le numéro de version, qui ouvre **À propos**.
+## Connecter un backend d’agent et un hébergeur de code
 
-## Mises à jour
-
-Sur macOS et Windows, l’application vérifie les mises à jour peu après son démarrage puis une fois par jour, sans jamais interrompre un enregistrement de réunion. Pour vérifier maintenant, utilisez **Vérifier les mises à jour** dans **Paramètres → Serveur → Maintenance**, sous **À propos** ; sous Linux, cela ouvre la page des versions, et l’AppImage peut se mettre à jour sur place avec [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). La première fois que vous ouvrez une nouvelle version, **Nouveautés** affiche ses notes de version. Un serveur autonome se met à jour avec `cc_server update` ; un conteneur, en récupérant une image plus récente.
-
-## Backend d’agent
-
-Les agents passent par l’un de deux adaptateurs. **Control Center (built-in)** n’exige rien d’installé : connectez un fournisseur de modèles sous **Paramètres → Serveur → Fournisseurs de modèles**. **Claude Code** encapsule la CLI `claude`, qui doit se trouver dans le `PATH` de la machine qui exécute le serveur (`npm install -g @anthropic-ai/claude-code`). Voir [Gérer les adaptateurs et les modèles](/fr-FR/manuel/guides/adaptateurs/).
-
-## Authentification GitHub
-
-Votre connexion GitHub est stockée sur le serveur, sous votre compte, de sorte que chaque appareil depuis lequel vous vous connectez l’utilise. L’intégration la demande ; ensuite, elle se trouve sous **Paramètres → Vous → Profil**, dans **Hébergement de code**. GitLab et Bitbucket acceptent un jeton personnel sur la même carte. Voir [Configurer l’intégration GitHub](/fr-FR/manuel/guides/integration-github/) et [Connecter un hébergeur de code](/fr-FR/manuel/guides/connecter-hebergeur-de-code/).
+- **Backend d’agent :** **Control Center (built-in)** fonctionne sans installation de CLI ; connectez-vous simplement à un fournisseur de modèles sous **Paramètres → Serveur → Fournisseurs de modèles**. Pour utiliser **Claude Code**, installez la CLI sur la machine du serveur (`npm install -g @anthropic-ai/claude-code`) et appuyez sur **Actualiser**. Voir [Fournisseurs de modèles et adaptateurs](/fr-FR/manuel/guides/adaptateurs/).
+- **Hébergement de code :** connectez-vous à GitHub pendant l’intégration ou sous **Paramètres → Vous → Profil → Hébergement de code**. GitLab et Bitbucket utilisent un jeton personnel sur la même carte. Voir [GitHub, GitLab et Bitbucket](/fr-FR/manuel/guides/connecter-hebergeur-de-code/).
 
 ## Vérifier votre installation
 
-1. **Paramètres → Serveur → Fournisseurs de modèles** liste les deux adaptateurs. Claude Code est indiqué comme trouvé si sa CLI se trouve dans le `PATH` de l’hôte du serveur. Appuyez sur **Actualiser** s’il manque.
-2. **Paramètres → Espace de travail → Dépôts** liste les dépôts de cet espace de travail, et **Ajouter un dépôt** parcourt les dossiers de l’hôte du serveur.
-3. **Paramètres → Espace de travail → Agents** liste les six agents amorcés par votre premier espace de travail, chacun avec un **Adaptateur** et un **Modèle**.
-4. **Paramètres → Serveur → Maintenance**, sous **Diagnostics et confidentialité**, indique les backends de bac à sable proposés par cet hôte, l’état du modèle d’embedding et la journalisation.
+1. **Paramètres → Serveur → Fournisseurs de modèles** affiche vos adaptateurs (Claude Code est indiqué comme trouvé lorsqu’il se trouve dans le `PATH` du serveur).
+2. **Paramètres → Espace de travail → Dépôts** liste les dépôts enregistrés et permet de parcourir les dossiers du serveur.
+3. **Paramètres → Espace de travail → Agents** liste les six agents amorcés, chacun avec son adaptateur et son modèle.
+4. **Paramètres → Serveur → Maintenance → Diagnostics et confidentialité** affiche la prise en charge des bacs à sable, l’état du modèle d’embedding et les journaux.
 
-## Compiler à partir des sources
+Le bouton **Aide** en bas de la barre latérale donne accès aux **Raccourcis clavier**, aux **Nouveautés**, à **Diagnostics et confidentialité**, à **Créer un ticket GitHub** et à **À propos**.
 
-Toutes les commandes Flutter et Dart passent par [fvm](https://fvm.app). Les bibliothèques natives sont requises ; une compilation sans elles ne démarre pas.
+## Mises à jour
+
+- **macOS et Windows :** vérification automatique peu après le lancement, puis chaque jour (sans jamais interrompre un enregistrement). Vérification manuelle : **Paramètres → Serveur → Maintenance → À propos → Rechercher les mises à jour**.
+- **Linux :** ouvre la page des versions (ou mettez à jour l’AppImage via AppImageUpdate).
+- **Serveur autonome / Docker :** exécutez `cc_server update`, ou téléchargez une image plus récente.
+
+<details>
+<summary>Compiler depuis les sources</summary>
+
+Toutes les commandes Flutter et Dart passent par [fvm](https://fvm.app). Les bibliothèques natives sont requises pour que l’application démarre.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -104,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Sous macOS, le stockage sécurisé exige que l’application soit signée par une équipe Apple ; un identifiant Apple gratuit suffit, comme décrit dans [signature pour le développement local](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Pour le serveur sans interface, exécutez `scripts/build_server.sh` après avoir préparé les bibliothèques natives. Pour les clients web, utilisez `scripts/build_web.sh` (`--target remote` pour l’application téléphone).
+Sous macOS, le stockage sécurisé exige de signer avec une équipe Apple (un identifiant Apple gratuit suffit ; voir [signature pour le développement local](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)). Utilisez `scripts/build_server.sh` pour le serveur sans interface et `scripts/build_web.sh` (`--target remote` pour l’application téléphone) pour les builds web.
+
+</details>

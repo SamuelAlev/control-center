@@ -1,72 +1,46 @@
 ---
 title: Your first workspace
-description: Create a workspace, register a repo into it and see the isolation boundary for yourself.
+description: Create a workspace, register a repository, and see how workspaces stay isolated.
 slug: en-GB/manual/tutorials/first-workspace
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## What you will build
+import { Steps } from '@astrojs/starlight/components';
 
-By the end of this tutorial, you will have:
+**What you'll build:** a project workspace with a registered repository, one ready-to-run agent, and a second empty workspace that shows how projects stay separate.
 
-- A workspace named after your project
-- A Git repository registered into it
-- Six seeded agents, one of which you have configured well enough to run
-- A second, empty workspace that proves the isolation boundary
+**Prerequisites:** you need to be the server owner (true by default on a desktop running its own server), and have a Git checkout on the server machine whose `origin` points at GitHub, GitLab, or Bitbucket.
 
-Onboarding already created a workspace for you. This tutorial creates a fresh one, so you see every part of the process.
+<Steps>
 
-You need to be the server owner, the person who set the server up: only they can create workspaces. On a desktop running its own server that is you.
+1. **Create a workspace**
 
-Before you start, pick a Git checkout on the machine running the server whose `origin` remote points at github.com, gitlab.com or bitbucket.org.
+   Click the workspace chip in the title bar, choose **Add workspace…**, enter a project name (like `api-service` or `frontend-v2`), and click **Add workspace**.
 
-## Step 1: Create a workspace
+   Control Center switches to the new workspace and seeds six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian`, and `content-synthesizer`) plus built-in pipelines. Open **Settings → Workspace → Agents** to verify they all appear with hollow status rings.
 
-1. Click the workspace chip in the title bar
-2. Choose **Add workspace…**
-3. Enter a name that identifies the project, like "api-service" or "frontend-v2"
-4. Click **Add workspace**
+2. **Add a repository**
 
-Control Center switches to the new workspace and lands on its inbox. The workspace comes with a CEO agent, five specialists (`qa`, `architect`, `engineer`, `librarian` and `content-synthesizer`) and the built-in pipelines.
+   Open **Settings → Workspace → Repositories** and click **Add repository**. Browse to your checkout on the server machine, select it, and click **Add repository**.
 
-Confirm it: open **Settings → Workspace → Agents**. Six agents are in the roster, each with a hollow status ring because none has run yet.
+   You should see it listed with its `owner/repo` name and code host.
 
-## Step 2: Register a repository
+3. **Configure one agent**
 
-1. Go to **Settings → Workspace → Repositories**
-2. Click **Add repository**
-3. Browse to your checkout. The dialog shows the folders on the machine running the server, not on your client.
-4. Select the checkout and click **Add repository**
+   Agents in a new workspace start without an adapter or model. Open **Settings → Workspace → Agents**, select `engineer`, set **Adapter** to `Control Center (built-in)`, pick a **Model** from a connected provider, and click **Save changes**.
 
-Confirm it: the repository appears in the list with its `owner/repo` name and its forge.
+   (Connect a provider under **Settings → Server → Model providers** if the model list is empty.)
 
-## Step 3: Make one agent runnable
+4. **Check workspace isolation**
 
-The agents in this workspace have no adapter and no model yet: onboarding set them only in your first workspace. Set one now.
+   Create a second workspace from the title-bar chip just like in Step 1. Notice that **Repositories**, **Spaces**, tickets, and memory are empty, and `engineer` has no adapter or model yet.
 
-1. Open **Settings → Workspace → Agents**
-2. Select `engineer` in the roster
-3. On the **Settings** tab, set **Adapter** to `Control Center (built-in)` and pick a **Model** from a provider you have connected under Settings → Server → Model providers
-4. Press **Save changes**
+   Each workspace stores its data in its own database file, so nothing leaks between projects. Switch back with the title-bar chip or **Manage workspaces**.
 
-Confirm it: reopen the agent and the two fields hold your choices.
-
-## Step 4: See the isolation boundary
-
-Create a second workspace from the title-bar chip, exactly as in step 1. Then look at it:
-
-- **Settings → Workspace → Repositories** is empty. The repo you registered a minute ago is not there.
-- **Settings → Workspace → Agents** holds six agents, but they are different ones: the adapter you set in step 3 is not set here.
-- The spaces list, tickets and memory are all empty.
-
-Each workspace keeps its data in its own database, so nothing in one can reach the other.
-
-Switch back with the title-bar chip, or open **Manage workspaces** to see them side by side.
-
-For the full model, read [Workspaces and isolation](/en-GB/manual/concepts/workspaces/).
+</Steps>
 
 ## Recap
 
-You created a workspace, watched it seed a CEO and five specialists, registered a repo into it, gave one agent an adapter and a model and confirmed that a second workspace shares none of it.
+You created a workspace, registered a repo, configured one agent, and verified that a second workspace starts completely isolated.
 
-**Next:** [Dispatch your first agent](/en-GB/manual/tutorials/first-agent/) to put the workspace to work.
+**Next:** [Dispatch your first agent](/en-GB/manual/tutorials/first-agent/) to put your workspace to work.

@@ -1,127 +1,71 @@
 ---
-title: Cél követése
-description: Adjon egy ügynöknek olyan célt, amelyen a futtatásokon és újraindításokon át dolgozik, határozza meg, mit jelent a kész, és döntsön arról, mikor van kész.
+title: Hosszú futású célok
+description: Adjon egy ügynöknek olyan célt, amelyen korlátos futtatásokon és újraindításokon át dolgozik, amíg az ellenőrzések és az átnézés meg nem erősíti, hogy kész.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-A cél olyan munka, amelyen az ügynök addig dolgozik, amíg a „mit jelent a kész” feltételei teljesülnek. Az ügynök **szakaszokban** dolgozik: korlátozott futtatásokban, amelyeket a szerver egymás után indít el, újraindításokon át, amíg a célt nem ellenőrzik, egy személy le nem zárja, vagy el nem éri valamelyik korlátot. Az ügynök nem zárhatja le a célt azzal, hogy azt mondja, kész.
+A **cél** olyan munka, amelyen az ügynök korlátos futtatásokon (**szakaszokon**) és szerverújraindításokon át dolgozik, amíg az ellenőrzések és az átnézés meg nem erősíti, hogy kész, vagy egy személy le nem zárja, vagy el nem éri a korlátot. Egy ügynök nem zárhatja le a célt pusztán azzal, hogy késznek állítja.
 
 ## Cél indítása
 
-Írja be a `/goal` parancsot és a célt a beszélgetés szerkesztőjébe:
+Írja be a `/goal` parancsot egy beszélgetés beviteli mezőjébe (a paraméter nélküli `/goal` vezetett interjút nyit):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Ha a `/goal` parancsot szöveggel együtt gépeli be, megnyílik a célkitűzési interjú. Minden lépés kihagyható.
-
 | Kapcsoló | Jelentés |
 | --- | --- |
-| `--budget <dollars>` | Az egész cél legfeljebb ennyit költhet. Alapértelmezés szerint 50 dollár |
-| `--max <N>` | A cél legfeljebb ennyi szakaszt vehet igénybe. Alapértelmezés szerint nincs korlát |
+| `--budget <dollars>` | Teljes költési korlát (alapértelmezés: `$50`) |
+| `--max <N>` | Legfeljebb ennyi szakasz (alapértelmezés: korlátlan) |
 | `--days <N>` | Határidő, ennyi nap múlva |
-| `--check "<command>"` | Parancs, amelynek sikeresen le kell futnia, mielőtt a cél befejeződhet. A worktree-ben fut. Több is megadható, legfeljebb 5 |
-| `--checker <agent>` | Másik ügynök, amely ellenőrzi, hogy a cél valóban kész-e; név vagy azonosító szerint |
-| `--fresh` | Minden szakasz a beszélgetés előzményei nélkül indul, csak a cél és a jegyzetei alapján |
-| `--unattended wait` vagy `--unattended assume` | Mi történik az ügynök kérdéseivel, ha senki sem válaszol (lásd: [Ha senki nem válaszol](#ha-senki-nem-válaszol)) |
+| `--check "<cmd>"` | Parancs, amelynek a befejezés előtt sikeresen le kell futnia (legfeljebb 5; a worktree homokozóban fut) |
+| `--checker <agent>` | Külön ügynök, amely ellenőrzi a kész állítást (név vagy azonosító szerint) |
+| `--fresh` | Minden szakasz csak a cél és a jegyzetei alapján indul, beszélgetési előzmények nélkül |
+| `--unattended wait` \| `assume` | Válasz nélküli kérdéseknél szüneteljen, vagy 10 perc után feltételezzen |
 
-- Az ismeretlen kapcsolót, az ismételt kapcsolót, a hibás értéket és az 5-nél több ellenőrzést a rendszer elutasítja. A piszkozat a szerkesztőben marad, a fölötte lévő sor pedig megmondja, miért.
-- Egy ügynök egyszerre egy célon dolgozik egy munkaterületen. Ugyanannak az ügynöknek a második `/goal` parancsát elutasítjuk, amíg az első aktív.
+Egy ügynöknek munkaterületenként egyszerre egy aktív célja lehet. Strukturált szakaszokat is megadhat (`## Success criteria` legfeljebb 12, `## Boundaries`, `## Stop conditions` és `## Checks` — legfeljebb 5, alapértelmezés 300 s, maximum 1800 s, vagy `environment task <name>`).
 
-### Mit jelent a kész
+## Így halad és fejeződik be a cél
 
-A célkitűzés olyan szakaszokat is tartalmazhat, amelyek a cél szerződésévé válnak:
+Minden szakasz után a szerver ellenőrzi a haladást:
 
-```text
-/goal make the importer handle files over 2 GB
+- **Előrehaladt:** elindítja a következő szakaszt.
+- **Beállított ébresztőre vár** (ütemezés, figyelő, kérdés vagy kiadott jegy): megvárja azt.
+- **Nincs haladás (3 egymás után):** szünetelteti a célt (*Nincs haladás az utolsó szakaszokban*).
+- **Hibázott (3 egymás után):** a célt sikertelennek minősíti.
+- **Kérdést tett fel egy személynek:** szünetel (**Személyre vár**).
+- **Elérte a szolgáltató használati korlátját** (a visszaállítás ideje 7 napon belül van): büntetőpont nélkül szünetel, és a visszaállítás után 30 másodperccel folytatódik.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+Ha az ügynök bizonyítékokkal hívja meg a `complete_goal` parancsot:
 
-## Boundaries
-- Don't change the public API
+1. **Az ellenőrzések** homokozóban futnak (sosem nyers hoszton; ha nincs homokozó, a cél egy személyre vár).
+2. **Egy átnéző értékeli** az eredményt (a cél ellenőrzője, a tér ellenőrzője vagy maga az ügynök; az önátnézést **Saját magával ellenőrizve** jelzi). Másik szolgáltatón lévő ellenőrző használata csökkenti a vakfoltokat.
+3. **Ítélet:** a *Kész* lezárja a célt. A *Nincs kész* visszaküldi a megállapításokat az ügynöknek (3 elutasítás vagy bizonytalan ítélet után a cél az Ön döntésére vár).
 
-## Stop conditions
-- A migration would drop data
+## Követés, vezérlés és felügyelet nélküli szabályok
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Kövesse a haladást a **Célok** kártyán az **Általános** panelen, a teljes **Cél** lapon (**Jelenleg**, **Mit jelent a kész**, **Ellenőrzés**, **Ütemezések és ébresztők**), vagy a **Beérkezett** lapon.
 
-- **Sikerkritériumok**: legfeljebb 12, mindegyik legfeljebb 300 karakter.
-- **Ellenőrzések**: legfeljebb 5. Az ellenőrzés a worktree-ben fut, vagy a tér [környezetének](/hu-HU/kezikonyv/gyakorlati-utmutatok/kornyezetek/) egy elnevezett feladataként. Alapértelmezés szerint 300 másodperc áll rendelkezésre, legfeljebb 1 800.
-
-Kritériumok nélküli cél esetén az ügynök dönti el, mikor kész, az ellenőrzés nélküli cél pedig csak az átnézésre hagyatkozik.
-
-## Hogyan folytatódik egy cél
-
-Minden szakasz után a szerver abból, amit a szakasz tett, eldönti, mi következik:
-
-- **Előrehaladt.** A következő szakasz elindul.
-- **Valamire vár, amit maga állított be**: ütemezésre, figyelőre, kérdésre egy másik ügynöknek vagy kiadott jegyre. A cél erre vár.
-- **Nem volt előrehaladás.** 3 előrehaladás nélküli szakasz után a cél szünetel: **Az utolsó szakaszaiban nem volt előrehaladás.**
-- **Hibázott.** 3 egymást követő hiba után a cél sikertelen.
-- **Kérdést tett fel egy személynek.** A cél addig vár, amíg valaki válaszol: **Személyre vár**.
-
-A cél megáll a költségkereténél (**Költségkeret kimerítve**), a szakaszkorlátjánál és a határidejénél is.
-
-## Amikor az ügynök azt mondja, kész
-
-Az ügynök minden sikerkritériumhoz bizonyítékkal együtt állítja, hogy a cél kész. Ezután:
-
-1. **A szerver lefuttatja az ellenőrzéseket** homokozóban, sosem közvetlenül a szerver gépén. Ha a szerveren nincs homokozó, a cél **Nincs elérhető homokozó az ellenőrzések futtatásához.** üzenettel áll le.
-2. **Egy átnéző megnézi az eredményt**, ha minden ellenőrzés sikeres, vagy nincs ellenőrzés. Az átnéző a cél ellenőrzője, ennek hiányában a tér ellenőrzője, ennek hiányában a cél saját ügynöke. Válasza az, hogy a cél kész, nincs kész, vagy hogy nem tudja megállapítani.
-3. **Kész**: a cél befejeződik. **Nincs kész**: az ügynök megkapja az átnéző megállapításait, és dolgozik tovább. 3 „nincs kész” kör után, vagy ha az átnéző nem tudja megmondani, a cél Önre vár: **Átnézésre vár: azt állítja, hogy kész, de semmi sem erősítette meg**.
-
-Másik szolgáltatótól származó ellenőrző, mint a cél ügynöke, kevésbé valószínű, hogy ugyanazokat a vakfoltokat hordozza. Külön ellenőrző nélkül az ügynök a saját munkáját nézi át, és a cél ezt rögzíti: **Saját maga ellenőrizte (nincs külön ellenőrző)**.
-
-## Cél követése
-
-- **A beszélgetésben**: a cél kártyája a **Célok** szakaszában, az **Általános** panelen mutatja a visszatartást, a szakaszt, a költést a költségkerethez képest, a hátralévő időt, a mit jelent a kész feltételeit, az ellenőrzéseket és az utolsó ítéletet.
-- **A cél lapja**: nyissa meg a kártyát, hogy a célt a tér egy lapjaként lássa, a **Jelenleg**, a **Mit jelent a kész**, az **Ellenőrzés** (az állítás, minden ellenőrzés a kimenetével, az átnézés kritériumonként) és az **Ütemezések és ébresztők** lapokkal.
-- **Beérkező elemek**: itt jelenik meg az a cél, amely átnézésre vár, vagy amelyhez az Ön döntése szükséges.
-
-## Cél módosítása vagy leállítása
-
-| Művelet | Ki teheti |
-| --- | --- |
-| **Cél szüneteltetése**, **Cél leállítása** | Bárki, akinek hozzáférése van a térhez |
-| **Cél folytatása**, **Költségkeret emelése** | Csak az, aki a célt elindította (olyan célnál, amelyet senki sem indított, munkaterület-adminisztrátor) |
-| **Befejezés jóváhagyása** | Bárki, akinek hozzáférése van a térhez, amíg a cél átnézésre vár. Pipeline által indított célt csak az a személy hagyhat jóvá, aki az adott futtatást indította (ha senki nem indította, a munkaterület-adminisztrátor) |
-
-- A **Befejezés jóváhagyása** a cél befejezettként zárja le az Ön szava alapján. A cél ezt rögzíti: **Egy személy zárta le sikeres ellenőrzés nélkül**.
-
-## Ha senki nem válaszol
-
-Ha egy szakasz kérdést tesz fel egy személynek, vagy jóváhagyást kér, és senki nem válaszol, a kérés alapértelmezés szerint 72 óráig vár. Utána a jóváhagyás elutasítottnak számít, a kérdés megválaszolatlannak, a cél pedig szünetel: **Egy személynek szóló kérdés vagy jóváhagyási kérés válasz nélkül maradt.** Egy munkaterület-adminisztrátor állítja be az időt (1 órától 7 napig) itt: **Beállítások → Munkaterület → Ütemezések → Ha senki nem válaszol**.
-
-A `--unattended assume` kapcsolóval az ügynök kimondja a feltevését, és 10 perc válasz nélkül továbbmegy, ha a leállási feltételei ezt engedik.
-
-## Használati korlátok és újraindítások
-
-- **Szolgáltatói használati korlát.** Ha egy szakasz a szolgáltató használati korlátjánál áll meg, és a szolgáltató megmondja, mikor áll vissza (7 napon belül), a cél büntetés nélkül szünetel: **Használati korlátnál szüneteltetve · folytatódik** egy időpont. A visszaállás után 30 másodperccel folytatódik.
+- **Szüneteltetés / leállítás:** bárki, akinek van hozzáférése a térhez.
+- **Folytatás / költségkeret emelése:** a cél indítója (gazda nélküli céloknál a munkaterület-adminisztrátor).
+- **Befejezés jóváhagyása:** bárki, akinek van hozzáférése a térhez, amíg az átnézésre vár (folyamat által indított céloknál a kérelmező vagy az adminisztrátor). Rögzíti: *Egy személy zárta le sikeres ellenőrzés nélkül*.
+- **Ha senki nem válaszol:** a szerver által indított futtatások alapértelmezés szerint **72 órát** várnak (az adminisztrátor 1 órától 7 napig állíthatja be a **Beállítások → Munkaterület → Ütemezések** alatt), majd elutasítják vagy szüneteltetik. A `--unattended assume` kapcsolóval az ügynök 10 perc után, ha a leállítási feltételek engedik, kijelent egy feltételezést.
 
 ## Fejlesztések egy cél után
 
-Miután a cél átment az ellenőrzésen, egy rövid, csak olvasható átnézés (legfeljebb 1 dollár) fejlesztéseket javasolhat: egy memóriatényt, egy szabályzatot, megjegyzést az ügynökről, vagy egy skill módosítását. A `/refine` begépelésével ugyanezt az átnézést kérheti a beszélgetés munkájára.
+Miután az ellenőrzés sikeres (vagy a `/refine` parancsnál), egy rövid, csak olvasható átnézés (legfeljebb `$1`) memória-tényeket, szabályzatokat, ügynökjegyzeteket vagy képesség-szerkesztéseket javasolhat a **Beállítások → Munkaterület → Memória → Fejlesztések** alatt. Semmi sem változik, amíg el nem fogadja (a képesség-szerkesztésekhez és a munkaterületi szabályzatokhoz adminisztrátor kell, a képesség-szerkesztésekhez pedig előzetes értékelés is szükséges).
 
-A javaslatok a **Beállítások → Munkaterület → Memória** alatt, a **Fejlesztések** lapon jelennek meg.
+A célok a `goal.pursue` azonosítójú **Pursue a goal** lépéssel pipeline-okon belül is futhatnak.
 
-- A javaslat addig nem változtat semmin, amíg valaki el nem fogadja.
-- A skill módosításához, vagy a teljes munkaterületre érvényes szabályzathoz munkaterület-adminisztrátor kell (**Adminisztrátor dönt**).
-- Skill-módosításhoz először kiértékelés kell: nyomja meg a **Kiértékelés futtatása** gombot, hogy összevesse az aktuális skillel.
+## Kapcsolódó útmutatók
 
-## Pipeline-ban
+- [Ütemezések és eseményvezérelt ébresztések](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/)
+- [Készségek és munkaterületi memória](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/)
+- [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
 
-Egy pipeline a **Pursue a goal** lépéssel (`goal.pursue`) indíthat célt. A lépés addig vár, amíg a cél véget nem ér, és továbbadja az összefoglalóját és az ítéletét. Lásd: [Pipeline-lépésfajták](/hu-HU/kezikonyv/referencia/pipeline-lepesek/).
+## Kapcsolódó fogalmak
 
-## Lásd még
-
-- [Ütemezések és ébresztők](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/)
-- [Ügynökök együttműködése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokok-egyuttmukodese/)
-- [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
-- [Slash-parancsok](/hu-HU/kezikonyv/referencia/slash-parancsok/)
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
+- [Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)

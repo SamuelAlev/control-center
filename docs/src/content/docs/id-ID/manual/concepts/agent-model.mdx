@@ -1,65 +1,63 @@
 ---
-title: Model agen
-description: Apa sebenarnya agen di Control Center, bidang mana darinya yang mengubah perilaku dan bagaimana adapter yang menjalankannya menentukan apa yang dapat ditegakkan.
+title: Cara kerja agen
+description: Apa saja yang membentuk agen, apa yang terjadi dari pesan Anda hingga run selesai, cara mode percakapan bekerja, serta cara riwayat dipadatkan dan dicabangkan.
 slug: id-ID/panduan-pengguna/konsep/model-agen
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Apa itu agen?
+Sebuah **agen** adalah rekan AI bernama di dalam satu ruang kerja, dengan instruksi, skill, **adapter** (runner), dan **model**. Agen tidak memiliki sakelar izin terpisah. [Guardrail](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/) mengatur setiap tindakan di semua adapter.
 
-Agen adalah aktor bernama dengan persona, sekumpulan skill dan adapter untuk menjalankannya. Agen adalah prinsipal dalam pengertian yang sama seperti manusia: agen menulis pesan, memiliki tiket, meninggalkan tinjauan dan muncul di daftar yang sama. Agenlah yang mengerjakan pekerjaan.
+## Dua adapter
 
-Setiap agen dimiliki tepat satu ruang kerja.
+| Adapter | Yang ditegakkan |
+| --- | --- |
+| **Control Center (built-in)** | Semuanya: permukaan alat yang difilter mode, jeda/lanjut/ambil alih, kontrak penyelesaian, mode kode, dan setiap guardrail |
+| **Claude Code** (`claude` CLI) | Alat MCP yang disajikan plus hook shell/tulis/web melalui guardrail. Alat baca melewati hook (hanya dibatasi oleh sandbox OS). Diteruskan `--dangerously-skip-permissions` agar run non-interaktif tidak menggantung |
 
-Daftar field lengkap ada di [referensi konfigurasi agen](/id-ID/panduan-pengguna/referensi/konfigurasi-agen/).
-
-## Skill
-
-Skill yang Anda pasang dari repositori GitHub melewati pemindaian rantai pasok sebelum apa pun masuk ke disk atau prompt, dan disematkan ke commit tempat asalnya. Lihat [pasang dan kelola skill](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/).
+Agen tanpa adapter yang diatur akan kembali ke **Control Center (built-in)** (menggunakan model default Anthropic sampai dikonfigurasi).
 
 ### Skill dengan cakupan repo
 
-Sebuah repo dapat menyertakan skill-nya sendiri, di tempat konvensional mana pun (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Sebuah space melakukan checkout pada setiap repo yang ditautkan secara berdampingan di bawah `repos/<name>/`, tetapi agen bekerja di satu repo pada satu waktu — jadi agen **hanya membawa skill repo itu**, dan skill tersebut berganti saat agen berpindah.
+Selain skill yang terpasang di ruang kerja, sebuah repositori dapat menyertakan skill sendiri di `.agents/skills/`, `.claude/skills/`, atau `.opencode/skills/`. Agen hanya membawa skill dari repositori aktif (berganti saat *menulis* di bawah `repos/<name>/` lain). Jalankan skill repositori apa pun secara manual dengan `/skill:<repo>:<name>`.
 
-Repo mana yang aktif disimpulkan dari file yang disentuh agen: menulis file di bawah `repos/<name>/` menjadikannya repo aktif, sedangkan sekadar membaca lintas repo tidak, sehingga menelusuri simbol ke layanan saudara tidak pernah mengganti kumpulan skill di tengah tugas.
+## Dari pesan hingga run selesai (siklus hidup dispatch)
 
-Menyebut skill sendiri itu berbeda: `/skill:<repo>:<name>` menjangkau repo mana pun di dalam space.
+Seluruh eksekusi agen berjalan di `cc_server`. Klien hanya mengirim tindakan dan menerima kembali event yang di-stream:
 
-Skill repo dimuat pada kedua adapter dan melewati pemindaian yang sama dengan skill yang terpasang.
+1. **Perakitan prompt:** menyusun identitas agen, katalog alat, prompt sistem, persona/brief tim/skill, kontrak mode, konteks pengingat, preamble memori, dan riwayat terbaru percakapan saat ini (dibatasi 50.000 karakter; periksa dengan `/context`).
+2. **Penyiapan worktree:** memastikan salinan terisolasi dari setiap repositori yang dilampirkan berada di cabangnya sendiri (tidak pernah menyentuh checkout lokal Anda).
+3. **Identitas & sandbox:** pekerjaan yang dimulai seseorang di-commit atas namanya (otomatisasi di-commit atas nama bot). Run dieksekusi di dalam sandbox OS jika tersedia (atau menolak non-pemilik jika tidak tersedia).
+4. **Batas eksekusi:** tidak ada **batas giliran**. Run obrolan interaktif tidak memiliki batas biaya; run berakhir saat model selesai, Anda menghentikannya, atau watchdog senyap terpicu (default `15 min`; `10 min` pada mode hanya-baca; dapat diubah `1–240 min`). Run otonom juga berhenti saat mencapai batas anggarannya.
+5. **Hasil:** run yang keluar dengan bersih tanpa deliverable yang diwajibkan (`submit_plan`, `propose_orchestration`) tetap tercatat sebagai `completed`, tetapi menandai ringkasan deliverable yang kosong atau hilang. Restart server tidak pernah dihitung sebagai kegagalan.
 
-## Izin
+*(Anggaran agen bulanan menjeda wake terjadwal dan goal setelah pengeluaran melewati batas; pesan interaktif yang Anda kirim tetap dijalankan.)*
 
-Agen tidak membawa flag izin sendiri. Apakah agen boleh membuat commit, melakukan push, membuka pull request, menulis ke pelacak, atau menjangkau jaringan ditentukan oleh [pagar pengaman aksi](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) — izinkan, tanyakan dulu, atau tolak, pada cakupan ruang kerja, agen, atau space — dan aturan yang sama berlaku adapter mana pun yang menjalankannya.
+## Mode percakapan
 
-Lihat [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/) untuk cara kerjanya, termasuk apa yang ditegakkan dan tidak ditegakkan di tingkat sistem file.
+**Mode melekat pada percakapan, bukan agen.** Dua tab di space yang sama berbagi kode sambil menjalankan mode yang berbeda:
 
-## Adapter menentukan apa yang bisa ditegakkan
+| Mode | Dapat ditulis? | Tujuan |
+| --- | :---: | --- |
+| **Agen** (`chat`) | Ya | Pengodean normal, debugging, dan pertanyaan |
+| **Rencana** (`plan`) | Tidak | Riset hanya-baca yang diakhiri dengan `submit_plan` |
+| **Orkestrasikan** (`orchestrate`) | Tidak | Perencanaan hanya-baca yang diakhiri dengan `propose_orchestration` |
+| **Tinjau** (`review`) | Tidak | Ditetapkan sistem untuk percakapan tinjauan PR dan langkah pipeline |
 
-Bidang yang paling berpengaruh pada agen adalah adapter-nya, karena transport adapter menentukan seberapa banyak kebijakan Control Center yang benar-benar dapat ditegakkan.
+Mode hanya-baca tetap mempertahankan default jaringan dan rahasia agar riset dapat berjalan, menghapus alat yang memodifikasi pada harness bawaan, dan tidak pernah memblokir kata kerja deliverable-nya sendiri. (Pada Claude Code, mode non-obrolan meneruskan `--permission-mode plan`, yang bersifat anjuran. Sebuah badge memberi peringatan di sebelah dropdown.)
 
-| Transport       | Adapter                   | Apa yang ditegakkan Control Center                                                                                                                                                                                                                                        |
-| ---------------- | ------------------------- | ---------------------------- |
-| Harness bawaan  | Control Center (built-in) | Semuanya. Permukaan alatnya _dibangun_ dari mode, jadi alat yang tidak diizinkan menjadi tidak terlihat, bukan sekadar ditolak; setiap panggilan melewati gerbang persetujuan dan pagar pengaman tindakan; kontrak penyelesaian dapat menegur lalu menggagalkan run yang berakhir tanpa hasil kerjanya |
-| Claude CLI       | Claude Code               | Alat `mcp__*` yang disediakan untuknya, ditambah perintah shell, penulisan file, dan alat web-nya, yang dikirim sebuah hook ke aturan aksi sebelum dijalankan. Alat baca bawaannya berjalan tanpa terlihat, dibatasi hanya oleh sandbox OS. CLI ini diluncurkan dengan `--dangerously-skip-permissions`, karena `claude -p` yang non-interaktif jika tidak akan terblokir pada prompt-nya sendiri |
+## Riwayat percakapan, pemadatan, dan percabangan
 
-Kedua adapter menerima pengarahan di tengah run. **Hanya harness bawaan yang mendukung jeda dan lanjutkan (dan karena itu ambil alih), penegakan mode secara struktural, dan kontrak penyelesaian.**
+- **Pemadatan:** ketika konteks penuh (atau saat `/compact`), Control Center menggunakan **elisi** tanpa biaya (membuang output alat lama yang tidak bermakna) dan **pembuangan gambar**, serta **ringkasan** berbasis model (setiap pesan yang Anda tulis tetap dipertahankan secara utuh, dengan goal dan pengingat aktif dilampirkan kembali). Pengguna harness bawaan dapat memilih `masking` atau `snapshots` visi di `.agents/harness.json`.
+- **Lanjutkan:** run bawaan dilanjutkan dari transkrip tersimpan yang persis (penalaran + byte alat). Dua agen dalam satu percakapan menyimpan riwayat yang terpisah.
+- **Pohon sesi:** setiap percakapan adalah pohon pesan dengan penunjuk ujung cabang. **Percabangan** memindahkan penunjuk (tanpa biaya, file tidak tersentuh); **forking** menyalin cabang ke percakapan baru; **`checkpoint` / `rewind`** memundurkan eksplorasi dengan bersih.
 
-Agen **tanpa** adapter jatuh kembali ke **Control Center (built-in)** — loop di dalam server, jadi tidak ada CLI yang perlu dipasang — dan log run-nya mencatat `cc-harness`. Setiap agen hasil seeding dibuat tanpa adapter atau model, jadi keenam agen di ruang kerja baru berjalan di sana, pada model default Anthropic, sampai Anda menetapkan adapter dan model untuk tiap agen.
+## Panduan terkait
 
-## Dari mana agen berasal
-
-- **Diseed bersama ruang kerja.** Setiap ruang kerja — bukan hanya yang pertama — mendapat seorang CEO plus lima spesialis (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) yang melapor kepadanya, dibuat secara idempoten di latar belakang saat ruang kerja dibuat. Lihat [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/).
-- **Ditambahkan manual** di Pengaturan → Ruang kerja → Agen.
-- **Dipekerjakan oleh orkestrasi yang disetujui**, untuk peran dalam proposal yang tidak diisi agen yang ada. Lihat [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/).
-
-## Status langsung
-
-Agen tidak memiliki status yang disimpan. Nilainya dicantumkan dalam [referensi konfigurasi agen](/id-ID/panduan-pengguna/referensi/konfigurasi-agen/#agentlivestate-turunan).
+- [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
+- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
+- [Penyedia model dan adapter](/id-ID/panduan-pengguna/panduan-praktis/adapter/)
 
 ## Konsep terkait
 
-- [Siklus hidup pengiriman agen](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/): apa yang terjadi saat agen benar-benar dijalankan
-- [Mode](/id-ID/panduan-pengguna/konsep/mode/): pengaturan per percakapan yang membentuk permukaan alat agen
-- [Multiplayer](/id-ID/panduan-pengguna/konsep/multiplayer/): agen sebagai prinsipal, kehadiran dan tombol otonomi
-- [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/): apa yang membatasi sebuah run saat ini
-- [Referensi konfigurasi agen](/id-ID/panduan-pengguna/referensi/konfigurasi-agen/): daftar bidang lengkapnya
+- [Konteks alat dan mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/)
+- [Sandbox dan guardrail](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)

@@ -1,154 +1,75 @@
 ---
-title: Adapters en modellen beheren
-description: Verbind modelproviders, kies het model waarop een agent draait en bekijk welke agent-runner-CLI's de serverhost heeft.
+title: Modelaanbieders en adapters
+description: Verbind LLM-aanbieders, schakel tussen de ingebouwde harness en Claude Code, wissel accounts af en stem toolcontext en prompt-caching af.
 slug: nl-NL/handleiding/gidsen/adapters
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Alles wat hier wordt beschreven staat op één pagina: **Instellingen → Server → Modelaanbieders**.
+Alle setup van runners en aanbieders staat onder **Instellingen → Server → Modelaanbieders**. Inloggegevens zijn server-breed (gedeeld over werkruimtes) en detectie onderzoekt altijd het `PATH` van de **serverhost**.
 
-## Wat een adapter is
+## Adapters versus aanbieders
 
-Een adapter is de _runner_ die een agentbeurt uitvoert. Er zijn er twee:
+Er zijn twee **adapters** (agent-runners):
 
-| Adapter                   | CLI      | Transport                                                  |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (built-in) | geen     | In-process agentloop, praat via HTTP met providers         |
-| Claude Code               | `claude` | `claude -p --output-format stream-json`                    |
+| Adapter | CLI | Het beste voor |
+| --- | --- | --- |
+| **Control Center (ingebouwd)** | Geen (draait in de server) | Volledige modusafdwinging, pauzeren en hervatten, codemodus, alle aanbieders |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Gebruik van een Claude Pro/Max-abonnement of een bestaande Claude-CLI-setup |
 
-Cursor, Codex, Anthropic, OpenAI en de rest zijn **providers** op de ingebouwde adapter, geen afzonderlijke CLI's. Wat je wél kunt toevoegen is nog een provider — elk OpenAI- of Anthropic-compatibel endpoint.
-
-:::note[Detectie probeert de server, niet jouw machine]
-De kaart **Gedetecteerde runners** laat zien wat `cc_server` op het `PATH` van de _serverhost_ heeft gevonden. Installeer de CLI op de machine die `cc_server` draait.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini en anderen zijn **aanbieders** die in de ingebouwde adapter worden aangesloten.
 
 ## Een modelprovider verbinden
 
-De ingebouwde adapter heeft minstens één verbonden provider nodig voordat hij kan draaien.
+Klik onder **Aanbieders en modellen** op een aanbiedersrij om te verbinden:
 
-1. Ga naar **Instellingen → Server → Modelaanbieders**
-2. Scroll naar **Providers en modellen**
-3. Zoek je provider en verbind hem:
+- **OAuth / aanmelden via browser:** Kimi Code (apparaatcode; vast-tariefabonnement), of OpenAI, Codex (ChatGPT Plus/Pro) en Cursor (OAuth of API-sleutel).
+- **API-sleutel:** Anthropic (alleen API-sleutel; gebruik Claude Code voor Pro/Max), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API).
+- **Aangepaste aanbieder (Ollama, LM Studio, vLLM, privé):** voer onder **Aangepaste aanbieders → Aanbieder toevoegen** een naam in, het API-type (OpenAI- of Anthropic-compatibel), de basis-URL (bijv. `http://localhost:11434/v1`) en eventueel een API-sleutel in.
 
-| Provider                                                                                                 | Hoe je verbindt                                                                                                               |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | API-sleutel. Een Claude Pro/Max-abonnement is geen Anthropic API-login — gebruik voor dat abonnement de Claude Code-adapter   |
-| OpenAI, Codex, Cursor                                                                                    | OAuth-login in de browser, of een API-sleutel. Codex is ChatGPT Plus/Pro via de Codex Responses-backend, geen CLI-spawn       |
-| Kimi Code                                                                                                | Alleen OAuth in de browser — een device-codeflow. Het is een abonnement met vast tarief, dus er is geen prijs per token       |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | API-sleutel                                                                                                                   |
+Om een aanbieder voor één werkruimte te beperken, zet je de schakelaar **toestaan** uit.
 
-Controlepunt: de badge van de rij verandert naar verbonden en als je de rij
-uitklapt, zie je de modellen die de provider aanbiedt, elk met zijn prijs per
-miljoen tokens en zijn contextvenster.
-
-Providerreferenties zijn **host-globaal**: één verbinding dient elke werkruimte op de installatie. Om er een te vervangen, meld je af of verwijder je de sleutel op de rij ervan en verbind je opnieuw.
-
-### Een aangepaste provider toevoegen
-
-Gebruik dit voor Ollama, LM Studio, vLLM of een privé-implementatie.
-
-1. Druk in **Providers en modellen**, onder **Aangepaste providers**, op
-   **Provider toevoegen**
-2. Vul een **naam** in, kies het **API-type** (OpenAI-compatibel of
-   Anthropic-compatibel) en geef de **Basis-URL** op (bijvoorbeeld
-   `http://localhost:11434/v1`)
-3. Voeg een **API-sleutel** toe als het endpoint er een nodig heeft, en druk dan
-   op **Provider toevoegen**
-
-## Een model kiezen voor een agent
-
-1. Ga naar **Instellingen → Werkruimte → Agenten** en selecteer de agent
-2. Kies op het tabblad **Instellingen** de **adapter**
-3. Kies het **model** in de keuzelijst ernaast
-
-Voor de ingebouwde adapter toont de keuzelijst de modellen van elke verbonden provider, dus een lege keuzelijst betekent dat er nog niets is verbonden. Prijzen en contextvensters komen van [models.dev](https://models.dev); een model dat daar ontbreekt, draait nog steeds, met een onbekende prijs.
-
-:::note[Een agent zonder adapter draait op de ingebouwde loop]
-De agents die een nieuwe werkruimte vooraf aanmaakt, hebben geen adapter en geen model. Ze draaien op **Control Center (built-in)** met het standaardmodel van Anthropic, dus ze falen met `No credential for provider "anthropic"` totdat je Anthropic verbindt of hun adapter en model instelt. Onboarding zet de runner die je kiest op elke agent die er op dat moment bestaat; werkruimtes die later worden aangemaakt, starten zonder instelling.
-:::
+Wijs per agent een adapter en model toe onder **Instellingen → Werkruimte → Agenten**. Prijzen en contextvensters komen van [models.dev](https://models.dev) (niet-vermelde modellen draaien nog steeds, met onbekende prijs). Standaardagenten in nieuwe werkruimtes beginnen zonder instelling en vallen terug op het ingebouwde Anthropic-standaardmodel totdat ze zijn geconfigureerd.
 
 ## Rouleren over meerdere accounts
 
-Koppel meer dan één account aan een runner en Control Center schakelt naar het volgende zodra een account zonder quota raakt of zijn aanmelding mislukt.
+Voeg extra logins toe met **Account toevoegen** (onder **Claude Code-accounts**) of **Nog een account toevoegen** (OAuth-aanbieders). Zodra er twee of meer zijn, kies je een **Rotatie**-strategie:
 
-1. Voeg de accounts toe. Voor Claude Code druk je op **Account toevoegen** onder **Claude Code-accounts** bij de Claude Code-runner, eenmaal per login. Voor een provider waarmee je in de browser aanmeldt, druk je op **Nog een account toevoegen** op de rij ervan
-2. Bij twee of meer accounts verschijnt er onder die accounts een **Rotatie**-bediening, met één rij per account. Totdat je iets wijzigt, wordt elk account gebruikt, in de getoonde volgorde. Schakel een account uit om het weg te laten, zet de rest in volgorde met **Omhoog verplaatsen** en **Omlaag verplaatsen**, en kies:
+- **Vastgezet:** start altijd op de eerste; de andere zijn reserve.
+- **Round robin:** schuift bij elke dispatch door.
+- **Een tegelijk:** gebruik één account volledig uit voordat je verdergaat.
 
-| Rotatie | Gedrag |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Vastgezet** | Begin altijd met het eerste account. De andere blijven als reserve beschikbaar als het mislukt |
-| **Om de beurt** | Verdeel runs over de accounts en ga bij elke dispatch naar het volgende |
-| **Een voor een** | Gebruik het eerste account helemaal op voordat je het volgende aanspreekt |
+Uitgeputte accounts tonen **geen quota tot** met de resettijd en worden automatisch overgeslagen. Overschrijf de rotatie per agent op het tabblad **Accounts** (**Terug naar de accounts van de werkruimte** herstelt de overerving).
 
-Dit is de rotatie van de werkruimte. Om een agent een eigen rotatie te geven, open je de agent bij **Instellingen → Werkruimte → Agenten** en gebruik je het tabblad **Accounts**; hij erft de accounts van de werkruimte totdat je iets wijzigt, en **Terug naar de accounts van de werkruimte** zet dat weer terug.
+### Claude Code-accounts en compactie
 
-Een account dat zonder quota raakt, toont **zonder quota tot** met een tijdstip en wordt tot dan overgeslagen. Titels, `/btw`-antwoorden en `/goal`-interviews gebruiken dezelfde accounts als de agent die ze schrijft.
+Control Center maakt voor elk Claude Code-account geïsoleerde configuratiemappen aan en toont de opdracht `claude auth login` die je op de server uitvoert. Stel onder **Compactie** **Automatisch compacteren na** (drempel in tokens) en **Inactieve gesprekken compacteren** in, zodat gesprekken worden gecompacteerd voordat de promptcaches verlopen.
 
-## Titels en samenvattingen personaliseren
-
-De agent **Content synthesizer** schrijft de tekst die Control Center rond een gesprek genereert: de titel, antwoorden op `/btw`, `/handoff`-documenten en het doelinterview van `/goal`. Elke keer voert hij één completion zonder tools uit, met zijn eigen adapter en model, dus geef hem een klein, snel model.
-
-Pas de **persona** aan in **Instellingen → Werkruimte → Agenten** om te veranderen hoe die tekst klinkt: titellengte, taal, toon en de voorbeelden die hij volgt. Het antwoordformaat dat elke functie verwerkt (een titel van één regel, de secties van het doel) ligt vast en wordt toegepast na je persona. Verwijder de agent om deze functies uit te zetten; hij wordt niet opnieuw aangemaakt.
-
-## Een runner-CLI installeren
-
-De ingebouwde adapter hoeft niet te worden geïnstalleerd. Installeer voor Claude
-Code de CLI **op de serverhost** met de eigen pakketbeheerder van dat hulpmiddel,
-bijvoorbeeld:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Druk daarna boven aan de pagina op **Vernieuwen**. Elke gedetecteerde rij toont de
-gevonden versie en het pad.
-
-Claude Code-aanmeldingen staan onder **Claude Code-accounts** op de Claude Code-runner. Control Center maakt de configuratiemap van elk account aan op de server en geeft je het commando `claude auth login` om daar uit te voeren; het meldt nooit zelf aan voor je.
-
-Onder **Compactie** op dezelfde runner stelt **Automatisch compacteren na** het aantal tokens in waarbij Claude Code een gesprek compacteert (leeg gebruikt de standaard van Claude Code). **Inactieve gesprekken compacteren** compacteert een lang gesprek vlak voordat de promptcache ervan verloopt, zodat terugkeren er minder voor kost; elke compactie gebruikt je abonnement.
-
-:::caution[Extra argumenten en omgevingsvariabelen blijven op dit apparaat]
-Elke adapterrij biedt een veld **Extra argumenten** en een dialoogvenster **Omgevingsvariabelen**. Die waarden worden op je apparaat opgeslagen en bereiken nooit de server, dus runs gebruiken ze niet. Zet providersleutels in plaats daarvan op de pagina Modelaanbieders.
+:::note[Alleen lokale velden]
+Per adapter blijven **Extra argumenten** en **Omgevingsvariabelen** op je apparaat en worden ze niet naar serverruns gestuurd. Zet inloggegevens in plaats daarvan bij **Modelaanbieders**.
 :::
 
-## Beperken welke providers een werkruimte mag gebruiken
+### Content-synthesizer
 
-1. Zet in **Providers en modellen** de schakelaar **Toestaan** op een providerrij
-   uit
+De meegeleverde agent **Content-synthesizer** schrijft gesprekstitels, antwoorden op `/btw`, `/handoff`-documenten en `/goal`-interviews. Geef hem een klein, snel model, pas zijn persona aan om toon en lengte af te stemmen, of verwijder hem om die functies uit te schakelen.
 
-Zijn modellen verdwijnen uit de catalogus voor de actieve werkruimte. De schakelaar weer aanzetten maakt dat weer mogelijk.
+## Tooncontext en promptcaching afstemmen
 
-## Problemen oplossen
+Zie [Toolcontext en codemodus](/nl-NL/handleiding/concepten/codemodus/) voor details over waarom agents per verzoek maar een deel van de tools laden.
 
-### Een runner verschijnt als niet gevonden
-
-- Controleer of de CLI op het `PATH` van de **serverhost** staat, niet alleen op
-  dat van jou
-- Een desktopapp die vanuit de GUI wordt gestart, start zijn server met een
-  minimaal `PATH`; een CLI die alleen via een shellpad te vinden is, kan daarvoor
-  onzichtbaar zijn
-- Druk na de installatie op **Vernieuwen**
-
-### De modelkeuzelijst is leeg
-
-- De adapter is de ingebouwde en er is geen provider verbonden — verbind er een in
-  **Providers en modellen**
-- Of de provider is verbonden, maar wordt geweigerd door de besturingsschakelaar
-  van deze werkruimte
-
-### Een model draait, maar de prijs verschijnt als onbekend
-
-De live modellenlijst bevat het id; prijs en context komen van models.dev. Een
-gloednieuw model, of een model van een aangepaste provider, heeft nog geen
-catalogusvermelding.
+- **De prompt inspecteren:** klik in de header van een gesprek op de indicator voor het contextgebruik → **Meer weergeven** (of voer `/context` uit). Controleer **Tooldefinities** / **MCP & dynamische tools** (directe set) en **Tools die op aanvraag laden** (uitgestelde index; leeg bij `--tool-deferral=off`).
+- **Verkeerde toolkeuzes oplossen:** open het runlogboek (**Agenten → Logboeken → Bekijken**) en zoek naar `[harness] loaded N deferred tool(s)`:
+  - *Niets gelogd, en de agent zei dat de tool ontbrak:* promptprobleem — vertel hem de tool te zoeken.
+  - *Zoekopdracht gelogd, niets geladen:* ophaalfout — voeg rijkere synoniemen toe aan de beschrijving van de MCP-tool.
+  - *Verkeerde tool gekozen:* de beschrijvingen lijken te veel op elkaar — voeg ze samen of maak het verschil duidelijk.
+- **Houd de cachetreffersratio hoog:** controleer **Observability → Insights → Cache rate**. Wissel tijdens een gesprek niet van model of redeneerinspanning, compacteer liever diep dan vaak, en houd tijdstempels uit statische instructies.
 
 ## Gerelateerde gidsen
 
-- [Een agent maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
-- [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/)
-- [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/)
+- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
+- [MCP-clients en -servers verbinden](/nl-NL/handleiding/gidsen/mcp-server/)
 
 ## Gerelateerde concepten
 
-- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/)
-- [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/)
+- [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)
+- [Toolcontext en codemodus](/nl-NL/handleiding/concepten/codemodus/)

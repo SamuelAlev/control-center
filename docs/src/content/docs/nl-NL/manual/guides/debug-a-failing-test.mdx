@@ -1,107 +1,58 @@
 ---
-title: Een falende test debuggen met een agent
-description: Laat een agent een breakpoint instellen, onder een debugger starten en een echt stackframe lezen in plaats van printinstructies toe te voegen.
+title: Code debuggen en data verkennen
+description: Laat agents bugs onderzoeken onder een echte debugger (DAP) of voer statusbehoudende Python/JavaScript-analyses uit met inline grafieken.
 slug: nl-NL/handleiding/gidsen/falende-test-debuggen
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-De tool `debug` stuurt een echte Debug Adapter Protocol-sessie aan. Een gestopt frame toont elke local en elke aanroeper, en laat de agent een expressie evalueren in de eigen scope van het frame, waar een printinstructie alleen de vraag beantwoordt die je vóór het draaien bedacht had.
+Wanneer printinstructies niet voldoende zijn, hebben agents twee interactieve runtime-tools op de ingebouwde harness: **`debug`** (een echte Debug Adapter Protocol-sessie) en **`eval`** (een persistente interpreter in notebookstijl).
 
-## Voordat je begint
+## Een falende test of bug debuggen (`debug`)
 
-Een adapter start alleen wanneer de checkout de projectmarkering **en** de binary van de adapter gevonden heeft. Vraag de agent dit te controleren:
-
-```
-debug(op: "adapters")
-```
-
-Hij antwoordt met wat hij heeft gevonden, of zegt welke helft ontbreekt.
-
-| Taal           | Adapter                      | Marker                                          | Installatie                        |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Zit bij de SDK — niets te doen     |
-| Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Zit bij LLVM                       |
-| Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
-
-In een sandboxed run wordt `debugpy` gezocht in de `.venv/bin` of `venv/bin` van het project vóór `$PATH`; zonder sandbox alleen op `$PATH`.
-
-## Eerst het breakpoint, dan starten
-
-Breakpoints kun je **vóór** een sessie bestaat instellen. Vraag de agent zoiets als:
+Vraag een agent om een breakpoint in te stellen en live stackframes te inspecteren in plaats van logs verspreid toe te voegen:
 
 > De functie `compute` in `bin/main.dart` geeft de verkeerde waarde terug. Zet een breakpoint op de regel die `product` toewijst, start het onder de debugger en vertel me wat `a` en `b` werkelijk zijn.
 
-Hij voert ongeveer dit uit:
+### Ondersteunde adapters
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+De agent controleert de beschikbaarheid met `debug(op: "adapters")`. Zowel het projectmarkeringsbestand als de adapterbinary moeten bestaan (voor Python controleren sandboxed runs `.venv/bin` / `venv/bin` vóór `$PATH`).
 
-De start meldt waar hij is gestopt:
+| Taal           | Adapter                      | Marker                                          | Installatie                        |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Zit bij de SDK |
+| Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Zit bij LLVM |
+| Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
+### Typische werkwijze
 
-:::caution[Als hij in plaats daarvan meldt dat het programma is afgesloten]
-Het breakpoint is niet gebonden. Een regel die leeg is, commentaar is, of niet in de build is gecompileerd, kan er geen bevatten. Als je `breakpoints` op een levende sessie aanroept, meldt die hoeveel van de ingestelde breakpoints daadwerkelijk zijn geplaatst.
-:::
+1. **Stel breakpoints in** (vóór of na het starten): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Openen** (of `attach` aan een van de doorgestuurde poorten van de run): `debug(op: "launch", program: "bin/main.dart")`. Als het programma eindigt zonder te stoppen, is het breakpoint niet gebonden (lege regel, commentaar of niet-gecompileerde regel).
+3. **Inspecteren:** `stack`, `scopes(frame_id)`, `variables(reference)` en `evaluate(expression, frame_id)`. Stap met `continue`, `step_over`, `step_in`, `step_out` of `pause`.
+4. **Afsluiten:** roep altijd `debug(op: "terminate")` aan om poorten en locks vrij te geven. Sessies sluiten automatisch na 30 minuten of bij het stoppen van de server (één sessie per gesprek).
 
-## Het frame lezen
+Uitvoerlimieten: 50 kinderen per scope, 400 tekens per waarde en 30 stackframes.
 
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
+## Gegevens verkennen in een persistente kernel (`eval`)
 
-Ga er dan in:
+De `eval`-tool houdt variabelen, imports en geladen DataFrames actief tussen aanroepen door, ideaal voor het analyseren van CSV's, logs of API-payloads zonder elke keer opnieuw te laden.
 
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
+> Laad `data/runs.csv` en vertel me de p95-duur per agent. Maak daarna een grafiek van de gemiddelde duur per agent.
 
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
+- **Notebookgedrag:** de laatste expressie wordt automatisch getoond, pandas-DataFrames worden als tabellen weergegeven, en `matplotlib`-figuren worden inline als afbeeldingen getoond (tot 4 per cel).
+- **Python 3-magics:** `%pip install x`, `%cd path`, `!command`, `%%bash` en `%%timeit` werken zonder dat er een Jupyter-installatie nodig is.
+- **Resetten:** `eval(code: "...", reset: true, description: "Start fresh")` verwijdert de status en begint schoon.
+- **Waar het draait:** binnen een bestaande niet-pushende Linux-terminal-rig in het gesprek, anders in de sandbox van de run op de server (start nooit een nieuwe rig).
+- **Let op:** `eval`-cellen kunnen geen Control Center-tools aanroepen; gebruik [`repl`](/nl-NL/handleiding/concepten/codemodus/)-scripts wanneer je over tools wilt loopen.
 
-Een object met kinderen meldt `[expand: reference N]`. Voor alles wat niet als local zichtbaar is:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-Om verder te gaan, gebruikt de agent `continue`, `step_over`, `step_in`, `step_out` of `pause`.
-
-## Verbinden met iets dat al draait
-
-Voor een vastgelopen proces in plaats van een proces dat je zelf start:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-De poort moet een van de eigen doorgestuurde poorten van de run zijn; elke andere poort wordt geweigerd.
-
-## Afronden
-
-```
-debug(op: "terminate")
-```
-
-Beëindig de sessie altijd: een gestopt proces houdt vast wat het vasthoudt, zoals een poort, een lock of een databaseverbinding. Een sessie eindigt vanzelf na 30 minuten of wanneer de server stopt, en er is er één per gesprek: een tweede `launch` wordt geweigerd totdat de eerste eindigt.
-
-De uitvoer is begrensd: 50 kinderen per scope, 400 tekens per waarde en 30 stackframes.
-
-## Gerelateerde concepten
-
-- [Codeintelligentie](/nl-NL/handleiding/concepten/code-intelligentie/)
+Limieten: één cel tegelijk per kernel, beperkte uitvoer (het begin en het einde blijven behouden), en de kernel eindigt wanneer de run eindigt.
 
 ## Gerelateerde gidsen
 
-- [Een agent diagnosticeren](/nl-NL/handleiding/gidsen/agent-diagnosticeren/)
-- [Ingebouwde agenttools](/nl-NL/handleiding/referentie/agenttools/#debug--een-debugger-aansturen): elke `debug`-bewerking en elk argument
+- [Testen op wegwerpmachines (rigs)](/nl-NL/handleiding/gidsen/rigs-gebruiken/)
+- [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
+
+## Gerelateerde concepten
+
+- [Geheugen en codeintelligentie](/nl-NL/handleiding/concepten/geheugen-en-kennis/)
+- [Toolcontext en codemodus](/nl-NL/handleiding/concepten/codemodus/)

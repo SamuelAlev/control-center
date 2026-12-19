@@ -1,226 +1,80 @@
 ---
 title: Yedekleme ve geri yükleme
-description: Kurulumun anlık görüntüsünü alın, bir çalışma alanını makineler arasında taşıyın, tek bir çalışma alanını ya da tümünü geri yükleyin ve kopyaları başka bir yerde saklayın.
+description: Canlı kurulum anlık görüntüleri alın, çalışma alanı yedeklerini planlayın, çalışma alanlarını sunucular arasında taşıyın ve kopyaları ana makine dışına eşitleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/yedekleme-ve-geri-yukleme
-sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
+sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
 ---
 
-Buradaki her şey **Ayarlar → Sunucu → Bakım** altında, **Yedekleme ve geri yükleme** bölümünde yer alır. Her çıktının neleri tuttuğu, her sınır ve her ret, [yedekleme başvurusunda](/tr-TR/kilavuz/referans/yedekleme/) yer alır.
+**Ayarlar → Sunucu → Bakım → Yedekleme ve geri yükleme** altında anlık görüntüleri ve aktarımları yönetin (masaüstü ya da web uygulaması; telefonlarda kullanılamaz). Anlık görüntü düzeni, sınırlar ve doğrulama kuralları için [cc_server CLI ve yedekler referansına](/tr-TR/kilavuz/referans/cc-server-cli/#yedekleme-dışa-aktarma-ve-içe-aktarma) bakın.
 
-## Ön koşullar
+- **Kurulum anlık görüntüleri:** sunucu sahibi.
+- **Çalışma alanı dışa aktarma / yedekleri indirme:** çalışma alanı yöneticisi (**silme** sahip gerektirir).
+- **Çalışma alanı geri yükleme (herhangi bir kaynaktan):** o çalışma alanının sahibi de olan sunucu sahibi.
 
-- Masaüstü ya da web uygulaması. Eşleştirilmiş bir telefon bunların hiçbirini yapamaz.
-- Kurulum anlık görüntüleri: [sunucu sahibi](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi).
-- Bir çalışma alanını dışa aktarmak ve zamanlanmış yedeklerini listelemek ya da indirmek: o çalışma alanının **yöneticisi**. Yedeklerinden birini silmek: **sahibi**.
-- Bir çalışma alanını herhangi bir kaynaktan geri yüklemek: o çalışma alanının sahibi de olması gereken sunucu sahibi.
-
-:::caution[Yedekler yalnızca veritabanlarını tutar, şifrelenmez]
-Bir yedekte `secrets.json` yoktur (eşleştirme anahtarları, sağlayıcı oturum açmaları, webhook gizli anahtarları, SSO ayarları) ve veritabanlarının yanındaki dosyaların hiçbiri de yoktur; örneğin yapıştırılmış görseller gibi. Hiçbir şey durağan halde şifrelenmez. İndirilen kopyaları çalışma alanının kendisi kadar özel tutun ve geri kalanı için [yedekleri makine dışına kopyalama](#yedekleri-makinenin-dışına-kopyalama) bölümüne bakın.
+:::caution[Yalnızca veritabanları, şifrelenmemiş]
+Yedekler yalnızca SQLite veritabanlarını içerir; `secrets.json` (eşleştirme anahtarları, sağlayıcı oturumları, SSO, webhook'lar), yapıştırılan görseller (`blobs/`), `chat_credentials/`, `skills/`, `agents/` ya da `meetings/` **dahil değildir**. Kopyaları özel olarak saklayın ve bir ana makineyi yeniden kuruyorsanız bu klasörleri ayrıca kopyalayın.
 :::
 
-## Tüm kurulumun anlık görüntüsünü alın
+## Anlık görüntü alın ve yedekleri planlayın
 
-1. **Kurulum anlık görüntüleri** altında **Şimdi yedekle**'ye basın.
-2. Bildirim, sunucu makinesinde yazılan dizinin adını söyler ve anlık görüntü listenin en üstünde görünür.
+- **Tüm kurulum (canlı, kesinti yok):** **Kurulum anlık görüntüleri** altında **Şimdi yedekle** düğmesine tıklayın (dizinler `<dataDir>/backups/` altına kaydedilir). Herhangi bir satırı genişletip **İndir** (`.zip`) ya da **Anlık görüntüyü sil** seçeneğini kullanın (**Son sağlam kopya** olarak işaretlenmiş satırlar onay ister).
+- **Zamanlanmış çalışma alanı yedekleri:** **Ayarlar → Çalışma alanı → Pipelines** altında yerleşik **Çalışma alanı yedekleme** pipeline'ını etkinleştirin ya da özelleştirin (varsayılan olarak her Pazar 03:00 UTC'de çalışır ve 30 gün saklanır). Yedekleri **Zamanlanmış yedekler** altında yönetin.
 
-Sunucu çalışmaya devam eder; ajanları durdurmaya gerek yoktur. Anlık görüntüler yalnızca siz istediğinizde alınır. **Doğrulanmadı** olarak listelenen bir anlık görüntü hiç tamamlanmadı, sağlama toplamlarından önceki bir sürüme ait ya da bir çalışma alanını dışarıda bıraktı (satırı o zaman **_n_ çalışma alanı yakalanmadı** der). Çalışma alanı dosyaları yine de tek tek geri yüklenebilir.
+## Bir çalışma alanını taşıyın ya da geri yükleyin
 
-## Çalışma alanı yedeklerini zamanlayın
+- **Sunucular arasında taşıma:** kaynakta **Çalışma alanı verisi → İndir** (`.db`). Hedefte bir çalışma alanı oluşturun ya da seçin ve **Bu cihazdan geri yükle → Bir dosya seçin ve yükleyin** altından yükleyin (en fazla 8 GiB; daha büyük dosyalar için dosyayı sunucuya kopyalayın ve yolunu **Çalışma alanı veritabanı dosyası → İçe aktar** alanına girin).
+- **Anlık görüntüden geri yükleme:** **Kurulum anlık görüntüleri** altında bir anlık görüntüyü genişletin, çalışma alanını seçin ve **Geri yükle** düğmesine tıklayın. (Silinmiş bir çalışma alanı için `<snapshot>/<old-id>/workspace.db` dosyasını yeni bir çalışma alanına içe aktarın.)
+- **Hasarlı çalışma alanı:** bütünlük denetiminden geçemeyen bir çalışma alanı, **Dikkatin gerekiyor** altında salt okunur hale gelir; **Son sağlam kopya** üzerinden geri yükleyin.
 
-**Ayarlar → Çalışma alanı → Pipelines** bölümünü açın ve **Workspace backup**'ı bulun. Zamanlama her Pazar 03:00 UTC'de çalışır: önce **Back up workspace**, ardından **Delete backups older than** (varsayılan olarak 30 gün). Saklama süresini bu düğümde değiştirebilir ya da zamanlamayı devre dışı bırakabilirsiniz. Kaçırılan bir çalışma, sunucu geri geldiğinde bir kez yetişir.
-
-## Zamanlanmış bir yedeği bulma ve geri yükleme
-
-**Zamanlanmış yedekler** her çalışma alanı için bir satır içerir. Her yedeği, en yenisi en üstte olacak şekilde görmek için satırı genişletin; yedeklerde **Geri yükle**, **İndir**, **Yolu kopyala** ve **Sil** eylemleri bulunur. Silme işlemi, çalışma alanının adını yazmanızı ister.
-
-Silinmiş bir çalışma alanının yedekleri, sunucu sahibi silene kadar kalır; bunlar **Çalışma alanı silindi** olarak işaretlenir ve **Geri yükle** seçeneği bulunmaz. Birini geri getirmek için indirin, bir çalışma alanı oluşturun ve dosyayı [Bir çalışma alanını başka bir kuruluma taşıma](#bir-çalışma-alanını-başka-bir-kuruluma-taşıma) bölümünde anlatıldığı gibi yükleyin.
-
-## Kurulum anlık görüntüsünü silme
-
-**Kurulum anlık görüntüleri** altındaki anlık görüntüyü genişletin ve **Anlık görüntüyü sil** seçeneğini kullanın. Tüm dizin sunucudan kaldırılır; bir kopyaya ihtiyacınız varsa önce indirin. **Son sağlam kopya** olarak işaretlenmiş bir anlık görüntü, hasarlı bir çalışma alanının tek sağlam kopyasını tutar ve bunu silmek onay ister.
-
-## Kendi makinenizde bir kopya edinin
-
-Bu sayfadaki yollar `cc_server` çalıştıran makinededir. Dosyayı kullandığınız makineye almak için **İndir** düğmesine basın:
-
-- **Çalışma alanı verisi** altında bir çalışma alanının yanındaki, tek bir `.db` dosyası için,
-- **Kurulum anlık görüntüleri** altında bir anlık görüntünün yanındaki,
-  anlık görüntünün tamamını bir `.zip` olarak almak için,
-- Zamanlanmış bir yedeğin yanındaki, o yedeğin `.db` dosyası için.
-
-Masaüstünde dosyanın nereye ineceğini siz seçersiniz; web'de dosya tarayıcının indirmelerine gider.
-
-## Bir çalışma alanını başka bir kuruluma taşıma
-
-1. **Kaynak** sunucuda **Ayarlar → Sunucu → Bakım → Çalışma alanı verisi** bölümünde çalışma alanını genişletin ve **İndir**'e basın.
-2. **Hedef** sunucuda, dosyayı alacak çalışma alanını oluşturun (veya seçin).
-3. O çalışma alanını genişletin ve **Bu aygıttan geri yükle** altında **Bir dosya seçin ve yükleyin**'e basın. İndirdiğiniz `.db` dosyasını seçin.
-
-Sunucu bulunduğunuz makineyse, kaynakta **Sunucuya kaydet** ve hedefte **Çalışma alanı veritabanı dosyası** alanındaki dosya yolu ile **İçe aktar** aynı işi gidiş dönüş olmadan yapar.
-
-:::caution[İçe aktarma her şeyin üzerine yazar]
-İçe aktarma, hedef çalışma alanının şu anda barındırdığı her şeyin üzerine yazar. Üzerine yazılan veritabanı **Zamanlanmış yedekler** altında, adı `-pre-restore` ile biten bir kayıt olarak tutulur; geri dönmek için onu geri yükleyin.
-:::
-
-İçe aktarmanın ardından:
-
-- Sayfanın üstündeki **Geri yüklenen kopyalardan tutulanlar** bölümünü inceleyin. Geri yüklenen bir dosya, bu sunucuda kendi başına hiçbir izin veremez: **Kabul et** tutulan bir izni yeniden verir, **Kapat** ise bunu kaldırır.
-- Ana makinede çalışan ortam tanımlarını yeniden onaylayın.
-- Üyelikleri yeniden kontrol edin: başka bir kurulumdaki kullanıcı kimlikleri burada çözümlenmez.
-- Sohbet botlarını ve sağlayıcıları yeniden bağlayın; her webhook tetikleyicisini ve bilet senkronizasyon bağlantısını yeniden kaydedin. Her biri göndericiye verilecek yeni bir URL alır.
-
-## Bir çalışma alanını anlık görüntüden geri yükleme
-
-1. **Kurulum anlık görüntüleri** altında istediğiniz anlık görüntüyü genişletin.
-2. Çalışma alanının satırını bulun ve **Geri yükle**'ye basın.
-3. Onaylayın. Anlık görüntü alındığından beri o çalışma alanının yaptığı her şey kaybolur.
-
-**Artık bu sunucuda yok** yazan satırda **Geri yükle** kapalıdır. Bir çalışma alanı oluşturun, ardından **Çalışma alanı verisi** altında `<snapshot path>/<old workspace id>/workspace.db` yolunu o çalışma alanının **Çalışma alanı veritabanı dosyası** alanına girin ve **İçe aktar** düğmesine basın. Genişletilmiş anlık görüntü **Sunucudaki yol** bilgisini gösterir; satırın başlığı ise eski çalışma alanı kimliğidir.
-
-## Hasarlı bir çalışma alanını geri yükleme
-
-Veritabanı bütünlük denetimini geçemeyen bir çalışma alanı salt okunur hale gelir ve üyeler **Bu çalışma alanı salt okunur** uyarısını görür. Sunucu sahibi bunu bu sayfadaki **Dikkatin gerekiyor** bölümünde görür. Çalışma alanını yeniden yazılabilir yapmak için, **Son sağlam kopya** olarak işaretlenmiş yedekten yukarıda anlatıldığı gibi geri yükleyin.
+Her içe aktarma, değiştirilen veritabanını **Zamanlanmış yedekler** altında `-pre-restore` ile biten bir adla kaydeder. İçe aktardıktan sonra **Geri yüklenen kopyalardan tutulanlar** bölümünü inceleyin (izinleri ve ana makine ortamlarını yeniden onaylayın), üyelikleri yeniden kontrol edin ve sohbet botlarını, sağlayıcıları, webhook'ları ve bilet senkronizasyonunu yeniden bağlayın.
 
 ## Tüm kurulumu geri yükleme
 
-Bunun için bir düğme yok: bu işlem, çalışan sunucunun açık tuttuğu veritabanlarının yerine geçer.
+`cc_server`'ı durdurun (ya da masaüstü uygulamasından çıkın), anlık görüntüdeki `global.db` dosyasını ve her `<id>/workspace.db` dosyasını `$DATA_DIR` içine kopyalayın, **eski `-wal` ve `-shm` dosyalarını silin** ve yeniden başlatın. Yeni bir ana makinede `secrets.json` dosyasını da geri yükleyin.
 
-1. **`cc_server`'ı durdurun.** Masaüstü uygulamasını gömülü sunucusuyla çalıştırıyorsanız uygulamadan çıkın.
-2. Anlık görüntünün içeriğini veri dizininin üzerine kopyalayın. Anlık görüntü düzeni canlı düzeni yansıtır, dolayısıyla bu düz bir kopyalamadır:
+## Yedekleri ana makine dışına kopyalayın
 
-   ```bash
-   # macOS default; see the CLI reference for other platforms
-   DATA_DIR="$HOME/Library/Application Support/control-center"
-   SNAPSHOT="$DATA_DIR/backups/2026-07-28T09-12-33-000Z"
-
-   cp "$SNAPSHOT/global.db" "$DATA_DIR/global.db"
-   for d in "$SNAPSHOT"/*/; do
-     id=$(basename "$d")
-     mkdir -p "$DATA_DIR/$id"
-     cp "$d/workspace.db" "$DATA_DIR/$id/workspace.db"
-   done
-   ```
-
-3. Değiştirdiğiniz veritabanlarının yanında duran `-wal` ve `-shm` dosyalarını silin. Bunlar eski dosyalara aittir ve geri yüklenen bir veritabanının yanındaki eskimiş bir dosya bozulma riskidir.
-4. Sunucuyu yeniden başlatın.
-
-**Yeni** bir ana makinede, `secrets.json` dosyasını sakladığınız yerden de geri yükleyin; o olmadan eşleştirilmiş cihazlar, sağlayıcı oturumları ve SSO ayarları yeniden kurulmalıdır.
-
-## Yedekleri makinenin dışına kopyalama
-
-Veritabanıyla aynı diskte duran bir anlık görüntü sizi hatalı bir içe aktarmadan korur, diskin kendisinden korumaz. Control Center'da hiçbir şey bir kopyayı başka bir yere göndermez.
-
-### Anlık görüntüleri eşitleme
-
-Anlık görüntüler yazıldıktan sonra asla değişmez, bu nedenle herhangi bir eşitleme aracı onlarla sorunsuz çalışır. Devam eden indirmeler ve yüklemeler için bir çalışma alanı olan `transfer/` dizinini hariç tutun:
+Canlı veritabanı dosyalarını asla doğrudan eşitlemeyin; değiştirilemez anlık görüntüleri eşitleyin (`transfer/` hariç):
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
 
-# To another host over ssh
-rsync -a --delete --exclude 'transfer/' \
-  "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
-
-# To object storage
-aws s3 sync --exclude 'transfer/*' \
-  "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
-
-# Or with deduplication, encryption and its own retention
+rsync -a --exclude 'transfer/' "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
+aws s3 sync --exclude 'transfer/*' "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
 restic backup --exclude 'transfer' "$DATA_DIR/backups"
-```
 
-`--delete`, yereldeki budamanızı uzak tarafa yansıtır. Uzak tarafın anlık görüntüleri
-makineden daha uzun süre tutmasını istiyorsanız bunu kaldırın.
-
-:::danger[Canlı veritabanlarını asla doğrudan eşitlemeyin]
-Sunucu çalışırken `global.db` ya da `<workspaceId>/workspace.db` üzerine rsync, `aws s3 sync` ya da dosya düzeyinde bir yedekleme aracı yöneltmeyin: kopya, son yazmaları sessizce kaçırabilir ya da hiç açılmayabilir. Bunun yerine bir **anlık görüntü** kopyalayın ya da aşağıdaki gibi `VACUUM INTO` ile bir tane alın.
-:::
-
-### Anlık görüntünün dışarıda bıraktıklarını dahil edin
-
-Yalnızca verisini değil, kurulumu yeniden oluşturabilmek için bunları da kopyalayın. Bunlar sıradan dosyalardır; sunucu çalışırken kopyalanmaları güvenlidir:
-
-```bash
-rsync -a \
-  "$DATA_DIR/secrets.json" \
-  backup-host:/srv/control-center-backups/config/
-
-rsync -a --relative \
-  "$DATA_DIR"/./*/chat_credentials \
-  "$DATA_DIR"/./*/blobs \
-  "$DATA_DIR"/./*/skills \
-  "$DATA_DIR"/./*/agents \
+# Also back up secrets & sidecar files:
+rsync -a "$DATA_DIR/secrets.json" backup-host:/srv/control-center-backups/config/
+rsync -a --relative "$DATA_DIR"/./*/{chat_credentials,blobs,skills,agents} \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` kurulumdaki her eşleştirme anahtarını, sağlayıcı kimlik bilgisini ve SSO ayarını tutar. Onu en az sunucu makinesi kadar korunaklı saklayın. Toplantı kayıtlarını tutuyorsanız `meetings/` dizinini de ekleyin.
+<details>
+<summary>VACUUM INTO ve bütünlük denetimi içeren, ana makinede çalışan cron anlık görüntüsü</summary>
 
-### Uygulama dışında tüm kurulumun anlık görüntüsünü zamanlayın
-
-Anlık görüntü için bir CLI komutu yoktur. Ana makinedeki bir zamanlayıcı, canlı veritabanlarına karşı `VACUUM INTO` çalıştırabilir:
+Uygulamanın bunu doğrulanmamış olarak listelememesi için `<dataDir>/backups/` dışına yazın:
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
 DATA_DIR="${CC_SERVER_DATA_DIR:-$HOME/.local/share/control-center}"
 DEST="/srv/control-center-snapshots/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 mkdir -p "$DEST"
-
 sqlite3 "$DATA_DIR/global.db" "VACUUM INTO '$DEST/global.db'"
-
 for db in "$DATA_DIR"/*/workspace.db; do
   id=$(basename "$(dirname "$db")")
   mkdir -p "$DEST/$id"
   sqlite3 "$db" "VACUUM INTO '$DEST/$id/workspace.db'"
 done
+sqlite3 "$DEST/global.db" 'PRAGMA integrity_check;'  # expects: ok
 ```
 
-Bunu veri dizininin sahibi olan kullanıcıyla, cron'dan ya da bir systemd zamanlayıcısından çalıştırın ve ardından `DEST` dizinini makinenin dışına eşitleyin. `VACUUM INTO` için SQLite 3.27 veya daha yeni bir sürüm gerekir. Çıktıyı `<dataDir>/backups/` dizininin **dışına** yazın, aksi halde uygulama onu doğrulanmamış bir anlık görüntü olarak listeler.
-
-### Eski tüm kurulum anlık görüntülerini budama
-
-Ana makinedeki bir saklama politikası için, anlık görüntü olmayan dizinleri atlayın:
-
-```bash
-find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
-  ! -name exports ! -name transfer ! -name workspace-backups \
-  -mtime +30 -exec rm -rf {} +
-```
-
-`-exec` eklemeden önce bir `-print` çalıştırmasının çıktısını kontrol edin. Birden fazla yedek tutun: son yedekte de çoğu zaman aynı sorun bulunur.
-
-## Yedeğin sağlam olduğunu kontrol etme
-
-Hızlı kontrol: dosya açılıyor ve sayfaları sağlam:
-
-```bash
-sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
-```
-
-Gerçek kontrol: üretim olmayan bir kurulumda, bir çalışma alanı dosyasını geçici bir çalışma alanına içe aktarın ve beklediğiniz alanları, biletleri ve mesajları arayın. Bunu yedeklemeleri kurarken ve depolandıkları yeri her değiştirdiğinizde yapın.
-
-## Sorun giderme
-
-| Belirti                                                                  | Neden ve çözüm                                                                                                            |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| “Sunucu reddetti. Bir çalışma alanını indirmek için yönetici rolü gerekir. Geri yüklemek için sunucu sahibi gerekir ve bu kişinin aynı zamanda çalışma alanının sahibi olması gerekir. Tüm bir anlık görüntü için sunucu sahibi gerekir.” | Rolünüz yeterli değil; bkz. [Ön koşullar](#ön-koşullar) |
-| “Bu bağlantı için dosya aktarımı henüz ayarlanmadı. Yedeği indirmek veya yüklemek için sunucuya yeniden bağlanın.” | Sunucuya yeniden bağlanın, sonra yeniden deneyin |
-| “Yalnızca sunucu sahibi yedekleri geri yükleyebilir. Yine de bunları indirebilirsiniz.” | Yedeği indirin ve sunucu sahibinden geri yüklemesini isteyin |
-| “Bu sunucuda yedekleme özelliği yok.” | Bir demo sunucusu: yedeklemeler kullanılamaz |
-| “Dosya, sunucunun kabul ettiğinden büyük.”                               | Yüklemeler 8 GiB ile sınırlıdır. Dosyayı sunucu makinesine koyun ve yolunu **Çalışma alanı veritabanı dosyası** alanına girin |
-| Bir geri yükleme reddedilir ve hiçbir şey değiştirilmez | Mesaj hangi denetimin başarısız olduğunu söyler ([tüm denetimler](/tr-TR/kilavuz/referans/yedekleme/#workspaceimport-doğrulaması)). Başka bir kopya kullanın ya da önce sunucuyu güncelleyin |
-| Bir çalışma alanı başka bir sunucuya taşındıktan sonra webhook’lar gelmeyi bırakır | Her webhook tetikleyicisini ve bilet senkronizasyonu bağlantısını yeni sunucuda yeniden kaydedin, ardından göndericiye yeni URL’yi verin |
-| Geri yüklenen bir kurulumda forge veya SSO kimlik bilgisi yok            | `secrets.json` bir anlık görüntüde yer almaz. Onu sakladığınız yerden geri yükleyin veya sağlayıcıları yeniden bağlayın    |
-| Geri yüklenen bir çalışma alanında yapıştırılan görseller eksik | `<workspaceId>/blobs/` dizinini de kopyalayın |
+</details>
 
 ## İlgili kılavuzlar
 
-- [Headless bir sunucu çalıştırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/): veri dizininin nereden geldiği
-- [Uzak bir sunucuya bağlanma](/tr-TR/kilavuz/nasil-yapilir/uzak-sunucuya-baglanma/): doğrudan ve relay üzerinden bağlantılar
+- [Bir sunucuyu ve filo çalışanlarını kendiniz barındırma](/tr-TR/kilavuz/nasil-yapilir/headless-sunucu-calistirma/)
+- [Üyeler ve çalışma alanı erişimi](/tr-TR/kilavuz/nasil-yapilir/uyeleri-yonetme/)
 
-## İlgili kavramlar ve başvuru
+## İlgili kavramlar
 
-- [Yedekleme, dışa ve içe aktarma](/tr-TR/kilavuz/referans/yedekleme/): her işlem, rota, alan ve sınır
-- [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/): bir çalışma alanı neden tek bir dosyadır
-- [`cc_server` CLI](/tr-TR/kilavuz/referans/cc-server-cli/): veri dizini düzeni
+- [Çalışma alanları ve çok kullanıcılı çalışma](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)
+- [cc_server CLI ve yedekler referansı](/tr-TR/kilavuz/referans/cc-server-cli/#yedekleme-dışa-aktarma-ve-içe-aktarma)

@@ -1,104 +1,96 @@
 ---
 title: 설치
-description: 브라우저에서 Control Center를 사용하거나 데스크톱 앱을 설치하고, 에이전트 백엔드를 설정하며 서버가 실행될 위치를 선택합니다.
+description: macOS, Windows, Linux에 Control Center를 설치하거나 브라우저에서 사용하세요.
 slug: ko-KR/매뉴얼/설치
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center는 두 가지 방식으로 실행됩니다. [app.usectrl.dev](https://app.usectrl.dev)의 **웹 앱**으로 내려받을 것 없이 실행하거나, 직접 설치하는 **데스크톱 앱**으로 실행합니다. 둘은 같은 애플리케이션입니다. 차이는 서버가 어디에서 실행되는지뿐이며, 데스크톱은 서버를 대신 실행할 수 있지만 웹 앱은 그렇지 않습니다.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## 브라우저에서 사용하기
+Control Center는 **데스크톱 앱**(서버를 대신 호스팅할 수 있음)으로 실행되거나, 직접 운영하는 서버에 연결된 [app.usectrl.dev](https://app.usectrl.dev)의 **웹 앱**으로 실행됩니다. 두 방식 모두 같은 앱을 보여 줍니다.
 
-[app.usectrl.dev](https://app.usectrl.dev)를 열고 여러분이 실행하는 서버에 연결합니다:
+모든 릴리스 산출물은 [GitHub Releases](https://github.com/SamuelAlev/control-center/releases)에서 내려받을 수 있습니다.
 
-- **내 컴퓨터에서**: `cc_server`를 시작하고 `ws://localhost:9030`에 연결합니다. 인증서나 터널이 필요 없으며, 데이터는 머신 밖으로 나가지 않습니다.
-- **다른 머신에서**: 서버는 신뢰할 수 있는 인증서를 갖추고 `wss://`로 접근할 수 있어야 합니다. [헤드리스 서버 실행하기](/ko-KR/매뉴얼/사용-가이드/헤드리스-서버-실행/)를 참고하세요.
+<Tabs>
+  <TabItem label="macOS">
+    **요구 사항:** macOS 13+(Ventura), Apple Silicon(`arm64`), Git, 약 200 MB 디스크(로컬 모델과 저장소 사본에 필요한 공간은 별도).
 
-그다음 [원격 서버에 연결하기](/ko-KR/매뉴얼/사용-가이드/원격-서버-연결/)를 따르세요. 일부 기능은 네이티브 창이 필요하므로 데스크톱 전용으로 남아 있습니다. [배포 및 클라이언트](/ko-KR/매뉴얼/개념/배포/#클라이언트)를 참고하세요.
+    `Control-Center-<version>-arm64.dmg`를 내려받아 열고 Control Center를 **Applications** 폴더로 드래그합니다. 이 빌드는 Apple의 서명과 공증을 받았습니다.
 
-## 데스크톱 시스템 요구 사항
+    Intel Mac용 미리 빌드된 다운로드는 없습니다. 대신 아래의 [소스에서 빌드](#build-from-source)를 참고하세요.
+  </TabItem>
+  <TabItem label="Windows">
+    **요구 사항:** Windows 10+, x64 또는 ARM64, Git, 약 200 MB 디스크.
 
-| 요구 사항    | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| OS 버전      | macOS 13+ (Ventura)                                   | Windows 10+ | Ubuntu 22.04+ 또는 glibc 2.35+ 및 GTK 3를 갖춘 다른 배포판 |
-| 아키텍처     | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git          | 필수                                                  | 필수        | 필수                                                       |
-| 디스크 공간  | 앱에 약 200 MB, 서버 데이터 디렉터리 별도             | 약 200 MB   | 약 200 MB                                                  |
+    - **설치 프로그램(권장):** `Control-Center-<version>-x64-setup.exe`(또는 `arm64-setup.exe`)
+    - **휴대용 압축 파일:** `Control-Center-<version>-windows-x64.zip`(또는 `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **요구 사항:** Ubuntu 22.04+, Debian 12+, Fedora 36+, 또는 glibc 2.35+와 GTK 3을 갖춘 모든 x86_64 배포판, Git, 약 200 MB 디스크.
 
-Intel Mac에는 미리 빌드된 다운로드가 없습니다. 대신
-[소스에서 빌드](#소스에서-빌드)하세요.
+    - `Control-Center-<version>-x86_64.AppImage` ([AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) 지원)
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-서버의 데이터 디렉터리는 앱보다 훨씬 커집니다. 처음 시작할 때 온디바이스 임베딩, 화자, 음성 모델(수백 메가바이트)을 내려받고, 에이전트 대화마다 작업하는 저장소의 사본을 따로 갖습니다. 회의 녹음과 받아쓰기는 음성 모델 다운로드가 끝난 뒤 서버를 다음번에 다시 시작하면 작동합니다.
+    사운드(회의 재생, 알림음, 사운드스케이프, Rig 오디오)를 쓰려면 `libmpv`를 설치하세요(Ubuntu 22.04에서는 `libmpv1`, 최신 Ubuntu/Debian에서는 `libmpv2`, Fedora에서는 `mpv-libs`). 없으면 오디오 컨트롤이 계속 숨겨집니다.
+  </TabItem>
+  <TabItem label="브라우저">
+    [app.usectrl.dev](https://app.usectrl.dev)를 열고 서버에 연결하세요:
 
-## 다운로드
+    - **같은 머신:** `cc_server`를 시작하고 `ws://localhost:9030`에 연결하세요(인증서는 필요 없습니다).
+    - **다른 머신:** 신뢰할 수 있는 인증서로 `wss://`를 통해 서버를 노출하세요. [서버 직접 호스팅](/ko-KR/매뉴얼/사용-가이드/헤드리스-서버-실행/)을 참고하세요.
 
-아래의 모든 산출물은 [GitHub Releases](https://github.com/SamuelAlev/control-center/releases)에서
-받을 수 있습니다.
+    일부 OS 수준 기능은 데스크톱에서만 사용할 수 있습니다. [아키텍처 및 배포](/ko-KR/매뉴얼/개념/아키텍처/#데스크톱-웹-휴대폰)를 참고하세요.
+  </TabItem>
+  <TabItem label="독립 실행형 서버">
+    상시 가동되는 머신에는 헤드리스 서버 바이너리나 컨테이너 이미지를 사용하세요:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz`(glibc 2.35 이상 필요)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - GHCR 이미지: `cc-server`, `cc-webapp`, `cc-remote`
 
-`Control-Center-<version>-arm64.dmg`를 내려받아 열고 Control Center를 Applications 폴더로 드래그합니다. 이 빌드는 Apple의 서명과 공증을 받았으므로 정상적으로 열립니다.
+    [서버와 플릿 워커 직접 호스팅](/ko-KR/매뉴얼/사용-가이드/헤드리스-서버-실행/)을 참고하세요.
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: 사용자별 설치 프로그램입니다.
-- `Control-Center-<version>-windows-x64.zip`: 휴대용 zip입니다.
-- `Control-Center-<version>-arm64-setup.exe`: 사용자별 설치 프로그램입니다.
-- `Control-Center-<version>-windows-arm64.zip`: 휴대용 zip입니다.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-두 파일 모두 Ubuntu 22.04 이상(Debian 12, Fedora 36 이상)에서 실행됩니다. 사운드(회의 재생, 사운드스케이프, 리그 오디오, 알림음)는 시스템의 libmpv(`libmpv1`은 Ubuntu 22.04, `libmpv2`는 최신 Ubuntu와 Debian, `mpv-libs`는 Fedora)가 필요합니다. libmpv가 없으면 앱은 해당 컨트롤을 숨긴 채로 시작합니다.
-
-### 독립 실행형 서버
-
-각 릴리스에는 헤드리스 서버도 단독으로 포함됩니다. `cc_server-<version>-macos-arm64.tar.gz`,
-`cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`, `cc_server-<version>-windows-arm64.zip`과 GHCR의
-`cc-server`, `cc-webapp`, `cc-remote` 이미지가 함께 제공됩니다.
-[헤드리스 서버 실행](/ko-KR/매뉴얼/사용-가이드/헤드리스-서버-실행/)을 참고하세요.
-
-Linux 아카이브는 앱과 마찬가지로 glibc 2.35 이상이 필요합니다. 더 오래된 배포판에서는 대신 `cc-server` 이미지를 실행하세요.
+:::note[로컬 모델 다운로드]
+처음 시작할 때 서버가 온디바이스 임베딩, 화자, 음성 모델(수백 MB)을 내려받습니다. 회의 녹음과 받아쓰기는 음성 모델 다운로드가 끝난 뒤 서버를 다음번에 다시 시작하면 활성화됩니다.
+:::
 
 ## 처음 실행
 
-처음 실행하면 데스크톱에 **Control Center에 오신 것을 환영합니다** 화면이 표시됩니다. 모서리의 설정 버튼으로 언어와 테마를 변경할 수 있습니다.
+**Control Center에 오신 것을 환영합니다** 화면에서 시작 방법을 고르세요(언어와 테마는 모서리의 설정 아이콘에서 바꿀 수 있습니다):
 
-- **이 앱에서 실행**: 데스크톱이 이 머신에서 자체 서버를 시작합니다. 따로 구성할 것은 없습니다. 이는 [빠른 시작](/ko-KR/매뉴얼/빠른-시작/)이 가정하는 설정입니다.
-- **서버에 연결**: URL과 초대 코드 또는 페어링 키로 다른 곳에서 실행 중인 `cc_server`에 연결합니다. [원격 서버에 연결하기](/ko-KR/매뉴얼/사용-가이드/원격-서버-연결/)를 참고하세요.
-- **페어링 링크 붙여넣기**: 초대 또는 페어링 링크를 붙여 넣습니다. 대화 상자에 링크가 가리키는
-  서버가 표시되며, **연결**을 클릭할 때만 연결됩니다.
+- **이 앱에서 실행:** 이 머신에서 로컬 서버를 시작합니다. 처음 시작하기에 가장 좋습니다.
+- **서버에 연결:** 원격 `cc_server` URL과 초대 코드 또는 페어링 키를 입력합니다.
+- **페어링 링크 붙여넣기:** 대상 서버를 미리 보여 주며, **연결**을 클릭한 뒤에만 연결합니다.
 
-서버가 시작되고 연결되며 모델을 내려받는 동안, 떠 있는 **서버 활동** 패널에 진행 상황이 표시됩니다. 실패한 단계에는 거기에 **기술 세부 정보**가 남고, 재시도할 수 있는 경우 **재시도**가 함께 표시됩니다. 나중에 **설정 → 서버 → 연결 및 상태**에서 서버를 추가하거나 전환할 수 있습니다.
+떠 있는 **서버 활동** 패널에서 시작과 모델 다운로드 진행 상황을 확인할 수 있으며, 실패하면 **기술 세부 정보**와 **재시도**가 표시됩니다. 나중에 **설정 → 서버 → 연결 및 상태**에서 서버를 전환할 수 있습니다.
 
-사이드바 하단의 **도움말** 버튼에는 **키보드 단축키**, **새로운 기능**(릴리스 노트), **진단 및 개인정보 보호**, 문제를 보고할 **GitHub 이슈 만들기**가 있으며, 버전을 누르면 **정보**가 열립니다.
+## 에이전트 백엔드와 코드 호스트 연결하기
 
-## 업데이트
-
-macOS와 Windows에서는 앱이 시작한 직후와 하루에 한 번 업데이트를 확인하며, 회의 녹음을 방해하지 않습니다. 지금 확인하려면 **설정 → 서버 → 유지 관리**의 **정보** 아래에 있는 **업데이트 확인**을 사용합니다. Linux에서는 릴리스 페이지가 열리며, AppImage는 [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate)로 제자리에서 업데이트할 수 있습니다. 새 버전을 처음 열면 **새로운 기능**에 릴리스 노트가 표시됩니다. 독립 실행형 서버는 `cc_server update`로, 컨테이너는 더 새로운 이미지를 가져와 업데이트합니다.
-
-## 에이전트 백엔드
-
-에이전트는 두 가지 어댑터 중 하나를 통해 실행됩니다. **Control Center (built-in)**: 설치할 것이 없습니다. **설정 → 서버 → 모델 제공업체**에서 모델 제공업체를 연결하면 됩니다. **Claude Code**는 `claude` CLI를 감싸며, 이 CLI는 서버를 실행하는 머신의 `PATH`에 있어야 합니다(`npm install -g @anthropic-ai/claude-code`). [어댑터와 모델 관리](/ko-KR/매뉴얼/사용-가이드/어댑터/)를 참고하세요.
-
-## GitHub 인증
-
-GitHub 로그인 정보는 계정 아래 서버에 저장되므로, 로그인하는 모든 기기가 이를 사용합니다. 온보딩에서 로그인을 요청하며, 이후에는 **설정 → 나 → 프로필**의 **코드 호스팅**에서 관리합니다. GitLab과 Bitbucket은 같은 카드에서 개인 토큰을 받습니다. [GitHub 연동 설정](/ko-KR/매뉴얼/사용-가이드/github-통합/)과 [코드 호스트 연결](/ko-KR/매뉴얼/사용-가이드/코드-호스트-연결/)을 참고하세요.
+- **에이전트 백엔드:** CLI를 설치하지 않아도 **Control Center (built-in)** 어댑터를 바로 쓸 수 있습니다. **설정 → 서버 → 모델 제공업체**에서 모델 공급자에 로그인하기만 하면 됩니다. **Claude Code**를 쓰려면 서버 머신에 CLI를 설치(`npm install -g @anthropic-ai/claude-code`)하고 **새로 고침**을 누르세요. [모델 제공업체와 어댑터](/ko-KR/매뉴얼/사용-가이드/어댑터/)를 참고하세요.
+- **코드 호스팅:** 온보딩 중에 GitHub에 로그인하거나 **설정 → 나 → 프로필 → 코드 호스팅**에서 로그인하세요. GitLab과 Bitbucket은 같은 카드에서 개인 토큰을 사용합니다. [GitHub, GitLab, Bitbucket 연결](/ko-KR/매뉴얼/사용-가이드/코드-호스트-연결/)을 참고하세요.
 
 ## 설정 확인
 
-1. **설정 → 서버 → 모델 제공업체**에 두 어댑터가 모두 나열됩니다. Claude Code는 서버 호스트의 `PATH`에 CLI가 있으면 찾음으로 표시됩니다. 없으면 **새로 고침**을 누르세요.
-2. **설정 → 워크스페이스 → 리포지토리**에 이 워크스페이스의 리포지토리가 나열되고,
-   **리포지토리 추가**로 서버 호스트의 폴더를 탐색할 수 있습니다.
-3. **설정 → 워크스페이스 → 에이전트**에 첫 워크스페이스가 생성한 에이전트 여섯 개가 나열되며, 각각 **어댑터**와 **모델**이 표시됩니다.
-4. **설정 → 서버 → 유지 관리**의 **진단 및 개인정보 보호**에 이 호스트가 제공하는 샌드박스 백엔드,
-   임베딩 모델의 상태, 로깅이 표시됩니다.
+1. **설정 → 서버 → 모델 제공업체**에 어댑터가 나열됩니다. Claude Code는 서버의 `PATH`에 CLI가 있으면 '찾음'으로 표시됩니다.
+2. **설정 → 워크스페이스 → 리포지토리**에 등록된 저장소가 나열되며, 서버 폴더를 탐색할 수 있습니다.
+3. **설정 → 워크스페이스 → 에이전트**에 기본으로 생성된 에이전트 여섯 개가 각각의 어댑터와 모델과 함께 나열됩니다.
+4. **설정 → 서버 → 유지 관리 → 진단 및 개인정보 보호**에서 샌드박스 지원 여부, 임베딩 모델 상태, 로그를 확인할 수 있습니다.
 
-## 소스에서 빌드
+사이드바 하단의 **도움말** 버튼으로 **키보드 단축키**, **새로운 기능**, **진단 및 개인정보 보호**, **GitHub 이슈 만들기**, **정보**를 열 수 있습니다.
 
-모든 Flutter 및 Dart 명령은 [fvm](https://fvm.app)을 거칩니다. 네이티브 라이브러리가 필요하며, 없으면 빌드가 시작되지 않습니다.
+## 업데이트
+
+- **macOS와 Windows:** 실행 직후와 매일 자동으로 확인합니다(녹음 중에는 방해하지 않습니다). 수동 확인: **설정 → 서버 → 유지 관리 → 정보 → 업데이트 확인**.
+- **Linux:** 릴리스 페이지를 엽니다(또는 AppImageUpdate로 AppImage를 업데이트하세요).
+- **독립 실행형 서버 / Docker:** `cc_server update`를 실행하거나 최신 이미지를 가져오세요.
+
+<details>
+<summary>소스에서 빌드</summary>
+
+모든 Flutter 및 Dart 명령은 [fvm](https://fvm.app)을 거칩니다. 앱이 시작하려면 네이티브 라이브러리가 필요합니다.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -111,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-macOS에서 보안 저장소는 Apple 팀이 서명한 앱이어야 합니다. 무료 Apple ID로도 충분하며, [로컬 개발 서명](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)에 설명되어 있습니다. 헤드리스 서버는 네이티브 라이브러리를 준비한 뒤 `scripts/build_server.sh`를 실행하세요. 웹 클라이언트는 `scripts/build_web.sh`를 사용하며, 휴대폰 앱에는 `--target remote`를 지정합니다.
+macOS에서 보안 저장소를 사용하려면 Apple 팀으로 서명해야 합니다(무료 Apple ID로도 가능하며, [로컬 개발 서명](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)을 참고하세요). 헤드리스 서버는 `scripts/build_server.sh`를, 웹 빌드는 `scripts/build_web.sh`를 사용하세요(휴대폰 앱은 `--target remote`를 지정합니다).
+
+</details>

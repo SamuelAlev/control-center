@@ -1,72 +1,46 @@
 ---
 title: Ruang kerja pertama Anda
-description: Buat ruang kerja, daftarkan repo ke dalamnya, dan saksikan sendiri batas isolasinya.
+description: Buat ruang kerja, daftarkan repositori, dan lihat bagaimana ruang kerja tetap terisolasi.
 slug: id-ID/panduan-pengguna/tutorial/ruang-kerja-pertama
-sourceHash: 459c228f9960329a2d331de26883a5a9180e356d
+sourceHash: e251ab4222ef6aee6e64d16d6682f06b8229a4ea
 ---
 
-## Yang akan Anda bangun
+import { Steps } from '@astrojs/starlight/components';
 
-Pada akhir tutorial ini, Anda akan memiliki:
+**Yang akan Anda bangun:** ruang kerja proyek dengan repositori terdaftar, satu agen siap pakai, dan ruang kerja kedua yang kosong yang menunjukkan bagaimana proyek tetap terpisah.
 
-- Ruang kerja yang dinamai sesuai proyek Anda
-- Repositori Git yang didaftarkan ke dalamnya
-- Enam agen yang disemai, salah satunya telah Anda konfigurasi cukup baik untuk dapat dijalankan
-- Ruang kerja kedua yang kosong yang membuktikan batas isolasi
+**Prasyarat:** Anda harus menjadi pemilik server (aktif secara default pada desktop yang menjalankan servernya sendiri), dan memiliki checkout Git di mesin server yang `origin`-nya mengarah ke GitHub, GitLab, atau Bitbucket.
 
-Onboarding sudah membuatkan ruang kerja untuk Anda. Tutorial ini sengaja membuat yang baru, agar Anda melihat setiap bagian prosesnya.
+<Steps>
 
-Anda harus menjadi pemilik server, orang yang menyiapkan server: hanya merekalah yang dapat membuat ruang kerja. Pada desktop yang menjalankan servernya sendiri, itu adalah Anda.
+1. **Buat ruang kerja**
 
-Sebelum memulai, pilih checkout Git di mesin yang menjalankan server, yang remote `origin`-nya mengarah ke github.com, gitlab.com, atau bitbucket.org.
+   Klik chip ruang kerja di title bar, pilih **Tambah ruang kerja…**, masukkan nama proyek (seperti `api-service` atau `frontend-v2`), lalu klik **Tambah ruang kerja**.
 
-## Langkah 1: Buat ruang kerja
+   Control Center beralih ke ruang kerja baru dan menyemai enam agen (`ceo`, `qa`, `architect`, `engineer`, `librarian`, dan `content-synthesizer`) serta pipeline bawaan. Buka **Pengaturan → Ruang kerja → Agen** untuk memastikan semuanya muncul dengan cincin status berongga.
 
-1. Klik chip ruang kerja di bilah judul
-2. Pilih **Tambah ruang kerja…**
-3. Masukkan nama yang mengidentifikasi proyek, seperti "api-service" atau "frontend-v2"
-4. Klik **Tambah ruang kerja**
+2. **Tambahkan repositori**
 
-Control Center beralih ke ruang kerja baru dan membuka kotak masuknya. Ruang kerja ini dilengkapi agen CEO, lima spesialis (`qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer`) serta pipeline bawaan.
+   Buka **Pengaturan → Ruang kerja → Repositori** dan klik **Tambah repositori**. Telusuri ke checkout Anda di mesin server, pilih, lalu klik **Tambah repositori**.
 
-Pastikan: buka **Pengaturan → Ruang kerja → Agen**. Enam agen ada di daftar, masing-masing dengan cincin status berongga karena belum ada yang pernah berjalan.
+   Anda akan melihatnya terdaftar dengan nama `owner/repo` dan host kodenya.
 
-## Langkah 2: Daftarkan repositori
+3. **Konfigurasi satu agen**
 
-1. Buka **Pengaturan → Ruang kerja → Repositori**
-2. Klik **Tambah repositori**
-3. Telusuri ke checkout Anda. Dialog menampilkan folder di mesin yang menjalankan server, bukan di klien Anda.
-4. Pilih checkout tersebut dan klik **Tambah repositori**
+   Agen di ruang kerja baru dimulai tanpa adapter atau model. Buka **Pengaturan → Ruang kerja → Agen**, pilih `engineer`, atur **Adapter** ke `Control Center (built-in)`, pilih **Model** dari penyedia yang terhubung, lalu klik **Simpan perubahan**.
 
-Pastikan: repositori muncul di daftar dengan nama `owner/repo`-nya dan forge-nya.
+   (Hubungkan penyedia di bawah **Pengaturan → Server → Penyedia model** jika daftar model kosong.)
 
-## Langkah 3: Buat satu agen dapat dijalankan
+4. **Periksa isolasi ruang kerja**
 
-Agen di ruang kerja ini belum memiliki adapter dan model: onboarding hanya mengaturnya di ruang kerja pertama Anda. Atur sekarang.
+   Buat ruang kerja kedua dari chip di title bar seperti pada Langkah 1. Perhatikan bahwa **Repositori** dan **Ruang** serta tiket dan memori kosong, dan `engineer` belum memiliki adapter atau model.
 
-1. Buka **Pengaturan → Ruang kerja → Agen**
-2. Pilih `engineer` di daftar agen
-3. Pada tab **Pengaturan**, atur **Adapter** ke `Control Center (built-in)` dan pilih **Model** dari penyedia yang Anda hubungkan di Pengaturan → Server → Penyedia model
-4. Tekan **Simpan perubahan**
+   Setiap ruang kerja menyimpan datanya di file databasenya sendiri, sehingga tidak ada yang bocor antarproyek. Kembali dengan chip di title bar atau **Kelola ruang kerja**.
 
-Pastikan: buka kembali agen tersebut dan kedua kolom itu memuat pilihan Anda.
-
-## Langkah 4: Lihat batas isolasi
-
-Buat ruang kerja kedua dari chip di bilah judul, persis seperti pada langkah 1. Lalu perhatikan:
-
-- **Pengaturan → Ruang kerja → Repositori** kosong. Repo yang Anda daftarkan satu menit lalu tidak ada di sana.
-- **Pengaturan → Ruang kerja → Agen** berisi enam agen, tetapi agen-agen itu berbeda: adapter yang Anda atur pada langkah 3 tidak diatur di sini.
-- Daftar space, tiket, dan memori semuanya kosong.
-
-Setiap ruang kerja menyimpan datanya di basis datanya sendiri, sehingga tidak ada yang di satu ruang kerja dapat menjangkau ruang kerja lainnya.
-
-Beralih kembali dengan chip di bilah judul, atau buka **Kelola ruang kerja** untuk melihatnya berdampingan.
-
-Untuk model selengkapnya, baca [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/).
+</Steps>
 
 ## Rekap
 
-Anda membuat ruang kerja, menyaksikannya menyemai seorang CEO dan lima spesialis, mendaftarkan repo ke dalamnya, memberi satu agen adapter dan model, lalu memastikan bahwa ruang kerja kedua tidak berbagi satu pun dari itu.
+Anda membuat ruang kerja, mendaftarkan repo, mengonfigurasi satu agen, dan memastikan bahwa ruang kerja kedua dimulai sepenuhnya terisolasi.
 
-**Selanjutnya:** [Kirim agen pertama Anda](/id-ID/panduan-pengguna/tutorial/agen-pertama/) untuk membuat ruang kerja itu bekerja.
+**Berikutnya:** [Kirim agen pertama Anda](/id-ID/panduan-pengguna/tutorial/agen-pertama/) untuk membuat ruang kerja Anda bekerja.

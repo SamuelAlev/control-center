@@ -1,107 +1,78 @@
 ---
 title: PR átnézése és összefésülése
-description: Nyissa meg a PR-munkapadot, olvassa el a diffet, hagyjon soron belüli megjegyzéseket, küldjön be átnézést és fésülje össze.
+description: Tekintse át a diffeket, kezelje a PR-halmokat, küldjön be átnézéseket, futtasson AI-kódátnézést, beszéljen a @usectrl-lel a GitHubon, és fésülje össze.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/pr-atnezese-es-osszefesulese
-sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
+sourceHash: 95d5d8f527b19db77df0fbcdab6627d9c783be31
 ---
 
-## A PR-munkapad megnyitása
+Nyissa meg a **Pull requestek** elemet az oldalsávban, hogy a GitHubról, a GitLabról és a Bitbucketről származó nyitott PR-okat egy munkapadon átnézze, áttekintse és összefésülje. Csak azokat a PR-okat látja, amelyeket a saját kódhoszt-fiókja el tud olvasni.
 
-1. Nyissa meg a **Pull requestek** elemet az oldalsávon
-2. Válasszon ki egy PR-t a listából
+Több PR-sor kijelölésével tömegesen végezhet **Bezárás**, **Hozzárendelés…**, **Átnézés kérése…** műveletet, vagy (GitHubon) **Halom létrehozása** műveletet láncolt ágakhoz.
 
-A lista nyitott pull requesteket csoportosít repó szerint: válasszon egyet a bal oldali sávban, és szűkítse a listát a szűrőgombbal és a **Megjelenítési beállítások** menüponttal.
+## Diff olvasása és átnézés beküldése
 
-Több pull requesten egyszerre való műveletvégzéshez jelölje be a sorukat (a tároló oszlopfejlécében lévő négyzet mindet bejelöli), majd válasszon egy műveletet a megjelenő sávban: **Bezárás**, **Hozzárendelés…** vagy **Átnézés kérése…**. GitHubon a **Halom létrehozása** egy tároló két vagy több pull requestjét csoportosítja, amelyek ágai láncolódnak, mindegyik az előzőre épül.
+Nyisson meg egy PR-t, és váltson a **Diff** lapra:
 
-Pull requestet csak akkor lát, ha a saját forge-bejelentkezése olvashatja annak tárolóját; lásd: [A kód a forge-t követi](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-kód-a-forge-ot-követi).
+- A `j` / `k` billentyűkkel léphet a fájlok között, a `c` összecsukja vagy kibontja a fájlokat, a `t` a fájlfába lép, a `v` megjelöli a fájlt megtekintettként és továbblép, a `Cmd/Ctrl+F` pedig az egész diffben keres.
+- GitHubon egy pajzs jelöli azokat a fájlokat, amelyeknek Ön a tulajdonosa a `CODEOWNERS` fájl szerint (szűrés erre: **Csak azok a fájlok, amelyeknek code ownere vagyok**).
+- **Soron belüli megjegyzések:** kattintson a sor szegélyére (vagy a fájlfejléc `+` jelére). GitHubon és GitLabon válassza az **Egyetlen megjegyzés hozzáadása** lehetőséget (ez azonnal közzétesz), vagy az **Átnézés indítása** / **Hozzáadás az átnézéshez** lehetőséget (ezek az elküldésig gyűjtik). A Bitbucket azonnal közzétesz.
+- **Átnézés beküldése:** kattintson a sávban az **Átnézés** gombra (saját vagy lezárt PR-on nem látható), írjon egy opcionális összefoglalót, majd kattintson a **Módosítás kérése**, a **Megjegyzés** vagy a **Jóváhagyás** gombra. Üzenet nélküli jóváhagyáshoz kattintson a **Jóváhagyás** gombra a saját során, az **Átnézők** alatt. A beküldés visszavonhatatlan.
 
-### PR megnyitása egy tér vereméből
+## Összefésülés és a sikertelen ellenőrzések kezelése
 
-A tér **Verziókezelés** panelje a csatolt és ágra illeszkedő PR-jeit a **Pull requestek** alatt, repó szerint csoportosítva listázza. Ha egy PR alapága az előző PR fejága, egy összecsukható veremben jelennek meg, az alul lévő PR-tól (1) a csúcs felé számozva. A **Verem közzététele** ott jelenik meg, ha legalább egy rész még nincs PR-hoz rendelve.
+Kattintson a sávban az **Összefésülés** gombra (írási jogosultság kell egy nyitott, nem piszkozat PR-hoz), majd válasszon **squash**, **merge commit** vagy **rebase** lehetőséget (Bitbucketen a rebase fast-forwardnak felel meg), szerkessze a commit-üzenetet, tekintse át a figyelmeztetéseket, és erősítse meg. Az összefésülés nem vonható vissza.
 
-Halom kézi összeállításához véglegesítse az aktuális részt, nyissa meg a tároló fejlécén lévő ágmenüt a **Verziókezelés** alatt, és válassza a **Következő rész indítása** lehetőséget. Az új ág az utolsó véglegesítésénél indul, a későbbi véglegesítések pedig csak erre kerülnek. Ugyanez a menü a **Verem** alatt felsorolja a részeket, amelyek között válthat; előbb véglegesítse vagy dobja el a változtatásait. A **Verem közzététele** a **Pull requestek** melletti `+` gomb alatt minden részt feltölt, és minden olyanhoz, amelynek nincs ilyenje, piszkozat pull requestet nyit, amely az alatta lévő részre épül.
+- **Ütközések:** a gomb **Ütközések feloldása** feliratú, és felajánlja az **Ütközések feloldása AI-jal** lehetőséget.
+- **Ágszabályok:** a **Megkerülés és összefésülés** akkor jelenik meg, ha a szabályok nem teljesülnek (a kódhoszt érvényesíti, hogy megkerülheti-e).
+- **Sikertelen ellenőrzések:** az **Újraindítás** újrapróbálja a sikertelen GitHub Actions-feladatokat (ehhez a GitHub-alkalmazásnak Actions-írási jogosultság kell); az **Összes javítása ügynökkel** egy prompt-vázlatot készít a PR chatjében.
 
-A PR fejlécében a verem jelvénye (egy rétegek ikon a veremben lévő pull requestek számával) megnyitja a **Halmozott pull requestek** választót, amely a verem közzétett részeit sorolja fel, alulról kezdve.
+## Nyitott PR-ok és halmok készítése
 
-### Commit és push a Verziókezelés panelről
+- **Új PR:** kattintson az **Új PR** gombra a PR-listán (vagy a tér **Verziókezelés** panelén a **+** → **Pull request létrehozása** lehetőséget).
+- **Halmok:** a tér **Verziókezelés** panelén commitolja az 1. részt, nyissa meg az ágmenüt, és válassza a **Következő rész indítása** lehetőséget. Minden új ág az előző commitra épül. A részek között a **Verem** alatt válthat (előbb commitolja vagy dobja el a változásokat). A **Verem közzététele** feltölti az összes részt, és láncolt piszkozat PR-okat nyit.
+- **Commitok és szinkronizálás:** a Verziókezelésből készített commitok az Ön szerzőségével készülnek (aláírva, ha beállított kulcsot a **Beállítások → Ön → Commitok** alatt), és kihagyják a helyi Git-hookokat. A **Legújabb PR-commitok húzása** tiszta állapotban frissíti az átnézési worktree-t.
 
-A commitokat Ön készíti, és alá vannak írva, ha aláíró kulcsot állított be a **Beállítások → Ön → Commitok** menüpontban (lásd: [Commit-jóváírás és aláírás beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/#commit-jóváírás-és-aláírás-beállítása)).
+## AI-alapú átnézés
 
-Az itt készített commitok kihagyják a tároló Git-horgait; futtassa az ellenőrzéseket maga, vagy a CI-ben.
+Nyissa meg a PR menüjét a címsorban, válassza a **Kérdezze az AI-t** lehetőséget, és válasszon a **Világos**, **Kiegyensúlyozott** vagy **Alapos** közül (a munkaterület alapértelmezése a **Beállítások → Munkaterület → Általános → Munkaterületi szabályzat** alatt van). A Control Center futtatja a `pr_review` pipeline-t, és megnyitja az **Átnézés** lapot.
 
-A kód megváltoztatásához írási jog kell a tárolón ([írási jog](/hu-HU/kezikonyv/fogalmak/jogosultsag/#kódmódosításhoz-írási-jog-kell)): a fájlok szerkesztőben való mentése vagy visszavonása, a **Legújabb PR-commitok húzása**, a commitolás és push, egy ág közzététele, valamint a kötegműveletek, amelyek egy részt kivágnak, kicsekkolnak vagy közzétesznek. Csak olvasási vagy átnézési joggal a fájlokat és a diffeket látja, ezekre a műveletekre pedig ez a válasz érkezik: „Olvashatod ezt a tárolót, de nem módosíthatod. A munkaterület adminisztrátora írási hozzáférést adhat.”
+- **Ítélet:** **Ship**, **Hold** vagy **Block**, a strukturált megállapításokból számítva (lásd [AI pull-request átnézés](/hu-HU/kezikonyv/fogalmak/mi-atnezes/)). Az átnézők közötti eltérések a tetején jelennek meg – ezeket olvassa el először.
+- **Megállapítások kezelése:** a **Küldjön *n* megállapítást az ügynöknek** egy javítási promptot készít a PR-ágon; a **Kijelölt *n* megjegyzés** ítélet nélkül közzétesz soron belüli megjegyzéseket.
+- **Elavult:** új commitok után kattintson az **Újra átnézés** gombra, hogy csak az új változásokat ellenőrizze.
+- **Közzététel a GitHubon:** kattintson a **Közzététel a GitHubon** gombra, hogy egyetlen bot-átnézést tegyen közzé (a **Ship** jóváhagy, a kritikus **Block** módosítást kér, a többi csak megjegyzést fűz).
 
-A **Legújabb PR-commitok húzása** a review-worktree-t a pull request legújabb commitjaira hozza. Commitolja vagy dobja el előbb a változásait: a nem commitolt változásokat tartalmazó worktree nem szinkronizálódik.
+### Egyedi átnézők elindítása vagy automatizálás új PR-okra
 
-### Új pull request megnyitása
+- **MCP-eszköz:** hívja a `dispatch_reviewers(space_id, workspace_id, reviewers: [{ role, scope?, prompt_override? }], concurrency?)` parancsot egy átnézési térben. Az alapértelmezett párhuzamosságot az **Átnézési szétosztás** (`3`) beállítás adja, a **Beállítások → Munkaterület → Általános** alatt.
+- **Pipeline-lépés:** kösse be párhuzamosan az **Átnéző (prompt)** csomópontokat egy **Konszolidálás (join)** csomópontba.
+- **Automatikus indítás:** húzza a **Külső PR megnyitva** elemet a `pr_review`-ra (*ne* használja a **PR közzétéve** elemet a `pr_review`-hoz, mert nincs benne `repo_full_name` és `pr_number`).
 
-A pull request listán az **Új PR**, vagy egy tér **Verziókezelés** panelje **Pull requestek** részének `+` jele alatt lévő **Pull request létrehozása** megnyit egy űrlapot. Válassza ki az alap- és az összehasonlító ágat, írjon címet és leírást, majd kattintson a **Pull request létrehozása** vagy a **Létrehozás piszkozatként** gombra. Egy térből a tér ágát hasonlítja össze; ha a forge még nem látta az ágat, előbb közzé kell tennie. A Verziókezelés csak olyan tárolóhoz kínálja, amelynek ágában a bázisához képest változások vagy commitok vannak, és még nincs pull requestje.
+## Beszélgetés a `@usectrl`-lel a GitHub PR-okban
 
-## A diff elolvasása
+Ha a GitHub-alkalmazás telepítve van a tárolón, és a GitHub-fiókja csatlakoztatva van (írási szerep és push-jog szükséges; más felhasználókat a rendszer csendben figyelmen kívül hagy), közvetlenül egy PR-beszélgetésből, webhook nélkül is irányíthatja a Control Centert:
 
-Nyissa meg a **Diff** fület, hogy a teljes PR-diffet egyszerre lássa, fájlfával
-a fájlok közötti ugráshoz.
+- Egy **`ai-review`** címke hozzáadásával PR-onként egyszer átnézést indíthat (👀 reakció, megjegyzés nélkül).
+- Közvetlenül bármelyik bot által írt soron belüli szálban válaszolhat (a kérdésekhez nem kell `@mention`).
+- Bármely parancsot megjegyzésben írhat:
 
-- Nyomja meg a `j` / `k` billentyűt a fájlok közötti lépkedéshez, a `c`
-  billentyűt a kijelölt fájl összecsukásához vagy kinyitásához, a `t` billentyűt,
-  hogy az oldalsáv visszatérjen a fájlfához, és a `⌘F` billentyűt a teljes
-  diffben való kereséshez (`Enter` / `Shift+Enter` lépked a találatok között).
-- Nyomja meg a `v` billentyűt a fókuszban lévő fájl megjelöléséhez megtekintettként; a kurzor a következő fájlra lép.
-- GitHubon egy pajzs jelöli azokat a fájlokat, amelyeknek a tároló `CODEOWNERS` fájlja szerint Ön a tulajdonosa, a bejelentkezése vagy valamelyik csapata révén. A fájlfa szűrőmenüje a **Csak azok a fájlok, amelyeknek code ownere vagyok** lehetőségre szűkíti.
-
-## Soron belüli megjegyzések hagyása
-
-1. Koppintson egy kódsor margójára, hogy megnyisson egy ahhoz a sorhoz
-   horgonyzott szerkesztőt, vagy használja egy fájl fejlécén a `+` gombot
-   fájlszintű megjegyzéshez
-2. Írja meg a visszajelzését Markdownban
-3. Küldje be
-
-A GitHubon és a GitLabon a szerkesztő két beküldési lehetőséget kínál: az **Egyetlen megjegyzés hozzáadása** azonnal közzétesz, az **Átnézés indítása** / **Hozzáadás az átnézéshez** pedig egy függőben lévő átnézéshez sorolja a megjegyzést, amely a **Jóváhagyás**, a **Módosítás kérése** vagy a **Megjegyzés** hatására megy ki. A Bitbucket nem csoportosít függőben lévő átnézéseket, így ott minden beküldés azonnal közzétesz.
-
-A PR egészéhez fűzött megjegyzéshez használja a **Hagyjon megjegyzést…** mezőt az Áttekintés idővonala alatt.
-
-## Átnézés beküldése
-
-1. Nyomja meg az **Átnézés** gombot a PR oldalsávjában (saját PR-jein, valamint lezárt vagy összefésült PR esetén nem látható).
-2. Írja meg az átnézés törzsét.
-3. Nyomja meg a **Módosítás kérése**, a **Megjegyzés** vagy a **Jóváhagyás**
-   gombot
-
-Törzs nélküli jóváhagyáshoz használja a **Jóváhagyás** gombot a saját sorában az **Átnézők** alatt.
-
-:::caution[A beküldés visszafordíthatatlan]
-A beküldött átnézés közzé lesz téve a forge-on. A Control Centerből nincs „beküldés visszavonása”.
-:::
-
-## Összefésülés
-
-Az **Összefésülés** gomb akkor jelenik meg, ha írási jogosultsága van, a PR nyitott, és nem piszkozat. Az **Ütközések feloldása** felirat áll rajta, ha az ág ütközik a bázisával, a **Megkerülés és összefésülés** felirat pedig, ha a PR nem felel meg az ágszabályainak; hogy a fiókja megkerülheti-e azokat, a forge dönti el.
-
-1. Nyomja meg az **Összefésülés** gombot az összefésülési panel megnyitásához
-2. Válasszon összefésülési módot: **squash**, **merge commit** vagy **rebase**
-   (az alapértelmezett a squash). A Bitbucketnek nincs valódi rebase-alapú
-   összefésülése, ezért a rebase a fast-forward stratégiájára képződik le, és
-   eltérő ág esetén meghiúsul
-3. Squash és merge commit esetén szerkessze az előre kitöltött commit címet és leírást.
-4. Olvassa el a figyelmeztetéseket, például a sikertelen ellenőrzéseket vagy a függőben lévő átnézéseket. Ezek nem tartják vissza.
-5. A panelen nyomja meg az összefésülés gombját a megerősítéshez
-
-Az összefésülés visszafordíthatatlan, és nincs visszavonás.
-
-Ha az ág ütközik, a lebegő ablak az ütköző fájlokat sorolja fel, az az **Ütközések feloldása AI-jal** lehetőség pedig átadja őket egy ügynöknek a PR csevegésében.
-
-## Sikertelen ellenőrzések kezelése
-
-**Újraindítás** újraindítja a legutóbbi commit sikertelen vagy megszakított GitHub Actions feladatát; ehhez a tárolóhoz írási jogosultság és olyan GitHub App kell, amelynek olvasási és írási joga van az Actionshöz. **Összes javítása ügynökkel** minden sikertelen ellenőrzésről egy promptot ír a PR beviteli mezőjébe, hogy Ön elküldhesse.
-
-## A PR átadása átnéző ügynököknek
-
-**Kérdezze az AI-t** a PR menüjéből egy nyitott PR-en AI-átnézést indít a kiválasztott átnézési szinten. Azt, hogy mit csinál az átnézés, és hogyan teheti közzé az eredményeit, lásd: [AI-alapú átnézés használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/mi-atnezes/).
+| Megjegyzés | Művelet |
+| --- | --- |
+| `@usectrl review` | Az új commitok növekményes átnézése (vagy teljes átnézés, ha még nincs) |
+| `@usectrl full review` | A teljes PR átnézése |
+| `@usectrl remember <rule>` | Átnézési szabályt ment a tárolóhoz (a `remember src/api/**: <rule>` útvonalra korlátozza) |
+| `@usectrl ignore [reason]` / `dismiss` | Elvet egy megállapítást a szálában (a megjegyzés 👎 reakciója szintén elveti) |
+| `@usectrl resolve` | Egy megállapítás szálában megoldottként jelöli meg a megállapítást |
+| `@usectrl summary` | Újraírja a PR átnézési összefoglaló megjegyzését |
+| `@usectrl fix <what>` | Megkéri az ügynököt, hogy javasoljon egy minimális javítást |
+| `@usectrl <question>` | Kérdést tesz fel; a választ a PR átnézési terében készíti el, és visszaküldi |
 
 ## Kapcsolódó útmutatók
 
-- [MI-alapú átnézés](/hu-HU/kezikonyv/gyakorlati-utmutatok/mi-atnezes/)
-- [Átnéző ügynökök indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezo-ugynokok-inditasa/)
-- [Kódhoszt csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/)
+- [GitHub, GitLab és Bitbucket](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/)
+- [Bejövő üzenetek, értesítések és hírfolyam](/hu-HU/kezikonyv/gyakorlati-utmutatok/beerkezett-uzenetek-triazsolasa/)
+- [Pipeline-ok és indítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
+
+## Kapcsolódó fogalmak
+
+- [MI-átnézés pull requestekhez](/hu-HU/kezikonyv/fogalmak/mi-atnezes/)
+- [Jogosultságok, szerepkörök és SSO](/hu-HU/kezikonyv/fogalmak/jogosultsag/)

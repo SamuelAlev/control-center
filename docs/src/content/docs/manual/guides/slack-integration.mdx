@@ -1,180 +1,84 @@
 ---
-title: Set up Slack integration
-description: Connect Slack to a Control Center workspace, through the shared Control Center app or one of your own, so members can drive agents from Slack.
+title: Slack and chat bridges
+description: Connect Slack with no public URL, link member accounts, customize the bot, and drive agents or draft tickets from threads.
 ---
 
-For a guided first run, see [Bridge Slack to your workspace](/manual/tutorials/first-chat-bridge/).
+Bridge a workspace to **Slack** so teammates can `@`-mention agents, follow replies in threads, and draft tickets straight from Slack. The bridge connects *out* over Socket Mode, so your server needs **no public URL, tunnel, or open port**.
 
-## Prerequisites
+Requires a workspace `owner` or `admin` plus permission to install Slack apps.
 
-- The `owner` or `admin` role in the Control Center workspace — connecting a chat app is a workspace-settings change
-- Permission to create and install apps in the Slack workspace
-- Nothing publicly reachable: the server needs no inbound port, tunnel or domain
+## Option 1: Shared Control Center app (fastest)
 
-## Shared app or your own
+Available when the workspace uses **Control Center Connect** with Slack enabled.
 
-A workspace runs on exactly one of these at a time.
+1. Open **Settings → Workspace → Integrations → Chat bridges**.
+2. Click **Add to Slack**, sign in, pick your Slack workspace, and approve. (The first install must be approved by a Slack admin/owner.)
+3. Enter the browser code in the dialog if prompted, or let the redirect complete.
 
-| Mode                          | Needs                                                                                                    | You get                                                                               |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **Shared Control Center app** | The workspace's sign-in apps run through Control Center Connect (the server's choice in **Settings → Server → Single sign-on**, or the workspace's own on **Settings → Workspace → Integrations**) and Connect serves Slack | One click and a Slack sign-in. No app to create, no token to paste, nothing to rotate |
-| **Your own app**              | A Slack app in your Slack workspace, made one of the three ways below                                    | Your own bot name, descriptions and slash command, editable from Control Center       |
+*Note:* each Slack workspace connects to one Control Center server at a time. The shared app keeps no message text on Connect (only references), and **Customize bot** isn't available.
 
-To switch between modes, disconnect and connect the other way.
+## Option 2: Your own Slack app
 
-### Add the shared Control Center app
+Use your own app to customize the bot name, descriptions, and slash command.
 
-1. Go to **Settings → Workspace → Integrations** and scroll to the **Chat bridges** card
-2. On the Slack block, find the **Add Control Center to Slack** row and click **Add to Slack**
-3. Your browser opens Slack. Sign in with Slack, pick the Slack workspace and approve the install
-4. When the browser shows a code, enter it in the dialog Control Center left open. If the browser hands you back to the app by itself, there is nothing to type
-5. A toast names the Slack workspace the app was added to, and the Slack block shows the connection as running on the shared Control Center app
+1. Open **Settings → Workspace → Integrations → Chat bridges** and choose **Create app for me** (recommended):
+   - **Guided (editable from Control Center):** paste an app configuration refresh token (`xoxe-…`) from [api.slack.com/apps](https://api.slack.com/apps), customize the name/command, and click **Create app**.
+   - **Create in Slack (pre-filled):** click **Create in Slack** to open Slack with scopes, events, Socket Mode, and `/cc` pre-filled.
+   - **Manual:** create an app yourself with Socket Mode enabled (empty request URLs), writable **App Home → Messages** tab, slash command `/cc`, and the scopes/events in [Sandboxes, SSO, and chat bridge reference](/manual/reference/sandbox-backends/#chat-bridge).
+2. In Slack, generate an **App-Level Token** (`xapp-…` with `connections:write`) under **Basic Information**, then **Install App** and copy the **Bot User OAuth Token** (`xoxb-…`).
+3. Click **Connect Slack** (or **Paste the credentials**), enter `xoxb-…`, `xapp-…`, and optional `xoxe-…`, and click **Connect**.
 
-Only a workspace admin can add the app, and the first time a Slack workspace is connected, the person approving in Slack must be a Slack workspace admin or owner. The row says why it cannot start when this workspace's sign-in apps are own apps rather than Connect, when your Connect has no Slack app, or when this workspace already has its own Slack app connected.
+## Test it and invite the bot
 
-How it differs from your own app:
+Wait for the status tag to read **Live**, then in Slack:
 
-- Connect keeps only a reference to each Slack message, not its text. A slash command's text does pass through Connect, which is why [`/cc ticket`](#draft-tickets-from-slack) only drafts
-- The bot's name, descriptions and slash command are the shared app's. There is no **Customize bot**
-- A Slack workspace connects to one Control Center server at a time. Adding the app from a second server is refused with "This Slack workspace is already connected to another Control Center server." Disconnect it on the first server before moving it
+1. Run `/invite @your-bot-name` in a channel.
+2. Mention `@your-bot-name` with a task (e.g. `@your-bot-name summarize the open PRs`).
+3. A thread reply appears and opens a matching space in Control Center (with **View in Control Center**).
 
-### Your own app: three ways to get it
+Replies outside DMs only trigger on `@mentions` or inside threads the bot already owns.
 
-| Path                | You provide                           | Control Center does                                                                                                        |
-| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Guided**          | An app configuration token (`xoxe-…`) | Creates the app with the right scopes, events, Socket Mode and slash command; hands you the two steps Slack has no API for |
-| **Create in Slack** | Nothing                               | Opens Slack with the same configuration pre-filled; you pick a workspace and confirm                                       |
-| **By hand**         | The finished app's tokens             | Verifies them and connects                                                                                                 |
+## Link your Slack account
 
-Only the guided path leaves the app editable from Control Center ([Customize the chat bot](/manual/guides/customize-chat-bot/)). You can add that later by reconnecting with an app configuration token.
+Every member links their Slack identity once per workspace so actions run as them:
 
-## Option A: let Control Center create the app
+- **With a code:** open **Settings → You → Profile → Linked chat accounts**, click **Link my Slack account**, DM the single-use 6-character code (expires in **15 minutes**) to the bot, and click **Confirm** in the dialog. (Works only in DMs for full Slack members.)
+- **Automatic email match:** if your verified Control Center email (set via SSO/SCIM or confirmed by the server owner) matches your Slack email and you're already a workspace member, linking happens automatically.
 
-1. Generate an app configuration token pair at [api.slack.com/apps](https://api.slack.com/apps) and copy the **refresh** token (`xoxe-…`)
-2. In Control Center, go to **Settings → Workspace → Integrations** and scroll to the **Chat bridges** card
-3. On the Slack block, click **Create app for me**
-4. Paste the token, adjust the app name, bot name, descriptions and slash command, then click **Create app**
-5. Follow the two remaining steps the dialog shows, each as a link into Slack:
-   - **Basic Information → App-Level Tokens**: generate a token with the `connections:write` scope (`xapp-…`)
-   - **Install App**: install to the workspace and copy the **Bot User OAuth Token** (`xoxb-…`)
-6. Click **Paste the credentials** and continue with [Connect](#connect)
-
-The configuration token rotates on every use. Control Center stores the rotated value as it goes, so you never have to paste it again.
-
-## Option B: create it in Slack, pre-filled
-
-1. In Control Center, go to **Settings → Workspace → Integrations** and scroll to the **Chat bridges** card
-2. On the Slack block, click **Create app for me**
-3. Adjust the app name, bot name, descriptions and slash command — these travel with the link
-4. Click **Create in Slack**. Your browser opens Slack's app-creation page with the configuration pre-filled
-5. Pick the Slack workspace and confirm
-6. Back in Control Center, follow the two remaining steps the dialog shows:
-   - **Basic Information → App-Level Tokens**: generate a token with the `connections:write` scope (`xapp-…`)
-   - **Install App**: install to the workspace and copy the **Bot User OAuth Token** (`xoxb-…`)
-7. Click **Paste the credentials** and continue with [Connect](#connect)
-
-## Option C: build the app yourself
-
-Create an app at [api.slack.com/apps](https://api.slack.com/apps) and set it up with:
-
-- **Socket Mode** enabled and every request URL empty
-- The bot token scopes and bot events listed in [Slack app requirements](/manual/reference/chat-bridge/#slack-app-requirements). Without `message.channels` and `message.groups`, replies inside a bridged thread never arrive
-- A slash command, `/cc` by default (any name works)
-- **App Home**: the Messages tab enabled and writable, so members can DM the bot
-- An app-level token with `connections:write`, then install the app and copy the bot user OAuth token
-
-## Connect
-
-This is how your own app's tokens reach Control Center. The shared app needs none of it.
-
-1. Go to **Settings → Workspace → Integrations** and scroll to the **Chat bridges** card
-2. On the Slack block, click **Connect Slack**
-3. Fill in the fields:
-
-| Field                                          | Value    | Where it lives in Slack                                    |
-| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Bot token**                                  | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
-| **App-level token**                            | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **App configuration token (optional)**         | `xoxe-…` | The app configuration token pair on api.slack.com/apps     |
-
-4. Click **Connect**
-
-Control Center checks the bot token with Slack before storing anything, so a typo is reported straight away. A bad app-level token shows up a moment later as a connection error on the same row.
-
-Connecting also re-arms every Slack thread that was bridged before, so a reconnect continues existing conversations.
-
-## Verify
-
-The Slack row shows a status tag: **Live**, **Connecting…**, **Connection error** (with Slack's own error next to it), or **Not connected**. To check end to end:
-
-1. In Slack, invite the bot to a channel: `/invite @your-bot-name`
-2. Mention it with a request
-3. A Slack thread reply appears and a matching space appears in Control Center
-
-Every member who wants to use the bridge then links their own account — see [Link your Slack account](/manual/guides/link-chat-account/).
-
-A first mention in a channel creates the conversation and clones the repositories the agent works in, which can take a while on a big repository. The card above the reply shows each setup step, then **View in Control Center** opens the conversation in the desktop app.
+Admins manage the roster and can unlink anyone under **Settings → Workspace → Integrations → Chat bridges → Linked accounts**.
 
 ## Draft tickets from Slack
 
-Any linked member with a writing role can propose a ticket from Slack:
+Any linked member with a writing role can run:
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Text before the `|` is the title, text after it the description. The bot replies that it drafted the ticket. Nothing is created yet: the draft waits for you in **Settings → You → Profile → Ticket drafts from chat**, where you can correct the title and description, then click **Create ticket** or **Discard**.
+This creates a private **draft** waiting under **Settings → You → Profile → Ticket drafts from chat** (click **Create ticket** or **Discard**). Drafts expire after 1 day or on server restart.
 
-- Only the member who ran the command sees the draft
-- A draft you leave is dropped after a day, and a server restart drops all drafts
+## Customize the bot, rotate tokens, or disconnect
 
-## Rotate a token
+- **Customize bot** (own app with `xoxe-…` token only): edit app name (1–35), bot name (1–80), short description (≤140), DM intro (≤300), slash command (`a–z 0–9 _ -`, ≤32), and DM toggle. If permissions change, click **Reinstall app** when prompted.
+- **Rotate tokens:** open the connect dialog and paste the new `xoxb-…` / `xapp-…` values.
+- **Disconnect:** click **Disconnect** (admins only). Existing bridged threads and linked accounts survive reconnection.
 
-This applies to your own app. Re-paste the new value in the connect dialog and click **Connect**. The two required tokens have to be present on every connect; the optional app configuration token keeps its stored value when you leave the box empty.
+<details>
+<summary>Troubleshooting</summary>
 
-## Disconnect
+- **`Connection error`:** check `invalid_auth` / `token_revoked` (re-paste tokens) or `missing_scope` (add scope, reinstall in Slack, reconnect).
+- **Bot ignores mentions:** confirm `/invite @bot`, account is linked, role is `member` or higher (not `viewer`/`guest`), and the workspace has at least one agent.
+- **Whole replies instead of streaming:** Slack's streaming API requires Agents & AI Apps on a paid plan. Messages over 40,000 chars truncate at 39,000 with a link to the full transcript.
 
-Click **Disconnect** on the Slack row (admins only). The connection closes and the credentials are forgotten. For the shared app, Control Center also uninstalls the bot from the Slack workspace and frees it to connect to another server.
-
-Bridged threads and linked accounts survive: reconnecting the same app restores every bridged Slack thread.
-
-## Troubleshooting
-
-### The row says "Connection error"
-
-Read the error shown next to the tag. A rejected credential (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) stops the bridge until you re-paste the tokens in the connect dialog.
-
-A `missing_scope` error means the app is installed with fewer scopes than the bridge needs. Add the missing scope, reinstall the app in Slack, then reconnect.
-
-### The bot does not answer a mention
-
-- **Is the bot in the channel?** Slack only delivers channel messages to apps that are members. Run `/invite @your-bot-name`
-- **Are you linked?** An unlinked member gets a reply in that Slack thread explaining how to link. See [Link your Slack account](/manual/guides/link-chat-account/)
-- **Are you a member of the workspace with a writing role?** A `viewer` or `guest` is told their role is read-only
-- **Does the workspace have any agents?** A new conversation wakes the workspace's CEO agent, or its first agent. With no agents, the message is stored but has nobody to answer it
-
-### It answers in a channel but ignores plain messages
-
-That is intended. Outside a DM, the bridge only acts on a message that mentions the bot, or a reply inside a Slack thread it already owns.
-
-### Replies arrive as one big message instead of streaming
-
-The row says "Live streaming is off for this Slack app — replies arrive as one message." Slack's streaming replies need the Agents & AI Apps feature on a paid plan; when Slack refuses it, the bridge posts whole replies for the rest of that connection's life. The same applies to the task card above the reply. The full transcript is always in Control Center.
-
-### "Control Center needs an app configuration token to edit the bot"
-
-The **Customize bot** row is disabled because the connection has no app configuration token, which is expected for an app made by hand or through **Create in Slack**. Generate a token pair on api.slack.com/apps and reconnect with the token filled in.
-
-### A long answer is cut off
-
-Slack caps a single message at 40,000 characters, so the bridge truncates at 39,000 and appends a pointer to Control Center. The full text is always in the space transcript.
+</details>
 
 ## Related guides
 
-- [Link your Slack account](/manual/guides/link-chat-account/)
-- [Customize the chat bot](/manual/guides/customize-chat-bot/)
-- [Chat bridge](/manual/reference/chat-bridge/)
+- [Tickets and projects](/manual/guides/manage-tickets/)
+- [Spaces and conversations](/manual/guides/spaces/)
+- [Members and workspace access](/manual/guides/manage-members/)
 
 ## Related concepts
 
-- [Chat bridges](/manual/concepts/chat-bridges/)
+- [Mobile, chat bridges, and remote access](/manual/concepts/remote-control/)
+- [Sandboxes, SSO, and chat bridge reference](/manual/reference/sandbox-backends/#chat-bridge)

@@ -1,72 +1,56 @@
 ---
-title: Criar um pipeline
-description: Crie um fluxo de trabalho em DAG no editor de pipelines — adicione nós, conecte-os, declare entradas e deixe-o executável.
+title: Pipelines e gatilhos
+description: Crie fluxos de trabalho DAG reutilizáveis, configure gatilhos manuais, de evento, de agendamento ou de webhook, execute-os e monitore ou recupere etapas que falharam.
 slug: pt-BR/manual/guias/criar-pipeline
-sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
+sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
 ---
 
-Os pipelines são criados em **Configurações → Espaço de trabalho → Pipelines**. Para saber o que cada nó e cada campo fazem, consulte a [referência de etapas de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/).
+Um **pipeline** é um fluxo de trabalho reutilizável, em forma de grafo, de execuções de agentes, scripts de shell, roteadores e aprovações. Gerencie as definições em **Configurações → Espaço de trabalho → Pipelines**, e execute ou monitore-os em **Pipelines** na barra lateral.
+
+Todo tipo de nó e payload de gatilho está em [Etapas do pipeline e eventos de domínio](/pt-BR/manual/referencia/etapas-de-pipeline/).
 
 ## Criar um pipeline
 
-1. Vá para **Configurações → Espaço de trabalho → Pipelines** e clique em **Novo pipeline**.
-   O editor abre em um pipeline chamado **Novo pipeline**, que já tem um gatilho
-   **Execução manual** habilitado.
-2. Clique em **Renomear** (o lápis ao lado do título) para dar um nome a ele.
+1. Abra **Configurações → Espaço de trabalho → Pipelines**, clique em **Novo pipeline** e renomeie-o. (Pipelines integrados são somente leitura — clique em **Duplicar** para personalizar um deles.)
+2. Arraste nós da **Biblioteca de nós** para o canvas e conecte cada porta de saída à porta de entrada do próximo nó (passe o cursor sobre uma conexão → **Remover conexão**).
+   - **Nós de agente** (prompt, despacho para equipe, for-each, aprovação, objetivo) exigem uma sala: conecte um nó **Open conversation** antes deles (com repositórios + branch) ou escolha um espaço existente.
+3. Selecione um nó para configurar o seu **Nome**, o **Agente / Modelo de prompt** (use **Inserir uma variável** para os marcadores `{{key}}`), a **Chave de saída**, **Iniciar quando**, a **Chave de rota** (após roteadores), o **Tempo limite (ms)**, as **Tentativas de repetição**, **Continuar se esta etapa falhar**, o **Redutor** e o **Esquema de saída (JSON)**.
+4. Clique em **Salvar** e depois confirme que o **interruptor de ativação** do pipeline está ligado na lista (pipelines desativados nunca são executados).
 
-Para alterar um pipeline embutido, abra-o e clique em **Duplicar**; os embutidos são somente leitura.
+:::note[Etapas de script bash]
+Somente administradores do espaço de trabalho podem salvar etapas bash. Os scripts rodam no sandbox do sistema operacional do host (falha de forma fechada se indisponível), compartilham um diretório durante toda a execução e podem ler (somente leitura) um repositório GitHub vinculado via `gh` / `git clone`.
+:::
 
-## Adicionar e conectar nós
+## Adicionar gatilhos e entradas
 
-1. Arraste um item da **Biblioteca de nós**, à esquerda, para o canvas. Use
-   **Pesquisar nós** para filtrá-la.
-2. Arraste da porta de saída de um nó (a borda direita dele) até outro nó para conectá-los. Solte em uma área vazia do canvas para escolher um tipo de nó que será criado ali, já conectado.
-3. Para desconectar, passe o cursor sobre o meio de um fio e clique em **Remover conexão**.
+Arraste gatilhos da seção **Gatilhos** da biblioteca de nós, conecte-os à sua etapa inicial, selecione o gatilho e alterne **Ativado** (as edições de gatilho são salvas automaticamente; no máximo um gatilho por tipo de evento e um webhook por pipeline):
 
-Os nós de agente (prompts, despacho para equipe, para cada, portão de aprovação, metas) precisam de uma sala. Adicione um nó **Open conversation** antes deles e conecte-o; o campo **Espaço** deles então mostra **Aberto por Open conversation**. Você também pode escolher um espaço existente nesse campo. Um pipeline cujo nó de agente não tem sala não pode ser salvo.
+- **Execução manual:** permite iniciar a partir de **Pipelines → Executar pipeline**. Declare **Entradas** tipadas (Texto, Multilinha, Número, Alternância, Seleção, Repositório) e, opcionalmente, **Execuções paralelas máx.** aqui.
+- **Gatilho de evento:** dispara em eventos de domínio como **PR mesclada**, **Ticket atribuído** ou **Ambiente pronto** (filtre **Status da PR alterado** por `merged`, `closed`, `approved`, `opened` ou `reopened`).
+- **Programação:** aceita um cron de 5 campos (`0 9 * * 1`) ou `every:<seconds>`, **Fuso horário** IANA opcional (padrão UTC) e **Em execuções perdidas** (**Executar uma vez** ou **Ignorar**).
+- **Webhook:** gera um caminho secreto `POST /webhooks/<token>`. As requisições devem trazer `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (caso contrário, `401 invalid signature`). Duplicatas são ignoradas pela chave de deduplicação.
 
-## Configurar um nó
+Ativar gatilhos não manuais exige um administrador do espaço de trabalho (a menos que o pipeline apenas roteie, aguarde aprovações, notifique ou indexe código). Os pipelines integrados permitem ativar gatilhos e editar programações e filtros, mas não adicionar nem remover gatilhos. Oito dos 14 integrados vêm desativados (`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, `pr_digest`).
 
-Selecione um nó para abrir o painel dele à direita. As seções exibidas dependem do nó:
+## Executar e monitorar
 
-- **Geral**: o **Nome** do nó, exibido no canvas.
-- **Agente e prompt**: **Agente**, **Modelo de prompt** e **Nome da conversa**. Use **Inserir uma variável** para adicionar um `{{key}}` do gatilho, das entradas da execução ou de uma etapa anterior; uma variável que nenhuma etapa anterior fornece é sinalizada.
-- **Entradas e saída**: a **Chave de saída** sob a qual as etapas seguintes leem o resultado.
-- **Condições de execução**: **Iniciar quando** e, depois de um roteador, **Chave de rota de &lt;router&gt;**: `true` ou `false` para os roteadores de arquivo, o nome do caso para um switch. As duas opções de **Iniciar quando** aguardam todos os passos de entrada. Com **Qualquer passo de entrada termina**, o nó é pulado se algum passo de entrada tiver sido pulado; com **Todos os passos de entrada terminaram**, ele é executado mesmo assim.
-- **Tempo limite e tentativas**: **Tempo limite (ms)** é em milissegundos, então `900000` equivale a 15 minutos. **Tentativas de repetição** e **Continuar se esta etapa falhar**.
-- **Regras de saída**: **Redutor** e **Esquema de saída (JSON)**.
+1. Abra **Pipelines** na barra lateral e clique em **Executar pipeline** (mostra apenas pipelines ativados com um gatilho **Execução manual** ativado).
+2. Preencha as entradas obrigatórias e inicie. Você chega ao grafo da execução ao vivo.
+3. Filtre as execuções anteriores por **Tudo**, **Em execução** ou **Falhou** (`↑`/`↓` ou `j`/`k`, `Enter` para abrir).
 
-Em um nó **Open conversation**, escolha os **Repositórios a clonar** e o **Nome do espaço**. Sem nenhum selecionado, ou com todos os repos selecionados e nenhuma branch digitada, a sala não faz checkout de nada.
+Clique em qualquer etapa do grafo para inspecionar **Entrada**, **Saída** (`submit_output` ou stdout), **Erro** / motivo de **Skipped**, **Início / Duração / Tentativas anteriores**, **Custo** e a **Atividade do agente** ao vivo.
 
-Em um roteador, escolha um **Modo**: **Arquivo(s) existe(m) — algum**, **Arquivos existem — todos**, **Comparação** ou **Alternar**. Condições `and` / `or` / `not` aninhadas precisam de um predicado escrito à mão; veja a [referência de etapas de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/#pipelinecondition).
-
-### Nós de script bash
-
-- Só um administrador do espaço de trabalho pode salvar um pipeline com uma etapa bash.
-- O script roda no sandbox do SO do host, em um diretório compartilhado por todas as etapas bash da execução. Um host sem sandbox faz a etapa falhar. `bash` precisa estar no `PATH` do servidor.
-- Quando a execução nomeia um repositório GitHub vinculado (`repo_full_name`), `gh` e `git clone` podem lê-lo. Um script não pode escrever no GitHub: comente com um nó **Post PR comment** e faça push ou abra pull requests a partir de um nó de agente.
-- Placeholders que não resolvem para nada viram strings vazias; o script ainda é executado.
-
-## Declarar entradas e um limite de simultaneidade
-
-Selecione o gatilho **Execução manual**. O painel dele contém:
-
-1. **Entradas**: clique em **Adicionar entrada** para cada campo que uma execução manual pede. **Tipo** é Texto, Texto de várias linhas, Número, Alternância, Seleção ou Repositório. Uma entrada **Repositório** preenche `repo_id`, `repo_local_path` e `repo_full_name`, além de `repo_owner` e `repo_name` para um remoto GitHub.
-2. **Simultaneidade**: **Execuções paralelas máx.**. Deixe vazio para não ter limite; execuções extras aguardam em uma fila.
-
-## Salvar e ativar
-
-1. Clique em **Salvar**. O cabeçalho mostra **Alterações não salvas** até que você faça isso. Entradas e o limite de simultaneidade são salvos com o pipeline; as configurações de gatilho são salvas à medida que você as altera.
-2. De volta em **Configurações → Espaço de trabalho → Pipelines**, verifique se o interruptor do pipeline está ativado. Um pipeline desativado nunca é executado.
-3. Para iniciá-lo automaticamente, adicione um gatilho; veja [Configurar gatilhos de pipeline](/pt-BR/manual/guias/gatilhos-de-pipeline/).
+- **Suspended** é normal enquanto aguarda um agente ou uma aprovação (tempo limite de 24 h, exceto as orquestrações e as etapas **Pursue a goal**).
+- **Recuperar:** corrija a causa (variável `{{key}}` ausente, tempo limite em ms, código de saída do bash, incompatibilidade de schema ou sala ausente) e clique em **Tentar novamente** em uma execução com falha ou cancelada. Etapas concluídas e ignoradas mantêm suas saídas.
+- **Parar:** selecione a etapa ativa e clique em **Encerrar em execução** (isso faz a execução falhar). Use o ícone de relógio para inspecionar tentativas de repetição anteriores, ou **Excluir** para remover a execução.
 
 ## Guias relacionados
 
-- [Executar um pipeline manualmente](/pt-BR/manual/guias/executar-pipeline/)
-- [Configurar gatilhos de pipeline](/pt-BR/manual/guias/gatilhos-de-pipeline/)
-- [Monitorar execuções de pipeline](/pt-BR/manual/guias/monitorar-pipelines/)
-- [Referência de etapas de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/)
+- [Modo plano e Plan Studio](/pt-BR/manual/guias/plan-studio/)
+- [Revisar e fazer merge de pull requests](/pt-BR/manual/guias/revisar-e-fazer-merge-de-pr/)
+- [Objetivos de longa duração](/pt-BR/manual/guias/perseguir-objetivo/)
 
 ## Conceitos relacionados
 
-- [Pipelines](/pt-BR/manual/conceitos/pipelines/)
+- [Tickets, pipelines e orquestração](/pt-BR/manual/conceitos/tickets/)
+- [Referência de etapas de pipeline e eventos de domínio](/pt-BR/manual/referencia/etapas-de-pipeline/)

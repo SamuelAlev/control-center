@@ -1,44 +1,24 @@
 ---
-title: Usar o servidor MCP
-description: Aponte um cliente MCP externo para o servidor de ferramentas do Control Center, envie o seu token de portador e dê aos seus agentes as ferramentas de outros servidores MCP.
+title: Ligar clientes e servidores MCP
+description: Exponha as ferramentas do Control Center por MCP a editores e CLIs externos, e ligue servidores MCP externos, do espaço de trabalho ou pessoais, aos seus agentes.
 slug: pt-PT/manual/guias/servidor-mcp
-sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
+sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
 ---
 
-Este guia mostra-lhe como ligar um cliente MCP externo (Claude Code, um editor, o MCP Inspector) ao próprio servidor de ferramentas do Control Center, e como ligar outros servidores MCP cujas ferramentas os seus agentes recebem.
+O Control Center funciona **nos dois lados** do MCP: serve o seu próprio registo de ferramentas a clientes externos (como o Claude Code ou editores) e liga-se a servidores MCP de terceiros para que os seus agentes possam usar as respetivas ferramentas.
 
-## Encontrar o endpoint
+Configure ambos em **Definições → Servidor → Servidores MCP**.
 
-A superfície MCP partilha o listener principal do `cc_server`. Não existe uma
-porta MCP separada.
+## Expor o Control Center a clientes MCP externos
 
-| Endpoint | Método   | Objetivo                                                        |
-| -------- | -------- | -------------------------------------------------------- |
-| `/mcp`   | `POST`   | Transporte HTTP streamable — é o que um cliente utiliza          |
-| `/mcp`   | `DELETE` | Terminar uma sessão                                             |
-| `/sse`   | `GET`    | Fluxo de notificações enviado pelo servidor                     |
+O ponto de extremidade MCP partilha a porta principal do `cc_server` (predefinição `9030`, associada ao loopback a menos que seja iniciado com `--bind any`):
 
-Assim, uma instalação local predefinida fica em `http://127.0.0.1:9030/mcp`.
+- `POST /mcp` (HTTP em streaming) / `DELETE /mcp` (termina a sessão)
+- `GET /sse` (notificações enviadas pelo servidor)
 
-1. Vá a **Definições → Servidor → Servidores MCP**
-2. Leia o cartão **Servidor MCP** — mostra se está em execução ou parado e a
-   porta em que está a escutar
-
-A superfície está ativada por predefinição. Só o proprietário do servidor vê o token e pode iniciar ou parar o endpoint.
-
-Por predefinição, o servidor liga-se a loopback, pelo que o endpoint só é acessível a partir da máquina onde o `cc_server` corre, a menos que o tenha iniciado com `--bind any`. Nesse caso, envie o token a partir da outra máquina, endereçando o servidor pelo seu nome de host público.
-
-## Obter o token
-
-Todos os pedidos precisam do token MCP do servidor, a partir de qualquer máquina, incluindo loopback. O servidor cria-o na primeira vez que arranca, e não pode ser desligado.
-
-1. Em **Definições → Servidor → Servidores MCP**, encontre a linha **Token de autenticação**
-2. Prima **Mostrar token** e copie-o
-3. Para o substituir, prima **Rodar token**. Todos os clientes que ainda usem o antigo são recusados até lhes dar o novo
-
-## Ligar um cliente
-
-Aponte o seu cliente para o endpoint HTTP streamable e envie o token como `Authorization: Bearer <token>` em cada pedido, incluindo `GET /sse`. Um token no URL não é aceite.
+1. Abra **Definições → Servidor → Servidores MCP** e confirme que **um servidor MCP** está em execução.
+2. Como **proprietário do servidor**, clique em **Mostrar token** em **Token de autenticação** e copie-o (**Rodar token** invalida os clientes antigos).
+3. Adicione-o ao seu cliente usando `Authorization: Bearer <token>` (os tokens em URLs são recusados):
 
 ```json
 {
@@ -52,98 +32,30 @@ Aponte o seu cliente para o endpoint HTTP streamable e envie o token como `Autho
 }
 ```
 
-Para uma execução não interativa do Claude Code, passe a configuração explicitamente:
+Para o Claude Code: `claude --mcp-config /path/to/mcp.json --strict-mcp-config`.
 
-```bash
-claude --mcp-config /path/to/mcp.json --strict-mcp-config
-```
+Todas as ferramentas com âmbito de espaço de trabalho exigem `workspace_id` (de `/workspaces/<workspace_id>/…`). O ponto de extremidade recusa pedidos de navegador de origem cruzada (`403`), cabeçalhos `Host` desconhecidos (`403`), corpos `POST` que não são JSON (`415`) e tokens em falta ou inválidos (`401`). O controlo de modos e as barreiras de proteção aplicam-se normalmente; em **Aprovação de ferramentas**, o proprietário do servidor escolhe **Sempre perguntar**, **Aprovar gravações** ou **Aprovar tudo**.
 
-Ponto de verificação: peça ao cliente para listar as suas ferramentas. Deverá ver ferramentas do Control Center para tickets, espaços, memória, grafo de código e revisão.
+## Ligar servidores MCP externos aos seus agentes
 
-O endpoint recusa, antes de olhar para o token, qualquer coisa que uma página web possa ter enviado:
+As ferramentas dos servidores ligados aparecem tanto no harness integrado como no Claude Code como `mcp__<name>__<tool>` (com as mesmas barreiras de proteção e aprovações). Nunca são expostas ao token MCP externo nem aos dispositivos emparelhados.
 
-| Pedido | Resposta |
-| ----------------------------------------------------------------------- | ------ |
-| Um cabeçalho `Origin` que não é uma página desta máquina (`http://localhost`, `http://127.0.0.1` ou `http://[::1]`, em qualquer porta) | `403`, "Cross-origin requests are not accepted" |
-| Um cabeçalho `Host` que não é nem o endereço e a porta de loopback deste listener nem o nome público do servidor | `403`, "Unknown host" |
-| Um `POST` cujo corpo não é `application/json` | `415` |
-| Nenhum token, ou um token errado | `401` |
+- **Servidores MCP do espaço de trabalho (administradores):** partilhados por todas as execuções de agentes deste espaço de trabalho.
+- **Os seus servidores MCP (qualquer membro):** privados para si neste espaço de trabalho; só recebem as execuções que inicia (substituem um servidor do espaço de trabalho com o mesmo nome).
 
-## Limitar cada chamada a um espaço de trabalho
-
-Todas as ferramentas que tocam dados com âmbito de espaço de trabalho exigem `workspace_id`; uma chamada sem ele é recusada:
-
-```json
-{
-  "workspace_id": "acme",
-  "title": "Fix login bug",
-  "priority": "high"
-}
-```
-
-O id é o que aparece no URL do seu navegador ou da aplicação: `/workspaces/<workspace_id>/…`. As únicas exceções são as ferramentas que abrangem vários espaços de trabalho, como `list_workspaces` e as ferramentas do feed de notícias, que atuam sobre os feeds do proprietário do servidor. As ferramentas com âmbito de repositório também verificam se o repositório está ligado a esse espaço de trabalho.
-
-## Saber o que a superfície vai recusar
-
-- **Restrição por modo.** Uma chamada que nomeia uma conversa é verificada contra o [modo](/pt-PT/manual/conceitos/modos/) dessa conversa. Um agente não consegue sair do seu modo omitindo a conversa: o modo é procurado a partir da sua execução ativa.
-- **Salvaguardas e confirmação.** As ferramentas que alteram dados passam pela mesma [política de ações](/pt-PT/manual/guias/configurar-guardrails/) do resto do produto, e algumas pedem a confirmação de uma pessoa antes de serem executadas.
-- **Aprovação de ferramentas.** O proprietário do servidor escolhe, em **Aprovação de ferramentas** na mesma página, quais as chamadas das ferramentas do próprio Control Center, através deste endpoint ou pelos seus agentes, que são executadas sem perguntar: **Sempre perguntar**, **Aprovar gravações** ou **Aprovar tudo**. As leituras são sempre permitidas. Os servidores MCP dentro de uma execução seguem a política de ações dessa execução.
-
-`tools/list` anuncia o catálogo completo. Consulte [Ferramentas MCP](/pt-PT/manual/referencia/ferramentas-mcp/).
-
-## Servidores MCP usados pelos seus agentes
-
-No sentido inverso estão os servidores MCP que o Control Center liga e entrega aos agentes que executa. Configura-os em **Definições → Servidor → Servidores MCP**, em dois níveis: para todo o espaço de trabalho ou para si próprio. Em qualquer dos casos, o Control Center liga-se ao próprio servidor e passa as respetivas ferramentas à execução; assim, o harness incorporado e o Claude Code recebem as mesmas ferramentas e os mesmos pedidos de aprovação. As ferramentas aparecem como `mcp__<name>__<tool>`.
-
-### Servidores do espaço de trabalho
-
-Os administradores do espaço de trabalho adicionam-nos em **Servidores MCP do espaço de trabalho**. Cada execução de agente no espaço de trabalho recebe as ferramentas deles, e as execuções noutros espaços de trabalho não as recebem.
-
-1. Selecione **Adicionar servidor** e dê-lhe um nome curto: letras, dígitos, `-` e `_`, até 24 caracteres.
-2. Escolha o **Transporte**:
-   - **Comando:** um executável e os respetivos argumentos, bem como quaisquer variáveis de ambiente de que precise.
-   - **HTTP** ou **SSE:** o URL, bem como quaisquer cabeçalhos de que precise, como `Authorization: Bearer …`.
-3. Guarde. Ponto de controlo: o servidor mostra **Ligado** com um número de ferramentas.
-
-Os valores das variáveis de ambiente e dos cabeçalhos são guardados como segredos e nunca voltam a ser mostrados. Para alterar um valor, substitua-o; para o eliminar, remova o nome.
-
-Um comando é executado na máquina do servidor, com o utilizador do próprio servidor, por isso não arranca até o proprietário do servidor o aprovar. Até lá, mostra **Aguardando aprovação**. Um servidor por URL funciona logo, mas só consegue alcançar endereços públicos até o proprietário do servidor o aprovar, aprovação que também permite `localhost` e redes privadas. Quando o proprietário do servidor guarda um servidor, isso conta como aprovação. Se outra pessoa alterar a forma como um servidor arranca ou onde se liga, é preciso nova aprovação. Ligar ou desligar um servidor mantém a aprovação.
-
-### Os seus servidores próprios
-
-Cada membro adiciona os seus em **Seus servidores MCP**, com o mesmo formulário. Neste espaço de trabalho são só seus: os outros membros não os veem, e um servidor em que inicie sessão atua com a sua identidade.
-
-- Só as execuções que inicia neste espaço de trabalho recebem as suas ferramentas, tanto as do harness incorporado como as do Claude Code. As execuções de outro membro, a automação que ninguém iniciou e as suas execuções noutros espaços de trabalho não recebem nenhuma destas ferramentas.
-- O seu servidor pode ter o mesmo nome que um servidor do espaço de trabalho. Nas suas execuções, é o seu que é usado.
-- O seu servidor próprio é ligado por URL e só consegue alcançar endereços públicos. Só o proprietário do servidor pode adicionar um servidor próprio que execute um comando.
-
-Nem os servidores próprios nem os do espaço de trabalho são servidos ao token MCP ou aos dispositivos emparelhados.
-
-### Iniciar sessão num servidor
-
-Um servidor por URL que peça autenticação mostra **Requer autorização**.
-
-1. Selecione **Entrar** no servidor. O seu navegador abre a página de início de sessão do próprio servidor.
-2. Aprove o pedido nessa página. O navegador volta ao Control Center e mostra um código.
-3. Escreva o código na aplicação. Ponto de controlo: o servidor mostra **Ligado**.
-
-Iniciar sessão num servidor do espaço de trabalho exige um administrador do espaço de trabalho, e cada execução do espaço de trabalho passa então a atuar como a conta que iniciou sessão. Iniciar sessão no seu servidor próprio afeta apenas as suas execuções. Remover um servidor remove também o seu início de sessão.
-
-## Resolução de problemas
-
-### O cliente não vê ferramentas
-
-- Verifique se o cartão **Servidor MCP** diz que está em execução
-- Verifique se a porta corresponde à porta do seu `cc_server`
-- No Claude Code, verifique se passou `--mcp-config` e `--strict-mcp-config`
+1. Clique em **Adicionar servidor**, escolha um nome curto (até 24 caracteres: letras, dígitos, `-`, `_`) e selecione o **Transporte**:
+   - **Comando:** executável, argumentos e variáveis de ambiente secretas (executa-se no anfitrião do servidor; exige a aprovação do **proprietário do servidor** antes de arrancar — mostra **Aguardando aprovação** até lá).
+   - **HTTP / SSE:** URL e cabeçalhos secretos (os URLs públicos funcionam de imediato; `localhost` ou IPs privados exigem a aprovação do **proprietário do servidor**). Os servidores pessoais dos membros são apenas por URL, a menos que seja o proprietário do servidor.
+2. Grave e verifique se aparece **Ligado** com a contagem de ferramentas. Os segredos são só de escrita e nunca voltam a ser apresentados.
+3. **Início de sessão OAuth:** se um servidor por URL mostrar **Requer autorização**, clique em **Entrar**, aprove no navegador e cole o código devolvido. (Os administradores iniciam sessão nos servidores do espaço de trabalho para todas as execuções; os inícios de sessão pessoais cobrem apenas as execuções da própria pessoa.)
 
 ## Guias relacionados
 
-- [Configurar guardrails](/pt-PT/manual/guias/configurar-guardrails/)
-- [Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/)
-- [Ferramentas MCP](/pt-PT/manual/referencia/ferramentas-mcp/)
+- [Fornecedores de modelos e adaptadores](/pt-PT/manual/guias/adaptadores/)
+- [Proteções e políticas de sandbox](/pt-PT/manual/guias/configurar-guardrails/)
+- [Auto-alojar um servidor e trabalhadores da frota](/pt-PT/manual/guias/executar-servidor-headless/)
 
 ## Conceitos relacionados
 
-- [Arquitetura](/pt-PT/manual/conceitos/arquitetura/)
-- [Contexto de ferramentas e cache de prompts](/pt-PT/manual/conceitos/contexto-de-ferramentas/)
+- [Referência de ferramentas MCP e de agentes integradas](/pt-PT/manual/referencia/ferramentas-mcp/)
+- [Contexto de ferramentas e modo de código](/pt-PT/manual/conceitos/modo-de-codigo/)

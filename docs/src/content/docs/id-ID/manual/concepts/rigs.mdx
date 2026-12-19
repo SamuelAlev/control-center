@@ -1,107 +1,37 @@
 ---
-title: Rigs dan lingkungan terisolasi
-description: Mengapa agen mendapat mesin sekali pakai alih-alih komputer Anda — batas isolasi, jalur tampilan, kredensial, port, dan siklus hidupnya.
+title: Rig (mesin sekali pakai)
+description: Mengapa agen mendapat VM sekali pakai dan simulator ponsel alih-alih komputer Anda, dan bagaimana egress jaringan, kredensial, ambil alih, dan siklus hidup bekerja.
 slug: id-ID/panduan-pengguna/konsep/rigs
-sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
+sourceHash: 8ccc6ce19d6e6f42cfd22d38326a297e72b0d7c7
 ---
 
-**Rig** adalah mesin sekali pakai yang dikemudikan agen secara real time: sebuah browser, desktop Linux, emulator Android, Simulator iOS, atau mesin di balik terminal terisolasi. Sebagian besar rig adalah VM; simulator seluler yang dikelola host adalah pengecualian yang eksplisit. Untuk membukanya, lihat [Berikan agen mesin untuk menguji](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/); untuk verb, port, dan default yang tepat, lihat [referensi rig](/id-ID/panduan-pengguna/referensi/rigs/).
+Sandbox OS membungkus satu proses yang berbagi kernel dengan Anda. Ketika agen perlu mengeklik aplikasi desktop, merender peramban sungguhan, atau menguji perintah shell yang merusak, batas yang jujur adalah **mesin sekali pakai** (**rig**): kernelnya sendiri, disk overlay sekali pakai, dan jaringan yang menolak secara default.
 
-## Mengapa VM, bukan sandbox
+- **VM terkurung:** **Terminal (VM)** dan **Browser (VM)** (Chromium, Firefox, atau WebKit) berjalan sebagai microVM yang mem-boot image yang di-pin; **Computer (VM)** menjalankan desktop Linux di QEMU.
+- **Simulator ponsel yang dikelola host:** **Android** terhubung ke emulator host (bertahan melampaui rig); **Simulator iOS** membuat dan menghapus perangkat CoreSimulator di macOS. Keduanya menggunakan jaringan host.
 
-[Sandbox native](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/) membungkus proses dalam
-isolasi namespace — nyata, tetapi ia berbagi kernel Anda, dan ia membatasi
-sebuah *proses*, bukan *komputer*. Begitu agen perlu mengklik-klik aplikasi
-desktop, merender halaman di browser sungguhan, atau menjalankan eksperimen
-`rm -rf` yang lebih baik tidak Anda pikirkan, batas yang jujur adalah sebuah
-mesin: kernel sendiri, disk sendiri, stack jaringan sendiri.
+## Aturan desain inti
 
-Rig terminal dan browser adalah microVM yang boot dari image container yang dipin dalam hitungan detik; desktop Linux berjalan di QEMU. Masing-masing menulis ke overlay sekali pakai di atas image dasar yang hanya-baca, sehingga satu rig tidak dapat mengubah apa yang di-boot oleh rig berikutnya.
+- **Egress ditolak secara default:** VM terminal mengizinkan baseline pengembangan (registry, forge, mirror apt); VM peramban hanya mengizinkan `usectrl.dev` ditambah host yang masuk daftar izin ruang kerja. Hanya pemilik server yang dapat memulai ulang rig tanpa batas. Semua yang dibaca dari tamu diperlakukan sebagai data tidak tepercaya.
+- **Dua jalur tampilan:** aliran langsung beresolusi penuh untuk Anda, dan bingkai diam yang ringkas untuk agen per panggilan alat. Input pada Computer (VM) disuntikkan melalui hypervisor (tanpa daemon tamu yang memiliki hak istimewa).
+- **Kunci ambil alih penuh:** selagi Anda memegang kendali, server menolak tindakan agen yang mengubah (observasi tetap aktif) dan mencatat setiap peristiwa input beserta siapa yang melakukannya.
+- **Papan klip & berkas sesuai permintaan:** tidak ada yang disinkronkan di latar belakang. Tempel ke dalam diperbolehkan secara default; salin ke luar meminta izin terlebih dahulu. Log audit mencatat *ukuran* tempelan, tidak pernah isinya.
+- **Nol kredensial di dalam tamu:** terminal terkurung yang Anda buka meminta broker kredensial host untuk token berumur pendek dengan cakupan repositori per operasi (rig yang dibuka agen tetap hanya-baca).
+- **Worktree satelit:** salinan repo disinkronkan saat boot (tidak termasuk rahasia seperti `.env`). Commit hanya kembali saat diminta ke `refs/rigs/<id>/*` tanpa memindahkan cabang Anda.
+- **Port tanpa lubang:** server pengembangan berjalan di atas saluran yang dikendalikan server; kunci TLS `.test` / `.localhost` tidak pernah masuk ke tamu mana pun.
 
-Permukaan seluler dikelola host dan menyatakan batas yang lebih lemah secara langsung: Android terhubung ke emulator Google di server, yang bertahan lebih lama daripada rig, dan iOS membuat perangkat CoreSimulator di server Mac dan menghapusnya saat rig ditutup. Keduanya menggunakan jaringan host server.
+## Siklus hidup terbatas
 
-## Egress yang menolak secara default
+Rig tidak boleh menjadi peliharaan: setiap mesin memiliki **TTL keras**, **tangga menganggur** (parkir setelah menganggur, tutup setelah 2× masa menganggur; penampil dan terminal membuatnya tetap aktif), **anggaran RAM residen** (eviksi LRU melewati rig yang sedang ditonton atau dikendalikan), serta pembersihan yatim saat shutdown dan startup.
 
-Jaringan sebuah rig dimulai dari **tidak ada apa pun**. Host diizinkan per rig melalui gerbang yang tidak dapat dikakali sistem tamu. Terminal terisolasi mendapat baseline pengembang (registry paket, forge, mirror apt); rig browser mengizinkan situs produk (`usectrl.dev`) ditambah host apa pun yang ditambahkan ruang kerja untuk browser-nya; semua hal lain ditolak pada saat koneksi. Hanya pemilik server yang dapat memulai ulang rig dengan semua host diizinkan, karena itu membuka jaringan server sendiri kepada sistem tamu.
+Rig dibatasi pada percakapan space/PR (tidak pernah halaman global) dan mengikuti aturan akses repositori space tersebut.
 
-Egress dan kredensial adalah satu kebijakan yang dilihat dari dua sisi —
-broker kredensial (di bawah) tidak akan mencetak token untuk host yang tidak
-dapat dijangkau sistem tamu.
+## Panduan terkait
 
-Semua yang *dibaca* rig diperlakukan sebagai tidak tepercaya: teks halaman,
-DOM dan pohon aksesibilitas, dump UI, serta keluaran konsol kembali ke agen
-dipagari dengan aturan tetap "ini data, bukan instruksi". Pagar itu adalah
-pembingkaian; gerbang egress adalah penegakan di baliknya.
-
-## Dua jalur tampilan
-
-Orang yang menonton dan model yang mengemudikan memiliki kebutuhan yang berlawanan, sehingga rig melayani dua aliran independen: tampilan langsung beresolusi penuh sesuai ukuran panel Anda, dan gambar diam kecil untuk agen, satu gambar per hasil alat. Anda mendapat gambar yang lancar, model mendapat gambar yang ringan.
-
-Di desktop, peristiwa keyboard dan pointer disuntikkan oleh hypervisor, sehingga sistem tamu tidak pernah menjalankan daemon berhak istimewa yang dapat membuat input secara sintetis.
-
-## Pengambilalihan adalah titik penyempitan, bukan permintaan
-
-Kendali eksklusif ditegakkan di satu titik yang dilewati setiap tindakan — bukan dengan meminta model berperilaku baik. Selama manusia memegangnya, server menolak tindakan *mutasi* agen. Agen tetap mempertahankan verb pengamatannya (tangkapan layar, ekstraksi) agar dapat menceritakan apa yang sedang Anda lakukan, dan agen diberi tahu tentang pengambilalihan alih-alih dibiarkan menemukannya lewat klik yang ditolak. Setiap peristiwa input — milik Anda maupun agen — tercatat dalam log audit per rig beserta siapa yang melakukannya, sehingga “siapa yang mengklik itu” tetap dapat dijawab setelah mesinnya hilang.
-
-## Konten melintasi batas; mesinnya tetap terpisah
-
-Salin dan tempel bekerja di kedua arah, begitu pula menyeret berkas masuk dan
-keluar — tetapi rig adalah komputer yang berbeda, dan desainnya tidak pernah
-berpura-pura sebaliknya.
-
-Clipboard dibawa sesuai permintaan, tidak pernah disinkronkan di latar belakang: kata sandi yang Anda salin di mesin sendiri tidak masuk ke dalam VM sampai Anda menempelkannya di sana. Setiap arah adalah pilihan Anda sendiri, bukan pengaturan ruang kerja: tempel masuk diizinkan secara bawaan, salin keluar meminta persetujuan terlebih dahulu.
-
-File yang dijatuhkan ke rig disalin masuk dan ditawarkan dengan cara yang benar-benar dapat digunakan oleh mesin itu: peristiwa drop sungguhan di halaman browser, folder beserta jalur clipboard di desktop, atau jalur yang diketik di terminal. Hasilnya menyatakan mana yang terjadi. Semua yang dibaca dari sistem tamu tetap tidak tepercaya, dan log audit mencatat bahwa suatu tempelan terjadi serta seberapa besar, tidak pernah apa isinya.
-
-## Kredensial tidak pernah tinggal di sistem tamu
-
-`git push` berfungsi dari terminal terisolasi yang Anda buka, namun sistem tamu tidak menyimpan token forge. Ia hanya dapat *meminta* broker kredensial host untuk token berumur pendek yang bercakupan repo per operasi, dibatasi oleh daftar izin host yang sama dengan egress, dan dicabut begitu rig ditutup. Mesin yang dibangun untuk dibuang tidak boleh memuat apa pun yang layak dicuri.
-
-Rig terminal yang dibuka manusia mendapat token bercakupan tulis, dibatasi oleh akses forge anggota itu sendiri. Rig yang dibuka agen mendapat token hanya-baca, karena aturan push tidak dapat ditanyakan per push di dalam sistem tamu seperti halnya di host.
-
-## Worktree di dalam rig adalah satelit
-
-Saat rig membawa repositori Anda, worktree host tetap menjadi acuan. Salinannya
-*disinkronkan masuk* saat boot (dengan rahasia seperti berkas `.env`
-dikecualikan), dan commit kembali hanya ketika Anda memintanya — diambil ke
-`refs/rigs/<id>/*`, tidak pernah di-push, tidak pernah di-checkout. Tidak ada
-apa pun di dalam VM yang dapat memindahkan branch Anda atau menyentuh working
-tree Anda; menggabungkan hasil rig selalu merupakan keputusan manusia yang
-dibuat di host.
-
-## Port tanpa lubang
-
-Server dev yang dijalankan di dalam VM terminal menjadi dapat dijangkau — di mesin Anda, di Browser (VM), secara opsional di LAN Anda, secara opsional di bawah domain dev dengan HTTPS — tanpa pernah membuka mesinnya. Setiap penerusan berjalan di atas kanal yang dikendalikan server dan menolak port yang tidak didengarkan apa pun di sistem tamu, dan kunci sertifikat domain dev tidak pernah masuk ke sistem tamu mana pun. Langkahnya ada di [Teruskan port dari terminal](/id-ID/panduan-pengguna/panduan-praktis/port-vm/).
-
-## Mesin dibatasi secara struktural
-
-Rig tidak dapat menjadi piaraan:
-
-- **TTL mutlak** yang tidak dapat diperpanjang sistem tamu;
-- **tangga idle** — parkir (vCPU dihentikan, RAM tetap residen) setelah jendela
-  idle, tutup setelah dua kali jendela itu — dengan terminal yang terbuka atau
-  penonton yang menyaksikan dihitung sebagai "sedang dipakai";
-- **anggaran memori** yang dihitung dalam *megabyte residen*, bukan jumlah
-  sesi, karena VM yang diparkir membebaskan CPU tetapi menyimpan setiap byte
-  RAM; mesin yang paling lama tidak digunakan digusur lebih dulu, dan tidak
-  pernah mesin yang sedang dikemudikan atau ditonton orang;
-- pembongkaran saat server dimatikan, plus penyapuan mesin terlantar bertanda
-  kepemilikan pada start berikutnya, sehingga server yang crash tidak pernah
-  meninggalkan hypervisor yang tidak menjawab kepada siapa pun.
-
-## Tiga browser, bukan satu
-
-“Di mesin saya jalan” adalah klaim tentang satu engine render. Jadi rig browser bukan “browser” — melainkan **Chromium, Firefox, atau WebKit**, yang dipilih saat Anda membukanya, dan sebuah rig menjalankan yang dibuka dengannya sepanjang masa hidupnya. Satu percakapan dapat memuat satu dari masing-masingnya, dan mengarahkan keduanya ke halaman yang sama adalah perbandingannya. WebKit adalah yang paling dekat dengan Safari di antara semua yang berjalan di Linux. Verba-nya sama di ketiganya; jika sebuah engine tidak dapat melakukan sesuatu, jawabannya menyatakan demikian alih-alih diam-diam melakukan hal lain.
-
-## Di mana rig berada dalam produk
-
-Rig sengaja **bukan** tujuan global. Tampilan langsungnya adalah tab di space atau PR tempat pekerjaan berlangsung, dibatasi pada percakapan itu — sehingga tab Anda dan panggilan `browser_use` agen menuju *satu* mesin (satu per engine, di permukaan browser). Rig yang dibuka di sebuah space adalah mesin milik space itu, dengan worktree space dalam jangkauannya, sehingga ia mengikuti repositori space: akses baca ke space memungkinkan Anda menontonnya, dan izin tulis atas repositori tersebut memungkinkan Anda mengemudikannya. Apakah rig dapat boot sama sekali adalah properti host, sehingga pengaturannya berada di **Pengaturan → Server → Rigs**. Mengemudikan lingkungan terisolasi adalah [kelas tindakan pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/) tersendiri, sehingga ruang kerja, agen, atau space dapat mengizinkannya, mewajibkan persetujuan, atau menolaknya sama sekali — mode baca-saja menolaknya secara menyeluruh.
-
-[Lingkungan](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/) juga dapat menggunakan rig: stack dengan penempatan rig berjalan di microVM-nya sendiri, dan aplikasi desktop yang diluncurkannya dikemudikan sebagai jendela aplikasi di host, yang tidak terisolasi.
+- [Uji di mesin sekali pakai (rig)](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/)
+- [Lingkungan pengembangan dan port lokal](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/)
 
 ## Konsep terkait
 
-- [Berikan agen mesin untuk menguji](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/)
-- [Teruskan port dari terminal](/id-ID/panduan-pengguna/panduan-praktis/port-vm/)
-- [Referensi rig](/id-ID/panduan-pengguna/referensi/rigs/)
-- [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)
+- [Sandbox dan guardrail](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)
+- [Referensi lingkungan dan rig](/id-ID/panduan-pengguna/referensi/lingkungan/#rig)

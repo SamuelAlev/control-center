@@ -1,100 +1,58 @@
 ---
-title: Write documents and canvases
-description: Create Markdown documents and canvas boards, nest and share them, restore an earlier version and hand one to an agent.
+title: Documents and canvases
+description: Write Markdown docs, sketch on whiteboard canvases, organise sub-pages, share with people or agents, and restore history.
 slug: en-GB/manual/guides/documents
-sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+sourceHash: 497ca77ab73e7fc3459e03b0bce515ed64b5480f
 ---
 
-**Documents** in the sidebar holds the workspace's text documents and canvas
-boards. A document is private to you until you share it, and a workspace admin
-cannot open it either. Documents are in the desktop and web apps.
+Use **Documents** in the sidebar to write specs, notes, and plans in Markdown, or sketch architecture and flows on whiteboard **canvases**. Documents are available in the desktop and web apps.
 
-## Create a document
+New documents start private to you (even workspace admins cannot open them) until you share them.
+
+## Create a document or canvas
 
 1. Open **Documents** in the sidebar.
-2. Click **New** and pick **New document** or **New canvas**.
-3. Click the title to rename it, and the icon beside it to pick an icon or an
-   emoji.
+2. Click **New** and choose **New document** or **New canvas**.
+3. Click the title to rename it, and the icon beside it to pick an icon or emoji.
 
-Changes save as you type. When someone else changes the same document at the
-same moment, you choose between **Keep my version** and **Load latest version**.
-
-The hub's tabs are **Recent**, **My documents** and **Shared with me**. Search
-matches titles and text. **Pin to Documents** in a document's `…` menu keeps it
-at the top of the hub for you; **Favorite** stars it.
+Changes save automatically. If two people edit at the same moment, choose **Keep my version** or **Load latest version**. Browse via **Recent**, **My documents**, and **Shared with me**, or use **Pin to Documents** and **Favorite** from the `…` menu.
 
 ## Write a text document
 
-- Switch between **Edit**, **Split** and **Preview** in the toolbar.
-- Type `/` for headings, lists, checklists, code blocks,
-  quotes, callouts, tables and dividers.
-- Add an image with **Insert image**, by dropping a file on the editor or, in
-  the desktop app, by pasting it.
+- Switch between **Edit**, **Split**, and **Preview** in the toolbar.
+- Type `/` to insert headings, lists, checklists, code blocks, quotes, callouts, tables, and dividers.
+- Add images with **Insert image**, drag-and-drop, or paste (desktop).
 
-## Draw on a canvas
+## Sketch on a canvas
 
-A canvas is a whiteboard with shapes, arrows, lines, text, freehand drawing and
-images. Select elements to style, align, group, lock or link them.
+A canvas supports shapes, arrows, lines, text, freehand drawing, colors (**Fill**), grouping, alignment, locking, and links.
 
-To export a board, open the `…` menu → **Download** and pick **Export PNG
-(.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** or **Download Markdraw
-(.markdraw)**. A text document downloads as Markdown.
+- Drop an image, video, or PDF (up to 24 MB) directly onto the board. Videos play inline and PDFs paginate in place.
+- Use **Embed** to frame a live web page.
+- Export from `…` → **Download** as **PNG**, **SVG**, **PDF**, or **JSON Canvas** (`.canvas`). Text documents export as Markdown.
 
-## Organise pages
+## Organise, restore, and delete
 
-- **Add page** under a document's title, or **Add document page** in its `…`
-  menu, creates a sub-page. Pages nest up to 16 levels.
-- **Move to** puts a document under another one, or back to **My documents (top
-  level)**. **Remove from parent document** does the latter in one step.
-- **Duplicate** copies a document.
+- **Sub-pages:** click **Add page** under a title (or **Add document page** in `…`) to nest up to 16 levels. Sub-pages inherit view/edit access from their parent; sharing and deletion stay with their own owners.
+- **Move & duplicate:** use **Move to** (or **Remove from parent document**) and **Duplicate**.
+- **Version history:** open `…` → **Show document history**, preview any revision, and click **Restore revision** (saves as a new revision, nothing is lost).
+- **Delete & restore:** **Delete** moves a document to **Recently deleted** (accessible from the hub menu). Restore it there or **Delete permanently**.
 
-A sub-page can be opened and edited by everyone who can open and edit its
-parent. Sharing and deleting it stay with its own owners.
-
-## Restore an earlier version
-
-1. Open the `…` menu → **Show document history**.
-2. Select a revision to preview it, with who made it.
-3. Click **Restore revision**. The old content comes back as a new revision, so
-   nothing is lost. You need edit access.
-
-## Share a document
+## Share with teammates and agents
 
 1. Click **Share** on the document.
-2. Pick a person, an agent or a team, choose **Viewer**, **Editor** or
-   **Owner**, and add them. A team can be a viewer or an editor, not an owner.
-3. To open it to everyone, turn on **Workspace members** and pick view or edit.
-   The workspace's agents are included.
+2. Add a person, agent, or team as **Viewer**, **Editor**, or **Owner** (teams can be Viewer or Editor).
+3. Or toggle **Workspace members** (includes workspace agents) for view or edit access.
 
-Only an owner shares, moves or deletes a document, and the last owner cannot be
-removed. **Copy link** copies a link that opens the document for anyone who has
-access. For what each role allows, see
-[Sharing documents, folders and spaces](/en-GB/manual/concepts/authorisation/#sharing-documents-folders-and-spaces).
+Use **Copy link** to share a direct link. Only owners share, move, or delete a document, and the last owner cannot be removed.
 
-## Delete and restore a document
-
-**Delete** in the `…` menu moves a document to **Recently deleted**, which you
-reach from the hub's menu (**View recently deleted documents**). Its owners
-**Restore** it from there, or **Delete permanently**, which also deletes its
-history and cannot be undone. A restored sub-page whose parent is gone comes
-back at the top level.
-
-## Give a document to an agent
-
-Type `@` in the composer and pick a document to attach it to your message. The
-agent gets its text; a canvas goes as a picture to an agent whose model reads
-images, and as its source otherwise.
-
-Agents can also list, read, create, edit and delete documents themselves, but
-only those shared with them. A document an agent creates is owned by it and by
-the person who started the run. See
-[Document tools](/en-GB/manual/reference/mcp-tools/#document-tools).
+To hand a document to an agent in chat, type `@` in the composer and attach it. Text documents pass Markdown; canvases pass an image if the agent's model reads images, or raw source otherwise. Agents can also read, create, edit, and delete documents shared with them (see [MCP and built-in agent tools](/en-GB/manual/reference/mcp-tools/#skills-plans-artefacts-and-documents)).
 
 ## Related guides
 
-- [Use spaces](/en-GB/manual/guides/spaces/)
-- [Chat with an agent](/en-GB/manual/guides/chat-with-agent/)
+- [Spaces and conversations](/en-GB/manual/guides/spaces/)
+- [Skills and workspace memory](/en-GB/manual/guides/manage-skills/)
 
 ## Related concepts
 
-- [Authorization](/en-GB/manual/concepts/authorisation/)
+- [Permissions, roles, and SSO](/en-GB/manual/concepts/authorisation/)

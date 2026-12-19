@@ -1,103 +1,96 @@
 ---
 title: Instalace
-description: Použij Control Center v prohlížeči nebo nainstaluj aplikaci pro počítač, nastav backend agenta a vyber, kde poběží jeho server.
+description: Nainstaluj Control Center na macOS, Windows nebo Linux, nebo ho používej v prohlížeči.
 slug: cs-CZ/prirucka/instalace
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center běží dvěma způsoby: jako **webová aplikace** na [app.usectrl.dev](https://app.usectrl.dev), kde není co stahovat, nebo jako **aplikace pro počítač**, kterou si nainstaluješ. Je to tatáž aplikace. Rozdíl je v tom, kde běží server: počítačová aplikace ho za tebe může spustit, webová aplikace ne.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Použij ho v prohlížeči
+Control Center běží jako **desktopová aplikace** (která může za tebe hostovat server) nebo jako **webová aplikace** na [app.usectrl.dev](https://app.usectrl.dev) připojená k serveru, který provozuješ. Obě zobrazují stejnou aplikaci.
 
-Otevři [app.usectrl.dev](https://app.usectrl.dev) a připoj ho k serveru, který provozuješ:
+Stáhni každý artefakt vydání z [vydání na GitHubu](https://github.com/SamuelAlev/control-center/releases).
 
-- **Na vlastním počítači**: spusť `cc_server` a připoj se na `ws://localhost:9030`. Certifikát ani tunel nejsou potřeba a tvá data neopustí tvůj počítač.
-- **Na jiném počítači**: server musí být dostupný přes `wss://` s důvěryhodným certifikátem. Viz [Spuštění serveru bez rozhraní](/cs-CZ/prirucka/navody/spusteni-headless-serveru/).
+<Tabs>
+  <TabItem label="macOS">
+    **Požadavky:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, ~200 MB na disku (plus místo pro lokální modely a kopie repozitářů).
 
-Pak postupuj podle [Připojení ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/). Několik funkcí potřebuje nativní okno a zůstává jen v počítačové aplikaci; viz [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/#klienti).
+    Stáhni `Control-Center-<version>-arm64.dmg`, otevři ho a přetáhni Control Center do **Applications**. Je podepsaný a notarizovaný Applem.
 
-## Systémové požadavky na počítači
+    Mac s procesorem Intel nemá předpřipravené stažení; viz [sestavení ze zdroje](#build-from-source) níže.
+  </TabItem>
+  <TabItem label="Windows">
+    **Požadavky:** Windows 10+, x64 nebo ARM64, Git, ~200 MB na disku.
 
-| Požadavek    | macOS                                                         | Windows      | Linux                                                              |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| Verze systému | macOS 13+ (Ventura)                                          | Windows 10+  | Ubuntu 22.04+ nebo jiná distribuce s glibc 2.35+ a GTK 3           |
-| Architektura | Apple Silicon (arm64)                                         | x64, ARM64   | x86_64                                                             |
-| Git          | Povinné                                                       | Povinné      | Povinné                                                            |
-| Místo na disku | ~200 MB pro aplikaci a k tomu datový adresář serveru        | ~200 MB      | ~200 MB                                                            |
+    - **Instalátor (doporučeno):** `Control-Center-<version>-x64-setup.exe` (nebo `arm64-setup.exe`)
+    - **Přenosný zip:** `Control-Center-<version>-windows-x64.zip` (nebo `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Požadavky:** Ubuntu 22.04+, Debian 12+, Fedora 36+, nebo libovolná distribuce x86_64 s glibc 2.35+ a GTK 3, Git, ~200 MB na disku.
 
-Macy s procesorem Intel nemají předpřipravené stažení. Místo toho
-[sestav ze zdroje](#sestav-ze-zdroje).
+    - `Control-Center-<version>-x86_64.AppImage` (podporuje [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-Datový adresář serveru roste víc než aplikace: při prvním spuštění stáhne modely pro vkládání, rozpoznávání mluvčích a řeč na zařízení (několik set megabajtů) a každá konverzace s agentem dostane vlastní kopii repozitářů, se kterými pracuje. Záznam schůzek a diktování začnou fungovat až po příštím restartu serveru, jakmile se řečový model stáhne.
+    Pro zvuk (přehrávání schůzek, zvonky, zvukové krajiny a zvuk stanic) nainstaluj `libmpv` (`libmpv1` na Ubuntu 22.04, `libmpv2` na novějším Ubuntu nebo Debianu, `mpv-libs` na Fedoře). Bez něj zůstanou ovládací prvky zvuku skryté.
+  </TabItem>
+  <TabItem label="Prohlížeč">
+    Otevři [app.usectrl.dev](https://app.usectrl.dev) a připoj se ke svému serveru:
 
-## Stažení
+    - **Na stejném počítači:** spusť `cc_server` a připoj se na `ws://localhost:9030` (certifikát není potřeba).
+    - **Na jiném počítači:** zpřístupni server přes `wss://` s důvěryhodným certifikátem. Viz [Vlastní hostování serveru](/cs-CZ/prirucka/navody/spusteni-headless-serveru/).
 
-Všechny artefakty níže jsou z [vydání na GitHubu](https://github.com/SamuelAlev/control-center/releases).
+    Některé funkce na úrovni operačního systému zůstávají jen na desktopu; viz [Architektura a nasazení](/cs-CZ/prirucka/koncepty/architektura/#desktop-web-a-telefon).
+  </TabItem>
+  <TabItem label="Samostatný server">
+    Pro stroj, který běží trvale, použij binárky headless serveru nebo kontejnerové obrazy:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (vyžaduje glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - Obrazy GHCR: `cc-server`, `cc-webapp` a `cc-remote`
 
-Stáhni `Control-Center-<version>-arm64.dmg`, otevři ho a přetáhni Control Center do Applications. Sestavení je podepsané a notarizované Applem, takže se otevírá normálně.
+    Viz [Vlastní hostování serveru a pracovních uzlů flotily](/cs-CZ/prirucka/navody/spusteni-headless-serveru/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: instalátor pro jednoho uživatele.
-- `Control-Center-<version>-windows-x64.zip`: přenosný zip.
-- `Control-Center-<version>-arm64-setup.exe`: instalátor pro jednoho uživatele.
-- `Control-Center-<version>-windows-arm64.zip`: přenosný zip.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Obě běží na Ubuntu 22.04 nebo novějším (Debian 12, Fedora 36 a novější). Zvuk (přehrávání schůzek, zvuková krajina, zvuk stanic a tóny oznámení) potřebuje systémové libmpv (`libmpv1` na Ubuntu 22.04, `libmpv2` na novějším Ubuntu a Debianu, `mpv-libs` na Fedoře); bez něj se aplikace spustí s těmi ovládacími prvky schovanými.
-
-### Samostatný server
-
-Každé vydání veze i samotný headless server:
-`cc_server-<version>-macos-arm64.tar.gz`,
-`cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`,
-`cc_server-<version>-windows-arm64.zip`, a vedle toho obrazy `cc-server`,
-`cc-webapp` a `cc-remote` na GHCR. Viz
-[Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/).
-
-Linuxový archiv potřebuje glibc 2.35 nebo novější, stejně jako aplikace. Na starší distribuci použij místo toho obraz `cc-server`.
+:::note[Místní stahování modelů]
+Při prvním spuštění server stáhne modely pro vkládání, rozpoznávání mluvčích a řeč na zařízení (několik set MB). Záznam schůzek a diktování se aktivuje při dalším restartu, až se řečový model dokončí stahování.
+:::
 
 ## První spuštění
 
-Při prvním spuštění aplikace pro počítač zobrazí **Vítejte v Control Center**. Tlačítko nastavení v rohu mění jazyk a motiv.
+Na obrazovce **Vítejte v Control Center** vyber, jak začít (jazyk a motiv změníš v rohu přes ikonu nastavení):
 
-- **Spustit v této aplikaci**: aplikace spustí svůj vlastní server na tomto stroji. Nic dalšího nenastavuješ. Tohle je nastavení, s nímž počítá [rychlý start](/cs-CZ/prirucka/rychly-start/).
-- **Připojit k serveru**: připoj se k `cc_server` běžícímu jinde pomocí jeho URL a pozvánkového kódu nebo párovacího klíče. Viz [Připojení ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/).
-- **Vložit párovací odkaz**: vlož odkaz pozvánky nebo párovací odkaz. Dialog ukáže,
-  ke kterému serveru odkaz vede, a připojí se, až když klikneš na **Připojit**.
+- **Spustit v této aplikaci:** spustí lokální server na tvém počítači. Nejlepší pro začátek.
+- **Připojit k serveru:** zadej URL vzdáleného `cc_server` a kód pozvánky nebo párovací klíč.
+- **Vložit párovací odkaz:** zobrazí náhled cílového serveru a připojí se, až klikneš na **Připojit**.
 
-Zatímco server startuje, připojuje se nebo stahuje své modely, ukazuje plovoucí panel **Aktivita serveru** průběh. Krok, který selže, tam ponechá **Technické podrobnosti**, s **Zopakovat** tam, kde ho lze zopakovat. Servery si můžeš přidat nebo přepnout později v **Nastavení → Server → Připojení a stav**.
+Plovoucí panel **Aktivita serveru** sleduje spuštění a stahování modelů, s **Technickými podrobnostmi** a **Zopakovat**, pokud něco selže. Servery můžeš přepnout později v **Nastavení → Server → Připojení a stav**.
 
-Tlačítko **Nápověda** v dolní části postranního panelu otevře **Klávesové zkratky**, **Co je nového** (poznámky k vydání), **Diagnostika a soukromí**, **Vytvořit issue na GitHubu** pro nahlášení problému a verzi, která otevře **O aplikaci**.
+## Připoj agentský backend a hostitele kódu
 
-## Aktualizace
-
-Na macOS a Windows aplikace kontroluje aktualizace krátce po startu a pak jednou denně, a nikdy nepřeruší nahrávání schůzky. Chceš-li zkontrolovat hned, použij **Zkontrolovat aktualizace** v **Nastavení → Server → Údržba**, pod **O aplikaci**; na Linuxu se otevře stránka vydání a AppImage se může aktualizovat na místě pomocí [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). Poprvé, když otevřeš novou verzi, **Co je nového** ukáže její poznámky k vydání. Samostatný server se aktualizuje příkazem `cc_server update`; kontejner stažením novějšího obrazu.
-
-## Backend agenta
-
-Agenti běží přes jeden ze dvou adaptérů. **Control Center (built-in)** nic instalovat nemusí: připoj poskytovatele modelů v **Nastavení → Server → Poskytovatelé modelů**. **Claude Code** obaluje CLI `claude`, které musí být na `PATH` stroje, na kterém běží server (`npm install -g @anthropic-ai/claude-code`). Viz [Správa adaptérů a modelů](/cs-CZ/prirucka/navody/adaptery/).
-
-## Přihlášení na GitHub
-
-Tvoje přihlášení ke GitHubu je uložené na serveru pod tvým účtem, takže ho používá každé zařízení, ze kterého se přihlásíš. Úvodní nastavení se na něj zeptá; později je v **Nastavení → Vy → Profil**, v **Hostování kódu**. GitLab a Bitbucket přijímají osobní token na téže kartě. Viz [Nastavení integrace s GitHubem](/cs-CZ/prirucka/navody/integrace-github/) a [Připojení hostitele kódu](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/).
+- **Agentský backend:** **Control Center (built-in)** funguje bez instalace CLI; stačí se přihlásit k poskytovateli modelů v **Nastavení → Server → Poskytovatelé modelů**. Pro použití **Claude Code** nainstaluj CLI na počítač se serverem (`npm install -g @anthropic-ai/claude-code`) a stiskni **Obnovit**. Viz [Poskytovatelé modelů a adaptéry](/cs-CZ/prirucka/navody/adaptery/).
+- **Hostování kódu:** přihlas se ke GitHubu během úvodního nastavení, nebo v **Nastavení → Vy → Profil → Hostování kódu**. GitLab a Bitbucket používají osobní token na stejné kartě. Viz [GitHub, GitLab a Bitbucket](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/).
 
 ## Ověř nastavení
 
-1. **Nastavení → Server → Poskytovatelé modelů** vypíše oba adaptéry. Claude Code je nalezený, když je jeho CLI na `PATH` hostitele serveru. Když chybí, stiskni **Obnovit**.
-2. **Nastavení → Pracovní prostor → Repozitáře** vypíše repozitáře tohoto pracovního prostoru a **Přidat repozitář** prochází složky hostitele serveru.
-3. **Nastavení → Pracovní prostor → Agenti** vypíše šest agentů, které založil tvůj první pracovní prostor, každého s **Adaptérem** a **Modelem**.
-4. **Nastavení → Server → Údržba**, pod **Diagnostika a soukromí**, hlásí backendy sandboxu, které tenhle hostitel nabízí, stav embeddingového modelu a logování.
+1. **Nastavení → Server → Poskytovatelé modelů** ukazuje tvé adaptéry (Claude Code se označí jako nalezený, když je jeho CLI na `PATH` serveru).
+2. **Nastavení → Pracovní prostor → Repozitáře** vypisuje zaregistrované repozitáře a umožňuje procházet složky serveru.
+3. **Nastavení → Pracovní prostor → Agenti** vypisuje šest přednastavených agentů, každého s adaptérem a modelem.
+4. **Nastavení → Server → Údržba → Diagnostika a soukromí** ukazuje podporu sandboxu, stav embedding modelu a logy.
 
-## Sestav ze zdroje
+Tlačítko **Nápověda** ve spodní části postranního panelu nabízí **Klávesové zkratky**, **Co je nového**, **Diagnostika a soukromí**, **Vytvořit issue na GitHubu** a **O aplikaci**.
 
-Každý příkaz Flutter a Dart jde přes [fvm](https://fvm.app). Nativní knihovny jsou povinné; sestavení bez nich se nespustí.
+## Aktualizace
+
+- **macOS a Windows:** automaticky kontroluje krátce po spuštění a pak denně (nikdy nepřeruší nahrávání). Ruční kontrola: **Nastavení → Server → Údržba → O aplikaci → Zkontrolovat aktualizace**.
+- **Linux:** otevře stránku vydání (nebo aktualizuje AppImage přes AppImageUpdate).
+- **Samostatný server / Docker:** spusť `cc_server update`, nebo stáhni novější obraz.
+
+<details>
+<summary>Sestavení ze zdroje</summary>
+
+Každý příkaz Flutter a Dart používá [fvm](https://fvm.app). Nativní knihovny jsou povinné; aplikace se bez nich nespustí.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -110,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Na macOS potřebuje zabezpečené úložiště aplikaci podepsanou týmem Apple; stačí bezplatné Apple ID, viz [podepisování pro místní vývoj](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Pro headless server spusť `scripts/build_server.sh` po přípravě nativních knihoven. Pro webové klienty použij `scripts/build_web.sh` (`--target remote` pro telefonní aplikaci).
+Na macOS zabezpečené úložiště vyžaduje podepsání týmem Apple (stačí bezplatné Apple ID; viz [podepisování pro místní vývoj](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)). Pro headless server použij `scripts/build_server.sh` a pro webová sestavení `scripts/build_web.sh` (`--target remote` pro telefonní aplikaci).
+
+</details>

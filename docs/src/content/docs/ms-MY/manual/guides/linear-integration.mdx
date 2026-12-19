@@ -1,104 +1,50 @@
 ---
-title: Sediakan integrasi Linear
-description: Log masuk ke Linear, sambungkan automasi Linear ruang kerja, dan pilih Linear sebagai pembekal tiket untuk tiket baharu.
+title: Linear dan penjejak luaran
+description: Sambung Linear untuk tindakan peribadi dan automasi ruang kerja, atau simpan tiket setempat dalam Control Center.
 slug: ms-MY/manual-pengguna/panduan-cara/integrasi-linear
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-Linear mempunyai dua identiti dalam Control Center, dan kedua-duanya ialah log masuk pelayar: milik anda, untuk perkara yang anda lakukan, dan app Control Center ruang kerja, untuk perkara yang dilakukan ejen dan pipeline. Anda tidak memerlukan mana-mana daripadanya untuk tiket yang disimpan dalam Control Center itu sendiri; lihat [Cipta dan urus tiket](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/).
+Secara lalai, tiket disimpan setempat dalam Control Center (**Setempat**). Untuk menggunakan **Linear**, sambungkan kedua-dua log masuk peribadi anda (untuk tindakan yang anda ambil) dan automasi ruang kerja (untuk penyegerakan, pipeline dan ejen). Jira dan ClickUp disenaraikan dalam Tetapan tetapi belum tersedia lagi.
 
-## Prasyarat
+## Dayakan Linear untuk ruang kerja
 
-- Pelayan boleh mendaftar masuk orang ke Linear: melalui Control Center Connect, atau dengan app Linear
-  pelayan itu sendiri ([Daftarkan app Linear anda sendiri](#daftarkan-app-linear-anda-sendiri)). Pemilik pelayan
-  memilih dalam **Tetapan → Pelayan → Daftar masuk tunggal**
-- Pentadbir ruang kerja, untuk memilih Linear sebagai pembekal tiket dan menyambungkan automasi Linear
+1. Pentadbir ruang kerja membuka **Tetapan → Ruang kerja → Integrasi → Tiket** dan menetapkan **Penyedia tiket** kepada **Linear**.
+2. Klik **Sambung Linear untuk automasi** dan luluskan apl untuk ruang kerja Linear anda dalam pelayar (isu dan ulasan automatik dipaparkan sebagai Control Center, bukan sebagai orang).
 
-## Pilih Linear untuk ruang kerja
+Jika pelayar memaparkan kod 8 aksara (Control Center Connect), taip kod itu ke dalam dialog atau biarkan pautan `control-center://` selesai secara automatik.
 
-1. Pergi ke **Tetapan → Ruang kerja → Integrasi** dan cari kad **Tiket**
-2. Tetapkan **Penyedia tiket** kepada **Linear**
+## Log masuk secara peribadi
 
-Tiket yang anda cipta mulai sekarang ialah tiket Linear. **Setempat** menyimpan tiket dalam pangkalan data pelayan ini dan menyembunyikan baris Linear. Jira dan ClickUp disenaraikan tetapi belum tersedia lagi.
+1. Buka **Tetapan → Anda → Profil → Tiket**.
+2. Klik **Log masuk ke Linear** dan luluskan dalam pelayar anda.
 
-## Log masuk ke Linear
+Tindakan Linear anda sendiri sentiasa menggunakan log masuk peribadi anda (tanpa alternatif kepada sesiapa pun). Ia berfungsi merentasi semua ruang kerja melainkan ruang kerja menggunakan apl log masuk sendiri. Ejen menulis ke Linear melalui alat Control Center, yang merujuk garis panduan **Tulis ke penjejak luaran** dahulu.
 
-Log masuk Linear anda sendiri ada di **Tetapan → Anda → Profil**, dalam kad **Tiket**:
+<details>
+<summary>Daftarkan aplikasi OAuth Linear anda sendiri (pelayan atau ruang kerja)</summary>
 
-1. Klik **Log masuk ke Linear**
-2. Luluskan dalam pelayar anda
-3. Dengan app Linear pelayan, dialog itu mengesannya sendiri. Melalui Connect, taip kod 8 aksara yang dipaparkan
-   pelayar, atau biarkan pelayar membuka Control Center melalui pautan `control-center://`
+**Peringkat pelayan (pemilik pelayan, di bawah `Use my own apps`):**
+1. Cipta apl OAuth di [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new).
+2. Tambah kedua-dua URL panggil balik daripada **Tetapan → Pelayan → Daftar masuk tunggal → Apl penyedia → Linear**: `<server origin>/oauth/linear/callback` dan `<server origin>/oauth/linear_app/callback`.
+3. Tampal **ID klien** (menggunakan PKCE, tiada rahsia klien). Secara pilihan tambah **Kunci API perkhidmatan** (`LINEAR_API_KEY` dalam `.env` pelayan, tidak sekali-kali dieksport dalam persekitaran shell) sebagai pengesahan automasi alternatif.
 
-Apa sahaja yang anda lakukan dalam Linear dari Control Center berjalan dengan log masuk ini dan tidak dengan
-yang lain. Jika anda belum log masuk, apl itu meminta anda log masuk dan bukannya bertindak bagi pihak orang lain.
+**Satu ruang kerja sahaja (admin):** di bawah **Tetapan → Ruang kerja → Integrasi → Control Center Connect**, pilih **Gunakan aplikasi saya sendiri**, klik **Terapkan**, kemudian isi kad **Apl Linear** dengan URL panggil balik dan **ID klien** (serta **Kunci API perkhidmatan** pilihan). Menukar ID klien akan log keluar semua orang dalam ruang kerja itu daripada Linear dan memutuskan sambungan automasi.
 
-Log masuk ini berfungsi dalam setiap ruang kerja pada pelayan, melainkan sesebuah ruang kerja mempunyai apl log masuk sendiri: ruang kerja itu mengekalkan log masuk Linear sendirinya. Kad itu menyatakan yang mana berlaku.
+</details>
 
-## Sambungkan automasi Linear
+## Pembetulan biasa
 
-Baris **Automasi Linear**, pada kad **Tiket** dalam **Tetapan → Ruang kerja → Integrasi**, ialah app Control Center ruang kerja dalam Linear. Penyegerakan tiket, pipeline dan
-ejen menulis dengannya, jadi isu dan komen automatik muncul sebagai Control Center dan bukannya sebagai seseorang.
-
-1. Pentadbir ruang kerja klik **Sambung Linear untuk automasi**
-2. Mereka meluluskan app untuk ruang kerja Linear dalam pelayar, seperti di atas
-
-Baris itu kemudian memaparkan "Disambungkan ke _ruang kerja Linear anda_". Hanya pentadbir ruang kerja boleh
-menyambung atau menyahsambungkannya.
-
-Ejen menulis tiket melalui alat Control Center sendiri, yang bertanya kepada peraturan **Tulis ke penjejak luaran** dahulu.
-
-## Daftarkan app Linear anda sendiri
-
-Gunakan aplikasi anda sendiri apabila anda memilih **Gunakan aplikasi saya sendiri**; di bawah Connect, aplikasi pelayan dan kunci API perkhidmatan kekal disimpan tetapi tidak digunakan.
-
-1. Cipta aplikasi OAuth di [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
-2. Tambah kedua-dua URL callback yang **Tetapan → Pelayan → Daftar masuk tunggal → Apl penyedia → Linear**
-   paparkan di bawah **Callback URLs**, tepat seperti itu: `<server origin>/oauth/linear/callback` dan
-   `<server origin>/oauth/linear_app/callback`
-3. Tampal **Client id** ke dalam blok Linear
-
-Tiada rahsia pelanggan: pelayan log masuk dengan PKCE.
-
-Blok yang sama menerima **Kunci API perkhidmatan** secara pilihan. Ia ialah kelayakan Linear pelayan itu sendiri
-untuk automasi dalam ruang kerja yang belum menyambungkan automasi Linear. Simpan dalam **Tetapan** atau dalam
-fail `.env` pelayan sebagai `LINEAR_API_KEY`: pelayan enggan bermula apabila `LINEAR_API_KEY` dieksport dalam
-persekitaran prosesnya.
-
-## Berikan satu ruang kerja app Linear sendiri
-
-Ruang kerja boleh log masuk ke Linear melalui app sendiri dan bukannya app pelayan. Hanya pentadbir atau pemilik ruang kerja boleh menyediakannya.
-
-1. Cipta app OAuth Linear seperti langkah di atas
-2. Buka **Tetapan → Ruang kerja → Integrasi**. Pada kad **Control Center Connect**, pilih **Gunakan aplikasi saya sendiri** dan klik **Terapkan**
-3. Di bawah Tiket, kad **Apl Linear** muncul. Tambahkan kedua-dua URL panggilan balik yang dipaparkannya di bawah **URL panggilan balik** ke app Linear, betul-betul seperti yang tertera
-4. Tampal **ID klien**, dan secara pilihan **Kunci API perkhidmatan** untuk automasi ruang kerja ini
-
-App ruang kerja ini menjawab setiap log masuk Linear dan permintaan automasi dalam ruang kerja ini, tanpa mengira cara pelayan mendaftar masuk orang. Ia tidak sekali-kali jatuh kembali kepada app pelayan atau Connect: sehingga ID klien ditetapkan, Linear dimatikan dalam ruang kerja ini dan kad itu menyatakan apa yang tiada. Kunci API perkhidmatannya hanya digunakan di sini; tanpanya, penyegerakan memerlukan **Sambung Linear untuk automasi**.
-
-Menukar aplikasi log masuk ruang kerja, atau menukar id pelanggan ruang kerja, mengeluarkan semua orang dalam ruang kerja ini daripada Linear dan memutuskan automasinya. Mereka log masuk semula melalui aplikasi baharu.
-
-## Penyelesaian masalah
-
-### Baris Linear memaklumkan log masuk belum disediakan
-
-Pelayan tiada app Linear sendiri mahupun Connect. Pemilik pelayan memilih salah satu dalam
-**Tetapan → Pelayan → Daftar masuk tunggal**. Jika ruang kerja menggunakan app sendiri, baris itu sebaliknya menyatakan persediaannya belum siap: pentadbir ruang kerja menambah ID klien pada kad **Apl Linear** dalam **Tetapan → Ruang kerja → Integrasi**.
-
-### Penyegerakan tiket gagal dengan ralat pengesahan
-
-Ruang kerja belum menyambungkan automasi Linear dan pelayan tiada kunci API perkhidmatan, jadi penyegerakan
-tiada kelayakan. Pentadbir ruang kerja klik **Sambung Linear untuk automasi**.
-
-### Sambungan automasi memaklumkan ruang kerja Linear telah disambungkan di tempat lain
-
-App Control Center untuk ruang kerja Linear itu telah disambungkan kepada pelayan Control Center yang lain.
+- **"Log masuk belum disediakan":** pemilik pelayan perlu memilih Connect atau mendaftarkan apl Linear di bawah **Tetapan → Pelayan → Daftar masuk tunggal** (atau admin ruang kerja melengkapkan kad **Apl Linear**).
+- **Ralat pengesahan penyegerakan:** klik **Sambung Linear untuk automasi** di bawah **Tetapan → Ruang kerja → Integrasi**.
+- **"Ruang kerja Linear disambungkan di tempat lain":** apl Control Center untuk ruang kerja Linear itu sudah dipautkan kepada pelayan lain.
 
 ## Panduan berkaitan
 
-- [Cipta dan urus tiket](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/)
-- [Sediakan integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/)
+- [Tiket dan projek](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/)
+- [GitHub, GitLab, dan Bitbucket](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/)
+- [Hoskan Control Center Connect](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-connect/)
 
 ## Konsep berkaitan
 
-- [Tiket dan delegasi](/ms-MY/manual-pengguna/konsep/tiket/)
+- [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/)

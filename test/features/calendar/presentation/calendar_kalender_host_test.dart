@@ -390,6 +390,90 @@ void main() {
       expect(bandHeight(tester) - gridTop(tester), lessThan(72));
     });
 
+    group('at the start of the day', () {
+      // 00:16: centring "now" would scroll before midnight, so the body rests
+      // at the very top — the one place the grid cannot scroll out from under
+      // the band.
+      final justPastMidnight = DateTime(2026, 3, 4, 0, 16);
+
+      Widget hostAt(CalendarViewMode mode, int count) {
+        return testWrap(
+          CalendarKalenderHost(
+            mode: mode,
+            focusedDate: justPastMidnight,
+            events: [for (var i = 0; i < count; i++) allDayEvent('e$i', day)],
+            now: justPastMidnight,
+            onOpenEvent: (_) {},
+          ),
+        );
+      }
+
+      for (final (mode, count) in [
+        (CalendarViewMode.week, 2),
+        (CalendarViewMode.week, 6),
+        (CalendarViewMode.day, 3),
+      ]) {
+        testWidgets('the grid starts below a $count-event band in ${mode.name} '
+            'view, so midnight is not buried under it', (tester) async {
+          await tester.pumpWidget(hostAt(mode, count));
+          await tester.pumpAndSettle();
+
+          expect(_bodyPosition(tester).pixels, 0);
+          if (mode == CalendarViewMode.week) {
+            expect(gridTop(tester), bandHeight(tester));
+          }
+          // No row of the strip is painted over the grid.
+          final bodyTop = tester.getTopLeft(find.byType(k.MultiDayBody)).dy;
+          for (final row in find.textContaining('Event e').evaluate()) {
+            final box = row.renderObject! as RenderBox;
+            expect(
+              box.localToGlobal(box.size.bottomLeft(Offset.zero)).dy,
+              lessThanOrEqualTo(bodyTop),
+            );
+          }
+        });
+      }
+
+      testWidgets('the grid slides under the band as it scrolls, back to the '
+          'resting height, and out again on the way back up', (tester) async {
+        await tester.pumpWidget(hostAt(CalendarViewMode.week, 1));
+        await tester.pumpAndSettle();
+        final resting = gridTop(tester);
+
+        await tester.pumpWidget(hostAt(CalendarViewMode.week, 3));
+        await tester.pumpAndSettle();
+        final overhang = bandHeight(tester) - resting;
+        expect(overhang, greaterThan(0));
+        expect(gridTop(tester), resting + overhang);
+
+        final position = _bodyPosition(tester);
+        position.jumpTo(overhang / 2);
+        await tester.pump();
+        expect(gridTop(tester), resting + overhang / 2);
+
+        position.jumpTo(300);
+        await tester.pump();
+        expect(gridTop(tester), resting);
+
+        position.jumpTo(0);
+        await tester.pump();
+        expect(gridTop(tester), resting + overhang);
+      });
+
+      testWidgets('folding the strip at the top of the day brings the grid up '
+          'with it', (tester) async {
+        await tester.pumpWidget(hostAt(CalendarViewMode.week, 3));
+        await tester.pumpAndSettle();
+        final open = gridTop(tester);
+
+        await tester.tap(find.bySemanticsLabel('Collapse all-day events'));
+        await tester.pumpAndSettle();
+
+        expect(gridTop(tester), lessThan(open));
+        expect(gridTop(tester), bandHeight(tester));
+      });
+    });
+
     testWidgets('events on different days share a row rather than stacking', (
       tester,
     ) async {

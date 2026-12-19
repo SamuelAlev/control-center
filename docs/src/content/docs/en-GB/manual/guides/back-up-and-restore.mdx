@@ -1,285 +1,80 @@
 ---
 title: Back up and restore
-description: Take a snapshot of the install, move a workspace between machines, restore one workspace or all of them, and keep copies somewhere else.
+description: Take live install snapshots, schedule workspace backups, move workspaces between servers, and sync copies off-host.
 slug: en-GB/manual/guides/back-up-and-restore
-sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
+sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
 ---
 
-Everything here lives at **Settings → Server → Maintenance**, under **Backup &
-restore**. What each artifact holds, every limit and every refusal are in the
-[backup reference](/en-GB/manual/reference/backup/).
+Manage snapshots and transfers under **Settings → Server → Maintenance → Backup & restore** (desktop or web app; not available on phones). Snapshot layout, limits, and validation rules are in [cc_server CLI and backups reference](/en-GB/manual/reference/cc-server-cli/#backup-export-and-import).
 
-## Prerequisites
+- **Install snapshots:** server owner.
+- **Workspace export / download backups:** workspace admin (**delete** requires owner).
+- **Workspace restore (any source):** server owner who also owns that workspace.
 
-- The desktop or web app. A paired phone can do none of this.
-- Install snapshots: the [server owner](/en-GB/manual/concepts/authorisation/#the-server-owner).
-- Exporting a workspace and listing or downloading its scheduled backups:
-  **admin** of that workspace. Deleting one of its backups: **owner**.
-- Restoring a workspace, from any source: the server owner, who must also own
-  that workspace.
-
-:::caution[Backups hold databases only, unencrypted]
-A backup has no `secrets.json` (pairing keys, provider sign-ins, webhook
-secrets, SSO settings) and none of the files beside the databases, such as
-pasted images. Nothing is encrypted at rest. Keep downloaded copies as
-private as the workspace, and see [Copy backups off the
-machine](#copy-backups-off-the-machine) for the rest.
+:::caution[Databases only, unencrypted]
+Backups contain SQLite databases only — **not** `secrets.json` (pairing keys, provider sign-ins, SSO, webhooks), pasted images (`blobs/`), `chat_credentials/`, `skills/`, `agents/`, or `meetings/`. Store copies privately and copy those folders separately if rebuilding a host.
 :::
 
-## Take a snapshot of the whole install
+## Take snapshots and schedule backups
 
-1. Under **Install snapshots**, press **Back up now**.
-2. The toast names the directory written on the server host, and the
-   snapshot appears at the top of the list.
+- **Whole install (live, no downtime):** under **Install snapshots**, click **Back up now** (directories saved under `<dataDir>/backups/`). Expand any row to **Download** (`.zip`) or **Delete snapshot** (rows marked **Last good copy** ask to confirm).
+- **Scheduled workspace backups:** enable or customise the built-in **Workspace backup** pipeline under **Settings → Workspace → Pipelines** (runs Sundays at 03:00 UTC, 30-day retention by default). Manage backups under **Scheduled backups**.
 
-The server keeps running; there is no need to stop agents. Snapshots are only
-taken when you ask. A snapshot listed **Unverified** never finished, predates
-checksums, or left a workspace out (its row then says **_n_ workspaces not
-captured**). Its workspace files can still be restored one at a time.
+## Move or restore a workspace
 
-## Schedule workspace backups
+- **Move between servers:** on the source, **Workspace data → Download** (`.db`). On the destination, create/pick a workspace and upload under **Restore from this device → Choose a file and upload** (max 8 GiB; for larger files, copy to the server and enter the path in **Workspace database file → Import**).
+- **Restore from snapshot:** expand a snapshot under **Install snapshots**, pick the workspace, and click **Restore**. (For a deleted workspace, import `<snapshot>/<old-id>/workspace.db` into a new workspace.)
+- **Damaged workspace:** a workspace that fails integrity check becomes read-only under **Needs your attention**; restore from **Last good copy**.
 
-Open **Settings → Workspace → Pipelines** and find **Workspace backup**. It
-runs every Sunday at 03:00 UTC: **Back up workspace**, then **Delete backups
-older than** (30 days by default). Change the retention on that node, or
-disable the schedule. A missed run catches up once when the server comes back.
-
-## Find and restore a scheduled backup
-
-**Scheduled backups** has one row per workspace. Expand it to see each backup,
-newest first, with **Restore**, **Download**, **Copy path** and **Delete**.
-Deleting asks you to type the workspace's name.
-
-Backups of a deleted workspace stay until the server owner deletes them; they
-are marked **Workspace deleted** and have no **Restore**. To bring one back,
-download it, create a workspace, and upload the file as in
-[Move a workspace to another install](#move-a-workspace-to-another-install).
-
-## Delete an install snapshot
-
-Expand the snapshot under **Install snapshots** and use **Delete snapshot**.
-The whole directory is removed from the server; download it first if you need
-a copy. A snapshot marked **Last good copy** holds the only good copy of a
-damaged workspace, and deleting it asks you to confirm.
-
-## Collect a copy on your own machine
-
-Paths on this page are on the machine running `cc_server`. To get a file onto
-the machine you are using, press **Download**:
-
-- beside a workspace under **Workspace data**, for one `.db` file,
-- beside a snapshot under **Install snapshots**, for a `.zip` of the
-  snapshot,
-- beside a scheduled backup, for its `.db` file.
-
-On desktop you pick where the file lands; on web it goes to the browser's
-downloads.
-
-## Move a workspace to another install
-
-1. On the **source** server, **Settings → Server → Maintenance → Workspace data**, expand the workspace and press **Download**.
-2. On the **destination** server, create (or pick) the workspace that will receive it.
-3. Expand that workspace, and under **Restore from this device** press **Choose a file and upload**. Pick the `.db` you downloaded.
-
-If the server is the machine you are sitting at, **Save on server** on the
-source and **Import** with the file's path in **Workspace database file** on
-the destination does the same without the round trip.
-
-:::caution[Import replaces everything]
-Importing replaces everything the target workspace currently holds. The database it
-replaces is kept under **Scheduled backups** with a name ending in `-pre-restore`;
-restore that one to go back.
-:::
-
-After the import:
-
-- Review **Held back from restored copies** at the top of the page. A restored
-  file cannot grant anything on this server by itself: **Accept** grants a
-  held permission again, **Dismiss** drops it.
-- Approve environment definitions that run on the host again.
-- Re-check membership: user ids from another install do not resolve here.
-- Connect chat bots and providers again, and save each webhook trigger and
-  ticket-sync connection again. Each gets a new URL to give the sender.
-
-## Restore one workspace from a snapshot
-
-1. Under **Install snapshots**, expand the snapshot you want.
-2. Find the workspace's row and press **Restore**.
-3. Confirm. Everything that workspace has done since the snapshot was taken is lost.
-
-A row that says **Not on this server any more** has **Restore** turned off.
-Create a workspace, then under **Workspace data** enter
-`<snapshot path>/<old workspace id>/workspace.db` in its **Workspace database
-file** field and press **Import**. The expanded snapshot shows its **Path on
-the server**, and the row's title is the old workspace id.
-
-## Restore a damaged workspace
-
-A workspace whose database fails its integrity check turns read-only, and
-members see **This workspace is read-only**. The server owner sees it under
-**Needs your attention** on this page. Restore it from the backup marked
-**Last good copy**, as above, to make it writable again.
+Every import saves the replaced database under **Scheduled backups** ending in `-pre-restore`. After importing, review **Held back from restored copies** (re-approve permissions/host environments), re-check memberships, and reconnect chat bots, providers, webhooks, and ticket sync.
 
 ## Restore a whole install
 
-There is no button for this: it replaces the databases the running server
-holds open.
+Stop `cc_server` (or quit the desktop app), copy `global.db` and each `<id>/workspace.db` from the snapshot into `$DATA_DIR`, **delete any stale `-wal` and `-shm` files**, and restart. On a fresh host, restore `secrets.json` too.
 
-1. **Stop `cc_server`.** If you run the desktop app with its embedded server, quit the app.
-2. Copy the snapshot's contents over the data directory. The snapshot layout mirrors the live one, so this is a plain copy:
+## Copy backups off-host
 
-   ```bash
-   # macOS default; see the CLI reference for other platforms
-   DATA_DIR="$HOME/Library/Application Support/control-center"
-   SNAPSHOT="$DATA_DIR/backups/2026-07-28T09-12-33-000Z"
-
-   cp "$SNAPSHOT/global.db" "$DATA_DIR/global.db"
-   for d in "$SNAPSHOT"/*/; do
-     id=$(basename "$d")
-     mkdir -p "$DATA_DIR/$id"
-     cp "$d/workspace.db" "$DATA_DIR/$id/workspace.db"
-   done
-   ```
-
-3. Delete any `-wal` and `-shm` files sitting next to the databases you replaced. They belong to the old files and a stale one alongside a restored database is a corruption risk.
-4. Start the server again.
-
-On a **fresh** host, also restore `secrets.json` from wherever you kept it;
-without it, paired devices, provider sign-ins and SSO settings have to be set
-up again.
-
-## Copy backups off the machine
-
-A snapshot on the same disk as the database protects you from a bad import,
-not from the disk. Nothing in Control Center ships a copy elsewhere.
-
-### Sync the snapshots
-
-Snapshots never change once written, so any sync tool handles them. Exclude
-`transfer/`, a workbench for in-flight downloads and uploads:
+Never sync live database files directly — sync immutable snapshots (excluding `transfer/`):
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
 
-# To another host over ssh
-rsync -a --delete --exclude 'transfer/' \
-  "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
-
-# To object storage
-aws s3 sync --exclude 'transfer/*' \
-  "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
-
-# Or with deduplication, encryption and its own retention
+rsync -a --exclude 'transfer/' "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
+aws s3 sync --exclude 'transfer/*' "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
 restic backup --exclude 'transfer' "$DATA_DIR/backups"
-```
 
-`--delete` mirrors your local pruning to the remote. Drop it if you want the remote to
-keep snapshots longer than the host does.
-
-:::danger[Never sync the live databases directly]
-Do not point rsync, `aws s3 sync` or a file-level backup agent at `global.db`
-or `<workspaceId>/workspace.db` while the server runs: the copy can silently
-miss recent writes or not open at all. Copy a **snapshot**, or take one with
-`VACUUM INTO` as below.
-:::
-
-### Include what a snapshot leaves out
-
-To rebuild the install rather than just its data, copy these too. They are
-ordinary files, safe to copy while the server runs:
-
-```bash
-rsync -a \
-  "$DATA_DIR/secrets.json" \
-  backup-host:/srv/control-center-backups/config/
-
-rsync -a --relative \
-  "$DATA_DIR"/./*/chat_credentials \
-  "$DATA_DIR"/./*/blobs \
-  "$DATA_DIR"/./*/skills \
-  "$DATA_DIR"/./*/agents \
+# Also back up secrets & sidecar files:
+rsync -a "$DATA_DIR/secrets.json" backup-host:/srv/control-center-backups/config/
+rsync -a --relative "$DATA_DIR"/./*/{chat_credentials,blobs,skills,agents} \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` holds every pairing key, provider credential and SSO setting on
-the install. Store it at least as protected as the server host. Add
-`meetings/` if you keep meeting recordings.
+<details>
+<summary>Host-side cron snapshot with VACUUM INTO and integrity check</summary>
 
-### Schedule a whole-install snapshot outside the app
-
-There is no CLI command for a snapshot. A host-side timer can use `VACUUM INTO`
-against the live databases:
+Write outside `<dataDir>/backups/` so the app doesn't list it as unverified:
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
 DATA_DIR="${CC_SERVER_DATA_DIR:-$HOME/.local/share/control-center}"
 DEST="/srv/control-center-snapshots/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 mkdir -p "$DEST"
-
 sqlite3 "$DATA_DIR/global.db" "VACUUM INTO '$DEST/global.db'"
-
 for db in "$DATA_DIR"/*/workspace.db; do
   id=$(basename "$(dirname "$db")")
   mkdir -p "$DEST/$id"
   sqlite3 "$db" "VACUUM INTO '$DEST/$id/workspace.db'"
 done
+sqlite3 "$DEST/global.db" 'PRAGMA integrity_check;'  # expects: ok
 ```
 
-Run it as the user that owns the data directory, from cron or a systemd timer,
-and sync `DEST` off the host afterwards. `VACUUM INTO` needs SQLite 3.27 or
-newer. Write it **outside** `<dataDir>/backups/`, or the app lists it as an
-unverified snapshot.
-
-### Prune old whole-install snapshots
-
-For a host-side retention policy, skip the directories that are not install
-snapshots:
-
-```bash
-find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
-  ! -name exports ! -name transfer ! -name workspace-backups \
-  -mtime +30 -exec rm -rf {} +
-```
-
-Check the output of a `-print` run before adding `-exec`. Keep more than one:
-the last backup often has the problem too.
-
-## Check that a backup is good
-
-Quick check, the file opens and its pages are intact:
-
-```bash
-sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
-```
-
-Real check: on a non-production install, import a workspace file into a
-scratch workspace and look for the spaces, tickets and messages you expect.
-Do this when you set backups up, and whenever you change where they are
-stored.
-
-## Troubleshooting
-
-| Symptom                                                                  | Cause and fix                                                                                                            |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| "The server refused. Downloading a workspace needs the workspace admin role. Restoring one needs the server owner, who must also own the workspace. A whole snapshot needs the server owner." | Your role is not enough; see [Prerequisites](#prerequisites) |
-| "File transfers aren't set up for this connection yet. Reconnect to the server to download or upload a backup." | Reconnect to the server, then try again |
-| "Only the server owner can restore backups. You can still download them." | Download the backup and ask the server owner to restore it |
-| "This server has no backup surface."                                     | A demo server: backups are not available                                                                                   |
-| "The file is larger than the server accepts."                            | Uploads are capped at 8 GiB. Put the file on the server host and enter its path in **Workspace database file**           |
-| A restore is refused and nothing is replaced                             | The message says which check failed ([all checks](/en-GB/manual/reference/backup/#workspaceimport-validation)). Use another copy, or update the server first |
-| Webhooks stop arriving after a workspace moves to another server         | Save each webhook trigger and ticket-sync connection again on the new server, then give the sender the new URL |
-| A restored install has no forge or SSO credentials                       | `secrets.json` is not in a snapshot. Restore it from wherever you kept it, or reconnect the providers                     |
-| A restored workspace is missing pasted images                            | Copy `<workspaceId>/blobs/` across as well                                                                                 |
+</details>
 
 ## Related guides
 
-- [Run a headless server](/en-GB/manual/guides/run-headless-server/): where the data directory comes from
-- [Connect to a remote server](/en-GB/manual/guides/connect-remote-server/): direct versus relayed connections
+- [Self-host a server and fleet workers](/en-GB/manual/guides/run-headless-server/)
+- [Members and workspace access](/en-GB/manual/guides/manage-members/)
 
-## Related concepts and reference
+## Related concepts
 
-- [Backup, export and import](/en-GB/manual/reference/backup/): every operation, route, field and limit
-- [Workspaces and isolation](/en-GB/manual/concepts/workspaces/): why one workspace is one file
-- [`cc_server` CLI](/en-GB/manual/reference/cc-server-cli/): the data directory layout
+- [Workspaces and multiplayer](/en-GB/manual/concepts/workspaces/)
+- [cc_server CLI and backups reference](/en-GB/manual/reference/cc-server-cli/#backup-export-and-import)

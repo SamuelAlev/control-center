@@ -1,142 +1,89 @@
 ---
-title: 斜線指令
-description: 你可以在輸入框中輸入的每一個指令、它的作用，以及它在哪裡執行。
+title: 斜線指令、快速鍵與路由
+description: 輸入區斜線指令、魔術關鍵字、鍵盤快速鍵、無障礙說明，以及每一條應用程式 URL 路由。
 slug: zh-TW/手冊/參考/斜線指令
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-在空間的輸入框中輸入的指令。它們依生效位置分成三組，而這個差別很重要：**本機**指令永遠不會以訊息形式傳送，因此既不會出現在逐字稿中，也不會到達任何代理。
+## 斜線指令
 
-| 在哪裡執行 | 代表什麼                                                                    |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **本機**     | 在用戶端處理（或由用戶端發起的伺服器操作）。該指令永遠不會以訊息形式傳送，因此沒有代理會看到它。 |
-| **旁路**      | 針對這段對話做一次伺服器端模型呼叫。對話不會被改變。 |
-| **派送**  | 為訊息所啟動的那次執行設定一個模式或指示。                            |
+**本機**在用戶端執行（代理看不到）；**側邊**執行一次唯讀的模型呼叫，且不改變歷史；**派送**為執行設定模式與指示。
 
----
+| 指令 | 範圍 | 作用 |
+| --- | --- | --- |
+| `/plan [request]` | 本機 → 派送 | 將對話切換為唯讀的**規劃**模式（選用的提示會立即執行） |
+| `/goal [flags] <objective>` | 派送 | 啟動持久目標（`--budget`、`--max`、`--days`、`--check`、`--checker`、`--fresh`、`--unattended wait\|assume`；純文字會開啟訪談）。暫停與停止位於目標卡片上，而非斜線指令 |
+| `/loop [every <interval>] [flags] <prompt>` | 派送 | 排定立即開始的定期喚醒（最短 60 秒；省略 `every` 時為自行安排的 1–60 分鐘）。旗標：`--max`、`--days`（預設 30）、`--budget` |
+| `/schedule <when> [flags] <prompt>` | 派送 | 排定稍後的喚醒（`in 2h`、`at 09:00`、`at <ISO>`、`cron "0 9 * * 1-5"`）。旗標與 `/loop` 相同 |
+| `/refine` | 派送 | 簡短的唯讀審查，提出改進建議，位於 **記憶 → 改進** 之下（每個對話每 20 分鐘最多 1 次） |
+| `/vibe [task]` | 派送（內建） | 導演模式：唯讀工具，加上 5 個會產生平行編輯器的工作者動詞 |
+| `/compact` | 本機 → 伺服器 | 將較早的歷史摘要為精簡脈絡（等待本輪結束） |
+| `/shake [tool_output\|images\|all]` | 本機 → 伺服器 | 不呼叫模型即可捨棄較舊的工具輸出或螢幕截圖（預設為 `tool_output`） |
+| `/context [agent]` | 本機 | 開啟脈絡檢視器分頁（`Context · <name>`），顯示每一層的權杖成本 |
+| `/handoff [focus]` | 側邊 | 產生冷啟動交接文件 |
+| `/btw <question>` | 側邊 | 回答側邊問題，且不加入逐字稿 |
+| `/tree` | 本機 | 開啟分支導覽器，從較早的訊息繼續或分岔 |
+| `/export` | 本機 | 儲存獨立的 HTML 逐字稿（`Documents/ControlCenter/exports/` 或下載） |
+| `/dump` | 本機 | 以 Markdown 格式將逐字稿複製到剪貼簿（省略推理過程） |
+| `/todo [subcommand]` | 本機 | 開啟或管理待辦清單（`append`、`start`、`done`、`drop`/`rm`、`edit`、`copy`、`export`、`import`） |
+| `/skill:<name> [args]` | 派送（內建） | 套用已安裝的工作區技能（或使用 `/skill:<repo>:<name>` 套用儲存庫技能） |
+| `/<custom> [args]` | 派送（內建） | 在 `.agents/commands`、`.agent/commands`、`.claude/commands`、`.codex/commands` 或 `.opencode/commands` 下執行 Markdown 指令（`$1`、`$@`、`$ARGUMENTS`） |
 
-## 指揮一次執行
+**魔術關鍵字（內建執行框架，僅限程式碼區塊外的小寫獨立字詞）：** `ultrathink`（本輪的最大推理力度）、`orchestrate`（平行委派加上驗證）。
 
-### `/plan`
+## 鍵盤快捷鍵
 
-**本機 → 派送。** 在對話上啟用計畫模式：完全唯讀的工作樹，以及上限為 `read` 的工具面。單獨一個 `/plan` 只會切換模式，永遠不會以訊息形式傳送；附上提示詞時，該行其餘的內容就是啟動這次執行的東西。
+在應用程式中按下 `?` 即可開啟快捷鍵速查表。`Cmd` 在 macOS 上為 `⌘`，在 Windows／Linux 上為 `Ctrl`。*（網頁瀏覽器會保留 `Cmd/Ctrl` + `T`、`W`、`N`、`1–9`。）*
 
-### `/goal [flags] <objective>`
+| 範圍 | 快捷鍵 | 動作 |
+| --- | --- | --- |
+| **全域** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | 命令面板 / 快捷鍵速查表 / 設定 |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | 復原 / 重做（未在欄位中輸入時） |
+| | `Cmd/Ctrl+Shift+T` | 切換佈景主題（不在空間或拉取請求分頁中；在這些分頁中會改為重新開啟已關閉的分頁） |
+| | `Cmd/Ctrl+Shift+Alt+F` | 切換專注模式 |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | 切換器 / 上一個 / 下一個 / 工作區 1–9 |
+| **收件匣與 PR 清單** | `F` / `R` / `Enter` | 篩選選單 / 重新整理（PR 清單） / 開啟焦點上的 PR |
+| **PR 詳細資料與空間** | `Cmd/Ctrl+P` / `W` / `Shift+T` | 前往檔案 / 關閉分頁 / 重新開啟已關閉的分頁（最多 20 個） |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | 開啟編輯器 / 切換側邊欄 / 聽寫 / 新增空間 |
+| | `J` / `K` / `Enter` | 下一個 / 上一個空間，或送出訊息（撰寫區） |
+| **Diff 檢視器** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | 下一個 / 上一個檔案 / 標記為已檢視 / 收合 / 檔案清單 / 搜尋（`Enter`/`Shift+Enter`、`Esc`、`Cmd/Ctrl+C`） |
+| **工作區選擇器** | `Cmd/Ctrl+N` / `Enter` | 新增工作區 / 開啟已選取的項目 |
+| **設定** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | 搜尋 / 下一頁 / 上一頁 / 新增代理或儲存庫 / 重新掃描配接器 |
+| **Newsfeed** | `J` / `K` / `Enter` / `S` / `R` | 下一個 / 上一個 / 開啟 / 加入書籤 / 重新整理 |
+| **個人檔案** | `R` / `/` / `Cmd/Ctrl+F` | 重新整理 / 聚焦搜尋 |
 
-**派送。** 啟動一個持久目標：代理會以分段方式處理此目標，跨越重新啟動，直到伺服器驗證其已完成、人員結束它，或它達到某個上限為止。請參閱[追求目標](/zh-TW/手冊/操作指南/追求目標/)。
+**無障礙：** 完整的鍵盤導覽（Tab/arrows/Home/End）、`Escape` 關閉選單與對話框、`Shift+F10` 開啟內容選單、`F6` 聚焦最新的通知，並尊重減少動態效果與系統文字縮放設定，桌面版支援雙指滑動以返回或前進。
 
-先輸入 `/goal` 再接著文字，會開啟**目標訪談**——這是一段簡短的流程，會詢問評估者不需主觀判斷即可裁定的成功標準、必須通過的驗證、範圍邊界與停止條件，接著提供獨立的檢查器、全新的分段，以及由代理自行回答其問題的選項。每一個步驟都提供**略過並按原樣執行**。
+## 路由對應
 
-旗標可放在訊息中的任何位置：`--budget <dollars>`（目標的預算，預設為 50）、`--max <N>`（分段上限）、`--days <N>`（截止時間）、`--check "<command>"`（最多 5 個）、`--checker <agent>`、`--fresh` 與 `--unattended wait|assume`；[開始目標](/zh-TW/手冊/操作指南/追求目標/#開始目標) 說明每一項的作用。未知或重複的旗標會被拒絕，草稿會留在輸入框中。章節 `## Success criteria`、`## Boundaries`、`## Stop conditions` 與 `## Checks` 會成為目標的契約。
+**無前綴：** `/splash`、`/onboarding`、`/workspaces`、`/workspaces/:workspaceId`（→ `/inbox`）。
 
-`/goal pause`、`/goal resume` 與 `/goal drop` 不是斜線指令。暫停、繼續與停止位於這段對話的**一般**面板中的目標卡片上，以及目標的分頁上。
+**工作區路由**（位於 `/workspaces/:workspaceId` 之下）：
 
-### `/loop [every <interval>] [flags] <prompt>`
+| 路徑 | 參數 | 畫面 |
+| --- | --- | --- |
+| `/inbox` | — | 統一收件匣 |
+| `/spaces`、`/spaces/:spaceId` | `?m=`、`?tab=` | 空間，以及訊息與分頁的深層連結 |
+| `/documents`、`/mine`、`/shared`、`/trash`、`/:documentId` | — | 文件與畫布 |
+| `/tickets`、`/tickets/:ticketId`、`/projects/:projectId` | — | 工單與專案 |
+| `/pull-requests`、`/compose`、`/:owner/:repo/:prNumber` | `?repo=`、`?space=`、`?tab=`、`?comment=`、`?commits=`、`?forge=` | PR 清單、撰寫區、工作台 |
+| `/pipelines`、`/run`、`/:runId` | `?pipelineId=`、`?attempt=` | 管線清單、啟動器、執行詳細資料 |
+| `/plans`、`/plans/:kind/:id` | — | 計畫工作室（`orchestration` \| `document`） |
+| `/meetings`、`/record`、`/:meetingId` | — | 會議清單、錄製器、會議紀要 |
+| `/calendar`、`/calendar/:eventId` | — | 行事曆檢視與活動詳細資料 |
+| `/newsfeed`、`/newsfeed/article/:articleId` | — | 訊息來源與閱讀器 |
+| `/observability`、`/code-executions`、`/:executionId` | `?tab=`、`?run=`、`?conversation=`、`?agent=`、`?status=` | 用量、洞察、即時、品質、腳本 |
+| `/users/:login`、`/teams/:organization/:slug` | — | GitHub 使用者與團隊個人檔案 |
+| `/api-keys` | — | API 金鑰（僅限 URL） |
 
-**派送。** 建立一個排程，立即以該提示詞喚醒代理，之後再次喚醒：每隔一個間隔（至少 60 秒），或者若不使用 `every`，則在代理每次自行選擇的延遲之後（1 到 60 分鐘）。`--max <N>` 限制執行次數，`--days <N>` 結束排程（預設為 30 天），`--budget <dollars>` 限制其花費。請參閱[排程與喚醒](/zh-TW/手冊/操作指南/排程與喚醒/)。
+**設定路由**（`/settings` → `/settings/you/profile`）：
 
-### `/schedule <when> [flags] <prompt>`
-
-**派送。** 建立一個排程，稍後喚醒代理：`in 2h`、`at 09:00`（工作區時區中的下一個該時間）、`at <ISO time>` 或 `cron "0 9 * * 1-5"`（引號可省略）。接受與 `/loop` 相同的 `--max`、`--days` 與 `--budget`。它會等待其第一個時間點。
-
-### `/refine`
-
-**派送。** 要求對對話的工作進行一次簡短的唯讀檢閱，可能提出對記憶、原則、代理備註或技能的改進。提案會留在 [**設定 → 工作區 → 記憶**](/zh-TW/手冊/操作指南/管理記憶/#決定改進事項) 的 **改進** 分頁上，直到有人接受它們。每個對話每 20 分鐘最多一次檢閱。
-
-`/goal`、`/loop`、`/schedule` 與 `/refine` 只會在你自己輸入的訊息中生效（兩種介面卡皆然）；若來自代理、管線或喚醒，相同的文字只是一般訊息。無法讀取的 `/goal`、`/loop` 或 `/schedule` 會保留你的草稿，且輸入框上方的一行文字會說明問題所在。
-
-### `/vibe [task]`
-
-**派送。僅限內建 harness。** 把工作階段變成一名**指揮者**：它自己的工具會降為 `read` 加上五個工作程序動詞，實際編輯則交由背景工作程序完成。參見[指揮背景工作程序](/zh-TW/手冊/操作指南/指揮背景工作程序/)。
-
----
-
-## 管理情境
-
-### `/compact`
-
-**本機 → 伺服器。** 把較舊的歷史摺疊成一份附有錨點的摘要，並在壓縮後的情境上繼續。它不接受任何引數。代理仍在工作時，會以「代理仍在工作中，請於回合結束後再壓縮。」拒絕執行。
-
-### `/shake [target]`
-
-**本機 → 伺服器。** **不**加摘要就丟棄沉重的內容：不呼叫模型，每一個字都保留，只把沒有人會再讀一遍的大塊內容清空。
-
-| 目標        | 丟棄內容                             |
-| ------------- | --------------------------------- |
-| `tool_output` | 較舊且平淡無事的工具結果（預設） |
-| `images`      | 舊的螢幕擷取畫面，但保留其中的文字 |
-| `all`         | 兩者                              |
-
-### `/context [agent]`
-
-**本機。** 在專屬的分頁中，為這段對話的代理開啟情境瀏覽器：涵蓋它情境視窗的每一個分段與部分——系統提示、技能、情境檔案、工具結構描述、歷史與圖片——並顯示每一項占用了多少成本，以及它背後的逐字內容。
-
-在擁有**多於一個代理**的空間中，單獨一個 `/context` 會開啟頁首情境計量器正在讀取的那個視窗——也就是最近在這裡工作過的代理，即訊息位於軌跡最底部的那一個——而該分頁會標示為 `Context · <name>`，藉此說明它屬於誰。要切換到另一個，請指名它：`/context qa`（`@` 是選填的）。輸入的名稱必須完全相符。
-
----
-
-## 詢問這段對話
-
-這些指令各會花費一次模型呼叫，且**絕不會改變對話**。
-
-### `/handoff [focus]`
-
-**旁路。** 為冷啟動接手這項工作的人寫一份交接文件：任務是什麼、已經了解到什麼、還剩下什麼。
-
-### `/btw <question>`
-
-**旁路。** 回答一個關於目前工作進展的問題，而不把問題或答案寫進逐字稿。
-
----
-
-## 導覽與匯出
-
-### `/tree`
-
-**本機。** 開啟分支導覽器：對話在哪裡分叉、目前位於哪一條路徑，以及如何回到你離開的那一條。參見[分支對話](/zh-TW/手冊/操作指南/分支對話/)。
-
-### `/export`
-
-**本機。** 把對話寫成一個自成一體的 HTML 檔案——可摺疊的工具卡片，沒有樣式表、沒有指令碼、沒有圖片主機。在桌面版會存到 `Documents/ControlCenter/exports/`，在網頁版則會下載。
-
-### `/dump`
-
-**本機。** 把逐字稿以 markdown 複製到剪貼簿，工具呼叫則放在可摺疊的區塊中。不包含推理內容。
-
----
-
-## 其他所有指令
-
-### `/todo [subcommand]`
-
-**本機。** 檢視並編輯這段對話持久保存的核取清單。單獨一個 `/todo` 會開啟編輯器。子指令：`append`、`start`、`done`、`drop`（別名 `rm`）、`edit`、`copy`、`export`、`import`。
-
-### `/skill:<name> [args]`
-
-**派送。僅限內建 harness。** 套用一個已安裝的技能。
-
-### `/<your-command> [args]`
-
-**派送。僅限內建 harness。** 儲存庫中 `.agents/commands`、`.agent/commands`、`.claude/commands`、`.codex/commands` 或 `.opencode/commands` 底下的任何 markdown 檔案。巢狀的 `foo/bar.md` 也可透過 `foo:bar` 觸達。
-
-樣板化：`$1`、`$@`、`$@[start:length]` 與 `$ARGUMENTS`；若沒有任何佔位符，引數會附加在內文之後。指令的內文會取代你的訊息；像 `allowed-tools` 或 `model` 這樣的前言區塊欄位，不會改變該次執行的模型或工具面。儲存庫指令不會出現在輸入框的自動完成中。
-
----
-
-## 魔法關鍵字
-
-這些不是指令。在內建 harness 上，提示詞中任何位置出現的獨立小寫單字，都會為該回合附加一項隱藏指示。
-
-| 單字          | 效果                                                             |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | 該回合使用最高推理力度                              |
-| `orchestrate` | 並行委派互相獨立的工作，並驗證每一個階段        |
-
-`orchestrate,` 會符合；`orchestrated`、`orchestrate.ts`、`foo::orchestrate` 與 `orchestrate()` 則不會，而圍欄程式碼區塊、行內程式碼與 XML 區段中的單字會被忽略。
+- **你：** `profile`（`?section=accounts`）、`appearance`、`audio`、`notifications`、`commits`、`desktop`、`devices`、`newsfeed`、`labs`。
+- **工作區：** `profile`、`general`、`integrations`、`meetings`、`members`、`repositories`、`environments`（`/:definitionId`）、`agents`、`skills`、`/settings/memory`（`facts/:id`、`policies/:id`、`improvements/:id`）、`permissions`、`code-mode`、`schedules`（`/:recordId`）、`/settings/pipelines`（`/:pipelineId`）。
+- **伺服器：** `connection`、`sso` *（擁有者）*、`providers`（`?adapter=`）、`mcp` *（擁有者／管理員）*、`voice`、`rigs`、`sandbox`、`people` *（擁有者）*、`audit` *（擁有者／管理員）*、`maintenance`（`?section=diagnostics\|backup\|about`）。
 
 ## 另請參閱
 
-- [與代理聊天](/zh-TW/手冊/操作指南/與代理聊天/)
-- [使用計畫模式](/zh-TW/手冊/操作指南/計畫模式/)
-- [追求目標](/zh-TW/手冊/操作指南/追求目標/)
-- [對話紀錄](/zh-TW/手冊/概念/對話紀錄/)
+- [空間與對話](/zh-TW/手冊/操作指南/空間/)
+- [個人化應用程式](/zh-TW/手冊/操作指南/專注模式/)
+- [工作區與多人協作](/zh-TW/手冊/概念/工作區/)

@@ -1,72 +1,54 @@
 ---
-title: Prioriter innboksen din
-description: Jobb med den samlede innboksen — rydd unna det som blokkerer deg, gjennomgå det som venter på deg, og følg dine egne PR-er.
+title: Innboks, varsler og nyhetsstrøm
+description: Håndter godkjenninger og pull requests i innboksen, juster varslingsregler og stille timer, og følg RSS/Atom-strømmer.
 slug: nb-NO/handbok/slik-gjor-du/prioriter-innboks
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-Innboksen samler alt som blokkerer deg eller uttrykkelig ber om deg: ventende agentgodkjenninger, mislykkede sakssynkroniseringer, mål og forslag som venter på en avgjørelse, og hver pull request som involverer deg som reviewer eller forfatter.
+Tre flater hjelper deg å holde oversikten over arbeidet uten støy: **Innboks** (det som krever handling nå), **Varslinger** (varsler på tvers av skrivebord, web og telefon) og din personlige **Nyhetsstrøm** (RSS/Atom-lesing).
 
-## Åpne innboksen
+## Håndter innboksen din
 
-1. Klikk **Innboks** i sidepanelet. Merket på den teller ventende
-   agentgodkjenninger, mislykkede synkroniseringer og åpne PR-er som venter på
-   gjennomgangen din.
-2. Eller trykk <kbd>⌘K</kbd> og kjør navigasjonskommandoen **Innboks**.
+Klikk **Innboks** i sidepanelet (eller trykk `Cmd/Ctrl+K` → **Innboks**). Merket viser ventende agentgodkjenninger, mislykkede synkroniseringer og PR-er som venter på gjennomgangen din.
 
-## Les innboksen
+- **Felt for det som krever din oppmerksomhet:** viser ventende agentbekreftelser, mislykkede saksynkroniseringer, mål som trenger gjennomgang eller svar, og forbedringsforslag, det mest presserende først. Klikk **Gjennomgang** eller **Åpne** på hvert kort. Kortene fjernes automatisk når de er løst.
+- **Seksjoner for pull requests:** **Trenger gjennomgangen din** (inkludert forespørsler om teamgjennomgang), **Returnert til deg**, **Godkjent**, **Utkast**, **Venter på reviewere**, **Sammenslåing og nylig slått sammen**, og **Venter på forfatter**. PR-er fra GitHub, GitLab og Bitbucket vises samlet.
+- **Filtrer raskt:** trykk `f` (utenfor et tekstfelt) for å filtrere etter status, forfatter, reviewer, repo, dato eller hva som er raskt å gjennomgå. Skjul seksjoner du ikke sorterer nå. Innboksfiltrene er uavhengige av PR-køen.
+- **Handle:** klikk en rad for å åpne PR-arbeidsbenken, eller oppdater fra verktøylinjen for å hente data fra alle kodeverter på nytt.
 
-Den festede **Trenger oppmerksomheten din**-raden ligger over pull requestene, mest haster først, deretter lengst ventende. Under den er PR-ene gruppert etter hva som skjer videre: **Trenger gjennomgangen din**, **Returnert til deg**, **Godkjent**, **Utkast**, **Venter på reviewere**, **Sammenslåing og nylig slått sammen**, **Venter på forfatter**. De øverste seksjonene er det som trenger _deg_; resten er der _dine_ PR-er står. **Trenger gjennomgangen din** inkluderer PR-er som fortsatt ber om et team du er medlem av.
+## Konfigurer varsler
 
-Pull requests fra alle forges i arbeidsområdet står i de samme seksjonene. En forge som er nede eller ikke tilkoblet, lar resten være intakt; se [Koble til en kodevert](/nb-NO/handbok/slik-gjor-du/koble-til-kodevert/#blandede-arbeidsområder). **Du er ajour** vises bare når innboksen kan stole på at den er tom. Ellers sier den hvorfor den kan være feil, for eksempel **Kunne ikke bekrefte GitHub-kontoen din** eller **GitHub kan være nede**.
+Varsler vises i **klokken** (de siste 200 per arbeidsområde, med synkronisert lesestatus), som **skrivebordsvarsler i operativsystemet** med lyd, og som **telefonvarsler** via Telefonappen (se [Telefonapp og enhetsparing](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)).
 
-## Tøm oppmerksomhetsstripen
+Åpne **Innstillinger → Deg → Varslinger** for å slå kategorier av og på under **Agenter** (`Agent finished`, `Agent needs attention`), **Pull requests** (publisert, slått sammen, omtaler, forespørsler om gjennomgang, sjekker, tråder, påminnelser), **Meldinger** (omtaler), **Saker** (tildelt, status endret), **Kalender** (`Meeting starting soon`, `Calendar disconnected`) og **Maskiner** (`Enclosure updates`).
 
-Hvert kort i stripen har én neste handling:
+- **Svar på godkjenninger fra varsler (skrivebord):** varsler om **En agent trenger oppmerksomhet** er tidssensitive, viser knappene **Godkjenn** og **Nekt** direkte, minner deg på 3, 10, 25 og 45 minutter hvis de ikke besvares, og forsvinner når de er håndtert.
+- **Demp et arkiv:** klikk **Demp dette arkivet** på et PR-varsel i klokken (angre under **Dempede arkiv**).
+- **Stille timer og lyd:** under **Tidsplan** slår du på **Stille timer** (standard 22:00–08:00) og velger **Varslingsforvarsel** for møter (5–30 min, standard 5). Under **Lyd** velger du tone og volum. **Møte starter snart** og **PR publisert** er **hastende** og bryter gjennom stille timer og fokusmodus.
+- **Klokkekontroller:** bruk **Merk alle som lest**, **Fjern alle** eller menyhandlingene for hvert element. Å åpne klokken merker ikke elementer som lest automatisk.
 
-1. Hvis et kort er en ventende agentbekreftelse, klikker du **Gjennomgang** —
-   du lander i området til den agenten med den ventende bekreftelsen. Godkjenn
-   eller avvis der (se [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/)).
-2. Hvis et kort sier **Synkronisering mislyktes** for en leverandør, klikk **Åpne** — du havner på **Innstillinger → Arbeidsområde → Integrasjoner**, der kortet **Synkroniseringshelse** viser hver tilkoblings siste synkronisering og tilbyr **Synkroniser nå**.
-3. Hvis et kort sier **Mål venter på gjennomgang** eller **Mål trenger deg**, klikk **Gjennomgang** — du havner på målets side, der du godkjenner det, fortsetter det eller svarer på det det venter på (se [Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)). Bare mål du kan handle på, vises.
-4. Hvis et kort sier **Forbedring foreslått**, klikk **Gjennomgang** — du havner på forslaget, der du godtar eller avviser det.
-3. Kortene forsvinner av seg selv når tilstanden bak dem er løst (agenten har fått svar, synkroniseringen har kommet seg, målet går videre, forslaget er avgjort) — det er ingenting å lukke manuelt.
+:::tip[macOS-tips]
+Sett varslingsstilen for Control Center til **Vedvarende** i **macOS Systeminnstillinger → Varslinger**, slik at godkjenningskort forblir synlige til du handler.
+:::
 
-## Filtrer til det som blokkerer
+<details>
+<summary>Når varsler er undertrykt eller stille</summary>
 
-1. Trykk <kbd>f</kbd> (uten at et tekstfelt har fokus) for å åpne filtermenyen,
-   eller klikk filterknappen i verktøylinjen.
-2. Velg en hvilken som helst kombinasjon av status, forfatter, reviewere,
-   innhold, repo-eier/navn, datointervaller eller rask å gjennomgå.
-   Fasettellingene i menyen viser hvor mange innbokselementer hvert alternativ
-   samsvarer med.
-3. Aktive filtre vises som merker i linjen over listen; klikk på ✕ i et merke
-   for å fjerne det kriteriet.
-4. Bruk kolonnen til venstre for å hoppe mellom seksjoner, og klikk på en seksjonsoverskrift for å folde sammen en du ikke prioriterer (for eksempel **Utkast** mens du tømmer gjennomganger).
+Skrivebordsvarsler hoppes over hvis varsler eller kategorien er av, du allerede ser på den skjermen, fokusmodus har **Blokker varslinger** på (unntatt hastende), eller stille timer er aktive (unntatt hastende). Klokken logger dem likevel. Mål og tidsplaner som avsluttes normalt, kommer stille (bare i klokken, uten lyd). Menneskelige chatmeldinger uten omtale varsler aldri, og i delte områder varsler agentsvar den som startet den kjøringen.
 
-Filtrene her er uavhengige av PR-køen — å snevre inn innboksen endrer aldri
-filtrene i køen, og omvendt.
+</details>
 
-## Handle et PR-element
+## Tilpass nyhetsstrømmen din
 
-1. Klikk på en hvilken som helst rad for å åpne detaljsiden for PR-en.
-2. Hvis PR-en ligger under **Trenger gjennomgangen din**, gjennomgår du den og
-   sender inn avgjørelsen din — se
-   [Gjennomgå og slå sammen en PR](/nb-NO/handbok/slik-gjor-du/gjennomga-og-sla-sammen-pr/).
-3. Hvis PR-en ligger under **Returnert til deg** (endringer forespurt eller CI
-   mislyktes), dytter du rettelser fra arbeidskopien din eller overlater
-   oppfølgingen til en agent.
-4. Hvis PR-en er **Godkjent**, slår du den sammen fra detaljsiden.
-5. Hvis du heller vil delegere en gjennomgang enn å gjøre den selv, se [Send ut reviewer-agenter](/nb-NO/handbok/slik-gjor-du/send-ut-reviewer-agenter/).
+Din **Nyhetsstrøm** er privat for deg og følger deg på tvers av alle arbeidsområder og enheter (14 strømmer er forhåndsutfylt ved første bruk).
 
-Innboksen oppdateres fortløpende. Hvis du mistenker utdaterte data, klikk på oppdateringskontrollen i verktøylinjen for å sjekke hver tilkoblet forge nå.
+1. Klikk **Nyhetsstrøm** i sidepanelet for å bytte mellom **Alle**, **Ulest** og **Lagret**, filtrere etter kilde eller søke, og veksle mellom rutenett- og listevisning. Å åpne en artikkel merker den som lest. Bokmerket lagrer den.
+2. Åpne **Innstillinger → Deg → Nyhetsstrøm** for å **Legg til strøm** (RSS/Atom-URL, navn og eventuelt egendefinert `User-Agent`). Strømmer på private eller lokale nettverk avvises.
+3. Klikk **Oppdater alle** når som helst (oppdateres automatisk hvert 30. minutt). Slå av en strøm for å pause den, eller slett og legg til på nytt for å redigere den.
+4. **Innebygd leser (macOS/Windows-skrivebord):** **Åpne artikler i appen** og **Blokker annonser, sporere og infokapsler** er på som standard. Oppdater filterlistene under **Filterlister**, eller legg ødelagte nettsteder til på tillatelseslisten under **Pålitelige nettsteder**. På Linux og web åpnes artikler i nettleseren din.
 
 ## Relaterte veiledninger
 
-- [Gjennomgå og slå sammen en PR](/nb-NO/handbok/slik-gjor-du/gjennomga-og-sla-sammen-pr/)
-- [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/)
-- [Send ut reviewer-agenter](/nb-NO/handbok/slik-gjor-du/send-ut-reviewer-agenter/)
-
-## Relaterte konsepter
-
-- [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/)
+- [Tilpass appen](/nb-NO/handbok/slik-gjor-du/fokusmodus/)
+- [Gjennomgå og slå sammen pull requests](/nb-NO/handbok/slik-gjor-du/gjennomga-og-sla-sammen-pr/)
+- [Telefonapp og enhetsparing](/nb-NO/handbok/slik-gjor-du/koble-til-enhet/)

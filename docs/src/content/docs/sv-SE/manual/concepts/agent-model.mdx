@@ -1,65 +1,63 @@
 ---
-title: Agentmodellen
-description: Vad en agent faktiskt är i Control Center, vilka av dess fält som förändrar beteendet och hur adaptern den körs på avgör vad som kan framtvingas.
+title: Hur agenter fungerar
+description: Vad som ingår i en agent, vad som händer från ditt meddelande till en färdig körning, hur konversationslägen fungerar och hur historiken komprimeras och grenas.
 slug: sv-SE/handbok/koncept/agentmodell
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Vad är en agent?
+En **agent** är en namngiven AI-medarbetare inom en arbetsyta, med instruktioner, skills, en **adapter** (körmotorn) och en **modell**. Agenter har inga separata behörighetsväxlar — [räcken](/sv-SE/handbok/koncept/sandlada-och-sakerhet/) styr varje åtgärd i alla adaptrar.
 
-En agent är en namngiven aktör med en persona, en uppsättning skills och en adapter att köra på. Agenter är principaler i samma mening som människor är det: de författar meddelanden, äger ärenden, lämnar granskningar och syns i samma personallista. De är sakerna som utför arbete.
+## De två adaptrarna
 
-Varje agent tillhör exakt en arbetsyta.
+| Adapter | Tillämpar |
+| --- | --- |
+| **Control Center (built-in)** | Allt: verktygsytan filtrerad efter läge, pausa/återuppta/ta över, slutförandekontrakt, kodläge och varje räcke |
+| **Claude Code** (`claude` CLI) | Tillhandahållna MCP-verktyg samt skal-, skriv- och webbkrokar genom räcken. Läsverktyg kringgår krokar (begränsas enbart av operativsystemets sandlåda). Skickas med `--dangerously-skip-permissions` så att icke-interaktiva körningar inte hänger sig |
 
-Den fullständiga fältlistan finns i [referensen för agentkonfiguration](/sv-SE/handbok/referens/agentkonfiguration/).
-
-## Skills
-
-Skills som du installerar från ett GitHub-repo passerar en skanning för leveranskedjan innan något når disken eller en prompt, och de är fästa vid den commit de kommer från. Se [installera och hantera skills](/sv-SE/handbok/how-to-guider/hantera-skills/).
+Agenter utan angiven adapter faller tillbaka till **Control Center (built-in)** (som använder Anthropics standardmodell tills den konfigureras).
 
 ### Reposcopade skills
 
-Ett repo kan leverera sina egna skills, på någon av de konventionella platserna (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). En yta checkar ut varje länkat repo sida vid sida under `repos/<name>/`, men en agent arbetar i ett repo i taget — så den bär **bara det repots** skills, och de byts ut när den flyttar.
+Förutom skills som installerats i arbetsytan kan ett repositorium ha egna under `.agents/skills/`, `.claude/skills/` eller `.opencode/skills/`. En agent bär bara det aktiva repositoriets skills (och byter när den *skriver* under en annan `repos/<name>/`). Anropa valfri repo-skill manuellt med `/skill:<repo>:<name>`.
 
-Vilket repo som är aktivt härleds från filerna agenten rör: att skriva en fil under `repos/<name>/` gör det till det aktiva repot, medan ren läsning över repo-gränser inte gör det, så att följa en symbol in i en systertjänst byter aldrig ut uppsättningen mitt under en uppgift.
+## Från meddelande till färdig körning (livscykel för dispatch)
 
-Att namnge en skill själv är något annat: `/skill:<repo>:<name>` når vilket repo som helst i ytan.
+All agentkörning sker på `cc_server` — klienterna skickar bara åtgärder och tar emot händelser i retur:
 
-Repo-skills laddas i båda adaptrarna och passerar samma skanning som en installerad skill gör.
+1. **Prompt-sammansättning:** lager för agentens identitet, verktygskatalogen, systemprompten, persona/teambrief/skills, lägeskontraktet, väckningskontexten, minnesinledningen och den aktuella konversationens senaste historik (begränsad till 50 000 tecken; granska med `/context`).
+2. **Worktree-förberedelse:** säkerställer en isolerad kopia av varje kopplat repositorium på sin egen gren (utan att någonsin röra din lokala utcheckning).
+3. **Identitet och sandlåda:** arbete som en person startar committas under deras namn (automatisering committar som boten). Körningar sker i operativsystemets sandlåda där den finns (eller vägrar icke-ägare när den inte är tillgänglig).
+4. **Körningsgränser:** det finns **ingen övre gräns för antal turer**. Interaktiva chattkörningar har ingen kostnadsgräns; de avslutas när modellen är klar, du stoppar dem eller tystnadsvakten slår till (standard `15 min`; `10 min` i skrivskyddade lägen; går att ändra till `1–240 min`). Autonoma körningar stoppas även vid sin budgetgräns.
+5. **Utfall:** en körning som avslutas rent utan en obligatorisk leverans (`submit_plan`, `propose_orchestration`) registreras ändå som `completed`, men markeras med en tom eller saknad sammanfattning av leveransen. Serveromstarter räknas aldrig som fel.
 
-## Behörigheter
+*(Månatliga budgetar för agenter pausar schemalagda och målrelaterade väckningar när utgifterna passerar taket; interaktiva meddelanden som du skickar körs fortfarande.)*
 
-En agent bär inga egna behörighetsflaggor. Om den får skapa en commit, pusha, öppna en pull request, skriva till ett ärendesystem eller nå nätverket avgörs av [åtgärdsräckena](/sv-SE/handbok/koncept/racken/) — tillåt, fråga först eller neka, i omfånget arbetsyta, agent eller yta — och samma regler gäller oavsett vilken adapter som kör den.
+## Konversationslägen
 
-Se [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/) för hur det fungerar, inklusive vad som framtvingas och inte framtvingas på filsystemsnivå.
+**Lägen hör till en konversation, inte till en agent.** Två flikar i samma yta delar kod samtidigt som de kör olika lägen:
 
-## Adaptern avgör vad som kan framtvingas
+| Läge | Skrivbart? | Syfte |
+| --- | :---: | --- |
+| **Agent** (`chat`) | Ja | Normal kodning, felsökning och frågor |
+| **Plan** (`plan`) | Nej | Skrivskyddad research som avslutas med `submit_plan` |
+| **Orchestrate** (`orchestrate`) | Nej | Skrivskyddad planering som avslutas med `propose_orchestration` |
+| **Review** (`review`) | Nej | Tilldelas av systemet för PR-granskningskonversationer och pipelinesteg |
 
-Det enskilt mest konsekvensrika fältet på en agent är dess adapter, eftersom adapterns transport avgör hur mycket av Control Centers policy som faktiskt kan framtvingas.
+Skrivskyddade lägen behåller standardinställningarna för nätverk och hemligheter så att research fungerar, tar bort muterande verktyg i den inbyggda harnessen och blockerar aldrig sitt eget leveransverb. (I Claude Code skickar lägen som inte är chatt `--permission-mode plan`, vilket är rådgivande – en märkning bredvid listrutan varnar för det.)
 
-| Transport        | Adaptrar                  | Vad Control Center framtvingar                                                                                                                                                                                                                                            |
-| ---------------- | ------------------------- | ---------------------------- |
-| Inbyggd harness  | Control Center (inbyggd)  | Allt. Verktygsytan _byggs_ från läget, så ett otillåtet verktyg är osynligt snarare än bara nekat; varje anrop passerar godkännandegrinden och åtgärdsräcken; slutförandekontraktet kan puffa och sedan underkänna en körning som avslutas utan sin leverans |
-| Claude CLI       | Claude Code               | De `mcp__*`-verktyg den serveras, plus dess skalkommandon, filskrivnings- och webbverktyg, som en hook skickar till åtgärdsreglerna innan de körs. Dess egna läsverktyg körs osedda, begränsade enbart av OS-sandlådan. Den startas med `--dangerously-skip-permissions`, eftersom icke-interaktiv `claude -p` annars skulle blockera på sin egen prompt |
+## Konversationshistorik, komprimering och förgrening
 
-Båda adaptrarna tar styrning mitt i en körning. **Endast den inbyggda harnessen stöder pausa och återuppta (och därmed övertagande), strukturell lägestillämpning och slutförandekontraktet.**
+- **Komprimering:** när kontextfönstret fylls (eller vid `/compact`) använder Control Center **elision** utan kostnad (att släppa gammal, icke-händelserik verktygsutdata) och **bildborttagning**, samt modellbaserade **sammanfattningar** (varje meddelande du skrev överlever ordagrant, med aktiva mål och väckningar återkopplade). Användare av den inbyggda harnessen kan välja `masking` eller visionsbaserade `snapshots` i `.agents/harness.json`.
+- **Återupptagning:** inbyggda körningar återupptas från den exakta sparade transkriptionen (resonemang och verktygsdata). Två agenter i samma konversation håller var sin historik.
+- **Sessionsträd:** varje konversation är ett meddelandeträd med en pekare till grenens spets. **Förgrening** flyttar pekaren (kostnadsfritt, filerna rörs inte); **gaffling** kopierar grenen till en ny konversation; **`checkpoint` / `rewind`** rullar tillbaka en utforskning på ett rent sätt.
 
-En agent **utan** adapter faller tillbaka på **Control Center (built-in)** — loopen inuti servern, så ingen CLI behöver installeras — och dess körningslogg registrerar `cc-harness`. Varje seedad agent skapas utan adapter och modell, så en ny arbetsytas sex agenter körs alla där, på Anthropics standardmodell, tills du anger adapter och modell för varje agent.
+## Relaterade guider
 
-## Var agenter kommer ifrån
-
-- **Seeds med arbetsytan.** Varje arbetsyta — inte bara den första — får en VD plus fem specialister (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) som rapporterar till den, skapade idempotent i bakgrunden när arbetsytan skapas. Se [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/).
-- **Tillagd för hand** under Inställningar → Arbetsyta → Agenter.
-- **Anställd av en godkänd orkestrering**, för en roll i förslaget som ingen befintlig agent fyller. Se [Orkestrering](/sv-SE/handbok/koncept/orkestrering/).
-
-## Live-tillstånd
-
-En agent har ingen lagrad status. Värdena listas i [referensen för agentkonfiguration](/sv-SE/handbok/referens/agentkonfiguration/#agentlivestate-härledd).
+- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
+- [Modellleverantörer och adaptrar](/sv-SE/handbok/how-to-guider/adapters/)
 
 ## Relaterade koncept
 
-- [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/): vad som händer när en agent faktiskt körs
-- [Lägen](/sv-SE/handbok/koncept/lagen/): inställningen per samtal som formar en agents verktygsyta
-- [Multiplayer och närvaro](/sv-SE/handbok/koncept/multiplayer/): agenter som principaler, närvaro och autonomireglaget
-- [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/): vad som begränsar en körning i dag
-- [Agentkonfiguration](/sv-SE/handbok/referens/agentkonfiguration/): den fullständiga fältlistan
+- [Verktygskontext och kodläge](/sv-SE/handbok/koncept/kodlage/)
+- [Sandlådor och räcken](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)

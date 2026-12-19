@@ -1,38 +1,27 @@
 ---
 title: Referencia
-description: Teljes, tényszerű katalógusok — útvonalak, eszközök, események, billentyűparancsok, felsorolások és kifejezések.
+description: Tömör keresőtáblázatok parancsokhoz, billentyűparancsokhoz, útvonalakhoz, eszközökhöz, konfigurációhoz, CLI-kapcsolókhoz, homokozókhoz, Connecthez, statisztikákhoz és kifejezésekhez.
 slug: hu-HU/kezikonyv/referencia
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-A referenciaoldalak **azt írják le, ami van**, kimerítően és kommentár nélkül.
-Akkor használja őket, ha már tudja, mit keres: egy pontos eszköznevet, egy
-lépésfajtát, egy állapotátmenetet, egy útvonalat, egy billentyűparancsot.
+Ezekkel az oldalakkal pontos parancsot, kapcsolót, eszköznevet, eseményt, útvonalat vagy korlátot kereshetsz meg. Magyarázatokért lásd: [Fogalmak](/hu-HU/kezikonyv/fogalmak/); bemutatókért lásd: [Útmutatók](/hu-HU/kezikonyv/gyakorlati-utmutatok/).
 
-## A termék felülete
+## Napi keresés
 
-- [MCP-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/) — minden eszköz, amelyet az MCP-szerver regisztrál, családonként
-- [Beépített ügynökeszközök](/hu-HU/kezikonyv/referencia/ugynokeszkozok/): a beépített harness által az ügynöknek adott eszközök, mindegyik műveletével és argumentumaival
-- [Slash-parancsok](/hu-HU/kezikonyv/referencia/slash-parancsok/) — a composer beépített parancsai, a `/skill:` és a felhasználói parancsok
-- [Útvonaltérkép](/hu-HU/kezikonyv/referencia/utvonalterkep/) — minden képernyő és az őt elérő URL
-- [Billentyűparancsok](/hu-HU/kezikonyv/referencia/billentyuparancsok/) — a teljes billentyűparancs-nyilvántartás
-- [Domainesemények](/hu-HU/kezikonyv/referencia/domainesemenyek/) — azok az események, amelyek pipeline-t indíthatnak, és mindegyik mit hordoz
-- [Állomások](/hu-HU/kezikonyv/referencia/allomasok/) — minden állomásfelület, műveleti ige, életciklus-állapot, port és alapérték
-- [Környezetdefiníció](/hu-HU/kezikonyv/referencia/kornyezetek/) — egy környezet minden mezője, komponenstípusa, kilépési kódja és korlátja
+- [Slash-parancsok, billentyűparancsok és útvonalak](/hu-HU/kezikonyv/referencia/slash-parancsok/) — a composer beépített parancsai, billentyűparancsok, hozzáférhetőség és az alkalmazás URL-jei
+- [Szószedet](/hu-HU/kezikonyv/referencia/szojegyzek/) — közérthető definíciók a Control Center kifejezéseihez
 
-## Konfiguráció
+## Eszközök és konfiguráció
 
-- [Ügynökkonfiguráció](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/) — az ügynök minden mezője, és hogy mi olvassa őket
-- [Pipeline-lépésfajták](/hu-HU/kezikonyv/referencia/pipeline-lepesek/) — lépésfajták, törzskulcsok, konfiguráció és eredmények
-- [`cc_server` CLI](/hu-HU/kezikonyv/referencia/cc-server-cli/) — minden kapcsoló, környezeti változó, alparancs és adatkönyvtár-útvonal
-- [Control Center Connect](/hu-HU/kezikonyv/referencia/connect/) — mit lát a Connect, a módjai, a telepítési identitás, a pecsétek és az állapotkódok
-- [Mentés, exportálás és importálás](/hu-HU/kezikonyv/referencia/mentes/) — a pillanatkép elrendezése, minden mentési művelet és átviteli útvonal
-- [Homokozó-háttérrendszerek](/hu-HU/kezikonyv/referencia/homokozo-hatterrendszerek/) — a végrehajtási háttérrendszerek és elérhetőségük
-- [SSO-konfiguráció](/hu-HU/kezikonyv/referencia/sso/) — végpontok, műveletek és hibakódok
-- [Csevegőhíd](/hu-HU/kezikonyv/referencia/csevegohid/) — szolgáltatók, parancsok, hitelesítő adatok és műveletek
-- [Használati statisztikák](/hu-HU/kezikonyv/referencia/hasznalati-statisztikak/) — a bekapcsolási kapcsoló, minden esemény és tulajdonság, és ami soha nem kerül elküldésre
+- [MCP- és beépített ügynökeszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/) — a teljes MCP-regiszter és a beépített harness-eszközök
+- [Ügynökkonfiguráció és jegy életciklusa](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/) — az ügynökmezők, a `.agents/harness.json`, az élő állapotok és a jegyátmenetek
+- [Pipeline-lépésfajták és tartományi események](/hu-HU/kezikonyv/referencia/pipeline-lepesek/) — csomóponttípusok, törzsek, feltételek, triggerek és eseményadatok
+- [Környezetek és állomások](/hu-HU/kezikonyv/referencia/kornyezetek/) — a környezet JSON-sémája, komponenstípusok, változók, állomás-felületek és portok
 
-## Modellek
+## Szerver, biztonság és integrációk
 
-- [Jegyéletciklus](/hu-HU/kezikonyv/referencia/jegyeletciklus/) — állapotok, átmenetek és a munkafolyamat-motor
-- [Szójegyzék](/hu-HU/kezikonyv/referencia/szojegyzek/) — a kézikönyvben végig használt domain-szókészlet
+- [`cc_server` CLI és mentések](/hu-HU/kezikonyv/referencia/cc-server-cli/) — CLI-kapcsolók, környezeti változók, alparancsok, adatelrendezés és mentésellenőrzés
+- [Homokozók, SSO és csevegőhíd](/hu-HU/kezikonyv/referencia/homokozo-hatterrendszerek/) — az operációs rendszer homokozó-háttérrendszerei, a SAML/OIDC/SCIM végpontok és hibák, valamint a Slack-alkalmazás hatókörei
+- [Control Center Connect](/hu-HU/kezikonyv/referencia/connect/) — a Connect architektúrája, konfigurációs változók, pecsétek és biztonsági események
+- [Használati statisztikák](/hu-HU/kezikonyv/referencia/hasznalati-statisztikak/) — a bekapcsolási kapcsoló, az események és tulajdonságok, és ami soha nem kerül elküldésre

@@ -1,63 +1,48 @@
 ---
-title: Architecture
-description: How Control Center is put together, where your data and credentials live and what leaves the server.
-dateModified: 2026-09-19
+title: Architecture and deployment
+description: One headless server powering thin desktop, web, and phone clients — where your data lives, what leaves the host, and ways to deploy.
 ---
 
-## One server, thin clients
+Control Center consists of one headless server (**`cc_server`**) and thin clients that display its state and forward actions. Close every client and agents, pipelines, and schedules keep running.
 
-Control Center is one headless server, `cc_server`, and clients that render it.
-The server holds every database, runs every agent, pipeline and schedule, and
-makes every call to GitHub, Linear, Google and the model providers. The desktop
-app, the web app and the phone only display the server's state and forward what
-you do. Close every client and the work keeps going; open another and you see
-the same state. [Deployment and clients](/manual/concepts/deployment/) covers
-the ways to run it.
+## Where your data and credentials live
 
-## Your data
+- **Server-wide database (`global.db`):** people, paired devices, and the workspace list.
+- **Per-workspace databases (`<id>/workspace.db`):** agents, repos, spaces, tickets, docs, memory, pipelines, logs, and grants — backed up, exported, or deleted as one unit.
+- **Server-held credentials:** your GitHub, GitLab, Bitbucket, Linear, Google, and model-provider credentials stay on the server (clients store only their own device pairing credential).
+- **No implicit workspace:** every request names its `workspace_id` and checks membership on the spot.
 
-The server keeps a small server-wide database (people, paired devices, the
-workspace list) and one database per [workspace](/manual/concepts/workspaces/),
-in its own folder together with that workspace's worktrees and files, so a
-workspace is backed up, exported or deleted as a unit.
+## Desktop, web, and phone
 
-No session has a "current workspace": every request names the workspace it is
-for, and the server checks your membership and role in that workspace on each
-one. Two people, or two of your own devices, can work in different workspaces
-on the same server at once.
+| Client | Role | Hosts a server? |
+| --- | --- | :---: |
+| **Desktop app** (macOS, Windows, Linux) | Full app + OS notifications, focus pill, LAN discovery, in-app reader (macOS/Windows), calendar-event recording | Optional (**Run in this app**) |
+| **Web app** ([app.usectrl.dev](https://app.usectrl.dev) or self-hosted) | Same UI in a browser (records meetings via mic + shared tab/screen with audio) | No |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) or self-hosted) | Installable phone app for inbox, approvals, chat, tickets, PRs, plans, goals (no terminals/editors/rigs) | No |
+| **MCP clients** | Editors/CLIs calling `/mcp` and `/sse` | No |
+| **Fleet workers** (`cc_worker`) | Stateless executors leasing jobs (not sandboxed; ordinary agent runs stay on `cc_server`) | No |
 
-Changes reach every connected client as they happen. When two people edit the
-same field, the last write the server receives wins. Who is online and where
-they are is shown live but never stored.
+### Ways to deploy
 
-## Your credentials
-
-Your sign-ins to GitHub, GitLab, Bitbucket, Linear and Google are stored on the
-server under your account, so every device you use shares them and no other
-member can read them. Model provider keys and logins are stored there too. A
-client stores only its own device credential for each server it connects to.
-
-## Agent runs
-
-Agents run on the server's machine, inside the operating system's sandbox where
-one exists. Each conversation works in its own copy of the workspace's
-repositories, so agents never touch your checkout or each other's. Every action
-an agent takes passes through the workspace's [guardrails](/manual/concepts/guardrails/).
-See [Sandbox and security](/manual/concepts/sandbox-security/).
+- **On your desktop:** choose **Run in this app** (runs `cc_server` on loopback; stops when you quit).
+- **Always-on server:** run `cc_server` on a home server, VM, or Docker host so work runs 24/7 and teammates share it (requires `wss://` with trusted TLS beyond loopback).
+- **Both:** desktops keep a server list under **Settings → Server → Connection & status** and switch live without restarting.
 
 ## What leaves the server
 
-- Calls to the forges, trackers, calendars and model providers you connect.
-- Sign-ins through [Control Center Connect](/manual/reference/connect/), if the
-  server uses it instead of its own provider apps.
-- Encrypted traffic through the relay, when a phone cannot reach the server
-  directly. The relay cannot read it.
-- Downloads the server makes for itself: on-device models, the code editor,
-  model prices, release notes and your news feeds.
-- [Usage analytics](/manual/reference/telemetry/), only if the server owner turns them on.
+- API calls to code hosts, trackers, calendars, and model providers you configure.
+- Sign-ins through [Control Center Connect](/manual/reference/connect/) (if enabled instead of own apps).
+- End-to-end encrypted relay traffic when a phone can't connect directly.
+- Self-downloads: local ML models, code editor assets, model prices, release notes, and your RSS newsfeeds.
+- Opt-in [usage analytics](/manual/reference/telemetry/) (off unless enabled by the server owner).
+
+## Related guides
+
+- [Install](/manual/install/)
+- [Self-host a server and fleet workers](/manual/guides/run-headless-server/)
+- [Phone app and device pairing](/manual/guides/pair-a-device/)
 
 ## Related concepts
 
-- [Deployment and clients](/manual/concepts/deployment/): the clients and where each piece runs
-- [Workspaces and isolation](/manual/concepts/workspaces/): how isolation is enforced
-- [Agent dispatch lifecycle](/manual/concepts/dispatch-lifecycle/): what happens when you message an agent
+- [Workspaces and multiplayer](/manual/concepts/workspaces/)
+- [Mobile, chat bridges, and remote access](/manual/concepts/remote-control/)

@@ -1,92 +1,63 @@
 ---
-title: Créer et configurer un agent
-description: Ajoutez un agent à un espace de travail, attribuez-lui un adaptateur, un modèle, des skills et des autorisations, puis vérifiez qu’il s’exécute.
+title: Créer et configurer des agents
+description: Ajoutez des agents personnalisés, choisissez leur adaptateur et leur modèle, rattachez des compétences, définissez les autorisations et regroupez-les en équipes.
 slug: fr-FR/manuel/guides/creer-agent
-sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
+sourceHash: 11a20a706fbae8aa591449591d0de3d013d20f17
 ---
 
-Chaque espace de travail est amorcé avec six agents — un CEO, plus `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer` — si bien que vous disposez en général d’agents avant d’avoir configuré quoi que ce soit.
+Chaque nouvel espace de travail démarre avec six agents : `ceo`, `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer`. Vous pouvez les personnaliser ou créer autant de nouveaux agents et équipes que vous le souhaitez.
 
 ## Avant de commencer
 
-- L’agent aura besoin d’un backend. Soit vous connectez un fournisseur pour le
-  harnais intégré sous **Paramètres → Serveur → Fournisseurs de modèles**, soit
-  vous installez la CLI Claude Code sur la machine qui héberge `cc_server`.
-- Si vous voulez que l’agent porte des skills, installez-les d’abord sous
-  **Paramètres → Espace de travail → Compétences**. Le formulaire de l’agent ne
-  permet que d’activer des skills qui existent déjà dans l’espace de travail.
+- Connectez un fournisseur de modèles sous **Paramètres → Serveur → Fournisseurs de modèles** (ou installez la CLI Claude Code sur la machine serveur).
+- Installez les compétences de l’espace de travail que vous souhaitez rattacher sous **Paramètres → Espace de travail → Compétences**.
 
-## Ajouter l’agent
+## Créer un agent
 
-1. Ouvrez **Paramètres → Espace de travail → Agents**.
-2. Cliquez sur **Nouveau** à côté du filtre de la liste.
+1. Ouvrez **Paramètres → Espace de travail → Agents** et cliquez sur **Nouveaux**.
+2. Remplissez l’onglet **Paramètres** :
+   - **Nom :** identifiant court utilisé après `@` (un seul mot ou des tirets bas ; les mentions dans le compositeur s’arrêtent aux tirets, aux points ou aux espaces).
+   - **Invite système :** instructions supplémentaires facultatives, ajoutées au prompt de l’agent.
+   - **Rattaché à :** lien facultatif dans l’organigramme (sans effet sur la délégation d’équipe).
+   - **Adaptateur et modèle :** choisissez **Control Center (built-in)** avec un modèle d’un fournisseur connecté, ou **Claude Code** si sa CLI est installée sur le serveur.
+   - **Compétences :** cliquez sur les pastilles pour activer ou désactiver les compétences de l’espace de travail. (Les compétences propres à un dépôt se chargent automatiquement ; voir [Fonctionnement des agents](/fr-FR/manuel/concepts/modele-agent/#skills-limités-au-dépôt).)
+   - **Avancé → Délai de silence (minutes) :** arrête une exécution bloquée après 1 à 240 minutes sans sortie (vide utilise la valeur par défaut du mode).
+3. Cliquez sur **Enregistrer les modifications**.
 
-Un agent nommé **Agent sans nom** est créé et sélectionné, avec l’onglet **Paramètres** de son volet de détail ouvert.
+Pour un agent prédéfini, **Rétablir par défaut** restaure son titre, sa personnalité, ses compétences et sa ligne hiérarchique d’origine une fois enregistré. Pour supprimer un agent, faites défiler jusqu’à **Zone sensible** et cliquez sur **Supprimer**.
 
-## Le nommer
-
-- **Nom** — l’identifiant court utilisé dans les mentions @, par exemple `alice`. Utilisez un seul mot, ou des tirets bas : une mention s’arrête au trait d’union, au point ou à l’espace, si bien qu’un nom qui en contient un ne peut pas être mentionné.
-- **Prompt système** — des instructions supplémentaires facultatives, injectées
-  sous forme de section « Agent instructions » ; elles ne remplacent pas le reste
-  du prompt assemblé.
-- **Rapporte à** : un autre agent. Il ne décide pas à qui un chef d’équipe délègue.
-
-Cliquez sur **Enregistrer les modifications** en bas du formulaire. Pour un agent amorcé, **Rétablir par défaut** à côté remet le titre, la persona, les compétences et la ligne hiérarchique d’origine ; rien n’est écrit tant que vous n’enregistrez pas.
-
-## Lui attribuer un adaptateur et un modèle
-
-La liste **Adaptateur** présente les exécuteurs réellement disponibles sur l’hôte du serveur : **Control Center (built-in)** toujours, et **Claude Code** lorsque sa CLI a été détectée sur cet hôte. Les fournisseurs de modèles tels qu’Anthropic, OpenAI ou Cursor se rattachent à l’adaptateur intégré, et non comme exécuteurs distincts.
-
-:::note[Un adaptateur vide signifie la boucle intégrée]
-Sans modèle défini non plus, il demande son modèle par défaut à Anthropic : un agent entièrement non configuré ne s’exécute donc que si vous avez connecté un compte Anthropic. Les spécialistes amorcés sont livrés sans ni l’un ni l’autre ; définissez les deux sur tout agent que vous comptez utiliser.
+:::note[Adaptateur par défaut]
+Un agent sans adaptateur revient à **Control Center (built-in)** avec le modèle par défaut d’Anthropic. Les agents prédéfinis dans les espaces de travail supplémentaires démarrent sans valeur : choisissez un adaptateur et un modèle avant de les exécuter.
 :::
 
-Pour l’adaptateur intégré, la liste provient en direct des fournisseurs que vous avez connectés sous **Paramètres → Serveur → Fournisseurs de modèles**, si bien qu’un fournisseur sans identifiant enregistré ne fournit aucun modèle.
+## Définir les autorisations
 
-## Ajouter des skills
+Les agents n’ont pas de bascules d’autorisation individuelles. Les règles de commit, de push, d’ouverture de PR, d’accès réseau et de commandes sur l’hôte se trouvent sous **Paramètres → Espace de travail → Autorisations des agents**, où vous pouvez limiter chaque règle à un seul agent. Voir [Garde-fous et politiques de bac à sable](/fr-FR/manuel/guides/configurer-garde-fous/).
 
-Sous **Compétences**, cliquez sur une puce pour activer ou désactiver une compétence installée dans cet espace de travail.
+## Créer une équipe d’agents
 
-Vous ne choisissez pas ici les compétences propres à un dépôt. Voir [Compétences limitées à un dépôt](/fr-FR/manuel/concepts/modele-agent/#skills-limités-au-dépôt).
+Une **équipe** regroupe des agents sous un **responsable** qui coordonne le travail et délègue les sous-tâches.
 
-## Ajuster l’exécution
+1. Ouvrez **Paramètres → Espace de travail → Agents**, cliquez sur **Teams** dans l’en-tête, puis cliquez sur **Add team**.
+2. Saisissez un **Nom de l'équipe** et une **Description** facultative, puis cliquez sur **Créer**.
+3. Choisissez un **Responsable** et ajoutez éventuellement des **Instructions de fonctionnement** transmises avec chaque tâche acheminée. (Une équipe sans **Aucun responsable** reste inactive.)
+4. Utilisez **Ajouter un membre** / **Retirer de l'équipe** pour gérer la liste des membres.
 
-- Sous **Avancé** :
-  - **Délai de silence (minutes)** : arrête une exécution après ce délai sans sortie (de 1 à 240). Laissez le champ vide pour utiliser la valeur par défaut du mode.
-
-## Accorder des autorisations
-
-Un agent n’a aucun interrupteur d’autorisation qui lui soit propre. Ce qu’il peut pousser, ouvrir, fusionner ou atteindre est défini par les règles d’action sous **Paramètres → Espace de travail → Autorisations des agents**, où une règle peut être limitée à cet agent. Voir [Configurer les garde-fous](/fr-FR/manuel/guides/configurer-garde-fous/).
+Acheminez le travail vers une équipe soit en faisant appeler `assign_ticket` par un agent avec son `team_id`, soit par un nœud **Répartition d’équipe** de pipeline (`allParallel` envoie à chaque membre en même temps ; `manager` n’envoie qu’au responsable). Les équipes n’ont pas leur propre espace : ajoutez des membres à un espace ordinaire si vous voulez un espace partagé.
 
 ## Vérifier qu’il s’exécute
 
-1. Ouvrez **Paramètres → Serveur → Fournisseurs de modèles** et vérifiez que
-   l’adaptateur choisi signale une version installée plutôt que « Non trouvé ».
-   Cliquez sur **Actualiser** pour relancer la sonde — la sonde s’exécute sur la
-   machine qui héberge `cc_server`, et non sur celle que vous consultez.
-2. Ouvrez un espace avec l’agent et envoyez-lui un message, ou mentionnez-le avec
-   @ dans un espace existant.
-3. Revenez à **Paramètres → Espace de travail → Agents**, sélectionnez l’agent et ouvrez son onglet **Journaux**. Une exécution devrait apparaître avec un badge d’état, une durée, une heure de début et l’adaptateur utilisé.
-
-Si aucune exécution n’apparaît du tout, suivez [Diagnostiquer un
-agent](/fr-FR/manuel/guides/diagnostiquer-agent/).
-
-## Supprimer un agent
-
-Sélectionnez-le dans la liste des agents. Dans l’onglet **Paramètres**, faites
-défiler jusqu’à la **Zone sensible** en bas du formulaire et cliquez sur
-**Supprimer**.
+1. Vérifiez que l’adaptateur signale une version installée (et non « Introuvable ») dans **Paramètres → Serveur → Fournisseurs de modèles** ; cliquez sur **Actualiser** pour sonder à nouveau la machine serveur.
+2. Envoyez un message à l’agent dans un espace et vérifiez son onglet **Journaux** sous **Paramètres → Espace de travail → Agents**. Si rien n’apparaît, consultez [Coûts, observabilité et diagnostic](/fr-FR/manuel/guides/gerer-couts/#diagnostiquer-un-agent).
 
 ## Guides connexes
 
-- [Exécuter des agents en parallèle](/fr-FR/manuel/guides/agents-en-parallele/)
-- [Constituer une équipe d’agents](/fr-FR/manuel/guides/constituer-equipe/)
-- [Gérer les adaptateurs et les modèles](/fr-FR/manuel/guides/adaptateurs/)
-- [Diagnostiquer un agent](/fr-FR/manuel/guides/diagnostiquer-agent/)
-- [Configuration des agents](/fr-FR/manuel/reference/configuration-des-agents/)
+- [Exécuter des agents en parallèle et ensemble](/fr-FR/manuel/guides/agents-en-parallele/)
+- [Fournisseurs de modèles et adaptateurs](/fr-FR/manuel/guides/adaptateurs/)
+- [Compétences et mémoire d’espace de travail](/fr-FR/manuel/guides/gerer-skills/)
+- [Coûts, observabilité et diagnostics](/fr-FR/manuel/guides/gerer-couts/)
 
 ## Concepts connexes
 
-- [Le modèle d’agent](/fr-FR/manuel/concepts/modele-agent/)
-- [Modes](/fr-FR/manuel/concepts/modes/)
-- [Bac à sable et sécurité](/fr-FR/manuel/concepts/bac-a-sable-et-securite/)
+- [Comment fonctionnent les agents](/fr-FR/manuel/concepts/modele-agent/)
+- [Bac à sable et garde-fous](/fr-FR/manuel/concepts/bac-a-sable-et-securite/)

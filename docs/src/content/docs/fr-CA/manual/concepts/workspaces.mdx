@@ -1,66 +1,49 @@
 ---
-title: Espaces de travail et isolation
-description: Pourquoi un espace de travail est une frontière de locataire stricte, ce qu’il contient, ce qui est partagé à l’échelle du serveur, et comment les espaces de travail sont créés, supprimés et déplacés.
+title: Espaces de travail et collaboration à plusieurs
+description: Pourquoi chaque projet vit dans sa propre base de données isolée, comment les personnes et les agents collaborent comme acteurs de même niveau, et en quoi la présence diffère des données enregistrées.
 slug: fr-CA/manuel/concepts/espaces-de-travail
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Qu’est-ce qu’un espace de travail ?
-
-Un espace de travail est le locataire d’isolation de niveau supérieur de Control Center. Il regroupe les agents, les dépôts, les espaces, les tickets, la mémoire, les pipelines et les membres dans un contexte borné. Tout ce qui se passe à l’intérieur d’un espace de travail y reste.
-
-Un espace de travail typique correspond à un projet ou à une base de code. Vous pouvez avoir des espaces de travail distincts pour « api-service », « frontend-v2 » et « infrastructure ».
+La frontière autour d'un projet ou d'une base de code (par exemple `api-service` ou `frontend-v2`) est **un espace de travail**. Tout ce qui se trouve à l'intérieur (agents, dépôts, espaces, documents, tickets, mémoire, pipelines et membres) reste entièrement séparé de tout autre espace de travail.
 
 ## Un espace de travail, une base de données
 
-Chaque espace de travail conserve ses données dans son propre fichier de base de données sur le serveur : agents, dépôts, espaces et leurs conversations, tickets et projets, mémoire, pipelines et leurs exécutions, état des demandes de tirage, journaux d’exécution, membres, invitations et autorisations de dépôts. Son dossier sur le serveur contient aussi ce qui n’est pas une ligne de base de données, comme les copies de travail Git des espaces, les fichiers d’agents et de compétences, et les identifiants des bots de clavardage. L’index de code et un cache des données du forge se trouvent à côté de la base, dans des fichiers distincts ; les deux sont reconstruits s’ils manquent et sont exclus des sauvegardes.
+Sur le disque, chaque espace de travail a sa propre base de données SQLite et son propre dossier sur le serveur. Les index de code et les caches des forges se trouvent à côté de la base et se reconstruisent automatiquement (et sont exclus des sauvegardes).
 
-Parce que la frontière est un fichier, l’isolement est structurel plutôt qu’un filtre qu’il faut penser à appliquer. Chaque opération nomme l’espace de travail qu’elle vise ; il n’existe aucun « espace de travail courant » implicite sur le serveur. Un identifiant qui appartient à un autre espace de travail est refusé, jamais traité discrètement. Les agents d’un espace de travail ne peuvent pas écrire aux agents d’un autre, lire sa mémoire ni voir ses tickets.
+Comme l'isolation est assurée par des fichiers séparés plutôt que par un filtre de requête, chaque opération du serveur exige un `workspace_id` explicite. Un agent d'un espace de travail ne peut jamais lire la mémoire d'un autre, envoyer des messages à ses agents ni voir ses tickets. Ajouter le même dossier de dépôt à deux espaces de travail crée deux copies indépendantes.
 
-Les dépôts sont ajoutés par espace de travail. Enregistrer la même copie locale dans deux espaces de travail crée deux dépôts indépendants, chacun avec son propre index de code et ses propres autorisations. Voir [Ajouter des dépôts à un espace de travail](/fr-CA/manuel/guides/ajouter-des-depots/).
+**Ce qui reste à l'échelle du serveur :** la liste des espaces de travail, les comptes, préférences et appareils jumelés des utilisateurs, votre fil d'actualité personnel, la file de tâches de la flotte et les paramètres de l'installation (SSO et plafonds de politique gérée).
 
-## L’appartenance, et non la clé d’appairage, est ce qui accorde l’accès
+## Création, exportation et suppression des espaces de travail
 
-Détenir un identifiant d’appareil authentifie un _appareil_. Cela n’autorise rien à l’intérieur d’un espace de travail. Chaque opération sur un espace de travail vérifie le rôle de l’appelant dans cet espace, et les opérations qui exposent du code vérifient aussi l’autorisation par dépôt de l’appelant. Une clé d’appairage valide sans appartenance reçoit `Not a member of this workspace`.
+Seul le **propriétaire du serveur** crée des espaces de travail (un administrateur d'espace de travail ne le peut pas). Le créateur devient le **propriétaire** de l'espace de travail. Chaque nouvel espace démarre avec six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), les pipelines intégrés et des suites d'évaluation de départ.
 
-Voir [Multijoueur](/fr-CA/manuel/concepts/multijoueur/) pour les rôles et la présence, et [Inviter et gérer les membres](/fr-CA/manuel/guides/gerer-membres/) pour la marche à suivre.
+Comme un espace de travail est un seul fichier de base de données, l'exporter et le déplacer revient à copier un fichier (bases de données seulement, voir [Sauvegarder et restaurer](/fr-CA/manuel/guides/sauvegarder-et-restaurer/)). Seul le **propriétaire** de l'espace de travail peut le supprimer.
 
-## Ce que le serveur partage entre les espaces de travail
+## Personnes et agents comme acteurs de même niveau
 
-Quelques éléments sont véritablement à l’échelle du serveur et vivent hors de chaque espace de travail :
+Chaque action (messages, tickets, révisions, plans, journaux d'audit) attribue une personne précise ou un agent précis, jamais un compte générique partagé.
 
-- la liste des espaces de travail, avec le nom, le logo et le propriétaire de chacun ;
-- les personnes, leurs préférences et leurs appareils appairés : une personne a un seul compte pour tous les espaces de travail ;
-- le fil de nouvelles, qui est propre à chaque personne ; un fil que vous ajoutez vous suit donc dans chaque espace de travail ;
-- la file de la flotte qui loue les tâches aux travailleurs ;
-- les paramètres à l’échelle de l’installation, comme les connexions SSO et les politiques d’actions gérées, qui ne peuvent que resserrer les garde-fous d’un espace de travail.
+- **Clé de jumelage et appartenance :** une clé de jumelage authentifie un *appareil* ; l'**appartenance à l'espace de travail** (et les accès aux dépôts) autorise ce que cet utilisateur peut voir et faire.
+- **Deux voies de collaboration :**
+  - **Présence en direct (en mémoire seulement) :** qui est en ligne, où il se trouve, et les indicateurs de saisie expirent après quelques battements manqués et ne sont jamais enregistrés sur disque. Les emplacements respectent la visibilité des dépôts.
+  - **Enregistrements durables (base de données) :** les messages, tickets et notes résolvent les modifications concurrentes par **ordre de réception au serveur** (dernier écrivain gagne ; les modifications de ticket fusionnent champ par champ).
 
-Les analyses n’affichent qu’un espace de travail à la fois ; le sélecteur et le commutateur d’espaces de travail sont les seuls endroits qui en listent plusieurs.
+## Suivre, guider, prendre le contrôle, rendre la main
 
-## Créer un espace de travail
+- **Suivre :** cliquez sur l'avatar d'un coéquipier pour suivre sa vue jusqu'à ce que vous naviguiez ailleurs ou changiez d'espace de travail.
+- **Guider :** envoyer un message à un agent en cours d'exécution le met en file d'attente pour la prochaine limite de tour au lieu d'arrêter l'exécution. (Guider l'exécution de quelqu'un d'autre exige un accès en écriture au dépôt.)
+- **Prendre le contrôle :** met en pause chaque exécution active de la conversation à sa prochaine limite de tour propre (les exécutions Claude Code s'arrêtent à la place) et bloque les nouvelles exécutions, même après un redémarrage, afin que vous puissiez modifier l'arbre de travail en toute sécurité.
+- **Rendre la main :** reprend les exécutions suspendues avec un résumé des modifications apportées à l'arbre de travail (titulaire ou administrateur de l'espace de travail).
 
-Seul le [propriétaire du serveur](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur) peut créer un espace de travail. Un administrateur ou un propriétaire d’espace de travail ne peut pas en créer un autre. Une personne qui ne fait partie d’aucun espace de travail voit **Vous ne faites pas encore partie d’un espace de travail**, ce qui lui demande de faire créer un espace de travail par le propriétaire du serveur ou de se faire inviter par un administrateur d’espace de travail.
+## Guides connexes
 
-Le créateur devient propriétaire de l’espace de travail. Chaque nouvel espace de travail est ensuite amorcé avec :
-
-- un **agent CEO** et cinq spécialistes, `qa`, `architect`, `engineer`, `librarian` et `content-synthesizer`, qui relèvent du CEO ;
-- les **pipelines intégrés** et leurs déclencheurs ;
-- les **suites d’évaluation de départ**.
-
-Les agents amorcés n’ont ni adaptateur ni modèle définis. Choisissez-les pour chaque agent dans **Paramètres → Espace de travail → Agents**. Voir [Le modèle d’agent](/fr-CA/manuel/concepts/modele-agent/).
-
-## Suppression, exportation et déplacement
-
-Seul le **propriétaire** de l’espace de travail peut le supprimer. La suppression retire aussitôt la base de données et le dossier de l’espace de travail, et elle est irréversible. Les sauvegardes planifiées de l’espace de travail restent en place, pour que le propriétaire du serveur les récupère ou les supprime.
-
-Comme un espace de travail tient dans un seul fichier, le déplacer est une opération sur fichier : un administrateur exporte une copie cohérente pendant que le serveur continue de fonctionner, et le propriétaire du serveur l’importe dans cette installation ou dans une autre. Les sauvegardes, les exportations et les importations ne contiennent que la base de données, et non le reste du dossier de l’espace de travail. Voir [Sauvegarder et restaurer](/fr-CA/manuel/guides/sauvegarder-et-restaurer/) et [Ce qu’une sauvegarde ne contient pas](/fr-CA/manuel/reference/sauvegarde/#ce-quune-sauvegarde-ne-contient-pas).
+- [Membres et accès à l’espace de travail](/fr-CA/manuel/guides/gerer-membres/)
+- [Espaces et conversations](/fr-CA/manuel/guides/espaces/)
+- [Sauvegarder et restaurer](/fr-CA/manuel/guides/sauvegarder-et-restaurer/)
 
 ## Concepts connexes
 
-- [Multijoueur](/fr-CA/manuel/concepts/multijoueur/) : l’appartenance, les rôles et les autorisations par dépôt — la moitié de l’isolation qui concerne l’accès
-- [Le modèle d’agent](/fr-CA/manuel/concepts/modele-agent/) : les agents appartiennent à un seul espace de travail
-- [Mémoire et connaissances](/fr-CA/manuel/concepts/memoire-et-connaissances/) : la mémoire est propre à l’espace de travail
-- [Architecture](/fr-CA/manuel/concepts/architecture/) : où se situent les bases de données dans la séparation client/serveur
-- [Sauvegarder et restaurer](/fr-CA/manuel/guides/sauvegarder-et-restaurer/) : prendre un instantané, déplacer un espace de travail, conserver des copies ailleurs
-- [Sauvegarde, export et import](/fr-CA/manuel/reference/sauvegarde/) : chaque opération, route, champ de manifeste et limite
-- [Ajouter des dépôts](/fr-CA/manuel/guides/ajouter-des-depots/) : enregistrer un checkout dans un espace de travail
+- [Permissions, rôles et SSO](/fr-CA/manuel/concepts/autorisation/)
+- [Architecture et déploiement](/fr-CA/manuel/concepts/architecture/)

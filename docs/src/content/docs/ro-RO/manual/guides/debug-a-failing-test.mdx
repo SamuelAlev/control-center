@@ -1,107 +1,58 @@
 ---
-title: Depanează un test eșuat cu un agent
-description: Pune un agent să seteze un punct de întrerupere, să lanseze sub un depanator și să citească un cadru de stivă real, în loc să adauge instrucțiuni de tipărire.
+title: Depanează cod și explorează date
+description: Lasă agenții să inspecteze erorile sub un depanator real (DAP) sau să ruleze analize Python/JavaScript cu stare, cu grafice inline.
 slug: ro-RO/manual/ghiduri-practice/depaneaza-test-esuat
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-Instrumentul `debug` conduce o sesiune reală Debug Adapter Protocol. Un cadru oprit arată fiecare variabilă locală, fiecare apelant și lasă agentul să evalueze o expresie în scopul propriu al cadrului, unde o instrucțiune de tipărire răspunde doar la întrebarea la care te-ai gândit înainte de a rula.
+Când instrucțiunile de tipărire nu sunt suficiente, agenții au două instrumente interactive de rulare pe harnessul integrat: **`debug`** (o sesiune reală Debug Adapter Protocol) și **`eval`** (un interpretor persistent, în stil notebook).
 
-## Înainte de a începe
+## Depanează un test eșuat sau o eroare (`debug`)
 
-Un adaptor pornește doar când copia de lucru are marcatorul de proiect **și** binarul adaptorului se rezolvă. Cere agentului să verifice:
+Cere unui agent să seteze un punct de întrerupere și să inspecteze cadrele de stivă live, în loc să împrăștie jurnale peste tot:
 
-```
-debug(op: "adapters")
-```
+> Funcția `compute` din `bin/main.dart` returnează o valoare greșită. Setează un punct de întrerupere pe linia în care se atribuie `product`, lansează-o sub depanator și spune-mi ce sunt de fapt `a` și `b`.
 
-Răspunde cu ce a găsit sau explică ce jumătate lipsește.
+### Adaptoare suportate
+
+Agentul verifică disponibilitatea cu `debug(op: "adapters")`. Trebuie să existe atât markerul proiectului, cât și binarul adaptorului (pentru Python, rulările în sandbox verifică mai întâi `.venv/bin` / `venv/bin` înainte de `$PATH`).
 
 | Limbaj         | Adaptor                      | Marker                                          | Instalare                          |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Vine cu SDK-ul — nimic de făcut    |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Inclus cu SDK-ul |
 | Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Vine cu LLVM                       |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Inclus cu LLVM |
 | Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-Într-o rulare cu sandbox, `debugpy` se caută în `.venv/bin` sau `venv/bin` al proiectului înainte de `$PATH`; fără sandbox, doar în `$PATH`.
+### Flux tipic de lucru
 
-## Setează mai întâi punctul de întrerupere, apoi lansează
+1. **Setează puncte de întrerupere** (înainte sau după lansare): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Lansează** (sau `attach` la unul dintre porturile redirecționate ale rulării): `debug(op: "launch", program: "bin/main.dart")`. Dacă programul se termină fără să se oprească, punctul de întrerupere nu s-a legat (linie goală, comentariu sau linie necompilată).
+3. **Inspectează:** `stack`, `scopes(frame_id)`, `variables(reference)` și `evaluate(expression, frame_id)`. Pășește cu `continue`, `step_over`, `step_in`, `step_out` sau `pause`.
+4. **Încheie:** apelează întotdeauna `debug(op: "terminate")` pentru a elibera porturile și blocările. Sesiunile se închid automat după 30 de minute sau la oprirea serverului (o sesiune pe conversație).
 
-Punctele de întrerupere pot fi setate **înainte** să existe o sesiune. Cere agentului ceva de genul:
+Limite de ieșire: 50 de copii pe scop, 400 de caractere per valoare și 30 de cadre de stivă.
 
-> Funcția `compute` din `bin/main.dart` returnează o valoare greșită. Setează un punct de întrerupere pe linia care atribuie `product`, lansează-o sub depanator și spune-mi ce sunt de fapt `a` și `b`.
+## Explorează date într-un kernel persistent (`eval`)
 
-Va rula, aproximativ:
+Instrumentul `eval` păstrează variabilele, importurile și DataFrame-urile încărcate active între apeluri, fiind ideal pentru analiza fișierelor CSV, a jurnalelor sau a payload-urilor API fără reîncărcare la fiecare pas.
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+> Încarcă `data/runs.csv` și spune-mi durata p95 pe agent. Apoi trasează durata medie pe agent.
 
-Lansarea raportează unde s-a oprit:
+- **Comportamentul notebook-ului:** ultima expresie se afișează automat, DataFrame-urile pandas se randează ca tabele, iar figurile `matplotlib` se randează inline ca imagini (până la 4 per celulă).
+- **Magice Python 3:** `%pip install x`, `%cd path`, `!command`, `%%bash` și `%%timeit` funcționează fără instalarea Jupyter.
+- **Resetare:** `eval(code: "...", reset: true, description: "Start fresh")` elimină starea și pornește curat.
+- **Unde rulează:** într-o stație de terminal Linux existentă, care nu face push, din conversație, sau altfel în sandbox-ul rulării de pe server (nu pornește niciodată o stație nouă).
+- **Notă:** celulele `eval` nu pot apela instrumentele Control Center; folosește scripturi [`repl`](/ro-RO/manual/concepte/mod-cod/) când trebuie să parcurgi instrumente în buclă.
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
-
-:::caution[Dacă în schimb raportează că programul s-a încheiat]
-Punctul de întrerupere nu s-a legat. O linie goală, un comentariu sau o linie care nu este compilată în build nu pot susține unul. Apelarea `breakpoints` pe o sesiune activă raportează câte dintre cele setate au fost plasate efectiv.
-:::
-
-## Citește cadrul
-
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
-
-Apoi pătrunde în el:
-
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
-
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
-
-Un obiect cu copii raportează `[expand: reference N]`. Pentru orice nu este vizibil ca variabilă locală:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-Ca să continue, agentul folosește `continue`, `step_over`, `step_in`, `step_out` sau `pause`.
-
-## Atașează-te la ceva care rulează deja
-
-Pentru un proces blocat, nu pentru unul pe care îl pornești:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-Portul trebuie să fie unul dintre porturile redirecționate ale rulării; orice alt port este refuzat.
-
-## Încheiere
-
-```
-debug(op: "terminate")
-```
-
-Încheie întotdeauna sesiunea: un proces oprit ține ce ține, cum ar fi un port, un lacăt sau o conexiune la baza de date. O sesiune se încheie singură după 30 de minute sau când serverul se oprește, iar există una pentru fiecare conversație: un al doilea `launch` este refuzat până se încheie prima.
-
-Ieșirea este limitată: 50 de copii pe scop, 400 de caractere per valoare și 30 de cadre de stivă.
-
-## Concepte conexe
-
-- [Inteligența codului](/ro-RO/manual/concepte/intelligence-pentru-cod/)
+Limite: o celulă pe rând per kernel, ieșire limitată (păstrează începutul și sfârșitul), se încheie când se încheie rularea.
 
 ## Ghiduri conexe
 
-- [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/)
-- [Instrumente integrate pentru agenți](/ro-RO/manual/referinta/instrumente-agent/#debug--condu-un-depanator): fiecare operație `debug` și argumentul ei
+- [Testează pe mașini de unică folosință (stații)](/ro-RO/manual/ghiduri-practice/foloseste-statii/)
+- [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
+
+## Concepte conexe
+
+- [Memorie și inteligență de cod](/ro-RO/manual/concepte/memorie-si-cunostinte/)
+- [Instrumente de context și mod cod](/ro-RO/manual/concepte/mod-cod/)

@@ -1,383 +1,95 @@
 ---
-title: Pipeline-Schrittarten
-description: Referenz für die Schrittarten von Pipelines, die Knotenbibliothek, die Body-Schlüssel, ihre Konfiguration und die Schrittergebnisse.
+title: Pipeline-Schritte und Domänenereignisse
+description: Schrittarten, Knotenbibliothek, 34 Body-Schlüssel, Laufstatus, Konfigurationsfelder, Auslöserereignisse und Payload-Variablen.
 slug: de-DE/handbuch/referenz/pipeline-schritte
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-Ein Pipeline-Schritt hat zwei unabhängige Achsen:
+## Schrittarten (`StepKind`)
 
-- **Art** (`StepKind`) — wie die Engine den Schritt relativ zu seinen Triggern _einplant_.
-- **Body-Schlüssel** — welcher registrierte Body die Arbeit des Schritts _ausführt_.
-
-## Schrittarten
-
-| Art        | Semantik des Einplanens                                                                                                                                                                                                                  |
-| ---------- | -------------------- |
-| `trigger`  | Ein Startknoten, einer pro Auslöser (manuell, Zeitplan, Webhook oder Ereignis). Führt keine Arbeit aus; sein Body ist der No-op `pipeline.trigger`. Ein Lauf betritt den Start, der zu dem passt, was ihn gestartet hat, und ignoriert die Verbindungen der anderen. |
-| `listen`   | Läuft, wenn jeder eingehende Schritt abgeschlossen ist. Ist ein eingehender Schritt übersprungen oder nimmt ein Router einen anderen Zweig, wird auch dieser Schritt übersprungen. Der Editor nennt es **Starten, wenn: Irgendein eingehender Schritt endet**. |
-| `join`     | Läuft, wenn jeder Schritt, auf den er wartet, einen Endzustand erreicht hat, übersprungene eingeschlossen. Der Editor nennt es **Starten, wenn: Jeder eingehende Schritt ist beendet**. |
-| `router`   | Bedingte Verzweigung: Der Body liefert einen Routenschlüssel, nur die ausgehende Kante mit diesem Schlüssel feuert, und die übrigen Zweige werden übersprungen. |
-| `forEach`  | Eingeplant wie `listen`. Der Body `flow.forEach` übernimmt das Iterieren; die Engine legt nicht je Eintrag einen Schritt an. |
-| `terminal` | Sentinel des Schedulers ohne Body. Der Pipeline-Lauf ist abgeschlossen, wenn ein terminaler Schritt über einen abgeschlossenen Zweig erreicht wird. Der Editor fügt ihn hinzu und verbindet ihn für Sie. |
+| Art | Verhalten |
+| --- | --- |
+| `trigger` | Startknoten (`pipeline.trigger`, ohne Wirkung). Der Lauf betritt nur den passenden Auslöser |
+| `listen` | Läuft, wenn alle eingehenden Schritte abgeschlossen sind (wird übersprungen, wenn ein vorgelagerter Schritt übersprungen wurde) |
+| `join` | Läuft, wenn alle eingehenden Schritte einen beliebigen Endzustand erreicht haben (übersprungene eingeschlossen) |
+| `router` | Liefert einen Routenschlüssel; löst nur die passende ausgehende `routeKey`-Kante aus und überspringt die übrigen |
+| `forEach` | Wird wie `listen` eingeplant; `flow.forEach` sendet einmal mit zusammengeführten Prompts der Elemente |
+| `terminal` | Abschlusswächter (wird vom Editor automatisch hinzugefügt) |
 
 ## Knotenbibliothek
 
-Die Einträge der **Knotenbibliothek** im Editor, mit der Art und dem Body, den jeder hinzufügt. Auslöser stehen in einem eigenen Abschnitt **Auslöser**; siehe [Pipeline-Auslöser einrichten](/de-DE/handbuch/anleitungen/pipeline-trigger/).
-
-| Palette-ID | Name | Gruppe | Art | Body-Schlüssel |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | Bash-Skript                   | Code         | listen   | `pipeline.bashScript` |
-| `bash.clonePr`           | PR-Branch klonen              | PR-Review    | listen   | `pipeline.bashScript` (Vorlagen-Skript: `gh pr view`, danach `gh repo clone` des Head-Branches) |
-| `messaging.createSpace`  | Unterhaltung öffnen           | Nachrichten  | listen   | `messaging.createSpace` |
-| `prReview.comment`       | PR-Kommentar posten           | PR-Review    | listen   | `prReview.comment` |
-| `prompt.reviewer`        | Reviewer (Prompt)             | PR-Review    | listen   | `conversation.promptAgent` (Vorlage für den Reviewer-Prompt) |
-| `prompt.join`            | Konsolidieren (join)          | Agenten      | join     | `conversation.promptAgent` (Vorlage für den Konsolidierungs-Prompt) |
-| `prompt.custom`          | Eigener Prompt                | Agenten      | listen   | `conversation.promptAgent` |
-| `goal.pursue`            | Ein Ziel verfolgen            | Agenten      | listen   | `goal.pursue` |
-| `messaging.postSpace`    | In Space posten               | Nachrichten  | listen   | `messaging.postSpace` |
-| `pipeline.notify`        | Benachrichtigung senden       | Nachrichten  | listen   | `pipeline.notify` |
-| `pipeline.condition`     | Bedingung / Weiche (router)   | Ablauf & Logik | router | `pipeline.condition` (Weiche-Vorlage) |
-| `condition.fileExists`   | Wenn Datei existiert (router) | Ablauf & Logik | router | `pipeline.condition` (ein Prädikat `fileExists`) |
-| `condition.anyOf`        | Eine Datei existiert (ODER-Router) | Ablauf & Logik | router | `pipeline.condition` (`fileExists` über mehrere Pfade) |
-| `condition.allOf`        | Alle Bedingungen (UND-Router) | Ablauf & Logik | router | `pipeline.condition` (`and` aus `fileExists`-Prädikaten) |
-| `team.dispatch`          | Team-Dispatch                 | Agenten      | listen   | `team.dispatch` |
-| `human.gate`             | Freigabe-Gate                 | Ablauf & Logik | listen | `human.gate` |
-| `flow.forEach`           | Für jeden (map)               | Ablauf & Logik | forEach | `flow.forEach` |
-| `flow.callPipeline`      | Unter-Pipeline aufrufen       | Ablauf & Logik | listen | `flow.callPipeline` |
-| `repos.cleanup`          | Worktrees aufräumen           | Ablauf & Logik | listen | `repos.cleanup` |
-| `backup.workspace`       | Arbeitsbereich sichern        | Ablauf & Logik | listen | `backup.workspace` |
-| `backup.deleteOlderThan` | Sicherungen löschen, die älter sind als | Ablauf & Logik | listen | `backup.deleteOlderThan` |
-
-Die beiden Bash-Einträge sind auf einem öffentlichen Demo-Server ausgeblendet. Nur ein Administrator des Arbeitsbereichs kann eine Pipeline mit einem Bash-Schritt speichern.
-
-## Schritt-Bodies
-
-Es gibt 34 registrierte Bodies, alle unten aufgelistet. Die Konfiguration wird aus der `PipelineNodeConfig` des Schritts gelesen (siehe unten), sofern nicht anders angegeben; „Zustandsschlüssel“ werden zur Ausführungszeit aus dem Pipeline-Zustand oder der Trigger-Nutzlast gelesen. Beim Speichern einer Pipeline, deren Schritt einen nicht registrierten Body nennt, schlägt die Operation mit `Step "<id>" uses unknown body "<key>".` fehl.
-
-### `pipeline.trigger`
-
-No-op-Body eines Knotens `trigger`: endet sofort, damit die Engine zu den Listenern dieses Starts auffächert. Keine Konfiguration.
-
-### `pipeline.bashScript`
-
-Shell-Schritt ohne Agent (`bash -c`). Platzhalter `{{key}}` im Skript werden aus Zustand und Trigger-Payload durch für die Shell maskierte Werte ersetzt.
-
-| Konfigurationsfeld  | Beschreibung                                                            |
-| ------------ | ------------------------------------------------ |
-| `script`           | Auszuführender Shell-Befehl (erforderlich)                    |
-| `outputKey`        | Zustandsschlüssel, der bei Exit 0 das getrimmte stdout erhält |
-
-Läuft in der OS-Sandbox des Hosts mit dem cwd `<cc_root>/pipelines/<pipelineRunId>/` (von allen Bash-Schritten eines Laufs geteilt); auf einem Host ohne Sandbox schlägt der Schritt fehl. Das Datenverzeichnis und die `.env`-Datei des Servers sind nicht lesbar, git und `gh` sehen keine Konfiguration des Hosts, und `GH_TOKEN` / `GITHUB_TOKEN` enthalten nur dann ein `read`-Token für ein einzelnes Repository, wenn `repo_full_name` (Zustand oder Trigger-Nutzlast) ein mit dem Arbeitsbereich verknüpftes GitHub-Repo nennt. Eine Pipeline mit diesem Schritt anzulegen oder zu bearbeiten erfordert einen Administrator des Arbeitsbereichs. Schreibt außerdem `<stepId>_runDir` in den Zustand. Ein Exit ungleich null lässt den Schritt mit dem Ende von stderr scheitern.
-
-### `messaging.createSpace`
-
-Öffnet den Space, in dem die Agentenschritte des Laufs arbeiten, und veröffentlicht seine ID unter `outputKey` (eingebaute Pipelines und die Palette verwenden `pipeline_space_id`). Agentenschritte treten einem Raum bei und öffnen nie einen, daher schlägt ein Agentenschritt ohne Raum beim Dispatch fehl.
-
-| Konfigurationsfeld / Extras | Beschreibung |
-| ----------------------------- | ----------- |
-| `repoIds`                     | Zu prüfende Repos, als `<repoId>` oder `<repoId>@<branch>`; `{{key}}`-Platzhalter erlaubt. Leer bedeutet keine |
-| `extras.allRepos`             | Jedes Repo des Arbeitsbereichs auschecken |
-| `extras.agentIds`             | Agenten, mit denen der Raum öffnet |
-| `extras.spaceName`            | Raumname (Vorgabe: die Bezeichnung des Knotens); unterstützt `{{key}}` |
-| `extras.mode`                 | `chat`, `plan` oder `review` (Vorgabe `review`): der Modus der dauerhaften Unterhaltung des Raums und jedes Streams, den ein Schritt dort öffnet, ohne seinen eigenen zu nennen |
-| `extras.createConversation`   | Öffnet zusätzlich eine benannte Unterhaltung (`extras.conversationTitle`), veröffentlicht als `pipeline_conversation_id`. Standardmäßig aus |
-| `extras.awaitReady`           | Wartet auf den Checkout; schreibt danach `repo_local_path` (ein Repo) und `space_repo_paths` |
-| `extras.readyTimeoutMs`       | Wie lange auf den Checkout gewartet wird (Vorgabe 180 Sekunden) |
-| `extras.pathOutputKey`        | Zustandsschlüssel für den Checkout-Pfad anstelle von `repo_local_path` |
-| `extras.spaceId`              | Einen bestehenden Space wiederverwenden, statt einen neuen zu öffnen |
-| `extras.pr`                   | Verwendet den eigenen Space des Pull Requests für den Pull Request, den die Trigger-Nutzlast nennt |
-| `extras.hidden`               | Hält den Raum aus der Seitenleiste heraus |
-
-Das Feld **Zu klonende Repositories** des Editors behandelt eine leere Auswahl als jedes Repo, während dieser Body keines auscheckt, sofern nicht `extras.allRepos` gesetzt ist. Wer jedes Repo ohne eingegebenen Branch wählt, speichert ebenfalls eine leere Auswahl.
-
-### `conversation.promptAgent`
-
-Allgemeiner Knoten für Prompt und Dispatch: rendert den Prompt, schickt den Agenten in den Raum und hält an, bis der Lauf fertig ist. Die Payload `submit_output` des Agenten wird unter `outputKey` in den Zustand übernommen. Ein Prompt-Platzhalter, der nichts ergibt, lässt den Schritt fehlschlagen und nennt die fehlenden Schlüssel.
-
-| Konfigurationsfeld  | Beschreibung                                                            |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`                  | UUID des Agenten im Arbeitsbereich, der losgeschickt wird (erforderlich)                             |
-| `prompt`                   | Anweisungstext; unterstützt die Ersetzung von `{{key}}` (erforderlich)                               |
-| `outputKey`                | Zustandsschlüssel für die übernommene Ausgabe                                                        |
-| `outputSchema`             | JSON Schema, das die Ausgabe erfüllen muss                                                           |
-| `label`                    | Sichtbare Bezeichnung auf der Zeichenfläche                                                          |
-| `extras.spaceId`           | Der Raum: `{{pipeline_space_id}}` für den eigenen Raum des Laufs oder eine bestehende Space-ID (erforderlich) |
-| `extras.conversationTitle` | Benannte Unterhaltung innerhalb dieses Raums (optional; ohne sie landet der Durchlauf in der dauerhaften Unterhaltung des Raums) |
-| `extras.mode`              | Modus des Streams, den dieser Schritt öffnet (`chat`, `plan` oder `review`). Ohne ihn: der Modus des Raums im eigenen Raum des Laufs, sonst `review` |
-
-### `goal.pursue`
-
-Startet ein dauerhaftes Ziel (siehe [Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/)) und wartet, bis das Ziel endet. Der Editor zeigt es als **Pursue a goal**.
-
-| Konfigurationsfeld  | Beschreibung                                                            |
-| ---------------------- | ----------- |
-| `agentId` | Der Agent, der das Ziel verfolgt (Pflichtfeld) |
-| `prompt` | Das Ziel; unterstützt die Ersetzung `{{key}}` (Pflichtfeld) |
-| `outputKey` | Zustandsschlüssel für das Ergebnis (Pflichtfeld) |
-| `extras.spaceId` | Der Bereich, in dem das Ziel arbeitet (Pflichtfeld, wie bei jedem Agentenschritt) |
-| `extras.budgetMicros` | Das Budget des Ziels in Mikrodollar, 1 bis 1.000.000.000 (Pflichtfeld) |
-| `extras.maxRuns` | Eine Obergrenze für Abschnitte, 1 bis 1.000 (optional) |
-| `extras.deadlineHours` | Stunden ab dem Start des Ziels durch den Schritt, 1 bis 2.160 (optional) |
-| `extras.contract` | Was fertig heißt: Kriterien und Prüfungen (optional) |
-
-Das Ergebnis unter `outputKey` ist `{summary, verdict}`, wobei `verdict` das Urteil des Reviewers mit seinen Punkten und Bedenken ist oder null.
-
-| Das Ziel | Der Schritt |
-| -------- | -------- |
-| abgeschlossen | schließt ab |
-| fehlgeschlagen, abgebrochen oder Budget erschöpft | scheitert (`retry` und `continueOnFail` gelten); ein wiederholter Schritt startet ein neues Ziel |
-| pausiert, einschließlich Warten auf das Review einer Person | bleibt suspendiert, ausgenommen von der 24-Stunden-Lebendigkeitsprüfung |
-
-Ein Ziel, das ein Pipeline-Lauf gestartet hat, wird dessen Orchestrierung belastet, einschließlich seines Reviews. Wird der Pipeline-Lauf abgebrochen, schlägt fehl oder schließt ab, während das Ziel arbeitet, wird das Ziel abgebrochen.
-
-### `pipeline.condition`
-
-Router-Body — liest `config.extras`, wertet eine Bedingung aus und liefert `StepResult.route(key)`. Bedingungen sind **keine** JavaScript-Ausdrücke; zwei Schreibformen werden unterstützt, in dieser Priorität:
-
-- **Prädikatbaum** (`extras.predicate`) — ein boolescher Baum, der `"true"` / `"false"` routet. Jeder Knoten ist eine Map mit einem `type`:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — wahr, wenn irgendein aufgeführter Pfad auf der Platte existiert; `negate` kehrt das Ergebnis um; `recursive` durchsucht auch Unterverzeichnisse (und überspringt `.git`, `node_modules`, `build`, `.dart_tool`). Relative Pfade lösen gegen `state[baseKey]` auf (Vorgabe `repo_local_path`), sonst gegen das Arbeitsverzeichnis des Laufs.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — Operatoren `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; liest den Pipeline-Zustand, nicht das Dateisystem.
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — boolesche Gruppen.
-  - `{"type": "not", "of": <predicate>}` — Negation.
-- **Verzweigung** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; routet zum ersten Fall, den der Zustandswert ohne Beachtung der Groß- und Kleinschreibung enthält, sonst `default`.
-
-Ausgehende Kanten des Knotens tragen einen `routeKey`, der zum gelieferten Schlüssel passen muss. Der gewählte Schlüssel wird außerdem als `<stepId>_route` in den Zustand geschrieben.
-
-### `prReview.comment`
-
-Postet die zusammengeführten Befunde oder den eigenen `extras.message` des Schritts als PR-Review-Kommentar über den GitHub-PR-Client.
-
-| Schlüssel               | Gelesen aus      | Beschreibung                                                             |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`        | Trigger-Payload  | `owner/repo` (erforderlich)                                              |
-| `pr_number`             | Trigger-Payload  | PR-Nummer, eine positive Ganzzahl oder numerische Zeichenkette (erforderlich) |
-| `consolidated_findings` | Zustand          | Kommentartext, wenn der Schritt keine `message` hat                      |
-
-Der Pull Request stammt ausschließlich aus der Trigger-Payload des Laufs, nie aus Zustand, den ein Schritt mitten im Lauf umschreiben kann. @-Erwähnungen im geposteten Text werden entschärft, sodass der Kommentar niemanden benachrichtigt.
-
-Das Feld `message` rendert seine `{{key}}`-Platzhalter so:
-
-- `repo_full_name`, `repo_owner`, `repo_name` und `pr_number` rendern den Pull Request, auf dem der Schritt postet.
-- `author` wird unverändert aus der Trigger-Payload gerendert, aber nur, wenn es ein gültiger Benutzername auf dem Forge ist; andernfalls schlägt der Schritt fehl.
-- `consolidated_findings` wird als roher Markdown gerendert, wobei seine @-Erwähnungen entschärft werden.
-- Jeder andere Wert wird als Literaltext gerendert: einzeilig, mit maskierten Markdown-Zeichen und entschärften @-Erwähnungen.
-- Ein Platzhalter, der nichts ergibt, lässt den Schritt fehlschlagen.
-
-Liefert `StepResult.terminal` mit `comment_review_id` und `commented_at` im Zustand.
-
-### `messaging.postSpace`
-
-Veröffentlicht eine Nachricht in einem Messaging-Space.
-
-| Zustandsschlüssel | Beschreibung                              |
-| ----------- | ------------------------------------------------- |
-| `space_id`        | Zielbereich (erforderlich)                                |
-| `content`         | Nachrichtentext, wortgetreu aus dem Zustand gelesen (erforderlich) |
-
-Schreibt `posted_space_id` und `posted_at` in den Zustand.
-
-### `pipeline.notify`
-
-Sendet eine Benachrichtigung, wenn der Schritt läuft: an die Person, die den Lauf gestartet hat, oder an den Arbeitsbereich, wenn niemand ihn gestartet hat (ein Ereignis, ein Zeitplan oder ein Webhook als Start). Der Editor zeigt ihn als **Benachrichtigung senden** mit den Feldern **Titel** und **Nachricht**.
-
-| Konfigurationsfeld / Extras | Beschreibung |
-| ----------------------- | ----------- |
-| `extras.title`          | Titel; unterstützt `{{key}}`. Fällt auf `label` zurück, dann auf „Pipeline abgeschlossen“ |
-| `extras.body`           | Nachricht; unterstützt `{{key}}`. Fällt auf `prompt` zurück |
-| `extras.prTab`          | Öffnet diesen Reiter des Pull Requests, der durch `repo_owner` / `repo_name` (oder `repo_full_name`) und `pr_number` benannt ist, sofern der Lauf einen mitführt |
-| `extras.includeSpaceId` | Verknüpft die Benachrichtigung mit `review_space_id` oder `space_id` aus dem Zustand |
-
-Schreibt `notified`, `title` und `body` in den Zustand. Ein Probelauf sendet nichts.
-
-### `team.dispatch`
-
-Schickt ein ganzes Team los statt eines einzelnen Agenten und hält dann an, bis die Läufe der Mitglieder fertig sind.
-
-| Konfigurationsfeld  | Beschreibung                                                            |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                  | Team im Arbeitsbereich, das losgeschickt wird (erforderlich; schließt sich mit `agentId` aus)           |
-| `prompt`                                  | Zieltext; unterstützt die Ersetzung von `{{key}}` (erforderlich)                                        |
-| `dispatchMode`                            | `allParallel` (Vorgabe — eine Aufgabe je Mitglied) oder `manager` (schickt nur die Leitung los, damit sie koordiniert) |
-| `outputKey`                               | Zustandsschlüssel für die übernommenen Ausgaben der Mitglieder                                          |
-| `outputSchema`, `label`, `extras.spaceId` | Wie bei `conversation.promptAgent`                                                                      |
-
-### `human.gate`
-
-Freigabetor. Schickt den Genehmiger-Agenten mit dem Prompt des Tors und einem Ausgabevertrag `{decision, reason}` in den Raum und hält an, bis der Genehmiger über `submit_output` einreicht.
-
-| Konfigurationsfeld  | Beschreibung                                                            |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                   | Der Genehmiger-Agent (erforderlich)                                                |
-| `prompt`                    | Prompt des Tors (optional; fehlt er, gilt eine Vorgabe)                            |
-| `outputKey`                 | Zustandsschlüssel für die übernommene Payload `{decision, reason}` (Standard der Palette `approval_decision`) |
-| `outputSchema`              | Vorgabe ist ein Freigabeschema (`decision`: `approved` / `rejected`, `reason`)     |
-| `label`, `extras.spaceId`   | Wie bei `conversation.promptAgent`                                                 |
-
-Ein nachgelagerter Switch-Router kann an `decision` verzweigen.
-
-### `flow.forEach`
-
-Abbildung / Auffächerung über eine Zustandssammlung: rendert den Prompt einmal je Eintrag, schickt den Agenten dann **einmal** mit diesen aneinandergereihten Prompts los (Trenner `---`) und hält an, bis dieser Lauf fertig ist. Eine leere Sammlung endet sofort mit einer leeren Liste. Es ist kein paralleler Versand je Eintrag.
-
-| Konfigurationsfeld  | Beschreibung                                                            |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | Agent, der je Eintrag losgeschickt wird (erforderlich)                |
-| `prompt`             | Prompt je Eintrag; unterstützt die Ersetzung von `{{key}}` (erforderlich) |
-| `extras.iterableKey` | Zustandsschlüssel, der die Sammlung hält (erforderlich)               |
-| `extras.itemKey`     | Schlüssel, an den der aktuelle Eintrag im Prompt gebunden ist (Vorgabe `item`) |
-| `outputKey`          | Zustandsschlüssel für die übernommene Ausgabe (ein Versand, keine Liste) |
-| `extras.spaceId`     | Wie bei `conversation.promptAgent`                               |
-
-### `flow.callPipeline`
-
-Führt eine andere Pipeline als Kindlauf aus. Der Schritt hält an, bis der Kindlauf einen Endzustand erreicht; danach wird der Endzustand des Kindlaufs unter `outputKey` zusammengeführt. Ein fehlgeschlagener oder abgebrochener Kindlauf lässt den Schritt scheitern.
-
-| Konfigurationsfeld  | Beschreibung                                                            |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | Auszuführende Kind-Pipeline (erforderlich; eine Pipeline kann sich nicht selbst aufrufen) |
-| `inputKeys`         | Zustandsschlüssel, die in die Trigger-Payload des Kindes kopiert werden |
-| `extras.inputs`     | Kind-Eingaben als Name → Vorlage; ein einzelnes `{{key}}` übergibt den Wert unverändert. Gewinnt gegenüber `inputKeys` mit demselben Namen |
-| `outputKey`         | Zustandsschlüssel für den zusammengeführten Endzustand des Kindes (Standard der Palette `subflow_result`) |
-
-### `repos.cleanup`
-
-Entfernt veraltete isolierte Worktrees und wählt den Modus aus der Trigger-Payload. Beachtet das Flag `dryRun` des Laufs.
-
-| Zustandsschlüssel | Beschreibung                              |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                | Gibt die Worktrees dieses Tickets frei                                                    |
-| `repo_full_name` + `pr_number` | Gibt den flüchtigen Worktree des PR-Editors frei                                      |
-| `space_id`                 | Räumt die Worktrees und den Ordner dieses Bereichs ab                                     |
-| (keines davon)             | Fegt den Arbeitsbereich: verschwundene Verzeichnisse, tote Bereiche, verwaiste Unterhaltungsordner |
-
-`outputKey` (optional) erhält einen Zusammenfassungstext.
-
-### `backup.workspace`
-
-Sichert den aktuellen Arbeitsbereich und schreibt den Pfad des Backups unter `outputKey`. Schlägt auf einem Host ohne Arbeitsbereich-Backups fehl.
-
-### `backup.deleteOlderThan`
-
-Löscht die Backups dieses Arbeitsbereichs, die älter als `extras.retentionDays` sind (eine positive ganze Zahl, Standard 30), und schreibt, was entfernt wurde, unter `outputKey`. Es fasst nie die Backups eines anderen Arbeitsbereichs an.
-
-### `code.index`
-
-Indexierung im Hintergrund mit tree-sitter: durchläuft ein Repo und übernimmt seine Symbole und Kanten in den Code-Graphen des Arbeitsbereichs, während der Fortschritt in den Schritt gestreamt wird. Lädt eine Grammatik nicht, schlägt der Schritt fehl.
-
-| Zustandsschlüssel | Beschreibung                              |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | Zu indexierendes Repo (erforderlich)  |
-| `repo_local_path` | Lokaler Pfad des Checkouts (erforderlich) |
-
-### `skills.analyze`
-
-Führt den Supply-Chain-Scan über die installierten Skills des Arbeitsbereichs aus und erfasst jedes Urteil.
-
-### `meeting.inspect`
-
-Liest, was die Aufnahme einer Besprechung hinterlassen hat, und schreibt `meeting_has_audio`, `meeting_can_diarize` und `meeting_voice_profiles` in den Zustand für die Router von `meeting_summary`. Ändert nichts.
-
-### `meeting.diarize`
-
-Offline-Diarisierung der Sprecher. Liest das aufbewahrte Audio der Besprechung, clustert es in Sprecher (`Person 1`, `Person 2`, …), beschriftet die Transkriptsegmente neu und schreibt den Zustand `transcript` neu; gibt außerdem `diarization_spans` für den parallelen Schritt `meeting.updateTranscript` aus. Gibt das Transkript unverändert weiter, wenn kein Audio aufbewahrt wurde oder die Modelle nicht installiert sind.
-
-| Zustandsschlüssel | Beschreibung                              |
-| ------------- | ----------------------------- |
-| `meeting_id`      | Zu diarisierende Besprechung (erforderlich) |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-Deterministische Bodies, die die Besprechungszusammenfassung speichern. Jeder liest `meeting_id` und die strukturierte Payload `meeting_outcome` des Agentenschritts (`{summary, enhancedNotes, actionItems[], decisions[]}`) aus dem Zustand und schreibt seinen Teil in die eigene Tabelle — Notizen, Aufgaben oder Entscheidungen. Zuvor gespeicherte Zeilen werden bei einem eingeschränkten Lauf nie gelöscht.
-
-### Weitere eingebaute Bodies
-
-Diese bedienen die eingebauten Pipelines und die erzeugten Orchestrierungen.
-
-| Body-Schlüssel                     | Beschreibung                                                                                                                                                                              |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | Sprechererkennung über Besprechungen hinweg: gleicht diarisierte Sprecher mit gespeicherten Stimmprofilen ab und übernimmt sichere Treffer automatisch. No-op ohne Profile oder Embeddings. |
-| `meeting.updateTranscript`         | Wendet die Bezeichnungen `Person N` aus `diarization_spans` an, führt die Fragmente je Fenster zu Redebeiträgen je Sprecher zusammen und speichert dann das bereinigte Transkript. No-op, wenn die Diarisierung nichts geliefert hat. |
-| `meeting.assemblePlayback`         | Setzt die gemischte Wiedergabespur der Besprechung aus den aufbewahrten WAVs je Kanal zusammen. No-op, wenn kein Audio aufbewahrt wurde.                                                  |
-| `orchestration.markPhase`          | Schreibt am Ende des Arbeits-DAG Fehler-Sentinels für untergeordnete Tickets ohne Ausgabe und stellt die Orchestrierung auf `synthesizing`.                                              |
-| `orchestration.persistDeliverable` | Schreibt die Ausgabe der Synthese auf das übergeordnete Ticket, schließt es ab, postet das Lieferergebnis und markiert die Orchestrierung als `completed`.                               |
-| `orchestration.awaitApproval`      | Tor für die teilweise Freigabe: endet sofort, wenn der Knotenschlüssel des Schritts in der freigegebenen Menge der Orchestrierung liegt, sonst hält er an, bis eine spätere Freigabe ihn fortsetzt. Vom 24-Stunden-Timeout für angehaltene Schritte ausgenommen. |
-| `prReview.prepareContext`          | Erster Schritt des PR-Reviews: lädt `REVIEW.md` und die Pfadregeln, grenzt den Diff gegenüber früheren Durchgängen ein, führt die statischen Diff-Regeln aus und entscheidet, welche Fach-Reviewer laufen.          |
-| `prReview.coverage`                | Listet auf, was die ersten Reviewer gelesen und gefunden haben und welche geänderten Dateien niemand geöffnet hat, und entscheidet, ob die Lückenprüfung läuft.                                                           |
-| `prReview.collectDismissed`        | Listet die kritischen und schwerwiegenden Befunde auf, die in diesem Durchgang verworfen wurden, und entscheidet, ob die zweite Prüfung läuft.                                                                                  |
-| `prReview.collectFindings`         | Listet jeden offenen Befund im Review-Space für die prüfende Leitung auf.                                                                                                                     |
-| `prReview.finalize`                | Der letzte Schritt der PR-Review-Pipeline: sortiert die angesammelten Review-Knoten in Konsensgruppen und berechnet das Urteil je PR.                                                     |
-
-## Status von Läufen und Schritten
-
-| Status         | Bedeutung                                                                                     |
-| ------------- | ------- |
-| **Pending**             | Angelegt, noch nicht gestartet                                                                     |
-| **Queued**    | Nur Läufe: zurückgehalten, weil das **Max parallel runs** der Pipeline voll ist |
-| **Running**             | Wird ausgeführt                                                                                    |
-| **Suspended** | Wartet auf einen Agenten, eine Person, ein Ziel oder einen Kindlauf; bei einem Lauf auch, wenn er an der Kostenobergrenze seiner Orchestrierung angehalten wird |
-| **Completed**           | Erfolgreich beendet                                                                                |
-| **Failed**              | Mit einem Fehler beendet                                                                           |
-| **Skipped**   | Nur Schritte: ein Router hat einen anderen Zweig genommen, ein vorgelagerter Schritt wurde übersprungen, oder `runWhen` war nicht erfüllt |
-| **Cancelled** | Von einer Person oder vom System gestoppt |
-
-## Schrittergebnisse
-
-Ein Schritt-Body liefert ein `StepResult`. Alle Fabriken nehmen eine optionale Map `mutatedState` entgegen, die in den Pipeline-Zustand gemischt wird, außer `failed`.
-
-| Fabrik                      | Signatur                                                        | Beschreibung                                                                  |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | Normaler Abschluss; nachgelagerte Listener werden ausgewertet                 |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | Abschluss eines Routers; wählt den nachgelagerten Zweig, dessen `routeKey` passt |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | Pause, bis ein bestimmter Typ von Domain-Ereignis feuert                      |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | Pause, bis alle aufgeführten Aufgaben einen Endzustand erreichen              |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | Der Pipeline-Lauf ist fertig — keine weiteren Schritte                        |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | Der Schritt ist mit einer Fehlermeldung gescheitert                           |
-
-## StepRetryPolicy
-
-Wiederholungsverhalten eines fehlschlagenden Knoten-Bodys (`PipelineNodeConfig.retryPolicy`; null schaltet Wiederholungen ab).
-
-| Feld             | Typ                     | Beschreibung                                                                                                                          |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | Versuche insgesamt einschließlich des ersten (3 = 1 Versuch + 2 Wiederholungen); muss ≥ 1 sein |
-| `backoff`        | `String` | `linear` oder `exponential` (Vorgabe)                                              |
-| `initialDelayMs` | `int`    | Wartezeit vor der ersten Wiederholung, in Millisekunden; spätere Wartezeiten wachsen gemäß `backoff` |
-
-## PipelineNodeConfig
-
-Konfiguration je Knoten, die in der Schrittdefinition mitgeführt wird. Eingebaute und eigene Knoten teilen diese Form; jeder Body liest nur die Felder, die ihn betreffen.
-
-| Feld             | Typ                     | Beschreibung                                                                                                                          |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | Prompt-Vorlage mit Ersetzung von `{{key}}`                                                                                            |
-| `script`         | `String?`               | Bash-Skript mit Ersetzung von `{{key}}`                                                                                               |
-| `agentId`        | `String?`               | UUID des Agenten im Arbeitsbereich, der losgeschickt wird                                                                             |
-| `inputKeys`      | `List<String>`          | Zustandsschlüssel, die dieser Knoten als Eingabe liest                                                                                |
-| `repoIds`        | `List<String>`          | Repos, die der Knoten `messaging.createSpace` auscheckt. Ihn an einem Agentenschritt zu speichern wird abgelehnt |
-| `outputKey`      | `String?`               | Zustandsschlüssel, unter den die Ausgabe dieses Knotens geschrieben wird                                                              |
-| `label`          | `String?`               | Sichtbare Bezeichnung auf der Zeichenfläche (Vorgabe: die Schritt-ID)                                                                 |
-| `outputSchema`   | `Map<String, dynamic>?` | JSON Schema (Teilmenge), das der Ausgabewert erfüllen muss                                                                            |
-| `reducer`        | `String?`               | Zusammenführungsstrategie, wenn parallele Zweige denselben `outputKey` schreiben: `append`, `mergeLists`, `mergeMaps`, `sum` oder `override` (Vorgabe) |
-| `retryPolicy`    | `StepRetryPolicy?`      | Wiederholungsrichtlinie bei einem Fehler des Bodys; null = ein Versuch                                                                |
-| `continueOnFail` | `bool`                  | Ist der Wert wahr, lässt ein endgültiges Scheitern den Lauf nicht scheitern; der Fehler liegt unter `state['_stepErrors'][stepId]`    |
-| `timeoutMs`      | `int?`                  | Wanduhr-Timeout des Knoten-Bodys in Millisekunden; null = kein Timeout                                                                |
-| `teamId`         | `String?`               | Loszuschickendes Team (Knoten `team.dispatch`); schließt sich mit `agentId` aus                                                       |
-| `dispatchMode`   | `String?`               | Ausführungsmodus des Teams: `allParallel` oder `manager`                                                                              |
-| `extras`         | `Map<String, dynamic>`  | Freie, zum Body gehörende Konfiguration (z. B. `iterableKey`, `pipelineId`, Bedingungsbäume)                                          |
-
-Extras, die jeder Body beachtet:
-
-| Schlüssel | Beschreibung |
-| ---------------------- | ----------- |
-| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. Der Schritt läuft nur, wenn der Wert des Schlüssels in `in` liegt (`null` in der Liste trifft einen fehlenden Schlüssel); sonst wird er als übersprungen erfasst, wobei `skippedOutput` unter `outputKey` und `skippedReason` am Lauf angezeigt wird |
-| `extras.failedOutput`  | Mit `continueOnFail`: der Text, der unter `outputKey` hinterlassen wird, wenn der Schritt fehlschlägt, anstelle von `{failed: true, error: …}` |
-| `extras.idempotent`    | `false` markiert einen Schritt, dessen Nebenwirkung nicht wiederholt werden darf: Wenn der Server während seiner Ausführung anhielt, schlägt der Lauf fehl, statt ihn erneut auszuführen |
+| Palette-ID | Name | Art | Body-Schlüssel |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Bash-Skript / PR-Branch klonen | `listen` | `pipeline.bashScript` *(nur Admin; in Sandbox)* |
+| `messaging.createSpace` | Unterhaltung öffnen | `listen` | `messaging.createSpace` |
+| `prReview.comment` | PR-Kommentar posten | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | Reviewer / Eigener Prompt / Konsolidieren | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | Ein Ziel verfolgen | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | In Bereich posten / Benachrichtigung senden | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Router (Switch / fileExists) | `router` | `pipeline.condition` |
+| `team.dispatch` | Team-Dispatch | `listen` | `team.dispatch` |
+| `human.gate` | Freigabe-Gate | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | Für jedes / Unter-Pipeline aufrufen | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | Worktrees aufräumen | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | Sichern / Alte Sicherungen löschen | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## Wichtige Konfigurationen der Schritt-Bodies
+
+- **`pipeline.bashScript`:** `script`, `outputKey`. Läuft in der Betriebssystem-Sandbox des Hosts (`<cc_root>/pipelines/<runId>/`); schreibgeschütztes `GH_TOKEN`, wenn `repo_full_name` gesetzt ist; schreibt `<stepId>_runDir`.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Veröffentlicht `pipeline_space_id`.
+- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Erntet `submit_output`; schlägt bei nicht aufgelösten `{{key}}` fehl.
+- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Vom 24-Stunden-Timeout für pausierte Läufe ausgenommen.
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) oder `extras.switchKey` + `cases[]` + `default`.
+- **`prReview.comment`:** liest `repo_full_name`, `pr_number` (nur Auslöser-Payload), `consolidated_findings` oder `extras.message` (`@`-Erwähnungen neutralisiert).
+- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
+- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (Standard `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (ein einziger zusammengeführter Versand).
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (keine Selbstrekursion).
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** räumt veraltete Worktrees auf (`ticket_id`, `repo_full_name`+`pr_number`, `space_id` oder Sweep), sichert bzw. bereinigt (`extras.retentionDays`, Standard 30), tree-sitter-Index, Skill-Scan.
+- **Interne Bodies:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+
+## Lauf- und Schrittstatus, Ergebnisse und Konfiguration
+
+- **Status:** `Pending`, `Queued` (Nebenläufigkeitsgrenze), `Running`, `Suspended` (24-Stunden-Grenze außer bei Orchestrierungsfreigaben und Zielen), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **`StepResult`-Factories:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+
+## Auslöser-Domänenereignisse (24)
+
+Alle Läufe erhalten `workspace_id`, `pipeline_run_id`, `step_id` und `requested_by_user_id` (wenn vom Nutzer gestartet). Doppelte Ereignisse werden zusammengeführt, während ein Lauf aktiv ist (außer `SpaceDeleted`, `SpaceArchived`, `EnvironmentProcessExited`).
+
+| Gruppe | Auswahlbezeichnung | Ereignistyp | Payload-Variablen |
+| --- | --- | --- | --- |
+| **PRs** | Externe PR geöffnet | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| | PR veröffentlicht | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
+| | PR-Status geändert *(filterbar)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
+| | PR zusammengeführt | `PrMerged` | `pr_id`, `agent_id` |
+| | PR-Head geändert | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
+| | Review ist veraltet | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
+| **Tickets** | Ticket erstellt | `TicketCreated` | `ticket_id` |
+| | Ticket-Status geändert | `TicketStatusChanged` | `ticket_id`, `from`, `to` |
+| | Ticket zugewiesen | `TicketAssigned` | `ticket_id`, `ticket_title`, `ticket_body`, `ticket_url` |
+| | Ticket abgeschlossen | `TicketCompleted` | `ticket_id` |
+| | Ticket fehlgeschlagen | `TicketFailed` | `ticket_id`, `error_message` |
+| | Ticket abgebrochen | `TicketCancelled` | `ticket_id` |
+| **Bereiche** | Nachricht empfangen | `MessageReceived` | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` |
+| | Bereich gelöscht / archiviert | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | Bereitstellung von Bereichen geändert | `SpaceProvisioningChanged` | `space_id`, `status` |
+| **Umgebung** | Umgebungsstatus geändert | `EnvironmentStatusChanged` | `space_id`, `environment_id`, `status` |
+| | Umgebung bereit | `EnvironmentReady` | `space_id`, `environment_id`, `url` |
+| | Umgebung entfernt | `EnvironmentDestroyed` | `space_id`, `environment_id` |
+| | Umgebungsprozess beendet | `EnvironmentProcessExited` | `space_id`, `environment_id`, `component_id`, `exit_code` |
+| **Arbeitsbereich** | Repository hinzugefügt | `RepoAdded` | `repo_id`, `repo_local_path`, `repo_name`, `analyze_architecture` |
+| | Skill aktualisiert | `SkillUpdated` | `slug`, `origin`, `computed_hash`, `scan_verdict` |
+| | Budgetschwelle überschritten | `BudgetThresholdCrossed` | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` |
+| | Besprechungsaufnahme beendet | `MeetingRecordingStopped` | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` |
+
+**Weitere Starts:** Manuell (deklarierte Eingaben; Repository setzt `repo_id`, `repo_local_path`, `repo_full_name`, `repo_owner`, `repo_name`), Zeitplan (`trigger_id`, `planned_at`), Webhook (`trigger_id`, `raw_body`, `payload`, `eventAction`).
+
+**Ereignisse ohne Auslöser (nur App, Warnungen und Weckrufe):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, `Task*`, `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest`, `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`, `PrWatch*`, `PipelineRun*`, `PipelineNotificationRequested`, `TicketReassigned`, `TicketDetailsUpdated`, `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged`, `Workspace*`, `ImportedAuthorityAccepted`, `CalendarAuthExpired`, `MeetingStartingSoon`, `RigControlChanged`, `RigReaped`, `RigClosedEvent`.
 
 ## Siehe auch
 
-- [Pipelines und Automatisierung](/de-DE/handbuch/konzepte/pipelines/)
-- [Eine Pipeline erstellen](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
-- [Pipeline-Trigger einrichten](/de-DE/handbuch/anleitungen/pipeline-trigger/)
-- [Eine Pipeline manuell ausführen](/de-DE/handbuch/anleitungen/pipeline-ausfuehren/)
-- [Domain-Ereignisse](/de-DE/handbuch/referenz/domain-ereignisse/): Auslöse-Ereignisse und die Variablen, die sie senden
+- [Pipelines und Auslöser](/de-DE/handbuch/anleitungen/pipeline-erstellen/)
+- [Tickets, Pipelines und Orchestrierung](/de-DE/handbuch/konzepte/tickets/)
+- [Agentenkonfiguration und Ticket-Lebenszyklus](/de-DE/handbuch/referenz/agentenkonfiguration/)

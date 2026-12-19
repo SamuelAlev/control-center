@@ -1,383 +1,95 @@
 ---
-title: أنواع خطوات خط الأنابيب
-description: مرجع لأنواع خطوات خط الأنابيب، ومكتبة العقد، ومفاتيح أجسام الخطوات، وإعداداتها، ونتائج الخطوات.
+title: خطوات خط الأنابيب وأحداث النطاق
+description: أنواع الخطوات، ومكتبة العقد، و34 مفتاح جسم، وحالات التشغيل، وحقول الإعداد، وأحداث المشغّلات، ومتغيرات الحمولة.
 slug: ar-SA/دليل-المستخدم/مرجع/خطوات-خط-الأنابيب
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-لخطوة خط الأنابيب محوران مستقلان:
+## أنواع الخطوات (`StepKind`)
 
-- **النوع** (`StepKind`) — كيف _يجدول_ المحرّك الخطوة بالنسبة إلى مشغّلاتها.
-- **مفتاح الجسم** — أي جسم مسجّل _يُنفّذ_ عمل الخطوة.
-
-## أنواع الخطوات
-
-| النوع | دلالات الجدولة |
-| ---------- | -------------------- |
-| `trigger`  | عقدة بداية، واحدة لكل مشغّل (يدوي أو جدولي أو ويب هوك أو حدث). لا تعمل شيئاً؛ جسمها هو `pipeline.trigger` الذي لا يفعل شيئاً. يدخل التشغيل البداية التي تطابق ما بدأه، ويتجاهل وصلات البدايات الأخرى. |
-| `listen`   | يعمل حين تكتمل كل خطوة واردة. إذا تُخطّيت خطوة واردة، أو سلك موجّه فرعاً آخر، تُتخطّى هذه الخطوة أيضاً. يسمّيها المحرر **ابدأ عندما: تنتهي أي خطوة واردة**. |
-| `join`     | يعمل حين تبلغ كل خطوة ينتظرها حالة نهائية، بما فيها المتخطاة. يسمّيها المحرر **ابدأ عندما: تنتهي كل خطوة واردة**. |
-| `router`   | تفريع شرطي: يعيد الجسم مفتاح مسار، فلا تُطلق إلا الحافة الصادرة التي تحمل ذلك المفتاح، وتُتخطّى الفروع الأخرى. |
-| `forEach`  | تُجدول مثل `listen`. جسم `flow.forEach` هو ما يكرّر، والمحرّك لا ينشئ خطوة ابنة لكل عنصر. |
-| `terminal` | حارس للمجدول بلا جسم. يكتمل تشغيل خط الأنابيب حين تُبلَغ خطوة نهائية عبر فرع مكتمل. ويضيفها المحرر ويوصلها عنك. |
+| النوع | السلوك |
+| --- | --- |
+| `trigger` | عقدة البداية (`pipeline.trigger`، لا تفعل شيئًا). يدخل التشغيل المشغّل المطابق فقط |
+| `listen` | تعمل حين تكتمل كل الخطوات الواردة (تُتخطّى إن تُخطّيت أي خطوة سابقة) |
+| `join` | تعمل حين تبلغ كل الخطوات الواردة أي حالة نهائية (بما فيها المتخطّاة) |
+| `router` | تعيد مفتاح مسار؛ ولا تنطلق إلا الحافة الصادرة المطابقة لـ `routeKey`، وتتخطّى البقية |
+| `forEach` | تُجدوَل مثل `listen`؛ و`flow.forEach` يُرسل مرة واحدة بالموجّهات المدموجة للعناصر |
+| `terminal` | حارس الإكمال (يُضيفه المحرّر تلقائيًا) |
 
 ## مكتبة العقد
 
-المدخلات في **مكتبة العقد** لدى المحرر، مع النوع والجسم الذي تضيفه كل منها. تقع المشغّلات في قسم **المشغّلات** الخاص بها، وانظر [إعداد مشغّلات خط الأنابيب](/ar-SA/دليل-المستخدم/أدلة-إرشادية/مشغلات-خط-الأنابيب/).
-
-| معرّف اللوحة | الاسم | المجموعة | النوع | مفتاح الجسم |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | سكربت Bash                    | الشفرة       | استماع   | `pipeline.bashScript` |
-| `bash.clonePr`           | استنساخ فرع طلب السحب         | مراجعة طلبات السحب | استماع | `pipeline.bashScript` (السكربت المُعدّ مسبقاً: `gh pr view`، ثم `gh repo clone` لفرع الرأس) |
-| `messaging.createSpace`  | فتح محادثة                    | المراسلة     | استماع   | `messaging.createSpace` |
-| `prReview.comment`       | نشر تعليق على طلب السحب       | مراجعة طلبات السحب | استماع | `prReview.comment` |
-| `prompt.reviewer`        | المراجع (موجّه)               | مراجعة طلبات السحب | استماع | `conversation.promptAgent` (الإعداد المسبق لموجّه المراجع) |
-| `prompt.join`            | توحيد (ضم)                    | الوكلاء      | ضم       | `conversation.promptAgent` (الإعداد المسبق لموجّه التوحيد) |
-| `prompt.custom`          | موجّه مخصص                    | الوكلاء      | استماع   | `conversation.promptAgent` |
-| `goal.pursue`            | السعي إلى هدف                 | الوكلاء      | استماع   | `goal.pursue` |
-| `messaging.postSpace`    | النشر في مساحة                | المراسلة     | استماع   | `messaging.postSpace` |
-| `pipeline.notify`        | إرسال إشعار                   | المراسلة     | استماع   | `pipeline.notify` |
-| `pipeline.condition`     | شرط / تبديل (موجّه)           | التدفق والمنطق | موجّه  | `pipeline.condition` (الإعداد المسبق للتبديل) |
-| `condition.fileExists`   | إن وُجد الملف (موجّه)         | التدفق والمنطق | موجّه  | `pipeline.condition` (مسند `fileExists` واحد) |
-| `condition.anyOf`        | إن وُجد أي ملف (موجّه OR)     | التدفق والمنطق | موجّه  | `pipeline.condition` (`fileExists` على عدة مسارات) |
-| `condition.allOf`        | كل الشروط (موجّه AND)         | التدفق والمنطق | موجّه  | `pipeline.condition` (`and` من مسندات `fileExists`) |
-| `team.dispatch`          | توزيع الفريق                  | الوكلاء      | استماع   | `team.dispatch` |
-| `human.gate`             | بوابة الموافقة                | التدفق والمنطق | استماع | `human.gate` |
-| `flow.forEach`           | لكل عنصر (خريطة)              | التدفق والمنطق | لكل عنصر | `flow.forEach` |
-| `flow.callPipeline`      | استدعاء خط أنابيب فرعي        | التدفق والمنطق | استماع   | `flow.callPipeline` |
-| `repos.cleanup`          | تنظيف أشجار العمل             | التدفق والمنطق | استماع   | `repos.cleanup` |
-| `backup.workspace`       | نسخ مساحة العمل احتياطياً     | التدفق والمنطق | استماع   | `backup.workspace` |
-| `backup.deleteOlderThan` | حذف النسخ الاحتياطية الأقدم من | التدفق والمنطق | استماع | `backup.deleteOlderThan` |
-
-تُخفى الخطوتان من نوع bash على خادم عرض عام. ولا يستطيع حفظ خط أنابيب يحوي خطوة bash إلا مسؤول مساحة العمل.
-
-## أجسام الخطوات
-
-هناك 34 جسماً مسجَّلاً، وكلها مدرجة أدناه. تُقرأ الإعدادات من `PipelineNodeConfig` الخاص بالخطوة (انظر أدناه) ما لم يُذكر خلاف ذلك، وتُقرأ «مفاتيح الحالة» من حالة خط الأنابيب أو من حمولة المشغّل وقت التنفيذ. وحفظ خط أنابيب خطوةً منه تُسمّي جسماً غير مسجَّل يفشل بالرسالة `Step "<id>" uses unknown body "<key>".`
-
-### `pipeline.trigger`
-
-جسم لا يفعل شيئاً لعقدة `trigger`: يكتمل فورًا حتى ينتشر المحرّك إلى مستمعي تلك البداية. بلا تهيئة.
-
-### `pipeline.bashScript`
-
-خطوة صدفة بلا وكيل (`bash -c`). تُستبدَل مواضع `{{key}}` في السكربت من الحالة + حمولة المشغّل بقيم مُهرَّبة للصدفة.
-
-| حقل الإعداد | الوصف |
-| ------------ | ------------------------------------------------ |
-| `script` | أمر الصدفة المطلوب تنفيذه (مطلوب) |
-| `outputKey` | مفتاح الحالة الذي يستقبل stdout بعد قص المسافات عند الخروج 0 |
-
-تعمل داخل عزل نظام تشغيل المضيف بدليل العمل `<cc_root>/pipelines/<pipelineRunId>/` (مشترك بين كل خطوات bash في التشغيل)؛ وعلى مضيف بلا عزل تفشل الخطوة. لا يمكن قراءة دليل بيانات الخادم ولا ملف `.env` الخاص به، ولا يرى git و`gh` أي إعدادات من المضيف، ويحمل `GH_TOKEN` / `GITHUB_TOKEN` رمز `read` لمستودع واحد فقط عندما يسمّي `repo_full_name` (في الحالة أو حمولة المشغّل) مستودع GitHub مربوطًا بمساحة العمل. إنشاء خط أنابيب بهذه الخطوة أو تعديله يحتاج إلى مسؤول مساحة العمل. وتكتب أيضًا `<stepId>_runDir` في الحالة. الخروج بغير صفر يُفشل الخطوة بذيل stderr.
-
-### `messaging.createSpace`
-
-تفتح المساحة التي تعمل فيها خطوات الوكيل في التشغيل، وتنشر معرّفها تحت `outputKey` (المدمجة واللوحة تستخدم `pipeline_space_id`). تنضم خطوات الوكيل إلى غرفة ولا تفتح واحدة أبداً، فخطوة الوكيل بلا غرفة تفشل عند الإرسال.
-
-| حقل الإعداد / الإضافات | الوصف |
-| ----------------------------- | ----------- |
-| `repoIds`                     | مستودعات تُسحب إلى مساحة العمل، بصيغة `<repoId>` أو `<repoId>@<branch>`؛ ويُسمح بعناصر نائبة `{{key}}`. والفارغ يعني لا مستودعات |
-| `extras.allRepos`             | سحب كل مستودعات مساحة العمل |
-| `extras.agentIds`             | الوكلاء التي تفتح الغرفة معهم |
-| `extras.spaceName`            | اسم الغرفة (الافتراضي: تسمية العقدة)؛ يُسمح بعناصر `{{key}}` |
-| `extras.mode`                 | `chat` أو `plan` أو `review` (الافتراضي `review`): وضع المحادثة الدائمة للغرفة، وكل تدفق تفتحه خطوة هناك دون أن تسمّي وضعها الخاص |
-| `extras.createConversation`   | يفتح أيضاً محادثة مسمّاة (`extras.conversationTitle`)، وتُنشر بوصفها `pipeline_conversation_id`. مُعطّل افتراضياً |
-| `extras.awaitReady`           | ينتظر اكتمال السحب؛ ثم يكتب `repo_local_path` (لمستودع واحد) و`space_repo_paths` |
-| `extras.readyTimeoutMs`       | المدة التي ينتظرها السحب (الافتراضي 180 ثانية) |
-| `extras.pathOutputKey`        | مفتاح الحالة لمسار النسخة بدلاً من `repo_local_path` |
-| `extras.spaceId`              | إعادة استخدام مساحة موجودة بدلاً من فتح واحدة |
-| `extras.pr`                   | استخدام مساحة طلب السحب نفسه، لطلب السحب الذي تسمّيه حمولة المشغّل |
-| `extras.hidden`               | إبقاء الغرفة خارج الشريط الجانبي |
-
-يعامل المحرر الاختيار الفارغ في حقل **المستودعات المطلوب استنساخها** على أنه كل المستودعات، بينما لا يسحب هذا الجسم أي مستودع إلا إذا ضُبط `extras.allRepos`. واختيار كل المستودعات دون كتابة فرع يحفظ أيضاً اختياراً فارغاً.
-
-### `conversation.promptAgent`
-
-عقدة عامة للموجّه والإرسال: تصيغ الموجّه، وترسل الوكيل إلى الغرفة، وتُعلَّق حتى ينتهي التشغيل. تُستخلَص حمولة `submit_output` الخاصة بالوكيل في الحالة تحت `outputKey`. يُفشل الخطوة أي عنصر نائب في الموجّه لا يُحلّ إلى شيء، ويذكر المفاتيح الناقصة.
-
-| حقل الإعداد | الوصف |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId` | معرّف UUID لوكيل ضمن نطاق مساحة العمل يُرسَل (مطلوب) |
-| `prompt` | نص التعليمات؛ يدعم استبدال `{{key}}` (مطلوب) |
-| `outputKey` | مفتاح الحالة للمخرج المستخلَص |
-| `outputSchema` | JSON Schema يجب أن يحققه المخرج |
-| `label` | تسمية بشرية تُعرض على اللوحة |
-| `extras.spaceId`           | الغرفة: `{{pipeline_space_id}}` لغرفة التشغيل نفسه، أو معرّف مساحة موجودة (مطلوب) |
-| `extras.conversationTitle` | مجرى مسمّى داخل تلك الغرفة (اختياري؛ من دونه تصل الدورة إلى المحادثة الدائمة للغرفة) |
-| `extras.mode`              | وضع التدفق الذي تفتحه هذه الخطوة (`chat` أو `plan` أو `review`). من دونه: وضع الغرفة في غرفة التشغيل الخاصة به، وإلا `review` |
-
-### `goal.pursue`
-
-يبدأ هدفاً دائماً (انظر [متابعة هدف](/ar-SA/دليل-المستخدم/أدلة-إرشادية/متابعة-هدف/)) ويُعلَّق حتى ينتهي الهدف. يعرضه المحرر بالاسم **Pursue a goal**.
-
-| حقل الإعداد | الوصف |
-| ---------------------- | ----------- |
-| `agentId` | الوكيل الذي يتابع الهدف (مطلوب) |
-| `prompt` | الغاية؛ يدعم استبدال `{{key}}` (مطلوب) |
-| `outputKey` | مفتاح الحالة للنتيجة (مطلوب) |
-| `extras.spaceId` | الغرفة التي يعمل فيها الهدف (مطلوب، كأي خطوة وكيل) |
-| `extras.budgetMicros` | ميزانية الهدف بالميكرودولار، من 1 إلى 1,000,000,000 (مطلوب) |
-| `extras.maxRuns` | سقف المقاطع، من 1 إلى 1,000 (اختياري) |
-| `extras.deadlineHours` | ساعات من لحظة بدء الخطوة للهدف، من 1 إلى 2,160 (اختياري) |
-| `extras.contract` | ما المطلوب للإنجاز: المعايير والفحوصات (اختياري) |
-
-النتيجة تحت `outputKey` هي `{summary, verdict}`، حيث `verdict` هو حكم المراجع مع بنوده ومخاوفه، أو null.
-
-| الهدف | الخطوة |
-| -------- | -------- |
-| مكتمل | تكتمل |
-| فشل، أو أُلغي، أو استُنفدت الميزانية | تفشل (`retry` و`continueOnFail` تنطبقان)؛ وتبدأ الخطوة المُعادة هدفًا جديدًا |
-| موقوف مؤقتًا، بما في ذلك الانتظار لمراجعة شخص | يبقى معلّقًا، ومستثنى من مسح الحيوية الذي يتكرر كل 24 ساعة |
-
-يُحتسب الهدف الذي يبدؤه تشغيل خط أنابيب على تنسيق ذلك التشغيل، بما فيها مراجعته. وإذا أُلغي تشغيل خط الأنابيب أو فشل أو اكتمل والهدف ما زال يعمل، يُلغى الهدف.
-
-### `pipeline.condition`
-
-جسم موجّه — يقرأ `config.extras`، ويقيّم شرطًا، ويعيد `StepResult.route(key)`. الشروط **ليست** تعبيرات JavaScript؛ وتُدعَم شكلان للتأليف، بترتيب الأولوية:
-
-- **شجرة محمولات** (`extras.predicate`) — شجرة منطقية توجّه `"true"` / `"false"`. كل عقدة خريطة فيها `type`:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — تتحقق حين يوجد أي مسار من القائمة على القرص؛ `negate` يعكسها؛ `recursive` يبحث أيضًا في الأدلة الفرعية (متخطيًا `.git` و`node_modules` و`build` و`.dart_tool`). تُحَل المسارات النسبية مقابل `state[baseKey]` (الافتراضي `repo_local_path`)، وإلا فدليل مساحة العمل الخاص بالتشغيل.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — المعاملات `equals` و`notEquals` و`contains` و`exists` و`notExists` و`empty` و`notEmpty` و`gt` و`lt`؛ تقرأ حالة خط الأنابيب، لا نظام الملفات.
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — مجموعات منطقية.
-  - `{"type": "not", "of": <predicate>}` — نفي.
-- **تفريع** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`؛ يوجّه إلى أول حالة تحتويها قيمة الحالة بلا حساسية لحالة الأحرف، وإلا `default`.
-
-تحمل الحواف الخارجة من العقدة `routeKey` يجب أن يطابق المفتاح المعاد. ويُكتب المفتاح المختار أيضاً في الحالة باسم `<stepId>_route`.
-
-### `prReview.comment`
-
-ينشر النتائج المجمَّعة، أو `extras.message` الخاصة بالخطوة، تعليق مراجعة على طلب السحب عبر عميل طلبات السحب في GitHub.
-
-| المفتاح | يُقرأ من | الوصف |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name` | حمولة المشغّل | `owner/repo` (مطلوب) |
-| `pr_number` | حمولة المشغّل | رقم طلب السحب — عدد صحيح موجب أو سلسلة رقمية (مطلوب) |
-| `consolidated_findings` | الحالة | متن التعليق حين لا تملك الخطوة `message` |
-
-يأتي طلب السحب من حمولة المشغّل وحدها، ولا يأتي أبدًا من حالة يمكن للخطوة أن تعيد كتابتها أثناء التشغيل. وتُعطَّل الإشارات @ في النص المنشور، فلا يُنبّه التعليق أحدًا.
-
-يعرض حقل `message` عناصره النائبة `{{key}}` كما يلي:
-
-- تعرض `repo_full_name` و`repo_owner` و`repo_name` و`pr_number` طلب السحب الذي تنشر عليه الخطوة.
-- تُعرض `author` من حمولة المشغّل كما هي، فقط إذا كانت اسم مستخدم صالحًا على المنصة؛ وغير ذلك تفشل الخطوة.
-- تُعرض `consolidated_findings` كماركداون خام، مع تعطيل إشاراتها @.
-- تُعرض كل قيمة أخرى كنص حرفي: في سطر واحد، مع تهريب علامات ترقيم الماركداون وتعطيل الإشارات @.
-- العنصر النائب الذي لا يُحَلّ إلى شيء يُفشل الخطوة.
-
-يعيد `StepResult.terminal` مع `comment_review_id` و`commented_at` في الحالة.
-
-### `messaging.postSpace`
-
-ينشر رسالة في مساحة مراسلة.
-
-| مفتاح الحالة | الوصف |
-| ----------- | ------------------------------------------------- |
-| `space_id` | المساحة المستهدفة (مطلوب) |
-| `content` | متن الرسالة، يُقرأ حرفيًا من الحالة (مطلوب) |
-
-يكتب `posted_space_id` و`posted_at` في الحالة.
-
-### `pipeline.notify`
-
-يرسل إشعاراً عند تشغيل الخطوة: إلى الشخص الذي بدأ التشغيل، أو إلى مساحة العمل حين لم يبدأه أحد (بدء بحدث أو جدول زمني أو ويب هوك). يعرضه المحرر بالاسم **إرسال إشعار**، مع حقلي **العنوان** و**الرسالة**.
-
-| حقل الإعداد / الإضافات | الوصف |
-| ----------------------- | ----------- |
-| `extras.title`          | العنوان؛ يُسمح بعناصر `{{key}}`. يرجع إلى `label`، ثم إلى «Pipeline complete» |
-| `extras.body`           | الرسالة؛ يُسمح بعناصر `{{key}}`. يرجع إلى `prompt` |
-| `extras.prTab`          | يفتح هذا التبويب من طلب السحب الذي تسمّيه `repo_owner` / `repo_name` (أو `repo_full_name`) و`pr_number`، إذا حمل التشغيل ذلك |
-| `extras.includeSpaceId` | يربط الإشعار بـ `review_space_id` أو `space_id` من الحالة |
-
-يكتب `notified` و`title` و`body` إلى الحالة. التشغيل التجريبي لا يرسل شيئاً.
-
-### `team.dispatch`
-
-يرسل فريقًا كاملًا بدل وكيل واحد، ثم يُعلَّق حتى تنتهي تشغيلات الأعضاء.
-
-| حقل الإعداد | الوصف |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId` | فريق ضمن نطاق مساحة العمل يُرسَل (مطلوب؛ لا يجتمع مع `agentId`) |
-| `prompt` | نص الهدف؛ يدعم استبدال `{{key}}` (مطلوب) |
-| `dispatchMode` | `allParallel` (الافتراضي — مهمة لكل عضو) أو `manager` (يُرسَل القائد فقط لينسّق) |
-| `outputKey` | مفتاح الحالة لمخرجات الأعضاء المستخلَصة |
-| `outputSchema`, `label`, `extras.spaceId` | كما في `conversation.promptAgent` |
-
-### `human.gate`
-
-بوابة موافقة. ترسل وكيل الاعتماد إلى الغرفة مع موجّه البوابة وعقد مخرج `{decision, reason}`، ثم تُعلَّق حتى يسلّم المعتمِد عبر `submit_output`.
-
-| حقل الإعداد | الوصف |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId` | وكيل الاعتماد (مطلوب) |
-| `prompt` | موجّه البوابة (اختياري؛ يُستخدَم افتراضي عند غيابه) |
-| `outputKey`                 | مفتاح الحالة لحمولة `{decision, reason}` المستخلَصة (الافتراضي في اللوحة `approval_decision`) |
-| `outputSchema` | يفتَرض مخطط موافقة (`decision`: `approved` / `rejected`، و`reason`) |
-| `label`, `extras.spaceId` | كما في `conversation.promptAgent` |
-
-يستطيع موجّه التبديل اللاحق أن يتفرع حسب `decision`.
-
-### `flow.forEach`
-
-تعيين / انتشار على مجموعة في الحالة: يصيغ الموجّه مرة لكل عنصر، ثم يرسل الوكيل **مرة واحدة** بهذه الموجّهات مضمومة (فواصل `---`) ويُعلَّق حتى ينتهي ذلك التشغيل. المجموعة الفارغة تكتمل فورًا بقائمة فارغة. ليس هذا إرسالًا متوازيًا لكل عنصر.
-
-| حقل الإعداد | الوصف |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId` | الوكيل الذي يُرسَل لكل عنصر (مطلوب) |
-| `prompt` | موجّه لكل عنصر؛ يدعم استبدال `{{key}}` (مطلوب) |
-| `extras.iterableKey` | مفتاح الحالة الذي يحمل المجموعة (مطلوب) |
-| `extras.itemKey` | المفتاح الذي يُربَط به العنصر الحالي في الموجّه (الافتراضي `item`) |
-| `outputKey` | مفتاح الحالة للمخرج المستخلَص (إرسال واحد، لا قائمة) |
-| `extras.spaceId` | كما في `conversation.promptAgent` |
-
-### `flow.callPipeline`
-
-يشغّل خط أنابيب آخر كخطوة فرعية ابنة. تُعلَّق الخطوة حتى يبلغ الابن حالة نهائية، ثم تُدمَج الحالة النهائية للابن تحت `outputKey`. يُفشل الابنُ الفاشل أو الملغى الخطوةَ.
-
-| حقل الإعداد | الوصف |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | خط الأنابيب الابن المطلوب تشغيله (مطلوب؛ لا يستطيع خط الأنابيب استدعاء نفسه) |
-| `inputKeys` | مفاتيح الحالة المنسوخة إلى حمولة مشغّل الابن |
-| `extras.inputs` | مدخلات الابن كاسم ← قالب؛ والقيمة المفردة `{{key}}` تمرّر القيمة دون تغيير. تغلب على `inputKeys` ذات الاسم نفسه |
-| `outputKey` | مفتاح الحالة للحالة النهائية المدمجة للابن (الافتراضي في اللوحة `subflow_result`) |
-
-### `repos.cleanup`
-
-يزيل أشجار العمل المعزولة القديمة؛ ويختار نمطه من حمولة المشغّل. يلتزم بعلامة `dryRun` الخاصة بالتشغيل.
-
-| مفتاح الحالة | الوصف |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id` | يزيل أشجار عمل تلك التذكرة |
-| `repo_full_name` + `pr_number` | يزيل شجرة عمل محرّر طلب السحب المؤقتة |
-| `space_id` | يفكّك أشجار عمل تلك المحادثة ومجلدها |
-| (لا شيء مما سبق) | يمسح مساحة العمل: الأدلة المختفية، والمساحات الميتة، ومجلدات المحادثات اليتيمة |
-
-يستقبل `outputKey` (اختياري) سلسلة ملخص.
-
-### `backup.workspace`
-
-يُنشئ نسخة احتياطية لمساحة العمل الحالية ويكتب مسار النسخة تحت `outputKey`. يفشل على مضيف لا يدعم النسخ الاحتياطية لمساحات العمل.
-
-### `backup.deleteOlderThan`
-
-يحذف النسخ الاحتياطية لمساحة العمل هذه الأقدم من `extras.retentionDays` (عدد صحيح موجب، والافتراضي 30) ويكتب ما أزاله تحت `outputKey`. لا يمسّ أبدًا النسخ الاحتياطية لمساحة عمل أخرى.
-
-### `code.index`
-
-فهرسة tree-sitter في الخلفية: تجتاز مستودعًا وتستوعب رموزه وحوافه في رسم الشيفرة لمساحة العمل، وتبثّ التقدّم إلى الخطوة. تفشل الخطوة إذا تعذّر تحميل قواعد لغة (grammar).
-
-| مفتاح الحالة | الوصف |
-| ----------------- | ------------------------------------- |
-| `repo_id` | المستودع المطلوب فهرسته (مطلوب) |
-| `repo_local_path` | المسار المحلي للنسخة (مطلوب) |
-
-### `skills.analyze`
-
-يشغّل فحص سلسلة توريد المهارات على المهارات المثبّتة في مساحة العمل، ويسجّل كل حكم.
-
-### `meeting.inspect`
-
-يقرأ ما تركته تسجيلة الاجتماع، ويكتب `meeting_has_audio` و`meeting_can_diarize` و`meeting_voice_profiles` إلى الحالة لموجّهات `meeting_summary`. لا يغيّر شيئًا.
-
-### `meeting.diarize`
-
-تمييز المتحدثين بلا اتصال. يقرأ الصوت المحتفَظ به للاجتماع، ويجمّعه في متحدثين (`الشخص 1`، `الشخص 2`، …)، ويعيد تسمية مقاطع النص، ويعيد كتابة حالة `transcript`؛ ويُصدر أيضًا `diarization_spans` لخطوة `meeting.updateTranscript` المتوازية. يمرّر النص كما هو حين لا يُحتفَظ بصوت أو حين لا تكون النماذج مثبّتة.
-
-| مفتاح الحالة | الوصف |
-| ------------- | ----------------------------- |
-| `meeting_id` | الاجتماع المطلوب تمييز متحدثيه (مطلوب) |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-أجسام حفظ حتمية لملخص الاجتماع. يقرأ كل منها `meeting_id` وحمولة `meeting_outcome` المنظَّمة لخطوة الوكيل (`{summary, enhancedNotes, actionItems[], decisions[]}`) من الحالة ويكتب جزأه في جدوله — الملاحظات، أو بنود الإجراءات، أو القرارات. لا تُمسح الصفوف المحفوظة سابقًا في تشغيل متدهور.
-
-### أجسام مضمّنة أخرى
-
-تخدم هذه الخطوات خطوط الأنابيب المضمّنة والتنسيقات المولّدة.
-
-| مفتاح الجسم | الوصف |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers` | التعرّف على المتحدثين عبر الاجتماعات: يطابق المتحدثين المميَّزين مع ملفات الصوت المحفوظة ويطبّق المطابقات الواثقة تلقائيًا. لا يفعل شيئًا بلا ملفات صوت أو تضمينات. |
-| `meeting.updateTranscript` | يطبّق تسميات `الشخص N` من `diarization_spans` ويدمج أجزاء كل نافذة في أدوار لكل متحدث، ثم يحفظ النص المنظَّف. لا يفعل شيئًا حين لا ينتج التمييز شيئًا. |
-| `meeting.assemblePlayback` | يجمّع مسار التشغيل المختلط للاجتماع من ملفات WAV المحتفَظ بها لكل قناة. لا يفعل شيئًا حين لا يُحتفَظ بصوت. |
-| `orchestration.markPhase` | في نهاية مخطط DAG للعمل، يكتب حراس فشل للتذاكر الفرعية التي بلا مخرج ويقلب التنسيق إلى `synthesizing`. |
-| `orchestration.persistDeliverable` | يكتب مخرج التركيب في التذكرة الأم، ويكملها، وينشر المُخرَج، ويعلّم التنسيق `completed`. |
-| `orchestration.awaitApproval` | بوابة موافقة جزئية: تكتمل فورًا حين يكون مفتاح عقدة الخطوة ضمن مجموعة الموافقات المعتمدة للتنسيق، وإلا تُعلَّق حتى تستأنفها موافقة لاحقة. تُعفى من مهلة الـ 24 ساعة للخطوة المعلّقة. |
-| `prReview.prepareContext` | أول خطوة في مراجعة طلب السحب: تحمّل `REVIEW.md` وقواعد المسارات، وتحدّد نطاق الفرق مقارنةً بالمراجعات السابقة، وتُشغّل قواعد الفرق الثابتة، وتقرّر أي المراجعين المتخصصين يعملون. |
-| `prReview.coverage` | تسرد ما قرأه المراجعون الأوائل وما وجدوه، والملفات المتغيّرة التي لم يفتحها أحد، وتقرّر ما إذا كانت مراجعة الفجوات تعمل. |
-| `prReview.collectDismissed` | تسرد النتائج الحرجة والكبرى التي رُفضت في هذا المرور، وتقرّر ما إذا كان الفحص الثاني يعمل. |
-| `prReview.collectFindings` | تسرد كل نتيجة مفتوحة في مساحة المراجعة للقائد المتحقّق. |
-| `prReview.finalize` | الخطوة الأخيرة في خط أنابيب مراجعة طلب السحب: تفرز عقد المراجعة المتراكمة في مجموعات إجماع وتحسب الحكم لكل طلب سحب. |
-
-## حالات التشغيل والخطوات
-
-| الحالة | المعنى |
-| ------------- | ------- |
-| **قيد الانتظار** | أُنشئ ولم يبدأ بعد |
-| **في قائمة الانتظار** | للتشغيلات فقط: محجوز لأن **الحد الأقصى للتشغيلات المتوازية** في خط الأنابيب ممتلئ |
-| **قيد التشغيل** | يُنفَّذ |
-| **معلّق** | ينتظر وكيلًا أو شخصًا أو هدفًا أو تشغيلًا فرعيًا؛ وبالنسبة إلى التشغيل، يُحبس أيضًا عند سقف تكلفة تنسيقه |
-| **مكتمل** | انتهى بنجاح |
-| **فشل** | انتهى بخطأ |
-| **تم تخطيه** | للخطوات فقط: سلك موجّه فرعًا آخر، أو تخطّت خطوة سابقة، أو لم يتحقق `runWhen` |
-| **أُلغي** | أوقفه شخص أو النظام |
-
-## نتائج الخطوات
-
-يعيد جسم الخطوة `StepResult`. تقبل كل المصانع خريطة `mutatedState` اختيارية تُدمَج في حالة خط الأنابيب، باستثناء `failed`.
-
-| المصنع | التوقيع | الوصف |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok` | `StepResult.ok({mutatedState})` | اكتمال عادي؛ تُقيَّم المستمعات التالية |
-| `route` | `StepResult.route(nextRouterKey, {mutatedState})` | اكتمال الموجّه؛ يختار الفرع التالي الذي يطابق `routeKey` الخاص به |
-| `suspendUntilEvent` | `StepResult.suspendUntilEvent(eventType, {mutatedState})` | يتوقف حتى يُطلَق نوع معيّن من أحداث النطاق |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | يتوقف حتى تبلغ كل المهام المدرجة حالة نهائية |
-| `terminal` | `StepResult.terminal({mutatedState})` | اكتمل تشغيل خط الأنابيب — لا خطوات بعده |
-| `failed` | `StepResult.failed(errorMessage)` | فشلت الخطوة برسالة خطأ |
-
-## StepRetryPolicy
-
-سلوك إعادة المحاولة لجسم عقدة فاشلة (`PipelineNodeConfig.retryPolicy`؛ القيمة null تعطّل الإعادة).
-
-| الحقل | النوع | الوصف |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts` | `int` | مجموع المحاولات بما فيها الأولى (3 = محاولة + محاولتا إعادة)؛ ويجب أن يكون ≥ 1 |
-| `backoff` | `String` | `linear` أو `exponential` (الافتراضي) |
-| `initialDelayMs` | `int` | الإمهال قبل أول إعادة، بالمللي ثانية؛ وتنمو الإمهالات اللاحقة حسب `backoff` |
-
-## PipelineNodeConfig
-
-تهيئة لكل عقدة محمولة داخل تعريف الخطوة. تشترك العقد المضمّنة والمخصّصة في هذا الشكل؛ ويقرأ كل جسم الحقول التي تهمه فقط.
-
-| الحقل | النوع | الوصف |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt` | `String?` | قالب موجّه مع استبدال `{{key}}` |
-| `script` | `String?` | متن سكربت Bash مع استبدال `{{key}}` |
-| `agentId` | `String?` | معرّف UUID لوكيل ضمن نطاق مساحة العمل يُرسَل |
-| `inputKeys` | `List<String>` | مفاتيح الحالة التي تستهلكها هذه العقدة مدخلًا |
-| `repoIds` | `List<String>` | المستودعات التي تسحبها عقدة `messaging.createSpace`. يُرفض حفظه على خطوة وكيل |
-| `outputKey` | `String?` | مفتاح الحالة الذي يُكتَب تحته مخرج هذه العقدة |
-| `label` | `String?` | تسمية بشرية تُعرض على اللوحة (الافتراضي معرّف الخطوة) |
-| `outputSchema` | `Map<String, dynamic>?` | JSON Schema (مجموعة جزئية) يجب أن تحققها قيمة المخرج |
-| `reducer` | `String?` | استراتيجية الدمج حين تكتب الفروع المتوازية `outputKey` نفسه: `append` أو `mergeLists` أو `mergeMaps` أو `sum` أو `override` (الافتراضي) |
-| `retryPolicy` | `StepRetryPolicy?` | سياسة إعادة المحاولة عند فشل الجسم؛ null = محاولة واحدة |
-| `continueOnFail` | `bool` | حين تكون true، لا يُفشل الفشل النهائي التشغيل؛ ويُودَع الخطأ تحت `state['_stepErrors'][stepId]` |
-| `timeoutMs` | `int?` | مهلة زمنية فعلية لجسم العقدة بالمللي ثانية؛ null = بلا مهلة |
-| `teamId` | `String?` | الفريق المطلوب إرساله (عقد `team.dispatch`)؛ لا يجتمع مع `agentId` |
-| `dispatchMode` | `String?` | وضع تنفيذ الفريق: `allParallel` أو `manager` |
-| `extras` | `Map<String, dynamic>` | تهيئة حرة خاصة بالجسم (مثل `iterableKey` و`pipelineId` وأشجار الشروط) |
-
-إضافات يحترمها كل جسم:
-
-| المفتاح | الوصف |
-| ---------------------- | ----------- |
-| `extras.runWhen` | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. تعمل الخطوة فقط حين تكون قيمة المفتاح ضمن `in` (القيمة `null` في القائمة تطابق مفتاحًا مفقودًا)؛ وإلا تُسجَّل متخطّاة، ويُكتب `skippedOutput` تحت `outputKey` ويُعرض `skippedReason` على التشغيل |
-| `extras.failedOutput` | مع `continueOnFail`، النص الذي يُترك تحت `outputKey` عند فشل الخطوة، بدلًا من `{failed: true, error: …}` |
-| `extras.idempotent` | تُعلِّم القيمة `false` خطوة يجب ألا يُكرَّر أثرها الجانبي: إذا توقف الخادم أثناء تشغيلها، يفشل التشغيل بدلًا من إعادته |
+| معرّف اللوحة | الاسم | النوع | مفتاح الجسم |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | سكربت Bash / استنساخ فرع PR | `listen` | `pipeline.bashScript` *(للمشرف فقط؛ داخل صندوق حماية)* |
+| `messaging.createSpace` | فتح محادثة | `listen` | `messaging.createSpace` |
+| `prReview.comment` | نشر تعليق على طلب السحب | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | المراجِع / مخصَّص / تجميع | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | السعي إلى هدف | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | النشر في مساحة / إرسال إشعار | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | الموجّهات (التبديل / وجود الملف) | `router` | `pipeline.condition` |
+| `team.dispatch` | توزيع الفريق | `listen` | `team.dispatch` |
+| `human.gate` | بوابة الموافقة | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | لكل عنصر / استدعاء خط أنابيب فرعي | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | تنظيف أشجار العمل | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | نسخ احتياطي / حذف النسخ الاحتياطية القديمة | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## مفاتيح إعداد أجسام الخطوات
+
+- **`pipeline.bashScript`:** `script`، و`outputKey`. تعمل في صندوق حماية نظام التشغيل المضيف (`<cc_root>/pipelines/<runId>/`)؛ و`GH_TOKEN` للقراءة فقط إن ضُبط `repo_full_name`؛ وتكتب `<stepId>_runDir`.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`)، و`extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. ينشر `pipeline_space_id`.
+- **`conversation.promptAgent`:** `agentId`، و`prompt`، و`outputKey`، و`outputSchema`، و`extras.{spaceId, conversationTitle, mode}`. يحصد `submit_output`، ويفشل عند `{{key}}` غير المحلول.
+- **`goal.pursue`:** `agentId`، و`prompt`، و`outputKey`، و`extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. مُستثنى من مهلة التعليق البالغة 24 ساعة.
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`، و`comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`، و`and`/`or`/`not` → `"true"`/`"false"`) أو `extras.switchKey` و`cases[]` و`default`.
+- **`prReview.comment`:** يقرأ `repo_full_name`، و`pr_number` (حمولة المشغّل فقط)، و`consolidated_findings` أو `extras.message` (مع تحييد إشارات `@`).
+- **`team.dispatch`:** `teamId`، و`prompt`، و`dispatchMode` (`allParallel` \| `manager`)، و`outputKey`، و`extras.spaceId`.
+- **`human.gate`:** `agentId`، و`prompt?`، و`outputKey` (الافتراضي `approval_decision`)، و`outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentId`، و`prompt`، و`extras.{iterableKey, itemKey, spaceId}`، و`outputKey` (إرسال واحد مدموج).
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`، و`inputKeys`، و`outputKey` (دون استدعاء ذاتي).
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** تنظّف أشجار العمل القديمة (`ticket_id`، أو `repo_full_name`+`pr_number`، أو `space_id`، أو مسح شامل)، وتنفّذ النسخ الاحتياطي والتقليم (`extras.retentionDays`، الافتراضي 30)، وتفهرس بـ tree-sitter، وتفحص المهارات.
+- **أجسام داخلية:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`، و`orchestration.{markPhase, persistDeliverable, awaitApproval}`، و`prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+
+## حالات التشغيل والخطوات والنتائج والإعدادات
+
+- **الحالات:** `Pending`، و`Queued` (حدّ التزامن)، و`Running`، و`Suspended` (حدّ 24 ساعة، باستثناء موافقات التنسيق والأهداف)، و`Completed`، و`Failed`، و`Skipped`، و`Cancelled`.
+- **منشئو `StepResult`:** `ok`، و`route(key)`، و`suspendUntilEvent(type)`، و`suspendUntilTasksComplete(ids)`، و`terminal`، و`failed(msg)`.
+- **`PipelineNodeConfig`:** `prompt`، و`script`، و`agentId`، و`teamId`، و`dispatchMode`، و`inputKeys`، و`repoIds`، و`outputKey`، و`label`، و`outputSchema`، و`reducer` (`append`، و`mergeLists`، و`mergeMaps`، و`sum`، و`override`)، و`retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`)، و`continueOnFail`، و`timeoutMs`، و`extras` (`runWhen`، و`failedOutput`، و`idempotent: false`).
+
+## أحداث النطاق للمشغّلات (24)
+
+تتلقّى كل التشغيلات `workspace_id` و`pipeline_run_id` و`step_id` و`requested_by_user_id` (عند بدئها بواسطة مستخدم). تُدمَج الأحداث المكرّرة أثناء نشاط التشغيل (ما عدا `SpaceDeleted` و`SpaceArchived` و`EnvironmentProcessExited`).
+
+| المجموعة | تسمية الاختيار | نوع الحدث | متغيرات الحمولة |
+| --- | --- | --- | --- |
+| **طلبات السحب** | فُتح PR خارجي | `ExternalPrDetected` | `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `author` |
+| | نُشر PR | `PullRequestPublished` | `pr_id`، `repo_owner`، `repo_name` |
+| | تغيّرت حالة PR *(قابلة للتصفية)* | `PullRequestStatusChanged` | `status`؛ `pr_id`، `repo_full_name`، `pr_number` |
+| | دُمج PR | `PrMerged` | `pr_id`، `agent_id` |
+| | تغيّر رأس PR | `PrHeadChanged` | `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `previous_head_sha`، `head_sha` |
+| | صارت المراجعة قديمة | `ReviewBecameStale` | `space_id`، `repo_owner`، `repo_name`، `repo_full_name`، `pr_number`، `pr_title`، `reviewed_head_sha`، `head_sha` |
+| **التذاكر** | أُنشئت تذكرة | `TicketCreated` | `ticket_id` |
+| | تغيّرت حالة التذكرة | `TicketStatusChanged` | `ticket_id`، `from`، `to` |
+| | أُسندت تذكرة | `TicketAssigned` | `ticket_id`، `ticket_title`، `ticket_body`، `ticket_url` |
+| | اكتملت تذكرة | `TicketCompleted` | `ticket_id` |
+| | فشل التذكرة | `TicketFailed` | `ticket_id`، `error_message` |
+| | أُلغيت التذكرة | `TicketCancelled` | `ticket_id` |
+| **المساحات** | استُلمت رسالة | `MessageReceived` | `space_id`، `message_id`، `sender_name`، `content_preview`، `is_agent_message` |
+| | حُذفت المساحة / أُرشفت | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | تغيّر إعداد المساحة | `SpaceProvisioningChanged` | `space_id`، `status` |
+| **البيئة** | تغيّرت حالة البيئة | `EnvironmentStatusChanged` | `space_id`، `environment_id`، `status` |
+| | البيئة جاهزة | `EnvironmentReady` | `space_id`، `environment_id`، `url` |
+| | أُزيلت البيئة | `EnvironmentDestroyed` | `space_id`، `environment_id` |
+| | انتهت عملية البيئة | `EnvironmentProcessExited` | `space_id`، `environment_id`، `component_id`، `exit_code` |
+| **مساحة العمل** | أُضيف المستودع | `RepoAdded` | `repo_id`، `repo_local_path`، `repo_name`، `analyze_architecture` |
+| | حُدّثت المهارة | `SkillUpdated` | `slug`، `origin`، `computed_hash`، `scan_verdict` |
+| | تجاوز عتبة الميزانية | `BudgetThresholdCrossed` | `scope_type`، `scope_id`، `spent_micros`، `budget_micros`، `is_hard_stop` |
+| | توقّف تسجيل الاجتماع | `MeetingRecordingStopped` | `meeting_id`، `title`، `user_notes`، `transcript`، `summary_instructions` |
+
+**عمليات بدء أخرى:** يدوي (مدخلات معلنة؛ يضبط المستودع `repo_id` و`repo_local_path` و`repo_full_name` و`repo_owner` و`repo_name`)، وجدولة (`trigger_id`، `planned_at`)، وWebhook (`trigger_id`، `raw_body`، `payload`، `eventAction`).
+
+**أحداث غير المشغّلات (للتطبيق والتنبيهات والإيقاظات فقط):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`)، و`AgentRunCompleted`، و`AgentAwaitingInput`، و`AgentInputResolved`، و`AgentActionBlocked`، و`Task*`، و`GoalSettled`، و`WakeRuleEnded`، و`ImprovementProposed`، و`WaitingDigest`، و`PrReviewRequested`، و`PrMentioned`، و`ExternalPrMerged`، و`PrReminderDue`، و`PrWatch*`، و`PipelineRun*`، و`PipelineNotificationRequested`، و`TicketReassigned`، و`TicketDetailsUpdated`، و`SpaceCreated`، و`DocumentChanged`، و`RebacTupleChanged`، و`Workspace*`، و`ImportedAuthorityAccepted`، و`CalendarAuthExpired`، و`MeetingStartingSoon`، و`RigControlChanged`، و`RigReaped`، و`RigClosedEvent`.
 
 ## انظر أيضًا
 
-- [خطوط الأنابيب والأتمتة](/ar-SA/دليل-المستخدم/مفاهيم/خطوط-الأنابيب/)
-- [إنشاء خط أنابيب](/ar-SA/دليل-المستخدم/أدلة-إرشادية/إنشاء-خط-أنابيب/)
-- [إعداد مشغّلات خط الأنابيب](/ar-SA/دليل-المستخدم/أدلة-إرشادية/مشغلات-خط-الأنابيب/)
-- [تشغيل خط أنابيب يدويًا](/ar-SA/دليل-المستخدم/أدلة-إرشادية/تشغيل-خط-أنابيب/)
-- [أحداث المشغّل](/ar-SA/دليل-المستخدم/مرجع/أحداث-النطاق/): أحداث التشغيل وما ترسله من متغيرات
+- [خطوط الأنابيب والمشغّلات](/ar-SA/دليل-المستخدم/أدلة-إرشادية/إنشاء-خط-أنابيب/)
+- [التذاكر وخطوط الأنابيب والتنسيق](/ar-SA/دليل-المستخدم/مفاهيم/تذاكر/)
+- [تهيئة الوكيل ودورة حياة التذكرة](/ar-SA/دليل-المستخدم/مرجع/تهيئة-الوكيل/)

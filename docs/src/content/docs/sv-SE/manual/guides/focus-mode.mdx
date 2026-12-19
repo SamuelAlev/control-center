@@ -1,96 +1,42 @@
 ---
-title: Använd fokusläge och ljudlandskap
-description: Kör en tidsbestämd fokussession med ett flytande piller med nedräkning och undertryckta aviseringar, och forma det adaptiva ljudlandskap som spelas under den.
-dateModified: 2026-08-17
+title: Anpassa appen
+description: Anpassa teman, teckensnitt, editorfärger, fokusläge, ljudlandskap samt beteende i menyraden och vid start.
 slug: sv-SE/handbok/how-to-guider/fokuslage
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-En fokussession är ett tidsbestämt block under vilket Control Center undertrycker icke-brådskande aviseringar och låter ett flytande piller med nedräkning ligga över dina andra fönster. Ett ljudlandskap är ett oändligt ambient-spår som din server syntetiserar live utifrån den stämning du väljer, vädret där du befinner dig och tiden på dygnet. Som standard startar det med en fokussession.
+Personliga inställningar finns under **Inställningar → Du**. Utseendeinställningar synkroniseras mellan enheter (utom radbrytning i diffar och teckensnittsfiler som lagts till från disk). Inställningar i skrivbordsappen gäller per enhet.
 
-:::note[Endast på skrivbordet]
-Det flytande pillret och ljudlandskapets miniplayer är skrivbordsfönster, och webbappen visar inga systemaviseringar, så en fokussession där har inget att visa eller undertrycka. Ljudlandskapet spelas även i webbappen.
-:::
+## Tema, språk, teckensnitt och editor
 
-## Starta en fokussession
+Öppna **Inställningar → Du → Utseende**:
 
-1. Klicka på **Starta fokussession** längst ned i sidofältet
-2. Skriv ett valfritt **Mål** i dialogrutan
-3. Välj en **Varaktighet**: 25m, 50m, 1h, 1h 30m eller 2h. Standard är 50m och
-   ditt senaste val sparas
-4. Låt **Blockera aviseringar** vara på för att tysta icke-brådskande aviseringar, eller stäng av den för att bara behålla timern
-5. Tryck på **Starta**
+- **Tema och språk:** välj **System**, **Ljust** eller **Mörkt**, samt ditt gränssnittsspråk. Tryck `Cmd/Ctrl+Shift+T` utanför en yta- eller PR-flik för att växla mellan ljust och mörkt.
+- **Typografi:** välj **Appteckensnitt** och **Kodteckensnitt** från **Populära**, **Google Fonts**, **Systemteckensnitt** eller **Lägg till från fil**. Aktivera **Ligaturer i kodteckensnitt** för glyfer som `=>` och `!=`.
+- **Diffar och Markdown:** välj **Bryt rader** eller **Rulla vågrätt** för långa rader i diffar, ange Markdowns **Tabbstorlek** (`2`, `4`, `8`) och ange **Editor → Autospara** (**Av**, **Efter en fördröjning**, **Vid fokusbyte**).
+- **VS Code-tema:** klistra in en VS Code-färgtema-JSON under **Redigerartema** och klicka på **Importera tema** för att matcha redigerarens färger (**Rensa tema** återställer).
+- **Snabbsökning:** tryck `Cmd/Ctrl+,` för att öppna inställningarna, `/` för att söka i alla inställningar och `J`/`K` för att flytta mellan sidor.
 
-Sidofältets post visar nu minuterna kvar, pillret dyker upp över dina andra fönster och, med **Starta med fokusläge** på, börjar ljudlandskapet spelas.
+## Fokusläge och ljudlandskap
 
-Du kan också starta en session från ⌘K (**Starta fokussession**), från menyraden eller traypanelen, eller med **⌘⇧⌥F**, som startar en direkt med din sparade varaktighet och utan mål.
+Fokussessioner blockerar icke-brådskande aviseringar bakom ett flytande nedräkningspill (skrivbord) och kan automatiskt spela upp ett adaptivt omgivande **ljudlandskap** (skrivbord och webb).
 
-## Läs det flytande pillret
+- **Starta en fokussession:** klicka på **Starta fokussession** längst ned i sidofältet, lägg till ett valfritt **Mål**, välj en längd (`25m`, `50m`, `1h`, `1h 30m`, `2h`), låt **Blockera aviseringar** vara på och tryck på **Starta**. (Eller tryck `Cmd/Ctrl+Shift+Alt+F`, använd `Cmd/Ctrl+K` eller menyraden.)
+- **Flytande pill:** dra den vart som helst; håll muspekaren över för **Pausa / Återuppta** och **Slutför**. Om du stänger pillret fortsätter timern (öppna den igen från sidofältet via **Minimera till fältet**). Bara **Mötet börjar snart** och **PR publicerad** bryter igenom.
+- **Avsluta en session:** klicka på **Slutför** på pillret, **Avsluta fokussession** i sidofältet, tryck `Cmd/Ctrl+Shift+Alt+F` eller avsluta appen.
+- **Ljudlandskap:** klicka på **Ljudlandskap** längst ned i sidofältet, välj **Fokus**, **Uppgång**, **Avslappning** eller **Sömn** och tryck på **Spela**. Forma den levande mixen på **Ton**-ytan (**Mjukt–Energiskt** / **Rymligt–Ljust**), ställ in **Volym** eller klicka på **Poppa ut spelaren**. Stäng av **Starta med fokusläge** för att köra dem oberoende. *(Kräver `libmpv` på Linux.)*
 
-Pillret visar tiden kvar, ditt mål och en förloppsindikator, och du kan dra det var som helst. Håll muspekaren över det för **Pausa** / **Återuppta** och **Slutför**.
+## Menyrad, aktivitetsfält och start (skrivbord)
 
-Om du stänger pillret fortsätter sessionen att köra. Klicka på minuterna i sidofältet och välj **Minimera till fältet** för att få tillbaka det.
+Öppna **Inställningar → Du → Skrivbordsapp**:
 
-## Vet vad som undertrycks
-
-Medan en session körs med **Blockera aviseringar** på släpps alla aviseringar utom **Mötet börjar snart** och **PR publicerad**. Undertryckta aviseringar levereras inte senare. Klockan registrerar dem fortfarande. Se [Konfigurera aviseringar](/sv-SE/handbok/how-to-guider/aviseringar/).
-
-## Avsluta en session
-
-Vilken som helst av dessa avslutar den:
-
-- Klicka på minuterna i sidofältet och välj **Avsluta fokussession**
-- Tryck på **Complete** på pillret
-- Tryck på **⌘⇧⌥F**
-- Välj **Exit focus mode** i ⌘K
-- Låt timern löpa ut
-
-Aviseringarna återupptas omedelbart och ljudlandskapet stoppas.
-
-En session varar en app-körning: att avsluta Control Center avslutar den. Bara din varaktighet och ditt val av **Blockera aviseringar** sparas.
-
-## Spela ett ljudlandskap
-
-1. Klicka på **Ljudlandskap** längst ned i sidofältet
-2. Välj en **Stämning**: **Fokus**, **Uppgång**, **Avslappning** eller **Sömn**
-3. Tryck på **Spela**
-
-**Spelas nu** anger scenen: vädret, temperaturen och platsen. Platsen hämtas från din enhet när du tillåter det, annars från serverns nätverksplats. Tryck på **Uppdatera väder** för att hämta den igen.
-
-| Stämning    | Ljud                                                                              |
-| ----- | --------------------------------------------------------- |
-| Fokus | Varsam, alert ljudmiljö med låg puls, tänkt att ligga under arbetet |
-| Uppgång | Upplyftande melodi med mjuk puls, för när arbetet känns tungt |
-| Avslappning | Varmare, mer konsonanta pads, ingen takt                                           |
-| Sömn        | Låga drönljud med nästan inga händelser, djup efterklang                            |
-
-Att byta stämning medan det spelas ändrar ljudet utan att stoppa det.
-
-## Forma ljudet
-
-- **Ton** (Fokus, Uppgång och Avslappning): dra pucken. Den vågräta axeln går från **Mjuk** till **Energisk**, den lodräta från **Rymlig** till **Ljus**.
-  Dubbeltryck för att återställa; piltangenterna knuffar pucken. Din ton sparas per stämning.
-  Sömn har ingen tonplatta.
-- **Volym**: separat från systemvolymen och sparas.
-
-## Poppa ut miniplayern
-
-Medan ett ljudlandskap spelas erbjuder dialogrutan Ljudlandskap **Poppa ut spelaren**. Den flyter som en liten spelare som alltid ligger överst, med spela/pausa, scenen och en knapp för **Tillbaka till appen**. Endast dess stängningsknapp tar bort den.
-
-## Kör dem tillsammans
-
-**Starta med fokusläge**, i dialogrutan Ljudlandskap och på som standard, länkar de två: att starta en fokussession startar ljudlandskapet om inget spelas, och att avsluta sessionen stoppar det, även när du startade det för hand. Stäng av den för att hålla dem oberoende.
-
-Ljudlandskapet återupptas aldrig av sig självt efter att du startar om appen. Öppna dialogrutan och tryck på **Spela**.
-
-## Felsökning
-
-### Det finns ingen post för Ljudlandskap
-
-På Linux spelar skrivbordsappen upp ljud via libmpv. Utan att det är installerat är posten dold.
+- **Visa i menyraden / systemfältet** (på som standard; kräver AppIndicator på GNOME): klicka för att byta arbetsyta, kontrollera godkännanden under **Behöver dig**, hoppa till levande konversationer, se leverantörens användning eller starta fokusläge. Högerklicka för att avsluta.
+- **När du stänger fönstret:** välj **Fortsätt köra** (standard; håller agenter och aviseringar aktiva) eller **Avsluta**. På Windows och Linux kräver Fortsätt köra ikonen i systemfältet.
+- **Start:** aktivera **Öppna vid inloggning** och eventuellt **Starta i bakgrunden**. På macOS godkänner du Control Center under **Inloggningsobjekt** om du uppmanas.
+- **Ihågkomna arbetsytor:** hantera vilken arbetsyta som öppnas som standard för externa länkar till repon som är registrerade i flera arbetsytor. Klicka på **Glöm** för att bli frågad igen.
+- **Återställ enhetens standardinställningar:** återställer aktivitetsfältet, stängningsbeteendet och bakgrundsstarten utan att röra **Öppna vid inloggning**.
 
 ## Relaterade guider
 
-- [Konfigurera aviseringar](/sv-SE/handbok/how-to-guider/aviseringar/)
-- [Håll appen i menyraden](/sv-SE/handbok/how-to-guider/skrivbordsapp/)
-- [Tangentbordsgenvägar](/sv-SE/handbok/referens/tangentbordsgenvagar/)
+- [Inkorg, aviseringar och nyhetsflöde](/sv-SE/handbok/how-to-guider/triagea-inkorg/)
+- [Slash-kommandon, genvägar och rutter](/sv-SE/handbok/referens/slash-kommandon/#tangentbordsgenvägar)

@@ -1,41 +1,50 @@
 ---
-title: Arquitetura
-description: Como o Control Center está montado, onde vivem os seus dados e credenciais e o que sai do servidor.
-dateModified: 2026-09-19
+title: Arquitetura e implementação
+description: Um servidor sem interface que alimenta clientes leves de computador, web e telemóvel — onde vivem os seus dados, o que sai do servidor e as formas de o implementar.
 slug: pt-PT/manual/conceitos/arquitetura
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Um servidor, clientes finos
+O Control Center é composto por um servidor sem interface (**`cc_server`**) e por clientes leves que apresentam o seu estado e reencaminham ações. Feche todos os clientes e os agentes, os pipelines e as programações continuam a executar-se.
 
-O Control Center é um único servidor sem interface gráfica, `cc_server`, e clientes que o apresentam. O servidor guarda todas as bases de dados, executa todos os agentes, pipelines e agendamentos, e faz todas as chamadas ao GitHub, Linear, Google e aos fornecedores de modelos. A aplicação para computador, a aplicação web e o telemóvel apenas apresentam o estado do servidor e encaminham o que faz. Feche todos os clientes e o trabalho continua; abra outro e verá o mesmo estado. [Implementação e clientes](/pt-PT/manual/conceitos/implementacao/) descreve as formas de o executar.
+## Onde vivem os seus dados e credenciais
 
-## Os seus dados
+- **Base de dados de todo o servidor (`global.db`):** pessoas, dispositivos emparelhados e a lista de espaços de trabalho.
+- **Bases de dados por espaço de trabalho (`<id>/workspace.db`):** agentes, repositórios, espaços, tickets, documentos, memória, pipelines, registos e concessões, copiados, exportados ou eliminados como uma única unidade.
+- **Credenciais guardadas no servidor:** as suas credenciais do GitHub, GitLab, Bitbucket, Linear, Google e dos fornecedores de modelos ficam no servidor (os clientes guardam apenas a sua própria credencial de emparelhamento de dispositivo).
+- **Sem espaço de trabalho implícito:** cada pedido indica o seu `workspace_id` e verifica a pertença no momento.
 
-O servidor guarda uma pequena base de dados comum a todo o servidor (pessoas, dispositivos emparelhados, a lista de espaços de trabalho) e uma base de dados por [espaço de trabalho](/pt-PT/manual/conceitos/espacos-de-trabalho/), na sua própria pasta juntamente com os worktrees e ficheiros desse espaço, pelo que um espaço de trabalho é copiado, exportado ou eliminado como uma unidade.
+## Computador, web e telemóvel
 
-Nenhuma sessão tem um «espaço de trabalho atual»: cada pedido indica o espaço de trabalho a que se destina, e o servidor verifica a sua pertença e função nesse espaço de trabalho em cada um deles. Duas pessoas, ou dois dos seus próprios dispositivos, podem trabalhar em espaços de trabalho diferentes no mesmo servidor ao mesmo tempo.
+| Cliente | Função | Aloja um servidor? |
+| --- | --- | :---: |
+| **Aplicação para computador** (macOS, Windows, Linux) | Aplicação completa com notificações do SO, pílula de foco, descoberta na LAN, leitor na aplicação (macOS/Windows), gravação de eventos de calendário | Opcional (**Executar nesta aplicação**) |
+| **Aplicação web** ([app.usectrl.dev](https://app.usectrl.dev) ou auto-alojada) | A mesma interface num navegador (regista reuniões através do microfone e do separador ou ecrã partilhado com áudio) | Não |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) ou auto-alojado) | Aplicação para telemóvel instalável para a caixa de entrada, aprovações, conversa, tickets, PRs, planos e objetivos (sem terminais, editores nem rigs) | Não |
+| **Clientes MCP** | Editores e CLIs que chamam `/mcp` e `/sse` | Não |
+| **Trabalhadores da frota** (`cc_worker`) | Executores sem estado que reservam tarefas (sem sandbox; as execuções normais de agentes permanecem em `cc_server`) | Não |
 
-As alterações chegam a todos os clientes ligados à medida que acontecem. Quando duas pessoas editam o mesmo campo, vence a última escrita que o servidor recebe. Quem está online e onde está é mostrado em tempo real, mas nunca é guardado.
+### Formas de implementação
 
-## As suas credenciais
-
-Os seus inícios de sessão no GitHub, GitLab, Bitbucket, Linear e Google são guardados no servidor, na sua conta, pelo que todos os dispositivos que usa partilham esses inícios de sessão e nenhum outro membro os pode ler. As chaves e os inícios de sessão dos fornecedores de modelos também ficam guardados aí. Um cliente guarda apenas a sua própria credencial de dispositivo para cada servidor a que se liga.
-
-## Execuções de agentes
-
-Os agentes são executados na máquina do servidor, dentro do sandbox do sistema operativo, sempre que existe um. Cada conversa trabalha na sua própria cópia dos repositórios do espaço de trabalho, pelo que os agentes nunca tocam no seu checkout nem no de outros. Cada ação de um agente passa pelas [salvaguardas](/pt-PT/manual/conceitos/barreiras/) do espaço de trabalho. Consulte [Sandbox e segurança](/pt-PT/manual/conceitos/sandbox-e-seguranca/).
+- **No seu computador:** escolha **Executar nesta aplicação** (executa `cc_server` em loopback; para quando sair da aplicação).
+- **Servidor sempre ativo:** execute `cc_server` num servidor doméstico, numa VM ou num anfitrião Docker para que o trabalho funcione 24/7 e a equipa o partilhe (exige `wss://` com TLS de confiança para lá do loopback).
+- **Ambos:** os computadores mantêm uma lista de servidores em **Definições → Servidor → Ligação e status** e alternam em direto sem reiniciar.
 
 ## O que sai do servidor
 
-- Chamadas às forjas, aos sistemas de tickets, aos calendários e aos fornecedores de modelos que liga.
-- Inícios de sessão através do [Control Center Connect](/pt-PT/manual/referencia/connect/), se o servidor o usar em vez das suas próprias aplicações de fornecedor.
-- Tráfego cifrado através do relay, quando um telemóvel não consegue alcançar o servidor diretamente. O relay não o consegue ler.
-- Transferências que o servidor faz para si próprio: modelos locais ao dispositivo, o editor de código, preços dos modelos, notas de versão e os seus feeds de notícias.
-- [Análise de utilização](/pt-PT/manual/referencia/analises-de-utilizacao/), apenas se o proprietário do servidor a ativar.
+- Chamadas de API para os hosts de código, sistemas de tickets, calendários e fornecedores de modelos que configurar.
+- Inícios de sessão através do [Control Center Connect](/pt-PT/manual/referencia/connect/) (se estiver ativado em vez das suas próprias aplicações).
+- Tráfego de relay cifrado de ponta a ponta quando um telemóvel não consegue ligar-se diretamente.
+- Transferências feitas pelo próprio servidor: modelos de ML locais, recursos do editor de código, preços dos modelos, notas de versão e os seus feeds RSS de notícias.
+- [Análise de utilização](/pt-PT/manual/referencia/analises-de-utilizacao/) opcional (desligada, a menos que o proprietário do servidor a ative).
+
+## Guias relacionados
+
+- [Instalação](/pt-PT/manual/instalar/)
+- [Auto-alojar um servidor e trabalhadores da frota](/pt-PT/manual/guias/executar-servidor-headless/)
+- [Aplicação para telemóvel e emparelhamento de dispositivos](/pt-PT/manual/guias/emparelhar-dispositivo/)
 
 ## Conceitos relacionados
 
-- [Implementação e clientes](/pt-PT/manual/conceitos/implementacao/): os clientes e onde corre cada parte
-- [Espaços de trabalho e isolamento](/pt-PT/manual/conceitos/espacos-de-trabalho/): como o isolamento é imposto
-- [Ciclo de vida do despacho de agentes](/pt-PT/manual/conceitos/ciclo-de-vida-do-despacho/): o que acontece quando envia uma mensagem a um agente
+- [Espaços de trabalho e colaboração multiutilizador](/pt-PT/manual/conceitos/espacos-de-trabalho/)
+- [Telemóvel, pontes de chat e acesso remoto](/pt-PT/manual/conceitos/controlo-remoto/)

@@ -1,25 +1,15 @@
 ---
-title: Spusťte headless server
-description: Spusť headless binárku cc_server nebo její Docker image, spáruj k ní klienta a zpřístupni ji.
-dateModified: 2026-11-08
+title: Provozuj vlastní server a pracovní uzly flotily
+description: Spusť cc_server přes Docker nebo binárku, spáruj a připoj desktopové a webové klienty a volitelně připoj pracovní uzly flotily cc_worker.
 slug: cs-CZ/prirucka/navody/spusteni-headless-serveru
-sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
+sourceHash: 375a89ad3f83ba91bdf165709e5a527cbaa53f18
 ---
 
-Spusť `cc_server` na stroji, který zůstává zapnutý, a připoj se k němu z počítače, prohlížeče nebo telefonu. Server běží bez rozhraní na macOS, Linuxu i Windows.
+Spusť `cc_server` na stroji, který běží pořád, aby agenti běželi i tehdy, když se tvůj notebook uspí, a tým sdílel jeden server. Připoj se z desktopové aplikace, z prohlížeče ([app.usectrl.dev](https://app.usectrl.dev)), nebo z telefonu.
 
-## Spuštění v Dockeru (předpřipravené obrazy)
+## Spuštění přes Docker (doporučeno)
 
-Každé vydání publikuje sestavu čtyř obrazů na GHCR: backend, dva statické tenké klienty a volitelné relé párování. K tomu přidává volitelnou přihlašovací službu `cc-connect` ([Spuštění serveru Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)). Vlastní hosting nepotřebuje checkout zdrojů. Připni verzi tagem (`ghcr.io/samuelalev/<image>:0.0.20`), nebo jeď na `latest`.
-
-| Obraz                                             | Co to je                                     | Publikuje        |
-| ------------------------------------------------- | -------------------------------------------- | ---------------- |
-| `ghcr.io/samuelalev/cc-server`                    | Backend: databáze, agenti, MCP, webhooky     | `-p 9030:9030`   |
-| `ghcr.io/samuelalev/cc-webapp`           | Webový klient (statický nginx)               | `-p 8080:8080`  |
-| `ghcr.io/samuelalev/cc-remote`        | PWA telefonního společníka (statický nginx)  | `-p 8081:8080`  |
-| `ghcr.io/samuelalev/cc-signaling-server`     | Šifrované spojovací relé (volitelné)          | `-p 8788:8788`   |
-
-Celá sestava jako compose soubor:
+Připni verzi tagem (např. `:0.0.20`), nebo použij `:latest`. Veškerý stav je v `/data`.
 
 ```yaml
 services:
@@ -36,7 +26,7 @@ services:
     image: ghcr.io/samuelalev/cc-remote:latest
     ports: ["8081:8080"]
     restart: unless-stopped
-  signaling:
+  signaling: # optional fallback relay when clients cannot reach server directly
     image: ghcr.io/samuelalev/cc-signaling-server:latest
     ports: ["8788:8788"]
     restart: unless-stopped
@@ -45,148 +35,80 @@ volumes:
   cc_data:
 ```
 
-Než cokoli z toho vystavíš mimo loopback:
-
-- **Obraz `cc-server` vozí `CC_SERVER_INSECURE=1`**, aby se mohl navázat na `0.0.0.0`. Před něj dej reverzní proxy ukončující TLS (Caddy, Traefik, nginx nebo Cloudflare Tunnel), nebo připoj certifikát, nastav `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` a zruš `CC_SERVER_INSECURE`. Každý přepínač má proměnnou prostředí, kterou nastavíš přes `docker run -e …` nebo `environment:`. Na platformě, která vkládá `PORT` (Render, Fly), obraz naslouchá na něm.
-- **`/data` je jediný stav.** Zálohuj svazek a kontejner je pak vyměnitelný.
-- **Tajemství poskytovatelů patří do připojeného `.env`, nikdy do `-e`.** Server
-  odmítne nastartovat, když je `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`,
-  `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` nebo některé `SLACK_*SECRET*`
-  v prostředí jeho procesu. Připoj soubor jen pro čtení na `/app/bin/.env`
-  (`-v /secure/cc.env:/app/bin/.env:ro`), nebo aplikace nastav v Nastavení.
-- **Klienta spáruj zevnitř obrazu** ještě před prvním připojením (viz
-  [Spárování klienta](#spárování-klienta)):
-
+**Než server vystavíš mimo loopback:**
+- Před server dej reverzní proxy s TLS (Caddy, Traefik, nginx, Cloudflare Tunnel), **nebo** připoj certifikáty (`CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`) a zruš nastavení `CC_SERVER_INSECURE`.
+- Tajné klíče poskytovatelů (`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, `SLACK_*SECRET*`) ulož do připojeného souboru jen pro čtení na `/app/bin/.env`, **nikdy** `-e` (server odmítne nastartovat, pokud jsou v jeho prostředí exportované).
+- Spáruj prvního klienta:
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **Záložní je signalizační relé.** Telefon použije přímou cestu (LAN, tailnet nebo `wss://`), když je dosažitelná. Relé přeskoč, pokud se tví klienti k serveru vždy dostanou napřímo.
+## Spuštění binárky a start serveru
 
-## Sestav ze zdroje
-
-Potřebuješ [Dart SDK](https://dart.dev/get-dart) přes [fvm](https://fvm.app), tento repozitář a nativní toolchain, který skript pro staging vyžaduje (Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake a C++ kompilátor). Z kořene repozitáře:
+Stáhni samostatný archiv ([Instalace](/cs-CZ/prirucka/instalace/)), nebo sestav ze zdrojů (`scripts/natives/build_natives.sh && scripts/build_server.sh`).
 
 ```bash
-scripts/natives/build_natives.sh
-scripts/build_server.sh
-```
-
-Nativní knihovny jsou povinné: server postavený bez nich odmítne nastartovat a pojmenuje chybějící knihovnu. Použij `scripts/build_server.sh`, ne holé `dart build cli`, které vynechá mediální nástroje, jež server potřebuje. Spustitelný soubor vznikne v `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`. Příkazy níže předpokládají, že je tato složka v `PATH`. Předpřipravený [samostatný archiv serveru](/cs-CZ/prirucka/instalace/#samostatný-server) funguje stejně.
-
-## Spárování klienta
-
-Čerstvý datový adresář nemá žádné spárované zařízení, takže ho vytvoř podpříkazem `pair`. Může běžet před prvním startem, nebo proti běžícímu serveru:
-
-```bash
+# Mint a pairing key (30-day expiry; add --host <ip/dns> --client-url https://app.usectrl.dev for a web QR)
 cc_server pair --data-dir ./data --port 9030
-```
 
-Vypíše tři hodnoty, které vložíš do formuláře připojení klienta:
-
-```
-Connect a thin client (paste into its connect form):
-  Server      ws://localhost:9030/rpc
-  Device id   web-client
-  Pairing key <a freshly generated key>
-```
-
-Přidej `--host` s adresou, na kterou se z jiného stroje připojí, protože `localhost` odtamtud není dosažitelný. S `--client-url` navíc vypíše QR kód, který jde naskenovat z terminálu a otevře webového klienta už vyplněného:
-
-```bash
-cc_server pair --data-dir ./data --port 9030 \
-  --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
-```
-
-Zařízení patří vlastníkovi serveru. Párování nikdy nevytváří pracovní prostor: prvního vytvoří klient vlastníka při úvodním nastavení. Přihlašovací údaje vyprší po 30 dnech. Pro stejné `--device` spusť `pair` znovu, aby se vydaly nové. Všechny přepínače `pair` jsou v [referenci CLI](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/#pair).
-
-:::caution[Tohle QR není QR telefonu]
-`--client-url` vytvoří odkaz pro **webového klienta**. Aplikace **Remote** pro telefon potřebuje QR vytvořené v **Nastavení → Vy → Vaše zařízení** v běžícím klientovi. Viz [Spárování zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/).
-:::
-
-Drž párovací klíč v tajnosti. Při prvním připojení porovnej otisk serveru s důvěryhodným zdrojem. Klient odmítne server, jehož identita se později změní, takže když server nahradíš, spáruj znovu přes důvěryhodný kanál.
-
-## Spuštění serveru
-
-Na loopbacku, což stačí každému klientovi na stejném stroji:
-
-```bash
+# Local loopback only
 cc_server --data-dir ./data --port 9030
-```
 
-Aby na něj dosáhl jiný stroj, navaž každé rozhraní. Vazba mimo loopback bez TLS
-se **při startu odmítne** (`Refusing to bind non-loopback address …
-without TLS`), takže dej certifikát:
-
-```bash
+# Public with TLS (non-loopback refuses to start without TLS or --insecure)
 cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
-```
 
-Nebo ukonči TLS v reverzní proxy na důvěryhodné síti a server spusť s `--insecure` za ní:
-
-```bash
+# Behind a TLS-terminating reverse proxy
 cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` ovlivní jen vnější listener: relace klientů jsou vždy šifrované end-to-end. Za proxy, NAT nebo tunelem nastav `--public-url` na adresu, na kterou se klienti připojují. Výchozí je lokální vazba. Pro tunel, který server spravuje sám, viz `--tunnel` v [referenci CLI](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/#dosažitelnost-a-tls), nebo zapni **Sdílet tento server** v **Nastavení → Server → Připojení a stav**.
+Pod systemd nebo launchd použij `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, aby klidová paměť RAM zůstala nízká. Zkontroluj startovací řádek `cc_server exposure:` kvůli hodnotám `bind`, `tls`, `relay`, `tunnel`, `owner` a `sandbox=native|off|unavailable`.
 
-Server běží, dokud nedostane `SIGINT`/`SIGTERM`. Dej ho pod systemd nebo launchd s `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, což drží jeho klidovou paměť nízko.
+- **Volba přihlašování:** spusť `cc_server connect status|enable --url …|disable`, nebo nastav `CC_CONNECT_URL` (`hosted`, `off` nebo URL).
+- **Původ webu:** pokud self-hostuješ `cc-webapp`, přidej jeho původ do `--allowed-origins` (výchozí je `https://app.usectrl.dev` a loopback).
+- **Koncové body:** `GET /healthz` je veřejný; `POST /mcp` a `GET /sse` vždy vyžadují `Authorization: Bearer <token>`.
 
-### Přečti řádky při startu
+## Připojení desktopových nebo webových klientů
 
-Řádek začínající `cc_server exposure:` říká, jak daleko jde server dosáhnout (`bind`, `tls`, `relay`, `tunnel`), zda je zaznamenán vlastník serveru (`owner`) a jak na tomto stroji běží agenti (`sandbox`):
+- **Nová desktopová nebo webová aplikace:** klikni na **Připojit k serveru**, zadej URL `ws(s)://…/rpc` a navíc buď **kód pozvánky**, nebo **ID zařízení a párovací klíč** (pod **Použít párovací klíč**). Nebo použij **Vložit párovací odkaz** (ukáže server ještě před připojením).
+- **Přidání / přepnutí serverů na desktopu:** otevři **Nastavení → Server → Připojení a stav → Přidat server** (zahrnuje hledání v LAN a tailnetu) a pak klikni na **Přepnout** (živě, bez restartu).
 
-- `sandbox=native`: každý běh agenta je obalen sandboxem operačního systému.
-- `sandbox=off`: server jsi spustil s `--sandbox off`, takže agenti všech členů běží na tomto stroji bez omezení.
-- `sandbox=unavailable`: hostitel nemá backend sandboxu (Windows, nebo Linux bez `bwrap` a `socat`), takže startují jen běhy agentů, za které odpovídá vlastník serveru. Běhy všech ostatních jsou odmítnuty hláškou „Tento server nemá sandbox, takže zde agenty může spouštět jen jeho vlastník.“
+:::note[Běžné chyby připojení]
+- **Prohlížeč zablokovaný:** přidej jeho původ do `--allowed-origins`.
+- **Změněná identita serveru:** klient připíná otisk serveru; před novým párováním ho ověř mimo aplikaci.
+- **Port je obsazený:** zastav místní desktopový server, nebo použij jiný `--port`.
+- **Uživatel není členem tohoto pracovního prostoru:** požádej správce pracovního prostoru o pozvánku.
+:::
 
-Viz [Nastavení sandbox politik](/cs-CZ/prirucka/navody/politiky-sandboxu/#zkontroluj-jestli-jsou-běhy-agenta-v-sandboxu).
+## Připojení pracovního uzlu flotily (`cc_worker`)
 
-## Připoj klienta
+Pracovní uzly flotily spouštějí přidělené úlohy bez uchovávání trvalého stavu. Sestav je ze stejného vydání jako `cc_server`:
 
-- **Aplikace pro počítač**: na obrazovce prvního spuštění klikni na **Připojit k serveru**, nebo server přidej později v **Nastavení → Server → Připojení a stav**. Viz [Připojte se ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/).
-- **Webový klient**: otevři [app.usectrl.dev](https://app.usectrl.dev) (nebo vlastní kopii webového sestavení), klikni na **Připojit k serveru** a zadej URL serveru a v části **Použít párovací klíč** ID zařízení a párovací klíč.
-- **Telefon**: spáruj aplikaci **Remote** z běžícího klienta. Viz [Spárování zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/).
+:::note[Aktuální rozsah]
+Běžné rozesílání agentů nepoužívá pracovní uzly flotily. Uzly spouštějí `CC_JOB_COMMAND` úloh `agentRun` (bez sandboxu) v čerstvém klonu; `pipelineStep`, `codeIndex` a `goldenRender` spouštějí jen probe `git`; úlohy `benchmark` a `evalBatch` nejsou podporované.
+:::
 
-`cc_server` neobsluhuje žádný webový balíček (`GET /` vrací 404). Webového klienta hostuj sám na libovolném HTTPS hostiteli (obraz `cc-webapp` to dělá) a jeho origin přidej do `--allowed-origins`. Výchozí hodnota povoluje jen `https://app.usectrl.dev` a loopback. Pokud webový balíček sestavuješ ručně místo přes `scripts/build_web.sh`, poté soubory zdrojů editoru připrav příkazem `node tool/stage_resource_assets.mjs build/web`.
-
-## Výběr způsobu přihlášení
-
-Prvního klienta, který se připojí jako vlastník serveru, se server zeptá, jak
-má přihlašovat lidi ke GitHubu, Google Calendar a Linear: **Použít aplikace
-Control Center**, **Použít vlastní aplikace** nebo **Použít vlastní server
-Connect**. Z terminálu je stejná volba:
-
-```bash
-cc_server connect status --data-dir ./data
-cc_server connect enable --url https://connect.example.com --data-dir ./data
-cc_server connect disable --data-dir ./data
-```
-
-`CC_CONNECT_URL` (`hosted`, `off` nebo URL) v prostředí serveru nebo v `.env` volbu místo toho pevně určí. S **Použít vlastní aplikace** zaregistruj každého poskytovatele v **Nastavení → Server → Jednotné přihlášení → Aplikace poskytovatelů**; **Vytvořit moji aplikaci GitHub** nastaví GitHub v jednom kroku. Viz [Vytvoření GitHub App](/cs-CZ/prirucka/navody/github-app/) a [Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/).
-
-Přihlášení přes Connect nepotřebují veřejnou adresu. Přihlášení přes vlastní aplikace serveru vrací prohlížeč na server, takže nastav `--public-url` na adresu, na kterou se prohlížeče lidí dostanou. Správce pracovního prostoru může volbu pro jeden pracovní prostor přepsat v **Nastavení → Pracovní prostor → Integrace**.
-
-## Než vystavíš port
-
-- **MCP potřebuje svůj token.** Každý požadavek na `POST /mcp` nebo `GET /sse`, včetně loopbacku, musí posílat `Authorization: Bearer <token>`. Vlastník serveru ho čte a vyměňuje v **Nastavení → Server → Servery MCP**. Viz [Použití serveru MCP](/cs-CZ/prirucka/navody/mcp-server/).
-- **`GET /healthz` je veřejný.** Hlásí id serveru, název, otisk identity a verzi komukoli, kdo se dostane na port.
-
-Každý přepínač, proměnnou prostředí a podpříkaz najdeš v [referenci CLI `cc_server`](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/). Neznámé přepínače se tiše ignorují, takže když se zdá, že přepínač nemá účinek, zkontroluj řádky při startu.
+1. **Sestavení:** `cd apps/cc_worker && fvm dart build cli` (binárka v `build/cli/<os_arch>/bundle/bin/cc_worker`).
+2. **Párování:** `cc_server pair --data-dir <dir> --device my-worker --label "Build box"` a klíč ulož do souboru s omezeným přístupem.
+3. **Spuštění:**
+   ```bash
+   ./build/cli/<os_arch>/bundle/bin/cc_worker \
+     --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
+   ```
+   Volitelné přepínače: `--name`, `--max-jobs <n>` (výchozí `4`), `CC_WORKER_CACHE` pro adresář klonů.
+4. **Správa:** otevři **Pozorovatelnost → Živě → Pracovní uzly**, kde můžeš **Vypustit**, **Pokračovat**, **Odvolat** nebo **Odebrat** uzly a prohlédnout si **Úlohy**.
 
 ## Související návody
 
-- [Připojte se ke vzdálenému serveru](/cs-CZ/prirucka/navody/pripojeni-ke-vzdalenemu-serveru/)
-- [Spárujte zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)
-- [Spusťte worker flotily](/cs-CZ/prirucka/navody/spusteni-workeru-flotily/)
+- [Telefonní aplikace a párování zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)
 - [Záloha a obnovení](/cs-CZ/prirucka/navody/zaloha-a-obnoveni/)
-- [Spusťte server Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)
+- [Hostování Control Center Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)
+- [Připojte klienty a servery MCP](/cs-CZ/prirucka/navody/mcp-server/)
 
 ## Související koncepty
 
-- [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/)
-- [Vzdálené ovládání a mobil](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/)
+- [Architektura a nasazení](/cs-CZ/prirucka/koncepty/architektura/)
+- [Referenci CLI cc_server a záloh](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/)

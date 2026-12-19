@@ -61,13 +61,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get agentActivityUnsupportedHint => '앱을 다시 시작해 최신 서버 빌드를 반영하세요.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      '연결된 서버를 업데이트하고 cc_server 프로세스를 다시 시작하세요.';
+
+  @override
   String get agentActivityWaiting => '활동 대기 중…';
 
   @override
   String get created => '생성됨';
 
   @override
-  String get dictationStart => '받아쓰기 시작';
+  String dictationStart(String shortcut) {
+    return '받아쓰기 시작($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return '받아쓰기 중지($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return '눌러서 말하기($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => '놓으면 중지';
+
+  @override
+  String get dictationFinalizing => '마무리 중…';
 
   @override
   String get dictationListening => '듣고 있습니다…';
@@ -1659,8 +1681,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get errorReportingTitle => '크래시 리포트 공유';
 
   @override
-  String get errorReportingOnSubtitle =>
-      '버그 수정을 돕기 위해 크래시, 오류, 성능 진단이 전송됩니다 (릴리스 빌드만).';
+  String get errorReportingOnSubtitle => '버그 수정을 돕기 위해 크래시, 오류, 성능 진단이 전송됩니다.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1671,14 +1692,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      '더 빠른 문제 해결을 위해 크래시, 오류, 성능 진단을 보내주세요 (릴리스 빌드만). 설정 → 개인정보에서 언제든 변경할 수 있습니다.';
+      '더 빠른 문제 해결을 위해 크래시, 오류, 성능 진단을 보내주세요. 설정 → 개인정보에서 언제든 변경할 수 있습니다.';
 
   @override
   String get usageAnalyticsTitle => '사용 분석 공유';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      '이 서버의 모든 클라이언트가 가명 처리된 사용 이벤트(화면, 동작, 횟수)를 보냅니다(릴리스 빌드만). 이름, 메시지 내용, 파일 경로, 이메일 주소는 절대 보내지 않습니다.';
+      '이 서버의 모든 클라이언트가 가명 처리된 사용 이벤트(화면, 동작, 횟수)를 보냅니다. 이름, 메시지 내용, 파일 경로, 이메일 주소는 절대 보내지 않습니다.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1694,7 +1715,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      '어떤 기능이 도움이 되는지 알 수 있도록 이 서버의 모든 클라이언트에서 가명 처리된 사용 이벤트를 보내주세요 (릴리스 빌드만). 이름, 메시지 내용, 파일 경로, 이메일 주소는 절대 보내지 않습니다. 설정 → 개인정보에서 언제든 변경할 수 있습니다.';
+      '어떤 기능이 도움이 되는지 알 수 있도록 이 서버의 모든 클라이언트에서 가명 처리된 사용 이벤트를 보내주세요. 이름, 메시지 내용, 파일 경로, 이메일 주소는 절대 보내지 않습니다. 설정 → 개인정보에서 언제든 변경할 수 있습니다.';
 
   @override
   String get blocked => '차단됨';
@@ -12438,7 +12459,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return '실행 중인 cc_server는 $serverVersion이고 이 앱은 $appVersion입니다. 최신 번들 서버 빌드를 쓰려면 앱을 다시 시작하세요. 개발 중이라면 apps/cc_server에서 `dart build cli`로 다시 빌드하세요.';
+    return '실행 중인 cc_server는 $serverVersion이고 이 앱은 $appVersion입니다. 최신 번들 서버 빌드를 쓰려면 앱을 다시 시작하세요.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle => '연결된 서버가 이 앱보다 오래되었습니다';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return '연결된 cc_server는 $serverVersion이고 이 앱은 $appVersion입니다. 서버를 업데이트하고 cc_server 프로세스를 다시 시작하세요.';
   }
 
   @override
@@ -16610,6 +16639,72 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       '창을 닫은 상태에서도 Control Center를 계속 실행하려면 트레이 아이콘을 켜세요.';
+
+  @override
+  String get desktopSectionDictation => '어디서나 받아쓰기';
+
+  @override
+  String get desktopDictationShortcutTitle => '단축키';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      '어떤 앱에서든 누르면 받아쓰기가 시작되고, 한 번 더 누르면 커서 위치에 텍스트가 입력됩니다.';
+
+  @override
+  String get desktopDictationRecord => '단축키 기록';
+
+  @override
+  String get desktopDictationRecording => '단축키를 누르세요…';
+
+  @override
+  String get desktopDictationClear => '단축키 삭제';
+
+  @override
+  String get desktopDictationInvalid =>
+      '수정 키와 문자, 숫자 또는 스페이스바를 조합하거나 기능 키를 사용하세요.';
+
+  @override
+  String get desktopDictationReserved =>
+      '시스템 또는 대부분의 앱에서 이미 사용하는 조합입니다. 다른 조합을 선택하세요.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      '이 시스템에서는 다른 앱이 맨 앞에 있을 때 앱이 단축키를 유지할 수 없습니다.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Control Center가 다른 앱에 입력하도록 허용';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      '한 앱이 다른 앱에 입력하려면 macOS에서 먼저 \'손쉬운 사용\' 권한을 요청합니다. 권한이 없으면 받아쓴 텍스트가 복사되므로 직접 붙여넣어야 합니다.';
+
+  @override
+  String get desktopDictationPermissionAction => '권한 요청';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      '이 시스템에서는 받아쓴 텍스트가 클립보드에 복사되므로 직접 붙여넣으면 됩니다.';
+
+  @override
+  String get dictationHudInserted => '입력됨';
+
+  @override
+  String get dictationHudCopied => '복사되었습니다. 필요한 곳에 붙여넣으세요.';
+
+  @override
+  String get dictationHudNothingHeard => '음성이 감지되지 않음';
+
+  @override
+  String get dictationHudCancel => '받아쓰기 취소';
+
+  @override
+  String get dictationHudStop => '중지하고 입력';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut은(는) 다른 앱이나 시스템에서 이미 사용 중입니다. 다른 단축키를 기록하세요.';
+  }
 
   @override
   String get desktopSectionLogin => '시작';
@@ -21908,7 +22003,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22003,6 +22098,57 @@ class AppLocalizationsKo extends AppLocalizations {
   String get documentCanvasToolLaser => '레이저 포인터';
 
   @override
+  String get documentCanvasToolFill => '채우기';
+
+  @override
+  String get documentCanvasToolEmbed => '임베드';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name은(는) 너무 큽니다. 캔버스는 최대 ${megabytes}MB 크기의 파일을 받을 수 있습니다.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '파일 $count개 업로드 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '파일 $count개 업로드 완료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent / $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => '대기 중';
+
+  @override
+  String get documentCanvasUploadPaused => '일시정지됨';
+
+  @override
+  String get documentCanvasUploadPause => '업로드 일시정지';
+
+  @override
+  String get documentCanvasUploadResume => '업로드 재개';
+
+  @override
+  String get documentCanvasUploadCancel => '업로드 취소';
+
+  @override
   String get documentCanvasToolLock => '그린 후에도 도구 유지';
 
   @override
@@ -22066,9 +22212,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get documentCanvasLink => '링크';
 
   @override
-  String get documentCanvasEditPoints => '점 편집';
-
-  @override
   String get documentCanvasLock => '잠그기';
 
   @override
@@ -22087,19 +22230,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get documentCanvasOpacity => '불투명도';
 
   @override
-  String get documentCanvasFill => '채우기';
-
-  @override
   String get documentCanvasSolid => '단색';
-
-  @override
-  String get documentCanvasFillHachure => '해칭';
-
-  @override
-  String get documentCanvasFillCrossHatch => '교차 해칭';
-
-  @override
-  String get documentCanvasFillZigzag => '지그재그';
 
   @override
   String get documentCanvasStrokeWidth => '선 두께';
@@ -22126,18 +22257,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get documentCanvasStrokeDotted => '점선';
 
   @override
-  String get documentCanvasSloppiness => '스케치 정도';
-
-  @override
-  String get documentCanvasSloppinessArchitect => '건축가';
-
-  @override
-  String get documentCanvasSloppinessArtist => '화가';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => '만화가';
-
-  @override
   String get documentCanvasEdges => '모서리';
 
   @override
@@ -22147,16 +22266,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get documentCanvasRound => '둥글게';
 
   @override
-  String get documentCanvasBreakPolygon => '다각형 열기';
-
-  @override
   String get documentCanvasArrowType => '화살표 유형';
 
   @override
   String get documentCanvasArrowSharpElbow => '날카로운 직각 꺾임';
-
-  @override
-  String get documentCanvasArrowRoundElbow => '둥근 직각 꺾임';
 
   @override
   String get documentCanvasArrowheadStart => '시작 화살촉';
@@ -22177,31 +22290,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => '삼각형';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => '삼각형 윤곽선';
-
-  @override
-  String get documentCanvasArrowheadCircle => '원';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => '원 윤곽선';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => '마름모 윤곽선';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => '까마귀발: 하나';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => '까마귀발: 여러 개';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany => '까마귀발: 하나 또는 여러 개';
-
-  @override
   String get documentCanvasFont => '글꼴';
-
-  @override
-  String get documentCanvasFontHandDrawn => '손글씨';
 
   @override
   String get documentCanvasFontNormal => '기본';
@@ -22234,19 +22323,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => '세로 가운데 정렬';
 
   @override
-  String get documentCanvasLinkToElement => '요소에 링크';
-
-  @override
-  String get documentCanvasLinkPickElement => '링크할 요소를 클릭하세요';
-
-  @override
-  String get documentCanvasLinkedElement => '이 보드의 다른 요소';
-
-  @override
   String get documentCanvasLinkEdit => '링크 편집';
-
-  @override
-  String get documentCanvasLinkRemove => '링크 제거';
 
   @override
   String get documentCanvasFindHint => '캔버스에서 찾기';

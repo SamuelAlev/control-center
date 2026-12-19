@@ -1,70 +1,56 @@
 ---
-title: Buat pipeline
-description: Susun alur kerja DAG di editor pipeline — tambahkan node, hubungkan, deklarasikan input, dan buat agar dapat dijalankan.
+title: Pipeline dan pemicu
+description: Bangun alur kerja DAG yang dapat diulang, hubungkan pemicu manual, event, jadwal, atau webhook, jalankan, lalu pantau atau pulihkan langkah yang gagal.
 slug: id-ID/panduan-pengguna/panduan-praktis/buat-pipeline
-sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
+sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
 ---
 
-Pipeline disusun di **Pengaturan → Ruang kerja → Pipeline**. Untuk mengetahui apa yang dilakukan setiap node dan kolom, lihat [referensi langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/).
+Sebuah **pipeline** adalah alur kerja berbasis graf yang dapat digunakan ulang, terdiri dari run agen, skrip shell, router, dan persetujuan. Kelola definisinya di bawah **Pengaturan → Ruang kerja → Pipeline**, dan jalankan atau pantau di bawah **Pipeline** di sidebar.
 
-## Buat pipeline
+Setiap jenis node dan payload pemicu ada di [Langkah pipeline dan domain event](/id-ID/panduan-pengguna/referensi/langkah-pipeline/).
 
-1. Buka **Pengaturan → Ruang kerja → Pipeline** dan tekan **Pipeline baru**.
-   Editor terbuka pada pipeline bernama **Pipeline baru** yang sudah memiliki pemicu **Run manual** yang aktif.
-2. Tekan **Ganti nama** (ikon pensil di samping judul) untuk memberinya nama.
+## Bangun pipeline
 
-Untuk mengubah pipeline bawaan, buka pipeline itu lalu tekan **Duplikat**; pipeline bawaan bersifat hanya-baca.
+1. Buka **Pengaturan → Ruang kerja → Pipeline**, klik **Pipeline baru**, lalu ganti namanya. (Pipeline bawaan bersifat hanya-baca — klik **Duplikat** untuk menyesuaikannya.)
+2. Seret node dari **Pustaka node** ke kanvas dan hubungkan setiap port output ke port input node berikutnya (arahkan kursor ke kabel, lalu klik **Hapus koneksi**).
+   - **Node agen** (prompt, pengiriman tim, untuk setiap, persetujuan, tujuan) memerlukan space: hubungkan node **Open conversation** sebelumnya (dengan repo dan cabang) atau pilih space yang ada.
+3. Pilih node untuk mengonfigurasi **Nama**, **Templat agen / prompt** (gunakan **Sisipkan variabel** untuk placeholder `{{key}}`), **Kunci output**, **Mulai saat**, **Kunci rute** (setelah router), **Batas waktu (ms)**, **Percobaan ulang**, **Lanjutkan jika langkah ini gagal**, **Reducer**, dan **Skema output (JSON)**.
+4. Klik **Simpan**, lalu pastikan **sakelar aktif** pipeline menyala di daftar (pipeline yang dinonaktifkan tidak pernah dijalankan).
 
-## Tambahkan dan hubungkan node
+:::note[Langkah skrip Bash]
+Hanya admin ruang kerja yang dapat menyimpan langkah bash. Skrip berjalan di sandbox OS host (gagal tertutup jika tidak tersedia), berbagi satu direktori di seluruh run, dan dapat membaca (tidak menulis) repo GitHub yang tertaut melalui `gh` / `git clone`.
+:::
 
-1. Seret entri dari **Pustaka node** di sebelah kiri ke kanvas. Gunakan **Cari node** untuk menyaringnya.
-2. Seret dari port output sebuah node (tepi kanannya) ke node lain untuk menghubungkannya. Jatuhkan di kanvas kosong untuk memilih jenis node yang akan dibuat di sana, dan langsung terhubung.
-3. Untuk memutus koneksi, arahkan kursor ke tengah kabel lalu tekan **Hapus koneksi**.
+## Tambahkan pemicu dan input
 
-Node agen (prompt, dispatch tim, untuk setiap, gerbang persetujuan, goal) memerlukan ruang percakapan. Tambahkan node **Open conversation** sebelum node-node itu dan hubungkan; kolom **Space** kemudian menampilkan **Dibuka oleh Open conversation**. Anda juga dapat memilih space yang sudah ada di kolom itu. Pipeline yang node agennya tidak memiliki ruang percakapan tidak dapat disimpan.
+Seret pemicu dari bagian **Trigger** pada pustaka node, hubungkan ke langkah awal Anda, pilih pemicu, dan aktifkan **Aktif** (edit pemicu disimpan otomatis; maksimal satu pemicu per jenis event dan satu webhook per pipeline):
 
-## Konfigurasikan node
+- **Run manual:** memungkinkan peluncuran dari **Pipeline → Jalankan pipeline**. Deklarasikan **Input** bertipe (Teks, Multi-baris, Angka, Sakelar, Pilihan, Repositori) dan **Maks. eksekusi paralel** opsional di sini.
+- **Pemicu event:** aktif pada event domain seperti **PR digabungkan**, **Tiket ditugaskan**, atau **Lingkungan siap** (filter **Status PR berubah** dengan `merged`, `closed`, `approved`, `opened`, atau `reopened`).
+- **Jadwal:** menerima cron 5 bidang (`0 9 * * 1`) atau `every:<seconds>`, **Zona waktu** IANA opsional (default UTC), dan **Jika run terlewat** (**Jalankan sekali** atau **Lewati**).
+- **Webhook:** membuat path rahasia `POST /webhooks/<token>`. Permintaan harus menyertakan `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (jika tidak, `401 invalid signature`). Duplikat diabaikan berdasarkan kunci deduplikasi.
 
-Pilih sebuah node untuk membuka panelnya di sisi kanan. Bagian yang ditampilkan bergantung pada node tersebut:
+Mengaktifkan pemicu non-manual memerlukan admin ruang kerja (kecuali pipeline hanya merutekan, menunggu persetujuan, memberi notifikasi, atau mengindeks kode). Pipeline bawaan memungkinkan Anda mengaktifkan atau menonaktifkan pemicu serta mengedit jadwal dan filter, tetapi tidak menambah atau menghapus pemicu. Delapan dari 14 pipeline bawaan dinonaktifkan secara default (`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, `pr_digest`).
 
-- **Umum**: **Nama** node, yang ditampilkan di kanvas.
-- **Agen dan prompt**: **Agen**, **Template prompt**, dan **Nama percakapan**. Gunakan **Sisipkan variabel** untuk menambahkan `{{key}}` dari pemicu, input run, atau langkah sebelumnya; variabel yang tidak disediakan oleh langkah di hulu akan ditandai.
-- **Input dan output**: **Kunci output** tempat langkah-langkah berikutnya membaca hasilnya.
-- **Kondisi eksekusi**: **Mulai saat** dan, setelah router, **Kunci route dari &lt;router&gt;**: `true` atau `false` untuk router file, atau nama kasus untuk switch. Kedua opsi **Mulai saat** menunggu setiap langkah masuk. Dengan **Langkah masuk mana pun selesai**, node dilewati jika ada langkah masuk yang dilewati; dengan **Semua langkah masuk sudah selesai**, node tetap dijalankan.
-- **Batas waktu dan percobaan ulang**: **Batas waktu (ms)** dihitung dalam milidetik, sehingga `900000` berarti 15 menit. Lalu **Percobaan ulang** dan **Lanjutkan jika langkah ini gagal**.
-- **Aturan output**: **Reducer** dan **Skema output (JSON)**.
+## Jalankan dan pantau
 
-Pada node **Open conversation**, pilih **Repositori yang akan diklon** dan **Nama space**. Jika tidak ada yang dipilih, atau jika semua repo dipilih tanpa branch yang diketik, ruang percakapan tidak mengecek apa pun.
+1. Buka **Pipeline** di sidebar lalu klik **Jalankan pipeline** (hanya menampilkan pipeline yang diaktifkan dengan pemicu **Run manual** yang diaktifkan).
+2. Isi input yang diperlukan lalu mulai. Anda akan masuk ke grafik run langsung.
+3. Saring run sebelumnya berdasarkan **Semua**, **Berjalan**, atau **Gagal** (`↑`/`↓` atau `j`/`k`, `Enter` untuk membuka).
 
-Pada router, pilih **Mode**: **File ada — salah satu**, **File ada — semua**, **Perbandingan**, atau **Alihkan**. Kondisi `and` / `or` / `not` yang bersarang memerlukan predikat yang ditulis tangan; lihat [referensi langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/#pipelinecondition).
+Klik langkah mana pun pada grafik untuk memeriksa **Input**, **Output** (`submit_output` atau stdout), alasan **Error** / **Dilewati**, **Dimulai / Durasi / Percobaan sebelumnya**, **Biaya**, dan **Aktivitas agen** langsung.
 
-### Node skrip bash
-
-- Hanya admin ruang kerja yang dapat menyimpan pipeline dengan langkah bash.
-- Skrip berjalan di sandbox OS milik host, di direktori yang dibagikan oleh setiap langkah bash dalam run. Host tanpa sandbox akan menggagalkan langkah tersebut. `bash` harus berada di `PATH` server.
-- Jika run menyebutkan repositori GitHub yang ditautkan (`repo_full_name`), `gh` dan `git clone` dapat membacanya. Skrip tidak dapat menulis ke GitHub: berikan komentar dengan node **Post PR comment**, dan lakukan push atau buka pull request dari node agen.
-- Placeholder yang tidak menghasilkan apa pun dirender sebagai string kosong; skrip tetap berjalan.
-
-## Deklarasikan input dan batas konkurensi
-
-Pilih pemicu **Run manual**. Panelnya berisi:
-
-1. **Input**: tekan **Tambah input** untuk setiap kolom yang diminta oleh run manual. **Tipe** berupa Teks, Teks multi-baris, Angka, Sakelar, Pilih, atau Repositori. Input **Repositori** mengisi `repo_id`, `repo_local_path`, dan `repo_full_name`, ditambah `repo_owner` dan `repo_name` untuk remote GitHub.
-2. **Konkurensi**: **Maks. eksekusi paralel**. Biarkan kosong untuk tanpa batas; run tambahan menunggu dalam antrean.
-
-## Simpan dan aktifkan
-
-1. Tekan **Simpan**. Header menampilkan **Perubahan belum disimpan** sampai Anda melakukannya. Input dan batas konkurensi disimpan bersama pipeline; pengaturan pemicu disimpan saat Anda mengubahnya.
-2. Kembali ke **Pengaturan → Ruang kerja → Pipeline**, lalu pastikan sakelar pipeline itu aktif. Pipeline yang dinonaktifkan tidak pernah dijalankan.
-3. Untuk memulainya secara otomatis, tambahkan pemicu; lihat [Siapkan pemicu pipeline](/id-ID/panduan-pengguna/panduan-praktis/pemicu-pipeline/).
+- **Ditangguhkan** adalah normal saat menunggu agen atau persetujuan (batas waktu 24 jam, kecuali orkestrasi dan langkah **Pursue a goal**).
+- **Pulihkan:** perbaiki penyebabnya (variabel `{{key}}` yang hilang, timeout dalam ms, kode keluar bash, ketidakcocokan skema, atau room yang hilang) lalu klik **Coba lagi** pada run yang gagal atau dibatalkan. Langkah yang selesai dan dilewati tetap menyimpan outputnya.
+- **Hentikan:** pilih langkah yang aktif lalu klik **Hentikan yang berjalan** (ini menggagalkan run). Gunakan ikon jam untuk memeriksa percobaan ulang sebelumnya, atau **Hapus** untuk menghapus run.
 
 ## Panduan terkait
 
-- [Jalankan pipeline secara manual](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pipeline/)
-- [Siapkan pemicu pipeline](/id-ID/panduan-pengguna/panduan-praktis/pemicu-pipeline/)
-- [Pantau eksekusi pipeline](/id-ID/panduan-pengguna/panduan-praktis/pantau-pipeline/)
-- [Referensi langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/)
+- [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/)
+- [Tinjau dan gabungkan pull request](/id-ID/panduan-pengguna/panduan-praktis/tinjau-dan-gabungkan-pr/)
+- [Tujuan jangka panjang](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)
 
 ## Konsep terkait
 
-- [Pipeline](/id-ID/panduan-pengguna/konsep/pipeline/)
+- [Tiket, pipeline, dan orkestrasi](/id-ID/panduan-pengguna/konsep/tiket/)
+- [Referensi langkah pipeline dan peristiwa domain](/id-ID/panduan-pengguna/referensi/langkah-pipeline/)

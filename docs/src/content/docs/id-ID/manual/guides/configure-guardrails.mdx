@@ -1,79 +1,57 @@
 ---
-title: Konfigurasi pagar pengaman
-description: Tetapkan aturan izinkan, tanyakan dulu, dan tolak untuk tindakan agen, uji aturannya dengan “Bagaimana jika?”, dan sesuaikan otonomi per space.
+title: Pagar pengaman dan kebijakan sandbox
+description: Atur aturan izinkan, tanyakan dulu, dan tolak untuk tindakan agen, terapkan templat kebijakan, uji aturan, dan periksa sandboxing OS di server Anda.
 slug: id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Pagar pengaman memutuskan apakah tindakan agen berjalan, meminta persetujuan terlebih dahulu, atau ditolak. Pagar pengaman ditegakkan di sisi server pada titik alat itu dipanggil, tidak pernah lewat instruksi di dalam prompt. Menulis aturan memerlukan peran `admin`.
+Control Center menerapkan dua lapisan independen: **pagar pengaman** (aturan izinkan / tanyakan dulu / tolak yang diperiksa di sisi server pada setiap panggilan alat) dan **sandbox OS** (Seatbelt di macOS, bubblewrap di Linux/WSL2) yang dikonfigurasi saat server dijalankan.
 
-## Tetapkan keputusan untuk sebuah tindakan
+## Konfigurasi pagar pengaman tindakan
 
-1. Buka **Pengaturan → Ruang kerja → Izin agen**
-2. Pilih cakupan dengan kontrol tersegmentasi: **Ruang kerja**, **Agen** (lalu
-   pilih agennya), atau **Space** (lalu pilih space tersebut)
-3. Pada baris tindakan, pilih **Izinkan**, **Tanyakan dulu**, atau **Tolak**
-4. Untuk menghapus aturan yang Anda tetapkan, tekan tombol reset yang muncul di
-   ujung baris itu (**Kembalikan ke diwariskan**) — keputusannya kembali ke
-   cakupan yang lebih luas
+Memerlukan peran `admin`. Buka **Pengaturan → Ruang kerja → Izin agen**:
 
-Setiap baris menunjukkan asal pengaturannya: **Cakupan ini**, **Diwariskan**, atau **Default bawaan**. **Hapus ruang, pipeline, dan run** serta **Ubah pipeline, pemicu, dan jadwal** tidak menawarkan **Izinkan**: seseorang harus menjawab setiap satu. Tindakan dan default-nya tercantum di [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/#actionclass-taksonomi-yang-sengaja-ditutup).
+1. Pilih cakupan: **Ruang kerja**, **Agen**, atau **Space**. Cakupan yang lebih sempit menang (**Space > Agen > Ruang kerja > Preset mode > Default**).
+2. Atur setiap tindakan ke **Izinkan**, **Tanyakan dulu**, atau **Tolak** (klik **Kembalikan ke diwariskan** untuk menghapus penggantian). Prompt **Tanyakan dulu** yang tidak dijawab otomatis ditolak.
+   - *Selalu bertanya:* **Hapus ruang, pipeline, dan run** serta **Ubah pipeline, pemicu, dan jadwal** tidak pernah menawarkan **Izinkan**.
+3. **Templat:** di bawah **Templat kebijakan**, terapkan **Ketat**, **Seimbang**, atau **Permisif** (semuanya menolak push ke `main`, `master`, `release/*`, dan `production`). Gunakan **Salin kebijakan** atau **Tempel kebijakan** untuk menyalin di antara ruang kerja.
+4. **Probe “Bagaimana jika?”:** uji sebuah tindakan dengan perintah opsional (misalnya `git push origin main`), agen, space, dan mode untuk melihat keputusan persis serta aturan yang menang.
 
-Cakupan yang lebih sempit menang: aturan **Space** mengalahkan aturan **Agen**, yang mengalahkan aturan **Ruang kerja**, sehingga **Izinkan** di tingkat ruang kerja tidak menimpa **Tolak** yang ditetapkan untuk sebuah space. **Tanyakan dulu** tanpa ada yang tersambung untuk menjawabnya akan ditolak.
+### Persetujuan permanen dan pengatur otonomi
 
-Titik pemeriksaan: tetapkan **Push ke remote** ke **Tolak** pada cakupan ruang
-kerja, lalu jalankan “Bagaimana jika?” di bawah untuk `git push origin main`.
-Hasilnya terbaca `deny` dengan sumber `workspace`.
+- **Persetujuan permanen (`Approve for 8 hours`):** berlaku untuk space dan target tertentu (misalnya cabang `feature/**`). Tinjau atau **Cabut** di bawah baris tindakan pada **Izin agen → Space**. Persetujuan ini tidak pernah menimpa **Tolak**.
+- **Pengatur otonomi:** di **Kelola peserta** pada space, atur setiap agen ke **Default** (= Bertindak dengan persetujuan), **Hanya usulkan** (menolak tindakan yang memerlukan persetujuan), **Bertindak dengan persetujuan**, atau **Bertindak bebas** (melewati prompt default; aturan **Tanyakan dulu** yang eksplisit tetap bertanya).
 
-## Mulai dari templat
+*Catatan:* **Akses jaringan** diperiksa saat run dimulai — **Tolak** menonaktifkan jaringan sandbox. Pembacaan file Claude Code melewati hook (hanya dibatasi oleh sandbox OS).
 
-1. Pada halaman yang sama, di bawah **Templat kebijakan**, pilih **Ketat**, **Seimbang**, atau **Permisif**, lalu tekan **Terapkan**
-2. Sesuaikan baris tunggal dalam matriks seperti di atas
+## Periksa sandboxing OS di server
 
-Sebuah templat menulis aturan ruang kerja biasa, menggantikan pengaturan ruang kerja Anda untuk setiap aksi yang disebutkannya. Setiap templat menolak push ke `main`, `master`, `release/*`, dan `production`. **Salin kebijakan** dan **Tempel kebijakan** memindahkan aturan ruang kerja ke ruang kerja lain.
+Buka **Pengaturan → Server → Pemeliharaan → Sandboxing** (menampilkan backend host server; toggle dan pemilih di sana hanya preferensi perangkat lokal), atau periksa log startup server:
 
-## Tinjau dan cabut persetujuan sementara
+- `sandbox=native`: setiap run dibungkus dalam sandbox OS.
+- `sandbox=unavailable`: host tidak memiliki backend sandbox (Windows, atau Linux tanpa `bubblewrap`/`socat`). Hanya run yang dipertanggungjawabkan kepada **pemilik server** yang dapat dimulai; orang lain ditolak dengan pesan *“Server ini tidak memiliki sandbox, sehingga hanya pemiliknya yang dapat menjalankan agen di sini.”*
+- `sandbox=off`: dijalankan dengan `--sandbox off` (`CC_SERVER_SANDBOX=off`). Setiap run anggota dimulai tanpa pembatasan di host.
 
-Menjawab kartu persetujuan dengan **Setujui selama 8 jam** menulis persetujuan sementara: aturan yang membiarkan jenis aksi yang sama lolos tanpa bertanya sampai berakhir.
+:::caution[Linux dan WSL2]
+Dengan bubblewrap terpasang dan sandbox aktif, pengiriman native saat ini gagal tertutup (termasuk untuk pemilik). Lihat [Referensi sandbox, SSO, dan jembatan chat](/id-ID/panduan-pengguna/referensi/backend-sandbox/#backend-sandbox).
+:::
 
-1. Buka **Pengaturan → Ruang kerja → Izin agen** dan pilih cakupannya. Persetujuan ditulis untuk space tempat pertanyaan itu berasal, jadi pilih **Space** lalu space tersebut
-2. Di bawah baris aksi, baca entrinya: apa yang diizinkannya (misalnya push
-   ke branch yang cocok dengan `feature/**`), siapa yang memberinya, dan kapan berakhir
-3. Untuk mengakhirinya sekarang, arahkan kursor ke entri dan tekan **Cabut**. Agen akan bertanya lagi mulai dari aksi berikutnya
+## Grant eksekusi (macOS)
 
-Persetujuan sementara tidak pernah menimpa **Tolak**: jika Anda menetapkan aksi ke **Tolak** selagi satu persetujuan berjalan, entrinya menampilkan **tidak berlaku saat ditolak** sampai persetujuan itu berakhir atau Anda mencabutnya.
+Di macOS, menjalankan biner dari folder di direktori home di luar toolchain atau worktree akan meminta sekali dan menyimpan **Diizinkan** atau **Diblokir** untuk ruang kerja. Tinjau atau **Cabut** keputusan di bawah **Pengaturan → Server → Sandbox → Grant eksekusi** (admin dapat mencabut).
 
-## Uji aturan memakai “Bagaimana jika?”
+## Pemecahan masalah
 
-1. Di halaman yang sama, gulir ke **Bagaimana jika?**
-2. Pilih **Aksi**
-3. Secara opsional isi **Perintah (opsional)** (misalnya `git push origin main`), **Agen (opsional)**, **Ruang (opsional)**, dan **Mode**
-4. Baca hasilnya: keputusan, alasannya, dan **Sumber:**
-
-Probe menjalankan resolver yang sama dengan yang dijalankan agen, sehingga jawabannya tepat. Pilih mode hanya-baca untuk melihat lapisan **Preset mode**, yang tidak ditampilkan oleh matriks.
-
-## Tetapkan dial otonomi sebuah space
-
-1. Buka space tersebut
-2. Buka **Kelola peserta** dari header space
-3. Di bawah **Otonomi** pada baris agen, pilih **Default**, **Hanya usulkan**, **Bertindak dengan persetujuan**, atau **Bertindak bebas**
-
-**Hanya usulkan** menolak setiap aksi yang digerbangi, dan agen mengusulkannya dalam pesan sebagai gantinya. **Bertindak bebas** hanya melewati pertanyaan yang tidak diminta aturan mana pun; aturan **Tanyakan dulu** tetap bertanya. **Default** berperilaku seperti **Bertindak dengan persetujuan**.
-
-## Ketahui di mana pagar pengaman tidak menjangkau
-
-- **Pembacaan Claude Code** tidak pernah melewati penjaga. Perintah shell, penulisan file, dan panggilan web-nya melewatinya, dan push-nya melalui gerbang push seperti push agen lainnya.
-- **Verba keluaran milik sebuah mode** (`submit_plan`, `propose_orchestration`) tidak diblokir oleh **Hanya usulkan**, sehingga mode tetap dapat menyampaikan keluarannya.
-- **Tanpa sandbox**, aturan ini adalah seluruh penegakan, bukan lapisan kedua. Periksa kasus mana yang berlaku untuk Anda dengan [Konfigurasikan kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/#periksa-apakah-run-agen-anda-di-sandbox).
+- **Push ditolak secara tidak terduga:** `Control Center policy: …` berarti aturan menolaknya atau waktunya habis; `… is not linked to this workspace` berarti target tidak tertaut; kredensial push yang hilang berarti masuk ke GitHub, memasang GitHub App, atau memeriksa grant tulis anggota.
+- **Run ditolak dengan “no sandbox”:** di Linux, pasang `bubblewrap socat` (lihat peringatan di atas); di Windows atau untuk mengizinkan semua anggota tanpa pembatasan, hanya pemilik server yang dapat menggunakan `--sandbox off`.
 
 ## Panduan terkait
 
-- [Konfigurasi kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox/)
 - [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
-- [Kelola adapter dan model](/id-ID/panduan-pengguna/panduan-praktis/adapter/)
+- [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
+- [Hosting sendiri server dan worker fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)
 
 ## Konsep terkait
 
-- [Pagar pengaman — satu kebijakan untuk setiap tindakan yang mengubah keadaan](/id-ID/panduan-pengguna/konsep/pagar-pengaman/)
-- [Mode](/id-ID/panduan-pengguna/konsep/mode/)
-- [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)
+- [Sandbox dan guardrail](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)
+- [Referensi sandbox, SSO, dan jembatan obrolan](/id-ID/panduan-pengguna/referensi/backend-sandbox/)

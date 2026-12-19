@@ -1,70 +1,52 @@
 ---
 title: Invia il tuo primo agente
-description: Crea un agente, dagli uno spazio e un compito e osserva l'esecuzione tornare in streaming.
+description: "Crea un agente, assegnagli un compito in uno spazio e controlla l'esecuzione completata."
 slug: it-IT/manuale/tutorial/primo-agente
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## Cosa costruirai
+import { Steps } from '@astrojs/starlight/components';
 
-Alla fine di questo tutorial avrai:
+**Cosa creerai:** un agente configurato da te, uno spazio in cui parlarci e un'esecuzione completata che lavora su una copia isolata del tuo repository.
 
-- Un agente che hai creato e configurato da te
-- Uno spazio in cui tu e quell'agente parlate
-- Un'esecuzione completata, con il lavoro dell'agente in un worktree isolato e una riga nel log di esecuzione dell'agente
+**Prerequisiti:** [Il tuo primo spazio di lavoro](/it-IT/manuale/tutorial/primo-spazio-di-lavoro/) completato, con un repo registrato e almeno un fornitore di modelli collegato.
 
-Prerequisiti: [Il tuo primo spazio di lavoro](/it-IT/manuale/tutorial/primo-spazio-di-lavoro/) completato, così questo spazio di lavoro ha un repo registrato e almeno un fornitore di modelli collegato.
+<Steps>
 
-## Passaggio 1: crea un agente
+1. **Crea un agente**
 
-1. Vai su **Impostazioni → Spazio di lavoro → Agenti**
-2. Fai clic su **Nuovo**. Un agente chiamato «Agente senza nome» viene creato e selezionato nel roster; lo configuri sul posto.
-3. Nella scheda **Impostazioni**, compila:
-   - **Nome**: qualcosa di breve e memorabile, come `alice`. È ciò che digiti dopo `@`.
-   - **Titolo**: cosa fa, es. «Ingegnere backend»
-- **Adattatore**: `Control Center (built-in)`
-   - **Modello**: scegli dall'elenco servito dal fornitore collegato
-4. Premi **Salva modifiche**
+   Apri **Impostazioni → Spazio di lavoro → Agenti** e fai clic su **Nuovo**. Nella scheda **Impostazioni** compila:
+   - **Nome:** un identificativo breve usato dopo `@`, come `alice`
+   - **Titolo:** ad esempio `Backend engineer`
+   - **Adattatore:** `Control Center (built-in)`
+   - **Modello:** qualsiasi modello del fornitore collegato
 
-**Checkpoint.** La riga del roster mostra il nome del tuo agente e un anello di stato vuoto.
+   Fai clic su **Salva modifiche**. L'agente compare nell'elenco con un anello di stato vuoto.
 
-## Passaggio 2: avvia uno spazio
+2. **Crea uno spazio**
 
-1. Nella barra laterale, trova la sezione **Spazi** e fai clic sul pulsante **+**
-2. Dai un nome allo spazio
-3. Sotto **Aggiungi agenti**, seleziona l'agente che hai appena creato
-4. In **Repository da includere** lascia selezionato il repo che hai registrato
-5. Fai clic su **Crea**
+   Fai clic su **+** accanto a **Spazi** nella barra laterale, dai un nome allo spazio, seleziona il nuovo agente in **Aggiungi agenti**, lascia spuntato il tuo repo in **Repository da includere** e fai clic su **Crea**.
 
-Lo spazio si apre. Control Center prepara una copia del repo per questo spazio, sul proprio branch. Il tuo checkout non viene mai modificato.
+   Control Center prepara una copia separata del repo sul proprio branch. Il tuo checkout locale non viene mai modificato.
 
-## Passaggio 3: invia un compito
+3. **Invia un compito**
 
-Scrivi un compito concreto e piccolo sul repo che hai registrato. Qualcosa con un esito verificabile funziona meglio: aggiungi un test, correggi un lint, rinomina un simbolo.
+   Digita un compito piccolo e verificabile (come aggiungere un test, correggere un problema di lint o rinominare un simbolo) e premi Enter. Con un solo agente nello spazio non serve menzionarlo con `@`.
 
-Premi Invio. Con un solo agente nello spazio, un messaggio semplice lo risveglia; non devi menzionarlo con `@`.
+   Il pulsante di invio diventa un pulsante di arresto mentre l'agente trasmette i suoi pensieri, le chiamate agli strumenti e le modifiche.
 
-**Checkpoint.** Il pulsante di invio del compositore diventa un pulsante di arresto e la risposta dell'agente inizia ad arrivare.
+4. **Controlla il log dell'esecuzione**
 
-## Passaggio 4: guardalo lavorare
+   Se l'agente fa una domanda, rispondi direttamente in chat. Quando ha finito, apri **Impostazioni → Spazio di lavoro → Agenti**, seleziona il tuo agente e apri **Log**.
 
-La conversazione mostra l'esecuzione mentre avviene: il ragionamento dell'agente, ciascuna chiamata a uno strumento (lettura e scrittura di file, ricerche, comandi della shell) con il suo risultato, e il suo riepilogo.
+   Vedrai una riga di esecuzione con stato, durata, orari e adattatore, e l'anello nell'elenco diventa pieno.
 
-Se l'agente ti chiede qualcosa, rispondi nella conversazione e il lavoro riprende.
+</Steps>
 
-## Passaggio 5: controlla il risultato
-
-1. Apri **Impostazioni → Spazio di lavoro → Agenti** e seleziona il tuo agente
-2. Apri la scheda **Log**
-
-**Checkpoint.** Una riga di esecuzione, che mostra stato, durata, ora di avvio e di completamento e l'adattatore su cui è stata eseguita. L'anello nel roster ora è pieno.
-
-Quando vuoi questo lavoro come pull request, chiedi all'agente nella stessa conversazione di aprirne una. Chiede la tua approvazione prima di fare il push e di nuovo prima di aprire la pull request.
+Vuoi trasformare il risultato in una pull request? Chiedi all'agente nella stessa chat. Chiederà la tua approvazione prima di fare il push o di aprire la pull request.
 
 ## Riepilogo
 
-Hai creato un agente, ne hai configurato l'adattatore e il modello, gli hai dato uno spazio e un compito e hai osservato un'esecuzione reale concludersi in un worktree isolato senza toccare il tuo checkout.
+Hai creato un agente, gli hai assegnato uno spazio e un compito reale, e hai verificato che sia stato eseguito in sicurezza nella sua copia del tuo repository.
 
-**Prossimo:** [Revisiona la tua prima pull request](/it-IT/manuale/tutorial/prima-pr/) per imparare il flusso di revisione.
-
-Per saperne di più sugli agenti: [Il modello degli agenti](/it-IT/manuale/concetti/modello-agenti/). Per i dettagli sull'invio: [Ciclo di vita dell'invio degli agenti](/it-IT/manuale/concetti/ciclo-di-vita-invio/).
+**Avanti:** [Revisiona la tua prima pull request](/it-IT/manuale/tutorial/prima-pr/) per ispezionare i diff, commentare e unire. Per approfondire, vedi [Come lavorano gli agenti](/it-IT/manuale/concetti/modello-agenti/).

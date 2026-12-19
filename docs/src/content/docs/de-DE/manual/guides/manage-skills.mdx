@@ -1,103 +1,65 @@
 ---
-title: Skills installieren und verwalten
-description: Installiere und aktualisiere Skills im Arbeitsbereich über das Scan-Tor und vergleiche dann gespeicherte Revisionen mit budgetierten Skill-Evaluierungen.
+title: Skills und Gedächtnis des Arbeitsbereichs
+description: Installiere, prüfe und bewerte wiederverwendbare Agenten-Skills und überprüfe oder korrigiere die Fakten, Richtlinien und Verbesserungsvorschläge, die sich Agenten merken.
 slug: de-DE/handbuch/anleitungen/skills-verwalten
-sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
+sourceHash: 64322514a0de65664948bcf949ba63662711c567
 ---
 
-Skills findest du unter **Einstellungen → Arbeitsbereich → Fähigkeiten** in zwei Tabs: **Installiert** (die Skills dieses Arbeitsbereichs, mit einem Editor für **Neuer Skill**) und **Quellen** (GitHub-Repositories, aus denen du installierst). Skills, die du installierst, gehören nur zu diesem Arbeitsbereich.
+**Fähigkeiten** geben Agenten wiederverwendbare Anleitungen für spezialisierte Aufgaben. **Speicher** hält fest, was Agenten über deinen Arbeitsbereich lernen, als durchsuchbare Fakten, aktive Richtlinien und Arbeitsnotizen.
 
-Ein Quell-Repository ist nicht vertrauenswürdig: Name, Beschreibung und Sternzahl schreibt, wem es gehört. Jede Installation und jedes Speichern durchläuft den Virenscan, bevor etwas die Festplatte oder einen Agenten-Prompt erreicht. Ein bestandener Scan ist eine Zulassungsprüfung, kein Beweis, dass ein Skill sicher oder nützlich ist. Siehe [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/#skills).
+## Skills installieren und verwalten
 
-## Ein Skill-Repository hinzufügen
+Öffne **Einstellungen → Arbeitsbereich → Fähigkeiten** (**Installiert** enthält **Neuer Skill**; **Quellen** listet GitHub-Repositories). Skills sind auf den Arbeitsbereich beschränkt, und jede Installation oder Speicherung durchläuft zuerst einen Lieferketten-Scan (**Bestanden**, **Warnung** oder **Unter Quarantäne**; Installationen unter Quarantäne erfordern das Anhaken einer ausdrücklichen Übersteuerung. Ein bestandener Scan ist eine Zulassungsprüfung, aber keine Garantie).
 
-1. Öffne **Einstellungen → Arbeitsbereich → Fähigkeiten** und wechsle zum Tab
-   **Quellen**.
-2. Drücke **Repository hinzufügen**.
-3. Füge eine GitHub-Repository-URL ein, zum Beispiel
-   `https://github.com/anthropics/skills`, und bestätige.
+1. Klicke bei **Quellen** auf **Repository hinzufügen** und füge eine GitHub-URL ein (z. B. `https://github.com/anthropics/skills`). Skills sind Ordner mit einer `SKILL.md`.
+2. Klicke auf eine Skill-Karte, um ihre README, das **Scan-Urteil** und die Anzahl der Dateien zu prüfen, und klicke dann auf **Installieren** (das fixiert den Commit in `skills-lock.json`).
+3. Klicke auf **Aktualisieren**, wenn **Update verfügbar** erscheint (Updates unter Quarantäne werden abgelehnt; dein aktueller Pin bleibt bestehen).
+4. **Aufrufen** aus jedem Composer mit `/skill:<name>` (Arbeitsbereichs- oder Agenten-Skill) oder `/skill:<repo>:<name>` (repository-bezogener Skill).
+5. **Deinstallieren** entfernt den Skill und den Lock-Pin. Das Entfernen eines Quell-Repositorys lässt bereits installierte Skills bestehen.
 
-Die Skills eines Repositorys sind die Verzeichnisse, die eine `SKILL.md` enthalten. Zeigt das Repository keine Skills, passt kein Verzeichnis darin zu dieser Konvention.
-
-## Einen Skill installieren
-
-1. Wähle das Repository in der Leiste und klicke auf die Karte eines Skills. Die Detailansicht zeigt seine README, das **Scan-Urteil** (**Bestanden**, **Warnung** oder **Unter Quarantäne**) mit den Berechtigungen und Befunden dahinter sowie die Anzahl der Dateien, die er schreibt.
-2. Drücke **Installieren**.
-3. Bei einem **Unter Quarantäne** stehenden Skill bleibt Installieren deaktiviert, bis du **Ich akzeptiere das Risiko — trotzdem installieren** ankreuzt. Diese Übersteuerung wird festgehalten.
-
-Die Vorschau scannt genau die Dateien, die eine Installation schreiben würde, daher ist das Urteil, das du siehst, das Urteil, das die Installation erhält. Die Installation fixiert den Skill auf den Commit, aus dem er stammt, in `skills-lock.json`. Eine Karte mit **Name vergeben** bedeutet, dass ein anderer Skill diesen Namen lokal bereits belegt; deinstalliere diesen zuerst.
-
-## Skills mit der Zeit aktualisieren
-
-Eine Karte zeigt **Update verfügbar**, wenn das Repository über den Commit hinaus ist, auf den du fixiert hast. Öffne die Detailansicht und drücke **Aktualisieren**. Ein Update durchläuft denselben Scan; eine neue Version unter Quarantäne wird abgelehnt, und die Version, die du hattest, bleibt bestehen.
+:::note[Repository-bezogene Skills]
+Repositories können Skills in `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` oder `skills/` mitbringen. Agenten laden die Skills des aktiven Repositorys automatisch, nachdem sie denselben Scan bestanden haben (Repository-Skills unter Quarantäne werden ohne Übersteuerung zurückgehalten).
+:::
 
 ## Einen Skill evaluieren
 
-1. Öffne **Einstellungen → Arbeitsbereich → Fähigkeiten**, wähle den
-   installierten Skill und speichere alle Änderungen. Prüfe unter
-   **Skill-Evaluierung** den Paket-Hash.
-2. Wähle **Evaluierung starten**. Wähle einen **Aufgabenkorpus**, der zum Zweck des Skills passt, und einen **Adapter**: **Integriertes Harness** nutzt einen konfigurierten Anbieter und ein werkzeugfähiges Modell; **Claude CLI** nutzt das standardmäßig verwaltete Claude-Konto (melde dich zuerst unter **Einstellungen → Server → Modellanbieter → Claude-Code-Konten** an) und eine konkrete Modellkennung.
-3. Wähle einen **Vergleich** aus der Tabelle unten.
-4. Setze **Wiederholungen pro Aufgabe** (1–20) und **Budget (US-Cent)**. Zum
-   Beispiel bedeutet `100` 1 US-Dollar. Wähle **Evaluierung starten**, um die
-   bezahlte Arbeit des Anbieters zu autorisieren.
-5. Verfolge die Kampagne unter **Observability → Qualität**, oder kehre über
-   **Qualität öffnen** im Skill-Panel zurück.
+Bevor du einen Skill übernimmst oder aktualisierst, prüfe, ob er hilft:
 
-| Vergleich | Damit beantwortest du |
+1. Öffne den installierten Skill (speichere Änderungen zuerst), prüfe seinen Paket-Hash unter **Skill-Evaluierung** und klicke auf **Evaluierung starten**.
+2. Wähle einen **Aufgabenkorpus**, einen **Adapter** (**Integriertes Harness** oder **Claude CLI**), den Modus **Vergleich**, **Wiederholungen pro Aufgabe** (`1–20`) und das **Budget (US-Cent)**.
+3. Verfolge die Ergebnisse unter **Observability → Qualität**. Klicke auf **Lauf abbrechen**, um früh zu stoppen, oder auf **Bereinigtes JSON kopieren**, um Belege zu exportieren.
+
+| Vergleich | Beantwortet |
 | --- | --- |
-| **Nicht vorhanden vs verfügbar** | Verbessert die normale Entdeckung und Nutzung dieses Skills das Ergebnis gegenüber dem Fehlen? |
-| **Vorherige vs aktuelle Revision** | Bewahrt oder verbessert das Update das Verhalten gegenüber einer früher erfassten Revision? |
-| **Erzwungenes Laden vs nicht vorhanden** | Kann der Inhalt helfen, wenn er ausdrücklich geladen wird? Das diagnostiziert Ladeprobleme; es belegt keine normale Entdeckung. |
-| **Zusammensetzung** | Hilft das Hinzufügen des Kandidaten oder kollidiert es mit den ausgewählten Umgebungs-Skills? Die Vergleichsbasis behält denselben Umgebungsbestand ohne den Kandidaten. |
+| **Nicht vorhanden vs verfügbar** | Verbessert die normale Entdeckung dieses Skills die Ergebnisse? |
+| **Vorherige vs aktuelle Revision** | Verbessert eine Änderung eine früher bewertete Revision? |
+| **Erzwungenes Laden vs nicht vorhanden** | Hilft der Inhalt, wenn er ausdrücklich geladen wird? |
+| **Zusammensetzung** | Hilft er oder steht er im Konflikt mit anderen ständig aktiven Skills? |
 
-**Vorherige vs aktuelle Revision** braucht einen Paket-Hash aus der
-Kampagnenhistorie. Evaluiere eine Revision, bevor du sie ersetzt, wenn du sie
-als Vergleichsbasis nutzen willst; beliebige Git-Historie wird nicht
-importiert.
+Bei Abo-Tarifen ist das Budget eine Schwelle auf der Nutzung in API-Äquivalenten; API-Schlüssel-Anbieter reservieren die Kosten je Aufruf im Voraus. Um künftige Änderungen automatisch zu bewerten (standardmäßig aus), wählt ein Arbeitsbereich-Admin unter **Konfiguration der Update-Richtlinie** eine Baseline-Kampagne und aktiviert **Update-Evaluierungen**.
 
-Bei einem Claude- oder Codex-Abo ist das Budget eine Stoppschwelle für die API-äquivalente Nutzung und keine Rechnungsgrenze: Ein laufender Aufruf darf sie überschreiten, danach starten keine weiteren Aufrufe. Ein kleines Budget kann den Vergleich unvollständig lassen. API-Schlüssel-Anbieter reservieren die Kosten jedes Aufrufs vorab und können den Start verweigern, wenn ein Aufruf mehr als das Budget braucht; die Fehlermeldung nennt das Modell und das Minimum. Wähle ein günstigeres Modell oder erhöhe das Budget.
+## Arbeitsbereichs-Gedächtnis prüfen und korrigieren
 
-Ungespeicherte Änderungen, ein nicht verfügbarer Hash und der schreibgeschützte Demo-Modus deaktivieren den Start. Der Server prüft außerdem Arbeitsbereichs- und Repository-Zugriff, Scan-Quarantäne, Aktionsrichtlinie, Modellunterstützung, Preise und Ausführungseindämmung. Behebe eine fehlgeschlagene Prüfung, statt sie zu umgehen.
+Öffne **Einstellungen → Arbeitsbereich → Gedächtnis** (Agenten schreiben das Gedächtnis; du pflegst es):
 
-### Lesen, abbrechen und exportieren
+- **Fakten:** suche und filtere nach Typ, Geltungsbereich (Arbeitsbereich oder Repository), **Neueste** / **Konfidenz** oder **Ersetzt**. Klicke auf einen Fakt, um ihn zu **Bearbeiten** oder zu **Löschen**.
+- **Richtlinien:** nach Domäne gruppiert. Verwende **Deaktivieren** / **Aktivieren** (nur aktive Richtlinien fließen in Prompts ein) oder öffne eine, um ihre Regel bzw. Rolle zu bearbeiten oder sie zu löschen.
+- **Verbesserungen:** prüfe Vorschläge, die nach einem verifizierten Ziel oder `/refine` entstehen (Fakten, Richtlinien, Agentennotizen oder Skill-Änderungen). Klicke auf **Akzeptieren** oder **Ablehnen** (eine akzeptierte Änderung kann **Zurückgerollt** werden, wenn sich seither nichts geändert hat). Vorschläge zu Skills und arbeitsbereichsweiten Richtlinien brauchen einen Arbeitsbereich-Admin; Skill-Änderungen erfordern zuerst **Auswertung starten**.
+- **Wissensgraph:** visuelle Karte von Domänen, Themen, Fakten und Richtlinien; schalte Richtlinien direkt im Seitenpanel um.
 
-Teilweise, veraltete und unentschiedene Ergebnisse (**Keine Entscheidung (nicht genug Belege)**) sind keine Empfehlungen, eine Revision zu übernehmen. Öffne einzelne Versuche, um Skill-Ladungen, Werkzeugereignisse, Fehler und Verifizierer-Belege zu sehen. **Lauf abbrechen** stoppt wartende oder aktive Arbeit; abgeschlossene Versuche bleiben, und verbrauchte Nutzung wird nicht erstattet. **Bereinigtes JSON kopieren** kopiert einen begrenzten Beleg-Export. Wie du die Belege liest, steht unter [Evals und Qualität](/de-DE/handbuch/konzepte/evals-und-qualitaet/).
+Um den privaten Arbeitsnotizblock eines Agenten zu bearbeiten, öffne **Einstellungen → Arbeitsbereich → Agenten → `<agent>` → Gedächtnis**.
 
-### Nach Updates neu evaluieren
-
-Kostenpflichtige Neubewertung ist **standardmäßig aus**. Nach der Auswertung der aktuellen Revision wählt ein Arbeitsbereichs-Admin unter **Konfiguration der Update-Richtlinie** eine Kampagne und schaltet **Update-Evaluierungen** ein. Jede spätere Inhaltsänderung startet dann einen budgetierten Lauf mit den Einstellungen dieser Kampagne. Ausschalten stoppt künftige Läufe; **Lauf abbrechen** stoppt einen bereits gestarteten.
-
-## Einen Skill deinstallieren, ein Repository entfernen
-
-**Deinstallieren** (in der Detailansicht eines installierten Skills oder über Löschen im Tab Installiert) entfernt das Verzeichnis des Skills und seinen Lock-Pin gemeinsam.
-
-**Das Entfernen eines Repositorys** aus der Leiste nimmt nur den Katalog heraus: Skills, die du daraus installiert hast, bleiben installiert und lassen sich weiter aktualisieren.
-
-## Einen Skill aufrufen
-
-Skills werden unter einem eigenen Namensraum aufgerufen, damit sie nie mit den
-eingebauten Slash-Befehlen kollidieren (`/plan`, `/goal`, `/loop`, `/compact`):
-
-- `/skill:<name>` — ein Skill, der in diesem Arbeitsbereich installiert oder
-  dem Agenten zugeordnet ist
-- `/skill:<repo>:<name>` — ein Skill, den ein in diesem Bereich ausgechecktes
-  Repo mitbringt
-
-## Repo-bezogene Skills
-
-Ein ausgechecktes Repo kann eigene Skills mitbringen, in `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` oder `skills/`. Diese installierst du über diese Seite **nicht**. Ein Agent trägt nur die Skills des Repos, in dem er gerade arbeitet; sie wechseln, wenn er wechselt. Repo-Skills durchlaufen denselben Scan; ein unter Quarantäne gestellter wird ohne Übersteuerung zurückgehalten.
-
-Siehe [Repo-bezogene Skills](/de-DE/handbuch/konzepte/agentenmodell/#repo-bezogene-skills)
-und [Slash-Befehle](/de-DE/handbuch/referenz/slash-befehle/).
+:::note[Semantische Suche]
+Agenten rufen `search_memory` auf, um Fakten nach Bedeutung zu ordnen. Installiere das Embedding-Modell unter **Einstellungen → Server → Wartung → Semantische Suche**, *bevor* Agenten Gedächtnis schreiben (frühere Fakten werden nicht nachträglich eingebettet).
+:::
 
 ## Verwandte Anleitungen
 
-- [Mit einem Agenten chatten](/de-DE/handbuch/anleitungen/mit-agent-chatten/)
-- [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
-- [Arbeitsbereichs-Gedächtnis verwalten](/de-DE/handbuch/anleitungen/gedaechtnis-verwalten/): Skill-Änderungen, die Agenten vorschlagen
+- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
+- [Langlaufende Ziele](/de-DE/handbuch/anleitungen/ziel-verfolgen/)
+- [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/)
 
 ## Verwandte Konzepte
 
-- [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/)
+- [Gedächtnis und Code-Intelligenz](/de-DE/handbuch/konzepte/gedaechtnis-und-wissen/)
 - [Evals und Qualität](/de-DE/handbuch/konzepte/evals-und-qualitaet/)

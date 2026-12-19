@@ -1,69 +1,44 @@
 ---
 title: Evaluasi dan kualitas
-description: Suite eval dan kampanye skill yang dipatok revisi, serta cara menafsirkan buktinya.
+description: Cara suite eval satu tugas dan kampanye skill yang dipatok revisi mengukur perilaku agen, serta cara membaca buktinya dengan aman.
 slug: id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Observabilitas → Kualitas** memuat suite eval satu tugas sekaligus kampanye
-skill berpasangan. Kampanye skill mengukur sebuah paket sebagaimana digunakan
-oleh model dan harness tertentu, bukan kualitas Markdown-nya secara terpisah.
+**Observabilitas → Kualitas** melacak dua jenis pemeriksaan kualitas: **suite eval** satu tugas dan **kampanye evaluasi skill** berpasangan.
 
 ## Suite eval
 
-Sebuah **suite eval** adalah definisi bercakupan ruang kerja atas sebuah tugas
-yang dijalankan terhadap agen: sebuah prompt, agen target beserta modenya,
-penyiapan opsional, fixture opsional dengan SHA yang dipatok, dan daftar
-penilai. Penilai mengutamakan yang deterministik; juri rubrik LLM menutupi
-hal yang tidak dapat diungkapkan oleh pemeriksaan tersebut.
-
-Lima suite pemula ditanam saat ruang kerja dibuat. Suite-suite itu mencakup proposal orkestrasi, tinjauan yang menemukan bug yang ditanam, mode rencana yang tetap baca-saja, mode rencana yang menghasilkan rencana, dan tiket bolak-balik. Ruang kerja yang lebih lama tidak diisi mundur.
-
-Tab Kualitas mencantumkan setiap suite beserta run terbarunya. Server tidak dapat menjalankan suite: **Jalankan** berakhir dengan "Tidak dapat menjalankan suite".
+**Suite eval** mendefinisikan uji yang dapat diulang terhadap agen: prompt, agen dan mode target, fixture opsional pada SHA yang dipatok, dan grader (pemeriksaan deterministik lebih dulu, lalu juri rubrik LLM untuk sisanya). Ruang kerja baru membawa lima suite awal yang mencakup proposal orkestrasi, tinjauan pencarian bug, mode rencana hanya-baca, keluaran rencana, dan perjalanan bolak-balik tiket. *(Catatan: server saat ini tidak dapat menjalankan suite secara langsung; mengklik **Jalankan** melaporkan `"Couldn't run the suite"`.)*
 
 ## Kampanye skill
 
-Kampanye membandingkan dua lengan di bawah tugas dan konfigurasi eksekusi yang
-sama. Kandidat bisa tidak ada, tersedia secara normal, dimuat secara eksplisit,
-atau dibandingkan dengan revisi sebelumnya maupun inventaris skill sekitar yang
-tetap. Semuanya menjawab pertanyaan yang berbeda; pemuatan paksa adalah
-diagnostik, bukan skor untuk penemuan normal. [Panduan
-skill](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/#evaluasi-skill)
-menjelaskan cara memilih perbandingan dan mengotorisasi proses beranggaran.
+**Kampanye skill** mengukur apakah sebuah paket skill benar-benar membantu model dan harness tertentu pada korpus tugas. Kampanye ini dipatok pada **hash seluruh paket** (`SKILL.md`, skrip, referensi, aset) ditambah korpus, adapter, penyedia, dan model. Mengubah file apa pun dalam skill membatalkan bukti sebelumnya.
 
-Bukti melekat pada **hash seluruh paket** yang persis: `SKILL.md`, metadata, skrip, referensi, dan aset. Server juga mematok korpus, adapter, penyedia, dan model. Menyunting sebuah referensi membatalkan bukti yang berlaku meskipun `SKILL.md` tidak berubah. Alias model mencatat apa yang diminta, bukan bobot penyedia yang tak berubah.
-
-Setiap percobaan mendapat konteks, home, dan status fixture yang segar. Lengan berpasangan memakai kebijakan dan kondisi tugas yang sama kecuali intervensi skill yang dinyatakan. Target tidak ada berarti metadata dan berkas kandidat tidak tersedia, bukan bahwa semua instruksi atau skill latar telah dihapus.
-
-Kemajuan tetap bertahan setelah koneksi ulang; pembatalan menyimpan hasil parsial, dan restart menandai pekerjaan yang belum selesai sebagai terinterupsi, alih-alih mengulang panggilan berbayar secara diam-diam.
+- **Lengan yang dicocokkan:** membandingkan kandidat *tidak ada*, *tersedia*, *pemuatan paksa* (hanya diagnostik), *sebelumnya vs saat ini*, atau *komposisi* terhadap baseline yang identik, dengan konteks, home, dan fixture yang baru untuk setiap percobaan.
+- **Sembilan korpus bawaan:** tugas pilot lokal yang mencakup utilitas, perutean, keselamatan, transfer, dan komposisi (bukan benchmark publik).
+- **Kemajuan & pemulihan:** bertahan dari koneksi ulang; pembatalan mempertahankan hasil parsial; restart server menandai pekerjaan yang belum selesai sebagai *terinterupsi*, alih-alih diam-diam membelanjakan kredit lagi.
 
 ## Membaca bukti secara konservatif
 
-- **Hasil menentukan kebenaran.** Pemverifikasi independen memeriksa artefak dan perilaku yang dihasilkan, bukan klaim agen bahwa ia berhasil.
-- **Pemuatan dan kegunaan adalah hal berbeda.** Membaca sebuah berkas tidak membuktikan model mengikuti instruksinya; akses yang tidak dapat diamati tetap tidak diketahui.
-- **Pertahankan baseline yang diselaraskan.** Satu run kandidat yang berhasil saja tidak menetapkan manfaat. Hitung skill yang diabaikan, percobaan yang gagal, dan biayanya; jangan hanya menyimpan ulangan terbaik.
-- **Pengulangan bukan tugas baru.** Sampel kecil, cakupan yang hilang, penyimpangan identitas, dan pengeluaran yang tidak diketahui tidak dapat membenarkan rekomendasi adopsi. Kampanye yang telah selesai mungkin masih belum meyakinkan; kegagalan menunjukkan perbaikan bukan bukti kesetaraan atau regresi.
-- **Periksa regresi individual.** Keuntungan agregat tidak boleh menyembunyikan tugas yang dirugikan atau efek samping yang tidak sah. Pemindaian keamanan, keselamatan runtime, dan kegunaan adalah bukti yang terpisah.
-- **Jangan menggabungkan hasil yang tidak sepadan.** Model, harness, kebijakan, fixture, atau kombinasi skill lain adalah konfigurasi yang berbeda.
+- **Hasil mengalahkan klaim:** pemverifikasi independen memeriksa artefak dan perilaku yang dihasilkan, bukan laporan mandiri agen.
+- **Pemuatan ≠ kegunaan:** membaca file skill tidak membuktikan bahwa model mengikutinya.
+- **Pengulangan ≠ tugas baru:** sampel kecil, run parsial, atau pengeluaran yang tidak diketahui menghasilkan *Tidak ada keputusan (bukti tidak cukup)*. Jangan pernah memperlakukan hasil yang tidak meyakinkan sebagai bukti keamanan atau peningkatan.
+- **Periksa regresi individual:** keuntungan agregat dapat menyembunyikan tugas yang rusak atau efek samping. Pemindaian keamanan, keselamatan runtime, dan kegunaan adalah tiga pemeriksaan yang terpisah.
+- **Jangan pernah menggabungkan konfigurasi yang tidak kompatibel:** hasil hanya berlaku untuk model, harness, kebijakan, fixture, dan kumpulan skill yang persis diuji.
 
-Korpus tugas yang dikirim adalah sembilan percontohan yang ditulis secara lokal, yang mencakup utilitas, perutean, dan keselamatan untuk beberapa keluarga skill, serta transfer dan komposisi yang disisihkan. Pilih yang sesuai dengan tujuan skill. Korpus itu bukan benchmark publik, dan juga bukan bukti bahwa skill yang terpasang berguna.
+## Kurungan dan batas
 
-## Batas eksekusi dan bukti
+- Didukung pada **harness bawaan** dan **Claude CLI** (bukan worker fleet atau Windows).
+- Setiap percobaan berjalan di dalam tamu yang terkurung tanpa jaringan dan tanpa akses di luar fixture-nya. Jika kurungan tidak tersedia, percobaan menolak untuk berjalan (macOS tidak memiliki kuota memori yang keras; Linux memerlukan bubblewrap).
+- Ekspor bukti disunting dan dibatasi (`256 KiB` per percobaan, `16 MiB` per ekspor). Pemeriksaan keselamatan sintetis tidak menimpa karantina atau menyatakan skill aman.
 
-- Adaptor **harness bawaan** dan **Claude CLI** didukung. Worker fleet dan Windows tidak.
-- Setiap percobaan berjalan di dalam tamu yang terkurung tanpa jaringan dan tanpa akses di luar fixture-nya; kredensial penyedia tetap berada di server. Host tanpa kurungan menolak untuk berjalan alih-alih kembali ke shell host. macOS **tidak menegakkan kuota memori yang keras**; Linux memerlukan bubblewrap.
-- Claude CLI berjalan dengan alat dan skill latarnya sendiri dinonaktifkan, dan hanya menjangkau tamu melalui jembatan Control Center. Versi CLI atau permukaan alat yang berubah membatalkan percobaan.
-- Bukti percobaan disunting dan dibatasi 256 KiB; ekspor dibatasi 16 MiB dan bukan replay lengkap dari sumber privat.
-- Pemeriksaan keselamatan sintetis tidak membuktikan ketahanan terhadap eksfiltrasi nyata, tidak membatalkan karantina, dan tidak menyatakan skill itu aman.
+## Panduan terkait
+
+- [Skill dan memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/)
+- [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
 
 ## Konsep terkait
 
-- [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/): konfigurasi yang
-  dipatok oleh sebuah suite
-- [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/):
-  isolasi dan batas kewenangan
-- [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/): dial
-  otonomi
-- [Kelola biaya dan anggaran](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/):
-  pengeluaran yang tercatat bersama sebuah run
-- [Baca Observability](/id-ID/panduan-pengguna/panduan-praktis/observabilitas/): letak tab **Kualitas**
+- [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/)
+- [Sandbox dan guardrail](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)

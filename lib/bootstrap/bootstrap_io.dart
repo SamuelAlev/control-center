@@ -7,6 +7,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/app/app_windows.dart'
     show runBootFailureWindow, runDesktopBootWindow;
 import 'package:control_center/app/main_window_occlusion.dart';
+import 'package:control_center/app/single_instance.dart';
 import 'package:control_center/app/tray/launch_context.dart';
 import 'package:control_center/app/tray/main_window_visibility.dart';
 import 'package:control_center/app/tray/native_desktop_shell.dart';
@@ -71,6 +72,32 @@ final List<String> _launchMarks = [];
 void _markLaunch(String reached) =>
     _launchMarks.add('$reached +${millisecondsSinceAppLaunch()}ms');
 
+/// In a debug build, also writes every log line to a file in the system's
+/// temporary folder (started afresh on each launch): what the app logged can
+/// then be read without the terminal it was started from.
+void _mirrorDebugLog() {
+  if (!kDebugMode) {
+    return;
+  }
+  try {
+    final file = File(
+      '${Directory.systemTemp.path}/control-center-desktop-debug.log',
+    )..writeAsStringSync('');
+    AppLog.mirror = (line) {
+      try {
+        file.writeAsStringSync(
+          '${DateTime.now().toIso8601String()} $line\n',
+          mode: FileMode.append,
+        );
+      } on Object {
+        // A log line is never worth failing for.
+      }
+    };
+  } on Object {
+    // No file, no mirror.
+  }
+}
+
 /// Desktop bootstrap: full-featured native multi-window app.
 ///
 /// This is the verbatim desktop startup sequence — logging installs,
@@ -86,6 +113,15 @@ void _markLaunch(String reached) =>
 /// mark a login launch with one (see `resolveLaunchContext`).
 Future<void> bootstrapAndRun([List<String> arguments = const []]) async {
   WidgetsFlutterBinding.ensureInitialized();
+  _mirrorDebugLog();
+  // Before anything else starts: a second process must not reach the hosted
+  // server or the preferences this one already works on.
+  final single = SingleInstance.native(
+    revealMainWindow: NativeDesktopShell.instance.revealMainWindow,
+  );
+  if (!single.claim(arguments)) {
+    exitAsSecondInstance();
+  }
   try {
     // Locales are deferred libraries (l10n.yaml), which only split on web.
     // Loading them all here is instant and keeps every lookup synchronous.
@@ -292,7 +328,9 @@ Future<void> _prepareDesktop(List<String> arguments) async {
         prefs,
         onMainWindow: (_) => WindowVisibilityGuard.instance.onMainWindowShown(),
       );
-      if (title == trayPanelWindowTitle) {
+      if (title == trayPanelWindowTitle ||
+          title == globalDictationWindowTitle) {
+        // Both open while the main window may be hidden in the tray.
         WindowVisibilityGuard.instance.onAuxiliaryWindowShown();
       }
     });

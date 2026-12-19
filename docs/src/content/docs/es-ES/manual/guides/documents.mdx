@@ -1,71 +1,58 @@
 ---
-title: Escribir documentos y lienzos
-description: Crea documentos Markdown y tableros de lienzo, anídalos y compártelos, restaura una versión anterior y entrega uno a un agente.
+title: Documentos y lienzos
+description: Escribe documentos Markdown, dibuja en lienzos de pizarra, organiza subpáginas, compártelos con personas o agentes y restaura el historial.
 slug: es-ES/manual/guias/documentos
-sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+sourceHash: 497ca77ab73e7fc3459e03b0bce515ed64b5480f
 ---
 
-**Documentos** en la barra lateral contiene los documentos de texto y los tableros de lienzo del espacio de trabajo. Un documento es privado para ti hasta que lo compartes, y un administrador del espacio de trabajo tampoco puede abrirlo. Los documentos están disponibles en las aplicaciones de escritorio y web.
+Usa **Documentos** en la barra lateral para escribir especificaciones, notas y planes en Markdown, o dibujar arquitecturas y flujos en **lienzos** de pizarra. Los documentos están disponibles en las apps de escritorio y web.
 
-## Crear un documento
+Los documentos nuevos son privados para ti (ni siquiera los administradores del espacio de trabajo pueden abrirlos) hasta que los compartas.
+
+## Crear un documento o lienzo
 
 1. Abre **Documentos** en la barra lateral.
 2. Haz clic en **Nuevo** y elige **Nuevo documento** o **Nuevo lienzo**.
-3. Haz clic en el título para cambiarle el nombre, y en el icono junto a él para elegir un icono o un emoji.
+3. Haz clic en el título para renombrarlo y en el icono junto a él para elegir un icono o emoji.
 
-Los cambios se guardan mientras escribes. Cuando otra persona cambia el mismo documento en el mismo momento, eliges entre **Conservar mi versión** y **Cargar la última versión**.
-
-Las pestañas del centro son **Reciente**, **Mis documentos** y **Compartido conmigo**. La búsqueda coincide con títulos y texto. **Pin to Documents** en el menú `…` de un documento lo mantiene arriba en el centro para ti; **Favorite** lo marca con una estrella.
+Los cambios se guardan automáticamente. Si dos personas editan a la vez, elige **Conservar mi versión** o **Cargar la última versión**. Consulta los documentos mediante **Reciente**, **Mis documentos** y **Compartido conmigo**, o usa **Pin to Documents** y **Favorite** desde el menú `…`.
 
 ## Escribir un documento de texto
 
 - Cambia entre **Editar**, **Dividir** y **Vista previa** en la barra de herramientas.
-- Escribe `/` para encabezados, listas, listas de tareas, bloques de código, citas, avisos, tablas y separadores.
-- Añade una imagen con **Insert image**, arrastrando un archivo al editor o, en la aplicación de escritorio, pegándolo.
+- Escribe `/` para insertar encabezados, listas, listas de verificación, bloques de código, citas, destacados, tablas y separadores.
+- Añade imágenes con **Insert image**, arrastrando y soltando o pegando (en escritorio).
 
 ## Dibujar en un lienzo
 
-Un lienzo es una pizarra con formas, flechas, líneas, texto, dibujo a mano alzada e imágenes. Selecciona elementos para dar estilo, alinear, agrupar, bloquear o enlazarlos.
+Un lienzo admite formas, flechas, líneas, texto, dibujo a mano alzada, colores (**Relleno**), agrupación, alineación, bloqueo y enlaces.
 
-Para exportar un tablero, abre el menú `…` → **Descargar** y elige **Export PNG (.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** o **Download Markdraw (.markdraw)**. Un documento de texto se descarga como Markdown.
+- Suelta una imagen, un vídeo o un PDF (de hasta 24 MB) directamente sobre el lienzo. Los vídeos se reproducen en línea y los PDF se paginan en su sitio.
+- Usa **Incrustar** para enmarcar una página web en vivo.
+- Exporta desde `…` → **Descargar** como **PNG**, **SVG**, **PDF** o **JSON Canvas** (`.canvas`). Los documentos de texto se exportan en Markdown.
 
-## Organizar páginas
+## Organizar, restaurar y eliminar
 
-- **Add page** bajo el título de un documento, o **Add document page** en su menú `…`, crea una subpágina. Las páginas pueden anidarse hasta 16 niveles.
-- **Move to** pone un documento debajo de otro, o de vuelta en **My documents (top level)**. **Remove from parent document** hace esto último en un solo paso.
-- **Duplicar** copia un documento.
+- **Subpáginas:** haz clic en **Add page** bajo un título (o en **Add document page** en `…`) para anidar hasta 16 niveles. Las subpáginas heredan el acceso de vista y edición de su página superior; compartir y eliminar siguen en manos de sus propios responsables.
+- **Mover y duplicar:** usa **Move to** (o **Remove from parent document**) y **Duplicar**.
+- **Historial de versiones:** abre `…` → **Show document history**, previsualiza cualquier revisión y haz clic en **Restore revision** (se guarda como una nueva revisión, no se pierde nada).
+- **Eliminar y restaurar:** **Eliminar** mueve un documento a **Eliminados recientemente** (accesible desde el menú principal de Documentos). Restáuralo desde allí o usa **Eliminar permanentemente**.
 
-Una subpágina puede abrirla y editarla cualquiera que pueda abrir y editar su página principal. Compartirla y eliminarla siguen en manos de sus propios responsables.
-
-## Restaurar una versión anterior
-
-1. Abre el menú `…` → **Show document history**.
-2. Selecciona una revisión para previsualizarla, junto con su autor.
-3. Haz clic en **Restore revision**. El contenido antiguo vuelve como una nueva revisión, así que no se pierde nada. Necesitas acceso de edición.
-
-## Compartir un documento
+## Compartir con compañeros y agentes
 
 1. Haz clic en **Compartir** en el documento.
-2. Elige una persona, un agente o un equipo, elige **Observador**, **Editor** o **Responsable**, y añádelo. Un equipo puede ser observador o editor, no responsable.
-3. Para abrirlo a todos, activa **Workspace members** y elige ver o editar. Se incluyen los agentes del espacio de trabajo.
+2. Añade una persona, un agente o un equipo como **Observador**, **Editor** o **Responsable** (los equipos pueden ser Observador o Editor).
+3. O activa **Workspace members** (incluye a los agentes del espacio de trabajo) para dar acceso de vista o edición.
 
-Solo un responsable comparte, mueve o elimina un documento, y no se puede quitar al último responsable. **Copiar enlace** copia un enlace que abre el documento para cualquiera con acceso. Para saber qué permite cada rol, consulta [Compartir documentos, carpetas y espacios](/es-ES/manual/conceptos/autorizacion/#compartir-documentos-carpetas-y-espacios).
+Usa **Copiar enlace** para compartir un enlace directo. Solo los responsables pueden compartir, mover o eliminar un documento, y no se puede quitar al último responsable.
 
-## Eliminar y restaurar un documento
-
-**Eliminar** en el menú `…` mueve un documento a **Eliminados recientemente**, al que llegas desde el menú del centro (**View recently deleted documents**). Sus responsables pueden **Restaurar** el documento desde ahí, o **Eliminar permanentemente**, lo que además borra su historial y no se puede deshacer. Una subpágina restaurada cuyo padre ya no existe vuelve al nivel superior.
-
-## Dar un documento a un agente
-
-Escribe `@` en el redactor y elige un documento para adjuntarlo a tu mensaje. El agente recibe su texto; un lienzo se envía como imagen a un agente cuyo modelo lee imágenes, y como su fuente en caso contrario.
-
-Los agentes también pueden listar, leer, crear, editar y eliminar documentos por sí mismos, pero solo los que se hayan compartido con ellos. Un documento que crea un agente pertenece a él y a la persona que inició la ejecución. Consulta [Herramientas de documentos](/es-ES/manual/referencia/herramientas-mcp/#herramientas-de-documentos).
+Para pasar un documento a un agente en el chat, escribe `@` en el cuadro de redacción y adjúntalo. Los documentos de texto pasan en Markdown; los lienzos pasan una imagen si el modelo del agente admite imágenes, o el código fuente sin procesar en caso contrario. Los agentes también pueden leer, crear, editar y eliminar los documentos compartidos con ellos (consulta [MCP y herramientas integradas de agentes](/es-ES/manual/referencia/herramientas-mcp/#skills-planes-artefactos-y-documentos)).
 
 ## Guías relacionadas
 
-- [Usar espacios](/es-ES/manual/guias/espacios/)
-- [Chatear con un agente](/es-ES/manual/guias/chatear-con-agente/)
+- [Espacios y conversaciones](/es-ES/manual/guias/espacios/)
+- [Skills y memoria del espacio de trabajo](/es-ES/manual/guias/gestionar-skills/)
 
 ## Conceptos relacionados
 
-- [Autorización](/es-ES/manual/conceptos/autorizacion/)
+- [Permisos, roles y SSO](/es-ES/manual/conceptos/autorizacion/)

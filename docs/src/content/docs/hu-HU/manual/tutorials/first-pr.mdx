@@ -1,73 +1,48 @@
 ---
 title: Az első pull request átnézése
-description: Nyisson PR-t a munkapadon, olvassa el a diffet, írjon megjegyzést, hagyjon jóvá és fésüljön össze.
+description: Nyisson pull requestet, olvassa el a diffet, hagyjon soron belüli megjegyzést, hagyja jóvá, majd fésülje össze.
 slug: hu-HU/kezikonyv/oktatoanyagok/elso-pr
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Mit ér el
+import { Steps } from '@astrojs/starlight/components';
 
-Az oktatóanyag végére a következőkön lesz túl:
+**Amit elkészít:** egy teljes pull request-átnézés, a diff olvasásától az összefésülésig, anélkül, hogy elhagyná a Control Centert.
 
-- Megnyitott egy pull requestet a Control Center PR-munkapadján
-- Elolvasta a diffjét, és soron belüli megjegyzést írt hozzá
-- Átnézési ítéletet nyújtott be
-- Összefésülte a PR-t
+**Előfeltételek:** elvégezte a [Az első ügynök indítása](/hu-HU/kezikonyv/oktatoanyagok/elso-ugynok/) oktatóanyagot, valamint van egy nyitott PR egy regisztrált tárolón, amelyet valaki más nyitott (a saját PR-jeinél az **Átnézés** gomb rejtve van), és írási jogosultsága az összefésüléshez.
 
-Előfeltételek: elvégzett [Az első ügynök elindítása](/hu-HU/kezikonyv/oktatoanyagok/elso-ugynok/) oktatóanyag, valamint egy nyitott pull request egy olyan repón, amely regisztrálva van ebben a munkaterületben, és amelyet valaki más nyitott meg: a saját pull requestjeinél az **Átnézés** gomb rejtve van. Az összefésüléshez írási jogosultság szükséges a tárolóhoz.
+<Steps>
 
-## 1. lépés: A pull request megnyitása
+1. **A PR megnyitása**
 
-1. Kattintson az oldalsávban a **Pull requestek** elemre
-2. Keresse meg a PR-jét, és kattintson rá
+   Kattintson az oldalsávon a **Pull requestek** elemre, és válassza ki a PR-t. Az **Áttekintés** fülön nyílik meg, a **Diff**, a **Verziókezelés**, a **Csevegés** és a **Műveletek** fülek mellett. A jobb oldali sáv tetején az **Átnézés** és az **Összefésülés** található, alatta a PR állapota, az átnézők, az ellenőrzések és a módosított fájlok.
 
-**Ellenőrzési pont.** A PR az **Áttekintés** fülön nyílik meg, a **Diff**, a **Verziókezelés**, a **Csevegés** és a **Műveletek** fülek mellett. A jobb oldali sávon felül az **Átnézés** és az **Összefésülés** látható, alatta a PR állapota, az átnézők, az ellenőrzések és a módosított fájlok.
+2. **A diff elolvasása**
 
-## 2. lépés: A diff elolvasása
+   Nyissa meg a **Diff** fület. A `J` / `K` billentyűkkel ugorhat a fájlok között, a `V` billentyűvel pedig megjelölheti a fájlt megtekintettként (elhalványul a fájlfában).
 
-Nyissa meg a **Diff** fület. A `J` és a `K` billentyűvel lépkedhet a fájlok között, a `V` billentyűvel pedig megjelölheti az elolvasott fájlt megtekintettként.
+3. **Soron belüli megjegyzés hagyása**
 
-**Ellenőrzési pont.** A megjelölt fájlok halványan megjelennek a bal oldali fájlfában.
+   Vigye az egeret a diff egy sorára, kattintson a `+` jelre a szegélyen, írja meg a visszajelzését, majd kattintson az **Átnézés indítása** gombra. A szál **Függő átnézés** feliratot mutat; a GitHubra csak a következő lépésben, a beküldéskor kerül fel.
 
-## 3. lépés: Soron belüli megjegyzés írása
+4. **Átnézés beküldése**
 
-1. Vigye az egérmutatót a diff egyik sorára: a margón megjelenik egy kis `+` jel
-2. Kattintson rá, hogy megjegyzést írjon ahhoz a sorhoz
-3. Írja be a visszajelzését, majd kattintson az **Átnézés indítása** gombra
+   Kattintson a sáv tetején az **Átnézés** gombra, írjon opcionális összefoglalót (a vázlatok automatikusan mentődnek), majd kattintson a **Jóváhagyás** gombra. A soron belüli megjegyzése a jóváhagyással együtt kerül fel.
 
-**Ellenőrzési pont.** A szál a **Függő átnézés** feliratot mutatja.
+5. **Összefésülés**
 
-:::caution[A sorba állított megjegyzés még nincs a GitHubon]
-Az **Átnézés indítása** gombbal hozzáadott megjegyzés csak akkor kerül fel, amikor a 4. lépésben beküldi az átnézést.
-:::
+   Kattintson az **Összefésülés** gombra, válassza a **Squash és összefésülés** lehetőséget, szükség esetén szerkessze a commit címét és leírását, majd kattintson a **Pull request összefésülése** gombra. Minden akadály (sikertelen ellenőrzések, függőben lévő átnézések) a megerősítés előtt jelenik meg.
 
-## 4. lépés: Átnézés benyújtása
+   :::caution[Az összefésülés visszafordíthatatlan]
+   Az összefésülés módosítja a tárolót a GitHubon, és a Control Centerből nem vonható vissza.
+   :::
 
-1. Kattintson a sáv tetején lévő **Átnézés** gombra
-2. Írjon összefoglalót a beviteli mezőbe. Piszkozatként mentődik, így bezárhatja, és később visszatérhet.
-3. Kattintson a **Jóváhagyás** gombra
+</Steps>
 
-**Ellenőrzési pont.** A gomb most a **Jóváhagyva** feliratot mutatja, a soron belüli megjegyzése pedig az átnézéssel együtt elküldésre került.
-
-## 5. lépés: Összefésülés
-
-1. Kattintson a sáv tetején lévő **Összefésülés** gombra
-2. Válassza a **Squash és összefésülés** lehetőséget
-3. Ha szeretné, szerkessze az előre kitöltött commit címét és leírását
-4. Kattintson a **Pull request összefésülése** gombra
-
-Minden még akadályozó tényező, például az „Ellenőrzések sikertelenek” vagy a „Néhány átnézés függőben van” üzenet, a megerősítés előtt fel van sorolva.
-
-:::caution[Az összefésülés visszafordíthatatlan]
-Az összefésülés módosítja a tárolót a GitHubon, és a Control Centerből nem vonható vissza.
-:::
-
-**Ellenőrzési pont.** Megjelenik a „Pull request összefésülve” üzenet, a PR állapota pedig **Összefésülve**.
-
-Ha azt szeretné, hogy ügynökök átnézzék helyette a pull requestet, olvassa el az [AI-alapú átnézés használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/mi-atnezes/) útmutatót.
+Ha azt szeretné, hogy az ügynökök átnézzék a PR-eket, mielőtt Ön megtenné, lásd: [PR átnézése és összefésülése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pr-atnezese-es-osszefesulese/#ai-alapú-átnézés).
 
 ## Összefoglalás
 
-Megnyitott egy PR-t a munkapadon, elolvasta a diffet, soron belüli megjegyzést hagyott rajta, jóváhagyta, majd összefésülte, anélkül, hogy elhagyta volna az alkalmazást.
+Megnyitott egy PR-t, végigment a diffen, soron belüli megjegyzést hagyott, jóváhagyta, majd összefésülte, mindezt egyetlen munkapadról.
 
 **Következő:** [Az első pipeline felépítése](/hu-HU/kezikonyv/oktatoanyagok/elso-pipeline/) több lépésből álló munkafolyamatok automatizálásához.

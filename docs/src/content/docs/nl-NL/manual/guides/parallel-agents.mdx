@@ -1,68 +1,71 @@
 ---
-title: Agenten parallel uitvoeren
-description: Start meerdere agenten tegelijk en zorg dat hun werk niet met elkaar botst.
+title: Agenten parallel en samen uitvoeren
+description: Voorkom bestandsbotsingen met aparte ruimtes, laat agents elkaar vragen stellen en werk aan elkaar delegeren, of stuur achtergrondworkers aan met /vibe.
 slug: nl-NL/handleiding/gidsen/parallelle-agenten
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## De eenheid van isolatie is de ruimte, niet de agent
+Omdat elke ruimte een eigen geïsoleerde kopie en branch van je repositories krijgt, is **de ruimte de eenheid van isolatie**, niet de agent.
 
-Elke ruimte krijgt zijn eigen copy-on-write-checkout van zijn repositories, op zijn eigen branch.
+- **Verschillende ruimtes** = aparte checkouts en branches (veilig voor parallelle bewerkingen).
+- **Dezelfde ruimte** = gedeelde checkout en branch (goed om samen te werken, bijvoorbeeld als de een bewerkt terwijl de ander reviewt; gelijktijdige schrijfacties naar hetzelfde bestand overschrijven elkaar).
 
-- Twee agenten in **verschillende ruimtes** werken in verschillende checkouts, op verschillende branches.
-- Twee agenten in **dezelfde ruimte** werken in dezelfde checkout, op dezelfde branch. Ze kunnen op hetzelfde moment dezelfde bestanden schrijven.
+## Kies het juiste patroon
 
-De regel die daaruit volgt: **één ruimte per parallelle taak.**
+| Doel | Gebruik |
+| --- | --- |
+| Onafhankelijke codeertaken tegelijk | **Aparte ruimtes**, één per taak |
+| Twee agents die een wijziging bespreken of bewerken en reviewen | **Eén ruimte**, beide met `@` vermeld |
+| Eén agent die meerdere parallelle subtaken aanstuurt | **Vibe-modus** (`/vibe`) |
+| Vaste fan-outworkflow (bijvoorbeeld PR-review) | Een [pipeline](/nl-NL/handleiding/gidsen/pipeline-maken/) of [orkestratie](/nl-NL/handleiding/gidsen/plan-studio/) |
 
-## Taken parallel uitvoeren — aparte ruimtes
+Volg alles wat in de werkruimte draait via **Observeerbaarheid → Live**, waar je transcripten kunt bekijken en afzonderlijke runs kunt stoppen.
 
-1. Open een ruimte met agent A en stuur er een taak naartoe.
-2. Open een tweede ruimte met agent B en stuur er een andere taak naartoe.
+### Mergeconflicten vermijden
 
-## Samenwerken in één ruimte — meerdere vermeldingen
+Geef elke agent een eigen module- of bestandsbereik en controleer eerst de afhankelijkheden met de [codegraaf](/nl-NL/handleiding/gidsen/repos-toevoegen/#code-doorzoeken-met-de-codegraaf). Botsingen tussen ruimtes verschijnen als gewone Git-mergeconflicten wanneer de tweede PR wordt samengevoegd.
 
-Vermeld in één ruimte meer dan één agent met @:
+## Agents die elkaar vragen stellen en werk delegeren
 
+Agents hoeven niet te pollen of stil te zitten wachten op teamgenoten. Wanneer een agent hulp nodig heeft, roept hij aan:
+
+- **`ask_agent`:** wacht op een antwoord (standaard 600 s, maximaal 1.800 s) of draait **op de achtergrond**. Wanneer die klaar is (of na 24 uur mislukt of verlopen is), wordt de vragensteller één keer gewekt met het resultaat.
+- **`consult_agent`:** voegt de best passende specialist op basis van vaardigheden toe aan de ruimte en stuurt een briefing.
+- **`request_peer_review`:** vraagt een tweede mening over een reviewbevinding.
+- **`send_to_agent`:** stuurt een eenrichtingsbericht.
+- **`delegate_task`:** maakt een gevolgd subticket aan dat aan een andere agent wordt toegewezen en wekt de delegerende agent zodra dat is afgerond.
+- **`agent_activity`:** bekijkt wat een andere agent doet, zonder die agent te wekken.
+
+Bekijk en annuleer openstaande vragen in de sectie **Algemeen → Vragen** van het gesprek (**Vraag annuleren** voorkomt dat de vragensteller wordt gewekt; het stopt de run van de antwoordgever niet).
+
+**Door de server afgedwongen limieten:**
+
+| Limiet | Waarde |
+| --- | --- |
+| Maximale ketendiepte voor vragen en delegaties | 3 |
+| Openstaande vragen per vragende agent / per doelagent | 10 / 20 |
+| Berichten tussen een willekeurig paar agents | 10 per minuut |
+
+Delegeren blokkeert ook cycli en verleent nooit meer autonomie of budget dan de delegerende agent zelf heeft.
+
+## Achtergrondworkers aansturen (`/vibe`)
+
+In **vibe-modus** (alleen de ingebouwde adapter) wordt de agent van het gesprek een **regisseur** met alleen-lezentools plus vijf werkwoorden voor workers. Hij schrijft briefings en controleert gewijzigde bestanden, terwijl tot **8 achtergrondworkers** de bewerkingen uitvoeren.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Beide agenten starten parallel en streamen naar dezelfde ruimte, met de afzender erbij gemarkeerd. Omdat ze de checkout van de ruimte delen, gebruik je dit voor samenwerking — de één schrijft, de ander leest, of twee agenten redeneren over dezelfde tree — niet voor twee onafhankelijke bewerkingen.
-
-## Uitwaaieren vanuit een pipeline
-
-De ingebouwde pipeline `pr_review` is het meegeleverde voorbeeld van een fan-out: meerdere reviewernodes draaien tegelijk vanuit één trigger, en een node **Consolidate (join)** voegt hun bevindingen samen tot één rapport. Start hem vanaf het pipelinescherm en elke reviewer wordt parallel gedispatcht. Zie [Een pipeline maken](/nl-NL/handleiding/gidsen/pipeline-maken/) om er zelf een te tekenen.
-
-:::caution[Een ticket toewijzen start niets]
-Een ticket aan een agent toewijzen legt het eigenaarschap vast. De enige uitzondering is een ticket dat aan een _team_ is toegewezen; dat wekt de leider van dat team.
-:::
-
-## Ze aan het werk zien
-
-**Observeerbaarheid → Live** toont de agents van deze werkruimte terwijl ze draaien, met wat elk doet, hun tokens en kosten, en een knop om ze te stoppen.
-
-## Conflicten oplossen
-
-Over ruimtes heen staat elke ruimte op zijn eigen branch, dus een botsing komt naar boven als een gewoon Git-mergeconflict wanneer je de tweede pull request samenvoegt.
-
-Binnen één ruimte is er geen branchgrens en geen vergrendeling: de agents schrijven live naar dezelfde bestanden, en de verliezer wordt gewoon overschreven.
-
-Om botsingen te beperken, in beide gevallen:
-
-- Geef elke agent een eigen scope — andere bestanden, andere modules.
-- Gebruik de codegraph om te controleren wat een wijziging raakt voordat je hem dispatcht. Zie [Code zoeken met de codegraph](/nl-NL/handleiding/gidsen/code-zoeken/).
-
-Elke draaiende agent besteedt zijn eigen modeltokens, en een gewone interactieve beurt heeft geen uitgavenplafond. Zie [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/).
+Workers starten zonder gespreksgeschiedenis, dus goede briefings noemen exacte bestanden, commando's en wat „klaar“ betekent. Workers stoppen wanneer de run eindigt en volgen dezelfde guardrails en goedkeuringsvragen. Voor opeenvolgende stappen die van elkaar afhangen, gebruik je in plaats daarvan een [pipeline](/nl-NL/handleiding/gidsen/pipeline-maken/) of [Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/).
 
 ## Gerelateerde gidsen
 
-- [Een agent maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
-- [Een agententeam opbouwen](/nl-NL/handleiding/gidsen/agententeam-opbouwen/)
-- [Kosten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/)
-- [Observeerbaarheid lezen](/nl-NL/handleiding/gidsen/observeerbaarheid/)
-- [Repos toevoegen aan een werkruimte](/nl-NL/handleiding/gidsen/repos-toevoegen/)
+- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
+- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Schema's en wekbeurten op gebeurtenissen](/nl-NL/handleiding/gidsen/schemas-en-wekbeurten/)
+- [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
 
 ## Gerelateerde concepten
 
-- [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/)
-- [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/)
+- [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)
+- [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/)

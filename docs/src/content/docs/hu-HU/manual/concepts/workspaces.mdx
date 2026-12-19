@@ -1,66 +1,49 @@
 ---
-title: Munkaterületek és elszigetelés
-description: Miért szigorú határ a munkaterület, mi tartozik bele, mi közös a szerveren, és hogyan jönnek létre, törlődnek és költöztethetők a munkaterületek.
+title: Munkaterületek és többszereplős működés
+description: Miért él minden projekt a saját, elkülönített adatbázisában, hogyan működnek együtt az emberek és az ügynökök egyenrangú szereplőként, és miben tér el a jelenlét a mentett adatoktól.
 slug: hu-HU/kezikonyv/fogalmak/munkateruletek
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Mi a munkaterület?
-
-A munkaterület a legfelső szintű elszigetelési bérlő a Control Centerben. Ügynököket, tárolókat, tereket, jegyeket, memóriát, pipeline-okat és tagokat csoportosít egy körülhatárolt kontextusba. Minden, ami egy munkaterületen belül történik, ott is marad.
-
-Egy tipikus munkaterület egy projekthez vagy egy kódbázishoz rendelhető. Lehetnek külön munkaterületei „api-service”, „frontend-v2” és „infrastructure” néven.
+A **munkaterület** egy projekt vagy kódbázis határa (például `api-service` vagy `frontend-v2`). Minden benne lévő elem – ügynökök, repók, terek, dokumentumok, jegyek, memória, pipeline-ok és tagok – teljesen elkülönül minden más munkaterülettől.
 
 ## Egy munkaterület, egy adatbázis
 
-Minden munkaterület adatait a saját adatbázisfájljában tárolja a szerveren: ügynökök, tárolók, terek és beszélgetéseik, jegyek és projektek, memória, folyamatok és futásaik, pull request-állapotok, futásnaplók, tagok, meghívók és tárolóengedélyek. A mappája a szerveren azt is tartalmazza, ami nem adatbázissor, például a terek munkafáit, az ügynök- és készségfájlokat, valamint a csevegőbotok hitelesítő adatait. A kódindex és a forge-adatok gyorsítótára külön fájlokként az adatbázis mellett áll; mindkettő hiány esetén újraépül, és kimarad a biztonsági mentésekből.
+A lemezen minden munkaterületnek saját SQLite-adatbázisfájlja és mappája van a szerveren. A kódindexek és a kódhoszt-gyorsítótárak az adatbázis mellett helyezkednek el, és automatikusan újraépülnek (a mentésekből kimaradnak).
 
-Mivel a határ egy fájl, az elszigeteltség szerkezeti, nem pedig olyan szűrő, amelyre valakinek emlékeznie kell. Minden művelet megnevezi azt a munkaterületet, amelyen végrehajtódik; a szerveren nincs implicit „aktuális munkaterület”. Egy másik munkaterülethez tartozó azonosítót a rendszer elutasít, és nem válaszol rá csendben. A munkaterület ügynökei nem üzenhetnek egy másik munkaterület ügynökeinek, nem olvashatják egy másik munkaterület memóriáját, és nem láthatják annak jegyeit.
+Mivel az elkülönítést külön fájlok érvényesítik, nem pedig lekérdezési szűrő, minden szerverművelethez explicit `workspace_id` szükséges. Egy munkaterület ügynöke soha nem olvashatja egy másik munkaterület memóriáját, nem üzenhet annak ügynökeinek, és nem láthatja annak jegyeit. Ha ugyanazt a repómappát két munkaterülethez adja, két egymástól független másolat jön létre.
 
-A tárolók munkaterületenként kerülnek hozzáadásra. Ha ugyanazt a munkamásolatot két munkaterületen regisztrálja, az két független tárolót hoz létre, mindegyiknek saját kódindexszel és engedélyekkel. Lásd: [Tárolók hozzáadása munkaterülethez](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/).
+**Ami szerverszinten marad:** a munkaterületek listája, a felhasználói fiókok, beállítások és párosított eszközök, az Ön személyes hírfolyama, a flotta feladatsora, valamint a telepítés szintű beállítások (az SSO és a kezelt szabályzati plafonok).
 
-## A hozzáférést a tagság adja, nem a párosítási kulcs
+## Munkaterületek létrehozása, exportálása és törlése
 
-Az eszközhitelesítő adat birtoklása egy _eszközt_ hitelesít. Nem jogosít fel semmire munkaterületen belül. Minden munkaterületi művelet ellenőrzi a hívó szerepét abban a munkaterületen, a kódot feltáró műveletek pedig a hívó tárolóengedélyét is. Egy érvényes párosítási kulcs tagság nélkül a `Not a member of this workspace` hibát kap.
+Munkaterületet csak a **szerver tulajdonosa** hozhat létre (munkaterület-adminisztrátor nem). A létrehozó lesz a munkaterület **tulajdonosa**. Minden új munkaterület hat ügynökkel indul (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), beépített pipeline-okkal és kezdő értékelési csomagokkal.
 
-A szerepkörökről és a jelenlétről lásd: [Többfelhasználós mód](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/), a teendőkről pedig: [Tagok meghívása és kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/tagok-kezelese/).
+Mivel a munkaterület egyetlen adatbázisfájl, exportálása és áthelyezése fájlmásolás (csak az adatbázisok – lásd: [Biztonsági mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/)). Munkaterületet csak a munkaterület **tulajdonosa** törölhet.
 
-## Mit oszt meg a szerver a munkaterületek között
+## Emberek és ügynökök egyenrangú szereplőkként
 
-Néhány dolog valóban szerverszintű, és minden munkaterületen kívül él:
+Minden művelet (üzenetek, jegyek, átnézések, tervek, audit naplók) egy konkrét személyhez vagy egy konkrét ügynökhöz rendelhető – soha nem egy közös, általános fiókhoz.
 
-- a munkaterületek listája, mindegyik nevével, logójával és tulajdonosával;
-- a személyek, beállításaik és párosított eszközeik: egy személy egyetlen fiókot jelent minden munkaterületen;
-- a hírfolyam, amely személyenként érvényes, így a hozzáadott folyam minden munkaterületen követi Önt;
-- a flottasor, amely feladatokat bérel ki a munkavégzőknek;
-- a telepítés szintű beállítások, például az SSO-kapcsolatok és a kezelt műveletszabályzatok, amelyek csak szigoríthatják a munkaterületek korlátait.
+- **Párosítókulcs vs. tagság:** a párosítókulcs egy *eszközt* hitelesít; a **munkaterület-tagság** (és a repó-jogosultságok) jogosítja fel a felhasználót arra, hogy mit lásson és tegyen.
+- **Két együttműködési sáv:**
+  - **Élő jelenlét (csak memóriában):** ki van online, hol tartózkodik, és a gépelésjelzők néhány kimaradt életjel után lejárnak, és soha nem mentődnek lemezre. A helyek tiszteletben tartják a repók láthatóságát.
+  - **Tartós rekordok (adatbázis):** az üzenetek, jegyek és jegyzetek az egyidejű szerkesztéseket a **szerver beérkezési sorrendje** szerint oldják fel (az utolsó író nyer; a jegyszerkesztések mezőnként egyesülnek).
 
-Az elemzések egyszerre egy munkaterületet mutatnak be; a munkaterület-választó és a váltó az egyetlen helyek, amelyek többet is felsorolnak.
+## Követés, irányítás, átvétel és visszaadás
 
-## Munkaterület létrehozása
+- **Követés:** kattintson egy csapattárs avatarjára, hogy a nézetét kövesse, amíg el nem navigál, vagy munkaterületet nem vált.
+- **Irányítás:** a futó ügynöknek küldött üzenet a következő körhatárig sorba áll, ahelyett hogy megszakítaná a futtatást. (Más futtatásának irányításához repóírási jogosultság szükséges.)
+- **Átvétel:** a beszélgetésben lévő összes aktív futtatást a következő tiszta körhatáron szünetelteti (a Claude Code-futtatások helyette leállnak), és újraindítások között is blokkolja az új futtatásokat, hogy biztonságosan szerkeszthesse a munkamásolatot.
+- **Visszaadás:** folytatja a szüneteltetett futtatásokat, a munkamásolatban történt változások összefoglalójával (a birtokos vagy a munkaterület-adminisztrátor).
 
-Munkaterületet csak a [szerver tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa) hozhat létre. Munkaterület-adminisztrátor vagy tulajdonos nem hozhat létre másikat. Aki még nincs munkaterületen, a **Még nincs munkaterületen** üzenetet látja, amely arra kéri, hogy a szerver tulajdonosa hozzon létre egyet, vagy egy munkaterület-adminisztrátor hívja meg.
+## Kapcsolódó útmutatók
 
-A létrehozó lesz a munkaterület tulajdonosa. Minden új munkaterület ezután a következőkkel töltődik fel:
-
-- egy **CEO-ügynököt** és öt specialistát: `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer`, akik a CEO-nak jelentenek;
-- a **beépített folyamatok** és azok indítói;
-- a **kezdő kiértékelési csomagokat**.
-
-Az automatikusan létrehozott ügynököknek nincs adaptere és modellje beállítva. Ezeket ügynökönként választhatja ki a **Beállítások → Munkaterület → Ügynökök** menüpontban. Lásd: [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/).
-
-## Törlés, exportálás és áthelyezés
-
-Csak a munkaterület **tulajdonosa** törölheti. A törlés azonnal eltávolítja a munkaterület adatbázisát és mappáját, és nem vonható vissza. A munkaterület ütemezett biztonsági mentései a szerver tulajdonosánál maradnak, aki begyűjtheti vagy törölheti őket.
-
-Mivel a munkaterület egyetlen fájl, az áthelyezés fájlművelet: egy adminisztrátor konzisztens másolatot exportál, miközben a szerver fut, a szerver tulajdonosa pedig importálja azt ebbe vagy egy másik telepítésbe. A biztonsági mentések, exportok és importok csak az adatbázist viszik át, a munkaterület mappájának többi részét nem. Lásd: [Biztonsági mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/) és [Mit nem tartalmaz a biztonsági mentés](/hu-HU/kezikonyv/referencia/mentes/#mit-nem-tartalmaz-egy-biztonsági-mentés).
+- [Tagok és munkaterület-hozzáférés](/hu-HU/kezikonyv/gyakorlati-utmutatok/tagok-kezelese/)
+- [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
+- [Mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/)
 
 ## Kapcsolódó fogalmak
 
-- [Többszereplős mód](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/): tagság, szerepek és tárolónkénti engedélyek — az elszigetelés hozzáférési fele
-- [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/): az ügynökök pontosan egy munkaterülethez tartoznak
-- [Memória és tudás](/hu-HU/kezikonyv/fogalmak/memoria-es-tudas/): a memória munkaterület-hatókörű
-- [Architektúra](/hu-HU/kezikonyv/fogalmak/architektura/): hol helyezkednek el az adatbázisok a kliens/szerver felosztásban
-- [Mentés és visszaállítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/mentes-es-visszaallitas/): pillanatkép készítése, munkaterület mozgatása, másolatok tárolása máshol
-- [Mentés, exportálás és importálás](/hu-HU/kezikonyv/referencia/mentes/): minden művelet, útvonal, manifestmező és korlát
-- [Repók hozzáadása](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/): egy checkout regisztrálása egy munkaterületbe
+- [Jogosultságok, szerepkörök és SSO](/hu-HU/kezikonyv/fogalmak/jogosultsag/)
+- [Architektúra és telepítés](/hu-HU/kezikonyv/fogalmak/architektura/)

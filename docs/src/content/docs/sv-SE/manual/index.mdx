@@ -1,13 +1,13 @@
 ---
 title: Introduktion
-description: Control Center är cockpit för programvaruutveckling med flera agenter.
+description: Control Center samlar AI-agenter, kodgranskningar, ärenden, dokument och möten i en arbetsyta.
 slug: sv-SE/handbok
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center ger dig kommandot över en flotta av AI-kodningsagenter. Starta agenter, se dem arbeta i realtid, granska deras PR:er och hantera repos, arbetsytor och integrationer — från en inbyggd skrivbordsapp, en webbläsare eller din telefon.
+Control Center är en arbetsyta där du och AI-agenter levererar arbete tillsammans. Chatta med agenter, följ ärenden, skriv dokument, spela in möten, granska pull requests och automatisera flerstegsarbetsflöden från din skrivbordsapp, en webbläsare eller din telefon.
 
 <div className="docs-start not-content">
   <LinkButton href="/sv-SE/handbok/snabbstart/" icon="right-arrow">Snabbstart</LinkButton>
@@ -16,30 +16,48 @@ Control Center ger dig kommandot över en flotta av AI-kodningsagenter. Starta a
 
 ## Vad du kan göra
 
-- **Skicka meddelanden till agenter**: ytor är det främsta sättet att styra flottan. @-nämn en agent så arbetar den i sin egen kopia av dina repositorier, så att flera kan koda och granska parallellt utan att röra din arbetskopia
-- **Orkestrera de stora uppgifterna**: ge orkestratorn ett mål, godkänn planen för hela teamet som den föreslår en gång, och en genererad [pipeline](/sv-SE/handbok/koncept/pipelines/) kör den
-- **Granska och slå ihop PR:er** med en inbyggd diff-visare, kommentarer i raden och AI-driven granskning
-- **Ge agenter engångsmaskiner**: en [station](/sv-SE/handbok/how-to-guider/anvand-stationer/) är en engångs-VM — en webbläsare, ett skrivbord, en telefon eller en sluten terminal — som agenten styr medan du tittar live och kan ta över
-- **Automatisera arbetsflöden** med DAG-baserade pipelines som utlöses av händelser eller scheman
-- **Hantera kunskap** med minne, fakta och policyer per arbetsyta
-- **Följ arbetet** med leverantörsneutrala ärenden, projekt och delegering
-- **Spela in möten** med inspelning, transkribering och diarisering på dina egna maskiner, och sammanfattas sedan till anteckningar, åtgärdspunkter och beslut
-- **Se din dag** med synk mot Google Calendar, RSVP, mötesaviseringar och spela in och länka
-- **Agera från din telefon**: [parkoppla den](/sv-SE/handbok/how-to-guider/para-enhet/) med din server för att besvara godkännanden, följa och styra samtal, sortera ärenden och granska PR:er, med aviseringar när något behöver dig
-- **Styr agenter från Slack**: brygga en arbetsyta till en chattapp och nämn boten, svara i en Slack-tråd eller registrera ett ärende med ett slash-kommando — över en utgående anslutning, så ingen publik ändpunkt behövs
-- **Integrera** med GitHub, GitLab, Bitbucket, Linear, Slack och Google Calendar, och nå Control Centers egna verktyg från andra agenter via MCP
+<CardGrid>
+  <LinkCard
+    title="Arbeta i ytor"
+    href="/sv-SE/handbok/how-to-guider/ytor/"
+    description="Chatta med teammedlemmar och agenter kring ett ämne. Kodändringar sker i en isolerad kopia av ditt repo, så dina lokala filer förblir säkra."
+  />
+  <LinkCard
+    title="Dokument, ärenden och möten"
+    href="/sv-SE/handbok/how-to-guider/hantera-arenden/"
+    description="Skriv Markdown-dokument och whiteboards, hantera ärenden, synkronisera Google Kalender och spela in möten med talaretiketter och sammanfattningar."
+  />
+  <LinkCard
+    title="Granska pull requests"
+    href="/sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr/"
+    description="Inspektera diffar, kör AI-kodgranskningar, kommentera inline och slå ihop GitHub-, GitLab- eller Bitbucket-PR:er utan att byta flik."
+  />
+  <LinkCard
+    title="Automatisera och orkestrera"
+    href="/sv-SE/handbok/how-to-guider/plan-studio/"
+    description="Gör stora önskemål till godkända planer, sätt långlivade mål eller kör händelse- och schemadrivna pipelines."
+  />
+</CardGrid>
 
-## Du behöver inte installera det
+Du kan också ge agenter engångsvirtuella maskiner (**stationer**) för att testa appar live, styra agenter från **Slack**, agera på godkännanden från din **telefon** och koppla externa verktyg via **MCP**.
 
-Samma program körs i din webbläsare på [app.usectrl.dev](https://app.usectrl.dev). Varje klient är en tunn renderare över en server som äger din data och utför arbetet: skrivbordet kan köra den servern åt dig, medan webbappen ansluter till en som du kör. Se [Installera](/sv-SE/handbok/installera/#använd-den-i-webbläsaren) och [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/).
+## Börja efter roll
 
-## Nästa steg
+- **Ny på Control Center (projektledare, designers eller andra):** följ [Snabbstart](/sv-SE/handbok/snabbstart/) och utforska sedan [Ytor](/sv-SE/handbok/how-to-guider/ytor/), [Dokument](/sv-SE/handbok/how-to-guider/dokument/) och [Möten](/sv-SE/handbok/how-to-guider/spela-in-mote/).
+- **Utvecklare:** [Lägg till repositorier och sök i kod](/sv-SE/handbok/how-to-guider/lagg-till-repos/), [Kör agenter parallellt](/sv-SE/handbok/how-to-guider/parallella-agenter/) och [Granska pull requests](/sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr/).
+- **Administratörer och självhostare:** [Självhosta en server](/sv-SE/handbok/how-to-guider/kor-headless-server/), [Konfigurera räcken](/sv-SE/handbok/how-to-guider/konfigurera-racken/) och [Ställ in SSO](/sv-SE/handbok/how-to-guider/sso-oidc/).
+
+## Skrivbordsapp eller webbläsare?
+
+Använd skrivbordsappen för den enklaste installationen (den kör servern åt dig), eller öppna [app.usectrl.dev](https://app.usectrl.dev) i din webbläsare och anslut till en server du kör. Din data stannar på din server i båda fallen. Se [Installera](/sv-SE/handbok/installera/) och [Arkitektur och driftsättning](/sv-SE/handbok/koncept/arkitektur/).
+
+## Utforska handboken
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Installera" href="/sv-SE/handbok/installera/" description="Nedladdningar, systemkrav och var servern körs." />
-  <LinkCard title="Snabbstart" href="/sv-SE/handbok/snabbstart/" description="Den kortaste kompletta vägen till en agent som arbetar i ditt repo." />
-  <LinkCard title="Guider" href="/sv-SE/handbok/guider/" description="Längre lektioner, i ordning, med start i din första arbetsyta." />
-  <LinkCard title="How-to-guider" href="/sv-SE/handbok/how-to-guider/" description="Recept för en uppgift i taget: lägg till repos, konfigurera räcken eller parkoppla din telefon." />
-  <LinkCard title="Koncept" href="/sv-SE/handbok/koncept/" description="Varför produkten fungerar som den gör, med start i driftsättning och klienter." />
-  <LinkCard title="Referens" href="/sv-SE/handbok/referens/" description="Kompletta tabeller för rutter, MCP-verktyg, tangentbordsgenvägar och serverns CLI." />
+  <LinkCard title="Installera" href="/sv-SE/handbok/installera/" description="Nedladdningar, systemkrav och första start." />
+  <LinkCard title="Snabbstart" href="/sv-SE/handbok/snabbstart/" description="Kör din första agent på ett riktigt repo på fem minuter." />
+  <LinkCard title="Självstudier" href="/sv-SE/handbok/guider/" description="Fyra korta praktiska lektioner, i ordning." />
+  <LinkCard title="How-to-guider" href="/sv-SE/handbok/how-to-guider/" description="Steg-för-steg-recept grupperade efter arbetsflöde." />
+  <LinkCard title="Koncept" href="/sv-SE/handbok/koncept/" description="Korta förklaringar av hur Control Center fungerar." />
+  <LinkCard title="Referens" href="/sv-SE/handbok/referens/" description="Kommandon, verktyg, inställningar, genvägar och ordlista." />
 </div>

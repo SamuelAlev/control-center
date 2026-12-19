@@ -1,71 +1,44 @@
 ---
 title: Evals en kwaliteit
-description: Eval-suites en aan revisies gekoppelde vaardigheidscampagnes, en hoe je hun bewijs interpreteert.
+description: Hoe eval-suites voor één taak en aan revisies gekoppelde vaardigheidscampagnes het gedrag van agents meten, en hoe je hun bewijs veilig leest.
 slug: nl-NL/handleiding/concepten/evals-en-kwaliteit
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Observeerbaarheid → Kwaliteit** bevat zowel eval-suites voor één taak als
-gepaarde vaardigheidscampagnes. Een vaardigheidscampagne meet een pakket zoals
-het door een bepaald model en een bepaalde harness wordt gebruikt, niet de
-kwaliteit van de Markdown op zichzelf.
+**Observeerbaarheid → Kwaliteit** houdt twee soorten kwaliteitscontroles bij: **eval-suites** voor één taak en gekoppelde **skill-evaluatiecampagnes**.
 
 ## Eval-suites
 
-Een **eval-suite** is een werkruimtegebonden definitie van een taak die je tegen
-een agent uitvoert: een prompt, een doelagent en een modus, een optionele
-voorbereiding, een optionele fixture met een vastgezette SHA en een lijst met
-beoordelaars. Beoordelaars zijn in de eerste plaats deterministisch; een
-LLM-rechter op basis van een rubriek dekt wat die controles niet kunnen
-uitdrukken.
-
-Bij het aanmaken van een werkruimte worden vijf startersuites geïnitialiseerd. Ze dekken orkestratievoorstellen, een review die een bewust ingebouwde bug vindt, een planmodus die alleen-lezen blijft, een planmodus die een plan oplevert en een volledige ticketronde. Oudere werkruimtes worden niet retroactief aangevuld.
-
-Het tabblad Kwaliteit toont elke suite met de recente runs. De server kan een suite niet uitvoeren: **Uitvoeren** eindigt met “Kon de suite niet uitvoeren”.
+Een **eval-suite** definieert een herhaalbare test voor een agent: prompt, doelagent en modus, een optionele fixture op een vastgezette SHA, en graders (eerst deterministische controles, voor de rest een LLM-rubric-beoordelaar). Nieuwe werkruimten krijgen vijf startsuites die orkestratievoorstellen, bugvindende reviews, de alleen-lezen plan-modus, planuitvoer en ticketrondes dekken. *(Let op: de server kan suites momenteel niet rechtstreeks uitvoeren — klikken op **Uitvoeren** meldt `"Couldn't run the suite"`.)*
 
 ## Vaardigheidscampagnes
 
-Een campagne vergelijkt twee armen onder dezelfde taak en dezelfde
-uitvoeringsconfiguratie. De kandidaat is afwezig, normaal beschikbaar, expliciet
-geladen, of wordt vergeleken met een eerdere revisie of een vaste
-achtergrondinventaris aan skills. Deze antwoorden op verschillende vragen;
-geforceerd laden is een diagnostiek, niet een score voor normale ontdekking. De
-[skills-gids](/nl-NL/handleiding/gidsen/skills-beheren/#een-skill-evalueren)
-legt uit hoe je een vergelijking kiest en een uitvoering binnen een budget
-autoriseert.
+Een **skillcampagne** meet of een skillpakket daadwerkelijk helpt bij een specifiek model en een specifieke harness op een taakcorpus, vastgezet op de **hash van het volledige pakket** (`SKILL.md`, scripts, referenties, assets) plus het corpus, de adapter, de provider en het model. Het wijzigen van een bestand in de skill maakt eerder verzameld bewijs ongeldig.
 
-Bewijs hoort bij een exacte **hash van het hele pakket**: `SKILL.md`, metadata, scripts, referenties en assets. De server pint daarnaast het takencorpus, de adapter, de provider en het model. Het bewerken van een referentie maakt huidig bewijs ongeldig, zelfs als `SKILL.md` ongewijzigd is. Een modelalias legt vast wat is aangevraagd, niet de onveranderlijke gewichten van de provider.
+- **Gelijkwaardige armen:** vergelijkt de kandidaat *afwezig*, *beschikbaar*, *geforceerd laden* (alleen diagnostisch), *vorig versus huidig*, of *samenstelling* met een identieke basislijn met verse context, home en fixture per poging.
+- **Negen meegeleverde corpora:** lokale pilottaken die nut, routering, veiligheid, overdracht en samenstelling dekken (geen openbare benchmark).
+- **Voortgang en herstel:** overleeft herverbindingen; annulering behoudt gedeeltelijke resultaten; herstarts van de server markeren onafgemaakt werk als *onderbroken* in plaats van stilzwijgend opnieuw credits uit te geven.
 
-Elke poging krijgt een verse context, een verse home en een verse fixturetoestand. Gepaarde armen gebruiken hetzelfde beleid en dezelfde taakomstandigheden, behalve de aangegeven skill-interventie. Doel-afwezig betekent dat de metadata en bestanden van de kandidaat niet beschikbaar zijn, niet dat alle achtergrondinstructies of skills zijn verwijderd.
+## Bewijs met terughoudendheid lezen
 
-Voortgang blijft bewaard na herverbindingen; annulering behoudt gedeeltelijke resultaten, en bij een herstart wordt onafgemaakt werk als onderbroken gemarkeerd in plaats van betaalde aanroepen stilzwijgend te herhalen.
+- **Uitkomsten winnen het van beweringen:** onafhankelijke verificateurs controleren resulterende artefacten en gedrag, niet de zelfrapportage van de agent.
+- **Laden ≠ nut:** het lezen van een skillbestand bewijst niet dat het model het heeft gevolgd.
+- **Herhalingen ≠ nieuwe taken:** kleine steekproeven, gedeeltelijke runs of onbekende uitgaven leveren *Geen beslissing (onvoldoende bewijs)* op — behandel nooit niet-doorslaggevende resultaten als bewijs van veiligheid of verbetering.
+- **Controleer afzonderlijke regressies:** geaggregeerde winst kan een beschadigde taak of een ongeoorloofd neveneffect verbergen. Beveiligingsscans, runtime-veiligheid en nut zijn drie afzonderlijke controles.
+- **Combineer nooit incompatibele configuraties:** resultaten gelden alleen voor het exacte model, de harness, het beleid, de fixture en de geteste skillset.
 
-## Bewijs terughoudend lezen
+## Insluiting en grenzen
 
-- **Uitkomsten bepalen de correctheid.** Onafhankelijke verificateurs controleren artefacten en het resulterende gedrag, niet de bewering van de agent dat het is gelukt.
-- **Laden en nut zijn verschillend.** Dat een bestand wordt gelezen, bewijst niet dat het model de instructies heeft gevolgd; niet-waarneembare toegang blijft onbekend.
-- **Houd de bijpassende basislijn aan.** Alleen een geslaagde uitvoering van de kandidaat stelt geen voordeel vast. Tel pogingen mee waarin een skill werd genegeerd, mislukte pogingen en hun kosten; bewaar niet alleen de beste nieuwe poging.
-- **Herhalingen zijn geen nieuwe taken.** Kleine steekproeven, ontbrekende dekking, identiteitsdrift en onbekende uitgaven kunnen een aanbeveling om over te nemen niet rechtvaardigen. Een afgeronde campagne kan nog steeds geen uitsluitsel geven; geen verbetering kunnen aantonen is geen bewijs van gelijkwaardigheid of regressie.
-- **Inspecteer afzonderlijke regressies.** Geaggregeerde winst mag een beschadigde taak of een ongeoorloofd neveneffect niet verbergen. Beveiligingsscans, runtime-veiligheid en nut vormen elk afzonderlijk bewijs.
-- **Voeg onverenigbare resultaten niet samen.** Een ander model, een andere harness, ander beleid, een andere fixture of skillcombinatie is een andere configuratie.
+- Ondersteund op de **ingebouwde harness** en **Claude CLI** (niet op fleet-workers of Windows).
+- Elke poging draait in een afgeschermde gast zonder netwerk en zonder toegang buiten zijn fixture; ontbrekende afscherming weigert te draaien (macOS handhaaft geen harde geheugenquota; Linux vereist bubblewrap).
+- Bewijsexports worden geredigeerd en begrensd (`256 KiB` per poging, `16 MiB` per export). Synthetische veiligheidscontroles overschrijven geen quarantaine en certificeren een skill niet als veilig.
 
-De meegeleverde taakcorpora bestaan uit negen lokaal opgestelde pilots die nut, routering en veiligheid voor enkele skillfamilies dekken, en uit overdrachts- en samenstellingstaken die zijn achtergehouden. Kies er een die past bij het doel van de skill. Het zijn geen openbare benchmark en ook geen bewijs dat een geïnstalleerde skill nuttig is.
+## Gerelateerde gidsen
 
-## Grenzen van uitvoering en bewijs
-
-- De **ingebouwde harness** en de **Claude CLI**-adapters worden ondersteund. Fleet-workers en Windows niet.
-- Elke poging draait in een afgeschermde gast zonder netwerk en zonder toegang buiten zijn fixture; providerreferenties blijven op de server. Een host zonder afscherming weigert te draaien in plaats van terug te vallen op een hostshell. macOS **handhaaft geen harde geheugenquota**; Linux vereist bubblewrap.
-- Claude CLI draait met zijn eigen tools en achtergrondskills uitgeschakeld en bereikt de gast alleen via de brug van Control Center. Een gewijzigde CLI-versie of tooloppervlak maakt de poging ongeldig.
-- Bewijs per poging is geredigeerd en beperkt tot 256 KiB; een export is beperkt tot 16 MiB en is geen volledige herhaling van privébronnen.
-- Synthetische veiligheidscontroles bewijzen geen weerstand tegen echte exfiltratie, heffen geen quarantaine op en certificeren een skill niet als veilig.
+- [Skills en werkruimtegeheugen](/nl-NL/handleiding/gidsen/skills-beheren/)
+- [Kosten, observeerbaarheid en diagnostiek](/nl-NL/handleiding/gidsen/kosten-beheren/)
 
 ## Gerelateerde concepten
 
-- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/): de configuratie die een suite
-  vastlegt
-- [Sandbox en beveiliging](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/):
-  isolatie en gezagsgrenzen
-- [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/): de autonomieregelaar
-- [Kosten en budgetten beheren](/nl-NL/handleiding/gidsen/kosten-beheren/): uitgaven die naast
-  een run worden vastgelegd
-- [Lees Observability](/nl-NL/handleiding/gidsen/observeerbaarheid/): waar het tabblad **Kwaliteit** staat
+- [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)
+- [Sandboxes en beveiligingsregels](/nl-NL/handleiding/concepten/sandbox-en-beveiliging/)

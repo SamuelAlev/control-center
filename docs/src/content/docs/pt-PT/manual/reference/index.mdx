@@ -1,39 +1,27 @@
 ---
 title: Referência
-description: Catálogos completos e factuais — rotas, ferramentas, eventos, atalhos, enumerações e termos.
+description: Tabelas de consulta concisas para comandos, atalhos, rotas, ferramentas, configuração, opções da CLI, sandboxes, Connect, análises e termos.
 slug: pt-PT/manual/referencia
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-As páginas de referência descrevem **o que existe**, de forma exaustiva e sem
-comentários. Utilize-as para procurar uma informação quando já sabe o que procura: o
-nome exato de uma ferramenta, um tipo de passo, uma transição de estado, uma rota, um
-atalho.
+Use estas páginas para consultar um comando, uma opção, o nome de uma ferramenta, um evento, uma rota ou um limite exatos. Para explicações, ver [Conceitos](/pt-PT/manual/conceitos/); para percursos guiados, ver [Guias práticos](/pt-PT/manual/guias/).
 
-## A superfície do produto
+## Consultas do dia a dia
 
-- [Ferramentas MCP](/pt-PT/manual/referencia/ferramentas-mcp/) — todas as ferramentas que o servidor MCP regista, por família
-- [Ferramentas de agente integradas](/pt-PT/manual/referencia/ferramentas-de-agente/): as ferramentas que o harness integrado dá a um agente, com cada operação e os respetivos argumentos
-- [Comandos slash](/pt-PT/manual/referencia/comandos-slash/) — comandos integrados do compositor, `/skill:` e comandos do utilizador
-- [Mapa de rotas](/pt-PT/manual/referencia/mapa-de-rotas/) — todos os ecrãs e o URL que conduz a cada um
-- [Atalhos de teclado](/pt-PT/manual/referencia/atalhos-de-teclado/) — o registo completo de atalhos de teclado
-- [Eventos de domínio](/pt-PT/manual/referencia/eventos-de-dominio/) — os eventos que podem iniciar um pipeline e o que cada um transporta
-- [Rigs](/pt-PT/manual/referencia/rigs/) — todas as superfícies de rig, verbos de ação, estados do ciclo de vida, portas e predefinições
-- [Definição de ambiente](/pt-PT/manual/referencia/ambientes/) — todos os campos, tipos de componente, códigos de saída e limites de um ambiente
+- [Comandos slash, atalhos e rotas](/pt-PT/manual/referencia/comandos-slash/) — comandos do compositor, atalhos de teclado, acessibilidade e URLs da aplicação
+- [Glossário](/pt-PT/manual/referencia/glossario/) — definições em linguagem simples dos termos do Control Center
 
-## Configuração
+## Ferramentas e configuração
 
-- [Configuração de agentes](/pt-PT/manual/referencia/configuracao-de-agentes/) — todos os campos de um agente e o que os lê
-- [Tipos de passo de pipeline](/pt-PT/manual/referencia/passos-de-pipeline/) — tipos de passo, chaves do corpo, configuração e resultados
-- [CLI do `cc_server`](/pt-PT/manual/referencia/cc-server-cli/) — todas as flags, variáveis de ambiente, subcomandos e caminhos do diretório de dados
-- [Control Center Connect](/pt-PT/manual/referencia/connect/) — o que o Connect vê, os seus modos, a identidade de instalação, os selos e os códigos de estado
-- [Cópia de segurança, exportação e importação](/pt-PT/manual/referencia/copia-de-seguranca/) — a estrutura do snapshot, todas as operações de cópia de segurança e rotas de transferência
-- [Backends de sandbox](/pt-PT/manual/referencia/backends-de-sandbox/) — os backends de execução e a sua disponibilidade
-- [Configuração de SSO](/pt-PT/manual/referencia/sso/) — endpoints, operações e códigos de erro
-- [Ponte de chat](/pt-PT/manual/referencia/ponte-de-chat/) — fornecedores, comandos, credenciais e operações
-- [Análises de utilização](/pt-PT/manual/referencia/analises-de-utilizacao/) — o interruptor de ativação, todos os eventos e propriedades e o que nunca é enviado
+- [Ferramentas MCP e de agente integradas](/pt-PT/manual/referencia/ferramentas-mcp/) — o registo MCP completo mais as ferramentas integradas do agente
+- [Configuração de agentes e ciclo de vida dos tickets](/pt-PT/manual/referencia/configuracao-de-agentes/) — campos do agente, `.agents/harness.json`, estados ativos e transições de tickets
+- [Passos de pipeline e eventos de domínio](/pt-PT/manual/referencia/passos-de-pipeline/) — tipos de nó, corpos, condições, gatilhos e cargas úteis de eventos
+- [Ambientes e rigs](/pt-PT/manual/referencia/ambientes/) — esquema JSON do ambiente, tipos de componentes, variáveis, superfícies dos rigs e portas
 
-## Modelos
+## Servidor, segurança e integrações
 
-- [Ciclo de vida de tickets](/pt-PT/manual/referencia/ciclo-de-vida-de-tickets/) — estados, transições e o motor de fluxos de trabalho
-- [Glossário](/pt-PT/manual/referencia/glossario/) — o vocabulário de domínio usado em todo o manual
+- [CLI e cópias de segurança do `cc_server`](/pt-PT/manual/referencia/cc-server-cli/) — opções da CLI, variáveis de ambiente, subcomandos, estrutura de dados e validação das cópias de segurança
+- [Sandboxes, SSO e ponte de chat](/pt-PT/manual/referencia/backends-de-sandbox/) — backends de sandbox do sistema operativo, pontos finais e erros SAML/OIDC/SCIM, e âmbitos da aplicação Slack
+- [Control Center Connect](/pt-PT/manual/referencia/connect/) — arquitetura do Connect, variáveis de configuração, selos e eventos de segurança
+- [Análises de utilização](/pt-PT/manual/referencia/analises-de-utilizacao/) — o interruptor de ativação, os eventos, as propriedades e o que nunca é enviado

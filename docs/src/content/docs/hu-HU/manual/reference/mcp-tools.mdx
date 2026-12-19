@@ -1,452 +1,143 @@
 ---
-title: MCP-eszközök
-description: A cc_server által regisztrált MCP-eszközök teljes katalógusa, eszközcsaládonként.
+title: MCP- és beépített ügynökeszközök
+description: A `cc_server` által regisztrált MCP-eszközök és a beépített harness-eszközök teljes katalógusa, a módok engedélylistáival és a kódmód korlátozásaival.
 slug: hu-HU/kezikonyv/referencia/mcp-eszkozok
-sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
+sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 ---
 
-A `cc_server` egyetlen MCP (JSON-RPC 2.0) eszközregisztert üzemeltet, amely a fő szerverporton (alapértelmezés szerint `9030`) érhető el a `POST /mcp` és a `GET /sse` végponton, `2024-11-05` protokollverzióval. Minden kliens ugyanezt a regisztert éri el: a külső MCP-kliensek, a beépített ügynökfuttató és a Claude Code futtatásai. A külső MCP-szerverek saját rétegekben kapcsolódnak ugyanabba a regiszterbe: munkaterületenként egy réteg a munkaterület adminisztrátorai által beállított szervereknek, és egy réteg minden tag saját szerverei számára benne. Ez a végpont csak ügynökfuttatáshoz listázza, hívja és keresi őket: a saját munkaterület szervereit, valamint annak a tagnak a saját szervereit, aki a futtatást indította. Az MCP-token és a párosított eszközök soha nem látják őket (lásd: [Az ügynökök által használt MCP-szerverek](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/#az-ügynökök-által-használt-mcp-szerverek)).
+A `cc_server` egyetlen MCP-regisztrációt szolgál ki (JSON-RPC 2.0, `2024-11-05`) a `POST /mcp` és a `GET /sse` végponton, a `9030`-as porton (**184 eszköz** egy teljes szerveren, kódgráffal és kódmód-futtatóval). A külső MCP-szerverek a saját rétegeikben jelennek meg (`mcp__<name>__<tool>`), kizárólag az ügynökfuttatásoknak (soha nem külső MCP-tokeneknek vagy párosított eszközöknek).
 
-A teljes szerver 184 eszközt regisztrál. Az öt [kódgráf-eszköz](#kódgráf-eszközök) kódgráf-indexet igényel, a `repl` pedig a kódmód-futtatót; a `cc_server` mindkettővel indul.
+Minden munkaterület-hatókörű eszköz megköveteli a **`workspace_id`** értéket (globális kivételek: `list_workspaces`, hírfolyam-eszközök; opcionális a `search_tool_bm25` / `list_my_tools` eszközön).
 
-:::note[A külső kliensek mindig a teljes katalógust látják]
-A `tools/list` soha nem csonkul, két kivétellel. A tagok saját MCP-szervereit csak a tulajdonosuk által indított futtatás listázza. A [kódmóddal](/hu-HU/kezikonyv/fogalmak/kodmod/) rendelkező szerveren futó ügynökfuttatásban a `repl`, a [közvetlen eszközök](#közvetlen-csak-szkriptből-hívható-vagy-első-használatkor-betöltött) és azok az eszközök szerepelnek, amelyeket a szkript nem hívhat; a többit szkriptből hívja, és egy közvetlen hívásra a válasz megmondja, hogyan hívja meg `repl`-ből. Az MCP-kliensek csak a saját gyorsítótárazott listájukban szereplő neveket fogadják el, így az ott elrejtett eszköz elérhetetlen lenne.
+## Közvetlen, csak szkriptből hívható és első használatkor betöltött eszközök
 
-A **beépített harness** kérésenként csak a definíciók egy kis közvetlen készletét küldi el, a többit szkriptekből éri el, vagy első használatkor tölti be. Ez nem változtatja meg ezt a regisztert. Lásd: [Eszközkontextus és promptgyorsítótár](/hu-HU/kezikonyv/fogalmak/eszkozkontextus/).
-:::
+Ha a kódmód (`repl`) elérhető:
+- **Közvetlen (mindig elküldött):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, valamint a beépített `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task` eszközök és az aktív mód műveleti eszközei (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
+- **Szkriptből nem hívhatók (első használatkor töltődnek be):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, valamint a `create_ticket` *felelőssel* (`assignee`), és a beépített `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Csak szkriptből:** minden más eszköz (a csatlakoztatott MCP-szerverek is). Ha a szkriptek nem futhatnak, első használatkor töltődnek be.
 
-## Közös paraméterek
+## MCP-eszközkatalógus
 
-### `workspace_id`
+### Felfedezés, kódmód és munkaterület
 
-**Kötelező** minden olyan eszközön, amely munkaterület-hatókörű adatokat érint. A hiányzó vagy érvénytelen `workspace_id` egyértelmű hibát ad vissza, és a célszervezet munkaterületével nem egyező érték elutasításra kerül, nem pedig csendben figyelmen kívül marad. Hagyja el a valóban globális eszközökön: a `list_workspaces` és a hat hírfolyam-eszköz (`list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`) esetében, amelyek a szervertulajdonos felhasználónkénti hírfolyamlistáját használják. A felfedező eszközök (`search_tool_bm25`, `list_my_tools`) opcionálisan fogadják, hogy a hívhatóságot beszélgetésmód szerint tudják besorolni. Amikor egy ügynököt a szerver indít, a munkaterület szerveroldalon kényszerített, így az ügynök nem érhet el egy másik munkaterületet idegen azonosító átadásával.
-
-## Eszközfelfedezés
-
-Mindkettő a módőrt veszi figyelembe, így azt jelentik, ami az _aktuális_ beszélgetésmódban hívható.
-
-| Eszköz | Leírás |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `search_tool_bm25` | Kulcsszó alapján keres az eszközkatalógusban; visszaadja a találó eszközöket, azok argumentumsémáit, valamint azt, hogy épp hívhatók-e |
-| `list_my_tools` | Felsorolja az ebben a beszélgetésben épp hívható eszközöket, a módja szerint szűrve |
-
-Egy harmadik felfedező eszköz, a **`search_tools`**, kizárólag a beépített harnessen belül létezik, és nem része ennek az MCP-regiszternek. A `search_tool_bm25`-tól eltérően a megtalált eszközök sémáit **betölti**, hogy az ügynök a következő körében meghívhassa a találatot.
-
-## Kódmód
-
-| Eszköz | Leírás |
-| ------ | ----------- |
-| `repl` | Futtat egy JavaScript-szkriptet, amely a futtatás többi eszközét `tools.<id>(args)` alakban hívja, és csak azt adja vissza, amire szüksége van. Csak olyan ügynökfuttatásnak szerepel a listában, amely olyan szerveren fut, amely tud [kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) szkripteket futtatni. Minden beágyazott hívás ugyanazon a kapun megy át, mint egy `tools/call`. Bemenetei: `code`, `description`, `timeout_ms?`, `max_output_tokens?` |
-
-### Közvetlen, csak szkriptből hívható vagy első használatkor betöltött
-
-A `repl`-t használó futtatásnál (beépített harness vagy MCP-végpont) a közvetlen eszközt névvel hívjuk, a szkriptből nem hívható eszköz pedig első használatkor töltődik be, hacsak nem közvetlen; minden más eszközt szkriptből hívunk:
-
-| Csoport | Eszközök |
-| ----- | ----- |
-| Közvetlen: teljes definíció minden kérésben | `send_message`, `todo_write`, `search_memory` és `ask_user` ettől a regisztertől, plusz a harness saját `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` és `task` eszközei. Minden mód hozzáadja a saját igéit: `add_review_node`, `confirm_review_node`, `dismiss_review_node` és `resolve_review_node` átnézési módban, `submit_plan` és `exit_plan_mode` tervmódban, `propose_orchestration` orchestrate módban |
-| Szkriptből nem hívható | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
-| Csak szkriptből | Minden más eszköz, a csatlakoztatott MCP-szerverek eszközei is beleértve |
-
-A `create_ticket` csak szkriptből hívható, ha nincs megadva `assignee`. Amint a szerver nem tudja futtatni a futtatás szkriptjeit, a csak szkriptből hívható eszközei első használatkor töltődnek be ([Ha a szkriptek nem futtathatók](/hu-HU/kezikonyv/fogalmak/kodmod/#amikor-a-szkriptek-nem-futtathatók)).
-
-## Ügynökeszközök
-
-| Eszköz | Leírás |
-| ------------- | ----------------------------------------- |
+| Eszköz | Cél |
+| --- | --- |
+| `search_tool_bm25` / `list_my_tools` | Kulcsszóval keres, vagy listázza az aktuális módban hívható eszközöket |
+| `repl` | JavaScript futtatása, amely `tools.<id>(args)` függvényt hív (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
+| `list_workspaces` | Felsorolja a munkaterületeket (globális; nincs `workspace_id`) |
 | `list_agents` | Felsorolja egy munkaterület regisztrált ügynökeit |
-
-## Ügynökök közötti üzenetváltás és delegálás
-
-Az ügynökök terekben beszélnek egymással (tartós, a névsorban látható módon). Az `ask_agent` vagy megvárja a választ (`mode: wait`, alapértelmezés szerint 600 másodperc, legfeljebb 1 800), vagy azonnal visszatér (`mode: background`); mindkét esetben a kérdező egyszer kap ébresztést a válasszal, ha az nem jött vissza soron belül. A `send_to_agent`, az `ask_agent`, a `consult_agent`, a `request_peer_review` és a `delegate_task` ugyanazon a szerveroldali kapun megy át: mélység (3), ciklusdetektálás, költségkeret-boríték, autonómia-plafon és sebességkorlát ügynökpáronként. A küldő azonosítóját mindig a hívó futtatása adja. Lásd: [Ügynökök együttműködése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokok-egyuttmukodese/).
-
-| Eszköz | Leírás |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `send_to_agent` | Egyirányú üzenetet küld egy másik ügynöknek, `to_agent_id` vagy pontos `to_agent_name` alapján címezve; a válasz `delivery_status` mezője `woken`, `queued_behind_run` vagy `refused` |
-| `ask_agent` | Kérdést tesz fel egy másik ügynöknek; megvárja a válaszát, vagy folytatja, és felébresztik, amikor az megérkezik |
-| `delegate_task` | Egy feladatot követett gyermekjegyként delegál egy másik ügynöknek |
-| `consult_agent` | A készségek alapján legjobban illeszkedő szakértőt adja a térhez, és egy fókuszált eligazítással indítja el |
-| `todo_read` | Elolvassa e beszélgetés elmentett feladatlistáját |
-| `agent_activity` | Megnézi, mit csinál most egy másik ügynök, és mit csinált utoljára (állapot, aktuális eszköz, utolsó üzenetek), anélkül hogy felébresztené. |
-
-## Ébresztő- és cél-eszközök
-
-Az ügynök ezeket használja alvás vagy lekérdezés helyett. Mindegyik csak a hívó ügynökre hat, a saját beszélgetésében; az ügynök soha nem argumentum. Lásd: [Ütemezések és ébresztők](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/) és [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/).
-
-| Eszköz | Leírás |
-| ------------- | ----------- |
-| `wake_me` | Későbbi ébresztést állít be: időpontra (`in:20m`, `at:<ISO time>`), intervallumra (`every:30m`), cronra (`cron:0 9 * * 1-5`, `tz`-vel), saját ütemében egy önjáró ciklusban (`next`, `delay`-jel 1 és 60 perc között), vagy amikor valami történik (`on:pr_checks`, `on:pr_review`, `on:pr_merged`, `on:environment`, `on:ticket:<id>`, `on:pipeline_run:<id>`). Opcionális: `note`, `max_runs`, `expires_in`, `when_busy` (`skip` vagy `queue`) és `deliver` (`run` vagy `notify`) |
-| `list_wakes` | Felsorolja, mi vár az ügynökre ebben a beszélgetésben: ütemezések, figyelők, függőben lévő ébresztők és megválaszolatlan kérdések |
-| `cancel_wake` | Egy ütemezést vagy figyelőt töröl, amelyet az ügynök maga állított be, az azonosítója alapján |
-| `goal_status` | Az ügynök aktív céljának olvasása: szerződés, szakasz, elköltött és hátralévő költségkeret, előrehaladás nélküli szakaszok száma, visszatartás, utolsó ellenőrzés és függőben lévő célébresztők |
-
-A `complete_goal` ([Terv-, playbook- és artefaktumeszközök](#terv--playbook--és-artefaktumeszközök) alatt) az egyetlen mód, amellyel egy ügynök azt mondja, hogy egy cél kész, és ez állítás, nem befejezés.
-
-## Készségeszközök
-
-Minden telepítés és frissítés egy fail-closed vizsgálati kapun halad át, mielőtt bármilyen készségtartalom a lemezre vagy egy ügynök promptjába kerülne.
-
-| Eszköz | Leírás |
-| -------------------- | ------------------------------------------------------------------------- |
-| `list_skills` | Felsorolja a munkaterületen elérhető készség-slugokat |
-| `create_skill` | Új készséget hoz létre markdown-tartalomból |
-| `install_skill` | Telepíti egy készség teljes könyvtárát egy GitHub-repozitóriumból, rögzített refről |
-| `update_skill` | Egy telepített GitHub-készséget frissít új refre, újravizsgálva és újrarögzítve |
-| `list_skill_updates` | Felsorolja az újabb verzióval elérhető készségeket |
-| `verify_skills` | Ellenőrzi a rögzített készségeket a lemezen lévő tartalomkivonataikkal szemben |
-| `pin_skill` | Egy meglévő, lemezen lévő készséget bekivonatol a `skills-lock.json` fájlba |
-
-## Terv-, playbook- és artefaktumeszközök
-
-| Eszköz | Leírás |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `submit_plan` | A tervmód kimeneti szerződése: egy típusos `PlanDocument` kibocsátása, amely a Plan Studióban nyílik meg |
-| `create_playbook` | Elmenti a tervet elnevezett, verziózott sablonként, típusos `{{param}}` helyőrzőkkel |
-| `run_playbook` | Paraméterértékekkel példányosít egy playbookot, olyan tervet előállítva, amelyet az operátor jóváhagy |
-| `publish_artifact` | Típusos blokkok (markdown, táblázat, diagram, mermaid, kód, JSON) rendezett listáját teszi közzé, amely a kliensben natívan jelenik meg |
-| `revise_artifact` | Lecseréli egy közzétett artefaktum tartalmát |
-| `list_artifacts` | Felsorolja a munkaterület artefaktumait |
-| `get_artifact` | Elolvas egy artefaktumot |
-| `complete_goal` | Az ügynök aktív céljáról állítja, hogy teljesült, minden kritériumhoz bizonyítékkal; a szerver ezután lefuttatja az ellenőrzéseket és egy átnézést |
-
-## Dokumentumeszközök
-
-A [munkaterületi dokumentumok](/hu-HU/kezikonyv/gyakorlati-utmutatok/dokumentumok/) Markdown-szövegek vagy vásznak. Minden hívást a dokumentum saját megosztásával ellenőriz, az ügynököt alanyként véve: csak azokat a dokumentumokat látja és módosítja, amelyek meg vannak vele osztva.
-
-| Eszköz | Leírás |
-| ----------------- | ----------- |
-| `list_documents`  | A hívó által megtekinthető dokumentumok listázása, opcionálisan keresési lekérdezéssel, típussal vagy szülővel |
-| `read_document`   | Dokumentum metaadatainak, jogosultságainak és tartalmának olvasása (Markdown, vagy vászon esetén a forrása és – ha elérhető – egy PNG) |
-| `create_document` | Szöveges vagy vászon dokumentum létrehozása, opcionálisan egy szülő alá ágyazva, vagy a munkaterülettel csak olvashatóan megosztva. Az ügynök és a futtatást kérő személy tulajdonossá válik |
-| `edit_document`   | Dokumentum szerkesztése pontos `old_text`/`new_text` cserével vagy a teljes tartalommal, és/vagy a címével. A `read_document` által adott `base_revision_id` szükséges hozzá |
-| `delete_document` | A tulajdonos által birtokolt dokumentum áthelyezése a Nemrég törölt elemek közé |
-
-## Munkaterület-eszközök
-
-| Eszköz | Leírás |
-| ----------------- | ------------------------------------------------------------------------ |
-| `list_workspaces` | Felsorolja az összes munkaterületet azonosítóikkal és neveikkel (globális; nincs `workspace_id`) |
-
-## Repó-eszközök
-
-| Eszköz | Leírás |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_repos` | Felsorolja a munkaterületen regisztrált repókat. Az ügynök hívók a beszélgetésük elszigetelt, copy-on-write worktree-útvonalait kapják, soha nem az eredeti checkoutokat |
-| `render_media` | Kép, legfeljebb négy videó- vagy animációkocka, illetve legfeljebb négy PDF-oldal fájlból képként való megjelenítése, olyan formában, amelyet a modell olvasni tud |
-
-## Pull request- és verem-eszközök
-
-Ezek a futtatás saját terén és az általa feltöltött ágakon működnek. A pull requesteket a futtatást kérő személy nevében nyitják meg és szerkesztik.
-
-| Eszköz | Leírás |
-| ------------------------- | ----------- |
-| `open_pull_request`       | Pull request nyitása a futtatás által feltöltött ágból vagy annak tér-ágából egy alapágba (`repo`, `head`, `base`, `title`, `body`, `draft`). A válasz a számot és az URL-t adja |
-| `update_pull_request`     | A futtatás saját nyitott pull requestjének címének és/vagy leírásának módosítása. A leírás a teljes jelenlegit lecseréli |
-| `comment_on_pull_request` | Hozzászólás a futtatás saját pull requestjéhez, a Control Center botként |
-| `stack_status`            | A tér egymásra épülő ágainak listázása alulról felfelé, a jelenlegi ág megjelölésével |
-| `stack_cut`               | A verem következő részének indítása: új ág a HEAD-nél, vagy egy ősnél (`at`), hogy az új ág megtartsa a fölötte lévő commitokat. Piszkos munkafát nem fogad el |
-| `stack_checkout`          | A tér vermében már szereplő ág kijelölése. Piszkos munkafát nem fogad el |
-| `stack_publish`           | Minden réteg feltöltése, és draft pull request nyitása minden olyan réteghez, amelynek nincs; mindegyik az alatta lévő ágat célozza (`draft: false` esetén kész áttekintésre nyitja meg őket) |
-
-## Üzenetküldő eszközök
-
-| Eszköz | Leírás |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `list_spaces` | Felsorolja a munkaterület üzenetküldő tereit |
-| `get_messages` | Üzeneteket kér le egy térből |
-| `send_message` | Üzenet küldése egy térbe a hívó ügynök nevében. Elutasítva a tér esetén, amelyet a futtatás által képviselt személy nem olvashat, és a futtatás saját terétől eltérő térben, hacsak a személy oda nem írhat |
-| `get_space_notes` | Elolvassa egy tér megosztott átadási dokumentumát |
-| `update_space_notes` | Lecseréli egy tér megosztott átadási dokumentumát |
-| `todo_write` | Egyetlen hívásban lecseréli e beszélgetés feladatlistáját (a teljes listát adja át) |
-| `ask_user`             | Kérdés feltevése a személynek a futtatás beszélgetésében, és a válasz megvárása (`question`, `context`, `options`, `allow_free_text`, `multi_select`). A beszélgetést és az ügynököt a futtatás adja |
-
-### Oldalsávi mappák
-
-A mappák csoportosítják a tereket az oldalsávon. Mindkét eszköz annak a személynek a nevében jár el, aki a futást indította, és visszautasít minden futást, amely nem egyetlen személy nevében működik. Minden módosítás azonnal megjelenik az adott személy alkalmazásában.
-
-| Eszköz | Leírás |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_space_folders` | Listázza a személy mappáit a bennük lévő terekkel, a mappa nélküli tereket, valamint a személy saját rendezését, kitűzéseit és sorrendjét |
-| `organize_space_folders` | Mappa-módosításokat alkalmaz sorrendben (létrehozás, átnevezés és megjelenés módosítása, törlés, tér mappába helyezése), és beállítja a személy saját rendezését, kitűzött mappáit és sorrendjét |
-
-Az `organize_space_folders` az első visszautasított műveletnél megáll, és jelzi, melyek kerültek alkalmazásra. Az általa létrehozott mappa a személy számára privát. Soha nem oszt meg mappát, soha nem töröl teret, és visszautasít minden olyan áthelyezést, amely megváltoztatná, ki olvashat egy teret: egy privát tér mappába helyezése, illetve kivétele egy megosztott mappából a személy döntése, amelyet az alkalmazásban hoz meg.
-
-## Control Center-eszközök
-
-Ezekkel az eszközökkel az ügynök magát a Control Center-t kezeli: tereket, beszélgetéseket, bennük futó futtatásokat, pipeline-okat és ütemezéseket. Mindegyikre ugyanazok a szabályok vonatkoznak:
-
-- **Az ügynök annak a személynek a nevében jár el, akinek dolgozik.** Ezt a személyt a futtatás adja, sosem egy argumentum, és minden ellenőrzés, amelyen a személy saját kattintása átmenne, érvényes a hívásra. Amit a személy nem lát, úgy válaszol, mintha nem is létezne.
-- **Az a futtatás, amely senki nevében nem jár el, semmit sem módosít.** A pipeline-lépést, amelyet senki nem indított kézzel, és az ügynök által felébresztett futtatást minden alábbi eszköz elutasítja, amely bármit módosít. Az a futtatás, amelyet egy személy ütemezése indított, arra a személyre nevében jár el, megkérdezi őt, és megtagadja, ha senki nem válaszol időben.
-- **Először a személyt kérdezzük meg.** Minden módosítás jóváhagyási kártyát mutat, amelynek szövegét a szerver írja abból, amit utánanézett (a tér neve, hány beszélgetést törölne a törlés), soha nem az ügynök megfogalmazásából. Csak az a személy válaszolhat, akinek nevében a futtatás jár el, vagy egy munkaterület-adminisztrátor. A törlés és az, ami felügyelet nélkül fut, mindig megkérdez; lásd a [Control Center-re vonatkozó négy osztályt](/hu-HU/kezikonyv/fogalmak/korlatok/#a-control-center-magát-érintő-osztályok).
-
-### Terek és beszélgetések
-
-| Eszköz                   | Nevében jár el       | Leírás |
-| ------------------------ | -------------------- | ----------- |
-| `get_space`              | (olvasás)            | Egy tér: neve, a benne lévő ügynökök és személyek, repói, valamint beszélgetései a módjukkal |
-| `create_space`           | `controlPlaneWrite`  | Tér létrehozása a személy számára, a megnevezett ügynökök beültetése és a megnevezett repók kijelölése; a `private` megtartja azt csak neki |
-| `update_space`           | `controlPlaneWrite`  | Tér átnevezése, archiválása vagy visszaállítása, repóinak beállítása, ügynökök beültetése vagy kivétele. Az első elutasított módosításnál megáll, és jelenti, mi alkalmazódott |
-| `share_space`            | `controlPlaneWrite`  | Szerepkör (megtekintő, szerkesztő vagy tulajdonos) adása egy személynek, ügynöknek vagy csapatnak egy téren, vagy annak elvétele. A személynek jogosultnak kell lennie a tér megosztására |
-| `delete_space`           | `controlPlaneDelete` | Tér törlése a beszélgetéseivel, üzeneteivel és munkafáival együtt. Elutasítva a futtatás saját terére, és olyan térre, amelyben futtatás van folyamatban |
-| `create_conversation`    | `controlPlaneWrite`  | Üres beszélgetés létrehozása címmel és móddal. Nem indít futtatást |
-| `update_conversation`    | `controlPlaneWrite`  | Beszélgetés átnevezése, módjának beállítása, archiválása vagy újranyitása. A beszélgetést soha nem törlik |
-
-### Futtatások
-
-| Eszköz                   | Nevében jár el       | Leírás |
-| ------------------------ | -------------------- | ----------- |
-| `list_runs`              | (olvasás)            | A térben folyamatban lévő futtatások: ügynök, beszélgetés, kezdési idő |
-| `stop_run`               | `controlPlaneWrite`  | Másik ügynök futtatásának leállítása; megszakítottként rögzítjük |
-| `pause_run`              | `controlPlaneWrite`  | Másik ügynök futtatásának szüneteltetése a következő körhatárnál (csak a beépített ügynöknél; az eredmény jelzi, ha egy futtatás nem szüneteltethető) |
-| `resume_run`             | `runStart`           | Szüneteltetett futtatás folytatása, ami újra költ |
-| `message_agent_in_space` | `runStart`           | Üzenet küldése a hívó ügynök nevében egy másik tér beszélgetésébe, és az ott beültetett ügynök felébresztése. A személynek írhatónak kell lennie abban a térben |
-
-A három futtatásvezérlő egyike sem hat arra a futtatásra, amely hívja. A `message_agent_in_space` ugyanazon a delegálási kapun és páronkénti sebességkorláton megy át, mint a [`send_to_agent`](#ügynökök-közötti-üzenetváltás-és-delegálás), az általa indított futtatás pedig senki nevében nem jár el, így nem használhatja ennek a szakasznak az eszközeit.
-
-### Pipeline-ok
-
-| Eszköz                   | Nevében jár el       | Leírás |
-| ------------------------- | -------------------- | ----------- |
-| `list_pipelines`          | (olvasás)            | Pipeline-ok a lépéseik összefoglalójával, az egyes lépések engedélyezettségével, valamint triggereik az élesítési állapotukkal |
-| `get_pipeline`            | (olvasás)            | Egy pipeline teljes definíciója |
-| `validate_pipeline`       | (olvasás)            | A definíció ellenőrzése pontosan úgy, ahogy a mentés tenné, a hibák és a tárolt pipeline-hoz képesti lépésváltozások visszaadásával; nem ír semmit |
-| `save_pipeline`           | `automationChange`   | Pipeline létrehozása vagy szerkesztése. A kártya mutatja a lépésváltozásokat. Az új pipeline letiltottan indul, a mentés pedig sosem változtatja meg, hogy engedélyezett-e |
-| `enable_pipeline`         | `automationChange`   | Pipeline engedélyezése, hogy az élesített triggerei elsüljenek |
-| `disable_pipeline`        | `controlPlaneWrite`  | Pipeline letiltása |
-| `delete_pipeline`         | `controlPlaneDelete` | Pipeline törlése a triggereivel együtt. Elutasítva, amíg egyik futtatása sorban áll vagy folyamatban van; a befejezett futtatások megmaradnak az előzményekben |
-| `save_pipeline_trigger`   | `automationChange`   | Trigger létrehozása vagy szerkesztése. Mindig élesítetlenül tárolódik, a webhook URL-jét pedig soha nem kapja vissza az ügynök: a személy a trigger oldaláról másolja ki |
-| `arm_pipeline_trigger`    | `automationChange`   | Trigger élesítése, ugyanazokkal a szabályokkal, mint amikor egy személy élesíti |
-| `disarm_pipeline_trigger` | `controlPlaneWrite`  | Trigger élesítésének megszüntetése |
-| `delete_pipeline_trigger` | `controlPlaneDelete` | Trigger törlése |
-| `list_pipeline_runs`      | (olvasás)            | Legutóbbi futtatások állapotukkal |
-| `get_pipeline_run`        | (olvasás)            | Egy futtatás a lépéseivel és az egyes lépések kimenetének végével |
-| `start_pipeline`          | `runStart`           | Futtatás kézi indítása bemenetekkel |
-| `retry_pipeline_run`      | `runStart`           | Futtatás újrapróbálása |
-| `cancel_pipeline_run`     | `controlPlaneWrite`  | Futtatás megszakítása |
-| `delete_pipeline_run`     | `controlPlaneDelete` | Befejezett futtatás törlése |
-
-Minden szabály, amelyen a személy saját mentése vagy élesítése átmegy, változatlanul érvényes: ki élesíthet melyik lépések fölé triggert, a shell-lépések csak adminisztrátoroknak, és a beépített pipeline-ok. Az a futtatás, amelyet egy pipeline indított, sosem menti, engedélyezi, élesíti, indítja vagy újrapróbálja ugyanazt a pipeline-t, és azt sem, amelyik őt indította (`self_modifying_automation`). Pipeline törlése, amíg egyik futtatása sorban áll vagy folyamatban van, a személyeknek is megtagadt.
-
-### Ütemezések
-
-| Eszköz                   | Nevében jár el       | Leírás |
-| ----------------- | -------------------- | ----------- |
-| `list_schedules`  | (olvasás)            | A munkaterület azon ütemezései, amelyeket a személy láthat |
-| `save_schedule`   | `automationChange`   | Olyan ütemezés létrehozása, amely egy beszélgetésben ébreszt fel ügynököt, a személy nevében. Minden korlátot megkap, amelyet egy ügynök által készített ütemezés is kap: futtatási plafont vagy lejáratot, legfeljebb 30 napot, az alapértelmezett költségplafont |
-| `pause_schedule`  | `controlPlaneWrite`  | Ütemezés szüneteltetése |
-| `delete_schedule` | `controlPlaneDelete` | Ütemezés törlése |
-
-Az ügynök nem folytathat ütemezést, nem szerkesztheti azt, és nem emelheti a korlátait; ezek a személynél maradnak, az [ütemezések oldalán](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/). A `wake_me` marad az eszköz az ügynök saját beszélgetéséhez.
-
-### A személy átirányítása egy oldalra
-
-| Eszköz | Leírás |
-| ------------- | ----------- |
-| `show_in_app` | Az alkalmazás egy oldalának (tér, beszélgetés, hibajegy, pipeline-futtatás, beállítási oldal) feloldása olyan hivatkozássá, amelyet az ügynök a válaszába tesz. Oldal nélkül hívva felsorolja az oldalakat, és megjelöli azokat, amelyeken csak a személy tud dolgozni |
-
-A `show_in_app` hivatkozása kattintásra az alkalmazáson belül nyílik meg. Az alkalmazás csak azokat a hivatkozásokat nyitja meg, amelyek megfelelnek ennek az oldallistának; minden más alkalmazáson belüli útvonalat az üzenetben figyelmen kívül hagy. A fiókcsatlakoztatás, a tagok és szerepkörök, a jogosultsági szabályok, a szolgáltatói kulcsok, az MCP-szerverek és a homokozó nem rendelkeznek ügynök-eszközzel: az ügynök ezekre az oldalakra hivatkozik.
-
-## Átnéző eszközök
-
-| Eszköz | Leírás |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `start_ai_review` | Elindítja egy PR MI-átnézését: kiszámítja az átnézési területeket, szakértő átnézőket oszt ki a PR terébe, megírja a bejárást, és véglegesít |
-| `add_review_node` | Strukturált átnézési megállapítást (fájl, sor, P0–P3 prioritás) ad egy átnézési térhez |
-| `confirm_review_node` | Megerősíti egy társ megállapítását; a szerző nem erősítheti meg saját magát |
-| `resolve_review_node` | Javítottnak jelöl egy megállapítást, miután a módosítást ténylegesen elvégezte; nyomot posztol az átnézési térbe |
-| `dismiss_review_node` | Elutasít egy nem alkalmazható megállapítást; elnyomási tényt rögzít, hogy az átnézők ne jelöljék meg újra |
-| `request_peer_review` | Megkér egy másik átnéző ügynököt, hogy nézzen rá még egyszer egy megállapításra |
-| `dispatch_reviewers` | Az illeszkedő átnéző ügynököket egyidejűleg egy átnézési térbe indítja |
-| `submit_reviewer_verdict` | Átnézőnkénti ship/hold/block ítéletet posztol, megbízhatósággal és magyarázattal |
-| `finalize_review` | Kiszámítja a csomópontonkénti konszenzust és a PR-enkénti ítéletet, majd lezárja az átnézést |
-| `set_cohort_summary` | Beállítja egy átnézési kohorsz köznyelvi összefoglalóját |
-| `add_review_diagram` | Strukturált, gráffal ellenőrzött diagramot (`sequence`, `entityRelation`, `stateMachine`) csatol egy kohorszhoz |
-| `publish_review_to_github` | Közzéteszi a véglegesített átnézést a GitHubon soron belüli hozzászólásokként és egy összefoglaló törzzsel |
-
-## Memóriaeszközök
-
-| Eszköz | Leírás |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `search_memory` | Tényeket és szabályzatokat keres (kulcsszó, szemantikus vagy hibrid — a hibrid az alapértelmezett) |
-| `propose_fact` | Rövid markdown-tényt tárol egy domainben |
-| `supersede_fact` | Egy tényt egy másik által felváltottnak jelöl |
-| `propose_policy` | Normatív szabályt tárol egy domainben (írási jogosultságot igényel rajta) |
-| `supersede_policy` | Visszavon egy szabályzatot — inaktívnak jelöli, miközben az auditáláshoz megőrzi |
-| `list_policies` | Felsorolja az aktív szabályzatokat, opcionálisan domain szerint szűrve |
-| `list_memory_domains` | Felsorolja a munkaterület memóriadomainjeit a tény- és szabályzatszámokkal |
-| `record_observation` | Nyers megfigyelést rögzít az ügynök munkamemóriájába |
-| `get_my_notes` | Elolvassa a hívó ügynök munkamemória-jegyzetfüzetét |
-| `update_my_notes` | Frissíti a hívó ügynök munkamemória-jegyzetfüzetét |
-| `remember` | Jegyzetet ad az ügynök forró munkamemóriájához erre a munkamenetre (TTL-lel és darabszámmal korlátozva) |
-| `consolidate_memory` | Konszolidációs („alvási”) menetet futtat: kiüríti a lejárt forró elemeket, a tartósakat hosszú távú tényekké göngyölíti |
-| `harmonize_memory` | Ügynökök közötti hiedelem-összehangolást (SHMR) futtat, és megjelöli az ellentmondásokat |
-| `list_memory_conflicts` | Felsorolja a felderített ellentmondásokat és azt, hogy mindegyiket hogyan oldották fel |
-
-## Irányítási eszközök
-
-| Eszköz | Leírás |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `create_goal` | Szervezeti célt hoz létre (vállalat, csapat, ügynök vagy feladat szintjén) |
-| `list_goals` | Felsorolja a célokat szinttel, állapottal és összesített haladással |
-| `update_goal_progress` | Beállítja egy cél haladását |
-| `create_approval` | Testületi jóváhagyást nyit egy felügyelt művelethez (terv elhagyása, összefésülés, kiadás, felvétel, egyéni) a hívó ügynök nevében. Csak ügynökfuttatás |
-| `list_approvals` | Felsorolja a jóváhagyásokat, opcionálisan állapot szerint szűrve |
-| `decide_approval` | A hívó ügynök döntését rögzíti: jóváhagyás, elutasítás, átdolgozás kérése vagy újrabeküldés. Csak ügynökfuttatás |
-| `comment_approval` | Hozzászól egy testületi jóváhagyáshoz a hívó ügynökként. Csak ügynökfuttatás |
-| `exit_plan_mode` | Megnyit (és jóváhagyás után felhasznál) egy `plan_exit` jóváhagyást, amely a beszélgetést kilépteti a tervmódból |
-| `agent_heartbeat` | Jelenti az életjelet (aktív, tétlen, elakadt); az elnémulás a futásidejű állapotot először nemrég elveszett, majd offline értékre váltja |
-| `list_runtime_health` | Felsorolja az egyes ügynökök futásidejű állapotát |
-| `list_agent_presence` | Felsorolja az egyes ügynökök jelenlétét (állapot, életciklus, futó és sorban álló darabszám, kapacitás) |
-| `get_org_chart` | Elolvassa a jelentési fát, a gyökérben a vezérigazgatóval, `reports_to` szerint beágyazva |
-| `create_work_product` | Jegyhez csatolt, tartós leszállítandót hoz létre |
-| `save_work_product_revision` | Új revíziót ment; adja át a `base_revision_id` értéket, hogy egy egyidejű szerkesztés esetén elutasításra kerüljön |
-| `list_work_products` | Felsorolja a munkatermékeket, opcionálisan egyetlen jegyre szűrve |
-| `get_work_product` | Elolvas egy munkaterméket a revíziótörténetével |
-
-## Kódgráf-eszközök
-
-Csak akkor regisztrálva, ha a szervernek van kódgráf-indexe. Az index a szállított nyelvtankészletet fedi (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); bármely más nyelv szimbólumai nincsenek benne.
-
-| Eszköz | Leírás |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `search_code` | Név, szignatúra és dokumentációs komment alapján keres az indexelt szimbólumok között (hibrid BM25 + szemantikus) |
-| `code_symbol` | Pontos név alapján keres szimbólumokat; `file:line` és szignatúra értékkel tér vissza |
-| `code_callers` | Felsorolja azokat a szimbólumokat, amelyek egy szimbólumot hívnak vagy tőle függnek (bejövő élek) |
-| `code_callees` | Felsorolja azokat a szimbólumokat, amelyeket egy szimbólum hív vagy amelyektől függ (kimenő élek) |
-| `code_impact` | Kiszámítja egy szimbólum tranzitív hatássugarát egy adott mélységig |
-
-## Jegyeszközök
-
-| Eszköz | Leírás |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `create_ticket` | Jegyet hoz létre a beállított szolgáltatónál |
-| `get_ticket` | Lekér egy jegyet azonosító alapján |
-| `list_tickets` | Felsorolja a jegyeket, opcionálisan állapot vagy hozzárendelt szerint szűrve |
-| `update_ticket` | Frissíti az állapotot, címet, leírást, prioritást vagy címkéket (az állapot elfogad olyan aliasokat, mint az `in_progress` / `completed`) |
-| `assign_ticket` | Egy jegyet egy ügynökhöz és/vagy csapathoz rendel |
-| `reassign_ticket` | Egy jegyet egy másik ügynökhöz rendel át |
-| `add_ticket_collaborator` | Meghív egy ügynököt, hogy működjön közre egy jegyen (a térhez adva) |
-| `comment_on_ticket` | Hozzászól egy jegyhez |
-| `close_ticket` | Lezár egy jegyet (késznek jelöli) opcionális kimenettel |
-| `fail_ticket` | Sikertelennek jelöl egy jegyet egy hibaüzenettel |
-| `delegate_ticket` | Egy jegyet egy ügynöknek delegál, követett jegyet létrehozva |
-| `ticket_pr_link` | Összekapcsol vagy szétválaszt egy jegyet és egy pull requestet a PR-csomópont azonosítója alapján (`action`: `link` \| `unlink`) |
-| `ticket_relation` | Hozzáad vagy eltávolít egy kapcsolatot két jegy között — `blocked_by`, `blocking`, `related_to`, `duplicate_of`, `duplicated_by`, `sub_issue_of`, `parent_of` (`action`: `add` \| `remove`) |
-| `list_ticket_relations` | Felsorolja egy jegy szülőjét, aljegyeit és függőségi kapcsolatait |
-
-## Csapat- és pipeline-eszközök
-
-| Eszköz | Leírás |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `record_team_activity` | Egy csapatvezető aktivitásbejegyzését rögzíti egy jegyhez |
-| `preview_trigger` | Próbafuttatásban megmutatja, hogy egy feltételezett esemény mely pipeline-futtatásokat indítaná el, anélkül hogy bármit véglegesítene |
-| `submit_output` | Beküldi a strukturált kimeneti terhelést a hívó aktuális pipeline-futtatásához; a futtatás deklarált kimeneti sémájához ellenőrizve |
-
-## Orchestrációs eszközök
-
-| Eszköz | Leírás |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `propose_orchestration` | Strukturált, többügynökös orchestrációs tervet bocsát ki egy előzetes jóváhagyáshoz; érvényesít, és visszaadja az esetleges szabálysértéseket |
-
-## Hírfolyameszközök
-
-| Eszköz | Leírás |
-| ------------------- | ------------------------------------------------------------ |
-| `list_feeds` | Felsorolja a regisztrált RSS/Atom-hírfolyamokat |
-| `list_articles` | Felsorolja a cikkeket, opcionálisan hírfolyam, olvasatlan vagy elmentett szerint szűrve |
-| `get_article` | Lekér egy cikket |
-| `set_article_read` | Olvasottnak vagy olvasatlannak jelöl egy cikket |
-| `set_article_saved` | Elment vagy visszavonja egy cikk mentését |
-| `refresh_feeds` | Azonnal újra lekéri az összes engedélyezett hírfolyamot |
-
-## Környezeti eszközök
-
-Ezek a futtatás saját terének környezetén működnek; a teret és az ügynököt a futtatás adja, az MCP-token önmagában nem hívhatja őket. A gazdagépen valamit futtató eszközök a `hostExecution` műveletet deklarálják, amely alapértelmezés szerint kérdez, és csak olvasható módban megtagadja. Lásd az [Ügynökök](/hu-HU/kezikonyv/referencia/kornyezetek/#ügynökök) részt a környezetdefiníció referenciájában.
-
-| Eszköz | Leírás |
-| ------------------------ | ----------- |
-| `environment_status`     | A környezet állapota, összetevői, végpontjai és portjai |
-| `environment_logs`       | Egy folyamat vagy szolgáltatás utolsó sorai, nem megbízható adatként elkerítve |
-| `environment_up`         | A környezet indítása, vagy újrahasználata, ha már fut; akkor tér vissza, amikor minden összetevő kész, vagy amikor egy meghiúsult |
-| `environment_down`       | A környezet leállítása |
-| `environment_restart`    | Egy folyamat vagy szolgáltatás újraindítása |
-| `environment_reset`      | A környezet adatainak visszaállítása az alapállapotra |
-| `environment_destroy`    | A környezet és minden benne lévő megsemmisítése |
-| `environment_exec`       | Parancs futtatása egy szolgáltatáson belül |
-| `environment_run_task`   | A definíció egy nevesített feladatának futtatása, például `test` vagy `lint`, és megvárása |
-| `environment_launch_app` | A tér asztali alkalmazásának felépítése és megnyitása a szerver képernyőjén |
-| `environment_stop_app`   | A tér asztali alkalmazásának bezárása |
-| `app_use`                | Az űrben indított asztali alkalmazás ablakainak vezérlése, közvetlenül a gazdagépen. Deklarálja a `fileWriteOutsideWorktree` és a `fileDelete` műveleteket is |
-
-## Elszigetelt környezet (állomás) eszközök
-
-Eldobható gépeket vezérelhetünk egy futtatás belsejéből: elszigetelt böngészőt vagy Linux asztali környezetet, Android-emulátort vagy iOS Simulatort. Hogy egy gép ténylegesen el tud-e indulni, azt a hívás válaszolja meg. Egy beszélgetésben az ismételt hívások egyetlen gépet használnak újra; a képernyőképek képtartalomként térnek vissza, eredményenként egyetlen kép keretével, a kinyert oldal- és felhasználóifelület-tartalom pedig nem megbízható adatként van elkerítve. A négy használati eszköz és a `rig_close` az `enclosureControl` [műveletosztályt](/hu-HU/kezikonyv/fogalmak/korlatok/) deklarálja (a használati eszközök a `networkEgress` és a `processSpawn` osztályt is deklarálják; a `mobile_use` és az `ios_use` a `packageInstall` osztályt is), így a csak olvasható módok megtagadják őket. A `rig_list` semmit sem deklarál, mert csak a munkaterület állapotát olvassa. A felületenkénti teljes igekészletet az [állomások referenciája](/hu-HU/kezikonyv/referencia/allomasok/#műveleti-igék) tartalmazza.
-
-| Eszköz | Leírás |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `computer_use` | Linux asztali környezetet vezérel egy elszigetelt VM-ben: mozgatás, kattintás, húzás, görgetés, gépelés, átméretezés, vágólap, képernyőkép |
-| `browser_use` | Fejetlen Chromiumot, Firefoxot vagy WebKitet vezérel (`engine`): navigálás, kattintás, kitöltés, kinyerés (a11y/DOM/console), vágólap, képernyőkép |
-| `mobile_use` | Androidot vezérel ADB-n keresztül: vizsgálat/bevitel, képernyőképek, alkalmazások telepítése/indítása/leállítása/visszaállítása/eltávolítása, deep linkek és argv alakú eszközparancsok |
-| `ios_use` | iOS Simulatort vezérel WebDriverAgent/CoreSimulatoron keresztül: vizsgálat/bevitel, képernyőképek, alkalmazások telepítése/indítása/leállítása/eltávolítása, deep linkek és argv alakú szimulátorfolyamatok |
-| `rig_list`     | A futtatás terének állomásai felülettel, fázissal, hátralévő idővel, memóriával, kijelzőmérettel, vezérlővel és portokkal |
-| `rig_open`     | Böngésző, Linux asztal vagy Linux terminál megnyitása a futtatás terében, vagy a ott lévő újrahasználata |
-| `rig_open_device` | Android-emulátor vagy iOS Simulator megnyitása (deklarálja a `hostExecution` műveletet is) |
-| `rig_park`     | Futó gép felfüggesztése |
-| `rig_resume`   | Felfüggesztett gép felébresztése |
-| `rig_exec`     | Argumentumlistás parancs futtatása egy ügynök által megnyitott Linux-gépen |
-| `rig_files`    | Fájlok küldése a futtatás munkakönyvtárából egy gépre, vagy egy fájl lehúzása onnan |
-| `rig_ports`    | Egy gép továbbított portjainak listázása, hozzáadása és eltávolítása, valamint egy fejlesztői domain beállítása |
-| `rig_record`   | Rövid képernyőképsorozat rögzítése |
-| `rig_close` | Megsemmisít egy állomást, és elveti a birtokolt gépállapotát |
-
-A kezelőeszközöket a [állomások referenciája](/hu-HU/kezikonyv/referencia/allomasok/#kezelőeszközök) írja le. Egy ügynök megnyitása sosem szorít ki másik gépet: ha a memóriakeret megtelt, a hívást elutasítja, és megmondja, a terének mely tétlen gépeit zárhatja be.
-
-Ezeket az eszközöket csak ügynökfuttatások hívhatják; minden más hívót elutasítanak. A futtatás csak annak a térnek az állomásait éri el, amelyre a futtatást kiadták: a `space_id` a futtatás jogosultságából származik, sosem a hívásból, és egy másik térhez vagy egyik térhez sem tartozó állomás ugyanúgy válaszol, mint a hiányzó.
-
-## Eszközkapuzás mód szerint
-
-Minden beszélgetési módnak van engedélyezőlistája. Egyetlen táblázat szolgálja ki az MCP-végpontot és a beépített harnesst, és a megtagadott hívás megadja az okát.
-
-| Mód | Eszközfelület |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chat` | Minden regisztrált eszköz; nincs engedélyezési lista |
-| `plan` | Válogatott engedélyezési lista. Nincsenek worktree-írások és nincsenek `create` / `assign` / `delegate` jegyigék, de a memória, az artefaktumok, a feladatlisták, a `submit_plan`, az `exit_plan_mode`, valamint az indított jegy jegybefejező igéi engedélyezettek |
-| `review` | Válogatott engedélyezési lista: átnézési részvétel, kommunikáció, csak olvasható kontextuslekérdezők és a teljes jegyigekészlet, beleértve a `create_ticket` és az `assign_ticket` igét |
-| `orchestrate` | Válogatott engedélyezési lista: kutató és olvasó eszközök, valamint a `propose_orchestration`, a `create_playbook` és a `run_playbook`. A felvétel, a felbontás és a jegy befejezése determinisztikusan, jóváhagyás után történik, soha nem futás közben |
-
-Minden módban engedélyezett, az engedélyezési listától függetlenül:
-
-| Halmaz | Eszközök |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Memória, artefaktumok és dokumentumok | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
-| Kódgráf | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact` |
-| Futtatásmechanika    | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake` |
-
-A terv- és áttekintési mód engedélyezi az `environment_status` és az `environment_logs` eszközöket is. A `repl` semmit sem bővít: a szkript minden hívását ugyanazon az engedélyezőlistán ellenőrzi, a saját nevén.
-
-## Jóváhagyáshoz kötött eszközök
-
-Egy eszköz deklarálhatja a `requiresApproval` jelölést: ilyenkor a személytől kérdezünk, mielőtt lefut.
-
-Az ezt deklaráló regisztrált eszközök: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-
-Ettől függetlenül az egységes műveleti korlátok kapuzzák minden olyan eszközt, amely nem üres `ActionClass`-halmazt deklarál. Egy `prompt` döntés, amelyhez nincs csatlakoztatva jóváhagyó, elutasításra kerül. Lásd: [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/).
-
-## Képességek, amelyek mögött nincs eszköz
-
-Ezeknek nincs eszközük, így ha egy másutt hivatkozott nevet látna, az "unknown tool" értékkel tér vissza:
-
-| Képesség | Hol él helyette |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Ügynök felvétele, elbocsátása vagy szerkesztése | Az Ügynökök felülete. Nincs `hire_agent` / `fire_agent` / `update_agent` eszköz |
-| Munkaterület létrehozása                | Csak az alkalmazásban, csak a szerver tulajdonosa |
-| Projektek (létrehozás / listázás / frissítés / besorolás) | A Jegyek felülete. A projektek operátori felület — lásd: [Projektek](/hu-HU/kezikonyv/gyakorlati-utmutatok/projektek/) |
-| Ügynökönkénti diagnosztika | Semmi. Nincs `doctor` — lásd: [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/) |
-| Naptár és megbeszélések                 | Csak az alkalmazásban. Az ügynökök nem olvashatják a naptárat, a megbeszéléseket, az átiratokat, a teendőket vagy a döntéseket; az összefoglalók a beépített [`meeting_summary` pipeline](/hu-HU/kezikonyv/fogalmak/megbeszelesek/) révén készülnek |
+| `list_repos` | Felsorolja a regisztrált repókat (worktree-útvonalak ügynökhívóknak) |
+| `render_media` | Kép, legfeljebb 4 videó- vagy animációkocka, illetve legfeljebb 4 PDF-oldal megjelenítése képként |
+
+### Egymás közötti üzenetek, megbízások, ébresztések és célok
+
+*(Mélységkorlát 3, körfüggés-ellenőrzés, sebességkorlát páronként 10/perc, autonómia- és költségkorlátok.)*
+
+| Eszköz | Cél |
+| --- | --- |
+| `send_to_agent` | Egyirányú üzenet (`woken` / `queued_behind_run` / `refused`) |
+| `ask_agent` | Kérdés társnak (`mode: wait`, alapértelmezés 600 s, legfeljebb 1800 s, vagy `background`) |
+| `delegate_task` | Követett gyermekjegyet hoz létre, amelyet egy másik ügynöknek rendel ki |
+| `consult_agent` | A képességek alapján legjobban illeszkedő szakértőt adja a térhez, és eligazítással indítja el |
+| `agent_activity` | Egy másik ügynök állapotát, eszközét és üzeneteit olvassa, anélkül hogy felébresztené |
+| `wake_me` | Ébresztőt ütemez (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
+| `list_wakes` / `cancel_wake` | Listázza vagy törli ennek az ügynöknek az ütemezéseit, figyelőit és függőben lévő ébresztőit |
+| `goal_status` / `complete_goal` | Az aktív cél állapotát olvassa, vagy kész-állítást küld ellenőrzésre |
+
+### Képességek, tervek, artefaktumok és dokumentumok
+
+| Eszköz | Cél |
+| --- | --- |
+| `list_skills` / `create_skill` | Felsorolja a munkaterület képességeit, vagy Markdownból hoz létre újat |
+| `install_skill` / `update_skill` | GitHub-képesség telepítése vagy frissítése rögzített referencián (átvizsgálás-kapuzott) |
+| `list_skill_updates` / `verify_skills` / `pin_skill` | Frissítések ellenőrzése, hash-ek ellenőrzése, vagy helyi képesség rögzítése a `skills-lock.json` fájlban |
+| `submit_plan` | A tervmód kimenete (`PlanDocument` a Tervstúdióban) |
+| `create_playbook` / `run_playbook` | Paraméterezett `{{param}}` tervsablont ment, illetve példányosít |
+| `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Gazdag blokk-artefaktumokat közöl, átdolgoz vagy olvas |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | A munkaterület ügynökkel megosztott dokumentumait és vásznait éri el (`edit_document` megköveteli a `base_revision_id` mezőt) |
+
+### Pull requestek, egymásra épülő ágak és üzenetek
+
+| Eszköz | Cél |
+| --- | --- |
+| `open_pull_request` / `update_pull_request` / `comment_on_pull_request` | PR megnyitása és szerkesztése a kérő felhasználó nevében; hozzászólás botként |
+| `stack_status` / `stack_cut` / `stack_checkout` / `stack_publish` | Egymásra épülő ágakat kezel és tesz közzé |
+| `list_spaces` / `get_messages` / `send_message` | Olvas vagy üzenetet küld a hozzáférhető terekben |
+| `get_space_notes` / `update_space_notes` | Elolvassa vagy lecseréli egy tér megosztott átadási dokumentumát |
+| `todo_read` / `todo_write` | Elolvassa vagy lecseréli e beszélgetés feladatlistáját |
+| `ask_user` | Strukturált kártyás kérdést tesz fel a kezelőnek, és megvárja a választ |
+| `list_space_folders` / `organize_space_folders` | A kérő felhasználó privát mappáit rendezi: rendezés, kitűzések és sorrend |
+
+### Control Center-eszközök (`ControlPlaneTool`)
+
+A kérő tagjaként működik (tulajdonos nélküli futtatásoknál elutasítja). A törléseket és az automatizálási változtatásokat mindig, minden alkalommal megerősítésre kérjük (`controlPlaneDelete` / `automationChange`).
+
+- **Terek és beszélgetések:** `get_space` *(olvasás)*, `create_space`, `update_space`, `share_space`, `delete_space` *(mindig rákérdez)*, `create_conversation`, `update_conversation`.
+- **Futtatások:** `list_runs` *(olvasás)*, `stop_run`, `pause_run` *(csak beépített)*, `resume_run`, `message_agent_in_space`.
+- **Pipeline-ok:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(olvasás)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(mindig rákérdez)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(mindig rákérdez)*; `list_pipeline_runs`, `get_pipeline_run` *(olvasás)*; `start_pipeline`, `retry_pipeline_run`.
+- **Ütemezések:** `list_schedules` *(olvasás)*, `save_schedule` *(mindig rákérdez)*, `pause_schedule`, `delete_schedule` *(mindig rákérdez)*.
+- **Navigáció:** `show_in_app` (egy entitás- vagy beállításoldal feloldása alkalmazáson belüli hivatkozássá).
+
+### Átvizsgálás, memória, irányítás és kódgráf
+
+- **Átvizsgálás:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Memória:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
+- **Irányítás:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Kódgráf (20 nyelv):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
+
+### Jegyek, pipeline-ok, orchestráció, hírfolyam, környezetek és állomások
+
+- **Jegyek:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Csapatok és pipeline-ok:** `record_team_activity`, `preview_trigger`, `submit_output`.
+- **Orchestráció:** `propose_orchestration`.
+- **Hírfolyam (globális):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
+- **Környezetek (csak ügynökfuttatásoknál):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
+- **Állomások (csak ügynökfuttatásoknál):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Módkapuzás és jóváhagyások
+
+- **`chat`:** minden eszköz. **`plan`:** csak olvasás + memória/artefaktumok/dokumentumok/kódgráf/ébresztések/`submit_plan`/`exit_plan_mode`/`environment_status`/`environment_logs`. **`review`:** átvizsgálás + kommunikáció + olvasások + a teljes jegyigék + `environment_status`/`environment_logs`. **`orchestrate`:** olvasás/kutatás + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **Kifejezetten `requiresApproval` eszközök:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
+- **Nincs eszköz ehhez:** ügynökök felvétele, szerkesztése vagy elbocsátása, munkaterületek létrehozása, projektek kezelése, diagnosztika (`doctor`), valamint naptár, megbeszélések vagy átiratok olvasása.
+
+## Beépített ügynökeszközök (csak harness)
+
+Nem érhető el külső MCP-n keresztül.
+
+| Eszköz | Szint | Kulcsargumentumok | `repl` |
+| --- | --- | --- | --- |
+| `read` / `write` / `edit` | `read` / `write` | `path`, `offset/limit/sel`, `content`, `old_text/new_text/replace_all/edits[]` | Közvetlen |
+| `apply_patch` | `write` | `edits[]` (`path`, `file_hash`, `start_line`, `end_line`, `replacement`) | Csak szkriptből |
+| `search` / `find` / `search_files` | `read` | regex `pattern`/`glob`/`path`, fuzzy `query` | Közvetlen (`search_files`: szkriptből) |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, `run_in_background`, `timeout_seconds` (600/3 600), `notify` | Közvetlen (háttérben szkriptből nem) |
+| `bash_output` / `bash_kill` | `exec` | `handle` (legfeljebb 4 egyidejű háttérparancs) | Csak szkriptből |
+| `read_output` | `read` | `handle`, `offset`, `limit` | Közvetlen |
+| `web_fetch` / `web_search` | `exec` | `url` / `query` (követi a hálózati szabályzatot) | Csak szkriptből |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Közvetlen |
+| `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1 000 karakter) | Első használatkor |
+| `search_tools` | `read` | `query`, `limit` (betölti a találatok sémáit) | Közvetlen (ha van halasztott eszköz) |
+| `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Csak szkriptből |
+| `lsp_rename` | `write` | `file`, `line`, `symbol`, `new_name` | Csak szkriptből |
+| `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Csak szkriptből |
+| `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adapterek: `dart`, `debugpy`, `lldb`, `delve` | Csak szkriptből |
+| `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (cellánként legfeljebb 4 kép) | Első használatkor |
+| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Közvetlen (vibe mód) |
+
+### A kódmód (`repl`) korlátai
+
+| Korlát | Alapérték | Tartomány |
+| --- | --- | --- |
+| Falióra-idő (az emberi várakozást nem számítva) | `5 min` | `1 s – 25 min` |
+| CPU-idő | `30 s` | `1 s – 2 min` |
+| Memória | `256 MiB` | `16 MiB – 1 GiB` |
+| Eszközhívások / szkript | `500` | `1 – 5,000` |
+| Egyidejű csak olvasó hívások | `8` | `1 – 32` |
+| Kimeneti keret | `10,000 tokens` | `100 – 50,000` |
+
+Rögzített korlátok: `256 KiB` forrás, `1 MiB` / `16,384` érték hívási argumentumonként, `16 KiB` parancsszöveg, `4 MiB` eredmény, `256 KiB` tárolt érték, `1 MiB` összesen a `store`-ban, `4` kép, szkriptenként `10` jóváhagyás és `10` kérdés, szkriptenként `200` keresés (`2s` CPU).
 
 ## Lásd még
 
-- [A Control Center használata MCP-szerverként](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/)
-- [Beépített ügynöki eszközök](/hu-HU/kezikonyv/referencia/ugynokeszkozok/)
-- [Módok](/hu-HU/kezikonyv/fogalmak/modok/)
-- [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/)
+- [MCP-kliensek és -szerverek csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/)
+- [Eszközkontextus és kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/)
+- [Környezetek és állomások referenciája](/hu-HU/kezikonyv/referencia/kornyezetek/)

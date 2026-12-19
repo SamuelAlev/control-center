@@ -54,6 +54,9 @@ const String meetingToolbarWindowTitle = 'Recording \\\\ Control Center';
 /// Title of the floating soundscape mini-player HUD window.
 const String soundscapeMiniPlayerWindowTitle = 'Soundscape \\\\ Control Center';
 
+/// Title of the floating "dictate anywhere" HUD window.
+const String globalDictationWindowTitle = 'Dictation \\\\ Control Center';
+
 /// Title of the tray (menu bar) panel. Ends with the app's name like the
 /// HUDs, so neither [isMainWindowTitle] nor the Windows runner's second-launch
 /// raise (which matches titles STARTING with it) mistakes it for the app.
@@ -70,6 +73,9 @@ const Size meetingToolbarSize = Size(380, 52);
 /// Fixed content size of the floating soundscape mini-player HUD.
 const Size soundscapeMiniPlayerSize = Size(300, 52);
 
+/// Fixed content size of the floating "dictate anywhere" HUD.
+const Size globalDictationSize = Size(400, 52);
+
 const String _windowXKey = 'window_x';
 const String _windowYKey = 'window_y';
 const String _windowWKey = 'window_w';
@@ -82,6 +88,8 @@ const String _toolbarXKey = 'meeting_toolbar_x';
 const String _toolbarYKey = 'meeting_toolbar_y';
 const String _soundscapeXKey = 'soundscape_hud_x';
 const String _soundscapeYKey = 'soundscape_hud_y';
+const String _dictationXKey = 'dictation_hud_x';
+const String _dictationYKey = 'dictation_hud_y';
 
 /// Windows whose saved geometry has already been applied this session, by
 /// native window id.
@@ -128,6 +136,7 @@ bool get primaryWindowDrawsOwnCaption =>
 const Offset _defaultPillPosition = Offset(700, 30);
 const Offset _defaultToolbarPosition = Offset(640, 72);
 const Offset _defaultSoundscapePosition = Offset(700, 114);
+const Offset _defaultDictationPosition = Offset(620, 156);
 const Color _transparent = Color(0x00000000);
 
 /// How long after a window is shown its saved full-screen state is re-entered.
@@ -219,6 +228,23 @@ void styleWindowOnShow(Window window, AppPreferences prefs) {
           soundscapeMiniPlayerSize,
         ),
       );
+    case globalDictationWindowTitle:
+      _styleHud(
+        window,
+        globalDictationSize,
+        () => _hudPosition(
+          prefs,
+          _dictationXKey,
+          _dictationYKey,
+          _defaultDictationPosition,
+          globalDictationSize,
+        ),
+      );
+      // The shortcut is pressed from wherever the person is working, which
+      // need not be the desktop the main window lives on.
+      window
+        ..isVisibleOnAllWorkspaces = true
+        ..isVisibleInTaskbar = false;
     case trayPanelWindowTitle:
       _styleTrayPanel(window);
   }
@@ -521,6 +547,8 @@ void persistWindowSnapshot(
       _persistHudPosition(prefs, snapshot, _toolbarXKey, _toolbarYKey);
     case soundscapeMiniPlayerWindowTitle:
       _persistHudPosition(prefs, snapshot, _soundscapeXKey, _soundscapeYKey);
+    case globalDictationWindowTitle:
+      _persistHudPosition(prefs, snapshot, _dictationXKey, _dictationYKey);
   }
 }
 

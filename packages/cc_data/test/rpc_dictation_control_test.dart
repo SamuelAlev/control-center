@@ -53,10 +53,23 @@ void main() {
       final ctrl = RpcDictationControl(client);
       final p = await ctrl.watchPartials('d-1').first;
       expect(p.text, 'hello');
+      expect(p.isInterim, isFalse);
       expect(p.isFinal, isFalse);
       final sub = host.lastSubscribe!;
       expect(sub.query, 'dictation.watchPartials');
       expect(sub.args['dictation_id'], 'd-1');
+    });
+
+    test('watchPartials marks the tentative reading of an open window', () async {
+      host.snapshotFor('dictation.watchPartials', {
+        'text': 'hel',
+        'is_interim': true,
+        'is_final': false,
+      });
+      final ctrl = RpcDictationControl(client);
+      final p = await ctrl.watchPartials('d-1').first;
+      expect(p.text, 'hel');
+      expect(p.isInterim, isTrue);
     });
 
     test(

@@ -1,48 +1,42 @@
 ---
-title: Control remote și mobil
-description: Cum ajunge telefonul la serverul tău prin conexiuni directe sau intermediate, criptate cap la cap, și modelul de acces pe straturi care ține această accesare restrânsă.
+title: Mobil, punți de chat și acces de la distanță
+description: Cum ajung telefoanele asociate la serverul tău prin conexiuni directe sau releu, criptate cap-coadă, și cum punțile Slack se conectează în afară, fără porturi deschise.
 slug: ro-RO/manual/concepte/control-remote
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Controlul remote** asociază telefonul cu `cc_server`-ul tău, folosind **[Remote](https://remote.usectrl.dev/)**, aplicația companion de la remote.usectrl.dev, ca să poți răspunde la aprobări, să urmărești și să îndrumezi agenții, să triezi tichete și să revizuiești pull request-uri de departe de birou. Ce poți face acolo este descris în [Folosește Control Center pe telefon](/ro-RO/manual/ghiduri-practice/foloseste-telefonul/). Această pagină explică cum funcționează conexiunea și ce o ține în siguranță.
+Control Center îți permite să lucrezi departe de desktop prin două suprafețe la distanță, **Aplicația de telefon la distanță** și **puntea de chat Slack**, ambele construite astfel încât serverul tău să rămână privat și să nu aibă nevoie de porturi de intrare deschise.
 
-## Cum ajunge telefonul la server
+## Control de la distanță și mobil
 
-O asociere transportă un **descriptor de conexiune**: fiecare cale către server (LAN, tailnet, `wss://` public, releu) plus amprenta de identitate a serverului. Telefonul le încearcă și îl folosește pe cel mai bun la care poate ajunge. Când niciuna nu este accesibilă, trece printr-un **releu**: serverul se alătură unei camere cu invitație de pe un broker releu, iar clienții asociați se alătură cu token-uri de admitere de scurtă durată.
+Când asociezi un telefon (**Setări → Tu → Dispozitivele tale**), codul QR încorporează un **fragment** de URL (`https://<pwa-host>/#<payload>`) care conține fiecare cale accesibilă (LAN, tailnet, `wss://` public, releu), un ID de dispozitiv, o cheie de asociere și expirarea după 30 de zile. Browserele nu trimit niciodată fragmentele de URL către gazdă.
 
-Fiecare sesiune, directă sau prin releu, este criptată cap-coadă între telefon și server. Releul transmite înregistrări pe care nu le poate decripta, deși vede adresele IP, dimensiunile și temporizarea și poate arunca sau întârzia traficul. Serverul și serviciile cu care vorbește văd conținutul tău, iar criptarea în tranzit nu criptează datele stocate pe server.
+- **Direct întâi, releu ca rezervă:** telefonul alege cea mai bună cale accesibilă. Când niciuna nu este accesibilă, ambele părți se alătură unei camere de **releu** cu invitație, care transmite cadre **criptate cap-coadă** (releul vede IP-urile, dimensiunile și temporizarea, niciodată textul clar).
+- **Fixarea amprentei:** telefonul confirmă și fixează identitatea serverului la prima conectare, refuzând nepotrivirile ulterioare.
+- **Autentificat ≠ de încredere:**
+  - Fiecare cerere verifică în continuare **apartenența la spațiul de lucru** și **accesele la depozite**.
+  - Telefoanele sunt un **nivel de client inferior**: gestionarea dispozitivelor, copiile de rezervă și exporturile, SSO, serverele MCP, mediile, controlul flotei și preluarea controlului sunt blocate indiferent de rol.
+  - Accesul MCP de pe telefon este restricționat la o listă mică de permise pentru tichete, agenți și spații.
+  - **Limite de rată:** 120 de apeluri pe minut (30 de mutații) partajate între dispozitivele unui utilizator. Revocarea unui dispozitiv închide sesiunile active în câteva secunde.
+  - Alertele push din fundal nu conțin niciun text al mesajului.
 
-## Linkul de asociere
+*(Notă: linkurile QR ale telefonului și linkurile web/desktop `cc_server pair --client-url` au formate diferite și nu sunt interschimbabile.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Punți de chat (Slack)
 
-Payload-ul călătorește în **fragmentul** URL-ului, partea de după `#` pe care browserele nu o trimit gazdei paginii. El conține descriptorul de conexiune, un ID nou de dispozitiv, o cheie de asociere și o dată de expirare. Telefonul stochează asocierea pe dispozitiv și elimină fragmentul din bara de adrese. Codul aplicației poate citi fragmentul, așa că folosește o gazdă de aplicație de încredere și tratează linkul ca pe un secret.
+Puntea Slack face din Slack o suprafață live pe spațiul tău de lucru, fără a găzdui un webhook public:
 
-Există două forme de link și ele **nu sunt interschimbabile**. Codul QR al telefonului din **Setări → Tu → Dispozitivele tale** este descriptorul complet de mai sus, pentru aplicația Remote. `cc_server pair --client-url` afișează un link mai simplu (URL-ul serverului, id-ul dispozitivului și cheia) pentru clienții **web** și **desktop**. Ambele credențiale expiră după 30 de zile, iar politicile la nivel de server privind vârsta dispozitivului și timpul de inactivitate le pot încheia mai devreme.
+- **Doar ieșire:** aplicația ta Slack folosește **Socket Mode**; aplicația comună Control Center direcționează referințele prin Connect și le interoghează prin long-polling. Nimic nu se conectează la serverul tău.
+- **Identitate și apartenență la fiecare eveniment:** utilizatorii nelegați, non-membrii și rolurile doar pentru citire (`viewer`/`guest`) sunt refuzați, cu o explicație în fir. Legarea se face printr-un cod unic trimis în mesaj direct sau printr-o potrivire verificată a e-mailului și nu înlocuiește niciodată apartenența.
+- **Comenzile pregătesc ciorne, oamenii creează:** `/cc ticket` creează doar o ciornă privată în Setări, până când expeditorul o confirmă.
+- **Ecou și design de carduri:** mesajele primite poartă o etichetă de proveniență, ca să nu se întoarcă în buclă. Un singur **card de sarcină** live se actualizează pe loc, deasupra răspunsului (streamingul necesită funcția plătită Agents & AI Apps a Slack; altfel răspunsurile se postează întregi). Credențialele botului stau lângă baza de date a spațiului de lucru (excluse din copiile de rezervă ale bazei de date).
 
-La prima utilizare, telefonul îți cere să confirmi serverul, apoi îi fixează amprenta. Un server a cărui identitate se schimbă ulterior este refuzat; asociază-te din nou printr-un canal de încredere dacă chiar l-ai înlocuit.
+## Ghiduri conexe
 
-## Modelul de acces
+- [Aplicația de telefon și asocierea dispozitivelor](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/)
+- [Slack și punțile de chat](/ro-RO/manual/ghiduri-practice/integrare-slack/)
 
-Un dispozitiv asociat este **autentificat, nu de încredere**. Mai multe verificări independente împiedică o asociere scursă să devină control deplin asupra serverului:
+## Concepte conexe
 
-- **Apartenența este granița.** Asocierea arată ce dispozitiv ești. Ce poți citi sau modifica depinde de rolul tău în spațiul de lucru pe care îl numește fiecare cerere, verificat la fiecare apel, și de acordurile tale de acces la depozite pentru orice afișează cod. Un dispozitiv al cărui utilizator nu este membru este refuzat cu mesajul „Nu ești membru al acestui spațiu de lucru”.
-- **Telefonul este un nivel inferior.** Operațiunile rezervate clienților complecți sunt refuzate pentru telefon, oricare ar fi rolul utilizatorului: gestionarea dispozitivelor asociate, copiile de rezervă și exporturile, autentificarea unică, serverele MCP, mediile, controlul proceselor și al flotei și preluarea unui agent care rulează.
-- **Puține unelte MCP.** Dacă telefonul apelează unelte MCP, i se oferă doar o listă scurtă de unelte pentru tichete, agenți, spații și mesaje.
-- **Limite de rată pe persoană.** Traficul remote este limitat la 120 de apeluri pe minut, dintre care 30 sunt modificări, partajate între toate dispozitivele unei persoane.
-- **Revocare în timp real.** Revocarea unui dispozitiv închide sesiunile sale deschise în câteva secunde.
-
-## Actualizări în timp real
-
-Un telefon asociat primește aceleași actualizări live ca desktopul: mesaje noi de la agenți, tichete atribuite ție, aprobări în așteptare. Serverul transmite un eveniment doar pentru un spațiu de lucru al cărui membru ești. Cu notificările în fundal activate, telefonul primește și alerte când aplicația este închisă; ele nu conțin text de mesaj.
-
-## Vezi și
-
-- [Folosește Control Center pe telefon](/ro-RO/manual/ghiduri-practice/foloseste-telefonul/)
-- [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/)
-- [Implementare și clienți](/ro-RO/manual/concepte/implementare/): unde se află telefonul printre clienți
-- [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/): delimitarea pe apel pe care se sprijină
-- [Multiplayer — identitate, apartenență și prezență](/ro-RO/manual/concepte/multiplayer/): roluri, apartenență și acordări per repo
+- [Arhitectură și implementare](/ro-RO/manual/concepte/arhitectura/)
+- [Permisiuni, roluri și SSO](/ro-RO/manual/concepte/autorizare/)

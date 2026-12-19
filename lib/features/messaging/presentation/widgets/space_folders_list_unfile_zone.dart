@@ -62,21 +62,39 @@ class _UnfileDropZone extends StatelessWidget {
   );
 }
 
-/// A quiet state mark at the end of a folder row: pinned, shared.
+/// Side of a folder row's state mark.
+const double _kFolderMarkSize = 12;
+
+/// Width a state mark takes in its row, with the air after it.
+const double _kFolderMarkSlot = _kFolderMarkSize + AppSpacing.xs;
+
+/// A quiet state mark on a folder row: pinned before its name, shared at
+/// its end.
 class _FolderMark extends StatelessWidget {
-  const _FolderMark({required this.icon, required this.label});
+  const _FolderMark({
+    required this.icon,
+    required this.label,
+    this.endGap = AppSpacing.xs,
+  });
 
   final IconData icon;
   final String label;
 
+  /// Air after the mark. Zero where what follows brings its own.
+  final double endGap;
+
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
+    padding: EdgeInsetsDirectional.only(end: endGap),
     child: CcTooltip(
       message: label,
       child: Semantics(
         label: label,
-        child: Icon(icon, size: 12, color: context.ds.textTertiary),
+        child: Icon(
+          icon,
+          size: _kFolderMarkSize,
+          color: context.ds.textTertiary,
+        ),
       ),
     ),
   );

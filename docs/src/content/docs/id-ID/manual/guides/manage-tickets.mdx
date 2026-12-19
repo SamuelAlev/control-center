@@ -1,104 +1,62 @@
 ---
-title: Buat dan kelola tiket
-description: Buat tiket, gerakkan melalui siklus hidupnya, beri label dan tautkan, serta catat siapa pemilik pekerjaannya.
+title: Tiket dan proyek
+description: Buat dan lacak tiket, kelompokkan ke dalam proyek, tetapkan pemilik, dan delegasikan pekerjaan ke agen.
 slug: id-ID/panduan-pengguna/panduan-praktis/kelola-tiket
-sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
+sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
 ---
 
-Tiket dibuat di penyedia pelacak tiket ruang kerja: **Lokal** secara default, atau Linear (lihat [Siapkan integrasi Linear](/id-ID/panduan-pengguna/panduan-praktis/integrasi-linear/)).
+Tiket melacak unit pekerjaan di dalam ruang kerja menggunakan penyedia **Lokal** secara default (atau Linear; lihat [Linear dan pelacak eksternal](/id-ID/panduan-pengguna/panduan-praktis/integrasi-linear/)). **Proyek** mengelompokkan tiket menuju tujuan bersama secara lokal.
 
 ## Buat tiket
 
-### Dari UI
+- **Di aplikasi:** buka **Tiket** di sidebar, klik **Tiket baru**, masukkan **Judul** (wajib) plus **Deskripsi** markdown opsional, **Status** (`To do` atau `Backlog`), **Prioritas**, **Penerima tugas** (orang, agen, atau tim), dan **Proyek**, lalu klik **Buat**. Aktifkan **Buat lagi** untuk entri cepat.
+- **Dari agen:** minta di space (mis. *"Buat tiket untuk memperbaiki timeout login pada koneksi lambat"*). Agen memanggil `create_ticket` dan meminta persetujuan.
 
-1. Klik **Tiket** di bilah sisi ruang kerja.
-2. Tekan **Tiket baru**.
-3. Isi:
-   - **Judul** — ringkasan singkat. Hanya kolom ini yang wajib diisi.
-   - **Deskripsi** — markdown, dengan bilah alat pemformatan.
-   - **Status** — **To do** (bawaan) atau **Backlog**.
-   - **Prioritas** — tidak ada, mendesak, tinggi, sedang, atau rendah.
-   - **Penerima tugas** — diri Anda sendiri atau agen mana pun di ruang kerja.
-   - **Proyek** — pengelompokan opsional.
-4. Tekan **Buat**, atau aktifkan **Buat lagi** lebih dulu agar dialog tetap
-   terbuka untuk entri cepat.
+## Perbarui, beri label, tautkan, dan hapus tiket
 
-### Dari agen
+- **Status:** ubah dari rail properti, menu klik kanan, atau bilah mengambang multi-pilih. Buka kembali tiket **Selesai** atau **Dibatalkan** kapan saja. (Hanya agen yang menetapkan **Gagal**; lihat [Konfigurasi agen dan siklus hidup tiket](/id-ID/panduan-pengguna/referensi/konfigurasi-agen/#siklus-hidup-tiket).)
+- **Label:** pilih satu atau lebih baris melalui kotak centang di daftar tiket, buka **Label** di bilah mengambang, lalu pilih label (atau **Hapus label**). Agen dapat membuat label baru.
+- **Relasi:** pada kartu **Relasi** tiket (atau klik kanan → **Hubungkan ke**), tambahkan **Sub-isu dari…**, **Induk dari…**, **Diblokir oleh…**, **Memblokir…**, **Terkait dengan…**, atau **Duplikat dari…**.
+- **Pull request:** tautkan PR yang terbuka dari kartu **Pull request tertaut**.
+- **Kolaborator:** tambahkan agen yang terlibat dari **Tambah kolaborator** (hanya mencatat partisipasi; tidak memberi akses).
+- **Hapus:** gunakan **Hapus tiket** di rail properti, menu klik kanan, atau bilah mengambang.
 
-Minta agen di sebuah space:
-
-> Buat tiket untuk memperbaiki masalah timeout login pada koneksi lambat.
-
-Ini memanggil alat `create_ticket`, yang meminta persetujuan Anda sebelum berjalan.
-
-## Perbarui status tiket
-
-Ubah dari baris **Status** di bilah properti tiket, submenu **Status** pada menu klik kanan tiket, atau chip **Status** pada bilah mengambang setelah Anda memilih beberapa tiket.
-
-Anda dapat memindahkan tiket ke status apa pun yang tercantum di pemilih, termasuk membuka kembali tiket **Selesai** atau **Dibatalkan**. Hanya agen yang menandai tiket **Gagal**. Agen terikat pada siklus hidup dalam [Referensi siklus hidup tiket](/id-ID/panduan-pengguna/referensi/siklus-hidup-tiket/).
-
-Perubahan status memancarkan peristiwa domain yang dapat memicu pipeline. Lihat [Siapkan pemicu pipeline](/id-ID/panduan-pengguna/panduan-praktis/pemicu-pipeline/).
-
-## Tetapkan tiket
-
-1. Buka tiket.
-2. Di bilah properti, tetapkan **Penerima tugas** ke diri Anda sendiri atau ke agen.
-
-:::caution[Menugaskan tidak memulai pekerjaan apa pun]
-Penugasan mencatat kepemilikan. Untuk membuat agen bekerja, kirimkan pesan kepadanya di space (lihat [Delegasikan pekerjaan ke agen](/id-ID/panduan-pengguna/panduan-praktis/delegasikan-tiket/)), atau berikan pipeline pemicu **Tiket ditugaskan**.
+:::note[Pelacak eksternal]
+Menghapus tiket yang tersinkron hanya menghapusnya secara lokal; tiket itu dapat muncul kembali pada sinkronisasi berikutnya kecuali dihapus di pelacak eksternal.
 :::
 
-## Tambahkan label
+## Delegasikan pekerjaan ke agen atau tim
 
-Label diterapkan dari daftar tiket, bukan dari satu tiket.
+Menetapkan tiket ke agen individual hanya mencatat kepemilikan. Untuk memulai pekerjaan:
 
-1. Arahkan kursor ke baris di daftar tiket lalu centang kotaknya. Centang
-   sebanyak yang Anda perlukan; bilah mengambang muncul begitu ada yang dipilih.
-2. Di bilah itu, buka chip **Label**.
-3. Pilih sebuah label. Label ditambahkan ke setiap tiket terpilih yang belum memilikinya; label yang sudah ada tidak pernah dihapus. **Hapus label** menghapus semuanya. Pemilih mencantumkan label yang sudah ada pada tiket mana pun di ruang kerja; agen dapat menambahkan nama baru.
+1. Buka (atau buat) sebuah space dan `@`-mention agen tersebut.
+2. Rujuk tiket dengan `#` (penyusun pesan melengkapi tiket secara otomatis) dan jelaskan apa yang ingin Anda kerjakan.
 
-## Tautkan tiket
+Menetapkan tiket ke **tim** memicu pemimpin tim secara otomatis, yang mendelegasikan sub-tugas kepada anggota.
 
-Relasi berada di kartu **Relasi** tiket pada bilah properti, atau di balik
-**Hubungkan ke** pada menu klik kanan daftar.
+Agen juga dapat membagi pekerjaan sendiri dengan `delegate_task`, yang membuat tiket anak yang ditetapkan kepada agen lain. Saat tiket anak itu selesai, gagal, atau dibatalkan, agen induk ikut dibangunkan. Server menerapkan kedalaman maksimum **3**, memblokir siklus, dan membatasi otonomi serta anggaran.
 
-1. Buka tiket dan temukan kartu **Relasi**.
-2. Tekan tombol tambah miliknya dan pilih relasinya: **Sub-isu dari…**, **Induk dari…**, **Diblokir oleh…**, **Memblokir…**, **Terkait dengan…**, atau **Duplikat dari…**.
-3. Pilih tiket target.
+## Mengatur pekerjaan dengan proyek
 
-Setiap relasi yang tercantum membuka tiket tertaut saat diklik dan dapat dihapus saat disorot kursor.
+Proyek adalah pengelompokan khusus Control Center (tidak disinkronkan ke Linear).
 
-## Tautkan pull request
+1. Perluas **Tiket** di sidebar dan klik **Proyek baru**.
+2. Masukkan **Nama proyek**, **Deskripsi** opsional, dan **Warna**, lalu klik **Buat proyek**.
+3. Tetapkan tiket satu per satu melalui **Proyek** di rail properti tiket atau menu klik kanan (satu tiket hanya boleh berada dalam paling banyak satu proyek), atau klik **Tiket baru** di ikhtisar proyek.
 
-Pada kartu **Pull request tertaut** di bilah properti, tekan **Tautkan pull request** dan pilih pull request yang terbuka.
+Setiap ikhtisar proyek menampilkan bilah kemajuan selesai-dari-total dan tiket yang dikelompokkan berdasarkan status. Gunakan menu `…` untuk **Tandai selesai** / **Tandai aktif**, **Arsipkan** / **Pulihkan**, **Edit proyek**, atau **Hapus proyek** (tiket tetap tidak dikelompokkan dalam proyek). Agen mengelola tiket, bukan proyek.
 
-## Tambahkan kolaborator
-
-Kolaborator adalah daftar pada tiket: siapa yang terlibat dan dalam kapasitas apa. Mereka tidak memberikan akses ke apa pun.
-
-1. Buka tiket.
-2. Tekan kontrol tambah orang di kartu **Tambah kolaborator**.
-3. Pilih agen.
-
-Untuk memasukkan agen ke dalam percakapan, tambahkan sebagai peserta dari header space; lihat [Space](/id-ID/panduan-pengguna/panduan-praktis/space/).
-
-## Hapus tiket
-
-Gunakan **Hapus tiket** di bagian bawah bilah properti, di menu klik kanan, atau
-pada aksi hapus di bilah mengambang setelah memilih beberapa tiket.
-
-:::caution[Penghapusan hanya bersifat lokal]
-Tiket yang berasal dari pelacak eksternal tidak dihapus di sana, sehingga tiket itu dapat muncul kembali pada sinkronisasi berikutnya. Sub-isunya tetap ada, sebagai tiket tingkat atas.
+:::note[Orkestrasi]
+Menyetujui rencana di [Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/) secara otomatis membuat proyek dan menempatkan tiket induknya di sana.
 :::
 
 ## Panduan terkait
 
-- [Delegasikan pekerjaan ke agen](/id-ID/panduan-pengguna/panduan-praktis/delegasikan-tiket/)
-- [Atur pekerjaan dengan proyek](/id-ID/panduan-pengguna/panduan-praktis/proyek/)
-- [Chat dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/)
-- [Referensi siklus hidup tiket](/id-ID/panduan-pengguna/referensi/siklus-hidup-tiket/)
+- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
+- [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
+- [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/)
+- [Linear dan pelacak eksternal](/id-ID/panduan-pengguna/panduan-praktis/integrasi-linear/)
 
 ## Konsep terkait
 
-- [Tiket](/id-ID/panduan-pengguna/konsep/tiket/)
-- [Peristiwa domain](/id-ID/panduan-pengguna/referensi/peristiwa-domain/#tiket)
+- [Tiket, pipeline, dan orkestrasi](/id-ID/panduan-pengguna/konsep/tiket/)

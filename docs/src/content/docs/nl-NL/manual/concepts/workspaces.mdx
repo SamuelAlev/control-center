@@ -1,66 +1,49 @@
 ---
-title: Werkruimtes en isolatie
-description: Waarom een werkruimte een harde tenantgrens is, wat erin leeft, wat op de server gedeeld wordt en hoe werkruimtes worden aangemaakt, verwijderd en verplaatst.
+title: Werkruimtes en multiplayer
+description: Waarom elk project in een eigen geïsoleerde database leeft, hoe mensen en agenten als gelijkwaardige actoren samenwerken, en hoe aanwezigheid verschilt van opgeslagen gegevens.
 slug: nl-NL/handleiding/concepten/werkruimtes
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Wat is een werkruimte?
-
-Een werkruimte is de isolatietenant op het hoogste niveau in Control Center. Hij groepeert agenten, repositories, ruimtes, tickets, geheugen, pipelines en leden in één begrensde context. Alles wat binnen een werkruimte gebeurt, blijft erbinnen.
-
-Een typische werkruimte komt overeen met één project of één codebase. Je kunt aparte werkruimtes hebben voor "api-service", "frontend-v2" en "infrastructure".
+Een **werkruimte** is de grens rond één project of codebase (bijvoorbeeld `api-service` of `frontend-v2`). Alles binnen haar (agenten, repositories, ruimtes, documenten, tickets, geheugen, pipelines en leden) blijft volledig gescheiden van elke andere werkruimte.
 
 ## Eén werkruimte, één database
 
-Elke werkruimte bewaart zijn gegevens in een eigen databasebestand op de server: agents, repositories, spaces en hun gesprekken, tickets en projecten, geheugen, pipelines en hun runs, pull-requeststatus, run-logboeken, leden, uitnodigingen en repositorytoegangen. De map van de werkruimte op de server bevat ook zaken die geen databaserij zijn, zoals space-worktrees, agent- en skillbestanden en chatbotreferenties. De codeindex en een cache van forgegegevens staan naast de database als afzonderlijke bestanden; beide worden opnieuw opgebouwd als ze ontbreken en zijn uitgesloten van back-ups.
+Op schijf heeft elke werkruimte haar eigen SQLite-databasebestand en map op de server. Codeindexen en forge-caches staan ernaast en worden automatisch opnieuw opgebouwd (en zijn uitgesloten van back-ups).
 
-Omdat de grens een bestand is, is isolatie structureel in plaats van een filter dat iemand moet onthouden. Elke bewerking noemt de werkruimte waarop ze werkt; er bestaat geen impliciete "huidige werkruimte" op de server. Een id dat bij een andere werkruimte hoort, wordt geweigerd en nooit stilzwijgend beantwoord. Agents in de ene werkruimte kunnen geen berichten sturen naar agents in een andere, het geheugen van een andere werkruimte niet lezen en de tickets ervan niet zien.
+Omdat isolatie wordt afgedwongen door afzonderlijke bestanden in plaats van een queryfilter, vereist elke serverbewerking een expliciete `workspace_id`. Een agent in de ene werkruimte kan nooit het geheugen van een andere werkruimte lezen, haar agenten berichten sturen of haar tickets zien. Dezelfde repomap aan twee werkruimtes toevoegen maakt twee onafhankelijke kopieën.
 
-Repositories worden per werkruimte toegevoegd. Dezelfde checkout in twee werkruimtes registreren maakt twee onafhankelijke repositories, elk met een eigen codeindex en eigen toegangsrechten. Zie [Repo's aan een werkruimte toevoegen](/nl-NL/handleiding/gidsen/repos-toevoegen/).
+**Wat server-breed blijft:** de werkruimtelijst, gebruikersaccounts, voorkeuren en gekoppelde apparaten, je persoonlijke nieuwsfeed, de vloot-taakwachtrij en installatiebrede instellingen (SSO- en beheerd-beleidsplafonds).
 
-## Lidmaatschap geeft toegang, niet de koppelingssleutel
+## Werkruimtes aanmaken, exporteren en verwijderen
 
-Het bezitten van een apparaatreferentie authenticeert een _apparaat_. Het machtigt niets binnen een werkruimte. Elke operatie met werkruimtescope bepaalt de lidmaatschapsrol van de aanroeper in die werkruimte, en operaties die repo-inhoud blootstellen controleren daarnaast de toegang per repo van de aanroeper. Een geldige koppelingssleutel zonder lidmaatschap krijgt `Not a member of this workspace`.
+Alleen de **servereigenaar** maakt werkruimtes aan (een werkruimtebeheerder kan dat niet). De maker wordt de **eigenaar** van de werkruimte. Elke nieuwe werkruimte begint met zes agenten (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), ingebouwde pipelines en startevaluatiesuites.
 
-Zie [Multiplayer](/nl-NL/handleiding/concepten/multiplayer/) voor rollen en aanwezigheid, en [Leden uitnodigen en beheren](/nl-NL/handleiding/gidsen/leden-beheren/) voor de stapsgewijze uitleg.
+Omdat een werkruimte één databasebestand is, is exporteren en verplaatsen een bestandskopie (alleen databases, zie [Back-up maken en herstellen](/nl-NL/handleiding/gidsen/back-uppen-en-herstellen/)). Alleen de **eigenaar** van de werkruimte kan een werkruimte verwijderen.
 
-## Wat de server over werkruimtes heen deelt
+## Mensen en agenten als gelijkwaardige actoren
 
-Een paar zaken zijn echt serverbreed en staan buiten elke werkruimte:
+Elke actie (berichten, tickets, beoordelingen, plannen, auditlogs) wordt toegeschreven aan een specifiek persoon of een specifieke agent, nooit aan een gedeeld generiek account.
 
-- de lijst met werkruimtes, met de naam, het logo en de eigenaar van elke werkruimte;
-- personen, hun voorkeuren en gekoppelde apparaten: één persoon is één account over alle werkruimtes heen;
-- de nieuwsfeed, die per persoon is, zodat een feed die je toevoegt je door elke werkruimte heen volgt;
-- de wachtrij van de vloot die jobs uitdeelt aan workers;
-- installatiebrede instellingen, zoals SSO-verbindingen en beheerde actiebeleidsregels, die de beveiligingen van een werkruimte alleen maar kunnen aanscherpen.
+- **Koppelsleutel versus lidmaatschap:** een koppelsleutel authenticeert een *apparaat*; **lidmaatschap van de werkruimte** (en repositorytoegang) bepaalt wat die gebruiker kan zien en doen.
+- **Twee samenwerkingsbanen:**
+  - **Live aanwezigheid (alleen in het geheugen):** wie online is, waar die zich bevindt, en typindicatoren verlopen na enkele gemiste heartbeats en worden nooit op schijf opgeslagen. Locaties respecteren de zichtbaarheid van de repository.
+  - **Duurzame records (database):** berichten, tickets en notities lossen gelijktijdige bewerkingen op via de **volgorde van ontvangst door de server** (last-writer-wins; ticketbewerkingen worden per veld samengevoegd).
 
-Analyses tonen één werkruimte tegelijk; de werkruimtekiezer en de werkruimtewisselaar zijn de enige plekken die er meerdere tonen.
+## Volgen, bijsturen, overnemen en teruggeven
 
-## Een werkruimte aanmaken
+- **Volgen:** klik op de avatar van een teamgenoot om hun weergave te volgen totdat je naar elders navigeert of van werkruimte wisselt.
+- **Bijsturen:** een bericht naar een lopende agent sturen zet het in de wachtrij voor de volgende beurtgrens in plaats van de run te doden. (Bijsturen van de run van iemand anders vereist schrijfrechten op de repository.)
+- **Overnemen:** pauzeert elke actieve run in het gesprek bij de eerstvolgende schone beurtgrens (Claude Code-runs stoppen in plaats daarvan) en blokkeert nieuwe runs over herstarts heen, zodat je de worktree veilig kunt bewerken.
+- **Teruggeven:** hervat gepauzeerde runs met een samenvatting van wat er in de worktree is veranderd (houder of werkruimtebeheerder).
 
-Alleen de [serverbeheerder](/nl-NL/handleiding/concepten/autorisatie/#de-serverbeheerder) kan een werkruimte aanmaken. Een werkruimte-admin of -eigenaar kan er geen andere aanmaken. Wie nog in geen werkruimte zit, ziet **Je zit nog niet in een werkruimte**, wat hem vraagt de serverbeheerder een werkruimte te laten aanmaken of een werkruimte-admin hem te laten uitnodigen.
+## Gerelateerde gidsen
 
-De maker wordt de eigenaar van de werkruimte. Elke nieuwe werkruimte wordt daarna gevuld met:
-
-- een **CEO-agent** plus vijf specialisten, `qa`, `architect`, `engineer`, `librarian` en `content-synthesizer`, die aan de CEO rapporteren;
-- de **ingebouwde pipelines** en hun triggers;
-- de **starter-evalsuites**.
-
-De vooraf aangemaakte agents hebben geen adapter of model ingesteld. Kies ze per agent bij **Instellingen → Werkruimte → Agenten**. Zie [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/).
-
-## Verwijderen, exporteren en verplaatsen
-
-Alleen de **eigenaar** van de werkruimte kan haar verwijderen. Verwijderen haalt de database en de map van de werkruimte meteen weg en kan niet ongedaan worden gemaakt. Geplande back-ups van de werkruimte blijven achter, zodat de serverbeheerder ze kan ophalen of verwijderen.
-
-Omdat een werkruimte uit één bestand bestaat, is verplaatsen een bestandsbewerking: een admin exporteert een consistente kopie terwijl de server blijft draaien, en de serverbeheerder importeert die in deze installatie of in een andere. Back-ups, exports en imports bevatten alleen de database, niet de rest van de map van de werkruimte. Zie [Back-up maken en herstellen](/nl-NL/handleiding/gidsen/back-uppen-en-herstellen/) en [Wat een back-up niet bevat](/nl-NL/handleiding/referentie/backup/#wat-een-back-up-niet-bevat).
+- [Leden en werkruimtetoegang](/nl-NL/handleiding/gidsen/leden-beheren/)
+- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
+- [Back-uppen en herstellen](/nl-NL/handleiding/gidsen/back-uppen-en-herstellen/)
 
 ## Gerelateerde concepten
 
-- [Multiplayer](/nl-NL/handleiding/concepten/multiplayer/): lidmaatschap, rollen en rechten per repo — de toegangskant van isolatie
-- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/): agenten horen bij precies één werkruimte
-- [Geheugen en kennis](/nl-NL/handleiding/concepten/geheugen-en-kennis/): geheugen is werkruimtegebonden
-- [Architectuur](/nl-NL/handleiding/concepten/architectuur/): waar de databases zitten in de client/server-splitsing
-- [Back-uppen en herstellen](/nl-NL/handleiding/gidsen/back-uppen-en-herstellen/): een momentopname maken, een werkruimte verplaatsen, kopieën elders bewaren
-- [Backup, export en import](/nl-NL/handleiding/referentie/backup/): elke bewerking, route, manifestveld en limiet
-- [Repos toevoegen aan een werkruimte](/nl-NL/handleiding/gidsen/repos-toevoegen/): een checkout in een werkruimte registreren
+- [Rechten, rollen en SSO](/nl-NL/handleiding/concepten/autorisatie/)
+- [Architectuur en uitrol](/nl-NL/handleiding/concepten/architectuur/)

@@ -1,68 +1,44 @@
 ---
 title: Eval-uri și calitate
-description: Suitele eval și campaniile de skill-uri fixate pe revizii și cum să le interpretezi dovezile.
+description: Cum măsoară suitele de evaluare pe o singură sarcină și campaniile de skill-uri fixate pe revizii comportamentul agenților și cum să citești dovezile lor în siguranță.
 slug: ro-RO/manual/concepte/eval-uri-si-calitate
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Observabilitate → Calitate** conține atât suite eval pentru o singură sarcină,
-cât și campanii de skill-uri în perechi. O campanie de skill-uri măsoară un
-pachet așa cum este folosit de un anumit model și un anumit harness, nu calitatea
-Markdown-ului lui în sine.
+**Observabilitate → Calitate** urmărește două tipuri de verificări ale calității: **suite eval** pe o singură sarcină și **campanii de evaluare a skill-urilor** asociate.
 
 ## Suite eval
 
-O **suită eval** este o definiție, la nivelul spațiului de lucru, a unei sarcini
-de rulat împotriva unui agent: un prompt, un agent țintă și un mod, o
-configurare opțională, o fixture opțională cu un SHA fixat și o listă de
-evaluatori. Evaluatorii sunt determiniști în primul rând; un judecător LLM cu
-rubrică acoperă ceea ce verificările respective nu pot exprima.
-
-Cinci suite de pornire sunt inițializate la crearea unui spațiu de lucru. Ele acoperă propuneri de orchestrare, o revizuire care găsește un bug plantat, modul Plan care rămâne doar-citire, modul Plan care produce un plan și un ciclu dus-întors al unui tichet. Spațiile de lucru mai vechi nu sunt completate retroactiv.
-
-Fila Calitate listează fiecare suită cu rulările recente. Serverul nu poate executa o suită: **Rulează** se încheie cu „Nu s-a putut rula suita”.
+O **suită eval** definește un test repetabil împotriva unui agent: prompt, agentul și modul țintă, un fixture opțional fixat la un SHA și graderi (verificări deterministe întâi, apoi un judecător LLM cu rubrică pentru restul). Spațiile de lucru noi primesc cinci suite de pornire care acoperă propuneri de orchestrare, revizuiri de descoperire a bug-urilor, modul plan doar-citire, ieșirea planului și ciclurile de tichete. *(Notă: serverul nu poate rula în prezent suitele direct — clic pe **Rulează** raportează `"Couldn't run the suite"`.)*
 
 ## Campanii de skill-uri
 
-O campanie compară două grupuri în cadrul aceleiași sarcini și configurații de
-execuție. Candidatul este absent, disponibil în mod normal, încărcat explicit sau
-comparat cu o revizie anterioară ori cu un inventar fix de skill-uri ambientale.
-Acestea răspund la întrebări diferite; încărcarea forțată este un diagnostic, nu
-un scor pentru descoperirea normală. [Ghidul skill-urilor](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/#evaluează-un-skill)
-explică cum să alegi o comparație și să autorizezi o rulare cu buget.
+O **campanie de skill-uri** măsoară dacă un pachet de skill chiar ajută un anumit model și harness pe un corpus de sarcini, fixată la **hash-ul întregului pachet** (`SKILL.md`, scripturi, referințe, resurse) plus corpusul, adaptorul, furnizorul și modelul. Modificarea oricărui fișier din skill invalidează dovezile anterioare.
 
-Dovezile aparțin unui **hash exact al întregului pachet**: `SKILL.md`, metadate, scripturi, referințe și resurse. Serverul fixează și corpusul, adaptorul, furnizorul și modelul. Editarea unei referințe invalidează dovezile curente chiar dacă `SKILL.md` a rămas neschimbat. Un alias de model înregistrează ce s-a cerut, nu ponderile imuabile ale furnizorului.
+- **Brațe asociate:** compară candidatul *absent*, *disponibil*, *încărcare forțată* (doar diagnostic), *versiunea anterioară față de cea curentă* sau *compoziție* cu o linie de bază identică, cu context, director home și fixture proaspete pentru fiecare încercare.
+- **Nouă corpusuri livrate:** sarcini pilot locale care acoperă utilitatea, rutarea, siguranța, transferul și compoziția (nu un benchmark public).
+- **Progres și recuperare:** supraviețuiește reconectărilor; anularea păstrează rezultatele parțiale; repornirile serverului marchează lucrul neterminat ca *întrerupt*, în loc să cheltuie credite în tăcere.
 
-Fiecare încercare primește context, home și stare de fixture proaspete. Grupurile în perechi folosesc aceeași politică și aceleași condiții de sarcină, cu excepția intervenției declarate asupra skill-ului. Ținta absentă înseamnă că metadatele și fișierele candidatului nu sunt disponibile, nu că toate instrucțiunile sau skill-urile de fundal au fost eliminate.
+## Citirea conservatoare a dovezilor
 
-Progresul rezistă reconectărilor; anularea păstrează rezultatele parțiale, iar o repornire marchează lucrul neterminat ca întrerupt, în loc să repete în tăcere apelurile plătite.
+- **Rezultatele bat afirmațiile:** verificatorii independenți controlează artefactele rezultate și comportamentul, nu auto-raportarea agentului.
+- **Încărcarea ≠ utilitatea:** citirea unui fișier de skill nu dovedește că modelul a urmat-o.
+- **Repetările ≠ sarcini noi:** eșantioanele mici, rulările parțiale sau cheltuiala necunoscută produc *Nicio decizie (dovezi insuficiente)* — nu trata niciodată rezultatele neconcludente drept dovadă de siguranță sau de îmbunătățire.
+- **Verifică regresiile individuale:** câștigurile agregate pot ascunde sarcini defecte sau efecte secundare. Scanarea de securitate, siguranța la rulare și utilitatea sunt trei verificări separate.
+- **Nu combina niciodată configurații incompatibile:** rezultatele se aplică doar modelului, harness-ului, politicii, fixture-ului și setului de skill-uri exacte testate.
 
-## Citește dovezile cu prudență
+## Izolare și limite
 
-- **Rezultatele decid corectitudinea.** Verificatori independenți controlează artefactele și comportamentul rezultat, nu afirmația agentului că a reușit.
-- **Încărcarea și utilitatea sunt lucruri diferite.** Citirea unui fișier nu dovedește că modelul i-a urmat instrucțiunile; accesul neobservabil rămâne necunoscut.
-- **Păstrează linia de referință potrivită.** O rulare reușită a candidatului, singură, nu stabilește un beneficiu. Numără skill-urile ignorate, încercările eșuate și costurile lor; nu păstra doar cea mai bună reîncercare.
-- **Repetările nu sunt sarcini noi.** Eșantioanele mici, acoperirea lipsă, deriva de identitate și cheltuielile necunoscute nu pot justifica adoptarea unei revizii. O campanie finalizată poate rămâne neconcludentă; faptul că nu arată o îmbunătățire nu este dovadă de echivalență sau regresie.
-- **Inspectează regresiile individuale.** Câștigurile agregate nu trebuie să ascundă o sarcină afectată sau un efect secundar neautorizat. Scanarea de securitate, siguranța la rulare și utilitatea sunt dovezi separate.
-- **Nu pune la un loc rezultate incompatibile.** Un alt model, harness, politică, fixture sau combinație de skill-uri este o altă configurație.
+- Suportat pe **harness-ul încorporat** și pe **Claude CLI** (nu pe workerii de flotă sau pe Windows).
+- Fiecare încercare rulează într-un guest izolat, fără rețea și fără acces în afara fixture-ului său; fără izolare, rularea este refuzată (macOS nu are o cotă strictă de memorie; Linux necesită bubblewrap).
+- Exporturile de dovezi sunt redactate și limitate (`256 KiB` per încercare, `16 MiB` per export). Verificările sintetice de siguranță nu suprascriu carantina și nu certifică un skill ca sigur.
 
-Corpusurile de sarcini incluse sunt nouă piloți scriși local, care acoperă utilitatea, rutarea și siguranța pentru câteva familii de skill-uri, precum și transferul pe seturi ținute deoparte și compoziția. Alege unul care se potrivește scopului skill-ului. Ele nu sunt un benchmark public și nici dovadă că vreun skill instalat este util.
+## Ghiduri conexe
 
-## Limite de execuție și de dovezi
-
-- Adaptoarele **harness-ul încorporat** și **Claude CLI** sunt suportate. Workerii de flotă și Windows nu sunt.
-- Fiecare încercare rulează într-un guest izolat, fără rețea și fără acces în afara fixture-ului său; acreditările furnizorului rămân pe server. O gazdă fără izolare refuză să ruleze, în loc să revină la un shell de gazdă. Pe macOS **nu impune o cotă strictă de memorie**; Linux necesită bubblewrap.
-- Claude CLI rulează cu propriile unelte și skill-uri ambiente dezactivate, ajungând în guest doar prin puntea Control Center. O versiune schimbată a CLI-ului sau o suprafață de unelte modificată invalidează încercarea.
-- Dovezile din încercări sunt redactate și limitate la 256 KiB; un export este limitat la 16 MiB și nu este o reluare completă a surselor private.
-- Verificările sintetice de siguranță nu dovedesc rezistența la exfiltrare reală, nu anulează o carantină și nu certifică un skill drept sigur.
+- [Skill-uri și memorie a spațiului de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/)
+- [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
 
 ## Concepte conexe
 
-- [Modelul agenților](/ro-RO/manual/concepte/modelul-agentilor/): configurația
-  pe care o fixează o suită
-- [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/): izolarea și
-  limitele de autoritate
-- [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/): cadranul de autonomie
-- [Gestionează costurile și bugetele](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/): cheltuielile
-  înregistrate alături de o rulare
-- [Citește Observabilitatea](/ro-RO/manual/ghiduri-practice/observabilitate/): unde se află fila **Calitate**
+- [Cum lucrează agenții](/ro-RO/manual/concepte/modelul-agentilor/)
+- [Sandboxuri și guardrail-uri](/ro-RO/manual/concepte/sandbox-si-securitate/)

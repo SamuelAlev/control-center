@@ -1,135 +1,62 @@
 ---
-title: Einem Agenten eine Testmaschine geben
-description: Gib einem Agenten einen Wegwerf-Browser, einen Desktop, einen Android-Emulator oder einen iOS-Simulator — live mitverfolgt, und die Steuerung kannst du übernehmen.
+title: Teste auf Wegwerf-Maschinen (Rigs)
+description: Gib Agenten einen Wegwerf-Browser, einen Linux-Desktop, einen Android-Emulator, einen iOS-Simulator oder eine Terminal-VM, die du live beobachten und übernehmen kannst.
 slug: de-DE/handbuch/anleitungen/rigs-nutzen
-sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
+sourceHash: 955f7ebad2aab5faca958418f1e3bb966f240305
 ---
 
-Ein **Rig** ist eine Wegwerfmaschine, die ein Agent öffnet, wenn er etwas wirklich ausprobieren muss: eine Seite laden, eine Desktop-App durchklicken, auf einem Telefon herumtippen. Du kannst in Echtzeit zusehen und die Steuerung jederzeit übernehmen. Warum Rigs so gebaut sind, steht unter [Rigs und Kapseln](/de-DE/handbuch/konzepte/rigs/).
+Ein **Rig** ist eine Wegwerf-Maschine, die ein Agent öffnet, um Software wirklich zu testen: eine Web-App laden, sich durch eine Desktop-Oberfläche klicken oder durch einen Mobil-Build tippen. Du kannst jederzeit live zusehen und die Steuerung übernehmen.
 
-## Einmal einrichten
+## Einmalige Einrichtung
 
-Rigs laufen auf dem Rechner, der `cc_server` hostet — auf demselben Rechner, nicht auf dem, den du gerade ansiehst. **Einstellungen → Server → Rigs** zeigt, was dein Server starten kann, und jeden Rechner, der gerade läuft.
+Rigs laufen auf dem Rechner, der `cc_server` hostet. Prüfe Verfügbarkeit und laufende Maschinen unter **Einstellungen → Server → Rigs**.
 
-| Oberfläche | Läuft auf | Einrichtung |
-|---|---|---|
-| **Terminal (VM)** | Eine microVM, die ein gepinntes Ubuntu-Image bootet | Keine — das Image wird beim ersten Gebrauch automatisch geholt |
-| **Browser (VM)** | Eine microVM, die ein gepinntes Debian-Image bootet; Chromium, Firefox oder WebKit werden beim ersten Gebrauch installiert | Keine — dasselbe |
-| **Computer (VM)** | QEMU mit einem Linux-Desktop-Image, das Chromium, Firefox, WebKit und eine CLI-Baseline im Stil eines von GitHub gehosteten Runners mitbringt | Installiere QEMU (`brew install qemu`), dann unter **Einstellungen → Server → Rigs** ein Desktop-Image **Herunterladen** oder **Importieren** |
-| **Android** | Googles Android-Emulator | Android-SDK installieren, ein AVD anlegen und starten (unten) |
-| **iOS-Simulator** | CoreSimulator auf dem Server-Mac | Xcode und die angeforderte iOS-Runtime installieren, dann die Automatisierungs-Bridge unter **Einstellungen → Server → Rigs** installieren |
+| Maschine | Läuft auf | Einrichtung |
+| --- | --- | --- |
+| **Terminal (VM)** | Ubuntu-MicroVM | Keine (wird beim ersten Gebrauch automatisch heruntergeladen) |
+| **Browser (VM)** | Debian-MicroVM (Chromium, Firefox, WebKit) | Keine (wird beim ersten Gebrauch automatisch heruntergeladen) |
+| **Computer (VM)** | QEMU-Linux-Desktop | `brew install qemu`, danach ein Image in den Rigs-Einstellungen **Herunterladen** oder **Importieren** |
+| **Android** | Android-Emulator | Android SDK installieren, ein AVD anlegen und starten (bei Bedarf `ANDROID_HOME` exportieren) |
+| **iOS-Simulator** | CoreSimulator (macOS) | Xcode und die Runtime installieren, dann auf **iOS-Automatisierungs-Bridge installieren** klicken |
 
-Der erste Start jeder Art lädt sein Image herunter; spätere Maschinen sind in wenigen Sekunden bereit.
+## Eine Maschine öffnen und steuern
 
-Installiere für **Android** Android Studio (oder die SDK-Tools für die Kommandozeile), füge im **Geräte-Manager** ein virtuelles Gerät hinzu und starte es. Die Seite Rigs meldet dann Android als verfügbar oder sagt dir, welcher Schritt fehlt. Wenn du `cc_server` aus einer Shell startest, die das SDK nicht sieht, exportiere es:
+1. Öffne in einem Bereich oder auf einer PR-Seite das Menü `+` des Editors → **Computer**.
+2. Wähle **Computer**, **Chromium**, **Firefox**, **WebKit**, **Android**, **iOS-Simulator** oder **Terminal**.
+3. Klicke auf **Maschine starten**.
 
-```sh
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-```
+Tabs starten bei der Wiederherstellung des Layouts nie automatisch. Beim Schließen eines Tabs wirst du gefragt, ob die Maschine weiterlaufen oder heruntergefahren werden soll. Der Standard-Tab für Browser, Android und iOS teilt sich die Maschine mit `browser_use`, `mobile_use` und `ios_use` (zusätzliche Tabs öffnen separate Vergleichsmaschinen). Bitte Agenten, `.apk`- oder Simulator-`.app`-Builds direkt aus dem Worktree zu installieren.
 
-Für **iOS** muss der Server unter macOS laufen, mit installiertem Xcode und einer iOS-Simulator-Laufzeit. Drücke als Server-Eigentümer auf der Seite Rigs auf **iOS-Automatisierungs-Bridge installieren**.
+Solange du die Steuerung hast (**Du hast die Steuerung**), können Agenten weiterhin Screenshots machen, aber verändernde Aktionen werden abgelehnt. Klicke auf **Maschine stoppen**, wenn du fertig bist.
 
-## Eine Maschine öffnen
+:::note[Wer zusehen und steuern kann]
+Zusehen erfordert Lesezugriff auf die Repos des Bereichs, Steuern Schreibzugriff (Mitglieder mit reinem Lesezugriff sehen **Nur ansehen**). Persönliche Terminal-Maschinen oder Maschinen mit deinen eigenen Forge-Anmeldungen können nur du steuern (sowie Läufe, die in deinem Namen handeln).
+:::
 
-1. Öffne in einem Bereich oder auf einer PR-Seite das Menü `+` des Editors.
-2. Wähle unter **Computer** zwischen **Computer**, **Chromium**, **Firefox**,
-   **WebKit**, **Android** oder **iOS-Simulator**.
-3. Drücke **Maschine starten**. Der Tab zeigt jede Startphase.
+## Zwischenablage und Dateien
 
-Der Tab gehört zur Unterhaltung, das Agenten-Tool auch. Ein Chromium-,
-Firefox- oder WebKit-Tab und `browser_use`, Android und `mobile_use`, oder
-der iOS-Simulator und `ios_use` sprechen dieselbe Standardmaschine an.
-Zusätzliche Plätze in der Oberfläche sind getrennte Vergleichsmaschinen;
-Agenten-Tools nutzen immer die Standardmaschine.
+- **Kopieren / Einfügen:** verwende unter macOS `Cmd+C`/`Cmd+V` (`Ctrl+C` sendet weiterhin ein Interrupt an Shells), unter Windows und Linux `Ctrl+C`/`Ctrl+V`. Einfügen *in* die Maschine ist standardmäßig erlaubt; Kopieren *heraus* fragt nach (10-Minuten-Freigabe oder **Immer erlauben** unter **Einstellungen → Server → Rigs → Zugriff auf die Zwischenablage**).
+- **Dateien hineinziehen:** Browser (VM) übernimmt einen echten Seiten-Drop; Computer (VM) speichert nach `~/Drops` und kopiert die Pfade; Terminals kopieren die Datei (oder das eingefügte Bild) und tippen deren Pfad.
+- **Dateien herausziehen:** funktioniert aus Computer (VM) heraus (ziehen außerhalb des Canvas oder im Dateimanager kopieren).
 
-Um einen mobilen Build zu testen, lass den Agenten ihn installieren: `mobile_use` nimmt eine `.apk`, und `ios_use` nimmt ein Simulator-`.app`-Verzeichnis, beides aus dem Worktree.
+## Netzwerkzugriff und eigene Images
 
-Ein Rig-Tab startet nie selbst eine Maschine, auch nicht, wenn dein Layout wiederhergestellt wird. Beim Schließen des Tabs wirst du gefragt, ob die Maschine weiterlaufen oder heruntergefahren werden soll.
+- **Ausgehender Browser-Verkehr:** Browser-VMs erreichen standardmäßig nur die Produktseite. Arbeitsbereich-Admins können Staging-Hosts (`api.example.com`, `*.example.com`) unter **Einstellungen → Server → Rigs → Ausgehender Browser-Verkehr (dieser Arbeitsbereich)** freigeben.
+- **Alle Hosts erlauben:** Der Server-Eigentümer kann das Schild-Symbol auf einem Rig anklicken (**Website-Berechtigungen → Alle Hosts erlauben → Uneingeschränkt neu starten**), um es zu entsperren (verwirft nicht gespeicherten Gast-Zustand).
+- **Eigene Images:** Admins können die Images für Terminal (VM) und Chromium Browser (VM) unter **Eigene Images (dieser Arbeitsbereich)** mit digest-fixierten Docker-Hub- oder GHCR-Referenzen (`@sha256:…`) überschreiben.
 
-## Die Maschine steuern
+## Terminal (VM) und Lebenszyklus
 
-Die Fläche gehört dir zum Tippen und Klicken, solange niemand sonst die exklusive Steuerung hält — oder wenn du sie hältst. Solange du diese Sperre hältst, lautet die Statusanzeige **Du hast die Steuerung**, der Agent darf weiter Screenshots machen, und der Server verweigert seine verändernden Aktionen. Alles, was du tust, wird auf deinen Namen festgehalten.
+Gekapselte Terminals zeigen ein Abzeichen **Gekapselte VM**, blockieren den Zugriff auf den Host, verweigern ausgehenden Netzwerkverkehr standardmäßig und erlauben `git push` nur für Terminals, die du geöffnet hast (Agenten-Rigs können nur abrufen). Auf Anfrage importieren sie Commits aus dem Gast zurück nach `refs/rigs/<id>/*`, ohne deinen Branch zu verschieben.
 
-Drücke **Maschine stoppen**, wenn du fertig bist.
-
-### Wer zusehen und wer steuern darf
-
-Eine Maschine, die in einem Space geöffnet ist, folgt den Repositories dieses Spaces, so wie der Space selbst (siehe [Bereiche folgen ihren Repositorys](/de-DE/handbuch/konzepte/autorisierung/#bereiche-folgen-ihren-repositorys)):
-
-- **Zusehen** braucht Lesezugriff auf den Space: einen Lesezugriff auf jedes Repository, das der Space freigibt, und deine eigene Forge-Anmeldung, die jedes davon lesen kann. Zusehen umfasst die Liste der Maschinen, den Bildschirm, den Ton, den Zustand des Browsers, ihre Ports sowie das Lesen ihrer Zwischenablage und Dateien.
-- **Steuern** braucht außerdem einen [Schreibzugriff](/de-DE/handbuch/konzepte/autorisierung/#code-ändern-braucht-den-schreibzugriff) auf diese Repositories. Steuern umfasst das Öffnen einer Maschine im Space, Tippen und Klicken, die Übernahme der Steuerung, Starten, Stoppen und Schließen, das Weiterleiten ihrer Ports, das Schreiben in ihre Zwischenablage, das Ablegen von Dateien darauf und die Nutzung des Mikrofons.
-
-Mit reinem Lesezugriff zeigt die Maschine **Nur ansehen**. Eine Maschine, die zu keinem Space gehört, erreicht keinen Worktree, und jedes Mitglied des Arbeitsbereichs kann sie ansehen und steuern.
-
-Eine Maschine, die die eigenen Anmeldungen einer Person trägt, gehört dieser Person zum Steuern: ihre Terminal-Maschine oder jede Maschine, die für sie geöffnet wurde und deren Netzwerkzugang einen Forge erreicht. Nur diese Person und Agentenläufe, die allein für sie handeln, können sie steuern. Workspace-Admins und der Serverinhaber heben das nicht auf. Andere, die der Space zulässt, dürfen sie weiterhin ansehen. Die Terminal-Maschine einer anderen Person erscheint für dich gar nicht, genau wie deren Terminal-Sitzungen.
-
-## Dinge hinein- und hinausbewegen
-
-**Kopieren und Einfügen.** Drückst du die Kopier-Kombination über der Fläche, landet alles, was die Maschine kopiert hat — Text, ein Bild, eine Dateiliste — auf deiner Zwischenablage. Einfügen schickt deine in die andere Richtung. Unter macOS ist die Kombination ⌘C/⌘V; ⌃C erreicht eine Shell im Gast weiter als Interrupt. Unter Windows und Linux nimmst du ⌃C/⌃V.
-
-Einfügen in ein Rig ist standardmäßig erlaubt. Herauskopieren fragt zuerst —
-eine zehnminütige Freigabe, oder **Immer erlauben** unter **Einstellungen →
-Server → Rigs → Zugriff auf die Zwischenablage**. Die beiden Richtungen sind
-unabhängig, und sie folgen dir, nicht dem Arbeitsbereich.
-
-**Dateien hineinziehen.** Lass sie irgendwo auf der Fläche fallen.
-
-- Auf dem **Browser (VM)** bekommt die Seite an der Stelle, an der du
-  loslässt, ein *echtes* Drop, eine Upload-Zone verhält sich also genau wie
-  bei einer lokalen Datei.
-- Auf dem **Computer (VM)** landen die Dateien in `~/Drops`, und ihre Pfade kommen in die Zwischenablage der Maschine, sodass ⌃V sie in einen Dateimanager oder ein Upload-Feld einfügt.
-- Auf einem **Terminal** wird die Datei hineinkopiert und ihr Pfad an der
-  Eingabeaufforderung getippt, bereit für einen Befehl. Ein *Bild* in ein
-  Terminal einzufügen macht dasselbe: es wird in der Maschine gespeichert,
-  und du bekommst den Pfad.
-
-**Dateien hinausziehen** geht vom Computer (VM). Du startest in der Maschine einen Drag einer Datei, führst den Zeiger aus der Fläche, und er wird ein echter Drag auf deinem Desktop. Dateien im Dateimanager der Maschine zu kopieren und bei dir einzufügen geht auch. Der Browser (VM) bietet das nicht.
-
-## Einem Browser Zugriff auf weitere Hosts geben
-
-Ein Browser-Rig erreicht nur die Produkt-Website, bis du weitere Hosts zulässt.
-
-- Damit jede Browser-Maschine des Arbeitsbereichs deine Staging-Seite oder einen anderen Host erreicht, fügt ein Workspace-Admin ihn unter **Einstellungen → Server → Rigs → Ausgehender Browser-Verkehr (dieser Arbeitsbereich)** hinzu, eine Zeile pro Host: `api.example.com` oder `*.example.com`. Neue Maschinen bekommen die Liste.
-- Um eine Maschine für jeden Host zu öffnen, nutzt der Server-Eigentümer **Alle Hosts zulassen**
-  (das Schild in der Werkzeugleiste der Maschine oder im Menü **Website-Berechtigungen** eines Browsers) und dann **Uneingeschränkt neu starten**. Der Neustart verwirft nicht committete Änderungen in der Maschine. Das funktioniert bei jedem gekapselten Rig.
-
-Dasselbe Menü **Website-Berechtigungen** beantwortet eine Seite, die nach Kamera, Mikrofon, Standort, Benachrichtigungen oder anderen Website-Berechtigungen fragt. Ein Agent kann sie ebenfalls beantworten.
-
-## Terminals in einem Rig
-
-Die Terminals in einem Bereich oder auf einer PR-Seite können statt auf dem eigenen Rechner des Servers in einem Rig laufen: Wähle unter **Computer** im Menü `+` **Terminal**. Das Panel zeigt dann das Badge **Gekapselte VM**.
-
-- Nichts, was du ausführst, erreicht den Host, und das Netzwerk ist standardmäßig gesperrt.
-- `git push` funktioniert in einem Terminal, das du geöffnet hast, mit deinem eigenen Forge-Zugang. Ein Rig, das ein Agent geöffnet hat, kann nur abrufen, aber nicht pushen.
-- Ein wiederhergestelltes gekapseltes Terminal zeigt **Shell öffnen**, statt beim Start
-  hochzufahren.
-- Dein Worktree auf dem Host bleibt maßgeblich. Commits, die du in einem Rig machst, werden auf Wunsch nach `refs/rigs/<id>/*` zurückgeholt; sie verschieben nie deinen Branch.
-- Ein Linux-Gast kann nicht für macOS bauen und kein `xcodebuild` ausführen. Wähle dafür das native Backend.
-
-Ein Dev-Server im Terminal (VM) wird automatisch an deine Maschine weitergeleitet: siehe [Ports aus einem Terminal weiterleiten](/de-DE/handbuch/anleitungen/vm-ports/).
-
-## Dein eigenes Image verwenden
-
-Ein Workspace-Admin kann das Terminal (VM) und den Chromium-Browser (VM) unter **Einstellungen → Server → Rigs → Eigene Images (dieser Arbeitsbereich)** auf andere Images verweisen, etwa um die Toolchain deines Projekts vorzuinstallieren. Neue Maschinen übernehmen es; laufende behalten ihres. Die Referenz muss ein Registry-Image sein. Pinne es per Digest (`@sha256:…`) und hoste es auf Docker Hub oder der GitHub Container Registry, deren Download-Hosts automatisch zugelassen werden. Was ein Image enthalten muss, steht in der [Rigs-Referenz](/de-DE/handbuch/referenz/rigs/#einstellungen-pro-arbeitsbereich).
-
-## Wenn ein Rig verschwindet
-
-- **Inaktiv**: nach 15 Minuten ohne Geschehen parkt ein Browser-, Desktop- oder Mobil-Rig und wacht bei der nächsten Aktion auf. Ein gekapseltes Terminal wartet 45 Minuten. Nach dem Doppelten des Leerlauf-Fensters schließt es.
-- **Zeitlimit**: jedes Rig hat eine harte Lebensdauer, die es nicht verlängern kann.
-- **Speicher**: braucht der Server Platz für ein neues Rig, schließt er das am längsten ungenutzte. Ein Rig, das jemand steuert, beobachtet oder in dem ein Terminal offen ist, wird nie genommen.
-
-Schließt ein gekapseltes Rig, wird seine Platte verworfen. Ein Android-Rig
-zu schließen löst nur die Verbindung zum Host-Emulator, es löscht ihn nicht.
-Ein iOS-Rig löscht das CoreSimulator-Gerät, das es angelegt hat. Hol vorher
-zurück, was du behalten willst.
+Rigs werden nach **15 Min.** Leerlauf geparkt (Terminals nach 45 Min.), schließen nach dem Doppelten dieses Zeitfensters und werden bei Speicherdruck nach dem LRU-Prinzip entfernt (am längsten ungenutzte zuerst, niemals solange sie beobachtet oder gesteuert werden). Beim Schließen werden die VM-Datenträger gelöscht, Android trennt sich vom Host-Emulator, und iOS löscht das temporäre Simulatorgerät.
 
 ## Verwandte Anleitungen
 
-- [Ports von einem Terminal weiterleiten](/de-DE/handbuch/anleitungen/vm-ports/)
-- [Environments einrichten](/de-DE/handbuch/anleitungen/environments/)
-- [Schutzregeln konfigurieren](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/): **Eine Kapsel (Rig) steuern** ist eine Aktionsklasse, die du auf Zulassen, Zuerst fragen oder Verweigern setzen kannst.
+- [Entwicklungsumgebungen und lokale Ports](/de-DE/handbuch/anleitungen/environments/)
+- [Schutzregeln und Sandbox-Richtlinien](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/)
 
 ## Verwandte Konzepte
 
-- [Rigs und Einhausungen](/de-DE/handbuch/konzepte/rigs/)
-- [Referenz zu Rigs](/de-DE/handbuch/referenz/rigs/)
+- [Rigs (Wegwerfmaschinen)](/de-DE/handbuch/konzepte/rigs/)
+- [Umgebungen und Rigs in der Referenz](/de-DE/handbuch/referenz/environments/#rigs)

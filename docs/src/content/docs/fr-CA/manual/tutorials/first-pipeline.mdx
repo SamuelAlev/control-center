@@ -1,79 +1,48 @@
 ---
 title: Créer votre premier pipeline
-description: Créez un pipeline, donnez-lui une salle et une étape d'agent, puis démarrez une exécution.
+description: Créez un pipeline simple en deux étapes, enregistrez-le et exécutez-le manuellement.
 slug: fr-CA/manuel/tutoriels/premier-pipeline
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Ce que vous allez créer
+import { Steps } from '@astrojs/starlight/components';
 
-À la fin de ce tutoriel, vous aurez :
+**Ce que vous allez construire :** un flux de travail enregistré qui ouvre une conversation sur votre dépôt et lance une vérification de la qualité du code par un agent chaque fois que vous le déclenchez.
 
-- Un pipeline enregistré qui ouvre une conversation sur l'un de vos dépôts et y envoie un agent
-- Une exécution terminée, avec le travail de l'agent visible étape par étape
+**Prérequis :** avoir terminé [Lancer votre premier agent](/fr-CA/manuel/tutoriels/premier-agent/), avec un agent configuré et un dépôt enregistré.
 
-Prérequis : avoir terminé [Lancer votre premier agent](/fr-CA/manuel/tutoriels/premier-agent/), de sorte que vous disposiez d'un agent muni d'un adaptateur et d'un modèle, ainsi qu'un dépôt lié à l'espace de travail.
+<Steps>
 
-## Étape 1 : créer un pipeline
+1. **Créez le pipeline**
 
-1. Allez dans **Paramètres → Espace de travail → Pipelines**
-2. Cliquez sur **Nouveau pipeline**
-3. Appuyez sur **Renommer** (le crayon à côté du titre) et nommez-le `code_quality_check`
+   Allez dans **Paramètres → Espace de travail → Pipelines**, cliquez sur **Nouveau pipeline**, cliquez sur le crayon (**Renommer**) et nommez-le `code_quality_check`.
 
-**Point de contrôle.** Le canevas contient un déclencheur **Exécution manuelle**. Il est déjà activé, de sorte que le pipeline peut être lancé à la main.
+   Le canevas démarre avec un déclencheur **Exécution manuelle** déjà activé.
 
-## Étape 2 : ouvrir une conversation
+2. **Ajoutez une étape Ouvrir la conversation**
 
-Les étapes d'agent fonctionnent dans une salle que l'exécution ouvre au préalable.
+   Glissez **Ouvrir la conversation** depuis la **Bibliothèque de nœuds** sur le canevas, puis reliez le port de sortie de **Exécution manuelle** à celui-ci. Sélectionnez le nœud, choisissez votre dépôt sous **Dépôts à cloner**, et saisissez sa branche par défaut (comme `main`) dans **Branche (par défaut)**.
 
-1. Faites glisser **Open conversation** depuis la **Bibliothèque de nœuds** vers le canevas
-2. Faites glisser depuis le port de sortie situé sur le bord droit de **Exécution manuelle** vers le nouveau nœud
-3. Sélectionnez **Open conversation** et, sous **Dépôts à cloner**, choisissez votre dépôt puis saisissez sa branche par défaut, comme `main`, dans **Branche (par défaut)**
+3. **Ajoutez une étape Custom prompt**
 
-**Point de contrôle.** Un fil relie **Exécution manuelle** à **Open conversation**.
+   Glissez **Custom prompt** sur le canevas et reliez **Ouvrir la conversation** à celle-ci. Sélectionnez le nœud et définissez :
+   - **Agent :** votre agent du tutoriel précédent
+   - **Modèle d'invite :** `Review the code in this repository for quality issues. List what you find.`
 
-## Étape 3 : ajouter l'étape d'agent
+4. **Enregistrer**
 
-1. Faites glisser **Custom prompt** sur le canevas
-2. Faites glisser depuis le port de sortie de **Open conversation** vers celui-ci
-3. Sélectionnez **Custom prompt** et définissez :
-   - **Agent** : votre agent du tutoriel précédent
-   - **Modèle de prompt** : « Examinez le code de ce dépôt pour déceler des problèmes de qualité. Énumérez ce que vous trouvez. »
+   Cliquez sur **Enregistrer** dans l'en-tête. L'étiquette **Modifications non enregistrées** disparaît.
 
-**Point de contrôle.** Le champ **Espace** du nœud affiche **Opened by Open conversation**.
+5. **Exécutez et observez**
 
-## Étape 4 : enregistrer
+   Cliquez sur **Pipelines** dans la barre latérale, cliquez sur **Exécuter le pipeline**, sélectionnez `code_quality_check`, puis cliquez sur **Exécuter le pipeline** dans le formulaire.
 
-Appuyez sur **Enregistrer** dans l'en-tête de l'éditeur.
+   Cliquez sur l'étape **Custom prompt** dans le graphe d'exécution pour suivre l'**Activité de l'agent** en direct et lire la **Sortie** finale une fois l'exécution terminée.
 
-**Point de contrôle.** La légende **Modifications non enregistrées** disparaît.
-
-## Étape 5 : L'exécuter
-
-1. Cliquez sur **Pipelines** dans la barre latérale
-2. Cliquez sur **Exécuter le pipeline** dans l'en-tête
-3. Choisissez `code_quality_check` dans le rail de gauche
-4. Cliquez sur **Exécuter le pipeline** dans le formulaire — votre pipeline ne déclare aucune entrée, donc il n'y a rien à remplir
-
-**Point de contrôle.** Une notification confirme que l'exécution a démarré et Control Center ouvre le détail de l'exécution.
-
-## Étape 6 : suivre l'agent
-
-Cliquez sur l'étape **Custom prompt** dans le graphe pour ouvrir son panneau :
-
-- **Activité de l'agent** affiche l'exécution de l'agent, avec une transcription en direct de ce qu'il lit et écrit
-- **Sortie** contient ce qu'il a soumis une fois terminé
-
-**Point de contrôle.** Chaque étape est indiquée comme terminée et la sortie de l'étape contient la révision de l'agent.
+</Steps>
 
 ## Récapitulatif
 
-Vous avez créé un pipeline, lui avez attribué une salle sur votre dépôt, ajouté une étape d'agent, enregistré le tout, lancé une exécution et observé le travail de l'agent.
+Vous avez construit, enregistré et exécuté un flux de travail reproductible. Les pipelines plus volumineux ajoutent des branches, des étapes parallèles, des boucles et des portes d'approbation humaines, le tout selon le même schéma d'étapes et de connexions.
 
-Les pipelines peuvent devenir bien plus imposants que cela — routeurs conditionnels, branches parallèles, nœuds de jonction, déploiement en éventail for-each, validations humaines — mais la forme ne change jamais : des étapes dans un DAG, qui transmettent l'état.
-
-**Suivant :** [Relier Slack à votre espace de travail](/fr-CA/manuel/tutoriels/premiere-passerelle-de-clavardage/), le dernier tutoriel de cette séquence.
-
-- [Configurer des déclencheurs de pipeline](/fr-CA/manuel/guides/declencheurs-de-pipeline/) pour démarrer des pipelines à partir d'événements ou d'une planification
-- [Pipelines et automatisation](/fr-CA/manuel/concepts/pipelines/) pour le modèle qui les sous-tend
-- [Types d'étapes de pipeline](/fr-CA/manuel/reference/etapes-de-pipeline/) pour chaque type d'étape
+**Suivant :** explorez les [Guides pratiques](/fr-CA/manuel/guides/) pour les tâches courantes, ou consultez [Pipelines et déclencheurs](/fr-CA/manuel/guides/creer-pipeline/) pour lancer automatiquement des pipelines selon des planifications et des événements.

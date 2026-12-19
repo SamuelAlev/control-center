@@ -1,73 +1,48 @@
 ---
 title: Revizuiește primul pull request
-description: Deschide un PR în bancul de lucru, citește diff-ul, comentează, aprobă și îmbină.
+description: Deschide un pull request, citește diff-ul, lasă un comentariu inline, aprobă și îmbină.
 slug: ro-RO/manual/tutoriale/primul-pr
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Ce vei construi
+import { Steps } from '@astrojs/starlight/components';
 
-La finalul acestui tutorial vei avea:
+**Ce vei construi:** o revizuire completă a unui pull request, de la citirea diff-ului până la îmbinare, fără să părăsești Control Center.
 
-- Un pull request deschis în bancul de lucru pentru PR-uri al Control Center
-- Diff-ul citit și un comentariu inline lăsat
-- Un verdict de revizuire trimis
-- PR-ul îmbinat
+**Cerințe preliminare:** [Trimite primul agent](/ro-RO/manual/tutoriale/primul-agent/) finalizat, plus un PR deschis pe un depozit înregistrat, deschis de altcineva (butonul **Revizuire** este ascuns pe PR-urile tale), și acces de scriere ca să îmbini.
 
-Cerințe preliminare: [Trimite primul agent](/ro-RO/manual/tutoriale/primul-agent/) finalizat și un pull request deschis pe un depozit înregistrat în acest spațiu de lucru, deschis de altcineva: butonul **Revizuire** este ascuns pe PR-urile tale. Pentru a fuziona, ai nevoie de acces de scriere la depozit.
+<Steps>
 
-## Pasul 1: Deschide pull request-ul
+1. **Deschide PR-ul**
 
-1. Apasă **Pull request-uri** în bara laterală
-2. Găsește-ți PR-ul și apasă pe el
+   Apasă **Pull request-uri** în bara laterală și selectează PR-ul tău. Se deschide pe **Prezentare**, alături de **Diff**, **Control sursă**, **Chat** și **Acțiuni**. Bara din lateral conține **Revizuire**, **Fuzionează**, starea, revizorii, verificările și fișierele modificate.
 
-**Punct de control.** PR-ul se deschide pe fila **Prezentare**, alături de **Diff**, **Control sursă**, **Chat** și **Acțiuni**. Bara din lateral arată **Revizuire** și **Fuzionează** în partea de sus, apoi starea PR-ului, revizorii, verificările și fișierele modificate.
+2. **Citește diff-ul**
 
-## Pasul 2: Citește diff-ul
+   Deschide fila **Diff**. Apasă `J` / `K` ca să sari între fișiere și `V` ca să marchezi un fișier ca vizualizat (se estompează în arborele de fișiere).
 
-Deschide fila **Diff**. Apasă `J` și `K` ca să treci de la un fișier la altul și `V` ca să marchezi fișierul citit ca vizualizat.
+3. **Lasă un comentariu inline**
 
-**Punct de control.** Fișierele pe care le-ai marcat apar estompate în arborele de fișiere din stânga.
+   Treci cu mouse-ul peste o linie din diff, apasă `+` din marginea din stânga, scrie observațiile și apasă **Pornește o revizuire**. Firul afișează **Revizuire în așteptare** — nu este publicat pe GitHub până nu trimiți la pasul următor.
 
-## Pasul 3: Lasă un comentariu inline
+4. **Trimite revizuirea**
 
-1. Treci cu cursorul peste o linie din diff: apare un mic `+` în margine
-2. Fă clic pe el ca să comentezi pe linia respectivă
-3. Scrie feedback-ul și apasă **Pornește o revizuire**
+   Apasă **Revizuire** în partea de sus a barei, scrie un rezumat opțional (ciornele se salvează automat) și apasă **Aprobă**. Comentariul tău inline se publică împreună cu aprobarea.
 
-**Punct de control.** Firul afișează **Revizuire în așteptare**.
+5. **Fuzionează**
 
-:::caution[Un comentariu în coadă nu este încă pe GitHub]
-Un comentariu adăugat cu **Pornește o revizuire** ajunge pe GitHub abia când trimiți revizuirea la pasul 4.
-:::
+   Apasă **Fuzionează**, alege **Squash and merge**, editează titlul sau descrierea commit-ului dacă este nevoie, și apasă **Fuzionează pull request-ul**. Orice blocaj (verificări eșuate, revizuiri în așteptare) apare înainte de confirmare.
 
-## Pasul 4: Trimite o revizuire
+   :::caution[Îmbinarea este ireversibilă]
+   Îmbinarea actualizează depozitul de pe GitHub și nu poate fi anulată din Control Center.
+   :::
 
-1. Fă clic pe **Revizuire** în partea de sus a barei
-2. Scrie un rezumat în composer. Este salvat ca schiță, așa că îl poți închide și te poți întoarce.
-3. Fă clic pe **Aprobă**
+</Steps>
 
-**Punct de control.** Butonul afișează acum **Aprobat**, iar comentariul tău inline este postat împreună cu revizuirea.
-
-## Pasul 5: Îmbină
-
-1. Fă clic pe **Fuzionează** în partea de sus a barei
-2. Alege **Squash and merge**
-3. Editează titlul și descrierea commit-ului precompletate, dacă dorești
-4. Fă clic pe **Fuzionează pull request-ul**
-
-Orice obstacol rămas, cum ar fi „Verificări eșuate” sau „Unele revizuiri sunt în așteptare”, este listat înainte să confirmi.
-
-:::caution[Îmbinarea este ireversibilă]
-Îmbinarea modifică depozitul pe GitHub și nu poate fi anulată din Control Center.
-:::
-
-**Punct de control.** Apare mesajul „Pull request fuzionat” și starea PR-ului arată **Fuzionat**.
-
-Pentru ca agenții să revizuiască un pull request în locul tău, vezi [Folosește revizuirea cu AI](/ro-RO/manual/ghiduri-practice/revizuire-ia/).
+Ca agenții AI să revizuiască PR-urile înaintea ta, vezi [Revizuiește și îmbină pull request-urile](/ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr/#revizuire-asistată-de-ai).
 
 ## Recapitulare
 
-Ai deschis un PR în bancul de lucru, ai citit diff-ul, ai lăsat un comentariu inline, l-ai aprobat și l-ai fuzionat fără să părăsești aplicația.
+Ai deschis un PR, ai parcurs diff-ul, ai lăsat un comentariu inline, l-ai aprobat și l-ai îmbinat, totul din bancul de lucru.
 
 **În continuare:** [Construiește primul pipeline](/ro-RO/manual/tutoriale/primul-pipeline/) pentru a automatiza fluxuri de lucru cu mai mulți pași.

@@ -1,83 +1,59 @@
 ---
-title: Trabajar en Plan Studio
-description: Revisa, edita, estima, compara y aprueba un plan en el editor de Plan Studio, y ejecuta playbooks con parámetros.
+title: Modo plan y Plan Studio
+description: Haz que un agente proponga un plan estructurado o una orquestación de todo el equipo, revisa el costo y el riesgo en Plan Studio, y aprueba una vez para ejecutarlo.
 slug: es-MX/manual/guias/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Para saber qué son las orquestaciones y los documentos de plan, consulta [Orquestación](/es-MX/manual/conceptos/orquestacion/) y [Usar el modo plan](/es-MX/manual/guias/modo-plan/).
+Cuando una tarea es demasiado grande o arriesgada para editar directamente, pide primero un plan. Control Center tiene dos flujos de planificación, ambos revisados en **Plan Studio**:
 
-## Abrir un plan
+- **Modo plan (`/plan`):** un agente investiga en solo lectura y envía un plan paso a paso que se ejecuta en la misma conversación una vez aprobado.
+- **Orquestación (modo `Orchestrate`):** un orquestador (normalmente tu agente CEO) divide un objetivo grande en roles, subtickets, investigación o discusión opcional, y síntesis; al aprobarlo, se convierte en un pipeline ejecutable.
 
-Un plan pertenece a la conversación que lo produjo: presiona **Abrir** en la fila del plan dentro de la conversación, y Plan Studio se abre como una pestaña de editor junto a ella.
+## Modo plan (`/plan`)
 
-Para ver todos los planes, elige **Planes** en la paleta de comandos (⌘K).
+Cambia una conversación al modo **Plan** desde el menú de modos (abajo a la izquierda del compositor), con `Shift+Tab` o con `/plan <request>`.
 
-Un **documento de plan** se abre en solo lectura, con las preguntas aclaratorias que el agente hizo y las respuestas que obtuvo por encima del grafo; lo revisas, estimas y apruebas o rechazas, y un documento aprobado muestra el estado en vivo de cada paso.
+1. El agente lee archivos y hace preguntas aclaratorias sin editar nada.
+2. Envía una tarjeta de plan estructurada en el chat (una ejecución que termina sin `submit_plan` publica una advertencia visible; lee esa advertencia, no solo la insignia *completado*).
+3. Haz clic en **Abrir** para revisarlo en Plan Studio (se abre solo si llega en los primeros 30 s mientras lo estás viendo).
+4. **Revisar:** responde en el chat mientras espera aprobación para pedir cambios.
+5. **Aprobar:** haz clic en **Aprobar y ejecutar** (chat) o en **Aprobar plan** (Plan Studio). La conversación vuelve al modo **Agente** y ejecuta cada paso directamente en el hilo.
 
-## Editar el DAG
+## Ejecutar una orquestación
 
-Puedes editar una **orquestación** mientras está propuesta. El lienzo se maneja con el teclado:
+1. Abre o crea un espacio con un **ticket ancla** y cambia el modo de la conversación a **Orquestar** (opcional).
+2. Menciona a tu orquestador con `@` (por ejemplo, `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Haz clic en **Abrir** en la tarjeta de la propuesta para revisar, editar y estimar en Plan Studio.
+4. Haz clic en **Aprobar plan** (requiere permiso de escritura sobre los repositorios del espacio). La aprobación contrata los nuevos roles, crea un equipo y un proyecto, y lanza un pipeline determinista que actúa en tu nombre.
+5. Sigue el progreso en el ticket ancla, en la fila del plan del espacio o en la página de ejecución de **Pipelines**. Si el gasto alcanza el presupuesto del plan, se pausa hasta que hagas clic en **Subir límite**. Detén antes con **Cancelar orquestación** / **Cancelar ejecución**.
 
-1. Presiona **n** para agregar un paso. Aparece seleccionado como «Nuevo paso»; cámbiale el nombre en el inspector de la derecha.
-2. Presiona **e** en el paso que deba ejecutarse primero y luego haz clic en el paso dependiente (o selecciónalo y presiona **Enter**) para conectar una dependencia.
-3. Presiona **x** para cortar la dependencia más reciente del paso seleccionado, o activa o desactiva dependencias concretas en el editor de dependencias del inspector.
-4. Presiona **Eliminar** para quitar el paso seleccionado.
+## Trabajar en Plan Studio
 
-En el inspector también puedes editar la descripción, el rol y el esquema de salida del paso. Las ediciones se guardan como una nueva revisión tras una breve pausa; un error de validación, que se muestra en la barra de aprobación, bloquea el guardado hasta que lo corrijas.
+Abre cualquier plan desde su tarjeta de conversación o presiona `Cmd/Ctrl+K` → **Planes**. Los documentos de plan (de `/plan`) se abren en solo lectura; las propuestas de **una orquestación** se pueden editar mientras estén propuestas:
 
-Los pasos de investigación, discusión y síntesis son de solo lectura, y también lo es cualquier paso cuyo trabajo ya se haya ejecutado.
+- **Editar el grafo (teclado):** `n` agrega un paso, `e` conecta una dependencia (luego haz clic en el destino o presiona `Enter`), `x` corta la dependencia más reciente y `Delete` elimina el paso seleccionado. Edita las descripciones, los roles y los esquemas de salida en el inspector de la derecha (los pasos de investigación, discusión, síntesis y los que ya se ejecutaron son de solo lectura).
+- **Estimar costo, tiempo y riesgo:** haz clic en **Estimación** en la barra de aprobación para ver los rangos de costo y duración por paso, y el radio de impacto (*"Sin historial todavía"* significa desconocido, no barato).
+- **Comparar y revertir versiones:** abre **Versiones** a la izquierda para comparar revisiones o revertir un plan propuesto.
+- **Aprobar o reanudar:** **Aprobar plan**, **Rechazar**, **Continuar nodo** (para un paso en pausa) o **Cancelar ejecución**. En el **teléfono** puedes aprobar pasos individuales (**Aprobar seleccionados y ejecutar**) y ampliar después (**Aprobar pasos adicionales**).
 
-Si el orquestador revisó el plan mientras editabas, tu guardado se rechaza con «The plan moved on». Vuelve a abrir la revisión actual y repite tu edición.
+## Ejecutar un playbook
 
-## Leer las estimaciones de costo, tiempo y riesgo
+Se llama **un playbook** a una plantilla de plan guardada con marcadores `{{param}}`:
 
-Presiona **Estimar** en la barra de aprobación.
+1. En la sección **Playbooks** de Planes (o con `Cmd/Ctrl+K`), haz clic en **Ejecutar** en un playbook.
+2. Completa sus parámetros, elige un **Ticket de anclaje** y haz clic en **Proponer plan**.
 
-- Cada paso recibe una insignia con un rango de costo y el número de ejecuciones pasadas en que se basa, o «Aún sin historial» cuando su rol nunca se ha ejecutado. Selecciona un paso para ver su rango de duración y su radio de impacto (los archivos y símbolos que toca), o «desconocido» cuando el paso no nombra ninguno.
-
-Trata «Aún sin historial» como «nadie lo sabe», no como «barato». El presupuesto también retiene la ejecución una vez que está en curso; consulta [Orquestación](/es-MX/manual/conceptos/orquestacion/#el-presupuesto-retiene-la-ejecución).
-
-## Comparar una revisión con una propuesta anterior
-
-Cada edición y cada revisión del orquestador se agrega al panel **Versiones** a la izquierda de un plan de orquestación.
-
-1. Haz clic en una revisión para compararla con la propuesta actual.
-2. Si el plan sigue en proposed, haz clic en el icono de rebobinado de una revisión para volver a ella.
-
-## Aprobar, rechazar o ampliar un plan
-
-**Aprobar plan** en la barra de aprobación aprueba cada paso; **Rechazar** descarta el plan. Aprobar, guardar una revisión, **Aprobar seleccionados** y **Continuar nodo** requieren acceso de escritura a los repositorios del espacio.
-
-Cuando una orquestación está en ejecución, la barra cambia:
-
-- Si un paso se detuvo a preguntar a mitad de la ejecución, selecciónalo y
-  presiona **Continuar nodo** para reanudarlo.
-- Presiona **Cancelar ejecución** para detener toda la orquestación.
-
-**Continuar nodo** y **Aprobar seleccionados** pertenecen a la persona en cuyo nombre actúa la ejecución (un admin del espacio de trabajo cuando actúa para nadie). Un documento de plan en ejecución ofrece solo **Cancelar ejecución**.
-
-En el teléfono, **Planes** lista los documentos de plan del espacio de trabajo. Ahí puedes aprobar un plan completo o solo los pasos que selecciones (**Aprobar seleccionados y ejecutar**), y aprobar más pasos después (**Aprobar pasos adicionales**).
-
-## Ejecutar un playbook con parámetros
-
-Un playbook es una plantilla de plan guardada con marcadores `{{param}}` en su objetivo, los títulos de los pasos, las descripciones y los prompts.
-
-1. En la sección **Playbooks** del centro de planes, presiona **Ejecutar** en el playbook (o elige el playbook en la paleta ⌘K).
-2. Completa los parámetros.
-3. Elige el **Ticket de anclaje** contra el que se propone el plan y, después, presiona **Proponer plan**.
-
-Ejecutar un playbook solo **propone** un plan: se abre en Plan Studio como propuesto y no se ejecuta nada hasta que lo apruebes.
-
-Los agentes crean y ejecutan playbooks con las herramientas MCP `create_playbook` y `run_playbook`; consulta la [referencia de herramientas MCP](/es-MX/manual/referencia/herramientas-mcp/).
+Ejecutar un playbook solo propone un plan: nada se ejecuta hasta que lo apruebes.
 
 ## Guías relacionadas
 
-- [Usar el modo plan](/es-MX/manual/guias/modo-plan/): cómo un agente produce un documento de plan con `submit_plan`
-- [Ejecutar una orquestación](/es-MX/manual/guias/ejecutar-orquestacion/): el ciclo de vida de aprobación única desde el lado de la conversación
-- [Crear un pipeline](/es-MX/manual/guias/crear-pipeline/): cuando necesitas lógica que un playbook no puede expresar
-- [Monitorear ejecuciones de pipeline](/es-MX/manual/guias/monitorear-pipelines/): la vista del motor de un plan aprobado
+- [Espacios y conversaciones](/es-MX/manual/guias/espacios/)
+- [Pipelines y disparadores](/es-MX/manual/guias/crear-pipeline/)
+- [Objetivos de larga duración](/es-MX/manual/guias/perseguir-un-objetivo/)
+- [Tickets y proyectos](/es-MX/manual/guias/administrar-tickets/)
 
 ## Conceptos relacionados
 
-- [Orquestación](/es-MX/manual/conceptos/orquestacion/)
+- [Tickets, pipelines y orquestación](/es-MX/manual/conceptos/tickets/)
+- [Cómo funcionan los agentes](/es-MX/manual/conceptos/modelo-de-agentes/)

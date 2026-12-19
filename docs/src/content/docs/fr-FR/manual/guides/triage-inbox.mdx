@@ -1,75 +1,54 @@
 ---
-title: Trier votre boîte de réception
-description: Travaillez la boîte de réception unifiée — dégagez ce qui vous bloque, examinez ce qui vous attend et suivez vos propres PR.
+title: Boîte de réception, notifications et fil d’actualités
+description: Triez les approbations et les pull requests dans la boîte de réception, réglez les règles de notification et les heures calmes, et suivez les flux RSS/Atom.
 slug: fr-FR/manuel/guides/trier-boite-de-reception
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-La boîte de réception rassemble tout ce qui vous bloque ou vous sollicite explicitement : approbations d’agent en attente, synchronisations de tickets en échec, objectifs et propositions en attente d’une décision, et chaque pull request où vous intervenez comme relecteur ou auteur.
+Trois espaces vous aident à suivre le travail sans bruit : votre **Boîte de réception** (ce qui demande une action immédiate), les **Notifications** (alertes sur le bureau, le web et le téléphone) et votre **Fil d'actualités** personnel (lecture RSS/Atom).
 
-## Ouvrir la boîte de réception
+## Trier votre boîte de réception
 
-1. Cliquez sur **Boîte de réception** dans la barre latérale. Son badge compte les
-   approbations d’agent en attente, les synchronisations en échec et les PR
-   ouvertes en attente de votre revue.
-2. Ou appuyez sur <kbd>⌘K</kbd> et lancez la commande de navigation **Boîte de
-   réception**.
+Cliquez sur **Boîte de réception** dans la barre latérale (ou appuyez sur `Cmd/Ctrl+K` → **Boîte de réception**). Son badge compte les approbations d’agents en attente, les synchronisations échouées et les PR qui attendent votre revue.
 
-## Lire la boîte de réception
+- **Bandeau « Attention requise »:** affiche les confirmations d’agents en attente, les synchronisations de tickets échouées, les objectifs à examiner ou auxquels répondre et les propositions d’amélioration, les plus urgentes en premier. Cliquez sur **Revue** ou **Ouvert** sur chaque carte ; les cartes disparaissent automatiquement une fois traitées.
+- **Sections des pull requests:** **En attente de votre revue** (y compris les demandes de revue d’équipe), **Renvoyées vers vous**, **Approuvé**, **Brouillons**, **En attente de relecteurs**, **En cours de fusion et récemment fusionnées**, et **En attente de l'auteur**. Les PR de GitHub, GitLab et Bitbucket apparaissent ensemble.
+- **Filtrer rapidement:** appuyez sur `f` (hors d’un champ de texte) pour filtrer par statut, auteur, relecteur, dépôt, date ou revue rapide. Repliez les sections que vous ne triez pas. Les filtres de la boîte de réception restent indépendants de la file des PR.
+- **Agir:** cliquez sur une ligne pour ouvrir le poste de travail des PR, ou actualisez depuis la barre d’outils pour interroger de nouveau chaque forge.
 
-La bannière épinglée **Requiert votre attention** se place au-dessus des pull requests, les plus urgentes en premier, puis les plus anciennes en attente. Dessous, les PR sont regroupées selon leur prochaine étape : **En attente de votre revue**, **Renvoyées vers vous**, **Approuvé**, **Brouillons**, **En attente de relecteurs**, **En cours de fusion et récemment fusionnées**, **En attente de l'auteur**. Les sections du haut sont ce qui requiert _vous_ ; les autres indiquent où en sont _vos_ PR. **En attente de votre revue** inclut les PR qui demandent encore une équipe dont vous faites partie.
+## Configurer les notifications
 
-Les pull requests de chaque forge de l’espace de travail figurent dans les mêmes sections. Une forge hors service ou non connectée laisse le reste intact ; voir [Connecter un hébergeur de code](/fr-FR/manuel/guides/connecter-hebergeur-de-code/#espaces-de-travail-mixtes). **Vous êtes à jour** n’apparaît que lorsque la boîte de réception peut se fier à son vide. Sinon, elle indique pourquoi elle peut se tromper, par exemple **Impossible de confirmer votre compte GitHub** ou **GitHub est peut-être hors service**.
+Les notifications apparaissent dans la **cloche** (les 200 dernières par espace de travail, état de lecture synchronisé), sous forme d’**alertes système du bureau** avec son, et sous forme d’**alertes téléphone** via l’application Remote (voir [Application téléphone et appairage d’appareils](/fr-FR/manuel/guides/associer-appareil/)).
 
-## Vider la bande d’attention
+Ouvrez **Paramètres → Vous → Notifications** pour activer ou désactiver les catégories **Agents** (`Agent finished`, `Agent needs attention`), **Pull requests** (publiée, fusionnée, mentions, demandes de revue, contrôles, fils, rappels), **Messages** (mentions), **Tickets** (assignés, statut modifié), **Calendrier** (`Meeting starting soon`, `Calendar disconnected`) et **Machines** (`Enclosure updates`).
 
-Chaque carte de la bande propose une seule action suivante :
+- **Répondre aux approbations depuis les notifications (bureau):** les alertes **Un agent a besoin de votre attention** sont sensibles au temps, affichent directement les boutons **Approuver** / **Refuser**, vous rappellent à 3, 10, 25 et 45 minutes si elles restent sans réponse, et disparaissent une fois traitées.
+- **Mettre un dépôt en sourdine:** cliquez sur **Mettre ce dépôt en sourdine** sur une notification de PR dans la cloche (annulez sous **Dépôts en sourdine**).
+- **Heures calmes et son:** sous **Planification**, activez **Heures calmes** (par défaut 22:00–08:00) et réglez le **Délai d'alerte** des réunions (5–30 min, par défaut 5). Sous **Son**, choisissez une tonalité et un volume. **Réunion imminente** et **PR publiée** sont **urgentes** et passent outre les heures calmes et le mode concentration.
+- **Commandes de la cloche:** utilisez **Tout marquer comme lu**, **Tout effacer** ou les actions du menu de chaque élément. Ouvrir la cloche ne marque pas automatiquement les éléments comme lus.
 
-1. Si une carte correspond à une confirmation d’agent en attente, cliquez sur
-   **Examiner** — vous arrivez dans l’espace de cet agent avec sa confirmation en
-   attente. Approuvez ou refusez à cet endroit (voir
-   [Discuter avec un agent](/fr-FR/manuel/guides/discuter-avec-agent/)).
-2. Si une carte indique **Échec de la synchronisation** pour un fournisseur, cliquez sur **Ouvert** : vous arrivez sur **Paramètres → Espace de travail → Intégrations**, dont la carte **État de la synchronisation** affiche la dernière synchronisation de chaque connexion et propose **Synchroniser**.
-3. Si une carte indique **L'objectif attend une revue** ou **L'objectif a besoin de vous**, cliquez sur **Revue** : vous arrivez sur la page de l’objectif, où vous l’approuvez, le reprenez ou répondez à ce qu’il attend (voir [Poursuivre un objectif](/fr-FR/manuel/guides/poursuivre-objectif/)). Seuls les objectifs sur lesquels vous pouvez agir sont listés.
-4. Si une carte indique **Amélioration proposée**, cliquez sur **Examiner** : vous arrivez sur la proposition, où vous l’acceptez ou la rejetez.
-3. Les cartes disparaissent d’elles-mêmes dès que l’état sous-jacent est résolu (l’agent a sa réponse, la synchronisation est rétablie, l’objectif avance, la proposition est tranchée) — il n’y a rien à écarter manuellement.
+:::tip[Conseil macOS]
+Définissez le style d’alerte de Control Center sur **Persistant** dans **Réglages système macOS → Notifications** pour que les cartes d’approbation restent visibles jusqu’à ce que vous agissiez.
+:::
 
-## Filtrer sur ce qui bloque
+<details>
+<summary>Quand les notifications sont supprimées ou mises en sourdine</summary>
 
-1. Appuyez sur <kbd>f</kbd> (quand aucun champ de texte n’a le focus) pour ouvrir
-   le menu de filtres, ou cliquez sur le bouton de filtre dans la barre d’outils.
-2. Choisissez n’importe quelle combinaison de statut, auteur, relecteurs,
-   contenu, propriétaire/nom du dépôt, plages de dates ou rapide à relire. Les
-   compteurs de facettes du menu indiquent combien d’éléments de la boîte de
-   réception correspondent à chaque option.
-3. Les filtres actifs apparaissent sous forme de pastilles dans la barre
-   au-dessus de la liste ; cliquez sur le ✕ d’une pastille pour retirer ce
-   critère.
-4. Utilisez le rail de gauche pour passer d’une section à l’autre, et cliquez sur l’en-tête d’une section pour replier celles que vous ne triez pas (par exemple **Brouillons** pendant que vous traitez les revues).
+Les alertes du bureau sont ignorées si les notifications ou la catégorie sont désactivées, si vous consultez déjà cet écran, si le mode concentration a **Bloquer les notifications** activé (sauf pour les urgentes), ou si les heures calmes sont actives (sauf pour les urgentes). La cloche les enregistre tout de même. Les objectifs et planifications qui se terminent normalement arrivent sans bruit (cloche uniquement, sans son). Les messages de discussion humains qui ne mentionnent personne ne notifient jamais, et, dans les espaces partagés, les réponses des agents signalent la personne qui a lancé cette exécution.
 
-Les filtres de cette page sont indépendants de la file des PR — restreindre la
-boîte de réception ne modifie jamais les filtres de la file, et inversement.
+</details>
 
-## Agir sur un élément de PR
+## Organiser votre fil d’actualités
 
-1. Cliquez sur n’importe quelle ligne pour ouvrir la page de détail de la PR.
-2. Si la PR est dans **En attente de votre revue**, examinez-la et soumettez votre
-   décision — voir
-   [Examiner et fusionner une PR](/fr-FR/manuel/guides/examiner-et-fusionner-pr/).
-3. Si la PR est dans **Renvoyées vers vous** (modifications demandées ou échec de
-   la CI), poussez des correctifs depuis votre copie locale ou confiez le suivi à
-   un agent.
-4. Si la PR est dans **Approuvées**, fusionnez-la depuis la page de détail.
-5. Si vous préférez déléguer une revue plutôt que de la faire vous-même, voir [Lancer des agents relecteurs](/fr-FR/manuel/guides/lancer-relecteurs/).
+Votre **Fil d'actualités** est privé et vous suit dans tous les espaces de travail et sur tous vos appareils (14 flux sont préchargés lors de la première utilisation).
 
-La boîte de réception se met à jour en direct. Si vous soupçonnez des données obsolètes, cliquez sur la commande d’actualisation dans la barre d’outils pour vérifier maintenant chaque forge connectée.
+1. Cliquez sur **Fil d'actualités** dans la barre latérale pour basculer entre **Tout**, **Non lus** et **Enregistrés**, filtrer par source ou rechercher, et alterner entre la présentation en grille et en liste. Ouvrir un article le marque comme lu ; le signet l’enregistre.
+2. Ouvrez **Paramètres → Vous → Fil d'actualités** pour **Ajouter un flux** (URL RSS/Atom, nom et `User-Agent` personnalisé facultatif). Les flux situés sur des réseaux privés ou locaux sont refusés.
+3. Cliquez sur **Tout actualiser** à tout moment (actualisation automatique toutes les 30 minutes). Désactivez un flux pour le mettre en pause, ou supprimez-le et ajoutez-le de nouveau pour le modifier.
+4. **Lecteur intégré (bureau macOS/Windows):** **Ouvrir les articles dans l'application** et **Bloquer les publicités, traqueurs et bannières de cookies** sont activés par défaut. Actualisez les listes de filtrage sous **Listes de filtrage**, ou ajoutez à la liste d’autorisation les sites qui ne fonctionnent pas sous **Sites de confiance**. Sous Linux et sur le web, les articles s’ouvrent dans votre navigateur.
 
 ## Guides connexes
 
-- [Examiner et fusionner une PR](/fr-FR/manuel/guides/examiner-et-fusionner-pr/)
-- [Discuter avec un agent](/fr-FR/manuel/guides/discuter-avec-agent/)
-- [Lancer des agents relecteurs](/fr-FR/manuel/guides/lancer-relecteurs/)
-
-## Concepts connexes
-
-- [Cycle de vie du lancement](/fr-FR/manuel/concepts/cycle-de-vie-du-lancement/)
+- [Personnaliser l’application](/fr-FR/manuel/guides/mode-focus/)
+- [Examiner et fusionner les pull requests](/fr-FR/manuel/guides/examiner-et-fusionner-pr/)
+- [Application téléphone et appairage d’appareil](/fr-FR/manuel/guides/associer-appareil/)

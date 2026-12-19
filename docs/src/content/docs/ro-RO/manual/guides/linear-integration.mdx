@@ -1,127 +1,50 @@
 ---
-title: Configurează integrarea Linear
-description: Autentifică-te în Linear, conectează automatizarea Linear a unui spațiu de lucru și alege Linear ca provider de ticketing pentru tichetele noi.
+title: Linear și trackere externe
+description: Conectează-te la Linear pentru acțiuni personale și automatizarea spațiului de lucru, sau păstrează tichetele local în Control Center.
 slug: ro-RO/manual/ghiduri-practice/integrare-linear
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-Linear are două identități în Control Center, și ambele sunt autentificări în browser: a ta, pentru ce faci tu, și aplicația Control Center a spațiului de lucru, pentru ce fac agenții și pipeline-urile. Nu ai nevoie de niciuna pentru tichetele păstrate în Control Center însuși; vezi [Creează și gestionează tichete](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/).
+Implicit, tichetele trăiesc local în Control Center (**Local**). Ca să folosești **Linear**, conectează atât autentificarea ta personală (pentru acțiunile pe care le faci), cât și automatizarea spațiului de lucru (pentru sincronizare, pipeline-uri și agenți). Jira și ClickUp sunt listate în Setări, dar nu sunt disponibile încă.
 
-## Cerințe preliminare
+## Activează Linear pentru un spațiu de lucru
 
-- Serverul poate autentifica oamenii în Linear: prin Control Center Connect sau
-  cu aplicația Linear proprie a serverului
-  ([Înregistrează propria aplicație Linear](#înregistrează-propria-aplicație-linear)).
-  Proprietarul serverului alege în **Setări → Server → Autentificare unică**
-- Un administrator al spațiului de lucru, care să aleagă Linear ca provider de
-  ticketing și să conecteze automatizarea Linear
+1. Un administrator al spațiului de lucru deschide **Setări → Spațiu de lucru → Integrări → Ticketing** și setează **Provider de ticketing** la **Linear**.
+2. Apasă **Conectează Linear pentru automatizare** și aprobă aplicația pentru spațiul tău de lucru Linear în browser (problemele și comentariile automate apar ca Control Center, nu ca o persoană).
 
-## Alege Linear pentru spațiul de lucru
+Dacă browserul afișează un cod de 8 caractere (Control Center Connect), introdu-l în dialog sau lasă linkul `control-center://` să se finalizeze automat.
 
-1. Mergi la **Setări → Spațiu de lucru → Integrări** și găsește cardul **Ticketing**
-2. Setează **Provider de ticketing** la **Linear**
+## Autentifică-te personal
 
-Tichetele pe care le creezi de acum înainte sunt tichete Linear. **Local** păstrează tichetele în baza de date a acestui server și ascunde rândurile Linear. Jira și ClickUp sunt listate, dar nu sunt disponibile încă.
+1. Deschide **Setări → Tu → Profil → Ticketing**.
+2. Apasă **Autentifică-te în Linear** și aprobă în browser.
 
-## Autentifică-te în Linear
+Acțiunile tale în Linear folosesc întotdeauna autentificarea ta personală (fără a reveni la altcineva). Funcționează în toate spațiile de lucru, cu excepția cazului în care un spațiu de lucru folosește propriile aplicații de autentificare. Agenții scriu în Linear prin instrumentele Control Center, care consultă mai întâi regula de protecție **Scrie într-un tracker extern**.
 
-Autentificarea ta proprie în Linear se află în **Setări → Tu → Profil**, în cardul **Ticketing**:
+<details>
+<summary>Înregistrează propria aplicație OAuth Linear (pe server sau pe spațiul de lucru)</summary>
 
-1. Apasă **Autentifică-te în Linear**
-2. Aprobă în browser
-3. Cu aplicația proprie a serverului, dialogul observă singur. Prin Connect,
-   tastează codul de 8 caractere pe care îl afișează browserul sau lasă-l să
-   deschidă Control Center prin linkul `control-center://`
+**Pe întregul server (proprietarul serverului, sub `Use my own apps`):**
+1. Creează o aplicație OAuth la [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new).
+2. Adaugă ambele URL-uri de callback din **Setări → Server → Autentificare unică → Aplicații provider → Linear**: `<server origin>/oauth/linear/callback` și `<server origin>/oauth/linear_app/callback`.
+3. Lipește valoarea din **Client id** (folosește PKCE, fără secret de client). Opțional, adaugă o **Cheie API de serviciu** (`LINEAR_API_KEY` în `.env`-ul serverului, niciodată exportată în mediul shell-ului) ca autentificare de rezervă pentru automatizare.
 
-Tot ce faci în Linear din Control Center rulează pe această autentificare și pe
-nimic altceva. Dacă nu ești autentificat, aplicația îți cere să te autentifici în
-loc să acționeze ca altcineva.
+**Un singur spațiu de lucru (administrator):** în **Setări → Spațiu de lucru → Integrări → Control Center Connect**, selectează **Use my own apps**, apasă **Aplică**, apoi completează cardul **Linear app** cu URL-urile de callback și cu **Client id** (plus **Cheie API de serviciu** opțională). Schimbarea client id-ului deconectează din Linear pe toți cei din spațiul de lucru și dezactivează automatizarea.
 
-Autentificarea funcționează în fiecare spațiu de lucru de pe server, cu excepția cazului în care un spațiu de lucru are propriile aplicații de autentificare: acel spațiu de lucru păstrează o autentificare Linear proprie. Cardul spune care se aplică.
+</details>
 
-## Conectează automatizarea Linear
+## Remedieri frecvente
 
-Rândul **Automatizare Linear**, de pe cardul **Ticketing** din **Setări → Spațiu de lucru → Integrări**, este aplicația Control Center a spațiului de lucru
-în Linear. Sincronizarea tichetelor, pipeline-urile și agenții scriu cu ea, așa
-că issue-urile și comentariile automate apar ca venind de la Control Center, nu
-de la o persoană.
-
-1. Un administrator al spațiului de lucru apasă **Conectează Linear pentru
-   automatizare**
-2. Aprobă aplicația pentru spațiul de lucru Linear în browser, ca mai sus
-
-Rândul afișează apoi „Conectat la _spațiul tău de lucru Linear_”. Doar
-administratorii spațiului de lucru îl pot conecta sau deconecta.
-
-Agenții scriu tichete prin instrumentele proprii ale Control Center, care întreabă mai întâi regula **Scrie într-un tracker extern**.
-
-## Înregistrează propria aplicație Linear
-
-Folosește propria aplicație când ai ales **Folosește aplicațiile mele**; sub Connect, aplicația serverului și cheia API a serviciului rămân salvate, dar nefolosite.
-
-1. Creează o aplicație OAuth la
-   [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
-2. Adaugă ambele URL-uri de callback pe care **Setări → Server → Autentificare
-   unică → Aplicații provider → Linear** le afișează sub **URL-uri de
-   callback**, întocmai: `<server origin>/oauth/linear/callback` și
-   `<server origin>/oauth/linear_app/callback`
-3. Lipește **Client id** în blocul Linear
-
-Nu există client secret: serverul se autentifică prin PKCE.
-
-Același bloc acceptă o **Cheie API de serviciu** opțională. Este acreditarea
-Linear proprie a serverului pentru automatizare în spațiile de lucru care nu au
-conectat automatizarea Linear. Păstreaz-o în **Setări** sau în fișierul `.env`
-al serverului ca `LINEAR_API_KEY`: serverul refuză să pornească atunci când
-`LINEAR_API_KEY` este exportată în mediul procesului său.
-
-## Dă unui spațiu de lucru propria aplicație Linear
-
-Un spațiu de lucru se poate autentifica în Linear printr-o aplicație proprie, în locul
-celei a serverului. Doar un administrator sau un proprietar al spațiului de lucru o
-poate configura.
-
-1. Creează o aplicație OAuth Linear ca în pașii de mai sus
-2. Mergi la **Setări → Spațiu de lucru → Integrări**. Pe cardul **Control Center Connect**, alege **Folosește aplicațiile mele** și apasă **Aplică**
-3. La Ticketing apare cardul aplicației **Linear**. Adaugă în aplicația Linear ambele URL-uri de callback pe care cardul le afișează sub **URL-uri de callback**, întocmai
-4. Lipește **Client id** și, opțional, o **Cheie API de serviciu** pentru automatizarea acestui spațiu de lucru
-
-Aplicația spațiului de lucru răspunde apoi la fiecare autentificare și cerere de
-automatizare Linear din acest spațiu de lucru, indiferent cum autentifică serverul
-oamenii. Nu revine niciodată la aplicația serverului sau la Connect: până când nu
-este setat un client id, Linear este oprit în acest spațiu de lucru, iar rândul spune
-ce lipsește. Cheia API de serviciu este folosită doar aici; fără ea, sincronizarea
-are nevoie de **Conectează Linear pentru automatizare**.
-
-Schimbarea aplicațiilor de autentificare ale spațiului de lucru sau a id-ului de client al spațiului de lucru deconectează pe toată lumea din acest spațiu de lucru din Linear și oprește automatizarea lui. Se autentifică din nou prin noua aplicație.
-
-## Depanare
-
-### Rândul Linear spune că autentificarea nu este configurată
-
-Serverul nu are nici aplicație Linear proprie, nici Connect. Proprietarul
-serverului alege una dintre ele în **Setări → Server → Autentificare unică**. Când spațiul de lucru folosește
-aplicațiile proprii, rândul spune în schimb că configurarea lui nu este terminată: un
-administrator al spațiului de lucru adaugă client id-ul pe cardul **Linear**, din
-**Setări → Spațiu de lucru → Integrări**.
-
-### Sincronizarea tichetelor eșuează cu o eroare de autentificare
-
-Spațiul de lucru nu are conectată automatizarea Linear, iar serverul nu are o
-cheie API de serviciu, așa că sincronizarea nu are nicio acreditare. Un
-administrator al spațiului de lucru apasă **Conectează Linear pentru
-automatizare**.
-
-### Conectarea automatizării spune că spațiul de lucru Linear este conectat în altă parte
-
-Aplicația Control Center a acelui spațiu de lucru Linear este deja conectată la
-un alt server Control Center.
+- **„Autentificarea nu este configurată”:** proprietarul serverului trebuie să aleagă Connect sau să înregistreze o aplicație Linear sub **Setări → Server → Autentificare unică** (sau administratorul spațiului de lucru finalizează cardul **Linear app**).
+- **Eroare de autentificare la sincronizare:** apasă **Conectează Linear pentru automatizare** sub **Setări → Spațiu de lucru → Integrări**.
+- **„Spațiul de lucru Linear este conectat în altă parte”:** aplicația Control Center a acelui spațiu de lucru Linear este deja legată de alt server.
 
 ## Ghiduri conexe
 
-- [Creează și gestionează tichete](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/)
-- [Configurează integrarea GitHub](/ro-RO/manual/ghiduri-practice/integrare-github/)
+- [Tichete și proiecte](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/)
+- [GitHub, GitLab și Bitbucket](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/)
+- [Găzduiește Control Center Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/)
 
 ## Concepte conexe
 
-- [Tichete și delegare](/ro-RO/manual/concepte/tichete/)
+- [Tichete, pipeline-uri și orchestrare](/ro-RO/manual/concepte/tichete/)

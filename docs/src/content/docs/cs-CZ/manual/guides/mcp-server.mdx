@@ -1,43 +1,24 @@
 ---
-title: Používejte MCP server
-description: Nasměruj externího klienta MCP na nástrojový server Control Center, pošli jeho bearer token a dej svým agentům nástroje dalších serverů MCP.
+title: Připojení klientů a serverů MCP
+description: Zpřístupni nástroje Control Center přes MCP externím editorům a CLI a připoj externí servery MCP pracovního prostoru nebo osobní servery ke svým agentům.
 slug: cs-CZ/prirucka/navody/mcp-server
-sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
+sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
 ---
 
-Tento návod ukáže, jak připojit externího klienta MCP (Claude Code, editor, MCP Inspector) k vlastnímu nástrojovému serveru Control Center a jak připojit další servery MCP, jejichž nástroje agenti dostávají.
+Control Center funguje na **obou stranách** MCP: vystavuje vlastní registr nástrojů externím klientům (jako Claude Code nebo editory) a připojuje se k serverům MCP třetích stran, aby agenti mohli používat jejich nástroje.
 
-## Najdi endpoint
+Obojí nastavíš v **Nastavení → Server → Servery MCP**.
 
-Plocha MCP sdílí hlavní listener `cc_server`. Samostatný port pro MCP není.
+## Zpřístupnění Control Center externím klientům MCP
 
-| Endpoint | Metoda   | Účel                                              |
-| -------- | -------- | -------------------------------------------------------- |
-| `/mcp`   | `POST`   | Přenos Streamable HTTP — tím klient mluví        |
-| `/mcp`   | `DELETE` | Ukončení relace                                   |
-| `/sse`   | `GET`    | Proud notifikací odesílaných serverem             |
+Koncový bod MCP sdílí hlavní port `cc_server` (výchozí `9030`, navázaný na loopback, pokud není spuštěn s `--bind any`):
 
-Výchozí místní instalace je tedy na `http://127.0.0.1:9030/mcp`.
+- `POST /mcp` (Streamable HTTP) / `DELETE /mcp` (ukončí relaci)
+- `GET /sse` (oznámení ze serveru posílaná přes server-sent events)
 
-1. Jdi do **Nastavení → Server → Servery MCP**
-2. Přečti kartu **Server MCP** — ukazuje **Běží** nebo **Zastaveno** a port,
-   na kterém naslouchá
-
-Tato plocha je ve výchozím stavu zapnutá. Token vidí a endpoint může spustit nebo zastavit jen vlastník serveru.
-
-Server se ve výchozím stavu váže na loopback, takže endpoint je dosažitelný jen ze stroje, na kterém běží `cc_server`, pokud jsi ho nespustil s `--bind any`. Pak pošli token z jiného stroje a server oslovuj jeho veřejným názvem hostitele.
-
-## Získej token
-
-Každý požadavek potřebuje token MCP serveru, z kteréhokoli stroje, včetně loopbacku. Server ho vytvoří při prvním startu a nejde ho vypnout.
-
-1. V **Nastavení → Server → Servery MCP** najdi řádek **Autentizační token**
-2. Stiskni **Zobrazit token** a zkopíruj ho
-3. Chceš-li ho nahradit, stiskni **Otočit token**. Každý klient, který ještě používá starý, bude odmítnut, dokud mu nedáš nový
-
-## Připoj klienta
-
-Namiř klienta na endpoint Streamable HTTP a pošli token jako `Authorization: Bearer <token>` u každého požadavku, včetně `GET /sse`. Token v URL se nepřijímá.
+1. Otevři **Nastavení → Server → Servery MCP** a ověř, že **server MCP** běží.
+2. Jako **vlastník serveru** klikni na **Zobrazit token** pod **Autentizační token** a zkopíruj ho (**Otočit token** zneplatní staré klienty).
+3. Přidej ho do klienta pomocí `Authorization: Bearer <token>` (tokeny v URL se odmítnou):
 
 ```json
 {
@@ -51,98 +32,30 @@ Namiř klienta na endpoint Streamable HTTP a pošli token jako `Authorization: B
 }
 ```
 
-Pro neinteraktivní běh Claude Code předej konfiguraci explicitně:
+Pro Claude Code: `claude --mcp-config /path/to/mcp.json --strict-mcp-config`.
 
-```bash
-claude --mcp-config /path/to/mcp.json --strict-mcp-config
-```
+Každý nástroj vázaný na pracovní prostor vyžaduje `workspace_id` (z `/workspaces/<workspace_id>/…`). Koncový bod odmítá požadavky z prohlížeče z jiného původu (`403`), neznámé hlavičky `Host` (`403`), tělo `POST`, které není JSON (`415`), a chybějící nebo neplatné tokeny (`401`). Pravidla režimů a zásady se uplatňují normálně; v **Schvalování nástrojů** vlastník serveru zvolí **Vždy se zeptat**, **Automaticky schvalovat zápisy** nebo **Automaticky schvalovat vše**.
 
-Kontrolní bod: požádej klienta, ať vypíše své nástroje. Měl bys vidět nástroje Control Center pro tickety, prostory, paměť, graf kódu a kontrolu.
+## Připoj externí servery MCP pro své agenty
 
-Endpoint odmítne, dřív než se podívá na token, cokoli, co mohla poslat webová stránka:
+Nástroje z připojených serverů se objevují vestavěnému harnessu i Claude Code jako `mcp__<name>__<tool>` (se stejnými pravidly a schváleními). Nikdy se nevystavují externímu tokenu MCP ani spárovaným zařízením.
 
-| Požadavek                                                               | Odpověď |
-| ----------------------------------------------------------------------- | ------ |
-| Hlavička `Origin`, která není stránkou na tomto stroji (`http://localhost`, `http://127.0.0.1` nebo `http://[::1]`, na libovolném portu) | `403`, „Cross-origin requests are not accepted“ |
-| Hlavička `Host`, která není ani loopback adresou a portem tohoto listeneru, ani veřejným jménem hostitele serveru | `403`, „Unknown host“ |
-| `POST`, jehož tělo není `application/json`                              | `415`   |
-| Žádný token, nebo špatný                                                | `401`   |
+- **Servery MCP pracovního prostoru (správci):** sdílené všemi běhy agentů v tomto pracovním prostoru.
+- **Tvé servery MCP (libovolný člen):** soukromé pro tebe v tomto pracovním prostoru; dostanou je jen běhy, které spustíš ty (přepíšou server pracovního prostoru se stejným názvem).
 
-## Omez každé volání na pracovní prostor
-
-Každý nástroj, který sahá na data vázaná na pracovní prostor, vyžaduje `workspace_id`; volání bez něj se odmítne:
-
-```json
-{
-  "workspace_id": "acme",
-  "title": "Fix login bug",
-  "priority": "high"
-}
-```
-
-Id je ten z URL v prohlížeči nebo v aplikaci: `/workspaces/<workspace_id>/…`. Výjimku mají jen nástroje, které pracovní prostory přesahují, například `list_workspaces` a nástroje kanálu novinek, které pracují s kanály vlastníka serveru. Nástroje vázané na repozitář navíc ověřují, že je repozitář propojený s tímto pracovním prostorem.
-
-## Poznej, co plocha odmítne
-
-- **Brána režimu.** Volání, které pojmenuje konverzaci, se ověří proti [režimu](/cs-CZ/prirucka/koncepty/rezimy/) této konverzace. Agent se ze svého režimu nedostane tím, že konverzaci vynechá: režim se vezme z jeho aktivního běhu.
-- **Pojistky a potvrzení.** Nástroje, které mění data, procházejí stejnou [zásadou akcí](/cs-CZ/prirucka/navody/nastaveni-guardrailu/) jako zbytek produktu a některé se před během zeptají člověka.
-- **Schvalování nástrojů.** Vlastník serveru vybírá na stejné stránce pod **Schvalování nástrojů**, které volání vlastních nástrojů Control Center, ať už přes tento endpoint, nebo od jeho agentů, běží bez dotazu: **Vždy se zeptat**, **Automaticky schvalovat zápisy** nebo **Automaticky schvalovat vše**. Čtení je vždy povoleno. Servery MCP uvnitř běhu se řídí zásadou akcí toho běhu.
-
-`tools/list` nabízí úplný katalog. Viz [Nástroje MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/).
-
-## Servery MCP, které používají agenti
-
-Opačným směrem jsou servery MCP, ke kterým se Control Center připojuje a které předává agentům, jež spouští. Nastavuješ je v **Nastavení → Server → Servery MCP** na dvou úrovních: pro celý pracovní prostor, nebo pro sebe. V obou případech se Control Center připojí k samotnému serveru a jeho nástroje předá běhu, takže vestavěný harness i Claude Code dostanou stejné nástroje a stejné výzvy ke schválení. Nástroje se zobrazí jako `mcp__<name>__<tool>`.
-
-### Servery pracovního prostoru
-
-Správci pracovního prostoru je přidávají v **Servery MCP pracovního prostoru**. Každý běh agenta v pracovním prostoru dostane jejich nástroje a běhy v jiných pracovních prostorech ne.
-
-1. Vyber **Přidat server** a dej mu krátký název: písmena, číslice, `-` a `_`, nejvýše 24 znaků.
-2. Zvol **Přenos**:
-   - **Příkaz:** spustitelný soubor a jeho argumenty, plus všechny proměnné prostředí, které potřebuje.
-   - **HTTP** nebo **SSE:** URL a případné hlavičky, například `Authorization: Bearer …`.
-3. Ulož. Kontrolní bod: u záznamu je vidět **Připojeno** a počet nástrojů.
-
-Hodnoty proměnných prostředí a hlaviček se ukládají jako tajné údaje a už se nikdy nezobrazí. Chceš-li hodnotu změnit, nahraď ji; chceš-li ji odstranit, odeber název.
-
-Příkaz běží na stroji serveru pod vlastním uživatelem serveru, takže se nespustí, dokud ho vlastník serveru neschválí. Do té doby je u něj **Čeká na schválení**. Server s URL funguje hned, ale dokud ho vlastník serveru neschválí, dosáhne jen na veřejné adresy; schválení pak povolí i `localhost` a privátní sítě. Když ho vlastník uloží, počítá se to jako schválení. Pokud kdokoli jiný změní způsob spuštění nebo cíl připojení, je potřeba schválení znovu. Zapnutí nebo vypnutí serveru schválení zachovává.
-
-### Vlastní servery
-
-Každý člen si přidá vlastní v **Vaše servery MCP**, stejným formulářem. Jsou jen tvé v tomto pracovním prostoru: ostatní členové je nevidí a server, do kterého se přihlásíš, jedná jako ty.
-
-- Nástroje dostanou jen běhy, které v tomto pracovním prostoru spustíš, ať jde o vestavěné běhy harnessu, nebo o běhy Claude Code. Běhy jiného člena, automatizace, kterou nikdo nespustil, a tvé běhy v jiných pracovních prostorech nedostanou žádný z nich.
-- Tvůj server může mít stejný název jako server pracovního prostoru. Ve tvých bězích se použije tvůj.
-- Tvůj server se připojuje přes URL a dosáhne jen na veřejné adresy. Server, který spouští příkaz, může přidat jen vlastník serveru.
-
-Ani vlastní, ani pracovní servery se nepředávají tokenu MCP ani spárovaným zařízením.
-
-### Přihlášení k serveru
-
-Server s URL, který žádá přihlášení, ukazuje stav **Vyžaduje autorizaci**.
-
-1. Vyber **Přihlásit se** u serveru. Prohlížeč otevře přihlašovací stránku samotného serveru.
-2. Tam schval žádost. Prohlížeč se vrátí do Control Center a ukáže kód.
-3. Kód napiš do aplikace. Kontrolní bod: server ukazuje **Připojeno**.
-
-Přihlášení k serveru pracovního prostoru vyžaduje správce pracovního prostoru a pak každý běh v tomto pracovním prostoru jedná jako účet, který se přihlásil. Přihlášení k tvému vlastnímu serveru ovlivní jen tvé běhy. Odebráním serveru se odebere i jeho přihlášení.
-
-## Řešení problémů
-
-### Klient nevidí žádné nástroje
-
-- Zkontroluj, že karta **Server MCP** ukazuje **Běží**
-- Zkontroluj, že port sedí s portem tvého `cc_server`
-- U Claude Code zkontroluj, že jsi předal `--mcp-config` a `--strict-mcp-config`
+1. Klikni na **Přidat server**, zvol krátký název (až 24 znaků: písmena, číslice, `-`, `_`) a vyber **Přenos**:
+   - **Příkaz:** spustitelný soubor, argumenty a tajné proměnné prostředí (běží na hostiteli serveru a před spuštěním vyžaduje schválení: dokud ho **vlastník serveru** neudělí, zobrazuje se **Čeká na schválení**).
+   - **HTTP / SSE:** URL a tajné hlavičky (veřejné URL fungují okamžitě; `localhost` a privátní IP vyžadují, aby schválil **vlastník serveru**). Osobní servery členů jsou jen s URL, pokud nejsi vlastník serveru.
+2. Ulož a ověř, že je u něj **Připojeno** a počet nástrojů. Tajné údaje se zapisují jen jednou a už se nikdy nezobrazují.
+3. **Přihlášení přes OAuth:** pokud server s URL ukazuje **Vyžaduje autorizaci**, klikni na **Přihlásit se**, schval v prohlížeči a vlož vrácený kód. (Správci se přihlašují k serverům pracovního prostoru pro všechny běhy; osobní přihlášení pokrývají jen tvé běhy.)
 
 ## Související návody
 
-- [Nastavte guardraily](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)
-- [Spusťte headless server](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
-- [Nástroje MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/)
+- [Poskytovatelé modelů a adaptéry](/cs-CZ/prirucka/navody/adaptery/)
+- [Guardraily a zásady sandboxu](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)
+- [Provozujte vlastní server a pracovní uzly flotily](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
 
 ## Související koncepty
 
-- [Architektura](/cs-CZ/prirucka/koncepty/architektura/)
-- [Kontext nástrojů a cachování promptů](/cs-CZ/prirucka/koncepty/kontext-nastroju/)
+- [Reference k MCP a vestavěným nástrojům agenta](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/)
+- [Kontext nástrojů a režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/)

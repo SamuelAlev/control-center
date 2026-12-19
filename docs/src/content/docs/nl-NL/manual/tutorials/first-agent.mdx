@@ -1,70 +1,52 @@
 ---
 title: Je eerste agent starten
-description: Maak een agent aan, geef hem een ruimte en een taak en zie de run terugstromen.
+description: Maak een agent aan, stuur hem een taak in een ruimte en inspecteer de voltooide run.
 slug: nl-NL/handleiding/zelfstudies/eerste-agent
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## Wat je gaat bouwen
+import { Steps } from '@astrojs/starlight/components';
 
-Aan het einde van deze zelfstudie heb je:
+**Wat je gaat bouwen:** je eigen ingestelde agent, een ruimte om mee te praten, en één voltooide run die werkt op een geïsoleerde kopie van je repository.
 
-- Een agent die je zelf hebt aangemaakt en geconfigureerd
-- Een ruimte waarin jij en die agent praten
-- Eén voltooide run, met het werk van de agent in een geïsoleerde worktree en een regel in het runlog van de agent
+**Vereisten:** [Je eerste werkruimte](/nl-NL/handleiding/zelfstudies/eerste-werkruimte/) is afgerond, met een geregistreerde repo en minstens één verbonden modelprovider.
 
-Vereisten: [Je eerste werkruimte](/nl-NL/handleiding/zelfstudies/eerste-werkruimte/) is afgerond, dus in deze werkruimte is een repo geregistreerd en is minstens één modelprovider verbonden.
+<Steps>
 
-## Stap 1: Een agent aanmaken
+1. **Maak een agent aan**
 
-1. Ga naar **Instellingen → Werkruimte → Agenten**
-2. Klik op **Nieuw**. Er wordt een agent met de naam “Naamloze agent” aangemaakt en in de agentenlijst geselecteerd; je configureert hem op zijn plek.
-3. Vul op het tabblad **Instellingen** in:
-   - **Naam**: iets korts en makkelijk te onthouden, zoals `alice`. Dit is wat je na `@` typt.
-   - **Titel**: wat hij doet, bijvoorbeeld “Backend-ontwikkelaar”
-- **Adapter**: `Control Center (built-in)`
-   - **Model**: kies er een uit de lijst die de verbonden provider aanbiedt
-4. Klik op **Wijzigingen opslaan**
+   Open **Instellingen → Werkruimte → Agenten** en klik op **Nieuw**. Vul op het tabblad **Instellingen** het volgende in:
+   - **Naam:** een korte identifier die na `@` wordt gebruikt, zoals `alice`
+   - **Titel:** bijv. `Backend engineer`
+   - **Adapter:** `Control Center (built-in)`
+   - **Model:** elk model van je verbonden provider
 
-**Controlepunt.** De rij in de agentenlijst toont de naam van je agent en een holle statusring.
+   Klik op **Wijzigingen opslaan**. De agent verschijnt in de lijst met een lege statusring.
 
-## Stap 2: Een ruimte starten
+2. **Maak een ruimte aan**
 
-1. Zoek in de zijbalk de sectie **Ruimtes** en klik op de knop **+**
-2. Geef de ruimte een naam
-3. Selecteer onder **Agenten toevoegen** de agent die je net hebt aangemaakt
-4. Laat onder **Repo’s om op te nemen** de repo die je hebt geregistreerd geselecteerd
-5. Klik op **Aanmaken**
+   Klik naast **Ruimtes** in de zijbalk op **+**, geef de ruimte een naam, selecteer je nieuwe agent onder **Agenten toevoegen**, laat je repo aangevinkt onder **Repo's om op te nemen** en klik op **Aanmaken**.
 
-De ruimte opent. Control Center maakt een kopie van de repo voor deze ruimte, op een eigen branch. Je checkout wordt nooit gewijzigd.
+   Control Center maakt een aparte kopie van de repo op een eigen branch aan. Je lokale checkout wordt nooit bewerkt.
 
-## Stap 3: Een taak sturen
+3. **Stuur een taak**
 
-Typ één concrete, kleine taak voor de repo die je hebt geregistreerd. Iets met een controleerbare uitkomst werkt het beste: voeg een test toe, los een lint op, hernoem een symbool.
+   Typ een kleine, controleerbare taak (zoals een test toevoegen, een lintprobleem oplossen of een symbool hernoemen) en druk op Enter. Met maar één agent in de ruimte hoef je hem niet met `@` te vermelden.
 
-Druk op Enter. Met één agent in de ruimte wekt een gewoon bericht hem; je hoeft hem niet met `@` te noemen.
+   De verzendknop verandert in een stopknop terwijl de agent zijn gedachten, toolaanroepen en wijzigingen streamt.
 
-**Controlepunt.** De verzendknop van de composer verandert in een stopknop en het antwoord van de agent begint binnen te komen.
+4. **Controleer het runlogboek**
 
-## Stap 4: Kijken hoe hij werkt
+   Als de agent een vraag stelt, beantwoord die dan direct in de chat. Wanneer hij klaar is, open je **Instellingen → Werkruimte → Agenten**, selecteer je agent en open je **Logboeken**.
 
-Het gesprek toont de run terwijl hij gebeurt: de redenering van de agent, elke toolaanroep (bestanden lezen en schrijven, zoeken, shellcommando’s) met zijn resultaat, en de samenvatting.
+   Je ziet één runrij met de status, duur, begin- en eindtijd en de adapter, en de ring in de agentenlijst wordt ingevuld.
 
-Als de agent iets vraagt, antwoord je in het gesprek en gaat hij verder.
+</Steps>
 
-## Stap 5: Het resultaat controleren
-
-1. Open **Instellingen → Werkruimte → Agenten** en selecteer je agent
-2. Open het tabblad **Logboeken**
-
-**Controlepunt.** Eén runrij, met de status, duur, begin- en eindtijd en de adapter waarop hij draaide. De ring in de agentenlijst is nu ingevuld.
-
-Wil je dit werk als pull request, vraag de agent dan in hetzelfde gesprek er een te openen. Hij vraagt om je goedkeuring voordat hij pusht en nogmaals voordat hij de pull request opent.
+Wil je het resultaat omzetten naar een pull request? Vraag de agent in dezelfde chat. Hij vraagt om je goedkeuring voordat hij pusht of de PR opent.
 
 ## Samenvatting
 
-Je hebt een agent aangemaakt, de adapter en het model ingesteld, hem een ruimte en een taak gegeven en toegekeken hoe een echte run in een geïsoleerde worktree werd afgerond zonder je checkout aan te raken.
+Je hebt een agent aangemaakt, er een ruimte en een echte taak aan gegeven, en bevestigd dat hij veilig draaide in zijn eigen kopie van je repository.
 
-**Volgende:** [Je eerste pull request reviewen](/nl-NL/handleiding/zelfstudies/eerste-pr/) om de reviewworkflow te leren.
-
-Meer over agenten: [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/). Voor de details van de dispatch: [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/).
+**Volgende:** [Je eerste pull request reviewen](/nl-NL/handleiding/zelfstudies/eerste-pr/) om diffs te bekijken, opmerkingen te plaatsen en te mergen. Voor meer achtergrond, zie [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/).

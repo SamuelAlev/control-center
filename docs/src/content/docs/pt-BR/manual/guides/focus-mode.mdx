@@ -1,95 +1,42 @@
 ---
-title: Usar o modo foco e paisagens sonoras
-description: Execute uma sessão de foco cronometrada com uma pílula de contagem regressiva flutuante e notificações suprimidas, e molde a paisagem sonora adaptativa que toca por baixo dela.
-dateModified: 2026-08-17
+title: Personalize o app
+description: Personalize temas, fontes, cores do editor, modo de foco, paisagens sonoras ambientes e o comportamento da barra de menus ou da inicialização.
 slug: pt-BR/manual/guias/modo-foco
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-Uma sessão de foco é um bloco cronometrado durante o qual o Control Center suprime notificações não urgentes e exibe uma pílula de contagem regressiva sobre suas outras janelas. Uma paisagem sonora é uma faixa ambiente sem fim que o seu servidor sintetiza ao vivo, a partir do ambiente que você escolhe, do clima onde você está e da hora do dia. Por padrão, ela começa com uma sessão de foco.
+As preferências pessoais ficam em **Configurações → Você**. As configurações de aparência são sincronizadas entre dispositivos (exceto a quebra de linha de diffs e os arquivos de fonte adicionados do disco); as configurações do app desktop ficam por dispositivo.
 
-:::note[Somente no desktop]
-A pílula flutuante e o minirreprodutor da paisagem sonora são janelas do desktop, e a versão web não mostra notificações do sistema, então uma sessão de foco ali não tem nada para exibir ou suprimir. A paisagem sonora também toca na versão web.
-:::
+## Tema, idioma, fontes e editor
 
-## Iniciar uma sessão de foco
+Abra **Configurações → Você → Aparência**:
 
-1. Clique em **Iniciar sessão de foco** na parte inferior da barra lateral
-2. Na caixa de diálogo, digite um **Objetivo** opcional
-3. Escolha uma **Duração**: 25m, 50m, 1h, 1h 30m ou 2h. O padrão é 50m e sua
-   última escolha é lembrada
-4. Deixe **Bloquear notificações** ativado para silenciar notificações não urgentes, ou desative-o para manter apenas o cronômetro
-5. Pressione **Iniciar**
+- **Tema e idioma:** escolha **Sistema**, **Claro** ou **Escuro**, e o idioma da interface. Pressione `Cmd/Ctrl+Shift+T` fora de uma aba de espaço ou PR para alternar entre claro e escuro.
+- **Tipografia:** escolha **Fonte do app** e **Fonte de código** em **Populares**, **Google Fonts**, **Fontes do sistema** ou **Adicionar de arquivo**. Ative **Ligaduras da fonte de código** para glifos como `=>` e `!=`.
+- **Diffs e Markdown:** escolha **Quebrar** ou **Rolar horizontalmente** para linhas longas em diffs, defina o **Tamanho da tabulação** do Markdown (`2`, `4`, `8`) e defina **Editor → Salvamento automático** (**Desativado**, **Após um atraso** ou **Ao mudar o foco**).
+- **Tema do VS Code:** cole um JSON de tema de cores do VS Code em **Tema do editor** e clique em **Importar tema** para combinar com as cores do seu editor (**Limpar tema** redefine).
+- **Busca rápida:** pressione `Cmd/Ctrl+,` para abrir as Configurações, `/` para pesquisar qualquer configuração e `J`/`K` para mover entre as páginas.
 
-O item da barra lateral agora mostra os minutos restantes, a pílula aparece sobre suas outras janelas e, com **Iniciar com o modo de concentração** ativado, a paisagem sonora começa a tocar.
+## Modo foco e paisagens sonoras
 
-Você também pode iniciar uma sessão pelo ⌘K (**Iniciar sessão de foco**), pela barra de menus ou pelo painel da bandeja, ou com **⌘⇧⌥F**, que inicia uma imediatamente com a duração lembrada e sem objetivo.
+Sessões de foco bloqueiam alertas não urgentes atrás de uma pílula flutuante de contagem regressiva (desktop) e podem tocar automaticamente **uma paisagem sonora** ambiente adaptativa (desktop e web).
 
-## Ler a pílula flutuante
+- **Iniciar uma sessão de foco:** clique em **Iniciar sessão de foco** na parte inferior da barra lateral, adicione um **Objetivo** opcional, escolha a duração (`25m`, `50m`, `1h`, `1h 30m`, `2h`), mantenha **Bloquear notificações** ativado e pressione **Iniciar**. (Ou pressione `Cmd/Ctrl+Shift+Alt+F`, use `Cmd/Ctrl+K` ou a barra de menus.)
+- **Pílula flutuante:** arraste-a para qualquer lugar; passe o cursor para ver **Pausar / Retomar** e **Concluir**. Fechar a pílula mantém o cronômetro em execução (reabra-a pela barra lateral via **Minimizar para barra**). Somente **Reunião prestes a começar** e **PR publicada** furam o bloqueio.
+- **Encerrar uma sessão:** clique em **Concluir** na pílula, em **Encerrar sessão de foco** na barra lateral, pressione `Cmd/Ctrl+Shift+Alt+F` ou saia do app.
+- **Paisagens sonoras:** clique em **Paisagens sonoras** na parte inferior da barra lateral, escolha **Concentração**, **Ascensão**, **Relaxamento** ou **Sono** e pressione **Reproduzir**. Modele a mistura ao vivo no painel **Ajuste** (**Calmo–Energético** / **Espacial–Brilhante**), defina o **Volume** ou clique em **Destacar o leitor**. Desative **Iniciar com o modo de concentração** para executá-las de forma independente. *(Requer `libmpv` no Linux.)*
 
-A pílula mostra o tempo restante, seu objetivo e uma barra de progresso, e você pode arrastá-la para qualquer lugar. Passe o cursor sobre ela para ver **Pausar** / **Retomar** e **Complete**.
+## Barra de menus, bandeja e inicialização (desktop)
 
-Se você fechar a pílula, a sessão continua em execução. Clique nos minutos na barra lateral e escolha **Minimizar para barra** para trazê-la de volta.
+Abra **Configurações → Você → App desktop**:
 
-## Saber o que é suprimido
-
-Enquanto uma sessão roda com **Bloquear notificações** ativado, toda notificação é descartada, exceto **Reunião prestes a começar** e **PR publicada**. Notificações suprimidas não são entregues depois. O sino ainda as registra. Veja [Configurar notificações](/pt-BR/manual/guias/notificacoes/).
-
-## Encerrar uma sessão
-
-Qualquer uma destas ações a encerra:
-
-- Clique nos minutos na barra lateral e escolha **Encerrar sessão de foco**
-- Pressione **Complete** na pílula
-- Pressione **⌘⇧⌥F**
-- Escolha **Exit focus mode** no ⌘K
-- Deixe o cronômetro chegar ao fim
-
-As notificações voltam imediatamente e a paisagem sonora para.
-
-Uma sessão dura uma execução do app: sair do Control Center a encerra. Apenas sua duração e a escolha de **Bloquear notificações** são lembradas.
-
-## Reproduzir uma paisagem sonora
-
-1. Clique em **Paisagens sonoras** na parte inferior da barra lateral
-2. Escolha um **Ambiente**: **Concentração**, **Ascensão**, **Relaxamento** ou **Sono**
-3. Pressione **Reproduzir**
-
-**A reproduzir agora** nomeia a cena: o clima, a temperatura e o local. O local vem do seu dispositivo quando você permite; caso contrário, da localização de rede do servidor. Pressione **Atualizar meteorologia** para buscá-la novamente.
-
-| Ambiente     | Som                                                                                                        |
-| ----- | --------------------------------------------------------- |
-| Concentração | Ambiente suave e alerta com um pulso grave, para ficar por baixo do trabalho |
-| Ascensão | Melodia animada com um pulso suave, para quando o trabalho pesa |
-| Relaxamento  | Pads mais quentes e consonantes, sem batida                                                                |
-| Sono         | Drones graves com quase nenhum evento, reverberação profunda                                               |
-
-Trocar de ambiente durante a reprodução muda o som sem interrompê-la.
-
-## Moldar o som
-
-- **Ajuste** (Concentração, Ascensão e Relaxamento): arraste o controle. Na horizontal vai de **Suave** a **Energético**; na vertical, de **Espacial** a **Brilhante**.
-  Toque duas vezes para redefinir; as teclas de seta deslocam o controle. Seu ajuste é lembrado por ambiente. O ambiente Sono não tem painel de ajuste.
-- **Volume**: separado do volume do sistema e lembrado.
-
-## Destacar o minirreprodutor
-
-Enquanto uma paisagem sonora toca, o diálogo Paisagens sonoras oferece **Destacar o leitor**. Ele flutua como um pequeno leitor sempre no topo, com reproduzir/pausar, a cena e um botão **Voltar à aplicação**. Somente o botão de fechar o remove.
-
-## Usar as duas juntas
-
-**Iniciar com o modo de concentração**, no diálogo Paisagens sonoras e ativado por padrão, vincula os dois: iniciar uma sessão de foco inicia a paisagem sonora se nada estiver tocando, e encerrar a sessão a para, mesmo que você a tenha iniciado manualmente. Desative para mantê-los independentes.
-
-A paisagem sonora nunca retoma sozinha depois que você reinicia o app. Abra o diálogo e pressione **Reproduzir**.
-
-## Solução de problemas
-
-### Não há entrada de Paisagens sonoras
-
-No Linux, o aplicativo desktop reproduz áudio por meio do libmpv. Sem ele instalado, a entrada fica oculta.
+- **Mostrar na barra de menus / bandeja do sistema** (ativado por padrão; requer AppIndicator no GNOME): clique para trocar de espaço de trabalho, confira as aprovações em **Aguardando você**, vá para conversas ao vivo, veja o uso dos provedores ou inicie o modo foco. Clique com o botão direito para encerrar.
+- **Ao fechar a janela:** escolha **Manter a correr** (padrão; mantém agentes e alertas ativos) ou **Encerrar**. No Windows e no Linux, manter em execução exige o ícone da bandeja.
+- **Inicialização:** ative **Abrir ao iniciar sessão** e, opcionalmente, **Iniciar em segundo plano**. No macOS, aprove o Control Center em **Itens de Início de Sessão** se solicitado.
+- **Espaços de trabalho lembrados:** gerencie qual espaço de trabalho abre por padrão para links externos de repositórios registrados em vários espaços. Clique em **Esquecer** para ser perguntado novamente.
+- **Restaurar padrões do dispositivo:** redefine a bandeja, o comportamento ao fechar e a inicialização em segundo plano sem alterar **Abrir ao iniciar sessão**.
 
 ## Guias relacionados
 
-- [Configurar notificações](/pt-BR/manual/guias/notificacoes/)
-- [Mantenha o app na barra de menus](/pt-BR/manual/guias/app-desktop/)
-- [Atalhos de teclado](/pt-BR/manual/referencia/atalhos-de-teclado/)
+- [Caixa de entrada, notificações e feed de novidades](/pt-BR/manual/guias/triar-caixa-de-entrada/)
+- [Comandos slash, atalhos e rotas](/pt-BR/manual/referencia/comandos-slash/#atalhos-de-teclado)

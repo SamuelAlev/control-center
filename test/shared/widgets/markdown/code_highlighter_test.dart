@@ -276,17 +276,27 @@ const Panel = ({ title }: Props) => (
     });
 
     test('a grammar not yet compiled is never synchronous', () {
-      // Nothing else in this file tokenizes python.
-      expect(CcShikiTokenizer.instance.isCompiled('python'), isFalse);
+      // The tokenizer is one per process, and this file shares its process
+      // with others: any one of these may have been tokenized already, not
+      // all of them.
+      final tokenizer = CcShikiTokenizer.instance;
+      final lang = const [
+        'python',
+        'julia',
+        'elm',
+        'gleam',
+        'gherkin',
+        'cmake',
+      ].firstWhere((id) => !tokenizer.isCompiled(id));
       expect(
-        shouldHighlightSynchronously(languageId: 'python', lineCount: 1),
+        shouldHighlightSynchronously(languageId: lang, lineCount: 1),
         isFalse,
         reason: 'compiling the grammar is the cost, not the line count',
       );
 
-      expect(CcShikiTokenizer.instance.compile('python'), isTrue);
+      expect(tokenizer.compile(lang), isTrue);
       expect(
-        shouldHighlightSynchronously(languageId: 'python', lineCount: 1),
+        shouldHighlightSynchronously(languageId: lang, lineCount: 1),
         isTrue,
       );
     });

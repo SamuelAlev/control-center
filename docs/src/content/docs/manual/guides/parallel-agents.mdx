@@ -1,66 +1,69 @@
 ---
-title: Run agents in parallel
-description: Dispatch several agents at once and keep their work from colliding.
+title: Run agents in parallel and together
+description: Avoid file collisions with separate spaces, let agents ask and delegate to each other, or direct background workers with /vibe.
 ---
 
-## The unit of isolation is the space, not the agent
+Because each space gets its own isolated copy and branch of your repositories, **the space is the unit of isolation**, not the agent.
 
-Each space gets its own copy-on-write checkout of its repos, on its own branch.
+- **Different spaces** = separate checkouts and branches (safe for parallel edits).
+- **Same space** = shared checkout and branch (good for collaborating, e.g. one edits while another reviews — simultaneous writes to the same file overwrite each other).
 
-- Two agents in **different spaces** work in different checkouts, on different branches.
-- Two agents in the **same space** work in the same checkout, on the same branch. They can write the same files at the same time.
+## Choose the right pattern
 
-The rule that follows: **one space per parallel task.**
+| Goal | Use |
+| --- | --- |
+| Independent coding tasks at the same time | **Separate spaces**, one per task |
+| Two agents discussing or editing + reviewing one change | **One space**, `@`-mentioning both |
+| One agent directing several parallel subtasks | **Vibe mode** (`/vibe`) |
+| Fixed fan-out workflow (e.g. PR review) | A [pipeline](/manual/guides/create-pipeline/) or [orchestration](/manual/guides/plan-studio/) |
 
-## Run tasks in parallel — separate spaces
+Watch everything running across the workspace in **Observability → Live**, where you can inspect transcripts and stop individual runs.
 
-1. Open a space with agent A and send it a task.
-2. Open a second space with agent B and send it a different task.
+### Avoid merge conflicts
 
-## Work together in one space — several mentions
+Give each agent a distinct module or file scope, and check dependencies with the [code graph](/manual/guides/add-repos/#search-code-with-the-code-graph) first. Collisions across spaces show up as normal Git merge conflicts when merging the second PR.
 
-In a single space, @-mention more than one agent:
+## Agents asking and delegating to each other
 
+Agents don't have to poll or sit idle waiting for teammates. When one agent needs help, it calls:
+
+- **`ask_agent`:** waits for a reply (default 600s, max 1,800s) or runs **in the background**. When finished (or failed/expired after 24h), the asker wakes once with the result.
+- **`consult_agent`:** adds the best-matching specialist by skills to the space and dispatches a brief.
+- **`request_peer_review`:** requests a second opinion on a review finding.
+- **`send_to_agent`:** sends a one-way message.
+- **`delegate_task`:** creates a tracked child ticket assigned to another agent and wakes the delegator when it settles.
+- **`agent_activity`:** inspects what another agent is doing without waking it.
+
+View and cancel pending questions in the conversation's **General → Asks** section (**Cancel ask** prevents waking the asker; it doesn't stop the responder's run).
+
+**Server-enforced limits:**
+
+| Limit | Value |
+| --- | --- |
+| Max chain depth for asks/delegations | 3 |
+| Pending asks per asking agent / target agent | 10 / 20 |
+| Messages between any pair of agents | 10 per minute |
+
+Delegation also blocks cycles and never grants more autonomy or budget than the delegating agent holds.
+
+## Direct background workers (`/vibe`)
+
+In **vibe mode** (built-in adapter only), the conversation's agent becomes a **director** with read-only tools plus five worker verbs. It writes briefs and verifies changed files while up to **8 background workers** do the editing.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Both agents dispatch in parallel and stream into the same space, tagged by sender. Because they share the space's checkout, use this for collaboration — one writing, one reading, or two agents reasoning about the same tree — not for two independent edits.
-
-## Fan out from a pipeline
-
-The built-in `pr_review` pipeline is the shipped example of a fan-out: several reviewer nodes run concurrently off one trigger and a **Consolidate (join)** node folds their findings into one report. Run it from the pipelines screen and every reviewer dispatches in parallel. See [Create a pipeline](/manual/guides/create-pipeline/) to draw your own.
-
-:::caution[Assigning a ticket dispatches nothing]
-Assigning a ticket to an agent records ownership. The one exception is a ticket assigned to a _team_, which wakes that team's leader.
-:::
-
-## Watch them run
-
-**Observability → Live** shows this workspace's agents as they run, with what each one is doing, its tokens and cost and a control to stop it.
-
-## Handle conflicts
-
-Across spaces, each space is on its own branch, so a collision surfaces as an ordinary Git merge conflict when you merge the second pull request.
-
-Inside one space there is no branch boundary and no lock: the agents are writing the same files live and the loser is simply overwritten.
-
-To reduce collisions either way:
-
-- Give each agent a distinct scope — different files, different modules.
-- Use the code graph to check what a change touches before dispatching. See [Search code with the code graph](/manual/guides/code-search/).
-
-Each running agent spends model tokens of its own, and a normal interactive turn has no spend cap. See [Manage costs](/manual/guides/manage-costs/).
+Workers start with no conversation history, so good briefs name exact files, commands, and what "done" means. Workers end when the run ends and follow the same guardrails and approval prompts. For sequential steps that depend on each other, use a [pipeline](/manual/guides/create-pipeline/) or [Plan Studio](/manual/guides/plan-studio/) instead.
 
 ## Related guides
 
-- [Create and configure an agent](/manual/guides/create-agent/)
-- [Build an agent team](/manual/guides/build-team/)
-- [Manage costs](/manual/guides/manage-costs/)
-- [Read Observability](/manual/guides/observability/)
-- [Add repos to a workspace](/manual/guides/add-repos/)
+- [Spaces and conversations](/manual/guides/spaces/)
+- [Create and configure agents](/manual/guides/create-agent/)
+- [Schedules and event wakes](/manual/guides/schedules-and-wakes/)
+- [Costs, observability, and diagnostics](/manual/guides/manage-costs/)
 
 ## Related concepts
 
-- [Agent dispatch lifecycle](/manual/concepts/dispatch-lifecycle/)
-- [Sandbox and security](/manual/concepts/sandbox-security/)
+- [How agents work](/manual/concepts/agent-model/)
+- [Tickets, pipelines, and orchestration](/manual/concepts/tickets/)

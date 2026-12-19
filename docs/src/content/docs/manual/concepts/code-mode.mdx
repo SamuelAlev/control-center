@@ -1,104 +1,41 @@
 ---
-title: Code mode
-description: How an agent writes a short script that calls its tools instead of calling them one at a time, when a run can do it, how a script reads in the conversation, and how it is confined and recorded.
+title: Tool context and code mode
+description: Why agents see a small direct tool set upfront, how prompt caching stays warm, and how code mode scripts call tools safely in a locked-down process.
 ---
 
-An agent normally calls its tools one at a time. Each call is a model turn: the agent asks for the call, the result comes back into its context, and the agent reads it before it asks for the next one. For work that is mostly mechanical, such as reading twenty files to find the three that matter or checking every open ticket for one label, most of those turns and most of that context are spent on results the agent throws away.
+Sending all ~200 Control Center tools on every turn wastes tokens and degrades model accuracy (selection accuracy drops past ~30–50 tools due to overlapping descriptions). Control Center solves both with a **small direct tool set**, **prompt-cache-friendly loading**, and **code mode (`repl`)**.
 
-Code mode is one tool, `repl`. With it the agent writes a short JavaScript script that calls its other tools, loops, filters and combines their results, and returns only what it needs. One `repl` call can do the work of dozens of tool turns, and only the script's answer enters the context.
+## Direct, script-only, and deferred tools
 
-Every run has `repl` when the server can run scripts. There is nothing to turn on: see [When a run has `repl`](#when-a-run-has-repl).
+1. **Direct set (~15 tools):** core file/shell tools (`read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`), `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, and the mode's deliverable verbs — always sent in full.
+2. **Script-only tools (when `repl` is available):** reached inside JavaScript scripts via `tools.<name>(args)`. Their schemas never reach the model prompt, saving tokens and keeping intermediate results out of context.
+3. **Deferred tools (loaded on first use):** tools that scripts may not call (approvals, delegation, skills, policy, `eval`, `compact`) appear by name only and load on demand via `search_tools` (built-in harness) or first direct call. With `--tool-deferral=off`, deferral turns off while script-only stays script-only.
 
-## What a script can do
+External MCP clients always see the full `tools/list` (only agent runs started by Control Center receive the trimmed `repl` surface).
 
-A script is plain JavaScript, written as the body of an async function, so `await` and `return` work at the top level. Each `repl` call starts a new, empty interpreter.
+## Prompt caching
 
-- **Call tools.** `await tools.read({ path: "README.md" })` calls a tool and resolves to its result, or rejects with an error when the call fails or is denied. Independent calls can run together with `Promise.allSettled`.
-- **Find tools.** `searchTools(query)` and `describeTool(name)` look up any tool the script may call, those of connected MCP servers included.
-- **Return results.** Only what the script returns or prints comes back to the agent.
-- **Keep values.** `store(key, value)` and `load(key)` keep small JSON values between scripts of the same conversation and agent. A script can also page through the conversation's history and earlier tool outputs.
-- **Ask a person.** `await tools.ask_user({ question, options })` asks a question and waits for the answer.
+Provider prompt caches match exact byte prefixes (reads cost ~10% of fresh tokens and save rate limits on Anthropic). To keep hit rates high, the harness **only appends**: new messages at the end and newly loaded tool schemas *after* the cached tool block. Tools and system prompt cache for an hour; subagents of the same shape stagger startup so siblings read the first child's cache entry instead of rebuilding it.
 
-A script has no file system, network, process, module or environment access: no `fetch`, `require`, `import` or `process`. The only way out is a tool call, and every tool call goes through the same checks as a call the agent made directly. Tool calls a script already made are not undone when the script fails afterwards.
+## Code mode (`repl`)
 
-The full list of what a script has is in the [`repl` reference](/manual/reference/agent-tools/#repl--run-a-script-that-calls-your-tools).
+When the server's script runner passes its startup lockdown check, every run gets **`repl`**: a plain-JavaScript async script (`await` and top-level `return`) that loops, filters, runs parallel `Promise.allSettled` tool calls, stores small JSON values (`store`/`load`), searches tools (`searchTools`/`describeTool`), and returns only what the agent needs.
 
-## Which tools the agent calls directly
+- **Same checks, zero bypass:** scripts have no `fetch`, `fs`, `require`, `import`, or `process`. Every nested `tools.<name>()` call passes the exact same mode filter, guardrail, and approval prompt as a direct call (cards show **From a script the agent is running** with **Show script**).
+- **Anti-flood limits:** max **10** approvals and **10** questions per script. Declining one call rejects all remaining gated calls in that script.
+- **No lost tools on failure:** if the server cannot start scripts for an infrastructure reason, the run falls back to loading those tools on first use for the rest of its life (without widening permissions).
+- **Full audit record:** every script is logged before starting and listed under **Observability → Code executions** (source, output, CPU/memory, and every nested call with redacted args).
 
-The agent calls a small direct set by name (file and shell tools, questions, subagents, the checklist, memory search, messages and its mode's own verbs) plus `repl`. Every other tool is reached one of two ways:
+## How scripts are confined (`cc_codemode`)
 
-- **From a script only**, when a script may call it. Its description never reaches the model, so it costs nothing in the prompt. Called directly anyway, it answers with how to call it from a script.
-- **Loaded on first use**, when a script may not call it: tools that start or message other agent runs, decide approvals, change policy or skills, delete or automate parts of Control Center, keep their own state (`eval`) or rewrite the conversation (`checkpoint`, `rewind`, `compact`). The agent sees the name, and calling it loads it.
+Scripts never run inside `cc_server`. Each runs in a separate `cc_codemode` QuickJS-NG process that locks itself down *before* reading the script: seccomp + resource limits on Linux, deny-by-default Seatbelt profile on macOS, or AppContainer + job object on Windows. It has zero environment variables, zero credentials, and zero filesystem/network access — its only channel is back to the server.
 
-[Tool context and prompt caching](/manual/concepts/tool-context/) explains why the direct set is small and the same with or without `repl`. The exact lists are in the [MCP tools](/manual/reference/mcp-tools/#direct-script-only-or-loaded-on-first-use) and [built-in agent tools](/manual/reference/agent-tools/#all-tools) references.
+## Related guides
 
-Code mode never adds a tool the conversation's mode does not allow. The mode's tool filter is applied first, and a script can call only what is left.
+- [Model providers and adapters](/manual/guides/adapters/#tune-tool-context-and-prompt-caching)
+- [Costs, observability, and diagnostics](/manual/guides/manage-costs/)
 
-## When a run has `repl`
+## Related concepts
 
-A run has `repl` when the server's script runner passed its lockdown check ([How scripts are confined](#how-scripts-are-confined)). No setting changes that. A run still has no `repl` when the runner cannot lock itself down on the server's machine, on a public demo, when the run belongs to no workspace, or when the workspace's limits or the run's log cannot be read or written. Such a run calls all of its tools directly.
-
-Code mode works for runs of the built-in agent and for agents that reach Control Center's tools through its MCP endpoint, such as Claude Code. Only a run that Control Center started gets `repl` on the endpoint; any other client is sent every tool except `repl`.
-
-**Settings → Workspace → Code mode** shows **Unavailable** with the server's reason when this server cannot run scripts, and **View code executions** opens the scripts that ran.
-
-### When scripts cannot run
-
-A run never loses a tool because the server cannot run its scripts. When the server refuses a script for a reason that is not the script's own (scripts are unavailable, no runner place freed in time, its record cannot be written, or the runner cannot start or lock itself down), the run stops using scripts for the rest of its life:
-
-- a run of the built-in agent keeps `repl`, and every tool it reached only from a script now loads on first use;
-- a run on the MCP endpoint is sent a tool list with every tool and no `repl`, and its client is told that the list changed.
-
-Those tools pass the same mode filter, guardrails and approvals as before. A script that fails on its own account, by throwing an error, running out of a limit or having a call denied, changes nothing.
-
-When the runner fails to start for a reason that is not the script's, the server repeats its lockdown check, at most once a minute, and stops or resumes running scripts on the result. Only a check that failed when the server started needs a restart.
-
-## Limits
-
-Every script runs under limits on time, processor time, memory, tool calls, calls at once and the output the agent reads. A workspace admin adjusts them in **Settings → Workspace → Code mode** (**Adjust limits**); the agent can ask for less for one script, never more. Time a script spends waiting for a person does not count. The server owner caps how many scripts run at once and how much memory one may use, and no workspace, or single run with its subagents, can take every place. Defaults and ranges are in the [`repl` reference](/manual/reference/agent-tools/#limits).
-
-## Approvals and questions
-
-A tool call from a script is checked exactly like a direct call: the mode's tool filter, the [action guardrails](/manual/concepts/guardrails/), the approval prompt and the tool's own checks. A script cannot do anything the agent could not do by calling the tool itself.
-
-When a script's call needs approval, the approval card says **From a script the agent is running**, and **Show script** opens the script in the conversation. To keep a script from flooding you with cards:
-
-- one script can ask for approval at most 10 times, and ask at most 10 questions;
-- once you decline one of its calls, its later calls that need approval are refused without asking.
-
-For runs of the built-in agent, approval prompts caused by the commands a script runs, such as a push, count towards the same limit and stop after a decline in the same way.
-
-In a run of the built-in agent, an approval for a tool of an external MCP server is not remembered: each call asks again, unless the space's autonomy is set to **Act freely**.
-
-If the script ends before you answer, the card is withdrawn, and an answer given after that approves nothing.
-
-## In the conversation
-
-A `repl` call shows in the conversation as one row labelled with the script's description. Expanding it shows the script, its output and the tool calls it made under **Tool calls**.
-
-The calls are laid out the way the script is written: a **Loop**, a **For each** callback, calls run **In parallel**, each arm of a branch and each **Function** form a group, with how its calls ended so far. A call the script has not reached yet reads **Queued**, and one it passed by reads **Skipped**. Long groups fold their middle but keep every running, failed or denied call in sight. A call the app cannot place, such as one made in a `then` callback, is listed under **Calls not placed in the script**. Once the script has finished, **Open record** opens its full record.
-
-## The record
-
-Every script that runs is recorded in its workspace before it starts, and the record is completed when it ends. **Observability → Code executions** lists them, newest first, filtered by outcome, run or agent. A record shows:
-
-- the script, its output and its console;
-- when it started, how long it took, the processor time and peak memory it used, and whether it ran through the built-in agent or an external one;
-- how it ended, in plain words;
-- every tool call, in order, with its outcome, whether it was allowed, approved by a person or denied, how long a person took to decide, its arguments (secrets removed) and the size of its result. The result itself is not kept.
-
-If the server stops while a script runs, the record is closed when the server starts again and says so. Records are kept with their run: deleting the run or its space deletes them. Members see the records of spaces they can open.
-
-## How scripts are confined
-
-Scripts never run inside the server. Each script runs in its own process, a small program bundled with the server, `cc_codemode`, that runs JavaScript in the QuickJS-NG engine. Before it reads the script, the program locks itself down with the operating system's own controls: on Linux a system call filter and resource limits, on macOS a deny-by-default sandbox profile, on Windows an AppContainer and a job object. After that it cannot open files, use the network, start processes or see other programs. It starts with no environment variables and holds no credentials; its only channel is the server, which answers its tool calls.
-
-The server checks the lockdown when it starts. If the lockdown does not hold on that machine, for example inside a container whose security profile refuses one of the steps, the server runs no scripts there. A script never runs with less confinement. The Windows lockdown has not yet been run on Windows.
-
-See [Sandbox and security](/manual/concepts/sandbox-security/#scripts-in-code-mode) for what the lockdown does and does not cover.
-
-## See also
-
-- [Tool context and prompt caching](/manual/concepts/tool-context/): why the direct set is small and the same with or without `repl`.
-- [Built-in agent tools](/manual/reference/agent-tools/#repl--run-a-script-that-calls-your-tools): the `repl` tool's input, what a script has and its limits.
-- [`cc_server` CLI](/manual/reference/cc-server-cli/#code-mode): the limits the server owner sets.
+- [How agents work](/manual/concepts/agent-model/)
+- [MCP and built-in agent tools reference](/manual/reference/mcp-tools/)

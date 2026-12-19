@@ -1,98 +1,73 @@
 ---
-title: Ajouter des dépôts à un espace de travail
-description: Enregistrez des copies de travail Git dans un espace de travail pour que les agents puissent y travailler.
+title: Ajouter des dépôts et rechercher du code
+description: Enregistrez des dépôts Git dans un espace de travail, recherchez des symboles avec le graphe de code et effectuez des refactorisations structurelles sûres.
 slug: fr-FR/manuel/guides/ajouter-des-depots
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-L’ajout d’un dépôt depuis les dossiers du serveur nécessite le propriétaire du serveur ; le retrait d’un dépôt nécessite un administrateur d’espace de travail. Les dépôts sont **limités à l’espace de travail** : la même copie de travail enregistrée dans deux espaces de travail devient deux dépôts indépendants.
+L’enregistrement d’un dépôt le rend disponible pour les espaces, les agents, les revues de PR et le graphe de code. Les dépôts appartiennent à un seul espace de travail : enregistrer le même dossier dans deux espaces de travail crée deux copies indépendantes.
 
-## Avant de commencer
+## Ajouter un dépôt
 
-Un dossier ne peut être enregistré que si les trois conditions suivantes sont réunies :
+Chaque dossier doit se trouver sur la machine du serveur (dans `--repo-roots`, par défaut le répertoire personnel de l’utilisateur du serveur), être un **arbre de travail Git** et avoir un remote **`origin`** pointant vers `github.com`, `gitlab.com` ou `bitbucket.org`.
 
-1. Il se trouve à l’intérieur d’un **arbre de travail git**.
-2. Cet arbre de travail possède un **dépôt distant `origin`**.
-3. Le dépôt distant `origin` pointe vers un **hébergeur de code pris en charge** : github.com, gitlab.com ou bitbucket.org.
+1. Ouvrez **Paramètres → Espace de travail → Dépôts** et cliquez sur **Ajouter un dépôt**.
+2. Parcourez les dossiers du serveur (les copies de travail sont signalées), cochez un ou plusieurs dépôts et enregistrez-les en une seule fois.
+3. Faites glisser les lignes pour définir l’ordre d’affichage utilisé dans toute l’application.
 
-Tout le reste est refusé au moment de l’enregistrement, avec un message explicite : « Folder is not inside a git work tree. », « No `origin` remote configured for this repository. » ou « The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org). ». Il n’existe aucun mode limité au local.
+L’enregistrement lance automatiquement l’indexation du code. Cliquez sur **Indexer le code** sur une ligne à tout moment pour réindexer.
 
-Le dossier doit aussi se trouver sur la machine qui héberge `cc_server`, dans l’un des répertoires `--repo-roots` de ce serveur. Cette liste d’autorisation correspond par défaut au répertoire personnel de l’utilisateur du serveur, et la navigation au-dessus d’une racine est refusée. La navigation dans les dossiers du serveur n’est proposée qu’au [propriétaire du serveur](/fr-FR/manuel/concepts/autorisation/#le-propriétaire-du-serveur), car elle liste les fichiers propres à la machine. Pour les autres, à la place du bouton **Ajouter un dépôt**, s’affiche « Le propriétaire du serveur ajoute les dépôts depuis les dossiers du serveur. »
+:::note[Qui peut lier et retirer des dépôts]
+Lier des dossiers situés en dehors du stockage propre de l’espace de travail exige le **propriétaire du serveur** ; les administrateurs d’espace de travail peuvent lier des dossiers situés dans le stockage de l’espace de travail et retirer des dépôts (ce qui supprime l’index, les autorisations et les jetons d’automatisation stockés, sans toucher aux fichiers sur le disque). La lecture du code exige à la fois une autorisation sur l’espace de travail *et* un accès à la forge avec votre propre compte. Voir [Permissions, rôles et SSO](/fr-FR/manuel/concepts/autorisation/).
+:::
 
-L’emplacement autorisé de la copie de travail dépend de la personne qui la relie :
+<details>
+<summary>Dossiers importés, nouvelle liaison et erreurs courantes</summary>
 
-- **Dans le stockage propre à l’espace de travail** sur le serveur : tout administrateur de l’espace de travail.
-- **Ailleurs sur le disque du serveur** : seul le [propriétaire du serveur](/fr-FR/manuel/concepts/autorisation/#le-propriétaire-du-serveur), car seul il peut diriger le serveur vers les fichiers propres à la machine. Les autres voient « Seul le propriétaire du serveur peut relier un dossier situé hors du stockage de cet espace de travail. »
-- **Le dossier de données du serveur**, ou tout ce qu’il contient : jamais.
+- **Dossiers externes non confirmés :** les espaces de travail importés affichent **Confirmer** / **Tout confirmer** pour le propriétaire du serveur avant l’ouverture ou l’indexation de ces dossiers.
+- **Dépôts renommés ou transférés :** les liens suivent les identifiants permanents de la forge et se mettent à jour automatiquement. Si un dépôt a été supprimé et remplacé par un autre, la circulation est suspendue jusqu’à ce qu’un administrateur clique sur **Relier à nouveau**.
+- **« Rien n’existe à ce chemin »** / **« Ce dossier ne peut pas être utilisé »** : déplacez ou restaurez le dossier, ou retirez-le puis ajoutez-le à nouveau.
+- **« Impossible de confirmer votre accès à la forge »** : échec temporaire de la forge ; réessayez dans un instant.
 
-L’`origin` de la copie de travail doit être le dépôt que vous reliez. Un dossier dont l’`origin` désigne un autre dépôt est refusé avec « L’origine de ce dossier est un autre dépôt. »
+</details>
 
-Vous devez aussi être connecté à la forge du dépôt, et votre propre compte doit pouvoir voir le dépôt.
+## Rechercher du code avec le graphe de code
 
-## Enregistrer une copie de travail
+Le graphe de code analyse les symboles et les arcs d’appel pour **20 langages** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB et Ada), en ignorant les fichiers `.gitignore` et le Dart généré. Installez le modèle d’embeddings sous **Paramètres → Serveur → Maintenance → Recherche sémantique** pour une recherche par sens (sinon, la recherche ne porte que sur les mots-clés).
 
-1. Ouvrez **Paramètres → Espace de travail → Dépôts**.
-2. Cliquez sur **Ajouter un dépôt**. La boîte de dialogue parcourt le système de fichiers du **serveur**, et non le vôtre.
-3. Naviguez dans les racines configurées du serveur. Les dossiers qui sont des copies de travail git sont signalés.
-4. Cochez-en autant que vous voulez. La sélection persiste pendant que vous naviguez, ce qui vous permet de rassembler des copies de travail issues de plusieurs dossiers.
-5. Enregistrez-les en un seul lot.
+Vous accédez à ces outils en demandant à un agent :
 
-Un choix en échec n’interrompt jamais le reste du lot ; chaque chemin refusé affiche sa propre erreur.
+| Outil | Ce qu’il fait |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Trouve des symboles avec la recherche `hybrid` (par défaut), `keyword` ou `semantic` |
+| `code_symbol(workspace_id, repo_id, name)` | Recherche un nom de symbole exact |
+| `code_callers(workspace_id, symbol_id, limit?)` | Liste les symboles qui appellent celui-ci |
+| `code_callees(workspace_id, symbol_id, limit?)` | Liste les symboles dont celui-ci dépend |
+| `code_impact(workspace_id, symbol_id, depth?)` | Affiche tout ce qui est affecté par la modification d’un symbole (`depth` de 1 à 6, par défaut 2) |
 
-Enregistrer une copie de travail lance son indexation pour le graphe de code. Le bouton **Indexer le code** de chaque ligne relance l’indexeur, avec la progression et un contrôle d’annulation pendant son exécution. Voir [Rechercher du code avec le graphe de code](/fr-FR/manuel/guides/recherche-de-code/).
+La copie de chaque espace est indexée séparément en arrière-plan, et les résultats obsolètes issus de fichiers supprimés sont filtrés automatiquement.
 
-Faites glisser la poignée d’une ligne pour réordonner la liste ; chaque liste de dépôts de l’application suit cet ordre.
+## Refactoriser structurellement (`ast_grep` et `ast_edit`)
 
-## Dossiers que le serveur n’utilise pas encore
+Pour les codemods étendus ou les migrations d’API, les agents recherchent le code par forme syntaxique plutôt que par texte (en ignorant les chaînes et les commentaires) dans les mêmes 20 langages :
 
-Un dépôt dont le dossier se trouve hors du stockage de l’espace de travail, et que le propriétaire du serveur n’a pas relié (par exemple un dépôt d’un espace de travail importé), affiche sous sa ligne « Ce dossier est hors du stockage de l’espace de travail. Confirmez que ce serveur peut l’utiliser. » Tant que le propriétaire du serveur ne clique pas sur **Confirmer** sur la ligne (ou sur **Tout confirmer** au-dessus de la liste), il reste listé mais n’est ni ouvert, ni préparé, ni indexé. Il en va de même lorsqu’un lien symbolique a déplacé la copie de travail ailleurs. Si vous n’êtes pas le propriétaire, demandez-lui.
+1. **Rechercher d’abord :** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` correspond à un nœud d’AST (les noms répétés doivent correspondre à un code identique).
+   - `$$$NAME` correspond à une suite de frères (arguments ou instructions).
+   - `$_` correspond à n’importe quel élément, de manière anonyme.
+2. **Préparer une réécriture :** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` renvoie une proposition avec `edit_id` et les fichiers touchés, sans modifier le disque.
+3. **Accepter ou rejeter :** `resolve(edit_id: "edit_1", action: "accept")` (tout ou rien : si un fichier a changé depuis la préparation, la modification entière est refusée et doit être relancée).
+4. **Vérifier avec le compilateur :** `lsp(action: "diagnostics", file: "*")` lance le vérificateur du projet (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Corriger le lien GitHub
-
-L’icône de lien sur une ligne modifie le propriétaire GitHub et le nom du dépôt. Vous en avez rarement besoin : un lien suit l’identifiant permanent du dépôt sur la forge, si bien qu’un renommage ou un transfert est suivi automatiquement. Changer le dépôt de la forge vers lequel pointe un lien nécessite un administrateur d’espace de travail, vérifié sur la forge avec sa propre connexion.
-
-Si le chemin désigne ensuite un **autre** dépôt (l’original a été supprimé puis recréé, ou déplacé et remplacé par un autre), Control Center cesse de lui envoyer quoi que ce soit : ni jetons, ni pushes, ni commentaires, ni requêtes. La ligne et les pull requests du dépôt affichent « _repo_ désigne maintenant un autre dépôt » jusqu’à ce qu’un administrateur d’espace de travail clique sur **Relier à nouveau**.
-
-## Qui peut ouvrir le code
-
-Un droit d’accès à un dépôt n’ouvre pas à lui seul ses fichiers. Pour ouvrir les fichiers, les diffs, la recherche ou un terminal de ce dépôt, un membre a besoin du droit accordé dans Control Center, et sa propre connexion à la forge doit pouvoir lire le dépôt. Les administrateurs de l’espace de travail ne sont pas exemptés ; le propriétaire du serveur l’est. Voir [Le code suit la forge](/fr-FR/manuel/concepts/autorisation/#le-code-suit-la-forge).
-
-La même règle détermine qui peut ouvrir un espace utilisant le dépôt. Voir [Les espaces suivent leurs dépôts](/fr-FR/manuel/concepts/autorisation/#les-espaces-suivent-leurs-dépôts). Pour accorder des dépôts à un membre, voir [Inviter et gérer les membres](/fr-FR/manuel/guides/gerer-membres/).
-
-## Retirer un dépôt
-
-1. Ouvrez **Paramètres → Espace de travail → Dépôts**.
-2. Cliquez sur l’icône de corbeille de la ligne.
-3. Confirmez « Retirer le dépôt de l’espace de travail ? ».
-
-La copie de travail sur le disque n’est pas touchée. Retirer un dépôt nécessite un administrateur d’espace de travail. Cela supprime l’index de code du dépôt, l’autorisation de chaque membre sur celui-ci et les identifiants de forge enregistrés pour lui, comme un jeton d’automatisation GitLab ou Bitbucket. La même copie de travail enregistrée dans un autre espace de travail n’est pas affectée.
-
-## Dépannage
-
-### J’ai un droit d’accès mais le dépôt indique que mon compte ne peut pas le lire
-
-Votre propre compte sur la forge ne peut pas lire le dépôt, si bien que Control Center vous en cache le code même si l’espace de travail vous l’a accordé. Connectez-vous à la forge dans **Paramètres → Vous → Profil → Hébergement de code** si ce n’est pas déjà fait, ou demandez au propriétaire du dépôt sur la forge de vous donner accès. Le dépôt s’ouvre dès que votre compte sur la forge peut le lire.
-
-### « Il n’existe plus rien à ce chemin sur le serveur »
-
-Le dossier a été déplacé ou supprimé sur la machine du serveur. Remettez-le en place, ou demandez à un administrateur de l’espace de travail de retirer le dépôt avec **Retirer** dans l’avis, puis de l’ajouter à nouveau depuis son dossier actuel.
-
-### « Ce dossier ne peut pas servir de dépôt »
-
-Le dossier enregistré est le dossier de données du serveur, un élément qu’il contient, ou le dossier de stockage de l’espace de travail lui-même. Aucun de ces éléments ne peut être un dépôt. Un administrateur de l’espace de travail le retire avec **Retirer** dans l’avis, puis ajoute à nouveau le dépôt depuis le vrai dossier de la copie de travail.
-
-### « Impossible de confirmer votre accès à la forge »
-
-Control Center n’a pas pu joindre la forge pour vérifier que votre compte peut lire le dépôt ; il a donc refusé plutôt que de deviner. Réessayez dans un instant.
+Utilisez `lsp_rename` pour renommer des symboles en tenant compte des références, `search` / `search_files` pour des chaînes ou des noms de fichiers simples, et `code_impact` pour le rayon d’impact.
 
 ## Guides connexes
 
-- [Rechercher du code avec le graphe de code](/fr-FR/manuel/guides/recherche-de-code/)
-- [Inviter et gérer les membres](/fr-FR/manuel/guides/gerer-membres/)
-- [Exécuter des agents en parallèle](/fr-FR/manuel/guides/agents-en-parallele/)
-- [Configurer l’intégration GitHub](/fr-FR/manuel/guides/integration-github/)
-- [Votre premier espace de travail](/fr-FR/manuel/tutoriels/premier-espace-de-travail/)
+- [Membres et accès à l’espace de travail](/fr-FR/manuel/guides/gerer-membres/)
+- [Exécuter des agents en parallèle et ensemble](/fr-FR/manuel/guides/agents-en-parallele/)
+- [Connecter les clients et serveurs MCP](/fr-FR/manuel/guides/serveur-mcp/)
 
 ## Concepts connexes
 
-- [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/)
+- [Mémoire et intelligence du code](/fr-FR/manuel/concepts/memoire-et-connaissances/)
+- [Espaces de travail et multijoueur](/fr-FR/manuel/concepts/espaces-de-travail/)

@@ -64,13 +64,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Restart the app so it picks up the latest server build.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Update the connected server and restart its cc_server process.';
+
+  @override
   String get agentActivityWaiting => 'Waiting for activity…';
 
   @override
   String get created => 'Created';
 
   @override
-  String get dictationStart => 'Start dictation';
+  String dictationStart(String shortcut) {
+    return 'Start dictation ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Stop dictation ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Hold to talk ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Release to stop';
+
+  @override
+  String get dictationFinalizing => 'Finalizing…';
 
   @override
   String get dictationListening => 'Listening…';
@@ -1686,7 +1708,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Crash, error and performance diagnostics are sent to help fix bugs (release builds only).';
+      'Crash, error and performance diagnostics are sent to help fix bugs.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1697,14 +1719,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Send crash, error and performance diagnostics so we can fix problems faster (release builds only). You can change this any time in Settings → Privacy.';
+      'Send crash, error and performance diagnostics so we can fix problems faster. You can change this any time in Settings → Privacy.';
 
   @override
   String get usageAnalyticsTitle => 'Share usage analytics';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Pseudonymous usage events (screens, actions, counts) are sent from every client of this server, release builds only. Never names, message content, file paths or email addresses.';
+      'Pseudonymous usage events (screens, actions, counts) are sent from every client of this server. Never names, message content, file paths or email addresses.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1720,7 +1742,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Send pseudonymous usage events from every client of this server so we learn which features help (release builds only). Never names, message content, file paths or email addresses. You can change this any time in Settings → Privacy.';
+      'Send pseudonymous usage events from every client of this server so we learn which features help. Never names, message content, file paths or email addresses. You can change this any time in Settings → Privacy.';
 
   @override
   String get blocked => 'Blocked';
@@ -12647,7 +12669,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'The running cc_server is $serverVersion while this app is $appVersion. Restart the app so it picks up the latest bundled server build; in development, rebuild it with `dart build cli` in apps/cc_server.';
+    return 'The running cc_server is $serverVersion while this app is $appVersion. Restart the app so it picks up the latest bundled server build.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'The connected server is older than this app';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'The connected cc_server is $serverVersion while this app is $appVersion. Update the server and restart its cc_server process.';
   }
 
   @override
@@ -16944,6 +16975,72 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Turn on the tray icon to keep Control Center running with its window closed.';
+
+  @override
+  String get desktopSectionDictation => 'Dictate anywhere';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Shortcut';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Press it in any app to start dictating, and again to insert the text where your cursor is.';
+
+  @override
+  String get desktopDictationRecord => 'Record shortcut';
+
+  @override
+  String get desktopDictationRecording => 'Press a shortcut…';
+
+  @override
+  String get desktopDictationClear => 'Remove shortcut';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Combine a modifier key with a letter, a digit or Space, or use a function key.';
+
+  @override
+  String get desktopDictationReserved =>
+      'The system or most apps already use that combination. Choose another one.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'This system does not let apps hold a shortcut while another app is in front.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Allow Control Center to type into other apps';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS asks for the Accessibility permission before one app may type into another. Without it, dictated text is copied and you paste it yourself.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Ask for permission';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'On this system, dictated text is copied to the clipboard for you to paste.';
+
+  @override
+  String get dictationHudInserted => 'Inserted';
+
+  @override
+  String get dictationHudCopied => 'Copied. Paste it where you need it.';
+
+  @override
+  String get dictationHudNothingHeard => 'Nothing heard';
+
+  @override
+  String get dictationHudCancel => 'Cancel dictation';
+
+  @override
+  String get dictationHudStop => 'Stop and insert';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut is already used by another app or by the system. Record a different one.';
+  }
 
   @override
   String get desktopSectionLogin => 'Startup';
@@ -22409,7 +22506,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22504,6 +22601,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentCanvasToolLaser => 'Laser pointer';
 
   @override
+  String get documentCanvasToolFill => 'Fill';
+
+  @override
+  String get documentCanvasToolEmbed => 'Embed';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name is too large. A canvas takes files up to $megabytes MB.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uploading $count files',
+      one: 'Uploading 1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files uploaded',
+      one: '1 file uploaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent of $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'Waiting';
+
+  @override
+  String get documentCanvasUploadPaused => 'Paused';
+
+  @override
+  String get documentCanvasUploadPause => 'Pause upload';
+
+  @override
+  String get documentCanvasUploadResume => 'Resume upload';
+
+  @override
+  String get documentCanvasUploadCancel => 'Cancel upload';
+
+  @override
   String get documentCanvasToolLock => 'Keep tool active after drawing';
 
   @override
@@ -22567,9 +22717,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentCanvasLink => 'Link';
 
   @override
-  String get documentCanvasEditPoints => 'Edit points';
-
-  @override
   String get documentCanvasLock => 'Lock';
 
   @override
@@ -22588,19 +22735,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentCanvasOpacity => 'Opacity';
 
   @override
-  String get documentCanvasFill => 'Fill';
-
-  @override
   String get documentCanvasSolid => 'Solid';
-
-  @override
-  String get documentCanvasFillHachure => 'Hachure';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Cross-hatch';
-
-  @override
-  String get documentCanvasFillZigzag => 'Zigzag';
 
   @override
   String get documentCanvasStrokeWidth => 'Stroke width';
@@ -22627,18 +22762,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Dotted';
 
   @override
-  String get documentCanvasSloppiness => 'Sloppiness';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Architect';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Artist';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Cartoonist';
-
-  @override
   String get documentCanvasEdges => 'Edges';
 
   @override
@@ -22648,16 +22771,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentCanvasRound => 'Round';
 
   @override
-  String get documentCanvasBreakPolygon => 'Break polygon';
-
-  @override
   String get documentCanvasArrowType => 'Arrow type';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Sharp elbow';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Round elbow';
 
   @override
   String get documentCanvasArrowheadStart => 'Start arrowhead';
@@ -22678,32 +22795,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Triangle';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Triangle outline';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Circle';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Circle outline';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Diamond outline';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: one';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: many';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Crow\'s foot: one or many';
-
-  @override
   String get documentCanvasFont => 'Font';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Hand-drawn';
 
   @override
   String get documentCanvasFontNormal => 'Normal';
@@ -22736,19 +22828,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'Align middle';
 
   @override
-  String get documentCanvasLinkToElement => 'Link to element';
-
-  @override
-  String get documentCanvasLinkPickElement => 'Click an element to link to it';
-
-  @override
-  String get documentCanvasLinkedElement => 'Another element on this board';
-
-  @override
   String get documentCanvasLinkEdit => 'Edit link';
-
-  @override
-  String get documentCanvasLinkRemove => 'Remove link';
 
   @override
   String get documentCanvasFindHint => 'Find on canvas';

@@ -1,69 +1,49 @@
 ---
-title: Ruang kerja dan isolasi
-description: Mengapa ruang kerja menjadi batas penyewa yang keras, apa saja yang ada di dalamnya, apa yang dibagi di seluruh server, dan cara ruang kerja dibuat, dihapus, serta dipindahkan.
+title: Ruang kerja dan multipemain
+description: Mengapa setiap proyek memiliki basis data terisolasi sendiri, bagaimana manusia dan agen berkolaborasi sebagai pelaku yang setara, dan bagaimana kehadiran berbeda dari data yang tersimpan.
 slug: id-ID/panduan-pengguna/konsep/ruang-kerja
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Apa itu ruang kerja?
-
-Ruang kerja adalah penyewa isolasi tingkat teratas di Control Center. Ruang kerja mengelompokkan agen, repositori, space, tiket, memori, pipeline, dan anggota ke dalam satu konteks yang terbatas. Semua yang terjadi di dalam sebuah ruang kerja tetap berada di dalamnya.
-
-Ruang kerja pada umumnya memetakan ke satu proyek atau satu basis kode. Anda mungkin memiliki ruang kerja terpisah untuk "api-service", "frontend-v2" dan "infrastructure".
+Sebuah **ruang kerja** adalah batas di sekitar satu proyek atau basis kode (misalnya `api-service` atau `frontend-v2`). Semua yang ada di dalamnya — agen, repositori, space, dokumen, tiket, memori, pipeline, dan anggota — tetap sepenuhnya terpisah dari setiap ruang kerja lainnya.
 
 ## Satu ruang kerja, satu basis data
 
-Setiap ruang kerja menyimpan datanya dalam file basis datanya sendiri di server: agen, repositori, space dan percakapannya, tiket dan proyek, memori, pipeline beserta run-nya, status pull request, log run, anggota, undangan, dan pemberian akses repositori. Foldernya di server juga menyimpan apa yang bukan baris basis data, seperti worktree space, file agen dan skill, serta kredensial bot chat. Indeks kode dan cache data forge berada di samping basis data sebagai file terpisah; keduanya dibangun ulang jika tidak ada dan tidak disertakan dalam cadangan.
+Di disk, setiap ruang kerja memiliki berkas basis data SQLite dan folder sendiri di server. Indeks kode dan cache forge berada di samping basis data dan dibangun ulang secara otomatis (dan tidak disertakan dalam cadangan).
 
-Karena batas itu berupa file, isolasi bersifat struktural, bukan filter yang harus diingat seseorang. Setiap operasi menyebutkan ruang kerja yang ditujunya; tidak ada "ruang kerja saat ini" yang implisit di server. ID yang milik ruang kerja lain ditolak, tidak pernah dijawab diam-diam. Agen di satu ruang kerja tidak dapat mengirim pesan ke agen di ruang kerja lain, membaca memori ruang kerja lain, atau melihat tiketnya.
+Karena isolasi ditegakkan oleh berkas terpisah, bukan oleh filter kueri, setiap operasi server memerlukan `workspace_id` yang eksplisit. Agen di satu ruang kerja tidak pernah dapat membaca memori ruang kerja lain, mengirim pesan kepada agennya, atau melihat tiketnya. Menambahkan folder repo yang sama ke dua ruang kerja membuat dua salinan independen.
 
-Repositori ditambahkan per ruang kerja. Mendaftarkan checkout yang sama di dua ruang kerja membuat dua repositori independen, masing-masing dengan indeks kodenya dan pemberian aksesnya sendiri. Lihat [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/).
+**Yang tetap berlaku untuk seluruh server:** daftar ruang kerja, akun/preferensi pengguna/perangkat yang dipasangkan, umpan berita pribadi Anda, antrean pekerjaan armada, dan pengaturan seluruh instalasi (SSO dan plafon kebijakan terkelola).
 
-## Keanggotaan, bukan kunci pemasangan, yang memberikan akses
+## Membuat, mengekspor, dan menghapus ruang kerja
 
-Memegang kredensial perangkat mengautentikasi sebuah _perangkat_. Itu tidak memberi wewenang apa pun di dalam sebuah ruang kerja. Setiap op ruang kerja memeriksa peran pemanggil di ruang kerja tersebut, dan op yang menampilkan kode juga memeriksa pemberian akses repositori pemanggil. Kunci pemasangan yang sah tanpa keanggotaan akan mendapat `Not a member of this workspace`.
+Hanya **pemilik server** yang membuat ruang kerja (admin ruang kerja tidak bisa). Pembuatnya menjadi **pemilik** ruang kerja. Setiap ruang kerja baru dimulai dengan enam agen (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), pipeline bawaan, dan suite evaluasi awal.
 
-Lihat [Multipemain](/id-ID/panduan-pengguna/konsep/multiplayer/) untuk peran dan kehadiran, dan [Undang dan kelola anggota](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/) untuk panduannya.
+Karena ruang kerja adalah satu berkas basis data, mengekspor dan memindahkannya cukup dengan menyalin berkas (hanya basis data — lihat [Cadangkan dan pulihkan](/id-ID/panduan-pengguna/panduan-praktis/cadangkan-dan-pulihkan/)). Hanya **pemilik** ruang kerja yang dapat menghapus ruang kerja.
 
-## Yang dibagi server di seluruh ruang kerja
+## Manusia dan agen sebagai pelaku yang setara
 
-Beberapa hal benar-benar berlaku untuk seluruh server dan berada di luar setiap ruang kerja:
+Setiap tindakan (pesan, tiket, tinjauan, rencana, log audit) dikaitkan dengan orang tertentu atau agen tertentu — tidak pernah akun generik bersama.
 
-- daftar ruang kerja, dengan nama, logo, dan pemiliknya masing-masing;
-- orang, preferensi mereka, dan perangkat yang dipasangkan: satu orang adalah satu akun
-  di seluruh ruang kerja;
-- newsfeed, yang bersifat per orang, sehingga feed yang Anda tambahkan mengikuti Anda ke
-  setiap ruang kerja;
-- antrean fleet yang menyewakan job ke worker;
-- pengaturan berskala pemasangan seperti koneksi SSO dan kebijakan tindakan terkelola,
-  yang hanya dapat memperketat pagar pengaman ruang kerja.
+- **Kunci pemasangan vs keanggotaan:** kunci pemasangan mengautentikasi *perangkat*; **keanggotaan ruang kerja** (dan hak akses repositori) mengotorisasi apa yang dapat dilihat dan dilakukan pengguna tersebut.
+- **Dua jalur kolaborasi:**
+  - **Kehadiran langsung (hanya di memori):** siapa yang daring, di mana mereka berada, dan indikator mengetik kedaluwarsa setelah beberapa heartbeat terlewat dan tidak pernah disimpan ke disk. Lokasi menghormati visibilitas repo.
+  - **Catatan tahan lama (basis data):** pesan, tiket, dan catatan menyelesaikan suntingan bersamaan berdasarkan **urutan penerimaan server** (penulis terakhir menang; suntingan tiket digabung per kolom).
 
-Analitik menampilkan satu ruang kerja dalam satu waktu; pemilih dan pengalih ruang kerja adalah satu-satunya tempat yang mencantumkan beberapa ruang kerja.
+## Ikuti, arahkan, ambil alih, dan kembalikan
 
-## Membuat ruang kerja
+- **Ikuti:** klik avatar rekan tim untuk mengikuti tampilan mereka sampai Anda berpindah halaman atau mengganti ruang kerja.
+- **Arahkan:** mengirim pesan ke agen yang sedang berjalan akan memasukkannya ke antrean untuk batas giliran berikutnya alih-alih menghentikan run. (Mengarahkan run orang lain memerlukan akses tulis repositori.)
+- **Ambil alih:** menjeda setiap run aktif dalam percakapan pada batas giliran bersih berikutnya (run Claude Code justru dihentikan) dan memblokir run baru di seluruh restart agar Anda dapat menyunting worktree dengan aman.
+- **Kembalikan:** melanjutkan run yang dijeda dengan ringkasan perubahan di worktree (pemegang atau admin ruang kerja).
 
-Hanya [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server) yang dapat membuat ruang kerja. Admin atau owner ruang kerja tidak dapat membuat ruang kerja lain. Seseorang yang belum berada di ruang kerja mana pun melihat **Anda belum berada di ruang kerja**, yang meminta mereka agar pemilik server membuatnya atau admin ruang kerja mengundang mereka.
+## Panduan terkait
 
-Pembuat menjadi owner ruang kerja tersebut. Setiap ruang kerja baru kemudian diisi dengan:
-
-- **agen CEO** ditambah lima spesialis, `qa`, `architect`, `engineer`, `librarian` dan `content-synthesizer`, yang melapor kepada CEO;
-- **pipeline bawaan** dan pemicunya;
-- **suite eval pemula**.
-
-Agen yang diisi otomatis di ruang kerja baru tidak memiliki adapter atau model yang ditetapkan. Pilih keduanya per agen di **Pengaturan → Ruang kerja → Agen**. Lihat [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/).
-
-## Menghapus, mengekspor, dan memindahkan
-
-Hanya **pemilik** ruang kerja yang dapat menghapusnya. Penghapusan langsung menghapus basis data dan folder ruang kerja sekaligus, dan tidak dapat dibatalkan. Cadangan terjadwal dari ruang kerja tetap tersisa agar pemilik server dapat mengambil atau menghapusnya.
-
-Karena ruang kerja berupa satu file, memindahkannya adalah operasi file: seorang admin mengekspor salinan yang konsisten sementara server tetap berjalan, dan pemilik server mengimpornya ke instalasi ini atau instalasi lain. Cadangan, ekspor, dan impor hanya membawa basis data, bukan sisa folder ruang kerja. Lihat [Cadangkan dan pulihkan](/id-ID/panduan-pengguna/panduan-praktis/cadangkan-dan-pulihkan/) dan [Apa yang tidak termasuk dalam cadangan](/id-ID/panduan-pengguna/referensi/cadangan/#apa-yang-tidak-dimuat-cadangan).
+- [Anggota dan akses ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/)
+- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
+- [Cadangkan dan pulihkan](/id-ID/panduan-pengguna/panduan-praktis/cadangkan-dan-pulihkan/)
 
 ## Konsep terkait
 
-- [Multiplayer](/id-ID/panduan-pengguna/konsep/multiplayer/): keanggotaan, peran, dan pemberian izin repo — separuh akses dari isolasi
-- [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/): agen tergolong tepat pada satu ruang kerja
-- [Memori dan pengetahuan](/id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan/): memori bercakupan ruang kerja
-- [Arsitektur](/id-ID/panduan-pengguna/konsep/arsitektur/): di mana basis data berada dalam pemisahan klien/server
-- [Cadangkan dan pulihkan](/id-ID/panduan-pengguna/panduan-praktis/cadangkan-dan-pulihkan/): mengambil snapshot, memindahkan ruang kerja, menyimpan salinan di tempat lain
-- [Cadangan, ekspor, dan impor](/id-ID/panduan-pengguna/referensi/cadangan/): setiap operasi, rute, bidang manifest, dan batas
-- [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/): mendaftarkan checkout ke sebuah ruang kerja
+- [Izin, peran, dan SSO](/id-ID/panduan-pengguna/konsep/otorisasi/)
+- [Arsitektur dan penerapan](/id-ID/panduan-pengguna/konsep/arsitektur/)

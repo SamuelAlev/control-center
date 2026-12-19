@@ -1,102 +1,96 @@
 ---
 title: Pasang
-description: Gunakan Control Center dalam penyemak imbas atau pasang apl desktop, sediakan bahagian belakang ejen dan pilih tempat pelayanannya berjalan.
+description: Pasang Control Center pada macOS, Windows, Linux, atau gunakannya dalam penyemak imbas.
 slug: ms-MY/manual-pengguna/pasang
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center berjalan dalam dua cara: sebagai **apl web** di [app.usectrl.dev](https://app.usectrl.dev), tanpa apa-apa untuk dimuat turun, atau sebagai **apl desktop** yang anda pasang. Kedua-duanya ialah aplikasi yang sama. Perbezaannya ialah tempat pelayan berjalan: desktop boleh menjalankan satu untuk anda, apl web tidak boleh.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Gunakan dalam penyemak imbas anda
+Control Center berjalan sebagai **apl desktop** (yang boleh menghoskan pelayan untuk anda) atau sebagai **apl web** di [app.usectrl.dev](https://app.usectrl.dev) yang disambungkan ke pelayan yang anda jalankan. Kedua-duanya memaparkan apl yang sama.
 
-Buka [app.usectrl.dev](https://app.usectrl.dev) dan sambungkannya ke pelayan yang anda jalankan:
+Muat turun setiap artifak keluaran daripada [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
 
-- **Pada mesin anda sendiri**: mulakan `cc_server` dan sambung ke `ws://localhost:9030`. Tiada sijil atau terowong diperlukan, dan data anda tidak pernah meninggalkan mesin anda.
-- **Pada mesin lain**: pelayan mesti boleh dicapai melalui `wss://` dengan sijil yang dipercayai. Lihat [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/).
+<Tabs>
+  <TabItem label="macOS">
+    **Diperlukan:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, ~200 MB cakera (serta ruang untuk model tempatan dan salinan repo).
 
-Kemudian ikuti [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/). Beberapa ciri memerlukan tetingkap natif dan kekal khusus desktop; lihat [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/#klien).
+    Muat turun `Control-Center-<version>-arm64.dmg`, bukanya dan seret Control Center ke **Applications**. Binaan ini ditandatangani dan dinotari oleh Apple.
 
-## Keperluan sistem desktop
+    Mac Intel tiada muat turun prabina. Lihat [Bina daripada sumber](#build-from-source) di bawah.
+  </TabItem>
+  <TabItem label="Windows">
+    **Diperlukan:** Windows 10+, x64 atau ARM64, Git, ~200 MB cakera.
 
-| Keperluan    | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| Versi OS     | macOS 13+ (Ventura)                                   | Windows 10+ | Ubuntu 22.04+ atau distro lain dengan glibc 2.35+ dan GTK 3 |
-| Seni bina    | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git          | Diperlukan                                            | Diperlukan  | Diperlukan                                                 |
-| Ruang cakera | ~200 MB untuk apl, serta direktori data pelayan       | ~200 MB     | ~200 MB                                                    |
+    - **Pemasang (disyorkan):** `Control-Center-<version>-x64-setup.exe` (atau `arm64-setup.exe`)
+    - **Zip mudah alih:** `Control-Center-<version>-windows-x64.zip` (atau `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Diperlukan:** Ubuntu 22.04+, Debian 12+, Fedora 36+, atau mana-mana distro x86_64 dengan glibc 2.35+ dan GTK 3, Git, ~200 MB cakera.
 
-Mac Intel tiada muat turun prabina. [Bina daripada sumber](#bina-daripada-sumber) sebaliknya.
+    - `Control-Center-<version>-x86_64.AppImage` (menyokong [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-Direktori data pelayan berkembang lebih besar daripada apl: pada permulaan pertama ia memuat turun model benam, pembesar suara dan pertuturan pada peranti (beberapa ratus megabait), dan setiap perbualan ejen mendapat salinan repositori yang dikerjakannya sendiri. Rakaman mesyuarat dan diktasi mula berfungsi selepas pelayan dimulakan semula sejurus model pertuturan selesai dimuat turun.
+    Untuk bunyi (main balik mesyuarat, bunyi isyarat, bunyi latar, audio rig), pasang `libmpv` (`libmpv1` pada Ubuntu 22.04, `libmpv2` pada Ubuntu/Debian yang lebih baharu, `mpv-libs` pada Fedora). Tanpanya, kawalan audio kekal tersembunyi.
+  </TabItem>
+  <TabItem label="Penyemak imbas">
+    Buka [app.usectrl.dev](https://app.usectrl.dev) dan sambung ke pelayan anda:
 
-## Muat turun
+    - **Mesin yang sama:** mulakan `cc_server` dan sambung ke `ws://localhost:9030` (tiada sijil diperlukan).
+    - **Mesin lain:** dedahkan pelayan melalui `wss://` dengan sijil yang dipercayai. Lihat [Hoskan pelayan sendiri](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/).
 
-Setiap artifak di bawah datang daripada [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
+    Beberapa ciri peringkat OS kekal khusus desktop; lihat [Seni bina dan penggunaan](/ms-MY/manual-pengguna/konsep/seni-bina/#desktop-web-dan-telefon).
+  </TabItem>
+  <TabItem label="Pelayan berdiri sendiri">
+    Gunakan binari pelayan tanpa kepala atau imej kontena untuk mesin yang sentiasa hidup:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (memerlukan glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - Imej GHCR: `cc-server`, `cc-webapp`, dan `cc-remote`
 
-Muat turun `Control-Center-<version>-arm64.dmg`, bukanya dan seret Control Center ke Applications. Binaan ini ditandatangani dan dinotari oleh Apple, jadi ia terbuka seperti biasa.
+    Lihat [Hoskan pelayan sendiri dan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: pemasang setiap pengguna.
-- `Control-Center-<version>-windows-x64.zip`: zip mudah alih.
-- `Control-Center-<version>-arm64-setup.exe`: pemasang setiap pengguna.
-- `Control-Center-<version>-windows-arm64.zip`: zip mudah alih.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Kedua-duanya berjalan pada Ubuntu 22.04 atau yang lebih baharu (Debian 12, Fedora 36 dan seterusnya). Bunyi (main balik mesyuarat, landskap bunyi, audio stesen dan loceng pemberitahuan) memerlukan libmpv sistem (`libmpv1` pada Ubuntu 22.04, `libmpv2` pada Ubuntu dan Debian yang lebih baharu, `mpv-libs` pada Fedora); tanpanya apl bermula dengan kawalan itu tersembunyi.
-
-### Pelayan berdiri sendiri
-
-Setiap keluaran juga membawa pelayan tanpa kepala secara berasingan —
-`cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`,
-`cc_server-<version>-windows-arm64.zip` — bersama imej `cc-server`, `cc-webapp` dan
-`cc-remote` pada GHCR. Lihat [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/).
-
-Arkib Linux memerlukan glibc 2.35 atau lebih baharu, sama seperti apl. Pada taburan yang lebih lama, jalankan imej `cc-server` sebaliknya.
+:::note[Muat turun model tempatan]
+Pada permulaan pertama, pelayan memuat turun model benam, pembesar suara dan pertuturan pada peranti (beberapa ratus MB). Rakaman mesyuarat dan diktasi diaktifkan pada permulaan semula seterusnya selepas model pertuturan selesai dimuat turun.
+:::
 
 ## Pelancaran pertama
 
-Pada pelancaran pertama desktop memaparkan **Selamat datang ke Control Center**. Butang tetapan di penjuru menukar bahasa dan tema.
+Pada skrin **Selamat datang ke Control Center**, pilih cara untuk bermula (dan gunakan ikon tetapan di penjuru untuk bahasa dan tema):
 
-- **Jalankan dalam apl ini**: desktop memulakan pelayannya sendiri pada mesin ini. Tiada apa lagi untuk dikonfigurasikan. Inilah persediaan yang diandaikan oleh [mula pantas](/ms-MY/manual-pengguna/mula-pantas/).
-- **Sambung ke pelayan**: sambung ke `cc_server` yang berjalan di tempat lain dengan URL dan kod jemputan atau kunci gandingan. Lihat [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/).
-- **Tampal pautan pasangan**: tampal pautan jemputan atau pasangan. Dialog menunjukkan pelayan
-  yang dituju oleh pautan itu dan hanya menyambung apabila anda mengklik **Sambung**.
+- **Jalankan dalam apl ini:** memulakan pelayan tempatan pada mesin anda. Terbaik untuk permulaan.
+- **Sambung ke pelayan:** masukkan URL `cc_server` jauh serta kod jemputan atau kunci pasangan.
+- **Tampal pautan pasangan:** pratonton pelayan sasaran dan sambung hanya selepas anda klik **Sambung**.
 
-Semasa pelayan dimulakan, bersambung atau memuat turun modelnya, panel terapung **Aktiviti pelayan** menunjukkan kemajuan. Langkah yang gagal mengekalkan **Butiran teknikal** di sana, dengan **Cuba semula** jika ia boleh dicuba semula. Anda boleh menambah atau menukar pelayan kemudian di bawah **Tetapan → Pelayan → Sambungan & status**.
+Panel terapung **Aktiviti pelayan** menjejak permulaan dan muat turun model, dengan **Butiran teknikal** dan **Cuba semula** jika berlaku kegagalan. Tukar pelayan kemudian di bawah **Tetapan → Pelayan → Sambungan & status**.
 
-Butang **Bantuan** di bahagian bawah bar sisi membuka **Pintasan papan kekunci**, **Apa yang baharu** (nota keluaran), **Diagnostik & privasi**, **Cipta isu GitHub** untuk melaporkan masalah, dan versi, yang membuka **Perihal**.
+## Sambungkan bahagian belakang ejen dan hos kod
 
-## Kemas kini
-
-Pada macOS dan Windows apl menyemak kemas kini sejurus selepas ia dimulakan dan sekali sehari, dan tidak pernah mengganggu rakaman mesyuarat. Untuk menyemak sekarang, gunakan **Semak kemas kini** dalam **Tetapan → Pelayan → Penyelenggaraan**, di bawah **Perihal**; pada Linux ia membuka halaman keluaran, dan AppImage boleh dikemas kini di tempat dengan [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). Kali pertama anda membuka versi baharu, **Apa yang baharu** menunjukkan nota keluarannya. Pelayan berdiri sendiri dikemas kini dengan `cc_server update`; kontena, dengan menarik imej yang lebih baharu.
-
-## Bahagian belakang ejen
-
-Ejen berjalan melalui salah satu daripada dua penyesuai. **Control Center (built-in)** tidak memerlukan apa-apa dipasang: sambungkan penyedia model di bawah **Tetapan → Pelayan → Penyedia model**. **Claude Code** membungkus CLI `claude`, yang mesti berada pada `PATH` mesin yang menjalankan pelayan (`npm install -g @anthropic-ai/claude-code`). Lihat [Urus penyesuai dan model](/ms-MY/manual-pengguna/panduan-cara/penyesuai/).
-
-## Pengesahan GitHub
-
-Log masuk GitHub anda disimpan pada pelayan di bawah akaun anda, jadi setiap peranti yang anda log masuk darinya menggunakannya. Onboarding memintanya; selepas itu ia berada di bawah **Tetapan → Anda → Profil**, dalam **Hos kod**. GitLab dan Bitbucket menerima token peribadi pada kad yang sama. Lihat [Sediakan integrasi GitHub](/ms-MY/manual-pengguna/panduan-cara/integrasi-github/) dan [Sambungkan hos kod](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/).
+- **Bahagian belakang ejen:** **Control Center (built-in)** berfungsi tanpa pemasangan CLI; cuma log masuk ke penyedia model di bawah **Tetapan → Pelayan → Penyedia model**. Untuk menggunakan **Claude Code**, pasang CLI pada mesin pelayan (`npm install -g @anthropic-ai/claude-code`) dan tekan **Muat semula**. Lihat [Penyedia model dan penyesuai](/ms-MY/manual-pengguna/panduan-cara/penyesuai/).
+- **Hos kod:** log masuk ke GitHub semasa onboarding atau di bawah **Tetapan → Anda → Profil → Hos kod**. GitLab dan Bitbucket menggunakan token peribadi pada kad yang sama. Lihat [GitHub, GitLab dan Bitbucket](/ms-MY/manual-pengguna/panduan-cara/sambungkan-hos-kod/).
 
 ## Sahkan persediaan anda
 
-1. **Tetapan → Pelayan → Penyedia model** menyenaraikan kedua-dua penyesuai. Claude Code dipaparkan sebagai ditemui jika CLI-nya ada pada `PATH` hos pelayan. Tekan **Muat semula** jika ia hilang.
-2. **Tetapan → Ruang kerja → Repositori** menyenaraikan repo ruang kerja ini, dan **Tambah
-   repositori** menyemak imbas folder hos pelayan.
-3. **Tetapan → Ruang kerja → Ejen** menyenaraikan enam ejen yang disemai oleh ruang kerja pertama anda, setiap satu dengan **Penyesuai** dan **Model**.
-4. **Tetapan → Pelayan → Penyelenggaraan**, di bawah **Diagnostik & privasi**, melaporkan bahagian belakang kotak pasir
-   yang ditawarkan hos ini, keadaan model pembenaman, dan pengelogan.
+1. **Tetapan → Pelayan → Penyedia model** memaparkan penyesuai anda (Claude Code dikesan sebagai ditemui apabila ia berada pada `PATH` pelayan).
+2. **Tetapan → Ruang kerja → Repositori** menyenaraikan repo yang didaftarkan dan membolehkan anda menyemak imbas folder pelayan.
+3. **Tetapan → Ruang kerja → Ejen** menyenaraikan enam ejen yang disemai, dengan penyesuai dan model masing-masing.
+4. **Tetapan → Pelayan → Penyelenggaraan → Diagnostik & privasi** memaparkan sokongan kotak pasir, status model pembenaman dan log.
 
-## Bina daripada sumber
+Butang **Bantuan** di bahagian bawah bar sisi memberi anda **Pintasan papan kekunci**, **Apa yang baharu**, **Diagnostik & privasi**, **Cipta isu GitHub**, dan **Perihal**.
 
-Setiap arahan Flutter dan Dart melalui [fvm](https://fvm.app). Pustaka natif diperlukan; binaan tanpanya tidak akan bermula.
+## Kemas kini
+
+- **macOS & Windows:** semak secara automatik sejurus selepas pelancaran dan setiap hari (tidak sekali-kali mengganggu rakaman). Semakan manual: **Tetapan → Pelayan → Penyelenggaraan → Perihal → Semak kemas kini**.
+- **Linux:** membuka halaman keluaran (atau kemas kini AppImage melalui AppImageUpdate).
+- **Pelayan berdiri sendiri / Docker:** jalankan `cc_server update`, atau tarik imej yang lebih baharu.
+
+<details>
+<summary>Bina daripada sumber</summary>
+
+Setiap arahan Flutter dan Dart menggunakan [fvm](https://fvm.app). Pustaka natif diperlukan untuk apl bermula.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -109,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-Pada macOS, storan selamat memerlukan apl ditandatangani oleh pasukan Apple; ID Apple percuma sudah memadai, seperti yang diterangkan di bawah [penandatanganan pembangunan tempatan](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos). Untuk pelayan tanpa kepala, jalankan `scripts/build_server.sh` selepas menyediakan pustaka natif. Untuk klien web, gunakan `scripts/build_web.sh` (`--target remote` untuk apl telefon).
+Pada macOS, storan selamat memerlukan penandatanganan dengan pasukan Apple (ID Apple percuma berfungsi; lihat [penandatanganan pembangunan tempatan](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)). Gunakan `scripts/build_server.sh` untuk pelayan tanpa kepala dan `scripts/build_web.sh` (`--target remote` untuk apl telefon) untuk binaan web.
+
+</details>

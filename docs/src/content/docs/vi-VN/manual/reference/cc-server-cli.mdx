@@ -1,274 +1,78 @@
 ---
-title: CLI cc_server
-description: Mọi cờ, biến môi trường, lệnh con và đường dẫn thư mục dữ liệu của máy chủ không giao diện.
+title: CLI cc_server và sao lưu
+description: Cờ CLI, biến môi trường, lệnh con, mã thoát, bố cục thư mục dữ liệu, định dạng snapshot sao lưu, kiểm tra hợp lệ và các tuyến truyền tải.
 slug: vi-VN/so-tay/tham-chieu/cli-cc-server
-sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
+sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
 ---
 
-Mọi cờ của tiến trình nhận một cờ CLI hoặc một biến môi trường; cờ thắng, rồi đến biến môi trường, rồi đến tệp `.env`, rồi đến giá trị mặc định. Thông tin xác thực nhà cung cấp là ngoại lệ — xem [Ứng dụng nhà cung cấp và Connect](#ứng-dụng-nhà-cung-cấp-và-connect).
+Cờ CLI ghi đè biến môi trường, biến môi trường ghi đè `.env`, rồi đến giá trị mặc định. **Các cờ không xác định bị bỏ qua im lặng** (trừ các giá trị `--code-mode-*` không hợp lệ, khi đó thoát với mã `78`).
 
-:::caution[Các cờ không xác định bị bỏ qua âm thầm]
-Bộ phân tích đối số được viết thủ công và bỏ qua mọi thứ nó không nhận ra, nên một lỗi đánh máy (`--tls-key-file`, `--bindany`) không tạo ra lỗi nào — máy chủ chỉ khởi động với giá trị mặc định. Hãy kiểm tra các dòng log lúc khởi động khi một cờ có vẻ không có tác dụng. Một [cờ chế độ code](#chế-độ-code) với một giá trị nó không chấp nhận thì khác: máy chủ từ chối khởi động.
-:::
+## Cờ CLI
 
-## Cốt lõi
-
-| Cờ                       | Biến môi trường                 | Mặc định                              | Ý nghĩa                                                                                                                     |
-| --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `--data-dir`    | `CC_SERVER_DATA_DIR`   | thư mục dữ liệu ứng dụng theo từng người dùng của hệ điều hành (xem bên dưới) | Cơ sở dữ liệu, bí mật, mô hình và nội dung đa phương tiện được lưu đệm                                         |
+| Cờ | Biến môi trường | Mặc định | Ý nghĩa |
+| --- | --- | --- | --- |
+| `--data-dir` | `CC_SERVER_DATA_DIR` | Thư mục dữ liệu ứng dụng của hệ điều hành | Cơ sở dữ liệu, bí mật, mô hình và media |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                           | Cổng TCP (`0` = tạm thời)                                                                                      |
-| `--bind`        | `CC_SERVER_BIND`       | `loopback`                                       | `loopback`, hoặc `any`/`all`/`0.0.0.0` cho mọi giao diện (cần TLS hoặc `--insecure`)                           |
-| `--repo-roots`  | `CC_SERVER_REPO_ROOTS` | thư mục home của người dùng chạy máy chủ          | Các thư mục gốc phân tách bằng dấu phẩy mà máy khách được phép duyệt khi đăng ký một kho mã. Việc duyệt lên trên một thư mục gốc sẽ bị từ chối |
-| `--log-level`   | `CC_SERVER_LOG_LEVEL`  | `warning`                                        | `debug`, `info`, `warning` hoặc `error`. Các dòng khởi động/sẵn sàng luôn được in                              |
-| `--server-name` | `CC_SERVER_NAME`       | hostname của máy                                  | Tên hiển thị trong các bộ chọn, tính năng khám phá và các bề mặt ghép nối                                      |
+| `--bind` | `CC_SERVER_BIND` | `loopback` | `loopback` hoặc `any`/`all`/`0.0.0.0` (cần TLS hoặc `--insecure`) |
+| `--repo-roots` | `CC_SERVER_REPO_ROOTS` | thư mục home của máy chủ | Các gốc kho mã có thể duyệt, phân tách bằng dấu phẩy |
+| `--log-level` | `CC_SERVER_LOG_LEVEL` | `warning` | `debug`, `info`, `warning`, `error` |
+| `--server-name` | `CC_SERVER_NAME` | hostname | Tên hiển thị trong bộ chọn và khám phá |
+| `--tls-cert` / `--tls-key` | `CC_SERVER_TLS_CERT` / `_KEY` | chưa đặt | Cặp chứng chỉ/khóa PEM cho `wss://` trong tiến trình |
+| `--insecure` | `CC_SERVER_INSECURE` | tắt | Cho phép kết nối không phải loopback dạng văn bản thuần (chỉ sau proxy TLS) |
+| `--public-url` | `CC_SERVER_PUBLIC_URL` | suy ra | URL RPC được quảng bá (đặt sau proxy/NAT/tunnel) |
+| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev` | Các origin trình duyệt được phép gọi `/rpc` |
+| `--web-client-url` | `CC_SERVER_WEB_CLIENT_URL` | chưa đặt | Origin của client web được lưu trữ, dùng cho chuyển hướng SSO |
+| `--signaling-url` | `CC_SERVER_SIGNALING_URL` | `wss://signaling.usectrl.dev` | Broker relay cho điện thoại đã ghép nối |
+| `--mdns` | `CC_SERVER_MDNS` | `auto` | Khám phá trong LAN (`auto`, `on`, `off`) |
+| `--tunnel` (`-binary`, `-sha256`, `-args`) | `CC_SERVER_TUNNEL*` | `off` | `off`, `cloudflared`, `ngrok`, `tailscale` |
+| `--sandbox` | `CC_SERVER_SANDBOX` | `on` | `on` (native hoặc chỉ chủ sở hữu) \| `off` (không giới hạn cho tất cả) |
+| `--code-index` / `-defer` | `CC_SERVER_CODE_INDEX*` | `on` / `15` | Lập chỉ mục nền và độ trễ khi khởi động (0–300 giây) |
+| `--tool-deferral` | `CC_SERVER_TOOL_DEFERRAL` | `on` | Trì hoãn schema công cụ tích hợp không trực tiếp của harness |
+| `--credential-gate` | `CC_SERVER_CREDENTIAL_GATE` | `900` | Số giây chờ để sửa thông tin xác thực (0–3600) |
+| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2×cores)` | Số tập lệnh `repl` chạy đồng thời (1–64; giá trị ngoài 1–64 thoát với mã `78`) |
+| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | Heap tối đa của tập lệnh tính bằng MiB (16–1024) |
 
-## Khả năng với tới và TLS
+## Biến môi trường của nhà cung cấp và runtime
 
-| Cờ                       | Biến môi trường                 | Mặc định                              | Ý nghĩa                                                                                                                     |
-| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--tls-cert`        | `CC_SERVER_TLS_CERT`        | chưa đặt                      | Chuỗi chứng chỉ PEM. Phục vụ `wss://` ngay trong tiến trình khi được đặt cùng với khóa                                                                        |
-| `--tls-key`         | `CC_SERVER_TLS_KEY`         | chưa đặt                      | Khóa riêng PEM khớp với chứng chỉ                                                                                                                            |
-| `--insecure`        | `CC_SERVER_INSECURE`        | tắt                           | Cho phép bind không phải loopback ở dạng thuần. Chỉ dùng phía sau một proxy kết thúc TLS trên một mạng tin cậy; bị bỏ qua khi TLS đã được cấu hình            |
-| `--public-url`      | `CC_SERVER_PUBLIC_URL`      | được suy ra từ bind           | URL RPC mà máy chủ này quảng bá cho các máy khách đã ghép nối. **Hãy đặt tường minh khi đứng sau proxy, NAT hoặc tunnel** — giá trị mặc định chỉ là phỏng đoán từ bind cục bộ |
-| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev`     | Các origin trình duyệt phân tách bằng dấu phẩy được phép gọi `/rpc` khác origin. Loopback và các máy khách native luôn được phép                              |
-| `--web-client-url`  | `CC_SERVER_WEB_CLIENT_URL`  | chưa đặt                      | Origin của máy khách web được lưu trữ mà các callback đăng nhập một lần quay về                                                                              |
-| `--signaling-url`   | `CC_SERVER_SIGNALING_URL`   | `wss://signaling.usectrl.dev` | Bộ môi giới relay mà máy chủ này tham gia để một chiếc điện thoại có thể với tới nó khi không có đường trực tiếp                                             |
-| `--mdns`            | `CC_SERVER_MDNS`            | `auto`                        | Quảng bá trên LAN: `auto` (chỉ khi bind ra ngoài loopback), `on`, `off`. Tính năng khám phá chỉ quảng bá sự tồn tại — tham gia vẫn cần ghép nối               |
-| `--tunnel`          | `CC_SERVER_TUNNEL`          | `off`                         | Nhà cung cấp tunnel được quản lý: `off`, `cloudflared`, `ngrok`, `tailscale`. Việc phơi ra công khai phải do người dùng chủ động bật                        |
-| `--tunnel-binary`   | `CC_SERVER_TUNNEL_BINARY`   | được phân giải từ `PATH`      | Đường dẫn tường minh tới tệp nhị phân tunnel                                                                                                                 |
-| `--tunnel-sha256`   | `CC_SERVER_TUNNEL_SHA256`   | chưa đặt                      | SHA-256 mong đợi của tệp nhị phân đó, được kiểm tra trước mỗi lần sinh tiến trình                                                                            |
-| `--tunnel-args`     | `CC_SERVER_TUNNEL_ARGS`     | rỗng                          | Các đối số bổ sung phân tách bằng dấu phẩy cho lệnh gọi tunnel                                                                                               |
+Các bí mật được đánh dấu **chỉ `.env`** sẽ gây thoát với mã `78` nếu được export trong môi trường tiến trình (trong Docker, gắn tại `/app/bin/.env`):
 
-## Lập chỉ mục và thời gian chạy
+- **Ứng dụng nhà cung cấp riêng (`.env` / Cài đặt):** `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` *(chỉ `.env`, một dòng với `\n`)*, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` *(chỉ `.env`)*, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` *(chỉ `.env`)*, `LINEAR_CLIENT_ID`, `LINEAR_API_KEY` *(chỉ `.env`)*, `KLIPY_APP_KEY`, `CC_CONNECT_URL` (`hosted`\|`off`\|URL), `CC_SERVER_CONNECT_HOST=on`. *(Mọi `SLACK_*SECRET*` được export trong env cũng khiến thoát với mã `78`.)*
+- **Biến môi trường khác:** `CC_SERVER_MANAGED_POLICY` (trần JSON), `JIRA_BASE_URL`/`JIRA_EMAIL`/`JIRA_API_TOKEN`, `CLICKUP_API_TOKEN`, `DO_NOT_TRACK`, `CC_ANALYTICS_DEBUG=1`, `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, `CC_EXIT_WITH_PARENT=1`, `CC_NATIVE_LIB_DIR`, `CC_MEDIA_TOOLS_DIR`, `CC_CODEMODE_RUNNER`.
 
-| Cờ                       | Biến môi trường                 | Mặc định                              | Ý nghĩa                                                                                                                     |
-| ------------------------ | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `--sandbox`              | `CC_SERVER_SANDBOX`             | `on`                                  | `on` bọc các lượt chạy agent trong sandbox native của hệ điều hành trên máy chủ nhà, và trên một máy chủ nhà không có sandbox thì chỉ khởi động các lượt chạy của chủ sở hữu máy chủ. `off` chạy agent của mọi thành viên không bị giới hạn trên máy chủ nhà này. Xem bên dưới |
-| `--code-index`           | `CC_SERVER_CODE_INDEX`          | `on`                                  | Công tắc tắt cho môi trường thật đối với việc lập chỉ mục đồ thị mã chạy nền. `off` khởi động sạch mà không cần dựng lại     |
-| `--code-index-defer`     | `CC_SERVER_CODE_INDEX_DEFER`    | `15`                                  | Số giây giữ lần quét chỉ mục đầu tiên sau banner báo sẵn sàng (giới hạn trong khoảng 0–300)                                  |
-| `--tool-deferral`        | `CC_SERVER_TOOL_DEFERRAL`       | `on`                                  | Liệu các lượt chạy harness có gửi một tập công cụ trực tiếp nhỏ cộng một chỉ mục tên, phần còn lại được nạp ở lần dùng đầu tiên hay không. Xem bên dưới  |
-| `--credential-gate`      | `CC_SERVER_CREDENTIAL_GATE`     | `900`                                 | Số giây một lượt chạy tạm dừng chờ người sửa một thông tin xác thực không thể phục vụ nó (giới hạn trong khoảng 0–3600). Xem bên dưới |
-| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2 × cores)` | Các tập lệnh chế độ code chạy đồng thời trên máy chủ này, không tính những tập lệnh đang chờ người dùng, từ 1–64. Xem bên dưới |
-| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | Bộ nhớ tối đa mà một tập lệnh được dùng, 16–1024 MiB. Giới hạn bộ nhớ cao hơn của không gian làm việc sẽ bị hạ xuống bằng mức này |
+## Lệnh con và mã thoát
 
-## Ứng dụng nhà cung cấp và Connect
+- `cc_server` — chạy máy chủ cho đến khi nhận `SIGINT`/`SIGTERM`
+- `cc_server pair [--device <id>] [--label <str>] [--host <ip/dns>] [--client-url <url>]` — tạo khóa thiết bị 30 ngày (an toàn khi đang chạy; `--client-url` in mã QR web/desktop, *không phải* mã QR điện thoại)
+- `cc_server connect [status|enable [--url <url>]|disable]` — quản lý lựa chọn Connect
+- `cc_server update [--apply] [--force] [--allow-downgrade]` — cập nhật từ archive độc lập
+- `cc_server --version` / `--help` (`agent-run` là nội bộ)
 
-Không bản dựng nào mang thông tin xác thực nhà cung cấp. Với Control Center Connect đang bật, Connect chạy mọi nhà cung cấp và các ứng dụng riêng của máy chủ được giữ lại nhưng không dùng. Dưới **Dùng ứng dụng của riêng tôi**, mỗi nhà cung cấp chạy trên ứng dụng riêng của máy chủ khi ứng dụng đó được cấu hình đầy đủ, nếu không thì không khả dụng. Ứng dụng riêng của một không gian làm việc thắng trong cả hai trường hợp. Ứng dụng riêng được
-đặt trong **Cài đặt → Máy chủ → Đăng nhập một lần → Ứng dụng nhà cung cấp**, hoặc được nạp
-một lần từ tệp `.env` của máy chủ. Không có cờ nào cho chúng: một bí mật trên dòng lệnh có
-thể bị đọc qua `ps`.
-
-| Biến                           | Ý nghĩa                                                                                       |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `GITHUB_APP_ID`                | Id GitHub App của máy chủ                                                                     |
-| `GITHUB_APP_PRIVATE_KEY`       | Khóa riêng của nó, trên một dòng với các escape `\n`. **Chỉ `.env`**                          |
-| `GITHUB_CLIENT_ID`             | Id client của nó, để đăng nhập người dùng                                                     |
-| `GITHUB_CLIENT_SECRET`         | Bí mật client của nó. **Chỉ `.env`**                                                          |
-| `GOOGLE_OAUTH_CLIENT_ID`       | Máy khách Google Web application của máy chủ                                                  |
-| `GOOGLE_OAUTH_CLIENT_SECRET`   | Bí mật của nó. **Chỉ `.env`**                                                                 |
-| `LINEAR_CLIENT_ID`             | Ứng dụng Linear của máy chủ (PKCE, không có bí mật)                                           |
-| `LINEAR_API_KEY`               | Khóa dịch vụ Linear cho tự động hóa. **Chỉ `.env`**                                           |
-| `KLIPY_APP_KEY`                | Khóa Klipy riêng của máy chủ để tìm GIF, chỉ dùng dưới **Dùng ứng dụng của riêng tôi**        |
-| `CC_CONNECT_URL`               | `hosted`, `off`, hoặc một URL Connect. Khóa lựa chọn Connect; khi đó Cài đặt không thể đổi    |
-| `CC_SERVER_CONNECT_HOST`       | `on` gắn Control Center Connect tại `<server>/connect`, được cấu hình bởi các biến `CONNECT_*`. Xem [Chạy máy chủ Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-connect/#gắn-connect-bên-trong-cc_server) |
-
-Tệp `.env` được đọc từ thư mục làm việc của máy chủ, cạnh tệp thực thi, hoặc từ một bản
-checkout mã nguồn ở phía trên; trong Docker, gắn nó tại `/app/bin/.env`. Máy chủ **từ chối
-khởi động** (mã thoát `78`) khi `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`,
-`GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` hoặc bất kỳ `SLACK_*SECRET*` nào được export
-trong môi trường tiến trình của nó, nơi mọi tiến trình con đều có thể đọc được. Việc nạp từ
-`.env` diễn ra một lần cho mỗi trường, nên một chỉnh sửa sau đó trong Cài đặt không bị lần
-khởi động lại hoàn tác. Giá trị rỗng được coi là chưa đặt.
-
-Không có thông tin xác thực máy chủ mã nào đến từ biến môi trường: GitHub, GitLab và Bitbucket đều chỉ hoạt động dưới đăng nhập hoặc token của chính một thành viên, hoặc dưới token GitHub App cho một kho mã duy nhất và bị ràng buộc bởi một thành viên.
-
-### `--sandbox`
-
-Máy chủ dò máy chủ nhà một lần lúc khởi động và bọc việc thực thi lệnh của agent trong
-sandbox native của hệ điều hành khi có backend: `sandbox-exec` (Seatbelt) trên macOS,
-`bwrap` cùng `socat` trên Linux và WSL2. Quyết định được đưa ra một lần và giữ nguyên
-cho tới khi máy chủ khởi động lại. Có ba kết quả, mỗi kết quả được hiện trên dòng
-exposure lúc khởi động:
-
-| `sandbox=`    | Khi nào                                                                                 | Lượt chạy của ai bắt đầu                                                                                                                                   |
-| ------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| `native`      | Có backend và `--sandbox` là `on`                                                       | Của tất cả mọi người, được bọc                                                                                                                             |
-| `off`         | `--sandbox off`                                                                         | Của tất cả mọi người, không bị giới hạn trên máy chủ nhà này                                                                                               |
-| `unavailable` | `--sandbox on` và không có backend (Windows, hoặc Linux thiếu `bwrap` và `socat`)       | Chỉ các lượt chạy mà chủ sở hữu máy chủ chịu trách nhiệm, không bị giới hạn. Những người khác bị từ chối với "Máy chủ này không có sandbox, nên chỉ chủ sở hữu của nó mới có thể chạy agent ở đây." |
-
-Với tự động hóa, người chịu trách nhiệm là người mà tự động hóa đó được gắn với. Khi
-chưa ghi nhận chủ sở hữu máy chủ nào thì không lượt chạy nào bắt đầu trên một máy chủ
-nhà `unavailable`. Trên Linux và WSL2 đã cài bubblewrap, việc điều phối native hiện
-đóng khi lỗi (fail closed) với mọi lượt chạy; xem
-[Backend sandbox](/vi-VN/so-tay/tham-chieu/backend-sandbox/#linux-bubblewrap).
-
-`--sandbox off` chạy agent của mọi thành viên không bị giới hạn trên máy này. Dùng nó trên một host mà chính hồ sơ sandbox hoạt động sai, hoặc để thành viên chạy agent trên host không có backend. Máy chủ ghi cảnh báo trong lúc chạy theo cách này.
-
-### `--tool-deferral`
-
-Các lượt chạy harness tích hợp sẵn gửi một tập nhỏ định nghĩa công cụ trực tiếp cùng một chỉ mục chỉ có tên của phần còn lại; các công cụ này nạp lược đồ của chúng lần đầu được dùng, hoặc được gọi từ một tập lệnh `repl`. Công cụ được trì hoãn vẫn gọi được bằng tên trong suốt quá trình, và `search_tools` tìm thấy chúng theo ý định. Xem [Ngữ cảnh công cụ và bộ nhớ đệm prompt](/vi-VN/so-tay/khai-niem/ngu-canh-cong-cu/).
-
-`--tool-deferral off` gửi định nghĩa của mọi công cụ được chấp nhận ngay từ đầu, ngoại trừ việc một lượt chạy có `repl` vẫn gọi từ tập lệnh các công cụ mà tập lệnh được phép gọi. Dùng cho một mô hình xử lý kém bề mặt hai tầng. Nó chỉ ảnh hưởng đến harness tích hợp sẵn.
-
-### `--credential-gate`
-
-Một lượt chạy thiếu thông tin xác thực của nhà cung cấp hoặc đã dùng hết sẽ bị **tạm dừng** thay vì thất bại: người vận hành nhận được lời nhắc sửa nó, và lượt chạy tiếp tục nếu họ làm vậy. Hạn chót mặc định là 900 giây (15 phút), được giới hạn trong khoảng 0–3600. Khi hết hạn, lượt chạy thất bại với thông báo mà nó vốn sẽ thất bại với.
-
-`--credential-gate=0` tắt tính năng tạm dừng: một thông tin xác thực hỏng sẽ kết thúc lượt chạy ngay lập tức.
-
-### Chế độ code
-
-[Chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/) cho phép một agent chạy một tập lệnh JavaScript gọi các công cụ của nó. Không có cờ nào bật hoặc tắt nó: mọi lần chạy đều nhận công cụ `repl` khi máy chủ có thể chạy tập lệnh, còn máy chủ demo công khai không chạy tập lệnh nào.
-
-Tập lệnh chạy trong `cc_codemode`, một chương trình đi kèm máy chủ trong `bin/codemode/`. Máy chủ không khởi động nếu thiếu nó: nó in một dòng nêu những gì bị thiếu và thoát với mã `78`. Khi khởi động, nó chạy tự kiểm tra cơ chế khóa của chương trình và in một dòng (chỉ bị tắt tiếng bởi `--log-level error`):
-
-```text
-cc_server: code_mode=available (cc_codemode 0.1.0 quickjs-ng 0.16.2 protocol 2; 16 scripts at once, at most 12 per workspace; up to 64 more runners kept for scripts waiting on a person; heap at most 1024 MiB per script)
-cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl tool; scripts never run without full lockdown
-```
-
-`unavailable` nghĩa là chương trình không thể tự khóa trên máy này, ví dụ bên trong một container có hồ sơ bảo mật từ chối một trong các bước của nó, hoặc chương trình không phải bản dựng phát hành. Máy chủ vẫn chạy bình thường, không lần chạy nào nhận `repl`, và phần cài đặt chế độ code của không gian làm việc hiện lý do.
-
-Nếu sau đó chương trình không khởi động được vì một lý do không thuộc về tập lệnh, máy chủ sẽ chạy lại bước tự kiểm tra, tối đa một lần mỗi phút, và in dòng `unavailable` hoặc `available` khi kết quả thay đổi; trong thời gian đó, các lượt chạy không nhận được `repl` ([Khi tập lệnh không thể chạy](/vi-VN/so-tay/khai-niem/che-do-code/#khi-không-thể-chạy-tập-lệnh)). Chỉ một bước tự kiểm tra đã thất bại ngay khi khởi động mới cần khởi động lại.
-
-`--code-mode-max-processes` giới hạn số tập lệnh chạy cùng lúc trên mọi không gian làm việc (mặc định gấp đôi số lõi xử lý, tối đa 16; chấp nhận 1–64). Với mức trần từ 2 trở lên, một không gian làm việc dùng tối đa mức trần trừ đi một phần tư của nó. Một tập lệnh đang chờ phê duyệt hoặc câu trả lời của người dùng sẽ nhường chỗ cho tập lệnh khác; tối đa bốn lần mức trần số tập lệnh đang chờ như vậy được giữ lại. `--code-mode-max-heap-mb` là bộ nhớ tối đa mà mỗi tập lệnh được dùng.
-
-Một giá trị mà các cờ này không chấp nhận (một số ngoài phạm vi, hoặc không phải là số) sẽ dừng máy chủ khi khởi động (mã thoát `78`) với thông báo nêu các giá trị được chấp nhận. Nó không bao giờ bị đọc thành mặc định.
-
-## Lệnh con
-
-| Lệnh                                  | Tác dụng                                                                                                                                  |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `cc_server`                                   | Chạy máy chủ cho tới khi nhận `SIGINT`/`SIGTERM`                                                    |
-| `cc_server pair`                              | Cấp phát một thiết bị và in ra id cùng khóa ghép nối của nó. An toàn khi thư mục dữ liệu đang được một máy chủ phục vụ — máy chủ đang chạy sẽ nhận thiết bị mà không cần khởi động lại |
-| `cc_server connect <command>`                 | Hiển thị hoặc thay đổi Control Center Connect nào máy chủ này dùng, mà không khởi động nó       |
-| `cc_server update`                            | Kiểm tra, tải về và xác minh một bản phát hành độc lập mới hơn                                      |
-| `cc_server --version`, `-v`                   | In phiên bản bản dựng và SHA git — đúng danh tính mà `/healthz` và bước bắt tay RPC quảng bá |
-| `cc_server --help`, `-h`                      | In hướng dẫn sử dụng                                                                                        |
-| `cc_server agent-run`                         | Nội bộ: máy khách mà các shim của một lượt chạy agent khởi động bên trong sandbox của lượt chạy. Không dùng trực tiếp        |
-
-### `pair`
-
-| Cờ             | Mặc định                                                   | Ý nghĩa                                                                                                                                                              |
-| -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device`     | `web-client`                                              | Id thiết bị. Nền tảng được suy ra từ nó: `desktop` hoặc `desktop-…` tạo một hàng desktop, `ios`, `ios-…`, `iphone…`, `android` hoặc `android-…` tạo một hàng điện thoại; mọi giá trị khác được coi là web |
-| `--label`      | tên nền tảng cộng hostname của máy này                     | Tên hiển thị trong danh sách thiết bị                                                                                                                                 |
-| `--host`       | `localhost`, hoặc `<this-host>` khi bind ra mọi giao diện  | Host cần nhúng vào URL được in ra. Hãy đặt nó thành IP LAN hoặc host tunnel mà máy khách thực sự sẽ gọi tới                                                          |
-| `--client-url` | chưa đặt                                                   | Origin của máy khách **web** được lưu trữ. Thêm một liên kết sâu quét được và mã QR cho terminal                                                                      |
-
-`pair` cũng chấp nhận các cờ cốt lõi `--data-dir`, `--port` và `--bind`: chúng chọn thư mục dữ liệu để ghi vào và định hình URL máy chủ được in ra (`ws` trên loopback, `wss` khi `--bind any`). Thiết bị thuộc về chủ sở hữu máy chủ; trên một thư mục dữ liệu mới, `pair` ghi nhận chủ sở hữu. Chạy lại `pair` cho cùng một `--device` sẽ xoay khóa của nó. Thông tin xác thực được phát hành ở đây hết hạn sau 30 ngày, giống như một lần ghép nối trong ứng dụng.
-
-:::caution[Mã QR của `--client-url` không phải mã QR cho điện thoại]
-`pair --client-url` điền vào biểu mẫu kết nối của máy khách **web** (URL máy chủ, id
-thiết bị và khóa nằm trong fragment của URL). Chiếc điện thoại ghép nối bằng một
-payload khác, được tạo từ bảng ghép nối trong ứng dụng — bản mô tả kết nối đầy đủ của
-máy chủ cùng một thời hạn. Hai loại này không thể thay thế cho nhau — xem
-[Ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/).
-:::
-
-### `connect`
-
-Đọc và ghi cùng các cài đặt như thẻ **Control Center Connect** trong **Cài đặt → Máy chủ → Đăng nhập một lần**, từ thư mục dữ liệu. Một máy chủ đang chạy sẽ nhận thay đổi vào lần tiếp theo nó dùng Connect.
-
-| Lệnh                                  | Tác dụng                                                                                                                                  |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `cc_server connect status`            | In chế độ, URL, việc `CC_CONNECT_URL` có khóa nó hay không, id cài đặt, tình trạng và nguồn của từng làn (`own`, `connect` hoặc `off`)     |
-| `cc_server connect enable`            | Dùng Control Center Connect do Control Center lưu trữ                                                                                      |
-| `cc_server connect enable --url <url>` | Dùng một Connect tùy chỉnh tại URL đó (HTTPS, hoặc `http` trên loopback)                                                                   |
-| `cc_server connect disable`           | Ngừng dùng Connect. Chỉ các ứng dụng riêng của máy chủ mới đăng nhập được người dùng                                                        |
-
-`status` không kèm lệnh là mặc định. Mỗi lệnh đều nhận `--data-dir`. `CC_CONNECT_URL` ghi đè
-mọi thứ mà các lệnh này lưu. Lệnh không xác định thoát với mã `64`. Xem
-[Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/) để biết các chế độ, danh tính cài
-đặt và mã trạng thái.
-
-### `update`
-
-`--apply` thay thế bản cài đặt; nó bị từ chối khi vẫn còn một máy chủ trả lời trên
-cổng đã cấu hình, trừ khi bạn truyền `--force`. `--allow-downgrade` cho phép một bản
-phát hành cũ hơn.
-
-Lệnh này từ chối thẳng, kèm lời giải thích thay vì một lỗi, đối với những bản cài đặt
-mà nó không sở hữu:
-
-| Môi trường                     | Phát hiện bằng                               | Thông báo                                                    |
-| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
-| Máy chủ nhúng của ứng dụng máy tính | `CC_EMBEDDED=1` hoặc `CC_BOOTSTRAP_DEVICE_ID` | Hãy cập nhật ứng dụng thay vào đó — trình cài đặt thay thế toàn bộ cây thư mục |
-| Một bản checkout mã nguồn chạy bằng `dart run` | đường dẫn script kết thúc bằng `.dart` | Hãy cập nhật nó bằng git                                     |
-| Docker                        | các dấu hiệu nhận biết container             | Hãy kéo về một ảnh mới hơn                                   |
-
-## Các biến môi trường khác
-
-Các biến này không có cờ tương ứng. Năm biến đầu tiên cũng có thể lấy từ tệp `.env`; các biến còn lại phải nằm trong môi trường tiến trình.
-
-| Biến                     | Tác dụng                                                                                                                                     |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_SERVER_MANAGED_POLICY` | Đường dẫn đến tệp JSON chứa [các quy tắc chính sách hành động được quản lý](/vi-VN/so-tay/khai-niem/rao-chan/#tầng-được-quản-lý) mà mọi không gian làm việc đều không thể nới lỏng |
-| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | Trang Jira và tài khoản mà đồng bộ phiếu sử dụng                                                                         |
-| `CLICKUP_API_TOKEN`        | Mã thông báo cá nhân ClickUp mà đồng bộ phiếu sử dụng                                                                                             |
-| `DO_NOT_TRACK`             | Bất kỳ giá trị nào khác rỗng, `0` hoặc `false` sẽ tắt [phân tích sử dụng](/vi-VN/so-tay/tham-chieu/phan-tich-su-dung/) riêng của máy chủ, ngay cả khi công tắc toàn máy chủ đang bật. Các máy khách vẫn tuân theo công tắc này |
-| `CC_ANALYTICS_DEBUG=1`     | Cho phép các bản dựng debug và profile gửi phân tích sử dụng, để kiểm thử                                                                              |
-| `DART_VM_OPTIONS`          | Đặt thành `--new_gen_semi_max_size=8` cho một máy chủ bạn khởi động thủ công hoặc từ một unit dịch vụ; nó tiết kiệm khoảng 25 MB bộ nhớ khi rảnh. Ứng dụng máy tính và image container đều đặt giá trị này |
-| `CC_EXIT_WITH_PARENT=1`    | Máy chủ thoát khi tiến trình cha của nó đóng đầu ghi của đường ống stdin. Ứng dụng máy tính đặt biến này để một ứng dụng bị sự cố không bao giờ để lại một máy chủ mồ côi; tự đặt biến này chỉ khi bạn giám sát `cc_server` như một tiến trình con |
-| `CC_NATIVE_LIB_DIR`        | Nơi tìm các thư viện native, thay vì bundle                                                                                |
-| `CC_MEDIA_TOOLS_DIR`       | Nơi tìm các công cụ media đi kèm, thay vì `bin/media/`                                                                           |
-| `CC_CODEMODE_RUNNER`       | Đường dẫn đến trình chạy chế độ code, thay vì `bin/codemode/`                                                                                     |
-
-## Mã thoát
-
-| Mã | Ý nghĩa |
-| ---- | ---------------------------------------------------------------------------------------------------------- |
-| `0`  | Tắt máy sạch sẽ, hoặc một lệnh đã thành công                                                                |
-| `1`  | Cổng đã được sử dụng (một `cc_server` khác, thường là của chính ứng dụng máy tính), `connect` từ chối một giá trị, hoặc `update` không diễn ra |
-| `64` | Một lệnh `connect` không xác định                                                                               |
-| `70` | Bất kỳ lỗi nào khác trước khi máy chủ sẵn sàng, hoặc một lệnh đã thất bại                                      |
-| `78` | Bị từ chối: một giá trị mà máy chủ không chấp nhận, một native bị thiếu, một bí mật nhà cung cấp đã bị xuất ra, một `CC_CONNECT_URL` không dùng được hoặc thư mục dữ liệu không dùng được |
+**Mã thoát:** `0` OK, `1` cổng đang dùng / bị từ chối / bỏ qua cập nhật, `64` lệnh con `connect` không xác định, `70` lỗi khởi động hoặc lệnh, `78` cấu hình không hợp lệ / thiếu native hoặc `cc_codemode` / bí mật bị export / thư mục dữ liệu lỗi.
 
 ## Bố cục thư mục dữ liệu
 
-Thư mục dữ liệu mặc định là `~/Library/Application Support/control-center` trên macOS,
-`%APPDATA%\control-center` trên Windows và `$XDG_DATA_HOME/control-center` (nếu không thì
-`~/.local/share/control-center`) ở những nơi khác. Một `.cc_server` tương đối theo cwd
-chỉ được dùng khi không phân giải được thư mục home hay thư mục dữ liệu ứng dụng nào.
+Mặc định: `~/Library/Application Support/control-center` (macOS), `%APPDATA%\control-center` (Windows), `$XDG_DATA_HOME/control-center` (Linux). Được giữ ở `0700`.
 
-Máy chủ giữ thư mục dữ liệu riêng cho tài khoản của chính nó (`0700`). Máy chủ từ chối khởi động (mã thoát `78`) khi không thể làm vậy, khi `global.db` bị hỏng hoặc do phiên bản mới hơn ghi, hoặc khi không đọc được tệp định danh của nó.
+- **Lõi:** `global.db`, `server_identity.json`, `secrets.json` (`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
+- **Theo từng không gian làm việc (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(được xây lại)*, `cache.db` *(được xây lại)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
-| Đường dẫn                         | Nội dung                                                                        |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `global.db`                       | Sổ đăng ký không gian làm việc, người dùng, thiết bị đã ghép nối, bảng tin và hàng đợi đội máy |
-| `server_identity.json`            | Khóa định danh của máy chủ, đứng sau dấu vân tay mà các máy khách ghim. Mất tệp này khiến mọi máy khách phải ghép nối lại |
-| `<workspaceId>/workspace.db`      | Một cơ sở dữ liệu cho mỗi không gian làm việc — agent, space, phiếu, bộ nhớ    |
-| `<workspaceId>/code_index.db` | Đồ thị mã của không gian làm việc đó. Được dựng lại khi thiếu, không bao giờ được sao lưu |
-| `<workspaceId>/cache.db`          | Các bộ nhớ đệm có thể bỏ đi của không gian làm việc đó. Không bao giờ được sao lưu                          |
-| `<workspaceId>/blobs/`            | Tệp và hình ảnh đã tải lên                                                       |
-| `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | Hai bản sao mới nhất của một cơ sở dữ liệu từ trước khi một bản cập nhật thay đổi định dạng của nó |
-| `<workspaceId>/chat_credentials/` | Token bot chat, dưới dạng JSON thuần, để chúng đi kèm không gian làm việc                   |
-| `secrets.json`                    | Khóa ghép nối, khóa cài đặt Connect, ứng dụng của nhà cung cấp, đăng nhập của người dùng (được niêm phong khi tạo qua Connect), bí mật webhook, SSO (`0600`) |
-| `backups/<timestamp>/`            | Một ảnh chụp nhanh bản cài đặt — `manifest.json`, `global.db` và một bản sao của từng không gian làm việc |
-| `backups/workspace-backups/<workspaceId>/<timestamp>/` | Bản sao lưu của một không gian làm việc                                   |
-| `backups/exports/`                | Bản xuất của một không gian làm việc, `<workspaceId>-<timestamp>.db`                        |
-| `backups/transfer/`               | Khu trung chuyển cho việc tải lên và tải xuống bản sao lưu; được dọn bởi tuyến ghi vào đó     |
-| `models/`                         | Mô hình embedding, tách người nói và nhận dạng giọng nói chạy ngay trên máy              |
-| `models_dev/`                     | Giá và cửa sổ ngữ cảnh của mô hình đã được lưu đệm                                         |
-| `logs/`                           | Nhật ký máy chủ có xoay vòng                                                         |
-| `claude-accounts/`                | Đăng nhập Claude Code, mỗi tài khoản một thư mục                                          |
-| `code-server/<workspaceId>/`      | Trạng thái của trình soạn thảo code-server được nhúng                                        |
-| `_agent_hooks/<workspaceId>/<agent>/` | Các hook shell của agent do chủ sở hữu máy chủ tự viết. Xem [Cấu hình agent](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/#hook-shell) |
-| `wip_rescues/`                    | Công việc chưa commit được lưu lại trước khi worktree của một cuộc trò chuyện bị xóa          |
-| `media_cache/`, `font_cache/`, `filter_lists/` | Các bộ nhớ đệm mà máy chủ tải lại khi thiếu                           |
-| `codemode/` | Một bản phát triển của trình chạy chế độ code, được cài bởi `scripts/natives/build_codemode.sh`; các gói phát hành mang nó trong `bin/codemode/` |
-| `meetings/<meetingId>/`           | Âm thanh cuộc họp được lưu giữ                                                          |
-| `rigs/images/`                    | Ảnh đĩa rig đã nhập (bề mặt desktop QEMU)                             |
-| `rigs/smolvm/<rigId>/`            | Trạng thái chạy microVM của từng rig (bí mật của broker, `0600`)                       |
-| `rigs/smolvm-packs/`              | Gói máy đã giải nén sẵn — bộ nhớ đệm giúp các lần khởi động rig lặp lại nhanh chóng        |
-| `rigs/tls/`                       | CA (nhà cấp phát chứng chỉ) của tên miền dev dùng cho HTTPS của rig (khóa `0600`)                |
-| `rigs/run/<rigId>/`               | Lớp phủ QEMU, ảnh seed và khóa của từng VM (`0600`)                             |
+## Sao lưu, xuất và nhập
+
+Mọi bản sao lưu đều dùng `VACUUM INTO` của SQLite trên dữ liệu đang chạy và chỉ chứa **cơ sở dữ liệu, không mã hóa** (không bao giờ chứa `secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/` hoặc `meetings/`).
+
+| Tạo tác | Đường dẫn | Thao tác (chỉ desktop/web; điện thoại bị chặn) |
+| --- | --- | --- |
+| **Snapshot cài đặt** | `backups/<timestamp>/` (`manifest.json` định dạng `2`, `global.db`, `<id>/workspace.db`) | `server.backupNow`, `listBackups`, `deleteBackup`, `listOrphanedBackups`, `deleteOrphanedBackup` *(chủ máy chủ)* |
+| **Sao lưu không gian làm việc** | `backups/workspace-backups/<id>/<timestamp>/workspace.db` (mặc định hằng tuần, 30 ngày) | `workspace.listBackups` *(quản trị viên)*, `deleteBackup` *(chủ sở hữu)* |
+| **Bản xuất không gian làm việc** | `backups/exports/<id>-<timestamp>.db` | `workspace.export` *(quản trị viên)* |
+| **Nhập / giữ lại** | Gán lại khóa sang không gian làm việc đích; lưu DB cũ thành `<timestamp>-pre-restore` | `workspace.import`, `importHolds.list`, `importHolds.resolve` *(chủ máy chủ + chủ không gian làm việc)* |
+
+**Từ chối `import.*`:** `missing_source`, `damaged` (không qua `quick_check`), `checksum_mismatch`, `newer_schema`, `foreign_file`, `schema_mismatch`, `route_conflict`. Các bản nhập được chấp nhận sẽ giữ lại các phê duyệt môi trường máy chủ, quy tắc hành động allow/prompt, grant exec, grant kho mã trên `read`, vai trò trên `member` và lời mời khớp để chủ sở hữu xem xét.
+
+**Tuyến truyền tải được mã hóa** (được ký bên trong đường hầm client; trả `426` trên HTTP công khai; `413` khi vượt **8 GiB**): `GET /backup/workspace?w&d&s`, `GET /backup/snapshot?n&d&s` (`.zip`), `GET /backup/stored?w&n&d&s`, `POST /backup/restore?w&d&s`.
 
 ## Xem thêm
 
-- [Chạy máy chủ không giao diện](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/) — công thức thiết lập mà những cờ này thuộc về
-- [Chạy một worker đội máy](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-worker-doi-may/) — tệp nhị phân `cc_worker` riêng biệt đăng ký với máy chủ này
-- [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/) — sao chép thư mục này tới một nơi an toàn
-- [Sao lưu, xuất và nhập](/vi-VN/so-tay/tham-chieu/sao-luu/) — bố cục ảnh chụp nhanh và mọi thao tác sao lưu
-- [Kết nối máy chủ từ xa](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-tu-xa/) — trỏ một máy khách tới đó
-- [Triển khai và máy khách](/vi-VN/so-tay/khai-niem/trien-khai/) — vì sao máy chủ sở hữu mọi thứ
+- [Tự lưu trữ máy chủ và worker fleet](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien/)
+- [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/)
+- [Tài liệu tham chiếu Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/)

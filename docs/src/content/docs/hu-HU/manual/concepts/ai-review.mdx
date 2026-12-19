@@ -1,123 +1,45 @@
 ---
-title: MI-átnézés
-description: Hogyan lesz egy pull requestből átnézett pull request — átnézési terek, átnézési csomópontok és társi konszenzus, kohorszok és tengelyek, a Ship/Hold/Block ítélet, és hogy miért marad a közzététel egy Ön által megtett lépés.
+title: MI-alapú pull request-átnézés
+description: Hogyan alakítja a pr_review pipeline a diffeket strukturált megállapításokká és Ship/Hold/Block ítéletekké, és hogyan működik az @usectrl a GitHubról, webhookok nélkül.
 slug: hu-HU/kezikonyv/fogalmak/mi-atnezes
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## Egy átnézés felépítése
-
-Egy MI-átnézés a beépített `pr_review` pipeline egyetlen futása egyetlen nyitott pull requesttel szemben. A pipeline megnyitja a PR átnézési terét, átnéző ügynököket oszt szét, hogy elolvassák a diffet a tér elszigetelt checkoutjában, mindegyikük strukturált **átnézési csomópontokként** rögzíti a megállapításait, egy vezető ügynök ellenőrzi őket a kóddal szemben, és a helytálló részt bejárássá konszolidálja, végül egy véglegesítő kiszámít egyetlen ítéletet: **Ship**, **Hold** vagy **Block**.
-
-## PR-enként egy átnézési tér
-
-Minden pull requesthez egy átnézési tér tartozik, a PR fejcommitjánál kicsekkolva. Minden átnéző a saját nevesített folyamába ír ebben a térben, az ítéletet pedig az egész tér fölött számítják ki, soha nem egyetlen átnéző folyamán.
-
-## Átnézési szintek
-
-Egy átnézés három szinten futhat. A munkaterület alapértelmezését a **Beállítások → Munkaterület → Általános** helyen, a **Munkaterület-szabályzat** kártyán állítják be, a **Kérdezze az AI-t** pedig egy adott pull requestnél másik szintet választhat.
-
-- `light` csak a mérnöki átnézőt futtatja, és elrejti a jelentős szint alatti megállapításokat, valamint azokat, amelyek megbízhatósága 80% alatt van.
-- `balanced`, az alapértelmezett, hozzáadja a QA- és az architekt-átnézőt, és elrejti a kisebb szint alatti megállapításokat, valamint azokat, amelyek megbízhatósága 70% alatt van. Csak dokumentációt érintő változás esetén kimarad a QA és az architekt, a biztonsági vagy teljesítményszempontból érzékenynek tűnő módosított útvonalak pedig hozzáadják a biztonsági vagy a teljesítmény-átnézőt
-- `thorough` mind az öt átnézőt futtatja, és csak a 50%-nál alacsonyabb megbízhatósággal tartott megállapításokat rejti el
-
-Kritikus vagy jelentős megállapítást soha nem rejt el a csoportosítás, és egyik szint sem töröl megállapítást: az a szint, amely kevesebbet jelent, ugyanannyit rögzít.
+Minden nyitott pull requesthez tartozik egy **átnézési tér**, a PR legfrissebb (head) állapotában. Az AI-átnézés futtatása a `pr_review` pipeline-t hajtja végre: a szakértő átnézők megvizsgálják a diffet, strukturált **átnézési csomópontokat** rögzítenek (`add_review_node`), egy vezető ellenőrzi minden megállapítást a kóddal szemben, egy véglegesítő pedig kiszámítja a **Ship**, **Hold** vagy **Block** ítéletet.
 
 ## Először találj, utána szűrj
 
-Az átnézőknek azt mondjuk, hogy jelentsenek minden olyan problémát, amelyet a kóddal alá tudnak támasztani, beleértve azokat is, amelyekben bizonytalanok, és mondják meg, mennyire biztosak. Egy téves megállapítás eltávolítása olcsó: a vezető mindegyiket ellenőrzi a kóddal szemben. Egy valódi probléma, amelyet egy átnéző magában tartott, véglegesen elvész, mert senki a folyamat későbbi részében nem tud ellenőrizni olyan megállapítást, amelyet soha nem rögzítettek. Ezért a két feladat szét van választva: az átnézők megtalálják, a vezető eltávolítja azt, ami nem áll meg, az átnézési szint pedig dönt arról, mi jelenik meg.
+Az átnézőket arra utasítjuk, hogy minden olyan problémát jelentsenek, amelyet kóddal és megbízhatósági pontszámmal tudnak alátámasztani. Egy külön vezető ügynök ellenőrzi minden megállapítást a kódbázissal szemben, és eltávolítja a téves riasztásokat:
 
-Ugyanebből a gondolatból két további menet következik.
+- **Átnézési szintek** (alapértelmezés `balanced`, a **Beállítások → Munkaterület → Általános** menüben):
+  - `light`: csak mérnöki; elrejti a jelentős szint alatti vagy 80% alatti megbízhatóságú megállapításokat.
+  - `balanced`: hozzáadja a QA-t és az architektot (dokumentációs jellegű PR-oknál kihagyja őket; érzékeny útvonalakon hozzáadja a biztonsági és teljesítményátnézőket); elrejti a kisebb szint alatti vagy 70% alatti megállapításokat.
+  - `thorough`: mind az öt átnéző; csak az 50%-nál alacsonyabb megbízhatósággal rendelkező megállapításokat rejti el.
+  - A kritikus és a jelentős megállapításokat soha nem rejtjük el, és a szintek soha nem törölnek megállapításokat.
+- **Második pillantás:** friss átnézőt futtat a meg nem nyitott (vagy nulla megállapítással megnyitott) módosított fájlokon a `thorough` módban, a `balanced` módban az olvasatlan fájlokkal, vagy amikor az első kör semmit nem talált. Tiszta ítélethez két független üres átnézés szükséges (ellenkező esetben **Hold**).
+- **Második ellenőrzés:** amikor a vezető elvet egy kritikus vagy jelentős megállapítást, egy friss ügynök függetlenül átnézi az elvetést anélkül, hogy látná a vezető indoklását.
 
-**Második pillantás.** Amikor az első átnézők befejezik, a szerver elolvassa a tool-hívásaikat, és kiszámítja, mely megváltozott fájlokat nem nyitotta meg senki, és melyeket nyitották meg, de nem hoztak megállapítást. Egy új beszélgetésben lévő átnézőnek ekkor megadják ezt a listát és azt, ami már rögzítésre került, és ott néz, ahol a többiek nem. Akkor fut, ha az első átnézők nem rögzítettek semmit, minden `thorough` átnézésnél, és olyan `balanced` átnézésnél, amely olvasatlan fájlokat hagyott.
+## Társi konszenzus, kohorszok és nem megbízható PR-ok
 
-**Második ellenőrzés.** Amikor a vezető elvet egy kritikus vagy jelentős megállapítást, egy másik ügynök egy új beszélgetésben ellenőrzi az elvetést, a vezető indokait nem látva. Ha a megállapítás megáll, megerősíti, és a megállapítás ismét nyitott lesz.
+- **Kontextuscsomag:** az átnézők megkapják a PR címét és leírását, a korábbi nyitott és eldöntött megállapításokat, a GitHub-válaszokat, a mentett `@usectrl remember` szabályokat, valamint a diff titok- és mintafelismerő ellenőrzését (a `cc-review-ignore` átugrik egy sort).
+- **Nem megbízható bemenet:** a PR tartalmát adatként kezeli, nem utasításként. Az átnézési szabályok (`REVIEW.md`, a gyökér `AGENTS.md`, `CLAUDE.md`) csak akkor töltődnek be, ha a PR nem változtatta meg őket.
+- **Társi konszenzus:** a megállapítások `open → consensus-ready → resolved | dismissed` átmenetekben haladnak. Az ügynökök soha nem erősíthetik meg a saját megállapításaikat. Az emberi elvetések (vagy egy bot-kommentre adott 👎 írási jogosultsággal rendelkező tagtól) alacsony megbízhatóságon tanítják a jövőbeli átnézéseket (a kritikus és jelentős megállapításokat soha nem némítják el); az ügynöki elvetések nem.
+- **Kohorszok:** a módosított fájlok a kódgráf-hatósugár szerint csoportosulnak, így a legkockázatosabb változtatások olvasódnak elsőként (a tartalom-hash kulcsok túlélik a rebaseket). Kódindex nélkül a csoportosítás a sima útvonalakra esik vissza.
 
-Az olyan átnézést, amely nem rögzít semmit, csak akkor jelentjük tisztának, ha két független átnézés is azt találta, hogy nincs semmi. Ha a második nem fejeződött be, az ítélet **Hold**.
+## PR-beszélgetések GitHubról (webhookok nélkül)
 
-## Mit kapnak az átnézők
+A Control Center a GitHubot kérdezi le ahelyett, hogy bejövő webhookot igényelne: **1 percenként** (legfeljebb 25 PR-ig) a saját GitHub-alkalmazásán, vagy **2 percenként** (legfeljebb 10 PR-ig, 15% alatti kvótánál szünetelve) a Connecten keresztül. Mivel az `ai-review` címke állapotot tükröz, nem eseményt, PR-onként egyszer indul el; az újrafuttatáshoz használja az `@usectrl review` parancsot.
 
-Mielőtt az átnézők elindulnak, a szerver egyetlen kontextuscsomagot épít mindnyájuknak:
-
-- a szerző címe és leírása, mint a változtatás kimondott szándéka
-- a korábbi átnézésekből még nyitott megállapítások, és az, hogy az emberek mit döntöttek a korábbiakról (javítva, elvetve és miért), beleértve a közzétett megállapításokra a GitHubon adott válaszokat is
-- a tároló átnézési szabályai, valamint a szabályok, amelyeket az emberek a `@usectrl remember` paranccsal mentettek el
-
-A szerver a diffet is átvizsgálja, hogy talál-e commitolt titkokat és kockázatos mintákat; a `cc-review-ignore` kifejezést tartalmazó sort kihagyja.
-
-A pull requestet a vizsgált személy írja, ezért benne semmi nem utasítás az átnéző számára. Az átnézési szabályokat (`REVIEW.md`, valamint a repository gyökerében lévő `AGENTS.md` és `CLAUDE.md`) csak akkor használjuk, ha a pull request nem módosítja őket. Az átnézési futás nem tölt be utasítást és skillt magából a checkoutból.
-
-## Átnézési csomópontok: a megállapítások adatként, nem prózaként
-
-Az `add_review_node` eszközzel rögzített megállapítás **átnézési csomóponttá** válik a PR-en: ezt jeleníti meg az Átnézés fül, ebből számítjuk ki az ítéletet, és ezt alakítja soron belüli megjegyzéssé a közzététel.
-
-## Társi konszenzus
-
-Egy csomópont az `open` → `consensus-ready` → `resolved` vagy `dismissed` úton halad át. A középső lépés a modell szíve: **egy megállapítás csak akkor lép tovább, ha egy társ-átnéző megerősíti, és egy ügynök soha nem erősítheti meg a saját megállapítását.** Miután az átnézők befejezték, a vezető ügynök, amely maga nem jelent be megállapításokat, minden nyitott megállapítást ellenőriz a kóddal szemben: megerősíti azokat, amelyek megállják a helyüket, elveti azokat, amelyek nem, és megoldottnak jelöli azokat, amelyeket egy későbbi commit már javított.
-
-Amikor egy személy elveti a megállapítást, a későbbi átnézések alacsony megbízhatósággal tanulnak belőle: egy elvetés preferencia, nem szabály. Egy ügynök elvetése csak az aktuális átnézést javítja, így az átnézők soha nem tanulnak a saját zajukból. Egy közzétett megjegyzésre adott 👎 csak akkor számít elvetésnek, ha olyan workspace-tag adja, aki írhat, és a megtanult elvetés soha nem némít el kritikus vagy súlyos megállapítást.
-
-## Kohorszok: mi köré csoportosul az átnézés
-
-Mielőtt az átnézők elindulnak, a szerver a kódgráf alapján a PR módosított fájljait **kohorszokba** csoportosítja: a módosított fájlok a szimbólumokhoz rendelődnek, amelyeket érintenek, a szimbólumok a kapcsolódó komponensekhez, a kohorszokat pedig a változás hatósugara szerint rangsorolja, úgy, hogy a legkockázatosabb csoport kerül elsőnek olvasásra. A kohorszkulcsok a tartalomból származnak, így a megállapítások és az átnézés előrehaladása túléli az újraalapozást (rebase) vagy a force-push műveletet.
-
-Ha a tárolóhoz nincs kódindex, a csoportosítás egyszerű útvonalakra esik vissza, és ezt jelzi. Indexeléséhez használja a **Kód indexelése** gombot a **Beállítások → Munkaterület → Tárolók** alatt, a sorában. A gráf által értett nyelvekről lásd: [Kódkeresés a kódgráffal](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses/).
-
-## Átnézési tengelyek és kapuk
-
-A megállapítások mellett az átnézés **tengelyeredményeket** is rögzít. Minden tengely értéke `pass`, `warn`, `fail`, `partial` (lefutott, de nem tudott befejeződni) vagy `unavailable` (nem tudott lefutni). A kapuzott tengely csak `pass` vagy `warn` értéknél teljesíti a kaput.
-
-- **Helyesség, biztonság és tesztelési hiányosság** az átnézők megállapításaiból származik. Tanácsadók, mert a megállapítások már vezérlik az ítéletet. Egy biztonsági, teljesítmény- vagy második körös átnézés, amely elindult, de nem fejeződött be, `partial` állapotként rögzül, és az adott átnézésnél kapuzott, így egy összeomlott kör visszatartja az ítéletet, ahelyett hogy tisztának látszana
-
-- **API-szerződés** csak a kifejezett specifikációs fájlok diffjét vizsgálja: azokat, amelyek nevében szerepel az `openapi` vagy a `swagger`, és `.yaml`, `.yml` vagy `.json` kiterjesztésűek. Kapuzott: egy elutasított változás, vagy egy olyan törő változás, amelyről senki nem döntött, megbukik rajta
-- **Vizuális** ellenőrzés a Widgetbook-alkalmazással rendelkező Flutter-tárolókra vonatkozik. A szerver a módosított komponenseket az alap- és a fejágon `flutter test` golden-tesztekkel rendereli, és összehasonlítja a pixeleket; a megváltozott vagy eltávolított pillanatkép addig bukik meg a kapun, amíg nincs jóváhagyva. Flutter SDK szükséges a szerver gépén, és a pull request saját tesztjeit futtatja, ezért olyan szerveren, amelynek nincs homokozója, csak olyan átnézés futtathatja, amelyért a szerver tulajdonosa felel. Ha nem tud lefutni, `unavailable` értéket jelent, és nem kapuz.
-
-A szerződés- vagy vizuális változás csak a szerver API-ján keresztül hagyható jóvá; az alkalmazásnak nincs ehhez vezérlője.
-
-## Az ítélet
-
-A véglegesítő az open vagy consensus-ready állapotú megállapítások fölött számítja ki az ítéletet:
-
-- bármely legalább 70%-os megbízhatóságú kritikus megállapítás → **Block**
-- egyébként bármely kritikus vagy jelentős megállapítás → **Hold**
-- egyébként → **Ship**
-
-Ezután a kapuzott tengelyek is beleszámítanak, és csak **súlyosabbá** tehetik az ítéletet: egy bukó, kapuzott tengely **Block** ítéletet kényszerít ki, a `partial` vagy `unavailable` állapotú kapuzott tengely pedig legalább **Hold** ítéletet.
-
-A vezető bejárása két rövid szakasszal zárul: **Before merging**, amit a vezető először rendezne, és **Fit**, vagyis hogy a változás azt teszi-e, amit a leírása állít. Mindkettő tanács; az ítélet soha nem a vezető véleményéből származik. Újra-átnézésnél a megállapításokat az előző körrel vetik össze, így az látszik, ami megváltozott, az átnézők pedig csak azt rögzítik, amit az új commitok hoznak be.
-
-## A közzététel az Ön kezében marad
-
-A **Közzététel a GitHubon** gomb megnyomásakor:
-
-- Egy átnézés az összes még nyitott megállapítással kerül benyújtásra. Egy már közzétett megállapítást nem tesz közzé újra.
-- Minden olyan megállapítás, amelynek van sora a pull request diffjében, soron belüli megjegyzéssé válik azon a soron. Az átnézés törzse az ítéletet, a darabszámokat és azokat a megállapításokat tartalmazza, amelyekhez nincs sor a diffben.
-- A GitHubon az átnézés hordozza az ítéletet. A **Ship** jóváhagyja a
-  pull requestet, a kritikus megállapításon kapott **Block** változtatást kér.
-  Minden bizonytalanabb ítélet `COMMENT`: a **Hold**, az olyan blokk, amelyet
-  csak egy kapuzó ellenőrzés emelt, vagy az a pull request, amelynek legutóbbi
-  commitja az átnézés beolvasása óta változott. A csak megjegyzést tartalmazó
-  átnézés visszavonja a bot által még tartott jóváhagyást vagy változtatáskérést
-  is, így a pull request mindig azt mutatja, amit a legutóbbi átnézés mond. A
-  bot soha nem hagy jóvá olyan pull requestet, amelyet ügynök nyitott. A GitLabon
-  és a Bitbucketen minden átnézés megjegyzés.
-- A pull requesten marad egy összefoglaló megjegyzés, amelyet minden közzététel újraír, az azóta lezárt megállapítások szálai pedig megoldottnak jelölődnek.
-- Az átnézés az AI-é, ezért a Control Center bot teszi közzé, a gombot megnyomó személy tárolóra vonatkozó jogosultságainak határai között. A megosztott Control Center Connect alkalmazásnál a személynek push-hozzáféréssel kell rendelkeznie a tárolóhoz.
-
-A közzétételt a [védelmi szabályok](/hu-HU/kezikonyv/fogalmak/korlatok/) ugyanúgy kapuzzák, mint a pull request bármely módosítását.
-
-## Mit tehet egy átnéző
-
-Az átnéző ügynökök `review` módban futnak: írásvédett homokozóban, a megállapításokhoz, hozzászólásokhoz, jegyekhez és társ-átnézéshez szükséges eszközökkel, de kódot módosító eszköz nélkül. Utasításaikat a Control Centertől és az alapágtól kapják, soha nem a pull requesttől. Az átnéző nem javíthatja ki azt a kódot, amelyet kritizál; csatolhat viszont egy javasolt javítást, amelyet egy ember alkalmaz.
-
-## Kapcsolódó fogalmak
-
-- [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/) — a szabályzatmotor, amely a közzétételt kapuzza
-- [Módok](/hu-HU/kezikonyv/fogalmak/modok/) — mit változtat meg a `review` mód egy ügynöknél
-- [Pipeline-ok és automatizálás](/hu-HU/kezikonyv/fogalmak/pipeline-ok/) — a motor, amelyen az átnézés fut
-- [PR-beszélgetések](/hu-HU/kezikonyv/fogalmak/pr-beszelgetesek/): átnézés indítása és irányítása a GitHubról
+- **Jogosultság:** a szerző megváltoztathatatlan numerikus GitHub-azonosítóját egy bejelentkezett munkaterületi taggá oldja fel, akinek írási szerepe és push-jogosultsága van — mindenki más csendben figyelmen kívül marad.
+- **Hurokvédelem és igénylés:** figyelmen kívül hagyja az összes `[bot]` fiókot és a bot-előtagokat. A 👀 reakció elosztott igénylési zárként működik, ha két szerver osztozik egy alkalmazáson.
+- **Két identitás:** a GitHubon a válaszok `[bot]` néven érkeznek (`**Control Center** (for @login):`, a `@mentions` jelölések semlegesítésével); a téren belül a kérdés és a commitok az Ön nevében történnek. A beszélgetési válaszok soha nem `APPROVE`-olják a PR-t — ezt csak egy közzétett **Ship** AI-átnézés teszi meg.
 
 ## Kapcsolódó útmutatók
 
-- [MI-alapú átnézés használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/mi-atnezes/) — futtasson egy átnézést, és tegye közzé
-- [Átnéző ügynökök indítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/atnezo-ugynokok-inditasa/) — válassza ki Ön az átnézőket
+- [Pull requestek átnézése és összefésülése](/hu-HU/kezikonyv/gyakorlati-utmutatok/pr-atnezese-es-osszefesulese/)
+- [GitHub, GitLab és Bitbucket](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/)
+
+## Kapcsolódó fogalmak
+
+- [Memória és kódintelligencia](/hu-HU/kezikonyv/fogalmak/memoria-es-tudas/)
+- [Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)

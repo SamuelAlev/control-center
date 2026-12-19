@@ -1,383 +1,95 @@
 ---
-title: Jenis langkah pipeline
-description: Rujukan untuk jenis langkah saluran paip, pustaka nod, kunci badan langkah, konfigurasinya dan hasil langkah.
+title: Langkah pipeline dan peristiwa domain
+description: Jenis langkah, pustaka nod, 34 kunci badan, status larian, medan konfigurasi, peristiwa pencetus dan pembolehubah muatan.
 slug: ms-MY/manual-pengguna/rujukan/langkah-pipeline
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-Satu langkah pipeline mempunyai dua paksi bebas:
+## Jenis langkah (`StepKind`)
 
-- **Jenis** (`StepKind`) — cara enjin _menjadualkan_ langkah itu berbanding pencetusnya.
-- **Kunci badan** — badan berdaftar yang manakah _melaksanakan_ kerja langkah itu.
-
-## Jenis langkah
-
-| Jenis      | Semantik penjadualan                                                                                                                                                                                                                     |
-| ---------- | -------------------- |
-| `trigger`  | Nod mula, satu untuk setiap pencetus (manual, jadual, webhook atau peristiwa). Tidak melakukan kerja; badannya ialah `pipeline.trigger` tanpa operasi. Larian memasuki mula yang sepadan dengan apa yang memulakannya dan mengabaikan wayar yang lain. |
-| `listen`   | Dijalankan apabila setiap langkah masuk telah selesai. Jika satu langkah masuk dilangkau, atau router mengambil cabang lain, langkah ini turut dilangkau. Penyunting memanggilnya **Mula apabila: Mana-mana langkah masuk selesai**. |
-| `join`     | Dijalankan apabila setiap langkah yang ditunggunya telah mencapai keadaan akhir, termasuk yang dilangkau. Penyunting memanggilnya **Mula apabila: Setiap langkah masuk telah selesai**. |
-| `router`   | Percabangan bersyarat: badan mengembalikan kunci laluan, hanya tepi hiliran dengan kunci itu yang terpicu, dan cabang lain dilangkau. |
-| `forEach`  | Dijadualkan seperti `listen`. Badan `flow.forEach` itulah yang membuat lelaran; enjin tidak menghasilkan satu langkah bagi setiap item. |
-| `terminal` | Sentinel penjadual tanpa badan. Larian selesai apabila langkah terminal dicapai melalui cabang yang selesai. Penyunting menambah dan menyambungkannya untuk anda. |
+| Jenis | Kelakuan |
+| --- | --- |
+| `trigger` | Nod mula (`pipeline.trigger`, tiada operasi). Larian memasuki pencetus yang sepadan sahaja |
+| `listen` | Dijalankan apabila setiap langkah masuk selesai (dilangkau jika mana-mana hulu dilangkau) |
+| `join` | Dijalankan apabila setiap langkah masuk mencapai mana-mana keadaan terminal (termasuk yang dilangkau) |
+| `router` | Memulangkan kunci laluan; hanya mengaktifkan tepi `routeKey` keluar yang sepadan, dan melangkau yang lain |
+| `forEach` | Dijadualkan seperti `listen`; `flow.forEach` menghantar sekali dengan gesaan item yang digabungkan |
+| `terminal` | Penanda tamat selesai (ditambah secara automatik oleh editor) |
 
 ## Pustaka nod
 
-Entri dalam **Pustaka nod** penyunting, dengan jenis dan badan yang ditambah setiap satu. Pencetus berada dalam bahagian **Pencetus** sendiri; lihat [Tetapkan pencetus saluran paip](/ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline/).
-
-| ID palet | Nama | Kumpulan | Jenis | Kunci badan |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | Skrip Bash                    | Kod          | listen   | `pipeline.bashScript` |
-| `bash.clonePr`           | Klon cawangan PR              | Semakan PR   | listen   | `pipeline.bashScript` (pratetap skrip: `gh pr view`, kemudian `gh repo clone` bagi cawangan hulu) |
-| `messaging.createSpace`  | Buka perbualan                | Pemesejan    | listen   | `messaging.createSpace` |
-| `prReview.comment`       | Siarkan komen PR              | Semakan PR   | listen   | `prReview.comment` |
-| `prompt.reviewer`        | Penyemak (prompt)             | Semakan PR   | listen   | `conversation.promptAgent` (pratetap prompt penyemak) |
-| `prompt.join`            | Satukan (join)                | Ejen         | join     | `conversation.promptAgent` (pratetap prompt penyatuan) |
-| `prompt.custom`          | Prompt tersuai                | Ejen         | listen   | `conversation.promptAgent` |
-| `goal.pursue`            | Kejar matlamat                | Ejen         | listen   | `goal.pursue` |
-| `messaging.postSpace`    | Siarkan ke ruang              | Pemesejan    | listen   | `messaging.postSpace` |
-| `pipeline.notify`        | Hantar pemberitahuan          | Pemesejan    | listen   | `pipeline.notify` |
-| `pipeline.condition`     | Syarat / suis (router)        | Aliran & logik | router   | `pipeline.condition` (pratetap suis) |
-| `condition.fileExists`   | Jika fail wujud (router)      | Aliran & logik | router   | `pipeline.condition` (satu predikat `fileExists`) |
-| `condition.anyOf`        | Mana-mana fail wujud (router ATAU) | Aliran & logik | router   | `pipeline.condition` (`fileExists` merentasi beberapa laluan) |
-| `condition.allOf`        | Semua syarat (router DAN)     | Aliran & logik | router   | `pipeline.condition` (`and` bagi predikat `fileExists`) |
-| `team.dispatch`          | Penghantaran pasukan          | Ejen         | listen   | `team.dispatch` |
-| `human.gate`             | Get kelulusan                 | Aliran & logik | listen   | `human.gate` |
-| `flow.forEach`           | Bagi setiap (peta)            | Aliran & logik | forEach  | `flow.forEach` |
-| `flow.callPipeline`      | Panggil subsaluran paip       | Aliran & logik | listen   | `flow.callPipeline` |
-| `repos.cleanup`          | Bersihkan pokok kerja         | Aliran & logik | listen   | `repos.cleanup` |
-| `backup.workspace`       | Sandarkan ruang kerja         | Aliran & logik | listen   | `backup.workspace` |
-| `backup.deleteOlderThan` | Padam sandaran lebih lama daripada | Aliran & logik | listen   | `backup.deleteOlderThan` |
-
-Dua entri bash disembunyikan pada pelayan demo awam. Hanya pentadbir ruang kerja boleh menyimpan saluran paip dengan langkah bash.
-
-## Badan langkah
-
-Terdapat 34 badan berdaftar, semuanya disenaraikan di bawah. Konfigurasi dibaca daripada `PipelineNodeConfig` langkah itu (lihat di bawah) melainkan dinyatakan; "kunci keadaan" dibaca daripada keadaan saluran paip atau muatan pencetus pada masa pelaksanaan. Menyimpan saluran paip yang langkahnya menamakan badan yang tidak berdaftar gagal dengan `Step "<id>" uses unknown body "<key>".`
-
-### `pipeline.trigger`
-
-Badan yang tidak melakukan apa-apa bagi nod `trigger` — selesai serta-merta supaya enjin menyebar kepada pendengar bagi mula itu. Tiada konfigurasi.
-
-### `pipeline.bashScript`
-
-Langkah shell tanpa ejen (`bash -c`). Pemegang tempat `{{key}}` dalam skrip digantikan daripada keadaan + muatan pencetus dengan nilai yang di-escape untuk shell.
-
-| Medan konfigurasi   | Keterangan                                                      |
-| ------------ | ------------------------------------------------ |
-| `script`          | Perintah shell untuk dilaksanakan (wajib)                |
-| `outputKey`       | Kunci keadaan yang menerima stdout yang dipangkas pada keluar 0 |
-
-Berjalan di dalam sandbox OS hos dengan cwd `<cc_root>/pipelines/<pipelineRunId>/` (dikongsi oleh semua langkah bash dalam sesuatu larian); hos tanpa sandbox menggagalkan langkah. Direktori data dan fail `.env` pelayan tidak boleh dibaca, git dan `gh` tidak melihat konfigurasi hos, dan `GH_TOKEN` / `GITHUB_TOKEN` hanya memegang token `read` satu-repo apabila `repo_full_name` (dalam keadaan atau muatan pencetus) menamakan repo GitHub yang dipautkan kepada ruang kerja. Mencipta atau menyunting saluran paip dengan langkah ini memerlukan pentadbir ruang kerja. Juga menulis `<stepId>_runDir` ke keadaan. Keluar dengan kod bukan sifar menggagalkan langkah bersama ekor stderr.
-
-### `messaging.createSpace`
-
-Membuka ruang yang diusahakan oleh langkah ejen larian dan menerbitkan idnya di bawah `outputKey` (badan terbina dalam dan palet menggunakan `pipeline_space_id`). Langkah ejen menyertai bilik dan tidak pernah membukanya, jadi langkah ejen tanpa bilik gagal pada penghantaran.
-
-| Medan konfigurasi / tambahan | Penerangan |
-| ----------------------------- | ----------- |
-| `repoIds`                     | Repo untuk disemak keluar, sebagai `<repoId>` atau `<repoId>@<branch>`; pemegang tempat `{{key}}` dibenarkan. Kosong bermakna tiada |
-| `extras.allRepos`             | Semak keluar setiap repo ruang kerja |
-| `extras.agentIds`             | Ejen yang dibuka bersama bilik |
-| `extras.spaceName`            | Nama bilik (lalai: label nod); menyokong `{{key}}` |
-| `extras.mode`                 | `chat`, `plan` atau `review` (lalai `review`): mod perbualan tetap bilik dan bagi setiap strim yang dibuka langkah di sana tanpa menamakan modnya sendiri |
-| `extras.createConversation`   | Turut buka perbualan bernama (`extras.conversationTitle`), diterbitkan sebagai `pipeline_conversation_id`. Dimatikan secara lalai |
-| `extras.awaitReady`           | Tunggu semakan keluar; kemudian menulis `repo_local_path` (satu repo) dan `space_repo_paths` |
-| `extras.readyTimeoutMs`       | Berapa lama untuk menunggu semakan keluar (lalai 180 saat) |
-| `extras.pathOutputKey`        | Kunci keadaan bagi laluan semakan keluar sebagai ganti `repo_local_path` |
-| `extras.spaceId`              | Guna semula ruang sedia ada dan bukannya membuka yang baharu |
-| `extras.pr`                   | Guna ruang milik permintaan tarik itu, bagi permintaan tarik yang dinamakan oleh muatan pencetus |
-| `extras.hidden`               | Simpan bilik di luar bar sisi |
-
-Medan **Repositori untuk diklon** penyunting menganggap pilihan kosong sebagai setiap repo, manakala badan ini tidak menyemak keluar apa-apa melainkan `extras.allRepos` ditetapkan. Memilih setiap repo tanpa cawangan yang ditaip juga menyimpan pilihan kosong.
-
-### `conversation.promptAgent`
-
-Nod prompt-dan-hantar generik: menjana prompt, menghantar ejen ke dalam bilik dan menggantung sehingga larian selesai. Muatan `submit_output` ejen dipungut ke dalam keadaan di bawah `outputKey`. Pemegang tempat prompt yang tidak menyelesaikan kepada apa-apa menggagalkan langkah dan menamakan kunci yang hilang.
-
-| Medan konfigurasi   | Keterangan                                                      |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`                  | UUID ejen berskop ruang kerja untuk dihantar (wajib)          |
-| `prompt`                   | Teks arahan; menyokong penggantian `{{key}}` (wajib)          |
-| `outputKey`                | Kunci keadaan bagi output yang dipungut                       |
-| `outputSchema`             | Skema JSON yang mesti dipenuhi oleh output                    |
-| `label`                    | Label yang boleh dibaca manusia, dipaparkan pada kanvas        |
-| `extras.spaceId`           | Bilik: `{{pipeline_space_id}}` bagi bilik larian itu sendiri, atau id ruang sedia ada (wajib) |
-| `extras.conversationTitle` | Strim bernama dalam bilik itu (pilihan; tanpanya, giliran mendarat dalam perbualan tetap bilik) |
-| `extras.mode`              | Mod strim yang dibuka langkah ini (`chat`, `plan` atau `review`). Tanpanya: mod bilik dalam bilik larian itu, jika tidak `review` |
-
-### `goal.pursue`
-
-Memulakan matlamat tahan lama (lihat [Kejar matlamat](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)) dan menggantung sehingga matlamat tamat. Editor menunjukkannya sebagai **Pursue a goal**.
-
-| Medan konfigurasi   | Keterangan                                                      |
-| ---------------------- | ----------- |
-| `agentId` | Ejen yang mengejar matlamat (diperlukan) |
-| `prompt` | Objektif; menyokong penggantian `{{key}}` (diperlukan) |
-| `outputKey` | Kunci keadaan bagi hasil (diperlukan) |
-| `extras.spaceId` | Bilik tempat matlamat itu berfungsi (diperlukan, seperti setiap langkah ejen) |
-| `extras.budgetMicros` | Bajet matlamat dalam mikrodolar, 1 hingga 1,000,000,000 (diperlukan) |
-| `extras.maxRuns` | Had segmen, 1 hingga 1,000 (pilihan) |
-| `extras.deadlineHours` | Jam dari saat langkah memulakan matlamat, 1 hingga 2,160 (pilihan) |
-| `extras.contract` | Maksud siap: kriteria dan semakan (pilihan) |
-
-Hasil di bawah `outputKey` ialah `{summary, verdict}`, dengan `verdict` ialah keputusan pengkaji bersama item dan kebimbangannya, atau null.
-
-| Matlamat | Langkah |
-| -------- | -------- |
-| selesai | selesai |
-| gagal, dibatalkan atau bajet habis | gagal (`retry` dan `continueOnFail` terpakai); langkah yang dicuba semula memulakan matlamat baharu |
-| dijeda, termasuk menunggu kajian seseorang | kekal digantung, dikecualikan daripada sapuan kesegaran 24 jam |
-
-Matlamat yang dimulakan oleh larian pipeline dikenakan kepada orkestrasi larian itu, termasuk kajiannya. Apabila larian pipeline dibatalkan, gagal atau selesai semasa matlamat berfungsi, matlamat itu dibatalkan.
-
-### `pipeline.condition`
-
-Badan router — membaca `config.extras`, menilai satu syarat dan mengembalikan `StepResult.route(key)`. Syarat **bukan** ungkapan JavaScript; dua bentuk pengarangan disokong, mengikut keutamaan:
-
-- **Pokok predikat** (`extras.predicate`) — pokok boolean yang menghala ke `"true"` / `"false"`. Setiap nod ialah peta dengan `type`:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — benar apabila mana-mana laluan yang disenaraikan wujud pada cakera; `negate` menyongsangkannya; `recursive` turut mencari sub-direktori (melangkau `.git`, `node_modules`, `build`, `.dart_tool`). Laluan relatif diselesaikan terhadap `state[baseKey]` (lalai `repo_local_path`), jika tidak direktori ruang kerja bagi setiap larian.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — pengendali `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; membaca keadaan pipeline, bukan sistem fail.
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — kumpulan boolean.
-  - `{"type": "not", "of": <predicate>}` — penafian.
-- **Suis** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; menghala ke kes pertama yang terkandung dalam nilai keadaan secara tidak sensitif huruf besar-kecil, jika tidak `default`.
-
-Tepi yang keluar daripada nod membawa `routeKey` yang mesti sepadan dengan kunci yang dikembalikan. Kunci yang dipilih juga ditulis ke dalam keadaan sebagai `<stepId>_route`.
-
-### `prReview.comment`
-
-Menyiarkan penemuan yang dikonsolidasikan, atau `extras.message` langkah itu sendiri, sebagai komen semakan PR melalui klien PR GitHub.
-
-| Kunci                   | Dibaca daripada | Keterangan                                            |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`        | Muatan pencetus | `owner/repo` (wajib)                                  |
-| `pr_number`             | Muatan pencetus | Nombor PR, int positif atau rentetan angka (wajib)    |
-| `consolidated_findings` | Keadaan         | Badan komen apabila langkah tidak mempunyai `message` |
-
-Pull request datang daripada muatan pencetus larian sahaja, tidak pernah daripada keadaan yang boleh ditulis semula oleh langkah semasa larian. @-sebutan dalam teks yang disiarkan dinyahaktifkan, jadi komen tidak memberitahu sesiapa.
-
-`message` memaparkan pemegang tempat `{{key}}`-nya seperti berikut:
-
-- `repo_full_name`, `repo_owner`, `repo_name` dan `pr_number` memaparkan pull request tempat langkah itu menyiarkan.
-- `author` dipaparkan daripada muatan pencetus, seadanya, hanya apabila ia ialah nama pengguna yang sah pada forge; apa-apa lain menyebabkan langkah gagal.
-- `consolidated_findings` dipaparkan sebagai markdown mentah, dengan @-sebutannya dinyahaktifkan.
-- Setiap nilai lain dipaparkan sebagai teks literal: dalam satu baris, dengan aksara tanda markdown di-escape dan @-sebutan dinyahaktifkan.
-- Pemegang tempat yang tidak diselesaikan kepada apa-apa menyebabkan langkah gagal.
-
-Mengembalikan `StepResult.terminal` dengan `comment_review_id` dan `commented_at` dalam keadaan.
-
-### `messaging.postSpace`
-
-Menghantar mesej ke ruang pemesejan.
-
-| Kunci keadaan | Keterangan                    |
-| ----------- | ------------------------------------------------- |
-| `space_id`    | Ruang sasaran (wajib)                               |
-| `content`     | Badan mesej, dibaca apa adanya daripada keadaan (wajib) |
-
-Menulis `posted_space_id` dan `posted_at` ke keadaan.
-
-### `pipeline.notify`
-
-Menghantar notifikasi apabila langkah dijalankan: kepada orang yang memulakan larian, atau kepada ruang kerja apabila tiada sesiapa yang memulakannya (permulaan oleh acara, jadual atau webhook). Editor memaparkannya sebagai **Hantar notifikasi**, dengan medan **Tajuk** dan **Mesej**.
-
-| Medan konfigurasi / tambahan | Penerangan |
-| ----------------------- | ----------- |
-| `extras.title`          | Tajuk; menyokong `{{key}}`. Kembali kepada `label`, kemudian "Pipeline selesai" |
-| `extras.body`           | Mesej; menyokong `{{key}}`. Kembali kepada `prompt` |
-| `extras.prTab`          | Membuka tab ini bagi pull request yang dinamakan oleh `repo_owner` / `repo_name` (atau `repo_full_name`) dan `pr_number`, apabila larian membawanya |
-| `extras.includeSpaceId` | Pautkan notifikasi kepada `review_space_id` atau `space_id` daripada keadaan |
-
-Menulis `notified`, `title` dan `body` ke dalam keadaan. Larian ujian tidak menghantar apa-apa.
-
-### `team.dispatch`
-
-Menghantar seluruh pasukan dan bukannya satu ejen, kemudian menggantung sehingga larian ahli selesai.
-
-| Medan konfigurasi   | Keterangan                                                      |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                 | Pasukan berskop ruang kerja untuk dihantar (wajib; saling eksklusif dengan `agentId`)                |
-| `prompt`                                 | Teks matlamat; menyokong penggantian `{{key}}` (wajib)                                              |
-| `dispatchMode`                           | `allParallel` (lalai — satu tugasan setiap ahli) atau `manager` (hantar ketua sahaja untuk menyelaraskan) |
-| `outputKey`                              | Kunci keadaan bagi output ahli yang dipungut                                                         |
-| `outputSchema`, `label`, `extras.spaceId` | Seperti untuk `conversation.promptAgent`                                                            |
-
-### `human.gate`
-
-Gerbang kelulusan. Menghantar ejen pelulus ke dalam bilik dengan prompt gerbang dan kontrak output `{decision, reason}`, kemudian menggantung sehingga pelulus menghantar melalui `submit_output`.
-
-| Medan konfigurasi   | Keterangan                                                      |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                 | Ejen pelulus (wajib)                                                           |
-| `prompt`                  | Prompt gerbang (pilihan; nilai lalai digunakan apabila tiada)                  |
-| `outputKey`                 | Kunci keadaan bagi muatan `{decision, reason}` yang dipungut (lalai palet `approval_decision`) |
-| `outputSchema`            | Lalai kepada skema kelulusan (`decision`: `approved` / `rejected`, `reason`)   |
-| `label`, `extras.spaceId` | Seperti untuk `conversation.promptAgent`                                        |
-
-Penghala suis hiliran boleh bercabang pada `decision`.
-
-### `flow.forEach`
-
-Peta / sebar ke atas koleksi keadaan: menjana prompt sekali bagi setiap item, kemudian menghantar ejen **sekali** dengan prompt tersebut digabungkan (pemisah `---`) dan menggantung sehingga larian itu selesai. Koleksi kosong selesai serta-merta dengan senarai kosong. Ia bukan satu penghantaran selari bagi setiap item.
-
-| Medan konfigurasi   | Keterangan                                                      |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | Ejen untuk dihantar bagi setiap item (wajib)                    |
-| `prompt`             | Prompt bagi setiap item; menyokong penggantian `{{key}}` (wajib) |
-| `extras.iterableKey` | Kunci keadaan yang memegang koleksi (wajib)                     |
-| `extras.itemKey`     | Kunci yang diikat pada item semasa dalam prompt (lalai `item`)  |
-| `outputKey`          | Kunci keadaan bagi output yang dipungut (satu penghantaran, bukan senarai) |
-| `extras.spaceId`     | Seperti untuk `conversation.promptAgent`                               |
-
-### `flow.callPipeline`
-
-Menjalankan pipeline lain sebagai larian anak. Langkah itu menggantung sehingga anak mencapai keadaan terminal, kemudian keadaan akhir anak digabungkan di bawah `outputKey`. Larian anak yang gagal atau dibatalkan menggagalkan langkah itu.
-
-| Medan konfigurasi   | Keterangan                                                      |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | Pipeline anak untuk dijalankan (wajib; pipeline tidak boleh memanggil dirinya sendiri) |
-| `inputKeys`         | Kunci keadaan yang disalin ke dalam muatan pencetus anak       |
-| `extras.inputs`     | Input anak sebagai nama → templat; `{{key}}` tunggal menghantar nilai tanpa perubahan. Mengatasi `inputKeys` bagi nama yang sama |
-| `outputKey`         | Kunci keadaan bagi keadaan akhir anak yang digabungkan (lalai palet `subflow_result`) |
-
-### `repos.cleanup`
-
-Membuang worktree terasing yang basi; memilih modusnya daripada muatan pencetus. Mematuhi bendera `dryRun` larian.
-
-| Kunci keadaan | Keterangan                    |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                    | Lepaskan worktree tiket itu                                                           |
-| `repo_full_name` + `pr_number` | Lepaskan worktree editor PR yang efemeral                                             |
-| `space_id`                     | Robohkan worktree dan folder perbualan itu                                            |
-| (tiada satu di atas)           | Sapu ruang kerja: direktori yang hilang, ruang mati, folder perbualan yatim           |
-
-`outputKey` (pilihan) menerima rentetan ringkasan.
-
-### `backup.workspace`
-
-Membuat sandaran ruang kerja semasa dan menulis laluan sandaran di bawah `outputKey`. Gagal pada hos yang tiada sandaran ruang kerja.
-
-### `backup.deleteOlderThan`
-
-Memadam sandaran ruang kerja ini yang lebih lama daripada `extras.retentionDays` (nombor bulat positif, lalai 30) dan menulis apa yang dipadamnya di bawah `outputKey`. Ia tidak pernah menyentuh sandaran ruang kerja lain.
-
-### `code.index`
-
-Pengindeksan tree-sitter latar belakang: menjelajah repo dan memasukkan simbol serta tepinya ke dalam graf kod ruang kerja, menstrimkan kemajuan ke dalam langkah. Tatabahasa yang gagal dimuatkan menggagalkan langkah.
-
-| Kunci keadaan | Keterangan                    |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | Repo untuk diindeks (wajib)           |
-| `repo_local_path` | Laluan setempat checkout (wajib)      |
-
-### `skills.analyze`
-
-Menjalankan imbasan rantaian bekalan kemahiran ke atas kemahiran yang dipasang dalam ruang kerja dan merekodkan setiap keputusan.
-
-### `meeting.inspect`
-
-Membaca apa yang ditinggalkan oleh rakaman mesyuarat dan menulis `meeting_has_audio`, `meeting_can_diarize` dan `meeting_voice_profiles` ke dalam keadaan untuk router `meeting_summary`. Tidak mengubah apa-apa.
-
-### `meeting.diarize`
-
-Diarisasi penutur luar talian. Membaca audio mesyuarat yang disimpan, mengelompokkannya kepada penutur (`Person 1`, `Person 2`, …), melabel semula segmen transkrip dan menulis semula keadaan `transcript`; juga mengeluarkan `diarization_spans` untuk langkah `meeting.updateTranscript` yang selari. Melewatkan transkrip tanpa perubahan apabila tiada audio disimpan atau model tidak dipasang.
-
-| Kunci keadaan | Keterangan                    |
-| ------------- | ----------------------------- |
-| `meeting_id`  | Mesyuarat untuk didiarisasi (wajib) |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-Badan penyimpanan ringkasan mesyuarat yang deterministik. Setiap satu membaca `meeting_id` dan muatan `meeting_outcome` berstruktur langkah ejen (`{summary, enhancedNotes, actionItems[], decisions[]}`) daripada keadaan dan menulis bahagiannya ke jadualnya sendiri — nota, item tindakan atau keputusan. Baris yang disimpan sebelum ini tidak pernah dipadam pada larian yang merosot.
-
-### Badan terbina dalam yang lain
-
-Ini melayani pipeline terbina dan orkestrasi yang dijana.
-
-| Kunci badan                        | Keterangan                                                                                                                                                                               |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | Pengecaman penutur merentas mesyuarat: memadankan penutur yang didiarisasi dengan profil suara tersimpan dan menerapkan padanan yang meyakinkan secara automatik. Tidak melakukan apa-apa tanpa profil/embedding. |
-| `meeting.updateTranscript`         | Menerapkan label `Person N` daripada `diarization_spans` dan menggabungkan serpihan setiap tetingkap menjadi giliran setiap penutur, kemudian menyimpan transkrip yang dibersihkan. Tidak melakukan apa-apa apabila diarisasi tidak menghasilkan apa-apa. |
-| `meeting.assemblePlayback`         | Menghimpunkan trek main balik bercampur mesyuarat daripada WAV setiap saluran yang disimpan. Tidak melakukan apa-apa apabila tiada audio disimpan.                                        |
-| `orchestration.markPhase`          | Pada penghujung DAG kerja, menulis sentinel kegagalan untuk sub-tiket yang tiada output dan menukar orkestrasi kepada `synthesizing`.                                                    |
-| `orchestration.persistDeliverable` | Menulis output sintesis ke tiket induk, melengkapkannya, menyiarkan dapatan dan menandakan orkestrasi `completed`.                                                                       |
-| `orchestration.awaitApproval`      | Gerbang kelulusan separa: selesai serta-merta apabila kunci nod langkah itu berada dalam set kelulusan orkestrasi, jika tidak menggantung sehingga kelulusan kemudian menyambungnya semula. Dikecualikan daripada tamat masa langkah digantung 24 jam. |
-| `prReview.prepareContext`          | Langkah pertama semakan PR: memuatkan `REVIEW.md` dan peraturan laluan, menentukan skop diff berbanding laluan terdahulu, menjalankan peraturan diff statik dan memutuskan penyemak pakar yang dijalankan.          |
-| `prReview.coverage`                | Menyenaraikan apa yang dibaca dan dijumpai oleh penyemak pertama, serta fail yang diubah yang tiada sesiapa buka, dan memutuskan sama ada semakan jurang dijalankan.                                                |
-| `prReview.collectDismissed`        | Menyenaraikan penemuan kritikal dan utama yang diketepikan dalam laluan ini dan memutuskan sama ada semakan kedua dijalankan.                                                                             |
-| `prReview.collectFindings`         | Menyenaraikan setiap penemuan terbuka dalam ruang semakan untuk ketua pengesah.                                                                                                                            |
-| `prReview.finalize`                | Langkah terakhir pipeline semakan PR: menyusun nod semakan yang terkumpul ke dalam kelompok konsensus dan mengira keputusan bagi setiap PR.                                                              |
-
-## Status larian dan langkah
-
-| Status         | Maksud                                                                          |
-| ------------- | ------- |
-| **Tertunda**    | Dicipta, belum bermula                            |
-| **Dalam barisan** | Larian sahaja: ditahan kerana **Maksimum larian selari** pipeline penuh |
-| **Berjalan**    | Sedang dilaksanakan                               |
-| **Digantung**    | Menunggu ejen, orang, matlamat atau larian anak; bagi larian, juga ditahan pada had kos orkestrasinya |
-| **Selesai**     | Berakhir dengan jayanya                           |
-| **Gagal**       | Berakhir dengan ralat                             |
-| **Dilangkau**   | Langkah sahaja: router mengambil cabang lain, langkah hulu dilangkau, atau `runWhen` tidak dipenuhi |
-| **Dibatalkan** | Dihentikan oleh orang atau oleh sistem |
-
-## Hasil langkah
-
-Badan langkah mengembalikan `StepResult`. Semua factory menerima peta `mutatedState` pilihan yang digabungkan ke dalam keadaan pipeline, kecuali `failed`.
-
-| Factory                     | Tandatangan                                                       | Keterangan                                                                  |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                   | Penyiapan normal; pendengar hiliran dinilai                                 |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`                 | Penyiapan router; memilih cabang hiliran yang `routeKey`-nya sepadan        |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`         | Jeda sehingga jenis acara domain tertentu terpicu                           |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})`   | Jeda sehingga semua tugasan yang tersenarai mencapai keadaan terminal       |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                             | Larian pipeline sudah tamat — tiada lagi langkah                            |
-| `failed`                    | `StepResult.failed(errorMessage)`                                 | Langkah itu gagal dengan mesej ralat                                        |
-
-## StepRetryPolicy
-
-Tingkah laku cuba semula bagi badan nod yang gagal (`PipelineNodeConfig.retryPolicy`; null melumpuhkan cuba semula).
-
-| Medan            | Jenis                   | Keterangan                                                                                                                             |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | Jumlah percubaan termasuk yang pertama (3 = 1 cubaan + 2 cuba semula); mesti ≥ 1  |
-| `backoff`        | `String` | `linear` atau `exponential` (lalai)                                             |
-| `initialDelayMs` | `int`    | Kelewatan sebelum cuba semula pertama, dalam milisaat; kelewatan seterusnya berkembang mengikut `backoff` |
-
-## PipelineNodeConfig
-
-Konfigurasi bagi setiap nod yang dibawa dalam definisi langkah. Kedua-dua nod terbina dalam dan tersuai berkongsi bentuk ini; setiap badan hanya membaca medan yang berkenaannya.
-
-| Medan            | Jenis                   | Keterangan                                                                                                                             |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | Templat prompt dengan penggantian `{{key}}`                                                                                             |
-| `script`         | `String?`               | Badan skrip Bash dengan penggantian `{{key}}`                                                                                           |
-| `agentId`        | `String?`               | UUID ejen berskop ruang kerja untuk dihantar                                                                                            |
-| `inputKeys`      | `List<String>`          | Kunci keadaan yang digunakan oleh nod ini sebagai input                                                                                 |
-| `repoIds`        | `List<String>`          | Repo yang di-checkout oleh nod `messaging.createSpace`. Menyimpannya pada langkah ejen ditolak |
-| `outputKey`      | `String?`               | Kunci keadaan tempat output nod ini ditulis                                                                                             |
-| `label`          | `String?`               | Label yang boleh dibaca manusia, dipaparkan pada kanvas (lalai kepada ID langkah)                                                        |
-| `outputSchema`   | `Map<String, dynamic>?` | Skema JSON (subset) yang mesti dipenuhi oleh nilai output                                                                               |
-| `reducer`        | `String?`               | Strategi gabungan apabila cabang selari menulis `outputKey` yang sama: `append`, `mergeLists`, `mergeMaps`, `sum` atau `override` (lalai) |
-| `retryPolicy`    | `StepRetryPolicy?`      | Polisi cuba semula apabila badan gagal; null = satu percubaan                                                                            |
-| `continueOnFail` | `bool`                  | Apabila true, kegagalan terminal tidak menggagalkan larian; ralat itu disimpan di bawah `state['_stepErrors'][stepId]`                   |
-| `timeoutMs`      | `int?`                  | Tamat masa jam dinding untuk badan nod dalam milisaat; null = tiada tamat masa                                                           |
-| `teamId`         | `String?`               | Pasukan untuk dihantar (nod `team.dispatch`); saling eksklusif dengan `agentId`                                                          |
-| `dispatchMode`   | `String?`               | Modus pelaksanaan pasukan: `allParallel` atau `manager`                                                                                 |
-| `extras`         | `Map<String, dynamic>`  | Konfigurasi bebas khusus badan (contohnya `iterableKey`, `pipelineId`, pokok syarat)                                                     |
-
-Extras yang dihormati oleh setiap badan:
-
-| Kunci                  | Penerangan |
-| ---------------------- | ----------- |
-| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. Langkah hanya dijalankan apabila nilai kunci berada dalam `in` (`null` dalam senarai sepadan dengan kunci yang tiada); jika tidak, ia direkodkan sebagai dilangkau, dengan `skippedOutput` ditulis di bawah `outputKey` dan `skippedReason` dipaparkan pada larian |
-| `extras.failedOutput`  | Dengan `continueOnFail`, teks yang ditinggalkan di bawah `outputKey` apabila langkah gagal, menggantikan `{failed: true, error: …}` |
-| `extras.idempotent`    | `false` menandakan langkah yang kesan sampingannya tidak boleh diulang: jika pelayan berhenti semasa ia berjalan, larian gagal dan bukannya dijalankan semula |
+| ID palet | Nama | Jenis | Kunci badan |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Skrip Bash / Klon cawangan PR | `listen` | `pipeline.bashScript` *(pentadbir sahaja; dalam kotak pasir)* |
+| `messaging.createSpace` | Buka perbualan | `listen` | `messaging.createSpace` |
+| `prReview.comment` | Siarkan komen PR | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | Pengulas / Tersuai / Gabungkan | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | Kejar matlamat | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | Siarkan ke ruang / Hantar pemberitahuan | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Penghala (suis / fileExists) | `router` | `pipeline.condition` |
+| `team.dispatch` | Penghantaran pasukan | `listen` | `team.dispatch` |
+| `human.gate` | Get kelulusan | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | Untuk setiap / Panggil subpipeline | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | Bersihkan pokok kerja | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | Sandar / Padam sandaran lama | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## Konfigurasi badan langkah utama
+
+- **`pipeline.bashScript`:** `script`, `outputKey`. Berjalan dalam kotak pasir OS hos (`<cc_root>/pipelines/<runId>/`); `GH_TOKEN` baca sahaja jika `repo_full_name` ditetapkan; menulis `<stepId>_runDir`.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Menerbitkan `pipeline_space_id`.
+- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Mengumpul `submit_output`; gagal pada `{{key}}` yang belum selesai.
+- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Dikecualikan daripada tamat masa digantung 24 jam.
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) atau `extras.switchKey` + `cases[]` + `default`.
+- **`prReview.comment`:** membaca `repo_full_name`, `pr_number` (muatan pencetus sahaja), `consolidated_findings` atau `extras.message` (sebutan `@` dinyahaktifkan).
+- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
+- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (lalai `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (satu penghantaran tunggal yang digabungkan).
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (tiada rekursi kendiri).
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** membersihkan pokok kerja lapuk (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, atau sapuan), sandaran/pemangkasan (`extras.retentionDays`, lalai 30), indeks tree-sitter, imbasan kemahiran.
+- **Badan dalaman:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+
+## Status larian, langkah, keputusan dan konfigurasi
+
+- **Status:** `Pending` (menunggu), `Queued` (had serentak), `Running` (berjalan), `Suspended` (had 24 jam kecuali kelulusan orkestrasi dan matlamat), `Completed` (selesai), `Failed` (gagal), `Skipped` (dilangkau), `Cancelled` (dibatalkan).
+- **Kilang `StepResult`:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+
+## Peristiwa domain pencetus (24)
+
+Semua larian menerima `workspace_id`, `pipeline_run_id`, `step_id`, dan `requested_by_user_id` (apabila dimulakan oleh pengguna). Peristiwa berganda semasa larian aktif digabungkan (kecuali `SpaceDeleted`, `SpaceArchived`, `EnvironmentProcessExited`).
+
+| Kumpulan | Label pemilih | Jenis peristiwa | Pembolehubah muatan |
+| --- | --- | --- | --- |
+| **PR** | PR luaran dibuka | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| | PR diterbitkan | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
+| | Status PR berubah *(boleh ditapis)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
+| | PR digabungkan | `PrMerged` | `pr_id`, `agent_id` |
+| | Kepala PR berubah | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
+| | Semakan menjadi lapuk | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
+| **Tiket** | Tiket dicipta | `TicketCreated` | `ticket_id` |
+| | Status tiket berubah | `TicketStatusChanged` | `ticket_id`, `from`, `to` |
+| | Tiket diberikan | `TicketAssigned` | `ticket_id`, `ticket_title`, `ticket_body`, `ticket_url` |
+| | Tiket selesai | `TicketCompleted` | `ticket_id` |
+| | Tiket gagal | `TicketFailed` | `ticket_id`, `error_message` |
+| | Tiket dibatalkan | `TicketCancelled` | `ticket_id` |
+| **Ruang** | Mesej diterima | `MessageReceived` | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` |
+| | Ruang dipadamkan / diarkibkan | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | Peruntukan ruang berubah | `SpaceProvisioningChanged` | `space_id`, `status` |
+| **Env** | Status persekitaran berubah | `EnvironmentStatusChanged` | `space_id`, `environment_id`, `status` |
+| | Persekitaran sedia | `EnvironmentReady` | `space_id`, `environment_id`, `url` |
+| | Persekitaran dimusnahkan | `EnvironmentDestroyed` | `space_id`, `environment_id` |
+| | Proses persekitaran tamat | `EnvironmentProcessExited` | `space_id`, `environment_id`, `component_id`, `exit_code` |
+| **Ruang kerja** | Repositori ditambah | `RepoAdded` | `repo_id`, `repo_local_path`, `repo_name`, `analyze_architecture` |
+| | Kemahiran dikemas kini | `SkillUpdated` | `slug`, `origin`, `computed_hash`, `scan_verdict` |
+| | Ambang belanjawan dilepasi | `BudgetThresholdCrossed` | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` |
+| | Rakaman mesyuarat dihentikan | `MeetingRecordingStopped` | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` |
+
+**Permulaan lain:** Manual (input yang diisytiharkan; Repositori menetapkan `repo_id`, `repo_local_path`, `repo_full_name`, `repo_owner`, `repo_name`), Jadual (`trigger_id`, `planned_at`), Webhook (`trigger_id`, `raw_body`, `payload`, `eventAction`).
+
+**Peristiwa bukan pencetus (apl/penggera/kebangkitan sahaja):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, `Task*`, `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest`, `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`, `PrWatch*`, `PipelineRun*`, `PipelineNotificationRequested`, `TicketReassigned`, `TicketDetailsUpdated`, `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged`, `Workspace*`, `ImportedAuthorityAccepted`, `CalendarAuthExpired`, `MeetingStartingSoon`, `RigControlChanged`, `RigReaped`, `RigClosedEvent`.
 
 ## Lihat juga
 
-- [Pipeline](/ms-MY/manual-pengguna/konsep/pipeline/)
-- [Cipta pipeline](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
-- [Pencetus pipeline](/ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline/)
-- [Jalankan pipeline secara manual](/ms-MY/manual-pengguna/panduan-cara/jalankan-pipeline/)
-- [Domain events](/ms-MY/manual-pengguna/rujukan/acara-domain/): acara pencetus dan pembolehubah yang dihantarnya
+- [Pipeline dan pencetus](/ms-MY/manual-pengguna/panduan-cara/cipta-pipeline/)
+- [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/)
+- [Konfigurasi ejen dan kitar hayat tiket](/ms-MY/manual-pengguna/rujukan/konfigurasi-ejen/)

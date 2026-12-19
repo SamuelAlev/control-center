@@ -1,72 +1,54 @@
 ---
-title: Triar tu bandeja de entrada
-description: Trabaja la bandeja de entrada unificada — despeja lo que te bloquea, revisa lo que te espera y sigue tus propias PR.
+title: Bandeja de entrada, notificaciones y noticias
+description: Clasifica aprobaciones y PR en la bandeja de entrada, ajusta las reglas de notificación y las horas de silencio, y sigue fuentes RSS/Atom.
 slug: es-ES/manual/guias/triar-bandeja-de-entrada
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-La bandeja de entrada reúne todo lo que te bloquea o te pide explícitamente: aprobaciones de agentes pendientes, sincronizaciones de tickets fallidas, objetivos y propuestas a la espera de una decisión, y cada pull request en la que participas como revisor o autor.
+Tres superficies te ayudan a estar al día sin ruido: tu **Bandeja de entrada** (lo que requiere acción ahora), las **Notificaciones** (alertas en el escritorio, la web y el teléfono) y tu **Noticias** personal (lectura de RSS/Atom).
 
-## Abrir la bandeja de entrada
+## Clasifica tu bandeja de entrada
 
-1. Haz clic en **Bandeja de entrada** en la barra lateral. Su insignia cuenta las
-   aprobaciones de agentes pendientes, las sincronizaciones fallidas y las PR
-   abiertas que esperan tu revisión.
-2. O pulsa <kbd>⌘K</kbd> y ejecuta el comando de navegación **Bandeja de
-   entrada**.
+Haz clic en **Bandeja de entrada** en la barra lateral (o pulsa `Cmd/Ctrl+K` → **Bandeja de entrada**). Su distintivo cuenta las aprobaciones de agentes pendientes, las sincronizaciones fallidas y las PR que esperan tu revisión.
 
-## Leer la bandeja de entrada
+- **Franja «Requiere tu atención»:** muestra las confirmaciones pendientes de agentes, las sincronizaciones de tickets fallidas, los objetivos que necesitan revisión o respuestas y las propuestas de mejora, de la más urgente a la menos urgente. Haz clic en **Revisar** o **Abrir** en cada tarjeta; las tarjetas se quitan automáticamente cuando se resuelven.
+- **Secciones de pull requests:** **Esperan tu revisión** (incluidas las solicitudes de revisión de equipo), **Devueltas a ti**, **Aprobado**, **Borradores**, **Esperando revisores**, **Fusionándose y fusionadas recientemente** y **Esperando al autor**. Los PR de GitHub, GitLab y Bitbucket aparecen juntos.
+- **Filtra rápido:** pulsa `f` (fuera de un campo de texto) para filtrar por estado, autor, revisor, repositorio, fecha o de revisión rápida. Pliega las secciones que no clasifiques. Los filtros de la bandeja de entrada son independientes de la cola de PR.
+- **Actuar:** haz clic en cualquier fila para abrir el banco de trabajo de PR, o actualiza desde la barra de herramientas para volver a consultar todos los hosts de código.
 
-La franja fijada **Requiere tu atención** aparece encima de las pull requests, primero las más urgentes y después las que llevan más tiempo esperando. Debajo, las PR se agrupan según lo que pasa a continuación: **Esperan tu revisión**, **Devueltas a ti**, **Aprobado**, **Borradores**, **Esperando revisores**, **Fusionándose y fusionadas recientemente**, **Esperando al autor**. Las secciones superiores son lo que necesita _tu_ atención; el resto muestra en qué estado están _tus_ PR. **Esperan tu revisión** incluye las PR que todavía piden un equipo al que perteneces.
+## Configurar las notificaciones
 
-Las pull requests de todos los hosts de código del espacio de trabajo aparecen en las mismas secciones. Un host de código caído o no conectado deja intactos los demás; consulta [Conectar un host de código](/es-ES/manual/guias/conectar-host-de-codigo/#espacios-de-trabajo-mixtos). **Estás al día** solo aparece cuando la bandeja puede fiarse de su vacío. Si no, indica por qué puede ser incorrecto, por ejemplo **No se pudo confirmar tu cuenta de GitHub** o **GitHub podría estar caído**.
+Las notificaciones aparecen en la **campana** (las últimas 200 por espacio de trabajo, con el estado de lectura sincronizado), como **alertas del sistema de escritorio** con sonido y como **alertas del teléfono** a través de la app Remote (consulta [App del teléfono y emparejamiento de dispositivos](/es-ES/manual/guias/emparejar-dispositivo/)).
 
-## Despejar la franja de atención
+Abre **Ajustes → Tú → Notificaciones** para activar o desactivar categorías en **Agentes** (`Agent finished`, `Agent needs attention`), **Pull requests** (publicadas, fusionadas, menciones, solicitudes de revisión, comprobaciones, hilos, recordatorios), **Mensajes** (menciones), **Tickets** (asignados, estado cambiado), **Calendario** (`Meeting starting soon`, `Calendar disconnected`) y **Máquinas** (`Enclosure updates`).
 
-Cada tarjeta de la franja tiene una única acción siguiente:
+- **Responder a aprobaciones desde las notificaciones (escritorio):** las alertas de **Un agente necesita tu atención** son sensibles al tiempo, muestran directamente los botones **Aprobar** / **Denegar**, te recuerdan a los 3, 10, 25 y 45 minutos si no respondes, y se descartan al resolverlas.
+- **Silenciar un repo:** haz clic en **Silenciar este repositorio** en una notificación de PR de la campana (para deshacerlo, usa **Repositorios silenciados**).
+- **Horas de silencio y sonido:** en **Programación**, activa **Horas de silencio** (predeterminado de 22:00 a 08:00) y define la **Antelación del aviso** de reuniones (de 5 a 30 min, predeterminado 5). En **Sonido**, elige un tono y un volumen. **Reunión a punto de empezar** y **PR publicada** son **urgentes** y atraviesan las horas de silencio y el modo de concentración.
+- **Controles de la campana:** usa **Marcar todo como leído**, **Borrar todo** o las acciones del menú de cada elemento. Abrir la campana no marca los elementos como leídos automáticamente.
 
-1. Si una tarjeta es una confirmación pendiente de un agente, haz clic en
-   **Revisar**: llegas al espacio de ese agente con su confirmación pendiente.
-   Aprueba o rechaza allí (consulta
-   [Chatear con un agente](/es-ES/manual/guias/chatear-con-agente/)).
-2. Si una tarjeta dice **Error de sincronización** para un proveedor, haz clic en **Abierto**: llegas a **Ajustes → Espacio de trabajo → Integraciones**, cuya tarjeta **Estado de sincronización** muestra la última sincronización de cada conexión y ofrece **Sincronizar ahora**.
-3. Si una tarjeta dice **El objetivo espera revisión** o **El objetivo te necesita**, pulsa **Revisar**: llegas a la página del objetivo, donde lo apruebas, lo reanudas o respondes a lo que espera (consulta [Perseguir un objetivo](/es-ES/manual/guias/perseguir-objetivo/)). Solo se listan los objetivos en los que puedes actuar.
-4. Si una tarjeta dice **Mejora propuesta**, pulsa **Revisar**: llegas a la propuesta, donde la aceptas o la rechazas.
-3. Las tarjetas desaparecen solas en cuanto se resuelve el estado subyacente (el agente recibe respuesta, la sincronización se recupera, el objetivo avanza, la propuesta se decide): no hay nada que descartar manualmente.
+:::tip[Consejo para macOS]
+Configura el estilo de alerta de Control Center como **Persistente** en **Ajustes del Sistema de macOS → Notificaciones** para que las tarjetas de aprobación sigan visibles hasta que actúes.
+:::
 
-## Filtrar hasta lo que te bloquea
+<details>
+<summary>Cuando las notificaciones se suprimen o están en silencio</summary>
 
-1. Pulsa <kbd>f</kbd> (sin ningún campo de texto enfocado) para abrir el menú de
-   filtros, o haz clic en el botón de filtro de la barra de herramientas.
-2. Elige cualquier combinación de estado, autor, revisores, contenido,
-   propietario/nombre del repo, ventanas de fechas o rápidas de revisar. Los
-   recuentos de facetas del menú muestran cuántos elementos de la bandeja de
-   entrada coincide cada opción.
-3. Los filtros activos aparecen como chips en la barra situada encima de la
-   lista; haz clic en la ✕ de un chip para quitar ese criterio.
-4. Usa el carril izquierdo para saltar entre secciones, y haz clic en la cabecera de una sección para plegar una que no trias (por ejemplo **Borradores** mientras despejas revisiones).
+Las alertas del escritorio se omiten si las notificaciones o su categoría están desactivadas, si ya estás viendo esa pantalla, si el modo de concentración tiene activado **Bloquear notificaciones** (salvo las urgentes) o si las horas de silencio están activas (salvo las urgentes). La campana las sigue registrando. Los objetivos y las programaciones que terminan con normalidad llegan en silencio (solo a la campana, sin sonido). Los mensajes de chat humanos sin mención nunca notifican, y en los espacios compartidos las respuestas de los agentes avisan a quien inició esa ejecución.
 
-Los filtros de aquí son independientes de la cola de PR: restringir la bandeja
-de entrada nunca cambia los filtros de la cola, ni al contrario.
+</details>
 
-## Actuar sobre un elemento de PR
+## Selecciona tus noticias
 
-1. Haz clic en cualquier fila para abrir la página de detalle de la PR.
-2. Si la PR está en **Esperan tu revisión**, revísala y envía tu decisión;
-   consulta [Revisar y fusionar una PR](/es-ES/manual/guias/revisar-y-fusionar-pr/).
-3. Si la PR está en **Devueltas a ti** (cambios solicitados o CI fallida), sube
-   las correcciones desde tu copia de trabajo o deja el seguimiento a un agente.
-4. Si la PR está en **Aprobadas**, fusiónala desde la página de detalle.
-5. Si prefieres delegar una revisión en lugar de hacerla tú, consulta [Despachar agentes revisores](/es-ES/manual/guias/despachar-revisores/).
+Tus **Noticias** son privadas y te siguen en todos los espacios de trabajo y dispositivos (en el primer uso se añaden 14 fuentes).
 
-La bandeja de entrada se actualiza en vivo. Si sospechas que los datos están obsoletos, haz clic en el control de actualización de la barra de herramientas para comprobar ahora todos los hosts de código conectados.
+1. Haz clic en **Noticias** en la barra lateral para cambiar entre **Todo**, **No leídos** y **Guardados**, filtrar por fuente o buscar, y alternar entre vista de cuadrícula y lista. Al abrir un artículo se marca como leído; el marcador lo guarda.
+2. Abre **Ajustes → Tú → Noticias** para **Añadir fuente** (URL RSS/Atom, nombre y, opcionalmente, un `User-Agent` personalizado). Se rechazan las fuentes de redes privadas o locales.
+3. Haz clic en **Actualizar todo** cuando quieras (se actualiza automáticamente cada 30 minutos). Desactiva una fuente para pausarla, o bórrala y añádela de nuevo para editarla.
+4. **Lector integrado (escritorio macOS/Windows):** **Abrir artículos en la app** y **Bloquear anuncios, rastreadores y banners de cookies** vienen activados por defecto. Actualiza las listas de filtros en **Listas de filtros** o añade a la lista de permitidos los sitios que fallen en **Sitios de confianza**. En Linux y en la web, los artículos se abren en tu navegador.
 
 ## Guías relacionadas
 
-- [Revisar y fusionar una PR](/es-ES/manual/guias/revisar-y-fusionar-pr/)
-- [Chatear con un agente](/es-ES/manual/guias/chatear-con-agente/)
-- [Despachar agentes revisores](/es-ES/manual/guias/despachar-revisores/)
-
-## Conceptos relacionados
-
-- [Ciclo de vida del despacho](/es-ES/manual/conceptos/ciclo-de-vida-del-despacho/)
+- [Personalizar la app](/es-ES/manual/guias/modo-concentracion/)
+- [Revisar y fusionar pull requests](/es-ES/manual/guias/revisar-y-fusionar-pr/)
+- [App de teléfono y emparejamiento de dispositivos](/es-ES/manual/guias/emparejar-dispositivo/)

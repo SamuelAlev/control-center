@@ -1,79 +1,48 @@
 ---
 title: Crie seu primeiro pipeline
-description: Crie um pipeline, dê a ele uma sala e uma etapa de agente, e inicie uma execução.
+description: Crie um pipeline simples de duas etapas, salve-o e execute-o manualmente.
 slug: pt-BR/manual/tutoriais/primeiro-pipeline
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## O que você vai construir
+import { Steps } from '@astrojs/starlight/components';
 
-Ao final deste tutorial, você terá:
+**O que você vai criar:** um fluxo de trabalho salvo que abre uma conversa no seu repositório e executa uma verificação de qualidade de código com um agente sempre que você o acionar.
 
-- Um pipeline salvo que abre uma conversa em um dos seus repositórios e despacha um agente nela
-- Uma execução concluída, com o trabalho do agente visível etapa por etapa
+**Pré-requisitos:** [Despache seu primeiro agente](/pt-BR/manual/tutoriais/primeiro-agente/) concluído, com um agente configurado e um repositório registrado.
 
-Pré-requisitos: [Despache seu primeiro agente](/pt-BR/manual/tutoriais/primeiro-agente/) concluído, para que você tenha um agente com um adaptador e um modelo, e um repositório vinculado ao espaço de trabalho.
+<Steps>
 
-## Etapa 1: Crie um pipeline
+1. **Crie o pipeline**
 
-1. Acesse **Configurações → Espaço de trabalho → Pipelines**
-2. Clique em **Novo pipeline**
-3. Pressione **Renomear** (o lápis ao lado do título) e dê o nome `code_quality_check`
+   Vá em **Configurações → Espaço de trabalho → Pipelines**, clique em **Novo pipeline**, clique no lápis (**Renomear**) e dê o nome `code_quality_check`.
 
-**Ponto de verificação.** O canvas contém um gatilho **Execução manual**. Ele já está ativado, então o pipeline pode ser iniciado manualmente.
+   A tela começa com o gatilho **Execução manual** já ativado.
 
-## Etapa 2: Abra uma conversa
+2. **Adicione uma etapa Open conversation**
 
-As etapas de agente funcionam em uma sala que a execução abre primeiro.
+   Arraste **Open conversation** da **Biblioteca de nós** para a tela e conecte a porta de saída de **Execução manual** a ela. Selecione o nó, escolha seu repositório em **Repositórios a clonar** e digite o branch padrão dele (como `main`) em **Ramo (predefinido)**.
 
-1. Arraste **Open conversation** da **Biblioteca de nós** para o canvas
-2. Arraste da porta de saída na borda direita de **Execução manual** até o novo nó
-3. Selecione **Open conversation** e, em **Repositórios a clonar**, escolha seu repositório e digite o branch padrão dele, como `main`, em **Ramo (predefinido)**
+3. **Adicione uma etapa Custom prompt**
 
-**Ponto de verificação.** Uma conexão liga **Execução manual** a **Open conversation**.
+   Arraste **Custom prompt** para a tela e conecte **Open conversation** a ele. Selecione o nó e defina:
+   - **Agente:** seu agente do tutorial anterior
+   - **Modelo de prompt:** `Review the code in this repository for quality issues. List what you find.`
 
-## Etapa 3: Adicione a etapa de agente
+4. **Salvar**
 
-1. Arraste **Custom prompt** para o canvas
-2. Arraste da porta de saída de **Open conversation** até ele
-3. Selecione **Custom prompt** e defina:
-   - **Agente**: seu agente do tutorial anterior
-   - **Modelo de prompt**: "Revise o código deste repositório em busca de problemas de qualidade. Liste o que encontrar."
+   Clique em **Salvar** no cabeçalho. A legenda **Alterações não salvas** desaparece.
 
-**Ponto de verificação.** O campo **Espaço** do nó mostra **Aberto por Open conversation**.
+5. **Execute e acompanhe**
 
-## Etapa 4: Salve
+   Clique em **Pipelines** na barra lateral, clique em **Executar pipeline**, selecione `code_quality_check` e clique em **Executar pipeline** no formulário.
 
-Pressione **Salvar** no cabeçalho do editor.
+   Clique na etapa **Custom prompt** no gráfico da execução para acompanhar a **Atividade do agente** ao vivo e ler a **Saída** final quando ela terminar.
 
-**Ponto de verificação.** A legenda **Alterações não salvas** desaparece.
-
-## Etapa 5: Executar
-
-1. Clique em **Pipelines** na barra lateral
-2. Clique em **Executar pipeline** no cabeçalho
-3. Escolha `code_quality_check` na barra à esquerda
-4. Clique em **Executar pipeline** no formulário — seu pipeline não declara entradas, então não há nada para preencher
-
-**Ponto de verificação.** Um toast confirma que a execução começou e o Control Center abre os detalhes da execução.
-
-## Etapa 6: Acompanhe o agente
-
-Clique na etapa **Custom prompt** no grafo para abrir o painel dela:
-
-- **Atividade do agente** mostra a execução do agente, com uma transcrição ao vivo do que ele lê e escreve
-- **Saída** traz o que ele enviou quando termina
-
-**Ponto de verificação.** Todas as etapas aparecem como concluídas e a saída da etapa traz a revisão do agente.
+</Steps>
 
 ## Recapitulação
 
-Você criou um pipeline, deu a ele uma sala no seu repositório, adicionou uma etapa de agente, salvou, iniciou uma execução e acompanhou o trabalho do agente.
+Você criou, salvou e executou um fluxo de trabalho repetível. Pipelines maiores adicionam ramificações, etapas paralelas, loops e portões de aprovação humana, todos seguindo o mesmo padrão de etapas e conexões.
 
-Pipelines ficam muito maiores do que isso — roteadores condicionais, ramos paralelos, nós de junção, distribuição for-each, portões humanos —, mas a forma nunca muda: etapas em um DAG, passando estado.
-
-**A seguir:** [Conecte o Slack ao seu espaço de trabalho](/pt-BR/manual/tutoriais/primeira-ponte-de-chat/), o último tutorial desta sequência.
-
-- [Configurar gatilhos de pipeline](/pt-BR/manual/guias/gatilhos-de-pipeline/) para iniciar pipelines a partir de eventos ou de um agendamento
-- [Pipelines e automação](/pt-BR/manual/conceitos/pipelines/) para o modelo por baixo
-- [Tipos de etapa de pipeline](/pt-BR/manual/referencia/etapas-de-pipeline/) para cada tipo de etapa
+**A seguir:** explore os [Guias práticos](/pt-BR/manual/guias/) para resolver tarefas do dia a dia, ou veja [Pipelines e gatilhos](/pt-BR/manual/guias/criar-pipeline/) para executar pipelines automaticamente em programações e eventos.

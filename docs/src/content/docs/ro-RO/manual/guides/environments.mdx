@@ -1,26 +1,21 @@
 ---
-title: Configurarea mediilor
-description: Oferă fiecărui spațiu și pull request propriul stack în execuție, cu compose, un CLI propriu, procese supravegheate sau o aplicație desktop.
+title: Medii de dezvoltare și porturi locale
+description: Definește un stack în execuție pentru fiecare spațiu și pull request și redirecționează porturile terminalului către mașina ta, browsere, Android sau domenii de dezvoltare.
 slug: ro-RO/manual/ghiduri-practice/medii
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-Un **mediu** este stack-ul în execuție al unui spațiu: serviciile de care are nevoie o ramură, izolate de toate celelalte spații, vizibile în bara laterală și accesibile agenților. Primesc unul și pull request-urile, pentru că un PR are deja propriul spațiu.
+Un **mediu** oferă fiecărui spațiu (și fiecărui pull request) propriile servicii în execuție, servere de dezvoltare, sarcini sau aplicația desktop. Pentru serverele de dezvoltare pornite ad-hoc într-un terminal, **redirecționarea porturilor** le expune mașinii tale, browserului încorporat, emulatorului Android sau rețelei locale, fără coliziuni.
 
-Un administrator al spațiului de lucru scrie o **definiție** o singură dată. Membrii apasă apoi **Pornește** în secțiunea **Mediu** din bara laterală a unui spațiu sau PR. Definițiile se află în baza de date a spațiului de lucru, așa că o ramură de funcționalitate nu schimbă niciodată ce rulează Control Center, deși instrumentele rulează în continuare codul acelei ramuri.
+Fiecare câmp de definiție și fiecare limită se află în [Medii și stații](/ro-RO/manual/referinta/medii/).
 
-Fiecare câmp, tip de componentă și limită se află în [referința definiției mediului](/ro-RO/manual/referinta/medii/).
+## Configurează o definiție de mediu
 
-## Înainte de a începe
+Un administrator al spațiului de lucru scrie definiția o singură dată (proprietarul serverului trebuie să salveze sau să aprobe definițiile care rulează pe gazda serverului; administratorii pot salva definiții doar pentru VM-uri).
 
-- Scrierea unei definiții necesită un administrator al spațiului de lucru. O definiție care rulează orice pe gazda serverului (plasare pe gazdă, o verificare care rulează o comandă, sau o sarcină `provision` ori `archive`) poate fi salvată sau aprobată doar de [proprietarul serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului). Un administrator poate salva una care rulează în întregime într-o VM.
-- Pornirea, oprirea sau repornirea unui mediu necesită acces de scriere la fiecare depozit din spațiu.
-
-## Crearea unei definiții
-
-1. Deschide **Setări → Spațiu de lucru → Medii**, sau apasă **Configurează mediul** în secțiunea **Mediu** a unui spațiu care nu are unul.
-2. Apasă **Definiție nouă**, apoi **Definiție goală** sau **Schiță din repo**. O ciornă caută în depozit fișiere compose, un `Procfile` și scripturi `package.json`, iar tu verifici rezultatul.
-3. Completează formularul sau folosește fila **JSON**. Un depozit compose simplu are nevoie de atât:
+1. Deschide **Setări → Spațiu de lucru → Medii** (sau apasă **Configurează mediul** în bara laterală a unui spațiu).
+2. Apasă **Definiție nouă** → **Definiție goală** sau **Schiță din repo** (scanează automat fișierele compose, `Procfile` și scripturile `package.json`).
+3. Editează formularul sau fila **JSON**. O definiție compose minimă arată așa:
 
    ```jsonc
    {
@@ -31,70 +26,51 @@ Fiecare câmp, tip de componentă și limită se află în [referința definiți
    }
    ```
 
-   Restul are valori implicite: fișierul compose este descoperit, toate serviciile rulează, porturile sunt alocate, punctele finale HTTP sunt detectate, iar mediul primește numele ramurii. Referința are [exemple](/ro-RO/manual/referinta/medii/#exemple) pentru un instrument CLI, un monorepo pnpm și o aplicație desktop.
-4. Salvează. Un câmp pe care editorul nu-l poate accepta este listat sub **Corectează acestea înainte de salvare**, cu calea lui.
-5. Apasă **Rulează testul**. Pornește un mediu de unică folosință, așteaptă să fie gata și îl distruge.
+4. Apasă **Salvează**, apoi **Rulează testul** pentru a porni, verifica și dezafecta o copie temporară.
 
-Pentru a păstra o definiție într-un repo, folosește **Leagă un fișier din repo**, leagă fiecare rol al fișierului de un depozit din spațiu sub **Roluri în acest fișier** și apasă **Leagă și aprobă**. Control Center citește fișierul doar din ramura implicită și rulează doar versiunea aprobată. O versiune mai nouă arată **Actualizare disponibilă** și nu schimbă nimic până când cineva apasă **Aprobă această versiune**. **Suprascrieri ale spațiului de lucru** schimbă atribuirile rolurilor sau orice alt câmp pentru acest spațiu de lucru; textul fișierului în sine este doar pentru citire acolo.
+**Păstrează definițiile în repo:** apasă **Leagă un fișier din repo**, leagă fiecare rol al fișierului de un depozit al spațiului de lucru sub **Roluri în acest fișier** și apasă **Leagă și aprobă**. Control Center citește doar din ramura implicită și rulează doar versiunea aprobată, până când cineva apasă **Aprobă această versiune**.
 
-### Aprobă o definiție care rulează pe server
-
-O definiție care rulează pe gazdă așteaptă până când actualul proprietar al serverului a salvat-o sau aprobat-o. Până atunci, membrii văd „Proprietarul serverului nu a aprobat încă acest mediu, deci nu poate rula pe acest server”. Ca proprietar al serverului, vezi „Rulează pe acest server. Aprobă-l ca să poată porni.” sub rândul lui, cu **Aprobă**, și **Revizuiește și aprobă** la un mediu reținut.
-
-Un administrator al spațiului de lucru care salvează o astfel de definiție este refuzat cu „Doar proprietarul serverului poate salva sau aproba un mediu care rulează pe gazda serverului. Un administrator al spațiului de lucru poate folosi unul care rulează într-un rig.”
+:::note[Aprobare pe gazdă, fork-uri și VM-uri]
+- **Execuție pe gazdă:** definițiile care rulează pe gazda serverului așteaptă până când **proprietarul serverului** curent apasă **Aprobă**.
+- **Fork-uri PR:** definițiile `compose` + `task` rulează fork-urile într-un microVM implicit; celelalte necesită aprobarea administratorului la fiecare pornire (setează `policy.forkPrs` pentru a suprascrie sau `deny`).
+- **Plasare în VM:** setează `"placement": "rig"` (sau **Plasare → În VM**) pentru stivele `compose` + `task` fără acces Docker la gazdă (doar registre publice).
+:::
 
 ## Pornește și folosește un mediu
 
-1. Într-un spațiu sau PR, deschide secțiunea **Mediu** din bara laterală și apasă **Pornește**. Dacă definiția are opțiuni, alege-le în formular.
-2. Urmărește cum pornesc componentele. O componentă care are nevoie de tine apare cu **Necesită acțiune** (vezi mai jos).
-3. Deschide un endpoint cu **Deschide în filă**, **Copiază URL-ul** sau **Deschide în Browser (VM)**. URL-urile arată ca `http://web--fix-login--shop.localhost:7355` și nu au nevoie de intrări în fișierul hosts.
-4. Lucrează cu o componentă din rândul ei: **Jurnale** deschide jurnalele ei într-un tab, **Repornește** o repornește, **Deschis** deschide terminalul unui proces, **Rulează** rulează o sarcină, iar **Exec** rulează o comandă într-un serviciu.
-5. Apasă **Oprește** când ai terminat sau **Distruge** pentru a elimina mediul și datele lui. **Mai multe acțiuni pentru mediu** include și **Reîmprospătează**, **Resetează datele** și, pentru administratori, **Editează definiția**.
+Într-un spațiu sau în bara laterală a unui PR, deschide **Mediu** și apasă **Pornește** (necesită acces de scriere la depozitele spațiului).
 
-Un mediu inactiv se oprește după 4 ore în mod implicit. Fiecare terminal al spațiului primește porturile și URL-urile mediului ca variabile `CC_ENV_*`.
+- Endpoint-urile primesc URL-uri automate `*.localhost` (ca `http://web--fix-login--shop.localhost:7355`), cu **Deschide în filă**, **Copiază URL-ul** și **Deschide în Browser (VM)**.
+- Acțiuni pe componentă: **Jurnale**, **Repornește**, **Deschis** (terminal), **Rulează** (sarcină) și **Exec**.
+- Apasă **Oprește** sau **Distruge** când ai terminat (**Mai multe acțiuni pentru mediu** are **Reîmprospătează**, **Resetează datele** și **Editează definiția**). Mediile inactive se opresc automat după 4 ore implicit.
+- Terminalele primesc variabilele `CC_ENV_*` pentru porturi și URL-uri. Agenții folosesc instrumentele `cc-env` / `environment_*` (comenzile de pe gazdă intră sub regulile de protecție **Rulează comenzi pe gazdă**).
+- **Acțiune necesară:** dacă un instrument are nevoie de un răspuns de configurare, de autentificare sau de Docker, urmează promptul din terminal sau apasă **Reîncearcă**. Pornirile agenților nu deschid niciodată terminale interactive.
 
-### Când apare Necesită acțiune
+### Scripturi de configurare și aplicații desktop
 
-Instrumentul așteaptă o persoană, nu este defect:
+- Adaugă o `task` cu `"when": ["provision"]` sau `["archive"]` pentru a rula configurarea și dezafectarea la fiecare worktree (chiar fără să pornești un mediu). O sarcină `provision` eșuată face să eșueze configurarea spațiului.
+- Adaugă o componentă `app` care indică direct un binar desktop compilat (nu `open -a`; acordă o singură dată **Înregistrarea ecranului** și **Accesibilitate** pe macOS; nu este suportat pe Windows). Folosește **Lansează** sau **Recompilează și relansează**; agenții o controlează prin `app_use`.
 
-- **Acest lucru trebuie configurat pe server**: instrumentul are nevoie de un răspuns, cum ar fi o parolă `sudo`. Dacă definiția o permite, se deschide un tab de terminal **Configurare mediu** pentru cine a apăsat **Pornește**; răspunde acolo și pornirea continuă. Altfel apasă **Rulează în terminal**, rulează comanda, apoi **Reîncearcă**.
-- **Trebuie să te autentifici**: rulează comanda de autentificare pe care o arată instrumentul, apoi **Reîncearcă**.
-- **Ceva necesar nu este disponibil**: pornește ce lipsește, cum ar fi Docker, apoi **Reîncearcă**.
+## Redirecționează porturi dintr-un terminal
 
-O pornire făcută de un agent nu deschide niciodată un terminal; așteaptă după tine.
+Când pornești un server de dezvoltare (`pnpm dev`, `python -m http.server 8000`) într-un **Terminal (VM)** al unui spațiu sau într-un terminal de pe gazdă, iconița de priză din colțul din dreapta sus al terminalului primește un punct. Apasă pe ea pentru a gestiona redirecționările spațiului (`3000 → 3000`: portul invitatului în stânga, portul local în dreapta).
 
-## Rulează scripturi de configurare a depozitelor
+- **Acest calculator:** apasă **Copiază URL-ul local** (`http://localhost:<right-hand port>`, doar loopback).
+- **Browser (VM):** deschide `localhost:<left-hand port>` (sau portul din dreapta remapat) în aceeași conversație. Nu lega niciodată `--host` sau IP-ul LAN pentru browserul VM-ului.
+- **Emulator Android:** deschiderea tab-ului **Android** al spațiului rulează automat `adb reverse` pentru acel port (schimbarea spațiilor redirecționează emulatorul partajat). iOS Simulator partajează direct loopback-ul Mac-ului.
+- **Rețea locală:** `…` → **Partajează în rețeaua locală** expune `<server-ip>:<random port>` (**Doar local** revine).
+- **Domeniu HTTPS de dezvoltare:** `…` → **Setează un domeniu de browser (.test)** mapează un nume `.test` sau `.localhost` unic în Browser (VM), cu un certificat valid (`https://myapp.test`).
+- **Redirecționări manuale și automate:** dezactivează **Redirecționează porturile automat** sau apasă **Adaugă port** pentru a păstra o mapare fixă între reporniri.
 
-Ca să rulezi configurarea și dezafectarea cu fiecare worktree al unui depozit, chiar în spațiile în care nimeni nu pornește un mediu, adaugă un `task` cu `"when": ["provision"]` sau `["archive"]`. O definiție care conține doar astfel de sarcini nu are nevoie de un rol de ancorare. O sarcină `provision` care eșuează face să eșueze configurarea spațiului. Vezi [sarcinile de worktree](/ro-RO/manual/referinta/medii/#declanșatoare-de-sarcini).
-
-## Lasă agenții să-l folosească
-
-Agenții din spațiu pot verifica, porni și opri mediul acestuia, citi jurnalele și rula sarcini prin `cc-env` sau instrumentele `environment_*`. Ei acționează doar asupra mediului propriului spațiu și nu primesc niciodată socket-ul Docker. Comenzile care rulează pe gazdă intră sub **Rulează comenzi pe gazdă** din [protecțiile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/), care cer confirmare implicit. Spune agenților să citească endpoint-urile din `environment_status` în loc să ghicească un URL.
-
-## Rulează cererile pull din fork-uri
-
-Codul unui fork nu este de încredere. Implicit, o definiție formată doar din componente `compose` și `task` rulează stack-ul unui fork într-un microVM fără niciun prompt, iar orice altă definiție are nevoie de un administrator pentru fiecare pornire. Setează `policy.forkPrs` ca să schimbi asta, sau la `deny` ca să refuzi fork-urile. [Cereri pull din fork-uri](/ro-RO/manual/referinta/medii/#pull-request-uri-din-fork-uri) listează ce se schimbă pentru un fork.
-
-## Rulează stack-ul într-o VM
-
-Setează `"placement": "rig"` (**Plasare → Într-o VM** în formular) ca să rulezi o definiție formată doar din componente `compose` și `task` într-un microVM dedicat pentru fiecare spațiu, fără socket-ul Docker al gazdei. Oaspeții sunt arm64 pe Apple Silicon, iar imaginile trebuie să vină dintr-un registru public. Vezi [Plasarea în rig](/ro-RO/manual/referinta/medii/#plasare-în-rig).
-
-## Rulează o aplicație desktop
-
-1. Adaugă o componentă `app` al cărei `command` este binarul compilat. Lansează-l direct: cu `open -a`, aplicația apare ca eșuată imediat după lansare.
-2. Pe un server macOS, acordă aplicației Control Center **Înregistrare ecran** și **Accesibilitate** o dată, în Configurări sistem. Serverul are nevoie de o sesiune grafică; aplicațiile desktop nu rulează pe Windows.
-3. Apasă **Lansează** pe rândul aplicației. **Recompilează și relansează** rulează din nou sarcina `prepare` și aplicația.
-
-Agenții controlează ferestrele aplicației cu `app_use`, care ajunge doar la procesele acestui mediu. Lansările făcute de agenți cer confirmare implicit, iar intrarea agentului se oprește cât timp o persoană are controlul.
+Modificarea redirecționărilor necesită acces de scriere la depozitele spațiului; membrii cu acces doar la citire le pot vedea în continuare.
 
 ## Ghiduri conexe
 
-- [Folosește spațiile](/ro-RO/manual/ghiduri-practice/spatii/)
-- [Redirecționează porturi dintr-un terminal](/ro-RO/manual/ghiduri-practice/redirectionare-porturi/)
-- [Oferă unui agent o mașină pe care să testeze](/ro-RO/manual/ghiduri-practice/foloseste-statii/)
-- [Configurează guardrail-urile](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)
+- [Testează pe mașini de unică folosință (stații)](/ro-RO/manual/ghiduri-practice/foloseste-statii/)
+- [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/)
+- [Politici de guardrail și sandbox](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)
 
 ## Concepte conexe
 
-- [Autorizare](/ro-RO/manual/concepte/autorizare/): cine poate salva, aproba și porni
-- [Rig-uri și incinte](/ro-RO/manual/concepte/statii/)
+- [Stații (mașini de unică folosință)](/ro-RO/manual/concepte/statii/)
+- [Referința mediilor și a stațiilor](/ro-RO/manual/referinta/medii/)

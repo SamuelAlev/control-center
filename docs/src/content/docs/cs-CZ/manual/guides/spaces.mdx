@@ -1,122 +1,94 @@
 ---
-title: Používejte prostory
-description: Vytvářejte prostory, nastavujte režim konverzace, spravujte účastníky a autonomii, otevírejte konverzace a vlákna a řaďte prostory do složek.
+title: Prostory a konverzace
+description: Vytvářej místnosti pro lidi a agenty, chatuj, usměrňuj běžící agenty, označuj členy týmu přes @zmínku a větvi konverzace.
 slug: cs-CZ/prirucka/navody/prostory
-sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
+sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ---
 
-**Prostor** je plocha pro zprávy v Control Center: místnost vázaná na pracovní prostor s jedním nebo více účastníky (ty a/nebo agenti), která vlastní copy-on-write worktree pro každý repozitář, pro který vznikla.
+**Prostor** je místnost, ve které ty, tvoji kolegové a agenti AI pracujete společně na jednom tématu. Pokud připojíš repozitáře, prostor dostane vlastní izolovanou kopii každého repozitáře (zkopírovanou do `repos/<name>/`), takže agenti nikdy nesahají na tvé lokální soubory. U úkolů mimo kód, jako jsou specifikace, výzkum nebo plánování, repozitáře nezaškrtávej.
 
 ## Založ prostor
 
-1. Otevři **Prostory**
-2. Klikni na **+** vedle nadpisu Prostory
-3. Dej mu **název**
-4. Volitelně přidej agenty z pracovního prostoru
-5. Když má pracovní prostor nějaké repozitáře, vyber, pro které tenhle prostor
-   připraví worktree. Ve výchozím stavu jsou vybrané všechny. Když zrušíš výběr
-   u všech, vznikne prostor, který nemá vycheckoutovaný žádný repozitář
-6. Volitelně vyber v poli **Složka**
-7. Klikni na **Vytvořit**
+1. Klikni na **+** vedle **Prostory** v postranním panelu.
+2. Pojmenuj prostor, volitelně přidej agenty a vyber **Složku**.
+3. V části **Repozitáře k zahrnutí** ponech repozitáře, které téma potřebuje (všechny jsou ve výchozím stavu zaškrtnuté; pro obecnou místnost je odškrtni všechny).
+4. Klikni na **Vytvořit**.
 
-Repozitáře, které vybereš, určují také to, kdo prostor uvidí. Prostor a vše v něm
-včetně zpráv, výsledků hledání, logů běhů, úkolů, aktivity a oznámení uvidí jen
-členové, kteří mají čtecí oprávnění ke každému z nich a jejichž vlastní přihlášení
-k hostingu kódu je může všechny číst. Prostor bez repozitářů je otevřený každému
-členovi. Pokud má celý pracovní prostor číst konverzaci, zruš výběr všech
-repozitářů, nebo nech jen ty, které může číst každý. Viz
-[Prostory sledují své repozitáře](/cs-CZ/prirucka/koncepty/autorizace/#prostory-se-řídí-svými-repozitáři).
+Zatímco prostor připravuje kopie repozitářů, zprávy, které pošleš, se řadí do fronty a odejdou hned, jak bude prostor připraven. Použij **Zobrazit protokoly** pro kontrolu **Protokoly nastavení**, nebo **Zopakovat**, když nastavení selže.
 
-Na zprávu odpovídá jen agent, takže prostor bez agenta nic nespustí: pole pro zprávy to řekne a zprávu ponechá, dokud nezmíníš agenta přes @. Ten se přidá do prostoru a zpráva se odešle.
-
-Každý repozitář se vycheckoutuje do `repos/<name>/` uvnitř prostoru. Skilly, které repozitář obsahuje, jsou z composeru dostupné jako `/skill:<repo>:<name>`. Viz [Skilly vázané na repozitář](/cs-CZ/prirucka/koncepty/model-agentu/#skilly-vázané-na-repozitář).
-
-### Během nastavení prostoru
-
-Nový prostor nejdřív vycheckoutuje své repozitáře, než v něm mohou agenti pracovat. Zprávy, které mezitím pošleš, čekají a odejdou, jakmile bude připraven. **Zobrazit protokoly** otevře **Protokoly nastavení** prostoru, a to během nastavení nebo po jeho selhání; **Zopakovat** spustí selhané nebo zastavené nastavení znovu.
-
-Prostor spuštěný z ticketu pracuje na větvi, jejíž název určuje **Šablona názvu větve** pracovního prostoru. Tu nastaví admin v **Nastavení → Pracovní prostor → Obecné** (výchozí `{type}/{ticket-key}-{slug}`).
-
-## Nastav režim konverzace
-
-Nová konverzace začíná v režimu **Agent**. Změníš ho v rozbalovací nabídce režimu úplně vlevo na liště composeru, nebo stiskni Shift+Tab a přepni mezi režimem plánu a režimem agenta.
-
-Režim je uložený na konverzaci, takže stejný agent může být v jedné konverzaci v režimu Plan a v jiné konverzaci téhož prostoru v režimu agenta. Rozbalovací nabídka mění jen konverzaci, v jejímž composeru jsi.
-
-:::caution[Sleduj odznak vynucení]
-Odznak se objeví vedle rozbalovací nabídky režimu, když agenti prostoru běží na adaptéru, který vybraný režim neumí vynutit. Plochu nástrojů filtruje a každé volání brání jen vestavěný harness Control Center.
+:::note[Kdo může vidět prostor]
+Otevřít prostor mohou jen členové, kteří mohou číst všechny repozitáře připojené k prostoru. Prostor bez repozitářů je otevřený celému pracovnímu prostoru. Viz [Oprávnění, role a SSO](/cs-CZ/prirucka/koncepty/autorizace/#kód-se-řídí-hostitelem-kódu).
 :::
 
-Celý model je na stránce [Režimy](/cs-CZ/prirucka/koncepty/rezimy/).
+## Chat a usměrňování agentů
 
-## Spravuj účastníky a autonomii po agentech
+Piš do editoru a stiskni Enter.
 
-Klikni na ikonu lidí v záhlaví prostoru a otevři **Spravovat účastníky**. U každého agenta, který už v prostoru je, ho můžeš odebrat, nebo nastavit jeho **Autonomie** pro tenhle prostor: **Výchozí**, **Jen navrhovat**, **Jednat se schválením**, nebo **Jednat volně**.
+- **Dlouhé koncepty a vložení:** stiskni `Cmd/Ctrl+Shift+E` (nebo tlačítko rozbalení) pro více místa. Velmi dlouhá vložení se změní na textové přílohy; `Cmd/Ctrl+Shift+V` vloží text přímo.
+- **Diktování:** klikni na mikrofon nebo stiskni `Cmd/Ctrl+Shift+D` (přepínání nebo **Držet a mluvit** v **Nastavení → Ty → Zvuk**).
+- **Lomítkové příkazy:** napiš `/` pro `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` a další. Viz [Lomítkové příkazy, zkratky a trasy](/cs-CZ/prirucka/referencni-prirucka/slash-prikazy/).
+- **Úprava odeslané zprávy:** najeď na zprávu a uprav ji. Vyber **Vrátit se tam**, aby se vrátily zprávy a změny souborů (lze vrátit zpět), nebo **Odeslat jako novou zprávu**.
 
-Volič autonomie platí pro dvojici (prostor, agent), takže agent, kterému v jedné
-místnosti věříš, může v jiné zůstat na **Jen navrhovat**.
+Když už agent běží, prostý text se změní na frontovanou **kartu usměrnění**, která se vloží na další hranici tahu. Klikni na **Usměrnit**, aby se odeslala před ostatními kartami, nebo na **Zastavit a odeslat** (když žádný agent nemůže přijmout usměrnění), aby se zastavil a hned odeslal. Zprávy obsahující `@mention` nebo začínající `/` se nikdy neusměrňují; vždy se odešlou normálně.
 
-## Otevři konverzaci
+Chceš-li zastavit všechny agenty v konverzaci, vymaž editor a klikni na tlačítko **zastavit**. Chceš-li zastavit jen jednoho, použij jeho záložku aktivity nebo **Observabilita → Živé**. Zastavení podrží čekající karty usměrnění (**Odeslat podržené zprávy**) a probuzení (klikni na čip probuzení v záhlaví nebo na **Pokračovat ve všech** v **Obecné → Probuzení**).
 
-Prostor hostí několik konverzací najednou, každou s vlastní historií, relacemi agentů a režimem, a všechny sdílejí worktree prostoru. Jednu z nich použij pro paralelní práci se stejným agentem a worktree.
+### Schválení a dotazy
 
-**Nová konverzace** je v nabídce nové záložky editoru a založí nepojmenovanou konverzaci; agent Content synthesizer ji pojmenuje podle první zprávy.
+- **Schválení:** když akce potřebuje oprávnění, nad editorem se objeví karta schválení: **Schválit**, **Zakázat** nebo **Schválit na 8 hodin** (omezeno na tento prostor). Běhy, které spustíš ty, čekají 1 hodinu, než se automaticky zamítnou; běhy spuštěné serverem čekají výchozích 72 hodin.
+- **Dotazy:** agenti se ptají očíslovanou kartou. Použij **Pokračovat** (`Cmd/Ctrl+Enter`) pro vícenásobný výběr nebo vlastní odpovědi, nebo **Přeskočit**, aby agent zvolil výchozí možnost.
+- **Artefakty:** publikované výstupy (markdown, tabulky, grafy, diagramy, kód, JSON) se objeví jako karty. Klikni na **Otevřít na kartě** nebo procházej **Artefakty**, kde můžeš také obnovit dřívější revize.
 
-Zavření záložky konverzace ji archivuje, pokud to není poslední aktivní konverzace prostoru nebo v ní ještě nepracuje agent. Stiskni Cmd+Shift+T (Ctrl+Shift+T ve Windows a Linuxu), aby se znovu otevřela záložka, kterou jsi právě zavřel, nebo v nabídce nové záložky vyber **Archivované konverzace** a vrať starší.
+### Požádej agenta o změnu Control Center
 
-Stav přečtení patří každé konverzaci a tobě: přečtení jedné konverzace nechá ostatní v prostoru nepřečtené a přečtení jiným členem ti ji nevymaže.
+V běhu, který jsi spustil, můžeš prostě napsat: *„vytvoř soukromý prostor pro refaktor fakturace s api-server“*, nebo požádat o přejmenování či archivaci prostorů, zastavení nebo obnovení běhů, případně správu pipeline a plánů. Agent jedná s tvými oprávněními a žádá o schválení (mazání nebo změna automatizací běžících bez dozoru se vždy ptá znovu, bez možnosti 8 hodin).
 
-## Začni vlákno
+## Zmiňování agentů a členů týmu
 
-Najeď na libovolnou zprávu a zvol **Začít vlákno**. Otevře se konverzace
-ukotvená k té zprávě: kotva nasadí kontext agenta nové konverzace jedním řádkem
-a historie rodiče se **nekopíruje**.
+Napiš `@` pro automatické doplnění agentů nebo členů týmu, nebo napiš jméno přímo:
 
-Jakmile má vlákno odpovědi, zpráva, pod kterou visí, ukazuje, kdo mluvil, počet odpovědí a kdy dorazila poslední odpověď. Klikni na tento řádek a otevři záložku vlákna. Vlákna se nikdy nevnořují a smazání kotvící zprávy smaže i vlákno.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Uspořádání prostorů do složek
+- **Agenti:** zmínění agenti se automaticky připojí k prostoru a běží paralelně. Bez `@mention` vybere Control Center posledního odpovídajícího, vlastníka konverzace, nebo prvního agenta nejvyšší úrovně.
+- **Shoda jmen:** přesná shoda nebo shoda podle začátku bez ohledu na velikost písmen (`@arch` odpovídá `architect`). Zmínky v editoru končí u pomlček, teček nebo mezer, proto pojmenuj agenty jedním slovem nebo s podtržítky. Samotné `@alice` bez úkolu nic nespustí.
+- **Členové týmu:** každý `@token`, který neodpovídá agentovi, upozorní daného člena pracovního prostoru, aniž by spustil běh agenta.
+- **Zmínky mezi agenty:** když agentův tah skončí čistě, až tři přesné `@mentions` (včetně pomlček) probudí tyto agenty s hloubkou 3 a bez cyklů (`A → B → A`). Pro spolehlivé předávání mimo prostor agenti používají `send_to_agent`, `ask_agent` nebo `delegate_task`.
 
-Složky seskupují prostory v postranním panelu podle toho, co odpovídá vaší práci: projektu, funkci, repozitáři nebo větvi. Klikněte pravým tlačítkem na prázdnou část seznamu a vyberte **Nová složka**, nebo přetáhněte jeden prostor na jiný. Prostor je vždy v jedné složce, a to stejně pro každého, kdo složku vidí.
+## Konverzace, vlákna a režimy
 
-Klikněte pravým tlačítkem na složku (nebo použijte ovládací prvek, který se objeví po najetí myší), abyste:
+Jeden prostor obsahuje více **konverzací**, které sdílejí stejné kopie repozitářů. Pro paralelní témata použij v nabídce `+` editoru → **Nová konverzace**. Zavření karty ji archivuje (`Cmd/Ctrl+Shift+T` nebo **Archivované konverzace** ji obnoví).
 
-- **Připnout složku**, aby zůstala nahoře v seznamu.
-- **Přejmenovat složku** nebo **Upravit…**, aby dostala ikonu, emoji nebo monogram o jednom až třech písmenech, a barvu.
-- **Sdílet…**, aby byla přístupná lidem nebo celému pracovnímu prostoru.
-- **Posunout nahoru** / **Posunout dolů**, aby se změnilo její pořadí.
-- **Smazat složku**. Její prostory zůstanou bez složky, pokud nezaškrtnete políčko, které smaže i je.
+Najeď na libovolnou zprávu a zvol **Začít vlákno**. Vytvoří se nevnořená konverzace ukotvená k té zprávě, bez kopírování historie nadřazené konverzace.
 
-### Sdílení složky
+Nastav **režim** konverzace na levé straně panelu nástrojů nad editorem (`Shift+Tab` přepíná mezi Agent/Plán). Odznak upozorní, pokud adaptér agenta nedokáže vybraný režim vynutit.
 
-Nová složka je soukromá, viditelná jen vám. Sdílením dáte osobě nebo každému členovi pracovního prostoru roli na složce a role se přenáší na prostory, které jsou v ní zařazeny:
+## Větvení, forkování nebo export konverzace
 
-| Role ve složce | Ve složce | V jejích prostorech |
-|---|---|---|
-| Čtenář | Vidí ji | Čte je |
-| Editor | Přejmenovává, upravuje, zařazuje a vyřazuje prostory | Čte a přispívá |
-| Vlastník | Navíc ji sdílí a maže | Čte a přispívá |
+Spusť `/tree` pro zobrazení stromu zpráv (aktivní větev je označena **Na této větvi**):
 
-Zařazení soukromého prostoru do sdílené složky proto zpřístupní prostor lidem ze složky, a proto je k tomu potřeba právo sdílet daný prostor. Jeho vyjmutím nebo smazáním složky jim jej zase uzavřete. Složka nikdy neotevírá kód: prostor s repozitáři stále u každého čtenáře vyžaduje jeho vlastní [přístup k repozitáři](/cs-CZ/prirucka/koncepty/autorizace/#prostory-se-řídí-svými-repozitáři).
+- **Pokračovat odsud:** přesune ukazatel, takže tvoje další zpráva zkusí nový směr bez ztráty starých zpráv. Soubory repozitáře zůstanou nedotčeny.
+- **Forknout do nové konverzace:** zkopíruje historii až do tohoto bodu do nové konverzace ve stejném prostoru.
+- **Vrátit sem:** skryje pozdější zprávy a vrátí soubory repozitáře do stavu z tohoto tahu (lze vrátit přes **Vrátit zpět vrácení**).
 
-### Řazení postranního panelu
+Jakýkoli přepis exportuj příkazem `/export` (samostatné HTML se sbalitelnými kartami nástrojů) nebo `/dump` (zkopíruje Markdown do schránky).
 
-Tlačítko řazení nad seznamem seřadí prostory, uvnitř každé složky i pod nimi, podle **Poslední zpráva uživatele**, **Vytvořeno** nebo **Ručně**. Posunutí prostoru nahoru nebo dolů přepne na **Ručně** a vychází z pořadí, které je právě na obrazovce. Řazení, připnuté složky a pořadí složek patří jen vám a následují vás mezi zařízeními; spolupracovníci si drží vlastní.
+## Správa účastníků a složek v postranním panelu
 
-### Nechte uspořádat agentem
+Klikni na ikonu lidí v záhlaví prostoru (**Spravovat účastníky**) a přidej nebo odeber agenty, nebo nastav jejich **Autonomii** v tomto prostoru: **Výchozí**, **Jen navrhovat**, **Jednat se schválením**, nebo **Jednat volně**.
 
-Požádej agenta v libovolné konverzaci, například: „seskup mé prostory podle repozitáře a připni složku release“, a postranní panel se během jeho práce aktualizuje. Agent jedná s tvými právy ke složkám a má dvě vlastní omezení: nikdy nesdílí složku a nemůže provést přesun, který by změnil, kdo smí prostor číst. Tato rozhodnutí zůstávají na tobě.
-
-## Prostory mezi agenty
-
-Prostory, které agenti otevřou, aby mluvili mezi sebou, jsou v postranním panelu oddělené pod **Agenti**, ve výchozím stavu sbalené a vykreslené tlumeně. Tvůj odznak nepřečteného nikdy nezvednou.
+Prostory seskupíš do **Složky** pravým kliknutím na seznam v postranním panelu (**Nová složka**) nebo přetažením jednoho prostoru na jiný. Pravým kliknutím na složku ji můžeš připnout, přejmenovat, přizpůsobit (ikona, emoji, monogram a barva), přeřadit, smazat nebo **Sdílet…** (Divák, Editor nebo Vlastník; role složky se přenášejí na prostory v ní, přístup k repozitářům se ale stále uplatňuje). Prostory seřadíš podle **Poslední zpráva uživatele**, **Vytvořeno** nebo **Ručně**.
 
 ## Související návody
 
-- [Chatujte s agentem](/cs-CZ/prirucka/navody/chat-s-agentem/)
-- [Zmiňujte agenty přes @](/cs-CZ/prirucka/navody/zminky-agentu/)
-- [Používejte režim plánu](/cs-CZ/prirucka/navody/rezim-planu/)
+- [Spouštějte agenty paralelně a společně](/cs-CZ/prirucka/navody/paralelni-agenti/)
+- [Režim plánu a Plan Studio](/cs-CZ/prirucka/navody/plan-studio/)
+- [Dokumenty a plátna](/cs-CZ/prirucka/navody/dokumenty/)
+- [Tickety a projekty](/cs-CZ/prirucka/navody/sprava-ticketu/)
 
 ## Související koncepty
 
-- [Režimy](/cs-CZ/prirucka/koncepty/rezimy/)
-- [Chatové mosty](/cs-CZ/prirucka/koncepty/chatove-mosty/): jak se z vlákna Slacku stane prostor
+- [Jak fungují agenti](/cs-CZ/prirucka/koncepty/model-agentu/)
+- [Pracovní prostory a společná práce](/cs-CZ/prirucka/koncepty/pracovni-prostory/)

@@ -1,211 +1,57 @@
 ---
-title: Sandlådebackends
-description: Sandlådebackendarna, var de tillämpas och varje värdeobjekt som sandlådans körtid använder.
+title: Sandlådor, SSO och chattbrygga
+description: OS-sandlådebackends, serverhostade terminaler, utgående proxyservrar, SAML/OIDC/SCIM-slutpunkter och fel samt specifikationer för Slack-chattbryggan.
 slug: sv-SE/handbok/referens/sandladebackends
-sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
+sourceHash: b1810ec7d23c2477bfcf09179e34cdde6202b61b
 ---
 
-Varför varje lager finns förklaras i [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/). Den här sidan listar vad varje backend gör och hur servern väljer.
+## Sandlådebackends
 
-## Lägen
+Vid start väljer `cc_server` en hållning (skrivs ut som `sandbox=<value>`): `native` (inlindad), `off` (`--sandbox off`, obegränsad för alla) eller `unavailable` (alltid på Windows, på Linux utan `bwrap`/`socat`; endast ägaren får köra obegränsat, andra får `sandbox_unavailable`). Inbyggda filverktyg i processen körs utanför OS-sandlådan på alla värdar.
 
-`cc_server` avgör en gång vid start hur agenter körs på den här värden, och beslutet gäller tills den startas om.
-
-| Läge | När | Agentkörningar | Startrad |
-| --- | --- | --- | --- |
-| `native` | Sonden hittade en backend och `--sandbox` är inte `off` | Varje körning omsluts: Claude Code CLI och den inbyggda agentens `bash` och verktygsprocesser | `agent sandbox ON` plus backendnoten |
-| `off` | Serverägaren startade den med `--sandbox off` | Varje medlems körningar startar obegränsade på den här värden | `agent sandbox DISABLED by --sandbox off` |
-| `unavailable` | Sandlådan är på men sonden hittade ingen backend (**Windows alltid**, och Linux eller WSL2 utan `bwrap` och `socat`) | Bara körningar vars ansvariga person är serverns [ägare](/sv-SE/handbok/koncept/auktorisering/#serverägaren) startar, obegränsade; andras nekas innan en autentiseringsuppgift utfärdas eller en process startar. Utan registrerad ägare startar ingens körning | `no OS-native agent sandbox on this host` plus installationstipset |
-
-Exponeringsraden som skrivs vid start bär samma beslut som `sandbox=native`, `sandbox=off` eller `sandbox=unavailable`. `GET /healthz` bär inget sandboxfält.
-
-En nekad körning misslyckas med koden `sandbox_unavailable`. Appen visar den som **Agenter behöver en sandlåda på den här servern**: "Den här servern har ingen sandlåda, så bara dess ägare kan köra agenter här. Ägaren kan installera sandlådan eller stänga av sandlådan för alla."
-
-`--sandbox` / `CC_SERVER_SANDBOX` accepterar `on` (standard) eller `off`.
-
-Värden är aldrig en reserv för en sandlådad server: om den inte har någon sandlåda att ge en körning nekas dess verktygsprocesser och `bash`-kommandon. Den inbyggda agentens filverktyg i processen (read, write, edit, apply patch, search, find, search_files) ligger utanför sandlådan på alla värdar.
-
-## Backendöversikt
-
-| Backend     | Värde     | Plattform                                     | Tillgänglighet                                                                                                    |
-| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Avskild VM  | `microvm` | macOS, Linux, Windows (microVM-hypervisor)    | Sondstyrd på microVM-körtiden; gäller interaktiva terminaler — skalet körs inuti en [station](/sv-SE/handbok/koncept/stationer/), inte på värden |
-| Inbyggd     | `native`  | macOS (Seatbelt), Linux och WSL2 (bubblewrap) | Sonderas vid start; Linux vägrar en körning som kräver skrivnekanden för filnamnsglober, vilket bubblewrap inte kan framtvinga |
-| Ingen       | `none`    | Alla                                          | Terminalens standard; agentdispatchen använder den under `--sandbox off`, och för ägarens egna körningar när ingen backend finns |
-
-**`microvm` är den enda backenden med en kärngräns** — arbetslasten körs verkligen inte på värden. Om man uttryckligen begär den på en värd som inte kan starta en VM misslyckas det; bara en ospecificerad standard trappas ner till `native`, med en loggrad som säger det. Sessionens faktiska backend märks upp, så en terminal påstår aldrig att den är avskild medan den körs på värden. Livscykel, avbilder och utgående trafik för själva VM:en täcks av [stationsreferensen](/sv-SE/handbok/referens/stationer/).
-
-## Sonderingens resultat
-
-Sonden körs en gång, vid serverstart.
-
-| Värd                                    | `available` | Not / ledtråd                                                              |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
-| macOS                                   | `true`      | `sandbox-exec` (Seatbelt) — namnrymdsisolering, ingen kärngräns            |
-| Linux eller WSL2 med `bwrap` och `socat` | `true`      | bubblewrap — namnrymdsisolering, ingen kärngräns                          |
-| Linux eller WSL2 som saknar något av verktygen | `false` | `requiresInstall: true`, med en installationsledtråd som namnger de saknade paketen |
-| Annan plattform                          | `false`     | Inbyggd sandlåda erbjuds inte på den här plattformen                       |
-
-## Inbyggd backend
-
-### macOS: Seatbelt
-
-Den genererade profilen är **tillåtande som standard** (`(allow default)`) och skär ut nekanden, eftersom en helt neka-som-standard-profil gör ett interaktivt skal obrukbart. En agent kan fortfarande läsa det mesta av värden; dina registrerade utcheckningar skyddas av uttryckliga skriv- och namnändringsnekanden, inte av osynlighet.
-
-- **Filsystemsläsningar**: nekade för de hemliga sökvägarna (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` och resten av läsmängden som nekas), serverns datakatalog och `.env`
-- **Filsystemsskrivningar**: återställs till neka, därefter uttryckliga tillåtelser, med de obligatoriska nekade sökvägarna (skalets rc-filer, `.git/hooks`, Claude-konfigurationen, skyddade utcheckningar och git:s globala konfiguration) blockerade även inuti en skrivbar rot. Namnändringar och borttagningar nekas på varje nekad sökväg och dess förfäder, så en namnändring kan inte kringgå ett skrivnekande
-- **Process**: de alltid farliga binärerna kan inte köras, och inget under `$HOME` eller i de delade temporära katalogerna körs, utom kända verktygsinstallationsträd (corepack, npx- och `pnpm dlx`-cacher, nodeversionshanterare, Playwright-webbläsare, rustup och cargo, Go, fvm och pub-cachen, pyenv, uv och pipx, rbenv, sdkman, mise, asdf och `~/.local/bin`), körningens egna git-worktrees, mappar som godkänts under **Inställningar → Server → Sandlåda** och sessionens privata `TMPDIR` under `/private/tmp`, där program som den bygger kan köras
-- **Nätverk**: begränsat till sessionens proxyportar, serverns egna agentändpunkt och DNS; TCP-lyssning nekas. Unix-socketar tillåts bara inom sessionens privata `TMPDIR`, så din SSH-agent och andra socketar förblir onåbara
-- **Serverns egna kommandon**: se [Serverns kommandomappar](#serverns-kommandomappar)
-- **Startfiler**: varje hemsökväg som profilen nekar läsning nekas också skrivning, och startfilerna för serveranvändarens skal och sessioner (`.zshenv`, `.zlogin`, `.bash_login`, fish-konfigurationen, systemd-användarenheter, autostartposter och liknande) är skrivnekade i varje läge
-
-Kräver `/usr/bin/sandbox-exec`, som ingår i varje macOS-installation.
-
-### Linux: bubblewrap
-
-- **Filsystem**: en monteringsnamnrymd där bara de inbundna sökvägarna syns; serverns datakatalog är en dold tom katalog
-- **Nätverk**: en ej delad nätverksnamnrymd; trafiken når värdens proxyservrar via `socat`-bryggor över Unix-socketar
-- **Process**: PID-namnrymdsisolering
-- **Serverns egna kommandon och startfiler**: samma skydd som på macOS, uttryckt som bubblewrap-bindningar. De är ännu inte verifierade på Linux, och en saknad kommandomapp där kan fortfarande skapas
-
-Kräver att `bubblewrap` och `socat` är installerade (`sudo apt-get install bubblewrap socat` på Debian/Ubuntu) samt stöd för kärnans namnrymder.
-
-Bubblewrap kan skugga en befintlig sökväg men kan inte förbjuda en *ny* `.env`-, `*.key`- eller `*.pem`-fil inuti en skrivbar bind-montering. Standardpolicyn för dispatch kräver dessa filnamnsglobnekanden, så inbyggd agentdispatch **faller för närvarande stängt på Linux/WSL2 även när sonderingen hittar bubblewrap**. Den kör inte med en tyst svagare policy.
-
-I praktiken kör en Linux- eller WSL2-server agenter idag på ett av två sätt. Startad med `--sandbox off` kör den varje medlems agenter obegränsat. Utan bubblewrap eller `socat` installerat är den `unavailable` och kör bara serverägarens agenter, obegränsat. Med båda verktygen installerade och sandlådan på, nekas varje körning, även ägarens.
-
-## Serverns kommandomappar
-
-Servern hittar en gång vid start varje mapp den kör program från: varje post i dess `PATH`, de verktygsmappar per användare den söker i (som `~/.local/bin`, `~/.bun/bin` och npm-, yarn- och pnpm-mapparna för globala paket) och den riktiga mappen bakom varje länk på vägen (versionshanterarnas länkar som `~/fvm/default` eller en fnm-standard). I en sandlåda kan en agent inte lägga till, ersätta, ta bort eller döpa om ett kommando i de mapparna, länken som leder till ett, eller det installerade paket som ett länkat kommando pekar in i, och kan inte döpa om mapparna ovanför dem. Annars kunde en sandlådad körning placera ett program som servern, eller personen, senare startar utanför sandlådan.
-
-Det här ändrar för en körning:
-
-- Globala installationer från en sandlådad körning misslyckas med "Operation not permitted": `npm i -g`, `pnpm add -g`, `yarn global add`, `bun add -g`, `corepack enable`, `pipx install`, `uv tool install`, samt `cargo install`, `go install` eller `dart pub global activate` när deras bin-mapp ligger på serverns `PATH`.
-- Byte av standardversion misslyckas på samma sätt (`fnm default`, `nvm alias default`, `fvm global`), liksom ett verktyg som uppdaterar sig självt på plats.
-- Projektlokala installationer (`node_modules/.bin`), `npx`, `pnpm dlx`, pakethanterare som styrs av corepack, SDK-cacher och vanliga byggen fungerar fortfarande.
-
-För att göra ett globalt verktyg tillgängligt för agenter, installera det på servern själv, som serveranvändaren, och starta om servern så att det nya kommandot också skyddas. Eller installera det i projektet. Ett kommando som installeras efter att servern startat är fullt skyddat först från nästa start.
-
-Tillämpas och testat på macOS. På Linux är samma regler bubblewrap-bindningar som ännu inte är verifierade. Windows har ingen sandlåda.
-
-## Backenden utan isolering
-
-Ingen sandlåda. Processen körs direkt på värden med värdens filsystem, nätverk och processåtkomst. Den inbyggda agentens `bash` får fortfarande sanerad miljö och kommandopolicyn; Claude Code ärver serverns miljö. Agentdispatchen använder den för varje körning under `--sandbox off`, och på en värd utan tillgänglig backend bara för serverägarens egna körningar. För en terminal är det värdskalet, som bara serverägaren får öppna.
-
-## Serverdriven terminal
-
-Den serverdrivna terminalen öppnar värdskalet bara för serverns [ägare](/sv-SE/handbok/koncept/auktorisering/#serverägaren). Alla andra får en sandlådad terminal, med en agents begränsningar, i arbetsytans egna mappar.
-
-Så väljs backenden för en session:
-
-| Begärt | Serverägare | Alla andra |
+| Backend | Plattform | Anmärkningar |
 | --- | --- | --- |
-| Inget | Serverns standardbackend | Standarden, med `none` ersatt av `native` |
-| `none` (värdskalet) | Värdskal | Nekas: värdskalet körs på servern utan sandlåda |
-| `native` | Inbyggd sandlåda, ägarprofil | Inbyggd sandlåda, agentprofil |
-| `microvm` | Avskild VM | Avskild VM |
-| Ett okänt namn | Nekas | Nekas |
+| `microvm` | macOS, Linux, Windows | Verklig kärngräns (terminal-, webbläsar- och datorstationer) |
+| `native` | macOS (`sandbox-exec` Seatbelt) | Tillåtande standard med nekad läsning för hemligheter, nekad skrivning för obligatoriska sökvägar och ursprungliga checkouts, begränsad körning under `$HOME` och utgående proxy endast via loopback |
+| `native` | Linux / WSL2 (`bubblewrap` + `socat`) | **Avvisar för närvarande körningar vid standardutskick** eftersom bwrap inte kan neka *nya* `.env`-/`*.key`-/`*.pem`-globmönster inuti skrivbara bindningar |
+| `none` | Alla | Ingen inneslutning (används för `--sandbox off`, endast ägare vid `unavailable` eller ägarens värdskal) |
 
-- **Ägarprofil.** `$HOME` och sessionens arbetskatalog är skrivbara, nätverket är öppet, och `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` och `~/Library/Keychains` är läsnekade.
-- **Agentprofil.** Samma policy som en agent i den arbetsytan körs under: skrivningar stannar i arbetskatalogen, en privat körkatalog, `/tmp` och de delar av `$HOME` som en agent får skriva i; hemligheter är läsnekade; nätverket är agentens utgående allowlist; program körs bara från arbetskatalogen och installerade verktygskedjor.
-- En terminal öppnas bara inom arbetsytans egna mappar. En arbetskatalog utanför dem nekas, aldrig bytt mot en annan.
-- Bara den som öppnade en terminal kan läsa, skriva till, ändra storlek på eller stänga den. För alla andra ser dess id ut som okänt.
+- **Skydd för kommandomappar:** mappar på `PATH` och verktygshanterarnas sökvägar är skrivskyddade i sandlådor, så globala installationer (`npm i -g`, `pipx install`, `fnm default`) misslyckas i körningar (använd projektlokala installationer eller installera på värden och starta om).
+- **Serverhostade terminaler:** endast serverägaren får `none` (värdskal); alla andra får `native`-agentprofilen. Terminaler syns endast för medlemmen som öppnade dem.
+- **Utgående nätverk:** HTTP/HTTPS- och SOCKS5-proxyservrar per session på `127.0.0.1` tillämpar en kuraterad baslinje och en GitHub-tillåtlista (jokertecken: `*.example.com` eller enkel etikett `bedrock.*.amazonaws.com`; molnmetadata och telemetrimottagare blockeras alltid). **Neka** under **Använd nätverket** startar proxyservrarna med en tom tillåtlista.
+- **Viktiga fält i `SandboxSpec`:** `sessionId`, `workspaceId`, `bindMounts`, `networkEnabled`, `egressAllowlist`, `guestWorkdir`, `mode`, `protectedPaths` (registrerade checkouts), `runnerStateDirs`, `execGrantRoots`, `toolDirs`, `loopbackPorts`, `environmentScope`, `superviseProcessGroup`. Händelser: `stdout`, `stderr`, `exit`, `starting`, `ready`, `killed`, `violation`.
 
-Den skrivskyddade forge-token och push-gatewayen gäller inte för terminaler.
+## SSO-konfiguration
 
-## Utgående nätverkstrafik
+Konfigureras under **Inställningar → Server → Enkel inloggning** eller via `sso.*`-RPC-operationer (endast serverägaren).
 
-När en sandlåda startas framtvingas utgående nätverksåtkomst av proxyservrar i `cc_server`, inte av brandväggsregler i kärnan. En körning som inte är sandlådad får inget av detta: en process den startar når nätverket precis som serveranvändaren skulle göra.
+- **SAML-fält:** `enabled`, `idpMetadataXml`, `spEntityId`, `emailAttribute` (`email`), `displayNameAttribute` (`displayName`), `groupsAttribute` (`groups`), `clockSkewSeconds` (`90`), `allowIdpInitiated` (`false`), `wantResponseSigned` (`false`), `defaultRole` (`member`), `groupRoleMap` (ingen `owner`), `autoMember` (`true`), `allowJit` (`true`).
+- **OIDC-fält:** `enabled`, `issuer` (https eller loopback), `clientId`, `clientSecret` (lagras med `0600`), `groupsClaim` (`groups`), samt delade fält för roll och medlemskap.
+- **Ordning för kontomatchning:** (1) fast `issuer` + NameID/`sub`, (2) verifierad e-post på *båda* sidor (en signerad SAML-assertion räknas som verifierad; OIDC kräver `email_verified: true`; serverägaren verifierar med `users.vouchEmail`), (3) JIT-skapande om `allowJit` är på.
+- **Slutpunkter:** `GET /saml/login`, `POST /saml/acs`, `POST /saml/claim`, `GET /saml/metadata`, `GET /oidc/login`, `GET /oidc/callback`, `GET /auth/providers` (CORS `*`), `/scim/v2/Users…` (Bearer), `/scim/v2/Groups` (`501` vid push), `/scim/v2/ServiceProviderConfig`.
+- **RPC-operationer (`sso.*`):** `getConfig`, `saveConfig`, `status`, `testConnection`, `spMetadata`, `setPairingEnabled`, `sessionPolicy`, `setSessionPolicy`, `scimRegenerateToken`.
+- **SAML-valideringsfelkoder:** `signature`, `expired`, `audience`, `destination`, `request_match`, `issuer`, `recipient`, `malformed`, `status`, `invalid`, `internal`.
 
-- Varje sandlådad session får sin egen HTTP/HTTPS- och SOCKS5-proxypar på `127.0.0.1`, och dess processer får `HTTP_PROXY`, `HTTPS_PROXY` och `ALL_PROXY`; git över SSH går via SOCKS-proxyn. På Linux är proxyservrarna den enda vägen ut; på macOS tillåter profilen inget annat.
-- Varje anslutnings målvärd matchas mot sessionens domän-allowlist; allt annat nekas. Två jokerteckenformer, var och en med exakt en `*`: ett inledande `*.example.com` matchar vilken underdomän som helst (inklusive `a.b.example.com`) men inte toppdomänen själv; ett jokertecken i mitten, `bedrock.*.amazonaws.com`, matchar exakt en etikett (`bedrock.us-east-1.amazonaws.com`, inte `bedrock.evil.attacker.amazonaws.com`).
-- Allowlisten är en kurerad baslinje (LLM-leverantörer, git-hosting, paketregister) plus GitHubs domäner. Den går inte att konfigurera.
-- En fast nekalista (molnmetadataslutpunkter, telemetrimottagare) har företräde framför alla tillåtanden.
-- Med nätverket avstängt startar proxyservrarna fortfarande men tillåter inget. Dispatchen stänger av det när regeln **Använd nätverket** löses till **Neka** vid körningens start; **Tillåt** och **Fråga först** låter det vara på.
+## Chattbrygga
 
-## SandboxSpec
+Slack (`slack`) är den enda leverantören: egen app använder utgående **Socket Mode** (`xoxb-`-bottoken, `xapp-`-apptoken på appnivå med `connections:write`, valfri `xoxe-`-token för konfigurationsuppdatering); delad app gör long-polling mot Connect.
 
-Specifikationen som skickas till `SandboxPort.launch`:
+### Krav på Slack-appen
 
-| Fält                  | Typ       | Beskrivning                                                                 |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionId`       | `String`                                    | Stabil sessionsidentifierare (vanligtvis ytans id)                                                                                          |
-| `workspaceId`     | `String`                                    | Id för den ägande arbetsytan                                                                                                                |
-| `agentId`         | `String?`                                   | Agent som för närvarande är bunden till sandlådan, om någon                                                                                 |
-| `bindMounts`      | `List<SandboxBindMount>`                    | Monteringar värd→gäst; sandlådan ser bara de värdsökvägar som listas här                                                                    |
-| `networkEnabled`  | `bool` (standard `true`)                    | Sätts vid dispatch utifrån regeln för utgående nätverkstrafik (av bara när den löses upp till neka). När den är av startar sessionsproxyservrarna fortfarande, men allowlisten är tom så varje utgående anslutning nekas |
-| `egressAllowlist` | `List<String>` (standard `[]`)              | Extra tillåtna utgående domäner; jokertecken stöds (`*.example.com`, plus en mittform med en etikett). Dispatch fyller aldrig i detta, så en inlindad körning får den kurerade baslinjen plus GitHub-domänerna |
-| `guestWorkdir`    | `String?`                                   | Standardarbetskatalog inuti sandlådan; enskilda `exec`-anrop kan åsidosätta den                                                             |
-| `mode`            | `Mode` (standard `chat`)                    | Skär ut filsystemets skrivregler: `chat` håller bind-monteringar skrivbara; `review`, `plan` och `orchestrate` är skrivskyddade             |
-| `protectedPaths`  | `List<String>` (standard `[]`)              | Värdsökvägar som aldrig får vara skrivbara inuti sandlådan, i något läge                                                                     |
-| `runnerStateDirs` | `List<String>` (standard `[]`)              | Värdkataloger där köraren håller sitt eget tillstånd, skrivbara i varje läge (en Control Center-hanterad `CLAUDE_CONFIG_DIR` är den nuvarande) |
-| `execGrantRoots`  | `List<String>` (standard `[]`)              | Operatörsgodkända katalogträd som öppnar exec-blocket för skrivbara kataloger igen på macOS. Linux ignorerar dem — bwrap har inget `$HOME`-exec-block att öppna igen |
-| `toolDirs`        | `List<String>` (standard `[]`)               | Kataloger med verktyg som servern skriver för körningen (dess git-signerare och miljökommando-shims): körbara, aldrig skrivbara             |
-| `loopbackPorts`   | `List<int>` (standard `[]`)                  | Värdens loopback-portar som sandlådan når oavsett nätverksinställning: serverns egna agentändpunkt och push-gatewayen                     |
-| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>` när ytan har en miljödefinition, så att körningens proxy släpper igenom den miljöns värdnamn             |
-| `superviseProcessGroup` | `bool` (standard `false`)              | Kör varje `exec` i sin egen processgrupp, så att stopp stoppar allt den startat                                                       |
+- **Bot-behörigheter:** `app_mentions:read`, `assistant:write`, `channels:history`, `chat:write`, `commands`, `groups:history`, `im:history`, `users:read`, `users:read.email`.
+- **Bot-händelser:** `app_home_opened`, `app_mention`, `message.channels`, `message.groups`, `message.im`.
+- **Inställningar:** Socket Mode på, tomma begäran-URL:er, skrivbar flik **App Home → Messages**, `always_online`, slash-kommando (`/cc` som standard: `/cc help`, `/cc ticket <title> | <description>`).
 
-`protectedPaths` innehåller de ursprungliga registrerade repo-utcheckningarna, lösta per dispatch utifrån arbetsytans repos. Agenter arbetar uteslutande i copy-on-write-worktrees per samtal, så originalen får aldrig vara skrivbara inifrån sandlådan — på macOS skulle Seatbelts generella skrivtillåtelse för `$HOME` annars lämna dem skrivbara via `bash`. De ansluter till skrivförbudsuppsättningen för hemligheter i varje läge, även `chat`.
+### Nyckelspecifikationer, lagring och RPC-operationer
 
-Varje läsmekad och skrivnekad sökväg skrivs ut i både sin bokstavliga och sin symlänksupplösta stavning. Kärnan matchar en nekanderegel mot den upplösta sökvägen, så en regel skriven mot en symlänkad sökväg utlöses aldrig — och på macOS är det det vanliga snarare än det exotiska fallet, eftersom `/tmp` löses upp till `/private/tmp` och `/var/folders/…` till `/private/var/folders/…`. Poster som innehåller `*` eller `?` behandlas som glober och lämnas i fred; en sökväg som inte löses upp behålls som den är skriven.
-
-## SandboxBindMount
-
-| Fält                  | Typ       | Beskrivning                                                                 |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `hostPath`  | `String`                 | Absolut sökväg på värden                                                                                 |
-| `guestPath` | `String`                 | Sökväg inuti sandlådan (med den inbyggda sandlådan är den lika med `hostPath`; behålls för adapter-symmetri) |
-| `readOnly`  | `bool` (standard `false`) | Montera skrivskyddat när sant                                                                           |
-
-## SandboxHandle
-
-Returneras av `SandboxPort.launch`:
-
-| Fält                  | Typ       | Beskrivning                                                                 |
-| ----------- | ---------------------- | ------------------------------------------------------------------------ |
-| `sessionId` | `String`               | Sessionsidentifierare                                                    |
-| `backend`   | `SandboxBackend`       | Vilken backend som körs                                                  |
-| `state`     | `SandboxState`         | Livscykeltillstånd                                                       |
-| `error`     | `Object?`              | Sätts när `state` är `error`                                             |
-| `details`   | `Map<String, Object?>` | Adapterprivat bokföring (arbetskatalog, PID, profilsökväg m.m.)          |
-
-### SandboxState
-
-| Tillstånd   | Beskrivning                                  |
-| ----------- | ------------------------------------------- |
-| `created`   | Specifikationen är skapad men VM:en har inte startat än |
-| `warm`      | Kör och är redo att köra kommandon           |
-| `active`    | Kör för närvarande ett kommando              |
-| `suspended` | Pausad / checkpointad till disk för att spara RAM |
-| `destroyed` | Nerriven; handtaget är inte längre giltigt   |
-| `error`     | Starten misslyckades — se `SandboxHandle.error` |
-
-## Sandlådehändelser
-
-| Händelsetyp | Beskrivning                                                 |
-| ----------- | ------------------------------------------------------------ |
-| `stdout`    | Standardutdata från sandlådan                               |
-| `stderr`    | Standardfel från sandlådan                                  |
-| `exit`      | Sandlådeprocessen avslutades (bär `exitCode`)               |
-| `starting`  | Sandlådan startar                                           |
-| `ready`     | Sandlådan är redo att ta emot exec-anrop                    |
-| `killed`    | Processen dödades av värden (OOM, timeout, manuellt stopp)  |
-| `violation` | En sandlådepolicy överträddes (bär en `SandboxViolation`)   |
-
-## SandboxViolation
-
-| Fält                  | Typ       | Beskrivning                                                                 |
-| --------------------- | --------- | -------------------------------------------------------------------------- |
-| `action`              | `String`  | Verbet som nekades (t.ex. `file-read*`, `network-outbound`)                 |
-| `target`              | `String`  | Sökväg eller värd som var mål för den nekade åtgärden                       |
-| `raw`                 | `String?` | Rå loggrada, användbar vid felsökning                                       |
-| `pid`                 | `int?`    | Processen som nekades, när den är känd                                        |
-
-Överträdelser visas i körningens transkript. macOS läser dem från systemloggen; Linux känner igen "Operation not permitted" och "Permission denied" i ett kommandos felutdata.
+- **Gränser:** `39,000` tecken per meddelande, `3,800` för strömningsbitar, backoff-max `30s`, länkkoder med `6` tecken / `15 min` / i minnet / endast DM, ärendeutkast `24 h` / `200` per arbetsyta / i minnet, händelsededuplicering `512`.
+- **Omdirigeringssida:** `GET /open/workspaces/<workspaceId>/(spaces|tickets)/<id>` → `control-center://…`.
+- **Gränser för botprofil:** `appName` 1–35, `botDisplayName` 1–80, `description` ≤140, `agentDescription` ≤300, `command` ≤32.
+- **Lagring:** `<dataDir>/<workspaceId>/chat_credentials/<provider>.json` (endast ägaren kan läsa, exkluderas från DB-säkerhetskopior) + arbetsytetabellerna `chat_space_links` och `chat_user_links`.
+- **RPC-operationer (`chat.*`):** `providers`, `status`, `connect`, `disconnect`, `listUserLinks`, `beginUserLink`, `pendingUserLink`, `confirmUserLink`, `declineUserLink`, `unlinkUser`, `ticketDrafts`, `confirmTicketDraft`, `discardTicketDraft`, `createApp`, `setupLink`, `botProfile`, `updateBotProfile` (reaktiva: `watchUserLinks`, `watchPendingUserLink`, `watchTicketDrafts`).
 
 ## Se även
 
-- [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)
-- [Konfigurera sandlådepolicyer](/sv-SE/handbok/how-to-guider/sandladepolicyer/)
-- [Räcken](/sv-SE/handbok/koncept/racken/)
-- [cc_server CLI](/sv-SE/handbok/referens/cc-server-cli/): flaggan `--sandbox`
+- [Räcken och sandlådepolicyer](/sv-SE/handbok/how-to-guider/konfigurera-racken/)
+- [Enkel inloggning (SSO och SCIM)](/sv-SE/handbok/how-to-guider/sso-oidc/)
+- [Slack och chattbryggor](/sv-SE/handbok/how-to-guider/slack-integration/)

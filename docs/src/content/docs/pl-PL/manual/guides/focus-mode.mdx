@@ -1,94 +1,42 @@
 ---
-title: Używaj trybu skupienia i pejzaży dźwiękowych
-description: Prowadź sesję skupienia o zadanym czasie, z pływającą pigułką odliczania i wyciszonymi powiadomieniami, oraz kształtuj adaptacyjny pejzaż dźwiękowy, który gra w jej tle.
-dateModified: 2026-08-17
+title: Personalizacja aplikacji
+description: Dostosuj motywy, czcionki, kolory edytora, tryb skupienia, dźwięki otoczenia oraz zachowanie paska menu i uruchamiania.
 slug: pl-PL/podrecznik/poradniki/tryb-skupienia
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-Sesja skupienia to odmierzony czasowo blok, w którym Control Center wycisza niepilne powiadomienia i unosi pływającą pigułkę z odliczaniem nad Twoimi innymi oknami. Pejzaż dźwiękowy to nieskończony utwór ambientowy, syntezowany na żywo przez Twój serwer, zależny od wybranego nastroju, pogody tam, gdzie jesteś, i pory dnia. Domyślnie zaczyna się wraz z sesją skupienia.
+Ustawienia osobiste znajdziesz w **Ustawienia → Ty**. Ustawienia wyglądu synchronizują się między urządzeniami (z wyjątkiem zawijania linii w diffach i czcionek dodanych z dysku); ustawienia aplikacji desktopowej zostają na każdym urządzeniu osobno.
 
-:::note[Tylko na pulpicie]
-Pływająca pigułka i wypinany mini odtwarzacz pejzażu dźwiękowego to okna desktopowe, a aplikacja webowa nie pokazuje powiadomień systemowych, więc sesja skupienia nie ma tam czego pokazywać ani wyciszać. Pejzaż dźwiękowy gra też w aplikacji webowej.
-:::
+## Motyw, język, czcionki i edytor
 
-## Rozpocznij sesję skupienia
+Otwórz **Ustawienia → Ty → Wygląd**:
 
-1. Kliknij **Rozpocznij sesję skupienia** na dole paska bocznego
-2. W oknie dialogowym wpisz opcjonalny **Cel**
-3. Wybierz **Czas trwania**: 25m, 50m, 1h, 1h 30m lub 2h. Domyślnie jest to 50m,
-   a Twój ostatni wybór jest zapamiętywany
-4. Zostaw włączone **Blokuj powiadomienia**, aby wyciszyć niepilne powiadomienia, albo je wyłącz, aby zachować tylko zegar
-5. Naciśnij **Uruchom**
+- **Motyw i język:** wybierz **Systemowy**, **Jasny** lub **Ciemny** oraz język interfejsu. Naciśnij `Cmd/Ctrl+Shift+T` poza kartą przestrzeni lub PR, aby przełączyć jasny i ciemny.
+- **Typografia:** wybierz **Czcionka aplikacji** i **Czcionka kodu** z **Popularne**, **Czcionki Google**, **Czcionki systemowe** lub **Dodaj z pliku**. Włącz **Ligatury czcionki kodu**, aby zobaczyć glify takie jak `=>` i `!=`.
+- **Diffy i Markdown:** wybierz **Zawijaj** lub **Przewijaj w poziomie** dla długich linii w diffach, ustaw **Rozmiar tabulatora** Markdownu (`2`, `4`, `8`) oraz w **Edytor → Automatyczny zapis** wybierz **Wyłączony**, **Po opóźnieniu** albo **Przy zmianie fokusu**.
+- **Motyw VS Code:** wklej JSON motywu kolorów VS Code w polu **Motyw edytora** i kliknij **Importuj motyw**, aby dopasować kolory do edytora (**Wyczyść motyw** resetuje).
+- **Szybkie wyszukiwanie:** naciśnij `Cmd/Ctrl+,`, aby otworzyć Ustawienia, `/`, aby przeszukać dowolne ustawienie, oraz `J`/`K`, aby przechodzić między stronami.
 
-Wpis w pasku bocznym pokazuje teraz pozostałe minuty, pigułka pojawia się nad innymi oknami, a przy włączonej opcji **Startuj w trybie skupienia** pejzaż dźwiękowy zaczyna grać.
+## Tryb skupienia i pejzaże dźwiękowe
 
-Możesz też rozpocząć sesję z ⌘K (**Rozpocznij sesję skupienia**), z menu paska menu lub panelu zasobnika albo skrótem **⌘⇧⌥F**, który od razu startuje sesję z zapamiętanym czasem i bez celu.
+Sesje skupienia blokują nieistotne alerty za pływającą pigułką z odliczaniem (desktop) i mogą automatycznie odtwarzać adaptacyjny **pejzaż dźwiękowy** (desktop i wersja webowa).
 
-## Odczytaj pływającą pigułkę
+- **Rozpocznij sesję skupienia:** kliknij **Rozpocznij sesję skupienia** na dole paska bocznego, dodaj opcjonalny **Cel**, wybierz czas trwania (`25m`, `50m`, `1h`, `1h 30m`, `2h`), zostaw włączoną opcję **Blokuj powiadomienia** i naciśnij **Uruchom**. (Albo naciśnij `Cmd/Ctrl+Shift+Alt+F`, użyj `Cmd/Ctrl+K` lub paska menu.)
+- **Pływająca pigułka:** przeciągnij ją gdziekolwiek; po najechaniu pojawią się **Wstrzymaj / Wznów** i **Dokończ**. Zamknięcie pigułki nie zatrzymuje odliczania (ponownie otwórz ją z paska bocznego przez **Zminimalizuj do paska**). Przebijają się tylko **Spotkanie wkrótce się rozpocznie** i **Opublikowano PR**.
+- **Zakończenie sesji:** kliknij **Dokończ** na pigułce, **Zakończ sesję skupienia** na pasku bocznym, naciśnij `Cmd/Ctrl+Shift+Alt+F` albo zamknij aplikację.
+- **Pejzaże dźwiękowe:** kliknij **Pejzaże dźwiękowe** na dole paska bocznego, wybierz **Skupienie**, **Wzlot**, **Relaks** lub **Sen** i naciśnij **Odtwórz**. Kształtuj miks na żywo na padzie **Strojenie** (**Mellow–Energetic** / **Spacy–Bright**), ustaw jego **Głośność** albo kliknij **Odtwarzacz w osobnym oknie**. Wyłącz **Startuj w trybie skupienia**, aby uruchamiać je niezależnie. *(Wymaga `libmpv` w Linuksie.)*
 
-Pigułka pokazuje pozostały czas, Twój cel i pasek postępu, a możesz ją przeciągnąć dokąd chcesz. Najedź na nią kursorem, aby zobaczyć **Wstrzymaj** / **Wznów** i **Complete**.
+## Pasek menu, zasobnik i uruchamianie (desktop)
 
-Jeśli zamkniesz pigułkę, sesja dalej działa. Kliknij minuty w pasku bocznym i wybierz **Zminimalizuj do paska**, aby ją przywrócić.
+Otwórz **Ustawienia → Ty → Aplikacja desktopowa**:
 
-## Wiedz, co jest wyciszane
-
-Gdy sesja działa z włączoną opcją **Blokuj powiadomienia**, odrzucane jest każde powiadomienie poza **Spotkanie wkrótce się rozpocznie** i **Opublikowano PR**. Wstrzymanych powiadomień nie dostarcza się później. Dzwonek wciąż je zapisuje. Zobacz [Konfiguracja powiadomień](/pl-PL/podrecznik/poradniki/powiadomienia/).
-
-## Zakończ sesję
-
-Sesję kończy każda z tych czynności:
-
-- Kliknij minuty w pasku bocznym i wybierz **Zakończ sesję skupienia**
-- Naciśnięcie **Complete** na pigułce
-- Naciśnięcie **⌘⇧⌥F**
-- Wybranie **Exit focus mode** w ⌘K
-- Pozwól, aby zegar dobiegł końca
-
-Powiadomienia natychmiast wracają, a pejzaż dźwiękowy się zatrzymuje.
-
-Sesja trwa jedno uruchomienie aplikacji: zakończenie Control Center ją kończy. Zapamiętywane są tylko czas trwania i wybór **Blokuj powiadomienia**.
-
-## Odtwórz pejzaż dźwiękowy
-
-1. Kliknij **Pejzaże dźwiękowe** na dole paska bocznego
-2. Wybierz **Nastrój**: **Skupienie**, **Wzlot**, **Relaks** lub **Sen**
-3. Naciśnij **Odtwórz**
-
-**Teraz odtwarzane** podaje scenę: pogodę, temperaturę i lokalizację. Lokalizacja pochodzi z urządzenia, jeśli na to pozwolisz, a w przeciwnym razie z lokalizacji sieciowej serwera. Naciśnij **Odśwież pogodę**, aby pobrać ją ponownie.
-
-| Nastrój    | Dźwięk                                                                            |
-| ----- | --------------------------------------------------------- |
-| Skupienie | Delikatny, czujny ambient z niskim pulsem, do pracy w tle |
-| Wzlot | Żwawa melodia z miękkim pulsem, na momenty, gdy praca wydaje się ciężka |
-| Relaks     | Cieplejsze, bardziej konsonansowe pady, bez rytmu                                 |
-| Sen        | Niskie drony niemal pozbawione zdarzeń, głęboki pogłos                            |
-
-Zmiana nastroju w trakcie odtwarzania zmienia dźwięk bez zatrzymywania go.
-
-## Kształtuj dźwięk
-
-- **Strojenie** (Skupienie, Wzlot i Relaks): przeciągnij krążek. Oś pozioma biegnie od **Aksamitny** do **Energetyczny**, pionowa od **Kosmiczny** do **Jasny**. Dwukrotne kliknięcie resetuje; klawisze strzałek przesuwają krążek. Twoje strojenie jest zapamiętywane osobno dla każdego nastroju. Sen nie ma pola strojenia.
-- **Głośność**: niezależna od głośności systemowej i zapamiętywana.
-
-## Wypnij mini odtwarzacz
-
-Gdy pejzaż dźwiękowy gra, okno dialogowe Pejzaże dźwiękowe oferuje **Odtwarzacz w osobnym oknie**. Wyświetla mały odtwarzacz zawsze na wierzchu z odtwarzaniem i pauzą, sceną oraz przyciskiem **Wróć do aplikacji**. Usuwa go tylko jego przycisk zamknięcia.
-
-## Uruchamiaj je razem
-
-**Startuj w trybie skupienia**, w oknie Pejzaże dźwiękowe i domyślnie włączona, łączy oba: rozpoczęcie sesji skupienia uruchamia pejzaż dźwiękowy, jeśli nic nie gra, a zakończenie sesji go zatrzymuje, nawet gdy uruchomiłeś go ręcznie. Wyłącz ją, aby zachować niezależność.
-
-Pejzaż dźwiękowy nigdy nie wznawia się sam po ponownym uruchomieniu aplikacji. Otwórz okno i naciśnij **Odtwórz**.
-
-## Rozwiązywanie problemów
-
-### Nie ma wpisu Pejzaże dźwiękowe
-
-W Linuxie aplikacja desktopowa odtwarza dźwięk przez libmpv. Bez zainstalowanego libmpv wpis jest ukryty.
+- **Pokaż w pasku menu / zasobniku systemowym** (domyślnie włączone; w GNOME wymaga AppIndicator): kliknij, aby przełączać obszary robocze, sprawdzić zatwierdzenia **Czeka na Ciebie**, przejść do żywych rozmów, zobaczyć zużycie dostawców albo uruchomić tryb skupienia. Kliknij prawym przyciskiem, aby zakończyć.
+- **Gdy zamykasz okno:** wybierz **Pozostaw w tle** (domyślnie; utrzymuje agentów i alerty aktywnymi) albo **Zakończ**. W Windows i Linux pozostawienie w tle wymaga ikony w zasobniku.
+- **Uruchamianie:** włącz **Otwieraj podczas logowania** i opcjonalnie **Uruchamiaj w tle**. W macOS zatwierdź Control Center w **Elementy logowania**, jeśli system o to poprosi.
+- **Zapamiętane obszary robocze:** zarządzaj tym, który obszar roboczy otwiera się domyślnie dla zewnętrznych linków do repozytoriów zarejestrowanych w wielu obszarach. Kliknij **Zapomnij**, aby zostać zapytanym ponownie.
+- **Przywróć ustawienia urządzenia:** resetuje zasobnik, zachowanie przy zamykaniu i uruchamianie w tle, bez zmiany **Otwieraj podczas logowania**.
 
 ## Powiązane poradniki
 
-- [Skonfiguruj powiadomienia](/pl-PL/podrecznik/poradniki/powiadomienia/)
-- [Trzymaj aplikację w pasku menu](/pl-PL/podrecznik/poradniki/aplikacja-desktopowa/)
-- [Skróty klawiszowe](/pl-PL/podrecznik/dokumentacja-referencyjna/skroty-klawiszowe/)
+- [Skrzynka, powiadomienia i kanał aktualności](/pl-PL/podrecznik/poradniki/przeglad-skrzynki/)
+- [Polecenia slash, skróty i trasy](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/#skróty-klawiszowe)

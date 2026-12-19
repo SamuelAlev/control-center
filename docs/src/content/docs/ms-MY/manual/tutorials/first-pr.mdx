@@ -1,73 +1,48 @@
 ---
 title: Semak pull request pertama anda
-description: Buka PR dalam meja kerja, baca diff, komen, luluskan dan cantumkan.
+description: Buka pull request, baca diff-nya, tinggalkan komen sebaris, luluskan, dan cantumkan.
 slug: ms-MY/manual-pengguna/tutorial/pr-pertama
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Apa yang akan anda bina
+import { Steps } from '@astrojs/starlight/components';
 
-Menjelang akhir tutorial ini, anda akan mempunyai:
+**Apa yang akan anda bina:** semakan pull request yang lengkap, daripada membaca diff hingga mencantumkan, tanpa meninggalkan Control Center.
 
-- Pull request yang dibuka dalam meja kerja PR Control Center
-- Diff PR itu yang dibaca, dengan komen sebaris yang ditinggalkan
-- Keputusan semakan yang dihantar
-- PR yang telah dicantumkan
+**Prasyarat:** [Hantar ejen pertama anda](/ms-MY/manual-pengguna/tutorial/ejen-pertama/) telah selesai, serta satu PR terbuka pada repo yang didaftarkan yang dibuka oleh orang lain (butang **Semakan** tersembunyi pada PR anda sendiri) dan akses tulis untuk mencantum.
 
-Prasyarat: [Hantar ejen pertama anda](/ms-MY/manual-pengguna/tutorial/ejen-pertama/) telah selesai, dan satu pull request terbuka pada repo yang didaftarkan dalam ruang kerja ini yang dibuka oleh orang lain: butang **Semakan** tersembunyi pada pull request anda sendiri. Untuk mencantum, anda perlu akses tulis kepada repositori.
+<Steps>
 
-## Langkah 1: Buka pull request
+1. **Buka PR**
 
-1. Klik **Pull request** di bar sisi
-2. Cari PR anda dan kliknya
+   Klik **Pull request** dalam bar sisi dan pilih PR anda. Ia dibuka pada **Gambaran keseluruhan** bersama **Diff**, **Kawalan sumber**, **Sembang**, dan **Tindakan**. Rel sisi memuatkan **Semakan**, **Cantum**, status, pengulas, pemeriksaan, dan fail yang diubah.
 
-**Titik semak.** PR itu dibuka pada tab **Gambaran keseluruhan**, di sebelah **Diff**, **Kawalan sumber**, **Sembang** dan **Tindakan**. Rel di sisi memaparkan **Semakan** dan **Cantum** di bahagian atas, kemudian status PR, pengulas, semakan dan fail yang diubah.
+2. **Baca diff**
 
-## Langkah 2: Baca diff
+   Buka tab **Diff**. Tekan `J` / `K` untuk melompat antara fail dan `V` untuk menandakan fail sebagai telah dilihat (ia pudar dalam pepohon fail).
 
-Buka tab **Diff**. Tekan `J` dan `K` untuk bergerak dari satu fail ke fail seterusnya, dan `V` untuk menandakan fail yang anda telah baca sebagai telah dilihat.
+3. **Tinggalkan komen sebaris**
 
-**Titik semak.** Fail yang anda tandakan pudar dalam pepohon fail di sebelah kiri.
+   Letakkan penuding pada baris dalam diff, klik `+` di gutter, tulis maklum balas anda, dan klik **Mula semakan**. Benang menunjukkan **Semakan tertunda** — ia tidak dihantar ke GitHub sehingga anda menghantarnya pada langkah seterusnya.
 
-## Langkah 3: Tinggalkan komen sebaris
+4. **Hantar semakan anda**
 
-1. Tudingkan kursor pada satu baris dalam diff: `+` kecil muncul di margin
-2. Klik padanya untuk mengulas baris itu
-3. Taip maklum balas anda dan klik **Mula semakan**
+   Klik **Semakan** di bahagian atas rel, tulis ringkasan pilihan (draf disimpan secara automatik), dan klik **Luluskan**. Komen sebaris anda dihantar bersama kelulusan.
 
-**Titik semak.** Utas itu memaparkan **Semakan tertunda**.
+5. **Cantum**
 
-:::caution[Komen yang beratur belum berada di GitHub lagi]
-Komen yang ditambah dengan **Mula semakan** hanya dihantar apabila anda menghantar semakan dalam langkah 4.
-:::
+   Klik **Cantum**, pilih **Squash dan cantum**, sunting tajuk/deskripsi commit jika perlu, dan klik **Cantum pull request**. Sebarang halangan (pemeriksaan yang gagal, semakan tertunda) dipaparkan sebelum pengesahan.
 
-## Langkah 4: Hantar semakan
+   :::caution[Mencantum tidak boleh dipulihkan]
+   Mencantum mengemas kini repositori di GitHub dan tidak boleh dibatalkan dari Control Center.
+   :::
 
-1. Klik **Semakan** di bahagian atas rel
-2. Tulis ringkasan dalam komposer. Ia disimpan sebagai draf, jadi anda boleh menutupnya dan kembali semula.
-3. Klik **Luluskan**
+</Steps>
 
-**Titik semak.** Butang itu kini berbunyi **Diluluskan**, dan komen sebaris anda dihantar bersama semakan.
-
-## Langkah 5: Cantum
-
-1. Klik **Cantum** di bahagian atas rel
-2. Pilih **Squash dan cantum**
-3. Edit tajuk dan penerangan commit yang telah diisi awal jika anda mahu
-4. Klik **Cantum pull request**
-
-Apa-apa yang masih menghalang, seperti "Semakan gagal" atau "Beberapa semakan masih tertunda", disenaraikan sebelum anda mengesahkan.
-
-:::caution[Mencantum tidak boleh dipulihkan]
-Mencantum mengubah repositori di GitHub dan tidak boleh dibatalkan dari Control Center.
-:::
-
-**Titik semak.** Mesej "Pull request dicantum" muncul dan status PR itu berbunyi **Dicantum**.
-
-Untuk meminta ejen menyemak pull request untuk anda, lihat [Gunakan semakan berkuasa AI](/ms-MY/manual-pengguna/panduan-cara/semakan-ai/).
+Untuk membenarkan ejen AI menyemak PR sebelum anda berbuat demikian, lihat [Semak dan cantum pull request](/ms-MY/manual-pengguna/panduan-cara/semak-dan-cantumkan-pr/#semakan-dikuasakan-ai).
 
 ## Ringkasan
 
-Anda membuka PR dalam meja kerja, membaca diff, meninggalkan komen sebaris, meluluskannya dan mencantumkannya tanpa meninggalkan apl.
+Anda membuka PR, meneliti diff, meninggalkan komen sebaris, meluluskannya, dan mencantumkannya dari satu meja kerja.
 
 **Seterusnya:** [Bina pipeline pertama anda](/ms-MY/manual-pengguna/tutorial/pipeline-pertama/) untuk mengautomasikan aliran kerja berbilang langkah.

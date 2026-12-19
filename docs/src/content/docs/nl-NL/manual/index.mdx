@@ -1,13 +1,13 @@
 ---
 title: Introductie
-description: Control Center is de cockpit voor softwareontwikkeling met meerdere agents.
+description: Control Center brengt AI-agents, codereviews, tickets, docs en vergaderingen samen in één werkruimte.
 slug: nl-NL/handleiding
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center geeft je de leiding over een vloot AI-codeeragenten. Start agenten, kijk ze in realtime werken, review hun pull requests en beheer repo's, werkruimtes en integraties — vanuit een native desktop-app, een browser of je telefoon.
+Control Center is een werkruimte waarin jij en AI-agents samen werk opleveren. Chat met agents, volg tickets, schrijf docs, neem vergaderingen op, beoordeel pull requests en automatiseer werkstromen met meerdere stappen vanaf je desktop, in een browser of op je telefoon.
 
 <div className="docs-start not-content">
   <LinkButton href="/nl-NL/handleiding/snelstart/" icon="right-arrow">Snelstart</LinkButton>
@@ -16,30 +16,48 @@ Control Center geeft je de leiding over een vloot AI-codeeragenten. Start agente
 
 ## Wat je kunt doen
 
-- **Berichten naar agenten sturen**: ruimtes zijn de belangrijkste manier om de vloot aan te sturen. Noem een agent met @ en die werkt in zijn eigen kopie van je repository's, zodat meerdere agenten parallel kunnen coderen en reviewen zonder je checkout aan te raken.
-- **De grote opdrachten orkestreren**: geef de orchestrator een doel, keur het plan voor het hele team dat hij voorstelt één keer goed en een gegenereerde [pipeline](/nl-NL/handleiding/concepten/pipelines/) voert het uit
-- **Pull requests reviewen en mergen** met een ingebouwde diff-viewer, inline opmerkingen en AI-gestuurde review
-- **Agenten wegwerpmachines geven**: een [rig](/nl-NL/handleiding/gidsen/rigs-gebruiken/) is een wegwerp-VM (een browser, een desktop, een telefoon of een omhulde terminal) die de agent bestuurt terwijl jij live meekijkt en kunt overnemen.
-- **Werkstromen automatiseren** met op DAG's gebaseerde pipelines die door gebeurtenissen of planningen worden geactiveerd
-- **Kennis beheren** met geheugen, feiten en beleid per werkruimte
-- **Werk volgen** met leverancieronafhankelijke tickets, projecten en delegatie
-- **Vergaderingen opnemen** met opname, transcriptie en diarisatie op je eigen apparaten, daarna samengevat in notities, actiepunten en besluiten
-- **Je dag overzien** met synchronisatie met Google Agenda, reacties op uitnodigingen, vergadermeldingen en opnemen en koppelen
-- **Vanaf je telefoon handelen**: [koppel hem](/nl-NL/handleiding/gidsen/apparaat-koppelen/) aan je server om goedkeuringen te beantwoorden, gesprekken te volgen en te sturen, tickets te triëren en PR's te reviewen, met meldingen wanneer iets je nodig heeft.
-- **Agenten aansturen vanuit Slack**: verbind een werkruimte met een chat-app en noem de bot, antwoord in een Slack-thread of maak een ticket aan met een slash-commando — via een uitgaande verbinding, dus er is geen openbaar eindpunt nodig
-- **Integreren** met GitHub, GitLab, Bitbucket, Linear, Slack en Google Agenda, en de eigen tools van Control Center bereiken vanuit andere agenten via MCP.
+<CardGrid>
+  <LinkCard
+    title="Werken in ruimtes"
+    href="/nl-NL/handleiding/gidsen/ruimtes/"
+    description="Chat met teamleden en agents over één onderwerp. Codewijzigingen gebeuren in een geïsoleerde kopie van je repo, zodat je lokale bestanden veilig blijven."
+  />
+  <LinkCard
+    title="Docs, tickets en vergaderingen"
+    href="/nl-NL/handleiding/gidsen/tickets-beheren/"
+    description="Schrijf Markdown-docs en whiteboards, beheer tickets, synchroniseer Google Agenda en neem vergaderingen op met sprekerlabels en samenvattingen."
+  />
+  <LinkCard
+    title="Pull requests beoordelen"
+    href="/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/"
+    description="Bekijk diffs, laat AI-codereviews uitvoeren, reageer inline en voeg GitHub-, GitLab- of Bitbucket-PR's samen zonder van tabblad te wisselen."
+  />
+  <LinkCard
+    title="Automatiseren en orkestreren"
+    href="/nl-NL/handleiding/gidsen/plan-studio/"
+    description="Zet grote verzoeken om in goedgekeurde plannen, stel langlopende doelen in of draai pipelines die door gebeurtenissen en schema's worden gestart."
+  />
+</CardGrid>
 
-## Je hoeft het niet te installeren
+Je kunt agents ook wegwerpbare virtuele machines (**rigs**) geven om apps live te testen, agents aansturen vanuit **Slack**, acties goedkeuren vanaf je **telefoon** en externe tools via **MCP** koppelen.
 
-Dezelfde toepassing draait in je browser op [app.usectrl.dev](https://app.usectrl.dev). Elke client is een dunne renderer boven een server die je gegevens beheert en het werk doet: de desktop kan die server voor je draaien, terwijl de webapp verbindt met een server die jij draait. Zie [Installeren](/nl-NL/handleiding/installeren/#gebruik-het-in-je-browser) en [Deployment en clients](/nl-NL/handleiding/concepten/deployment/).
+## Starten per rol
 
-## Volgende stappen
+- **Nieuw bij Control Center (PM's, ontwerpers of iedereen):** volg de [Snelstart](/nl-NL/handleiding/snelstart/) en verken daarna [Ruimtes](/nl-NL/handleiding/gidsen/ruimtes/), [Documenten](/nl-NL/handleiding/gidsen/documenten/) en [Vergaderingen](/nl-NL/handleiding/gidsen/vergadering-opnemen/).
+- **Ontwikkelaars:** [Repository's toevoegen en code doorzoeken](/nl-NL/handleiding/gidsen/repos-toevoegen/), [Agents parallel laten draaien](/nl-NL/handleiding/gidsen/parallelle-agenten/) en [Pull requests beoordelen](/nl-NL/handleiding/gidsen/pr-reviewen-en-mergen/).
+- **Beheerders en self-hosters:** [Een server zelf hosten](/nl-NL/handleiding/gidsen/headless-server-draaien/), [Beveiligingen configureren](/nl-NL/handleiding/gidsen/beveiligingen-configureren/) en [SSO instellen](/nl-NL/handleiding/gidsen/sso-oidc/).
+
+## Desktop of browser?
+
+Gebruik de desktopapp voor de eenvoudigste setup (die de server voor je draait), of open [app.usectrl.dev](https://app.usectrl.dev) in je browser en verbind met een server die je zelf draait. Je gegevens blijven in beide gevallen op je server. Zie [Installeren](/nl-NL/handleiding/installeren/) en [Architectuur en deployment](/nl-NL/handleiding/concepten/architectuur/).
+
+## De handleiding verkennen
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Installeren" href="/nl-NL/handleiding/installeren/" description="Downloads, systeemvereisten en waar de server draait." />
-  <LinkCard title="Snelstart" href="/nl-NL/handleiding/snelstart/" description="De kortste complete weg naar een agent die aan je repo werkt." />
-  <LinkCard title="Zelfstudies" href="/nl-NL/handleiding/zelfstudies/" description="Langere lessen, in volgorde, te beginnen bij je eerste werkruimte." />
-  <LinkCard title="How-to-gidsen" href="/nl-NL/handleiding/gidsen/" description="Recepten voor één taak tegelijk: repo's toevoegen, beveiligingen configureren of je telefoon koppelen." />
-  <LinkCard title="Concepten" href="/nl-NL/handleiding/concepten/" description="Waarom het product werkt zoals het werkt, te beginnen bij deployment en clients." />
-  <LinkCard title="Referentie" href="/nl-NL/handleiding/referentie/" description="Complete tabellen voor routes, MCP-tools, sneltoetsen en de server-cli." />
+  <LinkCard title="Installeren" href="/nl-NL/handleiding/installeren/" description="Downloads, systeemvereisten en de eerste start." />
+  <LinkCard title="Snelstart" href="/nl-NL/handleiding/snelstart/" description="Laat je eerste agent in vijf minuten werken op een echte repo." />
+  <LinkCard title="Zelfstudies" href="/nl-NL/handleiding/zelfstudies/" description="Vier korte praktijklessen, in volgorde." />
+  <LinkCard title="How-to-gidsen" href="/nl-NL/handleiding/gidsen/" description="Stap-voor-stap-recepten, gegroepeerd per werkstroom." />
+  <LinkCard title="Concepten" href="/nl-NL/handleiding/concepten/" description="Korte uitleg over hoe Control Center werkt." />
+  <LinkCard title="Referentie" href="/nl-NL/handleiding/referentie/" description="Commando's, tools, instellingen, sneltoetsen en woordenlijst." />
 </div>

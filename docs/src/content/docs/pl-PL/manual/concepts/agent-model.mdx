@@ -1,65 +1,63 @@
 ---
-title: Model agentów
-description: Czym agent naprawdę jest w Control Center, które z jego pól zmieniają zachowanie i jak adapter, na którym działa, decyduje o tym, co można wyegzekwować.
+title: Jak działają agenci
+description: Z czego składa się agent, co dzieje się od Twojej wiadomości do gotowego uruchomienia, jak działają tryby rozmowy oraz jak historia jest kompaktowana i rozgałęziana.
 slug: pl-PL/podrecznik/koncepcje/model-agentow
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Czym jest agent?
+Pod nazwą **agenta** kryje się nazwany współpracownik AI w obrębie jednego obszaru roboczego, z instrukcjami, umiejętnościami, **adapter**em (środowiskiem uruchomieniowym) i **model**em. Agenci nie mają osobnych przełączników uprawnień — [guardraile](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/) obejmują każde działanie we wszystkich adapterach.
 
-Agent to nazwany aktor z personą, zestawem skillów i adapterem, na którym działa. Agenci są podmiotami w tym samym sensie co ludzie: są autorami wiadomości, posiadają zgłoszenia, zostawiają recenzje i pojawiają się na tej samej liście. To oni wykonują pracę.
+## Dwa adaptery
 
-Każdy agent należy dokładnie do jednego obszaru roboczego.
+| Adapter | Egzekwuje |
+| --- | --- |
+| **Control Center (built-in)** | Wszystko: filtrowana trybem powierzchnia narzędzi, wstrzymywanie, wznawianie i przejmowanie, kontrakty ukończenia, tryb kodu i każdy guardrail |
+| **Claude Code** (`claude` CLI) | Obsługiwane narzędzia MCP oraz haki powłoki, zapisu i sieci przez guardraile. Narzędzia odczytu omijają haki (ograniczone tylko piaskownicą systemu operacyjnego). Przekazywana jest flaga `--dangerously-skip-permissions`, aby uruchomienia nieinteraktywne się nie zawieszały |
 
-Pełna lista pól znajduje się w [dokumentacji konfiguracji agenta](/pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow/).
-
-## Skille
-
-Umiejętności, które instalujesz z repozytorium GitHub, przechodzą skanowanie łańcucha dostaw, zanim cokolwiek trafi na dysk lub do promptu, i są przypięte do commita, z którego pochodzą. Zobacz [instalowanie i zarządzanie umiejętnościami](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/).
+Agenci bez ustawionego adaptera korzystają domyślnie z **Control Center (built-in)** (z domyślnym modelem Anthropic, dopóki nie zostanie skonfigurowany).
 
 ### Skille ograniczone do repozytorium
 
-Repozytorium może dostarczać własne skille w każdym z konwencjonalnych miejsc (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Przestrzeń pobiera każde podłączone repozytorium obok siebie w `repos/<name>/`, ale agent pracuje naraz tylko w jednym repozytorium — niesie więc **tylko skille tego** repozytorium, a gdy się przenosi, zostają one podmienione.
+Oprócz umiejętności zainstalowanych w obszarze roboczym repozytorium może dostarczać własne w `.agents/skills/`, `.claude/skills/` lub `.opencode/skills/`. Agent przenosi tylko umiejętności aktywnego repozytorium (zmieniając je, gdy *zapisuje* w innym `repos/<name>/`). Dowolną umiejętność repozytorium uruchomisz ręcznie poleceniem `/skill:<repo>:<name>`.
 
-To, które repozytorium jest aktywne, wynika z plików, których agent dotyka: zapis pliku w `repos/<name>/` czyni je aktywnym repozytorium, samo czytanie w różnych repozytoriach już nie, więc podążanie za symbolem do sąsiedniej usługi nigdy nie podmienia zestawu w trakcie zadania.
+## Od wiadomości do gotowego uruchomienia (cykl życia wysyłki)
 
-Samodzielne wskazanie umiejętności to coś innego: `/skill:<repo>:<name>` sięga do dowolnego repozytorium w przestrzeni.
+Całe wykonanie agentów odbywa się na `cc_server` — klienty tylko wysyłają działania i odbierają zdarzenia strumieniowe:
 
-Umiejętności repozytorium są ładowane w obu adapterach i przechodzą to samo skanowanie, co zainstalowana umiejętność.
+1. **Składanie promptu:** warstwy tożsamości agenta, katalog narzędzi, prompt systemowy, persona/brief zespołu/umiejętności, kontrakt trybu, kontekst wybudzenia, preambuła pamięci oraz ostatnia historia bieżącej rozmowy (ograniczona do 50 000 znaków; sprawdzisz ją poleceniem `/context`).
+2. **Konfiguracja worktree:** zapewnia odizolowaną kopię każdego podpiętego repozytorium na własnej gałęzi (nigdy nie dotykając Twojego lokalnego checkoutu).
+3. **Tożsamość i piaskownica:** pracę rozpoczętą przez osobę commitują jako ona (automatyzacja commituje jako bot). Uruchomienia działają w piaskownicy systemu operacyjnego, gdy jest dostępna (lub odmawiają użytkownikom niebędącym właścicielem, gdy jej brak).
+4. **Granice wykonania:** nie ma **limitu tur**. Interaktywne rozmowy nie mają limitu kosztów; kończą się, gdy model skończy, gdy go zatrzymasz albo gdy zadziała licznik ciszy (domyślnie `15 min`; `10 min` w trybach tylko do odczytu; można zmienić w zakresie `1–240 min`). Uruchomienia autonomiczne kończą się też po osiągnięciu limitu budżetu.
+5. **Wynik:** uruchomienie, które kończy się czysto bez wymaganego wyniku (`submit_plan`, `propose_orchestration`), nadal zapisuje status `completed`, ale oznacza pusty lub brakujący opis wyniku. Restarty serwera nigdy nie liczą się jako błędy.
 
-## Uprawnienia
+*(Miesięczne budżety agentów wstrzymują zaplanowane wybudzenia i wybudzenia celów, gdy wydatki przekroczą limit; wysyłane przez Ciebie wiadomości interaktywne nadal się wykonują.)*
 
-Agent nie ma własnych flag uprawnień. O tym, czy może utworzyć commit, wykonać push, otworzyć pull request, zapisywać do trackera albo sięgać do sieci, decydują [guardraile akcji](/pl-PL/podrecznik/koncepcje/guardraile/) — zezwól, zapytaj najpierw lub odmów, w zakresie obszaru roboczego, agenta lub przestrzeni — i te same reguły obowiązują niezależnie od tego, który adapter go uruchamia.
+## Tryby rozmowy
 
-Jak to działa, w tym co jest egzekwowane na poziomie systemu plików, a co nie, znajdziesz w sekcji [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/).
+**Tryby należą do rozmowy, a nie do agenta.** Dwie karty w tej samej przestrzeni współdzielą kod, działając w różnych trybach:
 
-## O tym, co da się wyegzekwować, decyduje adapter
+| Tryb | Zapis? | Przeznaczenie |
+| --- | :---: | --- |
+| **Agent** (`chat`) | Tak | Zwykłe kodowanie, debugowanie i pytania |
+| **Plan** (`plan`) | Nie | Badania tylko do odczytu, kończące się `submit_plan` |
+| **Orkiestruj** (`orchestrate`) | Nie | Planowanie tylko do odczytu, kończące się `propose_orchestration` |
+| **Recenzja** (`review`) | Nie | Przypisywany przez system do rozmów o recenzji PR i kroków potoku |
 
-Polem o największych konsekwencjach na agencie jest jego adapter, ponieważ transport adaptera określa, jak dużą część polityki Control Center da się faktycznie wyegzekwować.
+Tryby tylko do odczytu zachowują domyślne ustawienia sieci i sekretów, dzięki czemu badania działają, usuwają narzędzia modyfikujące w wbudowanym harnessie i nigdy nie blokują własnej czynności zwracającej wynik. (W Claude Code tryby inne niż czat przekazują `--permission-mode plan`, co jest tylko doradcze — obok listy rozwijanej pojawia się odznaka ostrzegawcza.)
 
-| Transport        | Adaptery                  | Co egzekwuje Control Center                                                                                                                                                                                                                                                 |
-| ---------------- | ------------------------- | ---------------------------- |
-| Wbudowany harness | Control Center (built-in) | Wszystko. Powierzchnia narzędzi jest _budowana_ z trybu, więc niedozwolone narzędzie jest niewidoczne, a nie tylko odrzucane; każde wywołanie przechodzi przez bramę zatwierdzeń i guardraile działań; kontrakt ukończenia potrafi ponaglić, a następnie uznać za nieudane uruchomienie, które kończy się bez swojego rezultatu |
-| Claude CLI       | Claude Code               | Narzędzia `mcp__*`, które mu udostępniono, oraz jego narzędzia powłoki, zapisu plików i sieci, które hook przekazuje do reguł akcji przed ich uruchomieniem. Jego własne narzędzia do odczytu działają bez widoczności, ograniczone wyłącznie przez sandbox systemu operacyjnego. Uruchamia się go z `--dangerously-skip-permissions`, ponieważ nieinteraktywne `claude -p` zablokowałoby się inaczej na własnym pytaniu |
+## Historia rozmowy, kompaktowanie i rozgałęzianie
 
-Oba adaptery przyjmują sterowanie w trakcie uruchomienia. **Tylko wbudowany harness obsługuje wstrzymywanie i wznawianie (a więc i przejmowanie), strukturalne egzekwowanie trybu oraz kontrakt ukończenia.**
+- **Kompaktowanie:** gdy kontekst się zapełnia (lub po `/compact`), Control Center używa bezkosztowego **usuwania** (odrzucania starych, nieistotnych wyników narzędzi) i **zrzucania obrazów**, a także **podsumowań** generowanych przez model (każda wiadomość, którą napisałeś, przetrwa dosłownie, a aktywne cele i wybudzenia zostaną ponownie dołączone). Użytkownicy wbudowanego harnessu mogą włączyć `masking` lub wizualne `snapshots` w `.agents/harness.json`.
+- **Wznowienie:** wbudowane uruchomienia wznawiają się z dokładnego zapisanego transkryptu (rozumowanie i bajty narzędzi). Dwa agenty w jednej rozmowie zachowują osobne historie.
+- **Drzewo sesji:** każda rozmowa jest drzewem wiadomości ze wskaźnikiem końca gałęzi. **Rozgałęzianie** przesuwa wskaźnik (bez kosztów, pliki nietknięte); **rozwidlanie** kopiuje gałąź do nowej rozmowy; **`checkpoint` / `rewind`** czysto cofa eksplorację.
 
-Agent, który **nie ma** adaptera, wraca do **Control Center (built-in)** — pętli wewnątrz serwera, więc nie ma żadnego CLI do zainstalowania — a jego log uruchomienia zapisuje `cc-harness`. Każdy zasiany agent jest tworzony bez adaptera i modelu, więc sześciu agentów świeżego obszaru roboczego działa tam, na domyślnym modelu Anthropic, dopóki nie ustawisz adaptera i modelu dla każdego agenta.
+## Powiązane poradniki
 
-## Skąd biorą się agenci
-
-- **Zasiewani razem z obszarem roboczym.** Każdy obszar roboczy — nie tylko pierwszy — dostaje CEO oraz pięciu specjalistów (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) podlegających jemu, tworzonych idempotentnie w tle w momencie utworzenia obszaru roboczego. Zobacz [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/).
-- **Dodany ręcznie** w miejscu Ustawienia → Obszar roboczy → Agenci.
-- **Zatrudniony przez zatwierdzoną orkiestrację** dla roli z propozycji, której nie obsadza żaden istniejący agent. Zobacz [Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/).
-
-## Stan bieżący
-
-Agent nie ma zapisanego statusu. Wartości są wymienione w [dokumentacji konfiguracji agenta](/pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow/#agentlivestate-pochodny).
+- [Utwórz i skonfiguruj agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/)
+- [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/)
+- [Dostawcy modeli i adaptery](/pl-PL/podrecznik/poradniki/adaptery/)
 
 ## Powiązane koncepcje
 
-- [Cykl życia wysyłania agentów](/pl-PL/podrecznik/koncepcje/cykl-zycia-wysylania/): co się dzieje, gdy agent faktycznie zostaje uruchomiony
-- [Tryby](/pl-PL/podrecznik/koncepcje/tryby/): ustawienie dla poszczególnych rozmów, które kształtuje powierzchnię narzędzi agenta
-- [Wieloosobowość](/pl-PL/podrecznik/koncepcje/wieloosobowosc/): agenci jako podmioty, obecność i suwak autonomii
-- [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/): co dziś ogranicza uruchomienie
-- [Konfiguracja agentów](/pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow/): pełna lista pól
+- [Kontekst narzędzi i tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/)
+- [Piaskownice i guardraile](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/)

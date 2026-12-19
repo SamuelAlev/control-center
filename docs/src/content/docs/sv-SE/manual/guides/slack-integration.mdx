@@ -1,182 +1,86 @@
 ---
-title: Konfigurera Slack-integration
-description: Anslut Slack till en arbetsyta i Control Center, via den delade Control Center-appen eller en egen app, så att medlemmar kan styra agenter från Slack.
+title: Slack och chattbryggor
+description: Anslut Slack utan publik URL, koppla medlemskonton, anpassa boten och styr agenter eller skapa ärendeutkast från trådar.
 slug: sv-SE/handbok/how-to-guider/slack-integration
-sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
+sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
 ---
 
-För en guidad första körning, se [Koppla Slack till din arbetsyta](/sv-SE/handbok/guider/forsta-chattbrygga/).
+Koppla en arbetsyta till **Slack** så att teammedlemmar kan `@`-nämna agenter, följa svar i trådar och skapa ärendeutkast direkt från Slack. Bryggan ansluter *utåt* via Socket Mode, så servern behöver **ingen publik URL, ingen tunnel och ingen öppen port**.
 
-## Förutsättningar
+Kräver rollen `owner` eller `admin` i arbetsytan samt behörighet att installera Slack-appar.
 
-- Rollen `owner` eller `admin` i Control Center-arbetsytan — att ansluta en chattapp är en ändring av arbetsytans inställningar
-- Behörighet att skapa och installera appar i Slack-arbetsytan
-- Ingenting offentligt nåbart: servern behöver ingen inkommande port, tunnel eller domän
+## Alternativ 1: delad Control Center-app (snabbast)
 
-## Delad app eller egen
+Tillgängligt när arbetsytan använder **Control Center Connect** med Slack aktiverat.
 
-En arbetsyta kör på exakt ett av dessa åt gången.
+1. Öppna **Inställningar → Arbetsyta → Integrationer → Chattbryggor**.
+2. Klicka på **Lägg till i Slack**, logga in, välj din Slack-arbetsyta och godkänn. (Den första installationen måste godkännas av en Slack-administratör eller ägare.)
+3. Ange webbläsarkoden i dialogrutan om du uppmanas till det, eller låt omdirigeringen slutföras.
 
-| Läge                              | Kräver                                                                                                          | Du får                                                                                      |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **Delad Control Center-app**      | Arbetsytans inloggningsappar körs via Control Center Connect (serverns val under **Inställningar → Server → Enkel inloggning**, eller arbetsytans eget val under **Inställningar → Arbetsyta → Integrationer**) och Connect betjänar Slack | Ett klick och en Slack-inloggning. Ingen app att skapa, ingen token att klistra in, inget att rotera |
-| **Din egen app**                  | En Slack-app i din Slack-arbetsyta, skapad på ett av de tre sätten nedan                                         | Ditt eget botnamn, egna beskrivningar och eget slash-kommando, redigerbara från Control Center |
+*Obs:* varje Slack-arbetsyta ansluter till en Control Center-server åt gången. Den delade appen behåller ingen meddelandetext vid anslutning (endast referenser), och **Anpassa bot** är inte tillgänglig.
 
-Byt läge genom att koppla från och ansluta på det andra sättet.
+## Alternativ 2: din egen Slack-app
 
-### Lägg till den delade Control Center-appen
+Använd din egen app för att anpassa botens namn, beskrivningar och snedstreckskommando.
 
-1. Gå till **Inställningar → Arbetsyta → Integrationer** och rulla ned till kortet **Chattbryggor**
-2. Leta upp raden **Lägg till Control Center i Slack** i Slack-blocket och klicka på **Lägg till i Slack**
-3. Webbläsaren öppnar Slack. Logga in med Slack, välj Slack-arbetsytan och godkänn installationen
-4. När webbläsaren visar en kod skriver du in den i dialogen som Control Center lämnade öppen. Om webbläsaren lämnar tillbaka dig till appen av sig själv finns det inget att skriva
-5. En notis namnger Slack-arbetsytan som appen lades till i, och Slack-blocket visar att anslutningen körs på den delade Control Center-appen
+1. Öppna **Inställningar → Arbetsyta → Integrationer → Chattbryggor** och välj **Skapa app åt mig** (rekommenderas):
+   - **Guidad (redigerbar från Control Center):** klistra in ett uppdateringstoken för appkonfigurationen (`xoxe-…`) från [api.slack.com/apps](https://api.slack.com/apps), anpassa namnet och kommandot och klicka på **Skapa app**.
+   - **Skapa i Slack (förifyllt):** klicka på **Skapa i Slack** för att öppna Slack med behörigheter, händelser, Socket Mode och `/cc` förifyllda.
+   - **Manuellt:** skapa en app själv med Socket Mode aktiverat (tomma URL:er för begäran), en skrivbar flik **App Home → Messages**, snedstreckskommandot `/cc` och behörigheterna och händelserna i [Sandlådor, SSO och referens för chattbryggan](/sv-SE/handbok/referens/sandladebackends/#chattbrygga).
+2. I Slack, generera ett **App-Level Token** (`xapp-…` med `connections:write`) under **Basic Information**, installera sedan appen med **Install App** och kopiera **Bot User OAuth Token** (`xoxb-…`).
+3. Klicka på **Anslut Slack** (eller **Klistra in inloggningsuppgifterna**), ange `xoxb-…`, `xapp-…` och valfritt `xoxe-…` och klicka på **Anslut**.
 
-Bara en admin för arbetsytan kan lägga till appen, och första gången en Slack-arbetsyta ansluts måste personen som godkänner i Slack vara admin eller ägare i Slack-arbetsytan. Raden säger varför den inte kan starta när arbetsytans inloggningsappar är egna appar i stället för Connect, när din Connect inte har någon Slack-app, eller när den här arbetsytan redan har en egen Slack-app ansluten.
+## Testa och bjud in boten
 
-Så skiljer den sig från en egen app:
+Vänta tills statusetiketten visar **Live**, och gå sedan till Slack:
 
-- Connect behåller bara en referens till varje Slack-meddelande, inte dess text. Texten i ett slash-kommando passerar däremot genom Connect, och därför skapar [`/cc ticket`](#skapa-ärendeutkast-från-slack) bara ett utkast
-- Botens namn, beskrivningar och slash-kommando är den delade appens. Det finns ingen **Anpassa bot**
-- En Slack-arbetsyta ansluts till en Control Center-server i taget. Att lägga till appen från en andra server nekas med meddelandet ”Den här Slack-arbetsytan är redan ansluten till en annan Control Center-server.” Koppla bort den på den första servern innan du flyttar den
+1. Kör `/invite @your-bot-name` i en kanal.
+2. Nämn `@your-bot-name` med en uppgift (t.ex. `@your-bot-name summarize the open PRs`).
+3. Ett svar i Slack-tråden dyker upp och en matchande yta öppnas i Control Center (med **Visa i Control Center**).
 
-### Din egen app: tre vägar till den
+Svar utanför DM:er utlöser bara vid `@mentions` eller i trådar som boten redan äger.
 
-| Väg                 | Du bidrar med                        | Control Center gör                                                                                                          |
-| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Guidad**          | Ett par tokens för appkonfiguration (`xoxe-…`) | Skapar appen med rätt omfång, händelser, Socket Mode och slash-kommando; ger dig de två steg Slack inte har något API för  |
-| **Skapa i Slack**   | Ingenting                            | Öppnar Slack med samma konfiguration ifylld; du väljer en arbetsyta och bekräftar                                           |
-| **För hand**        | Den färdiga appens tokens            | Verifierar dem och ansluter                                                                                                 |
+## Länka ditt Slack-konto
 
-Endast den guidade vägen lämnar appen redigerbar från Control Center ([Anpassa chattboten](/sv-SE/handbok/how-to-guider/anpassa-chattbot/)). Du kan lägga till det senare genom att ansluta på nytt med ett token för appkonfiguration.
+Varje medlem länkar sin Slack-identitet en gång per arbetsyta så att åtgärderna körs som den personen:
 
-## Alternativ A: låt Control Center skapa appen
+- **Med en kod:** öppna **Inställningar → Du → Profil → Länkade chattkonton**, klicka på **Länka mitt Slack-konto**, skicka den engångskod på 6 tecken (som går ut efter **15 minuter**) som DM till boten och klicka på **Bekräfta** i dialogrutan. (Fungerar endast i DM för fullständiga Slack-medlemmar.)
+- **Automatisk e-postmatchning:** om din verifierade Control Center-e-post (satt via SSO/SCIM eller bekräftad av serverägaren) matchar din Slack-e-post och du redan är medlem i arbetsytan, länkas kontona automatiskt.
 
-1. Generera ett par tokens för appkonfiguration på [api.slack.com/apps](https://api.slack.com/apps) och kopiera **refresh**-token (`xoxe-…`)
-2. Gå i Control Center till **Inställningar → Arbetsyta → Integrationer** och rulla ned till kortet **Chattbryggor**
-3. I Slack-blocket klickar du på **Skapa app åt mig**
-4. Klistra in token, justera appnamn, botnamn, beskrivningar och slash-kommando och klicka sedan på **Skapa app**
-5. Följ de två återstående stegen dialogen visar, vart och ett som en länk in i Slack:
-   - **Basic Information → App-Level Tokens**: generera en token med omfånget `connections:write` (`xapp-…`)
-   - **Install App**: installera i arbetsytan och kopiera **Bot User OAuth Token** (`xoxb-…`)
-6. Klicka på **Klistra in inloggningsuppgifterna** och fortsätt med [Anslut](#anslut)
-
-Konfigurationstoken roterar vid varje användning. Control Center sparar det roterade värdet allteftersom, så du behöver aldrig klistra in det igen.
-
-## Alternativ B: skapa den i Slack, ifylld i förväg
-
-1. Gå i Control Center till **Inställningar → Arbetsyta → Integrationer** och rulla ned till kortet **Chattbryggor**
-2. I Slack-blocket klickar du på **Skapa app åt mig**
-3. Justera appnamn, botnamn, beskrivningar och slash-kommando — de följer med länken
-4. Klicka på **Skapa i Slack**. Webbläsaren öppnar Slacks sida för att skapa appar med konfigurationen ifylld
-5. Välj Slack-arbetsytan och bekräfta
-6. Tillbaka i Control Center följer du de två återstående stegen dialogen visar:
-   - **Basic Information → App-Level Tokens**: generera en token med omfånget `connections:write` (`xapp-…`)
-   - **Install App**: installera i arbetsytan och kopiera **Bot User OAuth Token** (`xoxb-…`)
-7. Klicka på **Klistra in inloggningsuppgifterna** och fortsätt med [Anslut](#anslut)
-
-## Alternativ C: bygg appen själv
-
-Skapa en app på [api.slack.com/apps](https://api.slack.com/apps) och ställ in den med:
-
-- **Socket Mode** aktiverat och alla request-URL:er tomma
-- Bot-token-scopes och bot-händelser som listas i [Krav för Slack-appen](/sv-SE/handbok/referens/chattbrygga/#krav-på-slack-appen). Utan `message.channels` och `message.groups` når svar inne i en bryggad tråd aldrig fram
-- Ett slash-kommando, `/cc` som standard (vilket namn som helst fungerar)
-- **App Home**: fliken Messages aktiverad och skrivbar, så att medlemmar kan skicka direktmeddelanden till boten
-- Ett app-token på appnivå med `connections:write`, installera sedan appen och kopiera bot user OAuth-token
-
-## Anslut
-
-Så når din egen apps tokens Control Center. Den delade appen behöver inget av detta.
-
-1. Gå till **Inställningar → Arbetsyta → Integrationer** och rulla ned till kortet **Chattbryggor**
-2. I Slack-blocket klickar du på **Anslut Slack**
-3. Fyll i fälten:
-
-| Fält                                          | Värde    | Var det finns i Slack                                      |
-| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Bot-token**                                 | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
-| **Appnivå-token**                             | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **Token för appkonfiguration (valfritt)**      | `xoxe-…` | Paret tokens för appkonfiguration på api.slack.com/apps    |
-
-4. Klicka på **Anslut**
-
-Control Center kontrollerar bot-token mot Slack innan något sparas, så ett skrivfel rapporteras direkt. En felaktig token på appnivå visar sig en stund senare som ett anslutningsfel på samma rad.
-
-Att ansluta återaktiverar också varje Slack-tråd som tidigare bryggats, så en återanslutning fortsätter befintliga samtal.
-
-## Verifiera
-
-Slack-raden visar en statustagg: **Live**, **Ansluter…**, **Anslutningsfel** (med Slacks eget fel bredvid) eller **Inte ansluten**. Så kontrollerar du hela vägen:
-
-1. Bjud i Slack in boten till en kanal: `/invite @your-bot-name`
-2. Nämn den med en begäran
-3. Ett svar i Slack-tråden dyker upp och en matchande yta dyker upp i Control Center
-
-Varje medlem som vill använda bryggan länkar sedan sitt eget konto — se [Länka ditt Slack-konto](/sv-SE/handbok/how-to-guider/lanka-chattkonto/).
-
-Ett första omnämnande i en kanal skapar samtalet och klonar de repon som agenten arbetar i, vilket kan ta en stund för ett stort repo. Kortet ovanför svaret visar varje installationssteg, och sedan öppnar **Visa i Control Center** samtalet i skrivbordsappen.
+Administratörer hanterar medlemslistan och kan koppla bort vem som helst under **Inställningar → Arbetsyta → Integrationer → Chattbryggor → Länkade konton**.
 
 ## Skapa ärendeutkast från Slack
 
-Varje länkad medlem med en skrivande roll kan föreslå ett ärende från Slack:
+Varje länkad medlem med en skrivande roll kan köra:
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Texten före `|` är titeln, texten efter den är beskrivningen. Boten svarar att den har skapat ett utkast till ärendet. Ingenting skapas ännu: utkastet väntar på dig under **Inställningar → Du → Profil → Ärendeutkast från chatten**, där du kan rätta titeln och beskrivningen och sedan klicka på **Skapa ärende** eller **Kasta**.
+Detta skapar ett privat **utkast** som väntar under **Inställningar → Du → Profil → Ärendeutkast från chatt** (klicka på **Skapa ärende** eller **Kasta**). Utkast går ut efter 1 dag eller vid serveromstart.
 
-- Bara medlemmen som körde kommandot ser utkastet
-- Ett utkast du lämnar kastas efter ett dygn, och en serveromstart kastar alla utkast
+## Anpassa boten, rotera token eller koppla från
 
-## Rotera en token
+- **Anpassa bot** (egen app med endast `xoxe-…`-token): redigera appens namn (1–35), botens namn (1–80), kort beskrivning (≤140), DM-introduktion (≤300), snedstreckskommando (`a–z 0–9 _ -`, ≤32) och DM-växeln. Om behörigheterna ändras klickar du på **Installera om app** när du uppmanas till det.
+- **Rotera token:** öppna anslutningsdialogen och klistra in de nya värdena för `xoxb-…` och `xapp-…`.
+- **Koppla från:** klicka på **Koppla från** (endast administratörer). Befintliga bryggade trådar och länkade konton finns kvar efter återanslutning.
 
-Detta gäller din egen app. Klistra in det nya värdet på nytt i anslutningsdialogen och klicka på **Anslut**. De två obligatoriska tokens måste finnas vid varje anslutning. Det valfria tokenet för appkonfiguration behåller sitt sparade värde när du lämnar fältet tomt.
+<details>
+<summary>Felsökning</summary>
 
-## Koppla från
+- **`Connection error`:** kontrollera `invalid_auth` / `token_revoked` (klistra in tokenen igen) eller `missing_scope` (lägg till behörigheten, installera om i Slack och återanslut).
+- **Boten ignorerar nämningar:** kontrollera att `/invite @bot` är gjort, att kontot är länkat, att rollen är `member` eller högre (inte `viewer`/`guest`) och att arbetsytan har minst en agent.
+- **Hela svar i stället för strömning:** Slacks strömnings-API kräver Agents & AI Apps på en betald plan. Meddelanden över 40 000 tecken kapas vid 39 000 tecken, med en länk till hela transkriptet.
 
-Klicka på **Koppla från** på Slack-raden (endast admin). Anslutningen stängs och inloggningsuppgifterna glöms bort. För den delade appen avinstallerar Control Center också boten från Slack-arbetsytan och frigör den så att den kan ansluta till en annan server.
-
-Bryggade trådar och kopplade konton finns kvar: när du ansluter samma app på nytt återställs varje bryggad Slack-tråd.
-
-## Felsökning
-
-### Raden säger ”Anslutningsfel”
-
-Läs felet som visas bredvid taggen. En avvisad inloggningsuppgift (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) stoppar bryggan tills du klistrar in tokens på nytt i anslutningsdialogen.
-
-Ett `missing_scope`-fel betyder att appen är installerad med färre omfång än bryggan behöver. Lägg till det saknade omfånget, installera om appen i Slack och återanslut sedan.
-
-### Boten svarar inte på en omnämning
-
-- **Finns boten i kanalen?** Slack levererar bara kanalmeddelanden till appar som är medlemmar. Kör `/invite @your-bot-name`
-- **Är du länkad?** En olänkad medlem får ett svar i den Slack-tråden som förklarar hur man länkar. Se [Länka ditt Slack-konto](/sv-SE/handbok/how-to-guider/lanka-chattkonto/)
-- **Är du medlem i arbetsytan med en skrivande roll?** En `viewer` eller `guest` får veta att rollen är skrivskyddad
-- **Har arbetsytan några agenter?** Ett nytt samtal väcker arbetsytans VD-agent, eller dess första agent. Utan agenter sparas meddelandet men har ingen att svara
-
-### Den svarar i en kanal men ignorerar vanliga meddelanden
-
-Det är avsiktligt. Utanför ett direktmeddelande agerar bryggan bara på ett meddelande som nämner boten, eller ett svar inne i en Slack-tråd den redan äger.
-
-### Svar kommer som ett enda stort meddelande i stället för att strömmas
-
-Raden säger ”Liveströmning är av för den här Slack-appen – svar kommer som ett meddelande.” Slacks strömmande svar kräver funktionen Agents & AI Apps i ett betalt abonnemang. När Slack nekar den postar bryggan hela svar för resten av den anslutningens livstid. Detsamma gäller uppgiftskortet ovanför svaret. Hela avskriften finns alltid i Control Center.
-
-### ”Control Center behöver en token för appkonfiguration för att redigera boten”
-
-Raden **Anpassa bot** är inaktiverad eftersom anslutningen inte har något token för appkonfiguration, vilket är väntat för en app som skapats för hand eller via **Skapa i Slack**. Generera ett tokenpar på api.slack.com/apps och återanslut med tokenet ifyllt.
-
-### Ett långt svar klipps av
-
-Slack begränsar ett enskilt meddelande till 40 000 tecken, så bryggan trunkerar vid 39 000 och lägger till en hänvisning till Control Center. Hela texten finns alltid i ytans avskrift.
+</details>
 
 ## Relaterade guider
 
-- [Länka ditt Slack-konto](/sv-SE/handbok/how-to-guider/lanka-chattkonto/)
-- [Anpassa chattboten](/sv-SE/handbok/how-to-guider/anpassa-chattbot/)
-- [Chattbrygga](/sv-SE/handbok/referens/chattbrygga/)
+- [Ärenden och projekt](/sv-SE/handbok/how-to-guider/hantera-arenden/)
+- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
+- [Medlemmar och arbetsytetillgång](/sv-SE/handbok/how-to-guider/hantera-medlemmar/)
 
 ## Relaterade koncept
 
-- [Chattbryggor](/sv-SE/handbok/koncept/chattbryggor/)
+- [Mobil, chattbryggor och fjärråtkomst](/sv-SE/handbok/koncept/fjarrstyrning/)
+- [Sandlådor, SSO och referens för chattbryggor](/sv-SE/handbok/referens/sandladebackends/#chattbrygga)

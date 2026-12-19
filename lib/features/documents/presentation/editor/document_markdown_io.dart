@@ -146,11 +146,7 @@ KeyEventResult handleDocumentMarkdownKey({
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.enter) {
-      insertDocumentSlashBlock(
-        controller,
-        slashQuery,
-        slashItems[slashIndex],
-      );
+      insertDocumentSlashBlock(controller, slashQuery, slashItems[slashIndex]);
       onSlashClose();
       return KeyEventResult.handled;
     }

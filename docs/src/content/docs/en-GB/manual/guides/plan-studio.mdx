@@ -1,116 +1,59 @@
 ---
-title: Work in Plan Studio
-description: Review, edit, estimate, diff and approve a plan in the Plan Studio editor and run parameterised playbooks.
+title: Plan mode and Plan Studio
+description: Have an agent propose a structured plan or whole-team orchestration, inspect cost and risk in Plan Studio, and approve once to run it.
 slug: en-GB/manual/guides/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-For what orchestrations and plan documents are, see
-[Orchestration](/en-GB/manual/concepts/orchestration/) and
-[Use plan mode](/en-GB/manual/guides/plan-mode/).
+When a task is too big or risky to dive straight into edits, ask for a plan first. Control Center has two planning workflows, both reviewed in **Plan Studio**:
 
-## Open a plan
+- **Plan mode (`/plan`):** one agent researches read-only and submits a step-by-step plan that executes in the same conversation once approved.
+- **Orchestration (`Orchestrate` mode):** an orchestrator (usually your CEO agent) breaks a big goal into roles, sub-tickets, optional research/discussion, and synthesis — approving converts it into a runnable pipeline.
 
-A plan belongs to the conversation that produced it: press **Open** on the
-plan's row in the conversation, and Plan Studio opens as an editor tab beside
-it.
+## Plan mode (`/plan`)
 
-To see every plan, pick **Plans** in the command palette (⌘K).
+Switch a conversation to **Plan** mode via the mode dropdown (composer bottom-left), `Shift+Tab`, or `/plan <request>`.
 
-A **plan document** opens read-only, with the clarifying
-questions the agent asked and the answers it got above the graph; you review,
-estimate and approve or reject it, and an approved document shows each step's
-live state.
+1. The agent reads files and asks clarifying questions without editing anything.
+2. It submits a structured plan card in the chat (a run ending without `submit_plan` posts a visible warning — read that, not just the *completed* badge).
+3. Click **Open** to inspect it in Plan Studio (auto-opens if it arrives within 30s while you're watching).
+4. **Revise:** reply in the chat while it awaits approval to ask for changes.
+5. **Approve:** click **Approve and run** (chat) or **Approve plan** (Plan Studio). The conversation switches back to **Agent** mode and runs each step right in the thread.
 
-## Edit the DAG
+## Run an orchestration
 
-You can edit an **orchestration** while it is proposed. The canvas is
-keyboard-driven:
+1. Open or create a space with an **anchor ticket** and switch the conversation mode to **Orchestrate** (optional).
+2. `@`-mention your orchestrator (e.g. `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Click **Open** on the proposal card to review, edit, and estimate in Plan Studio.
+4. Click **Approve plan** (requires write access to the space's repos). Approval hires any new roles, creates a team and project, and launches a deterministic pipeline acting as you.
+5. Follow progress on the anchor ticket, the space's plan row, or the **Pipelines** run page. If spend hits the plan's budget, it pauses until you click **Raise cap**. Stop early with **Cancel orchestration** / **Cancel run**.
 
-1. Press **n** to add a step. It appears selected as "New step"; rename it in
-   the inspector on the right.
-2. Press **e** on the step that must run first, then click the dependent step
-   (or select it and press **Enter**) to connect a dependency.
-3. Press **x** to cut the selected step's newest dependency, or toggle exact
-   dependencies in the inspector's dependency editor.
-4. Press **Delete** to remove the selected step.
+## Work in Plan Studio
 
-In the inspector you can also edit the step's description, role and output
-schema. Edits save as a new revision after a short pause; a validation error,
-shown in the approval bar, blocks the save until you fix it.
+Open any plan from its conversation card or press `Cmd/Ctrl+K` → **Plans**. Plan documents (from `/plan`) open read-only; **orchestration** proposals can be edited while proposed:
 
-Research, discussion and synthesis steps are read-only, and so is any step
-whose work has already run.
+- **Edit the graph (keyboard):** `n` adds a step, `e` connects a dependency (then click target or press `Enter`), `x` cuts the newest dependency, and `Delete` removes the selected step. Edit descriptions, roles, and output schemas in the right inspector (research, discussion, synthesis, and already-run steps are read-only).
+- **Estimate cost, time & risk:** click **Estimate** in the approval bar for per-step cost/duration ranges and blast radius (*"No history yet"* means unknown, not cheap).
+- **Diff & rewind versions:** open **Versions** on the left to compare revisions or rewind a proposed plan.
+- **Approve or resume:** **Approve plan**, **Reject**, **Continue node** (for a paused step), or **Cancel run**. On the **phone**, you can approve individual steps (**Approve selected and run**) and widen later (**Approve additional steps**).
 
-If the orchestrator revised the plan while you were editing, your save is
-refused with "The plan moved on". Reopen the current revision and redo your
-edit.
+## Run a playbook
 
-## Read cost, time and risk estimates
+A **playbook** is a saved plan template with `{{param}}` placeholders:
 
-Press **Estimate** in the approval bar.
+1. In the Plans hub **Playbooks** section (or `Cmd/Ctrl+K`), click **Run** on a playbook.
+2. Fill in its parameters, pick an **Anchor ticket**, and click **Propose plan**.
 
-- Each step gets a badge with a cost range and the number of past runs behind
-  it, or "No history yet" when its role has never run. Select a step for its
-  duration range and blast radius (the files and symbols it touches), or
-  "unknown" when the step names none.
-
-Treat "No history yet" as "nobody knows", not "cheap". The budget also holds the
-run once it is executing; see [Orchestration](/en-GB/manual/concepts/orchestration/#the-budget-holds-the-run).
-
-## Diff a revision against an earlier proposal
-
-Every edit and every revision by the orchestrator adds to the **Versions**
-panel on the left of an orchestration plan.
-
-1. Click a revision to diff it against the current proposal.
-2. If the plan is still proposed, click the rewind icon on a revision to go
-   back to it.
-
-## Approve, reject, or widen a plan
-
-**Approve plan** in the approval bar approves every step; **Reject** discards
-the plan. Approving, saving a revision, **Approve selected** and
-**Continue node** need write access to the space's repositories.
-
-Once an orchestration is executing, the bar changes:
-
-- If a step stopped to ask mid-run, select it and press **Continue node** to
-  resume it.
-- Press **Cancel run** to stop the whole orchestration.
-
-**Continue node** and **Approve selected** belong to the person the run acts
-for (a workspace admin when it acts for nobody). An executing plan document
-offers **Cancel run** only.
-
-On the phone, **Plans** lists the workspace's plan documents. There you can
-approve a whole plan or only the steps you select (**Approve selected and
-run**), and approve more steps later (**Approve additional steps**).
-
-## Run a playbook with parameters
-
-A playbook is a saved plan template with `{{param}}` placeholders in its goal,
-step titles, descriptions and prompts.
-
-1. In the hub's **Playbooks** section, press **Run** on the playbook (or pick
-   the playbook in the ⌘K palette).
-2. Fill in the parameters.
-3. Pick the **Anchor ticket** the plan is proposed against, then press
-   **Propose plan**.
-
-Running a playbook only **proposes** a plan: it opens in Plan Studio as
-proposed and nothing runs until you approve it.
-
-Agents create and run playbooks with the `create_playbook` and `run_playbook`
-tools; see the [MCP tools reference](/en-GB/manual/reference/mcp-tools/).
+Running a playbook only proposes a plan — nothing executes until you approve it.
 
 ## Related guides
 
-- [Use plan mode](/en-GB/manual/guides/plan-mode/): how an agent produces a plan document with `submit_plan`
-- [Run an orchestration](/en-GB/manual/guides/run-orchestration/): the approve-once lifecycle from the conversation side
-- [Create a pipeline](/en-GB/manual/guides/create-pipeline/): when you need logic a playbook cannot express
-- [Monitor pipeline runs](/en-GB/manual/guides/monitor-pipelines/): the engine view of an approved plan
+- [Spaces and conversations](/en-GB/manual/guides/spaces/)
+- [Pipelines and triggers](/en-GB/manual/guides/create-pipeline/)
+- [Long-running goals](/en-GB/manual/guides/pursue-a-goal/)
+- [Tickets and projects](/en-GB/manual/guides/manage-tickets/)
 
 ## Related concepts
 
-- [Orchestration](/en-GB/manual/concepts/orchestration/)
+- [Tickets, pipelines, and orchestration](/en-GB/manual/concepts/tickets/)
+- [How agents work](/en-GB/manual/concepts/agent-model/)

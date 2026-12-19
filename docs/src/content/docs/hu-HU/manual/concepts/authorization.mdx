@@ -1,144 +1,58 @@
 ---
-title: Jogosultság — ki mit tehet, és hogyan bizonyíthatja
-description: A szerepkörök, a tárolóhozzáférések és az objektumonkénti megosztás, amelyek a Control Center hozzáférési döntéseinek alapját képezik, a szerver tulajdonosának helye ezek fölött, valamint a naplók, amelyekbe minden döntés bekerül.
+title: Jogosultságok, szerepkörök és SSO
+description: Hogyan működik együtt a munkaterületi szerepkör, a repó-jogosultság, az objektum-megosztás, a szerver tulajdonosának határa, az SSO-alanyok rögzítése és a naplózás.
 slug: hu-HU/kezikonyv/fogalmak/jogosultsag
-sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
+sourceHash: 208d76b6c94b60584a7b746a57340991686c391e
 ---
 
-A Control Center két jogosultsági kérdésre ad választ, és ez a kettő valóban
-különbözik. A **„Meghívhatja ez a személy ezt a műveletet?”** az emberekről, a
-szerepekről és a repókról szól. A **„Kiválthatja ez az ügynök ezt a hatást?”** a
-műveletekről, az argumentumokról és a hatássugárról szól — ez utóbbi a
-[Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/) témája.
+A Control Center két kérdést választ el: **„Megtehet ezt a személy?”** (ez az oldal) és **„Okozhat ez a hatást az ügynök?”** ([Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)). Minden ellenőrzés a szerveren fut; a kliensek csak a nem elérhető gombokat rejtik el.
 
-Ez az oldal az első kérdéssel foglalkozik, valamint azzal a nyommal, amelyet mindkettő maga után hagy. Minden döntés a szerveren születik; a kliens csak azokat a vezérlőket rejti el, amelyeket elutasítanának.
+## Munkaterületi szerepkörök és egyéni szerepkörök
 
-## Szerepek
-
-Öt beépített szerep — **Tulajdonos, Admin, Tag, Megtekintő, Vendég** — határozza meg, mit tehet egy személy egy munkaterületen (lásd: [Tagok kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/tagok-kezelese/#szerep-vagy-tárolóhozzáférés-módosítása)). A munkaterületenként egyetlen tulajdonosi hely van, amelyet kifejezetten a **Tulajdonjog átadása** funkcióval adnak át; az egyszeri bejelentkezés (SSO) deprovisionálása megtagad egy munkaterület-tulajdonost, ezért előbb adják át a tulajdonjogot.
-
-**Az egyéni szerepek kizárólag szűkítenek.** Egy egyéni szerep megnevez egy alapszintű előbeállítást (`admin`, `member`, `viewer` vagy `guest` — soha nem `owner`), valamint egy abból ELTÁVOLÍTOTT engedélykészletet — „admin, de nem kezelheti a tagokat”. Soha nem adhat többet az alapjánál. Az alkalmazásnak egyelőre nincs szerkesztője az egyéni szerepekhez: egy szerepet a szerver `roles.upsert` műveletével lehet létrehozni, a tagok listájában pedig ezután hozzá lehet rendelni.
-
-A szerepek alatt **repónkénti hozzáférések** állnak (`none` / `read` /
-`review` / `write`, lásd: [Kódmódosításhoz írási jog kell](#kódmódosításhoz-írási-jog-kell)): a munkaterületi tagság soha nem biztosít csendben nagyobb
-jogosultságot, mint a kódhoszt. A kódot elérő felületek mindegyike ellenőrzi
-ezeket — azok is, amelyek oldalról érik el a kódot, például egy terminál vagy egy
-tér worktree-jére nyitott szerkesztő-munkamenet.
+Öt beépített szerepkör szabályozza minden munkaterületet: **tulajdonosa** (egy hely, kifejezett átadással), **admin**, **tag**, **megtekintő** és **vendég**. Az egyéni szerepkörök (a `roles.upsert` paranccsal hozhatók létre) **kivonó jellegűek**: egy alap-előbeállításból indulnak (`admin`, `member`, `viewer` vagy `guest`), és jogosultságokat vesznek el, soha nem adnak hozzá.
 
 ## A kód a forge-ot követi
 
-A hozzáférés önmagában nem nyit meg egy tároló kódját. Ahhoz, hogy valaki lássa a
-fájljait, diffjeit vagy keresési eredményeit, vagy terminált nyisson rajta, a
-tagnak rendelkeznie kell a Control Center-hozzáféréssel **és** a saját
-forge-bejelentkezésével kell olvashatnia a tárolót. A munkaterület-adminok sem
-mentesülnek; a szerver tulajdonosa igen, mert a munkakönyvtár az ő gépén van. A
-forge-kapcsolat nélküli tárolóhoz csak a hozzáférés kell.
+Puszta tagság soha nem tesz kódot láthatóvá:
 
-- Ha egy admin olyan személynek ad hozzáférést egy tárolóhoz, akinek a
-  forge-fiókja nem olvashatja, a hozzáférés mentésre kerül, az admin pedig
-  figyelmeztetést lát.
-- Ha a forge nem érhető el az ellenőrzéshez, a válasz nem, nem találgatás: az
-  illető a „Nem sikerült igazolni a(z) GitHub-hozzáférését. Próbálja újra.”
-  üzenetet látja (a forge nevével), és később újra próbálkozik.
-- A pull requestekre és mindarra, ami belőlük készül, ugyanez a szabály vonatkozik.
+- **Olvasási hozzáférés** a Control Center repó-jogosultságot (`read` / `review` / `write`) **és** a tag saját kódhoszt-bejelentkezésén keresztüli olvasási hozzáférést igényel (az adminokat is beleértve; csak a szerver tulajdonosa mentesül). Ha a kódhoszt nem elérhető, a hozzáférés zárva marad.
+- Az **Átnézés** PR-jóváhagyásokat és -átnézéseket ad hozzá; az **Írás** a fájlszerkesztést, a PR-fejek szinkronizálását, a commitolást, a push-olást, a PR-verem-kezelést és a módosító ügynöki futtatások vezérlését.
+- **A terek a repóikat követik:** egy tér (és üzenetei, naplói, keresési találatai, értesítései és állomásai) csak azoknak a tagoknak látható, akik olvashatják az ahhoz csatolt összes repót. A repó nélküli tér az egész munkaterület számára nyitott.
 
-### Kódmódosításhoz írási jog kell
+## Objektumszintű megosztás
 
-A repótárolási hozzáférésnek három szintje van, és mindegyik tartalmazza az előzőt:
-
-- **read**: a tároló fájljainak, diffjeinek és keresési eredményeinek megtekintése, feltéve hogy a saját forge-bejelentkezése is olvashatja.
-- **review**: a read, plusz a pull requestjein való jóváhagyás, változtatás kérése és a többi átnézési művelet.
-- **write**: a review, plusz a kód módosítása és a tárolóba író ügynökfuttatások indítása. A kód módosítása lefedi a fájlok szerkesztőben való mentését vagy visszavonását, egy worktree szinkronizálását a pull request fejére, a commitolást és push-olást, egy ág közzétételét, valamint azokat a kötegműveleteket, amelyek egy részt kivágnak, kicsekkolnak vagy közzétesznek.
-
-Minden push, amelyet valaki nevében végeznek – akár ő maga, akár egy általa kért ügynökfuttatás –, a push pillanatában ellenőrzi az ő írási jogát azon a tárolón, a GitHubon, a GitLabon és a Bitbucketen egyaránt. Egy stack közzétételekor a stack minden tárolóját ellenőrzi, mielőtt bármelyiket push-olná.
-
-Hiányzó hozzáférésnél a hibaüzenet megnevezi a hiányzó szintet. Olvasási jog nélkül ez az üzenet fogadja: „Nincs olvasási hozzáférésed ehhez a tárolóhoz. A munkaterület adminisztrátora megadhatja.” Olvasási, de írási jog nélkül pedig ez: „Olvashatod ezt a tárolót, de nem módosíthatod. A munkaterület adminisztrátora írási hozzáférést adhat.”
-
-### A terek a tárolóikat követik
-
-Amit az ügynökök a kódról írtak, az a kódot követi. Egy tér tartalma (üzenetei,
-átiratai és eszközkimenetei, keresési eredményei, futtatási naplói, teendői,
-tevékenysége és értesítései) azon tárolók kódját hordozza, amelyeken dolgozik, ezért
-a teret csak az a tag nyitja meg, aki olvasási hozzáféréssel rendelkezik minden
-használt tárolóra, és akinek a saját forge-bejelentkezése mindegyiket olvashatja.
-Ezek a térhez kijelölt tárolók, vagy ha nincs rögzített kijelölés, a munkaterület
-összes tárolója. A tárolók nélkül létrehozott tér minden tag számára nyitott.
-
-Egy tér, amelyet valaki nem nyithat meg, sehol nem jelenik meg számára, a keresést,
-a futtatási naplókat, a teendőket, a tevékenységet és az értesítéseket is beleértve.
-A munkaterület-adminok minden hozzáférést birtokolnak, de a forge-fél alól nem
-mentesülnek; a szerver tulajdonosa viszont igen.
-
-Ha egy beszélgetést mindenkinek olvasnia kell, a teret tárolók nélkül hozza létre,
-vagy csak olyan tárolókkal, amelyeket mindenki olvashat.
-
-## Dokumentumok, mappák és terek megosztása
-
-Egyesével, az adott objektumra vonatkozó szereppel osztanak meg néhány dolgot:
-
-- **Dokumentumok** a létrehozójuk számára magánjellegűek, amíg meg nem osztják őket. A **Megtekintő** olvas, a **Szerkesztő** módosít is, a **Tulajdonos** megoszt és töröl is. Dokumentum megosztható személyekkel, ügynökökkel, csapatokkal vagy a munkaterület minden tagjával.
-- **Oldalsávi mappák** a létrehozójuk számára magánjellegűek, amíg személyeknek vagy az egész munkaterületnek meg nem osztják őket, ugyanazzal a három szereppel. Egy mappa szerepe továbböröklődik a benne lévő terekre (lásd: [Mappa megosztása](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/#mappa-megosztása)).
-- **Egy privát tér** csak a benne ülő személyek számára nyitott. A tulajdonosa hozzáadja a többieket, és törli. A munkaterület-adminisztrátor átadhatja vagy törölheti, de nem olvashatja.
-
-A megosztás nem helyettesíti a tárolórészt: egy tárolókat tartalmazó térhez továbbra is kell az olvasói hozzáférés és a forge-olvasási jog minden tárolóhoz. Ha egy tagot eltávolítanak, az adminisztrátor megnevezi azt, aki átveszi azokat a dokumentumokat, amelyeket csak ő birtokolt.
+- **Dokumentumok és oldalsávi mappák:** magánjellegűek, amíg meg nem osztják őket mint **Megtekintő**, **Szerkesztő** vagy **Tulajdonos** (a mappaszerepek a bele rendezett terekre is kiterjednek, a repó-hozzáférés azonban továbbra is érvényes).
+- **Magán terek:** csak a helyet betöltött tagok férhetnek hozzá. A munkaterület-adminok átrendelhetik vagy törölhetik őket, de nem olvashatják.
 
 ## A szerver tulajdonosa
 
-Aki a szervert beállította, az a szerver **tulajdonosa**. A szerver az első
-indításkor egyszer rögzíti őt, és a hálózaton küldött semmi nem változtatja ezt meg.
-A munkaterület-admin vagy a munkaterület-tulajdonos nem a szerver tulajdonosa:
-bárkinek adható munkaterület, de a szerver gépének egy tulajdonosa van.
+A **szerver tulajdonosa** a rendszer első indításakor egyszer kerül rögzítésre, és a gép feletti irányítást képviseli — a munkaterületi admin vagy munkaterületi tulajdonos *nem* a szerver tulajdonosa. Csak a szerver tulajdonosa tehet az alábbiakat:
 
-**A szerver saját gépén semmi nem fut homokozón kívül, hacsak a szerver tulajdonosa
-nem indította el, vagy nem hagyta jóvá az ilyen típusú hoszt-végrehajtást.**
-Konkrétan csak a szerver tulajdonosa tehet az alábbiakat:
+- Munkaterületeket hozhat létre, gazdagép-shelleket futtathat, megnyithatja a beágyazott vagy natív kódszerkesztőt, illetve a munkaterület-tárolón kívüli mappákban böngészhet.
+- Gazdagép-végrehajtási környezeteket menthet vagy hagyhat jóvá, illetve homokozó nélküli szerveren futtathat ügynököket (`--sandbox off`).
+- Parancsalapú személyes MCP-szervereket adhat hozzá, illetve jóváhagyhat parancs- vagy privát hálózatot használó munkaterületi MCP-szervereket.
+- E-mail-címeket erősíthet meg az SSO-egyeztetéshez, kezelheti a telepítés szintű SSO-t, a szolgáltatókat, az MCP-tokeneket, a Connectet és a teljes telepítés-mentéseket, valamint láthatja és leállíthatja az összes futó ügynöki folyamatot.
 
-- Munkaterület létrehozása. Mindenki más egy képernyőt lát, amely arra kéri, hogy a
-  tulajdonos hozzon létre egyet, vagy egy munkaterület-admin hívja meg.
-- A hoszt shell megnyitása a szerveren futó terminálban. Mindenki más homokozós
-  terminált kap, az ügynökök korlátaival, a munkaterület saját könyvtáraiban.
-- A beágyazott kódszerkesztő megnyitása. A szerver saját felhasználójaként fut, a
-  termináljával, feladataival és bővítményeivel együtt.
-- Pull request vagy egy beszélgetés worktree-jének megnyitása natív szerkesztőben. A
-  szerkesztő a szerver saját képernyőjén, a szerver felhasználójaként indul.
-- Olyan [környezet](/hu-HU/kezikonyv/referencia/kornyezetek/#ki-menthet-definíciót) definíciójának mentése vagy jóváhagyása, amely bármit futtat a hoszton: hoszton való elhelyezés, parancsot futtató ellenőrzés, vagy provisionálási vagy archiválási feladat.
-- Ügynökök futtatása olyan szerveren, amelynek gépén nincs homokozó. Mindenki más
-  futtatásait ott elutasítják, hacsak a tulajdonos nem a `--sandbox off` kapcsolóval
-  indította a szervert, ami minden tag ügynökét korlátozás nélkül futtatja (lásd
-  [Ügynökök homokozó nélküli hoszton](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/#ügynökök-homokozó-nélküli-hoszton)).
-- A munkaterület saját tárhelyén kívül eső tárolómásolat összekapcsolása, a szabály
-  előtt összekapcsolt tároló megerősítése, és a szerver mappáinak böngészése tároló
-  hozzáadásakor (lásd [Tárolók hozzáadása](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/)).
-- A szerveren futó összes ügynökfolyamat megtekintése és leállítása. Mindenki más
-  csak az általa tagként ismert munkaterületekben futó élő ügynökfuttatásokat látja és
-  állítja le.
-- Saját, parancsot futtató MCP-szerver hozzáadása a szerver gépén. Mások saját szervereit URL-en keresztül érik el (lásd: [Saját szerverek](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/#saját-szerverek)).
-- Jóváhagy egy munkaterületi MCP-szervert, amely parancsot futtat a szerver gépén, vagy eléri annak
-  privát hálózatát (lásd: [Munkaterületi szerverek](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/#munkaterületi-szerverek)).
-- Egy személy e-mail-címének megerősítése, hogy az egyszeri bejelentkezés
-  párosíthassa (lásd [OpenID Connect-szolgáltató csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc/#hogyan-párosulnak-a-bejelentkezések-a-meglévő-fiókokhoz)).
-- Telepítésszintű beállítások módosítása: SSO, szolgáltatói hitelesítő adatok, az MCP-végpont és annak tokenje, modellkezelés, Connect és a teljes telepítés mentései.
+## Egyszeri bejelentkezés (SAML 2.0 és OIDC)
 
-## Az auditnapló
+Mindkét protokoll **böngésző-közvetített** (az IdP-nek nem kell elérnie a szerverét; csak a SCIM-hívások érkeznek befelé), és szabványos eszköz-hitelesítő adatot állít ki:
 
-Minden védelmi szabálydöntés, **az engedélyezés és az elutasítás is**, egy munkaterületenként hash-láncolt naplóhoz íródik hozzá, amely a **Beállítások → Munkaterület → Ügynökjogosultságok** helyen **Jogosultsági napló** néven jelenik meg. Minden bejegyzés rögzíti, ki cselekedett, akinek a nevében eljárt, a műveletet, a döntést és **a döntést meghozó szabályt**, így arra is választ ad, hogy „mit tett valójában ez az ügynök, és ki engedélyezte?”, nem csak arra, hogy „mit tiltottunk le?”.
+- **Ellenőrzés:** a SAML ellenőrzi az IdP aláírását, a közönséget, a célt, az érvényességi ablakot és az ismétlés elleni védelmet (az IdP által kezdeményezett, előzetes kérés nélküli válaszok alapértelmezésben ki vannak kapcsolva). Az OIDC a követeléseket közvetlenül a token-végponttól kéri le TLS-en keresztül.
+- **Alanyrögzítés:** az első bejelentkezés rögzíti a megváltoztathatatlan azonosítót (`issuer` + NameID / `sub`). A későbbi, másik alanytól származó, újrahasznosított e-mail-címmel történő bejelentkezéseket elutasítja. A meglévő fiókok csak akkor egyeznek, ha *mindkét* fél, az IdP és a Control Center is igazolja az e-mail-címet.
+- **SCIM és csoporttérképezés:** a csoport-szerepkör leképezés bejelentkezéskor fut (az SSO soha nem adhat `owner` szerepkört). A SCIM-deprovisionálás azonnal visszavonja az összes munkamenetet, eltávolítja a tagságokat, és a fiókot inaktívnak jelöli (a munkaterület-tulajdonosokat elutasítja).
 
-A bejegyzések láncot alkotnak: mindegyik hash-e lefedi az előzőét, így bármely sor szerkesztése, törlése vagy átrendezése megtöri az összes utána következő hash-t. A **Lánc ellenőrzése** újraszámítja a teljes láncot, és megnevezi az első láncszemet, amely nem állja meg a próbát.
+## Két manipulációt jelző auditnapló
 
-A napló 180 napig marad meg. A régebbi bejegyzéseket egy ellenőrzőpont (checkpoint) helyettesíti, amely az utoljára eltávolított bejegyzés hash-ét hordozza, így a megmaradt rész továbbra is ellenőrizhető.
-
-### Az auditnapló
-
-A **Beállítások → Szerver → Auditnapló** más kérdésre válaszol: ki mit változtatott meg, hol, és hogyan zárult. Egy táblázatban két naplót olvas. A szerver tulajdonosa a szerver saját műveleteit látja (szerverbeállítások, SSO, mentések és hasonlók), amelyek a paramétereik nevével, de soha nem azok értékével kerülnek rögzítésre. Minden munkaterület-adminisztrátor azon munkaterületek tevékenységét látja, amelyeket igazgat. Szűrhet a **Felhasználó**, a **Munkaterület**, az **Eredmény** (**Sikeres**, **Tiltva**, **Sikertelen**) és az **Idő** szerint, vagy kereshet; az elutasítások **Tiltva** állapotként jelennek meg. Az oldalt csak a szerver tulajdonosa és a munkaterület-adminisztrátorok látják.
-
-## Kapcsolódó fogalmak
-
-- [Védelmi szabályok](/hu-HU/kezikonyv/fogalmak/korlatok/): mit tehet egy ügynök, és az egyes döntések mögötti szabályok
-- [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/): mi tartja fenn az ügynökfuttatást a szerver gépén
-- [Munkaterületek](/hu-HU/kezikonyv/fogalmak/munkateruletek/): az a határ, amelyen belül minden szerep és hozzáférés él
+- **Jogosultsági auditnapló** (**Beállítások → Munkaterület → Ügynöki jogosultságok**): minden korlátdöntés (engedélyezés és elutasítás) hash-láncolt naplója, amely megmutatja a szereplőt, a műveletet, a döntést és a döntő szabályt. A **Lánc ellenőrzése** felderíti a bármilyen szerkesztést vagy törlést; **180 napig** őrzik, ellenőrző pont hash-ekkel.
+- **Auditnapló** (**Beállítások → Szerver → Auditnapló**): a szerver tulajdonosa a szerverműveleteket látja (csak az argumentumneveket, értékeket nem); a munkaterület-adminok a munkaterületi tevékenységet. Szűrés: **Felhasználó**, **Munkaterület**, **Eredmény** és **Idő** szerint.
 
 ## Kapcsolódó útmutatók
 
-- [Tagok kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/tagok-kezelese/): szerepek és tárolóhozzáférés
-- [Dokumentumok és vásznak írása](/hu-HU/kezikonyv/gyakorlati-utmutatok/dokumentumok/#dokumentum-megosztása): dokumentum megosztása
-- [Korlátok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/)
+- [Tagok és munkaterület-hozzáférés](/hu-HU/kezikonyv/gyakorlati-utmutatok/tagok-kezelese/)
+- [Egyszeri bejelentkezés (SSO és SCIM)](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc/)
+- [Korlátok és homokozói szabályzatok](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/)
+
+## Kapcsolódó fogalmak
+
+- [Munkaterületek és többszereplős működés](/hu-HU/kezikonyv/fogalmak/munkateruletek/)
+- [Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)

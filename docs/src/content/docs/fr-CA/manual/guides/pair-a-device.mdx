@@ -1,53 +1,44 @@
 ---
-title: Associer un appareil
-description: Associez votre téléphone (ou un second navigateur ou poste de bureau) à votre serveur Control Center pour suivre la flotte à distance.
+title: Application téléphone et association d'appareils
+description: Associez votre téléphone avec un code QR, activez les alertes, et approuvez les actions, discutez et examinez les PR en déplacement.
 slug: fr-CA/manuel/guides/associer-appareil
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Associez un téléphone, un second navigateur ou une autre application de bureau à votre serveur. Consultez [Contrôle à distance et mobile](/fr-CA/manuel/concepts/controle-a-distance/) pour savoir comment fonctionne le lien et quel est son modèle de sécurité.
+Associez votre téléphone, un second navigateur ou un autre poste de bureau depuis **Paramètres → Vous → Vos appareils** (une application de bureau ou web est requise ; un téléphone associé ne peut ni associer ni révoquer des appareils).
 
-## Prérequis
+Rien n'a besoin d'être installé sur votre téléphone : le code QR ouvre l'application web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) ou votre `cc-remote` auto-hébergé).
 
-- Un client de bureau ou web connecté à votre serveur, et un espace de travail configuré. Un téléphone associé ne peut ni associer ni révoquer d’autres appareils.
-- Le serveur joignable depuis l’appareil que vous associez. Sur le même réseau, cela fonctionne d’emblée ; à distance, le relais transporte le trafic. Si le panneau répond **Inaccessible** au lieu d’afficher un code QR ou des justificatifs, publiez d’abord un chemin : **Partager ce serveur** dans **Paramètres → Serveur → Connexion et état**, ou l’option `--public-url` du serveur (voir [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serveur-sans-interface/)).
-- Pour un téléphone : rien à installer. Le code QR ouvre l’application web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) par défaut, ou votre propre copie issue de l’image `cc-remote`).
+## Associer un appareil
 
-## Étape 1 : Ouvrir le panneau d’appairage
+1. Ouvrez **Paramètres → Vous → Vos appareils** et cliquez sur **Associer un nouveau client**.
+2. Saisissez une étiquette (par exemple `My phone`), choisissez **Téléphone**, **Navigateur web** ou **Application de bureau**, puis cliquez sur **Associer**.
+   - **Téléphone :** scannez le code QR (ou copiez le lien). Confirmez **Se connecter à ce serveur ?** après avoir vérifié l'empreinte.
+   - **Navigateur / application de bureau :** ouvrez le lien ou collez-le dans **Coller un lien d’appairage** (ou saisissez l'identifiant de l'appareil et la clé d'appairage).
+3. Si le panneau indique **Inaccessible**, activez **Partager ce serveur** sous **Paramètres → Serveur → Connexion et état** ou définissez `--public-url` sur `cc_server`.
 
-Ouvrez **Paramètres → Vous → Vos appareils**. Elle affiche les clients associés à votre compte sur ce serveur.
-
-## Étape 2 : Associer un nouveau client
-
-Cliquez sur **Associer un nouveau client** dans l’en-tête de la page,
-donnez-lui un libellé (p. ex. « Mon téléphone »), choisissez le type —
-**Navigateur web**, **Application de bureau** ou **Téléphone** — et cliquez sur
-**Associer**.
-
-- Pour un **téléphone**, un code QR apparaît. Scannez-le avec l’appareil photo du téléphone, ou copiez le lien et ouvrez-le dans n’importe quel navigateur. Il pointe l’application Remote vers votre serveur et transporte le justificatif.
-- Pour un **navigateur** ou un **poste de bureau**, copiez plutôt le lien affiché (ou l’identifiant de l’appareil et la clé d’appairage) dans le nouveau client. Ouvrez le lien dans un navigateur, ou collez-le dans **Coller un lien d’appairage** dans l’application de bureau.
-
-Le téléphone demande **Se connecter à ce serveur ?** avant d’enregistrer quoi que ce soit. Vérifiez l’empreinte du serveur auprès d’une source fiable avant de confirmer.
-
-:::caution[Un code QR scanné accorde l’accès immédiatement]
-Il n’y a aucune étape d’approbation : un appareil créé est actif dès sa création. Traitez le code QR et la clé d’appairage comme un mot de passe, et révoquez tout ce que vous n’aviez pas l’intention de distribuer.
+:::caution[Traitez les liens d'appairage comme des mots de passe]
+Un code QR scanné accorde immédiatement l'accès, sans approbation supplémentaire. Les identifiants expirent après **30 jours**. Utilisez **Renommer** ou **Révoquer** (cela met fin aux sessions actives en quelques secondes) sous **Paramètres → Vous → Vos appareils**.
 :::
 
-Pour utiliser le téléphone par la suite, voir [Utiliser Control Center sur votre téléphone](/fr-CA/manuel/guides/utiliser-telephone/).
+## Utiliser l'application téléphone (Remote)
 
-## Gérer les appareils associés
+Ajoutez la page à l'**écran d'accueil** de votre téléphone depuis le menu du navigateur (requis sur iOS et iPadOS pour les notifications). Le téléphone change d'espace de travail indépendamment de votre poste de bureau et ne dispose d'aucun terminal, éditeur ni rig.
 
-Depuis **Paramètres → Vous → Vos appareils**, vous pouvez **Renommer** un appareil ou **Révoquer** un appareil dont vous ne vous fiez plus, comme un téléphone perdu. La révocation coupe sa session active en quelques secondes et ne peut pas être annulée ; associez de nouveau l’appareil pour le rétablir.
+Onglets du bas : **Boîte de réception**, **Tickets**, **Discussion**, **PR**, **Calendrier** et **Nouvelles**.
 
-Les identifiants expirent 30 jours après leur émission, qu’ils aient été créés ici ou avec `cc_server pair`. Associez de nouveau l’appareil pour en obtenir un nouveau.
+- **Activer les notifications :** touchez l'icône des réglages → **Notifications en arrière-plan → Activer les notifications**, puis choisissez les catégories (**Agents**, **Messages**, **Tickets**, **Pull requests**, **Calendrier**, **Machines**). Utilisez **Suspendre les alertes sur cet appareil** pour les couper temporairement. Les alertes n'incluent pas le texte des messages et exigent HTTPS.
+- **Boîte de réception :** répondez aux cartes **Approbation requise** (**Approuver**, **Refuser** ou **Approuver pour 8 heures**), répondez aux cartes **Question pour vous**, corrigez les identifiants bloqués et accédez aux PR.
+- **Discussion :** lisez et démarrez des conversations, envoyez des pièces jointes, mettez en file d'attente, réordonnez, modifiez et orientez les messages (**Orienter maintenant**), et contrôlez les exécutions (**Arrêter l'exécution**, **Suspendre au prochain tour**, **Reprendre**, **Progression et contexte**).
+- **Tickets et PR :** créez, mettez à jour et assignez des tickets ; lisez les diffs de PR, laissez des commentaires en ligne, répondez aux fils, approuvez ou demandez des modifications, et fusionnez.
+- **Menu des réglages :** ouvre aussi **Plans** (approuver tout le plan ou des étapes choisies), **Objectifs supervisés** (lancer des planifications **Répéter**), **Planifications**, **Autorisations et audit**, **Connexions et identifiants**, et **Déconnecter cet appareil**.
 
 ## Guides connexes
 
-- [Utiliser Control Center sur votre téléphone](/fr-CA/manuel/guides/utiliser-telephone/)
-- [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serveur-sans-interface/) : rendre le serveur joignable d’abord
-- [Se connecter à un serveur distant](/fr-CA/manuel/guides/connecter-serveur-distant/) : y pointer un client complet
+- [Auto-héberger un serveur et des travailleurs de flotte](/fr-CA/manuel/guides/executer-serveur-sans-interface/)
+- [Boîte de réception, notifications et fil d'actualité](/fr-CA/manuel/guides/trier-boite-de-reception/)
 
 ## Concepts connexes
 
-- [Contrôle à distance et mobile](/fr-CA/manuel/concepts/controle-a-distance/)
-- [Déploiement et clients](/fr-CA/manuel/concepts/deploiement/)
+- [Mobile, ponts de discussion et accès à distance](/fr-CA/manuel/concepts/controle-a-distance/)
+- [Architecture et déploiement](/fr-CA/manuel/concepts/architecture/)

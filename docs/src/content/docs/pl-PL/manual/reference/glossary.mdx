@@ -1,8 +1,8 @@
 ---
 title: Słownik
-description: Definicje kluczowych pojęć używanych w Control Center.
+description: Proste definicje kluczowych pojęć używanych w Control Center.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/slownik
-sourceHash: bd3739564c317365787770080b714b956a0a66b9
+sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,78 +12,78 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Obszar roboczy", "Najwyższy poziom izolacji: jego agenci, repozytoria, przestrzenie, dokumenty, zgłoszenia, pamięć i potoki żyją we własnej bazie danych, dlatego nic w jednym obszarze roboczym nie jest widoczne w innym. Każdy adres w aplikacji zaczyna się od /workspaces/<id>."],
-["Właściciel serwera", "Osoba, która skonfigurowała serwer. Tylko ona tworzy obszary robocze i uruchamia cokolwiek na maszynie serwera poza piaskownicą; administrator obszaru roboczego nie jest właścicielem serwera."],
-["Rola w obszarze roboczym", "Co członek może robić w obszarze roboczym: właściciel, administrator, członek, przeglądający lub gość. Dostęp przyznaje członkostwo, a nie sparowane urządzenie."],
-["Uprawnienie do repozytorium", "Dostęp członka do jednego repozytorium w obszarze roboczym: brak, odczyt, przegląd lub zapis. Właściciele i administratorzy mają zapis; pozostali członkowie zaczynają bez dostępu, więc członkostwo nigdy nie otwiera kodu, którego host kodu by im nie pokazał."],
-["Nazwa użytkownika", "Nazwa, którą wybierasz dla siebie na serwerze, używana do wzmianek (@). Nie jest loginem w GitHubie ani u innego dostawcy."],
-["Połączone konta", "Własne logowania do GitHuba, GitLaba, Bitbucketa, Linear, Google Calendar i Slacka, w Ustawienia → Ty → Profil. Należą do konkretnej osoby, a nie do obszaru roboczego."],
-["Host kodu", "Usługa hostująca kod: GitHub, GitLab lub Bitbucket Cloud. Host każdego repozytorium jest odczytywany z jego zdalnego origin, a jeden obszar roboczy może zawierać repozytoria na wszystkich trzech."],
-["Repozytorium", "Lokalna kopia Gita zarejestrowana w jednym obszarze roboczym. Jej zdalny origin musi wskazywać na obsługiwany host kodu; zarejestrowanie tej samej kopii w drugim obszarze roboczym tworzy drugie, niezależne repozytorium."],
-["Izolowany katalog roboczy", "Kopia repozytorium, w której pracuje przestrzeń, na własnej gałęzi. Agenci i użytkownicy edytują kopię; katalog źródłowy nigdy nie jest zmieniany."],
-["Graf kodu", "Indeks symboli repozytorium i powiązań między nimi, używany do wyszukiwania w kodzie, zapytań o wpływ oraz grupowania plików pull requesta do przeglądu."],
-["Tożsamość commitów", "Na czyje nazwisko są tworzone commity przez Control Center. Praca rozpoczęta przez użytkownika jest commitowana na jego nazwisko, podpisana, jeśli ustawiono klucz podpisu; praca, o którą nikt nie prosił, na przykład harmonogram, jest commitowana jako bot Control Center."],
-["Klucz podpisu commitów", "Własny klucz podpisu SSH, tworzony i przechowywany przez serwer w Ustawienia → Ty → Commity. Podpisuje wyłącznie commity danej osoby; jego część publiczną dodaje się do konta w hoście kodu."],
-["Przestrzeń", "Miejsce, w którym osoby i agenci pracują razem nad jednym tematem, z izolowanymi katalogami roboczymi, które współdzielą jej rozmowy."],
-["Folder paska bocznego", "Folder obszaru roboczego grupujący przestrzenie na pasku bocznym. Jest prywatny, dopóki nie zostanie udostępniony, a rola, którą nadaje (przeglądający, edytujący lub właściciel), przechodzi na przestrzenie umieszczone w nim."],
-["Rozmowa", "Jeden strumień wiadomości w przestrzeni, z własną historią i trybem. Przestrzeń może mieć kilka rozmów i żadna z nich nie jest główna."],
-["Wątek", "Rozmowa zakotwiczona w jednej wiadomości innej rozmowy w tej samej przestrzeni, zaczynająca się od nowego kontekstu agenta. Wątki się nie zagnieżdżają."],
-["Tryb", "Sposób działania agenta w rozmowie: Agent, Plan lub Orkiestruj, ustawiany dla każdej rozmowy. Agenci recenzenci działają w trybie przeglądu tylko do odczytu."],
-["Dokument", "Strona Markdown w Dokumentach obszaru roboczego, z podstronami, historią i edycją na żywo. Jest prywatna dla twórcy, dopóki nie zostanie udostępniona, a agenci widzą tylko dokumenty udostępnione im."],
-["Tablica", "Dokument typu tablica do rysowania, kształtów, strzałek i tekstu, udostępniany jak każdy inny dokument."],
-["Podążanie, sterowanie i przejęcie", "Podążanie pokazuje widok innej osoby, dopóki nie opuści się tego widoku. Sterowanie przekierowuje działającego agenta z rozmowy. Przejęcie wstrzymuje agenta na granicy tury, aby można było edytować jego katalog roboczy, a następnie oddać mu pracę."],
-["Agent", "Pracownik AI w jednym obszarze roboczym, z nazwą, instrukcjami, umiejętnościami, adapterem i modelem."],
-["Adapter", "Runner, który wykonuje tury agenta: Control Center (wbudowany), który wywołuje dostawców modeli bezpośrednio, albo Claude Code. Dostawcy tacy jak Anthropic, OpenAI czy Cursor podłączają się do wbudowanego adaptera."],
-["Pula kont", "Dwa lub więcej kont jednego dostawcy albo dla Claude Code, między którymi uruchomienia się rotują: przypisane, rotacyjnie lub jedno naraz. Konto z wyczerpanym limitem jest pomijane, dopóki limit się nie odnowi."],
-["Umiejętność", "Wielokrotnego użytku pakiet instrukcji, który agent wczytuje, gdy go potrzebuje. Umiejętność zainstalowana z GitHuba jest przypięta do commita, a każda instalacja najpierw przechodzi skan."],
-["Zespół", "Stała grupa agentów z liderem. Zgłoszenie przypisane do zespołu trafia do jego lidera."],
-["Uruchomienie", "Jedno wykonanie agenta, od promptu do końca, z własnym logiem, kosztem i transkrypcją."],
-["Wybudzenie", "Trwałe żądanie uruchomienia lub kontynuowania uruchomienia agenta, z powodem i osobą, w imieniu której działa. Każde uruchomienie, które serwer zaczyna bez wpisywania przez kogokolwiek, zaczyna się jako wybudzenie; wybudzenia przetrwają restart."],
-["Harmonogram", "Reguła, która budzi agenta o określonej porze, w odstępach czasu, według crona albo we własnym tempie, z końcem, limitem uruchomień i limitem kosztów. Tworzony poleceniami /loop, /schedule albo w Ustawienia → Obszar roboczy → Harmonogramy."],
-["Obserwacja", "Reguła, która budzi agenta, gdy coś się wydarzy: zakończą się sprawdzenia pull requesta, dostanie recenzję albo zostanie scalony, zakończy się zadanie środowiska, rozstrzygnie się zgłoszenie albo zakończy się uruchomienie potoku."],
-["Cel", "Praca, do której agent wraca raz za razem, uruchomienie po uruchomieniu, aż sprawdzenia i recenzja tylko do odczytu potwierdzą, że jest skończona, albo osoba ją zamknie. Uruchamiany poleceniem /goal."],
-["Pytanie", "Pytanie jednego agenta do agenta równorzędnego, zapisane przed dostarczeniem i wymienione w przestrzeni w sekcji Pytania. Pytający zostaje wybudzony raz, z odpowiedzią albo z powodem, dlaczego jej nie ma."],
-["Propozycja usprawnienia", "Zmiana pamięci, polityki, notatki agenta lub umiejętności, którą recenzja proponuje po zweryfikowanym celu albo przy /refine. Nic się nie zmienia, dopóki osoba jej nie zaakceptuje."],
-["Pamięć", "Czego obszar roboczy się nauczył: fakty wraz ze źródłami oraz polityki, którymi podążają agenci. Agenci ją przeszukują; przegląda się ją w Ustawienia → Obszar roboczy → Pamięć."],
-["Plan Studio", "Edytor planu: jego kroki jako graf, z szacunkami kosztu, czasu i ryzyka, edytowany i zatwierdzany, zanim cokolwiek zostanie uruchomione."],
-["Orkiestracja", "Duże zlecenie, które agent rozbija na plan zgłoszeń i ról. Gdy osoba zatwierdzi plan, uruchamia się jako potok."],
-["Potok", "Przepływ pracy złożony z kroków (uruchomienia agentów, skrypty, warunki), zdefiniowany raz i uruchamiany ręcznie, na wyzwalaczu albo według harmonogramu. Każdy start jest uruchomieniem."],
-["Klasa akcji", "Rodzaj skutku wywołania narzędzia, na przykład usunięcie pliku, wysłanie zmian, otwarcie pull requesta albo uruchomienie na hoście. Zabezpieczenia decydują dla każdej klasy, czy pozwolić, zapytać o zgodę czy odmówić."],
-["Stała zgoda", "To, co zostawia przycisk Zatwierdź na 8 godzin na karcie zgody: ta sama wąska akcja (gałąź, katalog, host, polecenie lub narzędzie) jest dozwolona bez pytania, aż wygaśnie. Cofa się ją w Ustawienia → Obszar roboczy → Uprawnienia agentów."],
-["Pokrętło autonomii", "Ustawienie dla przestrzeni i agenta: Tylko proponuj, Działaj po zatwierdzeniu lub Działaj swobodnie. Dostosowuje zabezpieczenia tego agenta w tej przestrzeni."],
-["Piaskownica", "Ograniczenie na poziomie systemu wokół poleceń agenta: Seatbelt w macOS, bubblewrap w Linuksie i WSL2. Tam, gdzie serwer go nie ma, uruchamiają się tylko uruchomienia właściciela serwera."],
-["Brama uruchomienia agenta", "Endpoint serwera, przez który przechodzą pushe GitHuba agenta i jego pobrania własnych repozytoriów. Sprawdza każdy push względem zabezpieczeń i wysyła go tokenem, którego agent nigdy nie posiada."],
-["Rig", "Jednorazowa maszyna, którą agent steruje na żywo, a którą można obserwować lub przejąć: przeglądarka, pulpit Linux, emulator Androida, iOS Simulator albo zamknięty terminal."],
-["Obudowa", "Granica rigu opartego na maszynie VM: własne jądro, jednorazowy dysk i sieć domyślnie blokująca ruch. Rigi mobilne są jednorazowe, ale korzystają z sieci hosta."],
-["Środowisko", "Definicja stosu, który przestrzeń może uruchomić dla swojego katalogu roboczego w obszarze roboczym (usługi, procesy, zadania i narzędzia), na hoście lub w rigu. Definiowane w Ustawienia → Obszar roboczy → Środowiska."],
-["Tryb kodu", "Narzędzie repl, które uruchamia skrypt w JavaScripcie wywołujący pozostałe narzędzia uruchomienia i zwraca tylko to, czego agent potrzebuje. Każde uruchomienie je ma, gdy serwer może uruchamiać skrypty; limity ustawia Ustawienia → Obszar roboczy → Tryb kodu."],
-["Narzędzie bezpośrednie", "Narzędzie, które uruchomienie wywołuje po nazwie, z jego schematem w każdym żądaniu: narzędzia plikowe i powłoki, ask_user, task, todo_write, search_memory, send_message oraz własne czasowniki trybu."],
-["Narzędzie tylko w skrypcie", "Narzędzie spoza zestawu bezpośredniego, do którego uruchomienie sięga tylko ze skryptu, więc jego opis nigdy nie trafia do modelu. Gdy serwer nie może uruchamiać skryptów uruchomienia, ładuje się dopiero przy pierwszym użyciu."],
-["Wywołanie zagnieżdżone", "Wywołanie narzędzia wykonane przez skrypt. Przechodzi przez ten sam filtr trybu, zabezpieczenia i zgody co wywołanie bezpośrednie."],
-["Runner trybu kodu", "cc_codemode, dołączony do serwera program, który uruchamia jeden skrypt po wcześniejszym zablokowaniu się. Serwer nie startuje bez niego."],
-["Wykonanie kodu", "Zapis jednego skryptu: jego kod źródłowy, wyjście, limity i każde wywołanie narzędzia, które wykonał, wymieniany w Obserwowalność → Wykonania kodu."],
-["Skrzynka", "Strona startowa obszaru roboczego: pull requesty według etapu recenzji oraz wszystko inne, co czeka na osobę."],
-["Przestrzeń recenzji", "Jedna przestrzeń, za którą stoi recenzja AI pull requesta, wyewidencjonowana na najnowszym commicie pull requesta. Każdy recenzent zgłasza tam swoje ustalenia."],
-["Ustalenie", "Jeden problem zgłoszony przez recenzenta AI (zapisany jako węzeł recenzji), z rodzajem, wagą, plikiem i wierszem, pewnością i opcjonalnie poprawką. Werdykt wylicza się z ustaleń, a nie z prozy."],
-["Waga", "Jak istotne jest ustalenie: Krytyczne, Główne, Drobne, Trywialne lub Informacyjne. Narzędzia przyjmują ją jako priorytet od P0 (Krytyczne) do P3 (Trywialne i Informacyjne)."],
-["Gotowe do konsensusu", "Ustalenie potwierdzone przez innego recenzenta. Agent nie może potwierdzić własnego."],
-["Poziom recenzji", "Jak dokładnie przebiega recenzja: lekki (jeden recenzent), zrównoważony (domyślny) lub dokładny (wszyscy recenzenci, nic nie jest obniżane). Nigdy nie usuwa ustaleń."],
-["Oś recenzji", "Jeden tor oceny recenzji: poprawność, bezpieczeństwo, luka w testach, wydajność, wygląd lub kontrakt API. Nieudana bramkowana oś może tylko zaostrzyć werdykt."],
-["Werdykt", "Wynik recenzji: Ship, Hold lub Block. Krytyczne ustalenie, utrzymane przy pewności 70% lub wyższej, daje Block; każde inne krytyczne lub główne ustalenie daje Hold."],
-["Zgłoszenie", "Jednostka pracy, lokalna lub zsynchronizowana z Linear, GitHub Issues, Jira Cloud lub ClickUp, z hierarchią, linkami i przypisanym, którym może być osoba, agent lub zespół."],
-["Projekt", "Lokalna grupa zgłoszeń z własnym przeglądem i postępem. Nie jest synchronizowana z dostawcą systemu zgłoszeń."],
-["Spotkanie", "Nagranie transkrybowane na komputerze użytkownika, z rozróżnionymi mówcami i podsumowaniem notatek, zadań i decyzji."],
-["Profil głosu", "Zapisany głos, który rozpoznaje mówcę w nagraniach w jednym obszarze roboczym."],
-["Wydarzenie kalendarza", "Wpis zsynchronizowany z podłączonego kalendarza Google. Spotkanie to nagranie; wydarzenie to termin, do którego może należeć."],
-["cc_server", "Bezgłowy serwer, który jest właścicielem danych i uruchamia agentów, potoki i resztę. Aplikacje desktopowa, webowa i telefonu tylko wyświetlają to, co serwer udostępnia."],
-["Aplikacja desktopowa", "Aplikacja dla macOS, Windows i Linux. Uruchamia własny serwer albo łączy się z serwerem działającym gdzie indziej."],
-["Aplikacja na telefon", "Klient telefonu, sparowany z serwerem kodem QR. Łączy się z serwerem bezpośrednio lub przez przekaźnik szyfrowany end-to-end i może robić mniej niż aplikacja desktopowa."],
-["Przekaźnik", "Pośrednik, który przenosi ruch sparowanego urządzenia, gdy nie może dotrzeć do serwera bezpośrednio. Przekazuje wyłącznie zapieczętowane ramki i nie może ich odczytać."],
-["Węzeł floty", "cc_worker, maszyna, która pobiera zadania z serwera i je wykonuje. Nie przechowuje własnych danych."],
-["Control Center Connect", "Opcjonalna usługa, która prowadzi logowania do dostawców (GitHub, Google, Linear, Slack) dla serwerów, które nie rejestrują własnych aplikacji: hostowana przez Control Center, samodzielnie hostowana albo wyłączona. Nigdy nie widzi zawartości repozytoriów."],
-["Ścieżka logowania", "Logowanie w przeglądarce u jednego dostawcy: github, google, linear, linear_app lub slack. Działa na własnej aplikacji albo na Connect, zależnie od wybranej opcji, i nigdy nie przechodzi na drugą."],
-["Identyfikator instalacji", "Tożsamość serwera wobec jednego Connect, który dopuszcza serwery według tego identyfikatora. Rotacja klucza instalacji zmienia go i wylogowuje wszystkich z Connect."],
-["Zestaw testów ewaluacyjnych", "Test zachowania agenta w obszarze roboczym: prompt, docelowy agent i tryb oraz oceniający. Z każdym obszarem roboczym dostarczanych jest pięć zestawów startowych; lista znajduje się w Obserwowalność → Jakość."],
+["Obszar roboczy", "Odrębny obszar projektu z własną bazą danych dla agentów, repozytoriów, przestrzeni, dokumentów, zgłoszeń, pamięci i potoków. Adresy w aplikacji zaczynają się od /workspaces/<id>."],
+["Właściciel serwera", "Osoba, która jako pierwsza skonfigurowała serwer. Tylko ona tworzy obszary robocze oraz zatwierdza lub uruchamia wykonanie na maszynie hosta poza piaskownicą (różni się od administratora obszaru roboczego)."],
+["Rola w obszarze roboczym", "Poziom uprawnień członka w obszarze roboczym: właściciel, administrator, członek, przeglądający lub gość."],
+["Uprawnienie do repozytorium", "Dostęp do repozytorium w obszarze roboczym: brak, odczyt, recenzja lub zapis. Dostęp do kodu nadal wymaga odczytu na własnym logowaniu do hosta kodu."],
+["Nazwa użytkownika", "Twój uchwyt na serwerze, używany do wzmianek @ (osobny od loginu w GitHubie lub u innego dostawcy)."],
+["Połączone konta", "Twoje osobiste logowania do GitHuba, GitLaba, Bitbucketa, Linear, Kalendarza Google i Slacka w Ustawienia → Ty → Profil."],
+["Host kodu", "Usługa hostująca kod: GitHub, GitLab lub Bitbucket Cloud. Host każdego repozytorium jest odczytywany z jego zdalnego origin."],
+["Repozytorium", "Kopia robocza Gita zarejestrowana w jednym obszarze roboczym. Zarejestrowanie tego samego folderu w dwóch obszarach roboczych tworzy dwie niezależne kopie."],
+["Izolowany katalog roboczy", "Osobna kopia i gałąź repozytorium należąca do przestrzeni. Lokalny checkout nigdy nie jest zmieniany."],
+["Graf kodu", "Indeks symboli i powiązań wywołań używany do wyszukiwania w kodzie, analizy wpływu oraz grupowania zestawów do przeglądu PR."],
+["Tożsamość commitów", "Praca rozpoczęta przez Ciebie jest commitowana na Twoje nazwisko (podpisana, jeśli skonfigurowano); automatyzacja działająca bez nadzoru commituje jako bot Control Center."],
+["Klucz podpisu commitów", "Klucz podpisu SSH wygenerowany i przechowywany na serwerze w Ustawienia → Ty → Commity, którym podpisujesz commity na GitHubie lub GitLabie."],
+["Przestrzeń", "Miejsce, w którym osoby i agenci współpracują nad jednym tematem, współdzieląc izolowane kopie repozytoriów między swoimi rozmowami."],
+["Folder paska bocznego", "Folder obszaru roboczego grupujący przestrzenie na pasku bocznym. Jest prywatny, dopóki nie zostanie udostępniony; role folderu przechodzą na przestrzenie w nim umieszczone."],
+["Rozmowa", "Strumień wiadomości w przestrzeni, z własną historią i trybem."],
+["Wątek", "Rozmowa niezagnieżdżona, zakotwiczona w jednej wiadomości innej rozmowy, zaczynająca się od świeżego kontekstu agenta."],
+["Tryb", "Zachowanie w ramach rozmowy: Agent (zapis), Plan (tylko do odczytu), Orkiestruj (tylko do odczytu) lub ustawiana przez system Recenzja (tylko do odczytu)."],
+["Dokument", "Strona Markdown z podstronami, historią i edycją na żywo. Jest prywatna, dopóki nie zostanie udostępniona osobom, agentom lub obszarowi roboczemu."],
+["Tablica", "Dokument typu tablica do rysowania z kształtami, strzałkami, rysunkami, osadzonymi multimediami i tekstem, udostępniany jak każdy inny dokument."],
+["Podążanie, sterowanie i przejęcie", "Podążanie odzwierciedla ekran współpracownika. Sterowanie przekazuje działającemu agentowi wskazówki. Przejęcie wstrzymuje uruchomienia, abyś mógł bezpiecznie edytować katalog roboczy."],
+["Agent", "Pracownik AI w obszarze roboczym, z nazwą, instrukcjami, umiejętnościami, adapterem i modelem."],
+["Adapter", "Runner, który wykonuje agenta: Control Center (built-in) lub Claude Code."],
+["Pula kont", "Wiele logowań do jednego dostawcy albo do Claude Code, rotowanych jako przypisane, rotacyjnie lub jedno naraz."],
+["Umiejętność", "Wielokrotnego użytku zestaw instrukcji, skanowany i przypinany do commita przy instalacji z GitHuba (lub wczytywany z folderu umiejętności repozytorium)."],
+["Zespół", "Nazwana grupa agentów z liderem. Zgłoszenia przypisane do zespołu budzą jego lidera."],
+["Uruchomienie", "Jedno wykonanie agenta od promptu do końca, z własną transkrypcją, logiem i kosztem."],
+["Wybudzenie", "Trwałe żądanie w bazie danych, aby uruchomić lub kontynuować uruchomienie agenta o czasie lub przy zdarzeniu; przetrwa restarty serwera."],
+["Harmonogram", "Reguła budząca agenta w interwale, według cron, o czasie lub po samodzielnie ustalonym opóźnieniu, z limitami uruchomień i kosztów."],
+["Obserwacja", "Reguła budząca agenta, gdy zaktualizuje się sprawdzenie, recenzja lub scalenie PR-a, zadanie środowiska, zgłoszenie albo uruchomienie potoku."],
+["Cel", "Praca, do której agent wraca w ograniczonych uruchomieniach, aż sprawdzenia i recenzja potwierdzą jej ukończenie albo osoba ją zamknie."],
+["Pytanie", "Śledzone pytanie do agenta-partnera w Ogólne → Pytania; budzi pytającego agenta raz, z wynikiem."],
+["Propozycja usprawnienia", "Sugerowana zmiana pamięci, polityki, notatki agenta lub umiejętności, wygenerowana po zweryfikowanym celu lub przy /refine. Wymaga akceptacji człowieka."],
+["Pamięć", "Wiedza w zakresie obszaru roboczego: wyszukiwalne fakty, aktywne polityki wstrzykiwane zawsze oraz prywatne notatniki agentów."],
+["Plan Studio", "Wizualny edytor grafów do sprawdzania, szacowania, porównywania, edycji i zatwierdzania planów oraz playbooków."],
+["Orkiestracja", "Duży cel rozbity na role, podzgłoszenia i etap syntezy. Zatwierdzenie zamienia go deterministycznie w potok."],
+["Potok", "Wielokrotnego użytku przepływ pracy DAG z uruchomień agentów, skryptów, routerów i zatwierdzeń, uruchamiany ręcznie lub automatycznie."],
+["Klasa akcji", "Jedna z 18 zamkniętych kategorii skutków (na przykład gitPush lub fileDelete), które zabezpieczenia dopuszczają, pytają o zgodę albo odrzucają."],
+["Stała zgoda", "Tymczasowa, wąska reguła przestrzeni, tworzona po kliknięciu Zatwierdź na 8 godzin na karcie zatwierdzenia. Nigdy nie nadpisuje Odmów."],
+["Pokrętło autonomii", "Ustawienie dla pary przestrzeń–agent: Domyślne, Tylko propozycje, Działa po zatwierdzeniu lub Działa swobodnie."],
+["Piaskownica", "Ograniczenie na poziomie systemu wokół poleceń agenta (Seatbelt na macOS, bubblewrap na Linux i WSL2). Bez niego uruchamiają się tylko uruchomienia właściciela serwera."],
+["Brama uruchomienia agenta", "Punkt końcowy serwera pośredniczący w pobieraniu Gita przez agentów i wysyłaniu do GitHuba, sprawdzający zabezpieczenia z tokenami przechowywanymi przez serwer."],
+["Rig", "Jednorazowa maszyna, którą agent steruje na żywo (przeglądarka, pulpit Linux, Android, iOS Simulator lub terminal w maszynie wirtualnej)."],
+["Obudowa", "Izolowana granica rigu opartego na maszynie wirtualnej: własne jądro, jednorazowy dysk i sieć domyślnie blokująca ruch."],
+["Środowisko", "Definicja w obszarze roboczym stosu uruchomieniowego przestrzeni (compose, CLI, proces, zadanie lub aplikacja desktopowa), na hoście lub w rigu."],
+["Tryb kodu", "Narzędzie repl, które uruchamia zablokowany skrypt JavaScript wywołujący inne narzędzia i zwracający tylko to, czego agent potrzebuje."],
+["Narzędzie bezpośrednie", "Podstawowe narzędzie, którego pełny schemat towarzyszy każdemu żądaniu (narzędzia plików i powłoki, ask_user, task, todo_write, search_memory, send_message, czasowniki trybu)."],
+["Narzędzie tylko w skrypcie", "Narzędzie osiągalne wyłącznie z wnętrza skryptu repl, gdy dostępny jest tryb kodu (w przeciwnym razie ładowane przy pierwszym użyciu)."],
+["Wywołanie zagnieżdżone", "Wywołanie narzędzia wykonane wewnątrz skryptu repl; przechodzi przez ten sam filtr trybu, zabezpieczenia i zapytania o zatwierdzenie co wywołanie bezpośrednie."],
+["Runner trybu kodu", "cc_codemode, dołączony proces, który wykonuje skrypty repl w blokadzie systemowej."],
+["Wykonanie kodu", "Zapisany wpis audytu jednego skryptu repl w Obserwowalność → Wykonania kodu."],
+["Skrzynka", "Widok startowy obszaru roboczego grupujący oczekujące zatwierdzenia, problemy synchronizacji, cele i pull requesty wymagające uwagi."],
+["Przestrzeń recenzji", "Odrębna przestrzeń stojąca za recenzją AI pull requesta, wyewidencjonowana na commicie głowy pull requesta."],
+["Ustalenie", "Ustrukturyzowany problem zgłoszony przez recenzenta AI (węzeł recenzji), z rodzajem, wagą, lokalizacją, pewnością i opcjonalną poprawką."],
+["Waga", "Waga ustalenia: Krytyczna (P0), Poważna (P1), Drobna (P2), Trywialna (P3) lub Info (P3)."],
+["Gotowe do konsensusu", "Ustalenie potwierdzone przez innego recenzenta (agenci nie mogą potwierdzać własnych)."],
+["Poziom recenzji", "Dokładność recenzji AI: lekki, zrównoważony (domyślny) lub dokładny. Nigdy nie usuwa ustaleń."],
+["Oś recenzji", "Tor oceny w recenzji AI: poprawność, bezpieczeństwo, luka w testach, wydajność, wygląd lub kontrakt API."],
+["Werdykt", "Wynik recenzji AI: Ship, Hold lub Block."],
+["Zgłoszenie", "Jednostka pracy, lokalna lub zsynchronizowana z Linear, z hierarchią, relacjami i przypisanym."],
+["Projekt", "Grupowanie zgłoszeń tylko lokalne, z paskiem postępu ukończenia."],
+["Spotkanie", "Nagrana rozmowa transkrybowana lokalnie, z etykietami mówców, notatkami, zadaniami i decyzjami."],
+["Profil głosu", "Zapisany odcisk głosu, który rozpoznaje mówcę na spotkaniach w jednym obszarze roboczym."],
+["Wydarzenie kalendarza", "Termin zsynchronizowany z Kalendarza Google (może być powiązany z nagraniem spotkania)."],
+["cc_server", "Bezgłowy serwer będący właścicielem wszystkich baz danych, poświadczeń i wykonania agentów."],
+["Aplikacja desktopowa", "Natywny klient dla macOS, Windows i Linux. Może hostować cc_server lokalnie lub łączyć się zdalnie."],
+["Aplikacja na telefon", "Sparowana zdalna aplikacja webowa do zatwierdzeń mobilnych, czatu, zgłoszeń i PR-ów (bez terminali, edytorów i rigów)."],
+["Przekaźnik", "Zapasowe pośrednictwo przekazujące ruch szyfrowany end-to-end między sparowanym telefonem a serwerem, bez odczytu jawnego tekstu."],
+["Węzeł floty", "cc_worker, bezstanowy wykonawca pobierający zadania z cc_server."],
+["Control Center Connect", "Opcjonalny proxy OAuth obsługujący logowania dostawców (GitHub, Google, Linear, Slack) bez ujawniania kodu repozytoriów."],
+["Ścieżka logowania", "Przepływ logowania w przeglądarce u jednego dostawcy: github, google, linear, linear_app lub slack."],
+["Identyfikator instalacji", "Tożsamość serwera wobec Connect, wyprowadzana z jego klucza instalacji."],
+["Zestaw testów ewaluacyjnych", "Definicja testu agenta w obszarze roboczym, z promptem, trybem, opcjonalną fikstury testową i oceniającymi."],
 ];
 
 <StructuredData
@@ -103,169 +103,168 @@ export const glossaryTerms = [
 
 ## Obszary robocze i osoby
 
-**Obszar roboczy**: Najwyższy poziom izolacji: jego agenci, repozytoria, przestrzenie, dokumenty, zgłoszenia, pamięć i potoki żyją we własnej bazie danych, dlatego nic w jednym obszarze roboczym nie jest widoczne w innym. Każdy adres w aplikacji zaczyna się od `/workspaces/<id>`. Zobacz [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/).
+**Obszar roboczy**: Odrębny obszar projektu z własną bazą danych dla agentów, repozytoriów, przestrzeni, dokumentów, zgłoszeń, pamięci i potoków. Adresy w aplikacji zaczynają się od `/workspaces/<id>`. Zobacz [Obszary robocze i wieloosobowość](/pl-PL/podrecznik/koncepcje/obszary-robocze/).
 
-**Właściciel serwera**: Osoba, która skonfigurowała serwer. Tylko ona tworzy obszary robocze i uruchamia cokolwiek na maszynie serwera poza piaskownicą; administrator obszaru roboczego nie jest właścicielem serwera. Zobacz [Właściciel serwera](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera).
+**Właściciel serwera**: Osoba, która jako pierwsza skonfigurowała serwer. Tylko ona tworzy obszary robocze oraz zatwierdza lub uruchamia wykonanie na maszynie hosta poza piaskownicą (różni się od administratora obszaru roboczego). Zobacz [Uprawnienia, role i SSO](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera).
 
-**Rola w obszarze roboczym**: Co członek może robić w obszarze roboczym: `owner`, `admin`, `member`, `viewer` lub `guest`. Dostęp przyznaje członkostwo, a nie sparowane urządzenie. Zobacz [Zarządzanie członkami](/pl-PL/podrecznik/poradniki/zapraszanie-czlonkow/).
+**Rola w obszarze roboczym**: Poziom uprawnień członka w obszarze roboczym: `owner`, `admin`, `member`, `viewer` lub `guest`. Zobacz [Członkowie i dostęp do obszaru roboczego](/pl-PL/podrecznik/poradniki/zapraszanie-czlonkow/).
 
-**Uprawnienie do repozytorium**: Dostęp członka do jednego repozytorium w obszarze roboczym: brak, odczyt, przegląd lub zapis. Właściciele i administratorzy mają zapis; pozostali członkowie zaczynają bez dostępu, więc członkostwo nigdy nie otwiera kodu, którego host kodu by im nie pokazał. Zobacz [Autoryzacja](/pl-PL/podrecznik/koncepcje/autoryzacja/).
+**Uprawnienie do repozytorium**: Dostęp do repozytorium w obszarze roboczym: `none`, `read`, `review` lub `write`. Dostęp do kodu nadal wymaga odczytu na własnym logowaniu do hosta kodu. Zobacz [Uprawnienia, role i SSO](/pl-PL/podrecznik/koncepcje/autoryzacja/).
 
-**Nazwa użytkownika**: Nazwa, którą wybierasz dla siebie na serwerze, używana do wzmianek (@). Nie jest loginem w GitHubie ani u innego dostawcy.
+**Nazwa użytkownika**: Twój uchwyt na serwerze, używany do wzmianek `@` (osobny od loginu w GitHubie lub u innego dostawcy).
 
-**Połączone konta**: Twoje własne logowania do GitHub, GitLab, Bitbucket, Linear, Kalendarza Google i Slack, w **Ustawienia → Ty → Profil**. Należą do Ciebie, a nie do obszaru roboczego. Zobacz [Połącz host kodu](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/).
+**Połączone konta**: Twoje osobiste logowania do GitHuba, GitLaba, Bitbucketa, Linear, Kalendarza Google i Slacka w **Ustawienia → Ty → Profil**. Zobacz [GitHub, GitLab i Bitbucket](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/).
 
 ## Repozytoria i kod
 
-**Host kodu**: Serwis hostujący kod: GitHub, GitLab lub Bitbucket Cloud. Host każdego repozytorium odczytywany jest z jego zdalnego `origin`, a jeden obszar roboczy może mieć repozytoria u wszystkich trzech. Zobacz [Połącz host kodu](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/).
+**Host kodu**: Usługa hostująca kod: GitHub, GitLab lub Bitbucket Cloud. Wykrywany dla każdego repozytorium z jego zdalnego `origin`. Zobacz [GitHub, GitLab i Bitbucket](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/).
 
-**Repozytorium**: Kopia robocza Git zarejestrowana w jednym obszarze roboczym. Jej zdalne `origin` musi wskazywać na obsługiwany host kodu; zarejestrowanie tej samej kopii w drugim obszarze roboczym tworzy drugie, niezależne repozytorium. Zobacz [Dodawanie repozytoriów](/pl-PL/podrecznik/poradniki/dodawanie-repozytoriow/).
+**Repozytorium**: Kopia robocza Gita zarejestrowana w jednym obszarze roboczym. Zarejestrowanie tego samego folderu w dwóch obszarach roboczych tworzy dwie niezależne kopie. Zobacz [Dodawanie repozytoriów i wyszukiwanie kodu](/pl-PL/podrecznik/poradniki/dodawanie-repozytoriow/).
 
-**Izolowane drzewo robocze**: Kopia repozytorium, nad którą pracuje przestrzeń, na własnej gałęzi. Agenci i Ty edytujecie tę kopię; katalog źródłowy nigdy się nie zmienia. Zobacz [Przestrzenie](/pl-PL/podrecznik/poradniki/przestrzenie/).
+**Izolowany katalog roboczy**: Osobna kopia i gałąź repozytorium należąca do przestrzeni. Lokalny checkout nigdy nie jest zmieniany. Zobacz [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/).
 
-**Graf kodu**: Indeks symboli repozytorium i powiązań między nimi, używany do wyszukiwania w kodzie, zapytań o wpływ oraz grupowania plików pull requesta do recenzji. Zobacz [Inteligencja kodu](/pl-PL/podrecznik/koncepcje/inteligencja-kodu/).
+**Graf kodu**: Indeks symboli i powiązań wywołań używany do wyszukiwania w kodzie, analizy wpływu oraz grupowania plików pull requesta do recenzji. Zobacz [Pamięć i inteligencja kodu](/pl-PL/podrecznik/koncepcje/pamiec-i-wiedza/).
 
-**Tożsamość commitów**: Kto jest wskazany w commitach tworzonych przez Control Center. Pracę, którą zaczynasz, commituje się jako Ty, podpisaną, jeśli ustawiono klucz podpisywania; pracę, o którą nikt nie prosił, na przykład harmonogram, commituje się jako bot Control Center. Zobacz [Integracja z GitHub](/pl-PL/podrecznik/poradniki/integracja-github/).
+**Tożsamość commitów**: Praca rozpoczęta przez Ciebie jest commitowana na Twoje nazwisko (podpisana, jeśli skonfigurowano); automatyzacja działająca bez nadzoru commituje jako bot Control Center. Zobacz [GitHub, GitLab i Bitbucket](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/#uznanie-autorstwa-commitów-i-zweryfikowane-podpisywanie).
 
-**Klucz podpisywania commitów**: Twój własny klucz SSH do podpisywania, utworzony i przechowywany przez serwer w **Ustawienia → Ty → Commity**. Podpisuje wyłącznie Twoje commity; jego część publiczną dodajesz do konta w hoście kodu. Zobacz [Integracja z GitHub](/pl-PL/podrecznik/poradniki/integracja-github/).
+**Klucz podpisu commitów**: Klucz podpisu SSH wygenerowany i przechowywany na serwerze w **Ustawienia → Ty → Commity**, którym podpisujesz commity na GitHubie lub GitLabie.
 
 ## Przestrzenie, rozmowy i dokumenty
 
-**Przestrzeń**: Miejsce, w którym ludzie i agenci pracują razem nad jednym tematem, z izolowanymi drzewami roboczymi, które współdzielą jego rozmowy. Zobacz [Przestrzenie](/pl-PL/podrecznik/poradniki/przestrzenie/).
+**Przestrzeń**: Miejsce, w którym osoby i agenci współpracują nad jednym tematem, współdzieląc izolowane kopie repozytoriów między swoimi rozmowami. Zobacz [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/).
 
-**Folder na pasku bocznym**: Folder obszaru roboczego, który grupuje przestrzenie na pasku bocznym. Jest prywatny, dopóki nie zostanie udostępniony, a rola, którą nadaje (przeglądający, edytujący lub właściciel), przechodzi na przestrzenie w nim umieszczone. Zobacz [Organizowanie przestrzeni w folderach](/pl-PL/podrecznik/poradniki/przestrzenie/#porządkuj-przestrzenie-w-folderach).
+**Folder paska bocznego**: Folder obszaru roboczego grupujący przestrzenie na pasku bocznym. Prywatny, dopóki nie zostanie udostępniony; role folderu przechodzą na przestrzenie w nim umieszczone.
 
-**Rozmowa**: Jeden strumień wiadomości w przestrzeni, z własną historią i trybem. Przestrzeń może mieć ich kilka i żadna nie jest główna. Zobacz [Rozmawiaj z agentem](/pl-PL/podrecznik/poradniki/czat-z-agentem/).
+**Rozmowa**: Strumień wiadomości w przestrzeni, z własną historią i trybem.
 
-**Wątek**: Rozmowa zakotwiczona w jednej wiadomości innej rozmowy w tej samej przestrzeni, zaczynająca się od świeżego kontekstu agenta. Wątki nie zagnieżdżają się. Zobacz [Przestrzenie](/pl-PL/podrecznik/poradniki/przestrzenie/).
+**Wątek**: Rozmowa niezagnieżdżona, zakotwiczona w jednej wiadomości innej rozmowy, zaczynająca się od świeżego kontekstu agenta.
 
-**Tryb**: Sposób działania agenta w rozmowie: **Agent**, **Plan** lub **Orkiestruj**, ustawiany osobno dla każdej rozmowy. Agenci recenzji działają w trybie recenzji tylko do odczytu. Zobacz [Tryby](/pl-PL/podrecznik/koncepcje/tryby/).
+**Tryb**: Zachowanie w ramach rozmowy: **Agent** (zapis), **Plan** (tylko do odczytu), **Orkiestruj** (tylko do odczytu) lub ustawiana przez system **Recenzja** (tylko do odczytu). Zobacz [Jak działają agenty](/pl-PL/podrecznik/koncepcje/model-agentow/#tryby-rozmowy).
 
-**Dokument**: Strona Markdown w **Dokumentach** obszaru roboczego, z podstronami, historią i edycją na żywo. Jest prywatna dla swojego twórcy, dopóki nie zostanie udostępniona, a agenci widzą tylko dokumenty udostępnione im. Zobacz [Dokumenty](/pl-PL/podrecznik/poradniki/dokumenty/).
+**Dokument**: Strona Markdown z podstronami, historią i edycją na żywo. Prywatna, dopóki nie zostanie udostępniona osobom, agentom lub obszarowi roboczemu. Zobacz [Dokumenty i tablice](/pl-PL/podrecznik/poradniki/dokumenty/).
 
-**Płótno**: Tablica do rysowania z kształtami, strzałkami i tekstem, udostępniana tak jak każdy inny dokument. Zobacz [Dokumenty](/pl-PL/podrecznik/poradniki/dokumenty/).
+**Tablica**: Dokument typu tablica do rysowania z kształtami, strzałkami, rysunkami, osadzonymi multimediami i tekstem, udostępniany jak każdy inny dokument.
 
-**Śledzenie, sterowanie i przejmowanie**: Śledzenie pokazuje widok innej osoby, dopóki nie przejdziesz dalej. Sterowanie przekierowuje działającego agenta z poziomu rozmowy. Przejęcie wstrzymuje agenta na granicy tury, abyś mógł edytować jego drzewo robocze, a potem oddać mu pracę. Zobacz [Wieloosobowość](/pl-PL/podrecznik/koncepcje/wieloosobowosc/).
+**Podążanie, sterowanie i przejęcie**: Podążanie odzwierciedla ekran współpracownika. Sterowanie przekazuje działającemu agentowi wskazówki. Przejęcie wstrzymuje uruchomienia, abyś mógł bezpiecznie edytować katalog roboczy. Zobacz [Wieloosobowość](/pl-PL/podrecznik/koncepcje/obszary-robocze/).
 
 ## Agenci i uruchomienia
 
-**Agent**: Pracownik AI w jednym obszarze roboczym, z nazwą, instrukcjami, umiejętnościami, adapterem i modelem. Zobacz [Model agenta](/pl-PL/podrecznik/koncepcje/model-agentow/).
+**Agent**: Pracownik AI w obszarze roboczym, z nazwą, instrukcjami, umiejętnościami, adapterem i modelem. Zobacz [Model agenta](/pl-PL/podrecznik/koncepcje/model-agentow/).
 
-**Adapter**: Runner, który wykonuje tury agenta: **Control Center (built-in)**, który wywołuje dostawców modeli bezpośrednio, albo **Claude Code**. Dostawcy tacy jak Anthropic, OpenAI czy Cursor podłączają się do wbudowanego adaptera. Zobacz [Zarządzaj adapterami i modelami](/pl-PL/podrecznik/poradniki/adaptery/).
+**Adapter**: Runner, który wykonuje agenta: **Control Center (built-in)** lub **Claude Code**. Zobacz [Dostawcy modeli i adaptery](/pl-PL/podrecznik/poradniki/adaptery/).
 
-**Pula kont**: Dwa lub więcej kont dla jednego dostawcy albo dla Claude Code, między którymi rotują uruchomienia: przypisane na stałe, cyklicznie lub po jednym naraz. Konto, które wyczerpało limit, jest pomijane do czasu jego odnowienia. Zobacz [Rotacja między kilkoma kontami](/pl-PL/podrecznik/poradniki/adaptery/#rotacja-między-kilkoma-kontami).
+**Pula kont**: Wiele logowań do jednego dostawcy lub do Claude Code, rotowanych jako przypisane, rotacyjnie albo jedno naraz.
 
-**Umiejętność**: Wielokrotnego użytku zestaw instrukcji, który agent wczytuje, gdy go potrzebuje. Umiejętność zainstalowana z GitHuba jest przypięta do commita, a każda instalacja najpierw przechodzi skan. Zobacz [Instalowanie i zarządzanie umiejętnościami](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/).
+**Umiejętność**: Wielokrotnego użytku zestaw instrukcji, skanowany i przypinany do commita przy instalacji z GitHuba (lub wczytywany z folderu umiejętności repozytorium). Zobacz [Instalowanie i zarządzanie umiejętnościami](/pl-PL/podrecznik/poradniki/zarzadzanie-skillami/).
 
-**Zespół**: Stała grupa agentów z liderem. Zgłoszenie przypisane do zespołu trafia do jego lidera. Zobacz [Budowanie zespołu](/pl-PL/podrecznik/poradniki/budowanie-zespolu-agentow/).
+**Zespół**: Nazwana grupa agentów z liderem. Zgłoszenia przypisane do zespołu budzą jego lidera. Zobacz [Tworzenie i konfigurowanie agentów](/pl-PL/podrecznik/poradniki/tworzenie-agenta/#zbuduj-zespół-agentów).
 
-**Uruchom**: Jedno wykonanie agenta, od promptu do końca, z własnym dziennikiem, kosztem i transkrypcją. Zobacz [Cykl życia wysyłania agenta](/pl-PL/podrecznik/koncepcje/cykl-zycia-wysylania/).
+**Uruchomienie**: Jedno wykonanie agenta od promptu do końca, z własną transkrypcją, logiem i kosztem.
 
-**Wybudzenie**: Trwałe żądanie uruchomienia lub kontynuowania uruchomienia agenta, z powodem i osobą, w imieniu której działa. Każde uruchomienie, które serwer zaczyna bez wpisywania przez kogokolwiek, zaczyna się jako wybudzenie; wybudzenia przetrwają restart. Zobacz [Harmonogramy i wybudzenia](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/).
+**Wybudzenie**: Trwałe żądanie w bazie danych, aby uruchomić lub kontynuować uruchomienie agenta o czasie lub przy zdarzeniu; przetrwa restarty serwera. Zobacz [Harmonogramy i wybudzenia](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/).
 
-**Harmonogram**: Reguła, która budzi agenta o określonej porze, w odstępach czasu, według crona albo we własnym tempie, z końcem, limitem uruchomień i limitem kosztów. Tworzona poleceniami `/loop`, `/schedule` albo na stronie **Ustawienia → Obszar roboczy → Harmonogramy**. Zobacz [Harmonogramy i wybudzenia](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/).
+**Harmonogram**: Reguła budząca agenta w interwale, według cron, o czasie lub po samodzielnie ustalonym opóźnieniu, z limitami uruchomień i kosztów.
 
-**Obserwacja**: Reguła, która budzi agenta, gdy coś się wydarzy: zakończą się sprawdzenia pull requesta, dostanie recenzję lub zostanie scalony, zakończy się zadanie środowiska, rozstrzygnie się zgłoszenie albo zakończy się uruchomienie potoku. Zobacz [Harmonogramy i wybudzenia](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/).
+**Obserwacja**: Reguła budząca agenta, gdy zaktualizuje się sprawdzenie, recenzja lub scalenie PR-a, zadanie środowiska, zgłoszenie albo uruchomienie potoku.
 
-**Cel**: Praca, do której agent wraca uruchomienie po uruchomieniu, aż sprawdzenia i recenzja tylko do odczytu potwierdzą, że jest skończona, albo osoba ją zamknie. Rozpoczynany poleceniem `/goal`. Zobacz [Realizacja celu](/pl-PL/podrecznik/poradniki/realizuj-cel/).
+**Cel**: Praca, do której agent wraca w ograniczonych uruchomieniach, aż sprawdzenia i recenzja tylko do odczytu potwierdzą jej ukończenie albo osoba ją zamknie. Zobacz [Długotrwałe cele](/pl-PL/podrecznik/poradniki/realizuj-cel/).
 
-**Pytanie**: Pytanie jednego agenta do agenta-rówieśnika, zapisane przed dostarczeniem i wymienione w sekcji **Pytania** w przestrzeni. Pytający zostaje wybudzony raz, z odpowiedzią albo z powodem, dlaczego jej nie ma. Zobacz [Agenci współpracujący](/pl-PL/podrecznik/poradniki/agenci-wspolpracuja/).
+**Pytanie**: Śledzone pytanie do agenta-partnera w **Ogólne → Pytania**; budzi pytającego agenta raz, z wynikiem.
 
-**Propozycja usprawnienia**: Zmiana pamięci, polityki, notatki agenta lub umiejętności, którą recenzja proponuje po zweryfikowanym celu albo przy `/refine`. Nic się nie zmienia, dopóki osoba jej nie zaakceptuje. Zobacz [Pamięć i wiedza](/pl-PL/podrecznik/koncepcje/pamiec-i-wiedza/).
+**Propozycja usprawnienia**: Sugerowana zmiana pamięci, polityki, notatki agenta lub umiejętności, wygenerowana po zweryfikowanym celu albo przy `/refine`. Wymaga akceptacji człowieka.
 
-**Pamięć**: To, czego nauczył się obszar roboczy: fakty ze źródłami oraz polityki, którymi podążają agenci. Agenci ją przeszukują; Ty przeglądasz ją w **Ustawienia → Obszar roboczy → Pamięć**. Zobacz [Zarządzanie pamięcią](/pl-PL/podrecznik/poradniki/zarzadzanie-pamiecia/).
+**Pamięć**: Wiedza w zakresie obszaru roboczego: wyszukiwalne fakty, aktywne polityki wstrzykiwane zawsze oraz prywatne notatniki agentów. Zobacz [Pamięć i inteligencja kodu](/pl-PL/podrecznik/koncepcje/pamiec-i-wiedza/).
 
-**Plan Studio**: Edytor planu: jego kroki jako graf z szacunkami kosztu, czasu i ryzyka, edytowany i zatwierdzany, zanim cokolwiek ruszy. Zobacz [Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/).
+**Plan Studio**: Wizualny edytor grafów do sprawdzania, szacowania, porównywania, edycji i zatwierdzania planów oraz playbooków. Zobacz [Tryb planu i Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/).
 
-**Orkiestracja**: Duże żądanie, które agent rozbija na plan zgłoszeń i ról. Po zatwierdzeniu planu przez osobę działa jako potok. Zobacz [Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/).
+**Orkiestracja**: Duży cel rozbity na role, podzgłoszenia i etap syntezy. Zatwierdzenie zamienia go deterministycznie w potok.
 
-**Potok**: Przepływ pracy z krokami (uruchomienia agentów, skrypty, warunki), zdefiniowany raz i uruchamiany ręcznie, przez wyzwalacz albo według harmonogramu. Każde uruchomienie potoku to osobny przebieg. Zobacz [Potoki](/pl-PL/podrecznik/koncepcje/potoki/).
+**Potok**: Wielokrotnego użytku przepływ pracy DAG z uruchomień agentów, skryptów, routerów i zatwierdzeń, uruchamiany ręcznie lub automatycznie. Zobacz [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/).
 
 ## Bezpieczeństwo i maszyny
 
-**Klasa działania**: Rodzaj efektu wywołania narzędzia, na przykład usunięcie pliku, wypchnięcie, otwarcie pull requesta albo działanie na hoście. Reguły ochronne decydują dla każdej klasy, czy pozwolić, zapytać najpierw, czy odmówić. Zobacz [Reguły ochronne](/pl-PL/podrecznik/koncepcje/guardraile/).
+**Klasa akcji**: Jedna z 18 zamkniętych kategorii skutków (takich jak `gitPush` lub `fileDelete`), które zabezpieczenia dopuszczają, pytają o zgodę albo odrzucają. Zobacz [Piaskownica i zabezpieczenia](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/).
 
-**Zatwierdzenie czasowe**: To, co na karcie zatwierdzenia zostawia **Zatwierdź na 8 godzin**: ta sama wąska czynność (gałąź, folder, host, polecenie albo narzędzie) jest dozwolona bez pytania, aż wygaśnie. Cofasz je w **Ustawienia → Obszar roboczy → Uprawnienia agentów**. Zobacz [Konfigurowanie reguł ochronnych](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/).
+**Stała zgoda**: Tymczasowa, wąska reguła przestrzeni, tworzona po kliknięciu **Zatwierdź na 8 godzin** na karcie zatwierdzenia. Nigdy nie nadpisuje **Odmów**.
 
-**Pokrętło autonomii**: Ustawienie dla przestrzeni i agenta: **Tylko propozycje**, **Działa po zatwierdzeniu** albo **Działa swobodnie**. Dostosowuje reguły ochronne tego agenta w tej przestrzeni. Zobacz [Przestrzenie](/pl-PL/podrecznik/poradniki/przestrzenie/).
+**Pokrętło autonomii**: Ustawienie dla pary przestrzeń–agent: **Domyślny**, **Tylko propozycje**, **Działa po zatwierdzeniu** albo **Działa swobodnie**.
 
-**Sandbox**: Ograniczenie na poziomie systemu wokół poleceń agenta: Seatbelt na macOS, bubblewrap na Linuksie i WSL2. Tam, gdzie serwer go nie ma, startują tylko uruchomienia właściciela serwera. Zobacz [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/).
+**Piaskownica**: Ograniczenie na poziomie systemu wokół poleceń agenta (Seatbelt na macOS, bubblewrap na Linux/WSL2). Bez niego uruchamiają się tylko uruchomienia właściciela serwera.
 
-**Brama uruchomień agentów**: Punkt końcowy serwera, przez który przechodzą pushe GitHuba agenta i pobierania jego własnych repozytoriów. Sprawdza każdy push względem Twoich reguł ochronnych i wysyła go tokenem, którego agent nigdy nie posiada. Zobacz [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/).
+**Brama uruchomienia agenta**: Punkt końcowy serwera pośredniczący w pobieraniu Gita przez agentów i wysyłaniu do GitHuba, sprawdzający zabezpieczenia z tokenami przechowywanymi przez serwer.
 
-**Rig**: Jednorazowa maszyna, którą agent steruje na żywo, a Ty możesz ją obserwować lub przejąć: przeglądarka, pulpit Linux, emulator Androida, iOS Simulator albo zamknięty terminal. Zobacz [Rigi i izolacje](/pl-PL/podrecznik/koncepcje/rigi/).
+**Rig**: Jednorazowa maszyna, którą agent steruje na żywo (przeglądarka, pulpit Linux, Android, iOS Simulator lub terminal w maszynie wirtualnej). Zobacz [Rigi (jednorazowe maszyny)](/pl-PL/podrecznik/koncepcje/rigi/).
 
-**Izolacja**: Granica rigu opartego na maszynie wirtualnej: własne jądro, jednorazowy dysk i sieć, która domyślnie odrzuca ruch. Rigi mobilne są jednorazowe, ale korzystają z sieci hosta. Zobacz [Rigi i izolacje](/pl-PL/podrecznik/koncepcje/rigi/).
+**Obudowa**: Izolowana granica rigu opartego na maszynie wirtualnej: własne jądro, jednorazowy dysk i sieć domyślnie blokująca ruch.
 
-**Środowisko**: Definicja stosu, który przestrzeń może uruchomić dla swojego drzewa roboczego (usługi, procesy, zadania i narzędzia), na hoście albo w rigu. Definiowana w **Ustawienia → Obszar roboczy → Środowiska**. Zobacz [Dokumentacja środowisk](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/).
+**Środowisko**: Definicja w obszarze roboczym stosu uruchomieniowego przestrzeni (compose, CLI, proces, zadanie lub aplikacja desktopowa), na hoście lub w rigu. Zobacz [Dokumentacja środowisk i rigów](/pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska/).
 
 ## Tryb kodu
 
-**Tryb kodu**: narzędzie `repl`, które uruchamia skrypt w JavaScripcie wywołujący pozostałe narzędzia uruchomienia i zwraca tylko to, czego potrzebuje agent. Każde uruchomienie je ma, gdy serwer może uruchamiać skrypty; **Ustawienia → Obszar roboczy → Tryb kodu** ustala limity, w ramach których działa skrypt. Zobacz [Tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/).
+**Tryb kodu**: Narzędzie `repl`, które uruchamia zablokowany skrypt JavaScript wywołujący inne narzędzia i zwracający tylko to, czego agent potrzebuje. Zobacz [Kontekst narzędzi i tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/).
 
-**Narzędzie bezpośrednie**: narzędzie, które uruchomienie wywołuje po nazwie, z jego schematem w każdym żądaniu: narzędzia plikowe i powłoki, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` oraz czasowniki własnego trybu. Zobacz [Tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/).
+**Narzędzie bezpośrednie**: Podstawowe narzędzie, którego pełny schemat towarzyszy każdemu żądaniu (narzędzia plików i powłoki, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, czasowniki trybu).
 
-**Narzędzie dostępne tylko w skrypcie**: Narzędzie spoza zestawu bezpośredniego, do którego uruchomienie dociera tylko ze skryptu, więc jego opis nigdy nie trafia do modelu. Gdy serwer nie może uruchamiać skryptów uruchomienia, takie narzędzie wczytuje się przy pierwszym użyciu. Zobacz [Tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/).
+**Narzędzie tylko w skrypcie**: Narzędzie osiągalne wyłącznie z wnętrza skryptu `repl`, gdy dostępny jest tryb kodu (w przeciwnym razie ładowane przy pierwszym użyciu).
 
-**Wywołanie zagnieżdżone**: wywołanie narzędzia wykonywane przez skrypt. Przechodzi przez ten sam filtr trybu, te same reguły ochronne i zatwierdzenia co wywołanie bezpośrednie. Zobacz [Tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/).
+**Wywołanie zagnieżdżone**: Wywołanie narzędzia wykonane wewnątrz skryptu `repl`; przechodzi przez ten sam filtr trybu, zabezpieczenia i zapytania o zatwierdzenie co wywołanie bezpośrednie.
 
-**Runner trybu kodu**: `cc_codemode`, dołączony do serwera program, który uruchamia jeden skrypt po zablokowaniu się. Serwer nie startuje bez niego. Zobacz [Tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/).
+**Runner trybu kodu**: `cc_codemode`, dołączony proces wykonujący skrypty `repl` w blokadzie systemowej.
 
-**Wykonanie kodu**: Zapis jednego skryptu: jego kod źródłowy, wyjście, limity i każde wywołanie narzędzia, które wykonał, wymieniany w **Obserwowalność → Wykonania kodu**. Zobacz [Obserwowalność](/pl-PL/podrecznik/poradniki/obserwowalnosc/).
+**Wykonanie kodu**: Zapisany wpis audytu jednego skryptu `repl` w **Obserwowalność → Wykonania kodu**.
 
 ## Pull requesty i recenzja
 
-**Skrzynka**: Strona startowa obszaru roboczego: pull requesty według etapu recenzji oraz wszystko inne, co czeka na Ciebie. Zobacz [Triaż skrzynki](/pl-PL/podrecznik/poradniki/przeglad-skrzynki/).
+**Skrzynka**: Widok startowy obszaru roboczego grupujący oczekujące zatwierdzenia, problemy synchronizacji, cele i pull requesty wymagające uwagi. Zobacz [Skrzynka, powiadomienia i newsfeed](/pl-PL/podrecznik/poradniki/przeglad-skrzynki/).
 
-**Przestrzeń recenzji**: Jedna przestrzeń stojąca za recenzją AI pull requesta, wyewidencjonowana na najnowszym commicie pull requesta. Każdy recenzent zgłasza tam swoje ustalenia. Zobacz [Recenzja AI](/pl-PL/podrecznik/koncepcje/recenzja-ai/#jedna-przestrzeń-recenzji-na-pr).
+**Przestrzeń recenzji**: Odrębna przestrzeń stojąca za recenzją AI pull requesta, wyewidencjonowana na commicie głowy pull requesta. Zobacz [Recenzja AI pull requestów](/pl-PL/podrecznik/koncepcje/recenzja-ai/).
 
-**Ustalenie**: Jeden problem zgłoszony przez recenzenta AI (zapisany jako węzeł recenzji), z rodzajem, wagą, plikiem i wierszem, pewnością oraz opcjonalnie poprawką. Werdykt wylicza się z ustaleń, a nie z prozy. Zobacz [Recenzja AI](/pl-PL/podrecznik/koncepcje/recenzja-ai/#węzły-recenzji-ustalenia-jako-dane-nie-tekst).
+**Ustalenie**: Ustrukturyzowany problem zgłoszony przez recenzenta AI (węzeł recenzji), z rodzajem, wagą, lokalizacją, pewnością i opcjonalną poprawką.
 
-**Waga**: Jak bardzo ustalenie ma znaczenie: **Krytyczny**, **Poważny**, **Drobny**, **Trywialny** albo **Info**. Narzędzia przyjmują ją jako priorytet od `P0` (Krytyczny) do `P3` (Trywialny i Info). Zobacz [Recenzja AI](/pl-PL/podrecznik/koncepcje/recenzja-ai/#werdykt).
+**Waga**: Poziom ważności ustalenia: **Krytyczny** (`P0`), **Poważny** (`P1`), **Drobny** (`P2`), **Trywialny** (`P3`) lub **Info** (`P3`).
 
-**Gotowe do konsensusu**: Ustalenie potwierdzone przez innego recenzenta. Agent nie może potwierdzić własnego. Zobacz [Recenzja AI](/pl-PL/podrecznik/koncepcje/recenzja-ai/#konsensus-recenzentów).
+**Gotowe do konsensusu**: Ustalenie potwierdzone przez innego recenzenta (agenci nie mogą potwierdzać własnych).
 
-**Poziom recenzji**: Jak dokładnie przebiega recenzja: `light` (jeden recenzent), `balanced` (domyślny) albo `thorough` (wszyscy recenzenci, nic nie obniżone). Nigdy nie usuwa ustalenia. Zobacz [Recenzja AI](/pl-PL/podrecznik/koncepcje/recenzja-ai/#poziomy-recenzji).
+**Poziom recenzji**: Dokładność recenzji AI: `light`, `balanced` (domyślny) lub `thorough`. Nigdy nie usuwa ustaleń.
 
-**Oś recenzji**: Jeden tor oceny recenzji: poprawność, bezpieczeństwo, luka w testach, wydajność, wygląd lub kontrakt API. Nieudana oś z bramką może jedynie zaostrzyć werdykt. Zobacz [Recenzja AI](/pl-PL/podrecznik/koncepcje/recenzja-ai/#osie-recenzji-i-bramki).
+**Oś recenzji**: Tor oceny w recenzji AI: poprawność, bezpieczeństwo, luka w testach, wydajność, wygląd lub kontrakt API.
 
-**Werdykt**: Wynik recenzji: **Ship**, **Hold** albo **Block**. Krytyczne ustalenie utrzymane z pewnością 70% lub więcej blokuje; każde inne krytyczne lub poważne ustalenie wstrzymuje. Zobacz [Recenzja AI](/pl-PL/podrecznik/koncepcje/recenzja-ai/#werdykt).
+**Werdykt**: Wynik recenzji AI: **Ship**, **Hold** lub **Block**.
 
 ## Zgłoszenia, spotkania i kalendarz
 
-**Zgłoszenie**: Jednostka pracy, lokalna albo zsynchronizowana z Linear, GitHub Issues, Jira Cloud lub ClickUp, z hierarchią, linkami i przypisanym, którym może być osoba, agent lub zespół. Zobacz [Zgłoszenia](/pl-PL/podrecznik/koncepcje/zgloszenia/).
+**Zgłoszenie**: Jednostka pracy, lokalna lub zsynchronizowana z Linear, z hierarchią, relacjami i przypisanym. Zobacz [Zgłoszenia i projekty](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/).
 
-**Projekt**: Lokalna grupa zgłoszeń z własnym przeglądem i postępem. Nie jest synchronizowana z żadnym dostawcą systemu zgłoszeń. Zobacz [Projekty](/pl-PL/podrecznik/poradniki/projekty/).
+**Projekt**: Lokalne grupowanie zgłoszeń z paskiem postępu ukończenia.
 
-**Spotkanie**: Nagranie transkrybowane na Twoim komputerze, z rozróżnionymi mówcami oraz podsumowaniem notatek, zadań i decyzji. Zobacz [Spotkania](/pl-PL/podrecznik/koncepcje/spotkania/).
+**Spotkanie**: Nagrane połączenie transkrybowane lokalnie, z oznaczeniem mówców, notatkami, zadaniami do wykonania i decyzjami. Zobacz [Spotkania i kalendarz](/pl-PL/podrecznik/koncepcje/spotkania/).
 
-**Profil głosowy**: Zapisany głos, który rozpoznaje mówcę w nagraniach w jednym obszarze roboczym. Zobacz [Spotkania](/pl-PL/podrecznik/koncepcje/spotkania/).
+**Profil głosu**: Zapisany odcisk głosu, który rozpoznaje mówcę na spotkaniach w jednym obszarze roboczym.
 
-**Wydarzenie w kalendarzu**: Wpis zsynchronizowany z podłączonego Kalendarza Google. Spotkanie to nagranie; wydarzenie to termin, do którego może należeć. Zobacz [Kalendarz](/pl-PL/podrecznik/koncepcje/kalendarz/).
+**Wydarzenie kalendarza**: Termin zsynchronizowany z Google Calendar (może być powiązany z nagraniem spotkania).
 
 ## Klienci i wdrożenie
 
-**cc_server**: Bezgłowy serwer, który przechowuje dane i uruchamia agentów, potoki oraz resztę. Aplikacje desktopowa, webowa i telefoniczna tylko wyświetlają to, co serwer udostępnia. Zobacz [Architektura](/pl-PL/podrecznik/koncepcje/architektura/).
+**cc_server**: Serwer działający bez interfejsu, zarządzający wszystkimi bazami danych, poświadczeniami i wykonywaniem agentów. Zobacz [Architektura i wdrożenie](/pl-PL/podrecznik/koncepcje/architektura/).
 
-**Aplikacja desktopowa**: Aplikacja dla macOS, Windows i Linuksa. Uruchamia własny serwer albo łączy się z innym. Zobacz [Aplikacja desktopowa](/pl-PL/podrecznik/poradniki/aplikacja-desktopowa/).
+**Aplikacja desktopowa**: Natywny klient dla macOS, Windows i Linux. Może uruchamiać `cc_server` lokalnie albo łączyć się z nim zdalnie.
 
-**Aplikacja telefoniczna**: Klient telefoniczny sparowany z serwerem kodem QR. Łączy się z serwerem bezpośrednio albo przez przekaźnik z szyfrowaniem end-to-end i może robić mniej niż aplikacja desktopowa. Zobacz [Korzystanie z telefonu](/pl-PL/podrecznik/poradniki/uzywaj-telefonu/).
+**Aplikacja na telefon**: Sparowana zdalna aplikacja webowa do zatwierdzeń mobilnych, czatu, zgłoszeń i PR-ów (bez terminali, edytorów i rigów). Zobacz [Aplikacja na telefon i parowanie urządzeń](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/).
 
-**Przekaźnik**: Pośrednik, który przesyła ruch sparowanego urządzenia, gdy nie może dotrzeć do serwera bezpośrednio. Przekazuje wyłącznie zaszyfrowane ramki i nie może ich odczytać. Zobacz [Zdalne sterowanie](/pl-PL/podrecznik/koncepcje/zdalne-sterowanie/).
+**Przekaźnik**: Zapasowy pośrednik przekazujący ruch szyfrowany end-to-end między sparowanym telefonem a serwerem, bez odczytywania treści jawnej.
 
-**Worker floty**: `cc_worker`, maszyna, która pobiera zadania z serwera i je wykonuje. Nie przechowuje żadnych własnych danych. Zobacz [Uruchamianie workera floty](/pl-PL/podrecznik/poradniki/uruchamianie-workera-floty/).
+**Węzeł floty**: `cc_worker`, bezstanowy wykonawca, który pobiera zadania z `cc_server`.
 
-**Control Center Connect**: Opcjonalna usługa, która prowadzi logowania do dostawców (GitHub, Google, Linear, Slack) dla serwerów, które nie rejestrują własnych aplikacji: hostowana przez Control Center, prowadzona samodzielnie albo wyłączona. Nigdy nie widzi zawartości repozytoriów. Zobacz [Control Center Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/).
+**Control Center Connect**: Opcjonalne proxy OAuth obsługujące logowania u dostawców (GitHub, Google, Linear, Slack) bez ujawniania kodu repozytoriów. Zobacz [Dokumentacja Control Center Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/).
 
-**Ścieżka logowania**: Przeglądarkowe logowanie jednego dostawcy: `github`, `google`, `linear`, `linear_app` albo `slack`. Działa na Twojej aplikacji albo na Connect, zależnie od wyboru, i nigdy nie przechodzi na drugą. Zobacz [Control Center Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/).
+**Ścieżka logowania**: Przeglądarkowy przepływ logowania jednego dostawcy: `github`, `google`, `linear`, `linear_app` lub `slack`.
 
-**Identyfikator instalacji**: Tożsamość serwera wobec jednego Connect, który dopuszcza serwery według tego identyfikatora. Zmiana klucza instalacji serwera zmienia identyfikator i wylogowuje wszystkich z Connect. Zobacz [Control Center Connect](/pl-PL/podrecznik/dokumentacja-referencyjna/connect/).
+**Identyfikator instalacji**: Tożsamość serwera wobec Connect, wyprowadzona z jego klucza instalacji.
 
-**Zestaw ewaluacyjny**: Test zachowania agenta w obszarze roboczym: prompt, docelowy agent i tryb oraz oceniający. Pięć startowych zestawów jest dostarczanych z każdym obszarem roboczym; **Obserwowalność → Jakość** je wyświetla. Zobacz [Ewaluacje i jakość](/pl-PL/podrecznik/koncepcje/ewaluacje-i-jakosc/).
+**Zestaw testów ewaluacyjnych**: Definicja testu agenta w obszarze roboczym, z promptem, trybem, opcjonalnym zestawem danych testowych i oceniającymi. Zobacz [Ewaluacje i jakość](/pl-PL/podrecznik/koncepcje/ewaluacje-i-jakosc/).
 
 ## Zobacz też
 
-- [Mapa tras](/pl-PL/podrecznik/dokumentacja-referencyjna/mapa-tras/)
-- [Architektura](/pl-PL/podrecznik/koncepcje/architektura/)
-- [Obszary robocze](/pl-PL/podrecznik/koncepcje/obszary-robocze/)
-- [Zdarzenia domenowe](/pl-PL/podrecznik/dokumentacja-referencyjna/zdarzenia-domenowe/)
+- [Polecenia slash, skróty i trasy](/pl-PL/podrecznik/dokumentacja-referencyjna/polecenia-slash/)
+- [Architektura i wdrożenie](/pl-PL/podrecznik/koncepcje/architektura/)
+- [Obszary robocze i praca wieloosobowa](/pl-PL/podrecznik/koncepcje/obszary-robocze/)

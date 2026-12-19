@@ -1,71 +1,54 @@
 ---
-title: Triar a sua caixa de entrada
-description: Trabalhe na caixa de entrada unificada — resolva o que o bloqueia, reveja o que está à sua espera e acompanhe as suas próprias PRs.
+title: Caixa de entrada, notificações e notícias
+description: Triar aprovações e PRs na caixa de entrada, ajustar as regras de notificação e as horas de silêncio e seguir feeds RSS/Atom.
 slug: pt-PT/manual/guias/triar-caixa-de-entrada
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-A caixa de entrada reúne tudo o que o bloqueia ou que lhe pede explicitamente: aprovações de agentes pendentes, falhas de sincronização de tickets, objetivos e propostas à espera de uma decisão, e todas as pull requests em que participa como revisor ou autor.
+Três superfícies ajudam-no a acompanhar o trabalho sem ruído: a sua **Caixa de entrada** (o que precisa de ação agora), as **Notificações** (alertas no ambiente de trabalho, na web e no telemóvel) e as suas **Notícias** pessoais (leitura RSS/Atom).
 
-## Abrir a caixa de entrada
+## Triar a sua caixa de entrada
 
-1. Clique em **Caixa de entrada** na barra lateral. O respetivo distintivo conta
-   aprovações de agentes pendentes, sincronizações falhadas e PRs abertas à
-   espera da sua revisão.
-2. Ou prima <kbd>⌘K</kbd> e execute o comando de navegação **Caixa de entrada**.
+Clique em **Caixa de entrada** na barra lateral (ou prima `Cmd/Ctrl+K` → **Caixa de entrada**). O seu distintivo conta as aprovações de agentes pendentes, as sincronizações falhadas e os PRs à espera da sua revisão.
 
-## Ler a caixa de entrada
+- **Faixa de atenção necessária:** mostra as confirmações de agentes pendentes, as sincronizações de tickets falhadas, os objetivos que precisam de revisão/respostas e as propostas de melhoria, das mais urgentes para as menos. Clique em **Revisão** ou **Aberto** em cada cartão; os cartões são removidos automaticamente quando resolvidos.
+- **Secções de PRs:** **A aguardar a sua revisão** (incluindo pedidos de revisão de equipa), **Devolvidas a você**, **Aprovado**, **Rascunhos**, **A aguardar revisores**, **Em merge e fundidas recentemente** e **A aguardar o autor**. Os PRs do GitHub, GitLab e Bitbucket aparecem juntos.
+- **Filtrar depressa:** prima `f` (fora de um campo de texto) para filtrar por estado, autor, revisor, repositório, data ou revisão rápida. Recolha as secções que não está a triar. Os filtros da caixa de entrada mantêm-se independentes da fila de PRs.
+- **Agir:** clique em qualquer linha para abrir a bancada de PRs, ou atualize a partir da barra de ferramentas para voltar a consultar todos os hosts de código.
 
-A faixa fixada **Precisa da sua atenção** fica acima das pull requests, da mais urgente para a que espera há mais tempo. Por baixo dela, as PRs são agrupadas pelo que acontece a seguir: **A aguardar a sua revisão**, **Devolvidas a você**, **Aprovado**, **Rascunhos**, **A aguardar revisores**, **Em merge e fundidas recentemente** e **A aguardar o autor**. As secções do topo são o que precisa de _si_; as restantes são onde as _suas_ PRs se encontram. **A aguardar a sua revisão** inclui PRs que ainda pedem uma equipa de que faz parte.
+## Configurar notificações
 
-As pull requests de todas as forjas do espaço de trabalho ficam nas mesmas secções. Uma forja que esteja em baixo ou não ligada deixa o resto intacto; veja [Ligar uma forja de código](/pt-PT/manual/guias/ligar-host-de-codigo/#espaços-de-trabalho-mistos). **Está tudo em dia** só aparece quando a caixa de entrada pode confiar no seu vazio. Caso contrário, indica porque pode estar errada, por exemplo **Não foi possível confirmar sua conta do GitHub** ou **O GitHub pode estar fora do ar**.
+As notificações aparecem no **sino** (as últimas 200 por espaço de trabalho, com estado de leitura sincronizado), como **alertas do sistema operativo no ambiente de trabalho** com som, e como **alertas no telemóvel** através da aplicação Remote (consulte [Aplicação de telemóvel e emparelhamento de dispositivos](/pt-PT/manual/guias/emparelhar-dispositivo/)).
 
-## Limpar a faixa de atenção
+Abra **Definições → Você → Notificações** para ativar ou desativar categorias em **Agentes** (`Agent finished`, `Agent needs attention`), **Pull requests** (publicado, fundido, menções, pedidos de revisão, verificações, threads, lembretes), **Mensagens** (menções), **Tickets** (atribuídos, estado alterado), **Calendário** (`Meeting starting soon`, `Calendar disconnected`) e **Máquinas** (`Enclosure updates`).
 
-Cada cartão da faixa tem uma única ação seguinte:
+- **Responder a aprovações a partir das notificações (ambiente de trabalho):** os alertas **Um agente precisa de atenção** são sensíveis ao tempo, mostram diretamente os botões **Aprovar** / **Negar**, lembram-no aos 3, 10, 25 e 45 minutos se não tiverem resposta, e são dispensados quando tratados.
+- **Silenciar um repositório:** clique em **Silenciar este repositório** numa notificação de PR no sino (desfaça em **Repositórios silenciados**).
+- **Horas de silêncio e som:** em **Programação**, ative **Horário silencioso** (predefinido 22:00–08:00) e defina a **Antecedência do alerta** das reuniões (5–30 min, predefinido 5). Em **Som**, escolha um tom e um volume. **Reunião prestes a começar** e **PR publicada** são **urgentes** e ultrapassam as horas de silêncio e o modo de foco.
+- **Controlos do sino:** use **Marcar tudo como lido**, **Limpar tudo** ou as ações do menu de cada item. Abrir o sino não marca os itens como lidos automaticamente.
 
-1. Se um cartão for uma confirmação pendente de um agente, clique em **Revisar**
-   — é levado ao espaço desse agente com a respetiva confirmação pendente. Aprove
-   ou rejeite aí (ver [Conversar com um agente](/pt-PT/manual/guias/conversar-com-agente/)).
-2. Se um cartão disser **Falha na sincronização** para um fornecedor, clique em **Aberto** — é levado a **Definições → Espaço de trabalho → Integrações**, cujo cartão **Estado da sincronização** mostra a última sincronização de cada ligação e oferece **Sincronizar agora**.
-3. Se um cartão disser **Objetivo aguarda revisão** ou **Objetivo precisa de si**, carregue em **Revisão** — chega à página do objetivo, onde o aprova, retoma ou responde ao que ele aguarda (veja [Perseguir um objetivo](/pt-PT/manual/guias/perseguir-objetivo/)). Só são listados os objetivos em que pode atuar.
-4. Se um cartão disser **Melhoria proposta**, carregue em **Revisar** — chega à proposta, onde a aceita ou rejeita.
-3. Os cartões desaparecem sozinhos assim que o estado subjacente se resolve (o agente recebe resposta, a sincronização recupera, o objetivo avança, a proposta é decidida) — não há nada para dispensar manualmente.
+:::tip[Dica para macOS]
+Defina o estilo de alerta do Control Center como **Persistente** em **Definições do Sistema do macOS → Notificações** para que os cartões de aprovação fiquem visíveis até agir.
+:::
 
-## Filtrar para o que está a bloquear
+<details>
+<summary>Quando as notificações são suprimidas ou silenciosas</summary>
 
-1. Prima <kbd>f</kbd> (sem nenhum campo de texto focado) para abrir o menu de
-   filtros, ou clique no botão de filtro na barra de ferramentas.
-2. Escolha qualquer combinação de estado, autor, revisores, conteúdo,
-   proprietário/nome do repo, intervalos de datas ou de revisão rápida. As
-   contagens de facetas no menu mostram quantos itens da caixa de entrada
-   correspondem a cada opção.
-3. Os filtros ativos aparecem como chips na barra acima da lista; clique no ✕
-   de um chip para remover esse critério.
-4. Use a barra lateral esquerda para saltar entre secções, e clique num cabeçalho de secção para recolher uma que não tria (por exemplo **Rascunhos** enquanto limpa revisões).
+Os alertas do ambiente de trabalho são ignorados se as notificações ou a categoria estiverem desativadas, se já estiver a ver esse ecrã, se o modo de foco tiver **Bloquear notificações** ativo (exceto as urgentes), ou se as horas de silêncio estiverem ativas (exceto as urgentes). O sino continua a registá-los. Objetivos e programações que terminam normalmente chegam em silêncio (apenas no sino, sem som). As mensagens humanas de chat sem menção nunca notificam, e em espaços partilhados as respostas dos agentes avisam quem iniciou essa execução.
 
-Os filtros aqui são independentes da fila de PRs — restringir a caixa de entrada
-nunca altera os filtros da fila, e vice-versa.
+</details>
 
-## Agir sobre um item de PR
+## Gerir as suas notícias
 
-1. Clique em qualquer linha para abrir a página de detalhe da PR.
-2. Se a PR estiver em **A aguardar a sua revisão**, reveja-a e submeta a sua
-   decisão — ver [Rever e fazer merge de uma PR](/pt-PT/manual/guias/rever-e-fazer-merge-de-pr/).
-3. Se a PR estiver em **Devolvidas a você** (alterações pedidas ou CI falhou),
-   faça push das correções a partir do seu checkout ou entregue o seguimento a
-   um agente.
-4. Se a PR estiver em **Aprovadas**, faça o merge a partir da página de detalhe.
-5. Se preferir delegar uma revisão em vez de a fazer você mesmo, veja [Despachar agentes revisores](/pt-PT/manual/guias/despachar-revisores/).
+As suas **Notícias** são privadas para si e acompanham-no em todos os espaços de trabalho e dispositivos (14 feeds são pré-carregados na primeira utilização).
 
-A caixa de entrada atualiza-se em direto. Se suspeitar de dados desatualizados, clique no controlo de atualização na barra de ferramentas para verificar agora todas as forjas ligadas.
+1. Clique em **Notícias** na barra lateral para alternar entre **Tudo**, **Não lidos** e **Salvos**, filtrar por fonte ou pesquisar, e alternar entre a vista em grelha e em lista. Abrir um artigo marca-o como lido; o marcador guarda-o.
+2. Abra **Definições → Você → Notícias** para **Adicionar feed** (URL RSS/Atom, nome e `User-Agent` personalizado opcional). Os feeds em redes privadas/locais são recusados.
+3. Clique em **Atualizar tudo** a qualquer momento (atualiza automaticamente a cada 30 minutos). Desative um feed para o pausar, ou elimine-o e adicione-o de novo para o editar.
+4. **Leitor incorporado (ambiente de trabalho macOS/Windows):** **Abrir artigos na aplicação** e **Bloquear anúncios, rastreadores e banners de cookies** estão ativos por predefinição. Atualize as listas de filtros em **Listas de filtros** ou inclua na lista de permissões os sites que falham em **Sites confiáveis**. No Linux e na web, os artigos abrem no seu navegador.
 
 ## Guias relacionados
 
-- [Rever e fazer merge de uma PR](/pt-PT/manual/guias/rever-e-fazer-merge-de-pr/)
-- [Conversar com um agente](/pt-PT/manual/guias/conversar-com-agente/)
-- [Despachar agentes revisores](/pt-PT/manual/guias/despachar-revisores/)
-
-## Conceitos relacionados
-
-- [Ciclo de vida do despacho](/pt-PT/manual/conceitos/ciclo-de-vida-do-despacho/)
+- [Personalizar a aplicação](/pt-PT/manual/guias/modo-de-concentracao/)
+- [Rever e fazer merge de pull requests](/pt-PT/manual/guias/rever-e-fazer-merge-de-pr/)
+- [Aplicação para telemóvel e emparelhamento de dispositivos](/pt-PT/manual/guias/emparelhar-dispositivo/)

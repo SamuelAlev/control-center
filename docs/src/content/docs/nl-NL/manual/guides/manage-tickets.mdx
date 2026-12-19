@@ -1,108 +1,62 @@
 ---
-title: Tickets maken en beheren
-description: Maak tickets aan, laat ze door hun levenscyclus lopen, voorzie ze van labels en koppelingen en leg vast wie waarvan eigenaar is.
+title: Tickets en projecten
+description: Tickets aanmaken en volgen, ze groeperen in projecten, eigenaars toewijzen en werk delegeren aan agents.
 slug: nl-NL/handleiding/gidsen/tickets-beheren
-sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
+sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
 ---
 
-Tickets worden aangemaakt in de ticketprovider van de werkruimte: standaard **Lokaal**, of Linear (zie [Linear-integratie instellen](/nl-NL/handleiding/gidsen/linear-integratie/)).
+Tickets volgen werkeenheden binnen een werkruimte, standaard via de **Lokaal**-provider (of Linear; zie [Linear en externe trackers](/nl-NL/handleiding/gidsen/linear-integratie/)). **Projecten** groeperen tickets lokaal naar een gedeeld doel.
 
 ## Een ticket aanmaken
 
-### Vanuit de UI
+- **In de app:** open **Tickets** in de zijbalk, klik op **Nieuw ticket**, vul een **Titel** (verplicht) in plus een optionele markdown-**Beschrijving**, **Status** (`To do` of `Backlog`), **Prioriteit**, **Toegewezen aan** (persoon, agent of team) en **Project**, en klik daarna op **Aanmaken**. Schakel **Meer aanmaken** in voor snelle invoer.
+- **Vanuit een agent:** vraag in een ruimte (bijvoorbeeld *„Maak een ticket aan om de time-out bij het inloggen op trage verbindingen te repareren“*). De agent roept `create_ticket` aan en vraagt om goedkeuring.
 
-1. Klik op **Tickets** in de zijbalk van de werkruimte.
-2. Druk op **Nieuw ticket**.
-3. Vul in:
-   - **Titel** — korte samenvatting. Het is het enige verplichte veld.
-   - **Beschrijving** — markdown, met een opmaakwerkbalk.
-   - **Status** — **Te doen** (de standaard) of **Backlog**.
-   - **Prioriteit** — geen, urgent, hoog, gemiddeld of laag.
-   - **Toegewezen aan** — jezelf of een agent in de werkruimte.
-   - **Project** — optionele groepering.
-4. Druk op **Aanmaken**, of zet eerst **Meer aanmaken** aan om het
-   dialoogvenster open te houden voor snel achter elkaar invoeren.
+## Tickets bijwerken, labelen, koppelen en verwijderen
 
-### Vanuit een agent
+- **Status:** wijzig die via het eigenschappenpaneel, het contextmenu of de zwevende balk bij meerdere selecties. Heropen tickets met status **Klaar** of **Cancelled** op elk moment. (Alleen agents zetten een ticket op **Mislukt**; zie [Agentconfiguratie en ticketlevenscyclus](/nl-NL/handleiding/referentie/agentconfiguratie/#levenscyclus-van-tickets).)
+- **Labels:** selecteer een of meer rijen via de selectievakjes in de ticketlijst, open **Labels** in de zwevende balk en kies een label (of **Labels wissen**). Agents kunnen nieuwe labels aanmaken.
+- **Relaties:** op de kaart **Relaties** van een ticket (of via rechtsklik → **Koppelen aan**) voeg je **Subtaak van…**, **Bovenliggend van…**, **Geblokkeerd door…**, **Blokkeert…**, **Gerelateerd aan…** of **Duplicaat van…** toe.
+- **Pull requests:** koppel open pull requests vanaf de kaart **Gekoppelde pull requests**.
+- **Medewerkers:** voeg betrokken agents toe via **Medewerker toevoegen** (legt alleen deelname vast; verleent geen toegang).
+- **Verwijderen:** gebruik **Ticket verwijderen** in het eigenschappenpaneel, het contextmenu of de zwevende balk.
 
-Vraag het aan een agent in een ruimte:
-
-> Maak een ticket om het time-outprobleem bij het inloggen op trage
-> verbindingen op te lossen.
-
-Dit roept de tool `create_ticket` aan, die om je goedkeuring vraagt voordat hij wordt uitgevoerd.
-
-## De status van een ticket bijwerken
-
-Wijzig de status via de rij **Status** in het eigenschappenpaneel van het ticket, het submenu **Status** in het rechtermuisknopmenu van een ticket, of de chip **Status** in de zwevende balk nadat je meerdere tickets hebt geselecteerd.
-
-Je kunt een ticket naar elke status verplaatsen die de keuzelijst toont, ook een **Klaar**- of **Cancelled**-ticket weer openen. Alleen agenten markeren een ticket als **Mislukt**. Agenten houden zich aan de levenscyclus in de [Referentie ticketlevenscyclus](/nl-NL/handleiding/referentie/ticketlevenscyclus/).
-
-Statuswijzigingen zenden domeingebeurtenissen uit die pipelines kunnen starten. Zie [Pipeline-triggers instellen](/nl-NL/handleiding/gidsen/pipeline-triggers/).
-
-## Een ticket toewijzen
-
-1. Open het ticket.
-2. Stel in het eigenschappenpaneel **Toegewezen aan** in op jezelf of een agent.
-
-:::caution[Toewijzen start geen werk]
-Toewijzing legt het eigenaarschap vast. Om een agent aan het werk te krijgen, stuur je hem een bericht in een ruimte (zie [Werk delegeren aan agenten](/nl-NL/handleiding/gidsen/tickets-delegeren/)), of geef je een pipeline een trigger **Ticket toegewezen**.
+:::note[Externe trackers]
+Het verwijderen van een gesynchroniseerd ticket verwijdert het alleen lokaal; het kan bij de volgende synchronisatie terugkomen, tenzij het ook in de externe tracker is verwijderd.
 :::
 
-## Labels toevoegen
+## Werk delegeren aan een agent of team
 
-Labels worden toegepast vanuit de ticketlijst, niet vanuit één ticket.
+Een ticket toewijzen aan één agent legt alleen het eigenaarschap vast. Om werk te starten:
 
-1. Beweeg de muis over een rij in de ticketlijst en vink het selectievakje aan.
-   Vink er zoveel aan als je nodig hebt; zodra er iets is geselecteerd,
-   verschijnt er een zwevende balk.
-2. Open in die balk de chip **Labels**.
-3. Kies een label. Het wordt toegevoegd aan elk geselecteerd ticket dat het nog niet heeft; bestaande labels worden nooit gewist. **Labels wissen** verwijdert ze allemaal. De keuzelijst toont labels die al op een ticket in de werkruimte staan; een agent kan een nieuwe toevoegen.
+1. Open of maak een ruimte en vermeld de agent met `@`.
+2. Verwijs naar het ticket met `#` (de composer vult tickets automatisch aan) en beschrijf wat je gedaan wilt hebben.
 
-## Tickets koppelen
+Een ticket toewijzen aan een **team** wekt automatisch de teamleider, die subtaken delegeert aan leden.
 
-Relaties staan op de kaart **Relaties** van het ticket in het
-eigenschappenpaneel, of achter **Koppelen aan** in het rechtermuisknopmenu van
-de lijst.
+Agents kunnen ook zelf werk opsplitsen met `delegate_task`, waarbij ze een subticket aanmaken dat aan een andere agent wordt toegewezen. Wanneer dat subticket klaar is, mislukt of wordt geannuleerd, wordt de bovenliggende agent gewekt. De server handhaaft een maximale diepte van **3**, blokkeert cycli en begrenst autonomie en budget.
 
-1. Open het ticket en zoek de kaart **Relaties**.
-2. Druk op de toevoegknop en kies de relatie: **Subtaak van…**, **Bovenliggend van…**, **Geblokkeerd door…**, **Blokkeert…**, **Gerelateerd aan…** of **Duplicaat van…**.
-3. Kies het doelticket.
+## Werk ordenen met projecten
 
-Elke vermelde relatie opent het gekoppelde ticket bij klikken en kan bij zweven worden verwijderd.
+Projecten zijn groeperingen die alleen binnen Control Center bestaan (ze worden niet gesynchroniseerd met Linear).
 
-## Een pull request koppelen
+1. Klap **Tickets** in de zijbalk uit en klik op **Nieuw project**.
+2. Vul **Projectnaam** in, eventueel een **Beschrijving**, en kies een **Kleur**; klik daarna op **Project aanmaken**.
+3. Voeg tickets één voor één toe via **Project** in het eigenschappenpaneel van het ticket of via het contextmenu (een ticket hoort bij maximaal één project), of klik op **Nieuw ticket** in het projectoverzicht.
 
-Op de kaart **Gekoppelde pull requests** in het eigenschappenpaneel druk je op **Pull request koppelen** en kies je een open pull request.
+Elk projectoverzicht toont een voortgangsbalk van voltooid ten opzichte van het totaal en tickets gegroepeerd per status. Gebruik het menu `…` om **Markeren als voltooid** / **Markeren als actief**, **Archiveren** / **Herstellen**, **Project bewerken** of **Project verwijderen** te kiezen (tickets blijven zonder project bestaan). Agents beheren tickets, niet projecten.
 
-## Medewerkers toevoegen
-
-Medewerkers vormen een lijst op het ticket: wie erbij betrokken is en in welke hoedanigheid. Ze verlenen geen toegang tot iets.
-
-1. Open het ticket.
-2. Druk op de persoon-plusknop op de kaart **Medewerker toevoegen**.
-3. Kies een agent.
-
-Om in plaats daarvan een agent in een gesprek te zetten, voeg je die toe als deelnemer vanuit de ruimtekop; zie [Ruimtes gebruiken](/nl-NL/handleiding/gidsen/ruimtes/).
-
-## Een ticket verwijderen
-
-Gebruik **Ticket verwijderen** onderaan het eigenschappenpaneel, in het
-rechtermuisknopmenu, of de verwijderactie op de zwevende balk nadat je meerdere
-tickets hebt geselecteerd.
-
-:::caution[Verwijderen is alleen lokaal]
-Een ticket dat uit een externe tracker komt, wordt daar niet verwijderd, dus het kan bij de volgende synchronisatie weer opduiken. De subtaken blijven staan, als tickets op het hoogste niveau.
+:::note[Orkestraties]
+Het goedkeuren van een plan in [Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/) maakt automatisch een project aan en plaatst het bovenliggende ticket daarin.
 :::
 
 ## Gerelateerde gidsen
 
-- [Werk delegeren aan agenten](/nl-NL/handleiding/gidsen/tickets-delegeren/)
-- [Werk organiseren met projecten](/nl-NL/handleiding/gidsen/projecten/)
-- [Chatten met een agent](/nl-NL/handleiding/gidsen/chatten-met-agent/)
-- [Ticketlevenscyclus](/nl-NL/handleiding/referentie/ticketlevenscyclus/)
+- [Ruimtes en gesprekken](/nl-NL/handleiding/gidsen/ruimtes/)
+- [Agents maken en configureren](/nl-NL/handleiding/gidsen/agent-maken/)
+- [Planmodus en Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/)
+- [Linear en externe trackers](/nl-NL/handleiding/gidsen/linear-integratie/)
 
 ## Gerelateerde concepten
 
-- [Tickets](/nl-NL/handleiding/concepten/tickets/)
-- [Domeingebeurtenissen](/nl-NL/handleiding/referentie/domeingebeurtenissen/#tickets)
+- [Tickets, pipelines en orkestratie](/nl-NL/handleiding/concepten/tickets/)

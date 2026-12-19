@@ -1,208 +1,69 @@
 ---
-title: اجرای سرور Connect
-description: Control Center Connect خودتان را از ایمیج Docker مربوط به cc-connect اجرا کنید، یا آن را درون cc_server سوار کنید، تا سرورهایتان مردم را از طریق برنامه‌های ارائه‌دهنده‌ای که ثبت کرده‌اید وارد کنند.
+title: میزبانی Control Center Connect
+description: سرویس اختیاری ورود Connect را با Docker یا سوارشده درون cc_server خودمیزبانی کنید تا چند سرور برنامه‌های ارائه‌دهنده را مشترک داشته باشند.
 slug: fa-IR/راهنمای-کاربر/راهنماهای-عملی/اجرای-سرور-connect
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect ورود به ارائه‌دهندگان (GitHub، Google Calendar، Linear و Slack) را برای سرورهایی اجرا می‌کند که برنامه‌های خودشان را ثبت نکرده‌اند. وقتی چند سرور باید یک مجموعه برنامه را که نزد خودتان می‌ماند به اشتراک بگذارند، Connect را خودتان اجرا کنید. آنچه Connect می‌تواند و نمی‌تواند ببیند در [مرجع Connect](/fa-IR/راهنمای-کاربر/مرجع/connect/) آمده است.
+**Control Center Connect** ورود به ارائه‌دهندگان (GitHub، Google Calendar، Linear و Slack) را برای سرورهایی انجام می‌دهد که برنامه‌های خودشان را ثبت نکرده‌اند. وقتی چند سرور باید یک مجموعه برنامهٔ OAuth را مشترک داشته باشند، Connect خودتان را اجرا کنید. (برای یک سرور، **تنظیمات ← سرور ← ورود یکپارچه ← برنامه‌های ارائه‌دهنده** ساده‌تر است.)
 
-:::note[شاید به آن نیاز نداشته باشید]
-یک سرور می‌تواند به جای آن برنامه‌های خودش را ثبت کند: **تنظیمات ← سرور ← ورود یکپارچه ← برنامه‌های ارائه‌دهنده**، که در آن **ساختن GitHub App من** یک‌باره GitHub را راه می‌اندازد.
-:::
+همهٔ متغیرهای محیطی و رویدادهای امنیتی در [مرجع Control Center Connect](/fa-IR/راهنمای-کاربر/مرجع/connect/) آمده‌اند.
 
-## پیش‌نیازها
+## راه‌اندازی Connect در Docker
 
-- یک نشانی عمومی **HTTPS** برای Connect، مانند `https://connect.example.com`، پشت یک
-  پروکسی که TLS را پایان می‌دهد. `http` ساده فقط روی loopback پذیرفته می‌شود
-- Docker، یا یک `cc_server` که بتوانید با متغیرهای محیطی اضافی دوباره راه‌اندازی‌اش کنید
-- اجازه برای ثبت برنامه نزد هر ارائه‌دهنده‌ای که می‌خواهید سرویس دهید
-- سرورهایی که از آن استفاده می‌کنند، با مالکانشان در دسترس: هر کدام یک شناسهٔ نصب
-  (install id) دارد که آن را به فهرست مجاز Connect اضافه می‌کنید
+1. **یک نشانی HTTPS ثابت انتخاب کنید** (`CONNECT_PUBLIC_URL`، مثلاً `https://connect.example.com`). بازگشت‌های ارائه‌دهنده، اعتبارنامه‌های مهروموم‌شده و شناسه‌های نصب به آن گره خورده‌اند.
+2. **برنامه‌های ارائه‌دهنده** موردنظر خود را ثبت کنید (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **برنامهٔ GitHub:** نشانی بازگشت `<base>/oauth/github/callback`، نشانی راه‌اندازی `<base>/oauth/github/setup` (**Redirect on update** روشن؛ **Request user authorization during installation** خاموش؛ **Expire user authorization tokens** روشن). مجوزها: Metadata/Checks/Actions/Commit statuses/Org members (خواندن)، Contents/PRs/Issues (خواندن و نوشتن).
+   - **Google:** کلاینت OAuth از نوع Web application با بازگشت `<base>/oauth/google/callback` و فعال بودن Google Calendar API.
+   - **Linear:** برنامهٔ OAuth با `<base>/oauth/linear/callback` و `<base>/oauth/linear_app/callback` (فقط شناسهٔ کلاینت).
+   - **Slack:** بازگشت‌ها `<base>/oauth/slack_oidc/callback` و `<base>/oauth/slack/callback`، رویدادها `<base>/v1/hooks/slack/events`، دستورهای اسلش `<base>/v1/hooks/slack/commands`، چرخش توکن روشن.
+3. **شناسه‌های نصب را جمع کنید:** روی هر `cc_server`، زیر **تنظیمات ← سرور ← ورود یکپارچه** گزینهٔ **استفاده از سرور Connect سفارشی** را انتخاب کنید (یا `cc_server connect enable --url <base> && cc_server connect status` را اجرا کنید) و **Install id** آن را کپی کنید.
+4. **یک کلید مهر بسازید** (از دست دادنش همه را خارج می‌کند):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **کانتینر را راه بیندازید** (در محیط تولید یک برچسب نسخه را ثابت کنید؛ پشت پروکسی `CONNECT_TRUST_PROXY` را تنظیم کنید و `Origin` و `Sec-Fetch-Site` را بدون تغییر عبور دهید؛ بررسی آمادگی `/readyz` است):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## گام ۱: نشانی را انتخاب کنید
+با **آزمایش** روی کارت Connect هر سرور تأیید کنید (`cc_server connect status` باید `Health ok` را نشان دهد). برای اینکه نوشتن بازبینی ربات فراتر از بازبینی‌های AI منتشرشده مجاز باشد، شناسه‌های نصب را به `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` اضافه کنید.
 
-همین حالا نشانی را انتخاب و نگه دارید. نشانی‌های بازگشت ارائه‌دهنده، مهرهای اعتبارنامه و شناسهٔ نصب هر سرور همه به `CONNECT_PUBLIC_URL` گره خورده‌اند، پس تغییر آن بعداً یعنی ثبت دوباره بازگشت‌ها و ورود دوبارهٔ همهٔ افراد.
+## سوار کردن Connect درون `cc_server`
 
-## گام ۲: برنامه‌های ارائه‌دهنده را ثبت کنید
+متغیرهای `CONNECT_*` را به همراه `CC_SERVER_CONNECT_HOST=on` در فایل `.env` سرور قرار دهید (هرگز در محیط shell صادر نشوند) و دوباره راه بیندازید. Connect در `<server>/connect` سرویس می‌دهد (به `CONNECT_ALLOWED_INSTALLS` نیاز دارد که شامل خود سرور میزبان هم می‌شود؛ هرگز در حالت نمایشی سوار نمی‌شود).
 
-فقط ارائه‌دهندگانی را ثبت کنید که می‌خواهید سرویس دهید. ارائه‌دهنده‌ای که متغیرهایش ناقص است کنار گذاشته می‌شود و سرورها آن را غیرقابل‌دسترس می‌بینند. `<base>` در ادامه همان `CONNECT_PUBLIC_URL` شماست.
+## بهره‌برداری از Connect
 
-| ارائه‌دهنده    | ثبت                                                                                                                                                                                                                                                                  | نگه دارید                                |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **برنامهٔ GitHub** | Callback URL ‏`<base>/oauth/github/callback`. Setup URL ‏`<base>/oauth/github/setup` با **Redirect on update** روشن. **Request user authorization (OAuth) during installation** را خاموش بگذارید: وقتی روشن باشد، GitHub نشانی setup را نادیده می‌گیرد. **Expire user authorization tokens** را روشن نگه دارید | App id، slug، client id، client secret، یک کلید خصوصی |
-| **Google**     | یک OAuth client از نوع **Web application** با redirect URI ‏`<base>/oauth/google/callback`، و Google Calendar API فعال                                                                                                                                                | Client id، client secret                 |
-| **Linear**     | یک برنامهٔ OAuth با callback URLs ‏`<base>/oauth/linear/callback` و `<base>/oauth/linear_app/callback`                                                                                                                                                             | فقط Client id                            |
-| **Slack**      | Redirect URLs ‏`<base>/oauth/slack_oidc/callback` و `<base>/oauth/slack/callback`. Event Subscriptions در ‏`<base>/v1/hooks/slack/events` (`app_mention`، `message.*`، `assistant_thread_*`، `app_uninstalled`، `tokens_revoked`). Slash commands در ‏`<base>/v1/hooks/slack/commands`. Token rotation روشن | App id، client id، client secret، signing secret |
-
-به GitHub App این مجوزهای مخزن را بدهید: **Metadata** با دسترسی خواندن، **Contents** با خواندن و نوشتن، **Pull requestها** با خواندن و نوشتن، **Issues** با خواندن و نوشتن، و **بررسی‌ها**، **کنش‌ها** و **Commit statuses** با دسترسی خواندن. برای درخواست‌های بازبینی تیمی، **Members** با دسترسی خواندن را به سازمان اضافه کنید. Webhooks می‌تواند خاموش بماند: سرورها نظرسنجی می‌کنند. یک کلید خصوصی در تنظیمات App بسازید و فایل آن را مانند کلید مهر به‌عنوان راز نگه دارید.
-
-هر سرور روی Connect شما بات App را به اشتراک می‌گذارد، و Connect بازبینی‌های AI منتشرشده (از جمله تأییدها) و نظرهای بازبینی را به‌عنوان آن بات برای همهٔ آن‌ها ارسال می‌کند ([بات مشترک](/fa-IR/راهنمای-کاربر/مرجع/connect/#بات-مشترک)). سایر نوشتن‌های بازبینی به‌عنوان بات، به شناسهٔ نصب سرور در `CONNECT_GITHUB_REVIEW_BOT_INSTALLS` نیاز دارند.
-
-## گام ۳: شناسه‌های نصب را جمع کنید
-
-Connect فقط به سرورهایی پاسخ می‌دهد که در فهرست مجازش هستند. روی هر سرور، آن را به Connect
-خودتان متصل کنید و سپس شناسهٔ نصبش را بخوانید:
-
-۱. به **تنظیمات ← سرور ← ورود یکپارچه** بروید، کارت **Control Center Connect** را باز کنید و
-   **استفاده از سرور Connect سفارشی** را انتخاب کنید
-۲. نشانی خود را وارد و ذخیره کنید. کارت **Install id** سرور را نشان می‌دهد
-
-از ترمینال روی میزبان سرور، همین کار این‌گونه انجام می‌شود:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` شناسهٔ نصب را چاپ می‌کند. تا وقتی گام ۵ انجام نشده باشد `install_blocked` نشان می‌دهد، که طبیعی است. هر سرور برای هر نشانی Connect شناسهٔ نصب متفاوتی دارد.
-
-## گام ۴: یک کلید مهر بسازید
-
-Connect هر اعتبارنامه‌ای را که برمی‌گرداند با یک **کلید مهر** (seal key) رمزنگاری می‌کند.
-یکی بسازید و آن را به‌عنوان یک فایل محرمانه نگه دارید:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-از دست رفتن کلید مهر همه را خارج می‌کند: بدون آن هیچ مهری باز نمی‌شود.
-
-## گام ۵: کانتینر را راه‌اندازی کنید
-
-هر نسخه، `ghcr.io/samuelalev/cc-connect` را همراه با سوابق ساخت (build provenance) منتشر
-می‌کند. در محیط عملیاتی، یک برچسب نسخهٔ مشخص را پین کنید.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-پروکسی معکوس خود را به پورت `8790` هدایت کنید و `CONNECT_TRUST_PROXY` را برابر شمار پروکسی‌های جلوی Connect قرار دهید. پروکسی باید `Origin` و `Sec-Fetch-Site` را بدون تغییر عبور دهد. بررسی آمادگی orchestrator را به `/readyz` هدایت کنید. همهٔ متغیرها در [مرجع پیکربندی](/fa-IR/راهنمای-کاربر/مرجع/connect/#پیکربندی-سرور-connect) آمده‌اند.
-
-Connect وقتی پیکربندی‌اش باز، ناامن یا نیمه‌کاره باشد از راه‌اندازی خودداری می‌کند (کد خروج `78`) و متغیر اشتباه را چاپ می‌کند.
-
-نقطهٔ بازبینی: روی هر سرور، **آزمایش** روی کارت Connect می‌گوید «Connect در حال کار است.» و **Where each sign-in runs** برای هر ارائه‌دهندهٔ ثبت‌شده، **اتصال** را نام می‌برد. `cc_server connect status` خط `Health      ok` و همان مسیرها را چاپ می‌کند.
-
-## سوار کردن Connect درون cc_server
-
-یک سرور می‌تواند به جای کانتینر جدا، خودش Connect را میزبانی کند.
-
-1. متغیرهای `CONNECT_*` را در فایل `.env` سرور بگذارید، مانند گام ۵. سرور وقتی یک راز Connect در محیطش صادر شده باشد راه‌اندازی نمی‌شود
-۲. `CC_SERVER_CONNECT_HOST=on` را اضافه کنید
-۳. سرور را دوباره راه‌اندازی کنید. گزارش آن `embedded Connect at <url>` را چاپ می‌کند
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-Connect آنگاه در `<server>/connect` سرویس داده می‌شود:
-
-- `CONNECT_PUBLIC_URL` به‌طور پیش‌فرض مبدأ نشانی عمومی سرور به‌علاوهٔ `/connect` است. پشت
-  پروکسی آن را صریح تنظیم کنید. مسیر باید دقیقاً `/connect` باشد و اگر loopback نباشد باید
-  HTTPS باشد
-- `CONNECT_ALLOWED_INSTALLS` همچنان لازم است، حتی برای خود سرور میزبان
-- سرور دمو هرگز آن را سوار نمی‌کند
-
-ریدایرکت‌های ارائه‌دهنده را مقابل `https://<server>/connect` ثبت کنید، و سپس سرورها (از جمله
-میزبان) را مانند گام ۳ به همین نشانی وصل کنید.
-
-## اجرای بیش از یک نمونه
-
-برای بیشتر سازمان‌ها یک نمونه با `CONNECT_STATE=memory` کافی است. چند نمونه پشت یک نشانی به `CONNECT_STATE=redis` و `CONNECT_BINDINGS=firestore` نیاز دارند. یک `CONNECT_DATA_DIR` مشترک کار نمی‌کند: اولین Connect آن را قفل می‌کند.
-
-## چرخش راز یک ارائه‌دهنده
-
-هیچ‌کس خارج نمی‌شود:
-
-۱. راز جدید را نزد ارائه‌دهنده بسازید و راز قدیمی را نگه دارید
-۲. مقدار قدیمی را به `NAME_PREVIOUS` منتقل کنید، مقدار جدید را در `NAME` بگذارید، و
-   `CONNECT_<LANE>_SECRET_GENERATION` را بالا ببرید. فایل‌های سوارشده ظرف ۳۰ ثانیه برداشته
-   می‌شوند
-۳. صبر کنید تا ورودها تازه شوند، سپس راز قدیمی را نزد ارائه‌دهنده حذف کنید و `NAME_PREVIOUS`
-   را بردارید
-
-برای چرخاندن یک کلید مهر، ابتدا یک ورودی جدید `cc-connect-config seal-key` را در ابتدای
-`CONNECT_SEAL_KEYS` بگذارید و ورودی قدیمی را تا زمانی نگه دارید که مهرهای آن تازه شده باشند.
-
-مالک سرور کلید نصب سرور خودش را در برنامه می‌چرخاند؛ به [چرخاندن کلید نصب](/fa-IR/راهنمای-کاربر/مرجع/connect/#چرخش-کلید-نصب) مراجعه کنید.
-
-## تغییر یک برنامه
-
-سرورها شناسه‌های برنامه و کلاینتی را که Connect شما بار اول که استفاده شد اعلام کرده، به یاد
-دارند. اگر برنامه‌ای را جایگزین کنید، روی کارت Connect هر سرور **Connect's apps changed** ظاهر
-می‌شود و ورودها از طریق Connect متوقف می‌شوند تا مالکش **Trust new apps** را بزند. پیش از
-تغییر به مالکان سرور خبر دهید، تا بدانند این درخواست از طرف شماست.
-
-## مسدود کردن یک سرور
-
-شناسهٔ نصبش را به `CONNECT_DENY_INSTALLS` اضافه کنید و دوباره راه‌اندازی کنید. مالکش این پیام را می‌بیند: «Connect شناسهٔ نصب این سرور را مسدود کرده است. با گردانندهٔ سرور Connect خود تماس بگیرید.» و هر ورود از طریق Connect روی آن متوقف می‌شود. توکن‌هایی که قبلاً صادر شده‌اند خودبه‌خود منقضی می‌شوند: برای توکن یک فرد تا ۸ ساعت و برای توکن یک بات تا ۱ ساعت.
-
-## دریافت هشدار دربارهٔ حملات
-
-1. `CONNECT_SENTRY_DSN` را تنظیم کنید و در Sentry یک قاعدهٔ هشدار برای مسئله‌های جدید اضافه کنید. Sentry فقط می‌بیند چه اتفاقی افتاده و چند بار، نه سرور، نشانی یا حساب
-2. `CONNECT_LOG_PUSH_URL` را تنظیم کنید تا هر خط گزارش در مخزن گزارش‌های خودتان نگهداری شود و بعداً بتوانید ببینید پشت آن چه کسی بوده است. آن مخزن را بیرون از حسابی نگه دارید که Connect روی آن میزبانی می‌شود
-
-رویدادهایی که ارزش هشدار دارند در [رویدادهای گزارش امنیتی](/fa-IR/راهنمای-کاربر/مرجع/connect/#رویدادهای-گزارش-امنیتی) فهرست شده‌اند.
-
-## عیب‌یابی
-
-### یک سرور می‌گوید Connect آن را مسدود کرده است
-
-شناسهٔ نصبش در `CONNECT_ALLOWED_INSTALLS` نیست، در `CONNECT_DENY_INSTALLS` است، یا با چرخش یک کلید
-بازنشسته شده است. این شناسه وقتی مالکش کلید را عوض می‌کند تغییر می‌کند؛ شناسهٔ جدید را بخواهید.
-
-### همهٔ ورودها به یک ارائه‌دهنده شکست می‌خورند
-
-ممکن است یکی از متغیرهایش گم شده باشد، پس Connect آن مسیر را کنار گذاشته است. گزارش راه‌اندازی را بررسی کنید. GitHub به هر پنج مورد شناسهٔ برنامه، slug، شناسهٔ کلاینت، رازِ کلاینت و کلید خصوصی نیاز دارد؛ Google به هر دو شناسهٔ کلاینت و راز نیاز دارد.
-
-### ورودها با عدم تطابق بازگشت (redirect) شکست می‌خورند
-
-بازگشتی که نزد ارائه‌دهنده ثبت شده، دقیقاً با `CONNECT_PUBLIC_URL` تطابق ندارد. طرح، میزبان،
-پورت و مسیر `/connect` را برای Connect سوارشده مقایسه کنید.
-
-### ادامه دادن در صفحهٔ رضایت، پیغام «این پیوند منقضی شده است» را نشان می‌دهد
-
-اگر گزارش `oauth.done_refused` را با دلیل `origin` یا `no_origin` نشان دهد، یا پروکسی `Origin` یا `Sec-Fetch-Site` را حذف کند، یا `CONNECT_PUBLIC_URL` نشانی‌ای نباشد که مرورگرهای مردم از آن استفاده می‌کنند.
-
-### بازبینی‌های AI تأیید نمی‌کنند، یا بازبینی‌های بزرگ ناموفق گزارش می‌شوند
-
-اگر یک بازبینی **Ship** از یک pull request بدون تغییر که یک نفر باز کرده به‌صورت نظر ثبت شود، یا یک بازبینی بزرگ ناموفق گزارش شود با اینکه در GitHub دیده می‌شود، Connect خود را به نسخهٔ سرور به‌روز کنید.
-
-### همه باید دوباره وارد می‌شدند
-
-کلید مهر تغییر کرده یا از دست رفته، یک سرور کلیدش را چرخانده، یا داده‌های یک سرور روی دستگاه
-دیگری بازیابی شده است. یک اعتبارنامهٔ مهروموم‌شده فقط برای نصب و Connectی باز می‌شود که آن را
-ساخته‌اند.
+- **نمونه‌های متعدد:** از `CONNECT_STATE=redis` و `CONNECT_BINDINGS=firestore` استفاده کنید (`CONNECT_DATA_DIR` را مشترک نکنید).
+- **چرخاندن رازهای ارائه‌دهنده بدون خروج از حساب:** مقدار قدیمی را به `NAME_PREVIOUS` منتقل کنید، مقدار جدید را در `NAME` بگذارید، و `CONNECT_<LANE>_SECRET_GENERATION` را بالا ببرید (فایل‌های سوارشده ظرف ۳۰ ثانیه بارگذاری می‌شوند).
+- **چرخاندن کلیدهای مهر:** کلید جدید را به ابتدای `CONNECT_SEAL_KEYS` اضافه کنید و کلید قدیمی را تا تازه‌شدن مهرها نگه دارید.
+- **جایگزین کردن یک برنامه:** مالکان سرور **برنامه‌های Connect تغییر کرده‌اند** را می‌بینند و باید روی **اعتماد به برنامه‌های تازه** کلیک کنند.
+- **مسدود کردن یک سرور:** شناسهٔ نصب آن را به `CONNECT_DENY_INSTALLS` اضافه کنید و دوباره راه بیندازید (توکن‌های موجود برای کاربران ظرف ۸ ساعت و برای ربات‌ها ظرف ۱ ساعت منقضی می‌شوند).
+- **هشدارها:** `CONNECT_SENTRY_DSN` (شمارش‌های ناشناس) و `CONNECT_LOG_PUSH_URL` (ذخیرهٔ گزارش ممیزی) را تنظیم کنید.
 
 ## راهنماهای مرتبط
 
-- [ساختن GitHub App](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/github-app/)
-- [اجرای سرور بدون رابط](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/اجرای-سرور-بدون-رابط/)
-- [اتصال تقویم Google](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/اتصال-تقویم/)
+- [GitHub، GitLab و Bitbucket](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/اتصال-میزبان-کد/)
+- [میزبانی خودتان از سرور و کارگرهای ناوگان](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/اجرای-سرور-بدون-رابط/)
+- [جلسات و تقویم](/fa-IR/راهنمای-کاربر/راهنماهای-عملی/ضبط-جلسه/)
 
-## مرجع مرتبط
+## مفهوم‌های مرتبط
 
-- [Control Center Connect](/fa-IR/راهنمای-کاربر/مرجع/connect/)
-- [CLI مربوط به `cc_server`](/fa-IR/راهنمای-کاربر/مرجع/cc-server-cli/)
+- [مرجع Control Center Connect](/fa-IR/راهنمای-کاربر/مرجع/connect/)
+- [مرجع CLI و پشتیبان‌گیری cc_server](/fa-IR/راهنمای-کاربر/مرجع/cc-server-cli/)

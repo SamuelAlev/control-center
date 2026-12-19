@@ -69,6 +69,10 @@ class DaoDocumentRepository implements DocumentRepository {
   );
 
   @override
+  Future<bool> anyBodyContains(String workspaceId, String text) =>
+      _dao(workspaceId).anyBodyContains(workspaceId, text);
+
+  @override
   Future<void> upsert(Document document) =>
       _dao(document.workspaceId).upsert(_mapper.toCompanion(document));
 

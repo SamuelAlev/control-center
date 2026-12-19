@@ -1,226 +1,80 @@
 ---
 title: Säkerhetskopiera och återställ
-description: Ta en ögonblicksbild av installationen, flytta en arbetsyta mellan maskiner, återställ en arbetsyta eller alla, och förvara kopior någon annanstans.
+description: Ta ögonblicksbilder av installationen medan den körs, schemalägg säkerhetskopior av arbetsytor, flytta arbetsytor mellan servrar och synka kopior utanför värden.
 slug: sv-SE/handbok/how-to-guider/sakerhetskopiera-och-aterstall
-sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
+sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
 ---
 
-Allt här finns under **Inställningar → Server → Underhåll**, under **Säkerhetskopiering och återställning**. Vad varje artefakt innehåller, alla gränser och varje avvisning finns i [säkerhetskopieringsreferensen](/sv-SE/handbok/referens/sakerhetskopia/).
+Hantera ögonblicksbilder och överföringar under **Inställningar → Server → Underhåll → Säkerhetskopiering och återställning** (skrivbordsappen eller webbappen; inte tillgängligt på telefoner). Ögonblicksbildernas layout, gränser och valideringsregler finns i [cc_server CLI och referens för säkerhetskopior](/sv-SE/handbok/referens/cc-server-cli/#säkerhetskopiering-export-och-import).
 
-## Förutsättningar
+- **Installationsögonblicksbilder:** serverägaren.
+- **Export av arbetsyta / hämtning av säkerhetskopior:** arbetsytans administratör (**radera** kräver ägare).
+- **Återställning av arbetsyta (från vilken källa som helst):** serverägaren, som också äger arbetsytan.
 
-- Skrivbordsappen eller webbappen. En parkopplad telefon kan inte göra något av detta.
-- Installationsögonblicksbilder: [serverägaren](/sv-SE/handbok/koncept/auktorisering/#serverägaren).
-- Att exportera en arbetsyta och lista eller ladda ned dess schemalagda säkerhetskopior: **admin** för den arbetsytan. Att ta bort en av dess säkerhetskopior: **ägare**.
-- Att återställa en arbetsyta, från vilken källa som helst: serverägaren, som också måste äga den arbetsytan.
-
-:::caution[Säkerhetskopior innehåller bara databaser, okrypterade]
-En säkerhetskopia har ingen `secrets.json` (parkopplingsnycklar, leverantörsinloggningar, webhook-hemligheter, SSO-inställningar) och inga av filerna bredvid databaserna, till exempel inklistrade bilder. Ingenting är krypterat i vila. Behandla nedladdade kopior lika privat som arbetsytan, och se [Kopiera säkerhetskopior från maskinen](#kopiera-säkerhetskopior-bort-från-maskinen) för resten.
+:::caution[Endast databaser, okrypterade]
+Säkerhetskopiorna innehåller bara SQLite-databaser – **inte** `secrets.json` (parningsnycklar, leverantörsinloggningar, SSO, webhooks), inklistrade bilder (`blobs/`), `chat_credentials/`, `skills/`, `agents/` eller `meetings/`. Förvara kopiorna privat och kopiera de mapparna separat om du återskapar en värd.
 :::
 
-## Ta en ögonblicksbild av hela installationen
+## Ta ögonblicksbilder och schemalägg säkerhetskopior
 
-1. Under **Installationsögonblicksbilder** trycker du på **Säkerhetskopiera nu**.
-2. Notisen anger katalogen som skrivs på servervärden, och ögonblicksbilden visas överst i listan.
+- **Hela installationen (live, utan driftavbrott):** under **Installationsögonblicksbilder** klickar du på **Säkerhetskopiera nu** (kataloger sparas under `<dataDir>/backups/`). Expandera en rad för att **Hämta** (`.zip`) eller **Radera ögonblicksbild** (rader markerade med **Senaste fungerande kopia** kräver bekräftelse).
+- **Schemalagda säkerhetskopior av arbetsytor:** aktivera eller anpassa den inbyggda pipelinen **Säkerhetskopiering av arbetsyta** under **Inställningar → Arbetsyta → Pipelines** (körs söndagar kl. 03:00 UTC, med 30 dagars lagring som standard). Hantera säkerhetskopiorna under **Schemalagda säkerhetskopior**.
 
-Servern fortsätter köra; det finns inget behov av att stoppa agenter. Ögonblicksbilder tas bara när du begär det. En ögonblicksbild som visas som **Overifierad** blev aldrig klar, är äldre än kontrollsummor eller lämnade en arbetsyta utanför (dess rad säger då **_n_ arbetsytor fångades inte**). Dess arbetsytfiler kan fortfarande återställas en i taget.
+## Flytta eller återställa en arbetsyta
 
-## Schemalägg säkerhetskopior för arbetsytor
+- **Flytta mellan servrar:** på källan, **Arbetsytedata → Hämta** (`.db`). På målet skapar eller väljer du en arbetsyta och laddar upp under **Återställ från den här enheten → Välj en fil och ladda upp** (max 8 GiB; för större filer kopierar du till servern och anger sökvägen under **Arbetsytans databasfil → Importera**).
+- **Återställ från ögonblicksbild:** expandera en ögonblicksbild under **Installationsögonblicksbilder**, välj arbetsytan och klicka på **Återställ**. (För en raderad arbetsyta importerar du `<snapshot>/<old-id>/workspace.db` till en ny arbetsyta.)
+- **Skadad arbetsyta:** en arbetsyta som inte klarar integritetskontrollen blir skrivskyddad under **Behöver din uppmärksamhet**; återställ från **Senaste fungerande kopia**.
 
-Öppna **Inställningar → Arbetsyta → Pipelines** och leta upp **Workspace backup**. Det körs varje söndag kl. 03:00 UTC: **Back up workspace**, sedan **Delete backups older than** (30 dagar som standard). Ändra bevarandetiden på den noden eller stäng av schemat. En missad körning tas igen en gång när servern startar igen.
-
-## Hitta och återställ en schemalagd säkerhetskopia
-
-**Schemalagda säkerhetskopior** har en rad per arbetsyta. Expandera den för att se varje säkerhetskopia, nyast först, med **Återställ**, **Hämta**, **Kopiera sökväg** och **Ta bort**. När du tar bort en ber appen dig skriva arbetsytans namn.
-
-Säkerhetskopior av en borttagen arbetsyta finns kvar tills serverägaren tar bort dem. De är markerade med **Arbetsytan har tagits bort** och har ingen **Återställ**. För att få tillbaka en hämtar du den, skapar en arbetsyta och laddar upp filen enligt [Flytta en arbetsyta till en annan installation](#flytta-en-arbetsyta-till-en-annan-installation).
-
-## Radera en ögonblicksbild av installationen
-
-Expandera ögonblicksbilden under **Installationsögonblicksbilder** och använd **Radera ögonblicksbild**. Hela katalogen tas bort från servern, så hämta den först om du behöver en kopia. En ögonblicksbild märkt **Senaste fungerande kopia** innehåller den enda fungerande kopian av en skadad arbetsyta, och att radera den kräver att du bekräftar.
-
-## Hämta en kopia till din egen maskin
-
-Sökvägar på den här sidan finns på maskinen som kör `cc_server`. För att få en fil till maskinen du använder trycker du på **Hämta**:
-
-- bredvid en arbetsyta under **Arbetsytedata**, för en `.db`-fil,
-- bredvid en ögonblicksbild under **Installationsögonblicksbilder**, för en `.zip` av
-  ögonblicksbilden,
-- bredvid en schemalagd säkerhetskopia, för dess `.db`-fil.
-
-I skrivbordsappen väljer du var filen hamnar; i webbappen går den till webbläsarens hämtningar.
-
-## Flytta en arbetsyta till en annan installation
-
-1. På **källservern**: **Inställningar → Server → Underhåll → Arbetsytedata**, fäll ut arbetsytan och tryck på **Hämta**.
-2. På **målservern** skapar du (eller väljer) arbetsytan som ska ta emot den.
-3. Fäll ut den arbetsytan och tryck på **Välj en fil och ladda upp** under **Återställ från den här enheten**. Välj den `.db` du hämtade.
-
-Om servern är maskinen du sitter vid gör **Spara på servern** på källan och **Importera** med filens sökväg i **Arbetsytans databasfil** på destinationen samma sak utan omvägen.
-
-:::caution[Importen ersätter allt]
-En import ersätter allt som målarbetsytan just nu innehåller. Databasen den ersätter behålls under **Schemalagda säkerhetskopior** med ett namn som slutar på `-pre-restore`; återställ den för att gå tillbaka.
-:::
-
-Efter importen:
-
-- Granska **Tillbakahållna från återställda kopior** överst på sidan. En återställd fil kan inte ge något på den här servern på egen hand: **Godkänn** ger en tillbakahållen behörighet igen, och **Stäng** tar bort den.
-- Godkänn miljödefinitioner som körs på värden igen.
-- Kontrollera medlemskapen igen: användar-id:n från en annan installation löses inte upp här.
-- Anslut chattbotar och leverantörer igen, och spara varje webhook-trigger och ärendesynkanslutning igen. Var och en får en ny URL att ge avsändaren.
-
-## Återställ en arbetsyta från en ögonblicksbild
-
-1. Under **Installationsögonblicksbilder** fäller du ut ögonblicksbilden du vill ha.
-2. Leta upp arbetsytans rad och tryck på **Återställ**.
-3. Bekräfta. Allt arbetsytan har gjort sedan ögonblicksbilden togs går förlorat.
-
-En rad som säger **Inte på den här servern längre** har **Återställ** inaktiverat. Skapa en arbetsyta och ange sedan under **Arbetsytedata** `<snapshot path>/<old workspace id>/workspace.db` i fältet **Arbetsytans databasfil** och tryck på **Importera**. Den expanderade ögonblicksbilden visar sin **Sökväg på servern**, och radens titel är det gamla arbetsyte-id:t.
-
-## Återställ en skadad arbetsyta
-
-En arbetsyta vars databas inte klarar integritetskontrollen blir skrivskyddad, och medlemmar ser **Den här arbetsytan är skrivskyddad**. Serverägaren ser den under **Behöver din uppmärksamhet** på den här sidan. Återställ den från säkerhetskopian märkt **Senaste fungerande kopia**, enligt ovan, för att göra den skrivbar igen.
+Varje import sparar den ersatta databasen under **Schemalagda säkerhetskopior** med ett namn som slutar på `-pre-restore`. Efter importen går du igenom **Tillbakahållna från återställda kopior** (godkänn behörigheter och värdmiljöer på nytt), kontrollerar medlemskapen igen och ansluter chattbottar, leverantörer, webhooks och ärendesynkroniseringen igen.
 
 ## Återställ en hel installation
 
-Det finns ingen knapp för det här: den ersätter de databaser som den körande servern håller öppna.
+Stoppa `cc_server` (eller avsluta skrivbordsappen), kopiera `global.db` och varje `<id>/workspace.db` från ögonblicksbilden till `$DATA_DIR`, **radera eventuella inaktuella `-wal`- och `-shm`-filer** och starta om. På en ny värd återställer du även `secrets.json`.
 
-1. **Stoppa `cc_server`.** Om du kör skrivbordsappen med dess inbäddade server stänger du av appen.
-2. Kopiera ögonblicksbildens innehåll över datakatalogen. Ögonblicksbildens layout speglar den levande, så det här är en vanlig kopiering:
+## Kopiera säkerhetskopior utanför värden
 
-   ```bash
-   # macOS default; see the CLI reference for other platforms
-   DATA_DIR="$HOME/Library/Application Support/control-center"
-   SNAPSHOT="$DATA_DIR/backups/2026-07-28T09-12-33-000Z"
-
-   cp "$SNAPSHOT/global.db" "$DATA_DIR/global.db"
-   for d in "$SNAPSHOT"/*/; do
-     id=$(basename "$d")
-     mkdir -p "$DATA_DIR/$id"
-     cp "$d/workspace.db" "$DATA_DIR/$id/workspace.db"
-   done
-   ```
-
-3. Radera alla `-wal`- och `-shm`-filer som ligger bredvid databaserna du ersatte. De tillhör de gamla filerna, och en inaktuell sådan bredvid en återställd databas är en risk för korruption.
-4. Starta servern igen.
-
-På en **ny** värd ska du också återställa `secrets.json` från där du sparade den. Utan den måste parkopplade enheter, leverantörsinloggningar och SSO-inställningar ställas in igen.
-
-## Kopiera säkerhetskopior bort från maskinen
-
-En ögonblicksbild på samma disk som databasen den kopierade skyddar dig mot en dålig import, inte mot disken. Inget i Control Center skickar någon kopia någon annanstans.
-
-### Synkronisera ögonblicksbilderna
-
-Ögonblicksbilder ändras aldrig när de väl har skrivits, så alla synkverktyg hanterar dem. Uteslut `transfer/`, en arbetsbänk för pågående hämtningar och uppladdningar:
+Synka aldrig levande databasfiler direkt – synka oföränderliga ögonblicksbilder (utom `transfer/`):
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
 
-# To another host over ssh
-rsync -a --delete --exclude 'transfer/' \
-  "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
-
-# To object storage
-aws s3 sync --exclude 'transfer/*' \
-  "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
-
-# Or with deduplication, encryption and its own retention
+rsync -a --exclude 'transfer/' "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
+aws s3 sync --exclude 'transfer/*' "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
 restic backup --exclude 'transfer' "$DATA_DIR/backups"
-```
 
-`--delete` speglar din lokala rensning till fjärren. Hoppa över det om du vill att
-fjärren behåller ögonblicksbilder längre än värden gör.
-
-:::danger[Synkronisera aldrig de levande databaserna direkt]
-Rikta inte rsync, `aws s3 sync` eller en filbaserad säkerhetskopieringsagent mot `global.db` eller `<workspaceId>/workspace.db` medan servern körs. Kopian kan tyst missa nya skrivningar eller inte gå att öppna alls. Kopiera en **ögonblicksbild**, eller ta en med `VACUUM INTO` enligt nedan.
-:::
-
-### Ta med det en ögonblicksbild lämnar utanför
-
-För att kunna bygga upp installationen igen och inte bara dess data kopierar du även dessa. De är vanliga filer, säkra att kopiera medan servern kör:
-
-```bash
-rsync -a \
-  "$DATA_DIR/secrets.json" \
-  backup-host:/srv/control-center-backups/config/
-
-rsync -a --relative \
-  "$DATA_DIR"/./*/chat_credentials \
-  "$DATA_DIR"/./*/blobs \
-  "$DATA_DIR"/./*/skills \
-  "$DATA_DIR"/./*/agents \
+# Also back up secrets & sidecar files:
+rsync -a "$DATA_DIR/secrets.json" backup-host:/srv/control-center-backups/config/
+rsync -a --relative "$DATA_DIR"/./*/{chat_credentials,blobs,skills,agents} \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` innehåller varje parkopplingsnyckel, leverantörsuppgift och SSO-inställning i installationen. Förvara den minst lika skyddad som servervärden. Lägg till `meetings/` om du sparar mötesinspelningar.
+<details>
+<summary>Ögonblicksbild via cron på värden med VACUUM INTO och integritetskontroll</summary>
 
-### Schemalägg en ögonblicksbild av hela installationen utanför appen
-
-Det finns inget CLI-kommando för en ögonblicksbild. En timer på värden kan använda `VACUUM INTO` mot de levande databaserna:
+Skriv utanför `<dataDir>/backups/` så att appen inte listar den som ej verifierad:
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
 DATA_DIR="${CC_SERVER_DATA_DIR:-$HOME/.local/share/control-center}"
 DEST="/srv/control-center-snapshots/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 mkdir -p "$DEST"
-
 sqlite3 "$DATA_DIR/global.db" "VACUUM INTO '$DEST/global.db'"
-
 for db in "$DATA_DIR"/*/workspace.db; do
   id=$(basename "$(dirname "$db")")
   mkdir -p "$DEST/$id"
   sqlite3 "$db" "VACUUM INTO '$DEST/$id/workspace.db'"
 done
+sqlite3 "$DEST/global.db" 'PRAGMA integrity_check;'  # expects: ok
 ```
 
-Kör den som användaren som äger datakatalogen, från cron eller en systemd-timer, och synkronisera `DEST` bort från värden efteråt. `VACUUM INTO` kräver SQLite 3.27 eller nyare. Skriv den **utanför** `<dataDir>/backups/`, annars listar appen den som en overifierad ögonblicksbild.
-
-### Rensa gamla ögonblicksbilder av hela installationen
-
-För en kvarhållningspolicy på värden hoppar du över de kataloger som inte är installationsögonblicksbilder:
-
-```bash
-find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
-  ! -name exports ! -name transfer ! -name workspace-backups \
-  -mtime +30 -exec rm -rf {} +
-```
-
-Kontrollera utdata från en körning med `-print` innan du lägger till `-exec`. Behåll mer än en: den senaste säkerhetskopian har ofta samma problem.
-
-## Kontrollera att en säkerhetskopia är bra
-
-Snabb kontroll: filen öppnas och dess sidor är intakta:
-
-```bash
-sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
-```
-
-Ordentlig kontroll: på en installation som inte är produktion importerar du en arbetsytefil i en tillfällig arbetsyta och letar efter de ytor, ärenden och meddelanden du förväntar dig. Gör detta när du konfigurerar säkerhetskopior och när du ändrar var de lagras.
-
-## Felsökning
-
-| Symtom                                                                   | Orsak och åtgärd                                                                                                          |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| "Servern vägrade. Att hämta en arbetsyta kräver adminrollen. Att återställa en kräver serverägaren, som också måste äga arbetsytan. En hel ögonblicksbild kräver serverägaren." | Din roll räcker inte; se [Förutsättningar](#förutsättningar) |
-| "Filöverföring är inte konfigurerad för den här anslutningen än. Anslut till servern igen för att hämta eller ladda upp en säkerhetskopia." | Anslut till servern igen och försök sedan igen |
-| "Bara serverägaren kan återställa säkerhetskopior. Du kan fortfarande ladda ner dem." | Ladda ner säkerhetskopian och be serverägaren återställa den |
-| "Den här servern har ingen yta för säkerhetskopior." | En demoserver: säkerhetskopior är inte tillgängliga |
-| "Filen är större än servern accepterar."                                 | Uppladdningar är begränsade till 8 GiB. Lägg filen på servervärden och ange dess sökväg i **Arbetsytans databasfil**        |
-| En återställning avvisas och ingenting ersätts | Meddelandet anger vilken kontroll som misslyckades ([alla kontroller](/sv-SE/handbok/referens/sakerhetskopia/#validering-i-workspaceimport)). Använd en annan kopia, eller uppdatera servern först |
-| Webhooks slutar komma fram efter att en arbetsyta flyttats till en annan server | Spara varje webhook-trigger och anslutning för ärendesynk igen på den nya servern, och ge sedan avsändaren den nya URL:en |
-| En återställd installation har inga uppgifter för kodvärd eller SSO      | `secrets.json` finns inte i en ögonblicksbild. Återställ den från var du än förvarade den, eller återanslut leverantörerna   |
-| En återställd arbetsyta saknar inklistrade bilder | Kopiera `<workspaceId>/blobs/` också |
+</details>
 
 ## Relaterade guider
 
-- [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/): varifrån datakatalogen kommer
-- [Anslut till en fjärrserver](/sv-SE/handbok/how-to-guider/anslut-fjarrserver/): direkta anslutningar kontra anslutningar via relä
+- [Självhosta en server och arbetarnoder](/sv-SE/handbok/how-to-guider/kor-headless-server/)
+- [Medlemmar och arbetsytetillgång](/sv-SE/handbok/how-to-guider/hantera-medlemmar/)
 
-## Relaterade koncept och referens
+## Relaterade koncept
 
-- [Säkerhetskopia, export och import](/sv-SE/handbok/referens/sakerhetskopia/): varje operation, rutt, fält och gräns
-- [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/): varför en arbetsyta är en fil
-- [`cc_server` CLI](/sv-SE/handbok/referens/cc-server-cli/): datakatalogens layout
+- [Arbetsytor och multiplayer](/sv-SE/handbok/koncept/arbetsytor/)
+- [cc_server CLI och referens för säkerhetskopior](/sv-SE/handbok/referens/cc-server-cli/#säkerhetskopiering-export-och-import)

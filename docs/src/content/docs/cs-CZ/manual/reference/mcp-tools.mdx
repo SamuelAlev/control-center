@@ -1,452 +1,143 @@
 ---
-title: Nástroje MCP
-description: Úplný katalog nástrojů MCP, které cc_server registruje, po rodinách.
+title: Nástroje MCP a vestavěné nástroje agentů
+description: Úplný katalog nástrojů MCP registrovaných cc_serverem a vestavěných nástrojů agentů, seznamy povolených nástrojů podle režimu a omezení režimu kódu.
 slug: cs-CZ/prirucka/referencni-prirucka/nastroje-mcp
-sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
+sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 ---
 
-`cc_server` hostí jeden registr nástrojů MCP (JSON-RPC 2.0), dostupný na hlavním portu serveru (výchozí `9030`) na `POST /mcp` a `GET /sse`, verze protokolu `2024-11-05`. Ke stejnému registru se dostane každý klient: externí klienti MCP, vestavěný runtime agentů a běhy Claude Code. Externí servery MCP se do stejného registru připojují ve vlastních vrstvách: jedna na pracovní prostor pro servery, které nastavují jeho správci, a jedna pro vlastní servery každého člena v něm. Tento endpoint je vypisuje, volá a prohledává jen pro běh agenta: servery vlastního pracovního prostoru a vlastní servery člena, který běh spustil. Token MCP a spárovaná zařízení je nikdy nevidí (viz [Servery MCP, které používají agenti](/cs-CZ/prirucka/navody/mcp-server/#servery-mcp-které-používají-agenti)).
+`cc_server` poskytuje jeden registr MCP (JSON-RPC 2.0, `2024-11-05`) na `POST /mcp` a `GET /sse` na portu `9030` (**184 nástrojů** na plném serveru s grafem kódu a runnerem režimu kódu). Externí servery MCP se objevují ve vlastních vrstvách (`mcp__<name>__<tool>`) pouze běhům agentů (nikdy však externím tokenům MCP ani spárovaným zařízením).
 
-Plný server registruje 184 nástrojů. Pět [nástrojů grafu kódu](#nástroje-grafu-kódu) potřebuje index grafu kódu a `repl` potřebuje runner režimu kódu; `cc_server` startuje s oběma.
+Všechny nástroje vázané na pracovní prostor vyžadují **`workspace_id`** (globální výjimky: `list_workspaces`, nástroje novinek; volitelné u `search_tool_bm25` a `list_my_tools`).
 
-:::note[Externí klienti vždy vidí celý katalog]
-`tools/list` se nikdy neořezává, s dvěma výjimkami. Vlastní servery MCP členů se vypisují jen běhu, který spustil jejich vlastník. Běh agenta na serveru, který umí spouštět skripty [režimu kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/), vypisuje `repl`, [přímé nástroje](#přímé-jen-ze-skriptu-nebo-načtené-při-prvním-použití) a nástroje, které skript volat nesmí; zbytek volá ze skriptu, a přímé volání jednoho z nich dostane odpověď, jak ho volat přes `repl`. Klienti MCP odmítnou každé jméno, které chybí v jejich cachované kopii seznamu, takže nástroj tam skrytý by byl nedosažitelný.
+## Přímé, pouze skriptové a nástroje načítané při prvním použití
 
-**Vestavěný harness** posílá na každý požadavek jen malou přímou sadu definic a zbytek dosáhne ze skriptů nebo načte při prvním použití. To je chování na straně harnessu a tento registr se tím nemění. Viz [Kontext nástrojů a cache promptů](/cs-CZ/prirucka/koncepty/kontext-nastroju/).
-:::
+Když je k dispozici režim kódu (`repl`):
+- **Přímé (vždy odesílané):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, a dále vestavěné `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task` a aktivní slovesa režimu (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
+- **Nelze volat ze skriptů (načtou se při prvním použití):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, a dále `create_ticket` *s* `assignee` a vestavěné `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Pouze skriptové:** každý další nástroj (včetně připojených serverů MCP). Pokud skripty nelze spouštět, načtou se místo toho při prvním použití.
 
-## Společné parametry
+## Katalog nástrojů MCP
 
-### `workspace_id`
+### Zjišťování, režim kódu a pracovní prostor
 
-**Povinné** u každého nástroje, který sahá na data vázaná na pracovní prostor. Chybějící nebo neplatné `workspace_id` vrátí výslovnou chybu a hodnota, která nesedí na pracovní prostor cílové entity, se odmítne, místo aby se tiše ignorovala. Vynech ho u nástrojů, které jsou opravdu globální: `list_workspaces` a šest nástrojů kanálu novinek (`list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`), které jedou po seznamu kanálů vlastníka serveru, zvlášť pro každého uživatele. Nástroje objevování (`search_tool_bm25`, `list_my_tools`) ho berou volitelně, aby uměly klasifikovat volatelnost podle režimu konverzace. Když agenta odešle server, pracovní prostor se vynutí na straně serveru, takže se agent do jiného pracovního prostoru nedostane tím, že předá cizí id.
-
-## Objevování nástrojů
-
-Oba se radí s bránou režimu, takže hlásí, co je volatelné v _aktuálním_ režimu konverzace.
-
-| Nástroj        | Popis                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `search_tool_bm25` | Prohledá katalog nástrojů podle klíčových slov; vrátí shodné nástroje, jejich schémata argumentů a to, jestli je každý právě teď volatelný |
-| `list_my_tools`    | Vypíše nástroje volatelné právě teď v téhle konverzaci, filtrované jejím režimem                                                |
-
-Třetí nástroj objevování, **`search_tools`**, existuje jen uvnitř vestavěného harnessu a do tohoto registru MCP nepatří. Na rozdíl od `search_tool_bm25` **načte** schémata toho, co najde, takže agent může shodu zavolat v dalším tahu.
-
-## Režim kódu
-
-| Nástroj        | Popis                                                                                       |
-| ------ | ----------- |
-| `repl` | Spustí JavaScriptový skript, který volá ostatní nástroje běhu jako `tools.<id>(args)` a vrací jen to, co potřebuje. Uvádí se jen běhu agenta na serveru, který umí spouštět skripty z [režimu kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/). Každé vnořené volání prochází stejnou bránou jako `tools/call`. Přijímá `code`, `description`, `timeout_ms?`, `max_output_tokens?` |
-
-### Přímé, jen ze skriptu nebo načtené při prvním použití
-
-U běhu s `repl` (vestavěný harness nebo koncový bod MCP) se přímý nástroj volá jménem, nástroj, který skript volat nesmí, se načte při prvním použití, pokud není přímý, a každý další nástroj se volá ze skriptu:
-
-| Skupina | Nástroje |
-| ----- | ----- |
-| Přímé: úplná definice v každém požadavku | `send_message`, `todo_write`, `search_memory` a `ask_user` z tohoto registru, plus vlastní `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` a `task` harnessu. Každý režim přidává vlastní slovesa: `add_review_node`, `confirm_review_node`, `dismiss_review_node` a `resolve_review_node` v režimu kontroly, `submit_plan` a `exit_plan_mode` v režimu plánu, `propose_orchestration` v režimu orchestrace |
-| Nelze volat ze skriptu | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
-| Jen ze skriptu | Každý další nástroj, včetně nástrojů připojených serverů MCP |
-
-`create_ticket` je volatelný ze skriptu jen bez `assignee`. Jakmile server nemůže spouštět skripty běhu, jeho nástroje dostupné jen ze skriptu se místo toho načtou při prvním použití ([Když skripty nemohou běžet](/cs-CZ/prirucka/koncepty/rezim-kodu/#když-skripty-nemohou-běžet)).
-
-## Nástroje agentů
-
-| Nástroj        | Popis                                                                                       |
-| ------------- | ----------------------------------------- |
+| Nástroj | Účel |
+| --- | --- |
+| `search_tool_bm25` / `list_my_tools` | Vyhledá nástroje podle klíčových slov nebo vypíše nástroje volatelné v aktuálním režimu |
+| `repl` | Spustí JavaScript volající `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
+| `list_workspaces` | Vypíše pracovní prostory (globální; bez `workspace_id`) |
 | `list_agents` | Vypíše registrované agenty v pracovním prostoru |
-
-## Zprávy mezi agenty a delegování
-
-Agenti spolu komunikují přes prostory (trvale, viditelné v seznamu přítomnosti). `ask_agent` buď počká na odpověď (`mode: wait`, výchozích 600 sekund, nejvýš 1 800), nebo hned vrátí (`mode: background`); v obou případech se tazatel probudí jednou s odpovědí, pokud nepřišla přímo. `send_to_agent`, `ask_agent`, `consult_agent`, `request_peer_review` a `delegate_task` procházejí stejnou bránou na straně serveru: hloubka (3), detekce cyklů, obálka rozpočtu, strop autonomie a limit rychlosti na dvojici agentů. Odesílatele vždy určuje běh, který volání provedl. Viz [Agenti spolupracují](/cs-CZ/prirucka/navody/agenti-spolupracuji/).
-
-| Nástroj        | Popis                                                                                       |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `send_to_agent` | Pošle jednosměrnou zprávu jinému agentovi, adresovanou `to_agent_id` nebo přesným `to_agent_name`; vrátí `delivery_status` `woken`, `queued_behind_run` nebo `refused` |
-| `ask_agent`     | Položí jinému agentovi otázku; počká na odpověď, nebo pokračuje a probudí se, až dorazí.       |
-| `delegate_task` | Deleguje úkol jinému agentovi jako sledovaný podřízený ticket                                 |
-| `consult_agent` | Přidá do prostoru specialistu, který se skilly shoduje nejlíp, a odešle ho se soustředěným zadáním |
-| `todo_read`     | Přečte uložený kontrolní seznam úkolů téhle konverzace                                         |
-| `agent_activity` | Přečte, co jiný agent dělá právě teď a co dělal naposledy (stav, aktuální nástroj, poslední zprávy), aniž ho probudí |
-
-## Nástroje pro probuzení a cíle
-
-Agent je používá místo spánku nebo dotazování. Každý působí jen na volajícího agenta ve vlastní konverzaci; agent se nikdy nezadává jako argument. Viz [Plány a probuzení](/cs-CZ/prirucka/navody/plany-a-probuzeni/) a [Usilujte o cíl](/cs-CZ/prirucka/navody/usilujte-o-cil/).
-
-| Nástroj        | Popis                                                                                       |
-| ------------- | ----------- |
-| `wake_me` | Zařídí probuzení později: v čase (`in:20m`, `at:<ISO time>`), v intervalu (`every:30m`), podle cronu (`cron:0 9 * * 1-5`, s `tz`), v jeho vlastním tempu uvnitř smyčky řízené samotným agentem (`next`, s `delay` od 1 do 60 minut), nebo když se něco stane (`on:pr_checks`, `on:pr_review`, `on:pr_merged`, `on:environment`, `on:ticket:<id>`, `on:pipeline_run:<id>`). Volitelné `note`, `max_runs`, `expires_in`, `when_busy` (`skip` nebo `queue`) a `deliver` (`run` nebo `notify`) |
-| `list_wakes` | Vypíše, co agent v této konverzaci čeká: plány, sledování, čekající probuzení a nezodpovězené dotazy |
-| `cancel_wake` | Zruší plán nebo sledování, které si agent nastavil, podle jeho id |
-| `goal_status` | Přečte aktivní cíl agenta: kontrakt, segment, utracené a zbývající rozpočet, počet segmentů bez pokroku, podržení, poslední ověření a čekající probuzení cíle |
-
-`complete_goal` (v části [Nástroje plánu, playbooku a artefaktů](#nástroje-plánu-playbooku-a-artefaktů)) je jediný způsob, jak agent řekne, že cíl je hotový, a je to tvrzení, ne dokončení.
-
-## Nástroje skillů
-
-Každá instalace i aktualizace projde bránou skenu, která při selhání odmítne, ještě než se jakýkoli obsah skillu dostane na disk nebo do promptu agenta.
-
-| Nástroj        | Popis                                                                                       |
-| -------------------- | ------------------------------------------------------------------------- |
-| `list_skills`        | Vypíše slugy skillů dostupné v pracovním prostoru                             |
-| `create_skill`       | Založí nový skill z obsahu v markdownu                                        |
-| `install_skill`      | Nainstaluje celý adresář skillu z repozitáře GitHub na připnutém refu        |
-| `update_skill`       | Aktualizuje nainstalovaný skill z GitHubu na nový ref, znovu ho proskenuje a připne |
-| `list_skill_updates` | Vypíše skilly, u kterých je novější verze                                    |
-| `verify_skills`      | Ověří zamčené skilly proti hashům jejich obsahu na disku                     |
-| `pin_skill`          | Zahashuje existující skill na disku do `skills-lock.json`                    |
-
-## Nástroje plánu, playbooku a artefaktů
-
-| Nástroj        | Popis                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `submit_plan`      | Výstupní kontrakt režimu plánu: vydá typovaný `PlanDocument`, který se otevře v Plan Studio                      |
-| `create_playbook`  | Uloží plán jako pojmenovanou verzovanou šablonu s typovanými zástupnými symboly `{{param}}`                      |
-| `run_playbook`     | Zinstancuje playbook hodnotami parametrů a vyrobí plán, který operátor schválí                                   |
-| `publish_artifact` | Zveřejní uspořádaný seznam typovaných bloků (markdown, table, chart, mermaid, code, JSON), které klient vykreslí nativně |
-| `revise_artifact`  | Nahradí obsah zveřejněného artefaktu                                                                              |
-| `list_artifacts`   | Vypíše artefakty pracovního prostoru                                                                              |
-| `get_artifact`     | Přečte jeden artefakt                                                                                             |
-| `complete_goal` | Tvrdí, že aktivní cíl agenta je splněn, s důkazy pro každé kritérium; server pak spustí kontroly a kontrolu. |
-
-## Nástroje pro dokumenty
-
-[Dokumenty pracovního prostoru](/cs-CZ/prirucka/navody/dokumenty/) jsou text v Markdownu nebo plátna. Každé volání se kontroluje proti vlastnímu sdílení dokumentu, přičemž subjektem je agent: vidí a mění jen dokumenty, které jsou s ním sdíleny.
-
-| Nástroj        | Popis                                                                                       |
-| ----------------- | ----------- |
-| `list_documents`  | Vypíše dokumenty, které volající smí zobrazit, volitelně podle hledaného dotazu, druhu nebo nadřazeného dokumentu |
-| `read_document`   | Přečte metadata, oprávnění a obsah dokumentu (Markdown, nebo zdroj plátna a PNG, je-li k dispozici) |
-| `create_document` | Vytvoří textový dokument nebo plátno, volitelně vnořený pod nadřazený dokument nebo sdílený pouze pro čtení s pracovním prostorem. Agent a osoba, která běh vyžádala, se stanou vlastníky |
-| `edit_document`   | Upraví dokument přesnou náhradou `old_text`/`new_text` nebo celým obsahem a/nebo jeho název. Vyžaduje `base_revision_id` z `read_document` |
-| `delete_document` | Přesune dokument, který volající vlastní, do Nedávno smazaných |
-
-## Nástroje pracovního prostoru
-
-| Nástroj        | Popis                                                                                       |
-| ----------------- | ------------------------------------------------------------------------ |
-| `list_workspaces` | Vypíše všechny pracovní prostory s jejich id a názvy (globální; bez `workspace_id`) |
-
-## Nástroje repozitářů
-
-| Nástroj        | Popis                                                                                       |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_repos` | Vypíše repozitáře registrované v pracovním prostoru. Volající agenti dostanou cesty izolovaného copy-on-write worktree své konverzace, nikdy původní checkouty |
-| `render_media` | Vykreslí obrázek, až čtyři snímky videa nebo animace, nebo až čtyři stránky PDF ze souboru jako obrázky, které model dokáže číst |
-
-## Nástroje pro pull requesty a zásobník
-
-Tyto nástroje pracují v prostoru běhu a ve větvích, které běh nahrál. Pull requesty se otevírají a upravují jménem osoby, která o běh požádala.
-
-| Nástroj        | Popis                                                                                       |
-| ------------------------- | ----------- |
-| `open_pull_request`       | Otevře pull request z větve, kterou běh nahrál, nebo z jeho větve prostoru, do cílové větve (`repo`, `head`, `base`, `title`, `body`, `draft`). Vrátí číslo a URL |
-| `update_pull_request`     | Změní název a/nebo popis otevřeného pull requestu běhu. Popis nahradí celý současný |
-| `comment_on_pull_request` | Přidá komentář k pull requestu běhu jako bot Control Center |
-| `stack_status`            | Vypíše větve zásobníku prostoru odspodu nahoru, aktuální je označena |
-| `stack_cut`               | Začne další část zásobníku: novou větev v HEAD, nebo v předku (`at`), aby nová větev zachovala commity nad ním. Odmítne špinavý pracovní strom |
-| `stack_checkout`          | Přepne na větev, která už je v zásobníku prostoru. Odmítne špinavý pracovní strom |
-| `stack_publish`           | Nahraje každou vrstvu a otevře koncept pull requestu pro každou vrstvu, která ho nemá; každý cílí na větev pod sebou (`draft: false` je otevře jako připravené k revizi) |
-
-## Nástroje zpráv
-
-| Nástroj        | Popis                                                                                       |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `list_spaces`        | Vypíše prostory zpráv v pracovním prostoru                                  |
-| `get_messages`       | Načte zprávy z prostoru                                                     |
-| `send_message` | Pošle zprávu do prostoru jako volající agent. Odmítnuto pro prostor, který osoba, za niž běh jedná, nemůže číst, a pro prostor jiný než vlastní prostor běhu, pokud do něj tato osoba nesmí psát |
-| `get_space_notes`    | Přečte sdílený předávací dokument prostoru                                  |
-| `update_space_notes` | Nahradí sdílený předávací dokument prostoru                                 |
-| `todo_write`         | Nahradí kontrolní seznam úkolů téhle konverzace jedním voláním (předej celý seznam) |
-| `ask_user`             | Položí osobě otázku v konverzaci běhu a počká na odpověď (`question`, `context`, `options`, `allow_free_text`, `multi_select`). Konverzaci a agenta převezme z běhu |
-
-### Složky v postranním panelu
-
-Složky seskupují prostory v postranním panelu. Oba nástroje jednají za osobu, která běh spustila, a odmítnou běh, který jedná za žádnou jednotlivou osobu. Každá změna se v aplikaci této osoby zobrazí ihned, jak je provedena.
-
-| Nástroj        | Popis                                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_space_folders` | Vypíše složky osoby s prostory uvnitř, prostory bez složky a její vlastní řazení, připnutí a pořadí |
-| `organize_space_folders` | Postupně použije změny složek (vytvořit, přejmenovat, změnit ikonu a barvu, smazat, zařadit prostor) a nastaví osobě její řazení, připnuté složky a pořadí |
-
-`organize_space_folders` se zastaví na první odmítnuté operaci a uvede, které byly použity. Složka, kterou vytvoří, je pro osobu soukromá. Nikdy nesdílí složku a nikdy nemaže prostor a odmítne přesun, který by změnil, kdo může prostor číst: zařazení soukromého prostoru do složky nebo jeho vyjmutí ze sdílené složky je rozhodnutí osoby v aplikaci.
-
-## Nástroje Control Center
-
-Těmito nástroji agent ovládá samotný Control Center: prostory, konverzace, běhy v nich, pipeline a plány. Všechny se řídí stejnými pravidly:
-
-- **Agent jedná jako osoba, pro kterou pracuje.** Ta osoba pochází z běhu, nikdy z argumentu, a každá kontrola, kterou by prošlo kliknutí dané osoby, se na volání vztahuje. Co osoba nevidí, se odpoví, jako by to neexistovalo.
-- **Běh, který nejedná za nikoho, nic nemění.** Krok pipeline, který nespustil ruční člověk, a běh, který probudil jiný agent, jsou odmítnuty u každého nástroje níže, který něco mění. Běh, který spustil plán osoby, jedná za tuto osobu, zeptá se jí, a když nikdo včas neodpoví, je zamítnut.
-- **Nejdřív se ptáme osoby.** Každá změna ukáže kartu schválení, jejíž text píše server z toho, co vyhledal (název prostoru, kolik konverzací smazání odstraní), nikdy z agentovy formulace. Odpovědět může jen osoba, za kterou běh jedná, nebo administrátor pracovního prostoru. Mazání a změny toho, co běží bez dozoru, se ptají vždy; viz [čtyři třídy o samotném Control Center](/cs-CZ/prirucka/koncepty/guardraily/#třídy-o-samotném-control-center).
-
-### Prostory a konverzace
-
-| Nástroj | Ptá se jako | Popis |
-| ------------------------ | -------------------- | ----------- |
-| `get_space`              | (čtení)              | Jeden prostor: jeho název, agenti a lidé v něm, jeho repozitáře a jeho konverzace s režimem každé z nich |
-| `create_space`           | `controlPlaneWrite`  | Vytvoří prostor pro osobu, přidělí pojmenované agenty a vyzvedne pojmenované repozitáře; `private` ho ponechá jen jí |
-| `update_space`           | `controlPlaneWrite`  | Přejmenuje, archivuje nebo obnoví prostor, nastaví jeho repozitáře, přidělí nebo odebere agenty. Zastaví se u první odmítnuté změny a nahlásí, co se použilo |
-| `share_space`            | `controlPlaneWrite`  | Dá osobě, agentovi nebo týmu roli prohlížeče, editora nebo vlastníka prostoru, nebo ji odebere. Osoba musí mít povoleno prostor sdílet |
-| `delete_space`           | `controlPlaneDelete` | Smaže prostor i s jeho konverzacemi, zprávami a pracovními stromy. Odmítnuto pro vlastní prostor běhu a pro prostor, ve kterém běží běh |
-| `create_conversation`    | `controlPlaneWrite`  | Vytvoří prázdnou konverzaci s názvem a režimem. Nespustí žádný běh |
-| `update_conversation`    | `controlPlaneWrite`  | Přejmenuje konverzaci, nastaví její režim, archivuje ji nebo znovu otevře. Konverzace se nikdy nemaže |
-
-### Běhy
-
-| Nástroj | Ptá se jako | Popis |
-| ------------------------ | -------------------- | ----------- |
-| `list_runs`              | (čtení)              | Běhy probíhající v prostoru: agent, konverzace, čas zahájení |
-| `stop_run`               | `controlPlaneWrite`  | Zastaví běh jiného agenta; zapíše se jako přerušený |
-| `pause_run`              | `controlPlaneWrite`  | Pozastaví běh jiného agenta na jeho nejbližší hranici tahu (jen vestavěný agent; výsledek uvede, kdy běh pozastavit nelze) |
-| `resume_run`             | `runStart`           | Obnoví pozastavený běh, který znovu spotřebovává prostředky |
-| `message_agent_in_space` | `runStart`           | Pošle zprávu jako volající agent do konverzace jiného prostoru a probudí agenta, který tam sedí. Osoba musí v tom prostoru moci psát |
-
-Žádné ze tří ovládání běhu nepůsobí na běh, který je volá. `message_agent_in_space` prochází stejnou kontrolou delegování a stejným limitem rychlosti na dvojici jako [`send_to_agent`](#zprávy-mezi-agenty-a-delegování) a běh, který spustí, nejedná za nikoho, takže nemůže sám použít nástroje této sekce.
-
-### Pipeline
-
-| Nástroj | Ptá se jako | Popis |
-| ------------------------- | -------------------- | ----------- |
-| `list_pipelines`          | (čtení)              | Pipeline se souhrnem jejich kroků, zda je každá zapnutá, a jejich spouštěče se stavem uzbrojení |
-| `get_pipeline`            | (čtení)              | Úplná definice jedné pipeline |
-| `validate_pipeline`       | (čtení)              | Zkontroluje definici přesně tak, jak by ji uložení zkontrolovalo, a vrátí chyby a změny kroků oproti uložené pipeline; nic nezapisuje |
-| `save_pipeline`           | `automationChange`   | Vytvoří nebo upraví pipeline. Karta ukáže změny kroků. Nová pipeline začne vypnutá a uložení nikdy nezmění, zda je zapnutá |
-| `enable_pipeline`         | `automationChange`   | Zapne pipeline, aby se spouštěly její uzbrojené spouštěče |
-| `disable_pipeline`        | `controlPlaneWrite`  | Vypne pipeline |
-| `delete_pipeline`         | `controlPlaneDelete` | Smaže pipeline i s jejími spouštěči. Odmítnuto, dokud je některý z jejích běhů ve frontě nebo probíhá; dokončené běhy zůstanou v historii |
-| `save_pipeline_trigger`   | `automationChange`   | Vytvoří nebo upraví spouštěč. Vždy se uloží neuzbrojený a URL webhooku se agentovi nikdy nevrací: osoba ji zkopíruje ze stránky spouštěče |
-| `arm_pipeline_trigger`    | `automationChange`   | Uzbrojí spouštěč podle stejných pravidel, jaká platí, když ho uzbrojuje osoba |
-| `disarm_pipeline_trigger` | `controlPlaneWrite`  | Odzbrojí spouštěč |
-| `delete_pipeline_trigger` | `controlPlaneDelete` | Smaže spouštěč |
-| `list_pipeline_runs`      | (čtení)              | Nedávné běhy se stavem |
-| `get_pipeline_run`        | (čtení)              | Jeden běh s jeho kroky a koncem výstupu každého kroku |
-| `start_pipeline`          | `runStart`           | Spustí běh ručně, se vstupy |
-| `retry_pipeline_run`      | `runStart`           | Zopakuje běh |
-| `cancel_pipeline_run`     | `controlPlaneWrite`  | Zruší běh |
-| `delete_pipeline_run`     | `controlPlaneDelete` | Smaže dokončený běh |
-
-Každé pravidlo, kterým projde vlastní uložení nebo uzbrojení osoby, platí beze změny: kdo smí uzbrojit spouštěč nad kterými kroky, kroky shellu jen pro administrátory, vestavěné pipeline. Běh, který pipeline spustila, nikdy neuloží, nezapne, neuzbrojí, nespustí ani nezopakuje tutéž pipeline, ani tu, která ho spustila (`self_modifying_automation`). Smazání pipeline, dokud je některý z jejích běhů ve frontě nebo probíhá, je odmítnuto i pro osoby.
-
-### Plány
-
-| Nástroj | Ptá se jako | Popis |
-| ----------------- | -------------------- | ----------- |
-| `list_schedules`  | (čtení)              | Plány pracovního prostoru, které osoba vidí |
-| `save_schedule`   | `automationChange`   | Vytvoří plán, který probudí agenta v konverzaci, jako osoba. Nese každý limit plánu vytvořeného agentem: strop počtu běhů nebo expiraci, nejvýše 30 dní, výchozí strop nákladů |
-| `pause_schedule`  | `controlPlaneWrite`  | Pozastaví plán |
-| `delete_schedule` | `controlPlaneDelete` | Smaže plán |
-
-Agent nemůže plán obnovit, upravit ani zvýšit jeho limity; ty zůstávají u osoby na [stránce plánů](/cs-CZ/prirucka/navody/plany-a-probuzeni/). `wake_me` zůstává nástrojem pro konverzaci samotného agenta.
-
-### Odeslání osoby na stránku
-
-| Nástroj        | Popis                                                                                       |
-| ------------- | ----------- |
-| `show_in_app` | Vyhledá stránku aplikace (prostor, konverzaci, úkol, běh pipeline, stránku nastavení) a převede ji na odkaz, který agent vloží do své odpovědi. Zavolán bez stránky vypíše stránky a označí ty, které obsahují to, co dělá jen osoba |
-
-Odkaz z `show_in_app` se po kliknutí otevře uvnitř aplikace. Aplikace otevře jen odkazy, které odpovídají tomuto seznamu stránek; jakákoli jiná cesta v aplikaci ve zprávě se ignoruje. Připojení účtu, členové a role, pravidla oprávnění, klíče poskytovatelů, servery MCP a sandbox nemají nástroj pro agenta: agent místo toho odkazuje na stránku.
-
-## Nástroje kontroly
-
-| Nástroj        | Popis                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `start_ai_review`          | Spustí AI kontrolu PR: spočítá oblasti kontroly, rozvětví specializované recenzenty do prostoru PR, sepíše průvodce a kontrolu dokončí |
-| `add_review_node`          | Přidá strukturované zjištění kontroly (soubor, řádek, priorita P0–P3) do prostoru kontroly                |
-| `confirm_review_node`      | Potvrdí zjištění kolegy; autor ho nemůže potvrdit sám                                                      |
-| `resolve_review_node`      | Označí zjištění za opravené, až se změna opravdu udělá; zapíše stopu do prostoru kontroly                  |
-| `dismiss_review_node`      | Zavrhne zjištění, které neplatí; zapíše fakt potlačení, aby ho recenzenti přestali znovu označovat         |
-| `request_peer_review`      | Požádá jiného review agenta o druhý pohled na zjištění                                                     |
-| `dispatch_reviewers`       | Odešle odpovídající review agenty do prostoru kontroly, souběžně                                          |
-| `submit_reviewer_verdict`  | Zveřejní verdikt Ship/Hold/Block za recenzenta, s jistotou a vysvětlením                                   |
-| `finalize_review`          | Spočítá shodu po uzlech a verdikt za PR a kontrolu uzavře                                                  |
-| `set_cohort_summary`       | Nastaví souhrn kohorty kontroly v běžném jazyce                                                            |
-| `add_review_diagram`       | Připojí ke kohortě strukturovaný diagram ověřený proti grafu (`sequence`, `entityRelation`, `stateMachine`) |
-| `publish_review_to_github` | Zveřejní dokončenou kontrolu na GitHub jako vložené komentáře a souhrnné tělo                              |
-
-## Nástroje paměti
-
-| Nástroj        | Popis                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `search_memory`         | Hledá fakta a politiky (keyword, semantic nebo hybrid — hybrid je výchozí)                          |
-| `propose_fact`          | Uloží krátký fakt v markdownu do domény                                                             |
-| `supersede_fact`        | Označí fakt jako nahrazený jiným                                                                    |
-| `propose_policy`        | Uloží normativní pravidlo do domény (vyžaduje na ní oprávnění k zápisu)                             |
-| `supersede_policy`      | Vyřadí politiku — označí ji jako neaktivní a nechá ji pro audit                                     |
-| `list_policies`         | Vypíše aktivní politiky, volitelně filtrované podle domény                                          |
-| `list_memory_domains`   | Vypíše domény paměti pracovního prostoru s počty fakt a politik                                     |
-| `record_observation`    | Zapíše syrové pozorování do pracovní paměti agenta                                                  |
-| `get_my_notes`          | Přečte zápisník pracovní paměti volajícího agenta                                                   |
-| `update_my_notes`       | Aktualizuje zápisník pracovní paměti volajícího agenta                                              |
-| `remember`              | Přidá poznámku do horké pracovní paměti agenta pro tuhle relaci (omezené TTL i počtem)              |
-| `consolidate_memory`    | Spustí průchod konsolidace („spánek“): vyhodí prošlé horké položky a trvalé sroluje do dlouhodobých fakt |
-| `harmonize_memory`      | Spustí sladění přesvědčení mezi agenty (SHMR) a označí rozpory                                      |
-| `list_memory_conflicts` | Vypíše nalezené rozpory a jak se každý vyřešil                                                      |
-
-## Nástroje správy
-
-| Nástroj        | Popis                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `create_goal`                | Založí organizační cíl (úroveň firmy, týmu, agenta nebo úkolu)                                        |
-| `list_goals`                 | Vypíše cíle s úrovní, stavem a souhrnným postupem                                                     |
-| `update_goal_progress`       | Nastaví postup cíle                                                                                   |
-| `create_approval`            | Otevře schválení ve správě pro řízenou akci (odchod z plánu, sloučení, vydání, nábor, vlastní) ve jménu volajícího agenta. Jen běhy agentů |
-| `list_approvals`             | Vypíše schválení, volitelně filtrovaná podle stavu                                                   |
-| `decide_approval`            | Zapíše rozhodnutí volajícího agenta: schválit, zamítnout, požádat o revizi, nebo podat znovu. Jen běhy agentů |
-| `comment_approval`           | Okomentuje schválení ve správě jménem volajícího agenta. Jen běhy agentů                              |
-| `exit_plan_mode`             | Otevře (a po schválení spotřebuje) schválení `plan_exit` a přepne konverzaci z režimu plánu           |
-| `agent_heartbeat`            | Nahlásí životnost (alive, idle, stuck); ticho přepne zdraví runtime na recently-lost a pak na offline |
-| `list_runtime_health`        | Vypíše zdraví runtime každého agenta                                                                  |
-| `list_agent_presence`        | Vypíše přítomnost každého agenta (zdraví, životní cyklus, počty běžících a ve frontě, kapacita)       |
-| `get_org_chart`              | Přečte strom podřízenosti, CEO v kořeni, vnořený podle `reports_to`                                   |
-| `create_work_product`        | Založí trvalý pracovní produkt připojený k ticketu                                                    |
-| `save_work_product_revision` | Uloží novou revizi; předáním `base_revision_id` se při souběžné úpravě odmítne                        |
-| `list_work_products`         | Vypíše pracovní produkty, volitelně filtrované na jeden ticket                                        |
-| `get_work_product`           | Přečte pracovní produkt i s historií revizí                                                           |
-
-## Nástroje grafu kódu
-
-Registrují se jen tehdy, když server má index grafu kódu. Index pokrývá dodávanou sadu gramatik (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); symboly v jakémkoli jiném jazyce v něm nejsou.
-
-| Nástroj        | Popis                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `search_code`  | Hledá indexované symboly podle jména, signatury a dokumentačního komentáře (hybridní BM25 + sémantika) |
-| `code_symbol`  | Vyhledá symboly podle přesného jména; vrací `file:line` a signaturu                |
-| `code_callers` | Vypíše symboly, které symbol volají nebo na něm závisí (příchozí hrany)           |
-| `code_callees` | Vypíše symboly, které symbol volá nebo na kterých závisí (odchozí hrany)          |
-| `code_impact`  | Spočítá tranzitivní poloměr dopadu symbolu, do dané hloubky                        |
-
-## Nástroje ticketů
-
-| Nástroj        | Popis                                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `create_ticket`           | Založí ticket u nakonfigurovaného poskytovatele                                                                          |
-| `get_ticket`              | Načte jeden ticket podle id                                                                                              |
-| `list_tickets`            | Vypíše tickety, volitelně filtrované podle stavu nebo přiřazení                                                         |
-| `update_ticket`           | Aktualizuje stav, název, popis, prioritu nebo štítky (stav bere aliasy jako `in_progress` / `completed`)                 |
-| `assign_ticket`           | Přiřadí ticket agentovi a/nebo týmu                                                                                     |
-| `reassign_ticket`         | Přeřadí ticket jinému agentovi                                                                                           |
-| `add_ticket_collaborator` | Pozve agenta ke spolupráci na ticketu (přidá ho do jeho prostoru)                                                       |
-| `comment_on_ticket`       | Okomentuje ticket                                                                                                        |
-| `close_ticket`            | Uzavře ticket (označí ho jako hotový) s volitelným výstupem                                                              |
-| `fail_ticket`             | Označí ticket jako selhaný, s chybovou zprávou                                                                           |
-| `delegate_ticket`         | Deleguje ticket agentovi a založí sledovaný ticket                                                                      |
-| `ticket_pr_link`          | Propojí nebo odpojí ticket a pull request podle id uzlu PR (`action`: `link` \| `unlink`)                                |
-| `ticket_relation`         | Přidá nebo odebere vazbu mezi dvěma tickety — `blocked_by`, `blocking`, `related_to`, `duplicate_of`, `duplicated_by`, `sub_issue_of`, `parent_of` (`action`: `add` \| `remove`) |
-| `list_ticket_relations`   | Vypíše rodiče ticketu, podúkoly a vazby závislostí                                                                       |
-
-## Nástroje týmu a pipeline
-
-| Nástroj        | Popis                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `record_team_activity` | Zapíše záznam aktivity vedoucího týmu k ticketu                                                                            |
-| `preview_trigger`      | Nanečisto zjistí, které běhy pipeline by hypotetická událost spustila, a nic nezapíše                                     |
-| `submit_output`        | Odešle strukturovaný výstupní payload pro aktuální běh pipeline volajícího; ověří se proti deklarovanému výstupnímu schématu běhu |
-
-## Nástroje orchestrace
-
-| Nástroj        | Popis                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `propose_orchestration` | Vydá strukturovaný plán orchestrace pro více agentů k jednomu předběžnému schválení; ověří ho a vrátí případná porušení |
-
-## Nástroje kanálu novinek
-
-| Nástroj        | Popis                                                                                       |
-| ------------------- | ------------------------------------------------------------ |
-| `list_feeds`        | Vypíše registrované kanály RSS/Atom                          |
-| `list_articles`     | Vypíše články, volitelně filtrované podle kanálu, nepřečtených nebo uložených |
-| `get_article`       | Načte jeden článek                                           |
-| `set_article_read`  | Označí článek jako přečtený nebo nepřečtený                  |
-| `set_article_saved` | Uloží článek, nebo uložení zruší                             |
-| `refresh_feeds`     | Znovu stáhne každý zapnutý kanál teď                         |
-
-## Nástroje prostředí
-
-Tyto nástroje pracují v prostředí prostoru běhu; prostor a agenta převezmou z běhu a samotný token MCP je nemůže volat. Nástroje, které na hostiteli něco spouštějí, deklarují `hostExecution`, který se ptá ve výchozím stavu a v režimech jen pro čtení je odmítne. Viz [Agenti](/cs-CZ/prirucka/referencni-prirucka/prostredi/#agenti) v referenci definice prostředí.
-
-| Nástroj        | Popis                                                                                       |
-| ------------------------ | ----------- |
-| `environment_status`     | Stav prostředí, jeho komponenty, koncové body a porty |
-| `environment_logs`       | Poslední řádky procesu nebo služby, ohrazené jako nedůvěryhodná data |
-| `environment_up`         | Spustí prostředí, nebo ho znovu použije, pokud běží; vrátí se, až jsou všechny komponenty připraveny, nebo až některá selže |
-| `environment_down`       | Zastaví prostředí |
-| `environment_restart`    | Restartuje jeden proces nebo službu |
-| `environment_reset`      | Vrátí data prostředí na výchozí stav |
-| `environment_destroy`    | Zničí prostředí i se vším, co v něm je |
-| `environment_exec`       | Spustí příkaz uvnitř jedné služby |
-| `environment_run_task`   | Spustí pojmenovaný úkol definice, například `test` nebo `lint`, a počká na jeho dokončení |
-| `environment_launch_app` | Sestaví a otevře desktopovou aplikaci prostoru na obrazovce serveru |
-| `environment_stop_app`   | Zavře desktopovou aplikaci prostoru |
-| `app_use`                | Ovládá okna desktopové aplikace spuštěné v prostoru přímo na hostiteli. Deklaruje také `fileWriteOutsideWorktree` a `fileDelete` |
-
-## Nástroje izolace (stanice)
-
-Řídí jednorázové stroje (uzavřený prohlížeč nebo linuxovou plochu, emulátor Androidu, nebo iOS Simulator) zevnitř běhu. Zda se stroj dá spustit, se zjistí při každém volání. Opakovaná volání v jedné konverzaci znovu použijí jeden stroj; snímky obrazovky se vracejí jako obrazový obsah s rozpočtem jednoho obrázku na výsledek a vytažený obsah stránky nebo rozhraní je ohrazený jako nedůvěryhodná data. Čtyři use nástroje plus `rig_close` deklarují [třídu akce](/cs-CZ/prirucka/koncepty/guardraily/) `enclosureControl` (use nástroje deklarují také `networkEgress` a `processSpawn`; `mobile_use` a `ios_use` také `packageInstall`), takže je režimy jen pro čtení odmítnou. `rig_list` žádnou nedeklaruje, protože jen čte stav pracovního prostoru. Úplný slovník sloves po plochách je v [referenci stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/#slovesa-akcí).
-
-| Nástroj        | Popis                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `computer_use` | Řídí linuxový desktop v uzavřeném VM: pohyb, klik, tažení, posun, psaní, změna velikosti, schránka, snímek obrazovky |
-| `browser_use`  | Řídí headless Chromium, Firefox nebo WebKit (`engine`): navigace, klik, vyplnění, extrakce (a11y/DOM/konzole), schránka, snímek obrazovky |
-| `mobile_use`   | Řídí Android přes ADB: inspekce a vstup, snímky obrazovky, instalace, start, stop, reset a odinstalace aplikací, deep linky a příkazy zařízení ve tvaru argv |
-| `ios_use`      | Řídí iOS Simulator přes WebDriverAgent/CoreSimulator: inspekce a vstup, snímky obrazovky, instalace, start, stop a odinstalace aplikací, deep linky a procesy simulátoru ve tvaru argv |
-| `rig_list`     | Vypíše stanice prostoru běhu s plochou, fází, zbývajícím časem, pamětí, velikostí displeje, řadičem a porty |
-| `rig_open`     | Otevře prohlížeč, linuxovou plochu nebo linuxový terminál v prostoru běhu, nebo použije ten, který tam už je |
-| `rig_open_device` | Otevře emulátor Androidu nebo iOS Simulator (deklaruje také `hostExecution`) |
-| `rig_park`     | Pozastaví běžící stroj |
-| `rig_resume`   | Probudí zaparkovaný stroj |
-| `rig_exec`     | Spustí příkaz se seznamem argumentů ve stroji Linux, který agent otevřel |
-| `rig_files`    | Nahraje soubory z pracovního adresáře běhu do stroje, nebo jeden soubor ze stroje stáhne |
-| `rig_ports`    | Vypíše, přidá a odebere přesměrované porty stroje a nastaví vývojovou doménu |
-| `rig_record`   | Zaznamená krátkou řadu snímků obrazovky |
-| `rig_close`    | Zničí stanici a zahodí stav stroje, který vlastní |
-
-Nástroje pro správu jsou popsány v [referenci stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/#nástroje-správy). Otevření stroje agentem nikdy nevytlačí jiný stroj: když je rozpočet paměti plný, je odmítnuto a agent se dozví, které nečinné stroje jeho prostoru může zavřít.
-
-Tyto nástroje může volat jen běh agenta; každý jiný volající je odmítnut. Běh dosáhne jen na stanice prostoru, pro který byl přidělen: `space_id` pochází z přidělení běhu, nikdy z volání, a stanice jiného prostoru nebo žádného prostoru odpoví přesně jako chybějící.
-
-## Brána nástrojů podle režimu
-
-Každý režim konverzace má seznam povolených nástrojů. Jedna tabulka slouží jak koncovému bodu MCP, tak vestavěnému harnessu, a zablokované volání vrátí důvod.
-
-| Režim         | Plocha nástrojů                                                                                                                                                                                                                     |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chat`        | Každý registrovaný nástroj; žádný seznam povolených                                                                                                                                                                                 |
-| `plan`        | Sestavený seznam povolených. Žádné zápisy do worktree a žádná slovesa ticketů `create` / `assign` / `delegate`, ale paměť, artefakty, úkoly, `submit_plan`, `exit_plan_mode` a slovesa dokončení ticketu na odeslaném ticketu jsou povolená |
-| `review`      | Sestavený seznam povolených: účast na kontrole, komunikace, načítání kontextu jen pro čtení a celá sada sloves ticketů včetně `create_ticket` a `assign_ticket`                                                                     |
-| `orchestrate` | Sestavený seznam povolených: nástroje na výzkum a čtení plus `propose_orchestration`, `create_playbook` a `run_playbook`. Nábor, rozklad a dokončení ticketu proběhnou deterministicky po schválení, nikdy uprostřed běhu             |
-
-Povolené v každém režimu bez ohledu na seznam povolených:
-
-| Sada                 | Nástroje                                                                                                                                                                                                                                                          |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Paměť, artefakty a dokumenty | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
-| Graf kódu            | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`                                                                                                                                                                                       |
-| Mechanika běhu        | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake` |
-
-Režimy plánu a revize také povolují `environment_status` a `environment_logs`. `repl` nic nerozšiřuje: každé volání, které skript provede, se kontroluje proti témuž seznamu povolených pod svým vlastním jménem.
-
-## Nástroje za schválením
-
-Nástroj může deklarovat `requiresApproval`: osoba je dotázána dříve, než běží.
-
-Registrované nástroje, které to deklarují: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-
-Nezávisle na tom sjednocené guardraily akcí brání každý nástroj, který deklaruje neprázdnou množinu `ActionClass`. Rozhodnutí `prompt` bez připojeného schvalovatele se odmítne. Viz [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/).
-
-## Schopnosti, za kterými není nástroj
-
-Tyto nemají žádný nástroj, takže jméno, které jsi mohl vidět jinde, vrátí „unknown tool“:
-
-| Schopnost                              | Kde žije místo toho                                                                              |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Nabírání, propouštění nebo úprava agenta | Rozhraní agentů. Nástroj `hire_agent` / `fire_agent` / `update_agent` není                       |
-| Vytvoření pracovního prostoru | Jen v aplikaci, a to jen vlastník serveru |
-| Projekty (založení / výpis / úprava / zařazení) | Rozhraní ticketů. Projekty jsou plocha operátora — viz [Projekty](/cs-CZ/prirucka/navody/projekty/) |
-| Diagnostika po agentech                | Nic. `doctor` není — viz [Diagnostikujte agenta](/cs-CZ/prirucka/navody/diagnostika-agenta/)     |
-| Kalendář a schůzky | Jen v aplikaci. Agenti nemohou číst váš kalendář, schůzky, přepisy, akční body ani rozhodnutí; shrnutí pocházejí z vestavěné [pipeline `meeting_summary`](/cs-CZ/prirucka/koncepty/schuzky/) |
+| `list_repos` | Vypíše registrované repozitáře (cesty worktree pro volající agenty) |
+| `render_media` | Vykreslí obrázek, až čtyři snímky videa nebo animace, nebo až čtyři stránky PDF |
+
+### Vzájemné zprávy, delegování, probuzení a cíle
+
+*(Hloubka 3, kontrola cyklů, limit 10/min na dvojici, limity autonomie a rozpočtu.)*
+
+| Nástroj | Účel |
+| --- | --- |
+| `send_to_agent` | Jednosměrná zpráva (`woken` / `queued_behind_run` / `refused`) |
+| `ask_agent` | Zeptá se partnera (`mode: wait`, výchozí 600 s, max. 1 800 s, nebo `background`) |
+| `delegate_task` | Vytvoří sledovaný podřízený ticket přiřazený jinému agentovi |
+| `consult_agent` | Přidá nejlépe odpovídajícího specialistu podle dovedností a odešle mu zadání |
+| `agent_activity` | Přečte stav, aktuální nástroj a zprávy jiného agenta, aniž ho probudí |
+| `wake_me` | Naplánuje probuzení (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
+| `list_wakes` / `cancel_wake` | Vypíše nebo zruší plánování, sledování a čekající probuzení tohoto agenta |
+| `goal_status` / `complete_goal` | Přečte stav aktivního cíle, nebo odešle tvrzení o splnění k ověření |
+
+### Dovednosti, plány, artefakty a dokumenty
+
+| Nástroj | Účel |
+| --- | --- |
+| `list_skills` / `create_skill` | Vypíše dovednosti pracovního prostoru nebo vytvoří dovednost z Markdownu |
+| `install_skill` / `update_skill` | Nainstaluje nebo aktualizuje dovednost z GitHubu na připnutou referenci (s kontrolou skenem) |
+| `list_skill_updates` / `verify_skills` / `pin_skill` | Zkontroluje aktualizace, ověří hashe nebo připne lokální dovednost v `skills-lock.json` |
+| `submit_plan` | Výstup režimu plánu (`PlanDocument` v Plan Studio) |
+| `create_playbook` / `run_playbook` | Uloží nebo spustí parametrizovanou šablonu plánu s `{{param}}` |
+| `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Publikuje, upraví nebo načte bohaté blokové artefakty |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Přístup k dokumentům a plátnům pracovního prostoru sdíleným s agentem (`edit_document` vyžaduje `base_revision_id`) |
+
+### Pull requesty, zásobníky a zprávy
+
+| Nástroj | Účel |
+| --- | --- |
+| `open_pull_request` / `update_pull_request` / `comment_on_pull_request` | Otevře nebo upraví PR jako žádající uživatel; komentuje jako bot |
+| `stack_status` / `stack_cut` / `stack_checkout` / `stack_publish` | Spravuje a publikuje navazující větve |
+| `list_spaces` / `get_messages` / `send_message` | Čte nebo odesílá zprávy v dostupných prostorech |
+| `get_space_notes` / `update_space_notes` | Přečte nebo nahradí sdílený předávací dokument prostoru |
+| `todo_read` / `todo_write` | Přečte nebo nahradí kontrolní seznam úkolů konverzace |
+| `ask_user` | Položí operátorovi strukturovanou otázku na kartě a počká na odpověď |
+| `list_space_folders` / `organize_space_folders` | Organizuje soukromé složky žádajícího uživatele, řazení, připnutí a pořadí |
+
+### Nástroje Control Center (`ControlPlaneTool`)
+
+Jednají jako žádající člen (odmítnuto u běhů bez vlastníka). Mazání a změny automatizace se vždy ptají znovu (`controlPlaneDelete` / `automationChange`).
+
+- **Prostory a konverzace:** `get_space` *(čtení)*, `create_space`, `update_space`, `share_space`, `delete_space` *(vždy se ptá)*, `create_conversation`, `update_conversation`.
+- **Běhy:** `list_runs` *(čtení)*, `stop_run`, `pause_run` *(pouze vestavěné)*, `resume_run`, `message_agent_in_space`.
+- **Pipeline:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(čtení)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(vždy se ptá)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(vždy se ptá)*; `list_pipeline_runs`, `get_pipeline_run` *(čtení)*; `start_pipeline`, `retry_pipeline_run`.
+- **Plány:** `list_schedules` *(čtení)*, `save_schedule` *(vždy se ptá)*, `pause_schedule`, `delete_schedule` *(vždy se ptá)*.
+- **Navigace:** `show_in_app` (převede entitu nebo stránku nastavení na odkaz v aplikaci).
+
+### Revize, paměť, správa a graf kódu
+
+- **Revize:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Paměť:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
+- **Správa:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Graf kódu (20 jazyků):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
+
+### Tikety, pipeline, orchestrace, novinky, prostředí a stanice
+
+- **Tikety:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Týmy a pipeline:** `record_team_activity`, `preview_trigger`, `submit_output`.
+- **Orchestrace:** `propose_orchestration`.
+- **Novinky (globální):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
+- **Prostředí (pouze běhy agentů):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
+- **Stanice (pouze běhy agentů):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Řízení režimů a schvalování
+
+- **`chat`:** všechny nástroje. **`plan`:** pouze čtení a paměť, artefakty, dokumenty, graf kódu, probuzení, `submit_plan`, `exit_plan_mode`, `environment_status` a `environment_logs`. **`review`:** revize, komunikace, čtení, plná slovesa ticketů a `environment_status` a `environment_logs`. **`orchestrate`:** čtení a rešerše + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **Nástroje s výslovným `requiresApproval`:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
+- **Pro nic neexistuje nástroj:** najímání, úprava a propouštění agentů, vytváření pracovních prostorů, správa projektů, diagnostika (`doctor`) nebo čtení kalendáře, schůzek a přepisů.
+
+## Vestavěné nástroje agentů (pouze běhové prostředí)
+
+Nejsou vystaveny přes externí MCP.
+
+| Nástroj | Úroveň | Klíčové argumenty | `repl` |
+| --- | --- | --- | --- |
+| `read` / `write` / `edit` | `read` / `write` | `path`, `offset/limit/sel`, `content`, `old_text/new_text/replace_all/edits[]` | Přímo |
+| `apply_patch` | `write` | `edits[]` (`path`, `file_hash`, `start_line`, `end_line`, `replacement`) | Jen ve skriptu |
+| `search` / `find` / `search_files` | `read` | regex `pattern`/`glob`/`path`, fuzzy `query` | Přímo (`search_files`: ve skriptu) |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, `run_in_background`, `timeout_seconds` (600/3 600), `notify` | Přímo (bez běhu na pozadí ze skriptu) |
+| `bash_output` / `bash_kill` | `exec` | `handle` (max. 4 souběžné příkazy na pozadí) | Jen ve skriptu |
+| `read_output` | `read` | `handle`, `offset`, `limit` | Přímo |
+| `web_fetch` / `web_search` | `exec` | `url` / `query` (řídí se síťovou politikou) | Jen ve skriptu |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Přímo |
+| `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (do 1 000 znaků) | Při prvním použití |
+| `search_tools` | `read` | `query`, `limit` (načte schémata nalezených nástrojů) | Přímo (pokud existuje seznam odložených nástrojů) |
+| `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Jen ve skriptu |
+| `lsp_rename` | `write` | `file`, `line`, `symbol`, `new_name` | Jen ve skriptu |
+| `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Jen ve skriptu |
+| `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adaptéry: `dart`, `debugpy`, `lldb`, `delve` | Jen ve skriptu |
+| `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (max. 4 obrázky na buňku) | Při prvním použití |
+| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Přímo (režim vibe) |
+
+### Limity režimu kódu (`repl`)
+
+| Limit | Výchozí | Rozsah |
+| --- | --- | --- |
+| Doba běhu (bez lidských čekání) | `5 min` | `1 s – 25 min` |
+| Čas CPU | `30 s` | `1 s – 2 min` |
+| Paměť | `256 MiB` | `16 MiB – 1 GiB` |
+| Volání nástrojů na skript | `500` | `1 – 5,000` |
+| Souběžná volání jen pro čtení | `8` | `1 – 32` |
+| Rozpočet výstupu | `10,000 tokens` | `100 – 50,000` |
+
+Pevné limity: `256 KiB` zdroj, `1 MiB` / `16,384` hodnot na argumenty volání, `16 KiB` příkazový řetězec, `4 MiB` výsledek, `256 KiB` uložená hodnota, `1 MiB` celkem pro `store`, `4` obrázky, `10` schválení a `10` otázek na skript, `200` vyhledání (`2s` CPU) na skript.
 
 ## Viz také
 
-- [Používejte MCP server](/cs-CZ/prirucka/navody/mcp-server/)
-- [Vestavěné nástroje agenta](/cs-CZ/prirucka/referencni-prirucka/nastroje-agentu/)
-- [Režimy](/cs-CZ/prirucka/koncepty/rezimy/)
-- [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/)
+- [Připojte klienty a servery MCP](/cs-CZ/prirucka/navody/mcp-server/)
+- [Kontext nástrojů a režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/)
+- [Reference prostředí a stanic](/cs-CZ/prirucka/referencni-prirucka/prostredi/)

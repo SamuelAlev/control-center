@@ -1,68 +1,71 @@
 ---
-title: Ügynökök párhuzamos futtatása
-description: Indítson egyszerre több ügynököt, és akadályozza meg, hogy a munkájuk ütközzön.
+title: Ügynökök párhuzamos és közös futtatása
+description: Kerülje a fájlütközéseket külön terekkel, engedje, hogy az ügynökök kérdezzenek és delegáljanak egymásnak, vagy irányítson háttérmunkásokat a `/vibe` paranccsal.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## Az elszigetelés egysége a tér, nem az ügynök
+Mivel minden tér a tárolóinak saját, elkülönített másolatát és ágát kapja, **a tér az elkülönítés egysége**, nem pedig az ügynök.
 
-Minden tér a saját ágán lévő, copy-on-write munkapéldányt kap a tárolóiból.
+- **Különböző terek** = külön munkapéldányok és ágak (párhuzamos szerkesztésre biztonságos).
+- **Ugyanaz a tér** = közös munkapéldány és ág (együttműködésre jó, például az egyik szerkeszt, a másik átnéz; egyidejű írás esetén ugyanazt a fájlt a két művelet felülírja egymást).
 
-- Két ügynök **különböző térben** különböző checkoutokban, különböző ágakon dolgozik.
-- Két ügynök ugyanabban a **térben** ugyanabban a checkoutban, ugyanazon az ágon dolgozik. Egyszerre írhatják ugyanazokat a fájlokat.
+## A megfelelő minta kiválasztása
 
-Ebből az a szabály következik: **egy párhuzamos feladathoz egy tér.**
+| Cél | Használja |
+| --- | --- |
+| Független kódolási feladatok egyidejűleg | **Külön terek**, feladatonként egy |
+| Két ügynök megbeszél vagy szerkeszt, illetve átnéz egy módosítást | **Egy tér**, mindkettőt `@`-említve |
+| Egy ügynök több párhuzamos részfeladatot irányít | **Vibe mód** (`/vibe`) |
+| Rögzített szétágazó munkafolyamat (például PR-átnézés) | Egy [pipeline](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/) vagy [orchestráció](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/) |
 
-## Feladatok párhuzamos futtatása — külön terek
+Az egész munkaterületen futó feladatokat a **Megfigyelhetőség → Élő** nézetben követheti nyomon, ahol megvizsgálhatja az átiratokat, és leállíthatja az egyes futtatásokat.
 
-1. Nyisson egy teret az A ügynökkel, és küldjön neki egy feladatot.
-2. Nyisson egy második teret a B ügynökkel, és küldjön neki egy másik feladatot.
+### Összeolvasztási ütközések elkerülése
 
-## Közös munka egy térben — több említés
+Adjon minden ügynöknek külön modult vagy fájlhatókört, és a függőségeket előbb ellenőrizze a [kódgráfban](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/#keresés-a-kódban-a-kódgráffal). A terek közötti ütközések normál Git-összeolvasztási ütközésként jelennek meg, amikor a második PR-t összefésülik.
 
-Egyetlen térben említsen meg egynél több ügynököt @-jelöléssel:
+## Ügynökök kérdezése és egymásnak delegálása
 
+Az ügynököknek nem kell lekérdezniük vagy tétlenül várniuk a csapattársaikra. Ha egy ügynöknek segítségre van szüksége, a következőt hívja meg:
+
+- **`ask_agent`:** választ vár (alapértelmezés 600 másodperc, legfeljebb 1800 másodperc), vagy **a háttérben** fut. Ha befejeződött (vagy 24 óra után sikertelen vagy lejárt), a kérdező egyszer felébred az eredménnyel.
+- **`consult_agent`:** a képességek alapján legjobban illeszkedő szakértőt hozzáadja a térhez, és egy rövid megbízást küld neki.
+- **`request_peer_review`:** második véleményt kér egy átnézési megállapításról.
+- **`send_to_agent`:** egyirányú üzenetet küld.
+- **`delegate_task`:** nyomon követhető gyermekjegyet hoz létre, amelyet egy másik ügynöknek rendel, és felébreszti a delegálót, amikor az lezárul.
+- **`agent_activity`:** megvizsgálja, mit csinál egy másik ügynök, anélkül hogy felébresztené.
+
+A függőben lévő kérdéseket a beszélgetés **Általános → Kérdések** szakaszában tekintheti meg és törölheti (a **Kérdés törlése** megakadályozza, hogy a kérdező felébredjen; a válaszoló futtatását nem állítja le).
+
+**A szerver által kényszerített korlátok:**
+
+| Korlát | Érték |
+| --- | --- |
+| Maximális láncmélység kérdésekhez és delegálásokhoz | 3 |
+| Függőben lévő kérdések kérdezőnként / célügynökönként | 10 / 20 |
+| Üzenetek bármely ügynökpár között | percenként 10 |
+
+A delegálás ciklusokat is blokkol, és soha nem ad a delegáló ügynöknél nagyobb autonómiát vagy keretet.
+
+## Háttérmunkások irányítása (`/vibe`)
+
+A **vibe mód**ban (csak a beépített adapterrel) a beszélgetés ügynöke **irányító**vá válik, csak olvasható eszközökkel és öt munkásművelettel. Megírja a megbízásokat, és ellenőrzi a módosított fájlokat, miközben legfeljebb **8 háttérmunkás** végzi a szerkesztést.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Mindkét ügynök párhuzamosan indul, és ugyanabba a térbe streamel, feladó szerint megjelölve. Mivel megosztják a tér checkoutját, ezt együttműködésre használja — az egyik ír, a másik olvas, vagy két ügynök ugyanarról a fáról gondolkodik —, nem két független szerkesztésre.
-
-## Szétágazás pipeline-ból
-
-A beépített `pr_review` pipeline a szétágazás szállított példája: több átnéző csomópont fut egyidejűleg egyetlen triggerből, és egy **Consolidate (join)** csomópont egyetlen jelentésbe vonja össze a megállapításaikat. Futtassa a pipeline-ok képernyőjéről, és minden átnéző párhuzamosan indul el. Saját pipeline megrajzolásához lásd: [Pipeline létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/).
-
-:::caution[Egy jegy hozzárendelése semmit nem indít el]
-Egy jegy ügynökhöz rendelése a tulajdonjogot rögzíti. Az egyetlen kivétel a _csapathoz_ rendelt jegy, amely felébreszti a csapat vezetőjét.
-:::
-
-## Nézze, ahogy futnak
-
-A **Megfigyelhetőség → Élő** lapon látható a munkaterület ügynökeinek élő állapota, az, hogy mindegyik éppen mit csinál, a tokenek és a költségek, valamint egy gomb a leállításukhoz.
-
-## Konfliktusok kezelése
-
-A tereken át nézve minden tér a saját ágán van, így az ütközés közönséges Git merge-konfliktusként jelenik meg, amikor összefésüli a második pull requestet.
-
-Egy térben belül nincs ághatár és nincs zár: az ügynökök élőben ugyanazokat a fájlokat írják, és a vesztes egyszerűen felülíródik.
-
-Az ütközések csökkentésére mindkét esetben:
-
-- Adjon minden ügynöknek külön hatókört — más fájlokat, más modulokat.
-- A kódgráf segítségével ellenőrizze, mit érint egy módosítás, mielőtt elindítja. Lásd: [Kód keresése a kódgráffal](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses/).
-
-Minden futó ügynök a saját modelltokenjeit használja el, és egy szokásos interaktív körnek nincs költési korlátja. Lásd: [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/).
+A munkások a beszélgetés előzményei nélkül indulnak, ezért a jó megbízások pontos fájlneveket, parancsokat és azt nevezik meg, mit jelent a „kész”. A munkások a futtatás végével lezárulnak, és ugyanazokat a védelmi szabályzatokat és jóváhagyási kéréseket követik. Egymásra épülő, sorrendi lépésekhez inkább használjon [pipeline-t](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/) vagy a [Tervstúdiót](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/).
 
 ## Kapcsolódó útmutatók
 
+- [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
 - [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
-- [Ügynökcsapat felépítése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokcsapat-felepitese/)
-- [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
-- [Megfigyelhetőség olvasása](/hu-HU/kezikonyv/gyakorlati-utmutatok/megfigyelhetoseg/)
-- [Repók hozzáadása munkaterülethez](/hu-HU/kezikonyv/gyakorlati-utmutatok/repok-hozzaadasa/)
+- [Ütemezések és eseményvezérelt ébresztések](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/)
+- [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
 
 ## Kapcsolódó fogalmak
 
-- [Ügynökindítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/)
-- [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
+- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)

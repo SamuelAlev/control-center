@@ -1,144 +1,58 @@
 ---
-title: Ủy quyền — ai được phép làm gì và cách bạn chứng minh điều đó
-description: Các vai trò, quyền truy cập kho lưu trữ và chia sẻ theo từng đối tượng đứng sau các quyết định truy cập của Control Center, vị trí của chủ máy chủ phía trên chúng, và các nhật ký kiểm tra nơi mọi quyết định được ghi lại.
+title: Quyền, vai trò và SSO
+description: Cách vai trò không gian làm việc, quyền truy cập kho mã, chia sẻ theo đối tượng, ranh giới chủ máy chủ, ghim định danh SSO và nhật ký kiểm toán phối hợp với nhau.
 slug: vi-VN/so-tay/khai-niem/uy-quyen
-sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
+sourceHash: 208d76b6c94b60584a7b746a57340991686c391e
 ---
 
-Control Center trả lời hai câu hỏi về ủy quyền, và chúng thực sự khác nhau.
-**"Người này có được phép gọi thao tác này không?"** là về con người, vai trò
-và kho mã. **"Agent này có được phép gây ra hiệu ứng này không?"** là về hành
-động, đối số và phạm vi tác động — câu hỏi đó thuộc về [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/).
+Control Center tách hai câu hỏi: **“Người này có được làm điều này không?”** (trang này) và **“Agent này có thể gây ra hiệu ứng này không?”** ([Sandbox và rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)). Mọi kiểm tra đều chạy trên máy chủ; client chỉ ẩn các nút không khả dụng.
 
-Trang này trả lời câu hỏi đầu tiên, cùng với hồ sơ mà cả hai câu hỏi để lại. Mọi quyết định đều được đưa ra trên máy chủ; máy khách chỉ ẩn những điều khiển sẽ bị từ chối.
+## Vai trò không gian làm việc và vai trò tùy chỉnh
 
-## Vai trò
-
-Năm vai trò tích hợp sẵn, **Chủ sở hữu, Quản trị viên, Thành viên, Người xem, Khách**, quyết định mỗi người được làm gì trong một không gian làm việc (xem [Quản lý thành viên](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/#đổi-vai-trò-hoặc-quyền-truy-cập-kho)). Quyền sở hữu là một ghế duy nhất cho mỗi không gian làm việc, được chuyển giao tường minh bằng **Chuyển quyền sở hữu**; hủy cấp phát qua SSO từ chối mọi chủ sở hữu không gian làm việc, nên hãy chuyển quyền trước.
-
-**Vai trò tùy chỉnh mang tính trừ dần.** Một vai trò tùy chỉnh đặt tên một preset gốc (`admin`, `member`, `viewer` hoặc `guest` — không bao giờ là `owner`) và một tập quyền BỊ GỠ khỏi preset đó — “admin, nhưng không quản lý được thành viên”. Nó không bao giờ cấp nhiều hơn preset gốc. Hiện ứng dụng chưa có trình chỉnh sửa vai trò tùy chỉnh: một vai trò được tạo qua thao tác `roles.upsert` của máy chủ, rồi danh sách thành viên có thể gán vai trò đó.
-
-Bên dưới vai trò là các **cấp quyền theo từng kho mã** (`none` / `read` /
-`review` / `write`, xem [Thay đổi mã cần quyền ghi](#thay-đổi-mã-cần-quyền-ghi)):
-tư cách thành viên không gian làm việc không bao giờ âm thầm vượt quyền trên máy chủ mã. Mọi bề mặt phơi ra mã đều kiểm tra chúng — kể
-cả những bề mặt chạm tới mã theo đường vòng, như terminal hay phiên trình soạn
-thảo mở trên worktree của một space.
+Năm vai trò tích hợp chi phối mỗi không gian làm việc: **chủ sở hữu** (một ghế, chuyển giao rõ ràng), **quản trị viên**, **thành viên**, **người xem** và **khách**. Vai trò tùy chỉnh (tạo qua `roles.upsert`) mang tính **loại trừ** — chúng bắt đầu từ một preset cơ sở (`admin`, `member`, `viewer` hoặc `guest`) và loại bỏ quyền, không bao giờ thêm quyền.
 
 ## Mã đi theo forge
 
-Một grant riêng lẻ không mở được mã của một kho. Để xem các tệp, diff hoặc kết quả
-tìm kiếm của nó, hoặc mở một terminal trên đó, thành viên cần grant của Control Center
-**và** tài khoản forge của chính họ phải đọc được kho. Quản trị viên không gian làm việc
-cũng không được miễn; chỉ chủ sở hữu máy chủ là được miễn, vì checkout nằm trên máy của
-họ. Một kho không có remote forge thì chỉ cần grant.
+Tư cách thành viên đơn thuần không bao giờ mở ra mã nguồn:
 
-- Khi quản trị viên cấp một kho cho người mà tài khoản forge không đọc được nó, grant
-  vẫn được lưu và quản trị viên thấy một cảnh báo.
-- Khi không thể kết nối tới forge để kiểm tra, câu trả lời là không, chứ không phải một
-  phỏng đoán: người đó thấy "Không thể xác nhận quyền truy cập GitHub của bạn. Hãy thử
-  lại." (kèm tên forge của họ) và thử lại sau.
-- Pull request và mọi thứ được tạo từ chúng đều theo cùng quy tắc.
+- **Quyền đọc** yêu cầu một quyền truy cập kho mã của Control Center (`read` / `review` / `write`) **và** quyền đọc qua chính đăng nhập máy chủ mã của thành viên (kể cả quản trị viên; chỉ chủ máy chủ được miễn). Nếu máy chủ mã không truy cập được, quyền truy cập bị từ chối.
+- **Đánh giá** thêm phê duyệt và đánh giá PR; **Viết** thêm chỉnh sửa tệp, đồng bộ head PR, commit, push, stack, và điều khiển các lần chạy agent có thay đổi.
+- **Space theo kho mã:** một space (và tin nhắn, nhật ký, kết quả tìm kiếm, thông báo, rig của nó) chỉ hiển thị với thành viên có thể đọc mọi kho mã gắn với nó. Một space không có kho mã nào mở cho toàn bộ không gian làm việc.
 
-### Thay đổi mã cần quyền ghi
+## Chia sẻ theo đối tượng
 
-Một grant kho có ba cấp, và mỗi cấp bao gồm cấp đứng trước nó:
-
-- **read**: xem các tệp, diff và kết quả tìm kiếm của kho, miễn là tài khoản forge của
-  chính bạn cũng đọc được nó.
-- **review**: read, cộng với phê duyệt, yêu cầu thay đổi và các hành động đánh giá khác
-  trên pull request của nó.
-- **write**: review, cộng với thay đổi mã và điều khiển các lượt chạy agent ghi vào kho.
-  Thay đổi mã bao gồm lưu hoặc hoàn tác tệp trong trình soạn thảo, đồng bộ một worktree
-  với head của pull request, commit và push, xuất bản một nhánh, và các hành động của
-  pull request xếp chồng để cắt, checkout hoặc xuất bản một phần.
-
-Mọi lần push được thực hiện cho một người, bởi chính họ hoặc bởi một lượt chạy agent mà họ yêu cầu, đều kiểm tra quyền ghi của họ trên kho đó tại thời điểm push, trên GitHub, GitLab và Bitbucket. Xuất bản một stack sẽ kiểm tra mọi kho trong stack trước khi push bất kỳ kho nào.
-
-Một từ chối nêu tên grant còn thiếu. Khi thiếu quyền đọc, ứng dụng hiển thị "Bạn không có
-quyền đọc kho lưu trữ này. Quản trị viên không gian làm việc có thể cấp quyền." Khi có quyền
-đọc nhưng thiếu quyền ghi, ứng dụng nói "Bạn có thể đọc kho lưu trữ này nhưng không thể
-thay đổi. Quản trị viên không gian làm việc có thể cấp quyền ghi."
-
-### Space đi theo kho mã của chúng
-
-Những gì agent viết về mã đi theo mã. Nội dung của một space (tin nhắn, bản ghi và đầu ra
-công cụ, kết quả tìm kiếm, nhật ký lượt chạy, todo, hoạt động và thông báo) mang theo mã
-của các kho mà nó làm việc trên, nên một space chỉ mở cho thành viên có grant đọc trên
-mọi kho mà space dùng, và tài khoản forge của chính họ đọc được các kho đó. Đó là các kho
-được chọn cho nó, hoặc tất cả kho của không gian làm việc khi space không ghi nhận lựa
-chọn nào. Một space được tạo không có kho nào thì mở cho mọi thành viên.
-
-Một space mà ai đó không thể mở thì không được liệt kê cho họ ở bất kỳ đâu, kể cả tìm
-kiếm, nhật ký lượt chạy, todo, hoạt động và thông báo. Quản trị viên không gian làm việc
-nắm mọi grant nhưng không được miễn phần forge; chỉ chủ sở hữu máy chủ là được miễn.
-
-Với một cuộc hội thoại mà mọi người đều nên đọc được, hãy tạo space không có kho nào,
-hoặc chỉ với các kho mà mọi người đều đọc được.
-
-## Chia sẻ tài liệu, thư mục và space
-
-Một số thứ được chia sẻ từng cái một, với một vai trò trên đối tượng đó:
-
-- **Tài liệu** chỉ riêng tư với người tạo cho tới khi được chia sẻ. **Người xem** đọc được, **Trình soạn thảo** còn thay đổi được, **Người phụ trách** còn chia sẻ và xóa được. Một tài liệu có thể được chia sẻ với người, agent, nhóm hoặc mọi thành viên không gian làm việc.
-- **Thư mục thanh bên** chỉ riêng tư với người tạo cho tới khi được chia sẻ với người hoặc toàn bộ không gian làm việc, với ba vai trò tương tự. Vai trò của thư mục được truyền xuống các space nằm trong nó (xem [Chia sẻ một thư mục](/vi-VN/so-tay/huong-dan-thuc-hanh/space/#chia-sẻ-thư-mục)).
-- **Một space riêng tư** chỉ mở cho những người có chỗ trong đó. Chủ của nó mời người khác vào và xóa nó. Quản trị viên không gian làm việc có thể chuyển giao hoặc xóa nó, nhưng không thể đọc nó.
-
-Chia sẻ không bao giờ thay thế được phần kho lưu trữ: một space có kho lưu trữ vẫn cần quyền của người đọc và quyền đọc forge trên từng kho. Khi một thành viên bị xóa, quản trị viên chỉ định người nhận các tài liệu mà chỉ người đó sở hữu.
+- **Tài liệu & thư mục thanh bên:** ở chế độ riêng tư cho đến khi được chia sẻ với vai trò **Người xem**, **Trình soạn thảo** hoặc **Người phụ trách** (vai trò thư mục lan xuống các space nằm trong thư mục đó, dù quyền truy cập kho mã vẫn áp dụng).
+- **Space riêng tư:** chỉ mở cho thành viên có ghế. Quản trị viên không gian làm việc có thể gán lại hoặc xóa chúng, nhưng không bao giờ đọc được.
 
 ## Chủ sở hữu máy chủ
 
-Người đã thiết lập máy chủ là **chủ sở hữu** của nó. Máy chủ ghi nhận họ một lần, khi khởi
-động lần đầu, và không có gì gửi qua mạng thay đổi điều đó. Quản trị viên không gian làm
-việc, hay chủ sở hữu không gian làm việc, không phải là chủ sở hữu máy chủ: ai cũng có thể
-được trao một không gian làm việc, nhưng máy của máy chủ chỉ có một chủ sở hữu.
+**chủ sở hữu máy chủ** được ghi nhận một lần khi khởi động lần đầu và đại diện cho quyền kiểm soát máy host. Quản trị viên hoặc chủ sở hữu không gian làm việc *không phải* là chủ sở hữu máy chủ. Chỉ chủ sở hữu máy chủ mới có thể:
 
-**Không có gì chạy trên chính máy của máy chủ ngoài sandbox trừ khi chủ sở hữu máy chủ đã
-khởi động nó hoặc đã phê duyệt kiểu thực thi trên máy chủ đó.** Cụ thể, chỉ chủ sở hữu máy
-chủ mới có thể:
+- Tạo không gian làm việc, chạy shell trên host, mở trình soạn thảo mã nhúng hoặc gốc, hoặc duyệt thư mục bên ngoài kho lưu trữ của không gian làm việc.
+- Lưu hoặc phê duyệt môi trường thực thi trên host, hoặc chạy agent trên máy chủ không có sandbox (`--sandbox off`).
+- Thêm máy chủ MCP cá nhân dựa trên lệnh, hoặc phê duyệt máy chủ MCP của không gian làm việc dựa trên lệnh hoặc mạng riêng.
+- Xác nhận địa chỉ email để khớp SSO, quản lý SSO/nhà cung cấp/token MCP/Connect toàn cài đặt và sao lưu toàn bộ cài đặt, cũng như xem và dừng mọi tiến trình agent đang chạy.
 
-- Tạo một không gian làm việc. Mọi người khác thấy một màn hình yêu cầu họ nhờ chủ sở hữu
-  tạo một cái, hoặc nhờ quản trị viên không gian làm việc mời họ.
-- Mở shell host trong terminal do máy chủ lưu trữ. Mọi người khác nhận một terminal trong
-  sandbox, với giới hạn của agent, trong các thư mục riêng của không gian làm việc.
-- Mở trình soạn thảo mã được nhúng. Nó chạy với tư cách người dùng của máy chủ, cùng
-  terminal, tác vụ và tiện ích mở rộng của nó.
-- Mở một pull request hoặc worktree của cuộc hội thoại trong một trình soạn thảo native.
-  Trình soạn thảo khởi động trên màn hình của máy chủ, với tư cách người dùng máy chủ.
-- Lưu hoặc phê duyệt một định nghĩa [môi trường](/vi-VN/so-tay/tham-chieu/moi-truong/#ai-có-thể-lưu-một-định-nghĩa) có chạy bất cứ thứ gì trên máy chủ: đặt trên host, một kiểm tra chạy một lệnh, hoặc một tác vụ provision hay archive.
-- Chạy agent trên một máy chủ có máy không có sandbox. Lượt chạy của người khác bị từ chối
-  ở đó, trừ khi chủ sở hữu đã khởi động máy chủ với `--sandbox off`, khi đó mọi agent của
-  thành viên chạy không bị giới hạn (xem [Agent trên máy chủ không có sandbox](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/#agent-trên-máy-chủ-không-có-sandbox)).
-- Liên kết một checkout kho nằm ngoài bộ nhớ riêng của không gian làm việc, xác nhận một kho
-  đã được liên kết trước quy tắc đó, và duyệt các thư mục của máy chủ khi thêm một kho (xem
-  [Thêm kho mã vào không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/them-kho-ma/)).
-- Xem và dừng mọi tiến trình agent đang chạy trên máy chủ. Những người khác chỉ thấy và dừng
-  các lượt chạy agent đang hoạt động trong các không gian làm việc mà họ thuộc về.
-- Thêm một máy chủ MCP riêng chạy một lệnh trên máy của máy chủ. Máy chủ riêng của các thành viên khác được truy cập qua URL (xem [Máy chủ riêng của bạn](/vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp/#máy-chủ-riêng-của-bạn)).
-- Phê duyệt máy chủ MCP của không gian làm việc chạy một lệnh trên máy của máy chủ hoặc truy cập mạng riêng của nó (xem [Máy chủ của không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp/#máy-chủ-của-không-gian-làm-việc)).
-- Xác nhận địa chỉ email của một người, để đăng nhập một lần có thể khớp nó (xem
-  [Kết nối nhà cung cấp OpenID Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-oidc/#cách-các-lần-đăng-nhập-khớp-với-tài-khoản-đã-có)).
-- Thay đổi cài đặt toàn bản cài đặt: SSO, thông tin xác thực nhà cung cấp, endpoint MCP và token của nó, quản lý mô hình, Connect, và sao lưu toàn bộ bản cài đặt.
+## Đăng nhập một lần (SAML 2.0 & OIDC)
 
-## Dấu vết kiểm toán
+Cả hai giao thức đều chạy **qua trình duyệt** (IdP không cần truy cập được máy chủ của bạn; chỉ các lời gọi SCIM đi vào) và cấp một thông tin xác thực thiết bị chuẩn:
 
-Mọi quyết định của guardrail, **cho phép và từ chối**, đều được nối thêm vào một nhật ký kiểm toán theo từng không gian làm việc, có băm nối chuỗi, hiển thị là **Nhật ký kiểm tra ủy quyền** trong **Cài đặt → Không gian làm việc → Quyền của agent**. Mỗi mục ghi lại ai đã hành động, người mà nó hành động thay, hành động, quyết định và **quy tắc đã quyết định**, nên nó trả lời được câu hỏi “agent này đã thực sự làm gì, và ai đã cho phép?”, chứ không chỉ “chúng ta đã chặn gì?”.
+- **Xác minh:** SAML kiểm tra chữ ký IdP, audience, destination, khoảng thời gian hiệu lực và chống phát lại (phản hồi do IdP khởi tạo không được yêu cầu đều bị tắt theo mặc định). OIDC lấy claim trực tiếp từ token endpoint qua TLS.
+- **Ghim định danh:** lần đăng nhập đầu tiên ghim định danh bất biến (`issuer` + NameID / `sub`). Các lần đăng nhập sau với email đã được một định danh khác tái sử dụng sẽ bị từ chối. Tài khoản hiện có chỉ khớp khi *cả* IdP và Control Center đều xác minh email.
+- **SCIM & ánh xạ nhóm:** ánh xạ nhóm sang vai trò chạy khi đăng nhập (SSO không bao giờ cấp `owner`). Việc hủy cấp phát SCIM thu hồi ngay mọi phiên, gỡ tư cách thành viên và đánh dấu tài khoản bị vô hiệu hóa (từ chối chủ sở hữu không gian làm việc).
 
-Các mục được nối chuỗi: băm của mỗi mục bao trùm băm của mục trước, nên việc sửa, xóa hoặc sắp xếp lại bất kỳ dòng nào sẽ phá vỡ mọi băm phía sau nó. **Xác minh chuỗi** tính lại toàn bộ và chỉ ra mắt xích đầu tiên không hợp lệ.
+## Hai nhật ký kiểm toán chống giả mạo
 
-Nhật ký được giữ trong 180 ngày. Các mục cũ hơn được thay bằng một điểm kiểm tra mang băm của mục cuối cùng đã bị xóa, nên phần còn lại vẫn xác minh được.
-
-### Nhật ký kiểm toán
-
-**Cài đặt → Máy chủ → Nhật ký kiểm toán** trả lời một câu hỏi khác: ai đã thay đổi gì, ở đâu, và kết thúc ra sao. Nó đọc hai nhật ký trong cùng một bảng. Chủ máy chủ thấy các thao tác của chính máy chủ (cài đặt máy chủ, SSO, sao lưu và tương tự), được ghi lại cùng tên các đối số nhưng không bao giờ ghi giá trị. Mỗi quản trị viên không gian làm việc thấy hoạt động của mọi không gian làm việc mà họ quản trị. Lọc theo **Người thực hiện**, **Không gian làm việc**, **Kết quả** (**Thành công**, **Từ chối**, **Thất bại**) và **Thời gian**, hoặc tìm kiếm; các lần bị từ chối xuất hiện là **Từ chối**. Trang này chỉ hiển thị cho chủ máy chủ và quản trị viên không gian làm việc.
-
-## Khái niệm liên quan
-
-- [Guardrail](/vi-VN/so-tay/khai-niem/rao-chan/): điều một agent được phép làm, và các quy tắc đứng sau mỗi quyết định
-- [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/): điều giữ một lượt chạy agent trên máy của máy chủ
-- [Không gian làm việc](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/): ranh giới mà mọi vai trò và quyền cấp đều nằm trong
+- **Nhật ký kiểm toán ủy quyền** (**Cài đặt → Không gian làm việc → Quyền agent**): nhật ký chuỗi băm của mọi quyết định rào chắn (cho phép và từ chối) hiển thị người thực hiện, hành động, quyết định và quy tắc quyết định. **Xác minh chuỗi** phát hiện mọi chỉnh sửa hoặc xóa; được giữ **180 ngày** cùng các hash checkpoint.
+- **Nhật ký kiểm toán** (**Cài đặt → Máy chủ → Nhật ký kiểm toán**): chủ máy chủ thấy các thao tác máy chủ (chỉ tên đối số, không có giá trị); quản trị viên không gian làm việc thấy hoạt động của không gian làm việc. Lọc theo **Người thực hiện**, **Không gian làm việc**, **Kết quả** và **Thời gian**.
 
 ## Hướng dẫn liên quan
 
-- [Quản lý thành viên](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/): vai trò và quyền truy cập kho lưu trữ
-- [Viết tài liệu và canvas](/vi-VN/so-tay/huong-dan-thuc-hanh/tai-lieu/#chia-sẻ-tài-liệu): chia sẻ một tài liệu
-- [Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)
+- [Thành viên và quyền truy cập không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-thanh-vien/)
+- [Đăng nhập một lần (SSO & SCIM)](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-oidc/)
+- [Rào chắn và chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)
+
+## Khái niệm liên quan
+
+- [Không gian làm việc và cộng tác nhiều người](/vi-VN/so-tay/khai-niem/khong-gian-lam-viec/)
+- [Sandbox và rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)

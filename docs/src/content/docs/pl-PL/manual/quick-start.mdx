@@ -1,78 +1,60 @@
 ---
 title: Szybki start
-description: Zainstaluj Control Center, skonfiguruj jednego agenta i obserwuj, jak pracuje na Twoim repozytorium.
+description: Skonfiguruj Control Center i wyślij pierwsze zadanie do agenta AI w pięć minut.
 slug: pl-PL/podrecznik/szybki-start
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-To najkrótsza kompletna droga od zera do agenta pracującego na Twoim własnym kodzie. Przejdź ją po kolei; każdy krok zależy od poprzedniego.
+import { Steps } from '@astrojs/starlight/components';
 
-Potrzebujesz Gita, konta na GitHubie oraz konta u dostawcy modeli (Anthropic, OpenAI, Codex, Cursor, Kimi Code lub dowolnego dostawcy z kluczem API) albo zainstalowanego Claude Code CLI. Wszystko inne skonfigurujesz po drodze.
+Wykonaj te kroki, aby przejść od świeżej instalacji do agenta pracującego nad Twoim repozytorium.
 
-## Krok 1: Zainstaluj i uruchom
+**Będziesz potrzebować:** Git, konta na GitHubie (lub GitLab/Bitbucket) oraz albo konta u dostawcy modeli (Anthropic, OpenAI, Codex, Cursor, Kimi Code lub klucza API), albo zainstalowanego lokalnie Claude Code CLI.
 
-Zainstaluj Control Center zgodnie z opisem w sekcji [Instalacja](/pl-PL/podrecznik/instalacja/), a następnie otwórz aplikację.
-
-Przy pierwszym uruchomieniu aplikacja desktopowa wyświetla ekran **Witamy w Control Center**. Wybierz **Uruchom w tej aplikacji**. Control Center uruchamia na tej maszynie własny serwer; panel **Aktywność serwera** pokazuje jego postęp, a potem otwiera się onboarding.
-
-:::note[Wolisz nic nie instalować?]
-Ta sama aplikacja działa w przeglądarce pod adresem [app.usectrl.dev](https://app.usectrl.dev), ale karta przeglądarki nie może hostować serwera, więc musisz uruchomić go samodzielnie. Zobacz [Instalacja](/pl-PL/podrecznik/instalacja/#używaj-w-przeglądarce).
+:::tip[Dołączasz do serwera współpracownika?]
+Poproś o zaproszenie lub link parowania, przy pierwszym uruchomieniu kliknij **Wklej link parowania** i przejdź od razu do **Kroku 5**.
 :::
 
-## Krok 2: Przejdź przez onboarding
+<Steps>
 
-Onboarding wykonuje kroki po kolei. Na komputerze uruchamiającym własny serwer jesteś właścicielem serwera, więc widzisz je wszystkie:
+1. **Zainstaluj i uruchom**
 
-1. **Ty**: wybierz nazwę użytkownika.
-2. **Logowanie**: wybierz, jak ten serwer loguje ludzi do GitHuba, Kalendarza Google i Linear — **Użyj aplikacji Control Center**, **Użyj własnych aplikacji** albo **Użyj własnego serwera Connect**. Przy własnych aplikacjach **Utwórz moją aplikację GitHub** konfiguruje GitHub w jednym kroku. Możesz to później zmienić w **Ustawienia → Serwer → Logowanie jednokrotne**.
-3. **Połącz**: zaloguj się do GitHuba albo wklej token GitLab lub Bitbucket.
-4. **Obszar roboczy**: nazwij pierwszy obszar roboczy i opcjonalnie wybierz logo. Jego utworzenie dodaje sześciu agentów — CEO oraz `qa`, `architect`, `engineer`, `librarian` i `content-synthesizer` — a także wbudowane potoki.
-5. **Sandbox**: zapisuje preferencję dotyczącą sandboxa. Oba wybory pozwalają kontynuować.
-6. **Adapter**: wybierz adapter i model, które mają być domyślne dla agentów. Wybierz **Control Center (built-in)**, a następnie użyj selektora dostawców, który się pojawi, aby zalogować się u dostawcy modeli — lista modeli pozostaje pusta, dopóki żaden nie zostanie połączony. Twój wybór zostaje ustawiony u każdego z utworzonych agentów.
-7. **Głos (opcjonalnie)**: zainstaluj lokalny model mowy do dyktowania albo pomiń ten krok.
+   Pobierz i otwórz aplikację (zobacz [Instalacja](/pl-PL/podrecznik/instalacja/)). Na ekranie **Witamy w Control Center** wybierz **Uruchom w tej aplikacji**. Panel **Aktywność serwera** pokazuje start, a potem otwiera się onboarding.
 
-Następnie Control Center otwiera skrzynkę Twojego obszaru roboczego.
+2. **Dokończ onboarding**
 
-:::note[Co ogranicza uruchomienie agenta]
-Polecenia agenta działają w systemowym sandboxie hosta, jeśli jest dostępny. Każda rozmowa pracuje we własnej kopii Twoich repozytoriów. Zobacz [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/), aby poznać możliwości każdej platformy.
-:::
+   - **Ty:** wybierz nazwę użytkownika.
+   - **Logowanie:** wybierz **Użyj aplikacji Control Center** (najszybciej), **Użyj własnych aplikacji** (dostępne jest jednoetapowe **Utwórz moją aplikację GitHub**) albo **Użyj własnego serwera Connect**.
+   - **Połącz:** zaloguj się do GitHuba albo wklej token GitLab lub Bitbucket.
+   - **Obszar roboczy:** nazwij pierwszy obszar roboczy. Zacznie on z sześcioma agentami (`ceo`, `qa`, `architect`, `engineer`, `librarian` i `content-synthesizer`) oraz z wbudowanymi potokami.
+   - **Piaskownica:** wybierz swoją preferencję dotyczącą piaskownicy.
+   - **Adapter:** wybierz **Control Center (built-in)** i zaloguj się u dostawcy modeli, aby lista modeli się wypełniła. Twój wybór obowiązuje dla wszystkich sześciu utworzonych agentów.
+   - **Głos (opcjonalnie):** zainstaluj lokalny model mowy do dyktowania albo pomiń ten krok.
 
-## Krok 3: Dodaj repozytorium
+3. **Dodaj repozytorium**
 
-Przejdź do **Ustawienia → Obszar roboczy → Repozytoria** i kliknij **Dodaj repozytorium**.
+   Otwórz **Ustawienia → Obszar roboczy → Repozytoria** i kliknij **Dodaj repozytorium**. Przejrzyj foldery na maszynie serwera, zaznacz checkout Gita, którego `origin` wskazuje na GitHub, GitLab lub Bitbucket, i zarejestruj go.
 
-Okno dialogowe przegląda foldery na maszynie uruchamiającej serwer, zaczynając od katalogu domowego jej użytkownika. Zaznacz swój checkout i zarejestruj go. Musi to być checkout git, którego zdalne `origin` wskazuje na github.com, gitlab.com lub bitbucket.org.
+4. **Sprawdź model agenta**
 
-## Krok 4: Sprawdź adapter i model agenta
+   Otwórz **Ustawienia → Obszar roboczy → Agenci**, wybierz `engineer` i sprawdź, czy **Adapter** oraz **Model** są uzupełnione. (Agenci w obszarach roboczych utworzonych później zaczynają bez nich, więc ustaw oba.)
 
-Przejdź do **Ustawienia → Obszar roboczy → Agenci** i wybierz agenta `engineer`. Na karcie **Ustawienia** sprawdź, czy **Adapter** i **Model** pokazują to, co wybrałeś w onboardingu. Agenci w obszarze roboczym, który utworzysz później, zaczynają bez nich: ustaw oba tutaj i naciśnij **Zapisz zmiany**.
+5. **Wyślij zadanie**
 
-## Krok 5: Wyślij agentowi zadanie
+   W pasku bocznym kliknij **+** obok **Przestrzenie**, nazwij przestrzeń, dodaj `engineer` w sekcji **Dodaj agentów** i kliknij **Utwórz**. Wpisz małe zadanie dla swojego repozytorium i naciśnij Enter.
 
-1. Na pasku bocznym znajdź sekcję **Przestrzenie** i kliknij przycisk **+**.
-2. Nadaj nazwę przestrzeni, dodaj agenta `engineer` w sekcji **Dodaj agentów** i utwórz ją.
-3. Wpisz konkretne, niewielkie zadanie dotyczące zarejestrowanego repozytorium i naciśnij Enter.
+   Control Center przydziela przestrzeni własną, odizolowaną kopię Twojego repozytorium. Twój lokalny checkout nigdy nie jest zmieniany.
 
-Control Center przygotowuje dla tej rozmowy własną kopię repozytoriów obszaru roboczego i wysyła uruchomienie. Twój źródłowy checkout nigdy nie jest zmieniany.
+6. **Obserwuj działanie**
 
-## Krok 6: Obserwuj, jak pracuje
+   Przycisk wysyłania zmienia się w przycisk zatrzymania, gdy agent przesyła strumieniem swoje rozumowanie, wywołania narzędzi i zmiany. Po zakończeniu otwórz **Ustawienia → Obszar roboczy → Agenci → `engineer` → Logi**, aby zobaczyć podsumowanie uruchomienia, czas trwania i status.
 
-Zobaczysz kolejno:
-
-- Przycisk wysyłania w kompozytorze zmienia się w przycisk zatrzymania, ponieważ agent pracuje w tej rozmowie
-- Rozumowanie agenta, wywołania narzędzi i tekst napływające do transkryptu
-- Powrót przycisku wysyłania, gdy uruchomienie się zakończy
-
-Następnie otwórz **Ustawienia → Obszar roboczy → Agenci**, wybierz agenta i sprawdź kartę **Logi**: jeden wiersz uruchomienia z jego stanem, czasem trwania i adapterem, na którym działał.
-
-Na tym polega ta pętla. Wszystko inne w Control Center — recenzowanie pull requestów, potoki, zgłoszenia, spotkania, Slack — jest do niej podpięte.
+</Steps>
 
 ## Następne kroki
 
-- [Twój pierwszy obszar roboczy](/pl-PL/podrecznik/samouczki/pierwszy-obszar-roboczy/): ten sam materiał, wolniej, z wyjaśnieniem modelu izolacji
-- [Zrecenzuj pierwszy pull request](/pl-PL/podrecznik/samouczki/pierwszy-pr/): przeprowadź gałąź agenta przez recenzję i scalenie
-- [Model agentów](/pl-PL/podrecznik/koncepcje/model-agentow/): z czego składa się agent
-- [Utwórz i skonfiguruj agenta](/pl-PL/podrecznik/poradniki/tworzenie-agenta/): pozostała część formularza agenta
-- [Uruchom orkiestrację](/pl-PL/podrecznik/poradniki/uruchamianie-orkiestracji/): jeden cel, jedna zgoda, wygenerowany potok
-- [Sparuj urządzenie](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/): śledź flotę z dowolnego miejsca
-- [Wdrażanie i klienci](/pl-PL/podrecznik/koncepcje/wdrazanie/): jak klienci desktopowy, webowy i mobilny współpracują z serwerem
+- [Twój pierwszy obszar roboczy](/pl-PL/podrecznik/samouczki/pierwszy-obszar-roboczy/): przejdź powoli przez obszary robocze i zobacz, jak działa izolacja
+- [Zrecenzuj pierwszy pull request](/pl-PL/podrecznik/samouczki/pierwszy-pr/): przeglądaj różnice, komentuj w linii i scalaj
+- [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/): wątki, wzmianki @, tryby i rozgałęzianie
+- [Tryb planu i Plan Studio](/pl-PL/podrecznik/poradniki/plan-studio/): zamieniaj duże prośby w zatwierdzony plan
+- [Aplikacja na telefon i parowanie urządzeń](/pl-PL/podrecznik/poradniki/parowanie-urzadzenia/): steruj agentami i zatwierdzaj działania w drodze

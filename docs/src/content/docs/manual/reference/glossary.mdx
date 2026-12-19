@@ -1,6 +1,6 @@
 ---
 title: Glossary
-description: Definitions of key terms used throughout Control Center.
+description: Plain-English definitions of key terms used throughout Control Center.
 ---
 
 import StructuredData from "../../../../components/shared/StructuredData.astro";
@@ -10,78 +10,78 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Workspace", "The top-level tenant: its agents, repositories, spaces, documents, tickets, memory and pipelines live in its own database, so nothing in one workspace is visible from another. Every in-app address starts with /workspaces/<id>."],
-["Server owner", "The person who set the server up. Only they create workspaces and run anything on the server's own machine outside a sandbox; a workspace admin is not the server owner."],
-["Workspace role", "What a member may do in a workspace: owner, admin, member, viewer or guest. Membership, not a paired device, is what grants access."],
-["Repository grant", "A member's access to one repository in a workspace: none, read, review or write. Owners and admins have write; other members start with none, so membership never opens code the forge would not show them."],
-["Username", "The name you choose for yourself on the server, used for @-mentions. It is not your login on GitHub or any other provider."],
-["Connected accounts", "Your own sign-ins to GitHub, GitLab, Bitbucket, Linear, Google Calendar and Slack, under Settings → You → Profile. They belong to you, not to a workspace."],
-["Forge", "A code host: GitHub, GitLab or Bitbucket Cloud. Each repository's forge is read from its origin remote, and one workspace can hold repositories on all three."],
-["Repository", "A Git checkout registered in one workspace. Its origin remote must point at a supported forge; registering the same checkout in a second workspace makes a second, independent repository."],
-["Isolated worktree", "The copy of a repository a space works in, on its own branch. Agents and you edit the copy; the source checkout is never changed."],
-["Code graph", "The index of a repository's symbols and how they connect, used for code search, impact queries and grouping a pull request's files for review."],
-["Commit identity", "Who the commits made through Control Center name. Work you start is committed as you, signed if you set up a signing key; work nobody asked for, such as a schedule, is committed as the Control Center bot."],
-["Commit signing key", "Your own SSH signing key, created and kept by the server under Settings → You → Commits. It signs your commits only; you add its public half to your forge account."],
-["Space", "Where people and agents work together on one topic, with the isolated worktrees its conversations share."],
-["Sidebar folder", "A workspace folder that groups spaces in the sidebar. It is private until shared, and the role it grants (viewer, editor, owner) carries down to the spaces filed in it."],
-["Conversation", "One message stream in a space, with its own history and mode. A space can hold several, and none is the main one."],
-["Thread", "A conversation anchored to one message of another conversation in the same space, starting with a fresh agent context. Threads do not nest."],
-["Mode", "How the agent in a conversation works: Agent, Plan or Orchestrate, set per conversation. Reviewer agents run in a read-only review mode."],
-["Document", "A Markdown page in the workspace's Documents, with sub-pages, history and live editing. It is private to its creator until shared, and agents see only the documents shared with them."],
-["Canvas", "A whiteboard document for drawing, shapes, arrows and text, shared like any other document."],
-["Follow, steer and take over", "Follow shows another person's view until you navigate away. Steer redirects a running agent from the conversation. Take over pauses the agent at a turn boundary so you can edit its worktree, then hand back."],
-["Agent", "An AI worker in one workspace, with a name, instructions, skills, an adapter and a model."],
-["Adapter", "The runner that executes an agent's turns: Control Center (built-in), which calls model providers directly, or Claude Code. Providers such as Anthropic, OpenAI or Cursor plug into the built-in adapter."],
-["Account pool", "Two or more accounts for one provider or for Claude Code that runs rotate between: pinned, round robin or one at a time. An account out of quota is skipped until it resets."],
-["Skill", "A reusable bundle of instructions an agent loads when it needs it. A skill installed from GitHub is pinned to a commit, and every install passes a scan first."],
-["Team", "A standing group of agents with a leader. A ticket assigned to a team goes to its leader."],
-["Run", "One execution of an agent, from the prompt to its end, with its own log, cost and transcript."],
-["Wake", "A durable request to start or continue an agent's run, with a reason and the person it acts for. Every run the server starts without someone typing begins as a wake, and wakes survive a restart."],
-["Schedule", "A rule that wakes an agent at a time, on an interval, on a cron or at the agent's own pace, with an end, a run cap and a cost cap. Made with /loop, /schedule or Settings → Workspace → Schedules."],
-["Watch", "A rule that wakes an agent when something happens: a pull request's checks finish, it gets a review or merges, an environment task exits, a ticket settles or a pipeline run ends."],
-["Goal", "Work an agent keeps at, run after run, until checks and a read-only review confirm it is done or a person closes it. Started with /goal."],
-["Ask", "One agent's question to a peer agent, recorded before it is delivered and listed under Asks in the space. The asking agent is woken once with the answer, or with why there is none."],
-["Improvement proposal", "A change to memory, a policy, an agent's notes or a skill that a review suggests after a verified goal or on /refine. Nothing changes until a person accepts it."],
-["Memory", "What a workspace has learned: facts with their sources, and policies agents follow. Agents search it; you review it under Settings → Workspace → Memory."],
-["Plan Studio", "The editor for a plan: its steps as a graph, with estimates of cost, time and risk, edited and approved before anything runs."],
-["Orchestration", "A large request an agent breaks into a plan of tickets and roles. Once a person approves the plan, it runs as a pipeline."],
-["Pipeline", "A workflow of steps (agent runs, scripts, conditions) defined once and started by hand, on a trigger or on a schedule. Each start is a run."],
-["Action class", "The kind of effect a tool call has, such as deleting a file, pushing, opening a pull request or running on the host. Guardrails decide per class whether to allow it, ask first or deny it."],
-["Standing approval", "What Approve for 8 hours on an approval card leaves behind: the same narrow action (a branch, folder, host, command or tool) is allowed without asking until it expires. You revoke it on Settings → Workspace → Agent permissions."],
-["Autonomy dial", "A per-space, per-agent setting: Propose only, Act with approval or Act freely. It adjusts the guardrails for that agent in that space."],
-["Sandbox", "The OS-level confinement around an agent's commands: Seatbelt on macOS, bubblewrap on Linux and WSL2. Where the server has none, only the server owner's runs start."],
-["Agent run gateway", "The server endpoint an agent's GitHub pushes and its fetches of its own repositories go through. It checks each push against your guardrails and sends it with a token the agent never holds."],
-["Rig", "A disposable machine an agent drives live, and you can watch or take over: a browser, a Linux desktop, an Android emulator, an iOS Simulator or an enclosed terminal."],
-["Enclosure", "The boundary of a VM-backed rig: its own kernel, a throwaway disk and a network that denies by default. Mobile rigs are disposable but use the host's network."],
-["Environment", "A workspace's definition of a stack a space can start for its worktree (services, processes, tasks and tools), on the host or in a rig. Defined under Settings → Workspace → Environments."],
-["Code mode", "The repl tool, which runs a JavaScript script that calls the run's other tools and returns only what the agent needs. Every run has it when the server can run scripts; Settings → Workspace → Code mode sets the limits."],
-["Direct tool", "A tool a run calls by name, with its schema in every request: the file and shell tools, ask_user, task, todo_write, search_memory, send_message and the mode's own verbs."],
-["Script-only tool", "A tool outside the direct set that a run reaches only from a script, so its description never reaches the model. When the server cannot run the run's scripts, it loads on first use instead."],
-["Nested call", "A tool call a script makes. It passes the same mode filter, guardrails and approvals as a direct call."],
-["Code mode runner", "cc_codemode, the program bundled with the server that runs one script after locking itself down. The server does not start without it."],
-["Code execution", "The record of one script: its source, output, limits and every tool call it made, listed under Observability → Code executions."],
-["Inbox", "The workspace's landing page: pull requests by where they stand in review, plus anything else waiting on you."],
-["Review space", "The one space behind a pull request's AI review, checked out at the pull request's head. Every reviewer files its findings there."],
-["Finding", "One issue an AI reviewer files (stored as a review node), with a kind, a severity, a file and line, a confidence and optionally a fix. The verdict is computed from findings, not from prose."],
-["Severity", "How much a finding matters: Critical, Major, Minor, Trivial or Info. Tools take it as a priority from P0 (Critical) to P3 (Trivial and Info)."],
-["Consensus-ready", "A finding another reviewer has confirmed. An agent cannot confirm its own."],
-["Review level", "How thoroughly a review runs: light (one reviewer), balanced (the default) or thorough (every reviewer, nothing demoted). It never deletes a finding."],
-["Review axis", "One scoring lane of a review: correctness, security, test gap, performance, visual or API contract. A failing gated axis can only make the verdict more severe."],
-["Verdict", "The review's outcome: Ship, Hold or Block. A critical finding held at 70% confidence or more blocks; any other critical or major finding holds."],
-["Ticket", "A unit of work, local or synced with Linear, GitHub Issues, Jira Cloud or ClickUp, with hierarchy, links and an assignee who can be a person, an agent or a team."],
-["Project", "A local group of tickets with its own overview and progress. It is not synced to a ticketing vendor."],
-["Meeting", "A recording transcribed on your machine, with speakers told apart and a summary of notes, action items and decisions."],
-["Voice profile", "A saved voice that recognizes a speaker across recordings in one workspace."],
-["Calendar event", "An entry synced from a connected Google Calendar. A meeting is a recording; an event is the appointment it may belong to."],
-["cc_server", "The headless server that owns the data and runs agents, pipelines and everything else. The desktop, web and phone apps only display what it serves."],
-["Desktop app", "The app for macOS, Windows and Linux. It runs its own server or connects to one elsewhere."],
-["Phone app", "The phone client, paired to your server with a QR code. It reaches the server directly or through an end-to-end sealed relay, and can do less than the desktop app."],
-["Relay", "The broker that carries a paired device's traffic when it cannot reach the server directly. It forwards only sealed frames and cannot read them."],
-["Fleet worker", "cc_worker, a machine that takes jobs from a server and runs them. It keeps no data of its own."],
-["Control Center Connect", "An optional service that runs provider sign-ins (GitHub, Google, Linear, Slack) for servers that do not register their own apps: hosted by Control Center, self-hosted, or off. It never sees repository contents."],
-["Sign-in lane", "One provider's browser sign-in: github, google, linear, linear_app or slack. It runs on your own app or on Connect, whichever is chosen, and never falls back to the other."],
-["Install id", "A server's identity towards one Connect, which allowlists servers by it. Rotating the server's install key changes it and signs everyone out of Connect."],
-["Eval suite", "A workspace's test of agent behaviour: a prompt, a target agent and mode, and graders. Five starters come with every workspace; Observability → Quality lists them."],
+["Workspace", "An isolated project area with its own database for agents, repos, spaces, docs, tickets, memory, and pipelines. In-app URLs start with /workspaces/<id>."],
+["Server owner", "The person who first set up the server. Only they create workspaces and approve or run host execution outside a sandbox (distinct from a workspace admin)."],
+["Workspace role", "A member's permission tier in a workspace: owner, admin, member, viewer, or guest."],
+["Repository grant", "Per-repository access inside a workspace: none, read, review, or write. Code still requires read access on the user's own forge sign-in."],
+["Username", "Your server handle used for @-mentions (separate from your GitHub or other provider login)."],
+["Connected accounts", "Your personal sign-ins to GitHub, GitLab, Bitbucket, Linear, Google Calendar, and Slack under Settings → You → Profile."],
+["Forge", "A code host: GitHub, GitLab, or Bitbucket Cloud. Detected per repository from its origin remote."],
+["Repository", "A Git checkout registered in one workspace. Registering the same folder in two workspaces creates two independent copies."],
+["Isolated worktree", "The separate copy and branch of a repository owned by a space. Your local checkout is never touched."],
+["Code graph", "A symbol and call-edge index used for code search, impact queries, and grouping PR review cohorts."],
+["Commit identity", "Work you start commits as you (signed if configured); unattended automation commits as the Control Center bot."],
+["Commit signing key", "An SSH signing key generated and kept on the server under Settings → You → Commits to sign your commits on GitHub or GitLab."],
+["Space", "A room where people and agents collaborate on one topic, sharing isolated repo copies across its conversations."],
+["Sidebar folder", "A workspace folder grouping spaces in the sidebar. Private until shared; folder roles carry down to filed spaces."],
+["Conversation", "A single message stream inside a space with its own history and mode."],
+["Thread", "A non-nested conversation anchored to one message in another conversation, starting with fresh agent context."],
+["Mode", "Per-conversation behavior: Agent (writable), Plan (read-only), Orchestrate (read-only), or system-set Review (read-only)."],
+["Document", "A Markdown page with sub-pages, history, and live editing. Private until shared with people, agents, or the workspace."],
+["Canvas", "A whiteboard document for shapes, arrows, drawings, media embeds, and text, shared like any other document."],
+["Follow, steer, and take over", "Follow mirrors a teammate's screen. Steer queues guidance for a running agent. Take over pauses runs so you can edit the worktree safely."],
+["Agent", "An AI worker inside one workspace with a name, instructions, skills, adapter, and model."],
+["Adapter", "The runner that executes an agent: Control Center (built-in) or Claude Code."],
+["Account pool", "Multiple logins for one provider or Claude Code rotated as pinned, round robin, or one at a time."],
+["Skill", "A reusable instruction bundle scanned and pinned to a commit when installed from GitHub (or loaded from a repo's skills folder)."],
+["Team", "A named group of agents with a leader. Tickets assigned to the team wake its leader."],
+["Run", "One execution of an agent from prompt to end, with its own transcript, log, and cost."],
+["Wake", "A durable database request to start or continue an agent run at a time or event; survives server restarts."],
+["Schedule", "A rule waking an agent on an interval, cron, time, or self-paced delay, with run and cost caps."],
+["Watch", "A rule waking an agent when a PR check/review/merge, environment task, ticket, or pipeline run updates."],
+["Goal", "Work an agent pursues across bounded runs until checks and review verify it is done or a person closes it."],
+["Ask", "A tracked peer-agent question under General → Asks; wakes the asking agent once with the result."],
+["Improvement proposal", "A suggested memory, policy, agent-note, or skill edit produced after a verified goal or /refine. Requires human acceptance."],
+["Memory", "Workspace-scoped knowledge: searchable facts, always-injected active policies, and private agent scratchpads."],
+["Plan Studio", "The visual graph editor for inspecting, estimating, diffing, editing, and approving plans and playbooks."],
+["Orchestration", "A large goal broken into roles, sub-tickets, and a synthesis step. Approving converts it deterministically into a pipeline."],
+["Pipeline", "A reusable DAG workflow of agent runs, scripts, routers, and approvals triggered manually or automatically."],
+["Action class", "One of 18 closed effect categories (such as gitPush or fileDelete) that guardrails allow, ask first, or deny."],
+["Standing approval", "A temporary, narrow space rule created when clicking Approve for 8 hours on an approval card. Never overrides Deny."],
+["Autonomy dial", "A per-(space, agent) setting: Default, Propose only, Act with approval, or Act freely."],
+["Sandbox", "OS confinement around agent commands (Seatbelt on macOS, bubblewrap on Linux/WSL2). Without one, only the server owner's runs start."],
+["Agent run gateway", "The server endpoint mediating agent Git fetches and GitHub pushes, checking guardrails with server-held tokens."],
+["Rig", "A disposable machine an agent drives live (browser, Linux desktop, Android, iOS Simulator, or terminal VM)."],
+["Enclosure", "The isolated boundary of a VM-backed rig: its own kernel, throwaway disk, and deny-by-default network."],
+["Environment", "A workspace definition of a per-space running stack (compose, CLI, process, task, or desktop app), on the host or in a rig."],
+["Code mode", "The repl tool that runs a locked-down JavaScript script to call other tools and return only what the agent needs."],
+["Direct tool", "A core tool whose full schema rides on every request (file/shell tools, ask_user, task, todo_write, search_memory, send_message, mode verbs)."],
+["Script-only tool", "A tool reached only from inside a repl script when code mode is available (loads on first use otherwise)."],
+["Nested call", "A tool call made inside a repl script; passes the same mode filter, guardrails, and approval prompts as a direct call."],
+["Code mode runner", "cc_codemode, the bundled process that executes repl scripts inside OS lockdown."],
+["Code execution", "The recorded audit entry for one repl script under Observability → Code executions."],
+["Inbox", "The workspace landing view grouping pending approvals, sync issues, goals, and pull requests needing attention."],
+["Review space", "The isolated space behind a PR's AI review, checked out at the PR's head commit."],
+["Finding", "A structured issue filed by an AI reviewer (review node) with kind, severity, location, confidence, and optional fix."],
+["Severity", "Finding weight: Critical (P0), Major (P1), Minor (P2), Trivial (P3), or Info (P3)."],
+["Consensus-ready", "A finding confirmed by a peer reviewer (agents cannot confirm their own)."],
+["Review level", "AI review thoroughness: light, balanced (default), or thorough. Never deletes findings."],
+["Review axis", "A scoring lane in AI review: correctness, security, test gap, performance, visual, or API contract."],
+["Verdict", "AI review outcome: Ship, Hold, or Block."],
+["Ticket", "A tracked unit of work (local or synced with Linear) with hierarchy, relations, and an assignee."],
+["Project", "A local-only grouping of tickets with a completion progress bar."],
+["Meeting", "A recorded call transcribed locally with speaker labels, notes, action items, and decisions."],
+["Voice profile", "A saved voiceprint recognizing a speaker across meetings in one workspace."],
+["Calendar event", "An appointment synced from Google Calendar (can be linked to a meeting recording)."],
+["cc_server", "The headless server owning all databases, credentials, and agent execution."],
+["Desktop app", "The native macOS, Windows, and Linux client. Can host cc_server locally or connect remotely."],
+["Phone app", "The paired Remote web app for mobile approvals, chat, tickets, and PRs (no terminals, editors, or rigs)."],
+["Relay", "Fallback broker forwarding end-to-end encrypted traffic between a paired phone and server without reading plaintext."],
+["Fleet worker", "cc_worker, a stateless executor leasing jobs from cc_server."],
+["Control Center Connect", "Optional OAuth proxy handling provider sign-ins (GitHub, Google, Linear, Slack) without exposing repo code."],
+["Sign-in lane", "One provider's browser sign-in flow: github, google, linear, linear_app, or slack."],
+["Install id", "A server's identity toward Connect, derived from its install key."],
+["Eval suite", "A workspace agent test definition with prompt, mode, optional fixture, and graders."],
 ];
 
 <StructuredData
@@ -101,169 +101,168 @@ export const glossaryTerms = [
 
 ## Workspaces and people
 
-**Workspace**: The top-level tenant: its agents, repositories, spaces, documents, tickets, memory and pipelines live in its own database, so nothing in one workspace is visible from another. Every in-app address starts with `/workspaces/<id>`. See [Workspaces and isolation](/manual/concepts/workspaces/).
+**Workspace**: An isolated project area with its own database for agents, repos, spaces, docs, tickets, memory, and pipelines. In-app URLs start with `/workspaces/<id>`. See [Workspaces and multiplayer](/manual/concepts/workspaces/).
 
-**Server owner**: The person who set the server up. Only they create workspaces and run anything on the server's own machine outside a sandbox; a workspace admin is not the server owner. See [The server owner](/manual/concepts/authorization/#the-server-owner).
+**Server owner**: The person who first set up the server. Only they create workspaces and approve or run host execution outside a sandbox (distinct from a workspace admin). See [Permissions, roles, and SSO](/manual/concepts/authorization/#the-server-owner).
 
-**Workspace role**: What a member may do in a workspace: `owner`, `admin`, `member`, `viewer` or `guest`. Membership, not a paired device, is what grants access. See [Manage members](/manual/guides/manage-members/).
+**Workspace role**: A member's permission tier in a workspace: `owner`, `admin`, `member`, `viewer`, or `guest`. See [Members and workspace access](/manual/guides/manage-members/).
 
-**Repository grant**: A member's access to one repository in a workspace: none, read, review or write. Owners and admins have write; other members start with none, so membership never opens code the forge would not show them. See [Authorization](/manual/concepts/authorization/).
+**Repository grant**: Per-repository access inside a workspace: `none`, `read`, `review`, or `write`. Code still requires read access on the user's own forge sign-in. See [Permissions, roles, and SSO](/manual/concepts/authorization/).
 
-**Username**: The name you choose for yourself on the server, used for @-mentions. It is not your login on GitHub or any other provider.
+**Username**: Your server handle used for `@`-mentions (separate from your GitHub or other provider login).
 
-**Connected accounts**: Your own sign-ins to GitHub, GitLab, Bitbucket, Linear, Google Calendar and Slack, under **Settings → You → Profile**. They belong to you, not to a workspace. See [Connect a code host](/manual/guides/connect-forges/).
+**Connected accounts**: Your personal sign-ins to GitHub, GitLab, Bitbucket, Linear, Google Calendar, and Slack under **Settings → You → Profile**. See [GitHub, GitLab, and Bitbucket](/manual/guides/connect-forges/).
 
 ## Repositories and code
 
-**Forge**: A code host: GitHub, GitLab or Bitbucket Cloud. Each repository's forge is read from its `origin` remote, and one workspace can hold repositories on all three. See [Connect a code host](/manual/guides/connect-forges/).
+**Forge**: A code host: GitHub, GitLab, or Bitbucket Cloud. Detected per repository from its `origin` remote. See [GitHub, GitLab, and Bitbucket](/manual/guides/connect-forges/).
 
-**Repository**: A Git checkout registered in one workspace. Its `origin` remote must point at a supported forge; registering the same checkout in a second workspace makes a second, independent repository. See [Add repositories](/manual/guides/add-repos/).
+**Repository**: A Git checkout registered in one workspace. Registering the same folder in two workspaces creates two independent copies. See [Add repositories and search code](/manual/guides/add-repos/).
 
-**Isolated worktree**: The copy of a repository a space works in, on its own branch. Agents and you edit the copy; the source checkout is never changed. See [Spaces](/manual/guides/spaces/).
+**Isolated worktree**: The separate copy and branch of a repository owned by a space. Your local checkout is never touched. See [Spaces and conversations](/manual/guides/spaces/).
 
-**Code graph**: The index of a repository's symbols and how they connect, used for code search, impact queries and grouping a pull request's files for review. See [Code intelligence](/manual/concepts/code-intelligence/).
+**Code graph**: A symbol and call-edge index used for code search, impact queries, and grouping PR review cohorts. See [Memory and code intelligence](/manual/concepts/memory-knowledge/).
 
-**Commit identity**: Who the commits made through Control Center name. Work you start is committed as you, signed if you set up a signing key; work nobody asked for, such as a schedule, is committed as the Control Center bot. See [GitHub integration](/manual/guides/github-integration/).
+**Commit identity**: Work you start commits as you (signed if configured); unattended automation commits as the Control Center bot. See [GitHub, GitLab, and Bitbucket](/manual/guides/connect-forges/#commit-credit-and-verified-signing).
 
-**Commit signing key**: Your own SSH signing key, created and kept by the server under **Settings → You → Commits**. It signs your commits only; you add its public half to your forge account. See [GitHub integration](/manual/guides/github-integration/).
+**Commit signing key**: An SSH signing key generated and kept on the server under **Settings → You → Commits** to sign your commits on GitHub or GitLab.
 
-## Spaces, conversations and documents
+## Spaces, conversations, and documents
 
-**Space**: Where people and agents work together on one topic, with the isolated worktrees its conversations share. See [Spaces](/manual/guides/spaces/).
+**Space**: A room where people and agents collaborate on one topic, sharing isolated repo copies across its conversations. See [Spaces and conversations](/manual/guides/spaces/).
 
-**Sidebar folder**: A workspace folder that groups spaces in the sidebar. It is private until shared, and the role it grants (viewer, editor, owner) carries down to the spaces filed in it. See [Organize spaces in folders](/manual/guides/spaces/#organize-spaces-in-folders).
+**Sidebar folder**: A workspace folder grouping spaces in the sidebar. Private until shared; folder roles carry down to filed spaces.
 
-**Conversation**: One message stream in a space, with its own history and mode. A space can hold several, and none is the main one. See [Chat with an agent](/manual/guides/chat-with-agent/).
+**Conversation**: A single message stream inside a space with its own history and mode.
 
-**Thread**: A conversation anchored to one message of another conversation in the same space, starting with a fresh agent context. Threads do not nest. See [Spaces](/manual/guides/spaces/).
+**Thread**: A non-nested conversation anchored to one message in another conversation, starting with fresh agent context.
 
-**Mode**: How the agent in a conversation works: **Agent**, **Plan** or **Orchestrate**, set per conversation. Reviewer agents run in a read-only review mode. See [Modes](/manual/concepts/modes/).
+**Mode**: Per-conversation behavior: **Agent** (writable), **Plan** (read-only), **Orchestrate** (read-only), or system-set **Review** (read-only). See [How agents work](/manual/concepts/agent-model/#conversation-modes).
 
-**Document**: A Markdown page in the workspace's **Documents**, with sub-pages, history and live editing. It is private to its creator until shared, and agents see only the documents shared with them. See [Documents](/manual/guides/documents/).
+**Document**: A Markdown page with sub-pages, history, and live editing. Private until shared with people, agents, or the workspace. See [Documents and canvases](/manual/guides/documents/).
 
-**Canvas**: A whiteboard document for drawing, shapes, arrows and text, shared like any other document. See [Documents](/manual/guides/documents/).
+**Canvas**: A whiteboard document for shapes, arrows, drawings, media embeds, and text, shared like any other document.
 
-**Follow, steer and take over**: Follow shows another person's view until you navigate away. Steer redirects a running agent from the conversation. Take over pauses the agent at a turn boundary so you can edit its worktree, then hand back. See [Multiplayer](/manual/concepts/multiplayer/).
+**Follow, steer, and take over**: Follow mirrors a teammate's screen. Steer queues guidance for a running agent. Take over pauses runs so you can edit the worktree safely. See [Workspaces and multiplayer](/manual/concepts/workspaces/).
 
 ## Agents and runs
 
-**Agent**: An AI worker in one workspace, with a name, instructions, skills, an adapter and a model. See [The agent model](/manual/concepts/agent-model/).
+**Agent**: An AI worker inside one workspace with a name, instructions, skills, adapter, and model. See [How agents work](/manual/concepts/agent-model/).
 
-**Adapter**: The runner that executes an agent's turns: **Control Center (built-in)**, which calls model providers directly, or **Claude Code**. Providers such as Anthropic, OpenAI or Cursor plug into the built-in adapter. See [Manage adapters and models](/manual/guides/adapters/).
+**Adapter**: The runner that executes an agent: **Control Center (built-in)** or **Claude Code**. See [Model providers and adapters](/manual/guides/adapters/).
 
-**Account pool**: Two or more accounts for one provider or for Claude Code that runs rotate between: pinned, round robin or one at a time. An account out of quota is skipped until it resets. See [Rotate across several accounts](/manual/guides/adapters/#rotate-across-several-accounts).
+**Account pool**: Multiple logins for one provider or Claude Code rotated as pinned, round robin, or one at a time.
 
-**Skill**: A reusable bundle of instructions an agent loads when it needs it. A skill installed from GitHub is pinned to a commit, and every install passes a scan first. See [Install and manage skills](/manual/guides/manage-skills/).
+**Skill**: A reusable instruction bundle scanned and pinned to a commit when installed from GitHub (or loaded from a repo's skills folder). See [Skills and workspace memory](/manual/guides/manage-skills/).
 
-**Team**: A standing group of agents with a leader. A ticket assigned to a team goes to its leader. See [Build a team](/manual/guides/build-team/).
+**Team**: A named group of agents with a leader. Tickets assigned to the team wake its leader. See [Create and configure agents](/manual/guides/create-agent/#build-an-agent-team).
 
-**Run**: One execution of an agent, from the prompt to its end, with its own log, cost and transcript. See [Agent dispatch lifecycle](/manual/concepts/dispatch-lifecycle/).
+**Run**: One execution of an agent from prompt to end, with its own transcript, log, and cost.
 
-**Wake**: A durable request to start or continue an agent's run, with a reason and the person it acts for. Every run the server starts without someone typing begins as a wake, and wakes survive a restart. See [Schedules and wakes](/manual/guides/schedules-and-wakes/).
+**Wake**: A durable database request to start or continue an agent run at a time or event; survives server restarts. See [Schedules and event wakes](/manual/guides/schedules-and-wakes/).
 
-**Schedule**: A rule that wakes an agent at a time, on an interval, on a cron or at the agent's own pace, with an end, a run cap and a cost cap. Made with `/loop`, `/schedule` or **Settings → Workspace → Schedules**. See [Schedules and wakes](/manual/guides/schedules-and-wakes/).
+**Schedule**: A rule waking an agent on an interval, cron, time, or self-paced delay, with run and cost caps.
 
-**Watch**: A rule that wakes an agent when something happens: a pull request's checks finish, it gets a review or merges, an environment task exits, a ticket settles or a pipeline run ends. See [Schedules and wakes](/manual/guides/schedules-and-wakes/).
+**Watch**: A rule waking an agent when a PR check/review/merge, environment task, ticket, or pipeline run updates.
 
-**Goal**: Work an agent keeps at, run after run, until checks and a read-only review confirm it is done or a person closes it. Started with `/goal`. See [Pursue a goal](/manual/guides/pursue-a-goal/).
+**Goal**: Work an agent pursues across bounded runs until checks and review verify it is done or a person closes it. See [Long-running goals](/manual/guides/pursue-a-goal/).
 
-**Ask**: One agent's question to a peer agent, recorded before it is delivered and listed under **Asks** in the space. The asking agent is woken once with the answer, or with why there is none. See [Agents working together](/manual/guides/agents-working-together/).
+**Ask**: A tracked peer-agent question under **General → Asks**; wakes the asking agent once with the result.
 
-**Improvement proposal**: A change to memory, a policy, an agent's notes or a skill that a review suggests after a verified goal or on `/refine`. Nothing changes until a person accepts it. See [Memory and knowledge](/manual/concepts/memory-knowledge/).
+**Improvement proposal**: A suggested memory, policy, agent-note, or skill edit produced after a verified goal or `/refine`. Requires human acceptance.
 
-**Memory**: What a workspace has learned: facts with their sources, and policies agents follow. Agents search it; you review it under **Settings → Workspace → Memory**. See [Manage memory](/manual/guides/manage-memory/).
+**Memory**: Workspace-scoped knowledge: searchable facts, always-injected active policies, and private agent scratchpads. See [Memory and code intelligence](/manual/concepts/memory-knowledge/).
 
-**Plan Studio**: The editor for a plan: its steps as a graph, with estimates of cost, time and risk, edited and approved before anything runs. See [Plan Studio](/manual/guides/plan-studio/).
+**Plan Studio**: The visual graph editor for inspecting, estimating, diffing, editing, and approving plans and playbooks. See [Plan mode and Plan Studio](/manual/guides/plan-studio/).
 
-**Orchestration**: A large request an agent breaks into a plan of tickets and roles. Once a person approves the plan, it runs as a pipeline. See [Orchestration](/manual/concepts/orchestration/).
+**Orchestration**: A large goal broken into roles, sub-tickets, and a synthesis step. Approving converts it deterministically into a pipeline.
 
-**Pipeline**: A workflow of steps (agent runs, scripts, conditions) defined once and started by hand, on a trigger or on a schedule. Each start is a run. See [Pipelines](/manual/concepts/pipelines/).
+**Pipeline**: A reusable DAG workflow of agent runs, scripts, routers, and approvals triggered manually or automatically. See [Tickets, pipelines, and orchestration](/manual/concepts/tickets/).
 
 ## Safety and machines
 
-**Action class**: The kind of effect a tool call has, such as deleting a file, pushing, opening a pull request or running on the host. Guardrails decide per class whether to allow it, ask first or deny it. See [Guardrails](/manual/concepts/guardrails/).
+**Action class**: One of 18 closed effect categories (such as `gitPush` or `fileDelete`) that guardrails allow, ask first, or deny. See [Sandboxes and guardrails](/manual/concepts/sandbox-security/).
 
-**Standing approval**: What **Approve for 8 hours** on an approval card leaves behind: the same narrow action (a branch, folder, host, command or tool) is allowed without asking until it expires. You revoke it on **Settings → Workspace → Agent permissions**. See [Configure guardrails](/manual/guides/configure-guardrails/).
+**Standing approval**: A temporary, narrow space rule created when clicking **Approve for 8 hours** on an approval card. Never overrides **Deny**.
 
-**Autonomy dial**: A per-space, per-agent setting: **Propose only**, **Act with approval** or **Act freely**. It adjusts the guardrails for that agent in that space. See [Spaces](/manual/guides/spaces/).
+**Autonomy dial**: A per-(space, agent) setting: **Default**, **Propose only**, **Act with approval**, or **Act freely**.
 
-**Sandbox**: The OS-level confinement around an agent's commands: Seatbelt on macOS, bubblewrap on Linux and WSL2. Where the server has none, only the server owner's runs start. See [Sandbox and security](/manual/concepts/sandbox-security/).
+**Sandbox**: OS confinement around agent commands (Seatbelt on macOS, bubblewrap on Linux/WSL2). Without one, only the server owner's runs start.
 
-**Agent run gateway**: The server endpoint an agent's GitHub pushes and its fetches of its own repositories go through. It checks each push against your guardrails and sends it with a token the agent never holds. See [Sandbox and security](/manual/concepts/sandbox-security/).
+**Agent run gateway**: The server endpoint mediating agent Git fetches and GitHub pushes, checking guardrails with server-held tokens.
 
-**Rig**: A disposable machine an agent drives live, and you can watch or take over: a browser, a Linux desktop, an Android emulator, an iOS Simulator or an enclosed terminal. See [Rigs and enclosures](/manual/concepts/rigs/).
+**Rig**: A disposable machine an agent drives live (browser, Linux desktop, Android, iOS Simulator, or terminal VM). See [Rigs (disposable machines)](/manual/concepts/rigs/).
 
-**Enclosure**: The boundary of a VM-backed rig: its own kernel, a throwaway disk and a network that denies by default. Mobile rigs are disposable but use the host's network. See [Rigs and enclosures](/manual/concepts/rigs/).
+**Enclosure**: The isolated boundary of a VM-backed rig: its own kernel, throwaway disk, and deny-by-default network.
 
-**Environment**: A workspace's definition of a stack a space can start for its worktree (services, processes, tasks and tools), on the host or in a rig. Defined under **Settings → Workspace → Environments**. See [Environments reference](/manual/reference/environments/).
+**Environment**: A workspace definition of a per-space running stack (compose, CLI, process, task, or desktop app), on the host or in a rig. See [Environments and rigs reference](/manual/reference/environments/).
 
 ## Code mode
 
-**Code mode**: The `repl` tool, which runs a JavaScript script that calls the run's other tools and returns only what the agent needs. Every run has it when the server can run scripts; **Settings → Workspace → Code mode** sets the limits. See [Code mode](/manual/concepts/code-mode/).
+**Code mode**: The `repl` tool that runs a locked-down JavaScript script to call other tools and return only what the agent needs. See [Tool context and code mode](/manual/concepts/code-mode/).
 
-**Direct tool**: A tool a run calls by name, with its schema in every request: the file and shell tools, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message` and the mode's own verbs. See [Code mode](/manual/concepts/code-mode/).
+**Direct tool**: A core tool whose full schema rides on every request (file/shell tools, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, mode verbs).
 
-**Script-only tool**: A tool outside the direct set that a run reaches only from a script, so its description never reaches the model. When the server cannot run the run's scripts, it loads on first use instead. See [Code mode](/manual/concepts/code-mode/).
+**Script-only tool**: A tool reached only from inside a `repl` script when code mode is available (loads on first use otherwise).
 
-**Nested call**: A tool call a script makes. It passes the same mode filter, guardrails and approvals as a direct call. See [Code mode](/manual/concepts/code-mode/).
+**Nested call**: A tool call made inside a `repl` script; passes the same mode filter, guardrails, and approval prompts as a direct call.
 
-**Code mode runner**: `cc_codemode`, the program bundled with the server that runs one script after locking itself down. The server does not start without it. See [Code mode](/manual/concepts/code-mode/).
+**Code mode runner**: `cc_codemode`, the bundled process that executes `repl` scripts inside OS lockdown.
 
-**Code execution**: The record of one script: its source, output, limits and every tool call it made, listed under **Observability → Code executions**. See [Observability](/manual/guides/observability/).
+**Code execution**: The recorded audit entry for one `repl` script under **Observability → Code executions**.
 
 ## Pull requests and review
 
-**Inbox**: The workspace's landing page: pull requests by where they stand in review, plus anything else waiting on you. See [Triage the inbox](/manual/guides/triage-inbox/).
+**Inbox**: The workspace landing view grouping pending approvals, sync issues, goals, and pull requests needing attention. See [Inbox, notifications, and newsfeed](/manual/guides/triage-inbox/).
 
-**Review space**: The one space behind a pull request's AI review, checked out at the pull request's head. Every reviewer files its findings there. See [AI review](/manual/concepts/ai-review/#one-review-space-per-pr).
+**Review space**: The isolated space behind a PR's AI review, checked out at the PR's head commit. See [AI pull-request review](/manual/concepts/ai-review/).
 
-**Finding**: One issue an AI reviewer files (stored as a review node), with a kind, a severity, a file and line, a confidence and optionally a fix. The verdict is computed from findings, not from prose. See [AI review](/manual/concepts/ai-review/#review-nodes-findings-as-data-not-prose).
+**Finding**: A structured issue filed by an AI reviewer (review node) with kind, severity, location, confidence, and optional fix.
 
-**Severity**: How much a finding matters: **Critical**, **Major**, **Minor**, **Trivial** or **Info**. Tools take it as a priority from `P0` (Critical) to `P3` (Trivial and Info). See [AI review](/manual/concepts/ai-review/#the-verdict).
+**Severity**: Finding weight: **Critical** (`P0`), **Major** (`P1`), **Minor** (`P2`), **Trivial** (`P3`), or **Info** (`P3`).
 
-**Consensus-ready**: A finding another reviewer has confirmed. An agent cannot confirm its own. See [AI review](/manual/concepts/ai-review/#peer-consensus).
+**Consensus-ready**: A finding confirmed by a peer reviewer (agents cannot confirm their own).
 
-**Review level**: How thoroughly a review runs: `light` (one reviewer), `balanced` (the default) or `thorough` (every reviewer, nothing demoted). It never deletes a finding. See [AI review](/manual/concepts/ai-review/#review-levels).
+**Review level**: AI review thoroughness: `light`, `balanced` (default), or `thorough`. Never deletes findings.
 
-**Review axis**: One scoring lane of a review: correctness, security, test gap, performance, visual or API contract. A failing gated axis can only make the verdict more severe. See [AI review](/manual/concepts/ai-review/#review-axes-and-gates).
+**Review axis**: A scoring lane in AI review: correctness, security, test gap, performance, visual, or API contract.
 
-**Verdict**: The review's outcome: **Ship**, **Hold** or **Block**. A critical finding held at 70% confidence or more blocks; any other critical or major finding holds. See [AI review](/manual/concepts/ai-review/#the-verdict).
+**Verdict**: AI review outcome: **Ship**, **Hold**, or **Block**.
 
-## Tickets, meetings and calendar
+## Tickets, meetings, and calendar
 
-**Ticket**: A unit of work, local or synced with Linear, GitHub Issues, Jira Cloud or ClickUp, with hierarchy, links and an assignee who can be a person, an agent or a team. See [Tickets](/manual/concepts/tickets/).
+**Ticket**: A tracked unit of work (local or synced with Linear) with hierarchy, relations, and an assignee. See [Tickets and projects](/manual/guides/manage-tickets/).
 
-**Project**: A local group of tickets with its own overview and progress. It is not synced to a ticketing vendor. See [Projects](/manual/guides/projects/).
+**Project**: A local-only grouping of tickets with a completion progress bar.
 
-**Meeting**: A recording transcribed on your machine, with speakers told apart and a summary of notes, action items and decisions. See [Meetings](/manual/concepts/meetings/).
+**Meeting**: A recorded call transcribed locally with speaker labels, notes, action items, and decisions. See [Meetings and calendar](/manual/concepts/meetings/).
 
-**Voice profile**: A saved voice that recognizes a speaker across recordings in one workspace. See [Meetings](/manual/concepts/meetings/).
+**Voice profile**: A saved voiceprint recognizing a speaker across meetings in one workspace.
 
-**Calendar event**: An entry synced from a connected Google Calendar. A meeting is a recording; an event is the appointment it may belong to. See [Calendar](/manual/concepts/calendar/).
+**Calendar event**: An appointment synced from Google Calendar (can be linked to a meeting recording).
 
 ## Clients and deployment
 
-**cc_server**: The headless server that owns the data and runs agents, pipelines and everything else. The desktop, web and phone apps only display what it serves. See [Architecture](/manual/concepts/architecture/).
+**cc_server**: The headless server owning all databases, credentials, and agent execution. See [Architecture and deployment](/manual/concepts/architecture/).
 
-**Desktop app**: The app for macOS, Windows and Linux. It runs its own server or connects to one elsewhere. See [Desktop app](/manual/guides/desktop-app/).
+**Desktop app**: The native macOS, Windows, and Linux client. Can host `cc_server` locally or connect remotely.
 
-**Phone app**: The phone client, paired to your server with a QR code. It reaches the server directly or through an end-to-end sealed relay, and can do less than the desktop app. See [Use your phone](/manual/guides/use-phone/).
+**Phone app**: The paired Remote web app for mobile approvals, chat, tickets, and PRs (no terminals, editors, or rigs). See [Phone app and device pairing](/manual/guides/pair-a-device/).
 
-**Relay**: The broker that carries a paired device's traffic when it cannot reach the server directly. It forwards only sealed frames and cannot read them. See [Remote control](/manual/concepts/remote-control/).
+**Relay**: Fallback broker forwarding end-to-end encrypted traffic between a paired phone and server without reading plaintext.
 
-**Fleet worker**: `cc_worker`, a machine that takes jobs from a server and runs them. It keeps no data of its own. See [Run a fleet worker](/manual/guides/run-fleet-worker/).
+**Fleet worker**: `cc_worker`, a stateless executor leasing jobs from `cc_server`.
 
-**Control Center Connect**: An optional service that runs provider sign-ins (GitHub, Google, Linear, Slack) for servers that do not register their own apps: hosted by Control Center, self-hosted, or off. It never sees repository contents. See [Control Center Connect](/manual/reference/connect/).
+**Control Center Connect**: Optional OAuth proxy handling provider sign-ins (GitHub, Google, Linear, Slack) without exposing repo code. See [Control Center Connect reference](/manual/reference/connect/).
 
-**Sign-in lane**: One provider's browser sign-in: `github`, `google`, `linear`, `linear_app` or `slack`. It runs on your own app or on Connect, whichever is chosen, and never falls back to the other. See [Control Center Connect](/manual/reference/connect/).
+**Sign-in lane**: One provider's browser sign-in flow: `github`, `google`, `linear`, `linear_app`, or `slack`.
 
-**Install id**: A server's identity towards one Connect, which allowlists servers by it. Rotating the server's install key changes it and signs everyone out of Connect. See [Control Center Connect](/manual/reference/connect/).
+**Install id**: A server's identity toward Connect, derived from its install key.
 
-**Eval suite**: A workspace's test of agent behaviour: a prompt, a target agent and mode, and graders. Five starters come with every workspace; **Observability → Quality** lists them. See [Evals and quality](/manual/concepts/evals-and-quality/).
+**Eval suite**: A workspace agent test definition with prompt, mode, optional fixture, and graders. See [Evals and quality](/manual/concepts/evals-and-quality/).
 
 ## See also
 
-- [Route map](/manual/reference/route-map/)
-- [Architecture](/manual/concepts/architecture/)
-- [Workspaces](/manual/concepts/workspaces/)
-- [Domain events](/manual/reference/domain-events/)
+- [Slash commands, shortcuts, and routes](/manual/reference/slash-commands/)
+- [Architecture and deployment](/manual/concepts/architecture/)
+- [Workspaces and multiplayer](/manual/concepts/workspaces/)

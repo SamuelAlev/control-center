@@ -1,65 +1,63 @@
 ---
-title: Modelul agenților
-description: Ce este de fapt un agent în Control Center, care dintre câmpurile lui schimbă comportamentul și cum decide adaptorul pe care rulează ce anume poate fi impus.
+title: Cum lucrează agenții
+description: Ce alcătuiește un agent, ce se întâmplă de la mesajul tău până la rularea finalizată, cum funcționează modurile de conversație și cum este compactată și ramificată istoria.
 slug: ro-RO/manual/concepte/modelul-agentilor
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Ce este un agent?
+Un **agent** este un coleg de lucru AI cu nume, din interiorul unui spațiu de lucru, cu instrucțiuni, abilități, un **adaptor** (executorul) și un **model**. Agenții nu au comutatoare de permisiuni separate — [guardrail-urile](/ro-RO/manual/concepte/sandbox-si-securitate/) guvernează fiecare acțiune din toți adaptorii.
 
-Un agent este un actor numit, cu o persona, un set de skill-uri și un adaptor pe care să ruleze. Agenții sunt actori cu drepturi depline în același sens în care sunt și oamenii: redactează mesaje, dețin tichete, lasă revizuiri și apar în aceeași listă. Ei sunt cei care fac munca.
+## Cei doi adaptori
 
-Fiecare agent aparține exact unui singur spațiu de lucru.
+| Adaptor | Impune |
+| --- | --- |
+| **Control Center (built-in)** | Totul: suprafața de instrumente filtrată după mod, pauză/reluare/preluare, contracte de finalizare, mod cod și fiecare guardrail |
+| **Claude Code** (`claude` CLI) | Instrumentele MCP servite plus hook-urile pentru shell/scriere/web prin guardrail-uri. Instrumentele de citire ocolesc hook-urile (limitate doar de sandboxul sistemului de operare). Transmis cu `--dangerously-skip-permissions`, ca rulările neinteractive să nu se blocheze |
 
-Lista completă a câmpurilor se află în [referința de configurare a agenților](/ro-RO/manual/referinta/configurarea-agentilor/).
-
-## Skill-uri
-
-Competențele pe care le instalezi dintr-un depozit GitHub trec printr-o scanare de securitate a lanțului de aprovizionare înainte să ajungă pe disc sau într-un prompt și sunt fixate la commit-ul din care provin. Vezi [instalarea și gestionarea competențelor](/ro-RO/manual/ghiduri-practice/gestioneaza-skill-uri/).
+Agenții fără adaptor setat revin la **Control Center (built-in)** (folosind modelul implicit al Anthropic până la configurare).
 
 ### Skill-uri limitate la repo
 
-Un repo își poate livra propriile skill-uri, în oricare dintre locurile convenționale (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Un spațiu extrage fiecare repo legat unul lângă altul, sub `repos/<name>/`, dar un agent lucrează într-un singur repo o dată — așa că poartă **doar skill-urile acelui repo**, iar acestea se schimbă când se mută.
+Pe lângă abilitățile instalate în spațiul de lucru, un depozit poate livra propriile abilități din `.agents/skills/`, `.claude/skills/` sau `.opencode/skills/`. Un agent poartă doar abilitățile depozitului activ (schimbându-le când *scrie* sub alt `repos/<name>/`). Invocă orice abilitate de depozit manual cu `/skill:<repo>:<name>`.
 
-Repo-ul activ este dedus din fișierele pe care le atinge agentul: scrierea unui fișier sub `repos/<name>/` face din acesta repo-ul activ, în timp ce simpla citire dintr-un repo în altul nu, așa că urmărirea unui simbol până într-un serviciu vecin nu schimbă niciodată setul de sub o sarcină.
+## De la mesaj la rularea finalizată (ciclul de viață al lansării)
 
-Numele unei competențe îl alegi tu, și lucrurile stau altfel: `/skill:<repo>:<name>` ajunge la orice repo din spațiu de lucru.
+Toată execuția agenților are loc pe `cc_server` — clienții trimit doar acțiuni și primesc evenimente înapoi:
 
-Competențele de repo sunt încărcate pe ambii adaptori și trec prin aceeași scanare ca o competență instalată.
+1. **Asamblarea promptului:** include identitatea agentului, catalogul de instrumente, promptul de sistem, persona/briefing-ul echipei și abilitățile, contractul modului, contextul trezirii, preambulul memoriei și istoricul recent al conversației curente (limitat la 50.000 de caractere; se inspectează cu `/context`).
+2. **Configurarea worktree-ului:** asigură o copie izolată a fiecărui depozit atașat, pe propria ramură (fără a atinge niciodată copia ta locală).
+3. **Identitate și sandbox:** munca pornită de o persoană face commit-uri sub numele ei (automatizarea face commit-uri sub numele botului). Rulările se execută în sandboxul sistemului de operare, acolo unde este disponibil (sau refuză non-proprietarii când nu este disponibil).
+4. **Limite de execuție:** nu există **niciun plafon de ture**. Conversațiile interactive nu au plafon de cost; se termină când modelul termină, când le oprești tu sau când se declanșează cronometrul de tăcere (implicit `15 min`; `10 min` în modurile doar-citire; ajustabil `1–240 min`). Rulările autonome se opresc și la plafonul lor de buget.
+5. **Rezultat:** o rulare care se încheie curat fără livrabilul cerut (`submit_plan`, `propose_orchestration`) rămâne înregistrată ca `completed`, dar semnalează un rezumat de livrabil gol sau lipsă. Repornirile serverului nu se numără niciodată drept eșecuri.
 
-## Permisiuni
+*(Bugetele lunare ale agenților suspendă trezirile programate și cele de obiectiv după ce cheltuiala depășește plafonul; mesajele interactive pe care le trimiți rulează în continuare.)*
 
-Un agent nu are indicatori de permisiune proprii. Dacă poate crea un commit, face push, deschide un pull request, scrie într-un tracker sau ajunge la rețea decid [guardrail-urile de acțiune](/ro-RO/manual/concepte/guardrail-uri/) — permite, întreabă întâi sau refuză, la nivelul spațiului de lucru, al agentului sau al spațiului — iar aceleași reguli se aplică indiferent de adaptorul care îl rulează.
+## Moduri de conversație
 
-Vezi [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/) pentru cum funcționează asta, inclusiv ce se impune și ce nu la nivel de sistem de fișiere.
+**Modurile aparțin unei conversații, nu unui agent.** Două file din același spațiu partajează codul rulând moduri diferite:
 
-## Adaptorul decide ce poate fi impus
+| Mod | Permite scrierea? | Scop |
+| --- | :---: | --- |
+| **Agent** (`chat`) | Da | Codare obișnuită, depanare și întrebări |
+| **Plan** (`plan`) | Nu | Cercetare doar-citire care se încheie cu `submit_plan` |
+| **Orchestrează** (`orchestrate`) | Nu | Planificare doar-citire care se încheie cu `propose_orchestration` |
+| **Revizuire** (`review`) | Nu | Atribuit de sistem pentru conversațiile de revizuire PR și pentru pașii de pipeline |
 
-Cel mai important câmp al unui agent este adaptorul, pentru că transportul adaptorului determină cât din politica Control Center poate fi impusă efectiv.
+Modurile doar-citire păstrează valorile implicite pentru rețea și secrete, ca cercetarea să funcționeze, elimină instrumentele care modifică în harness-ul încorporat și nu blochează niciodată verbul propriului livrabil. (Pe Claude Code, modurile non-chat transmit `--permission-mode plan`, care este consultativ — o insignă apare lângă meniul derulant.)
 
-| Transport        | Adaptoare                 | Ce impune Control Center                                                                                                                                                                                                                                                    |
-| ---------------- | ------------------------- | ---------------------------- |
-| Harness încorporat | Control Center (built-in) | Totul. Suprafața de instrumente este _construită_ din mod, așa că un instrument nepermis este invizibil, nu doar refuzat; fiecare apel trece prin poarta de aprobare și prin guardrail-urile de acțiune; contractul de finalizare poate îndemna și apoi poate marca drept eșuată o rulare care se termină fără livrabilul ei |
-| Claude CLI       | Claude Code               | Instrumentele `mcp__*` care îi sunt puse la dispoziție, plus comenzile de shell, de scriere a fișierelor și instrumentele web ale lui, pe care un hook le trimite regulilor de acțiune înainte să ruleze. Instrumentele lui proprii de citire rulează nevăzute, limitate doar de sandbox-ul sistemului de operare. Este lansat cu `--dangerously-skip-permissions`, pentru că un `claude -p` neinteractiv s-ar bloca altfel pe propriul prompt |
+## Istoria conversației, compactarea și ramificarea
 
-Ambii adaptori acceptă dirijare pe parcursul rulării. **Doar harness-ul încorporat suportă pauză și reluare (și, prin urmare, preluarea controlului), impunerea structurală a modului și contractul de finalizare.**
+- **Compactare:** când contextul se umple (sau la `/compact`), Control Center folosește **eliziune** fără cost (eliminând ieșirea veche, nesemnificativă a instrumentelor) și **eliminarea imaginilor**, plus **rezumate** făcute de model (fiecare mesaj al tău supraviețuiește întocmai, cu obiectivele și trezirile active re-atașate). Utilizatorii harness-ului încorporat pot opta pentru `masking` sau `snapshots` vizuale în `.agents/harness.json`.
+- **Reluare:** rulările încorporate reiau din transcriptul salvat exact (raționament și octeții instrumentelor). Doi agenți din aceeași conversație își păstrează istoricele separate.
+- **Arbore de sesiune:** fiecare conversație este un arbore de mesaje cu un pointer către vârful ramurii. **Ramificarea** mută pointerul (fără cost, fișierele neatinse); **bifurcarea** copiază ramura într-o conversație nouă; **`checkpoint` / `rewind`** derulează înapoi o explorare curată.
 
-Un agent **fără** adaptor revine la **Control Center (built-in)** — bucla din interiorul serverului, deci nu există niciun CLI de instalat — iar jurnalul lui de rulare consemnează `cc-harness`. Fiecare agent din setul inițial este creat fără adaptor și fără model, așa că toți cei șase agenți ai unui spațiu de lucru nou rulează acolo, pe modelul implicit al Anthropic, până când setezi un adaptor și un model pentru fiecare agent.
+## Ghiduri conexe
 
-## De unde vin agenții
-
-- **Populare odată cu spațiul de lucru.** Fiecare spațiu de lucru — nu doar primul — primește un CEO plus cinci specialiști (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) care raportează acestuia, creați idempotent în fundal la crearea spațiului de lucru. Vezi [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/).
-- **Adăugat manual** în Setări → Spațiu de lucru → Agenți.
-- **Angajat de o orchestrare aprobată**, pentru un rol din propunere pe care niciun agent existent nu îl ocupă. Vezi [Orchestrare](/ro-RO/manual/concepte/orchestrare/).
-
-## Stare în timp real
-
-Un agent nu are o stare stocată. Valorile sunt enumerate în [referința de configurare a agenților](/ro-RO/manual/referinta/configurarea-agentilor/#agentlivestate-derivat).
+- [Creează și configurează agenți](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
+- [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/)
+- [Furnizorii de modele și adaptorii](/ro-RO/manual/ghiduri-practice/adaptoare/)
 
 ## Concepte conexe
 
-- [Ciclul de viață al trimiterii agenților](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/): ce se întâmplă când un agent este chiar rulat
-- [Moduri](/ro-RO/manual/concepte/moduri/): setarea per conversație care modelează suprafața de instrumente a unui agent
-- [Multiplayer](/ro-RO/manual/concepte/multiplayer/): agenții ca actori cu drepturi depline, prezența și reglajul de autonomie
-- [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/): ce constrânge o rulare astăzi
-- [Referință pentru configurarea agenților](/ro-RO/manual/referinta/configurarea-agentilor/): lista completă a câmpurilor
+- [Instrumente de context și mod cod](/ro-RO/manual/concepte/mod-cod/)
+- [Sandboxuri și guardrail-uri](/ro-RO/manual/concepte/sandbox-si-securitate/)

@@ -1,91 +1,47 @@
 ---
-title: Bellek ve bilgi
-description: Control Center'ın ajan bilgisini nasıl sakladığı, bir ajanın istemine gerçekte ne ulaştığı ve bellek okumalarının neden hata durumunda izin verdiği.
+title: Bellek ve kod zekâsı
+description: Çalışma alanı belleğinin (olgular, politikalar ve geçici notlar) ajan istemlerine nasıl ulaştığı; kod grafiği, LSP, yapısal arama ve hata ayıklayıcının birbirini nasıl tamamladığı.
 slug: tr-TR/kilavuz/kavramlar/bellek-ve-bilgi
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## Bellek ne işe yarar
+Control Center ajanlara iki tür kalıcı farkındalık sunar: **bellek** (ekibinizin ne karar verdiği ve neyi öğrendiği) ve **kod zekâsı** (kodunuzun neyi tanımladığı, neyi çağırdığı ve neyi derlediği).
 
-Bellek olmadan her ajan konuşması sıfırdan başlar: aynı yerleşik kural yeniden
-anlatılır, aynı karar yeniden tartışılır, aynı çıkmaz sokak yeniden keşfedilir.
-Bellek, çalıştırmalar arasında varlığını sürdüren çalışma alanı kapsamlı depodur
-ve bir ajanın ürettiği bilginin daha sonra başka bir ajan tarafından
-bulunabilmesi için vardır.
+## Çalışma alanı belleği: olgular, politikalar ve geçici notlar
 
-Üç katmanı vardır ve bunlar farklı soruları yanıtlar:
+| Katman | Amaç | İstemine nasıl ulaşır |
+| --- | --- | --- |
+| **Olgular** | Güven puanı olan bilgi (kurallar, sonuçlar, kararlar) | `search_memory` ile aranır (ayrıca gönderimde küçük bir anahtar kelime listesi ile) |
+| **Politikalar** | Ajanların uyması gereken, alan başına gruplanmış kurallar | **Tüm etkin politikalar** her gönderime filtrelenmeden eklenir |
+| **Çalışma belleği** | Ajana özel, kişisel geçici not defteri | Bu ajanın istemine olduğu gibi eklenir |
 
-1. **Olgular** — neyin doğru olduğu (yerleşik bir kural, bir sonuç, bir karar).
-2. **Politikalar** — ajanların bu konuda ne yapması gerektiği (normatif bir kural).
-3. **Çalışma belleği** — bir ajanın o anda neyin ortasında olduğu.
+- **Geçmiş, üzerine yazmanın yerini alır:** bir olguyla çelişen bir kayıt, eskisinin üzerine yazmak yerine onu geçersiz kılar; böylece bir denetim izi korunur.
+- **Kapsam:** alanlar çalışma alanının tamamına yayılmış ya da tek bir depoya bağlı olabilir (depoya özgü olgular o depo içinde daha üst sırada yer alır).
+- **Gönderim öncesi bölüm:** her etkin politikayı, ajanın geçici notlarını ve anahtar kelimeyle eşleşen en fazla 5 olguyu içerir (~1.200 karakter; yalnızca 20 karakterden uzun görevler için). Ajanlar anahtar kelimeyle ve anlamsal geri çağırmanın birleşimi için `search_memory` çağırır (anlamsal geri çağırma, olgular yazılmadan *önce* gömme modelinin kurulu olmasını gerektirir).
+- **Kim yazar:** ajanlar `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` ve `harmonize_memory` ile yazar. Doğrulanmış bir hedeften veya `/refine` sonrasında önerilen **iyileştirmeler** insan onayını bekler.
 
-Bu ayrım önemlidir çünkü ajanın istemine farklı yollardan ulaşırlar. Olgular
-aranır. Politikalar itilir. Çalışma belleği gizlidir.
-
-## Olgular
-
-Bir olgu, bir alanda ve konuda, bir güvenle birlikte tutulan kısa bir bilgi parçasıdır. Türü, geri çağrılırken ne kadar hızlı solduğunu belirler: süreli bir taahhüt çabucak solarken, bir kişi ya da bir kod tabanı hakkındaki kararlı bir olgu solmaz. Olguyu kimin ifade ettiği güvenini belirler (bir kişi, bir ajanın çıkarımından daha fazla sayılır) ve onu yeniden anmak güvenini artırır.
-
-Olgular çeliştiğinde asla yerinde düzenlenmez. Bir olgu yazmak, aynı bilgi
-alanındaki ve aynı konudaki olgulara karşı çakışma algılamasını çalıştırır ve
-kaybedenin yerine geçer, bir çakışma kaydı bırakır. Asıl mesele denetim izidir:
-daha önce neye inanıldığını ve yerine neyin geçtiğini her zaman görebilirsiniz.
-
-## Politikalar
-
-Bir politika, olgulardan türetilen, bir çalışma alanına ve bilgi alanına kapsamlanmış, etkin olan ya da olmayan normatif bir kuraldır.
-
-Çalışma alanındaki **etkin** her politika, filtrelenmeden **her** gönderime enjekte edilir — bilgi alanına, role, göreve veya alana göre filtreleme yapılmaz. Yirminci politikanızı yazmadan önce bunu bilmekte fayda var, çünkü politikalar görevle aynı bağlam penceresi için yarışır. Bir politikanın gerekli rolü kuralın kime yöneldiğini tanımlar; kuralın diğer herkese ulaşmasını engellemez.
-
-## Bilgi alanları
-
-Bir bilgi alanı, bir çalışma alanı içindeki olguları ve politikaları gruplar. Bir bilgi alanı ya çalışma alanı genelindedir (`architecture`) ya da tek bir depoya kapsamlanmıştır. İki kapsamdaki aynı ad iki bağımsız depodur: bir kod tabanı için doğru olan bir olgu, çalışma alanı genelindekinin üzerine yazmaz. Bir ajan o depoda çalışırken geri çağırma, depo kapsamlı belleği öne alır; geri kalanı dışlamaz.
-
-## Erişim denetimi okumalarda hata durumunda izin verir
-
-Erişim yetkileri, bir ajan rolünü ve bir bilgi alanını `none`, `read` veya `write` düzeyine eşler.
-
-:::caution[Yetki kaydı yoksa okuma izni verilir, ret değil]
-Bir rol ve bilgi alanı için yetki yoksa geçerli izin **`read`** olur. Yazma işlemlerinden yalnızca `write` izni gerektiren `propose_policy` denetlenir; olgu yazmaları denetlenmez. Hassas içeriği bir bilgi alanına koymak, görmemesi gereken her rol için açıkça bir `none` yetkisi yazmadığınız sürece onu kimin okuyabileceğini kısıtlamaz. Yetkiler için bir arayüz yoktur; `memory_access_grant.*` işlemleri üzerinden ayarlanırlar.
+:::note[Bellek okuma izinleri]
+Bellek okumaları varsayılan olarak hata durumunda izin verecek şekilde açıktır: eksik `memory_access_grant.*` girdileri varsayılan olarak `read` olur; politika yazmaları (`propose_policy`) ise açık `write` gerektirir. Bir rolün bir alanı okumaması gerekiyorsa açık bir `none` yetkisi yazın.
 :::
 
-Bu asimetri — okumalarda yumuşak, politika yazmalarında katı — bilinçli bir tercihtir. Bellek, dolaşımda olduğunda en faydalıdır ve bir okuma reddi, sorun bildiren bir ajan yerine sessizce daha az bilen bir ajan üretir. Buna karşılık bir politika yazma reddi ses getirir ve düzeltilebilir; bu yüzden zorlama orada durur.
+## Kod zekâsı: dört tamamlayıcı araç
 
-## Çalışma belleği
+| Mekanizma | Yanıtladığı soru | Neden var |
+| --- | --- | --- |
+| **Kod grafiği** (tree-sitter) | Hangi semboller var ve neye bağlılar? | 20 dilde hızlı ve ucuz etki yarıçapı — tip denetleyicisi gerekmez |
+| **Dil sunucusu (LSP)** | Bu derleniyor mu ve türü nedir? | `write`, `edit` ve `apply_patch` çevresinde sarmalanır; böylece bir düzenlemeden hemen sonra yalnızca **yeni ortaya çıkan** derleyici hataları görünür |
+| **Yapısal arama** (`ast_grep` / `ast_edit`) | Bu sözdizimi *biçimi* nerede görünüyor? | Gerçek dilbilgisini ayrıştırır (dizgileri ve yorumları yok sayar; tekrarlanan `$X` aynı kodla eşleşmelidir). Yeniden yazmalar öneri olarak hazırlanır ve **hepsi ya da hiçbiri** olarak işlenir |
+| **Hata ayıklayıcı (DAP)** | Çalışma zamanında tam olarak burada ne doğruydu? | Duraklatılmış yığın çerçeveleri her yerel değişkeni ve çağıranı aynı anda gösterir; böylece print ile hata ayıklama döngülerinden kaçınılır (30 dakika sonra otomatik kapanır) |
 
-Her ajanın serbest metinli bir karalama defteri vardır. Çalıştırmalar boyunca kalır, o ajana özeldir ve her gönderimde istemine enjekte edilir. “Kimlik doğrulamayı yeniden düzenlemenin yarısındaydım” bilgisinin yaşadığı yerdir — bir sonraki çalıştırmaya taşınmaya değer ama kalıcı bir olguya terfi ettirilmeye değmeyen durum.
+Dil sunucuları yalnızca yerleşik bir izin listesinden başlatılır (`node_modules/.bin` gibi proje içi ikililer yalnızca bir sandbox içinde çalışır), isteğe bağlı olarak tembel başlar ve boştayken kapanır.
 
-## Bir ajanın istemine gerçekte ne ulaşır
+## İlgili kılavuzlar
 
-Gönderim sırasında bellek önsözü tam olarak üç şeyden oluşturulur:
-
-- **Çalışma alanındaki her etkin politika**.
-- **Ajanın kendi çalışma belleği**, birebir.
-- Bu görev için **anahtar sözcükle eşleşen kısa bir olgu listesi** — en fazla
-  beş olgu, yaklaşık 1.200 karakterlik bir bütçe içinde ve yalnızca görev
-  açıklaması en az 20 karakter uzunluğundaysa. Daha kısa görevler hiç olgu
-  almaz.
-
-Kısa liste, gönderimi hızlı tutmak için yalnızca anahtar sözcük tabanlıdır. Önsöz, ajana yük taşıyan öğeleri `search_memory` ile doğrulamasını söyleyerek kapanır; tam geri çağırma modelinin yaşadığı yer orasıdır. Bu yolda hiçbir erişim yetkisi danışılmaz.
-
-## Geri çağırma
-
-Ajana dönük `search_memory` aracı, anahtar sözcüğe, anlama veya ikisine birden göre arama yapar (varsayılan). Birleşik arama, yakın tarihli olguları ve en iyi eşleşmelere bağlı olguları da tartar; bu sayede hiçbir sözcüğünü paylaşmayan ama soruyu yanıtlayan bir olguyu ortaya çıkarabilir ve sonuçları yayarak bir olgunun beş yeniden ifadesinin dört farklı olguyu dışarı itmesini önler.
-
-:::note[Anlamsal geri çağırma, model kurulana kadar sessizdir]
-Anlama göre arama yalnızca cihaz üzerindeki gömme modeli indirildikten sonra çalışır; önce yazılmış olgular asla vektör kazanmaz.
-:::
-
-Bellek sayfasındaki arama kutusu daha basit bir filtredir; bu yüzden arayüzde “aradım ama bulamadım” demek, ajanın bulamayacağının kanıtı değildir.
-
-## Belleği kim yazar
-
-Ajanlar bellek yazar; kişiler bunu gözden geçirir. Ajanlar `propose_fact` ve `propose_policy` ile olgu ve politika önerir (bunların yerine geçmek için `supersede_fact` ve `supersede_policy`). `remember` kısa ömürlü bir öğe yazar; `consolidate_memory` bu öğeyi daha sonra bir olguya yükseltebilir. `record_observation` ve `update_my_notes` ise özel notlar alanına yazar. `consolidate_memory` olguları birleştirir ve budar; `harmonize_memory` ise farklı ajanlar arasında ayrışmış inançları uzlaştırır. Bunları ajanlar çalıştırır; bir zamanlayıcıyla hiçbir şey çalıştırılmaz.
-
-Doğrulanmış bir hedeften sonra ya da `/refine` yazdığınızda, kısa bir inceleme **iyileştirmeler** önerebilir: bir olgu, bir politika, ajan hakkında bir not ya da bir beceri değişikliği. Bunlar yalnızca biri kabul ettiğinde uygulanır. Belleği düzeltebileceğiniz ve iyileştirmelere karar verebileceğiniz bellek tarayıcısı **Ayarlar → Çalışma alanı → Bellek** konumundadır; bkz. [Çalışma alanı belleğini yönetin](/tr-TR/kilavuz/nasil-yapilir/bellegi-yonetme/).
+- [Beceriler ve çalışma alanı belleği](/tr-TR/kilavuz/nasil-yapilir/becerileri-yonetme/)
+- [Depoları ekleyin ve kodu arayın](/tr-TR/kilavuz/nasil-yapilir/depo-ekleme/)
+- [Kodda hata ayıklayın ve verileri keşfedin](/tr-TR/kilavuz/nasil-yapilir/basarisiz-testi-ayiklama/)
 
 ## İlgili kavramlar
 
-- [Ajan modeli](/tr-TR/kilavuz/kavramlar/ajan-modeli/): yetkilerin üzerine yazıldığı şey rollerdir
-- [Çalışma alanları ve yalıtım](/tr-TR/kilavuz/kavramlar/calisma-alanlari/): bellek çalışma alanı kapsamlıdır ve o çalışma alanının kendi veritabanı dosyasında yaşar
-- [Çalışma alanı belleğini yönetme](/tr-TR/kilavuz/nasil-yapilir/bellegi-yonetme/): bellekle pratikte çalışmak
+- [Çalışma alanları ve çok kullanıcılı çalışma](/tr-TR/kilavuz/kavramlar/calisma-alanlari/)
+- [YZ çekme isteği incelemesi](/tr-TR/kilavuz/kavramlar/yz-incelemesi/)

@@ -1,616 +1,80 @@
 ---
-title: Miljödefinition
-description: Varje fält i en miljödefinition, komponenttyperna, uppgiftsutlösare, platshållare och variabler, agentkommandon, statuskontraktet för verktyg, exitkoder och gränser.
+title: Miljöer och stationer
+description: JSON-schema för miljöer, komponenttyper, variabler, exitkoder, forkpolicyer, samt stationsytor, åtgärdsverb, livscykel, portar och standardvärden för utgående trafik.
 slug: sv-SE/handbok/referens/miljoer
-sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
+sourceHash: becca1b63629715213cd2036e43308d029bd6bfc
 ---
 
-JSON:en som en administratör skriver under **Inställningar → Arbetsyta → Miljöer**, på fliken **JSON** eller i en kopplad repo-fil. För att skriva och starta en följer du [Konfigurera miljöer](/sv-SE/handbok/how-to-guider/miljoer/).
+## Miljödefinition i JSON
 
-När en definition sparas kontrolleras den strikt. Ett okänt fält, ett värde av fel typ eller ett felstavat val nekas, med sin sökväg och det närmaste giltiga namnet, till exempel `repos.app.requird: Unknown field. Did you mean "required"?`. Ett översta `$schema` tillåts.
+Valideras strikt vid sparning (`$schema` tillåts på översta nivån).
 
-## Toppnivåfält
-
-| Fält | Typ | Standard | Betydelse |
-| --- | --- | --- | --- |
-| `contract` | tal | krävs | Alltid `1` |
-| `name` | sträng | krävs | Visningsnamn |
-| `repos` | objekt | krävs | [Roller](#roller), minst en |
-| `components` | lista | krävs | [Komponenter](#komponenter), i startordning |
-| `naming` | objekt | | [Namngivning](#namngivning) |
-| `routing` | objekt | `{"mode": "router"}` | [Routing](#routning) |
-| `options` | lista | | [Startalternativ](#startalternativ) |
-| `env` | objekt | | Variabler för uppgifter, processer, appar och ytterminaler. Se [Variabler](#variabler) för namnen du inte kan sätta |
-| `seedFiles` | lista | | Relativa sökvägar som kopieras från din registrerade checkout till varje ny worktree, oftast gitignorerade filer som `.env`. Kopieras aldrig för en fork |
-| `checks` | lista | | [Värdkontroller](#värdkontroller) |
-| `placement` | `host` eller `rig` | `host` | Var stacken körs. Se [Riggplacering](#rig-placering) |
-| `policy` | objekt | | [Policy](#policy) |
-
-## Roller
-
-`repos` mappar ett rollnamn (gemena bokstäver, siffror och `_`, som börjar med en bokstav) till ett repo i arbetsytan.
-
-| Fält | Typ | Standard | Betydelse |
-| --- | --- | --- | --- |
-| `repoId` | sträng | krävs | Repot i arbetsytan. En länkad repo-fil lämnar det tomt; arbetsytan binder varje roll under **Åsidosättningar för arbetsytan** |
-| `anchor` | bool | `false` | En yta som har den här rollen kan starta miljön. En definition med något att starta behöver minst ett ankare. Om två definitioner matchar en yta väljer personen som startar en av dem |
-| `required` | bool | `false` | Stacken kan inte köras utan det här repot |
-| `whenMissing` | `addToSpace`, `useSource` eller `skip` | `addToSpace` för en krävd roll, annars `skip` | Vad som händer när ytan saknar rollen. `addToSpace` lägger till repot på dess standardgren. `useSource` skickar in din registrerade checkout (behandla den som skrivskyddad; nekas med riggplacering eller `forkPrs: "rig"`). `skip` lämnar den ej satt |
-| `enabledWhen` | villkor för ett alternativ | | Rollen ingår i miljön bara så länge villkoret gäller, till exempel `opt.app_server == local`. Annars läggs den inte till i ytan och krävs inte, och `{repo.<role>}` är tom även i en yta som har repot. Det ändrar inte vilka ytor som har rollen som ankare |
-
-Ett kommando körs i den första roll som deklareras i `repos`, om inte dess `cwd` anger en annan. När den första rollen kan saknas i en yta (den är varken `required` eller det enda ankaret) måste varje komponent ange sin roll. En komponent vars roll är valfri och saknas i ytan lämnas ut: den startar inte och har ingen `{port.*}` eller `{url.*}`, så en annan komponent som läser dem gör att starten misslyckas.
-
-En komponent i en roll som `enabledWhen` stänger av lämnas ut på samma sätt, med ett undantag: en `cli`-komponent deltar fortfarande och körs från din hemkatalog, eftersom ett verktyg adresseras med miljöns namn och inte med en mapp.
-
-## Namngivning
-
-| Fält | Typ | Standard | Betydelse |
-| --- | --- | --- | --- |
-| `template` | sträng | `{branch}` | Miljöns namn. I en PR-yta är namnet `pr-<n>` |
-| `project` | sträng | definitionens namn | Projektetikett i routeradresser. Gemena bokstäver, siffror och bindestreck |
-| `maxLength` | tal | `31` | Längsta namn, 1 till 63. Längre namn förkortas med en hash |
-| `pool` | objekt | | En fast uppsättning namn, för adresser du registrerar i förväg, till exempel OAuth-omdirigeringar: `{"names": "cc{n}", "size": 8}`. `names` måste innehålla `{n}`, `size` är minst 1 |
-
-## Routning
-
-| Fält | Typ | Standard | Betydelse |
-| --- | --- | --- | --- |
-| `mode` | `router` eller `tool` | `router` | `router`: Control Centers router betjänar `*.localhost`-adresser. `tool`: verktygets egen proxy betjänar dess värdnamn, lästa från dess status |
-| `domain` | sträng | | Krävs med `tool`. Måste sluta på `.test`, `.localhost` eller `.internal`. En rapporterad adress utanför den tas bort |
-| `upstream` | sträng | | Endast `tool`. Loopback-`host:port` för verktygets proxy |
-| `tls` | bool | `false` | Endast `tool`. Om `upstream` talar TLS |
-| `caFile` | sträng | | Endast `tool`. CA som verifierar `upstream`, under hemkatalogen |
-
-Control Center härleder aldrig ett verktygs värdnamn och redigerar aldrig `/etc/hosts`.
-
-## Startalternativ
-
-Varje alternativ blir ett fält på **Starta**.
-
-| Fält | Typ | Standard | Betydelse |
-| --- | --- | --- | --- |
-| `key` | sträng | krävs | Gemena bokstäver, siffror och `_`, upp till 32 tecken |
-| `type` | `bool`, `enum`, `multi` eller `string` | `string` | `enum` väljer ett av `values`, `multi` flera |
-| `label` | sträng | nyckeln | Det formuläret visar |
-| `values` | lista | | Krävs för `enum` och `multi`, nekas annars |
-| `default` | valfri | | Standardvärdet |
-| `agentDefault` | valfri | | Standardvärdet för en start av en agent |
-| `visibleWhen` | villkor | | Visar alternativet bara medan ett villkor för ett alternativ som deklarerats ovanför gäller, till exempel `opt.mode == desktop`. Ett dolt alternativ tar sitt standardvärde, oavsett vad som skickats eller lagrats |
-
-Ett `multi`-värde läses som en kommaseparerad lista.
-
-## Värdkontroller
-
-Rader som anger om värden är redo, visas med definitionen och före **Starta**. Varje rad har exakt ett av `command` och `file`. Ett kommando körs på värden i den första rollens checkout, i upp till 30 sekunder, och kan läsa `{home}`, `{repo.<role>}` och `{source.<role>}` (båda checkouten). En kontroll som kör ett kommando gör att definitionen [körs på värden](#vem-kan-spara-en-definition).
-
-| Fält                      | Typ             | Betydelse                                                           |
+| Toppnivåfält | Typ / Standard | Syfte |
 | --- | --- | --- |
-| `id` | sträng | Krävs, unikt |
-| `label` | sträng | Det som visas, standard är id:t |
-| `command` | kommando | Godkänns vid utgång 0, eller när `expectOutput` matchar |
-| `expectOutput` | sträng | Ett reguljärt uttryck över stdout. Endast med `command` |
-| `file` | sträng | Godkänns när filen finns |
-| `hint` | sträng | Vad du gör när den misslyckas |
-| `fix` | sträng | Ett kommando som erbjuds att kopieras |
-
-## Policy
-
-| Fält | Typ | Standard | Betydelse |
-| --- | --- | --- | --- |
-| `autoCreate` | `off`, `prSpaces` eller `allSpaces` | `off` | När miljöer startar av sig själva |
-| `followPrHead` | bool | `true` | Synkar och uppdaterar en PR-miljö när PR-huvudet flyttas |
-| `idleStopMinutes` | tal | `240` | Stoppa efter så här lång tid overksam. `0` stänger av overksamhetsstopp |
-| `maxRunning` | tal | `6` | Körande miljöer av den här definitionen. Vid gränsen erbjuder **Starta** att stoppa den minst nyligen använda. `0` betyder ingen gräns |
-| `forkPrs` | `rig`, `approval` eller `deny` | se [Pull requests från forkar](#pull-requests-från-forkar) | Hur en forks PR-yta körs |
-| `rigTtlHours` | tal | `24` | Livslängden för VM:en vid riggplacering, 1 till 720 |
-
-## Komponenter
-
-En ordnad lista. Varje komponent väntar på att den föregående ska bli redo, om inte `after` anger andra, och stopp körs i omvänd ordning.
-
-| Typ | Vem som kör den | Används till |
-| --- | --- | --- |
-| `compose` | Control Centers compose-drivrutin | Valfri compose-fil. En per miljö |
-| `cli` | Ditt verktyg. Control Center anropar mappade verb och läser JSON | Ett verktyg som äger sin livscykel, sina domäner och data |
-| `process` | Control Center, i en övervakad terminalsession | Utvecklingsservrar och workers |
-| `task` | Control Center, en gång per utlösare | Installationer, migreringar, tester |
-| `app` | Control Center, när någon klickar på **Öppna** | En skrivbordsapp |
-
-### Fält som alla typer tar
-
-| Fält                      | Typ             | Betydelse                                                           |
-| --- | --- | --- |
-| `kind` | sträng | Krävs |
-| `id` | sträng | Krävs, unikt. Gemena bokstäver, siffror, `_` och `-`, börjar med en bokstav, upp till 48 tecken |
-| `label` | sträng | Det som visas |
-| `enabledWhen` | villkor | Lämnar ut komponenten om inte villkoret gäller |
-| `after` | lista | Komponenter att vänta på i stället för den föregående: tidigare komponenter som startar med stacken. Inte på `app` |
-| `cwd` | objekt | `{"role": "e2e", "path": "packages/ui"}`. Båda valfria. `path` stannar inom worktreen |
-| `env` | objekt | Variabler för den här komponenten. De åsidosätter definitionens `env` |
-
-`process`, `task` och `app` tar också `port` (ett portnamn, till exempel `"web"`) eller `ports` (en lista). Control Center väljer talen. `compose` och `cli` nekar båda: compose-portar kommer från compose-filen, och ett verktyg rapporterar sina egna.
-
-### `compose`
-
-| Fält | Typ | Standard | Betydelse |
-| --- | --- | --- | --- |
-| `file` | sträng | upptäckt | Compose-filen, relativt repot |
-| `services` | lista | alla tjänster | Tjänster att köra |
-| `build` | bool | `true` | Bygger images vid start och vid uppdatering |
-| `healthchecks` | objekt | | Tjänstnamn till argv, till exempel `{"postgres": ["pg_isready", "-U", "postgres"]}`. Låter en tjänst utan egen hälsokontroll styra nästa komponent. Utan en räknas en körande container som redo |
-| `http` | lista | undersökt | Tjänster vars portar är HTTP |
-| `timeout` | tal | `300` | Sekunder att vänta på redo |
-
-Varje start och uppdatering kör `up` med `--remove-orphans`, så en tjänst som tagits bort från filen stoppas och frigör sin port. Compose-portar binder endast `127.0.0.1`.
-
-### `cli`
-
-| Fält | Typ | Standard | Betydelse |
-| --- | --- | --- | --- |
-| `verbs` | objekt | krävs | Verb till kommando. `create`, `status` och `destroy` krävs. Även `start`, `stop`, `reset`, `list`, `logs`, `exec` |
-| `statusMap` | objekt | | Hur verktygets egna `status`-JSON läses. Utan den måste `status` skriva ut det [inbyggda kontraktet](#statuskontrakt) |
-| `keepsDataOnStop` | bool | `true` | `false` stänger av overksamhetsstopp och lägger till en varning om dataförlust vid **Stoppa** |
-| `readyTimeout` | tal | `600` | Sekunder att fråga `status` efter redo |
-| `timeouts` | objekt | | Sekunder per verb, till exempel `{"create": 900}` |
-| `interactive` | lista | | Verb, av `create`, `start` och `reset`, som får be om indata i en terminal. Se [Exitkoder](#avslutningskoder) |
-| `agentPassthrough` | objekt | | Verktygskommandon som agenter får köra. Se [Agentgenomströmning](#genomsläpp-för-agenter) |
-
-Verbens beteende:
-
-- Control Center väljer `create` eller `start` utifrån den status den läser: `missing` leder till `create`, `stopped` och `failed` till `start`.
-- Ett `destroy` som misslyckas tar ändå bort miljön när `status` sedan rapporterar `missing`.
-- Med `list` markeras en miljö som verktyget tappat som borta när dess namn saknas i `list` och `status` då säger `missing`. Utdata som inte går att läsa som en lista ändrar ingenting.
-- `logs` tar emot `{service}`, `{tail}` och `{follow}`. `exec` tar emot `{service}` och `{command}`. `{service}` måste vara ett ord som inte börjar med `-`, och en av de tjänster verktyget senast rapporterade, när det rapporterade några.
-
-`statusMap` läser verktygets JSON med JSON-pekare, där `*` matchar varje objekt:
-
-| Fält | Betydelse |
-| --- | --- |
-| `state` | Krävs. Ordnade regler, första träff vinner: `{"when": <condition>, "state": "ready", "message": "…"}`. En regel utan `when` matchar alltid |
-| `detail` | Text med `{/pointer}`-ersättningar |
-| `warnings` | `{"when": <condition>, "message": "…"}` |
-| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
-| `services` | Pekare till tjänstnamnen |
-| `list` | Pekare till namnen i `list`-utdata |
-| `missingErrorCodes` | Felkoder som betyder att miljön inte finns |
-
-Ett villkor är `{"path": "/p", "equals": value}`, eller `{"any": "/p", "where": {…}}` eller `{"none": "/p", "where": {…}}`.
-
-### `process`
-
-| Fält | Typ | Standard | Betydelse |
-| --- | --- | --- | --- |
-| `command` eller `script` | kommando | krävs | Vad som körs |
-| `endpoint` | objekt | | `{"role": "web", "label": "…", "primary": true}`. Kräver en deklarerad port. Ger processen en adress och gör `{url.<role>}` tillgänglig. En primär per miljö |
-| `ready` | objekt | | `http` (en fullständig adress), `tcp` (`host:port`) eller `logMatch` (ett reguljärt uttryck), plus `expectBelow` (HTTP-status under vilken den räknas som uppe, 200 till 600, standard 500) och `timeout` (sekunder, standard 120). Utan den räknas en startad process som redo |
-| `restart` | `on-failure`, `always` eller `never` | `on-failure` | `on-failure` startar om med backoff och ger upp efter upprepade fel |
-| `restartOn` | lista | | Globmönster. En synk som ändrar en matchande sökväg startar om processen |
-
-En process med en port får också `PORT` och `HOST=127.0.0.1`. Varje process är en terminalflik; att stänga fliken stoppar den inte.
-
-### `task`
-
-| Fält | Typ | Standard | Betydelse |
-| --- | --- | --- | --- |
-| `command` eller `script` | kommando | krävs | Vad som körs |
-| `when` | lista | krävs | [Utlösare](#utlösare-för-uppgifter) |
-| `onChange` | lista | | Globmönster för utlösaren `change` |
-| `timeout` | tal | `300`, eller `120` med `archive` | Sekunder |
-
-### `app`
-
-| Fält | Typ | Standard | Betydelse |
-| --- | --- | --- | --- |
-| `command` eller `script` | kommando | krävs | Den binär som startas. Starta den direkt: `open -a` lämnar processträdet och appen visas som misslyckad |
-| `prepare` | sträng | | En uppgift som körs före varje start, till exempel ett bygge |
-| `isolate` | `home` | | En privat hemkatalog via `HOME`, `XDG_*` och `CFFIXED_USER_HOME`, så att kopior från två ytor kan köras sida vid sida. Gäller bara den startade processen. `NSUserDefaults` isoleras inte |
-| `input` | `background` eller `foreground` | `background` | Hur agentindata kommer fram: skickas till processen, eller genom att aktivera fönstret och ta markören |
-
-En app startar bara vid **Öppna** (eller `environment_launch_app`). `enabledWhen` gäller appen och dess `prepare`-uppgift. Den räknas som körande så länge någon process i dess processgrupp kör. Om allt avslutas inom ungefär 5 sekunder efter en start visas den som misslyckad med sina sista loggrader; därefter visar en ren avslutning den som stängd, och en krasch visar de sista loggraderna. Ingetdera startar om den. En omstart av servern stänger den, och overksamhetsstopp lämnar den ifred.
-
-Appar fungerar på macOS och Linux, inte på Windows. På macOS behöver servern **Skärminspelning** och **Tillgänglighet**, och värden behöver en GUI-session.
-
-## Utlösare för uppgifter
-
-| Utlösare | Körs |
-| --- | --- |
-| `provision` | När worktreen för rollen skapas, i vilken yta som helst, med eller utan en miljö |
-| `create` | En gång per miljö, och igen efter en återställning |
-| `start` | Vid varje start |
-| `change` | Efter en synkronisering, när en ändrad sökväg matchar `onChange` |
-| `manual` | På begäran: **Kör**, `cc-env run <id>` eller `environment_run_task` |
-| `archive` | Strax före rollens worktree tas bort |
-
-`provision` och `archive` följer worktreen, inte miljön:
-
-| | `provision` | `archive` |
-| --- | --- | --- |
-| Vid fel | Provisioneringen misslyckas och worktree förstörs | Registreras, blockerar aldrig borttagning |
-| Standardtidsgräns | 5 minuter | 2 minuter |
-| Ser | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | Samma |
-
-- De kan inte använda `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` eller `enabledWhen`, och får inte definitionens `env`.
-- Bara en definition får ha `provision`- och `archive`-uppgifter för ett repo.
-- En uppgift körs för worktreen för sin `cwd`-roll.
-- Ett **Kör test** sätter `CC_SCRIPT_TEST=1`. Ett nytt försök startar från en ren worktree.
-- De gör definitionen [körs på värden](#vem-kan-spara-en-definition), oavsett placering.
-
-En uppgift som inget har att göra i en start visar **Overksam** och listas inte bland stegen i den starten.
-
-## Kommandon
-
-| Form | Kör |
-| --- | --- |
-| `["pnpm", "dev", "--port", "{port.web}"]` | argv, inget skal |
-| `{ "if": "<condition>", "args": [...] }` i en argv-lista | Bara de argumenten när villkoret gäller |
-| `"pnpm install && pnpm dev"` eller `{ "shell": "…" }` | `bash -lc` |
-| `"script": ["line 1", "line 2"]` (i stället för `command`) | `bash -lc`, en rad efter en annan |
-
-Platshållare expanderas bara i argv. En platshållare i skaltext, eller i inline-skripttext (`sh -c`, `python -c`, `node -e` och liknande), nekas: läs i stället variabeln `CC_ENV_*`. En okänd platshållare i en komponent som deltar stoppar starten innan något körs.
-
-Ett villkor är `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` eller `opt.mode != desktop`. Ett saknat värde är falskt. I `cli`-verb är `interactive` sant medan verbet körs i en terminal, och `service` och `follow` är de värden som `logs` tar emot.
-
-## Platshållare
-
-| Platshållare | Värde |
-| --- | --- |
-| `{name}` | Miljöns namn |
-| `{id}` | Miljöns id |
-| `{branch}` | Grenen |
-| `{stateDir}` | Miljöns tillståndskatalog |
-| `{home}` | Serveranvändarens hemkatalog |
-| `{repo.<role>}` | Rollens worktree, eller din checkout med `useSource` |
-| `{source.<role>}` | Rollens registrerade checkout |
-| `{port.<key>}` | En deklarerad port |
-| `{port.<service>.<port>}` | En compose-tjänsts värdport, till exempel `{port.postgres.5432}` |
-| `{url.<role>}` | Endpoint-URL:en för en process |
-| `{opt.<key>}` | Ett startalternativ |
-
-## Variabler
-
-Varje kommando och ytterminal får:
-
-| Variabel | Värde |
-| --- | --- |
-| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Som platshållarna |
-| `CC_ENV_URL` | Den primära endpointens URL |
-| `CC_ENV_PORT_<KEY>` | Varje port, till exempel `CC_ENV_PORT_WEB` eller `CC_ENV_PORT_POSTGRES_5432` |
-| `CC_ENV_URL_<ROLE>` | Varje endpoint-URL |
-| `CC_ENV_OPT_<KEY>` | Varje alternativ |
-| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | Varje rolls worktree och checkout |
-| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | Kommandots egna worktree och checkout |
-| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | Ytan. `CC_SPACE_REPOS` är JSON |
-| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | I PR-ytor |
-| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | Med en compose-komponent, så att `docker compose exec` i en uppgift når rätt projekt |
-| `CC_ENV_INTERACTIVE=1` | Medan ett verb körs i en terminal |
-| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | Under **Kör test** |
-
-Nycklar skrivs med versaler, och allt annat än bokstäver och siffror görs till `_`. I `env` kan du inte sätta `PATH`, `HOME`, något `CC_*`-namn eller en variabel som ändrar vilken kod en process laddar (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` och liknande). `NODE_OPTIONS` är tillåten när den bara sätter `--max-old-space-size` eller `--max-semi-space-size`.
-
-## Portar och URL:er
-
-- Värdportar kommer från 42000 till 49999, i block om 32 per yta, och är desamma under miljöns hela livstid.
-- HTTP-endpoints får en URL på serverns router, som lyssnar på en loopback-port: `http://<endpoint>--<name>--<project>.localhost:<router port>`, till exempel `http://web--fix-login--shop.localhost:7355`. I Browser (VM) når `https://web--fix-login--shop.localhost/` samma route.
-- Hela etiketten ryms inom 63 tecken; långa namn förkortas med en hash.
-- Två slutpunkter delar ingen överordnad domän, så en cookie kan inte omfatta båda.
-- Agenter i sandlådan når sina portar direkt och miljöns värdnamn genom körningens proxy.
-
-## Rig-placering
-
-`"placement": "rig"` kör `compose`- och `task`-komponenter i en dedikerad microVM. En definition med `process`-, `cli`- eller `app`-komponenter avvisas. Compose-filen körs oförändrad, utan värdens Docker-socket och utan operatörsuppgifter. Arbetskopian monteras live.
-
-| Gräns | Värde |
-| --- | --- |
-| Arkitektur | arm64-gäster på Apple Silicon; bilder som bara finns för amd64 körs inte |
-| Registry | Nätåtkomst begränsas till de registry som stackens bilder behöver. En bild utanför de kända publika registryna avvisas innan VM:en startar; ett privat repo i ett publikt registry misslyckas vid hämtning |
-| Basbilder | En Dockerfile som anger sin basbild via en variabel kan inte planeras |
-| Disk | 16 GiB för varje bild och volym, går inte att ändra |
-| Minne, vCPU:er | 4096 MB, 4 |
-| Livslängd | `policy.rigTtlHours`, 24 timmar som standard |
-| Första start | Hämtar varje bild; en stoppad station behåller sin disk |
-
-## Pull requests från forkar
-
-| `policy.forkPrs` | Effekt | Standard för |
-| --- | --- | --- |
-| `rig` | Compose-filen körs i en VM utan fråga | Definitioner med bara `compose`- och `task`-komponenter |
-| `approval` | Varje start kräver en arbetsytadministratör. Ett godkännande gäller en huvud-commit; om forkens huvud flyttas stoppas miljön | Alla andra definitioner |
-| `deny` | Nekas | Inga |
-
-- `seedFiles` kopieras aldrig för en fork. En compose-fil som binder en sådan rapporterar den saknade filen med namn.
-- `provision`- och `archive`-uppgifter hoppas över om inte policyn är `rig`, då de körs i VM:en.
-- Vid placering på värden avvisas en forks compose-fil när den går utanför sina containrar: `privileged`, värdens eller `container:`-namnrymder, en bindning av Docker-socketen, `devices`, `volumes_from`, bindningar, byggkontexter eller `env_file`s utanför ytans arbetskopior, `build.ssh`, hemligheter och konfigurationer från en fil, externa volymer och nätverk, extra capabilities, `security_opt` annat än `no-new-privileges`, fjärr-`include` och varje nyckel som inte finns på tillåtlistan. I andra ytor ger dessa bara en varning.
-
-## Vem kan spara en definition
-
-En definition **körs på värden** när den har placering på värden, en kontroll som kör ett kommando, eller en `provision`- eller `archive`-uppgift.
-
-| Åtgärd | Vem |
-| --- | --- |
-| Spara eller godkänna en definition som körs på värden, inklusive en ny version av en kopplad fil | [Serverägaren](/sv-SE/handbok/koncept/auktorisering/#serverägaren) |
-| Spara eller godkänna en definition som körs helt i en station | En arbetsytadministratör |
-| Starta, stoppa, starta om, återställa eller förstöra en miljö, eller öppna dess processterminaler | Medlemmar med skrivåtkomst till alla repositorier som ytan exponerar |
-| Bevaka en miljö | Medlemmar med läsåtkomst till ytan |
-
-En definition som körs på värden körs först efter att den nuvarande serverägaren sparat eller godkänt den. En som en tidigare ägare sparat väntar på godkännande.
-
-En kopplad repo-fil läses bara från standardgrenen. En nyare version visar **Uppdatering tillgänglig** och ändrar ingenting förrän den godkänts.
-
-## Agenter
-
-En körning i en yta med en giltig definition får `cc-env` på sin `PATH`. Ytan kommer från körningen.
-
-| Kommando | Verktyg | Gör |
-| --- | --- | --- |
-| `cc-env status` | `environment_status` | Status, slutpunkter och komponenter |
-| `cc-env up` | `environment_up` | Starta |
-| `cc-env down` | `environment_down` | Stoppa |
-| `cc-env reset` | `environment_reset` | Återställ data |
-| `cc-env destroy` | `environment_destroy` | Förstör |
-| `cc-env restart <process>` | `environment_restart` | Starta om en process eller tjänst |
-| `cc-env logs <name>` | `environment_logs` | Läs loggar |
-| `cc-env exec <service> -- <cmd>` | `environment_exec` | Kör ett kommando i en tjänst |
-| `cc-env run <task> -- <args>` | `environment_run_task` | Kör en uppgift |
-| | `environment_launch_app` | Starta en app |
-| | `environment_stop_app` | Stoppa en app |
-
-Varje kommando utom `status` och `logs` deklarerar **Kör kommandon på värden** (`hostExecution`), som frågar först som standard och nekas i läslägen. Starta, stoppa, återställ, förstör och starta om deklarerar också **Styr en avskild miljö (station)** (`enclosureControl`). `cc-env` och `docker`-shimmen finns inte på Windows.
-
-### `docker`-shimmen
-
-Med en compose-komponent når `docker compose` bara den här miljöns egna compose-projekt på värden, med dessa underkommandon och alternativ. Allt annat avslutas med kod 5 och texten "är inte tillgängligt i Control Center-agentkörningar".
-
-| Underkommando | Alternativ |
-| --- | --- |
-| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
-| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
-| `exec` | `-T`, `--no-tty`, `--no-TTY` (alltid utan TTY) |
-| `port` | `--protocol`, `--index` |
-| `restart` | `-t`, `--timeout`, `--no-deps` |
-| `top` | ingen |
-
-Ingen flagga får komma före underkommandot, och varje alternativ skrivs ut för sig.
-
-### Genomsläpp för agenter
-
-Ett `agentPassthrough`-block på en `cli`-komponent låter agenter köra verktyget direkt. Varje kommando körs på värden och bär **Kör kommandon på värden**.
-
-```jsonc
-"agentPassthrough": {
-  "binary": "acme",
-  "allow": [
-    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
-    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
-    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
-      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
-  ]
-}
-```
-
-| Fält | Betydelse |
-| --- | --- |
-| `binary` | Ett kommandonamn utan sökväg |
-| `allow[].argv` | De inledande argumenten att matcha. `a\|b` matchar något av dem |
-| `allow[].maps` | Operationen vars policy gäller (`status`, `up`, `logs` …) |
-| `allow[].positionalName` | Index för argumentet som tvingas till ytans miljönamn |
-| `allow[].nameFilter` | Filtrerar JSON-utdata till denna miljö |
-| `allow[].pathFlags` | Flaggor vars värden måste matcha inom körningens arbetskopior |
-| `allow[].denyFlags` | Flaggor som nekas |
-
-Ett kommando som inte matchar någon regel avslutas med kod 5.
-
-## Statuskontrakt
-
-En `cli`-komponent utan `statusMap` förväntar sig `cc-env/1`. `status` skriver ut ett JSON-objekt på stdout:
-
-```json
-{
-  "state": "ready",
-  "detail": "migrations applied, HTTP 200",
-  "endpoints": [
-    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
-    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
-  ],
-  "services": ["server", "postgres"],
-  "needsRecreate": false,
-  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
-}
-```
-
-- `state` är `ready`, `starting`, `stopped`, `failed`, `missing` eller `degraded`. Rapportera `missing` med kod 0: en misslyckad `status` räknas som `failed`.
-- Endast `state` krävs. Okända fält ignoreras. Utdata som inte går att tolka visas som degraded, med den råa texten som detalj.
-- En URL måste vara loopback, `*.localhost` eller under `routing.domain`, annars släpps den.
-- `needsRecreate: true` visar **Återskapa**, vilket kastar data. Control Center agerar aldrig på det på egen hand.
-- `list` skriver ut en JSON-array med namn, eller med objekt som har en `name`.
-
-### Avslutningskoder
-
-Dessa gäller för alla verb och uppgifter.
-
-| Kod | Betydelse |
-| --- | --- |
-| 0 | OK |
-| 3 | Ett svar behövs i en terminal, till exempel ett `sudo`-lösenord. Ett verb i `interactive` körs på nytt i fliken **Miljökonfiguration** för personen som tryckte på **Starta**, med `CC_ENV_INTERACTIVE=1`, och starten fortsätter när det avslutas med kod 0 (terminalen ger upp efter 20 minuter). Annars öppnar **Kör i terminal** en ytterminal där verktygets `command` skrivs men inte körs. Control Center kör aldrig `sudo` och svarar aldrig på en fråga |
-| 4 | Inloggning krävs. Verktygets `command` anger hur |
-| 5 | Något som den är beroende av är inte tillgängligt, till exempel en containerkörning som inte är igång |
-| Annan | Fel |
-
-Koderna 3, 4 och 5 är inte fel: miljön visar **Åtgärd krävs** och nästa start fortsätter där den förra stannade. En start av en agent, eller en automatisk start, öppnar aldrig en terminal.
-
-### Förloppsrader
-
-Förlopp går till stderr som radavgränsad JSON:
-
-```json
-{"type":"step","id":"images","label":"Pull images","state":"running"}
-{"type":"log","stream":"stdout","line":"postgres Pulled"}
-{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
-{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
-{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
-```
-
-| Typ | Effekt |
-| --- | --- |
-| `step` | Visas under komponentens rad. `state` är `pending`, `running` (standard), `done` eller `failed`. Ett steg med samma `id` (en sträng eller ett tal, eller samma `label` utan ett id) ersätter det tidigare; utan id avslutar varje nytt steg det föregående. När kommandot avslutas avslutas ett pågående steg på samma sätt som kommandot gjorde |
-| `log` | En rad vanlig utdata |
-| `note` | Hamnar i körningens utdata. `"level": "warn"` finns också kvar på miljön som en varning |
-| `error` | Som sista rad, ett strukturerat fel med `command` som kan kopieras samt de sista 12 raderna utdata. Utan det visas de sista 20 raderna stderr |
-
-Allt som inte är JSON är vanlig loggutdata.
-
-## Exempel
-
-### Compose-app
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "shop" },
-  "seedFiles": [".env"],
-  "components": [
-    { "kind": "compose", "id": "stack",
-      "services": ["postgres", "web"],
-      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
-    { "kind": "task", "id": "migrate", "when": ["create", "change"],
-      "onChange": ["db/migrations/**"],
-      "command": "docker compose exec -T web bin/migrate" },
-    { "kind": "task", "id": "test", "when": ["manual"],
-      "command": "docker compose exec -T web bin/test" }
-  ]
-}
-```
-
-### Eget CLI
-
-Ett påhittat verktyg `acme` som äger sina containrar, domäner och TLS. Control Center tillhandahåller `{name}` och får allt annat från `status`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Acme",
-  "repos": {
-    "server": { "repoId": "<server>", "anchor": true, "required": true },
-    "web": { "repoId": "<web>", "anchor": true }
-  },
-  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
-               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
-  "components": [
-    { "kind": "cli", "id": "acme",
-      "verbs": {
-        "create":  ["acme", "env", "create", "{name}",
-                    { "if": "!interactive", "args": ["--json"] },
-                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
-        "start":   ["acme", "env", "start", "{name}"],
-        "stop":    ["acme", "env", "stop", "{name}"],
-        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
-        "reset":   ["acme", "env", "reset-db", "{name}"],
-        "status":  ["acme", "env", "status", "{name}", "--json"],
-        "list":    ["acme", "env", "ls", "--json"],
-        "logs":    ["acme", "env", "logs", "{name}",
-                    { "if": "service", "args": ["{service}"] },
-                    "--tail", "{tail}",
-                    { "if": "follow", "args": ["--follow"] }],
-        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
-      },
-      "interactive": ["create"],
-      "keepsDataOnStop": false,
-      "statusMap": {
-        "state": [
-          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
-          { "when": { "none": "/status/containers", "where": { "state": "running" } },
-            "state": "stopped" },
-          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
-          { "state": "starting" }
-        ],
-        "detail": "phase: {/status/phase}",
-        "warnings": [
-          { "when": { "path": "/status/dnsWorking", "equals": false },
-            "message": "Not resolvable on this host" }
-        ],
-        "endpoints": [
-          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
-          { "role": "db", "hostPort": "/ports/db" }
-        ],
-        "services": "/status/containers/*/service",
-        "list": "/*/slug",
-        "missingErrorCodes": ["env.not-found"]
-      } }
-  ]
-}
-```
-
-### pnpm-monorepo
-
-Processer och uppgifter, inga containrar. Webbappen hittar API:et via `{url.api}`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Monorepo",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "mono" },
-  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
-  "components": [
-    { "kind": "task", "id": "install", "when": ["provision", "change"],
-      "onChange": ["pnpm-lock.yaml"],
-      "command": ["pnpm", "install", "--frozen-lockfile"] },
-    { "kind": "process", "id": "api", "label": "API", "port": "api",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "dev"],
-      "endpoint": { "role": "api" },
-      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
-      "restartOn": ["pnpm-lock.yaml"] },
-    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "db:seed"] },
-    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
-      "cwd": { "path": "apps/web" },
-      "env": { "API_URL": "{url.api}" },
-      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
-      "endpoint": { "role": "web", "primary": true },
-      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
-    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
-  ]
-}
-```
-
-### Skrivbordsappen
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Studio",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [
-    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
-    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
-      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
-      "isolate": "home" }
-  ]
-}
-```
-
-### Endast uppgifter i arbetskopior
-
-Ett repo utan stack behöver ingen ankarroll.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Web",
-  "repos": { "app": { "repoId": "<id>" } },
-  "components": [
-    { "kind": "task", "id": "setup", "when": ["provision"],
-      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
-  ]
-}
-```
+| `contract` | `1` *(krävs)* | Schemaversion |
+| `name` | `string` *(krävs)* | Visningsnamn |
+| `repos` | `object` *(krävs)* | Rollmappning (`repoId`, `anchor`, `required`, `whenMissing`: `addToSpace`\|`useSource`\|`skip`, `enabledWhen`) |
+| `components` | `list` *(krävs)* | Ordnad lista (`compose`, `cli`, `process`, `task`, `app`). Gemensamma fält: `kind`, `id`, `label`, `enabledWhen`, `after`, `cwd`, `env`, `port`/`ports` *(process/task/app)* |
+| `naming` | `object` | `template` (`{branch}`), `project`, `maxLength` (`31`, 1–63), `pool` (`{names, size}`) |
+| `routing` | `object` | `mode` (`router` \| `tool`), `domain` (`.test`/`.localhost`/`.internal`), `upstream`, `tls`, `caFile` |
+| `options` | `list` | Startformulärets fält (`key`, `type`: `bool`\|`enum`\|`multi`\|`string`, `label`, `values`, `default`, `agentDefault`, `visibleWhen`) |
+| `env` / `seedFiles` | `object` / `list` | Delade variabler (kan inte åsidosätta `PATH`, `HOME`, `CC_*`, `LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` utom heap-flaggor) / gitignorerade sökvägar som kopieras från checkouten (hoppas över vid forks) |
+| `checks` | `list` | Kontroller av värdens beredskap (`id`, `label`, `command` + `expectOutput` eller `file`, `hint`, `fix`) |
+| `placement` | `host` \| `rig` | Standard `host`. `rig` tillåter bara `compose` + `task` (arm64 på Apple Silicon, publika register, 16 GiB disk, 4096 MB / 4 vCPU) |
+| `policy` | `object` | `autoCreate` (`off`\|`prSpaces`\|`allSpaces`), `followPrHead` (`true`), `idleStopMinutes` (`240`), `maxRunning` (`6`), `forkPrs` (`rig`\|`approval`\|`deny`), `rigTtlHours` (`24`, 1–720) |
+
+### Komponenttyper
+
+- **`compose`:** `file` (identifieras automatiskt), `services`, `build` (`true`), `healthchecks`, `http`, `timeout` (`300s`). Binder till `127.0.0.1` och kör `--remove-orphans`.
+- **`cli`:** `verbs` (`create`, `status`, `destroy` krävs; valfria `start`, `stop`, `reset`, `list`, `logs`, `exec`), `statusMap` (JSON-pekare), `keepsDataOnStop` (`true`), `readyTimeout` (`600s`), `timeouts`, `interactive`, `agentPassthrough`.
+- **`process`:** `command`/`script`, `endpoint` (`{role, label, primary}`), `ready` (`http`/`tcp`/`logMatch`, `expectBelow` 500, `timeout` 120s), `restart` (`on-failure`\|`always`\|`never`), `restartOn`.
+- **`task`:** `command`/`script`, `when` (`provision`, `create`, `start`, `change`, `manual`, `archive`), `onChange`, `timeout` (`300s`; `120s` för `archive`). `provision`/`archive` följer arbetskopian och kräver serverägaren.
+- **`app`:** `command`/`script` (direkt binär, inte `open -a`), `prepare`, `isolate` (`home`), `input` (`background`\|`foreground`). Endast macOS och Linux.
+
+### Platshållare, variabler och agent-CLI
+
+- **Platshållare (endast argv):** `{name}`, `{id}`, `{branch}`, `{stateDir}`, `{home}`, `{repo.<role>}`, `{source.<role>}`, `{port.<key>}`, `{port.<service>.<port>}`, `{url.<role>}`, `{opt.<key>}`.
+- **Miljövariabler:** `CC_ENV_NAME/ID/BRANCH/STATE_DIR/HOME/URL`, `CC_ENV_PORT_<KEY>`, `CC_ENV_URL_<ROLE>`, `CC_ENV_OPT_<KEY>`, `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>`, `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID/NAME/KIND/REPOS`, `CC_PR_NUMBER/REPO/HEAD_SHA/IS_FORK`, `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE`, `CC_ENV_INTERACTIVE`, `CC_ENV_TEST`, `CC_SCRIPT_TEST`.
+- **Routerns URL:er och portar:** portar `42000–49999` (32 per yta); URL:er `http://<endpoint>--<name>--<project>.localhost:<port>` (`https://…` i Browser-VM).
+- **Exitkoder (`cc-env/1`):** `0` OK, `3` interaktiv terminal krävs, `4` inloggning krävs, `5` beroende otillgängligt, övrigt = fel. Förloppet skickar nyradsavgränsad JSON (`step`, `log`, `note`, `error`) till stderr.
+- **`cc-env` och `docker`-shimmen:** `status`, `up`, `down`, `reset`, `destroy`, `restart`, `logs`, `exec`, `run`. `docker compose` tillåter `ps`, `logs`, `exec -T`, `port`, `restart`, `top` (begränsat till just detta projekt).
+- **Vem sparar/godkänner:** definitioner som kör på värden kräver **serverägaren**; definitioner enbart för stationer kräver en **arbetsytadministratör**; start/stopp/omstart kräver skrivåtkomst till arkivet.
+
+## Stationer
+
+### Ytor, avbildningar och standardvärden
+
+| Yta | Backend | Minne / vCPU | Hård TTL / vilotid | Avskild utgående trafik |
+| --- | --- | --- | --- | :---: |
+| **Terminal** | `smolvm` (`ubuntu:26.04`) | `512 MB` / `2` | `8 h` / `45 min` | Ja |
+| **Webbläsare** (`chromium`\|`firefox`\|`webkit`) | `smolvm` (`debian:trixie-slim`) | `2048 MB` (Chrome), `2560 MB` (FF/WK) / `2` | `2 h` / `15 min` | Ja |
+| **Dator** | `qemu-hvf` / `qemu-kvm` (qcow2 XFCE) | `4096 MB` / `4` | `2 h` / `15 min` | Ja |
+| **Android** | `android-emulator` (ADB) | `4096 MB` / `4` | `2 h` / `15 min` | Nej |
+| **iOS-simulator** | `ios-simulator` (CoreSimulator + WDA) | `4096 MB` / `4` | `2 h` / `15 min` | Nej |
+| **Appfönster** | `host-window` (macOS/Linux) | — | — | Nej |
+| **Miljö** | `smolvm` | `4096 MB` / `4` (16 GiB disk) | `rigTtlHours` (`24 h`) | Ja |
+
+Standardbudgeten för värdens RAM är **12 GB** (parkerade VM:er räknas fortfarande). Inställningar per arbetsyta: `rigs.smolvm.execImage`, `rigs.smolvm.browserImage`, `rigs.browser.egressHosts` (upp till 100 exakta eller jokertecken-värdar).
+
+### Åtgärdsverb och hanteringsverktyg
+
+- **`computer_use`:** `screenshot`, `cursor_position`, `mouse_move`, `left/right/middle/double/triple_click`, `left_mouse_down/up`, `left_click_drag`, `scroll`, `key`, `hold_key`, `type`, `wait`, `set_display`, `clipboard_read/write`.
+- **`browser_use`:** `navigate`, `reload`, `stop_loading`, `click`, `fill`, `type`, `key`, `scroll`, `mouse_move`, `drag`, `left_mouse_down/up`, `extract` (`a11y`\|`dom`\|`console`), `screenshot`, `set_viewport`, `history`, `wait_for`, `clipboard_read/write`, `evaluate` (≤12 KiB), `tabs`, `network`, `cookies_clear`, `permission_respond`.
+- **`mobile_use`:** `tap`, `swipe`, `type`, `key`, `rotate`, `screenshot`, `ui_dump`, `install_apk`, `start/stop/clear_app_data/uninstall_app`, `open_url`, `shell` (argv).
+- **`ios_use`:** `tap`, `swipe`, `type`, `key`, `home`, `lock`, `unlock`, `rotate`, `screenshot`, `ui_dump`, `install_app`, `start/stop/uninstall_app`, `open_url`, `spawn` (argv).
+- **`app_use`:** `list_windows`, `read_ui`, `select_window`, samt `computer_use`-verben utan `set_display`/`clipboard_*`.
+- **Hanteringsverktyg:** `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Portar, utgående trafik, urklipp, livscykel och lagring
+
+- **Reserverade portar i gästen:** `7911` (terminalmultiplexer), `9222`/`9223` (webbläsarautomation), `80`/`443` (webbläsarens utvecklingsdomäner). Automatisk vidarebefordran söker efter nya portar ungefär var 4:e sekund, högst **16** portar per station; utvecklingsdomäner använder `*.test`/`*.localhost` med en lokal EC P-256-CA (`<dataDir>/rigs/tls/`).
+- **Standardvärden för utgående trafik:** Terminal = utvecklingsbas + apt + kodvärd; Webbläsare = `usectrl.dev` + `rigs.browser.egressHosts`; Dator = tom; Miljö = containerregister; Mobil = obegränsad.
+- **Rutter för urklipp och filer:** `GET`/`POST /rig/clipboard/<rigId>` (≤16 MB bild), `POST`/`GET /rig/files/<rigId>` (≤64 filer, ≤256 MB vardera, ≤512 MB per släpp). Släppmappar: `~/Drops` (skrivbord), `~/drops` (terminal), `/tmp/cc-drops` (webbläsare).
+- **Faser och stängningsorsaker:** `provisioning`, `ready`, `parked`, `closing`, `closed` (30 dagars granskningslogg), `failed`. Stängningsorsaker: `requested`, `idleTimeout`, `memoryPressure`, `ttlExpired`, `conversationEnded`, `workspaceGone`, `serverShutdown`, `backendFailure`.
+- **Lagring och händelser:** `rig_sessions`, `rig_action_log` (inmatad text redigeras till längd + hash); `rigs/{images,smolvm,smolvm-packs,tls,run}/`; händelser `RigClosedEvent`, `RigControlChanged`, `RigReaped`.
 
 ## Se även
 
-- [Konfigurera miljöer](/sv-SE/handbok/how-to-guider/miljoer/)
-- [Referens för stationer](/sv-SE/handbok/referens/stationer/)
-- [Behörighet](/sv-SE/handbok/koncept/auktorisering/)
-- [Konfigurera räcken](/sv-SE/handbok/how-to-guider/konfigurera-racken/)
+- [Utvecklingsmiljöer och lokala portar](/sv-SE/handbok/how-to-guider/miljoer/)
+- [Testa på engångsmaskiner (stationer)](/sv-SE/handbok/how-to-guider/anvand-stationer/)
+- [Stationer (engångsmaskiner)](/sv-SE/handbok/koncept/stationer/)

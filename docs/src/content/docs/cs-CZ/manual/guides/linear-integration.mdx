@@ -1,115 +1,50 @@
 ---
-title: Nastavte integraci Linear
-description: Přihlas se k Linear, připoj automatizaci Linear pracovního prostoru a zvol Linear jako poskytovatele ticketingu pro nové tickety.
+title: Linear a externí trackery
+description: Připoj Linear pro osobní akce a automatizaci pracovního prostoru, nebo nech tickety lokálně v Control Center.
 slug: cs-CZ/prirucka/navody/integrace-linear
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-Linear má v Control Center dvě identity a obě jsou přihlášení v prohlížeči: tvoje, pro to, co děláš ty, a aplikace Control Center pracovního prostoru, pro to, co dělají agenti a pipelines. Pro tickety uložené v samotném Control Center žádné z nich nepotřebuješ; viz [Vytvářejte a spravujte tickety](/cs-CZ/prirucka/navody/sprava-ticketu/).
+Ve výchozím stavu tickety žijí lokálně v Control Center (**Místní**). Chceš-li použít **Linear**, připoj osobní přihlášení (pro akce, které provádíš) i automatizaci pracovního prostoru (pro synchronizaci, pipeline a agenty). Jira a ClickUp jsou v Nastavení uvedeny, ale zatím nejsou dostupné.
 
-## Předpoklady
+## Zapnutí Linear pro pracovní prostor
 
-- Server umí přihlašovat lidi k Linear: přes Control Center Connect, nebo
-  vlastní aplikací Linear serveru
-  ([Zaregistruj vlastní aplikaci Linear](#zaregistruj-vlastní-aplikaci-linear)).
-  Volí vlastník serveru v **Nastavení → Server → Jednotné přihlášení**
-- Admin pracovního prostoru, který zvolí Linear jako poskytovatele ticketingu
-  a připojí automatizaci Linear
+1. Správce pracovního prostoru otevře **Nastavení → Pracovní prostor → Integrace → Ticketing** a nastaví **Poskytovatel ticketingu** na **Linear**.
+2. Klikni na **Připojit Linear pro automatizaci** a v prohlížeči schval aplikaci pro svůj pracovní prostor Linear (automatizované úkoly a komentáře se zobrazují jako Control Center, ne jako osoba).
 
-## Zvol Linear pro pracovní prostor
+Pokud prohlížeč zobrazí 8místný kód (Control Center Connect), zadej ho do dialogu, nebo nech odkaz `control-center://` dokončit se automaticky.
 
-1. Jdi do **Nastavení → Pracovní prostor → Integrace** a najdi kartu **Ticketing**
-2. Nastav **Poskytovatel ticketingu** na **Linear**
+## Přihlášení osobně
 
-Tickety, které od té chvíle vytvoříš, jsou tickety Linear. **Místní** drží tickety ve vlastní databázi tohoto serveru a řádky Linear skryje. Jira a ClickUp se vypisují, ale zatím nejsou dostupné.
+1. Otevři **Nastavení → Vy → Profil → Ticketing**.
+2. Klikni na **Přihlásit se k Linear** a v prohlížeči to schval.
 
-## Přihlas se k Linear
+Tvé vlastní akce v Linear vždy používají tvé osobní přihlášení, bez záložního přihlášení jiného člověka. Funguje napříč všemi pracovními prostory, pokud pracovní prostor nepoužívá vlastní přihlašovací aplikace. Agenti zapisují do Linear přes nástroje Control Center, které nejdřív konzultují pravidlo ochrany **Zápis do externího trackeru**.
 
-Tvoje vlastní přihlášení k Linear je v **Nastavení → Vy → Profil**, na kartě **Ticketing**:
+<details>
+<summary>Zaregistruj vlastní OAuth aplikaci Linear (server nebo pracovní prostor)</summary>
 
-1. Klikni na **Přihlásit se k Linear**
-2. Schval to v prohlížeči
-3. S vlastní aplikací serveru si toho dialog všimne sám. Přes Connect opiš
-   8místný kód, který prohlížeč ukáže, nebo ho nech otevřít Control Center přes
-   odkaz `control-center://`
+**Pro celý server (vlastník serveru, pod `Use my own apps`):**
+1. Vytvoř aplikaci OAuth na [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new).
+2. Přidej obě URL zpětného volání z **Nastavení → Server → Jednotné přihlášení → Aplikace poskytovatelů → Linear**: `<server origin>/oauth/linear/callback` a `<server origin>/oauth/linear_app/callback`.
+3. Vlož **Client id** (používá PKCE, žádné client secret). Volitelně přidej **Servisní klíč API** (`LINEAR_API_KEY` v `.env` serveru, nikdy se neexportuje do prostředí shellu) jako záložní autentizaci automatizace.
 
-Všechno, co v Linear z Control Center děláš, běží na tomhle přihlášení a na
-ničem jiném. Když přihlášený nejsi, aplikace tě vyzve k přihlášení, místo aby
-jednala jako někdo jiný.
+**Jen jeden pracovní prostor (správce):** pod **Nastavení → Pracovní prostor → Integrace → Control Center Connect** vyber **Použít vlastní aplikace**, klikni na **Použít** a pak vyplň kartu **Linear app** zpětnými URL a **Client id** (volitelně také **Servisní klíč API**). Změna client id odhlásí všechny v tomto pracovním prostoru z Linear a odpojí automatizaci.
 
-Přihlášení funguje ve všech pracovních prostorech na serveru, pokud pracovní prostor nemá vlastní přihlašovací aplikace: ten pracovní prostor si drží vlastní přihlášení k Linear. Karta říká, které platí.
+</details>
 
-## Připoj automatizaci Linear
+## Časté opravy
 
-Řádek **Automatizace Linear** na kartě **Ticketing** v **Nastavení → Pracovní prostor → Integrace** je aplikace Control Center pracovního prostoru
-v Linear. Synchronizace ticketů, pipelines a agenti zapisují přes ni, takže
-automatické issues a komentáře se ukážou jako Control Center, ne jako člověk.
-
-1. Admin pracovního prostoru klikne na **Připojit Linear pro automatizaci**
-2. V prohlížeči schválí aplikaci pro pracovní prostor Linear, stejně jako výše
-
-Řádek pak hlásí „Připojeno k _tvému pracovnímu prostoru Linear_“. Připojit ho
-nebo odpojit smějí jen admini pracovního prostoru.
-
-Agenti zapisují tickety přes vlastní nástroje Control Center, které se nejdřív zeptají pravidla **Zápis do externího trackeru**.
-
-## Zaregistruj vlastní aplikaci Linear
-
-Použij vlastní aplikaci, když jsi zvolil **Použít vlastní aplikace**; v části Connect zůstává uložená aplikace serveru a klíč API služby, ale nepoužívá se.
-
-1. Vytvoř aplikaci OAuth na
-   [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
-2. Přidej obě URL zpětného volání, které **Nastavení → Server → Jednotné
-   přihlášení → Aplikace poskytovatelů → Linear** ukazuje pod **Adresy URL
-   zpětného volání**, doslova:
-   `<server origin>/oauth/linear/callback` a
-   `<server origin>/oauth/linear_app/callback`
-3. Vlož **Client id** do bloku Linear
-
-Client secret není: server se přihlašuje pomocí PKCE.
-
-Stejný blok bere volitelný **Servisní klíč API**. Je to vlastní pověření
-serveru k Linear pro automatizaci v pracovních prostorech, které automatizaci
-Linear nepřipojily. Drž ho v **Nastavení** nebo v souboru `.env` serveru jako
-`LINEAR_API_KEY`: server odmítne nastartovat, když je `LINEAR_API_KEY`
-exportovaný v prostředí jeho procesu.
-
-## Dej pracovnímu prostoru vlastní aplikaci Linear
-
-Pracovní prostor se může přihlašovat k Linear přes vlastní aplikaci místo aplikace serveru. Nastavit to může jen správce nebo vlastník pracovního prostoru.
-
-1. Vytvoř OAuth aplikaci Linear jako v krocích výše
-2. Otevři **Nastavení → Pracovní prostor → Integrace**. Na kartě **Control Center Connect** zvol **Použít vlastní aplikace** a klikni na **Použít**
-3. V sekci Tickety se objeví karta **Aplikace Linear**. Přidej do aplikace Linear beze změn obě URL zpětného volání, které karta ukazuje pod **Callback URLs**
-4. Vlož její **Client id** a volitelně **Servisní klíč API** pro automatizaci tohoto pracovního prostoru
-
-Vlastní aplikace pracovního prostoru pak odpovídá na každé přihlášení a požadavek automatizace Linear v tomto pracovním prostoru, ať server přihlašuje lidi jakkoli. Nikdy nepřejde na aplikaci serveru ani na Connect: dokud není nastavené client id, je Linear v tomto pracovním prostoru vypnutý a karta říká, co chybí. Její servisní klíč API se používá jen tady; bez něj synchronizace potřebuje **Připojit Linear pro automatizaci**.
-
-Přepnutí aplikací pro přihlášení pracovního prostoru nebo změna jeho client id odhlásí všechny v tomto pracovním prostoru z Linear a odpojí jeho automatizaci. Přihlásí se znovu přes novou aplikaci.
-
-## Řešení problémů
-
-### Řádek Linear hlásí, že přihlášení není nastavené
-
-Server nemá vlastní aplikaci Linear ani Connect. Jedno z nich vybere vlastník
-serveru v **Nastavení → Server → Jednotné přihlášení**. Když pracovní prostor používá vlastní aplikaci, řádek místo toho ukáže, že jeho nastavení není dokončené: správce pracovního prostoru doplní client id na kartě **Aplikace Linear** v **Nastavení → Pracovní prostor → Integrace**.
-
-### Synchronizace ticketů selže na chybě ověření
-
-Pracovní prostor nemá připojenou automatizaci Linear a server nemá servisní
-klíč API, takže synchronizace nemá žádné pověření. Admin pracovního prostoru
-klikne na **Připojit Linear pro automatizaci**.
-
-### Připojení automatizace hlásí, že pracovní prostor Linear je připojený jinde
-
-Aplikace Control Center toho pracovního prostoru Linear je už připojená
-k jinému serveru Control Center.
+- **„Přihlášení není nastaveno“:** vlastník serveru musí zvolit Connect nebo zaregistrovat aplikaci Linear v **Nastavení → Server → Jednotné přihlášení** (nebo správce pracovního prostoru dokončí kartu **Linear app**).
+- **Chyba autentizace synchronizace:** klikni na **Připojit Linear pro automatizaci** v **Nastavení → Pracovní prostor → Integrace**.
+- **„Pracovní prostor Linear je připojen jinde“:** aplikace Control Center pro daný pracovní prostor Linear je už propojena s jiným serverem.
 
 ## Související návody
 
-- [Vytvářejte a spravujte tickety](/cs-CZ/prirucka/navody/sprava-ticketu/)
-- [Nastavte integraci GitHub](/cs-CZ/prirucka/navody/integrace-github/)
+- [Tickety a projekty](/cs-CZ/prirucka/navody/sprava-ticketu/)
+- [GitHub, GitLab a Bitbucket](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/)
+- [Hostování Control Center Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)
 
 ## Související koncepty
 
-- [Tickety a delegování](/cs-CZ/prirucka/koncepty/tickety/)
+- [Tickety, pipeline a orchestrace](/cs-CZ/prirucka/koncepty/tickety/)

@@ -1,8 +1,8 @@
 ---
 title: Glosarium
-description: Definisi istilah-istilah penting yang digunakan di seluruh Control Center.
+description: Definisi dengan bahasa sederhana untuk istilah-istilah kunci yang dipakai di seluruh Control Center.
 slug: id-ID/panduan-pengguna/referensi/glosarium
-sourceHash: bd3739564c317365787770080b714b956a0a66b9
+sourceHash: 1ea06858f11043111a0751c7e6d3874eaff55a3d
 ---
 
 import StructuredData from "../../../../../components/shared/StructuredData.astro";
@@ -12,78 +12,78 @@ export const glossaryUrl = "https://usectrl.dev/manual/reference/glossary/";
 {/* DefinedTermSet JSON-LD for AI answer engines. Keep these [term, definition]
 pairs in sync with the prose definitions below, entry for entry. */}
 export const glossaryTerms = [
-["Ruang kerja", "Penyewa tingkat teratas: agen, repositori, space, dokumen, tiket, memori, dan pipeline-nya berada di database sendiri, sehingga tidak ada yang ada di satu ruang kerja terlihat dari ruang kerja lain. Setiap alamat di dalam aplikasi diawali dengan /workspaces/<id>."],
-["Pemilik server", "Orang yang menyiapkan server. Hanya mereka yang membuat ruang kerja dan menjalankan apa pun di mesin server di luar sandbox; admin ruang kerja bukan pemilik server."],
-["Peran ruang kerja", "Apa yang boleh dilakukan anggota di ruang kerja: owner, admin, member, viewer atau guest. Keanggotaan, bukan perangkat yang dipasangkan, yang memberi akses."],
-["Hak akses repositori", "Akses seorang anggota ke satu repositori di ruang kerja: none, read, review atau write. Owner dan admin memiliki write; anggota lain mulai dengan none, sehingga keanggotaan tidak pernah membuka kode yang tidak akan ditampilkan forge kepada mereka."],
-["Nama pengguna", "Nama yang Anda pilih untuk diri sendiri di server, digunakan untuk @-mention. Ini bukan login Anda di GitHub atau penyedia lain."],
-["Akun terhubung", "Proses masuk Anda sendiri ke GitHub, GitLab, Bitbucket, Linear, Google Calendar dan Slack, di bawah Pengaturan → Anda → Profil. Akun ini milik Anda, bukan milik ruang kerja."],
-["Forge", "Host kode — GitHub, GitLab, atau Bitbucket Cloud. Forge setiap repositori dibaca dari remote origin-nya, dan satu ruang kerja dapat memuat repo pada ketiganya."],
-["Repositori", "Checkout Git yang didaftarkan di satu ruang kerja. Remote origin-nya harus mengarah ke forge yang didukung; mendaftarkan checkout yang sama di ruang kerja kedua membuat repositori kedua yang independen."],
-["Worktree terisolasi", "Salinan repositori tempat sebuah space bekerja, di cabangnya sendiri. Agen dan Anda mengedit salinan itu; checkout sumber tidak pernah diubah."],
-["Graf kode", "Indeks simbol sebuah repositori dan bagaimana keduanya terhubung, digunakan untuk pencarian kode, kueri dampak, dan mengelompokkan berkas pull request untuk tinjauan."],
-["Identitas commit", "Siapa yang tercantum sebagai pembuat commit yang dibuat melalui Control Center. Pekerjaan yang Anda mulai di-commit atas nama Anda, ditandatangani jika Anda menyiapkan kunci penandatanganan; pekerjaan yang tidak diminta siapa pun, seperti jadwal, di-commit sebagai bot Control Center."],
-["Kunci penandatanganan commit", "Kunci penandatanganan SSH milik Anda sendiri, dibuat dan disimpan oleh server di bawah Pengaturan → Anda → Commit. Kunci ini hanya menandatangani commit Anda; Anda menambahkan bagian publiknya ke akun forge Anda."],
-["Space", "Tempat orang dan agen bekerja bersama pada satu topik, dengan worktree terisolasi yang dipakai bersama oleh percakapannya."],
-["Folder sidebar", "Folder ruang kerja yang mengelompokkan space di sidebar. Folder ini bersifat privat sampai dibagikan, dan peran yang diberikannya (viewer, editor, owner) berlaku ke bawah untuk space yang ada di dalamnya."],
-["Percakapan", "Satu aliran pesan di space, dengan riwayat dan mode sendiri. Sebuah space dapat memuat beberapa percakapan, dan tidak ada yang utama."],
-["Thread", "Percakapan yang ditambatkan ke satu pesan dari percakapan lain di space yang sama, dimulai dengan konteks agen yang baru. Thread tidak bersarang."],
-["Mode", "Cara agen dalam sebuah percakapan bekerja: Agent, Plan atau Orchestrate, diatur per percakapan. Agen peninjau berjalan dalam mode tinjauan hanya baca."],
-["Dokumen", "Halaman Markdown di Dokumen ruang kerja, dengan sub-halaman, riwayat, dan penyuntingan langsung. Dokumen ini privat bagi pembuatnya sampai dibagikan, dan agen hanya melihat dokumen yang dibagikan kepada mereka."],
-["Kanvas", "Dokumen papan tulis untuk menggambar, bentuk, panah, dan teks, dibagikan seperti dokumen lainnya."],
-["Ikuti, arahkan, dan ambil alih", "Ikuti menampilkan tampilan orang lain sampai Anda berpindah. Arahkan mengalihkan agen yang sedang berjalan dari percakapan. Ambil alih menjeda agen pada batas giliran agar Anda dapat mengedit worktree-nya, lalu menyerahkannya kembali."],
-["Agen", "Pekerja AI di satu ruang kerja, dengan nama, instruksi, skill, adapter, dan model."],
-["Adapter", "Runner yang menjalankan giliran agen: Control Center (bawaan), yang memanggil penyedia model secara langsung, atau Claude Code. Penyedia seperti Anthropic, OpenAI, atau Cursor terhubung ke adapter bawaan."],
-["Kumpulan akun", "Dua atau lebih akun untuk satu penyedia atau untuk Claude Code yang dijalankan secara bergiliran (round robin), dipasangkan, atau satu per satu. Akun yang kuotanya habis dilewati sampai diatur ulang."],
-["Skill", "Kumpulan instruksi yang dapat digunakan ulang dan dimuat agen saat dibutuhkan. Skill yang dipasang dari GitHub dipatok ke commit, dan setiap pemasangan melewati pemindaian terlebih dahulu."],
-["Tim", "Kelompok agen tetap dengan seorang pemimpin. Tiket yang ditugaskan ke tim diteruskan ke pemimpinnya."],
-["Run", "Satu eksekusi agen, dari prompt sampai selesai, dengan log, biaya, dan transkripnya sendiri."],
-["Pengingat", "Permintaan tahan lama untuk memulai atau melanjutkan run agen, dengan alasan dan orang yang diwakilinya. Setiap run yang dimulai server tanpa ada yang mengetik diawali sebagai pengingat, dan pengingat bertahan setelah restart."],
-["Jadwal", "Aturan yang membangunkan agen pada waktu tertentu, pada interval, pada cron, atau menurut ritme agen sendiri, dengan batas akhir, batas run, dan batas biaya. Dibuat dengan /loop, /schedule, atau Pengaturan → Ruang kerja → Jadwal."],
-["Pantauan", "Aturan yang membangunkan agen saat sesuatu terjadi: pemeriksaan pull request selesai, pull request mendapat tinjauan atau digabung, tugas lingkungan keluar, tiket selesai, atau run pipeline berakhir."],
-["Tujuan", "Pekerjaan yang terus dikerjakan agen, run demi run, sampai pemeriksaan dan tinjauan hanya-baca memastikan bahwa pekerjaan itu selesai, atau seseorang menutupnya. Dimulai dengan /goal."],
-["Pertanyaan", "Pertanyaan satu agen kepada agen rekan, dicatat sebelum dikirim dan tercantum di bawah Asks di space. Agen penanya dibangunkan sekali dengan jawabannya, atau dengan alasan mengapa tidak ada jawaban."],
-["Usulan perbaikan", "Perubahan pada memori, kebijakan, catatan agen, atau skill yang disarankan oleh tinjauan setelah tujuan terverifikasi atau lewat /refine. Tidak ada yang berubah sampai seseorang menerimanya."],
-["Memori", "Yang telah dipelajari ruang kerja: fakta beserta sumbernya, dan kebijakan yang diikuti agen. Agen mencarinya; Anda meninjaunya di Pengaturan → Ruang kerja → Memori."],
-["Plan Studio", "Editor untuk sebuah rencana: langkah-langkahnya sebagai graf, dengan perkiraan biaya, waktu, dan risiko, yang diedit dan disetujui sebelum ada yang berjalan."],
-["Orkestrasi", "Permintaan besar yang dipecah agen menjadi rencana tiket dan peran. Setelah seseorang menyetujui rencana, rencana itu berjalan sebagai pipeline."],
-["Pipeline", "Alur kerja dari langkah-langkah (run agen, skrip, kondisi) yang didefinisikan sekali dan dimulai secara manual, oleh pemicu, atau sesuai jadwal. Setiap mulai adalah sebuah run."],
-["Kelas tindakan", "Jenis efek sebuah pemanggilan alat, seperti menghapus berkas, push, membuka pull request, atau berjalan di host. Pagar pengaman memutuskan per kelas apakah akan mengizinkan, bertanya terlebih dahulu, atau menolaknya."],
-["Persetujuan permanen", "Yang ditinggalkan oleh Setujui selama 8 jam pada kartu persetujuan: tindakan sempit yang sama (cabang, folder, host, perintah, atau alat) diizinkan tanpa bertanya sampai kedaluwarsa. Anda mencabutnya di Pengaturan → Ruang kerja → Izin agen."],
-["Pengatur otonomi", "Pengaturan per space dan per agen: Hanya usulkan, Bertindak dengan persetujuan, atau Bertindak bebas. Pengaturan ini menyesuaikan pagar pengaman untuk agen itu di space tersebut."],
-["Sandbox", "Pengurungan tingkat OS di sekitar perintah agen: Seatbelt di macOS, bubblewrap di Linux dan WSL2. Jika server tidak memilikinya, hanya run pemilik server yang dimulai."],
-["Gateway run agen", "Endpoint server tempat push GitHub agen dan pengambilan repositorinya sendiri melewati. Setiap push diperiksa terhadap pagar pengaman Anda dan dikirim dengan token yang tidak pernah dipegang agen."],
-["Rig", "Mesin sekali pakai yang dikendalikan agen secara langsung, dan Anda dapat menontonnya atau mengambil alihnya: peramban, desktop Linux, emulator Android, iOS Simulator, atau terminal terkurung."],
-["Enclosure", "Batas rig berbasis VM: kernel sendiri, disk sekali pakai, dan jaringan yang menolak secara default. Rig seluler sekali pakai, tetapi menggunakan jaringan host."],
-["Lingkungan", "Definisi ruang kerja tentang tumpukan yang dapat dimulai sebuah space untuk worktree-nya (layanan, proses, tugas, dan alat), di host atau di rig. Didefinisikan di bawah Pengaturan → Ruang kerja → Lingkungan."],
-["Mode kode", "Alat repl, yang menjalankan skrip JavaScript yang memanggil alat lain milik run dan hanya mengembalikan apa yang dibutuhkan agen. Setiap run memilikinya ketika server dapat menjalankan skrip; Pengaturan → Ruang kerja → Mode kode mengatur batasnya."],
-["Alat langsung", "Alat yang dipanggil run dengan namanya, dengan skemanya dalam setiap permintaan: alat berkas dan shell, ask_user, task, todo_write, search_memory, send_message, dan verba milik mode."],
-["Alat khusus skrip", "Alat di luar kumpulan langsung yang hanya dapat dijangkau run dari skrip, sehingga deskripsinya tidak pernah sampai ke model. Ketika server tidak dapat menjalankan skrip run, alat ini dimuat saat pertama kali digunakan."],
-["Panggilan bersarang", "Pemanggilan alat yang dibuat oleh skrip. Panggilan ini melewati filter mode, pagar pengaman, dan persetujuan yang sama seperti panggilan langsung."],
-["Runner mode kode", "cc_codemode, program yang dikemas bersama server, yang menjalankan satu skrip setelah mengunci dirinya sendiri. Server tidak akan mulai tanpanya."],
-["Eksekusi kode", "Rekam dari satu skrip: sumbernya, keluarannya, batasnya, dan setiap panggilan alat yang dibuatnya, tercantum di bawah Observabilitas → Eksekusi kode."],
-["Kotak masuk", "Halaman awal ruang kerja: pull request berdasarkan posisinya dalam tinjauan, ditambah apa pun yang menunggu Anda."],
-["Space tinjauan", "Satu space di balik tinjauan AI sebuah pull request, di-checkout pada head pull request. Setiap peninjau mencatat temuannya di sana."],
-["Temuan", "Satu masalah yang dicatat peninjau AI (disimpan sebagai node tinjauan), dengan jenis, tingkat keparahan, berkas dan baris, tingkat keyakinan, dan opsional perbaikan. Vonis dihitung dari temuan, bukan dari prosa."],
-["Tingkat keparahan", "Seberapa penting sebuah temuan: Critical, Major, Minor, Trivial atau Info. Alat mengambilnya sebagai prioritas dari P0 (Critical) sampai P3 (Trivial dan Info)."],
-["Siap konsensus", "Temuan yang telah dikonfirmasi peninjau lain. Agen tidak dapat mengonfirmasi temuannya sendiri."],
-["Tingkat tinjauan", "Seberapa menyeluruh tinjauan berjalan: ringan (satu peninjau), seimbang (default), atau menyeluruh (setiap peninjau, tanpa penurunan). Tingkat ini tidak pernah menghapus temuan."],
-["Sumbu tinjauan", "Satu jalur penilaian sebuah tinjauan: kebenaran, keamanan, celah tes, performa, visual, atau kontrak API. Sumbu bergerbang yang gagal hanya dapat membuat vonis lebih berat."],
-["Vonis", "Hasil tinjauan: Ship, Hold atau Block. Temuan critical yang ditahan dengan keyakinan 70% atau lebih memblokir; temuan critical atau major lainnya menahan."],
-["Tiket", "Satu unit pekerjaan, lokal atau disinkronkan dengan Linear, GitHub Issues, Jira Cloud, atau ClickUp, dengan hierarki, tautan, dan penerima yang bisa berupa orang, agen, atau tim."],
-["Proyek", "Kelompok tiket lokal dengan ikhtisar dan progresnya sendiri. Tidak disinkronkan ke vendor tiket mana pun."],
-["Rapat", "Rekaman yang ditranskripsi di mesin Anda, dengan pembicara yang dibedakan serta ringkasan catatan, item tindak lanjut, dan keputusan."],
-["Profil suara", "Suara tersimpan yang mengenali pembicara di berbagai rekaman dalam satu ruang kerja."],
-["Acara kalender", "Entri yang disinkronkan dari Google Calendar yang terhubung. Rapat adalah rekaman; acara adalah janji temu yang mungkin menjadi bagiannya."],
-["cc_server", "Server headless yang memiliki data dan menjalankan agen, pipeline, dan semua hal lain. Aplikasi desktop, web, dan ponsel hanya menampilkan apa yang disajikannya."],
-["Aplikasi desktop", "Aplikasi untuk macOS, Windows, dan Linux. Aplikasi ini menjalankan server sendiri atau terhubung ke server di tempat lain."],
-["Aplikasi ponsel", "Klien ponsel, dipasangkan dengan server Anda melalui kode QR. Klien ini menjangkau server secara langsung atau melalui relay tersegel ujung-ke-ujung, dan dapat melakukan lebih sedikit daripada aplikasi desktop."],
-["Relay", "Broker yang membawa lalu lintas perangkat yang dipasangkan ketika tidak dapat menjangkau server secara langsung. Relay hanya meneruskan frame tersegel dan tidak dapat membacanya."],
-["Worker fleet", "cc_worker, mesin yang mengambil pekerjaan dari server dan menjalankannya. Worker ini tidak menyimpan data sendiri."],
-["Control Center Connect", "Layanan opsional yang menjalankan proses masuk penyedia (GitHub, Google, Linear, Slack) untuk server yang tidak mendaftarkan aplikasinya sendiri: dihosting oleh Control Center, di-self-host, atau dimatikan. Layanan ini tidak pernah melihat isi repositori."],
-["Jalur proses masuk", "Proses masuk peramban satu penyedia: github, google, linear, linear_app atau slack. Jalur ini berjalan di app milik Anda sendiri atau di Connect, sesuai pilihan, dan tidak pernah beralih ke yang lain."],
-["Id instalasi", "Identitas server terhadap satu Connect, yang mengizinkan server berdasarkan id instalasi. Memutar kunci instalasi server mengubahnya dan mengeluarkan semua orang dari Connect."],
-["Suite evaluasi", "Pengujian perilaku agen di sebuah ruang kerja: prompt, agen dan mode target, serta penilai. Lima starter disertakan di setiap ruang kerja; Observabilitas → Kualitas mencantumkannya."],
+["Ruang kerja", "Area proyek terisolasi dengan database sendiri untuk agen, repositori, space, dokumen, tiket, memori, dan pipeline. URL di dalam aplikasi diawali dengan /workspaces/<id>."],
+["Pemilik server", "Orang yang pertama kali menyiapkan server. Hanya mereka yang membuat ruang kerja dan menyetujui atau menjalankan eksekusi host di luar sandbox (berbeda dengan admin ruang kerja)."],
+["Peran ruang kerja", "Tingkat izin anggota di ruang kerja: owner, admin, member, viewer, atau guest."],
+["Hak akses repositori", "Akses per repositori di dalam ruang kerja: none, read, review, atau write. Kode tetap memerlukan akses baca pada proses masuk forge milik pengguna sendiri."],
+["Nama pengguna", "Handel server Anda yang dipakai untuk @-mention (terpisah dari login GitHub atau penyedia lain Anda)."],
+["Akun terhubung", "Proses masuk pribadi Anda ke GitHub, GitLab, Bitbucket, Linear, Google Calendar, dan Slack di bawah Pengaturan → Anda → Profil."],
+["Forge", "Host kode: GitHub, GitLab, atau Bitbucket Cloud. Dideteksi per repositori dari remote origin-nya."],
+["Repositori", "Checkout Git yang didaftarkan di satu ruang kerja. Mendaftarkan folder yang sama di dua ruang kerja menghasilkan dua salinan yang independen."],
+["Worktree terisolasi", "Salinan dan cabang terpisah dari repositori yang dimiliki sebuah space. Checkout lokal Anda tidak pernah diubah."],
+["Graf kode", "Indeks simbol dan tautan panggilan yang dipakai untuk pencarian kode, kueri dampak, dan pengelompokan kohort tinjauan PR."],
+["Identitas commit", "Pekerjaan yang Anda mulai di-commit atas nama Anda (ditandatangani jika dikonfigurasi); otomatisasi tanpa pengawasan di-commit atas nama bot Control Center."],
+["Kunci penandatanganan commit", "Kunci penandatanganan SSH yang dibuat dan disimpan di server di bawah Pengaturan → Anda → Commit untuk menandatangani commit Anda di GitHub atau GitLab."],
+["Space", "Ruang tempat orang dan agen berkolaborasi pada satu topik, berbagi salinan repo terisolasi di seluruh percakapannya."],
+["Folder sidebar", "Folder ruang kerja yang mengelompokkan space di sidebar. Bersifat privat sampai dibagikan; peran folder berlaku ke space yang disimpan di dalamnya."],
+["Percakapan", "Satu aliran pesan di dalam space dengan riwayat dan mode sendiri."],
+["Thread", "Percakapan tidak bersarang yang ditambatkan ke satu pesan di percakapan lain, dimulai dengan konteks agen yang baru."],
+["Mode", "Perilaku per percakapan: Agen (dapat ditulis), Rencana (hanya-baca), Orkestrasikan (hanya-baca), atau Tinjau (hanya-baca, diatur sistem)."],
+["Dokumen", "Halaman Markdown dengan sub-halaman, riwayat, dan penyuntingan langsung. Bersifat privat sampai dibagikan kepada orang, agen, atau ruang kerja."],
+["Kanvas", "Dokumen papan tulis untuk bentuk, panah, gambar, sematan media, dan teks, dibagikan seperti dokumen lainnya."],
+["Ikuti, arahkan, dan ambil alih", "Ikuti menyalin layar rekan tim. Arahkan mengantrekan panduan untuk agen yang sedang berjalan. Ambil alih menjeda run agar Anda dapat mengedit worktree dengan aman."],
+["Agen", "Pekerja AI di dalam satu ruang kerja, dengan nama, instruksi, skill, adapter, dan model."],
+["Adapter", "Runner yang menjalankan agen: Control Center (built-in) atau Claude Code."],
+["Kumpulan akun", "Beberapa login untuk satu penyedia atau Claude Code yang dirotasi sebagai dipasangkan, bergiliran (round robin), atau satu per satu."],
+["Skill", "Kumpulan instruksi yang dapat digunakan ulang, dipindai dan disematkan ke sebuah commit saat dipasang dari GitHub (atau dimuat dari folder skill repositori)."],
+["Tim", "Kelompok agen bernama dengan seorang pemimpin. Tiket yang ditugaskan ke tim membangunkan pemimpinnya."],
+["Run", "Satu eksekusi agen dari prompt sampai selesai, dengan transkrip, log, dan biayanya sendiri."],
+["Pengingat", "Permintaan tahan lama dalam database untuk memulai atau melanjutkan run agen pada waktu atau peristiwa tertentu; bertahan setelah server restart."],
+["Jadwal", "Aturan yang membangunkan agen pada interval, cron, waktu, atau jeda yang diatur sendiri, dengan batas run dan biaya."],
+["Pantauan", "Aturan yang membangunkan agen saat pemeriksaan/tinjauan/merge PR, tugas lingkungan, tiket, atau run pipeline diperbarui."],
+["Tujuan", "Pekerjaan yang dikejar agen lintas run terbatas sampai pemeriksaan dan tinjauan memverifikasi bahwa sudah selesai, atau seseorang menutupnya."],
+["Pertanyaan", "Pertanyaan agen rekan yang dilacak di bawah Umum → Pertanyaan; membangunkan agen penanya sekali dengan hasilnya."],
+["Usulan perbaikan", "Saran edit memori, kebijakan, catatan agen, atau skill yang dihasilkan setelah tujuan terverifikasi atau /refine. Memerlukan persetujuan manusia."],
+["Memori", "Pengetahuan berlingkup ruang kerja: fakta yang dapat dicari, kebijakan aktif yang selalu disisipkan, dan catatan sementara privat milik agen."],
+["Plan Studio", "Editor graf visual untuk memeriksa, memperkirakan, membandingkan, menyunting, dan menyetujui rencana serta playbook."],
+["Orkestrasi", "Tujuan besar yang dipecah menjadi peran, sub-tiket, dan langkah sintesis. Persetujuan mengubahnya secara deterministik menjadi pipeline."],
+["Pipeline", "Alur kerja DAG yang dapat digunakan ulang berisi run agen, skrip, router, dan persetujuan, dipicu secara manual atau otomatis."],
+["Kelas tindakan", "Salah satu dari 18 kategori efek tertutup (seperti gitPush atau fileDelete) yang oleh pagar pengaman diizinkan, ditanyakan terlebih dahulu, atau ditolak."],
+["Persetujuan permanen", "Aturan space yang sempit dan sementara, dibuat saat mengeklik Setujui selama 8 jam pada kartu persetujuan. Tidak pernah menimpa Tolak."],
+["Pengatur otonomi", "Pengaturan per pasangan (space, agen): Default, Hanya usulkan, Bertindak dengan persetujuan, atau Bertindak bebas."],
+["Sandbox", "Pengurungan OS di sekitar perintah agen (Seatbelt di macOS, bubblewrap di Linux/WSL2). Tanpa sandbox, hanya run pemilik server yang dimulai."],
+["Gateway run agen", "Endpoint server yang menengahi pengambilan Git agen dan push GitHub, memeriksa pagar pengaman dengan token yang disimpan server."],
+["Rig", "Mesin sekali pakai yang langsung dikendalikan agen (browser, desktop Linux, Android, iOS Simulator, atau VM terminal)."],
+["Enclosure", "Batas terisolasi dari rig berbasis VM: kernel sendiri, disk sekali pakai, dan jaringan yang menolak secara default."],
+["Lingkungan", "Definisi ruang kerja untuk tumpukan yang berjalan per space (compose, CLI, proses, tugas, atau aplikasi desktop), di host atau di rig."],
+["Mode kode", "Alat repl yang menjalankan skrip JavaScript terkunci untuk memanggil alat lain dan hanya mengembalikan apa yang dibutuhkan agen."],
+["Alat langsung", "Alat inti yang skemanya lengkap dikirim pada setiap permintaan (alat berkas dan shell, ask_user, task, todo_write, search_memory, send_message, verba mode)."],
+["Alat khusus skrip", "Alat yang hanya dijangkau dari dalam skrip repl saat mode kode tersedia (dimuat saat pertama kali digunakan jika tidak)."],
+["Panggilan bersarang", "Pemanggilan alat yang dibuat di dalam skrip repl; melewati filter mode, pagar pengaman, dan prompt persetujuan yang sama seperti panggilan langsung."],
+["Runner mode kode", "cc_codemode, proses bawaan yang mengeksekusi skrip repl di dalam kuncian OS."],
+["Eksekusi kode", "Entri audit yang tercatat untuk satu skrip repl di bawah Observabilitas → Eksekusi kode."],
+["Kotak masuk", "Tampilan landing ruang kerja yang mengelompokkan persetujuan tertunda, masalah sinkronisasi, tujuan, dan pull request yang memerlukan perhatian."],
+["Space tinjauan", "Space terisolasi di balik tinjauan AI sebuah PR, di-checkout pada commit head PR."],
+["Temuan", "Masalah terstruktur yang dicatat oleh peninjau AI (review node) dengan jenis, tingkat keparahan, lokasi, tingkat keyakinan, dan perbaikan opsional."],
+["Tingkat keparahan", "Bobot temuan: Kritis (P0), Besar (P1), Kecil (P2), Ringan (P3), atau Info (P3)."],
+["Siap konsensus", "Temuan yang dikonfirmasi oleh peninjau sejawat (agen tidak dapat mengonfirmasi temuannya sendiri)."],
+["Tingkat tinjauan", "Ketelitian tinjauan AI: ringan, seimbang (bawaan), atau menyeluruh. Tidak pernah menghapus temuan."],
+["Sumbu tinjauan", "Jalur penilaian dalam tinjauan AI: kebenaran, keamanan, celah pengujian, performa, visual, atau kontrak API."],
+["Vonis", "Hasil tinjauan AI: Ship, Hold, atau Block."],
+["Tiket", "Unit kerja yang dilacak (lokal atau disinkronkan dengan Linear) dengan hierarki, relasi, dan penerima."],
+["Proyek", "Pengelompokan tiket yang hanya lokal, dengan bilah progres penyelesaian."],
+["Rapat", "Panggilan yang direkam dan ditranskripsi secara lokal dengan label pembicara, catatan, item tindak lanjut, dan keputusan."],
+["Profil suara", "Sidik suara tersimpan yang mengenali pembicara di berbagai rapat dalam satu ruang kerja."],
+["Acara kalender", "Janji yang disinkronkan dari Google Calendar (dapat ditautkan ke rekaman rapat)."],
+["cc_server", "Server headless yang memiliki semua database, kredensial, dan eksekusi agen."],
+["Aplikasi desktop", "Klien native untuk macOS, Windows, dan Linux. Dapat menjalankan cc_server secara lokal atau terhubung dari jarak jauh."],
+["Aplikasi ponsel", "Aplikasi web Remote yang dipasangkan untuk persetujuan, chat, tiket, dan PR dari ponsel (tanpa terminal, editor, atau rig)."],
+["Relay", "Broker cadangan yang meneruskan lalu lintas terenkripsi end-to-end antara ponsel yang dipasangkan dan server tanpa membaca teks biasa."],
+["Worker fleet", "cc_worker, eksekutor tanpa status yang mengambil job dari cc_server."],
+["Control Center Connect", "Proksi OAuth opsional yang menangani proses masuk penyedia (GitHub, Google, Linear, Slack) tanpa mengekspos kode repositori."],
+["Jalur proses masuk", "Alur masuk peramban satu penyedia: github, google, linear, linear_app, atau slack."],
+["Id instalasi", "Identitas server terhadap Connect, diturunkan dari kunci instalasinya."],
+["Suite evaluasi", "Definisi tes agen ruang kerja dengan prompt, mode, fixture opsional, dan grader."],
 ];
 
 <StructuredData
@@ -103,169 +103,168 @@ export const glossaryTerms = [
 
 ## Ruang kerja dan orang
 
-**Ruang kerja**: Penyewa tingkat teratas: agen, repositori, space, dokumen, tiket, memori, dan pipeline-nya berada di database sendiri, sehingga tidak ada yang di satu ruang kerja terlihat dari ruang kerja lain. Setiap alamat di dalam aplikasi diawali dengan `/workspaces/<id>`. Lihat [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/).
+**Ruang kerja**: Area proyek terisolasi dengan database sendiri untuk agen, repositori, space, dokumen, tiket, memori, dan pipeline. URL di dalam aplikasi diawali dengan `/workspaces/<id>`. Lihat [Ruang kerja dan kolaborasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/).
 
-**Pemilik server**: Orang yang menyiapkan server. Hanya mereka yang membuat ruang kerja dan menjalankan apa pun di mesin server di luar sandbox; admin ruang kerja bukan pemilik server. Lihat [Pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server).
+**Pemilik server**: Orang yang pertama kali menyiapkan server. Hanya mereka yang membuat ruang kerja dan menyetujui atau menjalankan eksekusi host di luar sandbox (berbeda dengan admin ruang kerja). Lihat [Izin, peran, dan SSO](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server).
 
-**Peran ruang kerja**: Apa yang boleh dilakukan anggota di ruang kerja: `owner`, `admin`, `member`, `viewer` atau `guest`. Keanggotaan, bukan perangkat yang dipasangkan, yang memberi akses. Lihat [Kelola anggota](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/).
+**Peran ruang kerja**: Tingkat izin anggota di ruang kerja: `owner`, `admin`, `member`, `viewer`, atau `guest`. Lihat [Anggota dan akses ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-anggota/).
 
-**Hak akses repositori**: Akses seorang anggota ke satu repositori di ruang kerja: none, read, review atau write. Owner dan admin memiliki write; anggota lain mulai dengan none, sehingga keanggotaan tidak pernah membuka kode yang tidak akan ditampilkan forge kepada mereka. Lihat [Otorisasi](/id-ID/panduan-pengguna/konsep/otorisasi/).
+**Hak akses repositori**: Akses per repositori di dalam ruang kerja: `none`, `read`, `review`, atau `write`. Kode tetap memerlukan akses baca pada proses masuk forge milik pengguna sendiri. Lihat [Izin, peran, dan SSO](/id-ID/panduan-pengguna/konsep/otorisasi/).
 
-**Nama pengguna**: Nama yang Anda pilih untuk diri sendiri di server, digunakan untuk @-mention. Ini bukan login Anda di GitHub atau penyedia lain.
+**Nama pengguna**: Handel server Anda yang dipakai untuk `@`-mention (terpisah dari login GitHub atau penyedia lain).
 
-**Akun terhubung**: Proses masuk Anda sendiri ke GitHub, GitLab, Bitbucket, Linear, Google Calendar, dan Slack, di bawah **Pengaturan → Anda → Profil**. Akun ini milik Anda, bukan milik ruang kerja. Lihat [Hubungkan penyedia kode](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/).
+**Akun terhubung**: Proses masuk pribadi Anda ke GitHub, GitLab, Bitbucket, Linear, Google Calendar, dan Slack di bawah **Pengaturan → Anda → Profil**. Lihat [GitHub, GitLab, dan Bitbucket](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/).
 
 ## Repositori dan kode
 
-**Forge**: Penyedia kode: GitHub, GitLab, atau Bitbucket Cloud. Forge setiap repositori dibaca dari remote `origin`-nya, dan satu ruang kerja dapat memuat repositori dari ketiganya. Lihat [Hubungkan penyedia kode](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/).
+**Forge**: Host kode: GitHub, GitLab, atau Bitbucket Cloud. Dideteksi per repositori dari remote `origin`-nya. Lihat [GitHub, GitLab, dan Bitbucket](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/).
 
-**Repositori**: Checkout Git yang didaftarkan di satu ruang kerja. Remote `origin`-nya harus mengarah ke forge yang didukung; mendaftarkan checkout yang sama di ruang kerja kedua menghasilkan repositori kedua yang terpisah dan mandiri. Lihat [Tambahkan repositori](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/).
+**Repositori**: Checkout Git yang didaftarkan di satu ruang kerja. Mendaftarkan folder yang sama di dua ruang kerja menghasilkan dua salinan yang independen. Lihat [Tambahkan repositori dan cari kode](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/).
 
-**Worktree terisolasi**: Salinan repositori tempat sebuah space bekerja, di cabangnya sendiri. Agen dan Anda menyunting salinan itu; checkout sumber tidak pernah diubah. Lihat [Space](/id-ID/panduan-pengguna/panduan-praktis/space/).
+**Worktree terisolasi**: Salinan dan cabang terpisah dari repositori yang dimiliki sebuah space. Checkout lokal Anda tidak pernah diubah. Lihat [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/).
 
-**Graf kode**: Indeks simbol-simbol sebuah repositori dan keterkaitannya, dipakai untuk pencarian kode, kueri dampak, dan pengelompokan berkas pull request saat ditinjau. Lihat [Intelijen kode](/id-ID/panduan-pengguna/konsep/kecerdasan-kode/).
+**Graf kode**: Indeks simbol dan tautan panggilan yang dipakai untuk pencarian kode, kueri dampak, dan pengelompokan kohort tinjauan PR. Lihat [Memori dan intelijen kode](/id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan/).
 
-**Identitas commit**: Pihak yang dicantumkan sebagai pembuat commit yang dibuat melalui Control Center. Pekerjaan yang Anda mulai di-commit atas nama Anda, dan ditandatangani jika Anda menyiapkan kunci penandatanganan; pekerjaan yang tidak diminta siapa pun, seperti jadwal, di-commit sebagai bot Control Center. Lihat [Integrasi GitHub](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/).
+**Identitas commit**: Pekerjaan yang Anda mulai di-commit atas nama Anda (ditandatangani jika dikonfigurasi); otomatisasi tanpa pengawasan di-commit atas nama bot Control Center. Lihat [GitHub, GitLab, dan Bitbucket](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-host-kode/#kredit-commit-dan-penandatanganan-terverifikasi).
 
-**Kunci penandatanganan commit**: Kunci penandatanganan SSH Anda sendiri, dibuat dan disimpan oleh server di bawah **Pengaturan → Anda → Commit**. Kunci ini hanya menandatangani commit Anda; bagian publiknya Anda tambahkan ke akun forge Anda. Lihat [Integrasi GitHub](/id-ID/panduan-pengguna/panduan-praktis/integrasi-github/).
+**Kunci penandatanganan commit**: Kunci penandatanganan SSH yang dibuat dan disimpan di server di bawah **Pengaturan → Anda → Commit** untuk menandatangani commit Anda di GitHub atau GitLab.
 
 ## Space, percakapan, dan dokumen
 
-**Space**: Tempat orang dan agen bekerja bersama pada satu topik, dengan worktree terisolasi yang dipakai bersama oleh percakapannya. Lihat [Space](/id-ID/panduan-pengguna/panduan-praktis/space/).
+**Space**: Ruang tempat orang dan agen berkolaborasi pada satu topik, berbagi salinan repo terisolasi di seluruh percakapannya. Lihat [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/).
 
-**Folder sidebar**: Folder ruang kerja yang mengelompokkan space di sidebar. Folder ini bersifat privat sampai dibagikan, dan peran yang diberikannya (pembaca, editor, pemilik) berlaku turun ke space yang disimpan di dalamnya. Lihat [Mengatur space dalam folder](/id-ID/panduan-pengguna/panduan-praktis/space/#atur-space-dalam-folder).
+**Folder sidebar**: Folder ruang kerja yang mengelompokkan space di sidebar. Bersifat privat sampai dibagikan; peran folder berlaku ke space yang disimpan di dalamnya.
 
-**Percakapan**: Satu aliran pesan dalam sebuah space, dengan riwayat dan mode sendiri. Sebuah space dapat memuat beberapa percakapan, dan tidak ada yang utama. Lihat [Mengobrol dengan agen](/id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen/).
+**Percakapan**: Satu aliran pesan di dalam space dengan riwayat dan mode sendiri.
 
-**Thread**: Percakapan yang ditambatkan ke satu pesan dari percakapan lain di Space yang sama, dengan konteks agen yang baru. Thread tidak bersarang. Lihat [Space](/id-ID/panduan-pengguna/panduan-praktis/space/).
+**Thread**: Percakapan tidak bersarang yang ditambatkan ke satu pesan di percakapan lain, dimulai dengan konteks agen yang baru.
 
-**Mode**: Cara agen dalam sebuah percakapan bekerja: **Agen**, **Rencana**, atau **Orkestrasikan**, diatur per percakapan. Agen peninjau berjalan dalam mode tinjauan hanya-baca. Lihat [Mode](/id-ID/panduan-pengguna/konsep/mode/).
+**Mode**: Perilaku per percakapan: **Agen** (dapat ditulis), **Rencana** (hanya-baca), **Orkestrasikan** (hanya-baca), atau **Tinjau** (hanya-baca, diatur sistem). Lihat [Cara agen bekerja](/id-ID/panduan-pengguna/konsep/model-agen/#mode-percakapan).
 
-**Dokumen**: Halaman Markdown di **Dokumen** ruang kerja, dengan sub-halaman, riwayat, dan penyuntingan langsung. Dokumen bersifat privat bagi pembuatnya sampai dibagikan, dan agen hanya melihat dokumen yang dibagikan kepada mereka. Lihat [Dokumen](/id-ID/panduan-pengguna/panduan-praktis/dokumen/).
+**Dokumen**: Halaman Markdown dengan sub-halaman, riwayat, dan penyuntingan langsung. Bersifat privat sampai dibagikan kepada orang, agen, atau ruang kerja. Lihat [Dokumen dan kanvas](/id-ID/panduan-pengguna/panduan-praktis/dokumen/).
 
-**Kanvas**: Dokumen papan tulis untuk menggambar, bentuk, panah, dan teks, dibagikan seperti dokumen lainnya. Lihat [Dokumen](/id-ID/panduan-pengguna/panduan-praktis/dokumen/).
+**Kanvas**: Dokumen papan tulis untuk bentuk, panah, gambar, sematan media, dan teks, dibagikan seperti dokumen lainnya.
 
-**Ikuti, arahkan, dan ambil alih**: Ikuti menampilkan tampilan orang lain sampai Anda berpindah halaman. Arahkan mengalihkan agen yang sedang berjalan dari percakapan. Ambil alih menjeda agen di batas giliran agar Anda dapat menyunting worktree-nya, lalu mengembalikannya. Lihat [Kolaborasi](/id-ID/panduan-pengguna/konsep/multiplayer/).
+**Ikuti, arahkan, dan ambil alih**: Ikuti menyalin layar rekan tim. Arahkan mengantrekan panduan untuk agen yang sedang berjalan. Ambil alih menjeda run agar Anda dapat mengedit worktree dengan aman. Lihat [Ruang kerja dan kolaborasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/).
 
 ## Agen dan run
 
-**Agen**: Pekerja AI di satu ruang kerja, dengan nama, instruksi, skill, adapter, dan model. Lihat [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/).
+**Agen**: Pekerja AI di dalam satu ruang kerja, dengan nama, instruksi, skill, adapter, dan model. Lihat [Cara agen bekerja](/id-ID/panduan-pengguna/konsep/model-agen/).
 
-**Adapter**: Runner yang menjalankan giliran agen: **Control Center (built-in)**, yang memanggil penyedia model secara langsung, atau **Claude Code**. Penyedia seperti Anthropic, OpenAI, atau Cursor terhubung ke adapter bawaan. Lihat [Kelola adapter dan model](/id-ID/panduan-pengguna/panduan-praktis/adapter/).
+**Adapter**: Runner yang menjalankan giliran agen: **Control Center (built-in)** atau **Claude Code**. Lihat [Penyedia model dan adapter](/id-ID/panduan-pengguna/panduan-praktis/adapter/).
 
-**Kumpulan akun**: Dua akun atau lebih untuk satu penyedia atau untuk Claude Code yang dijalankan bergiliran: disematkan, bergilir, atau satu per satu. Akun yang kuotanya habis dilewati hingga kuotanya diatur ulang. Lihat [Rotasi di beberapa akun](/id-ID/panduan-pengguna/panduan-praktis/adapter/#berputar-di-antara-beberapa-akun).
+**Kumpulan akun**: Beberapa login untuk satu penyedia atau Claude Code yang dirotasi sebagai dipasangkan, bergiliran (round robin), atau satu per satu.
 
-**Skill**: Kumpulan instruksi yang dapat digunakan kembali dan dimuat agen saat dibutuhkan. Skill yang dipasang dari GitHub disematkan ke sebuah commit, dan setiap pemasangan melewati pemindaian terlebih dahulu. Lihat [Memasang dan mengelola skill](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/).
+**Skill**: Kumpulan instruksi yang dapat digunakan ulang, dipindai dan disematkan ke sebuah commit saat dipasang dari GitHub (atau dimuat dari folder skill repositori). Lihat [Skill dan memori ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/kelola-skill/).
 
-**Tim**: Sekelompok agen tetap dengan seorang pemimpin. Tiket yang ditugaskan ke sebuah tim diberikan kepada pemimpinnya. Lihat [Membangun tim](/id-ID/panduan-pengguna/panduan-praktis/bangun-tim-agen/).
+**Tim**: Kelompok agen bernama dengan seorang pemimpin. Tiket yang ditugaskan ke tim membangunkan pemimpinnya. Lihat [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/#bangun-tim-agen).
 
-**Jalankan**: Satu eksekusi agen, dari prompt hingga selesai, dengan log, biaya, dan transkripnya sendiri. Lihat [Siklus hidup dispatch](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/).
+**Run**: Satu eksekusi agen dari prompt sampai selesai, dengan transkrip, log, dan biayanya sendiri.
 
-**Pengingat**: Permintaan yang tahan lama untuk memulai atau melanjutkan run agen, dengan alasan dan orang yang diwakilinya. Setiap run yang dimulai server tanpa ada yang mengetik diawali sebagai pengingat, dan pengingat bertahan setelah restart. Lihat [Jadwal dan pengingat](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/).
+**Pengingat**: Permintaan tahan lama dalam database untuk memulai atau melanjutkan run agen pada waktu atau peristiwa tertentu; bertahan setelah server restart. Lihat [Jadwal dan pengingat berbasis peristiwa](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/).
 
-**Jadwal**: Aturan yang membangunkan agen pada waktu tertentu, pada interval, pada cron, atau menurut ritme agen sendiri, dengan batas akhir, batas run, dan batas biaya. Dibuat dengan `/loop`, `/schedule`, atau **Pengaturan → Ruang kerja → Jadwal**. Lihat [Jadwal dan pengingat](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/).
+**Jadwal**: Aturan yang membangunkan agen pada interval, cron, waktu, atau jeda yang diatur sendiri, dengan batas run dan biaya.
 
-**Pantauan**: Aturan yang membangunkan agen saat sesuatu terjadi: pemeriksaan pull request selesai, pull request mendapat tinjauan atau digabung, tugas lingkungan keluar, tiket selesai, atau run pipeline berakhir. Lihat [Jadwal dan pengingat](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/).
+**Pantauan**: Aturan yang membangunkan agen saat pemeriksaan/tinjauan/merge PR, tugas lingkungan, tiket, atau run pipeline diperbarui.
 
-**Tujuan**: Pekerjaan yang terus dikerjakan agen, run demi run, sampai pemeriksaan dan tinjauan hanya-baca memastikan sudah selesai atau seseorang menutupnya. Dimulai dengan `/goal`. Lihat [Mengejar tujuan](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/).
+**Tujuan**: Pekerjaan yang dikejar agen lintas run terbatas sampai pemeriksaan dan tinjauan memverifikasi bahwa sudah selesai, atau seseorang menutupnya. Lihat [Tujuan jangka panjang](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/).
 
-**Pertanyaan**: Pertanyaan satu agen kepada agen rekan, dicatat sebelum dikirim dan dicantumkan di bawah **Pertanyaan** dalam space. Agen penanya dibangunkan sekali dengan jawabannya, atau dengan alasan mengapa tidak ada jawaban. Lihat [Agen yang bekerja bersama](/id-ID/panduan-pengguna/panduan-praktis/agen-bekerja-bersama/).
+**Pertanyaan**: Pertanyaan agen rekan yang dilacak di bawah **Umum → Pertanyaan**; membangunkan agen penanya sekali dengan hasilnya.
 
-**Usulan perbaikan**: Perubahan pada memori, kebijakan, catatan agen, atau skill yang disarankan oleh tinjauan setelah tujuan terverifikasi atau lewat `/refine`. Tidak ada yang berubah sebelum seseorang menerimanya. Lihat [Memori dan pengetahuan](/id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan/).
+**Usulan perbaikan**: Saran edit memori, kebijakan, catatan agen, atau skill yang dihasilkan setelah tujuan terverifikasi atau `/refine`. Memerlukan persetujuan manusia.
 
-**Memori**: Apa yang telah dipelajari sebuah ruang kerja: fakta beserta sumbernya, dan kebijakan yang diikuti agen. Agen mencarinya; Anda meninjaunya di **Pengaturan → Ruang kerja → Memori**. Lihat [Mengelola memori](/id-ID/panduan-pengguna/panduan-praktis/kelola-memori/).
+**Memori**: Pengetahuan berlingkup ruang kerja: fakta yang dapat dicari, kebijakan aktif yang selalu disisipkan, dan catatan sementara privat milik agen. Lihat [Memori dan intelijen kode](/id-ID/panduan-pengguna/konsep/memori-dan-pengetahuan/).
 
-**Plan Studio**: Editor untuk sebuah rencana: langkah-langkahnya sebagai graf, dengan estimasi biaya, waktu, dan risiko, yang disunting dan disetujui sebelum apa pun dijalankan. Lihat [Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/).
+**Plan Studio**: Editor graf visual untuk memeriksa, memperkirakan, membandingkan, menyunting, dan menyetujui rencana serta playbook. Lihat [Mode rencana dan Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/).
 
-**Orkestrasi**: Permintaan besar yang dipecah agen menjadi rencana berisi tiket dan peran. Setelah seseorang menyetujui rencana itu, rencana tersebut dijalankan sebagai pipeline. Lihat [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/).
+**Orkestrasi**: Tujuan besar yang dipecah menjadi peran, sub-tiket, dan langkah sintesis. Persetujuan mengubahnya secara deterministik menjadi pipeline.
 
-**Pipeline**: Alur kerja berisi langkah-langkah (run agen, skrip, kondisi) yang didefinisikan sekali lalu dimulai secara manual, lewat pemicu, atau sesuai jadwal. Setiap awal adalah sebuah run. Lihat [Pipeline](/id-ID/panduan-pengguna/konsep/pipeline/).
+**Pipeline**: Alur kerja DAG yang dapat digunakan ulang berisi run agen, skrip, router, dan persetujuan, dipicu secara manual atau otomatis. Lihat [Tiket, pipeline, dan orkestrasi](/id-ID/panduan-pengguna/konsep/tiket/).
 
 ## Keamanan dan mesin
 
-**Kelas aksi**: Jenis efek sebuah panggilan alat, seperti menghapus berkas, mengirim perubahan, membuka pull request, atau berjalan di host. Pagar pengaman memutuskan per kelas apakah mengizinkannya, meminta izin terlebih dahulu, atau menolaknya. Lihat [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/).
+**Kelas tindakan**: Salah satu dari 18 kategori efek tertutup (seperti `gitPush` atau `fileDelete`) yang oleh pagar pengaman diizinkan, ditanyakan terlebih dahulu, atau ditolak. Lihat [Sandbox dan pagar pengaman](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/).
 
-**Persetujuan sementara**: Apa yang ditinggalkan **Setujui selama 8 jam** pada kartu persetujuan: tindakan sempit yang sama (sebuah cabang, folder, host, perintah, atau alat) diizinkan tanpa bertanya sampai kedaluwarsa. Anda mencabutnya di **Pengaturan → Ruang kerja → Izin agen**. Lihat [Mengonfigurasi pagar pengaman](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/).
+**Persetujuan permanen**: Aturan space yang sempit dan sementara, dibuat saat mengeklik **Setujui selama 8 jam** pada kartu persetujuan. Tidak pernah menimpa **Tolak**.
 
-**Pengatur otonomi**: Pengaturan per space, per agen: **Hanya usulkan**, **Bertindak dengan persetujuan**, atau **Bertindak bebas**. Pengaturan ini menyesuaikan pagar pengaman untuk agen tersebut di space itu. Lihat [Space](/id-ID/panduan-pengguna/panduan-praktis/space/).
+**Pengatur otonomi**: Pengaturan per pasangan (space, agen): **Default**, **Hanya usulkan**, **Bertindak dengan persetujuan**, atau **Bertindak bebas**.
 
-**Sandbox**: Pengurungan tingkat OS di sekitar perintah agen: Seatbelt di macOS, bubblewrap di Linux dan WSL2. Jika server tidak memilikinya, hanya run milik pemilik server yang dimulai. Lihat [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/).
+**Sandbox**: Pengurungan OS di sekitar perintah agen (Seatbelt di macOS, bubblewrap di Linux/WSL2). Tanpa sandbox, hanya run milik pemilik server yang dimulai.
 
-**Gateway run agen**: Endpoint server yang dilewati pengiriman perubahan ke GitHub oleh agen, serta pengambilan repositori miliknya sendiri. Gateway memeriksa setiap pengiriman terhadap pagar pengaman Anda dan mengirimkannya dengan token yang tidak pernah dipegang agen. Lihat [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/).
+**Gateway run agen**: Endpoint server yang menengahi pengambilan Git agen dan push GitHub, memeriksa pagar pengaman dengan token yang disimpan server.
 
-**Rig**: Mesin sekali pakai yang dikendalikan agen secara langsung, dan dapat Anda tonton atau ambil alih: browser, desktop Linux, emulator Android, iOS Simulator, atau terminal tertutup. Lihat [Rig dan lingkungan terisolasi](/id-ID/panduan-pengguna/konsep/rigs/).
+**Rig**: Mesin sekali pakai yang langsung dikendalikan agen (browser, desktop Linux, Android, iOS Simulator, atau VM terminal). Lihat [Rig (mesin sekali pakai)](/id-ID/panduan-pengguna/konsep/rigs/).
 
-**Lingkungan terisolasi**: Batas rig berbasis VM: kernel sendiri, disk sekali pakai, dan jaringan yang menolak secara default. Rig mobile bersifat sekali pakai, tetapi menggunakan jaringan host. Lihat [Rig dan lingkungan terisolasi](/id-ID/panduan-pengguna/konsep/rigs/).
+**Enclosure**: Batas terisolasi dari rig berbasis VM: kernel sendiri, disk sekali pakai, dan jaringan yang menolak secara default.
 
-**Lingkungan**: Definisi stack milik ruang kerja yang dapat dimulai oleh space untuk worktree-nya (layanan, proses, tugas, dan alat), di host atau dalam rig. Didefinisikan di **Pengaturan → Ruang kerja → Lingkungan**. Lihat [Referensi lingkungan](/id-ID/panduan-pengguna/referensi/lingkungan/).
+**Lingkungan**: Definisi ruang kerja untuk tumpukan yang berjalan per space (compose, CLI, proses, tugas, atau aplikasi desktop), di host atau di rig. Lihat [Referensi lingkungan dan rig](/id-ID/panduan-pengguna/referensi/lingkungan/).
 
 ## Mode kode
 
-**Mode kode**: alat `repl`, yang menjalankan skrip JavaScript yang memanggil alat lain milik run dan hanya mengembalikan yang dibutuhkan agen. Setiap run memilikinya ketika server dapat menjalankan skrip. **Pengaturan → Ruang kerja → Mode kode** menetapkan batasnya. Lihat [Mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/).
+**Mode kode**: Alat `repl` yang menjalankan skrip JavaScript terkunci untuk memanggil alat lain dan hanya mengembalikan apa yang dibutuhkan agen. Lihat [Konteks alat dan mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/).
 
-**Alat langsung**: Alat yang dipanggil run dengan namanya, dengan skemanya dalam setiap permintaan: alat berkas dan shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, dan verba milik mode. Lihat [Mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/).
+**Alat langsung**: Alat inti yang skemanya lengkap dikirim pada setiap permintaan (alat berkas dan shell, `ask_user`, `task`, `todo_write`, `search_memory`, `send_message`, verba mode).
 
-**Alat khusus skrip**: Alat di luar himpunan langsung yang hanya dijangkau run dari skrip, sehingga deskripsinya tidak pernah sampai ke model. Ketika server tidak dapat menjalankan skrip run, alat ini dimuat saat pertama kali dipakai. Lihat [Mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/).
+**Alat khusus skrip**: Alat yang hanya dijangkau dari dalam skrip `repl` saat mode kode tersedia (dimuat saat pertama kali digunakan jika tidak).
 
-**Panggilan bersarang**: panggilan alat yang dibuat skrip. Panggilan itu melewati filter mode, pagar pengaman, dan persetujuan yang sama dengan panggilan langsung. Lihat [Mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/).
+**Panggilan bersarang**: Pemanggilan alat yang dibuat di dalam skrip `repl`; melewati filter mode, pagar pengaman, dan prompt persetujuan yang sama seperti panggilan langsung.
 
-**Runner mode kode**: `cc_codemode`, program yang disertakan bersama server dan menjalankan satu skrip setelah mengunci dirinya sendiri. Server tidak akan mulai tanpanya. Lihat [Mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/).
+**Runner mode kode**: `cc_codemode`, proses bawaan yang mengeksekusi skrip `repl` di dalam kuncian OS.
 
-**Eksekusi kode**: Rekam satu skrip: sumbernya, keluarannya, batasnya, dan setiap panggilan alat yang dibuatnya, tercantum di **Observabilitas → Eksekusi kode**. Lihat [Observabilitas](/id-ID/panduan-pengguna/panduan-praktis/observabilitas/).
+**Eksekusi kode**: Entri audit yang tercatat untuk satu skrip `repl` di bawah **Observabilitas → Eksekusi kode**.
 
 ## Pull request dan tinjauan
 
-**Kotak masuk**: Halaman awal ruang kerja: pull request menurut posisinya dalam tinjauan, ditambah apa pun yang menunggu Anda. Lihat [Memilah kotak masuk](/id-ID/panduan-pengguna/panduan-praktis/triage-kotak-masuk/).
+**Kotak masuk**: Tampilan landing ruang kerja yang mengelompokkan persetujuan tertunda, masalah sinkronisasi, tujuan, dan pull request yang memerlukan perhatian. Lihat [Kotak masuk, notifikasi, dan newsfeed](/id-ID/panduan-pengguna/panduan-praktis/triage-kotak-masuk/).
 
-**Space tinjauan**: Satu space di balik tinjauan AI sebuah pull request, di-checkout pada head pull request. Setiap peninjau mencatat temuannya di sana. Lihat [Tinjauan AI](/id-ID/panduan-pengguna/konsep/tinjauan-ai/#satu-space-tinjauan-per-pr).
+**Space tinjauan**: Space terisolasi di balik tinjauan AI sebuah PR, di-checkout pada commit head PR. Lihat [Tinjauan AI pull request](/id-ID/panduan-pengguna/konsep/tinjauan-ai/).
 
-**Temuan**: Satu isu yang dicatat oleh peninjau AI (disimpan sebagai node tinjauan), dengan jenis, tingkat keparahan, berkas dan baris, tingkat keyakinan, dan opsional sebuah perbaikan. Keputusan dihitung dari temuan, bukan dari prosa. Lihat [Tinjauan AI](/id-ID/panduan-pengguna/konsep/tinjauan-ai/#node-tinjauan-temuan-sebagai-data-bukan-prosa).
+**Temuan**: Masalah terstruktur yang dicatat oleh peninjau AI (review node) dengan jenis, tingkat keparahan, lokasi, tingkat keyakinan, dan perbaikan opsional.
 
-**Tingkat keparahan**: Seberapa penting sebuah temuan: **Kritis**, **Besar**, **Kecil**, **Ringan**, atau **Info**. Alat menerimanya sebagai prioritas dari `P0` (Kritis) sampai `P3` (Ringan dan Info). Lihat [Tinjauan AI](/id-ID/panduan-pengguna/konsep/tinjauan-ai/#putusan).
+**Tingkat keparahan**: Bobot temuan: **Kritis** (`P0`), **Besar** (`P1`), **Kecil** (`P2`), **Ringan** (`P3`), atau **Info** (`P3`).
 
-**Siap konsensus**: Temuan yang telah dikonfirmasi peninjau lain. Agen tidak dapat mengonfirmasi temuannya sendiri. Lihat [Tinjauan AI](/id-ID/panduan-pengguna/konsep/tinjauan-ai/#konsensus-sesama-peninjau).
+**Siap konsensus**: Temuan yang dikonfirmasi oleh peninjau sejawat (agen tidak dapat mengonfirmasi temuannya sendiri).
 
-**Tingkat tinjauan**: Seberapa menyeluruh sebuah tinjauan berjalan: `light` (satu peninjau), `balanced` (bawaan), atau `thorough` (setiap peninjau, tanpa ada yang diturunkan). Tingkat ini tidak pernah menghapus temuan. Lihat [Tinjauan AI](/id-ID/panduan-pengguna/konsep/tinjauan-ai/#tingkat-tinjauan).
+**Tingkat tinjauan**: Ketelitian tinjauan AI: `light`, `balanced` (bawaan), atau `thorough`. Tidak pernah menghapus temuan.
 
-**Sumbu tinjauan**: Satu jalur penilaian sebuah tinjauan: kebenaran, keamanan, celah pengujian, performa, visual, atau kontrak API. Sumbu bergerbang yang gagal hanya dapat membuat keputusan menjadi lebih berat. Lihat [Tinjauan AI](/id-ID/panduan-pengguna/konsep/tinjauan-ai/#sumbu-tinjauan-dan-gerbang).
+**Sumbu tinjauan**: Jalur penilaian dalam tinjauan AI: kebenaran, keamanan, celah pengujian, performa, visual, atau kontrak API.
 
-**Keputusan**: Hasil tinjauan: **Ship**, **Hold**, atau **Block**. Temuan kritis dengan keyakinan 70% atau lebih akan memblokir; temuan kritis atau besar lainnya menahan. Lihat [Tinjauan AI](/id-ID/panduan-pengguna/konsep/tinjauan-ai/#putusan).
+**Vonis**: Hasil tinjauan AI: **Ship**, **Hold**, atau **Block**.
 
 ## Tiket, rapat, dan kalender
 
-**Tiket**: Satu unit kerja, lokal atau disinkronkan dengan Linear, GitHub Issues, Jira Cloud, atau ClickUp, dengan hierarki, tautan, dan penerima yang bisa berupa orang, agen, atau tim. Lihat [Tiket](/id-ID/panduan-pengguna/konsep/tiket/).
+**Tiket**: Unit kerja yang dilacak (lokal atau disinkronkan dengan Linear) dengan hierarki, relasi, dan penerima. Lihat [Tiket dan proyek](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/).
 
-**Proyek**: Kelompok tiket lokal dengan ikhtisar dan kemajuannya sendiri. Proyek tidak disinkronkan ke vendor tiket mana pun. Lihat [Proyek](/id-ID/panduan-pengguna/panduan-praktis/proyek/).
+**Proyek**: Pengelompokan tiket yang hanya lokal, dengan bilah progres penyelesaian.
 
-**Rapat**: Rekaman yang ditranskripsikan di mesin Anda, dengan pembicara yang dibedakan satu sama lain, serta ringkasan catatan, item tindak lanjut, dan keputusan. Lihat [Rapat](/id-ID/panduan-pengguna/konsep/rapat/).
+**Rapat**: Panggilan yang direkam dan ditranskripsikan secara lokal, dengan label pembicara, catatan, item tindak lanjut, dan keputusan. Lihat [Rapat dan kalender](/id-ID/panduan-pengguna/konsep/rapat/).
 
-**Profil suara**: Suara tersimpan yang mengenali seorang pembicara di seluruh rekaman dalam satu ruang kerja. Lihat [Rapat](/id-ID/panduan-pengguna/konsep/rapat/).
+**Profil suara**: Voiceprint tersimpan yang mengenali pembicara di seluruh rapat dalam satu ruang kerja.
 
-**Acara kalender**: Entri yang disinkronkan dari Google Calendar yang terhubung. Rapat adalah rekaman; acara adalah janji temu yang mungkin menjadi bagiannya. Lihat [Kalender](/id-ID/panduan-pengguna/konsep/kalender/).
+**Acara kalender**: Janji yang disinkronkan dari Google Calendar (dapat ditautkan ke rekaman rapat).
 
 ## Klien dan deployment
 
-**cc_server**: Server tanpa antarmuka yang memiliki data dan menjalankan agen, pipeline, serta segala hal lainnya. Aplikasi desktop, web, dan ponsel hanya menampilkan apa yang disajikannya. Lihat [Arsitektur](/id-ID/panduan-pengguna/konsep/arsitektur/).
+**cc_server**: Server headless yang memiliki semua basis data, kredensial, dan eksekusi agen. Lihat [Arsitektur dan penerapan](/id-ID/panduan-pengguna/konsep/arsitektur/).
 
-**Aplikasi desktop**: Aplikasi untuk macOS, Windows, dan Linux. Aplikasi ini menjalankan server sendiri atau terhubung ke server di tempat lain. Lihat [Aplikasi desktop](/id-ID/panduan-pengguna/panduan-praktis/aplikasi-desktop/).
+**Aplikasi desktop**: Klien native untuk macOS, Windows, dan Linux. Dapat menjalankan `cc_server` secara lokal atau terhubung dari jarak jauh.
 
-**Aplikasi ponsel**: Klien ponsel yang dipasangkan dengan server Anda menggunakan kode QR. Klien ini menjangkau server secara langsung atau melalui relay yang tersegel ujung-ke-ujung, dan dapat melakukan lebih sedikit daripada aplikasi desktop. Lihat [Menggunakan ponsel Anda](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/).
+**Aplikasi ponsel**: Aplikasi web Remote yang dipasangkan untuk persetujuan, chat, tiket, dan PR di ponsel (tanpa terminal, editor, atau rig). Lihat [Aplikasi ponsel dan pemasangan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/).
 
-**Relay**: Perantara yang membawa lalu lintas perangkat yang dipasangkan saat perangkat itu tidak dapat menjangkau server secara langsung. Relay hanya meneruskan frame tersegel dan tidak dapat membacanya. Lihat [Kendali jarak jauh](/id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh/).
+**Relay**: Broker cadangan yang meneruskan lalu lintas terenkripsi ujung-ke-ujung antara ponsel yang dipasangkan dan server tanpa membaca teks biasa.
 
-**Fleet worker**: `cc_worker`, mesin yang mengambil job dari server dan menjalankannya. Ia tidak menyimpan data sendiri. Lihat [Menjalankan fleet worker](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pekerja-fleet/).
+**Worker fleet**: `cc_worker`, pelaksana tanpa status yang menyewa job dari `cc_server`.
 
-**Control Center Connect**: Layanan opsional yang menjalankan proses masuk penyedia (GitHub, Google, Linear, Slack) untuk server yang tidak mendaftarkan app mereka sendiri: dihosting oleh Control Center, dihosting sendiri, atau dimatikan. Layanan ini tidak pernah melihat isi repositori. Lihat [Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/).
+**Control Center Connect**: Proxy OAuth opsional yang menangani proses masuk penyedia (GitHub, Google, Linear, Slack) tanpa mengekspos kode repositori. Lihat [Referensi Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/).
 
-**Jalur proses masuk**: Proses masuk peramban satu penyedia: `github`, `google`, `linear`, `linear_app`, atau `slack`. Jalur ini berjalan di app Anda sendiri atau di Connect, sesuai pilihan, dan tidak pernah beralih ke yang lain. Lihat [Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/).
+**Jalur proses masuk**: Alur proses masuk browser untuk satu penyedia: `github`, `google`, `linear`, `linear_app`, atau `slack`.
 
-**ID pemasangan**: Identitas sebuah server terhadap satu Connect, yang mengizinkan server berdasarkan ID ini. Memutar kunci instalasi server mengubah ID ini dan mengeluarkan semua orang dari Connect. Lihat [Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/).
+**Id instalasi**: Identitas sebuah server terhadap Connect, diturunkan dari kunci instalasinya.
 
-**Suite eval**: Pengujian perilaku agen milik ruang kerja: sebuah prompt, agen dan mode sasaran, serta penilai. Lima suite pemula disertakan di setiap ruang kerja; **Observabilitas → Kualitas** mencantumkannya. Lihat [Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/).
+**Suite evaluasi**: Definisi pengujian agen ruang kerja dengan prompt, mode, fixture opsional, dan penilai. Lihat [Evaluasi dan kualitas](/id-ID/panduan-pengguna/konsep/evaluasi-dan-kualitas/).
 
 ## Lihat juga
 
-- [Peta rute](/id-ID/panduan-pengguna/referensi/peta-rute/)
-- [Arsitektur](/id-ID/panduan-pengguna/konsep/arsitektur/)
-- [Ruang kerja](/id-ID/panduan-pengguna/konsep/ruang-kerja/)
-- [Peristiwa domain](/id-ID/panduan-pengguna/referensi/peristiwa-domain/)
+- [Perintah slash, pintasan, dan rute](/id-ID/panduan-pengguna/referensi/perintah-slash/)
+- [Arsitektur dan penerapan](/id-ID/panduan-pengguna/konsep/arsitektur/)
+- [Ruang kerja dan multiplayer](/id-ID/panduan-pengguna/konsep/ruang-kerja/)

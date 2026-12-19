@@ -1,25 +1,15 @@
 ---
-title: Chạy máy chủ không giao diện
-description: Chạy nhị phân headless `cc_server` hoặc ảnh Docker của nó, ghép nối một máy khách với nó và làm cho nó truy cập được.
-dateModified: 2026-11-08
+title: Tự chạy máy chủ và fleet worker
+description: Chạy cc_server bằng Docker hoặc tệp nhị phân, ghép nối và kết nối các client desktop và web, rồi tùy chọn gắn các bộ thực thi fleet cc_worker.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-khong-giao-dien
-sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
+sourceHash: 375a89ad3f83ba91bdf165709e5a527cbaa53f18
 ---
 
-Chạy `cc_server` trên một máy luôn bật, rồi kết nối tới nó từ máy tính, trình duyệt hoặc điện thoại của bạn. Máy chủ chạy không giao diện trên macOS, Linux hoặc Windows.
+Chạy `cc_server` trên một máy luôn bật để agent tiếp tục chạy khi laptop của bạn ngủ và đồng đội dùng chung một máy chủ. Kết nối từ ứng dụng desktop, trình duyệt ([app.usectrl.dev](https://app.usectrl.dev)), hoặc điện thoại.
 
-## Chạy trong Docker (các ảnh dựng sẵn)
+## Chạy bằng Docker (khuyến nghị)
 
-Mỗi bản phát hành công bố một bộ ngăn xếp tự lưu trữ gồm bốn ảnh GHCR — backend, hai máy khách mỏng tĩnh và bộ chuyển tiếp ghép nối tùy chọn — cùng dịch vụ đăng nhập `cc-connect` tùy chọn ([Chạy máy chủ Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-connect/)). Một bản cài đặt tự lưu trữ không cần checkout mã nguồn. Hãy ghim một thẻ phiên bản (`ghcr.io/samuelalev/<image>:0.0.20`) hoặc dùng `latest`.
-
-| Ảnh                                               | Là gì                                        | Cổng công bố     |
-| ------------------------------------------------- | -------------------------------------------- | ---------------- |
-| `ghcr.io/samuelalev/cc-server`                    | Backend: cơ sở dữ liệu, agent, MCP, webhook  | `-p 9030:9030`   |
-| `ghcr.io/samuelalev/cc-webapp`           | Máy khách web (nginx tĩnh)                   | `-p 8080:8080`  |
-| `ghcr.io/samuelalev/cc-remote`        | PWA đồng hành trên điện thoại (nginx tĩnh)   | `-p 8081:8080`  |
-| `ghcr.io/samuelalev/cc-signaling-server`     | Bộ chuyển tiếp kết nối đã mã hóa (tùy chọn)  | `-p 8788:8788`   |
-
-Toàn bộ ngăn xếp dưới dạng một tệp compose:
+Ghim một thẻ phiên bản (ví dụ `:0.0.20`) hoặc dùng `:latest`. Toàn bộ trạng thái nằm trong `/data`.
 
 ```yaml
 services:
@@ -36,7 +26,7 @@ services:
     image: ghcr.io/samuelalev/cc-remote:latest
     ports: ["8081:8080"]
     restart: unless-stopped
-  signaling:
+  signaling: # optional fallback relay when clients cannot reach server directly
     image: ghcr.io/samuelalev/cc-signaling-server:latest
     ports: ["8788:8788"]
     restart: unless-stopped
@@ -45,152 +35,80 @@ volumes:
   cc_data:
 ```
 
-Trước khi bạn để lộ bất kỳ phần nào trong số này ra ngoài loopback:
-
-- **Ảnh `cc-server` đi kèm `CC_SERVER_INSECURE=1`** để nó có thể gắn vào `0.0.0.0`.
-  Hãy đặt một reverse proxy kết thúc TLS (Caddy, Traefik, nginx hoặc Cloudflare Tunnel) phía trước, hoặc gắn một chứng chỉ, đặt `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` và bỏ đặt `CC_SERVER_INSECURE`. Mọi cờ đều có một biến môi trường mà bạn có thể đặt bằng `docker run -e …` hoặc `environment:`.
-  Trên một nền tảng có đưa `PORT` vào (Render, Fly), ảnh sẽ lắng nghe trên cổng đó.
-- **`/data` là trạng thái duy nhất.** Sao lưu volume và container có thể bỏ đi.
-- **Bí mật nhà cung cấp đặt trong `.env` được gắn vào, không bao giờ qua `-e`.** Máy chủ
-  từ chối khởi động khi `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`,
-  `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` hoặc `SLACK_*SECRET*` có trong môi trường
-  tiến trình của nó. Hãy gắn tệp ở chế độ chỉ đọc tại `/app/bin/.env`
-  (`-v /secure/cc.env:/app/bin/.env:ro`), hoặc cấu hình các ứng dụng trong Cài đặt.
-- **Ghép nối một máy khách từ bên trong ảnh** trước kết nối đầu tiên (xem [Ghép nối một máy khách](#ghép-nối-một-máy-khách)):
-
+**Trước khi mở ra ngoài loopback:**
+- Đặt một reverse proxy TLS (Caddy, Traefik, nginx, Cloudflare Tunnel) phía trước, **hoặc** gắn chứng chỉ (`CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`) và bỏ đặt `CC_SERVER_INSECURE`.
+- Giữ bí mật nhà cung cấp (`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, `SLACK_*SECRET*`) trong `/app/bin/.env` gắn ở chế độ chỉ đọc, **không bao giờ** dùng `-e` (máy chủ từ chối khởi động nếu chúng được export trong môi trường của nó).
+- Ghép nối client đầu tiên của bạn:
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **Relay tín hiệu là phương án dự phòng.** Điện thoại dùng một đường trực tiếp (LAN, tailnet hoặc `wss://`) khi đường đó truy cập được. Hãy bỏ qua relay nếu các máy khách của bạn luôn truy cập máy chủ trực tiếp.
+## Chạy tệp nhị phân và khởi động máy chủ
 
-## Xây dựng từ mã nguồn
-
-Bạn cần [SDK Dart](https://dart.dev/get-dart) thông qua [fvm](https://fvm.app), kho mã này, và bộ công cụ native mà script staging yêu cầu (Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake và một trình biên dịch C++). Từ thư mục gốc của kho mã:
+Tải một gói độc lập ([Cài đặt](/vi-VN/so-tay/cai-dat/)) hoặc build từ mã nguồn (`scripts/natives/build_natives.sh && scripts/build_server.sh`).
 
 ```bash
-scripts/natives/build_natives.sh
-scripts/build_server.sh
-```
-
-Các thư viện native là bắt buộc: một máy chủ được build mà không có chúng sẽ từ chối khởi động và nêu tên thư viện còn thiếu. Hãy dùng `scripts/build_server.sh` thay vì `dart build cli` trơn, vì lệnh đó bỏ sót các công cụ media mà máy chủ cần. Tệp thực thi nằm tại `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`; các lệnh dưới đây giả định thư mục đó nằm trên `PATH` của bạn. Một [gói lưu trữ máy chủ độc lập dựng sẵn](/vi-VN/so-tay/cai-dat/#máy-chủ-độc-lập) cũng hoạt động theo cách tương tự.
-
-## Ghép nối một máy khách
-
-Một thư mục dữ liệu mới không có thiết bị nào được ghép nối, nên hãy tạo một thiết bị bằng lệnh con `pair`. Lệnh này có thể chạy trước lần khởi động đầu tiên hoặc với một máy chủ đang chạy:
-
-```bash
+# Mint a pairing key (30-day expiry; add --host <ip/dns> --client-url https://app.usectrl.dev for a web QR)
 cc_server pair --data-dir ./data --port 9030
-```
 
-Nó in ra ba giá trị để dán vào biểu mẫu kết nối của máy khách:
-
-```
-Connect a thin client (paste into its connect form):
-  Server      ws://localhost:9030/rpc
-  Device id   web-client
-  Pairing key <a freshly generated key>
-```
-
-Truyền `--host` với địa chỉ mà máy khác sẽ kết nối tới, vì `localhost` không truy cập được từ đó. Với `--client-url`, nó cũng in một mã QR trên terminal để mở máy khách web với các trường đã điền sẵn:
-
-```bash
-cc_server pair --data-dir ./data --port 9030 \
-  --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
-```
-
-Thiết bị thuộc về chủ máy chủ. Việc ghép nối không bao giờ tạo không gian làm việc: máy khách của chủ sở hữu sẽ tạo không gian đầu tiên trong quá trình thiết lập ban đầu. Thông tin xác thực hết hạn sau 30 ngày; chạy `pair` lại với cùng `--device` để cấp một cái mới. Mọi cờ của `pair` đều có trong [tài liệu tham chiếu CLI](/vi-VN/so-tay/tham-chieu/cli-cc-server/#pair).
-
-:::caution[Mã QR này không phải mã QR cho điện thoại]
-`--client-url` tạo một liên kết cho **máy khách web**. Ứng dụng điện thoại **Remote** cần một mã QR được tạo từ **Cài đặt → Bạn → Thiết bị của bạn** trong một máy khách đang chạy. Xem [Ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/).
-:::
-
-Giữ khóa ghép nối bí mật. Ở lần kết nối đầu tiên, hãy đối chiếu dấu vân tay của máy chủ với một nguồn đáng tin cậy; một máy khách sẽ từ chối một máy chủ có danh tính sau này thay đổi, nên hãy ghép nối lại qua một kênh đáng tin cậy nếu bạn thay máy chủ.
-
-## Khởi động máy chủ
-
-Trên loopback, đó là tất cả những gì một máy khách trên cùng máy cần:
-
-```bash
+# Local loopback only
 cc_server --data-dir ./data --port 9030
-```
 
-Để với tới nó từ máy khác, hãy bind mọi giao diện. Một bind không phải loopback mà
-không có TLS sẽ **bị từ chối ngay khi khởi động** (`Refusing to bind non-loopback address … without TLS`), nên hãy cung cấp một chứng chỉ:
-
-```bash
+# Public with TLS (non-loopback refuses to start without TLS or --insecure)
 cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
-```
 
-Hoặc kết thúc TLS trong một reverse proxy trên một mạng đáng tin cậy và khởi động máy chủ với `--insecure` phía sau nó:
-
-```bash
+# Behind a TLS-terminating reverse proxy
 cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` chỉ ảnh hưởng tới listener bên ngoài: phiên của máy khách luôn được mã hóa đầu cuối. Đứng sau proxy, NAT hoặc tunnel, hãy đặt `--public-url` thành địa chỉ mà máy khách kết nối tới; mặc định là bind cục bộ. Với một tunnel do chính máy chủ quản lý, xem `--tunnel` trong [tài liệu tham chiếu CLI](/vi-VN/so-tay/tham-chieu/cli-cc-server/#khả-năng-với-tới-và-tls), hoặc bật **Chia sẻ máy chủ này** trong **Cài đặt → Máy chủ → Kết nối & trạng thái**.
+Dùng `DART_VM_OPTIONS=--new_gen_semi_max_size=8` dưới systemd/launchd để giữ RAM khi nhàn rỗi ở mức thấp. Kiểm tra dòng khởi động `cc_server exposure:` để xem `bind`, `tls`, `relay`, `tunnel`, `owner`, và `sandbox=native|off|unavailable`.
 
-Máy chủ chạy cho tới khi nhận `SIGINT`/`SIGTERM`. Hãy đặt nó dưới systemd hoặc launchd với `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, giúp giảm bộ nhớ khi rảnh.
+- **Lựa chọn đăng nhập:** chạy `cc_server connect status|enable --url …|disable` hoặc đặt `CC_CONNECT_URL` (`hosted`, `off`, hoặc URL).
+- **Origin web:** nếu tự chạy `cc-webapp`, thêm origin của nó vào `--allowed-origins` (mặc định là `https://app.usectrl.dev` + loopback).
+- **Endpoint:** `GET /healthz` là công khai; `POST /mcp` và `GET /sse` luôn yêu cầu `Authorization: Bearer <token>`.
 
-### Đọc các dòng khởi động
+## Kết nối client desktop hoặc web
 
-Dòng bắt đầu bằng `cc_server exposure:` cho biết máy chủ có thể được truy cập tới đâu (`bind`, `tls`, `relay`, `tunnel`), liệu có ghi nhận chủ sở hữu máy chủ hay không (`owner`) và cách các agent chạy trên máy này (`sandbox`):
+- **Ứng dụng desktop hoặc web mới:** nhấp **Kết nối tới máy chủ**, nhập URL `ws(s)://…/rpc` cùng với **mã mời** hoặc **id thiết bị + khóa ghép nối** (trong **Dùng khóa ghép nối**). Hoặc dùng **Dán liên kết ghép nối** (xem trước máy chủ trước khi kết nối).
+- **Thêm / chuyển máy chủ trên desktop:** mở **Cài đặt → Máy chủ → Kết nối & trạng thái → Thêm máy chủ** (bao gồm dò tìm LAN/tailnet), rồi nhấp **Chuyển** (trực tiếp, không cần khởi động lại).
 
-- `sandbox=native`: mọi lượt chạy agent đều được bọc trong sandbox của hệ điều hành.
-- `sandbox=off`: bạn đã khởi động máy chủ với `--sandbox off`, nên mọi agent của thành
-  viên đều chạy không bị giới hạn trên máy này.
-- `sandbox=unavailable`: máy không có backend sandbox (Windows, hoặc Linux không có
-  `bwrap` và `socat`), nên chỉ các lượt chạy agent mà chủ sở hữu máy chủ chịu trách nhiệm
-  mới được khởi động. Lượt chạy của những người khác bị từ chối với thông báo "Máy chủ này
-  không có sandbox, nên chỉ chủ sở hữu của nó mới có thể chạy agent ở đây."
+:::note[Lỗi kết nối thường gặp]
+- **Trình duyệt bị chặn:** thêm origin của nó vào `--allowed-origins`.
+- **Danh tính máy chủ đã thay đổi:** client ghim dấu vân tay của máy chủ; hãy xác minh qua kênh khác trước khi ghép nối lại.
+- **Cổng đang được dùng:** dừng mọi máy chủ desktop cục bộ hoặc truyền một `--port` khác.
+- **Không phải thành viên của không gian làm việc này:** hãy nhờ quản trị viên không gian làm việc gửi lời mời.
+:::
 
-Xem [Cấu hình chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/#kiểm-tra-xem-các-lượt-chạy-agent-của-bạn-có-được-sandbox-không).
+## Gắn một fleet worker (`cc_worker`)
 
-## Kết nối một máy khách
+Fleet worker thực thi các job được thuê mà không giữ trạng thái bền vững. Build từ cùng bản phát hành với `cc_server`:
 
-- **Ứng dụng máy tính**: trên màn hình lần chạy đầu tiên, nhấp vào **Kết nối tới máy chủ**, hoặc thêm máy chủ sau tại **Cài đặt → Máy chủ → Kết nối & trạng thái**. Xem [Kết nối máy chủ từ xa](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-tu-xa/).
-- **Máy khách web**: mở [app.usectrl.dev](https://app.usectrl.dev) (hoặc bản sao bản dựng web của riêng bạn), nhấp vào **Kết nối tới máy chủ**, rồi nhập URL máy chủ và, trong **Dùng khóa ghép nối**, id thiết bị và khóa ghép nối.
-- **Điện thoại**: ghép nối ứng dụng **Remote** từ một máy khách đang chạy. Xem [Ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/).
+:::note[Phạm vi hiện tại]
+Việc gửi agent thông thường không dùng fleet worker. Worker chạy `CC_JOB_COMMAND` của job `agentRun` (không có sandbox) trong một bản sao mới; `pipelineStep`, `codeIndex` và `goldenRender` chỉ chạy một thăm dò `git`; `benchmark` và `evalBatch` không được hỗ trợ.
+:::
 
-`cc_server` không phục vụ gói web nào (`GET /` trả về 404). Hãy tự lưu trữ máy khách web trên bất kỳ máy HTTPS nào (ảnh `cc-webapp` làm việc này) và thêm origin của nó vào `--allowed-origins`; mặc định chỉ cho phép `https://app.usectrl.dev`, cùng với loopback. Nếu bạn tự build gói web thay vì dùng `scripts/build_web.sh`, hãy đưa các tệp tài nguyên của trình chỉnh sửa vào sau đó bằng `node tool/stage_resource_assets.mjs build/web`.
-
-## Chọn cách người dùng đăng nhập
-
-Máy khách đầu tiên kết nối với tư cách chủ máy chủ sẽ được hỏi cách máy chủ này đăng nhập
-người dùng vào GitHub, Google Calendar và Linear: **Dùng ứng dụng của Control Center**,
-**Dùng ứng dụng của riêng tôi**, hoặc **Dùng máy chủ Connect tùy chỉnh**. Từ terminal, cùng
-lựa chọn đó là:
-
-```bash
-cc_server connect status --data-dir ./data
-cc_server connect enable --url https://connect.example.com --data-dir ./data
-cc_server connect disable --data-dir ./data
-```
-
-`CC_CONNECT_URL` (`hosted`, `off` hoặc một URL) trong môi trường hoặc `.env` của máy chủ thay vào đó sẽ khóa lựa chọn. Với **Dùng ứng dụng của riêng tôi**, hãy đăng ký từng nhà cung cấp trong **Cài đặt → Máy chủ → Đăng nhập một lần → Ứng dụng nhà cung cấp**; **Tạo ứng dụng GitHub của tôi** thiết lập GitHub chỉ trong một bước. Xem [Tạo GitHub App](/vi-VN/so-tay/huong-dan-thuc-hanh/github-app/) và [Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/).
-
-Đăng nhập qua Connect không cần địa chỉ công khai. Đăng nhập qua ứng dụng riêng của máy chủ đưa trình duyệt quay về máy chủ, nên hãy đặt `--public-url` thành một địa chỉ mà trình duyệt của người dùng có thể truy cập. Quản trị viên không gian làm việc có thể ghi đè lựa chọn cho một không gian làm việc trong **Cài đặt → Không gian làm việc → Tích hợp**.
-
-## Trước khi mở cổng
-
-- **MCP cần token của nó.** Mọi yêu cầu tới `POST /mcp` hoặc `GET /sse`, kể cả từ loopback, phải gửi `Authorization: Bearer <token>`. Chủ sở hữu máy chủ đọc và xoay vòng token trong **Cài đặt → Máy chủ → Máy chủ MCP**. Xem [Dùng máy chủ MCP](/vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp/).
-- **`GET /healthz` là công khai.** Nó báo cho bất kỳ ai có thể truy cập cổng về id, tên, dấu vân tay danh tính và phiên bản của máy chủ.
-
-Mọi cờ, biến môi trường và lệnh con đều có trong [tài liệu tham chiếu CLI của `cc_server`](/vi-VN/so-tay/tham-chieu/cli-cc-server/). Cờ không xác định bị bỏ qua âm thầm, nên hãy kiểm tra các dòng khởi động khi một cờ dường như không có tác dụng.
+1. **Build:** `cd apps/cc_worker && fvm dart build cli` (tệp nhị phân tại `build/cli/<os_arch>/bundle/bin/cc_worker`).
+2. **Ghép nối:** `cc_server pair --data-dir <dir> --device my-worker --label "Build box"` và lưu khóa vào một tệp có quyền hạn chế.
+3. **Chạy:**
+   ```bash
+   ./build/cli/<os_arch>/bundle/bin/cc_worker \
+     --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
+   ```
+   Các cờ tùy chọn: `--name`, `--max-jobs <n>` (mặc định `4`), `CC_WORKER_CACHE` cho thư mục bản sao.
+4. **Quản lý:** mở **Giám sát → Trực tiếp → Worker** để **Ngừng nhận**, **Tiếp tục**, **Thu hồi**, hoặc **Xóa** worker và kiểm tra **Công việc**.
 
 ## Hướng dẫn liên quan
 
-- [Kết nối máy chủ từ xa](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-tu-xa/)
-- [Ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/)
-- [Chạy một worker đội máy](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-worker-doi-may/)
+- [Ứng dụng điện thoại và ghép nối thiết bị](/vi-VN/so-tay/huong-dan-thuc-hanh/ghep-noi-thiet-bi/)
 - [Sao lưu và khôi phục](/vi-VN/so-tay/huong-dan-thuc-hanh/sao-luu-va-khoi-phuc/)
-- [Chạy máy chủ Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-connect/)
+- [Tự lưu trữ Control Center Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-connect/)
+- [Kết nối client và máy chủ MCP](/vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp/)
 
 ## Khái niệm liên quan
 
-- [Triển khai và máy khách](/vi-VN/so-tay/khai-niem/trien-khai/)
-- [Điều khiển từ xa và di động](/vi-VN/so-tay/khai-niem/dieu-khien-tu-xa/)
+- [Kiến trúc và triển khai](/vi-VN/so-tay/khai-niem/kien-truc/)
+- [Tài liệu tham chiếu CLI và sao lưu cc_server](/vi-VN/so-tay/tham-chieu/cli-cc-server/)

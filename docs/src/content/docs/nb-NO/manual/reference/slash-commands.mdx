@@ -1,145 +1,89 @@
 ---
-title: Skråstrekkommandoer
-description: Alle kommandoene du kan skrive i skrivefeltet, hva de gjør, og hvor de kjører.
+title: Skråstrekkommandoer, snarveier og ruter
+description: Kommandoer med skråstrek i komponisten, magiske nøkkelord, tastatursnarveier, tilgjengelighetsmerknader og hver app-URL-rute.
 slug: nb-NO/handbok/referanse/skrastrekkommandoer
-sourceHash: 7977f0497d72a5cdd5477b104edb4a395ba3e9a5
+sourceHash: aca0a5bd59de364472e465fbf3b3fb7b3084a823
 ---
 
-Kommandoer du skriver i skrivefeltet til et område. De faller i tre grupper etter hvor de virker, og forskjellen betyr noe: en **lokal** kommando reiser aldri som en melding, så den verken vises i transkriptet eller når fram til en agent.
+## Skråstrekkommandoer
 
-| Hvor den kjører | Hva det betyr |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Lokal**     | Håndteres i klienten (eller en klientinitiert serveroperasjon). Kommandoen reiser aldri som en melding, så ingen agent ser den. |
-| **Sidekall**  | Ett modellkall på serversiden om samtalen. Samtalen endres ikke. |
-| **Utsending** | Setter en modus eller et direktiv for kjøringen meldingen starter. |
+**Lokal** kjører i klienten (ingen agent ser den); **Side** kjører ett skrivebeskyttet modellkall uten å endre historikken; **Utsending** setter modus og direktiver for kjøringen.
 
----
+| Kommando | Omfang | Hva den gjør |
+| --- | --- | --- |
+| `/plan [request]` | Lokal → utsending | Bytt samtalen til skrivebeskyttet **Plan**-modus (valgfri prompt kjøres med én gang) |
+| `/goal [flags] <objective>` | Utsending | Start et varig mål (`--budget`, `--max`, `--days`, `--check`, `--checker`, `--fresh`, `--unattended wait\|assume`; ren tekst åpner intervju). Pause og stopp finnes på målkortet, ikke som skråstrekkommandoer |
+| `/loop [every <interval>] [flags] <prompt>` | Utsending | Planlegg en gjentakende vekking som starter nå (minst 60 s; utelat `every` for selvstyrt 1–60 min). Flagg: `--max`, `--days` (standard 30), `--budget` |
+| `/schedule <when> [flags] <prompt>` | Utsending | Planlegg en senere vekking (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Samme flagg som `/loop` |
+| `/refine` | Utsending | Kort skrivebeskyttet gjennomgang som foreslår forbedringer under **Minne → Forbedringer** (maks 1 per 20 min per samtale) |
+| `/vibe [task]` | Utsending (innebygd) | Direktørmodus: skrivebeskyttede verktøy + 5 arbeider-verb som starter parallelle redigerere |
+| `/compact` | Lokal → server | Oppsummer eldre historikk til komprimert kontekst (vent til svaret er ferdig) |
+| `/shake [tool_output\|images\|all]` | Lokal → server | Dropp gamle verktøyutdata og skjermbilder uten modellkall (standard `tool_output`) |
+| `/context [agent]` | Lokal | Åpner kontekstutforskeren (`Context · <name>`) som viser tokenkostnad per lag |
+| `/handoff [focus]` | Sidespor | Lag et overleveringsdokument for kaldstart |
+| `/btw <question>` | Sidespor | Svar på et sidespørsmål uten å legge det til i samtaleloggen |
+| `/tree` | Lokal | Åpne grennavigatoren for å fortsette fra eller forgrene fra en tidligere melding |
+| `/export` | Lokal | Lagre en selvstendig HTML-samtaleutskrift (`Documents/ControlCenter/exports/` eller nedlasting) |
+| `/dump` | Lokal | Kopier samtaleutskriften som Markdown til utklippstavlen (resonnement utelates) |
+| `/todo [subcommand]` | Lokal | Åpne eller administrer sjekkliste (`append`, `start`, `done`, `drop`/`rm`, `edit`, `copy`, `export`, `import`) |
+| `/skill:<name> [args]` | Utsending (innebygd) | Bruk en installert ferdighet for arbeidsområdet (eller `/skill:<repo>:<name>` for repo-ferdigheter) |
+| `/<custom> [args]` | Utsending (innebygd) | Kjør en Markdown-kommando under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` eller `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-## Styre en kjøring
+**Magiske nøkkelord (innebygd, små bokstaver utenfor kodeblokker):** `ultrathink` (maks resonneringsinnsats for svaret), `orchestrate` (parallell delegering + verifisering).
 
-### `/plan`
+## Hurtigtaster
 
-**Lokal → utsending.** Armer planmodus på samtalen: et fullt skrivebeskyttet worktree og en verktøyflate begrenset til `read`. En bar `/plan` bytter bare modus og reiser aldri som en melding; med en prompt er resten av linjen det som starter kjøringen.
+Trykk `?` i appen for jukselappen. `Cmd` = `⌘` på macOS, `Ctrl` på Windows/Linux. *(Nettlesere reserverer `Cmd/Ctrl` + `T`, `W`, `N`, `1–9`.)*
 
-### `/goal [flags] <objective>`
+| Omfang | Snarvei | Handling |
+| --- | --- | --- |
+| **Global** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | Kommandopalett / snarveisark / Innstillinger |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | Angre / gjør om (utenfor tekstfelt) |
+| | `Cmd/Ctrl+Shift+T` | Bytt tema (utenfor område- og PR-faner, der den gjenåpner en lukket fane) |
+| | `Cmd/Ctrl+Shift+Alt+F` | Slå fokusmodus av/på |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | Veksler / forrige / neste / arbeidsområde 1–9 |
+| **Innboks og PR-liste** | `F` / `R` / `Enter` | Filtermeny / oppfrisk (PR-listen) / åpne fokusert PR |
+| **PR-detalj og område** | `Cmd/Ctrl+P` / `W` / `Shift+T` | Gå til fil / lukk fane / gjenåpne lukket fane (opptil 20) |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | Åpne editor / veksle sidefelt / diktering / nytt område |
+| | `J` / `K` / `Enter` | Neste / forrige område eller send melding (skriveboks) |
+| **Diff-viser** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Neste / forrige fil / merk som sett / skjul / filliste / søk (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
+| **Velger for arbeidsområde** | `Cmd/Ctrl+N` / `Enter` | Nytt arbeidsområde / åpne valgt |
+| **Innstillinger** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Søk / neste / forrige side / ny agent eller repo / skann adaptere på nytt |
+| **Nyhetsstrøm** | `J` / `K` / `Enter` / `S` / `R` | Neste / forrige / åpne / bokmerke / oppdater |
+| **Profiler** | `R` / `/` / `Cmd/Ctrl+F` | Oppdater / fokuser søk |
 
-**Utsending.** Starter et varig mål: agenten arbeider med målet i segmenter, på tvers av omstarter, til serveren verifiserer at det er ferdig, en person lukker det, eller det når en grense. Se [Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/).
+**Tilgjengelighet:** full tastaturnavigasjon (Tab/piltaster/Home/End), `Escape` lukker menyer og dialoger, `Shift+F10` åpner kontekstmenyer, `F6` fokuserer nyeste varsel, redusert bevegelse og systemets tekststørrelse respekteres, tofingersveip tilbake/fremover på skrivebord.
 
-Å skrive `/goal` med tekst først åpner **objektivintervjuet** — en kort runde som spør etter suksesskriterier en evaluator kan avgjøre uten skjønn, sjekkene som må bestå, omfangsgrenser og stoppbetingelser, og deretter tilbyr en egen kontrollagent, nye segmenter og å svare på sine egne spørsmål. Hvert steg tilbyr **Hopp over og kjør som skrevet**.
+## Rutekart
 
-Flagg kan stå hvor som helst i meldingen: `--budget <dollars>` (målets budsjett, 50 som standard), `--max <N>` (et segmenttak), `--days <N>` (en frist), `--check "<command>"` (opptil 5), `--checker <agent>`, `--fresh` og `--unattended wait|assume`; [Start et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/#start-et-mål) forklarer hva hver gjør. Et ukjent eller gjentatt flagg avvises, og utkastet blir liggende i skriveboksen. Seksjonene `## Success criteria`, `## Boundaries`, `## Stop conditions` og `## Checks` blir målets kontrakt.
+**Uten prefiks:** `/splash`, `/onboarding`, `/workspaces`, `/workspaces/:workspaceId` (→ `/inbox`).
 
-`/goal pause`, `/goal resume` og `/goal drop` er ikke skråstrekkommandoer. Pause, fortsett og stopp finnes på målkortet i samtalens **Generelt**-panel og på målets fane.
+**Arbeidsområderuter** (under `/workspaces/:workspaceId`):
 
-### `/loop [every <interval>] [flags] <prompt>`
+| Sti | Parametere | Skjerm |
+| --- | --- | --- |
+| `/inbox` | — | Samlet innboks |
+| `/spaces`, `/spaces/:spaceId` | `?m=`, `?tab=` | Områder og dypkobling til melding eller fane |
+| `/documents`, `/mine`, `/shared`, `/trash`, `/:documentId` | — | Dokumenter og lerret |
+| `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Saker og prosjekter |
+| `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR-liste, skrivevindu, arbeidsbenk |
+| `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Pipeline-liste, oppstarter, kjøringsdetalj |
+| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
+| `/meetings`, `/record`, `/:meetingId` | — | Møteliste, opptaker, sammendrag |
+| `/calendar`, `/calendar/:eventId` | — | Kalendervisninger og detaljer for kalenderhendelse |
+| `/newsfeed`, `/newsfeed/article/:articleId` | — | Feeder og artikkelleser |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Forbruk, Innsikt, Live, Kvalitet, skript |
+| `/users/:login`, `/teams/:organization/:slug` | — | GitHub-brukerprofiler og profil for GitHub-organisasjonsteam |
+| `/api-keys` | — | API-nøkler (kun URL) |
 
-**Utsending.** Lager en tidsplan som vekker agenten med ledeteksten nå og så igjen: hvert intervall (minst 60 sekunder), eller, uten `every`, etter en forsinkelse agenten velger hver gang (1 til 60 minutter). `--max <N>` begrenser kjøringene, `--days <N>` avslutter den (30 dager som standard), `--budget <dollars>` begrenser forbruket. Se [Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/).
+**Innstillingsruter** (`/settings` → `/settings/you/profile`):
 
-### `/schedule <when> [flags] <prompt>`
-
-**Utsending.** Lager en tidsplan som vekker agenten senere: `in 2h`, `at 09:00` (neste slike tidspunkt i arbeidsområdets tidssone), `at <ISO time>` eller `cron "0 9 * * 1-5"` (anførselstegnene er valgfrie). Tar imot de samme `--max`, `--days` og `--budget` som `/loop`. Den venter på sitt første tidspunkt.
-
-### `/refine`
-
-**Utsending.** Ber om en kort, skrivebeskyttet gjennomgang av samtalens arbeid, som kan foreslå forbedringer i minne, policyer, agentnotater eller ferdigheter. Forslagene venter på fanen **Forbedringer** under [**Innstillinger → Arbeidsområde → Minne**](/nb-NO/handbok/slik-gjor-du/administrer-minne/#avgjør-forbedringer) til noen godtar dem. Høyst én gjennomgang per samtale hvert 20. minutt.
-
-`/goal`, `/loop`, `/schedule` og `/refine` virker bare i en melding du skriver selv, på begge adapterne; fra en agent, et pipeline eller en vekking er den samme teksten en vanlig melding. En `/goal`, `/loop` eller `/schedule` som ikke kan leses, beholder utkastet ditt, og en linje over teksten i skriveboksen sier hva som er galt.
-
-### `/vibe [task]`
-
-**Utsending. Bare innebygd harness.** Gjør økten om til en **regissør**: dens egne verktøy nedgraderes til `read` pluss fem worker-verb, og bakgrunnsworkere gjør redigeringene. Se [Styr bakgrunnsworkere](/nb-NO/handbok/slik-gjor-du/styr-bakgrunnsworkere/).
-
----
-
-## Administrere kontekst
-
-### `/compact`
-
-**Lokal → server.** Folder eldre historikk inn i et forankret sammendrag og fortsetter på den komprimerte konteksten. Tar ingen argumenter. Mens en agent fortsatt jobber, avvises kommandoen med «En agent jobber fortsatt. Komprimer når svaret er ferdig.»
-
-### `/shake [target]`
-
-**Lokal → server.** Fjerner tungt innhold **uten** å oppsummere: ingen modellkall, hvert ord beholdt, bare massen ingen ville lest på nytt, blir tømt.
-
-| Mål           | Fjerner |
-| ------------- | --------------------------------- |
-| `tool_output` | Eldre verktøyresultater uten hendelser (standard) |
-| `images`      | Gamle skjermbilder, med teksten deres beholdt |
-| `all`         | Begge |
-
-### `/context [agent]`
-
-**Lokal.** Åpner kontekstutforskeren for agenten i denne samtalen i en egen
-fane: hvert segment og hver del av kontekstvinduet dens — systemprompt, skills,
-kontekstfiler, verktøyskjemaer, historikk og bilder — med hva hver del koster og
-det ordrette innholdet bak.
-
-I et område med **mer enn én agent** åpner `/context` uten navn vinduet som kontekstmåleren i toppteksten leser — den agenten som sist jobbet her, altså den hvis melding ligger nederst i transkriptet — og fanen merkes `Context · <name>`, så det står hvem sin den er. Oppgi en annen for å bytte: `/context qa` (`@` er valgfritt). Et navn du skriver, må stemme eksakt.
-
----
-
-## Spørre om samtalen
-
-Disse bruker ett modellkall og **endrer aldri samtalen**.
-
-### `/handoff [focus]`
-
-**Sidekall.** Skriver et overleveringsdokument for den som tar over arbeidet uten forkunnskap: hva oppgaven er, hva som er lært, og hva som gjenstår.
-
-### `/btw <question>`
-
-**Sidekall.** Svarer på et spørsmål om arbeidet så langt uten å legge spørsmålet eller svaret til i transkriptet.
-
----
-
-## Navigere og eksportere
-
-### `/tree`
-
-**Lokal.** Åpner grennavigatoren: hvor samtalen forgrenet seg, hvilken sti den er på nå, og hvordan du kommer tilbake til en du forlot. Se [Forgren en samtale](/nb-NO/handbok/slik-gjor-du/forgren-samtale/).
-
-### `/export`
-
-**Lokal.** Skriver samtalen til en selvstendig HTML-fil — sammenleggbare verktøykort, uten stilark, uten skript, uten bildetjener. Havner i `Documents/ControlCenter/exports/` på skrivebordet og lastes ned på web.
-
-### `/dump`
-
-**Lokal.** Kopierer transkriptet til utklippstavlen som markdown, med verktøykall i sammenleggbare blokker. Resonnering er utelatt.
-
----
-
-## Alt annet
-
-### `/todo [subcommand]`
-
-**Lokal.** Viser og redigerer samtalens lagrede gjøremålsliste. En bar `/todo` åpner editoren. Underkommandoer: `append`, `start`, `done`, `drop` (alias `rm`), `edit`, `copy`, `export`, `import`.
-
-### `/skill:<name> [args]`
-
-**Utsending. Bare innebygd harness.** Bruker en installert ferdighet.
-
-### `/<your-command> [args]`
-
-**Utsending. Bare innebygd harness.** Enhver markdown-fil under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` eller `.opencode/commands` i repoet. En nestet `foo/bar.md` kan også nås som `foo:bar`.
-
-Maler: `$1`, `$@`, `$@[start:length]` og `$ARGUMENTS`; uten plassholder legges argumentene til på slutten av innholdet. Kommandoens innhold erstatter meldingen din; frontmatter som `allowed-tools` eller `model` endrer ikke kjøringens modell eller verktøyflate. Repo-kommandoer vises ikke i skriveboksens autofullføring.
-
----
-
-## Magiske nøkkelord
-
-Ikke kommandoer. På det innebygde harnesset fester et frittstående ord med små bokstaver hvor som helst i en prompt en skjult instruks til den turen.
-
-| Ord           | Effekt |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | Maksimal resonneringsinnsats for turen |
-| `orchestrate` | Deleger uavhengig arbeid parallelt og verifiser hver fase |
-
-`orchestrate,` matcher; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` og `orchestrate()` gjør det ikke, og ord inne i inngjerdede kodeblokker, innebygd kode og XML-seksjoner ignoreres.
+- **Du:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
+- **Arbeidsområde:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Server:** `connection`, `sso` *(eier)*, `providers` (`?adapter=`), `mcp` *(eier/administratorer)*, `voice`, `rigs`, `sandbox`, `people` *(eier)*, `audit` *(eier/administratorer)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## Se også
 
-- [Chat med en agent](/nb-NO/handbok/slik-gjor-du/chat-med-agent/)
-- [Bruk planmodus](/nb-NO/handbok/slik-gjor-du/planmodus/)
-- [Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)
-- [Samtalehistorikk](/nb-NO/handbok/konsepter/samtalehistorikk/)
+- [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
+- [Tilpass appen](/nb-NO/handbok/slik-gjor-du/fokusmodus/)
+- [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/)

@@ -1,104 +1,78 @@
 ---
-title: Zkontrolujte a sloučte PR
-description: Otevři pracovní plochu PR, přečti diff, nech řádkové komentáře, odešli kontrolu a slouč.
+title: Zkontrolujte a sloučte pull requesty
+description: Prohlížej diffy, spravuj zásobníky PR, odesílej kontroly, spouštěj AI kontroly kódu, mluv s @usectrl na GitHubu a slučuj.
 slug: cs-CZ/prirucka/navody/kontrola-a-slouceni-pr
-sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
+sourceHash: 95d5d8f527b19db77df0fbcdab6627d9c783be31
 ---
 
-## Otevři pracovní plochu PR
+V postranním panelu otevři **Pull requesty** a v jedné pracovní ploše prohlédni, zkontroluj a sloučíš otevřené PR z GitHubu, GitLabu a Bitbucketu. Vidíš jen PR, které může číst tvůj účet u hostitele kódu.
 
-1. V postranním panelu přejdi na **Pull requesty**
-2. Vyber PR ze seznamu
+Vyber více řádků PR a hromadně použij **Zavřít**, **Přiřadit…**, **Požádat o kontrolu…**, nebo (na GitHubu) **Vytvořit zásobník** pro navazující větve.
 
-Seznam seskupuje otevřené pull requesty podle repozitáře: vyber jeden v postranní liště vlevo a seznam zúžíš tlačítkem filtru a **Možnosti zobrazení**.
+## Čtení diffu a odeslání kontroly
 
-Pokud chcete jednat s více pull requesty najednou, zaškrtněte jejich řádky (políčko v záhlaví sloupce repozitáře je zaškrtne všechny) a vyberte akci v liště, která se objeví: **Zavřít**, **Přiřadit…** nebo **Požádat o kontrolu…**. Na GitHubu **Vytvořit zásobník** seskupí dva nebo více pull requestů jednoho repozitáře, jejichž větve na sebe navazují, přičemž každý je založen na tom předchozím.
+Otevři PR a přepni na záložku **Diff**:
 
-PR uvidíš jen tehdy, když tvé vlastní přihlášení k forge může číst jeho repozitář; viz [Kód se řídí forge](/cs-CZ/prirucka/koncepty/autorizace/#kód-se-řídí-hostitelem-kódu).
+- `j` / `k` přecházejí mezi soubory, `c` sbalí nebo rozbalí, `t` zaměří strom souborů, `v` označí soubor jako prohlédnutý a přejde dál a `Cmd/Ctrl+F` hledá v celém diffu.
+- Na GitHubu označuje štítek soubory, jejichž jsi vlastníkem podle `CODEOWNERS` (filtr na **Jen soubory, jejichž jsem code owner**).
+- **Řádkové komentáře:** klikni na okraj řádku (nebo na `+` v záhlaví souboru). Na GitHubu a GitLabu vyber **Přidat jeden komentář** (odešle se hned), nebo **Zahájit kontrolu** / **Přidat ke kontrole** (dávkuje se, dokud kontrolu neodešleš). Bitbucket odesílá hned.
+- **Odeslání kontroly:** v postranní liště klikni na **Kontrola** (u vlastních nebo uzavřených PR se nezobrazí), napiš volitelné shrnutí a klikni na **Vyžádat změny**, **Komentář**, nebo **Schválit**. Schválit bez textu můžeš tak, že klikneš na **Schválit** u svého řádku v sekci **Recenzenti**. Odeslání nelze vrátit zpět.
 
-### Otevři PR ze zásobníku prostoru
+## Sloučení a řešení neúspěšných kontrol
 
-Panel **Správa zdrojového kódu** prostoru vypisuje jeho propojené PR a PR spárované podle větve pod **Pull requesty**, seskupené podle repozitáře. Když základní větev jednoho PR je hlavní větví předchozího PR, objeví se v rozbalitelné sadě, číslované od spodního PR (1) směrem k vrcholu. **Publikovat sadu** se tam objeví, když aspoň jedna část nemá PR.
+Klikni na **Sloučit** v postranní liště (vyžaduje přístup k zápisu na otevřené PR, které není koncept), vyber **squash**, **merge commit** nebo **rebase** (na Bitbucketu se rebase mapuje na fast-forward), uprav text commitu, zkontroluj případná upozornění a potvrď. Sloučení nelze vrátit zpět.
 
-Chcete-li sadu sestavit sami, commitněte aktuální část, otevřete nabídku větví v záhlaví repozitáře v **Správa zdrojového kódu** a vyberte **Začít další část**. Nová větev začíná u vašeho posledního commitu a další commity přistávají pouze na ní. Stejná nabídka uvádí části pod **Sada**, mezi kterými můžete přepínat; nejprve commitněte nebo zahoďte své změny. **Publikovat sadu**, pod znaménkem `+` u **Pull requesty**, odešle každou část a otevře koncept pull requestu pro každou, která ho nemá, přičemž každý je založen na části pod ním.
+- **Konflikty:** tlačítko se jmenuje **Vyřešit konflikty** a nabízí **Požádat AI o vyřešení konfliktů**.
+- **Pravidla větve:** když pravidla nejsou splněna, objeví se **Obejít pravidla a sloučit** (o tom, zda můžeš obejít, rozhoduje hostitel kódu).
+- **Neúspěšné kontroly:** **Znovu spustit** opakuje neúspěšné úlohy GitHub Actions (vyžaduje oprávnění Actions pro zápis v GitHub App); **Opravit vše pomocí agenta** připraví prompt v chatu PR.
 
-V záhlaví PR otevře odznak sady (ikona vrstev s počtem pull requestů v sadě) výběr **Skládané pull requesty**, tedy výběr publikovaných částí sady, nejdřív spodní.
+## Otevírání PR a sestavování zásobníků
 
-### Commit a push ze Správy zdrojového kódu
+- **Nový PR:** v seznamu PR klikni na **Nový PR** (nebo na **+** → **Vytvořit pull request** v panelu **Správa zdrojového kódu** prostoru).
+- **Zásobníky:** v panelu **Správa zdrojového kódu** prostoru commitni část 1, otevři nabídku větve a vyber **Začít další část**. Každá nová větev navazuje na předchozí commit. Mezi částmi přepínej v části **Sada** (nejdřív commitni nebo zahoď změny). **Publikovat sadu** odešle všechny části a otevře navazující koncepty PR.
+- **Commity a synchronizace:** commity vytvořené z panelu Správa zdrojového kódu jsou tvoje (podepsané, pokud sis v **Nastavení → Vy → Commity** nastavil klíč) a přeskakují lokální Git hooky. **Stáhnout nejnovější commity PR** aktualizuje pracovní strom kontroly, pokud je čistý.
 
-Autorem commitů jsi ty a jsou podepsané, pokud jsi v **Nastavení → Ty → Commity** nastavil klíč pro podepisování (viz [Nastavení přiřazení autorství a podepisování commitů](/cs-CZ/prirucka/navody/integrace-github/#nastavení-přičítání-commitů-a-podepisování)).
+## Revize s pomocí AI
 
-Commity vytvořené tady přeskočí Git hooky repozitáře; své kontroly spusť sám, nebo v CI.
+Otevři nabídku PR v liště názvu, zvol **Zeptat se AI** a vyber **Světlý**, **Vyvážená**, nebo **Důkladná** (výchozí pro pracovní prostor najdeš v **Nastavení → Pracovní prostor → Obecné → Zásady pracovního prostoru**). Control Center spustí pipeline `pr_review` a otevře záložku **Kontrola**.
 
-Změna kódu vyžaduje [zápisové přidělení](/cs-CZ/prirucka/koncepty/autorizace/#změna-kódu-vyžaduje-zápisové-přidělení) k repozitáři: ukládání nebo vracení souborů v editoru, **Stáhnout nejnovější commity PR**, commitování a pushování, publikování větve a akce skládaných pull requestů, které část vytvoří, přepnou na ni nebo ji publikují. S pouhým čtecím nebo review přístupem vidíš soubory a diffy, a tyto akce odpoví „Tento repozitář můžete číst, ale nemůžete ho měnit. Správce pracovního prostoru vám může udělit přístup pro zápis.“
+- **Verdikt:** **Ship**, **Hold**, nebo **Block**, vypočtené ze strukturovaných zjištění (viz [AI revize pull requestů](/cs-CZ/prirucka/koncepty/ai-kontrola/)). Rozpory mezi revizory se zobrazí nahoře — přečti je jako první.
+- **Práce se zjištěními:** **Odeslat *n* zjištění agentovi** připraví opravný prompt na větvi PR; **Okomentovat *n* vybraných** odešle řádkové komentáře bez verdiktu.
+- **Zastaralé:** po nových commitech klikni na **Znovu zkontrolovat**, aby se zkontrolovaly jen nové změny.
+- **Zveřejnění na GitHubu:** klikni na **Zveřejnit na GitHub**, aby se odeslala jedna recenze bota (**Ship** schválí, **Block** u kritických požadavků vyžádá změny, ostatní jen okomentují).
 
-**Stáhnout nejnovější commity PR** přivede worktree kontroly k nejnovějším commitům pull requestu. Nejdřív commitni nebo zahoď své změny: worktree s necommitnutými změnami se nesynchronizuje.
+### Spouštění vlastních revizorů nebo automatizace u nových PR
 
-### Otevřít nový pull request
+- **Nástroj MCP:** zavolej `dispatch_reviewers(space_id, workspace_id, reviewers: [{ role, scope?, prompt_override? }], concurrency?)` uvnitř prostoru revize. Výchozí souběh určuje **Souběh kontrol** (`3`) v **Nastavení → Pracovní prostor → Obecné**.
+- **Krok pipeline:** zapoj uzly **Reviewer (prompt)** paralelně do uzlu **Consolidate (join)**.
+- **Automatické spuštění:** přetáhni **Otevřen externí PR** na `pr_review` (*nepoužívej* **PR zveřejněn** pro `pr_review`, protože nemá `repo_full_name` ani `pr_number`).
 
-**Nový PR** v seznamu pull requestů nebo **Vytvořit pull request** pod `+` u **Pull requests** v panelu **Správa zdrojového kódu** prostoru otevře formulář. Vyber základní a porovnávanou větev, napiš název a popis a klikni na **Vytvořit pull request**, nebo na **Vytvořit jako koncept**. Z prostoru porovnává větev prostoru; větev nejdřív publikuj, pokud ji forge ještě nezná. Správa zdrojového kódu ho nabídne jen pro repozitář na forge, jehož větev má změny nebo commity napřed před svou základnou a zatím nemá žádný pull request.
+## Mluv s `@usectrl` z GitHub PR
 
-## Přečti diff
+Pokud je aplikace GitHub App nainstalovaná v repozitáři a je připojený tvůj účet GitHub (vyžaduje roli zápisu a přístup pro push; ostatní se tiše ignorují), můžeš Control Center ovládat přímo z konverzace PR bez webhooku:
 
-Otevři záložku **Diff**. Uvidíš celý diff PR najednou a strom souborů, kterým
-mezi nimi přecházíš.
+- Přidej štítek **`ai-review`** jednou na PR, aby se spustila revize (reakce 👀, bez komentáře).
+- Odpověz přímo v libovolném vlákně řádkového komentáře od bota (dotazy nepotřebují `@mention`).
+- Napiš do komentáře libovolný příkaz:
 
-- `j` / `k` přechází mezi soubory, `c` sbalí nebo rozbalí aktivní soubor, `t`
-  vrátí postranní panel na strom souborů a `⌘F` hledá v celém diffu (`Enter` /
-  `Shift+Enter` prochází shody).
-- Stiskni `v`, aby se označený soubor označil jako zobrazený, a kurzor přejde na další soubor.
-- Na GitHubu označuje štítek soubory, jejichž jsi vlastníkem podle `CODEOWNERS` repozitáře, ať přes tvé přihlášení, nebo přes některý z tvých týmů. Nabídka filtru stromu souborů to zúží na **Jen soubory, jejichž jsem code owner**.
-
-## Nech řádkové komentáře
-
-1. Klepnutím na okraj řádku kódu otevřeš editor ukotvený k tomu řádku, nebo
-   použij tlačítko `+` v hlavičce souboru pro komentář k celému souboru
-2. Napiš zpětnou vazbu v Markdownu
-3. Odešli
-
-Na GitHubu a GitLabu nabízí editor dvě odeslání: **Přidat jeden komentář** odejde hned a **Zahájit kontrolu** / **Přidat ke kontrole** zařadí komentář do čekající kontroly, která odejde s **Schválit**, **Vyžádat změny** nebo **Komentář**. Bitbucket dávkování čekající kontroly nemá, takže tam každé odeslání odchází hned.
-
-Chceš-li okomentovat PR jako celek, použij pole **Napsat komentář…** pod časovou osou Přehledu.
-
-## Odešli kontrolu
-
-1. Stiskni **Kontrola** v postranní liště PR (je skrytá u tvých vlastních PR a u zavřeného nebo sloučeného PR).
-2. Napiš tělo kontroly
-3. Stiskni **Vyžádat změny**, **Komentář** nebo **Schválit**
-
-Chceš-li schválit bez textu, použij **Schválit** u svého řádku pod **Recenzenti**.
-
-:::caution[Odeslání je nevratné]
-Odeslaná kontrola se zveřejní na forge. Z Control Center neexistuje „zrušení odeslání“.
-:::
-
-## Sloučení
-
-Tlačítko **Sloučit** se objeví, když máš právo zápisu a PR je otevřený a není koncept. Zobrazí se jako **Vyřešit konflikty**, když větev koliduje se svou základnou, a jako **Obejít pravidla a sloučit**, když PR nesplňuje pravidla své větve; o tom, zda tvůj účet smí pravidla obejít, rozhoduje forge.
-
-1. Stiskni **Sloučit**. Otevře se panel sloučení
-2. Vyber způsob sloučení: **Squash a sloučení**, **Vytvořit merge commit** nebo
-   **Rebase a sloučení** (**Squash a sloučení** je výchozí). Bitbucket skutečné
-   sloučení rebase nemá, takže **Rebase a sloučení** odpovídá jeho strategii
-   fast-forward a selže, když se větev rozešla
-3. U squash a merge commitu uprav předvyplněný název a popis commitu.
-4. Přečti upozornění, například na selhávající kontroly nebo čekající kontroly. Nezastaví tě.
-5. Potvrď tlačítkem **Sloučit pull request** v panelu
-
-Sloučení je nevratné a nelze ho vrátit zpět.
-
-Když větev koliduje, vyskakovací panel místo toho vypíše kolidující soubory a **Požádat AI o vyřešení konfliktů** je předá agentovi v chatu PR.
-
-## Jak reagovat na selhávající kontroly
-
-**Znovu spustit** spustí znovu neúspěšnou nebo zrušenou úlohu GitHub Actions z nejnovějšího commitu. Vyžaduje zápisový přístup k repozitáři a GitHub App s právem čtení a zápisu pro Actions. **Opravit vše pomocí agenta** zapíše do editoru PR výzvu ke každé neúspěšné kontrole, abys ji mohl odeslat.
-
-## Předej PR review agentům
-
-**Zeptat se AI** v nabídce PR spustí AI kontrolu otevřeného PR na úrovni, kterou zvolíš. Co kontrola dělá a jak zveřejnit její nálezy, je popsáno v [Použití kontroly s AI](/cs-CZ/prirucka/navody/ai-kontrola/).
+| Komentář | Akce |
+| --- | --- |
+| `@usectrl review` | Přírůstková revize nových commitů (nebo úplná revize, pokud žádná neexistuje) |
+| `@usectrl full review` | Revize celého PR |
+| `@usectrl remember <rule>` | Uloží pravidlo kontroly pro repozitář (`remember src/api/**: <rule>` ho omezí na cestu) |
+| `@usectrl ignore [reason]` / `dismiss` | Odmítne zjištění ve vlákně (👎 na komentáři ho také odmítne) |
+| `@usectrl resolve` | Ve vlákně nálezu: označí nález jako vyřešený |
+| `@usectrl summary` | Přepíše souhrnný komentář PR |
+| `@usectrl fix <what>` | Požádá agenta, aby navrhl minimální opravu |
+| `@usectrl <question>` | Polož dotaz; odpoví se v prostoru revize PR a odpověď se pošle zpět |
 
 ## Související návody
 
-- [Používejte AI kontrolu](/cs-CZ/prirucka/navody/ai-kontrola/)
-- [Odešlete review agenty](/cs-CZ/prirucka/navody/odeslani-review-agentu/)
-- [Připojte hostitele kódu](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/)
+- [GitHub, GitLab a Bitbucket](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/)
+- [Doručená pošta, oznámení a zpravodajský kanál](/cs-CZ/prirucka/navody/trideni-dorucene-posty/)
+- [Pipeline a spouštěče](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
+
+## Související koncepty
+
+- [AI kontrola pull requestu](/cs-CZ/prirucka/koncepty/ai-kontrola/)
+- [Oprávnění, role a SSO](/cs-CZ/prirucka/koncepty/autorizace/)

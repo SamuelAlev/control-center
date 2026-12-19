@@ -1,89 +1,47 @@
 ---
-title: Paměť a znalosti
-description: Jak Control Center ukládá znalosti agentů, co se skutečně dostane do promptu agenta a proč je čtení paměti ve výchozím stavu otevřené.
+title: Paměť a inteligence kódu
+description: Jak se paměť pracovního prostoru (fakta, politiky, pracovní poznámky) dostává do promptů agentů a jak se graf kódu, LSP, strukturální vyhledávání a ladicí nástroj vzájemně doplňují.
 slug: cs-CZ/prirucka/koncepty/pamet-a-znalosti
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## K čemu paměť slouží
+Control Center dává agentům dva druhy trvalého přehledu: **paměť** (co váš tým rozhodl a naučil) a **inteligenci kódu** (co váš kód definuje, volá a kompiluje).
 
-Bez paměti začíná každá konverzace s agentem od nuly: stejnou konvenci je potřeba
-vysvětlit znovu, stejné rozhodnutí znovu obhajovat a stejnou slepou uličku znovu
-prozkoumat. Paměť je úložiště vázané na pracovní prostor, které přežije běhy.
-Existuje proto, aby znalost vytvořenou jedním agentem později našel jiný.
+## Paměť pracovního prostoru: fakta, politiky a pracovní poznámky
 
-Má tři vrstvy a každá odpovídá na jinou otázku:
+| Vrstva | Účel | Jak se dostane do promptu |
+| --- | --- | --- |
+| **Fakta** | Znalosti s hodnocením spolehlivosti (konvence, výsledky, rozhodnutí) | Vyhledávají se přes `search_memory` (plus krátký seznam klíčových slov při odeslání) |
+| **Politiky** | Pravidla, která agenti musí dodržovat, seskupená podle domény | **Všechny aktivní politiky** se vkládají do každého odeslání bez filtrování |
+| **Pracovní paměť** | Soukromé pracovní poznámky jednotlivého agenta | Vkládá se doslovně do promptu tohoto agenta |
 
-1. **Fakta** – co platí (konvence, výsledek, rozhodnutí).
-2. **Politiky** – co s tím agenti musí udělat (normativní pravidlo).
-3. **Pracovní paměť** – u čeho jeden agent zrovna byl.
+- **Historie místo přepisování:** rozpor s faktem nahradí původní záznam, místo aby ho přepsal, a zachová auditní stopu.
+- **Rozsah:** domény jsou buď platné pro celý pracovní prostor, nebo omezené na jeden repozitář (fakta omezená na repozitář mají v rámci něj vyšší pořadí).
+- **Úvod odeslání:** obsahuje každou aktivní politiku, pracovní poznámky agenta a až 5 faktů nalezených podle klíčových slov (~1 200 znaků, jen u úloh s alespoň 20 znaky). Agenti volají `search_memory` pro hybridní vyhledávání podle klíčových slov a významu (vyhledávání podle významu vyžaduje, aby byl model pro vektorové vkládání nainstalován *dříve*, než se fakta zapisují).
+- **Kdo zapisuje:** agenti zapisují pomocí `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` a `harmonize_memory`. Po ověřeném cíli nebo `/refine` čekají navržená **vylepšení** na schválení člověkem.
 
-Rozlišení je důležité, protože k agentovi se dostávají různými cestami. Fakta
-se vyhledávají. Politiky se do kontextu vkládají. Pracovní paměť je soukromá.
-
-## Fakta
-
-Fakt je krátká znalost v doméně a tématu s jistotou. Jeho typ určuje, jak rychle při vyvolání vyprchá: časově ohraničený závazek vyprchá rychle, zatímco stabilní fakt o člověku nebo kódové základně ne. Kdo ho uvedl, nastaví jeho výchozí jistotu (člověk se počítá víc než odvození agenta) a opětovné zmínění ji zvýší.
-
-Fakta se při rozporu nikdy neupravují na místě. Zápis faktu spustí detekci
-konfliktů proti faktům ve stejné doméně a se stejným tématem, poražený fakt
-nahradí a zapíše řádek konfliktu. Smyslem je auditní stopa: vždy uvidíš, čemu
-se věřilo předtím a co to nahradilo.
-
-## Politiky
-
-Politika je normativní pravidlo odvozené z faktů, vázané na pracovní prostor a doménu, které je buď aktivní, nebo ne.
-
-Každá **aktivní** politika v pracovním prostoru se vkládá do **každého** odeslání bez filtru – žádné filtrování podle domény, role, úkolu ani prostoru. Stojí za to to vědět, než napíšeš dvacátou politiku, protože politiky soutěží o stejné kontextové okno jako úkol. Požadovaná role politiky popisuje, na koho pravidlo míří; nebrání tomu, aby se dostalo i ke všem ostatním.
-
-## Domény
-
-Doména seskupuje fakta a politiky v rámci pracovního prostoru. Doména je buď pro celý pracovní prostor (`architecture`), nebo vázaná na jeden repozitář. Stejný název v obou rozsazích jsou dvě nezávislá úložiště: fakt, který platí pro jednu kódovou bázi, nepřepíše ten celopracovní. Vyvolání dá paměti vázané na repozitář přednost, když agent v tom repozitáři pracuje; zbytek neodfiltruje.
-
-## Řízení přístupu je u čtení ve výchozím stavu otevřené
-
-Přístupová oprávnění mapují roli agenta a doménu na `none`, `read` nebo `write`.
-
-:::caution[Chybějící grant znamená čtení, ne zamítnutí]
-Když pro roli a doménu není žádný grant, účinné oprávnění je **`read`**. Jediný zápis, který grant kontroluje, je `propose_policy`, který potřebuje `write`; zápisy faktů se nekontrolují. Citlivý obsah v doméně paměti neomezí, kdo ho smí číst, dokud pro každou roli, která ji vidět nemá, výslovně nezapíšeš grant `none`. Pro granty neexistuje žádné rozhraní; nastavují se přes operace `memory_access_grant.*`.
+:::note[Oprávnění ke čtení paměti]
+Čtení paměti je ve výchozím stavu povoleno: chybějící položky `memory_access_grant.*` se považují za `read`, zatímco zápis politik (`propose_policy`) vyžaduje výslovné `write`. Pokud role nesmí číst danou doménu, zapište výslovné oprávnění `none`.
 :::
 
-Asymetrie, u čtení měkká a u zápisu politik tvrdá, je záměrný kompromis. Paměť je nejužitečnější, když koluje, a odmítnuté čtení vyrobí agenta, který tiše ví méně, místo agenta, který problém nahlásí. Odmítnutí zápisu politiky je naopak hlasité a dá se opravit, a právě tam vynucení sedí.
+## Inteligence kódu: čtyři vzájemně se doplňující nástroje
 
-## Pracovní paměť
+| Mechanismus | Na jakou otázku odpovídá | Proč existuje |
+| --- | --- | --- |
+| **Graf kódu** (tree-sitter) | Jaké symboly existují a na čem závisí? | Rychlý a levný okruh dopadu napříč 20 jazyky — nevyžaduje kontrolu typů |
+| **Jazykový server (LSP)** | Zkompiluje se to a jaký je jeho typ? | Obaluje `write`, `edit` a `apply_patch`, takže se po úpravě okamžitě zobrazí jen **nově zavedené** chyby kompilátoru |
+| **Strukturální vyhledávání** (`ast_grep` / `ast_edit`) | Kde se objevuje tento *tvar* syntaxe? | Analyzuje skutečnou gramatiku (ignoruje řetězce a komentáře; opakované `$X` musí odpovídat identickému kódu). Přepisy se připravují jako návrhy a potvrzují se **vše nebo nic** |
+| **Ladicí nástroj (DAP)** | Co platilo přímo tady za běhu? | Zastavené rámce zásobníku odhalí najednou všechny lokální proměnné a volající, čímž se zabrání smyčkám ladění výpisy (po 30 minutách se automaticky zavře) |
 
-Každý agent má volný textový zápisník. Přežívá mezi běhy, patří jen tomu agentovi a při každém odeslání se vloží do jeho promptu. Sem patří „Byl jsem v půlce refaktoringu autentizace“ – stav, který stojí za přenos do dalšího běhu, ale ne za povýšení na trvalý fakt.
+Jazykové servery se spouštějí jen ze vestavěného seznamu povolených (binárky lokální pro projekt, například `node_modules/.bin`, běží jen uvnitř sandboxu), spouštějí se líně podle potřeby a při nečinnosti se vypínají.
 
-## Co se skutečně dostane do promptu agenta
+## Související návody
 
-Při odeslání se preambule paměti skládá přesně ze tří věcí:
-
-- **Každá aktivní politika pracovního prostoru**.
-- **Vlastní pracovní paměť agenta**, doslova.
-- **Krátký seznam fakt vybraných podle klíčových slov** pro tento úkol – nejvýš
-  pět, v rozpočtu zhruba 1 200 znaků a jen když má popis úkolu alespoň 20
-  znaků. Kratší úkoly nedostanou žádná fakta.
-
-Krátký seznam hledá jen klíčová slova, aby odeslání zůstalo rychlé. Preambule končí tím, že agentovi řekne, ať nosné položky ověří přes `search_memory`. Tam žije úplný model vyvolání. Na této cestě se žádná přístupová oprávnění nekontrolují.
-
-## Vyvolání
-
-Nástroj `search_memory`, se kterým pracuje agent, hledá podle klíčových slov, podle významu, nebo podle obojího (výchozí). Kombinované hledání váží i čerstvá fakta a fakta spojená s nejlepšími shodami, takže dokáže vynést fakt, který na otázku odpoví, aniž by sdílel jediné slovo. Výsledky rozloží tak, aby pět přeformulování jednoho faktu nevytlačilo čtyři různé.
-
-:::note[Sémantické vyvolání je tiché, dokud není model nainstalovaný]
-Hledání podle významu funguje, až se stáhne embeddingový model na zařízení, a fakta zapsaná před tím nikdy nedostanou vektory.
-:::
-
-Vyhledávací pole na stránce Paměť je jednodušší filtr, takže „Hledal jsem a nenašel“ v rozhraní není důkaz, že to agent nenajde.
-
-## Kdo zapisuje paměť
-
-Agenti zapisují paměť; lidé ji kontrolují. Agenti navrhují fakta a zásady pomocí `propose_fact` a `propose_policy` (`supersede_fact` / `supersede_policy` je nahrazují). `remember` zapíše krátkodobou položku, kterou `consolidate_memory` může později povýšit na fakt, a `record_observation` a `update_my_notes` zapisují soukromé poznámky. `consolidate_memory` slučuje a čistí fakta a `harmonize_memory` sjednocuje přesvědčení, která se u různých agentů rozešla; agenti je spouštějí sami, nic je nespouští podle časovače.
-
-Po ověřeném cíli nebo když napíšeš `/refine`, může krátká revize navrhnout **zlepšení**: fakt, zásadu, poznámku k agentovi nebo změnu dovednosti. Použijí se, jen když je někdo přijme. Prohlížeč paměti v **Nastavení → Pracovní prostor → Paměť** je místo, kde paměť opravíš a rozhodneš o zlepšeních; viz [Správa paměti pracovního prostoru](/cs-CZ/prirucka/navody/sprava-pameti/).
+- [Dovednosti a paměť pracovního prostoru](/cs-CZ/prirucka/navody/sprava-skillu/)
+- [Přidání repozitářů a vyhledávání v kódu](/cs-CZ/prirucka/navody/pridani-repozitaru/)
+- [Ladění kódu a průzkum dat](/cs-CZ/prirucka/navody/ladeni-padajiciho-testu/)
 
 ## Související koncepty
 
-- [Model agentů](/cs-CZ/prirucka/koncepty/model-agentu/): role jsou to, vůči čemu se granty zapisují
-- [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/): paměť je vázaná na pracovní prostor a leží v jeho vlastním databázovém souboru
-- [Spravujte paměť pracovního prostoru](/cs-CZ/prirucka/navody/sprava-pameti/): práce s pamětí v praxi
+- [Pracovní prostory a společná práce](/cs-CZ/prirucka/koncepty/pracovni-prostory/)
+- [AI kontrola pull requestu](/cs-CZ/prirucka/koncepty/ai-kontrola/)

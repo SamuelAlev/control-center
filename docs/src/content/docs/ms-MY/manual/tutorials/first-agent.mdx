@@ -1,70 +1,52 @@
 ---
 title: Hantar ejen pertama anda
-description: Cipta ejen, berikan ia ruang dan tugasan dan perhatikan larian itu mengalir kembali.
+description: Cipta ejen, hantar tugas kepadanya dalam satu ruang, dan semak larian yang selesai.
 slug: ms-MY/manual-pengguna/tutorial/ejen-pertama
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## Apa yang akan anda bina
+import { Steps } from '@astrojs/starlight/components';
 
-Menjelang akhir tutorial ini, anda akan mempunyai:
+**Apa yang akan anda bina:** ejen anda sendiri yang dikonfigurasi, satu ruang untuk berbual dengannya, dan satu larian yang selesai pada salinan terpencil repositori anda.
 
-- Ejen yang anda cipta dan konfigurasikan sendiri
-- Ruang tempat anda dan ejen itu berbual
-- Satu larian yang selesai, dengan kerja ejen dalam worktree terasing dan satu baris dalam log larian ejen
+**Prasyarat:** [Ruang kerja pertama anda](/ms-MY/manual-pengguna/tutorial/ruang-kerja-pertama/) telah selesai, dengan repo didaftarkan dan sekurang-kurangnya satu penyedia model disambungkan.
 
-Prasyarat: [Ruang kerja pertama anda](/ms-MY/manual-pengguna/tutorial/ruang-kerja-pertama/) telah selesai, jadi ruang kerja ini mempunyai repo yang didaftarkan dan sekurang-kurangnya satu penyedia model yang disambungkan.
+<Steps>
 
-## Langkah 1: Cipta ejen
+1. **Cipta ejen**
 
-1. Pergi ke **Tetapan → Ruang kerja → Ejen**
-2. Klik **Baharu**. Ejen bernama "Ejen tanpa nama" dicipta dan dipilih dalam senarai ejen. Anda mengkonfigurasinya di situ.
-3. Pada tab **Tetapan**, isikan:
-   - **Nama**: sesuatu yang pendek dan mudah diingat, seperti `alice`. Inilah yang anda taip selepas `@`.
-   - **Tajuk**: apa yang dilakukannya, cth. "Backend engineer"
-- **Penyesuai**: `Control Center (built-in)`
-   - **Model**: pilih daripada senarai yang disediakan oleh penyedia yang disambungkan
-4. Tekan **Simpan perubahan**
+   Buka **Tetapan → Ruang kerja → Ejen** dan klik **Baharu**. Pada tab **Tetapan**, isi:
+   - **Nama:** pengecam ringkas yang digunakan selepas `@`, seperti `alice`
+   - **Tajuk:** contohnya `Backend engineer`
+   - **Penyesuai:** `Control Center (built-in)`
+   - **Model:** mana-mana model daripada penyedia yang disambungkan anda
 
-**Titik semak.** Baris senarai ejen menunjukkan nama ejen anda dan gelang status berongga.
+   Klik **Simpan perubahan**. Ejen itu muncul dalam senarai dengan cincin status berongga.
 
-## Langkah 2: Mulakan ruang
+2. **Cipta ruang**
 
-1. Dalam bar sisi, cari bahagian **Ruang** dan klik butang **+**
-2. Berikan nama kepada ruang itu
-3. Di bawah **Tambah ejen**, pilih ejen yang baru anda cipta
-4. Di bawah **Repo untuk disertakan**, biarkan repo yang anda daftarkan dipilih
-5. Klik **Cipta**
+   Klik **+** di sebelah **Ruang** dalam bar sisi, namakan ruang itu, pilih ejen baharu anda di bawah **Tambah ejen**, biarkan repo anda ditanda di bawah **Repo untuk disertakan**, dan klik **Cipta**.
 
-Ruang itu terbuka. Control Center menyediakan salinan repo untuk ruang ini, pada cawangannya sendiri. Checkout sumber anda tidak pernah diubah.
+   Control Center menyediakan salinan berasingan repo pada cawangannya sendiri. Checkout tempatan anda tidak pernah disunting.
 
-## Langkah 3: Hantar tugasan
+3. **Hantar tugas**
 
-Taip satu tugasan yang konkrit dan kecil terhadap repo yang anda daftarkan. Sesuatu yang hasilnya boleh diperiksa paling berkesan: tambah ujian, betulkan lint, namakan semula simbol.
+   Taip tugas kecil yang boleh disahkan (seperti menambah ujian, membetulkan isu lint, atau menamakan semula simbol) dan tekan Enter. Dengan hanya satu ejen dalam ruang, anda tidak perlu menyebutnya dengan `@`.
 
-Tekan Enter. Dengan hanya satu ejen dalam ruang itu, mesej biasa membangkitkannya; anda tidak perlu `@`-sebut ejen itu.
+   Butang hantar bertukar menjadi butang henti semasa ejen menstrim pemikirannya, panggilan alat dan suntingannya.
 
-**Titik semak.** Butang hantar penggubah mesej bertukar menjadi butang henti dan jawapan ejen mula tiba.
+4. **Semak log larian**
 
-## Langkah 4: Perhatikan ia bekerja
+   Jika ejen bertanya soalan, jawab terus dalam sembang. Apabila ia selesai, buka **Tetapan → Ruang kerja → Ejen**, pilih ejen anda, dan buka **Log**.
 
-Perbualan menunjukkan larian itu semasa ia berlaku: penaakulan ejen, setiap panggilan alat (bacaan dan tulisan fail, carian, arahan shell) dengan hasilnya, dan ringkasannya.
+   Anda akan melihat satu baris larian dengan statusnya, tempoh, cap masa, dan penyesuai, dan cincin dalam senarai bertukar pepejal.
 
-Jika ejen bertanya sesuatu, jawab dalam perbualan itu dan ia meneruskan.
+</Steps>
 
-## Langkah 5: Semak hasilnya
-
-1. Buka **Tetapan → Ruang kerja → Ejen** dan pilih ejen anda
-2. Buka tab **Log**
-
-**Titik semak.** Satu baris larian, menunjukkan statusnya, tempoh, masa mula dan tamat serta penyesuai yang menjalankannya. Bulatan dalam senarai kini pepejal.
-
-Apabila anda mahu kerja ini sebagai pull request, minta ejen dalam perbualan yang sama untuk membukanya. Ia meminta kelulusan anda sebelum menolak, dan sekali lagi sebelum membuka pull request.
+Mahu menukar hasil menjadi pull request? Minta ejen dalam sembang yang sama. Ia akan meminta kelulusan anda sebelum menolak atau membuka PR.
 
 ## Rumusan
 
-Anda mencipta ejen, mengkonfigurasi penyesuai dan modelnya, memberikannya ruang dan tugasan dan memerhati larian sebenar tamat dalam worktree terasing tanpa menyentuh checkout anda.
+Anda telah mencipta ejen, memberikannya ruang dan tugas sebenar, dan mengesahkan ia berjalan dengan selamat dalam salinan repo anda sendiri.
 
-**Seterusnya:** [Semak pull request pertama anda](/ms-MY/manual-pengguna/tutorial/pr-pertama/) untuk mempelajari aliran kerja semakan.
-
-Untuk lebih lanjut tentang ejen: [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/). Untuk butiran penghantaran: [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/).
+**Seterusnya:** [Semak pull request pertama anda](/ms-MY/manual-pengguna/tutorial/pr-pertama/) untuk memeriksa diff, mengulas, dan mencantumkan. Untuk latar belakang lanjut, lihat [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/).

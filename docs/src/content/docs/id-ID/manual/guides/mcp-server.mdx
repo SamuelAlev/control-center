@@ -1,43 +1,24 @@
 ---
-title: Gunakan server MCP
-description: Arahkan klien MCP eksternal ke server alat Control Center, kirimkan token bearer-nya, dan berikan agen Anda alat dari server MCP lain.
+title: Hubungkan klien dan server MCP
+description: Ekspos alat Control Center melalui MCP ke editor atau CLI eksternal, dan hubungkan server MCP ruang kerja atau pribadi eksternal ke agen Anda.
 slug: id-ID/panduan-pengguna/panduan-praktis/server-mcp
-sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
+sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
 ---
 
-Panduan ini menunjukkan cara menghubungkan klien MCP eksternal (Claude Code, sebuah editor, MCP Inspector) ke server alat milik Control Center sendiri, dan cara menghubungkan server MCP lain yang alatnya didapat agen Anda.
+Control Center bekerja di **kedua sisi** MCP: ia menyajikan registri alatnya sendiri ke klien eksternal (seperti Claude Code atau editor), dan ia terhubung ke server MCP pihak ketiga sehingga agen Anda dapat menggunakan alat mereka.
 
-## Temukan endpoint
+Konfigurasikan keduanya di bawah **Pengaturan → Server → Server MCP**.
 
-Permukaan MCP berbagi listener utama `cc_server`. Tidak ada port MCP terpisah.
+## Ekspos Control Center ke klien MCP eksternal
 
-| Endpoint | Metode   | Tujuan                                                   |
-| -------- | -------- | -------------------------------------------------------- |
-| `/mcp`   | `POST`   | Transport HTTP Streamable — inilah yang dipakai klien    |
-| `/mcp`   | `DELETE` | Akhiri sesi                                              |
-| `/sse`   | `GET`    | Aliran notifikasi yang dikirim server                    |
+Endpoint MCP berbagi port `cc_server` utama (default `9030`, terikat ke loopback kecuali dijalankan dengan `--bind any`):
 
-Jadi instalasi lokal bawaan berada di `http://127.0.0.1:9030/mcp`.
+- `POST /mcp` (Streamable HTTP) / `DELETE /mcp` (akhiri sesi)
+- `GET /sse` (notifikasi server-sent)
 
-1. Buka **Pengaturan → Server → Server MCP**
-2. Baca kartu **Server MCP** — kartu itu menunjukkan berjalan atau berhenti dan
-   port yang sedang didengarkannya
-
-Permukaan ini aktif secara default. Hanya pemilik server yang dapat melihat token dan memulai atau menghentikan endpoint.
-
-Server mengikat loopback secara bawaan, sehingga endpoint-nya hanya dapat dijangkau dari mesin tempat `cc_server` berjalan kecuali Anda memulainya dengan `--bind any`. Lalu kirimkan token dari mesin lain, dengan menyebut server menggunakan nama host publiknya.
-
-## Dapatkan token
-
-Setiap permintaan memerlukan token MCP server, dari mesin mana pun, termasuk loopback. Server membuatnya saat pertama kali dijalankan, dan token itu tidak dapat dimatikan.
-
-1. Di **Pengaturan → Server → Server MCP**, temukan baris **Token autentikasi**
-2. Tekan **Tampilkan token** dan salin
-3. Untuk menggantinya, tekan **Ganti token**. Setiap klien yang masih memakai token lama ditolak sampai Anda memberinya token baru.
-
-## Hubungkan klien
-
-Arahkan klien Anda ke endpoint HTTP Streamable dan kirimkan token sebagai `Authorization: Bearer <token>` pada setiap permintaan, termasuk `GET /sse`. Token di URL tidak diterima.
+1. Buka **Pengaturan → Server → Server MCP** dan pastikan **server MCP** berjalan.
+2. Sebagai **pemilik server**, klik **Tampilkan token** di bawah **Token autentikasi** dan salin (**Ganti token** membatalkan klien lama).
+3. Tambahkan ke klien Anda menggunakan `Authorization: Bearer <token>` (token dalam URL ditolak):
 
 ```json
 {
@@ -51,99 +32,30 @@ Arahkan klien Anda ke endpoint HTTP Streamable dan kirimkan token sebagai `Autho
 }
 ```
 
-Untuk menjalankan Claude Code non-interaktif, berikan konfigurasinya secara eksplisit:
+Untuk Claude Code: `claude --mcp-config /path/to/mcp.json --strict-mcp-config`.
 
-```bash
-claude --mcp-config /path/to/mcp.json --strict-mcp-config
-```
+Setiap alat yang berlingkup ruang kerja memerlukan `workspace_id` (dari `/workspaces/<workspace_id>/…`). Endpoint menolak permintaan browser lintas-origin (`403`), header `Host` yang tidak dikenal (`403`), body `POST` yang bukan JSON (`415`), dan token yang hilang atau tidak valid (`401`). Gating mode dan guardrail berlaku seperti biasa; di bawah **Persetujuan alat**, pemilik server memilih **Selalu tanya**, **Setujui penulisan otomatis**, atau **Setujui semua otomatis**.
 
-Titik periksa: minta klien menampilkan daftar alatnya. Anda seharusnya melihat alat Control Center untuk tiket, space, memori, graf kode, dan tinjauan.
+## Hubungkan server MCP eksternal untuk agen Anda
 
-Endpoint menolak, sebelum memeriksa token, apa pun yang mungkin dikirim oleh halaman web:
+Alat dari server yang terhubung muncul bagi harness bawaan maupun Claude Code sebagai `mcp__<name>__<tool>` (dengan guardrail dan persetujuan yang sama). Alat tersebut tidak pernah diekspos ke token MCP eksternal atau perangkat yang dipasangkan.
 
-| Permintaan | Jawaban |
-| ----------------------------------------------------------------------- | ------ |
-| Header `Origin` yang bukan halaman di mesin ini (`http://localhost`, `http://127.0.0.1` atau `http://[::1]`, port apa pun) | `403`, "Permintaan lintas-origin tidak diterima" |
-| Header `Host` yang bukan alamat loopback dan port listener ini, dan bukan nama host publik server | `403`, "Host tidak dikenal" |
-| `POST` yang isinya bukan `application/json` | `415` |
-| Tidak ada token, atau token yang salah | `401` |
+- **Server MCP ruang kerja (admin):** dipakai bersama oleh setiap run agen di ruang kerja ini.
+- **Server MCP Anda (anggota mana pun):** bersifat pribadi bagi Anda di ruang kerja ini; hanya run yang Anda mulai yang menerimanya (menggantikan server ruang kerja dengan nama yang sama).
 
-## Batasi setiap panggilan ke satu ruang kerja
-
-Setiap alat yang menyentuh data bercakupan ruang kerja mewajibkan `workspace_id`; panggilan tanpanya ditolak:
-
-```json
-{
-  "workspace_id": "acme",
-  "title": "Fix login bug",
-  "priority": "high"
-}
-```
-
-Id tersebut adalah id yang ada di URL peramban atau app Anda: `/workspaces/<workspace_id>/…`. Satu-satunya pengecualian adalah alat yang memang mencakup banyak ruang kerja, seperti `list_workspaces` dan alat umpan berita, yang beroperasi pada feed milik pemilik server. Alat yang bersifat repo juga memeriksa bahwa repo tertaut ke ruang kerja tersebut.
-
-## Ketahui apa yang akan ditolak permukaan
-
-- **Gerbang mode.** Panggilan yang menyebut sebuah percakapan diperiksa terhadap [mode](/id-ID/panduan-pengguna/konsep/mode/) percakapan tersebut. Agen tidak dapat lolos dari modenya dengan menghilangkan percakapan: mode dicari dari run aktifnya.
-- **Pagar pengaman dan konfirmasi.** Alat yang mengubah data melewati [kebijakan tindakan](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/) yang sama seperti bagian lain produk ini, dan beberapa di antaranya meminta persetujuan seseorang sebelum berjalan.
-- **Persetujuan alat.** Pemilik server memilih, di bawah **Persetujuan alat** pada halaman yang sama, panggilan alat milik Control Center sendiri yang berjalan tanpa bertanya, baik melalui endpoint ini maupun oleh agennya: **Selalu tanya**, **Setujui penulisan otomatis**, atau **Setujui semua otomatis**. Pembacaan selalu diizinkan. Server MCP di dalam sebuah run mengikuti kebijakan tindakan run tersebut.
-
-`tools/list` menampilkan seluruh katalog. Lihat [Alat MCP](/id-ID/panduan-pengguna/referensi/alat-mcp/).
-
-## Server MCP yang digunakan agen Anda
-
-Arah sebaliknya adalah Server MCP yang dihubungkan Control Center dan diserahkan kepada agen yang dijalankannya. Anda mengaturnya di **Pengaturan → Server → Server MCP**, pada dua tingkat: untuk seluruh ruang kerja, atau untuk diri Anda sendiri. Dalam kedua kasus, Control Center terhubung ke servernya sendiri dan meneruskan alatnya ke run, sehingga harness bawaan dan Claude Code mendapatkan alat serta permintaan persetujuan yang sama. Alat muncul sebagai `mcp__<name>__<tool>`.
-
-### Server ruang kerja
-
-Admin ruang kerja menambahkannya di **Server MCP ruang kerja**. Setiap run agen di ruang kerja itu mendapatkan alatnya, dan run di ruang kerja lain tidak.
-
-1. Pilih **Tambah server** dan beri nama singkat: huruf, angka, `-` dan `_`, hingga 24 karakter.
-2. Pilih **Transpor**:
-   - **Perintah:** sebuah executable beserta argumennya, ditambah variabel lingkungan yang dibutuhkannya.
-   - **HTTP** atau **SSE:** URL-nya, ditambah header yang dibutuhkannya, seperti `Authorization: Bearer …`.
-3. Simpan. Pemeriksaan: Server menampilkan **Terhubung** dengan jumlah alat.
-
-Nilai variabel lingkungan dan header disimpan sebagai rahasia dan tidak pernah ditampilkan lagi. Untuk mengubah nilai, ganti nilainya; untuk menghapusnya, hapus namanya.
-
-Perintah dijalankan di mesin pemilik Server sebagai pengguna Server itu sendiri, jadi perintah tidak mulai sebelum pemiliknya menyetujuinya. Sampai saat itu statusnya **Menunggu persetujuan**. Server URL langsung berfungsi, tetapi hanya dapat menjangkau alamat publik sampai pemiliknya menyetujuinya, yang juga mengizinkan `localhost` dan jaringan privat. Ketika pemiliknya menyimpan Server, itu dihitung sebagai persetujuan. Jika pihak lain mengubah cara Server dijalankan atau tempat ia terhubung, Server perlu disetujui lagi. Mengaktifkan atau menonaktifkan Server tidak menghapus persetujuannya.
-
-### Server milik Anda sendiri
-
-Setiap anggota menambahkan Server miliknya sendiri di **Server MCP Anda**, memakai formulir yang sama. Server tersebut hanya milik Anda di ruang kerja ini: anggota lain tidak melihatnya, dan Server yang Anda masuki bertindak atas nama Anda.
-
-- Hanya run yang Anda mulai di ruang kerja ini yang mendapatkan alatnya: run harness bawaan dan run Claude Code sama-sama. Run milik anggota lain, otomatisasi yang tidak dimulai siapa pun, dan run Anda di ruang kerja lain tidak mendapatkan satu pun dari alat tersebut.
-- Server Anda dapat memakai nama yang sama dengan Server ruang kerja. Dalam run Anda, yang dipakai adalah Server Anda.
-- Server milik Anda dijangkau melalui URL dan hanya dapat menjangkau alamat publik. Hanya pemilik server yang dapat menambahkan Server miliknya sendiri yang menjalankan perintah.
-
-Baik Server milik Anda maupun Server ruang kerja tidak disajikan ke token MCP atau ke perangkat yang dipasangkan.
-
-### Masuk ke Server
-
-Server berbasis URL yang meminta Anda masuk menampilkan **Perlu otorisasi**.
-
-1. Pilih **Masuk** pada Server. Browser Anda akan membuka halaman masuk Server itu sendiri.
-2. Setujui permintaan di sana. Browser kembali ke Control Center dan menampilkan kode.
-3. Ketik kode di aplikasi. Pemeriksaan: Server menampilkan **Terhubung**.
-
-Masuk ke Server ruang kerja memerlukan admin ruang kerja, dan setiap run di ruang kerja kemudian bertindak sebagai akun yang masuk. Masuk ke Server milik Anda hanya memengaruhi run Anda. Menghapus Server juga menghapus masuknya.
-
-## Pemecahan masalah
-
-### Klien tidak melihat alat apa pun
-
-- Periksa kartu **Server MCP** menyatakan berjalan
-- Periksa portnya cocok dengan port `cc_server` Anda
-- Pada Claude Code, periksa Anda sudah memberikan `--mcp-config` dan
-  `--strict-mcp-config`
+1. Klik **Tambah server**, pilih nama singkat (hingga 24 karakter: huruf, angka, `-`, `_`), dan pilih **Transpor**:
+   - **Perintah:** executable, argumen, dan variabel lingkungan rahasia (berjalan di host server; memerlukan persetujuan **pemilik server** sebelum mulai, dan menampilkan **Menunggu persetujuan** hingga disetujui).
+   - **HTTP / SSE:** URL dan header rahasia (URL publik langsung berfungsi; `localhost` atau IP privat memerlukan persetujuan **pemilik server**). Server MCP pribadi anggota hanya berupa URL kecuali Anda adalah pemilik server.
+2. Simpan dan verifikasi bahwa statusnya **Terhubung** dengan jumlah alat. Rahasia bersifat tulis-saja dan tidak pernah ditampilkan lagi.
+3. **Masuk OAuth:** jika server URL menampilkan **Perlu otorisasi**, klik **Masuk**, setujui di browser, dan tempel kode yang dikembalikan. (Admin masuk ke server ruang kerja untuk semua run; masuk pribadi hanya mencakup run Anda.)
 
 ## Panduan terkait
 
-- [Konfigurasi pagar pengaman](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)
-- [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)
-- [Alat MCP](/id-ID/panduan-pengguna/referensi/alat-mcp/)
+- [Penyedia model dan adapter](/id-ID/panduan-pengguna/panduan-praktis/adapter/)
+- [Guardrail dan kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)
+- [Hosting sendiri server dan worker fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)
 
 ## Konsep terkait
 
-- [Arsitektur](/id-ID/panduan-pengguna/konsep/arsitektur/)
-- [Konteks alat dan caching prompt](/id-ID/panduan-pengguna/konsep/konteks-alat/)
+- [Referensi alat MCP dan agen bawaan](/id-ID/panduan-pengguna/referensi/alat-mcp/)
+- [Konteks alat dan mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/)

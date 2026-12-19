@@ -1,71 +1,54 @@
 ---
-title: Třídění doručené pošty
-description: Vyřiď sjednocenou doručenou poštu. Ukliď, co tě blokuje, zkontroluj, co na tebe čeká, a sleduj vlastní PR.
+title: Doručená pošta, oznámení a kanál novinek
+description: Třiď schválení a pull requesty v doručené poště, ladi pravidla oznámení a tiché hodiny a sleduj kanály RSS/Atom.
 slug: cs-CZ/prirucka/navody/trideni-dorucene-posty
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-Doručená pošta sbírá všechno, co tě blokuje nebo na tebe výslovně čeká: čekající schválení agentů, selhané synchronizace ticketů, cíle a návrhy čekající na rozhodnutí a každý pull request, ve kterém jsi recenzent nebo autor.
+Tři části ti pomohou udržet přehled bez rušivého šumu: tvoje **Doručená pošta** (co vyžaduje akci hned), **Oznámení** (upozornění na desktopu, webu a telefonu) a tvůj osobní **Kanál novinek** (čtení RSS/Atom).
 
-## Otevři doručenou poštu
+## Třídění doručené pošty
 
-1. Klikni na **Doručená pošta** v postranním panelu. Odznak počítá čekající
-   potvrzení agentů, selhané synchronizace a otevřené PR, které čekají na
-   tvoji kontrolu.
-2. Nebo stiskni <kbd>⌘K</kbd> a spusť navigační příkaz **Doručená pošta**.
+Klikni na **Doručená pošta** v postranním panelu (nebo stiskni `Cmd/Ctrl+K` → **Doručená pošta**). Odznak počítá čekající schválení agentů, neúspěšné synchronizace a PR čekající na tvou kontrolu.
 
-## Práce s doručenou poštou
+- **Pruh potřebující pozornost:** zobrazuje čekající potvrzení agentů, neúspěšné synchronizace ticketů, cíle čekající na kontrolu nebo odpovědi a návrhy vylepšení, od nejnaléhavějšího. Klikni na **Kontrola** nebo **Otevřít** u každé karty; karty se po vyřešení samy vymažou.
+- **Sekce pull requestů:** **Potřebuje vaši kontrolu** (včetně žádostí o kontrolu týmem), **Vráceno vám**, **Schváleno**, **Koncepty**, **Čeká na recenzenty**, **Slučuje se a nedávno sloučené** a **Čeká na autora**. PR z GitHubu, GitLabu a Bitbucketu se zobrazují společně.
+- **Rychlé filtrování:** stiskni `f` (mimo textové pole) pro filtrování podle stavu, autora, recenzenta, repozitáře, data nebo rychlé kontroly. Sbal sekce, které právě netřídíš. Filtry doručené pošty jsou nezávislé na frontě PR.
+- **Akce:** klikni na libovolný řádek a otevři pracovní plochu PR, nebo v panelu nástrojů obnov seznam a znovu načti všechny hostitele kódu.
 
-Připnutý pruh **Vyžaduje vaši pozornost** je nad pull requesty, nejnaléhavější první, pak ty, které čekají nejdéle. Pod ním jsou PR seskupené podle toho, co bude dál: **Potřebuje vaši kontrolu**, **Vráceno vám**, **Schváleno**, **Koncepty**, **Čeká na recenzenty**, **Slučuje se a nedávno sloučené**, **Čeká na autora**. Horní sekce jsou to, co potřebuje _tebe_; zbytek ukazuje, kde stojí _tvoje_ PR. **Potřebuje vaši kontrolu** zahrnuje PR, které stále žádají tým, do kterého patříš.
+## Nastavení oznámení
 
-Pull requesty ze všech forge v pracovním prostoru jsou ve stejných sekcích. Forge, který je nedostupný nebo nepřipojený, nechá zbytek nedotčený; viz [Připojení hostitele kódu](/cs-CZ/prirucka/navody/pripojeni-hostitele-kodu/#smíšené-pracovní-prostory). **Máte všechno přečtené** se ukáže jen tehdy, když doručená pošta může její prázdnotě věřit. Jinak řekne, proč může být špatně, například **Váš účet GitHub se nepodařilo potvrdit** nebo **GitHub může být mimo provoz**.
+Oznámení se zobrazují v **zvonku** (posledních 200 na pracovní prostor se synchronizovaným stavem přečtení), jako **upozornění operačního systému na ploše** se zvukem a jako **upozornění v telefonu** přes aplikaci Remote (viz [Telefonní aplikace a párování zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)).
 
-## Ukliď pruh pozornosti
+Otevři **Nastavení → Ty → Oznámení**, kde přepínáš kategorie v sekcích **Agenti** (`Agent finished`, `Agent needs attention`), **Pull requesty** (zveřejnění, sloučení, zmínky, žádosti o kontrolu, kontroly, vlákna, připomínky), **Zprávy** (zmínky), **Tickety** (přiřazené, změna stavu), **Kalendář** (`Meeting starting soon`, `Calendar disconnected`) a **Počítače** (`Enclosure updates`).
 
-Každá karta v pruhu má jednu další akci:
+- **Odpovídání na schválení z oznámení (na ploše):** upozornění **Agent potřebuje vaši pozornost** jsou časově citlivá, zobrazují tlačítka **Schválit** / **Zakázat** přímo v sobě, připomínají se po 3, 10, 25 a 45 minutách, pokud nejsou vyřízena, a po vyřízení zmizí.
+- **Ztlumení repozitáře:** klikni na **Ztlumit tento repozitář** u oznámení o PR ve zvonku (vrátit to lze v **Ztlumené repozitáře**).
+- **Tiché hodiny a zvuk:** v části **Plán** zapni **Tiché hodiny** (výchozí 22:00–08:00) a nastav **Předstih upozornění** na schůzku (5–30 min, výchozí 5). V části **Zvuk** vyber tón a hlasitost. **Schůzka brzy začíná** a **PR zveřejněn** jsou **naléhavé** a prolomí tiché hodiny i režim soustředění.
+- **Ovládání zvonku:** použij **Označit vše jako přečtené**, **Vymazat vše** nebo akce v nabídce u každé položky. Otevření zvonku položky jako přečtené neoznačí.
 
-1. Když je karta čekající potvrzení agenta, klikni na **Kontrola** — ocitneš
-   se v prostoru toho agenta u čekajícího potvrzení. Tam ho schval, nebo
-   zamítni (viz [Chatujte s agentem](/cs-CZ/prirucka/navody/chat-s-agentem/)).
-2. Když karta u dodavatele říká **Synchronizace selhala**, klikni na **Otevřít** — dostaneš se do **Nastavení → Pracovní prostor → Integrace**, kde karta **Zdraví synchronizace** ukazuje poslední synchronizaci každého připojení a nabízí **Synchronizovat teď**.
-3. Když karta říká **Cíl čeká na kontrolu** nebo **Cíl potřebuje vás**, klikni na **Kontrola** — dostaneš se na stránku cíle, kde ho schválíš, obnovíš, nebo odpovíš na to, na co čeká (viz [Usilujte o cíl](/cs-CZ/prirucka/navody/usilujte-o-cil/)). Zobrazují se jen cíle, se kterými můžeš něco udělat.
-4. Pokud karta říká **Navržena úprava**, klikněte na **Kontrola** — dostanete se na návrh, kde ho přijmete, nebo odmítnete.
-3. Karty zmizí samy, jakmile se podkladový stav vyřeší (agent dostane odpověď, synchronizace se vzpamatuje, cíl se posune dál, návrh se rozhodne) — ručně je zavírat nejde.
+:::tip[Tip pro macOS]
+Nastav styl upozornění Control Center na **Trvalý** v **Nastavení systému macOS → Oznámení**, aby karty schválení zůstaly viditelné, dokud na ně nezareaguješ.
+:::
 
-## Filtruj na to, co blokuje
+<details>
+<summary>Kdy jsou oznámení potlačena nebo ztlumena</summary>
 
-1. Stiskni <kbd>f</kbd> (když kurzor není v textovém poli) a otevři nabídku
-   filtrů, nebo klikni na tlačítko filtru v nástrojové liště.
-2. Vyber libovolnou kombinaci stavu, autora, recenzentů, obsahu, vlastníka
-   nebo názvu repozitáře, časových oken, nebo **Rychlé ke kontrole**. Počty u
-   voleb v nabídce ukážou, kolika položkám doručené pošty každá možnost
-   odpovídá.
-3. Aktivní filtry se ukážou jako štítky v liště nad seznamem. Kliknutím na ✕
-   u štítku to kritérium zahodíš.
-4. Levou lištou skákej mezi sekcemi a kliknutím na záhlaví sekce sbal ty, které netřiduješ (třeba **Koncepty**, když vyřizuješ kontroly).
+Upozornění na ploše se přeskočí, pokud jsou oznámení nebo daná kategorie vypnuté, už se díváš na danou obrazovku, režim soustředění má zapnuté **Blokovat oznámení** (kromě naléhavých), nebo jsou aktivní tiché hodiny (kromě naléhavých). Zvonek je přesto zaznamenává. Cíle a plány, které doběhnou normálně, přijdou tiše (jen do zvonku, bez zvuku). Lidské zprávy v chatu bez zmínky nikdy neposílají oznámení a ve sdílených prostorech odpovědi agentů upozorní toho, kdo běh spustil.
 
-Filtry tady jsou nezávislé na frontě PR — zúžení doručené pošty nikdy nezmění
-filtry fronty a naopak.
+</details>
 
-## Jednej u položky PR
+## Úprava kanálu novinek
 
-1. Klikni na libovolný řádek a otevřeš stránku detailu PR.
-2. Když je PR v sekci **Potřebuje vaši kontrolu**, zkontroluj ho a odešli
-   rozhodnutí — viz
-   [Zkontrolujte a sloučte PR](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/).
-3. Když je PR v sekci **Vráceno vám** (vyžádány změny, nebo selhalo CI), pošli
-   opravy ze svého checkoutu, nebo navazující práci předej agentovi.
-4. Když je PR v sekci **Schváleno**, slouč ho ze stránky detailu.
-5. Když chceš kontrolu raději předat, než ji dělat sám, viz [Odešlete review agenty](/cs-CZ/prirucka/navody/odeslani-review-agentu/).
+Tvůj **kanál novinek** je soukromý a sleduje tě napříč všemi pracovními prostory a zařízeními (při prvním použití se naplní 14 kanály).
 
-Doručená pošta se aktualizuje živě. Když máš podezření na zastaralá data, klikni na ovládání obnovení v nástrojové liště a zkontroluj každý připojený forge hned.
+1. Klikni na **Kanál novinek** v postranním panelu a přepínej mezi **Vše**, **Nepřečtené** a **Uložené**, filtruj podle zdroje nebo hledej a přepínej zobrazení mřížky a seznamu. Otevření článku ho označí jako přečtený; záložka ho uloží.
+2. Otevři **Nastavení → Ty → Kanál novinek**, kde klikni na **Přidat kanál** (URL RSS/Atom, název a volitelně vlastní `User-Agent`). Kanály na privátních nebo lokálních sítích jsou odmítnuty.
+3. Kdykoli klikni na **Obnovit vše** (automaticky se obnovuje každých 30 minut). Vypnutím přepínače kanál pozastavíš; pro úpravu ho smaž a přidej znovu.
+4. **Vestavěná čtečka (desktop macOS/Windows):** **Otevírat články v aplikaci** a **Blokovat reklamy, trackery a cookie bannery** jsou ve výchozím stavu zapnuté. Seznamy filtrů obnov v sekci **Seznamy filtrů**, nebo povol nefunkční weby v sekci **Důvěryhodné weby**. Na Linuxu a webu se články otevírají ve tvém prohlížeči.
 
 ## Související návody
 
-- [Zkontrolujte a sloučte PR](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/)
-- [Chatujte s agentem](/cs-CZ/prirucka/navody/chat-s-agentem/)
-- [Odešlete review agenty](/cs-CZ/prirucka/navody/odeslani-review-agentu/)
-
-## Související koncepty
-
-- [Životní cyklus odeslání agenta](/cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani/)
+- [Přizpůsob si aplikaci](/cs-CZ/prirucka/navody/rezim-soustredeni/)
+- [Zkontrolujte a sloučte pull requesty](/cs-CZ/prirucka/navody/kontrola-a-slouceni-pr/)
+- [Telefonní aplikace a párování zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)

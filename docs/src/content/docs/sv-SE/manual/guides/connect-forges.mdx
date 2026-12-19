@@ -1,136 +1,97 @@
 ---
-title: Anslut en kodvärd
-description: Anslut GitHub, GitLab eller Bitbucket så att PR-ytan, reporegistreringen och agentkörningar fungerar — en arbetsyta kan använda alla tre.
+title: GitHub, GitLab och Bitbucket
+description: Anslut dina kodvärdar (inklusive blandade arbetsytor), ställ in GitHub-appen, lägg till automationstokens och konfigurera signering av commits.
 slug: sv-SE/handbok/how-to-guider/anslut-kodvard
-sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
+sourceHash: 523d365e7baadf97d8d5b3de8348fe1c86c7eb45
 ---
 
-Control Center arbetar med tre kodvärdar — så kallar appen dem genomgående: **GitHub**, **GitLab** och **Bitbucket Cloud**. Ingen av dem är standard. Anslut en och allt fungerar; anslut flera och en och samma arbetsyta kan hålla repos från alla tre samtidigt.
+Control Center stöder **GitHub**, **GitLab** och **Bitbucket Cloud** – även blandat inom samma arbetsyta. Varje repositoriums kodvärd (forge) identifieras automatiskt från dess `origin`-remote.
 
-Kodvärden är en egenskap hos varje **repo** och läses från dess `origin`-remote när du registrerar det. Du väljer aldrig någon själv, och det finns ingen inställning per arbetsyta som kan bli fel.
+## Logga in med ditt eget konto
 
-## Anslut en kodvärd
+Öppna **Inställningar → Du → Profil → Kodvärd**:
 
-1. Öppna **Inställningar → Du → Profil** (`/settings/you/profile`).
-2. Hitta kortet **Kodvärd**. Varje kodvärd som stöds listas, ansluten eller inte.
-3. På **GitHub** trycker du **Logga in på GitHub**. På **GitLab** eller **Bitbucket** trycker du **Lägg till token** och klistrar in en.
+| Kodvärd | Så ansluter du | Token / autentisering |
+| --- | --- | --- |
+| **GitHub** | Klicka på **Logga in på GitHub** | Endast OAuth i webbläsaren (ange den 8-teckenskoden om du använder Connect; slutförs automatiskt med din egen app) |
+| **GitLab** | Klicka på **Lägg till token** | Personlig åtkomsttoken med `api`-scope (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | Klicka på **Lägg till token** | Atlassian-kontots e-post + API-token (`id.atlassian.com → Security → API tokens`) |
 
-GitHub är enbart inloggning; se [Konfigurera GitHub-integrationen](/sv-SE/handbok/how-to-guider/github-integration/). Varje inloggningsuppgift är din, sparad på servern och används från varje enhet du loggar in från. En GitLab- eller Bitbucket-token fungerar i varje arbetsyta på servern; din GitHub-inloggning gör det också, om inte en arbetsyta har egna inloggningsappar, och då anger kortet det.
+Din personliga inloggning lagras på servern och används från alla enheter. Rotera GitLab- och Bitbucket-tokens med **Uppdatera token**, eller **Koppla från** för att rensa dem.
 
-En rad som säger `Paused: this workspace's sign-in service changed` behåller din inloggning för när arbetsytan byter tillbaka, så den erbjuder ingen inloggningsknapp. När inloggning inte alls är tillgänglig anger raden varför, och administratörer får en knapp till inställningen som åtgärdar det.
+:::note[Kod följer ditt kodvärdskonto]
+För att se ett repositoriums PR:ar eller filer behöver du både en arbetsytebehörighet *och* åtkomst med ditt eget kodvärdskonto. Dolda repositorier visar ett antal och en orsak (inte inloggad, saknar åtkomst till kodvärden eller saknar arbetsytebehörighet).
+:::
 
-### Vilken token varje kodvärd vill ha
+## Automationstokens i bakgrunden
 
-| Kodvärd       | Token                                                     | Var du skapar den                                         |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab**    | En personlig åtkomsttoken med `api`                       | gitlab.com → User settings → Access tokens                 |
-| **Bitbucket** | En Atlassian-API-token plus din kontos e-postadress       | id.atlassian.com → Security → API tokens                   |
+Obevakat arbete (PR-polling, AI-granskningskommentarer, schemalagda körningar) använder aldrig en medlems personliga token:
 
-Bitbucket autentiserar med din **kontos e-postadress som användarnamn** och API-token som lösenord, så Bitbucket-dialogen frågar efter båda. En åtkomsttoken för ett Bitbucket-repo, -projekt eller -arbetsyta tillhör ingen person, så dialogen vägrar den: den är i stället en [automatiseringstoken](#lägg-till-en-automatiseringstoken). Detsamma gäller en GitLab-**projekt-** eller **gruppåtkomsttoken**: GitLab frågas vem token tillhör innan den sparas, och en bot-token avvisas här.
+- **GitHub:** använder serverns eller arbetsytans **GitHub-app** (eller Control Center Connect).
+- **GitLab och Bitbucket:** arbetsytans administratörer lägger till en **projekt-/gruppåtkomsttoken** (GitLab: `read_api`, `read_repository`, samt `api`/`write_repository` för skrivning) eller en **repo-/projekt-/arbetsytåtkomsttoken** (Bitbucket: repo-läsning, samt PR-/repo-skrivning) under **Inställningar → Arbetsyta → Arkiv** (per repositorium) eller **Inställningar → Arbetsyta → Integrationer → Automationstokens** (hela kodvärden). Personliga tokens nekas här.
 
-För att rotera en token trycker du på **Uppdatera token** och klistrar in den nya, och återkallar sedan den gamla hos kodhosten. **Koppla från** tar bort den från varje arbetsyta.
+## Ställ in en GitHub-app (egna appar)
 
-### Bakgrundsarbete
+Om din server använder **Control Center Connect** kan du hoppa över detta – den delade appen hanterar inloggningen. För att använda din egen app (krävs om obevakade körningar ska pusha eller öppna PR:ar):
 
-Arbete utan någon person bakom (avsökning av pull requests, AI-granskningskommentarer, schemalagda körningar och webhook-körningar) behöver en egen autentiseringsuppgift:
+1. Som **serverägare** öppnar du **Inställningar → Server → Enkel inloggning → Leverantörsappar → GitHub**.
+2. Ange eventuellt en GitHub-**organisation** och klicka på **Skapa min GitHub-app**.
+3. Bekräfta på GitHub. Servern lagrar app-ID, privat nyckel, klient-ID och klienthemlighet automatiskt (engångslänk, går ut om 10 min) och öppnar installationssidan.
+4. Välj kontot eller organisationen som äger dina repositorier och välj **Alla repositorier** eller markera specifika. (Administratörer kan lägga till installationer senare under **Inställningar → Arbetsyta → Integrationer → GitHub App-installationer**.)
 
-- **GitHub** använder serverns eller arbetsytans GitHub-app, eller Control Center Connect. Se [Vem din autentiseringsuppgift företräder](/sv-SE/handbok/how-to-guider/github-integration/#vem-din-inloggningsuppgift-talar-för).
-- **GitLab** och **Bitbucket** använder endast repots **automatiseringstoken**. Utan en pausas bakgrundsarbetet för repot, och aviseringen om arkivåtkomst säger det. Din personliga token ersätter aldrig den.
+**Arbetsytans egna app (administratör):** under **Inställningar → Arbetsyta → Integrationer → Control Center Connect**, välj **Använd mina egna appar**, klicka på **Tillämpa** och fyll i kortet **GitHub-app**. Den faller aldrig tillbaka till serverappen eller Connect.
 
-Arbete som en medlem ber om (en kommentar, en granskning, en merge request som en agent öppnat åt dem) använder fortfarande medlemmens egen token.
+<details>
+<summary>Registrera en GitHub-app manuellt eller förinställ via .env</summary>
 
-## Lägg till en automatiseringstoken
+Nödvändiga behörigheter: **Metadata** (läsning), **Contents**, **Pull requests**, **Issues** (läsning och skrivning), **Checks / Actions / Commit statuses / Organization members** (läsning). Registrera callback-URL:en `<server origin>/oauth/github/callback` och låt **Expire user authorization tokens** vara på. Klicka på **Test** efter att du klistrat in app-ID:t, den privata RSA-nyckeln `.pem`, klient-ID:t och klienthemligheten.
 
-Bara administratörer för arbetsytan ser eller ändrar automatiseringstokens. Varje token kontrolleras mot kodvärden när du sparar den: en token som agerar som en person avvisas (en personlig GitLab-åtkomsttoken, en Atlassian-API-token eller en Bitbucket-token som loggar in som någons konto), och så gör en token som inte kan läsa repot den är till för.
+För installationer utan skärm förinställer du en gång från serverns `.env`-fil (exportera aldrig hemligheter i skalmiljön; i Docker monterar du den på `/app/bin/.env`):
 
-- **För ett repo:** öppna **Inställningar → Arbetsyta → Arkiv**. Kortet **Automatiseringstoken** listar varje GitLab- och Bitbucket-repo med boten som agerar där, **Använder arbetsytans token**, eller **Ingen token. Automatiseringen är pausad här.** Tryck på **Lägg till token** på repots rad.
-- **För varje repo på en kodvärd:** öppna **Inställningar → Arbetsyta → Integrationer**, hitta kortet **Automatiseringstoken** och tryck på **Lägg till token** på raden för GitLab eller Bitbucket. Repon som token inte kan läsa namnges när du sparat och förblir pausade.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-Repots egen token går före arbetsytans. När bakgrundsarbetet redan är pausat får administratörer också **Lägg till token** direkt på aviseringen om arkivåtkomst. **Uppdatera token** ersätter en token; papperskorgsknappen tar bort den, och varje repo som blir utan en pausas. Om kodvärden senare vägrar en sparad token (återkallad eller utgången) säger dess rad det, och repona den täckte pausas tills du ersätter den.
+</details>
 
-| Kodvärd       | Automatiseringstoken                                                                                                                                                     | Var du skapar den                                                |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab**    | En **projekt-** eller **gruppåtkomsttoken** med `read_api` och `read_repository`; lägg till `api` och `write_repository` för kommentarer, merge requests och pushar       | Projektet eller gruppen → Settings → Access tokens              |
-| **Bitbucket** | En **repository-**, **projekt-** eller **arbetsytans åtkomsttoken** med läsning av repository, plus skrivning av pull requests för kommentarer och pull requests (skrivning av repository för pushar) | Repositoryt, projektet eller arbetsytan → Settings → Access tokens |
+## Kreditering av commits och verifierad signering
 
-GitLab visar arbetet som tokenens botanvändare; Bitbucket visar det under åtkomsttokenens namn.
+Arbete du startar committas som **dig** (under din verifierade e-postadress hos kodvärden); schemalagda körningar och webhook-körningar committas som **Control Center-boten** (aldrig signerade).
 
-## Du ser bara det ditt eget konto kan se
+Öppna **Inställningar → Du → Commits**:
 
-En repos pull requests når dig bara när din roll i arbetsytan tillåter repot **och ditt eget konto på kodvärden kan läsa det**. Arbetsytans administratörer och ägaren följer samma regel. När vissa repos är dolda säger inkorgen och PR-kön hur många och varför, utan att nämna dem vid namn:
+- Växla **Ange Control Center som medförfattare** (administratörer anger arbetsytans standard under **Inställningar → Arbetsyta → Allmänt**).
+- Klicka på **Skapa signeringsnyckel** under **Verifierade commits** och lägg till den publika SSH-nyckeln som en **Signing Key** på GitHub (**Inställningar → SSH- och GPG-nycklar**) eller GitLab (**Inställningar → SSH Keys**, användningstyp **Signeras**). Lägg **inte** till den på Bitbucket, där SSH-nycklar också fungerar som inloggningsnycklar.
 
-- **Logga in på GitHub för att se pull requests från 3 arkiv till**: du har inte anslutit den kodvärden här än. Logga in så visas de
-- **3 arkiv är dolda eftersom ditt GitHub-konto inte kan se dem**: be någon med åtkomst på kodvärden om hjälp
-- **3 arkiv är dolda eftersom du saknar åtkomst till dem i den här arbetsytan**: be en administratör för arbetsytan om åtkomst
-- **Kontrollerar din åtkomst till 3 arkiv till…**: visas en kort stund medan Control Center bekräftar vad ditt konto kan läsa
+Den privata nyckeln stannar på servern; **Ta bort nyckel** stoppar signeringen omedelbart.
 
-Kod följer samma regel. För att öppna ett repos filer, diffar eller sökning, eller en terminal på det, behöver du dess behörighet i den här arbetsytan, och ditt eget kodvärdskonto måste kunna läsa det; arbetsytans administratörer omfattas, bara serverägaren är undantagen. Granskningsytor och pipelinekörningar om en pull request du inte kan se döljs också för dig. Se [Kod följer forge](/sv-SE/handbok/koncept/auktorisering/#kod-följer-forge-tjänsten).
+## Jämförelse av kodvärdsfunktioner
 
-## Blandade arbetsytor
+Alla tre stöder att lista och öppna PR:ar, diffar, kommentarer på rad och på översta nivå, granskningar, sammanslagning och stängning (GitLab kallar dem merge requests).
 
-Control Center känner till vem du är **per kodvärd**, så "väntar på min granskning" och "skapad av mig" stämmer för varje repo. En kodvärd som ligger nere, har nått sin hastighetsgräns eller inte är ansluten lämnar de övriga orörda. Ett repo som servern inte längre når försvinner, och **aviseringen om arkivåtkomst** nämner det med åtgärden: installera GitHub-appen på dess organisation, lägg till repot i appens arkiv, återuppta en pausad installation, låt den ansvariga medlemmen logga in igen eller lägg till en automatiseringstoken för ett GitLab- eller Bitbucket-repo.
+| Funktion | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Väntande (batchade) granskningar | Ja | Ja | Nej |
+| Begär ändringar | Ja | Ja | Ja |
+| Begär granskning igen / lös trådar / synka visat tillstånd | Ja | Nej | Nej |
+| Reaktioner / teamgranskare / utkast-PR:ar / etiketter | Ja | Ja | Nej |
+| CI-status på PR | Ja | Ja | Ja |
+| Gå in i loggar för CI-jobb | Ja | Ja | Nej |
+| Kör CI igen / konfliktlösning / PR-stackar / polling av aviseringar | Ja | Nej | Nej |
+| PR-huvudreferens på servern | Ja | Ja | Nej |
 
-## Vad varje kodvärd kan göra
-
-Varje kodvärd stöder kärnloopen: lista och öppna pull requests, läsa diffs, kommentera inline och på översta nivån, granska, slå ihop och stänga. GitLab kallar en pull request för en **merge request**. Utöver det skiljer kodvärdarna sig åt, och Control Center döljer det en kodvärd inte kan:
-
-| Förmåga                            | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Batchade (väntande) granskningar   |   ✓    |   ✓    |     —     |
-| Begär ändringar                    |   ✓    |   ✓    |     ✓     |
-| Begär ny granskning               |   ✓    |   —    |     —     |
-| Lös kommentarstrådar              |   ✓    |   —    |     —     |
-| ”Visad”-status per fil, synkroniserad |   ✓    |   —    |     —     |
-| Emoji-reaktioner                   |   ✓    |   ✓    |     —     |
-| Team-/gruppgranskare               |   ✓    |   ✓    |     —     |
-| Föreslagna granskare               |   ✓    |   —    |     ✓     |
-| Utkast / redo för granskning      |   ✓    |   ✓    |     —     |
-| Etiketter                         |   ✓    |   ✓    |     —     |
-| CI-resultat på en PR               |   ✓    |   ✓    |     ✓     |
-| Steg och loggar för ett CI-jobb    |   ✓    |   ✓    |     —     |
-| Kör CI igen                       |   ✓    |   —    |     —     |
-| Lös sammanslagningskonflikter     |   ✓    |   —    |     —     |
-| Staplade pull requests             |   ✓    |   —    |     —     |
-| Mallar för PR-beskrivning          |   ✓    |   ✓    |     —     |
-| Pollning av aviseringar            |   ✓    |   —    |     —     |
-| Utökade användarprofiler           |   ✓    |   ✓    |     —     |
-| PR-head-ref på serversidan         |   ✓    |   ✓    |     —     |
-
-Där en förmåga saknas degraderar funktionen ärligt:
-
-- **”Visad”-status** fungerar fortfarande, men bara på den enhet du ställde in den på.
-- **Batchade granskningar** på Bitbucket publiceras kommentar för kommentar, så granskare ser dem komma in en och en i stället för alla på en gång.
-- **Ingen PR-head-ref** på Bitbucket innebär att en utcheckning av en pull request hämtar dess källgren via namn, vilket misslyckas så snart grenen har tagits bort.
-
-## Felsökning
-
-### Bakgrundsarbete på ett GitLab- eller Bitbucket-repo är pausat
-
-Repot har ingen automatiseringstoken som kan läsa det. En administratör för arbetsytan lägger till en för repot eller för hela arbetsytan; se [Lägg till en automatiseringstoken](#lägg-till-en-automatiseringstoken). Din egna personliga token avpausar det inte: bakgrundsarbete använder aldrig en medlems token.
-
-### En GitLab- eller Bitbucket-token accepteras men senare begäranden misslyckas
-
-Att spara kontrollerar kontot bakom token, inte dess behörigheter. Kontrollera tokenens behörigheter och utgångsdatum hos kodvärden. För Bitbucket anger du din Atlassian-kontos e-postadress tillsammans med API-token.
-
-### Ett repo går inte att registrera
-
-Registreringen kräver alla tre: sökvägen ligger i ett git-arbetsträd, den har en `origin`-remote, och den remoten pekar på github.com, gitlab.com eller bitbucket.org. `origin` måste dessutom vara det repo du länkar, och en mapp utanför arbetsytans egen lagring kan bara länkas av serverägaren. Se [Lägg till repos i en arbetsyta](/sv-SE/handbok/how-to-guider/lagg-till-repos/).
-
-### Jag har en behörighet men arkivet säger att mitt konto inte kan läsa det
-
-Ditt eget kodvärdskonto kan inte läsa det repot, så dess kod är stängd för dig oavsett vad arbetsytan ger. Logga in på kodvärden under **Kodvärd** ovan, eller få åtkomst till repot hos kodvärden.
-
-### Kunde inte bekräfta din åtkomst till forge
-
-Kodvärden kunde inte nås för att kontrollera din åtkomst, så Control Center vägrade i stället för att gissa. Försök igen om en stund.
-
-### Ett repo säger att det nu pekar på ett annat arkiv
-
-Repot bakom den sökvägen har ändrats: det har tagits bort och skapats på nytt, eller flyttats och ersatts. Control Center skickar ingenting till det förrän en arbetsytadministratör klickar på **Koppla om** i aviseringen eller på repots rad. En vanlig namnändring eller överföring följs av sig själv och visar aldrig det här.
+Klicka på en GitHub-användares eller -teams avatar för att öppna deras profil och arbetsytans PR-historik (`/users/<login>`, `/teams/<org>/<team>`). Namnlisten visar också en statusbricka när GitHub, Claude, OpenAI eller Kimi rapporterar driftstörningar.
 
 ## Relaterade guider
 
-- [Lägg till repos i en arbetsyta](/sv-SE/handbok/how-to-guider/lagg-till-repos/)
-- [Konfigurera GitHub-integration](/sv-SE/handbok/how-to-guider/github-integration/)
-- [Granska och slå ihop en PR](/sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr/)
-- [Triagea din inkorg](/sv-SE/handbok/how-to-guider/triagea-inkorg/)
+- [Lägg till repositorier och sök i kod](/sv-SE/handbok/how-to-guider/lagg-till-repos/)
+- [Granska och slå ihop PR:er](/sv-SE/handbok/how-to-guider/granska-och-sla-ihop-pr/)
+- [Var värd för Control Center Connect](/sv-SE/handbok/how-to-guider/kor-connect-server/)
+
+## Relaterade koncept
+
+- [Behörigheter, roller och SSO](/sv-SE/handbok/koncept/auktorisering/)
+- [Referens för Control Center Connect](/sv-SE/handbok/referens/connect/)

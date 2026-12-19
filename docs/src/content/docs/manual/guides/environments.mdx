@@ -1,24 +1,19 @@
 ---
-title: Set up environments
-description: Give every space and pull request its own running stack, using compose, a custom CLI, supervised processes or a desktop app.
+title: Dev environments and local ports
+description: Define a running stack for every space and pull request, and forward terminal ports to your machine, browsers, Android, or dev domains.
 ---
 
-An **environment** is the running stack of one space: the services a branch needs, isolated from every other space, shown in the sidebar and reachable by agents. Pull requests get one too, because a PR already has its own space.
+An **environment** gives each space (and pull request) its own running services, dev servers, tasks, or desktop app. For ad-hoc dev servers started in a terminal, **port forwarding** exposes them to your machine, enclosed browser, Android emulator, or LAN without collisions.
 
-A workspace admin writes a **definition** once. Members then press **Start** in the **Environment** section of a space or PR sidebar. Definitions live in the workspace database, so a feature branch never changes what Control Center runs, though the tools still run that branch's code.
+Every definition field and limit is in [Environments and rigs](/manual/reference/environments/).
 
-Every field, component kind and limit is in the [environment definition reference](/manual/reference/environments/).
+## Set up an environment definition
 
-## Before you start
+A workspace admin writes the definition once (a server owner must save or approve definitions that run on the host; admins can save VM-only definitions).
 
-- Writing a definition needs a workspace admin. A definition that runs anything on the server host (host placement, a check that runs a command, or a `provision` or `archive` task) can only be saved or approved by the [server owner](/manual/concepts/authorization/#the-server-owner). An admin can save one that runs entirely in a VM.
-- Starting, stopping or restarting an environment needs write access to every repository in the space.
-
-## Create a definition
-
-1. Open **Settings → Workspace → Environments**, or click **Set up environment** in the **Environment** section of a space that has none.
-2. Click **New definition**, then **Blank definition** or **Draft from repo**. A draft scans the repo for compose files, a `Procfile` and `package.json` scripts, and you review the result.
-3. Fill in the form, or use the **JSON** tab. A plain compose repo needs this much:
+1. Open **Settings → Workspace → Environments** (or click **Set up environment** in a space's sidebar).
+2. Click **New definition** → **Blank definition** or **Draft from repo** (auto-scans compose files, `Procfile`, and `package.json` scripts).
+3. Edit the form or **JSON** tab. A minimal compose definition looks like:
 
    ```jsonc
    {
@@ -29,70 +24,51 @@ Every field, component kind and limit is in the [environment definition referenc
    }
    ```
 
-   Everything else has a default: the compose file is discovered, every service runs, ports are assigned, HTTP endpoints are detected and the environment is named after the branch. The reference has [examples](/manual/reference/environments/#examples) for a CLI tool, a pnpm monorepo and a desktop app.
-4. Save. A field the editor can't accept is listed under **Fix these before saving**, with its path.
-5. Click **Run test**. It starts a throwaway environment, waits until it is ready and destroys it.
+4. Click **Save**, then **Run test** to start, verify, and tear down a throwaway copy.
 
-To keep a definition in a repo, use **Link a repo file**, bind each of the file's roles to a workspace repo under **Roles in this file**, and click **Link and approve**. Control Center reads the file from the default branch only and runs only the approved version. A newer version shows **Update available** and changes nothing until someone clicks **Approve this version**. **Workspace overrides** changes role bindings or any other field for this workspace; the file's own text is read-only there.
+**Keep definitions in your repo:** click **Link a repo file**, bind each role to a workspace repo under **Roles in this file**, and click **Link and approve**. Control Center reads only the default branch and runs only the approved version until someone clicks **Approve this version**.
 
-### Approve a definition that runs on the server
-
-A definition that runs on the host waits until the current server owner has saved or approved it. Until then members see "The server owner hasn't approved this environment yet, so it can't run on this server." As the server owner, you see "Runs on this server. Approve it to let it start." under its row, with **Approve**, and **Review and approve** on a held environment.
-
-A workspace admin who saves such a definition is refused with "Only the server owner can save or approve an environment that runs on the server host. A workspace admin can use one that runs in a rig."
+:::note[Host approval, forks, and VMs]
+- **Host execution:** definitions that run on the server host wait until the current **server owner** clicks **Approve**.
+- **Fork PRs:** `compose` + `task` definitions run forks in a microVM by default; others require admin approval per start (set `policy.forkPrs` to override or `deny`).
+- **VM placement:** set `"placement": "rig"` (or **Placement → In a VM**) for `compose` + `task` stacks with zero host Docker access (public registries only).
+:::
 
 ## Start and use an environment
 
-1. In a space or PR, open the **Environment** section of the sidebar and click **Start**. If the definition has options, pick them in the form.
-2. Watch the components come up. A component that needs you reads **Action needed** (see below).
-3. Open an endpoint with **Open in tab**, **Copy URL** or **Open in Browser (VM)**. URLs look like `http://web--fix-login--shop.localhost:7355` and need no hosts entries.
-4. Work with a component from its row: **Logs** opens its logs in a tab, **Restart** restarts it, **Open** opens a process's terminal, **Run** runs a task and **Exec** runs a command in a service.
-5. Click **Stop** when you are done, or **Destroy** to remove the environment and its data. **More environment actions** also has **Refresh**, **Reset data** and, for admins, **Edit definition**.
+In a space or PR sidebar, open **Environment** and click **Start** (requires write access to the space's repos).
 
-An idle environment stops after 4 hours by default. Every space terminal gets the environment's ports and URLs as `CC_ENV_*` variables.
+- Endpoints get automatic `*.localhost` URLs (like `http://web--fix-login--shop.localhost:7355`) with **Open in tab**, **Copy URL**, and **Open in Browser (VM)**.
+- Per-component actions: **Logs**, **Restart**, **Open** (terminal), **Run** (task), and **Exec**.
+- Click **Stop** or **Destroy** when done (**More environment actions** has **Refresh**, **Reset data**, and **Edit definition**). Idle environments stop after 4 hours by default.
+- Terminals receive `CC_ENV_*` port/URL variables. Agents use `cc-env` / `environment_*` tools (host commands fall under **Run commands on the host** guardrails).
+- **Action needed:** if a tool needs a setup answer, sign-in, or Docker, follow the terminal prompt or click **Retry**. Agent starts never open interactive terminals.
 
-### When it says Action needed
+### Setup scripts and desktop apps
 
-The tool is waiting for a person, not broken:
+- Add a `task` with `"when": ["provision"]` or `["archive"]` to run setup/teardown with every worktree (even without starting an environment). A failed `provision` task fails space setup.
+- Add an `app` component pointing directly at a built desktop binary (not `open -a`; grant macOS **Screen Recording** and **Accessibility** once; not supported on Windows). Use **Launch** or **Rebuild & relaunch**; agents drive it via `app_use`.
 
-- **This needs setting up on the server**: the tool needs an answer, such as a `sudo` password. If the definition allows it, an **Environment setup** terminal tab opens for whoever pressed **Start**; answer there and the start carries on. Otherwise click **Run in terminal**, run the command, then **Retry**.
-- **This needs you to sign in**: run the sign-in command the tool shows, then **Retry**.
-- **Something this needs is not available**: start what is missing, such as Docker, then **Retry**.
+## Forward ports from a terminal
 
-A start made by an agent never opens a terminal; it waits for you.
+When you start a dev server (`pnpm dev`, `python -m http.server 8000`) inside a space's **Terminal (VM)** or host terminal, the plug icon in the terminal's top-right corner gets a dot. Click it to manage space-scoped forwards (`3000 → 3000`: guest port on the left, local port on the right).
 
-## Run repository setup scripts
+- **This computer:** click **Copy local URL** (`http://localhost:<right-hand port>`, loopback-only).
+- **Browser (VM):** open `localhost:<left-hand port>` (or the remapped right-hand port) in the same conversation. Never bind `--host` / LAN IP for the VM browser.
+- **Android emulator:** opening the space's **Android** tab automatically runs `adb reverse` for that port (switching spaces retargets the shared emulator). iOS Simulator shares the Mac loopback directly.
+- **Local network:** `…` → **Share on local network** exposes `<server-ip>:<random port>` (**Local only** reverts).
+- **HTTPS dev domain:** `…` → **Set a browser domain (.test)** maps a unique `.test` or `.localhost` name inside the Browser (VM) with a valid certificate (`https://myapp.test`).
+- **Manual forwards & auto-forward:** toggle **Auto-forward ports** off or click **Add port** to keep a fixed mapping across restarts.
 
-To run setup and teardown with every worktree of a repo, even in spaces where nobody starts an environment, add a `task` with `"when": ["provision"]` or `["archive"]`. A definition holding only such tasks needs no anchor role. A `provision` task that fails fails the space's setup. See [worktree tasks](/manual/reference/environments/#task-triggers).
-
-## Let agents use it
-
-Agents in the space can check, start and stop its environment, read logs and run tasks through `cc-env` or the `environment_*` tools. They act only on their own space's environment and never get the Docker socket. Commands that run on the host fall under **Run commands on the host** in [guardrails](/manual/guides/configure-guardrails/), which asks first by default. Tell agents to read endpoints from `environment_status` rather than guess a URL.
-
-## Run pull requests from forks
-
-A fork's code is untrusted. By default a definition of only `compose` and `task` components runs a fork's stack in a microVM with no prompt, and any other definition needs an admin for each start. Set `policy.forkPrs` to change that, or to `deny` to refuse forks. [Fork pull requests](/manual/reference/environments/#fork-pull-requests) lists what changes for a fork.
-
-## Run the stack in a VM
-
-Set `"placement": "rig"` (**Placement → In a VM** in the form) to run a definition of only `compose` and `task` components in a dedicated microVM for every space, with no host Docker socket. Guests are arm64 on Apple Silicon and images must come from a public registry. See [Rig placement](/manual/reference/environments/#rig-placement).
-
-## Run a desktop app
-
-1. Add an `app` component whose `command` is the built binary. Launch it directly: with `open -a` the app shows as failed right after launch.
-2. On a macOS server, grant Control Center **Screen Recording** and **Accessibility** once in System Settings. The server needs a GUI session; desktop apps don't run on Windows.
-3. Click **Launch** on the app's row. **Rebuild & relaunch** runs its `prepare` task and the app again.
-
-Agents drive the app's windows with `app_use`, which reaches only this environment's processes. Agent launches ask first by default, and agent input stops while a person has control.
+Changing forwards requires write access on the space's repos; read-only members can still view them.
 
 ## Related guides
 
-- [Use spaces](/manual/guides/spaces/)
-- [Forward ports from a terminal](/manual/guides/vm-ports/)
-- [Give an agent a machine to test on](/manual/guides/use-rigs/)
-- [Configure guardrails](/manual/guides/configure-guardrails/)
+- [Test on disposable machines (rigs)](/manual/guides/use-rigs/)
+- [Spaces and conversations](/manual/guides/spaces/)
+- [Guardrails and sandbox policies](/manual/guides/configure-guardrails/)
 
 ## Related concepts
 
-- [Authorization](/manual/concepts/authorization/): who can save, approve and start
-- [Rigs and enclosures](/manual/concepts/rigs/)
+- [Rigs (disposable machines)](/manual/concepts/rigs/)
+- [Environments and rigs reference](/manual/reference/environments/)

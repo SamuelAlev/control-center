@@ -1,98 +1,73 @@
 ---
-title: Aggiungi repo a uno spazio di lavoro
-description: Registra i checkout Git in uno spazio di lavoro così che gli agenti possano lavorarci.
+title: Aggiungi repository e cerca nel codice
+description: Registra repository Git in uno spazio di lavoro, cerca simboli con il grafo del codice ed esegui refactoring strutturali sicuri.
 slug: it-IT/manuale/guide/aggiungi-repo
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Aggiungere un repository dalle cartelle del server richiede il proprietario del server; rimuoverlo richiede un amministratore dello spazio di lavoro. I repository hanno **ambito di spazio di lavoro**: lo stesso checkout registrato in due spazi di lavoro diventa due repository indipendenti.
+Registrare un repository lo rende disponibile a spazi, agenti, revisioni delle PR e grafo del codice. I repository appartengono a un solo spazio di lavoro: registrare la stessa cartella in due spazi di lavoro crea due copie indipendenti.
 
-## Prima di iniziare
+## Aggiungi un repository
 
-Una cartella può essere registrata solo se valgono tutte e tre queste condizioni:
+Ogni cartella deve trovarsi sulla macchina del server (dentro `--repo-roots`, per impostazione predefinita la home directory dell'utente del server), essere un **Git work tree** e avere un remote **`origin`** che punta a `github.com`, `gitlab.com` o `bitbucket.org`.
 
-1. Si trova dentro un **work tree git**.
-2. Quel work tree ha un **remote `origin`**.
-3. Il remote `origin` punta a un **host di codice supportato**: github.com, gitlab.com o bitbucket.org.
+1. Apri **Impostazioni → Spazio di lavoro → Repository** e fai clic su **Aggiungi repository**.
+2. Sfoglia le cartelle del server (i checkout sono contrassegnati), seleziona uno o più repository e registrali in blocco.
+3. Trascina le righe per impostare l'ordine di visualizzazione usato in tutta l'app.
 
-Qualunque altra cosa viene rifiutata al momento della registrazione con un messaggio esplicito: "Folder is not inside a git work tree.", "No `origin` remote configured for this repository." oppure "The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).". Non esiste una modalità solo locale.
+La registrazione avvia automaticamente l'indicizzazione del codice. Fai clic su **Indicizza codice** su una riga in qualsiasi momento per reindicizzare.
 
-La cartella deve inoltre trovarsi sulla macchina che ospita `cc_server`, dentro una delle directory `--repo-roots` di quel server. Questa lista di autorizzazione, per impostazione predefinita, è la home directory dell'utente del server, e la navigazione al di sopra di una root viene rifiutata. La navigazione tra le cartelle del server è offerta solo al [proprietario del server](/it-IT/manuale/concetti/autorizzazione/#il-proprietario-del-server), perché elenca i file della macchina stessa. Chiunque altro vede «Il proprietario del server aggiunge i repository dalle cartelle del server.» nel punto in cui si trova il pulsante **Aggiungi repository**.
+:::note[Chi può collegare e rimuovere i repository]
+Collegare cartelle esterne allo spazio di archiviazione dello spazio di lavoro richiede il **proprietario del server**; gli amministratori dello spazio di lavoro possono collegare cartelle all'interno dello spazio di archiviazione dello spazio di lavoro e rimuovere repository (eliminando l'indice, le concessioni e i token di automazione salvati, senza toccare i file su disco). Leggere il codice richiede sia una concessione sullo spazio di lavoro *sia* l'accesso al forge con il tuo account. Vedi [Permessi, ruoli e SSO](/it-IT/manuale/concetti/autorizzazione/).
+:::
 
-Dove può trovarsi il checkout dipende da chi lo collega:
+<details>
+<summary>Cartelle importate, ricollegamento ed errori comuni</summary>
 
-- **Dentro lo spazio di archiviazione dello spazio di lavoro** sul server: qualsiasi amministratore dello spazio di lavoro.
-- **In qualunque altro punto del disco del server**: solo il [proprietario del server](/it-IT/manuale/concetti/autorizzazione/#il-proprietario-del-server), perché solo lui può indirizzare il server verso i file della macchina. Chiunque altro vede «Solo il proprietario del server può collegare una cartella esterna allo spazio di archiviazione di questo spazio di lavoro.»
-- **La cartella dati del server**, o qualsiasi cosa al suo interno: mai.
+- **Cartelle esterne non confermate:** gli spazi di lavoro importati mostrano **Conferma** / **Conferma tutti** al proprietario del server prima che quelle cartelle vengano aperte o indicizzate.
+- **Repository rinominati o trasferiti:** i collegamenti seguono gli ID permanenti del forge e si aggiornano automaticamente. Se un repository è stato eliminato e sostituito con un altro, il traffico si blocca finché un amministratore non fa clic su **Ricollega**.
+- **"Nel percorso non esiste nulla"** / **"Questa cartella non può essere usata"**: sposta o ripristina la cartella, oppure rimuovila e aggiungila di nuovo.
+- **"Impossibile confermare il tuo accesso al forge"**: errore temporaneo del forge; riprova tra poco.
 
-L'`origin` del checkout deve essere il repository che stai collegando. Una cartella il cui `origin` indica un altro repository viene rifiutata con «L’origine di quella cartella è un altro repository.»
+</details>
 
-Ti serve anche l'accesso al forge del repository, e il tuo account deve poter vedere il repository.
+## Cerca nel codice con il grafo del codice
 
-## Registra un checkout
+Il grafo del codice analizza simboli e chiamate tra **20 linguaggi** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB e Ada), saltando i file `.gitignore` e il Dart generato. Installa il modello di embedding in **Impostazioni → Server → Manutenzione → Ricerca semantica** per cercare per significato (altrimenti la ricerca usa solo parole chiave).
 
-1. Apri **Impostazioni → Spazio di lavoro → Repository**.
-2. Fai clic su **Aggiungi repository**. La finestra di dialogo sfoglia il filesystem del **server**, non il tuo.
-3. Naviga tra le root configurate del server. Le cartelle che sono checkout git sono contrassegnate.
-4. Seleziona quante ne vuoi. La selezione resta valida mentre navighi, così puoi raccogliere checkout da più cartelle.
-5. Registrale in un unico batch.
+Raggiungi questi strumenti chiedendo a un agente:
 
-Una scelta non riuscita non elimina mai il resto del gruppo; ogni percorso rifiutato mostra il proprio errore.
+| Strumento | Cosa fa |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Trova simboli con la ricerca `hybrid` (predefinita), `keyword` o `semantic` |
+| `code_symbol(workspace_id, repo_id, name)` | Cerca un nome di simbolo esatto |
+| `code_callers(workspace_id, symbol_id, limit?)` | Elenca i simboli che chiamano questo |
+| `code_callees(workspace_id, symbol_id, limit?)` | Elenca i simboli da cui questo dipende |
+| `code_impact(workspace_id, symbol_id, depth?)` | Mostra tutto ciò che viene coinvolto dalla modifica di un simbolo (`depth` 1–6, predefinito 2) |
 
-Registrare un checkout avvia l'indicizzazione per il grafo del codice. Il pulsante **Indicizza codice** di ogni riga esegue di nuovo l'indicizzatore, con l'avanzamento e un controllo per annullare mentre è in esecuzione. Vedi [Cercare nel codice con il grafo del codice](/it-IT/manuale/guide/cerca-codice/).
+La copia di ogni spazio viene indicizzata separatamente in background, e i risultati obsoleti dei file eliminati vengono filtrati automaticamente.
 
-Trascina la maniglia di una riga per riordinare l'elenco; ogni elenco di repo nell'app segue quell'ordine.
+## Esegui refactoring strutturali (`ast_grep` e `ast_edit`)
 
-## Cartelle che il server non usa ancora
+Per codemod ampi o migrazioni di API, gli agenti confrontano il codice per forma sintattica anziché per testo (ignorando stringhe e commenti) negli stessi 20 linguaggi:
 
-Un repository la cui cartella si trova fuori dallo spazio di archiviazione dello spazio di lavoro e che non è stato collegato dal proprietario del server, ad esempio uno in uno spazio di lavoro importato, mostra «Questa cartella è fuori dallo spazio di archiviazione dello spazio di lavoro. Conferma che questo server può usarla.» sotto la sua riga. Finché il proprietario del server non clicca **Conferma** sulla riga (o **Conferma tutti** sopra l'elenco), resta elencato ma non viene aperto, predisposto né indicizzato. Lo stesso accade quando un link simbolico ha spostato altrove il checkout. Se non sei il proprietario, chiediglielo.
+1. **Cerca per prima cosa:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` corrisponde a un nodo AST (i nomi ripetuti devono corrispondere allo stesso codice).
+   - `$$$NAME` corrisponde a una sequenza di nodi fratelli (argomenti o istruzioni).
+   - `$_` corrisponde a qualsiasi nodo in forma anonima.
+2. **Prepara una riscrittura:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` restituisce una proposta con `edit_id` e i file coinvolti, senza modificare il disco.
+3. **Accetta o scarta:** `resolve(edit_id: "edit_1", action: "accept")` (tutto o niente: se un file è cambiato dopo la preparazione, l'intera modifica viene rifiutata e va rieseguita).
+4. **Verifica con il compilatore:** `lsp(action: "diagnostics", file: "*")` esegue il controllo del progetto (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Correggi il link GitHub
-
-L'icona del link su una riga modifica il proprietario GitHub e il nome del repository. Ti serve raramente: un collegamento segue l'id permanente del repository sul forge, quindi una rinomina o un trasferimento vengono seguiti automaticamente. Cambiare il repository del forge a cui punta un collegamento richiede un amministratore dello spazio di lavoro, verificato sul forge con il proprio accesso.
-
-Se il percorso in seguito indica un repository **diverso** (l'originale è stato eliminato e creato di nuovo, oppure spostato e sostituito da un altro), Control Center smette di inviargli qualunque cosa: nessun token, push, commento o richiesta, incluse le tue revisioni e i tuoi merge. La riga e le pull request del repository mostrano «_repo_ ora punta a un altro repository» finché un amministratore dello spazio di lavoro non clicca **Ricollega**.
-
-## Chi può aprire il codice
-
-Il solo accesso concesso a un repository non apre i file del repository. Per aprire file, differenze, ricerca o un terminale su di esso, un membro ha bisogno dell'accesso in Control Center e il suo account sul forge deve poter leggere il repository. Gli amministratori dello spazio di lavoro non sono esentati; il proprietario del server sì. Vedi [Il codice segue la forge](/it-IT/manuale/concetti/autorizzazione/#il-codice-segue-la-forge).
-
-La stessa regola decide chi può aprire uno spazio che usa il repository. Vedi [Gli spazi seguono i loro repository](/it-IT/manuale/concetti/autorizzazione/#gli-spazi-seguono-i-loro-repository). Per concedere repository a un membro, vedi [Invitare e gestire i membri](/it-IT/manuale/guide/gestisci-membri/).
-
-## Rimuovi un repo
-
-1. Apri **Impostazioni → Spazio di lavoro → Repository**.
-2. Fai clic sull'icona del cestino sulla riga.
-3. Conferma «Rimuovere la repository dallo spazio di lavoro?»
-
-Il checkout su disco non viene toccato. Rimuovere un repository richiede un amministratore dello spazio di lavoro. Elimina l'indice del codice del repository, la concessione di ogni membro su di esso e le credenziali del forge memorizzate per esso, come un token di automazione GitLab o Bitbucket. Lo stesso checkout registrato in un altro spazio di lavoro non viene alterato.
-
-## Risoluzione dei problemi
-
-### Ho l'accesso ma il repository dice che il mio account non può leggerlo
-
-Il tuo account sul forge non può leggere il repository, quindi Control Center ne tiene il codice lontano da te anche se lo spazio di lavoro te lo ha concesso. Accedi al forge in **Impostazioni → Tu → Profilo → Hosting del codice** se non l'hai ancora fatto, oppure chiedi al proprietario del repository sul forge l'accesso. Il repository si apre non appena il tuo account sul forge può leggerlo.
-
-### «Su questo percorso del server non esiste più nulla»
-
-La cartella è stata spostata o eliminata sul computer del server. Rimettila al suo posto, oppure fai in modo che un amministratore dello spazio di lavoro rimuova il repository con **Rimuovi** nell'avviso e lo aggiunga di nuovo dalla cartella attuale.
-
-### «Questa cartella non può essere usata come repository»
-
-La cartella memorizzata è la cartella dati del server, qualcosa al suo interno, o la cartella di archiviazione dello spazio di lavoro stessa. Nessuna di queste può essere un repository. Un amministratore dello spazio di lavoro la rimuove con **Rimuovi** nell'avviso, poi aggiunge di nuovo il repository dalla vera cartella del checkout.
-
-### «Impossibile confermare il tuo accesso alla forge»
-
-Control Center non è riuscito a raggiungere il forge per verificare che il tuo account possa leggere il repository, quindi ha rifiutato invece di tirare a indovinare. Riprova tra poco.
+Usa `lsp_rename` per rinominare simboli tenendo conto dei riferimenti, `search`/`search_files` per stringhe semplici o nomi di file, e `code_impact` per il raggio d'impatto.
 
 ## Guide correlate
 
-- [Cerca codice con il grafo del codice](/it-IT/manuale/guide/cerca-codice/)
-- [Invitare e gestire i membri](/it-IT/manuale/guide/gestisci-membri/)
-- [Esegui agenti in parallelo](/it-IT/manuale/guide/agenti-in-parallelo/)
-- [Configura l'integrazione GitHub](/it-IT/manuale/guide/integrazione-github/)
-- [Il tuo primo spazio di lavoro](/it-IT/manuale/tutorial/primo-spazio-di-lavoro/)
+- [Membri e accesso allo spazio di lavoro](/it-IT/manuale/guide/gestisci-membri/)
+- [Esegui agenti in parallelo e insieme](/it-IT/manuale/guide/agenti-in-parallelo/)
+- [Collega client e server MCP](/it-IT/manuale/guide/server-mcp/)
 
 ## Concetti correlati
 
-- [Spazi di lavoro e isolamento](/it-IT/manuale/concetti/spazi-di-lavoro/)
+- [Memoria e intelligence del codice](/it-IT/manuale/concetti/memoria-e-conoscenza/)
+- [Spazi di lavoro e multiplayer](/it-IT/manuale/concetti/spazi-di-lavoro/)

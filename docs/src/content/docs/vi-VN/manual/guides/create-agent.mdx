@@ -1,79 +1,63 @@
 ---
-title: Tạo và cấu hình một agent
-description: Thêm một agent vào không gian làm việc, gán cho nó bộ điều hợp, mô hình, kỹ năng và quyền hạn rồi xác nhận rằng nó chạy được.
+title: Tạo và cấu hình các agent
+description: Thêm agent tùy chỉnh, chọn adapter và mô hình, gắn kỹ năng, đặt quyền và gom chúng thành các nhóm.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent
-sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
+sourceHash: 11a20a706fbae8aa591449591d0de3d013d20f17
 ---
 
-Mỗi không gian làm việc được gieo sẵn sáu agent — một CEO cùng với `qa`, `architect`, `engineer`, `librarian` và `content-synthesizer` — nên bạn thường đã có agent trước khi cấu hình bất kỳ agent nào.
+Mỗi không gian làm việc mới bắt đầu với sáu agent: `ceo`, `qa`, `architect`, `engineer`, `librarian` và `content-synthesizer`. Bạn có thể tùy chỉnh các agent này hoặc tạo thêm bao nhiêu agent và nhóm tùy ý.
 
 ## Trước khi bắt đầu
 
-- Agent sẽ cần một backend. Hoặc kết nối một nhà cung cấp cho harness tích hợp sẵn tại **Cài đặt → Máy chủ → Nhà cung cấp mô hình**, hoặc cài Claude Code CLI trên máy đang chạy `cc_server`.
-- Nếu bạn muốn agent mang theo kỹ năng, hãy cài chúng trước tại **Cài đặt → Không gian làm việc → Kỹ năng**. Biểu mẫu agent chỉ cho phép bật/tắt những kỹ năng đã tồn tại trong không gian làm việc.
+- Kết nối một nhà cung cấp mô hình trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình** (hoặc cài Claude Code CLI trên máy chủ).
+- Cài bất kỳ kỹ năng nào của không gian làm việc mà bạn muốn gắn trong **Cài đặt → Không gian làm việc → Kỹ năng**.
 
-## Thêm agent
+## Tạo một agent
 
-1. Mở **Cài đặt → Không gian làm việc → Agent**.
-2. Nhấp **Mới** bên cạnh bộ lọc của danh sách.
+1. Mở **Cài đặt → Không gian làm việc → Agent** và nhấn **Mới**.
+2. Điền vào tab **Cài đặt**:
+   - **Tên:** định danh ngắn dùng sau `@` (một từ hoặc dấu gạch dưới — mention trong composer dừng ở dấu gạch ngang, dấu chấm hoặc khoảng trắng).
+   - **Prompt hệ thống:** chỉ dẫn bổ sung tùy chọn được nối vào prompt của agent.
+   - **Báo cáo cho:** liên kết tùy chọn trong sơ đồ tổ chức (không ảnh hưởng đến việc ủy quyền cho nhóm).
+   - **Adapter & Mô hình:** chọn **Control Center (built-in)** cùng một mô hình từ nhà cung cấp đã kết nối, hoặc **Claude Code** nếu CLI của nó đã được cài trên máy chủ.
+   - **Kỹ năng:** nhấn các chip để bật hoặc tắt kỹ năng của không gian làm việc. (Kỹ năng theo kho tải tự động; xem [Agent hoạt động như thế nào](/vi-VN/so-tay/khai-niem/mo-hinh-agent/#kỹ-năng-theo-phạm-vi-kho-mã).)
+   - **Nâng cao → Hết hạn im lặng (phút):** dừng một lượt chạy bị treo sau 1–240 phút không có đầu ra (để trống sẽ dùng mặc định của chế độ).
+3. Nhấn **Lưu thay đổi**.
 
-Một agent có tên **Agent chưa đặt tên** được tạo và được chọn, với tab **Cài đặt** của khung chi tiết đang mở.
+Với một agent được gieo sẵn, **Đặt lại mặc định** sẽ khôi phục tiêu đề, persona, kỹ năng và dòng báo cáo ban đầu sau khi lưu. Để xóa một agent, cuộn tới **Vùng nguy hiểm** và nhấn **Xóa**.
 
-## Đặt tên cho nó
-
-- **Tên** — mã định danh ngắn dùng trong @-mention, ví dụ `alice`. Hãy dùng một từ hoặc dấu gạch dưới: mention dừng ở dấu gạch nối, dấu chấm hoặc dấu cách, nên một tên chứa những ký tự này sẽ không bao giờ được mention.
-- **Prompt hệ thống** — chỉ dẫn bổ sung tùy chọn, được chèn thành một mục Agent instructions; chúng không thay thế phần còn lại của prompt đã lắp ghép.
-- **Báo cáo cho**: một agent khác. Nó không quyết định trưởng nhóm sẽ giao việc cho ai.
-
-Nhấp **Lưu thay đổi** ở cuối biểu mẫu. Với một agent được gieo sẵn, **Đặt lại mặc định** bên cạnh sẽ khôi phục chức danh, persona, kỹ năng và tuyến báo cáo đã được gieo; không có gì được ghi cho đến khi bạn lưu.
-
-## Gán bộ điều hợp và mô hình
-
-Danh sách thả xuống **Bộ điều hợp** liệt kê các runner mà máy chủ thực sự có: **Control Center (built-in)** luôn có, và **Claude Code** khi CLI của nó được phát hiện trên máy chủ đó. Các nhà cung cấp mô hình như Anthropic, OpenAI hoặc Cursor gắn vào bộ điều hợp tích hợp, không phải là các runner riêng biệt.
-
-:::note[Bộ điều hợp để trống nghĩa là vòng lặp tích hợp sẵn]
-Nếu cũng không đặt mô hình, nó sẽ hỏi Anthropic về mặc định của họ, nên một agent chưa đặt gì cả chỉ chạy được nếu bạn đã kết nối tài khoản Anthropic. Các chuyên gia được gieo sẵn không đi kèm cả hai; hãy đặt cả hai cho bất kỳ agent nào bạn định dùng.
+:::note[Adapter mặc định]
+Một agent không có adapter sẽ dùng **Control Center (built-in)** với mô hình mặc định của Anthropic. Các agent được gieo sẵn trong những không gian làm việc bổ sung sẽ bắt đầu ở trạng thái chưa đặt — hãy chọn adapter và mô hình trước khi chạy chúng.
 :::
 
-Với bộ điều hợp tích hợp sẵn, danh sách lấy trực tiếp từ các nhà cung cấp bạn đã kết nối trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình**, nên một nhà cung cấp không có thông tin xác thực được lưu sẽ không đóng góp mô hình nào.
+## Đặt quyền
 
-## Thêm kỹ năng
+Agent không có công tắc quyền riêng. Các quy tắc về commit, đẩy mã, mở PR, truy cập mạng và lệnh trên máy chủ nằm trong **Cài đặt → Không gian làm việc → Quyền của agent**, nơi bạn có thể giới hạn bất kỳ quy tắc nào cho một agent cụ thể. Xem [Rào chắn và chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/).
 
-Trong **Kỹ năng**, nhấn vào một chip để bật hoặc tắt một kỹ năng đã được cài đặt trong không gian làm việc này.
+## Xây dựng một nhóm agent
 
-Bạn không chọn kỹ năng riêng của kho ở đây. Xem [Kỹ năng theo kho](/vi-VN/so-tay/khai-niem/mo-hinh-agent/#kỹ-năng-theo-phạm-vi-kho-mã).
+Một **nhóm** tập hợp các agent dưới một **trưởng nhóm** để điều phối công việc và ủy quyền các tác vụ con.
 
-## Tinh chỉnh lượt chạy
+1. Mở **Cài đặt → Không gian làm việc → Agent**, nhấn **Nhóm** trong header, rồi nhấn **Thêm nhóm**.
+2. Nhập **Tên nhóm** và **Mô tả** tùy chọn, rồi nhấn **Tạo**.
+3. Chọn một **Trưởng nhóm** và tùy chọn thêm **Hướng dẫn vận hành** được gửi kèm mọi tác vụ được định tuyến. (Một nhóm **Không có trưởng nhóm** sẽ không hoạt động.)
+4. Dùng **Thêm thành viên** / **Gỡ khỏi nhóm** để quản lý danh sách thành viên.
 
-- Trong **Nâng cao**:
-  - **Hết hạn im lặng (phút)**: kết thúc một lượt chạy sau khoảng thời gian này mà không có đầu ra (từ 1 đến 240). Để trống để dùng mặc định của từng chế độ.
-
-## Cấp quyền hạn
-
-Một agent không có công tắc quyền hạn riêng. Những gì nó được push, mở, merge hoặc truy cập do các quy tắc hành động tại **Cài đặt → Không gian làm việc → Quyền của agent** quyết định, nơi một quy tắc có thể được giới hạn cho agent này. Xem [Cấu hình rào chắn](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/).
+Định tuyến công việc tới một nhóm bằng cách để agent gọi `assign_ticket` với `team_id` của nhóm, hoặc qua nút **Điều phối nhóm** của pipeline (`allParallel` gửi tới mọi thành viên cùng lúc; `manager` chỉ gửi cho trưởng nhóm). Nhóm không có space riêng — hãy thêm thành viên vào một space thông thường nếu bạn muốn một phòng chung.
 
 ## Xác nhận nó chạy
 
-1. Mở **Cài đặt → Máy chủ → Nhà cung cấp mô hình** và xác nhận bộ điều hợp bạn đã chọn báo một phiên bản đã cài thay vì “Không tìm thấy”. Nhấp **Làm mới** để dò lại — bước dò chạy trên máy đang chạy `cc_server`, chứ không phải trên máy bạn đang nhìn.
-2. Mở một space có agent đó và gửi cho nó một tin nhắn, hoặc @-mention nó trong một space hiện có.
-3. Quay lại **Cài đặt → Không gian làm việc → Agent**, chọn agent và mở tab **Nhật ký** của nó. Một lượt chạy sẽ xuất hiện kèm nhãn trạng thái, thời lượng, thời điểm bắt đầu và bộ điều hợp mà nó đã dùng.
-
-Nếu không có lượt chạy nào xuất hiện, hãy xem qua [Chẩn đoán một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/).
-
-## Xóa một agent
-
-Chọn nó trong danh sách. Trên tab **Cài đặt**, cuộn xuống **Vùng nguy hiểm** ở cuối biểu mẫu và nhấp **Xóa**.
+1. Xác nhận adapter báo một phiên bản đã cài (không phải "Không tìm thấy") trong **Cài đặt → Máy chủ → Nhà cung cấp mô hình**; nhấn **Làm mới** để thăm dò lại máy chủ.
+2. Gửi một tin nhắn cho agent trong một space và kiểm tra tab **Nhật ký** trong **Cài đặt → Không gian làm việc → Agent**. Nếu không có gì xuất hiện, xem [Chi phí, khả năng quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/#chẩn-đoán-một-agent).
 
 ## Hướng dẫn liên quan
 
-- [Chạy agent song song](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
-- [Xây dựng đội agent](/vi-VN/so-tay/huong-dan-thuc-hanh/xay-dung-doi-agent/)
-- [Quản lý adapter và mô hình](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/)
-- [Chẩn đoán một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/)
-- [Tham chiếu cấu hình agent](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/)
+- [Chạy agent song song và cùng nhau](/vi-VN/so-tay/huong-dan-thuc-hanh/agent-song-song/)
+- [Nhà cung cấp mô hình và adapter](/vi-VN/so-tay/huong-dan-thuc-hanh/adapter/)
+- [Kỹ năng và bộ nhớ không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/)
+- [Chi phí, khả năng quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
 
 ## Khái niệm liên quan
 
-- [Mô hình agent](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)
-- [Chế độ](/vi-VN/so-tay/khai-niem/che-do/)
-- [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)
+- [Cách agent hoạt động](/vi-VN/so-tay/khai-niem/mo-hinh-agent/)
+- [Sandbox và rào chắn](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)

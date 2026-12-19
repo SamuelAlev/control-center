@@ -1,67 +1,64 @@
 ---
-title: Urus kos
-description: Lihat apa yang dibelanjakan oleh ejen anda, hadkan larian autonomi dan kurangkan penggunaan token.
+title: Kos, kebolehcerapan dan diagnostik
+description: Jejak dan hadkan perbelanjaan ejen, periksa larian langsung dan log skrip, serta selesaikan masalah ejen yang gagal dimulakan.
 slug: ms-MY/manual-pengguna/panduan-cara/urus-kos
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Setiap larian ejen merekodkan token dan anggaran kosnya. Harga datang daripada katalog models.dev; model yang katalog tidak dapat harganya, seperti model setempat, merekodkan **$0** manakala kiraan tokennya tetap direkodkan.
+Buka **Kebolehcerapan** dari bahagian bawah bar sisi untuk memeriksa penggunaan, kos, ejen langsung, penilaian kualiti dan pelaksanaan Mod kod (membaca 2,000 larian terbaru pada pelayan). Harga datang daripada models.dev (model tanpa harga atau tempatan mencatatkan **$0**).
 
-## Lihat apa yang anda belanjakan
+**Cip penggunaan** dalam bar tajuk juga menunjukkan tetingkap kuota pelan langsung dan baki prabayar merentasi akaun yang disambungkan.
 
-### Kebolehcerapan
+## Tab kebolehcerapan
 
-Buka **Kebolehcerapan** dari bahagian bawah bar sisi. Tab **Penggunaan** menunjukkan jumlah token dan aktiviti mengikut masa. Tab **Wawasan** ialah paparan kos utama:
-
-- Carta aktiviti dan kos, serta pecahan kos antara ejen utama, subejennya dan penasihatnya
-- Ejen dengan kos tertinggi (sepuluh teratas, dengan togol untuk semua). Pilih satu untuk menapis baki tab itu kepada ejen tersebut
-
-Tab lain, dan larian yang dibaca oleh hab, terdapat dalam [Baca Kebolehcerapan](/ms-MY/manual-pengguna/panduan-cara/kebolehcerapan/).
-
-### Penggunaan pelan penyedia
-
-Cip penggunaan dalam bar tajuk menunjukkan berapa banyak setiap pelan penyedia yang disambungkan telah digunakan, atau baki yang tinggal bagi akaun prabayar. Buka cip itu untuk melihat tetingkap penggunaan setiap akaun dan bila ia ditetapkan semula. Halaman penyedia di bawah **Tetapan → Pelayan → Penyedia model** dan panel dulang menunjukkan perkara yang sama.
-
-### Larian satu ejen
-
-**Tetapan → Ruang kerja → Ejen** → pilih ejen → **Log** menyenaraikan larian-nya. Tab ini tidak menunjukkan kos; gunakan jadual mengikut ejen pada tab **Wawasan** untuk itu.
-
-## Hadkan larian autonomi
-
-Larian ini mempunyai had perbelanjaan. Larian yang anda mulakan dengan menghantar mesej tidak mempunyainya.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Larian | Had |
+| Tab | Apa yang dipaparkan |
 | --- | --- |
-| Segmen matlamat | 5 dolar, atau baki bajet matlamat jika lebih rendah |
-| Matlamat | 50 dolar melainkan anda menghantar `--budget <dollars>` |
-| Kajian matlamat | 2 dolar, atau baki yang tinggal, dicaj kepada matlamat |
-| Larian yang dimulakan oleh jadual atau pantauan | 5 dolar; jadual berhenti pada had kosnya sendiri (50 dolar melainkan anda menghantar `--budget`, atau lalai ruang kerja) |
-| Kajian selepas matlamat, atau `/refine` | 1 dolar |
+| **Penggunaan** | Jumlah token, rentetan aktif, kalendar aktiviti 1 tahun (Harian / Mingguan / Terkumpul), trend 7/30 hari dan pecahan model |
+| **Wawasan** | Carta kos ditapis mengikut julat/ejen/model/status/peranan, **Kos mengikut peranan** (utama / subejen / penasihat), **Model token (5 paksi)**, ejen teratas, senarai larian dan kiraan isyarat kekecewaan setempat sahaja |
+| **Langsung** | Ejen yang sedang berjalan dengan transkrip langsung + **Henti paksa ejen**, **Pekerja** & **Tugas** armada, dan penggunaan setempat sahaja **Had dikonfigurasikan** / matlamat (nasihat sahaja, ia tidak menghentikan larian) |
+| **Kualiti** | Kempen penilaian kemahiran, penanda aras larian terkini (kadar kejayaan, **Kos / tugasan**, percubaan, laporan Markdown yang boleh disalin) dan suite eval |
+| **Pelaksanaan kod** | Butang di sudut kanan atas yang menyenaraikan setiap skrip [mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/), boleh ditapis mengikut hasil, larian atau ejen |
 
-- Larian yang dihadkan berhenti apabila perbelanjaan yang dihargai mencapai had.
-- Matlamat yang mencapai bajetnya berhenti pada **Bajet habis** dan hanya disambung dengan bajet yang lebih tinggi, yang hanya orang yang memulakannya boleh berikan.
-- Larian pipeline yang ditahan pada had orkestrasinya menunggu sehingga pemohonnya menekan **Naikkan had** pada halaman larian pipeline.
+## Hadkan perbelanjaan autonomi dan kurangkan penggunaan token
 
-## Kurangkan penggunaan token
+Giliran sembang interaktif tidak mempunyai had keras. Larian autonomi menguatkuasakan had-had ini:
 
-- **Padatkan perbualan yang panjang.** Taip `/compact` untuk melipat sejarah yang lebih lama menjadi ringkasan. Lihat [Sejarah perbualan](/ms-MY/manual-pengguna/konsep/sejarah-perbualan/).
-- **Pilih tahap usaha.** **Usaha penaakulan** bagi ejen (**Tetapan → Ruang kerja → Ejen**) menawarkan tahap yang diterbitkan oleh modelnya.
-- **Pilih model bagi setiap ejen.** Ejen triaj boleh berjalan pada model yang murah manakala ejen seni bina berjalan pada model yang mahal.
-- **Cari larian dengan kiraan token yang luar biasa.** Buka transkrip mana-mana larian yang luar biasa dalam senarai larian **Wawasan**. Punca biasa ialah arahan sistem atau persona yang panjang, perbualan yang sepatutnya telah dipadatkan, dan tugasan yang sepatutnya telah dipecahkan kepada beberapa tugasan.
+| Jenis larian | Had lalai |
+| --- | --- |
+| Matlamat (`--budget <dollars>`) | $50 jumlah ($5/segmen, $2/semakan dikenakan kepada matlamat) |
+| Larian jadual / pantauan | $5/larian; had jadual $50 (atau `--budget` / lalai ruang kerja) |
+| Semakan selepas matlamat atau `/refine` | $1 |
+
+Apabila larian yang berhad mencapai had maksimumnya, ia berhenti (**Bajet habis** untuk matlamat; **Naikkan had** pada larian pipeline yang ditahan pada had orkestrasi).
+
+**Untuk mengurangkan penggunaan token:** jalankan `/compact` pada sembang panjang, turunkan **Usaha penaakulan** bagi setiap ejen, gunakan model yang lebih murah untuk ejen triaj dan sintesis, dan periksa transkrip terpencil dalam **Wawasan**.
+
+## Diagnosis ejen
+
+Kerjakan dari atas ke bawah apabila ejen tidak bertindak balas atau gagal:
+
+1. **Log larian:** buka **Tetapan → Ruang kerja → Ejen → `<agent>` → Log → Lihat** untuk aliran peristiwa mentah (kawalan **Henti** dan **Henti paksa yang berjalan** mengawal larian aktif).
+   - *Tiada larian:* mesej tidak menyebut ejen dengan betul melalui `@`; semak langkah 2.
+   - *Ralat serta-merta:* kegagalan pelancaran, bukti kelayakan yang hilang, atau *"Pelayan ini tiada sandbox, jadi hanya pemiliknya boleh menjalankan ejen di sini"* (lihat [Pagar pengaman dan dasar sandbox](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/)).
+   - *Tersekat dalam keadaan berjalan:* henti larian dan semak **Lanjutan → Tamat masa senyap (minit)**.
+2. **Penyiasatan bahagian belakang:** **Tetapan → Pelayan → Pembekal model → Pelari yang dikesan**. Klik **Muat semula** untuk menyiasat semula `PATH` hos pelayan. (Apl yang dilancarkan melalui GUI mungkin terlepas entri `PATH` yang hanya terdapat dalam shell.)
+3. **Kesihatan pelayan:** **Tetapan → Pelayan → Sambungan & status**, atau `curl http://localhost:9030/healthz`.
+4. **Diagnostik hos:** **Tetapan → Pelayan → Penyelenggaraan → Diagnostik & privasi** memaparkan bahagian belakang sandbox, status model pembenaman, dan **Tahap log**.
+
+### Pembetulan lazim
+
+- **Tidak dapat push atau membuka PR:** `Control Center policy: …` bermakna pagar pengaman menolaknya atau kelulusan telah tamat tempoh (**Tetapan → Ruang kerja → Kebenaran ejen**). Ralat bukti kelayakan bermakna GitHub tidak disambungkan atau aplikasi GitHub tidak dipasang pada repositori itu.
+- **Pelayan tidak dapat dimulakan:** pustaka natif atau pelari mod kod hilang (tiada sandaran terdegradasi). Pasang semula, atau jalankan `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Mod kod tidak tersedia (`repl` tiada):** semak **Tetapan → Ruang kerja → Mod kod** atau baris log permulaan `code_mode=…`.
+- **Tindakan ditolak senyap:** kelulusan yang tidak dijawab ditolak secara automatik apabila tamat masa.
 
 ## Panduan berkaitan
 
-- [Baca Kebolehcerapan](/ms-MY/manual-pengguna/panduan-cara/kebolehcerapan/)
-- [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
-- [Urus penyesuai dan model](/ms-MY/manual-pengguna/panduan-cara/penyesuai/)
-- [Diagnosis ejen](/ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen/)
-- [Konfigurasi ejen](/ms-MY/manual-pengguna/rujukan/konfigurasi-ejen/)
+- [Pembekal model dan penyesuai](/ms-MY/manual-pengguna/panduan-cara/penyesuai/)
+- [Matlamat jangka panjang](/ms-MY/manual-pengguna/panduan-cara/kejar-matlamat/)
+- [Guardrail dan dasar kotak pasir](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/)
 
 ## Konsep berkaitan
 
-- [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/)
+- [Konteks alat dan mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/)
+- [Evals dan kualiti](/ms-MY/manual-pengguna/konsep/evals-dan-kualiti/)

@@ -1,104 +1,73 @@
 ---
-title: Dodaj repozytoria do obszaru roboczego
-description: Zarejestruj kopie robocze Git w obszarze roboczym, aby agenci mogli na nich pracować.
+title: Dodaj repozytoria i wyszukuj kod
+description: Zarejestruj repozytoria Git w obszarze roboczym, przeszukuj symbole za pomocą grafu kodu i wykonuj bezpieczne refaktoryzacje strukturalne.
 slug: pl-PL/podrecznik/poradniki/dodawanie-repozytoriow
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Dodanie repozytorium z folderów serwera wymaga właściciela serwera; usunięcie go wymaga administratora obszaru roboczego. Repozytoria są przypisane **do obszaru roboczego**: ten sam checkout zarejestrowany w dwóch obszarach roboczych staje się dwoma niezależnymi repozytoriami.
+Po zarejestrowaniu repozytorium staje się dostępne dla przestrzeni, agentów, przeglądów PR i grafu kodu. Repozytoria należą do jednego obszaru roboczego — zarejestrowanie tego samego folderu w dwóch obszarach roboczych tworzy dwie niezależne kopie.
 
-## Zanim zaczniesz
+## Dodaj repozytorium
 
-Folder można zarejestrować tylko wtedy, gdy spełnione są wszystkie trzy warunki:
+Każdy folder musi znajdować się na maszynie serwera (wewnątrz `--repo-roots`, domyślnie w katalogu domowym użytkownika serwera), być **drzewem roboczym Git** i mieć zdalne repozytorium **`origin`** wskazujące na `github.com`, `gitlab.com` lub `bitbucket.org`.
 
-1. Znajduje się w **drzewie roboczym gita**.
-2. To drzewo robocze ma zdalne repozytorium **`origin`**.
-3. Zdalne repozytorium `origin` wskazuje na **obsługiwaną forge**: github.com,
-   gitlab.com lub bitbucket.org.
+1. Otwórz **Ustawienia → Obszar roboczy → Repozytoria** i kliknij **Dodaj repozytorium**.
+2. Przeglądaj foldery serwera (kopie robocze są oznaczone), zaznacz jedno lub więcej repozytoriów i zarejestruj je zbiorczo.
+3. Przeciągnij wiersze, aby ustawić kolejność wyświetlania w całej aplikacji.
 
-Wszystko inne jest odrzucane już przy rejestracji, z jednoznacznym komunikatem:
-„Folder is not inside a git work tree.”, „No `origin` remote configured for this
-repository.” lub „The `origin` remote is not hosted on a supported forge
-(github.com, gitlab.com, bitbucket.org).”. Nie istnieje tryb wyłącznie lokalny.
+Rejestracja automatycznie uruchamia indeksowanie kodu. Kliknij **Indeksuj kod** w dowolnym momencie w danym wierszu, aby ponownie go zindeksować.
 
-Folder musi też znajdować się na maszynie hostującej `cc_server`, w jednym z katalogów `--repo-roots` tego serwera. Ta lista dozwolonych domyślnie wskazuje katalog domowy użytkownika serwera, a nawigowanie powyżej korzenia jest odrzucane. Przeglądanie folderów serwera jest oferowane wyłącznie [właścicielowi serwera](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera), bo pokazuje pliki samej maszyny. Każdy inny widzi w miejscu przycisku **Dodaj repozytorium** komunikat „Właściciel serwera dodaje repozytoria z folderów serwera.”
+:::note[Kto może łączyć i usuwać repozytoria]
+Podłączanie folderów spoza pamięci masowej obszaru roboczego może zrobić wyłącznie osoba będąca **właścicielem serwera**; administratorzy obszaru roboczego mogą podłączać foldery w pamięci obszaru roboczego i usuwać repozytoria (usunięcie indeksu, uprawnień i zapisanych tokenów automatyzacji bez ruszania plików na dysku). Odczyt kodu wymaga zarówno uprawnienia do obszaru roboczego *oraz* dostępu do hosta kodu na Twoim koncie. Zobacz [Uprawnienia, role i SSO](/pl-PL/podrecznik/koncepcje/autoryzacja/).
+:::
 
-Miejsce, w którym może leżeć kopia robocza, zależy od tego, kto ją łączy:
+<details>
+<summary>Importowane foldery, ponowne łączenie i typowe błędy</summary>
 
-- **W pamięci obszaru roboczego** na serwerze: każdy administrator obszaru roboczego.
-- **Gdziekolwiek indziej na dysku serwera**: tylko [właściciel serwera](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera), bo tylko on może wskazać serwerowi pliki samej maszyny. Każdy inny widzi „Tylko właściciel serwera może połączyć folder spoza pamięci tego obszaru roboczego.”
-- **Folder danych serwera** albo cokolwiek w nim: nigdy.
+- **Niepotwierdzone zewnętrzne foldery:** zaimportowane obszary robocze pokazują **Potwierdź** / **Potwierdź wszystkie** dla właściciela serwera, zanim te foldery zostaną otwarte lub zindeksowane.
+- **Zmienione nazwy i przeniesione repozytoria:** powiązania śledzą trwałe identyfikatory hosta kodu i aktualizują się automatycznie. Jeśli repozytorium zostało usunięte i zastąpione innym, przepływ ruchu zatrzymuje się, dopóki administrator nie kliknie **Połącz ponownie**.
+- **„Pod tą ścieżką nic nie istnieje”** / **„Tego folderu nie można użyć”**: przenieś lub przywróć folder albo usuń go i dodaj ponownie.
+- **„Nie udało się potwierdzić dostępu do hosta kodu”**: tymczasowa awaria hosta kodu; spróbuj ponownie za chwilę.
 
-`origin` kopii roboczej musi być repozytorium, które łączysz. Folder, którego `origin` wskazuje inne repozytorium, jest odrzucany z komunikatem „Origin tego folderu to inne repozytorium.”
+</details>
 
-Musisz też być zalogowany do forge repozytorium, a Twoje własne konto musi widzieć to repozytorium.
+## Przeszukuj kod za pomocą grafu kodu
 
-## Zarejestruj kopię roboczą
+Graf kodu analizuje symbole i krawędzie wywołań w **20 językach** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB i Ada), pomijając pliki `.gitignore` i wygenerowany kod Dart. Aby wyszukiwać według znaczenia, zainstaluj model osadzeń w **Ustawienia → Serwer → Konserwacja → Wyszukiwanie semantyczne** (w przeciwnym razie wyszukiwanie działa wyłącznie na słowach kluczowych).
 
-1. Otwórz **Ustawienia → Obszar roboczy → Repozytoria**.
-2. Kliknij **Dodaj repozytorium**. Dialog przegląda system plików **serwera**, a nie Twój.
-3. Nawiguj w obrębie skonfigurowanych korzeni serwera. Foldery będące kopiami
-   roboczymi gita są oznaczane.
-4. Zaznacz dowolną liczbę z nich. Wybór zachowuje się podczas nawigowania, więc
-   możesz zebrać kopie robocze z kilku folderów.
-5. Zarejestruj je w jednej partii.
+Do tych narzędzi można dotrzeć, prosząc agenta:
 
-Jeden nieudany wybór nigdy nie odrzuca reszty partii; każda odrzucona ścieżka pokazuje własny błąd.
+| Narzędzie | Co robi |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Znajdź symbole, używając wyszukiwania `hybrid` (domyślnie), `keyword` lub `semantic` |
+| `code_symbol(workspace_id, repo_id, name)` | Wyszukaj dokładną nazwę symbolu |
+| `code_callers(workspace_id, symbol_id, limit?)` | Wypisz symbole wywołujące ten symbol |
+| `code_callees(workspace_id, symbol_id, limit?)` | Wypisz symbole, od których zależy ten symbol |
+| `code_impact(workspace_id, symbol_id, depth?)` | Pokaż wszystko, czego dotyczy zmiana symbolu (`depth` 1–6, domyślnie 2) |
 
-Zarejestrowanie checkoutu uruchamia jego indeksowanie dla grafu kodu. Przycisk **Indeksuj kod** w każdym wierszu ponownie uruchamia indekser, z postępem i kontrolką anulowania podczas pracy. Zob. [Przeszukiwanie kodu za pomocą grafu kodu](/pl-PL/podrecznik/poradniki/wyszukiwanie-kodu/).
+Kopia każdej przestrzeni jest indeksowana osobno w tle, a nieaktualne wyniki z usuniętych plików są automatycznie odfiltrowywane.
 
-Przeciągnij uchwyt wiersza, aby zmienić kolejność listy; każda lista repozytoriów w aplikacji podąża za tą kolejnością.
+## Refaktoryzuj strukturalnie (`ast_grep` i `ast_edit`)
 
-## Foldery, których serwer jeszcze nie używa
+Przy szerokich codemodach lub migracjach API agenci dopasowują kod według kształtu składni, a nie tekstu (ignorując łańcuchy znaków i komentarze), w tych samych 20 językach:
 
-Repozytorium, którego folder leży poza pamięcią obszaru roboczego i którego nie połączył właściciel serwera, na przykład w zaimportowanym obszarze roboczym, pokazuje pod swoim wierszem komunikat „Ten folder znajduje się poza pamięcią obszaru roboczego. Potwierdź, że ten serwer może z niego korzystać.”. Dopóki właściciel serwera nie kliknie **Potwierdź** w wierszu (albo **Potwierdź wszystkie** nad listą), repozytorium pozostaje na liście, ale nie jest otwierane, przygotowywane ani indeksowane. Tak samo jest, gdy dowiązanie symboliczne przeniosło checkout gdzie indziej. Jeśli nie jesteś właścicielem, zapytaj go.
+1. **Najpierw wyszukaj:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` dopasowuje jeden węzeł AST (powtórzone nazwy muszą odpowiadać identycznemu kodowi).
+   - `$$$NAME` dopasowuje ciąg elementów na tym samym poziomie (argumentów lub instrukcji).
+   - `$_` anonimowo dopasowuje dowolny element.
+2. **Przygotuj przepisanie:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` zwraca propozycję z `edit_id` i listą dotkniętych plików, bez edycji dysku.
+3. **Zaakceptuj lub odrzuć:** `resolve(edit_id: "edit_1", action: "accept")` (wszystko albo nic — jeśli którykolwiek plik zmienił się od przygotowania, cała edycja zostaje odrzucona i trzeba ją uruchomić ponownie).
+4. **Zweryfikuj kompilatorem:** `lsp(action: "diagnostics", file: "*")` uruchamia sprawdzanie projektu (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Popraw link do GitHub
-
-Ikona linku w wierszu edytuje właściciela repozytorium na GitHubie oraz jego nazwę. Rzadko jej potrzebujesz: link podąża za stałym identyfikatorem repozytorium w forge, więc zmiana nazwy lub przeniesienie jest śledzone automatycznie. Zmiana tego, na które repozytorium forge wskazuje link, wymaga administratora obszaru roboczego i jest sprawdzana w forge przy użyciu jego własnego logowania.
-
-Jeśli ścieżka później wskazuje **inne** repozytorium (oryginał został usunięty i utworzony na nowo albo przeniesiony i zastąpiony innym), Control Center przestaje wysyłać do niego cokolwiek: żadnych tokenów, pushów, komentarzy ani żądań, w tym Twoich własnych recenzji i scaleń. Wiersz i pull requesty repozytorium pokazują „_repo_ wskazuje teraz na inne repozytorium”, dopóki administrator obszaru roboczego nie kliknie **Połącz ponownie**.
-
-## Kto może otworzyć kod
-
-Samo uprawnienie do repozytorium nie otwiera jego plików. Aby otworzyć pliki, diffy, wyszukiwanie albo terminal, członek potrzebuje uprawnienia Control Center, a jego własne logowanie do forge musi móc czytać repozytorium. Administratorzy obszaru roboczego nie są zwolnieni; właściciel serwera jest. Zobacz [Kod podąża za forge](/pl-PL/podrecznik/koncepcje/autoryzacja/#kod-podąża-za-hostingiem-kodu).
-
-Ta sama reguła decyduje, kto może otworzyć przestrzeń korzystającą z repozytorium. Zob. [Przestrzenie podążają za swoimi repozytoriami](/pl-PL/podrecznik/koncepcje/autoryzacja/#przestrzenie-podążają-za-swoimi-repozytoriami). Aby przyznać repozytoria członkowi, zob. [Zapraszanie i zarządzanie członkami](/pl-PL/podrecznik/poradniki/zapraszanie-czlonkow/).
-
-## Usuń repozytorium
-
-1. Otwórz **Ustawienia → Obszar roboczy → Repozytoria**.
-2. Kliknij ikonę kosza w wierszu.
-3. Potwierdź „Usunąć repozytorium z obszaru roboczego?”.
-
-Checkout na dysku nie jest ruszany. Usunięcie repozytorium wymaga administratora obszaru roboczego. Kasuje indeks kodu repozytorium, każdy grant członka do niego i zapisane dla niego poświadczenia forge, na przykład token automatyzacji GitLab albo Bitbucket. Ten sam checkout zarejestrowany w innym obszarze roboczym pozostaje bez zmian.
-
-## Rozwiązywanie problemów
-
-### Mam uprawnienie, ale repozytorium mówi, że moje konto nie może go odczytać
-
-Twoje własne konto na forge nie może odczytać repozytorium, więc Control Center ukrywa przed Tobą jego kod, mimo że obszar roboczy je przyznał. Zaloguj się do forge w **Ustawienia → Ty → Profil → Hosting kodu**, jeśli jeszcze tego nie zrobiłeś, albo poproś właściciela repozytorium na forge o dostęp. Repozytorium otwiera się, gdy tylko Twoje konto na forge może je czytać.
-
-### „Na serwerze nie ma już niczego pod tą ścieżką”
-
-Folder został przeniesiony albo usunięty na maszynie serwera. Przywróć go albo poproś administratora obszaru roboczego, aby usunął repozytorium przyciskiem **Usuń** w powiadomieniu i dodał je ponownie z jego obecnego folderu.
-
-### „Ten folder nie może być używany jako repozytorium”
-
-Zapisany folder to folder danych serwera, coś w nim, albo sam folder pamięci obszaru roboczego. Żaden z nich nie może być repozytorium. Administrator obszaru roboczego usuwa je przyciskiem **Usuń** w powiadomieniu, a potem dodaje repozytorium ponownie z rzeczywistego folderu kopii roboczej.
-
-### „Nie udało się potwierdzić twojego dostępu w hostingu kodu”
-
-Control Center nie mógł połączyć się z forge, by sprawdzić, czy Twoje konto może czytać repozytorium, więc odmówił zamiast zgadywać. Spróbuj ponownie za chwilę.
+Użyj `lsp_rename` do zmian nazw symboli uwzględniających odwołania, `search`/`search_files` do zwykłych ciągów znaków lub nazw plików, a `code_impact` do oceny zasięgu zmiany.
 
 ## Powiązane poradniki
 
-- [Szukaj kodu w grafie kodu](/pl-PL/podrecznik/poradniki/wyszukiwanie-kodu/)
-- [Zapraszanie i zarządzanie członkami](/pl-PL/podrecznik/poradniki/zapraszanie-czlonkow/)
-- [Uruchamiaj agentów równolegle](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
-- [Skonfiguruj integrację GitHub](/pl-PL/podrecznik/poradniki/integracja-github/)
-- [Twój pierwszy obszar roboczy](/pl-PL/podrecznik/samouczki/pierwszy-obszar-roboczy/)
+- [Członkowie i dostęp do obszaru roboczego](/pl-PL/podrecznik/poradniki/zapraszanie-czlonkow/)
+- [Uruchamiaj agentów równolegle i wspólnie](/pl-PL/podrecznik/poradniki/agenci-rownolegle/)
+- [Połącz klientów i serwery MCP](/pl-PL/podrecznik/poradniki/serwer-mcp/)
 
 ## Powiązane koncepcje
 
-- [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/)
+- [Pamięć i inteligencja kodu](/pl-PL/podrecznik/koncepcje/pamiec-i-wiedza/)
+- [Obszary robocze i praca wieloosobowa](/pl-PL/podrecznik/koncepcje/obszary-robocze/)

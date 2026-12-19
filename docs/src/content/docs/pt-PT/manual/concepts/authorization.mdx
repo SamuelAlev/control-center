@@ -1,108 +1,58 @@
 ---
-title: Autorização — quem pode fazer o quê e como se comprova
-description: As funções, as concessões de repositório e a partilha por objeto por trás das decisões de acesso do Control Center, o lugar do proprietário do servidor acima delas e os registos de auditoria onde cada decisão fica.
+title: Permissões, funções e SSO
+description: Como as funções do espaço de trabalho, as concessões de repositório, a partilha de objetos, a fronteira do proprietário do servidor, a fixação do sujeito SSO e os registos de auditoria funcionam em conjunto.
 slug: pt-PT/manual/conceitos/autorizacao
-sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
+sourceHash: 208d76b6c94b60584a7b746a57340991686c391e
 ---
 
-O Control Center responde a duas perguntas de autorização, e elas são
-realmente diferentes. **“Esta pessoa pode invocar esta operação?”** tem a ver
-com pessoas, funções e repositórios. **“Este agente pode provocar este
-efeito?”** tem a ver com ações, argumentos e raio de impacto — essa é da
-responsabilidade das [Barreiras](/pt-PT/manual/conceitos/barreiras/).
+O Control Center separa duas perguntas: **«Pode esta pessoa fazer isto?»** (esta página) e **«Pode este agente causar este efeito?»** ([Sandboxes e proteções](/pt-PT/manual/conceitos/sandbox-e-seguranca/)). Cada verificação é executada no servidor; os clientes apenas ocultam os botões indisponíveis.
 
-Esta página responde à primeira pergunta, e ao registo que ambas deixam para trás. Cada decisão é tomada no servidor; um cliente apenas oculta controlos que seriam recusados.
+## Funções no espaço de trabalho e funções personalizadas
 
-## Funções
-
-Cinco funções incorporadas, **proprietário, admin, membro, observador, convidado**, definem o que uma pessoa pode fazer num espaço de trabalho (consulte [Gerir membros](/pt-PT/manual/guias/gerir-membros/#alterar-uma-função-ou-o-acesso-aos-repositórios)). A propriedade é um lugar único por espaço de trabalho, transmitido explicitamente com **Transferir a propriedade**; o desprovisionamento por SSO recusa qualquer proprietário de espaço de trabalho, por isso transfira primeiro a propriedade.
-
-**As funções personalizadas são subtrativas.** Uma função personalizada indica uma predefinição base (`admin`, `member`, `viewer` ou `guest` — nunca `owner`) e um conjunto de permissões REMOVIDAS dessa base — «admin, mas sem poder gerir membros». A aplicação ainda não tem um editor de funções personalizadas: uma função é criada através da operação `roles.upsert` do servidor, e a lista de membros pode depois atribuí-la.
-
-Por baixo das funções estão as **concessões por repo** (`none` / `read` /
-`review` / `write`, ver [Alterar código exige a concessão de escrita](#alterar-código-exige-a-concessão-de-escrita)): a pertença a um espaço de trabalho nunca confere
-silenciosamente mais privilégios do que o host de código. Todas as superfícies
-que expõem código verificam-nas — incluindo as que chegam ao código por vias
-laterais, como um terminal ou uma sessão de editor aberta no worktree de um
-espaço.
+Cinco funções integradas regem cada espaço de trabalho: **proprietário** (um lugar, transferência explícita), **administrador**, **um membro**, **observador** e **convidado**. As funções personalizadas (criadas via `roles.upsert`) são **subtrativas**: partem de uma predefinição base (`admin`, `member`, `viewer` ou `guest`) e removem permissões, nunca as acrescentam.
 
 ## Código segue a forja
 
-Uma concessão sozinha não abre o código de um repositório. Para ver os seus ficheiros, diffs ou resultados de pesquisa, ou para abrir um terminal sobre ele, um membro precisa da concessão do Control Center **e** o seu próprio início de sessão na forja tem de conseguir ler o repositório. Os administradores do espaço de trabalho não estão isentos; o proprietário do servidor está, porque o checkout está na sua máquina. Um repositório sem nenhum remoto na forja precisa apenas da concessão.
+Só a pertença não expõe código:
 
-- Quando um admin concede um repositório a alguém cuja conta na forja não o consegue ler, a concessão fica guardada e o admin vê um aviso.
-- Quando a forja não consegue ser contactada para verificar, a resposta é não, nunca uma suposição: a pessoa vê "Não foi possível confirmar o seu acesso em GitHub. Tente novamente." (ou "Não foi possível confirmar o seu acesso na forja. Tente novamente." noutras forjas) e tenta mais tarde.
-- As pull requests e tudo o que é feito a partir delas seguem a mesma regra.
+- **Acesso de leitura** exige uma concessão de repositório do Control Center (`read` / `review` / `write`) **e** acesso de leitura através do próprio início de sessão do membro no host de código (os administradores também; apenas o proprietário do servidor está isento). Se o host de código estiver inacessível, o acesso falha de forma fechada.
+- **Revisão** acrescenta aprovações e revisões de PR; **Escrever** acrescenta a edição de ficheiros, a sincronização de heads de PR, commits, push, stacks e a condução de execuções de agentes que alteram dados.
+- **Os espaços seguem os seus repositórios:** um espaço (e as suas mensagens, registos, resultados de pesquisa, notificações e rigs) só é visível a membros que possam ler todos os repositórios nele anexados. Um espaço sem repositórios fica aberto a todo o espaço de trabalho.
 
-### Alterar código exige a concessão de escrita
+## Partilha ao nível do objeto
 
-Uma concessão de repositório tem três níveis, e cada um inclui o anterior:
-
-- **read**: ver os ficheiros, diffs e resultados de pesquisa do repositório, desde que o seu próprio início de sessão na forja também o consiga ler.
-- **review**: read, mais aprovar, pedir alterações e as restantes ações de revisão nas suas pull requests.
-- **write**: review, mais alterar o código e conduzir execuções de agentes que escrevem no repositório. Alterar o código abrange guardar ou reverter ficheiros no editor, sincronizar uma worktree com o head da pull request, fazer commit e push, publicar um ramo, e as ações sobre pull requests empilhadas que criam, fazem checkout ou publicam uma parte.
-
-Cada push feito para uma pessoa, por ela própria ou por uma execução de agente que ela pediu, verifica a concessão de escrita dela nesse repositório no momento do push, no GitHub, GitLab e Bitbucket igualmente. Publicar uma pilha verifica todos os repositórios da pilha antes de fazer push de qualquer um deles.
-
-Uma recusa indica a concessão que falta. Sem acesso de leitura, a aplicação diz "Não tem acesso de leitura a este repositório. Um admin do espaço de trabalho pode concedê-lo." Com leitura mas sem escrita, diz "Pode ler este repositório, mas não alterá-lo. Um admin do espaço de trabalho pode conceder acesso de escrita."
-
-### Os espaços seguem os seus repositórios
-
-O que os agentes escreveram sobre o código segue o código. O conteúdo de um espaço (as suas mensagens, transcrições e saída de ferramentas, resultados de pesquisa, registos de execução, tarefas, atividade e notificações) transporta o código dos repositórios em que trabalha, por isso um espaço só abre para um membro que tenha uma concessão de leitura sobre cada repositório que o espaço usa e cujo próprio início de sessão na forja consiga ler esses repositórios. Esses são os repositórios selecionados para ele, ou todos os repositórios do espaço de trabalho quando não está registada nenhuma seleção. Um espaço criado sem repositórios fica aberto a todos os membros.
-
-Um espaço que alguém não consegue abrir não é listado para essa pessoa em lado nenhum, incluindo a pesquisa, os registos de execução, as tarefas, a atividade e as notificações. Os administradores do espaço de trabalho detêm todas as concessões, mas não estão isentos da verificação na forja; o proprietário do servidor está.
-
-Para uma conversa que todos devem poder ler, crie o espaço sem repositórios, ou apenas com repositórios que todos consigam ler.
-
-## Partilhar documentos, pastas e espaços
-
-Algumas coisas são partilhadas uma a uma, com uma função nesse objeto específico:
-
-- **Documentos** são privados para quem os criou até serem partilhados. **Observador** lê, **Editor** também altera, **Responsável** também partilha e elimina. Um documento pode ser partilhado com pessoas, agentes, equipas ou com todos os membros do espaço de trabalho.
-- **Pastas da barra lateral** são privadas para quem as criou até serem partilhadas com pessoas ou com todo o espaço de trabalho, com as mesmas três funções. A função de uma pasta passa para os espaços guardados nela (consulte [Partilhar uma pasta](/pt-PT/manual/guias/espacos/#partilhar-uma-pasta)).
-- **Um espaço privado** só está aberto às pessoas que nele têm lugar. O seu proprietário convida outras pessoas e elimina-o. Um administrador do espaço de trabalho pode transferi-lo ou eliminá-lo, mas não o pode ler.
-
-A partilha nunca substitui a parte dos repositórios: um espaço com repositórios continua a precisar da concessão de leitor e da leitura na forja em cada um deles. Quando um membro é removido, o administrador indica quem fica com os documentos que só esse membro possuía.
+- **Documentos e pastas da barra lateral:** privados até serem partilhados como **Observador**, **Editor** ou **Responsável** (as funções de pasta propagam-se aos espaços arquivados, embora o acesso ao repositório continue a aplicar-se).
+- **Espaços privados:** abertos apenas a membros com lugar atribuído. Os administradores do espaço de trabalho podem reatribuí-los ou eliminá-los, mas nunca os ler.
 
 ## O proprietário do servidor
 
-A pessoa que configurou o servidor é o seu **proprietário**. O servidor regista-a uma vez, no primeiro arranque, e nada enviado pela rede altera isso. Um admin do espaço de trabalho, ou um proprietário do espaço de trabalho, não é o proprietário do servidor: qualquer pessoa pode receber um espaço de trabalho, mas a máquina do servidor tem um só proprietário.
+O **proprietário do servidor** é registado uma vez, no primeiro arranque, e representa o controlo sobre a máquina anfitriã — um administrador ou proprietário do espaço de trabalho *não* é o proprietário do servidor. Apenas o proprietário do servidor pode:
 
-**Nada corre na própria máquina do servidor fora de uma sandbox, a menos que o proprietário do servidor o tenha iniciado ou aprovado esse tipo de execução no anfitrião.** Concretamente, só o proprietário do servidor pode:
+- Criar espaços de trabalho, executar shells no anfitrião, abrir o editor de código incorporado ou nativo, ou navegar por pastas fora do armazenamento dos espaços de trabalho.
+- Guardar ou aprovar ambientes de execução no anfitrião, ou executar agentes num servidor sem sandbox (`--sandbox off`).
+- Adicionar servidores MCP pessoais baseados em comandos ou aprovar servidores MCP de espaço de trabalho baseados em comandos ou em rede privada.
+- Confirmar endereços de email para a correspondência SSO, gerir o SSO, os fornecedores, o token MCP, o Connect e as cópias de segurança de toda a instalação, e ver e parar todos os processos de agentes em execução.
 
-- Criar um espaço de trabalho. Todos os outros veem um ecrã a pedir-lhes que peçam ao proprietário para criar um, ou que um admin do espaço de trabalho os convide.
-- Abrir a shell do anfitrião no terminal alojado no servidor. Os restantes obtêm um terminal em sandbox, com os limites de um agente, nas pastas do próprio espaço de trabalho.
-- Abrir o editor de código incorporado. Corre como o utilizador do próprio servidor, com o seu terminal, tarefas e extensões.
-- Abrir uma pull request ou a worktree de uma conversa num editor nativo. O editor arranca no ecrã do próprio servidor, como o utilizador do servidor.
-- Guardar ou aprovar uma definição de [ambiente](/pt-PT/manual/referencia/ambientes/#quem-pode-guardar-uma-definição) que execute algo no anfitrião: colocação no anfitrião, uma verificação que executa um comando, ou uma tarefa de provisionamento ou de arquivo.
-- Executar agentes num servidor cuja máquina não tem sandbox. As execuções dos restantes são recusadas aí, a menos que o proprietário tenha iniciado o servidor com `--sandbox off`, o que executa os agentes de todos os membros sem confinamento (ver [Agentes num anfitrião sem sandbox](/pt-PT/manual/conceitos/sandbox-e-seguranca/#agentes-num-anfitrião-sem-sandbox)).
-- Ligar um checkout de repositório que vive fora do armazenamento próprio do espaço de trabalho, confirmar um já ligado antes dessa regra, e navegar pelas pastas do servidor ao adicionar um repositório (ver [Adicionar repos a um espaço de trabalho](/pt-PT/manual/guias/adicionar-repos/)).
-- Ver e parar todos os processos de agentes em execução no servidor. Os restantes veem e param apenas execuções de agentes ao vivo nos espaços de trabalho a que pertencem.
-- Adicionar um servidor MCP próprio que execute um comando na máquina do servidor. Os servidores próprios dos outros membros são ligados por URL (veja [Os seus servidores próprios](/pt-PT/manual/guias/servidor-mcp/#os-seus-servidores-próprios)).
-- Aprovar um servidor MCP do espaço de trabalho que executa um comando na máquina do servidor ou que alcança a rede privada dele (veja [Servidores do espaço de trabalho](/pt-PT/manual/guias/servidor-mcp/#servidores-do-espaço-de-trabalho)).
-- Confirmar o endereço de e-mail de uma pessoa, para que o início de sessão único o possa associar (ver [Ligar um fornecedor OpenID Connect](/pt-PT/manual/guias/sso-oidc/#como-os-inícios-de-sessão-correspondem-a-contas-existentes)).
-- Alterar definições de toda a instalação: SSO, credenciais de fornecedores, o endpoint MCP e o respetivo token, gestão de modelos, Connect e cópias de segurança de toda a instalação.
+## Início de sessão único (SAML 2.0 e OIDC)
 
-## O registo de auditoria
+Ambos os protocolos funcionam **mediados pelo navegador** (o IdP não precisa de alcançar o seu servidor; apenas as chamadas SCIM chegam para dentro) e emitem uma credencial de dispositivo padrão:
 
-Cada decisão das salvaguardas, **permitir e recusar**, fica registada num registo de auditoria por espaço de trabalho, com hashes encadeados, apresentado como **Registo de auditoria das autorizações** em **Definições → Espaço de trabalho → Permissões dos agentes**. Cada entrada regista quem agiu, a pessoa em nome de quem agiu, a ação, a decisão e **a regra que decidiu**, para responder à pergunta «o que é que este agente fez de facto, e quem o autorizou?», e não apenas «o que é que bloqueámos?».
+- **Verificação:** o SAML valida a assinatura do IdP, a audiência, o destino, a janela de validade e a proteção contra repetição (respostas não solicitadas iniciadas pelo IdP desativadas por predefinição). O OIDC obtém as declarações diretamente do endpoint de token, através de TLS.
+- **Fixação do sujeito:** o primeiro início de sessão fixa a identidade imutável (`issuer` + NameID / `sub`). Os inícios de sessão seguintes com um email reutilizado por outro sujeito são recusados. As contas existentes só são associadas quando *tanto* o IdP como o Control Center verificam o email.
+- **SCIM e mapeamento de grupos:** o mapeamento de grupo para função é executado no início de sessão (o SSO nunca pode conceder `owner`). A remoção de provisionamento via SCIM revoga imediatamente todas as sessões, remove as pertenças e marca a conta como desativada (recusa proprietários de espaço de trabalho).
 
-As entradas estão encadeadas: o hash de cada uma abrange o da anterior, pelo que editar, eliminar ou reordenar qualquer linha quebra todos os hashes seguintes. **Verificar a cadeia** recalcula o conjunto todo e indica o primeiro elo que não se sustenta.
+## Dois registos de auditoria à prova de adulteração
 
-O registo é mantido durante 180 dias. As entradas mais antigas são substituídas por um ponto de controlo que transporta o hash da última entrada removida, para que o que resta continue a ser verificável.
-
-### O registo de auditoria
-
-**Definições → Servidor → Registo de auditoria** responde a outra pergunta: quem alterou o quê, onde e como terminou. Lê dois registos numa só tabela. O proprietário do servidor vê as operações do próprio servidor (definições do servidor, SSO, cópias de segurança e afins), registadas com os nomes dos respetivos argumentos, mas nunca com os seus valores. Cada administrador de espaço de trabalho vê a atividade de todos os espaços de trabalho que administra. Filtre por **Ator**, **Espaço de trabalho**, **Resultado** (**Concluído**, **Negado**, **Falhou**) e **Hora**, ou pesquise; as recusas aparecem como **Negado**. A página só é mostrada ao proprietário do servidor e aos administradores dos espaços de trabalho.
-
-## Conceitos relacionados
-
-- [Salvaguardas](/pt-PT/manual/conceitos/barreiras/): o que um agente pode fazer e as regras por trás de cada decisão
-- [Sandbox e segurança](/pt-PT/manual/conceitos/sandbox-e-seguranca/): o que contém uma execução de agente na máquina do servidor
-- [Espaços de trabalho](/pt-PT/manual/conceitos/espacos-de-trabalho/): a fronteira onde vive cada função e concessão
+- **Registo de auditoria de autorização** (**Definições → Espaço de trabalho → Permissões de agentes**): registo com encadeamento de hashes de cada decisão de proteção (permitir e negar), mostrando o ator, a ação, a decisão e a regra que decidiu. **Verificar a cadeia** deteta qualquer edição ou eliminação; é conservado durante **180 dias** com hashes de checkpoint.
+- **Registo de auditoria** (**Definições → Servidor → Registo de auditoria**): o proprietário do servidor vê as operações do servidor (apenas nomes de argumentos, sem valores); os administradores do espaço de trabalho veem a atividade do espaço de trabalho. Filtre por **Ator**, **Espaço de trabalho**, **Resultado** e **Hora**.
 
 ## Guias relacionados
 
-- [Gerir membros](/pt-PT/manual/guias/gerir-membros/): funções e acesso aos repositórios
-- [Escrever documentos e telas](/pt-PT/manual/guias/documentos/#partilhar-um-documento): partilhar um documento
-- [Configurar guardrails](/pt-PT/manual/guias/configurar-guardrails/)
+- [Membros e acesso ao espaço de trabalho](/pt-PT/manual/guias/gerir-membros/)
+- [Início de sessão único (SSO e SCIM)](/pt-PT/manual/guias/sso-oidc/)
+- [Proteções e políticas de sandbox](/pt-PT/manual/guias/configurar-guardrails/)
+
+## Conceitos relacionados
+
+- [Espaços de trabalho e colaboração multiutilizador](/pt-PT/manual/conceitos/espacos-de-trabalho/)
+- [Sandboxes e proteções](/pt-PT/manual/conceitos/sandbox-e-seguranca/)

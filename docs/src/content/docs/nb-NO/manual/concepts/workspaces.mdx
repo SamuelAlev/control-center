@@ -1,66 +1,49 @@
 ---
-title: Arbeidsområder og isolasjon
-description: Hvorfor et arbeidsområde er en hard leietakergrense, hva som ligger inni det, hva som deles på tvers av serveren, og hvordan arbeidsområder opprettes, slettes og flyttes.
+title: Arbeidsområder og flerbruker
+description: Hvorfor hvert arbeidsområde har sin egen isolerte database, hvordan mennesker og agenter samarbeider som likeverdige aktører, og hvordan tilstedeværelse skiller seg fra lagrede data.
 slug: nb-NO/handbok/konsepter/arbeidsomrader
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Hva er et arbeidsområde?
-
-Et arbeidsområde er den øverste isolerte leietakeren i Control Center. Det samler agenter, repoer, områder, saker, minne, pipelines og medlemmer i én avgrenset kontekst. Alt som skjer inne i et arbeidsområde, blir værende der.
-
-Et typisk arbeidsområde tilsvarer ett prosjekt eller én kodebase. Du kan ha egne arbeidsområder for «api-service», «frontend-v2» og «infrastructure».
+Et **arbeidsområde** er grensen rundt ett prosjekt eller én kodebase (for eksempel `api-service` eller `frontend-v2`). Alt inni det — agenter, repoer, områder, dokumenter, saker, minne, pipelines og medlemmer — holdes helt adskilt fra alle andre arbeidsområder.
 
 ## Ett arbeidsområde, én database
 
-Hvert arbeidsområde har sine data i sin egen databasefil på serveren: agenter, repoer, spaces og deres samtaler, saker og prosjekter, minne, pipelines og deres kjøringer, tilstand for pull requests, kjøringslogger, medlemmer, invitasjoner og repotilganger. Mappen på serveren inneholder også det som ikke er databaserader, for eksempel space-worktrees, agent- og skillfiler og legitimasjon for chatboter. Kodeindeksen og en cache med data fra kodeverten ligger ved siden av databasen som egne filer; begge bygges på nytt når de mangler, og de er utelatt fra sikkerhetskopier.
+På disk har hvert arbeidsområde sin egen SQLite-databasefil og egen mappe på serveren. Kodeindekser og kodevertsbuffere ligger ved siden av databasen og bygges automatisk på nytt (og er utelatt fra sikkerhetskopier).
 
-Fordi grensen er en fil, er isolasjonen strukturell i stedet for et filter noen må huske på. Hver operasjon angir arbeidsområdet den gjelder; det finnes ingen implisitt «gjeldende arbeidsområde» på serveren. En id som tilhører et annet arbeidsområde, avvises, og besvares aldri stille. Agenter i ett arbeidsområde kan ikke sende meldinger til agenter i et annet, lese et annet arbeidsområdes minne eller se dets saker.
+Fordi isolasjonen håndheves av separate filer i stedet for et spørringsfilter, krever hver serveroperasjon en eksplisitt `workspace_id`. En agent i ett arbeidsområde kan aldri lese et annet arbeidsområdes minne, sende meldinger til agentene der eller se sakene der. Å legge til samme repomappe i to arbeidsområder lager to uavhengige kopier.
 
-Repoer legges til per arbeidsområde. Registrerer du samme checkout i to arbeidsområder, oppstår to uavhengige repoer, hver med sin egen kodeindeks og sine egne tilganger. Se [Legg til repoer i et arbeidsområde](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/).
+**Det som er felles for hele serveren:** arbeidsområdelisten, brukerkontoer, innstillinger og parede enheter, din personlige nyhetsstrøm, flåtens jobbkø, og innstillinger for hele installasjonen (SSO og tak for administrert policy).
 
-## Medlemskap, ikke paringsnøkkelen, gir tilgang
+## Opprette, eksportere og slette arbeidsområder
 
-Å holde en enhetslegitimasjon autentiserer en _enhet_. Den autoriserer ikke noe inne i et arbeidsområde. Hver operasjon i arbeidsområdet sjekker den som spør om rolle i det arbeidsområdet, og operasjoner som viser kode, sjekker i tillegg tildelingen den som spør har for repoet. En gyldig paringsnøkkel uten medlemskap får `Not a member of this workspace`.
+Bare **servereieren** oppretter arbeidsområder (en arbeidsområdeadministrator kan ikke). Den som oppretter, blir arbeidsområdets **eier**. Hvert nytt arbeidsområde starter med seks forhåndsopprettede agenter (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), innebygde pipelines og startevalueringssuiter.
 
-Se [Multiplayer](/nb-NO/handbok/konsepter/flerbruker/) for roller og tilstedeværelse, og [Inviter og administrer medlemmer](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/) for fremgangsmåten.
+Siden et arbeidsområde er én databasefil, er eksport og flytting en filkopi (bare databaser, se [Sikkerhetskopiering og gjenoppretting](/nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett/)). Bare arbeidsområdets **eier** kan slette et arbeidsområde.
 
-## Hva serveren deler på tvers av arbeidsområder
+## Mennesker og agenter som likeverdige aktører
 
-Noen få ting er virkelig felles for hele serveren og ligger utenfor alle arbeidsområder:
+Hver handling (meldinger, saker, gjennomganger, planer, revisjonslogger) tilskrives enten en bestemt person eller en bestemt agent, aldri en felles generisk konto.
 
-- listen over arbeidsområder, med navn, logo og eier for hvert av dem;
-- personer, deres innstillinger og sammenkoblede enheter: én person er én konto på tvers av alle arbeidsområder;
-- nyhetsstrømmen, som er per person, så en strøm du legger til, følger deg inn i hvert arbeidsområde;
-- flåtekøen som tildeler jobber til arbeiderne;
-- innstillinger for hele installasjonen, som SSO-tilkoblinger og styrte handlingspolicyer, som bare kan stramme inn tillatelsesreglene for et arbeidsområde.
+- **Paringsnøkkel kontra medlemskap:** en paringsnøkkel autentiserer en *enhet*; **medlemskap i arbeidsområdet** (og Repository-tilganger) autoriserer hva brukeren kan se og gjøre.
+- **To samarbeidsbaner:**
+  - **Direkte tilstedeværelse (bare i minnet):** hvem som er på nett, hvor de er, og skriveindikatorer utløper etter noen få tapte hjerteslag og lagres aldri til disk. Posisjoner respekterer repoenes synlighet.
+  - **Varige poster (database):** meldinger, saker og notater løser samtidige redigeringer etter **serverens mottaksrekkefølge** (sist skrevet vinner; sakredigeringer slås sammen per felt).
 
-Analyse viser ett arbeidsområde om gangen; arbeidsområdevelgeren og -byttet er de eneste stedene som lister flere.
+## Følg, styr, ta over og gi tilbake
 
-## Opprette et arbeidsområde
+- **Følg:** klikk på en kollegas avatar for å følge visningen deres til du navigerer bort eller bytter arbeidsområde.
+- **Styr:** å sende en melding til en agent som kjører, legger den i kø til neste tursgrense i stedet for å avbryte kjøringen. (Å styre andres kjøring krever skrivetilgang til repoet.)
+- **Ta over:** pauser hver aktiv kjøring i samtalen ved neste rene tursgrense (Claude Code-kjøringer stopper i stedet) og blokkerer nye kjøringer på tvers av omstarter, slik at du trygt kan redigere arbeidstreet.
+- **Gi tilbake:** gjenopptar pausede kjøringer med et sammendrag av hva som er endret i arbeidstreet (holderen eller en arbeidsområdeadministrator).
 
-Bare [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier) kan opprette et arbeidsområde. En administrator eller eier for arbeidsområdet kan ikke opprette et annet. Den som ikke er i noe arbeidsområde ennå, ser **Du er ikke i et arbeidsområde ennå**, som ber dem få serverens eier til å opprette et, eller en administrator for arbeidsområdet til å invitere dem.
+## Relaterte veiledninger
 
-Skaperen blir arbeidsområdets eier. Hvert nytt arbeidsområde blir deretter seedet med:
-
-- en **CEO-agent** pluss fem spesialister, `qa`, `architect`, `engineer`, `librarian` og `content-synthesizer`, som rapporterer til CEO-en;
-- de **innebygde pipelinene** og deres utløsere;
-- **start-suitene med evals**.
-
-De seedede agentene har ingen adapter eller modell satt. Velg dem per agent under **Innstillinger → Arbeidsområde → Agenter**. Se [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/).
-
-## Sletting, eksport og flytting
-
-Bare arbeidsområdets **eier** kan slette det. Sletting fjerner arbeidsområdets database og mappe med en gang, og kan ikke angres. Planlagte sikkerhetskopier av arbeidsområdet blir liggende igjen for serverens eier å hente eller fjerne.
-
-Fordi et arbeidsområde er én fil, er flytting en filoperasjon: en administrator eksporterer en konsistent kopi mens serveren fortsetter å kjøre, og serverens eier importerer den til denne installasjonen eller en annen. Sikkerhetskopier, eksporter og importer omfatter bare databasen, ikke resten av arbeidsområdets mappe. Se [Sikkerhetskopiering og gjenoppretting](/nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett/) og [Hva en sikkerhetskopi ikke inneholder](/nb-NO/handbok/referanse/sikkerhetskopi/#hva-en-sikkerhetskopi-ikke-inneholder).
+- [Medlemmer og tilgang til arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/)
+- [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
+- [Sikkerhetskopier og gjenopprett](/nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett/)
 
 ## Relaterte konsepter
 
-- [Flerbruker og tilstedeværelse](/nb-NO/handbok/konsepter/flerbruker/): medlemskap, roller og repotildelinger — tilgangshalvdelen av isolasjonen
-- [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/): agenter tilhører nøyaktig ett arbeidsområde
-- [Minne og kunnskap](/nb-NO/handbok/konsepter/minne-og-kunnskap/): minne har arbeidsområdeomfang
-- [Arkitektur](/nb-NO/handbok/konsepter/arkitektur/): hvor databasene ligger i klient/server-delingen
-- [Sikkerhetskopier og gjenopprett](/nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett/): ta et øyeblikksbilde, flytte et arbeidsområde, oppbevare kopier andre steder
-- [Sikkerhetskopi, eksport og import](/nb-NO/handbok/referanse/sikkerhetskopi/): hver operasjon, rute, manifestfelt og grense
-- [Legg til repoer](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/): registrere en checkout i et arbeidsområde
+- [Tillatelser, roller og SSO](/nb-NO/handbok/konsepter/autorisasjon/)
+- [Arkitektur og utrulling](/nb-NO/handbok/konsepter/arkitektur/)

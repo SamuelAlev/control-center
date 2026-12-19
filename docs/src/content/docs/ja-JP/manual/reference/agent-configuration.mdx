@@ -1,155 +1,86 @@
 ---
-title: エージェント設定
-description: エージェントエンティティのすべてのフィールドと、それが使用する列挙型をまとめます。
+title: エージェントの設定とチケットのライフサイクル
+description: エージェントのエンティティのフィールド、列挙型、`.agents/harness.json` の設定、シェルフック、ライブ状態、チケットのステータス遷移とフィールド。
 slug: ja-JP/マニュアル/リファレンス/エージェント設定
-sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
+sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 ---
-
-アプリでエージェントを作成または編集する手順を追った説明については、[エージェントの作成と設定](/ja-JP/マニュアル/ハウツーガイド/エージェント作成/)を参照してください。
 
 ## エージェントエンティティのフィールド
 
-| フィールド              | 型                     | 必須   | 説明                                                                                                                                                                                                                        |
-| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                    | `String`               | はい   | エージェントの一意な識別子                                                                                                                                                                                                  |
-| `name`                  | `String`               | はい   | @メンション用の短い識別子                                                                                                                                                                                                   |
-| `title`                 | `String`               | はい   | 人が読める職種名                                                                                                                                                                                                            |
-| `agentMdPath`           | `String`               | はい   | エージェントの `.md` 定義ファイルへの絶対パス                                                                                                                                                                                |
-| `workspaceId`           | `String`               | はい   | 所有ワークスペース（null 以外）                                                                                                                                                                                             |
-| `reportsTo`             | `String?`              | いいえ | 親エージェントの ID                                                                                                                                                                                                         |
-| `skills`                | `AgentSkills`          | はい   | スキル識別子の集合                                                                                                                                                                                                          |
-| `persona`               | `String?`              | いいえ | 自由記述の振る舞いに関する指示                                                                                                                                                                                              |
-| `systemPrompt` | `String?` | いいえ | 追加の指示。組み立てられたプロンプトに "Agent instructions" セクションとして追加されます。プロンプトの残りの部分は置き換えません |
-| `adapterId` | `String?` | いいえ | 推論アダプターの ID: `cc-harness`（Control Center、組み込み）または `claude-code`。null の場合は `cc-harness` で実行されます |
-| `modelId`               | `String?`              | いいえ | アダプター内のモデル id                                                                                                                                                                                                     |
-| `strictMode`            | `bool`                 | いいえ       | デフォルトは `false`。**厳格なアイデンティティチェック**として表示されます。行とエージェントの `AGENTS.md` に書き込まれますが、実行時にこれを読むものはありません                                                              |
-| `effort`                | `String?`              | いいえ | 推論レベルの id（例: `'low'`、`'xhigh'`）。選択したモデルの `thinkingLevels` から取得される                                                                                                                                    |
-| `contextSize`           | `int?`                 | いいえ       | 最大コンテキストウィンドウサイズ（トークン単位）。組み込みハーネスはウィンドウをこの値に制限します。Claude Code では、モデル ID がウィンドウを決め、コンテキストメーターはこの値を基準に測定します                                                |
-| `role`                  | `AgentRole?`           | いいえ | エージェントのロール                                                                                                                                                                                                        |
-| `monthlyBudgetMicros`    | `int`                  | いいえ | 月間の支出上限（マイクロドル単位。デフォルト `0` で無制限）                                                                                                                                                                        |
-| `silenceTimeoutMinutes` | `int?`                 | いいえ       | 無応答タイムアウトの上書き（分単位）。null または 1–240 のいずれかでなければならない                                                                                                                                       |
-| `maxConcurrentTasks`    | `int`                  | いいえ | デフォルトは `1`。プレゼンスモデルが報告するキャパシティ値（実行中とキューの件数がこれと比較される）                                                                                                                        |
-| `visibility`            | `AgentVisibility`      | いいえ | デフォルトは `workspace`                                                                                                                                                                                                    |
-| `lifecycleStatus`       | `AgentLifecycleStatus` | いいえ       | ガバナンスステータス（デフォルトは `active`）。予算のハードストップによって書き込まれ、組織図とプレゼンス名簿に表示される                                                                             |
-| `budgetPolicyId`        | `String?`              | いいえ | 共有予算ポリシーの id。null の場合は `monthlyBudgetMicros` が直接適用される                                                                                                                                                   |
-| `createdAt`             | `DateTime`             | はい   | 作成タイムスタンプ                                                                                                                                                                                                          |
-
-`name` と `title` は、どちらも空であってはなりません。エージェントのフォームには、`monthlyBudgetMicros`、`budgetPolicyId`、`role`、`visibility`、`maxConcurrentTasks` のフィールドはありません。
-
-## AgentRole 列挙型
-
-| ロール     | ラベル   | 説明                             |
-| ---------- | -------- | ------------------------------------ |
-| `ceo`      | CEO      | 戦略的な方向性とガバナンス           |
-| `coder`    | Coder    | コードの作成とレビュー               |
-| `reviewer` | Reviewer | PR とコードのレビュー                |
-| `qa`       | QA       | テストと品質保証                 |
-| `designer` | Designer | UX/UI デザイン                       |
-| `security` | Security | 脆弱性の評価                         |
-| `devops`   | DevOps   | インフラストラクチャとデプロイメント |
-| `pm`       | PM       | 要件と優先順位付け                   |
-| `general`  | General  | 汎用。特定の専門分野はなし           |
-
-## AgentVisibility 列挙型
-
-| 値         | 説明                                                                                        |
-| ----------- | ------------------------------------------------------- |
-| `workspace` | デフォルト。不明な値と null の保存値はこれにパースされる        |
-| `private`   | 作成したユーザーだけが利用できる                                |
-
-## AgentLifecycleStatus 列挙型
-
-| 値         | 説明                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `active`   | デフォルト。起動予約が配信される唯一のステータス                                  |
-| `paused`   | 予算のハードストップによって設定されます。送信したメッセージは引き続きディスパッチされ、起動予約は最大 7 日間待機します |
-| `archived` | 引退扱いとなり、アクティブな名簿からは非表示になります。その起動予約はスキップされます                          |
-
-## 権限
-
-エージェントは権限フラグを持ちません。プッシュ、プルリクエストの作成と公開、トラッカーへの書き込み、ネットワークエグレスは、[ガードレール](/ja-JP/マニュアル/コンセプト/ガードレール/)がワークスペース、エージェント、スペースのスコープで解決するアクションクラス（`gitPush`、`prCreate`、`prPublish`、`vendorSyncWrite`、`networkEgress`）です。
-
-## AgentSkills
-
-変更不可で、大文字と小文字を区別しない、スキル識別子の集合です。
-
-```
-{'flutter', 'dart', 'rest-api'}
-```
-
-## ハーネスの設定
-
-組み込みハーネスでは、`.agents/harness.json` ファイルで実行を調整します。まず実行の作業ディレクトリから、次にエージェント自身のフォルダー（`agents/<slug>/`）から読み込まれます。最初に見つかったファイルが使われ、解析できないファイルの場合はデフォルト値になります。すべてのキーは省略可能です。
-
-| キー | 値 | 効果 |
+| フィールド | 型 | 備考 |
 | --- | --- | --- |
-| `streamRules` | `{pattern, reminder}` のリスト | モデルのストリーム出力が正規表現 `pattern` に一致すると、そのターンは破棄され、`reminder` をシステムメッセージとして追加して再開されます。各ルールは 1 回の実行で最大 1 回だけ発火します |
-| `advisor.enabled` | `true` / `false`（デフォルト） | 実行の進捗をレビューする 2 つ目のモデルを有効にします |
-| `advisor.model` | モデル ID | アドバイザーのモデル。実行のプロバイダーが提供しているモデルである必要があります。デフォルトでは実行自身のモデルになります |
-| `advisor.everyTurns` | 1 以上の整数（デフォルトは `3`） | ツールを呼び出すターンのうち、何ターンごとにアドバイザーへ確認するか |
-| `advisor.instructions` | テキスト | アドバイザーへの指示に追加されます |
-| `compaction.policy` | `current`（デフォルト）、`masking`、`hybrid` | `masking` は古いツール結果を、エージェントが読み戻せるハンドルに置き換え、それでも足りない場合にのみ要約します。`hybrid` はマスキングと要約の両方を行います |
-| `compaction.snapshots` | `true` / `false`（デフォルト） | モデルが画像を読める場合、古い履歴を要約ではなく画像にまとめます |
-| `toolExecution.maxParallel` | 整数（デフォルトは `4`） | 同時に実行されるツール呼び出しの最大数 |
-| `toolExecution.overlapReadOnly` | `true` / `false`（デフォルト） | モデルがまだストリーミング中に、読み取り専用のツール呼び出しを開始します |
+| `id`, `workspaceId` | `String` | 一意の ID と所有するワークスペース（必須） |
+| `name`, `title` | `String` | 短い `@` メンション用の ID と役割名（必須、空不可） |
+| `agentMdPath` | `String` | エージェントの `.md` 定義ファイルへのパス |
+| `reportsTo` | `String?` | 親エージェントの ID |
+| `skills` | `AgentSkills` | 大文字と小文字を区別しない、変更不可のスキル ID の集合 |
+| `persona`, `systemPrompt` | `String?` | 振る舞いのペルソナと、追加される **エージェントの指示** |
+| `adapterId`, `modelId` | `String?` | `cc-harness`（null の場合の既定値）または `claude-code`。モデル ID |
+| `effort` | `String?` | 推論レベルの ID（モデルの `thinkingLevels` から取得） |
+| `contextSize` | `int?` | 最大コンテキストトークン数（組み込みの上限を設定し、Claude Code の使用量を計測する） |
+| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
+| `visibility` | `AgentVisibility` | `workspace`（既定）または `private` |
+| `lifecycleStatus` | `AgentLifecycleStatus` | `active`（既定）、`paused`（予算による停止。7 日以内に待機）、`archived` |
+| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | マイクロドル単位の月額上限（`0` は無制限）、または共有ポリシー |
+| `silenceTimeoutMinutes` | `int?` | 上書き（`1–240`） |
+| `maxConcurrentTasks` | `int` | 既定値は `1`（在席時の容量） |
+| `strictMode` | `bool` | **厳格なアイデンティティチェック** として保存され、実行時には使われない |
+| `createdAt` | `DateTime` | 作成日時 |
 
-このファイルの `hooks` ブロックは無視されます。フックは、サーバーのフックフォルダー（後述）からのみ読み込まれます。
+**導出される `AgentLiveState`（並び順）:** `running`（0）→ `blocked`（1）→ `failed`（2）→ `queued`（3、実行単位のみ）→ `succeeded`（4、実行単位のみ）→ `idle`（5）→ `neverRun`（6）。
 
-## シェルフック
+## `.agents/harness.json`（組み込みハーネス）
 
-シェルフックを使うと、サーバーオーナーはエージェントの実行の前後に、自分のスクリプトを実行できます。実行されるのは、セッション開始時に 1 回、各ツール呼び出しの前、各ツール呼び出しの後、エージェントがターンを終えようとするとき、そして圧縮の前です。設定するのはサーバーオーナーだけで、サーバーのマシン上で手作業で行います。アプリに設定項目はなく、フックを書き込む操作もありません。
+まず実行の作業ディレクトリから、次に `agents/<slug>/` から読み込まれます（すべてのキーは省略可能です。このファイル内の `hooks` は無視されます）:
 
-エージェントの場合、フックはサーバーのデータディレクトリ配下にある、そのエージェント自身のフォルダーに置かれます:
+| キー | 既定値 | 効果 |
+| --- | --- | --- |
+| `streamRules` | `[]` | `[{pattern, reminder}]`。出力が正規表現に一致すると、ターンを 1 回中断して再開します |
+| `advisor.enabled` / `model` / `everyTurns` / `instructions` | `false` / 実行のもの / `3` / — | 進捗を確認する副次的なアドバイザーモデル |
+| `compaction.policy` | `current` | `current`、`masking`、`hybrid` のいずれか |
+| `compaction.snapshots` | `false` | 古い履歴を画像にまとめる |
+| `toolExecution.maxParallel` / `overlapReadOnly` | `4` / `false` | 同時に実行するツールの最大数。読み取り専用のツールはストリームの途中から開始する |
 
-```text
-<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
-```
+## シェルフック（サーバー所有者のみ）
 
-`<agent slug>` は、ワークスペース内のエージェントのフォルダー名です（`agents/<slug>/`）。
+`<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` に手動で配置します（シェバンを持つ実行可能なスクリプトで、タイムアウトは 30 秒です。認証情報を一切持たないサンドボックス内で実行されます）:
 
-`hooks.json` は、5 つのキーのいずれかをスクリプトに対応付けます。スクリプトはフックフォルダーからの相対パスで指定します:
+| キー | 実行のタイミング | 終了コードの動作 |
+| --- | --- | --- |
+| `sessionStart` | 実行の開始時 | 観測のみ |
+| `preTool` | 各ツールの実行前 | **フェイルクローズ:** `0` は許可し、それ以外は拒否します（ツールを直列に実行させます） |
+| `postTool` | 各ツールの実行後 | 観測のみ |
+| `stop` | ターン終了時 | **フェイルオープン:** `2` と標準出力（2,000 文字以内、最大 3 回）で実行を継続します。Claude Code にも接続されています |
+| `preCompact` | 圧縮の前 | `0` のとき、標準出力（1,000 文字以内）をフォーカスに追加します。Claude Code にも接続されています |
 
-| キー           | 実行されるタイミング           | 終了コードの意味                                               |
-| -------------- | ------------------------- | -------------------------------------------------------------- |
-| `sessionStart` | 実行の開始時に 1 回            | なし。フックは観察するだけです                                 |
-| `preTool`      | ツール呼び出しの前ごと         | `0` は呼び出しを許可し、それ以外は拒否します                   |
-| `postTool`     | ツール呼び出しの後ごと         | なし。フックは観察するだけです                                 |
-| `stop` | エージェントがターンを終えようとするとき | 標準出力にテキストを伴う `2` は、そのテキストで実行を続けます。それ以外はターンを終わらせます |
-| `preCompact` | 圧縮の前 | `0`: 標準出力の内容が、要約で保持すべき内容に追加されます |
+## チケットのライフサイクル
 
-- 各スクリプトは、シェルも引数もなしに、独立した実行可能ファイルとして起動されます。そのため、実行権限を持ち、シバン行で始まっている必要があります。イベントは stdin 上の JSON として渡されます。イベント名と、ツールフックの場合はツール名とその引数（`preTool`）または結果（`postTool`）が含まれます。
-- フックは、その実行のツールプロセスの 1 つとして、その実行のエージェントのディレクトリで動作します。サーバーがエージェントをサンドボックス化している場合、フックは実行のサンドボックス内で動きます。最小限の環境変数を受け取り、実行の資格情報は一切受け取りません。フォージやプロバイダーのトークンも、ゲートウェイへのアクセスもありません。
-- 各フックには 30 秒の制限があります。`sessionStart`、`preTool`、`postTool` の出力は読み取られ、破棄されます。
-- `preTool` はフェイルクローズです。0 以外の終了、タイムアウト、またはスクリプトを起動できない場合は、そのツール呼び出しを拒否します。
-- 絶対パス、存在しないパス、またはフックフォルダーの外に出るパス（リンクを解決した後で判定）は拒否されます。実行のログには、どのフックが拒否されたか、その理由が記録されます。拒否された、または読み取れない `preTool` フックは、修正されるまですべてのツール呼び出しを拒否します。
+### ステータスと別名
 
-### stop と preCompact のフック
+camelCase で保存されます（null は `open` として解釈されます）: `backlog`、`open`（`todo`、`ready`、`pending`、`new`）、`inProgress`（`doing`、`started`、`active`、`wip`）、`blocked`（`stuck`）、`inReview`（`review`、`reviewing`）、`done`（`closed`、`complete`、`completed`、`finished`）、`failed`（`error`、`errored`）、`cancelled`（`canceled`、`abandoned`、`dropped`）。
 
-- `stop` は `event: "stop"`、エージェントの最後のメッセージ（`last_message`）、`stop_hook_active`（このストップがフックの引き起こした継続に続くとき true）、`block_count`（これまでに実行を続けさせた回数、0 から）を受け取ります。実行を続けさせるには、`2` で終了し、エージェントが次に行うべきことを出力します。テキストは 2,000 文字に切り詰められ、システムメッセージとしてエージェントに届きます。
-- `stop` フックが実行を続けさせるのは、1 回の実行につき最大 3 回です。その後は再実行されず、ターンは終わります。
-- `stop` はフェイルオープンです。タイムアウト、開始できないスクリプト、`2` 以外の終了、標準出力が空の `2` のいずれの場合も、ターンは終了します。そのため、壊れたフックが実行を開いたままにすることはありません。
-- `preCompact` は `event: "pre_compact"` を受け取ります。標準出力は 1,000 文字に切り詰められ、圧縮の焦点に追加されます。失敗したスクリプトは何も追加しません。
+### 許可される遷移（エージェントと自動化のみ。人間は自由に移行できます）
 
-シェルフックは組み込みのハーネスに適用されます。Claude Code では、`stop` と `preCompact` フックも実行されます。Claude Code 自身の `Stop` と `PreCompact` フックはサーバーに問い合わせ、サーバーがオーナーのスクリプトを同じ方法で実行します。残りの 3 つのキーは組み込みのハーネスにのみ適用されます。設定された `preTool` または `postTool` フックがあると、その実行はツールを 1 つずつ呼び出します。
+| 遷移元 | 遷移先（自分自身を含む） |
+| --- | --- |
+| `backlog`    | `open`, `cancelled`                                  |
+| `open`       | `inProgress`, `blocked`, `cancelled`                 |
+| `inProgress` | `blocked`, `inReview`, `done`, `failed`, `cancelled` |
+| `blocked`    | `inProgress`, `cancelled`                            |
+| `inReview`   | `inProgress`, `done`, `failed`, `cancelled`          |
+| `done` / `failed` / `cancelled` | 終端（以降の遷移なし） |
 
-## AgentLiveState（派生）
+### 優先度、プロバイダー、起点、関係
 
-保存されません。値は 7 種類あり、名簿の並び順は次のとおりです：
-
-| 状態        | `sortPriority` | 条件                                                                                                                |
-| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `running`   | 0              | いずれかの実行ログのステータスが `running`                                                                          |
-| `blocked`   | 1              | 最新の実行の生存状態が `blocked`、`stalled`、または `looping`                                                       |
-| `failed`    | 2              | 最新の実行のステータスが `error`、またはその生存状態が `failed` か `dead`                                           |
-| `queued`    | 3              | 実行はディスパッチ済みだが実行中ではない — 同じエージェントの別の実行の後ろで待機しているか、書き込まれたがまだ開始されていない |
-| `succeeded` | 4              | 実行が正常に完了した                                                                                                |
-| `idle`      | 5              | エージェントは以前に実行されたことがあり、進行中のものは何もない                                                    |
-| `neverRun`  | 6              | 実行ログが存在しない                                                                                                |
-
-`queued` と `succeeded` は**実行単位にのみ**存在し、会話の実行ツリーに表示されます。エージェントの名簿上の状態は、常に `neverRun`、`running`、`failed`、`blocked`、または `idle` のいずれかです。
+- **優先度（Linear の 0〜4）:** `0` `none`、`1` `urgent`、`2` `high`、`3` `medium`、`4` `low`。
+- **プロバイダー:** `local`（既定）、`linear`（リモートのミラー）。`jira` と `clickup` は近日公開として表示されます。GitHub Issues の同期は、`provider: local` と `originKind: externalSync` として保存されます。
+- **起点:** `manual`（既定）、`externalSync`（ベンダーからの取り込み）。宣言済みですが未使用: `pipelineStep`、`agentDelegation`、`recovery`。
+- **関係:** 保存されるエッジ `blocks`、`relates_to`、`duplicate_of`（および `parentTicketId`）から、`blockedBy`、`blocking`、`relatedTo`、`duplicateOf`、`duplicatedBy`、`subIssueOf`、`parentOf` が導出されます。
+- **変更の集中点:** `TicketWorkflowService` はワークスペースの所有権を確認し（`WorkspaceMismatchException`）、楽観的な `version` による再試行を使い、強制されない限り遷移を適用します。
+- **ミラーとオーバーレイのフィールド:** ミラー（`provider`、`externalKey`、`url`、`title`、`description`、`priority`、`labels`、`status`、`rawStatus`）とオーバーレイ（`parentTicketId`、`projectId`、`assignedAgentId`、`assigneeType`、`assignedTeamId`、`delegatedByAgentId`、`delegatedFromConversationId`、`delegationDepth`、`delegationRootTicketId`、`spaceId`、`linkedPrIds`、`collaborators`）。
 
 ## 関連項目
 
 - [エージェントの作成と設定](/ja-JP/マニュアル/ハウツーガイド/エージェント作成/)
-- [エージェントモデル](/ja-JP/マニュアル/コンセプト/エージェントモデル/)
-- [エージェントのディスパッチライフサイクル](/ja-JP/マニュアル/コンセプト/ディスパッチライフサイクル/)
+- [チケットとプロジェクト](/ja-JP/マニュアル/ハウツーガイド/チケット管理/)
+- [パイプラインのステップとドメインイベント](/ja-JP/マニュアル/リファレンス/パイプラインステップ/)

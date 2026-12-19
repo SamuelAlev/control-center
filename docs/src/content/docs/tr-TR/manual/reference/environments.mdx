@@ -1,616 +1,80 @@
 ---
-title: Ortam tanımı
-description: Ortam tanımının her alanı, bileşen türleri, görev tetikleyicileri, yer tutucular ve değişkenler, ajan komutları, araçlar için durum sözleşmesi, çıkış kodları ve sınırlar.
+title: Ortamlar ve rig’ler
+description: Ortam JSON şeması, bileşen türleri, değişkenler, çıkış kodları, fork politikaları; ayrıca rig yüzeyleri, eylem fiilleri, yaşam döngüsü, portlar ve dış ağ çıkışı varsayılanları.
 slug: tr-TR/kilavuz/referans/ortamlar
-sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
+sourceHash: becca1b63629715213cd2036e43308d029bd6bfc
 ---
 
-Bir yöneticinin **Ayarlar → Çalışma alanı → Ortamlar** altında, **JSON** sekmesine ya da bağlı bir depo dosyasına yazdığı JSON. Bir tane yazmak ve başlatmak için [Ortamları ayarlama](/tr-TR/kilavuz/nasil-yapilir/ortamlar/) sayfasını izleyin.
+## Ortam tanımı JSON’u
 
-Kaydetme bir tanımı sıkı biçimde denetler. Bilinmeyen bir alan, yanlış türde bir değer ya da yanlış yazılmış bir seçenek, yolu ve en yakın geçerli adıyla birlikte reddedilir; örneğin `repos.app.requird: Unknown field. Did you mean "required"?`. Üst düzey bir `$schema` kabul edilir.
+Kaydetme sırasında katı biçimde doğrulanır (`$schema` en üst düzeyde kabul edilir).
 
-## Üst düzey alanlar
-
-| Alan | Tür | Varsayılan | Anlamı |
-| --- | --- | --- | --- |
-| `contract` | sayı | zorunlu | Her zaman `1` |
-| `name` | metin | zorunlu | Görünen ad |
-| `repos` | nesne | zorunlu | [Roller](#roller), en az bir tane |
-| `components` | liste | zorunlu | [Bileşenler](#bileşenler), başlatma sırasıyla |
-| `naming` | nesne | | [Adlandırma](#adlandırma) |
-| `routing` | nesne | `{"mode": "router"}` | [Yönlendirme](#yönlendirme) |
-| `options` | liste | | [Başlatma seçenekleri](#başlatma-seçenekleri) |
-| `env` | nesne | | Görevler, süreçler, uygulamalar ve space terminalleri için değişkenler. Ayarlanamayan adlar için [Değişkenler](#değişkenler) bölümüne bakın |
-| `seedFiles` | liste | | Kayıtlı checkout'unuzdan her yeni worktree'ye kopyalanan göreli yollar; genellikle `.env` gibi gitignore'a alınmış dosyalar. Bir fork için asla kopyalanmaz |
-| `checks` | liste | | [Ana makine denetimleri](#ana-makine-denetimleri) |
-| `placement` | `host` veya `rig` | `host` | Yığının nerede çalıştığı. [Rig yerleşimi](#rig-yerleşimi) bölümüne bakın |
-| `policy` | nesne | | [İlke](#i̇lke) |
-
-## Roller
-
-`repos`, bir rol adını (küçük harf, rakam ve `_`, harfle başlayan) bir çalışma alanı deposuna eşler.
-
-| Alan | Tür | Varsayılan | Anlamı |
-| --- | --- | --- | --- |
-| `repoId` | metin | zorunlu | Çalışma alanı deposu. Bağlı bir depo dosyası bunu dışarıda bırakır; çalışma alanı her rolü **Çalışma alanı geçersiz kılmaları** altında bağlar |
-| `anchor` | mantıksal | `false` | Bu rolü barındıran bir space ortamı başlatabilir. Başlatılacak bir şeyi olan bir tanımın en az bir anchor'a ihtiyacı vardır. İki tanım bir space ile eşleşirse, birini başlatan kişi seçer |
-| `required` | mantıksal | `false` | Yığın bu depo olmadan çalışamaz |
-| `whenMissing` | `addToSpace`, `useSource` veya `skip` | Zorunlu bir rol için `addToSpace`, aksi halde `skip` | Space rolü içermediğinde ne olacağı. `addToSpace` depoyu varsayılan dalında ekler. `useSource` kayıtlı checkout'unuzu geçirir (salt okunur kabul edin; rig yerleşimi ya da `forkPrs: "rig"` ile reddedilir). `skip` ayarlanmadan bırakır |
-| `enabledWhen` | bir seçenek üzerindeki koşul | | Rol, koşul sağlandığı sürece ortamın parçasıdır, örneğin `opt.app_server == local`. Aksi halde space'e eklenmez ve zorunlu olmaz; depoyu barındıran bir space'te bile `{repo.<role>}` boş kalır. Rolün hangi space'lere anchor olduğunu değiştirmez |
-
-Bir komut, `cwd` başka bir rol adlandırmadıkça `repos` içinde tanımlanan ilk rolde çalışır. Bu ilk rol bir space'ten eksik olabiliyorsa (ne `required` ne de tek anchor ise), her bileşen rolünü adlandırmak zorundadır. Rolü isteğe bağlı olan ve space'te eksik olan bir bileşen dışarıda bırakılır: başlamaz ve `{port.*}` ya da `{url.*}` değerine sahip olmaz; bu değerleri okuyan başka bir bileşen ise başlatmanın başarısız olmasına yol açar.
-
-`enabledWhen` ile kapatılan bir roldeki bileşen de aynı şekilde dışarıda bırakılır; tek istisna, `cli` bileşeninin yine de yer alması ve ana dizininizden çalışmasıdır, çünkü bir araç klasörle değil, ortamın adıyla hedeflenir.
-
-## Adlandırma
-
-| Alan | Tür | Varsayılan | Anlamı |
-| --- | --- | --- | --- |
-| `template` | metin | `{branch}` | Ortamın adı. Bir PR space'inde ad `pr-<n>` olur |
-| `project` | metin | tanımın adı | Yönlendirici URL'lerindeki proje etiketi. Küçük harf, rakam ve kısa çizgi |
-| `maxLength` | sayı | `31` | En uzun ad, 1 ile 63 arası. Daha uzun adlar bir özetle kısaltılır |
-| `pool` | nesne | | Önceden kaydettiğiniz URL'ler, örneğin OAuth yönlendirmeleri için sabit bir ad kümesi: `{"names": "cc{n}", "size": 8}`. `names` içinde `{n}` bulunmalıdır, `size` en az 1 olmalıdır |
-
-## Yönlendirme
-
-| Alan | Tür | Varsayılan | Anlamı |
-| --- | --- | --- | --- |
-| `mode` | `router` veya `tool` | `router` | `router`: Control Center'ın yönlendiricisi `*.localhost` URL'lerini sunar. `tool`: aracın kendi proxy'si, durumundan okunan ana makine adlarını sunar |
-| `domain` | metin | | `tool` ile zorunlu. `.test`, `.localhost` veya `.internal` ile bitmelidir. Bunun dışındaki bildirilen bir URL atılır |
-| `upstream` | metin | | Yalnızca `tool`. Aracın proxy'sinin loopback `host:port` değeri |
-| `tls` | mantıksal | `false` | Yalnızca `tool`. `upstream` TLS kullanıp kullanmadığı |
-| `caFile` | metin | | Yalnızca `tool`. Ana dizin altındaki, `upstream` bağlantısını doğrulayan CA |
-
-Control Center bir aracın ana makine adlarını asla türetmez ve `/etc/hosts` dosyasını asla düzenlemez.
-
-## Başlatma seçenekleri
-
-Her seçenek **Başlat** üzerinde bir alan olur.
-
-| Alan | Tür | Varsayılan | Anlamı |
-| --- | --- | --- | --- |
-| `key` | metin | zorunlu | Küçük harf, rakam ve `_`, en fazla 32 karakter |
-| `type` | `bool`, `enum`, `multi` veya `string` | `string` | `enum`, `values` değerlerinden birini seçer; `multi` birkaçını |
-| `label` | metin | anahtar | Formda gösterilen metin |
-| `values` | liste | | `enum` ve `multi` için zorunlu, diğerlerinde reddedilir |
-| `default` | herhangi | | Varsayılan değer |
-| `agentDefault` | herhangi | | Bir ajanın başlatması için varsayılan değer |
-| `visibleWhen` | koşul | | Seçeneği yalnızca, üstte tanımlanmış bir seçenekteki bir koşul sağlandığı sürece gösterir; örneğin `opt.mode == desktop`. Gizli bir seçenek, gönderilmiş ya da saklanmış ne olursa olsun varsayılanını alır |
-
-Bir `multi` değeri virgülle birleştirilmiş bir liste olarak okunur.
-
-## Ana makine denetimleri
-
-Ana makinenin hazır olup olmadığını gösteren satırlar; tanımla birlikte ve **Başlat** düğmesinden önce gösterilir. Her birinde `command` ve `file` değerlerinden tam olarak biri bulunur. Bir komut, ilk rolün checkout'unda, en fazla 30 saniye ana makinede çalışır ve `{home}`, `{repo.<role>}` ve `{source.<role>}` (ikisi de checkout'u gösterir) değerlerini okuyabilir. Bir komut çalıştıran bir denetim, tanımı [ana makinede çalıştırır](#tanımı-kimler-kaydedebilir).
-
-| Alan                       | Tür             | Anlamı                                                              |
+| Üst düzey alan | Tür / Varsayılan | Amaç |
 | --- | --- | --- |
-| `id` | metin | Zorunlu, benzersiz |
-| `label` | metin | Gösterilecek metin; varsayılanı kimliktir |
-| `command` | komut | Çıkış kodu 0 ise ya da `expectOutput` eşleşirse geçer |
-| `expectOutput` | metin | stdout üzerinde bir düzenli ifade. Yalnızca `command` ile |
-| `file` | metin | Bu dosya varsa geçer |
-| `hint` | metin | Başarısız olduğunda yapılacak şey |
-| `fix` | metin | Kopyalanması önerilen bir komut |
-
-## İlke
-
-| Alan | Tür | Varsayılan | Anlamı |
-| --- | --- | --- | --- |
-| `autoCreate` | `off`, `prSpaces` veya `allSpaces` | `off` | Ortamların kendiliğinden ne zaman başlayacağı |
-| `followPrHead` | mantıksal | `true` | Çekme isteğinin ucu değiştiğinde bir PR ortamını eşitler ve yeniler |
-| `idleStopMinutes` | sayı | `240` | Bu kadar süre boşta kaldıktan sonra durdur. `0` boşta durdurmayı kapatır |
-| `maxRunning` | sayı | `6` | Bu tanımın çalışan ortamları. Sınıra ulaşıldığında **Başlat**, en uzun süredir kullanılmayanı durdurmayı önerir. `0` sınır olmadığı anlamına gelir |
-| `forkPrs` | `rig`, `approval` veya `deny` | bkz. [Fork çekme istekleri](#fork-pull-requestleri) | Bir fork PR'ının space'inin nasıl çalıştığı |
-| `rigTtlHours` | sayı | `24` | Rig yerleşiminde VM'in ömrü, 1 ile 720 saat |
-
-## Bileşenler
-
-Sıralı bir liste. `after` başka bileşenleri adlandırmadığı sürece her bileşen, bir öncekinin hazır olmasını bekler; durdurma ise ters sırada çalışır.
-
-| Tür | Kim çalıştırır | Ne için |
-| --- | --- | --- |
-| `compose` | Control Center'ın compose sürücüsü | Herhangi bir compose dosyası. Ortam başına bir tane |
-| `cli` | Aracınız. Control Center eşlenen fiilleri çağırır ve JSON okur | Yaşam döngüsünü, alan adlarını ve verisini kendi yöneten bir araç |
-| `process` | Control Center, denetlenen bir terminal oturumunda | Geliştirme sunucuları ve worker'lar |
-| `task` | Control Center, tetikleyici başına bir kez | Kurulumlar, geçişler, testler |
-| `app` | Control Center, biri **Aç** düğmesine bastığında | Bir masaüstü uygulaması |
-
-### Her tür tarafından alınan alanlar
-
-| Alan                       | Tür             | Anlamı                                                              |
-| --- | --- | --- |
-| `kind` | metin | Zorunlu |
-| `id` | metin | Zorunlu, benzersiz. Küçük harf, rakam, `_` ve `-`, harfle başlayan, en fazla 48 karakter |
-| `label` | metin | Gösterilecek metin |
-| `enabledWhen` | koşul | Koşul sağlanmadıkça bileşeni dışarıda bırakır |
-| `after` | liste | Bir öncekinin yerine beklenecek bileşenler: yığınla birlikte başlayan önceki bileşenler. `app` üzerinde değil |
-| `cwd` | nesne | `{"role": "e2e", "path": "packages/ui"}`. İkisi de isteğe bağlı. `path` worktree'nin içinde kalır |
-| `env` | nesne | Bu bileşenin değişkenleri. Tanımın `env` değerlerini geçersiz kılar |
-
-`process`, `task` ve `app` ayrıca `port` (tek bir port adı, örneğin `"web"`) ya da `ports` (bir liste) alır. Port numaralarını Control Center seçer. `compose` ve `cli` ikisini de reddeder: compose portları compose dosyasından gelir, bir araç ise kendi portunu bildirir.
-
-### `compose`
-
-| Alan | Tür | Varsayılan | Anlamı |
-| --- | --- | --- | --- |
-| `file` | metin | bulunan | Depoya göre göreli compose dosyası |
-| `services` | liste | her servis | Çalıştırılacak servisler |
-| `build` | mantıksal | `true` | Başlatmada ve yenilemede imajları derle |
-| `healthchecks` | nesne | | Servis adından argv'ye, örneğin `{"postgres": ["pg_isready", "-U", "postgres"]}`. Kendi sağlık denetimi olmayan bir servisin bir sonraki bileşeni kapılamasını sağlar. Bu olmadan, çalışan bir kapsayıcı hazır sayılır |
-| `http` | liste | yoklanır | Portları HTTP olan servisler |
-| `timeout` | sayı | `300` | Hazır olmasını beklemek için saniye |
-
-Her başlatma ve yenileme, `--remove-orphans` ile `up` çalıştırır; böylece dosyadan kaldırılan bir servis durur ve portunu serbest bırakır. Compose portları yalnızca `127.0.0.1` adresine bağlanır.
-
-### `cli`
-
-| Alan | Tür | Varsayılan | Anlamı |
-| --- | --- | --- | --- |
-| `verbs` | nesne | zorunlu | Fiilden komuta. `create`, `status` ve `destroy` zorunludur. Ayrıca `start`, `stop`, `reset`, `list`, `logs`, `exec` |
-| `statusMap` | nesne | | Aracın kendi `status` JSON'unun nasıl okunacağı. Bu olmadan `status`, [yerel sözleşmeyi](#durum-sözleşmesi) yazdırmalıdır |
-| `keepsDataOnStop` | mantıksal | `true` | `false`, boşta durdurmayı kapatır ve **Durdur** işlemine bir veri kaybı uyarısı ekler |
-| `readyTimeout` | sayı | `600` | Hazır olması için `status` değerini yoklamak üzere saniye |
-| `timeouts` | nesne | | Fiil başına saniye, örneğin `{"create": 900}` |
-| `interactive` | liste | | `create`, `start` ve `reset` arasından, bir terminalde girdi isteyebilecek fiiller. [Çıkış kodları](#çıkış-kodları) bölümüne bakın |
-| `agentPassthrough` | nesne | | Ajanların çalıştırabileceği araç komutları. [Ajan geçişi](#ajan-pass-through) bölümüne bakın |
-
-Fiil davranışı:
-
-- Control Center, okuduğu duruma göre `create` ya da `start` seçer: `missing` `create`'e, `stopped` ve `failed` ise `start`'a götürür.
-- Başarısız olan bir `destroy`, ardından `status` `missing` bildirirse yine de ortamı kaldırır.
-- `list` ile, adı `list` içinde bulunmayan ve ardından `status` `missing` diyen, aracın kaybettiği bir ortam kayıp olarak işaretlenir. Liste olarak okunamayan çıktı hiçbir şeyi değiştirmez.
-- `logs`, `{service}`, `{tail}` ve `{follow}` alır. `exec`, `{service}` ve `{command}` alır. `{service}` `-` ile başlamayan tek bir kelime olmalıdır ve araç herhangi bir servis bildirdiyse, en son bildirdiği servislerden biri olmalıdır.
-
-`statusMap`, aracın JSON'unu JSON işaretçileriyle okur; burada `*` her öğeyle eşleşir:
-
-| Alan | Anlamı |
-| --- | --- |
-| `state` | Zorunlu. Sıralı kurallar, ilk eşleşen kazanır: `{"when": <condition>, "state": "ready", "message": "…"}`. `when` içermeyen bir kural her zaman eşleşir |
-| `detail` | `{/pointer}` yerine geçen değerlerle metin |
-| `warnings` | `{"when": <condition>, "message": "…"}` |
-| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
-| `services` | Servis adlarına işaretçi |
-| `list` | `list` çıktısındaki adlara işaretçi |
-| `missingErrorCodes` | Ortamın var olmadığı anlamına gelen hata kodları |
-
-Bir koşul `{"path": "/p", "equals": value}` ya da `{"any": "/p", "where": {…}}` ya da `{"none": "/p", "where": {…}}` biçimindedir.
-
-### `process`
-
-| Alan | Tür | Varsayılan | Anlamı |
-| --- | --- | --- | --- |
-| `command` veya `script` | komut | zorunlu | Çalıştırılacak şey |
-| `endpoint` | nesne | | `{"role": "web", "label": "…", "primary": true}`. Tanımlanmış bir port gerektirir. Sürece bir URL verir ve `{url.<role>}` değerini kullanılabilir kılar. Ortam başına bir birincil endpoint |
-| `ready` | nesne | | `http` (tam bir URL), `tcp` (`host:port`) veya `logMatch` (bir düzenli ifade), ayrıca `expectBelow` (bunun altındaki HTTP durumu açık sayılır, 200 ile 600 arası, varsayılan 500) ve `timeout` (saniye, varsayılan 120). Bu olmadan, başladığı anda hazır sayılır |
-| `restart` | `on-failure`, `always` veya `never` | `on-failure` | `on-failure`, geri çekilmeyle yeniden başlatır ve tekrarlanan hatalardan sonra vazgeçer |
-| `restartOn` | liste | | Glob'lar. Eşleşen bir yolu değiştiren bir eşitleme süreci yeniden başlatır |
-
-Portu olan bir süreç ayrıca `PORT` ve `HOST=127.0.0.1` alır. Her süreç bir terminal sekmesidir; sekmeyi kapatmak süreci durdurmaz.
-
-### `task`
-
-| Alan | Tür | Varsayılan | Anlamı |
-| --- | --- | --- | --- |
-| `command` veya `script` | komut | zorunlu | Çalıştırılacak şey |
-| `when` | liste | zorunlu | [Tetikleyiciler](#görev-tetikleyicileri) |
-| `onChange` | liste | | `change` tetikleyicisi için glob'lar |
-| `timeout` | sayı | `300`, ya da `archive` ile `120` | Saniye |
-
-### `app`
-
-| Alan | Tür | Varsayılan | Anlamı |
-| --- | --- | --- | --- |
-| `command` veya `script` | komut | zorunlu | Başlatılacak ikili dosya. Doğrudan başlatın: `open -a` süreç ağacını bırakır ve uygulama başarısız olarak görünür |
-| `prepare` | metin | | Her başlatmadan önce çalışacak bir görev, örneğin bir derleme |
-| `isolate` | `home` | | `HOME`, `XDG_*` ve `CFFIXED_USER_HOME` ile özel bir ana dizin, böylece iki space'ten gelen kopyalar yan yana çalışabilir. Yalnızca başlatılan süreç için geçerlidir. `NSUserDefaults` izole edilmez |
-| `input` | `background` veya `foreground` | `background` | Ajan girdisinin nasıl ulaştığı: sürece gönderilerek ya da pencereyi etkinleştirip imleci alarak |
-
-Bir uygulama yalnızca **Aç** (ya da `environment_launch_app`) ile başlar. `enabledWhen`, uygulamaya ve onun `prepare` görevine uygulanır. Süreç grubundaki herhangi bir süreç çalıştığı sürece çalışıyor sayılır. Başlatmadan yaklaşık 5 saniye içinde her şey çıkarsa, uygulama son günlük satırlarıyla başarısız olarak gösterilir; bundan sonra temiz bir çıkış kapalı, bir çökme ise son günlük satırları olarak gösterilir ve hiçbiri uygulamayı yeniden başlatmaz. Sunucu yeniden başlatıldığında uygulama kapanır; boşta durdurma ise uygulamaya dokunmaz.
-
-Uygulamalar macOS ve Linux'ta çalışır, Windows'ta çalışmaz. macOS'ta sunucunun **Ekran Kaydı** ve **Erişilebilirlik** iznine ihtiyacı vardır; ana makinenin ise bir GUI oturumuna ihtiyacı vardır.
-
-## Görev tetikleyicileri
-
-| Tetikleyici | Ne zaman çalışır |
-| --- | --- |
-| `provision` | Rolün worktree'si, herhangi bir space'te, ortamla ya da ortamsız oluşturulduğunda |
-| `create` | Ortam başına bir kez ve sıfırlamadan sonra yeniden |
-| `start` | Her başlatmada |
-| `change` | Eşitlemeden sonra, değişen bir yol `onChange` ile eşleştiğinde |
-| `manual` | İstek üzerine: **Çalıştır**, `cc-env run <id>` veya `environment_run_task` |
-| `archive` | Rolün worktree'si yok edilmeden hemen önce |
-
-`provision` ve `archive`, ortamı değil worktree'yi izler:
-
-| | `provision` | `archive` |
-| --- | --- | --- |
-| Hata durumunda | Hazırlama başarısız olur ve worktree yok edilir | Kaydedilir, silmeyi asla engellemez |
-| Varsayılan zaman aşımı | 5 dakika | 2 dakika |
-| Görür | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | Aynısı |
-
-- `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` ya da `enabledWhen` kullanamazlar ve tanımın `env` değerlerini almazlar.
-- Bir depo için `provision` ve `archive` görevlerini yalnızca bir tanım tutabilir.
-- Bir görev, kendi `cwd` rolünün worktree'si için çalışır.
-- Bir **Testi çalıştır** `CC_SCRIPT_TEST=1` değerini ayarlar. Yeniden deneme temiz bir worktree'den başlar.
-- Yerleşimi ne olursa olsun, bunlar tanımı [ana makinede çalıştırır](#tanımı-kimler-kaydedebilir).
-
-Bir başlatmada yapılacak bir şeyi olmayan görev **Boşta** okunur ve o başlatmanın adımları arasında listelenmez.
-
-## Komutlar
-
-| Biçim | Çalıştırır |
-| --- | --- |
-| `["pnpm", "dev", "--port", "{port.web}"]` | argv, kabuk yok |
-| `{ "if": "<condition>", "args": [...] }` argv listesi içinde | Yalnızca koşul sağlandığında bu argümanlar |
-| `"pnpm install && pnpm dev"` veya `{ "shell": "…" }` | `bash -lc` |
-| `"script": ["line 1", "line 2"]` (`command` yerine) | `bash -lc`, satırlar sırayla |
-
-Yer tutucular yalnızca argv içinde genişletilir. Kabuk metni ya da satır içi betik metni (`sh -c`, `python -c`, `node -e` ve benzerleri) içindeki bir yer tutucu reddedilir; bunun yerine `CC_ENV_*` değişkenini okuyun. Başlatmaya katılan bir bileşendeki bilinmeyen bir yer tutucu, hiçbir şey çalışmadan başlatmayı durdurur.
-
-Bir koşul `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` veya `opt.mode != desktop` biçimindedir. Eksik bir değer yanlış sayılır. `cli` fiillerinde `interactive`, fiil bir terminalde çalışırken doğrudur; `service` ve `follow` ise `logs` komutunun aldığı değerlerdir.
-
-## Yer tutucular
-
-| Yer tutucu | Değer |
-| --- | --- |
-| `{name}` | Ortamın adı |
-| `{id}` | Ortamın kimliği |
-| `{branch}` | Dal |
-| `{stateDir}` | Ortamın durum dizini |
-| `{home}` | Sunucu kullanıcısının ana dizini |
-| `{repo.<role>}` | Rolün worktree’si ya da `useSource` ile sizin checkout’unuz |
-| `{source.<role>}` | Rolün kayıtlı checkout’u |
-| `{port.<key>}` | Tanımlı bir port |
-| `{port.<service>.<port>}` | Bir compose servisinin ana makine portu, örneğin `{port.postgres.5432}` |
-| `{url.<role>}` | Bir süreç uç noktasının URL’si |
-| `{opt.<key>}` | Bir başlatma seçeneği |
-
-## Değişkenler
-
-Her komut ve alan terminali şunları alır:
-
-| Değişken | Değer |
-| --- | --- |
-| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Yer tutucularla aynı |
-| `CC_ENV_URL` | Birincil uç noktanın URL’si |
-| `CC_ENV_PORT_<KEY>` | Her port, örneğin `CC_ENV_PORT_WEB` ya da `CC_ENV_PORT_POSTGRES_5432` |
-| `CC_ENV_URL_<ROLE>` | Her uç noktanın URL’si |
-| `CC_ENV_OPT_<KEY>` | Her seçenek |
-| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | Her rolün worktree’si ve checkout’u |
-| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | Komutun kendi worktree’si ve checkout’u |
-| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | Alan. `CC_SPACE_REPOS` JSON’dur |
-| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | PR alanlarında |
-| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | Bir compose bileşeniyle; böylece bir görevdeki `docker compose exec` doğru projeye ulaşır |
-| `CC_ENV_INTERACTIVE=1` | Bir fiil bir terminalde çalışırken |
-| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | **Testi çalıştır** sırasında |
-
-Anahtarlar büyük harfe çevrilir; harf ve rakam dışındaki her karakter `_` olur. `env` içinde `PATH`, `HOME`, herhangi bir `CC_*` adı ya da bir sürecin yüklediği kodu değiştiren bir değişken (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` ve benzerleri) ayarlanamaz. `NODE_OPTIONS` yalnızca `--max-old-space-size` ya da `--max-semi-space-size` ayarladığında izinlidir.
-
-## Bağlantı noktaları ve URL'ler
-
-- Ana makine portları 42000 ile 49999 arasından alınır; alan başına 32’lik bloklar halinde verilir ve ortamın ömrü boyunca aynı kalır.
-- HTTP uç noktaları, tek bir loopback portunu dinleyen sunucu yönlendiricisinde bir URL alır: `http://<endpoint>--<name>--<project>.localhost:<router port>`, örneğin `http://web--fix-login--shop.localhost:7355`. Tarayıcıda (VM) `https://web--fix-login--shop.localhost/` aynı rotaya ulaşır.
-- Tam etiket 63 karakter içinde kalır; uzun adlar bir karma ile kısaltılır.
-- İki uç nokta ortak bir üst alan adını paylaşmaz, bu yüzden tek bir çerez ikisini de kapsayamaz.
-- Sandbox’lı ajanlar portlarına doğrudan, ortamlarının ana makine adlarına ise çalıştırmanın proxy’si üzerinden ulaşır.
-
-## Rig yerleşimi
-
-`"placement": "rig"`, `compose` ve `task` bileşenlerini özel bir microVM’de çalıştırır. `process`, `cli` ya da `app` bileşenleri olan bir tanım reddedilir. Compose dosyası değiştirilmeden çalışır; ana makine Docker soketi ve operatör kimlik bilgileri yoktur. Worktree canlı olarak bağlanır.
-
-| Sınır | Değer |
-| --- | --- |
-| Mimari | Apple Silicon üzerinde arm64 konuklar; yalnızca amd64 imajları çalışmaz |
-| Kayıt defterleri | Ağ erişimi, yığının imajlarının ihtiyaç duyduğu kayıt defterleriyle sınırlıdır. Bilinen herkese açık kayıt defterleri dışındaki bir imaj, VM açılmadan önce reddedilir; herkese açık bir kayıt defterindeki özel bir depo ise çekme sırasında başarısız olur |
-| Temel imajlar | Temel imajını bir değişken üzerinden belirten bir Dockerfile planlanamaz |
-| Disk | Her imaj ve birim için 16 GiB; ayarlanamaz |
-| Bellek, vCPU | 4096 MB, 4 |
-| Yaşam süresi | `policy.rigTtlHours`, varsayılan olarak 24 saat |
-| İlk açılış | Her imajı çeker; durdurulan bir rig diskini korur |
-
-## Fork pull request'leri
-
-| `policy.forkPrs` | Etki | Varsayılan olduğu |
-| --- | --- | --- |
-| `rig` | Compose dosyası sormadan bir VM'de çalışır | Yalnızca `compose` ve `task` bileşenleri olan tanımlar |
-| `approval` | Her başlatma bir çalışma alanı yöneticisi gerektirir. Bir onay tek bir head commit’i kapsar; fork’un head’i değişirse ortam durur | Diğer tüm tanımlar |
-| `deny` | Reddedilir | Hiçbiri |
-
-- `seedFiles` bir fork için asla kopyalanmaz. Bir dosyayı bağlayan bir compose dosyası, eksik dosyayı adıyla bildirir.
-- `provision` ve `archive` görevleri atlanır; ilke `rig` ise VM'de çalışırlar.
-- Ana makine yerleşiminde bir fork’un compose dosyası, konteynerlerinin ötesine uzandığında reddedilir: `privileged`, ana makine ya da `container:` ad alanları, Docker soketi bağlaması, `devices`, `volumes_from`, bağlamalar, build bağlamları veya `env_file`’lar alanın worktree’leri dışında, `build.ssh`, dosyadan gelen gizli bilgiler ve yapılandırmalar, harici birimler ve ağlar, ek yetenekler, `no-new-privileges` dışındaki `security_opt`, uzak `include` ve izin listesinde olmayan her anahtar. Diğer alanlarda bunlar yalnızca uyarı verir.
-
-## Tanımı kimler kaydedebilir
-
-Bir tanım, ana makine yerleşimi, komut çalıştıran bir denetim ya da bir `provision` veya `archive` görevi olduğunda **ana makinede çalışır**.
-
-| Eylem | Kim |
-| --- | --- |
-| Ana makinede çalışan bir tanımı kaydetmek ya da onaylamak, bağlantılı bir dosyanın yeni sürümü dahil | [Sunucu sahibi](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) |
-| Tamamen bir rig içinde çalışan bir tanımı kaydetmek ya da onaylamak | Bir çalışma alanı yöneticisi |
-| Bir ortamı başlatmak, durdurmak, yeniden başlatmak, sıfırlamak ya da yok etmek ya da süreç terminallerini açmak | Alanın sunduğu her depoya yazma erişimi olan üyeler |
-| Bir ortamı izlemek | Alana okuma erişimi olan üyeler |
-
-Ana makinede çalışan bir tanım, yalnızca mevcut sunucu sahibi onu kaydettikten ya da onayladıktan sonra çalışır. Önceki bir sahibin kaydettiği tanım onay bekler.
-
-Bağlantılı bir depo dosyası yalnızca varsayılan daldan okunur. Daha yeni bir sürüm **Güncelleme var** gösterir ve onaylanana kadar hiçbir şeyi değiştirmez.
-
-## Ajanlar
-
-Uygun bir tanımı olan bir alandaki bir çalıştırma, `PATH`’inde `cc-env` alır. Alan çalıştırmadan gelir.
-
-| Komut | Araç | Yaptığı |
-| --- | --- | --- |
-| `cc-env status` | `environment_status` | Durum, uç noktalar ve bileşenler |
-| `cc-env up` | `environment_up` | Başlatır |
-| `cc-env down` | `environment_down` | Durdurur |
-| `cc-env reset` | `environment_reset` | Verileri sıfırlar |
-| `cc-env destroy` | `environment_destroy` | Yok eder |
-| `cc-env restart <process>` | `environment_restart` | Bir süreci ya da servisi yeniden başlatır |
-| `cc-env logs <name>` | `environment_logs` | Günlükleri okur |
-| `cc-env exec <service> -- <cmd>` | `environment_exec` | Bir serviste komut çalıştırır |
-| `cc-env run <task> -- <args>` | `environment_run_task` | Bir görev çalıştırır |
-| | `environment_launch_app` | Bir uygulamayı başlatır |
-| | `environment_stop_app` | Bir uygulamayı durdurur |
-
-`status` ve `logs` dışındaki her komut **Ana makinede komut çalıştır** (`hostExecution`) bildirir; bu varsayılan olarak sorar ve salt okunur modlarda reddedilir. Başlatma, durdurma, sıfırlama, yok etme ve yeniden başlatma ayrıca **Bir enclosure’ı (rig) yönet** (`enclosureControl`) bildirir. `cc-env` ve `docker` shim’i Windows’ta kullanılamaz.
-
-### `docker` shim’i
-
-Bir compose bileşeniyle `docker compose` yalnızca bu ortamın kendi compose projesine, ana makinede ve aşağıdaki alt komutlar ve seçeneklerle ulaşır. Diğer her şey, "Control Center ajan çalıştırmalarında kullanılamıyor" mesajıyla 5 koduyla çıkar.
-
-| Alt komut | Seçenekler |
-| --- | --- |
-| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
-| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
-| `exec` | `-T`, `--no-tty`, `--no-TTY` (her zaman TTY olmadan) |
-| `port` | `--protocol`, `--index` |
-| `restart` | `-t`, `--timeout`, `--no-deps` |
-| `top` | yok |
-
-Alt komuttan önce hiçbir bayrak gelemez ve her seçenek kendi başına, tam olarak yazılır.
-
-### Ajan pass-through
-
-Bir `cli` bileşenindeki bir `agentPassthrough` bloğu, ajanların aracı doğrudan çalıştırmasına izin verir. Her komut ana makinede çalışır ve **Ana makinede komut çalıştır** bildirir.
-
-```jsonc
-"agentPassthrough": {
-  "binary": "acme",
-  "allow": [
-    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
-    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
-    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
-      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
-  ]
-}
-```
-
-| Alan | Anlamı |
-| --- | --- |
-| `binary` | Çıplak bir komut adı |
-| `allow[].argv` | Eşleşecek baştaki argümanlar. `a\|b` ikisinden birini eşleştirir |
-| `allow[].maps` | Uygulanacak politikanın işlemi (`status`, `up`, `logs` …) |
-| `allow[].positionalName` | Bu alanın ortam adına zorlanan argümanın dizini |
-| `allow[].nameFilter` | JSON çıktısını bu ortama göre süzer |
-| `allow[].pathFlags` | Değerleri çalıştırmanın worktree’leri içinde çözülmesi gereken bayraklar |
-| `allow[].denyFlags` | Reddedilen bayraklar |
-
-Hiçbir kurala uymayan bir komut 5 koduyla çıkar.
-
-## Durum sözleşmesi
-
-`statusMap` içermeyen bir `cli` bileşeni `cc-env/1` bekler. `status`, stdout’a tek bir JSON nesnesi yazar:
-
-```json
-{
-  "state": "ready",
-  "detail": "migrations applied, HTTP 200",
-  "endpoints": [
-    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
-    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
-  ],
-  "services": ["server", "postgres"],
-  "needsRecreate": false,
-  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
-}
-```
-
-- `state` değeri `ready`, `starting`, `stopped`, `failed`, `missing` veya `degraded` olur. `missing` durumunu 0 koduyla bildirin: başarısız bir `status`, `failed` sayılır.
-- Yalnızca `state` gereklidir. Bilinmeyen alanlar yok sayılır. Ayrıştırılamayan çıktı, ham metni ayrıntı olarak göstererek degraded olarak görünür.
-- URL, loopback, `*.localhost` veya `routing.domain` altında olmalıdır; aksi halde atılır.
-- `needsRecreate: true`, verileri atan **Yeniden oluştur** seçeneğini gösterir. Control Center buna göre asla kendiliğinden işlem yapmaz.
-- `list`, ad dizisi ya da `name` içeren nesnelerden oluşan bir JSON dizisi yazdırır.
-
-### Çıkış kodları
-
-Bunlar her fiil ve görev için geçerlidir.
-
-| Kod | Anlam |
-| --- | --- |
-| 0 | Tamam |
-| 3 | Bir terminalde yanıt gerekir, örneğin bir `sudo` parolası. `interactive` içindeki bir fiil, **Başlat** düğmesine basan kişi için **Ortam kurulumu** terminal sekmesinde yeniden çalışır; `CC_ENV_INTERACTIVE=1` ile ve 0 koduyla çıktığında başlatma devam eder (terminal 20 dakika sonra vazgeçer). Aksi halde **Terminalde çalıştır**, aracın `command` komutunu yazılı ama çalıştırılmamış halde bir alan terminali açar. Control Center hiçbir zaman `sudo` çalıştırmaz ve bir istemi yanıtlamaz |
-| 4 | Oturum açma gerekli. Aracın `command` değeri nasıl yapılacağını söyler |
-| 5 | Bağlı olduğu bir şey kullanılamıyor, örneğin çalışmayan bir kapsayıcı çalışma zamanı |
-| Diğer | Hata |
-
-3, 4 ve 5 kodları hata değildir: ortam **İşlem gerekli** olarak okunur ve bir sonraki başlatma, o kodun durduğu yerden devam eder. Bir ajanın ya da otomatik bir başlatmanın hiçbir zaman terminal açmaz.
-
-### İlerleme satırları
-
-İlerleme, satırlarla ayrılmış JSON olarak stderr'e gider:
-
-```json
-{"type":"step","id":"images","label":"Pull images","state":"running"}
-{"type":"log","stream":"stdout","line":"postgres Pulled"}
-{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
-{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
-{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
-```
-
-| Tür | Etki |
-| --- | --- |
-| `step` | Bileşenin satırının altında gösterilir. `state` değeri `pending`, `running` (varsayılan), `done` veya `failed` olur. Aynı `id` değerine sahip bir adım (bir dize ya da sayı, ya da id yoksa aynı `label`) önceki adımın yerine geçer; id olmadan her yeni adım bir öncekini sonlandırır. Komut çıktığında, çalışan bir adım komutun nasıl bittiğiyle biter |
-| `log` | Düz çıktının tek satırı |
-| `note` | Çalıştırmanın çıktısına gider. `"level": "warn"` ayrıca ortamda bir uyarı olarak kalır |
-| `error` | Son satır olarak, kopyalanmak üzere bir `command` sunulan ve çıktının son 12 satırını içeren yapılandırılmış bir hata. Bu olmadan stderr’in son 20 satırı gösterilir |
-
-JSON olmayan her şey düz günlük çıktısıdır.
-
-## Örnekler
-
-### Compose uygulaması
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "shop" },
-  "seedFiles": [".env"],
-  "components": [
-    { "kind": "compose", "id": "stack",
-      "services": ["postgres", "web"],
-      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
-    { "kind": "task", "id": "migrate", "when": ["create", "change"],
-      "onChange": ["db/migrations/**"],
-      "command": "docker compose exec -T web bin/migrate" },
-    { "kind": "task", "id": "test", "when": ["manual"],
-      "command": "docker compose exec -T web bin/test" }
-  ]
-}
-```
-
-### Özel CLI
-
-Konteynerlerini, alan adlarını ve TLS’ini kendisi yöneten uydurma bir `acme` aracı. Control Center `{name}` değerini sağlar ve diğer her şeyi `status`’tan öğrenir.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Acme",
-  "repos": {
-    "server": { "repoId": "<server>", "anchor": true, "required": true },
-    "web": { "repoId": "<web>", "anchor": true }
-  },
-  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
-               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
-  "components": [
-    { "kind": "cli", "id": "acme",
-      "verbs": {
-        "create":  ["acme", "env", "create", "{name}",
-                    { "if": "!interactive", "args": ["--json"] },
-                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
-        "start":   ["acme", "env", "start", "{name}"],
-        "stop":    ["acme", "env", "stop", "{name}"],
-        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
-        "reset":   ["acme", "env", "reset-db", "{name}"],
-        "status":  ["acme", "env", "status", "{name}", "--json"],
-        "list":    ["acme", "env", "ls", "--json"],
-        "logs":    ["acme", "env", "logs", "{name}",
-                    { "if": "service", "args": ["{service}"] },
-                    "--tail", "{tail}",
-                    { "if": "follow", "args": ["--follow"] }],
-        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
-      },
-      "interactive": ["create"],
-      "keepsDataOnStop": false,
-      "statusMap": {
-        "state": [
-          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
-          { "when": { "none": "/status/containers", "where": { "state": "running" } },
-            "state": "stopped" },
-          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
-          { "state": "starting" }
-        ],
-        "detail": "phase: {/status/phase}",
-        "warnings": [
-          { "when": { "path": "/status/dnsWorking", "equals": false },
-            "message": "Not resolvable on this host" }
-        ],
-        "endpoints": [
-          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
-          { "role": "db", "hostPort": "/ports/db" }
-        ],
-        "services": "/status/containers/*/service",
-        "list": "/*/slug",
-        "missingErrorCodes": ["env.not-found"]
-      } }
-  ]
-}
-```
-
-### pnpm monorepo
-
-Süreçler ve görevler, konteyner yok. Web uygulaması API’yi `{url.api}` üzerinden bulur.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Monorepo",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "mono" },
-  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
-  "components": [
-    { "kind": "task", "id": "install", "when": ["provision", "change"],
-      "onChange": ["pnpm-lock.yaml"],
-      "command": ["pnpm", "install", "--frozen-lockfile"] },
-    { "kind": "process", "id": "api", "label": "API", "port": "api",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "dev"],
-      "endpoint": { "role": "api" },
-      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
-      "restartOn": ["pnpm-lock.yaml"] },
-    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "db:seed"] },
-    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
-      "cwd": { "path": "apps/web" },
-      "env": { "API_URL": "{url.api}" },
-      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
-      "endpoint": { "role": "web", "primary": true },
-      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
-    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
-  ]
-}
-```
-
-### Masaüstü uygulaması
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Studio",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [
-    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
-    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
-      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
-      "isolate": "home" }
-  ]
-}
-```
-
-### Yalnızca worktree görevleri
-
-Yığını olmayan bir deponun çapa rolüne ihtiyacı yoktur.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Web",
-  "repos": { "app": { "repoId": "<id>" } },
-  "components": [
-    { "kind": "task", "id": "setup", "when": ["provision"],
-      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
-  ]
-}
-```
+| `contract` | `1` *(zorunlu)* | Şema sürümü |
+| `name` | `string` *(zorunlu)* | Görünen ad |
+| `repos` | `object` *(zorunlu)* | Rol haritası (`repoId`, `anchor`, `required`, `whenMissing`: `addToSpace`\|`useSource`\|`skip`, `enabledWhen`) |
+| `components` | `list` *(zorunlu)* | Sıralı liste (`compose`, `cli`, `process`, `task`, `app`). Ortak alanlar: `kind`, `id`, `label`, `enabledWhen`, `after`, `cwd`, `env`, `port`/`ports` *(process/task/app)* |
+| `naming` | `object` | `template` (`{branch}`), `project`, `maxLength` (`31`, 1–63), `pool` (`{names, size}`) |
+| `routing` | `object` | `mode` (`router` \| `tool`), `domain` (`.test`/`.localhost`/`.internal`), `upstream`, `tls`, `caFile` |
+| `options` | `list` | Başlatma formu alanları (`key`, `type`: `bool`\|`enum`\|`multi`\|`string`, `label`, `values`, `default`, `agentDefault`, `visibleWhen`) |
+| `env` / `seedFiles` | `object` / `list` | Paylaşılan değişkenler (`PATH`, `HOME`, `CC_*`, `LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` geçersiz kılınamaz; heap bayrakları hariç) / checkout’tan kopyalanan gitignore’lu yollar (fork’larda atlanır) |
+| `checks` | `list` | Ana makine hazırlık denetimleri (`id`, `label`, `command` + `expectOutput` veya `file`, `hint`, `fix`) |
+| `placement` | `host` \| `rig` | Varsayılan `host`. `rig` yalnızca `compose` + `task` kabul eder (Apple Silicon’da arm64, herkese açık registry’ler, 16 GiB disk, 4096 MB / 4 vCPU) |
+| `policy` | `object` | `autoCreate` (`off`\|`prSpaces`\|`allSpaces`), `followPrHead` (`true`), `idleStopMinutes` (`240`), `maxRunning` (`6`), `forkPrs` (`rig`\|`approval`\|`deny`), `rigTtlHours` (`24`, 1–720) |
+
+### Bileşen türleri
+
+- **`compose`:** `file` (otomatik keşfedilir), `services`, `build` (`true`), `healthchecks`, `http`, `timeout` (`300s`). `127.0.0.1` adresine bağlanır, `--remove-orphans` ile çalışır.
+- **`cli`:** `verbs` (`create`, `status`, `destroy` zorunlu; isteğe bağlı `start`, `stop`, `reset`, `list`, `logs`, `exec`), `statusMap` (JSON işaretçileri), `keepsDataOnStop` (`true`), `readyTimeout` (`600s`), `timeouts`, `interactive`, `agentPassthrough`.
+- **`process`:** `command`/`script`, `endpoint` (`{role, label, primary}`), `ready` (`http`/`tcp`/`logMatch`, `expectBelow` 500, `timeout` 120s), `restart` (`on-failure`\|`always`\|`never`), `restartOn`.
+- **`task`:** `command`/`script`, `when` (`provision`, `create`, `start`, `change`, `manual`, `archive`), `onChange`, `timeout` (`300s`; `archive` için `120s`). `provision`/`archive` worktree’yi izler ve sunucu sahibini gerektirir.
+- **`app`:** `command`/`script` (doğrudan ikili dosya, `open -a` değil), `prepare`, `isolate` (`home`), `input` (`background`\|`foreground`). Yalnızca macOS ve Linux.
+
+### Yer tutucular, değişkenler ve ajan CLI’ı
+
+- **Yer tutucular (yalnızca argv):** `{name}`, `{id}`, `{branch}`, `{stateDir}`, `{home}`, `{repo.<role>}`, `{source.<role>}`, `{port.<key>}`, `{port.<service>.<port>}`, `{url.<role>}`, `{opt.<key>}`.
+- **Ortam değişkenleri:** `CC_ENV_NAME/ID/BRANCH/STATE_DIR/HOME/URL`, `CC_ENV_PORT_<KEY>`, `CC_ENV_URL_<ROLE>`, `CC_ENV_OPT_<KEY>`, `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>`, `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID/NAME/KIND/REPOS`, `CC_PR_NUMBER/REPO/HEAD_SHA/IS_FORK`, `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE`, `CC_ENV_INTERACTIVE`, `CC_ENV_TEST`, `CC_SCRIPT_TEST`.
+- **Rota URL’leri ve portlar:** portlar `42000–49999` (alan başına 32); URL’ler `http://<endpoint>--<name>--<project>.localhost:<port>` (Browser VM’de `https://…`).
+- **Çıkış kodları (`cc-env/1`):** `0` tamam, `3` etkileşimli terminal gerekli, `4` oturum açma gerekli, `5` bağımlılık kullanılamıyor, diğeri hata. İlerleme, stderr’e satır sonlu JSON (`step`, `log`, `note`, `error`) olarak yayılır.
+- **`cc-env` ve `docker` shim’i:** `status`, `up`, `down`, `reset`, `destroy`, `restart`, `logs`, `exec`, `run`. `docker compose` şunlara izin verir: `ps`, `logs`, `exec -T`, `port`, `restart`, `top` (yalnızca bu projeyle sınırlı).
+- **Kim kaydeder veya onaylar:** ana makine yürütme tanımları **sunucu sahibi** gerektirir; yalnızca rig tanımları bir **çalışma alanı yöneticisi** gerektirir; başlatma, durdurma ve yeniden başlatma depoya yazma erişimi gerektirir.
+
+## Rig’ler
+
+### Yüzeyler, imajlar ve varsayılanlar
+
+| Yüzey | Arka uç | Bellek / vCPU | Sert TTL / boşta | Kapsüllenmiş çıkış |
+| --- | --- | --- | --- | :---: |
+| **Terminal** | `smolvm` (`ubuntu:26.04`) | `512 MB` / `2` | `8 h` / `45 min` | Evet |
+| **Tarayıcı** (`chromium`\|`firefox`\|`webkit`) | `smolvm` (`debian:trixie-slim`) | `2048 MB` (Chrome), `2560 MB` (FF/WK) / `2` | `2 h` / `15 min` | Evet |
+| **Bilgisayar** | `qemu-hvf` / `qemu-kvm` (qcow2 XFCE) | `4096 MB` / `4` | `2 h` / `15 min` | Evet |
+| **Android** | `android-emulator` (ADB) | `4096 MB` / `4` | `2 h` / `15 min` | Hayır |
+| **iOS Simülatörü** | `ios-simulator` (CoreSimulator + WDA) | `4096 MB` / `4` | `2 h` / `15 min` | Hayır |
+| **Uygulama penceresi** | `host-window` (macOS/Linux) | — | — | Hayır |
+| **Ortam** | `smolvm` | `4096 MB` / `4` (16 GiB disk) | `rigTtlHours` (`24 h`) | Evet |
+
+Ana makine RAM bütçesi varsayılan olarak **12 GB** değerindedir (durdurulmuş VM’ler de hâlâ sayılır). Çalışma alanı başına ayarlar: `rigs.smolvm.execImage`, `rigs.smolvm.browserImage`, `rigs.browser.egressHosts` (en fazla 100 tam veya joker alan adı).
+
+### Eylem fiilleri ve yönetim araçları
+
+- **`computer_use`:** `screenshot`, `cursor_position`, `mouse_move`, `left/right/middle/double/triple_click`, `left_mouse_down/up`, `left_click_drag`, `scroll`, `key`, `hold_key`, `type`, `wait`, `set_display`, `clipboard_read/write`.
+- **`browser_use`:** `navigate`, `reload`, `stop_loading`, `click`, `fill`, `type`, `key`, `scroll`, `mouse_move`, `drag`, `left_mouse_down/up`, `extract` (`a11y`\|`dom`\|`console`), `screenshot`, `set_viewport`, `history`, `wait_for`, `clipboard_read/write`, `evaluate` (≤12 KiB), `tabs`, `network`, `cookies_clear`, `permission_respond`.
+- **`mobile_use`:** `tap`, `swipe`, `type`, `key`, `rotate`, `screenshot`, `ui_dump`, `install_apk`, `start/stop/clear_app_data/uninstall_app`, `open_url`, `shell` (argv).
+- **`ios_use`:** `tap`, `swipe`, `type`, `key`, `home`, `lock`, `unlock`, `rotate`, `screenshot`, `ui_dump`, `install_app`, `start/stop/uninstall_app`, `open_url`, `spawn` (argv).
+- **`app_use`:** `list_windows`, `read_ui`, `select_window`, ayrıca `set_display`/`clipboard_*` hariç `computer_use` fiilleri.
+- **Yönetim araçları:** `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Portlar, çıkış, pano, yaşam döngüsü ve depolama
+
+- **Ayrılmış konuk portları:** `7911` (terminal çoklayıcısı), `9222`/`9223` (tarayıcı otomasyonu), `80`/`443` (tarayıcı geliştirme alan adları). Otomatik yönlendirme her ~4 sn’de bir port keşfeder; rig başına en fazla **16** port. Geliştirme alan adları `*.test`/`*.localhost` kullanır ve yerel EC P-256 CA (`<dataDir>/rigs/tls/`) ile çalışır.
+- **Varsayılan çıkış (egress):** Terminal = geliştirme taban çizgisi + apt + depo forge’u; Tarayıcı = `usectrl.dev` + `rigs.browser.egressHosts`; Bilgisayar = boş; Ortam = imaj registry’leri; Mobil = kısıtsız.
+- **Pano ve dosya rotaları:** `GET`/`POST /rig/clipboard/<rigId>` (≤16 MB görüntü), `POST`/`GET /rig/files/<rigId>` (≤64 dosya, her biri ≤256 MB, bırakma başına ≤512 MB). Bırakma dizinleri: `~/Drops` (masaüstü), `~/drops` (terminal), `/tmp/cc-drops` (tarayıcı).
+- **Aşamalar ve kapanış nedenleri:** `provisioning`, `ready`, `parked`, `closing`, `closed` (30 gün denetim kaydı), `failed`. Kapanış nedenleri: `requested`, `idleTimeout`, `memoryPressure`, `ttlExpired`, `conversationEnded`, `workspaceGone`, `serverShutdown`, `backendFailure`.
+- **Depolama ve olaylar:** `rig_sessions`, `rig_action_log` (yazılan metin, uzunluk ve karma olarak gizlenir); `rigs/{images,smolvm,smolvm-packs,tls,run}/`; olaylar `RigClosedEvent`, `RigControlChanged`, `RigReaped`.
 
 ## Ayrıca bakınız
 
-- [Ortamları kurma](/tr-TR/kilavuz/nasil-yapilir/ortamlar/)
-- [Rig başvurusu](/tr-TR/kilavuz/referans/rigler/)
-- [Yetkilendirme](/tr-TR/kilavuz/kavramlar/yetkilendirme/)
-- [Korumaları yapılandırma](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)
+- [Geliştirme ortamları ve yerel portlar](/tr-TR/kilavuz/nasil-yapilir/ortamlar/)
+- [Atılabilir makinelerde (rig'ler) test etme](/tr-TR/kilavuz/nasil-yapilir/rig-kullanma/)
+- [Rig'ler (atılabilir makineler)](/tr-TR/kilavuz/kavramlar/rigler/)

@@ -1,106 +1,62 @@
 ---
-title: Cipta dan urus tiket
-description: Cipta tiket, gerakkannya melalui kitaran hayatnya, beri label dan pautkannya, serta rekod siapa yang memiliki apa.
+title: Tiket dan projek
+description: Cipta dan jejaki tiket, kumpulkannya ke dalam projek, tetapkan pemilik, dan delegasikan kerja kepada ejen.
 slug: ms-MY/manual-pengguna/panduan-cara/urus-tiket
-sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
+sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
 ---
 
-Tiket dicipta dalam pembekal tiket ruang kerja: **Setempat** secara lalai, atau Linear (lihat [Sediakan integrasi Linear](/ms-MY/manual-pengguna/panduan-cara/integrasi-linear/)).
+Tiket menjejaki unit kerja dalam ruang kerja menggunakan pembekal **Setempat** secara lalai (atau Linear; lihat [Linear dan pengesan luaran](/ms-MY/manual-pengguna/panduan-cara/integrasi-linear/)). **Projek** mengumpulkan tiket ke arah matlamat bersama secara setempat.
 
 ## Cipta tiket
 
-### Dari UI
+- **Dalam apl:** buka **Tiket** dalam bar sisi, klik **Tiket baharu**, masukkan **Tajuk** (wajib) serta **Perihalan** markdown secara pilihan, **Status** (`To do` atau `Backlog`), **Keutamaan**, **Penerima tugasan** (orang, ejen atau pasukan), dan **Projek**, kemudian klik **Cipta**. Togol **Cipta lagi** untuk kemasukan pantas.
+- **Daripada ejen:** minta dalam ruang (cth. *"Cipta tiket untuk membetulkan tamat masa log masuk pada sambungan perlahan"*). Ejen memanggil `create_ticket` dan meminta kelulusan.
 
-1. Klik **Tiket** pada bar sisi ruang kerja.
-2. Tekan **Tiket baharu**.
-3. Isikan:
-   - **Tajuk** — ringkasan pendek. Ini satu-satunya medan yang wajib.
-   - **Perihalan** — markdown, dengan bar alat pemformatan.
-   - **Status** — **Untuk dilakukan** (lalai) atau **Backlog**.
-   - **Keutamaan** — tiada, mendesak, tinggi, sederhana atau rendah.
-   - **Penerima tugasan** — diri anda sendiri atau mana-mana ejen dalam ruang
-     kerja.
-   - **Projek** — pengelompokan pilihan.
-4. Tekan **Cipta**, atau hidupkan **Cipta lagi** dahulu untuk membiarkan dialog
-   terbuka bagi kemasukan pantas.
+## Kemas kini, label, pautkan dan padam tiket
 
-### Daripada ejen
+- **Status:** ubah dari bar sifat, menu klik kanan, atau bar terapung pilih berbilang. Buka semula tiket **Selesai** atau **Dibatalkan** pada bila-bila masa. (Hanya ejen menetapkan **Gagal**; lihat [Konfigurasi ejen dan kitaran hayat tiket](/ms-MY/manual-pengguna/rujukan/konfigurasi-ejen/#kitaran-hayat-tiket).)
+- **Label:** pilih satu atau lebih baris melalui kotak semak dalam senarai tiket, buka **Label** dalam bar terapung, dan pilih satu label (atau **Kosongkan label**). Ejen boleh mencipta label baharu.
+- **Hubungan:** pada kad **Hubungan** tiket (atau klik kanan → **Kaitkan dengan**), tambah **Sub-isu bagi…**, **Induk bagi…**, **Disekat oleh…**, **Menyekat…**, **Berkaitan dengan…**, atau **Pendua bagi…**.
+- **Permintaan tarik:** pautkan PR terbuka dari kad **Pull request terpaut**.
+- **Kolaborator:** tambah ejen yang terlibat dari **Tambah rakan kolaborasi** (hanya merekodkan penyertaan; tidak memberikan akses).
+- **Padam:** gunakan **Padam tiket** dalam bar sifat, menu klik kanan, atau bar terapung.
 
-Minta ejen dalam sesuatu ruang:
-
-> Cipta tiket untuk membaiki isu tamat masa log masuk pada sambungan perlahan.
-
-Ia memanggil alat `create_ticket`, yang meminta kelulusan anda sebelum ia dijalankan.
-
-## Kemas kini status tiket
-
-Tukarkannya daripada baris **Status** dalam bar sifat tiket, submenu **Status** pada menu klik kanan tiket, atau cip **Status** pada bar terapung selepas memilih beberapa tiket.
-
-Anda boleh memindahkan tiket ke mana-mana status yang disenaraikan pemilih, termasuk membuka semula tiket **Selesai** atau **Dibatalkan**. Hanya ejen menandakan tiket sebagai **Gagal**. Ejen terikat kepada kitar hayat dalam [Rujukan kitar hayat tiket](/ms-MY/manual-pengguna/rujukan/kitaran-hayat-tiket/).
-
-Perubahan status memancarkan acara domain yang boleh mencetuskan pipeline. Lihat [Sediakan pencetus pipeline](/ms-MY/manual-pengguna/panduan-cara/pencetus-pipeline/).
-
-## Tugaskan tiket
-
-1. Buka tiket.
-2. Dalam bar sifat, tetapkan **Penerima tugasan** kepada diri anda sendiri atau kepada ejen.
-
-:::caution[Menugaskan tidak memulakan sebarang kerja]
-Penugasan merekodkan pemilikan. Untuk membuat ejen bekerja, mesej ejen itu dalam ruang (lihat [Serahkan kerja kepada ejen](/ms-MY/manual-pengguna/panduan-cara/wakilkan-tiket/)), atau beri pipeline pencetus **Tiket ditugaskan**.
+:::note[Pengesan luaran]
+Memadam tiket yang telah diselaraskan hanya membuangnya secara setempat; ia boleh muncul semula pada penyegerakan seterusnya melainkan dipadam dalam pengesan luaran.
 :::
 
-## Tambah label
+## Delegasikan kerja kepada ejen atau pasukan
 
-Label digunakan daripada senarai tiket, bukan daripada tiket tunggal.
+Menetapkan tiket kepada ejen individu hanya merekodkan pemilikan. Untuk memulakan kerja:
 
-1. Tudingkan kursor pada satu baris dalam senarai tiket dan tandakan kotak
-   semaknya. Tandakan sebanyak yang anda perlukan; bar terapung muncul sebaik
-   sahaja ada yang dipilih.
-2. Dalam bar itu, buka cip **Label**.
-3. Pilih satu label. Ia ditambah pada setiap tiket terpilih yang belum memilikinya; label sedia ada tidak pernah dipadamkan. **Kosongkan label** membuang kesemuanya. Pemilih menyenaraikan label yang sudah ada pada tiket dalam ruang kerja; ejen boleh menambah yang baharu.
+1. Buka atau cipta ruang dan `@`-sebut ejen itu.
+2. Rujuk tiket dengan `#` (komposer melengkapkan tiket secara automatik) dan nyatakan apa yang anda mahu dilakukan.
 
-## Pautkan tiket
+Menetapkan tiket kepada **pasukan** mencetuskan panggilan bangun kepada ketua pasukan secara automatik, yang mendelegasikan sub-tugas kepada ahli.
 
-Hubungan berada pada kad **Hubungan** tiket dalam bar sifat, atau di sebalik
-**Kaitkan dengan** dalam menu klik kanan senarai.
+Ejen juga boleh membahagikan kerja sendiri dengan `delegate_task`, mencipta tiket anak yang ditetapkan kepada ejen lain. Apabila tiket anak itu selesai, gagal atau dibatalkan, ejen induk menerima panggilan bangun. Pelayan menguatkuasakan kedalaman maksimum **3**, menyekat kitaran, dan mengehadkan autonomi serta bajet.
 
-1. Buka tiket dan cari kad **Hubungan**.
-2. Tekan butang tambahnya dan pilih hubungan: **Sub-isu bagi…**, **Induk bagi…**, **Disekat oleh…**, **Menyekat…**, **Berkaitan dengan…** atau **Pendua bagi…**.
-3. Pilih tiket sasaran.
+## Susun kerja dengan projek
 
-Setiap hubungan yang disenaraikan membuka tiket terpaut apabila diklik dan boleh dibuang apabila kursor diletakkan padanya.
+Projek ialah kumpulan khusus Control Center sahaja (ia tidak diselaraskan dengan Linear).
 
-## Pautkan permintaan tarik
+1. Kembangkan **Tiket** dalam bar sisi dan klik **Projek baharu**.
+2. Masukkan **Nama projek**, **Perihalan** secara pilihan, dan **Warna**, kemudian klik **Cipta projek**.
+3. Masukkan tiket satu demi satu melalui **Projek** dalam bar sifat tiket atau menu klik kanan (satu tiket hanya tergolong dalam paling banyak satu projek), atau klik **Tiket baharu** dalam gambaran keseluruhan projek.
 
-Pada kad **Pull request terpaut** dalam bar sifat, tekan **Pautkan pull request** dan pilih satu pull request yang terbuka.
+Setiap gambaran keseluruhan projek memaparkan bar kemajuan siap daripada jumlah dan tiket dikumpulkan mengikut status. Gunakan menu `…` untuk **Tanda selesai** / **Tanda aktif**, **Arkibkan** / **Pulihkan**, **Sunting projek**, atau **Padam projek** (tiket dikekalkan tanpa fail). Ejen menguruskan tiket, bukan projek.
 
-## Tambah rakan kolaborasi
-
-Rakan kolaborasi ialah senarai nama pada tiket: siapa yang terlibat, dalam kapasiti apa. Mereka tidak memberikan akses kepada apa-apa.
-
-1. Buka tiket.
-2. Tekan kawalan tambah orang pada kad **Tambah rakan kolaborasi**.
-3. Pilih ejen.
-
-Untuk memasukkan ejen ke dalam perbualan, tambahkannya sebagai peserta dari pengepala ruang; lihat [Ruang](/ms-MY/manual-pengguna/panduan-cara/ruang/).
-
-## Padamkan tiket
-
-Gunakan **Padam tiket** di bahagian bawah bar sifat, menu klik kanan, atau
-tindakan padam pada bar terapung selepas memilih berbilang tiket.
-
-:::caution[Pemadaman hanya tempatan]
-Tiket yang datang daripada penjejak luar tidak dipadamkan di sana, jadi ia boleh muncul semula pada penyegerakan seterusnya. Sub-isunya kekal, sebagai tiket peringkat atas.
+:::note[Orkestrasi]
+Meluluskan pelan dalam [Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/) secara automatik mencipta projek dan memasukkan tiket induknya ke dalamnya.
 :::
 
 ## Panduan berkaitan
 
-- [Wakilkan kerja kepada ejen](/ms-MY/manual-pengguna/panduan-cara/wakilkan-tiket/)
-- [Susun kerja dengan projek](/ms-MY/manual-pengguna/panduan-cara/projek/)
-- [Sembang dengan ejen](/ms-MY/manual-pengguna/panduan-cara/sembang-dengan-ejen/)
-- [Rujukan kitaran hayat tiket](/ms-MY/manual-pengguna/rujukan/kitaran-hayat-tiket/)
+- [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/)
+- [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
+- [Mod rancangan dan Studio Pelan](/ms-MY/manual-pengguna/panduan-cara/plan-studio/)
+- [Linear dan pengesan luaran](/ms-MY/manual-pengguna/panduan-cara/integrasi-linear/)
 
 ## Konsep berkaitan
 
-- [Tiket](/ms-MY/manual-pengguna/konsep/tiket/)
-- [Acara domain](/ms-MY/manual-pengguna/rujukan/acara-domain/#tiket)
+- [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/)

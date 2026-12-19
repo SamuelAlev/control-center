@@ -1,90 +1,47 @@
 ---
-title: Minne og kunnskap
-description: Hvordan Control Center lagrer agentkunnskap, hva som faktisk når fram til en agents prompt, og hvorfor minneleseoperasjoner er fail-open.
+title: Minne og kodeinnsikt
+description: Hvordan arbeidsområdets minne (fakta, policyer, arbeidsnotater) når agentenes prompter, og hvordan kodegrafen, LSP, strukturelt søk og debuggeren utfyller hverandre.
 slug: nb-NO/handbok/konsepter/minne-og-kunnskap
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## Hva minnet er til for
+Control Center gir agenter to slags varig innsikt: **minne** (det teamet ditt har bestemt og lært) og **kodeinnsikt** (det koden din definerer, kaller og kompilerer).
 
-Uten minne starter hver agent samtale fra null: den samme konvensjonen må
-forklares på nytt, den samme beslutningen må diskuteres igjen, og den samme
-blindveien må utforskes på nytt. Minnet er lageret som er knyttet til
-arbeidsområdet, som overlever kjøringer, og det finnes for at kunnskap som én
-agent har produsert, skal kunne finnes av en annen senere.
+## Arbeidsområdets minne: fakta, policyer og arbeidsnotater
 
-Det har tre lag, og de svarer på forskjellige spørsmål:
+| Lag | Formål | Hvordan det når prompten |
+| --- | --- | --- |
+| **Fakta** | Kunnskap med en konfidenspoengsum (konvensjoner, utfall, beslutninger) | Søkes via `search_memory` (pluss en kort nøkkelordliste ved utsending) |
+| **Policyer** | Regler agenter må følge, gruppert etter domene | **Alle aktive policyer** injiseres i hver utsending, ufiltrert |
+| **Arbeidsminne** | Privat arbeidsnotat per agent | Injiseres i den agentens prompt ordrett |
 
-1. **Fakta** – hva som er sant (en konvensjon, et utfall, en beslutning).
-2. **Policyer** – hva agenter må gjøre med det (en normativ regel).
-3. **Arbeidsminne** – hva én agent var midt oppi.
+- **Historikk fremfor overskriving:** når et faktum motsies, erstatter det nye det gamle i stedet for å overskrive det, slik at det finnes et revisjonsspor.
+- **Omfang:** domener er enten for hele arbeidsområdet eller avgrenset til ett repo (fakta med repo-omfang rangeres høyere i det repoet).
+- **Innledning ved utsending:** inkluderer alle aktive policyer, agentens arbeidsnotat og opptil 5 fakta som matcher nøkkelord (~1 200 tegn, bare for oppgaver på ≥20 tegn). Agenter kaller `search_memory` for hybrid henting med nøkkelord og semantikk (semantisk henting krever at embedding-modellen er installert *før* fakta skrives).
+- **Hvem skriver:** agenter skriver via `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory` og `harmonize_memory`. Etter et verifisert mål eller `/refine` venter foreslåtte **forbedringer** på menneskelig godkjenning.
 
-Forskjellen betyr noe, fordi de når agenten via ulike veier. Fakta søkes opp.
-Policyer dyttes inn. Arbeidsminne er privat.
-
-## Fakta
-
-Et faktum er en kort kunnskapsbit i et domene og et emne, med en konfidensgrad. Typen avgjør hvor fort det bleknet ved gjenkalling: en tidsavgrenset forpliktelse bleknet raskt, mens et stabilt faktum om en person eller en kodebase ikke gjør det. Hvem som uttrykte det, gir startverdien for konfidensen (en person teller mer enn en agents slutning), og å nevne det på nytt øker den.
-
-Fakta redigeres aldri på stedet når de motsies. Å skrive et faktum kjører
-konfliktdeteksjon mot fakta i samme domene og med samme emne, og erstatter
-taperen samtidig som det registreres en konfliktrad. Revisjonssporet er hele
-poenget: du kan alltid se hva som ble trodd før, og hva som erstattet det.
-
-## Policyer
-
-En policy er en normativ regel utledet fra fakta, knyttet til et arbeidsområde og et domene, og den er enten aktiv eller ikke.
-
-Hver **aktive** policy i arbeidsområdet injiseres i **hver** utsending, ufiltrert – ingen filtrering etter domene, rolle, oppgave eller område. Dette er verdt å vite før du skriver din tjuende policy, fordi policyer konkurrerer om det samme kontekstvinduet som oppgaven. En policys påkrevde rolle beskriver hvem regelen er rettet mot; den hindrer ikke at regelen når alle andre.
-
-## Domener
-
-Et domene grupperer fakta og policyer innenfor et arbeidsområde. Et domene er enten arbeidsområdeomfattende (`architecture`) eller avgrenset til ett repo. Det samme navnet i begge omfang er to uavhengige lagre: et faktum som gjelder én kodebase, overskriver ikke det arbeidsområdeomfattende. Gjenkalling rangerer repoomfattet minne først når agenten jobber i det repoet; den filtrerer ikke bort resten.
-
-## Tilgangskontroll er fail-open for lesing
-
-Tilgangstildelinger kobler en agentrolle og et domene til `none`, `read` eller `write`.
-
-:::caution[Manglende tilgangstildeling betyr lesing, ikke avslag]
-Når det ikke finnes noen tilgangstildeling for en rolle og et domene, er den effektive tillatelsen **`read`**. Den ene skrivingen som sjekker en tilgangstildeling, er `propose_policy`, som krever `write`; faktaskrivinger sjekkes ikke. Å legge sensitivt innhold i et minnedomene begrenser ikke hvem som kan lese det, med mindre du eksplisitt har skrevet en `none`-tildeling for hver rolle som ikke skal se det. Det finnes ingen UI for tilganger; de settes via `memory_access_grant.*`-operasjonene.
+:::note[Lesetillatelser for minne]
+Lesing av minne er som standard fail-open: manglende `memory_access_grant.*`-oppføringer får `read`, mens skriving av policyer (`propose_policy`) krever eksplisitt `write`. Skriv en eksplisitt `none`-tillatelse hvis en rolle ikke skal lese et domene.
 :::
 
-Asymmetrien – myk på lesing, hard på skriving av policyer – er et bevisst bytte. Minne er mest nyttig når det sirkulerer, og et avslag på lesing gir en agent som i stillhet vet mindre, i stedet for en som melder fra om et problem. Et avslag på å skrive policyer er derimot høylytt og kan rettes opp, så det er der håndhevingen ligger.
+## Kodeinnsikt: fire utfyllende verktøy
 
-## Arbeidsminne
+| Mekanisme | Spørsmål som besvares | Hvorfor den finnes |
+| --- | --- | --- |
+| **Kodegraf** (tree-sitter) | Hvilke symboler finnes, og hva avhenger av dem? | Rask og billig påvirkningsradius på tvers av 20 språk, uten behov for typesjekker |
+| **Språkserver (LSP)** | Kompilerer dette, og hva er typen? | Pakket rundt `write`, `edit` og `apply_patch`, slik at **bare nyintroduserte** kompileringsfeil vises umiddelbart etter en redigering |
+| **Strukturelt søk** (`ast_grep` / `ast_edit`) | Hvor dukker denne *syntaksformen* opp? | Analyserer den faktiske grammatikken (ignorerer strenger og kommentarer; gjentatte `$X` må samsvare med identisk kode). Omskrivinger settes opp som forslag og committes **alt eller ingenting** |
+| **Debugger (DAP)** | Hva var sant akkurat her ved kjøring? | Stoppede stakkrammer viser alle lokale variabler og kallere samtidig, og unngår utskriftsløkker (lukkes automatisk etter 30 min) |
 
-Hver agent har et fritekstkladdeark. Det varer på tvers av kjøringer, er privat for den agenten og injiseres i prompten ved hver utsending. Det er der «jeg var halvveis i refaktoreringen av auth» bor – tilstanden som er verdt å ta med til neste kjøring, men ikke verdt å forfremme til et varig faktum.
+Språkservere starter bare fra en innebygd tillatelsesliste (prosjektlokale binærfiler som `node_modules/.bin` kjøres bare i en sandkasse), starter først når de trengs og stenges ned når de er inaktive.
 
-## Hva som faktisk når fram til en agents prompt
+## Relaterte veiledninger
 
-Ved utsending settes minnepreambelen sammen av nøyaktig tre ting:
-
-- **Hver aktive arbeidsområdepolicy**.
-- **Agentens eget arbeidsminne**, ordrett.
-- **En nøkkelordbasert kortliste over fakta** for denne oppgaven – høyst fem,
-  innenfor et budsjett på ~1200 tegn, og bare når oppgavebeskrivelsen er minst
-  20 tegn lang. Kortere oppgaver får ingen fakta i det hele tatt.
-
-Kortlisten er bare nøkkelordbasert for å holde utsendingen rask. Preambelen avsluttes med å be agenten verifisere bærende elementer med `search_memory`, som er der den fulle gjenkallingsmodellen bor. Ingen tilgangstildelinger konsulteres på denne veien.
-
-## Gjenkalling
-
-Verktøyet `search_memory`, som vender mot agenten, søker etter nøkkelord, etter mening, eller begge deler (standard). Det kombinerte søket vekter også nylige fakta og fakta knyttet til de beste treffene, så det kan løfte fram et faktum som svarer på spørsmålet uten å dele ett eneste ord med det, og det spreder resultatene slik at fem omformuleringer av ett faktum ikke fortrenger fire ulike.
-
-:::note[Semantisk gjenkalling er stille til modellen er installert]
-Søk etter mening virker først når den lokale embedding-modellen er lastet ned, og fakta skrevet før da får aldri vektorer.
-:::
-
-Søkeboksen på Minne-siden er et enklere filter, så «jeg søkte og fant det ikke» i grensesnittet er ikke bevis for at agenten ikke vil finne det.
-
-## Hvem skriver minne
-
-Agenter skriver minne; personer gjennomgår det. Agenter foreslår fakta og retningslinjer med `propose_fact` og `propose_policy` (`supersede_fact` / `supersede_policy` for å erstatte dem). `remember` skriver et kortlivet element som `consolidate_memory` senere kan forfremme til et faktum, og `record_observation` og `update_my_notes` skriver den private notatblokken. `consolidate_memory` slår sammen og rydder i fakta, og `harmonize_memory` avstemmer oppfatninger som har divergert mellom agenter; agenter kjører dem, ingenting kjører dem på en timer.
-
-Etter et verifisert mål, eller når du skriver `/refine`, kan en kort gjennomgang foreslå **forbedringer**: et faktum, en retningslinje, et notat om agenten eller en endring av en ferdighet. Disse brukes bare når noen godtar dem. Minnebrowseren på **Innstillinger → Arbeidsområde → Minne** er der du korrigerer minnet og avgjør forbedringer; se [Administrer arbeidsområdets minne](/nb-NO/handbok/slik-gjor-du/administrer-minne/).
+- [Ferdigheter og minne for arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-skills/)
+- [Legg til repoer og søk i kode](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/)
+- [Feilsøk kode og utforsk data](/nb-NO/handbok/slik-gjor-du/feilsok-mislykket-test/)
 
 ## Relaterte konsepter
 
-- [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/): det er rollene tilgangstildelingene skrives mot
-- [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/): minnet er knyttet til arbeidsområdet og ligger i arbeidsområdets egen databasefil
-- [Administrer minne for arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-minne/): å jobbe med minne i praksis
+- [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/)
+- [AI-gjennomgang av pull requests](/nb-NO/handbok/konsepter/ai-gjennomgang/)

@@ -1,58 +1,30 @@
 ---
 title: Konsep
-description: Bagaimana Control Center berfungsi dan mengapa ia dibina sebegini — bacaan latar belakang di sebalik panduan.
+description: Penerangan ringkas dalam bahasa mudah tentang cara Control Center berfungsi dan sebabnya.
 slug: ms-MY/manual-pengguna/konsep
-sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
+sourceHash: 786f19ecb2a96b53d3093533031e70d682e5262b
 ---
 
-Halaman-halaman ini menerangkan **bagaimana Control Center berfungsi dan mengapa**. Apabila anda mahu menyelesaikan tugas tertentu, pergi ke [panduan cara](/ms-MY/manual-pengguna/panduan-cara/); apabila anda mahu merujuk sesuatu, pergi ke [rujukan](/ms-MY/manual-pengguna/rujukan/).
+Halaman-halaman ini menerangkan **cara Control Center berfungsi dan sebabnya**. Untuk tugas langkah demi langkah, lihat [Panduan cara](/ms-MY/manual-pengguna/panduan-cara/); untuk bendera dan jadual tepat, lihat [Rujukan](/ms-MY/manual-pengguna/rujukan/).
 
-## Model teras
+## Idea teras
 
-- [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/) — sempadan penyewa dan mengapa ia dikuatkuasakan oleh susun atur pangkalan data dan bukan oleh disiplin pertanyaan
-- [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/): apa itu ejen, kemahiran dan kebenarannya, serta apa yang boleh dikuatkuasakan oleh penyesuainya
-- [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/): apa yang berlaku dari mesej anda hingga akhir larian, dan cara larian itu direkodkan
-- [Modus](/ms-MY/manual-pengguna/konsep/modus/) — bagaimana `chat`, `plan`, `review` dan `orchestrate` mengubah apa yang boleh dilakukan oleh ejen
-- [Konteks alat dan caching prompt](/ms-MY/manual-pengguna/konsep/konteks-alat/) — mengapa ejen melihat sebahagian daripada alatnya, bagaimana ia mencapai selebihnya dan apa yang memastikan cache pembekal kekal panas
-- [Mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/) — ejen menulis skrip pendek yang memanggil alatnya, had yang dikenakan ke atasnya dan cara skrip itu dikurung serta direkodkan
-- [Kepintaran kod](/ms-MY/manual-pengguna/konsep/kepintaran-kod/) — graf kod, pelayan bahasa, carian berstruktur dan penyahpepijat
-- [Sejarah perbualan](/ms-MY/manual-pengguna/konsep/sejarah-perbualan/) — penyimpanan berterusan, pemadatan dan pencabangan transkrip
+- [Ruang kerja dan berbilang pemain](/ms-MY/manual-pengguna/konsep/ruang-kerja/) — pangkalan data setiap projek, pelaku setara, kehadiran langsung lawan data tersimpan, dan ambil alih
+- [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/) — penyesuai, kitaran hayat dispatch, mod, pemampatan, dan pepohon sesi
+- [Memori dan kepintaran kod](/ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan/) — fakta, dasar, graf kod, LSP, carian struktur, dan penyahpepijatan
+- [Mesyuarat dan kalendar](/ms-MY/manual-pengguna/konsep/mesyuarat/) — rakaman/transkripsi tempatan, langkah ringkasan awan, dan penyegerakan Google Calendar
 
-## Keselamatan dan kawalan
+## Mengarah kerja dan kualiti
 
-Apa yang dibenarkan disentuh oleh ejen dan siapa yang memutuskan.
+- [Tiket, pipeline, dan orkestrasi](/ms-MY/manual-pengguna/konsep/tiket/) — tiket cermin/tindihan, pipeline DAG, dan orkestrasi yang diluluskan sekali
+- [Semakan pull request AI](/ms-MY/manual-pengguna/konsep/semakan-ai/) — tahap semakan, konsensus rakan sebaya, kohort jejari letupan, dan pengundian `@usectrl` tanpa webhook
+- [Evals dan kualiti](/ms-MY/manual-pengguna/konsep/evals-dan-kualiti/) — suite eval, kempen kemahiran yang dipinkan, dan membaca bukti dengan berhati-hati
+- [Konteks alat dan mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/) — set alat langsung yang kecil, cache prompt, dan skrip `repl` dalam kotak pasir
 
-- [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/) — apa yang sebenarnya membataskan larian ejen pada hari ini
-- [Guardrail](/ms-MY/manual-pengguna/konsep/guardrail/) — satu enjin polisi untuk setiap tindakan yang mengubah keadaan dan bagaimana sesuatu peraturan diselesaikan
-- [Kebenaran](/ms-MY/manual-pengguna/konsep/kebenaran/): peranan, geran repositori, perkongsian, pemilik pelayan dan jejak audit
-- [Stesen dan persekitaran terasing](/ms-MY/manual-pengguna/konsep/stesen/) — mengapa ejen mendapat VM pakai buang dan bukan mesin anda, dan apakah sempadan sebenarnya
+## Keselamatan, seni bina, dan capaian
 
-## Mengarahkan kerja
-
-Menukar niat menjadi kerja yang disiapkan.
-
-- [Tiket dan perwakilan](/ms-MY/manual-pengguna/konsep/tiket/) — unit kerja neutral vendor yang dikongsi oleh seluruh armada
-- [Pipeline dan automasi](/ms-MY/manual-pengguna/konsep/pipeline/) — aliran kerja DAG, pencetus dan larian yang boleh disambung semula
-- [Orkestrasi](/ms-MY/manual-pengguna/konsep/orkestrasi/) — satu matlamat, satu kelulusan, satu pipeline yang dijana
-- [Semakan AI](/ms-MY/manual-pengguna/konsep/semakan-ai/) — bagaimana sesuatu PR menjadi PR yang disemak: ruang semakan, konsensus rakan sebaya, paksi dan keputusan Ship/Hold/Block
-- [Perbualan PR](/ms-MY/manual-pengguna/konsep/perbualan-pr/) — menjawab sebutan GitHub atau label `ai-review` dari hos kod itu sendiri
-- [Memori dan pengetahuan](/ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan/) — fakta, polisi dan apa yang dibenarkan diketahui oleh ejen
-- [Evals dan kualiti](/ms-MY/manual-pengguna/konsep/evals-dan-kualiti/): suite eval, kempen kemahiran dan cara membaca buktinya
-
-## Orang dan jangkauan
-
-Bekerja dengan manusia lain dan menjangkau armada dari tempat lain.
-
-- [Multipemain dan kehadiran](/ms-MY/manual-pengguna/konsep/multipemain/) — manusia dan ejen sebagai peserta yang setara dan apa yang mengawal akses
-- [Daftar masuk tunggal](/ms-MY/manual-pengguna/konsep/daftar-masuk-tunggal/) — log masuk SAML dan OIDC
-- [Jambatan sembang](/ms-MY/manual-pengguna/konsep/jambatan-sembang/) — mengapa jambatan Slack menghubungi keluar dan apa yang memberi kebenaran kepada mesej dari sembang
-- [Kawalan jauh dan mudah alih](/ms-MY/manual-pengguna/konsep/kawalan-jauh/) — bagaimana telefon mencapai pelayan anda dan model keselamatan di sekelilingnya
-- [Mesyuarat dan transkripsi](/ms-MY/manual-pengguna/konsep/mesyuarat/): rakaman dan transkripsi pada peranti anda sendiri, serta ringkasan, satu-satunya langkah yang keluar dari hos
-- [Kalendar dan penjadualan](/ms-MY/manual-pengguna/konsep/kalendar/) — penyegerakan Google Calendar dan makluman mesyuarat
-
-## Di sebalik tabir
-
-Bentuk sistem itu sendiri.
-
-- [Seni bina](/ms-MY/manual-pengguna/konsep/seni-bina/): satu pelayan dan klien ringan, tempat data dan kelayakan anda disimpan serta apa yang keluar dari pelayan
-- [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/) — bagaimana klien desktop, web dan telefon berkaitan dengan satu pelayan
+- [Kotak pasir dan guardrail](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/) — kotak pasir OS, get push, 18 kelas tindakan, dan autonomi
+- [Kebenaran, peranan, dan SSO](/ms-MY/manual-pengguna/konsep/kebenaran/) — peranan, geran repositori, pemilik pelayan, penetapan SAML/OIDC, dan jejak audit
+- [Stesen (mesin boleh buang)](/ms-MY/manual-pengguna/konsep/stesen/) — microVM, egress tolak-lalai, kelayakan melalui broker, dan kitaran hayat terhad
+- [Mudah alih, jambatan sembang, dan akses jauh](/ms-MY/manual-pengguna/konsep/kawalan-jauh/) — penggandingan disulitkan E2E, had telefon, dan jambatan Slack keluar
+- [Seni bina dan penempatan](/ms-MY/manual-pengguna/konsep/seni-bina/) — satu pelayan, klien ringan, tempat data disimpan, dan apa yang keluar dari hos

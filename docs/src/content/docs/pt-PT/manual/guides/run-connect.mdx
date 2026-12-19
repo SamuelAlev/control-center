@@ -1,221 +1,69 @@
 ---
-title: Executar um servidor Connect
-description: Execute o seu próprio Control Center Connect a partir da imagem Docker cc-connect, ou monte-o dentro do cc_server, para que os seus servidores iniciem a sessão das pessoas através de apps de fornecedor que regista.
+title: Alojar o Control Center Connect
+description: Aloje o serviço opcional de início de sessão Connect com Docker ou montado dentro do cc_server, para que vários servidores partilhem as aplicações dos fornecedores.
 slug: pt-PT/manual/guias/executar-servidor-connect
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-O Control Center Connect executa os inícios de sessão dos fornecedores (GitHub, Google Calendar, Linear, Slack) para os servidores que não registaram apps próprias. Execute o seu próprio quando vários servidores devam partilhar um mesmo conjunto de apps que fica consigo. O que o Connect pode e não pode ver está na [referência do Connect](/pt-PT/manual/referencia/connect/).
+O **Control Center Connect** trata dos inícios de sessão dos fornecedores (GitHub, Google Calendar, Linear, Slack) para servidores que não registam aplicações próprias. Execute a sua própria instância do Connect quando vários servidores devam partilhar um conjunto de aplicações OAuth. (Para um único servidor, **Definições → Servidor → Início de sessão único → Aplicações do fornecedor** é mais simples.)
 
-:::note[Pode não precisar disto]
-Um servidor pode, em vez disso, registar as suas próprias apps: **Definições → Servidor → Início de sessão único → Aplicações do fornecedor**, onde **Criar a minha app do GitHub** configura o GitHub num único passo.
-:::
+Todas as variáveis de ambiente e os eventos de segurança estão na [referência do Control Center Connect](/pt-PT/manual/referencia/connect/).
 
-## Pré-requisitos
+## Configurar o Connect com Docker
 
-- Um endereço **HTTPS** público para o Connect, como
-  `https://connect.example.com`, atrás de um proxy que termine o TLS. O `http`
-  sem cifra só é aceite em loopback
-- Docker, ou um `cc_server` que possa reiniciar com variáveis de ambiente
-  adicionais
-- Permissão para registar apps em cada fornecedor que queira servir
-- Os servidores que o vão usar, com os respetivos proprietários à mão: cada um
-  tem um id de instalação que adiciona à lista de permissões do Connect
+1. **Escolha um URL HTTPS permanente** (`CONNECT_PUBLIC_URL`, por exemplo `https://connect.example.com`). Os redirecionamentos dos fornecedores, as credenciais seladas e os IDs de instalação ficam associados a ele.
+2. **Registe as aplicações de fornecedor** que pretende (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **App do GitHub:** callback `<base>/oauth/github/callback`, configuração `<base>/oauth/github/setup` (**Redirect on update** ativo; **Request user authorization during installation** desativado; **Expire user authorization tokens** ativo). Permissões: Metadata/Checks/Actions/Commit statuses/Org members (Leitura), Contents/PRs/Issues (Leitura e escrita).
+   - **Google:** cliente OAuth de aplicação Web com redirecionamento `<base>/oauth/google/callback` e com a Google Calendar API ativada.
+   - **Linear:** app OAuth com `<base>/oauth/linear/callback` e `<base>/oauth/linear_app/callback` (apenas o ID de cliente).
+   - **Slack:** redirecionamentos `<base>/oauth/slack_oidc/callback` e `<base>/oauth/slack/callback`, eventos `<base>/v1/hooks/slack/events`, comandos de barra `<base>/v1/hooks/slack/commands`, rotação de tokens ativa.
+3. **Recolha os IDs de instalação:** em cada `cc_server`, selecione **Usar um servidor Connect próprio** em **Definições → Servidor → Início de sessão único** (ou execute `cc_server connect enable --url <base> && cc_server connect status`) e copie o seu **ID de instalação**.
+4. **Gere uma chave de selagem** (se a perder, todos terminam a sessão):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **Inicie o contentor** (fixe uma etiqueta de versão em produção; defina `CONNECT_TRUST_PROXY` atrás de um proxy e passe `Origin` e `Sec-Fetch-Site` sem alterações; a verificação de prontidão é `/readyz`):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## Passo 1: Escolher o endereço
+Verifique com **Testar** no cartão Connect de cada servidor (`cc_server connect status` deve mostrar `Health ok`). Para permitir escritas de revisão do bot para além das revisões de IA publicadas, adicione os IDs de instalação a `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
 
-Escolha o URL agora e mantenha-o. Os redirecionamentos dos fornecedores, as credenciais seladas e o id de instalação de cada servidor estão vinculados a `CONNECT_PUBLIC_URL`, pelo que alterá-lo mais tarde significa registar de novo os redirecionamentos e toda a gente voltar a iniciar sessão.
+## Montar o Connect dentro do `cc_server`
 
-## Passo 2: Registar as apps dos fornecedores
+Coloque as variáveis `CONNECT_*` e `CC_SERVER_CONNECT_HOST=on` no ficheiro `.env` do servidor (nunca exportadas no ambiente do shell) e reinicie. O Connect é servido em `<server>/connect` (exige `CONNECT_ALLOWED_INSTALLS`, incluindo o próprio servidor de alojamento; nunca é montado no modo de demonstração).
 
-Registe apenas os fornecedores que quer servir. Um fornecedor com variáveis incompletas fica de fora, e os servidores veem-no como indisponível. Abaixo, `<base>` é o seu `CONNECT_PUBLIC_URL`.
+## Operar o Connect
 
-| Fornecedor     | O que registar                                                                                                                                                                                                                                                       | O que guardar                           |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **App do GitHub** | Callback URL `<base>/oauth/github/callback`. Setup URL `<base>/oauth/github/setup` com **Redirect on update** ativado. Deixe **Request user authorization (OAuth) during installation** desativado: com ele ativado, o GitHub ignora o Setup URL. Mantenha **Expire user authorization tokens** ativado | Id da app, slug, id de cliente, segredo de cliente, uma chave privada |
-| **Google**     | Um cliente OAuth do tipo **Aplicação Web** com o URI de redirecionamento `<base>/oauth/google/callback`, e a Google Calendar API ativada                                                                                                                           | Id de cliente, segredo de cliente       |
-| **Linear**     | Uma aplicação OAuth com os callback URLs `<base>/oauth/linear/callback` e `<base>/oauth/linear_app/callback`                                                                                                                                                      | Apenas o id de cliente                  |
-| **Slack**      | Redirect URLs `<base>/oauth/slack_oidc/callback` e `<base>/oauth/slack/callback`. Event Subscriptions em `<base>/v1/hooks/slack/events` (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). Comandos slash em `<base>/v1/hooks/slack/commands`. Rotação de tokens ativada | Id da app, id de cliente, segredo de cliente, signing secret |
-
-Conceda à GitHub App estas permissões de repositório: **Metadata** em leitura, **Contents** em leitura e escrita, **Pull requests** em leitura e escrita, **Issues** em leitura e escrita, **Verificações**, **Ações** e **Commit statuses** em leitura. Adicione **Members** da organização em leitura para os pedidos de revisão a equipas. Os webhooks podem ficar desativados: os servidores fazem sondagem. Gere uma chave privada nas definições da App e guarde o ficheiro como um segredo, tal como a chave de selagem.
-
-Todos os servidores do seu Connect partilham o bot da App. O Connect publica como esse bot, para todos eles, as revisões de IA (incluindo as aprovações) e os comentários de revisão ([o bot partilhado](/pt-PT/manual/referencia/connect/#o-bot-partilhado)). As restantes escritas de revisão como o bot precisam do id de instalação do servidor em `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
-
-## Passo 3: Reunir os ids de instalação
-
-O Connect só responde aos servidores da sua lista de permissões. Em cada
-servidor, aponte-o para o seu Connect e depois leia o respetivo id de
-instalação:
-
-1. Vá a **Definições → Servidor → Início de sessão único**, abra o cartão
-   **Control Center Connect** e escolha **Usar um servidor Connect próprio**
-2. Introduza o seu URL e guarde. O cartão mostra o **ID de instalação** do
-   servidor
-
-A partir de um terminal no anfitrião do servidor, o equivalente é:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` imprime o id de instalação. Mostra `install_blocked` até o passo 5 estar concluído, o que é esperado. Um servidor tem um id de instalação diferente para cada endereço do Connect.
-
-## Passo 4: Criar uma chave de selagem
-
-O Connect cifra cada credencial que devolve com uma chave de selagem. Crie uma
-e guarde-a como ficheiro secreto:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-Perder a chave de selagem termina a sessão de toda a gente: nenhum selo pode
-ser aberto sem ela.
-
-## Passo 5: Iniciar o contentor
-
-Cada versão publica `ghcr.io/samuelalev/cc-connect` com proveniência de
-compilação. Em produção, fixe uma etiqueta de versão.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-Aponte o seu reverse proxy para a porta `8790` e defina `CONNECT_TRUST_PROXY` com o número de proxies à frente do Connect. O proxy tem de deixar passar `Origin` e `Sec-Fetch-Site` sem alterações. Aponte a verificação de prontidão de um orquestrador para `/readyz`. Todas as variáveis estão na [referência de configuração](/pt-PT/manual/referencia/connect/#configuração-do-servidor-connect).
-
-O Connect recusa-se a arrancar (código de saída `78`) quando a respetiva configuração está aberta, insegura ou incompleta, e indica qual é a variável errada.
-
-Ponto de verificação: em cada servidor, **Testar** no cartão do Connect diz «O Connect está a funcionar.», e **Onde cada login acontece** indica **Ligar** para cada fornecedor que registou. `cc_server connect status` imprime `Health      ok` e as mesmas faixas.
-
-## Montar o Connect dentro do cc_server
-
-Um servidor pode alojar ele próprio o Connect, em vez de um contentor separado.
-
-1. Coloque as variáveis `CONNECT_*` no ficheiro `.env` do servidor, como no passo 5. O servidor recusa-se a arrancar quando um segredo do Connect está exportado no respetivo ambiente
-2. Adicione `CC_SERVER_CONNECT_HOST=on`
-3. Reinicie o servidor. O registo dele imprime `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-O Connect passa então a ser servido em `<server>/connect`:
-
-- `CONNECT_PUBLIC_URL` assume por predefinição a origem do URL público do
-  servidor mais `/connect`. Defina-o explicitamente atrás de um proxy. O
-  respetivo caminho tem de ser exatamente `/connect`, e tem de ser HTTPS, a
-  menos que seja loopback
-- `CONNECT_ALLOWED_INSTALLS` continua a ser obrigatória, incluindo para o
-  próprio servidor que o aloja
-- O servidor de demonstração nunca o monta
-
-Registe os redirecionamentos dos fornecedores com `https://<server>/connect` e
-depois aponte os servidores (incluindo o que o aloja) para esse URL, como no
-passo 3.
-
-## Executar mais de uma instância
-
-Uma instância com `CONNECT_STATE=memory` basta para a maioria das organizações. Várias instâncias atrás de um mesmo endereço precisam de `CONNECT_STATE=redis` e `CONNECT_BINDINGS=firestore`. Um `CONNECT_DATA_DIR` partilhado não funciona: o primeiro Connect bloqueia-o.
-
-## Rodar um segredo de fornecedor
-
-Ninguém perde a sessão:
-
-1. Crie o novo segredo no fornecedor e mantenha o antigo
-2. Mova o valor antigo para `NAME_PREVIOUS`, coloque o novo em `NAME` e
-   aumente `CONNECT_<LANE>_SECRET_GENERATION`. Os ficheiros montados são lidos
-   em até 30 segundos
-3. Espere que os inícios de sessão sejam renovados e depois elimine o segredo
-   antigo no fornecedor e remova `NAME_PREVIOUS`
-
-Para rodar uma chave de selagem, coloque uma nova entrada de
-`cc-connect-config seal-key` em primeiro lugar em `CONNECT_SEAL_KEYS` e mantenha
-a entrada antiga até os respetivos selos terem sido renovados.
-
-Um proprietário de servidor roda a chave de instalação do seu próprio servidor na app; consulte [Rodar a chave de instalação](/pt-PT/manual/referencia/connect/#trocar-a-chave-de-instalação).
-
-## Trocar uma app
-
-Os servidores memorizam os ids de app e de cliente que o seu Connect anunciou
-da primeira vez que o usaram. Se substituir uma app, o cartão do Connect de
-cada servidor mostra **As apps do Connect mudaram**, e os inícios de sessão
-através do Connect ficam em pausa até o respetivo proprietário clicar em
-**Confiar nas novas apps**. Avise os proprietários dos servidores antes da
-troca, para que saibam que o aviso vem de si.
-
-## Bloquear um servidor
-
-Adicione o respetivo id de instalação a `CONNECT_DENY_INSTALLS` e reinicie. O proprietário vê «O Connect bloqueou o ID de instalação deste servidor. Fale com quem opera o seu servidor Connect.» e todos os inícios de sessão através do Connect nesse servidor param. Os tokens já entregues expiram por si: no prazo de 8 horas, no caso de uma pessoa, e de 1 hora, no caso de um bot.
-
-## Ser avisado de ataques
-
-1. Defina `CONNECT_SENTRY_DSN` e adicione no Sentry uma regra de alerta para novos problemas. O Sentry recebe o que aconteceu e com que frequência, nunca o servidor, o endereço ou a conta
-2. Defina `CONNECT_LOG_PUSH_URL` para guardar cada linha de registo num armazenamento de registos seu, para poder descobrir depois quem esteve por trás do evento. Mantenha esse armazenamento fora da conta que aloja o Connect
-
-Os eventos que merecem um alerta estão indicados em [Eventos do registo de segurança](/pt-PT/manual/referencia/connect/#eventos-de-registo-de-segurança).
-
-## Resolução de problemas
-
-### Um servidor diz que o Connect o bloqueou
-
-O respetivo id de instalação não está em `CONNECT_ALLOWED_INSTALLS`, está em
-`CONNECT_DENY_INSTALLS`, ou foi retirado por uma rotação da chave. O id muda quando o proprietário troca a chave; peça o
-novo.
-
-### Todos os inícios de sessão num fornecedor falham
-
-Uma das respetivas variáveis pode estar em falta, pelo que o Connect deixou a faixa de fora. Verifique o registo de arranque. O GitHub precisa dos cinco: id da app, slug, id de cliente, segredo de cliente e chave privada; o Google precisa tanto do id de cliente como do segredo.
-
-### Os inícios de sessão falham com uma discrepância de redirecionamento
-
-O redirecionamento registado no fornecedor não corresponde exatamente a
-`CONNECT_PUBLIC_URL`. Compare o esquema, o anfitrião, a porta e, num Connect
-montado, o caminho `/connect`.
-
-### Continuar na página de consentimento mostra «Esta ligação expirou»
-
-Se o registo mostrar `oauth.done_refused` com o motivo `origin` ou `no_origin`, o proxy remove `Origin` ou `Sec-Fetch-Site`, ou `CONNECT_PUBLIC_URL` não é o endereço que os navegadores das pessoas usam.
-
-### As revisões por IA não aprovam, ou as grandes são indicadas como falhadas
-
-Se uma revisão **Ship** de um pull request inalterado, aberto por uma pessoa, for publicada como comentário, ou se uma revisão grande for indicada como falhada apesar de aparecer no GitHub, atualize o seu Connect para a versão do servidor.
-
-### Toda a gente teve de voltar a iniciar sessão
-
-A chave de selagem mudou ou perdeu-se, um servidor trocou a respetiva chave ou
-os dados de um servidor foram restaurados noutra máquina. Uma credencial
-selada só abre para a instalação e para o Connect que a criaram.
+- **Várias instâncias:** use `CONNECT_STATE=redis` e `CONNECT_BINDINGS=firestore` (não partilhe `CONNECT_DATA_DIR`).
+- **Rodar os segredos dos fornecedores sem terminar a sessão:** mova o valor antigo para `NAME_PREVIOUS`, coloque o novo em `NAME` e aumente `CONNECT_<LANE>_SECRET_GENERATION` (os ficheiros montados são lidos em até 30 s).
+- **Rodar as chaves de selagem:** acrescente uma chave nova no início de `CONNECT_SEAL_KEYS` e mantenha a antiga até as selagens serem renovadas.
+- **Substituir uma app:** os proprietários do servidor veem **As apps do Connect mudaram** e têm de clicar em **Confiar nas novas apps**.
+- **Bloquear um servidor:** acrescente o seu ID de instalação a `CONNECT_DENY_INSTALLS` e reinicie (os tokens existentes expiram em 8 h para utilizadores e em 1 h para bots).
+- **Alertas:** defina `CONNECT_SENTRY_DSN` (contagens anonimizadas) e `CONNECT_LOG_PUSH_URL` (armazenamento do registo de auditoria).
 
 ## Guias relacionados
 
-- [Criar a GitHub App](/pt-PT/manual/guias/github-app/)
-- [Executar um servidor headless](/pt-PT/manual/guias/executar-servidor-headless/)
-- [Ligar um Google Calendar](/pt-PT/manual/guias/ligar-calendario/)
+- [GitHub, GitLab e Bitbucket](/pt-PT/manual/guias/ligar-host-de-codigo/)
+- [Auto-alojar um servidor e trabalhadores da frota](/pt-PT/manual/guias/executar-servidor-headless/)
+- [Reuniões e calendário](/pt-PT/manual/guias/gravar-reuniao/)
 
-## Referência relacionada
+## Conceitos relacionados
 
-- [Control Center Connect](/pt-PT/manual/referencia/connect/)
-- [CLI do `cc_server`](/pt-PT/manual/referencia/cc-server-cli/)
+- [Referência do Control Center Connect](/pt-PT/manual/referencia/connect/)
+- [Referência da CLI do cc_server e das cópias de segurança](/pt-PT/manual/referencia/cc-server-cli/)

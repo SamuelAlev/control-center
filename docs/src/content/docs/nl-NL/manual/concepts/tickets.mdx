@@ -1,59 +1,50 @@
 ---
-title: Tickets en delegatie
-description: Waarom een ticket werk bijhoudt zonder het te dispatchen, hoe delegatie wordt bewaakt en wat de leveranciersspiegel wel en niet bezit.
+title: Tickets, pipelines en orkestratie
+description: Hoe werk verloopt van losse tickets en bewaakte agentdelegatie naar herhaalbare DAG-pipelines en goedgekeurde orkestraties voor het hele team.
 slug: nl-NL/handleiding/concepten/tickets
-sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
+sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
 ---
 
-Een ticket is de werkeenheid die Control Center bijhoudt: een titel, een tekst, een status, een eigenaar en een plek in een boom. Het is niet het ding waartegen agents uitvoeren: agentwerk leeft in gesprekken, en de gestructureerde uitvoer van een run staat in het runlogboek.
+Control Center biedt drie manieren om werk te organiseren, afhankelijk van hoe duidelijk de stappen zijn:
 
-## Toewijzing legt eigenaarschap vast; ze dispatcht niets
+| Als je wilt…                                       | Gebruik                                                                   |
+| --- | --- |
+| Eén taak bijhouden of aan één agent geven | **Tickets** (en berichten in een ruimte) |
+| Een proces uitvoeren dat je al kent, altijd op dezelfde manier | **Pipelines** |
+| Een groot doel formuleren en een team het plan laten voorstellen | **Orkestratie** |
 
-Een ticket aan een agent toewijzen legt vast wie de eigenaar is en publiceert een **Ticket toegewezen** [domeingebeurtenis](/nl-NL/handleiding/referentie/domeingebeurtenissen/#tickets). Er start geen run. Als je wilt dat een specifieke agent aan een ticket werkt, vraag je dat in een gesprek, of dispatcht een pijplijnstap het, of delegeert een andere agent er naartoe.
+## Tickets en delegatie
 
-Twee dingen reageren wel op een toewijzing. Een ticket dat aan een **team** is toegewezen, wekt de leider van het team met de ledenlijst, zodat die het werk aan een lid kan overdragen. En elke pijplijn met een trigger **Ticket toegewezen** start.
+Een **ticket** legt werk vast (titel, status, eigenaar, prioriteit, links, hiërarchie), niet de uitvoering. Een ticket aan een agent toewijzen registreert het eigenaarschap zonder een run te starten. (Toewijzen aan een **team** wekt de leider, en een pipeline-trigger **Ticket toegewezen** kan automatisch starten.)
 
-## Spiegel en overlay
+- **Spiegel en overlay:** voor gesynchroniseerde trackers zoals Linear bezit de leverancier de *spiegel* (titel, beschrijving, prioriteit, status, labels, URL); Control Center bezit de *overlay* (toewijzing, delegatie, ruimtekoppeling, bovenliggend ticket, project, gekoppelde PR's). Verwijderen gebeurt alleen lokaal, dus gesynchroniseerde tickets kunnen bij de volgende synchronisatie terugkomen.
+- **Levenscyclusbewaking:** agenten moeten `backlog → open → inProgress → inReview → done` volgen (plus `blocked`, `failed`, `cancelled`). Mensen kunnen vrij elke status kiezen, inclusief het heropenen van afgeronde tickets.
+- **Bewaakte delegatie:** `delegate_task`, `delegate_ticket` en `ask_agent` voeren controles aan de serverkant uit: maximale ketendiepte **3**, geen cycli, delegatie-autonomie ≤ autonomie van de delegator, en een gedeelde budgetenvelop. Wanneer een kindticket wordt afgerond, wordt de delegerende agent gewekt.
 
-Een ticket kan puur lokaal zijn of ondersteund worden door een externe tracker zoals Linear, en het draagt beide op één rij.
+## Pipelines (herhaalbare workflows)
 
-De **spiegel** (titel, beschrijving, prioriteit, labels, status en de eigen sleutel en URL van de tracker) hoort bij de tracker wanneer het ticket extern is, en een vernieuwing herschrijft die. De **overlay** (toewijzing, delegatie, ruimtekoppeling, ouder, project, gekoppelde pull requests) is alleen van Control Center: de tracker weet er niets van, en een vernieuwing raakt die nooit aan. Die splitsing maakt het überhaupt veilig om te synchroniseren.
+Een **pipeline** is een opgeslagen graaf van stappen; een **run** is één uitvoering met gedeelde status, kosten en hervatbaarheid na herstarts van de server.
 
-Het ticket van Control Center is leidend voor verwijderen: een ticket verwijderen is **alleen lokaal**, dus een ticket dat door een leverancier wordt ondersteund en dat je verwijdert, kan bij de volgende synchronisatie weer opduiken.
+- **Staptype versus inhoud:** het *type* bepaalt de planning (na het succes van alle stappen, na het eindigen van alle stappen, of op een routertak); de *inhoud* is het werk (agentprompt, bashscript, PR-opmerking, goedkeuringspoort, doel).
+- **Ruimtes en status:** een stap **Open conversation** maakt een gedeelde checkout voor downstream agentstappen (elke stap krijgt een eigen benoemd gesprek). Stappen geven data door via een gedeelde statustas met `{{key}}`-placeholders en reducers, in plaats van elkaar direct aan te roepen.
+- **Triggers:** handmatig, schema, webhook of 24 domeingebeurtenissen. Triggers die niet handmatig zijn, draaien zonder persoon (daarom vereist inschakelen meestal een werkruimtebeheerder). Acht van de 14 ingebouwde pipelines staan uitgeschakeld — **de pipelineschakelaar, niet de trigger, zet ze aan**.
+- **Ingebouwde pipelines:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` en `skill_analysis` staan altijd aan; `workspace_backup` staat standaard aan; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` en `pr_digest` staan uit.
+- **Vangnetten bij fouten:** stappen die langer dan 24 uur zijn opgeschort (behalve goedkeuringen van orkestraties en doelen) en niet-idempotente stappen die door een herstart zijn onderbroken, mislukken in plaats van blind opnieuw te draaien. Nieuwe pogingen gebruiken lineaire of exponentiële backoff voordat `continueOnFail` van toepassing is.
 
-## De levenscyclusgraaf bindt agents, niet jou
+## Orkestratie (eenmaal plannen, deterministisch uitvoeren)
 
-Statussen lopen `backlog → open → inProgress → inReview → done`, met `blocked`
-als zijlus en `failed` / `cancelled` als de andere eindtoestanden.
+Wanneer je een orkestrator (meestal `ceo`) een groot doel geeft, levert die een gestructureerd voorstel op: het herformulierde **doel**, **rollen** (bestaande of nieuwe aanstellingen), een **subticket-DAG**, optioneel **onderzoek of discussie**, **synthese** en een **budget**, verankerd aan een bovenliggend ticket en een gedeelde ruimte.
 
-De overgangsgraaf wordt alleen afgedwongen voor agents en automatisering, zodat een verwarde agent een ticket niet terug uit een eindstatus kan laten lopen. Een persoon mag een ticket naar elke status verplaatsen die de kiezer toont, ook een afgerond ticket heropenen. De graaf is een vangrail voor automatisering, geen regel over hoe werk mag verlopen. Zie [Levenscyclus van tickets](/nl-NL/handleiding/referentie/ticketlevenscyclus/).
+- **Agenten plannen, mensen keuren goed:** er is geen agenttool om een plan goed te keuren. Eenmaal goedgekeurd in Plan Studio zet een deterministische functie het om in een echte pipeline (nul LLM-aanroepen), stelt nieuwe rollen aan in een **team**, zet het bovenliggende ticket onder een **project** en start de run die namens jou handelt.
+- **Budgetplafond:** vóór elke nieuwe stap controleert de server de uitgaven tegen het budget. Bij het plafond wacht de run (lopende stappen maken af) tot de aanvrager op **Limiet verhogen** klikt.
 
-## Bewaakte delegatie
+## Gerelateerde gidsen
 
-Delegatie is het punt waar een agent werk voor een andere agent aanmaakt, en daar kunnen privileges uitlekken. Daarom draaien de bewakingen op de server en niet in promptinstructies. Elke overdracht (`delegate_task`, `delegate_ticket`, `ask_agent`) doorloopt dezelfde controles voordat er iets wordt aangemaakt:
+- [Tickets en projecten](/nl-NL/handleiding/gidsen/tickets-beheren/)
+- [Pipelines en triggers](/nl-NL/handleiding/gidsen/pipeline-maken/)
+- [Planmodus en Plan Studio](/nl-NL/handleiding/gidsen/plan-studio/)
 
-- **Diepte**: een keten die dieper gaat dan 3 agents wordt geweigerd
-- **Cyclus**: een overdracht terug naar een agent die al in de keten zit, of naar een agent die op de delegator wacht, wordt geweigerd
-- **Autonomieplafond**: de autonomie van de delegaat in de ruimte mag die van de delegator niet overschrijden
-- **Budgetenvelop**: delegatie besteedt het resterende harde-stopbudget van de delegator en kan er niet meer aan bijmaken
+## Gerelateerde concepten
 
-Een weigering bereikt de delegerende agent met de reden. Wanneer een gedelegeerd ticket wordt afgerond, mislukt of geannuleerd, wordt de agent die het heeft gedelegeerd gewekt in het gesprek waaruit hij heeft gedelegeerd.
-
-## Hiërarchie, koppelingen en projecten
-
-Een ticket kan een ouder en subtickets hebben, en kan een ander ticket blokkeren, eraan gerelateerd zijn of een duplicaat ervan zijn. Wanneer je een ouder verwijdert, blijven de subtickets over als tickets op het hoogste niveau.
-
-Een **project** is een werkruimtegebonden groepering van tickets rond een
-gedeeld doel. Projecten bestaan alleen in Control Center en synchroniseren nooit
-naar een externe provider.
-
-## Zie ook
-
-- [Pipelines en automatisering](/nl-NL/handleiding/concepten/pipelines/): ticketgebeurtenissen kunnen een pipeline starten
-- [Orkestratie](/nl-NL/handleiding/concepten/orkestratie/): waar een DAG van subtickets vandaan komt
-- [Het agentmodel](/nl-NL/handleiding/concepten/agentmodel/): aan wie een ticket is toegewezen
-- [Domeingebeurtenissen](/nl-NL/handleiding/referentie/domeingebeurtenissen/#tickets): de levenscyclusgebeurtenissen van tickets
-- [Ticketlevenscyclus](/nl-NL/handleiding/referentie/ticketlevenscyclus/): statussen, velden, transities, relaties
-- [Tickets maken en beheren](/nl-NL/handleiding/gidsen/tickets-beheren/)
-- [Werk delegeren aan agenten](/nl-NL/handleiding/gidsen/tickets-delegeren/)
-- [Werk organiseren met projecten](/nl-NL/handleiding/gidsen/projecten/)
+- [Hoe agents werken](/nl-NL/handleiding/concepten/agentmodel/)
+- [Referentie voor pipelinestappen en domeingebeurtenissen](/nl-NL/handleiding/referentie/pipeline-stappen/)

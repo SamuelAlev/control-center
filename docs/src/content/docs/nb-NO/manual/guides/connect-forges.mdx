@@ -1,136 +1,97 @@
 ---
-title: Koble til en kodevert
-description: Koble til GitHub, GitLab eller Bitbucket slik at PR-flaten, repo-registrering og agentkjøringer fungerer — ett arbeidsområde kan bruke alle tre.
+title: GitHub, GitLab og Bitbucket
+description: Koble til kodevertene dine (også blandede arbeidsområder), sett opp GitHub-appen, legg til automatiseringstokener og konfigurer signering av commits.
 slug: nb-NO/handbok/slik-gjor-du/koble-til-kodevert
-sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
+sourceHash: 523d365e7baadf97d8d5b3de8348fe1c86c7eb45
 ---
 
-Control Center støtter tre kodeverter, kalt **forger** i hele appen: **GitHub**, **GitLab** og **Bitbucket Cloud**. Ingen av dem er standardvalget. Koble til én, og alt fungerer; koble til flere, og ett enkelt arbeidsområde kan romme repoer fra alle samtidig.
+Control Center støtter **GitHub**, **GitLab** og **Bitbucket Cloud** — også blandet i samme arbeidsområde. Kodeverten for hvert repo oppdages automatisk fra `origin`-remoten.
 
-Forgen er en egenskap ved hvert **repo**, lest fra `origin`-remoteen når du registrerer det. Du velger aldri én, og det finnes ingen innstilling per arbeidsområde å gjøre feil.
+## Logg inn med din egen konto
 
-## Koble til en forge
+Åpne **Innstillinger → Deg → Profil → Kodehosting**:
 
-1. Åpne **Innstillinger → Deg → Profil** (`/settings/you/profile`).
-2. Finn kortet **Kodehosting**. Alle forger som støttes, er listet opp, tilkoblet eller ikke.
-3. På **GitHub** trykker du **Logg inn på GitHub**. På **GitLab** eller **Bitbucket** trykker du **Legg til token** og limer inn ett.
+| Kodevert | Slik kobler du til | Token / autentisering |
+| --- | --- | --- |
+| **GitHub** | Klikk **Logg inn på GitHub** | Kun OAuth i nettleseren (skriv inn 8-tegnskoden hvis du bruker Connect; fullføres automatisk med din egen app) |
+| **GitLab** | Klikk **Legg til token** | Et personlig tilgangstoken med `api`-omfang (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | Klikk **Legg til token** | Atlassian-kontoens e-post og API-token (`id.atlassian.com → Security → API tokens`) |
 
-GitHub brukes bare til pålogging; se [Sett opp GitHub-integrasjon](/nb-NO/handbok/slik-gjor-du/github-integrasjon/). Hver legitimasjon er din, lagret på serveren, og brukes fra hver enhet du logger inn fra. En GitLab- eller Bitbucket-token fungerer i hvert arbeidsområde på serveren; din GitHub-pålogging gjør det også, med mindre et arbeidsområde har egne påloggingsapper, og da navngir kortet det.
+Din personlige innlogging lagres på serveren og brukes fra alle enheter. Roter GitLab- og Bitbucket-tokens med **Oppdater token**, eller bruk **Koble fra** for å fjerne dem.
 
-En rad som sier `Paused: this workspace's sign-in service changed` beholder påloggingen din til arbeidsområdet bytter tilbake, så den tilbyr ingen påloggingsknapp. Når pålogging ikke er tilgjengelig i det hele tatt, sier raden hvorfor, og administratorer får en knapp til innstillingen som retter det.
+:::note[Kode følger kodevertkontoen din]
+For å se et repos PR-er eller filer trenger du både en arbeidsområdetilgang *og* tilgang med din egen kodevertkonto. Skjulte repoer viser et antall og årsaken (ikke innlogget, mangler tilgang i kodeverten, eller mangler arbeidsområdetilgang).
+:::
 
-### Hvilket token hver forge vil ha
+## Bakgrunnstokener for automatisering
 
-| Forge         | Token                                                     | Hvor du oppretter det                                      |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab**    | Et personlig tilgangstoken med `api`                        | gitlab.com → User settings → Access tokens                 |
-| **Bitbucket** | Et Atlassian-API-token, pluss e-postadressen til kontoen din | id.atlassian.com → Security → API tokens                   |
+Arbeid uten tilsyn (PR-polling, AI-gjennomgangskommentarer, planlagte kjøringer) bruker aldri et medlems personlige token:
 
-Bitbucket autentiserer med **e-postadressen til kontoen din som brukernavn** og API-tokenet som passord, så Bitbucket-dialogen spør etter begge. Et Bitbucket-**tilgangstoken** for arbeidsområde, prosjekt eller repo tilhører ingen person, så denne dialogen avviser det: det er et [automasjonstoken](#legg-til-et-automasjonstoken) i stedet. Det samme gjelder et GitLab-prosjekt- eller gruppetilgangstoken: GitLab spør hvem tokenet tilhører før det lagres, og et botens token avvises her.
+- **GitHub:** bruker serverens eller arbeidsområdets **GitHub-app** (eller Control Center Connect).
+- **GitLab og Bitbucket:** arbeidsområdeadministratorer legger til et **prosjekt-/gruppetilgangstoken** (GitLab: `read_api`, `read_repository`, pluss `api`/`write_repository` for skriving) eller et **repo-/prosjekt-/arbeidsområdetilgangstoken** (Bitbucket: lesetilgang til repo, pluss skrivetilgang til PR/repo) under **Innstillinger → Arbeidsområde → Arkiv** (per repo) eller **Innstillinger → Arbeidsområde → Integrasjoner → Automatiseringstokener** (hele kodeverten). Personlige tokener avvises her.
 
-For å rotere en token trykker du på **Oppdater token** og limer inn den nye, og tilbakekaller deretter den gamle hos kodeplattformen. **Koble fra** fjerner den fra hvert arbeidsområde.
+## Sett opp en GitHub-app (egne apper)
 
-### Bakgrunnsarbeid
+Hvis serveren din bruker **Control Center Connect**, kan du hoppe over dette — den delte appen håndterer innloggingen. For å bruke en egen app (kreves hvis kjøringer uten tilsyn skal pushe eller åpne PR-er):
 
-Arbeid uten en person bak seg (pull request-polling, AI-gjennomgangskommentarer, planlagte kjøringer og webhook-kjøringer) trenger en egen legitimasjon:
+1. Som **servereieren** åpner du **Innstillinger → Server → Enkel pålogging → Leverandørapper → GitHub**.
+2. Valgfritt skriver du inn en GitHub-**organisasjon** og klikker **Opprett min GitHub-app**.
+3. Bekreft på GitHub. Serveren lagrer app-ID, privat nøkkel, klient-ID og klienthemmelighet automatisk (engangslenke, utløper om 10 minutter) og åpner installasjonssiden.
+4. Velg kontoen eller organisasjonen som eier repoene dine, og velg **Alle repoer** eller velg bestemte. (Administratorer kan legge til installasjoner senere under **Innstillinger → Arbeidsområde → Integrasjoner → GitHub App-installasjoner**.)
 
-- **GitHub** bruker serverens eller arbeidsområdets GitHub App, eller Control Center Connect. Se [Hvem legitimasjonen din taler for](/nb-NO/handbok/slik-gjor-du/github-integrasjon/#hvem-påloggingsinformasjonen-din-taler-for).
-- **GitLab** og **Bitbucket** bruker bare reposets **automasjonstoken**. Uten et slikt token settes bakgrunnsarbeid for repoet på pause, og varselet om repotilgang sier det. Ditt personlige token brukes aldri i stedet.
+**Et arbeidsområdes egen app (admin):** under **Innstillinger → Arbeidsområde → Integrasjoner → Control Center Connect** velger du **Bruk mine egne apper**, klikker **Bruk** og fyller ut kortet **GitHub-app**. Den faller aldri tilbake til serverappen eller Connect.
 
-Arbeid et medlem ber om (en kommentar, en gjennomgang, en agents merge request åpnet for dem) bruker fortsatt medlemmets eget token.
+<details>
+<summary>Registrer en GitHub-app manuelt eller forhåndsutfyll via .env</summary>
 
-## Legg til et automasjonstoken
+Nødvendige tillatelser: **Metadata** (Les), **Contents**, **Pull requests**, **Issues** (Les og skriv), **Checks / Actions / Commit statuses / Organization members** (Les). Registrer callback-URL-en `<server origin>/oauth/github/callback` og la **Expire user authorization tokens** stå på. Klikk **Test** etter at du har limt inn app-ID, `.pem`-privatnøkkelen (RSA), Client ID og Client secret.
 
-Bare arbeidsområdeadministratorer ser eller endrer automasjonstokener. Hvert av dem sjekkes mot forgen når du lagrer det: et personlig token avvises (et personlig GitLab-tilgangstoken, et Atlassian-API-token eller et Bitbucket-token som logger inn som noens konto), og det samme gjelder et som ikke kan lese repoet det er ment for.
+For installasjoner uten grensesnitt forhåndsutfyller du én gang fra serverens `.env`-fil (eksporter aldri hemmeligheter i skallmiljøet; i Docker monterer du den på `/app/bin/.env`):
 
-- **For ett repo:** åpne **Innstillinger → Arbeidsområde → Arkiv**. Kortet **Automasjonstokener** lister opp hvert GitLab- og Bitbucket-repo med boten som handler der, **Bruker arbeidsområdets token**, eller **Ingen token. Automasjon er satt på pause her.** Trykk **Legg til token** på repoets rad.
-- **For hvert repo på en forge:** åpne **Innstillinger → Arbeidsområde → Integrasjoner**, finn kortet **Automasjonstokener** og trykk **Legg til token** på GitLab- eller Bitbucket-raden. Repoer tokenet ikke kan lese, blir navngitt etter at du lagrer, og forblir satt på pause.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-Repoets eget token går foran arbeidsområdets. Når bakgrunnsarbeid allerede er satt på pause, får administratorer også **Legg til token** rett på varselet om repotilgang. **Oppdater token** erstatter et token; søppelbøtteknappen fjerner det, og et repo som står igjen uten token settes på pause. Hvis forgen senere avviser et lagret token (tilbakekalt eller utløpt), sier raden det, og repoene det dekket settes på pause til du erstatter det.
+</details>
 
-| Forge         | Automasjonstoken                                                                                         | Hvor du oppretter det                                          |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab**    | Et **prosjekt- eller gruppetilgangstoken** med `read_api` og `read_repository`; legg til `api` og `write_repository` for kommentarer, merge requests og push | Prosjektet eller gruppen → Settings → Access tokens            |
-| **Bitbucket** | Et **repo-, prosjekt- eller arbeidsområdetilgangstoken** med lesetilgang til repoet, pluss skrivetilgang til pull requests for kommentarer og pull requests (skrivetilgang til repoet for push) | Repoet, prosjektet eller arbeidsområdet → Settings → Access tokens |
+## Commit-kreditering og verifisert signering
 
-GitLab viser arbeidet som tokenets botbruker; Bitbucket viser det under navnet på tilgangstokenet.
+Arbeid du starter, committes som **deg** med din verifiserte e-postadresse i kodeverten; planlagte kjøringer og webhook-kjøringer committes som **Control Center-boten** (aldri signert).
 
-## Du ser bare det din egen konto kan se
+Åpne **Innstillinger → Deg → Commits**:
 
-Pull requests for et repo når bare deg når arbeidsområdets rolle tillater repoet **og din egen konto hos forgen kan lese det**. Arbeidsområdets administratorer og eieren følger samme regel. Når noen repoer er skjult, sier innboksen og PR-køen hvor mange og hvorfor, uten å nevne dem:
+- Slå på **Krediter Control Center som medforfatter** (administratorer angir arbeidsområdets standard under **Innstillinger → Arbeidsområde → Generelt**).
+- Klikk **Opprett signeringsnøkkel** under **Verifiserte commits** og legg til den offentlige SSH-nøkkelen som en **Signing Key** på GitHub (**Innstillinger → SSH and GPG keys**) eller GitLab (**Preferanser → SSH Keys**, bruksområde **Signerer**). Legg den **ikke** til i Bitbucket, der SSH-nøkler også er innloggingsnøkler.
 
-- **Logg inn på GitHub for å se pull requests fra 3 arkiver til**: du har ikke koblet til den forgen her ennå. Logg inn, så dukker de opp
-- **3 arkiver er skjult fordi GitHub-kontoen din ikke kan se dem**: spør noen som har tilgang hos forgen
-- **3 arkiver er skjult fordi du ikke har tilgang til dem i dette arbeidsområdet**: be en arbeidsområdeadministrator om tilgang
-- **Sjekker tilgangen din til 3 arkiver til…**: vises kort mens Control Center bekrefter hva kontoen din kan lese
+Den private nøkkelen blir på serveren; **Slett nøkkel** stopper signering umiddelbart.
 
-Kode følger samme regel. For å åpne et repos filer, differ eller søk, eller en terminal på det, trenger du tilgangen til repoet i dette arbeidsområdet, og din egen kodevertskonto må kunne lese det; arbeidsområdets administratorer også, bare serverens eier er unntatt. Gjennomgangsområder og pipeline-kjøringer for en pull request du ikke kan se, er også skjult for deg. Se [Kode følger kodeverten](/nb-NO/handbok/konsepter/autorisasjon/#kode-følger-plattformen).
+## Funksjonssammenligning for kodevert
 
-## Blandede arbeidsområder
+Alle tre støtter å liste og åpne PR-er, differ, innlinjede og toppnivåkommentarer, gjennomganger, sammenslåing og lukking (GitLab kaller dem merge requests).
 
-Control Center kjenner deg igjen **per forge**, så «trenger min gjennomgang» og «opprettet av meg» stemmer for hvert repo. En forge som er nede, har nådd en hastighetsgrense eller ikke er tilkoblet, påvirker ikke de andre. Et repo serveren ikke lenger kan nå, faller ut, og **varselet om repotilgang** nevner det med løsningen: installer GitHub App-en på organisasjonen, legg repoet til App-ens repoer, gjenoppta en suspendert installasjon, be det ansvarlige medlemmet om å logge inn igjen, eller legg til et automasjonstoken for et GitLab- eller Bitbucket-repo.
+| Egenskap | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Samlede (ventende) gjennomganger | Ja | Ja | Nei |
+| Be om endringer | Ja | Ja | Ja |
+| Be om ny gjennomgang / løs tråder / synkroniser status for viste filer | Ja | Nei | Nei |
+| Reaksjoner / reviewer-team / utkast-PR-er / etiketter | Ja | Ja | Nei |
+| CI-status på PR | Ja | Ja | Ja |
+| Gå i dybden på logger for CI-jobber | Ja | Ja | Nei |
+| Kjør CI på nytt / konfliktløsning / PR-stabler / polling av varsler | Ja | Nei | Nei |
+| PR-hodereferanse på serversiden | Ja | Ja | Nei |
 
-## Hva hver forge kan gjøre
-
-Alle forger støtter kjerneflyten: å liste opp og åpne pull requests, lese differ, kommentere i linjen og på toppnivå, gjennomgå, slå sammen og lukke. GitLab kaller en pull request en **merge request**. Utover det er forgene forskjellige, og Control Center skjuler det en forge ikke kan gjøre:
-
-| Egenskap                          | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Samlede (ventende) gjennomganger  |   ✓    |   ✓    |     —     |
-| Be om endringer                   |   ✓    |   ✓    |     ✓     |
-| Be om ny gjennomgang              |   ✓    |   —    |     —     |
-| Løs kommentartråder               |   ✓    |   —    |     —     |
-| «Sett»-status per fil synkronisert |   ✓    |   —    |     —     |
-| Emoji-reaksjoner                  |   ✓    |   ✓    |     —     |
-| Team-/gruppereviewere             |   ✓    |   ✓    |     —     |
-| Foreslåtte reviewere              |   ✓    |   —    |     ✓     |
-| Utkast / klar for gjennomgang     |   ✓    |   ✓    |     —     |
-| Etiketter                         |   ✓    |   ✓    |     —     |
-| CI-resultater på en PR            |   ✓    |   ✓    |     ✓     |
-| Gå i dybden på steg/logger for en CI-jobb |   ✓    |   ✓    |     —     |
-| Kjør CI på nytt                   |   ✓    |   —    |     —     |
-| Løs sammenslåingskonflikter       |   ✓    |   —    |     —     |
-| Stablede pull requests            |   ✓    |   —    |     —     |
-| Maler for PR-beskrivelse          |   ✓    |   ✓    |     —     |
-| Polling av varsler                |   ✓    |   —    |     —     |
-| Rike brukerprofiler               |   ✓    |   ✓    |     —     |
-| PR-head-ref på serversiden        |   ✓    |   ✓    |     —     |
-
-Der en egenskap mangler, degraderes funksjonen på en ærlig måte:
-
-- **Sett-status** fungerer fortsatt, men bare på enheten der du satte den.
-- **Samlede gjennomganger** på Bitbucket publiseres kommentar for kommentar, så reviewerene ser dem komme enkeltvis i stedet for alle på én gang.
-- **Ingen PR-head-ref** på Bitbucket betyr at utsjekking av en pull request henter kildegrenen etter navn, noe som feiler når grenen er slettet.
-
-## Feilsøking
-
-### Bakgrunnsarbeid på et GitLab- eller Bitbucket-repo er satt på pause
-
-Repoet har ikke et automasjonstoken som kan lese det. En arbeidsområdeadministrator legger til et for repoet eller for hele arbeidsområdet; se [Legg til et automasjonstoken](#legg-til-et-automasjonstoken). Ditt eget personlige token opphever ikke pausen: bakgrunnsarbeid bruker aldri et medlems token.
-
-### Et GitLab- eller Bitbucket-token godtas, men senere forespørsler mislykkes
-
-Lagring sjekker kontoen bak tokenet, ikke dets omfang. Sjekk tokenets omfang og utløpsdato på forgen. For Bitbucket skriver du inn e-postadressen til Atlassian-kontoen din sammen med API-tokenet.
-
-### Et repo vil ikke registreres
-
-Registrering krever alle tre: stien ligger inne i et git-worktree, den har en `origin`-remote, og den remote-en peker på github.com, gitlab.com eller bitbucket.org. `origin` må også være repoet du kobler til, og en mappe utenfor arbeidsområdets egen lagring kan bare kobles til av serverens eier. Se [Legg til repoer i et arbeidsområde](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/).
-
-### Jeg har en tilgang, men arkivet sier at kontoen min ikke kan lese det
-
-Din egen kodevertskonto kan ikke lese det repoet, så koden forblir stengt for deg uansett hva arbeidsområdet gir. Logg inn hos kodeverten under **Kodehosting** ovenfor, eller få tilgang til repoet hos kodeverten.
-
-### «Kunne ikke bekrefte tilgangen din til kodehosteren»
-
-Kodeverten kunne ikke nås for å sjekke tilgangen din, så Control Center avviste i stedet for å gjette. Prøv igjen om en liten stund.
-
-### Et arkiv peker nå på et annet arkiv
-
-Repoet bak den stien er endret: det ble slettet og opprettet på nytt, eller flyttet og erstattet. Control Center sender det ingenting før en arbeidsområdeadministrator klikker **Koble til på nytt** på varselet eller repoets rad. En vanlig omdøping eller overføring følges av seg selv og viser aldri dette.
+Klikk på en GitHub-bruker- eller team-avatar for å åpne profilen og PR-historikken i arbeidsområdet (`/users/<login>`, `/teams/<org>/<team>`). Titellinjen viser også en statusbrikke når GitHub, Claude, OpenAI eller Kimi melder om driftsforstyrrelser.
 
 ## Relaterte guider
 
-- [Legg til repoer i et arbeidsområde](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/)
-- [Sett opp GitHub-integrasjon](/nb-NO/handbok/slik-gjor-du/github-integrasjon/)
-- [Gjennomgå og slå sammen en PR](/nb-NO/handbok/slik-gjor-du/gjennomga-og-sla-sammen-pr/)
-- [Prioriter innboksen din](/nb-NO/handbok/slik-gjor-du/prioriter-innboks/)
+- [Legg til repoer og søk i kode](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/)
+- [Gjennomgå og slå sammen pull requests](/nb-NO/handbok/slik-gjor-du/gjennomga-og-sla-sammen-pr/)
+- [Vær vert for Control Center Connect](/nb-NO/handbok/slik-gjor-du/kjor-connect-server/)
+
+## Beslektede konsepter
+
+- [Tillatelser, roller og SSO](/nb-NO/handbok/konsepter/autorisasjon/)
+- [Control Center Connect-referansen](/nb-NO/handbok/referanse/connect/)

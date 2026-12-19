@@ -1,98 +1,73 @@
 ---
-title: Adaugă repo-uri într-un spațiu de lucru
-description: Înregistrează checkout-uri Git într-un spațiu de lucru pentru ca agenții să poată lucra pe ele.
+title: Adaugă depozite și caută cod
+description: Înregistrează depozitele Git într-un spațiu de lucru, caută simboluri cu ajutorul grafului de cod și rulează refactorizări structurale sigure.
 slug: ro-RO/manual/ghiduri-practice/adauga-repo-uri
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Adăugarea unui depozit din folderele serverului necesită proprietarul serverului; eliminarea unuia necesită un administrator de spațiu de lucru. Depozitele sunt **limitate la spațiul de lucru**: același checkout înregistrat în două spații de lucru devine două depozite independente.
+Înregistrarea unui depozit îl face disponibil spațiilor, agenților, revizuirilor PR și grafului de cod. Depozitele aparțin unui singur spațiu de lucru — înregistrarea aceluiași folder în două spații de lucru creează două copii independente.
 
-## Înainte de a începe
+## Adaugă un depozit
 
-Un folder poate fi înregistrat doar dacă sunt îndeplinite toate cele trei condiții:
+Fiecare folder trebuie să se afle pe mașina serverului (în interiorul `--repo-roots`, implicit directorul home al utilizatorului serverului), să fie un **Git work tree** și să aibă un remote **`origin`** care indică spre `github.com`, `gitlab.com` sau `bitbucket.org`.
 
-1. Se află în interiorul unui **worktree git**.
-2. Acel worktree are un **remote `origin`**.
-3. Remote-ul `origin` indică spre o **forge suportată**: github.com, gitlab.com sau bitbucket.org.
+1. Deschide **Setări → Spațiu de lucru → Depozite** și apasă **Adaugă depozit**.
+2. Răsfoiește folderele serverului (checkout-urile sunt marcate), bifează unul sau mai multe depozite și înregistrează-le în lot.
+3. Trage rândurile pentru a stabili ordinea de afișare folosită în toată aplicația.
 
-Orice altceva este refuzat în momentul înregistrării, cu un mesaj explicit: „Folder is not inside a git work tree.”, „No `origin` remote configured for this repository.” sau „The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).”. Nu există un mod doar-local.
+Înregistrarea pornește automat indexarea codului. Apasă oricând **Indexează codul** pe un rând pentru a reindexa.
 
-Folderul trebuie să se afle și pe mașina care găzduiește `cc_server`, într-unul dintre directoarele `--repo-roots` ale acelui server. Această listă de permisiuni are ca valoare implicită directorul home al utilizatorului serverului, iar navigarea deasupra unei rădăcini este refuzată. Navigarea prin folderele serverului este oferită doar [proprietarului serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului), pentru că listează fișierele proprii ale mașinii. Ceilalți văd „Proprietarul serverului adaugă depozite din folderele serverului.” în locul butonului **Adaugă depozit**.
+:::note[Cine poate lega și șterge depozite]
+Legarea folderelor din afara spațiului de stocare propriu al spațiului de lucru necesită **proprietarul serverului**; administratorii spațiului de lucru pot lega folderele din spațiul lor de stocare și pot elimina depozite (ștergând indexul, permisiunile și tokenurile de automatizare stocate, fără a atinge fișierele de pe disc). Citirea codului necesită atât o permisiune de spațiu de lucru, cât și acces la forge cu propriul cont. Vezi [Permisiuni, roluri și SSO](/ro-RO/manual/concepte/autorizare/).
+:::
 
-Unde poate fi checkout-ul depinde de cine îl leagă:
+<details>
+<summary>Foldere importate, reconectare și erori frecvente</summary>
 
-- **În spațiul de stocare propriu al spațiului de lucru** de pe server: orice administrator al spațiului de lucru.
-- **Oriunde altundeva pe discul serverului**: doar [proprietarul serverului](/ro-RO/manual/concepte/autorizare/#proprietarul-serverului), pentru că doar el poate indica serverul spre fișierele proprii ale mașinii. Ceilalți văd „Doar proprietarul serverului poate lega un folder din afara spațiului de stocare al acestui spațiu de lucru.”
-- **Folderul de date al serverului**, sau orice se află în el: niciodată.
+- **Foldere externe neconfirmate:** spațiile de lucru importate afișează **Confirmă** / **Confirmă toate** pentru proprietarul serverului înainte ca acele foldere să fie deschise sau indexate.
+- **Depozite redenumite sau transferate:** legăturile urmăresc ID-urile permanente ale forge-ului și se actualizează automat. Dacă un depozit a fost șters și înlocuit cu unul diferit, traficul se oprește până când un administrator apasă **Reconectează**.
+- **„Nu există nimic la această cale”** / **„Acest folder nu poate fi folosit”**: mută sau restaurează folderul ori elimină-l și adaugă-l din nou.
+- **„Nu am putut confirma accesul tău la forge”**: eroare temporară a forge-ului; reîncearcă peste puțin timp.
 
-`origin` al checkout-ului trebuie să fie chiar repo-ul pe care îl legi. Un folder a cărui `origin` numește alt repo este refuzat cu „Originea acestui folder indică un alt depozit.”
+</details>
 
-Trebuie, de asemenea, să fii autentificat la forge-ul repo-ului, iar contul tău propriu trebuie să poată vedea repo-ul.
+## Caută cod cu graful de cod
 
-## Înregistrează un checkout
+Graful de cod analizează simbolurile și muchiile de apel din **20 de limbaje** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB și Ada), ignorând fișierele `.gitignore` și codul Dart generat. Instalează modelul de embeddings din **Setări → Server → Mentenanță → Căutare semantică** pentru căutarea după sens (altfel, căutarea se face doar după cuvinte-cheie).
 
-1. Deschide **Setări → Spațiu de lucru → Depozite**.
-2. Apasă **Adaugă depozit**. Dialogul navighează prin sistemul de fișiere al **serverului**, nu prin al tău.
-3. Navighează în interiorul rădăcinilor configurate ale serverului. Folderele care sunt checkout-uri git sunt marcate.
-4. Bifează oricâte dintre ele. Selecția persistă în timp ce navighezi, așa că poți aduna checkout-uri din mai multe foldere.
-5. Înregistrează-le într-un singur lot.
+Aceste instrumente le folosești cerând unui agent:
 
-O alegere eșuată nu elimină niciodată restul lotului; fiecare cale refuzată arată propria eroare.
+| Instrument | Ce face |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Găsește simboluri folosind căutarea `hybrid` (implicită), `keyword` sau `semantic` |
+| `code_symbol(workspace_id, repo_id, name)` | Caută un nume exact de simbol |
+| `code_callers(workspace_id, symbol_id, limit?)` | Listează simbolurile care apelează acest simbol |
+| `code_callees(workspace_id, symbol_id, limit?)` | Listează simbolurile de care depinde acesta |
+| `code_impact(workspace_id, symbol_id, depth?)` | Arată tot ce este afectat de modificarea unui simbol (`depth` 1–6, implicit 2) |
 
-Înregistrarea unui checkout pornește indexarea lui pentru graful de cod. Butonul **Indexează codul** de pe fiecare rând rulează din nou indexatorul, cu progres și un control de anulare cât timp rulează. Vezi [Caută în cod cu graful de cod](/ro-RO/manual/ghiduri-practice/cautare-cod/).
+Copia fiecărui spațiu este indexată separat în fundal, iar rezultatele vechi provenite din fișiere șterse sunt filtrate automat.
 
-Trage de mânerul unui rând ca să reordonezi lista; fiecare listă de depozite din aplicație urmează această ordine.
+## Refactorizează structural (`ast_grep` și `ast_edit`)
 
-## Foldere pe care serverul nu le folosește încă
+Pentru migrări largi de cod sau de API-uri, agenții potrivesc codul după forma sintactică, nu după text (ignorând șirurile și comentariile), în aceleași 20 de limbaje:
 
-Un depozit al cărui folder se află în afara spațiului de stocare al spațiului de lucru și pe care proprietarul serverului nu l-a legat, cum este unul dintr-un spațiu de lucru importat, afișează „Acest folder este în afara spațiului de stocare al spațiului de lucru. Confirmă că acest server îl poate folosi.” sub rândul lui. Până când proprietarul serverului apasă **Confirmă** pe rând (sau **Confirmă toate** deasupra listei), depozitul rămâne listat, dar nu este deschis, pregătit sau indexat. La fel se întâmplă când o legătură simbolică a mutat checkout-ul în altă parte. Dacă nu ești proprietarul, cere-i acestuia.
+1. **Caută mai întâi:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` potrivește un singur nod AST (numele repetate trebuie să corespundă unui cod identic).
+   - `$$$NAME` potrivește o secvență de noduri-frate (argumente sau instrucțiuni).
+   - `$_` potrivește orice, anonim.
+2. **Pregătește o rescriere:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` returnează o propunere cu `edit_id` și fișierele atinse, fără a edita discul.
+3. **Acceptă sau renunță:** `resolve(edit_id: "edit_1", action: "accept")` (totul sau nimic — dacă vreun fișier s-a schimbat de la pregătire, întreaga editare este refuzată și trebuie reluată).
+4. **Verifică cu compilatorul:** `lsp(action: "diagnostics", file: "*")` rulează verificatorul proiectului (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Corectează legătura GitHub
-
-Pictograma de legătură de pe un rând editează proprietarul GitHub al depozitului și numele depozitului. Rareori ai nevoie de ea: o legătură urmează identificatorul permanent al depozitului de pe forge, așa că o redenumire sau un transfer sunt urmate automat. Schimbarea depozitului de pe forge către care indică o legătură necesită un administrator de spațiu de lucru, verificat pe forge cu propria autentificare a administratorului.
-
-Dacă ulterior calea numește un depozit **diferit** (originalul a fost șters și recreat, sau mutat și înlocuit cu altul), Control Center nu îi mai trimite nimic: niciun token, push, comentariu sau cerere, inclusiv revizuirile și îmbinările tale. Rândul și pull request-urile depozitului afișează „_repo_ indică acum către un alt depozit” până când un administrator de spațiu de lucru apasă **Reconectează**.
-
-## Cine poate deschide codul
-
-Un grant de repo nu deschide singur fișierele unui repo. Ca să deschidă fișiere, diff-uri, căutare sau un terminal pentru el, un membru are nevoie de grantul Control Center, iar autentificarea lui proprie la forge trebuie să poată citi repo-ul. Administratorii spațiului de lucru nu sunt scutiți de asta; proprietarul serverului este. Vezi [Codul urmează forge-ul](/ro-RO/manual/concepte/autorizare/#codul-urmează-forge-ul).
-
-Aceeași regulă decide cine poate deschide un spațiu care folosește depozitul. Vezi [Spațiile urmează depozitele lor](/ro-RO/manual/concepte/autorizare/#spațiile-urmează-repository-urile-lor). Pentru a acorda depozite unui membru, vezi [Invită și administrează membrii](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/).
-
-## Elimină un repo
-
-1. Deschide **Setări → Spațiu de lucru → Depozite**.
-2. Apasă pictograma coșului de gunoi de pe rând.
-3. Confirmă „Elimini depozitul din spațiul de lucru?”
-
-Checkout-ul de pe disc nu este atins. Eliminarea unui depozit necesită un administrator de spațiu de lucru. Ea șterge indexul de cod al depozitului, acordarea fiecărui membru asupra lui și credențialele forge stocate pentru el, cum ar fi un token de automatizare GitLab sau Bitbucket. Același checkout înregistrat în alt spațiu de lucru nu este afectat.
-
-## Depanare
-
-### Am un grant, dar repo-ul spune că nu îl poate citi contul meu
-
-Contul tău de forge nu poate citi repo-ul, așa că Control Center îți ține codul departe, chiar dacă spațiul de lucru ți l-a acordat. Autentifică-te în forge din **Setări → Tu → Profil → Găzduire de cod** dacă nu ai făcut-o, sau cere proprietarului repo-ului de pe forge acces. Repo-ul se deschide imediat ce contul tău de forge îl poate citi.
-
-### „Nu mai există nimic la această cale de pe server”
-
-Folderul a fost mutat sau șters de pe mașina serverului. Pune-l la loc sau cere unui administrator al spațiului de lucru să elimine repo-ul cu **Elimină** din notificare și să-l adauge din nou din folderul lui actual.
-
-### „Acest folder nu poate fi folosit ca depozit”
-
-Folderul stocat este folderul de date al serverului, ceva din interiorul lui sau chiar folderul de spațiu de stocare al spațiului de lucru. Niciunul dintre acestea nu poate fi un repo. Un administrator al spațiului de lucru îl elimină cu **Elimină** din notificare, apoi adaugă repo-ul din folderul real al checkout-ului.
-
-### „Nu s-a putut confirma accesul tău la forge”
-
-Control Center nu a putut ajunge la forge ca să verifice că și contul tău poate citi repo-ul, așa că a refuzat în loc să ghicească. Încearcă din nou peste puțin.
+Folosește `lsp_rename` pentru redenumiri de simboluri care țin cont de referințe, `search`/`search_files` pentru șiruri simple sau nume de fișiere și `code_impact` pentru raza de impact.
 
 ## Ghiduri conexe
 
-- [Caută cod cu graful de cod](/ro-RO/manual/ghiduri-practice/cautare-cod/)
-- [Invită și administrează membrii](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/)
-- [Rulează agenți în paralel](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
-- [Configurează integrarea GitHub](/ro-RO/manual/ghiduri-practice/integrare-github/)
-- [Primul tău spațiu de lucru](/ro-RO/manual/tutoriale/primul-spatiu-de-lucru/)
+- [Membri și accesul la spațiul de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/)
+- [Rulează agenți în paralel și împreună](/ro-RO/manual/ghiduri-practice/agenti-in-paralel/)
+- [Conectează clienții și serverele MCP](/ro-RO/manual/ghiduri-practice/server-mcp/)
 
 ## Concepte conexe
 
-- [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/)
+- [Memorie și inteligență de cod](/ro-RO/manual/concepte/memorie-si-cunostinte/)
+- [Spații de lucru și multiplayer](/ro-RO/manual/concepte/spatii-de-lucru/)

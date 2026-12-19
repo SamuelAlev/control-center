@@ -1,79 +1,48 @@
 ---
 title: Bangun pipeline pertama Anda
-description: Buat pipeline, berikan ruang dan langkah agen, lalu mulai sebuah eksekusi.
+description: Buat alur kerja dua langkah sederhana, simpan, dan jalankan secara manual.
 slug: id-ID/panduan-pengguna/tutorial/pipeline-pertama
-sourceHash: 99815c9285e5783b13e18d6a8d171fb56669ecbd
+sourceHash: 6a9e6ecb60c10e53c973eba87814d879c183fc13
 ---
 
-## Apa yang akan Anda bangun
+import { Steps } from '@astrojs/starlight/components';
 
-Pada akhir tutorial ini, Anda akan memiliki:
+**Yang akan Anda bangun:** alur kerja tersimpan yang membuka percakapan di repositori Anda dan menjalankan pemeriksaan kualitas kode oleh agen setiap kali Anda memicunya.
 
-- Pipeline tersimpan yang membuka percakapan pada salah satu repositori Anda dan mengirim agen ke dalamnya
-- Satu eksekusi yang selesai, dengan pekerjaan agen terlihat langkah demi langkah
+**Prasyarat:** [Kirim agen pertama Anda](/id-ID/panduan-pengguna/tutorial/agen-pertama/) sudah selesai, dengan agen yang sudah dikonfigurasi dan repositori terdaftar.
 
-Prasyarat: [Kirim agen pertama Anda](/id-ID/panduan-pengguna/tutorial/agen-pertama/) sudah selesai, sehingga Anda memiliki agen dengan adapter dan model, serta repositori yang tertaut ke ruang kerja.
+<Steps>
 
-## Langkah 1: Buat pipeline
+1. **Buat pipeline**
 
-1. Buka **Pengaturan → Ruang kerja → Pipeline**
-2. Klik **Pipeline baru**
-3. Tekan **Ganti nama** (ikon pensil di samping judul) dan beri nama `code_quality_check`
+   Buka **Pengaturan → Ruang kerja → Pipeline**, klik **Pipeline baru**, klik ikon pensil (**Ganti nama**), dan beri nama `code_quality_check`.
 
-**Titik pemeriksaan.** Kanvas memuat satu pemicu **Run manual**. Pemicu itu sudah aktif, sehingga pipeline dapat dimulai secara manual.
+   Kanvas dimulai dengan pemicu **Run manual** yang sudah aktif.
 
-## Langkah 2: Buka percakapan
+2. **Tambahkan langkah Open conversation**
 
-Langkah agen bekerja di ruang yang lebih dulu dibuka oleh eksekusi.
+   Seret **Open conversation** dari **Pustaka node** ke kanvas, dan hubungkan port output **Run manual** ke sana. Pilih node, pilih repo Anda di bawah **Repositori yang akan diklon**, dan masukkan branch default-nya (seperti `main`) di **Branch (default)**.
 
-1. Seret **Open conversation** dari **Pustaka node** ke kanvas
-2. Seret dari port output di tepi kanan **Run manual** ke node baru
-3. Pilih **Open conversation** lalu, di bawah **Repositori yang akan diklon**, pilih repositori Anda dan ketik cabang default-nya, misalnya `main`, di **Branch (default)**
+3. **Tambahkan langkah Custom prompt**
 
-**Titik pemeriksaan.** Sebuah kabel mengalir dari **Run manual** ke **Open conversation**.
+   Seret **Custom prompt** ke kanvas dan hubungkan **Open conversation** ke sana. Pilih node dan atur:
+   - **Agen:** agen Anda dari tutorial sebelumnya
+   - **Templat prompt:** `Review the code in this repository for quality issues. List what you find.`
 
-## Langkah 3: Tambahkan langkah agen
+4. **Simpan**
 
-1. Seret **Custom prompt** ke kanvas
-2. Seret dari port output **Open conversation** ke node tersebut
-3. Pilih **Custom prompt** lalu atur:
-   - **Agen**: agen Anda dari tutorial sebelumnya
-   - **Template prompt**: "Tinjau kode di repositori ini untuk masalah kualitas. Daftarkan apa yang Anda temukan."
+   Klik **Simpan** di header. Label **Perubahan belum disimpan** menghilang.
 
-**Titik pemeriksaan.** Bidang **Space** pada node menampilkan **Dibuka oleh Open conversation**.
+5. **Jalankan dan pantau**
 
-## Langkah 4: Simpan
+   Klik **Pipeline** di bilah sisi, klik **Jalankan pipeline**, pilih `code_quality_check`, lalu klik **Jalankan pipeline** pada formulir.
 
-Tekan **Simpan** di header editor.
+   Klik langkah **Custom prompt** pada grafik run untuk memantau **Aktivitas agen** secara langsung dan membaca **Output** akhir setelah selesai.
 
-**Titik pemeriksaan.** Keterangan **Perubahan belum disimpan** menghilang.
-
-## Langkah 5: Jalankan
-
-1. Klik **Pipeline** di bilah sisi
-2. Klik **Jalankan pipeline** di header
-3. Pilih `code_quality_check` di bilah kiri
-4. Klik **Jalankan pipeline** di formulir — pipeline Anda tidak mendeklarasikan input, jadi tidak ada yang perlu diisi
-
-**Titik pemeriksaan.** Toast mengonfirmasi bahwa eksekusi dimulai dan Control Center membuka detail eksekusi.
-
-## Langkah 6: Pantau agen
-
-Klik langkah **Custom prompt** pada grafik untuk membuka panelnya:
-
-- **Aktivitas agen** menampilkan eksekusi agen, dengan transkrip langsung tentang apa yang dibaca dan ditulisnya
-- **Output** memuat apa yang dikirimkannya setelah selesai
-
-**Titik pemeriksaan.** Setiap langkah berstatus selesai dan output langkah memuat tinjauan dari agen.
+</Steps>
 
 ## Rekap
 
-Anda membuat pipeline, memberinya ruang di repositori Anda, menambahkan langkah agen, menyimpannya, memulai eksekusi, dan memantau agen bekerja.
+Anda telah membangun, menyimpan, dan menjalankan alur kerja yang dapat diulang. Pipeline yang lebih besar menambahkan cabang, langkah paralel, perulangan, dan gerbang persetujuan manusia, semuanya mengikuti pola langkah-dan-hubungkan yang sama.
 
-Pipeline bisa jauh lebih besar dari ini — router bersyarat, cabang paralel, node join, fan-out for-each, gerbang manusia — tetapi bentuknya tidak pernah berubah: langkah-langkah dalam sebuah DAG, yang meneruskan state.
-
-**Berikutnya:** [Jembatani Slack ke ruang kerja Anda](/id-ID/panduan-pengguna/tutorial/jembatan-chat-pertama/), tutorial terakhir dalam rangkaian ini.
-
-- [Siapkan pemicu pipeline](/id-ID/panduan-pengguna/panduan-praktis/pemicu-pipeline/) untuk memulai pipeline dari peristiwa atau jadwal
-- [Pipeline dan otomatisasi](/id-ID/panduan-pengguna/konsep/pipeline/) untuk model di baliknya
-- [Jenis langkah pipeline](/id-ID/panduan-pengguna/referensi/langkah-pipeline/) untuk setiap jenis langkah
+**Berikutnya:** jelajahi [Panduan](/id-ID/panduan-pengguna/panduan-praktis/) untuk tugas sehari-hari, atau lihat [Pipeline dan pemicu](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/) untuk menjalankan pipeline secara otomatis pada jadwal dan peristiwa.

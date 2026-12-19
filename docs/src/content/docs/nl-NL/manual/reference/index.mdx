@@ -1,38 +1,27 @@
 ---
 title: Referentie
-description: Complete, feitelijke catalogi — routes, tools, gebeurtenissen, sneltoetsen, enums en termen.
+description: Beknopte opzoektabellen voor commando’s, sneltoetsen, routes, tools, configuratie, CLI-vlaggen, sandboxes, Connect, analyse en termen.
 slug: nl-NL/handleiding/referentie
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-Referentiepagina's beschrijven **wat er is**, uitputtend en zonder commentaar. Gebruik
-ze om iets op te zoeken wanneer je al weet wat je zoekt: een exacte toolnaam,
-een stapsoort, een statusovergang, een route, een sneltoets.
+Gebruik deze pagina’s om een exact commando, een vlag, een toolnaam, een gebeurtenis, een route of een limiet op te zoeken. Voor uitleg, zie [Concepten](/nl-NL/handleiding/concepten/); voor stapsgewijze handleidingen, zie [Handleidingen](/nl-NL/handleiding/gidsen/).
 
-## Het productoppervlak
+## Dagelijks opzoeken
 
-- [MCP-tools](/nl-NL/handleiding/referentie/mcp-tools/) — elke tool die de MCP-server registreert, per familie
-- [Ingebouwde agenttools](/nl-NL/handleiding/referentie/agenttools/): de tools die de ingebouwde harness een agent geeft, met elke operatie en de argumenten ervan
-- [Slash-commando’s](/nl-NL/handleiding/referentie/slash-commandos/) — ingebouwde composer-commando’s, `/skill:` en gebruikerscommando’s
-- [Routekaart](/nl-NL/handleiding/referentie/routekaart/) — elk scherm en de URL waarmee je het bereikt
-- [Sneltoetsen](/nl-NL/handleiding/referentie/sneltoetsen/) — het volledige register van toetscombinaties
-- [Domeingebeurtenissen](/nl-NL/handleiding/referentie/domeingebeurtenissen/) — de gebeurtenissen die een pipeline kunnen starten en wat elk van hen meedraagt
-- [Rigs](/nl-NL/handleiding/referentie/rigs/) — elk rig-oppervlak, actiewerkwoord, levenscyclusstatus, poort en standaardwaarde
-- [Omgevingsdefinitie](/nl-NL/handleiding/referentie/omgevingen/) — elk veld, elke componentsoort, elke exitcode en limiet van een omgeving
+- [Slash-commando’s, sneltoetsen en routes](/nl-NL/handleiding/referentie/slash-commandos/) — composercommando’s, sneltoetsbindingen, toegankelijkheid en app-URL’s
+- [Woordenlijst](/nl-NL/handleiding/referentie/woordenlijst/) — gewone-taaldefinities van Control Center-termen
 
-## Configuratie
+## Tools en configuratie
 
-- [Agentconfiguratie](/nl-NL/handleiding/referentie/agentconfiguratie/) — elk veld op een agent en wat het leest
-- [Pipeline-stapsoorten](/nl-NL/handleiding/referentie/pipeline-stappen/) — stapsoorten, body-sleutels, configuratie en resultaten
-- [`cc_server` CLI](/nl-NL/handleiding/referentie/cc-server-cli/) — elke flag, omgevingsvariabele, subcommando en pad in de datadirectory
-- [Control Center Connect](/nl-NL/handleiding/referentie/connect/) — wat Connect ziet, zijn modi, installatie-identiteit, zegels en statuscodes
-- [Backup, export en import](/nl-NL/handleiding/referentie/backup/) — de indeling van de snapshot, elke back-upbewerking en overdrachtsroute
-- [Sandboxbackends](/nl-NL/handleiding/referentie/sandboxbackends/) — de uitvoeringsbackends en hun beschikbaarheid
-- [SSO-configuratie](/nl-NL/handleiding/referentie/sso/) — endpoints, bewerkingen en foutcodes
-- [Chatbrug](/nl-NL/handleiding/referentie/chatbrug/) — providers, opdrachten, inloggegevens en bewerkingen
-- [Gebruiksstatistieken](/nl-NL/handleiding/referentie/gebruiksstatistieken/) — de opt-inschakelaar, elke gebeurtenis en eigenschap, en wat nooit wordt verzonden
+- [MCP- en ingebouwde agenttools](/nl-NL/handleiding/referentie/mcp-tools/) — het volledige MCP-register plus de ingebouwde tools van de harness
+- [Agentconfiguratie en levenscyclus van tickets](/nl-NL/handleiding/referentie/agentconfiguratie/) — agentvelden, `.agents/harness.json`, live statussen en ticketovergangen
+- [Pipelinestappen en domeingebeurtenissen](/nl-NL/handleiding/referentie/pipeline-stappen/) — knooptypen, bodies, voorwaarden, triggers en gebeurtenispayloads
+- [Omgevingen en rigs](/nl-NL/handleiding/referentie/omgevingen/) — JSON-schema van omgevingen, componenttypen, variabelen, rigoppervlakken en poorten
 
-## Modellen
+## Server, beveiliging en integraties
 
-- [Ticketlevenscyclus](/nl-NL/handleiding/referentie/ticketlevenscyclus/) — statussen, overgangen en de workflow-engine
-- [Verklarende woordenlijst](/nl-NL/handleiding/referentie/woordenlijst/) — het domeinvocabulaire dat in de hele handleiding wordt gebruikt
+- [`cc_server`-CLI en back-ups](/nl-NL/handleiding/referentie/cc-server-cli/) — CLI-vlaggen, omgevingsvariabelen, subcommando’s, gegevenslay-out en validatie van back-ups
+- [Sandboxes, SSO en chatbrug](/nl-NL/handleiding/referentie/sandboxbackends/) — OS-sandboxbackends, SAML/OIDC/SCIM-eindpunten en -fouten, en Slack-app-scopes
+- [Control Center Connect](/nl-NL/handleiding/referentie/connect/) — Connect-architectuur, configuratievariabelen, zegels en beveiligingsgebeurtenissen
+- [Gebruiksstatistieken](/nl-NL/handleiding/referentie/gebruiksstatistieken/) — de opt-inschakelaar, gebeurtenissen, eigenschappen en wat nooit wordt verzonden

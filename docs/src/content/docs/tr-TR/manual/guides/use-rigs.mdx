@@ -1,137 +1,62 @@
 ---
-title: Bir ajana test için makine verme
-description: Bir ajana atılabilir bir tarayıcı, masaüstü, Android emülatörü ya da iOS Simülatörü verin — canlı izlenir ve denetimini devralabilirsiniz.
+title: Tek kullanımlık makinelerde test etme (Rig'ler)
+description: Ajanlara atılabilir bir tarayıcı, Linux masaüstü, Android emülatörü, iOS Simülatörü veya terminal VM'i verin — canlı izlenir ve denetimini devralabilirsiniz.
 slug: tr-TR/kilavuz/nasil-yapilir/rig-kullanma
-sourceHash: 7672492526ed4817a80a1618af13cdcd1f43291e
+sourceHash: 955f7ebad2aab5faca958418f1e3bb966f240305
 ---
 
-**Rig**, bir ajanın gerçekten bir şeyi denemesi gerektiğinde açtığı, işi bitince atılan bir makinedir: bir sayfa yüklemek, bir masaüstü uygulamasında tıklamak, bir telefonda gezinmek. Çalışmasını gerçek zamanlı izleyebilir ve istediğiniz an denetimi devralabilirsiniz. Rig'lerin neden bu şekilde kurulduğu [Rig'ler ve kapsüller](/tr-TR/kilavuz/kavramlar/rigler/) sayfasında anlatılır.
+Bir **Rig**, bir ajanın yazılımı gerçekten test etmek için açtığı tek kullanımlık bir makinedir: bir web uygulamasını yükler, bir masaüstü arayüzünde tıklar ya da bir mobil derlemede dokunarak gezinir. İstediğiniz zaman canlı izleyebilir ve kontrolü devralabilirsiniz.
 
-## Bir kez kurun
+## Tek seferlik kurulum
 
-Rig'ler `cc_server`'ı barındıran makinede çalışır: baktığınız makinede değil, aynı makinede. **Ayarlar → Sunucu → Rigs**, sunucunuzun başlatabileceği şeyleri ve şu anda çalışan her makineyi gösterir.
+Rig'ler `cc_server`'ı barındıran makinede çalışır. Kullanılabilirliği ve çalışan makineleri **Ayarlar → Sunucu → Rigs** altında kontrol edin.
 
-| Yüzey | Çalıştığı yer | Kurulum |
-|---|---|---|
-| **Terminal (VM)** | Sabitlenmiş bir Ubuntu imajı önyükleyen bir microVM | Yok — imaj ilk kullanımda otomatik olarak indirilir |
-| **Tarayıcı (VM)** | İlk kullanımda Chromium, Firefox veya WebKit kurulan sabitlenmiş bir Debian imajı önyükleyen bir microVM | Yok — aynı |
-| **Bilgisayar (VM)** | Chromium, Firefox, WebKit ve GitHub tarafından barındırılan bir runner CLI temeliyle gelen bir Linux masaüstü imajına sahip QEMU | QEMU'yu kurun (`brew install qemu`), ardından **Ayarlar → Sunucu → Rigs** altında bir masaüstü imajını **İndir** veya **İçe aktar** ile ekleyin |
-| **Android** | Google'ın Android emülatörü | Android SDK'yı kurun, bir AVD oluşturun ve başlatın (aşağıda) |
-| **iOS Simülatörü** | Sunucu Mac'inde CoreSimulator | Xcode'u ve istenen iOS çalışma zamanını kurun, ardından **Ayarlar → Sunucu → Rigs** altından otomasyon köprüsünü kurun |
+| Makine | Çalıştığı yer | Kurulum |
+| --- | --- | --- |
+| **Terminal (VM)** | Ubuntu microVM | Yok (ilk kullanımda otomatik indirilir) |
+| **Tarayıcı (VM)** | Debian microVM (Chromium, Firefox, WebKit) | Yok (ilk kullanımda otomatik indirilir) |
+| **Bilgisayar (VM)** | QEMU Linux masaüstü | `brew install qemu`, ardından Rigs ayarlarında bir imajı **İndir** veya **İçe aktar** |
+| **Android** | Android emülatörü | Android SDK'yı kurun, bir AVD oluşturup başlatın (gerekirse `ANDROID_HOME` değerini dışa aktarın) |
+| **iOS Simülatörü** | CoreSimulator (macOS) | Xcode ve çalışma zamanını kurun, ardından **iOS otomasyon köprüsünü yükle**'ye tıklayın |
 
-Her türün ilk başlatılışında imajı indirilir; sonraki makineler saniyeler içinde açılır.
+## Bir makineyi açın ve kullanın
 
-**Android** için Android Studio'yu (ya da komut satırı SDK araçlarını) kurun, **Device Manager** içinde bir sanal cihaz ekleyin ve başlatın. Rigs sayfası o zaman Android'in kullanılabilir olduğunu bildirir ya da hangi adımın eksik olduğunu söyler. `cc_server`'ı SDK'yı göremeyen bir kabuktan başlatıyorsanız, SDK'yı dışa aktarın:
+1. Bir alanda ya da PR sayfasında düzenleyicinin `+` menüsünü açın → **Makineler**.
+2. **Bilgisayar**, **Chromium**, **Firefox**, **WebKit**, **Android**, **iOS Simülatörü** veya **Terminal** seçin.
+3. **Makineyi başlat**'a tıklayın.
 
-```sh
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-```
+Sekmeler düzen geri yüklemesinde asla otomatik başlamaz. Bir sekmeyi kapatmak, çalışmaya devam edip etmeyeceğinizi ya da kapatılıp kapatılmayacağını sorar. Varsayılan tarayıcı, Android veya iOS sekmesi makineyi `browser_use`, `mobile_use` ve `ios_use` ile paylaşır (ek sekmeler ayrı karşılaştırma makineleri açar). Ajanlardan `.apk` veya simülatör `.app` derlemelerini doğrudan çalışma ağacından yüklemelerini isteyin.
 
-**iOS** için sunucunun macOS üzerinde, Xcode ve bir iOS Simulator çalışma zamanı kurulu olarak çalışması gerekir. Sunucu sahibi olarak Rigs sayfasında **iOS otomasyon köprüsünü yükle** düğmesine basın.
+Kontrolü siz tutarken (**Kontrol sizde**) ajanlar yine ekran görüntüsü alabilir, ancak değiştiren eylemler reddedilir. İşiniz bittiğinde **Makineyi durdur**'a tıklayın.
 
-## Bir makine açın
+:::note[Kimler izleyebilir ve sürebilir]
+İzlemek bir alanın depolarına okuma erişimi gerektirir; sürmek yazma erişimi gerektirir (yalnızca okuma yetkisi olan üyeler **Yalnızca izleme** görür). Kişisel terminal makineleri ya da kendi forge oturum açmalarınızı taşıyan makineler yalnızca sizin (ve sizin adınıza çalışan çalıştırmaların) sürebileceği makinelerdir.
+:::
 
-1. Bir alanda ya da bir PR sayfasında düzenleyicinin `+` menüsünü açın.
-2. **Makineler** altında **Bilgisayar**, **Chromium**, **Firefox**, **WebKit**, **Android** ya da **iOS Simülatörü** seçeneğini seçin.
-3. **Makineyi başlat** düğmesine basın. Sekme her başlatma aşamasını gösterir.
+## Pano ve dosyalar
 
-Sekme konuşmaya kapsamlanır ve ajan aracı da öyledir. Bir Chromium, Firefox veya
-WebKit sekmesi ile `browser_use`, Android ile `mobile_use`, iOS Simülatörü ile
-`ios_use` aynı varsayılan makineyi adresler. Ek arayüz yuvaları ayrı
-karşılaştırma makineleridir; ajan araçları her zaman varsayılanı kullanır.
+- **Kopyala / yapıştır:** macOS'te `Cmd+C`/`Cmd+V` kullanın (`Ctrl+C` hâlâ kabuklara kesme gönderir) ya da Windows/Linux'ta `Ctrl+C`/`Ctrl+V` kullanın. İçeri yapıştırmaya varsayılan olarak izin verilir; dışarı kopyalama onay ister (10 dakikalık izin ya da **Ayarlar → Sunucu → Rigs → Pano erişimi** altında **Her zaman izin ver**).
+- **Dosyaları içeri sürükleyin:** Tarayıcı (VM) gerçek bir sayfa bırakma işlemi iletir; Bilgisayar (VM) `~/Drops` klasörüne kaydeder ve yolları kopyalar; terminaller dosyayı (ya da yapıştırılan görüntüyü) kopyalar ve yolunu yazar.
+- **Dosyaları dışarı sürükleyin:** Bilgisayar (VM) üzerinden çalışır (tuvalin dışına sürükleyerek ya da dosya yöneticisinde kopyalayarak).
 
-Bir mobil derlemeyi test etmek için ajandan onu yüklemesini isteyin: `mobile_use` bir `.apk` dosyasını, `ios_use` ise bir simülatör `.app` dizinini alır; ikisi de worktree'den alınır.
+## Ağ erişimi ve özel imajlar
 
-Bir rig sekmesi, düzeniniz geri yüklendiğinde bile, kendi başına bir makineyi asla başlatmaz. Sekmeyi kapattığınızda makinenin çalışmaya devam edip etmeyeceği ya da kapatılıp kapatılmayacağı sorulur.
+- **Tarayıcı çıkışı:** tarayıcı VM'leri varsayılan olarak yalnızca ürün sitesine erişir. Çalışma alanı yöneticileri, hazırlık ana makinelerini (`api.example.com`, `*.example.com`) **Ayarlar → Sunucu → Rigs → Tarayıcı çıkışı (bu çalışma alanı)** altında izin listesine ekleyebilir.
+- **Tüm ana makinelere izin ver:** sunucu sahibi, bir rig üzerindeki kalkan simgesine tıklayarak **Site izinleri → Tüm ana makinelere izin ver → Kısıtsız yeniden başlat** seçeneğini kullanabilir (işlenmemiş konuk durumu silinir).
+- **Özel imajlar:** yöneticiler, özet değeriyle sabitlenmiş Docker Hub veya GHCR referanslarını (`@sha256:…`) kullanarak **Özel imajlar (bu çalışma alanı)** altında Terminal (VM) ve Chromium Browser (VM) imajlarını geçersiz kılabilir.
 
-## Makineyi yönetin
+## Terminal (VM) ve yaşam döngüsü
 
-Tuval, başka biri özel denetimi elinde tutmadığı sürece — ya da o kilidi siz tutuyorsanız — yazmanıza ve tıklamanıza açıktır. Bu kilidi elinizde tuttuğunuz sürece durum etiketi **Kontrol sizde** yazar; ajan yine de ekran görüntüsü alabilir, sunucu ise onun değiştirici eylemlerini reddeder. Yaptığınız her şey adınıza kaydedilir.
+Kapalı terminaller **Kapalı VM** rozeti gösterir, ana makine erişimini engeller, dış ağı varsayılan olarak reddeder, `git push` işlemine yalnızca sizin açtığınız terminallerde izin verir (ajan rig'leri yalnızca getirir) ve istenirse konuk commit'lerini dalınızı taşımadan `refs/rigs/<id>/*` altına geri aktarır.
 
-İşiniz bittiğinde **Makineyi durdur** düğmesine basın.
-
-### Kimler izleyebilir, kimler yönetebilir
-
-Alanda açılan bir makine, alanın kendisinin yaptığı gibi o alanın depolarını izler
-(bkz. [Alanlar depolarını izler](/tr-TR/kilavuz/kavramlar/yetkilendirme/#alanlar-depolarını-izler)):
-
-- **İzlemek** alana okuma erişimi gerektirir: alanın sunduğu her depo üzerinde okuma
-  izni ve kod barındırıcı oturum açmanızın her birini okuyabilmesi. İzlemek; makine
-  listesini, ekranı, sesi, tarayıcının durumunu, portlarını ve panosunu ile dosyalarını
-  okumayı kapsar.
-- **Yönetmek** bu depolarda ayrıca bir [yazma izni](/tr-TR/kilavuz/kavramlar/yetkilendirme/#kodu-değiştirmek-yazma-izni-gerektirir)
-  gerektirir. Yönetmek; alanda bir makine açmayı, yazmayı ve tıklamayı, kontrolü almayı,
-  makineyi başlatmayı, durdurmayı ve kapatmayı, portlarını yönlendirmeyi, panosuna
-  yazmayı, üzerine dosya bırakmayı ve mikrofonu kullanmayı kapsar.
-
-Yalnızca okuma erişimiyle makine **Yalnızca izleme** gösterir. Hiçbir alana ait olmayan bir makine hiçbir worktree'ye erişmez ve çalışma alanının her üyesi onu izleyebilir ve yönetebilir.
-
-Kendi oturum açmalarını taşıyan bir makine, o kişinin sürebileceği makinedir: kendi terminal makinesi ya da ağ erişimi bir kod barındırıcıya ulaşan, onun için açılmış herhangi bir makine. Yalnızca o kişi ve yalnızca onun adına hareket eden ajan çalıştırmaları onu sürebilir. Çalışma alanı yöneticileri ve sunucu sahibi bunu geçersiz kılmaz. Alanın kabul ettiği diğerleri onu hâlâ izleyebilir. Başkasının terminal makinesi size hiç görünmez, tıpkı onların terminal oturumları gibi.
-
-## İçeri ve dışarı taşıma
-
-**Kopyala ve yapıştır.** Tuvalin üzerindeyken kopyalama kısayoluna basın; makinenin kopyaladığı şey (metin, bir görüntü, bir dosya listesi) panonuza düşer. Yapıştırma ise sizinkini ters yönde gönderir. macOS'te kısayol ⌘C/⌘V'dir; ⌃C ise misafir kabuğa hâlâ kesme sinyali olarak ulaşır. Windows ve Linux'ta ⌃C/⌃V kullanın.
-
-Bir rig'e yapıştırmaya varsayılan olarak izin verilir. Bir rig'den kopyalamak ise
-önce sorar — on dakikalık bir izin ya da **Ayarlar → Sunucu → Rigs → Pano
-erişimi** altındaki **Her zaman izin ver**. İki yön birbirinden bağımsızdır ve
-çalışma alanını değil, sizi izler.
-
-**Dosyaları içeri sürükleyin.** Onları tuvalin herhangi bir yerine bırakın.
-
-- **Tarayıcı (VM)** üzerinde sayfa, bıraktığınız noktada *gerçek* bir bırakma
-  olayı alır; böylece bir yükleme alanı, yerel bir dosyayla tam olarak nasıl
-  davranıyorsa öyle davranır.
-- **Bilgisayar (VM)** üzerinde dosyalar `~/Drops` klasörüne düşer ve yolları makinenin panosuna konur; böylece ⌃V ile bir dosya yöneticisine ya da yükleme alanına yapıştırabilirsiniz.
-- Bir **terminalde** dosya içeri kopyalanır ve yolu istem satırına yazılır,
-  komuta geçirilmeye hazır olur. Bir terminale *görüntü* yapıştırmak da aynı şeyi
-  yapar: makinede kaydedilir ve yolu size verilir.
-
-**Dosyaları dışarı sürükleyin** Bilgisayar (VM)'den çalışır. Makinenin içinde bir dosyayı sürüklemeye başlayın, imleci tuvalin dışına taşıyın; dosya masaüstünüzde gerçek bir sürükleme olur. Makinenin dosya yöneticisinde dosya kopyalayıp kendi tarafınızda yapıştırmak da çalışır. Tarayıcı (VM) bunu sunmaz.
-
-## Tarayıcının daha fazla ana makineye erişmesine izin verin
-
-Bir tarayıcı rig'i, daha fazlasına izin verene kadar yalnızca ürün sitesine erişir.
-
-- Çalışma alanındaki her tarayıcı makinesinin hazırlık sitenize ya da başka bir ana makineye erişmesi için, bir çalışma alanı yöneticisi bunu **Ayarlar → Sunucu → Rigs → Tarayıcı çıkışı (bu çalışma alanı)** altına satır başına bir tane olacak şekilde ekler: `api.example.com` ya da `*.example.com`. Yeni makineler listeyi alır.
-- Bir makineyi her ana makineye açmak için sunucu sahibi **Tüm ana bilgisayarlara izin ver** düğmesini kullanır (makinenin araç çubuğundaki kalkan simgesi ya da bir tarayıcının **Site izinleri** menüsü), ardından **Kısıtlamasız yeniden başlat** öğesini seçer. Yeniden başlatma, makine içindeki commit edilmemiş işi siler. Bu, kapalı herhangi bir rig'de çalışır.
-
-Aynı **Site izinleri** menüsü, bir sayfa kamera, mikrofon, konum, bildirim ya da başka site izinleri istediğinde yanıt verir. Bir ajan da bunları yanıtlayabilir.
-
-## Bir rig içindeki terminaller
-
-Bir alandaki ya da bir PR sayfasındaki terminaller, sunucunun kendi makinesi yerine bir rig'in içinde çalışabilir: `+` menüsünde **Makineler** altından **Terminal** seçin. Panel bir **Kapalı VM** rozeti gösterir.
-
-- Çalıştırdığınız hiçbir şey ana makineye ulaşmaz ve ağ varsayılan olarak reddedilir.
-- Açtığınız bir terminalde kendi kod barındırıcı erişiminizle `git push` çalışır. Bir ajanın açtığı bir rig yalnızca fetch yapabilir, push yapamaz.
-- Geri yüklenen yalıtılmış bir terminal, açılışta önyüklenmek yerine **Shell'i aç** seçeneğini gösterir.
-- Ana makinedeki worktree'niz doğruluk kaynağı olarak kalır. Bir rig içinde yaptığınız commit'ler, istediğinizde `refs/rigs/<id>/*` altına geri taşınır; dalınızı asla taşımaz.
-- Bir Linux misafiri macOS için derleme yapamaz ya da `xcodebuild` çalıştıramaz. Bunun için yerel arka ucu açıkça seçin.
-
-Terminal (VM) içindeki bir geliştirme sunucusu otomatik olarak makinenize yönlendirilir: bkz. [Terminalden portları yönlendirme](/tr-TR/kilavuz/nasil-yapilir/port-yonlendirme/).
-
-## Kendi imajınızı kullanın
-
-Bir çalışma alanı yöneticisi, örneğin projenizin araç zincirini önceden kurmak için, **Ayarlar → Sunucu → Rigs → Özel imajlar (bu çalışma alanı)** altında Terminal (VM) ve Chromium Browser (VM) için başka imajları gösterebilir. Yeni makineler bunu alır; çalışan makineler kendilerininkini korur. Başvuru bir kayıt defteri imajı olmalıdır. Onu özet (`@sha256:…`) ile sabitleyin ve Docker Hub ya da GitHub Container Registry üzerinde barındırın; bu sitelerin indirme ana bilgisayarları otomatik olarak kabul edilir. Bir imajın neyi içermesi gerektiği [rigs başvurusunda](/tr-TR/kilavuz/referans/rigler/#çalışma-alanı-başına-ayarlar) yazar.
-
-## Bir rig ortadan kalktığında
-
-- **Boşta**: hiçbir şey olmadan 15 dakika geçince bir tarayıcı, masaüstü ya da mobil rig park edilir ve bir sonraki eylemde uyanır. Yalıtılmış bir terminal 45 dakika bekler. Boşta kalma penceresinin iki katı geçince kapanır.
-- **Süre sınırı**: her rig'in uzatamayacağı katı bir ömrü vardır.
-- **Bellek**: sunucunun yeni bir rig için yer açması gerekirse, en son kullanılan rig'i kapatır. Birinin yönettiği, izlediği ya da içinde bir terminal açık olan bir rig asla alınmaz.
-
-Yalıtılmış bir rig kapandığında diski atılır. Bir Android rig'ini kapatmak, ana
-makinedeki emülatörden bağlantıyı keser — onu silmez. Bir iOS rig'i,
-oluşturduğu CoreSimulator aygıtını siler. Saklamak istediğiniz her şeyi önce geri
-taşıyın.
+Rig'ler **15 dakika** boşta kaldıktan sonra askıya alınır (terminaller için 45 dakika), bu süreden iki kat sonra kapanır ve bellek baskısı altında en uzun süredir kullanılmayanlar önce tahliye edilir (izlenen veya yönetilen olanlar hiçbir zaman tahliye edilmez). Kapatıldıklarında VM diskleri silinir, Android ana makine emülatöründen ayrılır ve iOS geçici simülatör aygıtını siler.
 
 ## İlgili kılavuzlar
 
-- [Bir terminalden port yönlendirme](/tr-TR/kilavuz/nasil-yapilir/port-yonlendirme/)
-- [Ortamları kurma](/tr-TR/kilavuz/nasil-yapilir/ortamlar/)
-- [Korumaları yapılandırma](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/): **Bir enclosure’ı (rig) yönet**, izin ver, önce sor ya da reddet olarak ayarlayabileceğiniz bir eylem sınıfıdır.
+- [Geliştirme ortamları ve yerel portlar](/tr-TR/kilavuz/nasil-yapilir/ortamlar/)
+- [Korumalar ve sandbox politikaları](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)
 
 ## İlgili kavramlar
 
-- [Rig'ler ve kapsüller](/tr-TR/kilavuz/kavramlar/rigler/)
-- [Rig başvurusu](/tr-TR/kilavuz/referans/rigler/)
+- [Rig'ler (atılabilir makineler)](/tr-TR/kilavuz/kavramlar/rigler/)
+- [Ortamlar ve rig başvurusu](/tr-TR/kilavuz/referans/ortamlar/#rigler)

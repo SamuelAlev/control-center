@@ -1,68 +1,71 @@
 ---
-title: Kjør agenter parallelt
-description: Send ut flere agenter samtidig og hindre at arbeidet deres kolliderer.
+title: Kjør agenter parallelt og sammen
+description: Unngå filkollisjoner med egne områder, la agenter spørre og delegere til hverandre, eller styr bakgrunnsarbeidere med /vibe.
 slug: nb-NO/handbok/slik-gjor-du/parallelle-agenter
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## Isolasjonsenheten er området, ikke agenten
+Fordi hvert område får sin egen isolerte kopi og grein av repoene dine, er **området isolasjonsenheten**, ikke agenten.
 
-Hvert område får sin egen copy-on-write-checkout av repoene sine, på sin egen gren.
+- **Ulike områder** = separate utsjekkinger og grener (trygt for parallelle endringer).
+- **Samme område** = delt utsjekking og gren (godt for samarbeid, f.eks. at én redigerer mens en annen gjennomgår; samtidige skrivinger til samme fil overskriver hverandre).
 
-- To agenter i **forskjellige områder** jobber i forskjellige checkouts, på forskjellige grener.
-- To agenter i **samme område** jobber i samme checkout, på samme gren. De kan skrive til de samme filene samtidig.
+## Velg riktig mønster
 
-Regelen som følger: **ett område per parallelle oppgave.**
+| Mål | Bruk |
+| --- | --- |
+| Uavhengige kodeoppgaver samtidig | **Egne områder**, ett per oppgave |
+| To agenter som diskuterer eller redigerer, pluss én som gjennomgår én endring | **Ett område**, med `@`-nevning av begge |
+| Én agent som styrer flere parallelle deloppgaver | **Vibe-modus** (`/vibe`) |
+| Fast fan-out-arbeidsflyt (f.eks. PR-gjennomgang) | En [pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/) eller [orkestrering](/nb-NO/handbok/slik-gjor-du/plan-studio/) |
 
-## Kjør oppgaver parallelt – separate områder
+Følg alt som kjører i arbeidsområdet under **Observabilitet → Live**, der du kan inspisere transkripsjoner og stoppe enkeltkjøringer.
 
-1. Åpne et område med agent A og send den en oppgave.
-2. Åpne et nytt område med agent B og send den en annen oppgave.
+### Unngå sammenslåingskonflikter
 
-## Jobb sammen i ett område – flere @-nevninger
+Gi hver agent et eget modul- eller filomfang, og sjekk avhengigheter i [kodegrafen](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/#søk-i-kode-med-kodegrafen) først. Kollisjoner på tvers av områder vises som vanlige Git-sammenslåingskonflikter når du slår sammen den andre PR-en.
 
-I ett enkelt område kan du @-nevne mer enn én agent:
+## La agenter spørre og delegere til hverandre
 
+Agenter trenger ikke å spørre gjentatte ganger eller sitte inaktive og vente på kolleger. Når en agent trenger hjelp, kaller den:
+
+- **`ask_agent`:** venter på svar (standard 600 s, maks 1 800 s) eller kjører **i bakgrunnen**. Når den er ferdig (eller har mislyktes eller utløpt etter 24 timer), vekkes spørreren én gang med resultatet.
+- **`consult_agent`:** legger den best matchende spesialisten etter ferdigheter til området og sender et kort oppdrag.
+- **`request_peer_review`:** ber om en ekstra vurdering av et funn fra gjennomgangen.
+- **`send_to_agent`:** sender en melding i én retning.
+- **`delegate_task`:** oppretter en sporet barnesak tildelt en annen agent og vekker delegeringsagenten når den er avgjort.
+- **`agent_activity`:** undersøker hva en annen agent gjør uten å vekke den.
+
+Se og avbryt ventende spørsmål i samtalens seksjon **Generelt → Spørsmål** (**Avbryt spørsmål** hindrer at spørreren vekkes; det stopper ikke responderens kjøring).
+
+**Grenser håndhevet av serveren:**
+
+| Grense | Verdi |
+| --- | --- |
+| Maks kjededybde for spørsmål og delegeringer | 3 |
+| Ventende spørsmål per spørrende agent / målagent | 10 / 20 |
+| Meldinger mellom et hvilket som helst par agenter | 10 per minutt |
+
+Delegering blokkerer også sykluser og gir aldri mer autonomi eller budsjett enn den delegerende agenten har.
+
+## Styr bakgrunnsarbeidere (`/vibe`)
+
+I **vibe-modus** (bare innebygd adapter) blir samtalens agent en **direktør** med skrivebeskyttede verktøy pluss fem arbeiderverb. Den skriver oppdrag og verifiserer endrede filer, mens opptil **8 bakgrunnsarbeidere** gjør redigeringen.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Begge agentene sendes ut parallelt og strømmer inn i det samme området, merket med avsender. Siden de deler områdets checkout, bør du bruke dette til samarbeid – én som skriver, én som leser, eller to agenter som resonnerer om det samme treet – ikke til to uavhengige redigeringer.
-
-## Fan-out fra en pipeline
-
-Den innebygde `pr_review`-pipelinen er det ferdigleverte eksempelet på en fan-out: flere reviewer-noder kjører samtidig fra én utløser, og en **Consolidate (join)**-node samler funnene deres i én rapport. Kjør den fra pipelines-skjermen, og hver reviewer sendes ut parallelt. Se [Lag en pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/) for å tegne din egen.
-
-:::caution[Å tildele en sak sender ingenting ut]
-Å tildele en sak til en agent registrerer eierskap. Det ene unntaket er en sak som er tildelt et _team_, som vekker lederen for det teamet.
-:::
-
-## Se dem kjøre
-
-**Observabilitet → Live** viser arbeidsområdets agenter mens de kjører, med hva hver enkelt gjør, tokens og kostnad, og en kontroll for å stoppe den.
-
-## Håndter konflikter
-
-På tvers av områder ligger hvert område på sin egen gren, så en kollisjon dukker opp som en vanlig Git-sammenslåingskonflikt når du slår sammen den andre pull requesten.
-
-Inne i ett område finnes det verken noen grense mellom grener eller noen lås. Agentene skriver til de samme filene fortløpende, og den som taper, blir rett og slett overskrevet.
-
-Slik reduserer du kollisjoner i begge tilfeller:
-
-- Gi hver agent et eget ansvarsområde – forskjellige filer, forskjellige moduler.
-- Bruk kodegrafen til å sjekke hva en endring berører, før du sender ut. Se [Søk i kode med kodegrafen](/nb-NO/handbok/slik-gjor-du/kodesok/).
-
-Hver kjørende agent bruker egne modelltokens, og en vanlig interaktiv runde har ingen forbrukstak. Se [Administrer kostnader](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/).
+Arbeidere starter uten samtalehistorikk, så gode oppdrag navngir eksakte filer, kommandoer og hva «ferdig» betyr. Arbeidere avsluttes når kjøringen avsluttes, og de følger de samme retningslinjene og godkjenningsforespørslene. For sekvensielle steg som avhenger av hverandre, bruk en [pipeline](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/) eller [Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/) i stedet.
 
 ## Relaterte guider
 
-- [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
-- [Bygg et agentteam](/nb-NO/handbok/slik-gjor-du/bygg-agentteam/)
-- [Administrer kostnader](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
-- [Les om Observabilitet](/nb-NO/handbok/slik-gjor-du/observability/)
-- [Legg til repoer i et arbeidsområde](/nb-NO/handbok/slik-gjor-du/legg-til-repoer/)
+- [Områder og samtaler](/nb-NO/handbok/slik-gjor-du/omrader/)
+- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
+- [Tidsplaner og hendelsesbaserte vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/)
+- [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
 
 ## Relaterte konsepter
 
-- [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/)
-- [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)
+- [Slik fungerer agenter](/nb-NO/handbok/konsepter/agentmodell/)
+- [Saker, pipelines og orkestrering](/nb-NO/handbok/konsepter/saker/)

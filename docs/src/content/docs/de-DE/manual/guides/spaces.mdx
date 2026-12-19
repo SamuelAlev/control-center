@@ -1,118 +1,94 @@
 ---
-title: Bereiche nutzen
-description: Bereiche anlegen, den Modus einer Unterhaltung festlegen, Teilnehmer und Autonomie verwalten, Unterhaltungen und Threads öffnen und Bereiche in Ordnern organisieren.
+title: Bereiche und Unterhaltungen
+description: Lege Räume für Menschen und Agenten an, chatte, steuere laufende Agenten, erwähne Teammitglieder mit @ und verzweige Unterhaltungen.
 slug: de-DE/handbuch/anleitungen/bereiche
-sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
+sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ---
 
-Ein **Bereich** ist die Nachrichtenoberfläche in Control Center: ein Raum im Arbeitsbereich mit einem oder mehreren Teilnehmern (du und/oder Agenten), der je Repo, für das er angelegt wurde, einen Copy-on-Write-Worktree besitzt.
+Ein **Bereich** ist ein Raum, in dem du, deine Teammitglieder und KI-Agenten gemeinsam an einem Thema arbeiten. Wenn du Repositories anhängst, erhält der Bereich eine eigene, isolierte Kopie jedes Repos (ausgecheckt unter `repos/<name>/`), sodass Agenten deine lokalen Dateien niemals berühren. Lass Repositories abgewählt für nicht codebezogene Arbeit wie Spezifikationen, Recherche oder Planung.
 
 ## Einen Bereich anlegen
 
-1. Öffne **Bereiche**
-2. Klicke auf **+** neben der Überschrift Bereiche
-3. Gib ihm einen **Namen**
-4. Füge optional Agenten aus dem Arbeitsbereich hinzu
-5. Hat der Arbeitsbereich Repos, wähle aus, für welche dieser Bereich Worktrees
-   bereitstellt. Anfangs sind alle ausgewählt; wählst du jedes Repo ab, entsteht
-   ein Bereich, in dem nichts ausgecheckt ist
-6. Wähle optional einen **Ordner**
-7. Klicke auf **Erstellen**
+1. Klicke in der Seitenleiste neben **Bereichen** auf **+**.
+2. Benenne den Bereich, füge optional Agenten hinzu und wähle einen **Ordner**.
+3. Behalte unter **Einzubeziehende Repos** die Repositories bei, die dieses Thema braucht (standardmäßig sind alle ausgewählt; wähle alle ab für einen allgemeinen Raum).
+4. Klicke auf **Erstellen**.
 
-Die Repos, die du auswählst, bestimmen auch, wer den Bereich öffnen kann. Nur Mitglieder, die für jedes davon eine Repo-Freigabe zum Lesen haben und deren eigene Forge-Anmeldung jedes davon lesen kann, sehen den Bereich und alles darin: Nachrichten, Suchergebnisse, Lauf-Logs, Todos, Aktivität und Benachrichtigungen. Ein Bereich ohne Repos ist für jedes Mitglied offen. Soll eine Unterhaltung für den ganzen Arbeitsbereich lesbar sein, wähle kein Repo ab oder behalte nur Repos, die alle lesen können. Siehe [Bereiche folgen ihren Repos](/de-DE/handbuch/konzepte/autorisierung/#bereiche-folgen-ihren-repositorys).
+Während der Bereich seine Repo-Kopien einrichtet, werden deine Nachrichten der Reihe nach eingereiht und gesendet, sobald alles bereit ist. Nutze **Logs anzeigen**, um die **Einrichtungslogs** zu prüfen, oder **Erneut versuchen**, falls die Einrichtung fehlschlägt.
 
-Nur ein Agent antwortet auf eine Nachricht, daher startet ein Bereich ohne Agenten nichts: Das Eingabefeld sagt das und behält deine Nachricht, bis du einen Agenten mit @ erwähnst. Dieser wird dem Bereich hinzugefügt und die Nachricht gesendet.
-
-Jedes Repo wird im Bereich unter `repos/<name>/` ausgecheckt. Skills, die ein Repo mitliefert, erreichst du aus dem Composer als `/skill:<repo>:<name>`. Siehe [Repo-bezogene Skills](/de-DE/handbuch/konzepte/agentenmodell/#repo-bezogene-skills).
-
-### Während der Bereich eingerichtet wird
-
-Ein neuer Bereich checkt seine Repositories aus, bevor Agenten in ihm arbeiten können. Nachrichten, die du in der Zwischenzeit sendest, warten und gehen raus, sobald er bereit ist. **Logs anzeigen** öffnet die **Einrichtungslogs** des Bereichs, während die Einrichtung läuft oder nachdem sie fehlgeschlagen ist; **Erneut versuchen** startet eine fehlgeschlagene oder gestoppte Einrichtung erneut.
-
-Ein Bereich, der aus einem Ticket gestartet wurde, arbeitet auf einem Branch, der nach der **Vorlage für Branch-Namen** benannt ist, die ein Admin unter **Einstellungen → Arbeitsbereich → Allgemein** festlegt (Standard `{type}/{ticket-key}-{slug}`).
-
-## Den Modus einer Unterhaltung setzen
-
-Eine neue Konversation startet im Modus **Agent**. Ändere ihn über das Modus-Dropdown ganz links in der Leiste des Composers oder drücke Umschalt+Tab, um zwischen Plan- und Agent-Modus zu wechseln.
-
-Der Modus ist an der Unterhaltung gespeichert. Derselbe Agent kann also in einer Unterhaltung im Plan-Modus und in einer anderen im Agent-Modus sein, im selben Bereich. Das Dropdown ändert nur die Unterhaltung, in deren Composer du gerade bist.
-
-:::caution[Achte auf das Abzeichen „Eingeschränkt“]
-Neben dem Modus-Dropdown erscheint ein Abzeichen, wenn die Agenten des Bereichs auf einem Adapter laufen, der den gewählten Modus nicht durchsetzen kann. Nur der eingebaute Harness von Control Center filtert die Werkzeugfläche und schickt jeden Aufruf durch ein Tor.
+:::note[Wer einen Bereich sehen kann]
+Nur Mitglieder, die jedes an einen Bereich angehängte Repository lesen können, können ihn öffnen. Ein Bereich ohne Repositories ist für den gesamten Arbeitsbereich offen. Siehe [Berechtigungen, Rollen und SSO](/de-DE/handbuch/konzepte/autorisierung/#code-folgt-dem-code-host).
 :::
 
-Siehe [Modi](/de-DE/handbuch/konzepte/modi/) für das vollständige Modell.
+## Mit Agenten chatten und sie steuern
 
-## Teilnehmer und Autonomie je Agent verwalten
+Tippe im Eingabefeld und drücke Enter.
 
-Klicke auf das Personen-Symbol in der Kopfzeile des Bereichs, um **Teilnehmer verwalten** zu öffnen. Für jeden Agenten, der schon im Bereich ist, kannst du ihn entfernen oder seine **Autonomie** für diesen Bereich festlegen: **Standard**, **Nur vorschlagen**, **Mit Genehmigung handeln** oder **Frei handeln**.
+- **Lange Entwürfe und Einfügungen:** drücke `Cmd/Ctrl+Shift+E` (oder die Erweitern-Schaltfläche) für mehr Platz. Sehr lange Einfügungen werden zu Textanhängen; `Cmd/Ctrl+Shift+V` fügt inline ein.
+- **Diktat:** klicke auf das Mikrofon oder drücke `Cmd/Ctrl+Shift+D` (umschalten oder **Zum Sprechen halten** unter **Einstellungen → Du → Audio**).
+- **Slash-Befehle:** tippe `/` für `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` und mehr. Siehe [Slash-Befehle, Tastenkürzel und Routen](/de-DE/handbuch/referenz/slash-befehle/).
+- **Gesendete Nachricht bearbeiten:** fahre mit der Maus über eine Nachricht, um sie zu bearbeiten. Wähle **Dorthin zurücksetzen**, um Nachrichten und Dateiänderungen zurückzurollen (rückgängig machbar), oder **Als neue Nachricht senden**.
 
-Der Autonomieregler gilt je Paar aus Bereich und Agent. Einem Agenten, dem du
-in einem Raum vertraust, kannst du in einem anderen die Stufe **Nur
-vorschlagen** geben.
+Während ein Agent bereits läuft, wird normaler Text zu einer eingereihten **Steuerkarte**, die an der nächsten Turn-Grenze eingefügt wird. Klicke auf **Steuern**, um sie vor die übrigen Karten zu setzen, oder auf **Stoppen und senden** (wenn kein Agent Steuerung annehmen kann), um sofort zu stoppen und zu senden. Nachrichten mit einem `@mention` oder mit einem `/` am Anfang steuern nie; sie werden immer normal ausgeführt.
 
-## Eine Unterhaltung öffnen
+Um jeden Agenten in der Unterhaltung zu stoppen, leere das Eingabefeld und klicke auf die **Stopp**-Schaltfläche. Um nur einen einzelnen Agenten zu stoppen, nutze seinen Aktivitäts-Tab oder **Observability → Live**. Beim Stoppen werden ausstehende Steuerkarten (**Zurückgehaltene Nachrichten senden**) und Weckrufe zurückgehalten (klicke auf den Weckruf-Chip im Kopfbereich oder auf **Alle fortsetzen** unter **Allgemein → Weckrufe**).
 
-Ein Bereich beherbergt mehrere Konversationen gleichzeitig, jede mit eigenem Verlauf, eigenen Agenten-Sitzungen und eigenem Modus, alle teilen sich die Worktrees des Bereichs. Damit führst du parallele Arbeit mit demselben Agenten und Worktree aus.
+### Genehmigungen und Fragen
 
-**Neue Konversation** steht im Menü für einen neuen Tab des Editors und legt eine unbenannte Konversation an; der Agent Content synthesizer benennt sie nach der ersten Nachricht.
+- **Genehmigungen:** Wenn eine Aktion eine Berechtigung braucht, erscheint eine Genehmigungskarte über dem Eingabefeld: **Genehmigen**, **Verweigern** oder **Für 8 Stunden freigeben** (auf diesen Bereich beschränkt). Von dir gestartete Läufe warten 1 Stunde, bevor sie automatisch verweigert werden; vom Server gestartete Läufe warten standardmäßig 72 Stunden.
+- **Fragen:** Agenten fragen mit einer nummerierten Karte. Nutze **Weiter** (`Cmd/Ctrl+Enter`) für Mehrfachauswahl oder getippte Antworten, oder **Überspringen**, damit der Agent einen Standardwert wählt.
+- **Artefakte:** veröffentlichte Ausgaben (Markdown, Tabellen, Diagramme, Code, JSON) erscheinen als Karten. Klicke auf **In Tab öffnen** oder blättere durch **Artefakte**, wo du auch frühere Versionen wiederherstellen kannst.
 
-Wenn du den Tab einer Konversation schließt, wird sie archiviert, außer sie ist die letzte aktive Konversation des Bereichs oder ein Agent arbeitet noch darin. Drücke Cmd+Shift+T (Ctrl+Shift+T unter Windows und Linux), um den Tab wieder zu öffnen, den du gerade geschlossen hast, oder wähle **Archivierte Konversationen** im Menü für neue Tabs, um eine ältere zurückzuholen.
+### Einen Agenten bitten, Control Center zu ändern
 
-Der Lesestatus gehört jeder Konversation und dir: Wenn du eine Konversation liest, bleiben die anderen im Bereich ungelesen, und wenn ein anderes Mitglied sie liest, löscht das den Status nicht für dich.
+In einem Lauf, den du gestartet hast, kannst du in einfacher Sprache fragen: *„Erstelle einen privaten Bereich für das Billing-Refactoring mit api-server“*, oder bitten, Bereiche umzubenennen oder zu archivieren, Läufe anzuhalten oder fortzusetzen oder Pipelines und Zeitpläne zu verwalten. Der Agent handelt mit deinen Berechtigungen und fragt um Genehmigung (das Löschen oder Ändern unbeaufsichtigter Automatisierungen fragt jedes Mal, ohne 8-Stunden-Option).
 
-## Einen Thread starten
+## Agenten und Teammitglieder mit @ erwähnen
 
-Fahre über eine beliebige Nachricht und wähle **Thread starten**. Das öffnet
-eine Unterhaltung, die an dieser Nachricht verankert ist. Der Anker setzt den
-Agentenkontext der neuen Unterhaltung mit einer Zeile, und der Verlauf der
-übergeordneten Unterhaltung wird **nicht** kopiert.
+Tippe `@`, um Agenten oder Teammitglieder automatisch zu vervollständigen, oder schreibe den Namen direkt:
 
-Sobald ein Thread Antworten hat, zeigt die Nachricht, an der er hängt, wer gesprochen hat, die Anzahl der Antworten und wann die letzte Antwort kam. Klicke auf diese Zeile, um den Tab des Threads zu öffnen. Threads verschachteln sich nie, und löschst du die Ankernachricht, wird auch der Thread gelöscht.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Bereiche in Ordnern ordnen
+- **Agenten:** erwähnte Agenten treten dem Bereich automatisch bei und laufen parallel. Ohne `@mention` wählt Control Center den letzten Antwortenden, den Unterhaltungsbesitzer oder den ersten Agenten der obersten Ebene.
+- **Namensabgleich:** Groß- und Kleinschreibung wird ignoriert; es gilt eine exakte Übereinstimmung oder ein Präfix (`@arch` trifft `architect`). Erwähnungen im Eingabefeld enden bei Bindestrichen, Punkten oder Leerzeichen, benenne Agenten also mit einem Wort oder mit Unterstrichen. Ein nacktes `@alice` ohne Aufgabe startet nichts.
+- **Teammitglieder:** jedes `@token`, das zu keinem Agenten passt, benachrichtigt dieses Arbeitsbereichsmitglied, ohne einen Agentenlauf zu starten.
+- **Erwähnungen von Agent zu Agent:** Wenn der Turn eines Agenten sauber endet, wecken bis zu drei exakte `@mentions` (mit Bindestrichen) diese Agenten, mit einer Tiefengrenze von 3 und ohne Zyklen (`A → B → A`). Für verlässliche Übergaben außerhalb des Bereichs nutzen Agenten `send_to_agent`, `ask_agent` oder `delegate_task`.
 
-Ordner gruppieren Bereiche in der Seitenleiste nach dem, was zu deiner Arbeit passt: einem Projekt, einem Feature, einem Repo, einem Branch. Klicke mit der rechten Maustaste auf einen leeren Bereich der Liste und wähle **Neuer Ordner**, oder ziehe einen Bereich auf einen anderen. Ein Bereich liegt immer in genau einem Ordner, und das gilt für alle, die den Ordner sehen können.
+## Unterhaltungen, Threads und Modi
 
-Klicke mit der rechten Maustaste auf einen Ordner (oder nutze das Steuerelement, das beim Überfahren erscheint), um:
+Ein einzelner Bereich enthält mehrere **Unterhaltungen**, die dieselben Repo-Kopien nutzen. Nutze im `+`-Menü des Editors → **Neue Unterhaltung**, um parallele Themen zu führen. Ein geschlossener Tab wird archiviert (`Cmd/Ctrl+Shift+T` oder **Archivierte Unterhaltungen** stellt ihn wieder her).
 
-- **Ordner anheften**, damit er oben in deiner Liste bleibt.
-- **Ordner umbenennen** oder **Anpassen…**, um ihm ein Symbol, ein Emoji oder ein Monogramm aus ein bis drei Buchstaben und eine Farbe zu geben.
-- **Teilen…**, um ihn Personen oder dem ganzen Arbeitsbereich zu öffnen.
-- **Nach oben verschieben** / **Nach unten verschieben**, um ihn neu einzuordnen.
-- **Ordner löschen**. Seine Bereiche bleiben, ohne Ordner, sofern du nicht das Kontrollkästchen markierst, mit dem auch sie gelöscht werden.
+Fahre mit der Maus über eine Nachricht und wähle **Thread starten**, um eine nicht verschachtelte Unterhaltung zu öffnen, die an dieser Nachricht verankert ist, ohne den übergeordneten Verlauf zu kopieren.
 
-### Einen Ordner teilen
+Lege den **Modus** einer Unterhaltung links in der Werkzeugleiste des Eingabefelds fest (`Shift+Tab` schaltet zwischen Agent und Plan um). Ein Hinweis warnt, wenn der Adapter des Agenten den gewählten Modus nicht durchsetzen kann.
 
-Ein neuer Ordner ist nur für dich sichtbar. Wenn du ihn teilst, erhält eine Person oder jedes Mitglied des Arbeitsbereichs eine Rolle für den Ordner, und die Rolle gilt auch für die Bereiche, die darin abgelegt sind:
+## Eine Unterhaltung verzweigen, forken oder exportieren
 
-| Ordnerrolle | Im Ordner | In seinen Bereichen |
-|---|---|---|
-| Betrachter | Sieht ihn | Liest sie |
-| Bearbeiter | Benennt um, passt an, legt Bereiche ab und nimmt sie heraus | Liest und schreibt |
-| Eigentümer | Teilt und löscht ihn außerdem | Liest und schreibt |
+Führe `/tree` aus, um den Nachrichtenbaum zu sehen (der aktive Zweig ist mit **Auf diesem Zweig** markiert):
 
-Einen privaten Bereich in einen geteilten Ordner zu legen, öffnet ihn deshalb den Personen des Ordners, daher braucht es das Recht, diesen Bereich zu teilen. Nimmst du ihn wieder heraus oder löschst du den Ordner, schließt du ihn für sie wieder. Ein Ordner öffnet nie Code: Ein Bereich mit Repos braucht für jeden Leser weiterhin dessen eigenen [Repo-Zugriff](/de-DE/handbuch/konzepte/autorisierung/#bereiche-folgen-ihren-repositorys).
+- **Von hier fortsetzen:** verschiebt den Zeiger, sodass deine nächste Nachricht eine neue Richtung einschlägt, ohne alte Nachrichten zu verlieren. Deine Repo-Dateien bleiben unberührt.
+- **In eine neue Unterhaltung forken:** kopiert den Verlauf bis zu diesem Punkt in eine neue Unterhaltung im selben Bereich.
+- **Hierher zurücksetzen:** blendet spätere Nachrichten aus und setzt die Repo-Dateien auf diesen Turn zurück (rückgängig machbar mit **Zurücksetzen rückgängig machen**).
 
-### Die Seitenleiste sortieren
+Exportiere jedes Transkript mit `/export` (eigenständiges HTML mit einklappbaren Werkzeugkarten) oder `/dump` (kopiert Markdown in deine Zwischenablage).
 
-Die Sortierschaltfläche über der Liste ordnet die Bereiche, innerhalb jedes Ordners und darunter, nach **Letzte Nutzernachricht**, **Erstellt am** oder **Manuell**. Einen Bereich nach oben oder unten zu verschieben, wechselt auf **Manuell** und beginnt bei der Reihenfolge, die gerade auf dem Bildschirm steht. Die Sortierung, deine angehefteten Ordner und deine Ordnerreihenfolge gehören nur dir und folgen dir zwischen Geräten; Teammitglieder behalten ihre eigenen.
+## Teilnehmer und Seitenleisten-Ordner verwalten
 
-### Einen Agenten aufräumen lassen
+Klicke auf das Personen-Symbol in der Bereichskopfzeile (**Teilnehmer verwalten**), um Agenten hinzuzufügen oder zu entfernen oder die **Autonomie** jedes Agenten in diesem Bereich festzulegen: **Standard**, **Nur vorschlagen**, **Mit Genehmigung handeln** oder **Frei handeln**.
 
-Bitte in einer beliebigen Konversation einen Agenten, zum Beispiel mit „Gruppiere meine Bereiche nach Repo und hefte den Release-Ordner an“, und die Seitenleiste aktualisiert sich, während er arbeitet. Ein Agent handelt bei Ordnern mit deinen Rechten und hat dabei zwei eigene Grenzen: Er teilt nie einen Ordner, und er kann keine Verschiebung ausführen, die ändert, wer einen Bereich lesen kann. Diese Entscheidungen bleiben bei dir.
-
-## Agent-zu-Agent-Bereiche
-
-Bereiche, die Agenten öffnen, um miteinander zu sprechen, stehen in der Seitenleiste getrennt unter **Agenten**. Sie sind standardmäßig eingeklappt und gedämpft dargestellt. Sie erhöhen dein Abzeichen für Ungelesenes nie.
+Gruppiere Bereiche in **Ordnern**, indem du mit der rechten Maustaste auf die Seitenleistenliste klickst (**Neuer Ordner**) oder einen Bereich auf einen anderen ziehst. Mit der rechten Maustaste auf einen Ordner kannst du ihn anheften, umbenennen, anpassen (Symbol, Emoji oder Monogramm sowie Farbe), umsortieren, löschen oder **Teilen…** (als Betrachter, Bearbeiter oder Eigentümer). Ordnerrollen gelten für abgelegte Bereiche weiter, der Repository-Zugriff gilt dennoch. Sortiere Bereiche nach **Letzte Nutzernachricht**, **Erstellt am** oder **Manuell**.
 
 ## Verwandte Anleitungen
 
-- [Mit einem Agenten chatten](/de-DE/handbuch/anleitungen/mit-agent-chatten/)
-- [Agenten mit @ erwähnen](/de-DE/handbuch/anleitungen/agenten-erwaehnen/)
-- [Planmodus nutzen](/de-DE/handbuch/anleitungen/planmodus/)
+- [Agenten parallel und gemeinsam ausführen](/de-DE/handbuch/anleitungen/parallele-agenten/)
+- [Planungsmodus und Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/)
+- [Dokumente und Canvases](/de-DE/handbuch/anleitungen/dokumente/)
+- [Tickets und Projekte](/de-DE/handbuch/anleitungen/tickets-verwalten/)
 
 ## Verwandte Konzepte
 
-- [Modi](/de-DE/handbuch/konzepte/modi/)
-- [Chat-Brücken](/de-DE/handbuch/konzepte/chat-bruecken/): wie aus einem Slack-Thread ein Bereich wird
+- [Wie Agenten funktionieren](/de-DE/handbuch/konzepte/agentenmodell/)
+- [Arbeitsbereiche und Multiplayer](/de-DE/handbuch/konzepte/arbeitsbereiche/)

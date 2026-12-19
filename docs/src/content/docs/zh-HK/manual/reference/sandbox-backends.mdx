@@ -1,211 +1,57 @@
 ---
-title: 沙箱後端
-description: 各沙箱後端、它們套用於何處，以及沙箱執行階段所用的每個值物件。
+title: 沙箱、SSO 與聊天橋接
+description: 作業系統沙箱後端、伺服器代管的終端機、出口代理、SAML/OIDC/SCIM 端點與錯誤，以及 Slack 聊天橋接規格。
 slug: zh-HK/手冊/參考/沙箱後端
-sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
+sourceHash: b1810ec7d23c2477bfcf09179e34cdde6202b61b
 ---
 
-各層為何存在，已於[沙箱與安全](/zh-HK/手冊/概念/沙箱與保安/)中說明。本頁列出每個後端的作用，以及伺服器如何選擇。
+## 沙箱後端
 
-## 模式
+啟動時，`cc_server` 會選定一種姿態（以 `sandbox=<value>` 印出）：`native`（包裝）、`off`（`--sandbox off`，對所有人都不設限）或 `unavailable`（Windows 一律如此，Linux 若缺少 `bwrap`／`socat` 亦然；僅擁有者可在無限制下執行，其他人則收到 `sandbox_unavailable`）。內建的程序內檔案工具在所有主機上都在作業系統沙箱之外執行。
 
-`cc_server` 會在開機時決定代理在此主機上如何運行，該決定會一直有效直到重新啟動。
-
-| 模式 | 何時 | 代理運行 | 啟動行 |
-| --- | --- | --- | --- |
-| `native` | 探測找到了後端，且 `--sandbox` 不是 `off` | 每次運行都會被包裝：Claude Code CLI 與內建代理的 `bash` 及工具程序 | `agent sandbox ON` 加上後端註記 |
-| `off` | 伺服器擁有者以 `--sandbox off` 啟動了它 | 每位成員的運行都在此主機上不受限地啟動 | `agent sandbox DISABLED by --sandbox off` |
-| `unavailable` | 沙箱已開啟，但探測找不到後端（**Windows 一律如此**，以及未安裝 `bwrap` 與 `socat` 的 Linux 或 WSL2） | 只有負責人為伺服器[擁有者](/zh-HK/手冊/概念/授權/#伺服器擁有者)的運行會以不受限方式啟動；其他人的運行會在鑄造憑證或程序啟動之前被拒絕。若未記錄擁有者，則沒有任何人的運行會啟動 | `no OS-native agent sandbox on this host` 加上安裝提示 |
-
-啟動時印出的暴露行，所帶的決定與 `sandbox=native`、`sandbox=off` 或 `sandbox=unavailable` 相同。`GET /healthz` 不帶 sandbox 欄位。
-
-被拒絕的運行會以代碼 `sandbox_unavailable` 失敗。應用程式會將它顯示為**代理需要此伺服器上的沙箱**：「此伺服器沒有沙箱，因此只有其擁有者可以在此執行代理。擁有者可以安裝沙箱，或為所有人關閉沙箱功能。」
-
-`--sandbox` / `CC_SERVER_SANDBOX` 接受 `on`（預設）或 `off`。
-
-對於已啟用沙箱的伺服器，主機永遠不會成為後備方案：若它無法為某次運行提供沙箱，該次運行的工具程序與 `bash` 指令都會被拒絕。內建代理的行程內檔案工具（read、write、edit、apply patch、search、find、search_files）在每台主機上都位於沙箱之外。
-
-## 後端概覽
-
-| 後端        | 值        | 平台                                          | 可用性                                                                                                            |
-| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| 隔離式 VM   | `microvm` | macOS、Linux、Windows（microVM 虛擬機器監控程式） | 以探測為閘，取決於 microVM 執行階段；套用於互動式終端機 —— shell 在[測試機](/zh-HK/手冊/概念/測試機/)內執行，而非在主機上 |
-| 原生        | `native`  | macOS（Seatbelt）、Linux 與 WSL2（bubblewrap） | 於開機時探測；對於要求以檔名 glob 拒絕寫入的執行，Linux 會拒絕，因為 bubblewrap 無法強制執行                        |
-| 無          | `none`    | 全部                                          | 終端機的預設值；代理派發在 `--sandbox off` 之下使用它，而在沒有可用後端時，則只用於伺服器擁有者自己的運行 |
-
-**`microvm` 是唯一具備核心邊界的後端** —— 工作負載確實不在主機上執行。在無法啟動 VM 的主機上明確要求它，會失敗；只有未指明的預設值才會降級至 `native`，並以一行日誌說明。工作階段的實際後端會顯示徽章，因此終端機在主機上執行時，永遠不會聲稱自己已受隔離。VM 本身的生命週期、映像與對外流量，見[測試機參考](/zh-HK/手冊/參考/測試機/)。
-
-## 探測結果
-
-探測只會在伺服器啟動時執行一次。
-
-| 主機                                   | `available` | 備註／提示                                                                |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
-| macOS                                  | `true`      | `sandbox-exec`（Seatbelt）—— 命名空間隔離，沒有核心邊界                    |
-| 具備 `bwrap` 與 `socat` 的 Linux 或 WSL2 | `true`      | bubblewrap —— 命名空間隔離，沒有核心邊界                                  |
-| 缺少任一工具的 Linux 或 WSL2           | `false`     | `requiresInstall: true`，並附上指出缺少哪些套件的安裝提示                  |
-| 任何其他平台                           | `false`     | 此平台不提供原生沙箱                                                      |
-
-## 原生後端
-
-### macOS：Seatbelt
-
-產生的設定檔**預設寬鬆**（`(allow default)`），再劃出拒絕項，因為完全預設拒絕的設定檔會令互動式 shell 無法使用。實際後果是代理仍可讀取主機的大部分內容；你已註冊的工作副本是靠明確的寫入與重新命名拒絕來保護，而不是靠隱形。
-
-- **檔案系統讀取**：以下路徑會被拒絕：機密路徑（`~/.ssh`、`~/.aws`、`~/.gnupg`、`~/.config/gh`、`~/Library/Keychains`，以及拒絕讀取集合中的其餘路徑）、伺服器的資料目錄，以及 `.env`
-- **檔案系統寫入**：重設為拒絕，然後加上明確的允許；強制拒絕的路徑（shell rc 檔案、`.git/hooks`、Claude 設定、受保護的工作副本、git 的全域設定）即使在可寫入的根目錄內也會被封鎖。每一條被拒路徑及其上層路徑都會拒絕重新命名與刪除，因此重新命名無法繞過寫入拒絕
-- **處理程序**：永遠危險的二進位檔無法執行；`$HOME` 之下或共用暫存目錄中的任何東西都不會執行，但已知的工具鏈安裝樹除外（corepack、npx 及 `pnpm dlx` 快取、Node 版本管理工具、Playwright 瀏覽器、rustup 與 cargo、Go、fvm 及 pub 快取、pyenv、uv 及 pipx、rbenv、sdkman、mise、asdf 及 `~/.local/bin`）、該運行自己的 worktree、在 **設定 → 伺服器 → 沙箱** 中獲准的資料夾，以及 `/private/tmp` 之下工作階段的私有 `TMPDIR`，其建構的程式可在該處執行
-- **網絡**：限於工作階段的代理連接埠、伺服器自身的 agent 端點與 DNS；禁止 TCP 監聽。Unix 通訊端只允許在工作階段的私有 `TMPDIR` 內使用，因此你的 SSH agent 及其他通訊端仍然無法存取
-- **伺服器自己的指令**：見[伺服器的指令資料夾](#伺服器的指令資料夾)
-- **啟動檔**：設定檔拒絕讀取的每一條主目錄路徑，同樣也拒絕寫入；伺服器用戶的 shell 與工作階段的啟動檔（`.zshenv`、`.zlogin`、`.bash_login`、fish 設定、systemd 用戶單元、自動啟動項目及類似者）在每個模式下都被拒絕寫入
-
-需要：`/usr/bin/sandbox-exec`，它是每個 macOS 安裝都有的元件。
-
-### Linux：bubblewrap
-
-- **檔案系統**：使用掛載命名空間，只看得見被綁定的路徑；伺服器的資料目錄是一個隱藏的空目錄
-- **網絡**：一個未共用的網絡命名空間；流量經由 `socat` 的 Unix 通訊端橋接抵達主機代理伺服器
-- **行程**：PID 命名空間隔離
-- **伺服器自己的指令與啟動檔**：與 macOS 相同的保護，以 bubblewrap 綁定表達。它們在 Linux 上尚未經過驗證，而缺少的指令資料夾在那裏仍可能被建立。
-
-需要：已安裝 `bubblewrap` 與 `socat`（Debian/Ubuntu 上使用 `sudo apt-get install bubblewrap socat`），並且核心支援命名空間。
-
-Bubblewrap 可以遮蔽既有路徑，但無法禁止可寫入綁定內*新增*的 `.env`、`*.key` 或 `*.pem` 檔案。標準派發政策要求這些檔名 glob 拒絕，因此原生代理派發目前在 Linux/WSL2 上**即使探測找到 bubblewrap 也會失效即拒絕**。它不會以悄然放寬的政策執行。
-
-實際上，Linux 或 WSL2 伺服器今天以兩種方式之一執行代理。以 `--sandbox off` 啟動時，它會不受限制地執行每位成員的代理。若未安裝 bubblewrap 或 `socat`，它便處於 `unavailable`，只會執行伺服器擁有者的代理，且不受限制。兩者都安裝且沙箱開啟時，每次運行都會失效即拒絕，包括擁有者的運行。
-
-## 伺服器的指令資料夾
-
-伺服器在啟動時會一次找出它執行程式所在的每個資料夾：`PATH` 的每一項、它所探測的每位用戶工具資料夾（例如 `~/.local/bin`、`~/.bun/bin`，以及 npm、yarn 與 pnpm 的全域資料夾），以及沿途每個連結背後的實際資料夾（如 `~/fvm/default` 等版本管理工具連結，或 fnm 的預設連結）。在沙箱內，代理不能在這些資料夾中新增、替換、刪除或重新命名指令，也不能新增、替換、刪除或重新命名指向其中某個指令的連結，或該連結所指向的已安裝套件，並且不能重新命名其上層的資料夾。否則，沙箱化的運行便可能植入一個程式，讓伺服器或使用者日後在沙箱之外啟動它。
-
-這對運行的影響是：
-
-- 在沙箱化運行中進行全域安裝會以「Operation not permitted」失敗：`npm i -g`、`pnpm add -g`、`yarn global add`、`bun add -g`、`corepack enable`、`pipx install`、`uv tool install`，以及當其 bin 資料夾位於伺服器的 `PATH` 上時的 `cargo install`、`go install` 或 `dart pub global activate`。
-- 切換預設版本也會以同樣方式失敗（`fnm default`、`nvm alias default`、`fvm global`），工具自行就地更新亦然。
-- 專案內的安裝（`node_modules/.bin`）、`npx`、`pnpm dlx`、由 corepack 管理的套件管理員、SDK 快取與一般建構，仍會正常運作。
-
-要讓代理可使用某個全域工具，請在伺服器本身、以伺服器用戶的身分安裝它，並重新啟動伺服器，讓新指令也受到保護。或者把它安裝在專案中。伺服器啟動後才安裝的指令，只有在下次啟動後才會完全受保護。
-
-已在 macOS 上強制執行並測試。在 Linux 上，同樣的規則是尚未驗證的 bubblewrap 綁定。Windows 沒有沙箱。
-
-## 無後端
-
-不進行任何沙箱包裝。行程直接在主機上執行，擁有主機的檔案系統、網絡與行程存取權。內建代理的 `bash` 仍會取得淨化後的環境與指令政策；Claude Code 則繼承伺服器的環境。代理派發在 `--sandbox off` 之下為每次運行使用它；在沒有可用後端的主機上，則只為伺服器擁有者自己的運行使用。對於終端機而言，它就是主機 shell，而只有伺服器擁有者可以開啟它。
-
-## 由伺服器代管的終端機
-
-由伺服器代管的終端機只為伺服器的[擁有者](/zh-HK/手冊/概念/授權/#伺服器擁有者)開啟主機 shell。其他人會得到沙箱化的終端機，受代理的限制，位於工作區自己的目錄中。
-
-工作階段如何選擇後端：
-
-| 要求 | 伺服器擁有者 | 其他人 |
+| 後端 | 平台 | 備註 |
 | --- | --- | --- |
-| 未指定 | 伺服器的預設後端 | 預設值，其中 `none` 會被替換為 `native` |
-| `none`（主機 shell） | 主機 shell | 拒絕：主機 shell 在沒有沙箱的情況下於伺服器上執行 |
-| `native` | 原生沙箱，擁有者設定檔 | 原生沙箱，代理設定檔 |
-| `microvm` | 隔離式 VM | 隔離式 VM |
-| 未知名稱 | 拒絕 | 拒絕 |
+| `microvm` | macOS、Linux、Windows | 真正的核心邊界（終端機、瀏覽器、電腦 rig） |
+| `native` | macOS（`sandbox-exec` Seatbelt） | 預設寬鬆，但明確拒讀機密、強制拒寫路徑與原始檢出、在 `$HOME` 下限制執行，代理出口僅限回送位址 |
+| `native` | Linux／WSL2（`bubblewrap` + `socat`） | **目前在標準派發時會失敗並關閉**，因為 bwrap 無法在可寫綁定內拒寫*新的* `.env`／`*.key`／`*.pem` 萬用字元 |
+| `none` | 全部 | 不設任何限制（用於 `--sandbox off`、`unavailable` 下僅限擁有者，或擁有者的主機 shell） |
 
-- **擁有者設定檔。** `$HOME` 與該工作階段的工作目錄可寫入，網絡開放，而 `~/.ssh`、`~/.aws`、`~/.gnupg`、`~/.config/gh` 與 `~/Library/Keychains` 會被拒絕讀取。
-- **代理設定檔。** 與該工作區中代理執行時所用的政策相同：寫入僅限於工作目錄、私有的執行目錄、`/tmp`，以及代理可寫入的 `$HOME` 部分；機密被拒絕讀取；網絡為代理對外流量允許清單；程式只從工作目錄與已安裝的工具鏈執行。
-- 終端機只會在工作區自己的目錄內開啟。位於其之外的工作目錄會被拒絕，而不會被換成另一個。
-- 只有開啟終端機的人可以讀取、輸入、調整大小或關閉它。對其他任何人而言，它的 id 看起來都是未知的。
+- **指令資料夾保護：** 位於 `PATH` 與工具管理員路徑上的資料夾，在沙箱內禁止寫入，因此全域安裝（`npm i -g`、`pipx install`、`fnm default`）在運行內會失敗（請改用專案本機安裝，或在主機上安裝後重新啟動）。
+- **伺服器代管的終端機：** 只有伺服器擁有者會取得 `none`（主機 shell）；其他人則取得 `native` 代理設定檔。終端機只對開啟它的成員可見。
+- **網絡出口：** 每個工作階段在 `127.0.0.1` 上提供 HTTP/HTTPS 與 SOCKS5 代理，會強制執行精選的基準清單與 GitHub 允許清單（萬用字元：`*.example.com` 或單一標籤的 `bedrock.*.amazonaws.com`；雲端中繼資料與遙測接收端一律拒絕）。於 **存取網絡** 中選擇 **拒絕**，會以空白的允許清單啟動代理。
+- **主要的 `SandboxSpec` 欄位：** `sessionId`、`workspaceId`、`bindMounts`、`networkEnabled`、`egressAllowlist`、`guestWorkdir`、`mode`、`protectedPaths`（已登錄的檢出）、`runnerStateDirs`、`execGrantRoots`、`toolDirs`、`loopbackPorts`、`environmentScope`、`superviseProcessGroup`。事件：`stdout`、`stderr`、`exit`、`starting`、`ready`、`killed`、`violation`。
 
-唯讀的 forge 權杖與推送閘道不適用於終端機。
+## SSO 設定
 
-## 網絡對外流量
+在 **設定 → 伺服器 → 單一登入** 下設定，或透過 `sso.*` RPC 操作設定（僅限伺服器擁有者）。
 
-沙箱啟動後，對外網絡存取是由 `cc_server` 內的代理伺服器強制執行，而不是靠核心防火牆規則。未受沙箱包裝的運行不會享有這一切：它衍生的行程會以與伺服器使用者完全相同的方式存取網絡。
+- **SAML 欄位：** `enabled`、`idpMetadataXml`、`spEntityId`、`emailAttribute`（`email`）、`displayNameAttribute`（`displayName`）、`groupsAttribute`（`groups`）、`clockSkewSeconds`（`90`）、`allowIdpInitiated`（`false`）、`wantResponseSigned`（`false`）、`defaultRole`（`member`）、`groupRoleMap`（不含 `owner`）、`autoMember`（`true`）、`allowJit`（`true`）。
+- **OIDC 欄位：** `enabled`、`issuer`（https 或回送位址）、`clientId`、`clientSecret`（以 `0600` 儲存）、`groupsClaim`（`groups`），以及共用的角色與成員欄位。
+- **帳戶比對順序：**（1）已固定的 `issuer` 加 NameID／`sub`，（2）兩端皆已驗證的電郵（已簽署的 SAML 斷言視為已驗證；OIDC 需要 `email_verified: true`；伺服器擁有者透過 `users.vouchEmail` 驗證），（3）若已開啟 `allowJit`，則即時建立帳戶。
+- **端點：** `GET /saml/login`、`POST /saml/acs`、`POST /saml/claim`、`GET /saml/metadata`、`GET /oidc/login`、`GET /oidc/callback`、`GET /auth/providers`（CORS `*`）、`/scim/v2/Users…`（Bearer）、`/scim/v2/Groups`（推送時為 `501`）、`/scim/v2/ServiceProviderConfig`。
+- **RPC 操作（`sso.*`）：** `getConfig`、`saveConfig`、`status`、`testConnection`、`spMetadata`、`setPairingEnabled`、`sessionPolicy`、`setSessionPolicy`、`scimRegenerateToken`。
+- **SAML 驗證錯誤代碼：** `signature`、`expired`、`audience`、`destination`、`request_match`、`issuer`、`recipient`、`malformed`、`status`、`invalid`、`internal`。
 
-- 每個受沙箱包裝的工作階段，都會在 `127.0.0.1` 上各自獲得一組 HTTP/HTTPS 與 SOCKS5 代理，其行程會接收 `HTTP_PROXY`、`HTTPS_PROXY` 與 `ALL_PROXY`；透過 SSH 的 git 則經由 SOCKS 代理。在 Linux 上，代理是唯一的出路；在 macOS 上，設定檔不允許其他任何途徑。
-- 每個連線的目標主機會與該工作階段的網域允許清單比對；其他一律拒絕。萬用字元有兩種形式，各含恰好一個 `*`：前置的 `*.example.com` 會匹配任何子網域（包括 `a.b.example.com`），但不匹配頂級網域本身；中間標籤的 `bedrock.*.amazonaws.com` 則恰好匹配一個標籤（`bedrock.us-east-1.amazonaws.com`，而非 `bedrock.evil.attacker.amazonaws.com`）。
-- 允許清單是一份精選的基準（LLM 供應商、git 代管服務、套件註冊中心），再加上 GitHub 的網域。它無法設定。
-- 一份固定的拒絕清單（雲端中繼資料端點、遙測接收端）優先於所有允許項。
-- 網絡關閉時，代理仍會啟動，但不允許任何流量。派發會在運行開始時，若 **存取網絡** 規則解析為 **拒絕**，便將其關閉；**允許** 與 **先詢問** 則保持開啟。
+## 聊天橋接
 
-## SandboxSpec
+Slack（`slack`）是唯一的服務提供者：自有應用程式使用對外的 **Socket Mode**（`xoxb-` 機器人權杖、具 `connections:write` 的 `xapp-` 應用程式層級權杖，以及可選的 `xoxe-` 設定重新整理權杖）；共用應用程式則對 Connect 進行長輪詢。
 
-傳遞給 `SandboxPort.launch` 的規格：
+### Slack 應用程式需求
 
-| 欄位                  | 型別      | 說明                                                              |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionId`       | `String`                                    | 穩定的工作階段識別碼（通常是空間 id）                                                                                                         |
-| `workspaceId`     | `String`                                    | 所屬工作區 id                                                                                                                                 |
-| `agentId`         | `String?`                                   | 目前綁定至該沙箱的代理（如有）                                                                                                                |
-| `bindMounts`      | `List<SandboxBindMount>`                    | 主機 → 客體的掛載；沙箱只看得到此處列出的主機路徑                                                                                             |
-| `networkEnabled`  | `bool`（預設 `true`）                       | 派發時依網絡對外連線規則設定（只有解析為拒絕時才關閉）。關閉時，按每個工作階段的代理伺服器仍會啟動，但允許清單是空的，因此每一個對外連線都會被拒絕 |
-| `egressAllowlist` | `List<String>`（預設 `[]`）                 | 額外允許的對外流量網域；支援萬用字元（`*.example.com`，以及一個標籤的中間形式）。派發從不填入此欄位，因此受包裝的執行只會得到精選基準清單，加上 GitHub 網域 |
-| `guestWorkdir`    | `String?`                                   | 沙箱內的預設工作目錄；個別的 `exec` 呼叫可以覆寫它                                                                                            |
-| `mode`            | `Mode`（預設 `chat`）                       | 劃定檔案系統寫入規則：`chat` 讓綁定掛載保持可寫入；`review`、`plan` 與 `orchestrate` 則為唯讀                                                 |
-| `protectedPaths`  | `List<String>`（預設 `[]`）                 | 在任何模式下都絕不可在沙箱內寫入的主機路徑                                                                                                    |
-| `runnerStateDirs` | `List<String>`（預設 `[]`）                 | 執行器用來存放自身狀態的主機目錄，在每個模式下都可寫入（目前是由 Control Center 管理的 `CLAUDE_CONFIG_DIR`）                                  |
-| `execGrantRoots`  | `List<String>`（預設 `[]`）                 | 由操作員核准的目錄樹，會在 macOS 上重新開啟「可寫入目錄的 exec 封鎖」。Linux 會忽略它們 —— bwrap 沒有 `$HOME` 的 exec 封鎖可供重新開啟        |
-| `toolDirs`        | `List<String>`（預設 `[]`）               | 伺服器為運行寫入的工具目錄（其 git 簽署器、其環境指令墊片）：可執行，但永不可寫入             |
-| `loopbackPorts`   | `List<int>`（預設 `[]`）                  | 不論網絡設定為何，沙箱都能連接的主機回送連接埠：伺服器自身的 agent 端點與推送閘道                     |
-| `environmentScope` | `String?`                                  | 當空間具有環境定義時為 `<workspaceId>/<spaceId>`，讓該運行的代理放行該環境的主機名稱                                                    |
-| `superviseProcessGroup` | `bool`（預設 `false`）              | 讓每個 `exec` 在自己的行程群組中執行，因此停止它會停止它啟動的所有東西                                                       |
+- **機器人範圍：** `app_mentions:read`、`assistant:write`、`channels:history`、`chat:write`、`commands`、`groups:history`、`im:history`、`users:read`、`users:read.email`。
+- **機器人事件：** `app_home_opened`、`app_mention`、`message.channels`、`message.groups`、`message.im`。
+- **設定：** 開啟 Socket Mode、請求 URL 留空、可寫入的 **應用程式首頁 → 訊息** 分頁、`always_online`，以及斜線指令（`/cc` 預設為：`/cc help`、`/cc ticket <title> | <description>`）。
 
-`protectedPaths` 存放原始的已註冊程式庫工作副本，於每次派發時從工作區的程式庫解析。代理只在按每個對話的寫入時複製 worktree 中工作，因此原始副本絕不可從沙箱內寫入 —— 否則在 macOS 上，Seatbelt 對 `$HOME` 的一律寫入允許會令它們可經由 `bash` 寫入。它們在每個模式下（包括 `chat`）都會加入機密拒絕寫入集合。
+### 主要規格、儲存與 RPC 操作
 
-每個拒絕讀取與拒絕寫入的路徑，都會以其字面拼法與符號連結解析後的拼法各輸出一份。核心會以解析後的路徑來比對拒絕規則，因此針對符號連結路徑撰寫的規則永遠不會觸發 —— 而在 macOS 上，這是常態而非罕見情況，因為 `/tmp` 解析為 `/private/tmp`，`/var/folders/…` 解析為 `/private/var/folders/…`。含有 `*` 或 `?` 的項目會視為 glob 而不加處理；無法解析的路徑則保持原樣。
-
-## SandboxBindMount
-
-| 欄位                  | 型別      | 說明                                                              |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `hostPath`  | `String`                 | 主機上的絕對路徑                                                                                      |
-| `guestPath` | `String`                 | 沙箱內的路徑（使用原生沙箱時這等於 `hostPath`；保留以維持配接器對稱）                                 |
-| `readOnly`  | `bool`（預設 `false`）   | 為 true 時以唯讀方式掛載                                                                              |
-
-## SandboxHandle
-
-由 `SandboxPort.launch` 傳回：
-
-| 欄位                  | 型別      | 說明                                                              |
-| ----------- | ---------------------- | ------------------------------------------------------------------------ |
-| `sessionId` | `String`               | 工作階段識別碼                                                           |
-| `backend`   | `SandboxBackend`       | 正在執行的是哪個後端                                                     |
-| `state`     | `SandboxState`         | 生命週期狀態                                                             |
-| `error`     | `Object?`              | 當 `state` 為 `error` 時設定                                             |
-| `details`   | `Map<String, Object?>` | 配接器私有的記帳資料（工作目錄、PID、設定檔路徑等）                      |
-
-### SandboxState
-
-| 狀態        | 說明                                     |
-| ----------- | ------------------------------------------- |
-| `created`   | 規格已建立，但 VM 尚未啟動               |
-| `warm`      | 正在執行且已可接受 exec 指令             |
-| `active`    | 目前正在執行指令                         |
-| `suspended` | 已暫停／已檢查點至磁碟以節省 RAM         |
-| `destroyed` | 已拆除；控制代碼不再有效                 |
-| `error`     | 啟動失敗 —— 見 `SandboxHandle.error`     |
-
-## 沙箱事件
-
-| 事件類型    | 說明                                                    |
-| ----------- | ------------------------------------------------------------ |
-| `stdout`    | 沙箱的標準輸出                                          |
-| `stderr`    | 沙箱的標準錯誤                                          |
-| `exit`      | 沙箱行程已結束（帶有 `exitCode`）                       |
-| `starting`  | 沙箱正在啟動                                            |
-| `ready`     | 沙箱已可接受 exec 呼叫                                  |
-| `killed`    | 行程被主機終止（OOM、逾時、手動停止）                   |
-| `violation` | 沙箱政策遭到違反（帶有一個 `SandboxViolation`）         |
-
-## SandboxViolation
-
-| 欄位                  | 型別      | 說明                                                              |
-| --------------------- | --------- | -------------------------------------------------------------------------- |
-| `action`              | `String`  | 被拒的動作詞（例如 `file-read*`、`network-outbound`）             |
-| `target`              | `String`  | 被拒操作所針對的路徑或主機                                        |
-| `raw`                 | `String?` | 原始日誌行，可用於除錯                                            |
-| `pid`                 | `int?`    | 被拒絕的行程（如已知）                                        |
-
-違規會顯示在運行的記錄中。macOS 從系統日誌讀取；Linux 則會在指令的錯誤輸出中辨識「Operation not permitted」與「Permission denied」。
+- **限制：** 每則訊息 `39,000` 字元、串流區塊 `3,800`、退避上限 `30s`、連結代碼 `6` 字元／`15 min`／僅存於記憶體／僅限私訊，工單草稿 `24 h`／每個工作區 `200` 份／僅存於記憶體，事件去重 `512`。
+- **跳轉頁面：** `GET /open/workspaces/<workspaceId>/(spaces|tickets)/<id>` → `control-center://…`。
+- **機器人設定檔限制：** `appName` 1–35、`botDisplayName` 1–80、`description` ≤140、`agentDescription` ≤300、`command` ≤32。
+- **儲存：** `<dataDir>/<workspaceId>/chat_credentials/<provider>.json`（僅限擁有者、不包含在資料庫備份中），以及工作區資料表 `chat_space_links` 與 `chat_user_links`。
+- **RPC 操作（`chat.*`）：** `providers`、`status`、`connect`、`disconnect`、`listUserLinks`、`beginUserLink`、`pendingUserLink`、`confirmUserLink`、`declineUserLink`、`unlinkUser`、`ticketDrafts`、`confirmTicketDraft`、`discardTicketDraft`、`createApp`、`setupLink`、`botProfile`、`updateBotProfile`（響應式：`watchUserLinks`、`watchPendingUserLink`、`watchTicketDrafts`）。
 
 ## 另請參閱
 
-- [沙箱與保安](/zh-HK/手冊/概念/沙箱與保安/)
-- [沙箱政策](/zh-HK/手冊/操作指南/沙箱政策/)
-- [護欄](/zh-HK/手冊/概念/護欄/)
-- [cc_server CLI](/zh-HK/手冊/參考/cc-server-cli/)：`--sandbox` 旗標
+- [護欄與沙箱政策](/zh-HK/手冊/操作指南/設定護欄/)
+- [單一登入（SSO 與 SCIM）](/zh-HK/手冊/操作指南/sso-oidc/)
+- [Slack 與聊天橋接](/zh-HK/手冊/操作指南/slack-整合/)

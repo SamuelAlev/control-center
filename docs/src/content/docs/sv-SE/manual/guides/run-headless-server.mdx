@@ -1,25 +1,15 @@
 ---
-title: Kör en headless-server
-description: Kör cc_server-binären headless eller dess Docker-avbildning, parkoppla en klient till den och gör den nåbar.
-dateModified: 2026-11-08
+title: Var värd för en server och arbetarnoder
+description: Kör cc_server via Docker eller binärfil, parkoppla och anslut skrivbords- och webbklienter samt bifoga valfritt cc_worker-arbetarnoder.
 slug: sv-SE/handbok/how-to-guider/kor-headless-server
-sourceHash: 87ee354770e2e21cd6518e6ec4d50501fee0abdd
+sourceHash: 375a89ad3f83ba91bdf165709e5a527cbaa53f18
 ---
 
-Kör `cc_server` på en maskin som står på, och anslut sedan till den från skrivbordet, en webbläsare eller telefonen. Servern kör headless på macOS, Linux eller Windows.
+Kör `cc_server` på en maskin som alltid är igång, så att agenter fortsätter köra när din laptop sover och teammedlemmar delar en server. Anslut från skrivbordsappen, webbläsaren ([app.usectrl.dev](https://app.usectrl.dev)) eller telefonen.
 
-## Kör i Docker (färdigbyggda avbildningar)
+## Kör med Docker (rekommenderas)
 
-Varje release publicerar en egenhostad stack med fyra GHCR-avbildningar – backend, de två statiska tunna klienterna och det valfria parkopplingsreläet – plus den valfria inloggningstjänsten `cc-connect` ([Kör en Connect-server](/sv-SE/handbok/how-to-guider/kor-connect-server/)). En egenhostad installation kräver ingen källkodsutcheckning. Lås en versionstagg (`ghcr.io/samuelalev/<image>:0.0.20`) eller följ `latest`.
-
-| Avbildning                                   | Vad den är                                   | Publicerar      |
-| ------------------------------------------------- | -------------------------------------------- | ---------------- |
-| `ghcr.io/samuelalev/cc-server`               | Backend: databas, agenter, MCP, webhooks     | `-p 9030:9030`  |
-| `ghcr.io/samuelalev/cc-webapp`               | Webbklienten (statisk nginx)                 | `-p 8080:8080`  |
-| `ghcr.io/samuelalev/cc-remote`               | Telefonkompanjonen, en PWA (statisk nginx)   | `-p 8081:8080`  |
-| `ghcr.io/samuelalev/cc-signaling-server`     | Det krypterade anslutningsreläet (valfritt)  | `-p 8788:8788`  |
-
-Hela stacken som en compose-fil:
+Fäst en versionstagg (t.ex. `:0.0.20`) eller använd `:latest`. Allt tillstånd ligger i `/data`.
 
 ```yaml
 services:
@@ -36,7 +26,7 @@ services:
     image: ghcr.io/samuelalev/cc-remote:latest
     ports: ["8081:8080"]
     restart: unless-stopped
-  signaling:
+  signaling: # optional fallback relay when clients cannot reach server directly
     image: ghcr.io/samuelalev/cc-signaling-server:latest
     ports: ["8788:8788"]
     restart: unless-stopped
@@ -45,148 +35,80 @@ volumes:
   cc_data:
 ```
 
-Innan du exponerar något av detta utanför loopback:
-
-- **`cc-server`-avbildningen levereras med `CC_SERVER_INSECURE=1`** så att den kan binda `0.0.0.0`. Lägg en TLS-avslutande omvänd proxy (Caddy, Traefik, nginx eller en Cloudflare Tunnel) framför den, eller montera ett certifikat, ställ in `CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY` och ta bort `CC_SERVER_INSECURE`. Varje flagga har en miljövariabel som du kan ställa in med `docker run -e …` eller `environment:`. På en plattform som injicerar `PORT` (Render, Fly) lyssnar avbildningen på den.
-- **`/data` är det enda tillståndet.** Säkerhetskopiera volymen, så är containern utbytbar.
-- **Leverantörshemligheter hör hemma i en monterad `.env`, aldrig i `-e`.**
-  Servern vägrar starta när `GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`,
-  `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY` eller en `SLACK_*SECRET*` finns
-  i dess processmiljö. Montera filen skrivskyddad på `/app/bin/.env`
-  (`-v /secure/cc.env:/app/bin/.env:ro`), eller konfigurera apparna i
-  Inställningar.
-- **Parkoppla en klient från insidan av avbildningen** före den första anslutningen (se [Parkoppla en klient](#parkoppla-en-klient)):
-
+**Innan du exponerar servern utanför loopback:**
+- Placera en TLS-reverse-proxy (Caddy, Traefik, nginx, Cloudflare Tunnel) framför den, **eller** montera certifikat (`CC_SERVER_TLS_CERT` / `CC_SERVER_TLS_KEY`) och avaktivera `CC_SERVER_INSECURE`.
+- Förvara leverantörshemligheter (`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, `SLACK_*SECRET*`) i en monterad skrivskyddad `/app/bin/.env`, **aldrig** med `-e` (servern vägrar starta om de är exporterade i dess miljö).
+- Parkoppla din första klient:
   ```bash
   docker run --rm -it -v cc_data:/data \
     --entrypoint /app/bin/cc_server ghcr.io/samuelalev/cc-server:latest pair
   ```
 
-- **Signalreläet är en reserv.** En telefon använder en direkt väg (LAN, tailnet eller `wss://`) när en sådan kan nås. Hoppa över reläet om dina klienter alltid når servern direkt.
+## Kör binärfilen och starta servern
 
-## Bygg från källkod
-
-Du behöver [Dart SDK](https://dart.dev/get-dart) genom [fvm](https://fvm.app), det här repot och den native-verktygskedja som stage-skriptet kräver (Rust/`cargo`, `meson`, `ninja`, `pkg-config`, `git`, CMake och en C++-kompilator). Från repots rotkatalog:
+Ladda ner ett fristående arkiv ([Installera](/sv-SE/handbok/installera/)) eller bygg från källkod (`scripts/natives/build_natives.sh && scripts/build_server.sh`).
 
 ```bash
-scripts/natives/build_natives.sh
-scripts/build_server.sh
-```
-
-De native-biblioteken krävs: en server som byggts utan dem vägrar starta och anger det saknade biblioteket. Använd `scripts/build_server.sh` i stället för en ren `dart build cli`, som utelämnar de mediaverktyg som servern behöver. Den körbara filen hamnar i `apps/cc_server/build/cli/<os_arch>/bundle/bin/cc_server`; kommandona nedan förutsätter att den mappen finns i din `PATH`. Ett förbyggt [fristående serverarkiv](/sv-SE/handbok/installera/#fristående-server) fungerar på samma sätt.
-
-## Parkoppla en klient
-
-En ny datakatalog har ingen parkopplad enhet, så skapa en med underkommandot `pair`. Det kan köras före den första starten eller mot en körande server:
-
-```bash
+# Mint a pairing key (30-day expiry; add --host <ip/dns> --client-url https://app.usectrl.dev for a web QR)
 cc_server pair --data-dir ./data --port 9030
-```
 
-Det skriver ut tre värden att klistra in i en klients anslutningsformulär:
-
-```
-Connect a thin client (paste into its connect form):
-  Server      ws://localhost:9030/rpc
-  Device id   web-client
-  Pairing key <a freshly generated key>
-```
-
-Skicka med `--host` med den adress som en annan maskin ska ringa, eftersom `localhost` inte kan nås därifrån. Med `--client-url` skriver det också ut en QR-kod som går att skanna i terminalen och som öppnar webbklienten redan ifylld:
-
-```bash
-cc_server pair --data-dir ./data --port 9030 \
-  --bind any --host 192.168.1.42 --client-url https://app.usectrl.dev
-```
-
-Enheten tillhör serverägaren. Parkoppling skapar aldrig en arbetsyta: ägarens klient skapar den första under introduktionen. Autentiseringsuppgiften går ut efter 30 dagar; kör `pair` igen för samma `--device` för att utfärda en ny. Alla `pair`-flaggor finns i [CLI-referensen](/sv-SE/handbok/referens/cc-server-cli/#pair).
-
-:::caution[Den här QR-koden är inte telefonens QR-kod]
-`--client-url` bygger en länk för **webbklienten**. **Remote**-telefonappen behöver en QR-kod som skapas från **Inställningar → Du → Dina enheter** i en körande klient. Se [Parkoppla en enhet](/sv-SE/handbok/how-to-guider/para-enhet/).
-:::
-
-Håll parkopplingsnyckeln hemlig. Vid första anslutningen ska du jämföra serverns fingeravtryck mot en betrodd källa; en klient vägrar en server vars identitet senare ändras, så parkoppla om via en betrodd kanal om du byter server.
-
-## Starta servern
-
-På loopback, vilket är allt en klient på samma maskin behöver:
-
-```bash
+# Local loopback only
 cc_server --data-dir ./data --port 9030
-```
 
-För att nå den från en annan maskin binder du alla gränssnitt. En bindning
-utanför loopback utan TLS **avvisas vid start** (`Refusing to bind non-loopback
-address … without TLS`), så ange ett certifikat:
-
-```bash
+# Public with TLS (non-loopback refuses to start without TLS or --insecure)
 cc_server --data-dir ./data --port 9030 \
   --bind any --tls-cert /path/fullchain.pem --tls-key /path/privkey.pem \
   --public-url wss://server.example:9030/rpc
-```
 
-Eller avsluta TLS i en omvänd proxy på ett betrott nätverk och starta servern med `--insecure` bakom den:
-
-```bash
+# Behind a TLS-terminating reverse proxy
 cc_server --data-dir ./data --port 9030 \
   --bind any --insecure --public-url wss://server.example/rpc
 ```
 
-`--insecure` påverkar bara den yttre lyssnaren: klientsessioner är alltid end-to-end-krypterade. Bakom en proxy, NAT eller tunnel ställer du in `--public-url` till adressen som klienterna ringer; den har som standard den lokala bindningen. För en tunnel som servern hanterar själv, se `--tunnel` i [CLI-referensen](/sv-SE/handbok/referens/cc-server-cli/#nåbarhet-och-tls), eller aktivera **Dela den här servern** i **Inställningar → Server → Anslutning och status**.
+Använd `DART_VM_OPTIONS=--new_gen_semi_max_size=8` under systemd eller launchd för att hålla RAM-användningen låg i vilotillstånd. Kontrollera uppstartsraden `cc_server exposure:` för `bind`, `tls`, `relay`, `tunnel`, `owner` och `sandbox=native|off|unavailable`.
 
-Servern körs tills `SIGINT`/`SIGTERM`. Lägg den under systemd eller launchd med `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, vilket håller nere dess minne i vila.
+- **Inloggningsval:** kör `cc_server connect status|enable --url …|disable` eller ange `CC_CONNECT_URL` (`hosted`, `off` eller URL).
+- **Webbursprung:** om du är värd för `cc-webapp` själv lägger du till dess ursprung i `--allowed-origins` (standard är `https://app.usectrl.dev` och loopback).
+- **Slutpunkter:** `GET /healthz` är publik; `POST /mcp` och `GET /sse` kräver alltid `Authorization: Bearer <token>`.
 
-### Läs startraderna
+## Anslut skrivbords- eller webbklienter
 
-Raden som börjar med `cc_server exposure:` anger hur långt servern kan nås (`bind`, `tls`, `relay`, `tunnel`), om en serverägare är registrerad (`owner`) och hur agenter körs på den här maskinen (`sandbox`):
+- **Ny skrivbords- eller webbapp:** klicka på **Anslut till en server**, ange `ws(s)://…/rpc`-URL:en samt antingen en **inbjudningskod** eller **enhets-id + parkopplingsnyckel** (under **Använd en parkopplingsnyckel**). Eller använd **Klistra in en parkopplingslänk** (förhandsvisar servern innan du ansluter).
+- **Lägg till eller byt servrar på skrivbordet:** öppna **Inställningar → Server → Anslutning och status → Lägg till server** (inkluderar LAN- och tailnet-identifiering) och klicka sedan på **Byt** (direkt, utan omstart).
 
-- `sandbox=native`: varje agentkörning är inslagen i OS-sandlådan.
-- `sandbox=off`: du startade servern med `--sandbox off`, så varje medlems agenter körs osandlådat på den här maskinen.
-- `sandbox=unavailable`: värden har ingen sandlådebackend (Windows, eller Linux utan `bwrap` och `socat`), så bara agentkörningar som serverägaren svarar för startar. Alla andras körningar nekas med "Den här servern har ingen sandlåda, så bara dess ägare kan köra agenter här."
+:::note[Vanliga anslutningsfel]
+- **Webbläsaren blockerad:** lägg till dess ursprung i `--allowed-origins`.
+- **Serveridentiteten har ändrats:** klienten fäster serverns fingeravtryck; verifiera utanför bandet innan du parkopplar om.
+- **Port upptagen:** stoppa eventuell lokal skrivbordsserver eller ange en annan `--port`.
+- **Inte medlem i den här arbetsytan:** be en arbetsytans admin om en inbjudan.
+:::
 
-Se [Konfigurera sandbox-policyer](/sv-SE/handbok/how-to-guider/sandladepolicyer/#kontrollera-om-dina-agentkörningar-är-sandlådade).
+## Bifoga en arbetarnod i flottan (`cc_worker`)
 
-## Anslut en klient
+Arbetarnoderna i flottan kör leasade jobb utan att behålla beständigt tillstånd. Bygg från samma version som `cc_server`:
 
-- **Skrivbordsappen**: på förstagångsskärmen klickar du på **Anslut till en server**, eller lägger till servern senare under **Inställningar → Server → Anslutning och status**. Se [Anslut till en fjärrserver](/sv-SE/handbok/how-to-guider/anslut-fjarrserver/).
-- **Webbklient**: öppna [app.usectrl.dev](https://app.usectrl.dev) (eller din egen kopia av webbbygget), klicka på **Anslut till en server** och ange serverns URL och, under **Använd en parkopplingsnyckel**, enhets-ID och parkopplingsnyckeln.
-- **Telefon**: parkoppla **Remote**-appen från en körande klient. Se [Parkoppla en enhet](/sv-SE/handbok/how-to-guider/para-enhet/).
+:::note[Nuvarande omfattning]
+Vanligt agentutskick använder inte arbetarnoderna i flottan. Arbetare kör en `agentRun`-jobbs `CC_JOB_COMMAND` (utan sandlåda) i en färsk klon; `pipelineStep`, `codeIndex` och `goldenRender` kör en `git`-probe; `benchmark` och `evalBatch` stöds inte.
+:::
 
-`cc_server` levererar inget webbpaket (`GET /` ger 404). Värd webbklienten själv på valfri HTTPS-värd (`cc-webapp`-avbildningen gör det) och lägg till dess origin i `--allowed-origins`; standardvärdet tillåter bara `https://app.usectrl.dev` och loopback. Om du bygger webbpaketet för hand i stället för med `scripts/build_web.sh` ska du efteråt förbereda editorns resursfiler med `node tool/stage_resource_assets.mjs build/web`.
-
-## Välj hur människor loggar in
-
-Den första klienten som ansluter som serverägare får frågan hur den här servern
-loggar in personer på GitHub, Google Calendar och Linear: **Använd Control
-Centers appar**, **Använd mina egna appar** eller **Använd en egen
-Connect-server**. Från terminalen är samma val:
-
-```bash
-cc_server connect status --data-dir ./data
-cc_server connect enable --url https://connect.example.com --data-dir ./data
-cc_server connect disable --data-dir ./data
-```
-
-`CC_CONNECT_URL` (`hosted`, `off` eller en URL) i serverns miljö eller `.env` låser valet i stället. Med **Använd mina egna appar** registrerar du varje leverantör under **Inställningar → Server → Enkel inloggning → Leverantörsappar**; **Skapa min GitHub-app** konfigurerar GitHub i ett steg. Se [Skapa GitHub-appen](/sv-SE/handbok/how-to-guider/github-app/) och [Control Center Connect](/sv-SE/handbok/referens/connect/).
-
-Inloggningar via Connect behöver ingen offentlig adress. Inloggningar via serverns egna appar skickar tillbaka webbläsaren till serverns offentliga URL, så ange `--public-url` till en adress som personernas webbläsare kan nå. En arbetsytesadministratör kan åsidosätta valet för en arbetsyta under **Inställningar → Arbetsyta → Integrationer**.
-
-## Innan du exponerar porten
-
-- **MCP behöver sin token.** Varje begäran till `POST /mcp` eller `GET /sse`, även från loopback, måste skicka `Authorization: Bearer <token>`. Serverägaren läser och roterar den under **Inställningar → Server → MCP-servrar**. Se [Använd MCP-servern](/sv-SE/handbok/how-to-guider/mcp-server/).
-- **`GET /healthz` är publik.** Den rapporterar serverns id, namn, identitetsfingeravtryck och version till vem som helst som kan nå porten.
-
-Varje flagga, miljövariabel och underkommando finns i [`cc_server`-CLI-referensen](/sv-SE/handbok/referens/cc-server-cli/). Okända flaggor ignoreras tyst, så kontrollera startraderna när en flagga verkar sakna effekt.
+1. **Bygg:** `cd apps/cc_worker && fvm dart build cli` (binärfilen finns i `build/cli/<os_arch>/bundle/bin/cc_worker`).
+2. **Parkoppla:** `cc_server pair --data-dir <dir> --device my-worker --label "Build box"` och spara nyckeln i en fil med begränsad åtkomst.
+3. **Kör:**
+   ```bash
+   ./build/cli/<os_arch>/bundle/bin/cc_worker \
+     --server wss://host:9030 --device-id my-worker --psk-file /path/to/worker.psk
+   ```
+   Valfria flaggor: `--name`, `--max-jobs <n>` (standard `4`), `CC_WORKER_CACHE` för klonkatalogen.
+4. **Hantera:** öppna **Observerbarhet → Live → Arbetare** för att **Töm**, **Återuppta**, **Återkalla** eller **Ta bort** arbetare och granska **Jobb**.
 
 ## Relaterade guider
 
-- [Anslut till en fjärrserver](/sv-SE/handbok/how-to-guider/anslut-fjarrserver/)
-- [Para en enhet](/sv-SE/handbok/how-to-guider/para-enhet/)
-- [Kör en fleet-worker](/sv-SE/handbok/how-to-guider/kor-fleet-worker/)
+- [Telefonapp och parkoppling av enhet](/sv-SE/handbok/how-to-guider/para-enhet/)
 - [Säkerhetskopiera och återställ](/sv-SE/handbok/how-to-guider/sakerhetskopiera-och-aterstall/)
-- [Kör en Connect-server](/sv-SE/handbok/how-to-guider/kor-connect-server/)
+- [Var värd för Control Center Connect](/sv-SE/handbok/how-to-guider/kor-connect-server/)
+- [Anslut MCP-klienter och -servrar](/sv-SE/handbok/how-to-guider/mcp-server/)
 
 ## Relaterade koncept
 
-- [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/)
-- [Fjärrstyrning och mobil](/sv-SE/handbok/koncept/fjarrstyrning/)
+- [Arkitektur och driftsättning](/sv-SE/handbok/koncept/arkitektur/)
+- [Referens för cc_server-CLI och säkerhetskopior](/sv-SE/handbok/referens/cc-server-cli/)

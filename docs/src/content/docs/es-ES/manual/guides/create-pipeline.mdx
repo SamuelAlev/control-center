@@ -1,69 +1,56 @@
 ---
-title: Crear un pipeline
-description: "Crea un flujo de trabajo DAG en el editor de pipelines: añade nodos, conéctalos, declara las entradas y haz que sea ejecutable."
+title: Pipelines y disparadores
+description: Crea flujos de trabajo DAG reutilizables, configura disparadores manuales, de eventos, programados o por webhook, ejecútalos y supervisa o recupera los pasos fallidos.
 slug: es-ES/manual/guias/crear-pipeline
-sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
+sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
 ---
 
-Los pipelines se crean en **Ajustes → Espacio de trabajo → Pipelines**. Para saber qué hace cada nodo y cada campo, consulta la [referencia de pasos de pipeline](/es-ES/manual/referencia/pasos-de-pipeline/).
+Creas **un pipeline** como un flujo de trabajo reutilizable y basado en grafos de ejecuciones de agentes, scripts de shell, enrutadores y aprobaciones. Gestionas las definiciones en **Ajustes → Espacio de trabajo → Pipelines**, y las ejecutas o supervisas en **Pipelines** de la barra lateral.
+
+Todos los tipos de nodo y los payloads de disparadores están en [Pasos del pipeline y eventos de dominio](/es-ES/manual/referencia/pasos-de-pipeline/).
 
 ## Crear un pipeline
 
-1. Ve a **Ajustes → Espacio de trabajo → Pipelines** y pulsa **Nuevo pipeline**. El editor se abre con un pipeline llamado **Nuevo pipeline** que ya tiene un disparador de **Ejecución manual** habilitado.
-2. Pulsa **Cambiar nombre** (el lápiz junto al título) para ponerle nombre.
+1. Abre **Ajustes → Espacio de trabajo → Pipelines**, haz clic en **Nuevo pipeline** y cámbiale el nombre. (Los pipelines integrados son de solo lectura: haz clic en **Duplicar** para personalizar uno.)
+2. Arrastra nodos desde la **Biblioteca de nodos** al lienzo y conecta el puerto de salida de cada nodo con el puerto de entrada del siguiente (pasa el cursor sobre un cable → **Quitar conexión**).
+   - **Los nodos de agente** (prompt, envío a equipo, para cada, aprobación, objetivo) necesitan una sala: conecta antes un nodo **Open conversation** (con repositorios y rama) o elige un espacio existente.
+3. Selecciona un nodo para configurar su **Nombre**, **Agente / plantilla de prompt** (usa **Insertar una variable** para los marcadores `{{key}}`), **Clave de salida**, **Iniciar cuando**, **Clave de ruta** (tras los enrutadores), **Tiempo de espera (ms)**, **Reintentos**, **Continuar si este paso falla**, **Reductor** y **Esquema de salida (JSON)**.
+4. Haz clic en **Guardar** y comprueba que el **interruptor de activación** del pipeline está encendido en la lista (los pipelines desactivados nunca se ejecutan).
 
-Para cambiar un pipeline integrado, ábrelo y pulsa **Duplicar**; los integrados son de solo lectura.
+:::note[Pasos de script Bash]
+Solo los administradores del espacio de trabajo pueden guardar pasos de Bash. Los scripts se ejecutan en el sandbox del sistema operativo del host (cerrado si no está disponible), comparten un directorio durante toda la ejecución y pueden leer (pero no escribir) un repositorio de GitHub vinculado mediante `gh` / `git clone`.
+:::
 
-## Añadir y conectar nodos
+## Añadir disparadores y entradas
 
-1. Arrastra una entrada de la **Biblioteca de nodos** de la izquierda al lienzo. Usa **Buscar nodos** para filtrarla.
-2. Arrastra desde el puerto de salida de un nodo (su borde derecho) hasta otro nodo para conectarlos. Si sueltas en un lienzo vacío, eliges un tipo de nodo que se crea allí, ya conectado.
-3. Para desconectar, pasa el cursor sobre el centro de un cable y pulsa **Quitar conexión**.
+Arrastra disparadores desde la sección **Disparadores** de la biblioteca de nodos, conéctalos a tu primer paso, selecciona el disparador y activa **Activado** (las ediciones de disparadores se guardan automáticamente; máximo un disparador por tipo de evento y un webhook por pipeline):
 
-Los nodos de agente (prompts, despacho de equipo, for each, puerta de aprobación, objetivos) necesitan una sala. Añade un nodo **Open conversation** antes de ellos y conéctalo; su campo **Espacio** dirá entonces **Abierto por Open conversation**. También puedes elegir en ese campo un espacio existente. Un pipeline cuyo nodo de agente no tenga sala no se puede guardar.
+- **Ejecución manual:** permite lanzar desde **Pipelines → Ejecutar pipeline**. Declara **Entradas** tipadas (Texto, Varias líneas, Número, Interruptor, Selección, Repositorio) y, opcionalmente, **Ejecuciones paralelas máx.** aquí.
+- **Disparador de evento:** se activa con eventos de dominio como **PR fusionada**, **Ticket asignado** o **Entorno listo** (filtra **Estado de la PR cambiado** por `merged`, `closed`, `approved`, `opened` o `reopened`).
+- **Programación:** acepta un cron de 5 campos (`0 9 * * 1`) o `every:<seconds>`, una **Zona horaria** IANA opcional (por defecto UTC) y **Si se pierden ejecuciones** (**Ejecutar una vez** u **Omitir**).
+- **Webhook:** genera una ruta secreta `POST /webhooks/<token>`. Las solicitudes deben incluir `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (si no, `401 invalid signature`). Los duplicados se ignoran según la clave de deduplicación.
 
-## Configurar un nodo
+Activar disparadores que no sean manuales requiere un administrador del espacio de trabajo (salvo que el pipeline solo enrute, espere aprobaciones, notifique o indexe código). Los pipelines integrados permiten activar disparadores y editar programaciones y filtros, pero no añadir ni quitar disparadores. Ocho de los 14 integrados vienen desactivados (`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, `pr_digest`).
 
-Selecciona un nodo para abrir su panel a la derecha. Las secciones que aparecen dependen del nodo:
+## Ejecutar y supervisar
 
-- **General**: el **Nombre** del nodo, que se muestra en el lienzo.
-- **Agente y prompt**: **Agente**, **Plantilla del prompt** y **Nombre de la conversación**. Usa **Insertar una variable** para añadir un `{{key}}` del disparador, de las entradas de la ejecución o de un paso anterior; una variable que ningún paso anterior proporciona se marca.
-- **Entradas y salida**: la **Clave de salida** bajo la que los pasos siguientes leen el resultado.
-- **Cuándo se ejecuta**: **Iniciar cuando** y, tras un router, **Clave de ruta desde &lt;router&gt;**: `true` o `false` para los routers de archivos, o el nombre del caso para un switch. Ambas opciones de **Iniciar cuando** esperan a cada paso entrante. Con **Cualquier paso entrante termina**, el nodo se omite si un paso entrante fue omitido; con **Todos los pasos entrantes han terminado**, se ejecuta igualmente.
-- **Tiempo de espera y reintentos**: **Tiempo de espera (ms)** va en milisegundos, así que `900000` son 15 minutos. **Reintentos** y **Continuar si este paso falla**.
-- **Reglas de salida**: **Reductor** y **Esquema de salida (JSON)**.
+1. Abre **Pipelines** en la barra lateral y haz clic en **Ejecutar pipeline** (muestra solo los pipelines activados que tengan un disparador **Ejecución manual** activado).
+2. Rellena las entradas obligatorias e inicia. Se abre el gráfico de la ejecución en vivo.
+3. Filtra las ejecuciones por **Todo**, **En ejecución** o **Error** (`↑`/`↓` o `j`/`k`, `Enter` para abrir).
 
-En un nodo **Open conversation**, elige los **Repositorios a clonar** y el **Nombre del espacio**. Si no seleccionas ninguno, o si seleccionas todos los repos y no escribes ninguna rama, la sala no hace checkout de nada.
+Haz clic en cualquier paso del gráfico para inspeccionar la **Entrada**, la **Salida** (`submit_output` o stdout), el motivo de **Error** / **Skipped**, **Inicio / Duración / Intentos anteriores**, el **Costo** y la **Actividad del agente** en vivo.
 
-En un router, elige un **Modo**: **Archivo(s) existe(n) — alguno**, **Archivos existen — todos**, **Comparación** o **Cambiar**. Las condiciones `and` / `or` / `not` anidadas necesitan un predicado escrito a mano; consulta la [referencia de pasos de pipeline](/es-ES/manual/referencia/pasos-de-pipeline/#pipelinecondition).
-
-### Nodos de script bash
-
-- Solo un administrador del espacio de trabajo puede guardar un pipeline con un paso bash.
-- El script se ejecuta en el sandbox del sistema operativo del host, en un directorio compartido por todos los pasos bash de la ejecución. Un host sin sandbox hace fallar el paso. `bash` debe estar en el `PATH` del servidor.
-- Cuando la ejecución nombra un repositorio de GitHub enlazado (`repo_full_name`), `gh` y `git clone` pueden leerlo. Un script no puede escribir en GitHub: comenta con un nodo **Post PR comment**, y haz push o abre pull requests desde un nodo de agente.
-- Los marcadores que no se resuelven a nada se renderizan como cadenas vacías; el script se ejecuta igualmente.
-
-## Declarar entradas y un límite de concurrencia
-
-Selecciona el disparador **Ejecución manual**. Su panel contiene:
-
-1. **Entradas**: pulsa **Añadir entrada** por cada campo que pida una ejecución manual. **Tipo** puede ser Texto, Texto multilínea, Número, Interruptor, Selección o Repositorio. Una entrada **Repositorio** rellena `repo_id`, `repo_local_path` y `repo_full_name`, además de `repo_owner` y `repo_name` para un remoto de GitHub.
-2. **Concurrencia**: **Ejecuciones paralelas máx.**. Déjalo vacío para no tener límite; las ejecuciones adicionales esperan en una cola.
-
-## Guardar y activar
-
-1. Pulsa **Guardar**. La cabecera muestra **Cambios sin guardar** hasta que lo hagas. Las entradas y el límite de concurrencia se guardan con el pipeline; los ajustes del disparador se guardan a medida que los cambias.
-2. Vuelve a **Ajustes → Espacio de trabajo → Pipelines**, y comprueba que el interruptor del pipeline esté activado. Un pipeline desactivado nunca se ejecuta.
-3. Para iniciarlo automáticamente, añade un disparador; consulta [Configurar disparadores de pipeline](/es-ES/manual/guias/disparadores-de-pipeline/).
+- **Suspended** es normal mientras se espera a un agente o a una aprobación (tiempo límite de 24 h, salvo en las orquestaciones y los pasos de **Pursue a goal**).
+- **Recuperar:** corrige la causa (una variable `{{key}}` que falta, un tiempo de espera en ms, un código de salida de bash, una discrepancia de esquema o una sala que falta) y haz clic en **Reintentar** en una ejecución fallida o cancelada. Los pasos completados y omitidos conservan sus salidas.
+- **Detener:** selecciona el paso activo y haz clic en **Detener en ejecución** (la ejecución falla). Usa el icono de reloj para inspeccionar los intentos anteriores o **Eliminar** para borrar la ejecución.
 
 ## Guías relacionadas
 
-- [Ejecutar un pipeline manualmente](/es-ES/manual/guias/ejecutar-pipeline/)
-- [Configurar disparadores de pipeline](/es-ES/manual/guias/disparadores-de-pipeline/)
-- [Supervisar ejecuciones de pipeline](/es-ES/manual/guias/supervisar-pipelines/)
-- [Tipos de pasos de pipeline](/es-ES/manual/referencia/pasos-de-pipeline/)
+- [Modo plan y Plan Studio](/es-ES/manual/guias/plan-studio/)
+- [Revisar y fusionar pull requests](/es-ES/manual/guias/revisar-y-fusionar-pr/)
+- [Objetivos de larga duración](/es-ES/manual/guias/perseguir-objetivo/)
 
 ## Conceptos relacionados
 
-- [Pipelines y automatización](/es-ES/manual/conceptos/pipelines/)
+- [Tickets, pipelines y orquestación](/es-ES/manual/conceptos/tickets/)
+- [Referencia de pasos de pipeline y eventos de dominio](/es-ES/manual/referencia/pasos-de-pipeline/)

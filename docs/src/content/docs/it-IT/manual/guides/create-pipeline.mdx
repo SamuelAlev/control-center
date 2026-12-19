@@ -1,69 +1,56 @@
 ---
-title: Crea una pipeline
-description: "Scrivi un workflow DAG nell'editor delle pipeline: aggiungi nodi, collegali, dichiara gli input e rendilo eseguibile."
+title: Pipeline e trigger
+description: Crea flussi di lavoro DAG ripetibili, collega trigger manuali, di evento, di pianificazione o webhook, eseguili e monitora o recupera i passaggi falliti.
 slug: it-IT/manuale/guide/crea-pipeline
-sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
+sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
 ---
 
-Le pipeline si creano in **Impostazioni → Spazio di lavoro → Pipelines**. Per cosa fa ogni nodo e ogni campo, vedi il [riferimento dei passaggi delle pipeline](/it-IT/manuale/riferimento/passaggi-pipeline/).
+Una **pipeline** è un flusso di lavoro riutilizzabile basato su grafo, composto da esecuzioni di agenti, script shell, router e approvazioni. Gestisci le definizioni in **Impostazioni → Spazio di lavoro → Pipelines** ed eseguile o monitorale in **Pipelines** nella barra laterale.
 
-## Crea una pipeline
+Ogni tipo di nodo e payload dei trigger si trova in [Passaggi della pipeline ed eventi di dominio](/it-IT/manuale/riferimento/passaggi-pipeline/).
 
-1. Vai in **Impostazioni → Spazio di lavoro → Pipelines** e premi **Nuova pipeline**. L'editor si apre su una pipeline chiamata **Nuova pipeline** che ha già un trigger **Esecuzione manuale** attivo.
-2. Premi **Rinomina** (la matita accanto al titolo) per darle un nome.
+## Costruisci una pipeline
 
-Per modificare una pipeline integrata, aprila e premi **Duplica**; le pipeline integrate sono di sola lettura.
+1. Apri **Impostazioni → Spazio di lavoro → Pipelines**, fai clic su **Nuova pipeline** e rinominala. (Le pipeline integrate sono di sola lettura: fai clic su **Duplica** per personalizzarne una.)
+2. Trascina i nodi dalla **Libreria nodi** sul canvas e collega ogni porta di output alla porta di input del nodo successivo (passa sopra un collegamento → **Rimuovi connessione**).
+   - I **nodi agente** (prompt, invio al team, for-each, approvazione, obiettivo) richiedono una stanza: collega prima di loro un nodo **Open conversation** (con repository e branch) oppure scegli uno spazio esistente.
+3. Seleziona un nodo per configurarne il **Nome**, l'**Agente / Modello di prompt** (usa **Inserisci una variabile** per i segnaposto `{{key}}`), la **Chiave di output**, **Avvia quando**, la **Chiave di instradamento** (dopo i router), il **Timeout (ms)**, i **Tentativi di riprova**, **Continua se questo passaggio fallisce**, il **Riduttore** e lo **Schema di output (JSON)**.
+4. Fai clic su **Salva**, poi verifica che l'**interruttore di attivazione** della pipeline sia acceso nell'elenco (le pipeline disattivate non vengono mai eseguite).
 
-## Aggiungi e collega i nodi
+:::note[Passaggi script Bash]
+Solo gli amministratori dello spazio di lavoro possono salvare i passaggi bash. Gli script vengono eseguiti nella sandbox del sistema operativo dell'host (si blocca se non è disponibile), condividono una directory per tutta l'esecuzione e possono leggere (non scrivere) un repository GitHub collegato tramite `gh` / `git clone`.
+:::
 
-1. Trascina una voce dalla **Libreria nodi** a sinistra sul canvas. Usa **Cerca nodi** per filtrarla.
-2. Trascina dalla porta di output di un nodo (il suo bordo destro) su un altro nodo per collegarli. Rilascia su un'area vuota del canvas per scegliere un tipo di nodo da creare lì, già collegato.
-3. Per scollegare, passa sul centro di un filo e premi **Rimuovi connessione**.
+## Aggiungi trigger e input
 
-I nodi agente (prompt, invio al team, per ogni, gate di approvazione, obiettivi) hanno bisogno di una stanza. Aggiungi un nodo **Open conversation** prima di loro e collegalo; il loro campo **Spazio** riporta poi **Aperto da Open conversation**. In alternativa puoi scegliere in quel campo uno spazio esistente. Una pipeline il cui nodo agente non ha una stanza non può essere salvata.
+Trascina i trigger dalla sezione **Trigger** della libreria nodi, collegali al passaggio iniziale, seleziona il trigger e attiva l'opzione **Attivato** (le modifiche ai trigger si salvano automaticamente; al massimo un trigger per tipo di evento e un webhook per pipeline):
 
-## Configurare un nodo
+- **Esecuzione manuale:** abilita l'avvio da **Pipelines → Esegui pipeline**. Dichiara qui gli **Input** tipizzati (Testo, Multi-riga, Numero, Interruttore, Selezione, Repository) e, facoltativamente, **Esecuzioni parallele max**.
+- **Trigger su evento:** si attiva su eventi di dominio come **PR unita**, **Ticket assegnato** o **Ambiente pronto** (filtra **Stato della PR cambiato** per `merged`, `closed`, `approved`, `opened` o `reopened`).
+- **Pianificazione:** accetta un cron a 5 campi (`0 9 * * 1`) oppure `every:<seconds>`, un **Fuso orario** IANA facoltativo (predefinito UTC) e **Esecuzioni mancate** (**Esegui una volta** o **Salta**).
+- **Webhook:** genera un percorso segreto `POST /webhooks/<token>`. Le richieste devono includere `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (altrimenti `401 invalid signature`). I duplicati vengono ignorati tramite la chiave di deduplica.
 
-Seleziona un nodo per aprire il suo pannello a destra. Le sezioni mostrate dipendono dal nodo:
+Attivare trigger non manuali richiede un amministratore dello spazio di lavoro (a meno che la pipeline si limiti a instradare, attendere approvazioni, inviare notifiche o indicizzare il codice). Le pipeline predefinite permettono di attivare o disattivare i trigger e modificare pianificazioni e filtri, ma non di aggiungere o rimuovere trigger. Otto delle 14 pipeline predefinite sono fornite disattivate (`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, `pr_digest`).
 
-- **Generale**: il **Nome** del nodo, mostrato sul canvas.
-- **Agente e prompt**: **Agente**, **Template del prompt** e **Nome della conversazione**. Usa **Inserisci una variabile** per aggiungere una `{{key}}` dal trigger, dagli input dell'esecuzione o da un passaggio precedente; una variabile che nessun passaggio a monte fornisce viene segnalata.
-- **Input e output**: la **Chiave di output** sotto cui i passaggi successivi leggono il risultato.
-- **Quando viene eseguito**: **Avvia quando** e, dopo un router, **Chiave di instradamento da &lt;router&gt;**: `true` o `false` per i router sui file, il nome del caso per uno switch. Entrambe le opzioni di **Avvia quando** attendono ogni passaggio in ingresso. Con **Qualsiasi passo in ingresso termina**, il nodo viene saltato se un passaggio in ingresso è stato saltato; con **Tutti i passi in ingresso sono terminati**, viene eseguito comunque.
-- **Timeout e tentativi**: **Timeout (ms)** è in millisecondi, quindi `900000` equivale a 15 minuti. **Tentativi di riprova** e **Continua se questo passaggio fallisce**.
-- **Regole di output**: **Riduttore** e **Schema di output (JSON)**.
+## Esegui e monitora
 
-Su un nodo **Open conversation**, scegli i **Repository da clonare** e il **Nome dello spazio**. Se non ne selezioni nessuno, oppure se li selezioni tutti senza digitare un branch, la stanza non esegue alcun checkout.
+1. Apri **Pipelines** nella barra laterale e fai clic su **Esegui pipeline** (mostra solo le pipeline attive con un trigger **Esecuzione manuale** attivo).
+2. Compila gli input richiesti e avvia. Si apre il grafico dell'esecuzione in tempo reale.
+3. Filtra le esecuzioni passate per **Tutto**, **In esecuzione** o **Non riuscito** (`↑`/`↓` oppure `j`/`k`, `Enter` per aprire).
 
-Su un router, scegli una **Modalità**: **File presenti — almeno uno**, **File presenti — tutti**, **Confronto** o **Switch**. Le condizioni `and` / `or` / `not` annidate richiedono un predicato scritto a mano; vedi il [riferimento dei passaggi delle pipeline](/it-IT/manuale/riferimento/passaggi-pipeline/#pipelinecondition).
+Fai clic su un passo del grafico per vedere **Input**, **Output** (`submit_output` o stdout), il motivo di **Errore** / **Skipped**, **Avvio / Durata / Tentativi precedenti**, **Costo** e l'**Attività dell'agente** in tempo reale.
 
-### Nodi script bash
-
-- Solo un amministratore dello spazio di lavoro può salvare una pipeline con un passaggio bash.
-- Lo script viene eseguito nella sandbox del sistema operativo dell'host, in una directory condivisa da tutti i passaggi bash dell'esecuzione. Un host senza sandbox fa fallire il passaggio. `bash` deve trovarsi nel `PATH` del server.
-- Quando l'esecuzione indica un repository GitHub collegato (`repo_full_name`), `gh` e `git clone` possono leggerlo. Uno script non può scrivere su GitHub: per commentare usa un nodo **Post PR comment**, e per fare push o aprire pull request usa un nodo agente.
-- I segnaposto che si risolvono in nulla diventano stringhe vuote; lo script viene eseguito comunque.
-
-## Dichiara gli input e un limite di concorrenza
-
-Seleziona il trigger **Esecuzione manuale**. Il suo pannello contiene:
-
-1. **Input**: premi **Aggiungi input** per ogni campo che un'esecuzione manuale richiede. **Tipo** è Testo, Testo multilinea, Numero, Interruttore, Selezione o Repository. Un input **Repository** compila `repo_id`, `repo_local_path` e `repo_full_name`, più `repo_owner` e `repo_name` per un remoto GitHub.
-2. **Concorrenza**: **Esecuzioni parallele max**. Lascialo vuoto per nessun limite; le esecuzioni in più attendono in una coda.
-
-## Salvare e attivare
-
-1. Premi **Salva**. L'intestazione mostra **Modifiche non salvate** finché non lo fai. Input e limite di concorrenza vengono salvati con la pipeline; le impostazioni del trigger vengono salvate man mano che le modifichi.
-2. Torna in **Impostazioni → Spazio di lavoro → Pipelines** e verifica che l'interruttore della pipeline sia attivo. Una pipeline disattivata non viene mai eseguita.
-3. Per avviarla automaticamente, aggiungi un trigger; vedi [Configura i trigger delle pipeline](/it-IT/manuale/guide/trigger-pipeline/).
+- **Suspended** è normale mentre si attende un agente o un'approvazione (timeout di 24 ore, tranne per le orchestrazioni e i passi **Pursue a goal**).
+- **Ripristino:** correggi la causa (variabile `{{key}}` mancante, timeout in ms, codice di uscita di bash, mancata corrispondenza dello schema o spazio mancante) e fai clic su **Riprova** per un'esecuzione non riuscita o annullata. I passi completati e saltati mantengono i rispettivi output.
+- **Arresta:** seleziona il passo attivo e fai clic su **Termina in esecuzione** (fa fallire l'esecuzione). Usa l'icona dell'orologio per vedere i tentativi di riprova precedenti, oppure **Elimina** per rimuovere l'esecuzione.
 
 ## Guide correlate
 
-- [Esegui una pipeline manualmente](/it-IT/manuale/guide/esegui-pipeline/)
-- [Configura i trigger delle pipeline](/it-IT/manuale/guide/trigger-pipeline/)
-- [Monitora le esecuzioni delle pipeline](/it-IT/manuale/guide/monitora-pipeline/)
-- [Riferimento dei passaggi delle pipeline](/it-IT/manuale/riferimento/passaggi-pipeline/)
+- [Modalità piano e Plan Studio](/it-IT/manuale/guide/plan-studio/)
+- [Revisiona e unisci le pull request](/it-IT/manuale/guide/revisiona-e-unisci-pr/)
+- [Obiettivi di lunga durata](/it-IT/manuale/guide/persegui-obiettivo/)
 
 ## Concetti correlati
 
-- [Pipeline](/it-IT/manuale/concetti/pipeline/)
+- [Ticket, pipeline e orchestrazione](/it-IT/manuale/concetti/ticket/)
+- [Riferimento di passaggi di pipeline ed eventi di dominio](/it-IT/manuale/riferimento/passaggi-pipeline/)

@@ -1,70 +1,54 @@
 ---
-title: Gestisci la posta in arrivo
-description: Usa la posta in arrivo unificata — risolvi ciò che ti blocca, esamina ciò che ti attende e tieni traccia delle tue PR.
+title: Posta in arrivo, notifiche e notizie
+description: Smista le approvazioni e le pull request nella posta in arrivo, regola le regole di notifica e le ore di silenzio e segui i feed RSS/Atom.
 slug: it-IT/manuale/guide/gestisci-posta-in-arrivo
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-La posta in arrivo raccoglie tutto ciò che ti blocca o ti chiede esplicitamente un'azione: approvazioni degli agenti in sospeso, sincronizzazioni dei ticket non riuscite, obiettivi e proposte che attendono una decisione, e ogni pull request che ti coinvolge come revisore o autore.
+Tre superfici ti aiutano a tenere sotto controllo il lavoro senza rumore: la tua **Posta in arrivo** (ciò che richiede un'azione ora), le **Notifiche** (avvisi su desktop, web e telefono) e le tue **Notizie** personali (lettura di RSS/Atom).
 
-## Apri la posta in arrivo
+## Smista la posta in arrivo
 
-1. Clicca **Posta in arrivo** nella barra laterale. Il suo badge conta le
-   approvazioni degli agenti in sospeso, le sincronizzazioni non riuscite e le
-   PR aperte in attesa della tua revisione.
-2. Oppure premi <kbd>⌘K</kbd> ed esegui il comando di navigazione **Posta in arrivo**.
+Fai clic su **Posta in arrivo** nella barra laterale (oppure premi `Cmd/Ctrl+K` → **Posta in arrivo**). Il suo badge conta le approvazioni degli agenti in attesa, le sincronizzazioni non riuscite e le PR in attesa della tua revisione.
 
-## Leggi la posta in arrivo
+- **Striscia «Richiede la tua attenzione»:** mostra le conferme in attesa degli agenti, le sincronizzazioni dei ticket non riuscite, gli obiettivi che richiedono revisione o risposte e le proposte di miglioramento, dalla più urgente. Fai clic su **Revisione** o **Aperta** su ogni scheda; le schede scompaiono automaticamente quando vengono risolte.
+- **Sezioni delle pull request:** **In attesa della tua revisione** (incluse le richieste di revisione del team), **Restituite a te**, **Approvato**, **Bozze**, **In attesa di revisori**, **In fusione e unite di recente** e **In attesa dell'autore**. Le PR di GitHub, GitLab e Bitbucket compaiono insieme.
+- **Filtra rapidamente:** premi `f` (fuori da un campo di testo) per filtrare per stato, autore, revisore, repository, data o da revisionare rapidamente. Comprimi le sezioni che non stai smistando. I filtri della posta in arrivo restano indipendenti dalla coda delle PR.
+- **Agisci:** fai clic su una riga qualsiasi per aprire il banco di lavoro delle PR, oppure aggiorna dalla barra degli strumenti per interrogare di nuovo ogni forge.
 
-La barra fissata **Richiede la tua attenzione** sta sopra le pull request, dalla più urgente alla più in attesa da più tempo. Sotto, le PR sono raggruppate in base a cosa succede dopo: **In attesa della tua revisione**, **Restituite a te**, **Approvato**, **Bozze**, **In attesa di revisori**, **In fusione e unite di recente**, **In attesa dell'autore**. Le sezioni in alto sono quelle che richiedono _te_; le altre mostrano a che punto si trovano le _tue_ PR. **In attesa della tua revisione** include le PR che richiedono ancora un team di cui fai parte.
+## Configura le notifiche
 
-Le pull request di ogni forge nello spazio di lavoro compaiono nelle stesse sezioni. Un forge non raggiungibile o non collegato lascia intatto il resto; vedi [Collega un host di codice](/it-IT/manuale/guide/collega-host-di-codice/#spazi-di-lavoro-misti). **Sei al passo con tutto** compare solo quando la posta in arrivo può fidarsi del proprio vuoto. Altrimenti indica perché potrebbe essere errato, per esempio **Impossibile confermare il tuo account GitHub** o **GitHub potrebbe essere offline**.
+Le notifiche compaiono nella **campanella** (le ultime 200 per spazio di lavoro, con stato di lettura sincronizzato), come **avvisi del sistema operativo** desktop con suono e come **avvisi sul telefono** tramite l'app Remote (vedi [App per telefono e abbinamento dei dispositivi](/it-IT/manuale/guide/associa-dispositivo/)).
 
-## Svuota la striscia dell'attenzione
+Apri **Impostazioni → Tu → Notifiche** per attivare o disattivare le categorie di **Agenti** (`Agent finished`, `Agent needs attention`), **Pull request** (pubblicate, unite, menzioni, richieste di revisione, controlli, thread, promemoria), **Messaggi** (menzioni), **Ticket** (assegnati, stato modificato), **Calendario** (`Meeting starting soon`, `Calendar disconnected`) e **Macchine** (`Enclosure updates`).
 
-Ogni scheda della striscia ha una sola azione successiva:
+- **Rispondi alle approvazioni dalle notifiche (desktop):** gli avvisi **Un agente richiede attenzione** sono urgenti, mostrano direttamente i pulsanti **Approva** / **Nega**, ti ricordano dopo 3, 10, 25 e 45 minuti se non rispondi e si chiudono quando vengono gestiti.
+- **Silenzia un repository:** fai clic su **Silenzia questo repository** in una notifica di PR nella campanella (annullalo in **Repository silenziati**).
+- **Ore di silenzio e suono:** in **Pianificazione**, attiva **Ore di silenzio** (predefinite 22:00–08:00) e imposta l'**Anticipo dell'avviso** per le riunioni (5–30 min, predefinito 5). In **Suono** scegli un tono e il volume. **Riunione in arrivo** e **PR pubblicata** sono **urgenti** e superano le ore di silenzio e la modalità concentrazione.
+- **Controlli della campanella:** usa **Segna tutte come lette**, **Cancella tutto** oppure le azioni del menu per singolo elemento. Aprire la campanella non segna automaticamente come letti gli elementi.
 
-1. Se una scheda è una conferma di agente in sospeso, clicca **Esamina** — ti
-   ritrovi nello spazio di quell'agente con la sua conferma in sospeso. Approva
-   o rifiuta lì (vedi [Chatta con un agente](/it-IT/manuale/guide/chatta-con-agente/)).
-2. Se una scheda dice **Sincronizzazione non riuscita** per un fornitore, clicca **Aperta** — arrivi a **Impostazioni → Spazio di lavoro → Integrazioni**, la cui scheda **Stato sincronizzazione** mostra l'ultima sincronizzazione di ogni connessione e offre **Sincronizza ora**.
-3. Se una scheda dice **L'obiettivo attende la revisione** o **L'obiettivo ha bisogno di te**, clicca **Revisione** — arrivi alla pagina dell'obiettivo, dove lo approvi, lo riprendi o rispondi a ciò che attende (vedi [Persegui un obiettivo](/it-IT/manuale/guide/persegui-obiettivo/)). Sono elencati solo gli obiettivi su cui puoi agire.
-4. Se una scheda dice **Miglioramento proposto**, clicca su **Esamina**: arrivi alla proposta, dove la accetti o la rifiuti.
-3. Le schede scompaiono da sole quando lo stato sottostante si risolve (l'agente riceve una risposta, la sincronizzazione si ripristina, l'obiettivo va avanti, la proposta viene decisa) — non c'è nulla da chiudere manualmente.
+:::tip[Suggerimento per macOS]
+Imposta lo stile degli avvisi di Control Center su **Persistente** in **Impostazioni di Sistema di macOS → Notifiche**, così le schede di approvazione restano visibili finché non agisci.
+:::
 
-## Filtra ciò che ti blocca
+<details>
+<summary>Quando le notifiche sono soppresse o silenziose</summary>
 
-1. Premi <kbd>f</kbd> (con nessun campo di testo attivo) per aprire il menu dei
-   filtri, oppure clicca il pulsante dei filtri nella barra degli strumenti.
-2. Scegli qualsiasi combinazione di stato, autore, revisori, contenuto,
-   proprietario/nome della repository, intervalli di date o rapida da
-   revisionare. I conteggi dei facet nel menu mostrano a quante voci della posta
-   in arrivo corrisponde ogni opzione.
-3. I filtri attivi compaiono come chip nella barra sopra l'elenco; clicca la ✕
-   di un chip per rimuovere quel criterio.
-4. Usa la barra laterale sinistra per saltare da una sezione all'altra, e clicca l'intestazione di una sezione per comprimere quelle che non gestisci (ad esempio **Bozze** mentre smaltisci le revisioni).
+Gli avvisi desktop vengono saltati se le notifiche o la categoria sono disattivate, se stai già visualizzando quella schermata, se la modalità concentrazione ha **Blocca notifiche** attivo (tranne quelli urgenti) o se sono attive le ore di silenzio (tranne quelli urgenti). La campanella li registra comunque. Obiettivi e pianificazioni che terminano normalmente arrivano in silenzio (solo nella campanella, senza suono). I messaggi di chat umani senza menzione non inviano mai notifiche e, negli spazi condivisi, le risposte degli agenti avvisano chi ha avviato quell'esecuzione.
 
-I filtri qui sono indipendenti dalla coda delle PR — restringere la posta in
-arrivo non cambia mai i filtri della coda e viceversa.
+</details>
 
-## Agisci su una voce PR
+## Cura le tue notizie
 
-1. Clicca una riga qualsiasi per aprire la pagina di dettaglio della PR.
-2. Se la PR è in **In attesa della tua revisione**, esaminala e invia la tua
-   decisione — vedi [Revisiona e unisci una PR](/it-IT/manuale/guide/revisiona-e-unisci-pr/).
-3. Se la PR è in **Restituite a te** (modifiche richieste o CI non riuscita),
-   invia le correzioni dal tuo checkout o affida il seguito a un agente.
-4. Se la PR è in **Approvate**, uniscila dalla pagina di dettaglio.
-5. Se preferisci delegare una revisione invece di farla tu, vedi [Invia agenti revisori](/it-IT/manuale/guide/invia-revisori/).
+Le tue **Notizie** sono private e ti seguono su ogni spazio di lavoro e dispositivo (14 feed vengono preimpostati al primo utilizzo).
 
-La posta in arrivo si aggiorna in tempo reale. Se sospetti dati obsoleti, clicca il controllo di aggiornamento nella barra degli strumenti per verificare subito ogni forge collegato.
+1. Fai clic su **Notizie** nella barra laterale per passare tra **Tutto**, **Non letti** e **Salvati**, filtrare per fonte o cercare, e alternare la visualizzazione a griglia o elenco. Aprire un articolo lo segna come letto; il segnalibro lo salva.
+2. Apri **Impostazioni → Tu → Notizie** per **Aggiungi feed** (URL RSS/Atom, nome e `User-Agent` personalizzato facoltativo). I feed su reti private o locali vengono rifiutati.
+3. Fai clic su **Aggiorna tutto** in qualsiasi momento (si aggiorna automaticamente ogni 30 minuti). Disattiva un feed per metterlo in pausa oppure eliminalo e aggiungilo di nuovo per modificarlo.
+4. **Lettore integrato (desktop macOS/Windows):** **Apri articoli nell'app** e **Blocca pubblicità, tracker e banner per i cookie** sono attivi per impostazione predefinita. Aggiorna gli elenchi di filtri in **Elenchi di filtri**, oppure inserisci in allowlist i siti che non funzionano in **Siti attendibili**. Su Linux e sul web, gli articoli si aprono nel browser.
 
 ## Guide correlate
 
-- [Revisiona e unisci una PR](/it-IT/manuale/guide/revisiona-e-unisci-pr/)
-- [Chatta con un agente](/it-IT/manuale/guide/chatta-con-agente/)
-- [Invia agenti revisori](/it-IT/manuale/guide/invia-revisori/)
-
-## Concetti correlati
-
-- [Ciclo di vita dell'invio](/it-IT/manuale/concetti/ciclo-di-vita-invio/)
+- [Personalizza l'app](/it-IT/manuale/guide/modalita-focus/)
+- [Revisiona e unisci le pull request](/it-IT/manuale/guide/revisiona-e-unisci-pr/)
+- [App per telefono e associazione del dispositivo](/it-IT/manuale/guide/associa-dispositivo/)

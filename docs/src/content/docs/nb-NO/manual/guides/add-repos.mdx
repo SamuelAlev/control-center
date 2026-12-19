@@ -1,98 +1,73 @@
 ---
-title: Legg til repoer i et arbeidsområde
-description: Registrer Git-utsjekkinger i et arbeidsområde slik at agenter kan jobbe med dem.
+title: Legg til repoer og søk i kode
+description: Registrer Git-repoer i et arbeidsområde, søk etter symboler med kodegrafen, og kjør trygge strukturelle refaktoreringer.
 slug: nb-NO/handbok/slik-gjor-du/legg-til-repoer
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Å legge til et repo fra serverens mapper krever serverens eier; å fjerne ett krever en administrator for arbeidsområdet. Repoer er **knyttet til arbeidsområdet**: samme checkout registrert i to arbeidsområder blir to uavhengige repoer.
+Når du registrerer et repo, blir det tilgjengelig for områder, agenter, PR-gjennomganger og kodegrafen. Repoer tilhører ett arbeidsområde — å registrere samme mappe i to arbeidsområder oppretter to uavhengige kopier.
 
-## Før du begynner
+## Legg til et repo
 
-En mappe kan bare registreres hvis alle disse tre kravene er oppfylt:
+Hver mappe må ligge på serverens maskin (innenfor `--repo-roots`, som som standard er serverbrukerens hjemmemappe), være et **Git-arbeidstre**, og ha en **`origin`**-remote som peker mot `github.com`, `gitlab.com` eller `bitbucket.org`.
 
-1. Den ligger inne i et **git-worktre**.
-2. Det worktreet har en **`origin`-remote**.
-3. `origin`-remoten peker på en **støttet forge**: github.com, gitlab.com eller bitbucket.org.
+1. Åpne **Innstillinger → Arbeidsområde → Arkiv** og klikk **Legg til arkiv**.
+2. Bla gjennom serverens mapper (utsjekkinger er merket), kryss av for ett eller flere repoer, og registrer dem samlet.
+3. Dra rader for å angi visningsrekkefølgen som brukes i hele appen.
 
-Alt annet avvises ved registrering med en eksplisitt melding: "Folder is not inside a git work tree.", "No `origin` remote configured for this repository." eller "The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).". Det finnes ingen modus kun for lokal bruk.
+Registrering starter kodeindeksering automatisk. Klikk **Indekser kode** på en rad når som helst for å indeksere på nytt.
 
-Mappen må også ligge på maskinen som kjører `cc_server`, inne i en av den serverens `--repo-roots`-kataloger. Denne tillatelseslisten er som standard hjemmekatalogen til serverbrukeren, og det avvises å bla over en rot. Å bla i serverens mapper tilbys bare [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier), fordi den lister opp maskinens egne filer. Alle andre ser «Serverens eier legger til repoer fra serverens mapper.» der knappen **Legg til arkiv** ellers ville vært.
+:::note[Hvem kan koble til og fjerne repoer]
+Å koble til mapper utenfor arbeidsområdets egen lagring krever **servereieren**; arbeidsområdeadministratorer kan koble til mapper i arbeidsområdets lagring og fjerne repoer (sletter indeksen, tilgangene og lagrede automatiseringstokener uten å røre filene på disken). Å lese kode krever både en arbeidsområdetilgang *og* tilgang i kodeverten med din egen konto. Se [Tillatelser, roller og SSO](/nb-NO/handbok/konsepter/autorisasjon/).
+:::
 
-Hvor utsjekkingen kan ligge, avhenger av hvem som kobler den til:
+<details>
+<summary>Importerte mapper, kobling på nytt og vanlige feil</summary>
 
-- **Inne i arbeidsområdets egen lagring** på serveren: enhver administrator for arbeidsområdet.
-- **Et hvilket som helst annet sted på serverens disk**: bare [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier), fordi bare de kan peke serveren mot maskinens egne filer. Alle andre ser «Bare serverens eier kan koble til en mappe utenfor dette arbeidsområdets lagring.»
-- **Serverens datamappe**, eller noe inni den: aldri.
+- **Ubekreftede eksterne mapper:** importerte arbeidsområder viser **Bekreft** / **Bekreft alle** for serverens eier før disse mappene åpnes eller indekseres.
+- **Omdøpte og overførte repoer:** koblinger følger permanente IDer i kodeverten og oppdateres automatisk. Hvis et repo ble slettet og erstattet med et annet, stanses trafikken til en administrator klikker **Koble til på nytt**.
+- **«Ingenting finnes på denne stien»** / **«Denne mappen kan ikke brukes»**: flytt eller gjenopprett mappen, eller fjern den og legg den til på nytt.
+- **«Kunne ikke bekrefte tilgangen din til kodeverten»**: midlertidig feil i kodeverten; prøv igjen om litt.
 
-Utsjekkingens `origin` må være repoet du kobler til. En mappe der `origin` peker på et annet repo, avvises med «Mappens origin er et annet arkiv.»
+</details>
 
-Du må også være logget inn hos repoets kodevert, og din egen konto må kunne se repoet.
+## Søk i kode med kodegrafen
 
-## Registrer en utsjekking
+Kodegrafen analyserer symboler og kallkanter på tvers av **20 språk** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB og Ada), og hopper over `.gitignore`-filer og generert Dart. Installer embedding-modellen under **Innstillinger → Server → Vedlikehold → Semantisk søk** for søk etter betydning (ellers er søket bare nøkkelordbasert).
 
-1. Åpne **Innstillinger → Arbeidsområde → Arkiv**.
-2. Klikk **Legg til arkiv**. Dialogen blar gjennom **serverens** filsystem, ikke ditt.
-3. Naviger innenfor serverens konfigurerte røtter. Mapper som er git-utsjekkinger, merkes.
-4. Merk av så mange du vil. Utvalget beholdes mens du navigerer, så du kan samle utsjekkinger fra flere mapper.
-5. Registrer dem i én omgang.
+Du får tilgang til disse verktøyene ved å be en agent om det:
 
-Ett mislykket valg fjerner aldri resten av batchen; hver avvist sti viser sin egen feil.
+| Verktøy | Hva det gjør |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Finn symboler med `hybrid` (standard), `keyword` eller `semantic`-søk |
+| `code_symbol(workspace_id, repo_id, name)` | Slå opp et eksakt symbolnavn |
+| `code_callers(workspace_id, symbol_id, limit?)` | List opp symboler som kaller dette symbolet |
+| `code_callees(workspace_id, symbol_id, limit?)` | List opp symboler som dette symbolet avhenger av |
+| `code_impact(workspace_id, symbol_id, depth?)` | Vis alt som påvirkes av å endre et symbol (`depth` 1–6, standard 2) |
 
-Når du registrerer en checkout, starter indeksering av den for kodegrafen. Radens knapp **Indekser kode** kjører indekseringen på nytt, med fremdrift og en avbrytkontroll mens den kjører. Se [Søk i kode med kodegrafen](/nb-NO/handbok/slik-gjor-du/kodesok/).
+Hvert områdes kopi indekseres separat i bakgrunnen, og utdaterte resultater fra slettede filer filtreres ut automatisk.
 
-Dra i håndtaket på en rad for å sortere listen på nytt; alle repolister i appen følger den rekkefølgen.
+## Refaktorer strukturelt (`ast_grep` og `ast_edit`)
 
-## Mapper serveren ennå ikke vil bruke
+For store kodemigreringer eller API-migreringer matcher agenter kode etter syntaksform i stedet for tekst (ignorerer strenger og kommentarer) på tvers av de samme 20 språkene:
 
-Et repo der mappen ligger utenfor arbeidsområdets lagring, og som ikke ble koblet av serverens eier, for eksempel et i et importert arbeidsområde, viser «Denne mappen ligger utenfor arbeidsområdets lagring. Bekreft at denne serveren får bruke den.» under raden sin. Inntil serverens eier klikker **Bekreft** på raden (eller **Bekreft alle** over listen), forblir den oppført, men den åpnes, klargjøres eller indekseres ikke. Det samme skjer når en symbolsk lenke har flyttet checkouten et annet sted. Er du ikke eieren, spør dem.
+1. **Søk først:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` matcher én AST-node (gjentatte navn må matche identisk kode).
+   - `$$$NAME` matcher en rekke søsken (argumenter/setninger).
+   - `$_` matcher hva som helst anonymt.
+2. **Forbered en omskriving:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` returnerer et forslag med `edit_id` og berørte filer uten å redigere disken.
+3. **Godta eller forkast:** `resolve(edit_id: "edit_1", action: "accept")` (alt-eller-ingenting — hvis en fil er endret siden redigeringen ble forberedt, avvises hele redigeringen og må kjøres på nytt).
+4. **Verifiser med kompilatoren:** `lsp(action: "diagnostics", file: "*")` kjører prosjektets sjekker (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Rett opp GitHub-lenken
-
-Lenkeikonet på en rad redigerer repoets GitHub-eier og repositorienavn. Du trenger det sjelden: en lenke følger repoets permanente id på kodeverten, så et nytt navn eller en overføring blir fulgt automatisk. Å endre hvilket repo på kodeverten en lenke peker på, krever en administrator for arbeidsområdet, og det sjekkes mot kodeverten med administratorens egen pålogging.
-
-Hvis banen senere nevner et **annet** repo (originalen ble slettet og opprettet på nytt, eller flyttet og erstattet av et annet), slutter Control Center å sende det noe: ingen tokener, pusher, kommentarer eller forespørsler, heller ikke dine egne gjennomganger og sammenslåinger. Raden og repoets pull requests viser «_repo_ peker nå på et annet arkiv» til en administrator for arbeidsområdet klikker **Koble til på nytt**.
-
-## Hvem kan åpne koden
-
-En arkivtilgang alene åpner ikke et repos filer. For å åpne filer, differ, søk eller en terminal for det, trenger et medlem tilgangen i Control Center, og deres egen innlogging hos kodeverten må kunne lese repoet. Administratorer for arbeidsområdet er ikke unntatt; serverens eier er det. Se [Kode følger kodeverten](/nb-NO/handbok/konsepter/autorisasjon/#kode-følger-plattformen).
-
-Den samme regelen avgjør hvem som kan åpne et space som bruker repoet. Se [Spaces følger repoene sine](/nb-NO/handbok/konsepter/autorisasjon/#områder-følger-repoene-sine). For å gi medlemmer tilgang til repoer, se [Inviter og administrer medlemmer](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/).
-
-## Fjern en repo
-
-1. Åpne **Innstillinger → Arbeidsområde → Arkiv**.
-2. Klikk på søppelbøtteikonet på raden.
-3. Bekreft «Fjerne arkiv fra arbeidsområde?»
-
-Checkouten på disken røres ikke. Å fjerne et repo krever en administrator for arbeidsområdet. Det sletter repoets kodeindeks, hver medlems tildeling på det og kodevertslegitimasjonen lagret for det, for eksempel et GitLab- eller Bitbucket-automasjonstoken. Samme checkout registrert i et annet arbeidsområde påvirkes ikke.
-
-## Feilsøking
-
-### Jeg har en tilgang, men arkivet sier at kontoen min ikke kan lese det
-
-Din egen kodevertskonto kan ikke lese repoet, så Control Center holder koden skjult for deg selv om arbeidsområdet har gitt tilgang. Logg inn hos kodeverten i **Innstillinger → Deg → Profil → Kodehosting** hvis du ikke har gjort det, eller be repoets eier på kodeverten om tilgang. Repoet åpnes så snart kontoen din kan lese det hos kodeverten.
-
-### «Det finnes ikke lenger noe på denne banen på serveren»
-
-Mappen ble flyttet eller slettet på serverens maskin. Legg den tilbake, eller få en administrator for arbeidsområdet til å fjerne repoet med **Fjern** i varselet og legge det til igjen fra den nåværende mappen.
-
-### «Denne mappen kan ikke brukes som arkiv»
-
-Den lagrede mappen er serverens egen datamappe, noe inni den, eller selve arbeidsområdets lagringsmappe. Ingen av dem kan være et repo. En administrator for arbeidsområdet fjerner det med **Fjern** i varselet, og legger deretter til repoet igjen fra utsjekkingens faktiske mappe.
-
-### «Kunne ikke bekrefte tilgangen din til kodehosteren»
-
-Control Center kunne ikke nå kodeverten for å sjekke at kontoen din kan lese repoet, så den avviste i stedet for å gjette. Prøv igjen om en liten stund.
+Bruk `lsp_rename` for referansebevisste symbolomdøpinger, `search`/`search_files` for vanlige strenger eller filnavn, og `code_impact` for å se hvor mye som påvirkes av en endring.
 
 ## Relaterte veiledninger
 
-- [Søk i kode med kodegrafen](/nb-NO/handbok/slik-gjor-du/kodesok/)
-- [Inviter og administrer medlemmer](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/)
-- [Kjør agenter parallelt](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
-- [Sett opp GitHub-integrasjon](/nb-NO/handbok/slik-gjor-du/github-integrasjon/)
-- [Ditt første arbeidsområde](/nb-NO/handbok/veiledninger/forste-arbeidsomrade/)
+- [Medlemmer og tilgang til arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/)
+- [Kjør agenter parallelt og sammen](/nb-NO/handbok/slik-gjor-du/parallelle-agenter/)
+- [Koble til MCP-klienter og -servere](/nb-NO/handbok/slik-gjor-du/mcp-server/)
 
 ## Relaterte konsepter
 
-- [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/)
+- [Minne og kodeintelligens](/nb-NO/handbok/konsepter/minne-og-kunnskap/)
+- [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/)

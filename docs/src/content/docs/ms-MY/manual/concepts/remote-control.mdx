@@ -1,48 +1,42 @@
 ---
-title: Kawalan jauh dan mudah alih
-description: Bagaimana telefon mencapai pelayan anda melalui sambungan tersulit hujung ke hujung, sama ada langsung atau berperantara, serta model akses berlapis yang mengekalkan jangkauan itu sempit.
+title: Mudah alih, jambatan sembang, dan akses jauh
+description: Cara telefon yang dipasangkan mencapai pelayan anda melalui sambungan yang disulitkan hujung ke hujung, sama ada secara langsung atau melalui geganti, dan cara jambatan Slack membuat panggilan keluar tanpa sebarang port terbuka.
 slug: ms-MY/manual-pengguna/konsep/kawalan-jauh
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Kawalan jauh** memasangkan telefon anda dengan `cc_server` anda menggunakan **[Remote](https://remote.usectrl.dev/)**, aplikasi pendamping di remote.usectrl.dev, supaya anda boleh meluluskan, mengikuti dan mengemudi ejen, menyaring tiket dan menyemak pull request dari jauh daripada meja anda. Apa yang boleh anda lakukan di sana diterangkan dalam [Gunakan Control Center pada telefon anda](/ms-MY/manual-pengguna/panduan-cara/guna-telefon/). Halaman ini menerangkan cara sambungan berfungsi dan apa yang memastikannya selamat.
+Control Center membolehkan anda bekerja jauh dari desktop melalui dua permukaan jauh — **Apl telefon jauh** dan **jambatan sembang Slack** — kedua-duanya dibina supaya pelayan anda kekal persendirian dan tidak memerlukan port masuk yang terbuka.
 
-## Bagaimana telefon sampai ke pelayan
+## Kawalan jauh dan mudah alih
 
-Penggandingan membawa **deskriptor sambungan**: setiap laluan ke pelayan (LAN, tailnet, `wss://` awam, relay) serta cap jari identiti pelayan. Telefon mencuba semuanya dan menggunakan yang terbaik yang boleh dicapainya. Apabila tiada yang boleh dicapai, ia melalui **relay**: pelayan menyertai bilik berpagar jemputan pada broker relay, dan klien yang digandingkan menyertainya dengan token kemasukan jangka pendek.
+Apabila anda memasangkan telefon (**Tetapan → Anda → Peranti anda**), kod QR membenamkan **serpihan** URL (`https://<pwa-host>/#<payload>`) yang mengandungi setiap laluan yang boleh dicapai (LAN, tailnet, `wss://` awam, geganti), ID peranti, kunci pemasangan, dan tarikh luput 30 hari. Pelayar tidak pernah menghantar serpihan URL kepada hos.
 
-Setiap sesi, sama ada terus atau melalui relay, disulitkan hujung-ke-hujung antara telefon dan pelayan. Relay meneruskan rekod yang tidak dapat dinyahsulitkannya, walaupun ia melihat alamat IP, saiz dan masa, dan boleh menggugurkan atau melambatkan trafik. Pelayan dan perkhidmatan yang dihubunginya masih melihat kandungan anda, dan penyulitan semasa transit tidak menyulitkan data yang disimpan pada pelayan.
+- **Langsung dahulu, geganti sebagai sandaran:** telefon memilih laluan terbaik yang boleh dicapai. Apabila tiada yang boleh dicapai, kedua-dua pihak menyertai bilik **geganti** berpagar jemputan yang memajukan bingkai **hujung-ke-hujung disulitkan** (geganti melihat IP, saiz dan masa, bukan teks biasa).
+- **Penetapan cap jari:** telefon mengesahkan dan menetapkan identiti pelayan pada sambungan pertama, serta menolak sebarang ketidakpadanan pada masa hadapan.
+- **Disahkan ≠ dipercayai:**
+  - Setiap permintaan masih menyemak **keahlian ruang kerja** dan **geran repositori**.
+  - Telefon ialah **tahap klien yang lebih rendah** — pengurusan peranti, sandaran dan eksport, SSO, pelayan MCP, persekitaran, kawalan armada, dan pengambilalihan disekat tanpa mengira peranan.
+  - Akses MCP telefon dihadkan kepada senarai benar kecil tiket, ejen dan ruang.
+  - **Had kadar:** 120 panggilan seminit (30 mutasi) dikongsi merentasi peranti seorang pengguna. Membatalkan peranti menamatkan sesi aktif dalam beberapa saat.
+  - Amaran tolakan latar belakang tidak membawa sebarang teks mesej.
 
-## Pautan penggandingan
+*(Nota: pautan QR telefon dan pautan web atau desktop `cc_server pair --client-url` mempunyai format yang berbeza dan tidak boleh ditukar ganti.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Jambatan sembang (Slack)
 
-Muatan itu berada dalam **fragment** URL, bahagian selepas `#` yang tidak dihantar oleh pelayar kepada hos halaman. Ia membawa deskriptor sambungan, id peranti baharu, kunci penggandingan dan cap kedaluwarsa. Telefon menyimpan penggandingan pada peranti dan membuang fragment itu daripada bar alamat. Kod aplikasi itu sendiri boleh membaca fragment, jadi gunakan hos aplikasi yang dipercayai dan anggap pautan itu sebagai rahsia.
+Jambatan Slack menjadikan Slack sebagai permukaan langsung pada ruang kerja anda tanpa menghoskan webhook awam:
 
-Terdapat dua bentuk pautan dan ia **tidak boleh ditukar ganti**. QR telefon daripada **Tetapan → Anda → Peranti anda** ialah deskriptor penuh di atas, untuk aplikasi Remote. `cc_server pair --client-url` mencetak pautan yang lebih ringkas (URL pelayan, id peranti dan kunci) untuk klien **web** dan **desktop**. Kedua-dua kelayakan tamat tempoh selepas 30 hari, dan dasar umur peranti dan tamat masa melahu peringkat pelayan boleh menamatkannya lebih awal.
+- **Keluar sahaja:** apl Slack anda sendiri menggunakan **Socket Mode**; apl Control Center dikongsi menghala rujukan melalui Connect dan melakukan long-poll kepadanya. Tiada apa yang membuat panggilan masuk ke pelayan anda.
+- **Identiti & keahlian pada setiap acara:** pengguna yang tidak dipautkan, bukan ahli, dan peranan baca sahaja (`viewer`/`guest`) ditolak dengan penjelasan dalam benang. Pautan dibuat melalui kod sekali guna DM atau padanan e-mel yang disahkan, dan tidak sekali-kali menggantikan keahlian.
+- **Arahan membuat draf, orang mencipta:** `/cc ticket` hanya mencipta draf persendirian dalam Tetapan sehingga pengirim mengesahkannya.
+- **Gema & reka bentuk kad:** mesej masuk membawa tag asal-usul supaya tidak berulang semula ke luar. Satu **kad tugasan** langsung dikemas kini di tempat di atas balasan (penstriman memerlukan ciri berbayar Agents & AI Apps Slack; jika tidak, balasan dihantar sepenuhnya). Kelayakan bot disimpan bersebelahan pangkalan data ruang kerja (dikecualikan daripada sandaran pangkalan data).
 
-Pada penggunaan pertama, telefon meminta anda mengesahkan pelayan, kemudian memasang cap jarinya. Pelayan yang identitinya berubah kemudian ditolak; gandingkan semula melalui saluran yang dipercayai jika anda memang telah menggantinya.
+## Panduan berkaitan
 
-## Model akses
+- [Apl telefon dan penggandingan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)
+- [Slack dan jambatan sembang](/ms-MY/manual-pengguna/panduan-cara/integrasi-slack/)
 
-Peranti yang digandingkan ialah **disahkan, bukan dipercayai**. Beberapa semakan bebas menghalang penggandingan yang bocor daripada menjadi kawalan penuh ke atas pelayan:
+## Konsep berkaitan
 
-- **Keahlian ialah sempadan.** Penggandingan membuktikan peranti mana anda. Apa yang boleh anda baca atau ubah datang daripada peranan anda dalam ruang kerja yang dinamakan oleh setiap permintaan, disemak pada setiap panggilan, dan daripada geran repositori anda bagi apa-apa yang memaparkan kod. Peranti yang penggunanya bukan ahli ditolak dengan "Bukan ahli ruang kerja ini".
-- **Telefon ialah peringkat lebih rendah.** Operasi yang dikhaskan untuk klien penuh ditolak bagi telefon tanpa mengira peranan penggunanya: menguruskan peranti yang digandingkan, sandaran dan eksport, single sign-on, pelayan MCP, persekitaran, kawalan proses dan armada, dan mengambil alih larian ejen yang sedang berjalan.
-- **Sedikit alat MCP.** Jika telefon memanggil alat MCP, hanya senarai izin ringkas bagi alat tiket, ejen, ruang dan mesej yang ditawarkan.
-- **Had kadar setiap orang.** Trafik jauh dihadkan kepada 120 panggilan seminit, 30 daripadanya perubahan, dikongsi merentasi semua peranti seseorang.
-- **Pembatalan serta-merta.** Membatalkan peranti menggugurkan sesi terbukanya dalam beberapa saat.
-
-## Kemas kini langsung
-
-Telefon yang digandingkan menerima kemas kini langsung yang sama seperti desktop: mesej ejen baharu, tiket yang ditugaskan kepada anda, kelulusan yang menunggu. Pelayan hanya memajukan peristiwa bagi ruang kerja yang anda ahlinya. Dengan pemberitahuan latar belakang dihidupkan, telefon juga menerima amaran walaupun aplikasi ditutup; amaran itu tidak membawa teks mesej.
-
-## Lihat juga
-
-- [Gunakan Control Center pada telefon anda](/ms-MY/manual-pengguna/panduan-cara/guna-telefon/)
-- [Gandingkan peranti](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/)
-- [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/): kedudukan telefon antara tingkat klien
-- [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/): pelingkupan setiap panggilan yang menjadi tunjangnya
-- [Multipemain — identiti, keahlian dan kehadiran](/ms-MY/manual-pengguna/konsep/multipemain/): peranan, keahlian dan geran repo
+- [Seni bina dan pengerahan](/ms-MY/manual-pengguna/konsep/seni-bina/)
+- [Kebenaran, peranan, dan SSO](/ms-MY/manual-pengguna/konsep/kebenaran/)

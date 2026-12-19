@@ -4,6 +4,7 @@ import 'package:cc_domain/features/meetings/domain/entities/meeting_decision.dar
 import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting_speaker_label.dart';
 import 'package:cc_domain/features/meetings/domain/entities/voice_profile.dart';
+import 'package:cc_domain/features/meetings/domain/value_objects/meeting_live_text.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:flutter/foundation.dart' show immutable;
@@ -45,6 +46,15 @@ final meetingSegmentsProvider = StreamProvider.autoDispose
       return ref
           .watch(meetingRepositoryProvider)
           .watchSegments(args.workspaceId, args.meetingId);
+    });
+
+/// What each side of a meeting being recorded is saying right now, before it
+/// settles into a segment. Never stored; ends with the recording.
+final meetingLiveTextProvider = StreamProvider.autoDispose
+    .family<MeetingLiveText, MeetingRef>((ref, args) {
+      return ref
+          .watch(meetingRecordingControlProvider)
+          .watchLiveText(args.meetingId);
     });
 
 /// Streams a meeting's diarized speakers (DB-backed). Populated by the

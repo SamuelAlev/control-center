@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cc_domain/features/meetings/domain/services/meeting_recording_control_port.dart';
+import 'package:cc_domain/features/meetings/domain/value_objects/meeting_live_text.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 
 /// A [MeetingRecordingControlPort] backed by the RPC client — the thin-client
@@ -44,6 +45,16 @@ class RpcMeetingRecordingControl implements MeetingRecordingControlPort {
       'pcm': base64Encode(pcm),
     });
   }
+
+  @override
+  Stream<MeetingLiveText> watchLiveText(String meetingId) => _client
+      .subscribe('meeting.watchLiveText', {'meeting_id': meetingId})
+      .map(
+        (m) => MeetingLiveText(
+          me: m['me'] as String? ?? '',
+          them: m['them'] as String? ?? '',
+        ),
+      );
 
   @override
   Future<void> stopRecording({

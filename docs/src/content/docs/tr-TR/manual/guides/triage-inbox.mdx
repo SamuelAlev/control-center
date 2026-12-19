@@ -1,74 +1,54 @@
 ---
-title: Gelen kutunuzu triyaj etme
-description: Birleşik gelen kutusunda çalışın — sizi engelleyenleri temizleyin, sizi bekleyenleri inceleyin ve kendi PR'larınızı izleyin.
+title: Gelen kutusu, bildirimler ve haber akışı
+description: Gelen kutunuzdaki onayları ve PR'leri ayıklayın, bildirim kurallarını ve sessiz saatleri ayarlayın ve RSS/Atom akışlarını takip edin.
 slug: tr-TR/kilavuz/nasil-yapilir/gelen-kutusu-triyaji
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-Gelen kutusu, sizi engelleyen ya da açıkça sizden isteyen her şeyi toplar: bekleyen ajan onayları, başarısız bilet eşitlemeleri, bir karar bekleyen hedefler ve öneriler ile sizi inceleyici ya da yazar olarak ilgilendiren her pull request.
+Gürültü olmadan işinizin üstünde kalmanıza şu üç yüzey yardımcı olur: **Gelen kutusu** (şimdi işlem gerektirenler), **Bildirimler** (masaüstü, web ve telefonda uyarılar) ve kişisel **Haber akışı** (RSS/Atom okuma).
 
-## Gelen kutusunu açın
+## Gelen kutunuzu triyaj edin
 
-1. Kenar çubuğunda **Gelen kutusu**'na tıklayın. Rozeti, bekleyen ajan
-   onaylarını, başarısız eşitlemeleri ve incelenmenizi bekleyen açık PR'ları
-   sayar.
-2. Ya da <kbd>⌘K</kbd> tuşlarına basıp **Gelen kutusu** gezinme komutunu
-   çalıştırın.
+Kenar çubuğunda **Gelen kutusu**'na tıklayın (ya da `Cmd/Ctrl+K` → **Gelen kutusu** seçin). Rozeti bekleyen ajan onaylarını, başarısız eşitlemeleri ve incelemeniz beklenen PR'leri sayar.
 
-## Gelen kutusunu okuyun
+- **Dikkatinizi gerektirenler şeridi:** bekleyen ajan onaylarını, başarısız bilet eşitlemelerini, inceleme ya da yanıt bekleyen hedefleri ve iyileştirme önerilerini en acilden başlayarak gösterir. Her kartta **İncele** ya da **Aç**'a tıklayın; kartlar çözüldüğünde otomatik olarak temizlenir.
+- **PR bölümleri:** **İncelemen gerekiyor** (takım inceleme istekleri dahil), **Sana iade edildi**, **Onaylandı**, **Taslaklar**, **İnceleyenler bekleniyor**, **Birleştiriliyor ve yakın zamanda birleştirilenler** ve **Yazar bekleniyor**. GitHub, GitLab ve Bitbucket'tan gelen PR'lar birlikte görünür.
+- **Hızlıca filtreleyin:** (bir metin alanının dışındayken) durum, yazar, inceleyen, depo, tarih veya hızlı inceleme ile filtrelemek için `f` tuşuna basın. İncelemediğiniz bölümleri daraltın. Gelen kutusu filtreleri PR kuyruğundan bağımsız kalır.
+- **Eylem:** PR çalışma alanını açmak için herhangi bir satıra tıklayın ya da her forge'u yeniden sorgulamak için araç çubuğundan yenileyin.
 
-Sabitlenmiş **Dikkatin gerekiyor** şeridi, pull request’lerin üstünde durur; en acil olanı önce, sonra en uzun süre bekleyen. Altında, PR’ler bir sonraki adıma göre gruplanır: **İncelemen gerekiyor**, **Sana iade edildi**, **Onaylandı**, **Taslaklar**, **İnceleyenler bekleniyor**, **Birleştiriliyor ve yakın zamanda birleştirilenler**, **Yazar bekleniyor**. Üstteki bölümler _sizden_ ne beklendiğini gösterir; geri kalanlar _sizin_ PR’lerinizin durumunu gösterir. **İncelemen gerekiyor**, üyesi olduğunuz bir ekibin hâlâ istediği PR’leri de içerir.
+## Bildirimleri yapılandırın
 
-Çalışma alanındaki her forge’un pull request’leri aynı bölümlerde durur. Çalışmayan ya da bağlı olmayan bir forge, diğerlerini bozmadan bırakır; bkz. [Bir kod barındırıcısını bağlama](/tr-TR/kilavuz/nasil-yapilir/kod-barindiricisi-baglama/#karma-çalışma-alanları). **Güncelsiniz** yalnızca gelen kutusu boşluğuna güvenebildiğinde görünür. Aksi halde neden yanlış olabileceğini söyler; örneğin **GitHub hesabın doğrulanamadı** ya da **GitHub kapalı olabilir**.
+Bildirimler **zil** simgesinde (çalışma alanı başına son 200, eşitlenmiş okundu durumu), sesli **masaüstü işletim sistemi uyarıları** olarak ve Remote uygulaması aracılığıyla **telefon uyarıları** olarak görünür (bkz. [Telefon uygulaması ve cihaz eşleme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)).
 
-## Dikkat şeridini temizleyin
+Kategorileri açıp kapatmak için **Ayarlar → Siz → Bildirimler** bölümünü açın: **Ajanlar** (`Agent finished`, `Agent needs attention`), **Pull requests** (yayımlandı, birleştirildi, anmalar, inceleme istekleri, kontroller, thread'ler, hatırlatıcılar), **Mesajlar** (anmalar), **Biletler** (atanan, durumu değişen), **Takvim** (`Meeting starting soon`, `Calendar disconnected`) ve **Makineler** (`Enclosure updates`).
 
-Her şerit kartının tek bir sonraki eylemi vardır:
+- **Bildirimlerden onaylara yanıt verin (masaüstü):** **Bir ajan ilginizi bekliyor** uyarıları zamana duyarlıdır, doğrudan **Onayla** / **Reddet** düğmelerini gösterir, yanıtlanmazsa 3, 10, 25 ve 45 dakikada hatırlatır ve ele alındığında kapanır.
+- **Bir depoyu sessize alın:** zildeki bir PR bildiriminde **Bu depoyu sessize al**'a tıklayın (geri almak için **Sessize alınan depolar** altına bakın).
+- **Sessiz saatler ve ses:** **Zamanlama** altında **Sessiz saatler**'i açın (varsayılan 22:00–08:00) ve toplantı **Uyarı öncesi süre**'sini (5–30 dk, varsayılan 5) ayarlayın. **Ses** altında bir ton ve ses düzeyi seçin. **Toplantı yakında başlıyor** ve **PR yayınlandı** **acil** olup sessiz saatleri ve odak modunu aşar.
+- **Zil denetimleri:** **Tümünü okundu olarak işaretle**, **Tümünü temizle** kullanın ya da öğe başına menü eylemlerini kullanın. Zili açmak öğeleri otomatik olarak okundu işaretlemez.
 
-1. Kart bekleyen bir ajan onayıysa **İnceleme**'ye tıklayın — bekleyen onayıyla
-   birlikte o ajanın alanına gelirsiniz. Onaylama ya da reddetme işlemini orada
-   yapın ([Bir ajanla sohbet etme](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/)
-   sayfasına bakın).
-2. Bir satıcı için bir kart **Eşitleme başarısız** diyorsa **Açık**’a tıklayın; **Ayarlar → Çalışma alanı → Entegrasyonlar** sayfasına gidersiniz. Bu sayfadaki **Senkron sağlığı** kartı her bağlantının son eşitlemesini gösterir ve **Şimdi eşitle** seçeneğini sunar.
-3. Bir kartta **Hedef incelemeyi bekliyor** ya da **Hedefe sizin ilginiz gerekiyor** yazıyorsa **İncele**’ye tıklayın; hedefin sayfasına gidersiniz ve orada onaylar, sürdürür ya da neyi beklediğine yanıt verirsiniz (bkz. [Bir hedefi yürütme](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)). Yalnızca üzerinde işlem yapabileceğiniz hedefler listelenir.
-4. Bir kartta **İyileştirme önerildi** yazıyorsa **İnceleme**'ye tıklayın — önerinin sayfasına gidersiniz; orada kabul eder ya da reddedersiniz.
-3. Kartlar, altta yatan durum çözüldüğünde kendiliğinden kaybolur (ajana yanıt verildiğinde, eşitleme düzeldiğinde, hedef ilerlediğinde, öneri karara bağlandığında) — elle kapatılacak bir şey yoktur.
+:::tip[macOS ipucu]
+Onay kartları siz işlem yapana kadar görünür kalsın diye Control Center'ın uyarı stilini **macOS Sistem Ayarları → Bildirimler** içinde **Kalıcı** olarak ayarlayın.
+:::
 
-## Engelleyene göre filtreleyin
+<details>
+<summary>Bildirimler bastırıldığında ya da sessize alındığında</summary>
 
-1. Filtre menüsünü açmak için (hiçbir metin alanı odakta değilken) <kbd>f</kbd>
-   tuşuna basın ya da araç çubuğundaki filtre düğmesine tıklayın.
-2. Durum, yazar, inceleyenler, içerik, depo sahibi/adı, tarih aralıkları ya da
-   hızlı incelenebilir seçeneklerinden istediğiniz bileşimi seçin. Menüdeki yön
-   sayaçları, her seçeneğin kaç gelen kutusu öğesiyle eşleştiğini gösterir.
-3. Etkin filtreler listenin üstündeki çubukta çip olarak görünür; o ölçütü
-   bırakmak için bir çipin ✕ simgesine tıklayın.
-4. Bölümler arasında geçmek için sol rayı kullanın ve triyaj etmediğiniz bölümleri daraltmak için bölüm başlığına tıklayın (örneğin incelemeleri temizlerken **Taslaklar**).
+Bildirimler ya da kategori kapalıysa, zaten o ekranı görüntülüyorsanız, **Bildirimleri engelle** açık olan odak modundaysanız (acil olanlar hariç) ya da sessiz saatler etkinse (acil olanlar hariç) masaüstü uyarıları atlanır. Zil yine de bunları kaydeder. Normal biçimde biten hedefler ve zamanlamalar sessizce gelir (yalnızca zil, ses yok). Anılmayan insan sohbet iletileri asla bildirim göndermez; paylaşılan alanlarda ajan yanıtları, çalıştırmayı kimin başlattıysa ona ping atar.
 
-Buradaki filtreler PR kuyruğundan bağımsızdır — gelen kutusunu daraltmak
-kuyruğun filtrelerini asla değiştirmez, tersi de geçerlidir.
+</details>
 
-## Bir PR öğesi üzerinde işlem yapın
+## Haber akışınızı düzenleyin
 
-1. PR ayrıntı sayfasını açmak için herhangi bir satıra tıklayın.
-2. PR **İncelemen gerekiyor** bölümündeyse onu inceleyin ve kararınızı gönderin —
-   [Bir PR'ı inceleme ve
-   birleştirme](/tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme/)
-   sayfasına bakın.
-3. PR **Sana iade edildi** bölümündeyse (değişiklik istendi ya da CI başarısız
-   oldu), düzeltmeleri kendi checkout'unuzdan push edin ya da takibi bir ajana
-   devredin.
-4. PR **Onaylandı** bölümündeyse ayrıntı sayfasından birleştirin.
-5. İncelemeyi kendiniz yapmak yerine devretmeyi tercih ediyorsanız, bkz. [İnceleyici ajanları gönderme](/tr-TR/kilavuz/nasil-yapilir/inceleyici-ajanlari-gonderme/).
+**Haber akışı**'nız yalnızca size özeldir ve her çalışma alanında ve cihazda sizi takip eder (ilk kullanımda 14 akış tohumlanır).
 
-Gelen kutusu canlı güncellenir. Verilerin eskimiş olabileceğinden şüpheleniyorsanız, araç çubuğundaki yenile simgesine tıklayarak bağlı her forge’u şimdi denetleyin.
+1. Kenar çubuğundaki **Haber akışı**'na tıklayarak **Tümü**, **Okunmamış** ve **Kaydedilenler** arasında geçiş yapın, kaynağa göre filtreleyin ya da arama yapın ve ızgara ile liste düzeni arasında geçiş yapın. Bir makaleyi açmak onu okundu olarak işaretler; yer imi onu kaydeder.
+2. **Ayarlar → Siz → Haber akışı** bölümünü açın ve **Akış ekle** (RSS/Atom URL'si, ad ve isteğe bağlı özel `User-Agent`) seçeneğini kullanın. Özel ya da yerel ağlardaki akışlar reddedilir.
+3. Herhangi bir zamanda **Tümünü yenile**'ye tıklayın (30 dakikada bir otomatik yenilenir). Bir akışı duraklatmak için kapatın; düzenlemek için silin ve yeniden ekleyin.
+4. **Yerleşik okuyucu (macOS/Windows masaüstü):** **Makaleleri uygulamada aç** ve **Reklamları, izleyicileri ve çerez bildirimlerini engelle** varsayılan olarak açıktır. **Filtre listeleri** altında listeleri yenileyin ya da bozuk siteler için **Güvenilir siteler** listesine izin verin. Linux ve web'de makaleler tarayıcınızda açılır.
 
 ## İlgili kılavuzlar
 
-- [Bir PR'ı inceleme ve birleştirme](/tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme/)
-- [Bir ajanla sohbet etme](/tr-TR/kilavuz/nasil-yapilir/ajanla-sohbet/)
-- [İnceleyici ajanları gönderme](/tr-TR/kilavuz/nasil-yapilir/inceleyici-ajanlari-gonderme/)
-
-## İlgili kavramlar
-
-- [Gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/)
+- [Uygulamayı kişiselleştirin](/tr-TR/kilavuz/nasil-yapilir/odak-modu/)
+- [PR'ları inceleme ve birleştirme](/tr-TR/kilavuz/nasil-yapilir/pr-inceleme-ve-birlestirme/)
+- [Telefon uygulaması ve cihaz eşleştirme](/tr-TR/kilavuz/nasil-yapilir/cihaz-eslestirme/)

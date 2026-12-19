@@ -1,271 +1,78 @@
 ---
-title: CLI cc_server
-description: Setiap flag, variabel lingkungan, subperintah, dan jalur direktori data server headless.
+title: CLI cc_server dan cadangan
+description: Flag CLI, variabel lingkungan, subperintah, kode keluar, tata letak direktori data, format snapshot cadangan, validasi, dan rute transfer.
 slug: id-ID/panduan-pengguna/referensi/cli-cc-server
-sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
+sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
 ---
 
-Setiap flag proses diisi lewat flag CLI atau variabel lingkungan; flag menang, lalu variabel lingkungan, lalu berkas `.env`, lalu nilai bawaan. Kredensial penyedia adalah pengecualiannya — lihat [Aplikasi penyedia dan Connect](#aplikasi-penyedia-dan-connect).
+Flag CLI mengalahkan variabel lingkungan, yang mengalahkan `.env`, yang mengalahkan nilai bawaan. **Flag yang tidak dikenal diabaikan tanpa pemberitahuan** (kecuali nilai `--code-mode-*` yang tidak valid, yang keluar dengan kode `78`).
 
-:::caution[Flag yang tidak dikenal diabaikan secara diam-diam]
-Parser argumen dibuat sendiri dan melewati apa pun yang tidak dikenali, sehingga salah ketik (`--tls-key-file`, `--bindany`) tidak menghasilkan galat — server tetap mulai dengan nilai bawaan. Periksa baris log startup bila suatu flag tampak tidak berpengaruh. Sebuah [flag mode kode](#mode-kode) dengan nilai yang tidak diterimanya berbeda: server menolak untuk mulai.
-:::
+## Flag CLI
 
-## Inti
-
-| Flag                     | Env                             | Bawaan                                | Arti                                                                                                                         |
-| --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `--data-dir`    | `CC_SERVER_DATA_DIR`   | direktori data aplikasi per pengguna OS (lihat di bawah) | Basis data, rahasia, model, dan media yang di-cache                                                   |
+| Flag | Env var | Bawaan | Arti |
+| --- | --- | --- | --- |
+| `--data-dir` | `CC_SERVER_DATA_DIR` | direktori data aplikasi OS | Basis data, rahasia, model, media |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                           | Port TCP (`0` = sementara)                                                                                     |
-| `--bind`        | `CC_SERVER_BIND`       | `loopback`                                       | `loopback`, atau `any`/`all`/`0.0.0.0` untuk semua antarmuka (perlu TLS atau `--insecure`)                     |
-| `--repo-roots`  | `CC_SERVER_REPO_ROOTS` | direktori home pengguna server                   | Direktori dasar yang dipisahkan koma yang boleh dijelajahi klien saat mendaftarkan repo. Menjelajah di atas sebuah root ditolak |
-| `--log-level`   | `CC_SERVER_LOG_LEVEL`  | `warning`                                        | `debug`, `info`, `warning`, atau `error`. Baris booting/ready selalu dicetak                                    |
-| `--server-name` | `CC_SERVER_NAME`       | hostname mesin                                   | Nama yang ditampilkan di pemilih, penemuan, dan antarmuka pemasangan                                           |
+| `--bind` | `CC_SERVER_BIND` | `loopback` | `loopback` atau `any`/`all`/`0.0.0.0` (membutuhkan TLS atau `--insecure`) |
+| `--repo-roots` | `CC_SERVER_REPO_ROOTS` | direktori home server | Root repo yang dapat ditelusuri, dipisahkan koma |
+| `--log-level` | `CC_SERVER_LOG_LEVEL` | `warning` | `debug`, `info`, `warning`, `error` |
+| `--server-name` | `CC_SERVER_NAME` | hostname | Nama tampilan di pemilih dan penemuan |
+| `--tls-cert` / `--tls-key` | `CC_SERVER_TLS_CERT` / `_KEY` | belum disetel | PEM cert/key untuk `wss://` di dalam proses |
+| `--insecure` | `CC_SERVER_INSECURE` | nonaktif | Plaintext non-loopback (hanya di balik proxy TLS) |
+| `--public-url` | `CC_SERVER_PUBLIC_URL` | diturunkan | URL RPC yang diiklankan (diatur di balik proxy/NAT/tunnel) |
+| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev` | Origin peramban yang diizinkan untuk `/rpc` |
+| `--web-client-url` | `CC_SERVER_WEB_CLIENT_URL` | belum disetel | Origin klien web yang dihosting untuk pengalihan SSO |
+| `--signaling-url` | `CC_SERVER_SIGNALING_URL` | `wss://signaling.usectrl.dev` | Broker relay untuk ponsel yang dipasangkan |
+| `--mdns` | `CC_SERVER_MDNS` | `auto` | Penemuan LAN (`auto`, `on`, `off`) |
+| `--tunnel` (`-binary`, `-sha256`, `-args`) | `CC_SERVER_TUNNEL*` | `off` | `off`, `cloudflared`, `ngrok`, `tailscale` |
+| `--sandbox` | `CC_SERVER_SANDBOX` | `on` | `on` (native atau khusus pemilik) \| `off` (tanpa batasan untuk semua) |
+| `--code-index` / `-defer` | `CC_SERVER_CODE_INDEX*` | `on` / `15` | Pengindeksan latar belakang dan penundaan startup (0–300 detik) |
+| `--tool-deferral` | `CC_SERVER_TOOL_DEFERRAL` | `on` | Tunda skema alat harness bawaan yang bukan alat langsung |
+| `--credential-gate` | `CC_SERVER_CREDENTIAL_GATE` | `900` | Detik menunggu perbaikan kredensial (0–3600) |
+| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2×cores)` | Skrip `repl` yang berjalan bersamaan (1–64; nilai di luar rentang ini keluar dengan kode `78`) |
+| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | Heap skrip maksimum dalam MiB (16–1024) |
 
-## Keterjangkauan dan TLS
+## Variabel lingkungan penyedia dan runtime
 
-| Flag                     | Env                             | Bawaan                                | Arti                                                                                                                         |
-| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--tls-cert`        | `CC_SERVER_TLS_CERT`        | belum disetel                 | Rantai sertifikat PEM. Menyajikan `wss://` di dalam proses bila disetel bersama kuncinya                                                                     |
-| `--tls-key`         | `CC_SERVER_TLS_KEY`         | belum disetel                 | Kunci privat PEM yang cocok dengan sertifikatnya                                                                                                             |
-| `--insecure`        | `CC_SERVER_INSECURE`        | nonaktif                      | Izinkan pengikatan non-loopback plaintext. Hanya di balik proxy terminasi TLS pada jaringan tepercaya; diabaikan bila TLS dikonfigurasi                       |
-| `--public-url`      | `CC_SERVER_PUBLIC_URL`      | diturunkan dari pengikatan    | URL RPC yang diiklankan server ini ke klien yang dipasangkan. **Setel ini secara eksplisit di balik proxy, NAT, atau tunnel** — nilai bawaannya hanya perkiraan dari pengikatan lokal |
-| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev`     | Origin peramban yang dipisahkan koma yang diizinkan menghubungi `/rpc` lintas origin. Loopback dan klien native selalu diizinkan                               |
-| `--web-client-url`  | `CC_SERVER_WEB_CLIENT_URL`  | belum disetel                 | Origin klien web yang dihosting, tempat callback single sign-on dipantulkan kembali                                                                           |
-| `--signaling-url`   | `CC_SERVER_SIGNALING_URL`   | `wss://signaling.usectrl.dev` | Broker relay yang diikuti server ini agar ponsel dapat menjangkaunya tanpa jalur langsung                                                                     |
-| `--mdns`            | `CC_SERVER_MDNS`            | `auto`                        | Iklan LAN: `auto` (hanya bila diikat di luar loopback), `on`, `off`. Penemuan hanya mengiklankan keberadaan — bergabung tetap memerlukan pemasangan             |
-| `--tunnel`          | `CC_SERVER_TUNNEL`          | `off`                         | Penyedia tunnel terkelola: `off`, `cloudflared`, `ngrok`, `tailscale`. Eksposur publik bersifat opsional                                                       |
-| `--tunnel-binary`   | `CC_SERVER_TUNNEL_BINARY`   | diselesaikan dari `PATH`      | Jalur biner tunnel yang eksplisit                                                                                                                             |
-| `--tunnel-sha256`   | `CC_SERVER_TUNNEL_SHA256`   | belum disetel                 | SHA-256 yang diharapkan dari biner itu, diverifikasi sebelum setiap spawn                                                                                      |
-| `--tunnel-args`     | `CC_SERVER_TUNNEL_ARGS`     | kosong                        | Argumen tambahan yang dipisahkan koma untuk pemanggilan tunnel                                                                                                 |
+Rahasia yang ditandai **Hanya `.env`** menyebabkan keluar dengan kode `78` jika diekspor di lingkungan proses (di Docker, pasang di `/app/bin/.env`):
 
-## Pengindeksan dan runtime
+- **Aplikasi provider sendiri (`.env` / Pengaturan):** `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` *(hanya `.env`, satu baris dengan `\n`)*, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` *(hanya `.env`)*, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` *(hanya `.env`)*, `LINEAR_CLIENT_ID`, `LINEAR_API_KEY` *(hanya `.env`)*, `KLIPY_APP_KEY`, `CC_CONNECT_URL` (`hosted`\|`off`\|URL), `CC_SERVER_CONNECT_HOST=on`. *(Setiap `SLACK_*SECRET*` yang diekspor di env juga keluar dengan kode `78`.)*
+- **Variabel lingkungan lainnya:** `CC_SERVER_MANAGED_POLICY` (batas atas JSON), `JIRA_BASE_URL`/`JIRA_EMAIL`/`JIRA_API_TOKEN`, `CLICKUP_API_TOKEN`, `DO_NOT_TRACK`, `CC_ANALYTICS_DEBUG=1`, `DART_VM_OPTIONS=--new_gen_semi_max_size=8`, `CC_EXIT_WITH_PARENT=1`, `CC_NATIVE_LIB_DIR`, `CC_MEDIA_TOOLS_DIR`, `CC_CODEMODE_RUNNER`.
 
-| Flag                     | Env                             | Bawaan                                | Arti                                                                                                                         |
-| ------------------------ | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `--sandbox`              | `CC_SERVER_SANDBOX`             | `on`                                  | `on` membungkus run agen dalam sandbox native OS host, dan pada host tanpa sandbox hanya run milik pemilik server yang dimulai. `off` menjalankan agen setiap anggota tanpa kurungan di host ini. Lihat di bawah |
-| `--code-index`           | `CC_SERVER_CODE_INDEX`          | `on`                                  | Sakelar pemutus lapangan untuk pengindeksan graf kode latar belakang. `off` melakukan boot bersih tanpa build ulang           |
-| `--code-index-defer`     | `CC_SERVER_CODE_INDEX_DEFER`    | `15`                                  | Detik untuk menahan penyapuan indeks pertama setelah banner siap (dibatasi 0–300)                                             |
-| `--tool-deferral`        | `CC_SERVER_TOOL_DEFERRAL`       | `on`                                  | Apakah run harness mengirim kumpulan alat langsung yang kecil plus indeks nama, lalu memuat sisanya saat pertama dipakai. Lihat di bawah |
-| `--credential-gate`      | `CC_SERVER_CREDENTIAL_GATE`     | `900`                                 | Detik sebuah run diparkir menunggu manusia memperbaiki kredensial yang tidak dapat melayaninya (dibatasi 0–3600). Lihat di bawah |
-| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2 × cores)` | Skrip mode kode yang berjalan bersamaan di server ini, tidak termasuk yang menunggu seseorang, 1–64. Lihat di bawah |
-| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | Memori terbesar yang boleh dipakai satu skrip, 16–1024 MiB. Batas memori ruang kerja yang lebih tinggi diturunkan ke nilai ini |
+## Subperintah dan kode keluar
 
-## Aplikasi penyedia dan Connect
+- `cc_server` — jalankan server hingga `SIGINT`/`SIGTERM`
+- `cc_server pair [--device <id>] [--label <str>] [--host <ip/dns>] [--client-url <url>]` — terbitkan kunci perangkat 30 hari (aman saat server berjalan; `--client-url` mencetak QR web/desktop, *bukan* QR ponsel)
+- `cc_server connect [status|enable [--url <url>]|disable]` — kelola pilihan Connect
+- `cc_server update [--apply] [--force] [--allow-downgrade]` — perbarui arsip standalone
+- `cc_server --version` / `--help` (`agent-run` bersifat internal)
 
-Tidak ada build yang membawa kredensial penyedia. Jika Control Center Connect aktif, Connect menjalankan setiap
-penyedia dan app milik sendiri tetap tersimpan tetapi tidak digunakan. Di bawah **Gunakan aplikasi saya sendiri**,
-setiap penyedia berjalan di app milik server ketika app itu sudah dikonfigurasi lengkap, jika tidak tidak
-tersedia. App ruang kerja berlaku di kedua kasus. App milik sendiri diatur di **Pengaturan → Server → Single sign-on →
-Aplikasi penyedia**, atau disemai sekali dari berkas `.env` server. Tidak ada flag untuk itu: rahasia
-di baris perintah dapat dibaca lewat `ps`.
-
-| Variabel                       | Arti                                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `GITHUB_APP_ID`                | Id GitHub App milik server                                                                    |
-| `GITHUB_APP_PRIVATE_KEY`       | Kunci privatnya, dalam satu baris dengan escape `\n`. **Hanya `.env`**                         |
-| `GITHUB_CLIENT_ID`             | Id klien-nya, untuk memasukkan orang                                                          |
-| `GITHUB_CLIENT_SECRET`         | Rahasia klien-nya. **Hanya `.env`**                                                           |
-| `GOOGLE_OAUTH_CLIENT_ID`       | Klien Google Web application milik server                                                     |
-| `GOOGLE_OAUTH_CLIENT_SECRET`   | Rahasianya. **Hanya `.env`**                                                                  |
-| `LINEAR_CLIENT_ID`             | App Linear milik server (PKCE, tanpa rahasia)                                                 |
-| `LINEAR_API_KEY`               | Kunci layanan Linear untuk otomatisasi. **Hanya `.env`**                                      |
-| `KLIPY_APP_KEY`                | Kunci Klipy milik server untuk pencarian GIF. Hanya dipakai di bawah **Gunakan aplikasi saya sendiri** |
-| `CC_CONNECT_URL`               | `hosted`, `off`, atau URL Connect. Mengunci pilihan Connect; Pengaturan tidak dapat mengubahnya |
-| `CC_SERVER_CONNECT_HOST`       | `on` memasang Control Center Connect di `<server>/connect`, dikonfigurasi oleh variabel `CONNECT_*`. Lihat [Jalankan server Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/#pasang-connect-di-dalam-cc_server) |
-
-Berkas `.env` dibaca dari direktori kerja server, di samping executable, atau dari checkout sumber di
-atasnya; di Docker, pasang di `/app/bin/.env`. Server **menolak mulai** (kode keluar `78`) ketika
-`GITHUB_APP_PRIVATE_KEY`, `GITHUB_CLIENT_SECRET`, `GOOGLE_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, atau
-`SLACK_*SECRET*` mana pun diekspor di lingkungan prosesnya, tempat setiap proses anak dapat
-membacanya. Penyemaian dari `.env` terjadi sekali per kolom, sehingga penyuntingan di Pengaturan
-nanti tidak dibatalkan oleh mulai ulang. Nilai kosong dibaca sebagai belum disetel.
-
-Tidak ada kredensial forge yang berasal dari environment: GitHub, GitLab, dan Bitbucket semuanya
-bertindak dengan proses masuk atau token milik anggota sendiri, atau dengan token GitHub App untuk
-satu repositori yang dibatasi oleh anggota yang bertanggung jawab.
-
-### `--sandbox`
-
-Server memeriksa host sekali saat boot dan membungkus eksekusi perintah agen dalam
-sandbox native OS bila backend tersedia: `sandbox-exec` (Seatbelt) di macOS,
-`bwrap` plus `socat` di Linux dan WSL2. Keputusan dibuat sekali dan berlaku hingga server
-dimulai ulang. Ada tiga hasil, masing-masing ditampilkan pada baris exposure saat startup:
-
-| `sandbox=`    | Kapan                                   | Run agen siapa yang dimulai                                                      |
-| ------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| `native`      | Backend tersedia dan `--sandbox` adalah `on` | Milik semua orang, dibungkus                                               |
-| `off`         | `--sandbox off`                         | Milik semua orang, tanpa kurungan di host ini                                    |
-| `unavailable` | `--sandbox on` dan tidak ada backend (Windows, atau Linux tanpa `bwrap` dan `socat`) | Hanya run yang dipertanggungjawabkan kepada pemilik server, tanpa kurungan. Yang lain ditolak dengan "Server ini tidak memiliki sandbox, sehingga hanya pemiliknya yang dapat menjalankan agen di sini." |
-
-Untuk otomatisasi, orang yang bertanggung jawab adalah orang yang diikat oleh otomatisasi itu. Tanpa pemilik server yang tercatat, tidak ada run yang dimulai pada host `unavailable`. Pada Linux dan WSL2 dengan bubblewrap terpasang, dispatch native saat ini gagal tertutup untuk setiap run; lihat [Backend sandbox](/id-ID/panduan-pengguna/referensi/backend-sandbox/#linux-bubblewrap).
-
-`--sandbox off` menjalankan agen setiap anggota tanpa kurungan di mesin ini. Gunakan pada host yang profil sandbox-nya sendiri berperilaku salah, atau untuk membiarkan anggota menjalankan agen di host tanpa backend. Server mencatat peringatan selama berjalan dengan cara ini.
-
-### `--tool-deferral`
-
-Run harness bawaan mengirim himpunan langsung kecil berisi definisi alat, plus indeks hanya-nama untuk sisanya, yang memuat skemanya saat pertama kali dipakai, atau dipanggil dari skrip `repl`. Alat yang ditangguhkan tetap dapat dipanggil dengan namanya sepanjang run, dan `search_tools` menemukannya berdasarkan maksud. Lihat [Konteks alat dan prompt caching](/id-ID/panduan-pengguna/konsep/konteks-alat/).
-
-`--tool-deferral off` mengirim definisi setiap alat yang diizinkan di awal, kecuali bahwa run dengan `repl` tetap memanggil dari skrip alat-alat yang boleh dipanggil skrip. Gunakan untuk model yang menangani permukaan dua tingkat dengan buruk. Ini hanya memengaruhi harness bawaan.
-
-### `--credential-gate`
-
-Run yang kredensial penyedianya hilang atau habis akan **diparkir**, bukan digagalkan: operator mendapat perintah untuk memperbaikinya, dan run dilanjutkan jika mereka melakukannya. Tenggat bawaannya 900 detik (15 menit), dibatasi 0–3600. Saat tenggat habis, run gagal dengan pesan yang seharusnya sudah dipakainya.
-
-`--credential-gate=0` mematikan parkir: kredensial yang salah langsung mengakhiri giliran.
-
-### Mode kode
-
-[Mode kode](/id-ID/panduan-pengguna/konsep/mode-kode/) memungkinkan agen menjalankan skrip JavaScript yang memanggil alatnya. Tidak ada flag yang menyalakan atau mematikannya: setiap run mendapat alat `repl` ketika server dapat menjalankan skrip, dan server demo publik tidak menjalankan skrip sama sekali.
-
-Skrip berjalan di `cc_codemode`, sebuah program yang dikemas bersama server di `bin/codemode/`. Server tidak akan mulai tanpanya: ia mencetak satu baris yang menyebutkan apa yang hilang dan keluar dengan kode `78`. Saat mulai, server menjalankan self-test kunci program dan mencetak satu baris (hanya dibisukan oleh `--log-level error`):
-
-```text
-cc_server: code_mode=available (cc_codemode 0.1.0 quickjs-ng 0.16.2 protocol 2; 16 scripts at once, at most 12 per workspace; up to 64 more runners kept for scripts waiting on a person; heap at most 1024 MiB per script)
-cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl tool; scripts never run without full lockdown
-```
-
-`unavailable` berarti program tidak dapat mengunci dirinya di host ini, misalnya di dalam kontainer yang profil keamanannya menolak salah satu langkahnya, atau karena ia bukan build rilis. Server tetap berjalan seperti biasa, tidak ada run yang mendapat `repl`, dan pengaturan mode kode ruang kerja menampilkan alasannya.
-
-Jika program kemudian gagal dimulai karena alasan yang bukan milik skrip, server menjalankan ulang self-test, paling sering sekali per menit, dan mencetak baris `unavailable` atau `available` setiap kali hasilnya berubah; run selama itu tidak mendapat `repl` ([Saat skrip tidak dapat berjalan](/id-ID/panduan-pengguna/konsep/mode-kode/#saat-skrip-tidak-dapat-dijalankan)). Hanya self-test yang gagal saat mulai yang memerlukan mulai ulang.
-
-`--code-mode-max-processes` membatasi skrip yang berjalan bersamaan di seluruh ruang kerja (secara default dua kali inti prosesor, paling banyak 16; diterima 1–64). Dengan batas 2 atau lebih, satu ruang kerja paling banyak memakai batas itu dikurangi seperempatnya. Skrip yang menunggu persetujuan atau jawaban seseorang memberikan tempatnya kepada skrip lain; hingga empat kali batas skrip semacam itu tetap disimpan. `--code-mode-max-heap-mb` adalah memori terbesar yang boleh dipakai satu skrip.
-
-Nilai yang tidak diterima flag ini (angka di luar rentang, atau bukan angka) menghentikan server saat mulai (kode keluar `78`) dengan pesan yang menyebutkan nilai yang diterima. Nilai itu tidak pernah dibaca sebagai default.
-
-## Subperintah
-
-| Perintah                                | Yang dilakukannya                                                                                                                       |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `cc_server`                                   | Menjalankan server hingga `SIGINT`/`SIGTERM`                                                        |
-| `cc_server pair`                              | Menyediakan perangkat dan mencetak id serta kunci pairing-nya. Aman terhadap direktori data yang sudah disajikan server — server yang berjalan akan mengenali perangkat itu tanpa perlu dimulai ulang |
-| `cc_server connect <command>`                 | Menampilkan atau mengubah Control Center Connect mana yang dipakai server ini, tanpa menjalankannya |
-| `cc_server update`                            | Memeriksa, mengunduh, dan memverifikasi rilis mandiri yang lebih baru                               |
-| `cc_server --version`, `-v`                   | Mencetak versi build dan SHA git — identitas yang sama yang diiklankan `/healthz` dan handshake RPC |
-| `cc_server --help`, `-h`                      | Mencetak cara pakai                                                                                  |
-| `cc_server agent-run`                         | Internal: klien yang dimulai shim sebuah run agen di dalam sandbox run itu. Bukan untuk pemakaian langsung |
-
-### `pair`
-
-| Flag           | Bawaan                                                    | Arti                                                                                                                                                                 |
-| -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device`     | `web-client`                                              | Id perangkat. Platform disimpulkan darinya: `desktop` atau `desktop-…` membuat baris desktop, `ios`, `ios-…`, `iphone…`, `android` atau `android-…` membuat baris ponsel; selain itu diperlakukan sebagai web |
-| `--label`      | nama platform plus hostname mesin ini                     | Nama tampilan di daftar perangkat                                                                                                                                    |
-| `--host`       | `localhost`, atau `<this-host>` bila diikat ke semua antarmuka | Host yang disematkan di URL yang dicetak. Setel ke IP LAN atau host tunnel yang benar-benar akan dihubungi klien                                                |
-| `--client-url` | belum disetel                                             | Origin klien **web** yang dihosting. Menambahkan deep link yang dapat dipindai dan QR terminal                                                                        |
-
-`pair` juga menerima flag inti `--data-dir`, `--port`, dan `--bind`: flag itu memilih direktori data yang akan ditulis dan membentuk URL server yang dicetak (`ws` di loopback, `wss` bila `--bind any`). Perangkat itu milik pemilik server; pada direktori data yang baru, `pair` mencatat pemiliknya. Menjalankan ulang `pair` untuk `--device` yang sama memutar kuncinya. Kredensial yang dibuat di sini berakhir masa berlakunya setelah 30 hari, seperti pemasangan dari dalam aplikasi.
-
-:::caution[QR `--client-url` bukan QR ponsel]
-`pair --client-url` mengisi formulir koneksi klien **web** (URL server, id perangkat,
-dan kunci di fragmen URL). Ponsel dipasangkan dengan payload berbeda yang dibuat dari
-panel pemasangan di dalam aplikasi — deskriptor koneksi lengkap server plus masa
-kedaluwarsa. Keduanya tidak dapat saling ditukar — lihat [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/).
-:::
-
-### `connect`
-
-Membaca dan menulis pengaturan yang sama dengan kartu **Control Center Connect** di **Pengaturan → Server → Single sign-on**, dari direktori data. Server yang sedang berjalan menerima perubahan pada saat Connect dipakai berikutnya.
-
-| Perintah                                | Yang dilakukannya                                                                                                                       |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `cc_server connect status`              | Mencetak mode, URL, apakah `CC_CONNECT_URL` mengunci, id instalasi, kesehatan, dan sumber setiap jalur (`own`, `connect`, atau `off`)     |
-| `cc_server connect enable`              | Memakai Control Center Connect yang dihosting Control Center                                                                             |
-| `cc_server connect enable --url <url>`  | Memakai Connect kustom di URL itu (HTTPS, atau `http` di loopback)                                                                       |
-| `cc_server connect disable`             | Berhenti memakai Connect. Hanya app milik server yang memasukkan orang                                                                   |
-
-`status` tanpa perintah adalah bawaan. Setiap perintah menerima `--data-dir`. `CC_CONNECT_URL` menimpa apa pun
-yang disimpan perintah-perintah ini. Perintah yang tidak dikenal keluar dengan kode `64`. Lihat
-[Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/) untuk mode, identitas instalasi, dan kode status.
-
-### `update`
-
-`--apply` menggantikan instalasi; ini ditolak selama server masih menjawab di port yang
-dikonfigurasi kecuali Anda memberikan `--force`. `--allow-downgrade` mengizinkan rilis
-yang lebih lama.
-
-Perintah ini menolak secara langsung, dengan penjelasan alih-alih galat, untuk instalasi
-yang bukan miliknya:
-
-| Lingkungan                    | Terdeteksi oleh                              | Yang dikatakannya                                           |
-| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
-| Server tertanam di desktop    | `CC_EMBEDDED=1` atau `CC_BOOTSTRAP_DEVICE_ID` | Perbarui aplikasinya sebagai gantinya — penginstal menukar seluruh pohon |
-| Checkout sumber `dart run`    | jalur skrip berakhiran `.dart`               | Perbarui dengan git                                         |
-| Docker                        | penanda kontainer                            | Tarik image yang lebih baru                                 |
-
-## Variabel lingkungan lain
-
-Ini tidak memiliki flag. Lima yang pertama juga dapat berasal dari berkas `.env`; sisanya harus berada di lingkungan proses.
-
-| Variabel                 | Efek                                                                                                                                        |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_SERVER_MANAGED_POLICY` | Path ke berkas JSON [aturan action-policy terkelola](/id-ID/panduan-pengguna/konsep/pagar-pengaman/#tingkat-terkelola) yang tidak dapat dilonggarkan ruang kerja mana pun |
-| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | Situs dan akun Jira yang digunakan sinkronisasi tiket |
-| `CLICKUP_API_TOKEN`        | Token pribadi ClickUp yang digunakan sinkronisasi tiket |
-| `DO_NOT_TRACK`             | Nilai apa pun selain kosong, `0` atau `false` menghentikan [analitik penggunaan](/id-ID/panduan-pengguna/referensi/analitik-penggunaan/) milik server sendiri, bahkan saat sakelar seluruh server aktif. Klien tetap mengikuti sakelar |
-| `CC_ANALYTICS_DEBUG=1`     | Memungkinkan build debug dan profil mengirim analitik penggunaan, untuk pengujian |
-| `DART_VM_OPTIONS`          | Setel ke `--new_gen_semi_max_size=8` untuk server yang Anda jalankan secara manual atau dari unit layanan; ini menghemat sekitar 25 MB memori saat idle. Desktop dan image kontainer menyetelnya |
-| `CC_EXIT_WITH_PARENT=1`    | Server keluar saat proses induknya menutup pipa stdin-nya. Desktop menyetelnya agar aplikasi yang mogok tidak pernah meninggalkan server yatim; setel sendiri hanya jika Anda mengawasi `cc_server` sebagai proses anak |
-| `CC_NATIVE_LIB_DIR`        | Tempat mencari pustaka native, alih-alih bundel |
-| `CC_MEDIA_TOOLS_DIR`       | Tempat mencari alat media yang disertakan, alih-alih `bin/media/` |
-| `CC_CODEMODE_RUNNER`       | Path ke runner mode kode, alih-alih `bin/codemode/` |
-
-## Kode keluar
-
-| Kode | Arti |
-| ---- | ---------------------------------------------------------------------------------------------------------- |
-| `0`  | Shutdown bersih, atau perintah yang berhasil |
-| `1`  | Port sudah dipakai (`cc_server` lain, sering kali milik desktop sendiri), `connect` menolak sebuah nilai, atau `update` tidak terjadi |
-| `64` | Perintah `connect` yang tidak dikenal |
-| `70` | Error lain sebelum server siap, atau perintah yang gagal |
-| `78` | Ditolak: nilai yang tidak diterima server, native yang hilang, rahasia provider yang diekspor, `CC_CONNECT_URL` yang tidak dapat dipakai, atau direktori data yang tidak dapat dipakai |
+**Kode keluar:** `0` OK, `1` port sedang digunakan / ditolak / pembaruan dilewati, `64` subperintah `connect` tidak dikenal, `70` kegagalan startup atau perintah, `78` konfigurasi tidak valid / `cc_codemode` atau native hilang / rahasia yang diekspor / direktori data tidak valid.
 
 ## Tata letak direktori data
 
-Direktori data bawaannya adalah `~/Library/Application Support/control-center` di macOS,
-`%APPDATA%\control-center` di Windows, dan `$XDG_DATA_HOME/control-center` (atau
-`~/.local/share/control-center`) di tempat lain. `.cc_server` yang relatif terhadap cwd
-hanya digunakan bila tidak ada direktori home atau direktori data aplikasi yang dapat
-ditentukan.
+Bawaan: `~/Library/Application Support/control-center` (macOS), `%APPDATA%\control-center` (Windows), `$XDG_DATA_HOME/control-center` (Linux). Dipertahankan `0700`.
 
-Server menjaga direktori data tetap pribadi untuk akunnya sendiri (`0700`). Server menolak untuk mulai (kode keluar `78`) jika tidak bisa melakukannya, ketika `global.db` rusak atau ditulis oleh versi yang lebih baru, atau ketika berkas identitasnya tidak bisa dibaca.
+- **Inti:** `global.db`, `server_identity.json`, `secrets.json` (`0600`), `pre_upgrade/`, `logs/`, `models/`, `models_dev/`, `claude-accounts/`, `code-server/`, `_agent_hooks/`, `wip_rescues/`, `media_cache/`, `font_cache/`, `filter_lists/`, `codemode/`, `meetings/<id>/`, `rigs/{images,smolvm,smolvm-packs,tls,run}/`.
+- **Per ruang kerja (`<workspaceId>/`):** `workspace.db`, `code_index.db` *(dibangun ulang)*, `cache.db` *(dibangun ulang)*, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, `pre_upgrade/`, `spaces/`, `pr_clones/`.
 
-| Jalur                             | Isi                                                                             |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `global.db`                       | Registri ruang kerja, pengguna, perangkat yang dipasangkan, umpan berita, dan antrean fleet |
-| `server_identity.json`            | Kunci identitas server, di balik sidik jari yang disematkan klien. Jika hilang, setiap klien harus memasangkan ulang |
-| `<workspaceId>/workspace.db`      | Satu basis data per ruang kerja — agen, space, tiket, memori          |
-| `<workspaceId>/code_index.db` | Graf kode ruang kerja itu. Dibangun ulang saat hilang, tidak pernah dicadangkan |
-| `<workspaceId>/cache.db`          | Cache sekali pakai untuk ruang kerja itu. Tidak pernah dicadangkan |
-| `<workspaceId>/blobs/`            | Berkas dan gambar yang diunggah |
-| `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | Dua salinan terbaru basis data dari sebelum pembaruan mengubah formatnya |
-| `<workspaceId>/chat_credentials/` | Token bot chat, sebagai JSON biasa, sehingga ikut bersama ruang kerja            |
-| `secrets.json`                    | Kunci pairing, kunci instalasi Connect, aplikasi penyedia, proses masuk pengguna (tersegel bila dibuat lewat Connect), rahasia webhook, SSO (`0600`) |
-| `backups/<timestamp>/`            | Satu snapshot instalasi — `manifest.json`, `global.db`, dan salinan setiap ruang kerja |
-| `backups/workspace-backups/<workspaceId>/<timestamp>/` | Cadangan satu ruang kerja |
-| `backups/exports/`                | Ekspor satu ruang kerja, `<workspaceId>-<timestamp>.db`                          |
-| `backups/transfer/`               | Area penampungan untuk unduhan dan unggahan cadangan; dibersihkan oleh rute yang menulisnya |
-| `models/`                         | Model embedding, diarisasi, dan ucapan di perangkat                              |
-| `models_dev/`                     | Harga model dan jendela konteks yang di-cache |
-| `logs/`                           | Log server yang berotasi |
-| `claude-accounts/`                | Login Claude Code, satu direktori per akun |
-| `code-server/<workspaceId>/`      | Status editor code-server yang disematkan |
-| `_agent_hooks/<workspaceId>/<agent>/` | Hook shell agen yang ditulis manual oleh pemilik server. Lihat [Konfigurasi agen](/id-ID/panduan-pengguna/referensi/konfigurasi-agen/#hook-shell) |
-| `wip_rescues/`                    | Pekerjaan belum di-commit yang ditangkap sebelum worktree sebuah percakapan dihapus |
-| `media_cache/`, `font_cache/`, `filter_lists/` | Cache yang diambil ulang server saat hilang |
-| `codemode/` | Salinan pengembangan runner mode kode, dipasang oleh `scripts/natives/build_codemode.sh`; bundel rilis membawanya di `bin/codemode/` |
-| `meetings/<meetingId>/`           | Audio rapat yang disimpan                                                        |
-| `rigs/images/`                    | Image disk rig yang diimpor (permukaan desktop QEMU)                             |
-| `rigs/smolvm/<rigId>/`            | Status runtime microVM per rig (rahasia broker, `0600`)                          |
-| `rigs/smolvm-packs/`              | Paket mesin yang telah diekstrak — cache yang mempercepat boot rig berulang      |
-| `rigs/tls/`                       | Otoritas sertifikat domain dev untuk HTTPS rig (kunci `0600`)                     |
-| `rigs/run/<rigId>/`               | Overlay QEMU, image seed, dan kunci per VM (`0600`)                              |
+## Cadangan, ekspor, dan impor
+
+Semua cadangan menggunakan `VACUUM INTO` SQLite langsung dan hanya berisi **basis data, tanpa enkripsi** (tidak pernah `secrets.json`, `blobs/`, `skills/`, `agents/`, `chat_credentials/`, atau `meetings/`).
+
+| Artefak | Jalur | Operasi (hanya desktop/web; ponsel diblokir) |
+| --- | --- | --- |
+| **Snapshot instalasi** | `backups/<timestamp>/` (`manifest.json` format `2`, `global.db`, `<id>/workspace.db`) | `server.backupNow`, `listBackups`, `deleteBackup`, `listOrphanedBackups`, `deleteOrphanedBackup` *(pemilik server)* |
+| **Cadangan ruang kerja** | `backups/workspace-backups/<id>/<timestamp>/workspace.db` (default mingguan 30 hari) | `workspace.listBackups` *(admin)*, `deleteBackup` *(pemilik)* |
+| **Ekspor ruang kerja** | `backups/exports/<id>-<timestamp>.db` | `workspace.export` *(admin)* |
+| **Impor / penahanan** | Dipetakan ulang ke ruang kerja target; menyimpan basis data lama sebagai `<timestamp>-pre-restore` | `workspace.import`, `importHolds.list`, `importHolds.resolve` *(pemilik server + pemilik ruang kerja)* |
+
+**Penolakan `import.*`:** `missing_source`, `damaged` (gagal `quick_check`), `checksum_mismatch`, `newer_schema`, `foreign_file`, `schema_mismatch`, `route_conflict`. Impor yang diterima menahan persetujuan lingkungan host, aturan izin allow/prompt, grant exec, grant repo di atas `read`, peran di atas `member`, dan undangan yang cocok untuk tinjauan pemilik.
+
+**Rute transfer terenkripsi** (ditandatangani di dalam tunnel klien; `426` pada HTTP publik; `413` di atas **8 GiB**): `GET /backup/workspace?w&d&s`, `GET /backup/snapshot?n&d&s` (`.zip`), `GET /backup/stored?w&n&d&s`, `POST /backup/restore?w&d&s`.
 
 ## Lihat juga
 
-- [Jalankan server headless](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/) — resep penyiapan tempat flag ini menjadi bagiannya
-- [Jalankan pekerja fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-pekerja-fleet/) — biner `cc_worker` terpisah yang mendaftar ke server ini
-- [Cadangkan dan pulihkan](/id-ID/panduan-pengguna/panduan-praktis/cadangkan-dan-pulihkan/) — menyalin direktori ini ke tempat yang aman
-- [Cadangan, ekspor, dan impor](/id-ID/panduan-pengguna/referensi/cadangan/) — tata letak snapshot dan setiap operasi pencadangan
-- [Hubungkan ke server jarak jauh](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-server-jarak-jauh/) — mengarahkan klien ke sana
-- [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/) — mengapa server memiliki semuanya
+- [Hosting sendiri server dan worker fleet](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-headless/)
+- [Cadangkan dan pulihkan](/id-ID/panduan-pengguna/panduan-praktis/cadangkan-dan-pulihkan/)
+- [Referensi Control Center Connect](/id-ID/panduan-pengguna/referensi/connect/)

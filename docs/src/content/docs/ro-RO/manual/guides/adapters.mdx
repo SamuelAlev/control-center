@@ -1,154 +1,75 @@
 ---
-title: Gestionează adaptoarele și modelele
-description: Conectează provideri de modele, alege modelul pe care rulează un agent și verifică ce CLI-uri de runner are mașina gazdă a serverului.
+title: Furnizori de modele și adaptoare
+description: Conectează furnizori de LLM, comută între mediul încorporat și Claude Code, rotește conturi și reglează contextul uneltelor și cache-ul de prompturi.
 slug: ro-RO/manual/ghiduri-practice/adaptoare
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Totul din aceasta se află pe o singură pagină: **Setări → Server → Provideri de modele**.
+Toată configurarea runnerelor și a furnizorilor se află la **Setări → Server → Provideri de modele**. Credențialele sunt globale pe server (partajate între spațiile de lucru), iar detectarea verifică mereu `PATH`-ul **gazdei serverului**.
 
-## Ce este un adaptor
+## Adaptoare vs. furnizori
 
-Un adaptor este _runnerul_ care execută o rundă de agent. Există două:
+Există două **adaptoare** (runnere de agenți):
 
-| Adaptor                   | CLI       | Transport                                                     |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (încorporat) | niciunul | Bucla de agent din proces, vorbește cu providerii prin HTTP    |
-| Claude Code               | `claude`  | `claude -p --output-format stream-json`                       |
+| Adaptor | CLI | Cel mai potrivit pentru |
+| --- | --- | --- |
+| **Control Center (built-in)** | Niciunul (rulează în server) | Aplicarea completă a modurilor, pauză și reluare, mod cod, toți furnizorii |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Folosești un abonament Claude Pro/Max sau o configurare existentă a CLI-ului Claude |
 
-Cursor, Codex, Anthropic, OpenAI și restul sunt **provideri** pe adaptorul încorporat, nu CLI-uri separate. Ce _poți_ adăuga este un alt provider: orice endpoint compatibil OpenAI sau Anthropic.
-
-:::note[Detectarea verifică serverul, nu mașina ta]
-Cardul **Runnere detectate** listează ce a găsit `cc_server` în `PATH`-ul _mașinii gazdă a serverului_. Instalează CLI-ul pe mașina care rulează `cc_server`.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini și alții sunt **furnizori** conectați la adaptorul încorporat.
 
 ## Conectează un provider de model
 
-Adaptorul încorporat are nevoie de cel puțin un provider conectat ca să poată rula.
+Sub **Provideri și modele**, dă clic pe un rând de furnizor ca să te conectezi:
 
-1. Mergi la **Setări → Server → Provideri de modele**
-2. Derulează până la **Provideri și modele**
-3. Găsește-ți providerul și conectează-l:
+- **OAuth / autentificare în browser:** Kimi Code (cod de dispozitiv; plan cu tarif fix), sau OpenAI, Codex (ChatGPT Plus/Pro) și Cursor (OAuth sau cheie API).
+- **Cheie API:** Anthropic (doar cheie API; pentru Pro/Max folosește Claude Code), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (API Kimi).
+- **Furnizor personalizat (Ollama, LM Studio, vLLM, privat):** sub **Furnizori personalizați → Adaugă furnizor**, introdu un nume, tipul API (compatibil cu OpenAI sau Anthropic), URL-ul de bază (de ex. `http://localhost:11434/v1`) și o cheie API opțională.
 
-| Provider                                                                                                 | Cum se conectează                                                                                                             |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | Cheie API. Un abonament Claude Pro/Max nu este o autentificare API Anthropic — pentru acel plan folosește adaptorul Claude Code |
-| OpenAI, Codex, Cursor                                                                                    | Autentificare OAuth în browser sau o cheie API. Codex este ChatGPT Plus/Pro prin backend-ul Codex Responses, nu o lansare de CLI |
-| Kimi Code                                                                                                | Doar OAuth în browser — un flux de tip device-code. Este un plan cu tarif forfetar, deci nu are preț pe token                 |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | Cheie API                                                                                                                     |
+Pentru a restricționa un furnizor într-un singur spațiu de lucru, oprește comutatorul **Permite**.
 
-Punct de verificare: insigna rândului trece în starea conectat, iar extinderea
-lui listează modelele pe care le servește providerul, fiecare cu prețul pe milion
-de tokeni și fereastra de context.
-
-Credențialele providerilor sunt **la nivelul gazdei**: o singură conexiune servește fiecare spațiu de lucru din instalare. Pentru a o înlocui, deconectează-te sau șterge cheia de pe rândul ei și conectează-te din nou.
-
-### Adaugă un provider personalizat
-
-Folosește asta pentru Ollama, LM Studio, vLLM sau o implementare privată.
-
-1. În **Provideri și modele**, sub **Provideri personalizați**, apasă **Adaugă
-   provider**
-2. Completează un **nume**, alege **tipul de API** (compatibil OpenAI sau
-   compatibil Anthropic) și dă **URL-ul de bază** (de exemplu
-   `http://localhost:11434/v1`)
-3. Adaugă o **cheie API** dacă endpointul are nevoie de una, apoi apasă **Adaugă
-   provider**
-
-## Alege un model pentru un agent
-
-1. Mergi la **Setări → Spațiu de lucru → Agenți** și selectează agentul
-2. În fila **Setări**, alege **adaptorul**
-3. Alege **modelul** din lista derulantă de lângă el
-
-Pentru adaptorul încorporat, lista derulantă arată modelele fiecărui provider conectat, așa că o listă goală înseamnă că nu este conectat încă nimic. Prețurile și ferestrele de context vin de la [models.dev](https://models.dev); un model care lipsește de acolo rulează în continuare, cu un preț necunoscut.
-
-:::note[Un agent fără adaptor rulează pe bucla încorporată]
-Agenții creați de un spațiu de lucru nou nu au adaptor și nu au model. Ei rulează pe **Control Center (built-in)** cu modelul implicit al Anthropic, așa că eșuează cu `No credential for provider "anthropic"` până când conectezi Anthropic sau le setezi adaptorul și modelul. Configurarea inițială setează runnerul pe care îl alegi pe fiecare agent care există atunci; spațiile de lucru create mai târziu pornesc nesetate.
-:::
+Atribuie un adaptor și un model pe agent sub **Setări → Spațiu de lucru → Agenți**. Prețurile și ferestrele de context vin de la [models.dev](https://models.dev) (modelele nelistate rulează în continuare, cu preț necunoscut). Agenții inițiali din spațiile de lucru noi pornesc nesetați și folosesc implicit modelul Anthropic încorporat până când sunt configurați.
 
 ## Rotație între mai multe conturi
 
-Atașează mai multe conturi la un runner, iar Control Center trece la următorul când un cont rămâne fără cotă sau când autentificarea lui eșuează.
+Adaugă conturi suplimentare cu **Adaugă cont** (sub **Conturi Claude Code**) sau **Adaugă alt cont** (furnizori OAuth). Când există două sau mai multe, alege o strategie de **Rotație**:
 
-1. Adaugă conturile. Pentru Claude Code, apasă **Adaugă cont** sub **Conturi Claude Code** de pe runnerul Claude Code, o dată pentru fiecare autentificare. Pentru un provider în care te autentifici în browser, apasă **Adaugă alt cont** pe rândul lui
-2. Cu două sau mai multe conturi, apare sub ele un control **Rotație**, cu un rând pentru fiecare cont. Până schimbi ceva, fiecare cont este folosit, în ordinea afișată. Debifează un cont ca să-l lași afară, ordonează restul cu **Mută în sus** și **Mută în jos** și alege:
+- **Fixat:** pornește mereu cu primul; celelalte sunt de rezervă.
+- **Pe rând:** avansează la fiecare trimitere.
+- **Unul câte unul:** epuizează un cont înainte de a trece la următorul.
 
-| Rotație | Efect |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Fixat** | Pornește mereu de pe primul cont. Celelalte rămân ca rezervă dacă acesta eșuează |
-| **Round robin** | Distribuie rulările între conturi, trecând la următorul la fiecare lansare |
-| **Unul câte unul** | Epuizează primul cont înainte să îl atingi pe următorul |
+Conturile epuizate afișează **fără cotă până la** resetare și sunt sărite automat. Suprascrie rotația pe agent din fila lor **Conturi** (**Resetează la conturile spațiului de lucru** restabilește moștenirea).
 
-Aceasta este rotația spațiului de lucru. Ca să îi dai unui agent una proprie, deschide agentul în **Setări → Spațiu de lucru → Agenți** și folosește tab-ul său **Conturi**; el moștenește conturile spațiului de lucru până schimbi ceva, iar **Resetează la conturile spațiului de lucru** revine la ele.
+### Conturi Claude Code și compactare
 
-Un cont care rămâne fără cotă afișează **fără cotă până la** o oră și este sărit până atunci. Titlurile, răspunsurile `/btw` și interviurile `/goal` folosesc aceleași conturi ca agentul care le scrie.
+Control Center creează directoare de configurare izolate pentru fiecare cont Claude Code și afișează comanda `claude auth login` pe care trebuie să o rulezi pe server. Sub **Compactare**, setează **Compactează automat după** (prag de tokeni) și **Compactează conversațiile inactive** pentru a compacta înainte ca cache-urile de prompt să expire.
 
-## Personalizează titlurile și rezumatele
-
-Agentul **Content synthesizer** scrie textul pe care Control Center îl generează în jurul unei conversații: titlul, răspunsurile `/btw`, documentele `/handoff` și interviul de obiectiv `/goal`. Rulează câte o singură completare fără unelte de fiecare dată, pe propriul adaptor și model, așa că atribuie-i un model mic și rapid.
-
-Editează **personajul** lui în **Setări → Spațiu de lucru → Agenți** pentru a schimba felul în care sună textul: lungimea titlurilor, limba, tonul și exemplele pe care le urmează. Formatul de răspuns pe care îl analizează fiecare funcție (un titlu pe un rând, secțiunile obiectivului) este fix și se aplică după personajul tău. Șterge agentul pentru a dezactiva aceste funcții; nu va fi recreat automat.
-
-## Instalează un CLI de runner
-
-Adaptorul încorporat nu are nevoie de instalare. Pentru Claude Code, instalează
-CLI-ul **pe mașina gazdă a serverului** cu managerul de pachete al acelui
-instrument, de exemplu:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Apoi apasă **Reîmprospătează** în partea de sus a paginii. Fiecare rând detectat
-arată versiunea și calea rezolvate.
-
-Autentificările Claude Code sunt listate la **Conturi Claude Code**, pe runner-ul Claude Code. Control Center creează directorul de configurare al fiecărui cont pe server și îți oferă comanda `claude auth login` de rulat acolo; nu se autentifică niciodată în locul tău.
-
-Sub **Compactare** de pe același runner, **Compactează automat după** setează numărul de tokeni la care Claude Code compactează o conversație (gol folosește implicitul Claude Code). **Compactează conversațiile inactive** compactează o conversație lungă chiar înainte ca memoria ei cache de prompt să expire, astfel încât revenirea la ea costă mai puțin; fiecare compactare folosește planul tău.
-
-:::caution[Argumentele extra și variabilele de mediu rămân pe acest dispozitiv]
-Fiecare rând de adaptor oferă un câmp **Argumente extra** și un dialog **Variabile de mediu**. Aceste valori sunt stocate pe dispozitivul tău și nu ajung niciodată la server, așa că rulările nu le folosesc. Pune cheile providerilor în schimb pe pagina Provideri de modele.
+:::note[Câmpuri numai locale]
+Pentru fiecare adaptor, **Argumente extra** și **Variabile de mediu** rămân pe dispozitivul tău și nu sunt trimise rulărilor de pe server. Pune în schimb credențialele în **Provideri de modele**.
 :::
 
-## Restrânge ce provideri poate folosi un spațiu de lucru
+### Content synthesizer
 
-1. În **Provideri și modele**, dezactivează comutatorul **Permite** de pe rândul
-   unui provider
+Agentul **Content synthesizer** inclus implicit scrie titluri de conversații, răspunsuri `/btw`, documente `/handoff` și interviuri `/goal`. Oferă-i un model mic și rapid, editează-i persona pentru a regla tonul și lungimea sau șterge-l pentru a dezactiva aceste funcții.
 
-Modelele lui ies din catalogul spațiului de lucru activ. Revenirea comutatorului în poziția pornit îl permite din nou.
+## Reglează contextul instrumentelor și cache-ul de prompt
 
-## Depanare
+Pentru detalii despre motivul pentru care agenții încarcă doar un subset de instrumente pentru fiecare cerere, vezi [Contextul instrumentelor și modul cod](/ro-RO/manual/concepte/mod-cod/).
 
-### Un runner apare ca negăsit
-
-- Verifică faptul că CLI-ul este în `PATH`-ul **mașinii gazdă a serverului**, nu
-  doar în al tău
-- O aplicație desktop lansată din GUI își pornește serverul cu un `PATH`
-  minimal; un CLI instalat într-o cale disponibilă doar în shell poate fi
-  invizibil pentru ea
-- Apasă **Reîmprospătează** după instalare
-
-### Lista derulantă de modele este goală
-
-- Adaptorul este cel încorporat și niciun provider nu este conectat — conectează
-  unul în **Provideri și modele**
-- Sau providerul este conectat, dar este blocat de comutatorul de guvernanță al
-  acestui spațiu de lucru
-
-### Un model rulează, dar prețul apare ca necunoscut
-
-Lista live de modele conține id-ul; prețul și contextul vin de la models.dev. Un
-model nou-nouț sau unul de la un provider personalizat nu are încă o intrare în
-catalog.
+- **Inspectează promptul:** apasă pe indicatorul de utilizare a contextului din antetul unei conversații → **Vezi mai mult** (sau rulează `/context`). Verifică **Definiții de instrumente** / **Instrumente MCP și dinamice** (setul direct) și **Instrumente încărcate la cerere** (indexul amânat; gol când `--tool-deferral=off`).
+- **Corectează alegerile greșite de instrumente:** deschide jurnalul rulării (**Agenți → Jurnale → Vezi**) și caută `[harness] loaded N deferred tool(s)`:
+  - *Nimic consemnat, iar agentul a afirmat că lipsește instrumentul:* problemă de prompt — spune-i să caute instrumentul.
+  - *Căutarea a fost consemnată, dar nu s-a încărcat nimic:* eșec de recuperare — adaugă în descrierea instrumentului MCP cuvinte-cheie sinonime, mai bogate.
+  - *Instrument greșit ales:* descrierile par prea asemănătoare — unește-le sau diferențiază-le clar.
+- **Menține ratele mari de hit în cache:** verifică **Observabilitate → Perspective → Rata din cache**. Evită schimbarea modelelor sau a efortului de raționament în mijlocul conversației, compactează în profunzime mai degrabă decât frecvent și nu ține marcajele de timp în instrucțiunile statice.
 
 ## Ghiduri conexe
 
-- [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
-- [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/)
-- [Gestionează costurile](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
+- [Creează și configurează agenți](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
+- [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
+- [Conectează clienții și serverele MCP](/ro-RO/manual/ghiduri-practice/server-mcp/)
 
 ## Concepte conexe
 
-- [Modelul agenților](/ro-RO/manual/concepte/modelul-agentilor/)
-- [Ciclul de viață al trimiterii agenților](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/)
+- [Cum lucrează agenții](/ro-RO/manual/concepte/modelul-agentilor/)
+- [Instrumente de context și mod cod](/ro-RO/manual/concepte/mod-cod/)

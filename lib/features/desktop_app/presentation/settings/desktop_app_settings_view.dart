@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/desktop/desktop_shell.dart';
+import 'package:control_center/features/desktop_app/presentation/settings/desktop_dictation_section.dart';
 import 'package:control_center/features/desktop_app/presentation/settings/desktop_login_section.dart';
 import 'package:control_center/features/desktop_app/providers/desktop_app_preferences.dart';
 import 'package:control_center/features/desktop_app/providers/desktop_shell_state_providers.dart';
+import 'package:control_center/features/desktop_app/providers/global_dictation_hotkey.dart';
 import 'package:control_center/features/settings/presentation/screens/settings_page.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/features/settings/settings_extensions.dart';
@@ -60,6 +62,7 @@ class _DesktopAppSettingsViewState
         _TraySection(),
         _ClosingSection(),
         DesktopLoginSection(),
+        DesktopDictationSection(),
       ],
       // Where links from outside the app open, from the feature that owns
       // them.
@@ -119,7 +122,8 @@ class _RestoreDefaults extends ConsumerWidget {
     final modified =
         !ref.watch(trayIconVisibleProvider) ||
         ref.watch(closeActionProvider) != CloseAction.keepRunning ||
-        ref.watch(startHiddenAtLoginProvider);
+        ref.watch(startHiddenAtLoginProvider) ||
+        ref.watch(globalDictationHotkeyProvider).hotkey != null;
     return SettingsRestoreDefaultsButton(
       modified: modified,
       message: AppLocalizations.of(context).desktopRestoreDefaultsMessage,
@@ -127,6 +131,7 @@ class _RestoreDefaults extends ConsumerWidget {
         await ref.read(trayIconVisibleProvider.notifier).set(value: true);
         await ref.read(closeActionProvider.notifier).reset();
         await ref.read(startHiddenAtLoginProvider.notifier).set(value: false);
+        await ref.read(globalDictationHotkeyProvider.notifier).set(null);
       },
     );
   }

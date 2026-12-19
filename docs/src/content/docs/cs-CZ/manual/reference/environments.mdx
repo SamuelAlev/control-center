@@ -1,616 +1,80 @@
 ---
-title: Definice prostředí
-description: Každé pole definice prostředí, typy komponent, spouštěče úloh, zástupné znaky a proměnné, příkazy agentů, stavový kontrakt pro nástroje, návratové kódy a limity.
+title: Prostředí a stanice
+description: Schéma JSON prostředí, typy komponent, proměnné, návratové kódy, politiky forků a také plochy stanic, akční slovesa, životní cyklus, porty a výchozí odchozí provoz.
 slug: cs-CZ/prirucka/referencni-prirucka/prostredi
-sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
+sourceHash: becca1b63629715213cd2036e43308d029bd6bfc
 ---
 
-JSON, který správce zapíše pod **Nastavení → Pracovní prostor → Prostředí**, na záložce **JSON**, nebo do propojeného souboru v repozitáři. Jak prostředí zapsat a spustit, najdete v [Nastavte prostředí](/cs-CZ/prirucka/navody/prostredi/).
+## JSON definice prostředí
 
-Uložení kontroluje definici přísně. Neznámé pole, hodnota špatného typu nebo přeřeknutá volba je odmítnuta s uvedením cesty a nejbližším platným názvem, například `repos.app.requird: Unknown field. Did you mean "required"?`. Pole `$schema` na nejvyšší úrovni je povoleno.
+Při uložení se přísně validuje (`$schema` je povoleno na nejvyšší úrovni).
 
-## Pole nejvyšší úrovně
-
-| Pole | Typ | Výchozí | Význam |
-| --- | --- | --- | --- |
-| `contract` | číslo | povinné | Vždy `1` |
-| `name` | řetězec | povinné | Zobrazovaný název |
-| `repos` | objekt | povinné | [Role](#role), alespoň jedna |
-| `components` | seznam | povinné | [Komponenty](#komponenty), v pořadí spuštění |
-| `naming` | objekt | | [Pojmenování](#pojmenování) |
-| `routing` | objekt | `{"mode": "router"}` | [Směrování](#směrování) |
-| `options` | seznam | | [Volby spuštění](#volby-spuštění) |
-| `env` | objekt | | Proměnné pro úlohy, procesy, aplikace a terminály prostoru. Názvy, které nelze nastavit, viz [Proměnné](#proměnné) |
-| `seedFiles` | seznam | | Relativní cesty kopírované z vašeho registrovaného checkoutu do každého nového worktree, obvykle soubory ignorované gitem, například `.env`. Pro fork se nikdy nekopírují |
-| `checks` | seznam | | [Kontroly hostitele](#kontroly-hostitele) |
-| `placement` | `host` nebo `rig` | `host` | Kde stack běží. Viz [Umístění na rigu](#umístění-v-rigu) |
-| `policy` | objekt | | [Pravidla](#pravidla) |
-
-## Role
-
-`repos` mapuje název role (malá písmena, číslice a `_`, začíná písmenem) na repozitář pracovního prostoru.
-
-| Pole | Typ | Výchozí | Význam |
-| --- | --- | --- | --- |
-| `repoId` | string | povinné | Repozitář pracovního prostoru. Propojený soubor repozitáře ho vynechá; pracovní prostor přiřadí každou roli v **Přepsání pracovního prostoru** |
-| `anchor` | bool | `false` | Prostor, který má tuto roli, může prostředí spustit. Definice s čímkoli ke spuštění potřebuje alespoň jednu kotvu. Pokud dvě definice odpovídají prostoru, vybere je člověk, který prostředí spouští |
-| `required` | bool | `false` | Stack nemůže běžet bez tohoto repozitáře |
-| `whenMissing` | `addToSpace`, `useSource` nebo `skip` | `addToSpace` pro povinnou roli, jinak `skip` | Co se stane, když prostoru role chybí. `addToSpace` přidá repozitář ve výchozí větvi. `useSource` předá váš registrovaný checkout (berte jej jen pro čtení; odmítnuto při umístění na rigu nebo s `forkPrs: "rig"`). `skip` pole nenastaví |
-| `enabledWhen` | podmínka na volbě | | Role je součástí prostředí jen dokud platí podmínka, například `opt.app_server == local`. Jinak se nepřidá do prostoru a není povinná, a `{repo.<role>}` je prázdné i v prostoru, který repozitář obsahuje. Nemění, které prostory role kotví |
-
-Příkaz běží v první roli deklarované v `repos`, pokud jeho `cwd` neuvádí jinou. Pokud tato první role v prostoru může chybět (není `required` ani jedinou kotvou), musí každá komponenta uvést svou roli. Komponenta, jejíž role je volitelná a v prostoru chybí, se vynechá: nespustí se a nemá `{port.*}` ani `{url.*}`, takže jiná komponenta, která je čte, spuštění selže.
-
-Komponenta v roli, kterou `enabledWhen` vypne, je vynechána stejným způsobem, s jednou výjimkou: komponenta `cli` se i tak zúčastní a spustí se z vašeho domovského adresáře, protože nástroj se adresuje názvem prostředí, nikoli složkou.
-
-## Pojmenování
-
-| Pole | Typ | Výchozí | Význam |
-| --- | --- | --- | --- |
-| `template` | string | `{branch}` | Název prostředí. V prostoru PR je název `pr-<n>` |
-| `project` | string | název definice | Označení projektu v URL routeru. Malá písmena, číslice a pomlčky |
-| `maxLength` | číslo | `31` | Nejdelší název, 1 až 63. Delší názvy se zkrátí hashem |
-| `pool` | objekt | | Pevná sada názvů pro URL, které předem registrujete, například přesměrování OAuth: `{"names": "cc{n}", "size": 8}`. `names` musí obsahovat `{n}`, `size` je alespoň 1 |
-
-## Směrování
-
-| Pole | Typ | Výchozí | Význam |
-| --- | --- | --- | --- |
-| `mode` | `router` nebo `tool` | `router` | `router`: router Control Center obsluhuje URL `*.localhost`. `tool`: vlastní proxy nástroje obsluhuje jeho názvy hostitelů, načtené z jeho stavu |
-| `domain` | string | | Povinné u `tool`. Musí končit na `.test`, `.localhost` nebo `.internal`. Nahlášená URL mimo ni se zahodí |
-| `upstream` | string | | Jen `tool`. Loopback `host:port` proxy nástroje |
-| `tls` | bool | `false` | Jen `tool`. Zda `upstream` mluví TLS |
-| `caFile` | string | | Jen `tool`. CA, která ověřuje `upstream`, v domovském adresáři |
-
-Control Center nikdy neodvozuje názvy hostitelů nástroje a nikdy needituje `/etc/hosts`.
-
-## Volby spuštění
-
-Každá volba se stane polem v **Start**.
-
-| Pole | Typ | Výchozí | Význam |
-| --- | --- | --- | --- |
-| `key` | string | povinné | Malá písmena, číslice a `_`, až 32 znaků |
-| `type` | `bool`, `enum`, `multi` nebo `string` | `string` | `enum` vybere jednu z `values`, `multi` několik |
-| `label` | string | klíč | Co formulář zobrazí |
-| `values` | seznam | | Povinné pro `enum` a `multi`, u ostatních odmítnuto |
-| `default` | libovolný | | Výchozí hodnota |
-| `agentDefault` | libovolný | | Výchozí hodnota pro spuštění agentem |
-| `visibleWhen` | podmínka | | Zobrazí volbu jen tehdy, když platí podmínka na volbě deklarované výše, například `opt.mode == desktop`. Skrytá volba má výchozí hodnotu, bez ohledu na to, co bylo odesláno nebo uloženo |
-
-Hodnota `multi` se čte jako seznam oddělený čárkami.
-
-## Kontroly hostitele
-
-Řádky, které ukazují, zda je hostitel připraven; zobrazují se u definice a před **Start**. Každý má právě jeden z `command` a `file`. Příkaz běží na hostiteli v checkoutu první role, nejdéle 30 sekund, a může číst `{home}`, `{repo.<role>}` a `{source.<role>}` (obojí checkout). Kontrola, která spouští příkaz, způsobí, že se definice [spustí na hostiteli](#kdo-může-uložit-definici).
-
-| Pole                         | Typ             | Význam                                                                    |
+| Pole nejvyšší úrovně | Typ / výchozí hodnota | Účel |
 | --- | --- | --- |
-| `id` | string | Povinné, jedinečné |
-| `label` | string | Co zobrazit, výchozí je id |
-| `command` | příkaz | Projde při návratovém kódu 0 nebo když se shoduje `expectOutput` |
-| `expectOutput` | string | Regulární výraz nad stdout. Jen s `command` |
-| `file` | string | Projde, když tento soubor existuje |
-| `hint` | string | Co dělat, když selže |
-| `fix` | string | Příkaz nabízený ke zkopírování |
-
-## Pravidla
-
-| Pole | Typ | Výchozí | Význam |
-| --- | --- | --- | --- |
-| `autoCreate` | `off`, `prSpaces` nebo `allSpaces` | `off` | Kdy se prostředí spouští samo |
-| `followPrHead` | bool | `true` | Synchronizuje a obnoví prostředí PR, když se posune hlava PR |
-| `idleStopMinutes` | číslo | `240` | Zastaví se po této době nečinnosti. `0` vypne zastavení při nečinnosti |
-| `maxRunning` | číslo | `6` | Běžící prostředí této definice. Na limitu nabídne **Start** zastavení nejméně nedávno použitého. `0` znamená bez limitu |
-| `forkPrs` | `rig`, `approval` nebo `deny` | viz [Pull requesty z forků](#pull-requesty-z-forků) | Jak běží prostor PR z forku |
-| `rigTtlHours` | číslo | `24` | Životnost VM při umístění na rigu, 1 až 720 |
-
-## Komponenty
-
-Uspořádaný seznam. Každá komponenta čeká, až předchozí bude připravena, pokud `after` neuvede jiné, a zastavení běží v opačném pořadí.
-
-| Druh | Kdo ji spouští | K čemu slouží |
-| --- | --- | --- |
-| `compose` | compose driver Control Center | Libovolný soubor compose. Jeden na prostředí |
-| `cli` | Tvůj nástroj. Control Center volá namapovaná slovesa a čte JSON | Nástroj, který sám spravuje životní cyklus, domény a data |
-| `process` | Control Center, v hlídané relaci terminálu | Vývojové servery a workery |
-| `task` | Control Center, jednou na spouštěč | Instalace, migrace, testy |
-| `app` | Control Center, když někdo klikne na **Otevřít** | Desktopová aplikace |
-
-### Pole, která přijímá každý druh
-
-| Pole                         | Typ             | Význam                                                                    |
-| --- | --- | --- |
-| `kind` | string | povinné |
-| `id` | string | Povinné, jedinečné. Malá písmena, číslice, `_` a `-`, začíná písmenem, až 48 znaků |
-| `label` | string | Co zobrazit |
-| `enabledWhen` | podmínka | Komponentu vynechá, pokud podmínka neplatí |
-| `after` | seznam | Komponenty, na které se čeká místo předchozí: dřívější komponenty, které se spouštějí spolu se stackem. Ne u `app` |
-| `cwd` | objekt | `{"role": "e2e", "path": "packages/ui"}`. Obojí nepovinné. `path` zůstává uvnitř worktree |
-| `env` | objekt | Proměnné této komponenty. Přepisují `env` definice |
-
-`process`, `task` a `app` berou také `port` (jeden název portu, například `"web"`) nebo `ports` (seznam). Čísla vybírá Control Center. `compose` a `cli` obojí odmítnou: porty compose pocházejí ze souboru compose a nástroj hlásí své vlastní.
-
-### `compose`
-
-| Pole | Typ | Výchozí | Význam |
-| --- | --- | --- | --- |
-| `file` | string | zjištěn automaticky | Soubor compose, relativně k repozitáři |
-| `services` | seznam | každá služba | Služby ke spuštění |
-| `build` | bool | `true` | Sestavovat obrazy při spuštění a obnovení |
-| `healthchecks` | objekt | | Název služby na argv, například `{"postgres": ["pg_isready", "-U", "postgres"]}`. Umožňuje službě bez vlastní kontroly stavu bránit další komponentě. Bez ní se běžící kontejner počítá jako připravený |
-| `http` | seznam | zjištěno automaticky | Služby, jejichž porty jsou HTTP |
-| `timeout` | číslo | `300` | Sekund čekání na připravenost |
-
-Každé spuštění a obnovení spouští `up` s `--remove-orphans`, takže služba odebraná ze souboru se zastaví a uvolní svůj port. Porty compose se vážou jen na `127.0.0.1`.
-
-### `cli`
-
-| Pole | Typ | Výchozí | Význam |
-| --- | --- | --- | --- |
-| `verbs` | objekt | povinné | Sloveso na příkaz. `create`, `status` a `destroy` jsou povinné. Dále `start`, `stop`, `reset`, `list`, `logs`, `exec` |
-| `statusMap` | objekt | | Jak číst vlastní JSON `status` nástroje. Bez něj musí `status` vypsat [nativní kontrakt](#kontrakt-stavu) |
-| `keepsDataOnStop` | bool | `true` | `false` vypne zastavení při nečinnosti a přidá k **Zastavit** varování o ztrátě dat |
-| `readyTimeout` | číslo | `600` | Sekund dotazování `status` na připravenost |
-| `timeouts` | objekt | | Sekundy na sloveso, například `{"create": 900}` |
-| `interactive` | seznam | | Slovesa z `create`, `start` a `reset`, která mohou žádat vstup v terminálu. Viz [Návratové kódy](#návratové-kódy) |
-| `agentPassthrough` | objekt | | Příkazy nástroje, které mohou agenti spouštět. Viz [Průchod pro agenty](#průchod-pro-agenty) |
-
-Chování sloves:
-
-- Control Center vybere `create` nebo `start` podle stavu, který načte: `missing` vede k `create`, `stopped` a `failed` k `start`.
-- Selhání `destroy` prostředí přesto odstraní, pokud `status` poté hlásí `missing`.
-- U `list` se prostředí, které nástroj ztratil, označí jako zmizelé, když jeho název chybí v `list` a `status` pak říká `missing`. Výstup, který nelze přečíst jako seznam, nic nemění.
-- `logs` dostává `{service}`, `{tail}` a `{follow}`. `exec` dostává `{service}` a `{command}`. `{service}` musí být jedno slovo, které nezačíná `-`, a jedna ze služeb, které nástroj naposledy hlásil, pokud nějaké hlásil.
-
-`statusMap` čte JSON nástroje pomocí JSON pointerů, kde `*` odpovídá každé položce:
-
-| Pole | Význam |
-| --- | --- |
-| `state` | Povinné. Uspořádaná pravidla, první shoda vyhrává: `{"when": <condition>, "state": "ready", "message": "…"}`. Pravidlo bez `when` vždy platí |
-| `detail` | Text s nahrazeními `{/pointer}` |
-| `warnings` | `{"when": <condition>, "message": "…"}` |
-| `endpoints` | `{"role", "label", "url" or "hostPort" (pointers), "primary"}` |
-| `services` | Pointer na názvy služeb |
-| `list` | Pointer na názvy ve výstupu `list` |
-| `missingErrorCodes` | Kódy chyb, které znamenají, že prostředí neexistuje |
-
-Podmínka je `{"path": "/p", "equals": value}`, nebo `{"any": "/p", "where": {…}}` či `{"none": "/p", "where": {…}}`.
-
-### `process`
-
-| Pole | Typ | Výchozí | Význam |
-| --- | --- | --- | --- |
-| `command` nebo `script` | příkaz | povinné | Co spustit |
-| `endpoint` | objekt | | `{"role": "web", "label": "…", "primary": true}`. Vyžaduje deklarovaný port. Dává procesu URL a zpřístupňuje `{url.<role>}`. Jeden primární na prostředí |
-| `ready` | objekt | | `http` (úplná URL), `tcp` (`host:port`) nebo `logMatch` (regulární výraz), plus `expectBelow` (stavový kód HTTP, pod kterým se počítá jako spuštěný, 200 až 600, výchozí 500) a `timeout` (sekundy, výchozí 120). Bez něj se po spuštění počítá jako připravený |
-| `restart` | `on-failure`, `always` nebo `never` | `on-failure` | `on-failure` restartuje s postupným odstupem a po opakovaných selháních to vzdá |
-| `restartOn` | seznam | | Glob vzory. Synchronizace, která změní odpovídající cestu, proces restartuje |
-
-Proces s portem také dostane `PORT` a `HOST=127.0.0.1`. Každý proces je záložka terminálu; zavření záložky proces nezastaví.
-
-### `task`
-
-| Pole | Typ | Výchozí | Význam |
-| --- | --- | --- | --- |
-| `command` nebo `script` | příkaz | povinné | Co spustit |
-| `when` | seznam | povinné | [Spouštěče](#spouštěče-úloh) |
-| `onChange` | seznam | | Glob vzory pro spouštěč `change` |
-| `timeout` | číslo | `300`, nebo `120` s `archive` | Sekund |
-
-### `app`
-
-| Pole | Typ | Výchozí | Význam |
-| --- | --- | --- | --- |
-| `command` nebo `script` | příkaz | povinné | Binárka ke spuštění. Spusťte ji přímo: `open -a` opustí strom procesů a aplikace se zobrazí jako selhaná |
-| `prepare` | string | | Úloha spuštěná před každým spuštěním, například sestavení |
-| `isolate` | `home` | | Soukromý domovský adresář přes `HOME`, `XDG_*` a `CFFIXED_USER_HOME`, takže kopie ze dvou prostorů mohou běžet vedle sebe. Platí jen pro spuštěný proces. `NSUserDefaults` izolováno není |
-| `input` | `background` nebo `foreground` | `background` | Jak vstup agenta přichází: odeslán procesu, nebo aktivací okna a převzetím kurzoru |
-
-Aplikace se spustí jen na **Otevřít** (nebo `environment_launch_app`). `enabledWhen` platí pro aplikaci a její úlohu `prepare`. Považuje se za běžící, dokud běží kterýkoli proces v její skupině procesů. Pokud vše skončí do zhruba 5 sekund od spuštění, zobrazí se jako selhaná s posledními řádky logu; později se čisté ukončení zobrazí jako zavřená a pád ukáže poslední řádky logu, ani jedno ji nerestartuje. Restart serveru ji zavře a nečinné zastavení ji nechá být.
-
-Aplikace fungují na macOS a Linuxu, ne na Windows. Na macOS server potřebuje **Záznam obrazovky** a **Zpřístupnění** a hostitel potřebuje relaci GUI.
-
-## Spouštěče úloh
-
-| Spouštěč | Kdy běží |
-| --- | --- |
-| `provision` | Když se vytvoří worktree role, v libovolném prostoru, s prostředím nebo bez něj |
-| `create` | Jednou na prostředí a znovu po resetu |
-| `start` | Při každém spuštění |
-| `change` | Po synchronizaci, když změněná cesta odpovídá `onChange` |
-| `manual` | Na vyžádání: **Spustit**, `cc-env run <id>` nebo `environment_run_task` |
-| `archive` | Těsně před zničením worktree role |
-
-`provision` a `archive` sledují worktree, ne prostředí:
-
-| | `provision` | `archive` |
-| --- | --- | --- |
-| Při selhání | Příprava selže a worktree se zruší | Zaznamená se, nikdy neblokuje smazání |
-| Výchozí časový limit | 5 minut | 2 minuty |
-| Vidí | `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_REPO_NAME` | Totéž |
-
-- Nemohou použít `{name}`, `{port.*}`, `{url.*}`, `{opt.*}` ani `enabledWhen` a nedostávají `env` definice.
-- Jen jedna definice smí mít úlohy `provision` a `archive` pro daný repozitář.
-- Úloha běží pro worktree role ze svého `cwd`.
-- **Spustit test** nastaví `CC_SCRIPT_TEST=1`. Opakování začíná z čistého worktree.
-- Kvůli nim se definice [spustí na hostiteli](#kdo-může-uložit-definici), bez ohledu na umístění.
-
-Úloha, která ve startu nemá co dělat, zobrazí **Nečinný** a v krocích daného startu se neuvádí.
-
-## Příkazy
-
-| Forma | Spouští |
-| --- | --- |
-| `["pnpm", "dev", "--port", "{port.web}"]` | argv, bez shellu |
-| `{ "if": "<condition>", "args": [...] }` uvnitř seznamu argv | Tyto argumenty jen tehdy, když podmínka platí |
-| `"pnpm install && pnpm dev"` nebo `{ "shell": "…" }` | `bash -lc` |
-| `"script": ["line 1", "line 2"]` (místo `command`) | `bash -lc`, jeden řádek za druhým |
-
-Zástupné znaky se rozbalují jen v argv. Zástupný znak v textu shellu nebo v textu inline skriptu (`sh -c`, `python -c`, `node -e` a podobně) je odmítnut: místo toho přečtěte proměnnou `CC_ENV_*`. Neznámý zástupný znak v komponentě, která se účastní, zastaví spuštění dřív, než cokoli poběží.
-
-Podmínka je `opt.seed`, `!opt.seed`, `repo.web`, `opt.mode == desktop` nebo `opt.mode != desktop`. Chybějící hodnota je nepravda. U sloves `cli` je `interactive` pravda, zatímco slovo běží v terminálu, a `service` a `follow` jsou hodnoty, které dostává `logs`.
-
-## Zástupné znaky
-
-| Zástupný znak | Hodnota |
-| --- | --- |
-| `{name}` | Název prostředí |
-| `{id}` | ID prostředí |
-| `{branch}` | Větev |
-| `{stateDir}` | Adresář stavu prostředí |
-| `{home}` | Domovský adresář uživatele serveru |
-| `{repo.<role>}` | Worktree role, nebo váš checkout při `useSource` |
-| `{source.<role>}` | Registrovaný checkout role |
-| `{port.<key>}` | Deklarovaný port |
-| `{port.<service>.<port>}` | Port hostitele služby compose, například `{port.postgres.5432}` |
-| `{url.<role>}` | URL koncového bodu procesu |
-| `{opt.<key>}` | Volba startu |
-
-## Proměnné
-
-Každý příkaz a terminál prostoru dostane:
-
-| Proměnná | Hodnota |
-| --- | --- |
-| `CC_ENV_NAME`, `CC_ENV_ID`, `CC_ENV_BRANCH`, `CC_ENV_STATE_DIR`, `CC_ENV_HOME` | Jako zástupné znaky |
-| `CC_ENV_URL` | URL hlavního koncového bodu |
-| `CC_ENV_PORT_<KEY>` | Každý port, například `CC_ENV_PORT_WEB` nebo `CC_ENV_PORT_POSTGRES_5432` |
-| `CC_ENV_URL_<ROLE>` | URL každého koncového bodu |
-| `CC_ENV_OPT_<KEY>` | Každá volba |
-| `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>` | Worktree a checkout každé role |
-| `CC_WORKSPACE_PATH`, `CC_ROOT_PATH` | Worktree a checkout příkazu |
-| `CC_SPACE_ID`, `CC_SPACE_NAME`, `CC_SPACE_KIND`, `CC_SPACE_REPOS` | Prostor. `CC_SPACE_REPOS` je JSON |
-| `CC_PR_NUMBER`, `CC_PR_REPO`, `CC_PR_HEAD_SHA`, `CC_PR_IS_FORK` | V prostorech PR |
-| `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` | S komponentou compose, takže `docker compose exec` v úloze trefí správný projekt |
-| `CC_ENV_INTERACTIVE=1` | Dokud slovo běží v terminálu |
-| `CC_ENV_TEST=1`, `CC_SCRIPT_TEST=1` | Během **Spustit test** |
-
-Klíče jsou psány velkými písmeny a cokoli jiného než písmena a číslice se mění na `_`. V `env` nelze nastavit `PATH`, `HOME`, žádný název `CC_*` ani proměnnou, která mění, jaký kód proces načítá (`LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` a podobně). `NODE_OPTIONS` je povoleno, pokud nastavuje jen `--max-old-space-size` nebo `--max-semi-space-size`.
-
-## Porty a URL
-
-- Porty hostitele jsou v rozsahu 42000 až 49999, v blocích po 32 na prostor, a zůstávají stejné po celou dobu života prostředí.
-- HTTP koncové body dostávají URL na routeru serveru, který naslouchá na jednom loopback portu: `http://<endpoint>--<name>--<project>.localhost:<router port>`, například `http://web--fix-login--shop.localhost:7355`. V Browseru (VM) `https://web--fix-login--shop.localhost/` vede na stejnou trasu.
-- Celý štítek zůstává do 63 znaků; dlouhé názvy se zkracují hashem.
-- Dva koncové body nesdílejí žádnou nadřazenou doménu, takže jedna cookie nemůže obsáhnout oba.
-- Sandboxovaní agenti se ke svým portům dostanou přímo a k hostitelským jménům svého prostředí přes proxy běhu.
-
-## Umístění v rigu
-
-`"placement": "rig"` spouští komponenty `compose` a `task` v samostatném microVM. Definice s komponentami `process`, `cli` nebo `app` se odmítne. Soubor compose běží beze změny, bez hostitelského socketu Dockeru a bez provozovatelských pověření. Pracovní strom je připojen živě.
-
-| Limit | Hodnota |
-| --- | --- |
-| Architektura | Hosté arm64 na Apple Silicon; obrazy jen pro amd64 nepoběží |
-| Registry | Síťový přístup je omezen na registry, které potřebují obrazy zásobníku. Obraz mimo známé veřejné registry se odmítne dřív, než se VM spustí; soukromé úložiště na veřejném registry selže při stahování |
-| Základní obrazy | Dockerfile, který název základního obrazu čte z proměnné, nelze naplánovat |
-| Disk | 16 GiB pro každý obraz a svazek, nelze upravit |
-| Paměť, vCPU | 4096 MB, 4 |
-| Životnost | `policy.rigTtlHours`, ve výchozím nastavení 24 hodin |
-| První spuštění | Stáhne každý obraz; zastavená stanice si ponechá svůj disk |
-
-## Pull requesty z forků
-
-| `policy.forkPrs` | Účinek | Výchozí pro |
-| --- | --- | --- |
-| `rig` | Soubor compose běží ve VM bez dotazu | Definice jen s komponentami `compose` a `task` |
-| `approval` | Každé spuštění potřebuje správce pracovního prostoru. Schválení se vztahuje na jeden čelní commit; posunutý čelní commit forku zastaví prostředí | Každou jinou definici |
-| `deny` | Odmítnuto | Žádné |
-
-- `seedFiles` se pro fork nikdy nekopírují. Soubor compose, který na některý z nich odkazuje, ohlásí chybějící soubor jménem.
-- Úlohy `provision` a `archive` se přeskakují, ledaže je zásada `rig`: pak běží ve VM.
-- Na hostitelském umístění se soubor compose forku odmítne, pokud sahá za své kontejnery: `privileged`, hostitelské nebo `container:` jmenné prostory, bind socketu Dockeru, `devices`, `volumes_from`, bindy, build kontexty nebo `env_file`, které jsou mimo pracovní stromy prostoru, `build.ssh`, tajemství a konfigurace ze souboru, externí svazky a sítě, dodatečné capabilities, `security_opt` jiné než `no-new-privileges`, vzdálené `include` a každý klíč, který není na seznamu povolených. Na ostatních prostorech tyto položky jen vyvolají varování.
-
-## Kdo může uložit definici
-
-Definice **běží na hostiteli**, pokud má hostitelské umístění, kontrolu, která spouští příkaz, nebo úlohu `provision` nebo `archive`.
-
-| Akce | Kdo |
-| --- | --- |
-| Uložit nebo schválit definici, která běží na hostiteli, včetně nové verze propojeného souboru | [Vlastník serveru](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru) |
-| Uložit nebo schválit definici, která běží celá ve stanici | Správce pracovního prostoru |
-| Spustit, zastavit, restartovat, resetovat nebo zrušit prostředí, nebo otevřít jeho terminály procesů | Členové s přístupem k zápisu do každého repozitáře, který prostor zpřístupňuje |
-| Sledovat prostředí | Členové s přístupem ke čtení prostoru |
-
-Definice, která běží na hostiteli, se spustí jen poté, co ji aktuální vlastník serveru uložil nebo schválil. Definice, kterou uložil předchozí vlastník, čeká na schválení.
-
-Propojený soubor z repozitáře se čte jen z výchozí větve. Novější verze ukáže **Dostupná aktualizace** a nic nemění, dokud ji nikdo neschválí.
-
-## Agenti
-
-Běh v prostoru s vhodnou definicí dostane `cc-env` na svou `PATH`. Prostor se bere z běhu.
-
-| Příkaz | Nástroj | Dělá |
-| --- | --- | --- |
-| `cc-env status` | `environment_status` | Stav, koncové body a komponenty |
-| `cc-env up` | `environment_up` | Spustit |
-| `cc-env down` | `environment_down` | Zastavit |
-| `cc-env reset` | `environment_reset` | Resetovat data |
-| `cc-env destroy` | `environment_destroy` | Zrušit |
-| `cc-env restart <process>` | `environment_restart` | Restartovat proces nebo službu |
-| `cc-env logs <name>` | `environment_logs` | Číst logy |
-| `cc-env exec <service> -- <cmd>` | `environment_exec` | Spustit příkaz ve službě |
-| `cc-env run <task> -- <args>` | `environment_run_task` | Spustit úlohu |
-| | `environment_launch_app` | Spustit aplikaci |
-| | `environment_stop_app` | Zastavit aplikaci |
-
-Každý příkaz kromě `status` a `logs` deklaruje **Spouštět příkazy na hostiteli** (`hostExecution`), který se nejdřív zeptá a v režimech jen pro čtení se odmítne. Spustit, zastavit, resetovat, zrušit a restartovat navíc deklarují **Ovládat izolované prostředí (stanici)** (`enclosureControl`). `cc-env` a shim `docker` nejsou na Windows dostupné.
-
-### Shim `docker`
-
-U komponenty compose `docker compose` dosáhne jen na vlastní projekt compose tohoto prostředí na hostiteli, a to s těmito podpříkazy a volbami. Cokoli jiného skončí s kódem 5 a hláškou „není k dispozici v běhu agenta Control Center“.
-
-| Podpříkaz | Volby |
-| --- | --- |
-| `ps` | `-a`, `--all`, `-q`, `--quiet`, `--services`, `--no-trunc`, `--format`, `--status` |
-| `logs` | `-n`, `--tail`, `-t`, `--timestamps`, `--no-color`, `--no-log-prefix`, `--since`, `--until` |
-| `exec` | `-T`, `--no-tty`, `--no-TTY` (vždy bez TTY) |
-| `port` | `--protocol`, `--index` |
-| `restart` | `-t`, `--timeout`, `--no-deps` |
-| `top` | žádné |
-
-Žádný příznak nesmí stát před podpříkazem a každá volba se píše zvlášť.
-
-### Průchod pro agenty
-
-Blok `agentPassthrough` u komponenty `cli` umožní agentům spouštět nástroj přímo. Každý příkaz běží na hostiteli a nese **Spouštět příkazy na hostiteli**.
-
-```jsonc
-"agentPassthrough": {
-  "binary": "acme",
-  "allow": [
-    { "argv": ["env", "ls"], "maps": "status", "nameFilter": true },
-    { "argv": ["env", "status|url"], "maps": "status", "positionalName": 2 },
-    { "argv": ["env", "create"], "maps": "up", "positionalName": 2,
-      "pathFlags": ["--web-dir"], "denyFlags": ["--force"] }
-  ]
-}
-```
-
-| Pole | Význam |
-| --- | --- |
-| `binary` | Holý název příkazu |
-| `allow[].argv` | Vedoucí argumenty, které se mají shodovat. `a\|b` odpovídá kterémukoli z nich |
-| `allow[].maps` | Operace, jejíž politika platí (`status`, `up`, `logs` …) |
-| `allow[].positionalName` | Index argumentu, který je vynucen na název prostředí tohoto prostoru |
-| `allow[].nameFilter` | Filtruje výstup JSON na toto prostředí |
-| `allow[].pathFlags` | Příznaky, jejichž hodnoty musí být uvnitř pracovních stromů běhu |
-| `allow[].denyFlags` | Odmítnuté příznaky |
-
-Příkaz, který neodpovídá žádnému pravidlu, skončí s kódem 5.
-
-## Kontrakt stavu
-
-Komponenta `cli` bez `statusMap` očekává `cc-env/1`. `status` vypíše na stdout jeden objekt JSON:
-
-```json
-{
-  "state": "ready",
-  "detail": "migrations applied, HTTP 200",
-  "endpoints": [
-    { "role": "app", "label": "App", "url": "https://fix-login.acme.test", "primary": true },
-    { "role": "postgres", "label": "Postgres", "hostPort": 49213 }
-  ],
-  "services": ["server", "postgres"],
-  "needsRecreate": false,
-  "error": { "code": "post-start-failed", "message": "…", "hint": "…", "command": "…" }
-}
-```
-
-- `state` je `ready`, `starting`, `stopped`, `failed`, `missing` nebo `degraded`. Hlaste `missing` s kódem 0: neúspěšný `status` se počítá jako `failed`.
-- Potřebný je jen `state`. Neznámá pole se ignorují. Výstup, který nelze zpracovat, se zobrazí jako zhoršený se surovým textem jako podrobností.
-- URL musí být loopback, `*.localhost` nebo pod `routing.domain`, jinak se zahodí.
-- `needsRecreate: true` zobrazí **Znovu vytvořit**, což zahodí data. Control Center podle toho nikdy nejedná sám.
-- `list` vypíše pole JSON názvů nebo objektů s `name`.
-
-### Návratové kódy
-
-Platí pro každé sloveso a úlohu.
-
-| Kód | Význam |
-| --- | --- |
-| 0 | OK |
-| 3 | Na terminálu je potřeba odpověď, například heslo `sudo`. Sloveso v `interactive` se znovu spustí na záložce terminálu **Nastavení prostředí** pro osobu, která stiskla **Start**, s `CC_ENV_INTERACTIVE=1`, a start pokračuje, až skončí s kódem 0 (terminál se vzdá po 20 minutách). Jinak **Spustit v terminálu** otevře terminál prostoru s napsaným, ale nespuštěným `command` nástroje. Control Center nikdy nespouští `sudo` a na výzvy neodpovídá |
-| 4 | Je potřeba přihlášení. Příkaz `command` nástroje uvádí, jak |
-| 5 | Není dostupné, na čem závisí, například neběží běhové prostředí kontejnerů |
-| Jiný | Selhání |
-
-Kódy 3, 4 a 5 nejsou chyby: prostředí ukáže **Vyžaduje akci** a další start naváže tam, kde se předchozí zastavil. Start od agenta nebo automatický start nikdy neotevře terminál.
-
-### Řádky průběhu
-
-Průběh jde na stderr jako JSON oddělený novými řádky:
-
-```json
-{"type":"step","id":"images","label":"Pull images","state":"running"}
-{"type":"log","stream":"stdout","line":"postgres Pulled"}
-{"type":"step","id":"images","label":"Pulled 4 images","state":"done"}
-{"type":"note","level":"warn","message":"Hosts entries stayed behind after destroy"}
-{"type":"error","code":"hosts-missing","message":"Add the hosts entry","hint":"Needs sudo","command":"sudo acme hosts add fix-login"}
-```
-
-| Typ | Účinek |
-| --- | --- |
-| `step` | Zobrazí se pod řádkem komponenty. `state` je `pending`, `running` (výchozí), `done` nebo `failed`. Krok se stejným `id` (řetězec nebo číslo, případně stejný `label`, když id chybí) nahradí dřívější; bez id každý nový krok ukončí ten předchozí. Když příkaz skončí, běžící krok skončí stejně jako příkaz |
-| `log` | Jeden řádek prostého výstupu |
-| `note` | Jde do výstupu běhu. `"level": "warn"` se také drží u prostředí jako varování |
-| `error` | Jako poslední řádek, strukturovaná chyba s `command` nabídnutým ke zkopírování a posledních 12 řádků výstupu. Bez ní se zobrazí posledních 20 řádků stderr |
-
-Cokoli, co není JSON, je prostý výstup logu.
-
-## Příklady
-
-### Aplikace compose
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Shop",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "shop" },
-  "seedFiles": [".env"],
-  "components": [
-    { "kind": "compose", "id": "stack",
-      "services": ["postgres", "web"],
-      "healthchecks": { "postgres": ["pg_isready", "-U", "postgres"] } },
-    { "kind": "task", "id": "migrate", "when": ["create", "change"],
-      "onChange": ["db/migrations/**"],
-      "command": "docker compose exec -T web bin/migrate" },
-    { "kind": "task", "id": "test", "when": ["manual"],
-      "command": "docker compose exec -T web bin/test" }
-  ]
-}
-```
-
-### Vlastní CLI
-
-Smyšlený nástroj `acme`, který vlastní své kontejnery, domény a TLS. Control Center dodá `{name}` a vše ostatní se dozví z `status`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Acme",
-  "repos": {
-    "server": { "repoId": "<server>", "anchor": true, "required": true },
-    "web": { "repoId": "<web>", "anchor": true }
-  },
-  "routing": { "mode": "tool", "domain": "acme.test", "upstream": "127.0.0.1:443",
-               "tls": true, "caFile": "~/.acme/tls/ca.crt" },
-  "components": [
-    { "kind": "cli", "id": "acme",
-      "verbs": {
-        "create":  ["acme", "env", "create", "{name}",
-                    { "if": "!interactive", "args": ["--json"] },
-                    { "if": "repo.web", "args": ["--web-dir", "{repo.web}"] }],
-        "start":   ["acme", "env", "start", "{name}"],
-        "stop":    ["acme", "env", "stop", "{name}"],
-        "destroy": ["acme", "env", "destroy", "{name}", "--yes"],
-        "reset":   ["acme", "env", "reset-db", "{name}"],
-        "status":  ["acme", "env", "status", "{name}", "--json"],
-        "list":    ["acme", "env", "ls", "--json"],
-        "logs":    ["acme", "env", "logs", "{name}",
-                    { "if": "service", "args": ["{service}"] },
-                    "--tail", "{tail}",
-                    { "if": "follow", "args": ["--follow"] }],
-        "exec":    ["acme", "env", "exec", "{name}", "{service}", "{command}"]
-      },
-      "interactive": ["create"],
-      "keepsDataOnStop": false,
-      "statusMap": {
-        "state": [
-          { "when": { "path": "/status/ready", "equals": true }, "state": "ready" },
-          { "when": { "none": "/status/containers", "where": { "state": "running" } },
-            "state": "stopped" },
-          { "when": { "path": "/status/phase", "equals": "failed" }, "state": "failed" },
-          { "state": "starting" }
-        ],
-        "detail": "phase: {/status/phase}",
-        "warnings": [
-          { "when": { "path": "/status/dnsWorking", "equals": false },
-            "message": "Not resolvable on this host" }
-        ],
-        "endpoints": [
-          { "role": "app", "label": "App", "url": "/urls/app", "primary": true },
-          { "role": "db", "hostPort": "/ports/db" }
-        ],
-        "services": "/status/containers/*/service",
-        "list": "/*/slug",
-        "missingErrorCodes": ["env.not-found"]
-      } }
-  ]
-}
-```
-
-### Monorepo pnpm
-
-Procesy a úlohy, bez kontejnerů. Webová aplikace najde API přes `{url.api}`.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Monorepo",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "naming": { "project": "mono" },
-  "options": [ { "key": "seed", "type": "bool", "default": true, "agentDefault": false } ],
-  "components": [
-    { "kind": "task", "id": "install", "when": ["provision", "change"],
-      "onChange": ["pnpm-lock.yaml"],
-      "command": ["pnpm", "install", "--frozen-lockfile"] },
-    { "kind": "process", "id": "api", "label": "API", "port": "api",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "dev"],
-      "endpoint": { "role": "api" },
-      "ready": { "http": "http://127.0.0.1:{port.api}/health", "timeout": 120 },
-      "restartOn": ["pnpm-lock.yaml"] },
-    { "kind": "task", "id": "seed", "when": ["create"], "enabledWhen": "opt.seed",
-      "cwd": { "path": "apps/api" },
-      "command": ["pnpm", "db:seed"] },
-    { "kind": "process", "id": "web", "label": "Dev server", "port": "web",
-      "cwd": { "path": "apps/web" },
-      "env": { "API_URL": "{url.api}" },
-      "command": ["pnpm", "dev", "--port", "{port.web}", "--host", "127.0.0.1"],
-      "endpoint": { "role": "web", "primary": true },
-      "ready": { "http": "http://127.0.0.1:{port.web}/" } },
-    { "kind": "task", "id": "lint", "when": ["manual"], "command": ["pnpm", "lint"] }
-  ]
-}
-```
-
-### Aplikace pro počítač
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Studio",
-  "repos": { "app": { "repoId": "<id>", "anchor": true, "required": true } },
-  "components": [
-    { "kind": "task", "id": "build", "when": ["manual"], "command": ["pnpm", "build"] },
-    { "kind": "app", "id": "desktop", "label": "Studio", "prepare": "build",
-      "command": ["dist/mac-arm64/Studio.app/Contents/MacOS/Studio"],
-      "isolate": "home" }
-  ]
-}
-```
-
-### Jen úlohy pracovního stromu
-
-Repozitář bez zásobníku nepotřebuje kotevní roli.
-
-```jsonc
-{
-  "contract": 1,
-  "name": "Web",
-  "repos": { "app": { "repoId": "<id>" } },
-  "components": [
-    { "kind": "task", "id": "setup", "when": ["provision"],
-      "script": ["pnpm install", "cp \"$CC_ROOT_PATH/.env\" .env"] }
-  ]
-}
-```
+| `contract` | `1` *(povinné)* | Verze schématu |
+| `name` | `string` *(povinné)* | Zobrazovaný název |
+| `repos` | `object` *(povinné)* | Mapa rolí (`repoId`, `anchor`, `required`, `whenMissing`: `addToSpace`\|`useSource`\|`skip`, `enabledWhen`) |
+| `components` | `list` *(povinné)* | Seřazený seznam (`compose`, `cli`, `process`, `task`, `app`). Společná pole: `kind`, `id`, `label`, `enabledWhen`, `after`, `cwd`, `env`, `port`/`ports` *(process/task/app)* |
+| `naming` | `object` | `template` (`{branch}`), `project`, `maxLength` (`31`, 1–63), `pool` (`{names, size}`) |
+| `routing` | `object` | `mode` (`router` \| `tool`), `domain` (`.test`/`.localhost`/`.internal`), `upstream`, `tls`, `caFile` |
+| `options` | `list` | Pole formuláře pro spuštění (`key`, `type`: `bool`\|`enum`\|`multi`\|`string`, `label`, `values`, `default`, `agentDefault`, `visibleWhen`) |
+| `env` / `seedFiles` | `object` / `list` | Sdílené proměnné (nelze přepsat `PATH`, `HOME`, `CC_*`, `LD_*`, `DYLD_*`, `GIT_*`, `BASH_ENV`, `PYTHONPATH`, `NODE_OPTIONS` kromě příznaků haldy) / soubory ignorované gitem zkopírované z checkoutu (u forků se přeskakují) |
+| `checks` | `list` | Kontroly připravenosti hostitele (`id`, `label`, `command` + `expectOutput` nebo `file`, `hint`, `fix`) |
+| `placement` | `host` \| `rig` | Výchozí `host`. `rig` povoluje jen `compose` + `task` (arm64 na Apple Silicon, veřejné registry, disk 16 GiB, 4096 MB / 4 vCPU) |
+| `policy` | `object` | `autoCreate` (`off`\|`prSpaces`\|`allSpaces`), `followPrHead` (`true`), `idleStopMinutes` (`240`), `maxRunning` (`6`), `forkPrs` (`rig`\|`approval`\|`deny`), `rigTtlHours` (`24`, 1–720) |
+
+### Druhy komponent
+
+- **`compose`:** `file` (zjišťuje se automaticky), `services`, `build` (`true`), `healthchecks`, `http`, `timeout` (`300s`). Naslouchá na `127.0.0.1` a spouští `--remove-orphans`.
+- **`cli`:** `verbs` (`create`, `status`, `destroy` jsou povinné; volitelně `start`, `stop`, `reset`, `list`, `logs`, `exec`), `statusMap` (JSON pointery), `keepsDataOnStop` (`true`), `readyTimeout` (`600s`), `timeouts`, `interactive`, `agentPassthrough`.
+- **`process`:** `command`/`script`, `endpoint` (`{role, label, primary}`), `ready` (`http`/`tcp`/`logMatch`, `expectBelow` 500, `timeout` 120s), `restart` (`on-failure`\|`always`\|`never`), `restartOn`.
+- **`task`:** `command`/`script`, `when` (`provision`, `create`, `start`, `change`, `manual`, `archive`), `onChange`, `timeout` (`300s`; `120s` pro `archive`). `provision`/`archive` sledují pracovní strom a vyžadují vlastníka serveru.
+- **`app`:** `command`/`script` (přímý binární soubor, ne `open -a`), `prepare`, `isolate` (`home`), `input` (`background`\|`foreground`). Pouze macOS a Linux.
+
+### Zástupné znaky, proměnné a CLI agentů
+
+- **Zástupné znaky (jen argv):** `{name}`, `{id}`, `{branch}`, `{stateDir}`, `{home}`, `{repo.<role>}`, `{source.<role>}`, `{port.<key>}`, `{port.<service>.<port>}`, `{url.<role>}`, `{opt.<key>}`.
+- **Proměnné prostředí:** `CC_ENV_NAME/ID/BRANCH/STATE_DIR/HOME/URL`, `CC_ENV_PORT_<KEY>`, `CC_ENV_URL_<ROLE>`, `CC_ENV_OPT_<KEY>`, `CC_ENV_REPO_<ROLE>`, `CC_ENV_SOURCE_<ROLE>`, `CC_WORKSPACE_PATH`, `CC_ROOT_PATH`, `CC_SPACE_ID/NAME/KIND/REPOS`, `CC_PR_NUMBER/REPO/HEAD_SHA/IS_FORK`, `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE`, `CC_ENV_INTERACTIVE`, `CC_ENV_TEST`, `CC_SCRIPT_TEST`.
+- **URL routeru a porty:** porty `42000–49999` (32 na prostor); URL `http://<endpoint>--<name>--<project>.localhost:<port>` (`https://…` ve VM prohlížeče).
+- **Návratové kódy (`cc-env/1`):** `0` OK, `3` je potřeba interaktivní terminál, `4` je vyžadováno přihlášení, `5` závislost není dostupná, jiné = selhání. Průběh vypisuje JSON oddělený novými řádky (`step`, `log`, `note`, `error`) na stderr.
+- **Shim `cc-env` a `docker`:** `status`, `up`, `down`, `reset`, `destroy`, `restart`, `logs`, `exec`, `run`. `docker compose` povoluje `ps`, `logs`, `exec -T`, `port`, `restart`, `top` (jen pro tento projekt).
+- **Kdo ukládá a schvaluje:** definice spouštěné na hostiteli ukládá a schvaluje jen **vlastník serveru**; definice jen pro stanice potřebují **správce pracovního prostoru**; spuštění, zastavení a restart potřebují přístup k zápisu do repozitáře.
+
+## Stanice
+
+### Plochy, obrazy a výchozí hodnoty
+
+| Plocha | Backend | Paměť / vCPU | Pevný TTL / nečinnost | Uzavřený odchozí provoz |
+| --- | --- | --- | --- | :---: |
+| **Terminál** | `smolvm` (`ubuntu:26.04`) | `512 MB` / `2` | `8 h` / `45 min` | Ano |
+| **Prohlížeč** (`chromium`\|`firefox`\|`webkit`) | `smolvm` (`debian:trixie-slim`) | `2048 MB` (Chrome), `2560 MB` (FF/WK) / `2` | `2 h` / `15 min` | Ano |
+| **Počítač** | `qemu-hvf` / `qemu-kvm` (qcow2 XFCE) | `4096 MB` / `4` | `2 h` / `15 min` | Ano |
+| **Android** | `android-emulator` (ADB) | `4096 MB` / `4` | `2 h` / `15 min` | Ne |
+| **Simulátor iOS** | `ios-simulator` (CoreSimulator + WDA) | `4096 MB` / `4` | `2 h` / `15 min` | Ne |
+| **Okno aplikace** | `host-window` (macOS/Linux) | — | — | Ne |
+| **Prostředí** | `smolvm` | `4096 MB` / `4` (disk 16 GiB) | `rigTtlHours` (`24 h`) | Ano |
+
+Rozpočet RAM hostitele je výchozí **12 GB** (zaparkované VM se stále počítají). Nastavení na úrovni pracovního prostoru: `rigs.smolvm.execImage`, `rigs.smolvm.browserImage`, `rigs.browser.egressHosts` (až 100 přesných nebo zástupných hostitelů).
+
+### Akční slovesa a nástroje pro správu
+
+- **`computer_use`:** `screenshot`, `cursor_position`, `mouse_move`, `left/right/middle/double/triple_click`, `left_mouse_down/up`, `left_click_drag`, `scroll`, `key`, `hold_key`, `type`, `wait`, `set_display`, `clipboard_read/write`.
+- **`browser_use`:** `navigate`, `reload`, `stop_loading`, `click`, `fill`, `type`, `key`, `scroll`, `mouse_move`, `drag`, `left_mouse_down/up`, `extract` (`a11y`\|`dom`\|`console`), `screenshot`, `set_viewport`, `history`, `wait_for`, `clipboard_read/write`, `evaluate` (≤12 KiB), `tabs`, `network`, `cookies_clear`, `permission_respond`.
+- **`mobile_use`:** `tap`, `swipe`, `type`, `key`, `rotate`, `screenshot`, `ui_dump`, `install_apk`, `start/stop/clear_app_data/uninstall_app`, `open_url`, `shell` (argv).
+- **`ios_use`:** `tap`, `swipe`, `type`, `key`, `home`, `lock`, `unlock`, `rotate`, `screenshot`, `ui_dump`, `install_app`, `start/stop/uninstall_app`, `open_url`, `spawn` (argv).
+- **`app_use`:** `list_windows`, `read_ui`, `select_window` a dále slovesa `computer_use` bez `set_display`/`clipboard_*`.
+- **Nástroje pro správu:** `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Porty, odchozí provoz, schránka, životní cyklus a úložiště
+
+- **Vyhrazené porty hosta:** `7911` (multiplexer terminálu), `9222`/`9223` (automatizace prohlížeče), `80`/`443` (vývojové domény prohlížeče). Automatické přesměrování hledá každé ~4 s, nejvíce **16** portů na stanici; vývojové domény používají `*.test`/`*.localhost` s lokální CA EC P-256 (`<dataDir>/rigs/tls/`).
+- **Výchozí odchozí provoz:** Terminál = vývojový základ + apt + hostitel kódu; Prohlížeč = `usectrl.dev` + `rigs.browser.egressHosts`; Počítač = prázdné; Prostředí = registry obrazů; Mobil = bez omezení.
+- **Trasy schránky a souborů:** `GET`/`POST /rig/clipboard/<rigId>` (obrázek ≤16 MB), `POST`/`GET /rig/files/<rigId>` (≤64 souborů, ≤256 MB každý, ≤512 MB/přetažení). Adresáře pro přetažení: `~/Drops` (desktop), `~/drops` (terminál), `/tmp/cc-drops` (prohlížeč).
+- **Fáze a důvody uzavření:** `provisioning`, `ready`, `parked`, `closing`, `closed` (audit 30 dní), `failed`. Důvody uzavření: `requested`, `idleTimeout`, `memoryPressure`, `ttlExpired`, `conversationEnded`, `workspaceGone`, `serverShutdown`, `backendFailure`.
+- **Úložiště a události:** `rig_sessions`, `rig_action_log` (zadaný text zredigovaný na délku a hash); `rigs/{images,smolvm,smolvm-packs,tls,run}/`; události `RigClosedEvent`, `RigControlChanged`, `RigReaped`.
 
 ## Viz také
 
-- [Nastavení prostředí](/cs-CZ/prirucka/navody/prostredi/)
-- [Reference stanic](/cs-CZ/prirucka/referencni-prirucka/stanice/)
-- [Oprávnění](/cs-CZ/prirucka/koncepty/autorizace/)
-- [Nastavte guardraily](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)
+- [Vývojová prostředí a místní porty](/cs-CZ/prirucka/navody/prostredi/)
+- [Testování na jednorázových strojích (stanicích)](/cs-CZ/prirucka/navody/pouziti-stanic/)
+- [Stanice (jednorázové stroje)](/cs-CZ/prirucka/koncepty/stanice/)

@@ -1,67 +1,64 @@
 ---
-title: Maliyetleri yönetme
-description: Ajanlarınızın ne kadar harcadığını görün, özerk bir çalıştırmaya üst sınır koyun ve token kullanımını azaltın.
+title: Maliyetler, gözlemlenebilirlik ve tanılama
+description: Ajan harcamalarını izleyin ve sınırlayın, canlı çalıştırmaları ve betik günlüklerini inceleyin ve başlatılamayan ajanlarda sorun giderin.
 slug: tr-TR/kilavuz/nasil-yapilir/maliyetleri-yonetme
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Her ajan çalıştırması token’larını ve tahmini maliyetini kaydeder. Fiyatlar models.dev kataloğundan gelir; katalogun fiyatlandıramadığı bir model (örneğin yerel bir model) ise token sayıları kaydedilmeye devam ederken **$0** kaydeder.
+**Gözlemlenebilirlik** öğesini kenar çubuğunun altından açarak kullanımı, maliyetleri, canlı ajanları, kalite değerlendirmelerini ve kod modu çalıştırmalarını inceleyebilirsiniz (sunucudaki en yeni 2.000 çalıştırmayı okur). Fiyatlar models.dev'den gelir (fiyatı olmayan ve yerel modeller **$0** olarak kaydedilir).
 
-## Neye harcadığınızı görün
+Başlık çubuğundaki **kullanım çipi** de bağlı hesaplar genelinde canlı plan kotası pencerelerini ve önceden ödenmiş bakiyeleri gösterir.
 
-### Gözlemlenebilirlik
+## Gözlemlenebilirlik sekmeleri
 
-Kenar çubuğunun alt kısmındaki **Gözlemlenebilirlik** bölümünü açın. **Kullanım** sekmesi token toplamlarını ve zaman içindeki etkinliği gösterir. **İçgörüler** sekmesi ana maliyet görünümüdür:
-
-- Etkinlik ve maliyet grafikleri ile ana ajan, alt ajanları ve Advisor’ı arasındaki maliyet dağılımı
-- En yüksek maliyetli ajanlar (ilk on, hepsini gösteren bir geçişle). Birini seçerek sekmenin geri kalanını o ajana göre filtreleyin
-
-Diğer sekmeler ve merkezin hangi çalıştırmaları okuduğu, [Gözlemlenebilirliği okuyun](/tr-TR/kilavuz/nasil-yapilir/gozlemlenebilirlik/) bölümündedir.
-
-### Sağlayıcı planı kullanımı
-
-Başlık çubuğundaki kullanım çipi, bağlı her sağlayıcı planının ne kadarını kullandığınızı ya da ön ödemeli bir hesapta kalan bakiyeyi gösterir. Her hesabın kullanım pencerelerini ve bunların ne zaman sıfırlandığını görmek için açın. **Ayarlar → Sunucu → Model sağlayıcıları** altındaki bir sağlayıcının sayfası ve tepsi paneli aynısını gösterir.
-
-### Tek bir ajanın çalıştırmaları
-
-**Ayarlar → Çalışma alanı → Ajanlar** → bir ajan seçin → **Loglar** çalıştırmalarını listeler. Bu sekme maliyet göstermez; bunun için **İçgörüler** sekmesindeki ajan tablosunu kullanın.
-
-## Özerk bir çalıştırmaya üst sınır koyun
-
-Bu çalıştırmaların harcama üst sınırı vardır. Bir mesaj göndererek başlattığınız çalıştırmanın yoktur.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Çalıştırma | Üst sınır |
+| Sekme | Gösterdikleri |
 | --- | --- |
-| Bir hedefin bir bölümü | 5 dolar ya da hedefin bütçesinden kalan, hangisi düşükse |
-| Bir hedef | `--budget <dollars>` vermediğiniz sürece 50 dolar |
-| Bir hedefin incelemesi | 2 dolar ya da kalan, hedefe yüklenir |
-| Bir zamanlamanın ya da izlemenin başlattığı bir çalıştırma | 5 dolar; zamanlama kendi maliyet sınırında durur (`--budget` vermediğiniz sürece 50 dolar ya da çalışma alanının varsayılanı) |
-| Bir hedefin sonrasındaki inceleme ya da `/refine` | 1 dolar |
+| **Kullanım** | Toplam token, etkin seriler, 1 yıllık etkinlik takvimi (Günlük / Haftalık / Kümülatif), 7/30 günlük eğilimler ve model dağılımı |
+| **İçgörüler** | Aralığa, ajana, modele, duruma veya role göre süzülen maliyet grafikleri, **Role göre maliyet** (ana / alt ajan / danışman), **Token modeli (5 eksen)**, en iyi ajanlar, çalıştırma listesi ve yalnızca yerelde tutulan hayal kırıklığı sinyali sayıları |
+| **Canlı** | Canlı transkriptli çalışan ajanlar ve **Ajanı durdur**, filo **İşçiler** ve **İşler** ve yalnızca yerel kullanım **Yapılandırılmış limitler** / hedefleri (yalnızca bilgi amaçlı, çalıştırmaları durdurmazlar) |
+| **Kalite** | Beceri değerlendirme kampanyaları, son çalıştırmalardan oluşan kıyaslama (başarı oranı, **Maliyet / görev**, denemeler, kopyalanabilir Markdown raporu) ve değerlendirme paketleri |
+| **Kod çalıştırmaları** | Sağ üstteki düğme; her [kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/) betiğini sonuç, çalıştırma ya da ajana göre süzülebilir biçimde listeler |
 
-- Sınırlı bir çalıştırma, fiyatlandırılmış harcaması sınıra ulaştığında durur.
-- Bütçesine ulaşan bir hedef **Bütçe tükendi** durumunda durur ve yalnızca daha yüksek bir bütçeyle sürdürülür; bunu yalnızca hedefi başlatan kişi verebilir.
-- Orkestrasyonunun sınırında tutulan bir pipeline çalıştırması, isteyenin pipeline çalıştırmasının sayfasında **Sınırı artır** düğmesine basana kadar bekler.
+## Özerk harcamayı sınırlayın ve token kullanımını azaltın
 
-## Token kullanımını azaltın
+Etkileşimli sohbet turlarında sert bir üst sınır yoktur. Otonom çalıştırmalar şu sınırları uygular:
 
-- **Uzun bir konuşmayı sıkıştırın.** Daha eski geçmişi bir özete katlamak için `/compact` yazın. Bkz. [Konuşma geçmişi](/tr-TR/kilavuz/kavramlar/konusma-gecmisi/).
-- **Efor düzeyini seçin.** Bir ajanın **Akıl yürütme eforu** (**Ayarlar → Çalışma alanı → Ajanlar**) ayarı, modelinin yayımladığı düzeyleri sunar.
-- **Modeli ajan başına seçin.** Bir triyaj ajanı ucuz bir modelde çalışırken bir mimari ajanı pahalı bir modelde çalışabilir.
-- **Olağandışı token sayısına sahip çalıştırmalara bakın.** **İçgörüler** çalıştırma listesinde olağandışı görünen her şeyin transkriptini açın. Yaygın nedenler; uzun bir sistem istemi ya da persona, sıkıştırılması gereken bir konuşma ve birden fazla olması gereken bir görevdir.
+| Çalıştırma türü | Varsayılan sınır |
+| --- | --- |
+| Hedef (`--budget <dollars>`) | Toplam $50 (segment başına $5, hedefe yüklenen inceleme başına $2) |
+| Zamanlama / izleme çalıştırması | Çalıştırma başına $5; $50 zamanlama sınırı (veya `--budget` / çalışma alanı varsayılanı) |
+| Hedef sonrası inceleme veya `/refine` | $1 |
+
+Sınırlı bir çalıştırma tavanına ulaştığında durur (hedefler için **Bütçe tükendi**; bir orkestrasyon sınırında bekletilen pipeline çalıştırmalarında **Sınırı artır**).
+
+**Token kullanımını azaltmak için:** uzun sohbetlerde `/compact` çalıştırın, ajan başına **Akıl yürütme eforu** değerini düşürün, triyaj ve sentezleyici ajanlarda daha ucuz modeller kullanın ve aykırı transkriptleri **İçgörüler** bölümünde inceleyin.
+
+## Bir ajanı teşhis etme
+
+Bir ajan yanıt vermediğinde veya başarısız olduğunda şu sırayla ilerleyin:
+
+1. **Çalıştırma günlükleri:** ham olay akışını görmek için **Ayarlar → Çalışma alanı → Ajanlar → `<agent>` → Günlükler → Görüntüle** yolunu açın (canlı çalıştırmaları **Durdur** ve **Çalışanı sonlandır** denetimleri yönetir).
+   - *Çalıştırma yok:* ileti ajanı doğru `@` ile anmadı; 2. adımı kontrol edin.
+   - *Hemen hata:* başlatma hatası, eksik kimlik bilgisi veya *“Bu sunucuda sandbox yok, bu yüzden ajanları yalnızca sunucu sahibi çalıştırabilir”* uyarısı (bkz. [Koruma kuralları ve sandbox ilkeleri](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)).
+   - *Sürekli çalışıyor görünüyor:* durdurun ve **Gelişmiş → Sessizlik zaman aşımı (dakika)** ayarını kontrol edin.
+2. **Arka uç sondası:** **Ayarlar → Sunucu → Model sağlayıcıları → Algılanan çalıştırıcılar** bölümüne gidin. Sunucu ana makinesinin `PATH` değerini yeniden taramak için **Yenile**'ye tıklayın. (GUI ile başlatılan uygulamalar yalnızca kabukta tanımlı `PATH` girdilerini görmeyebilir.)
+3. **Sunucu sağlığı:** **Ayarlar → Sunucu → Bağlantı ve durum** ekranına bakın veya `curl http://localhost:9030/healthz` komutunu çalıştırın.
+4. **Ana makine tanılamaları:** **Ayarlar → Sunucu → Bakım → Tanılama ve gizlilik** bölümü bu ana makinenin sunduğu sandbox arka uçlarını, gömme modelinin durumunu ve **Log düzeyi**ni gösterir.
+
+### Yaygın düzeltmeler
+
+- **Push yapılamıyor veya PR açılamıyor:** `Control Center policy: …` mesajı, bir koruma kuralının isteği engellediği ya da bir onayın süresinin dolduğu anlamına gelir (**Ayarlar → Çalışma alanı → Ajan izinleri**). Kimlik bilgisi hataları, GitHub'ın bağlı olmadığı veya GitHub App'in o depoya kurulmadığı anlamına gelir.
+- **Sunucu başlamıyor:** yerel kitaplık veya kod modu çalıştırıcısı eksik (bozulmuş bir yedek yol yok). Yeniden kurun ya da `scripts/natives/build_natives.sh && scripts/build_server.sh` komutunu çalıştırın.
+- **Kod modu kullanılamıyor (`repl` eksik):** **Ayarlar → Çalışma alanı → Kod modu** bölümünü veya `code_mode=…` başlangıç günlük satırını kontrol edin.
+- **Eylem sessizce reddedildi:** yanıtlanmayan onaylar zaman aşımında otomatik olarak reddedilir.
 
 ## İlgili kılavuzlar
 
-- [Gözlemlenebilirliği okuyun](/tr-TR/kilavuz/nasil-yapilir/gozlemlenebilirlik/)
-- [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/)
-- [Adaptörleri ve modelleri yönetme](/tr-TR/kilavuz/nasil-yapilir/adaptorler/)
-- [Bir ajanı tanılamak](/tr-TR/kilavuz/nasil-yapilir/ajan-tanilama/)
-- [Ajan yapılandırması](/tr-TR/kilavuz/referans/ajan-yapilandirmasi/)
+- [Model sağlayıcıları ve adaptörler](/tr-TR/kilavuz/nasil-yapilir/adaptorler/)
+- [Uzun süreli hedefler](/tr-TR/kilavuz/nasil-yapilir/hedef-yurutme/)
+- [Korumalar ve sandbox politikaları](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)
 
 ## İlgili kavramlar
 
-- [Ajan gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/)
+- [Araç bağlamı ve kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/)
+- [Eval’ler ve kalite](/tr-TR/kilavuz/kavramlar/evaller-ve-kalite/)

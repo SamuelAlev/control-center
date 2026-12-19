@@ -1,16 +1,19 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:cc_domain/features/dictation/domain/dictation_control_port.dart';
+import 'package:cc_domain/features/meetings/domain/services/speech_activity_detector.dart'
+    show rmsOfPcm16;
 import 'package:cc_domain/features/telemetry/telemetry.dart';
 import 'package:control_center/core/constants/app_constants.dart';
 import 'package:control_center/core/infrastructure/audio/audio_input_settings.dart';
 import 'package:control_center/core/infrastructure/audio/pcm_uplink.dart';
+import 'package:control_center/core/infrastructure/audio/voice_spectrum.dart';
 import 'package:control_center/core/providers/analytics_providers.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/core/server/transient_rpc_failure.dart';
 import 'package:control_center/core/utils/app_log.dart';
 import 'package:control_center/di/providers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:record/record.dart';
 
@@ -42,14 +45,16 @@ enum DictationErrorKind {
 
 /// Immutable state of the composer dictation session.
 ///
-/// [transcript] is the running text assembled from the host's finalized windows
-/// (each window appended, space-separated) — the SAME accumulated string the
-/// composer applies to its pending span on every update.
+/// [transcript] is the running text assembled from the host's settled windows
+/// (each window appended, space-separated). [interim] is the host's tentative
+/// reading of the window still being spoken, replaced several times a second.
+/// [text] is the two together: what a field shows while the session is live.
 class DictationState {
   /// Creates a [DictationState].
   const DictationState({
     this.phase = DictationPhase.idle,
     this.transcript = '',
+    this.interim = '',
     this.errorKind = DictationErrorKind.none,
   });
 
@@ -59,8 +64,19 @@ class DictationState {
   /// The current lifecycle phase.
   final DictationPhase phase;
 
-  /// The accumulated finalized transcript so far.
+  /// The accumulated settled transcript so far.
   final String transcript;
+
+  /// The tentative text of the window still being spoken; empty between
+  /// utterances.
+  final String interim;
+
+  /// Everything heard so far: [transcript] followed by [interim].
+  String get text => interim.isEmpty
+      ? transcript
+      : transcript.isEmpty
+      ? interim
+      : '$transcript $interim';
 
   /// Why the session failed, when [phase] is [DictationPhase.error].
   final DictationErrorKind errorKind;
@@ -75,10 +91,12 @@ class DictationState {
   DictationState copyWith({
     DictationPhase? phase,
     String? transcript,
+    String? interim,
     DictationErrorKind? errorKind,
   }) => DictationState(
     phase: phase ?? this.phase,
     transcript: transcript ?? this.transcript,
+    interim: interim ?? this.interim,
     errorKind: errorKind ?? this.errorKind,
   );
 
@@ -87,10 +105,11 @@ class DictationState {
       other is DictationState &&
       other.phase == phase &&
       other.transcript == transcript &&
+      other.interim == interim &&
       other.errorKind == errorKind;
 
   @override
-  int get hashCode => Object.hash(phase, transcript, errorKind);
+  int get hashCode => Object.hash(phase, transcript, interim, errorKind);
 }
 
 /// Drives a host-run dictation session for the composer over RPC (PRD 25 §2).
@@ -99,8 +118,10 @@ class DictationState {
 /// microphone (16 kHz mono PCM16, one channel, no system audio, no AEC) and
 /// streams frames to the host through [DictationControlPort]
 /// (`dictation.start` → `ingestAudio` → `stop`). The host runs the rolling
-/// window transcriber and pushes each finalized window back over
-/// [DictationControlPort.watchPartials]; this controller appends them into
+/// window transcriber and pushes each window back over
+/// [DictationControlPort.watchPartials], tentatively while it is spoken and
+/// settled once it is cut; this controller keeps the tentative one in
+/// [DictationState.interim] and appends the settled ones into
 /// [DictationState.transcript]. `package:record` streams PCM on both desktop
 /// (native) and web (AudioWorklet), so a single controller serves both targets.
 class DictationController extends Notifier<DictationState> {
@@ -115,14 +136,39 @@ class DictationController extends Notifier<DictationState> {
     noiseSuppress: false,
   );
 
+  /// Chunk levels kept for the end-of-session log line (ten minutes' worth).
+  static const int _maxChunkLevels = 20000;
+
+  final List<double> _chunkLevels = <double>[];
+  int _capturedMs = 0;
+  int _lostMs = 0;
+
   AudioRecorder? _mic;
   StreamSubscription<Uint8List>? _micSub;
   StreamSubscription<DictationPartial>? _partialsSub;
 
-  // Coalesces the mic's ~21 ms chunks into ~250 ms batches sent one at a time
-  // in capture order: one RPC per chunk runs close to the session's request
+  // Coalesces the mic's ~21 ms chunks into batches sent one at a time in
+  // capture order: one RPC per chunk runs close to the session's request
   // budget on its own.
   PcmUplink? _uplink;
+
+  /// 128 ms of 16 kHz mono PCM16. Every batch is that much delay between a
+  /// word and the host hearing it, so a dictation sends smaller ones than a
+  /// meeting does: about eight calls a second, what a two-channel recording
+  /// already makes.
+  ///
+  /// The host budgets a session's requests per minute, and one call per
+  /// captured chunk once overran it. This size is what keeps a dictation
+  /// inside it; `audio_uplink_budget_test.dart` holds the sum of a dictation
+  /// and a two-channel meeting under half the budget.
+  static const int uplinkBatchBytes = 4096;
+
+  final VoiceSpectrumMeter _spectrum = VoiceSpectrumMeter();
+
+  /// The live level of the low, middle and high bands of the voice being
+  /// captured, each in 0..1, for the microphone button's meter. All zero when
+  /// no session is capturing.
+  ValueListenable<List<double>> get voiceLevels => _spectrum.levels;
 
   // Captured at start so teardown/stop never touch `ref` during disposal.
   DictationControlPort? _control;
@@ -140,7 +186,10 @@ class DictationController extends Notifier<DictationState> {
 
   @override
   DictationState build() {
-    ref.onDispose(() => unawaited(_teardown()));
+    ref.onDispose(() {
+      unawaited(_teardown());
+      _spectrum.dispose();
+    });
     return DictationState.idle;
   }
 
@@ -188,10 +237,53 @@ class DictationController extends Notifier<DictationState> {
         return false;
       }
 
-      final id = await control.start();
+      // The microphone opens while the host opens its session, and what it
+      // captures meanwhile is kept: the button shows recording from the
+      // press, so the first words must not wait on a round trip to the host.
+      final pendingId = control.start();
+      // Awaited below; this only keeps a refusal from being reported as
+      // unhandled when the microphone fails first.
+      unawaited(pendingId.then<void>((_) {}, onError: (Object _) {}));
+      final Stream<Uint8List> stream;
+      try {
+        final config = await _resolveConfig(mic, wantedDeviceId);
+        stream = await mic.startStream(config);
+      } catch (_) {
+        // No microphone: end the session the host may still be opening.
+        unawaited(
+          pendingId
+              .then((id) => control.stop(dictationId: id))
+              .catchError((Object _) {}),
+        );
+        rethrow;
+      }
+      final early = <Uint8List>[];
+      final micSub = stream.listen(
+        (pcm) {
+          _spectrum.add(pcm);
+          _noteLevel(pcm);
+          final uplink = _uplink;
+          if (uplink == null) {
+            early.add(pcm);
+          } else {
+            uplink.add(pcm);
+          }
+        },
+        onError: (Object e, StackTrace s) =>
+            AppLog.w('Dictation', 'mic stream error: $e'),
+      );
+
+      final String id;
+      try {
+        id = await pendingId;
+      } catch (_) {
+        await micSub.cancel();
+        rethrow;
+      }
       if (!ref.mounted) {
         // Disposed while the host opened the session: its teardown already
         // ran, so release what this call opened.
+        await micSub.cancel();
         await mic.dispose();
         unawaited(
           control
@@ -205,25 +297,9 @@ class DictationController extends Notifier<DictationState> {
       _control = control;
       _dictationId = id;
       _mic = mic;
-      _uplink = PcmUplink(
-        send: (seq, pcm) =>
-            control.ingestAudio(dictationId: id, seq: seq, pcm: pcm),
-        isRetryable: isTransientRpcFailure,
-        onError: (e, {required willRetry}) => AppLog.w(
-          'Dictation',
-          'ingest failed${willRetry ? ', retrying' : ''}: $e',
-        ),
-        onDrop: (bytes) => AppLog.w(
-          'Dictation',
-          '${bytes ~/ 32} ms of audio never reached the host',
-        ),
-      );
+      _micSub = micSub;
       _drained = Completer<void>();
-      state = const DictationState(phase: DictationPhase.listening);
-      _startedAt = DateTime.now();
-      ref.track(AnalyticsEvents.dictationStarted());
-
-      // Watch finalized windows first, so none is missed while the mic opens.
+      // Watch the host's windows before any audio reaches it.
       _partialsSub = control
           .watchPartials(id)
           .listen(
@@ -232,14 +308,28 @@ class DictationController extends Notifier<DictationState> {
                 AppLog.w('Dictation', 'partials error: $e'),
             onDone: _completeDrain,
           );
-
-      final config = await _resolveConfig(mic, wantedDeviceId);
-      final stream = await mic.startStream(config);
-      _micSub = stream.listen(
-        (pcm) => _ingest(id, pcm),
-        onError: (Object e, StackTrace s) =>
-            AppLog.w('Dictation', 'mic stream error: $e'),
+      final uplink = _uplink = PcmUplink(
+        send: (seq, pcm) =>
+            control.ingestAudio(dictationId: id, seq: seq, pcm: pcm),
+        isRetryable: isTransientRpcFailure,
+        minBatchBytes: uplinkBatchBytes,
+        onError: (e, {required willRetry}) => AppLog.w(
+          'Dictation',
+          'ingest failed${willRetry ? ', retrying' : ''}: $e',
+        ),
+        onDrop: (bytes) {
+          _lostMs += bytes ~/ 32;
+          AppLog.w(
+            'Dictation',
+            '${bytes ~/ 32} ms of audio never reached the host',
+          );
+        },
       );
+      early.forEach(uplink.add);
+      early.clear();
+      state = const DictationState(phase: DictationPhase.listening);
+      _startedAt = DateTime.now();
+      ref.track(AnalyticsEvents.dictationStarted());
       return true;
     } catch (e, s) {
       AppLog.e('Dictation', 'start failed: $e', e, s);
@@ -276,10 +366,13 @@ class DictationController extends Notifier<DictationState> {
   /// Stops capture, drains pending ingests, asks the host to flush its trailing
   /// window, waits (bounded) for the terminal partial and returns the final
   /// accumulated transcript. Idempotent — safe to call with no live session.
+  ///
+  /// The tentative text stays in the state while the host settles it, so a
+  /// field showing it does not blank out and refill.
   Future<String> stopAndDrain() async {
     final id = _dictationId;
     if (id == null) {
-      final text = state.transcript;
+      final text = state.text;
       if (!state.isListening) {
         return text;
       }
@@ -295,6 +388,8 @@ class DictationController extends Notifier<DictationState> {
     }
     await _mic?.dispose();
     _mic = null;
+    _spectrum.reset();
+    _logCapture();
     // Send the buffered tail and let in-flight batches land before the host
     // drains the transcript.
     // Bounded: the caller is waiting on the text to insert.
@@ -317,7 +412,10 @@ class DictationController extends Notifier<DictationState> {
     _dictationId = null;
     _drained = null;
     _control = null;
-    final finalText = state.transcript;
+    // The terminal partial clears the tentative text, every word of which the
+    // host settled first. Text still tentative here means that partial never
+    // came (the wait above ran out): keep the words the person watched appear.
+    final finalText = state.text;
     state = DictationState.idle;
     ref.track(
       AnalyticsEvents.dictationEnded(
@@ -346,24 +444,31 @@ class DictationController extends Notifier<DictationState> {
 
   void _onPartial(DictationPartial partial) {
     if (partial.isFinal) {
+      if (state.isListening && state.interim.isNotEmpty) {
+        state = state.copyWith(interim: '');
+      }
       _completeDrain();
       return;
     }
+    if (state.phase != DictationPhase.listening) {
+      return;
+    }
     final text = partial.text.trim();
-    if (text.isEmpty || state.phase != DictationPhase.listening) {
+    if (partial.isInterim) {
+      // Replaces the tentative text, or withdraws it when empty.
+      if (text != state.interim) {
+        state = state.copyWith(interim: text);
+      }
       return;
     }
-    final joined = state.transcript.isEmpty
-        ? text
-        : '${state.transcript} $text';
-    state = state.copyWith(transcript: joined);
-  }
-
-  void _ingest(String id, Uint8List pcm) {
-    if (_dictationId != id) {
+    if (text.isEmpty) {
       return;
     }
-    _uplink?.add(pcm);
+    // A settled window takes the place of its tentative reading.
+    state = state.copyWith(
+      transcript: state.transcript.isEmpty ? text : '${state.transcript} $text',
+      interim: '',
+    );
   }
 
   void _completeDrain() {
@@ -407,7 +512,35 @@ class DictationController extends Notifier<DictationState> {
 
   /// Cancels streams, releases the mic and best-effort-stops the host session.
   /// Uses the captured [_control] (never `ref`) so it is safe during disposal.
+  /// What the microphone delivered, for a dictation that came back short:
+  /// how much audio, how loud (a quiet input is what a speech gate drops)
+  /// and how much of it never reached the host.
+  void _noteLevel(Uint8List pcm) {
+    _capturedMs += pcm.lengthInBytes ~/ 32;
+    if (_chunkLevels.length < _maxChunkLevels) {
+      _chunkLevels.add(rmsOfPcm16(pcm));
+    }
+  }
+
+  void _logCapture() {
+    if (_capturedMs == 0) {
+      return;
+    }
+    final levels = _chunkLevels..sort();
+    String at(double share) =>
+        levels[((levels.length - 1) * share).round()].toStringAsFixed(4);
+    AppLog.i(
+      'Dictation',
+      'captured $_capturedMs ms, level p50 ${at(0.5)} p90 ${at(0.9)} '
+          '(of 1.0), $_lostMs ms never reached the host',
+    );
+    _capturedMs = 0;
+    _lostMs = 0;
+    _chunkLevels.clear();
+  }
+
   Future<void> _teardown() async {
+    _logCapture();
     await _micSub?.cancel();
     _micSub = null;
     await _partialsSub?.cancel();
@@ -419,6 +552,7 @@ class DictationController extends Notifier<DictationState> {
     }
     await _mic?.dispose();
     _mic = null;
+    _spectrum.reset();
     // Cancel and dispose discard the session, so its buffered audio goes too.
     _uplink = null;
     final id = _dictationId;

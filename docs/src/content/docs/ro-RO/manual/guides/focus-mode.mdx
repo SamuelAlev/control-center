@@ -1,96 +1,42 @@
 ---
-title: Folosește modul focus și peisajele sonore
-description: Rulează o sesiune de focus cronometrată, cu o pastilă flotantă de numărătoare inversă și notificări suprimate, și modelează peisajul sonor adaptiv care rulează sub ea.
-dateModified: 2026-08-17
+title: Personalizează aplicația
+description: Personalizează temele, fonturile, culorile editorului, modul focus, peisajele sonore ambientale și comportamentul barei de meniu sau al pornirii.
 slug: ro-RO/manual/ghiduri-practice/modul-focus
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-O sesiune de focus este un interval cronometrat în care Control Center suprimă notificările neurgente și afișează o pastilă cu numărătoare inversă peste celelalte ferestre ale tale. Un peisaj sonor este o pistă ambientală fără sfârșit, pe care serverul tău o sintetizează în direct din dispoziția aleasă, vremea de unde te afli și ora din zi. Implicit, pornește odată cu o sesiune de focus.
+Preferințele personale se află sub **Setări → Tu**. Setările de aspect se sincronizează între dispozitive (cu excepția încadrării liniilor din diff și a fișierelor de font adăugate de pe disc); setările aplicației desktop rămân pe fiecare dispozitiv.
 
-:::note[Doar pe desktop]
-Pastila flotantă și mini-playerul peisajului sonor sunt ferestre de desktop, iar aplicația web nu afișează notificări de sistem, așa că o sesiune de focus nu are acolo ce să afișeze sau să suprime. Peisajul sonor rulează și în aplicația web.
-:::
+## Temă, limbă, fonturi și editor
 
-## Pornește o sesiune de focus
+Deschide **Setări → Tu → Aspect**:
 
-1. Apasă **Pornește sesiunea de focus** în partea de jos a barei laterale
-2. În dialog, scrie un **Obiectiv** opțional
-3. Alege o **Durată**: 25m, 50m, 1h, 1h 30m sau 2h. Valoarea implicită este 50m,
-   iar ultima alegere este reținută
-4. Lasă **Blochează notificările** activat ca să silențiezi notificările neurgente, sau dezactivează-l ca să păstrezi doar cronometrul
-5. Apasă **Pornește**
+- **Temă și limbă:** alege **Sistem**, **Luminos** sau **Întunecat**, precum și limba interfeței. Apasă `Cmd/Ctrl+Shift+T` în afara unui tab de spațiu sau PR pentru a comuta între luminos și întunecat.
+- **Tipografie:** alege **Font aplicație** și **Font de cod** din **Populare**, **Google fonts**, **Fonturi de sistem** sau **Adaugă din fișier**. Activează **Ligaturi font de cod** pentru glife precum `=>` și `!=`.
+- **Diff-uri și Markdown:** alege **Încadrează** sau **Derulează orizontal** pentru liniile lungi din diff-uri, setează **Dimensiunea tabulatorului** pentru Markdown (`2`, `4`, `8`) și setează **Editor → Salvare automată** (**Oprit**, **După o întârziere**, **La schimbarea focusului**).
+- **Temă VS Code:** lipește JSON-ul unei teme de culori VS Code sub **Temă editor** și apasă **Importă tema** pentru a potrivi culorile editorului tău (**Șterge tema** resetează).
+- **Găsire rapidă:** apasă `Cmd/Ctrl+,` pentru a deschide Setările, `/` pentru a căuta orice setare și `J`/`K` pentru a te deplasa între pagini.
 
-Intrarea din bara laterală arată acum minutele rămase, pastila apare peste celelalte ferestre ale tale și, cu **Pornește cu modul focus** activat, peisajul sonor începe să ruleze.
+## Modul focus și peisaje sonore
 
-Poți porni o sesiune și din ⌘K (**Pornește sesiunea de focus**), din meniul barei de meniu sau din panoul din tavă, ori cu **⌘⇧⌥F**, care pornește una imediat, cu durata ta amintită și fără obiectiv.
+Sesiunile de focus blochează alertele care nu sunt urgente în spatele unei pastile flotante cu numărătoare inversă (desktop) și pot reda automat un **soundscape** ambiental adaptiv (desktop și web).
 
-## Citește pastila flotantă
+- **Pornește o sesiune de focus:** apasă **Pornește sesiunea de focus** în partea de jos a barei laterale, adaugă un **Obiectiv** opțional, alege o durată (`25m`, `50m`, `1h`, `1h 30m`, `2h`), lasă **Blochează notificările** activat și apasă **Pornește**. (Sau apasă `Cmd/Ctrl+Shift+Alt+F`, folosește `Cmd/Ctrl+K` sau bara de meniu.)
+- **Pastilă flotantă:** trage-o oriunde; treci cu cursorul peste ea pentru **Pauză / Reia** și **Finalizează**. Închiderea pastilei păstrează cronometrul pornit (redeschide din bara laterală prin **Minimizează în bară**). Doar **Întâlnirea începe curând** și **PR publicat** pot trece.
+- **Încheie o sesiune:** apasă **Finalizează** pe pastilă, **Încheie sesiunea de concentrare** din bara laterală, apasă `Cmd/Ctrl+Shift+Alt+F` sau închide aplicația.
+- **Peisaje sonore:** apasă **Soundscapes** în partea de jos a barei laterale, alege **Focus**, **Avânt**, **Relaxare** sau **Somn** și apasă **Redă**. Modelează mixul live pe padul **Acordează** (**Mellow–Energetic** / **Spacy–Bright**), setează **Volum** sau apasă **Desprinde playerul**. Dezactivează **Pornește cu modul focus** ca să le rulezi independent. *(Necesită `libmpv` pe Linux.)*
 
-Pastila arată timpul rămas, obiectivul tău și o bară de progres, iar o poți muta oriunde. Treci cu cursorul peste ea pentru **Pauză**, **Reia** și **Complete**.
+## Bară de meniu, tavă și pornire (desktop)
 
-Dacă închizi pastila, sesiunea continuă să ruleze. Apasă minutele din bara laterală și alege **Minimizează în bară** ca s-o readuci.
+Deschide **Setări → Tu → Aplicația desktop**:
 
-## Află ce se suprimă
-
-Cât timp o sesiune rulează cu **Blochează notificările** activat, fiecare notificare este omisă, cu excepția **Întâlnirea începe curând** și **PR publicat**. Notificările suprimate nu sunt livrate ulterior. Clopoțelul le înregistrează totuși. Vezi [Configurează notificările](/ro-RO/manual/ghiduri-practice/notificari/).
-
-## Încheie o sesiune
-
-Oricare dintre acestea o încheie:
-
-- Apasă minutele din bara laterală și alege **Încheie sesiunea de concentrare**
-- Apasă **Complete** pe pastilă
-- Apasă **⌘⇧⌥F**
-- Alege **Exit focus mode** în ⌘K
-- Lasă cronometrul să se termine
-
-Notificările se reiau imediat, iar peisajul sonor se oprește.
-
-O sesiune durează cât o rulare a aplicației: închiderea Control Center o încheie. Se rețin doar durata ta și alegerea **Blochează notificările**.
-
-## Redă un peisaj sonor
-
-1. Apasă **Soundscapes** în partea de jos a barei laterale
-2. Alege o **Dispoziție**: **Focus**, **Avânt**, **Relaxare** sau **Somn**
-3. Apasă **Redă**
-
-**Se redă acum** numește scena: vremea, temperatura și locația. Locația vine de la dispozitivul tău, dacă o permiți, altfel din locația de rețea a serverului. Apasă **Reîmprospătează vremea** ca s-o obții din nou.
-
-| Dispoziție | Sunet                                                                              |
-| ----- | --------------------------------------------------------- |
-| Focus | Ambianță blândă și alertă, cu un puls scăzut, menită să stea sub munca ta |
-| Avânt | Melodie plină de avânt, cu un puls moale, pentru când munca apasă greu |
-| Relaxare   | Pad-uri mai calde, mai consonante, fără ritm                                       |
-| Somn       | Drone grave, aproape fără evenimente, cu reverb profund                            |
-
-Schimbarea dispoziției în timpul redării schimbă sunetul fără a-l opri.
-
-## Modelează sunetul
-
-- **Acordează** (Focus, Avânt și Relaxare): trage cursorul. Orizontal merge de la **Mellow** la **Energetic**, vertical de la **Spacy** la **Bright**.
-  Atinge de două ori pentru a reseta; tastele cu săgeți mișcă ușor cursorul. Acordajul tău este reținut pentru fiecare dispoziție.
-  Dispoziția Somn nu are pad de acordare.
-- **Volum**: separat de volumul sistemului și reținut.
-
-## Desprinde mini-playerul
-
-Cât timp redă un peisaj sonor, dialogul Soundscapes oferă **Desprinde playerul**. Acesta plutește ca un mic player mereu deasupra celorlalte ferestre, cu redare/pauză, scena și un buton **Revino în aplicație**. Doar butonul lui de închidere îl elimină.
-
-## Folosește-le împreună
-
-**Pornește cu modul focus**, din dialogul Soundscapes și activat implicit, le leagă pe cele două: pornirea unei sesiuni de focus pornește peisajul sonor dacă nu rulează nimic, iar încheierea sesiunii îl oprește, chiar dacă l-ai pornit manual. Dezactivează-o ca să le păstrezi independente.
-
-Peisajul sonor nu reia niciodată singur după ce repornești aplicația. Deschide dialogul și apasă **Redă**.
-
-## Depanare
-
-### Nu există intrarea Soundscapes
-
-Pe Linux, aplicația desktop redă audio prin libmpv. Fără el instalat, intrarea este ascunsă.
+- **Afișează în bara de meniu sau în tava sistemului** (activat implicit; necesită AppIndicator pe GNOME): apasă pentru a comuta între spații de lucru, verifică aprobările din **Te așteaptă**, sari la conversațiile live, vezi utilizarea furnizorilor sau pornește modul focus. Click dreapta pentru a ieși.
+- **Când închizi fereastra:** alege **Continuă rularea** (implicit; păstrează agenții și alertele active) sau **Ieși**. Pe Windows și Linux, continuarea rulării necesită iconița din tavă.
+- **Pornire:** activează **Deschide la autentificare** și, opțional, **Pornește în fundal**. Pe macOS, aprobă Control Center în **Elemente de conectare** dacă ți se cere.
+- **Spații de lucru reținute:** administrează ce spațiu de lucru se deschide implicit pentru linkurile externe către depozitele înregistrate în mai multe spații de lucru. Apasă **Uită** pentru a fi întrebat din nou.
+- **Restaurează valorile implicite ale dispozitivului:** resetează tava, comportamentul la închidere și pornirea în fundal, fără a atinge **Deschide la autentificare**.
 
 ## Ghiduri conexe
 
-- [Configurează notificările](/ro-RO/manual/ghiduri-practice/notificari/)
-- [Păstrează aplicația în bara de meniu](/ro-RO/manual/ghiduri-practice/aplicatia-desktop/)
-- [Scurtături de tastatură](/ro-RO/manual/referinta/scurtaturi-de-tastatura/)
+- [Cutie de intrare, notificări și flux de noutăți](/ro-RO/manual/ghiduri-practice/triaza-inbox/)
+- [Comenzi slash, scurtături și rute](/ro-RO/manual/referinta/comenzi-slash/#scurtături-de-tastatură)

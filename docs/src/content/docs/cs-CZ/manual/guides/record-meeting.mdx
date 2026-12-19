@@ -1,84 +1,78 @@
 ---
-title: Nahrajte a shrňte schůzku
-description: Nahraj hovor, získej přepis a převeď ho na poznámky, akční položky a rozhodnutí.
+title: Schůzky a kalendář
+description: Nahrávej hovory s místním přepisem a popisky mluvčích, převáděj akční položky na tickety a synchronizuj Google Calendar.
 slug: cs-CZ/prirucka/navody/nahravani-schuzky
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Jak to funguje, viz [Schůzky a přepis](/cs-CZ/prirucka/koncepty/schuzky/).
+Nahrávej schůzky přímo v Control Center a získej přepis s popisky mluvčích, strukturované poznámky, akční položky a rozhodnutí. Připoj **Google Calendar**, abys viděl svůj rozvrh, odpovídal na pozvánky, vytvářel a přesouval události a jedním kliknutím se připojil ke schůzce a nahrál ji.
 
-## Než začneš
+## Nahrání schůzky
 
-- **Počkej na model řeči a pak restartuj server.** Server stáhne vybraný model řeči při prvním startu, ale použije ho až při startu. Bez něj nahrávání selže s `Could not start recording on the host: …`. Chceš-li vybrat jiný model, jdi do **Nastavení → Server → Hlasové a schůzkové modely**; i to chce restart.
-- Při prvním nahrávání povol **mikrofon**, až se na něj operační systém zeptá.
-- Na **macOS 14.4+** systémový zvuk nepotřebuje ovladač, ale systém se podruhé zeptá na oprávnění k _zachycení zvuku_. Když ho odmítneš, start selže s `System-audio capture permission denied.` Pod macOS 14.4 zachycení systémového zvuku není.
-- Na **Linuxu** musí být na `PATH` buď `parecord` (pulseaudio-utils), nebo `pw-record` (pipewire). Bez obou start selže s `No system-audio capture tool found`.
+### Před prvním nahráváním
 
-:::caution[Kam jde zvuk schůzky]
-Nahrávání a přepis běží na hostiteli serveru, ale zápis je obyčejný běh agenta: celý přepis a tvoje poznámky jdou k tomu poskytovateli modelu, který shrnující agent používá. Pokud přepis nesmí opustit stroj, namiř toho agenta na místního poskytovatele.
+- **Model řeči:** server stáhne model řeči při prvním spuštění a načte ho při startu. Model vyber v **Nastavení → Server → Hlasové a schůzkové modely** (po změně restartuj).
+- **Oprávnění systému:** při prvním nahrávání povol přístup k mikrofonu. Na **macOS 14.4+** potvrď druhou výzvu *zachytávání zvuku* pro zvuk systému. Na **Linuxu** nainstaluj `parecord` (`pulseaudio-utils`) nebo `pw-record` (`pipewire`).
+
+:::note[Soukromí]
+Zachycení zvuku a přepis probíhají lokálně na počítači serveru. Shrnutí odešle přepis a tvé poznámky poskytovateli modelu agenta, který shrnutí dělá. Pokud musí přepisy zůstat v zařízení, nasměruj toho agenta na lokální model.
 :::
 
-## Spusť nahrávání
+### Zachycení a shrnutí
 
-1. V postranním panelu otevři **Schůzky**.
-2. Klikni na **Nahrát schůzku**.
+1. V postranním panelu otevři **Schůzky** a klikni na **Nahrát schůzku**.
+   - Na desktopu se systémový zvuk zachytí automaticky. V prohlížeči sdílej kartu nebo obrazovku se zvukem (Safari, Firefox a sdílení celé obrazovky na macOS často zvuk systému neobsahují).
+2. Během hovoru si do pole **Vaše poznámky** zapisuj hrubé poznámky, v poli **Šablona** vyber, jak má shrnutí vypadat, použij **Pozastavit/Obnovit**, nebo klikni na **Vysunout** u plovoucího panelu (desktop). Živý přepis označuje **Vy** a **Ostatní**.
+3. Klikni na **Zastavit a shrnout**. Schůzka ukáže stav **Zpracování**, zatímco se mluvčí oddělují a shrnují, pak se přepne na **Hotovo**.
 
-Nahrávání začne hned a zachytává tvůj mikrofon a systémový zvuk, který nese zvuk ostatních účastníků.
+Pokud máš zapnuté **Automaticky zjišťovat schůzky** (**Nastavení → Vy → Zvuk**), desktopová aplikace rozpozná aktivní události v kalendáři nebo běžící volací aplikace (Zoom, Webex) a nabídne **Schůzka zjištěna → Nahrát schůzku**. Když hovor vypadá, že skončil, zeptá se.
 
-V prohlížeči je systémový zvuk sdílení obrazovky, které musí obsahovat zvuk. Sdílej kartu prohlížeče (nebo celou obrazovku) a ve výběru zapni zvuk karty nebo systémový zvuk. Safari, Firefox a sdílení celé obrazovky na macOS ho často dodat neumí.
+### Kontrola shrnutí
 
-### Nech aplikaci nabídnout nahrávání
+Pro tyto úkoly otevři záložky **Poznámky**, **Přepis**, **Akční položky** a **Rozhodnutí**:
 
-Když je zapnuté **Automaticky zjišťovat schůzky** (výchozí, v **Nastavení → Vy → Zvuk**), stránka **Schůzky** v desktopové aplikaci ukáže **Zjištěna schůzka**, když právě probíhá událost v tvém připojeném kalendáři nebo běží konferenční aplikace jako Zoom nebo Webex. Klikni na **Nahrát schůzku** a nahrávání začne, nebo na **Zavřít**. Když nahráváš, po skončení hovoru se jednou zeptá: „Zdá se, že schůzka skončila. Zastavit nahrávání?“
+- **Přejmenovat mluvčí** (a uložit hlasový profil, aby se mluvčí v budoucích schůzkách označili automaticky).
+- **Přehrát** zvuk, **Upravit** pole, zaškrtni akční položky nebo klikni na **Exportovat** (soubor Markdown nebo schránka).
+- Klikni na **Vytvořit ticket** u libovolné akční položky a založ propojený ticket, který můžeš delegovat agentovi.
+- **Propojit s událostí**, nebo **Znovu spustit shrnutí** (jen na desktopu, stejně jako zrušení schůzky, která se zpracovává).
 
-## Během schůzky
+## Připojení Google Calendar
 
-- **Piš hrubé poznámky** v **Vaše poznámky**. Agent pro shrnutí je dostane později, takže si poznamenej, co by přepis mohl minout.
-- **Vyber šablonu poznámek** v řádku **Šablona**. Určuje podobu shrnutí této schůzky a pozdější nové spuštění použije stejnou šablonu.
-- **Pozastavit** a **Pokračovat**. Zvuk se během pozastavení ignoruje.
-- **Vysunout** zobrazí malý panel nahrávání plovoucí nad ostatními okny (na ploše). Vysune se také sám, když během nahrávání přepneš do jiné aplikace. Podrž jeho tlačítko zastavení, a nahrávání skončí.
-- Živý přepis označuje tvá slova jako **Vy** a všechny ostatní v hovoru jako **Ostatní**.
+Účty kalendáře patří jednomu pracovnímu prostoru a jednomu členovi a synchronizují se každé dvě minuty.
 
-:::note[Velmi tichý řečník nemusí být přepsán]
-Zvuk, který nikdy nepřekročí práh ticha, se přeskočí, takže tichý nebo vzdálený řečník nemusí dát žádný přepis. Když mikrofon mlčí, zatímco ostatní mluví, obrazovka upozorní, že tvůj mikrofon může být ztlumený.
-:::
+1. V postranním panelu otevři **Kalendář** a klikni na **Přidat účet kalendáře** (také v **Nastavení → Vy → Profil → Google Calendar**).
+2. Klikni na **Připojit Google Calendar**, vyber svůj účet a schval přístup ke kalendáři.
+3. Pokud tvůj server používá **Control Center Connect**, zadej 8místný kód zobrazený v prohlížeči (nebo nech dokončit odkaz `control-center://`). S vlastní aplikací Google serveru se dialog zavře automaticky.
 
-## Zastav a shrň
+Opakováním sloučíš více účtů Google; jednotlivé kalendáře můžeš v postranním panelu skrýt.
 
-1. Klikni na **Zastavit a shrnout**.
-2. Schůzka se otevře s označením **Zpracování**, zatímco se oddělují řečníci a píše shrnutí.
-3. Když je shrnutí hotové, přepne se sama na **Hotovo**.
+### Správa událostí a nahrávání z Kalendáře
 
-## Zkontroluj zápis
+- **Rezervace:** táhni přes časovou mřížku (týden/den/měsíc) nebo klikni na **+**.
+- **Přesun / změna velikosti:** přetáhni událost nebo její spodní okraj (jen u událostí, které vlastníš nebo organizuješ).
+- **Odpověď / smazání:** otevři událost a klikni na **Ano / Možná / Ne**, nebo na ikonu koše.
+- **Připojit a nahrát (desktop):** otevři událost v kalendáři (nebo klikni na upozornění **Schůzka brzy začíná**) a klikni na **Připojit a nahrát**. Otevře se odkaz na hovor, spustí se nahrávání a schůzka se propojí automaticky.
 
-Schůzka má záložky **Poznámky**, **Přepis**, **Akční položky** a **Rozhodnutí**. Odsud můžeš:
+<details>
+<summary>Znovu připojit, odpojit nebo použít vlastní klient Google OAuth</summary>
 
-- **Přejmenovat řečníky**: změň `Person 1` na skutečné jméno, pro jeden řádek nebo celou schůzku. Když budeš vyzván, ulož profil hlasu a řečník se pak v dalších schůzkách pojmenuje automaticky.
-- **Přehrát** nahrávku z lišty přehrávání.
-- **Upravit** název, poznámky, akční položky a rozhodnutí a odškrtávej akční položky, jak je dokončuješ.
-- **Vytvořit ticket** z akční položky: založí nový ticket s názvem akční položky a propojí ho zpátky s řádkem. Přiřaď ho agentovi přímo z ticketu (viz [Delegujte práci agentům](/cs-CZ/prirucka/navody/delegovani-ticketu/)).
-- **Propojit s událostí**, aby se schůzka připojila k události v kalendáři.
-- **Znovu spustit shrnutí** pro nový průchod, například po přejmenování řečníků.
-- **Exportovat** schůzku jako Markdown do souboru nebo do schránky.
+Pokud Google odvolá přístup nebo se změní klient Google serveru či klíč Connect, objeví se upozornění **Znovu připojit**. Klikni na **Znovu připojit** a autorizuj znovu. Pomocí **Odpojit** v postranním panelu kalendáře smaž synchronizované události a uložené přihlašovací údaje.
 
-**Znovu spustit shrnutí** a zastavení schůzky, která se zpracovává, jsou jen na desktopu.
+**Vlastní klient Google (vlastník serveru):**
+1. V [Google Cloud Console](https://console.cloud.google.com/apis/credentials) zapni **Google Calendar API** a nastav OAuth se scopes `calendar.events`, `calendar.calendarlist.readonly`, `openid` a `email` (dokud aplikace není ověřená, přidej se jako testovací uživatel).
+2. Vytvoř OAuth klient typu **Web application** a zkopíruj přesný URI pro přesměrování z **Nastavení → Server → Jednotné přihlášení → Aplikace poskytovatelů → Google → URL zpětného volání** (`<server origin>/oauth/google/callback`).
+3. Vlož **Client id** a **Client secret**, nebo ulož `GOOGLE_OAUTH_CLIENT_ID` a `GOOGLE_OAUTH_CLIENT_SECRET` do souboru `.env` serveru (nikdy nenastavené v shellovém prostředí; v Dockeru ho připoj jako `/app/bin/.env`).
 
-V desktopové aplikaci jdou přehrávání a všechny ostatní zvuky aplikací na **Výstupní zařízení** zvolené v **Nastavení → Vy → Zvuk**.
+**Vlastní klient Google pracovního prostoru (správce pracovního prostoru):** v **Nastavení → Pracovní prostor → Integrace → Control Center Connect** vyber **Použít vlastní aplikace**, klikni na **Použít** a pak vyplň kartu **Aplikace Google Calendar**. Měj na paměti, že **Použít vlastní aplikace** přepne pro daný pracovní prostor i GitHub, Linear a vyhledávání GIFů.
 
-## Nahraj rovnou z události v kalendáři
-
-Když máš [připojený kalendář](/cs-CZ/prirucka/navody/pripojeni-kalendare/), můžeš ruční start přeskočit. Je to jen na desktopu.
-
-1. Otevři událost v sekci **Kalendář**.
-2. Klikni na **Připojit a nahrát**. Událost bez odkazu na hovor místo toho ukazuje **Nahrát schůzku**.
-
-Control Center otevře odkaz na hovor v tvém prohlížeči, spustí nahrávání a propojí ho s událostí. Oznámení **Schůzka brzy začíná** nabízí stejné akce **Připojit se ke schůzce** a **Připojit a nahrát**.
+</details>
 
 ## Související návody
 
-- [Připojte Google Calendar](/cs-CZ/prirucka/navody/pripojeni-kalendare/)
-- [Delegujte práci agentům](/cs-CZ/prirucka/navody/delegovani-ticketu/)
+- [Tickety a projekty](/cs-CZ/prirucka/navody/sprava-ticketu/)
+- [Doručená pošta, oznámení a zpravodajský kanál](/cs-CZ/prirucka/navody/trideni-dorucene-posty/)
+- [Hostování Control Center Connect](/cs-CZ/prirucka/navody/spusteni-serveru-connect/)
 
 ## Související koncepty
 
-- [Schůzky a přepis](/cs-CZ/prirucka/koncepty/schuzky/)
+- [Schůzky a kalendář](/cs-CZ/prirucka/koncepty/schuzky/)

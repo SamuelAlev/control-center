@@ -1,13 +1,13 @@
 ---
 title: Einführung
-description: Control Center ist das Cockpit für die Softwareentwicklung mit mehreren Agenten.
+description: Control Center bringt KI-Agenten, Code-Reviews, Tickets, Dokumente und Besprechungen in einem Arbeitsbereich zusammen.
 slug: de-DE/handbuch
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center gibt dir die Kontrolle über eine Flotte von KI-Agenten, die Code schreiben. Starte Agenten, sieh ihnen in Echtzeit bei der Arbeit zu, prüfe ihre PRs und verwalte Repos, Arbeitsbereiche und Integrationen — aus einer nativen Desktop-App, einem Browser oder deinem Smartphone.
+Control Center ist ein Arbeitsbereich, in dem du und KI-Agenten Arbeit gemeinsam ausliefern. Unterhalte dich mit Agenten, verfolge Tickets, schreibe Dokumente, nimm Besprechungen auf, prüfe Pull Requests und automatisiere mehrstufige Abläufe, vom Desktop, aus dem Browser oder von deinem Telefon aus.
 
 <div className="docs-start not-content">
   <LinkButton href="/de-DE/handbuch/schnellstart/" icon="right-arrow">Schnellstart</LinkButton>
@@ -16,30 +16,48 @@ Control Center gibt dir die Kontrolle über eine Flotte von KI-Agenten, die Code
 
 ## Was du tun kannst
 
-- **Agenten anschreiben**: Bereiche sind der eigentliche Weg, die Flotte zu steuern. Erwähne einen Agenten mit @, und er arbeitet in seiner eigenen Kopie deiner Repositories, sodass mehrere parallel programmieren und prüfen können, ohne deinen Checkout anzufassen
-- **Die großen Bitten orchestrieren**: Gib dem Orchestrator ein Ziel, gib den Plan für das ganze Team, den er vorschlägt, einmal frei, und eine erzeugte [Pipeline](/de-DE/handbuch/konzepte/pipelines/) führt ihn aus
-- **PRs prüfen und mergen** mit eingebauter Diff-Ansicht, Inline-Kommentaren und KI-gestütztem Review
-- **Agenten Wegwerfmaschinen überlassen**: Ein [Rig](/de-DE/handbuch/anleitungen/rigs-nutzen/) ist eine Wegwerf-VM (ein Browser, ein Desktop, ein Telefon oder ein gekapseltes Terminal), die der Agent steuert, während du live zusiehst und übernehmen kannst.
-- **Abläufe automatisieren** mit DAG-basierten Pipelines, ausgelöst durch Ereignisse oder Zeitpläne
-- **Wissen verwalten** mit Gedächtnis, Fakten und Richtlinien auf Arbeitsbereichsebene
-- **Arbeit verfolgen** mit anbieterneutralen Tickets, Projekten und Delegation
-- **Besprechungen aufzeichnen** mit Aufnahme, Transkription und Sprechertrennung auf deinen eigenen Rechnern, danach zusammengefasst zu Notizen, Aufgaben und Entscheidungen
-- **Deinen Tag sehen** mit Synchronisierung von Google Calendar, Zusagen, Besprechungshinweisen und Aufnehmen und verknüpfen
-- **Vom Telefon aus handeln**: [koppele es](/de-DE/handbuch/anleitungen/geraet-koppeln/) mit deinem Server, um Genehmigungen zu beantworten, Unterhaltungen zu verfolgen und zu steuern, Tickets zu sichten und PRs zu prüfen, mit Benachrichtigungen, wenn etwas deine Aufmerksamkeit braucht.
-- **Agenten aus Slack steuern**: Verbinde einen Arbeitsbereich mit einer Chat-App und erwähne den Bot, antworte in einem Slack-Thread oder lege mit einem Slash-Befehl ein Ticket an — über eine ausgehende Verbindung, sodass kein öffentlicher Endpunkt nötig ist
-- **Integrieren** mit GitHub, GitLab, Bitbucket, Linear, Slack und Google Calendar und die eigenen Tools von Control Center aus anderen Agenten über MCP erreichen
+<CardGrid>
+  <LinkCard
+    title="Mit Bereichen arbeiten"
+    href="/de-DE/handbuch/anleitungen/bereiche/"
+    description="Chatte mit Teammitgliedern und Agenten zu einem Thema. Codeänderungen passieren in einer isolierten Kopie deines Repos, damit deine lokalen Dateien sicher bleiben."
+  />
+  <LinkCard
+    title="Dokumente, Tickets und Besprechungen"
+    href="/de-DE/handbuch/anleitungen/tickets-verwalten/"
+    description="Schreibe Markdown-Dokumente und Whiteboards, verwalte Tickets, synchronisiere Google Calendar und nimm Besprechungen mit Sprecherkennzeichnung und Zusammenfassungen auf."
+  />
+  <LinkCard
+    title="Pull Requests prüfen"
+    href="/de-DE/handbuch/anleitungen/pr-pruefen-und-mergen/"
+    description="Prüfe Diffs, lass KI-Code-Reviews laufen, kommentiere inline und merge GitHub-, GitLab- oder Bitbucket-PRs, ohne den Tab zu wechseln."
+  />
+  <LinkCard
+    title="Automatisieren und orchestrieren"
+    href="/de-DE/handbuch/anleitungen/plan-studio/"
+    description="Verwandle große Anfragen in freigegebene Pläne, setze langlaufende Ziele oder führe ereignis- und zeitplangesteuerte Pipelines aus."
+  />
+</CardGrid>
 
-## Du musst es nicht installieren
+Du kannst Agenten außerdem virtuelle Wegwerfmaschinen (**Rigs**) geben, um Apps live zu testen, Agenten aus **Slack** heraus steuern, Freigaben von deinem **Telefon** aus bestätigen und externe Tools über **MCP** anbinden.
 
-Dieselbe Anwendung läuft in deinem Browser unter [app.usectrl.dev](https://app.usectrl.dev). Jeder Client ist ein schlanker Renderer über einem Server, der deine Daten besitzt und die Arbeit erledigt: Der Desktop kann diesen Server für dich betreiben, während die Web-App sich mit einem verbindet, den du betreibst. Siehe [Installation](/de-DE/handbuch/installation/#im-browser-nutzen) und [Bereitstellung und Clients](/de-DE/handbuch/konzepte/bereitstellung/).
+## Nach Rolle starten
 
-## Nächste Schritte
+- **Neu bei Control Center (PMs, Designer oder alle anderen):** folge [Schnellstart](/de-DE/handbuch/schnellstart/) und erkunde danach [Bereiche](/de-DE/handbuch/anleitungen/bereiche/), [Dokumente](/de-DE/handbuch/anleitungen/dokumente/) und [Besprechungen](/de-DE/handbuch/anleitungen/besprechung-aufzeichnen/).
+- **Entwickler:** [Repos hinzufügen und Code durchsuchen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/), [Agenten parallel laufen lassen](/de-DE/handbuch/anleitungen/parallele-agenten/) und [Pull Requests prüfen](/de-DE/handbuch/anleitungen/pr-pruefen-und-mergen/).
+- **Admins und Self-Hoster:** [Einen Server selbst hosten](/de-DE/handbuch/anleitungen/headless-server-betreiben/), [Schutzregeln konfigurieren](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/) und [SSO einrichten](/de-DE/handbuch/anleitungen/sso-oidc/).
+
+## Desktop oder Browser?
+
+Nutze für den einfachsten Einstieg die Desktop-App (sie betreibt den Server für dich) oder öffne [app.usectrl.dev](https://app.usectrl.dev) im Browser und verbinde dich mit einem Server, den du selbst betreibst. Deine Daten bleiben in beiden Fällen auf deinem Server. Siehe [Installation](/de-DE/handbuch/installation/) und [Architektur und Bereitstellung](/de-DE/handbuch/konzepte/architektur/).
+
+## Das Handbuch erkunden
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Installation" href="/de-DE/handbuch/installation/" description="Downloads, Systemvoraussetzungen und wo der Server läuft." />
-  <LinkCard title="Schnellstart" href="/de-DE/handbuch/schnellstart/" description="Der kürzeste vollständige Weg zu einem Agenten, der an deinem Repo arbeitet." />
-  <LinkCard title="Tutorials" href="/de-DE/handbuch/tutorials/" description="Längere Lektionen der Reihe nach, angefangen bei deinem ersten Arbeitsbereich." />
-  <LinkCard title="Anleitungen" href="/de-DE/handbuch/anleitungen/" description="Rezepte für jeweils eine Aufgabe: Repos hinzufügen, Schutzregeln konfigurieren oder dein Telefon koppeln." />
-  <LinkCard title="Konzepte" href="/de-DE/handbuch/konzepte/" description="Warum das Produkt so funktioniert, angefangen bei Bereitstellung und Clients." />
-  <LinkCard title="Referenz" href="/de-DE/handbuch/referenz/" description="Vollständige Tabellen für Routen, MCP-Tools, Tastenkürzel und die Server-CLI." />
+  <LinkCard title="Installation" href="/de-DE/handbuch/installation/" description="Downloads, Systemvoraussetzungen und erster Start." />
+  <LinkCard title="Schnellstart" href="/de-DE/handbuch/schnellstart/" description="Führe deinen ersten Agenten in fünf Minuten an einem echten Repo aus." />
+  <LinkCard title="Tutorials" href="/de-DE/handbuch/tutorials/" description="Vier kurze praktische Lektionen, der Reihe nach." />
+  <LinkCard title="Anleitungen" href="/de-DE/handbuch/anleitungen/" description="Schritt-für-Schritt-Rezepte, nach Arbeitsablauf gruppiert." />
+  <LinkCard title="Konzepte" href="/de-DE/handbuch/konzepte/" description="Kurze Erklärungen, wie Control Center funktioniert." />
+  <LinkCard title="Referenz" href="/de-DE/handbuch/referenz/" description="Befehle, Tools, Einstellungen, Tastenkürzel und Glossar." />
 </div>

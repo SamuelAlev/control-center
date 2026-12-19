@@ -1,154 +1,75 @@
 ---
-title: Gerir adaptadores e modelos
-description: Ligue fornecedores de modelos, escolha o modelo em que um agente é executado e verifique que CLIs de executor de agentes existem no anfitrião do servidor.
+title: Fornecedores de modelos e adaptadores
+description: Ligue fornecedores de LLM, alterne entre o harness incorporado e o Claude Code, rode contas e ajuste o contexto das ferramentas e a cache de prompts.
 slug: pt-PT/manual/guias/adaptadores
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Tudo isto vive numa única página: **Definições → Servidor → Fornecedores de modelos**.
+Toda a configuração dos executores e dos fornecedores está em **Definições → Servidor → Fornecedores de modelos**. As credenciais são globais ao servidor (partilhadas entre espaços de trabalho) e a deteção sonda sempre o `PATH` do **anfitrião do servidor**.
 
-## O que é um adaptador
+## Adaptadores vs. fornecedores
 
-Um adaptador é o _executor_ que executa um turno de agente. Existem dois:
+Existem dois **adaptadores** (executores de agentes):
 
-| Adaptador                 | CLI      | Transporte                                                 |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (built-in) | nenhum   | Ciclo de agente em processo, comunica com os fornecedores por HTTP |
-| Claude Code               | `claude` | `claude -p --output-format stream-json`                    |
+| Adaptador | CLI | Indicado para |
+| --- | --- | --- |
+| **Control Center (built-in)** | Nenhum (corre no servidor) | Aplicação completa dos modos, pausa e retoma, modo de código, todos os fornecedores |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Utilizar uma subscrição Claude Pro/Max ou uma configuração existente da CLI do Claude |
 
-O Cursor, o Codex, a Anthropic, a OpenAI e os restantes são **fornecedores** do adaptador integrado, e não CLIs separadas. O que _pode_ acrescentar é outro fornecedor — qualquer endpoint compatível com OpenAI ou Anthropic.
-
-:::note[A deteção sonda o servidor, não a sua máquina]
-O cartão **Executores detectados** lista o que o `cc_server` encontrou no `PATH` do _anfitrião do servidor_. Instale a CLI na máquina que executa o `cc_server`.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini e outros são **fornecedores** ligados ao adaptador incorporado.
 
 ## Ligar um fornecedor de modelos
 
-O adaptador integrado precisa de pelo menos um fornecedor ligado antes de poder ser executado.
+Em **Fornecedores e modelos**, clique numa linha de fornecedor para ligar:
 
-1. Vá a **Definições → Servidor → Fornecedores de modelos**
-2. Desça até **Fornecedores e modelos**
-3. Encontre o seu fornecedor e ligue-o:
+- **OAuth / início de sessão no navegador:** Kimi Code (código de dispositivo; plano de preço fixo), ou OpenAI, Codex (ChatGPT Plus/Pro) e Cursor (OAuth ou chave de API).
+- **Chave de API:** Anthropic (apenas chave de API; use o Claude Code para Pro/Max), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (API Kimi).
+- **Fornecedor personalizado (Ollama, LM Studio, vLLM, privado):** em **Fornecedores personalizados → Adicionar fornecedor**, introduza um nome, o tipo de API (compatível com OpenAI ou com Anthropic), o URL base (por exemplo, `http://localhost:11434/v1`) e, opcionalmente, uma chave de API.
 
-| Fornecedor                                                                                               | Como ligar                                                                                                                    |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | Chave de API. Uma subscrição Claude Pro/Max não é um início de sessão na API da Anthropic — para esse plano, use o adaptador Claude Code |
-| OpenAI, Codex, Cursor                                                                                    | Início de sessão OAuth no navegador ou uma chave de API. O Codex é ChatGPT Plus/Pro através do backend Codex Responses, e não um processo CLI lançado |
-| Kimi Code                                                                                                | Apenas OAuth no navegador — um fluxo por código de dispositivo. É um plano de tarifa fixa, por isso não tem preço por token  |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | Chave de API                                                                                                                  |
+Para restringir um fornecedor a um espaço de trabalho, desligue o respetivo interruptor **permitir**.
 
-Verificação: o distintivo da linha passa a «ligado» e, ao expandi-la, são
-listados os modelos que esse fornecedor serve, cada um com o seu preço por
-milhão de tokens e a janela de contexto.
+Atribua um adaptador e um modelo a cada agente em **Definições → Espaço de trabalho → Agentes**. Os preços e as janelas de contexto vêm de [models.dev](https://models.dev) (os modelos não listados continuam a funcionar com preço desconhecido). Os agentes iniciais de novos espaços de trabalho começam sem valor definido e recorrem ao valor predefinido incorporado da Anthropic até serem configurados.
 
-As credenciais dos fornecedores são **globais ao anfitrião**: uma ligação serve todos os espaços de trabalho da instalação. Para substituir uma, termine a sessão ou remova a chave na respetiva linha e volte a ligar.
+## Rodar entre várias contas
 
-### Adicionar um fornecedor personalizado
+Adicione logins extra com **Adicionar conta** (em **Contas do Claude Code**) ou **Adicionar outra conta** (fornecedores OAuth). Quando existirem duas ou mais, escolha uma estratégia de **Rotação**:
 
-Use isto para o Ollama, o LM Studio, o vLLM ou uma implementação privada.
+- **Fixa:** começa sempre pela primeira; as restantes são alternativas.
+- **Rotação circular:** avança a cada despacho.
+- **Um de cada vez:** esgota uma conta antes de passar para a seguinte.
 
-1. Em **Fornecedores e modelos**, em **Fornecedores personalizados**, carregue em
-   **Adicionar fornecedor**
-2. Preencha um **nome**, escolha o **tipo de API** (compatível com OpenAI ou
-   compatível com Anthropic) e indique a **URL base** (por exemplo
-   `http://localhost:11434/v1`)
-3. Adicione uma **chave de API** se o endpoint precisar de uma e, em seguida,
-   carregue em **Adicionar fornecedor**
+Contas esgotadas mostram **sem quota até** a reposição e são ignoradas automaticamente. Substitua a rotação por agente no separador **Contas** (**Voltar às contas da área de trabalho** repõe a herança).
 
-## Escolher um modelo para um agente
+### Contas do Claude Code e compactação
 
-1. Vá a **Definições → Espaço de trabalho → Agentes** e selecione o agente
-2. No separador **Definições**, escolha o **adaptador**
-3. Escolha o **modelo** na lista pendente ao lado
+O Control Center cria diretórios de configuração isolados para cada conta do Claude Code e mostra o comando `claude auth login` a executar no servidor. Em **Compactação**, defina **Compactar automaticamente após** (limite de tokens) e **Compactar conversas inativas** para compactar antes de as caches de prompts expirarem.
 
-Para o adaptador integrado, a lista pendente mostra os modelos de todos os fornecedores ligados, pelo que uma lista pendente vazia significa que ainda não há nada ligado. Os preços e as janelas de contexto vêm do [models.dev](https://models.dev); um modelo que lá não conste continua a funcionar, com um preço desconhecido.
-
-:::note[Um agente sem adaptador é executado no ciclo integrado]
-Os agentes que um novo espaço de trabalho pré-cria não têm adaptador nem modelo. Executam-se em **Control Center (built-in)** com o modelo predefinido da Anthropic, pelo que falham com `No credential for provider "anthropic"` até ligar a Anthropic ou definir o seu adaptador e modelo. A integração inicial define o executor que escolher em cada agente que exista nessa altura; os espaços de trabalho criados mais tarde ficam sem definir.
+:::note[Campos apenas locais]
+Os **Argumentos adicionais** e as **Variáveis de ambiente** de cada adaptador ficam no seu dispositivo e não são enviados para as execuções do servidor. Coloque as credenciais em **Fornecedores de modelos**.
 :::
 
-## Alternar entre várias contas
+### Sintetizador de conteúdo
 
-Associe mais do que uma conta a um executor e o Control Center passa para a seguinte quando uma conta fica sem quota ou quando o seu início de sessão falha.
+O agente **Sintetizador de conteúdo** predefinido escreve títulos de conversas, respostas de `/btw`, documentos `/handoff` e entrevistas de `/goal`. Atribua-lhe um modelo pequeno e rápido, edite a respetiva persona para ajustar o tom e o comprimento, ou elimine-o para desativar essas funcionalidades.
 
-1. Adicione as contas. No caso do Claude Code, carregue em **Adicionar conta** em **Contas do Claude Code** no executor do Claude Code, uma vez por cada início de sessão. Para um fornecedor em que inicie sessão no navegador, carregue em **Adicionar outra conta** na respetiva linha
-2. Com duas ou mais contas, aparece um controlo **Rotação** por baixo delas, com uma linha por conta. Até alterar algo, todas as contas são usadas, pela ordem apresentada. Desmarque uma conta para a deixar de fora, ordene as restantes com **Mover para cima** e **Mover para baixo**, e escolha:
+## Ajustar o contexto das ferramentas e a cache de prompts
 
-| Rotação | Efeito |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Fixada** | Começa sempre pela primeira conta. As outras ficam como alternativa caso esta falhe |
-| **À vez** | Distribui as execuções pelas contas, passando para a seguinte a cada despacho |
-| **Um de cada vez** | Esgota a primeira conta antes de usar a seguinte |
+Para detalhes sobre a razão pela qual os agentes carregam apenas um subconjunto de ferramentas por pedido, veja [Contexto de ferramentas e modo de código](/pt-PT/manual/conceitos/modo-de-codigo/).
 
-Esta é a rotação do espaço de trabalho. Para dar a um agente a sua própria, abra o agente em **Definições → Espaço de trabalho → Agentes** e use o separador **Contas**; herda as contas do espaço de trabalho até alterar algo, e **Voltar às contas da área de trabalho** repõe-nas.
-
-Uma conta que fica sem quota mostra **sem quota até** uma determinada hora e é ignorada até lá. Os títulos, as respostas de `/btw` e as entrevistas de `/goal` usam as mesmas contas que o agente que os escreve.
-
-## Personalizar títulos e resumos
-
-O agente **Content synthesizer** escreve o texto que o Control Center gera em torno de uma conversa: o título, as respostas de `/btw`, os documentos de `/handoff` e a entrevista de objetivo de `/goal`. Executa, de cada vez, uma única conclusão sem ferramentas, com o seu próprio adaptador e modelo, por isso atribua-lhe um modelo pequeno e rápido.
-
-Edite a **persona** dele em **Definições → Espaço de trabalho → Agentes** para mudar a forma como esse texto soa: tamanho dos títulos, idioma, tom e os exemplos que segue. O formato de resposta que cada funcionalidade interpreta (um título numa só linha, as secções do objetivo) é fixo e aplicado depois da sua persona. Apague o agente para desligar estas funcionalidades; ele não é recriado automaticamente.
-
-## Instalar uma CLI de executor
-
-O adaptador integrado não precisa de instalação. Para o Claude Code, instale a
-respetiva CLI **no anfitrião do servidor** com o gestor de pacotes da própria
-ferramenta, por exemplo:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Em seguida, carregue em **Atualizar** no topo da página. Cada linha detetada
-mostra a versão e o caminho resolvidos.
-
-Os inícios de sessão do Claude Code estão listados em **Contas do Claude Code**, no executor do Claude Code. O Control Center cria o diretório de configuração de cada conta no servidor e dá-lhe o comando `claude auth login` para executar aí; nunca inicia sessão por si.
-
-Em **Compactação**, no mesmo executor, **Compactar automaticamente após** define o número de tokens a partir do qual o Claude Code compacta uma conversa (se estiver vazio, usa a predefinição do Claude Code). **Compactar conversas inativas** compacta uma conversa longa pouco antes de a sua cache de prompts expirar, para que retomá-la custe menos; cada compactação usa o seu plano.
-
-:::caution[Argumentos adicionais e variáveis de ambiente ficam neste dispositivo]
-Cada linha de adaptador oferece o campo **Argumentos adicionais** e a caixa de diálogo **Variáveis de ambiente**. Esses valores ficam guardados no seu dispositivo e nunca chegam ao servidor, pelo que as execuções não os usam. Coloque as chaves dos fornecedores na página Fornecedores de modelos, em vez disso.
-:::
-
-## Restringir que fornecedores um espaço de trabalho pode usar
-
-1. Em **Fornecedores e modelos**, desative o interruptor **Permitir** numa linha
-   de fornecedor
-
-Os seus modelos deixam de aparecer no catálogo do espaço de trabalho ativo. Voltar a ligar o interruptor permite-o de novo.
-
-## Resolução de problemas
-
-### Um executor aparece como não encontrado
-
-- Verifique se a CLI está no `PATH` do **anfitrião do servidor**, e não apenas no
-  seu
-- Uma aplicação de ambiente de trabalho lançada pela GUI inicia o seu servidor
-  com um `PATH` mínimo; uma CLI instalada num caminho exclusivo da shell pode
-  ser-lhe invisível
-- Carregue em **Atualizar** depois de instalar
-
-### A lista pendente de modelos está vazia
-
-- O adaptador é o integrado e não há nenhum fornecedor ligado — ligue um em
-  **Fornecedores e modelos**
-- Ou o fornecedor está ligado, mas foi negado pelo interruptor de governação
-  deste espaço de trabalho
-
-### Um modelo é executado, mas o preço aparece como desconhecido
-
-A lista de modelos em tempo real contém o id; o preço e o contexto vêm do
-models.dev. Um modelo totalmente novo, ou um de um fornecedor personalizado,
-ainda não tem entrada no catálogo.
+- **Inspecione o prompt:** clique no indicador de utilização de contexto no cabeçalho de uma conversa → **Ver mais** (ou execute `/context`). Verifique **Definições de ferramentas** / **MCP e ferramentas dinâmicas** (conjunto direto) e **Ferramentas carregadas sob demanda** (índice diferido; vazio quando `--tool-deferral=off`).
+- **Corrija más escolhas de ferramentas:** abra o registo da execução (**Agentes → Registos → Ver**) e pesquise por `[harness] loaded N deferred tool(s)`:
+  - *Nada registado e o agente disse que a ferramenta estava em falta:* problema de prompt — diga-lhe que pesquise a ferramenta.
+  - *Pesquisa registada, nada carregado:* falha na recuperação — acrescente palavras-chave de sinónimos mais ricas à descrição da ferramenta MCP.
+  - *Ferramenta errada escolhida:* as descrições parecem demasiado semelhantes — funda-as ou diferencie-as claramente.
+- **Mantenha as taxas de acerto da cache elevadas:** verifique **Observabilidade → Insights → Taxa de cache**. Evite mudar de modelo ou de esforço de raciocínio a meio de uma conversa, compacte em profundidade em vez de com frequência e mantenha os carimbos temporais fora das instruções estáticas.
 
 ## Guias relacionados
 
-- [Criar e configurar um agente](/pt-PT/manual/guias/criar-agente/)
-- [Diagnosticar um agente](/pt-PT/manual/guias/diagnosticar-agente/)
-- [Gerir custos](/pt-PT/manual/guias/gerir-custos/)
+- [Criar e configurar agentes](/pt-PT/manual/guias/criar-agente/)
+- [Custos, observabilidade e diagnósticos](/pt-PT/manual/guias/gerir-custos/)
+- [Ligar clientes e servidores MCP](/pt-PT/manual/guias/servidor-mcp/)
 
 ## Conceitos relacionados
 
-- [O modelo de agentes](/pt-PT/manual/conceitos/modelo-de-agentes/)
-- [Ciclo de vida do despacho de agentes](/pt-PT/manual/conceitos/ciclo-de-vida-do-despacho/)
+- [Como funcionam os agentes](/pt-PT/manual/conceitos/modelo-de-agentes/)
+- [Contexto de ferramentas e modo de código](/pt-PT/manual/conceitos/modo-de-codigo/)

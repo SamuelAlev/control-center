@@ -1,70 +1,52 @@
 ---
 title: Kirim agen pertama Anda
-description: Buat agen, beri ia space dan tugas, lalu saksikan run-nya mengalir kembali.
+description: Buat agen, kirim tugas di sebuah space, dan periksa run yang selesai.
 slug: id-ID/panduan-pengguna/tutorial/agen-pertama
-sourceHash: 7defc5b85a74e716ede8a8b471a9cf11aad40aa2
+sourceHash: 1a7514ee9c886542a1f7eab1ed261355527d7819
 ---
 
-## Apa yang akan Anda bangun
+import { Steps } from '@astrojs/starlight/components';
 
-Pada akhir tutorial ini, Anda akan memiliki:
+**Yang akan Anda bangun:** agen yang sudah Anda konfigurasi, sebuah space untuk berbicara dengannya, dan satu run yang selesai yang bekerja pada salinan terisolasi dari repositori Anda.
 
-- Agen yang Anda buat dan konfigurasi sendiri
-- Space tempat Anda dan agen tersebut berbicara
-- Satu run yang selesai, dengan pekerjaan agen di worktree terisolasi dan satu baris di log run agen
+**Prasyarat:** [Ruang kerja pertama Anda](/id-ID/panduan-pengguna/tutorial/ruang-kerja-pertama/) sudah selesai, dengan repo terdaftar dan setidaknya satu penyedia model yang terhubung.
 
-Prasyarat: [Ruang kerja pertama Anda](/id-ID/panduan-pengguna/tutorial/ruang-kerja-pertama/) sudah selesai, sehingga ruang kerja ini memiliki repo yang terdaftar dan setidaknya satu penyedia model yang terhubung.
+<Steps>
 
-## Langkah 1: Buat agen
+1. **Buat agen**
 
-1. Buka **Pengaturan → Ruang kerja → Agen**
-2. Klik **Baru**. Agen bernama “Agen tanpa nama” dibuat dan dipilih di roster; Anda mengonfigurasinya di tempat.
-3. Pada tab **Pengaturan**, isi:
-   - **Nama**: sesuatu yang singkat dan mudah diingat, seperti `alice`. Inilah yang Anda ketik setelah `@`.
-   - **Judul**: apa yang dikerjakannya, mis. "Pengembang backend"
-- **Adapter**: `Control Center (built-in)`
-   - **Model**: pilih dari daftar yang disediakan penyedia yang terhubung
-4. Tekan **Simpan perubahan**
+   Buka **Pengaturan → Ruang kerja → Agen** dan klik **Baru**. Pada tab **Pengaturan**, isi:
+   - **Nama:** pengenal singkat yang dipakai setelah `@`, seperti `alice`
+   - **Judul:** mis. `Backend engineer`
+   - **Adapter:** `Control Center (built-in)`
+   - **Model:** model apa pun dari penyedia Anda yang terhubung
 
-**Titik pemeriksaan.** Baris roster menampilkan nama agen Anda dan cincin status yang berongga.
+   Klik **Simpan perubahan**. Agen muncul di roster dengan cincin status berongga.
 
-## Langkah 2: Mulai space
+2. **Buat space**
 
-1. Di bilah sisi, temukan bagian **Ruang** dan klik tombol **+**
-2. Beri nama space itu
-3. Di bawah **Tambah agen**, pilih agen yang baru Anda buat
-4. Di bawah **Repo yang disertakan**, biarkan repo yang sudah Anda daftarkan tetap terpilih
-5. Klik **Buat**
+   Klik **+** di samping **Ruang** di bilah sisi, beri nama space, pilih agen baru Anda di bawah **Tambah agen**, biarkan repo Anda tetap tercentang di bawah **Repo yang disertakan**, lalu klik **Buat**.
 
-Space akan terbuka. Control Center menyiapkan salinan repo untuk space ini, pada cabangnya sendiri. Checkout Anda tidak pernah diubah.
+   Control Center menyiapkan salinan terpisah dari repo, pada cabangnya sendiri. Checkout lokal Anda tidak pernah diubah.
 
-## Langkah 3: Kirim tugas
+3. **Kirim tugas**
 
-Ketik satu tugas kecil yang konkret pada repo yang Anda daftarkan. Sesuatu dengan hasil yang dapat diperiksa paling cocok: tambahkan pengujian, perbaiki lint, ganti nama sebuah simbol.
+   Ketik tugas kecil yang dapat diverifikasi (seperti menambahkan tes, memperbaiki masalah lint, atau mengganti nama simbol) lalu tekan Enter. Dengan hanya satu agen di space, Anda tidak perlu menyebutnya dengan `@`.
 
-Tekan Enter. Dengan satu agen di space, pesan biasa akan membangunkannya; Anda tidak perlu `@`-mention agen itu.
+   Tombol kirim berubah menjadi tombol berhenti selama agen mengalirkan pemikiran, pemanggilan alat, dan suntingannya.
 
-**Titik pemeriksaan.** Tombol kirim composer berubah menjadi tombol berhenti dan balasan agen mulai datang.
+4. **Periksa log run**
 
-## Langkah 4: Saksikan agen bekerja
+   Jika agen mengajukan pertanyaan, jawab langsung di chat. Saat selesai, buka **Pengaturan → Ruang kerja → Agen**, pilih agen Anda, dan buka **Log**.
 
-Percakapan menampilkan run saat berlangsung: penalaran agen, setiap panggilan alat (pembacaan dan penulisan berkas, pencarian, perintah shell) beserta hasilnya, dan ringkasannya.
+   Anda akan melihat satu baris run yang menampilkan status, durasi, waktu mulai dan selesai, serta adapter yang dipakainya. Cincin di roster kini berwarna penuh.
 
-Jika agen menanyakan sesuatu, jawab di percakapan dan ia akan melanjutkan.
+</Steps>
 
-## Langkah 5: Periksa hasilnya
-
-1. Buka **Pengaturan → Ruang kerja → Agen** dan pilih agen Anda
-2. Buka tab **Log**
-
-**Titik pemeriksaan.** Satu baris run, yang menampilkan status, durasi, waktu mulai dan selesai, serta adapter yang dipakainya. Cincin di roster kini berwarna penuh.
-
-Saat Anda menginginkan pekerjaan ini sebagai pull request, minta agen di percakapan yang sama untuk membukanya. Agen akan meminta persetujuan Anda sebelum mendorong dan sekali lagi sebelum membuka pull request.
+Ingin hasil ini menjadi pull request? Minta agen di chat yang sama. Agen akan meminta persetujuan Anda sebelum mendorong dan sekali lagi sebelum membuka pull request.
 
 ## Rekap
 
-Anda membuat agen, mengonfigurasi adapter dan modelnya, memberinya space dan tugas, lalu menyaksikan run sungguhan selesai di worktree yang terisolasi tanpa menyentuh checkout Anda.
+Anda telah membuat agen, memberinya space dan tugas nyata, dan memastikan ia berjalan dengan aman di salinan repositori Anda sendiri.
 
-**Berikutnya:** [Tinjau pull request pertama Anda](/id-ID/panduan-pengguna/tutorial/pr-pertama/) untuk mempelajari alur kerja tinjauan.
-
-Untuk selengkapnya tentang agen: [Model agen](/id-ID/panduan-pengguna/konsep/model-agen/). Untuk detail pengiriman: [Siklus hidup pengiriman agen](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/).
+**Berikutnya:** [Tinjau pull request pertama Anda](/id-ID/panduan-pengguna/tutorial/pr-pertama/) untuk memeriksa diff, berkomentar, dan menggabungkan. Untuk latar belakang lebih lanjut, lihat [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/).

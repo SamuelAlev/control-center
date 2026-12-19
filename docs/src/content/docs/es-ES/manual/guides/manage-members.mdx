@@ -1,67 +1,50 @@
 ---
-title: Invitar y gestionar miembros
-description: Invita a personas a un espacio de trabajo, define su rol y su acceso a repositorios, transfiere la propiedad y elimina a un miembro.
+title: Miembros y acceso al espacio de trabajo
+description: Invita a compañeros, define roles y acceso por repositorio, transfiere la propiedad, elimina miembros y personaliza la identidad de tu espacio de trabajo.
 slug: es-ES/manual/guias/gestionar-miembros
-sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+sourceHash: a69336659a532bf727ae089631f1053dcf9a6e50
 ---
 
-Necesitas ser administrador del espacio de trabajo para todo lo de esta página excepto **Perfil e identidad**. Los miembros están en **Ajustes → Espacio de trabajo → Miembros**.
+Gestiona a las personas en **Ajustes → Espacio de trabajo → Miembros** (requiere ser administrador del espacio de trabajo, salvo en **Perfil e identidad**).
 
-## Invitar a alguien
+## Invitar a un compañero
 
-1. Abre **Ajustes → Espacio de trabajo → Miembros** y haz clic en **Invitar miembro**.
-2. Elige un **Rol**: **Miembro**, **Admin**, **Observador** o **Invitado**.
-3. Elige cuándo **Caduca en**: **1 día**, **7 días** o **30 días**.
-4. En **Acceso a repositorios**, marca cada repositorio que quieras compartir y elige **Lectura**, **Revisar** o **Escribir**. Los repositorios que dejes sin marcar permanecerán ocultos para ellos.
-5. Haz clic en **Crear invitación**.
-6. Envía el **Enlace de invitación** o el **Código de un solo uso**, o deja que escaneen el código QR. El código solo se muestra una vez.
+1. Haz clic en **Invitar miembro**.
+2. Elige un **Rol** (`Member`, `Admin`, `Viewer` o `Guest`) y una caducidad (`1 day`, `7 days` o `30 days`).
+3. En **Acceso a repositorios**, marca cada repositorio que quieras compartir y elige **Lectura**, **Revisar** o **Escribir** (los repositorios sin marcar permanecen ocultos).
+4. Haz clic en **Crear invitación** y comparte el **Enlace de invitación**, el **Código de invitación** de un solo uso (se muestra una vez) o el código QR.
 
-La persona abre el enlace, o pega el código en **Código de invitación** cuando se conecta a tu servidor. Así se crea su cuenta y se vincula su dispositivo.
+Al canjear la invitación se crea su cuenta y se vincula su dispositivo. Gestiona o **Revocar** las invitaciones abiertas debajo de la lista de miembros. Si ves **La invitación apunta a una dirección local**, expón primero el servidor (consulta [Aloja un servidor y workers de flota](/es-ES/manual/guias/ejecutar-servidor-headless/)).
 
-Si el diálogo dice **La invitación apunta a una dirección local**, las personas de otras máquinas todavía no pueden llegar a tu servidor. Consulta [Asegúrate de que el servidor sea accesible](/es-ES/manual/guias/conectar-servidor-remoto/#asegúrate-de-que-se-puede-acceder-al-servidor).
+## Roles y acceso a repositorios
 
-Las invitaciones siguen listadas bajo la lista de miembros con su estado. **Revocar** cancela una invitación abierta.
+Cambia los roles o haz clic en **Acceso a repositorios** en la fila de cualquier miembro:
 
-## Cambiar un rol o el acceso a repositorios
-
-En la fila de un miembro, elige un nuevo rol en el menú de roles, o haz clic en **Acceso a repositorios** para definir su nivel por repositorio.
-
-| Rol      | Puede                                                                                                                        |
+| Rol | Puede |
 | --- | --- |
-| **Responsable** | Todo, incluido eliminar el espacio de trabajo. Uno por espacio de trabajo. |
-| **Admin** | Gestiona miembros, invitaciones, ajustes y operaciones destructivas. |
-| **Miembro** | Trabajo diario: mensajes, tickets, ejecuciones de agentes. |
-| **Observador**, **Invitado** | Solo lectura. Los archivos que parecen secretos, como `.env`, les quedan ocultos. |
+| **Responsable** | Todo, incluido eliminar el espacio de trabajo (uno por espacio de trabajo) |
+| **Admin** | Gestiona miembros, invitaciones, ajustes y acciones destructivas |
+| **Miembro** | Trabajo diario: chat, tickets, ejecuciones de agentes |
+| **Observador / Invitado** | Solo lectura; los archivos con aspecto de secreto (`.env`, etc.) quedan ocultos |
 
-Solo el responsable puede cambiar el rol de otro admin. Una concesión de repositorio solo abre el código si la cuenta de alojamiento de código del propio miembro también puede leer el repositorio. Si no puede, la concesión se guarda con un aviso, como «Guardado. Su cuenta de GitHub todavía no puede leer este repositorio, así que permanece oculto para ellos.». Consulta [Autorización](/es-ES/manual/conceptos/autorizacion/#el-código-sigue-a-la-forja).
+Solo el propietario puede cambiar el rol de otro administrador. Una concesión de repositorio abre el código solo si la cuenta del host de código del propio miembro también puede leer ese repositorio en GitHub/GitLab/Bitbucket.
 
-## Transferir la propiedad
+## Transferir la propiedad o eliminar a un miembro
 
-El responsable entrega el espacio de trabajo a un admin existente: primero hazlo **Admin**, y luego haz clic en **Transferir la propiedad** en su fila y confirma. Tú pasas a ser admin.
+- **Transferir la propiedad:** asciende a un miembro existente a **Admin** y luego haz clic en **Transferir la propiedad** en su fila (pasarás a ser administrador).
+- **Eliminar a un miembro:** haz clic en **Quitar**. El acceso se revoca de inmediato, las ejecuciones activas se detienen, las reactivaciones pendientes se cancelan, los objetivos se pausan y los mensajes de dirección en cola se eliminan. Si es el único propietario de algún documento, elige primero un **Nuevo propietario**. Solo el propietario puede eliminar a un administrador; el propietario debe transferir la propiedad antes de salir.
 
-## Eliminar a un miembro
+## Perfil del espacio de trabajo e identidad
 
-Haz clic en **Quitar** en su fila y confirma. Pierde el acceso de inmediato, junto con sus concesiones de repositorio. En este espacio de trabajo:
-
-- se detienen las ejecuciones que actúan en su nombre,
-- se cancelan sus activaciones pendientes y se pausan sus objetivos activos,
-- se eliminan sus mensajes de dirección en cola.
-
-Si son el único responsable de algún documento, el diálogo te pide que elijas un **Nuevo propietario** para ellos; sin uno, la eliminación se rechaza.
-
-No se puede eliminar al responsable (transfiere antes la propiedad), y solo el responsable puede eliminar a un admin.
-
-## Define tu perfil para este espacio de trabajo
-
-**Ajustes → Espacio de trabajo → Perfil e identidad** contiene tu **Nombre visible**, tu **Correo electrónico**, tu **Nombre de autor de git** y tu **Correo de autor de git** en este espacio de trabajo. Los campos vacíos usan los valores de tu cuenta. El autor de git se usa en tus commits solo cuando tu inicio de sesión en el proveedor de código no aporta una dirección verificada.
+Abre **Ajustes → Espacio de trabajo → Perfil e identidad** para sobrescribir tu **Nombre visible**, **Correo electrónico**, **Nombre de autor de git** y **Correo de autor de git** en este espacio de trabajo (los campos vacíos usan los valores de tu cuenta; el autor de git solo se usa cuando tu host de código no aporta una dirección verificada).
 
 ## Guías relacionadas
 
-- [Emparejar un dispositivo](/es-ES/manual/guias/emparejar-dispositivo/)
-- [Añadir repos a un espacio de trabajo](/es-ES/manual/guias/anadir-repos/)
-- [Escribir documentos y lienzos](/es-ES/manual/guias/documentos/)
+- [Añadir repositorios y buscar código](/es-ES/manual/guias/anadir-repos/)
+- [App de teléfono y emparejamiento de dispositivos](/es-ES/manual/guias/emparejar-dispositivo/)
+- [Inicio de sesión único (SSO y SCIM)](/es-ES/manual/guias/sso-oidc/)
 
 ## Conceptos relacionados
 
-- [Autorización](/es-ES/manual/conceptos/autorizacion/)
-- [Multiusuario](/es-ES/manual/conceptos/multijugador/)
+- [Permisos, roles y SSO](/es-ES/manual/conceptos/autorizacion/)
+- [Espacios de trabajo y multijugador](/es-ES/manual/conceptos/espacios-de-trabajo/)

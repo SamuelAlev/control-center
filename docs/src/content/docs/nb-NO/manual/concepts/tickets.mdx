@@ -1,59 +1,50 @@
 ---
-title: Saker og delegering
-description: Hvorfor en sak sporer arbeid uten å sende det ut, hvordan delegering er beskyttet, og hva leverandørspeilet eier og ikke eier.
+title: Saker, pipelines og orkestrering
+description: Hvordan arbeid flyter fra enkeltstående saker og beskyttet agentdelegering til repeterbare DAG-pipelines og godkjente orkestreringer for hele teamet.
 slug: nb-NO/handbok/konsepter/saker
-sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
+sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
 ---
 
-En sak er arbeidsenheten Control Center sporer: en tittel, en beskrivelse, en status, en eier og en plass i et tre. Den er ikke det agentene utfører arbeid mot: agentarbeid lever i samtaler, og den strukturerte utdataen fra en kjøring ligger i kjøreloggen.
+Control Center tilbyr tre måter å organisere arbeid på, avhengig av hvor tydelige stegene er:
 
-## Tildeling registrerer eierskap; den sender ikke ut noe
+| Når du vil …                                      | Bruk                                                       |
+| --- | --- |
+| Følg én oppgave, eller gi den til én agent | **Saker** (og meldinger i et område) |
+| Kjør en prosess du allerede kjenner, på samme måte hver gang | **Pipelines** |
+| Formuler et stort mål og la teamet foreslå planen | **Orkestrering** |
 
-Å tildele en sak til en agent skriver hvem som eier den og publiserer en **Sak tildelt** [domenehendelse](/nb-NO/handbok/referanse/domenehendelser/#saker). Den starter ingen kjøring. Hvis du vil at en bestemt agent skal jobbe med en sak, ber du den i en samtale, eller et pipeline-steg sender den av sted, eller en annen agent delegerer til den.
+## Saker og delegering
 
-To ting reagerer på en tildeling. En sak tildelt et **team** vekker teamets leder med medlemslisten, slik at lederen kan gi arbeidet til et medlem. Og enhver pipeline med en **Sak tildelt**-utløser starter.
+En **sak** registrerer arbeid (tittel, status, eier, prioritet, lenker, hierarki), ikke utførelse. Å tildele en sak til en agent registrerer eierskap uten å starte en kjøring. (Å tildele til et **team** vekker lederen, og en **Sak tildelt**-utløser i pipeline kan starte automatisk.)
 
-## Speil og overlegg
+- **Speil + overlegg:** for synkroniserte sakssystemer som Linear eier leverandøren *speilet* (tittel, beskrivelse, prioritet, status, etiketter, URL); Control Center eier *overlegget* (tildeling, delegering, områdelenke, forelder, prosjekt, koblede PR-er). Sletting er bare lokal, så synkroniserte saker kan dukke opp igjen ved neste synkronisering.
+- **Livssyklusrammer:** agenter må følge `backlog → open → inProgress → inReview → done` (pluss `blocked`, `failed`, `cancelled`). Mennesker kan velge en hvilken som helst status fritt, også gjenåpne ferdige saker.
+- **Beskyttet delegering:** `delegate_task`, `delegate_ticket` og `ask_agent` kjører sjekker på serversiden: maks kjededybde **3**, ingen sykluser, delegeringsautonomi ≤ delegerendes autonomi, og felles budsjettramme. Når en barnesak avsluttes, vekkes den delegerende agenten.
 
-En sak kan være rent lokal eller støttet av et eksternt oppfølgingssystem som Linear, og den bærer begge på én rad.
+## Pipelines (repeterbare arbeidsflyter)
 
-**Speilet** (tittel, beskrivelse, prioritet, etiketter, status og sporingssystemets egen nøkkel og URL) hører til sporingssystemet når saken er ekstern, og en oppdatering skriver det om. **Overlegget** (tildeling, delegering, områdekobling, forelder, prosjekt, koblede PR-er) er bare i Control Center: sporingssystemet vet ingenting om det, og en oppdatering berører det aldri. Den delingen er det som gjør det trygt å synkronisere i det hele tatt.
+En **pipeline** er en lagret graf av steg; en **kjøring** er én utførelse med delt tilstand, kostnader og mulighet til å gjenoppta etter serveromstarter.
 
-Control Center-saken er primær når det gjelder sletting: å slette en sak er **kun lokalt**, så en leverandørstøttet sak du sletter, kan dukke opp igjen ved neste synkronisering.
+- **Stegtype kontra innhold:** *typen* styrer planleggingen (etter at alle har lykkes, etter at alle er ferdige, eller på en rutergren); *innholdet* er arbeidet (agentprompt, bash-skript, PR-kommentar, godkjenningsport, mål).
+- **Rom og tilstand:** et steg med **Open conversation** oppretter en delt checkout for nedstrøms agentsteg (hvert steg får sin egen navngitte samtale). Steg sender data gjennom en delt tilstandspose via `{{key}}`-plassholdere og reduserere, i stedet for å kalle hverandre direkte.
+- **Utløsere:** manuell, tidsplan, webhook eller 24 domenehendelser. Ikke-manuelle utløsere kjører uten en person (så å aktivere dem krever vanligvis en arbeidsområdeadministrator). Åtte av de 14 innebygde pipelinene leveres deaktivert. **Det er pipeline-bryteren, ikke utløseren, som slår dem på.**
+- **Innebygde:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` og `skill_analysis` er alltid på; `workspace_backup` er på som standard; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` og `pr_digest` leveres av.
+- **Feilsikringer:** steg som har vært suspendert i over 24 t (unntatt orkestreringsgodkjenninger og mål), og ikke-idempotente steg avbrutt av en omstart, feiler i stedet for å kjøre på nytt blindt. Forsøk bruker lineær eller eksponentiell backoff før `continueOnFail` gjelder.
 
-## Livssyklusgrafen binder agenter, ikke deg
+## Orkestrering (planlegg én gang, kjør deterministisk)
 
-Statussene går `backlog → open → inProgress → inReview → done`, med `blocked`
-som en sideløkke og `failed` / `cancelled` som de andre sluttilstandene.
+Når du gir en orkestrerer (vanligvis `ceo`) et stort mål, returnerer den et strukturert forslag: omformulert **mål**, **roller** (eksisterende eller nyansatte), **delsak-DAG**, valgfri **research/diskusjon**, **syntese** og et **budsjett**, forankret i en forelder-sak og et delt område.
 
-Overgangsgrafen håndheves bare for agenter og automatisering, så en forvirret agent ikke kan føre en sak bakover ut av en sluttilstand. En person kan flytte en sak til enhver status velgeren lister, inkludert å gjenåpne en fullført sak. Grafen er et sikkerhetsnett for automatisering, ikke en regel for hvordan arbeidet får gå. Se [Sakens livssyklus](/nb-NO/handbok/referanse/livssyklus-for-saker/).
+- **Agenter planlegger, mennesker godkjenner:** det finnes ingen agentverktøy for å godkjenne en plan. Når den er godkjent i Plan Studio, gjør en deterministisk funksjon den om til en ekte pipeline (null LLM-kall), ansetter nye roller i et **team**, legger forelder-saken under et **prosjekt**, og starter kjøringen på dine vegne.
+- **Budsjetttak:** før hvert nye steg sjekker serveren forbruket mot budsjettet. Ved taket stopper kjøringen (steg som kjører, fullføres) til den som ba om kjøringen klikker **Øk grensen**.
 
-## Beskyttet delegering
+## Relaterte veiledninger
 
-Delegering er der en agent oppretter arbeid for en annen agent, og det er stedet privilegier kan lekke, så beskyttelsene kjører på serveren, ikke i promptinstruksjoner. Hver overlevering (`delegate_task`, `delegate_ticket`, `ask_agent`) går gjennom de samme sjekkene før noe opprettes:
+- [Saker og prosjekter](/nb-NO/handbok/slik-gjor-du/administrer-saker/)
+- [Pipelines og utløsere](/nb-NO/handbok/slik-gjor-du/opprett-pipeline/)
+- [Planmodus og Plan Studio](/nb-NO/handbok/slik-gjor-du/plan-studio/)
 
-- **Dybde**: en kjede dypere enn 3 agenter avvises
-- **Syklus**: en overlevering tilbake til en agent som allerede er i kjeden, eller til en som venter på delegeren, avvises
-- **Autonomitak**: delegatens autonomi i området må ikke overstige den delegerende agentens
-- **Budsjettramme**: delegering bruker den delegerende agentens gjenværende hard-stopp-budsjett og kan ikke opprette mer
+## Beslektede konsepter
 
-En avvisning når den delegerende agenten sammen med årsaken. Når en delegert sak fullføres, mislykkes eller kanselleres, vekkes agenten som delegerte den, i samtalen den delegerte fra.
-
-## Hierarki, koblinger og prosjekter
-
-En sak kan ha en forelder og underoppgaver, og kan blokkere, være relatert til eller duplisere en annen sak. Sletter du en forelder, blir underoppgavene værende som toppnivåsaker.
-
-Et **prosjekt** er en gruppering av saker innenfor ett arbeidsområde, mot et
-felles mål. Prosjekter finnes bare i Control Center og synkroniseres aldri til
-en ekstern leverandør.
-
-## Se også
-
-- [Pipelines og automatisering](/nb-NO/handbok/konsepter/pipelines/): sakshendelser kan utløse en pipeline
-- [Orkestrering](/nb-NO/handbok/konsepter/orkestrering/): hvor en DAG av undersaker kommer fra
-- [Agentmodellen](/nb-NO/handbok/konsepter/agentmodell/): hvem en sak er tildelt
-- [Domenehendelser](/nb-NO/handbok/referanse/domenehendelser/#saker): hendelsene i sakslivssyklusen
-- [Livssyklus for saker](/nb-NO/handbok/referanse/livssyklus-for-saker/): statuser, felt, overganger, relasjoner
-- [Opprett og administrer saker](/nb-NO/handbok/slik-gjor-du/administrer-saker/)
-- [Deleger arbeid til agenter](/nb-NO/handbok/slik-gjor-du/deleger-saker/)
-- [Organiser arbeid med prosjekter](/nb-NO/handbok/slik-gjor-du/prosjekter/)
+- [Slik fungerer agenter](/nb-NO/handbok/konsepter/agentmodell/)
+- [Referanse for pipeline-steg og domenehendelser](/nb-NO/handbok/referanse/pipeline-steg/)

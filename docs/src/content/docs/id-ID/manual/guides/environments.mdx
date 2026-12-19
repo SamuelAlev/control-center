@@ -1,26 +1,21 @@
 ---
-title: Menyiapkan lingkungan
-description: Beri setiap space dan pull request stack berjalannya sendiri, dengan compose, CLI kustom, proses yang diawasi, atau aplikasi desktop.
+title: Lingkungan pengembangan dan port lokal
+description: Tentukan stack yang berjalan untuk setiap space dan pull request, dan teruskan port terminal ke mesin Anda, browser, Android, atau domain pengembangan.
 slug: id-ID/panduan-pengguna/panduan-praktis/lingkungan
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-**Lingkungan** adalah stack berjalan milik satu space: layanan yang dibutuhkan sebuah branch, terisolasi dari semua space lain, terlihat di bilah sisi, dan dapat dijangkau agen. Pull request juga mendapatkannya, karena PR sudah memiliki space sendiri.
+Sebuah **lingkungan** memberi setiap space (dan pull request) layanan, server pengembangan, tugas, atau aplikasi desktop yang berjalan sendiri. Untuk server pengembangan ad-hoc yang dimulai di terminal, **port forwarding** mengeksposnya ke mesin Anda, browser terisolasi, emulator Android, atau LAN tanpa bentrok.
 
-Admin ruang kerja menulis **definisi** satu kali. Anggota lalu menekan **Mulai** di bagian **Lingkungan** pada bilah sisi space atau PR. Definisi disimpan di basis data ruang kerja, sehingga branch fitur tidak pernah mengubah apa yang dijalankan Control Center, meskipun alat tetap menjalankan kode branch tersebut.
+Setiap kolom definisi dan batas ada di [Lingkungan dan rig](/id-ID/panduan-pengguna/referensi/lingkungan/).
 
-Setiap kolom, jenis komponen, dan batas ada di [referensi definisi lingkungan](/id-ID/panduan-pengguna/referensi/lingkungan/).
+## Siapkan definisi lingkungan
 
-## Sebelum memulai
+Admin ruang kerja menulis definisi sekali (pemilik server harus menyimpan atau menyetujui definisi yang berjalan di host; admin dapat menyimpan definisi khusus VM).
 
-- Menulis definisi membutuhkan admin ruang kerja. Definisi yang menjalankan apa pun di host server (penempatan di host, pemeriksaan yang menjalankan perintah, atau tugas `provision` atau `archive`) hanya dapat disimpan atau disetujui oleh [pemilik server](/id-ID/panduan-pengguna/konsep/otorisasi/#pemilik-server). Admin dapat menyimpan definisi yang sepenuhnya berjalan di VM.
-- Memulai, menghentikan, atau memulai ulang lingkungan memerlukan akses tulis ke setiap repositori di ruang.
-
-## Membuat definisi
-
-1. Buka **Pengaturan → Ruang kerja → Lingkungan**, atau klik **Siapkan lingkungan** di bagian **Lingkungan** pada ruang yang belum memilikinya.
-2. Klik **Definisi baru**, lalu **Definisi kosong** atau **Draf dari repo**. Draf memindai repo untuk file compose, `Procfile`, dan skrip `package.json`, lalu Anda meninjau hasilnya.
-3. Isi formulir, atau gunakan tab **JSON**. Repo compose biasa hanya memerlukan sebanyak ini:
+1. Buka **Pengaturan → Ruang kerja → Lingkungan** (atau klik **Siapkan lingkungan** di sidebar space).
+2. Klik **Definisi baru** → **Definisi kosong** atau **Draf dari repo** (memindai otomatis file compose, `Procfile`, dan skrip `package.json`).
+3. Edit formulir atau tab **JSON**. Definisi compose minimal terlihat seperti ini:
 
    ```jsonc
    {
@@ -31,70 +26,51 @@ Setiap kolom, jenis komponen, dan batas ada di [referensi definisi lingkungan](/
    }
    ```
 
-   Semua hal lain memiliki nilai default: file compose ditemukan, setiap layanan berjalan, port ditetapkan, endpoint HTTP dideteksi, dan lingkungan diberi nama sesuai branch. Referensi memuat [contoh](/id-ID/panduan-pengguna/referensi/lingkungan/#contoh) untuk alat CLI, monorepo pnpm, dan aplikasi desktop.
-4. Simpan. Kolom yang tidak dapat diterima editor akan dicantumkan di bawah **Perbaiki ini sebelum menyimpan**, beserta jalurnya.
-5. Klik **Jalankan pengujian**. Ini memulai lingkungan sekali pakai, menunggu hingga siap, lalu menghancurkannya.
+4. Klik **Simpan**, lalu **Jalankan pengujian** untuk memulai, memverifikasi, dan membongkar salinan sekali pakai.
 
-Untuk menyimpan definisi di repo, gunakan **Tautkan file repo**, ikat setiap peran file ke repositori ruang kerja di bawah **Peran dalam file ini**, lalu klik **Tautkan dan setujui**. Control Center membaca file hanya dari branch default dan hanya menjalankan versi yang disetujui. Versi yang lebih baru menampilkan **Pembaruan tersedia** dan tidak mengubah apa pun hingga seseorang mengklik **Setujui versi ini**. **Penggantian ruang kerja** mengubah pengikatan peran atau kolom lain untuk ruang kerja ini; teks file itu sendiri hanya-baca di sana.
+**Simpan definisi di repo Anda:** klik **Tautkan file repo**, ikat setiap peran file ke repo ruang kerja di bawah **Peran dalam file ini**, lalu klik **Tautkan dan setujui**. Control Center hanya membaca branch default dan hanya menjalankan versi yang disetujui hingga seseorang mengklik **Setujui versi ini**.
 
-### Setujui definisi yang berjalan di server
-
-Definisi yang berjalan di host menunggu hingga pemilik server saat ini menyimpan atau menyetujuinya. Sampai saat itu, anggota melihat pesan bahwa pemilik server belum menyetujui lingkungan ini, sehingga lingkungan tidak dapat berjalan di server ini. Sebagai pemilik server, Anda melihat keterangan bahwa lingkungan ini berjalan di server dan dapat disetujui agar bisa dimulai, di bawah barisnya, dengan **Setujui**, dan **Tinjau dan setujui** pada lingkungan yang ditahan.
-
-Admin ruang kerja yang menyimpan definisi seperti itu ditolak dengan pesan bahwa hanya pemilik server yang dapat menyimpan atau menyetujui lingkungan yang berjalan di host server, sedangkan admin ruang kerja dapat menggunakan lingkungan yang berjalan di rig.
+:::note[Persetujuan host, fork, dan VM]
+- **Eksekusi host:** definisi yang berjalan di host server menunggu hingga **pemilik server** saat ini mengklik **Setujui**.
+- **Fork PR:** definisi `compose` + `task` menjalankan fork di microVM secara default; yang lain memerlukan persetujuan admin per start (atur `policy.forkPrs` untuk menimpanya atau `deny`).
+- **Penempatan VM:** atur `"placement": "rig"` (atau **Penempatan → Dalam VM**) untuk tumpukan `compose` + `task` tanpa akses Docker host sama sekali (hanya registri publik).
+:::
 
 ## Mulai dan gunakan lingkungan
 
-1. Di ruang atau PR, buka bagian **Lingkungan** di sidebar dan klik **Mulai**. Jika definisinya memiliki opsi, pilih opsinya di formulir.
-2. Amati komponen yang mulai berjalan. Komponen yang membutuhkan Anda menampilkan **Perlu tindakan** (lihat di bawah).
-3. Buka endpoint dengan **Buka di tab**, **Salin URL**, atau **Buka di Browser (VM)**. URL terlihat seperti `http://web--fix-login--shop.localhost:7355` dan tidak memerlukan entri hosts.
-4. Bekerja dengan komponen dari barisnya: **Log** membuka log-nya di tab, **Mulai ulang** memulai ulang, **Terbuka** membuka terminal sebuah proses, **Jalankan** menjalankan tugas, dan **Exec** menjalankan perintah di sebuah layanan.
-5. Klik **Berhenti** saat Anda selesai, atau **Hancurkan** untuk menghapus lingkungan beserta datanya. **Tindakan lingkungan lainnya** juga memiliki **Segarkan**, **Atur ulang data** dan, untuk admin, **Edit definisi**.
+Di sidebar space atau PR, buka **Lingkungan** lalu klik **Mulai** (memerlukan akses tulis ke repo space).
 
-Lingkungan yang menganggur berhenti setelah 4 jam secara default. Setiap terminal ruang mendapatkan port dan URL lingkungan sebagai variabel `CC_ENV_*`.
+- Endpoint mendapatkan URL `*.localhost` otomatis (seperti `http://web--fix-login--shop.localhost:7355`) dengan **Buka di tab**, **Salin URL**, dan **Buka di Browser (VM)**.
+- Tindakan per komponen: **Log**, **Mulai ulang**, **Terbuka** (terminal), **Jalankan** (tugas), dan **Exec**.
+- Klik **Berhenti** atau **Hancurkan** jika sudah selesai (**Tindakan lingkungan lainnya** memiliki **Segarkan**, **Atur ulang data**, dan **Edit definisi**). Lingkungan yang menganggur berhenti otomatis setelah 4 jam secara default.
+- Terminal menerima variabel port/URL `CC_ENV_*`. Agen menggunakan `cc-env` / tool `environment_*` (perintah host berada di bawah pagar **Jalankan perintah di host**).
+- **Perlu tindakan:** jika sebuah tool memerlukan jawaban pengaturan, sign-in, atau Docker, ikuti perintah terminal atau klik **Coba lagi**. Start oleh agen tidak pernah membuka terminal interaktif.
 
-### Saat muncul Perlu tindakan
+### Skrip pengaturan dan aplikasi desktop
 
-Alat itu sedang menunggu seseorang, bukan rusak:
+- Tambahkan `task` dengan `"when": ["provision"]` atau `["archive"]` untuk menjalankan pengaturan dan pembongkaran pada setiap worktree (bahkan tanpa memulai lingkungan). Task `provision` yang gagal menggagalkan pengaturan space.
+- Tambahkan komponen `app` yang mengarah langsung ke biner desktop yang sudah dibangun (bukan `open -a`; berikan izin **Perekaman Layar** dan **Aksesibilitas** macOS sekali saja; tidak didukung di Windows). Gunakan **Luncurkan** atau **Bangun ulang & luncurkan ulang**; agen menjalankannya melalui `app_use`.
 
-- **Ini perlu disiapkan di server**: alat memerlukan jawaban, seperti kata sandi `sudo`. Jika definisinya mengizinkan, tab terminal **Penyiapan lingkungan** terbuka bagi siapa pun yang menekan **Mulai**; jawab di sana dan proses start berlanjut. Jika tidak, klik **Jalankan di terminal**, jalankan perintahnya, lalu **Coba lagi**.
-- **Anda perlu masuk**: jalankan perintah masuk yang ditampilkan alat, lalu **Coba lagi**.
-- **Ada yang dibutuhkan ini tidak tersedia**: mulai apa yang kurang, misalnya Docker, lalu **Coba lagi**.
+## Teruskan port dari terminal
 
-Start yang dibuat oleh agen tidak pernah membuka terminal; ia menunggu Anda.
+Saat Anda memulai server pengembangan (`pnpm dev`, `python -m http.server 8000`) di dalam **Terminal (VM)** space atau terminal host, ikon plug di sudut kanan atas terminal akan mendapat titik. Klik ikon itu untuk mengelola port yang diteruskan khusus space (`3000 → 3000`: port tamu di kiri, port lokal di kanan).
 
-## Jalankan skrip penyiapan repositori
+- **Komputer ini:** klik **Salin URL lokal** (`http://localhost:<right-hand port>`, hanya loopback).
+- **Browser (VM):** buka `localhost:<left-hand port>` (atau port kanan yang dipetakan ulang) dalam percakapan yang sama. Jangan pernah mengikat `--host` atau IP LAN untuk browser VM.
+- **Emulator Android:** membuka tab **Android** space secara otomatis menjalankan `adb reverse` untuk port itu (berpindah space mengarahkan ulang emulator bersama). iOS Simulator berbagi loopback Mac secara langsung.
+- **Jaringan lokal:** `…` → **Bagikan di jaringan lokal** mengeksposnya sebagai `<server-ip>:<random port>` (**Hanya lokal** untuk membatalkan).
+- **Domain dev HTTPS:** `…` → **Atur domain browser (.test)** memetakan nama `.test` atau `.localhost` yang unik di dalam Browser (VM) dengan sertifikat valid (`https://myapp.test`).
+- **Teruskan manual & otomatis:** matikan **Teruskan port otomatis** atau klik **Tambah port** untuk mempertahankan pemetaan tetap antar restart.
 
-Untuk menjalankan penyiapan dan pembersihan dengan setiap worktree sebuah repo, bahkan di ruang yang tidak ada yang memulai lingkungan, tambahkan `task` dengan `"when": ["provision"]` atau `["archive"]`. Definisi yang hanya berisi tugas seperti itu tidak memerlukan peran jangkar. Tugas `provision` yang gagal membuat penyiapan ruang gagal. Lihat [tugas worktree](/id-ID/panduan-pengguna/referensi/lingkungan/#pemicu-tugas).
-
-## Biarkan agen menggunakannya
-
-Agen di ruang dapat memeriksa, memulai, dan menghentikan lingkungannya, membaca log, dan menjalankan tugas melalui `cc-env` atau alat `environment_*`. Mereka hanya bertindak atas lingkungan ruang mereka sendiri dan tidak pernah mendapatkan socket Docker. Perintah yang berjalan di host termasuk **Jalankan perintah di host** dalam [pagar pengaman](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/), yang meminta persetujuan terlebih dahulu secara default. Beri tahu agen agar membaca endpoint dari `environment_status` daripada menebak URL.
-
-## Jalankan pull request dari fork
-
-Kode sebuah fork tidak tepercaya. Secara default, definisi yang hanya berisi komponen `compose` dan `task` menjalankan stack fork di microVM tanpa prompt, dan definisi lainnya memerlukan admin untuk setiap start. Atur `policy.forkPrs` untuk mengubahnya, atau ke `deny` untuk menolak fork. [Pull request dari fork](/id-ID/panduan-pengguna/referensi/lingkungan/#pull-request-dari-fork) mencantumkan apa yang berubah untuk fork.
-
-## Jalankan stack di VM
-
-Atur `"placement": "rig"` (**Penempatan → Dalam VM** di formulir) untuk menjalankan definisi yang hanya berisi komponen `compose` dan `task` di microVM khusus untuk setiap ruang, tanpa socket Docker host. Guest berarsitektur arm64 pada Apple Silicon, dan image harus berasal dari registry publik. Lihat [Penempatan rig](/id-ID/panduan-pengguna/referensi/lingkungan/#penempatan-rig).
-
-## Jalankan aplikasi desktop
-
-1. Tambahkan komponen `app` yang `command`-nya adalah binary hasil build. Luncurkan secara langsung: dengan `open -a`, aplikasi ditampilkan gagal tepat setelah diluncurkan.
-2. Pada server macOS, berikan Control Center izin **Perekaman Layar** dan **Aksesibilitas** satu kali di Pengaturan Sistem. Server memerlukan sesi GUI; aplikasi desktop tidak berjalan di Windows.
-3. Klik **Luncurkan** pada baris aplikasi. **Bangun ulang & luncurkan ulang** menjalankan tugas `prepare` miliknya dan aplikasi lagi.
-
-Agen mengendalikan jendela aplikasi dengan `app_use`, yang hanya menjangkau proses lingkungan ini. Peluncuran oleh agen meminta persetujuan terlebih dahulu secara default, dan input agen berhenti selama seseorang memegang kendali.
+Mengubah port yang diteruskan membutuhkan akses tulis ke repo space. Anggota hanya-baca tetap dapat melihatnya.
 
 ## Panduan terkait
 
-- [Gunakan space](/id-ID/panduan-pengguna/panduan-praktis/space/)
-- [Teruskan port dari terminal](/id-ID/panduan-pengguna/panduan-praktis/port-vm/)
-- [Berikan agen mesin untuk menguji](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/)
-- [Konfigurasi pagar pengaman](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)
+- [Uji di mesin sekali pakai (rig)](/id-ID/panduan-pengguna/panduan-praktis/gunakan-rigs/)
+- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
+- [Guardrail dan kebijakan sandbox](/id-ID/panduan-pengguna/panduan-praktis/konfigurasi-pagar-pengaman/)
 
 ## Konsep terkait
 
-- [Otorisasi](/id-ID/panduan-pengguna/konsep/otorisasi/): siapa yang dapat menyimpan, menyetujui, dan memulai
-- [Rig dan enclosure](/id-ID/panduan-pengguna/konsep/rigs/)
+- [Rig (mesin sekali pakai)](/id-ID/panduan-pengguna/konsep/rigs/)
+- [Referensi lingkungan dan rig](/id-ID/panduan-pengguna/referensi/lingkungan/)

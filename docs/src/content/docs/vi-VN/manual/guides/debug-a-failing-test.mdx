@@ -1,107 +1,58 @@
 ---
-title: Gỡ lỗi bài kiểm thử thất bại bằng agent
-description: Cho một agent đặt điểm dừng, khởi chạy dưới trình gỡ lỗi và đọc một khung ngăn xếp thật thay vì thêm các câu lệnh in.
+title: Gỡ lỗi code và khám phá dữ liệu
+description: Để agent kiểm tra lỗi dưới một trình gỡ lỗi thật (DAP) hoặc chạy phân tích Python/JavaScript có trạng thái với biểu đồ nội tuyến.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/go-loi-kiem-thu-that-bai
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-Công cụ `debug` điều khiển một phiên Debug Adapter Protocol thật. Một khung đang dừng hiển thị mọi biến cục bộ, mọi nơi gọi, và cho phép agent tính một biểu thức trong chính phạm vi của khung đó, trong khi một câu lệnh in chỉ trả lời câu hỏi mà bạn đã nghĩ tới trước khi chạy.
+Khi câu lệnh in là chưa đủ, agent có hai công cụ tương tác lúc chạy trên harness tích hợp sẵn: **`debug`** (một phiên Debug Adapter Protocol thật) và **`eval`** (trình thông dịch kiểu notebook có trạng thái).
 
-## Trước khi bắt đầu
+## Gỡ lỗi bài kiểm thử hoặc lỗi thất bại (`debug`)
 
-Một adapter chỉ khởi động khi thư mục checkout có dấu hiệu dự án **và** tệp nhị phân của adapter được phân giải được. Hãy yêu cầu agent kiểm tra:
-
-```
-debug(op: "adapters")
-```
-
-Nó trả lời bằng những gì đã tìm thấy, hoặc cho biết nửa nào đang thiếu.
-
-| Ngôn ngữ       | Adapter                      | Dấu hiệu                                         | Cài đặt                            |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter  | `dart debug_adapter`         | `pubspec.yaml`                                   | Đi kèm SDK — không cần làm gì      |
-| Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Đi kèm LLVM                        |
-| Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
-
-Trong một lượt chạy có sandbox, `debugpy` được tìm trong `.venv/bin` hoặc `venv/bin` của dự án trước `$PATH`; không có sandbox, chỉ tìm trên `$PATH`.
-
-## Đặt điểm dừng trước, rồi khởi chạy
-
-Breakpoint có thể được đặt **trước** khi phiên tồn tại. Hãy yêu cầu agent một việc như:
+Yêu cầu agent đặt điểm dừng và kiểm tra khung ngăn xếp trực tiếp thay vì rải rác các câu lệnh ghi nhật ký:
 
 > Hàm `compute` trong `bin/main.dart` trả về sai giá trị. Đặt một điểm dừng tại dòng gán `product`, khởi chạy nó dưới trình gỡ lỗi và cho tôi biết `a` và `b` thực sự là gì.
 
-Nó sẽ chạy đại khái:
+### Adapter được hỗ trợ
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+Agent kiểm tra tính khả dụng bằng `debug(op: "adapters")`. Cả dấu hiệu nhận diện dự án và tệp nhị phân adapter đều phải tồn tại (với Python, các lần chạy trong sandbox kiểm tra `.venv/bin` / `venv/bin` trước `$PATH`).
 
-Lệnh launch báo cáo nơi nó dừng lại:
+| Ngôn ngữ       | Adapter                      | Dấu hiệu                                         | Cài đặt                            |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Đi kèm SDK |
+| Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Đi kèm LLVM |
+| Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
+### Quy trình thông thường
 
-:::caution[Nếu nó báo chương trình thoát thay vào đó]
-Điểm dừng đã không gắn được. Một dòng trống, một dòng chú thích, hoặc một dòng không được biên dịch vào bản dựng thì không thể giữ điểm dừng. Gọi `breakpoints` trên một phiên đang sống sẽ báo cáo có bao nhiêu điểm trong số bạn đặt thực sự được gắn.
-:::
+1. **Đặt điểm dừng** (trước hoặc sau khi khởi chạy): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Khởi chạy** (hoặc `attach` vào một trong các cổng được chuyển tiếp của lần chạy): `debug(op: "launch", program: "bin/main.dart")`. Nếu chương trình thoát mà không dừng lại, điểm dừng chưa được gắn (dòng trống, dòng chú thích, hoặc dòng chưa được biên dịch).
+3. **Kiểm tra:** `stack`, `scopes(frame_id)`, `variables(reference)`, và `evaluate(expression, frame_id)`. Bước qua bằng `continue`, `step_over`, `step_in`, `step_out`, hoặc `pause`.
+4. **Kết thúc:** luôn gọi `debug(op: "terminate")` để giải phóng cổng và khóa. Phiên tự đóng sau 30 phút hoặc khi máy chủ dừng (mỗi cuộc hội thoại một phiên).
 
-## Đọc khung
+Giới hạn đầu ra: 50 con mỗi phạm vi, 400 ký tự mỗi giá trị, 30 khung ngăn xếp.
 
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
+## Khám phá dữ liệu trong một kernel bền vững (`eval`)
 
-Sau đó đi vào bên trong khung:
+Công cụ `eval` giữ các biến, import và DataFrame đã nạp còn tồn tại qua các lần gọi, rất phù hợp để phân tích CSV, nhật ký hoặc payload API mà không phải nạp lại mỗi lần.
 
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
+> Nạp `data/runs.csv` và cho tôi biết thời lượng p95 theo từng agent. Sau đó vẽ biểu đồ thời lượng trung bình theo từng agent.
 
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
+- **Hành vi notebook:** biểu thức cuối cùng tự động hiển thị kết quả, DataFrame của pandas hiển thị dưới dạng bảng, và các hình `matplotlib` được render nội tuyến dưới dạng ảnh (tối đa 4 hình mỗi ô).
+- **Lệnh magic của Python 3:** `%pip install x`, `%cd path`, `!command`, `%%bash`, và `%%timeit` hoạt động mà không cần cài Jupyter.
+- **Đặt lại:** `eval(code: "...", reset: true, description: "Start fresh")` xóa trạng thái và bắt đầu sạch.
+- **Nơi chạy:** bên trong một rig terminal Linux không đẩy code có sẵn trong cuộc hội thoại, hoặc nếu không thì trong sandbox của lần chạy trên máy chủ (không bao giờ khởi tạo rig mới).
+- **Lưu ý:** các ô `eval` không thể gọi công cụ Control Center; dùng các script [`repl`](/vi-VN/so-tay/khai-niem/che-do-code/) khi bạn cần lặp qua các công cụ.
 
-Một đối tượng có con sẽ báo `[expand: reference N]`. Với bất kỳ thứ gì không hiển thị như một biến cục bộ:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-Để tiếp tục, agent dùng `continue`, `step_over`, `step_in`, `step_out` hoặc `pause`.
-
-## Gắn vào một thứ đang chạy sẵn
-
-Dành cho một tiến trình bị kẹt thay vì một tiến trình bạn đang khởi chạy:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-Cổng phải là một trong các cổng được chuyển tiếp của chính lượt chạy; mọi cổng khác sẽ bị từ chối.
-
-## Kết thúc
-
-```
-debug(op: "terminate")
-```
-
-Luôn kết thúc phiên: một tiến trình đã dừng vẫn giữ những thứ nó đang giữ, chẳng hạn cổng, khóa hoặc kết nối cơ sở dữ liệu. Một phiên tự kết thúc sau 30 phút hoặc khi máy chủ dừng, và mỗi cuộc hội thoại chỉ có một phiên: `launch` thứ hai sẽ bị từ chối cho đến khi phiên đầu kết thúc.
-
-Đầu ra được giới hạn: 50 con mỗi phạm vi, 400 ký tự mỗi giá trị và 30 khung ngăn xếp.
-
-## Khái niệm liên quan
-
-- [Phân tích mã](/vi-VN/so-tay/khai-niem/tri-tue-ma-nguon/)
+Giới hạn: một ô tại một thời điểm cho mỗi kernel, đầu ra có giới hạn (giữ phần đầu và phần cuối), kết thúc khi lần chạy kết thúc.
 
 ## Hướng dẫn liên quan
 
-- [Chẩn đoán một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent/)
-- [Công cụ agent tích hợp](/vi-VN/so-tay/tham-chieu/cong-cu-agent/#debug--điều-khiển-trình-gỡ-lỗi): mọi thao tác và tham số của `debug`
+- [Kiểm thử trên máy dùng một lần (rig)](/vi-VN/so-tay/huong-dan-thuc-hanh/su-dung-rigs/)
+- [Chi phí, khả năng quan sát và chẩn đoán](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-chi-phi/)
+
+## Khái niệm liên quan
+
+- [Bộ nhớ và trí tuệ mã nguồn](/vi-VN/so-tay/khai-niem/bo-nho-va-tri-thuc/)
+- [Ngữ cảnh công cụ và chế độ code](/vi-VN/so-tay/khai-niem/che-do-code/)

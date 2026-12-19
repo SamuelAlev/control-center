@@ -1,107 +1,58 @@
 ---
-title: Depurar una prueba fallida con un agente
-description: Haz que un agente establezca un punto de interrupción, lance el programa bajo un depurador y lea un frame de pila real en lugar de agregar instrucciones print.
+title: Depurar código y explorar datos
+description: Haz que los agentes inspeccionen errores con un depurador real (DAP) o ejecuten análisis de Python/JavaScript con estado y gráficos en línea.
 slug: es-MX/manual/guias/depurar-prueba-fallida
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-La herramienta `debug` controla una sesión real del Debug Adapter Protocol. Un frame detenido muestra cada variable local y cada invocador, y permite al agente evaluar una expresión en el propio ámbito del frame, donde una instrucción print solo responde a la pregunta que pensaste hacer antes de ejecutar.
+Cuando las instrucciones print no bastan, los agentes tienen dos herramientas interactivas de runtime en el harness integrado: **`debug`** (una sesión real de Debug Adapter Protocol) y **`eval`** (un intérprete persistente estilo notebook).
 
-## Antes de empezar
+## Depurar una prueba fallida o un error (`debug`)
 
-Un adaptador solo se inicia cuando el checkout tiene el marcador de proyecto **y** el binario del adaptador se resuelve. Pide al agente que lo compruebe:
-
-```
-debug(op: "adapters")
-```
-
-Responde con lo que encontró, o indica cuál de las dos partes falta.
-
-| Lenguaje       | Adaptador                    | Marcador                                         | Instalación                                           |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter | `dart debug_adapter`         | `pubspec.yaml`                                   | Viene con el SDK: no hay nada que hacer               |
-| Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                                 |
-| Rust / C / C++ | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | Viene con LLVM                                        |
-| Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
-
-En una ejecución con sandbox, `debugpy` se busca primero en `.venv/bin` o `venv/bin` del proyecto, y después en `$PATH`; sin sandbox, solo en `$PATH`.
-
-## Primero establece el punto de interrupción, luego lanza
-
-Los breakpoints se pueden definir **antes** de que exista una sesión. Pide al agente algo como:
+Pide a un agente que establezca un punto de interrupción e inspeccione los frames de pila en vivo en lugar de esparcir logs:
 
 > La función `compute` en `bin/main.dart` devuelve el valor equivocado. Establece un punto de interrupción en la línea que asigna `product`, lánzala bajo el depurador y dime qué son en realidad `a` y `b`.
 
-Ejecutará aproximadamente:
+### Adaptadores compatibles
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+El agente verifica la disponibilidad con `debug(op: "adapters")`. Deben existir tanto el marcador del proyecto como el binario del adaptador (en Python, las ejecuciones en sandbox revisan `.venv/bin` / `venv/bin` antes que `$PATH`).
 
-El lanzamiento informa dónde se detuvo:
+| Lenguaje       | Adaptador                    | Marcador                                         | Instalación                                           |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | Viene con el SDK |
+| Python         | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`                                 |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | Viene con LLVM |
+| Go             | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
+### Flujo de trabajo típico
 
-:::caution[Si en su lugar informa que el programa finalizó]
-El punto de interrupción no se vinculó. Una línea en blanco, un comentario o una línea que no se compila en la build no pueden sostener uno. Llamar a `breakpoints` contra una sesión activa informa cuántos de los que estableciste se colocaron realmente.
-:::
+1. **Establece puntos de interrupción** (antes o después de lanzar): `debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`.
+2. **Lanza** (o `attach` a uno de los puertos reenviados de la ejecución): `debug(op: "launch", program: "bin/main.dart")`. Si el programa termina sin detenerse, el punto de interrupción no se enlazó (línea en blanco, comentario o línea no compilada).
+3. **Inspecciona:** `stack`, `scopes(frame_id)`, `variables(reference)` y `evaluate(expression, frame_id)`. Avanza con `continue`, `step_over`, `step_in`, `step_out` o `pause`.
+4. **Termina:** llama siempre a `debug(op: "terminate")` para liberar puertos y bloqueos. Las sesiones se cierran automáticamente tras 30 minutos o al detener el servidor (una sesión por conversación).
 
-## Lee el frame
+Límites de salida: 50 hijos por ámbito, 400 caracteres por valor y 30 frames de pila.
 
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
+## Explorar datos en un kernel persistente (`eval`)
 
-Luego avanza hacia dentro:
+La herramienta `eval` mantiene vivas las variables, los imports y los DataFrames cargados entre llamadas, ideal para analizar CSV, logs o payloads de API sin recargarlos cada vez.
 
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
+> Carga `data/runs.csv` y dime la duración p95 por agente. Luego grafica la duración promedio por agente.
 
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
+- **Comportamiento del notebook:** la última expresión se muestra automáticamente, los DataFrames de pandas se renderizan como tablas y las figuras de `matplotlib` se muestran en línea como imágenes (hasta 4 por celda).
+- **Magias de Python 3:** `%pip install x`, `%cd path`, `!command`, `%%bash` y `%%timeit` funcionan sin necesidad de instalar Jupyter.
+- **Reinicio:** `eval(code: "...", reset: true, description: "Start fresh")` descarta el estado y empieza limpio.
+- **Dónde se ejecuta:** dentro de una terminal Linux existente sin push en la conversación, o bien en el sandbox de la ejecución en el servidor (nunca arranca un rig nuevo).
+- **Nota:** las celdas de `eval` no pueden llamar a herramientas de Control Center; usa scripts de [`repl`](/es-MX/manual/conceptos/modo-codigo/) cuando necesites recorrer herramientas en un bucle.
 
-Un objeto con hijos informa `[expand: reference N]`. Para cualquier cosa que no sea visible como local:
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-Para avanzar, el agente usa `continue`, `step_over`, `step_in`, `step_out` o `pause`.
-
-## Adjúntate a algo que ya está en ejecución
-
-Para un proceso atorado y no para uno que estás iniciando:
-
-```
-debug(op: "attach", port: 5858)
-```
-
-El puerto debe ser uno de los puertos reenviados de la propia ejecución; cualquier otro puerto se rechaza.
-
-## Terminar
-
-```
-debug(op: "terminate")
-```
-
-Termina siempre la sesión: un proceso detenido conserva lo que tenga, como un puerto, un bloqueo o una conexión a la base de datos. Una sesión termina sola después de 30 minutos o cuando el servidor se detiene, y hay una por conversación: un segundo `launch` se rechaza hasta que termine la primera.
-
-La salida está acotada: 50 hijos por ámbito, 400 caracteres por valor y 30 frames de pila.
-
-## Conceptos relacionados
-
-- [Inteligencia de código](/es-MX/manual/conceptos/inteligencia-de-codigo/)
+Límites: una celda a la vez por kernel, salida limitada (se conservan el inicio y el final) y termina cuando termina la ejecución.
 
 ## Guías relacionadas
 
-- [Diagnosticar un agente](/es-MX/manual/guias/diagnosticar-agente/)
-- [Herramientas de agente integradas](/es-MX/manual/referencia/herramientas-de-agente/#debug--controlar-un-depurador): cada operación y argumento de `debug`
+- [Probar en máquinas desechables (rigs)](/es-MX/manual/guias/usar-rigs/)
+- [Costos, observabilidad y diagnóstico](/es-MX/manual/guias/administrar-costos/)
+
+## Conceptos relacionados
+
+- [Memoria e inteligencia de código](/es-MX/manual/conceptos/memoria-y-conocimiento/)
+- [Contexto de herramientas y modo código](/es-MX/manual/conceptos/modo-codigo/)

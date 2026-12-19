@@ -1,78 +1,57 @@
 ---
-title: Configurează guardrail-urile
-description: Setează reguli de tip permite, întreabă întâi și refuză pentru acțiunile agenților, testează-le cu sonda „ce-ar fi dacă” și reglează autonomia fiecărui spațiu.
+title: Guardrail-uri și politici de sandbox
+description: Setează reguli de tip permite, întreabă întâi sau refuză pentru acțiunile agenților, aplică șabloane de politică, testează regulile și verifică sandboxing-ul sistemului de operare de pe server.
 slug: ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Guardrail-urile decid dacă o acțiune a unui agent rulează, cere mai întâi aprobare sau este refuzată. Sunt aplicate pe server, în momentul în care instrumentul este apelat, niciodată printr-o instrucțiune dintr-un prompt. Scrierea unei reguli necesită rolul `admin`.
+Control Center aplică două straturi independente: **guardrail-urile** (reguli de tip permite, întreabă întâi sau refuză, verificate pe server la fiecare apel de instrument) și **sandbox-ul sistemului de operare** (Seatbelt pe macOS, bubblewrap pe Linux/WSL2), configurat la pornirea serverului.
 
-## Stabilește o decizie pentru o acțiune
+## Configurează guardrail-urile de acțiune
 
-1. Mergi la **Setări → Spațiu de lucru → Permisiuni agent**
-2. Alege un domeniu de aplicare cu controlul segmentat: **Spațiu de lucru**,
-   **Agent** (apoi alege agentul) sau **Spațiu** (apoi alege spațiul)
-3. Pe rândul acțiunii, alege **Permite**, **Întreabă întâi** sau **Refuză**
-4. Pentru a elimina o regulă pe care ai setat-o, apasă butonul de resetare care
-   apare la sfârșitul acelui rând (**Revino la moștenit**) — decizia revine la
-   domeniul mai larg
+Necesită rolul `admin`. Deschide **Setări → Spațiu de lucru → Permisiuni agent**:
 
-Fiecare rând arată de unde vine setarea sa: **Acest domeniu**, **Moștenit** sau **Implicit încorporat**. **Șterge spații, pipeline-uri și rulări** și **Modifică pipeline-uri, declanșatoare și programări** nu oferă **Permite**: câte o persoană răspunde la fiecare. Acțiunile și valorile lor implicite sunt listate în [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/#actionclass-o-taxonomie-închisă-în-mod-deliberat).
+1. Alege un domeniu: **Spațiu de lucru**, **Agent** sau **Spațiu**. Domeniile mai înguste câștigă (**Spațiu > Agent > Spațiu de lucru > Preset de mod > Implicit**).
+2. Setează fiecare acțiune pe **Permite**, **Întreabă întâi** sau **Refuză** (apasă **Revino la moștenit** pentru a elimina o excepție). Solicitările **Întreabă întâi** fără răspuns sunt refuzate automat.
+   - *Întreabă întotdeauna:* **Șterge spații, pipeline-uri și rulări** și **Modifică pipeline-uri, declanșatoare și programări** nu oferă niciodată **Permite**.
+3. **Șabloane:** sub **Șabloane de politică**, aplică **Strict**, **Echilibrat** sau **Permisiv** (toate refuză push-urile către `main`, `master`, `release/*` și `production`). Folosește **Copiază politica** / **Lipește politica** pentru a copia între spații de lucru.
+4. **Sonda „ce-ar fi dacă”:** testează o acțiune și, opțional, o comandă (de exemplu `git push origin main`), agentul, spațiul și modul pentru a vedea decizia exactă și regula câștigătoare.
 
-Domeniul mai restrâns câștigă: o regulă **Spațiu** o bate pe una **Agent**, care o bate pe una **Spațiu de lucru**, astfel încât un **Permite** la nivelul spațiului de lucru nu anulează un **Refuză** setat pentru un spațiu. O **Întreabă întâi** la care nimeni conectat nu poate răspunde este refuzată.
+### Aprobări permanente și cadranul de autonomie
 
-Punct de control: setează **Push către un remote** pe **Refuză** la domeniul
-spațiului de lucru, apoi rulează sonda „ce-ar fi dacă” de mai jos pe
-`git push origin main`. Rezultatul arată `deny` cu sursa `workspace`.
+- **Aprobări permanente (`Approve for 8 hours`):** limitate la spațiu și la ținta lor (de exemplu, ramurile `feature/**`). Verifică-le sau **Revocă**-le sub rândul acțiunii din **Permisiuni agent → Spațiu**. Nu înlocuiesc niciodată o **Refuză**.
+- **Cadranul de autonomie:** în **Gestionează participanții** din spațiu, setează fiecare agent la **Implicit** (= Acționează cu aprobare), **Doar propune** (refuză acțiunile supuse controlului), **Acționează cu aprobare** sau **Acționează liber** (sare peste solicitările implicite; regulile explicite **Întreabă întâi** tot întreabă).
 
-## Pornește de la un șablon
+*Notă:* **Accesează rețeaua** este verificată la pornirea rulării — **Refuză** dezactivează rețeaua sandbox-ului. Citirile de fișiere ale Claude Code ocolesc hook-urile (limitate doar de sandbox-ul sistemului de operare).
 
-1. Pe aceeași pagină, sub **Șabloane de politică**, alege **Strict**, **Echilibrat** sau **Permisiv** și apasă **Aplică**
-2. Ajustează rânduri individuale din matrice, ca mai sus
+## Verifică sandboxing-ul sistemului de operare pe server
 
-Un șablon scrie reguli obișnuite ale spațiului de lucru, înlocuind setarea ta de spațiu de lucru pentru fiecare acțiune pe care o numește. Fiecare șablon refuză push-urile către `main`, `master`, `release/*` și `production`. **Copiază politica** și **Lipește politica** mută regulile unui spațiu de lucru către alt spațiu de lucru.
+Deschide **Setări → Server → Mentenanță → Sandboxing** (arată backend-ul gazdei serverului; comutatorul și selectorul de acolo sunt doar preferințe locale ale dispozitivului) sau verifică jurnalul de pornire al serverului:
 
-## Revizuiește și revocă aprobările temporare
+- `sandbox=native`: fiecare rulare este învelită în sandbox-ul sistemului de operare.
+- `sandbox=unavailable`: gazda nu are un backend de sandbox (Windows sau Linux fără `bubblewrap`/`socat`). Pornesc doar rulările pentru care răspunde **proprietarul serverului**; celelalte sunt refuzate cu *„Acest server nu are sandbox, deci doar proprietarul lui poate rula aici agenți.”*
+- `sandbox=off`: pornit cu `--sandbox off` (`CC_SERVER_SANDBOX=off`). Rulările fiecărui membru pornesc fără izolare pe gazdă.
 
-Răspunzând unui card de aprobare cu **Aprobă pentru 8 ore** se scrie o aprobare temporară: o regulă care lasă să treacă același tip de acțiune fără să mai întrebe până la sfârșitul ei.
+:::caution[Linux și WSL2]
+Cu bubblewrap instalat și sandbox-ul pornit, trimiterea nativă a rulărilor eșuează în prezent în mod închis (chiar și pentru proprietar). Vezi [Referința pentru sandbox-uri, SSO și puntea de chat](/ro-RO/manual/referinta/backend-uri-sandbox/#backend-uri-sandbox).
+:::
 
-1. Mergi la **Setări → Spațiu de lucru → Permisiuni agent** și alege domeniul. O aprobare se scrie pentru spațiul din care vine întrebarea, deci alege **Spațiu** și apoi acel spațiu
-2. Sub rândul acțiunii, citește intrarea: ce permite (de exemplu, push-uri către ramuri care corespund lui `feature/**`), cine a acordat-o și când se termină
-3. Ca să o închei acum, indică intrarea și apasă **Revocă**. Agenții întreabă din nou începând cu următoarea lor acțiune
+## Permisiuni de executare (macOS)
 
-O aprobare temporară nu anulează niciodată **Refuză**: dacă setezi o acțiune pe **Refuză** cât timp una este în curs, intrarea ei afișează **fără efect cât acțiunea este setată pe Refuză** până se termină sau până o revoci.
+Pe macOS, rularea binarelor din folderele din directorul home aflate în afara toolchain-urilor și worktree-urilor cere o singură confirmare și salvează **Permis** sau **Blocat** pentru spațiul de lucru. Verifică sau **Revocă** deciziile sub **Setări → Server → Sandbox → Permisiuni de executare** (administratorii pot revoca).
 
-## Testează o regulă cu sonda „ce-ar fi dacă”
+## Depanare
 
-1. Pe aceeași pagină, derulează până la **Ce-ar fi dacă?**
-2. Alege o **Acțiune**
-3. Opțional, completează **Comandă (opțional)** (de exemplu `git push origin main`), **Agent (opțional)**, **Spațiu (opțional)** și **Mod**
-4. Citește rezultatul: decizia, motivul și **Sursă:**
-
-Testul rulează același rezolvator pe care îl folosesc agenții, deci răspunsul este exact. Alege un mod doar în citire ca să vezi stratul **Presetare de mod**, pe care matricea nu îl arată.
-
-## Setează cadranul de autonomie al unui spațiu
-
-1. Deschide spațiul
-2. Deschide **Gestionează participanții** din antetul spațiului
-3. La **Autonomie**, pe rândul agentului, alege **Implicit**, **Doar propune**, **Acționează cu aprobare** sau **Acționează liber**
-
-**Doar propune** refuză orice acțiune supusă gardurilor, iar agentul o propune într-un mesaj. **Acționează liber** sare doar peste întrebările pe care nicio regulă nu le-a cerut; o regulă **Întreabă întâi** tot întreabă. **Implicit** se comportă ca **Acționează cu aprobare**.
-
-## Află unde nu ajung guardrail-urile
-
-- **Citirile Claude Code** nu trec niciodată prin gardă. Comenzile sale de shell, scrierile de fișiere și apelurile web trec, iar push-urile sale merg prin poarta de push, ca ale oricărui agent.
-- **Verbul de ieșire propriu al unui mod** (`submit_plan`, `propose_orchestration`) nu este blocat de **Doar propune**, deci modul poate livra în continuare.
-- **Fără sandbox**, aceste reguli sunt întreaga aplicare, nu o a doua linie de apărare. Verifică în ce caz te afli cu [Configurează politicile de sandbox](/ro-RO/manual/ghiduri-practice/politici-sandbox/#verifică-dacă-rulările-agenților-tăi-sunt-sandboxate).
+- **Push refuzat neașteptat:** `Control Center policy: …` înseamnă că o regulă l-a refuzat sau a expirat; `… is not linked to this workspace` înseamnă o țintă nelegată; lipsa unui credențial de push înseamnă că trebuie să te conectezi la GitHub, să instalezi aplicația GitHub sau să verifici permisiunea de scriere a membrului.
+- **Rulare refuzată cu „no sandbox”:** pe Linux instalează `bubblewrap socat` (vezi avertismentul de mai sus); pe Windows sau pentru a permite tuturor membrilor rulări neizolate, doar proprietarul serverului poate folosi `--sandbox off`.
 
 ## Ghiduri conexe
 
-- [Configurează politicile de sandbox](/ro-RO/manual/ghiduri-practice/politici-sandbox/)
-- [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
-- [Gestionează adaptoarele și modelele](/ro-RO/manual/ghiduri-practice/adaptoare/)
+- [Creează și configurează agenți](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
+- [Costuri, observabilitate și diagnostic](/ro-RO/manual/ghiduri-practice/gestioneaza-costuri/)
+- [Autogazduiește un server și workerii de flotă](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/)
 
 ## Concepte conexe
 
-- [Guardrail-uri — o politică pentru fiecare acțiune care modifică starea](/ro-RO/manual/concepte/guardrail-uri/)
-- [Moduri](/ro-RO/manual/concepte/moduri/)
-- [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/)
+- [Sandboxuri și guardrail-uri](/ro-RO/manual/concepte/sandbox-si-securitate/)
+- [Sandboxuri, SSO și referința punților de chat](/ro-RO/manual/referinta/backend-uri-sandbox/)

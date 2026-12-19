@@ -1,78 +1,60 @@
 ---
 title: Pornire rapidă
-description: Instalează Control Center, configurează un agent și urmărește-l cum lucrează pe repo-ul tău.
+description: Configurează Control Center și trimite primul task unui agent AI în cinci minute.
 slug: ro-RO/manual/pornire-rapida
-sourceHash: 910aa01b74e06022434e3f964791e0d525846656
+sourceHash: de06121119cef5ee33d2f917f0a4dc094789ff2c
 ---
 
-Aceasta este cea mai scurtă cale completă de la nimic la un agent care rulează pe propriul tău cod. Urmeaz-o în ordine; fiecare pas depinde de cel dinaintea lui.
+import { Steps } from '@astrojs/starlight/components';
 
-Ai nevoie de Git, de un cont GitHub și fie de un cont la un provider de modele (Anthropic, OpenAI, Codex, Cursor, Kimi Code sau orice provider cu o cheie API), fie de CLI-ul Claude Code deja instalat. Tot restul se configurează pe parcurs.
+Urmează acești pași pentru a trece de la o instalare nouă la un agent care lucrează pe depozitul tău.
 
-## Pasul 1: Instalare și lansare
+**Ai nevoie de:** Git, un cont GitHub (sau GitLab/Bitbucket) și fie un cont la un provider de modele (Anthropic, OpenAI, Codex, Cursor, Kimi Code sau o cheie API), fie CLI-ul Claude Code instalat local.
 
-Instalează Control Center așa cum se descrie în [Instalare](/ro-RO/manual/instalare/), apoi deschide-l.
-
-La prima lansare, desktopul afișează **Bun venit în Control Center**. Alege **Rulează în această aplicație**. Control Center pornește propriul server pe această mașină; panoul **Activitatea serverului** arată progresul, apoi se deschide configurarea inițială.
-
-:::note[Preferi să nu instalezi nimic?]
-Aceeași aplicație rulează în browser la [app.usectrl.dev](https://app.usectrl.dev), dar un tab de browser nu poate găzdui serverul, așa că rulezi unul singur. Vezi [Instalare](/ro-RO/manual/instalare/#folosește-o-în-browser).
+:::tip[Te alături serverului unui coleg?]
+Cere-i o invitație sau un link de asociere, apasă **Lipește un link de asociere** la prima pornire și treci direct la **Pasul 5**.
 :::
 
-## Pasul 2: Parcurge onboardingul
+<Steps>
 
-Configurarea inițială își parcurge pașii în ordine. Pe un desktop care rulează propriul server ești proprietarul serverului, deci îi vezi pe toți:
+1. **Instalează și pornește**
 
-1. **Tu**: alege-ți numele de utilizator.
-2. **Autentificare**: alege cum autentifică acest server oamenii în GitHub, Google Calendar și Linear — **Folosește aplicațiile Control Center**, **Folosește aplicațiile mele** sau **Folosește un server Connect propriu**. Cu aplicațiile tale, **Creează aplicația mea GitHub** configurează GitHub într-un singur pas. Poți schimba asta mai târziu în **Setări → Server → Autentificare unică**.
-3. **Conectează-te**: autentifică-te în GitHub sau lipește un token GitLab ori Bitbucket.
-4. **Spațiu de lucru**: dă un nume primului tău spațiu de lucru și, opțional, alege un logo. Crearea lui generează șase agenți — un CEO plus `qa`, `architect`, `engineer`, `librarian` și `content-synthesizer` — și pipeline-urile încorporate.
-5. **Sandbox**: înregistrează o preferință de sandbox. Oricare alegere îți permite să continui.
-6. **Adaptor**: alege adaptorul și modelul care ar trebui să fie implicite pentru agenți. Alege **Control Center (built-in)**, apoi folosește selectorul de provideri care apare pentru a te autentifica la un provider de modele — lista de modele rămâne goală până când unul este conectat. Alegerea ta este aplicată fiecărui agent creat implicit.
-7. **Voce (opțional)**: instalează un model vocal pe dispozitiv pentru dictare sau sari peste acest pas.
+   Descarcă și deschide aplicația (vezi [Instalare](/ro-RO/manual/instalare/)). La **Bun venit în Control Center**, alege **Rulează în această aplicație**. Panoul **Activitatea serverului** urmărește pornirea, apoi se deschide configurarea inițială.
 
-Control Center deschide apoi inbox-ul spațiului tău de lucru.
+2. **Finalizează configurarea inițială**
 
-:::note[Ce limitează o rulare de agent]
-Comenzile agentului rulează în sandbox-ul de sistem al gazdei, acolo unde există unul. Fiecare conversație lucrează în propria copie a depozitelor tale. Vezi [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/) pentru ce acceptă fiecare platformă.
-:::
+   - **Tu:** alege-ți numele de utilizator.
+   - **Autentificare:** alege **Folosește aplicațiile Control Center** (cel mai rapid), **Folosește aplicațiile mele** (cu **Creează aplicația mea GitHub** disponibil într-un singur pas) sau **Folosește un server Connect propriu**.
+   - **Conectează:** autentifică-te în GitHub sau lipește un token GitLab ori Bitbucket.
+   - **Spațiu de lucru:** dă un nume primului tău spațiu de lucru. Începe cu șase agenți (`ceo`, `qa`, `architect`, `engineer`, `librarian` și `content-synthesizer`) plus pipeline-urile încorporate.
+   - **Sandbox:** alege preferința ta pentru sandbox.
+   - **Adaptor:** alege **Control Center (built-in)** și autentifică-te la un provider de modele, ca lista de modele să se populeze. Alegerea ta se aplică tuturor celor șase agenți creați implicit.
+   - **Voce (opțional):** instalează un model de vorbire pe dispozitiv pentru dictare sau sari peste acest pas deocamdată.
 
-## Pasul 3: Adaugă un depozit
+3. **Adaugă un depozit**
 
-Mergi la **Setări → Spațiu de lucru → Depozite** și apasă **Adaugă depozit**.
+   Deschide **Setări → Spațiu de lucru → Depozite** și apasă **Adaugă depozit**. Răsfoiește folderele de pe calculatorul serverului, bifează un checkout Git al cărui `origin` indică spre GitHub, GitLab sau Bitbucket și înregistrează-l.
 
-Dialogul răsfoiește dosarele de pe mașina care rulează serverul, pornind din dosarul de acasă al utilizatorului său. Bifează checkout-ul tău și înregistrează-l. Trebuie să fie un checkout git al cărui remote `origin` indică spre github.com, gitlab.com sau bitbucket.org.
+4. **Verifică modelul agentului tău**
 
-## Pasul 4: Verifică adaptorul și modelul agentului
+   Deschide **Setări → Spațiu de lucru → Agenți**, selectează `engineer` și confirmă că **Adaptor** și **Model** sunt completate. (Agenții din spațiile de lucru suplimentare pe care le creezi mai târziu pornesc goi și trebuie să aibă setate ambele.)
 
-Mergi la **Setări → Spațiu de lucru → Agenți** și selectează agentul `engineer`. În fila **Setări**, verifică dacă **Adaptor** și **Model** arată ce ai ales în configurarea inițială. Agenții dintr-un spațiu de lucru creat ulterior pornesc fără ele: setează ambele aici și apasă **Salvează modificările**.
+5. **Trimite un task**
 
-## Pasul 5: Trimite agentului o sarcină
+   În bara laterală, apasă **+** lângă **Spații**, dă un nume spațiului, adaugă `engineer` la **Adaugă agenți** și apasă **Creează**. Scrie un task mic pentru depozitul tău și apasă Enter.
 
-1. În bara laterală, găsește secțiunea **Spații** și apasă butonul **+**.
-2. Dă un nume spațiului, adaugă agentul `engineer` sub **Adaugă agenți** și creează-l.
-3. Scrie o sarcină concretă și mică pe repo-ul pe care l-ai înregistrat și apasă Enter.
+   Control Center îi oferă spațiului propria copie izolată a depozitului tău. Checkout-ul tău local nu este atins niciodată.
 
-Control Center îi pregătește acestei conversații propria copie a depozitelor spațiului de lucru și lansează rularea. Checkout-ul tău sursă nu este niciodată atins.
+6. **Urmărește cum rulează**
 
-## Pasul 6: Urmărește-l cum lucrează
+   Butonul de trimitere devine buton de oprire cât timp agentul transmite raționamentul, apelurile de unelte și modificările. Când termină, deschide **Setări → Spațiu de lucru → Agenți → `engineer` → Jurnale** pentru a vedea rezumatul rulării, durata și starea.
 
-Ar trebui să vezi, în ordine:
-
-- Butonul de trimitere al composerului transformându-se într-un buton de oprire, pentru că un agent lucrează în această conversație
-- Raționamentul, apelurile de instrumente și textul agentului care se transmit în flux în transcript
-- Butonul de trimitere care reapare când rularea se termină
-
-Apoi deschide **Setări → Spațiu de lucru → Agenți**, selectează agentul și verifică fila **Jurnale**: un rând de rulare, cu starea, durata și adaptorul pe care a rulat.
-
-Aceasta este bucla. Tot restul din Control Center — revizuirea pull request-urilor, pipeline-urile, tichetele, întâlnirile, Slack — depinde de ea.
+</Steps>
 
 ## Pașii următori
 
-- [Primul tău spațiu de lucru](/ro-RO/manual/tutoriale/primul-spatiu-de-lucru/): același teren, mai încet, cu modelul de izolare explicat
-- [Revizuiește primul pull request](/ro-RO/manual/tutoriale/primul-pr/): du ramura unui agent prin revizuire și îmbinare
-- [Modelul agenților](/ro-RO/manual/concepte/modelul-agentilor/): din ce este făcut un agent
-- [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/): restul formularului de agent
-- [Rulează o orchestrare](/ro-RO/manual/ghiduri-practice/ruleaza-orchestrare/): un obiectiv, o aprobare, un pipeline generat
-- [Asociază un dispozitiv](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/): urmărește flota de oriunde
-- [Implementare și clienți](/ro-RO/manual/concepte/implementare/): cum se raportează clienții desktop, web și telefon la server
+- [Spațiul tău de lucru](/ro-RO/manual/tutoriale/primul-spatiu-de-lucru/): parcurge încet spațiile de lucru și vezi cum funcționează izolarea
+- [Revizuiește primul tău pull request](/ro-RO/manual/tutoriale/primul-pr/): citește diff-ul, comentează inline și îmbină
+- [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/): fire, mențiuni cu @, moduri și ramificare
+- [Modul plan și Plan Studio](/ro-RO/manual/ghiduri-practice/plan-studio/): transformă cererile mari într-un plan aprobat
+- [Aplicația de telefon și asocierea dispozitivelor](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/): conduce agenții și aprobă acțiuni din mers

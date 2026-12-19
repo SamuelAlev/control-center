@@ -1,70 +1,44 @@
 ---
 title: Avaliações e qualidade
-description: Suites de avaliação e campanhas de skills fixadas a revisões, e como interpretar as suas evidências.
+description: Como as suites de avaliação de tarefa única e as campanhas de competências fixadas a revisões medem o comportamento dos agentes, e como ler as suas evidências com segurança.
 slug: pt-PT/manual/conceitos/avaliacoes-e-qualidade
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Observabilidade → Qualidade** contém tanto suites de avaliação de tarefa única
-como campanhas de skills emparelhadas. Uma campanha de skills mede um pacote
-conforme é usado por um determinado modelo e harness, não a qualidade do
-Markdown dele de forma isolada.
+**Observabilidade → Qualidade** acompanha dois tipos de verificações de qualidade: **suites de avaliação** de tarefa única e **campanhas de avaliação de competências** emparelhadas.
 
 ## Suites de avaliação
 
-Uma **suite de avaliação** é uma definição, com âmbito de espaço de trabalho,
-de uma tarefa a executar contra um agente: um prompt, um agente de destino e um
-modo, uma preparação opcional, uma fixture opcional com um SHA fixado e uma
-lista de avaliadores. Os avaliadores são deterministas em primeiro lugar; um
-juiz com rubrica de LLM cobre o que essas verificações não conseguem expressar.
-
-Cinco suites iniciais são inicializadas quando um espaço de trabalho é criado. Abrangem propostas de orquestração, uma revisão que encontra um bug semeado, o modo Plano a permanecer só de leitura, o modo Plano a produzir um plano e uma ida e volta de um ticket. Os espaços de trabalho mais antigos não são preenchidos retroativamente.
-
-O separador Qualidade lista cada suite com as suas execuções recentes. O servidor não consegue executar uma suite: **Executar** termina com «Não foi possível executar a suite».
+Define-se **uma suíte de avaliação** como um teste repetível contra um agente: prompt, agente e modo alvo, um fixture opcional num SHA fixado e avaliadores (primeiro as verificações determinísticas e, para o resto, um juiz de rubrica LLM). Novos espaços de trabalho trazem cinco suítes iniciais que cobrem propostas de orquestração, revisões de deteção de erros, modo de plano só de leitura, saída de plano e idas e voltas de tickets. *(Nota: o servidor não consegue atualmente executar suítes diretamente; clicar em **Executar** reporta `"Couldn't run the suite"`.)*
 
 ## Campanhas de skills
 
-Uma campanha compara dois braços sob a mesma tarefa e a mesma configuração de
-execução. O candidato está ausente, normalmente disponível, carregado
-explicitamente, ou é comparado com uma revisão anterior ou um inventário fixo de
-skills de ambiente. Estas opções respondem a perguntas diferentes; o
-carregamento forçado é um diagnóstico, não uma pontuação para a descoberta
-normal. O [guia de
-skills](/pt-PT/manual/guias/gerir-skills/#avaliar-uma-skill) explica como
-escolher uma comparação e autorizar uma execução com orçamento.
+Uma **campanha de competências** mede se um pacote de competências realmente ajuda um modelo e um harness específicos numa tarefa do corpus, fixada ao **hash do pacote inteiro** (`SKILL.md`, scripts, referências, recursos) mais o corpus, o adaptador, o fornecedor e o modelo. Alterar qualquer ficheiro da competência invalida as evidências anteriores.
 
-As evidências pertencem a um **hash exato do pacote inteiro**: `SKILL.md`, metadados, scripts, referências e recursos. O servidor também fixa o conjunto de tarefas, o adaptador, o fornecedor e o modelo. Editar uma referência invalida as evidências atuais mesmo que o `SKILL.md` não tenha mudado. Um alias de modelo regista o que foi pedido, não pesos imutáveis do fornecedor.
+- **Braços emparelhados:** compara candidatos *ausente*, *disponível*, *carregamento forçado* (apenas diagnóstico), *anterior vs atual*, ou *composição* contra uma linha de base idêntica, com contexto, pasta pessoal e fixture novos em cada tentativa.
+- **Nove corpora incluídos:** tarefas-piloto locais que cobrem utilidade, encaminhamento, segurança, transferência e composição (não é um benchmark público).
+- **Progresso e recuperação:** sobrevive a reconexões; o cancelamento mantém os resultados parciais; os reinícios do servidor marcam o trabalho não concluído como *interrompido*, em vez de voltar a gastar créditos em silêncio.
 
-Cada tentativa recebe contexto, home e estado de fixture novos. Os braços emparelhados usam a mesma política e as mesmas condições de tarefa, exceto pela intervenção de skill declarada. Alvo ausente significa que os metadados e ficheiros do candidato não estão disponíveis, e não que todas as instruções ou skills de segundo plano foram removidas.
+## Ler as evidências com prudência
 
-O progresso sobrevive às reconexões; o cancelamento mantém os resultados parciais, e um reinício marca o trabalho não concluído como interrompido, em vez de repetir silenciosamente chamadas pagas.
+- **Os resultados prevalecem sobre as afirmações:** verificadores independentes verificam os artefactos e o comportamento resultante, não o autorrelato do agente.
+- **Carregar ≠ utilidade:** ler um ficheiro de competência não prova que o modelo o seguiu.
+- **Repetições ≠ tarefas novas:** amostras pequenas, execuções parciais ou gastos desconhecidos produzem *Sem decisão (evidência insuficiente)*. Nunca trate resultados inconclusivos como prova de segurança ou de melhoria.
+- **Inspecione regressões individuais:** os ganhos agregados podem esconder tarefas prejudicadas ou efeitos secundários. A análise de segurança, a segurança em tempo de execução e a utilidade são três verificações separadas.
+- **Nunca agrupe configurações incompatíveis:** os resultados aplicam-se apenas ao modelo, harness, política, fixture e conjunto de competências exatos que foram testados.
 
-## Ler as evidências com cautela
+## Contenção e limites
 
-- **Os resultados decidem a correção.** Verificadores independentes verificam artefactos e o comportamento resultante, não a afirmação do agente de que teve sucesso.
-- **Carregamento e utilidade são coisas distintas.** Ler um ficheiro não prova que o modelo seguiu as suas instruções; o acesso não observável permanece desconhecido.
-- **Mantenha a linha de base emparelhada.** Uma execução bem-sucedida do candidato, por si só, não estabelece benefício. Conte as skills ignoradas, as tentativas falhadas e os respetivos custos; não guarde apenas a melhor repetição.
-- **As repetições não são tarefas novas.** Amostras pequenas, cobertura em falta, deriva de identidade e gasto desconhecido não podem justificar a adoção de uma revisão. Uma campanha concluída pode ainda ser inconclusiva; não conseguir mostrar melhoria não é prova de equivalência ou regressão.
-- **Inspecione regressões individuais.** Ganhos agregados não devem esconder uma tarefa prejudicada ou um efeito secundário não autorizado. Uma análise de segurança, a segurança em tempo de execução e a utilidade são evidências separadas.
-- **Não agregue resultados incompatíveis.** Outro modelo, harness, política, fixture ou combinação de skills é outra configuração.
+- Suportado no **harness integrado** e no **Claude CLI** (não nos trabalhadores da frota nem no Windows).
+- Cada tentativa é executada num convidado confinado, sem rede e sem acesso fora do seu fixture. A falta de contenção impede a execução (o macOS não tem quota rígida de memória; o Linux exige bubblewrap).
+- As exportações de evidências são redigidas e limitadas (`256 KiB` por tentativa, `16 MiB` por exportação). As verificações de segurança sintéticas não substituem a quarentena nem certificam uma competência como segura.
 
-Os conjuntos de tarefas incluídos são nove pilotos criados localmente que cobrem utilidade, encaminhamento e segurança de algumas famílias de skills, bem como transferência e composição em casos reservados. Escolha um que corresponda à finalidade da skill. Não são um benchmark público, nem prova de que alguma skill instalada é útil.
+## Guias relacionados
 
-## Limites de execução e de evidências
-
-- Os adaptadores **harness integrado** e **Claude CLI** são suportados. Os workers da frota e o Windows não.
-- Cada tentativa é executada num convidado confinado, sem rede e sem acesso fora do seu fixture; as credenciais dos fornecedores ficam no servidor. Um anfitrião sem contenção recusa executar em vez de recorrer a uma shell do anfitrião. O macOS **não impõe uma quota rígida de memória**; o Linux exige bubblewrap.
-- O Claude CLI executa com as suas próprias ferramentas e skills de ambiente desativadas, alcançando o convidado apenas através da ponte do Control Center. Uma versão alterada da CLI ou uma superfície de ferramentas alterada invalida a tentativa.
-- A evidência das tentativas é redigida e limitada a 256 KiB; uma exportação é limitada a 16 MiB e não é uma reprodução completa de fontes privadas.
-- As verificações de segurança sintéticas não provam resistência a exfiltração real, não anulam uma quarentena nem certificam uma skill como segura.
+- [Competências e memória do espaço de trabalho](/pt-PT/manual/guias/gerir-skills/)
+- [Custos, observabilidade e diagnósticos](/pt-PT/manual/guias/gerir-custos/)
 
 ## Conceitos relacionados
 
-- [O modelo de agentes](/pt-PT/manual/conceitos/modelo-de-agentes/): a configuração que uma
-  suite fixa
-- [Sandbox e segurança](/pt-PT/manual/conceitos/sandbox-e-seguranca/): isolamento
-  e limites de autoridade
-- [Barreiras](/pt-PT/manual/conceitos/barreiras/): o dial de autonomia
-- [Gerir custos e orçamentos](/pt-PT/manual/guias/gerir-custos/): os gastos registados
-  em paralelo com uma execução
-- [Leia a Observabilidade](/pt-PT/manual/guias/observabilidade/): onde fica o separador **Qualidade**
+- [Como funcionam os agentes](/pt-PT/manual/conceitos/modelo-de-agentes/)
+- [Sandboxes e proteções](/pt-PT/manual/conceitos/sandbox-e-seguranca/)

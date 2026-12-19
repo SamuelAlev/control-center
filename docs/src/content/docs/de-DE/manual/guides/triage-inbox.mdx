@@ -1,74 +1,54 @@
 ---
-title: Deinen Posteingang triagieren
-description: Arbeite den gemeinsamen Posteingang ab. Räum weg, was dich blockiert, prüfe, was auf dich wartet, und behalte deine eigenen PRs im Blick.
+title: Posteingang, Benachrichtigungen und Newsfeed
+description: Genehmigungen und Pull Requests im Posteingang abarbeiten, Benachrichtigungsregeln und Ruhezeiten einstellen sowie RSS- und Atom-Feeds verfolgen.
 slug: de-DE/handbuch/anleitungen/posteingang-triagieren
-sourceHash: 702a274e89e3611470587bbbc4b6bba144a57664
+sourceHash: d52e38783ea2106ad4ab781ba3ddb2ba831bd6e1
 ---
 
-Der Posteingang sammelt alles, was dich blockiert oder ausdrücklich von dir verlangt: ausstehende Freigaben von Agenten, fehlgeschlagene Ticket-Synchronisierungen, Ziele und Vorschläge, die auf eine Entscheidung warten, und jeden Pull Request, an dem du als Reviewer oder Autor beteiligt bist.
+Drei Bereiche helfen dir, ohne Lärm den Überblick zu behalten: dein **Posteingang** (was jetzt Handlung erfordert), **Benachrichtigungen** (Warnungen auf Desktop, Web und Telefon) und dein persönlicher **Newsfeed** (RSS- und Atom-Lektüre).
 
-## Den Posteingang öffnen
+## Deinen Posteingang abarbeiten
 
-1. Klicke in der Seitenleiste auf **Posteingang**. Das Badge zählt ausstehende
-   Agenten-Freigaben, fehlgeschlagene Synchronisierungen und offene PRs, die
-   auf dein Review warten.
-2. Oder drücke <kbd>⌘K</kbd> und führe den Navigationsbefehl **Posteingang**
-   aus.
+Klicke in der Seitenleiste auf **Posteingang** (oder drücke `Cmd/Ctrl+K` → **Posteingang**). Das Abzeichen zählt ausstehende Genehmigungen von Agenten, fehlgeschlagene Synchronisierungen und PRs, die auf dein Review warten.
 
-## Den Posteingang lesen
+- **Streifen „Braucht deine Aufmerksamkeit“:** zeigt ausstehende Bestätigungen von Agenten, fehlgeschlagene Ticket-Synchronisierungen, Ziele, die ein Review oder Antworten brauchen, und Verbesserungsvorschläge, das Dringendste zuerst. Klicke bei jeder Karte auf **Review** oder **Offen**; Karten verschwinden automatisch, sobald sie erledigt sind.
+- **Pull-Request-Abschnitte:** **Wartet auf dein Review** (inklusive Review-Anfragen von Teams), **An dich zurückgegeben**, **Genehmigt**, **Entwürfe**, **Wartet auf Reviewer**, **Wird gemergt und kürzlich gemergt** und **Wartet auf den Autor**. PRs von GitHub, GitLab und Bitbucket erscheinen gemeinsam.
+- **Schnell filtern:** drücke `f` (außerhalb eines Textfelds), um nach Status, Autor, Reviewer, Repo, Datum oder danach zu filtern, ob sich ein PR schnell prüfen lässt. Klappe Abschnitte ein, die du gerade nicht sichtest. Posteingangsfilter bleiben unabhängig von der PR-Warteschlange.
+- **Handeln:** klicke auf eine beliebige Zeile, um die PR-Workbench zu öffnen, oder lade über die Werkzeugleiste neu, um alle Forges erneut abzufragen.
 
-Der angeheftete Streifen **Braucht deine Aufmerksamkeit** steht über den Pull Requests, die dringendsten zuerst, dann die am längsten wartenden. Darunter sind PRs danach gruppiert, was als Nächstes passiert: **Wartet auf dein Review**, **An dich zurückgegeben**, **Genehmigt**, **Entwürfe**, **Wartet auf Reviewer**, **Wird gemergt und kürzlich gemergt**, **Wartet auf den Autor**. Die oberen Abschnitte sind das, was _dich_ betrifft; die übrigen zeigen, wo _deine_ PRs stehen. **Wartet auf dein Review** schließt PRs ein, die noch ein Team anfordern, dem du angehörst.
+## Benachrichtigungen konfigurieren
 
-Pull Requests aus jedem Forge im Arbeitsbereich stehen in denselben Abschnitten. Ein Forge, der nicht erreichbar oder nicht verbunden ist, lässt den Rest unangetastet; siehe [Code-Host verbinden](/de-DE/handbuch/anleitungen/code-host-verbinden/#gemischte-arbeitsbereiche). **Alles erledigt** erscheint nur, wenn der Posteingang seiner Leere vertrauen kann. Andernfalls sagt er, warum sie falsch sein könnte, zum Beispiel **Dein GitHub-Konto konnte nicht bestätigt werden** oder **GitHub ist möglicherweise nicht erreichbar**.
+Benachrichtigungen erscheinen in der **Glocke** (die letzten 200 pro Arbeitsbereich, mit synchronisiertem Lesestatus), als **Desktop-Systemwarnungen** mit Ton und als **Telefon-Warnungen** über die Remote-App (siehe [Telefon-App und Gerätekopplung](/de-DE/handbuch/anleitungen/geraet-koppeln/)).
 
-## Die Aufmerksamkeitsleiste abarbeiten
+Öffne **Einstellungen → Du → Benachrichtigungen**, um Kategorien zu aktivieren oder zu deaktivieren: **Agenten** (`Agent finished`, `Agent needs attention`), **Pull Requests** (veröffentlicht, gemergt, Erwähnungen, Review-Anfragen, Checks, Threads, Erinnerungen), **Nachrichten** (Erwähnungen), **Tickets** (zugewiesen, Status geändert), **Kalender** (`Meeting starting soon`, `Calendar disconnected`) und **Computer** (`Enclosure updates`).
 
-Jede Karte in der Leiste hat genau eine nächste Aktion:
+- **Auf Benachrichtigungen antworten (Desktop):** Warnungen zu **Agent braucht deine Aufmerksamkeit** sind zeitkritisch, zeigen direkt die Schaltflächen **Genehmigen** und **Verweigern** an, erinnern dich nach 3, 10, 25 und 45 Minuten, falls sie unbeantwortet bleiben, und verschwinden, sobald sie erledigt sind.
+- **Repo stummschalten:** klicke bei einer PR-Benachrichtigung in der Glocke auf **Dieses Repository stummschalten** (rückgängig unter **Stummgeschaltete Repositories**).
+- **Ruhezeiten und Ton:** unter **Zeitplan** aktivierst du **Ruhezeiten** (Standard 22:00–08:00) und stellst die **Vorlaufzeit der Erinnerung** für Besprechungen ein (5–30 Min., Standard 5). Unter **Ton** wählst du einen Klang und eine Lautstärke. **Meeting beginnt bald** und **PR veröffentlicht** sind **dringend** und durchbrechen Ruhezeiten und Fokusmodus.
+- **Glockensteuerung:** nutze **Alle als gelesen markieren**, **Alle löschen** oder die Menüaktionen je Eintrag. Das Öffnen der Glocke markiert Einträge nicht automatisch als gelesen.
 
-1. Ist eine Karte eine ausstehende Agenten-Bestätigung, klicke auf **Prüfen**.
-   Du landest im Bereich dieses Agenten, bei der ausstehenden Bestätigung.
-   Genehmige oder verweigere sie dort (siehe
-   [Mit einem Agenten chatten](/de-DE/handbuch/anleitungen/mit-agent-chatten/)).
-2. Sagt eine Karte für einen Anbieter **Synchronisierung fehlgeschlagen**, klicke auf **Offen**. Du landest unter **Einstellungen → Arbeitsbereich → Integrationen**, deren Karte **Sync-Status** die letzte Synchronisierung jeder Verbindung zeigt und **Jetzt synchronisieren** anbietet.
-3. Zeigt eine Karte **Ziel wartet auf Review** oder **Ziel braucht dich**, klicke auf **Review**. Du landest auf der Seite des Ziels, wo du es genehmigst, fortsetzt oder die Frage beantwortest, auf die es wartet (siehe [Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/)). Es werden nur Ziele aufgeführt, auf die du zugreifen darfst.
-4. Zeigt eine Karte **Verbesserung vorgeschlagen** an, klicke auf **Prüfen** — du landest auf dem Vorschlag, wo du ihn annimmst oder ablehnst.
-3. Die Karten verschwinden von selbst, sobald der zugrunde liegende Zustand sich auflöst (der Agent ist beantwortet, die Synchronisierung erholt sich, das Ziel geht weiter, der Vorschlag ist entschieden). Manuell wegwischen gibt es nicht.
+:::tip[macOS-Tipp]
+Stelle den Benachrichtigungsstil von Control Center unter **macOS-Systemeinstellungen → Mitteilungen** auf **Dauerhaft**, damit Genehmigungskarten sichtbar bleiben, bis du handelst.
+:::
 
-## Auf das filtern, was blockiert
+<details>
+<summary>Wenn Benachrichtigungen unterdrückt oder stummgeschaltet sind</summary>
 
-1. Drücke <kbd>f</kbd> (wenn kein Textfeld den Fokus hat), um das Filtermenü
-   zu öffnen, oder klicke auf die Filter-Schaltfläche in der Werkzeugleiste.
-2. Wähle eine beliebige Kombination aus Status, Autor, Reviewern, Inhalt,
-   Repository-Eigentümer oder -Name, Datumsfenstern oder Schnell zu reviewen.
-   Die Facettenzahlen im Menü zeigen, wie viele Posteingang-Einträge zu jeder
-   Option passen.
-3. Aktive Filter erscheinen als Chips in der Leiste über der Liste. Klicke auf
-   das ✕ eines Chips, um dieses Kriterium zu entfernen.
-4. Nutze die linke Leiste, um zwischen Abschnitten zu springen, und klicke auf eine Abschnittsüberschrift, um einen Abschnitt einzuklappen, den du nicht sichtest (zum Beispiel **Entwürfe**, während du Reviews abarbeitest).
+Desktop-Warnungen entfallen, wenn Benachrichtigungen oder die Kategorie ausgeschaltet sind, wenn du diesen Bildschirm bereits ansiehst, wenn der Fokusmodus **Benachrichtigungen blockieren** aktiviert hat (außer bei dringenden) oder wenn Ruhezeiten aktiv sind (außer bei dringenden). Die Glocke protokolliert sie trotzdem. Ziele und Zeitpläne, die normal abschließen, kommen leise an (nur Glocke, kein Ton). Menschliche Chat-Nachrichten ohne Erwähnung lösen nie eine Benachrichtigung aus, und in gemeinsamen Bereichen benachrichtigen Agentenantworten die Person, die den Lauf gestartet hat.
 
-Die Filter hier sind unabhängig von der PR-Warteschlange. Den Posteingang
-einzuengen ändert nie die Filter der Warteschlange, und umgekehrt.
+</details>
 
-## Einen PR-Eintrag bearbeiten
+## Deinen Newsfeed zusammenstellen
 
-1. Klicke auf eine beliebige Zeile, um die PR-Detailseite zu öffnen.
-2. Liegt der PR in **Wartet auf dein Review**, prüfe ihn und gib deine
-   Entscheidung ab. Siehe
-   [Einen PR prüfen und mergen](/de-DE/handbuch/anleitungen/pr-pruefen-und-mergen/).
-3. Liegt der PR in **An dich zurückgegeben** (Änderungen angefordert oder CI
-   fehlgeschlagen), pushe die Korrekturen aus deinem Checkout oder übergib die
-   Nacharbeit einem Agenten.
-4. Liegt der PR in **Genehmigt**, merge ihn von der Detailseite.
-5. Wenn du ein Review lieber delegierst, als es selbst zu machen, siehe [Reviewer-Agenten starten](/de-DE/handbuch/anleitungen/reviewer-starten/).
+Dein **Newsfeed** gehört nur dir und begleitet dich über alle Arbeitsbereiche und Geräte hinweg (beim ersten Gebrauch werden 14 Feeds angelegt).
 
-Der Posteingang aktualisiert sich live. Vermutest du veraltete Daten, klicke auf die Aktualisieren-Steuerung in der Werkzeugleiste, um jeden verbundenen Forge jetzt zu prüfen.
+1. Klicke in der Seitenleiste auf **Newsfeed**, um zwischen **Alle**, **Ungelesen** und **Gespeichert** zu wechseln, nach Quelle zu filtern oder zu suchen und zwischen Raster- und Listenansicht umzuschalten. Das Öffnen eines Artikels markiert ihn als gelesen; das Lesezeichen speichert ihn.
+2. Öffne **Einstellungen → Du → Newsfeed**, um einen **Feed hinzufügen** (RSS-/Atom-URL, Name und optional einen eigenen `User-Agent`). Feeds in privaten oder lokalen Netzwerken werden abgelehnt.
+3. Klicke jederzeit auf **Alle aktualisieren** (automatische Aktualisierung alle 30 Minuten). Schalte einen Feed aus, um ihn anzuhalten, oder lösche ihn und füge ihn neu hinzu, um ihn zu bearbeiten.
+4. **Integrierter Reader (macOS- und Windows-Desktop):** **Artikel in der App öffnen** und **Werbung, Tracker & Cookie-Banner blockieren** sind standardmäßig aktiv. Aktualisiere Filterlisten unter **Filterlisten** oder setze Websites, die nicht funktionieren, unter **Vertrauenswürdige Sites** auf die Zulassungsliste. Unter Linux und im Web öffnen sich Artikel in deinem Browser.
 
 ## Verwandte Anleitungen
 
-- [Einen PR prüfen und mergen](/de-DE/handbuch/anleitungen/pr-pruefen-und-mergen/)
-- [Mit einem Agenten chatten](/de-DE/handbuch/anleitungen/mit-agent-chatten/)
-- [Reviewer-Agenten starten](/de-DE/handbuch/anleitungen/reviewer-starten/)
-
-## Verwandte Konzepte
-
-- [Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/)
+- [Die App personalisieren](/de-DE/handbuch/anleitungen/fokusmodus/)
+- [Pull-Requests prüfen und mergen](/de-DE/handbuch/anleitungen/pr-pruefen-und-mergen/)
+- [Telefon-App und Geräte-Kopplung](/de-DE/handbuch/anleitungen/geraet-koppeln/)

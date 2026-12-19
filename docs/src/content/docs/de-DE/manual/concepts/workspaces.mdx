@@ -1,66 +1,49 @@
 ---
-title: Arbeitsbereiche und Isolation
-description: Warum ein Arbeitsbereich eine harte Mandantengrenze ist, was darin liegt, was der Server mit allen Arbeitsbereichen teilt und wie Arbeitsbereiche angelegt, gelöscht und verschoben werden.
+title: Arbeitsbereiche und Mehrbenutzerbetrieb
+description: Warum jedes Projekt in seiner eigenen isolierten Datenbank liegt, wie Menschen und Agenten als gleichberechtigte Akteure zusammenarbeiten und wie sich Anwesenheit von gespeicherten Daten unterscheidet.
 slug: de-DE/handbuch/konzepte/arbeitsbereiche
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Was ist ein Arbeitsbereich?
-
-Ein Arbeitsbereich ist der oberste Isolationsmandant in Control Center. Er fasst Agenten, Repositorys, Bereiche, Tickets, Gedächtnis, Pipelines und Mitglieder zu einem abgegrenzten Kontext zusammen. Alles, was in einem Arbeitsbereich geschieht, bleibt darin.
-
-Ein typischer Arbeitsbereich entspricht einem Projekt oder einer Codebasis. Du kannst getrennte Arbeitsbereiche für „api-service“, „frontend-v2“ und „infrastructure“ führen.
+Ein **Arbeitsbereich** ist die Grenze um ein Projekt oder eine Codebasis (zum Beispiel `api-service` oder `frontend-v2`). Alles darin (Agenten, Repositories, Bereiche, Dokumente, Tickets, Gedächtnis, Pipelines und Mitglieder) bleibt vollständig von jedem anderen Arbeitsbereich getrennt.
 
 ## Ein Arbeitsbereich, eine Datenbank
 
-Jeder Arbeitsbereich hält seine Daten in einer eigenen Datenbankdatei auf dem Server: Agenten, Repositories, Spaces und ihre Konversationen, Tickets und Projekte, Gedächtnis, Pipelines und ihre Läufe, Zustand der Pull Requests, Laufprotokolle, Mitglieder, Einladungen und Repo-Freigaben. Sein Ordner auf dem Server enthält außerdem, was keine Datenbankzeile ist, etwa Space-Worktrees, Agenten- und Skill-Dateien sowie Zugangsdaten für Chat-Bots. Der Code-Index und ein Cache der Forge-Daten liegen als getrennte Dateien neben der Datenbank; beide werden bei Fehlen neu aufgebaut und sind von Sicherungen ausgenommen.
+Auf dem Datenträger hat jeder Arbeitsbereich eine eigene SQLite-Datenbankdatei und einen eigenen Ordner auf dem Server. Code-Indizes und Code-Host-Caches liegen neben der Datenbank und werden automatisch neu aufgebaut (und sind von Backups ausgenommen).
 
-Weil die Grenze eine Datei ist, ist die Isolation strukturell und keine Filterung, an die man sich erinnern muss. Jede Operation nennt den Arbeitsbereich, auf den sie wirkt; auf dem Server gibt es keinen impliziten „aktuellen Arbeitsbereich“. Eine ID, die zu einem anderen Arbeitsbereich gehört, wird abgelehnt und nie stillschweigend beantwortet. Agenten in einem Arbeitsbereich können keine Nachrichten an Agenten eines anderen schicken, und sie können das Gedächtnis eines anderen Arbeitsbereichs nicht lesen oder dessen Tickets nicht sehen.
+Da die Isolation durch getrennte Dateien statt durch einen Abfragefilter erzwungen wird, benötigt jede Serveroperation eine ausdrückliche `workspace_id`. Ein Agent in einem Arbeitsbereich kann niemals das Gedächtnis eines anderen Arbeitsbereichs lesen, dessen Agenten anschreiben oder dessen Tickets sehen. Wenn du denselben Repository-Ordner zwei Arbeitsbereichen hinzufügst, entstehen zwei unabhängige Kopien.
 
-Repositories werden pro Arbeitsbereich hinzugefügt. Wer denselben Checkout in zwei Arbeitsbereichen registriert, erzeugt zwei unabhängige Repositories, jedes mit eigenem Code-Index und eigenen Freigaben. Siehe [Repos zu einem Arbeitsbereich hinzufügen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/).
+**Was serverweit bleibt:** die Liste der Arbeitsbereiche, Benutzerkonten, Einstellungen und gekoppelte Geräte, dein persönlicher Newsfeed, die Flotten-Jobwarteschlange und installationsweite Einstellungen (SSO und Obergrenzen der verwalteten Richtlinien).
 
-## Die Mitgliedschaft gewährt den Zugriff, nicht der Kopplungsschlüssel
+## Arbeitsbereiche erstellen, exportieren und löschen
 
-Zugangsdaten eines Geräts authentifizieren ein _Gerät_. Im Arbeitsbereich berechtigen sie zu nichts. Jede Operation im Arbeitsbereich prüft die Rolle des Aufrufers in diesem Arbeitsbereich, und Operationen, die Code zeigen, prüfen zusätzlich dessen Repo-Freigabe. Ein gültiger Kopplungsschlüssel ohne Mitgliedschaft erhält `Not a member of this workspace`.
+Nur der **Server-Eigentümer** legt Arbeitsbereiche an (ein Arbeitsbereichs-Admin kann das nicht). Der Ersteller wird zum **Eigentümer** des Arbeitsbereichs. Jeder neue Arbeitsbereich startet mit sechs Agenten (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), integrierten Pipelines und Start-Eval-Suiten.
 
-Rollen und Anwesenheit beschreibt [Multiplayer](/de-DE/handbuch/konzepte/multiplayer/), die Anleitung dazu steht unter [Mitglieder einladen und verwalten](/de-DE/handbuch/anleitungen/mitglieder-verwalten/).
+Da ein Arbeitsbereich eine einzige Datenbankdatei ist, sind Exportieren und Verschieben eine Dateikopie (nur Datenbanken; siehe [Sichern und Wiederherstellen](/de-DE/handbuch/anleitungen/sichern-und-wiederherstellen/)). Nur der **Eigentümer** des Arbeitsbereichs kann ihn löschen.
 
-## Was der Server über Arbeitsbereiche hinweg teilt
+## Menschen und Agenten als gleichberechtigte Akteure
 
-Ein paar Dinge sind wirklich serverweit und liegen außerhalb jedes Arbeitsbereichs:
+Jede Aktion (Nachrichten, Tickets, Reviews, Pläne, Audit-Protokolle) ordnet entweder einer bestimmten Person oder einem bestimmten Agenten zu, nie einem gemeinsamen generischen Konto.
 
-- die Liste der Arbeitsbereiche mit Name, Logo und Eigentümer jedes Arbeitsbereichs;
-- Personen, ihre Einstellungen und gekoppelte Geräte: eine Person ist ein Konto über alle Arbeitsbereiche hinweg;
-- der Newsfeed, der pro Person gilt, sodass ein Feed, den du hinzufügst, dir in jeden Arbeitsbereich folgt;
-- die Fleet-Warteschlange, die Jobs an Worker vergibt;
-- installationsweite Einstellungen wie SSO-Verbindungen und verwaltete Aktionsrichtlinien, die die Schutzregeln eines Arbeitsbereichs nur verschärfen können.
+- **Kopplungsschlüssel vs. Mitgliedschaft:** ein Kopplungsschlüssel authentifiziert ein *Gerät*; die **Arbeitsbereich-Mitgliedschaft** (und Repository-Berechtigungen) legt fest, was dieser Benutzer sehen und tun darf.
+- **Zwei Zusammenarbeitsspuren:**
+  - **Live-Anwesenheit (nur im Hauptspeicher):** wer online ist, wo er sich befindet, und Tippanzeigen verfallen nach einigen verpassten Herzschlägen und werden nie auf der Festplatte gespeichert. Standorte berücksichtigen die Sichtbarkeit des Repositorys.
+  - **Dauerhafte Datensätze (Datenbank):** Nachrichten, Tickets und Notizen lösen gleichzeitige Änderungen über die **Reihenfolge des Serverempfangs** auf (Last-Writer-Wins; Ticketänderungen werden feldweise zusammengeführt).
 
-Die Analysen zeigen jeweils einen Arbeitsbereich; nur der Arbeitsbereichswähler und der Umschalter listen mehrere auf.
+## Folgen, lenken, übernehmen, zurückgeben
 
-## Einen Arbeitsbereich anlegen
+- **Folgen:** klicke auf den Avatar eines Teammitglieds, um dessen Ansicht zu folgen, bis du wegnavigierst oder den Arbeitsbereich wechselst.
+- **Lenken:** eine Nachricht an einen laufenden Agenten wird für die nächste Grenze einer Gesprächsrunde eingereiht, statt den Lauf abzubrechen. (Das Lenken des Laufs einer anderen Person erfordert Schreibzugriff auf das Repository.)
+- **Übernehmen:** pausiert jeden aktiven Lauf in der Unterhaltung an seiner nächsten sauberen Rundengrenze (Claude-Code-Läufe werden stattdessen angehalten) und blockiert neue Läufe über Neustarts hinweg, damit du den Worktree gefahrlos bearbeiten kannst.
+- **Zurückgeben:** setzt pausierte Läufe fort, mit einer Zusammenfassung der Änderungen am Worktree (Inhaber oder Arbeitsbereichs-Admin).
 
-Nur der [Serverinhaber](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber) kann einen Arbeitsbereich anlegen. Ein Administrator des Arbeitsbereichs oder ein Eigentümer kann keinen weiteren anlegen. Wer noch in keinem Arbeitsbereich ist, sieht **Du bist noch in keinem Workspace**. Dort steht, dass er den Serverinhaber bitten soll, einen anzulegen, oder ein Administrator des Arbeitsbereichs ihn einlädt.
+## Verwandte Anleitungen
 
-Der Ersteller wird Eigentümer des Arbeitsbereichs. Jeder neue Arbeitsbereich wird danach mit folgenden Elementen angelegt:
-
-- einen **CEO-Agenten** plus fünf Spezialisten, `qa`, `architect`, `engineer`, `librarian` und `content-synthesizer`, die an den CEO berichten;
-- die **integrierten Pipelines** und ihre Auslöser;
-- die **Eval-Suiten für den Einstieg**.
-
-Die angelegten Agenten haben keinen Adapter und kein Modell gesetzt. Wähle sie je Agent unter **Einstellungen → Arbeitsbereich → Agenten** aus. Siehe [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/).
-
-## Löschen, exportieren und verschieben
-
-Nur der **Eigentümer** des Arbeitsbereichs kann ihn löschen. Beim Löschen werden Datenbank und Ordner des Arbeitsbereichs sofort entfernt; das lässt sich nicht rückgängig machen. Geplante Sicherungen des Arbeitsbereichs bleiben für den Serverinhaber zum Abholen oder Entfernen zurück.
-
-Weil ein Arbeitsbereich eine einzelne Datei ist, ist das Verschieben eine Dateioperation: Ein Administrator exportiert eine konsistente Kopie, während der Server weiterläuft, und der Serverinhaber importiert sie in diese Installation oder in eine andere. Sicherungen, Exporte und Importe enthalten nur die Datenbank, nicht den übrigen Ordner des Arbeitsbereichs. Siehe [Sichern und wiederherstellen](/de-DE/handbuch/anleitungen/sichern-und-wiederherstellen/) und [Was eine Sicherung nicht enthält](/de-DE/handbuch/referenz/backup/#was-eine-sicherung-nicht-enthält).
+- [Mitglieder und Zugriff auf den Arbeitsbereich](/de-DE/handbuch/anleitungen/mitglieder-verwalten/)
+- [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/)
+- [Sichern und wiederherstellen](/de-DE/handbuch/anleitungen/sichern-und-wiederherstellen/)
 
 ## Verwandte Konzepte
 
-- [Multiplayer](/de-DE/handbuch/konzepte/multiplayer/): Mitgliedschaft, Rollen und Repo-Freigaben — die Zugriffshälfte der Isolation
-- [Das Agentenmodell](/de-DE/handbuch/konzepte/agentenmodell/): Agenten gehören zu genau einem Arbeitsbereich
-- [Gedächtnis und Wissen](/de-DE/handbuch/konzepte/gedaechtnis-und-wissen/): das Gedächtnis gilt für einen Arbeitsbereich
-- [Architektur](/de-DE/handbuch/konzepte/architektur/): wo die Datenbanken in der Aufteilung von Client und Server sitzen
-- [Sichern und wiederherstellen](/de-DE/handbuch/anleitungen/sichern-und-wiederherstellen/): einen Snapshot nehmen, einen Arbeitsbereich verschieben, Kopien woanders behalten
-- [Backup, Export und Import](/de-DE/handbuch/referenz/backup/): jede Operation, jede Route, jedes Manifestfeld und jede Grenze
-- [Repos zu einem Arbeitsbereich hinzufügen](/de-DE/handbuch/anleitungen/repos-hinzufuegen/): einen Checkout in einem Arbeitsbereich registrieren
+- [Berechtigungen, Rollen und SSO](/de-DE/handbuch/konzepte/autorisierung/)
+- [Architektur und Deployment](/de-DE/handbuch/konzepte/architektur/)

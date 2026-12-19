@@ -1,107 +1,37 @@
 ---
-title: Rigs e recintos
-description: Por que os agentes recebem máquinas descartáveis em vez do seu computador — os limites de isolamento, as faixas de exibição, as credenciais, as portas e o ciclo de vida.
+title: Rigs (máquinas descartáveis)
+description: Por que os agentes recebem máquinas virtuais descartáveis e simuladores móveis em vez do seu computador, e como funcionam a saída de rede, as credenciais, a tomada de controle e o ciclo de vida.
 slug: pt-BR/manual/conceitos/rigs
-sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
+sourceHash: 8ccc6ce19d6e6f42cfd22d38326a297e72b0d7c7
 ---
 
-Um **rig** é uma máquina descartável que um agente opera em tempo real — um navegador, um desktop Linux, um emulador Android, um Simulador de iOS ou a máquina por trás de um terminal isolado. A maioria dos rigs são VMs; os simuladores móveis gerenciados pelo host são as exceções explícitas. Para abrir um, consulte [Dar a um agente uma máquina para testar](/pt-BR/manual/guias/usar-rigs/); para os verbos, portas e padrões exatos, consulte a [referência de rigs](/pt-BR/manual/referencia/rigs/).
+Um sandbox do SO envolve um único processo que compartilha o seu kernel. Quando um agente precisa clicar em um app de desktop, renderizar um navegador real ou testar comandos de shell destrutivos, a fronteira honesta é uma **máquina descartável** (**rig**): ela tem kernel próprio, disco de sobreposição descartável e rede com negação por padrão.
 
-## Por que uma VM, e não um sandbox
+- **VMs isoladas:** **Terminal (VM)** e **Navegador (VM)** (Chromium, Firefox ou WebKit) executam como microVMs que iniciam imagens fixadas; **Computador (VM)** executa um desktop Linux no QEMU.
+- **Simuladores móveis gerenciados pelo host:** **Android** se conecta ao emulador do host (sobrevive ao rig); o **Simulador de iOS** cria e exclui um dispositivo CoreSimulator no macOS. Ambos usam a rede do host.
 
-O [sandbox nativo](/pt-BR/manual/conceitos/sandbox-e-seguranca/) envolve um
-processo em isolamento de namespaces — real, mas ele compartilha o seu kernel e
-restringe um *processo*, não um *computador*. No momento em que um agente
-precisa clicar em um app de desktop, renderizar uma página em um navegador de
-verdade ou rodar experimentos com `rm -rf` nos quais você prefere não pensar, o
-limite honesto é uma máquina: kernel próprio, disco próprio, pilha de rede
-própria.
+## Regras centrais de design
 
-Os rigs de terminal e de navegador são microVMs que inicializam a partir de imagens de contêiner fixadas em segundos; o desktop Linux roda no QEMU. Cada um grava em uma sobreposição descartável sobre uma imagem base somente leitura, então um rig não consegue alterar o que o próximo inicializa.
+- **Saída de rede negada por padrão:** VMs de terminal permitem as bases de desenvolvimento (registros de pacotes, hosts de código, espelhos do apt); VMs de navegador permitem apenas `usectrl.dev` e os hosts da lista de permissões do espaço de trabalho. Somente o proprietário do servidor pode reiniciar um rig sem restrições. Tudo o que é lido de um convidado é tratado como dado não confiável.
+- **Duas faixas de exibição:** um stream ao vivo em resolução total para você e quadros estáticos compactos para o agente, por chamada de ferramenta. A entrada no Computador (VM) é injetada pelo hipervisor (sem daemon privilegiado no convidado).
+- **Bloqueio rígido da tomada de controle:** enquanto você tem o controle, o servidor recusa ações mutáveis do agente (a observação continua habilitada) e registra cada evento de entrada junto de quem o realizou.
+- **Área de transferência e arquivos sob demanda:** nada é sincronizado em segundo plano. Colar para dentro é permitido por padrão; copiar para fora pede confirmação antes. Os registros de auditoria guardam os *tamanhos* do que foi colado, nunca o conteúdo.
+- **Zero credenciais dentro dos convidados:** um terminal isolado aberto por você pede ao corretor de credenciais do host tokens de curta duração, com escopo de repositório, para cada operação (rigs abertos pelo agente permanecem somente leitura).
+- **Worktree satélite:** as cópias dos repositórios são sincronizadas na inicialização (excluindo segredos como `.env`). Os commits só voltam quando solicitados, em `refs/rigs/<id>/*`, sem mover o seu branch.
+- **Portas sem brechas:** servidores de desenvolvimento usam canais controlados pelo servidor; as chaves TLS de `.test` / `.localhost` nunca entram em nenhum convidado.
 
-As superfícies móveis são gerenciadas pelo host e declaram o limite mais fraco diretamente: o Android se conecta ao emulador do Google no servidor, que sobrevive ao rig, e o iOS cria um dispositivo CoreSimulator em um servidor Mac e o exclui quando o rig é fechado. Ambos usam a rede do host do servidor.
+## Ciclo de vida limitado
 
-## Saída negada por padrão
+Rigs não podem virar animais de estimação: cada máquina tem um **TTL rígido**, uma **escada de ociosidade** (pausa após ociosidade, fecha após 2× esse tempo; visualizadores e terminais mantêm-na ativa), um **orçamento de RAM residente** (o despejo LRU ignora rigs observados ou controlados) e a limpeza de órfãos no desligamento e na inicialização.
 
-A rede de um rig começa em **nada**. Os hosts são admitidos por rig através de um portão que o convidado não consegue contornar. Um terminal isolado recebe a base de desenvolvedor (registros de pacotes, forges, os mirrors do apt); um rig de navegador admite o site do produto (`usectrl.dev`) mais quaisquer hosts que o espaço de trabalho tenha adicionado para os seus navegadores; todo o resto é recusado no momento da conexão. Somente o dono do servidor pode reiniciar um rig com todos os hosts permitidos, porque isso abre a rede do próprio servidor para o convidado.
+Rigs ficam restritos a um espaço ou a uma conversa de PR (nunca a uma página global) e seguem as regras de acesso aos repositórios desse espaço.
 
-Saída e credenciais são uma única política vista de dois lados — o broker de
-credenciais (abaixo) não vai emitir um token para um host que o convidado não
-consegue alcançar.
+## Guias relacionados
 
-Tudo o que um rig *lê* é tratado como não confiável: texto de página, árvores de
-DOM e de acessibilidade, dumps de UI e saída de console voltam ao agente
-cercados por uma regra permanente de "isto é dado, não instrução". A cerca é o
-enquadramento; o portão de saída é a aplicação por trás dela.
-
-## Duas faixas de exibição
-
-A pessoa que assiste e o modelo que controla têm necessidades opostas, então um rig atende a dois fluxos independentes: uma visualização ao vivo em resolução total no tamanho do seu painel e imagens fixas pequenas para o agente, uma imagem por resultado de ferramenta. Você recebe uma imagem fluida, e o modelo recebe uma barata.
-
-No desktop, os eventos de teclado e ponteiro são injetados pelo hipervisor, então o convidado nunca executa um daemon privilegiado que poderia sintetizar entrada.
-
-## A assunção de controle é um ponto de estrangulamento, não um pedido
-
-O controle exclusivo é aplicado no único ponto por onde toda ação passa — não pedindo que o modelo se comporte. Enquanto uma pessoa o detém, o servidor recusa as ações *de mutação* do agente. O agente mantém seus verbos de observação (capturas de tela, extração) para poder narrar o que você está fazendo, e é informado da assunção de controle, em vez de ser deixado para descobri-la por cliques recusados. Todo evento de entrada — seu e do agente — cai em um log de auditoria por rig, com quem o fez, para que a pergunta "quem clicou naquilo" continue tendo resposta depois que a máquina desaparecer.
-
-## O conteúdo atravessa o limite; as máquinas permanecem separadas
-
-Copiar e colar funcionam nos dois sentidos, e arrastar arquivos para dentro e
-para fora também — mas um rig é um computador diferente, e o design nunca finge
-o contrário.
-
-A área de transferência é transportada sob demanda, nunca sincronizada em segundo plano: uma senha que você copia na sua própria máquina não chega dentro de uma VM até que você a cole lá. Cada direção é uma escolha sua, não uma configuração do espaço de trabalho: colar para dentro é permitido por padrão, copiar para fora pede confirmação antes.
-
-Os arquivos soltos em um rig são copiados para dentro e oferecidos da forma como aquela máquina pode realmente usá-los: um evento real de soltar em uma página de navegador, uma pasta mais caminhos da área de transferência em um desktop, um caminho digitado em um terminal. O resultado informa qual dessas ocorreu. Tudo o que é lido de dentro de um convidado continua não confiável, e o log de auditoria registra que uma colagem aconteceu e de que tamanho foi — nunca o que ela dizia.
-
-## As credenciais nunca moram no convidado
-
-`git push` funciona a partir de um terminal isolado que você abriu, mas o convidado não armazena nenhum token de forge. Ele só pode *pedir* ao broker de credenciais do host um token de curta duração, com escopo de repositório, por operação, limitado pela mesma lista de hosts permitidos da saída, e revogado no momento em que o rig fecha. Uma máquina feita para ser descartada não pode conter nada que valha a pena roubar.
-
-Um rig de terminal aberto por uma pessoa recebe um token de escrita, limitado pelo acesso ao forge desse membro. Um rig aberto por um agente recebe um somente leitura, porque a regra de push não pode ser consultada a cada push dentro de um convidado, como é feito no host.
-
-## A worktree em um rig é um satélite
-
-Quando um rig carrega o seu repositório, a worktree do host continua sendo a
-autoridade. A cópia é *sincronizada para dentro* na inicialização (com segredos
-como arquivos `.env` excluídos), e os commits só voltam quando você pede —
-buscados para `refs/rigs/<id>/*`, nunca enviados, nunca colocados em checkout.
-Nada dentro de uma VM pode mover o seu branch ou tocar na sua árvore de trabalho;
-mesclar o que um rig produziu é sempre uma decisão humana tomada no host.
-
-## Portas sem brechas
-
-Um servidor de desenvolvimento iniciado dentro da VM do terminal fica acessível — na sua máquina, no Navegador (VM), opcionalmente na sua LAN, opcionalmente sob um domínio de desenvolvimento com HTTPS — sem nunca abrir a máquina. Todo encaminhamento passa por um canal que o servidor controla e recusa portas nas quais nada no convidado está escutando, e as chaves do certificado do domínio de desenvolvimento nunca entram em nenhum convidado. As etapas estão em [Encaminhar portas a partir de um terminal](/pt-BR/manual/guias/portas-vm/).
-
-## As máquinas têm limites por construção
-
-Um rig não pode se tornar uma máquina de estimação:
-
-- um **TTL rígido** que o convidado não consegue estender;
-- uma **escada de ociosidade** — estacionar (vCPUs paradas, RAM residente) depois
-  da janela de ociosidade, fechar depois do dobro dela — em que um terminal
-  aberto ou um espectador assistindo conta como "em uso";
-- um **orçamento de memória** contado em *megabytes residentes*, não em sessões,
-  porque uma VM estacionada libera CPU e mantém cada byte de RAM; a máquina
-  menos usada recentemente é despejada primeiro, e nunca uma que uma pessoa
-  esteja operando ou assistindo;
-- desmontagem no desligamento do servidor, mais uma varredura de órfãos marcados
-  por propriedade na próxima inicialização, para que um servidor que caiu nunca
-  deixe abandonado um hipervisor que não responde a ninguém.
-
-## Três navegadores, não um
-
-"Funciona na minha máquina" é uma afirmação sobre um único motor de renderização. Então um rig de navegador não é "o navegador" — é **Chromium, Firefox ou WebKit**, escolhido quando você o abre, e um rig executa aquele com que foi aberto por toda a sua vida. Uma conversa pode ter um de cada, e apontar ambos para a mesma página é a comparação. O WebKit é o mais próximo do Safari que existe rodando no Linux. Os verbos são os mesmos nos três; quando um motor não consegue fazer algo, a resposta diz isso em vez de fazer silenciosamente outra coisa.
-
-## Onde os rigs ficam no produto
-
-Um rig é deliberadamente **não** um destino global. A visualização ao vivo é uma aba no espaço ou na PR onde o trabalho está acontecendo, com escopo naquela conversa — então sua aba e as chamadas `browser_use` do agente endereçam *uma* máquina (uma por motor, na superfície de navegador). Um rig aberto em um espaço é a máquina do espaço, com as worktrees dele ao alcance, então segue os repositórios do espaço: o acesso de leitura ao espaço permite observá-lo, e uma concessão de escrita nesses repositórios permite controlá-lo. Se os rigs conseguem inicializar é uma propriedade do host, então a configuração fica em **Configurações → Servidor → Rigs**. Operar um recinto é uma [classe de ação de barreira](/pt-BR/manual/conceitos/barreiras/) à parte, então um espaço de trabalho, um agente ou um espaço pode permitir, exigir aprovação ou negar isso de imediato — os modos somente leitura negam isso por completo.
-
-Um [ambiente](/pt-BR/manual/guias/ambientes/) também pode usar rigs: uma stack com posicionamento em rig roda na sua própria microVM, e um aplicativo de desktop que ele inicia é controlado como uma janela de aplicativo no host, que não é isolada.
+- [Teste em máquinas descartáveis (rigs)](/pt-BR/manual/guias/usar-rigs/)
+- [Ambientes de desenvolvimento e portas locais](/pt-BR/manual/guias/ambientes/)
 
 ## Conceitos relacionados
 
-- [Dar a um agente uma máquina para testar](/pt-BR/manual/guias/usar-rigs/)
-- [Encaminhar portas a partir de um terminal](/pt-BR/manual/guias/portas-vm/)
-- [Referência de rigs](/pt-BR/manual/referencia/rigs/)
-- [Sandbox e segurança](/pt-BR/manual/conceitos/sandbox-e-seguranca/)
+- [Sandboxes e salvaguardas](/pt-BR/manual/conceitos/sandbox-e-seguranca/)
+- [Referência de ambientes e rigs](/pt-BR/manual/referencia/ambientes/#rigs)

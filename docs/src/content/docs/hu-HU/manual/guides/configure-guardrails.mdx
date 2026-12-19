@@ -1,79 +1,57 @@
 ---
-title: Korlátok konfigurálása
-description: Állítson be engedélyező, előbb kérdező és tiltó szabályokat az ügynökműveletekhez, tesztelje őket a „mi lenne, ha?” próbával, és hangolja térenként az autonómiát.
+title: Korlátok és homokozó-szabályzatok
+description: Állítson be engedélyező, előbb kérdező és tiltó szabályokat az ügynökműveletekhez, alkalmazzon szabályzatsablonokat, tesztelje a szabályokat, és ellenőrizze a szerveren az OS-homokozót.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-A korlátok döntik el, hogy egy ügynök művelete lefut-e, előbb jóváhagyást kér-e, vagy el lesz utasítva. Ezeket a szerver oldalon, az eszköz hívásának pillanatában érvényesítik, soha nem egy prompt utasításával. Szabály írásához az `admin` szerep szükséges.
+A Control Center két egymástól független réteget érvényesít: a **korlátokat** (engedélyező / előbb kérdező / tiltó szabályok, amelyeket a szerver minden eszközhívásnál ellenőriz) és az **OS-homokozót** (Seatbelt macOS-en, bubblewrap Linuxon és WSL2-n), amelyet a szerver indításakor állítanak be.
 
-## Döntés beállítása egy művelethez
+## Műveleti korlátok beállítása
 
-1. Nyissa meg a **Beállítások → Munkaterület → Ügynökjogosultságok** oldalt
-2. Válasszon hatókört a szegmentált vezérlővel: **Munkaterület**, **Ügynök**
-   (majd válassza ki az ügynököt) vagy **Tér** (majd válassza ki a teret)
-3. A művelet sorában válassza az **Engedélyezés**, az **Előbb kérdezzen** vagy a **Tiltás** lehetőséget
-4. Egy beállított szabály elvetéséhez nyomja meg a sor végén megjelenő
-   visszaállítógombot (**Törlés örököltre**) – a döntés visszaesik a tágabb
-   hatókörre
+Ehhez az `admin` szerepkör szükséges. Nyissa meg a **Beállítások → Munkaterület → Ügynökjogosultságok** menüpontot:
 
-Minden sor megmutatja, honnan származik a beállítása: **Ez a hatókör**, **Örökölt** vagy **Beépített alapértelmezett**. A **Terek, pipeline-ok és futtatások törlése** és a **Pipeline-ok, triggerek és ütemezések módosítása** nem kínál **Engedélyezés** lehetőséget: minden esetben egy személy válaszol. A műveleteket és alapértelmezett értéküket a [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/#actionclass-szándékosan-zárt-taxonómia) oldal sorolja fel.
+1. Válasszon hatókört: **Munkaterület**, **Ügynök** vagy **Tér**. A szűkebb hatókörök élveznek elsőbbséget (**Tér > Ügynök > Munkaterület > Módsablon > Alapértelmezés**).
+2. Állítsa be minden műveletet **Engedélyezés**, **Előbb kérdezzen** vagy **Tiltás** értékre (a felülírás eltávolításához kattintson a **Törlés örököltre** gombra). A meg nem válaszolt **Előbb kérdezzen** kérdések automatikusan tiltásra kerülnek.
+   - *Mindig kérdez:* a **Terek, pipeline-ok és futtatások törlése** és a **Pipeline-ok, triggerek és ütemezések módosítása** soha nem kínálja az **Engedélyezés** lehetőséget.
+3. **Sablonok:** a **Szabályzatsablonok** alatt alkalmazza a **Szigorú**, **Kiegyensúlyozott** vagy **Engedékeny** sablont (mindegyik tiltja a `main`, `master`, `release/*` és `production` ágakra történő push-t). A **Szabályzat másolása** / **Szabályzat beillesztése** gombokkal másolhatja át a szabályzatot munkaterületek között.
+4. **Mi lenne, ha? próba:** teszteljen egy műveletet + opcionális parancsot (pl. `git push origin main`), ügynököt, teret és módot, hogy lássa a pontos döntést és a győztes szabályt.
 
-A szűkebb hatókör nyer: a **Tér** szabály felülírja az **Ügynök** szabályt, az pedig a **Munkaterület** szabályt, így a munkaterületen beállított **Engedélyezés** nem írja felül a térhez beállított **Tiltás** értéket. Az **Előbb kérdezzen** esetén, ha senki nincs csatlakozva a válaszadáshoz, a művelet elutasításra kerül.
+### Állandó jóváhagyások és az autonómia-tárcsa
 
-Ellenőrzőpont: állítsa a **Küldés távoli tárolóra** szabályt **Tiltás**ra a
-munkaterület hatókörében, majd futtassa az alábbi „mi lenne, ha?” próbát a
-`git push origin main` parancsra. Az eredmény `deny` lesz, `workspace`
-forrással.
+- **Állandó jóváhagyások (`Approve for 8 hours`):** a térre és a célra terjednek ki (pl. `feature/**` ágak). Tekintse át őket, vagy vonja vissza a **Visszavonás** gombbal a művelet sorában, a **Ügynökjogosultságok → Tér** alatt. Soha nem írják felül a **Tiltást**.
+- **Autonómia-tárcsa:** a tér **Résztvevők kezelése** részében állítsa be az egyes ügynököket: **Alapértelmezett** (= Cselekvés jóváhagyással), **Csak javaslat** (elutasítja a kapuzott műveleteket), **Cselekvés jóváhagyással** vagy **Szabad cselekvés** (kihagyja az alapértelmezett kérdéseket; a kifejezett **Előbb kérdezzen** szabályok továbbra is kérdeznek).
 
-## Indulás sablonból
+*Megjegyzés:* a **Hálózati hozzáférés** a futtatás indulásakor ellenőrződik — a **Tiltás** letiltja a homokozó hálózatát. A Claude Code fájlolvasásai megkerülik a hookokat (csak az OS-homokozó korlátozza őket).
 
-1. Ugyanezen az oldalon, a **Szabályzatsablonok** alatt válassza a **Szigorú**, a **Kiegyensúlyozott** vagy az **Engedékeny** lehetőséget, majd nyomja meg az **Alkalmazás** gombot
-2. Állítsa be a mátrix egyes soraiban a beállításokat, ahogy fentebb leírtuk
+## Az OS-homokozó ellenőrzése a szerveren
 
-A sablon közönséges munkaterületi szabályokat ír, minden általa megnevezett művelet esetén felülírva a munkaterület beállítását. Minden sablon tiltja a `main`, `master`, `release/*` és `production` ágakra irányuló push-okat. A **Szabályzat másolása** és a **Szabályzat beillesztése** egy munkaterület szabályait egy másik munkaterületre viszi át.
+Nyissa meg a **Beállítások → Szerver → Karbantartás → Homokozás** menüpontot (ez a szerver gazdagépének háttérrendszerét mutatja; a kapcsoló és a választó itt csak helyi eszközbeállítások), vagy ellenőrizze a szerver indítási naplóját:
 
-## Időkorlátos jóváhagyások áttekintése és visszavonása
+- `sandbox=native`: minden futtatás az operációs rendszer homokozójába van csomagolva.
+- `sandbox=unavailable`: a gazdagépen nincs háttérrendszer (Windows, vagy Linux `bubblewrap`/`socat` nélkül). Csak azok a futtatások indulnak el, amelyekért a **szerver tulajdonosa** felel; mindenki másét a következő üzenettel utasítják el: *„Ezen a szerveren nincs homokozó, ezért itt csak a tulajdonosa futtathat ügynököket.”*
+- `sandbox=off`: a `--sandbox off` kapcsolóval indítva (`CC_SERVER_SANDBOX=off`). Minden tag futtatásai korlátozás nélkül indulnak a gépen.
 
-A jóváhagyási kártyára a **Jóváhagyás 8 órára** gombbal válaszolva időkorlátos jóváhagyás íródik: olyan szabály, amely az ugyanolyan fajta műveletet kérdés nélkül engedi át, amíg le nem jár.
+:::caution[Linux és WSL2]
+Ha a bubblewrap telepítve van, és a homokozó be van kapcsolva, a natív indítás jelenleg elutasítódik (a tulajdonosét is beleértve). Lásd: [Homokozók, SSO és csevegőhíd referencia](/hu-HU/kezikonyv/referencia/homokozo-hatterrendszerek/#homokozó-háttérrendszerek).
+:::
 
-1. Lépjen a **Beállítások → Munkaterület → Ügynökjogosultságok** oldalra, és válasszon hatókört. A jóváhagyás a kérdés forrásául szolgáló térre íródik, ezért válassza a **Tér** lehetőséget, majd a kérdéses teret
-2. A művelet sora alatt olvassa el a bejegyzést: mit engedélyez (például a `feature/**` mintának megfelelő ágakra irányuló push-okat), ki adta, és meddig tart
-3. Ha most szeretné megszüntetni, mutasson rá a bejegyzésre, és nyomja meg a **Visszavonás** gombot. Az ügynökök a következő műveletüktől kezdve újra kérdeznek
+## Futtatható fájlok engedélyei (macOS)
 
-Az időkorlátos jóváhagyás soha nem írja felül a **Tiltás** beállítást: ha egy műveletet **Tiltás** értékre állít, miközben egy ilyen jóváhagyás fut, annak bejegyzése a **nincs hatálya, amíg Tiltás van beállítva** feliratot mutatja, amíg a jóváhagyás le nem jár, vagy vissza nem vonja.
+macOS-en a bináris fájlok futtatása a home könyvtár mappáiból (az eszköztárakon és a worktree-ken kívül) egyszer rákérdez, és a munkaterületre **Engedélyezve** vagy **Blokkolva** értéket ment. A döntéseket a **Beállítások → Szerver → Homokozó → Futtatható fájlok engedélyei** alatt tekintheti át, vagy vonhatja vissza a **Visszavonás** gombbal (az adminisztrátorok visszavonhatják).
 
-## Szabály tesztelése a „mi lenne, ha?” próbával
+## Hibaelhárítás
 
-1. Ugyanezen az oldalon görgessen a **Mi lenne, ha?** részhez
-2. A **Művelet** mezőben válasszon egy műveletet
-3. Opcionálisan töltse ki a **Parancs (nem kötelező)** mezőt (például `git push origin main`), az **Ügynök (nem kötelező)**, a **Tér (nem kötelező)** és a **Mód** mezőt.
-4. Olvassa el az eredményt: a döntést, az indoklást és a **Forrás:** mezőt
-
-A próba ugyanazt a feloldót futtatja, amelyet az ügynökök is használnak, így a válasz pontos. Válasszon csak olvasható módot, hogy megtekinthesse a **Módkészlet** réteget, amelyet a mátrix nem mutat.
-
-## Egy tér autonómiatárcsájának beállítása
-
-1. Nyissa meg a teret
-2. Nyissa meg a **Résztvevők kezelése** elemet a tér fejlécéből
-3. Az ügynök sorában, az **Autonómia** alatt válassza az **Alapértelmezett**, a **Csak javaslat**, a **Cselekvés jóváhagyással** vagy a **Szabad cselekvés** lehetőséget
-
-A **Csak javaslat** minden kapuzott műveletet elutasít, és az ügynök ehelyett egy üzenetben javasolja azt. A **Szabad cselekvés** csak azokat a kérdéseket hagyja ki, amelyeket egy szabály sem kért; az **Előbb kérdezzen** szabály továbbra is kérdez. Az **Alapértelmezett** úgy viselkedik, mint a **Cselekvés jóváhagyással**.
-
-## Hol nem érnek el a korlátok
-
-- **Claude Code olvasásai** soha nem haladnak át az őrön. Shell-parancsai, fájlírásai és webes hívásai igen, a push-jai pedig ugyanúgy a push-átjárón mennek keresztül, mint bármely ügynöké.
-- **Egy mód saját kimeneti igéje** (`submit_plan`, `propose_orchestration`) nincs blokkolva a **Csak javaslat** beállítás által, így a mód továbbra is le tudja szállítani az eredményét.
-- **Sandbox nélkül** ezek a szabályok jelentik a teljes érvényesítést, nem pedig a második védelmi vonalat. Ellenőrizze, melyik esetben van, itt: [Sandbox-szabályzatok beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok/#ellenőrizze-hogy-az-ügynökfutásai-homokozóba-vannak-e-zárva).
+- **Push váratlanul elutasítva:** a `Control Center policy: …` azt jelenti, hogy egy szabály megtagadta, vagy időtúllépés történt; a `… is not linked to this workspace` egy hozzá nem kapcsolt célt jelöl; a hiányzó push-hitelesítő adat azt jelenti, hogy be kell jelentkeznie a GitHubba, telepítenie kell a GitHub-alkalmazást, vagy ellenőriznie kell a tag írási jogosultságát.
+- **Futtatás elutasítva, „nincs homokozó” üzenettel:** Linuxon telepítse a `bubblewrap socat` csomagokat (lásd a fenti figyelmeztetést); Windowson, vagy ha minden tag korlátozás nélkül akar futtatni, csak a szerver tulajdonosa adhatja meg a `--sandbox off` kapcsolót.
 
 ## Kapcsolódó útmutatók
 
-- [Homokozószabályzatok konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok/)
 - [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
-- [Adapterek és modellek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/)
+- [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
+- [Szerver és flotta-munkavégzők saját üzemeltetése](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/)
 
 ## Kapcsolódó fogalmak
 
-- [Korlátok – egy szabályzat minden állapotmódosító művelethez](/hu-HU/kezikonyv/fogalmak/korlatok/)
-- [Módok](/hu-HU/kezikonyv/fogalmak/modok/)
-- [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)
+- [Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)
+- [Homokozók, SSO és csevegőhíd-referencia](/hu-HU/kezikonyv/referencia/homokozo-hatterrendszerek/)

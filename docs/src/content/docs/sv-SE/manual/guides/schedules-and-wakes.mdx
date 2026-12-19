@@ -1,92 +1,72 @@
 ---
-title: Scheman och väckningar
-description: Väck en agent senare, enligt ett schema eller när något händer, se vad som väntar och vad som händer vid en omstart eller en användningsgräns.
+title: Scheman och händelseväckningar
+description: Väck agenter senare med ett intervall, cron eller en repohändelse i stället för att polla, och hantera väntande väckningar och gränser.
 slug: sv-SE/handbok/how-to-guider/scheman-vackningar
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-En agent sover inte och kollar inte om hela tiden medan den väntar. Den, eller du, ställer in en **väckning**: en varaktig begäran om att starta eller fortsätta agentens körning i en konversation vid en tid eller när något händer. Väckningar sparas i arbetsytans databas, så de överlever en omstart.
+Agenter sover eller pollar aldrig medan de väntar. I stället schemalägger du, eller agenten schemalägger, en **väckning**: en beständig databaspost som startar eller fortsätter en körning vid en angiven tid eller när en händelse inträffar, och som överlever serveromstarter.
 
-## Schemalägg en agent själv
+## Skapa ett schema
 
-Skriv ett av dessa i en konversations skrivfält:
+Skriv `/loop` (startar direkt) eller `/schedule` (väntar på sin tid) i valfri skrivruta:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` utan `every` är självstyrd: efter varje körning väljer agenten nästa fördröjning, 1 till 60 minuter. Varje form finns i [Snedstreckskommandon](/sv-SE/handbok/referens/slash-kommandon/).
+- `--max <N>` begränsar körningarna; `--days <N>` anger varaktighet (standard 30, högst 365); `--budget <dollars>` begränsar total utgift (standard `$50` eller arbetsytans standard).
+- `HH:MM` och cron använder arbetsytans tidszon; ISO-tidsstämplar utan förskjutning använder UTC. Skrivrutan visar när schemat körs och validerar innan den skickas.
 
-- `--max <N>` begränsar körningarna, `--days <N>` avslutar schemat efter så många dagar (30 som standard, högst 365) och `--budget <dollars>` begränsar vad schemat får spendera totalt (arbetsytans standard annars, till att börja med 50 dollar).
-- `/loop` startar sin första körning direkt. `/schedule` väntar på sin tid. `HH:MM` och cron-tider läses i arbetsytans tidszon; en ISO-tid utan förskjutning är UTC.
+Eller skapa ett visuellt under **Inställningar → Arbetsyta → Scheman → Nytt schema** (går också att pausa, återuppta och ta bort på **telefonen**, där **Upprepa** startar en återkommande prompt).
 
-Skrivfältet hjälper dig att skriva dem. En rad ovanför din text läser upp kommandot: när det körs, när det slutar och vad som ännu saknas. Om du trycker på Enter på ett kommando som inte kan läsas säger den raden vad som är fel, och ditt utkast finns kvar.
+## Händelsebevakningar som agenter sätter upp
 
-Du kan också skapa ett schema under **Inställningar → Arbetsyta → Scheman** med **Nytt schema**: välj ytan, konversationen och agenten, när det ska köras, vad varje körning startar från, ett slut, en gräns för körningar och en kostnadsgräns.
-
-## Vad agenter ställer in
-
-Agenter använder verktyget `wake_me` för samma saker, och för bevakningar:
+Agenter använder `wake_me` för scheman (högst 30 dagar, standard 7) och **bevakningar**, `list_wakes` för att granska dem och `cancel_wake` för att ta bort dem:
 
 | Bevakning | Utlöses när |
 | --- | --- |
-| `on:pr_checks` | Kontrollerna för ytans pull request är klara |
-| `on:pr_review` | Utrymmets pull request får en granskning eller ett svar |
-| `on:pr_merged` | Utrymmets pull request mergas |
+| `on:pr_checks` | PR-kontroller slutförs (stöder `owner/repo#N`) |
+| `on:pr_review` | PR:en får en granskning eller ett svar |
+| `on:pr_merged` | PR slås samman |
 | `on:environment` | En uppgift i ytans miljö avslutas, eller miljön blir klar |
-| `on:ticket:<id>` | Ett ärende avgörs |
+| `on:ticket:<id>` | Ärendet avgörs |
 | `on:pipeline_run:<id>` | En pipeline-körning avslutas |
 
-- En bevakning av pull request hör ytans egen pull request, eller en pull request den anger (`on:pr_checks:acme/shop-ui#12`).
-- Agentens egna åtgärder utlöser inte dess bevakningar.
-- En agents schema måste ha en gräns för körningar eller ett slut. Det tar slut efter 7 dagar som standard och högst 30.
-- En agent listar vad som väntar med `list_wakes` och avbryter det den själv ställt in med `cancel_wake`.
-- I den inbyggda harnessen kan en agent också starta ett kommando [i bakgrunden](/sv-SE/handbok/referens/agentverktyg/#bash-i-bakgrunden) och väckas när det avslutas.
+En agents egna åtgärder utlöser aldrig dess bevakningar. I den inbyggda harnessen väcker även bakgrunds-`bash`-kommandon agenten när de avslutas.
 
-## Se vad som väntar
+## Granska och styr väckningar
 
-**I konversationen.** När väckningar väntar på en agent visar en bricka i ytans sidhuvud hur många (**2 väckningar**, eller **1 hållen**) och öppnar listan; avsnittet **Väcker** i panelen **Allmänt** visar samma lista. Varje väckning anger varifrån den kommer (**Mål**, **Schema**, **Bevakning**, **Svar från** en agent, **Gränsen återställd**, **Återställning**, …), när den ska levereras och varför den hålls.
+- **I en konversation:** klicka på väckningschipet i ytans rubrik (t.ex. `2 wakes` / `1 held`) eller öppna **Allmänt → Väckningar**.
+  - **Leverera nu / Återuppta:** endast personen som väckningen agerar för.
+  - **Avbryt väckning:** alla med åtkomst till ytan.
+- **Sidan Scheman** (**Inställningar → Arbetsyta → Scheman**): visar scheman och bevakningar efter status (med nästa tre cron-tider). Alla med åtkomst till ytan kan **Pausa** / **Ta bort**; endast ägaren (eller administratören för scheman utan ägare för agenter) kan **Återuppta** / **Förläng**.
 
-| Knapp | Funktion | Vem som kan |
-| --- | --- | --- |
-| **Leverera nu** | Levererar en väntande väckning direkt | Bara den person som väckningen agerar för |
-| **Återuppta** | Släpper en hållen väckning | Bara den person som väckningen agerar för |
-| **Avbryt väckning** | Avbryter den | Alla med åtkomst till ytan |
+Schemalagda körningar slås aldrig ihop med en tur som redan pågår (utlösningar när agenten är upptagen hoppas tyst över, om inte inställningen säger att de ska vänta) och skickar ingen avisering om de avslutas utan fel och utan att någon nämns.
 
-**Schemasidan.** **Inställningar → Arbetsyta → Scheman** listar varje schema och varje bevakning du kan se, grupperade efter status; ett cron-schema visar sina tre nästa tider i din tidszon.
+## Omstarter, stopp och användningsgränser
 
-| Åtgärd | Vem som kan |
-| --- | --- |
-| **Pausa**, **Ta bort** | Alla med åtkomst till ytan |
-| **Återuppta**, **Förläng** | Bara dess ägare (en administratör för arbetsytan för ett schema som en agent skapade utan en person) |
-
-På telefonen startar **Upprepa** på målskärmen en upprepad prompt (var så många minuter eller timmar, eller självstyrd) med en kostnadsgräns och ett slut, och vyn **Scheman** pausar, återupptar och tar bort scheman.
-
-## Så körs ett schema
-
-- En schemakörning ansluter aldrig till en körning som redan pågår. Om agenten är upptagen när ett tidsstyrt schema utlöses hoppas den körningen tyst över, om inte schemat väntar tills agenten är ledig.
-- En körning som ett schema eller en bevakning startat och som avslutas utan problem meddelar dig inte, om den inte nämner någon.
-
-## Stopp, omstart och användningsgränser
-
-- **Stoppa.** När du trycker på **Stoppa** på en agents körning hålls dess väntande väckningar (de som inte hör till ett mål) och de meddelanden du köat för den. De väntar på **Återuppta** eller **Skicka parkerade meddelanden**.
-- **En serveromstart.** En körning du startade själv körs inte om av sig själv: den lämnar en väntande **Återställning**-wake, och den fortsätter när du trycker på **Återuppta**.
-- **En leverantörs användningsgräns.** När en körning stannar vid en leverantörs användningsgräns och leverantören säger när den återställs (inom 7 dagar), pausas körningen. En körning som servern startade, till exempel ett målsegment eller en schemakörning, återupptas av sig själv 30 sekunder efter återställningen. För en körning du startade väntar den på dig: konversationen visar **Pausad vid** leverantörens **användningsgräns. Gränsen återställs** en tid, med **Återuppta** (bara du) och **Avbryt** (alla i ytan).
+- **Stoppknappen:** håller kvar väntande väckningar som inte gäller mål och köade styrmeddelanden tills du klickar på **Återuppta** / **Skicka parkerade meddelanden**.
+- **Serveromstart:** avbrutna körningar som användaren startat lämnar en parkerad väckning för **Återställning** som väntar på **Återuppta** (de startar aldrig om utan att någon begär det).
+- **Leverantörens användningsgräns:** körningar som servern startat återupptas automatiskt 30 sekunder efter återställningen (om återställningen sker inom 7 dagar); körningar som användaren startat pausas med **Återuppta** / **Avbryt**.
 
 ## Gränser för arbetsytan
 
-En arbetsytans administratör anger gränserna på samma sida, under listan:
+Administratörer konfigurerar standardvärden under **Inställningar → Arbetsyta → Scheman**:
 
-- **Gränser för scheman**: hur många aktiva eller pausade scheman en agent får ha i en konversation (10), över arbetsytan (50) och i hela arbetsytan (500); schemats standardkostnadsgräns (50 dollar); och tidszonen som cron-scheman och den dagliga sammanfattningen använder (UTC till att börja med).
-- **När ingen svarar**: hur länge en körning som servern startade väntar på en persons svar eller godkännande (72 timmar som standard), och timmen för den dagliga sammanfattningen. Se [När ingen svarar](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/#när-ingen-svarar).
+- **Schemagränser:** gränser för aktiva/pausade per konversation (`10`), per agent (`50`), per arbetsyta (`500`), standardkostnadstak (`$50`) och tidszon (`UTC`).
+- **När ingen svarar:** tidsgräns för godkännanden och frågor för servern startade körningar (standard **72 timmar**, intervall 1 h–7 dygn) samt timme för den dagliga sammanfattningen.
 
-## Se även
+## Relaterade guider
 
-- [Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)
-- [Agenter som samarbetar](/sv-SE/handbok/how-to-guider/agenter-samarbetar/)
-- [Slash-kommandon](/sv-SE/handbok/referens/slash-kommandon/)
-- [Verktyg för väckningar och mål](/sv-SE/handbok/referens/mcp-verktyg/#verktyg-för-väckningar-och-mål)
+- [Långvariga mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)
+- [Kör agenter parallellt och tillsammans](/sv-SE/handbok/how-to-guider/parallella-agenter/)
+- [Pipelines och utlösare](/sv-SE/handbok/how-to-guider/skapa-pipeline/)
+
+## Relaterade koncept
+
+- [Hur agenter fungerar](/sv-SE/handbok/koncept/agentmodell/)

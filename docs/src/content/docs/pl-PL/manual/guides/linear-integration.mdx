@@ -1,124 +1,50 @@
 ---
-title: Skonfiguruj integrację Linear
-description: Zaloguj się do Linear, połącz automatyzację Linear obszaru roboczego i wybierz Linear jako dostawcę zgłoszeń dla nowych zgłoszeń.
+title: Linear i zewnętrzne trackery
+description: Połącz Linear na potrzeby działań osobistych i automatyzacji obszaru roboczego albo trzymaj zgłoszenia lokalnie w Control Center.
 slug: pl-PL/podrecznik/poradniki/integracja-linear
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-Linear ma w Control Center dwie tożsamości i obie są logowaniem w przeglądarce: Twoją, do tego, co robisz Ty, oraz aplikację Control Center obszaru roboczego, do tego, co robią agenci i pipeline'y. Nie potrzebujesz żadnej z nich do zgłoszeń przechowywanych w samym Control Center; zobacz [Twórz i zarządzaj zgłoszeniami](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/).
+Domyślnie zgłoszenia są przechowywane lokalnie w Control Center (**Lokalnie**). Aby używać **Linear**, połącz zarówno swoje osobiste logowanie (dla działań, które wykonujesz), jak i automatyzację obszaru roboczego (dla synchronizacji, potoków i agentów). Jira i ClickUp są wymienione w Ustawieniach, ale nie są jeszcze dostępne.
 
-## Wymagania wstępne
+## Włączanie Linear dla obszaru roboczego
 
-- Serwer potrafi logować ludzi do Linear: przez Control Center Connect albo
-  przez własną aplikację Linear serwera
-  ([Zarejestruj własną aplikację Linear](#zarejestruj-własną-aplikację-linear)).
-  Wybiera właściciel serwera w **Ustawienia → Serwer → Logowanie jednokrotne**
-- Administrator obszaru roboczego, który wybierze Linear jako dostawcę zgłoszeń
-  i połączy automatyzację Linear
+1. Administrator obszaru roboczego otwiera **Ustawienia → Obszar roboczy → Integracje → Zgłoszenia** i ustawia **Dostawca zgłoszeń** na **Linear**.
+2. Kliknij **Połącz Linear na potrzeby automatyzacji** i zatwierdź aplikację dla swojego obszaru roboczego Linear w przeglądarce (zautomatyzowane zgłoszenia i komentarze pojawiają się jako Control Center, a nie jako osoba).
 
-## Wybierz Linear dla obszaru roboczego
+Jeśli przeglądarka pokaże 8-znakowy kod (Control Center Connect), wpisz go w oknie dialogowym albo pozwól, by link `control-center://` dokończył zadanie automatycznie.
 
-1. Przejdź do **Ustawienia → Obszar roboczy → Integracje** i znajdź kartę **Zgłoszenia**
-2. Ustaw **Dostawca zgłoszeń** na **Linear**
+## Logowanie osobiste
 
-Zgłoszenia, które tworzysz od tej chwili, są zgłoszeniami Linear. **Lokalnie** trzyma zgłoszenia we własnej bazie danych tego serwera i ukrywa wiersze Linear. Jira i ClickUp są na liście, ale jeszcze niedostępne.
+1. Otwórz **Ustawienia → Ty → Profil → Zgłoszenia**.
+2. Kliknij **Zaloguj się do Linear** i zatwierdź w przeglądarce.
 
-## Zaloguj się do Linear
+Twoje działania w Linear zawsze używają Twojego osobistego logowania (bez zastępczego użycia cudzego). Działa we wszystkich obszarach roboczych, chyba że dany obszar używa własnych aplikacji logowania. Agenci zapisują do Linear przez narzędzia Control Center, które najpierw sprawdzają regułę **Zapis do zewnętrznego trackera**.
 
-Twoje własne logowanie do Linear jest w **Ustawienia → Ty → Profil**, na karcie **Zgłoszenia**:
+<details>
+<summary>Zarejestruj własną aplikację OAuth Linear (serwer lub obszar roboczy)</summary>
 
-1. Kliknij **Zaloguj się do Linear**
-2. Zatwierdź w przeglądarce
-3. Przy własnej aplikacji serwera okno dialogowe samo to zauważy. Przy Connect
-   przepisz 8-cyfrowy kod, który pokaże przeglądarka, albo pozwól jej otworzyć
-   Control Center przez link `control-center://`
+**Dla całego serwera (właściciel serwera, w sekcji `Use my own apps`):**
+1. Utwórz aplikację OAuth na [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new).
+2. Dodaj oba adresy URL wywołania zwrotnego z **Ustawienia → Serwer → Logowanie jednokrotne → Aplikacje dostawców → Linear**: `<server origin>/oauth/linear/callback` i `<server origin>/oauth/linear_app/callback`.
+3. Wklej **Identyfikator klienta** (używa PKCE, bez sekretu klienta). Opcjonalnie dodaj **Klucz API usługi** (`LINEAR_API_KEY` w pliku `.env` serwera, nigdy nie eksportowany w środowisku powłoki) jako zapasowe uwierzytelnianie automatyzacji.
 
-Wszystko, co robisz w Linear z Control Center, działa na tym logowaniu i na
-niczym innym. Jeśli nie jesteś zalogowany, aplikacja poprosi Cię o zalogowanie,
-zamiast działać jako ktoś inny.
+**Tylko jeden obszar roboczy (administrator):** w **Ustawienia → Obszar roboczy → Integracje → Control Center Connect** zaznacz **Użyj własnych aplikacji**, kliknij **Zastosuj**, a potem uzupełnij kartę **Aplikacja Linear** adresami URL wywołania zwrotnego oraz polem **Identyfikator klienta** (opcjonalnie: **Klucz API usługi**). Zmiana identyfikatora klienta wylogowuje wszystkie osoby z Linear w tym obszarze roboczym i odłącza automatyzację.
 
-Logowanie działa we wszystkich obszarach roboczych na serwerze, chyba że obszar roboczy ma własne aplikacje logowania: ten obszar roboczy zachowuje wtedy własne logowanie do Linear. Karta mówi, które obowiązuje.
+</details>
 
-## Połącz automatyzację Linear
+## Typowe problemy
 
-Wiersz **Automatyzacja Linear** na karcie **Zgłoszenia** w **Ustawienia → Obszar roboczy → Integracje** to aplikacja Control Center obszaru roboczego
-w Linear. Synchronizacja zgłoszeń, pipeline'y i agenci zapisują przez nią, więc
-automatyczne issues i komentarze pojawiają się jako Control Center, a nie jako
-człowiek.
-
-1. Administrator obszaru roboczego klika **Połącz Linear na potrzeby automatyzacji**
-2. W przeglądarce zatwierdza aplikację dla obszaru roboczego Linear, tak jak wyżej
-
-Wiersz pokazuje wtedy „Połączono z _Twoim obszarem roboczym Linear_”. Połączyć
-go lub rozłączyć mogą tylko administratorzy obszaru roboczego.
-
-Agenci zapisują zgłoszenia przez własne narzędzia Control Center, które najpierw pytają o regułę **Zapis do zewnętrznego trackera**.
-
-## Zarejestruj własną aplikację Linear
-
-Używaj własnej aplikacji, gdy wybrałeś **Użyj własnych aplikacji**; w Connect aplikacja serwera i klucz API usługi pozostają zapisane, ale nieużywane.
-
-1. Utwórz aplikację OAuth na
-   [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
-2. Dodaj oba adresy URL wywołania zwrotnego, które **Ustawienia → Serwer →
-   Logowanie jednokrotne → Aplikacje dostawców → Linear** pokazuje pod
-   **Adresy URL wywołania zwrotnego**, dosłownie:
-   `<server origin>/oauth/linear/callback` i
-   `<server origin>/oauth/linear_app/callback`
-3. Wklej **Identyfikator klienta** w bloku Linear
-
-Nie ma sekretu klienta: serwer loguje się przez PKCE.
-
-Ten sam blok przyjmuje opcjonalny **Klucz API usługi**. To własne poświadczenie
-serwera do Linear dla automatyzacji w obszarach roboczych, które nie połączyły
-automatyzacji Linear. Trzymaj go w **Ustawieniach** albo w pliku `.env` serwera
-jako `LINEAR_API_KEY`: serwer odmawia startu, gdy `LINEAR_API_KEY` jest
-wyeksportowany w środowisku jego procesu.
-
-## Daj jednemu obszarowi roboczemu własną aplikację Linear
-
-Obszar roboczy może logować się do Linear przez własną aplikację zamiast aplikacji
-serwera. Ustawić to może tylko administrator lub właściciel obszaru roboczego.
-
-1. Utwórz aplikację OAuth Linear tak jak w krokach powyżej
-2. Przejdź do **Ustawienia → Obszar roboczy → Integracje**. Na karcie **Control Center Connect** wybierz **Użyj własnych aplikacji** i kliknij **Zastosuj**
-3. W sekcji Zgłoszenia pojawi się karta **Aplikacja Linear**. Dodaj do aplikacji Linear oba adresy URL wywołania zwrotnego, które karta pokazuje pod **Adresy URL wywołania zwrotnego**, dosłownie
-4. Wklej **Identyfikator klienta** i opcjonalnie **Klucz API usługi** do automatyzacji w tym obszarze roboczym
-
-Aplikacja obszaru roboczego obsługuje wtedy każde logowanie do Linear i każde żądanie
-automatyzacji w tym obszarze roboczym, niezależnie od tego, jak serwer loguje ludzi. Nigdy
-nie przechodzi na aplikację serwera ani na Connect: dopóki nie ustawiono identyfikatora
-klienta, Linear jest w tym obszarze roboczym wyłączony, a karta mówi, czego brakuje.
-Jej klucz API usługi jest używany tylko tutaj; bez niego synchronizacja wymaga
-**Połącz Linear na potrzeby automatyzacji**.
-
-Zmiana aplikacji logowania obszaru roboczego albo identyfikatora klienta obszaru roboczego wylogowuje wszystkich członków tego obszaru z Linear i odłącza jego automatyzację. Logują się ponownie przez nową aplikację.
-
-## Rozwiązywanie problemów
-
-### Wiersz Linear informuje, że logowanie nie jest skonfigurowane
-
-Serwer nie ma ani własnej aplikacji Linear, ani Connect. Jedno z nich wybiera
-właściciel serwera w **Ustawienia → Serwer → Logowanie jednokrotne**. Gdy obszar roboczy
-używa własnych aplikacji, wiersz zamiast tego mówi, że konfiguracja nie jest zakończona:
-administrator obszaru roboczego dodaje identyfikator klienta na karcie **Aplikacja Linear** w **Ustawienia → Obszar roboczy → Integracje**.
-
-### Synchronizacja zgłoszeń kończy się błędem uwierzytelniania
-
-Obszar roboczy nie ma połączonej automatyzacji Linear, a serwer nie ma klucza
-API usługi, więc synchronizacja nie ma żadnego poświadczenia. Administrator
-obszaru roboczego klika **Połącz Linear na potrzeby automatyzacji**.
-
-### Połączenie automatyzacji informuje, że obszar roboczy Linear jest połączony gdzie indziej
-
-Aplikacja Control Center tego obszaru roboczego Linear jest już połączona
-z innym serwerem Control Center.
+- **„Logowanie nie jest skonfigurowane”:** właściciel serwera musi wybrać Connect albo zarejestrować aplikację Linear w **Ustawienia → Serwer → Logowanie jednokrotne** (albo administrator obszaru roboczego kończy kartę **Aplikacja Linear**).
+- **Błąd uwierzytelniania synchronizacji:** kliknij **Połącz Linear na potrzeby automatyzacji** w **Ustawienia → Obszar roboczy → Integracje**.
+- **„Obszar roboczy Linear jest połączony gdzie indziej”:** aplikacja Control Center tego obszaru roboczego Linear jest już połączona z innym serwerem.
 
 ## Powiązane poradniki
 
-- [Twórz i zarządzaj zgłoszeniami](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
-- [Skonfiguruj integrację GitHub](/pl-PL/podrecznik/poradniki/integracja-github/)
+- [Zgłoszenia i projekty](/pl-PL/podrecznik/poradniki/zarzadzanie-zgloszeniami/)
+- [GitHub, GitLab i Bitbucket](/pl-PL/podrecznik/poradniki/podlaczanie-hosta-kodu/)
+- [Hostuj Control Center Connect](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-connect/)
 
 ## Powiązane koncepcje
 
-- [Zgłoszenia i delegowanie](/pl-PL/podrecznik/koncepcje/zgloszenia/)
+- [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/)

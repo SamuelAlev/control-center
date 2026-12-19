@@ -1,66 +1,49 @@
 ---
-title: Obszary robocze i izolacja
-description: Dlaczego obszar roboczy jest twardą granicą najemcy, co się w nim znajduje, co jest wspólne dla całego serwera i jak obszary robocze są tworzone, usuwane i przenoszone.
+title: Obszary robocze i współpraca wieloosobowa
+description: Dlaczego każdy projekt ma własną, odizolowaną bazę danych, jak ludzie i agenci współpracują jako równorzędni uczestnicy oraz czym obecność różni się od zapisanych danych.
 slug: pl-PL/podrecznik/koncepcje/obszary-robocze
-sourceHash: c25974d6b56ee0020ed0a970e005332cb38b521d
+sourceHash: 6306b0162331a780d2b1f9045330824e2365f4ef
 ---
 
-## Czym jest obszar roboczy?
-
-Obszar roboczy to najwyższego poziomu dzierżawca izolacji w Control Center. Grupuje agentów, repozytoria, przestrzenie, zgłoszenia, pamięć, potoki i członków w jeden kontekst ograniczony. Wszystko, co dzieje się wewnątrz obszaru roboczego, pozostaje w nim.
-
-Typowy obszar roboczy odpowiada jednemu projektowi albo jednej bazie kodu. Możesz mieć osobne obszary robocze dla „api-service”, „frontend-v2” i „infrastructure”.
+Granicę wokół jednego projektu lub bazy kodu wyznacza **obszar roboczy** (na przykład `api-service` lub `frontend-v2`). Wszystko w jego obrębie (agenci, repozytoria, przestrzenie, dokumenty, zgłoszenia, pamięć, potoki i członkowie) pozostaje całkowicie oddzielone od każdego innego obszaru roboczego.
 
 ## Jeden obszar roboczy, jedna baza danych
 
-Każdy obszar roboczy przechowuje swoje dane we własnym pliku bazy danych na serwerze: agentów, repozytoria, przestrzenie i ich rozmowy, zgłoszenia i projekty, pamięć, pipeline'y i ich uruchomienia, stan pull requestów, logi uruchomień, członków, zaproszenia i granty repozytoriów. Jego folder na serwerze zawiera też to, co nie jest wierszem bazy danych, na przykład drzewa robocze przestrzeni, pliki agentów i umiejętności oraz poświadczenia botów czatu. Indeks kodu i pamięć podręczna danych z forge leżą obok bazy danych jako osobne pliki; oba są odbudowywane, gdy ich brakuje, i są pomijane w kopiach zapasowych.
+Na dysku każdy obszar roboczy ma własny plik bazy SQLite i katalog na serwerze. Indeksy kodu i pamięci podręczne hostów kodu leżą obok bazy danych i odbudowują się automatycznie (są wyłączone z kopii zapasowych).
 
-Ponieważ granicą jest plik, izolacja jest strukturalna, a nie filtrem, o którym ktoś musi pamiętać. Każda operacja wskazuje obszar roboczy, na którym działa; na serwerze nie ma domyślnego „bieżącego obszaru roboczego”. Identyfikator należący do innego obszaru roboczego jest odrzucany, nigdy po cichu nie dostaje odpowiedzi. Agenci w jednym obszarze roboczym nie mogą wysyłać wiadomości do agentów w innym, czytać pamięci innego obszaru roboczego ani widzieć jego zgłoszeń.
+Ponieważ izolację wymuszają oddzielne pliki, a nie filtr zapytań, każda operacja serwera wymaga jawnego `workspace_id`. Agent w jednym obszarze roboczym nigdy nie odczyta pamięci innego obszaru roboczego, nie wyśle wiadomości do jego agentów ani nie zobaczy jego zgłoszeń. Dodanie tego samego folderu repozytorium do dwóch obszarów roboczych tworzy dwie niezależne kopie.
 
-Repozytoria dodaje się osobno dla każdego obszaru roboczego. Zarejestrowanie tego samego checkoutu w dwóch obszarach roboczych tworzy dwa niezależne repozytoria, każde z własnym indeksem kodu i grantami. Zob. [Dodawanie repozytoriów do obszaru roboczego](/pl-PL/podrecznik/poradniki/dodawanie-repozytoriow/).
+**Co pozostaje wspólne dla całego serwera:** lista obszarów roboczych, konta użytkowników i preferencje, sparowane urządzenia, Twój osobisty kanał aktualności, kolejka zadań floty oraz ustawienia całej instalacji (limity SSO i zarządzanej polityki).
 
-## Członkostwo, a nie klucz parowania, przyznaje dostęp
+## Tworzenie, eksport i usuwanie obszarów roboczych
 
-Posiadanie poświadczenia urządzenia uwierzytelnia _urządzenie_. Nie upoważnia do niczego wewnątrz obszaru roboczego. Każda operacja w obszarze roboczym sprawdza rolę wywołującego w tym obszarze, a operacje ujawniające kod dodatkowo sprawdzają jego grant do repozytorium. Ważny klucz parowania bez członkostwa dostaje `Not a member of this workspace`.
+Obszary robocze tworzy tylko osoba będąca **właścicielem serwera** (administrator obszaru roboczego nie może). Twórca obszaru roboczego otrzymuje rolę **właściciel**. Każdy nowy obszar roboczy startuje z sześcioma agentami (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), wbudowanymi potokami i startowymi zestawami testów ewaluacyjnych.
 
-Zob. [Multiplayer](/pl-PL/podrecznik/koncepcje/wieloosobowosc/) w sprawie ról i obecności oraz [Zapraszanie i zarządzanie członkami](/pl-PL/podrecznik/poradniki/zapraszanie-czlonkow/) w sprawie instrukcji krok po kroku.
+Ponieważ obszar roboczy to jeden plik bazy danych, jego eksport i przeniesienie to kopiowanie pliku (tylko bazy danych, zobacz [Kopie zapasowe i przywracanie](/pl-PL/podrecznik/poradniki/kopia-zapasowa-i-przywracanie/)). Usunąć obszar roboczy może wyłącznie osoba w roli **właściciel**.
 
-## Co serwer współdzieli między obszarami roboczymi
+## Ludzie i agenci jako równorzędni uczestnicy
 
-Kilka rzeczy jest naprawdę wspólnych dla całego serwera i znajduje się poza każdym obszarem roboczym:
+Każde działanie (wiadomości, zgłoszenia, przeglądy, plany, dzienniki audytu) przypisuje konkretną osobę lub konkretnego agenta, nigdy wspólne, ogólne konto.
 
-- lista obszarów roboczych wraz z nazwą, logo i właścicielem każdego z nich;
-- ludzie, ich preferencje i sparowane urządzenia: jedna osoba to jedno konto we wszystkich obszarach roboczych;
-- newsfeed, który jest przypisany do osoby, więc dodany kanał podąża za nią do każdego obszaru roboczego;
-- kolejka floty, która przydziela zadania workerom w dzierżawę;
-- ustawienia dla całej instalacji, takie jak połączenia SSO i zarządzane polityki działań, które mogą tylko zaostrzać guardraile obszaru roboczego.
+- **Klucz parowania a członkostwo:** klucz parowania uwierzytelnia *urządzenie*; **członkostwo w obszarze roboczym** (i uprawnienia do repozytoriów) autoryzuje, co ten użytkownik może zobaczyć i zrobić.
+- **Dwa tory współpracy:**
+  - **Obecność na żywo (tylko w pamięci):** kto jest online, gdzie się znajduje, a wskaźniki pisania wygasają po kilku pominiętych sygnałach aktywności i nigdy nie są zapisywane na dysku. Lokalizacje uwzględniają widoczność repozytorium.
+  - **Trwałe rekordy (baza danych):** wiadomości, zgłoszenia i notatki rozstrzygają współbieżne edycje według **kolejności odbioru przez serwer** (ostatni zapis wygrywa; edycje zgłoszeń scalają się per pole).
 
-Analityka pokazuje jeden obszar roboczy naraz; selektor i przełącznik obszarów roboczych są jedynymi miejscami, które wyświetlają ich kilka.
+## Podążaj, kieruj, przejmij i oddaj
 
-## Tworzenie obszaru roboczego
+- **Podążanie:** kliknij awatar współpracownika, aby podążać za jego widokiem, dopóki nie przejdziesz gdzie indziej lub nie zmienisz obszaru roboczego.
+- **Sterowanie:** wysłanie wiadomości do działającego agenta ustawia ją w kolejce na następną granicę tury zamiast zabijać przebieg. (Sterowanie cudzym przebiegiem wymaga dostępu zapisu do repozytorium.)
+- **Przejęcie:** wstrzymuje wszystkie aktywne przebiegi w rozmowie na następnej czystej granicy tury (uruchomienia Claude Code zamiast tego się zatrzymują) i blokuje nowe przebiegi także po restartach, abyś mógł bezpiecznie edytować worktree.
+- **Oddanie:** wznawia wstrzymane przebiegi z podsumowaniem zmian w worktree (osoba przejmująca lub administrator obszaru roboczego).
 
-Obszar roboczy może utworzyć wyłącznie [właściciel serwera](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera). Administrator lub właściciel obszaru roboczego nie może utworzyć kolejnego. Osoba, która nie należy jeszcze do żadnego obszaru roboczego, widzi **Nie jesteś jeszcze w obszarze roboczym**, co prosi, by właściciel serwera utworzył obszar roboczy albo administrator obszaru roboczego ją zaprosił.
+## Powiązane poradniki
 
-Twórca staje się właścicielem obszaru roboczego. Każdy nowy obszar roboczy jest wtedy zasilany:
-
-- **agent CEO** oraz pięciu specjalistów, `qa`, `architect`, `engineer`, `librarian` i `content-synthesizer`, podległych agentowi CEO;
-- **wbudowane pipeline'y** i ich wyzwalacze;
-- **startowe zestawy ewaluacji**.
-
-Zasilone agenty nie mają ustawionego adaptera ani modelu. Wybierz je dla każdego agenta osobno w **Ustawienia → Obszar roboczy → Agenci**. Zob. [Model agenta](/pl-PL/podrecznik/koncepcje/model-agentow/).
-
-## Usuwanie, eksport i przenoszenie
-
-Tylko **właściciel** obszaru roboczego może go usunąć. Usunięcie natychmiast kasuje bazę danych obszaru roboczego i jego folder, a tej operacji nie można cofnąć. Zaplanowane kopie zapasowe obszaru roboczego pozostają na miejscu, aby właściciel serwera mógł je odebrać lub usunąć.
-
-Ponieważ obszar roboczy to jeden plik, jego przeniesienie jest operacją na pliku: administrator eksportuje spójną kopię, podczas gdy serwer dalej działa, a właściciel serwera importuje ją do tej instalacji lub innej. Kopie zapasowe, eksporty i importy obejmują wyłącznie bazę danych, a nie resztę folderu obszaru roboczego. Zob. [Tworzenie kopii zapasowej i przywracanie](/pl-PL/podrecznik/poradniki/kopia-zapasowa-i-przywracanie/) oraz [Czego nie zawiera kopia zapasowa](/pl-PL/podrecznik/dokumentacja-referencyjna/kopia-zapasowa/#czego-kopia-zapasowa-nie-zawiera).
+- [Członkowie i dostęp do obszaru roboczego](/pl-PL/podrecznik/poradniki/zapraszanie-czlonkow/)
+- [Przestrzenie i rozmowy](/pl-PL/podrecznik/poradniki/przestrzenie/)
+- [Kopia zapasowa i przywracanie](/pl-PL/podrecznik/poradniki/kopia-zapasowa-i-przywracanie/)
 
 ## Powiązane koncepcje
 
-- [Wieloosobowość](/pl-PL/podrecznik/koncepcje/wieloosobowosc/): członkostwo, role i granty na repozytoria — dostępowa połowa izolacji
-- [Model agentów](/pl-PL/podrecznik/koncepcje/model-agentow/): agenci należą dokładnie do jednego obszaru roboczego
-- [Pamięć i wiedza](/pl-PL/podrecznik/koncepcje/pamiec-i-wiedza/): pamięć działa w zakresie obszaru roboczego
-- [Architektura](/pl-PL/podrecznik/koncepcje/architektura/): gdzie leżą bazy danych w podziale klient/serwer
-- [Kopia zapasowa i przywracanie](/pl-PL/podrecznik/poradniki/kopia-zapasowa-i-przywracanie/): tworzenie migawki, przenoszenie obszaru roboczego, trzymanie kopii gdzie indziej
-- [Kopia zapasowa, eksport i import](/pl-PL/podrecznik/dokumentacja-referencyjna/kopia-zapasowa/): każda operacja, trasa, pole manifestu i limit
-- [Dodaj repozytoria](/pl-PL/podrecznik/poradniki/dodawanie-repozytoriow/): rejestrowanie checkoutu w obszarze roboczym
+- [Uprawnienia, role i SSO](/pl-PL/podrecznik/koncepcje/autoryzacja/)
+- [Architektura i wdrożenie](/pl-PL/podrecznik/koncepcje/architektura/)

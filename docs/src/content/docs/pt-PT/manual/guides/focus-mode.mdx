@@ -1,94 +1,42 @@
 ---
-title: Usar o modo de foco e as paisagens sonoras
-description: Faça uma sessão de foco cronometrada com uma pastilha de contagem decrescente flutuante e notificações suprimidas, e molde a paisagem sonora adaptativa que toca por baixo.
-dateModified: 2026-08-17
+title: Personalizar a aplicação
+description: Personalize temas, tipos de letra, cores do editor, modo de concentração, paisagens sonoras ambiente e o comportamento da barra de menus ou do arranque.
 slug: pt-PT/manual/guias/modo-de-concentracao
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-Uma sessão de foco é um bloco cronometrado durante o qual o Control Center suprime as notificações não urgentes e faz flutuar uma pastilha de contagem decrescente sobre as suas outras janelas. Uma paisagem sonora é uma faixa ambiente sem fim que o seu servidor sintetiza em direto, a partir do ambiente que escolher, da meteorologia onde estiver e da hora do dia. Por predefinição, começa com uma sessão de foco.
+As preferências pessoais estão em **Definições → Você**. As definições de aparência são sincronizadas entre dispositivos (exceto a quebra de linha nos diffs e os tipos de letra adicionados a partir do disco); as definições da aplicação de desktop ficam por dispositivo.
 
-:::note[Só na aplicação para computador]
-A pastilha flutuante e o mini-leitor da paisagem sonora são janelas da aplicação para computador. A aplicação Web não mostra notificações do sistema, pelo que uma sessão de foco não tem aí nada para mostrar ou suprimir. A paisagem sonora também toca na aplicação Web.
-:::
+## Tema, idioma, tipos de letra e editor
 
-## Iniciar uma sessão de foco
+Abra **Definições → Você → Aparência**:
 
-1. Clique em **Iniciar sessão de foco** na parte inferior da barra lateral
-2. Na caixa de diálogo, escreva um **Objetivo** opcional
-3. Escolha uma **Duração**: 25m, 50m, 1h, 1h 30m ou 2h. A predefinição é 50m e a
-   sua última escolha é memorizada
-4. Deixe **Bloquear notificações** ativado para silenciar as notificações não urgentes, ou desative-o para manter apenas o temporizador
-5. Prima **Iniciar**
+- **Tema e idioma:** escolha **Sistema**, **Claro** ou **Escuro**, e o seu idioma da interface. Prima `Cmd/Ctrl+Shift+T` fora de um separador de espaço ou PR para alternar entre claro e escuro.
+- **Tipografia:** escolha a **Fonte da aplicação** e a **Fonte de código** entre **Populares**, **Google Fonts**, **Fontes do sistema** ou **Adicionar de ficheiro**. Ative **Ligaduras da fonte de código** para glifos como `=>` e `!=`.
+- **Diffs e Markdown:** escolha **Quebrar** ou **Rolar horizontalmente** para linhas longas nos diffs, defina o **Tamanho da tabulação** do Markdown (`2`, `4`, `8`) e defina **Editor → Guardar automaticamente** (**Desativado**, **Após um atraso** ou **Ao mudar o foco**).
+- **Tema do VS Code:** cole um JSON de tema de cores do VS Code em **Tema do editor** e clique em **Importar tema** para corresponder às cores do seu editor (**Limpar tema** repõe).
+- **Pesquisa rápida:** prima `Cmd/Ctrl+,` para abrir as Definições, `/` para pesquisar qualquer definição e `J`/`K` para mover entre páginas.
 
-A entrada na barra lateral mostra agora os minutos restantes, a pastilha aparece sobre as suas outras janelas e, com **Iniciar com o modo de concentração** ativado, a paisagem sonora começa a tocar.
+## Modo de concentração e paisagens sonoras
 
-Também pode iniciar uma sessão a partir de ⌘K (**Iniciar sessão de foco**), do menu da barra de menus ou do painel da bandeja, ou com **⌘⇧⌥F**, que inicia uma de imediato com a duração memorizada e sem objetivo.
+As sessões de foco bloqueiam alertas não urgentes atrás de uma pastilha flutuante de contagem decrescente (desktop) e podem reproduzir automaticamente **uma paisagem sonora** ambiente adaptativa (desktop e web).
 
-## Ler a pastilha flutuante
+- **Iniciar uma sessão de foco:** clique em **Iniciar sessão de foco** na parte inferior da barra lateral, adicione um **Objetivo** opcional, escolha a duração (`25m`, `50m`, `1h`, `1h 30m`, `2h`), mantenha **Bloquear notificações** ativado e prima **Iniciar**. (Ou prima `Cmd/Ctrl+Shift+Alt+F`, use `Cmd/Ctrl+K` ou a barra de menus.)
+- **Pastilha flutuante:** arraste-a para onde quiser; passe o cursor para ver **Pausar / Retomar** e **Concluir**. Fechar a pastilha mantém o temporizador a correr (reabra-a a partir da barra lateral via **Minimizar para barra**). Só **Reunião prestes a começar** e **PR publicada** passam pelo bloqueio.
+- **Terminar uma sessão:** clique em **Concluir** na pastilha, em **Encerrar sessão de foco** na barra lateral, prima `Cmd/Ctrl+Shift+Alt+F` ou saia da aplicação.
+- **Paisagens sonoras:** clique em **Paisagens sonoras** na parte inferior da barra lateral, escolha **Concentração**, **Ascensão**, **Relaxamento** ou **Sono** e prima **Reproduzir**. Ajuste a mistura ao vivo no bloco **Ajuste** (**Mellow–Energetic** / **Spacy–Bright**), defina o **Volume** ou clique em **Destacar o leitor**. Desative **Iniciar com o modo de concentração** para as executar de forma independente. *(Requer `libmpv` no Linux.)*
 
-A pastilha mostra o tempo restante, o seu objetivo e uma barra de progresso, e pode arrastá-la para qualquer lado. Passe o cursor sobre ela para ver **Pausar** / **Retomar** e **Concluir**.
+## Barra de menus, bandeja e arranque (desktop)
 
-Se fechar a pastilha, a sessão continua a ser executada. Clique nos minutos na barra lateral e escolha **Minimizar para barra** para a trazer de volta.
+Abra **Definições → Você → Aplicação de desktop**:
 
-## Saber o que é suprimido
-
-Enquanto a sessão decorre com **Bloquear notificações** ativado, cada notificação é descartada, exceto **Reunião prestes a começar** e **PR publicada**. As notificações suprimidas não são entregues depois. O sino continua a registá-las. Consulte [Configurar notificações](/pt-PT/manual/guias/notificacoes/).
-
-## Terminar uma sessão
-
-Qualquer um destes gestos a termina:
-
-- Clique nos minutos na barra lateral e escolha **Encerrar sessão de foco**
-- Prima **Concluir** na pastilha
-- Prima **⌘⇧⌥F**
-- Escolha **Sair do modo de foco** em ⌘K
-- Deixe o temporizador esgotar-se
-
-A pastilha fecha-se, as notificações retomam imediatamente e a paisagem sonora para.
-
-A sessão dura uma execução da aplicação: sair do Control Center termina-a. Apenas a sua duração e a escolha de **Bloquear notificações** ficam memorizadas.
-
-## Reproduzir uma paisagem sonora
-
-1. Clique em **Paisagens sonoras** na parte inferior da barra lateral
-2. Escolha um **Ambiente**: **Concentração**, **Ascensão**, **Relaxamento** ou **Sono**
-3. Prima **Reproduzir**
-
-**A reproduzir agora** indica a cena: a meteorologia, a temperatura e a localização. A localização vem do seu dispositivo se o permitir; caso contrário, vem da localização de rede do servidor. Clique em **Atualizar meteorologia** para a obter de novo.
-
-| Ambiente     | Som                                                                     |
-| ----- | --------------------------------------------------------- |
-| Concentração | Ambiente suave e alerta, com uma pulsação baixa, para ficar sob o trabalho |
-| Ascensão | Melodia animada com uma pulsação suave, para quando o trabalho pesa |
-| Relaxamento  | Camadas mais quentes e mais consonantes, sem batida                     |
-| Sono         | Drones graves com quase nenhum evento, reverberação profunda            |
-
-Mudar de ambiente durante a reprodução altera o som sem a interromper.
-
-## Moldar o som
-
-- **Ajuste** (Concentração, Ascensão e Relaxamento): arraste o disco. A horizontal vai de **Suave** a **Energético**, a vertical de **Espacial** a **Brilhante**. Duplo toque para repor; as teclas de seta deslocam-no ligeiramente. O seu ajuste é memorizado por ambiente. O ambiente Sono não tem campo de ajuste.
-- **Volume**: separado do volume do sistema e memorizado.
-
-## Destacar o mini-leitor
-
-Enquanto uma paisagem sonora toca, a caixa de diálogo Paisagens sonoras oferece **Destacar o leitor**. Este faz flutuar um pequeno leitor sempre à frente, com reproduzir/pausar, a cena e um botão **Voltar à aplicação**. Só o botão de fecho o remove.
-
-## Usá-los em conjunto
-
-**Iniciar com o modo de concentração**, na caixa de diálogo Paisagens sonoras e ativado por predefinição, liga as duas: iniciar uma sessão de foco inicia a paisagem sonora se nada estiver a tocar, e terminar a sessão para-a, mesmo que a tenha iniciado manualmente. Desative-o para as manter independentes.
-
-A paisagem sonora nunca retoma sozinha depois de reiniciar a aplicação. Abra a caixa de diálogo e prima **Reproduzir**.
-
-## Resolução de problemas
-
-### Não há entrada Paisagens sonoras
-
-No Linux, a aplicação para computador reproduz áudio através do libmpv. Sem ele instalado, a entrada fica oculta.
+- **Mostrar na barra de menus / na bandeja do sistema** (ativado por predefinição; requer AppIndicator no GNOME): clique para mudar de espaço de trabalho, ver as aprovações de **À sua espera**, saltar para conversas em curso, ver o consumo dos fornecedores ou iniciar o modo de foco. Clique com o botão direito para sair.
+- **Ao fechar a janela:** escolha **Manter a correr** (predefinição; mantém os agentes e os alertas ativos) ou **Sair**. No Windows e no Linux, manter a correr requer o ícone da bandeja.
+- **Arranque:** ative **Abrir ao iniciar sessão** e, opcionalmente, **Iniciar em segundo plano**. No macOS, aprove o Control Center em **Itens de início de sessão** se for pedido.
+- **Espaços de trabalho memorizados:** faça a gestão de qual espaço de trabalho abre por predefinição para ligações externas a repositórios registados em vários espaços. Clique em **Esquecer** para ser perguntado novamente.
+- **Repor predefinições do dispositivo:** repõe a bandeja, o comportamento ao fechar e o arranque em segundo plano, sem alterar **Abrir ao iniciar sessão**.
 
 ## Guias relacionados
 
-- [Configurar notificações](/pt-PT/manual/guias/notificacoes/)
-- [Mantenha a aplicação na barra de menus](/pt-PT/manual/guias/aplicacao-para-computador/)
-- [Atalhos de teclado](/pt-PT/manual/referencia/atalhos-de-teclado/)
+- [Caixa de entrada, notificações e feed de notícias](/pt-PT/manual/guias/triar-caixa-de-entrada/)
+- [Comandos slash, atalhos e rotas](/pt-PT/manual/referencia/comandos-slash/#atalhos-de-teclado)

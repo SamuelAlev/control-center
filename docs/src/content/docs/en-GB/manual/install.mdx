@@ -1,133 +1,96 @@
 ---
 title: Install
-description: Use Control Center in the browser or install the desktop app, set up an agent backend and choose where its server runs.
+description: Install Control Center on macOS, Windows, Linux, or use it in the browser.
 slug: en-GB/manual/install
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-Control Center runs two ways: as a **web app** at
-[app.usectrl.dev](https://app.usectrl.dev), with nothing to download, or as a **desktop
-app** you install. They are the same application. The difference is where the
-server runs: the desktop can run one for you, the web app cannot.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Use it in your browser
+Control Center runs as a **desktop app** (which can host the server for you) or as a **web app** at [app.usectrl.dev](https://app.usectrl.dev) connected to a server you run. Both show the same app.
 
-Open [app.usectrl.dev](https://app.usectrl.dev) and connect it to a server you run:
+Download every release artifact from [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
 
-- **On your own machine**: start `cc_server` and connect to `ws://localhost:9030`.
-  No certificate or tunnel is needed, and your data never leaves your machine.
-- **On another machine**: the server must be reachable over `wss://` with a
-  trusted certificate. See [Run a headless server](/en-GB/manual/guides/run-headless-server/).
+<Tabs>
+  <TabItem label="macOS">
+    **Requires:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, ~200 MB disk (plus space for local models and repo copies).
 
-Then follow [Connect to a remote server](/en-GB/manual/guides/connect-remote-server/).
-A few features need a native window and stay desktop-only; see
-[Deployment and clients](/en-GB/manual/concepts/deployment/#the-clients).
+    Download `Control-Center-<version>-arm64.dmg`, open it, and drag Control Center to **Applications**. It is signed and notarised by Apple.
 
-## Desktop system requirements
+    Intel Macs have no prebuilt download; see [Build from source](#build-from-source) below.
+  </TabItem>
+  <TabItem label="Windows">
+    **Requires:** Windows 10+, x64 or ARM64, Git, ~200 MB disk.
 
-| Requirement  | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| OS version   | macOS 13+ (Ventura)                                   | Windows 10+ | Ubuntu 22.04+ or another distro with glibc 2.35+ and GTK 3 |
-| Architecture | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git          | Required                                              | Required    | Required                                                   |
-| Disk space   | ~200 MB for the app, plus the server's data directory | ~200 MB     | ~200 MB                                                    |
+    - **Installer (recommended):** `Control-Center-<version>-x64-setup.exe` (or `arm64-setup.exe`)
+    - **Portable zip:** `Control-Center-<version>-windows-x64.zip` (or `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Requires:** Ubuntu 22.04+, Debian 12+, Fedora 36+, or any x86_64 distro with glibc 2.35+ and GTK 3, Git, ~200 MB disk.
 
-Intel Macs have no prebuilt download. [Build from source](#build-from-source) instead.
+    - `Control-Center-<version>-x86_64.AppImage` (supports [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate))
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-The server's data directory grows larger than the app: on first start it
-downloads the on-device embedding, speaker and speech models (several hundred
-megabytes), and every agent conversation gets its own copy of the repositories
-it works on. Meeting recording and dictation start working after the server's
-next restart once the speech model has downloaded.
+    For sound (meeting playback, chimes, soundscapes, rig audio), install `libmpv` (`libmpv1` on Ubuntu 22.04, `libmpv2` on newer Ubuntu/Debian, `mpv-libs` on Fedora). Without it, audio controls stay hidden.
+  </TabItem>
+  <TabItem label="Browser">
+    Open [app.usectrl.dev](https://app.usectrl.dev) and connect to your server:
 
-## Download
+    - **Same machine:** start `cc_server` and connect to `ws://localhost:9030` (no certificate needed).
+    - **Another machine:** expose the server over `wss://` with a trusted certificate. See [Self-host a server](/en-GB/manual/guides/run-headless-server/).
 
-Every artefact below comes from [GitHub Releases](https://github.com/SamuelAlev/control-center/releases).
+    A few OS-level features stay desktop-only; see [Architecture and deployment](/en-GB/manual/concepts/architecture/#desktop-web-and-phone).
+  </TabItem>
+  <TabItem label="Standalone server">
+    Use the headless server binaries or container images for an always-on machine:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (needs glibc 2.35+)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - GHCR images: `cc-server`, `cc-webapp`, and `cc-remote`
 
-Download `Control-Center-<version>-arm64.dmg`, open it, and drag Control Center to Applications. The build is signed and notarised by Apple, so it opens normally.
+    See [Self-host a server and fleet workers](/en-GB/manual/guides/run-headless-server/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: a per-user installer.
-- `Control-Center-<version>-windows-x64.zip`: a portable zip.
-- `Control-Center-<version>-arm64-setup.exe`: a per-user installer.
-- `Control-Center-<version>-windows-arm64.zip`: a portable zip.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Both run on Ubuntu 22.04 or newer (Debian 12, Fedora 36 and later). Sound
-(meeting playback, the soundscape, rig audio and notification chimes) needs the
-system's libmpv (`libmpv1` on Ubuntu 22.04, `libmpv2` on newer Ubuntu and Debian,
-`mpv-libs` on Fedora); without it the app starts with those controls hidden.
-
-### Standalone server
-
-Each release also carries the headless server on its own — `cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`, `cc_server-<version>-windows-arm64.zip` — alongside the `cc-server`, `cc-webapp` and `cc-remote` images on GHCR. See [Run a headless server](/en-GB/manual/guides/run-headless-server/).
-
-The Linux archive needs glibc 2.35 or newer, like the app. On an older
-distribution run the `cc-server` image instead.
+:::note[Local model downloads]
+On first start, the server downloads on-device embedding, speaker, and speech models (several hundred MB). Meeting recording and dictation activate on the next restart after the speech model finishes downloading.
+:::
 
 ## First launch
 
-On first launch the desktop shows **Welcome to Control Center**. The settings
-button in the corner changes the language and theme.
+On the **Welcome to Control Center** screen, pick how to start (and use the corner settings icon for language and theme):
 
-- **Run in this app**: the desktop starts its own server on this machine. Nothing else to configure. This is the setup the [quick start](/en-GB/manual/quick-start/) assumes.
-- **Connect to a server**: connect to a `cc_server` running elsewhere with its URL and an invite code or pairing key. See [Connect to a remote server](/en-GB/manual/guides/connect-remote-server/).
-- **Paste a pairing link**: paste an invite or pairing link. The dialog shows which server the link leads to and connects only when you click **Connect**.
+- **Run in this app:** starts a local server on your machine. Best for getting started.
+- **Connect to a server:** enter a remote `cc_server` URL plus an invite code or pairing key.
+- **Paste a pairing link:** previews the target server and connects only after you click **Connect**.
 
-While the server starts, connects or downloads its models, a floating **Server
-activity** panel shows the progress. A step that fails keeps its **Technical
-details** there, with **Retry** where it can be retried. You can add or switch
-servers later under **Settings → Server → Connection & status**.
+The floating **Server activity** panel tracks startup and model downloads, with **Technical details** and **Retry** if anything fails. Switch servers later under **Settings → Server → Connection & status**.
 
-The **Help** button at the foot of the sidebar opens **Keyboard shortcuts**,
-**What's new** (the release notes), **Diagnostics & privacy**, **Create a GitHub
-issue** to report a problem, and the version, which opens **About**.
+## Connect an agent backend and code host
 
-## Updates
-
-On macOS and Windows the app checks for updates shortly after it starts and
-once a day, and never interrupts a meeting recording. To check now, use **Check
-for updates** in **Settings → Server → Maintenance**, under **About**; on Linux
-it opens the releases page, and the AppImage can update in place with
-[AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). The first
-time you open a new version, **What's new** shows its release notes. A
-standalone server updates with `cc_server update`; a container, by pulling a
-newer image.
-
-## Agent backend
-
-Agents run through one of two adapters. **Control Center (built-in)** needs
-nothing installed: connect a model provider under **Settings → Server → Model
-providers**. **Claude Code** wraps the `claude` CLI, which must be on the `PATH`
-of the machine running the server (`npm install -g @anthropic-ai/claude-code`).
-See [Manage adapters and models](/en-GB/manual/guides/adapters/).
-
-## GitHub authentication
-
-Your GitHub sign-in is stored on the server under your account, so every device
-you sign in from uses it. Onboarding asks for it; afterwards it is under
-**Settings → You → Profile**, in **Code hosting**. GitLab and Bitbucket take a
-personal token on the same card. See [Set up GitHub integration](/en-GB/manual/guides/github-integration/)
-and [Connect a code host](/en-GB/manual/guides/connect-forges/).
+- **Agent backend:** **Control Center (built-in)** works with no CLI install; just sign in to a model provider under **Settings → Server → Model providers**. To use **Claude Code**, install the CLI on the server machine (`npm install -g @anthropic-ai/claude-code`) and press **Refresh**. See [Model providers and adapters](/en-GB/manual/guides/adapters/).
+- **Code hosting:** sign in to GitHub during onboarding or under **Settings → You → Profile → Code hosting**. GitLab and Bitbucket use a personal token on the same card. See [GitHub, GitLab, and Bitbucket](/en-GB/manual/guides/connect-forges/).
 
 ## Verify your setup
 
-1. **Settings → Server → Model providers** lists both adapters. Claude Code reads found if its CLI is on the server host's `PATH`. Press **Refresh** if it is missing.
-2. **Settings → Workspace → Repositories** lists this workspace's repos, and **Add repository** browses the server host's folders.
-3. **Settings → Workspace → Agents** lists the six agents your first workspace seeded, each with an **Adapter** and a **Model**.
-4. **Settings → Server → Maintenance**, under **Diagnostics & privacy** reports the sandbox backends this host offers, the embedding model's state, and logging.
+1. **Settings → Server → Model providers** shows your adapters (Claude Code reads found when on the server's `PATH`).
+2. **Settings → Workspace → Repositories** lists registered repos and lets you browse server folders.
+3. **Settings → Workspace → Agents** lists the six seeded agents with their adapter and model.
+4. **Settings → Server → Maintenance → Diagnostics & privacy** shows sandbox support, embedding model status, and logs.
 
-## Build from source
+The **Help** button at the bottom of the sidebar gives you **Keyboard shortcuts**, **What's new**, **Diagnostics & privacy**, **Create a GitHub issue**, and **About**.
 
-Every Flutter and Dart command goes through [fvm](https://fvm.app). The native
-libraries are required; a build without them does not start.
+## Updates
+
+- **macOS & Windows:** auto-checks shortly after launch and daily (never interrupting a recording). Manual check: **Settings → Server → Maintenance → About → Check for updates**.
+- **Linux:** opens the releases page (or update the AppImage via AppImageUpdate).
+- **Standalone server / Docker:** run `cc_server update`, or pull a newer image.
+
+<details>
+<summary>Build from source</summary>
+
+Every Flutter and Dart command uses [fvm](https://fvm.app). Native libraries are required for the app to start.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -140,8 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-On macOS, secure storage needs the app signed by an Apple team; a free Apple ID
-is enough, as described under [local development signing](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos).
-For the headless server, run `scripts/build_server.sh` after staging the
-natives. For the web clients, use `scripts/build_web.sh` (`--target remote` for
-the phone app).
+On macOS, secure storage requires signing with an Apple team (a free Apple ID works; see [local development signing](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)). Use `scripts/build_server.sh` for the headless server and `scripts/build_web.sh` (`--target remote` for the phone app) for web builds.
+
+</details>

@@ -1,68 +1,71 @@
 ---
-title: Exécuter des agents en parallèle
-description: Lancez plusieurs agents à la fois et évitez que leur travail entre en collision.
+title: Exécuter des agents en parallèle et ensemble
+description: Évitez les collisions de fichiers avec des espaces séparés, laissez les agents se demander et se déléguer du travail, ou dirigez des travailleurs en arrière-plan avec /vibe.
 slug: fr-CA/manuel/guides/agents-en-parallele
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## L’unité d’isolation est l’espace, pas l’agent
+Comme chaque espace reçoit sa propre copie isolée et sa propre branche de vos dépôts, **l'espace est l'unité d'isolation**, et non l'agent.
 
-Chaque espace obtient sa propre copie à écriture différée de ses dépôts, sur sa propre branche.
+- **Espaces différents** = copies de travail et branches distinctes (sûr pour les modifications parallèles).
+- **Même espace** = copie de travail et branche partagées (utile pour collaborer, par exemple l'un modifie pendant qu'un autre relit ; les écritures simultanées dans un même fichier s'écrasent mutuellement).
 
-- Deux agents dans des **espaces différents** travaillent dans des checkouts différents, sur des branches différentes.
-- Deux agents dans le **même espace** travaillent dans le même checkout, sur la même branche. Ils peuvent écrire les mêmes fichiers en même temps.
+## Choisir le bon schéma
 
-La règle qui en découle : **un espace par tâche parallèle.**
+| Objectif | Utiliser |
+| --- | --- |
+| Tâches de code indépendantes en même temps | **Espaces séparés**, un par tâche |
+| Deux agents qui discutent, modifient ou relisent une même modification | **Un seul espace**, avec `@` pour mentionner les deux |
+| Un agent qui dirige plusieurs sous-tâches parallèles | **Mode vibe** (`/vibe`) |
+| Workflow à répartition fixe (par exemple revue de PR) | Un [pipeline](/fr-CA/manuel/guides/creer-pipeline/) ou une [orchestration](/fr-CA/manuel/guides/plan-studio/) |
 
-## Exécuter des tâches en parallèle — des espaces distincts
+Surveillez tout ce qui s'exécute dans l'espace de travail sous **Observabilité → Direct**, où vous pouvez inspecter les transcriptions et arrêter des exécutions individuelles.
 
-1. Ouvrez un espace avec l’agent A et envoyez-lui une tâche.
-2. Ouvrez un second espace avec l’agent B et envoyez-lui une tâche différente.
+### Éviter les conflits de fusion
 
-## Travailler ensemble dans un seul espace — plusieurs mentions
+Attribuez à chaque agent une portée distincte de modules ou de fichiers, et vérifiez d'abord les dépendances avec le [graphe de code](/fr-CA/manuel/guides/ajouter-des-depots/#rechercher-du-code-avec-le-graphe-de-code). Les collisions entre espaces apparaissent comme des conflits de fusion Git habituels lors de la fusion de la deuxième PR.
 
-Dans un même espace, mentionnez avec @ plus d’un agent :
+## Agents qui se sollicitent et se délèguent du travail
 
+Les agents n'ont pas à interroger en boucle ni à rester inactifs en attendant leurs coéquipiers. Lorsqu'un agent a besoin d'aide, il appelle :
+
+- **`ask_agent`:** attend une réponse (600 s par défaut, 1 800 s au maximum) ou s'exécute **en arrière-plan**. Une fois terminé (ou en échec ou expiré après 24 h), le demandeur est relancé une seule fois avec le résultat.
+- **`consult_agent`:** ajoute à l'espace le spécialiste le plus adapté selon ses compétences et lui envoie une consigne.
+- **`request_peer_review`:** demande un second avis sur un constat de revue.
+- **`send_to_agent`:** envoie un message à sens unique.
+- **`delegate_task`:** crée un ticket enfant suivi, assigné à un autre agent, et relance le délégant lorsque celui-ci est terminé.
+- **`agent_activity`:** consulte ce qu'un autre agent est en train de faire, sans le relancer.
+
+Affichez et annulez les demandes en attente dans la section **Général → Demandes** de la conversation (**Annuler la demande** empêche de relancer le demandeur ; cela n'arrête pas l'exécution du répondant).
+
+**Limites imposées par le serveur :**
+
+| Limite | Valeur |
+| --- | --- |
+| Profondeur maximale de chaîne pour les demandes et délégations | 3 |
+| Demandes en attente par agent demandeur / agent cible | 10 / 20 |
+| Messages entre n'importe quelle paire d’agents | 10 par minute |
+
+La délégation bloque aussi les cycles et n'accorde jamais plus d'autonomie ni de budget que n'en détient l'agent délégant.
+
+## Diriger des travailleurs en arrière-plan (`/vibe`)
+
+En **mode vibe** (adaptateur intégré uniquement), l'agent de la conversation devient un **directeur** doté d'outils en lecture seule et de cinq verbes de travail. Il rédige les consignes et vérifie les fichiers modifiés, tandis que jusqu'à **8 travailleurs en arrière-plan** effectuent les modifications.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Les deux agents se lancent en parallèle et diffusent en continu dans le même espace, étiquetés par expéditeur. Comme ils partagent le checkout de l’espace, réservez ce mode à la collaboration — un agent qui écrit, un qui lit, ou deux agents qui raisonnent sur le même arbre — et non à deux modifications indépendantes.
-
-## Se déployer en éventail depuis un pipeline
-
-Le pipeline `pr_review` intégré est l’exemple livré d’un déploiement en éventail : plusieurs nœuds de révision s’exécutent en parallèle à partir d’un seul déclencheur, et un nœud **Consolidate (join)** réunit leurs constats dans un seul rapport. Lancez-le depuis l’écran des pipelines et chaque relecteur est lancé en parallèle. Voir [Créer un pipeline](/fr-CA/manuel/guides/creer-pipeline/) pour dessiner le vôtre.
-
-:::caution[Assigner un ticket ne lance rien]
-Assigner un ticket à un agent consigne la propriété de ce ticket. La seule exception est un ticket assigné à une _équipe_, ce qui réveille le responsable de cette équipe.
-:::
-
-## Regarder les agents s’exécuter
-
-**Observabilité → En direct** affiche les agents de cet espace de travail pendant leur exécution, avec ce que chacun fait, ses jetons et son coût, ainsi qu’un contrôle pour l’arrêter.
-
-## Gérer les conflits
-
-D’un espace à l’autre, chaque espace se trouve sur sa propre branche, de sorte qu’une collision se manifeste comme un conflit de fusion Git ordinaire au moment de fusionner la deuxième demande de tirage.
-
-À l’intérieur d’un même espace, il n’y a ni frontière de branche ni verrou : les agents écrivent les mêmes fichiers en direct et le perdant est tout simplement écrasé.
-
-Pour réduire les collisions dans un cas comme dans l’autre :
-
-- Donnez à chaque agent un périmètre distinct — des fichiers différents, des modules différents.
-- Utilisez le graphe de code pour vérifier ce qu’un changement touche avant de lancer l’agent. Voir [Rechercher du code avec le graphe de code](/fr-CA/manuel/guides/recherche-de-code/).
-
-Chaque agent en exécution consomme ses propres jetons de modèle, et un tour interactif normal n’a aucun plafond de dépenses. Voir [Gérer les coûts](/fr-CA/manuel/guides/gerer-couts/).
+Les travailleurs démarrent sans historique de conversation ; de bonnes consignes nomment donc les fichiers et commandes exacts, ainsi que ce que signifie « terminé ». Les travailleurs prennent fin à la fin de l'exécution et suivent les mêmes garde-fous et invites d'approbation. Pour les étapes séquentielles qui dépendent les unes des autres, utilisez plutôt un [pipeline](/fr-CA/manuel/guides/creer-pipeline/) ou [Plan Studio](/fr-CA/manuel/guides/plan-studio/).
 
 ## Guides connexes
 
-- [Créer et configurer un agent](/fr-CA/manuel/guides/creer-agent/)
-- [Constituer une équipe d’agents](/fr-CA/manuel/guides/constituer-equipe/)
-- [Gérer les coûts](/fr-CA/manuel/guides/gerer-couts/)
-- [Lire l’observabilité](/fr-CA/manuel/guides/observabilite/)
-- [Ajouter des dépôts à un espace de travail](/fr-CA/manuel/guides/ajouter-des-depots/)
+- [Espaces et conversations](/fr-CA/manuel/guides/espaces/)
+- [Créer et configurer des agents](/fr-CA/manuel/guides/creer-agent/)
+- [Planifications et relances par événement](/fr-CA/manuel/guides/planifications-relances/)
+- [Coûts, observabilité et diagnostics](/fr-CA/manuel/guides/gerer-couts/)
 
 ## Concepts connexes
 
-- [Cycle de vie du lancement d’un agent](/fr-CA/manuel/concepts/cycle-de-vie-du-lancement/)
-- [Bac à sable et sécurité](/fr-CA/manuel/concepts/bac-a-sable-et-securite/)
+- [Comment fonctionnent les agents](/fr-CA/manuel/concepts/modele-agent/)
+- [Tickets, pipelines et orchestration](/fr-CA/manuel/concepts/tickets/)

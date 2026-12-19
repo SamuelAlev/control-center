@@ -1,73 +1,48 @@
 ---
 title: Revisiona la tua prima pull request
-description: Apri una PR nel banco di lavoro, leggi il diff, commenta, approva e unisci.
+description: Apri una pull request, leggi il diff, lascia un commento inline, approva e unisci.
 slug: it-IT/manuale/tutorial/prima-pr
-sourceHash: 90d9c260f3274d6b072fcf70928b19425bfe711b
+sourceHash: 69d81c2bda41db027bc26035b895940c36e060bf
 ---
 
-## Cosa costruirai
+import { Steps } from '@astrojs/starlight/components';
 
-Alla fine di questo tutorial avrai:
+**Cosa creerai:** una revisione completa di una pull request, dalla lettura del diff fino all'unione, senza uscire da Control Center.
 
-- Aperto una pull request nel banco di lavoro delle PR di Control Center
-- Letto il suo diff e lasciato un commento inline
-- Inviato un verdetto di revisione
-- Unito la PR
+**Prerequisiti:** [Invia il tuo primo agente](/it-IT/manuale/tutorial/primo-agente/) completato, più una pull request aperta su un repo registrato e aperta da qualcun altro (il pulsante **Revisione** è nascosto sulle tue pull request), e l'accesso in scrittura per poterla unire.
 
-Prerequisiti: [Invia il tuo primo agente](/it-IT/manuale/tutorial/primo-agente/) completato e una pull request aperta su un repo registrato in questo spazio di lavoro che qualcun altro ha aperto: il pulsante **Revisione** è nascosto sulle tue PR. Per unire, ti serve l'accesso in scrittura al repo.
+<Steps>
 
-## Passaggio 1: apri la pull request
+1. **Apri la PR**
 
-1. Fai clic su **Pull request** nella barra laterale
-2. Trova la tua PR e fai clic su di essa
+   Fai clic su **Pull request** nella barra laterale e seleziona la tua PR. Si apre su **Panoramica**, accanto a **Diff**, **Controllo sorgente**, **Chat** e **Azioni**. La barra laterale contiene in alto **Revisione** e **Merge**, poi lo stato, i revisori, i controlli e i file modificati della PR.
 
-**Checkpoint.** La PR si apre sulla scheda **Panoramica**, accanto a **Diff**, **Controllo sorgente**, **Chat** e **Azioni**. La barra laterale mostra in alto **Revisione** e **Merge**, poi lo stato della PR, i revisori, i controlli e i file modificati.
+2. **Leggi il diff**
 
-## Passaggio 2: leggi il diff
+   Apri la scheda **Diff**. Premi `J` / `K` per passare da un file all'altro e `V` per segnare un file come visto (sbiadisce nell'albero dei file).
 
-Apri la scheda **Diff**. Premi `J` e `K` per spostarti da un file all'altro e `V` per contrassegnare come visto il file che hai letto.
+3. **Lascia un commento inline**
 
-**Checkpoint.** I file che hai contrassegnato compaiono in dissolvenza nell'albero dei file a sinistra.
+   Passa sopra una riga del diff, fai clic su `+` nel margine, scrivi il tuo feedback e fai clic su **Avvia una revisione**. Il thread mostra **Revisione in sospeso** — non viene pubblicato su GitHub finché non lo invii nel passaggio successivo.
 
-## Passaggio 3: lascia un commento inline
+4. **Invia la tua revisione**
 
-1. Passa il mouse sopra una riga del diff: nel margine compare un piccolo `+`
-2. Fai clic su di esso per commentare quella riga
-3. Scrivi il tuo feedback e fai clic su **Avvia una revisione**
+   Fai clic su **Revisione** in alto nella barra laterale, scrivi un riepilogo facoltativo (le bozze si salvano automaticamente) e fai clic su **Approva**. Il tuo commento inline viene pubblicato insieme all'approvazione.
 
-**Checkpoint.** Il thread mostra **Revisione in sospeso**.
+5. **Merge**
 
-:::caution[Un commento in coda non è ancora su GitHub]
-Un commento aggiunto con **Avvia una revisione** viene inviato solo quando invii la revisione al passaggio 4.
-:::
+   Fai clic su **Merge**, scegli **Squash and merge**, modifica il titolo e la descrizione del commit se necessario, poi fai clic su **Merge pull request**. Eventuali blocchi (controlli non riusciti, revisioni in sospeso) compaiono prima della conferma.
 
-## Passaggio 4: invia una revisione
+   :::caution[L'unione è irreversibile]
+   L'unione aggiorna il repository su GitHub e non può essere annullata da Control Center.
+   :::
 
-1. Fai clic su **Revisione** in cima alla barra laterale
-2. Scrivi un riassunto nel composer. Viene salvato come bozza, così puoi chiuderlo e tornarci.
-3. Fai clic su **Approva**
+</Steps>
 
-**Checkpoint.** Il pulsante ora riporta **Approvato**, e il tuo commento inline viene pubblicato con la revisione.
-
-## Passaggio 5: unisci
-
-1. Fai clic su **Merge** in cima alla barra laterale
-2. Scegli **Squash and merge**
-3. Modifica il titolo e la descrizione del commit precompilati, se vuoi
-4. Fai clic su **Merge pull request**
-
-Qualsiasi ostacolo ancora presente, come «Controlli falliti» o «Some reviews are pending», è elencato prima che tu confermi.
-
-:::caution[L'unione è irreversibile]
-L'unione modifica il repository su GitHub e non può essere annullata da Control Center.
-:::
-
-**Checkpoint.** Compare il messaggio «Pull request unita» e lo stato della PR riporta **Unita**.
-
-Per far esaminare una pull request da agenti, vedi [Usa la revisione basata sull'IA](/it-IT/manuale/guide/revisione-ia/).
+Per far rivedere le PR agli agenti IA prima di te, vedi [Revisione e unione delle pull request](/it-IT/manuale/guide/revisiona-e-unisci-pr/#revisione-con-ia).
 
 ## Riepilogo
 
-Hai aperto una PR nel banco di lavoro, letto il diff, lasciato un commento inline, approvato la PR e l'hai unita senza uscire dall'app.
+Hai aperto una PR, letto il diff, lasciato un commento inline, l'hai approvata e unita da un unico banco di lavoro.
 
 **Avanti:** [Crea la tua prima pipeline](/it-IT/manuale/tutorial/prima-pipeline/) per automatizzare workflow a più passaggi.

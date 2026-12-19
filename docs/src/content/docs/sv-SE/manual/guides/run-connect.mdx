@@ -1,214 +1,69 @@
 ---
-title: Kör en Connect-server
-description: Kör din egen Control Center Connect från Docker-avbildningen cc-connect, eller montera den i cc_server, så att dina servrar loggar in personer via leverantörsappar som du registrerar.
+title: Var värd för Control Center Connect
+description: Var värd för den valfria inloggningstjänsten Connect med Docker eller monterad i cc_server, så att flera servrar kan dela leverantörsappar.
 slug: sv-SE/handbok/how-to-guider/kor-connect-server
-sourceHash: 838baf7096085f41fe78a5c40a0e90f9e2da8e38
+sourceHash: 76ca3b07d36e0cf05b9ba1d6401a56f615969655
 ---
 
-Control Center Connect kör leverantörsinloggningar (GitHub, Google Calendar, Linear, Slack) för servrar som inte har registrerat egna appar. Kör en egen när flera servrar ska dela en uppsättning appar som stannar hos dig. Vad Connect kan och inte kan se finns i [Connect-referensen](/sv-SE/handbok/referens/connect/).
+**Control Center Connect** hanterar leverantörsinloggningar (GitHub, Google Calendar, Linear, Slack) för servrar som inte registrerar egna appar. Kör en egen instans när flera servrar ska dela en uppsättning OAuth-appar som stannar hos dig. (För en enskild server är **Inställningar → Server → Enkel inloggning → Leverantörsappar** enklare.)
 
-:::note[Du kanske inte behöver den]
-En server kan i stället registrera egna appar: **Inställningar → Server → Enkel inloggning → Leverantörsappar**, där **Skapa min GitHub-app** konfigurerar GitHub i ett steg.
-:::
+Alla miljövariabler och säkerhetshändelser finns i [Control Center Connect-referensen](/sv-SE/handbok/referens/connect/).
 
-## Förutsättningar
+## Konfigurera Connect i Docker
 
-- En offentlig **HTTPS**-adress för Connect, till exempel
-  `https://connect.example.com`, bakom en proxy som terminerar TLS. Vanlig `http`
-  accepteras bara på loopback
-- Docker, eller en `cc_server` som du kan starta om med extra miljövariabler
-- Behörighet att registrera appar hos varje leverantör som du vill betjäna
-- Servrarna som ska använda den, med deras ägare till hands: var och en har ett
-  installations-id som du lägger till i Connects tillåtelselista
+1. **Välj en permanent HTTPS-URL** (`CONNECT_PUBLIC_URL`, t.ex. `https://connect.example.com`). Leverantörernas omdirigeringar, förseglade uppgifter och installations-id:n är bundna till den.
+2. **Registrera de leverantörsappar** du vill ha (`<base>` = `CONNECT_PUBLIC_URL`):
+   - **GitHub-app:** callback `<base>/oauth/github/callback`, setup `<base>/oauth/github/setup` (**Redirect on update** på; **Request user authorization during installation** av; **Expire user authorization tokens** på). Behörigheter: Metadata/Checks/Actions/Commit statuses/Org members (läsning), Contents/PR:er/Issues (läsning och skrivning).
+   - **Google:** webbapp-OAuth-klient med omdirigering `<base>/oauth/google/callback` och Google Calendar API aktiverat.
+   - **Linear:** OAuth-app med `<base>/oauth/linear/callback` och `<base>/oauth/linear_app/callback` (endast klient-ID).
+   - **Slack:** omdirigeringar `<base>/oauth/slack_oidc/callback` och `<base>/oauth/slack/callback`, händelser `<base>/v1/hooks/slack/events`, snedstreckskommandon `<base>/v1/hooks/slack/commands` och tokenrotation på.
+3. **Samla in installations-id:n:** välj **Använd en egen Connect-server** på varje `cc_server` under **Inställningar → Server → Enkel inloggning** (eller kör `cc_server connect enable --url <base> && cc_server connect status`) och kopiera dess **Installations-id**.
+4. **Generera en förseglingsnyckel** (om den förloras loggas alla ut):
+   ```bash
+   docker run --rm ghcr.io/samuelalev/cc-connect:latest \
+     cc-connect-config seal-key > seal_keys
+   chmod 600 seal_keys
+   ```
+5. **Starta containern** (fäst en versionstagg i produktion; ange `CONNECT_TRUST_PROXY` bakom en proxy och skicka `Origin` och `Sec-Fetch-Site` oförändrade; beredskapskontrollen är `/readyz`):
+   ```bash
+   docker run -d --name cc-connect -p 8790:8790 \
+     -e CONNECT_PUBLIC_URL=https://connect.example.com \
+     -e CONNECT_ALLOWED_INSTALLS=<install-id-1>,<install-id-2> \
+     -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
+     -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
+     -e CONNECT_GITHUB_APP_ID=123456 \
+     -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
+     -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
+     -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
+     -v "$PWD/github_secret:/run/secrets/github:ro" \
+     -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
+     -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
+     -v cc-connect-data:/data \
+     ghcr.io/samuelalev/cc-connect:latest
+   ```
 
-## Steg 1: Välj adressen
+Verifiera med **Test** på varje servers Connect-kort (`cc_server connect status` ska visa `Health ok`). För att tillåta botgranskningsskrivningar utöver publicerade AI-granskningar lägger du till installations-id:n i `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
 
-Välj URL:en nu och behåll den. Leverantörernas omdirigeringar, förseglade inloggningsuppgifter och varje servers installations-id är bundna till `CONNECT_PUBLIC_URL`, så att ändra den senare innebär att registrera omdirigeringarna igen och att alla måste logga in igen.
+## Montera Connect i `cc_server`
 
-## Steg 2: Registrera leverantörsapparna
+Lägg `CONNECT_*`-variablerna och `CC_SERVER_CONNECT_HOST=on` i serverns `.env`-fil (exporteras aldrig i skalmiljön) och starta om. Connect serveras på `<server>/connect` (kräver `CONNECT_ALLOWED_INSTALLS`, inklusive den värdande servern själv; monteras aldrig i demoläge).
 
-Registrera bara de leverantörer som du vill betjäna. En leverantör vars variabler är ofullständiga utelämnas, och servrarna ser den som otillgänglig. `<base>` nedan är din `CONNECT_PUBLIC_URL`.
+## Driva Connect
 
-| Leverantör     | Registrera                                                                                                                                                                                                                                                           | Spara                                   |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **GitHub App** | Callback-URL `<base>/oauth/github/callback`. Setup-URL `<base>/oauth/github/setup` med **Redirect on update** påslaget. Låt **Request user authorization (OAuth) during installation** vara avstängt: när det är på ignorerar GitHub setup-URL:en. Låt **Expire user authorization tokens** vara påslaget | App-ID, slug, klient-ID, klienthemlighet, en privat nyckel |
-| **Google**     | En OAuth-klient av typen **Web application** med omdirigerings-URI `<base>/oauth/google/callback`, och Google Calendar API aktiverat                                                                                                                                | Klient-ID, klienthemlighet              |
-| **Linear**     | En OAuth-applikation med callback-URL:erna `<base>/oauth/linear/callback` och `<base>/oauth/linear_app/callback`                                                                                                                                                  | Bara klient-ID                          |
-| **Slack**      | Omdirigerings-URL:er `<base>/oauth/slack_oidc/callback` och `<base>/oauth/slack/callback`. Event Subscriptions på `<base>/v1/hooks/slack/events` (`app_mention`, `message.*`, `assistant_thread_*`, `app_uninstalled`, `tokens_revoked`). Slash-kommandon på `<base>/v1/hooks/slack/commands`. Tokenrotation påslagen | App-ID, klient-ID, klienthemlighet, signing secret |
-
-Ge GitHub-appen de här repobehörigheterna: **Metadata** läsa, **Contents** läsa och skriva, **Pull requests** läsa och skriva, **Issues** läsa och skriva, **Checks**, **Actions** och **Commit statuses** läsa. Lägg till organisationens **Members** läsa för granskningsbegäranden till team. Webhooks kan vara avstängda: servrarna pollar. Generera en privat nyckel i appens inställningar och behandla filen som en hemlighet, precis som sigillnyckeln.
-
-Varje server på din Connect delar appens bot, och Connect publicerar AI-granskningar som publiceras (inklusive godkännanden) och granskningskommentarer som den boten för alla servrar ([den delade boten](/sv-SE/handbok/referens/connect/#den-delade-boten)). Andra granskningsskrivningar som boten gör kräver serverns installations-id i `CONNECT_GITHUB_REVIEW_BOT_INSTALLS`.
-
-## Steg 3: Samla in installations-id:na
-
-Connect svarar bara servrarna på sin tillåtelselista. På varje server pekar du
-den mot din Connect och läser sedan av dess installations-id:
-
-1. Gå till **Inställningar → Server → Enkel inloggning**, öppna kortet **Control
-   Center Connect** och välj **Använd en egen Connect-server**
-2. Ange din URL och spara. Kortet visar serverns **Installations-id**
-
-Från en terminal på servervärden är samma sak:
-
-```bash
-cc_server connect enable --url https://connect.example.com
-cc_server connect status
-```
-
-`status` skriver ut installations-id:t. Det visar `install_blocked` tills steg 5 är klart, vilket är väntat. Varje Connect-adress ger en server ett annat installations-id.
-
-## Steg 4: Skapa en sigillnyckel
-
-Connect krypterar varje inloggningsuppgift som den lämnar tillbaka med en
-sigillnyckel. Skapa en och förvara den som en hemlig fil:
-
-```bash
-docker run --rm ghcr.io/samuelalev/cc-connect:latest \
-  cc-connect-config seal-key > seal_keys
-chmod 600 seal_keys
-```
-
-Förlorar du sigillnyckeln loggas alla ut: inget sigill kan öppnas utan den.
-
-## Steg 5: Starta containern
-
-Varje release publicerar `ghcr.io/samuelalev/cc-connect` med byggproveniens.
-Lås en versionstagg i produktion.
-
-```bash
-docker run -d --name cc-connect -p 8790:8790 \
-  -e CONNECT_PUBLIC_URL=https://connect.example.com \
-  -e CONNECT_ALLOWED_INSTALLS=<install id>,<install id> \
-  -e CONNECT_SEAL_KEYS_FILE=/run/secrets/seal_keys \
-  -v "$PWD/seal_keys:/run/secrets/seal_keys:ro" \
-  -e CONNECT_GITHUB_APP_ID=123456 \
-  -e CONNECT_GITHUB_APP_SLUG=acme-control-center \
-  -e CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd \
-  -e CONNECT_GITHUB_CLIENT_SECRET_FILE=/run/secrets/github \
-  -v "$PWD/github_secret:/run/secrets/github:ro" \
-  -e CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/run/secrets/github_key \
-  -v "$PWD/github_app_key.pem:/run/secrets/github_key:ro" \
-  -v cc-connect-data:/data \
-  ghcr.io/samuelalev/cc-connect:latest
-```
-
-Peka din reverse proxy mot port `8790` och ställ in `CONNECT_TRUST_PROXY` till antalet proxyer framför Connect. Proxyn måste skicka vidare `Origin` och `Sec-Fetch-Site` oförändrade. Peka en orkestrators readiness-kontroll mot `/readyz`. Varje variabel finns i [konfigurationsreferensen](/sv-SE/handbok/referens/connect/#connect-serverns-konfiguration).
-
-Connect vägrar starta (avslutningskod `78`) när dess konfiguration är öppen, osäker eller halvfärdig, och skriver ut vilken variabel som är fel.
-
-Kontrollpunkt: på varje server säger **Test** på Connect-kortet ”Connect fungerar.”, och **Var varje inloggning körs** nämner **Anslut** för varje leverantör som du har registrerat. `cc_server connect status` skriver ut `Health      ok` och samma spår.
-
-## Montera Connect i cc_server
-
-En server kan själv vara värd för Connect i stället för en separat container.
-
-1. Lägg `CONNECT_*`-variablerna i serverns `.env`-fil, som i steg 5.
-   Servern vägrar starta när en Connect-hemlighet är exporterad i dess miljö
-2. Lägg till `CC_SERVER_CONNECT_HOST=on`
-3. Starta om servern. Dess logg skriver ut `embedded Connect at <url>`
-
-```bash
-CC_SERVER_CONNECT_HOST=on
-CONNECT_ALLOWED_INSTALLS=<install id>
-CONNECT_SEAL_KEYS=<output of cc-connect-config seal-key>
-CONNECT_GITHUB_APP_ID=123456
-CONNECT_GITHUB_APP_SLUG=acme-control-center
-CONNECT_GITHUB_CLIENT_ID=Iv23li0123456789abcd
-CONNECT_GITHUB_CLIENT_SECRET=<secret>
-CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
-```
-
-Connect serveras då på `<server>/connect`:
-
-- `CONNECT_PUBLIC_URL` är som standard ursprunget för serverns offentliga URL
-  plus `/connect`. Ange den uttryckligen bakom en proxy. Sökvägen måste vara
-  exakt `/connect`, och den måste vara HTTPS om den inte är loopback
-- `CONNECT_ALLOWED_INSTALLS` krävs fortfarande, även för servern som är värd
-- Demoservern monterar den aldrig
-
-Registrera leverantörernas omdirigeringar mot `https://<server>/connect` och peka
-sedan servrarna (även värden) mot den URL:en som i steg 3.
-
-## Kör mer än en instans
-
-En instans med `CONNECT_STATE=memory` räcker för de flesta organisationer. Flera instanser bakom en adress kräver `CONNECT_STATE=redis` och `CONNECT_BINDINGS=firestore`. En delad `CONNECT_DATA_DIR` fungerar inte: den första Connect låser den.
-
-## Rotera en leverantörshemlighet
-
-Ingen loggas ut:
-
-1. Skapa den nya hemligheten hos leverantören och behåll den gamla
-2. Flytta det gamla värdet till `NAME_PREVIOUS`, lägg det nya i `NAME` och höj
-   `CONNECT_<LANE>_SECRET_GENERATION`. Monterade filer plockas upp inom 30
-   sekunder
-3. Vänta tills inloggningarna har förnyats, ta sedan bort den gamla hemligheten
-   hos leverantören och ta bort `NAME_PREVIOUS`
-
-För att rotera en sigillnyckel lägger du en ny `cc-connect-config seal-key`-post
-först i `CONNECT_SEAL_KEYS` och behåller den gamla posten tills dess sigill har
-förnyats.
-
-En serverägare roterar sin egen servers installationsnyckel i appen; se [Rotera installationsnyckeln](/sv-SE/handbok/referens/connect/#byt-installationsnyckeln).
-
-## Ändra en app
-
-Servrarna kommer ihåg app- och klient-id:na som din Connect annonserade första
-gången de använde den. Om du byter ut en app visar Connect-kortet på varje server
-**Connects appar har ändrats**, och inloggningar via Connect pausas tills ägaren
-trycker på **Lita på nya appar**. Säg till serverägarna innan du byter, så att de
-vet att meddelandet kommer från dig.
-
-## Blockera en server
-
-Lägg till dess installations-id i `CONNECT_DENY_INSTALLS` och starta om. Ägaren ser ”Connect har blockerat den här serverns installations-id. Kontakta den som driver din Connect-server.” och varje Connect-inloggning på den stoppas. Redan utfärdade token går ut av sig själva: inom 8 timmar för en persons och inom 1 timme för en bots.
-
-## Bli informerad om attacker
-
-1. Sätt `CONNECT_SENTRY_DSN` och lägg till en larmregel i Sentry för nya problem. Sentry tar emot vad som hände och hur ofta, aldrig servern, adressen eller kontot
-2. Sätt `CONNECT_LOG_PUSH_URL` för att behålla varje loggrad i en egen lagring för loggar, så att du i efterhand kan se vem det var. Håll den lagringen utanför kontot som är värd för Connect
-
-Händelserna som bör ge larm listas under [Säkerhetsloggshändelser](/sv-SE/handbok/referens/connect/#säkerhetsloggshändelser).
-
-## Felsökning
-
-### En server säger att Connect har blockerat den
-
-Dess installations-id finns inte i `CONNECT_ALLOWED_INSTALLS`, det finns i
-`CONNECT_DENY_INSTALLS`, eller så retirerades det av en nyckelrotation. Id:t ändras när
-ägaren byter nyckeln; be om det nya.
-
-### Alla inloggningar till en leverantör misslyckas
-
-En av dess variabler kanske saknas, så Connect utelämnade spåret. Kontrollera startloggen. GitHub behöver alla fem: app-ID, slug, klient-ID, klienthemlighet och privat nyckel; Google behöver både klient-ID och hemlighet.
-
-### Inloggningar misslyckas med en omdirigeringskonflikt
-
-Omdirigeringen som registrerats hos leverantören stämmer inte exakt med
-`CONNECT_PUBLIC_URL`. Jämför schema, värd, port och, för en monterad Connect,
-sökvägen `/connect`.
-
-### Att fortsätta på samtyckessidan visar ”Den här länken har gått ut”
-
-Om loggen visar `oauth.done_refused` med orsaken `origin` eller `no_origin` tar proxyn bort `Origin` eller `Sec-Fetch-Site`, eller så är `CONNECT_PUBLIC_URL` inte adressen som personernas webbläsare använder.
-
-### AI-granskningar godkänner inte, eller stora granskningar rapporteras som misslyckade
-
-Om en **Ship**-granskning av en oförändrad pull request som en person öppnade publiceras som en kommentar, eller om en stor granskning rapporteras som misslyckad trots att den syns på GitHub, uppdatera din Connect till serverns version.
-
-### Alla var tvungna att logga in igen
-
-Sigillnyckeln ändrades eller förlorades, en server bytte sin nyckel, eller en
-servers data återställdes på en annan maskin. En förseglad inloggningsuppgift
-öppnas bara för den installation och den Connect som skapade den.
+- **Flera instanser:** använd `CONNECT_STATE=redis` och `CONNECT_BINDINGS=firestore` (dela inte `CONNECT_DATA_DIR`).
+- **Rotera leverantörshemligheter utan att logga ut:** flytta det gamla värdet till `NAME_PREVIOUS`, lägg det nya i `NAME` och öka `CONNECT_<LANE>_SECRET_GENERATION` (monterade filer laddas om inom 30 sekunder).
+- **Rotera förseglingsnycklar:** lägg en ny nyckel först i `CONNECT_SEAL_KEYS` och behåll den gamla tills förseglingarna har förnyats.
+- **Byte av app:** serveägare ser **Connects appar har ändrats** och måste klicka på **Lita på nya appar**.
+- **Blockera en server:** lägg till dess installations-id i `CONNECT_DENY_INSTALLS` och starta om (befintliga tokens går ut inom 8 timmar för användare och 1 timme för bottar).
+- **Larm:** ange `CONNECT_SENTRY_DSN` (anonymiserade antal) och `CONNECT_LOG_PUSH_URL` (lagring för granskningsloggen).
 
 ## Relaterade guider
 
-- [Skapa GitHub-appen](/sv-SE/handbok/how-to-guider/github-app/)
-- [Kör en headless-server](/sv-SE/handbok/how-to-guider/kor-headless-server/)
-- [Anslut en Google Calendar](/sv-SE/handbok/how-to-guider/anslut-kalender/)
+- [GitHub, GitLab och Bitbucket](/sv-SE/handbok/how-to-guider/anslut-kodvard/)
+- [Självhosta en server och arbetarnoder](/sv-SE/handbok/how-to-guider/kor-headless-server/)
+- [Möten och kalender](/sv-SE/handbok/how-to-guider/spela-in-mote/)
 
-## Relaterad referens
+## Relaterade koncept
 
-- [Control Center Connect](/sv-SE/handbok/referens/connect/)
-- [`cc_server` CLI](/sv-SE/handbok/referens/cc-server-cli/)
+- [Referens för Control Center Connect](/sv-SE/handbok/referens/connect/)
+- [Referens för cc_server-CLI och säkerhetskopior](/sv-SE/handbok/referens/cc-server-cli/)

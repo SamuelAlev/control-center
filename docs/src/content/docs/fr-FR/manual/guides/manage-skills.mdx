@@ -1,104 +1,65 @@
 ---
-title: Installer et gérer des skills
-description: Installez et mettez à jour les skills de l’espace de travail via le filtre de l’analyse, puis comparez des révisions enregistrées à des évaluations de skills budgétées.
+title: Compétences et mémoire de l'espace de travail
+description: Installer, analyser et évaluer des compétences réutilisables pour les agents, et relire ou corriger les faits, politiques et propositions d'amélioration que les agents retiennent.
 slug: fr-FR/manuel/guides/gerer-skills
-sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
+sourceHash: 64322514a0de65664948bcf949ba63662711c567
 ---
 
-Les skills se trouvent dans **Paramètres → Espace de travail → Compétences**, en deux onglets : **Installée** (les skills de cet espace de travail, avec un éditeur **Nouvelle compétence**) et **Sources** (les dépôts GitHub à partir desquels installer). Les skills que vous installez n’appartiennent qu’à cet espace de travail.
+Les **Compétences** donnent aux agents des instructions réutilisables pour des tâches spécialisées. La **Mémoire** conserve ce que les agents apprennent sur votre espace de travail sous forme de faits consultables, de politiques actives et de notes de travail.
 
-Un dépôt source n’est pas digne de confiance : son nom, sa description et son nombre d’étoiles sont écrits par celui à qui il appartient. Chaque installation et chaque enregistrement passe par l’analyse antivirus avant que quoi que ce soit n’atteigne le disque ou le prompt d’un agent. Un passage réussi est un contrôle d’admission, pas une preuve qu’un skill est sûr ou utile. Voir [Le modèle d’agent](/fr-FR/manuel/concepts/modele-agent/#skills).
+## Installer et gérer les compétences
 
-## Ajouter un dépôt de skills
+Ouvrez **Paramètres → Espace de travail → Compétences** (**Installée** regroupe **Nouvelle compétence** ; **Sources** liste les dépôts GitHub). Les compétences sont propres à l'espace de travail, et chaque installation ou enregistrement passe d'abord une analyse de chaîne d'approvisionnement (**Réussi**, **Avertissement** ou **En quarantaine** ; les installations en quarantaine exigent de cocher une dérogation explicite ; une analyse réussie est un contrôle d'admission, non une garantie).
 
-1. Ouvrez **Paramètres → Espace de travail → Compétences** et basculez vers
-   l’onglet **Sources**.
-2. Appuyez sur **Ajouter un dépôt**.
-3. Collez l’URL d’un dépôt GitHub, par exemple
-   `https://github.com/anthropics/skills`, et confirmez.
+1. Dans **Sources**, cliquez sur **Ajouter un dépôt** et collez une URL GitHub (par exemple `https://github.com/anthropics/skills`). Les compétences sont des dossiers contenant un `SKILL.md`.
+2. Cliquez sur une carte de compétence pour examiner son README, son **Verdict d'analyse** et son nombre de fichiers, puis cliquez sur **Installer** (épingle le commit dans `skills-lock.json`).
+3. Cliquez sur **Mettre à jour** lorsque **Mise à jour disponible** apparaît (les mises à jour en quarantaine sont refusées ; votre épingle actuelle reste en place).
+4. **Invoquer** depuis n'importe quel compositeur avec `/skill:<name>` (compétence de l'espace de travail ou de l'agent) ou `/skill:<repo>:<name>` (compétence propre à un dépôt).
+5. **Désinstaller** supprime la compétence et son épingle. Retirer un dépôt source conserve les compétences déjà installées.
 
-Les skills d’un dépôt sont les répertoires qui contiennent un `SKILL.md`. Si le dépôt n’affiche aucun skill, aucun répertoire qu’il contient ne respecte cette convention.
-
-## Installer un skill
-
-1. Sélectionnez le dépôt dans la barre latérale et cliquez sur la carte d’un skill. La vue détaillée affiche son README, le **Verdict d'analyse** (**Réussi**, **Avertissement** ou **En quarantaine**) avec les capacités et les constats qui le motivent, ainsi que le nombre de fichiers qu’il écrit.
-2. Appuyez sur **Installer**.
-3. Pour un skill **En quarantaine**, l’installation reste désactivée jusqu’à ce que vous cochiez
-   **Je comprends le risque — installer quand même**. Ce forçage est consigné.
-
-L’aperçu analyse les fichiers exacts qu’une installation écrirait, de sorte que le verdict que vous voyez est celui que reçoit l’installation. L’installation épingle le skill au commit dont il provient dans `skills-lock.json`. Une carte marquée **Nom déjà utilisé** signifie qu’un autre skill possède déjà ce nom localement : désinstallez-le d’abord.
-
-## Mettre les skills à jour au fil du temps
-
-Une carte affiche **Mise à jour disponible** lorsque le dépôt a dépassé le commit épinglé. Ouvrez la vue détaillée et appuyez sur **Mettre à jour**. Une mise à jour passe par la même analyse ; une nouvelle version mise en quarantaine est refusée et la version que vous aviez reste en place.
+:::note[Compétences propres à un dépôt]
+Les dépôts peuvent fournir leurs propres compétences dans `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` ou `skills/`. Les agents chargent automatiquement les compétences du dépôt actif après la même analyse (les compétences de dépôt en quarantaine sont retenues, sans dérogation possible).
+:::
 
 ## Évaluer un skill
 
-1. Ouvrez **Paramètres → Espace de travail → Compétences**, sélectionnez le
-   skill installé et enregistrez vos modifications. Dans **Évaluation de la
-   compétence**, vérifiez le hachage du paquet.
-2. Sélectionnez **Lancer l’évaluation**. Choisissez un **Corpus de tâches** correspondant à l’usage du skill et un **Adaptateur** : le **Harnais intégré** utilise un fournisseur configuré et un modèle compatible avec les outils ; **Claude CLI** utilise le compte Claude géré par défaut (connectez-vous d’abord dans **Paramètres → Serveur → Fournisseurs de modèles → Comptes Claude Code**) et un identifiant de modèle concret.
-3. Choisissez une **Comparaison** dans le tableau ci-dessous.
-4. Réglez **Répétitions par tâche** (1–20) et **Budget (cents US)**. Par
-   exemple, `100` signifie 1 dollar US. Sélectionnez **Lancer l’évaluation**
-   pour autoriser le travail payant du fournisseur.
-5. Suivez la campagne dans **Observabilité → Qualité**, ou revenez via
-   **Ouvrir Qualité** dans le panneau du skill.
+Avant d'adopter ou de mettre à jour une compétence, mesurez si elle aide :
 
-| Comparaison | Servez-vous-en pour répondre |
+1. Ouvrez la compétence installée (enregistrez d'abord vos modifications), vérifiez son hachage de paquet sous **Évaluation de la compétence**, puis cliquez sur **Lancer l'évaluation**.
+2. Choisissez un **Corpus de tâches**, un **Adaptateur** (**Harnais intégré** ou **Claude CLI**), le mode de **Comparaison**, les **Répétitions par tâche** (`1–20`) et le **Budget (cents US)**.
+3. Suivez les résultats dans **Observabilité → Qualité**. Cliquez sur **Annuler l'exécution** pour arrêter plus tôt, ou sur **Copier le JSON expurgé** pour exporter les preuves.
+
+| Comparaison | Réponses |
 | --- | --- |
-| **Absente ou disponible** | La découverte et l’usage normaux de ce skill améliorent-ils le résultat par rapport à son absence ? |
-| **Précédente ou actuelle** | La mise à jour préserve-t-elle ou améliore-t-elle le comportement par rapport à une révision capturée auparavant ? |
-| **Chargement forcé ou absence** | Le contenu peut-il aider lorsqu’il est chargé explicitement ? Cela diagnostique des problèmes de chargement ; cela ne démontre pas la découverte normale. |
-| **Composition** | L’ajout du candidat aide-t-il ou entre-t-il en conflit avec les skills ambiants sélectionnés ? La base de référence conserve ce même inventaire ambiant sans le candidat. |
+| **Absente ou disponible** | La découverte normale de cette compétence améliore-t-elle les résultats ? |
+| **Précédente ou actuelle** | Une modification améliore-t-elle une révision précédemment évaluée ? |
+| **Chargement forcé ou absence** | Le contenu aide-t-il lorsqu'il est chargé explicitement ? |
+| **Composition** | Aide-t-elle ou entre-t-elle en conflit avec les autres compétences ambiantes ? |
 
-La comparaison **Précédente ou actuelle** exige un hachage de paquet issu de
-l’historique des campagnes. Évaluez une révision avant de la remplacer si vous
-voulez l’utiliser comme base de référence ; l’historique Git arbitraire n’est
-pas importé.
+Sur les forfaits par abonnement, le budget est un seuil d'arrêt sur l'usage équivalent à l'API ; les fournisseurs à clé d'API réservent le coût de chaque appel à l'avance. Pour évaluer automatiquement les futures modifications (désactivé par défaut), un administrateur de l'espace de travail choisit une campagne de référence sous **Configuration de la politique de mise à jour** et active les **Évaluations des mises à jour**.
 
-Avec un abonnement Claude ou Codex, le budget est un seuil d’arrêt sur l’usage équivalent API, et non une limite de facturation : un appel en cours peut le dépasser, après quoi aucun nouvel appel ne démarre. Un petit budget peut laisser la comparaison incomplète. Les fournisseurs à clé d’API réservent le coût de chaque appel à l’avance et peuvent refuser de démarrer lorsqu’un appel dépasse le budget ; l’erreur indique le modèle et le minimum. Choisissez un modèle moins coûteux ou augmentez le budget.
+## Relire et corriger la mémoire de l'espace de travail
 
-Les modifications non enregistrées, un hachage indisponible et le mode démo en lecture seule désactivent le lancement. Le serveur vérifie aussi l’accès à l’espace de travail et au dépôt, la quarantaine de l’analyse, la politique d’actions, la prise en charge du modèle, la tarification et le confinement de l’exécution. Résolvez une vérification échouée plutôt que de la contourner.
+Ouvrez **Paramètres → Espace de travail → Mémoire** (les agents écrivent en mémoire ; vous la gérez) :
 
-### Lire, annuler et exporter
+- **Faits :** recherchez et filtrez par type, par portée (espace de travail ou dépôt), par **Récent** / **Confiance**, ou par **Remplacé**. Cliquez sur un fait pour le **Modifier** ou le **Supprimer**.
+- **Politiques :** regroupées par domaine. Utilisez **Désactiver** / **Activer** (seules les politiques actives entrent dans les invites), ou ouvrez-en une pour modifier sa règle ou son rôle, ou la supprimer.
+- **Améliorations :** examinez les propositions créées après un objectif vérifié ou un `/refine` (faits, politiques, notes d'agent ou modifications de compétence). Cliquez sur **Accepter** ou **Rejeter** (une acceptation peut être **Annulée** si rien n'a changé depuis). Les propositions de compétence et de politique à l'échelle de l'espace de travail exigent un administrateur ; les modifications de compétence exigent d'abord **Lancer une évaluation**.
+- **Graphe de connaissances :** carte visuelle des domaines, sujets, faits et politiques ; activez ou désactivez les politiques directement depuis le panneau latéral.
 
-Les résultats partiels, périmés et indécis (**Aucune décision (preuves insuffisantes)**) ne sont pas des recommandations d’adopter une révision. Ouvrez les tentatives individuelles pour voir les chargements de skills, les événements d’outils, les erreurs et les preuves du vérificateur. **Annuler l’exécution** arrête le travail en file d’attente ou en cours ; les tentatives terminées restent et l’usage dépensé n’est pas remboursé. **Copier le JSON expurgé** copie un export borné des preuves. Voir [Évaluations et qualité](/fr-FR/manuel/concepts/evaluations-et-qualite/) pour savoir comment lire les preuves.
+Pour modifier le bloc-notes de travail privé d'un agent, ouvrez **Paramètres → Espace de travail → Agents → `<agent>` → Mémoire**.
 
-### Réévaluer après les mises à jour
-
-La réévaluation payante est **désactivée par défaut**. Après l’évaluation de la révision actuelle, un administrateur de l’espace de travail choisit une campagne sous **Configuration de la politique de mise à jour** et active **Évaluations des mises à jour**. Chaque changement de contenu ultérieur lance alors une exécution budgétée avec les réglages de cette campagne. La désactivation arrête les exécutions futures ; **Annuler l’exécution** arrête celle qui a déjà démarré.
-
-## Désinstaller un skill, supprimer un dépôt
-
-**Désinstaller** (dans la vue détaillée d’un skill installé, ou par suppression dans l’onglet Installée) retire ensemble le répertoire du skill et son épingle de verrouillage.
-
-**Supprimer un dépôt** de la barre latérale ne retire que le catalogue : les skills que vous en avez installés restent installés et continuent de se mettre à jour.
-
-## Invoquer un skill
-
-Les skills s’invoquent sous leur propre espace de noms, de sorte qu’ils
-n’entrent jamais en collision avec les commandes slash intégrées (`/plan`,
-`/goal`, `/loop`, `/compact`) :
-
-- `/skill:<name>` — un skill installé dans cet espace de travail, ou attaché à
-  l’agent
-- `/skill:<repo>:<name>` — un skill fourni par un dépôt extrait dans cet espace
-
-## Skills limités à un dépôt
-
-Un dépôt extrait peut fournir ses propres skills, dans `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` ou `skills/`. Ceux-là ne s’installent **pas** via cette page. Un agent ne porte que les skills du dépôt dans lequel il travaille actuellement ; ils sont échangés lorsqu’il change de dépôt. Ces skills passent la même analyse ; un skill mis en quarantaine est retenu, sans possibilité de forçage.
-
-Voir [Skills limités à un dépôt](/fr-FR/manuel/concepts/modele-agent/#skills-limités-au-dépôt) et
-[Commandes slash](/fr-FR/manuel/reference/commandes-slash/).
+:::note[Recherche sémantique]
+Les agents appellent `search_memory` pour classer les faits par sens. Installez le modèle d'embedding sous **Paramètres → Serveur → Maintenance → Recherche sémantique** *avant* que les agents n'écrivent en mémoire (les faits antérieurs ne sont pas vectorisés rétroactivement).
+:::
 
 ## Guides connexes
 
-- [Discuter avec un agent](/fr-FR/manuel/guides/discuter-avec-agent/)
-- [Créer et configurer un agent](/fr-FR/manuel/guides/creer-agent/)
-- [Gérer la mémoire de l’espace de travail](/fr-FR/manuel/guides/gerer-memoire/) : les modifications de skills que proposent les agents
+- [Créer et configurer des agents](/fr-FR/manuel/guides/creer-agent/)
+- [Objectifs de longue durée](/fr-FR/manuel/guides/poursuivre-objectif/)
+- [Espaces et conversations](/fr-FR/manuel/guides/espaces/)
 
 ## Concepts connexes
 
-- [Le modèle d’agent](/fr-FR/manuel/concepts/modele-agent/)
+- [Mémoire et intelligence du code](/fr-FR/manuel/concepts/memoire-et-connaissances/)
 - [Évaluations et qualité](/fr-FR/manuel/concepts/evaluations-et-qualite/)

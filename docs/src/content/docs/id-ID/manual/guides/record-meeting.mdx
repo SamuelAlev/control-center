@@ -1,84 +1,78 @@
 ---
-title: Rekam dan ringkas rapat
-description: Rekam panggilan, dapatkan transkrip, lalu ubah menjadi catatan, item tindakan, dan keputusan.
+title: Rapat dan kalender
+description: Rekam panggilan dengan transkripsi lokal dan label pembicara, ubah item tindakan menjadi tiket, dan sinkronkan Google Calendar.
 slug: id-ID/panduan-pengguna/panduan-praktis/rekam-rapat
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Lihat [Rapat dan transkripsi](/id-ID/panduan-pengguna/konsep/rapat/) untuk cara kerjanya.
+Rekam rapat langsung di Control Center untuk mendapatkan transkrip dengan label pembicara, catatan terstruktur, item tindakan, dan keputusan. Hubungkan **Google Calendar** untuk melihat jadwal Anda, RSVP, membuat atau memindahkan acara, serta gabung-dan-rekam dengan satu klik.
 
-## Sebelum memulai
+## Rekam rapat
 
-- **Tunggu model ucapan, lalu mulai ulang server.** Server mengunduh model ucapan yang dipilih saat boot pertama, tetapi baru memakainya saat startup. Tanpa model itu, perekaman gagal dengan `Could not start recording on the host: …`. Untuk memilih model lain, buka **Pengaturan → Server → Model suara & rapat**; itu juga memerlukan mulai ulang.
-- Berikan izin **mikrofon** saat OS meminta pada perekaman pertama.
-- Di **macOS 14.4+**, audio sistem tidak memerlukan driver, tetapi OS meminta izin _perekaman audio_ sekali lagi. Jika ditolak, permulaan gagal dengan `System-audio capture permission denied.` Di bawah macOS 14.4 tidak ada perekaman audio sistem.
-- Di **Linux**, `parecord` (pulseaudio-utils) atau `pw-record` (pipewire) harus ada di `PATH`. Tanpa salah satunya, permulaan gagal dengan `No system-audio capture tool found`.
+### Sebelum rekaman pertama
 
-:::caution[Ke mana audio rapat Anda pergi]
-Perekaman dan transkripsi berjalan di host server, tetapi tulisannya adalah eksekusi agen biasa: transkrip lengkap dan catatan Anda dikirim ke penyedia model apa pun yang digunakan agen peringkas. Arahkan agen itu ke penyedia lokal jika transkrip tidak boleh meninggalkan mesin.
+- **Model ucapan:** server mengunduh model ucapan Anda saat boot pertama dan memuatnya saat start. Pilih model di **Pengaturan → Server → Model suara & rapat** (mulai ulang setelah mengubah).
+- **Izin OS:** berikan izin mikrofon saat merekam pertama kali. Di **macOS 14.4+**, setujui permintaan kedua *audio capture* untuk audio sistem. Di **Linux**, pasang `parecord` (`pulseaudio-utils`) atau `pw-record` (`pipewire`).
+
+:::note[Privasi]
+Pengambilan audio dan transkripsi berjalan secara lokal di mesin server. Merangkum mengirim transkrip dan catatan Anda ke model penyedia agen peringkas. Arahkan agen itu ke model lokal jika transkrip harus tetap berada di mesin ini.
 :::
 
-## Mulai merekam
+### Tangkap dan rangkum
 
-1. Buka **Rapat** di bilah sisi.
-2. Klik **Rekam rapat**.
+1. Buka **Rapat** di bilah sisi dan klik **Rekam rapat**.
+   - Di desktop, audio sistem ditangkap otomatis. Di browser, bagikan tab atau layar dengan audio diaktifkan (Safari, Firefox, dan berbagi layar penuh di macOS sering tidak menyertakan audio sistem).
+2. Selama panggilan: tulis catatan kasar di **Catatan Anda**, pilih **Template** untuk membentuk ringkasan, **Jeda/Lanjutkan**, atau **Keluarkan** toolbar mengambang (desktop). Transkrip langsung memberi label **Anda** atau **Lainnya**.
+3. Klik **Hentikan & rangkum**. Rapat menampilkan **Memproses** saat pembicara dipisahkan dan dirangkum, lalu beralih ke **Selesai**.
 
-Perekaman langsung dimulai dan menangkap mikrofon Anda beserta audio sistem, yang memuat peserta lain.
+Dengan **Deteksi rapat otomatis** aktif (**Pengaturan → Anda → Audio**), aplikasi desktop mendeteksi acara kalender yang sedang berjalan atau aplikasi panggilan yang aktif (Zoom, Webex) dan menawarkan **Rapat terdeteksi → Rekam rapat**, serta bertanya saat panggilan tampaknya sudah selesai.
 
-Di peramban, audio sistem adalah berbagi layar yang harus menyertakan audio. Bagikan tab peramban (atau seluruh layar Anda) dan aktifkan audio tab atau audio sistem di pemilih. Safari, Firefox, dan berbagi layar penuh di macOS sering kali tidak dapat menyediakannya.
+### Tinjau ringkasan
 
-### Biarkan aplikasi menawarkan perekaman
+Buka tab **Catatan**, **Transkrip**, **Item tindakan**, dan **Keputusan** untuk:
 
-Dengan **Deteksi rapat otomatis** aktif (bawaan, di **Pengaturan → Anda → Audio**), halaman **Rapat** aplikasi desktop menampilkan **Rapat terdeteksi** ketika sebuah acara di kalender Anda yang terhubung sedang berlangsung atau aplikasi konferensi seperti Zoom atau Webex sedang berjalan. Klik **Rekam rapat** untuk memulai, atau **Tutup**. Saat merekam, aplikasi menanyakan "Rapat ini tampaknya sudah selesai. Hentikan perekaman?" ketika panggilan tampaknya sudah berakhir.
+- **Ganti nama pembicara** (dan simpan profil suara agar otomatis diberi label di rapat berikutnya).
+- **Putar** audio, **Edit** kolom, centang item tindakan, atau klik **Ekspor** (file Markdown atau clipboard).
+- Klik **Buat tiket** pada item tindakan mana pun untuk membuat tiket tertaut yang dapat Anda delegasikan ke agen.
+- **Tautkan ke acara**, atau **Jalankan ulang ringkasan** (khusus desktop, begitu juga membatalkan rapat yang sedang diproses).
 
-## Selama rapat
+## Hubungkan Google Calendar
 
-- **Tulis catatan kasar** di **Catatan Anda**. Catatan itu diserahkan ke agen ringkasan nanti, jadi tuliskan apa pun yang mungkin terlewat oleh transkrip.
-- **Pilih templat catatan** di baris **Template**. Templat ini membentuk ringkasan rapat ini, dan eksekusi ulang nanti menggunakan templat yang sama.
-- **Jeda** dan **Lanjutkan**. Audio diabaikan saat dijeda.
-- **Keluarkan** melayangkan bilah alat perekaman kecil di atas jendela Anda yang lain (desktop). Bilah itu juga keluar dengan sendirinya saat Anda beralih ke aplikasi lain di tengah perekaman. Tahan tombol berhentinya untuk mengakhiri perekaman.
-- Transkrip langsung menandai kata-kata Anda dengan **Anda** dan semua orang dalam panggilan dengan **Lainnya**.
+Akun kalender dimiliki oleh satu ruang kerja dan satu anggota, dan disinkronkan setiap dua menit.
 
-:::note[Pembicara yang sangat pelan mungkin tidak ditranskripsikan]
-Audio yang tidak pernah melewati ambang senyap akan dilewati, sehingga pembicara yang lirih atau jauh bisa tidak menghasilkan transkrip. Jika mikrofon tetap senyap saat yang lain berbicara, layar memberi peringatan bahwa mikrofon Anda mungkin dibisukan.
-:::
+1. Buka **Kalender** di bilah sisi dan klik **Tambah akun kalender** (juga di bawah **Pengaturan → Anda → Profil → Google Calendar**).
+2. Klik **Hubungkan Google Calendar**, pilih akun Anda, dan setujui akses kalender.
+3. Jika server Anda menggunakan **Control Center Connect**, masukkan kode 8 karakter yang ditampilkan di browser (atau biarkan tautan `control-center://` menyelesaikannya). Dengan app Google milik server, dialog akan tertutup otomatis.
 
-## Hentikan dan rangkum
+Ulangi untuk menggabungkan beberapa akun Google; sembunyikan kalender tertentu dari bilah sisi.
 
-1. Klik **Hentikan & rangkum**.
-2. Rapat terbuka dengan status **Memproses** sementara pembicara dipisahkan dan ringkasan ditulis.
-3. Statusnya berubah menjadi **Selesai** dengan sendirinya saat ringkasan sudah siap.
+### Kelola acara dan rekam dari Kalender
 
-## Tinjau tulisan
+- **Pesan:** seret di grid waktu (minggu/hari/bulan) atau klik **+**.
+- **Pindahkan / ubah ukuran:** seret acara atau tepi bawahnya (hanya acara yang Anda miliki atau selenggarakan).
+- **RSVP / hapus:** buka acara untuk mengklik **Ya / Mungkin / Tidak** atau ikon tempat sampah.
+- **Gabung dan rekam (desktop):** buka acara kalender (atau klik peringatan **Rapat segera dimulai**) dan klik **Gabung dan rekam** untuk membuka tautan panggilan, memulai rekaman, dan menautkan rapat secara otomatis.
 
-Rapat memiliki tab **Catatan**, **Transkrip**, **Item tindakan**, dan **Keputusan**. Dari sini Anda dapat:
+<details>
+<summary>Hubungkan ulang, putuskan, atau gunakan klien OAuth Google Anda sendiri</summary>
 
-- **Ganti nama pembicara**: ubah `Person 1` menjadi nama asli, untuk satu baris atau seluruh rapat. Simpan profil suara saat diminta, dan pembicara akan dinamai secara otomatis pada rapat berikutnya.
-- **Putar** rekaman dari bilah pemutaran.
-- **Edit** judul, catatan, item tindakan, dan keputusan, serta centang item tindakan saat Anda menyelesaikannya.
-- **Buat tiket** dari item tindakan: ini membuat tiket baru dengan judul item tindakan tersebut dan menautkannya kembali ke baris itu. Tugaskan ke agen dari tiket itu sendiri (lihat [Delegasikan pekerjaan ke agen](/id-ID/panduan-pengguna/panduan-praktis/delegasikan-tiket/)).
-- **Tautkan ke acara** untuk melampirkan rapat ke acara kalender.
-- **Jalankan ulang ringkasan** untuk pemrosesan ulang, misalnya setelah mengganti nama pembicara.
-- **Ekspor** rapat sebagai Markdown, ke file atau papan klip.
+Jika Google mencabut akses atau kunci klien dan kunci Connect server berubah, banner **Hubungkan ulang** akan muncul. Klik **Hubungkan ulang** untuk mengotorisasi ulang. Gunakan **Putuskan** di bilah sisi kalender untuk menghapus acara yang disinkronkan dan kredensial yang tersimpan.
 
-**Jalankan ulang ringkasan** dan menghentikan rapat yang sedang diproses hanya tersedia di desktop.
+**Gunakan klien Google Anda sendiri (pemilik server):**
+1. Di [Google Cloud Console](https://console.cloud.google.com/apis/credentials), aktifkan **Google Calendar API** dan konfigurasikan OAuth dengan scope `calendar.events`, `calendar.calendarlist.readonly`, `openid`, dan `email` (tambahkan diri Anda sebagai test user selama aplikasi belum diverifikasi).
+2. Buat klien OAuth dengan jenis aplikasi **Web application** dan salin URI pengalihan yang tepat dari **Pengaturan → Server → Single sign-on → Aplikasi penyedia → Google → URL callback** (`<server origin>/oauth/google/callback`).
+3. Tempel **Id klien** dan **Rahasia klien** di sana, atau letakkan `GOOGLE_OAUTH_CLIENT_ID` dan `GOOGLE_OAUTH_CLIENT_SECRET` di berkas `.env` server (jangan pernah diekspor di lingkungan shell; di Docker, pasang di `/app/bin/.env`).
 
-Di aplikasi desktop, pemutaran dan semua suara aplikasi lain dikirim ke **Perangkat keluaran** yang dipilih di **Pengaturan → Anda → Audio**.
+**Klien Google milik satu ruang kerja (admin ruang kerja):** di **Pengaturan → Ruang kerja → Integrasi → Control Center Connect**, pilih **Gunakan aplikasi saya sendiri**, klik **Terapkan**, lalu isi kartu **Google Calendar app**. Perhatikan bahwa **Gunakan aplikasi saya sendiri** juga mengganti GitHub, Linear, dan pencarian GIF untuk ruang kerja tersebut.
 
-## Rekam langsung dari acara kalender
-
-Jika Anda sudah [menghubungkan kalender](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-kalender/), Anda dapat melewati permulaan manual. Ini hanya tersedia di desktop; klien web menolaknya.
-
-1. Buka acara dari **Kalender**.
-2. Klik **Gabung dan rekam**. Acara tanpa tautan panggilan menampilkan **Rekam rapat** sebagai gantinya.
-
-Control Center membuka tautan panggilan di peramban Anda, memulai perekaman, dan menautkannya ke acara. Notifikasi **Rapat segera dimulai** menawarkan aksi yang sama, yaitu **Gabung rapat** dan **Gabung dan rekam**.
+</details>
 
 ## Panduan terkait
 
-- [Hubungkan Google Calendar](/id-ID/panduan-pengguna/panduan-praktis/hubungkan-kalender/)
-- [Delegasikan pekerjaan ke agen](/id-ID/panduan-pengguna/panduan-praktis/delegasikan-tiket/)
+- [Tiket dan proyek](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/)
+- [Kotak masuk, notifikasi, dan umpan berita](/id-ID/panduan-pengguna/panduan-praktis/triage-kotak-masuk/)
+- [Hosting Control Center Connect](/id-ID/panduan-pengguna/panduan-praktis/jalankan-server-connect/)
 
 ## Konsep terkait
 
-- [Rapat dan transkripsi](/id-ID/panduan-pengguna/konsep/rapat/)
+- [Rapat dan kalender](/id-ID/panduan-pengguna/konsep/rapat/)

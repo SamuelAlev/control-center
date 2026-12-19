@@ -1,80 +1,40 @@
 ---
-title: Besprechungen und Transkription
-description: Wie Control Center ein Gespräch aufzeichnet, es auf dem Server transkribiert und nach Sprechern trennt und welcher eine Schritt den Host verlässt.
+title: Besprechungen und Kalender
+description: Wie lokale Besprechungsaufnahme, Transkription und Sprecherkennzeichnung funktionieren, wo Daten den Rechner verlassen und wie Google Kalender synchron bleibt.
 slug: de-DE/handbuch/konzepte/besprechungen
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center kann ein Gespräch aufzeichnen und dir ein aufgeräumtes Ergebnis zurückgeben: eine Zusammenfassung, Aufgaben und Entscheidungen. Spracherkennung und Sprechertrennung laufen auf deiner eigenen Hardware, im selben Arbeitsbereich, in dem deine Agenten leben.
+Ein **Meeting** ist ein aufgezeichnetes, transkribiertes Gespräch mit Notizen, Aufgaben und Entscheidungen. Ein **Kalendertermin** ist ein geplanter Termin, der aus Google Kalender synchronisiert wird. Du kannst beide miteinander verknüpfen, sie bleiben innerhalb eines Arbeitsbereichs aber getrennte Datensätze.
 
-## Was eine Besprechung ist
+## Was lokal und was in der Cloud läuft
 
-Ein **Meeting** ist eine aufgezeichnete, transkribierte Sitzung. Es ist _nicht_ dasselbe wie ein [Kalendertermin](/de-DE/handbuch/konzepte/kalender/): Ein Termin ist eine geplante Verpflichtung, die von Google synchronisiert wird, ein Meeting ist etwas, das du tatsächlich aufgezeichnet hast. Beides lässt sich verknüpfen, weil du eine Aufnahme aus einem Termin starten oder nachträglich einen verknüpfen kannst, bleibt aber ein eigener Datensatz.
+Audioaufnahme, Echounterdrückung (Desktop), Sprache-zu-Text, Sprechertrennung (**Diarisierung**) und Stimmabdruck-Abgleich laufen alle **auf deinen eigenen Rechnern**. Nichts verlässt den Server-Host.
 
-Jede Besprechung gehört zu einem Arbeitsbereich und taucht nie in einem anderen auf.
-
-## Wo die Arbeit stattfindet
-
-Der Client nimmt das Audio auf und streamt es an die **Maschine, auf der `cc_server` läuft**. Dieser Host speichert das Audio, transkribiert es und trennt die Sprecher. Auf einem eigenständigen Desktop ist dieser Host dieselbe Maschine. Zeigt der Client auf einen entfernten Server, ist er es nicht. „Nichts verlässt mein Laptop“ gilt also nur, wenn der Server dein Laptop ist.
-
-:::caution[Die Zusammenfassung verlässt den Host]
-Transkript und Notizen gehen an den Modellanbieter, für den der
-zusammenfassende Agent konfiguriert ist. Bei jedem Cloud-Anbieter heißt das,
-das vollständige Transkript geht an die API dieses Anbieters. Darf ein
-Transkript den Host nicht verlassen, richte den zusammenfassenden Agenten auf
-einen lokalen Endpunkt (Ollama, LM Studio oder einen anderen lokalen Server).
+:::caution[Der eine Schritt, der den Host verlässt]
+Das Erstellen der Zusammenfassung läuft als normaler Agenten-Turn (Pipeline `meeting_summary`) und sendet das Transkript sowie deine groben Notizen an den Modellanbieter, der für diesen Agenten konfiguriert ist. Verwende einen lokalen Anbieter (Ollama, LM Studio, vLLM), wenn Transkripte offline bleiben müssen.
 :::
 
-Alles vor der Zusammenfassung (Aufnahme, Transkription, Echounterdrückung, Diarisierung, Abgleich der Stimmabdrücke) läuft auf deinen eigenen Maschinen: die Echounterdrückung in der Desktop-App, der Rest auf dem Server-Host. Es wird kein externer Dienst aufgerufen.
+- **Zwei-Kanal-Aufnahme:** dein Mikrofon (`You`) und der Systemton (`Others`) werden getrennt über treiberlose Schnittstellen des Betriebssystems aufgenommen (Core-Audio-Taps unter macOS, WASAPI-Loopback unter Windows, PipeWire/PulseAudio unter Linux). Im Browser teilst du einen Tab oder Bildschirm mit aktiviertem Ton.
+- **Sprachmodelle:** werden beim ersten Start heruntergeladen und beim Serverstart geladen (nach einer Umstellung unter **Einstellungen → Server → Sprach- und Meeting-Modelle** neu starten): Parakeet TDT 0.6B v3 (Standard, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) oder Whisper base.en (~198 MB).
+- **Stimmprofile:** wenn du einen Sprecher umbenennst, kann dessen Stimmabdruck für die automatische Erkennung in künftigen Besprechungen des Arbeitsbereichs gespeichert werden.
+- **Speicherung:** Rohaudio bleibt unter `<dataDir>/meetings/<meetingId>/` und wird nicht automatisch gelöscht. Agenten haben kein Werkzeug, um Besprechungen direkt zu lesen; Entscheidungen erreichen sie nur, wenn sie ins Gedächtnis übernommen werden.
 
-## Das Sprachmodell
+## So synchronisiert Google Calendar
 
-Die Transkription braucht ein Sprachmodell auf dem Server-Host. Der Server lädt beim ersten Start das gewählte Modell herunter, standardmäßig Parakeet TDT 0.6B v3 (mehrsprachig, etwa 600 MB), übernimmt das Modell aber nur beim Start, daher funktionieren **Aufnahme und Diktat erst nach dem nächsten Neustart des Servers**. Ein anderes Modell wählst du unter **Einstellungen → Server → Sprach- und Meeting-Modelle**; auch das Ändern braucht einen Neustart.
+Kalenderkonten gehören zu einem Arbeitsbereich und einem Mitglied (mehrere Google-Konten werden in denselben Ansichten zusammengeführt). Zugangsdaten verlassen den Server nie.
 
-| Modell | Größe |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (mehrsprachig) | ~600 MB |
-| Parakeet TDT 0.6B v2 (Englisch) | ~480 MB |
-| Whisper large-v3-turbo (mehrsprachig) | ~626 MB |
-| Whisper base.en | ~198 MB |
+- **Anmeldeweg:** der eigene Google-Client des Servers leitet direkt zurück zum Server; **Control Center Connect** gibt einen 8-stelligen Code aus, damit Headless-Server hinter Firewalls keine öffentliche URL brauchen.
+- **Berechtigungen & Schreibzugriff:** angefordert werden `calendar.events`, `calendar.calendarlist.readonly` und `openid email`. Du kannst nur Termine verschieben oder in der Größe ändern, die dir gehören oder die du organisierst; Google sendet die üblichen Gast-E-Mails.
+- **Inkrementelle Synchronisierung:** fragt alle **2 Minuten** ab (sowie auf Anforderung) und hält ein gleitendes Fenster von ±90 Tagen vor (ältere und künftige Monate werden bei Bedarf geladen).
+- **Warnungen & Verknüpfung:** meldet **Meeting beginnt bald** einmal pro Termin innerhalb deiner Vorlaufzeit (5–30 Min., auch wenn die Clients geschlossen sind). Eine Aufnahme aus einem Termin übernimmt dessen Titel und verknüpft beide Datensätze (nur Desktop). Agenten haben keine Kalender-Werkzeuge.
 
-## Wie die Aufnahme funktioniert
+## Verwandte Anleitungen
 
-Eine Besprechung nimmt **zwei Audiokanäle gleichzeitig** auf: dein Mikrofon und die Audioausgabe der Besprechung, erfasst ohne Treiber (Core-Audio-Taps unter macOS, WASAPI-Loopback unter Windows, ein PipeWire- oder PulseAudio-Monitor unter Linux). Weil die Kanäle getrennt sind, weiß das Transkript von Anfang an, welche Wörter von dir stammen (**Du**) und welche von allen anderen (**Andere**).
+- [Besprechungen und Kalender](/de-DE/handbuch/anleitungen/besprechung-aufzeichnen/)
+- [Eingang, Benachrichtigungen und Newsfeed](/de-DE/handbuch/anleitungen/posteingang-triagieren/)
 
-Deine eigene Stimme gelangt außerdem von den Lautsprechern zurück ins Mikrofon. Die Desktop-App unterdrückt dieses Echo, bevor sie das Audio sendet, und startet keine Aufnahme, wenn ihr Echounterdrücker nicht geladen werden kann; der Server verwirft dann Transkriptzeilen, die den anderen Kanal wiederholen.
+## Verwandte Konzepte
 
-Die Web-App nimmt ebenfalls auf: Sie nimmt dein Mikrofon und das Audio eines geteilten Tabs oder Bildschirms. Die Freigabe **muss** Audio enthalten, was Safari, Firefox und die Vollbild-Freigabe unter macOS nicht liefern können.
-
-## Transkription und Diarisierung
-
-Während der Aufnahme wird das Audio in kurzen Fenstern transkribiert, daher hinkt das Live-Transkript der Sprache um ein bis zwei Sekunden hinterher. Ein Fenster, das nie über eine Stille-Schwelle steigt, wird übersprungen; ein durchgehend sehr leiser Sprecher erzeugt daher kein Transkript.
-
-Nach dem Beenden teilt die **Diarisierung** den anderen Kanal in einzelne Sprecher (`Person 1`, `Person 2`, …) auf, die du umbenennen kannst. Die Zahl der Sprecher wird erschlossen, nicht gesetzt, daher kann ein leiser oder überlappender Sprecher mit einem Nachbarn zusammengelegt werden.
-
-## Stimmprofile
-
-Wenn du einen diarisierten Sprecher benennst, wirst du gefragt, ob du seinen Stimmabdruck als **Stimmprofil** speichern willst, damit Control Center ihn bei künftigen Besprechungen mit Namen erkennt. Stimmprofile gehören zum Arbeitsbereich; verwalten kannst du sie unter **Einstellungen → Arbeitsbereich → Meetings**. Wenn du ein Profil löschst, bleiben Namen, die bereits auf frühere Besprechungen angewendet wurden, erhalten.
-
-## Die Zusammenfassungs-Pipeline
-
-Wenn die Aufnahme endet, läuft die eingebaute **`meeting_summary`** [Pipeline](/de-DE/handbuch/konzepte/pipelines/). Die Besprechung wechselt von **Aufnahme** zu **Verarbeitung** und dann zu **Erledigt** (oder **Fehlgeschlagen**).
-
-Der Zusammenfassungs-Agent erhält den Titel, deine groben Notizen und das Transkript. Die **Vorlage für Besprechungsnotizen** des Arbeitsbereichs, die du bei der Aufnahme wählst und unter **Einstellungen → Arbeitsbereich → Meetings** verwaltest, prägt, was er schreibt. Er liefert verbesserte Notizen, eine Zusammenfassung, Aufgaben (jeweils mit optionalem Verantwortlichen) und Entscheidungen, die in eigenen Reitern erscheinen. Liefert der Agent nichts Brauchbares, bleibt das Transkript erhalten, sodass du den Datensatz nie verlierst.
-
-Agenten haben kein Werkzeug, um Besprechungen oder Transkripte zu lesen. Entscheidungen erreichen sie indirekt, als Gedächtnisfakten.
-
-## Automatische Erkennung
-
-Auf dem Desktop kann die Seite **Meetings** eine Besprechung aus deinem Kalender oder einer laufenden Konferenz-App erkennen und anbieten, sie aufzuzeichnen. Siehe [Die App die Aufnahme anbieten lassen](/de-DE/handbuch/anleitungen/besprechung-aufzeichnen/#die-app-die-aufnahme-anbieten-lassen).
-
-## Wo das Audio bleibt
-
-Das aufgezeichnete Audio bleibt auf dem Server-Host unter `<dataDir>/meetings/<meetingId>/`; daraus spielt die Wiedergabeleiste der Besprechung ab. Es gibt keine Aufbewahrungsgrenze; den Speicher wieder freizugeben ist eine manuelle Aufgabe auf dem Host.
-
-## Siehe auch
-
-- [Eine Besprechung aufzeichnen und zusammenfassen](/de-DE/handbuch/anleitungen/besprechung-aufzeichnen/)
-- [Kalender und Terminplanung](/de-DE/handbuch/konzepte/kalender/): eine Besprechung direkt aus einem Kalendertermin aufzeichnen
-- [Pipelines und Automatisierung](/de-DE/handbuch/konzepte/pipelines/): die Engine hinter `meeting_summary`
-- [Tickets und Delegation](/de-DE/handbuch/konzepte/tickets/): Aufgaben einer Besprechung in Tickets umwandeln
+- [Arbeitsbereiche und Multiplayer](/de-DE/handbuch/konzepte/arbeitsbereiche/)
+- [Tickets, Pipelines und Orchestrierung](/de-DE/handbuch/konzepte/tickets/)

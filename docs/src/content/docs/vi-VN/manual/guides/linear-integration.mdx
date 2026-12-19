@@ -1,111 +1,50 @@
 ---
-title: Thiết lập tích hợp Linear
-description: Đăng nhập vào Linear, kết nối tự động hóa Linear của không gian làm việc, và chọn Linear làm nhà cung cấp phiếu cho các phiếu mới.
+title: Linear và các trình theo dõi bên ngoài
+description: Kết nối Linear cho các hành động cá nhân và tự động hóa không gian làm việc, hoặc giữ các phiếu cục bộ trong Control Center.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-linear
-sourceHash: 5c8e4fb926957edab21840a1f53fa6270495e723
+sourceHash: 38da09a97449f466f583fead0709f97fd8e48537
 ---
 
-Linear có hai danh tính trong Control Center, và cả hai đều là đăng nhập qua trình duyệt: của bạn, cho những việc bạn làm, và ứng dụng Control Center của không gian làm việc, cho những việc agent và pipeline làm. Bạn không cần cả hai cho các phiếu được lưu trong chính Control Center; xem [Tạo và quản lý phiếu](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/).
+Mặc định, các phiếu nằm cục bộ trong Control Center (**Cục bộ**). Để dùng **Linear**, hãy kết nối cả đăng nhập cá nhân của bạn (cho các hành động bạn thực hiện) và tự động hóa không gian làm việc (cho đồng bộ, pipeline và agent). Jira và ClickUp được liệt kê trong Cài đặt nhưng chưa có sẵn.
 
-## Điều kiện tiên quyết
+## Bật Linear cho một không gian làm việc
 
-- Máy chủ có thể đăng nhập người dùng vào Linear: qua Control Center Connect, hoặc bằng
-  ứng dụng Linear riêng của máy chủ
-  ([Đăng ký ứng dụng Linear riêng của bạn](#đăng-ký-ứng-dụng-linear-riêng-của-bạn)).
-  Chủ máy chủ chọn trong **Cài đặt → Máy chủ → Đăng nhập một lần**
-- Một quản trị viên không gian làm việc, để chọn Linear làm nhà cung cấp phiếu và kết nối
-  tự động hóa Linear
+1. Quản trị viên không gian làm việc mở **Cài đặt → Không gian làm việc → Tích hợp → Phiếu** và đặt **Nhà cung cấp phiếu** thành **Linear**.
+2. Nhấp **Kết nối Linear để tự động hóa** và phê duyệt ứng dụng cho không gian làm việc Linear của bạn trong trình duyệt (các vấn đề và bình luận tự động hiển thị là Control Center, không phải một người).
 
-## Chọn Linear cho không gian làm việc
+Nếu trình duyệt hiển thị mã 8 ký tự (Control Center Connect), hãy nhập nó vào hộp thoại hoặc để liên kết `control-center://` tự hoàn tất.
 
-1. Vào **Cài đặt → Không gian làm việc → Tích hợp** và tìm thẻ **Phiếu**
-2. Đặt **Nhà cung cấp phiếu** thành **Linear**
+## Đăng nhập cá nhân
 
-Các phiếu bạn tạo từ đó về sau là phiếu Linear. **Cục bộ** giữ phiếu trong cơ sở dữ liệu của máy chủ này và ẩn các hàng Linear. Jira và ClickUp được liệt kê nhưng chưa khả dụng.
+1. Mở **Cài đặt → Bạn → Hồ sơ → Phiếu**.
+2. Nhấp **Đăng nhập vào Linear** và phê duyệt trong trình duyệt của bạn.
 
-## Đăng nhập vào Linear
+Các hành động Linear của riêng bạn luôn dùng đăng nhập cá nhân (không dùng dự phòng cho người khác). Nó hoạt động trên mọi không gian làm việc trừ khi một không gian làm việc dùng ứng dụng đăng nhập riêng. Agent ghi vào Linear qua các công cụ Control Center, và các công cụ này tham khảo rào chắn **Ghi vào tracker bên ngoài** trước.
 
-Đăng nhập Linear riêng của bạn nằm trong **Cài đặt → Bạn → Hồ sơ**, ở thẻ **Phiếu**:
+<details>
+<summary>Đăng ký ứng dụng OAuth Linear của riêng bạn (máy chủ hoặc không gian làm việc)</summary>
 
-1. Nhấp **Đăng nhập vào Linear**
-2. Phê duyệt trong trình duyệt của bạn
-3. Với ứng dụng Linear riêng của máy chủ, hộp thoại tự nhận biết. Qua Connect, hãy gõ mã
-   gồm 8 ký tự mà trình duyệt hiển thị, hoặc để nó mở Control Center qua liên kết
-   `control-center://`
+**Toàn máy chủ (chủ máy chủ, trong `Use my own apps`):**
+1. Tạo một ứng dụng OAuth tại [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new).
+2. Thêm cả hai URL callback từ **Cài đặt → Máy chủ → Đăng nhập một lần → Ứng dụng nhà cung cấp → Linear**: `<server origin>/oauth/linear/callback` và `<server origin>/oauth/linear_app/callback`.
+3. Dán **Id client** (dùng PKCE, không có client secret). Tùy chọn thêm **Khóa API dịch vụ** (`LINEAR_API_KEY` trong `.env` của máy chủ, không bao giờ được xuất ra môi trường shell) làm xác thực tự động hóa dự phòng.
 
-Mọi việc bạn làm trong Linear từ Control Center đều chạy dưới đăng nhập này và không gì
-khác. Nếu bạn chưa đăng nhập, ứng dụng yêu cầu bạn đăng nhập thay vì hành động thay người khác.
+**Một không gian làm việc duy nhất (quản trị viên):** trong **Cài đặt → Không gian làm việc → Tích hợp → Control Center Connect**, chọn **Dùng ứng dụng của riêng tôi**, nhấp **Áp dụng**, rồi điền thẻ **Ứng dụng Linear** với các URL callback và **Id client** (cùng **Khóa API dịch vụ** tùy chọn). Thay đổi id client sẽ đăng xuất mọi người trong không gian làm việc đó khỏi Linear và ngắt tự động hóa.
 
-Đăng nhập này hoạt động trong mọi không gian làm việc trên máy chủ, trừ khi một không gian làm việc có ứng dụng đăng nhập riêng: không gian làm việc đó giữ một đăng nhập Linear riêng. Thẻ cho biết điều nào áp dụng.
+</details>
 
-## Kết nối tự động hóa Linear
+## Sửa lỗi thường gặp
 
-Hàng **Tự động hóa Linear** trên thẻ **Phiếu** trong **Cài đặt → Không gian làm việc → Tích hợp** là ứng dụng Control Center của không gian làm việc trong Linear.
-Đồng bộ phiếu, pipeline và agent ghi bằng ứng dụng này, nên các issue và bình luận tự động
-xuất hiện dưới tên Control Center thay vì tên một người.
-
-1. Một quản trị viên không gian làm việc nhấp **Kết nối Linear để tự động hóa**
-2. Họ phê duyệt ứng dụng cho không gian Linear trong trình duyệt, như trên
-
-Hàng đó khi ấy ghi "Đã kết nối với _không gian Linear của bạn_". Chỉ quản trị viên không gian
-làm việc mới kết nối hoặc ngắt kết nối được nó.
-
-Agent ghi phiếu qua các công cụ của chính Control Center, vốn hỏi quy tắc **Ghi vào tracker bên ngoài** trước.
-
-## Đăng ký ứng dụng Linear riêng của bạn
-
-Dùng ứng dụng của riêng bạn khi bạn chọn **Dùng ứng dụng của riêng tôi**; trong Connect, ứng dụng của máy chủ và khóa API dịch vụ vẫn được lưu nhưng không được dùng.
-
-1. Tạo một ứng dụng OAuth tại
-   [linear.app/settings/api/applications/new](https://linear.app/settings/api/applications/new)
-2. Thêm cả hai URL callback mà **Cài đặt → Máy chủ → Đăng nhập một lần → Ứng dụng nhà cung
-   cấp → Linear** hiển thị dưới **Callback URLs**, nguyên văn:
-   `<server origin>/oauth/linear/callback` và `<server origin>/oauth/linear_app/callback`
-3. Dán **Client id** vào khối Linear
-
-Không có client secret: máy chủ đăng nhập bằng PKCE.
-
-Cùng khối đó nhận một **Khóa API dịch vụ** không bắt buộc. Đó là thông tin xác thực Linear
-riêng của máy chủ dùng cho tự động hóa trong các không gian làm việc chưa kết nối tự động
-hóa Linear. Hãy giữ nó trong **Cài đặt** hoặc trong tệp `.env` của máy chủ dưới dạng
-`LINEAR_API_KEY`: máy chủ từ chối khởi động khi `LINEAR_API_KEY` được export trong môi
-trường tiến trình của nó.
-
-## Cấp cho một không gian làm việc ứng dụng Linear riêng
-
-Một không gian làm việc có thể đăng nhập Linear qua một ứng dụng riêng thay vì ứng dụng của máy chủ. Chỉ quản trị viên hoặc chủ sở hữu không gian làm việc mới có thể thiết lập.
-
-1. Tạo một ứng dụng OAuth Linear như các bước ở trên
-2. Vào **Cài đặt → Không gian làm việc → Tích hợp**. Trên thẻ **Control Center Connect**, chọn **Dùng ứng dụng của riêng tôi** và nhấn **Áp dụng**
-3. Dưới **Phiếu**, thẻ **Ứng dụng Linear** xuất hiện. Thêm cả hai callback URL mà thẻ hiển thị dưới **URL gọi lại** vào ứng dụng Linear, nguyên văn
-4. Dán **Id client** của nó và, tùy chọn, một **Khóa API dịch vụ** cho tự động hóa của không gian làm việc này
-
-Ứng dụng của không gian làm việc khi đó trả lời mọi đăng nhập Linear và yêu cầu tự động hóa trong không gian làm việc này, bất kể máy chủ đăng nhập người dùng bằng cách nào. Nó không bao giờ rơi về ứng dụng của máy chủ hay Connect: cho đến khi có id client, Linear tắt trong không gian làm việc này và thẻ sẽ cho biết còn thiếu gì. Khóa API dịch vụ chỉ dùng ở đây; không có nó, đồng bộ cần **Kết nối Linear để tự động hóa**.
-
-Chuyển đổi ứng dụng đăng nhập của không gian làm việc, hoặc đổi client id của không gian làm việc, sẽ đăng xuất mọi người trong không gian làm việc này khỏi Linear và ngắt automation của nó. Họ sẽ đăng nhập lại qua ứng dụng mới.
-
-## Xử lý sự cố
-
-### Hàng Linear báo đăng nhập chưa được thiết lập
-
-Máy chủ không có ứng dụng Linear riêng cũng không có Connect. Chủ máy chủ chọn một trong hai
-trong **Cài đặt → Máy chủ → Đăng nhập một lần**. Khi không gian làm việc dùng ứng dụng riêng, hàng thay vào đó cho biết thiết lập chưa xong: quản trị viên không gian làm việc thêm id client trên thẻ **Ứng dụng Linear** trong **Cài đặt → Không gian làm việc → Tích hợp**.
-
-### Đồng bộ phiếu thất bại với lỗi xác thực
-
-Không gian làm việc chưa kết nối tự động hóa Linear và máy chủ không có khóa API dịch vụ, nên
-đồng bộ không có thông tin xác thực. Một quản trị viên không gian làm việc nhấp **Kết nối Linear
-để tự động hóa**.
-
-### Kết nối tự động hóa báo không gian Linear đã được kết nối ở nơi khác
-
-Ứng dụng Control Center của không gian Linear đó đã được kết nối với một máy chủ Control Center khác.
+- **"Chưa thiết lập đăng nhập":** chủ máy chủ cần chọn Connect hoặc đăng ký một ứng dụng Linear trong **Cài đặt → Máy chủ → Đăng nhập một lần** (hoặc quản trị viên không gian làm việc hoàn thành thẻ **Ứng dụng Linear**).
+- **Lỗi xác thực đồng bộ:** nhấp **Kết nối Linear để tự động hóa** trong **Cài đặt → Không gian làm việc → Tích hợp**.
+- **"Không gian làm việc Linear đã được kết nối ở nơi khác":** ứng dụng Control Center của không gian làm việc Linear đó đã được liên kết với máy chủ khác.
 
 ## Hướng dẫn liên quan
 
-- [Tạo và quản lý phiếu](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/)
-- [Thiết lập tích hợp GitHub](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-github/)
+- [Phiếu và dự án](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/)
+- [GitHub, GitLab và Bitbucket](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-may-chu-ma/)
+- [Tự lưu trữ Control Center Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-connect/)
 
 ## Khái niệm liên quan
 
-- [Phiếu và ủy thác](/vi-VN/so-tay/khai-niem/phieu/)
+- [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/)

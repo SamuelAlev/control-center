@@ -1,155 +1,75 @@
 ---
-title: Adapterek és modellek kezelése
-description: Csatlakoztassa a modellszolgáltatókat, válassza ki, melyik modellen fut az ügynök, és nézze meg, milyen ügynökfuttató CLI-k vannak a szervergépen.
+title: Modellszolgáltatók és adapterek
+description: Csatlakoztassa az LLM-szolgáltatókat, váltson a beépített keretrendszer és a Claude Code között, forgassa a fiókokat, és hangolja az eszköz-kontextust és a prompt-gyorsítótárazást.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Itt minden egy oldalon található: **Beállítások → Szerver → Modellszolgáltatók**.
+Minden futtató- és szolgáltatásbeállítás itt található: **Beállítások → Szerver → Modellszolgáltatók**. A hitelesítő adatok szerverszintűek (a munkaterületek között közösek), az észlelés pedig mindig a **szerver gazdagépének** `PATH`-ját vizsgálja.
 
-## Mi az az adapter
+## Adapterek és szolgáltatók
 
-Az adapter az a _futtató_, amely végrehajtja az ügynök egy körét. Két ilyen van:
+Két **adapter** van (ügynökfuttatók):
 
-| Adapter                   | CLI      | Átvitel                                             |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (beépített) | nincs    | Folyamaton belüli ügynökciklus, HTTP-n keresztül beszél a szolgáltatókkal |
-| Claude Code               | `claude` | `claude -p --output-format stream-json`             |
+| Adapter | CLI | Ajánlott a következőhöz |
+| --- | --- | --- |
+| **Control Center (built-in)** | Nincs (a szerveren fut) | Teljes módkényszerítés, szüneteltetés és folytatás, kódmód, minden szolgáltató |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Claude Pro/Max-előfizetés vagy meglévő Claude CLI-beállítás használata |
 
-A Cursor, a Codex, az Anthropic, az OpenAI és a többi a beépített adapter **szolgáltatói**, nem külön CLI. Amit viszont _hozzáadhat_, az egy további szolgáltató: bármely OpenAI- vagy Anthropic-kompatibilis végpont.
-
-:::note[A felismerés a szervert vizsgálja, nem az Ön gépét]
-A **Felismert futtatók** kártya azt listázza, amit a `cc_server` a _szervergép_ `PATH`-jában talált. Telepítse a CLI-t arra a gépre, amely a `cc_server`-t futtatja.
-:::
+Az Anthropic, az OpenAI, a Codex, a Cursor, a Kimi Code, a Gemini és mások **szolgáltatók**, amelyek a beépített adapterhez csatlakoznak.
 
 ## Modellszolgáltató csatlakoztatása
 
-A beépített adapter csak akkor tud futni, ha legalább egy szolgáltató csatlakoztatva van hozzá.
+A **Szolgáltatók és modellek** alatt kattintson egy szolgáltatósorra a csatlakozáshoz:
 
-1. Lépjen a **Beállítások → Szerver → Modellszolgáltatók** oldalra
-2. Görgessen a **Szolgáltatók és modellek** szakaszig
-3. Keresse meg a szolgáltatóját, és csatlakoztassa:
+- **OAuth / bejelentkezés böngészőben:** Kimi Code (eszközkód; fix díjas csomag), vagy az OpenAI, a Codex (ChatGPT Plus/Pro) és a Cursor (OAuth vagy API-kulcs).
+- **API-kulcs:** Anthropic (csak API-kulcs; Pro/Max-előfizetéshez használja a Claude Code-ot), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API).
+- **Egyéni szolgáltató (Ollama, LM Studio, vLLM, privát):** az **Egyéni szolgáltatók → Szolgáltató hozzáadása** alatt adja meg a nevet, az API típusát (OpenAI- vagy Anthropic-kompatibilis), az alap URL-t (pl. `http://localhost:11434/v1`), és adott esetben az API-kulcsot.
 
-| Szolgáltató                                                                                              | Hogyan csatlakoztatható                                                                                                        |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | API-kulcs. A Claude Pro/Max előfizetés nem Anthropic API-bejelentkezés — ilyen csomaghoz a Claude Code adaptert használja     |
-| OpenAI, Codex, Cursor                                                                                    | Böngészős OAuth-bejelentkezés vagy API-kulcs. A Codex a Codex Responses háttérrendszeren keresztül elért ChatGPT Plus/Pro, nem külön elindított CLI |
-| Kimi Code                                                                                                | Csak böngészős OAuth — eszközkódos folyamat. Átalánydíjas csomag, ezért nincs tokenenkénti ára                                 |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | API-kulcs                                                                                                                       |
+Egy szolgáltató egyetlen munkaterületre való korlátozásához kapcsolja ki a szolgáltató **engedélyezés** kapcsolóját.
 
-Ellenőrzőpont: a sor jelvénye „csatlakoztatva” állapotra vált, és a sor
-kinyitásakor megjelenik az adott szolgáltató összes modellje, mindegyiknél az
-egymillió tokenre jutó ár és a kontextusablak.
-
-A szolgáltatói hitelesítő adatok **hoszt-szintűek**: egy kapcsolat minden munkaterületet kiszolgál a telepítésen. A cseréhez jelentkezzen ki, vagy törölje a kulcsot az adott sorról, majd csatlakozzon újra.
-
-### Egyéni szolgáltató hozzáadása
-
-Ezt Ollamához, LM Studio-hoz, vLLM-hez vagy saját telepítésű végponthoz
-használja.
-
-1. A **Szolgáltatók és modellek** alatt, az **Egyéni szolgáltatók** csoportban
-   nyomja meg a **Szolgáltató hozzáadása** gombot
-2. Adjon meg egy **nevet**, válassza ki az **API típusát** (OpenAI-kompatibilis
-   vagy Anthropic-kompatibilis), és adja meg az **Alap-URL**-t (például
-   `http://localhost:11434/v1`)
-3. Ha a végpont igényli, adjon meg **API-kulcsot**, majd nyomja meg a
-   **Szolgáltató hozzáadása** gombot
-
-## Modell kiválasztása egy ügynökhöz
-
-1. Lépjen a **Beállítások → Munkaterület → Ügynökök** oldalra, és válassza ki az
-   ügynököt
-2. A **Beállítások** lapon válassza ki az **adaptert**
-3. A mellette lévő legördülő listából válassza ki a **modellt**
-
-A beépített adapter legördülő listája minden csatlakoztatott szolgáltató modelljeit felsorolja, így egy üres lista azt jelenti, hogy még nincs csatlakoztatva semmi. Az árakat és a kontextusablakokat a [models.dev](https://models.dev) adja; a modell, amely ott hiányzik, attól még fut, ismeretlen árral.
-
-:::note[Adapter nélküli ügynök a beépített hurkon fut]
-Az automatikusan létrehozott ügynököknek nincs adapterük és modelljük. A **Control Center (built-in)** futtatón futnak Anthropic alapértelmezett modelljével, ezért `No credential for provider "anthropic"` hibával meghiúsulnak, amíg nem csatlakoztat Anthropicot, vagy be nem állítja az adaptert és a modellt. A bevezetés során kiválasztott futtató minden akkor meglévő ügynökön beállításra kerül; a később létrehozott munkaterületeken nincs beállítva.
-:::
+Adaptert és modellt ügynökönként a **Beállítások → Munkaterület → Ügynökök** menüpontban rendelhet hozzá. Az árakat és a kontextusablakokat a [models.dev](https://models.dev) szolgáltatja (a fel nem sorolt modellek ismeretlen árral is futnak). Az új munkaterületek kezdő ügynökei beállítatlanul indulnak, és a konfigurálásig a beépített Anthropic-alapértelmezésre esnek vissza.
 
 ## Forgatás több fiók között
 
-Ha egy futtatóhoz több fiókot csatol, a Control Center a következő fiókra lép, amikor egy fiók kimeríti a kvótáját, vagy a bejelentkezése meghiúsul.
+További bejelentkezéseket a **Fiók hozzáadása** gombbal adhat hozzá (a **Claude Code fiókok** alatt), vagy a **További fiók hozzáadása** gombbal (OAuth-szolgáltatók esetén). Ha kettő vagy több van, válasszon egy **Forgatás** stratégiát:
 
-1. Adja hozzá a fiókokat. Claude Code esetén nyomja meg a **Fiók hozzáadása** gombot a Claude Code futtatón a **Claude Code fiókok** alatt, bejelentkezésenként egyszer. Olyan szolgáltatónál, amelybe a böngészőben jelentkezik be, nyomja meg a **További fiók hozzáadása** gombot annak sorában.
-2. Két vagy több fiók esetén a fiókok alatt megjelenik a **Forgatás** vezérlő, soronként egy fiókkal. Amíg nem változtat semmit, minden fiók használatban van, a megjelenített sorrendben. Egy fiók kihagyásához törölje a jelölését, a többit a **Feljebb** és **Lejjebb** gombokkal rendezze, és válassza ki a következőt:
+- **Rögzített:** mindig az elsőn indul; a többi tartalék.
+- **Körforgás:** minden kiküldésnél továbblép.
+- **Egyesével:** kimeríti az egyik fiókot, mielőtt továbblépne.
 
-| Forgatás | Hatás |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Kitűzve** | Mindig az első fiókkal indul. A többi tartalék marad, ha az meghiúsul |
-| **Körbenforgó** | Szétosztja a futtatásokat a fiókok között, minden kiosztásnál a következőre lép |
-| **Egyszerre egy** | Az első fiókot addig használják, amíg ki nem merül, mielőtt a következőhöz nyúlnának |
+A kimerült fiókoknál a visszaállításig a **kvótából kifogyott eddig** jelzés látszik, és automatikusan kimaradnak. A forgatást ügynökönként felülírhatja az ügynök **Fiókok** fülén (a **Visszaállítás a munkaterület fiókjaira** visszaállítja az öröklést).
 
-Ez a munkaterület forgatása. Egy ügynöknek saját forgatást úgy adhat, hogy megnyitja az ügynököt a **Beállítások → Munkaterület → Ügynökök** menüpontban, és használja a **Fiókok** lapját; mindaddig a munkaterület fiókjait örökli, amíg nem változtat valamit, a **Visszaállítás a munkaterület fiókjaira** pedig visszaállítja ezt.
+### Claude Code fiókok és tömörítés
 
-Az a fiók, amely kimerítette a kvótáját, a **kvótája kimerült eddig** jelzést mutatja egy időponttal, és addig kihagyják. A címek, a `/btw` válaszok és a `/goal` interjúk ugyanazokat a fiókokat használják, mint az ügynök, amely írja őket.
+A Control Center külön konfigurációs könyvtárakat hoz létre minden Claude Code-fiókhoz, és kiírja a szerveren futtatandó `claude auth login` parancsot. A **Tömörítés** alatt állítsa be az **Automatikus tömörítés ennyi után** (tokenküszöb) értéket, és a **Tétlen beszélgetések tömörítése** opciót, hogy a tömörítés a promptgyorsítótárak lejárata előtt történjen.
 
-## Címek és összefoglalók testreszabása
-
-A **Content synthesizer** ügynök írja azt a szöveget, amelyet a Control Center a beszélgetés körül generál: a címét, a `/btw` válaszait, a `/handoff` dokumentumokat és a `/goal` célinterjút. Minden alkalommal egyetlen, eszközök nélküli kiegészítést futtat a saját adapterén és modelljén, ezért adjon neki egy kicsi, gyors modellt.
-
-Szerkessze a **Persona** beállítását a **Beállítások → Munkaterület → Ügynökök** alatt, ha meg szeretné változtatni, hogyan fogalmazza meg ezt a szöveget: a cím hosszát, a nyelvet, a hangnemet és a követett példákat. Az egyes funkciók által feldolgozott válaszformátum (egysoros cím, a cél szakaszai) rögzített, és a persona-beállítás után alkalmazódik. Az ügynök törlésével kikapcsolhatja ezeket a funkciókat; nem kerül vissza automatikusan.
-
-## Futtató CLI telepítése
-
-A beépített adapter nem igényel telepítést. A Claude Code esetében telepítse a
-CLI-jét **a szervergépre** az adott eszköz saját csomagkezelőjével, például:
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Ezután nyomja meg az oldal tetején a **Frissítés** gombot. Minden felismert sor
-mutatja a feloldott verziót és útvonalat.
-
-A Claude Code-bejelentkezések a Claude Code futtatóján, a **Claude Code-fiókok** alatt vannak felsorolva. A Control Center minden fiók konfigurációs könyvtárát létrehozza a szerveren, és megadja a `claude auth login` parancsot, amelyet ott kell futtatni; soha nem jelentkezik be Ön helyett.
-
-Ugyanezen a futtatón a **Tömörítés** alatt az **Automatikus tömörítés ennyi után** beállítja azt a tokenszámot, amelynél a Claude Code tömöríti a beszélgetést (üresen a Claude Code alapértelmezését használja). A **Tétlen beszélgetések tömörítése** a hosszú beszélgetést közvetlenül a prompt-gyorsítótárának lejárta előtt tömöríti, így a visszatérés olcsóbb; minden tömörítés az Ön csomagját használja.
-
-:::caution[Az extra argumentumok és a környezeti változók ezen az eszközön maradnak]
-Minden adaptersor kínál egy **Extra argumentumok** mezőt és egy **Környezeti változók** párbeszédablakot. Ezek az értékek az Ön eszközén tárolódnak, és soha nem jutnak el a szerverhez, így a futtatások nem használják őket. A szolgáltatói kulcsokat helyette a Modellszolgáltatók oldalon adja meg.
+:::note[Csak helyi mezők]
+Adapterenként az **Extra argumentumok** és a **Környezeti változók** az eszközén maradnak, és nem kerülnek át a szerveres futtatásokba. A hitelesítő adatokat ehelyett a **Modellszolgáltatók** alatt adja meg.
 :::
 
-## Annak korlátozása, mely szolgáltatókat használhat egy munkaterület
+### Tartalomszintetizátor
 
-1. A **Szolgáltatók és modellek** alatt kapcsolja ki egy szolgáltató sorában az
-   **Engedélyezés** kapcsolót
+A beállított **Tartalomszintetizátor** ügynök írja a beszélgetések címeit, a `/btw` válaszokat, a `/handoff` dokumentumokat és a `/goal` interjúkat. Adjon neki egy kicsi, gyors modellt, szerkessze a személyiségét a hangnem és a hossz hangolásához, vagy törölje, ha ki akarja kapcsolni ezeket a funkciókat.
 
-Modelljei kiesnek az aktív munkaterület katalógusából. A kapcsoló visszakapcsolása újra engedélyezi.
+## Eszközkontextus és promptgyorsítótárazás hangolása
 
-## Hibaelhárítás
+Arról, hogy az ügynökök miért csak eszközök egy részhalmazát töltik be kérésenként, a [Eszközkontextus és kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/) oldalon olvashat.
 
-### Egy futtató nem találhatóként jelenik meg
-
-- Ellenőrizze, hogy a CLI a **szervergép** `PATH`-jában szerepel-e, nem csak az
-  Önében
-- A grafikus felületről indított asztali alkalmazás minimális `PATH`-tal indítja a
-  szerverét; egy csak shellből elérhető útvonalra telepített CLI láthatatlan lehet
-  számára
-- Telepítés után nyomja meg a **Frissítés** gombot
-
-### A modell legördülő listája üres
-
-- A beépített adapter van kiválasztva, és nincs csatlakoztatva szolgáltató —
-  csatlakoztasson egyet a **Szolgáltatók és modellek** alatt
-- Vagy a szolgáltató csatlakoztatva van, de a munkaterület szabályozási kapcsolója
-  tiltja
-
-### A modell fut, de az ár ismeretlenként jelenik meg
-
-Az élő modellista hordozza az azonosítót; az árat és a kontextust a models.dev
-adja. Egy vadonatúj modellnek vagy egy egyéni szolgáltatótól származó modellnek
-még nincs bejegyzése a katalógusban.
+- **A prompt vizsgálata:** kattintson a beszélgetésfejléc kontextushasználat-jelzőjére → **Több megjelenítése** (vagy futtassa a `/context` parancsot). Ellenőrizze az **Eszközdefiníciók** / **MCP- és dinamikus eszközök** (közvetlen készlet) és az **Igény szerint betöltött eszközök** (halasztott index; üres, ha `--tool-deferral=off`) részeket.
+- **Rossz eszközválasztások javítása:** nyissa meg a futtatási naplót (**Ügynökök → Naplók → Megtekintés**), és keressen rá erre: `[harness] loaded N deferred tool(s)`:
+  - *Semmi sincs naplózva, és az ügynök azt állította, hogy hiányzik az eszköz:* promptprobléma — mondja meg neki, hogy keressen rá.
+  - *Keresés naplózva, de nem töltődött be semmi:* visszakeresési hiba — adjon gazdagabb szinonimakulcsszavakat az MCP-eszköz leírásához.
+  - *Rossz eszköz lett kiválasztva:* a leírások túl hasonlónak tűnnek — vonja őket össze, vagy tegye egyértelműen megkülönböztethetővé.
+- **A gyorsítótár-találati arány magas tartása:** nézze meg a **Megfigyelhetőség → Elemzések → Gyorsítótár-arány** oldalt. Kerülje a modell vagy az érvelési erőfeszítés váltását egy beszélgetés közben, inkább ritkábban, de mélyebben tömörítsen, és az időbélyegeket tartsa ki a statikus utasításokból.
 
 ## Kapcsolódó útmutatók
 
 - [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
-- [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/)
-- [Költségek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
+- [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
+- [MCP-kliensek és -szerverek csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/)
 
 ## Kapcsolódó fogalmak
 
-- [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
-- [Ügynökindítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/)
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
+- [Eszközkontextus és kódmód](/hu-HU/kezikonyv/fogalmak/kodmod/)

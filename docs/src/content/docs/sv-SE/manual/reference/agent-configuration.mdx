@@ -1,155 +1,86 @@
 ---
-title: Agentkonfiguration
-description: Alla fält på agententiteten och de uppräkningar den använder.
+title: Agentkonfiguration och ärendelivscykel
+description: Fält för agententiteten, uppräkningar, inställningar för .agents/harness.json, skal-hooks, live-tillstånd samt ärendens statusövergångar och fält.
 slug: sv-SE/handbok/referens/agentkonfiguration
-sourceHash: c2d57be78d71eb83f9e9f2bbb317218484a1f938
+sourceHash: f3f5499829a807430feb0d5db8f3772e536095dd
 ---
-
-En steg-för-steg-genomgång av att skapa eller redigera en agent i appen finns i [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/).
 
 ## Fält på agententiteten
 
-| Fält | Typ | Obligatoriskt | Beskrivning |
-| ----------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id` | `String` | Ja | Unikt agent-id |
-| `name` | `String` | Ja | Kort identifierare för @-omnämnanden |
-| `title` | `String` | Ja | Människoläsbar rolltitel |
-| `agentMdPath` | `String` | Ja | Absolut sökväg till agentens `.md`-definitionsfil |
-| `workspaceId` | `String` | Ja | Ägande arbetsyta (icke-null) |
-| `reportsTo` | `String?` | Nej | Förälderagentens id |
-| `skills` | `AgentSkills` | Ja | Uppsättning skillidentifierare |
-| `persona` | `String?` | Nej | Fritext med beteendeinstruktioner |
-| `systemPrompt` | `String?` | Nej | Extra instruktioner, som läggs till i den sammansatta prompten som avsnittet ”Agentinstruktioner”. Ersätter inte resten av prompten |
-| `adapterId` | `String?` | Nej | Inferensadapter-id: `cc-harness` (Control Center, inbyggd) eller `claude-code`. Null körs på `cc-harness` |
-| `modelId` | `String?` | Nej | Modell-id inom adaptern |
-| `strictMode` | `bool` | Nej | Standard `false`. Visas som **Strikt identitetskontroll**. Skrivs till raden och till agentens `AGENTS.md`; ingenting läser den vid körningstid |
-| `effort` | `String?` | Nej | Id för resonemangsnivå (t.ex. `'low'`, `'xhigh'`), hämtat från den valda modellens `thinkingLevels` |
-| `contextSize` | `int?` | Nej | Största kontextfönsterstorlek, i tokens. Den inbyggda körmiljön begränsar sitt fönster här; för Claude Code avgör modell-id:t fönstret och det här är vad kontextmätaren mäter mot |
-| `role` | `AgentRole?` | Nej | Agentens roll |
-| `monthlyBudgetMicros` | `int` | Nej | Månatligt utgiftstak i mikrodollar (standard `0`, obegränsat) |
-| `silenceTimeoutMinutes` | `int?` | Nej | Överstyrning av tystnadsövervakningen i minuter; måste vara null eller mellan 1 och 240 |
-| `maxConcurrentTasks` | `int` | Nej | Standard `1`. Kapacitetssiffran som närvaromodellen rapporterar (antalet körande och köade jämförs mot den) |
-| `visibility` | `AgentVisibility` | Nej | Standard `workspace` |
-| `lifecycleStatus` | `AgentLifecycleStatus` | Nej | Styrningsstatus (standard `active`). Skrivs av budgetens hårda stopp och visas i organisationsschemat och närvarolistan |
-| `budgetPolicyId` | `String?` | Nej | Id för delad budgetpolicy; när den är null gäller `monthlyBudgetMicros` direkt |
-| `createdAt` | `DateTime` | Ja | Tidsstämpel för skapandet |
-
-`name` och `title` måste båda vara icke-tomma. Agentformuläret saknar fält för `monthlyBudgetMicros`, `budgetPolicyId`, `role`, `visibility` eller `maxConcurrentTasks`.
-
-## AgentRole-uppräkningen
-
-| Roll | Etikett | Beskrivning |
-| ---------- | -------- | ------------------------------------ |
-| `ceo` | CEO | Strategisk inriktning och styrning |
-| `coder` | Coder | Skriver och granskar kod |
-| `reviewer` | Reviewer | PR- och kodgranskning |
-| `qa` | QA | Testning och kvalitetssäkring |
-| `designer` | Designer | UX/UI-design |
-| `security` | Security | Bedömning av sårbarheter |
-| `devops` | DevOps | Infrastruktur och driftsättning |
-| `pm` | PM | Krav och prioritering |
-| `general` | General | Allmän användning, ingen specialitet |
-
-## AgentVisibility-uppräkningen
-
-| Värde | Beskrivning |
-| ----------- | ------------------------------------------------------- |
-| `workspace` | Standardvärdet; okända och null-lagrade värden tolkas som det |
-| `private` | Privat för användaren som skapade den |
-
-## AgentLifecycleStatus-uppräkningen
-
-| Värde | Beskrivning |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `active` | Standardvärdet. Den enda status som väckningar levereras för |
-| `paused` | Sätts av budgetens hårda stopp. Meddelanden du skickar går fortfarande vidare; väckningar väntar i högst 7 dagar |
-| `archived` | Pensionerad och dold från aktiva personallistor. Dess väckningar hoppas över |
-
-## Behörigheter
-
-En agent bär inga behörighetsflaggor. Att pusha, öppna och publicera pull requests, skriva till ett ärendesystem och utgående nätverkstrafik är åtgärdsklasser (`gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `networkEgress`) som [räckena](/sv-SE/handbok/koncept/racken/) löser upp i omfånget arbetsyta, agent eller yta.
-
-## AgentSkills
-
-En oföränderlig uppsättning skill-identifierare, där versaler och gemener inte skiljs åt.
-
-```
-{'flutter', 'dart', 'rest-api'}
-```
-
-## Harnessinställningar
-
-I den inbyggda harnessen styr en fil `.agents/harness.json` körningen. Den läses först från körningens arbetskatalog och sedan från agentens egen mapp (`agents/<slug>/`); den första filen som hittas gäller, och en fil som inte går att tolka ger standardvärdena. Alla nycklar är valfria.
-
-| Nyckel | Värden | Effekt |
+| Fält | Typ | Anteckningar |
 | --- | --- | --- |
-| `streamRules` | Lista med `{pattern, reminder}` | När modellens strömmade utdata matchar det reguljära uttrycket `pattern` avbryts turen och startas om med `reminder` tillagt som systemmeddelande. Varje regel slår till högst en gång per körning |
-| `advisor.enabled` | `true` / `false` (standard) | Slår på en andra modell som granskar körningens framsteg |
-| `advisor.model` | Modell-id | Rådgivarens modell, en som körningens leverantör erbjuder. Standard är körningens egen modell |
-| `advisor.everyTurns` | Heltal, minst 1 (standard `3`) | Hur ofta rådgivaren tillfrågas, räknat i turer som anropar verktyg |
-| `advisor.instructions` | Text | Läggs till rådgivarens instruktioner |
-| `compaction.policy` | `current` (standard), `masking`, `hybrid` | `masking` ersätter inaktuella verktygsresultat med ett handle som agenten kan läsa tillbaka och sammanfattar bara när det inte räcker; `hybrid` maskerar och sammanfattar |
-| `compaction.snapshots` | `true` / `false` (standard) | Viker in gammal historik i bilder i stället för en sammanfattning när modellen läser bilder |
-| `toolExecution.maxParallel` | Heltal (standard `4`) | Flest verktygsanrop körs samtidigt |
-| `toolExecution.overlapReadOnly` | `true` / `false` (standard) | Startar skrivskyddade verktygsanrop medan modellen fortfarande strömmar |
+| `id`, `workspaceId` | `String` | Unik ID och ägande arbetsyta (obligatoriskt) |
+| `name`, `title` | `String` | Kort `@`-omnämnings-ID och rollbenämning (obligatoriskt, får inte vara tomt) |
+| `agentMdPath` | `String` | Sökväg till agentens `.md`-definitionsfil |
+| `reportsTo` | `String?` | Överordnad agents ID |
+| `skills` | `AgentSkills` | Skiftlägesokänslig, oföränderlig mängd av skill-ID:n |
+| `persona`, `systemPrompt` | `String?` | Beteendepersona och tillagda **Agentinstruktioner** |
+| `adapterId`, `modelId` | `String?` | `cc-harness` (standard om null) eller `claude-code`; modell-ID |
+| `effort` | `String?` | Resonemangsnivåns ID (från modellens `thinkingLevels`) |
+| `contextSize` | `int?` | Max kontexttokens (begränsar inbyggda; mäter Claude Code) |
+| `role` | `AgentRole?` | `ceo`, `coder`, `reviewer`, `qa`, `designer`, `security`, `devops`, `pm`, `general` |
+| `visibility` | `AgentVisibility` | `workspace` (standard) eller `private` |
+| `lifecycleStatus` | `AgentLifecycleStatus` | `active` (standard), `paused` (budgetstopp; väntar ≤7 d), `archived` |
+| `monthlyBudgetMicros` / `budgetPolicyId` | `int` / `String?` | Månatligt tak i mikrodollar (`0` = obegränsat) eller delad policy |
+| `silenceTimeoutMinutes` | `int?` | Överstyrning (`1–240`) |
+| `maxConcurrentTasks` | `int` | Standard `1` (närvarokapacitet) |
+| `strictMode` | `bool` | Lagras som **Strikt identitetskontroll**; används inte vid körning |
+| `createdAt` | `DateTime` | Tidpunkt då den skapades |
 
-Ett `hooks`-block i den här filen ignoreras; hookar läses bara från serverns hookmapp (nedan).
+**Härledd `AgentLiveState` (sorteringsordning):** `running` (0) → `blocked` (1) → `failed` (2) → `queued` (3, endast per körning) → `succeeded` (4, endast per körning) → `idle` (5) → `neverRun` (6).
 
-## Skalhookar
+## `.agents/harness.json` (inbyggd harness)
 
-Skalhookar låter serverägaren köra egna skript runt en agentkörning: en gång vid sessionsstart, före varje verktygsanrop och efter varje verktygsanrop, när agenten skulle avsluta sin tur, och före en komprimering. Bara serverägaren ställer in dem, för hand, på serverns maskin. Det finns ingen inställning i appen och ingen operation som skriver dem.
+Läses först från körningens arbetskatalog och sedan från `agents/<slug>/` (alla nycklar är valfria; `hooks` i den här filen ignoreras):
 
-För en agent ligger hookarna i dess egna mapp under serverns datakatalog:
+| Nyckel | Standard | Effekt |
+| --- | --- | --- |
+| `streamRules` | `[]` | `[{pattern, reminder}]`: avbryter och startar om turen en gång om utdata matchar regexen |
+| `advisor.enabled` / `model` / `everyTurns` / `instructions` | `false` / körningens / `3` / — | Sekundär rådgivarmodell som granskar framstegen |
+| `compaction.policy` | `current` | `current`, `masking` eller `hybrid` |
+| `compaction.snapshots` | `false` | Viker in äldre historik i bilder |
+| `toolExecution.maxParallel` / `overlapReadOnly` | `4` / `false` | Max antal samtidiga verktyg; starta skrivskyddade verktyg mitt i strömmen |
 
-```text
-<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json
-```
+## Skal-hooks (endast serverägaren)
 
-`<agent slug>` är namnet på agentens mapp i arbetsytan (`agents/<slug>/`).
+Placeras manuellt i `<data dir>/_agent_hooks/<workspace id>/<agent slug>/hooks.json` (körbara skript med shebang, 30 s tidsgräns, körs i sandlåda utan några autentiseringsuppgifter):
 
-`hooks.json` kopplar någon av fem nycklar till ett skript, med en sökväg relativt hookmappen:
+| Nyckel | När | Beteende vid avslutningskod |
+| --- | --- | --- |
+| `sessionStart` | Körningens start | Observerande |
+| `preTool` | Före varje verktyg | **Stängs vid fel:** `0` tillåter; allt annat nekar (tvingar seriell verktygskörning) |
+| `postTool` | Efter varje verktyg | Observerande |
+| `stop` | Turens slut | **Öppen vid fel:** `2` + stdout (≤2 000 tecken, högst 3×) fortsätter körningen; även kopplad i Claude Code |
+| `preCompact` | Före komprimering | `0` lägger till stdout (≤1 000 tecken) till fokus; även kopplad i Claude Code |
 
-| Nyckel         | När den körs             | Vad dess exitkod betyder                                       |
-| -------------- | ------------------------- | -------------------------------------------------------------- |
-| `sessionStart` | En gång, när körningen startar | Inget; hooken observerar bara                            |
-| `preTool`      | Före varje verktygsanrop | `0` tillåter anropet; allt annat nekar det                     |
-| `postTool`     | Efter varje verktygsanrop | Inget; hooken observerar bara                                 |
-| `stop` | När agenten skulle avsluta sin tur | `2` med text på stdout håller körningen igång med den texten; allt annat låter turen avslutas |
-| `preCompact` | Före en komprimering | `0`: dess stdout läggs till det som sammanfattningen ska behålla |
+## Ärendelivscykel
 
-- Varje skript startas som en egen körbar fil, utan skal och utan argument, så det måste vara körbart och börja med en shebang-rad. Det tar emot händelsen som JSON på stdin: händelsens namn och, för verktygshookarna, verktygets namn med dess argument (`preTool`) eller dess resultat (`postTool`).
-- En hook körs som en av körningens verktygsprocesser, i agentens mapp för körningen. När servern sandlåder agenter körs den i körningens sandlåda. Den får en minimal miljö och inga av körningens inloggningsuppgifter: ingen forge- eller leverantörstoken och ingen gatewayåtkomst.
-- Varje hook har 30 sekunder. Utdata från `sessionStart`, `preTool` och `postTool` läses och kastas.
-- `preTool` stänger vid fel. En icke-noll-exitkod, en timeout eller ett skript som inte kan startas nekar verktygsanropet.
-- En sökväg som är absolut, saknas eller lämnar hookmappen (länkar lösta) nekas, och körningens logg säger vilken hook som nekades och varför. En nekad eller oläsbar `preTool`-hook nekar varje verktygsanrop tills den åtgärdas.
+### Statusar och alias
 
-### Hookarna stop och preCompact
+Lagras i camelCase (null tolkas som `open`): `backlog`, `open` (`todo`, `ready`, `pending`, `new`), `inProgress` (`doing`, `started`, `active`, `wip`), `blocked` (`stuck`), `inReview` (`review`, `reviewing`), `done` (`closed`, `complete`, `completed`, `finished`), `failed` (`error`, `errored`), `cancelled` (`canceled`, `abandoned`, `dropped`).
 
-- `stop` får `event: "stop"`, agentens sista meddelande (`last_message`), `stop_hook_active` (sant när det här stoppet följer en fortsättning som hooken orsakade) och `block_count` (hur många gånger den har hållit körningen igång hittills, från 0). För att hålla körningen igång avslutar den med `2` och skriver ut vad agenten ska göra härnäst. Texten, kapad till 2 000 tecken, når agenten som ett systemmeddelande.
-- En `stop`-hook håller en körning igång högst 3 gånger i en körning. Därefter körs den inte igen, och turen avslutas.
-- `stop` släpper igenom vid fel. En timeout, ett skript som inte kan starta, en exitkod som inte är `2`, eller en exitkod `2` med ingenting på stdout låter turen avslutas, så en trasig hook kan inte hålla en körning öppen.
-- `preCompact` får `event: "pre_compact"`. Dess stdout, kapad till 1 000 tecken, läggs till komprimeringens fokus. Ett skript som misslyckas bidrar med ingenting.
+### Tillåtna övergångar (endast agenter och automation; människor hoppar fritt)
 
-Skalhookar gäller den inbyggda harnessen. På Claude Code körs också hookarna `stop` och `preCompact`: Claude Codes egna `Stop`- och `PreCompact`-hookar frågar servern, och servern kör ägarens skript på samma sätt. De andra tre nycklarna gäller bara den inbyggda harnessen. En konfigurerad `preTool`- eller `postTool`-hook gör att körningen anropar sina verktyg ett i taget.
+| Från | Tillåtna mål (plus sig själv) |
+| --- | --- |
+| `backlog`    | `open`, `cancelled`                                  |
+| `open`       | `inProgress`, `blocked`, `cancelled`                 |
+| `inProgress` | `blocked`, `inReview`, `done`, `failed`, `cancelled` |
+| `blocked`    | `inProgress`, `cancelled`                            |
+| `inReview`   | `inProgress`, `done`, `failed`, `cancelled`          |
+| `done` / `failed` / `cancelled` | Slutläge (inga utgående kanter) |
 
-## AgentLiveState (härledd)
+### Prioriteter, leverantörer, ursprung och relationer
 
-Lagras inte. Sju värden, i den ordning personallistan sorterar på:
-
-| Tillstånd | `sortPriority` | Villkor |
-| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `running` | 0 | Någon körningslogg har statusen `running` |
-| `blocked` | 1 | Den senaste körningens livsstatus är `blocked`, `stalled` eller `looping` |
-| `failed` | 2 | Den senaste körningens status är `error`, eller dess livsstatus är `failed` eller `dead` |
-| `queued` | 3 | En körning är dispatchad men körs inte — parkerad bakom en annan körning av samma agent, eller skriven men ännu inte startad |
-| `succeeded` | 4 | Körningen slutfördes framgångsrikt |
-| `idle` | 5 | Agenten har kört tidigare och har inget i luften |
-| `neverRun` | 6 | Inga körningsloggar finns |
-
-`queued` och `succeeded` finns **endast per körning** och visas i en konversations körningsträd. Personallistans tillstånd för en agent är alltid `neverRun`, `running`, `failed`, `blocked` eller `idle`.
+- **Prioritet (Linear 0–4):** `0` `none`, `1` `urgent`, `2` `high`, `3` `medium`, `4` `low`.
+- **Leverantörer:** `local` (standard), `linear` (fjärrspegel); `jira` och `clickup` visas som kommande. GitHub Issues-synkronisering lagras som `provider: local` + `originKind: externalSync`.
+- **Ursprung:** `manual` (standard), `externalSync` (hämtning från leverantören). Deklarerade men oanvända: `pipelineStep`, `agentDelegation`, `recovery`.
+- **Relationer:** lagrade kanter `blocks`, `relates_to`, `duplicate_of` (plus `parentTicketId`) härleder `blockedBy`, `blocking`, `relatedTo`, `duplicateOf`, `duplicatedBy`, `subIssueOf`, `parentOf`.
+- **Ändringspunkt:** `TicketWorkflowService` kontrollerar arbetsytans ägarskap (`WorkspaceMismatchException`), använder optimistiska `version`-omförsök och tillämpar övergångar om de inte tvingas.
+- **Spegelfält kontra överlagringsfält:** spegel (`provider`, `externalKey`, `url`, `title`, `description`, `priority`, `labels`, `status`, `rawStatus`) kontra överlagring (`parentTicketId`, `projectId`, `assignedAgentId`, `assigneeType`, `assignedTeamId`, `delegatedByAgentId`, `delegatedFromConversationId`, `delegationDepth`, `delegationRootTicketId`, `spaceId`, `linkedPrIds`, `collaborators`).
 
 ## Se även
 
-- [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/)
-- [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/)
-- [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/)
+- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Ärenden och projekt](/sv-SE/handbok/how-to-guider/hantera-arenden/)
+- [Pipelinesteg och domänhändelser](/sv-SE/handbok/referens/pipeline-steg/)

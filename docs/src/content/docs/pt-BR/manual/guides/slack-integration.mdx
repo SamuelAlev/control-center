@@ -1,182 +1,86 @@
 ---
-title: Configurar a integração com o Slack
-description: Conecte o Slack a um espaço de trabalho do Control Center, pelo app compartilhado do Control Center ou por um app seu, para que os membros possam comandar agentes a partir do Slack.
+title: Slack e pontes de chat
+description: Conecte o Slack sem URL pública, vincule contas de membros, personalize o bot e conduza agentes ou crie rascunhos de tickets a partir de threads.
 slug: pt-BR/manual/guias/integracao-slack
-sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
+sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
 ---
 
-Para uma primeira execução guiada, consulte [Conecte o Slack ao seu espaço de trabalho](/pt-BR/manual/tutoriais/primeira-ponte-de-chat/).
+Conecte um espaço de trabalho ao **Slack** para que os membros possam mencionar agentes com `@`, acompanhar respostas em threads e criar rascunhos de tickets diretamente no Slack. A ponte se conecta *para fora* pelo Socket Mode, então seu servidor não precisa de **URL pública, túnel ou porta aberta**.
 
-## Pré-requisitos
+É preciso ser `owner` ou `admin` do espaço de trabalho, além de ter permissão para instalar apps do Slack.
 
-- A função `owner` ou `admin` no espaço de trabalho do Control Center — conectar um app de chat é uma alteração nas configurações do espaço de trabalho
-- Permissão para criar e instalar apps no espaço de trabalho do Slack
-- Nada publicamente acessível: o servidor não precisa de porta de entrada, túnel nem domínio
+## Opção 1: app compartilhado do Control Center (o mais rápido)
 
-## O app compartilhado ou o seu próprio
+Disponível quando o espaço de trabalho usa o **Control Center Connect** com o Slack habilitado.
 
-Um espaço de trabalho usa exatamente um dos dois de cada vez.
+1. Abra **Configurações → Espaço de trabalho → Integrações → Pontes de chat**.
+2. Clique em **Adicionar ao Slack**, faça login, escolha o espaço de trabalho do Slack e aprove. (A primeira instalação deve ser aprovada por um administrador ou proprietário do Slack.)
+3. Digite o código do navegador no diálogo, se solicitado, ou deixe o redirecionamento ser concluído.
 
-| Modo                                  | Precisa de                                                                                                    | Você recebe                                                                                   |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **App compartilhado do Control Center** | Os apps de login do espaço de trabalho passam pelo Control Center Connect (a escolha do servidor em **Configurações → Servidor → Início de sessão único**, ou a do próprio espaço de trabalho em **Configurações → Espaço de trabalho → Integrações**) e o Connect atende o Slack | Um clique e um login no Slack. Nenhum app para criar, nenhum token para colar, nada para rotacionar |
-| **O seu próprio app**                 | Um app do Slack no seu espaço de trabalho do Slack, criado de uma das três maneiras abaixo                    | O nome do bot, as descrições e o comando slash que você quiser, editáveis a partir do Control Center |
+*Observação:* cada espaço de trabalho do Slack se conecta a um servidor do Control Center por vez. O app compartilhado não mantém o texto das mensagens na conexão (apenas referências), e **Personalizar o bot** não está disponível.
 
-Para trocar de modo, desconecte e conecte da outra forma.
+## Opção 2: seu próprio app do Slack
 
-### Adicionar o app compartilhado do Control Center
+Use seu próprio app para personalizar o nome do bot, as descrições e o comando de barra.
 
-1. Vá em **Configurações → Espaço de trabalho → Integrações** e role até o cartão **Pontes de chat**
-2. No bloco do Slack, encontre a linha **Adicionar o Control Center ao Slack** e clique em **Adicionar ao Slack**
-3. O navegador abre o Slack. Entre com o Slack, escolha o espaço de trabalho do Slack e aprove a instalação
-4. Quando o navegador mostrar um código, digite-o na caixa de diálogo que o Control Center deixou aberta. Se o navegador devolver você ao app sozinho, não há nada para digitar
-5. Um toast nomeia o espaço de trabalho do Slack ao qual o app foi adicionado, e o bloco do Slack mostra que a conexão roda no app compartilhado do Control Center
+1. Vá em **Configurações → Espaço de trabalho → Integrações → Pontes de chat** e escolha **Criar o app para mim** (recomendado):
+   - **Guiado (editável a partir do Control Center):** cole um token de atualização de configuração do app (`xoxe-…`) de [api.slack.com/apps](https://api.slack.com/apps), personalize o nome e o comando e clique em **Criar app**.
+   - **Criar no Slack (preenchido):** clique em **Criar no Slack** para abrir o Slack com escopos, eventos, Socket Mode e `/cc` já preenchidos.
+   - **Manual:** crie um app você mesmo com o Socket Mode habilitado (URLs de requisição vazias), a aba **App Home → Messages** com gravação habilitada, o comando de barra `/cc` e os escopos e eventos em [Sandboxes, SSO e referência de ponte de chat](/pt-BR/manual/referencia/backends-de-sandbox/#ponte-de-chat).
+2. No Slack, gere um **Token de nível de app** (`xapp-…` com `connections:write`) em **Basic Information**, depois clique em **Install App** e copie o **Bot User OAuth Token** (`xoxb-…`).
+3. Clique em **Conectar Slack** (ou em **Colar as credenciais**), digite `xoxb-…`, `xapp-…` e, opcionalmente, `xoxe-…`, e clique em **Conectar**.
 
-Só um administrador do espaço de trabalho pode adicionar o app, e na primeira vez que um espaço de trabalho do Slack é conectado, a pessoa que aprova no Slack precisa ser administradora ou proprietária do espaço de trabalho do Slack. A linha explica por que não pode começar quando os apps de login deste espaço de trabalho são os próprios apps em vez do Connect, quando o seu Connect não tem um app do Slack ou quando este espaço de trabalho já tem o próprio app do Slack conectado.
+## Teste e convide o bot
 
-Como ele difere do seu próprio app:
+Aguarde até a etiqueta de status mostrar **Ao vivo** e depois, no Slack:
 
-- O Connect guarda apenas uma referência a cada mensagem do Slack, não o texto dela. O texto de um comando slash passa, sim, pelo Connect, e é por isso que [`/cc ticket`](#criar-rascunhos-de-tickets-pelo-slack) só cria rascunhos
-- O nome do bot, as descrições e o comando slash são os do app compartilhado. Não existe **Personalizar o bot**
-- Um espaço de trabalho do Slack se conecta a um servidor do Control Center por vez. Adicionar o app a partir de um segundo servidor é recusado com “Este espaço de trabalho do Slack já está conectado a outro servidor do Control Center.” Desconecte-o no primeiro servidor antes de movê-lo
+1. Execute `/invite @your-bot-name` em um canal.
+2. Mencione `@your-bot-name` com uma tarefa (por exemplo, `@your-bot-name summarize the open PRs`).
+3. Uma resposta em thread do Slack aparece e um espaço correspondente aparece no Control Center (com **View in Control Center**).
 
-### O seu próprio app: três maneiras de obtê-lo
+Respostas fora das DMs só disparam com `@mentions` ou dentro de threads que o bot já possui.
 
-| Caminho            | Você fornece                          | O Control Center faz                                                                                                        |
-| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Guiado**         | Um token de configuração do app (`xoxe-…`) | Cria o app com os escopos, eventos, Socket Mode e comando slash corretos; entrega a você as duas etapas para as quais o Slack não tem API |
-| **Criar no Slack** | Nada                                  | Abre o Slack com a mesma configuração pré-preenchida; você escolhe um espaço de trabalho e confirma                       |
-| **Manual**         | Os tokens do app já pronto            | Verifica-os e conecta                                                                                                       |
+## Vincule sua conta do Slack
 
-Somente o caminho guiado deixa o app editável a partir do Control Center ([Personalizar o bot de chat](/pt-BR/manual/guias/personalizar-bot-de-chat/)). Você pode ativar isso depois, reconectando com um token de configuração do app.
+Cada membro vincula a própria identidade do Slack uma vez por espaço de trabalho, para que as ações sejam executadas em seu nome:
 
-## Opção A: deixe o Control Center criar o app
+- **Com um código:** abra **Configurações → Você → Perfil → Contas de chat vinculadas**, clique em **Vincular minha conta do Slack**, envie por DM o código de 6 caracteres de uso único (expira em **15 minutos**) ao bot e clique em **Confirmar** no diálogo. (Funciona apenas em DMs, para membros plenos do Slack.)
+- **Correspondência automática de e-mail:** se o seu e-mail verificado no Control Center (definido via SSO/SCIM ou confirmado pelo proprietário do servidor) corresponder ao seu e-mail do Slack e você já for membro do espaço de trabalho, a vinculação acontece automaticamente.
 
-1. Gere um par de tokens de configuração do app em [api.slack.com/apps](https://api.slack.com/apps) e copie o token de **atualização** (`xoxe-…`)
-2. No Control Center, vá em **Configurações → Espaço de trabalho → Integrações** e role até o cartão **Pontes de chat**
-3. No bloco do Slack, clique em **Criar o app para mim**
-4. Cole o token, ajuste o nome do app, o nome do bot, as descrições e o comando slash e clique em **Criar app**
-5. Siga as duas etapas restantes que o diálogo mostra, cada uma como um link para o Slack:
-   - **Basic Information → App-Level Tokens**: gere um token com o escopo `connections:write` (`xapp-…`)
-   - **Install App**: instale no espaço de trabalho e copie o **Bot User OAuth Token** (`xoxb-…`)
-6. Clique em **Colar as credenciais** e continue em [Conectar](#conectar)
-
-O token de configuração é rotacionado a cada uso. O Control Center armazena o valor rotacionado à medida que avança, então você nunca precisa colá-lo de novo.
-
-## Opção B: crie-o no Slack, pré-preenchido
-
-1. No Control Center, vá em **Configurações → Espaço de trabalho → Integrações** e role até o cartão **Pontes de chat**
-2. No bloco do Slack, clique em **Criar o app para mim**
-3. Ajuste o nome do app, o nome do bot, as descrições e o comando slash — tudo isso viaja com o link
-4. Clique em **Criar no Slack**. Seu navegador abre a página de criação de app do Slack com a configuração pré-preenchida
-5. Escolha o espaço de trabalho do Slack e confirme
-6. De volta ao Control Center, siga as duas etapas restantes que o diálogo mostra:
-   - **Basic Information → App-Level Tokens**: gere um token com o escopo `connections:write` (`xapp-…`)
-   - **Install App**: instale no espaço de trabalho e copie o **Bot User OAuth Token** (`xoxb-…`)
-7. Clique em **Colar as credenciais** e continue em [Conectar](#conectar)
-
-## Opção C: crie o app você mesmo
-
-Crie um app em [api.slack.com/apps](https://api.slack.com/apps) e configure-o com:
-
-- **Socket Mode** ativado e todos os campos de URL de requisição vazios
-- Os escopos de token do bot e os eventos do bot listados em [Requisitos do app do Slack](/pt-BR/manual/referencia/ponte-de-chat/#requisitos-do-app-do-slack). Sem `message.channels` e `message.groups`, as respostas dentro de um thread em ponte nunca chegam
-- Um comando slash, `/cc` por padrão (qualquer nome funciona)
-- **App Home**: a aba Mensagens ativada e com escrita permitida, para que os membros possam enviar mensagem direta ao bot
-- Um token de aplicação com `connections:write`; em seguida, instale o app e copie o token OAuth do usuário bot
-
-## Conectar
-
-É assim que os tokens do seu próprio app chegam ao Control Center. O app compartilhado não precisa de nada disso.
-
-1. Vá em **Configurações → Espaço de trabalho → Integrações** e role até o cartão **Pontes de chat**
-2. No bloco do Slack, clique em **Conectar Slack**
-3. Preencha os campos:
-
-| Campo                                              | Valor    | Onde fica no Slack                                         |
-| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Token do bot**                               | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
-| **Token de aplicação**                             | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **Token de configuração do app (opcional)**    | `xoxe-…` | O par de tokens de configuração do app em api.slack.com/apps |
-
-4. Clique em **Conectar**
-
-O Control Center verifica o token do bot com o Slack antes de armazenar qualquer coisa, então um erro de digitação é informado na hora. Um token de aplicação inválido aparece um instante depois como um erro de conexão na mesma linha.
-
-Conectar também reativa todo thread do Slack que já estava em ponte antes, então uma reconexão continua as conversas existentes.
-
-## Verificar
-
-A linha do Slack mostra uma etiqueta de status: **Ativo**, **Conectando…**, **Erro de conexão** (com o próprio erro do Slack ao lado) ou **Não conectado**. Para verificar de ponta a ponta:
-
-1. No Slack, convide o bot para um canal: `/invite @your-bot-name`
-2. Mencione-o com um pedido
-3. Uma resposta em thread do Slack aparece e um espaço correspondente aparece no Control Center
-
-Cada membro que quiser usar a ponte vincula então a própria conta — consulte [Vincular sua conta do Slack](/pt-BR/manual/guias/vincular-conta-de-chat/).
-
-Uma primeira menção em um canal cria a conversa e clona os repositórios em que o agente trabalha, o que pode levar algum tempo em um repositório grande. O cartão acima da resposta mostra cada etapa de configuração, e depois **View in Control Center** abre a conversa no app de desktop.
+Administradores gerenciam a lista de membros e podem desvincular qualquer pessoa em **Configurações → Espaço de trabalho → Integrações → Pontes de chat → Contas vinculadas**.
 
 ## Criar rascunhos de tickets pelo Slack
 
-Qualquer membro vinculado com uma função de escrita pode propor um ticket pelo Slack:
+Qualquer membro vinculado com uma função de escrita pode executar:
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-O texto antes do `|` é o título, e o texto depois dele, a descrição. O bot responde que criou o rascunho do ticket. Nada é criado ainda: o rascunho espera por você em **Configurações → Você → Perfil → Rascunhos de tickets do chat**, onde você pode corrigir o título e a descrição e depois clicar em **Criar ticket** ou **Descartar**.
+Isso cria um **rascunho** privado que fica aguardando em **Configurações → Você → Perfil → Rascunhos de ticket do chat** (clique em **Criar ticket** ou **Descartar**). Os rascunhos expiram após 1 dia ou ao reiniciar o servidor.
 
-- Só o membro que executou o comando vê o rascunho
-- Um rascunho deixado de lado é descartado depois de um dia, e reiniciar o servidor descarta todos os rascunhos
+## Personalize o bot, rotacione tokens ou desconecte
 
-## Rotacionar um token
+- **Personalizar o bot** (app próprio, somente com token `xoxe-…`): edite o nome do app (1–35), o nome do bot (1–80), a descrição curta (≤140), a introdução da DM (≤300), o comando de barra (`a–z 0–9 _ -`, ≤32) e a opção de DM. Se as permissões mudarem, clique em **Reinstalar o app** quando solicitado.
+- **Rotacionar tokens:** abra o diálogo de conexão e cole os novos valores `xoxb-…` / `xapp-…`.
+- **Desconectar:** clique em **Desconectar** (somente administradores). As threads de ponte existentes e as contas vinculadas sobrevivem à reconexão.
 
-Isso se aplica ao seu próprio app. Cole o novo valor novamente no diálogo de conexão e clique em **Conectar**. Os dois tokens obrigatórios precisam estar presentes em toda conexão; o token de configuração do app opcional mantém o valor armazenado quando você deixa a caixa vazia.
+<details>
+<summary>Solução de problemas</summary>
 
-## Desconectar
+- **`Connection error`:** verifique `invalid_auth` / `token_revoked` (cole os tokens novamente) ou `missing_scope` (adicione o escopo, reinstale no Slack e reconecte).
+- **O bot ignora menções:** confirme `/invite @bot`, se a conta está vinculada, se o papel é `member` ou superior (não `viewer`/`guest`) e se o espaço de trabalho tem pelo menos um agente.
+- **Respostas completas em vez de streaming:** a API de streaming do Slack exige Agents & AI Apps em um plano pago. Mensagens com mais de 40.000 caracteres são truncadas em 39.000, com um link para a transcrição completa.
 
-Clique em **Desconectar** na linha do Slack (somente admins). A conexão é fechada e as credenciais são esquecidas. No app compartilhado, o Control Center também desinstala o bot do espaço de trabalho do Slack e o libera para se conectar a outro servidor.
-
-Threads em ponte e contas vinculadas são preservados: reconectar o mesmo app restaura cada thread do Slack em ponte.
-
-## Solução de problemas
-
-### A linha diz "Erro de conexão"
-
-Leia o erro mostrado ao lado da etiqueta. Uma credencial rejeitada (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) interrompe a ponte até que você cole os tokens novamente no diálogo de conexão.
-
-Um erro `missing_scope` significa que o app está instalado com menos escopos do que a ponte precisa. Adicione o escopo que falta, reinstale o app no Slack e reconecte.
-
-### O bot não responde a uma menção
-
-- **O bot está no canal?** O Slack só entrega mensagens de canal a apps que são membros. Execute `/invite @your-bot-name`
-- **Você está vinculado?** Um membro não vinculado recebe uma resposta naquele thread do Slack explicando como vincular. Consulte [Vincular sua conta do Slack](/pt-BR/manual/guias/vincular-conta-de-chat/)
-- **Você é membro do espaço de trabalho com uma função de escrita?** Um `viewer` ou `guest` é informado de que sua função é somente leitura.
-- **O espaço de trabalho tem algum agente?** Uma nova conversa aciona o agente CEO do espaço de trabalho, ou o primeiro agente dele. Sem agentes, a mensagem é armazenada, mas não há ninguém para respondê-la
-
-### Ele responde em um canal, mas ignora mensagens comuns
-
-Isso é intencional. Fora de uma mensagem direta, a ponte só age sobre uma mensagem que menciona o bot ou uma resposta dentro de um thread do Slack que ela já possui.
-
-### As respostas chegam como uma mensagem grande em vez de streaming
-
-A linha diz "O streaming ao vivo está desligado para este app do Slack — as respostas chegam numa única mensagem." As respostas em streaming do Slack exigem o recurso Agents & AI Apps em um plano pago; quando o Slack o recusa, a ponte passa a publicar respostas inteiras pelo resto da vida daquela conexão. O mesmo vale para o cartão de tarefa acima da resposta. A transcrição completa está sempre no Control Center.
-
-### "O Control Center precisa de um token de configuração do app para editar o bot"
-
-A linha **Personalizar o bot** fica desativada porque a conexão não tem um token de configuração do app, o que é esperado para um app criado manualmente ou por meio de **Criar no Slack**. Gere um par de tokens em api.slack.com/apps e reconecte com o token preenchido.
-
-### Uma resposta longa é cortada
-
-O Slack limita uma única mensagem a 40.000 caracteres, então a ponte trunca em 39.000 e acrescenta um aviso apontando para o Control Center. O texto completo está sempre na transcrição do espaço.
+</details>
 
 ## Guias relacionados
 
-- [Vincular sua conta do Slack](/pt-BR/manual/guias/vincular-conta-de-chat/)
-- [Personalizar o bot de chat](/pt-BR/manual/guias/personalizar-bot-de-chat/)
-- [Ponte de chat](/pt-BR/manual/referencia/ponte-de-chat/)
+- [Tickets e projetos](/pt-BR/manual/guias/gerenciar-tickets/)
+- [Espaços e conversas](/pt-BR/manual/guias/espacos/)
+- [Membros e acesso ao espaço de trabalho](/pt-BR/manual/guias/gerenciar-membros/)
 
 ## Conceitos relacionados
 
-- [Pontes de chat](/pt-BR/manual/conceitos/pontes-de-chat/)
+- [Mobile, pontes de chat e acesso remoto](/pt-BR/manual/conceitos/controle-remoto/)
+- [Backends de sandbox, SSO e referência de ponte de chat](/pt-BR/manual/referencia/backends-de-sandbox/#ponte-de-chat)

@@ -1,42 +1,50 @@
 ---
-title: Arhitectură
-description: Cum este alcătuit Control Center, unde se află datele și credențialele tale și ce iese de pe server.
-dateModified: 2026-09-19
+title: Arhitectură și implementare
+description: Un server headless care alimentează clienți desktop, web și de telefon subțiri — unde se află datele tale, ce părăsește gazda și modurile de implementare.
 slug: ro-RO/manual/concepte/arhitectura
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Un server, clienți subțiri
+Control Center constă dintr-un server headless (**`cc_server`**) și din clienți subțiri care afișează starea lui și transmit acțiunile. Închiderea unui client nu oprește agenții, pipeline-urile și programările, care continuă să ruleze.
 
-Control Center este un singur server fără interfață, `cc_server`, și clienții care îl afișează. Serverul ține toate bazele de date, rulează fiecare agent, pipeline și program, și face fiecare apel către GitHub, Linear, Google și furnizorii de modele. Aplicația desktop, aplicația web și cea de telefon doar afișează starea serverului și transmit ce faci. Închizi toți clienții și lucrul continuă; deschizi altul și vezi aceeași stare. [Implementare și clienți](/ro-RO/manual/concepte/implementare/) descrie modurile de a-l rula.
+## Unde se află datele și credențialele tale
 
-## Datele tale
+- **Baza de date la nivel de server (`global.db`):** persoanele, dispozitivele asociate și lista spațiilor de lucru.
+- **Baze de date per spațiu de lucru (`<id>/workspace.db`):** agenții, depozitele, spațiile, tichetele, documentele, memoria, pipeline-urile, jurnalele și acordările — salvate, exportate sau șterse ca o unitate.
+- **Credențiale ținute pe server:** credențialele tale pentru GitHub, GitLab, Bitbucket, Linear, Google și furnizorii de modele rămân pe server (clienții păstrează doar credențialul lor de asociere a dispozitivului).
+- **Niciun spațiu de lucru implicit:** fiecare cerere își numește `workspace_id` și verifică apartenența pe loc.
 
-Serverul păstrează o bază de date mică la nivel de server (persoane, dispozitive asociate, lista spațiilor de lucru) și câte o bază de date pentru fiecare [spațiu de lucru](/ro-RO/manual/concepte/spatii-de-lucru/), în propriul dosar, împreună cu worktree-urile și fișierele acelui spațiu de lucru, astfel încât un spațiu de lucru se salvează, se exportă sau se șterge ca o unitate.
+## Desktop, web și telefon
 
-Nicio sesiune nu are un „spațiu de lucru curent”: fiecare cerere numește spațiul de lucru pentru care este făcută, iar serverul verifică apartenența și rolul tău în acel spațiu la fiecare cerere. Două persoane, sau două dintre propriile tale dispozitive, pot lucra simultan în spații de lucru diferite de pe același server.
+| Client | Rol | Găzduiește un server? |
+| --- | --- | :---: |
+| **Aplicația desktop** (macOS, Windows, Linux) | Aplicația completă, cu notificări ale sistemului de operare, pilulă de focus, descoperire în LAN, cititor din aplicație (macOS/Windows), înregistrarea evenimentelor din calendar | Opțional (**Rulează în această aplicație**) |
+| **Aplicația web** ([app.usectrl.dev](https://app.usectrl.dev) sau găzduită de tine) | Aceeași interfață într-un browser (înregistrează întâlniri prin microfon și tab sau ecran partajat, cu sunet) | Nu |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) sau găzduit de tine) | Aplicația de telefon instalabilă pentru inbox, aprobări, chat, tichete, PR-uri, planuri, obiective (fără terminale, editoare sau stații) | Nu |
+| **Clienți MCP** | Editoare și CLI-uri care apelează `/mcp` și `/sse` | Nu |
+| **Workerii de flotă** (`cc_worker`) | Executori fără stare care preiau joburi (nesandboxați; rulările obișnuite ale agenților rămân pe `cc_server`) | Nu |
 
-Modificările ajung la fiecare client conectat pe măsură ce au loc. Când două persoane editează același câmp, ultima scriere pe care o primește serverul câștigă. Cine este online și unde se află sunt afișate live, dar niciodată stocate.
+### Moduri de implementare
 
-## Credențialele tale
-
-Autentificările tale la GitHub, GitLab, Bitbucket, Linear și Google sunt stocate pe server, sub contul tău, astfel încât fiecare dispozitiv pe care îl folosești le împarte, iar niciun alt membru nu le poate citi. Cheile și autentificările furnizorilor de modele sunt stocate acolo și ele. Un client stochează doar propriul credențial de dispozitiv pentru fiecare server la care se conectează.
-
-## Rularea agenților
-
-Agenții rulează pe mașina serverului, în interiorul sandbox-ului sistemului de operare acolo unde există unul. Fiecare conversație lucrează în propria copie a depozitelor spațiului de lucru, astfel încât agenții nu ating niciodată checkout-ul tău sau pe cel al altora. Fiecare acțiune a unui agent trece prin [garanțiile](/ro-RO/manual/concepte/guardrail-uri/) spațiului de lucru. Vezi [Sandbox și securitate](/ro-RO/manual/concepte/sandbox-si-securitate/).
+- **Pe desktopul tău:** alege **Rulează în această aplicație** (rulează `cc_server` pe loopback; se oprește când închizi aplicația).
+- **Server mereu pornit:** rulează `cc_server` pe un server de acasă, pe o mașină virtuală sau pe o gazdă Docker, ca lucrul să ruleze 24/7 și colegii să-l partajeze (necesită `wss://` cu TLS de încredere dincolo de loopback).
+- **Ambele:** desktopurile păstrează o listă de servere în **Setări → Server → Conexiune și stare** și comută în timp real, fără repornire.
 
 ## Ce iese de pe server
 
-- Apelurile către platformele de cod, trackerele, calendarele și furnizorii de modele pe care le conectezi.
-- Autentificările prin [Control Center Connect](/ro-RO/manual/referinta/connect/), dacă serverul o folosește
-  în loc de propriile aplicații ale furnizorilor.
-- Traficul criptat prin releu, atunci când un telefon nu poate ajunge direct la server. Releul nu îl poate citi.
-- Descărcările pe care serverul și le face singur: modele care rulează pe dispozitiv, editorul de cod, prețurile modelelor, notele de lansare și fluxurile tale de știri.
-- [Analiza utilizării](/ro-RO/manual/referinta/statistici-de-utilizare/), doar dacă proprietarul serverului o activează.
+- Apelurile API către platformele de cod, trackerele, calendarele și furnizorii de modele pe care îi configurezi.
+- Autentificările prin [Control Center Connect](/ro-RO/manual/referinta/connect/) (dacă este activat în locul propriilor aplicații).
+- Trafic de releu criptat end-to-end când un telefon nu se poate conecta direct.
+- Descărcările pe care serverul și le face singur: modelele ML locale, resursele editorului de cod, prețurile modelelor, notele de lansare și fluxurile tale RSS.
+- Opt-in [analiza utilizării](/ro-RO/manual/referinta/statistici-de-utilizare/) (dezactivată decât dacă proprietarul serverului o activează).
+
+## Ghiduri conexe
+
+- [Instalare](/ro-RO/manual/instalare/)
+- [Autogazduiește un server și workerii de flotă](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/)
+- [Aplicația de telefon și asocierea dispozitivelor](/ro-RO/manual/ghiduri-practice/asociaza-dispozitiv/)
 
 ## Concepte conexe
 
-- [Implementare și clienți](/ro-RO/manual/concepte/implementare/): clienții și locul în care rulează fiecare parte
-- [Spații de lucru și izolare](/ro-RO/manual/concepte/spatii-de-lucru/): cum este impusă izolarea
-- [Ciclul de viață al trimiterii agenților](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/): ce se întâmplă când trimiți un mesaj unui agent
+- [Spații de lucru și multiplayer](/ro-RO/manual/concepte/spatii-de-lucru/)
+- [Mobil, punți de chat și acces de la distanță](/ro-RO/manual/concepte/control-remote/)

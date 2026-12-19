@@ -1,98 +1,73 @@
 ---
-title: Přidejte repozitáře do pracovního prostoru
-description: Zaregistruj Git checkouty do pracovního prostoru, aby na nich mohli pracovat agenti.
+title: Přidejte repozitáře a prohledávejte kód
+description: Zaregistrujte Git repozitáře do pracovního prostoru, vyhledávejte symboly v grafu kódu a provádějte bezpečné strukturální refaktory.
 slug: cs-CZ/prirucka/navody/pridani-repozitaru
-sourceHash: e2236c34c9cea96f7bd54c47c23390221372ad4a
+sourceHash: fe987608390cf4f5d9df45310543149fca552c8d
 ---
 
-Přidání repozitáře ze složek serveru vyžaduje vlastníka serveru; odebrání repozitáře vyžaduje správce pracovního prostoru. Repozitáře jsou **vázané na pracovní prostor**: stejná kopie zaregistrovaná ve dvou pracovních prostorech se stane dvěma nezávislými repozitáři.
+Po registraci je repozitář dostupný prostorům, agentům, revizím PR a grafu kódu. Repozitáře patří jednomu pracovnímu prostoru — registrace stejné složky ve dvou pracovních prostorech vytvoří dvě nezávislé kopie.
 
-## Než začneš
+## Přidání repozitáře
 
-Složku zaregistruješ jen tehdy, když platí všechny tři podmínky:
+Každá složka musí být na počítači serveru (uvnitř `--repo-roots`, výchozím je domovský adresář uživatele serveru), musí být **Git work tree** a musí mít vzdálený **`origin`** ukazující na `github.com`, `gitlab.com` nebo `bitbucket.org`.
 
-1. Leží uvnitř **git work tree**.
-2. Ten work tree má remote **`origin`**.
-3. Remote `origin` míří na **podporovanou forge**: github.com, gitlab.com nebo bitbucket.org.
+1. Otevřete **Nastavení → Pracovní prostor → Repozitáře** a klikněte na **Přidat repozitář**.
+2. Procházejte složky serveru (checkouty jsou označeny), zaškrtněte jeden nebo více repozitářů a zaregistrujte je najednou.
+3. Přetažením řádků nastavte pořadí zobrazení použité v celé aplikaci.
 
-Všechno ostatní se při registraci odmítne s výslovnou zprávou: „Folder is not inside a git work tree.“, „No `origin` remote configured for this repository.“ nebo „The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).“. Režim jen pro místní složku není.
+Registrace automaticky spustí indexaci kódu. Kdykoli můžete na řádku kliknout na **Indexovat kód** a znovu indexovat.
 
-Složka musí navíc ležet na stroji, kde běží `cc_server`, uvnitř jednoho z adresářů `--repo-roots` toho serveru. Výchozí seznam povolených je domovský adresář uživatele serveru a procházení nad kořen se odmítne. Procházení složek serveru se nabízí jen [vlastníkovi serveru](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru), protože vypisuje soubory vlastního stroje. Ostatní na místě, kde by bylo tlačítko **Přidat repozitář**, uvidí hlášku „Repozitáře ze složek serveru přidává vlastník serveru.“
+:::note[Kdo může propojovat a odebírat repozitáře]
+Propojení složek mimo vlastní úložiště pracovního prostoru vyžaduje **vlastníka serveru**; správci pracovního prostoru mohou propojit složky v úložišti pracovního prostoru a odebírat repozitáře (smaže se index, granty a uložené automatizační tokeny, soubory na disku zůstanou nedotčeny). Čtení kódu vyžaduje jak oprávnění pracovního prostoru *a* přístup k hostiteli kódu pod vaším vlastním účtem. Viz [Oprávnění, role a SSO](/cs-CZ/prirucka/koncepty/autorizace/).
+:::
 
-Kde smí checkout ležet, závisí na tom, kdo ho propojí:
+<details>
+<summary>Importované složky, opětovné propojení a časté chyby</summary>
 
-- **Uvnitř vlastního úložiště pracovního prostoru** na serveru: kterýkoli správce pracovního prostoru.
-- **Kdekoli jinde na disku serveru**: jen [vlastník serveru](/cs-CZ/prirucka/koncepty/autorizace/#vlastník-serveru), protože jen on smí ukázat serveru na soubory stroje. Kdo jiný, uvidí hlášku „Propojit složku mimo úložiště tohoto pracovního prostoru může jen vlastník serveru.“
-- **Datová složka serveru**, nebo cokoli uvnitř ní: nikdy.
+- **Nepotvrzené externí složky:** importované pracovní prostory zobrazují pro vlastníka serveru tlačítka **Potvrdit** / **Potvrdit vše**, než se tyto složky otevřou nebo zaindexují.
+- **Přejmenované nebo převedené repozitáře:** propojení sledují trvalé ID hostitele kódu a aktualizují se automaticky. Pokud byl repozitář smazán a nahrazen jiným, provoz se zastaví, dokud správce neklikne na **Znovu propojit**.
+- **„Na této cestě nic neexistuje“** / **„Tuto složku nelze použít“**: přesuňte nebo obnovte složku, nebo ji odeberte a znovu přidejte.
+- **„Nepodařilo se ověřit váš přístup k hostiteli kódu“**: dočasné selhání hostitele kódu; zkuste to za chvíli znovu.
 
-`origin` checkoutu musí být repozitář, který propojuješ. Složka, jejíž `origin` jmenuje jiný repozitář, se odmítne hláškou „Origin této složky je jiný repozitář.“
+</details>
 
-K forge repozitáře se také musíš přihlásit a tvůj vlastní účet ho musí vidět.
+## Vyhledávání v kódu pomocí grafu kódu
 
-## Zaregistruj checkout
+Graf kódu rozebírá symboly a volání napříč **20 jazyky** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB a Ada), přičemž přeskakuje soubory `.gitignore` a generovaný Dart. Model pro vkládání nainstalujte v **Nastavení → Server → Údržba → Sémantické vyhledávání**, aby bylo možné hledat podle významu (jinak je vyhledávání pouze podle klíčových slov).
 
-1. Otevři **Nastavení → Pracovní prostor → Repozitáře**.
-2. Klikněte na **Přidat repozitář**. Dialog prochází souborový systém **serveru**, ne ten váš.
-3. Pohybuj se v nakonfigurovaných kořenech serveru. Složky, které jsou git checkouty, mají příznak.
-4. Zaškrtni jich, kolik chceš. Výběr se drží i při přechodu mezi složkami, takže checkouty posbíráš z několika míst.
-5. Zaregistruj je najednou.
+Tyto nástroje spustíte tak, že požádáte agenta:
 
-Jedna neúspěšná volba nikdy nezahodí zbytek dávky; každá odmítnutá cesta ukáže vlastní chybu.
+| Nástroj | Co dělá |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Vyhledá symboly pomocí hledání `hybrid` (výchozí), `keyword` nebo `semantic` |
+| `code_symbol(workspace_id, repo_id, name)` | Vyhledá přesný název symbolu |
+| `code_callers(workspace_id, symbol_id, limit?)` | Vypíše symboly, které volají tento symbol |
+| `code_callees(workspace_id, symbol_id, limit?)` | Vypíše symboly, na kterých tento symbol závisí |
+| `code_impact(workspace_id, symbol_id, depth?)` | Zobrazí vše, co je ovlivněno změnou symbolu (`depth` 1–6, výchozí 2) |
 
-Registrace kopie spustí její indexování pro graf kódu. Tlačítko **Indexovat kód** na každém řádku znovu spustí indexer, během běhu s ukazatelem průběhu a ovládáním zrušení. Viz [Vyhledávání v kódu pomocí grafu kódu](/cs-CZ/prirucka/navody/hledani-kodu/).
+Kopie každého prostoru se indexuje odděleně na pozadí a výsledky ze smazaných souborů se automaticky odfiltrují.
 
-Přetažením úchytu řádku změníte pořadí; každý seznam repozitářů v aplikaci se podle něj řadí.
+## Strukturální refaktorování (`ast_grep` a `ast_edit`)
 
-## Složky, které server zatím nepoužije
+Pro rozsáhlé codemody nebo migrace API agenti porovnávají kód podle tvaru syntaxe, nikoli podle textu (ignorují řetězce a komentáře), a to ve stejných 20 jazycích:
 
-Repozitář, jehož složka je mimo úložiště pracovního prostoru a kterou nepropojil vlastník serveru, třeba repozitář v importovaném pracovním prostoru, ukáže pod svým řádkem hlášku „Tato složka je mimo úložiště pracovního prostoru. Potvrďte, že tento server ji smí používat.“ Dokud ji vlastník serveru nepotvrdí na řádku tlačítkem **Potvrdit** (nebo **Potvrdit vše** nad seznamem), zůstane v seznamu, ale neotevře se, nepřipraví ani neindexuje. Stejně se postupuje, když symbolický odkaz přesunul kopii jinam. Nejste-li vlastník, požádejte ho.
+1. **Nejprve hledejte:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` odpovídá jednomu uzlu AST (opakované názvy musí odpovídat totožnému kódu).
+   - `$$$NAME` odpovídá řadě sourozeneckých uzlů (argumentů nebo příkazů).
+   - `$_` anonymně odpovídá čemukoli.
+2. **Připravte přepis:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` vrátí návrh s `edit_id` a dotčenými soubory, aniž by upravil disk.
+3. **Přijměte nebo zahoďte:** `resolve(edit_id: "edit_1", action: "accept")` (vše, nebo nic — pokud se od přípravy změnil jakýkoli soubor, celá úprava se odmítne a musí se spustit znovu).
+4. **Ověřte kompilátorem:** `lsp(action: "diagnostics", file: "*")` spustí kontrolu projektu (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Oprav odkaz na GitHub
-
-Ikona odkazu na řádku upravuje vlastníka na GitHubu a název repozitáře. Potřebujete ji zřídka: odkaz sleduje trvalé ID repozitáře na forge, takže přejmenování nebo převod se sleduje automaticky. Změnu toho, na který repozitář forge odkaz míří, vyžaduje správce pracovního prostoru, a ověřuje se proti forge jeho vlastním přihlášením.
-
-Když cesta později označí **jiný** repozitář (původní byl smazán a znovu vytvořen, nebo přesunut a nahrazen jiným), Control Center mu nic neposílá: žádné tokeny, pushe, komentáře ani požadavky, včetně vašich vlastních revizí a sloučení. Řádek a pull requesty repozitáře ukazují „_repo_ nyní ukazuje na jiný repozitář“, dokud správce pracovního prostoru neklikne na **Znovu propojit**.
-
-## Kdo může otevřít kód
-
-Samotný grant repozitáře neotevírá jeho soubory. Aby člen otevřel soubory, diffy, hledání nebo terminál k němu, potřebuje grant Control Center a jeho vlastní přihlášení k forge musí repozitář číst. Správci pracovního prostoru výjimku nemají; vlastník serveru ano. Viz [Kód sleduje forge](/cs-CZ/prirucka/koncepty/autorizace/#kód-se-řídí-hostitelem-kódu).
-
-Stejné pravidlo rozhoduje, kdo může otevřít prostor, který repozitář používá. Viz [Prostory sledují své repozitáře](/cs-CZ/prirucka/koncepty/autorizace/#prostory-se-řídí-svými-repozitáři). Chcete-li členovi přidělit repozitáře, viz [Pozvání a správa členů](/cs-CZ/prirucka/navody/sprava-clenu/).
-
-## Odeber repozitář
-
-1. Otevři **Nastavení → Pracovní prostor → Repozitáře**.
-2. Klikni na ikonu koše na řádku.
-3. Potvrď „Odebrat repozitář z pracovního prostoru?“
-
-Kopie na disku zůstane nedotčena. Odebrání repozitáře vyžaduje správce pracovního prostoru. Smaže index kódu repozitáře, přidělení každého člena k němu a přihlašovací údaje forge uložené pro něj, například automatizační token GitLabu nebo Bitbucketu. Stejná kopie zaregistrovaná v jiném pracovním prostoru zůstane nedotčena.
-
-## Řešení problémů
-
-### Mám grant, ale repozitář říká, že můj účet ho nemůže číst
-
-Tvůj vlastní účet u forge repozitář číst nemůže, takže Control Center jeho kód před tebou skrývá, i když ti pracovní prostor grant dal. Přihlas se k forge v **Nastavení → Vy → Profil → Hostování kódu**, pokud jsi to ještě neudělal, nebo požádej vlastníka repozitáře na forge o přístup. Repozitář se otevře, jakmile tvůj účet u forge může číst.
-
-### „Na této cestě na serveru už nic neexistuje“
-
-Složka byla na stroji serveru přesunuta nebo smazána. Vrať ji na místo, nebo ať správce pracovního prostoru repozitář odebere tlačítkem **Odebrat** v oznámení a přidá ho znovu z aktuální složky.
-
-### „Tuto složku nelze použít jako repozitář“
-
-Uložená složka je datová složka serveru, něco uvnitř ní, nebo samotná složka úložiště pracovního prostoru. Žádná z nich nemůže být repozitář. Správce pracovního prostoru ji odebere tlačítkem **Odebrat** v oznámení a pak přidá repozitář znovu ze skutečné složky checkoutu.
-
-### „Váš přístup k hostování kódu se nepodařilo ověřit“
-
-Control Center nemohl kontaktovat forge, aby ověřil, že tvůj účet repozitář může číst, takže raději odmítl, než aby hádal. Zkus to za chvíli znovu.
+Pro přejmenování symbolů s ohledem na odkazy použijte `lsp_rename`, pro prosté řetězce nebo názvy souborů `search`/`search_files` a pro rozsah dopadu `code_impact`.
 
 ## Související návody
 
-- [Hledejte kód v grafu kódu](/cs-CZ/prirucka/navody/hledani-kodu/)
-- [Pozvání a správa členů](/cs-CZ/prirucka/navody/sprava-clenu/)
-- [Spouštějte agenty paralelně](/cs-CZ/prirucka/navody/paralelni-agenti/)
-- [Nastavte integraci GitHub](/cs-CZ/prirucka/navody/integrace-github/)
-- [Váš první pracovní prostor](/cs-CZ/prirucka/tutorialy/prvni-pracovni-prostor/)
+- [Členové a přístup do pracovního prostoru](/cs-CZ/prirucka/navody/sprava-clenu/)
+- [Spouštějte agenty paralelně a společně](/cs-CZ/prirucka/navody/paralelni-agenti/)
+- [Připojte klienty a servery MCP](/cs-CZ/prirucka/navody/mcp-server/)
 
 ## Související koncepty
 
-- [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/)
+- [Paměť a inteligence kódu](/cs-CZ/prirucka/koncepty/pamet-a-znalosti/)
+- [Pracovní prostory a společná práce](/cs-CZ/prirucka/koncepty/pracovni-prostory/)

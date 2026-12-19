@@ -1,71 +1,58 @@
 ---
-title: Viết tài liệu và canvas
-description: Tạo tài liệu Markdown và bảng canvas, lồng và chia sẻ chúng, khôi phục một phiên bản trước và giao một tài liệu cho agent.
+title: Tài liệu và canvas
+description: Viết tài liệu Markdown, phác thảo trên canvas bảng trắng, sắp xếp trang con, chia sẻ với người hoặc agent, và khôi phục lịch sử.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/tai-lieu
-sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+sourceHash: 497ca77ab73e7fc3459e03b0bce515ed64b5480f
 ---
 
-**Tài liệu** trong thanh bên chứa các tài liệu văn bản và bảng canvas của không gian làm việc. Một tài liệu chỉ riêng bạn thấy cho đến khi bạn chia sẻ nó, và quản trị viên không gian làm việc cũng không thể mở nó. Tài liệu có trong ứng dụng desktop và web.
+Dùng **Tài liệu** trong thanh bên để viết đặc tả, ghi chú và kế hoạch bằng Markdown, hoặc phác thảo kiến trúc và luồng trên **canvas** dạng bảng trắng. Tài liệu có sẵn trong ứng dụng desktop và web.
 
-## Tạo tài liệu
+Tài liệu mới ban đầu chỉ riêng tư với bạn (ngay cả quản trị viên không gian làm việc cũng không mở được) cho đến khi bạn chia sẻ chúng.
+
+## Tạo tài liệu hoặc canvas
 
 1. Mở **Tài liệu** trong thanh bên.
 2. Nhấp **Mới** và chọn **Tài liệu mới** hoặc **Bảng vẽ mới**.
-3. Nhấp vào tiêu đề để đổi tên, và biểu tượng bên cạnh để chọn một biểu tượng hoặc emoji.
+3. Nhấp vào tiêu đề để đổi tên, và biểu tượng bên cạnh để chọn biểu tượng hoặc emoji.
 
-Thay đổi được lưu khi bạn gõ. Khi người khác thay đổi cùng tài liệu đúng lúc đó, bạn chọn giữa **Giữ phiên bản của tôi** và **Tải phiên bản mới nhất**.
-
-Các tab của trung tâm là **Gần đây**, **Tài liệu của tôi** và **Được chia sẻ với tôi**. Tìm kiếm khớp với tiêu đề và nội dung. **Pin to Documents** trong menu `…` của tài liệu giữ nó ở đầu trung tâm cho bạn; **Favorite** đánh dấu sao cho nó.
+Thay đổi được lưu tự động. Nếu hai người cùng chỉnh sửa vào cùng một thời điểm, hãy chọn **Giữ phiên bản của tôi** hoặc **Tải phiên bản mới nhất**. Duyệt qua **Gần đây**, **Tài liệu của tôi**, và **Được chia sẻ với tôi**, hoặc dùng **Pin to Documents** và **Favorite** từ menu `…`.
 
 ## Viết tài liệu văn bản
 
-- Chuyển giữa **Sửa**, **Chia** và **Xem trước** trên thanh công cụ.
-- Gõ `/` để có tiêu đề, danh sách, danh sách kiểm, khối mã, trích dẫn, callout, bảng và đường kẻ phân cách.
-- Thêm ảnh bằng **Insert image**, bằng cách thả một tệp vào trình soạn thảo hoặc, trong ứng dụng desktop, bằng cách dán.
+- Chuyển đổi giữa **Sửa**, **Chia**, và **Xem trước** trên thanh công cụ.
+- Gõ `/` để chèn tiêu đề, danh sách, danh sách kiểm tra, khối code, trích dẫn, callout, bảng và đường kẻ ngang.
+- Thêm ảnh bằng **Insert image**, kéo và thả, hoặc dán (trên desktop).
 
-## Vẽ trên canvas
+## Phác thảo trên canvas
 
-Canvas là một bảng trắng với hình, mũi tên, đường thẳng, văn bản, nét vẽ tự do và ảnh. Chọn các phần tử để tạo kiểu, căn chỉnh, nhóm, khóa hoặc liên kết chúng.
+Canvas hỗ trợ hình khối, mũi tên, đường thẳng, văn bản, vẽ tự do, màu (**Kiểu tô**), nhóm, căn chỉnh, khóa và liên kết.
 
-Để xuất một bảng, mở menu `…` → **Download** và chọn **Export PNG (.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** hoặc **Download Markdraw (.markdraw)**. Một tài liệu văn bản được tải xuống dưới dạng Markdown.
+- Thả ảnh, video hoặc PDF (tối đa 24 MB) trực tiếp lên bảng. Video phát ngay trong trang và PDF phân trang tại chỗ.
+- Dùng **Nhúng** để đóng khung một trang web trực tiếp.
+- Xuất từ `…` → **Tải xuống** dưới dạng **PNG**, **SVG**, **PDF**, hoặc **JSON Canvas** (`.canvas`). Tài liệu văn bản xuất dưới dạng Markdown.
 
-## Sắp xếp các trang
+## Sắp xếp, khôi phục và xóa
 
-- **Add page** dưới tiêu đề của một tài liệu, hoặc **Add document page** trong menu `…` của nó, tạo một trang con. Các trang có thể lồng tới 16 cấp.
-- **Move to** đặt một tài liệu bên dưới một tài liệu khác, hoặc trả về **My documents (top level)**. **Remove from parent document** làm việc sau trong một bước.
-- **Nhân bản** sao chép một tài liệu.
+- **Trang con:** nhấp **Add page** dưới một tiêu đề (hoặc **Add document page** trong `…`) để lồng tối đa 16 cấp. Trang con kế thừa quyền xem và sửa từ trang cha; việc chia sẻ và xóa vẫn thuộc về chủ sở hữu riêng của chúng.
+- **Di chuyển & nhân bản:** dùng **Move to** (hoặc **Remove from parent document**) và **Nhân bản**.
+- **Lịch sử phiên bản:** mở `…` → **Show document history**, xem trước bất kỳ bản sửa đổi nào, và nhấp **Restore revision** (lưu thành một bản sửa đổi mới, không mất gì cả).
+- **Xóa & khôi phục:** **Xóa** chuyển tài liệu vào **Đã xóa gần đây** (truy cập được từ menu trung tâm). Khôi phục ở đó hoặc **Xóa vĩnh viễn**.
 
-Trang con có thể được mở và chỉnh sửa bởi tất cả những ai có thể mở và chỉnh sửa trang cha của nó. Việc chia sẻ và xóa nó vẫn thuộc về chủ sở hữu riêng của nó.
-
-## Khôi phục phiên bản trước
-
-1. Mở menu `…` → **Show document history**.
-2. Chọn một bản sửa đổi để xem trước, cùng với người đã thực hiện nó.
-3. Nhấp **Restore revision**. Nội dung cũ được đưa trở lại dưới dạng một bản sửa đổi mới, nên không có gì bị mất. Bạn cần quyền chỉnh sửa.
-
-## Chia sẻ tài liệu
+## Chia sẻ với đồng đội và agent
 
 1. Nhấp **Chia sẻ** trên tài liệu.
-2. Chọn một người, một agent hoặc một nhóm, chọn **Người xem**, **Trình soạn thảo** hoặc **Người phụ trách**, rồi thêm họ. Một nhóm có thể là người xem hoặc trình soạn thảo, không thể là người phụ trách.
-3. Để mở cho mọi người, bật **Workspace members** và chọn xem hoặc chỉnh sửa. Các agent của không gian làm việc cũng được bao gồm.
+2. Thêm một người, agent, hoặc nhóm làm **Người xem**, **Trình soạn thảo**, hoặc **Người phụ trách** (nhóm có thể là Người xem hoặc Trình soạn thảo).
+3. Hoặc bật **Workspace members** (bao gồm các agent của không gian làm việc) để cấp quyền xem hoặc sửa.
 
-Chỉ người phụ trách mới chia sẻ, di chuyển hoặc xóa một tài liệu, và người phụ trách cuối cùng không thể bị gỡ bỏ. **Sao chép liên kết** sao chép một liên kết mở tài liệu cho bất kỳ ai có quyền truy cập. Về những gì mỗi vai trò được phép, xem [Chia sẻ tài liệu, thư mục và không gian](/vi-VN/so-tay/khai-niem/uy-quyen/#chia-sẻ-tài-liệu-thư-mục-và-space).
+Dùng **Sao chép liên kết** để chia sẻ đường dẫn trực tiếp. Chỉ chủ sở hữu mới chia sẻ, di chuyển hoặc xóa tài liệu, và không thể xóa chủ sở hữu cuối cùng.
 
-## Xóa và khôi phục tài liệu
-
-**Xóa** trong menu `…` chuyển một tài liệu vào **Đã xóa gần đây**, mục bạn mở từ menu của trung tâm (**View recently deleted documents**). Chủ sở hữu của nó có thể **Khôi phục** từ đó, hoặc **Xóa vĩnh viễn**, thao tác này cũng xóa lịch sử và không thể hoàn tác. Một trang con đã khôi phục mà trang cha không còn sẽ trở về cấp cao nhất.
-
-## Giao tài liệu cho một agent
-
-Gõ `@` trong ô soạn và chọn một tài liệu để đính kèm vào tin nhắn của bạn. Agent nhận văn bản của nó; một canvas được gửi dưới dạng hình ảnh tới một agent có mô hình đọc được ảnh, và dưới dạng nguồn của nó nếu không.
-
-Agent cũng có thể liệt kê, đọc, tạo, chỉnh sửa và xóa tài liệu, nhưng chỉ những tài liệu được chia sẻ với chúng. Tài liệu do một agent tạo ra thuộc về chính nó và người đã bắt đầu lần chạy. Xem [Công cụ tài liệu](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/#công-cụ-tài-liệu).
+Để đưa tài liệu cho agent trong cuộc trò chuyện, gõ `@` trong ô soạn và đính kèm nó. Tài liệu văn bản truyền Markdown; canvas truyền ảnh nếu mô hình của agent đọc được ảnh, hoặc mã nguồn thô nếu không. Agent cũng có thể đọc, tạo, sửa và xóa các tài liệu được chia sẻ với chúng (xem [MCP và công cụ agent tích hợp sẵn](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/#kỹ-năng-kế-hoạch-artifact-và-tài-liệu)).
 
 ## Hướng dẫn liên quan
 
-- [Dùng space](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
-- [Chat với một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent/)
+- [Space và hội thoại](/vi-VN/so-tay/huong-dan-thuc-hanh/space/)
+- [Kỹ năng và bộ nhớ không gian làm việc](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-skill/)
 
 ## Khái niệm liên quan
 
-- [Ủy quyền](/vi-VN/so-tay/khai-niem/uy-quyen/)
+- [Quyền, vai trò và SSO](/vi-VN/so-tay/khai-niem/uy-quyen/)

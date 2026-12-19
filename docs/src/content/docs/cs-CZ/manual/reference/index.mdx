@@ -1,38 +1,27 @@
 ---
 title: Referenční příručka
-description: Úplné, faktické katalogy — trasy, nástroje, události, zkratky, enumy a pojmy.
+description: Stručné přehledy pro příkazy, zkratky, trasy, nástroje, konfiguraci, přepínače CLI, sandboxy, Connect, analytiku a pojmy.
 slug: cs-CZ/prirucka/referencni-prirucka
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-Referenční stránky popisují, **co tam je**, úplně a bez komentáře. Použij
-je k dohledání, když už víš, co hledáš: přesný název nástroje,
-druh kroku, přechod stavu, trasu, zkratku.
+Tyto stránky slouží k vyhledání přesného příkazu, přepínače, názvu nástroje, události, trasy nebo limitu. Vysvětlení najdete v [Koncepty](/cs-CZ/prirucka/koncepty/), postupy v [Návodech](/cs-CZ/prirucka/navody/).
 
-## Plocha produktu
+## Rychlé vyhledávání
 
-- [Nástroje MCP](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/) — každý nástroj, který server MCP registruje, podle rodiny
-- [Vestavěné nástroje agentů](/cs-CZ/prirucka/referencni-prirucka/nastroje-agentu/): nástroje, které vestavěný harness dává agentovi, se všemi operacemi a jejich argumenty
-- [Slash příkazy](/cs-CZ/prirucka/referencni-prirucka/slash-prikazy/) — vestavěné příkazy composeru, `/skill:` a uživatelské příkazy
-- [Mapa tras](/cs-CZ/prirucka/referencni-prirucka/mapa-tras/) — každá obrazovka a URL, která na ni vede
-- [Klávesové zkratky](/cs-CZ/prirucka/referencni-prirucka/klavesove-zkratky/) — úplný registr klávesových zkratek
-- [Doménové události](/cs-CZ/prirucka/referencni-prirucka/domenove-udalosti/) — události, které mohou spustit pipeline, a co každá nese
-- [Stanice](/cs-CZ/prirucka/referencni-prirucka/stanice/) — každá plocha stanice, sloveso akce, stav životního cyklu, port a výchozí hodnota
-- [Definice prostředí](/cs-CZ/prirucka/referencni-prirucka/prostredi/) — každé pole, druh komponenty, návratový kód a limit prostředí
+- [Slash příkazy, zkratky a trasy](/cs-CZ/prirucka/referencni-prirucka/slash-prikazy/) — příkazy composeru, klávesové zkratky, přístupnost a URL aplikace
+- [Slovník](/cs-CZ/prirucka/referencni-prirucka/slovnik/) — srozumitelné definice pojmů Control Center
 
-## Konfigurace
+## Nástroje a konfigurace
 
-- [Konfigurace agentů](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/) — každé pole agenta a co ho čte
-- [Typy kroků pipeline](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/) — druhy kroků, klíče těla, konfigurace a výsledky
-- [CLI `cc_server`](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/) — každý příznak, proměnná prostředí, podpříkaz a cesta datového adresáře
-- [Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/) — co Connect vidí, jeho režimy, identita instalace, pečetě a stavové kódy
-- [Záloha, export a import](/cs-CZ/prirucka/referencni-prirucka/zaloha/) — rozložení snímku, každá operace zálohy a přenosová trasa
-- [Backendy sandboxu](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/) — backendy pro spouštění a jejich dostupnost
-- [Konfigurace SSO](/cs-CZ/prirucka/referencni-prirucka/sso/) — endpointy, operace a chybové kódy
-- [Chatový most](/cs-CZ/prirucka/referencni-prirucka/chatovy-most/) — poskytovatelé, příkazy, přihlašovací údaje a operace
-- [Analytika používání](/cs-CZ/prirucka/referencni-prirucka/analytika-pouzivani/) — přepínač souhlasu, všechny události a vlastnosti a co se nikdy neodesílá
+- [Nástroje MCP a vestavěné nástroje agentů](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/) — úplný registr MCP a vestavěné nástroje agentů
+- [Konfigurace agenta a životní cyklus ticketu](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/) — pole agenta, `.agents/harness.json`, živé stavy a přechody ticketů
+- [Kroky pipeline a události domény](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/) — druhy uzlů, těla, podmínky, spouštěče a obsah událostí
+- [Prostředí a stanice](/cs-CZ/prirucka/referencni-prirucka/prostredi/) — schéma JSON prostředí, druhy komponent, proměnné, rozhraní stanic a porty
 
-## Modely
+## Server, bezpečnost a integrace
 
-- [Životní cyklus ticketu](/cs-CZ/prirucka/referencni-prirucka/zivotni-cyklus-ticketu/) — stavy, přechody a workflow engine
-- [Slovník](/cs-CZ/prirucka/referencni-prirucka/slovnik/) — doménová slovní zásoba používaná v celé příručce
+- [CLI `cc_server` a zálohy](/cs-CZ/prirucka/referencni-prirucka/cc-server-cli/) — přepínače CLI, proměnné prostředí, podpříkazy, rozložení dat a ověření záloh
+- [Sandboxy, SSO a chatový most](/cs-CZ/prirucka/referencni-prirucka/backendy-sandboxu/) — backendy OS sandboxu, endpointy a chyby SAML/OIDC/SCIM a oprávnění Slack aplikace
+- [Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/) — architektura Connect, konfigurační proměnné, pečetě a bezpečnostní události
+- [Analytika používání](/cs-CZ/prirucka/referencni-prirucka/analytika-pouzivani/) — přepínač souhlasu, události, vlastnosti a co se nikdy neodesílá

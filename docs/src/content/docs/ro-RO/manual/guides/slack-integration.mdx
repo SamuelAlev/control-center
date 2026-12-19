@@ -1,182 +1,86 @@
 ---
-title: Configurează integrarea Slack
-description: Conectează Slack la un spațiu de lucru Control Center, prin aplicația partajată Control Center sau printr-una proprie, ca membrii să poată dirija agenți din Slack.
+title: Slack și punțile de chat
+description: Conectează Slack fără URL public, leagă conturile membrilor, personalizează botul și dirijează agenți sau creează ciorne de tichete din fire.
 slug: ro-RO/manual/ghiduri-practice/integrare-slack
-sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
+sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
 ---
 
-Pentru o primă rulare ghidată, vezi [Conectează Slack la spațiul tău de lucru](/ro-RO/manual/tutoriale/prima-punte-de-chat/).
+Leagă un spațiu de lucru de **Slack** ca membrii echipei să poată menționa agenți cu `@`, să urmărească răspunsurile din fire și să creeze ciorne de tichete direct din Slack. Punțea se conectează *spre exterior* prin Socket Mode, deci serverul tău nu are nevoie de **URL public, tunel sau port deschis**.
 
-## Cerințe preliminare
+Necesită rolul `owner` sau `admin` în spațiul de lucru, plus permisiunea de a instala aplicații Slack.
 
-- Rolul `owner` sau `admin` în spațiul de lucru Control Center — conectarea unei aplicații de chat este o modificare a setărilor spațiului de lucru
-- Permisiunea de a crea și instala aplicații în spațiul de lucru Slack
-- Nimic accesibil public: serverul nu are nevoie de port de intrare, tunel sau domeniu
+## Opțiunea 1: aplicația Control Center partajată (cea mai rapidă)
 
-## Aplicație partajată sau aplicație proprie
+Disponibil când spațiul de lucru folosește **Control Center Connect** cu Slack activat.
 
-Un spațiu de lucru rulează pe exact una dintre acestea la un moment dat.
+1. Deschide **Setări → Spațiu de lucru → Integrări → Punți de chat**.
+2. Dă clic pe **Adaugă în Slack**, autentifică-te, alege spațiul tău de lucru Slack și aprobă. (Prima instalare trebuie aprobată de un administrator sau proprietar Slack.)
+3. Introdu codul din browser în dialog, dacă ți se cere, sau lasă redirecționarea să se finalizeze.
 
-| Mod                                  | Are nevoie de                                                                                              | Primești                                                                                     |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **Aplicația partajată Control Center** | Aplicațiile de autentificare ale spațiului de lucru trec prin Control Center Connect (alegerea serverului din **Setări → Server → Autentificare unică**, sau cea a spațiului de lucru, din **Setări → Spațiu de lucru → Integrări**), iar Connect servește Slack | Un clic și o autentificare Slack. Nicio aplicație de creat, niciun token de lipit, nimic de rotit |
-| **Aplicația ta proprie**             | O aplicație Slack în spațiul tău de lucru Slack, creată într-unul dintre cele trei moduri de mai jos      | Propriul nume de bot, propriile descrieri și propria comandă slash, editabile din Control Center |
+*Notă:* fiecare spațiu de lucru Slack se conectează la un singur server Control Center în același timp. Aplicația partajată nu păstrează textul mesajelor la conectare (doar referințe), iar **Personalizează botul** nu este disponibil.
 
-Ca să treci de la un mod la altul, deconectează-te și conectează-te în celălalt mod.
+## Opțiunea 2: propria ta aplicație Slack
 
-### Adaugă aplicația partajată Control Center
+Folosește propria aplicație ca să personalizezi numele botului, descrierile și comanda slash.
 
-1. Mergi la **Setări → Spațiu de lucru → Integrări** și derulează până la cardul **Punți de chat**
-2. În blocul Slack, găsește rândul **Adaugă Control Center în Slack** și apasă **Adaugă în Slack**
-3. Browserul deschide Slack. Autentifică-te cu Slack, alege spațiul de lucru Slack și aprobă instalarea
-4. Când browserul afișează un cod, introdu-l în dialogul pe care Control Center l-a lăsat deschis. Dacă browserul te trimite singur înapoi în aplicație, nu ai nimic de tastat
-5. O notificare numește spațiul de lucru Slack în care a fost adăugată aplicația, iar blocul Slack arată conexiunea ca rulând pe aplicația partajată Control Center
+1. Deschide **Setări → Spațiu de lucru → Integrări → Punți de chat** și alege **Creează aplicația pentru mine** (recomandat):
+   - **Ghidat (editabil din Control Center):** lipește un token de reîmprospătare a configurației aplicației (`xoxe-…`) de la [api.slack.com/apps](https://api.slack.com/apps), personalizează numele și comanda și dă clic pe **Creează aplicația**.
+   - **Creează în Slack (precompletat):** dă clic pe **Creează în Slack** ca să deschizi Slack cu scope-urile, evenimentele, Socket Mode și `/cc` precompletate.
+   - **Manual:** creează singur o aplicație cu Socket Mode activat (URL-uri de cerere goale), cu fila **App Home → Messages** scriibilă, comanda slash `/cc` și scope-urile și evenimentele din [Referința pentru sandbox, SSO și punțile de chat](/ro-RO/manual/referinta/backend-uri-sandbox/#punte-de-chat).
+2. În Slack, generează un **App-Level Token** (`xapp-…` cu `connections:write`) sub **Basic Information**, apoi **Install App** și copiază **Bot User OAuth Token** (`xoxb-…`).
+3. Dă clic pe **Connect Slack** (sau **Lipește datele de autentificare**), introdu `xoxb-…`, `xapp-…` și, opțional, `xoxe-…`, apoi dă clic pe **Conectează**.
 
-Doar un administrator al spațiului de lucru poate adăuga aplicația, iar prima dată când un spațiu de lucru Slack este conectat, persoana care aprobă în Slack trebuie să fie administrator sau proprietar al spațiului de lucru Slack. Rândul spune de ce nu poate porni atunci când aplicațiile de autentificare ale acestui spațiu de lucru sunt aplicații proprii în loc de Connect, când Connect-ul tău nu are nicio aplicație Slack sau când acest spațiu de lucru are deja conectată propria aplicație Slack.
+## Testează și invită botul
 
-Cum diferă de aplicația ta proprie:
+Așteaptă până când eticheta de stare arată **Live**, apoi în Slack:
 
-- Connect păstrează doar o referință la fiecare mesaj Slack, nu textul acestuia. Textul unei comenzi slash trece totuși prin Connect, motiv pentru care [`/cc ticket`](#ciorne-de-tichete-din-slack) doar creează ciorne
-- Numele botului, descrierile și comanda slash sunt ale aplicației partajate. Nu există **Personalizează botul**
-- Un spațiu de lucru Slack se conectează la un singur server Control Center o dată. Adăugarea aplicației de pe un al doilea server este refuzată cu „Acest spațiu de lucru Slack este deja conectat la alt server Control Center.” Deconecteaz-o de pe primul server înainte s-o muți
+1. Rulează `/invite @your-bot-name` într-un canal.
+2. Menționează `@your-bot-name` cu o sarcină (de ex. `@your-bot-name summarize the open PRs`).
+3. Apare un răspuns în firul Slack și se deschide un spațiu corespunzător în Control Center (cu **View in Control Center**).
 
-### Aplicația proprie: trei moduri de a o obține
+Răspunsurile din afara mesajelor directe declanșează botul doar la `@mentions` sau în firele pe care botul le deține deja.
 
-| Cale                 | Tu oferi                                       | Control Center face                                                                                                            |
-| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Ghidat**           | Un token de configurare a aplicației (`xoxe-…`) | Creează aplicația cu scope-urile, evenimentele, Socket Mode și comanda slash potrivite; îți înmânează cei doi pași pentru care Slack nu are API |
-| **Creează în Slack** | Nimic                                          | Deschide Slack cu aceeași configurație precompletată; alegi un spațiu de lucru și confirmi                                     |
-| **Manual**           | Tokenurile aplicației finalizate               | Le verifică și se conectează                                                                                                   |
+## Leagă-ți contul Slack
 
-Doar calea ghidată lasă aplicația editabilă din Control Center ([Personalizează botul de chat](/ro-RO/manual/ghiduri-practice/personalizeaza-botul-de-chat/)). Poți adăuga asta mai târziu reconectând cu un token de configurare a aplicației.
+Fiecare membru își leagă identitatea Slack o singură dată pe spațiu de lucru, ca acțiunile să ruleze în numele lui:
 
-## Opțiunea A: lasă Control Center să creeze aplicația
+- **Cu un cod:** deschide **Setări → Tu → Profil → Conturi de chat legate**, dă clic pe **Leagă-mi contul Slack**, trimite botului în mesaj direct codul de unică folosință din 6 caractere (expiră în **15 minute**) și dă clic pe **Confirmă** în dialog. (Funcționează doar în mesajele directe, pentru membrii Slack deplini.)
+- **Potrivire automată a e-mailului:** dacă e-mailul tău verificat din Control Center (setat prin SSO/SCIM sau confirmat de proprietarul serverului) se potrivește cu e-mailul tău Slack și ești deja membru al spațiului de lucru, legarea se face automat.
 
-1. Generează o pereche de tokenuri de configurare a aplicației la [api.slack.com/apps](https://api.slack.com/apps) și copiază tokenul de **reîmprospătare** (`xoxe-…`)
-2. În Control Center, mergi la **Setări → Spațiu de lucru → Integrări** și derulează până la cardul **Punți de chat**
-3. În blocul Slack, apasă **Creează aplicația pentru mine**
-4. Lipește tokenul, ajustează numele aplicației, numele botului, descrierile și comanda slash, apoi apasă **Creează aplicația**
-5. Urmează cei doi pași rămași afișați de dialog, fiecare sub forma unui link către Slack:
-   - **Basic Information → App-Level Tokens**: generează un token cu scope-ul `connections:write` (`xapp-…`)
-   - **Install App**: instalează-l în spațiul de lucru și copiază **Bot User OAuth Token** (`xoxb-…`)
-6. Apasă **Lipește datele de autentificare** și continuă cu [Conectare](#conectare)
-
-Tokenul de configurare se rotește la fiecare utilizare. Control Center stochează pe parcurs valoarea rotită, așa că nu mai trebuie să o lipești din nou.
-
-## Opțiunea B: creeaz-o în Slack, precompletată
-
-1. În Control Center, mergi la **Setări → Spațiu de lucru → Integrări** și derulează până la cardul **Punți de chat**
-2. În blocul Slack, apasă **Creează aplicația pentru mine**
-3. Ajustează numele aplicației, numele botului, descrierile și comanda slash — acestea călătoresc împreună cu linkul
-4. Apasă **Creează în Slack**. Browserul tău deschide pagina de creare a aplicației din Slack, cu configurația precompletată
-5. Alege spațiul de lucru Slack și confirmă
-6. Înapoi în Control Center, urmează cei doi pași rămași afișați de dialog:
-   - **Basic Information → App-Level Tokens**: generează un token cu scope-ul `connections:write` (`xapp-…`)
-   - **Install App**: instalează-l în spațiul de lucru și copiază **Bot User OAuth Token** (`xoxb-…`)
-7. Apasă **Lipește datele de autentificare** și continuă cu [Conectare](#conectare)
-
-## Opțiunea C: construiește singur aplicația
-
-Creează o aplicație la [api.slack.com/apps](https://api.slack.com/apps) și configureaz-o cu:
-
-- **Socket Mode** activat și toate URL-urile de cerere goale
-- Scopurile token-ului de bot și evenimentele de bot listate în [Cerințele aplicației Slack](/ro-RO/manual/referinta/punte-de-chat/#cerințe-pentru-aplicația-slack). Fără `message.channels` și `message.groups`, răspunsurile dintr-un fir legat de punte nu ajung niciodată
-- O comandă slash, `/cc` implicit (orice nume funcționează)
-- **App Home**: fila Messages activată și cu scriere permisă, ca membrii să poată trimite mesaje directe botului
-- Un token la nivel de aplicație cu `connections:write`, apoi instalează aplicația și copiază tokenul OAuth de utilizator bot
-
-## Conectare
-
-Așa ajung tokenurile aplicației tale proprii la Control Center. Aplicația partajată nu are nevoie de nimic din toate acestea.
-
-1. Mergi la **Setări → Spațiu de lucru → Integrări** și derulează până la cardul **Punți de chat**
-2. În blocul Slack, apasă **Conectează Slack**
-3. Completează câmpurile:
-
-| Câmp                                                            | Valoare  | Unde se află în Slack                                      |
-| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Token bot**                                  | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token                 |
-| **Token la nivel de aplicație**                                 | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **Token de configurare a aplicației (opțional)** | `xoxe-…` | Perechea de tokenuri de configurare a aplicației de pe api.slack.com/apps |
-
-4. Apasă **Conectează**
-
-Control Center verifică tokenul de bot la Slack înainte de a stoca ceva, așa că o greșeală de tastare este raportată imediat. Un token la nivel de aplicație greșit apare o clipă mai târziu ca eroare de conexiune pe același rând.
-
-Conectarea reactivează și fiecare fir Slack legat de punte înainte, așa că o reconectare continuă conversațiile existente.
-
-## Verificare
-
-Rândul Slack afișează o etichetă de stare: **Live**, **Se conectează…**, **Eroare de conexiune** (cu eroarea proprie a Slack alături) sau **Neconectat**. Pentru o verificare de la un capăt la altul:
-
-1. În Slack, invită botul într-un canal: `/invite @your-bot-name`
-2. Menționează-l cu o cerere
-3. Apare un răspuns în firul Slack și apare un spațiu corespunzător în Control Center
-
-Fiecare membru care vrea să folosească puntea își leagă apoi propriul cont — vezi [Leagă contul tău Slack](/ro-RO/manual/ghiduri-practice/leaga-cont-de-chat/).
-
-O primă mențiune într-un canal creează conversația și clonează repo-urile cu care lucrează agentul, ceea ce poate dura un timp la un repo mare. Cardul de deasupra răspunsului arată fiecare pas al configurării, apoi **View in Control Center** deschide conversația în aplicația desktop.
+Administratorii gestionează lista de membri și pot dezlega pe oricine din **Setări → Spațiu de lucru → Integrări → Punți de chat → Conturi legate**.
 
 ## Ciorne de tichete din Slack
 
-Orice membru legat cu un rol de scriere poate propune un tichet din Slack:
+Orice membru legat cu un rol de scriere poate rula:
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Textul dinaintea `|` este titlul, textul de după el descrierea. Botul răspunde că a creat o ciornă a tichetului. Nu se creează încă nimic: ciorna te așteaptă în **Setări → Tu → Profil → Ciorne de tichete din chat**, unde poți corecta titlul și descrierea, apoi apeși **Creează tichet** sau **Renunță**.
+Aceasta creează o **ciornă** privată care așteaptă sub **Setări → Tu → Profil → Ciorne de tichete din chat** (dă clic pe **Creează tichet** sau **Renunță**). Ciornele expiră după 1 zi sau la repornirea serverului.
 
-- Doar membrul care a rulat comanda vede ciorna
-- O ciornă pe care o lași este eliminată după o zi, iar o repornire a serverului elimină toate ciornele
+## Personalizează botul, rotește token-urile sau deconectează integrarea
 
-## Rotește un token
+- **Personalizează botul** (doar aplicația proprie, cu token `xoxe-…`): editează numele aplicației (1–35), numele botului (1–80), descrierea scurtă (≤140), introducerea mesajului direct (≤300), comanda slash (`a–z 0–9 _ -`, ≤32) și comutatorul pentru mesajele directe. Dacă se schimbă permisiunile, dă clic pe **Reinstalează aplicația** atunci când ți se cere.
+- **Rotește token-urile:** deschide dialogul de conectare și lipește noile valori `xoxb-…` / `xapp-…`.
+- **Deconectează:** dă clic pe **Deconectează** (doar administratorii). Firele existente din punte și conturile legate rămân după reconectare.
 
-Asta se aplică aplicației tale. Lipește din nou valoarea nouă în dialogul de conectare și apasă **Conectează**. Cele două tokenuri obligatorii trebuie să fie prezente la fiecare conectare; tokenul opțional de configurare a aplicației își păstrează valoarea stocată când lași caseta goală.
+<details>
+<summary>Depanare</summary>
 
-## Deconectare
+- **`Connection error`:** verifică `invalid_auth` / `token_revoked` (lipește din nou token-urile) sau `missing_scope` (adaugă scope-ul, reinstalează în Slack, reconectează).
+- **Botul ignoră menționările:** confirmă `/invite @bot`, că respectivul cont este legat, că rolul este `member` sau superior (nu `viewer` sau `guest`) și că spațiul de lucru are cel puțin un agent.
+- **Răspunsuri întregi în loc de streaming:** API-ul de streaming al Slack necesită Agents & AI Apps pe un plan plătit. Mesajele de peste 40.000 de caractere se trunchiază la 39.000, cu un link către transcriptul complet.
 
-Apasă **Deconectează** pe rândul Slack (doar administratorii). Conexiunea se închide și credențialele sunt uitate. Pentru aplicația partajată, Control Center dezinstalează și botul din spațiul de lucru Slack și îl eliberează ca să se conecteze la alt server.
-
-Firele legate de punte și conturile conectate se păstrează: reconectarea aceleiași aplicații restabilește fiecare fir Slack legat de punte.
-
-## Depanare
-
-### Rândul spune „Eroare de conexiune”
-
-Citește eroarea afișată lângă etichetă. O credențială respinsă (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) oprește puntea până când lipești din nou tokenurile în dialogul de conectare.
-
-O eroare `missing_scope` înseamnă că aplicația este instalată cu mai puține scope-uri decât are nevoie puntea. Adaugă scope-ul lipsă, reinstalează aplicația în Slack, apoi reconectează.
-
-### Botul nu răspunde la o mențiune
-
-- **Este botul în canal?** Slack livrează mesajele de canal doar aplicațiilor care sunt membre. Rulează `/invite @your-bot-name`
-- **Ești legat?** Un membru nelegat primește un răspuns în acel fir Slack, care explică cum să se lege. Vezi [Leagă contul tău Slack](/ro-RO/manual/ghiduri-practice/leaga-cont-de-chat/)
-- **Ești membru al spațiului de lucru cu un rol de scriere?** Unui `viewer` sau `guest` i se spune că rolul lui este doar de citire.
-- **Are spațiul de lucru vreun agent?** O conversație nouă trezește agentul CEO al spațiului de lucru sau primul agent al acestuia. Fără agenți, mesajul este stocat, dar nu are cine să răspundă la el
-
-### Răspunde într-un canal, dar ignoră mesajele simple
-
-Este intenționat. În afara unui mesaj direct, puntea acționează doar asupra unui mesaj care menționează botul sau a unui răspuns într-un fir Slack pe care îl deține deja.
-
-### Răspunsurile sosesc ca un singur mesaj mare, în loc să fie transmise în flux
-
-Rândul spune „Streamingul live este oprit pentru această aplicație Slack — răspunsurile sosesc ca un singur mesaj.” Răspunsurile în streaming ale Slack au nevoie de funcția Agents & AI Apps pe un plan plătit; când Slack o refuză, puntea postează răspunsuri întregi pentru tot restul vieții acelei conexiuni. Același lucru se aplică și cardului de sarcină de deasupra răspunsului. Transcriptul complet este mereu în Control Center.
-
-### „Control Center are nevoie de un token de configurare a aplicației ca să editeze botul”
-
-Rândul **Personalizează botul** este dezactivat pentru că această conexiune nu are un token de configurare a aplicației, ceea ce este normal pentru o aplicație creată manual sau prin **Creează în Slack**. Generează o pereche de tokenuri pe api.slack.com/apps și reconectează cu tokenul completat.
-
-### Un răspuns lung este trunchiat
-
-Slack plafonează un singur mesaj la 40.000 de caractere, așa că puntea trunchiază la 39.000 și adaugă o trimitere la Control Center. Textul complet este mereu în transcriptul spațiului.
+</details>
 
 ## Ghiduri conexe
 
-- [Leagă contul tău Slack](/ro-RO/manual/ghiduri-practice/leaga-cont-de-chat/)
-- [Personalizează botul de chat](/ro-RO/manual/ghiduri-practice/personalizeaza-botul-de-chat/)
-- [Punte de chat](/ro-RO/manual/referinta/punte-de-chat/)
+- [Tichete și proiecte](/ro-RO/manual/ghiduri-practice/gestioneaza-tichete/)
+- [Spații și conversații](/ro-RO/manual/ghiduri-practice/spatii/)
+- [Membri și accesul la spațiul de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/)
 
 ## Concepte conexe
 
-- [Punți de chat](/ro-RO/manual/concepte/punti-de-chat/)
+- [Mobil, punți de chat și acces de la distanță](/ro-RO/manual/concepte/control-remote/)
+- [Referința pentru sandbox, SSO și punțile de chat](/ro-RO/manual/referinta/backend-uri-sandbox/#punte-de-chat)

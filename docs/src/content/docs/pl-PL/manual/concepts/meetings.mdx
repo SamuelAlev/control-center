@@ -1,80 +1,40 @@
 ---
-title: Spotkania i transkrypcja
-description: Jak Control Center nagrywa rozmowę, transkrybuje ją i rozdziela mówców na serwerze oraz gdzie odbywa się ten jedyny krok, który opuszcza host.
+title: Spotkania i kalendarz
+description: Jak działa lokalne nagrywanie spotkań, transkrypcja i etykiety mówców, dokąd trafiają dane poza maszynę oraz jak Kalendarz Google pozostaje zsynchronizowany.
 slug: pl-PL/podrecznik/koncepcje/spotkania
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center potrafi nagrać rozmowę i oddać Ci gotowe opracowanie (podsumowanie, zadania i decyzje), z rozpoznawaniem mowy i rozdzielaniem mówców działającymi na Twoim własnym sprzęcie, w tym samym obszarze roboczym, w którym żyją Twoi agenci.
+Każde **spotkanie** to nagrana i transkrybowana rozmowa z notatkami, zadaniami i decyzjami. **Wydarzenie kalendarza** to zaplanowane spotkanie zsynchronizowane z Kalendarzem Google. Można je połączyć, choć w obrębie jednego obszaru roboczego pozostają osobnymi rekordami.
 
-## Czym jest spotkanie
+## Co działa lokalnie, a co w chmurze
 
-Nagrana i transkrybowana sesja to **spotkanie**. To _nie_ to samo co [wydarzenie w kalendarzu](/pl-PL/podrecznik/koncepcje/kalendarz/): wydarzenie to zaplanowane zobowiązanie zsynchronizowane z Google, a spotkanie to coś, co faktycznie nagrałeś. Oba można powiązać, bo nagranie możesz rozpocząć z wydarzenia albo powiązać je z wydarzeniem później, ale pozostają osobnymi rekordami.
+Przechwytywanie dźwięku, tłumienie echa (desktop), zamiana mowy na tekst, rozdzielanie mówców (**diarizacja**) i dopasowywanie głosu — wszystko to działa **na Twoich własnych maszynach**. Nic nie opuszcza hosta serwera.
 
-Każde spotkanie należy do jednego obszaru roboczego i nigdy nie pojawia się w innym.
-
-## Gdzie dzieje się praca
-
-Klient przechwytuje dźwięk i przesyła go do **maszyny z uruchomionym `cc_server`**. Ten host przechowuje dźwięk, transkrybuje go i rozdziela mówców. W samodzielnej instalacji na komputerze tym hostem jest ta sama maszyna. Gdy wskazuje się zdalny serwer, już tak nie jest, więc „nic nie opuszcza mojego laptopa” jest prawdą tylko wtedy, gdy serwerem jest Twój laptop.
-
-:::caution[Podsumowanie opuszcza host]
-Transkrypt i Twoje notatki są wysyłane do dowolnego dostawcy modeli, na którego
-skonfigurowano agenta podsumowującego. W przypadku dostawcy chmurowego oznacza to, że
-pełny transkrypt trafia do jego API. Jeśli transkrypt nie może opuścić hosta, wskaż
-agentowi podsumowującemu lokalny punkt końcowy (Ollama, LM Studio lub inny lokalny
-serwer).
+:::caution[Jedyny krok, który opuszcza host]
+Zapis podsumowania działa jako zwykła tura agenta (potok `meeting_summary`), wysyłając transkrypt i Twoje wstępne notatki do skonfigurowanego dostawcy modelu tego agenta. Użyj lokalnego dostawcy (Ollama, LM Studio, vLLM), jeśli transkrypty muszą pozostać offline.
 :::
 
-Wszystko przed podsumowaniem (przechwytywanie, transkrypcja, usuwanie echa, rozdzielanie mówców, dopasowywanie odcisku głosu) działa na Twoich własnych maszynach: usuwanie echa w aplikacji desktopowej, reszta na hoście serwera. Żadna zewnętrzna usługa nie zostaje wywołana.
+- **Przechwytywanie dwukanałowe:** Twój mikrofon (`You`) i dźwięk systemowy (`Others`) nagrywane są osobno przez bezsterownikowe API systemu operacyjnego (Core Audio taps w macOS, pętla WASAPI w Windows, PipeWire/PulseAudio w Linuksie). W przeglądarce udostępnij kartę lub ekran z włączonym dźwiękiem.
+- **Modele mowy:** pobierane przy pierwszym uruchomieniu i ładowane przy starcie serwera (po zmianie uruchom serwer ponownie w **Ustawienia → Serwer → Modele głosu i spotkań**): Parakeet TDT 0.6B v3 (domyślny, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) lub Whisper base.en (~198 MB).
+- **Profile głosu:** zmiana nazwy mówcy może zapisać jego wzorzec głosu, aby był automatycznie rozpoznawany na przyszłych spotkaniach obszaru roboczego.
+- **Przechowywanie:** surowe nagrania audio pozostają w `<dataDir>/meetings/<meetingId>/` i nie są usuwane automatycznie. Agenci nie mają narzędzia do bezpośredniego odczytu spotkań; decyzje trafiają do nich tylko wtedy, gdy zostaną dodane do pamięci.
 
-## Model mowy
+## Jak synchronizuje się Google Calendar
 
-Transkrypcja wymaga modelu mowy na hoście serwera. Serwer pobiera wybrany model przy pierwszym uruchomieniu; domyślnie jest to Parakeet TDT 0.6B v3 (wielojęzyczny, około 600 MB). Model jest jednak wczytywany dopiero przy starcie, więc **nagrywanie i dyktowanie zaczynają działać po następnym restarcie serwera**. Inny model wybierzesz w **Ustawienia → Serwer → Modele głosu i spotkań**; zmiana również wymaga restartu.
+Konta kalendarza należą do jednego obszaru roboczego i jednego członka (wiele kont Google łączy się w tych samych widokach). Dane uwierzytelniające nigdy nie opuszczają serwera.
 
-| Model | Rozmiar |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (wielojęzyczny)  | ~600 MB |
-| Parakeet TDT 0.6B v2 (angielski)      | ~480 MB |
-| Whisper large-v3-turbo (wielojęzyczny) | ~626 MB |
-| Whisper base.en                       | ~198 MB |
+- **Ścieżka logowania:** własny klient Google serwera przekierowuje bezpośrednio z powrotem do serwera; **Control Center Connect** zwraca 8-znakowy kod, dzięki czemu serwery bezgłowe za zaporami nie potrzebują publicznego adresu URL.
+- **Zakresy i zapisy:** wymaga zakresów `calendar.events`, `calendar.calendarlist.readonly` i `openid email`. Możesz przenosić lub zmieniać rozmiar tylko wydarzeń, których jesteś właścicielem lub organizatorem; Google wysyła gościom standardowe e-maile.
+- **Przyrostowa synchronizacja:** odpytuje co **2 minuty** (oraz na żądanie), utrzymując kroczące okno ±90 dni (starsze i przyszłe miesiące ładują się na żądanie).
+- **Alerty i powiązania:** zgłasza **Spotkanie wkrótce się rozpocznie** raz dla każdego wydarzenia w ramach czasu wyprzedzenia (5–30 min), nawet gdy klienty są zamknięte. Rozpoczęcie nagrywania z wydarzenia nadaje mu tytuł i łączy oba rekordy (tylko na komputerze). Agenci nie mają narzędzi kalendarza.
 
-## Jak działa przechwytywanie
+## Powiązane poradniki
 
-Nagranie rejestruje **dwa kanały audio jednocześnie**: Twój mikrofon oraz wyjście audio spotkania, przechwytywane bez sterownika (Core Audio taps w macOS, WASAPI loopback w Windows, monitor PipeWire lub PulseAudio w Linux). Ponieważ kanały są oddzielne, transkrypcja od razu wie, które słowa są Twoje (**Ty**), a które wszystkich pozostałych (**Inni**).
+- [Spotkania i kalendarz](/pl-PL/podrecznik/poradniki/nagrywanie-spotkania/)
+- [Skrzynka, powiadomienia i kanał aktualności](/pl-PL/podrecznik/poradniki/przeglad-skrzynki/)
 
-Twój własny głos też wraca z głośników do mikrofonu. Aplikacja desktopowa usuwa to echo, zanim wyśle dźwięk, i odmawia rozpoczęcia nagrania, jeśli jej moduł usuwania echa nie może się wczytać; serwer następnie odrzuca linie transkrypcji, które powtarzają drugi kanał.
+## Powiązane koncepcje
 
-Aplikacja webowa również nagrywa: pobiera Twój mikrofon oraz dźwięk udostępnionej karty lub ekranu. Udostępnienie **musi** zawierać dźwięk, czego nie zapewniają Safari, Firefox ani udostępnianie pełnoekranowe w macOS.
-
-## Transkrypcja i diaryzacja
-
-Podczas nagrywania dźwięk jest transkrybowany w krótkich oknach, więc transkrypcja na żywo opóźnia się względem mowy o sekundę lub dwie. Okno, które nigdy nie przekracza progu ciszy, zostaje pominięte, więc konsekwentnie bardzo cichy mówca nie wytworzy żadnej transkrypcji.
-
-Po zatrzymaniu **diaryzacja** dzieli kanał pozostałych na poszczególnych mówców (`Person 1`, `Person 2`, …), których możesz przemianować. Liczba mówców jest wnioskowana, a nie ustawiana, więc cichy lub nakładający się mówca może zostać scalony z sąsiadem.
-
-## Profile głosu
-
-Gdy nazwiesz zdiaryzowanego mówcę, zostaniesz zapytany, czy zapisać jego odcisk głosu jako **profil głosowy**, aby Control Center rozpoznawał go po imieniu w przyszłych spotkaniach. Profile głosowe należą do obszaru roboczego; zarządzasz nimi w **Ustawienia → Obszar roboczy → Spotkania**. Usunięcie profilu nie narusza nazw już zastosowanych w przeszłych spotkaniach.
-
-## Potok podsumowania
-
-Gdy nagranie się zatrzymuje, uruchamia się wbudowany **`meeting_summary`** [pipeline](/pl-PL/podrecznik/koncepcje/potoki/). Spotkanie przechodzi ze stanu **Nagrywanie** do **Przetwarzanie**, a następnie do **Gotowe** (lub **Niepowodzenie**).
-
-Agent podsumowujący otrzymuje tytuł, Twoje surowe notatki i transkrypcję. **Szablon notatek ze spotkania** obszaru roboczego, wybierany przy nagrywaniu i zarządzany w **Ustawienia → Obszar roboczy → Spotkania**, kształtuje to, co zapisuje. Zwraca on ulepszone notatki, podsumowanie, zadania (każde z opcjonalnym właścicielem) i decyzje, które trafiają do własnych kart. Jeśli agent nie zwróci nic użytecznego, transkrypcja zostaje zachowana, więc nigdy nie tracisz zapisu.
-
-Agenci nie mają narzędzia do odczytu spotkań ani transkrypcji. Decyzje docierają do nich pośrednio, jako fakty pamięci.
-
-## Automatyczne wykrywanie
-
-Na komputerze stacjonarnym strona **Spotkania** może zauważyć spotkanie z kalendarza lub działającej aplikacji konferencyjnej i zaproponować jego nagranie. Zobacz [Pozwól aplikacji zaproponować nagranie](/pl-PL/podrecznik/poradniki/nagrywanie-spotkania/#pozwól-aplikacji-zaproponować-nagrywanie).
-
-## Gdzie zostaje dźwięk
-
-Nagrany dźwięk pozostaje na hoście serwera w `<dataDir>/meetings/<meetingId>/`, skąd odtwarza go pasek odtwarzania spotkania. Nie ma limitu przechowywania; zwalnianie tego miejsca na dysku to ręczne zadanie na hoście.
-
-## Zobacz też
-
-- [Nagraj i podsumuj spotkanie](/pl-PL/podrecznik/poradniki/nagrywanie-spotkania/)
-- [Kalendarz i planowanie](/pl-PL/podrecznik/koncepcje/kalendarz/): nagraj spotkanie bezpośrednio z wydarzenia w kalendarzu
-- [Potoki i automatyzacja](/pl-PL/podrecznik/koncepcje/potoki/): silnik stojący za `meeting_summary`
-- [Zgłoszenia i delegowanie](/pl-PL/podrecznik/koncepcje/zgloszenia/): zamieniaj zadania ze spotkania w zgłoszenia
+- [Obszary robocze i praca wieloosobowa](/pl-PL/podrecznik/koncepcje/obszary-robocze/)
+- [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/)

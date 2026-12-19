@@ -1,92 +1,72 @@
 ---
-title: Plány a probuzení
-description: Probuďte agenta později, podle plánu nebo ve chvíli, kdy se něco stane, sledujte, co čeká, a zjistěte, co se stane při restartu nebo na limitu využití.
+title: Plány a probuzení podle událostí
+description: Probuď agenty později v intervalu, podle cronu nebo události v repozitáři místo dotazování a spravuj čekající probuzení a limity.
 slug: cs-CZ/prirucka/navody/plany-a-probuzeni
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Agent během čekání nespí ani se neptá dokola. Agent nebo vy nastavíte **probuzení**: trvalý požadavek na spuštění nebo pokračování běhu agenta v konverzaci v daný čas nebo ve chvíli, kdy se něco stane. Probuzení se uchovávají v databázi pracovního prostoru, takže restart přežijí.
+Agenti během čekání nikdy nespí ani se nedotazují. Místo toho ty nebo agent naplánuje **probuzení** — trvalý záznam v databázi, který spustí nebo naváže běh v daný čas nebo při události a přežije restarty serveru.
 
-## Naplánujte agenta sami
+## Vytvoření plánu
 
-V poli pro psaní zprávy v konverzaci napište jeden z těchto příkazů:
+V libovolném poli pro psaní napiš `/loop` (spustí se hned), nebo `/schedule` (počká na svůj čas):
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-`/loop` bez `every` běží vlastním tempem: po každém běhu agent zvolí další prodlevu 1 až 60 minut. Všechny podoby najdete v [Lomítkové příkazy](/cs-CZ/prirucka/referencni-prirucka/slash-prikazy/).
+- `--max <N>` omezuje počet běhů; `--days <N>` nastavuje délku (výchozí 30, nejvýše 365); `--budget <dollars>` omezuje celkové výdaje (výchozí `$50`, nebo výchozí hodnota pracovního prostoru).
+- `HH:MM` a cron používají časové pásmo pracovního prostoru; ISO časy bez posunu používají UTC. Pole pro psaní ukáže, kdy se spustí, a před odesláním ověří zápis.
 
-- `--max <N>` omezuje počet běhů, `--days <N>` ukončí plán po tolika dnech (ve výchozím nastavení 30, nejvýše 365) a `--budget <dollars>` omezuje, kolik smí plán celkem utratit (jinak výchozí hodnota pracovního prostoru, zpočátku 50 dolarů).
-- `/loop` spustí první běh hned. `/schedule` čeká na svůj čas. Časy `HH:MM` a cron se čtou v časovém pásmu pracovního prostoru; ISO čas bez posunu je UTC.
+Nebo ho vytvoř vizuálně v **Nastavení → Pracovní prostor → Plány → Nový plán** (také na **telefonu**, kde ho lze pozastavit, obnovit nebo smazat; **Opakovat** spustí opakovaný prompt).
 
-Editor vám s nimi pomůže. Řádek nad textem přečte příkaz zpět: kdy se spustí, kdy skončí a co ještě chybí. Když stisknete Enter u příkazu, který nelze přečíst, řádek řekne, co je špatně, a návrh zůstane.
+## Sledování událostí nastavené agenty
 
-Plán můžete vytvořit také v **Nastavení → Pracovní prostor → Plány** tlačítkem **Nový plán**: vyberete prostor, konverzaci a agenta, kdy se spustí, z čeho každý běh začíná, konec, limit běhů a limit nákladů.
-
-## Co nastavují agenti
-
-Agenti používají nástroj `wake_me` pro tytéž věci a pro sledování:
+Agenti používají `wake_me` pro plány (nejvýše 30 dní, výchozí 7) a **sledování**, `list_wakes` k prohlížení a `cancel_wake` k odstranění:
 
 | Sledování | Spustí se, když |
 | --- | --- |
-| `on:pr_checks` | Dokončí se kontroly pull requestu prostoru |
-| `on:pr_review` | Pull request prostoru dostane recenzi nebo odpověď |
-| `on:pr_merged` | Pull request prostoru se sloučí |
+| `on:pr_checks` | Kontroly PR skončí (podporuje `owner/repo#N`) |
+| `on:pr_review` | Pull request dostane recenzi nebo odpověď |
+| `on:pr_merged` | PR se sloučí |
 | `on:environment` | Skončí úloha prostředí prostoru, nebo se prostředí připraví |
-| `on:ticket:<id>` | Ticket se dořeší |
+| `on:ticket:<id>` | Ticket dosáhne konečného stavu |
 | `on:pipeline_run:<id>` | Běh pipeline skončí |
 
-- Sledování pull requestu slyší pull request prostoru, nebo jeden pull request, který pojmenuje (`on:pr_checks:acme/shop-ui#12`).
-- Vlastní akce agenta nespouštějí jeho sledování.
-- Plán agenta musí mít limit běhů nebo konec. Ve výchozím nastavení končí po 7 dnech, nejvýše po 30.
-- Agent vypíše, co má čekající, pomocí `list_wakes`, a zruší to, co nastavil sám, pomocí `cancel_wake`.
-- U vestavěného harnessu může agent také spustit příkaz [na pozadí](/cs-CZ/prirucka/referencni-prirucka/nastroje-agentu/#bash-na-pozadí) a probudí se, když skončí.
+Vlastní akce agenta nikdy nespouštějí jeho sledování. Na vestavěném harnessu také probudí agenta příkazy `bash` na pozadí, když skončí.
 
-## Podívejte se, co čeká
+## Kontrola a ovládání probuzení
 
-**V konverzaci.** Když pro agenta čekají probuzení, ukazuje to čip v záhlaví prostoru s počtem (**2 probuzení**, nebo **1 podržené**) a otevře seznam. Sekce **Probouzí** v panelu **Obecné** ukazuje stejný seznam. Každé probuzení říká, odkud pochází (**Cíl**, **Plán**, **Sledování**, **Odpověď od** agenta, **Obnovení limitu**, **Obnovení**, …), kdy je na řadě a proč je podržené.
+- **V konverzaci:** klikni na čip probuzení v záhlaví prostoru (např. `2 wakes` / `1 held`), nebo otevři **Obecné → Probuzení**.
+  - **Doručit hned / Pokračovat:** jen osoba, za kterou probuzení jedná.
+  - **Zrušit probuzení:** kdokoli s přístupem k prostoru.
+- **Stránka plánů** (**Nastavení → Pracovní prostor → Plány**): vypisuje plány a sledování podle stavu (s dalšími třemi časy cronu). Kdokoli s přístupem k prostoru může **Pozastavit** / **Smazat**; jen vlastník (nebo admin u plánů agentů bez vlastníka) může **Pokračovat** / **Prodloužit**.
 
-| Tlačítko | Co dělá | Kdo může |
-| --- | --- | --- |
-| **Doručit hned** | Okamžitě doručí čekající probuzení | Jen osoba, za kterou probuzení jedná |
-| **Pokračovat** | Uvolní podržené probuzení | Jen osoba, za kterou probuzení jedná |
-| **Zrušit probuzení** | Zruší ho | Kdokoli s přístupem k prostoru |
+Naplánované běhy se nikdy nesloučí do již běžícího tahu (spuštění, která narazí na zaneprázdněný běh, se tiše přeskočí, pokud není nastaveno čekání) a pokud doběhnou čistě bez zmínky někoho, neodešlou žádné oznámení.
 
-**Stránka Plány.** **Nastavení → Pracovní prostor → Plány** vypíše každý plán a sledování, která vidíte, seskupené podle stavu; plán s cronem ukazuje svá další tři spuštění ve vašem časovém pásmu.
+## Restarty, zastavení a limity využití
 
-| Akce | Kdo může |
-| --- | --- |
-| **Pozastavit**, **Smazat** | Kdokoli s přístupem k prostoru |
-| **Pokračovat**, **Prodloužit** | Jen její vlastník (u plánu, který vytvořil agent bez osoby, správce pracovního prostoru) |
-
-V telefonu **Opakovat** na obrazovce cílů spustí opakovaný prompt (každých tolik minut nebo hodin, nebo s vlastním tempem) s limitem nákladů a koncem a na obrazovce **Plány** se plány pozastavují, obnovují a mažou.
-
-## Jak plán běží
-
-- Běh plánu se nikdy nepřipojí k běhu, který už běží. Pokud je agent zaneprázdněn, když se časovaný plán spustí, dané spuštění se tiše přeskočí, pokud plán nečeká, až bude agent volný.
-- Běh, který plán nebo sledování spustilo a který skončí bez potíží, vás neupozorní, pokud nikoho nezmíní.
-
-## Zastavení, restart a limity využití
-
-- **Zastavení.** Stisknutí **Zastavit** u běhu agenta podrží jeho čekající probuzení (ta, která nepatří k cíli) a zprávy, které jste pro něj zařadili do fronty. Čekají na **Pokračovat** nebo **Odeslat podržené zprávy**.
-- **Restart serveru.** Běh, který jsi spustil sám, se sám znovu nespustí: zůstane podržené probuzení **Obnovení** a pokračuje, až stiskneš **Pokračovat**.
-- **Limit využití u poskytovatele.** Když běh skončí na limitu využití u poskytovatele a poskytovatel řekne, kdy se limit resetuje (do 7 dnů), běh je pozastaven. Běh, který spustil server, například segment cíle nebo běh plánu, se sám obnoví 30 sekund po resetu. Běh, který jsi spustil ty, čeká na tebe: konverzace ukáže **Pozastaveno na** limitu využití poskytovatele. **Limit se obnoví v** čas, s tlačítky **Pokračovat** (jen ty) a **Zrušit** (kdokoli v prostoru).
+- **Tlačítko zastavení:** podrží čekající probuzení, která nejsou cíle, a zprávy ve frontě pro usměrnění, dokud neklikneš na **Pokračovat** / **Odeslat podržené zprávy**.
+- **Restart serveru:** přerušené běhy spuštěné uživatelem ponechají podržené probuzení **Obnovení**, které čeká na **Pokračovat** (nikdy se nespustí bez vyzvání).
+- **Limit využití u poskytovatele:** běhy spuštěné serverem se automaticky obnoví 30 s po resetu (pokud reset nastane do 7 dnů); běhy spuštěné uživatelem se pozastaví s **Pokračovat** / **Zrušit**.
 
 ## Limity pracovního prostoru
 
-Správce pracovního prostoru nastaví limity na téže stránce pod seznamem plánů:
+Správci nastavují výchozí hodnoty v **Nastavení → Pracovní prostor → Plány**:
 
-- **Limity plánů**: kolik aktivních nebo pozastavených plánů smí jeden agent držet v jedné konverzaci (10), napříč pracovním prostorem (50) a v celém pracovním prostoru (500); výchozí limit nákladů plánu (50 dolarů); a časové pásmo, které používají plány s cronem a denní přehled (zpočátku UTC).
-- **Když nikdo neodpoví**: jak dlouho čeká běh, který spustil server, na odpověď nebo schválení od člověka (výchozí 72 hodin), a hodina denního souhrnu. Viz [Když nikdo neodpoví](/cs-CZ/prirucka/navody/usilujte-o-cil/#když-nikdo-neodpoví).
+- **Limity plánů:** limity aktivních a pozastavených plánů na konverzaci (`10`), na agenta (`50`) a na pracovní prostor (`500`), výchozí nákladový strop (`$50`) a časové pásmo (`UTC`).
+- **Když nikdo neodpoví:** časový limit schválení nebo dotazu u běhů spuštěných serverem (výchozí **72 hodin**, rozsah 1 h až 7 dní) a hodina denního souhrnu.
 
-## Viz také
+## Související návody
 
-- [Usilujte o cíl](/cs-CZ/prirucka/navody/usilujte-o-cil/)
-- [Agenti spolupracují](/cs-CZ/prirucka/navody/agenti-spolupracuji/)
-- [Slash příkazy](/cs-CZ/prirucka/referencni-prirucka/slash-prikazy/)
-- [Nástroje pro probuzení a cíle](/cs-CZ/prirucka/referencni-prirucka/nastroje-mcp/#nástroje-pro-probuzení-a-cíle)
+- [Dlouhodobé cíle](/cs-CZ/prirucka/navody/usilujte-o-cil/)
+- [Spouštějte agenty paralelně a společně](/cs-CZ/prirucka/navody/paralelni-agenti/)
+- [Pipeline a spouštěče](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
+
+## Související koncepty
+
+- [Jak fungují agenti](/cs-CZ/prirucka/koncepty/model-agentu/)

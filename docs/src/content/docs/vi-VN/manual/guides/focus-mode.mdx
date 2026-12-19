@@ -1,94 +1,42 @@
 ---
-title: Dùng chế độ tập trung và soundscape
-description: Chạy một phiên tập trung có hẹn giờ với viên đếm ngược nổi và thông báo bị chặn, rồi định hình soundscape thích ứng phát bên dưới.
-dateModified: 2026-08-17
+title: Cá nhân hóa ứng dụng
+description: Tùy chỉnh chủ đề, phông chữ, màu trình soạn thảo, chế độ tập trung, bối cảnh âm thanh môi trường, và hành vi thanh menu hoặc khởi động.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/che-do-tap-trung
-sourceHash: 71f50ee09b54078b66f376e51f35841a60d46bf6
+sourceHash: b1c63a41f34dcedce23004178216b521f3c6f52f
 ---
 
-Phiên tập trung là một khoảng thời gian được hẹn giờ, trong đó Control Center chặn các thông báo không khẩn cấp và thả một viên đếm ngược nổi lên trên các cửa sổ khác của bạn. Soundscape là một bản nhạc nền không dứt do máy chủ tổng hợp trực tiếp theo tâm trạng bạn chọn, thời tiết nơi bạn đang ở và thời điểm trong ngày. Theo mặc định, nó bắt đầu cùng một phiên tập trung.
+Các tùy chọn cá nhân nằm trong **Cài đặt → Bạn**. Cài đặt giao diện đồng bộ giữa các thiết bị (trừ việc ngắt dòng của diff và các tệp phông chữ thêm từ đĩa); cài đặt ứng dụng desktop được giữ riêng cho từng thiết bị.
 
-:::note[Chỉ trên desktop]
-Viên nổi và trình phát mini của soundscape là các cửa sổ desktop, và ứng dụng web không hiển thị thông báo hệ thống, nên một phiên tập trung ở đó không có gì để hiển thị hay chặn. Soundscape vẫn phát trong ứng dụng web.
-:::
+## Chủ đề, ngôn ngữ, phông chữ và trình soạn thảo
 
-## Bắt đầu một phiên tập trung
+Mở **Cài đặt → Bạn → Giao diện**:
 
-1. Nhấp **Bắt đầu phiên tập trung** ở cuối thanh bên
-2. Trong hộp thoại, nhập **Mục tiêu** (không bắt buộc)
-3. Chọn **Thời lượng**: 25m, 50m, 1h, 1h 30m hoặc 2h. Mặc định là 50m và lựa chọn
-   gần nhất của bạn được ghi nhớ
-4. Giữ **Chặn thông báo** bật để tắt tiếng các thông báo không khẩn cấp, hoặc tắt đi để chỉ giữ bộ hẹn giờ
-5. Nhấn **Bắt đầu**
+- **Chủ đề & ngôn ngữ:** chọn **Hệ thống**, **Sáng**, hoặc **Tối**, và ngôn ngữ giao diện của bạn. Nhấn `Cmd/Ctrl+Shift+T` bên ngoài một tab space hoặc PR để đổi giữa sáng và tối.
+- **Kiểu chữ:** chọn **Phông chữ ứng dụng** và **Phông chữ mã** từ **Phổ biến**, **Google Fonts**, **Phông chữ hệ thống**, hoặc **Thêm từ tệp**. Bật **Chữ ghép phông mã** cho các glyph như `=>` và `!=`.
+- **Diff & Markdown:** chọn **Xuống dòng** hoặc **Cuộn ngang** cho các dòng dài trong diff, đặt **Tab size** cho Markdown (`2`, `4`, `8`), và đặt **Editor → Auto save** (**Tắt**, **Sau một khoảng trễ**, **Khi đổi tiêu điểm**).
+- **Chủ đề VS Code:** dán JSON chủ đề màu của VS Code dưới **Chủ đề trình soạn thảo** rồi nhấp **Nhập chủ đề** để khớp màu của trình soạn thảo (**Xóa chủ đề** sẽ đặt lại).
+- **Tìm nhanh:** nhấn `Cmd/Ctrl+,` để mở Cài đặt, `/` để tìm mọi cài đặt, và `J`/`K` để di chuyển giữa các trang.
 
-Mục thanh bên giờ hiển thị số phút còn lại, viên nổi xuất hiện trên các cửa sổ khác của bạn và — khi bật **Bắt đầu với chế độ tập trung** — soundscape bắt đầu phát.
+## Chế độ tập trung và bối cảnh âm thanh
 
-Bạn cũng có thể bắt đầu một phiên từ ⌘K (**Bắt đầu phiên tập trung**), từ thanh menu hoặc bảng khay hệ thống, hoặc với **⌘⇧⌥F**, lệnh này bắt đầu ngay một phiên với thời lượng bạn đã nhớ và không có mục tiêu.
+Phiên tập trung chặn các cảnh báo không khẩn cấp phía sau một viên đếm ngược nổi (desktop) và có thể tự động phát một **bối cảnh âm thanh** thích ứng (desktop và web).
 
-## Đọc viên nổi
+- **Bắt đầu phiên tập trung:** nhấp **Bắt đầu phiên tập trung** ở cuối thanh bên, thêm **Mục tiêu** tùy chọn, chọn thời lượng (`25m`, `50m`, `1h`, `1h 30m`, `2h`), giữ **Chặn thông báo** bật, và nhấn **Bắt đầu**. (Hoặc nhấn `Cmd/Ctrl+Shift+Alt+F` / dùng `Cmd/Ctrl+K` / thanh menu.)
+- **Viên nổi:** kéo đến bất kỳ đâu; rê chuột để xem **Tạm dừng / Tiếp tục** và **Hoàn tất**. Đóng viên nổi thì bộ đếm vẫn chạy (mở lại từ thanh bên qua **Thu nhỏ xuống thanh**). Chỉ **Cuộc họp sắp bắt đầu** và **PR đã được công bố** mới xuyên qua được.
+- **Kết thúc phiên:** nhấp **Hoàn tất** trên viên nổi, **Kết thúc phiên tập trung** trong thanh bên, nhấn `Cmd/Ctrl+Shift+Alt+F`, hoặc thoát ứng dụng.
+- **Soundscapes:** nhấp **Soundscapes** ở cuối thanh bên, chọn **Tập trung**, **Vươn**, **Thư giãn**, hoặc **Ngủ**, rồi nhấn **Phát**. Điều chỉnh bản phối trực tiếp trên bảng **Điều chỉnh** (**Mellow–Energetic** / **Spacy–Bright**), đặt **Âm lượng**, hoặc nhấp **Tách trình phát**. Tắt **Bắt đầu với chế độ tập trung** để chạy chúng độc lập. *(Yêu cầu `libmpv` trên Linux.)*
 
-Viên nổi hiển thị thời gian còn lại, mục tiêu của bạn và một thanh tiến trình, và bạn có thể kéo nó đến bất kỳ đâu. Di chuột lên nó để có **Tạm dừng** / **Tiếp tục** và **Hoàn tất**.
+## Thanh menu, khay và khởi động (desktop)
 
-Nếu bạn đóng viên nổi, phiên vẫn tiếp tục chạy. Nhấp số phút trên thanh bên và chọn **Thu nhỏ xuống thanh** để đưa nó trở lại.
+Mở **Cài đặt → Bạn → Ứng dụng desktop**:
 
-## Biết thứ gì bị chặn
-
-Khi một phiên đang chạy với **Chặn thông báo** bật, mọi thông báo đều bị bỏ qua ngoại trừ **Cuộc họp sắp bắt đầu** và **PR đã được công bố**. Thông báo bị chặn không được gửi lại sau. Chuông vẫn ghi lại chúng. Xem [Cấu hình thông báo](/vi-VN/so-tay/huong-dan-thuc-hanh/thong-bao/).
-
-## Kết thúc một phiên
-
-Bất kỳ thao tác nào sau đây đều kết thúc phiên:
-
-- Nhấp số phút trên thanh bên và chọn **Kết thúc phiên tập trung**
-- Nhấn **Complete** trên viên nổi
-- Nhấn **⌘⇧⌥F**
-- Chọn **Exit focus mode** trong ⌘K
-- Để bộ hẹn giờ chạy hết
-
-Thông báo có trở lại ngay lập tức và soundscape dừng.
-
-Một phiên kéo dài một lần chạy ứng dụng: thoát Control Center sẽ kết thúc nó. Chỉ thời lượng và lựa chọn **Chặn thông báo** của bạn được ghi nhớ.
-
-## Phát một soundscape
-
-1. Nhấp **Soundscapes** ở cuối thanh bên
-2. Chọn một **Tâm trạng**: **Tập trung**, **Vươn**, **Thư giãn** hoặc **Ngủ**
-3. Nhấn **Phát**
-
-**Đang phát** nêu tên khung cảnh: thời tiết, nhiệt độ và vị trí. Vị trí lấy từ thiết bị của bạn khi bạn cho phép, nếu không thì từ vị trí mạng của máy chủ. Nhấn **Làm mới thời tiết** để lấy lại.
-
-| Tâm trạng  | Âm thanh                                                                               |
-| ----- | --------------------------------------------------------- |
-| Tập trung | Không khí nhẹ nhàng, tỉnh táo với nhịp trầm, để nằm dưới công việc |
-| Vươn | Giai điệu bay bổng với nhịp nhẹ, dành cho lúc công việc thấy nặng nề |
-| Thư giãn   | Pad ấm hơn, thuận tai hơn, không có nhịp                                                |
-| Ngủ        | Tiếng drone trầm gần như không có sự kiện, vang sâu                                     |
-
-Đổi tâm trạng trong lúc phát sẽ đổi âm thanh mà không dừng nó.
-
-## Định hình âm thanh
-
-- **Điều chỉnh** (Tập trung, Vươn và Thư giãn): kéo núm. Trục ngang từ **Êm** đến **Năng lượng**, trục dọc từ **Không gian** đến **Sáng**. Nhấn đúp để đặt lại; các phím mũi tên dịch núm. Bản điều chỉnh của bạn được ghi nhớ theo từng tâm trạng. Tâm trạng Ngủ không có bàn điều chỉnh.
-- **Âm lượng**: tách biệt với âm lượng hệ thống và được ghi nhớ.
-
-## Tách trình phát mini
-
-Khi một soundscape đang phát, hộp thoại Soundscapes cung cấp **Tách trình phát**. Nó thả nổi một trình phát nhỏ luôn nằm trên cùng với nút phát/tạm dừng, khung cảnh và nút **Quay lại ứng dụng**. Chỉ nút đóng của nó mới gỡ bỏ nó.
-
-## Chạy cả hai cùng nhau
-
-**Bắt đầu với chế độ tập trung**, trong hộp thoại Soundscapes và bật theo mặc định, liên kết hai thứ: bắt đầu phiên tập trung sẽ bắt đầu soundscape nếu chưa có gì đang phát, và kết thúc phiên sẽ dừng nó, ngay cả khi bạn đã bắt đầu nó bằng tay. Tắt nó để giữ chúng độc lập.
-
-Soundscape không bao giờ tự tiếp tục sau khi bạn khởi động lại ứng dụng. Mở hộp thoại và nhấn **Phát**.
-
-## Xử lý sự cố
-
-### Không có mục Soundscapes
-
-Trên Linux, ứng dụng desktop phát âm thanh qua libmpv. Nếu chưa cài đặt nó, mục này bị ẩn.
+- **Hiển thị trên thanh menu / khay hệ thống** (bật mặc định; yêu cầu AppIndicator trên GNOME): nhấp để chuyển không gian làm việc, kiểm tra các phê duyệt **Cần bạn**, nhảy đến các cuộc hội thoại trực tiếp, xem mức sử dụng của nhà cung cấp, hoặc bắt đầu chế độ tập trung. Nhấp chuột phải để thoát.
+- **Khi bạn đóng cửa sổ:** chọn **Tiếp tục chạy** (mặc định; giữ agent và cảnh báo hoạt động) hoặc **Thoát**. Trên Windows và Linux, tiếp tục chạy cần biểu tượng khay.
+- **Khởi động:** bật **Mở khi đăng nhập** và tùy chọn **Khởi động trong nền**. Trên macOS, phê duyệt Control Center trong **Login Items** nếu được yêu cầu.
+- **Không gian làm việc đã ghi nhớ:** quản lý không gian làm việc nào được mở mặc định cho các liên kết bên ngoài tới repo đã đăng ký trong nhiều không gian làm việc. Nhấp **Quên** để được hỏi lại.
+- **Khôi phục mặc định thiết bị:** đặt lại khay, hành vi khi đóng và khởi động nền mà không đụng đến **Mở khi đăng nhập**.
 
 ## Hướng dẫn liên quan
 
-- [Cấu hình thông báo](/vi-VN/so-tay/huong-dan-thuc-hanh/thong-bao/)
-- [Giữ ứng dụng trên thanh menu](/vi-VN/so-tay/huong-dan-thuc-hanh/ung-dung-may-tinh/)
-- [Phím tắt](/vi-VN/so-tay/tham-chieu/phim-tat/)
+- [Hộp thư đến, thông báo và bảng tin](/vi-VN/so-tay/huong-dan-thuc-hanh/phan-loai-hop-thu/)
+- [Lệnh slash, phím tắt và route](/vi-VN/so-tay/tham-chieu/lenh-slash/#phím-tắt-bàn-phím)

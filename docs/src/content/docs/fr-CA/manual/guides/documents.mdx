@@ -1,71 +1,58 @@
 ---
-title: Rédiger des documents et des canevas
-description: Créer des documents Markdown et des canevas, les imbriquer et les partager, restaurer une version antérieure et en confier un à un agent.
+title: Documents et canevas
+description: Rédigez des documents Markdown, esquissez des canevas de tableau blanc, organisez des sous-pages, partagez-les avec des personnes ou des agents et restaurez l’historique.
 slug: fr-CA/manuel/guides/documents
-sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+sourceHash: 497ca77ab73e7fc3459e03b0bce515ed64b5480f
 ---
 
-**Documents** dans la barre latérale regroupe les documents textuels et les canevas de l’espace de travail. Un document est privé pour vous tant que vous ne le partagez pas, et un administrateur de l’espace de travail ne peut pas non plus l’ouvrir. Les documents sont disponibles dans les applications de bureau et Web.
+Utilisez **Documents** dans la barre latérale pour rédiger des spécifications, des notes et des plans en Markdown, ou pour esquisser l’architecture et les flux sur des **canevas** de tableau blanc. Les documents sont disponibles dans les applications de bureau et web.
 
-## Créer un document
+Les nouveaux documents sont privés pour vous (même les administrateurs de l’espace de travail ne peuvent pas les ouvrir) jusqu’à ce que vous les partagiez.
+
+## Créer un document ou un canevas
 
 1. Ouvrez **Documents** dans la barre latérale.
-2. Cliquez sur **Nouveau**, puis choisissez **Nouveau document** ou **Nouveau canvas**.
+2. Cliquez sur **Nouveaux** puis choisissez **Nouveau document** ou **Nouveau canvas**.
 3. Cliquez sur le titre pour le renommer, et sur l’icône à côté pour choisir une icône ou un emoji.
 
-Les modifications sont enregistrées au fur et à mesure de la saisie. Si quelqu’un d’autre modifie le même document au même moment, vous choisissez entre **Garder ma version** et **Charger la dernière version**.
-
-Les onglets du centre sont **Récent**, **Mes documents** et **Partagés avec moi**. La recherche porte sur les titres et le texte. **Pin to Documents** dans le menu `…` d’un document le garde en haut du centre pour vous; **Favorite** y ajoute une étoile.
+Les modifications s’enregistrent automatiquement. Si deux personnes modifient en même temps, choisissez **Garder ma version** ou **Charger la dernière version**. Parcourez via **Récent**, **Mes documents** et **Partagés avec moi**, ou utilisez **Pin to Documents** et **Favorite** depuis le menu `…`.
 
 ## Rédiger un document texte
 
-- Basculez entre **Modifier**, **Diviser** et **Aperçu** dans la barre d’outils.
-- Tapez `/` pour obtenir des titres, des listes, des listes de tâches, des blocs de code, des citations, des encadrés, des tableaux et des séparateurs.
-- Ajoutez une image avec **Insert image**, en déposant un fichier dans l’éditeur ou, dans l’application de bureau, en le collant.
+- Passez de **Modifier** à **Diviser** et **Aperçu** dans la barre d’outils.
+- Tapez `/` pour insérer des titres, des listes, des listes de tâches, des blocs de code, des citations, des encadrés, des tableaux et des séparateurs.
+- Ajoutez des images avec **Insert image**, par glisser-déposer ou par collage (bureau).
 
-## Dessiner sur un canevas
+## Esquisser sur un canevas
 
-Un canevas est un tableau blanc avec des formes, des flèches, des lignes, du texte, du dessin à main levée et des images. Sélectionnez des éléments pour les styliser, les aligner, les regrouper, les verrouiller ou les lier.
+Un canevas prend en charge les formes, les flèches, les lignes, le texte, le dessin à main levée, les couleurs (**Remplissage**), le regroupement, l’alignement, le verrouillage et les liens.
 
-Pour exporter un tableau, ouvrez le menu `…` → **Télécharger**, puis choisissez **Export PNG (.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** ou **Download Markdraw (.markdraw)**. Un document texte se télécharge en Markdown.
+- Déposez une image, une vidéo ou un PDF (jusqu’à 24 Mo) directement sur le tableau. Les vidéos se lisent en ligne et les PDF se paginent sur place.
+- Utilisez **Intégrer** pour encadrer une page web en direct.
+- Exportez depuis `…` → **Télécharger** en **PNG**, **SVG**, **PDF** ou **JSON Canvas** (`.canvas`). Les documents texte s’exportent en Markdown.
 
-## Organiser les pages
+## Organiser, restaurer et supprimer
 
-- **Add page** sous le titre d’un document, ou **Add document page** dans son menu `…`, crée une sous-page. Les pages s’imbriquent jusqu’à 16 niveaux.
-- **Move to** place un document sous un autre, ou le replace sous **My documents (top level)**. **Remove from parent document** le fait en une seule étape.
-- **Dupliquer** copie un document.
+- **Sous-pages :** cliquez sur **Add page** sous un titre (ou sur **Add document page** dans `…`) pour imbriquer jusqu’à 16 niveaux. Les sous-pages héritent des droits d’affichage et de modification de leur parent ; le partage et la suppression restent à leurs propriétaires respectifs.
+- **Déplacer et dupliquer :** utilisez **Move to** (ou **Remove from parent document**) et **Dupliquer**.
+- **Historique des versions :** ouvrez `…` → **Show document history**, prévisualisez n’importe quelle révision et cliquez sur **Restore revision** (enregistre une nouvelle révision, rien n’est perdu).
+- **Supprimer et restaurer :** **Supprimer** déplace un document dans **Supprimés récemment** (accessible depuis le menu central). Restaurez-le là ou **Supprimer définitivement**.
 
-Une sous-page peut être ouverte et modifiée par toute personne qui peut ouvrir et modifier son document parent. Le partage et la suppression restent réservés à ses propres responsables.
-
-## Restaurer une version antérieure
-
-1. Ouvrez le menu `…` → **Show document history**.
-2. Sélectionnez une révision pour la prévisualiser, avec son auteur.
-3. Cliquez sur **Restore revision**. L’ancien contenu revient sous forme de nouvelle révision, donc rien n’est perdu. Vous devez avoir un accès en modification.
-
-## Partager un document
+## Partager avec les membres de l’équipe et les agents
 
 1. Cliquez sur **Partager** dans le document.
-2. Choisissez une personne, un agent ou une équipe, sélectionnez **Lecteur**, **Éditeur** ou **Responsable**, puis ajoutez-les. Une équipe peut être lectrice ou éditrice, mais pas responsable.
-3. Pour l’ouvrir à tout le monde, activez **Workspace members** et choisissez lecture ou modification. Les agents de l’espace de travail sont inclus.
+2. Ajoutez une personne, un agent ou une équipe comme **Lecteur**, **Éditeur** ou **Responsable** (les équipes peuvent être Lecteur ou Éditeur).
+3. Ou activez **Workspace members** (inclut les agents de l’espace de travail) pour un accès en lecture ou en modification.
 
-Seul un responsable peut partager, déplacer ou supprimer un document, et le dernier responsable ne peut pas être retiré. **Copier le lien** copie un lien qui ouvre le document pour toute personne ayant accès. Pour savoir ce que permet chaque rôle, voir [Partage de documents, dossiers et espaces](/fr-CA/manuel/concepts/autorisation/#partager-des-documents-des-dossiers-et-des-espaces).
+Utilisez **Copier le lien** pour partager un lien direct. Seuls les responsables peuvent partager, déplacer ou supprimer un document, et le dernier responsable ne peut pas être retiré.
 
-## Supprimer et restaurer un document
-
-**Supprimer** dans le menu `…` déplace un document vers **Supprimés récemment**, accessible depuis le menu du centre (**View recently deleted documents**). Ses responsables peuvent le **Restaurer** à partir de là, ou le **Supprimer définitivement**, ce qui efface aussi son historique et est irréversible. Une sous-page restaurée dont le parent n’existe plus revient au niveau supérieur.
-
-## Donner un document à un agent
-
-Tapez `@` dans la zone de composition et choisissez un document à joindre à votre message. L’agent en reçoit le texte ; un canevas est transmis comme image à un agent dont le modèle lit les images, et comme sa source dans le cas contraire.
-
-Les agents peuvent aussi lister, lire, créer, modifier et supprimer eux-mêmes des documents, mais seulement ceux qui sont partagés avec eux. Un document créé par un agent lui appartient, ainsi qu’à la personne qui a lancé l’exécution. Voir [Outils de document](/fr-CA/manuel/reference/outils-mcp/#outils-de-documents).
+Pour confier un document à un agent dans la conversation, tapez `@` dans la zone de saisie et joignez-le. Les documents texte transmettent le Markdown ; les canevas transmettent une image si le modèle de l’agent lit les images, ou la source brute sinon. Les agents peuvent aussi lire, créer, modifier et supprimer les documents partagés avec eux (voir [outils MCP et outils intégrés des agents](/fr-CA/manuel/reference/outils-mcp/#compétences-plans-artefacts-et-documents)).
 
 ## Guides connexes
 
-- [Utiliser les espaces](/fr-CA/manuel/guides/espaces/)
-- [Clavarder avec un agent](/fr-CA/manuel/guides/clavarder-avec-agent/)
+- [Espaces et conversations](/fr-CA/manuel/guides/espaces/)
+- [Compétences et mémoire de l’espace de travail](/fr-CA/manuel/guides/gerer-skills/)
 
 ## Concepts connexes
 
-- [Autorisation](/fr-CA/manuel/concepts/autorisation/)
+- [Permissions, rôles et SSO](/fr-CA/manuel/concepts/autorisation/)

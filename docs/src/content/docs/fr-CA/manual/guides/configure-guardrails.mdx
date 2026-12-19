@@ -1,78 +1,57 @@
 ---
-title: Configurer les garde-fous
-description: Définissez des règles d’autorisation, de demande et de refus pour les actions des agents, testez-les avec la sonde « Et si ? » et ajustez l’autonomie par espace.
+title: Garde-fous et politiques de bac à sable
+description: Définissez des règles d’autorisation, de demande ou de refus pour les actions des agents, appliquez des modèles de politique, testez les règles et vérifiez le confinement du système d’exploitation sur votre serveur.
 slug: fr-CA/manuel/guides/configurer-garde-fous
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Les garde-fous déterminent si l’action d’un agent s’exécute, demande d’abord une approbation ou est refusée. Ils sont appliqués côté serveur, au moment où l’outil est appelé, jamais par une instruction dans un prompt. Rédiger une règle exige le rôle `admin`.
+Control Center applique deux couches indépendantes : les **garde-fous** (règles d’autorisation, de demande ou de refus vérifiées côté serveur à chaque appel d’outil) et le **bac à sable du système d’exploitation** (Seatbelt sur macOS, bubblewrap sur Linux/WSL2), configuré au démarrage du serveur.
 
-## Définir une décision pour une action
+## Configurer les garde-fous d’action
 
-1. Allez dans **Paramètres → Espace de travail → Autorisations des agents**
-2. Choisissez une portée à l’aide du sélecteur segmenté : **Espace de travail**,
-   **Agent** (puis choisissez l’agent) ou **Espace** (puis choisissez l’espace)
-3. Sur la ligne de l’action, choisissez **Autoriser**, **Demander d’abord** ou **Refuser**
-4. Pour retirer une règle que vous avez définie, pressez le bouton de
-   réinitialisation qui apparaît à la fin de cette ligne (**Revenir à la valeur
-   héritée**) — la décision revient à la portée plus large
+Exige le rôle `admin`. Ouvrez **Paramètres → Espace de travail → Autorisations des agents** :
 
-Chaque ligne indique l’origine de son paramètre : **Cette portée**, **Hérité** ou **Valeur par défaut**. **Supprimer espaces, pipelines et exécutions** et **Modifier pipelines, déclencheurs et planifications** n’offrent pas **Autoriser** : une personne répond à chacune. Les actions et leurs valeurs par défaut sont listées dans [Garde-fous](/fr-CA/manuel/concepts/garde-fous/#actionclass--une-taxonomie-volontairement-fermée).
+1. Choisissez une portée : **Espace de travail**, **Agent** ou **Espace**. Les portées plus étroites l’emportent (**Espace > Agent > Espace de travail > Préréglage de mode > Par défaut**).
+2. Définissez chaque action sur **Autoriser**, **Demander d’abord** ou **Refuser** (cliquez sur **Revenir à la valeur héritée** pour supprimer une exception). Les demandes **Demander d’abord** restées sans réponse sont refusées automatiquement.
+   - *Demande toujours confirmation :* **Supprimer espaces, pipelines et exécutions** et **Modifier pipelines, déclencheurs et planifications** ne proposent jamais **Autoriser**.
+3. **Modèles :** sous **Modèles de politique**, appliquez **Stricte**, **Équilibrée** ou **Permissive** (toutes refusent les envois vers `main`, `master`, `release/*` et `production`). Utilisez **Copier la politique** / **Coller la politique** pour copier d’un espace de travail à l’autre.
+4. **Sonde « Et si ? » :** testez une action et une commande facultative (par ex. `git push origin main`), un agent, un espace et un mode pour voir la décision exacte et la règle qui l’emporte.
 
-La portée la plus étroite l’emporte : une règle **Espace** prime sur une règle **Agent**, qui prime sur une règle **Espace de travail**, de sorte qu’un **Autoriser** au niveau de l’espace de travail ne remplace pas un **Refuser** défini pour un espace. Un **Demander d’abord** sans personne connectée pour répondre est refusé.
+### Approbations permanentes et réglage d’autonomie
 
-Point de contrôle : réglez **Pousser vers un dépôt distant** sur **Refuser** à la
-portée de l’espace de travail, puis lancez la sonde « Et si ? » ci-dessous sur
-`git push origin main`. Le résultat indique `deny` avec la source `workspace`.
+- **Approbations permanentes (`Approve for 8 hours`) :** limitées à l’espace et à la cible (par ex. les branches `feature/**`). Vous pouvez les examiner ou les **révoquer** dans la ligne de l’action sous **Autorisations des agents → Espace**. Elles ne remplacent jamais un **Refuser**.
+- **Réglage d’autonomie :** dans **Gérer les participants** d’un espace, réglez chaque agent sur **Par défaut** (= Agir avec approbation), **Proposer uniquement** (refuse les actions soumises à contrôle), **Agir avec approbation** ou **Agir librement** (saute les demandes par défaut ; les règles explicites **Demander d’abord** demandent toujours).
 
-## Partir d’un modèle
+*Remarque :* **Accéder au réseau** est vérifié au démarrage de l’exécution — **Refuser** désactive le réseau du bac à sable. Les lectures de fichiers de Claude Code contournent les hooks (limitées uniquement par le bac à sable du système d’exploitation).
 
-1. Sur la même page, sous **Modèles de politique**, choisissez **Stricte**, **Équilibrée** ou **Permissive**, puis cliquez sur **Appliquer**
-2. Ajustez les lignes individuelles de la matrice comme ci-dessus
+## Vérifier le bac à sable du système d’exploitation sur le serveur
 
-Un modèle écrit des règles ordinaires d’espace de travail, en remplaçant le réglage de votre espace de travail pour chaque action qu’il nomme. Chaque modèle refuse les push vers `main`, `master`, `release/*` et `production`. **Copier la politique** et **Coller la politique** déplacent les règles d’un espace de travail vers un autre.
+Ouvrez **Paramètres → Serveur → Maintenance → Bac à sable** (affiche le backend de l’hôte du serveur ; le bouton et le sélecteur ici ne sont que des préférences locales à l’appareil), ou consultez le journal de démarrage du serveur :
 
-## Examiner et révoquer les approbations temporaires
+- `sandbox=native` : chaque exécution d’agent est enveloppée dans le bac à sable du système d’exploitation.
+- `sandbox=unavailable` : l’hôte n’a aucun backend de bac à sable (Windows, ou Linux sans `bubblewrap` ni `socat`). Seules les exécutions dont le **propriétaire du serveur** est responsable démarrent ; les autres sont refusées avec *« Ce serveur n’a pas de bac à sable : seul son propriétaire peut y lancer des agents. »*
+- `sandbox=off` : démarré avec `--sandbox off` (`CC_SERVER_SANDBOX=off`). Les exécutions de chaque membre démarrent sans confinement sur l’hôte.
 
-Répondre à une carte d’approbation avec **Approuver pour 8 heures** écrit une approbation temporaire : une règle qui laisse passer le même type d’action sans demander jusqu’à sa fin.
+:::caution[Linux et WSL2]
+Avec bubblewrap installé et le bac à sable activé, l’envoi natif échoue actuellement en mode fermé (y compris pour le propriétaire). Voir [Référence des bacs à sable, SSO et pont de chat](/fr-CA/manuel/reference/backends-de-bac-a-sable/#backends-de-bac-à-sable).
+:::
 
-1. Allez dans **Paramètres → Espace de travail → Autorisations des agents** et choisissez la portée. Une approbation est écrite pour l’espace d’où vient la question : choisissez donc **Espace**, puis cet espace
-2. Sous la ligne de l’action, lisez l’entrée : ce qu’elle autorise (par exemple, les push vers des branches correspondant à `feature/**`), qui l’a accordée et quand elle prend fin
-3. Pour la terminer maintenant, pointez l’entrée et appuyez sur **Révoquer**. Les agents redemandent dès leur action suivante
+## Autorisations d’exécution (macOS)
 
-Une approbation temporaire ne remplace jamais **Refuser** : si vous réglez une action sur **Refuser** pendant qu’une approbation est en cours, son entrée affiche **sans effet si l'action est sur Refuser** jusqu’à sa fin ou jusqu’à sa révocation.
+Sous macOS, exécuter des binaires situés dans des dossiers du répertoire personnel, en dehors des chaînes d’outils et des worktrees, demande une fois une confirmation et enregistre **Autorisé** ou **Bloqué** pour l’espace de travail. Vous pouvez examiner ces décisions et les **révoquer** sous **Paramètres → Serveur → Bac à sable → Autorisations d’exécution** (les administrateurs peuvent les révoquer).
 
-## Tester une règle avec la sonde « Et si ? »
+## Dépannage
 
-1. Sur la même page, faites défiler jusqu’à **Et si ?**
-2. Choisissez une **Action**
-3. Renseignez au besoin **Commande (facultatif)** (par exemple `git push origin main`), **Agent (facultatif)**, **Espace (facultatif)** et **Mode**
-4. Lisez le résultat : la décision, la raison et la **Source :**
-
-La simulation utilise le même résolveur que celui des agents, donc la réponse est exacte. Choisissez un mode en lecture seule pour voir la couche **Préréglage du mode**, que la matrice n’affiche pas.
-
-## Régler l’autonomie d’un espace
-
-1. Ouvrez l’espace
-2. Ouvrez **Gérer les participants** depuis l’en-tête de l’espace
-3. Sous **Autonomie**, sur la ligne de l’agent, choisissez **Par défaut**, **Proposer uniquement**, **Agir avec approbation** ou **Agir librement**
-
-**Proposer uniquement** refuse chaque action soumise à contrôle, et l’agent la propose plutôt dans un message. **Agir librement** ne saute que les questions qu’aucune règle n’a posées ; une règle **Demander d’abord** demande toujours. **Par défaut** se comporte comme **Agir avec approbation**.
-
-## Savoir où les garde-fous ne portent pas
-
-- **Les lectures de Claude Code** ne passent jamais par le garde-fou. Ses commandes shell, ses écritures de fichiers et ses appels web y passent, et ses push passent par la passerelle de push, comme ceux de chaque agent.
-- **Le verbe de sortie propre à un mode** (`submit_plan`, `propose_orchestration`) n’est pas bloqué par **Proposer uniquement**, si bien que le mode peut tout de même livrer.
-- **Sans bac à sable**, ces règles constituent l’application complète, et non une seconde ligne de défense. Vérifiez dans quel cas vous vous trouvez avec [Configurer les politiques de bac à sable](/fr-CA/manuel/guides/politiques-de-bac-a-sable/#vérifier-si-vos-exécutions-dagent-passent-par-le-bac-à-sable).
+- **Envoi refusé de façon inattendue :** `Control Center policy: …` signifie qu’une règle l’a refusé ou a expiré ; `… is not linked to this workspace` signifie une cible non liée ; l’absence d’identifiant d’envoi signifie qu’il faut vous connecter à GitHub, installer l’application GitHub ou vérifier l’autorisation d’écriture du membre.
+- **Exécution refusée avec « Ce serveur n’a pas de bac à sable » :** sous Linux, installez `bubblewrap socat` (voir la mise en garde ci-dessus) ; sous Windows, ou pour autoriser tous les membres sans confinement, seul le propriétaire du serveur peut passer `--sandbox off`.
 
 ## Guides connexes
 
-- [Configurer les politiques de bac à sable](/fr-CA/manuel/guides/politiques-de-bac-a-sable/)
-- [Créer et configurer un agent](/fr-CA/manuel/guides/creer-agent/)
-- [Gérer les adaptateurs et les modèles](/fr-CA/manuel/guides/adaptateurs/)
+- [Créer et configurer des agents](/fr-CA/manuel/guides/creer-agent/)
+- [Coûts, observabilité et diagnostics](/fr-CA/manuel/guides/gerer-couts/)
+- [Auto-héberger un serveur et des travailleurs de flotte](/fr-CA/manuel/guides/executer-serveur-sans-interface/)
 
 ## Concepts connexes
 
-- [Garde-fous — une seule politique pour chaque action modificatrice](/fr-CA/manuel/concepts/garde-fous/)
-- [Modes](/fr-CA/manuel/concepts/modes/)
-- [Bac à sable et sécurité](/fr-CA/manuel/concepts/bac-a-sable-et-securite/)
+- [Bacs à sable et garde-fous](/fr-CA/manuel/concepts/bac-a-sable-et-securite/)
+- [Bacs à sable, SSO et référence du pont de clavardage](/fr-CA/manuel/reference/backends-de-bac-a-sable/)

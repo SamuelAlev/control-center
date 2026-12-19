@@ -1,96 +1,71 @@
 ---
-title: Add repos to a workspace
-description: Register Git checkouts into a workspace so agents can work on them.
+title: Add repositories and search code
+description: Register Git repositories into a workspace, search symbols with the code graph, and run safe structural refactors.
 ---
 
-Adding a repository from the server's folders needs the server owner; removing one needs a workspace admin. Repos are **workspace-scoped**: the same checkout registered in two workspaces becomes two independent repositories.
+Registering a repository makes it available to spaces, agents, PR reviews, and the code graph. Repositories belong to one workspace — registering the same folder in two workspaces creates two independent copies.
 
-## Before you start
+## Add a repository
 
-A folder can only be registered if all three of these hold:
+Each folder must live on the server machine (inside `--repo-roots`, defaulting to the server user's home directory), be a **Git work tree**, and have an **`origin`** remote pointing at `github.com`, `gitlab.com`, or `bitbucket.org`.
 
-1. It is inside a **git work tree**.
-2. That work tree has an **`origin` remote**.
-3. The `origin` remote points at a **supported forge**: github.com, gitlab.com or bitbucket.org.
+1. Open **Settings → Workspace → Repositories** and click **Add repository**.
+2. Browse the server's folders (checkouts are flagged), tick one or more repos, and register them in a batch.
+3. Drag rows to set the display order used across the app.
 
-Anything else is refused at registration time with an explicit message: "Folder is not inside a git work tree.", "No `origin` remote configured for this repository.", or "The `origin` remote is not hosted on a supported forge (github.com, gitlab.com, bitbucket.org).". There is no local-only mode.
+Registration starts code indexing automatically. Click **Index code** on a row anytime to re-index.
 
-The folder must also live on the machine hosting `cc_server`, inside one of that server's `--repo-roots` directories. That allow-list defaults to the server user's home directory and browsing above a root is refused. Browsing the server's folders is offered to the [server owner](/manual/concepts/authorization/#the-server-owner) only, because it lists the machine's own files. Anyone else sees "The server owner adds repositories from the server's folders." where the **Add repository** button would be.
+:::note[Who can link and remove repos]
+Linking folders outside the workspace's own storage requires the **server owner**; workspace admins can link folders inside workspace storage and remove repos (deleting the index, grants, and stored automation tokens without touching files on disk). Reading code requires both a workspace grant *and* forge access with your own account. See [Permissions, roles, and SSO](/manual/concepts/authorization/).
+:::
 
-Where the checkout may live depends on who links it:
+<details>
+<summary>Imported folders, relinking, and common errors</summary>
 
-- **Inside the workspace's own storage** on the server: any workspace admin.
-- **Anywhere else on the server's disk**: only the [server owner](/manual/concepts/authorization/#the-server-owner), because only they may point the server at the machine's own files. Anyone else sees "Only the server's owner can link a folder outside this workspace's storage."
-- **The server's data folder**, or anything inside it: never.
+- **Unconfirmed external folders:** imported workspaces show **Confirm** / **Confirm all** for the server owner before those folders open or index.
+- **Renamed/transferred repos:** links track permanent forge IDs and update automatically. If a repo was deleted and replaced with a different one, traffic halts until an admin clicks **Relink**.
+- **"Nothing exists at this path"** / **"This folder can't be used"**: move/restore the folder or remove and re-add it.
+- **"Couldn't confirm your forge access"**: temporary forge failure; retry shortly.
 
-The checkout's `origin` must be the repository you are linking. A folder whose `origin` names another repository is refused with "That folder's origin is a different repository."
+</details>
 
-You also need to be signed in to the repository's forge, and your own account must be able to see the repository.
+## Search code with the code graph
 
-## Register a checkout
+The code graph parses symbols and call edges across **20 languages** (Dart, JS, TS, TSX, PHP, Python, Rust, Zig, C, C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, and Ada), skipping `.gitignore` files and generated Dart. Install the embedding model under **Settings → Server → Maintenance → Semantic search** for search by meaning (otherwise search is keyword-only).
 
-1. Open **Settings → Workspace → Repositories**.
-2. Click **Add repository**. The dialog browses the **server's** filesystem, not yours.
-3. Navigate within the server's configured roots. Folders that are git checkouts are flagged.
-4. Tick any number of them. The selection persists as you navigate, so you can collect checkouts from several folders.
-5. Register them in one batch.
+You reach these tools by asking an agent:
 
-One failed pick never drops the rest of the batch; each refused path shows its own error.
+| Tool | What it does |
+| --- | --- |
+| `search_code(workspace_id, repo_id, query, mode?)` | Find symbols using `hybrid` (default), `keyword`, or `semantic` search |
+| `code_symbol(workspace_id, repo_id, name)` | Look up an exact symbol name |
+| `code_callers(workspace_id, symbol_id, limit?)` | List symbols that call this one |
+| `code_callees(workspace_id, symbol_id, limit?)` | List symbols this one depends on |
+| `code_impact(workspace_id, symbol_id, depth?)` | Show everything affected by changing a symbol (`depth` 1–6, default 2) |
 
-Registering a checkout starts indexing it for the code graph. Each row's **Index code** button re-runs the indexer, with progress and a cancel control while it runs. See [Search code with the code graph](/manual/guides/code-search/).
+Each space's copy is indexed separately in the background, and stale results from deleted files are filtered out automatically.
 
-Drag a row's handle to reorder the list; every repo list in the app follows that order.
+## Refactor structurally (`ast_grep` and `ast_edit`)
 
-## Folders the server won't use yet
+For wide codemods or API migrations, agents match code by syntax shape rather than text (ignoring strings and comments) across the same 20 languages:
 
-A repository whose folder is outside the workspace's storage and was not linked by the server owner, such as one in an imported workspace, shows "This folder is outside the workspace's storage. Confirm that this server may use it." under its row. Until the server owner clicks **Confirm** on the row (or **Confirm all** above the list), it stays listed but is not opened, provisioned or indexed. The same happens when a symbolic link has moved the checkout elsewhere. If you are not the owner, ask them.
+1. **Search first:** `ast_grep(pattern: "if ($X != null) $X.dispose()", language: "dart")`
+   - `$NAME` matches one AST node (repeated names must match identical code).
+   - `$$$NAME` matches a run of siblings (arguments/statements).
+   - `$_` matches anything anonymously.
+2. **Stage a rewrite:** `ast_edit(pattern: "...", rewrite: "$X?.dispose()", language: "dart")` returns a proposal with `edit_id` and touched files without editing disk.
+3. **Accept or discard:** `resolve(edit_id: "edit_1", action: "accept")` (all-or-nothing — if any file changed since staging, the whole edit is refused and must be re-run).
+4. **Verify with the compiler:** `lsp(action: "diagnostics", file: "*")` runs the project checker (`dart analyze`, `tsc --noEmit`, `cargo check`, `go build`).
 
-## Fix the GitHub link
-
-The link icon on a row edits the repo's GitHub owner and repository name. You rarely need it: a link follows the repository's permanent id on the forge, so a rename or a transfer is followed automatically. Changing which forge repository a link points at needs a workspace admin, checked against the forge with the admin's own sign-in.
-
-If the path later names a **different** repository (the original was deleted and re-created, or moved and replaced by another), Control Center stops sending it anything: no tokens, pushes, comments or requests, including your own reviews and merges. The row and the repository's pull requests show "_repo_ now points to a different repository" until a workspace admin clicks **Relink**.
-
-## Who can open the code
-
-A repository grant alone does not open a repository's files. To open files, diffs, search or a terminal for it, a member needs the Control Center grant and their own forge sign-in must be able to read the repository. Workspace admins are not exempt; the server owner is. See [Code follows the forge](/manual/concepts/authorization/#code-follows-the-forge).
-
-The same rule decides who can open a space that uses the repository. See [Spaces follow their repositories](/manual/concepts/authorization/#spaces-follow-their-repositories). To grant repositories to a member, see [Invite and manage members](/manual/guides/manage-members/).
-
-## Remove a repo
-
-1. Open **Settings → Workspace → Repositories**.
-2. Click the trash icon on the row.
-3. Confirm "Remove repository from workspace?"
-
-The checkout on disk is not touched. Removing a repository needs a workspace admin. It deletes the repository's code index, every member's grant on it and the forge credentials stored for it, such as a GitLab or Bitbucket automation token. The same checkout registered in another workspace is unaffected.
-
-## Troubleshooting
-
-### I have a grant but the repository says my account can't read it
-
-Your own forge account can't read the repository, so Control Center keeps its code from you even though the workspace granted it. Sign in to the forge in **Settings → You → Profile → Code hosting** if you haven't, or ask the repository's owner on the forge for access. The repository opens as soon as your forge account can read it.
-
-### "Nothing exists at this path on the server anymore"
-
-The folder was moved or deleted on the server's machine. Put it back, or have a workspace admin remove the repository with **Remove** in the notice and add it again from its current folder.
-
-### "This folder can't be used as a repository"
-
-The stored folder is the server's own data folder, something inside it, or the workspace's storage folder itself. None of those can be a repository. A workspace admin removes it with **Remove** in the notice, then adds the repository again from the checkout's real folder.
-
-### "Couldn't confirm your forge access"
-
-Control Center could not reach the forge to check that your account can read the repository, so it refused rather than guess. Try again in a moment.
+Use `lsp_rename` for reference-aware symbol renames, `search`/`search_files` for plain strings or filenames, and `code_impact` for blast radius.
 
 ## Related guides
 
-- [Search code with the code graph](/manual/guides/code-search/)
-- [Invite and manage members](/manual/guides/manage-members/)
-- [Run agents in parallel](/manual/guides/parallel-agents/)
-- [Set up GitHub integration](/manual/guides/github-integration/)
-- [Your first workspace](/manual/tutorials/first-workspace/)
+- [Members and workspace access](/manual/guides/manage-members/)
+- [Run agents in parallel and together](/manual/guides/parallel-agents/)
+- [Connect MCP clients and servers](/manual/guides/mcp-server/)
 
 ## Related concepts
 
-- [Workspaces and isolation](/manual/concepts/workspaces/)
+- [Memory and code intelligence](/manual/concepts/memory-knowledge/)
+- [Workspaces and multiplayer](/manual/concepts/workspaces/)

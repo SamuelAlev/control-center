@@ -1,44 +1,24 @@
 ---
-title: De MCP-server gebruiken
-description: Richt een externe MCP-client op de toolserver van Control Center, stuur het bearer-token mee en geef je agenten de tools van andere MCP-servers.
+title: MCP-clients en -servers verbinden
+description: Stel Control Center-tools via MCP beschikbaar aan externe editors en CLI's, en koppel externe MCP-servers voor de werkruimte of persoonlijk gebruik aan je agents.
 slug: nl-NL/handleiding/gidsen/mcp-server
-sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
+sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
 ---
 
-Deze gids laat je zien hoe je een externe MCP-client (Claude Code, een editor, de MCP Inspector) verbindt met de eigen toolserver van Control Center, en hoe je andere MCP-servers verbindt waarvan de tools je agenten krijgen.
+Control Center werkt aan **beide kanten** van MCP: het biedt zijn eigen toolregister aan externe clients (zoals Claude Code of editors) en het verbindt met MCP-servers van derden, zodat je agents hun tools kunnen gebruiken.
 
-## Het endpoint vinden
+Configureer beide onder **Instellingen → Server → MCP-servers**.
 
-Het MCP-oppervlak deelt dezelfde listener als `cc_server` zelf. Er is geen
-aparte MCP-poort.
+## Control Center beschikbaar maken voor externe MCP-clients
 
-| Endpoint | Methode  | Doel                                                     |
-| -------- | -------- | -------------------------------------------------------- |
-| `/mcp`   | `POST`   | Streamable HTTP-transport — dit is wat een client spreekt |
-| `/mcp`   | `DELETE` | Een sessie beëindigen                                    |
-| `/sse`   | `GET`    | Notificatiestroom via server-sent events                 |
+Het MCP-eindpunt deelt de hoofdpoort van `cc_server` (standaard `9030`, gebonden aan loopback tenzij gestart met `--bind any`):
 
-Een standaard lokale installatie draait dus op `http://127.0.0.1:9030/mcp`.
+- `POST /mcp` (Streamable HTTP) / `DELETE /mcp` (sessie beëindigen)
+- `GET /sse` (meldingen via server-sent events)
 
-1. Ga naar **Instellingen → Server → MCP-servers**
-2. Lees de kaart **MCP-server** — die toont **Actief** of **Gestopt** en de
-   poort waarop hij luistert
-
-De interface staat standaard aan. Alleen de serverbeheerder ziet het token en kan het eindpunt starten of stoppen.
-
-De server bindt standaard aan loopback, dus het eindpunt is alleen bereikbaar vanaf de machine waarop `cc_server` draait, tenzij je hem hebt gestart met `--bind any`. Stuur het token dan vanaf de andere machine, en spreek de server aan via zijn publieke hostnaam.
-
-## Het token ophalen
-
-Elke aanvraag heeft het MCP-token van de server nodig, vanaf welke machine dan ook, ook via loopback. De server maakt het aan de eerste keer dat hij start, en het kan niet worden uitgeschakeld.
-
-1. Zoek op **Instellingen → Server → MCP-servers** de rij **Authenticatietoken**
-2. Druk op **Token tonen** en kopieer het
-3. Om het te vervangen, druk je op **Token vernieuwen**. Elke client die nog het oude gebruikt, wordt geweigerd totdat je hem het nieuwe geeft
-
-## Een client verbinden
-
-Richt je client op het Streamable HTTP-eindpunt en stuur het token mee als `Authorization: Bearer <token>` bij elke aanvraag, ook `GET /sse`. Een token in de URL wordt niet geaccepteerd.
+1. Open **Instellingen → Server → MCP-servers** en controleer of de **MCP-server** actief is.
+2. Klik als **servereigenaar** op **Token tonen** onder **Authenticatietoken** en kopieer het (**Token vernieuwen** maakt oude clients ongeldig).
+3. Voeg het toe aan je client met `Authorization: Bearer <token>` (tokens in URL's worden geweigerd):
 
 ```json
 {
@@ -52,99 +32,30 @@ Richt je client op het Streamable HTTP-eindpunt en stuur het token mee als `Auth
 }
 ```
 
-Voor een niet-interactieve Claude Code-run geef je de configuratie expliciet mee:
+Voor Claude Code: `claude --mcp-config /path/to/mcp.json --strict-mcp-config`.
 
-```bash
-claude --mcp-config /path/to/mcp.json --strict-mcp-config
-```
+Elke tool met werkruimtebereik vereist `workspace_id` (uit `/workspaces/<workspace_id>/…`). Het eindpunt weigert cross-origin browserverzoeken (`403`), onbekende `Host`-headers (`403`), niet-JSON `POST`-bodies (`415`) en ontbrekende of ongeldige tokens (`401`). Modusbeperkingen en guardrails gelden normaal; onder **Toolgoedkeuring** kiest de servereigenaar **Altijd vragen**, **Schrijfacties goedkeuren** of **Alles goedkeuren**.
 
-Controlepunt: vraag de client zijn tools op te sommen. Je zou de tools van Control Center moeten zien voor tickets, ruimtes, geheugen, codegraph en review.
+## Externe MCP-servers voor je agents verbinden
 
-Het eindpunt weigert, voordat het naar het token kijkt, alles wat een webpagina kan hebben verstuurd:
+Tools van verbonden servers verschijnen voor zowel de ingebouwde harness als voor Claude Code als `mcp__<name>__<tool>` (met dezelfde guardrails en goedkeuringen). Ze worden nooit blootgesteld aan het externe MCP-token of aan gekoppelde apparaten.
 
-| Aanvraag | Antwoord |
-| ----------------------------------------------------------------------- | ------ |
-| Een `Origin`-header die geen pagina op deze machine is (`http://localhost`, `http://127.0.0.1` of `http://[::1]`, elke poort) | `403`, "Cross-origin-verzoeken worden niet geaccepteerd" |
-| Een `Host`-header die niet het loopbackadres en de poort van deze listener is, en ook niet de openbare hostnaam van de server | `403`, "Onbekende host" |
-| Een `POST` waarvan de body geen `application/json` is | `415` |
-| Geen token, of een verkeerd token | `401` |
+- **MCP-servers van de werkruimte (beheerders):** gedeeld door elke agentrun in deze werkruimte.
+- **Je eigen MCP-servers (elk lid):** alleen zichtbaar voor jou in deze werkruimte; alleen runs die jij start, krijgen ze (overschrijft een werkruimteserver met dezelfde naam).
 
-## Elke aanroep aan een werkruimte koppelen
-
-Elke tool die gegevens met werkruimtebereik aanraakt, vereist `workspace_id`; een aanroep zonder dit veld wordt geweigerd:
-
-```json
-{
-  "workspace_id": "acme",
-  "title": "Fix login bug",
-  "priority": "high"
-}
-```
-
-De id is die uit je browser- of app-URL: `/workspaces/<workspace_id>/…`. De enige uitzonderingen zijn tools die over werkruimten heen werken, zoals `list_workspaces` en de nieuwsfeed-tools, die op de feeds van de serverbeheerder werken. Repository-tools controleren ook of de repo aan die werkruimte is gekoppeld.
-
-## Weten wat het oppervlak weigert
-
-- **Modusafdwinging.** Een aanroep die een gesprek noemt, wordt getoetst aan de [modus](/nl-NL/handleiding/concepten/modi/) van dat gesprek. Een agent ontsnapt niet aan zijn modus door het gesprek weg te laten: de modus wordt opgezocht via zijn actieve run.
-- **Guardrails en bevestiging.** Wijzigende tools lopen via hetzelfde [actiebeleid](/nl-NL/handleiding/gidsen/beveiligingen-configureren/) als de rest van het product, en sommige vragen een persoon voordat ze draaien.
-- **Toolgoedkeuring.** De serverbeheerder kiest onder **Toolgoedkeuring** op dezelfde pagina welke aanroepen van de eigen tools van Control Center, via dit eindpunt of door de agenten, zonder vragen worden uitgevoerd: **Altijd vragen**, **Schrijfacties goedkeuren** of **Alles goedkeuren**. Lezen is altijd toegestaan. MCP-servers in een run volgen het actiebeleid van die run.
-
-`tools/list` toont de volledige catalogus. Zie [MCP-tools](/nl-NL/handleiding/referentie/mcp-tools/).
-
-## MCP-servers die agents gebruiken
-
-De andere richting zijn MCP-servers waarmee Control Center verbinding maakt en die het doorgeeft aan de agents die het draait. Je stelt ze in onder **Instellingen → Server → MCP-servers**, op twee niveaus: voor de hele werkruimte, of voor jezelf. In beide gevallen maakt Control Center verbinding met de MCP-server zelf en geeft het de tools ervan door aan de run, zodat het ingebouwde harness en Claude Code dezelfde tools en dezelfde goedkeuringsvragen krijgen. Tools verschijnen als `mcp__<name>__<tool>`.
-
-### Servers van de werkruimte
-
-Beheerders van de werkruimte voegen deze toe onder **MCP-servers van de workspace**. Elke agent-run in de werkruimte krijgt hun tools; runs in andere werkruimten niet.
-
-1. Kies **Server toevoegen** en geef hem een korte naam: letters, cijfers, `-` en `_`, maximaal 24 tekens.
-2. Kies het **Transporttype**:
-   - **Opdracht:** een uitvoerbaar bestand met zijn argumenten, plus de omgevingsvariabelen die het nodig heeft.
-   - **HTTP** of **SSE:** de URL, plus de headers die nodig zijn, zoals `Authorization: Bearer …`.
-3. Opslaan. Controlepunt: de MCP-server toont **Verbonden** met een aantal tools.
-
-Waarden van omgevingsvariabelen en headers worden als geheim opgeslagen en nooit opnieuw getoond. Om een waarde te wijzigen, vervang je die; om een waarde te verwijderen, haal je de naam weg.
-
-Een opdracht draait op de machine van de MCP-server onder de eigen gebruiker van de server, dus start hij pas als de serverbeheerder hem goedkeurt. Tot die tijd staat er **Wacht op goedkeuring**. Een URL-server werkt meteen, maar kan alleen publieke adressen bereiken totdat de serverbeheerder hem goedkeurt; daarna zijn ook `localhost` en privénetwerken toegestaan. Wanneer de serverbeheerder een MCP-server opslaat, telt dat als goedkeuring. Als iemand anders wijzigt hoe een MCP-server start of waarmee hij verbinding maakt, is opnieuw goedkeuring nodig. Een MCP-server aan- of uitzetten behoudt de goedkeuring.
-
-### Eigen servers
-
-Elk lid voegt zijn eigen servers toe in **Jouw MCP-servers**, met hetzelfde formulier. Ze zijn alleen van jou in deze werkruimte: andere leden zien ze niet, en een server waarop je inlogt, handelt als jij.
-
-- Alleen runs die je in deze werkruimte start, krijgen de tools, zowel bij ingebouwde harness-runs als bij Claude Code-runs. Een run van een ander lid, automatisering die niemand heeft gestart, en je runs in andere werkruimten krijgen er geen van.
-- Je server kan dezelfde naam hebben als een server van de werkruimte. In je runs wordt die van jou gebruikt.
-- Je eigen server wordt bereikt via een URL en kan alleen publieke adressen bereiken. Alleen de serverbeheerder kan er een eigen toevoegen die een opdracht uitvoert.
-
-Noch je eigen servers noch servers van de werkruimte worden aan de MCP-token of aan gekoppelde apparaten geleverd.
-
-### Inloggen bij een server
-
-Een URL-server die om inloggen vraagt, toont **Autorisatie vereist**.
-
-1. Selecteer **Inloggen** bij de server. Je browser opent de eigen inlogpagina van de server.
-2. Keur het verzoek daar goed. De browser keert terug naar Control Center en toont een code.
-3. Typ de code in de app. Controlepunt: de server toont **Verbonden**.
-
-Inloggen bij een server van de werkruimte vereist een beheerder van de werkruimte, en daarna handelt elke run in de werkruimte als het account dat is ingelogd. Inloggen bij je eigen server heeft alleen effect op je runs. Een server verwijderen verwijdert ook de inlog.
-
-## Problemen oplossen
-
-### De client ziet geen tools
-
-- Controleer of de kaart **MCP-server** **Actief** vermeldt
-- Controleer of de poort overeenkomt met je `cc_server`-poort
-- Controleer bij Claude Code of je `--mcp-config` en `--strict-mcp-config` hebt
-  meegegeven
+1. Klik op **Server toevoegen**, kies een korte naam (maximaal 24 tekens: letters, cijfers, `-`, `_`) en kies het **Transporttype**:
+   - **Commando:** uitvoerbaar bestand, argumenten en geheime omgevingsvariabelen (draait op de serverhost; vereist goedkeuring van de **servereigenaar** voordat het start, tot die er is staat er **Wacht op goedkeuring**).
+   - **HTTP / SSE:** URL en geheime headers (publieke URL's werken meteen; `localhost` en privé-IP's vereisen goedkeuring van de **servereigenaar**). Persoonlijke servers van leden zijn alleen met een URL, tenzij je de servereigenaar bent.
+2. Sla op en controleer of er **Verbonden** staat met een aantal tools. Geheimen zijn alleen schrijfbaar en worden nooit meer getoond.
+3. **OAuth-aanmelding:** als een URL-server **Autorisatie vereist** toont, klik je op **Aanmelden**, keur je het in de browser goed en plak je de teruggegeven code. (Beheerders melden zich voor alle runs aan bij werkruimteservers; persoonlijke aanmeldingen dekken alleen je eigen runs.)
 
 ## Gerelateerde gidsen
 
-- [Beveiligingen configureren](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)
-- [Een headless server draaien](/nl-NL/handleiding/gidsen/headless-server-draaien/)
-- [MCP-tools](/nl-NL/handleiding/referentie/mcp-tools/)
+- [Modelproviders en adapters](/nl-NL/handleiding/gidsen/adapters/)
+- [Beveiligingsregels en sandboxbeleid](/nl-NL/handleiding/gidsen/beveiligingen-configureren/)
+- [Een server en fleet-workers zelf hosten](/nl-NL/handleiding/gidsen/headless-server-draaien/)
 
 ## Gerelateerde concepten
 
-- [Architectuur](/nl-NL/handleiding/concepten/architectuur/)
-- [Toolcontext en prompt-caching](/nl-NL/handleiding/concepten/toolcontext/)
+- [Referentie voor MCP- en ingebouwde agenttools](/nl-NL/handleiding/referentie/mcp-tools/)
+- [Toolcontext en codemodus](/nl-NL/handleiding/concepten/codemodus/)

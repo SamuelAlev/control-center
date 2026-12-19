@@ -1,83 +1,59 @@
 ---
-title: Bekerja di Plan Studio
-description: Tinjau, edit, estimasikan, bandingkan, dan setujui rencana di editor Plan Studio serta jalankan playbook berparameter.
+title: Mode rencana dan Plan Studio
+description: Minta agen mengusulkan rencana terstruktur atau orkestrasi seluruh tim, periksa biaya dan risiko di Plan Studio, lalu setujui sekali untuk menjalankannya.
 slug: id-ID/panduan-pengguna/panduan-praktis/plan-studio
-sourceHash: 8323e2d68ea4a51dff455a5c1a2c935ee4d5bf8a
+sourceHash: b1f8e27604642054038a11742ad294a125447d4d
 ---
 
-Untuk mengetahui apa itu orkestrasi dan dokumen rencana, lihat [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/) dan [Gunakan mode rencana](/id-ID/panduan-pengguna/panduan-praktis/mode-rencana/).
+Saat tugas terlalu besar atau berisiko untuk langsung menyunting, mintalah rencana terlebih dahulu. Control Center memiliki dua alur perencanaan, keduanya ditinjau di **Plan Studio**:
 
-## Buka rencana
+- **Mode rencana (`/plan`):** satu agen meneliti secara baca-saja dan mengirimkan rencana langkah demi langkah yang dijalankan dalam percakapan yang sama setelah disetujui.
+- **Orkestrasi (mode `Orchestrate`):** orkestrator (biasanya agen CEO Anda) memecah tujuan besar menjadi peran, sub-tiket, riset dan diskusi opsional, serta sintesis. Menyetujuinya mengubahnya menjadi pipeline yang dapat dijalankan.
 
-Rencana dimiliki oleh percakapan yang menghasilkannya: tekan **Terbuka** pada baris rencana di percakapan, dan Plan Studio akan terbuka sebagai tab editor di samping percakapan.
+## Mode rencana (`/plan`)
 
-Untuk melihat setiap rencana, pilih **Rencana** di palet perintah (⌘K).
+Ubah percakapan ke mode **Rencana** melalui dropdown mode (kiri bawah composer), `Shift+Tab`, atau `/plan <request>`.
 
-Sebuah **dokumen rencana** terbuka hanya-baca, dengan pertanyaan klarifikasi yang diajukan agen dan jawaban yang diterimanya di atas graf. Anda meninjau, memperkirakan, lalu menyetujui atau menolak dokumen itu, dan dokumen yang disetujui menampilkan status langsung setiap langkah.
+1. Agen membaca file dan mengajukan pertanyaan klarifikasi tanpa menyunting apa pun.
+2. Agen mengirimkan kartu rencana terstruktur di obrolan (run yang berakhir tanpa `submit_plan` memposting peringatan yang terlihat; baca peringatan itu, bukan hanya lencana *selesai*).
+3. Klik **Terbuka** untuk memeriksanya di Plan Studio (terbuka otomatis jika tiba dalam 30 detik saat Anda sedang memperhatikan).
+4. **Revisi:** balas di obrolan selama rencana menunggu persetujuan untuk meminta perubahan.
+5. **Setujui:** klik **Setujui dan jalankan** (obrolan) atau **Setujui rencana** (Plan Studio). Percakapan kembali ke mode **Agen** dan menjalankan setiap langkah langsung di Thread.
 
-## Edit DAG
+## Jalankan orkestrasi
 
-Anda dapat mengedit **orkestrasi** selama masih diusulkan. Kanvasnya dikendalikan dengan keyboard:
+1. Buka atau buat space dengan **tiket jangkar** dan ubah mode percakapan ke **Orkestrasikan** (opsional).
+2. `@`-mention orkestrator Anda (mis. `@ceo Research the competitive landscape for an offline-first meeting recorder and write a one-page positioning doc`).
+3. Klik **Terbuka** pada kartu usulan untuk meninjau, menyunting, dan memperkirakan di Plan Studio.
+4. Klik **Setujui rencana** (memerlukan akses tulis ke repositori space). Persetujuan mempekerjakan peran baru, membuat tim dan proyek, serta meluncurkan pipeline deterministik yang bertindak atas nama Anda.
+5. Pantau kemajuan di tiket jangkar, baris rencana space, atau halaman run **Pipeline**. Jika pengeluaran mencapai anggaran rencana, rencana dijeda hingga Anda mengklik **Naikkan batas**. Hentikan lebih awal dengan **Batalkan orkestrasi** / **Batalkan eksekusi**.
 
-1. Tekan **n** untuk menambahkan langkah. Langkah itu muncul terpilih sebagai "Langkah baru"; ganti namanya di inspector di sebelah kanan.
-2. Tekan **e** pada langkah yang harus berjalan lebih dulu, lalu klik langkah yang bergantung (atau pilih langkah itu dan tekan **Enter**) untuk menyambungkan dependensi.
-3. Tekan **x** untuk memotong dependensi terbaru dari langkah terpilih, atau alihkan dependensi persis di editor dependensi pada inspector.
-4. Tekan **Delete** untuk menghapus langkah yang dipilih.
+## Bekerja di Plan Studio
 
-Di inspector Anda juga dapat mengedit deskripsi, peran, dan skema output langkah. Edit tersimpan sebagai revisi baru setelah jeda singkat; kesalahan validasi, yang ditampilkan di bilah persetujuan, menghalangi penyimpanan sampai Anda memperbaikinya.
+Buka rencana mana pun dari kartu percakapannya atau tekan `Cmd/Ctrl+K` → **Rencana**. Dokumen rencana (dari `/plan`) terbuka hanya-baca; usulan **orkestrasi** dapat disunting selama masih diusulkan:
 
-Langkah riset, diskusi, dan sintesis hanya-baca, begitu pula langkah apa pun yang pekerjaannya sudah berjalan.
+- **Edit grafik (papan ketik):** `n` menambahkan langkah, `e` menghubungkan dependensi (lalu klik target atau tekan `Enter`), `x` memotong dependensi terbaru, dan `Delete` menghapus langkah yang dipilih. Edit deskripsi, peran, dan skema output di inspektur kanan (langkah riset, diskusi, sintesis, dan langkah yang sudah dijalankan hanya bisa dibaca).
+- **Estimasi biaya, waktu & risiko:** klik **Estimasi** di bilah persetujuan untuk rentang biaya dan durasi per langkah serta radius dampak (*"Belum ada riwayat"* berarti tidak diketahui, bukan murah).
+- **Bandingkan & kembali ke versi lain:** buka **Versi** di sisi kiri untuk membandingkan revisi atau mengembalikan rencana yang diusulkan ke versi sebelumnya.
+- **Setujui atau lanjutkan:** **Setujui rencana**, **Tolak**, **Lanjutkan node** (untuk langkah yang dijeda), atau **Batalkan eksekusi**. Di **ponsel**, Anda dapat menyetujui langkah satu per satu (**Setujui yang dipilih dan jalankan**) dan memperluasnya nanti (**Setujui langkah tambahan**).
 
-Jika orkestrator merevisi rencana saat Anda mengedit, penyimpanan Anda ditolak dengan pesan "Rencana sudah berubah". Buka kembali revisi terkini dan ulangi pengeditan Anda.
+## Jalankan playbook
 
-## Baca estimasi biaya, waktu, dan risiko
+Sebuah **playbook** adalah templat rencana tersimpan dengan placeholder `{{param}}`:
 
-Tekan **Estimasi** di bilah persetujuan.
+1. Di bagian **Playbook** pada hub Rencana (atau `Cmd/Ctrl+K`), klik **Jalankan** pada sebuah playbook.
+2. Isi parameternya, pilih **Tiket jangkar**, lalu klik **Usulkan rencana**.
 
-- Setiap langkah mendapat lencana berisi rentang biaya dan jumlah run sebelumnya yang menjadi dasarnya, atau "Belum ada riwayat" jika perannya belum pernah berjalan. Pilih langkah untuk melihat rentang durasi dan radius dampaknya (file dan simbol yang disentuhnya), atau "tidak diketahui" jika langkah itu tidak menyebutkan apa pun.
-
-Perlakukan "Belum ada riwayat" sebagai "tidak ada yang tahu", bukan "murah". Anggaran juga menahan run setelah sedang dieksekusi; lihat [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/#anggaran-menahan-run).
-
-## Bandingkan revisi dengan proposal sebelumnya
-
-Setiap pengeditan dan setiap revisi oleh orkestrator ditambahkan ke panel **Versi** di sebelah kiri rencana orkestrasi.
-
-1. Klik sebuah revisi untuk membandingkannya dengan usulan saat ini.
-2. Jika rencana masih proposed, klik ikon putar ulang pada sebuah revisi untuk kembali ke revisi itu.
-
-## Setujui, tolak, atau perluas rencana
-
-**Setujui rencana** pada bilah persetujuan menyetujui setiap langkah; **Tolak** membuang rencana. Menyetujui, menyimpan revisi, **Setujui yang dipilih**, dan **Lanjutkan node** memerlukan akses tulis ke repositori space.
-
-Setelah orkestrasi dieksekusi, bilah tersebut berubah:
-
-- Jika sebuah langkah berhenti untuk bertanya di tengah eksekusi, pilih langkah
-  itu dan tekan **Lanjutkan node** untuk melanjutkannya.
-- Tekan **Batalkan eksekusi** untuk menghentikan seluruh orkestrasi.
-
-**Lanjutkan node** dan **Setujui yang dipilih** menjadi milik orang yang diwakili run (admin ruang kerja jika run tidak mewakili siapa pun). Dokumen rencana yang sedang dieksekusi hanya menawarkan **Batalkan eksekusi**.
-
-Di ponsel, **Rencana** mencantumkan dokumen rencana ruang kerja. Di sana Anda dapat menyetujui seluruh rencana atau hanya langkah yang Anda pilih (**Setujui yang dipilih dan jalankan**), dan menyetujui lebih banyak langkah nanti (**Setujui langkah tambahan**).
-
-## Jalankan playbook dengan parameter
-
-Playbook adalah templat rencana tersimpan dengan placeholder `{{param}}` di tujuan, judul langkah, deskripsi, dan prompt-nya.
-
-1. Di bagian **Playbook** pada hub, tekan **Jalankan** pada playbook tersebut (atau pilih playbook di palet ⌘K).
-2. Isi parameternya.
-3. Pilih **Tiket jangkar** yang menjadi dasar pengusulan rencana, lalu tekan **Usulkan rencana**.
-
-Menjalankan playbook hanya **mengusulkan** rencana: rencana itu terbuka di Plan Studio sebagai proposed dan tidak ada yang berjalan sampai Anda menyetujuinya.
-
-Agen membuat dan menjalankan playbook dengan alat `create_playbook` dan `run_playbook`; lihat [referensi alat MCP](/id-ID/panduan-pengguna/referensi/alat-mcp/).
+Menjalankan playbook hanya mengusulkan rencana — tidak ada yang berjalan sampai Anda menyetujuinya.
 
 ## Panduan terkait
 
-- [Gunakan mode rencana](/id-ID/panduan-pengguna/panduan-praktis/mode-rencana/): bagaimana agen menghasilkan dokumen rencana dengan `submit_plan`
-- [Jalankan orkestrasi](/id-ID/panduan-pengguna/panduan-praktis/jalankan-orkestrasi/): siklus hidup sekali-setujui dari sisi percakapan
-- [Buat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/): saat Anda memerlukan logika yang tidak dapat diungkapkan playbook
-- [Pantau eksekusi pipeline](/id-ID/panduan-pengguna/panduan-praktis/pantau-pipeline/): tampilan mesin dari rencana yang disetujui
+- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
+- [Pipeline dan pemicu](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/)
+- [Tujuan jangka panjang](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)
+- [Tiket dan proyek](/id-ID/panduan-pengguna/panduan-praktis/kelola-tiket/)
 
 ## Konsep terkait
 
-- [Orkestrasi](/id-ID/panduan-pengguna/konsep/orkestrasi/)
+- [Tiket, pipeline, dan orkestrasi](/id-ID/panduan-pengguna/konsep/tiket/)
+- [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/)

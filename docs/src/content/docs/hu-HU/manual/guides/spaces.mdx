@@ -1,118 +1,94 @@
 ---
-title: Terek használata
-description: Terek létrehozása, a beszélgetés módjának beállítása, a résztvevők és az autonómia kezelése, beszélgetések és szálak megnyitása, valamint terek rendezése mappákba.
+title: Terek és beszélgetések
+description: Hozzon létre tereket személyeknek és ügynököknek, csevegjen, irányítsa a futó ügynököket, említse meg a csapattagokat @-említéssel, és ágaztasson el beszélgetéseket.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/terek
-sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
+sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ---
 
-A **tér** a Control Center üzenetküldő felülete: munkaterület-hatókörű szoba egy vagy több résztvevővel (Ön és/vagy ügynökök), amely minden olyan repóhoz, amelyre létrehozták, egy copy-on-write worktree-t birtokol.
+A **tér** olyan szoba, ahol Ön, a csapattagjai és az ügynökök közösen dolgoznak egy témán. Ha tárolókat csatol, a tér minden tárolóról saját, elszigetelt másolatot kap (a `repos/<name>/` alatt kijelölve), így az ügynökök soha nem érintik a helyi fájljait. Specifikációkhoz, kutatáshoz vagy tervezéshez, vagyis nem kódolási feladatokhoz hagyja kijelöletlenül a tárolókat.
 
 ## Tér létrehozása
 
-1. Nyissa meg az oldalsávban a **Terek** pontot
-2. Kattintson a Terek címsor melletti **+** gombra
-3. Adjon neki egy **nevet**
-4. Ha szeretne, adjon hozzá ügynököket a munkaterületről
-5. Ha a munkaterületen van bármilyen repó, jelölje ki, hogy melyekhez
-   provisionáljon ez a tér worktree-ket. Alapértelmezés szerint mindegyik ki van
-   jelölve; ha minden repó kijelölését megszünteti, a tér semmit nem
-   checkoutolva jön létre
-6. Opcionálisan válassza ki a **Mappa** elemet
-7. Kattintson a **Létrehozás** gombra
+1. Kattintson a **+** gombra a **Terek** mellett az oldalsávon.
+2. Nevezze el a teret, opcionálisan adjon hozzá ügynököket, és a **Mappa** mezőben válasszon mappát.
+3. A **Bevonandó tárolók** alatt tartsa meg a témához szükséges tárolókat (alapértelmezés szerint mindegyik be van jelölve; általános szobához szüntesse meg mindegyik kijelölését).
+4. Kattintson a **Létrehozás** gombra.
 
-A kiválasztott repók azt is eldöntik, ki nyithatja meg a teret. A teret és annak minden tartalmát – az üzeneteket, a keresési találatokat, a futási naplókat, a teendőket, a tevékenységet és az értesítéseket – csak azok a tagok látják, akik mindegyik repón rendelkeznek olvasási jogosultsággal, és akinek a saját forge-bejelentkezése mindegyiket el tudja érni. Repó nélküli tér minden tag számára nyitott. Ha a beszélgetést az egész munkaterületnek el kell olvasnia, törölje az összes repó kijelölését, vagy csak olyan repókat tartson meg, amelyeket mindenki olvashat. Lásd: [Terek a repóikat követik](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-terek-a-tárolóikat-követik).
+Amíg a tér beállítja a tárolómásolatait, az üzenetei sorban állnak, és készen állapotban küldődnek el. Ha a beállítás meghiúsul, a **Naplók megtekintése** gombbal megnyithatja a **Beállítási naplók** részt, vagy az **Újrapróbálás** gombbal újra próbálkozhat.
 
-Csak ügynök válaszol egy üzenetre, ezért az ügynök nélküli tér nem indít semmit: az üzenetmező jelzi ezt, és megőrzi az üzenetet, amíg @-jelöléssel meg nem említ egy ügynököt. Ekkor az ügynök hozzáadódik a térhez, és az üzenet elküldésre kerül.
-
-Minden repó a térben a `repos/<name>/` alatt van kicheckoutolva. A repó által szállított készségek a beviteli mezőből a `/skill:<repo>:<name>` hívással érhetők el. Lásd: [Repóhoz kötött készségek](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#repóhoz-kötött-készségek).
-
-### A tér beállítása közben
-
-Egy új tér a repóit ellenőrzi ki, mielőtt az ügynökök dolgozhatnának benne. Eközben az Ön által küldött üzenetek várnak, és azok a tér készen állása után mennek ki. A **Naplók megtekintése** a tér **Beállítási naplók** oldalát nyitja meg, miközben a beállítás fut, vagy miután az meghiúsult; az **Újrapróbálás** a sikertelen vagy megállított beállítást indítja újra.
-
-A jegyből indított tér a munkaterület **Ágnév sablon** beállításában megadott ágon dolgozik, amelyet egy adminisztrátor állít be a **Beállítások → Munkaterület → Általános** alatt (alapértelmezés: `{type}/{ticket-key}-{slug}`).
-
-## Egy beszélgetés módjának beállítása
-
-Egy új beszélgetés **Ügynök** módban indul. A módot a beviteli mező eszköztárának bal szélén lévő módválasztóval változtathatja meg, vagy a Shift+Tab billentyűvel válthat terv és ügynök mód között.
-
-A mód a beszélgetésen van tárolva, így ugyanaz az ügynök ugyanabban a térben az egyik beszélgetésben tervmódban, a másikban ügynökmódban lehet. A legördülő lista csak azt a beszélgetést módosítja, amelyben a beviteli mezőt használja.
-
-:::caution[Figyeljen a kikényszerítési jelvényre]
-Egy jelvény jelenik meg a módválasztó mellett, amikor a tér ügynökei olyan adapteren futnak, amely nem tudja kikényszeríteni a kiválasztott módot. Csak a beépített Control Center harness szűri az eszközfelületet, és kapuzza le az összes hívást.
+:::note[Ki láthatja a teret]
+Csak azok a tagok nyithatják meg a teret, akik olvashatnak minden hozzá csatolt tárolót. A tárolók nélküli tér az egész munkaterület számára nyitott. Lásd: [Jogosultságok, szerepkörök és SSO](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-kód-a-forge-ot-követi).
 :::
 
-A teljes modellért lásd a [Módok](/hu-HU/kezikonyv/fogalmak/modok/) oldalt.
+## Csevegés és ügynökök irányítása
 
-## Résztvevők és ügynökönkénti autonómia kezelése
+Írjon a beviteli mezőbe, és nyomja meg az Entert.
 
-Kattintson a tér fejlécében a személyek ikonra a **Résztvevők kezelése** megnyitásához. A térben már meglévő ügynökök mindegyikénél eltávolíthatja az ügynököt, vagy beállíthatja annak **Autonómia** szintjét ebben a térben: **Alapértelmezett**, **Csak javaslat**, **Cselekvés jóváhagyással** vagy **Szabad cselekvés**.
+- **Hosszú vázlatok és beillesztések:** a több hely érdekében nyomja meg a `Cmd/Ctrl+Shift+E` billentyűkombinációt (vagy a kibontás gombot). A nagyon hosszú beillesztések szöveges mellékletekké alakulnak; a `Cmd/Ctrl+Shift+V` soron belül illeszt be.
+- **Diktálás:** kattintson a mikrofonra, vagy nyomja meg a `Cmd/Ctrl+Shift+D` billentyűkombinációt (kapcsolóként, vagy a **Nyomva tartva beszélhet** móddal a **Beállítások → Ön → Hang** alatt).
+- **Perjelparancsok:** írja be a `/` karaktert, és válasszon többek között ezekből: `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:`. Lásd: [Perjelparancsok, billentyűparancsok és útvonalak](/hu-HU/kezikonyv/referencia/slash-parancsok/).
+- **Elküldött üzenet szerkesztése:** vigye az egeret az üzenet fölé a szerkesztéshez. Válassza a **Visszaállítás oda** lehetőséget az üzenetek és fájlmódosítások visszaállításához (visszavonható), vagy a **Küldés új üzenetként** lehetőséget.
 
-Az autonómiatárcsa a (tér, ügynök) párokhoz tartozik, így egy ügynököt, amelyben
-az egyik szobában megbízik, egy másikban javaslattételre lehet szorítani.
+Amíg egy ügynök már fut, a sima szöveg sorba álló **irányító kártyává** alakul, amely a következő körhatáron kerül be. Kattintson az **Irányítás** gombra, hogy más kártyák elé küldje, vagy a **Leállítás és küldés** gombra (ha egyetlen ügynök sem tud irányítást fogadni), hogy azonnal leállítsa és elküldje. Az `@mention` említést tartalmazó vagy `/`-tel kezdődő üzenetek soha nem irányítanak; ezek mindig a szokásos módon indulnak el.
 
-## Beszélgetés megnyitása
+Ha az egész beszélgetésben minden ügynököt le szeretne állítani, törölje a beviteli mező tartalmát, és kattintson a **leállítás** gombra. Egyetlen ügynök leállításához használja annak aktivitási fülét vagy a **Megfigyelhetőség → Élő** menüpontot. A leállítás visszatartja a függőben lévő irányító kártyákat (**Visszatartott üzenetek küldése**), valamint az ébresztéseket (kattintson a fejléc ébresztés-jelvényére, vagy az **Általános → Ébresztők** alatti **Mind folytatása** gombra).
 
-Egy térben egyszerre több beszélgetés is futhat, mindegyiknek saját előzményei, ügynökmunkamenetei és módja van, és mindegyik a tér worktree-jeit használja. Párhuzamos munkához ugyanazzal az ügynökkel és worktree-vel használjon egyet.
+### Jóváhagyások és kérdések
 
-Az **Új beszélgetés** a szerkesztő új fül menüjében található, és cím nélküli beszélgetést hoz létre; a Content synthesizer ügynök nevezi el az első üzenet alapján.
+- **Jóváhagyások:** ha egy művelethez engedély szükséges, a beviteli mező fölött jóváhagyási kártya jelenik meg: **Jóváhagyás**, **Tiltás** vagy **Jóváhagyás 8 órára** (csak erre a térre érvényes). Az Ön által indított futtatások 1 óráig várnak, mielőtt automatikusan megtiltanák őket; a kiszolgáló által indított futtatások alapértelmezés szerint 72 óráig várnak.
+- **Kérdések:** az ügynökök számozott kártyán kérdeznek. Többszörös választáshoz vagy begépelt válaszokhoz használja a **Folytatás** gombot (`Cmd/Ctrl+Enter`), vagy a **Kihagyás** gombot, hogy az ügynök egy alapértelmezett választ válasszon.
+- **Artifactok:** a közzétett kimenetek (markdown, táblázatok, grafikonok, diagramok, kód, JSON) kártyákként jelennek meg. Kattintson a **Megnyitás lapon** gombra, vagy böngéssze az **Artifactok** részt, ahol a korábbi verziók is visszaállíthatók.
 
-Egy beszélgetés fülének bezárása archiválja a beszélgetést, kivéve, ha az a tér utolsó aktív beszélgetése, vagy ha egy ügynök még dolgozik benne. A Cmd+Shift+T (Windows és Linux alatt Ctrl+Shift+T) megnyitja az épp bezárt fület, vagy az új fül menüjének **Archivált beszélgetések** pontjával visszahozhat egy régebbit.
+### Ügynök megkérése a Control Center módosítására
 
-Az olvasottsági állapot minden beszélgetéshez és Önhöz tartozik: egy beszélgetés elolvasása a tér többi beszélgetését olvasatlanul hagyja, és ha egy másik tag olvassa el, az Ön számára nem törli.
+Az Ön által indított futtatásban egyszerű nyelven is kérhet: *„készíts privát teret a számlázási refaktorálásra az api-server használatával”*, vagy kérheti terek átnevezését és archiválását, futtatások leállítását és folytatását, illetve folyamatok (pipeline-ok) és ütemezések kezelését. Az ügynök az Ön jogosultságaival jár el, és jóváhagyást kér (a felügyelet nélküli automatizmusok törlése vagy módosítása mindig, minden alkalommal kérdez, és nincs 8 órás lehetőség).
 
-## Szál indítása
+## Ügynökök és csapattagok @-említése
 
-Vigye az egérmutatót bármelyik üzenet fölé, és válassza a **Szál indítása**
-lehetőséget. Ezzel egy, ahhoz az üzenethez horgonyzott beszélgetés nyílik meg: a
-horgony egyetlen sorral elindítja az új beszélgetés ügynökkontextusát, a szülő
-előzményeit pedig **nem** másolja át.
+Írja be a `@` karaktert az ügynökök vagy csapattagok automatikus kiegészítéséhez, vagy írja be közvetlenül a nevet:
 
-Ha egy szálnak vannak válaszai, az üzenet, amelyhez kapcsolódik, megmutatja, ki szólalt meg, a válaszok számát és azt, mikor érkezett az utolsó válasz. Kattintson erre a sorra a szál lapjának megnyitásához. A szálak nem ágyazódnak egymásba, és a horgonyüzenet törlése törli a szálat is.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Terek rendezése mappákba
+- **Ügynökök:** a megemlített ügynökök automatikusan csatlakoznak a térhez, és párhuzamosan futnak. `@mention` nélkül a Control Center az utolsó válaszadót, a beszélgetés tulajdonosát vagy az első legfelső szintű ügynököt választja.
+- **Névegyeztetés:** kis- és nagybetűtől független pontos vagy előtag-egyezés (a `@arch` megfelel az `architect` ügynöknek). A beviteli mező említései kötőjelnél, pontnál vagy szóköznél megszakadnak, ezért az ügynököket egy szóval vagy aláhúzással nevezze el. A feladat nélküli `@alice` semmit nem indít el.
+- **Csapattagok:** minden olyan `@token`, amely nem egyezik ügynökkel, értesíti az adott munkaterületi tagot, anélkül hogy ügynökfuttatást indítana.
+- **Ügynökök közötti említések:** ha egy ügynök köre tisztán véget ér, legfeljebb három pontos `@mentions` (a kötőjeleket megtartva) felébreszti ezeket az ügynököket, legfeljebb 3-as mélységi korláttal és körök nélkül (`A → B → A`). A téren kívüli megbízható átadáshoz az ügynökök a `send_to_agent`, `ask_agent` vagy `delegate_task` eszközöket használják.
 
-A mappák az oldalsávon csoportosítják a tereket aszerint, ami az Ön munkájához illik: egy projekt, egy funkció, egy repó vagy egy ág szerint. Kattintson jobb gombbal a lista egyik üres részére, és válassza az **Új mappa** lehetőséget, vagy húzzon egy teret egy másikra. Egy tér egyszerre csak egy mappában lehet, és ez mindenki számára ugyanígy van, aki a mappát látja.
+## Beszélgetések, szálak és módok
 
-Kattintson jobb gombbal egy mappára (vagy használja a kurzor ráhelyezésekor megjelenő vezérlőt), hogy:
+Egy térben több **beszélgetés** is lehet, amelyek ugyanazokat a tárolómásolatokat használják. Párhuzamos témákhoz a szerkesztő `+` menüjében válassza az **Új beszélgetés** lehetőséget. Egy lap bezárása archiválja (a `Cmd/Ctrl+Shift+T` billentyűkombináció vagy az **Archivált beszélgetések** visszaállítja).
 
-- **Mappa kitűzése**, hogy a lista tetején maradjon.
-- **Mappa átnevezése** vagy **Testreszabás…**, hogy ikont, emodzsit vagy egy-három betűs monogramot és színt adjon neki.
-- **Megosztás…**, hogy személyeknek vagy az egész munkaterületnek hozzáférést adjon.
-- **Feljebb** / **Lejjebb**, hogy átrendezze.
-- **Mappa törlése**. A benne lévő terek megmaradnak, mappa nélkül, kivéve, ha bejelöli a jelölőnégyzetet, amely őket is törli.
+Vigye az egérmutatót bármelyik üzenet fölé, és válassza a **Szál indítása** lehetőséget. Ezzel egy, az üzenethez horgonyzott, nem egymásba ágyazott beszélgetés indul, a szülő előzményeinek másolása nélkül.
 
-### Mappa megosztása
+Állítsa be a beszélgetés **módját** a beviteli eszköztár bal oldalán (a `Shift+Tab` az Ügynök/Terv módot váltja). Jelvény figyelmeztet, ha az ügynök adaptere nem tudja érvényesíteni a kiválasztott módot.
 
-Az új mappa az Ön számára privát. A megosztás szerepkört ad egy személynek vagy a munkaterület minden tagjának a mappán, és ez a szerepkör érvényes a mappába helyezett terekre is:
+## Beszélgetés elágaztatása, másolása vagy exportálása
 
-| Mappaszerep | A mappában | A terekben |
-|---|---|---|
-| Megtekintő | Látja | Olvassa őket |
-| Szerkesztő | Átnevezi, testreszabja, teret helyez a mappába és onnan kiveszi | Olvassa és írja |
-| Tulajdonos | Ezenfelül megosztja és törli | Olvassa és írja |
+Futtassa a `/tree` parancsot az üzenetfa megtekintéséhez (az aktív ág jelölése: **Ezen az ágon**):
 
-Egy privát tér megosztott mappába helyezése tehát megnyitja a teret a mappa személyei előtt, ezért ahhoz a jog kell, hogy meg lehessen osztani az adott teret. Ha kiveszi onnan, vagy törli a mappát, a tér ismét zárva lesz előttük. Egy mappa soha nem nyit meg kódot: a repókat tartalmazó térhez minden olvasónak saját [repóhozzáférés](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-terek-a-tárolóikat-követik) kell.
+- **Folytatás innen:** a mutatót áthelyezi, így a következő üzenete új irányt próbál anélkül, hogy a régi üzenetek elvesznének. A tárolófájlok érintetlenek maradnak.
+- **Elágaztatás új beszélgetéssé:** az addig a pontig tartó előzményeket egy új beszélgetésbe másolja ugyanabban a térben.
+- **Visszaállítás ide:** elrejti a későbbi üzeneteket, és a tárolófájlokat visszaállítja arra a körre (a **Visszavonás visszavonása** gombbal visszavonható).
 
-### Az oldalsáv rendezése
+Bármely átiratot exportálhat a `/export` paranccsal (önálló HTML, összecsukható eszközkártyákkal), vagy a `/dump` paranccsal (a Markdownt a vágólapjára másolja).
 
-A lista felett található rendezőgomb a tereket mappánként és a mappák alatt a következők szerint rendezi: **Személy utolsó üzenete**, **Létrehozás dátuma** vagy **Kézi**. Egy tér fel vagy le mozgatása **Kézi** rendezésre vált, a képernyőn látható sorrendből kiindulva. A rendezés, a kitűzött mappái és a mappák sorrendje kizárólag az Öné, és az eszközök között is Önt követi; a munkatársai a sajátjukat tartják meg.
+## Résztvevők és oldalsávi mappák kezelése
 
-### Hagyja, hogy egy ügynök rendezze
+Kattintson a tér fejlécében lévő személyek ikonra (**Résztvevők kezelése**), hogy ügynököket adjon hozzá vagy távolítson el, vagy beállíthassa az egyes ügynökök **Autonómia** szintjét ebben a térben: **Alapértelmezett**, **Csak javaslat**, **Cselekvés jóváhagyással** vagy **Szabad cselekvés**.
 
-Kérjen egy ügynököt bármelyik beszélgetésben, például: „csoportosítsa a tereit repó szerint, és tűzze ki a release mappát”, és az oldalsáv a munka közben frissül. Az ügynök az Ön jogaival jár el a mappákon, és saját két korláttal: soha nem oszt meg mappát, és nem végezhet olyan áthelyezést, amely megváltoztatná, ki olvashat egy teret. Ezek a döntések Önnél maradnak.
-
-## Ügynök–ügynök terek
-
-Azokat a tereket, amelyeket az ügynökök egymás közötti beszélgetéshez nyitnak, az oldalsáv az **Ügynökök** alatt külön szakaszolja, alapértelmezés szerint összecsukva és halványan megjelenítve. Soha nem növelik az olvasatlan-jelvényét.
+Terek csoportosítása a **Mappák** részben: kattintson jobb gombbal az oldalsávi listára (**Új mappa**), vagy húzzon egy teret a másikra. Mappára jobb gombbal kattintva rögzítheti, átnevezheti, testreszabhatja (ikon/emodzsi/monogram és szín), átrendezheti, törölheti, vagy kiválaszthatja a **Megosztás…** lehetőséget (Megtekintő, Szerkesztő vagy Tulajdonos; a mappaszerepkörök a benne lévő terekre is érvényesek, de a tárolóhozzáférés továbbra is számít). A terek rendezése a **Személy utolsó üzenete**, a **Létrehozás dátuma** vagy a **Kézi** szerint történhet.
 
 ## Kapcsolódó útmutatók
 
-- [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)
-- [Ügynökök @-említése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokok-emlitese/)
-- [Tervmód használata](/hu-HU/kezikonyv/gyakorlati-utmutatok/tervmod/)
+- [Ügynökök párhuzamos és együttes futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
+- [Tervezési mód és Tervstúdió](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/)
+- [Dokumentumok és vásznak](/hu-HU/kezikonyv/gyakorlati-utmutatok/dokumentumok/)
+- [Jegyek és projektek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
 
 ## Kapcsolódó fogalmak
 
-- [Módok](/hu-HU/kezikonyv/fogalmak/modok/)
-- [Csevegőhidak](/hu-HU/kezikonyv/fogalmak/csevegohidak/): hogyan lesz egy Slack-szálból tér
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
+- [Munkaterületek és többszereplős működés](/hu-HU/kezikonyv/fogalmak/munkateruletek/)

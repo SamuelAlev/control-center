@@ -1,26 +1,21 @@
 ---
-title: Configurer des environnements
-description: Donnez à chaque espace et à chaque pull request sa propre pile en fonctionnement, avec compose, une CLI personnalisée, des processus supervisés ou une application de bureau.
+title: Environnements de développement et ports locaux
+description: Définissez une pile en fonctionnement pour chaque espace et chaque pull request, et transférez les ports du terminal vers votre ordinateur, vos navigateurs, Android ou vos domaines de développement.
 slug: fr-CA/manuel/guides/environnements
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-Un **environnement** est la pile en fonctionnement d’un espace : les services dont une branche a besoin, isolés de tous les autres espaces, visibles dans la barre latérale et accessibles aux agents. Les pull requests en ont un aussi, car une PR possède déjà son propre espace.
+Un **environnement** donne à chaque espace (et à chaque pull request) ses propres services en fonctionnement, serveurs de développement, tâches ou application de bureau. Pour les serveurs de développement lancés à la volée dans un terminal, le **transfert de ports** les rend accessibles depuis votre ordinateur, votre navigateur intégré, l’émulateur Android ou le réseau local, sans conflit.
 
-Un administrateur de l’espace de travail rédige une **définition** une seule fois. Les membres cliquent ensuite sur **Démarrer** dans la section **Environnement** de la barre latérale d’un espace ou d’une PR. Les définitions vivent dans la base de données de l’espace de travail : une branche de fonctionnalité ne change donc jamais ce que Control Center exécute, même si les outils exécutent bien le code de cette branche.
+Chaque champ de définition et chaque limite figure dans [Environnements et rigs](/fr-CA/manuel/reference/environnements/).
 
-Chaque champ, type de composant et limite se trouve dans la [référence de définition d’environnement](/fr-CA/manuel/reference/environnements/).
+## Configurer une définition d’environnement
 
-## Avant de commencer
+Un administrateur de l’espace de travail rédige la définition une seule fois (le propriétaire du serveur doit enregistrer ou approuver les définitions qui s’exécutent sur l’hôte ; les administrateurs peuvent enregistrer les définitions réservées aux VM).
 
-- Rédiger une définition nécessite un administrateur de l’espace de travail. Une définition qui exécute quoi que ce soit sur l’hôte du serveur (placement sur l’hôte, vérification qui exécute une commande, ou tâche `provision` ou `archive`) ne peut être enregistrée ou approuvée que par le [propriétaire du serveur](/fr-CA/manuel/concepts/autorisation/#le-propriétaire-du-serveur). Un administrateur peut enregistrer une définition qui s’exécute entièrement dans une VM.
-- Démarrer, arrêter ou redémarrer un environnement nécessite un accès en écriture à tous les dépôts de l’espace.
-
-## Créer une définition
-
-1. Ouvrez **Paramètres → Espace de travail → Environnements**, ou cliquez sur **Configurer l’environnement** dans la section **Environnement** d’un espace qui n’en a pas.
-2. Cliquez sur **Nouvelle définition**, puis sur **Définition vierge** ou **Ébaucher depuis le dépôt**. Un brouillon cherche dans le dépôt des fichiers compose, un `Procfile` et des scripts `package.json`, puis vous vérifiez le résultat.
-3. Remplissez le formulaire, ou utilisez l’onglet **JSON**. Un dépôt compose simple n’a besoin que de ceci :
+1. Ouvrez **Paramètres → Espace de travail → Environnements** (ou cliquez sur **Configurer l’environnement** dans la barre latérale d’un espace).
+2. Cliquez sur **Nouvelle définition** → **Définition vierge** ou **Ébaucher depuis le dépôt** (analyse automatiquement les fichiers compose, le `Procfile` et les scripts `package.json`).
+3. Modifiez le formulaire ou l’onglet **JSON**. Une définition compose minimale ressemble à ceci :
 
    ```jsonc
    {
@@ -31,70 +26,51 @@ Chaque champ, type de composant et limite se trouve dans la [référence de déf
    }
    ```
 
-   Tout le reste a une valeur par défaut : le fichier compose est détecté, tous les services démarrent, les ports sont attribués, les points de terminaison HTTP sont détectés et l’environnement porte le nom de la branche. La référence contient des [exemples](/fr-CA/manuel/reference/environnements/#exemples) pour un outil en ligne de commande, un monorepo pnpm et une application de bureau.
-4. Enregistrez. Un champ que l’éditeur ne peut pas accepter est listé sous **Corrigez ceci avant d'enregistrer**, avec son chemin.
-5. Cliquez sur **Lancer le test**. Un environnement jetable démarre, Control Center attend qu’il soit prêt, puis le détruit.
+4. Cliquez sur **Enregistrer**, puis sur **Lancer le test** pour démarrer, vérifier et arrêter une copie jetable.
 
-Pour conserver une définition dans un dépôt, utilisez **Lier un fichier du dépôt**, associez chaque rôle du fichier à un dépôt de l’espace de travail sous **Rôles de ce fichier**, puis cliquez sur **Lier et approuver**. Control Center lit le fichier uniquement sur la branche par défaut et n’exécute que la version approuvée. Une version plus récente affiche **Mise à jour disponible** et ne change rien tant que quelqu’un ne clique pas sur **Approuver cette version**. **Remplacements de l'espace de travail** modifie les liaisons de rôles ou tout autre champ pour cet espace de travail ; le texte du fichier lui-même y est en lecture seule.
+**Conservez les définitions dans votre dépôt :** cliquez sur **Lier un fichier du dépôt**, associez chaque rôle à un dépôt de l’espace de travail sous **Rôles de ce fichier**, puis cliquez sur **Lier et approuver**. Control Center lit uniquement la branche par défaut et n’exécute que la version approuvée, jusqu’à ce que quelqu’un clique sur **Approuver cette version**.
 
-### Approuver une définition qui s’exécute sur le serveur
-
-Une définition qui s’exécute sur l’hôte attend que le propriétaire actuel du serveur l’ait enregistrée ou approuvée. Jusque-là, les membres voient « Le propriétaire du serveur n’a pas encore approuvé cet environnement, il ne peut donc pas s’exécuter sur ce serveur. » En tant que propriétaire du serveur, vous voyez « S’exécute sur ce serveur. Approuvez-le pour permettre son démarrage. » sous sa ligne, avec **Approuver**, et **Examiner et approuver** pour un environnement en attente.
-
-Un administrateur de l’espace de travail qui enregistre une telle définition se voit refuser l’opération avec le message « Seul le propriétaire du serveur peut enregistrer ou approuver un environnement qui s’exécute sur l’hôte du serveur. Un administrateur de l’espace de travail peut utiliser un environnement qui s’exécute dans un rig. »
+:::note[Approbation de l’hôte, forks et VM]
+- **Exécution sur l’hôte :** les définitions qui s’exécutent sur l’hôte du serveur attendent que le **propriétaire du serveur** actuel clique sur **Approuver**.
+- **Forks de PR :** les définitions `compose` et `task` exécutent les forks dans une microVM par défaut ; les autres exigent l’approbation d’un administrateur à chaque démarrage (définissez `policy.forkPrs` pour modifier ce comportement ou `deny`).
+- **Placement en VM :** définissez `"placement": "rig"` (ou **Placement → Dans une VM**) pour les piles `compose` et `task` sans aucun accès à Docker de l’hôte (registres publics seulement).
+:::
 
 ## Démarrer et utiliser un environnement
 
-1. Dans un espace ou une PR, ouvrez la section **Environnement** de la barre latérale et cliquez sur **Démarrer**. Si la définition comporte des options, choisissez-les dans le formulaire.
-2. Observez le démarrage des composants. Un composant qui a besoin de vous affiche **Action requise** (voir ci-dessous).
-3. Ouvrez un point de terminaison avec **Ouvrir dans un onglet**, **Copier l'URL** ou **Ouvrir dans Browser (VM)**. Les URL ressemblent à `http://web--fix-login--shop.localhost:7355` et n’ont pas besoin d’entrées dans le fichier hosts.
-4. Travaillez avec un composant depuis sa ligne : **Journaux** ouvre ses journaux dans un onglet, **Redémarrer** le redémarre, **Ouvert** donne accès au terminal d’un processus, **Exécuter** lance une tâche et **Exec** exécute une commande dans un service.
-5. Cliquez sur **Arrêter** lorsque vous avez terminé, ou sur **Détruire** pour supprimer l’environnement et ses données. **Autres actions de l'environnement** propose aussi **Actualiser**, **Réinitialiser les données** et, pour les administrateurs, **Modifier la définition**.
+Dans la barre latérale d’un espace ou d’une PR, ouvrez **Environnement** et cliquez sur **Démarrer** (nécessite un accès en écriture aux dépôts de l’espace).
 
-Un environnement inactif s’arrête par défaut après 4 heures. Chaque terminal d’espace reçoit les ports et les URL de l’environnement sous forme de variables `CC_ENV_*`.
+- Les points d’accès reçoivent automatiquement des URL `*.localhost` (comme `http://web--fix-login--shop.localhost:7355`) avec **Ouvrir dans un onglet**, **Copier l’URL** et **Ouvrir dans Browser (VM)**.
+- Actions par composant : **Journaux**, **Redémarrer**, **Ouvert** (terminal), **Exécuter** (tâche) et **Exec**.
+- Cliquez sur **Arrêter** ou **Détruire** une fois terminé (**Autres actions de l’environnement** comprend **Actualiser**, **Réinitialiser les données** et **Modifier la définition**). Les environnements inactifs s’arrêtent après 4 heures par défaut.
+- Les terminaux reçoivent les variables de port et d’URL `CC_ENV_*`. Les agents utilisent les outils `cc-env` / `environment_*` (les commandes sur l’hôte relèvent des garde-fous **Exécuter des commandes sur l’hôte**).
+- **Action requise :** si un outil demande une réponse de configuration, une connexion ou Docker, suivez l’invite du terminal ou cliquez sur **Réessayer**. Les démarrages par les agents n’ouvrent jamais de terminaux interactifs.
 
-### Lorsqu’il affiche Action requise
+### Scripts de configuration et applications de bureau
 
-L’outil attend une personne, il n’est pas en panne :
+- Ajoutez une `task` avec `"when": ["provision"]` ou `["archive"]` pour exécuter la configuration ou le démantèlement avec chaque arbre de travail (même sans démarrer d’environnement). Un échec de la tâche `provision` fait échouer la configuration de l’espace.
+- Ajoutez un composant `app` pointant directement vers un binaire d’application de bureau compilé (pas `open -a` ; accordez une fois à macOS les autorisations **Enregistrement de l’écran** et **Accessibilité** ; non pris en charge sous Windows). Utilisez **Lancer** ou **Recompiler et relancer** ; les agents le pilotent via `app_use`.
 
-- **Cela doit être configuré sur le serveur** : l’outil a besoin d’une réponse, par exemple un mot de passe `sudo`. Si la définition l’autorise, un onglet de terminal **Configuration de l’environnement** s’ouvre pour la personne qui a appuyé sur **Démarrer** ; répondez-y et le démarrage se poursuit. Sinon, cliquez sur **Exécuter dans le terminal**, exécutez la commande, puis sur **Réessayer**.
-- **Vous devez vous connecter** : exécutez la commande de connexion affichée par l’outil, puis cliquez sur **Réessayer**.
-- **Un élément nécessaire n’est pas disponible** : démarrez ce qui manque, par exemple Docker, puis cliquez sur **Réessayer**.
+## Transférer des ports depuis un terminal
 
-Un démarrage lancé par un agent n’ouvre jamais de terminal ; il attend votre intervention.
+Lorsque vous démarrez un serveur de développement (`pnpm dev`, `python -m http.server 8000`) dans un **Terminal (VM)** d’espace ou dans un terminal de l’hôte, l’icône de prise en haut à droite du terminal reçoit un point. Cliquez dessus pour gérer les transferts propres à l’espace (`3000 → 3000` : port invité à gauche, port local à droite).
 
-## Exécuter les scripts de configuration du dépôt
+- **Cet ordinateur :** cliquez sur **Copier l’URL locale** (`http://localhost:<right-hand port>`, bouclage uniquement).
+- **Browser (VM) :** ouvrez `localhost:<left-hand port>` (ou le port de droite remappé) dans la même conversation. N’utilisez jamais `--host` ni l’IP du LAN pour le navigateur de la VM.
+- **Émulateur Android :** ouvrir l’onglet **Android** de l’espace lance automatiquement `adb reverse` pour ce port (changer d’espace redirige l’émulateur partagé). iOS Simulator partage directement la boucle locale du Mac.
+- **Réseau local :** `…` → **Partager sur le réseau local** expose `<server-ip>:<random port>` (**Local uniquement** revient en arrière).
+- **Domaine de développement HTTPS :** `…` → **Définir un domaine navigateur (.test)** associe un nom unique `.test` ou `.localhost` au Browser (VM), avec un certificat valide (`https://myapp.test`).
+- **Transferts manuels et automatiques :** désactivez **Transfert automatique des ports** ou cliquez sur **Ajouter un port** pour conserver une correspondance fixe d’un redémarrage à l’autre.
 
-Pour exécuter la configuration et le nettoyage avec chaque worktree d’un dépôt, même dans les espaces où personne ne démarre d’environnement, ajoutez une `task` avec `"when": ["provision"]` ou `["archive"]`. Une définition ne contenant que de telles tâches n’a pas besoin de rôle d’ancrage. Une tâche `provision` qui échoue fait échouer la configuration de l’espace. Voir [tâches de worktree](/fr-CA/manuel/reference/environnements/#déclencheurs-de-tâches).
-
-## Laisser les agents l’utiliser
-
-Les agents de l’espace peuvent vérifier, démarrer et arrêter son environnement, lire les journaux et exécuter des tâches grâce à `cc-env` ou aux outils `environment_*`. Ils n’agissent que sur l’environnement de leur propre espace et n’obtiennent jamais le socket Docker. Les commandes exécutées sur l’hôte relèvent de **Exécuter des commandes sur l'hôte** dans les [garde-fous](/fr-CA/manuel/guides/configurer-garde-fous/), qui demandent confirmation par défaut. Indiquez aux agents de lire les points de terminaison depuis `environment_status` plutôt que de deviner une URL.
-
-## Exécuter les PR issues de forks
-
-Le code d’un fork n’est pas fiable. Par défaut, une définition composée uniquement de composants `compose` et `task` exécute la pile d’un fork dans une microVM, sans demande de confirmation, et toute autre définition exige un administrateur pour chaque démarrage. Définissez `policy.forkPrs` pour modifier ce comportement, ou `deny` pour refuser les forks. [Les PR issues de forks](/fr-CA/manuel/reference/environnements/#pull-requests-de-fork) détaille ce qui change pour un fork.
-
-## Exécuter la pile dans une VM
-
-Définissez `"placement": "rig"` (**Placement → Dans une VM** dans le formulaire) pour exécuter dans une microVM dédiée, pour chaque espace, une définition composée uniquement de composants `compose` et `task`, sans socket Docker de l’hôte. Les invités sont en arm64 sur Apple Silicon, et les images doivent provenir d’un registre public. Voir [Placement dans un rig](/fr-CA/manuel/reference/environnements/#placement-en-rig).
-
-## Exécuter une application de bureau
-
-1. Ajoutez un composant `app` dont `command` est le binaire compilé. Lancez-le directement : avec `open -a`, l’application apparaît en échec juste après son lancement.
-2. Sur un serveur macOS, accordez une fois à Control Center **Enregistrement de l’écran** et **Accessibilité** dans Réglages Système. Le serveur a besoin d’une session graphique ; les applications de bureau ne fonctionnent pas sous Windows.
-3. Cliquez sur **Lancer** sur la ligne de l’application. **Recompiler et relancer** exécute à nouveau sa tâche `prepare`, puis l’application.
-
-Les agents pilotent les fenêtres de l’application avec `app_use`, qui n’atteint que les processus de cet environnement. Les lancements par un agent demandent confirmation par défaut, et la saisie de l’agent s’arrête pendant qu’une personne en a le contrôle.
+Modifier les transferts exige un accès en écriture aux dépôts de l’espace ; les membres en lecture seule peuvent toujours les consulter.
 
 ## Guides connexes
 
-- [Utiliser les espaces](/fr-CA/manuel/guides/espaces/)
-- [Transférer des ports depuis un terminal](/fr-CA/manuel/guides/ports-vm/)
-- [Donner une machine de test à un agent](/fr-CA/manuel/guides/utiliser-rigs/)
-- [Configurer les garde-fous](/fr-CA/manuel/guides/configurer-garde-fous/)
+- [Tester sur des machines jetables (rigs)](/fr-CA/manuel/guides/utiliser-rigs/)
+- [Espaces et conversations](/fr-CA/manuel/guides/espaces/)
+- [Politiques de garde-fous et de bac à sable](/fr-CA/manuel/guides/configurer-garde-fous/)
 
 ## Concepts connexes
 
-- [Autorisation](/fr-CA/manuel/concepts/autorisation/) : qui peut enregistrer, approuver et démarrer
-- [Rigs et enclos](/fr-CA/manuel/concepts/rigs/)
+- [Rigs (machines jetables)](/fr-CA/manuel/concepts/rigs/)
+- [Référence des environnements et des rigs](/fr-CA/manuel/reference/environnements/)

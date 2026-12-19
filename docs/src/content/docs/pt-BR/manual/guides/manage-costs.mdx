@@ -1,67 +1,64 @@
 ---
-title: Gerenciar custos
-description: Veja quanto seus agentes estão gastando, limite uma execução autônoma e reduza o uso de tokens.
+title: Custos, observabilidade e diagnósticos
+description: Acompanhe e limite os gastos dos agentes, inspecione execuções ao vivo e logs de scripts e solucione problemas de agentes que não iniciam.
 slug: pt-BR/manual/guias/gerenciar-custos
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Cada execução de agente registra os seus tokens e um custo estimado. Os preços vêm do catálogo do models.dev; um modelo que o catálogo não consegue precificar, como um modelo local, registra **$0**, mas seus contadores de tokens continuam sendo registrados.
+Abra **Observabilidade** no rodapé da barra lateral para inspecionar uso, custos, agentes ao vivo, avaliações de qualidade e execuções do modo de código (lê as 2.000 execuções mais recentes no servidor). Os preços vêm do models.dev (modelos sem preço, como os locais, registram **$0**).
 
-## Veja o que você está gastando
+O **chip de uso** na barra de título também mostra as janelas de cota do plano ao vivo e os saldos pré-pagos das contas conectadas.
 
-### Observabilidade
+## Abas de observabilidade
 
-Abra a **Observabilidade** pelo rodapé da barra lateral. A aba **Uso** mostra os totais de tokens e a atividade ao longo do tempo. A aba **Resumo** é a principal visão de custos:
-
-- Gráficos de atividade e de custo, e a divisão do custo entre o agente principal, seus subagentes e seu consultor
-- Os agentes com o maior custo (os dez primeiros, com uma opção para mostrar todos). Selecione um deles para filtrar o restante da aba para esse agente
-
-As demais abas, e quais execuções o hub lê, estão em [Consultar a observabilidade](/pt-BR/manual/guias/observabilidade/).
-
-### Uso de planos de provedores
-
-O chip de uso na barra de título mostra quanto de cada plano de provedor conectado você já usou, ou o saldo restante de uma conta pré-paga. Abra-o para ver as janelas de uso de cada conta e quando elas são redefinidas. A página de um provedor em **Configurações → Servidor → Provedores de modelos** e o painel da bandeja mostram o mesmo.
-
-### As execuções de um único agente
-
-**Configurações → Espaço de trabalho → Agentes** → selecione um agente → **Registros** lista as execuções dele. Esta aba não mostra custo; para isso, use a tabela por agente na aba **Resumo**.
-
-## Limitar uma execução autônoma
-
-Essas execuções têm um teto de gastos. Uma execução que você inicia enviando uma mensagem não tem.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Execução | Teto |
+| Aba | O que mostra |
 | --- | --- |
-| Segmento de um objetivo | 5 dólares, ou o que resta do orçamento do objetivo, se for menos |
-| Um objetivo | 50 dólares, a menos que você passe `--budget <dollars>` |
-| A revisão de um objetivo | 2 dólares, ou o que resta, cobrados do objetivo |
-| Uma execução que uma programação ou um monitor inicia | 5 dólares; a programação para no próprio teto de custo (50 dólares, a menos que você passe `--budget`, ou o padrão do espaço de trabalho) |
-| A revisão depois de um objetivo, ou `/refine` | 1 dólar |
+| **Uso** | Total de tokens, sequências ativas, calendário de atividade de 1 ano (Diário / Semanal / Acumulado), tendências de 7 e 30 dias e divisão por modelo |
+| **Resumo** | Gráficos de custo filtrados por intervalo, agente, modelo, status ou função, **Custo por função** (principal / subagente / consultor), **Modelo de tokens (5 eixos)**, principais agentes, lista de execuções e contagens de sinais de frustração apenas locais |
+| **Ao vivo** | Agentes em execução com transcrição ao vivo e **Terminar agente**, **Trabalhadores** e **Trabalhos** da frota, e **Limites configurados** / metas apenas locais (somente orientativos; eles não interrompem execuções) |
+| **Qualidade** | Campanhas de avaliação de skills, benchmark das execuções recentes (taxa de sucesso, **Custo / tarefa**, tentativas, relatório em Markdown copiável) e suítes de avaliação |
+| **Execuções de código** | Botão no canto superior direito que lista todos os scripts do [modo de código](/pt-BR/manual/conceitos/modo-de-codigo/), filtráveis por resultado, execução ou agente |
 
-- Uma execução com limite para quando o gasto precificado atinge o limite.
-- Um objetivo que atinge o orçamento para em **Orçamento esgotado** e só é retomado com um orçamento maior, que só a pessoa que o iniciou pode dar.
-- Uma execução de pipeline retida no limite de sua orquestração aguarda até que quem a pediu pressione **Aumentar limite** na página da execução do pipeline.
+## Limitar o gasto autônomo e reduzir o uso de tokens
 
-## Reduzir o uso de tokens
+Chats interativos não têm limite rígido. Execuções autônomas aplicam estes limites:
 
-- **Compacte uma conversa longa.** Digite `/compact` para resumir o histórico mais antigo. Veja [Histórico da conversa](/pt-BR/manual/conceitos/historico-de-conversa/).
-- **Escolha o nível de esforço.** O **Esforço de raciocínio** de um agente (**Configurações → Espaço de trabalho → Agentes**) oferece os níveis que o modelo publica.
-- **Escolha o modelo por agente.** Um agente de triagem pode rodar em um modelo barato enquanto um agente de arquitetura roda em um caro.
-- **Procure execuções com contagens de tokens fora do normal.** Abra a transcrição de qualquer item incomum na lista de execuções da aba **Resumo**. As causas comuns são um prompt de sistema ou uma persona longa, uma conversa que deveria ter sido compactada e uma tarefa que deveria ter sido dividida em várias.
+| Tipo de execução | Limite padrão |
+| --- | --- |
+| Objetivo (`--budget <dollars>`) | US$ 50 no total (US$ 5/segmento, US$ 2/revisão cobrados do objetivo) |
+| Execução de programação / monitor | US$ 5/execução; limite de US$ 50 por programação (ou `--budget` / padrão do espaço de trabalho) |
+| Revisão pós-objetivo ou `/refine` | US$ 1 |
+
+Quando uma execução com limite atinge o teto, ela para (**Orçamento esgotado** para objetivos; **Aumentar limite** em execuções de pipeline retidas em um limite de orquestração).
+
+**Para reduzir o uso de tokens:** execute `/compact` em conversas longas, reduza o **Esforço de raciocínio** de cada agente, use modelos mais baratos para agentes de triagem e síntese, e inspecione transcrições atípicas em **Resumo**.
+
+## Diagnosticar um agente
+
+Trabalhe de cima para baixo quando um agente não responder ou falhar:
+
+1. **Logs da execução:** abra **Configurações → Espaço de trabalho → Agentes → `<agent>` → Logs → Ver** para o fluxo bruto de eventos (**Parar** / **Encerrar em execução** controlam as execuções ativas).
+   - *Sem execuções:* a mensagem não mencionou o agente corretamente com `@`; verifique o passo 2.
+   - *Erro imediato:* falha ao iniciar, credencial ausente ou *“Este servidor não tem sandbox, então só o proprietário dele pode executar agentes aqui”* (veja [Guardrails e políticas de sandbox](/pt-BR/manual/guias/configurar-guardrails/)).
+   - *Travado em execução:* pare-o e verifique **Avançado → Tempo limite de silêncio (minutos)**.
+2. **Sonda do backend:** **Configurações → Servidor → Provedores de modelos → Runners detectados**. Clique em **Atualizar** para sondar novamente o `PATH` do host do servidor. (Apps abertos pela interface gráfica podem não enxergar entradas de `PATH` que existem só no shell.)
+3. **Saúde do servidor:** **Configurações → Servidor → Conexão e status**, ou `curl http://localhost:9030/healthz`.
+4. **Diagnóstico do host:** **Configurações → Servidor → Manutenção → Diagnóstico e privacidade** mostra os backends de sandbox, o estado do modelo de embeddings e o **Nível de log**.
+
+### Correções comuns
+
+- **Não é possível fazer push ou abrir um PR:** `Control Center policy: …` significa que um guardrail negou a ação ou que uma aprovação expirou (**Configurações → Espaço de trabalho → Permissões dos agentes**). Erros de credencial significam que o GitHub não está conectado ou que o GitHub App não está instalado nesse repositório.
+- **O servidor não inicia:** falta uma biblioteca nativa ou o executor do modo de código (sem fallback degradado). Reinstale, ou execute `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Modo de código indisponível (`repl` ausente):** verifique **Configurações → Espaço de trabalho → Modo de código** ou a linha de log de inicialização `code_mode=…`.
+- **Ação negada silenciosamente:** aprovações sem resposta são negadas automaticamente quando expiram.
 
 ## Guias relacionados
 
-- [Consultar a observabilidade](/pt-BR/manual/guias/observabilidade/)
-- [Criar e configurar um agente](/pt-BR/manual/guias/criar-agente/)
-- [Gerenciar adaptadores e modelos](/pt-BR/manual/guias/adaptadores/)
-- [Diagnosticar um agente](/pt-BR/manual/guias/diagnosticar-agente/)
-- [Configuração de agentes](/pt-BR/manual/referencia/configuracao-de-agentes/)
+- [Provedores de modelo e adaptadores](/pt-BR/manual/guias/adaptadores/)
+- [Objetivos de longa duração](/pt-BR/manual/guias/perseguir-objetivo/)
+- [Salvaguardas e políticas de sandbox](/pt-BR/manual/guias/configurar-guardrails/)
 
 ## Conceitos relacionados
 
-- [Ciclo de vida do despacho de agentes](/pt-BR/manual/conceitos/ciclo-de-vida-do-despacho/)
+- [Ferramentas de contexto e modo de código](/pt-BR/manual/conceitos/modo-de-codigo/)
+- [Avaliações e qualidade](/pt-BR/manual/conceitos/avaliacoes-e-qualidade/)

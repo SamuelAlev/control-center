@@ -1,383 +1,95 @@
 ---
-title: Pipeline-lépésfajták
-description: Referencia a pipeline-lépések típusaihoz, a csomópontkönyvtárhoz, a lépés törzskulcsaihoz, azok konfigurációjához és a lépés eredményeihez.
+title: Pipeline-lépésfajták és tartományi események
+description: Lépéstípusok, csomópontkönyvtár, 34 törzskulcs, futtatási állapotok, konfigurációs mezők, indítóesemények és eseményadat-változók.
 slug: hu-HU/kezikonyv/referencia/pipeline-lepesek
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-Egy pipeline-lépésnek két egymástól független tengelye van:
+## Lépéstípusok (`StepKind`)
 
-- **Fajta** (`StepKind`) — hogyan _ütemezi_ a motor a lépést az eseményindítóihoz képest.
-- **Törzskulcs** — melyik regisztrált törzs _végzi_ a lépés munkáját.
-
-## Lépésfajták
-
-| Fajta      | Ütemezési szemantika                                                                                                                                                                                                                     |
-| ---------- | -------------------- |
-| `trigger`  | Kezdőcsomópont, triggerenként egy (kézi, ütemezés, webhook vagy esemény). Nem végez munkát; törzse az üres `pipeline.trigger`. A futtatás arra a kezdőre lép, amely megfelel annak, ami elindította, a többi kezdő éleit figyelmen kívül hagyja. |
-| `listen`   | Akkor fut, amikor az összes bejövő lépés befejeződött. Ha egy bejövő lépés kimarad, vagy egy elosztó másik ágat választ, ez a lépés is kimarad. A szerkesztő így hívja: **Indítás, ha: Bármelyik bejövő lépés befejeződik**. |
-| `join`     | Akkor fut, amikor minden általa várt lépés terminális állapotba ért, a kihagyottakat is beleértve. A szerkesztő így hívja: **Indítás, ha: Minden bejövő lépés befejeződött**. |
-| `router`   | Feltételes elágazás — a törzs útvonalkulcsot ad vissza, csak az ahhoz tartozó kimenő él tüzel, a többi ág pedig kimarad. |
-| `forEach`  | A `listen`hez hasonlóan ütemeződik. A `flow.forEach` törzs végzi az iterálást; a motor nem indít elemenként egy gyermeklépést. |
-| `terminal` | Törzs nélküli ütemező-őrszem. A futtatás akkor fejeződik be, amikor egy terminál lépést egy befejezett ágon keresztül elérünk. A szerkesztő helyetted hozzáadja és bekötözi. |
+| Típus | Viselkedés |
+| --- | --- |
+| `trigger` | Kezdő csomópont (`pipeline.trigger`, nem csinál semmit). A futtatás csak az egyező triggerbe lép be |
+| `listen` | Akkor fut, amikor minden bejövő lépés befejeződött (kimarad, ha bármelyik előző lépés kimaradt) |
+| `join` | Akkor fut, amikor minden bejövő lépés elér valamelyik végső állapotot (a kihagyottakat is beleértve) |
+| `router` | Útvonalkulcsot ad vissza; csak az egyező kimenő `routeKey` élt aktiválja, a többit kihagyja |
+| `forEach` | A `listen` szerint ütemezve; a `flow.forEach` egyszer küld, az összefűzött elemi promptokkal |
+| `terminal` | Befejezési jelölő (a szerkesztő automatikusan hozzáadja) |
 
 ## Csomópontkönyvtár
 
-A szerkesztő **Csomópontkönyvtár** részének bejegyzései, a hozzáadott típussal és törzzsel. A triggerek saját **Triggerek** szakaszukban vannak; lásd: [Pipeline-triggerek beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/).
-
-| Paletta-azonosító        | Név                           | Csoport      | Típus    | Törzskulcs |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script`            | Bash-szkript                  | Kód          | listen   | `pipeline.bashScript` |
-| `bash.clonePr`           | PR-ág klónozása              | PR-átnézés   | listen   | `pipeline.bashScript` (előre beállított szkript: `gh pr view`, majd a head-ág `gh repo clone` parancsa) |
-| `messaging.createSpace`  | Beszélgetés megnyitása       | Üzenetküldés | listen   | `messaging.createSpace` |
-| `prReview.comment`       | PR-hozzászólás közzététele    | PR-átnézés   | listen   | `prReview.comment` |
-| `prompt.reviewer`        | Átnéző (prompt)               | PR-átnézés   | listen   | `conversation.promptAgent` (átnézői prompt-előbeállítás) |
-| `prompt.join`            | Összevonás (join)             | Ügynökök     | join     | `conversation.promptAgent` (összevonó prompt-előbeállítás) |
-| `prompt.custom`          | Egyéni prompt                 | Ügynökök     | listen   | `conversation.promptAgent` |
-| `goal.pursue`            | Cél követése                  | Ügynökök     | listen   | `goal.pursue` |
-| `messaging.postSpace`    | Üzenet küldése térbe          | Üzenetküldés | listen   | `messaging.postSpace` |
-| `pipeline.notify`        | Értesítés küldése             | Üzenetküldés | listen   | `pipeline.notify` |
-| `pipeline.condition`     | Feltétel / kapcsoló (elágazó) | Vezérlés és logika | router | `pipeline.condition` (kapcsoló-előbeállítás) |
-| `condition.fileExists`   | Ha a fájl létezik (elágazó)   | Vezérlés és logika | router | `pipeline.condition` (egy `fileExists` predikátum) |
-| `condition.anyOf`        | Bármelyik fájl létezik (VAGY-elágazó) | Vezérlés és logika | router | `pipeline.condition` (`fileExists` több útvonalon) |
-| `condition.allOf`        | Minden feltétel (ÉS-elágazó)  | Vezérlés és logika | router | `pipeline.condition` (`and` a `fileExists` predikátumok között) |
-| `team.dispatch`          | Csapat-kiosztás               | Ügynökök     | listen   | `team.dispatch` |
-| `human.gate`             | Jóváhagyási kapu              | Vezérlés és logika | listen | `human.gate` |
-| `flow.forEach`           | Minden elemre (leképezés)     | Vezérlés és logika | forEach | `flow.forEach` |
-| `flow.callPipeline`      | Részpipeline hívása           | Vezérlés és logika | listen | `flow.callPipeline` |
-| `repos.cleanup`          | Munkafák takarítása           | Vezérlés és logika | listen | `repos.cleanup` |
-| `backup.workspace`       | Munkaterület mentése          | Vezérlés és logika | listen | `backup.workspace` |
-| `backup.deleteOlderThan` | Régebbi mentések törlése      | Vezérlés és logika | listen | `backup.deleteOlderThan` |
-
-A két bash-bejegyzés el van rejtve a nyilvános demószervereken. Bash-lépéssel rendelkező pipeline-t csak munkaterület-adminisztrátor menthet.
-
-## Lépéstörzsek
-
-34 regisztrált törzs van, mindegyik lent felsorolva. A konfigurációt a lépés `PipelineNodeConfig`-jából olvassuk (lásd lent), hacsak nincs másképp jelezve; az „állapotkulcsokat” a pipeline állapotából vagy a trigger payloadjából olvassuk végrehajtáskor. Olyan pipeline mentése, amelynek egy lépése nem regisztrált törzset nevez meg, ezzel a hibával bukik meg: `Step "<id>" uses unknown body "<key>".`
-
-### `pipeline.trigger`
-
-A `trigger` csomópont semmittevő törzse: azonnal befejeződik, hogy a motor szétágazhasson az adott kezdő figyelőihez. Nincs konfigurációja.
-
-### `pipeline.bashScript`
-
-Ügynök nélküli shell-lépés (`bash -c`). A szkript `{{key}}` helyőrzői az állapotból és a trigger payloadjából, shell szerint escape-elt értékekkel helyettesítődnek.
-
-| Konfigurációs mező  | Leírás                                                          |
-| ------------ | ------------------------------------------------ |
-| `script`           | Végrehajtandó shell-parancs (kötelező)           |
-| `outputKey`        | Állapotkulcs, amely 0-s kilépésnél a levágott stdoutot kapja |
-
-A gazdagép operációsrendszer-homokozójában fut, a cwd a `<cc_root>/pipelines/<pipelineRunId>/` (ezt egy futtatás összes bash-lépése megosztja); homokozó nélküli gazdagépen a lépés meghiúsul. A szerver adatkönyvtára és `.env` fájlja olvashatatlan, a git és a `gh` nem lát gazdagép-konfigurációt, a `GH_TOKEN` / `GITHUB_TOKEN` pedig csak akkor tartalmaz egyetlen repóra szóló `read` tokent, ha a `repo_full_name` (az állapotban vagy az eseményindító adataiban) a munkaterülethez kapcsolt GitHub-repót nevez meg. Ezt a lépést tartalmazó pipeline létrehozásához vagy szerkesztéséhez munkaterület-adminisztrátor kell. Emellett a `<stepId>_runDir` értéket is az állapotba írja. A nulla-tól eltérő kilépés a stderr utolsó soraival megbuktatja a lépést.
-
-### `messaging.createSpace`
-
-Megnyitja azt a teret, amelyben a futtatás ügynöklépései dolgoznak, és azonosítóját az `outputKey` alatt közzéteszi (a beépítettek és a paletta a `pipeline_space_id` kulcsot használják). Az ügynöklépések szobához csatlakoznak, és sosem nyitnak újat, így a szoba nélküli ügynöklépés már a kiosztásnál meghiúsul.
-
-| Konfigurációs mező / extrák | Leírás |
-| ----------------------------- | ----------- |
-| `repoIds`                     | Kijelölt repók, `<repoId>` vagy `<repoId>@<branch>` alakban; a `{{key}}` helyőrzők megengedettek. Üres érték azt jelenti, hogy egy sem |
-| `extras.allRepos`             | Minden munkaterületi repó kijelölése |
-| `extras.agentIds`             | A szoba megnyitásakor ezekkel az ügynökökkel indul |
-| `extras.spaceName`            | A szoba neve (alapértelmezés: a csomópont címkéje); támogatja a `{{key}}` jelölést |
-| `extras.mode`                 | `chat`, `plan` vagy `review` (alapértelmezés: `review`): a szoba állandó beszélgetésének, és minden folyamnak, amelyet a lépés ott név nélkül nyit, a módja |
-| `extras.createConversation`   | Nevesített beszélgetés megnyitása is (`extras.conversationTitle`), amelyet `pipeline_conversation_id` néven tesz közzé. Alapértelmezetten ki van kapcsolva |
-| `extras.awaitReady`           | Várakozás a kijelölt repók elkészültére; ezután ír: `repo_local_path` (egy repó esetén) és `space_repo_paths` |
-| `extras.readyTimeoutMs`       | Meddig várjon a kijelölt repók elkészültére (alapértelmezés: 180 másodperc) |
-| `extras.pathOutputKey`        | Állapotkulcs a munkafa elérési útjához a `repo_local_path` helyett |
-| `extras.spaceId`              | Meglévő tér újrahasználata új megnyitása helyett |
-| `extras.pr`                   | A pull request saját terét használja, azt a pull requestet, amelyet az eseményindító adatai megneveznek |
-| `extras.hidden`               | A szoba kívül tartása az oldalsávtól |
-
-A szerkesztő **Klónozandó tárolók** mezője az üres kijelölést minden repóként kezeli, ez a törzs viszont egyet sem klónoz, hacsak nincs beállítva az `extras.allRepos`. Ha minden repót kijelölünk, és nem írunk be ágat, az üres kijelölés is mentődik.
-
-### `conversation.promptAgent`
-
-Általános prompt-és-kiosztás csomópont: rendereli a promptot, az ügynököt a szobába indítja, és felfüggeszti magát, amíg a futtatás be nem fejeződik. Az ügynök `submit_output` payloadja az `outputKey` alatt begyűjtődik az állapotba. Ha egy prompt-helyőrző semmire sem oldódik fel, a lépés meghiúsul, és megnevezi a hiányzó kulcsokat.
-
-| Konfigurációs mező  | Leírás                                                          |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`                  | A kiosztandó, munkaterület-hatókörű ügynök UUID (kötelező)    |
-| `prompt`                   | Utasításszöveg; támogatja a `{{key}}` helyettesítést (kötelező) |
-| `outputKey`                | Állapotkulcs a begyűjtött kimenetnek                          |
-| `outputSchema`             | JSON-séma, amelynek a kimenetnek meg kell felelnie            |
-| `label`                    | A vásznon megjelenő címke                                     |
-| `extras.spaceId`           | A szoba: `{{pipeline_space_id}}` a futtatás saját szobájához, vagy egy meglévő tér azonosítója (kötelező) |
-| `extras.conversationTitle` | Nevesített adatfolyam azon a szobán belül (nem kötelező; ennek hiányában a kör a szoba állandó beszélgetésébe kerül) |
-| `extras.mode`              | A lépés által megnyitott folyam módja (`chat`, `plan` vagy `review`). Megadás nélkül: a szoba módja a futtatás saját szobájában, egyébként `review` |
-
-### `goal.pursue`
-
-Tartós célt indít (lásd: [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)), és fel van függesztve, amíg a cél véget nem ér. A szerkesztő **Pursue a goal** néven mutatja.
-
-| Konfigurációs mező  | Leírás                                                          |
-| ---------------------- | ----------- |
-| `agentId` | Az ügynök, amely a célt követi (kötelező) |
-| `prompt` | A célkitűzés; támogatja a `{{key}}` helyettesítést (kötelező) |
-| `outputKey` | Az eredmény állapotkulcsa (kötelező) |
-| `extras.spaceId` | A tér, amelyben a cél dolgozik (kötelező, mint minden ügynöklépésnél) |
-| `extras.budgetMicros` | A cél költségkerete mikrodollárban, 1 és 1 000 000 000 között (kötelező) |
-| `extras.maxRuns` | Egy szakaszkorlát, 1 és 1 000 között (opcionális) |
-| `extras.deadlineHours` | Órák attól kezdve, hogy a lépés elindítja a célt, 1 és 2 160 között (opcionális) |
-| `extras.contract` | Mit jelent a kész: kritériumok és ellenőrzések (opcionális) |
-
-Az eredmény az `outputKey` alatt `{summary, verdict}`, ahol a `verdict` az átnéző ítélete a tételeivel és aggályaival, vagy null.
-
-| A cél | A lépés |
-| -------- | -------- |
-| befejezett | befejeződik |
-| sikertelen, megszakított vagy költségkeret kimerült | sikertelen (a `retry` és a `continueOnFail` érvényesül); az újrapróbált lépés új célt indít |
-| szüneteltetett, beleértve az egy személy átnézésére várást | felfüggesztve marad, és nem esik a 24 órás életjel-ellenőrzés hatálya alá |
-
-Egy pipeline-futtatás által indított célt az a futtatás orchestrációjára terhelik, átnézésével együtt. Ha a pipeline-futtatást megszakítják, sikertelen lesz vagy befejeződik, miközben a cél dolgozik, a cél megszakad.
-
-### `pipeline.condition`
-
-Routertörzs — beolvassa a `config.extras` értéket, kiértékel egy feltételt, és `StepResult.route(key)` értéket ad vissza. A feltételek **nem** JavaScript-kifejezések; két szerzői alak támogatott, elsőbbségi sorrendben:
-
-- **Predikátumfa** (`extras.predicate`) — logikai fa, amely `"true"` / `"false"` útvonalra visz. Minden csomópont egy `type` mezővel rendelkező map:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — igaz, ha bármelyik felsorolt útvonal létezik a lemezen; a `negate` megfordítja; a `recursive` az alkönyvtárakat is átkutatja (kihagyva a `.git`, `node_modules`, `build`, `.dart_tool` könyvtárat). A relatív útvonalak a `state[baseKey]`-hez (alapértelmezés: `repo_local_path`) képest oldódnak fel, egyébként a futtatásonkénti munkaterület-könyvtárhoz képest.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — operátorok: `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`; a pipeline állapotát olvassa, nem a fájlrendszert.
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — logikai csoportok.
-  - `{"type": "not", "of": <predicate>}` — tagadás.
-- **Kapcsoló** (`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; arra az első esetre visz, amelyet az állapotérték kis-nagybetűtől függetlenül tartalmaz, egyébként a `default`-ra.
-
-A csomópontból kimenő élek `routeKey`-t hordoznak, amelynek egyeznie kell a visszaadott kulccsal. A kiválasztott kulcs az `<stepId>_route` néven is bekerül az állapotba.
-
-### `prReview.comment`
-
-Az összesített megállapításokat, vagy a lépés saját `extras.message` mezőjét, PR-áttekintési megjegyzésként közzéteszi a GitHub PR-klienssel.
-
-| Kulcs                   | Forrás         | Leírás                                                                        |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`        | triggerpayload | `owner/repo` (kötelező)                                                       |
-| `pr_number`             | triggerpayload | PR-szám, pozitív egész vagy numerikus karakterlánc (kötelező)                 |
-| `consolidated_findings` | állapot        | A megjegyzés törzse, ha a lépésnek nincs `message`-e                          |
-
-A pull request csak a futtatás triggerpayloadjából származik, soha nem olyan állapotból, amelyet a futtatás közben egy lépés átírhat. A közzétett szövegben lévő @-említések inaktívak, így a megjegyzés senkit sem értesít.
-
-A `message` a `{{key}}` helyőrzőit az alábbi módon jeleníti meg:
-
-- A `repo_full_name`, `repo_owner`, `repo_name` és `pr_number` azt a pull requestet jeleníti meg, amelyre a lépés közzétesz.
-- Az `author` a triggerpayloadból jelenik meg, változtatás nélkül, csak akkor, ha érvényes felhasználónév a forge-on; egyébként a lépés hibával leáll.
-- A `consolidated_findings` nyers markdownként jelenik meg, az @-említéseivel együtt inaktívvá téve.
-- Minden más érték szó szerinti szövegként jelenik meg: egy sorban, a markdown-írásjelek escape-elésével és az @-említések inaktívvá tételével.
-- Az a helyőrző, amely semmire sem oldódik fel, hibával leállítja a lépést.
-
-Visszaadja a `StepResult.terminal` értéket, a `comment_review_id` és `commented_at` mezőkkel az állapotban.
-
-### `messaging.postSpace`
-
-Üzenetet küld egy üzenetküldő térbe.
-
-| Állapotkulcs  | Leírás                        |
-| ----------- | ------------------------------------------------- |
-| `space_id`   | Cél-tér (kötelező)                                          |
-| `content`    | Az üzenet törzse, szó szerint az állapotból beolvasva (kötelező) |
-
-A `posted_space_id` és a `posted_at` értéket az állapotba írja.
-
-### `pipeline.notify`
-
-Értesítést küld, amikor a lépés lefut: a futtatást indító személynek, vagy a munkaterületnek, ha senki nem indította (esemény-, ütemezés- vagy webhook-indítás esetén). A szerkesztő **Értesítés küldése** néven mutatja, a **Cím** és **Üzenet** mezőkkel.
-
-| Konfigurációs mező / extrák | Leírás |
-| ----------------------- | ----------- |
-| `extras.title`          | Cím; támogatja a `{{key}}` jelölést. Ha nincs, a `label`, majd a „Pipeline kész” szöveg |
-| `extras.body`           | Üzenet; támogatja a `{{key}}` jelölést. Ha nincs, a `prompt` |
-| `extras.prTab`          | A pull request ezen fülét nyitja meg a `repo_owner` / `repo_name` (vagy `repo_full_name`) és a `pr_number` alapján, ha a futtatás hordozza azt |
-| `extras.includeSpaceId` | Összekapcsolja az értesítést az állapot `review_space_id` vagy `space_id` értékével |
-
-Az állapotba írja a `notified`, `title` és `body` értékeket. Szárazfuttatás esetén nem küld semmit.
-
-### `team.dispatch`
-
-Egy egész csapatot oszt ki egyetlen ügynök helyett, majd felfüggeszti magát, amíg a tagok futtatásai be nem fejeződnek.
-
-| Konfigurációs mező  | Leírás                                                          |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                    | A kiosztandó, munkaterület-hatókörű csapat (kötelező; kölcsönösen kizárja az `agentId`-t)                |
-| `prompt`                                    | Célszöveg; támogatja a `{{key}}` helyettesítést (kötelező)                                               |
-| `dispatchMode`                              | `allParallel` (alapértelmezés — tagonként egy feladat) vagy `manager` (csak a vezetőt osztja ki, hogy koordináljon) |
-| `outputKey`                                 | Állapotkulcs a begyűjtött tagkimeneteknek                                                                |
-| `outputSchema`, `label`, `extras.spaceId` | Mint a `conversation.promptAgent` esetében                                                                 |
-
-### `human.gate`
-
-Jóváhagyási kapu. A jóváhagyó ügynököt a szobába indítja a kapu promptjával és egy `{decision, reason}` kimeneti szerződéssel, majd felfüggeszti magát, amíg a jóváhagyó be nem küldi a `submit_output` híváson keresztül.
-
-| Konfigurációs mező  | Leírás                                                          |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                   | A jóváhagyó ügynök (kötelező)                                                    |
-| `prompt`                    | A kapu promptja (nem kötelező; hiányában egy alapértelmezett lép a helyére)      |
-| `outputKey`                 | Állapotkulcs a begyűjtött `{decision, reason}` payloadnak (a paletta alapértelmezése `approval_decision`) |
-| `outputSchema`              | Alapértelmezésben egy jóváhagyási séma (`decision`: `approved` / `rejected`, `reason`) |
-| `label`, `extras.spaceId` | Mint a `conversation.promptAgent` esetében                                          |
-
-A lefelé következő kapcsoló-elágazó a `decision` alapján ágazhat el.
-
-### `flow.forEach`
-
-Leképezés / fan-out egy állapotgyűjtemény fölött: elemenként egyszer rendereli a promptot, majd **egyszer** osztja ki az ügynököt az így összefűzött promptokkal (`---` elválasztókkal), és felfüggeszti magát, amíg az a futtatás be nem fejeződik. Egy üres gyűjtemény azonnal befejeződik egy üres listával. Ez nem elemenkénti párhuzamos kiosztás.
-
-| Konfigurációs mező  | Leírás                                                          |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | Elemenként kiosztandó ügynök (kötelező)                         |
-| `prompt`             | Elemenkénti prompt; támogatja a `{{key}}` helyettesítést (kötelező) |
-| `extras.iterableKey` | A gyűjteményt tartó állapotkulcs (kötelező)                     |
-| `extras.itemKey`     | Kulcs, amelyhez az aktuális elem a promptban kötődik (alapértelmezés: `item`) |
-| `outputKey`          | Állapotkulcs a begyűjtött kimenetnek (egy kiosztás, nem lista)  |
-| `extras.spaceId` | Mint a `conversation.promptAgent` esetében |
-
-### `flow.callPipeline`
-
-Egy másik pipeline-t futtat gyermekfuttatásként. A lépés felfüggeszti magát, amíg a gyermek végállapotba nem kerül, majd a gyermek végleges állapota az `outputKey` alá fésülődik. Ha a gyermek sikertelen vagy megszakított, a lépés is sikertelen lesz.
-
-| Konfigurációs mező  | Leírás                                                          |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | A futtatandó gyermek-pipeline (kötelező; egy pipeline nem hívhatja meg önmagát) |
-| `inputKeys`         | A gyermek trigger payloadjába másolt állapotkulcsok             |
-| `extras.inputs` | A gyermek bemenetei név → sablon formában; az egyetlen `{{key}}` változatlanul adja át az értéket. Felülírja az azonos nevű `inputKeys` bejegyzést |
-| `outputKey` | Állapotkulcs a gyermek összefésült végleges állapotának (a palettán az alapértelmezett: `subflow_result`) |
-
-### `repos.cleanup`
-
-Eltávolítja az elavult, elszigetelt worktree-ket; a módját a trigger payloadjából választja. Tiszteletben tartja a futtatás `dryRun` kapcsolóját.
-
-| Állapotkulcs  | Leírás                        |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                   | Felszabadítja az adott jegy worktree-jeit                                              |
-| `repo_full_name` + `pr_number` | Felszabadítja a rövid életű PR-szerkesztő worktree-t                                  |
-| `space_id`                    | Lebontja az adott beszélgetés worktree-jeit és mappáját                                |
-| (a fentiek egyike sem)        | Végigsöpri a munkaterületet: eltűnt könyvtárak, halott terek, árva beszélgetésmappák    |
-
-Az `outputKey` (nem kötelező) egy összegző sztringet kap.
-
-### `backup.workspace`
-
-Biztonsági másolatot készít a jelenlegi munkaterületről, és a másolat elérési útját az `outputKey` alá írja. Sikertelen, ha a gazdagépen nincsenek munkaterület-biztonsági másolatok.
-
-### `backup.deleteOlderThan`
-
-Törli ennek a munkaterületnek az `extras.retentionDays` (pozitív egész szám, alapértelmezés 30) napnál régebbi biztonsági másolatait, és az `outputKey` alá írja, mit távolított el. Soha nem nyúl más munkaterület biztonsági másolataihoz.
-
-### `code.index`
-
-Háttérben futó tree-sitter indexelés: bejárja a tárolót, a szimbólumait és kapcsolatait a munkaterület kódgráfjába veszi fel, a haladást pedig a lépésbe streamelve jelzi. Ha egy nyelvtan nem tölthető be, a lépés sikertelen lesz.
-
-| Állapotkulcs  | Leírás                        |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | Indexelendő repó (kötelező)          |
-| `repo_local_path` | A checkout helyi útvonala (kötelező) |
-
-### `skills.analyze`
-
-Lefuttatja a készségek ellátási láncának ellenőrzését a munkaterületre telepített készségeken, és rögzíti az egyes ítéleteket.
-
-### `meeting.inspect`
-
-Beolvassa, mit hagyott maga után egy megbeszélés felvétele, és a `meeting_has_audio`, `meeting_can_diarize` és `meeting_voice_profiles` értékeket állapotba írja a `meeting_summary` útválasztóknak. Nem változtat semmit.
-
-### `meeting.diarize`
-
-Offline beszélőszétválasztás. Beolvassa a megbeszélés megőrzött hangját, beszélőkre csoportosítja (`Person 1`, `Person 2`, …), újracímkézi az átirat szegmenseit és újraírja a `transcript` állapotot; emellett `diarization_spans` értéket bocsát ki a párhuzamos `meeting.updateTranscript` lépésnek. Az átiratot változatlanul engedi át, ha nem őrződött meg hang, vagy a modellek nincsenek telepítve.
-
-| Állapotkulcs  | Leírás                        |
-| ------------- | ----------------------------- |
-| `meeting_id`  | A szétválasztandó megbeszélés (kötelező) |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-Determinisztikus, megbeszélés-összefoglalót mentő törzsek. Mindegyik beolvassa az állapotból a `meeting_id`-t és az ügynöklépés strukturált `meeting_outcome` payloadját (`{summary, enhancedNotes, actionItems[], decisions[]}`), és a saját táblájába írja a maga részét — a jegyzeteket, a teendőket vagy a döntéseket. A korábban mentett sorok egy degradált futtatás során sem törlődnek soha.
-
-### Egyéb beépített törzsek
-
-Ezek a beépített pipeline-okat és a generált orchestrációkat szolgálják ki.
-
-| Törzskulcs                         | Leírás                                                                                                                                                                                   |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | Megbeszélések közötti beszélőfelismerés: a szétválasztott beszélőket a mentett hangprofilokhoz illeszti, és a magabiztos egyezéseket automatikusan alkalmazza. Profilok/beágyazások nélkül semmittevő. |
-| `meeting.updateTranscript`         | A `diarization_spans`-ból származó `Person N` címkéket alkalmazza, és az ablakonkénti töredékeket beszélőnkénti megszólalásokká vonja össze, majd elmenti a megtisztított átiratot. Ha a szétválasztás nem hozott létre semmit, semmittevő. |
-| `meeting.assemblePlayback`         | A megbeszélés kevert lejátszási sávját állítja össze a megőrzött, csatornánkénti WAV-okból. Ha nem őrződött meg hang, semmittevő.                                                          |
-| `orchestration.markPhase`          | A munka-DAG végén hiba-őrszemeket ír azon aljegyekhez, amelyeknek nincs kimenetük, és az orchestrációt `synthesizing` állapotra billenti.                                                |
-| `orchestration.persistDeliverable` | Az összegzés kimenetét a szülőjegybe írja, befejezi azt, közzéteszi a szállítandót, és az orchestrációt `completed` állapotúnak jelöli.                                                    |
-| `orchestration.awaitApproval` | Részleges jóváhagyási kapu: azonnal befejeződik, ha a lépés csomópontkulcsa benne van az orchestráció jóváhagyott halmazában, egyébként felfüggeszti magát, amíg egy későbbi jóváhagyás fel nem ébreszti. Mentesül a 24 órás felfüggesztett lépésre vonatkozó időtúllépés alól. |
-| `prReview.prepareContext` | A PR-átnézés első lépése: betölti a `REVIEW.md` fájlt és az útvonalszabályokat, a diffet a korábbi körökhöz viszonyítva szűkíti, lefuttatja a statikus diff-szabályokat, és eldönti, mely szakértő átnézők futnak le. |
-| `prReview.coverage` | Felsorolja, mit olvastak és találtak az első átnézők, és mely módosított fájlokat nem nyitotta meg senki; eldönti, hogy lefut-e a résátnézés. |
-| `prReview.collectDismissed` | Felsorolja az ebben a körben elvetett kritikus és jelentős megállapításokat, és eldönti, hogy lefut-e a második ellenőrzés. |
-| `prReview.collectFindings` | Felsorolja az átnézési térben lévő összes nyitott megállapítást az ellenőrző vezető számára. |
-| `prReview.finalize` | A PR-átnézési pipeline utolsó lépése: az összegyűlt átnézési csomópontokat konszenzuscsoportokba rendezi, és kiszámítja a PR-enkénti ítéletet. |
-
-## Futtatás- és lépésállapotok
-
-| Állapot        | Jelentés                                                                         |
-| ------------- | ------- |
-| **Függőben**  | Létrehozva, még nem indult el                     |
-| **Várólistán** | Csak futtatásoknál: visszatartva, mert a pipeline **Max. párhuzamos futtatás** értéke betelt |
-| **Fut**       | Végrehajtás alatt                                 |
-| **Felfüggesztve** | Ügynökre, személyre, célra vagy gyermekfuttatásra vár; futtatásnál a hozzá tartozó orchestráció költségplafonjánál is visszatartva |
-| **Befejezve** | Sikeresen befejeződött                            |
-| **Sikertelen** | Hibával zárult                                   |
-| **Kihagyva** | Csak lépéseknél: egy útválasztó másik ágat választott, egy előző lépés ki lett hagyva, vagy a `runWhen` feltétele nem teljesült |
-| **Megszakítva** | Személy vagy a rendszer állította le |
-
-## Lépéseredmények
-
-Egy lépéstörzs `StepResult` értéket ad vissza. Minden gyártómetódus elfogad egy nem kötelező `mutatedState` mapet, amely a pipeline állapotába fésülődik — kivéve a `failed`-et.
-
-| Gyártómetódus               | Aláírás                                                         | Leírás                                                                    |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | Normál befejezés; az alsóbb figyelők kiértékelődnek                       |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | Router befejezés; kiválasztja azt az alsóbb ágat, amelynek `routeKey`-je illeszkedik |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | Szüneteltetés, amíg egy adott domainesemény-típus el nem sül              |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | Szüneteltetés, amíg a felsorolt feladatok mindegyike végállapotba nem kerül |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | A pipeline-futtatás befejeződött — nincs több lépés                       |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | A lépés meghibásodott egy hibaüzenettel                                   |
-
-## StepRetryPolicy
-
-Egy meghibásodó csomóponttörzs újrapróbálkozási viselkedése (`PipelineNodeConfig.retryPolicy`; a null letiltja az újrapróbálkozásokat).
-
-| Mező             | Típus                   | Leírás                                                                                                                                 |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | A teljes kísérletszám az elsővel együtt (3 = 1 próba + 2 újrapróbálkozás); ≥ 1 kell legyen |
-| `backoff`        | `String` | `linear` vagy `exponential` (alapértelmezés)                                    |
-| `initialDelayMs` | `int`    | Az első újrapróbálkozás előtti késleltetés ezredmásodpercben; a későbbi késleltetések a `backoff` szerint nőnek |
-
-## PipelineNodeConfig
-
-A lépésdefinícióban hordozott, csomópontonkénti konfiguráció. A beépített és az egyéni csomópontok is ezt az alakot használják; minden törzs csak azokat a mezőket olvassa, amelyek érdeklik.
-
-| Mező             | Típus                   | Leírás                                                                                                                                 |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | Prompt-sablon `{{key}}` helyettesítéssel                                                                                               |
-| `script`         | `String?`               | Bash-szkripttörzs `{{key}}` helyettesítéssel                                                                                           |
-| `agentId`        | `String?`               | A kiosztandó, munkaterület-hatókörű ügynök UUID                                                                                        |
-| `inputKeys`      | `List<String>`          | Állapotkulcsok, amelyeket ez a csomópont bemenetként fogyaszt                                                                           |
-| `repoIds` | `List<String>` | A `messaging.createSpace` csomópont által checkoutolt repók. Ügynöklépésen mentése elutasításra kerül |
-| `outputKey`      | `String?`               | Állapotkulcs, amely alá a csomópont kimenete íródik                                                                                     |
-| `label`          | `String?`               | A vásznon megjelenő címke (alapértelmezés: a lépés azonosítója)                                                                         |
-| `outputSchema`   | `Map<String, dynamic>?` | JSON-séma (részhalmaz), amelynek a kimeneti értéknek meg kell felelnie                                                                  |
-| `reducer`        | `String?`               | Összefésülési stratégia, amikor párhuzamos ágak ugyanazt az `outputKey`-t írják: `append`, `mergeLists`, `mergeMaps`, `sum` vagy `override` (alapértelmezés) |
-| `retryPolicy`    | `StepRetryPolicy?`      | Újrapróbálkozási szabályzat törzshiba esetén; null = egyetlen próba                                                                     |
-| `continueOnFail` | `bool`                  | Ha igaz, a végleges hiba nem buktatja meg a futtatást; a hiba a `state['_stepErrors'][stepId]` alatt tárolódik                          |
-| `timeoutMs`      | `int?`                  | A csomóponttörzs falióra szerinti időtúllépése ezredmásodpercben; null = nincs időtúllépés                                              |
-| `teamId`         | `String?`               | A kiosztandó csapat (`team.dispatch` csomópontok); kölcsönösen kizárja az `agentId`-t                                                   |
-| `dispatchMode`   | `String?`               | Csapat-végrehajtási mód: `allParallel` vagy `manager`                                                                                   |
-| `extras` | `Map<String, dynamic>` | Szabad formájú, törzsspecifikus konfiguráció (pl. `iterableKey`, `pipelineId`, feltételfák) |
-
-Minden törzs által tiszteletben tartott extrák:
-
-| Kulcs | Leírás |
-| ---------------------- | ----------- |
-| `extras.runWhen` | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. A lépés csak akkor fut, ha a kulcs értéke szerepel az `in` listában (a listában a `null` egy hiányzó kulcsnak felel meg); egyébként kihagyottként rögzítődik, a `skippedOutput` az `outputKey` alá íródik, a `skippedReason` pedig megjelenik a futtatáson |
-| `extras.failedOutput` | A `continueOnFail` beállítás mellett az `outputKey` alatt az a szöveg marad, amely a lépés sikertelensége esetén a `{failed: true, error: …}` helyett kerül oda |
-| `extras.idempotent` | A `false` érték olyan lépést jelöl, amelynek mellékhatását nem szabad megismételni: ha a szerver a futása közben leállt, a futtatás sikertelen lesz ahelyett, hogy újrafuttatná |
+| Paletta-azonosító | Név | Típus | Törzskulcs |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Bash-szkript / PR-ág klónozása | `listen` | `pipeline.bashScript` *(csak adminisztrátor; homokozóban)* |
+| `messaging.createSpace` | Beszélgetés megnyitása | `listen` | `messaging.createSpace` |
+| `prReview.comment` | PR-hozzászólás közzététele | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | Átvizsgáló / Egyéni / Összevonás | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | Cél követése | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | Üzenet küldése térbe / Értesítés küldése | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | Útválasztók (switch / fileExists) | `router` | `pipeline.condition` |
+| `team.dispatch` | Csapat-kiosztás | `listen` | `team.dispatch` |
+| `human.gate` | Jóváhagyási kapu | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | Minden elemre / Részpipeline hívása | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | Munkafák takarítása | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | Mentés / Régebbi mentések törlése | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## Fontos lépéstörzs-konfigurációk
+
+- **`pipeline.bashScript`:** `script`, `outputKey`. A gazdagép operációs rendszerének homokozójában fut (`<cc_root>/pipelines/<runId>/`); csak olvasható `GH_TOKEN`, ha a `repo_full_name` be van állítva; a `<stepId>_runDir` értéket írja.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. Közzéteszi a `pipeline_space_id` értéket.
+- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. Begyűjti a `submit_output` hívásait; sikertelen, ha egy `{{key}}` nincs feloldva.
+- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. Mentesül a 24 órás felfüggesztési időkorlát alól.
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) vagy `extras.switchKey` + `cases[]` + `default`.
+- **`prReview.comment`:** olvassa a `repo_full_name`, `pr_number` (csak a triggeradatból), `consolidated_findings` vagy `extras.message` mezőt (a `@`-említések semlegesítve).
+- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
+- **`human.gate`:** `agentId`, `prompt?`, `outputKey` (alapértelmezés `approval_decision`), `outputSchema` (`{decision, reason}`).
+- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey` (egyetlen összefűzött küldés).
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey` (nincs önrekurzió).
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** elavult munkafák törlése (`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, vagy átfésülés), mentés és nyesés (`extras.retentionDays`, alapértelmezés 30), tree-sitter indexelés, képességek átvizsgálása.
+- **Belső törzsek:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+
+## Futtatás- és lépésállapotok, eredmények és konfiguráció
+
+- **Állapotok:** `Pending`, `Queued` (párhuzamossági korlát), `Running`, `Suspended` (24 órás korlát, kivéve az orchestrációs jóváhagyásokat és a célokat), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **`StepResult` gyárfüggvényei:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+
+## Indító tartományi események (24)
+
+Minden futtatás megkapja a `workspace_id`, `pipeline_run_id`, `step_id` és (felhasználó indításakor) a `requested_by_user_id` értéket. Az aktív futtatás közben érkező ismétlődő események összevonásra kerülnek (kivéve `SpaceDeleted`, `SpaceArchived`, `EnvironmentProcessExited`).
+
+| Csoport | Választó címke | Eseménytípus | Változók |
+| --- | --- | --- | --- |
+| **PR-ek** | Külső PR megnyitva | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| | PR közzétéve | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
+| | PR állapota változott *(szűrhető)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
+| | PR összefésülve | `PrMerged` | `pr_id`, `agent_id` |
+| | PR fejváltozott | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
+| | Az áttekintés elavult | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
+| **Jegyek** | Jegy létrehozva | `TicketCreated` | `ticket_id` |
+| | Jegy állapota változott | `TicketStatusChanged` | `ticket_id`, `from`, `to` |
+| | Jegy hozzárendelve | `TicketAssigned` | `ticket_id`, `ticket_title`, `ticket_body`, `ticket_url` |
+| | Jegy befejezve | `TicketCompleted` | `ticket_id` |
+| | Jegy hibás | `TicketFailed` | `ticket_id`, `error_message` |
+| | Jegy megszakítva | `TicketCancelled` | `ticket_id` |
+| **Terek** | Üzenet érkezett | `MessageReceived` | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` |
+| | Tér törölve / archiválva | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | Tér előkészítése változott | `SpaceProvisioningChanged` | `space_id`, `status` |
+| **Környezet** | Környezet állapota változott | `EnvironmentStatusChanged` | `space_id`, `environment_id`, `status` |
+| | Környezet kész | `EnvironmentReady` | `space_id`, `environment_id`, `url` |
+| | Környezet megsemmisítve | `EnvironmentDestroyed` | `space_id`, `environment_id` |
+| | Környezeti folyamat kilépett | `EnvironmentProcessExited` | `space_id`, `environment_id`, `component_id`, `exit_code` |
+| **Munkaterület** | Repó hozzáadva | `RepoAdded` | `repo_id`, `repo_local_path`, `repo_name`, `analyze_architecture` |
+| | Képesség frissítve | `SkillUpdated` | `slug`, `origin`, `computed_hash`, `scan_verdict` |
+| | Költségkeret-küszöb átlépve | `BudgetThresholdCrossed` | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` |
+| | Megbeszélés felvétele leállt | `MeetingRecordingStopped` | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` |
+
+**Egyéb indítások:** Kézi (deklarált bemenetekkel; a Repó `repo_id`, `repo_local_path`, `repo_full_name`, `repo_owner`, `repo_name` értékeket állítja be), Ütemezés (`trigger_id`, `planned_at`), Webhook (`trigger_id`, `raw_body`, `payload`, `eventAction`).
+
+**Nem indító események (csak alkalmazás, riasztások és ébresztések):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, `Task*`, `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest`, `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`, `PrWatch*`, `PipelineRun*`, `PipelineNotificationRequested`, `TicketReassigned`, `TicketDetailsUpdated`, `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged`, `Workspace*`, `ImportedAuthorityAccepted`, `CalendarAuthExpired`, `MeetingStartingSoon`, `RigControlChanged`, `RigReaped`, `RigClosedEvent`.
 
 ## Lásd még
 
-- [Pipeline-ok](/hu-HU/kezikonyv/fogalmak/pipeline-ok/)
-- [Pipeline létrehozása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
-- [Pipeline-eseményindítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/)
-- [Pipeline futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-futtatasa/)
-- [Domain-események](/hu-HU/kezikonyv/referencia/domainesemenyek/): az indító események és az általuk küldött változók
+- [Pipeline-ok és indítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
+- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)
+- [Ügynökkonfiguráció és jegy életciklusa](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/)

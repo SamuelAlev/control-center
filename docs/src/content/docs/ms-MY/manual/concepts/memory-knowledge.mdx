@@ -1,92 +1,47 @@
 ---
-title: Memori dan pengetahuan
-description: Bagaimana Control Center menyimpan pengetahuan ejen, apa yang benar-benar sampai ke prompt ejen dan mengapa bacaan memori bersifat fail-open.
+title: Memori dan kecerdasan kod
+description: Cara memori ruang kerja (fakta, polisi, dan papan coret) sampai ke prompt ejen, dan cara graf kod, LSP, carian struktur, serta penyahpepijat saling melengkapi.
 slug: ms-MY/manual-pengguna/konsep/memori-dan-pengetahuan
-sourceHash: 4a0c5fe2e79090768f910d0806dce559446698f6
+sourceHash: bbe120f5db7919983b50dc22e6bf401d7ad41654
 ---
 
-## Untuk apa memori
+Control Center memberi ejen dua jenis kesedaran kekal: **memori** (apa yang pasukan anda putuskan dan pelajari) dan **kecerdasan kod** (apa yang kod anda takrifkan, panggil dan kompil).
 
-Tanpa memori, setiap perbualan ejen bermula dari kosong: konvensyen yang sama
-perlu dijelaskan semula, keputusan yang sama dipertikaikan semula, jalan mati
-yang sama diteroka semula. Memori ialah stor berskop ruang kerja yang kekal
-merentas larian dan ia wujud supaya pengetahuan yang dihasilkan oleh satu ejen
-boleh ditemui oleh ejen lain kemudian.
+## Memori ruang kerja: fakta, polisi, dan papan coret
 
-Ia mempunyai tiga lapisan dan ketiga-tiganya menjawab soalan yang berbeza:
+| Lapisan | Tujuan | Cara ia sampai ke prompt |
+| --- | --- | --- |
+| **Fakta** | Pengetahuan dengan skor keyakinan (konvensyen, hasil, keputusan) | Dicari melalui `search_memory` (ditambah senarai pendek kata kunci semasa penghantaran) |
+| **Polisi** | Peraturan yang mesti dipatuhi ejen, dikumpulkan mengikut domain | **Semua polisi aktif** disuntik ke dalam setiap penghantaran, tanpa penapisan |
+| **Memori kerja** | Papan coret peribadi setiap ejen | Disuntik ke dalam prompt ejen itu tepat seperti asalnya |
 
-1. **Fakta** — apa yang benar (satu konvensyen, satu hasil, satu keputusan).
-2. **Polisi** — apa yang ejen mesti lakukan mengenainya (satu peraturan normatif).
-3. **Memori kerja** — apa yang sedang dilakukan oleh satu ejen.
+- **Sejarah berbanding tulis ganti:** menyangkal fakta menggantikan yang lama dan bukannya menulis ganti, sekali gus mengekalkan jejak audit.
+- **Skop:** domain sama ada meliputi seluruh ruang kerja atau terhad kepada satu repositori (fakta berskop repositori mendapat kedudukan lebih tinggi dalam repositori itu).
+- **Keterangan awal penghantaran:** merangkumi setiap polisi aktif, papan coret ejen, dan sehingga 5 fakta yang sepadan dengan kata kunci (~1,200 aksara, hanya untuk tugas ≥20 aksara). Ejen memanggil `search_memory` untuk gabungan carian kata kunci + semantik (pengingatan semantik memerlukan model pembenaman dipasang *sebelum* fakta ditulis).
+- **Siapa yang menulis:** ejen menulis melalui `propose_fact`, `propose_policy`, `remember`, `record_observation`, `update_my_notes`, `consolidate_memory`, dan `harmonize_memory`. Selepas matlamat yang disahkan atau `/refine`, **penambahbaikan** yang dicadangkan menunggu kelulusan manusia.
 
-Perbezaan ini penting kerana ketiga-tiganya sampai kepada ejen melalui laluan
-yang berbeza. Fakta dicari. Polisi didorong. Memori kerja bersifat peribadi.
-
-## Fakta
-
-Fakta ialah sekeping pengetahuan pendek dalam satu domain dan topik, dengan keyakinan. Jenisnya menentukan kadar ia pudar semasa diingat semula: komitmen berjangka pudar dengan cepat, manakala fakta stabil tentang seseorang atau pangkalan kod tidak. Siapa yang menyatakannya menyemai keyakinannya (orang dikira lebih daripada inferens ejen), dan menyebutnya semula menaikkannya.
-
-Fakta tidak pernah disunting di tempatnya apabila ia bercanggah. Menulis fakta
-menjalankan pengesanan konflik terhadap fakta yang sama domain dan sama topik
-lalu menggantikan yang kalah, sambil merekodkan baris konflik. Jejak audit
-itulah tujuannya: anda sentiasa boleh melihat apa yang diyakini sebelum ini dan
-apa yang menggantikannya.
-
-## Polisi
-
-Sesuatu polisi ialah peraturan normatif yang diperoleh daripada fakta, berskop kepada satu ruang kerja dan domain, yang sama ada aktif atau tidak.
-
-Setiap polisi **aktif** dalam ruang kerja disuntik ke dalam **setiap** penghantaran, tanpa penapisan — tiada penapisan mengikut domain, peranan, tugas atau ruang. Ini wajar diketahui sebelum anda menulis polisi kedua puluh anda, kerana polisi bersaing untuk tetingkap konteks yang sama dengan tugas. Peranan yang diperlukan bagi sesuatu polisi menerangkan kepada siapa peraturan itu ditujukan; ia tidak menghalang peraturan itu sampai kepada orang lain.
-
-## Domain
-
-Sesuatu domain mengumpulkan fakta dan polisi dalam satu ruang kerja. Domain sama ada merentas seluruh ruang kerja (`architecture`) atau berskop kepada satu repositori. Nama yang sama dalam kedua-dua skop ialah dua stor yang berasingan: fakta yang benar bagi satu pangkalan kod tidak menimpa fakta yang merentas seluruh ruang kerja. Ingatan semula meletakkan memori berskop repo dahulu apabila ejen bekerja dalam repo itu; ia tidak menapis yang lain keluar.
-
-## Kawalan akses bersifat fail-open untuk bacaan
-
-Pemberian akses memetakan peranan ejen dan domain kepada `none`, `read` atau `write`.
-
-:::caution[Pemberian yang tiada bermaksud baca, bukan menafikan]
-Apabila tiada pemberian untuk peranan dan domain, kebenaran efektifnya ialah **`read`**. Satu-satunya penulisan yang menyemak pemberian ialah `propose_policy`, yang memerlukan `write`; penulisan fakta tidak disemak. Meletakkan kandungan sensitif dalam domain memori tidak mengehadkan siapa yang boleh membacanya melainkan anda menulis pemberian `none` secara eksplisit untuk setiap peranan yang tidak sepatutnya melihatnya. Tiada UI untuk pemberian; ia ditetapkan melalui operasi `memory_access_grant.*`.
+:::note[Kebenaran bacaan memori]
+Bacaan memori bersifat fail-open secara lalai: entri `memory_access_grant.*` yang tiada didefaultkan kepada `read`, manakala penulisan polisi (`propose_policy`) memerlukan `write` yang nyata. Tulis geran `none` yang nyata jika sesuatu peranan tidak boleh membaca domain.
 :::
 
-Asimetri ini — longgar pada bacaan, ketat pada penulisan polisi — ialah pertukaran yang disengajakan. Memori paling berguna apabila ia beredar dan penafian bacaan menghasilkan ejen yang diam-diam tahu lebih sedikit daripada ejen yang melaporkan masalah. Penafian penulisan polisi, sebaliknya, nyaring dan boleh diperbaiki, jadi di situlah penguatkuasaannya terletak.
+## Kecerdasan kod: empat alat pelengkap
 
-## Memori kerja
+| Mekanisme | Soalan yang dijawab | Sebab ia wujud |
+| --- | --- | --- |
+| **Graf kod** (tree-sitter) | Simbol apa yang wujud dan apa yang bergantung kepadanya? | Pantas dan murah, jejari impak merentasi 20 bahasa — tidak perlu pemeriksa jenis |
+| **Pelayan bahasa (LSP)** | Adakah ini dikompil, dan apakah jenisnya? | Dibalut di sekitar `write`, `edit`, dan `apply_patch` supaya **hanya ralat pengkompil yang baru diperkenalkan** muncul serta-merta selepas suntingan |
+| **Carian struktur** (`ast_grep` / `ast_edit`) | Di manakah *bentuk* sintaks ini muncul? | Menghuraikan tatabahasa sebenar (mengabaikan rentetan dan ulasan; `$X` yang berulang mesti sepadan dengan kod yang sama). Penulisan semula dipentaskan sebagai cadangan dan diserahkan **semua-atau-tiada** |
+| **Penyahpepijat (DAP)** | Apakah yang benar di sini pada masa larian? | Bingkai tindanan yang dihentikan mendedahkan setiap pembolehubah tempatan dan pemanggil serentak, mengelakkan gelung nyahpepijat dengan cetakan (ditutup automatik selepas 30 minit) |
 
-Setiap ejen mempunyai papan coretan teks bebas. Ia kekal merentas larian, bersifat peribadi kepada ejen itu dan disuntik ke dalam promptnya pada setiap penghantaran. Di situlah "saya baru separuh jalan melakukan refaktor auth" tinggal — keadaan yang berbaloi dibawa ke larian seterusnya tetapi tidak berbaloi dinaikkan menjadi fakta yang kekal.
+Pelayan bahasa hanya dilancarkan daripada senarai benar terbina dalam (binari setempat projek seperti `node_modules/.bin` hanya berjalan di dalam sandbox), dimulakan secara malas apabila diperlukan, dan ditutup apabila tidak aktif.
 
-## Apa yang benar-benar sampai ke prompt ejen
+## Panduan berkaitan
 
-Semasa penghantaran, mukadimah memori dibentuk daripada tepat tiga perkara:
-
-- **Setiap polisi ruang kerja yang aktif**.
-- **Memori kerja ejen itu sendiri**, verbatim.
-- **Senarai pendek fakta yang dipadankan dengan kata kunci** untuk tugas ini —
-  paling banyak lima, dalam belanjawan ~1,200 aksara dan hanya apabila
-  penerangan tugas sekurang-kurangnya 20 aksara panjangnya. Tugasan yang lebih
-  pendek tidak mendapat sebarang fakta.
-
-Senarai pendek hanya menggunakan kata kunci supaya penghantaran pantas. Mukadimah ditutup dengan memberitahu ejen supaya mengesahkan perkara yang menanggung beban dengan `search_memory`, di situlah model dapatan semula yang penuh berada. Tiada pemberian akses dirujuk pada laluan ini.
-
-## Dapatan semula
-
-Alat `search_memory` untuk ejen mencari mengikut kata kunci, mengikut makna, atau kedua-duanya (lalai). Carian gabungan turut menimbang fakta terkini dan fakta yang disambungkan kepada padanan terbaik, jadi ia boleh memunculkan fakta yang menjawab soalan tanpa berkongsi mana-mana perkataannya, dan ia menyebarkan keputusan supaya lima ayat semula bagi satu fakta tidak menyesakkan empat fakta yang berbeza.
-
-:::note[Dapatan semula semantik senyap sehingga model dipasang]
-Carian mengikut makna hanya berfungsi selepas model pembenaman pada peranti dimuat turun, dan fakta yang ditulis sebelum itu tidak pernah mendapat vektor.
-:::
-
-Kotak carian pada halaman Memori ialah penapis yang lebih ringkas, jadi "saya cari dan tidak jumpa" dalam UI bukan bukti bahawa ejen tidak akan menjumpainya.
-
-## Siapa yang menulis memori
-
-Ejen menulis memori; orang menyemaknya. Ejen mencadangkan fakta dan dasar dengan `propose_fact` dan `propose_policy` (`supersede_fact` / `supersede_policy` untuk menggantikannya). `remember` menulis item jangka pendek yang kemudiannya boleh dinaikkan menjadi fakta oleh `consolidate_memory`, dan `record_observation` serta `update_my_notes` menulis buku nota peribadi. `consolidate_memory` menggabung dan memangkas fakta, dan `harmonize_memory` mendamaikan kepercayaan yang berbeza antara ejen; ejen menjalankannya, tiada apa yang menjalankannya pada pemasa.
-
-Selepas matlamat disahkan, atau apabila anda menaip `/refine`, semakan ringkas boleh mencadangkan **penambahbaikan**: fakta, dasar, nota tentang ejen atau perubahan kemahiran. Penambahbaikan hanya digunakan apabila seseorang menerimanya. Pelayar memori di **Tetapan → Ruang kerja → Memori** ialah tempat anda membetulkan memori dan memutuskan penambahbaikan; lihat [Urus memori ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-memori/).
+- [Kemahiran dan memori ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-kemahiran/)
+- [Tambah repositori dan cari kod](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/)
+- [Nyahpepijat kod dan terokai data](/ms-MY/manual-pengguna/panduan-cara/nyahpepijat-ujian-gagal/)
 
 ## Konsep berkaitan
 
-- [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/): peranan ialah asas yang menjadi rujukan pemberian
-- [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/): memori berskop ruang kerja dan berada dalam fail pangkalan data ruang kerja itu sendiri
-- [Urus memori ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-memori/): bekerja dengan memori dalam amalan
+- [Ruang kerja dan berbilang pemain](/ms-MY/manual-pengguna/konsep/ruang-kerja/)
+- [Semakan AI bagi permintaan tarik](/ms-MY/manual-pengguna/konsep/semakan-ai/)

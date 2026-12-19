@@ -1,48 +1,42 @@
 ---
-title: Kontrol jarak jauh dan seluler
-description: Bagaimana ponsel menjangkau server Anda melalui koneksi terenkripsi ujung ke ujung, baik langsung maupun dengan perantara, dan model akses berlapis yang menjaga jangkauan itu tetap sempit.
+title: Seluler, jembatan obrolan, dan akses jarak jauh
+description: Bagaimana ponsel yang dipasangkan menjangkau server Anda melalui koneksi terenkripsi ujung ke ujung, baik langsung maupun lewat relay, dan bagaimana jembatan Slack menghubungi keluar tanpa port terbuka.
 slug: id-ID/panduan-pengguna/konsep/kontrol-jarak-jauh
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Kontrol jarak jauh** memasangkan ponsel Anda dengan `cc_server` Anda, menggunakan **[Remote](https://remote.usectrl.dev/)**, aplikasi pendamping di remote.usectrl.dev, sehingga Anda dapat menyetujui, mengikuti dan mengarahkan agen, memilah tiket, dan meninjau pull request dari jauh, tanpa harus berada di meja Anda. Apa yang dapat Anda lakukan di sana dijelaskan dalam [Gunakan Control Center di ponsel Anda](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/). Halaman ini menjelaskan cara koneksi bekerja dan apa yang menjaganya tetap aman.
+Control Center memungkinkan Anda bekerja jauh dari desktop melalui dua permukaan jarak jauh — **Aplikasi ponsel jarak jauh** dan **jembatan obrolan Slack** — keduanya dibangun agar server Anda tetap privat dan tidak memerlukan port masuk yang terbuka.
 
-## Bagaimana ponsel menjangkau server
+## Kontrol jarak jauh dan seluler
 
-Sebuah pemasangan membawa **deskriptor koneksi**: setiap jalur menuju server (LAN, tailnet, `wss://` publik, relay) ditambah sidik jari identitas server. Ponsel mencoba semuanya dan menggunakan yang terbaik yang dapat dijangkaunya. Ketika tidak ada yang dapat dijangkau, ia melewati **relay**: server bergabung ke sebuah ruang yang dijaga undangan di broker relay, dan klien yang dipasangkan bergabung dengannya menggunakan token admisi berumur pendek.
+Saat Anda memasangkan ponsel (**Pengaturan → Anda → Perangkat Anda**), kode QR menyematkan **fragmen** URL (`https://<pwa-host>/#<payload>`) yang berisi setiap jalur yang dapat dijangkau (LAN, tailnet, `wss://` publik, relay), ID perangkat, kunci pemasangan, dan masa berlaku 30 hari. Peramban tidak pernah mengirim fragmen URL ke host.
 
-Setiap sesi, langsung atau lewat relay, dienkripsi ujung-ke-ujung antara ponsel dan server. Relay meneruskan rekaman yang tidak dapat didekripsinya, dan ia melihat alamat IP, ukuran, serta waktu, serta dapat membuang atau menunda lalu lintas. Server dan layanan yang diajaknya bicara tetap melihat konten Anda, dan enkripsi dalam transit tidak mengenkripsi data yang disimpan di server.
+- **Langsung dahulu, relay sebagai cadangan:** ponsel memilih jalur terbaik yang dapat dijangkau. Jika tidak ada yang dapat dijangkau, kedua sisi bergabung ke ruang **relay** yang dibatasi undangan dan meneruskan frame **terenkripsi ujung ke ujung** (relay melihat IP/ukuran/waktu, tidak pernah teks biasa).
+- **Pengikatan sidik jari:** ponsel mengonfirmasi dan mengikat identitas server saat pertama kali terhubung, menolak ketidakcocokan di masa mendatang.
+- **Terautentikasi ≠ tepercaya:**
+  - Setiap permintaan tetap memeriksa **keanggotaan ruang kerja** dan **hak akses repositori**.
+  - Ponsel adalah **tingkat klien yang lebih rendah** — manajemen perangkat, cadangan/ekspor, SSO, server MCP, lingkungan, kontrol armada, dan ambil alih diblokir terlepas dari peran.
+  - Akses MCP ponsel dibatasi pada daftar izin tiket/agen/space yang kecil.
+  - **Batas laju:** 120 panggilan/menit (30 mutasi) dibagi di antara perangkat pengguna. Mencabut perangkat menghentikan sesi aktif dalam hitungan detik.
+  - Notifikasi push latar belakang tidak memuat teks pesan sama sekali.
 
-## Tautan pemasangan
+*(Catatan: tautan QR ponsel dan tautan web/desktop `cc_server pair --client-url` memiliki format yang berbeda dan tidak dapat dipertukarkan.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Jembatan obrolan (Slack)
 
-Muatan berada di **fragment** URL, bagian setelah `#` yang tidak dikirim peramban ke host halaman. Muatan membawa deskriptor koneksi, id perangkat baru, kunci pemasangan, dan waktu kedaluwarsa. Ponsel menyimpan pemasangan di perangkat dan menghapus fragment dari bilah alamat. Kode aplikasi itu sendiri dapat membaca fragment, jadi gunakan host aplikasi yang tepercaya dan perlakukan tautan sebagai rahasia.
+Jembatan Slack menjadikan Slack sebagai permukaan langsung di ruang kerja Anda tanpa menjalankan webhook publik:
 
-Ada dua bentuk tautan dan keduanya **tidak dapat dipertukarkan**. QR ponsel dari **Pengaturan → Anda → Perangkat Anda** adalah deskriptor lengkap di atas, untuk app Remote. `cc_server pair --client-url` mencetak tautan yang lebih sederhana (URL server, id perangkat, dan kunci) untuk klien **web** dan **desktop**. Kedua kredensial berakhir setelah 30 hari, dan kebijakan usia perangkat serta waktu idle tingkat server dapat mengakhirinya lebih cepat.
+- **Hanya keluar:** aplikasi Slack Anda sendiri menggunakan **Socket Mode**; aplikasi Control Center bersama meneruskan referensi melalui Connect dan melakukan long-poll. Tidak ada yang menghubungi server Anda.
+- **Identitas & keanggotaan pada setiap peristiwa:** pengguna yang belum ditautkan, bukan anggota, dan peran hanya-baca (`viewer`/`guest`) ditolak dengan penjelasan di dalam thread. Penautan dilakukan melalui kode satu kali lewat DM atau kecocokan email terverifikasi, dan tidak pernah menggantikan keanggotaan.
+- **Perintah membuat draf, orang yang membuat:** `/cc ticket` hanya membuat draf privat di Pengaturan sampai pengirim mengonfirmasinya.
+- **Gema & desain kartu:** pesan masuk membawa tag asal agar tidak kembali keluar sebagai gema. Satu **kartu tugas** langsung diperbarui di tempat di atas balasan (streaming memerlukan fitur berbayar Agents & AI Apps dari Slack; jika tidak, balasan diposting utuh). Kredensial bot berada di samping basis data ruang kerja (dikecualikan dari cadangan DB).
 
-Pada penggunaan pertama, ponsel meminta Anda mengonfirmasi server, lalu menyematkan sidik jarinya. Server yang identitasnya kemudian berubah akan ditolak; pasangkan ulang lewat saluran tepercaya jika Anda memang menggantinya.
+## Panduan terkait
 
-## Model akses
+- [Aplikasi ponsel dan pairing perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)
+- [Jembatan Slack dan obrolan](/id-ID/panduan-pengguna/panduan-praktis/integrasi-slack/)
 
-Perangkat yang dipasangkan adalah **terautentikasi, bukan tepercaya**. Beberapa pemeriksaan independen mencegah pemasangan yang bocor berubah menjadi kendali penuh atas server:
+## Konsep terkait
 
-- **Keanggotaan adalah batasnya.** Pemasangan membuktikan perangkat mana Anda. Apa yang boleh Anda baca atau ubah berasal dari peran Anda di ruang kerja yang dinamai setiap permintaan, diperiksa pada setiap panggilan, dan dari hibah repositori Anda untuk apa pun yang menampilkan kode. Perangkat yang penggunanya bukan anggota ditolak dengan pesan "Bukan anggota ruang kerja ini".
-- **Ponsel adalah tingkat yang lebih rendah.** Operasi yang dicadangkan untuk klien penuh ditolak untuk ponsel, apa pun peran penggunanya: mengelola perangkat yang dipasangkan, backup dan ekspor, single sign-on, server MCP, environment, kontrol proses dan fleet, serta mengambil alih agen yang sedang berjalan.
-- **Sedikit alat MCP.** Jika ponsel memanggil alat MCP, hanya daftar izin pendek berisi alat tiket, agen, space, dan pesan yang ditawarkan.
-- **Batas penggunaan per orang.** Lalu lintas Remote dibatasi 120 panggilan per menit, 30 di antaranya perubahan, dan batas itu dibagi di seluruh perangkat milik satu orang.
-- **Pencabutan langsung.** Mencabut sebuah perangkat menutup sesi-sesi terbukanya dalam hitungan detik.
-
-## Pembaruan langsung
-
-Ponsel yang dipasangkan menerima pembaruan langsung yang sama seperti desktop: pesan agen baru, tiket yang ditugaskan kepada Anda, dan persetujuan yang menunggu. Server hanya meneruskan peristiwa untuk ruang kerja yang Anda menjadi anggotanya. Dengan notifikasi latar belakang yang dinyalakan, ponsel juga menerima peringatan saat app ditutup; peringatan itu tidak membawa teks pesan.
-
-## Lihat juga
-
-- [Gunakan Control Center di ponsel Anda](/id-ID/panduan-pengguna/panduan-praktis/gunakan-ponsel/)
-- [Pasangkan perangkat](/id-ID/panduan-pengguna/panduan-praktis/pasangkan-perangkat/)
-- [Deployment dan klien](/id-ID/panduan-pengguna/konsep/deployment/): posisi ponsel di antara klien
-- [Ruang kerja dan isolasi](/id-ID/panduan-pengguna/konsep/ruang-kerja/): pelingkupan per panggilan yang menjadi sandarannya
-- [Multiplayer — identitas, keanggotaan, dan kehadiran](/id-ID/panduan-pengguna/konsep/multiplayer/): peran, keanggotaan, dan izin repo
+- [Arsitektur dan penerapan](/id-ID/panduan-pengguna/konsep/arsitektur/)
+- [Izin, peran, dan SSO](/id-ID/panduan-pengguna/konsep/otorisasi/)

@@ -1,80 +1,40 @@
 ---
-title: Rapat dan transkripsi
-description: Bagaimana Control Center merekam panggilan, mentranskripsi dan melakukan diarisasi di server, dan di mana satu langkah yang meninggalkan host berada.
+title: Rapat dan kalender
+description: Cara perekaman rapat lokal, transkripsi, dan label pembicara bekerja, di mana data keluar dari mesin, serta cara Google Calendar tetap tersinkron.
 slug: id-ID/panduan-pengguna/konsep/rapat
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center dapat merekam panggilan dan mengembalikan tulisan yang bersih (ringkasan, item tindakan, dan keputusan) dengan pengenalan ucapan dan pemisahan pembicara yang berjalan di perangkat keras Anda sendiri, dalam ruang kerja yang sama tempat agen Anda berada.
+**rapat** adalah panggilan yang direkam dan ditranskripsikan beserta catatan, item tindak lanjut, dan keputusan. **Acara kalender** adalah janji yang dijadwalkan dan disinkronkan dari Google Calendar. Anda dapat menautkan keduanya, meskipun keduanya tetap menjadi catatan terpisah dalam satu ruang kerja.
 
-## Apa itu rapat
+## Yang berjalan secara lokal dan di cloud
 
-**rapat** adalah sesi yang direkam dan ditranskripsi. Rapat _bukan_ hal yang sama dengan [acara kalender](/id-ID/panduan-pengguna/konsep/kalender/): acara adalah komitmen terjadwal yang disinkronkan dari Google, sedangkan rapat adalah sesuatu yang benar-benar Anda rekam. Keduanya dapat ditautkan, karena Anda dapat memulai rekaman dari sebuah acara atau menautkannya setelahnya, tetapi keduanya tetap merupakan catatan yang berbeda.
+Perekaman audio, peredam gema (desktop), speech-to-text, pemisahan pembicara (**diarisasi**), dan pencocokan voiceprint semuanya berjalan **di mesin Anda sendiri**. Tidak ada yang meninggalkan host server.
 
-Setiap rapat dibatasi ke satu ruang kerja dan tidak pernah muncul di ruang kerja lain.
-
-## Di mana pekerjaan berlangsung
-
-Klien menangkap audio dan mengalirkannya ke **mesin yang menjalankan `cc_server`**. Host itu menyimpan audio, mentranskripsinya, dan memisahkan pembicara. Pada desktop mandiri, host itu adalah mesin yang sama. Saat diarahkan ke server jarak jauh, tidak demikian, sehingga "tidak ada yang meninggalkan laptop saya" hanya benar bila servernya adalah laptop Anda.
-
-:::caution[Ringkasan meninggalkan host]
-Transkrip dan catatan Anda dikirim ke penyedia model apa pun yang dikonfigurasi
-untuk agen peringkas. Untuk penyedia cloud mana pun, itu berarti transkrip
-lengkap dikirim ke API penyedia tersebut. Jika transkrip tidak boleh
-meninggalkan host, arahkan agen peringkas ke endpoint lokal (Ollama, LM Studio,
-atau server lokal lainnya).
+:::caution[Satu-satunya langkah yang meninggalkan host]
+Penulisan ringkasan berjalan sebagai giliran agen normal (pipeline `meeting_summary`), dengan mengirim transkrip dan catatan kasar Anda ke penyedia model yang dikonfigurasi untuk agen tersebut. Gunakan penyedia lokal (Ollama, LM Studio, vLLM) jika transkrip harus tetap offline.
 :::
 
-Semua yang terjadi sebelum ringkasan (penangkapan, transkripsi, pembatalan gema, diarisasi, pencocokan sidik suara) berjalan di mesin Anda sendiri: pembatalan gema di aplikasi desktop, sisanya di host server. Tidak ada layanan luar yang dipanggil.
+- **Penangkapan dua saluran:** mikrofon Anda (`You`) dan audio sistem (`Others`) direkam terpisah melalui API OS tanpa driver (Core Audio tap di macOS, loopback WASAPI di Windows, PipeWire/PulseAudio di Linux). Di browser, bagikan tab atau layar dengan audio diaktifkan.
+- **Model ucapan:** diunduh saat boot pertama dan dimuat saat server dimulai (mulai ulang setelah beralih di **Pengaturan → Server → Model suara & rapat**): Parakeet TDT 0.6B v3 (bawaan, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB), atau Whisper base.en (~198 MB).
+- **Profil suara:** mengganti nama pembicara dapat menyimpan voiceprint-nya untuk pengenalan otomatis di rapat ruang kerja berikutnya.
+- **Penyimpanan:** audio mentah tetap berada di `<dataDir>/meetings/<meetingId>/` tanpa penghapusan otomatis. Agen tidak memiliki alat untuk membaca rapat secara langsung; keputusan hanya sampai kepada mereka jika ditambahkan ke memori.
 
-## Model suara
+## Cara Google Calendar disinkronkan
 
-Transkripsi memerlukan model suara di host server. Server mengunduh model yang dipilih saat boot pertama, Parakeet TDT 0.6B v3 (multibahasa, sekitar 600 MB) secara default, tetapi hanya mengambil model itu saat startup, sehingga **perekaman dan dikte mulai berfungsi setelah server dimulai ulang berikutnya**. Pilih model lain di **Pengaturan → Server → Model suara & rapat**; mengubahnya juga memerlukan mulai ulang.
+Akun kalender termasuk dalam satu ruang kerja dan satu anggota (beberapa akun Google digabungkan ke tampilan yang sama). Kredensial tidak pernah meninggalkan server.
 
-| Model | Ukuran |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (multibahasa) | ~600 MB |
-| Parakeet TDT 0.6B v2 (Inggris) | ~480 MB |
-| Whisper large-v3-turbo (multibahasa) | ~626 MB |
-| Whisper base.en | ~198 MB |
+- **Jalur masuk:** klien Google milik server mengarahkan langsung kembali ke server; **Control Center Connect** mengembalikan kode 8 karakter sehingga server tanpa antarmuka di balik firewall tidak memerlukan URL publik.
+- **Cakupan & penulisan:** meminta `calendar.events`, `calendar.calendarlist.readonly`, dan `openid email`. Anda hanya dapat memindahkan atau mengubah ukuran acara yang Anda miliki atau selenggarakan; Google mengirim email tamu standar.
+- **Sinkronisasi bertahap:** melakukan polling setiap **2 menit** (dan saat diminta), menjaga jendela bergulir ±90 hari (bulan yang lebih lama atau mendatang dimuat sesuai permintaan).
+- **Pemberitahuan & tautan:** memunculkan **Rapat segera dimulai** satu kali per acara dalam waktu tenggang Anda (5–30 menit, bahkan saat klien tertutup). Memulai rekaman dari sebuah acara mengisi judulnya dan menautkan kedua catatan (hanya desktop). Agen tidak memiliki alat kalender.
 
-## Cara penangkapan bekerja
+## Panduan terkait
 
-Sebuah rapat merekam **dua kanal audio sekaligus**: mikrofon Anda, dan keluaran audio rapat, yang ditangkap tanpa driver (tap Core Audio di macOS, loopback WASAPI di Windows, monitor PipeWire atau PulseAudio di Linux). Karena kanalnya terpisah, transkrip sejak awal mengetahui kata mana yang milik Anda (**Anda**) dan mana milik semua orang lain (**Lainnya**).
+- [Rapat dan kalender](/id-ID/panduan-pengguna/panduan-praktis/rekam-rapat/)
+- [Kotak masuk, notifikasi, dan umpan berita](/id-ID/panduan-pengguna/panduan-praktis/triage-kotak-masuk/)
 
-Suara Anda sendiri juga bocor dari speaker kembali ke mikrofon. Aplikasi desktop membatalkan gema itu sebelum mengirim audio, dan menolak memulai rekaman jika peredam gemanya tidak dapat dimuat; server kemudian membuang baris transkrip yang mengulang kanal lain.
+## Konsep terkait
 
-Aplikasi web juga merekam: ia mengambil mikrofon Anda dan audio dari tab atau layar yang dibagikan. Pembagian **harus** menyertakan audio, yang tidak dapat disediakan oleh Safari, Firefox, dan berbagi layar penuh macOS.
-
-## Transkripsi dan diarisasi
-
-Saat Anda merekam, audio ditranskripsi dalam jendela pendek, sehingga transkrip langsung tertinggal dari ucapan satu hingga dua detik. Jendela yang tidak pernah naik di atas ambang hening dilewati, sehingga pembicara yang sangat pelan secara konsisten tidak menghasilkan transkrip.
-
-Setelah Anda berhenti, **diarisasi** memisahkan kanal lain menjadi pembicara individual (`Person 1`, `Person 2`, …) yang dapat Anda ganti namanya. Jumlah pembicara disimpulkan, bukan diatur, sehingga pembicara yang pelan atau tumpang tindih dapat digabung ke tetangganya.
-
-## Profil suara
-
-Saat Anda memberi nama pada pembicara yang telah didiarisasi, Anda ditanya apakah akan menyimpan sidik suaranya sebagai **profil suara**, sehingga Control Center mengenalinya dengan nama di rapat berikutnya. Profil suara milik ruang kerja; kelola di **Pengaturan → Ruang kerja → Rapat**. Menghapus profil tidak mengubah nama yang sudah diterapkan pada rapat-rapat sebelumnya.
-
-## Pipeline ringkasan
-
-Saat rekaman berhenti, [pipeline](/id-ID/panduan-pengguna/konsep/pipeline/) bawaan **`meeting_summary`** berjalan. Rapat berpindah dari **Merekam** ke **Memproses** ke **Selesai** (atau **Gagal**).
-
-Agen ringkasan menerima judul, catatan kasar Anda, dan transkrip. **Templat catatan rapat** ruang kerja, yang dipilih saat Anda merekam dan dikelola di **Pengaturan → Ruang kerja → Rapat**, membentuk apa yang ditulisnya. Ia mengembalikan catatan yang ditingkatkan, ringkasan, item tindakan (masing-masing dengan pemilik opsional), dan keputusan, yang masuk ke tab mereka sendiri. Jika agen tidak mengembalikan apa pun yang dapat dipakai, transkrip disimpan, jadi Anda tidak pernah kehilangan catatan.
-
-Agen tidak memiliki alat untuk membaca rapat atau transkrip. Keputusan sampai kepada mereka secara tidak langsung, sebagai fakta memori.
-
-## Deteksi otomatis
-
-Di desktop, halaman **Rapat** dapat memperhatikan rapat dari kalender Anda atau aplikasi konferensi yang sedang berjalan, dan menawarkan untuk merekamnya. Lihat [Biarkan aplikasi menawarkan rekaman](/id-ID/panduan-pengguna/panduan-praktis/rekam-rapat/#biarkan-aplikasi-menawarkan-perekaman).
-
-## Tempat audio disimpan
-
-Audio yang direkam tersimpan di host server di bawah `<dataDir>/meetings/<meetingId>/`, yang diputar oleh bilah pemutaran rapat. Tidak ada batas retensi; mengosongkan disk itu adalah pekerjaan manual di host.
-
-## Lihat juga
-
-- [Rekam dan ringkas rapat](/id-ID/panduan-pengguna/panduan-praktis/rekam-rapat/)
-- [Kalender dan penjadwalan](/id-ID/panduan-pengguna/konsep/kalender/): rekam rapat langsung dari acara kalender
-- [Pipeline dan otomatisasi](/id-ID/panduan-pengguna/konsep/pipeline/): mesin di balik `meeting_summary`
-- [Tiket dan delegasi](/id-ID/panduan-pengguna/konsep/tiket/): ubah item tindakan rapat menjadi tiket
+- [Ruang kerja dan multiplayer](/id-ID/panduan-pengguna/konsep/ruang-kerja/)
+- [Tiket, pipeline, dan orkestrasi](/id-ID/panduan-pengguna/konsep/tiket/)

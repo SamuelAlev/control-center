@@ -7,6 +7,7 @@ import 'package:control_center/features/agents/providers/run_activity_providers.
 import 'package:control_center/features/code_mode/presentation/widgets/code_execution_record_link.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/transcript_flow.dart';
 import 'package:control_center/l10n/app_localizations.dart';
+import 'package:control_center/shared/widgets/server_stale_alert.dart';
 import 'package:control_center/shared/widgets/transcript/widgets/script_record_link.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,7 +51,7 @@ class PipelineStepActivityTimeline extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _note(l10n.agentActivityUnsupported),
-            _note(l10n.agentActivityUnsupportedHint),
+            _note(staleServerHint(l10n, ref)),
           ],
         );
       }

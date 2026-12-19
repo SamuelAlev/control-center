@@ -1,102 +1,65 @@
 ---
-title: Installera och hantera skills
-description: Installera och uppdatera arbetsytans skills genom scangrinden och jämför sedan sparade revisioner med budgeterade skillutvärderingar.
+title: Skills och arbetsytans minne
+description: Installera, skanna och utvärdera återanvändbara agentskills, och granska eller rätta de fakta, policyer och förbättringsförslag som agenter minns.
 slug: sv-SE/handbok/how-to-guider/hantera-skills
-sourceHash: 13ecf97b50041070bec1ac314f1eb4d9876e5496
+sourceHash: 64322514a0de65664948bcf949ba63662711c567
 ---
 
-Färdigheter finns under **Inställningar → Arbetsyta → Färdigheter**, på två flikar: **Installerad** (arbetsytans färdigheter, inklusive en redigerare för **Ny färdighet**) och **Källor** (GitHub-repon att installera från). Färdigheter du installerar tillhör bara den här arbetsytan.
+**Färdigheter** ger agenter återanvändbara instruktioner för specialiserade uppgifter. **Minne** lagrar det agenter lär sig om din arbetsyta som sökbara fakta, aktiva policyer och arbetsanteckningar.
 
-Ett källrepo är inte pålitligt: dess namn, beskrivning och antal stjärnor skrivs av den som äger det. Varje installation och varje sparning passerar antivirusskanningen innan något når disken eller en agentprompt. En godkänd skanning är en insläppskontroll, inte ett bevis på att en färdighet är säker eller användbar. Se [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/#skills).
+## Installera och hantera skills
 
-## Lägg till ett skill-repo
+Öppna **Inställningar → Arbetsyta → Färdigheter** (**Installerad** inkluderar **Ny färdighet**; **Källor** listar GitHub-repositorier). Skills är knutna till arbetsytan, och varje installation eller sparning passerar en skanning av leveranskedjan först (**Godkänd**, **Varning** eller **I karantän**; installationer i karantän kräver att man bockar i en uttrycklig åsidosättning, och en godkänd skanning är en antagningskontroll, inte en garanti).
 
-1. Öppna **Inställningar → Arbetsyta → Färdigheter** och växla till fliken
-   **Källor**.
-2. Tryck på **Lägg till arkiv**.
-3. Klistra in en URL till ett GitHub-repo, till exempel
-   `https://github.com/anthropics/skills`, och bekräfta.
+1. Klicka på **Källor**, klicka på **Lägg till arkiv** och klistra in en GitHub-URL (t.ex. `https://github.com/anthropics/skills`). Skills är mappar som innehåller en `SKILL.md`.
+2. Klicka på ett skillkort för att granska dess README, **Skanningsutslag** och antal filer, och klicka sedan på **Installera** (fäster committen i `skills-lock.json`).
+3. Klicka på **Uppdatera** när **Uppdatering tillgänglig** visas (uppdateringar i karantän avvisas, och din nuvarande fästa version ligger kvar).
+4. **Anropa** från valfri textruta med `/skill:<name>` (arbetsytans eller agentens skill) eller `/skill:<repo>:<name>` (repospecifik skill).
+5. **Avinstallera** tar bort skillen och dess låspinne. Att ta bort ett källrepo behåller redan installerade skills.
 
-Ett repos färdigheter är de kataloger som innehåller en `SKILL.md`. Om repot inte visar några färdigheter finns det ingen katalog i det som följer den konventionen.
-
-## Installera en skill
-
-1. Välj repot i listan och klicka på en färdighets kort. Detaljvyn visar dess README, **Skanningsutslag** (**Godkänd**, **Varning** eller **I karantän**) med de förmågor och fynd som ligger bakom det, och hur många filer den skriver.
-2. Tryck på **Installera**.
-3. För en färdighet som **I karantän** förblir installera inaktiverat tills du markerar **Jag förstår risken – installera ändå**. Den åsidosättningen registreras.
-
-Förhandsgranskningen skannar exakt de filer en installation skulle skriva, så utslaget du ser är utslaget installationen får. Installationen fäster färdigheten vid commiten den kom från i `skills-lock.json`. Ett kort märkt **Namnet används** betyder att en annan färdighet redan äger namnet lokalt; avinstallera den först.
-
-## Uppdatera skills över tid
-
-Ett kort visar **Uppdatering tillgänglig** när repot har gått förbi commiten du fäst. Öppna detaljvyn och tryck på **Uppdatera**. En uppdatering passerar samma skanning; en ny version som hamnar i karantän avvisas och versionen du hade ligger kvar.
+:::note[Repospecifika skills]
+Repon kan leverera skills i `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. Agenter läser automatiskt in det aktiva repots skills efter att de passerat samma skanning (repo-skills i karantän hålls kvar, utan någon åsidosättning).
+:::
 
 ## Utvärdera en skill
 
-1. Öppna **Inställningar → Arbetsyta → Färdigheter**, välj den installerade
-   skillen och spara eventuella ändringar. Under **Utvärdering av färdighet**,
-   kontrollera pakethashen.
-2. Välj **Starta utvärdering**. Välj en **Uppgiftsmängd** som matchar färdighetens syfte och en **Adapter**: **Inbyggd harness** använder en konfigurerad leverantör och en verktygskapabel modell; **Claude CLI** använder det förvalda hanterade Claude-kontot (logga först in under **Inställningar → Server → Modellleverantörer → Claude Code-konton**) och en konkret modellidentifierare.
-3. Välj en **Jämförelse** i tabellen nedan.
-4. Ställ in **Upprepningar per uppgift** (1–20) och **Budget (US-cent)**. Till
-   exempel betyder `100` 1 US-dollar. Välj **Starta utvärdering** för att
-   godkänna betalt leverantörsarbete.
-5. Följ kampanjen under **Observability → Kvalitet**, eller gå tillbaka via
-   **Öppna kvalitet** i skillpanelen.
+Innan du tar i bruk eller uppdaterar en skill mäter du om den hjälper:
 
-| Jämförelse | Vad den svarar på |
+1. Öppna den installerade skillen (spara ändringar först), kontrollera dess paketshash under **Utvärdering av färdighet** och klicka på **Starta utvärdering**.
+2. Välj en **Uppgiftsmängd**, en **Adapter** (**Inbyggd harness** eller **Claude CLI**), ett **Jämförelse**-läge, **Upprepningar per uppgift** (`1–20`) och **Budget (US-cent)**.
+3. Följ resultaten under **Observability → Kvalitet**. Klicka på **Avbryt körning** för att stoppa tidigt, eller på **Kopiera maskerad JSON** för att exportera underlaget.
+
+| Jämförelse | Besvarar |
 | --- | --- |
-| **Saknas jämfört med tillgänglig** | Förbättrar vanlig upptäckt och användning av skillen resultatet jämfört med att inte ha den? |
-| **Föregående jämfört med aktuell** | Bevarar eller förbättrar uppdateringen beteendet mot en tidigare fångad revision? |
-| **Tvingad inläsning jämfört med frånvaro** | Kan innehållet hjälpa när det läses in explicit? Detta diagnostiserar inläsningsproblem; det visar inte vanlig upptäckt. |
-| **Sammansättning** | Hjälper tillägget av kandidaten de valda omgivande skillarna eller krockar det med dem? Baslinjen behåller samma omgivande uppsättning utan kandidaten. |
+| **Saknas jämfört med tillgänglig** | Förbättrar vanlig upptäckt av skillen resultaten? |
+| **Föregående jämfört med aktuell** | Förbättrar en redigering en tidigare utvärderad revision? |
+| **Tvingad inläsning jämfört med frånvaro** | Hjälper innehållet när det läses in explicit? |
+| **Sammansättning** | Hjälper den, eller krockar den med andra omgivande skills? |
 
-**Föregående jämfört med aktuell** kräver en pakethash från kampanjhistoriken.
-Utvärdera en revision innan du ersätter den om du vill använda den som baslinje;
-godtycklig Git-historik importeras inte.
+På prenumerationsplaner är budgeten en stoppgräns för användning motsvarande API-priser; API-nyckelleverantörer reserverar kostnaden per anrop i förväg. För att automatiskt utvärdera framtida redigeringar (avstängt som standard) väljer en arbetsytesadministratör en baskampanj under **Konfiguration av uppdateringspolicy** och aktiverar **Uppdateringsutvärderingar**.
 
-Med ett Claude- eller Codex-abonnemang är budgeten en stoppgräns på användning motsvarande API-priser, inte en fakturagräns: ett anrop som pågår kan överskrida den, men därefter startar inga fler anrop. En liten budget kan göra jämförelsen ofullständig. Leverantörer med API-nyckel reserverar varje anrops kostnad i förväg och kan vägra starta när ett anrop behöver mer än budgeten; felmeddelandet anger modellen och minimum. Välj en billigare modell eller höj budgeten.
+## Granska och rätta arbetsytans minne
 
-Osparade ändringar, en otillgänglig hash och skrivskyddat demoläge inaktiverar start. Servern kontrollerar också åtkomst till arbetsytan och repot, skanningskarantän, åtgärdspolicy, modellstöd, prissättning och exekveringsinneslutning. Lös en misslyckad kontroll i stället för att kringgå den.
+Öppna **Inställningar → Arbetsyta → Minne** (agenter skriver minne; du kuraterar det):
 
-### Läs, avbryt och exportera
+- **Fakta:** sök och filtrera efter typ, omfång (arbetsyta eller repo), **Senaste**, **Tillförlitlighet** eller **Ersatt**. Klicka på ett faktum för att **Redigera** eller **Ta bort** det.
+- **Policyer:** grupperade per domän. Använd **Inaktivera** / **Aktivera** (endast aktiva policyer kommer in i prompterna), eller öppna en för att redigera dess regel eller roll, eller ta bort den.
+- **Förbättringar:** granska förslag som skapats efter ett verifierat mål eller `/refine` (fakta, policyer, agentanteckningar eller skill-redigeringar). Klicka på **Godkänn** eller **Avvisa** (ett godkännande kan göras ogjort, med status **Återställd**, om det inte ändrats sedan dess). Förslag om skills och arbetsomfattande policyer kräver en arbetsytesadministratör; skill-redigeringar kräver att **Kör utvärdering** körs först.
+- **Kunskapsgraf:** visuell karta över domäner, ämnen, fakta och policyer; växla policyer direkt från sidopanelen.
 
-Partiella, inaktuella och obeslutade resultat (**Inget beslut (för lite underlag)**) är inga rekommendationer att anta en revision. Öppna enskilda försök för att se färdighetsinläsningar, verktygshändelser, fel och verifieringsunderlag. **Avbryt körning** stoppar köat eller pågående arbete; slutförda försök finns kvar och förbrukad användning återbetalas inte. **Kopiera maskerad JSON** kopierar ett avgränsat underlagsexport. Se [Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/) för hur du läser underlaget.
+För att redigera en agents privata arbetsanteckningsblock öppnar du **Inställningar → Arbetsyta → Agenter → `<agent>` → Minne**.
 
-### Omvärdera efter uppdateringar
-
-Betald omutvärdering är **avslagen som standard**. Efter att ha utvärderat den aktuella revisionen väljer en arbetsytans admin en kampanj under **Konfiguration av uppdateringspolicy** och slår på **Uppdateringsutvärderingar**. Varje senare ändring av innehållet startar sedan en körning med budget och kampanjens inställningar. Att stänga av det stoppar framtida körningar; **Avbryt körning** stoppar en som redan startat.
-
-## Avinstallera en skill, ta bort ett repo
-
-**Avinstallera** (i en installerad färdighets detaljvy, eller ta bort i fliken Installerade) tar bort färdighetens katalog och dess fästpunkt i låsfilen tillsammans.
-
-**Att ta bort ett repo** från listan tar bara bort katalogen: färdigheter du installerade från det förblir installerade och uppdateras fortfarande.
-
-## Anropa en skill
-
-Skills anropas under sin egen namnrymd, så de krockar aldrig med inbyggda
-slash-kommandon (`/plan`, `/goal`, `/loop`, `/compact`):
-
-- `/skill:<name>` — en skill som är installerad i den här arbetsytan, eller
-  kopplad till agenten
-- `/skill:<repo>:<name>` — en skill som levereras av ett repo som är utcheckat
-  i den här ytan
-
-## Reposcopade skills
-
-Ett utcheckat repo kan leverera egna färdigheter i `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/` eller `skills/`. De installeras **inte** via den här sidan. En agent bär bara färdigheterna från det repo den för närvarande arbetar i; de byts ut när den flyttar. Repofärdigheter passerar samma skanning; en som är i karantän hålls kvar, utan någon åsidosättning.
-
-Se [Reposcopade skills](/sv-SE/handbok/koncept/agentmodell/#reposcopade-skills) och
-[Slash-kommandon](/sv-SE/handbok/referens/slash-kommandon/).
+:::note[Semantisk sökning]
+Agenter anropar `search_memory` för att rangordna fakta efter betydelse. Installera inbäddningsmodellen under **Inställningar → Server → Underhåll → Semantisk sökning** *innan* agenter skriver minne (tidigare fakta bäddas inte in i efterhand).
+:::
 
 ## Relaterade guider
 
-- [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/)
-- [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/)
-- [Hantera arbetsytans minne](/sv-SE/handbok/how-to-guider/hantera-minne/): färdighetsändringar som agenter föreslår
+- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Långvariga mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)
+- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
 
 ## Relaterade koncept
 
-- [Agentmodellen](/sv-SE/handbok/koncept/agentmodell/)
+- [Minne och kodintelligens](/sv-SE/handbok/koncept/minne-och-kunskap/)
 - [Utvärderingar och kvalitet](/sv-SE/handbok/koncept/utvarderingar-och-kvalitet/)

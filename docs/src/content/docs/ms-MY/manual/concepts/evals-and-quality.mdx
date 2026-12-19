@@ -1,69 +1,44 @@
 ---
 title: Evals dan kualiti
-description: Suite eval dan kempen kemahiran yang dipinkan pada semakan, serta cara mentafsir buktinya.
+description: Cara suite eval tugas tunggal dan kempen kemahiran yang dipinkan pada semakan mengukur tingkah laku ejen, serta cara membaca buktinya dengan selamat.
 slug: ms-MY/manual-pengguna/konsep/evals-dan-kualiti
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Kebolehcerapan → Kualiti** mengandungi kedua-dua suite eval satu tugasan dan
-kempen kemahiran berpasangan. Kempen kemahiran mengukur pakej sebagaimana
-digunakan oleh model dan harness tertentu, bukan kualiti Markdown-nya secara
-berasingan.
+**Kebolehcerapan → Kualiti** menjejak dua jenis semakan kualiti: **suite eval** tugas tunggal dan **kempen penilaian kemahiran** berpasangan.
 
 ## Suite eval
 
-Satu **suite eval** ialah definisi berlingkup ruang kerja bagi sesuatu tugasan
-untuk dijalankan terhadap ejen: satu prompt, ejen sasaran dan modus, persediaan
-pilihan, fixture pilihan dengan SHA yang dipinkan dan senarai penggred.
-Penggred dijalankan secara deterministik dahulu; hakim rubrik LLM meliputi
-perkara yang tidak dapat dinyatakan oleh pemeriksaan tersebut.
-
-Lima suite permulaan disemai apabila ruang kerja dicipta. Ia merangkumi cadangan orkestrasi, semakan yang menemui pepijat yang disemai, modus pelan yang kekal baca sahaja, modus pelan yang menghasilkan pelan dan pusingan pergi-balik tiket. Ruang kerja lama tidak diisi semula.
-
-Tab Kualiti menyenaraikan setiap suite dengan larian terkininya. Pelayan tidak boleh melaksanakan suite: **Jalankan** berakhir dengan "Tidak dapat menjalankan suite".
+Sebuah **suite eval** menentukan ujian boleh ulang terhadap ejen: prompt, ejen dan mod sasaran, fixture pilihan pada SHA yang dipinkan, dan penggred (semakan deterministik dahulu, hakim rubrik LLM untuk selebihnya). Ruang kerja baharu menyemai lima suite permulaan yang meliputi cadangan orkestrasi, semakan pencarian pepijat, mod rancang baca sahaja, output pelan, dan pusingan tiket. *(Nota: pelayan tidak boleh melaksanakan suite secara terus pada masa ini — mengklik **Jalankan** melaporkan `"Couldn't run the suite"`.)*
 
 ## Kempen kemahiran
 
-Kempen membandingkan dua lengan di bawah tugasan dan konfigurasi pelaksanaan
-yang sama. Calon itu tiada, tersedia secara biasa, dimuatkan secara eksplisit,
-atau dibandingkan dengan semakan terdahulu atau inventori kemahiran latar yang
-tetap. Semuanya menjawab soalan yang berbeza; pemuatan paksa ialah diagnostik,
-bukan skor untuk penemuan biasa. [Panduan
-kemahiran](/ms-MY/manual-pengguna/panduan-cara/urus-kemahiran/#nilai-kemahiran)
-menerangkan cara memilih perbandingan dan membenarkan larian berbelanjawan.
+Satu **kempen kemahiran** mengukur sama ada pakej kemahiran benar-benar membantu model dan harness tertentu pada korpus tugas, dipinkan pada **hash keseluruhan pakej** (`SKILL.md`, skrip, rujukan, aset) serta korpus, penyesuai, penyedia, dan model. Menukar mana-mana fail dalam kemahiran itu membatalkan bukti terdahulu.
 
-Bukti tergolong pada **hash keseluruhan pakej** yang tepat: `SKILL.md`, metadata, skrip, rujukan dan aset. Pelayan juga meminkan korpus, penyesuai, penyedia dan model. Menyunting sesuatu rujukan membatalkan bukti semasa walaupun `SKILL.md` tidak berubah. Alias model merekodkan apa yang diminta, bukan pemberat penyedia yang tak boleh ubah.
+- **Lengan dipadankan:** membandingkan calon *tiada*, *tersedia*, *muat-paksa* (diagnostik sahaja), *terdahulu vs semasa*, atau *gubahan* dengan garis dasar yang serupa dengan konteks, direktori rumah, dan fixture yang baharu bagi setiap percubaan.
+- **Sembilan korpus yang dihantar:** tugas perintis tempatan yang meliputi utiliti, penghalaan, keselamatan, pemindahan, dan gubahan (bukan penanda aras awam).
+- **Kemajuan & pemulihan:** bertahan semasa sambungan semula; pembatalan mengekalkan hasil separa; permulaan semula pelayan menandakan kerja yang belum siap sebagai *terganggu* dan bukannya membelanjakan kredit semula secara senyap.
 
-Setiap percubaan mendapat konteks, home dan keadaan fixture yang baharu. Lengan berpasangan menggunakan dasar dan keadaan tugasan yang sama kecuali campur tangan kemahiran yang diisytiharkan. Sasaran tiada bermakna metadata dan fail calon tidak tersedia, bukan semua arahan atau kemahiran latar telah dibuang.
+## Membaca bukti secara berhati-hati
 
-Kemajuan dikekalkan selepas sambungan semula; pembatalan mengekalkan hasil separa, dan permulaan semula menandakan kerja yang belum siap sebagai terganggu dan bukannya mengulang panggilan berbayar secara senyap-senyap.
+- **Hasil mengatasi dakwaan:** pengesah bebas memeriksa artifak dan tingkah laku yang terhasil, bukan laporan kendiri ejen.
+- **Pemuatan ≠ kegunaan:** membaca fail kemahiran tidak membuktikan model mengikutinya.
+- **Ulangan ≠ tugas baharu:** sampel kecil, larian separa, atau perbelanjaan tidak diketahui menghasilkan *Tiada keputusan (bukti tidak cukup)* — jangan sekali-kali menganggap keputusan tidak muktamad sebagai bukti keselamatan atau penambahbaikan.
+- **Periksa regresi individu:** keuntungan agregat boleh menyembunyikan tugasan yang rosak atau kesan sampingan. Imbasan keselamatan, keselamatan masa jalan, dan kegunaan ialah tiga semakan yang berasingan.
+- **Jangan sekali-kali gabung konfigurasi yang tidak serasi:** keputusan hanya terpakai kepada model, harness, dasar, fixture, dan set kemahiran yang tepat yang diuji.
 
-## Baca bukti secara konservatif
+## Pengurungan dan had
 
-- **Hasil menentukan ketepatan.** Pengesah bebas memeriksa artifak dan tingkah laku yang terhasil, bukan dakwaan ejen bahawa ia berjaya.
-- **Pemuatan dan kegunaan adalah berbeza.** Membaca fail tidak membuktikan model mengikut arahannya; akses yang tidak dapat diperhatikan kekal tidak diketahui.
-- **Kekalkan garis dasar yang dipadankan.** Satu larian calon yang berjaya sahaja tidak menetapkan manfaat. Kira kemahiran yang diabaikan, percubaan yang gagal dan kosnya; jangan simpan hanya cubaan semula yang terbaik.
-- **Ulangan bukan tugasan baharu.** Sampel kecil, liputan yang hilang, hanyutan identiti dan perbelanjaan yang tidak diketahui tidak dapat mewajarkan penerimaan pakai sesuatu semakan. Kempen yang selesai masih boleh menjadi tiada kesimpulan; kegagalan menunjukkan penambahbaikan bukan bukti kesetaraan atau kemerosotan.
-- **Periksa kemerosotan individu.** Keuntungan agregat tidak boleh menyembunyikan tugasan yang terjejas atau kesan sampingan yang tidak dibenarkan. Imbasan keselamatan, keselamatan masa jalan dan kegunaan adalah bukti yang berasingan.
-- **Jangan gabungkan hasil yang tidak serasi.** Model, harness, dasar, fixture atau gabungan kemahiran yang lain ialah konfigurasi yang lain.
+- Disokong pada **harness terbina** dan **Claude CLI** (bukan pekerja armada atau Windows).
+- Setiap percubaan dijalankan dalam tetamu terkurung tanpa rangkaian dan tanpa akses di luar fixture-nya; ketiadaan pengurungan menyebabkan ia enggan berjalan (macOS tiada kuota memori keras; Linux memerlukan bubblewrap).
+- Eksport bukti disunting dan dihadkan (`256 KiB` setiap percubaan, `16 MiB` setiap eksport). Semakan keselamatan sintetik tidak mengatasi kuarantin atau mengesahkan kemahiran itu selamat.
 
-Korpus tugasan yang dihantar ialah sembilan perintis yang ditulis secara tempatan, meliputi utiliti, penghalaan dan keselamatan bagi beberapa keluarga kemahiran, serta pemindahan dan komposisi yang disimpan. Pilih yang sepadan dengan tujuan kemahiran itu. Ia bukan penanda aras awam, dan bukan bukti bahawa mana-mana kemahiran yang dipasang itu berguna.
+## Panduan berkaitan
 
-## Had pelaksanaan dan bukti
-
-- Adapter **harness terbina** dan **Claude CLI** disokong. Pekerja fleet dan Windows tidak.
-- Setiap percubaan dijalankan dalam tetamu terkurung tanpa rangkaian dan tanpa akses di luar fixture-nya; kelayakan pembekal kekal di pelayan. Hos tanpa pengurungan enggan berjalan dan bukannya jatuh kembali ke shell hos. macOS **tidak menguatkuasakan kuota memori yang keras**; Linux memerlukan bubblewrap.
-- Claude CLI berjalan dengan alat dan kemahiran latarnya sendiri dilumpuhkan, dan hanya mencapai tetamu melalui jambatan Control Center. Versi CLI atau permukaan alat yang berubah membatalkan percubaan.
-- Bukti percubaan disunting dan dihadkan kepada 256 KiB; eksport dihadkan kepada 16 MiB dan bukan replay lengkap sumber persendirian.
-- Semakan keselamatan sintetik tidak membuktikan rintangan terhadap eksfiltrasi sebenar, tidak mengatasi kuarantin atau mengesahkan kemahiran sebagai selamat.
+- [Kemahiran dan memori ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-kemahiran/)
+- [Kos, kebolehcerapan, dan diagnostik](/ms-MY/manual-pengguna/panduan-cara/urus-kos/)
 
 ## Konsep berkaitan
 
-- [Model ejen](/ms-MY/manual-pengguna/konsep/model-ejen/): konfigurasi yang
-  dipinkan oleh satu suite
-- [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/):
-  pengasingan dan sempadan kuasa
-- [Guardrail](/ms-MY/manual-pengguna/konsep/guardrail/): dail autonomi
-- [Urus kos dan belanjawan](/ms-MY/manual-pengguna/panduan-cara/urus-kos/):
-  perbelanjaan yang direkodkan bersebelahan satu larian
-- [Baca Pemerhatian](/ms-MY/manual-pengguna/panduan-cara/kebolehcerapan/): tempat tab **Kualiti** berada
+- [Cara ejen berfungsi](/ms-MY/manual-pengguna/konsep/model-ejen/)
+- [Kotak pasir dan guardrail](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)

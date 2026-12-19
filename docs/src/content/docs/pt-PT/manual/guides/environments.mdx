@@ -1,26 +1,21 @@
 ---
-title: Configurar ambientes
-description: Dê a cada espaço e a cada pull request sua própria stack em execução, com compose, uma CLI própria, processos supervisionados ou uma aplicação de ambiente de trabalho.
+title: Ambientes de desenvolvimento e portas locais
+description: Defina um stack em execução para cada espaço e pull request e encaminhe as portas do terminal para a sua máquina, para os navegadores, para o Android ou para domínios de desenvolvimento.
 slug: pt-PT/manual/guias/ambientes
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-Um **ambiente** é a stack em execução de um espaço: os serviços de que um branch precisa, isolados de todos os outros espaços, visíveis na barra lateral e acessíveis aos agentes. Pull requests também têm um, porque uma PR já tem seu próprio espaço.
+Um **ambiente** dá a cada espaço (e a cada pull request) os seus próprios serviços, servidores de desenvolvimento, tarefas ou aplicação de desktop em execução. Para servidores de desenvolvimento ad hoc iniciados num terminal, o **encaminhamento de portas** expõe-nos à sua máquina, ao navegador isolado, ao emulador Android ou à rede local, sem conflitos.
 
-Um administrador do espaço de trabalho escreve uma **definição** uma única vez. Depois, os membros clicam em **Iniciar** na seção **Ambiente** da barra lateral de um espaço ou de uma PR. As definições ficam no base de dados do espaço de trabalho, então um branch de funcionalidade nunca muda o que o Control Center executa, embora as ferramentas ainda executem o código desse branch.
+Todos os campos da definição e os limites estão em [Ambientes e rigs](/pt-PT/manual/referencia/ambientes/).
 
-Todos os campos, tipos de componentes e limites estão na [referência de definição de ambiente](/pt-PT/manual/referencia/ambientes/).
+## Configurar uma definição de ambiente
 
-## Antes de começar
+Um administrador do espaço de trabalho escreve a definição uma vez (o proprietário do servidor tem de guardar ou aprovar as definições que são executadas no host; os administradores podem guardar definições apenas para VM).
 
-- Escrever uma definição requer um administrador do espaço de trabalho. Uma definição que execute algo no host do servidor (posicionamento no host, uma verificação que executa um comando, ou uma tarefa `provision` ou `archive`) só pode ser guardada ou aprovada pelo [responsável do servidor](/pt-PT/manual/conceitos/autorizacao/#o-proprietário-do-servidor). Um administrador pode guardar uma que seja executada inteiramente numa VM.
-- Iniciar, parar ou reiniciar um ambiente requer acesso de escrita a todos os repositórios do espaço.
-
-## Criar uma definição
-
-1. Abra **Definições → Espaço de trabalho → Ambientes**, ou clique em **Configurar ambiente** na secção **Ambiente** de um espaço que não tenha nenhum.
-2. Clique em **Nova definição** e depois em **Definição em branco** ou **Criar rascunho do repo**. Um rascunho procura no repo ficheiros compose, um `Procfile` e scripts de `package.json`, e a revisão do resultado fica com você.
-3. Preencha o formulário ou use o separador **JSON**. Um repositório compose simples precisa de tanto:
+1. Abra **Definições → Espaço de trabalho → Ambientes** (ou clique em **Configurar ambiente** na barra lateral de um espaço).
+2. Clique em **Nova definição** → **Definição em branco** ou **Criar rascunho do repo** (procura automaticamente ficheiros compose, `Procfile` e scripts de `package.json`).
+3. Edite o formulário ou o separador **JSON**. Uma definição compose mínima tem este aspeto:
 
    ```jsonc
    {
@@ -31,70 +26,51 @@ Todos os campos, tipos de componentes e limites estão na [referência de defini
    }
    ```
 
-   Todo o resto tem valor padrão: o ficheiro compose é descoberto, todos os serviços são executados, as portas são atribuídas, os endpoints HTTP são detectados e o ambiente recebe o nome do branch. A referência tem [exemplos](/pt-PT/manual/referencia/ambientes/#exemplos) para uma ferramenta CLI, um monorepo pnpm e uma aplicação para computador.
-4. Guarde. Um campo que o editor não aceita é listado em **Corrija isto antes de salvar**, com o respetivo caminho.
-5. Clique em **Executar teste**. Isso inicia um ambiente descartável, espera até ele ficar pronto e o destrói.
+4. Clique em **Guardar** e depois em **Executar teste** para iniciar, verificar e encerrar uma cópia descartável.
 
-Para manter uma definição num repositório, use **Vincular um arquivo do repo**, associe cada um dos papéis do ficheiro a um repositório do espaço de trabalho em **Papéis neste arquivo**, e clique em **Vincular e aprovar**. O Control Center lê o ficheiro apenas do ramo predefinido e executa apenas a versão aprovada. Uma versão mais recente mostra **Atualização disponível** e não altera nada até alguém clicar em **Aprovar esta versão**. **Substituições do workspace** altera as associações de papéis ou qualquer outro campo deste espaço de trabalho; o texto do próprio ficheiro é apenas de leitura aqui.
+**Mantenha as definições no seu repo:** clique em **Vincular um arquivo do repo**, associe cada papel a um repositório do espaço de trabalho em **Papéis neste arquivo** e clique em **Vincular e aprovar**. O Control Center lê apenas o ramo predefinido e executa apenas a versão aprovada até alguém clicar em **Aprovar esta versão**.
 
-### Aprovar uma definição que é executada no servidor
-
-Uma definição que é executada no host aguarda até que o responsável atual do servidor a tenha guardado ou aprovado. Até lá, os membros veem “O responsável do servidor ainda não aprovou este ambiente, por isso não pode ser executado neste servidor.” Como responsável do servidor, vê “Executa-se neste servidor. Aprove-o para permitir que arranque.” sob a respetiva linha, com **Aprovar**, e **Rever e aprovar** num ambiente retido.
-
-Um administrador do espaço de trabalho que guarde essa definição é recusado com “Apenas o responsável do servidor pode guardar ou aprovar um ambiente que é executado no host do servidor. Um administrador do espaço de trabalho pode usar um que seja executado num rig.”
+:::note[Aprovação no host, forks e VMs]
+- **Execução no host:** as definições que são executadas no host do servidor aguardam até que o **proprietário do servidor** atual clique em **Aprovar**.
+- **PRs de forks:** as definições `compose` + `task` executam os forks numa microVM por predefinição; as outras exigem aprovação de administrador a cada início (defina `policy.forkPrs` para substituir ou `deny`).
+- **Posicionamento em VM:** defina `"placement": "rig"` (ou **Posicionamento → Numa VM**) para stacks `compose` + `task` sem acesso Docker ao host (apenas registos públicos).
+:::
 
 ## Iniciar e usar um ambiente
 
-1. Num espaço ou PR, abra a secção **Ambiente** da barra lateral e clique em **Iniciar**. Se a definição tiver opções, escolha-as no formulário.
-2. Acompanhe a subida dos componentes. Um componente que precisa da sua intervenção mostra **Ação necessária** (ver abaixo).
-3. Abra um endpoint com **Abrir num separador**, **Copiar URL** ou **Abrir no Browser (VM)**. Os URLs têm o aspeto de `http://web--fix-login--shop.localhost:7355` e não precisam de entradas no ficheiro hosts.
-4. Trabalhe com um componente a partir da respetiva linha: **Registos** abre os registos num separador, **Reiniciar** reinicia-o, **Aberto** mostra o terminal de um processo, **Executar** executa uma tarefa e **Exec** executa um comando num serviço.
-5. Clique em **Parar** quando terminar, ou em **Destruir** para remover o ambiente e os respetivos dados. **Mais ações do ambiente** também tem **Atualizar**, **Redefinir dados** e, para administradores, **Editar definição**.
+Num espaço ou na barra lateral de uma PR, abra **Ambiente** e clique em **Iniciar** (requer acesso de escrita aos repositórios do espaço).
 
-Um ambiente inativo para ao fim de 4 horas por predefinição. Cada terminal do espaço recebe as portas e os URLs do ambiente como variáveis `CC_ENV_*`.
+- Os pontos finais recebem URLs `*.localhost` automáticos (como `http://web--fix-login--shop.localhost:7355`) com **Abrir num separador**, **Copiar URL** e **Abrir no Browser (VM)**.
+- Ações por componente: **Registos**, **Reiniciar**, **Aberto** (terminal), **Executar** (tarefa) e **Exec**.
+- Clique em **Parar** ou **Destruir** quando terminar (**Mais ações do ambiente** tem **Atualizar**, **Redefinir dados** e **Editar definição**). Os ambientes inativos param ao fim de 4 horas por predefinição.
+- Os terminais recebem variáveis `CC_ENV_*` de porta e URL. Os agentes usam as ferramentas `cc-env` / `environment_*` (os comandos no host ficam sujeitos às proteções de **Executar comandos no host**).
+- **Ação necessária:** se uma ferramenta precisar de uma resposta de configuração, de início de sessão ou do Docker, siga o pedido do terminal ou clique em **Tentar novamente**. Os inícios de agentes nunca abrem terminais interativos.
 
-### Quando mostra «Ação necessária»
+### Scripts de configuração e aplicações de desktop
 
-A ferramenta está à espera de uma pessoa, não está avariada:
+- Adicione uma `task` com `"when": ["provision"]` ou `["archive"]` para executar a configuração e o encerramento com cada worktree (mesmo sem iniciar um ambiente). Uma tarefa `provision` que falhe faz falhar a configuração do espaço.
+- Adicione um componente `app` que aponte diretamente para um binário de desktop compilado (não `open -a`; conceda uma vez a **Gravação de ecrã** e a **Acessibilidade** no macOS; não suportado no Windows). Use **Abrir app** ou **Recompilar e reabrir**; os agentes controlam-na através de `app_use`.
 
-- **Isso precisa ser configurado no servidor**: a ferramenta precisa de uma resposta, como uma palavra-passe de `sudo`. Se a definição o permitir, abre-se um separador de terminal **Configuração do ambiente** para quem clicou em **Iniciar**; responda aí e o arranque continua. Caso contrário, clique em **Executar no terminal**, execute o comando e depois clique em **Tentar novamente**.
-- **Precisa de iniciar sessão**: execute o comando de início de sessão que a ferramenta mostra e depois clique em **Tentar novamente**.
-- **Algo de que isto depende não está disponível**: inicie o que falta, como o Docker, e depois clique em **Tentar novamente**.
+## Encaminhar portas a partir de um terminal
 
-Um arranque feito por um agente nunca abre um terminal; fica à espera de si.
+Quando inicia um servidor de desenvolvimento (`pnpm dev`, `python -m http.server 8000`) dentro de um **Terminal (VM)** de um espaço ou de um terminal do host, o ícone de ficha no canto superior direito do terminal fica com um ponto. Clique nele para gerir os encaminhamentos do espaço (`3000 → 3000`: porta do convidado à esquerda, porta local à direita).
 
-## Executar scripts de configuração do repositório
+- **Este computador:** clique em **Copiar URL local** (`http://localhost:<right-hand port>`, apenas loopback).
+- **Browser (VM):** abra `localhost:<left-hand port>` (ou a porta da direita remapeada) na mesma conversa. Nunca associe `--host` nem o IP da LAN ao navegador da VM.
+- **Emulador Android:** ao abrir o separador **Android** do espaço, é executado automaticamente um `adb reverse` para essa porta (mudar de espaço reorienta o emulador partilhado). O iOS Simulator partilha diretamente o loopback do Mac.
+- **Rede local:** `…` → **Partilhar na rede local** expõe `<server-ip>:<random port>` (**Apenas local** reverte).
+- **Domínio de desenvolvimento HTTPS:** `…` → **Definir um domínio do navegador (.test)** mapeia um nome `.test` ou `.localhost` único dentro do Browser (VM) com um certificado válido (`https://myapp.test`).
+- **Encaminhamentos manuais e automáticos:** desative **Encaminhar portas automaticamente** ou clique em **Adicionar porta** para manter um mapeamento fixo entre reinícios.
 
-Para executar a configuração e a limpeza com cada worktree de um repositório, mesmo em espaços onde ninguém inicia um ambiente, adicione uma `task` com `"when": ["provision"]` ou `["archive"]`. Uma definição que tenha apenas tarefas deste tipo não precisa de um papel de âncora. Uma tarefa `provision` que falhe faz falhar a configuração do espaço. Consulte [tarefas de worktree](/pt-PT/manual/referencia/ambientes/#disparadores-de-tarefas).
-
-## Permitir que os agentes o usem
-
-Os agentes do espaço podem verificar, iniciar e parar o respetivo ambiente, ler registos e executar tarefas através de `cc-env` ou das ferramentas `environment_*`. Atuam apenas sobre o ambiente do próprio espaço e nunca obtêm o socket do Docker. Os comandos executados no host ficam sob **Executar comandos no host** nas [proteções](/pt-PT/manual/guias/configurar-guardrails/), que pergunta primeiro por predefinição. Diga aos agentes que leiam os endpoints a partir de `environment_status` em vez de adivinhar um URL.
-
-## Executar pull requests a partir de forks
-
-O código de um fork não é fiável. Por predefinição, uma definição apenas com componentes `compose` e `task` executa a pilha de um fork numa microVM sem pedir confirmação, e qualquer outra definição exige um administrador para cada arranque. Defina `policy.forkPrs` para alterar isso, ou para `deny` para recusar forks. [Pull requests a partir de forks](/pt-PT/manual/referencia/ambientes/#pull-requests-de-fork) lista o que muda num fork.
-
-## Executar a pilha numa VM
-
-Defina `"placement": "rig"` (**Posicionamento → Numa VM** no formulário) para executar uma definição apenas com componentes `compose` e `task` numa microVM dedicada para cada espaço, sem socket Docker do host. Os convidados são arm64 em Apple Silicon, e as imagens têm de vir de um registo público. Consulte [Posicionamento em rig](/pt-PT/manual/referencia/ambientes/#colocação-em-rig).
-
-## Executar uma aplicação para computador
-
-1. Adicione um componente `app` cujo `command` seja o binário compilado. Inicie-o diretamente: com `open -a` a aplicação aparece como falhada logo após o arranque.
-2. Num servidor macOS, conceda ao Control Center **Gravação do ecrã** e **Acessibilidade** uma vez nas Definições do Sistema. O servidor precisa de uma sessão gráfica; as aplicações para computador não são executadas no Windows.
-3. Clique em **Abrir app** na linha da aplicação. **Recompilar e reabrir** executa outra vez a respetiva tarefa `prepare` e a aplicação.
-
-Os agentes controlam as janelas da aplicação com `app_use`, que só alcança os processos deste ambiente. Os arranques pelo agente pedem confirmação por predefinição, e a entrada do agente para enquanto uma pessoa tiver o controlo.
+Alterar os encaminhamentos requer acesso de escrita aos repositórios do espaço; os membros só de leitura continuam a poder vê-los.
 
 ## Guias relacionados
 
-- [Usar espaços](/pt-PT/manual/guias/espacos/)
-- [Encaminhar portas a partir de um terminal](/pt-PT/manual/guias/portas-vm/)
-- [Dar a um agente uma máquina para testar](/pt-PT/manual/guias/usar-rigs/)
-- [Configurar guardrails](/pt-PT/manual/guias/configurar-guardrails/)
+- [Testar em máquinas descartáveis (rigs)](/pt-PT/manual/guias/usar-rigs/)
+- [Espaços e conversas](/pt-PT/manual/guias/espacos/)
+- [Proteções e políticas de sandbox](/pt-PT/manual/guias/configurar-guardrails/)
 
 ## Conceitos relacionados
 
-- [Autorização](/pt-PT/manual/conceitos/autorizacao/): quem pode guardar, aprovar e iniciar
-- [Rigs e recintos](/pt-PT/manual/conceitos/rigs/)
+- [Rigs (máquinas descartáveis)](/pt-PT/manual/conceitos/rigs/)
+- [Referência de ambientes e rigs](/pt-PT/manual/referencia/ambientes/)

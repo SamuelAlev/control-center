@@ -1,59 +1,50 @@
 ---
-title: Tickety a delegování
-description: Proč ticket zaznamenává práci, aniž by ji odesílal, jak se delegování hlídá a co zrcadlo dodavatele vlastní a co ne.
+title: Tickety, pipeline a orchestrace
+description: Jak práce plyne od jednotlivých ticketů a hlídaného delegování agentům až k opakovatelným pipeline ve tvaru DAG a schváleným orchestracím celého týmu.
 slug: cs-CZ/prirucka/koncepty/tickety
-sourceHash: ad969fc4de5312f9018e01dd70ec17987fa23571
+sourceHash: 6dd1184975c8901b28e38b8181bccdda0fc7376f
 ---
 
-Ticket je jednotka práce, kterou Control Center sleduje: název, tělo, stav, vlastník a místo ve stromu. Není to to, co agenti vykonávají: práce agentů žije v konverzacích a strukturovaný výstup běhu leží v záznamu běhu.
+Control Center nabízí tři způsoby, jak organizovat práci, podle toho, jak jasné jsou jednotlivé kroky:
 
-## Přiřazení zapisuje vlastnictví a nic neodesílá
+| Když chceš…                                | Použij                                                    |
+| --- | --- |
+| Sledovat jeden úkol nebo jej předat jednomu agentovi | **Tickety** (a zprávy v prostoru) |
+| Spustit proces, který už znáte, pokaždé stejným způsobem | **Pipelines** |
+| Formulovat velký cíl a nechat tým navrhnout plán | **Orchestrace** |
 
-Přiřazení ticketu agentovi zapíše, kdo ho vlastní, a zveřejní událost domény **Ticket přiřazen** ([doménová událost](/cs-CZ/prirucka/referencni-prirucka/domenove-udalosti/#tickety)). Nespustí žádný běh. Pokud chcete, aby na ticketu pracoval konkrétní agent, zeptáte se ho v konverzaci, nebo ho odešle krok pipeline, nebo ho jiný agent deleguje.
+## Tickety a delegování
 
-Na přiřazení reagují dvě věci. Ticket, jehož přiřazeným je **tým**, probudí vedoucího toho týmu se seznamem členů, aby mohl práci předat členovi. A spustí se každá pipeline, jejímž triggerem je **Ticket přiřazen**.
+Každý **ticket** eviduje práci (název, stav, vlastník, priorita, odkazy, hierarchie), nikoli její provedení. Přiřazení ticketu agentovi eviduje vlastnictví, aniž by spustilo běh. (Přiřazení na **tým** probudí vedoucího a spouštěč **Ticket přiřazen** v pipeline může pipeline spustit automaticky.)
 
-## Zrcadlo a překryv
+- **Zrcadlo a překryv:** u synchronizovaných trackerů jako Linear vlastní dodavatel *zrcadlo* (název, popis, priorita, stav, štítky, URL); Control Center vlastní *překryv* (přiřazení, delegování, propojení s prostorem, rodič, projekt, propojené PR). Smazání je jen lokální, takže synchronizované tickety se mohou při další synchronizaci znovu objevit.
+- **Ochranná pravidla životního cyklu:** agenti musí dodržovat `backlog → open → inProgress → inReview → done` (plus `blocked`, `failed`, `cancelled`). Lidé mohou volit libovolný stav bez omezení, včetně znovuotevření dokončených ticketů.
+- **Hlídané delegování:** `delegate_task`, `delegate_ticket` a `ask_agent` spouštějí kontroly na straně serveru: maximální hloubka řetězu **3**, žádné cykly, autonomie delegovaného ≤ autonomie delegujícího a sdílená obálka rozpočtu. Když se podřízený ticket ukončí, delegující agent se probudí.
 
-Ticket může být čistě místní, nebo ho kryje externí tracker, například Linear, a obojí nese na jednom řádku.
+## Pipeline (opakovatelné pracovní postupy)
 
-**Zrcadlo** (název, popis, priorita, štítky, stav a vlastní klíč a URL trackeru) patří trackeru, když je ticket vzdálený, a obnovení ho přepíše. **Překryv** (přiřazení, delegování, propojení s prostorem, rodič, projekt, propojené pull requesty) existuje jen v Control Center: tracker o něm nic neví a obnovení se ho nikdy nedotkne. Právě to rozdělení dělá synchronizaci vůbec bezpečnou.
+Každá **pipeline** je uložený graf kroků; **běh** je jedno provedení se sdíleným stavem, náklady a možností obnovit je po restartech serveru.
 
-Pro mazání je primární ticket v Control Center: smazání ticketu je **jen místní**, takže ticket krytý dodavatelem, který smažete, se může při další synchronizaci vrátit.
+- **Druh kroku a tělo:** *druh* řídí plánování (po úspěchu všech, po dokončení všech, nebo na větvi směrovače); *tělo* je práce (prompt agenta, bash skript, komentář PR, schvalovací brána, cíl).
+- **Místnosti a stav:** krok **Open conversation** vytvoří sdílenou pracovní kopii pro navazující kroky agentů (každý krok má vlastní pojmenovanou konverzaci). Kroky předávají data přes sdílený stavový kontejner pomocí zástupných symbolů `{{key}}` a redukcí, nikoli přímým voláním jeden druhého.
+- **Spouštěče:** ručně, podle plánu, webhookem nebo 24 doménovými událostmi. Spouštěče, které nejsou ruční, běží bez člověka (proto jejich zapnutí obvykle vyžaduje správce pracovního prostoru). Osm ze 14 vestavěných pipeline je ve výchozím stavu vypnutých — **zapíná je přepínač pipeline, ne spouštěč**.
+- **Vestavěné:** `pr_review`, `meeting_summary`, `index_code`, `pr_merged_cleanup` a `skill_analysis` jsou vždy zapnuté; `workspace_backup` je ve výchozím stavu zapnutý; `external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit` a `pr_digest` jsou ve výchozím stavu vypnuté.
+- **Pojistky proti selhání:** kroky pozastavené déle než 24h (kromě schválení orchestrace a cílů) a neidempotentní kroky přerušené restartem selžou, místo aby se slepě spouštěly znovu. Opakování používají lineární nebo exponenciální odstup, než se uplatní `continueOnFail`.
 
-## Graf životního cyklu váže agenty, ne tebe
+## Orchestrace (naplánovat jednou, provést deterministicky)
 
-Stavy jdou `backlog → open → inProgress → inReview → done`. `blocked` je
-vedlejší smyčka a `failed` / `cancelled` jsou další koncové stavy.
+Když zadáte orchestrátoru (obvykle `ceo`) velký cíl, vrátí strukturovaný návrh: znovu formulovaný **cíl**, **role** (stávající nebo nové), **DAG podřízených ticketů**, volitelný **výzkum/diskuzi**, **syntézu** a **rozpočet**, ukotvený k nadřazenému ticketu a sdílenému prostoru.
 
-Přechodový graf se vynucuje jen u agentů a automatizace, takže zmatený agent nemůže vrátit ticket zpět z koncového stavu. Člověk může přesunout ticket do kteréhokoli stavu, který výběr nabízí, včetně znovuotevření dokončeného. Graf je pojistka pro automatizaci, ne pravidlo, jak smí práce probíhat. Viz [Životní cyklus ticketu](/cs-CZ/prirucka/referencni-prirucka/zivotni-cyklus-ticketu/).
+- **Plánují agenti, schvalují lidé:** agent nemá nástroj, kterým by plán schválil. Jakmile ho schválíte v Plan Studio, deterministická funkce ho převede na skutečnou pipeline (bez volání LLM), najme nové role pro **tým**, zařadí nadřazený ticket pod **projekt** a spustí běh jako vy.
+- **Strop rozpočtu:** před každým novým krokem server kontroluje výdaje vůči rozpočtu. Po dosažení limitu běh pozastaví (probíhající kroky dokončí), dokud žadatel neklikne na **Zvýšit limit**.
 
-## Hlídané delegování
+## Související návody
 
-Delegování je místo, kde agent zakládá práci pro jiného agenta, a právě tady by mohlo uniknout oprávnění, proto pojistky běží na serveru, ne v pokynech promptu. Každé předání (`delegate_task`, `delegate_ticket`, `ask_agent`) projde stejnými kontrolami dřív, než se cokoli založí:
+- [Tickety a projekty](/cs-CZ/prirucka/navody/sprava-ticketu/)
+- [Pipeline a spouštěče](/cs-CZ/prirucka/navody/vytvoreni-pipeline/)
+- [Režim plánu a Plan Studio](/cs-CZ/prirucka/navody/plan-studio/)
 
-- **Hloubka**: řetěz s více než třemi agenty se odmítne
-- **Cyklus**: předání zpět agentovi, který už je v řetězu, nebo agentovi, který čeká na delegujícího, se odmítne
-- **Strop autonomie**: autonomie delegáta v prostoru nesmí překročit autonomii delegujícího
-- **Obálka rozpočtu**: delegování čerpá ze zbývajícího tvrdého limitu rozpočtu delegujícího a nemůže ho navyšovat
+## Související koncepty
 
-Odmítnutí dojde delegujícímu agentovi s důvodem. Když delegovaný ticket skončí, selže nebo se zruší, agent, který ho delegoval, se probudí v konverzaci, ze které delegoval.
-
-## Hierarchie, vazby a projekty
-
-Ticket může mít rodiče a podúkoly a může blokovat jiný ticket, souviset s ním nebo být jeho duplikátem. Smazání rodiče ponechá jeho podúkoly jako tickety nejvyšší úrovně.
-
-**Projekt** je seskupení ticketů v rámci jednoho pracovního prostoru ke
-společnému cíli. Projekty patří jen Control Center a k externímu poskytovateli
-se nikdy nesynchronizují.
-
-## Viz také
-
-- [Pipelines a automatizace](/cs-CZ/prirucka/koncepty/pipelines/): události ticketu umí spustit pipeline
-- [Orchestace](/cs-CZ/prirucka/koncepty/orchestrace/): odkud se bere DAG podticketů
-- [Model agentů](/cs-CZ/prirucka/koncepty/model-agentu/): komu se ticket přiřazuje
-- [Doménové události](/cs-CZ/prirucka/referencni-prirucka/domenove-udalosti/#tickety): události životního cyklu ticketu
-- [Životní cyklus ticketu](/cs-CZ/prirucka/referencni-prirucka/zivotni-cyklus-ticketu/): stavy, pole, přechody, vazby
-- [Vytvářejte a spravujte tickety](/cs-CZ/prirucka/navody/sprava-ticketu/)
-- [Delegujte práci agentům](/cs-CZ/prirucka/navody/delegovani-ticketu/)
-- [Organizujte práci v projektech](/cs-CZ/prirucka/navody/projekty/)
+- [Jak fungují agenti](/cs-CZ/prirucka/koncepty/model-agentu/)
+- [Reference kroků pipeline a doménových událostí](/cs-CZ/prirucka/referencni-prirucka/kroky-pipeline/)

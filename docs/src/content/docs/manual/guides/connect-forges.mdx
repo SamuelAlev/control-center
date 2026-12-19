@@ -1,137 +1,95 @@
 ---
-title: Connect a code host
-description: Connect GitHub, GitLab or Bitbucket so the PR surface, repo registration and agent runs work — one workspace can use all three.
+title: GitHub, GitLab, and Bitbucket
+description: Connect your code hosts (including mixed workspaces), set up the GitHub App, add automation tokens, and configure commit signing.
 ---
 
-Control Center works with three code hosts, called **forges** throughout the app: **GitHub**, **GitLab** and **Bitbucket Cloud**. None of them is the default. Connect one and everything works; connect several and a single workspace can hold repos from all of them at once.
+Control Center supports **GitHub**, **GitLab**, and **Bitbucket Cloud** — even mixed inside the same workspace. Each repository's code host (forge) is detected from its `origin` remote automatically.
 
-The forge is a property of each **repo**, read from its `origin` remote when you register it. You never pick one, and there is no per-workspace setting to get wrong.
+## Sign in with your own account
 
-## Connect a forge
+Open **Settings → You → Profile → Code hosting**:
 
-1. Open **Settings → You → Profile** (`/settings/you/profile`).
-2. Find the **Code hosting** card. Every supported forge is listed, connected or not.
-3. On **GitHub**, press **Sign in to GitHub**. On **GitLab** or **Bitbucket**, press **Add token** and paste one.
+| Forge | How to connect | Token / auth |
+| --- | --- | --- |
+| **GitHub** | Click **Sign in to GitHub** | Browser OAuth only (enter the 8-character code if using Connect; auto-completes with your own App) |
+| **GitLab** | Click **Add token** | Personal access token with `api` scope (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | Click **Add token** | Atlassian account email + API token (`id.atlassian.com → Security → API tokens`) |
 
-GitHub is sign-in only; see [Set up GitHub integration](/manual/guides/github-integration/). Every credential is yours, kept on the server, and used from every device you sign in from. A GitLab or Bitbucket token works in every workspace on the server; your GitHub sign-in does too, unless a workspace has its own sign-in apps, and then the card names it.
+Your personal sign-in is stored on the server and used from every device. Rotate GitLab/Bitbucket tokens with **Update token**, or **Disconnect** to clear them.
 
-A row that reads `Paused: this workspace's sign-in service changed` keeps your
-sign-in for when the workspace switches back, so it offers no sign-in button.
-When sign-in isn't available at all, the row says why, and admins get a button
-to the setting that fixes it.
+:::note[Code follows your forge account]
+To see a repo's PRs or files, you need both a workspace grant *and* access with your own forge account. Hidden repos show a count and reason (not signed in, missing forge access, or missing workspace grant).
+:::
 
-### What token each forge wants
+## Background automation tokens
 
-| Forge         | Token                                                     | Where to create it                                        |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab**    | A personal access token with `api`                        | gitlab.com → User settings → Access tokens                 |
-| **Bitbucket** | An Atlassian API token, plus your account email           | id.atlassian.com → Security → API tokens                   |
+Unattended work (PR polling, AI review comments, scheduled runs) never uses a member's personal token:
 
-Bitbucket authenticates with your **account email as the username** and the API token as the password, so the Bitbucket dialog asks for both. A Bitbucket repository, project or workspace **access token** belongs to no person, so this dialog refuses it: it is an [automation token](#add-an-automation-token) instead. The same goes for a GitLab **project** or **group access token**: GitLab is asked who the token is before it is saved, and a bot's token is refused here.
+- **GitHub:** uses the server's or workspace's **GitHub App** (or Control Center Connect).
+- **GitLab & Bitbucket:** workspace admins add a **project/group access token** (GitLab: `read_api`, `read_repository`, plus `api`/`write_repository` for writes) or **repo/project/workspace access token** (Bitbucket: repo read, plus PR/repo write) under **Settings → Workspace → Repositories** (per repo) or **Settings → Workspace → Integrations → Automation tokens** (whole forge). Personal tokens are refused here.
 
-To rotate a token, press **Update token** and paste the new one, then revoke the old one on the forge. **Disconnect** removes it from every workspace.
+## Set up a GitHub App (own apps)
 
-### Background work
+If your server uses **Control Center Connect**, you can skip this — the shared App handles sign-in. To use your own App (required if unattended runs should push or open PRs):
 
-Work with no person behind it (pull request polling, AI review comments, scheduled and webhook runs) needs a credential of its own:
+1. As **server owner**, open **Settings → Server → Single sign-on → Provider apps → GitHub**.
+2. Optionally enter a GitHub **Organization** and click **Create my GitHub App**.
+3. Confirm on GitHub. The server stores the App ID, private key, client ID, and client secret automatically (one-time link, expires in 10 min) and opens the install page.
+4. Pick the account/org owning your repos and choose **All repositories** or select specific ones. (Admins can add installations later under **Settings → Workspace → Integrations → GitHub App installations**.)
 
-- **GitHub** uses the server's or workspace's GitHub App, or Control Center Connect. See [Who your credential speaks for](/manual/guides/github-integration/#who-your-credential-speaks-for).
-- **GitLab** and **Bitbucket** use only the repo's **automation token**. Without one, background work on the repo pauses and the repo access notice says so. Your personal token never stands in.
+**One workspace's own App (admin):** under **Settings → Workspace → Integrations → Control Center Connect**, select **Use my own apps**, click **Apply**, and fill in the **GitHub App** card. It never falls back to the server app or Connect.
 
-Work a member asks for (a comment, a review, an agent's merge request opened for them) still uses that member's own token.
+<details>
+<summary>Register a GitHub App manually or seed via .env</summary>
 
-## Add an automation token
+Permissions required: **Metadata** (Read), **Contents**, **Pull requests**, **Issues** (Read & write), **Checks / Actions / Commit statuses / Organization members** (Read). Register callback URL `<server origin>/oauth/github/callback` and leave **Expire user authorization tokens** on. Click **Test** after pasting the App ID, RSA `.pem` private key, Client ID, and Client secret.
 
-Only workspace admins see or change automation tokens. Each one is checked with the forge when you save it: a token that acts as a person is refused (a GitLab personal access token, an Atlassian API token, or any Bitbucket token that signs in as someone's account), and so is one that cannot read the repo it is for.
+For headless installs, seed once from the server's `.env` file (never export secrets in the shell environment; in Docker mount at `/app/bin/.env`):
 
-- **For one repo:** open **Settings → Workspace → Repositories**. The **Automation tokens** card lists every GitLab and Bitbucket repo with the bot that acts there, **Uses the workspace's token**, or **No token. Automation is paused here.** Press **Add token** on the repo's row.
-- **For every repo on a forge:** open **Settings → Workspace → Integrations**, find the **Automation tokens** card and press **Add token** on the GitLab or Bitbucket row. Repos the token cannot read are named after you save and stay paused.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-The repo's own token wins over the workspace's. When background work is already paused, admins also get **Add token** right on the repo access notice. **Update token** replaces a token; the bin button removes it, and any repo left without one pauses. If the forge later refuses a stored token (revoked or expired), its row says so and the repos it covered pause until you replace it.
+</details>
 
-| Forge         | Automation token                                                                                         | Where to create it                                             |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab**    | A **project** or **group access token** with `read_api` and `read_repository`; add `api` and `write_repository` for comments, merge requests and pushes | The project or group → Settings → Access tokens                |
-| **Bitbucket** | A **repository**, **project** or **workspace access token** with repository read, plus pull request write for comments and pull requests (repository write for pushes) | The repository, project or workspace → Settings → Access tokens |
+## Commit credit and verified signing
 
-GitLab shows the work as the token's bot user; Bitbucket shows it under the access token's name.
+Work you start is committed as **you** (under your verified forge email); scheduled and webhook runs commit as the **Control Center bot** (never signed).
 
-## You only see what your own account can see
+Open **Settings → You → Commits**:
 
-A repo's pull requests reach you only when your workspace role allows the repo **and your own account on that forge can read it**. Workspace admins and the owner follow the same rule. When some repos are hidden, the inbox and the PR queue say how many and why, without naming them:
+- Toggle **Credit Control Center as co-author** (admins set the workspace default under **Settings → Workspace → General**).
+- Click **Create signing key** under **Verified commits** and add the public SSH key as a **Signing Key** on GitHub (**Settings → SSH and GPG keys**) or GitLab (**Preferences → SSH Keys**, usage type **Signing**). Do **not** add it to Bitbucket (where SSH keys double as login keys).
 
-- **Sign in to GitHub to see pull requests from 3 more repositories**: you haven't connected that forge here yet. Sign in and they appear
-- **3 repositories are hidden because your GitHub account can't see them**: ask someone with access on the forge
-- **3 repositories are hidden because you don't have access to them in this workspace**: ask a workspace admin for access
-- **Checking your access to 3 more repositories…**: shown briefly while Control Center confirms what your account can read
+The private key stays on the server; **Delete key** stops signing immediately.
 
-Code follows the same rule. To open a repository's files, diffs or search, or a terminal on it, you need its grant in this workspace and your own forge account must be able to read it; workspace admins too, only the server owner is exempt. Review spaces and pipeline runs about a pull request you can't see are hidden from you as well. See [Code follows the forge](/manual/concepts/authorization/#code-follows-the-forge).
+## Forge feature comparison
 
-## Mixed workspaces
+All three support listing/opening PRs, diffs, inline/top-level comments, reviews, merging, and closing (GitLab calls them merge requests).
 
-Control Center knows who you are **per forge**, so "needs my review" and "created by me" are right for each repo. A forge that is down, rate limited or not connected leaves the others untouched. A repo the server can no longer reach drops out, and the **repo access notice** names it with the fix: install the GitHub App on its organization, add the repo to the App's repositories, resume a suspended installation, have the accountable member sign in again, or add an automation token for a GitLab or Bitbucket repo.
+| Feature | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Pending (batched) reviews | Yes | Yes | No |
+| Request changes | Yes | Yes | Yes |
+| Re-request review / resolve threads / sync viewed state | Yes | No | No |
+| Reactions / team reviewers / draft PRs / labels | Yes | Yes | No |
+| CI status on PR | Yes | Yes | Yes |
+| Drill into CI job logs | Yes | Yes | No |
+| Re-run CI / conflict resolution / PR stacks / notification polling | Yes | No | No |
+| Server-side PR head ref | Yes | Yes | No |
 
-## What each forge can do
-
-Every forge supports the core loop: list and open pull requests, read diffs, comment inline and at top level, review, merge and close. GitLab calls a pull request a **merge request**. Beyond that the forges differ, and Control Center hides what a forge cannot do:
-
-| Capability                        | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Batched (pending) reviews         |   ✓    |   ✓    |     —     |
-| Request changes                   |   ✓    |   ✓    |     ✓     |
-| Re-request a review               |   ✓    |   —    |     —     |
-| Resolve comment threads           |   ✓    |   —    |     —     |
-| Per-file "viewed" state synced    |   ✓    |   —    |     —     |
-| Emoji reactions                   |   ✓    |   ✓    |     —     |
-| Team / group reviewers            |   ✓    |   ✓    |     —     |
-| Suggested reviewers               |   ✓    |   —    |     ✓     |
-| Draft / ready for review          |   ✓    |   ✓    |     —     |
-| Labels                            |   ✓    |   ✓    |     —     |
-| CI results on a PR                |   ✓    |   ✓    |     ✓     |
-| Drill into a CI job's steps/logs  |   ✓    |   ✓    |     —     |
-| Re-run CI                         |   ✓    |   —    |     —     |
-| Resolve merge conflicts           |   ✓    |   —    |     —     |
-| Stacked pull requests             |   ✓    |   —    |     —     |
-| PR description templates          |   ✓    |   ✓    |     —     |
-| Notification polling              |   ✓    |   —    |     —     |
-| Rich user profiles                |   ✓    |   ✓    |     —     |
-| Server-side PR head ref           |   ✓    |   ✓    |     —     |
-
-Where a capability is missing the feature degrades honestly:
-
-- **Viewed state** still works, but only on the device you set it on.
-- **Batched reviews** on Bitbucket post comment by comment, so reviewers see them arrive individually rather than all at once.
-- **No PR head ref** on Bitbucket means checking out a pull request fetches its source branch by name, which fails once that branch is deleted.
-
-## Troubleshooting
-
-### Background work on a GitLab or Bitbucket repo is paused
-
-The repo has no automation token that can read it. A workspace admin adds one for the repo or for the whole workspace; see [Add an automation token](#add-an-automation-token). Your own personal token does not unpause it: background work never uses a member's token.
-
-### A GitLab or Bitbucket token is accepted but later requests fail
-
-Saving checks the account behind the token, not its scopes. Check the token's scopes and expiry on the forge. For Bitbucket, enter your Atlassian account email together with the API token.
-
-### A repo will not register
-
-Registration needs all three: the path is inside a git work tree, it has an `origin` remote, and that remote points at github.com, gitlab.com or bitbucket.org. The `origin` must also be the repository you are linking, and a folder outside the workspace's own storage can be linked only by the server owner. See [Add repos to a workspace](/manual/guides/add-repos/).
-
-### I have a grant but the repository says my account can't read it
-
-Your own forge account can't read that repository, so its code stays closed to you whatever the workspace grants. Sign in to the forge under **Code hosting** above, or get access to the repository on the forge.
-
-### "Couldn't confirm your forge access"
-
-The forge could not be reached to check your access, so Control Center refused rather than guess. Try again in a moment.
-
-### A repository says it now points to a different repository
-
-The repository behind that path changed: it was deleted and created again, or moved and replaced. Control Center sends it nothing until a workspace admin clicks **Relink** on the notice or the repository's row. A plain rename or transfer is followed on its own and never shows this.
+Click any GitHub user or team avatar to open their profile and workspace PR history (`/users/<login>`, `/teams/<org>/<team>`). The title bar also displays a status chip when GitHub, Claude, OpenAI, or Kimi report outages.
 
 ## Related guides
 
-- [Add repos to a workspace](/manual/guides/add-repos/)
-- [Set up GitHub integration](/manual/guides/github-integration/)
-- [Review and merge a PR](/manual/guides/review-merge-pr/)
-- [Triage the inbox](/manual/guides/triage-inbox/)
+- [Add repositories and search code](/manual/guides/add-repos/)
+- [Review and merge pull requests](/manual/guides/review-merge-pr/)
+- [Host Control Center Connect](/manual/guides/run-connect/)
+
+## Related concepts
+
+- [Permissions, roles, and SSO](/manual/concepts/authorization/)
+- [Control Center Connect reference](/manual/reference/connect/)

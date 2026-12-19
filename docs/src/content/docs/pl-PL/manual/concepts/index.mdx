@@ -1,58 +1,30 @@
 ---
 title: Koncepcje
-description: Jak działa Control Center i dlaczego został zbudowany właśnie tak — lektura wprowadzająca, która stoi za poradnikami.
+description: Krótkie, zrozumiałe wyjaśnienia tego, jak działa Control Center i dlaczego.
 slug: pl-PL/podrecznik/koncepcje
-sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
+sourceHash: 786f19ecb2a96b53d3093533031e70d682e5262b
 ---
 
-Te strony wyjaśniają, **jak działa Control Center i dlaczego**. Gdy chcesz zrealizować konkretne zadanie, sięgnij po [poradniki](/pl-PL/podrecznik/poradniki/); gdy chcesz coś sprawdzić, zajrzyj do [dokumentacji referencyjnej](/pl-PL/podrecznik/dokumentacja-referencyjna/).
+Te strony wyjaśniają **jak działa Control Center i dlaczego**. Aby poznać zadania krok po kroku, zajrzyj do [poradników](/pl-PL/podrecznik/poradniki/); aby sprawdzić dokładne flagi i tabele, zajrzyj do [dokumentacji referencyjnej](/pl-PL/podrecznik/dokumentacja-referencyjna/).
 
-## Model podstawowy
+## Podstawowe idee
 
-- [Obszary robocze i izolacja](/pl-PL/podrecznik/koncepcje/obszary-robocze/) — granica dzierżawcy i dlaczego wymusza ją układ bazy danych, a nie dyscyplina zapytań
-- [Model agentów](/pl-PL/podrecznik/koncepcje/model-agentow/): czym jest agent, jakie ma umiejętności i uprawnienia oraz co jego adapter może egzekwować
-- [Cykl życia wysyłania agentów](/pl-PL/podrecznik/koncepcje/cykl-zycia-wysylania/): co dzieje się od Twojej wiadomości do zakończenia przebiegu oraz jak przebieg jest zapisywany
-- [Tryby](/pl-PL/podrecznik/koncepcje/tryby/) — jak `chat`, `plan`, `review` i `orchestrate` zmieniają to, co agent może robić
-- [Kontekst narzędzi i cache promptów](/pl-PL/podrecznik/koncepcje/kontekst-narzedzi/) — dlaczego agent widzi tylko podzbiór swoich narzędzi, jak dociera do pozostałych i co sprawia, że cache dostawcy pozostaje ciepły
-- [Tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/) — agenci piszą krótkie skrypty, które wywołują ich narzędzia, limity, w jakich działają, oraz sposób, w jaki skrypt jest ograniczany i zapisywany
-- [Inteligencja kodu](/pl-PL/podrecznik/koncepcje/inteligencja-kodu/) — graf kodu, serwer języka, wyszukiwanie strukturalne i debugger
-- [Historia rozmów](/pl-PL/podrecznik/koncepcje/historia-rozmow/) — utrwalanie, kompaktowanie i rozgałęzianie transkryptu
+- [Obszary robocze i praca wieloosobowa](/pl-PL/podrecznik/koncepcje/obszary-robocze/) — bazy danych dla każdego projektu, równorzędni aktorzy, obecność na żywo a zapisane dane oraz przejmowanie
+- [Jak działają agenci](/pl-PL/podrecznik/koncepcje/model-agentow/) — adaptery, cykl życia wysyłki, tryby, kompaktowanie i drzewa sesji
+- [Pamięć i inteligencja kodu](/pl-PL/podrecznik/koncepcje/pamiec-i-wiedza/) — fakty, polityki, graf kodu, LSP, wyszukiwanie strukturalne i debugowanie
+- [Spotkania i kalendarz](/pl-PL/podrecznik/koncepcje/spotkania/) — lokalne nagrywanie i transkrypcja, etap podsumowania w chmurze oraz synchronizacja z Kalendarzem Google
 
-## Bezpieczeństwo i kontrola
+## Kierowanie pracą i jakość
 
-Czego agentowi wolno dotknąć i kto o tym decyduje.
+- [Zgłoszenia, potoki i orkiestracja](/pl-PL/podrecznik/koncepcje/zgloszenia/) — zgłoszenia-lustra i zgłoszenia-nakładki, potoki DAG oraz orkiestracje zatwierdzane jednorazowo
+- [Recenzja pull requestów przez AI](/pl-PL/podrecznik/koncepcje/recenzja-ai/) — poziomy recenzji, konsensus recenzentów, kohorty zasięgu wpływu oraz odpytywanie `@usectrl` bez webhooków
+- [Ewaluacje i jakość](/pl-PL/podrecznik/koncepcje/ewaluacje-i-jakosc/) — zestawy eval, przypięte kampanie umiejętności i ostrożne czytanie dowodów
+- [Kontekst narzędzi i tryb kodu](/pl-PL/podrecznik/koncepcje/tryb-kodu/) — małe zestawy bezpośrednich narzędzi, pamięć podręczna promptów i skrypty `repl` w piaskownicy
 
-- [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/) — co faktycznie ogranicza uruchomienie agenta dzisiaj
-- [Guardraile](/pl-PL/podrecznik/koncepcje/guardraile/) — jeden silnik polityk dla każdej akcji zmieniającej stan i sposób rozstrzygania reguły
-- [Autoryzacja](/pl-PL/podrecznik/koncepcje/autoryzacja/): role, nadania dostępu do repozytoriów, udostępnianie, właściciel serwera i dziennik audytu
-- [Rigi i izolacje](/pl-PL/podrecznik/koncepcje/rigi/) — dlaczego agenci dostają jednorazowe maszyny wirtualne zamiast Twojego komputera i gdzie naprawdę przebiega granica
+## Bezpieczeństwo, architektura i zasięg
 
-## Kierowanie pracą
-
-Zamienianie intencji w pracę, która zostaje wykonana.
-
-- [Zgłoszenia i delegowanie](/pl-PL/podrecznik/koncepcje/zgloszenia/) — niezależna od dostawcy jednostka pracy wspólna dla całej floty
-- [Potoki i automatyzacja](/pl-PL/podrecznik/koncepcje/potoki/) — przepływy DAG, wyzwalacze i wznawialne uruchomienia
-- [Orkiestracja](/pl-PL/podrecznik/koncepcje/orkiestracja/) — jeden cel, jedna akceptacja, wygenerowany potok
-- [Recenzja AI](/pl-PL/podrecznik/koncepcje/recenzja-ai/) — jak PR staje się zrecenzowany: przestrzenie recenzji, konsensus recenzentów, osie i werdykt Ship/Hold/Block
-- [Rozmowy w PR](/pl-PL/podrecznik/koncepcje/rozmowy-w-pr/) — odpowiadanie na wzmiankę w GitHubie lub etykietę `ai-review` bezpośrednio z hosta kodu
-- [Pamięć i wiedza](/pl-PL/podrecznik/koncepcje/pamiec-i-wiedza/) — fakty, polityki i to, co agentowi wolno wiedzieć
-- [Ewaluacje i jakość](/pl-PL/podrecznik/koncepcje/ewaluacje-i-jakosc/): zestawy ewaluacji, kampanie umiejętności i jak czytać ich wyniki
-
-## Ludzie i zasięg
-
-Praca z innymi ludźmi i docieranie do floty z zewnątrz.
-
-- [Wieloosobowość i obecność](/pl-PL/podrecznik/koncepcje/wieloosobowosc/) — ludzie i agenci jako równorzędni uczestnicy oraz co warunkuje dostęp
-- [Logowanie jednokrotne](/pl-PL/podrecznik/koncepcje/logowanie-jednokrotne/) — logowanie przez SAML i OIDC
-- [Mosty czatu](/pl-PL/podrecznik/koncepcje/mosty-czatu/) — dlaczego most Slack łączy się wychodząco i co autoryzuje wiadomość z czatu
-- [Zdalne sterowanie i mobile](/pl-PL/podrecznik/koncepcje/zdalne-sterowanie/) — jak telefon dociera do Twojego serwera i model bezpieczeństwa wokół tego
-- [Spotkania i transkrypcja](/pl-PL/podrecznik/koncepcje/spotkania/): nagrywanie i transkrypcja na Twoich własnych maszynach oraz podsumowanie, jedyny krok, który opuszcza maszynę hosta
-- [Kalendarz i planowanie](/pl-PL/podrecznik/koncepcje/kalendarz/) — synchronizacja z Google Calendar i alerty o spotkaniach
-
-## Pod maską
-
-Kształt samego systemu.
-
-- [Architektura](/pl-PL/podrecznik/koncepcje/architektura/): jeden serwer i cienkie klienty, miejsce przechowywania Twoich danych i poświadczeń oraz to, co opuszcza serwer
-- [Wdrażanie i klienci](/pl-PL/podrecznik/koncepcje/wdrazanie/) — jak klienci desktopowy, webowy i mobilny współdziałają z jednym serwerem
+- [Piaskownice i guardraile](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/) — sandboxing systemu operacyjnego, brama wypychania, 18 klas akcji i autonomia
+- [Uprawnienia, role i SSO](/pl-PL/podrecznik/koncepcje/autoryzacja/) — role, uprawnienia do repozytoriów, właściciel serwera, przypinanie SAML/OIDC i ślady audytu
+- [Rigi (jednorazowe maszyny)](/pl-PL/podrecznik/koncepcje/rigi/) — mikromaszyny wirtualne, domyślnie odmawiający ruch wychodzący, brokerowane poświadczenia i ograniczone cykle życia
+- [Mobilne, mostki czatu i zdalny dostęp](/pl-PL/podrecznik/koncepcje/zdalne-sterowanie/) — parowanie szyfrowane end-to-end, ograniczenia telefonu i wychodzące mostki Slack
+- [Architektura i wdrażanie](/pl-PL/podrecznik/koncepcje/architektura/) — jeden serwer, cienkie klienty, gdzie leżą dane i co opuszcza serwer

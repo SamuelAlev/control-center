@@ -1,86 +1,57 @@
 ---
-title: Konfigurera räcken
-description: Ange regler för tillåt, fråga först och neka för agenters åtgärder, testa dem med Tänk om-proben och finjustera autonomin per yta.
+title: Skyddsräcken och sandlådepolicyer
+description: Ange regler för tillåt, fråga först eller neka för agenters åtgärder, tillämpa policymallar, testa regler och kontrollera OS-sandlådan på din server.
 slug: sv-SE/handbok/how-to-guider/konfigurera-racken
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Räcken avgör om en agents åtgärd körs, frågar efter godkännande först eller nekas. De verkställs på serversidan i det ögonblick verktyget anropas, aldrig genom en instruktion i en prompt. Att skriva en regel kräver rollen `admin`.
+Control Center upprätthåller två oberoende lager: **skyddsräcken** (regler för tillåt, fråga först och neka som kontrolleras på servern vid varje verktygsanrop) och **OS-sandlådan** (Seatbelt på macOS, bubblewrap på Linux/WSL2) som konfigureras vid serverstart.
 
-## Ange ett beslut för en åtgärd
+## Konfigurera skyddsräcken för åtgärder
 
-1. Gå till **Inställningar → Arbetsyta → Agentbehörigheter**
-2. Välj ett omfång med den segmenterade kontrollen: **Arbetsyta**, **Agent**
-   (välj sedan agenten) eller **Yta** (välj sedan ytan)
-3. På raden för åtgärden väljer du **Tillåt**, **Fråga först** eller **Neka**
-4. För att ta bort en regel du har satt trycker du på återställningsknappen som
-   visas i slutet av den raden (**Återställ till ärvt**) – beslutet faller
-   tillbaka till det bredare omfånget
+Kräver rollen `admin`. Öppna **Inställningar → Arbetsyta → Agentbehörigheter**:
 
-Varje rad visar var dess inställning kommer ifrån: **Det här omfånget**, **Ärvt** eller **Inbyggd standard**. **Ta bort ytor, pipelines och körningar** och **Ändra pipelines, triggers och scheman** erbjuder ingen **Tillåt**: en person svarar för varje. Åtgärderna och deras standardvärden finns listade i [Räcken](/sv-SE/handbok/koncept/racken/#actionclass-en-medvetet-sluten-taxonomi).
+1. Välj ett omfång: **Arbetsyta**, **Agent** eller **Yta**. Smalare omfång går före (**Yta > Agent > Arbetsyta > Lägesförinställning > Standard**).
+2. Ställ in varje åtgärd till **Tillåt**, **Fråga först** eller **Neka** (klicka på **Återställ till ärvt** för att ta bort en åsidosättning). Obesvarade frågor med **Fråga först** nekas automatiskt.
+   - *Frågar alltid:* **Ta bort ytor, pipelines och körningar** och **Ändra pipelines, triggers och scheman** erbjuder aldrig **Tillåt**.
+3. **Mallar:** under **Policymallar**, tillämpa **Strikt**, **Balanserad** eller **Tillåtande** (alla nekar pushar till `main`, `master`, `release/*` och `production`). Använd **Kopiera policy** / **Klistra in policy** för att kopiera mellan arbetsytor.
+4. **Tänk om-proben:** testa en åtgärd + ett valfritt kommando (t.ex. `git push origin main`), agent, yta och läge för att se det exakta beslutet och den vinnande regeln.
 
-Det smalare omfånget vinner: en regel för **Yta** slår en regel för **Agent**, som slår en regel för **Arbetsyta**, så att en **Tillåt** på arbetsytan inte åsidosätter en **Neka** som satts för en yta. En **Fråga först** utan någon ansluten som kan svara nekas.
+### Ständiga godkännanden och autonomireglaget
 
-Kontrollpunkt: sätt **Pusha till en remote** till **Neka** i arbetsyteomfånget
-och kör sedan Tänk om-proben nedan på `git push origin main`. Resultatet blir
-`deny` med källan `workspace`.
+- **Ständiga godkännanden (`Approve for 8 hours`):** begränsade till ytan och målet (t.ex. grenarna `feature/**`). Granska eller **Återkalla** dem på åtgärdens rad under **Agentbehörigheter → Yta**. De åsidosätter aldrig en **Neka**.
+- **Autonomireglaget:** under en ytas **Hantera deltagare** ställer du in varje agent till **Standard** (= Agera med godkännande), **Bara föreslå** (vägrar grindade åtgärder), **Agera med godkännande** eller **Agera fritt** (hoppar över standardfrågor; uttryckliga regler för **Fråga först** frågar ändå).
 
-## Börja från en mall
+*Obs:* **Använd nätverket** kontrolleras när körningen startar – **Neka** stänger av sandlådans nätverk. Claude Code:s filläsningar kringgår hooks (begränsade endast av OS-sandlådan).
 
-1. På samma sida väljer du under **Policymallar** **Strikt**, **Balanserad**
-   eller **Tillåtande** och trycker på **Tillämpa**
-2. Justera enskilda rader i matrisen enligt ovan
+## Kontrollera OS-sandlådan på servern
 
-En mall skriver vanliga arbetsytregler och ersätter arbetsytans inställning för varje åtgärd den anger. Varje mall nekar push till `main`, `master`, `release/*` och `production`. **Kopiera policy** och **Klistra in policy** flyttar en arbetsytas regler till en annan arbetsyta.
+Öppna **Inställningar → Server → Underhåll → Sandlåda** (visar serverns värdbackend; reglaget och väljaren där är endast lokala enhetsinställningar), eller kontrollera serverns startlogg:
 
-## Granska och återkalla stående godkännanden
+- `sandbox=native`: varje körning är inslagen i OS-sandlådan.
+- `sandbox=unavailable`: värden har ingen backend (Windows, eller Linux utan `bubblewrap`/`socat`). Endast körningar som **serverägaren** ansvarar för startar; alla andra nekas med *„Den här servern har ingen sandlåda, så bara dess ägare kan köra agenter här.“*
+- `sandbox=off`: startad med `--sandbox off` (`CC_SERVER_SANDBOX=off`). Varje medlems körningar startar oinskränkt på värden.
 
-Att svara på ett godkännandekort med **Godkänn i 8 timmar** skriver ett stående godkännande: en regel som släpper igenom samma sorts åtgärd utan att fråga tills det upphör.
+:::caution[Linux och WSL2]
+Med bubblewrap installerat och sandlådan på avvisas den inbyggda dispatchen just nu, även för ägaren. Se [Sandlådor, SSO och referens för chattbryggan](/sv-SE/handbok/referens/sandladebackends/#sandlådebackends).
+:::
 
-1. Gå till **Inställningar → Arbetsyta → Agentbehörigheter** och välj omfång. Ett godkännande skrivs för ytan som frågan kom från, så välj **Yta** och sedan den ytan
-2. Under åtgärdens rad läser du posten: vad den tillåter (till exempel push
-   till grenar som matchar `feature/**`), vem som gav den och när den upphör
-3. För att avsluta den nu pekar du på posten och trycker på **Återkalla**. Agenter frågar igen från och med nästa åtgärd
+## Körbarhetsbehörigheter (macOS)
 
-Ett stående godkännande åsidosätter aldrig **Neka**: om du sätter en åtgärd till **Neka** medan ett godkännande gäller visar dess post **inte i kraft när Neka är valt** tills det upphör eller du återkallar det.
+På macOS frågar körning av binärer från hemkatalogmappar utanför verktygskedjor och worktrees en gång och sparar **Tillåten** eller **Blockerad** för arbetsytan. Granska eller **Återkalla** beslut under **Inställningar → Server → Sandlåda → Körbarhetsbehörigheter** (administratörer kan återkalla).
 
-## Testa en regel med Tänk om-proben
+## Felsökning
 
-1. På samma sida rullar du ned till **Tänk om?**
-2. Välj en **Åtgärd**
-3. Fyll valfritt i **Kommando (valfritt)** (till exempel `git push origin main`),
-   **Agent (valfritt)**, **Yta (valfritt)** och **Läge**
-4. Läs resultatet: beslutet, orsaken och **Källa:**
-
-Proben kör samma upplösare som agenterna kör mot, så svaret är exakt. Välj ett skrivskyddat läge för att se lagret **Lägesförinställning**, som matrisen inte visar.
-
-## Ställ in en ytas autonomireglage
-
-1. Öppna ytan
-2. Öppna **Hantera deltagare** från ytans sidhuvud
-3. Under **Autonomi** på agentens rad väljer du **Standard**, **Bara föreslå**,
-   **Agera med godkännande** eller **Agera fritt**
-
-**Bara föreslå** nekar varje åtgärd som spärras, och agenten föreslår den i ett meddelande i stället. **Agera fritt** hoppar bara över de frågor som ingen regel ställde; en regel för **Fråga först** frågar fortfarande. **Standard** beter sig som **Agera med godkännande**.
-
-## Vet var räckena inte når
-
-- **Claude Codes läsningar** passerar aldrig vakten. Dess skalkommandon,
-  filskrivningar och webbanrop gör det, och dess push går via push-gatewayen precis
-  som för varje agent.
-- **Ett lägets eget utdataverb** (`submit_plan`, `propose_orchestration`) blockeras
-  inte av **Bara föreslå**, så läget kan fortfarande leverera.
-- **Utan en sandlåda** är dessa regler hela skyddet, inte en andra linje. Kontrollera vilket fall du är i med
-  [Konfigurera sandlådepolicyer](/sv-SE/handbok/how-to-guider/sandladepolicyer/#kontrollera-om-dina-agentkörningar-är-sandlådade).
+- **Push avvisades oväntat:** `Control Center policy: …` betyder att en regel nekade den eller att tidsgränsen löpte ut; `… is not linked to this workspace` betyder ett olänkat mål; saknad push-autentisering betyder att du loggar in på GitHub, installerar GitHub-appen eller kontrollerar medlemmens skrivbehörighet.
+- **Körning avvisad med „no sandbox“:** på Linux installerar du `bubblewrap socat` (se varningen ovan); på Windows, eller för att tillåta alla medlemmar oinskränkt körning, kan bara serverägaren använda `--sandbox off`.
 
 ## Relaterade guider
 
-- [Konfigurera sandlådepolicyer](/sv-SE/handbok/how-to-guider/sandladepolicyer/)
-- [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/)
-- [Hantera adapters och modeller](/sv-SE/handbok/how-to-guider/adapters/)
+- [Skapa och konfigurera agenter](/sv-SE/handbok/how-to-guider/skapa-agent/)
+- [Kostnader, observerbarhet och diagnostik](/sv-SE/handbok/how-to-guider/hantera-kostnader/)
+- [Självhosta en server och arbetarnoder](/sv-SE/handbok/how-to-guider/kor-headless-server/)
 
 ## Relaterade koncept
 
-- [Räcken – en policy för varje muterande åtgärd](/sv-SE/handbok/koncept/racken/)
-- [Lägen](/sv-SE/handbok/koncept/lagen/)
-- [Sandlåda och säkerhet](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)
+- [Sandlådor och räcken](/sv-SE/handbok/koncept/sandlada-och-sakerhet/)
+- [Sandlådor, SSO och referens för chattbryggor](/sv-SE/handbok/referens/sandladebackends/)

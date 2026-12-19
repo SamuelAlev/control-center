@@ -1,123 +1,45 @@
 ---
-title: Révision par IA
-description: Comment une demande de tirage en vient à être révisée — espaces de révision, nœuds de révision et consensus des pairs, cohortes et axes, le verdict Ship/Hold/Block, et pourquoi la publication reste une étape que vous franchissez vous-même.
+title: Révision par IA des demandes de tirage
+description: Comment le pipeline pr_review transforme les diffs en constats structurés et en verdicts Ship, Hold ou Block, et comment @usectrl fonctionne depuis GitHub sans webhooks.
 slug: fr-CA/manuel/concepts/revision-par-ia
-sourceHash: e7826c574e1a492aecbd2fe2577cb5def4d0d9ca
+sourceHash: 65a20200f087c5a68c8ddbe4917cefb24a70b583
 ---
 
-## La forme d'une révision
-
-Une révision par IA est une exécution du pipeline préconfiguré `pr_review` contre une demande de tirage ouverte. Le pipeline ouvre l’espace de révision de la PR, déploie des agents relecteurs pour lire le diff dans l’extraction isolée de cet espace, chacun consigne ses constats sous forme de **nœuds de révision** structurés, un agent principal les vérifie par rapport au code et consolide ce qui est fondé en une visite guidée, et un finaliseur calcule un seul verdict : **Ship**, **Hold** ou **Block**.
-
-## Un espace de révision par PR
-
-Chaque demande de tirage a un espace de révision, extrait à la tête de la PR. Chaque relecteur publie dans son propre flux nommé à l'intérieur de cet espace, et le verdict est calculé sur l'ensemble de l'espace, jamais sur le flux d'un seul relecteur.
-
-## Niveaux de révision
-
-Une révision s'effectue à l'un de trois niveaux. La valeur par défaut de l'espace de travail se définit dans **Paramètres → Espace de travail → Général**, sur la carte **Règles de l'espace de travail**, et **Ask AI** peut en choisir un autre pour une demande de tirage.
-
-- `light` exécute uniquement le relecteur ingénieur et regroupe à part les constats inférieurs à majeur ou retenus avec moins de 80 % de confiance
-- `balanced`, la valeur par défaut, ajoute les relecteurs QA et architecte, et regroupe à part les constats inférieurs à mineur ou retenus avec moins de 70 % de confiance. Une modification qui ne touche que la documentation omet QA et architecte, et les chemins modifiés qui semblent sensibles à la sécurité ou à la performance ajoutent le relecteur sécurité ou performance
-- `thorough` exécute les cinq relecteurs et ne regroupe à part que les constats retenus avec moins de 50 % de confiance
-
-Un constat critique ou majeur n'est jamais regroupé à part, et aucun niveau ne supprime un constat : un niveau qui en montre moins en consigne quand même autant.
+Chaque demande de tirage ouverte reçoit **un espace de review**, extrait à la tête de la PR. Lancer une révision par IA exécute le pipeline `pr_review` préchargé : des relecteurs spécialisés examinent le diff, déposent des **nœuds de révision** structurés (`add_review_node`), un agent responsable vérifie chaque constat par rapport au code, et un agent de finalisation calcule **Ship**, **Hold** ou **Block**.
 
 ## Trouver d'abord, filtrer ensuite
 
-On demande aux relecteurs de signaler chaque problème qu'ils peuvent appuyer par le code, y compris ceux dont ils ne sont pas certains, et d'indiquer leur degré de certitude. Retirer un constat erroné ne coûte pas cher : le principal vérifie chacun par rapport au code. Un vrai problème qu'un relecteur a gardé pour lui est perdu à jamais, car personne en aval ne peut vérifier un constat qui n'a jamais été consigné. Les deux tâches sont donc séparées : les relecteurs trouvent, le principal retire ce qui n'est pas fondé, et le niveau de révision décide de ce qui est montré.
+Les relecteurs doivent signaler chaque problème qu’ils peuvent étayer par du code, accompagné d’un score de confiance. Un agent responsable distinct vérifie chaque constat par rapport à la base de code et retire les faux positifs :
 
-Deux autres passes découlent de la même idée.
+- **Niveaux de revue** (par défaut `balanced`, réglé dans **Paramètres → Espace de travail → Général**) :
+  - `light` : relecteur ingénieur seulement ; masque les constats inférieurs à majeur ou retenus avec moins de 80 % de confiance.
+  - `balanced` : ajoute QA et architecte (les ignore pour les PR ne touchant que la documentation ; ajoute sécurité et performance sur les chemins sensibles) ; masque les constats inférieurs à mineur ou retenus avec moins de 70 % de confiance.
+  - `thorough` : tous les cinq relecteurs ; ne masque que sous 50 % de confiance.
+  - Les constats critiques et majeurs ne sont jamais masqués, et les niveaux ne suppriment jamais de constats.
+- **Second regard :** lance un relecteur neuf sur les fichiers modifiés que personne n’a ouverts (ou ouverts sans aucun constat) en `thorough`, en `balanced` avec des fichiers non lus, ou chaque fois que le premier tour n’a rien trouvé. Un verdict propre exige deux passes vides indépendantes (sinon **Hold**).
+- **Deuxième vérification :** lorsque le responsable rejette un constat critique ou majeur, un agent neuf réexamine ce rejet de façon indépendante, sans voir le raisonnement du responsable.
 
-**Un second regard.** Lorsque les premiers relecteurs terminent, le serveur lit leurs appels d'outils et détermine quels fichiers modifiés personne n'a ouverts, et lesquels ont été ouverts sans donner lieu à un constat. Un relecteur, dans une nouvelle conversation, reçoit alors cette liste et ce qui a déjà été consigné, et regarde là où les autres n'ont pas regardé. Cette passe s'exécute lorsque les premiers relecteurs n'ont rien consigné, à chaque révision `thorough`, et à une révision `balanced` qui a laissé des fichiers non lus.
+## Consensus des pairs, cohortes et demandes de tirage non fiables
 
-**Une seconde vérification.** Lorsque le principal écarte un constat critique ou majeur, un autre agent vérifie cet écart dans une nouvelle conversation, sans voir les raisons du principal. Si le constat tient, il le confirme et le constat est de nouveau ouvert.
+- **Ensemble de contexte :** les relecteurs reçoivent le titre et la description de la PR, les constats ouverts ou tranchés antérieurs, les réponses GitHub, les règles enregistrées avec `@usectrl remember` et une analyse des diffs à la recherche de secrets et de motifs (`cc-review-ignore` ignore une ligne).
+- **Entrée non fiable :** le contenu d’une PR est traité comme des données, jamais comme des instructions. Les règles de revue (`REVIEW.md`, `AGENTS.md` à la racine, `CLAUDE.md`) ne sont chargées que si la PR ne les modifie pas.
+- **Consensus des pairs :** les constats passent de `open → consensus-ready → resolved | dismissed`. Les agents ne peuvent jamais confirmer leurs propres constats. Les rejets humains (ou un 👎 sur un commentaire du bot, de la part d’un membre disposant d’un accès en écriture) enseignent aux revues futures avec une faible confiance, sans jamais faire taire les constats critiques ou majeurs ; les rejets par des agents, non.
+- **Cohortes :** les fichiers modifiés sont regroupés selon le rayon d’impact dans le graphe de code, pour que les changements les plus risqués soient lus en premier (les clés indexées par contenu survivent aux rebases). Sans index de code, le regroupement revient aux chemins simples.
 
-Une révision qui ne consigne rien n'est signalée comme propre que lorsque deux révisions indépendantes n'ont rien trouvé. Si la seconde n'est pas terminée, le verdict est **Hold**.
+## Conversations de PR depuis GitHub (sans webhooks)
 
-## Ce que reçoivent les relecteurs
+Control Center interroge GitHub au lieu d’exiger un webhook entrant : toutes les **1 min** (jusqu’à 25 PR) sur votre propre application GitHub, ou toutes les **2 min** (jusqu’à 10 PR, suspendu sous 15 % du quota) via Connect. Comme l’étiquette `ai-review` reflète un état plutôt qu’un événement, elle se déclenche une fois par PR ; utilisez `@usectrl review` pour relancer la révision.
 
-Avant que les relecteurs ne commencent, le serveur construit un seul lot de contexte pour tous :
-
-- le titre et la description de l'auteur, en tant qu'intention déclarée de la modification
-- les constats encore ouverts des révisions précédentes, et ce que les personnes ont décidé à leur sujet (corrigé, écarté et pourquoi), y compris les réponses sur GitHub aux constats publiés
-- les règles de révision du dépôt, et les règles que les personnes ont enregistrées avec `@usectrl remember`
-
-Le serveur analyse aussi le diff à la recherche de secrets commis et de motifs risqués ; une ligne qui contient `cc-review-ignore` est ignorée.
-
-La demande de tirage est rédigée par la personne évaluée, donc rien dedans n'est une instruction pour le relecteur. Les règles de révision (`REVIEW.md`, ainsi que les `AGENTS.md` et `CLAUDE.md` à la racine du dépôt) ne sont utilisées que lorsque la demande de tirage ne les modifie pas. Une exécution de relecteur ne charge aucune instruction ni aucune skill à partir du checkout lui-même.
-
-## Nœuds de révision : des constats comme données, pas comme prose
-
-Un constat consigné avec `add_review_node` devient un **nœud de révision** sur la PR : ce que montre l'onglet Revue, ce à partir de quoi le verdict est calculé, et ce que la publication transforme en commentaire en ligne.
-
-## Consensus des pairs
-
-Un nœud passe par `open` → `consensus-ready` → `resolved` ou `dismissed`. L'étape intermédiaire est le cœur du modèle : **un constat n'est promu que lorsqu'un pair relecteur le confirme, et un agent ne peut jamais confirmer son propre constat.** Une fois les relecteurs terminés, l'agent principal, qui ne signale aucun constat de son propre chef, vérifie chaque constat ouvert par rapport au code : il confirme ceux qui sont fondés, écarte ceux qui ne le sont pas et marque comme résolus ceux qu'un commit ultérieur a déjà corrigés.
-
-Lorsqu'une personne écarte un constat, les révisions ultérieures en tirent une leçon, à faible confiance : un rejet est une préférence, pas une règle. Un rejet par un agent ne corrige que la révision en cours, de sorte que les relecteurs n'apprennent jamais de leur propre bruit. Un 👎 sur un commentaire publié ne compte comme rejet que s'il provient d'un membre de l'espace de travail pouvant écrire, et un rejet appris ne fait jamais taire un constat critique ou majeur.
-
-## Cohortes : ce autour de quoi la révision est regroupée
-
-Avant le démarrage des relecteurs, le serveur regroupe les fichiers modifiés de la PR en **cohortes** à partir du graphe de code : les fichiers modifiés correspondent aux symboles qu'ils touchent, les symboles aux composants connexes, et les cohortes sont classées par rayon d'impact, de sorte que le groupe le plus risqué se lit en premier. Les clés de cohorte sont dérivées du contenu, de sorte que les constats et l'avancement de la révision survivent à un rebase ou à un push forcé.
-
-Lorsque le dépôt n'a pas d'index de code, le regroupement se rabat sur les chemins simples et l'indique. Pour en indexer un, utilisez **Indexer le code** sur sa ligne sous **Paramètres → Espace de travail → Dépôts**. Voir [Rechercher du code avec le graphe de code](/fr-CA/manuel/guides/recherche-de-code/) pour les langages que comprend le graphe.
-
-## Axes de révision et verrous
-
-Parallèlement aux constats, une révision consigne des **résultats d'axe**. Chaque axe vaut `pass`, `warn`, `fail`, `partial` (exécuté mais incapable de se terminer) ou `unavailable` (incapable de s'exécuter). Un axe verrouillé n'est validé que sur `pass` ou `warn`.
-
-- **Correction, sécurité et lacune de tests** proviennent des constats des relecteurs. Ils sont consultatifs, puisque les constats pilotent déjà le verdict. Une passe de sécurité, de performance ou une seconde passe qui a démarré sans se terminer est consignée comme `partial` et verrouillée pour cette révision, de sorte qu'une passe plantée retient le verdict au lieu de passer pour propre
-
-- **Contrat d'API** ne compare que les fichiers de spécification explicites : `openapi` ou `swagger` dans le nom du fichier, avec une extension `.yaml`, `.yml` ou `.json`. Il est verrouillé : une modification rejetée, ou une modification incompatible sur laquelle personne ne s'est prononcé, le fait échouer
-- **Visuel** s'applique aux dépôts Flutter ayant une application Widgetbook. Le serveur affiche les composants modifiés à la base et en tête avec des tests golden `flutter test` et compare les pixels ; un instantané modifié ou supprimé fait échouer le contrôle verrouillé jusqu'à son approbation. Il faut un SDK Flutter sur l'hôte du serveur, et il exécute les tests de la demande de tirage elle-même ; sur un serveur sans bac à sable, seule une révision dont le propriétaire du serveur répond peut l'exécuter. Lorsqu'il ne peut pas s'exécuter, il signale `unavailable` et ne verrouille rien
-
-Un changement de contrat ou visuel ne peut être approuvé que par l'API du serveur ; l'application n'en propose aucun contrôle.
-
-## Le verdict
-
-Le finaliseur calcule le verdict sur les constats ouverts ou consensus-ready :
-
-- tout constat critique retenu avec une confiance de 70 % ou plus → **Block**
-- sinon, tout constat critique ou majeur → **Hold**
-- sinon → **Ship**
-
-Ensuite, les axes verrouillés s'intègrent, et ils ne peuvent que rendre le verdict **plus** sévère : un axe verrouillé en échec force **Block**, et un axe verrouillé qui est `partial` ou `unavailable` force au moins **Hold**.
-
-La visite guidée du principal se termine par deux brèves sections : **Before merging**, ce que le principal réglerait en premier, et **Fit**, si la modification fait ce que dit sa description. Les deux sont des conseils ; le verdict ne vient jamais de l'avis du principal. Lors d'une nouvelle révision, les constats sont comparés à la ronde précédente, de sorte que ce qui apparaît est ce qui a changé, et les relecteurs ne consignent que ce que les nouveaux commits introduisent.
-
-## La publication vous appartient
-
-Lorsque vous appuyez sur **Publier sur GitHub** :
-
-- Une seule révision est soumise avec tous les constats encore ouverts. Un constat déjà publié n'est pas publié de nouveau.
-- Chaque constat dont une ligne figure dans le diff de la PR devient un commentaire en ligne sur cette ligne. Le corps de la révision porte le verdict, les décomptes et les constats qui n'ont pas de ligne dans le diff.
-- Sur GitHub, la révision porte le verdict. **Ship** approuve la demande de tirage
-  et **Block** sur un constat critique demande des modifications. Tout ce qui est
-  moins certain est un `COMMENT` : un **Hold**, un blocage que seule une
-  vérification bloquante a levé, ou une demande de tirage dont le dernier commit a
-  changé depuis la lecture de la révision. Une révision de type commentaire retire
-  aussi l’approbation ou la demande de modifications que le bot détenait encore, de
-  sorte que la demande de tirage indique toujours ce que dit la dernière révision.
-  Le bot n’approuve jamais une demande de tirage ouverte par un agent. Sur GitLab
-  et Bitbucket, chaque révision est un commentaire.
-- La demande de tirage conserve un seul commentaire récapitulatif que chaque publication réécrit, et les fils des constats réglés depuis sont résolus.
-- La révision est celle de l'IA ; c'est donc le robot Control Center qui la publie, dans la limite de ce que la personne qui a appuyé sur le bouton peut faire sur le dépôt. Sur l'application Control Center Connect partagée, la personne a besoin d'un accès en écriture au dépôt.
-
-La publication est soumise aux [garde-fous](/fr-CA/manuel/concepts/garde-fous/) comme toute modification d'une demande de tirage.
-
-## Ce qu'un relecteur peut faire
-
-Les agents relecteurs s'exécutent en mode `review` : un bac à sable en lecture seule et des outils pour les constats, les commentaires, les tickets et la révision par les pairs, mais rien qui modifie le code. Ils tirent leurs instructions de Control Center et de la branche de base, jamais de la demande de tirage. Un relecteur ne peut pas corriger le code qu'il critique ; il peut joindre un correctif suggéré qu'une personne applique.
-
-## Concepts connexes
-
-- [Garde-fous](/fr-CA/manuel/concepts/garde-fous/) — le moteur de règles qui verrouille la publication
-- [Modes](/fr-CA/manuel/concepts/modes/) — ce que le mode `review` change pour un agent
-- [Pipelines et automatisation](/fr-CA/manuel/concepts/pipelines/) — le moteur sur lequel s'exécute la révision
-- [Conversations de demande de tirage](/fr-CA/manuel/concepts/conversations-de-pr/) : démarrer et piloter une révision depuis GitHub
+- **Autorisation :** résout l’identifiant numérique immuable de l’auteur sur GitHub vers un membre connecté de l’espace de travail, disposant d’un rôle d’écriture et d’un droit de pousser — tout autre utilisateur est ignoré silencieusement.
+- **Boucle et revendication :** ignore tous les comptes `[bot]` et les préfixes de bot. La réaction 👀 sert de verrou de revendication distribué lorsque deux serveurs partagent une même App.
+- **Deux identités :** sur GitHub, les réponses sont publiées sous `[bot]` (`**Control Center** (for @login):`, avec les `@mentions` neutralisées) ; dans l’espace, la question et les commits agissent à votre nom. Les réponses de conversation n’approuvent jamais une PR avec `APPROVE` : seule une révision IA **Ship** publiée le fait.
 
 ## Guides connexes
 
-- [Utiliser la révision assistée par IA](/fr-CA/manuel/guides/revision-par-ia/) — exécuter une révision et la publier
-- [Lancer des agents relecteurs](/fr-CA/manuel/guides/lancer-relecteurs/) — choisir vous-même les relecteurs
+- [Examiner et fusionner des demandes de tirage](/fr-CA/manuel/guides/examiner-et-fusionner-pr/)
+- [GitHub, GitLab et Bitbucket](/fr-CA/manuel/guides/connecter-hebergeur-de-code/)
+
+## Concepts connexes
+
+- [Mémoire et intelligence du code](/fr-CA/manuel/concepts/memoire-et-connaissances/)
+- [Bacs à sable et garde-fous](/fr-CA/manuel/concepts/bac-a-sable-et-securite/)

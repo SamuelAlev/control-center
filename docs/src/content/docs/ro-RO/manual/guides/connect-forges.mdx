@@ -1,136 +1,97 @@
 ---
-title: Conectează un host de cod
-description: Conectează GitHub, GitLab sau Bitbucket pentru ca suprafața PR, înregistrarea repo-urilor și rulările agenților să funcționeze — un singur spațiu de lucru le poate folosi pe toate trei.
+title: GitHub, GitLab și Bitbucket
+description: Conectează-ți gazdele de cod (inclusiv spațiile de lucru mixte), configurează aplicația GitHub, adaugă tokenuri de automatizare și configurează semnarea commit-urilor.
 slug: ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod
-sourceHash: 60cabde8c75eea0202ab339b6ab209b8717aadf5
+sourceHash: 523d365e7baadf97d8d5b3de8348fe1c86c7eb45
 ---
 
-Control Center funcționează cu trei hosturi de cod, numite **forge-uri** în toată aplicația: **GitHub**, **GitLab** și **Bitbucket Cloud**. Niciunul nu este implicit. Conectează unul și totul funcționează; conectează mai multe și un singur spațiu de lucru poate conține repo-uri din toate deodată.
+Control Center acceptă **GitHub**, **GitLab** și **Bitbucket Cloud** — chiar și amestecate în același spațiu de lucru. Gazda de cod (forge-ul) fiecărui depozit este detectată automat din remote-ul său `origin`.
 
-Forge-ul este o proprietate a fiecărui **repo**, citită din remote-ul `origin` atunci când îl înregistrezi. Nu îl alegi niciodată și nu există nicio setare la nivel de spațiu de lucru pe care să o poți greși.
+## Conectează-te cu propriul cont
 
-## Conectează un forge
+Deschide **Setări → Tu → Profil → Găzduire de cod**:
 
-1. Deschide **Setări → Tu → Profil** (`/settings/you/profile`).
-2. Găsește cardul **Găzduire de cod**. Fiecare forge acceptat este listat, conectat sau nu.
-3. Pe **GitHub**, apasă **Autentifică-te în GitHub**. Pe **GitLab** sau **Bitbucket**, apasă **Adaugă token** și lipește unul.
+| Forge | Cum te conectezi | Token / autentificare |
+| --- | --- | --- |
+| **GitHub** | Apasă **Conectează-te la GitHub** | Doar OAuth în browser (introdu codul de 8 caractere dacă folosești Connect; se completează automat cu propria ta aplicație) |
+| **GitLab** | Apasă **Adaugă token** | Token de acces personal cu permisiunea `api` (`gitlab.com → User settings → Access tokens`) |
+| **Bitbucket** | Apasă **Adaugă token** | E-mailul contului Atlassian + tokenul API (`id.atlassian.com → Security → API tokens`) |
 
-GitHub este doar pentru autentificare; vezi [Configurează integrarea GitHub](/ro-RO/manual/ghiduri-practice/integrare-github/). Fiecare credențial este al tău, păstrat pe server și folosit de pe fiecare dispozitiv de pe care te autentifici. Un token GitLab sau Bitbucket funcționează în fiecare spațiu de lucru de pe server; autentificarea ta GitHub funcționează și ea, cu excepția cazului în care un spațiu de lucru are propriile aplicații de autentificare, și atunci cardul o numește.
+Conectarea ta personală este stocată pe server și folosită de pe fiecare dispozitiv. Rotește tokenurile GitLab și Bitbucket cu **Actualizează tokenul** sau apasă **Deconectează** pentru a le șterge.
 
-Un rând care spune `Paused: this workspace's sign-in service changed` îți păstrează autentificarea pentru când spațiul de lucru revine, deci nu oferă niciun buton de autentificare. Când autentificarea nu este deloc disponibilă, rândul spune de ce, iar administratorii primesc un buton către setarea care o repară.
+:::note[Codul urmează contul tău de forge]
+Ca să vezi PR-urile sau fișierele unui depozit, ai nevoie atât de o permisiune de spațiu de lucru, cât și de acces cu propriul cont de forge. Depozitele ascunse arată un număr și un motiv (nu ești conectat, lipsește accesul la forge sau lipsește permisiunea de spațiu de lucru).
+:::
 
-### Ce token cere fiecare forge
+## Tokenuri de automatizare în fundal
 
-| Forge         | Token                                                     | Unde îl creezi                                            |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| **GitLab**    | Un token de acces personal cu `api`                       | gitlab.com → User settings → Access tokens                 |
-| **Bitbucket** | Un token API Atlassian, plus adresa de e-mail a contului tău | id.atlassian.com → Security → API tokens                |
+Lucrul nesupravegheat (sondarea PR-urilor, comentariile de revizuire AI, rulările programate) nu folosește niciodată tokenul personal al unui membru:
 
-Bitbucket se autentifică folosind **adresa de e-mail a contului ca nume de utilizator** și tokenul API ca parolă, deci dialogul Bitbucket cere pe amândouă. Un **token de acces** de depozit, proiect sau spațiu de lucru Bitbucket nu aparține nimănui, așa că acest dialog îl refuză: este în schimb un [token de automatizare](#adaugă-un-token-de-automatizare). Același lucru este valabil și pentru un token de acces de proiect sau de grup GitLab: GitLab întreabă a cui este tokenul înainte de a-l salva, iar un token de bot este refuzat aici.
+- **GitHub:** folosește **Aplicația GitHub** a serverului sau a spațiului de lucru (sau Control Center Connect).
+- **GitLab și Bitbucket:** administratorii spațiului de lucru adaugă un **token de acces al proiectului/grupului** (GitLab: `read_api`, `read_repository`, plus `api`/`write_repository` pentru scriere) sau un **token de acces al depozitului/proiectului/spațiului de lucru** (Bitbucket: citire de depozit, plus scriere pentru PR-uri și depozit) în **Setări → Spațiu de lucru → Depozite** (pe depozit) sau **Setări → Spațiu de lucru → Integrări → Tokenuri de automatizare** (pe întreg forge-ul). Tokenurile personale sunt refuzate aici.
 
-Ca să rotești un token, apasă **Actualizează tokenul**, lipește-l pe cel nou, apoi revocă-l pe cel vechi la furnizorul de cod. **Deconectează** îl scoate din fiecare spațiu de lucru.
+## Configurează o aplicație GitHub proprie
 
-### Munca de fundal
+Dacă serverul tău folosește **Control Center Connect**, poți sări peste acest pas — aplicația comună se ocupă de autentificare. Pentru a folosi propria aplicație (necesară dacă rulările nesupravegheate trebuie să facă push sau să deschidă PR-uri):
 
-Munca fără nicio persoană în spate (sondarea pull request-urilor, comentariile de review ale AI, rulările programate și cele declanșate de webhook) are nevoie de o credențială proprie:
+1. Ca **proprietarul serverului**, deschide **Setări → Server → Autentificare unică → Aplicații de provider → GitHub**.
+2. Opțional, introdu o **Organizație** GitHub și apasă **Creează aplicația mea GitHub**.
+3. Confirmă pe GitHub. Serverul stochează automat ID-ul aplicației, cheia privată, client ID-ul și client secret-ul (link de utilizare unică, expiră în 10 minute) și deschide pagina de instalare.
+4. Alege contul sau organizația care deține depozitele tale și alege **Toate depozitele** sau selectează anumite depozite. (Administratorii pot adăuga ulterior instalări sub **Setări → Spațiu de lucru → Integrări → Instalări ale aplicației GitHub**.)
 
-- **GitHub** folosește GitHub App-ul serverului sau al spațiului de lucru ori Control Center Connect. Vezi [Cui îi vorbește credențiala ta](/ro-RO/manual/ghiduri-practice/integrare-github/#pentru-cine-vorbește-acreditarea-ta).
-- **GitLab** și **Bitbucket** folosesc doar **tokenul de automatizare** al repo-ului. Fără el, munca de fundal de pe repo se pune în pauză, iar notificarea de acces la repo-uri spune asta. Tokenul tău personal nu ține locul acestuia.
+**Propria aplicație GitHub a unui spațiu de lucru (administrator):** sub **Setări → Spațiu de lucru → Integrări → Control Center Connect**, selectează **Folosește aplicațiile mele**, apasă **Aplică** și completează cardul **Aplicația GitHub**. Nu revine niciodată la aplicația serverului sau la Connect.
 
-Munca pe care o cere un membru (un comentariu, o revizuire, un merge request al unui agent deschis pentru el) folosește în continuare tokenul propriu al membrului.
+<details>
+<summary>Înregistrează manual o aplicație GitHub sau inițializeaz-o prin .env</summary>
 
-## Adaugă un token de automatizare
+Permisiuni necesare: **Metadata** (Read), **Contents**, **Pull request-uri**, **Issues** (Read & write), **Checks / Actions / Commit statuses / Organization members** (Read). Înregistrează URL-ul de callback `<server origin>/oauth/github/callback` și lasă activă opțiunea **Expire user authorization tokens**. Apasă **Test** după ce lipești ID-ul aplicației, cheia privată RSA `.pem`, Client ID-ul și Client secret-ul.
 
-Doar administratorii spațiului de lucru văd sau schimbă tokenurile de automatizare. Fiecare este verificat cu forge-ul la salvare: un token care acționează ca o persoană este refuzat (un token personal de acces GitLab, un token API Atlassian sau orice token Bitbucket care se autentifică drept contul cuiva), la fel și unul care nu poate citi repo-ul pentru care este făcut.
+Pentru instalările fără interfață, populează o singură dată din fișierul `.env` al serverului (nu exporta niciodată secretele în mediul shell-ului; în Docker montează-l la `/app/bin/.env`):
 
-- **Pentru un repo:** deschide **Setări → Spațiu de lucru → Depozite**. Cardul **Tokenuri de automatizare** listează fiecare repo GitLab și Bitbucket împreună cu botul care acționează acolo, **Folosește tokenul spațiului de lucru**, sau **Niciun token. Automatizarea este în pauză aici.** Apasă **Adaugă token** pe rândul repo-ului.
-- **Pentru fiecare repo de pe un forge:** deschide **Setări → Spațiu de lucru → Integrări**, găsește cardul **Tokenuri de automatizare** și apasă **Adaugă token** pe rândul GitLab sau Bitbucket. Repo-urile pe care tokenul nu le poate citi sunt numite după salvare și rămân în pauză.
+```bash
+GITHUB_APP_ID=123456
+GITHUB_CLIENT_ID=Iv23li0123456789abcd
+GITHUB_CLIENT_SECRET=<secret>
+GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\nMIIEow…\n-----END RSA PRIVATE KEY-----"
+```
 
-Tokenul propriu al repo-ului are prioritate față de cel al spațiului de lucru. Când munca de fundal este deja în pauză, administratorii primesc și **Adaugă token** direct pe notificarea de acces la repo-uri. **Actualizează tokenul** înlocuiește un token; butonul coș de gunoi îl elimină, iar orice repo rămas fără unul intră în pauză. Dacă forge-ul refuză mai târziu un token stocat (revocat sau expirat), rândul lui spune asta, iar repo-urile pe care le acoperea se opresc până îl înlocuiești.
+</details>
 
-| Forge         | Token de automatizare                                                                                                                                                                     | Unde îl creezi                                                                 |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **GitLab**    | Un **token de acces de proiect** sau **de grup** cu `read_api` și `read_repository`; adaugă `api` și `write_repository` pentru comentarii, merge request-uri și push-uri                 | Proiectul sau grupul → Setări → Tokenuri de acces                              |
-| **Bitbucket** | Un **token de acces de depozit**, **de proiect** sau **de spațiu de lucru** cu citire de depozit, plus scriere pe pull request-uri pentru comentarii și pull request-uri (scriere pe depozit pentru push-uri) | Depozitul, proiectul sau spațiul de lucru → Setări → Tokenuri de acces         |
+## Creditul commit-urilor și semnarea verificată
 
-Pe GitLab, munca apare ca utilizatorul-bot al tokenului; pe Bitbucket, apare sub numele tokenului de acces.
+Lucrul pe care îl pornești este comis ca **tine** (sub adresa ta de e-mail verificată de pe forge); rulările programate și cele declanșate de webhook-uri sunt comise ca **botul Control Center** (niciodată semnate).
 
-## Vezi doar ce poate vedea propriul tău cont
+Deschide **Setări → Tu → Commit-uri**:
 
-Un pull request al unui repo ajunge la tine doar dacă rolul tău în spațiul de lucru permite repo-ul **și contul tău de pe acel forge îl poate citi**. Administratorii și proprietarul spațiului de lucru urmează aceeași regulă. Când unele repo-uri sunt ascunse, inboxul și coada de PR-uri spun câte și de ce, fără să le numească:
+- Activează **Creditează Control Center ca co-autor** (administratorii setează valoarea implicită a spațiului de lucru sub **Setări → Spațiu de lucru → General**).
+- Apasă **Creează cheia de semnare** sub **Commit-uri verificate** și adaugă cheia SSH publică drept **Signing Key** pe GitHub (**Setări → SSH and GPG keys**) sau pe GitLab (**Preferences → SSH Keys**, tipul de utilizare **Semnare**). **Nu** o adăuga pe Bitbucket (unde cheile SSH servesc și drept chei de autentificare).
 
-- **Autentifică-te în GitHub ca să vezi pull request-urile din alte 3 depozite**: nu ai conectat încă acel forge aici. Autentifică-te și vor apărea
-- **Depozite ascunse pentru că contul tău GitHub nu le vede: 3**: cere cuiva cu acces pe forge
-- **Depozite ascunse la care nu ai acces în acest spațiu de lucru: 3**: cere unui administrator al spațiului de lucru să îți dea acces
-- **Se verifică accesul tău la alte 3 depozite…**: afișat scurt, cât timp Control Center confirmă ce poate citi contul tău
+Cheia privată rămâne pe server; **Șterge cheia** oprește imediat semnarea.
 
-Codul urmează aceeași regulă. Ca să deschizi fișierele, diff-urile sau căutarea unui repo, ori un terminal pe el, ai nevoie de grantul lui în acest spațiu de lucru, iar contul tău propriu de pe forge trebuie să-l poată citi; administratorii spațiului de lucru la fel, doar proprietarul serverului este scutit. Spațiile de review și rulările de pipeline despre un pull request pe care nu îl poți vedea îți sunt ascunse și ele. Vezi [Codul urmează forge-ul](/ro-RO/manual/concepte/autorizare/#codul-urmează-forge-ul).
+## Comparație a funcționalităților forge-urilor
 
-## Spații de lucru mixte
+Toate trei acceptă listarea și deschiderea PR-urilor, a diff-urilor, a comentariilor inline și de nivel superior, a revizuirilor, a fuziunii și a închiderii (GitLab le numește merge requests).
 
-Control Center te cunoaște **pe fiecare forge**, așa că „necesită revizuirea mea” și „creat de mine” sunt corecte pentru fiecare repo. Un forge care este picat, limitat de rată sau neconectat nu le afectează pe celelalte. Un repo la care serverul nu mai poate ajunge iese din listă, iar **notificarea de acces la repo-uri** îl numește împreună cu remedierea: instalează GitHub App pe organizație, adaugă repo-ul în depozitele aplicației, reia o instalare suspendată, cere membrului responsabil să se autentifice din nou sau adaugă un token de automatizare pentru un repo GitLab sau Bitbucket.
+| Funcționalitate | GitHub | GitLab | Bitbucket |
+| --- | :---: | :---: | :---: |
+| Revizuiri grupate (în așteptare) | Da | Da | Nu |
+| Solicită modificări | Da | Da | Da |
+| Resolicită revizuirea / rezolvă firele / sincronizează starea vizualizării | Da | Nu | Nu |
+| Reacții / revizuitori din echipă / PR-uri ciornă / etichete | Da | Da | Nu |
+| Stare CI pe PR | Da | Da | Da |
+| Pătrundere în jurnalele job-urilor CI | Da | Da | Nu |
+| Relansează CI / rezolvarea conflictelor / stive de PR-uri / sondarea notificărilor | Da | Nu | Nu |
+| Ref-ul head al PR-ului, pe server | Da | Da | Nu |
 
-## Ce poate face fiecare forge
-
-Fiecare forge acceptă bucla de bază: listează și deschide pull request-uri, citește diff-uri, comentează inline și la nivel superior, revizuiește, îmbină și închide. GitLab numește un pull request **merge request**. Dincolo de asta, forge-urile chiar diferă, iar Control Center ascunde ce nu poate face un forge:
-
-| Capabilitate                       | GitHub | GitLab | Bitbucket |
-| --------------------------------- | :----: | :----: | :-------: |
-| Revizuiri grupate (în așteptare)   |   ✓    |   ✓    |     —     |
-| Cere modificări                    |   ✓    |   ✓    |     ✓     |
-| Solicită din nou o revizuire      |   ✓    |   —    |     —     |
-| Rezolvă firele de comentarii      |   ✓    |   —    |     —     |
-| Starea „vizualizat” pe fișier, sincronizată |   ✓    |   —    |     —     |
-| Reacții emoji                       |   ✓    |   ✓    |     —     |
-| Recenzenți de echipă / grup         |   ✓    |   ✓    |     —     |
-| Recenzenți sugerați                 |   ✓    |   —    |     ✓     |
-| Ciornă / gata de revizuire        |   ✓    |   ✓    |     —     |
-| Etichete                          |   ✓    |   ✓    |     —     |
-| Rezultate CI pe un PR               |   ✓    |   ✓    |     ✓     |
-| Pătrundere în pașii/jurnalele unui job CI |   ✓    |   ✓    |     —     |
-| Rulează din nou CI                |   ✓    |   —    |     —     |
-| Rezolvă conflictele de îmbinare   |   ✓    |   —    |     —     |
-| Pull request-uri stivuite           |   ✓    |   —    |     —     |
-| Șabloane de descriere a PR-urilor    |   ✓    |   ✓    |     —     |
-| Interogare periodică a notificărilor |   ✓    |   —    |     —     |
-| Profiluri de utilizator bogate      |   ✓    |   ✓    |     —     |
-| Ref-ul head al PR-ului, pe server   |   ✓    |   ✓    |     —     |
-
-Acolo unde lipsește o capabilitate, funcționalitatea se degradează onest:
-
-- **Starea „vizualizat”** funcționează în continuare, dar doar pe dispozitivul pe care ai setat-o.
-- **Revizuirile grupate** pe Bitbucket se publică comentariu cu comentariu, așa că recenzenții le văd sosind individual, nu pe toate deodată.
-- **Fără ref de head al PR-ului** pe Bitbucket, checkoutul unui pull request aduce ramura sursă după nume, ceea ce eșuează după ce ramura respectivă este ștearsă.
-
-## Depanare
-
-### Munca de fundal pe un repo GitLab sau Bitbucket este în pauză
-
-Repo-ul nu are un token de automatizare care să îl poată citi. Un administrator al spațiului de lucru adaugă unul pentru repo sau pentru întregul spațiu de lucru; vezi [Adaugă un token de automatizare](#adaugă-un-token-de-automatizare). Propriul tău token personal nu îl scoate din pauză: munca de fundal nu folosește niciodată tokenul unui membru.
-
-### Un token GitLab sau Bitbucket este acceptat, dar cererile ulterioare eșuează
-
-Salvarea verifică contul din spatele tokenului, nu scope-urile lui. Verifică pe forge scope-urile și data de expirare ale tokenului. Pentru Bitbucket, introdu adresa de e-mail a contului tău Atlassian împreună cu tokenul API.
-
-### Un repo nu se înregistrează
-
-Înregistrarea are nevoie de toate trei: calea să fie într-un arbore de lucru git, repo-ul să aibă un remote `origin`, iar acel remote să indice spre github.com, gitlab.com sau bitbucket.org. `origin` trebuie să fie și repo-ul pe care îl legi, iar un folder din afara spațiului de stocare al spațiului de lucru poate fi legat doar de proprietarul serverului. Vezi [Adaugă repo-uri într-un spațiu de lucru](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/).
-
-### Am un grant, dar repo-ul spune că nu îl poate citi contul meu
-
-Propriul tău cont de pe forge nu poate citi acel repo, deci codul lui rămâne închis pentru tine, indiferent ce acordă spațiul de lucru. Autentifică-te în forge din cardul **Găzduire de cod** de mai sus sau obține acces la repo pe forge.
-
-### „Nu s-a putut confirma accesul tău la forge”
-
-Forge-ul nu a putut fi contactat ca să verifice accesul tău, așa că Control Center a refuzat în loc să ghicească. Încearcă din nou peste puțin.
-
-### Un repo spune că acum indică spre alt repo
-
-Repo-ul din spatele acelei căi s-a schimbat: a fost șters și creat din nou, sau mutat și înlocuit. Control Center nu îi trimite nimic până când un administrator al spațiului de lucru apasă **Reconectează** pe notificare sau pe rândul repo-ului. O simplă redenumire sau un transfer sunt urmărite singure și nu afișează niciodată asta.
+Fă clic pe avatarul oricărui utilizator sau al oricărei echipe GitHub pentru a deschide profilul și istoricul PR-urilor din spațiul de lucru (`/users/<login>`, `/teams/<org>/<team>`). Bara de titlu afișează și un indicator de stare când GitHub, Claude, OpenAI sau Kimi raportează întreruperi.
 
 ## Ghiduri conexe
 
-- [Adaugă repo-uri într-un spațiu de lucru](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/)
-- [Configurează integrarea GitHub](/ro-RO/manual/ghiduri-practice/integrare-github/)
-- [Revizuiește și îmbină un PR](/ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr/)
-- [Triază inbox-ul](/ro-RO/manual/ghiduri-practice/triaza-inbox/)
+- [Adaugă depozite și caută cod](/ro-RO/manual/ghiduri-practice/adauga-repo-uri/)
+- [Revizuiește și îmbină pull request-urile](/ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr/)
+- [Găzduiește Control Center Connect](/ro-RO/manual/ghiduri-practice/ruleaza-server-connect/)
+
+## Concepte conexe
+
+- [Permisiuni, roluri și SSO](/ro-RO/manual/concepte/autorizare/)
+- [Referința Control Center Connect](/ro-RO/manual/referinta/connect/)

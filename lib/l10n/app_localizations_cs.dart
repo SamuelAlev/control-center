@@ -65,13 +65,35 @@ class AppLocalizationsCs extends AppLocalizations {
       'Restartujte aplikaci, aby načetla nejnovější sestavení serveru.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Aktualizujte připojený server a restartujte jeho proces cc_server.';
+
+  @override
   String get agentActivityWaiting => 'Čeká se na aktivitu…';
 
   @override
   String get created => 'Vytvořeno';
 
   @override
-  String get dictationStart => 'Spustit diktování';
+  String dictationStart(String shortcut) {
+    return 'Spustit diktování ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Zastavit diktování ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Držet a mluvit ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Pusťte pro zastavení';
+
+  @override
+  String get dictationFinalizing => 'Dokončuji…';
 
   @override
   String get dictationListening => 'Poslouchám…';
@@ -1716,7 +1738,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Diagnostika pádů, chyb a výkonu se odesílá kvůli opravám (jen vydané sestavení).';
+      'Diagnostika pádů, chyb a výkonu se odesílá kvůli opravám.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1727,14 +1749,14 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Odesílejte diagnostiku pádů, chyb a výkonu, abychom problémy opravili rychleji (jen vydané sestavení). Změnit to můžete kdykoli v Nastavení → Soukromí.';
+      'Odesílejte diagnostiku pádů, chyb a výkonu, abychom problémy opravili rychleji. Změnit to můžete kdykoli v Nastavení → Soukromí.';
 
   @override
   String get usageAnalyticsTitle => 'Sdílet analytiku používání';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Všichni klienti tohoto serveru odesílají pseudonymní události používání (obrazovky, akce, počty), jen ve vydaných sestaveních. Nikdy jména, obsah zpráv, cesty k souborům ani e-mailové adresy.';
+      'Všichni klienti tohoto serveru odesílají pseudonymní události používání (obrazovky, akce, počty). Nikdy jména, obsah zpráv, cesty k souborům ani e-mailové adresy.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1750,7 +1772,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Odesílejte pseudonymní události používání ze všech klientů tohoto serveru, abychom věděli, které funkce pomáhají (jen vydané sestavení). Nikdy jména, obsah zpráv, cesty k souborům ani e-mailové adresy. Změnit to můžete kdykoli v Nastavení → Soukromí.';
+      'Odesílejte pseudonymní události používání ze všech klientů tohoto serveru, abychom věděli, které funkce pomáhají. Nikdy jména, obsah zpráv, cesty k souborům ani e-mailové adresy. Změnit to můžete kdykoli v Nastavení → Soukromí.';
 
   @override
   String get blocked => 'Blokováno';
@@ -12853,7 +12875,16 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'Běžící cc_server je $serverVersion, zatímco tato aplikace je $appVersion. Restartujte aplikaci, aby načetla nejnovější balené sestavení serveru; ve vývoji ho přestavte pomocí `dart build cli` v apps/cc_server.';
+    return 'Běžící cc_server je $serverVersion, zatímco tato aplikace je $appVersion. Restartujte aplikaci, aby načetla nejnovější balené sestavení serveru.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'Připojený server je starší než tato aplikace';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'Připojený cc_server je $serverVersion, zatímco tato aplikace je $appVersion. Aktualizujte server a restartujte jeho proces cc_server.';
   }
 
   @override
@@ -17209,6 +17240,72 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Zapněte ikonu v oznamovací oblasti, aby Control Center běžel i se zavřeným oknem.';
+
+  @override
+  String get desktopSectionDictation => 'Diktování kdekoli';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Klávesová zkratka';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Stiskněte ji v libovolné aplikaci pro spuštění diktování a znovu pro vložení textu na místo kurzoru.';
+
+  @override
+  String get desktopDictationRecord => 'Zaznamenat zkratku';
+
+  @override
+  String get desktopDictationRecording => 'Stiskněte zkratku…';
+
+  @override
+  String get desktopDictationClear => 'Odebrat zkratku';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Zkombinujte modifikační klávesu s písmenem, číslicí nebo mezerníkem, případně použijte funkční klávesu.';
+
+  @override
+  String get desktopDictationReserved =>
+      'Systém nebo většina aplikací tuto kombinaci již používá. Zvolte jinou.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Tento systém neumožňuje aplikacím držet zkratku, když je v popředí jiná aplikace.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Povolit aplikaci Control Center psát do jiných aplikací';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS před tím, než jedna aplikace začne psát do jiné, žádá o oprávnění Zpřístupnění. Bez něj se diktovaný text zkopíruje a vložíte ho sami.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Požádat o oprávnění';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'V tomto systému se diktovaný text zkopíruje do schránky, abyste ho mohli vložit.';
+
+  @override
+  String get dictationHudInserted => 'Vloženo';
+
+  @override
+  String get dictationHudCopied => 'Zkopírováno. Vložte to, kam potřebujete.';
+
+  @override
+  String get dictationHudNothingHeard => 'Nic nebylo slyšet';
+
+  @override
+  String get dictationHudCancel => 'Zrušit diktování';
+
+  @override
+  String get dictationHudStop => 'Zastavit a vložit';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut už používá jiná aplikace nebo systém. Zaznamenejte jinou zkratku.';
+  }
 
   @override
   String get desktopSectionLogin => 'Spuštění';
@@ -22738,7 +22835,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22833,6 +22930,63 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentCanvasToolLaser => 'Laserové ukazovátko';
 
   @override
+  String get documentCanvasToolFill => 'Výplň';
+
+  @override
+  String get documentCanvasToolEmbed => 'Vložit';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name je příliš velký. Tabule přijímá soubory do velikosti $megabytes MB.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nahrává se $count souborů',
+      many: 'Nahrává se $count souboru',
+      few: 'Nahrávají se $count soubory',
+      one: 'Nahrává se $count soubor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nahráno $count souborů',
+      many: 'Nahráno $count souboru',
+      few: 'Nahrány $count soubory',
+      one: 'Nahrán $count soubor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent z $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'Čeká se';
+
+  @override
+  String get documentCanvasUploadPaused => 'Pozastaveno';
+
+  @override
+  String get documentCanvasUploadPause => 'Pozastavit nahrávání';
+
+  @override
+  String get documentCanvasUploadResume => 'Pokračovat v nahrávání';
+
+  @override
+  String get documentCanvasUploadCancel => 'Zrušit nahrávání';
+
+  @override
   String get documentCanvasToolLock => 'Ponechat nástroj aktivní po nakreslení';
 
   @override
@@ -22896,9 +23050,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentCanvasLink => 'Odkaz';
 
   @override
-  String get documentCanvasEditPoints => 'Upravit body';
-
-  @override
   String get documentCanvasLock => 'Zamknout';
 
   @override
@@ -22917,19 +23068,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentCanvasOpacity => 'Neprůhlednost';
 
   @override
-  String get documentCanvasFill => 'Výplň';
-
-  @override
   String get documentCanvasSolid => 'Plná';
-
-  @override
-  String get documentCanvasFillHachure => 'Šrafování';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Křížové šrafování';
-
-  @override
-  String get documentCanvasFillZigzag => 'Cikcak';
 
   @override
   String get documentCanvasStrokeWidth => 'Tloušťka čáry';
@@ -22956,18 +23095,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Tečkovaná';
 
   @override
-  String get documentCanvasSloppiness => 'Rukopisnost';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Architekt';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Umělec';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Karikaturista';
-
-  @override
   String get documentCanvasEdges => 'Rohy';
 
   @override
@@ -22977,16 +23104,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentCanvasRound => 'Zaoblené';
 
   @override
-  String get documentCanvasBreakPolygon => 'Rozlomit mnohoúhelník';
-
-  @override
   String get documentCanvasArrowType => 'Typ šipky';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Ostrý zalomený';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Zaoblený zalomený';
 
   @override
   String get documentCanvasArrowheadStart => 'Začátek šipky';
@@ -23007,32 +23128,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Trojúhelník';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Trojúhelník (obrys)';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Kruh';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Kruh (obrys)';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Kosočtverec (obrys)';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: jeden';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: více';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Crow\'s foot: jeden nebo více';
-
-  @override
   String get documentCanvasFont => 'Písmo';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Ručně psané';
 
   @override
   String get documentCanvasFontNormal => 'Normální';
@@ -23065,20 +23161,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'Vycentrovat svisle';
 
   @override
-  String get documentCanvasLinkToElement => 'Odkaz na prvek';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Klikněte na prvek, na který má odkaz vést';
-
-  @override
-  String get documentCanvasLinkedElement => 'Jiný prvek na této tabuli';
-
-  @override
   String get documentCanvasLinkEdit => 'Upravit odkaz';
-
-  @override
-  String get documentCanvasLinkRemove => 'Odebrat odkaz';
 
   @override
   String get documentCanvasFindHint => 'Hledat na tabuli';

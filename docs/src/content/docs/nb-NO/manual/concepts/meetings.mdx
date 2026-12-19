@@ -1,80 +1,40 @@
 ---
-title: Møter og transkripsjon
-description: Hvordan Control Center tar opp en samtale, transkriberer og diariserer den på serveren, og hvor det ene steget som forlater verten, befinner seg.
+title: Møter og kalender
+description: Hvordan lokal opptak av møter, transkripsjon og talerlabeller fungerer, hvor data forlater maskinen, og hvordan Google Kalender holdes synkronisert.
 slug: nb-NO/handbok/konsepter/moter
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center kan ta opp en samtale og gi deg et ryddig referat (et sammendrag, tiltak og beslutninger) med talegjenkjenning og talerseparering som kjører på din egen maskinvare, i det samme arbeidsområdet agentene dine lever i.
+Et **møte** er en innspilt, transkribert samtale med notater, handlingspunkter og beslutninger. En **kalenderhendelse** er en planlagt avtale synkronisert fra Google Kalender. Du kan koble dem sammen, selv om de forblir separate poster i ett arbeidsområde.
 
-## Hva et møte er
+## Hva kjører lokalt og i skyen
 
-Et **møte** er en økt som er tatt opp og transkribert. Det er _ikke_ det samme som en [kalenderhendelse](/nb-NO/handbok/konsepter/kalender/): en hendelse er en planlagt forpliktelse som synkroniseres fra Google, mens et møte er noe du faktisk har tatt opp. De to kan kobles sammen, siden du kan starte et opptak fra en hendelse eller koble en til i etterkant, men de forblir separate oppføringer.
+Lydopptak, ekkokansellering (skrivebord), tale-til-tekst, talerseparering (**diarisering**) og stemmeavtrykksmatching kjører alle **på dine egne maskiner** — ingenting forlater serververten.
 
-Hvert møte hører til ett arbeidsområde og dukker aldri opp i et annet.
-
-## Hvor arbeidet skjer
-
-Klienten fanger opp lyd og strømmer den til **maskinen som kjører `cc_server`**. Den verten lagrer lyden, transkriberer den og skiller talerne. På en frittstående skrivebordsmaskin er den verten den samme maskinen. Pekes klienten mot en ekstern server, er den ikke det, så «ingenting forlater laptopen min» er bare sant når serveren er laptopen din.
-
-:::caution[Sammendraget forlater verten]
-Transkriptet og notatene dine sendes til den modellleverandøren agenten som lager
-sammendraget, er konfigurert mot. For enhver sky-leverandør betyr det at hele
-transkriptet går til leverandørens API. Hvis et transkript ikke må forlate
-verten, må du peke sammendragsagenten mot et lokalt endepunkt (Ollama, LM Studio
-eller en annen lokal server).
+:::caution[Det ene steget som forlater verten]
+Å skrive sammendraget kjører som en vanlig agentrunde (`meeting_summary`-pipeline), og sender transkripsjonen og de grove notatene dine til den agentens konfigurerte modellleverandør. Bruk en lokal leverandør (Ollama, LM Studio, vLLM) hvis transkripsjoner må holdes offline.
 :::
 
-Alt før sammendraget (opptak, transkripsjon, ekkoutligning, diarisering, sammenligning av stemmeavtrykk) kjører på dine egne maskiner: ekkoutligning i skrivebordsappen, resten på serververten. Ingen ekstern tjeneste kalles.
+- **Tokanalsopptak:** mikrofonen din (`You`) og systemlyden (`Others`) tas opp hver for seg via driverløse OS-API-er (Core Audio-taps på macOS, WASAPI-loopback på Windows, PipeWire/PulseAudio på Linux). I nettleseren deler du en fane eller skjerm med lyd påslått.
+- **Talemodeller:** lastes ned ved første oppstart og lastes inn når serveren starter (start på nytt etter bytte i **Innstillinger → Server → Stemme- og møtemodeller**): Parakeet TDT 0.6B v3 (standard, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) eller Whisper base.en (~198 MB).
+- **Stemmeprofiler:** når du gir en taler nytt navn, kan stemmeavtrykket lagres for automatisk gjenkjenning i fremtidige møter i arbeidsområdet.
+- **Lagring:** rålyd lagres under `<dataDir>/meetings/<meetingId>/` uten automatisk sletting. Agenter har ingen verktøy for å lese møter direkte; beslutninger når dem bare hvis de legges til i minnet.
 
-## Talemodellen
+## Slik synkroniseres Google Kalender
 
-Transkripsjon krever en talemodell på serververten. Serveren laster ned den valgte modellen ved første oppstart, Parakeet TDT 0.6B v3 (flerspråklig, rundt 600 MB) som standard, men den henter modellen først ved oppstart, så **opptak og diktering begynner å virke etter neste omstart av serveren**. Velg en annen modell under **Innstillinger → Server → Stemme- og møtemodeller**; å endre den krever også en omstart.
+Kalenderkontoer tilhører ett arbeidsområde og ett medlem (flere Google-kontoer slås sammen i de samme visningene). Legitimasjon forlater aldri serveren.
 
-| Modell | Størrelse |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (flerspråklig) | ~600 MB |
-| Parakeet TDT 0.6B v2 (engelsk) | ~480 MB |
-| Whisper large-v3-turbo (flerspråklig) | ~626 MB |
-| Whisper base.en | ~198 MB |
+- **Innloggingsvei:** serverens egen Google-klient sender deg direkte tilbake til serveren; **Control Center Connect** returnerer en kode på 8 tegn, slik at servere uten skjerm bak brannmurer ikke trenger en offentlig URL.
+- **Tilganger og skriving:** ber om `calendar.events`, `calendar.calendarlist.readonly` og `openid email`. Du kan bare flytte eller endre størrelsen på hendelser du eier eller arrangerer; Google sender vanlige e-poster til gjester.
+- **Inkrementell synkronisering:** henter oppdateringer hvert **2. minutt** (og når du ber om det), og holder et glidende vindu på ±90 dager (eldre og fremtidige måneder lastes ved behov).
+- **Varsler og koblinger:** viser **Møte starter snart** én gang per hendelse innenfor din varslingstid (5–30 min, også når klientene er lukket). Når du starter et opptak fra en hendelse, fylles tittelen inn og begge postene kobles sammen (kun skrivebord). Agenter har ingen kalenderverktøy.
 
-## Hvordan opptaket fungerer
+## Relaterte veiledninger
 
-Et møte tar opp **to lydkanaler samtidig**: mikrofonen din, og møtets lydutgang, fanget uten driver (Core Audio-tapper på macOS, WASAPI-loopback på Windows, en PipeWire- eller PulseAudio-monitor på Linux). Siden kanalene er separate, vet transkriptet fra starten av hvilke ord som er dine (**Deg**) og hvilke som tilhører alle andre (**Andre**).
+- [Møter og kalender](/nb-NO/handbok/slik-gjor-du/ta-opp-mote/)
+- [Innboks, varsler og nyhetsstrøm](/nb-NO/handbok/slik-gjor-du/prioriter-innboks/)
 
-Din egen stemme lekker også fra høyttalerne tilbake inn i mikrofonen. Skrivebordsappen fjerner det ekkoet før den sender lyden, og nekter å starte et opptak hvis ekkofjerneren ikke kan lastes; serveren dropper deretter transkriptlinjer som gjentar den andre kanalen.
+## Beslektede konsepter
 
-Webappen tar også opp: den tar mikrofonen din og lyden fra en delt fane eller skjerm. Delingen **må** inkludere lyd, noe Safari, Firefox og full-skjerm-deling i macOS ikke kan tilby.
-
-## Transkripsjon og diarisering
-
-Mens du tar opp, transkriberes lyden i korte vinduer, så det live-transkriptet henger et sekund eller to etter talen. Et vindu som aldri stiger over en stilleterskel, hoppes over, så en konsekvent svært stille taler gir ingen transkripsjon.
-
-Etter at du stopper, deler **diariseringen** den andre kanalen opp i enkelttalere (`Person 1`, `Person 2`, …) som du kan gi nytt navn. Antall talere utledes, settes ikke, så en stille eller overlappende taler kan bli slått sammen med en nabo.
-
-## Stemmeprofiler
-
-Når du navngir en diarisert taler, blir du spurt om du vil lagre stemmeavtrykket deres som en **stemmeprofil**, slik at Control Center gjenkjenner dem med navn i fremtidige møter. Stemmeprofiler hører til arbeidsområdet; administrer dem under **Innstillinger → Arbeidsområde → Møter**. Sletting av en profil lar navn som allerede er brukt på tidligere møter, stå urørt.
-
-## Sammendragspipelinen
-
-Når et opptak stopper, kjører den innebygde [pipelinen](/nb-NO/handbok/konsepter/pipelines/) **`meeting_summary`**. Møtet går fra **Tar opp** til **Behandler** til **Ferdig** (eller **Mislyktes**).
-
-Sammendragsagenten mottar tittelen, dine grove notater og transkriptet. Arbeidsområdets **møtenotatmal**, valgt når du tar opp og administrert under **Innstillinger → Arbeidsområde → Møter**, former det den skriver. Den returnerer forbedrede notater, et sammendrag, tiltak (hver med en valgfri eier) og beslutninger, som havner i hver sin fane. Hvis agenten ikke returnerer noe brukbart, beholdes transkriptet, så du aldri mister oppføringen.
-
-Agenter har ingen verktøy for å lese møter eller transkripter. Beslutninger når dem indirekte, som minnefakta.
-
-## Automatisk oppdagelse
-
-På skrivebordet kan siden **Møter** merke et møte fra kalenderen din eller en kjørende konferanseapp og tilby å ta det opp. Se [La appen tilby å ta opp](/nb-NO/handbok/slik-gjor-du/ta-opp-mote/#la-appen-tilby-å-ta-opp).
-
-## Hvor lyden oppbevares
-
-Den innspilte lyden blir værende på serververten under `<dataDir>/meetings/<meetingId>/`, som er det møtets avspillingslinje spiller av. Det finnes ingen oppbevaringsgrense; å frigjøre den disken er en manuell jobb på verten.
-
-## Se også
-
-- [Ta opp og oppsummer et møte](/nb-NO/handbok/slik-gjor-du/ta-opp-mote/)
-- [Kalender og planlegging](/nb-NO/handbok/konsepter/kalender/): ta opp et møte direkte fra en kalenderhendelse
-- [Pipelines og automatisering](/nb-NO/handbok/konsepter/pipelines/): motoren bak `meeting_summary`
-- [Saker og delegering](/nb-NO/handbok/konsepter/saker/): gjør et møtes tiltak til saker
+- [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/)
+- [Saker, pipelines og orkestrering](/nb-NO/handbok/konsepter/saker/)

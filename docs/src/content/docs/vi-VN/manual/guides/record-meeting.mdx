@@ -1,86 +1,78 @@
 ---
-title: Ghi và tóm tắt một cuộc họp
-description: Ghi một cuộc gọi, nhận bản ghi rồi biến nó thành ghi chú, mục hành động và quyết định.
+title: Cuộc họp và lịch
+description: Ghi âm cuộc gọi với phiên âm cục bộ và nhãn người nói, biến mục hành động thành phiếu, và đồng bộ Google Calendar.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/ghi-cuoc-hop
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Xem [Cuộc họp và phiên âm](/vi-VN/so-tay/khai-niem/cuoc-hop/) để hiểu cách hoạt động.
+Ghi cuộc họp trực tiếp trong Control Center để nhận bản ghi có nhãn người nói, ghi chú có cấu trúc, mục hành động và quyết định. Kết nối **Google Calendar** để xem lịch, RSVP, tạo hoặc di chuyển sự kiện, và tham gia rồi ghi chỉ bằng một cú nhấp.
 
-## Trước khi bắt đầu
+## Ghi một cuộc họp
 
-- **Chờ mô hình giọng nói, rồi khởi động lại máy chủ.** Máy chủ tải mô hình giọng nói đã chọn ở lần khởi động đầu tiên, nhưng chỉ nhận nó khi khởi động.
-  Nếu thiếu mô hình, việc ghi âm sẽ thất bại với `Could not start recording on the host: …`.
-  Để chọn một mô hình khác, vào **Cài đặt → Máy chủ → Mô hình giọng nói & cuộc họp**; thao tác đó cũng cần khởi động lại.
-- Cấp quyền **micro** khi hệ điều hành hỏi ở lần ghi âm đầu tiên.
-- Trên **macOS 14.4+**, âm thanh hệ thống không cần trình điều khiển, nhưng hệ điều hành hỏi thêm một lần nữa để cấp quyền _thu âm thanh_. Từ chối quyền này khiến việc bắt đầu thất bại với `System-audio capture permission denied.` Dưới macOS 14.4 không có tính năng thu âm thanh hệ thống.
-- Trên **Linux**, `parecord` (pulseaudio-utils) hoặc `pw-record` (pipewire) phải có trên `PATH`. Thiếu cả hai thì việc bắt đầu thất bại với `No system-audio capture tool found`.
+### Trước lần ghi đầu tiên
 
-:::caution[Âm thanh cuộc họp của bạn đi đâu]
-Ghi âm và phiên âm chạy trên máy chủ, nhưng bản tóm tắt là một lần chạy agent thông thường: toàn bộ bản ghi cùng ghi chú của bạn được gửi tới bất kỳ nhà cung cấp mô hình nào mà agent tóm tắt sử dụng. Hãy trỏ agent đó tới một nhà cung cấp cục bộ nếu bản ghi không được phép rời khỏi máy.
+- **Mô hình giọng nói:** máy chủ tải mô hình giọng nói của bạn khi khởi động lần đầu và nạp nó khi khởi chạy. Chọn một mô hình trong **Cài đặt → Máy chủ → Mô hình giọng nói & cuộc họp** (khởi động lại sau khi thay đổi).
+- **Quyền hệ điều hành:** cấp quyền micro khi ghi lần đầu. Trên **macOS 14.4+**, phê duyệt yêu cầu *ghi âm thanh* thứ hai để thu âm thanh hệ thống. Trên **Linux**, cài `parecord` (`pulseaudio-utils`) hoặc `pw-record` (`pipewire`).
+
+:::note[Quyền riêng tư]
+Việc thu âm và phiên âm chạy cục bộ trên máy chủ. Khi tóm tắt, bản ghi và ghi chú của bạn được gửi tới nhà cung cấp mô hình của agent tóm tắt — hãy trỏ agent đó tới một mô hình cục bộ nếu bản ghi phải ở lại trên máy này.
 :::
 
-## Bắt đầu ghi âm
+### Ghi âm và tóm tắt
 
-1. Mở **Cuộc họp** trên thanh bên.
-2. Nhấp **Ghi cuộc họp**.
+1. Mở **Cuộc họp** trên thanh bên và nhấp **Ghi cuộc họp**.
+   - Trên ứng dụng desktop, âm thanh hệ thống được thu tự động. Trên trình duyệt, chia sẻ một tab hoặc màn hình với âm thanh được bật (Safari, Firefox và các lần chia sẻ toàn màn hình trên macOS thường bỏ âm thanh hệ thống).
+2. Trong cuộc gọi: ghi nhanh vào **Ghi chú của bạn**, chọn một **Mẫu** để định dạng bản tóm tắt, **Tạm dừng/Tiếp tục**, hoặc **Tách cửa sổ** thanh công cụ nổi (desktop). Bản ghi trực tiếp gắn nhãn **Bạn** và **Người khác**.
+3. Nhấp **Dừng và tóm tắt**. Cuộc họp hiển thị **Đang xử lý** trong khi người nói được tách và tóm tắt, rồi chuyển sang **Hoàn tất**.
 
-Ghi âm bắt đầu ngay và thu cả micrô của bạn cùng âm thanh hệ thống, phần chứa âm thanh của những người tham gia khác.
+Khi **Tự phát hiện cuộc họp** được bật (**Cài đặt → Bạn → Âm thanh**), ứng dụng desktop phát hiện các sự kiện lịch đang diễn ra hoặc ứng dụng gọi đang chạy (Zoom, Webex) và đề nghị **Đã phát hiện cuộc họp → Ghi cuộc họp**, rồi hỏi khi cuộc gọi có vẻ đã kết thúc.
 
-Trên trình duyệt, âm thanh hệ thống là một phiên chia sẻ màn hình phải có kèm track âm thanh. Chia sẻ một tab trình duyệt (hoặc toàn bộ màn hình) và bật âm thanh của tab hoặc âm thanh hệ thống trong trình chọn. Safari, Firefox và việc chia sẻ toàn màn hình trên macOS thường không cung cấp được nó.
+### Xem lại bản tổng hợp
 
-### Để ứng dụng đề nghị ghi âm
+Mở các tab **Ghi chú**, **Bản ghi**, **Mục việc** và **Quyết định** để:
 
-Khi **Tự phát hiện cuộc họp** được bật (mặc định, trong **Cài đặt → Bạn → Âm thanh**), trang **Cuộc họp** của ứng dụng máy tính hiển thị **Đã phát hiện cuộc họp** khi một sự kiện trên lịch đã kết nối của bạn đang diễn ra hoặc một ứng dụng họp như Zoom hoặc Webex đang chạy. Nhấp **Ghi cuộc họp** để bắt đầu, hoặc **Bỏ qua**. Trong khi bạn ghi, khi cuộc gọi có vẻ đã kết thúc, ứng dụng sẽ hỏi "Cuộc họp này có vẻ đã kết thúc. Dừng ghi âm?"
+- **Đổi tên người nói** (và lưu một hồ sơ giọng nói để họ được gắn nhãn tự động trong các cuộc họp sau).
+- **Phát** âm thanh, **Sửa** các trường, đánh dấu hoàn thành mục hành động, hoặc nhấp **Xuất** (tệp Markdown hoặc bộ nhớ tạm).
+- Nhấp **Tạo phiếu** trên bất kỳ mục hành động nào để tạo một phiếu được liên kết mà bạn có thể ủy thác cho agent.
+- **Liên kết sự kiện**, hoặc **Chạy lại tóm tắt** (chỉ có trên desktop, cũng như hủy một cuộc họp đang xử lý).
 
-## Trong cuộc họp
+## Kết nối Google Calendar
 
-- **Ghi chú nhanh** trong **Ghi chú của bạn**. Chúng được chuyển cho agent tóm tắt sau đó, nên hãy ghi lại bất cứ điều gì bản ghi có thể bỏ sót.
-- **Chọn mẫu ghi chú** ở hàng **Mẫu**. Mẫu này định hình bản tóm tắt của cuộc họp, và lần chạy lại sau đó sẽ dùng cùng mẫu.
-- **Tạm dừng** và **Tiếp tục**. Âm thanh sẽ bị bỏ qua khi đang tạm dừng.
-- **Tách cửa sổ** đưa một thanh công cụ ghi âm nhỏ nổi lên trên các cửa sổ khác (máy tính). Thanh này cũng tự tách ra khi bạn chuyển sang ứng dụng khác giữa lúc ghi âm. Giữ nút dừng của nó để kết thúc ghi âm.
-- Bản ghi trực tiếp đánh dấu lời bạn nói là **Bạn** và của mọi người trong cuộc gọi là **Người khác**.
+Tài khoản lịch thuộc về một không gian làm việc và một thành viên, và được đồng bộ mỗi hai phút.
 
-:::note[Người nói rất nhỏ tiếng có thể không được phiên âm]
-Âm thanh không bao giờ vượt qua ngưỡng im lặng sẽ bị bỏ qua, nên một người nói nhỏ hoặc ở xa có thể không tạo ra bản ghi nào. Nếu micrô vẫn im lặng trong khi người khác nói, màn hình sẽ cảnh báo rằng micrô của bạn có thể đang bị tắt tiếng.
-:::
+1. Mở **Lịch** trên thanh bên và nhấp **Thêm tài khoản lịch** (cũng nằm trong **Cài đặt → Bạn → Hồ sơ → Google Calendar**).
+2. Nhấp **Kết nối Google Calendar**, chọn tài khoản của bạn, và phê duyệt quyền truy cập lịch.
+3. Nếu máy chủ của bạn dùng **Control Center Connect**, nhập mã 8 ký tự hiển thị trong trình duyệt (hoặc để liên kết `control-center://` tự hoàn tất). Với ứng dụng Google riêng của máy chủ, hộp thoại tự đóng.
 
-## Dừng và tóm tắt
+Lặp lại để gộp nhiều tài khoản Google; ẩn từng lịch riêng khỏi thanh bên.
 
-1. Nhấp **Dừng và tóm tắt**.
-2. Cuộc họp mở ra, được đánh dấu **Đang xử lý**, trong khi người nói được phân tách và bản tóm tắt được viết.
-3. Trạng thái tự chuyển sang **Hoàn tất** khi bản tóm tắt đã sẵn sàng.
+### Quản lý sự kiện và ghi từ Calendar
 
-## Xem lại bản tóm tắt
+- **Đặt lịch:** kéo qua lưới thời gian (tuần/ngày/tháng) hoặc nhấp **+**.
+- **Di chuyển / đổi kích thước:** kéo một sự kiện hoặc cạnh dưới của nó (chỉ với sự kiện bạn sở hữu hoặc tổ chức).
+- **RSVP / xóa:** mở một sự kiện để nhấp **Có / Có thể / Không** hoặc biểu tượng thùng rác.
+- **Tham gia và ghi (desktop):** mở một sự kiện lịch (hoặc nhấp cảnh báo **Cuộc họp sắp bắt đầu**) rồi nhấp **Tham gia và ghi** để mở liên kết cuộc gọi, bắt đầu ghi, và tự động liên kết cuộc họp.
 
-Cuộc họp có các tab **Ghi chú**, **Bản ghi**, **Mục việc** và **Quyết định**. Từ đây bạn có thể:
+<details>
+<summary>Kết nối lại, ngắt kết nối, hoặc dùng client OAuth Google riêng của bạn</summary>
 
-- **Đổi tên người nói**: đổi `Person 1` thành tên thật, cho một dòng hoặc cả cuộc họp. Khi được hỏi, hãy lưu hồ sơ giọng nói, và người nói sẽ được tự động gọi đúng tên trong các cuộc họp sau.
-- **Phát** bản ghi từ thanh phát.
-- **Sửa** tiêu đề, ghi chú, mục hành động và quyết định, và đánh dấu hoàn thành các mục hành động khi bạn làm xong chúng.
-- **Tạo phiếu** từ một mục hành động: thao tác này tạo một phiếu mới, chưa được gán, lấy tiêu đề từ mục hành động và liên kết ngược lại hàng đó. Hãy gán phiếu cho một agent ngay từ chính phiếu (xem [Ủy thác công việc cho agent](/vi-VN/so-tay/huong-dan-thuc-hanh/uy-thac-phieu/)).
-- **Liên kết sự kiện** để gắn cuộc họp vào một sự kiện lịch.
-- **Chạy lại tóm tắt** để làm lại một lượt mới, chẳng hạn sau khi đổi tên người nói.
-- **Xuất** cuộc họp dưới dạng Markdown, ra một tệp hoặc bộ nhớ tạm.
+Nếu Google thu hồi quyền truy cập hoặc khóa client Google/Connect của máy chủ thay đổi, một biểu ngữ **Kết nối lại** sẽ xuất hiện. Nhấp **Kết nối lại** để ủy quyền lại. Dùng **Ngắt kết nối** trong thanh bên lịch để xóa các sự kiện đã đồng bộ và thông tin xác thực đã lưu.
 
-**Chạy lại tóm tắt** và việc dừng một cuộc họp đang xử lý chỉ có trên máy tính.
+**Dùng client Google riêng (chủ máy chủ):**
+1. Trong [Google Cloud Console](https://console.cloud.google.com/apis/credentials), bật **Google Calendar API** và cấu hình OAuth với các phạm vi `calendar.events`, `calendar.calendarlist.readonly`, `openid` và `email` (thêm chính bạn làm người dùng thử nghiệm khi ứng dụng chưa được xác minh).
+2. Tạo một client OAuth **Web application** và sao chép đúng URI chuyển hướng từ **Cài đặt → Máy chủ → Đăng nhập một lần → Ứng dụng nhà cung cấp → Google → Callback URLs** (`<server origin>/oauth/google/callback`).
+3. Dán **Id client** và **Bí mật client** vào đó, hoặc đặt `GOOGLE_OAUTH_CLIENT_ID` và `GOOGLE_OAUTH_CLIENT_SECRET` trong tệp `.env` của máy chủ (không bao giờ export trong môi trường shell; trong Docker thì gắn tại `/app/bin/.env`).
 
-Trong ứng dụng desktop, phát lại và mọi âm thanh ứng dụng khác được gửi đến **Thiết bị đầu ra** đã chọn trong **Cài đặt → Bạn → Âm thanh**.
+**Client Google riêng của một không gian làm việc (quản trị viên không gian làm việc):** trong **Cài đặt → Không gian làm việc → Tích hợp → Control Center Connect**, chọn **Dùng ứng dụng của riêng tôi**, nhấp **Áp dụng**, rồi điền thẻ **Ứng dụng Google Calendar**. Lưu ý rằng **Dùng ứng dụng của riêng tôi** cũng chuyển GitHub, Linear và tìm kiếm GIF cho không gian làm việc đó.
 
-## Ghi trực tiếp từ một sự kiện trên lịch
-
-Nếu bạn đã [kết nối lịch](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-lich/), bạn có thể bỏ qua bước bắt đầu thủ công. Tính năng này chỉ có trên máy tính.
-
-1. Mở sự kiện từ **Lịch**.
-2. Nhấp **Tham gia và ghi**. Một sự kiện không có liên kết cuộc gọi thay vào đó hiện **Ghi cuộc họp**.
-
-Control Center mở liên kết cuộc gọi trong trình duyệt của bạn, bắt đầu ghi âm và liên kết nó với sự kiện. Thông báo **Cuộc họp sắp bắt đầu** cung cấp cùng các thao tác **Tham gia cuộc họp** và **Tham gia và ghi**.
+</details>
 
 ## Hướng dẫn liên quan
 
-- [Kết nối Google Calendar](/vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-lich/)
-- [Ủy thác công việc cho agent](/vi-VN/so-tay/huong-dan-thuc-hanh/uy-thac-phieu/)
+- [Phiếu và dự án](/vi-VN/so-tay/huong-dan-thuc-hanh/quan-ly-phieu/)
+- [Hộp thư đến, thông báo và bảng tin](/vi-VN/so-tay/huong-dan-thuc-hanh/phan-loai-hop-thu/)
+- [Tự lưu trữ Control Center Connect](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-connect/)
 
 ## Khái niệm liên quan
 
-- [Cuộc họp và phiên âm](/vi-VN/so-tay/khai-niem/cuoc-hop/)
+- [Cuộc họp và lịch](/vi-VN/so-tay/khai-niem/cuoc-hop/)

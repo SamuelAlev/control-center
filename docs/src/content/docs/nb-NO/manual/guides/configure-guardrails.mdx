@@ -1,80 +1,57 @@
 ---
-title: Konfigurer tillatelsesregler
-description: Sett tillat-, spør først- og nekt-regler for agenthandlinger, test dem med «Hva om?»-proben og juster autonomien per område.
+title: Tillatelsesregler og sandkassepolicyer
+description: Sett tillat-, spør først- eller nekt-regler for agenthandlinger, bruk policymaler, test reglene og sjekk OS-sandkassen på serveren din.
 slug: nb-NO/handbok/slik-gjor-du/konfigurer-tillatelsesregler
-sourceHash: bee1c833c7eb19efaddac63ed862496077ba1e31
+sourceHash: 01aa2907bc605b29419d778128ab5002f480f77b
 ---
 
-Tillatelsesreglene avgjør om en agents handling kjører, spør om godkjenning først, eller blir avvist. De håndheves på serversiden der verktøyet kalles, aldri av en instruks i en prompt. Å skrive en regel krever `admin`-rollen.
+Control Center håndhever to uavhengige lag: **tillatelsesregler** (tillat-, spør først- og nekt-regler som sjekkes på serversiden ved hvert verktøykall) og **OS-sandkassen** (Seatbelt på macOS, bubblewrap på Linux/WSL2) som konfigureres ved serveroppstart.
 
-## Sett en beslutning for en handling
+## Konfigurer regler for handlinger
 
-1. Gå til **Innstillinger → Arbeidsområde → Agenttillatelser**
-2. Velg et omfang med den segmenterte kontrollen: **Arbeidsområde**, **Agent**
-   (velg deretter agenten) eller **Område** (velg deretter området)
-3. På raden for handlingen velger du **Tillat**, **Spør først** eller **Nekt**
-4. For å fjerne en regel du har satt, trykker du på tilbakestillingsknappen som
-   vises til slutt på den raden (**Tilbakestill til arvet**) — vedtaket faller
-   tilbake til det bredere omfanget
+Krever `admin`-rollen. Åpne **Innstillinger → Arbeidsområde → Agenttillatelser**:
 
-Hver rad viser hvor innstillingen kommer fra: **Dette omfanget**, **Arvet** eller **Innebygd standard**. **Slette områder, pipelines og kjøringer** og **Endre pipelines, utløsere og tidsplaner** tilbyr ingen **Tillat**: en person svarer på hver enkelt. Handlingene og deres standarder er listet i [Tillatelsesregler](/nb-NO/handbok/konsepter/tillatelsesregler/#actionclass-en-med-vilje-lukket-taksonomi).
+1. Velg et omfang: **Arbeidsområde**, **Agent** eller **Område**. Smalere omfang vinner (**Område > Agent > Arbeidsområde > Modusforvalg > Standard**).
+2. Sett hver handling til **Tillat**, **Spør først** eller **Nekt** (klikk **Tilbakestill til arvet** for å fjerne en overstyring). Ubesvarte **Spør først**-forespørsler avslås automatisk.
+   - *Spør alltid:* **Slette områder, pipelines og kjøringer** og **Endre pipelines, utløsere og tidsplaner** tilbyr aldri **Tillat**.
+3. **Maler:** under **Policymal** bruker du **Streng**, **Balansert** eller **Tillatende** (alle nekter pushing til `main`, `master`, `release/*` og `production`). Bruk **Kopier policy** / **Lim inn policy** for å kopiere mellom arbeidsområder.
+4. **«Hva om?»-proben:** test en handling med eventuell kommando (f.eks. `git push origin main`), agent, område og modus for å se den nøyaktige avgjørelsen og regelen som vant.
 
-Det smaleste omfanget vinner: en **Område**-regel slår en **Agent**-regel, som slår en **Arbeidsområde**-regel, så en **Tillat** på arbeidsområdet overstyrer ikke en **Nekt** satt for et område. En **Spør først** uten at noen er tilkoblet for å svare, blir avvist.
+### Stående godkjenninger og autonomivriden
 
-Kontrollpunkt: sett **Push til en remote** til **Nekt** på
-arbeidsområdeomfanget, og kjør deretter «Hva om?»-proben nedenfor på
-`git push origin main`. Resultatet viser `deny` med kilden `workspace`.
+- **Stående godkjenninger (`Approve for 8 hours`):** gjelder for området og målet (f.eks. `feature/**`-grener). Se dem gjennom eller **Tilbakekall** dem under handlingens rad under **Agenttillatelser → Område**. De overstyrer aldri en **Nekt**.
+- **Autonomivriden:** i områdets **Administrer deltakere** setter du hver agent til **Standard** (= Handle med godkjenning), **Bare foreslå** (avslår handlinger som krever godkjenning), **Handle med godkjenning** eller **Handle fritt** (hopper over standardforespørsler; eksplisitte **Spør først**-regler spør fortsatt).
 
-## Start fra en mal
+*Merk:* **Bruk nettverket** sjekkes ved kjøringsstart — **Nekt** slår av sandkassens nettverk. Claude Codes filavlesninger omgår hooks (begrenset bare av OS-sandkassen).
 
-1. På samme side, under **Policymal**, velger du **Streng**, **Balansert**
-   eller **Tillatende** og trykker på **Bruk**
-2. Juster enkeltrader i matrisen som over
+## Kontroller OS-sandkassen på serveren
 
-En mal skriver vanlige arbeidsområderegler og erstatter arbeidsområdeinnstillingen din for hver handling den nevner. Hver mal nekter push til `main`, `master`, `release/*` og `production`. **Kopier policy** og **Lim inn policy** flytter et arbeidsområdes regler til et annet arbeidsområde.
+Åpne **Innstillinger → Server → Vedlikehold → Sandkasse** (viser serverens vertsbackend; bryteren og velgeren der er bare lokale enhetsinnstillinger), eller sjekk oppstartsloggen til serveren:
 
-## Gjennomgå og trekk tilbake stående godkjenninger
+- `sandbox=native`: hver kjøring pakkes inn i OS-sandkassen.
+- `sandbox=unavailable`: verten har ingen backend (Windows, eller Linux uten `bubblewrap`/`socat`). Bare kjøringer som **servereieren** står ansvarlig for, starter; alle andre avvises med *«Denne serveren har ingen sandkasse, så bare eieren kan kjøre agenter her.»*
+- `sandbox=off`: startet med `--sandbox off` (`CC_SERVER_SANDBOX=off`). Hver medlems kjøringer starter ubegrenset på verten.
 
-Å svare på et godkjenningskort med **Godkjenn i 8 timer** skriver en stående godkjenning: en regel som slipper samme slags handling gjennom uten å spørre til den opphører.
+:::caution[Linux og WSL2]
+Med bubblewrap installert og sandkassen på, avvises native utsendelse for øyeblikket (også for eieren). Se [Sandkasser, SSO og chatbro-referansen](/nb-NO/handbok/referanse/sandkasse-backender/#sandkasse-backender).
+:::
 
-1. Gå til **Innstillinger → Arbeidsområde → Agenttillatelser** og velg omfanget. En godkjenning skrives for området spørsmålet kom fra, så velg **Område** og deretter det området
-2. Under handlingens rad leser du oppføringen: hva den tillater (for eksempel push til grener som matcher `feature/**`), hvem som ga den, og når den opphører
-3. For å avslutte den nå peker du på oppføringen og trykker på **Tilbakekall**. Agenter spør igjen fra og med deres neste handling
+## Kjørbare tillatelser (macOS)
 
-En stående godkjenning overstyrer aldri **Nekt**: hvis du setter en handling til **Nekt** mens en gjelder, står oppføringen som **uten virkning når Nekt er valgt** til den opphører eller du trekker den tilbake.
+På macOS spør kjøring av binærfiler fra hjemmemapper utenfor verktøykjeder og worktrees én gang, og lagrer **Tillatt** eller **Blokkert** for arbeidsområdet. Gå gjennom eller **Tilbakekall** avgjørelser under **Innstillinger → Server → Sandkasse → Kjørbare tillatelser** (administratorer kan tilbakekalle).
 
-## Test en regel med «Hva om?»-proben
+## Feilsøking
 
-1. På samme side ruller du ned til **Hva om?**
-2. Velg en **Handling**
-3. Fyll eventuelt inn **Kommando (valgfritt)** (for eksempel `git push origin main`),
-   **Agent (valgfritt)**, **Område (valgfritt)** og **Modus**
-4. Les resultatet: vedtaket, årsaken og **Kilde:**
-
-Testen kjører den samme resolveren som agentene kjører mot, så svaret er nøyaktig. Velg en skrivebeskyttet modus for å se laget **Modusforhåndsvalg**, som matrisen ikke viser.
-
-## Still inn autonomien for et område
-
-1. Åpne området
-2. Åpne **Administrer deltakere** fra områdeoverskriften
-3. Under **Autonomi** på agentens rad velger du **Standard**, **Bare foreslå**, **Handle med godkjenning** eller **Handle fritt**
-
-**Bare foreslå** avviser alle handlinger som er underlagt porten, og agenten foreslår den i en melding i stedet. **Handle fritt** hopper bare over spørsmålene ingen regel ba om; en **Spør først**-regel spør fortsatt. **Standard** oppfører seg som **Handle med godkjenning**.
-
-## Vit hvor tillatelsesreglene ikke rekker
-
-- **Claude Codes lesinger** går aldri gjennom vakten. Dens shell-kommandoer, filskrivinger og nettkall gjør det, og pushene går gjennom push-gatewayen, på samme måte som for alle agenter.
-- **Modusens eget utdataverb** (`submit_plan`, `propose_orchestration`) blir ikke blokkert av **Bare foreslå**, så modusen kan fortsatt levere.
-- **Uten sandkasse** er disse reglene hele håndhevelsen, ikke en andre linje. Sjekk hvilket tilfelle du er i med [Konfigurer sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/sandkassepolicyer/#sjekk-om-agentkjøringene-dine-er-sandkasset).
+- **Push avvist uventet:** `Control Center policy: …` betyr at en regel avslo den eller at tiden løp ut; `… is not linked to this workspace` betyr et mål som ikke er koblet til; manglende push-legitimasjon betyr at du må logge inn på GitHub, installere GitHub-appen eller sjekke medlemmets skrivetilgang.
+- **Kjøring avvist med «no sandbox»:** på Linux installerer du `bubblewrap socat` (se forbeholdet over); på Windows, eller for å tillate alle medlemmer uten sandkasse, kan bare serverens eier bruke `--sandbox off`.
 
 ## Relaterte guider
 
-- [Konfigurer sandkassepolicyer](/nb-NO/handbok/slik-gjor-du/sandkassepolicyer/)
-- [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
-- [Administrer adaptere og modeller](/nb-NO/handbok/slik-gjor-du/adaptere/)
+- [Opprett og konfigurer agenter](/nb-NO/handbok/slik-gjor-du/opprett-agent/)
+- [Kostnader, observabilitet og diagnostikk](/nb-NO/handbok/slik-gjor-du/administrer-kostnader/)
+- [Driv en server og flåtearbeidere selv](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)
 
 ## Relaterte konsepter
 
-- [Tillatelsesregler — én policy for enhver endrende handling](/nb-NO/handbok/konsepter/tillatelsesregler/)
-- [Moduser](/nb-NO/handbok/konsepter/moduser/)
-- [Sandkasse og sikkerhet](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)
+- [Sandkasser og tillatelsesregler](/nb-NO/handbok/konsepter/sandkasse-og-sikkerhet/)
+- [Sandkasser, SSO og referanse for chatbroer](/nb-NO/handbok/referanse/sandkasse-backender/)

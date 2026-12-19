@@ -14,7 +14,7 @@ const double _maxPageSide = 14400;
 /// One page showing the board picture [png], which was rendered at [scale]
 /// device pixels per board pixel. The page takes the drawing's own size, so
 /// nothing is cropped and nothing is padded.
-Future<Uint8List> canvasPngToPdf(Uint8List png, {required int scale}) async {
+Future<Uint8List> canvasPngToPdf(Uint8List png, {required double scale}) async {
   final codec = await ui.instantiateImageCodec(png);
   final frame = await codec.getNextFrame();
   final image = frame.image;
@@ -50,7 +50,7 @@ class _PdfJob {
   final Uint8List rgba;
   final int width;
   final int height;
-  final int scale;
+  final double scale;
 }
 
 Future<Uint8List> _buildPdf(_PdfJob job) => buildImagePdf(

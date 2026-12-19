@@ -1,67 +1,64 @@
 ---
-title: Gestionează costurile
-description: Vezi cât cheltuiesc agenții tăi, plafonează o rulare autonomă și reduce consumul de tokeni.
+title: Costuri, observabilitate și diagnostic
+description: Urmărește și plafonează cheltuielile agenților, inspectează rulările live și jurnalele scripturilor și depanează agenții care nu pornesc.
 slug: ro-RO/manual/ghiduri-practice/gestioneaza-costuri
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Fiecare rulare de agent își înregistrează tokenii și un cost estimat. Prețurile vin din catalogul models.dev; un model pe care catalogul nu îl poate evalua, cum este un model local, înregistrează **0 $**, în timp ce numărul de tokeni este tot înregistrat.
+Deschide **Observabilitate** din subsolul barei laterale ca să inspectezi utilizarea, costurile, agenții live, evaluările de calitate și execuțiile din modul cod (citește cele mai noi 2.000 de rulări de pe server). Prețurile vin de la models.dev (modelele fără preț sau cele locale înregistrează **$0**).
 
-## Vezi cât cheltuiești
+**Cipul de utilizare** din bara de titlu afișează și ferestrele live de cote ale planului și soldurile prepaid din conturile conectate.
 
-### Observabilitate
+## Taburile de observabilitate
 
-Deschide **Observabilitate** din subsolul barei laterale. Fila **Utilizare** arată totalurile de tokeni și activitatea în timp. Fila **Insights** este principala vedere a costurilor:
-
-- Grafice de activitate și de cost, precum și împărțirea costului între agentul principal, subagenții lui și consilierul lui
-- Agenții cu cel mai mare cost (primii zece, cu un comutator pentru toți). Selectează unul pentru a filtra restul filei după acel agent
-
-Celelalte file, precum și rulările pe care le citește hub-ul, sunt descrise în [Citește Observabilitatea](/ro-RO/manual/ghiduri-practice/observabilitate/).
-
-### Utilizarea planului furnizorului
-
-Cipul de utilizare din bara de titlu arată cât din fiecare plan de furnizor conectat ai folosit, sau soldul rămas pe un cont prepaid. Deschide-l pentru ferestrele de utilizare ale fiecărui cont și pentru momentul în care se resetează. Pagina unui furnizor din **Setări → Server → Provideri de modele** și panoul din bara de sistem arată același lucru.
-
-### Rulările unui singur agent
-
-**Setări → Spațiu de lucru → Agenți** → selectează un agent → **Jurnale** listează rulările lui. Această filă nu arată costul; pentru asta folosește tabelul pe agent din fila **Insights**.
-
-## Plafonează o rulare autonomă
-
-Aceste rulări au un plafon de cheltuieli. O rulare pe care o pornești trimițând un mesaj nu are.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Rulare | Plafon |
+| Tab | Ce afișează |
 | --- | --- |
-| Un segment al unui obiectiv | 5 dolari sau ce a rămas din bugetul obiectivului, dacă este mai puțin |
-| Un obiectiv | 50 de dolari, dacă nu transmiți `--budget <dollars>` |
-| Revizuirea unui obiectiv | 2 dolari sau ce a rămas, trecut în contul obiectivului |
-| O rulare pornită de un program sau de o urmărire | 5 dolari; programul se oprește la propriul plafon de cost (50 de dolari dacă nu transmiți `--budget`, sau implicitul spațiului de lucru) |
-| Revizuirea de după un obiectiv, sau `/refine` | 1 dolar |
+| **Utilizare** | Total tokeni, serii active, calendar de activitate pe un an (Zilnic / Săptămânal / Cumulativ), tendințe pe 7 și 30 de zile și împărțirea pe modele |
+| **Insights** | Grafice de cost filtrate după interval, agent, model, stare sau rol, **Cost pe rol** (principal / subagent / consilier), **Model de tokeni (5 axe)**, agenții de top, lista rulărilor și numărul semnalelor de frustrare, doar local |
+| **Live** | Agenții în rulare cu transcriere live + **Oprește forțat agentul**, **Workeri** și **Joburi** de flotă, precum și **Limite configurate** / obiective de utilizare, doar local (cu caracter consultativ, nu opresc rulările) |
+| **Calitate** | Campanii de evaluare a abilităților, benchmark pe rulările recente (rata de succes, **Cost / sarcină**, încercări, raport Markdown care poate fi copiat) și suite de evaluare |
+| **Execuții de cod** | Buton din dreapta sus care listează fiecare script din [modul cod](/ro-RO/manual/concepte/mod-cod/), filtrabil după rezultat, rulare sau agent |
 
-- O rulare limitată se oprește când cheltuiala ei evaluată ajunge la plafon.
-- Un obiectiv care atinge bugetul se oprește la **Buget epuizat** și reia doar cu un buget mai mare, pe care îl poate da doar persoana care l-a pornit.
-- O rulare de pipeline oprită la plafonul orchestrării așteaptă până când solicitantul apasă **Mărește plafonul** pe pagina rulării de pipeline.
+## Plafonează cheltuielile autonome și reduce consumul de tokeni
 
-## Reduce consumul de tokeni
+Tura de chat interactivă nu are plafon fix. Rulările autonome aplică aceste limite:
 
-- **Compactează o conversație lungă.** Scrie `/compact` ca să strângi istoricul mai vechi într-un rezumat. Vezi [Istoricul conversației](/ro-RO/manual/concepte/istoricul-conversatiilor/).
-- **Alege nivelul de efort.** **Efort de raționament** al unui agent (**Setări → Spațiu de lucru → Agenți**) oferă nivelurile pe care le publică modelul lui.
-- **Alege modelul pentru fiecare agent.** Un agent de triaj poate rula pe un model ieftin, în timp ce un agent de arhitectură rulează pe unul scump.
-- **Caută rulări cu numere de tokeni nepotrivit de mari.** Deschide transcrierea oricărei rulări neobișnuite din lista de rulări din **Insights**. Cauzele frecvente sunt un prompt de sistem sau un persona lung, o conversație care ar fi trebuit compactată și o sarcină care ar fi trebuit să fie mai multe.
+| Tip de rulare | Plafon implicit |
+| --- | --- |
+| Obiectiv (`--budget <dollars>`) | 50 $ în total (5 $/segment, 2 $/revizuire, imputate obiectivului) |
+| Rulare programată / de urmărire | 5 $/rulare; plafon de 50 $ per program (sau `--budget` / implicitul spațiului de lucru) |
+| Revizuire după obiectiv sau `/refine` | 1 $ |
+
+Când o rulare cu plafon atinge limita, se oprește (**Buget epuizat** pentru obiective; **Mărește plafonul** pentru rulările pipeline oprite la un plafon de orchestrare).
+
+**Pentru a reduce consumul de tokenuri:** rulează `/compact` pe conversațiile lungi, scade **Efort de raționament** pentru fiecare agent, folosește modele mai ieftine pentru agenții de triaj și de sinteză și inspectează transcrierile atipice în **Insights**.
+
+## Diagnostichează un agent
+
+Lucrează de sus în jos când un agent nu răspunde sau eșuează:
+
+1. **Jurnalele rulării:** deschide **Setări → Spațiu de lucru → Agenți → `<agent>` → Jurnale → Vezi** pentru fluxul brut de evenimente (**Oprește** / **Oprește forțat ce rulează** controlează rulările active).
+   - *Nicio rulare:* mesajul nu l-a menționat corect pe agent prin `@`; verifică pasul 2.
+   - *Eroare imediată:* eșec la lansare, credențial lipsă sau *„Acest server nu are sandbox, deci doar proprietarul lui poate rula agenți aici”* (vezi [Reguli de protecție și politici de sandbox](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)).
+   - *Blocat în rulare:* oprește-l și verifică **Avansat → Timeout de liniște (minute)**.
+2. **Sondă backend:** **Setări → Server → Furnizori de modele → Runnere detectate**. Apasă **Reîmprospătează** pentru a reverifica `PATH`-ul gazdei serverului. (Aplicațiile lansate din interfața grafică pot ignora intrările `PATH` disponibile doar în shell.)
+3. **Starea serverului:** **Setări → Server → Conexiune și stare**, sau `curl http://localhost:9030/healthz`.
+4. **Diagnostică gazdă:** **Setări → Server → Întreținere → Diagnosticări și confidențialitate** afișează backend-urile sandbox oferite de această gazdă, starea modelului de embedding și **Nivel jurnal**.
+
+### Remedieri frecvente
+
+- **Nu se poate face push sau deschide un PR:** `Control Center policy: …` înseamnă că o regulă de protecție a refuzat sau că o aprobare a expirat (**Setări → Spațiu de lucru → Permisiuni agent**). Erorile de credențiale înseamnă că GitHub nu este conectat sau că aplicația GitHub nu este instalată pe depozitul respectiv.
+- **Serverul nu pornește:** lipsește o bibliotecă nativă sau runnerul de mod cod (fără fallback degradat). Reinstalează, sau rulează `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Modul cod indisponibil (`repl` lipsește):** verifică **Setări → Spațiu de lucru → Mod cod** sau linia de jurnal de pornire `code_mode=…`.
+- **Acțiune refuzată în tăcere:** aprobările fără răspuns sunt refuzate automat la expirarea timpului.
 
 ## Ghiduri conexe
 
-- [Citește Observabilitatea](/ro-RO/manual/ghiduri-practice/observabilitate/)
-- [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/)
-- [Gestionează adaptoarele și modelele](/ro-RO/manual/ghiduri-practice/adaptoare/)
-- [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/)
-- [Configurarea agenților](/ro-RO/manual/referinta/configurarea-agentilor/)
+- [Furnizorii de modele și adaptorii](/ro-RO/manual/ghiduri-practice/adaptoare/)
+- [Obiective de lungă durată](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)
+- [Politici de guardrail și sandbox](/ro-RO/manual/ghiduri-practice/configureaza-guardrail-uri/)
 
 ## Concepte conexe
 
-- [Ciclul de viață al trimiterii agenților](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/)
+- [Instrumente de context și mod cod](/ro-RO/manual/concepte/mod-cod/)
+- [Eval-uri și calitate](/ro-RO/manual/concepte/eval-uri-si-calitate/)

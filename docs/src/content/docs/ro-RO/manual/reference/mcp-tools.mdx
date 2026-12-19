@@ -1,452 +1,143 @@
 ---
-title: Instrumente MCP
-description: Catalog complet al instrumentelor MCP pe care le înregistrează cc_server, pe familii.
+title: Instrumente MCP și integrate ale agentului
+description: Catalog complet al instrumentelor MCP înregistrate de cc_server, plus instrumentele integrate ale harness-ului, listele de permisiuni pe mod și restricțiile modului cod
 slug: ro-RO/manual/referinta/instrumente-mcp
-sourceHash: 4e47911d75eabba382de36fe0347348d7986bf4e
+sourceHash: 601ee1584a04f2dc8d0bb1ee0f36522c455d2f28
 ---
 
-`cc_server` găzduiește un singur registru de instrumente MCP (JSON-RPC 2.0), servit pe portul principal al serverului (implicit `9030`) la `POST /mcp` și `GET /sse`, versiunea de protocol `2024-11-05`. Fiecare client ajunge la același registru: clienții MCP externi, runtime-ul de agenți încorporat și rulările Claude Code. Serverele MCP externe sunt conectate la același registru, fiecare pe propriul strat: unul pentru fiecare spațiu de lucru, pentru serverele configurate de administratorii lui, și unul pentru serverele proprii ale fiecărui membru din spațiul respectiv. Acest endpoint le listează, le apelează și le caută doar pentru o rulare de agent: cele ale propriului spațiu de lucru și, în plus, cele proprii ale membrului care a pornit rularea. Tokenul MCP și dispozitivele asociate nu le văd niciodată (vezi [Serverele MCP folosite de agenții tăi](/ro-RO/manual/ghiduri-practice/server-mcp/#serverele-mcp-folosite-de-agenții-tăi)).
+`cc_server` expune un singur registru MCP (JSON-RPC 2.0, `2024-11-05`) la `POST /mcp` și `GET /sse`, pe portul `9030` (**184 de instrumente** pe un server complet, cu graful de cod și runner-ul modului cod). Serverele MCP externe apar în propriile straturi (`mcp__<name>__<tool>`) doar pentru rulările agenților (niciodată pentru tokenurile MCP externe sau dispozitivele asociate).
 
-Un server complet înregistrează 184 de instrumente. Cele cinci [instrumente de graf de cod](#instrumente-pentru-graful-de-cod) au nevoie de un index de graf de cod, iar `repl` are nevoie de runner-ul modului cod; `cc_server` pornește cu ambele.
+Toate instrumentele limitate la un spațiu de lucru necesită **`workspace_id`** (excepțiile globale: `list_workspaces`, instrumentele de newsfeed; opțional la `search_tool_bm25` / `list_my_tools`).
 
-:::note[Clienții externi văd mereu catalogul întreg]
-`tools/list` nu este niciodată trunchiat, cu două excepții. Serverele MCP proprii ale membrilor sunt listate doar unei rulări pornite de proprietarul lor. O rulare de agent pe un server care poate rula scripturi de [mod cod](/ro-RO/manual/concepte/mod-cod/) este listată cu `repl`, cu [instrumentele directe](#direct-disponibil-doar-din-script-sau-încărcat-la-prima-utilizare) și cu instrumentele pe care un script nu are voie să le apeleze; restul le apelează dintr-un script, iar un apel direct către unul dintre ele primește ca răspuns cum să fie apelat din `repl`. Clienții MCP refuză orice nume care lipsește din lista lor din cache, deci un instrument ascuns acolo ar fi inaccesibil.
+## Instrumente directe, doar pentru script și la prima utilizare
 
-**Harness-ul încorporat** trimite per cerere doar un set direct mic de definiții și ajunge la restul din scripturi sau le încarcă la prima utilizare. Asta nu schimbă acest registru. Vezi [Contextul instrumentelor și cache-ul prompturilor](/ro-RO/manual/concepte/contextul-instrumentelor/).
-:::
+Când modul cod (`repl`) este disponibil:
+- **Direct (trimise mereu):** `send_message`, `todo_write`, `search_memory`, `ask_user`, `repl`, plus instrumentele integrate `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output`, `task`, și verbele modului activ (`add_review_node`, `confirm_review_node`, `dismiss_review_node`, `resolve_review_node`, `submit_plan`, `exit_plan_mode`, `propose_orchestration`).
+- **Neapelabile din scripturi (încărcate la prima utilizare):** `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill`, plus `create_ticket` *cu* `assignee`, și instrumentele integrate `eval`, `task`, `checkpoint`, `rewind`, `compact`, `search_tools`, `vibe_*`.
+- **Doar pentru script:** fiecare alt instrument (inclusiv serverele MCP conectate). Dacă scripturile nu pot rula, instrumentele se încarcă la prima utilizare.
 
-## Parametri comuni
+## Catalogul instrumentelor MCP
 
-### `workspace_id`
+### Descoperire, mod cod și spațiu de lucru
 
-**Obligatoriu** la fiecare instrument care atinge date limitate la spațiul de lucru. Un `workspace_id` lipsă sau nevalid returnează o eroare explicită, iar o valoare care nu corespunde spațiului de lucru al entității țintă este refuzată, nu ignorată în tăcere. Omite-l la instrumentele cu adevărat globale: `list_workspaces` și cele șase instrumente de flux de știri (`list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`), care se folosesc de lista de fluxuri per utilizator a proprietarului serverului. Instrumentele de descoperire (`search_tool_bm25`, `list_my_tools`) îl primesc opțional, ca să poată clasifica apelabilitatea după modul conversației. Când serverul trimite un agent, spațiul de lucru este impus pe server, așa că agentul nu poate ajunge în alt spațiu de lucru transmitând un id străin.
-
-## Descoperirea instrumentelor
-
-Ambele consultă garda de mod, astfel că raportează ce este apelabil în modul _curent_ al conversației.
-
-| Instrument     | Descriere                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `search_tool_bm25` | Caută în catalogul de instrumente după cuvânt cheie; returnează instrumentele potrivite, schemele lor de argumente și dacă fiecare este apelabil chiar acum |
-| `list_my_tools`    | Listează instrumentele apelabile chiar acum în această conversație, filtrate după modul ei                                   |
-
-Un al treilea instrument de descoperire, **`search_tools`**, există doar în harness-ul încorporat și nu face parte din acest registru MCP. Spre deosebire de `search_tool_bm25`, **încarcă** schemele a ceea ce găsește, ca agentul să poată apela o potrivire la următorul tur.
-
-## Mod cod
-
-| Instrument     | Descriere                                                                                       |
-| ------ | ----------- |
-| `repl` | Rulează un script JavaScript care apelează celelalte instrumente ale rulării ca `tools.<id>(args)` și returnează doar ce are nevoie. Listat doar unei rulări de agent pe un server care poate rula scripturi de [mod cod](/ro-RO/manual/concepte/mod-cod/). Fiecare apel imbricat trece prin aceeași poartă ca un `tools/call`. Primește `code`, `description`, `timeout_ms?`, `max_output_tokens?` |
-
-### Direct, disponibil doar din script sau încărcat la prima utilizare
-
-Pentru o rulare cu `repl` (harness-ul încorporat sau endpoint-ul MCP), un instrument direct este apelat după nume, un instrument pe care un script nu îl poate apela se încarcă la prima utilizare dacă nu este direct, iar fiecare alt instrument este apelat dintr-un script:
-
-| Grup | Instrumente |
-| ----- | ----- |
-| Direct: definiție completă în fiecare cerere | `send_message`, `todo_write`, `search_memory` și `ask_user` din acest registru, plus `read`, `write`, `edit`, `search`, `find`, `bash`, `read_output` și `task` ale harness-ului. Fiecare mod adaugă propriile verbe: `add_review_node`, `confirm_review_node`, `dismiss_review_node` și `resolve_review_node` în modul de revizuire, `submit_plan` și `exit_plan_mode` în modul plan, `propose_orchestration` în modul de orchestrare |
-| Nu poate fi apelat dintr-un script | `arm_pipeline_trigger`, `ask_agent`, `assign_ticket`, `comment_approval`, `comment_on_ticket`, `consult_agent`, `create_approval`, `create_skill`, `decide_approval`, `delegate_task`, `delegate_ticket`, `delete_pipeline`, `delete_pipeline_run`, `delete_pipeline_trigger`, `delete_schedule`, `delete_space`, `dispatch_reviewers`, `enable_pipeline`, `exit_plan_mode`, `install_skill`, `list_my_tools`, `message_agent_in_space`, `pin_skill`, `propose_orchestration`, `propose_policy`, `reassign_ticket`, `repl`, `request_peer_review`, `resume_run`, `retry_pipeline_run`, `run_playbook`, `save_pipeline`, `save_pipeline_trigger`, `save_schedule`, `search_tool_bm25`, `send_message`, `send_to_agent`, `share_space`, `start_ai_review`, `start_pipeline`, `submit_output`, `submit_plan`, `supersede_policy`, `update_skill` |
-| Doar dintr-un script | Orice alt instrument, inclusiv instrumentele serverelor MCP conectate |
-
-`create_ticket` poate fi apelat doar dintr-un script fără un `assignee`. Odată ce serverul nu mai poate rula scripturile unei rulări, instrumentele sale disponibile doar din script se încarcă la prima utilizare ([Când scripturile nu pot rula](/ro-RO/manual/concepte/mod-cod/#când-scripturile-nu-pot-rula)).
-
-## Instrumente pentru agenți
-
-| Instrument     | Descriere                                                                                       |
-| ------------- | ----------------------------------------- |
+| Instrument | Scop |
+| --- | --- |
+| `search_tool_bm25` / `list_my_tools` | Caută după cuvinte cheie sau listează instrumentele care pot fi apelate în modul curent |
+| `repl` | Rulează JavaScript care apelează `tools.<id>(args)` (`code`, `description`, `timeout_ms?`, `max_output_tokens?`) |
+| `list_workspaces` | Listează spațiile de lucru (global; fără `workspace_id`) |
 | `list_agents` | Listează agenții înregistrați într-un spațiu de lucru |
-
-## Mesagerie între agenți și delegare
-
-Agenții vorbesc între ei prin spații (durabile, vizibile în lista de prezență). `ask_agent` fie așteaptă răspunsul (`mode: wait`, implicit 600 de secunde, cel mult 1.800), fie returnează imediat (`mode: background`); în ambele cazuri cel care a întrebat este trezit o dată cu răspunsul, dacă răspunsul nu a revenit direct. `send_to_agent`, `ask_agent`, `consult_agent`, `request_peer_review` și `delegate_task` trec prin aceeași poartă de pe server: adâncime (3), detectarea ciclurilor, plicul de buget, plafonul de autonomie și o limită de rată per pereche de agenți. Identitatea expeditorului vine mereu din rularea care apelează. Vezi [Agenți care lucrează împreună](/ro-RO/manual/ghiduri-practice/agenti-impreuna/).
-
-| Instrument     | Descriere                                                                                       |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `send_to_agent` | Trimite un mesaj unidirecțional altui agent, adresat prin `to_agent_id` sau prin `to_agent_name` exact; răspunde cu `delivery_status` `woken`, `queued_behind_run` sau `refused` |
-| `ask_agent`     | Pune o întrebare altui agent; așteaptă răspunsul sau continuă și este trezit când sosește       |
-| `delegate_task` | Deleagă o sarcină altui agent ca tichet copil urmărit                                          |
-| `consult_agent` | Adaugă în spațiu specialistul cel mai potrivit după skill-uri și îl trimite cu un brief concentrat |
-| `todo_read`     | Citește lista de sarcini persistată a acestei conversații                                      |
-| `agent_activity` | Citește ce face acum un alt agent și ce a făcut ultima dată (stare, unealta curentă, ultimele mesaje), fără să-l trezească |
-
-## Instrumente pentru treziri și obiective
-
-Un agent le folosește în loc să doarmă sau să sondeze. Fiecare acționează doar pentru agentul care apelează, în propria lui conversație; agentul nu este niciodată un argument. Vezi [Programe și treziri](/ro-RO/manual/ghiduri-practice/programe-si-treziri/) și [Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/).
-
-| Instrument     | Descriere                                                                                       |
-| ------------- | ----------- |
-| `wake_me` | Programează să fie trezit mai târziu: la un moment (`in:20m`, `at:<ISO time>`), la un interval (`every:30m`), după un cron (`cron:0 9 * * 1-5`, cu `tz`), în ritmul propriu dintr-o buclă care își stabilește singură ritmul (`next`, cu `delay` de la 1 la 60 de minute) sau când se întâmplă ceva (`on:pr_checks`, `on:pr_review`, `on:pr_merged`, `on:environment`, `on:ticket:<id>`, `on:pipeline_run:<id>`). Opțional `note`, `max_runs`, `expires_in`, `when_busy` (`skip` sau `queue`) și `deliver` (`run` sau `notify`) |
-| `list_wakes` | Listează ce are agentul în așteptare în această conversație: programe, urmăriri, treziri în așteptare și întrebări fără răspuns |
-| `cancel_wake` | Anulează un program sau o urmărire pe care și le-a setat agentul, după id-ul lui |
-| `goal_status` | Citește obiectivul activ al agentului: contract, segment, cheltuiala și bugetul rămas, avertismentele pentru lipsă de progres, reținerea, ultima verificare și trezirile de obiectiv în așteptare |
-
-`complete_goal` (la [Instrumente pentru planuri, playbook-uri și artefacte](#instrumente-pentru-planuri-playbook-uri-și-artefacte)) este singura cale prin care un agent spune că un obiectiv este terminat, iar este o afirmație, nu o finalizare.
-
-## Instrumente pentru skill-uri
-
-Fiecare instalare și actualizare trece printr-o poartă de scanare cu eșec închis înainte ca vreun conținut de skill să ajungă pe disc sau într-un prompt de agent.
-
-| Instrument     | Descriere                                                                                       |
-| -------------------- | ------------------------------------------------------------------------- |
-| `list_skills`        | Listează slug-urile de skill disponibile într-un spațiu de lucru          |
-| `create_skill`       | Creează un skill nou din conținut markdown                                 |
-| `install_skill`      | Instalează întregul director al unui skill dintr-un depozit GitHub, la un ref fixat |
-| `update_skill`       | Actualizează un skill GitHub instalat la un ref nou, rescanând și refixând |
-| `list_skill_updates` | Listează skill-urile pentru care există o versiune mai nouă                |
-| `verify_skills`      | Verifică skill-urile blocate față de hash-urile de conținut de pe disc     |
-| `pin_skill`          | Calculează hash-ul unui skill existent de pe disc în `skills-lock.json`    |
-
-## Instrumente pentru planuri, playbook-uri și artefacte
-
-| Instrument     | Descriere                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `submit_plan`      | Contractul de ieșire al modului plan: emite un `PlanDocument` tipizat care se deschide în Plan Studio                  |
-| `create_playbook`  | Salvează un plan ca șablon numit și versionat, cu substituenți tipizați `{{param}}`                                    |
-| `run_playbook`     | Instanțiază un playbook cu valori de parametri, producând un plan pe care operatorul îl aprobă                         |
-| `publish_artifact` | Publică o listă ordonată de blocuri tipizate (markdown, tabel, grafic, mermaid, cod, JSON) randate nativ în client    |
-| `revise_artifact`  | Înlocuiește conținutul unui artefact publicat                                                                          |
-| `list_artifacts`   | Listează artefactele spațiului de lucru                                                                                |
-| `get_artifact`     | Citește un artefact                                                                                                    |
-| `complete_goal` | Afirmă că obiectivul activ al agentului este atins, cu dovezi pentru fiecare criteriu; serverul rulează apoi verificările și o revizuire |
-
-## Instrumente pentru documente
-
-[Documentele spațiului de lucru](/ro-RO/manual/ghiduri-practice/documente/) sunt text Markdown sau canvas-uri. Fiecare apel este verificat față de partajarea proprie a documentului, cu agentul ca subiect: el vede și modifică doar documentele partajate cu el.
-
-| Instrument     | Descriere                                                                                       |
-| ----------------- | ----------- |
-| `list_documents`  | Listează documentele pe care le poate vedea apelantul, opțional după o interogare de căutare, tip sau părinte |
-| `read_document`   | Citește metadatele, permisiunile și conținutul unui document (Markdown sau, pentru un canvas, sursa lui și un PNG când este disponibil) |
-| `create_document` | Creează un document text sau canvas, opțional plasat sub un document părinte sau partajat doar pentru citire cu spațiul de lucru. Agentul și persoana care a cerut rularea devin proprietari |
-| `edit_document`   | Editează un document printr-o înlocuire exactă `old_text`/`new_text` sau cu conținut complet, și/sau titlul lui. Necesită `base_revision_id` de la `read_document` |
-| `delete_document` | Mută documentul deținut de apelant în Șterse recent |
-
-## Instrumente pentru spațiile de lucru
-
-| Instrument     | Descriere                                                                                       |
-| ----------------- | ------------------------------------------------------------------------ |
-| `list_workspaces` | Listează toate spațiile de lucru cu id-urile și numele lor (global; fără `workspace_id`) |
-
-## Instrumente pentru depozite
-
-| Instrument     | Descriere                                                                                       |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_repos` | Listează depozitele înregistrate într-un spațiu de lucru. Apelanții agenți primesc căile worktree-urilor izolate copy-on-write ale conversației lor, niciodată checkout-urile originale |
-| `render_media` | Randează o imagine, până la patru cadre video sau de animație, sau până la patru pagini PDF dintr-un fișier, ca imagini pe care modelul le poate citi |
-
-## Instrumente pentru pull request și stivă
-
-Acestea acționează asupra spațiului rulării și asupra ramurilor pe care le-a trimis. Pull request-urile sunt deschise și editate în numele persoanei care a cerut rularea.
-
-| Instrument     | Descriere                                                                                       |
-| ------------------------- | ----------- |
-| `open_pull_request`       | Deschide un pull request dintr-o ramură trimisă de rulare sau din ramura spațiului ei, către o ramură de bază (`repo`, `head`, `base`, `title`, `body`, `draft`). Răspunde cu numărul și URL-ul |
-| `update_pull_request`     | Modifică titlul și/sau descrierea pull request-ului deschis al rulării. Descrierea înlocuiește întreaga descriere actuală |
-| `comment_on_pull_request` | Comentează pe pull request-ul rulării, ca bot-ul Control Center |
-| `stack_status`            | Listează ramurile stivuite ale spațiului, de jos în sus, cu cea curentă marcată |
-| `stack_cut`               | Începe următoarea parte din stivă: o ramură nouă la HEAD sau la un strămoș (`at`), astfel încât ramura nouă păstrează commit-urile de deasupra. Refuză un worktree cu modificări nesalvate |
-| `stack_checkout`          | Fă checkout la o ramură deja din stiva spațiului. Refuză un worktree cu modificări nesalvate |
-| `stack_publish`           | Trimite fiecare strat și deschide un pull request ciornă pentru fiecare strat care nu are unul; fiecare vizează ramura de sub el (`draft: false` le deschide gata de revizuire) |
-
-## Instrumente de mesagerie
-
-| Instrument     | Descriere                                                                                       |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `list_spaces`        | Listează spațiile de mesagerie dintr-un spațiu de lucru                        |
-| `get_messages`       | Preia mesajele dintr-un spațiu                                                 |
-| `send_message` | Trimite un mesaj într-un spațiu, ca agentul apelant. Refuzat pentru un spațiu pe care persoana în numele căreia acționează rularea nu îl poate citi și pentru un alt spațiu decât al rulării, dacă persoana nu are voie să posteze acolo |
-| `get_space_notes`    | Citește documentul de predare partajat al unui spațiu                          |
-| `update_space_notes` | Înlocuiește documentul de predare partajat al unui spațiu                      |
-| `todo_write`         | Înlocuiește lista de sarcini a acestei conversații într-un singur apel (transmite lista completă) |
-| `ask_user`             | Pune persoanei o întrebare în conversația rulării și așteaptă răspunsul (`question`, `context`, `options`, `allow_free_text`, `multi_select`). Conversația și agentul vin din rulare |
-
-### Dosarele din bara laterală
-
-Dosarele grupează spațiile din bara laterală. Ambele instrumente acționează în numele persoanei care a pornit rularea și refuză o rulare care nu acționează în numele unei singure persoane. O modificare apare în aplicația acelei persoane pe măsură ce este făcută.
-
-| Instrument     | Descriere                                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_space_folders` | Listează dosarele persoanei cu spațiile din ele, spațiile fără dosar și sortarea, fixările și ordinea proprii |
-| `organize_space_folders` | Aplică modificările de dosare în ordine (creare, redenumire și schimbare a iconiței și a culorii, ștergere, așezare a unui spațiu) și setează sortarea, dosarele fixate și ordinea proprii ale persoanei |
-
-`organize_space_folders` se oprește la prima operație refuzată și raportează care au fost aplicate. Un dosar pe care îl creează este privat persoanei. Nu partajează niciodată un dosar și nu șterge niciodată un spațiu, și refuză o mutare care ar schimba cine poate citi un spațiu: așezarea unui spațiu privat într-un dosar sau scoaterea unuia dintr-un dosar partajat este o decizie a persoanei în aplicație.
-
-## Instrumente Control Center
-
-Cu ajutorul acestor instrumente, un agent operează Control Center însuși: spații, conversații, rulările din ele, pipeline-uri și programări. Toate urmează aceleași reguli:
-
-- **Agentul acționează în numele persoanei pentru care lucrează.** Persoana vine din rulare, niciodată dintr-un argument, iar fiecare verificare pe care ar trece-o un clic al persoanei se aplică apelului. Ceea ce persoana nu poate vedea răspunde ca și cum n-ar exista.
-- **O rulare care nu acționează pentru nimeni nu schimbă nimic.** Un pas de pipeline pe care nu l-a pornit nimeni manual și o rulare pe care a trezit-o alt agent sunt refuzate la orice instrument de mai jos care schimbă ceva. O rulare pornită de programarea unei persoane acționează pentru acea persoană, o întreabă și este refuzată dacă nimeni nu răspunde la timp.
-- **Persoana este întrebată mai întâi.** Fiecare modificare afișează un card de aprobare al cărui text îl scrie serverul din ce a căutat (numele spațiului, câte conversații șterge o ștergere), niciodată din formularea agentului. Doar persoana pentru care acționează rularea sau un administrator de spațiu de lucru poate răspunde. Ștergerea și modificarea a ceea ce rulează nesupravegheat cer confirmare de fiecare dată; vezi [cele patru clase despre Control Center](/ro-RO/manual/concepte/guardrail-uri/#clase-despre-control-center-însuși).
-
-### Spații și conversații
-
-| Instrument               | Solicită ca          | Descriere |
-| ------------------------ | -------------------- | ----------- |
-| `get_space`              | (citire)             | Un spațiu: numele lui, agenții și persoanele din el, depozitele și conversațiile cu modul lor |
-| `create_space`           | `controlPlaneWrite`  | Creează un spațiu pentru persoană, adaugă agenții numiți și fă checkout la depozitele numite; `private` îl păstrează doar al ei |
-| `update_space`           | `controlPlaneWrite`  | Redenumește, arhivează sau restaurează un spațiu, setează depozitele, adaugă sau scoate agenți. Se oprește la prima modificare refuzată și raportează ce a fost aplicat |
-| `share_space`            | `controlPlaneWrite`  | Acordă unei persoane, unui agent sau unei echipe rolul de vizualizator, editor sau proprietar pe un spațiu, sau îl retrage. Persoana trebuie să aibă voie să partajeze spațiul |
-| `delete_space`           | `controlPlaneDelete` | Șterge un spațiu împreună cu conversațiile, mesajele și worktree-urile lui. Refuzat pentru spațiul propriu al rulării și pentru un spațiu cu o rulare în desfășurare |
-| `create_conversation`    | `controlPlaneWrite`  | Creează o conversație goală, cu un titlu și un mod. Nu pornește nicio rulare |
-| `update_conversation`    | `controlPlaneWrite`  | Redenumește o conversație, setează modul, o arhivează sau o redeschide. O conversație nu se șterge niciodată |
-
-### Rulări
-
-| Instrument               | Solicită ca          | Descriere |
-| ------------------------ | -------------------- | ----------- |
-| `list_runs`              | (citire)             | Rulările în desfășurare dintr-un spațiu: agentul, conversația, ora de start |
-| `stop_run`               | `controlPlaneWrite`  | Oprește rularea altui agent; este înregistrată ca întreruptă |
-| `pause_run`              | `controlPlaneWrite`  | Pune pe pauză rularea altui agent la următoarea limită de tur (doar agentul încorporat; rezultatul spune când o rulare nu poate fi pusă pe pauză) |
-| `resume_run`             | `runStart`           | Reia o rulare pusă pe pauză, care consumă din nou |
-| `message_agent_in_space` | `runStart`           | Postează un mesaj ca agentul apelant, într-o conversație a altui spațiu, și trezește un agent adăugat acolo. Persoana trebuie să poată posta în acel spațiu |
-
-Niciuna dintre cele trei comenzi de rulare nu acționează asupra rulării care le apelează. `message_agent_in_space` trece prin aceeași poartă de delegare și aceeași limită de rată pe pereche ca [`send_to_agent`](#mesagerie-între-agenți-și-delegare), iar rularea pe care o pornește nu acționează pentru nimeni, deci nu poate folosi singură instrumentele acestei secțiuni.
-
-### Pipeline-uri
-
-| Instrument               | Solicită ca          | Descriere |
-| ------------------------- | -------------------- | ----------- |
-| `list_pipelines`          | (citire)             | Pipeline-urile cu un rezumat al pașilor lor, dacă fiecare este activat, și declanșatorii lor cu starea de armare |
-| `get_pipeline`            | (citire)             | Definiția completă a unui pipeline |
-| `validate_pipeline`       | (citire)             | Verifică o definiție exact cum ar verifica o salvare și returnează erorile și modificările de pași față de pipeline-ul salvat, fără să scrie nimic |
-| `save_pipeline`           | `automationChange`   | Creează sau editează un pipeline. Cardul afișează modificările de pași. Un pipeline nou pornește dezactivat, iar o salvare nu schimbă niciodată dacă unul este activat |
-| `enable_pipeline`         | `automationChange`   | Activează un pipeline, ca declanșatorii lui armați să se declanșeze |
-| `disable_pipeline`        | `controlPlaneWrite`  | Dezactivează un pipeline |
-| `delete_pipeline`         | `controlPlaneDelete` | Șterge un pipeline împreună cu declanșatorii lui. Refuzat cât timp una dintre rulările lui este în coadă sau în desfășurare; rulările terminate rămân în istoric |
-| `save_pipeline_trigger`   | `automationChange`   | Creează sau editează un declanșator. Este stocat întotdeauna dezarmat, iar un URL de webhook nu se returnează niciodată agentului: persoana îl copiază de pe pagina declanșatorului |
-| `arm_pipeline_trigger`    | `automationChange`   | Armează un declanșator, după aceleași reguli ca o persoană care îl armează |
-| `disarm_pipeline_trigger` | `controlPlaneWrite`  | Dezarmează un declanșator |
-| `delete_pipeline_trigger` | `controlPlaneDelete` | Șterge un declanșator |
-| `list_pipeline_runs`      | (citire)             | Rulările recente cu starea lor |
-| `get_pipeline_run`        | (citire)             | O rulare cu pașii ei și sfârșitul ieșirii fiecărui pas |
-| `start_pipeline`          | `runStart`           | Pornește manual o rulare, cu intrări |
-| `retry_pipeline_run`      | `runStart`           | Reia o rulare |
-| `cancel_pipeline_run`     | `controlPlaneWrite`  | Anulează o rulare |
-| `delete_pipeline_run`     | `controlPlaneDelete` | Șterge o rulare terminată |
-
-Fiecare regulă pe care o aplică salvarea sau armarea unei persoane se aplică neschimbată: cine poate arma un declanșator peste ce pași, pașii de shell doar pentru administratori, pipeline-urile încorporate. O rulare pornită de un pipeline nu salvează, nu activează, nu armează, nu pornește și nu reia același pipeline, nici pe cel care l-a pornit (`self_modifying_automation`). Ștergerea unui pipeline cât timp una dintre rulările lui este în coadă sau în desfășurare este refuzată și pentru persoane.
-
-### Programări
-
-| Instrument               | Solicită ca          | Descriere |
-| ----------------- | -------------------- | ----------- |
-| `list_schedules`  | (citire)             | Programările spațiului de lucru pe care le poate vedea persoana |
-| `save_schedule`   | `automationChange`   | Creează o programare care trezește un agent într-o conversație, în numele persoanei. Poartă toate limitele unei programări făcute de un agent: o limită de rulări sau o expirare, cel mult 30 de zile, plafonul de cost implicit |
-| `pause_schedule`  | `controlPlaneWrite`  | Pune pe pauză o programare |
-| `delete_schedule` | `controlPlaneDelete` | Șterge o programare |
-
-Un agent nu poate relua o programare, nu o poate edita și nu îi poate ridica limitele; acestea rămân la persoană, pe [pagina programărilor](/ro-RO/manual/ghiduri-practice/programe-si-treziri/). `wake_me` rămâne instrumentul pentru conversația proprie a agentului.
-
-### Trimiterea persoanei la o pagină
-
-| Instrument     | Descriere                                                                                       |
-| ------------- | ----------- |
-| `show_in_app` | Rezolvă o pagină a aplicației (un spațiu, o conversație, un tichet, o rulare de pipeline, o pagină de setări) într-un link pe care agentul îl pune în răspuns. Apelat fără pagină, listează paginile și marchează pe cele care conțin ce face doar o persoană |
-
-Un link din `show_in_app` se deschide în aplicație la clic. Aplicația deschide doar linkurile care corespund acestei liste de pagini; orice altă cale din aplicație dintr-un mesaj este ignorată. Conectarea unui cont, membrii și rolurile, regulile de permisiuni, cheile furnizorilor, serverele MCP și sandbox-ul nu au instrument pentru agent: agentul trimite către pagină.
-
-## Instrumente de revizuire
-
-| Instrument     | Descriere                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `start_ai_review`          | Pornește revizuirea IA pentru un PR: calculează zonele de revizuire, distribuie recenzenți specialiști în spațiul PR-ului, redactează prezentarea ghidată și finalizează |
-| `add_review_node`          | Adaugă o constatare de revizuire structurată (fișier, linie, prioritate P0–P3) într-un spațiu de revizuire |
-| `confirm_review_node`      | Confirmă constatarea unui coleg; autorul nu se poate autoconfirma                                        |
-| `resolve_review_node`      | Marchează o constatare ca reparată după ce ai făcut efectiv modificarea; postează o urmă în spațiul de revizuire |
-| `dismiss_review_node`      | Respinge o constatare care nu se aplică; înregistrează un fapt de suprimare, ca recenzenții să nu o mai semnaleze |
-| `request_peer_review`      | Cere unui alt agent recenzent o a doua părere asupra unei constatări                                     |
-| `dispatch_reviewers`       | Trimite în paralel agenții recenzenți potriviți într-un spațiu de revizuire                              |
-| `submit_reviewer_verdict`  | Postează un verdict ship/hold/block per recenzent, cu încredere și o explicație                          |
-| `finalize_review`          | Calculează consensul per nod și verdictul per PR și închide revizuirea                                   |
-| `set_cohort_summary`       | Setează rezumatul în limbaj simplu al unei cohorte de revizuire                                          |
-| `add_review_diagram`       | Atașează unei cohorte o diagramă structurată, verificată de graf (`sequence`, `entityRelation`, `stateMachine`) |
-| `publish_review_to_github` | Publică pe GitHub revizuirea finalizată, ca comentarii inline plus un corp de rezumat                    |
-
-## Instrumente de memorie
-
-| Instrument     | Descriere                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `search_memory`         | Caută fapte și politici (cuvânt cheie, semantic sau hibrid — hibrid este implicit)                    |
-| `propose_fact`          | Stochează un fapt markdown scurt într-un domeniu                                                       |
-| `supersede_fact`        | Marchează un fapt ca înlocuit de altul                                                                 |
-| `propose_policy`        | Stochează o regulă normativă într-un domeniu (necesită permisiune de scriere pe el)                    |
-| `supersede_policy`      | Retrage o politică — o marchează ca inactivă, păstrând-o pentru audit                                 |
-| `list_policies`         | Listează politicile active, opțional filtrate după domeniu                                            |
-| `list_memory_domains`   | Listează domeniile de memorie ale spațiului de lucru, cu numărul de fapte și de politici              |
-| `record_observation`    | Înregistrează o observație brută în memoria de lucru a agentului                                      |
-| `get_my_notes`          | Citește caietul de notițe din memoria de lucru a agentului apelant                                     |
-| `update_my_notes`       | Actualizează caietul de notițe din memoria de lucru a agentului apelant                                |
-| `remember`              | Adaugă o notă în memoria de lucru fierbinte a agentului pentru această sesiune (limitată ca TTL și ca număr) |
-| `consolidate_memory`    | Rulează o trecere de consolidare („somn"): elimină elementele fierbinți expirate, transformă cele durabile în fapte pe termen lung |
-| `harmonize_memory`      | Rulează armonizarea convingerilor între agenți (SHMR) și semnalează contradicțiile                     |
-| `list_memory_conflicts` | Listează contradicțiile detectate și modul în care a fost rezolvată fiecare                            |
-
-## Instrumente de guvernanță
-
-| Instrument     | Descriere                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `create_goal`                | Creează un obiectiv organizațional (la nivel de companie, echipă, agent sau sarcină)                    |
-| `list_goals`                 | Listează obiectivele cu nivel, stare și progres agregat                                                 |
-| `update_goal_progress`       | Setează progresul unui obiectiv                                                                          |
-| `create_approval`            | Deschide o aprobare a consiliului pentru o acțiune guvernată (ieșire din plan, îmbinare, lansare, angajare, personalizată) în numele agentului care apelează. Doar rulări de agent |
-| `list_approvals`             | Listează aprobările, opțional filtrate după stare                                                       |
-| `decide_approval`            | Înregistrează decizia agentului care apelează: aprobă, respinge, cere revizuire sau retrimite. Doar rulări de agent |
-| `comment_approval`           | Comentează o aprobare a consiliului ca agentul care apelează. Doar rulări de agent                      |
-| `exit_plan_mode`             | Deschide (și, odată aprobată, consumă) o aprobare `plan_exit`, scotând conversația din modul plan        |
-| `agent_heartbeat`            | Raportează vitalitatea (activ, inactiv, blocat); tăcerea trece starea de funcționare a runtime-ului în pierdut recent, apoi în offline |
-| `list_runtime_health`        | Listează starea de funcționare a runtime-ului fiecărui agent                                            |
-| `list_agent_presence`        | Listează prezența fiecărui agent (starea de funcționare, ciclul de viață, numărul de rulări și de sarcini în coadă, capacitatea) |
-| `get_org_chart`              | Citește arborele de raportare, cu CEO-ul la rădăcină, imbricat după `reports_to`                        |
-| `create_work_product`        | Creează un livrabil durabil atașat unui tichet                                                          |
-| `save_work_product_revision` | Salvează o revizie nouă; transmite `base_revision_id` pentru a fi respins la o editare concurentă       |
-| `list_work_products`         | Listează produsele de lucru, opțional filtrate la un singur tichet                                       |
-| `get_work_product`           | Citește un produs de lucru împreună cu istoricul reviziilor lui                                         |
-
-## Instrumente pentru graful de cod
-
-Înregistrate doar când serverul are un index de graf de cod. Indexul acoperă setul de gramatici livrat (Dart, JS/TS, PHP, Python, Rust, Zig, C/C++, Go, Java, Ruby, C#, Swift, Kotlin, R, Assembly, MATLAB, Ada); simbolurile din orice alt limbaj nu sunt prezente.
-
-| Instrument     | Descriere                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------- |
-| `search_code`  | Caută simbolurile indexate după nume, semnătură și comentariu de documentație (hibrid BM25 + semantic) |
-| `code_symbol`  | Caută simboluri după nume exact; returnează `file:line` și semnătura                |
-| `code_callers` | Listează simbolurile care apelează sau depind de un simbol (muchii de intrare)       |
-| `code_callees` | Listează simbolurile pe care le apelează sau de care depinde un simbol (muchii de ieșire) |
-| `code_impact`  | Calculează raza de impact tranzitivă a unui simbol, până la o adâncime               |
-
-## Instrumente de ticketing
-
-| Instrument     | Descriere                                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `create_ticket`           | Creează un tichet la providerul configurat                                                                                    |
-| `get_ticket`              | Preia un tichet după id                                                                                                       |
-| `list_tickets`            | Listează tichetele, opțional filtrate după stare sau responsabil                                                               |
-| `update_ticket`           | Actualizează starea, titlul, descrierea, prioritatea sau etichetele (starea acceptă aliasuri precum `in_progress` / `completed`) |
-| `assign_ticket`           | Atribuie un tichet unui agent și/sau unei echipe                                                                               |
-| `reassign_ticket`         | Reatribuie un tichet unui alt agent                                                                                            |
-| `add_ticket_collaborator` | Invită un agent să colaboreze la un tichet (adăugat în spațiul lui)                                                            |
-| `comment_on_ticket`       | Comentează un tichet                                                                                                           |
-| `close_ticket`            | Închide un tichet (îl marchează ca finalizat), cu un rezultat opțional                                                          |
-| `fail_ticket`             | Marchează un tichet ca eșuat, cu un mesaj de eroare                                                                            |
-| `delegate_ticket`         | Deleagă un tichet unui agent, creând un tichet urmărit                                                                         |
-| `ticket_pr_link`          | Leagă sau dezasociază un tichet și un pull request după id-ul nodului PR (`action`: `link` \| `unlink`)                        |
-| `ticket_relation`         | Adaugă sau elimină o relație între două tichete — `blocked_by`, `blocking`, `related_to`, `duplicate_of`, `duplicated_by`, `sub_issue_of`, `parent_of` (`action`: `add` \| `remove`) |
-| `list_ticket_relations`   | Listează părintele unui tichet, subproblemele și legăturile de dependență                                                      |
-
-## Instrumente pentru echipe și pipeline-uri
-
-| Instrument     | Descriere                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `record_team_activity` | Înregistrează o intrare de activitate a unui lider de echipă pe un tichet                                                        |
-| `preview_trigger`      | Rulează în probă ce rulări de pipeline ar porni un eveniment ipotetic, fără să angajeze nimic                                    |
-| `submit_output`        | Trimite payload-ul de ieșire structurat pentru rularea curentă de pipeline a apelantului; validat față de schema de ieșire declarată a rulării |
-
-## Instrumente de orchestrare
-
-| Instrument     | Descriere                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `propose_orchestration` | Emite un plan structurat de orchestrare multi-agent pentru o singură aprobare prealabilă; validează și returnează eventualele încălcări |
-
-## Instrumente de flux de știri
-
-| Instrument     | Descriere                                                                                       |
-| ------------------- | ------------------------------------------------------------ |
-| `list_feeds`        | Listează fluxurile RSS/Atom înregistrate                     |
-| `list_articles`     | Listează articolele, opțional filtrate după flux, necitite sau salvate |
-| `get_article`       | Preia un articol                                             |
-| `set_article_read`  | Marchează un articol ca citit sau necitit                    |
-| `set_article_saved` | Salvează sau anulează salvarea unui articol                  |
-| `refresh_feeds`     | Repreia acum fiecare flux activat                            |
-
-## Instrumente pentru mediu
-
-Acestea acționează asupra mediului spațiului rulării; spațiul și agentul vin din rulare, iar simplul token MCP nu le poate apela. Instrumentele care rulează ceva pe gazdă declară `hostExecution`, care întreabă implicit și este refuzat în modurile doar-citire. Vezi [Agenți](/ro-RO/manual/referinta/medii/#agenți) în referința definiției mediului.
-
-| Instrument     | Descriere                                                                                       |
-| ------------------------ | ----------- |
-| `environment_status`     | Starea mediului, componentele, punctele finale și porturile |
-| `environment_logs`       | Ultimele linii ale unui proces sau serviciu, delimitate ca date neîncrezute |
-| `environment_up`         | Pornește mediul sau îl refolosește dacă este pornit; revine după ce fiecare componentă este gata sau după ce una a eșuat |
-| `environment_down`       | Oprește mediul |
-| `environment_restart`    | Repornește un proces sau un serviciu |
-| `environment_reset`      | Readuce datele mediului la starea inițială |
-| `environment_destroy`    | Distruge mediul și tot ce conține |
-| `environment_exec`       | Rulează o comandă în interiorul unui serviciu |
-| `environment_run_task`   | Rulează o sarcină numită din definiție, cum ar fi `test` sau `lint`, și o așteaptă |
-| `environment_launch_app` | Construiește și deschide aplicația desktop a spațiului pe ecranul serverului |
-| `environment_stop_app`   | Închide aplicația desktop a spațiului |
-| `app_use`                | Conduce ferestrele aplicației desktop lansate în spațiu, direct pe gazdă. Declară și `fileWriteOutsideWorktree` și `fileDelete` |
-
-## Instrumente pentru medii izolate (stații)
-
-Conduce mașini de unică folosință (un browser sau un desktop Linux într-un mediu izolat, un emulator Android sau un simulator iOS) din interiorul unei rulări. Dacă o mașină poate porni efectiv este o întrebare de sondare la care instrumentele răspund la fiecare apel. Apelurile repetate dintr-o conversație refolosesc o singură mașină; capturile de ecran se întorc ca conținut imagine, cu un buget de o imagine per rezultat, iar conținutul de pagină/UI extras este delimitat ca date neîncrezute. Cele patru instrumente de utilizare plus `rig_close` declară [clasa de acțiuni](/ro-RO/manual/concepte/guardrail-uri/) `enclosureControl` (instrumentele de utilizare declară și `networkEgress` și `processSpawn`; `mobile_use` și `ios_use` declară și `packageInstall`), așa că modurile doar-citire le refuză. `rig_list` nu declară niciuna — citește doar starea spațiului de lucru. Vocabularul complet de verbe pentru fiecare suprafață se află în [referința stațiilor](/ro-RO/manual/referinta/statii/#verbe-de-acțiune).
-
-| Instrument     | Descriere                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `computer_use` | Conduce un desktop Linux într-o VM izolată: mișcă, dă clic, trage, derulează, tastează, redimensionează, clipboard, captură de ecran |
-| `browser_use`  | Conduce un Chromium, Firefox sau WebKit headless (`engine`): navighează, dă clic, completează, extrage (a11y/DOM/consolă), clipboard, captură de ecran |
-| `mobile_use`   | Conduce Android prin ADB: inspectare/intrare, capturi de ecran, instalare/pornire/oprire/resetare/dezinstalare de aplicații, link-uri profunde și comenzi de dispozitiv în forma argv |
-| `ios_use`      | Conduce simulatorul iOS prin WebDriverAgent/CoreSimulator: inspectare/intrare, capturi de ecran, instalare/pornire/oprire/dezinstalare de aplicații, link-uri profunde și procese de simulator în forma argv |
-| `rig_list`     | Listează stațiile spațiului rulării cu suprafața, faza, timpul rămas, memoria, dimensiunea afișajului, controlerul și porturile |
-| `rig_open`     | Deschide un browser, un desktop Linux sau un terminal Linux în spațiul rulării, sau refolosește pe cel de acolo |
-| `rig_open_device` | Deschide un emulator Android sau un simulator iOS (declară și `hostExecution`) |
-| `rig_park`     | Suspendă o mașină care rulează |
-| `rig_resume`   | Trezește o mașină suspendată |
-| `rig_exec`     | Rulează o comandă cu listă de argumente într-o mașină Linux deschisă de un agent |
-| `rig_files`    | Trimite fișiere din directorul de lucru al rulării într-o mașină sau extrage un fișier din ea |
-| `rig_ports`    | Listează, adaugă și elimină porturile redirecționate ale unei mașini și setează un domeniu de dezvoltare |
-| `rig_record`   | Captează o serie scurtă de cadre de ecran |
-| `rig_close`    | Distruge o stație și aruncă starea mașinii pe care o deține                                        |
-
-Instrumentele de administrare sunt descrise în [referința stațiilor](/ro-RO/manual/referinta/statii/#instrumente-de-gestionare). Deschiderea unui agent nu evacuează niciodată altă mașină: cu bugetul de memorie plin, este refuzată și i se spune ce mașini inactive ale spațiului său ar putea închide.
-
-Doar rulările de agent pot apela aceste instrumente; orice alt apelant este refuzat. O rulare ajunge doar la stațiile spațiului pentru care a fost închiriată: `space_id` vine din grantul rulării, niciodată din apel, iar o stație a altui spațiu sau a niciunui spațiu răspunde exact ca una inexistentă.
-
-## Restricționarea instrumentelor după mod
-
-Fiecare mod de conversație are o listă de permisiuni. Un singur tabel servește atât endpoint-ul MCP, cât și harness-ul încorporat, iar un apel blocat returnează motivul.
-
-| Mod           | Suprafața de instrumente                                                                                                                                                                                                            |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chat`        | Toate instrumentele înregistrate; fără listă de permisiuni                                                                                                                                                                          |
-| `plan`        | O listă de permisiuni atent selectată. Fără scrieri în worktree și fără verbele de tichet `create` / `assign` / `delegate`, dar memoria, artefactele, todo-urile, `submit_plan`, `exit_plan_mode` și verbele de finalizare a tichetului pe tichetul trimis sunt permise |
-| `review`      | O listă de permisiuni atent selectată: participare la revizuire, comunicare, preluări de context doar-citire și setul complet de verbe de tichet, inclusiv `create_ticket` și `assign_ticket`                                        |
-| `orchestrate` | O listă de permisiuni atent selectată: instrumente de cercetare și de citire, plus `propose_orchestration`, `create_playbook` și `run_playbook`. Angajarea, descompunerea și finalizarea tichetelor se produc determinist după aprobare, niciodată în timpul rulării |
-
-Permise în orice mod, indiferent de lista de permisiuni:
-
-| Set                  | Instrumente                                                                                                                                                                                                                                                       |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Memorie, artefacte și documente | `search_memory`, `propose_fact`, `propose_policy`, `supersede_fact`, `supersede_policy`, `record_observation`, `update_my_notes`, `get_my_notes`, `list_memory_domains`, `list_policies`, `publish_artifact`, `revise_artifact`, `list_artifacts`, `get_artifact`, `list_documents`, `read_document`, `create_document`, `edit_document`, `delete_document` |
-| Graf de cod          | `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`                                                                                                                                                                                       |
-| Mecanica rulării | `search_tool_bm25`, `list_my_tools`, `todo_write`, `todo_read`, `ask_user`, `repl`, `wake_me`, `list_wakes`, `cancel_wake` |
-
-Planul și modul de revizuire permit și `environment_status` și `environment_logs`. `repl` nu lărgește nimic: fiecare apel pe care îl face un script este verificat în aceeași listă de permisiuni, sub propriul nume.
-
-## Instrumente cu poartă de aprobare
-
-Un instrument poate declara `requiresApproval`: persoana este întrebată înainte să ruleze.
-
-Instrumentele înregistrate care îl declară: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
-
-Independent, guardrail-urile unificate de acțiuni aplică o poartă oricărui instrument care declară un set nevid de `ActionClass`. O decizie `prompt` fără niciun aprobator conectat este refuzată. Vezi [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/).
-
-## Capabilități fără niciun instrument în spate
-
-Acestea nu au niciun instrument, așa că un nume pe care poate l-ai văzut menționat altundeva returnează „unknown tool":
-
-| Capabilitate                                            | Unde se află în schimb                                                                             |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Angajarea, concedierea sau editarea unui agent           | Interfața de agenți. Nu există niciun instrument `hire_agent` / `fire_agent` / `update_agent`        |
-| Crearea unui spațiu de lucru | Doar din aplicație, doar proprietarul serverului |
-| Proiecte (creare / listare / actualizare / încadrare)    | Interfața de tichete. Proiectele sunt o suprafață de operator — vezi [Organizează munca cu proiecte](/ro-RO/manual/ghiduri-practice/proiecte/) |
-| Diagnosticarea per agent                                 | Nimic. Nu există `doctor` — vezi [Diagnostichează un agent](/ro-RO/manual/ghiduri-practice/diagnosticare-agent/) |
-| Calendar și întâlniri | Doar aplicația. Agenții nu pot citi calendarul tău, întâlnirile, transcrierile, elementele de acțiune sau deciziile tale; rezumatele vin din [pipeline-ul `meeting_summary` încorporat](/ro-RO/manual/concepte/intalniri/) |
+| `list_repos` | Listează depozitele înregistrate (căile worktree pentru apelanții agenți) |
+| `render_media` | Randează o imagine, până la 4 cadre video sau de animație, sau până la 4 pagini PDF |
+
+### Mesagerie între colegi, delegare, treziri și obiective
+
+*(Limită de adâncime 3, verificarea ciclurilor, limită de 10/min per pereche, plafoane de autonomie și buget.)*
+
+| Instrument | Scop |
+| --- | --- |
+| `send_to_agent` | Mesaj unidirecțional (`woken` / `queued_behind_run` / `refused`) |
+| `ask_agent` | Întreabă un coleg (`mode: wait` implicit 600 s, maximum 1.800 s, sau `background`) |
+| `delegate_task` | Creează un tichet copil urmărit, atribuit altui agent |
+| `consult_agent` | Adaugă specialistul cel mai potrivit după abilități și trimite brief-ul |
+| `agent_activity` | Citește starea, instrumentul și mesajele altui agent, fără a-l trezi |
+| `wake_me` | Programează o trezire (`in:20m`, `at:<ISO>`, `every:30m`, `cron:…`, `next`, `on:pr_checks\|pr_review\|pr_merged\|environment\|ticket:<id>\|pipeline_run:<id>`) |
+| `list_wakes` / `cancel_wake` | Listează sau anulează programările, urmăririle și trezirile în așteptare ale acestui agent |
+| `goal_status` / `complete_goal` | Citește starea obiectivului activ sau trimite o cerere de finalizare pentru verificare |
+
+### Abilități, planuri, artefacte și documente
+
+| Instrument | Scop |
+| --- | --- |
+| `list_skills` / `create_skill` | Listează abilitățile spațiului de lucru sau creează una din Markdown |
+| `install_skill` / `update_skill` | Instalează sau actualizează o abilitate GitHub la o referință fixată (condiționată de scanare) |
+| `list_skill_updates` / `verify_skills` / `pin_skill` | Verifică actualizările, verifică hash-urile sau fixează o abilitate locală în `skills-lock.json` |
+| `submit_plan` | Livrabilul modului Plan (`PlanDocument` în Plan Studio) |
+| `create_playbook` / `run_playbook` | Salvează sau instanțiază un șablon de plan parametrizat `{{param}}` |
+| `publish_artifact` / `revise_artifact` / `list_artifacts` / `get_artifact` | Publică, revizuiește sau citește artefacte bloc bogate |
+| `list_documents` / `read_document` / `create_document` / `edit_document` / `delete_document` | Accesează documentele și canvasurile spațiului de lucru partajate cu agentul (`edit_document` necesită `base_revision_id`) |
+
+### Pull request-uri, stive și mesagerie
+
+| Instrument | Scop |
+| --- | --- |
+| `open_pull_request` / `update_pull_request` / `comment_on_pull_request` | Deschide sau editează un PR în numele utilizatorului solicitant; comentează ca bot |
+| `stack_status` / `stack_cut` / `stack_checkout` / `stack_publish` | Gestionează și publică ramurile stivuite |
+| `list_spaces` / `get_messages` / `send_message` | Citește sau postează în spațiile accesibile |
+| `get_space_notes` / `update_space_notes` | Citește sau înlocuiește documentul comun de predare al spațiului |
+| `todo_read` / `todo_write` | Citește sau înlocuiește lista de sarcini a conversației |
+| `ask_user` | Pune operatorului o întrebare sub formă de card structurat și așteaptă răspunsul |
+| `list_space_folders` / `organize_space_folders` | Organizează dosarele private, sortarea, fixările și ordinea utilizatorului solicitant |
+
+### Instrumente Control Center (`ControlPlaneTool`)
+
+Acționează ca membrul solicitant (refuzate pentru rulările fără proprietar). Ștergerile și modificările de automatizare cer confirmare de fiecare dată (`controlPlaneDelete` / `automationChange`).
+
+- **Spații și conversații:** `get_space` *(citire)*, `create_space`, `update_space`, `share_space`, `delete_space` *(întreabă mereu)*, `create_conversation`, `update_conversation`.
+- **Rulări:** `list_runs` *(citire)*, `stop_run`, `pause_run` *(doar integrate)*, `resume_run`, `message_agent_in_space`.
+- **Pipeline-uri:** `list_pipelines`, `get_pipeline`, `validate_pipeline` *(citire)*; `save_pipeline`, `enable_pipeline`, `save_pipeline_trigger`, `arm_pipeline_trigger` *(întreabă mereu)*; `disable_pipeline`, `disarm_pipeline_trigger`, `cancel_pipeline_run`; `delete_pipeline`, `delete_pipeline_trigger`, `delete_pipeline_run` *(întreabă mereu)*; `list_pipeline_runs`, `get_pipeline_run` *(citire)*; `start_pipeline`, `retry_pipeline_run`.
+- **Programe:** `list_schedules` *(citire)*, `save_schedule` *(întreabă mereu)*, `pause_schedule`, `delete_schedule` *(întreabă mereu)*.
+- **Navigare:** `show_in_app` (rezolvă o entitate sau o pagină de setări într-un link din aplicație).
+
+### Revizuire, memorie, guvernanță și graful de cod
+
+- **Revizuire:** `start_ai_review`, `add_review_node`, `confirm_review_node`, `resolve_review_node`, `dismiss_review_node`, `request_peer_review`, `dispatch_reviewers`, `submit_reviewer_verdict`, `finalize_review`, `set_cohort_summary`, `add_review_diagram`, `publish_review_to_github`.
+- **Memorie:** `search_memory`, `propose_fact`, `supersede_fact`, `propose_policy`, `supersede_policy`, `list_policies`, `list_memory_domains`, `record_observation`, `get_my_notes`, `update_my_notes`, `remember`, `consolidate_memory`, `harmonize_memory`, `list_memory_conflicts`.
+- **Guvernanță:** `create_goal`, `list_goals`, `update_goal_progress`, `create_approval`, `list_approvals`, `decide_approval`, `comment_approval`, `exit_plan_mode`, `agent_heartbeat`, `list_runtime_health`, `list_agent_presence`, `get_org_chart`, `create_work_product`, `save_work_product_revision`, `list_work_products`, `get_work_product`.
+- **Graf de cod (20 de limbaje):** `search_code`, `code_symbol`, `code_callers`, `code_callees`, `code_impact`.
+
+### Tichete, pipeline-uri, orchestrare, newsfeed, medii și stații
+
+- **Tichete:** `create_ticket`, `get_ticket`, `list_tickets`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `add_ticket_collaborator`, `comment_on_ticket`, `close_ticket`, `fail_ticket`, `delegate_ticket`, `ticket_pr_link`, `ticket_relation`, `list_ticket_relations`.
+- **Echipe și pipeline-uri:** `record_team_activity`, `preview_trigger`, `submit_output`.
+- **Orchestrare:** `propose_orchestration`.
+- **Newsfeed (global):** `list_feeds`, `list_articles`, `get_article`, `set_article_read`, `set_article_saved`, `refresh_feeds`.
+- **Medii (doar pentru rulările agenților):** `environment_status`, `environment_logs`, `environment_up`, `environment_down`, `environment_restart`, `environment_reset`, `environment_destroy`, `environment_exec`, `environment_run_task`, `environment_launch_app`, `environment_stop_app`, `app_use`.
+- **Stații (doar pentru rulările agenților):** `computer_use`, `browser_use`, `mobile_use`, `ios_use`, `rig_list`, `rig_open`, `rig_open_device`, `rig_park`, `rig_resume`, `rig_exec`, `rig_files`, `rig_ports`, `rig_record`, `rig_close`.
+
+### Gating pe mod și aprobări
+
+- **`chat`:** toate instrumentele. **`plan`:** doar citire + memorie, artefacte, documente, graful de cod, trezirile, `submit_plan`, `exit_plan_mode`, `environment_status` și `environment_logs`. **`review`:** revizuire + comunicare + citiri + toate verbele pentru tichete + `environment_status`/`environment_logs`. **`orchestrate`:** citire și cercetare + `propose_orchestration`, `create_playbook`, `run_playbook`.
+- **Instrumente cu `requiresApproval` explicit:** `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
+- **Niciun instrument pentru:** angajarea, editarea sau concedierea agenților, crearea spațiilor de lucru, gestionarea proiectelor, diagnosticele (`doctor`) sau citirea calendarului, a întâlnirilor și a transcrierilor.
+
+## Instrumente integrate ale agentului (doar harness)
+
+Nu sunt expuse prin MCP extern.
+
+| Instrument | Nivel | Argumente-cheie | `repl` |
+| --- | --- | --- | --- |
+| `read` / `write` / `edit` | `read` / `write` | `path`, `offset/limit/sel`, `content`, `old_text/new_text/replace_all/edits[]` | Direct |
+| `apply_patch` | `write` | `edits[]` (`path`, `file_hash`, `start_line`, `end_line`, `replacement`) | Doar script |
+| `search` / `find` / `search_files` | `read` | regex `pattern`/`glob`/`path`, `query` aproximativ | Direct (`search_files`: script) |
+| `bash` | `exec` | `command`, `timeout`, `cwd`, `run_in_background`, `timeout_seconds` (600/3.600), `notify` | Direct (fără fundal din script) |
+| `bash_output` / `bash_kill` | `exec` | `handle` (maximum 4 comenzi în fundal simultan) | Doar script |
+| `read_output` | `read` | `handle`, `offset`, `limit` | Direct |
+| `web_fetch` / `web_search` | `exec` | `url` / `query` (urmează politica de rețea) | Doar script |
+| `task` | `read` | `description`, `label`, `subagent_type`, `model`, `effort` | Direct |
+| `checkpoint` / `rewind` / `compact` | `read` | `label` / `checkpoint` / `focus` (≤1.000 de caractere) | Prima utilizare |
+| `search_tools` | `read` | `query`, `limit` (încarcă schemele găsite) | Direct (dacă există instrumente amânate) |
+| `lsp` | `read` | `action` (`diagnostics`/`definition`/`type_definition`/`implementation`/`references`/`hover`/`symbols`/`code_actions`/`status`/`reload`), `file`, `line`, `symbol`, `query` | Doar script |
+| `lsp_rename` | `write` | `file`, `line`, `symbol`, `new_name` | Doar script |
+| `ast_grep` / `ast_edit` / `resolve` | `read` / `write` | `pattern`, `rewrite`, `path`, `language`, `max_results`, `edit_id`, `action` (`accept`\|`discard`) | Doar script |
+| `debug` | `exec` | `op` (`adapters`, `status`, `breakpoints`, `launch`, `attach`, `continue`, `pause`, `step_over/in/out`, `threads`, `stack`, `scopes`, `variables`, `evaluate`, `output`, `terminate`); adaptoare: `dart`, `debugpy`, `lldb`, `delve` | Doar script |
+| `eval` | `exec` | `code`, `description`, `language` (`python`\|`javascript`), `reset` (maximum 4 imagini per celulă) | Prima utilizare |
+| `vibe_*` | `read` | `vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list` (`tier`: `fast`\|`good`) | Direct (mod vibe) |
+
+### Limitele modului cod (`repl`)
+
+| Limită | Implicit | Interval |
+| --- | --- | --- |
+| Timp real (exclude așteptările omului) | `5 min` | `1 s – 25 min` |
+| Timp CPU | `30 s` | `1 s – 2 min` |
+| Memorie | `256 MiB` | `16 MiB – 1 GiB` |
+| Apeluri de instrumente per script | `500` | `1 – 5,000` |
+| Apeluri concurente doar pentru citire | `8` | `1 – 32` |
+| Buget de ieșire | `10,000 tokens` | `100 – 50,000` |
+
+Plafoane fixe: `256 KiB` sursă, `1 MiB` / `16,384` valori per argumente de apel, `16 KiB` șir de comandă, `4 MiB` rezultat, `256 KiB` valoare stocată, `1 MiB` total pentru `store`, `4` imagini, `10` aprobări și `10` întrebări per script, `200` căutări (`2s` CPU) per script.
 
 ## Vezi și
 
-- [Folosește serverul MCP](/ro-RO/manual/ghiduri-practice/server-mcp/)
-- [Instrumente integrate ale agentului](/ro-RO/manual/referinta/instrumente-agent/)
-- [Moduri](/ro-RO/manual/concepte/moduri/)
-- [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/)
+- [Conectează clienții și serverele MCP](/ro-RO/manual/ghiduri-practice/server-mcp/)
+- [Instrumente de context și mod cod](/ro-RO/manual/concepte/mod-cod/)
+- [Referința mediilor și a stațiilor](/ro-RO/manual/referinta/medii/)

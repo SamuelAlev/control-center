@@ -1,48 +1,42 @@
 ---
-title: Controle remoto e mobile
-description: Como o celular alcança o seu servidor por conexões diretas ou intermediadas cifradas de ponta a ponta, e o modelo de acesso em camadas que mantém esse alcance estreito.
+title: Celular, pontes de chat e acesso remoto
+description: Como celulares pareados alcançam seu servidor por conexões criptografadas de ponta a ponta, diretas ou por relay, e como as pontes do Slack se conectam sem portas abertas.
 slug: pt-BR/manual/conceitos/controle-remoto
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-O **controle remoto** conecta o seu celular ao seu `cc_server`, usando o **[Remote](https://remote.usectrl.dev/)**, o app companheiro em remote.usectrl.dev, para que você possa responder aprovações, acompanhar e direcionar agentes, triar tickets e revisar pull requests longe da sua mesa. O que você pode fazer ali está descrito em [Use o Control Center no seu celular](/pt-BR/manual/guias/usar-telefone/). Esta página explica como a conexão funciona e o que a mantém segura.
+O Control Center permite que você trabalhe longe do desktop por meio de duas superfícies remotas, o **App remoto de celular** e a **ponte de chat do Slack**, ambas construídas para que seu servidor permaneça privado e não precise de portas de entrada abertas.
 
-## Como o celular alcança o servidor
+## Controle remoto e celular
 
-Um emparelhamento carrega um **descritor de conexão**: cada caminho até o servidor (LAN, tailnet, `wss://` público, relay) mais a impressão digital de identidade do servidor. O celular tenta cada um deles e usa o melhor que consegue alcançar. Quando nenhum está acessível, ele passa por um **relay**: o servidor entra em uma sala protegida por convite em um broker de relay, e os clientes emparelhados entram nela com tokens de admissão de curta duração.
+Ao parear um celular (**Configurações → Você → Seus dispositivos**), o código QR incorpora um **fragmento** de URL (`https://<pwa-host>/#<payload>`) contendo todos os caminhos alcançáveis (LAN, tailnet, `wss://` público, relay), um ID de dispositivo, uma chave de pareamento e validade de 30 dias. Os navegadores nunca enviam fragmentos de URL ao host.
 
-Cada sessão, direta ou por relay, é criptografada de ponta a ponta entre o celular e o servidor. O relay encaminha registros que não consegue descriptografar, embora veja endereços IP, tamanhos e tempos e possa descartar ou atrasar o tráfego. O servidor e os serviços com que ele conversa ainda veem o seu conteúdo, e a criptografia em trânsito não criptografa os dados armazenados no servidor.
+- **Direta primeiro, relay como alternativa:** o celular escolhe o melhor caminho alcançável. Quando nenhum está acessível, ambos os lados entram em uma sala de **relay** com convite, que encaminha quadros **criptografados de ponta a ponta** (o relay vê IPs, tamanhos e tempos, nunca o texto puro).
+- **Fixação da impressão digital:** o celular confirma e fixa a identidade do servidor no primeiro contato, recusando divergências futuras.
+- **Autenticado não é o mesmo que confiável:**
+  - Toda solicitação ainda verifica a **associação ao espaço de trabalho** e as **permissões de repositório**.
+  - Celulares são um **nível de cliente inferior** — gerenciamento de dispositivos, backups/exportações, SSO, servidores MCP, ambientes, controle de frota e assumir o controle são bloqueados independentemente da função.
+  - O acesso MCP pelo celular é restrito a uma pequena lista de permissões de tickets, agentes e espaços.
+  - **Limites de taxa:** 120 chamadas/min (30 mutações) compartilhadas entre os dispositivos de um usuário. Revogar um dispositivo encerra as sessões ativas em poucos segundos.
+  - Alertas push em segundo plano não carregam nenhum texto de mensagem.
 
-## O link de emparelhamento
+*(Observação: os links de QR do celular e os links `cc_server pair --client-url` para web e desktop têm formatos diferentes e não são intercambiáveis.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Pontes de chat (Slack)
 
-A carga útil viaja no **fragmento** da URL, a parte depois de `#` que os navegadores não enviam ao host da página. Ela carrega o descritor de conexão, um novo id de dispositivo, uma chave de emparelhamento e uma validade. O celular guarda o emparelhamento no dispositivo e remove o fragmento da barra de endereços. O próprio código do app pode ler o fragmento, então use um host de app confiável e trate o link como um segredo.
+A ponte do Slack torna o Slack uma superfície ativa no seu espaço de trabalho sem hospedar um webhook público:
 
-Há dois formatos de link, e eles **não são intercambiáveis**. O QR do celular, em **Configurações → Você → Seus dispositivos**, é o descritor completo acima, para o app Remote. `cc_server pair --client-url` imprime um link mais simples (URL do servidor, id do dispositivo e chave) para os clientes **web** e **desktop**. As duas credenciais expiram após 30 dias, e as políticas, em todo o servidor, de idade do dispositivo e de tempo ocioso podem encerrá-las antes.
+- **Somente saída:** o seu próprio app do Slack usa o **Socket Mode**; o app compartilhado do Control Center encaminha as referências pelo Connect e as consulta por long polling. Nada se conecta ao seu servidor.
+- **Identidade e associação em todo evento:** usuários não vinculados, não membros e funções somente leitura (`viewer`/`guest`) são recusados, com uma explicação dentro da thread. A vinculação acontece por um código único enviado em DM ou por correspondência de e-mail verificada, e nunca substitui a associação ao espaço.
+- **Comandos geram rascunhos, pessoas criam:** `/cc ticket` cria apenas um rascunho privado em Configurações até que o remetente confirme.
+- **Eco e design do cartão:** mensagens recebidas trazem uma marca de proveniência para que não voltem em loop. Um **cartão de tarefa** ativo é atualizado no lugar, acima da resposta (o streaming exige o recurso pago Agents & AI Apps do Slack; caso contrário, as respostas são publicadas por inteiro). As credenciais do bot ficam ao lado do banco de dados do espaço de trabalho (excluídas dos backups do banco de dados).
 
-No primeiro uso, o celular pede que você confirme o servidor e então fixa a impressão digital dele. Um servidor cuja identidade muda depois é recusado; emparelhe de novo por um canal confiável se você realmente o substituiu.
+## Guias relacionados
 
-## O modelo de acesso
+- [App de celular e pareamento de dispositivos](/pt-BR/manual/guias/emparelhar-dispositivo/)
+- [Slack e pontes de chat](/pt-BR/manual/guias/integracao-slack/)
 
-Um dispositivo emparelhado é **autenticado, não confiável**. Várias verificações independentes impedem que um emparelhamento vazado se torne controle total do servidor:
+## Conceitos relacionados
 
-- **A associação é a fronteira.** O emparelhamento prova qual dispositivo é o seu. O que você pode ler ou alterar vem do seu papel no espaço de trabalho que cada requisição nomeia, verificado a cada chamada, e das suas concessões de repositório para qualquer coisa que mostre código. Um dispositivo cujo usuário não é membro é recusado com a mensagem "Não é membro deste espaço de trabalho".
-- **Um celular é um nível mais baixo.** Operações reservadas aos clientes completos são recusadas para um celular, qualquer que seja o papel do usuário: gerenciar dispositivos emparelhados, backups e exportações, single sign-on, servidores MCP, ambientes, controle de processos e frotas, e assumir o controle de um agente em execução.
-- **Poucas ferramentas MCP.** Se o celular chamar ferramentas MCP, apenas uma lista de permissão curta, com ferramentas de tickets, agentes, espaços e mensagens, é oferecida.
-- **Limites de taxa por pessoa.** O tráfego remoto é limitado a 120 chamadas por minuto, 30 delas alterações, compartilhado entre todos os dispositivos de uma pessoa.
-- **Revogação imediata.** Revogar um dispositivo encerra as suas sessões abertas em poucos segundos.
-
-## Atualizações ao vivo
-
-Um celular emparelhado recebe as mesmas atualizações ao vivo que o desktop: novas mensagens de agentes, tickets atribuídos a você, aprovações pendentes. O servidor só encaminha um evento para um espaço de trabalho do qual você é membro. Com as notificações em segundo plano ativadas, o celular também recebe alertas enquanto o app está fechado; elas não trazem o texto das mensagens.
-
-## Veja também
-
-- [Use o Control Center no seu celular](/pt-BR/manual/guias/usar-telefone/)
-- [Emparelhar um dispositivo](/pt-BR/manual/guias/emparelhar-dispositivo/)
-- [Implantação e clientes](/pt-BR/manual/conceitos/implantacao/): onde o celular se situa entre os clientes
-- [Espaços de trabalho e isolamento](/pt-BR/manual/conceitos/espacos-de-trabalho/): o escopo por chamada em que isto se apoia
-- [Multijogador — identidade, associação e presença](/pt-BR/manual/conceitos/multijogador/): papéis, associação e concessões por repo
+- [Arquitetura e implantação](/pt-BR/manual/conceitos/arquitetura/)
+- [Permissões, funções e SSO](/pt-BR/manual/conceitos/autorizacao/)

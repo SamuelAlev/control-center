@@ -67,13 +67,35 @@ class AppLocalizationsEl extends AppLocalizations {
       'Επανεκκινήστε την εφαρμογή ώστε να φορτώσει την τελευταία έκδοση του διακομιστή.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Ενημερώστε τον συνδεδεμένο διακομιστή και επανεκκινήστε τη διεργασία cc_server του.';
+
+  @override
   String get agentActivityWaiting => 'Αναμονή δραστηριότητας…';
 
   @override
   String get created => 'Δημιουργήθηκε';
 
   @override
-  String get dictationStart => 'Έναρξη υπαγόρευσης';
+  String dictationStart(String shortcut) {
+    return 'Έναρξη υπαγόρευσης ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Διακοπή υπαγόρευσης ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Κρατήστε για ομιλία ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Αφήστε για διακοπή';
+
+  @override
+  String get dictationFinalizing => 'Ολοκλήρωση…';
 
   @override
   String get dictationListening => 'Ακρόαση…';
@@ -1715,7 +1737,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Διαγνωστικά κατάρρευσης, σφαλμάτων και απόδοσης αποστέλλονται για τη διόρθωση σφαλμάτων (μόνο εκδόσεις κυκλοφορίας).';
+      'Διαγνωστικά κατάρρευσης, σφαλμάτων και απόδοσης αποστέλλονται για τη διόρθωση σφαλμάτων.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1727,14 +1749,14 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Στείλτε διαγνωστικά κατάρρευσης, σφαλμάτων και απόδοσης ώστε να διορθώνουμε προβλήματα γρηγορότερα (μόνο εκδόσεις κυκλοφορίας). Μπορείτε να το αλλάξετε οποτεδήποτε στις Ρυθμίσεις → Απόρρητο.';
+      'Στείλτε διαγνωστικά κατάρρευσης, σφαλμάτων και απόδοσης ώστε να διορθώνουμε προβλήματα γρηγορότερα. Μπορείτε να το αλλάξετε οποτεδήποτε στις Ρυθμίσεις → Απόρρητο.';
 
   @override
   String get usageAnalyticsTitle => 'Κοινή χρήση αναλυτικών χρήσης';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Όλοι οι πελάτες αυτού του διακομιστή στέλνουν ψευδωνυμοποιημένα συμβάντα χρήσης (οθόνες, ενέργειες, πλήθη), μόνο σε εκδόσεις κυκλοφορίας. Ποτέ ονόματα, περιεχόμενο μηνυμάτων, διαδρομές αρχείων ή διευθύνσεις email.';
+      'Όλοι οι πελάτες αυτού του διακομιστή στέλνουν ψευδωνυμοποιημένα συμβάντα χρήσης (οθόνες, ενέργειες, πλήθη). Ποτέ ονόματα, περιεχόμενο μηνυμάτων, διαδρομές αρχείων ή διευθύνσεις email.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1750,7 +1772,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Στείλτε ψευδωνυμοποιημένα συμβάντα χρήσης από όλους τους πελάτες αυτού του διακομιστή ώστε να βλέπουμε ποιες λειτουργίες βοηθούν (μόνο εκδόσεις κυκλοφορίας). Ποτέ ονόματα, περιεχόμενο μηνυμάτων, διαδρομές αρχείων ή διευθύνσεις email. Μπορείτε να το αλλάξετε οποτεδήποτε στις Ρυθμίσεις → Απόρρητο.';
+      'Στείλτε ψευδωνυμοποιημένα συμβάντα χρήσης από όλους τους πελάτες αυτού του διακομιστή ώστε να βλέπουμε ποιες λειτουργίες βοηθούν. Ποτέ ονόματα, περιεχόμενο μηνυμάτων, διαδρομές αρχείων ή διευθύνσεις email. Μπορείτε να το αλλάξετε οποτεδήποτε στις Ρυθμίσεις → Απόρρητο.';
 
   @override
   String get blocked => 'Αποκλεισμένος';
@@ -12804,7 +12826,16 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'Ο τρέχων cc_server είναι ⁨$serverVersion⁩ ενώ αυτή η εφαρμογή είναι ⁨$appVersion⁩. Επανεκκινήστε την εφαρμογή ώστε να πάρει την πιο πρόσφατη ενσωματωμένη έκδοση διακομιστή· στην ανάπτυξη, ξαναχτίστε την με `dart build cli` στο apps/cc_server.';
+    return 'Ο τρέχων cc_server είναι ⁨$serverVersion⁩ ενώ αυτή η εφαρμογή είναι ⁨$appVersion⁩. Επανεκκινήστε την εφαρμογή ώστε να πάρει την πιο πρόσφατη ενσωματωμένη έκδοση διακομιστή.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'Ο συνδεδεμένος διακομιστής είναι παλαιότερος από αυτή την εφαρμογή';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'Ο συνδεδεμένος cc_server είναι ⁨$serverVersion⁩ ενώ αυτή η εφαρμογή είναι ⁨$appVersion⁩. Ενημερώστε τον διακομιστή και επανεκκινήστε τη διεργασία cc_server του.';
   }
 
   @override
@@ -17171,6 +17202,73 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Ενεργοποιήστε το εικονίδιο στην περιοχή ειδοποιήσεων, ώστε το Control Center να συνεχίζει να εκτελείται με κλειστό το παράθυρο.';
+
+  @override
+  String get desktopSectionDictation => 'Υπαγόρευση οπουδήποτε';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Συντόμευση';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Πατήστε το σε οποιαδήποτε εφαρμογή για έναρξη υπαγόρευσης και ξανά για εισαγωγή του κειμένου εκεί όπου βρίσκεται ο δρομέας.';
+
+  @override
+  String get desktopDictationRecord => 'Εγγραφή συντόμευσης';
+
+  @override
+  String get desktopDictationRecording => 'Πατήστε μια συντόμευση…';
+
+  @override
+  String get desktopDictationClear => 'Κατάργηση συντόμευσης';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Συνδυάστε πλήκτρο τροποποίησης με γράμμα, ψηφίο ή Διάστημα, ή χρησιμοποιήστε πλήκτρο λειτουργίας.';
+
+  @override
+  String get desktopDictationReserved =>
+      'Το σύστημα ή οι περισσότερες εφαρμογές χρησιμοποιούν ήδη αυτόν τον συνδυασμό. Επιλέξτε έναν άλλο.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Αυτό το σύστημα δεν επιτρέπει στις εφαρμογές να διατηρούν συντόμευση όταν μια άλλη εφαρμογή είναι μπροστά.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Να επιτρέπεται στο Control Center η πληκτρολόγηση σε άλλες εφαρμογές';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'Το macOS ζητά την άδεια Προσβασιμότητα προτού μια εφαρμογή μπορέσει να πληκτρολογήσει σε άλλη. Χωρίς αυτήν, το υπαγορευμένο κείμενο αντιγράφεται και η επικόλλησή του γίνεται χειροκίνητα.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Αίτημα άδειας';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'Σε αυτό το σύστημα, το υπαγορευμένο κείμενο αντιγράφεται στο πρόχειρο για επικόλληση.';
+
+  @override
+  String get dictationHudInserted => 'Εισήχθη';
+
+  @override
+  String get dictationHudCopied =>
+      'Αντιγράφηκε. Επικολλήστε το όπου το χρειάζεστε.';
+
+  @override
+  String get dictationHudNothingHeard => 'Δεν ακούστηκε τίποτα';
+
+  @override
+  String get dictationHudCancel => 'Ακύρωση υπαγόρευσης';
+
+  @override
+  String get dictationHudStop => 'Διακοπή και εισαγωγή';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return 'Το $shortcut χρησιμοποιείται ήδη από άλλη εφαρμογή ή από το σύστημα. Εγγραφή άλλης συντόμευσης.';
+  }
 
   @override
   String get desktopSectionLogin => 'Εκκίνηση';
@@ -22707,7 +22805,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22802,6 +22900,59 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentCanvasToolLaser => 'Δείκτης λέιζερ';
 
   @override
+  String get documentCanvasToolFill => 'Γέμισμα';
+
+  @override
+  String get documentCanvasToolEmbed => 'Ενσωμάτωση';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return 'Το $name είναι πολύ μεγάλο. Ο καμβάς δέχεται αρχεία έως $megabytes MB.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Μεταφόρτωση $count αρχείων',
+      one: 'Μεταφόρτωση $count αρχείου',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Μεταφορτώθηκαν $count αρχεία',
+      one: 'Μεταφορτώθηκε $count αρχείο',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent από $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'Σε αναμονή';
+
+  @override
+  String get documentCanvasUploadPaused => 'Σε παύση';
+
+  @override
+  String get documentCanvasUploadPause => 'Παύση μεταφόρτωσης';
+
+  @override
+  String get documentCanvasUploadResume => 'Συνέχιση μεταφόρτωσης';
+
+  @override
+  String get documentCanvasUploadCancel => 'Ακύρωση μεταφόρτωσης';
+
+  @override
   String get documentCanvasToolLock =>
       'Διατήρηση ενεργού εργαλείου μετά το σχέδιο';
 
@@ -22866,9 +23017,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentCanvasLink => 'Σύνδεσμος';
 
   @override
-  String get documentCanvasEditPoints => 'Επεξεργασία σημείων';
-
-  @override
   String get documentCanvasLock => 'Κλείδωμα';
 
   @override
@@ -22887,19 +23035,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentCanvasOpacity => 'Αδιαφάνεια';
 
   @override
-  String get documentCanvasFill => 'Γέμισμα';
-
-  @override
   String get documentCanvasSolid => 'Συμπαγής';
-
-  @override
-  String get documentCanvasFillHachure => 'Γραμμοσκίαση';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Διασταυρούμενη γραμμοσκίαση';
-
-  @override
-  String get documentCanvasFillZigzag => 'Ζιγκ-ζαγκ';
 
   @override
   String get documentCanvasStrokeWidth => 'Πάχος γραμμής';
@@ -22926,18 +23062,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Εστιγμένη';
 
   @override
-  String get documentCanvasSloppiness => 'Χειρογραφία';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Αρχιτέκτονας';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Καλλιτέχνης';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Σκιτσογράφος';
-
-  @override
   String get documentCanvasEdges => 'Γωνίες';
 
   @override
@@ -22947,16 +23071,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentCanvasRound => 'Στρογγυλές';
 
   @override
-  String get documentCanvasBreakPolygon => 'Άνοιγμα πολυγώνου';
-
-  @override
   String get documentCanvasArrowType => 'Τύπος βέλους';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Αιχμηρός αγκώνας';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Στρογγυλός αγκώνας';
 
   @override
   String get documentCanvasArrowheadStart => 'Αρχική άκρη βέλους';
@@ -22977,32 +23095,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Τρίγωνο';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Τρίγωνο περίγραμμα';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Κύκλος';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Κύκλος περίγραμμα';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Ρόμβος περίγραμμα';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Πόδι κόρακα: ένα';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Πόδι κόρακα: πολλά';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Πόδι κόρακα: ένα ή πολλά';
-
-  @override
   String get documentCanvasFont => 'Γραμματοσειρά';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Χειρόγραφη';
 
   @override
   String get documentCanvasFontNormal => 'Κανονική';
@@ -23035,20 +23128,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'Στοίχιση στη μέση';
 
   @override
-  String get documentCanvasLinkToElement => 'Σύνδεση με στοιχείο';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Κάντε κλικ σε ένα στοιχείο για σύνδεση';
-
-  @override
-  String get documentCanvasLinkedElement => 'Άλλο στοιχείο σε αυτόν τον καμβά';
-
-  @override
   String get documentCanvasLinkEdit => 'Επεξεργασία συνδέσμου';
-
-  @override
-  String get documentCanvasLinkRemove => 'Αφαίρεση συνδέσμου';
 
   @override
   String get documentCanvasFindHint => 'Αναζήτηση στον καμβά';

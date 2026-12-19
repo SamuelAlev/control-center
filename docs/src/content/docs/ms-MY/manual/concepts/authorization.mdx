@@ -1,145 +1,58 @@
 ---
-title: Kebenaran — siapa boleh buat apa, dan bagaimana anda membuktikannya
-description: Peranan, pemberian repositori dan perkongsian bagi setiap objek yang menjadi asas keputusan akses Control Center, tempat pemilik pelayan di atasnya, dan jejak audit tempat setiap keputusan dicatatkan.
+title: Kebenaran, peranan, dan SSO
+description: Cara peranan ruang kerja, geran repositori, perkongsian objek, sempadan pemilik pelayan, penetapan subjek SSO, dan jejak audit berfungsi bersama.
 slug: ms-MY/manual-pengguna/konsep/kebenaran
-sourceHash: 6a2fd1c35ebd4f883ff22cb67dccd37e9e36058c
+sourceHash: 208d76b6c94b60584a7b746a57340991686c391e
 ---
 
-Control Center menjawab dua soalan kebenaran, dan kedua-duanya memang
-berbeza. **"Bolehkah orang ini memanggil operasi ini?"** adalah tentang
-manusia, peranan dan repositori. **"Bolehkah ejen ini menyebabkan kesan
-ini?"** adalah tentang tindakan, argumen dan julat kesan — yang itu
-[Guardrail](/ms-MY/manual-pengguna/konsep/guardrail/).
+Control Center memisahkan dua soalan: **"Bolehkah orang ini melakukan ini?"** (halaman ini) dan **"Bolehkah ejen ini menyebabkan kesan ini?"** ([Kotak pasir dan guardrail](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)). Setiap semakan dijalankan pada pelayan; klien hanya menyembunyikan butang yang tidak tersedia.
 
-Halaman ini menjawab soalan pertama, serta rekod yang ditinggalkan oleh kedua-duanya. Setiap keputusan dibuat pada pelayan; klien hanya menyembunyikan kawalan yang akan ditolak.
+## Peranan ruang kerja dan peranan tersuai
 
-## Peranan
-
-Lima peranan terbina dalam, **Pemilik, Pentadbir, Ahli, Pemapar, Tetamu**, menetapkan apa yang boleh dilakukan oleh seseorang dalam ruang kerja (lihat [Urus ahli](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/#tukar-peranan-atau-akses-repositori)). Pemilikan ialah satu tempat bagi setiap ruang kerja, diserahkan secara eksplisit melalui **Pindahkan pemilikan**; penyahperuntukan single sign-on menolak pemilik ruang kerja, jadi pindahkan dahulu.
-
-**Peranan tersuai hanya mengurangkan.** Peranan tersuai menamakan praset asas (`admin`, `member`, `viewer` atau `guest` — tidak pernah `owner`) dan satu set kebenaran yang DIBUANG daripadanya — "admin, tetapi tidak boleh mengurus ahli". Ia tidak boleh memberikan lebih daripada asasnya. Aplikasi ini belum mempunyai penyunting untuk peranan tersuai. Peranan dicipta melalui operasi pelayan `roles.upsert`, dan senarai ahli kemudian boleh menugaskannya.
-
-Di bawah peranan terletak **pemberian setiap repositori** (`none` / `read` /
-`review` / `write`, lihat [Mengubah kod memerlukan geran tulis](#mengubah-kod-memerlukan-geran-tulis)):
-keahlian ruang kerja tidak pernah secara senyap memberi
-keistimewaan melebihi hos kod. Setiap permukaan yang mendedahkan kod
-menyemaknya — termasuk yang mencapai kod secara menyamping, seperti terminal
-atau sesi editor yang dibuka pada worktree sesuatu ruang.
+Lima peranan terbina mentadbir setiap ruang kerja: **pemilik** (satu tempat duduk, pemindahan eksplisit), **admin**, **ahli**, **pemapar**, dan **tetamu**. Peranan tersuai (dicipta melalui `roles.upsert`) ialah **subtraktif** — ia bermula daripada pratetap asas (`admin`, `member`, `viewer`, atau `guest`) dan membuang kebenaran, tidak sekali-kali menambahnya.
 
 ## Kod mengikut forge
 
-Geran sahaja tidak membuka kod sesebuah repositori. Untuk melihat failnya, diff atau hasil
-carian, atau untuk membuka terminal ke atasnya, ahli memerlukan geran Control Center **dan**
-log masuk forge mereka sendiri mesti boleh membaca repositori itu. Admin ruang kerja tidak
-dikecualikan; pemilik pelayan dikecualikan, kerana checkout itu berada pada mesin mereka.
-Repositori tanpa remote forge hanya memerlukan geran.
+Keahlian sahaja tidak sekali-kali mendedahkan kod:
 
-- Apabila admin memberikan repositori kepada seseorang yang akaun forgenya tidak boleh
-  membacanya, geran itu disimpan dan admin melihat amaran.
-- Apabila forge tidak dapat dihubungi untuk menyemak, jawapannya ialah tidak, bukan tekaan:
-  orang itu melihat "Tidak dapat mengesahkan akses GitHub anda. Cuba lagi." (dengan nama forge
-  mereka) dan mencuba semula kemudian.
-- Permintaan tarik dan segala yang dibuat daripadanya mengikut peraturan yang sama.
+- **Akses baca** memerlukan geran repositori Control Center (`read` / `review` / `write`) **dan** akses baca melalui log masuk forge ahli itu sendiri (admin juga; hanya pemilik pelayan dikecualikan). Jika forge tidak boleh dicapai, akses ditutup (gagal tertutup).
+- **Semakan** menambah kelulusan/semakan PR; **Tulis** menambah penyuntingan fail, penyegerakan kepala PR, mengkomit, menolak, timbunan PR, dan memacu larian ejen yang mengubah keadaan.
+- **Ruang mengikut repositorinya:** ruang (dan mesej, log, hasil carian, pemberitahuan, dan stesen) hanya kelihatan kepada ahli yang boleh membaca setiap repositori yang dilampirkan padanya. Ruang tanpa repositori dibuka kepada seluruh ruang kerja.
 
-### Mengubah kod memerlukan geran tulis
+## Perkongsian pada tahap objek
 
-Geran repositori mempunyai tiga tahap, dan setiap satu merangkumi tahap sebelumnya:
-
-- **read**: lihat fail, diff dan hasil carian repositori, dengan syarat log masuk forge anda
-  sendiri juga boleh membacanya.
-- **review**: baca, serta meluluskan, meminta perubahan dan tindakan semakan lain pada PR-nya.
-- **write**: semakan, serta mengubah kod dan memacu larian ejen yang menulis kepada repositori.
-  Mengubah kod meliputi menyimpan atau membatalkan fail dalam editor, menyegerakkan worktree
-  ke kepala PR, commit dan push, menerbitkan cawangan, serta tindakan timbunan yang memotong,
-  menyemak atau menerbitkan sebahagian.
-
-Setiap push yang dibuat untuk seseorang, sama ada oleh mereka sendiri atau oleh larian ejen yang mereka minta, menyemak geran tulis mereka pada repositori itu pada masa push dibuat, di GitHub, GitLab dan Bitbucket sama sahaja. Menerbitkan timbunan menyemak setiap repositori dalam timbunan itu sebelum ia men-push mana-mana daripadanya.
-
-Penolakan menamakan geran yang tiada. Tanpa akses baca, apl berkata "Anda tidak mempunyai akses
-baca untuk repositori ini. Admin ruang kerja boleh memberikannya." Dengan baca tetapi bukan tulis,
-ia berkata "Anda boleh membaca repositori ini tetapi tidak boleh mengubahnya. Admin ruang kerja boleh memberikan akses tulis."
-
-### Ruang mengikut repositorinya
-
-Apa yang ejen tulis tentang kod turut mengikut kod. Kandungan sesuatu ruang (mesej, transkrip
-dan output alatnya, hasil carian, log larian, todo, aktiviti dan pemberitahuan) membawa kod
-repositori yang diusahakannya, jadi ruang hanya dibuka untuk ahli yang memegang geran baca ke
-atas setiap repositori yang digunakan ruang itu, dan yang log masuk forge sendirinya boleh
-membacanya. Itu ialah repositori yang dipilih untuknya, atau semua repositori ruang kerja apabila
-tiada pilihan direkodkan untuk ruang itu. Ruang yang dicipta tanpa repositori terbuka kepada
-setiap ahli.
-
-Ruang yang seseorang tidak boleh buka tidak disenaraikan untuk mereka di mana-mana, termasuk
-carian, log larian, todo, aktiviti dan pemberitahuan. Admin ruang kerja memegang setiap geran
-tetapi tidak dikecualikan daripada separuh forge; pemilik pelayan dikecualikan.
-
-Untuk perbualan yang semua orang patut boleh baca, cipta ruang tanpa repositori, atau hanya
-dengan repositori yang semua orang boleh baca.
-
-## Berkongsi dokumen, folder dan ruang
-
-Sesetengah perkara dikongsi satu demi satu, dengan peranan pada objek tunggal itu:
-
-- **Dokumen** adalah peribadi kepada pencipta sehingga dikongsi. **Pemapar** membaca, **Editor** juga mengubah, **Pemilik** juga berkongsi dan memadam. Dokumen boleh dikongsi dengan orang, ejen, pasukan atau setiap ahli ruang kerja.
-- **Folder bar sisi** adalah peribadi kepada pencipta sehingga dikongsi dengan orang atau seluruh ruang kerja, dengan tiga peranan yang sama. Peranan folder diwarisi ke bawah ke ruang yang disimpan di dalamnya (lihat [Kongsi folder](/ms-MY/manual-pengguna/panduan-cara/ruang/#kongsi-folder)).
-- **Ruang peribadi** hanya dibuka kepada orang yang ditempatkan di dalamnya. Pemiliknya menempatkan orang lain dan memadamkannya. Pentadbir ruang kerja boleh menyerahkan atau memadamkannya, tetapi tidak boleh membacanya.
-
-Perkongsian tidak sekali-kali menggantikan bahagian repositori: ruang dengan repositori masih memerlukan pemberian pembaca dan akses forge membaca pada setiap satunya. Apabila seorang ahli dibuang, pentadbir menamakan siapa yang mengambil alih dokumen yang hanya dimiliki olehnya.
+- **Dokumen & folder bar sisi:** persendirian sehingga dikongsi sebagai **Pemapar**, **Editor**, atau **Pemilik** (peranan folder dilata ke ruang yang difailkan, walaupun akses repositori tetap terpakai).
+- **Ruang persendirian:** dibuka hanya kepada ahli yang mempunyai tempat duduk. Admin ruang kerja boleh menugaskan semula atau memadamkannya, tetapi tidak sekali-kali membacanya.
 
 ## Pemilik pelayan
 
-Orang yang menyediakan pelayan ialah **pemiliknya**. Pelayan merekodkan mereka sekali, pada
-permulaan pertama, dan tiada apa yang dihantar melalui rangkaian mengubahnya. Admin ruang kerja,
-atau pemilik ruang kerja, bukan pemilik pelayan: sesiapa boleh diberi ruang kerja, tetapi mesin
-pelayan hanya mempunyai satu pemilik.
+**pemilik pelayan** direkodkan sekali pada but pertama dan mewakili kawalan ke atas mesin hos — admin ruang kerja atau pemilik ruang kerja ialah *bukan* pemilik pelayan. Hanya pemilik pelayan boleh:
 
-**Tiada apa-apa berjalan pada mesin pelayan sendiri di luar sandbox melainkan pemilik pelayan
-memulakannya atau meluluskan jenis pelaksanaan hos itu.** Secara konkrit, hanya pemilik pelayan
-boleh:
+- Mencipta ruang kerja, menjalankan shell hos, membuka editor kod terbenam/asli, atau menyemak imbas folder di luar storan ruang kerja.
+- Simpan/luluskan persekitaran pelaksanaan hos atau jalankan ejen pada pelayan tanpa kotak pasir (`--sandbox off`).
+- Tambah pelayan MCP peribadi berasaskan arahan atau luluskan pelayan MCP ruang kerja berasaskan arahan/rangkaian persendirian.
+- Sahkan alamat e-mel untuk padanan SSO, urus SSO/pembekal/token MCP/Connect di peringkat pemasangan dan sandaran pemasangan penuh, serta lihat dan hentikan semua proses ejen yang sedang berjalan.
 
-- Mencipta ruang kerja. Orang lain melihat skrin yang meminta mereka supaya pemilik mencipta
-  satu atau admin ruang kerja menjemput mereka.
-- Membuka shell hos dalam terminal yang dihoskan pada pelayan. Orang lain mendapat terminal
-  yang dikotak pasir, dengan had ejen, dalam direktori ruang kerja itu sendiri.
-- Membuka editor kod terbenam. Ia berjalan sebagai pengguna pelayan itu sendiri, dengan terminal,
-  tugas dan sambungannya.
-- Membuka PR atau worktree perbualan dalam editor natif. Editor itu dimulakan pada skrin pelayan
-  sendiri, sebagai pengguna pelayan.
-- Simpan atau luluskan definisi [persekitaran](/ms-MY/manual-pengguna/rujukan/persekitaran/#siapa-boleh-menyimpan-definisi) yang menjalankan apa-apa pada hos: penempatan hos, semakan yang menjalankan arahan, atau tugas peruntukan atau arkib.
-- Menjalankan ejen pada pelayan yang mesinnya tiada sandbox. Larian orang lain ditolak di sana,
-  melainkan pemilik memulakan pelayan dengan `--sandbox off`, yang menjalankan ejen setiap ahli
-  tanpa sekatan (lihat [Ejen pada hos tanpa sandbox](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/#ejen-pada-hos-tanpa-kotak-pasir)).
-- Memautkan checkout repositori yang berada di luar storan ruang kerja itu sendiri, mengesahkan
-  satu yang dipautkan sebelum peraturan itu, dan melayari folder pelayan apabila menambah
-  repositori (lihat [Tambah repositori](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/)).
-- Melihat dan menghentikan setiap proses ejen yang berjalan pada pelayan. Orang lain hanya melihat
-  dan menghentikan larian ejen langsung dalam ruang kerja yang mereka ahli.
-- Tambah pelayan MCP sendiri yang menjalankan arahan pada mesin pelayan. Pelayan sendiri ahli lain dicapai melalui URL (lihat [Pelayan sendiri](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/#pelayan-sendiri)).
-- Meluluskan pelayan MCP ruang kerja yang menjalankan arahan pada mesin pelayan atau mencapai rangkaian peribadinya (lihat [Pelayan ruang kerja](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/#pelayan-ruang-kerja)).
-- Mengesahkan alamat e-mel seseorang, supaya log masuk tunggal boleh memadankannya (lihat
-  [Sambung penyedia OpenID Connect](/ms-MY/manual-pengguna/panduan-cara/sso-oidc/#bagaimana-log-masuk-memadankan-akaun-sedia-ada)).
-- Tukar tetapan seluruh pemasangan: SSO, kelayakan penyedia, endpoint MCP dan tokennya, pengurusan model, Connect, dan sandaran seluruh pemasangan.
+## Log masuk tunggal (SAML 2.0 & OIDC)
 
-## Jejak audit
+Kedua-dua protokol berjalan **diperantarakan pelayar** (IdP tidak perlu mencapai pelayan anda; hanya panggilan SCIM masuk) dan mengeluarkan kelayakan peranti piawai:
 
-Setiap keputusan garis panduan, **dibenarkan dan ditolak**, ditambahkan ke jejak audit kebenaran berhash-berantai bagi setiap ruang kerja, dipaparkan sebagai **Jejak audit kebenaran** di bawah **Tetapan → Ruang kerja → Kebenaran ejen**. Setiap entri merekodkan siapa yang bertindak, orang yang ia bertindak bagi, tindakan, keputusan dan **peraturan yang membuat keputusan**, supaya ia menjawab “apa yang sebenarnya dilakukan oleh ejen ini, dan siapa yang membenarkannya?”, bukan hanya “apa yang kami sekat?”.
+- **Pengesahan:** SAML mengesahkan tandatangan IdP, audiens, destinasi, tetingkap kesahan, dan perlindungan main semula (respons dimulakan IdP yang tidak diminta dimatikan secara lalai). OIDC mengambil tuntutan terus daripada titik akhir token melalui TLS.
+- **Penetapan subjek:** log masuk pertama menetapkan identiti yang tidak berubah (`issuer` + NameID / `sub`). Log masuk seterusnya dengan e-mel yang dikitar semula daripada subjek lain ditolak. Akaun sedia ada hanya dipadankan apabila *kedua-dua* IdP dan Control Center mengesahkan e-mel.
+- **SCIM & pemetaan kumpulan:** pemetaan kumpulan-ke-peranan dijalankan semasa log masuk (SSO tidak sekali-kali boleh memberi `owner`). Penyahperuntukan SCIM membatalkan semua sesi serta-merta, membuang keahlian, dan menandakan akaun sebagai dinyahaktifkan (menolak pemilik ruang kerja).
 
-Entri dirantai: hash setiap entri merangkumi hash entri sebelumnya, jadi mengedit, memadam atau menyusun semula mana-mana baris memecahkan setiap hash selepasnya. **Sahkan rantai** mengira semula keseluruhan rantaian itu dan menamakan pautan pertama yang tidak bertahan.
+## Dua jejak audit kalis gangguan
 
-Jejak disimpan selama 180 hari. Entri lama digantikan oleh satu checkpoint yang membawa hash entri terakhir yang dibuang, supaya baki yang tinggal masih boleh disahkan.
-
-### Log audit
-
-**Tetapan → Pelayan → Log audit** menjawab soalan yang berbeza: siapa yang menukar apa, di mana, dan bagaimana ia berakhir. Ia membaca dua jejak dalam satu jadual. Pemilik pelayan melihat operasi pelayan sendiri (tetapan pelayan, SSO, sandaran dan sebagainya), direkodkan dengan nama argumennya tetapi tidak sekali-kali nilainya. Setiap pentadbir ruang kerja melihat aktiviti setiap ruang kerja yang mereka urus. Tapis mengikut **Pelaku**, **Ruang kerja**, **Hasil** (**Berjaya**, **Ditolak**, **Gagal**) dan **Masa**, atau cari; penolakan muncul sebagai **Ditolak**. Halaman ini hanya dipaparkan kepada pemilik pelayan dan pentadbir ruang kerja.
-
-## Konsep berkaitan
-
-- [Garis panduan](/ms-MY/manual-pengguna/konsep/guardrail/): apa yang boleh dilakukan oleh ejen, dan peraturan di sebalik setiap keputusan
-- [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/): apa yang memegang larian ejen pada mesin pelayan
-- [Ruang kerja](/ms-MY/manual-pengguna/konsep/ruang-kerja/): sempadan tempat setiap peranan dan pemberian hidup
+- **Jejak audit kebenaran (** Tetapan → Ruang kerja → Kebenaran ejen **):** log berantai hash bagi setiap keputusan guardrail (benar dan tolak) yang memaparkan pelaku, tindakan, keputusan, dan peraturan yang membuat keputusan. **Sahkan rantai** mengesan sebarang suntingan/pemadaman; disimpan selama **180 hari** dengan hash titik semak.
+- **Log audit (** Tetapan → Pelayan → Log audit **):** pemilik pelayan melihat operasi pelayan (nama argumen sahaja, tiada nilai); admin ruang kerja melihat aktiviti ruang kerja. Tapis mengikut **Pelaku**, **Ruang kerja**, **Hasil**, dan **Masa**.
 
 ## Panduan berkaitan
 
-- [Urus ahli](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/): peranan dan akses repositori
-- [Tulis dokumen dan kanvas](/ms-MY/manual-pengguna/panduan-cara/dokumen/#kongsi-dokumen): kongsi dokumen
-- [Konfigurasikan guardrail](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/)
+- [Ahli dan akses ruang kerja](/ms-MY/manual-pengguna/panduan-cara/urus-ahli/)
+- [Log masuk tunggal (SSO & SCIM)](/ms-MY/manual-pengguna/panduan-cara/sso-oidc/)
+- [Guardrail dan dasar kotak pasir](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/)
+
+## Konsep berkaitan
+
+- [Ruang kerja dan berbilang pemain](/ms-MY/manual-pengguna/konsep/ruang-kerja/)
+- [Kotak pasir dan guardrail](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)

@@ -1,45 +1,24 @@
 ---
-title: Utiliser le serveur MCP
-description: Pointez un client MCP externe vers le serveur d’outils de Control Center, envoyez son jeton porteur et donnez à vos agents les outils d’autres serveurs MCP.
+title: Connecter des clients et des serveurs MCP
+description: Exposez les outils de Control Center via MCP aux éditeurs et aux CLI externes, et branchez à vos agents des serveurs MCP externes, d'espace de travail ou personnels.
 slug: fr-CA/manuel/guides/serveur-mcp
-sourceHash: 08b563a4103a7cb452769af2cdf0515f7aba1fdd
+sourceHash: ce64499cb7d1b18f1096c9a4b7eceb5206f2634b
 ---
 
-Ce guide vous montre comment connecter un client MCP externe (Claude Code, un éditeur, MCP Inspector) au serveur d’outils propre à Control Center, et comment connecter d’autres serveurs MCP dont vos agents reçoivent les outils.
+Control Center fonctionne des **deux côtés** de MCP : il sert son propre registre d'outils aux clients externes (comme Claude Code ou des éditeurs), et il se connecte à des serveurs MCP tiers pour que vos agents puissent utiliser leurs outils.
 
-## Trouver le point de terminaison
+Configurez les deux sous **Paramètres → Serveur → Serveurs MCP**.
 
-La surface MCP partage l’écouteur principal de `cc_server`. Il n’y a pas de port
-MCP distinct.
+## Exposer Control Center aux clients MCP externes
 
-| Point de terminaison | Méthode | Objet                                                    |
-| -------- | -------- | -------------------------------------------------------- |
-| `/mcp`               | `POST`  | Transport HTTP streamable — c’est ce que parle un client |
-| `/mcp`               | `DELETE` | Terminer une session                                     |
-| `/sse`               | `GET`   | Flux de notifications envoyées par le serveur            |
+Le point d'accès MCP partage le port principal de `cc_server` (par défaut `9030`, lié à la boucle locale sauf démarrage avec `--bind any`) :
 
-Une installation locale par défaut se trouve donc à
-`http://127.0.0.1:9030/mcp`.
+- `POST /mcp` (HTTP en flux continu) / `DELETE /mcp` (fin de session)
+- `GET /sse` (notifications envoyées par le serveur)
 
-1. Allez dans **Paramètres → Serveur → Serveurs MCP**
-2. Lisez la carte **Serveur MCP** — elle indique s’il est en cours ou arrêté,
-   ainsi que le port sur lequel il écoute
-
-La surface est activée par défaut. Seul le propriétaire du serveur voit le jeton et peut démarrer ou arrêter le point de terminaison.
-
-Le serveur se lie à la boucle locale par défaut, donc le point de terminaison n’est joignable que depuis la machine sur laquelle `cc_server` s’exécute, à moins de l’avoir démarré avec `--bind any`. Envoyez alors le jeton depuis l’autre machine, en adressant le serveur par son nom d’hôte public.
-
-## Obtenir le jeton
-
-Chaque requête doit envoyer le jeton MCP du serveur, depuis n’importe quelle machine, y compris la boucle locale. Le serveur le crée la première fois qu’il démarre, et il ne peut pas être désactivé.
-
-1. Dans **Paramètres → Serveur → Serveurs MCP**, trouvez la ligne **Jeton d'authentification**
-2. Appuyez sur **Afficher le jeton** et copiez-le
-3. Pour le remplacer, appuyez sur **Renouveler le jeton**. Chaque client qui utilise encore l’ancien est refusé tant que vous ne lui avez pas donné le nouveau
-
-## Connecter un client
-
-Pointez votre client vers le point de terminaison HTTP streamable et envoyez le jeton sous la forme `Authorization: Bearer <token>` dans chaque requête, `GET /sse` compris. Un jeton dans l’URL n’est pas accepté.
+1. Ouvrez **Paramètres → Serveur → Serveurs MCP** et vérifiez que **un serveur MCP** est en cours d'exécution.
+2. En tant que **propriétaire du serveur**, cliquez sur **Afficher le jeton** sous **Jeton d'authentification** et copiez-le (**Renouveler le jeton** invalide les anciens clients).
+3. Ajoutez-le à votre client avec `Authorization: Bearer <token>` (les jetons dans les URL sont refusés) :
 
 ```json
 {
@@ -53,105 +32,30 @@ Pointez votre client vers le point de terminaison HTTP streamable et envoyez le 
 }
 ```
 
-Pour une exécution Claude Code non interactive, transmettez la configuration explicitement :
+Pour Claude Code : `claude --mcp-config /path/to/mcp.json --strict-mcp-config`.
 
-```bash
-claude --mcp-config /path/to/mcp.json --strict-mcp-config
-```
+Chaque outil limité à un espace de travail exige `workspace_id` (provenant de `/workspaces/<workspace_id>/…`). Le point d'accès refuse les requêtes de navigateur inter-origines (`403`), les en-têtes `Host` inconnus (`403`), les corps `POST` qui ne sont pas du JSON (`415`) et les jetons absents ou invalides (`401`). Le filtrage par mode et les garde-fous s'appliquent normalement ; sous **Approbation des outils**, le propriétaire du serveur choisit **Toujours demander**, **Approuver les écritures** ou **Tout approuver**.
 
-Point de contrôle : demandez au client de lister ses outils. Vous devriez voir les outils de Control Center pour les tickets, les espaces, la mémoire, le graphe de code et la révision.
+## Connecter des serveurs MCP externes pour vos agents
 
-Avant même d’examiner le jeton, le point de terminaison refuse tout ce qu’une page web pourrait avoir envoyé :
+Les outils des serveurs connectés apparaissent pour le harnais intégré et pour Claude Code sous la forme `mcp__<name>__<tool>` (avec les mêmes garde-fous et approbations). Ils ne sont jamais exposés au jeton MCP externe ni aux appareils associés.
 
-| Requête | Réponse |
-| ----------------------------------------------------------------------- | ------ |
-| Un en-tête `Origin` qui n’est pas une page de cette machine (`http://localhost`, `http://127.0.0.1` ou `http://[::1]`, tout port) | `403`, « Les requêtes inter-origines ne sont pas acceptées » |
-| Un en-tête `Host` qui n’est ni l’adresse et le port de boucle locale de cet écouteur ni le nom d’hôte public du serveur | `403`, « Hôte inconnu » |
-| Un `POST` dont le corps n’est pas `application/json` | `415` |
-| Aucun jeton, ou un jeton erroné | `401` |
+- **Serveurs MCP de l'espace de travail (administrateurs) :** partagés par toutes les exécutions d'agents de cet espace de travail.
+- **Vos serveurs MCP (tout membre) :** privés pour vous dans cet espace de travail ; seules les exécutions que vous lancez les reçoivent (ils ont priorité sur un serveur de l'espace de travail portant le même nom).
 
-## Limiter chaque appel à un espace de travail
-
-Chaque outil qui touche des données propres à un espace de travail exige `workspace_id` ; un appel sans cet identifiant est refusé :
-
-```json
-{
-  "workspace_id": "acme",
-  "title": "Fix login bug",
-  "priority": "high"
-}
-```
-
-L’identifiant est celui de l’URL de votre navigateur ou de l’application : `/workspaces/<workspace_id>/…`. Les seules exceptions sont les outils qui couvrent plusieurs espaces de travail, comme `list_workspaces` et les outils de fil de nouvelles, qui agissent sur les fils du propriétaire du serveur. Les outils propres à un dépôt vérifient aussi que le dépôt est lié à cet espace de travail.
-
-## Savoir ce que la surface refusera
-
-- **Filtrage par mode.** Un appel qui nomme une conversation est vérifié selon le [mode](/fr-CA/manuel/concepts/modes/) de cette conversation. Un agent ne peut pas échapper à son mode en omettant la conversation : le mode est retrouvé à partir de son exécution active.
-- **Garde-fous et confirmation.** Les outils qui modifient des données passent par la même [politique d’actions](/fr-CA/manuel/guides/configurer-garde-fous/) que le reste du produit, et certains demandent confirmation à une personne avant de s’exécuter.
-- **Approbation des outils.** Le propriétaire du serveur choisit, sous **Approbation des outils** sur la même page, quels appels des outils propres à Control Center, passant par ce point de terminaison ou par ses agents, s’exécutent sans demande : **Toujours demander**, **Approuver les écritures** ou **Tout approuver**. Les lectures sont toujours autorisées. Les serveurs MCP à l’intérieur d’une exécution suivent la politique d’actions de cette exécution.
-
-`tools/list` annonce l’ensemble du catalogue. Voir [Outils MCP](/fr-CA/manuel/reference/outils-mcp/).
-
-## Serveurs MCP utilisés par vos agents
-
-L’autre sens, soit les serveurs MCP que Control Center se connecte et remet aux agents qu’il exécute, se configure sous **Paramètres → Serveur → Serveurs MCP**, à deux niveaux : pour tout l’espace de travail, ou pour vous. Dans les deux cas, Control Center se connecte au serveur lui-même et transmet ses outils à l’exécution ; le harnais intégré et Claude Code reçoivent donc les mêmes outils et les mêmes demandes d’approbation. Les outils apparaissent sous la forme `mcp__<name>__<tool>`.
-
-### Serveurs de l’espace de travail
-
-Les administrateurs de l’espace de travail les ajoutent sous **Serveurs MCP de l'espace de travail**. Chaque exécution d’agent de l’espace de travail reçoit leurs outils; celles des autres espaces de travail n’en reçoivent pas.
-
-1. Sélectionnez **Ajouter un serveur** et donnez-lui un nom court : lettres, chiffres, `-` et `_`, jusqu’à 24 caractères.
-2. Choisissez le **Type de transport** :
-   - **Commande :** un exécutable et ses arguments, ainsi que les variables d’environnement dont il a besoin.
-   - **HTTP** ou **SSE :** l’URL, ainsi que les en-têtes requis, comme `Authorization: Bearer …`.
-3. Enregistrez. Point de contrôle : le serveur affiche **Connecté** avec un nombre d’outils.
-
-Les valeurs des variables d’environnement et des en-têtes sont conservées comme secrets et ne sont jamais réaffichées. Pour modifier une valeur, remplacez-la; pour la supprimer, retirez son nom.
-
-Une commande s’exécute sur la machine du serveur, sous l’utilisateur du serveur; elle ne démarre donc qu’après l’approbation du propriétaire du serveur. D’ici là, elle affiche **En attente d'approbation**. Un serveur défini par URL fonctionne tout de suite, mais il ne peut joindre que des adresses publiques tant que le propriétaire du serveur ne l’a pas approuvé, ce qui permet aussi `localhost` et les réseaux privés. Lorsque le propriétaire du serveur enregistre un serveur, cela vaut approbation. Si quelqu’un d’autre modifie la façon dont un serveur démarre ou l’adresse à laquelle il se connecte, une nouvelle approbation est requise. Activer ou désactiver un serveur conserve son approbation.
-
-### Vos propres serveurs
-
-Chaque membre ajoute les siens dans **Vos serveurs MCP**, à l’aide du même formulaire.
-Ils ne sont qu’à vous dans cet espace de travail : les autres membres ne les voient
-pas, et un serveur auquel vous vous connectez agit avec votre identité.
-
-- Seules les exécutions que vous démarrez dans cet espace de travail reçoivent leurs outils, qu’il s’agisse des exécutions du harnais intégré ou de Claude Code. Celles d’un autre membre, l’automatisation que personne n’a démarrée et vos exécutions dans d’autres espaces de travail n’en reçoivent aucun.
-- Votre serveur peut porter le même nom qu’un serveur de l’espace de travail. Dans vos
-  exécutions, c’est le vôtre qui est utilisé.
-- Votre serveur propre est joint par URL et ne peut atteindre que des adresses
-  publiques. Seul le propriétaire du serveur peut en ajouter un qui exécute une commande.
-
-Ni vos serveurs propres ni ceux de l’espace de travail ne sont servis au jeton MCP ni aux appareils jumelés.
-
-### Se connecter à un serveur
-
-Un serveur URL qui demande une connexion affiche **Autorisation requise**.
-
-1. Sélectionnez **Se connecter** sur le serveur. Votre navigateur ouvre la page de
-   connexion du serveur.
-2. Approuvez la demande sur cette page. Le navigateur revient dans Control Center et
-   affiche un code.
-3. Saisissez le code dans l’application. Point de contrôle : le serveur affiche **Connecté**.
-
-Se connecter à un serveur de l’espace de travail exige un administrateur de l’espace de travail, et chaque exécution de l’espace de travail agit alors avec le compte qui s’est connecté. Se connecter à votre serveur ne touche que vos exécutions. Retirer un serveur supprime aussi sa connexion.
-
-## Dépannage
-
-### Le client ne voit aucun outil
-
-- Vérifiez que la carte **Serveur MCP** indique qu’il est en cours
-- Vérifiez que le port correspond à celui de votre `cc_server`
-- Dans Claude Code, vérifiez que vous avez passé `--mcp-config` et
-  `--strict-mcp-config`
+1. Cliquez sur **Ajouter un serveur**, choisissez un nom court (24 caractères au maximum : lettres, chiffres, `-`, `_`) et choisissez le **Type de transport** :
+   - **Commande :** exécutable, arguments et variables d'environnement secrètes (s'exécute sur l'hôte du serveur ; exige l'approbation du **propriétaire du serveur** avant le démarrage, et affiche **En attente d'approbation** jusque-là).
+   - **HTTP / SSE :** URL et en-têtes secrets (les URL publiques fonctionnent immédiatement ; `localhost` ou les adresses IP privées exigent l'approbation du **propriétaire du serveur**). Les serveurs personnels des membres ne prennent que des URL, sauf si vous êtes le propriétaire du serveur.
+2. Enregistrez et vérifiez qu'il affiche **Connecté** avec un nombre d'outils. Les secrets sont en écriture seule et ne sont plus jamais affichés.
+3. **Connexion OAuth :** si un serveur à URL affiche **Autorisation requise**, cliquez sur **Se connecter**, approuvez dans le navigateur et collez le code renvoyé. (Les administrateurs se connectent aux serveurs de l'espace de travail pour toutes les exécutions ; les connexions personnelles ne couvrent que vos exécutions.)
 
 ## Guides connexes
 
-- [Configurer les garde-fous](/fr-CA/manuel/guides/configurer-garde-fous/)
-- [Exécuter un serveur sans interface](/fr-CA/manuel/guides/executer-serveur-sans-interface/)
-- [Outils MCP](/fr-CA/manuel/reference/outils-mcp/)
+- [Fournisseurs de modèles et adaptateurs](/fr-CA/manuel/guides/adaptateurs/)
+- [Politiques de garde-fous et de bac à sable](/fr-CA/manuel/guides/configurer-garde-fous/)
+- [Auto-héberger un serveur et des travailleurs de flotte](/fr-CA/manuel/guides/executer-serveur-sans-interface/)
 
 ## Concepts connexes
 
-- [Architecture](/fr-CA/manuel/concepts/architecture/)
-- [Contexte des outils et mise en cache des invites](/fr-CA/manuel/concepts/contexte-des-outils/)
+- [Référence des outils MCP et des outils d’agent intégrés](/fr-CA/manuel/reference/outils-mcp/)
+- [Contexte des outils et mode code](/fr-CA/manuel/concepts/mode-code/)

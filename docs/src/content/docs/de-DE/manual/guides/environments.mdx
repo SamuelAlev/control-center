@@ -1,26 +1,21 @@
 ---
-title: Environments einrichten
-description: Gib jedem Bereich und jedem Pull Request einen eigenen laufenden Stack – mit Compose, einer eigenen CLI, überwachten Prozessen oder einer Desktop-App.
+title: Dev-Umgebungen und lokale Ports
+description: Definiere einen laufenden Stack für jeden Bereich und jeden Pull Request und leite Terminal-Ports an deinen Rechner, Browser, Android oder Dev-Domains weiter.
 slug: de-DE/handbuch/anleitungen/environments
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-Ein **Environment** ist der laufende Stack eines Bereichs: die Dienste, die ein Branch braucht, isoliert von allen anderen Bereichen, sichtbar in der Seitenleiste und für Agenten erreichbar. Auch Pull Requests bekommen eines, denn ein PR hat bereits seinen eigenen Bereich.
+Eine **Umgebung** gibt jedem Bereich (und Pull Request) eigene laufende Dienste, Dev-Server, Tasks oder eine Desktop-App. Für ad-hoc gestartete Dev-Server in einem Terminal macht die **Port-Weiterleitung** sie auf deinem Rechner, im eingebetteten Browser, im Android-Emulator oder im LAN ohne Kollisionen verfügbar.
 
-Ein Admin des Arbeitsbereichs schreibt einmal eine **Definition**. Mitglieder klicken dann im Abschnitt **Environment** der Seitenleiste eines Bereichs oder PRs auf **Starten**. Definitionen liegen in der Datenbank des Arbeitsbereichs, ein Feature-Branch ändert also nie, was Control Center ausführt. Die Tools führen aber weiterhin den Code dieses Branches aus.
+Jedes Feld und jede Grenze findest du in [Umgebungen und Rigs](/de-DE/handbuch/referenz/environments/).
 
-Jedes Feld, jede Komponentenart und jede Grenze steht in der [Referenz zur Environment-Definition](/de-DE/handbuch/referenz/environments/).
+## Eine Umgebungsdefinition einrichten
 
-## Bevor du anfängst
+Ein Administrator des Arbeitsbereichs schreibt die Definition einmal (ein Server-Eigentümer muss Definitionen, die auf dem Host laufen, speichern oder freigeben; Administratoren können reine VM-Definitionen speichern).
 
-- Zum Schreiben einer Definition braucht man einen Administrator des Arbeitsbereichs. Eine Definition, die etwas auf dem Server-Host ausführt (Platzierung auf dem Host, eine Prüfung, die einen Befehl ausführt, oder eine Aufgabe `provision` oder `archive`), kann nur vom [Serverbesitzer](/de-DE/handbuch/konzepte/autorisierung/#der-serverinhaber) gespeichert oder freigegeben werden. Ein Administrator kann eine speichern, die vollständig in einer VM läuft.
-- Zum Starten, Stoppen oder Neustarten eines Environments braucht man Schreibzugriff auf jedes Repository im Bereich.
-
-## Eine Definition anlegen
-
-1. Öffne **Einstellungen → Arbeitsbereich → Environments** oder klicke auf **Environment einrichten** im Abschnitt **Environment** eines Bereichs, der keines hat.
-2. Klicke auf **Neue Definition** und dann auf **Leere Definition** oder **Aus Repo entwerfen**. Ein Entwurf durchsucht das Repo nach Compose-Dateien, einem `Procfile` und `package.json`-Skripten, und du prüfst das Ergebnis.
-3. Fülle das Formular aus oder nutze den Tab **JSON**. Ein schlichtes Compose-Repo braucht so viel:
+1. Öffne **Einstellungen → Arbeitsbereich → Environments** (oder klicke in der Seitenleiste eines Bereichs auf **Environment einrichten**).
+2. Klicke auf **Neue Definition** → **Leere Definition** oder **Aus Repo entwerfen** (durchsucht das Repo automatisch nach Compose-Dateien, einer `Procfile` und `package.json`-Skripten).
+3. Bearbeite das Formular oder den Tab **JSON**. Eine minimale Compose-Definition sieht so aus:
 
    ```jsonc
    {
@@ -31,70 +26,51 @@ Jedes Feld, jede Komponentenart und jede Grenze steht in der [Referenz zur Envir
    }
    ```
 
-   Alles andere hat einen Standardwert: Die Compose-Datei wird gefunden, jeder Dienst läuft, Ports werden zugewiesen, HTTP-Endpunkte werden erkannt, und das Environment heißt wie der Branch. Die Referenz enthält [Beispiele](/de-DE/handbuch/referenz/environments/#beispiele) für ein CLI-Tool, ein pnpm-Monorepo und eine Desktop-App.
-4. Speichere. Ein Feld, das der Editor nicht annehmen kann, steht unter **Behebe das vor dem Speichern** mit seinem Pfad.
-5. Klicke auf **Test ausführen**. Das startet ein Wegwerf-Environment, wartet, bis es bereit ist, und zerstört es wieder.
+4. Klicke auf **Speichern** und dann auf **Test ausführen**, um eine Wegwerfkopie zu starten, zu prüfen und wieder abzubauen.
 
-Um eine Definition in einem Repo zu behalten, nutze **Repo-Datei verknüpfen**, binde jede Rolle der Datei unter **Rollen in dieser Datei** an ein Repository des Arbeitsbereichs und klicke auf **Verknüpfen und freigeben**. Control Center liest die Datei nur vom Standardbranch und führt nur die freigegebene Version aus. Eine neuere Version zeigt **Update verfügbar** und ändert nichts, bis jemand auf **Diese Version freigeben** klickt. **Workspace-Überschreibungen** ändert Rollenzuordnungen oder andere Felder für diesen Arbeitsbereich; der eigene Text der Datei ist dort nur lesbar.
+**Definitionen im Repo behalten:** klicke auf **Repo-Datei verknüpfen**, binde jede Rolle der Datei unter **Rollen in dieser Datei** an ein Repository des Arbeitsbereichs und klicke auf **Verknüpfen und freigeben**. Control Center liest die Datei nur vom Standardbranch und führt nur die freigegebene Version aus, bis jemand auf **Diese Version freigeben** klickt.
 
-### Eine Definition freigeben, die auf dem Server läuft
-
-Eine Definition, die auf dem Host läuft, wartet, bis der aktuelle Serverbesitzer sie gespeichert oder freigegeben hat. Bis dahin sehen Mitglieder: „Der Serverbesitzer hat dieses Environment noch nicht freigegeben, daher kann es auf diesem Server nicht laufen.“ Als Serverbesitzer siehst du unter seiner Zeile „Läuft auf diesem Server. Gib es frei, damit es starten kann.“ mit **Genehmigen**, und bei einem zurückgehaltenen Environment **Prüfen und genehmigen**.
-
-Ein Administrator des Arbeitsbereichs, der eine solche Definition speichert, wird mit „Nur der Serverbesitzer kann ein Environment speichern oder freigeben, das auf dem Server-Host läuft. Ein Administrator des Arbeitsbereichs kann eines verwenden, das in einem Rig läuft.“ abgewiesen.
+:::note[Host-Freigabe, Forks und VMs]
+- **Host-Ausführung:** Definitionen, die auf dem Server-Host laufen, warten, bis der aktuelle **Server-Eigentümer** auf **Genehmigen** klickt.
+- **Fork-PRs:** Definitionen mit `compose` + `task` führen Forks standardmäßig in einer microVM aus; andere erfordern bei jedem Start eine Freigabe durch einen Administrator (setze `policy.forkPrs`, um dies zu überschreiben, oder auf `deny`).
+- **VM-Platzierung:** setze `"placement": "rig"` (oder **Platzierung → In einer VM**) für `compose`- und `task`-Stacks ohne Docker-Zugriff auf den Host (nur öffentliche Registries).
+:::
 
 ## Ein Environment starten und verwenden
 
-1. Öffne in einem Bereich oder PR den Abschnitt **Environment** der Seitenleiste und klicke auf **Starten**. Hat die Definition Optionen, wähle sie im Formular aus.
-2. Beobachte, wie die Komponenten hochfahren. Eine Komponente, die dich braucht, zeigt **Aktion nötig** (siehe unten).
-3. Öffne einen Endpunkt mit **In Tab öffnen**, **URL kopieren** oder **Im Browser (VM) öffnen**. URLs sehen aus wie `http://web--fix-login--shop.localhost:7355` und brauchen keine Einträge in der hosts-Datei.
-4. Arbeite mit einer Komponente über ihre Zeile: **Protokolle** öffnet ihre Protokolle in einem Tab, **Neu starten** startet sie neu, **Offen** öffnet das Terminal eines Prozesses, **Ausführen** führt eine Aufgabe aus und **Exec** führt einen Befehl in einem Dienst aus.
-5. Klicke auf **Stoppen**, wenn du fertig bist, oder auf **Zerstören**, um das Environment und seine Daten zu entfernen. **Weitere Environment-Aktionen** enthält außerdem **Aktualisieren**, **Daten zurücksetzen** und für Administratoren **Definition bearbeiten**.
+Öffne in der Seitenleiste eines Bereichs oder PRs **Environment** und klicke auf **Starten** (erfordert Schreibzugriff auf die Repos des Bereichs).
 
-Ein untätiges Environment stoppt standardmäßig nach 4 Stunden. Jedes Terminal eines Bereichs erhält die Ports und URLs des Environments als `CC_ENV_*`-Variablen.
+- Endpunkte erhalten automatische `*.localhost`-URLs (etwa `http://web--fix-login--shop.localhost:7355`) mit **In Tab öffnen**, **URL kopieren** und **Im Browser (VM) öffnen**.
+- Komponentenspezifische Aktionen: **Protokolle**, **Neu starten**, **Offen** (Terminal), **Ausführen** (Task) und **Exec**.
+- Klicke auf **Stoppen** oder **Zerstören**, wenn du fertig bist (**Weitere Environment-Aktionen** enthält **Aktualisieren**, **Daten zurücksetzen** und **Definition bearbeiten**). Inaktive Umgebungen stoppen standardmäßig nach 4 Stunden.
+- Terminals erhalten `CC_ENV_*`-Port-/URL-Variablen. Agenten nutzen die Werkzeuge `cc-env` / `environment_*` (Host-Befehle fallen unter die Schutzregel **Befehle auf dem Host ausführen**).
+- **Aktion nötig:** wenn ein Werkzeug eine Antwort zur Einrichtung, eine Anmeldung oder Docker benötigt, folge der Aufforderung im Terminal oder klicke auf **Erneut versuchen**. Starts durch Agenten öffnen nie interaktive Terminals.
 
-### Wenn dort Aktion nötig steht
+### Setup-Skripte und Desktop-Apps
 
-Das Tool wartet auf eine Person und ist nicht kaputt:
+- Füge einen `task` mit `"when": ["provision"]` oder `["archive"]` hinzu, um Einrichtung bzw. Abbau bei jedem Worktree auszuführen (auch ohne eine Umgebung zu starten). Ein fehlgeschlagener `provision`-Task lässt die Einrichtung des Bereichs fehlschlagen.
+- Füge eine `app`-Komponente hinzu, die direkt auf ein gebautes Desktop-Binary zeigt (nicht `open -a`; gewähre macOS einmalig **Bildschirmaufnahme** und **Bedienungshilfen**; unter Windows nicht unterstützt). Verwende **Starten** oder **Neu bauen und starten**; Agenten steuern sie über `app_use`.
 
-- **Das muss auf dem Server eingerichtet werden**: Das Tool braucht eine Antwort, etwa ein `sudo`-Passwort. Erlaubt die Definition das, öffnet sich ein Terminal-Tab **Environment einrichten** für die Person, die **Starten** gedrückt hat; antworte dort, dann läuft der Start weiter. Andernfalls klicke auf **Im Terminal ausführen**, führe den Befehl aus und klicke dann auf **Erneut versuchen**.
-- **Du musst dich anmelden**: Führe den Anmeldebefehl aus, den das Tool anzeigt, und klicke dann auf **Erneut versuchen**.
-- **Etwas, das dafür nötig ist, ist nicht verfügbar**: Starte, was fehlt, etwa Docker, und klicke dann auf **Erneut versuchen**.
+## Ports aus einem Terminal weiterleiten
 
-Ein Start durch einen Agenten öffnet nie ein Terminal; er wartet auf dich.
+Wenn du einen Dev-Server (`pnpm dev`, `python -m http.server 8000`) in einem **Terminal (VM)** des Bereichs oder im Host-Terminal startest, bekommt das Steckersymbol oben rechts im Terminal einen Punkt. Klicke darauf, um Weiterleitungen für den Bereich zu verwalten (`3000 → 3000`: Gast-Port links, lokaler Port rechts).
 
-## Setup-Skripte des Repositorys ausführen
+- **Dieser Computer:** klicke auf **Lokale URL kopieren** (`http://localhost:<right-hand port>`, nur Loopback).
+- **Browser (VM):** öffne `localhost:<left-hand port>` (oder den umgemappten Port rechts) in derselben Unterhaltung. Binde den VM-Browser niemals an `--host` oder eine LAN-IP.
+- **Android-Emulator:** wenn du den Tab **Android** des Bereichs öffnest, führt die App automatisch `adb reverse` für diesen Port aus (ein Wechsel des Bereichs richtet den gemeinsamen Emulator neu aus). Der iOS-Simulator nutzt das Loopback des Mac direkt.
+- **Lokales Netzwerk:** `…` → **Im lokalen Netzwerk teilen** stellt `<server-ip>:<random port>` bereit (**Nur lokal** macht dies rückgängig).
+- **HTTPS-Dev-Domain:** `…` → **Browser-Domain festlegen (.test)** ordnet im Browser (VM) einen eindeutigen `.test`- oder `.localhost`-Namen mit einem gültigen Zertifikat zu (`https://myapp.test`).
+- **Manuelle Weiterleitungen & automatische Weiterleitung:** schalte **Ports automatisch weiterleiten** aus oder klicke auf **Port hinzufügen**, um eine feste Zuordnung über Neustarts hinweg zu behalten.
 
-Um Setup und Teardown mit jedem Worktree eines Repos auszuführen, auch in Bereichen, in denen niemand ein Environment startet, füge eine `task` mit `"when": ["provision"]` oder `["archive"]` hinzu. Eine Definition, die nur solche Aufgaben enthält, braucht keine Ankerrolle. Schlägt eine Aufgabe `provision` fehl, schlägt das Setup des Bereichs fehl. Siehe [Worktree-Aufgaben](/de-DE/handbuch/referenz/environments/#task-auslöser).
-
-## Agenten die Nutzung erlauben
-
-Agenten im Bereich können sein Environment prüfen, starten und stoppen, Protokolle lesen und Aufgaben über `cc-env` oder die Tools `environment_*` ausführen. Sie handeln nur im Environment ihres eigenen Bereichs und erhalten nie den Docker-Socket. Befehle, die auf dem Host laufen, fallen unter **Befehle auf dem Host ausführen** in den [Leitplanken](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/), die standardmäßig zuerst nachfragen. Weise Agenten an, Endpunkte aus `environment_status` zu lesen, statt eine URL zu raten.
-
-## Pull Requests aus Forks ausführen
-
-Der Code eines Forks ist nicht vertrauenswürdig. Standardmäßig führt eine Definition, die nur `compose`- und `task`-Komponenten enthält, den Stack eines Forks ohne Nachfrage in einer microVM aus; jede andere Definition braucht bei jedem Start einen Administrator. Setze `policy.forkPrs`, um das zu ändern, oder auf `deny`, um Forks abzulehnen. [Pull Requests aus Forks](/de-DE/handbuch/referenz/environments/#fork-pull-requests) listet auf, was sich für einen Fork ändert.
-
-## Den Stack in einer VM ausführen
-
-Setze `"placement": "rig"` (**Platzierung → In einer VM** im Formular), um eine Definition, die nur `compose`- und `task`-Komponenten enthält, für jeden Bereich in einer eigenen microVM ohne Docker-Socket des Hosts auszuführen. Gäste sind auf Apple Silicon arm64, und Images müssen aus einer öffentlichen Registry stammen. Siehe [Rig-Platzierung](/de-DE/handbuch/referenz/environments/#rig-platzierung).
-
-## Eine Desktop-App ausführen
-
-1. Füge eine `app`-Komponente hinzu, deren `command` das gebaute Binary ist. Starte es direkt: Mit `open -a` wird die App direkt nach dem Start als fehlgeschlagen angezeigt.
-2. Gib auf einem macOS-Server Control Center einmalig in den Systemeinstellungen die Rechte **Bildschirmaufnahme** und **Bedienungshilfen**. Der Server-Host braucht eine GUI-Sitzung; Desktop-Apps laufen nicht unter Windows.
-3. Klicke in der Zeile der App auf **Starten**. **Neu bauen und starten** führt ihre `prepare`-Aufgabe aus und startet die App erneut.
-
-Agenten steuern die Fenster der App mit `app_use`, das nur die Prozesse dieses Environments erreicht. Agent-Starts fragen standardmäßig zuerst nach, und die Eingabe des Agenten stoppt, solange eine Person die Kontrolle hat.
+Zum Ändern der Weiterleitungen ist Schreibzugriff auf die Repos des Bereichs nötig; Mitglieder mit reinem Lesezugriff können sie weiterhin einsehen.
 
 ## Verwandte Anleitungen
 
-- [Bereiche nutzen](/de-DE/handbuch/anleitungen/bereiche/)
-- [Ports von einem Terminal weiterleiten](/de-DE/handbuch/anleitungen/vm-ports/)
-- [Einem Agenten eine Testmaschine geben](/de-DE/handbuch/anleitungen/rigs-nutzen/)
-- [Schutzregeln konfigurieren](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/)
+- [Auf Wegwerfmaschinen (Rigs) testen](/de-DE/handbuch/anleitungen/rigs-nutzen/)
+- [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/)
+- [Schutzregeln und Sandbox-Richtlinien](/de-DE/handbuch/anleitungen/schutzregeln-konfigurieren/)
 
 ## Verwandte Konzepte
 
-- [Berechtigungen](/de-DE/handbuch/konzepte/autorisierung/): wer speichern, freigeben und starten kann
-- [Rigs und Einhausungen](/de-DE/handbuch/konzepte/rigs/)
+- [Rigs (Wegwerfmaschinen)](/de-DE/handbuch/konzepte/rigs/)
+- [Referenz zu Umgebungen und Rigs](/de-DE/handbuch/referenz/environments/)

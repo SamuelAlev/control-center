@@ -1,65 +1,63 @@
 ---
-title: Model ejen
-description: Apakah sebenarnya ejen dalam Control Center, medan mana yang mengubah tingkah lakunya dan bagaimana penyesuai yang menjalankannya menentukan apa yang boleh dikuatkuasakan.
+title: Cara ejen berfungsi
+description: Apa yang membentuk ejen, apa yang berlaku dari mesej anda hingga larian yang selesai, bagaimana mod perbualan berfungsi, dan bagaimana sejarah dimampatkan serta dicabangkan.
 slug: ms-MY/manual-pengguna/konsep/model-ejen
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Apakah itu ejen?
+Satu **ejen** ialah teman AI bernama dalam satu ruang kerja, dengan arahan, kemahiran, **penyesuai** (pelaksana), dan **model**. Ejen tidak mempunyai suis kebenaran berasingan — [guardrail](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/) mengawal setiap tindakan merentasi semua penyesuai.
 
-Ejen ialah pelaku bernama yang mempunyai persona, satu set kemahiran dan penyesuai untuk dijalankan. Ejen ialah prinsipal dalam erti kata yang sama seperti manusia: mereka menulis mesej, memiliki tiket, meninggalkan semakan dan muncul dalam senarai yang sama. Merekalah yang melakukan kerja.
+## Dua penyesuai
 
-Setiap ejen tergolong dalam tepat satu ruang kerja.
+| Penyesuai | Menguatkuasakan |
+| --- | --- |
+| **Control Center (built-in)** | Semua perkara: permukaan alat yang ditapis mengikut mod, jeda/sambung semula/ambil alih, kontrak penyelesaian, mod kod, dan setiap guardrail |
+| **Claude Code** (`claude` CLI) | Alat MCP yang disediakan serta cangkuk shell/tulis/web melalui guardrail. Alat baca memintas cangkuk (dihadkan hanya oleh kotak pasir OS). Dihantar dengan `--dangerously-skip-permissions` supaya larian bukan interaktif tidak tergantung |
 
-Senarai medan lengkap terdapat dalam [rujukan konfigurasi ejen](/ms-MY/manual-pengguna/rujukan/konfigurasi-ejen/).
-
-## Kemahiran
-
-Kemahiran yang anda pasang daripada repositori GitHub melalui imbasan rantaian bekalan sebelum apa-apa sampai ke cakera atau prompt, dan dipin pada komit asalnya. Lihat [pasang dan urus kemahiran](/ms-MY/manual-pengguna/panduan-cara/urus-kemahiran/).
+Ejen tanpa penyesuai yang ditetapkan kembali kepada **Control Center (built-in)** (menggunakan model lalai Anthropic sehingga dikonfigurasikan).
 
 ### Kemahiran berskop repositori
 
-Sesuatu repositori boleh menyertakan kemahirannya sendiri, di mana-mana tempat konvensional (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Sesuatu ruang membuat checkout setiap repositori yang dipautkan secara bersebelahan di bawah `repos/<name>/`, tetapi ejen bekerja dalam satu repositori pada satu masa — jadi ia membawa kemahiran **repositori itu sahaja**, dan kemahiran tersebut bertukar apabila ia berpindah.
+Selain kemahiran yang dipasang dalam ruang kerja, repositori boleh menyertakan kemahirannya sendiri di bawah `.agents/skills/`, `.claude/skills/`, atau `.opencode/skills/`. Sesuatu ejen hanya membawa kemahiran repositori aktif (ditukar apabila ia *menulis* di bawah `repos/<name>/` yang lain). Panggil mana-mana kemahiran repositori secara manual dengan `/skill:<repo>:<name>`.
 
-Repositori mana yang aktif disimpulkan daripada fail yang disentuh oleh ejen: menulis fail di bawah `repos/<name>/` menjadikan repositori itu aktif, manakala sekadar membaca merentas repositori tidak, jadi menjejaki simbol ke dalam perkhidmatan bersaudara tidak pernah menukar set tersebut di tengah-tengah sesuatu tugas.
+## Daripada mesej kepada larian yang selesai (kitaran hayat dispatch)
 
-Menamakan kemahiran sendiri adalah berbeza: `/skill:<repo>:<name>` mencapai mana-mana repositori dalam ruang.
+Semua pelaksanaan ejen berlaku pada `cc_server` — klien hanya menghantar tindakan dan menstrim peristiwa kembali:
 
-Kemahiran repositori dimuatkan pada kedua-dua adapter dan melalui imbasan yang sama seperti kemahiran yang dipasang.
+1. **Pemasangan prompt:** lapisan identiti ejen, katalog alat, prompt sistem, persona/ringkasan pasukan/kemahiran, kontrak mod, konteks panggilan bangun, pendahuluan memori, dan sejarah terkini perbualan semasa (dihadkan kepada 50,000 aksara; semak dengan `/context`).
+2. **Persediaan worktree:** memastikan salinan terasing bagi setiap repositori yang dilampirkan pada cawangannya sendiri (tidak sekali-kali menyentuh checkout tempatan anda).
+3. **Identiti & kotak pasir:** kerja yang dimulakan oleh seseorang dikomit atas nama mereka (automasi dikomit sebagai bot). Larian dilaksanakan dalam kotak pasir OS jika ada (atau menolak bukan pemilik apabila tiada).
+4. **Had pelaksanaan:** tiada **had giliran**. Larian sembang interaktif tiada had kos; ia tamat apabila model selesai, anda menghentikannya, atau pemantau senyap tercetus (`15 min` lalai; `10 min` dalam mod baca sahaja; boleh ditimpa `1–240 min`). Larian autonomi juga berhenti pada had bajetnya.
+5. **Hasil:** larian yang keluar dengan bersih tanpa hasil yang diperlukan (`submit_plan`, `propose_orchestration`) tetap direkodkan sebagai `completed`, tetapi menandakan ringkasan hasil yang kosong/hilang. Permulaan semula pelayan tidak sekali-kali dikira sebagai kegagalan.
 
-## Kebenaran
+*(Bajet ejen bulanan menjeda panggilan bangun berjadual/matlamat selepas perbelanjaan melepasi had; mesej interaktif yang anda hantar tetap dijalankan.)*
 
-Ejen tidak membawa bendera kebenaran sendiri. Sama ada ia boleh mencipta commit, push, membuka pull request, menulis ke penjejak atau mencapai rangkaian ditentukan oleh [guardrail tindakan](/ms-MY/manual-pengguna/konsep/guardrail/) — benarkan, tanya dahulu atau tolak, pada skop ruang kerja, ejen atau ruang — dan peraturan yang sama terpakai tanpa mengira penyesuai yang menjalankannya.
+## Mod perbualan
 
-Lihat [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/) untuk cara ia berfungsi, termasuk apa yang dikuatkuasakan dan tidak dikuatkuasakan pada peringkat sistem fail.
+**Mod tergolong dalam perbualan, bukan ejen.** Dua tab dalam ruang yang sama berkongsi kod sambil menjalankan mod yang berbeza:
 
-## Penyesuai menentukan apa yang boleh dikuatkuasakan
+| Mod | Boleh ditulis? | Tujuan |
+| --- | :---: | --- |
+| **Ejen** (`chat`) | Ya | Pengekodan biasa, nyahpepijat, dan soalan |
+| **Rancang** (`plan`) | Tidak | Penyelidikan baca sahaja yang berakhir dengan `submit_plan` |
+| **Orkestrakan** (`orchestrate`) | Tidak | Perancangan baca sahaja yang berakhir dengan `propose_orchestration` |
+| **Semakan** (`review`) | Tidak | Ditetapkan oleh sistem untuk perbualan semakan PR dan langkah pipeline |
 
-Medan yang paling besar kesannya pada sesuatu ejen ialah penyesuainya, kerana pengangkutan penyesuai itu menentukan berapa banyak polisi Control Center yang benar-benar boleh dikuatkuasakan.
+Mod baca sahaja mengekalkan lalai rangkaian dan rahsia supaya penyelidikan berfungsi, membuang alat yang mengubah keadaan pada harness terbina, dan tidak sekali-kali menyekat kata kerja hasilnya sendiri. (Pada Claude Code, mod bukan sembang menghantar `--permission-mode plan`, yang bersifat nasihat — lencana memberi amaran di sebelah menu lungsur.)
 
-| Pengangkutan    | Penyesuai                | Apa yang dikuatkuasakan oleh Control Center                                                                                                                                                                                                                                                                  |
-| ---------------- | ------------------------- | ---------------------------- |
-| Harness terbina | Control Center (built-in) | Semuanya. Permukaan alat _dibina_ daripada modus, jadi alat yang tidak dibenarkan adalah tidak kelihatan dan bukan sekadar ditolak; setiap panggilan melalui pintu kelulusan dan guardrail tindakan; kontrak penyiapan boleh menyentil dan kemudian menggagalkan larian yang tamat tanpa hasil serahannya |
-| Claude CLI       | Claude Code               | Alat `mcp__*` yang disajikan kepadanya, serta alat shell, tulis fail dan web miliknya, yang dihantar oleh hook kepada peraturan tindakan sebelum dijalankan. Alat baca miliknya sendiri berjalan tanpa dilihat, hanya dibatasi oleh kotak pasir OS. Ia dilancarkan dengan `--dangerously-skip-permissions`, kerana `claude -p` yang tidak interaktif jika tidak akan tersekat pada promptnya sendiri |
+## Sejarah perbualan, pemampatan, dan percabangan
 
-Kedua-dua adapter menerima pemanduan pertengahan larian. **Hanya harness terbina menyokong jeda dan sambung semula (dan oleh itu pengambilalihan), penguatkuasaan modus secara struktur dan kontrak penyelesaian.**
+- **Pemampatan:** apabila konteks penuh (atau pada `/compact`), Control Center menggunakan **elision** tanpa kos (membuang output alat lama yang tidak penting) dan **pelupusan imej**, serta **ringkasan** berkuasa model (setiap mesej yang anda tulis kekal secara verbatim, dengan matlamat/panggilan bangun yang aktif dilampirkan semula). Pengguna harness terbina boleh memilih `masking` atau `snapshots` visual dalam `.agents/harness.json`.
+- **Sambung semula:** larian terbina disambung semula daripada transkrip tersimpan yang tepat (penaakulan + bait alat). Dua ejen dalam satu perbualan mengekalkan sejarah yang berasingan.
+- **Pepohon sesi:** setiap perbualan ialah pepohon mesej dengan penunjuk hujung cawangan. **Percabangan** menggerakkan penunjuk (tanpa kos, fail tidak disentuh); **forking** menyalin cawangan ke dalam perbualan baharu; **`checkpoint` / `rewind`** mengundurkan penerokaan dengan kemas.
 
-Ejen yang **tiada** adapter jatuh kembali kepada **Control Center (built-in)** — gelung di dalam pelayan, jadi tiada CLI untuk dipasang — dan log larian merekodkan `cc-harness`. Setiap ejen yang dibenihkan dicipta tanpa adapter atau model, jadi enam ejen dalam ruang kerja baharu semuanya berjalan di situ, pada model lalai Anthropic, sehingga anda menetapkan adapter dan model bagi setiap ejen.
+## Panduan berkaitan
 
-## Dari mana ejen datang
-
-- **Dibenihkan bersama ruang kerja.** Setiap ruang kerja — bukan hanya yang pertama — mendapat seorang CEO serta lima pakar (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) yang melaporkan kepadanya, dicipta secara idempoten di latar belakang apabila ruang kerja itu dicipta. Lihat [Ruang kerja dan pengasingan](/ms-MY/manual-pengguna/konsep/ruang-kerja/).
-- **Ditambah secara manual** di Tetapan → Ruang kerja → Ejen.
-- **Diupah oleh orkestrasi yang diluluskan**, untuk peranan dalam cadangan yang tiada ejen sedia ada mengisinya. Lihat [Orkestrasi](/ms-MY/manual-pengguna/konsep/orkestrasi/).
-
-## Keadaan langsung
-
-Ejen tidak mempunyai status tersimpan. Nilai-nilainya disenaraikan dalam [rujukan konfigurasi ejen](/ms-MY/manual-pengguna/rujukan/konfigurasi-ejen/#agentlivestate-terbitan).
+- [Cipta dan konfigurasikan ejen](/ms-MY/manual-pengguna/panduan-cara/cipta-ejen/)
+- [Ruang dan perbualan](/ms-MY/manual-pengguna/panduan-cara/ruang/)
+- [Pembekal model dan penyesuai](/ms-MY/manual-pengguna/panduan-cara/penyesuai/)
 
 ## Konsep berkaitan
 
-- [Kitaran hayat penghantaran ejen](/ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran/): apa yang berlaku apabila ejen benar-benar dijalankan
-- [Modus](/ms-MY/manual-pengguna/konsep/modus/): tetapan setiap perbualan yang membentuk permukaan alat ejen
-- [Multipemain](/ms-MY/manual-pengguna/konsep/multipemain/): ejen sebagai prinsipal, kehadiran dan dail autonomi
-- [Kotak pasir dan keselamatan](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/): apa yang mengekang sesuatu larian hari ini
-- [Rujukan konfigurasi ejen](/ms-MY/manual-pengguna/rujukan/konfigurasi-ejen/): senarai medan penuh
+- [Konteks alat dan mod kod](/ms-MY/manual-pengguna/konsep/mod-kod/)
+- [Kotak pasir dan guardrail](/ms-MY/manual-pengguna/konsep/kotak-pasir-dan-keselamatan/)

@@ -65,13 +65,35 @@ class AppLocalizationsUk extends AppLocalizations {
       'Перезапустіть застосунок, щоб підхопити останню збірку сервера.';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'Оновіть підключений сервер і перезапустіть його процес cc_server.';
+
+  @override
   String get agentActivityWaiting => 'Очікування активності…';
 
   @override
   String get created => 'Створено';
 
   @override
-  String get dictationStart => 'Почати диктування';
+  String dictationStart(String shortcut) {
+    return 'Почати диктування ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'Зупинити диктування ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'Утримуйте, щоб говорити ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'Відпустіть, щоб зупинити';
+
+  @override
+  String get dictationFinalizing => 'Завершення…';
 
   @override
   String get dictationListening => 'Слухаємо…';
@@ -1714,7 +1736,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'Діагностика збоїв, помилок і швидкодії надсилається, щоб допомагати виправляти вади (лише релізні збірки).';
+      'Діагностика збоїв, помилок і швидкодії надсилається, щоб допомагати виправляти вади.';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1726,14 +1748,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'Надсилайте діагностику збоїв, помилок і швидкодії, щоб ми швидше виправляли проблеми (лише релізні збірки). Це можна змінити будь-коли в Налаштування → Приватність.';
+      'Надсилайте діагностику збоїв, помилок і швидкодії, щоб ми швидше виправляли проблеми. Це можна змінити будь-коли в Налаштування → Приватність.';
 
   @override
   String get usageAnalyticsTitle => 'Надсилати статистику використання';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'Усі клієнти цього сервера надсилають псевдонімізовані події використання (екрани, дії, лічильники), лише в релізних збірках. Імена, вміст повідомлень, шляхи до файлів і адреси електронної пошти не надсилаються ніколи.';
+      'Усі клієнти цього сервера надсилають псевдонімізовані події використання (екрани, дії, лічильники). Імена, вміст повідомлень, шляхи до файлів і адреси електронної пошти не надсилаються ніколи.';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1749,7 +1771,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'Надсилайте псевдонімізовані події використання з усіх клієнтів цього сервера, щоб ми бачили, які функції корисні (лише релізні збірки). Імена, вміст повідомлень, шляхи до файлів і адреси електронної пошти не надсилаються ніколи. Це можна змінити будь-коли в Налаштування → Приватність.';
+      'Надсилайте псевдонімізовані події використання з усіх клієнтів цього сервера, щоб ми бачили, які функції корисні. Імена, вміст повідомлень, шляхи до файлів і адреси електронної пошти не надсилаються ніколи. Це можна змінити будь-коли в Налаштування → Приватність.';
 
   @override
   String get blocked => 'Заблоковано';
@@ -12859,7 +12881,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'Запущений cc_server — $serverVersion, а цей застосунок — $appVersion. Перезапустіть застосунок, щоб підхопити найновішу вбудовану збірку сервера; у розробці зберіть її командою `dart build cli` у apps/cc_server.';
+    return 'Запущений cc_server — $serverVersion, а цей застосунок — $appVersion. Перезапустіть застосунок, щоб підхопити найновішу вбудовану збірку сервера.';
+  }
+
+  @override
+  String get serverStaleRemoteTitle =>
+      'Підключений сервер старіший за цей застосунок';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'Підключений cc_server має версію $serverVersion, а цей застосунок має версію $appVersion. Оновіть сервер і перезапустіть його процес cc_server.';
   }
 
   @override
@@ -17228,6 +17259,72 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'Увімкніть значок у лотку, щоб Control Center працював і з закритим вікном.';
+
+  @override
+  String get desktopSectionDictation => 'Диктуйте будь-де';
+
+  @override
+  String get desktopDictationShortcutTitle => 'Комбінація клавіш';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'Натисніть її в будь-якій програмі, щоб почати диктування, і ще раз, щоб вставити текст туди, де курсор.';
+
+  @override
+  String get desktopDictationRecord => 'Записати комбінацію';
+
+  @override
+  String get desktopDictationRecording => 'Натисніть комбінацію…';
+
+  @override
+  String get desktopDictationClear => 'Видалити комбінацію';
+
+  @override
+  String get desktopDictationInvalid =>
+      'Поєднайте клавішу-модифікатор з літерою, цифрою або пробілом чи використайте функціональну клавішу.';
+
+  @override
+  String get desktopDictationReserved =>
+      'Цю комбінацію вже використовує система або більшість застосунків. Виберіть іншу.';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'Ця система не дозволяє застосункам утримувати комбінацію клавіш, коли попереду відкрито іншу програму.';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Дозволити Control Center друкувати в інших програмах';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS запитує дозвіл «Доступність», перш ніж одна програма зможе вводити текст в іншій. Без нього продиктований текст копіюється, і ви вставляєте його самостійно.';
+
+  @override
+  String get desktopDictationPermissionAction => 'Запросити дозвіл';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'У цій системі продиктований текст копіюється в буфер обміну, щоб ви могли вставити його.';
+
+  @override
+  String get dictationHudInserted => 'Вставлено';
+
+  @override
+  String get dictationHudCopied => 'Скопійовано. Вставте, де потрібно.';
+
+  @override
+  String get dictationHudNothingHeard => 'Нічого не почуто';
+
+  @override
+  String get dictationHudCancel => 'Скасувати диктування';
+
+  @override
+  String get dictationHudStop => 'Зупинити й вставити';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut уже використовується іншою програмою або системою. Запишіть іншу комбінацію.';
+  }
 
   @override
   String get desktopSectionLogin => 'Запуск';
@@ -22820,7 +22917,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22915,6 +23012,63 @@ class AppLocalizationsUk extends AppLocalizations {
   String get documentCanvasToolLaser => 'Лазерна указка';
 
   @override
+  String get documentCanvasToolFill => 'Заливка';
+
+  @override
+  String get documentCanvasToolEmbed => 'Вбудування';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name занадто великий. Дошка приймає файли розміром до $megabytes МБ.';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Завантажується $count файлу',
+      many: 'Завантажується $count файлів',
+      few: 'Завантажується $count файли',
+      one: 'Завантажується $count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Завантажено $count файлу',
+      many: 'Завантажено $count файлів',
+      few: 'Завантажено $count файли',
+      one: 'Завантажено $count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent з $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'Очікування';
+
+  @override
+  String get documentCanvasUploadPaused => 'Призупинено';
+
+  @override
+  String get documentCanvasUploadPause => 'Призупинити завантаження';
+
+  @override
+  String get documentCanvasUploadResume => 'Продовжити завантаження';
+
+  @override
+  String get documentCanvasUploadCancel => 'Скасувати завантаження';
+
+  @override
   String get documentCanvasToolLock =>
       'Залишати інструмент активним після малювання';
 
@@ -22979,9 +23133,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get documentCanvasLink => 'Посилання';
 
   @override
-  String get documentCanvasEditPoints => 'Редагувати точки';
-
-  @override
   String get documentCanvasLock => 'Заблокувати';
 
   @override
@@ -23000,19 +23151,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get documentCanvasOpacity => 'Непрозорість';
 
   @override
-  String get documentCanvasFill => 'Заливка';
-
-  @override
   String get documentCanvasSolid => 'Суцільна';
-
-  @override
-  String get documentCanvasFillHachure => 'Штрихування';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'Перехресне штрихування';
-
-  @override
-  String get documentCanvasFillZigzag => 'Зигзаг';
 
   @override
   String get documentCanvasStrokeWidth => 'Товщина контуру';
@@ -23039,18 +23178,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'Крапки';
 
   @override
-  String get documentCanvasSloppiness => 'Нерівність';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'Архітектор';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'Художник';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'Карикатурист';
-
-  @override
   String get documentCanvasEdges => 'Кути';
 
   @override
@@ -23060,16 +23187,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get documentCanvasRound => 'Округлі';
 
   @override
-  String get documentCanvasBreakPolygon => 'Розірвати багатокутник';
-
-  @override
   String get documentCanvasArrowType => 'Тип стрілки';
 
   @override
   String get documentCanvasArrowSharpElbow => 'Гостра ламана';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'Округла ламана';
 
   @override
   String get documentCanvasArrowheadStart => 'Початок стрілки';
@@ -23090,32 +23211,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'Трикутник';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'Трикутник (контур)';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'Коло';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'Коло (контур)';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'Ромб (контур)';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Воронина лапка: один';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Воронина лапка: багато';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Воронина лапка: один або багато';
-
-  @override
   String get documentCanvasFont => 'Шрифт';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'Рукописний';
 
   @override
   String get documentCanvasFontNormal => 'Звичайний';
@@ -23148,20 +23244,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'По середині';
 
   @override
-  String get documentCanvasLinkToElement => 'Посилання на елемент';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'Натисніть елемент, щоб створити посилання на нього';
-
-  @override
-  String get documentCanvasLinkedElement => 'Інший елемент на дошці';
-
-  @override
   String get documentCanvasLinkEdit => 'Редагувати посилання';
-
-  @override
-  String get documentCanvasLinkRemove => 'Видалити посилання';
 
   @override
   String get documentCanvasFindHint => 'Пошук на дошці';

@@ -1,69 +1,56 @@
 ---
-title: Tạo quy trình
-description: Soạn một quy trình DAG trong trình soạn quy trình — thêm node, nối chúng, khai báo đầu vào và làm cho nó có thể chạy.
+title: Pipeline và bộ kích hoạt
+description: Xây dựng các pipeline DAG có thể lặp lại, gắn trigger thủ công, theo sự kiện, theo lịch hoặc webhook, chạy chúng, và theo dõi hoặc khôi phục các bước bị lỗi.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/tao-quy-trinh
-sourceHash: ee32fc2a3eb61f53332e6156ca9213121f67ba2d
+sourceHash: d99d6ce05b176d5322742d3cc85aef3881c5e19f
 ---
 
-Quy trình được soạn trong **Cài đặt → Không gian làm việc → Pipelines**. Về việc từng node và trường làm gì, xem [tham chiếu các bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/).
+Một **quy trình** là một luồng công việc có thể tái sử dụng, dựa trên đồ thị, gồm các lượt chạy agent, script shell, router và phê duyệt. Quản lý định nghĩa trong **Cài đặt → Không gian làm việc → Pipelines**, và chạy hoặc theo dõi chúng trong **Pipelines** ở thanh bên.
 
-## Tạo quy trình
+Mọi loại nút và payload của trigger đều có trong [Các bước pipeline và sự kiện miền](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/).
 
-1. Đi tới **Cài đặt → Không gian làm việc → Pipelines** và nhấn **Quy trình mới**. Trình soạn mở ra với một quy trình tên **Quy trình mới** đã có sẵn trình kích hoạt **Chạy thủ công** đã bật.
-2. Nhấn **Đổi tên** (biểu tượng bút chì bên cạnh tiêu đề) để đặt tên cho quy trình.
+## Xây dựng một pipeline
 
-Để thay đổi một quy trình có sẵn, hãy mở nó và nhấn **Nhân bản**; các quy trình có sẵn chỉ đọc.
+1. Mở **Cài đặt → Không gian làm việc → Pipelines**, nhấn **Quy trình mới**, và đổi tên nó. (Các pipeline tích hợp sẵn chỉ đọc — nhấn **Nhân bản** để tùy chỉnh.)
+2. Kéo các nút từ **Thư viện nút** lên canvas và nối từng cổng đầu ra với cổng đầu vào của nút tiếp theo (di chuột qua dây nối → **Xóa kết nối**).
+   - **Nút agent** (prompt, điều phối nhóm, for-each, phê duyệt, mục tiêu) cần một phòng: nối một nút **Mở cuộc trò chuyện** phía trước chúng (kèm kho và nhánh) hoặc chọn một space hiện có.
+3. Chọn một nút để cấu hình **Tên**, **Agent / Mẫu prompt** (dùng **Chèn biến** cho các placeholder `{{key}}`), **Khóa đầu ra**, **Bắt đầu khi**, **Khóa định tuyến** (sau router), **Hết thời gian (ms)**, **Số lần thử lại**, **Tiếp tục nếu bước này thất bại**, **Reducer**, và **Lược đồ đầu ra (JSON)**.
+4. Nhấn **Lưu**, rồi đảm bảo **công tắc bật/tắt** của pipeline đang bật trong danh sách (pipeline bị tắt sẽ không bao giờ chạy).
 
-## Thêm và nối các node
+:::note[Bước script bash]
+Chỉ quản trị viên không gian làm việc mới được lưu bước bash. Script chạy trong sandbox hệ điều hành của máy chủ (thất bại theo kiểu đóng nếu không khả dụng), chia sẻ một thư mục duy nhất trong suốt lượt chạy, và có thể đọc (không ghi) một kho GitHub được liên kết qua `gh` / `git clone`.
+:::
 
-1. Kéo một mục từ **Thư viện nút** ở bên trái vào canvas. Dùng **Tìm node** để lọc danh sách.
-2. Kéo từ cổng đầu ra của một node (cạnh phải của nó) sang một node khác để nối chúng. Thay vào đó, thả xuống canvas trống để chọn một loại node sẽ được tạo tại đó, đã được nối sẵn.
-3. Để ngắt kết nối, di chuột tới giữa một dây nối và nhấn **Xóa kết nối**.
+## Thêm trigger và đầu vào
 
-Các node agent (prompt, điều phối nhóm, for each, cổng phê duyệt, mục tiêu) cần một phòng. Thêm một node **Mở cuộc trò chuyện** trước chúng và nối vào; khi đó trường **Space** của chúng sẽ hiển thị **Mở bởi Mở cuộc trò chuyện**. Bạn cũng có thể chọn một space có sẵn trong trường đó. Một quy trình mà node agent không có phòng thì không thể lưu.
+Kéo các trigger từ mục **Bộ kích hoạt** trong thư viện nút, nối chúng với bước khởi đầu, chọn trigger, và bật **Đã bật** (chỉnh sửa trigger tự động lưu; tối đa một trigger cho mỗi loại sự kiện và một webhook cho mỗi pipeline):
 
-## Cấu hình một nút
+- **Chạy thủ công:** cho phép khởi chạy từ **Pipelines → Chạy pipeline**. Khai báo các **Đầu vào** có kiểu (Văn bản, Nhiều dòng, Số, Bật/tắt, Chọn, Kho mã) và tùy chọn **Số lần chạy song song tối đa** tại đây.
+- **Trigger sự kiện:** chạy khi có sự kiện miền như **PR đã được merge**, **Phiếu được gán**, hoặc **Môi trường sẵn sàng** (lọc **Trạng thái PR đã đổi** theo `merged`, `closed`, `approved`, `opened`, hoặc `reopened`).
+- **Lịch:** chấp nhận cron 5 trường (`0 9 * * 1`) hoặc `every:<seconds>`, **Múi giờ** IANA tùy chọn (mặc định UTC), và **Khi bỏ lỡ lần chạy** (**Chạy một lần** hoặc **Bỏ qua**).
+- **Webhook:** tạo một đường dẫn bí mật `POST /webhooks/<token>`. Yêu cầu phải mang `X-Hub-Signature-256: sha256=<HMAC-SHA256(body, token)>` (nếu không sẽ nhận `401 invalid signature`). Các yêu cầu trùng lặp bị bỏ qua theo khóa dedupe.
 
-Chọn một node để mở bảng của nó ở bên phải. Các mục hiển thị tùy thuộc vào node:
+Bật các trigger không thủ công cần quản trị viên không gian làm việc (trừ khi pipeline chỉ định tuyến, chờ phê duyệt, gửi thông báo hoặc lập chỉ mục code). Các pipeline dựng sẵn cho phép bạn bật hoặc tắt trigger và chỉnh sửa lịch và bộ lọc, nhưng không thêm hoặc xóa trigger. Tám trong số 14 pipeline dựng sẵn được tắt sẵn (`external_pr_welcome`, `cross_review`, `ticket_to_pr`, `pr_triage`, `pre_merge_gate`, `release_notes`, `dep_audit`, `pr_digest`).
 
-- **Chung**: **Tên** của node, được hiển thị trên canvas.
-- **Agent và prompt**: **Agent**, **Mẫu prompt** và **Tên hội thoại**. Dùng **Chèn biến** để thêm một `{{key}}` từ trình kích hoạt, đầu vào của lượt chạy hoặc một bước trước đó; một biến mà không có gì phía trên cung cấp sẽ được đánh dấu.
-- **Đầu vào và đầu ra**: **Khóa đầu ra** mà các bước sau sẽ đọc kết quả dưới khóa đó.
-- **Thời điểm chạy**: **Bắt đầu khi** và, sau một router, **Khóa định tuyến từ &lt;router&gt;**: `true` hoặc `false` với các router tệp, hoặc tên case với switch. Cả hai tùy chọn **Bắt đầu khi** đều chờ mọi bước đầu vào. Với **Bất kỳ bước đầu vào nào hoàn thành**, node bị bỏ qua nếu một bước đầu vào đã bị bỏ qua; với **Mọi bước đầu vào đã hoàn thành**, node vẫn chạy.
-- **Thời gian chờ và thử lại**: **Hết thời gian (ms)** tính bằng mili giây, nên `900000` là 15 phút. **Số lần thử lại** và **Tiếp tục nếu bước này thất bại**.
-- **Quy tắc đầu ra**: **Reducer** và **Lược đồ đầu ra (JSON)**.
+## Chạy và theo dõi
 
-Trên một node **Mở cuộc trò chuyện**, chọn **Kho cần clone** và **Tên không gian**. Nếu không chọn gì, hoặc chọn mọi kho mà không gõ nhánh nào, phòng sẽ không checkout gì cả.
+1. Mở **Pipelines** trong thanh bên và nhấp **Chạy quy trình** (chỉ hiển thị các pipeline đã bật có trigger **Chạy thủ công** được bật).
+2. Điền các đầu vào bắt buộc rồi bắt đầu. Bạn sẽ được chuyển đến đồ thị lần chạy trực tiếp.
+3. Lọc các lần chạy trước theo **Tất cả**, **Đang chạy**, hoặc **Thất bại** (`↑`/`↓` hoặc `j`/`k`, `Enter` để mở).
 
-Trên một router, chọn **Chế độ**: **Tệp tồn tại — bất kỳ**, **Tệp tồn tại — tất cả**, **So sánh** hoặc **Chuyển**. Các điều kiện `and` / `or` / `not` lồng nhau cần một predicate viết tay; xem [tham chiếu các bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/#pipelinecondition).
+Nhấp vào bất kỳ bước nào trên đồ thị để xem **Đầu vào**, **Đầu ra** (`submit_output` hoặc stdout), lý do **Lỗi** / **Đã bỏ qua**, **Bắt đầu / Thời lượng / Số lần thử trước**, **Chi phí**, và **Hoạt động của agent** trực tiếp.
 
-### Node script bash
-
-- Chỉ quản trị viên không gian làm việc mới có thể lưu một quy trình có bước bash.
-- Script chạy trong sandbox hệ điều hành của máy chủ, trong một thư mục được mọi bước bash của lượt chạy dùng chung. Một máy chủ không có sandbox sẽ làm bước đó thất bại. `bash` phải nằm trên `PATH` của máy chủ.
-- Khi lượt chạy chỉ ra một kho GitHub được liên kết (`repo_full_name`), `gh` và `git clone` có thể đọc nó. Script không thể ghi lên GitHub: hãy bình luận bằng node **Post PR comment**, và push hoặc mở pull request từ một node agent.
-- Các placeholder không resolve ra gì sẽ hiển thị thành chuỗi rỗng; script vẫn chạy.
-
-## Khai báo đầu vào và giới hạn đồng thời
-
-Chọn trình kích hoạt **Chạy thủ công**. Bảng của nó chứa:
-
-1. **Đầu vào**: nhấn **Thêm đầu vào** cho mỗi trường mà một lượt chạy thủ công yêu cầu. **Loại** là Văn bản, Văn bản nhiều dòng, Số, Bật/tắt, Chọn hoặc Repository. Đầu vào **Repository** điền `repo_id`, `repo_local_path` và `repo_full_name`, cùng với `repo_owner` và `repo_name` đối với một remote GitHub.
-2. **Đồng thời**: **Số lần chạy song song tối đa**. Để trống nếu không giới hạn; các lượt chạy thừa sẽ chờ trong hàng đợi.
-
-## Lưu và bật
-
-1. Nhấn **Lưu**. Tiêu đề hiển thị **Thay đổi chưa lưu** cho đến khi bạn làm vậy. Đầu vào và giới hạn đồng thời được lưu cùng quy trình; cài đặt trình kích hoạt được lưu ngay khi bạn thay đổi.
-2. Quay lại **Cài đặt → Không gian làm việc → Pipelines** và kiểm tra công tắc của quy trình đã bật. Một quy trình bị tắt sẽ không bao giờ chạy.
-3. Để tự động khởi chạy nó, hãy thêm một trình kích hoạt; xem [Thiết lập trình kích hoạt quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/trinh-kich-hoat-quy-trinh/).
+- **Tạm dừng** là bình thường khi đang chờ agent hoặc phê duyệt (hết thời gian sau 24 giờ, trừ các điều phối và bước **Pursue a goal**).
+- **Khôi phục:** sửa nguyên nhân (thiếu biến `{{key}}`, quá thời gian tính bằng ms, mã thoát bash, không khớp schema, hoặc thiếu phòng) rồi nhấp **Thử lại** trên một lần chạy thất bại hoặc đã hủy. Các bước đã hoàn thành và đã bỏ qua vẫn giữ đầu ra của chúng.
+- **Dừng:** chọn bước đang hoạt động rồi nhấp **Hủy đang chạy** (lần chạy sẽ thất bại). Dùng biểu tượng đồng hồ để xem các lần thử lại trước đó, hoặc **Xóa** để gỡ lần chạy.
 
 ## Hướng dẫn liên quan
 
-- [Chạy quy trình thủ công](/vi-VN/so-tay/huong-dan-thuc-hanh/chay-quy-trinh/)
-- [Thiết lập trình kích hoạt quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/trinh-kich-hoat-quy-trinh/)
-- [Theo dõi lần chạy quy trình](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-doi-quy-trinh/)
-- [Tham chiếu các bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/)
+- [Chế độ lập kế hoạch và Plan Studio](/vi-VN/so-tay/huong-dan-thuc-hanh/plan-studio/)
+- [Xem xét và merge pull request](/vi-VN/so-tay/huong-dan-thuc-hanh/xem-xet-va-merge-pr/)
+- [Mục tiêu chạy dài hạn](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)
 
 ## Khái niệm liên quan
 
-- [Quy trình](/vi-VN/so-tay/khai-niem/quy-trinh/)
+- [Phiếu, pipeline và điều phối](/vi-VN/so-tay/khai-niem/phieu/)
+- [Tham chiếu các bước pipeline và sự kiện miền](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/)

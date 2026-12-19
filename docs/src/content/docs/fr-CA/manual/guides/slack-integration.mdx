@@ -1,182 +1,86 @@
 ---
-title: Configurer l’intégration Slack
-description: Connectez Slack à un espace de travail Control Center, au moyen de l’app Control Center partagée ou d’une app bien à vous, pour que les membres puissent piloter des agents depuis Slack.
+title: Slack et ponts de messagerie
+description: Connectez Slack sans URL publique, reliez les comptes des membres, personnalisez le bot et pilotez des agents ou rédigez des tickets à partir des fils de discussion.
 slug: fr-CA/manuel/guides/integration-slack
-sourceHash: ff6ddb869f5210e1bde239c220e1f5d5a9c4b411
+sourceHash: 1032c50e21875396d11f77337e1eabef85f6edcc
 ---
 
-Pour une première prise en main guidée, consultez [Relier Slack à votre espace de travail](/fr-CA/manuel/tutoriels/premiere-passerelle-de-clavardage/).
+Reliez un espace de travail à **Slack** pour que vos coéquipiers puissent mentionner des agents avec `@`, suivre les réponses dans les fils et rédiger des tickets directement depuis Slack. Le pont se connecte *vers l’extérieur* par Socket Mode; votre serveur n’a donc besoin d’**aucune URL publique, d’aucun tunnel ni d’aucun port ouvert**.
 
-## Prérequis
+Nécessite le rôle `owner` ou `admin` dans l’espace de travail, ainsi que l’autorisation d’installer des apps Slack.
 
-- Le rôle `owner` ou `admin` dans l’espace de travail Control Center — connecter une app de clavardage est un changement aux paramètres de l’espace de travail
-- La permission de créer et d’installer des apps dans l’espace de travail Slack
-- Rien d’accessible publiquement : le serveur n’a besoin d’aucun port entrant, d’aucun tunnel ni d’aucun domaine
+## Option 1 : app Control Center partagée (la plus rapide)
 
-## App partagée ou app bien à vous
+Disponible lorsque l’espace de travail utilise **Control Center Connect** avec Slack activé.
 
-Un espace de travail fonctionne avec exactement l’une des deux à la fois.
+1. Ouvrez **Paramètres → Espace de travail → Intégrations → Ponts de messagerie**.
+2. Cliquez sur **Ajouter à Slack**, connectez-vous, choisissez votre espace de travail Slack et approuvez. (La première installation doit être approuvée par un administrateur ou un propriétaire Slack.)
+3. Saisissez le code du navigateur dans la boîte de dialogue si vous y êtes invité, ou laissez la redirection se terminer.
 
-| Mode | Ce qu’il faut | Ce que vous obtenez |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **App Control Center partagée** | Les applications de connexion de l’espace de travail passent par Control Center Connect (le choix du serveur dans **Paramètres → Serveur → Authentification unique**, ou celui de l’espace de travail dans **Paramètres → Espace de travail → Intégrations**) et Connect sert Slack | Un clic et une connexion à Slack. Aucune app à créer, aucun jeton à coller, rien à remplacer |
-| **Votre propre app** | Une app Slack dans votre espace de travail Slack, obtenue de l’une des trois façons ci-dessous | Votre propre nom de robot, vos descriptions et votre commande slash, modifiables depuis Control Center |
+*Remarque :* chaque espace de travail Slack se connecte à un seul serveur Control Center à la fois. L’app partagée ne conserve aucun texte de message lors de la connexion (seulement des références), et **Personnaliser le bot** n’est pas disponible.
 
-Pour passer d’un mode à l’autre, déconnectez, puis connectez de l’autre façon.
+## Option 2 : votre propre app Slack
 
-### Ajouter l’app Control Center partagée
+Utilisez votre propre app pour personnaliser le nom du bot, ses descriptions et la commande slash.
 
-1. Allez à **Paramètres → Espace de travail → Intégrations** et faites défiler jusqu’à la carte **Ponts de messagerie**
-2. Dans le bloc Slack, repérez la ligne **Ajouter Control Center à Slack** et cliquez sur **Ajouter à Slack**
-3. Votre navigateur ouvre Slack. Connectez-vous avec Slack, choisissez l’espace de travail Slack et approuvez l’installation
-4. Quand le navigateur affiche un code, entrez-le dans la boîte de dialogue que Control Center a laissée ouverte. Si le navigateur vous renvoie de lui-même à l’app, il n’y a rien à taper
-5. Une notification indique l’espace de travail Slack auquel l’app a été ajoutée, et le bloc Slack montre que la connexion fonctionne avec l’app Control Center partagée
+1. Ouvrez **Paramètres → Espace de travail → Intégrations → Ponts de messagerie** et choisissez **Créer l’app pour moi** (recommandé) :
+   - **Guidé (modifiable depuis Control Center) :** collez un jeton d’actualisation de configuration d’app (`xoxe-…`) depuis [api.slack.com/apps](https://api.slack.com/apps), personnalisez le nom ou la commande, puis cliquez sur **Créer l'app**.
+   - **Créer dans Slack (pré-rempli) :** cliquez sur **Créer dans Slack** pour ouvrir Slack avec les portées, les événements, Socket Mode et `/cc` déjà renseignés.
+   - **Manuel :** créez vous-même une app avec Socket Mode activé (URL de requête vides), l’onglet **App Home → Messages** accessible en écriture, la commande slash `/cc`, ainsi que les portées et les événements décrits dans [Référence des bacs à sable, du SSO et des ponts de messagerie](/fr-CA/manuel/reference/backends-de-bac-a-sable/#pont-de-clavardage).
+2. Dans Slack, générez un **jeton au niveau de l’app** (`xapp-…` avec `connections:write`) sous **Basic Information**, puis cliquez sur **Install App** et copiez le **Bot User OAuth Token** (`xoxb-…`).
+3. Cliquez sur **Connecter Slack** (ou sur **Coller les identifiants**), saisissez `xoxb-…`, `xapp-…` et, en option, `xoxe-…`, puis cliquez sur **Se connecter**.
 
-Seul un administrateur de l’espace de travail peut ajouter l’app, et la première fois qu’un espace de travail Slack est connecté, la personne qui approuve dans Slack doit être administratrice ou propriétaire de cet espace de travail Slack. La ligne explique pourquoi l’installation ne peut pas démarrer quand les applications de connexion de cet espace de travail sont ses propres apps plutôt que Connect, quand votre Connect n’a pas d’app Slack, ou quand cet espace de travail a déjà connecté sa propre app Slack.
+## Testez-le et invitez le bot
 
-Ce qui la distingue de votre propre app :
+Attendez que l’étiquette d’état affiche **En direct**, puis dans Slack :
 
-- Connect ne conserve qu’une référence à chaque message Slack, et non son texte. Le texte d’une commande slash passe bien par Connect, et c’est pourquoi [`/cc ticket`](#créer-des-brouillons-de-tickets-depuis-slack) ne fait que créer un brouillon
-- Le nom du robot, ses descriptions et sa commande slash sont ceux de l’app partagée. Il n’y a pas de **Personnaliser le bot**
-- Un espace de travail Slack ne se connecte qu’à un serveur Control Center à la fois. Ajouter l’app depuis un second serveur est refusé avec le message « Cet espace de travail Slack est déjà connecté à un autre serveur Control Center. » Déconnectez-le sur le premier serveur avant de le déplacer
+1. Exécutez `/invite @your-bot-name` dans un canal.
+2. Mentionnez `@your-bot-name` avec une tâche (par ex. `@your-bot-name summarize the open PRs`).
+3. Une réponse dans le fil Slack apparaît et un espace correspondant s’ouvre dans Control Center (avec **View in Control Center**).
 
-### Votre propre app : trois façons de l’obtenir
+Hors des messages directs, les réponses ne déclenchent le bot que pour les `@mentions` ou dans les fils que le bot possède déjà.
 
-| Voie                | Ce que vous fournissez                | Ce que fait Control Center                                                                                                     |
-| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Guidée**          | Un jeton de configuration d’app (`xoxe-…`) | Crée l’app avec les bonnes portées, les bons événements, Socket Mode et la commande slash ; vous remet les deux étapes pour lesquelles Slack n’a pas d’API |
-| **Créer dans Slack** | Rien                                  | Ouvre Slack avec la même configuration pré-remplie ; vous choisissez un espace de travail et confirmez                     |
-| **À la main**       | Les jetons de l’app terminée          | Les vérifie et se connecte                                                                                                     |
+## Associez votre compte Slack
 
-Seule la voie guidée laisse l’app modifiable depuis Control Center ([Personnaliser le robot de clavardage](/fr-CA/manuel/guides/personnaliser-robot-de-clavardage/)). Vous pourrez l’ajouter plus tard en vous reconnectant avec un jeton de configuration d’app.
+Chaque membre associe son identité Slack une seule fois par espace de travail, afin que les actions s’exécutent en son nom :
 
-## Option A : laisser Control Center créer l’app
+- **Avec un code :** ouvrez **Paramètres → Vous → Profil → Comptes de messagerie associés**, cliquez sur **Lier mon compte Slack**, envoyez en message direct au bot le code à 6 caractères à usage unique (valide **15 minutes**), puis cliquez sur **Confirmer** dans la boîte de dialogue. (Ne fonctionne qu’en messages directs, pour les membres Slack à part entière.)
+- **Correspondance automatique du courriel :** si votre courriel Control Center vérifié (défini par SSO/SCIM ou confirmé par le propriétaire du serveur) correspond à votre courriel Slack et que vous êtes déjà membre de l’espace de travail, l’association se fait automatiquement.
 
-1. Générez une paire de jetons de configuration d’app sur [api.slack.com/apps](https://api.slack.com/apps) et copiez le jeton d’**actualisation** (`xoxe-…`)
-2. Dans Control Center, allez à **Paramètres → Espace de travail → Intégrations** et faites défiler jusqu’à la carte **Ponts de messagerie**
-3. Dans le bloc Slack, cliquez sur **Créer l’app pour moi**
-4. Collez le jeton, ajustez le nom de l’app, le nom du robot, les descriptions et la commande slash, puis cliquez sur **Créer l’app**
-5. Suivez les deux étapes restantes qu’affiche la boîte de dialogue, chacune sous forme de lien vers Slack :
-   - **Basic Information → App-Level Tokens** : générez un jeton avec la portée `connections:write` (`xapp-…`)
-   - **Install App** : installez-la dans l’espace de travail et copiez le **Bot User OAuth Token** (`xoxb-…`)
-6. Cliquez sur **Coller les identifiants** et poursuivez à la section [Connexion](#connexion)
-
-Le jeton de configuration change à chaque utilisation. Control Center enregistre la nouvelle valeur au fur et à mesure, de sorte que vous n’avez jamais à le coller de nouveau.
-
-## Option B : la créer dans Slack, pré-remplie
-
-1. Dans Control Center, allez à **Paramètres → Espace de travail → Intégrations** et faites défiler jusqu’à la carte **Ponts de messagerie**
-2. Dans le bloc Slack, cliquez sur **Créer l’app pour moi**
-3. Ajustez le nom de l’app, le nom du robot, les descriptions et la commande slash — ces valeurs voyagent avec le lien
-4. Cliquez sur **Créer dans Slack**. Votre navigateur ouvre la page de création d’app de Slack avec la configuration pré-remplie
-5. Choisissez l’espace de travail Slack et confirmez
-6. De retour dans Control Center, suivez les deux étapes restantes qu’affiche la boîte de dialogue :
-   - **Basic Information → App-Level Tokens** : générez un jeton avec la portée `connections:write` (`xapp-…`)
-   - **Install App** : installez-la dans l’espace de travail et copiez le **Bot User OAuth Token** (`xoxb-…`)
-7. Cliquez sur **Coller les identifiants** et poursuivez à la section [Connexion](#connexion)
-
-## Option C : créer l’app vous-même
-
-Créez une app sur [api.slack.com/apps](https://api.slack.com/apps) et configurez-la avec :
-
-- **Socket Mode** activé et toutes les URL de requête vides
-- Les portées de jeton du bot et les événements du bot listés dans [Exigences de l’app Slack](/fr-CA/manuel/reference/passerelle-de-clavardage/#exigences-de-lapplication-slack). Sans `message.channels` ni `message.groups`, les réponses dans un fil relayé n’arrivent jamais
-- Une commande slash, `/cc` par défaut (n’importe quel nom convient)
-- **App Home** : l’onglet Messages activé et accessible en écriture, pour que les membres puissent envoyer un message privé au robot
-- Un jeton au niveau de l’app avec `connections:write`, puis installez l’app et copiez le jeton OAuth utilisateur du bot
-
-## Connexion
-
-C’est de cette façon que les jetons de votre propre app parviennent à Control Center. L’app partagée n’a besoin de rien de tout cela.
-
-1. Allez à **Paramètres → Espace de travail → Intégrations** et faites défiler jusqu’à la carte **Ponts de messagerie**
-2. Dans le bloc Slack, cliquez sur **Connecter Slack**
-3. Remplissez les champs :
-
-| Champ                                                        | Valeur   | Où cela se trouve dans Slack                               |
-| ---------------------------------------------- | -------- | ---------------------------------------------------------- |
-| **Jeton du bot** | `xoxb-…` | OAuth & Permissions → Bot User OAuth Token |
-| **Jeton d’application**                                      | `xapp-…` | Basic Information → App-Level Tokens (`connections:write`) |
-| **Jeton de configuration d’app (facultatif)** | `xoxe-…` | La paire de jetons de configuration d’app sur api.slack.com/apps |
-
-4. Cliquez sur **Connecter**
-
-Control Center vérifie le jeton du robot auprès de Slack avant d’enregistrer quoi que ce soit, de sorte qu’une faute de frappe est signalée tout de suite. Un mauvais jeton au niveau de l’app se manifeste un instant plus tard sous forme d’erreur de connexion sur la même ligne.
-
-La connexion réactive aussi chaque fil Slack relayé auparavant, de sorte qu’une reconnexion poursuit les conversations existantes.
-
-## Vérifier
-
-La ligne Slack affiche une étiquette d’état : **En ligne**, **Connexion…**, **Erreur de connexion** (avec l’erreur propre à Slack à côté) ou **Non connecté**. Pour vérifier de bout en bout :
-
-1. Dans Slack, invitez le robot dans un canal : `/invite @your-bot-name`
-2. Mentionnez-le avec une demande
-3. Une réponse dans le fil Slack apparaît et un espace correspondant apparaît dans Control Center
-
-Chaque membre qui veut utiliser la passerelle lie ensuite son propre compte — consultez [Lier votre compte Slack](/fr-CA/manuel/guides/lier-compte-clavardage/).
-
-Une première mention dans un canal crée la conversation et clone les dépôts dans lesquels l’agent travaille, ce qui peut prendre un moment sur un gros dépôt. La carte au-dessus de la réponse affiche chaque étape de préparation, puis **View in Control Center** ouvre la conversation dans l’app de bureau.
+Les administrateurs gèrent la liste et peuvent dissocier n’importe quel membre sous **Paramètres → Espace de travail → Intégrations → Ponts de messagerie → Comptes associés**.
 
 ## Créer des brouillons de tickets depuis Slack
 
-Tout membre lié qui a un rôle d’écriture peut proposer un ticket depuis Slack :
+Tout membre lié qui a un rôle d’écriture peut exécuter :
 
 ```text
 /cc ticket Fix the flaky login test | It fails on CI about once a day.
 ```
 
-Le texte avant le `|` est le titre, le texte après est la description. Le robot répond qu’il a créé un brouillon du ticket. Rien n’est encore créé : le brouillon vous attend dans **Paramètres → Vous → Profil → Brouillons de tickets depuis le chat**, où vous pouvez corriger le titre et la description, puis cliquer sur **Créer un ticket** ou **Abandonner**.
+Cela crée un **brouillon** privé en attente sous **Paramètres → Vous → Profil → Brouillons de tickets depuis la messagerie** (cliquez sur **Créer un ticket** ou sur **Abandonner**). Les brouillons expirent après 1 jour ou au redémarrage du serveur.
 
-- Seul le membre qui a lancé la commande voit le brouillon
-- Un brouillon que vous laissez de côté est supprimé après une journée, et un redémarrage du serveur supprime tous les brouillons
+## Personnaliser le bot, renouveler les jetons ou déconnecter
 
-## Rotation d’un jeton
+- **Personnaliser le bot** (app propre avec le seul jeton `xoxe-…`) : modifiez le nom de l’app (1 à 35), le nom du bot (1 à 80), la description courte (≤140), l’introduction des messages directs (≤300), la commande slash (`a–z 0–9 _ -`, ≤32) et l’option des messages directs. Si les autorisations changent, cliquez sur **Réinstaller l'app** lorsque cela vous est demandé.
+- **Renouveler les jetons :** ouvrez la boîte de dialogue de connexion et collez les nouvelles valeurs `xoxb-…` / `xapp-…`.
+- **Déconnecter :** cliquez sur **Déconnecter** (administrateurs seulement). Les fils passant par le pont et les comptes associés survivent à une reconnexion.
 
-Ceci s’applique à votre propre app. Collez de nouveau la nouvelle valeur dans la boîte de dialogue de connexion et cliquez sur **Se connecter**. Les deux jetons obligatoires doivent être présents à chaque connexion ; le jeton de configuration d’app facultatif conserve sa valeur enregistrée lorsque vous laissez la case vide.
+<details>
+<summary>Dépannage</summary>
 
-## Déconnexion
+- **`Connection error` :** vérifiez `invalid_auth` / `token_revoked` (collez de nouveau les jetons) ou `missing_scope` (ajoutez la portée, réinstallez dans Slack, puis reconnectez).
+- **Le bot ignore les mentions :** vérifiez `/invite @bot`, que le compte est associé, que le rôle est `member` ou supérieur (pas `viewer` ni `guest`), et que l’espace de travail compte au moins un agent.
+- **Réponses complètes au lieu d’un affichage en continu :** l’API de diffusion en continu de Slack exige Agents & AI Apps dans un forfait payant. Les messages de plus de 40 000 caractères sont tronqués à 39 000 avec un lien vers la transcription complète.
 
-Cliquez sur **Déconnecter** sur la ligne Slack (administrateurs seulement). La connexion se ferme et les identifiants sont oubliés. Pour l’app partagée, Control Center désinstalle aussi le robot de l’espace de travail Slack et le libère pour qu’il puisse se connecter à un autre serveur.
-
-Les fils reliés et les comptes liés sont conservés : reconnecter la même app restaure chaque fil Slack relayé.
-
-## Dépannage
-
-### La ligne indique « Erreur de connexion »
-
-Lisez l’erreur affichée à côté de l’étiquette. Un identifiant rejeté (`invalid_auth`, `not_authed`, `token_revoked`, `account_inactive`) arrête la passerelle jusqu’à ce que vous colliez de nouveau les jetons dans la boîte de dialogue de connexion.
-
-Une erreur `missing_scope` signifie que l’app est installée avec moins de portées que la passerelle n’en a besoin. Ajoutez la portée manquante, réinstallez l’app dans Slack, puis reconnectez.
-
-### Le robot ne répond pas à une mention
-
-- **Le robot est-il dans le canal ?** Slack ne livre les messages de canal qu’aux apps qui en sont membres. Exécutez `/invite @your-bot-name`
-- **Êtes-vous lié ?** Un membre non lié reçoit une réponse dans ce fil Slack qui explique comment se lier. Consultez [Lier votre compte Slack](/fr-CA/manuel/guides/lier-compte-clavardage/)
-- **Êtes-vous membre de l’espace de travail avec un rôle d’écriture ?** Un `viewer` ou un `guest` s’entend dire que son rôle est en lecture seule.
-- **L’espace de travail a-t-il des agents ?** Une nouvelle conversation réveille l’agent CEO de l’espace de travail, ou son premier agent. Sans agents, le message est enregistré, mais personne ne peut y répondre
-
-### Il répond dans un canal, mais ignore les messages ordinaires
-
-C’est voulu. À l’extérieur d’un message privé, la passerelle n’agit que sur un message qui mentionne le robot, ou sur une réponse dans un fil Slack qu’elle possède déjà.
-
-### Les réponses arrivent en un seul gros message au lieu d’être diffusées en continu
-
-La ligne indique « Le streaming en direct est désactivé pour cette app Slack — les réponses arrivent en un seul message. » Les réponses en streaming de Slack exigent la fonctionnalité Agents & AI Apps d’un forfait payant ; quand Slack la refuse, la passerelle publie des réponses entières pour toute la durée de vie de cette connexion. La même règle s’applique à la carte de tâche au-dessus de la réponse. La transcription complète se trouve toujours dans Control Center.
-
-### « Control Center a besoin d’un jeton de configuration d’app pour modifier le bot »
-
-La ligne **Personnaliser le bot** est désactivée parce que la connexion n’a pas de jeton de configuration d’app, ce qui est attendu pour une app créée à la main ou au moyen de **Créer dans Slack**. Générez une paire de jetons sur api.slack.com/apps et reconnectez en remplissant le jeton de configuration d’app.
-
-### Une longue réponse est tronquée
-
-Slack limite un seul message à 40 000 caractères, donc la passerelle tronque à 39 000 et ajoute un pointeur vers Control Center. Le texte complet se trouve toujours dans la transcription de l’espace.
+</details>
 
 ## Guides connexes
 
-- [Lier votre compte Slack](/fr-CA/manuel/guides/lier-compte-clavardage/)
-- [Personnaliser le robot de clavardage](/fr-CA/manuel/guides/personnaliser-robot-de-clavardage/)
-- [Passerelle de clavardage](/fr-CA/manuel/reference/passerelle-de-clavardage/)
+- [Tickets et projets](/fr-CA/manuel/guides/gerer-tickets/)
+- [Espaces et conversations](/fr-CA/manuel/guides/espaces/)
+- [Membres et accès à l’espace de travail](/fr-CA/manuel/guides/gerer-membres/)
 
 ## Concepts connexes
 
-- [Passerelles de clavardage](/fr-CA/manuel/concepts/passerelles-de-clavardage/)
+- [Mobile, ponts de discussion et accès à distance](/fr-CA/manuel/concepts/controle-a-distance/)
+- [Référence des bacs à sable, du SSO et des ponts de messagerie](/fr-CA/manuel/reference/backends-de-bac-a-sable/#pont-de-clavardage)

@@ -1,65 +1,63 @@
 ---
-title: Model agentů
-description: Co agent v Control Center skutečně je, která jeho pole mění chování a jak adaptér, na kterém běží, rozhoduje, co se dá vynutit.
+title: Jak fungují agenti
+description: Co tvoří agenta, co se děje od vaší zprávy po dokončený běh, jak fungují režimy konverzace a jak se historie zhutňuje a větví.
 slug: cs-CZ/prirucka/koncepty/model-agentu
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Co je agent?
+**agent** je pojmenovaný AI člen týmu uvnitř jednoho pracovního prostoru, s instrukcemi, dovednostmi, **adaptérem** (běhovým prostředím) a **model**em. Agenti nemají samostatné přepínače oprávnění — [guardraily](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/) řídí každou akci u všech adaptérů.
 
-Agent je pojmenovaný aktér s personou, sadou skillů a adaptérem, na kterém běží. Agenti jsou principálové ve stejném smyslu jako lidé: píší zprávy, vlastní tickety, odevzdávají revize a objevují se na stejném seznamu. Práci dělají oni.
+## Dva adaptéry
 
-Každý agent patří právě do jednoho pracovního prostoru.
+| Adaptér | Vynucuje |
+| --- | --- |
+| **Control Center (built-in)** | Všechno: povrch nástrojů filtrovaný režimem, pozastavení, obnovení a převzetí, kontrakty dokončení, režim kódu a všechna guardraily |
+| **Claude Code** (`claude` CLI) | Zpřístupněné nástroje MCP a hooky shellu, zápisu a webu přes guardraily. Čtecí nástroje obcházejí hooky (omezuje je pouze sandbox operačního systému). Předáno `--dangerously-skip-permissions`, aby se neinteraktivní běhy nezasekly |
 
-Úplný seznam polí je v [referenci konfigurace agenta](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/).
-
-## Skilly
-
-Dovednosti, které nainstaluješ z repozitáře GitHub, projdou kontrolou bezpečnosti dodavatelského řetězce dřív, než se dostanou na disk nebo do promptu, a jsou připnuté ke commitu, ze kterého pocházejí. Viz [instalace a správa dovedností](/cs-CZ/prirucka/navody/sprava-skillu/).
+Agenti bez nastaveného adaptéru se vracejí k **Control Center (built-in)** (používají výchozí model Anthropic, dokud není nastaven).
 
 ### Skilly vázané na repozitář
 
-Repozitář si může vézt vlastní skilly, v kterémkoli z obvyklých míst (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Prostor si všechny propojené repozitáře vycheckoutuje vedle sebe pod `repos/<name>/`, ale agent pracuje vždy v jednom repozitáři. Nese tedy **jen skilly tohoto repozitáře** a při přesunu se vymění.
+Kromě dovedností nainstalovaných v pracovním prostoru může repozitář dodávat vlastní v `.agents/skills/`, `.claude/skills/` nebo `.opencode/skills/`. Agent nese jen dovednosti aktivního repozitáře (při *zápisu* pod jiným `repos/<name>/` se přepíná). Libovolnou dovednost repozitáře lze spustit ručně pomocí `/skill:<repo>:<name>`.
 
-Aktivní repozitář se pozná podle souborů, kterých se agent dotkne: zápis souboru pod `repos/<name>/` z něj udělá aktivní repozitář, pouhé čtení napříč repozitáři ne. Dohledání symbolu v sousední službě proto sadu pod rozpracovaným úkolem nikdy nevymění.
+## Od zprávy po dokončený běh (životní cyklus odeslání)
 
-Pojmenovat dovednost sami je něco jiného: `/skill:<repo>:<name>` se dostane do libovolného repozitáře v prostoru.
+Veškeré provádění agentů probíhá na `cc_server` — klienti jen odesílají akce a zpětně streamují události:
 
-Dovednosti repozitáře se načítají u obou adaptérů a procházejí stejnou kontrolou jako nainstalovaná dovednost.
+1. **Sestavení promptu:** skládá identitu agenta, katalog nástrojů, systémový prompt, personu, brief týmu a dovednosti, kontrakt režimu, kontext probuzení, paměťový úvod a nedávnou historii aktuální konverzace (omezenou na 50 000 znaků; zobrazíte ji pomocí `/context`).
+2. **Příprava worktree:** zajišťuje izolovanou kopii každého připojeného repozitáře na vlastní větvi (vaší lokální kopie se nikdy nedotýká).
+3. **Identita a sandbox:** práce, kterou zahájí osoba, se commituje pod ní (automatizace commituje jako bot). Běhy probíhají uvnitř sandboxu operačního systému, je-li dostupný (jinak odmítnou ne-vlastníky).
+4. **Limity běhu:** neexistuje **žádný strop počtu tahů**. Interaktivní chatové běhy nemají cenový limit; končí, až model dokončí, zastavíte je, nebo se spustí hlídač nečinnosti (výchozí `15 min`; `10 min` v režimech jen pro čtení; lze nastavit na `1–240 min`). Autonomní běhy se zastaví také při dosažení svého rozpočtového limitu.
+5. **Výsledek:** běh, který skončí čistě bez požadovaného výstupu (`submit_plan`, `propose_orchestration`), zůstane zaznamenán jako `completed`, ale je označen prázdným nebo chybějícím souhrnem výstupu. Restart serveru se nikdy nepočítá jako selhání.
 
-## Oprávnění
+*(Měsíční rozpočty agentů pozastavují naplánované a cílové probuzení, jakmile výdaje překročí strop; interaktivní zprávy, které odešlete, se přesto spustí.)*
 
-Agent nemá vlastní příznaky oprávnění. Jestli smí vytvořit commit, pushovat, otevřít pull request, zapisovat do trackeru nebo sahat na síť, rozhodují [guardraily akcí](/cs-CZ/prirucka/koncepty/guardraily/) — povolit, nejdřív se zeptat nebo zakázat, v rozsahu pracovního prostoru, agenta nebo prostoru — a stejná pravidla platí bez ohledu na to, který adaptér ho spouští.
+## Režimy konverzace
 
-Jak to funguje, včetně toho, co se na úrovni souborového systému vynucuje a co ne, popisuje [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/).
+**Režimy patří ke konverzaci, ne k agentovi.** Dvě karty ve stejném prostoru sdílejí kód, přestože běží v různých režimech:
 
-## O vynucení rozhoduje adaptér
+| Režim | Zapisovatelný? | Účel |
+| --- | :---: | --- |
+| **Agent** (`chat`) | Ano | Běžné programování, ladění a dotazy |
+| **Plán** (`plan`) | Ne | Výzkum jen pro čtení končící `submit_plan` |
+| **Orchestrace** (`orchestrate`) | Ne | Plánování jen pro čtení končící `propose_orchestration` |
+| **Kontrola** (`review`) | Ne | Přiřazeno systémem pro konverzace o kontrole PR a kroky pipeline |
 
-Pole s největšími důsledky je adaptér, protože jeho transport určuje, kolik z politiky Control Center se skutečně dá vynutit.
+Režimy jen pro čtení si zachovávají výchozí nastavení sítě a tajných údajů, aby výzkum fungoval, odstraňují na vestavěném harnessu nástroje, které něco mění, a nikdy neblokují vlastní výstupní sloveso. (U Claude Code předávají režimy mimo chat `--permission-mode plan`, což je jen doporučení — vedle rozbalovací nabídky upozorní odznak.)
 
-| Transport          | Adaptéry                  | Co Control Center vynucuje                                                                                                                                                                                                                                                 |
-| ---------------- | ------------------------- | ---------------------------- |
-| Vestavěný harness  | Control Center (built-in) | Všechno. Plocha nástrojů se z režimu _sestaví_, takže zakázaný nástroj je neviditelný a nestačí ho jen odmítnout. Každé volání projde bránou schválení a guardraily akcí. Kontrakt dokončení umí běh pobídnout a pak ho ukončit chybou, když skončí bez požadovaného výstupu |
-| Claude CLI       | Claude Code               | Nástroje `mcp__*`, které dostane, plus jeho shellové, zápisové a webové nástroje, které hook před spuštěním pošle pravidlům akcí. Vlastní nástroje pro čtení běží bez dohledu, omezené jen operačním sandboxem. Spouští se s `--dangerously-skip-permissions`, protože neinteraktivní `claude -p` by jinak čekalo na vlastní výzvu |
+## Historie konverzace, zhutňování a větvení
 
-Oba adaptéry přijímají řízení uprostřed běhu. **Pozastavení a obnovení (a tedy převzetí), strukturální vynucení režimu a kontrakt dokončení podporuje jen vestavěný harness.**
+- **Zhutnění:** když se kontext zaplní (nebo při `/compact`), Control Center použije bezplatné **vypouštění** (zahazuje starý nevýrazný výstup nástrojů) a **odlehčování obrázků**, plus **shrnutí** pomocí modelu (každá vaše zpráva přežije doslovně, aktivní cíle a probuzení se znovu připojí). Uživatelé vestavěného harnessu mohou zapnout `masking` nebo vizuální `snapshots` v `.agents/harness.json`.
+- **Obnovení:** běhy vestavěného harnessu se obnovují přesně z uloženého přepisu (včetně uvažování a bajtů nástrojů). Dva agenti v jedné konverzaci si drží oddělené historie.
+- **Strom relace:** každá konverzace je stromem zpráv s ukazatelem na špičku větve. **Větvení** posune ukazatel (bez nákladů, soubory se nemění); **forkování** zkopíruje větev do nové konverzace; **`checkpoint` / `rewind`** čistě vrátí zpět průzkum.
 
-Agent **bez** adaptéru spadne zpět na **Control Center (built-in)**, smyčku uvnitř serveru, takže není žádné CLI k instalaci, a záznam běhu zapíše `cc-harness`. Každý takto založený agent vznikne bez adaptéru i modelu, takže šest agentů v novém pracovním prostoru tam běží všichni, na výchozím modelu Anthropic, dokud u každého nenastavíš adaptér a model.
+## Související návody
 
-## Odkud se agenti berou
-
-- **Založeni s pracovním prostorem.** Každý pracovní prostor, nejen první, dostane CEO a pět specialistů (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), kteří jsou mu podřízeni. Vzniknou idempotentně na pozadí při vytvoření pracovního prostoru. Viz [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/).
-- **Přidáno ručně** v Nastavení → Pracovní prostor → Agenti.
-- **Najatý schváleným orchestrováním** pro roli v návrhu, kterou žádný stávající agent neobsadí. Viz [Orchestrace](/cs-CZ/prirucka/koncepty/orchestrace/).
-
-## Živý stav
-
-Agent nemá uložený stav. Hodnoty jsou uvedeny v [referenci konfigurace agenta](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/#agentlivestate-odvozený).
+- [Vytvořte a nakonfigurujte agenty](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
+- [Prostory a konverzace](/cs-CZ/prirucka/navody/prostory/)
+- [Poskytovatelé modelů a adaptéry](/cs-CZ/prirucka/navody/adaptery/)
 
 ## Související koncepty
 
-- [Životní cyklus odeslání agenta](/cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani/): co se stane, když se agent skutečně spustí
-- [Režimy](/cs-CZ/prirucka/koncepty/rezimy/): nastavení dané konverzace, které tvaruje plochu nástrojů agenta
-- [Multiplayer a přítomnost](/cs-CZ/prirucka/koncepty/multiplayer/): agenti jako principálové, přítomnost a volič autonomie
-- [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/): co běh dnes omezuje
-- [Konfigurace agentů](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/): úplný seznam polí
+- [Kontext nástrojů a režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/)
+- [Sandboxy a guardraily](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)

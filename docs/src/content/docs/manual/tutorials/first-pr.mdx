@@ -1,71 +1,46 @@
 ---
 title: Review your first pull request
-description: Open a PR in the workbench, read the diff, comment, approve and merge.
+description: Open a pull request, read its diff, leave an inline comment, approve, and merge.
 ---
 
-## What you will build
+import { Steps } from '@astrojs/starlight/components';
 
-By the end of this tutorial, you will have:
+**What you'll build:** a complete pull request review, from reading the diff to merging, without leaving Control Center.
 
-- Opened a pull request in Control Center's PR workbench
-- Read its diff and left an inline comment
-- Submitted a review verdict
-- Merged the PR
+**Prerequisites:** [Dispatch your first agent](/manual/tutorials/first-agent/) completed, plus an open PR on a registered repo that someone else opened (the **Review** button is hidden on your own PRs) and write access to merge.
 
-Prerequisites: [Dispatch your first agent](/manual/tutorials/first-agent/) completed, and one open pull request on a repo registered in this workspace that someone else opened: the **Review** button is hidden on your own pull requests. To merge, you need write access to the repository.
+<Steps>
 
-## Step 1: Open the pull request
+1. **Open the PR**
 
-1. Click **Pull requests** in the sidebar
-2. Find your PR and click it
+   Click **Pull requests** in the sidebar and select your PR. It opens on **Overview** alongside **Diff**, **Source control**, **Chat**, and **Actions**. The side rail holds **Review**, **Merge**, status, reviewers, checks, and changed files.
 
-**Checkpoint.** The PR opens on its **Overview** tab, beside **Diff**, **Source control**, **Chat** and **Actions**. The rail on the side shows **Review** and **Merge** at the top, then the PR's status, reviewers, checks and changed files.
+2. **Read the diff**
 
-## Step 2: Read the diff
+   Open the **Diff** tab. Press `J` / `K` to jump between files and `V` to mark a file as viewed (it fades in the file tree).
 
-Open the **Diff** tab. Press `J` and `K` to move from file to file, and `V` to mark the file you have read as viewed.
+3. **Leave an inline comment**
 
-**Checkpoint.** The files you marked fade in the file tree on the left.
+   Hover a line in the diff, click `+` in the gutter, write your feedback, and click **Start a review**. The thread shows **Pending review** — it isn't posted to GitHub until you submit in the next step.
 
-## Step 3: Leave an inline comment
+4. **Submit your review**
 
-1. Hover a line in the diff: a small `+` appears in the gutter
-2. Click it to comment on that line
-3. Type your feedback and click **Start a review**
+   Click **Review** at the top of the rail, write an optional summary (drafts save automatically), and click **Approve**. Your inline comment posts along with the approval.
 
-**Checkpoint.** The thread shows **Pending review**.
+5. **Merge**
 
-:::caution[A queued comment is not on GitHub yet]
-A comment added with **Start a review** goes out only when you submit the review in step 4.
-:::
+   Click **Merge**, choose **Squash and merge**, edit the commit title/description if needed, and click **Merge pull request**. Any blockers (failing checks, pending reviews) appear before confirmation.
 
-## Step 4: Submit a review
+   :::caution[Merging is irreversible]
+   Merging updates the repository on GitHub and cannot be undone from Control Center.
+   :::
 
-1. Click **Review** at the top of the rail
-2. Write a summary in the composer. It is saved as a draft, so you can close it and come back.
-3. Click **Approve**
+</Steps>
 
-**Checkpoint.** The button now reads **Approved**, and your inline comment is posted with the review.
-
-## Step 5: Merge
-
-1. Click **Merge** at the top of the rail
-2. Choose **Squash and merge**
-3. Edit the prefilled commit title and description if you want
-4. Click **Merge pull request**
-
-Anything still in the way, such as "Checks failing" or "Some reviews are pending", is listed before you confirm.
-
-:::caution[Merging is irreversible]
-Merging changes the repository on GitHub and cannot be undone from Control Center.
-:::
-
-**Checkpoint.** A "Pull request merged" message appears and the PR's status reads **Merged**.
-
-To have agents review a pull request for you, see [Use AI-powered review](/manual/guides/ai-review/).
+To let AI agents review PRs before you do, see [Review and merge pull requests](/manual/guides/review-merge-pr/#ai-powered-review).
 
 ## Recap
 
-You opened a PR in the workbench, read the diff, left an inline comment, approved it and merged it without leaving the app.
+You opened a PR, walked through the diff, left an inline comment, approved it, and merged it from one workbench.
 
 **Next:** [Build your first pipeline](/manual/tutorials/first-pipeline/) to automate multi-step workflows.

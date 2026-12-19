@@ -1,149 +1,57 @@
 ---
-title: Sandbox ve güvenlik
-description: Bugün Control Center'da bir ajanı gerçekte neyin kısıtladığı, işletim sistemi sandbox'ının ne kadar eriştiği ve arka ucu olmayan bir ana makinede hangi sınırların geçerli kaldığı.
+title: Sandbox'lar ve koruma önlemleri
+description: Bağımsız kapsama katmanlarının bir ajanın etki alanını nasıl sınırladığı, birleşik izin ver/sor/reddet politika motorunun nasıl çalıştığı ve push işlemlerinin Control Center üzerinden nasıl geçtiği.
 slug: tr-TR/kilavuz/kavramlar/sandbox-ve-guvenlik
-sourceHash: 164a663a9a3d86d3be956c302970fe7e04b67d8e
+sourceHash: a29511eab3c8d3f833e21a0a0c6443e27e35f282
 ---
 
-Bir ajan sizin adınıza dosyalar okur, kabuk komutları çalıştırır ve harici
-API'ler çağırır. Önemsediğiniz arıza nadiren kötü niyettir — bir yol adresini
-yanlış okuyup çalışma kopyanızı baştan yazan ya da incelemesini bitirmediğiniz
-bir dalı push eden bir ajandır. Dolayısıyla ürünün yanıtlaması gereken soru
-"ajan güvenilir mi" değil, "yanıldığında hasar yarıçapı nedir" sorusudur.
+AI ajanları için güvenlik sorusu *«ajan güvenilir mi?»* değil, *«bir hata yaptığında etki alanı ne kadar?»* sorusudur. Control Center bu soruyu **bağımsız katmanlarla** yanıtlar; böylece biri kullanılamaz olsa bile diğerleri yine de geçerli kalır.
 
-Control Center bunu katmanlarla yanıtlar ve katmanlar bilerek bağımsızdır. Biri
-eksikse diğerleri yine de geçerli kalır. Bu önemlidir, çünkü en dış katman —
-işletim sistemi sandbox'ı — tek koşullu olanıdır: ana makinenin bir arka uç
-sunmasına bağlıdır ve Windows'ta hiçbir ana makine sunmaz. Eksik olduğunda, sunucu herkesin ajanlarını onsuz sessizce çalıştırmaz.
+## Başlangıçta işletim sistemi sandbox'ı
 
-## Sandbox olmayan bir ana makinedeki ajanlar
+Başlangıçta `cc_server` tüm sunucu için tek bir mod seçer:
 
-Sunucu, ajanların makinesinde nasıl çalışacağına başlangıçta bir kez karar verir ve
-yeniden başlatılana kadar bu kararı korur:
+- **Sandbox'lı (`sandbox=native`):** kabuk komutlarını ve araç süreçlerini ana makinenin işletim sistemi sandbox'ına sarar (macOS'ta Seatbelt; Linux/WSL2'de bubblewrap — Linux'ta yerel dispatch şu anda güvenli tarafta başarısız olur; bkz. [başvuru](/tr-TR/kilavuz/referans/sandbox-arka-uclari/#sandbox-arka-uçları)).
+- **Kapalı (`--sandbox off`):** sunucu sahibi, her üyenin ajanlarını açıkça ana makinede sandbox'sız çalıştırır.
+- **Kullanılamaz (`sandbox=unavailable`):** ana makinede sandbox arka ucu yok (Windows veya `bwrap`/`socat` eksik Linux). Yalnızca **sunucu sahibine** karşı sorumlu olunan çalıştırmalar başlar; diğer herkesin çalıştırmaları, kimlik bilgisi üretilmeden önce reddedilir.
 
-- **Sandbox içinde.** Ana makinenin bir arka ucu vardır (macOS’te Seatbelt, Linux ve WSL2’de bubblewrap) ve sandbox açıktır. Her çalıştırma sarılır.
-- **Kapalı.** Sunucu sahibi sunucuyu `--sandbox off` ile başlatmış. Her üyenin ajanları bu makinede sınırlandırılmadan çalışır. Bu, yalnızca bir çalıştırma için değil, sunucuyu kullanan herkes için sahibin tercihidir.
-- **Kullanılamıyor.** Sandbox açık ama ana makinede arka uç yok. Bir çalıştırma yalnızca ondan sorumlu kişi sunucu [sahibiyse](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) başlar: isteyen kişi ya da bir zamanlama, webhook veya başka bir otomasyon için, otomasyonun bağlı olduğu kişi. Diğerlerinin çalıştırması, bir kimlik bilgisi üretilmeden ya da bir süreç başlamadan önce reddedilir: "Bu sunucuda sandbox yok, bu yüzden burada ajanları yalnızca sahibi çalıştırabilir. Sahip sandbox'ı kurabilir ya da sandboxing'i herkes için kapatabilir."
+Hedef kontrolleri tek seferlik bir sandbox içinde çalışır (biri yoksa durur); hedef incelemeleri her zaman salt okunur çalışır, `bash`, web veya alt ajan yoktur.
 
-Sebep makinenin sahipliğidir. Sınırlandırılmamış bir ajan, sunucunun kullanıcı hesabının yapabildiği her şeyi yapabilir; bu yüzden onu yalnızca o hesabın sahibi çalıştırır, sahip herkes için başka bir karar vermediği sürece. Windows sunucusu her zaman "mevcut değil" durumundadır. Linux'un kendi ayrıntısı vardır ve [Sandbox arka uçları referansında](/tr-TR/kilavuz/referans/sandbox-arka-uclari/#linux-bubblewrap) ele alınır: orada bubblewrap kurulu olsa bile yerel gönderim şu anda her çalıştırmayı güvenli biçimde reddeder.
+## Her zaman açık savunma katmanları
 
-Aynı kural, sizin için bir süreç başlatan daha küçük şeylere de uygulanır:
+İşletim sistemi sandbox'ı olmasa bile her ana makinede beş sınır geçerlidir:
 
-- **Bir pull request’in görsel kontrolü**, pull request’in kendi altın testlerini çalıştırır; sandbox içinde çalışır, `--sandbox off` altında sınırlandırılmadan çalışır ve sandbox olmadan yalnızca sunucu sahibinin hesap verebildiği istekler için çalışır.
-- **Bir çalıştırmadaki araç süreçleri ve `bash`** asla ana makineye geri düşmez. Sunucu ajanları sandbox'lamaya ayarlıysa ama bir çalıştırmaya verecek bir sandbox yoksa, reddedilirler.
-- **Bir hedefin kontrolleri**, konuşmanın worktree'si üzerinde tek seferlik bir sandbox'ta çalışır ve ajanın kendi `bash`'i gibi kısıtlanır. Sandbox yoksa çalışmazlar ve hedef bir kişi için durur; `--sandbox off` altında ise ajanın `bash`'i gibi çalışırlar.
-- **Bir hedefin incelemesi** salt okunur çalışır: yalnızca okuma, worktree’ler salt okunur bağlanır, `bash` yok, alt ajan yok, web yok.
+1. **Yalıtılmış depo kopyaları:** her alan kendi kopyala-yaz worktree'sinde (veya Windows'ta `git worktree`) çalışır; asla kayıtlı kontrol çıkışınızda çalışmaz.
+2. **Dosya aracı yol sınırlaması:** yerleşik dosya araçları yolları (symlink'ler dahil) worktree ve eklere göre çözer ve bunların dışındaki yazmaları engeller.
+3. **Mod araç yüzeyi:** salt okunur modlar (`plan`, `review`, `orchestrate`) değiştirici araçları çıkarır ve değiştirici kabuk komutlarını doğrudan reddeder.
+4. **Birleşik koruma önlemleri:** her değiştirici araç çağrısı ve betik çağrısı tek bir politika motorundan geçer (izin ver / önce sor / reddet). Yanıtlanmayan istemler otomatik olarak reddedilir.
+5. **Aracılı kimlik bilgileri ve temizlenmiş ortam:** çalıştırma başına, çalışma bitince iptal edilen salt okunur GitHub belirteçleri, ayrıca `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND` kaldırılır.
 
-## Bir ajanı gerçekte ne kısıtlıyor
+## Push işlemleri ajan çalıştırma ağ geçidinden geçer
 
-Sandbox olsun ya da olmasın, her ana makinede bir ajan çalıştırmasını beş şey sınırlar. Hiçbiri bir çekirdek sınırı değildir; hepsi gerçektir.
+Bir ajanın `git`'i sıfır kimlik bilgisi taşır ve `gh` belirteci salt okunurdur. Her GitHub push'u `cc_server`'ın **ajan çalıştırma ağ geçidinden** geçer; bu ağ geçidi hedef ref'leri **Uzak depoya push et** politikasına karşı denetler (*«`main`'e push'u reddet»* kuralı, bir betik komutu gizlemeye çalışsa bile geçerli kalır) ve yalnızca sorumlu üyenin yazma erişimi olan bir depo için sunucunun tuttuğu bir belirteçle iletir. Reddedilen push'lar doğrudan git çıktısında görünür: `! [remote rejected] main -> main (Control Center policy: …)`.
 
-**Kendi copy-on-write çalışma ağacı.** Her konuşma, bağlı her deponun kendi çalışma kopyasını alır (Windows’ta bir `git worktree`). Çalışma alanına eklediğiniz kayıtlı depo, ajanın içinde çalıştığı dizin değildir. Aynı depoya dokunan iki konuşma birbirinin düzenlemelerini göremez ve ikisi de sizin kopyanızı düzenlemez.
+## Koruma önlemleri: tek politika motoru, 18 eylem sınıfı
 
-**Yerleşik ajanın dosya araçlarında yol sınırlaması.** Her yolu çalıştırmanın çalışma dizinine, konuşmanın worktree’lerine ve alanın eklerine göre çözer; dışarıya düşen her şeyi, sembolik bağlar dahil, reddeder. Ajanın sandbox olmadığı durumda bile `~/.ssh` dizinine `write` yapamamasının nedeni budur.
+Her değiştirici araç, 18 kapalı eylem sınıfından bir veya daha fazlasına eşlenir (**Alan > Ajan > Çalışma alanı > Mod ön ayarı > Yerleşik varsayılan** sırasıyla değerlendirilir; önce özgüllük kazanır, eşitlikte en kısıtlayıcı olan kazanır):
 
-**Modun araç yüzeyi.** Bir konuşmanın [modu](/tr-TR/kilavuz/kavramlar/modlar/)
-çalıştırma için hangi araçların somutlaştırılacağına karar verir. Salt okunur
-modlarda (`plan`, `review`, `orchestrate`) değiştirici araçlar kayıt defterinde
-hiç bulunmaz ve bu modların kabuk komutu politikası, her değiştirici komutu
-istemek yerine doğrudan reddeder — `git commit`, `git push`, `npm install`,
-`docker` ve geri kalanını. Var olmayan bir araç çağrılamaz; bu, var olan ama
-kapıya tabi tutulan bir araçtan daha güçlü bir güvencedir.
-
-**Birleşik eylem korumaları.** Her değiştirici araç üretebileceği etki
-sınıflarını bildirir ve politika motoru, çağrı çalışmadan önce her birini izin
-ver, sor veya reddet biçiminde çözer. Bağlı bir onaylayan yokken bir `prompt`,
-_reddedildi_ olarak çözülür — kimsenin yanıtlayamadığı bir soru asla evet
-değildir. Çözümleme modeli için
-[Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/) sayfasına bakın.
-
-**Broker’dan gelen kimlik bilgileri ve arındırılmış bir ortam.** Kimlik bilgileri her başlatmada üretilir ve çalıştırma bittiğinde iptal edilir; bir çalıştırmanın elindeki GitHub token’ı okuyabilir ama push edemez. Bkz. “Push’lar Control Center’dan geçer”. Yerleşik ajanın `bash`’i ve sandbox içindeki Claude Code, başlamadan önce dinamik bağlayıcı ve yorumlayıcı enjeksiyon değişkenlerinden (`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` ve benzerleri) arındırılmış bir ortamla başlar. Sandbox olmadan çalışan Claude Code ana makinenin ortamını devralır.
-
-### Bu sınırların seyreldiği yerler
-
-Yerleşik ajanın dosya araçları sunucu sürecinin içinde çalıştığı için hiçbir sandbox onları saramaz: yalnızca `bash` sandbox’tan geçer. Onların sınırı yukarıdaki yol denetimidir.
-
-Hiçbir arka uç `bash`’i sarmadığında (`--sandbox off` altındaki her çalıştırma ve arka ucu olmayan bir ana makinede sunucu sahibinin kendi çalıştırmaları), kabuk komutu ile diskin geri kalanı arasında duran tek şey komut politikasıdır. `chat` modunda yetki yükseltmeyi, sistem ve disk yıkımını ile konteyner veya namespace’ten kaçışı kesin olarak reddeder; geçmişi yeniden yazan işlemleri (`git reset --hard`, `git clean`), paket kurulumlarını ve yayınlamaları, `docker run` komutlarını ile GitHub CLI yayın, depo, gizli bilgi ve iş akışı değişikliklerini önce sorar. Her iki listede de olmayan her şey çalışır. Zincirler, boru hatları ve alt kabuklar tek tek komut olarak denetlenir ve en katı yanıt geçerli olur.
-
-Claude Code, sandbox’ın en çok ağırlık taşıdığı durumdur. `--dangerously-skip-permissions` ile başlatılır, çünkü etkileşimsiz bir `claude -p` aksi hâlde kendi istemi yüzünden sonsuza dek bekler. `Bash`, dosya yazma ve web araçları çalışmadan önce bir hook Control Center’ın kurallarına sorar; okumalar hiç görülmez. Bir arka uç olduğunda tüm CLI sandbox içinde çalışır; hiçbiri yoksa okuduğu hiçbir şey sınırlanmaz.
-
-## Push'lar Control Center'dan geçer
-
-Ajan başına izin bayrağı yoktur. Bir ajanın commit oluşturup oluşturamayacağına,
-push edip edemeyeceğine, pull request açıp açamayacağına, bir takip sistemine
-yazıp yazamayacağına ya da ağa erişip erişemeyeceğine
-[korumalar](/tr-TR/kilavuz/kavramlar/korumalar/) karar verir — izin ver, önce sor ya da
-reddet — ve ajanı hangi adaptör çalıştırırsa çalıştırsın aynı kurallar
-geçerlidir.
-
-Push, bir kuralı aşmaya çalışan bir ajana karşı bile ayakta kalması gereken eylemdir; bu yüzden ajanın ne çalıştırdığıyla değil, elinde ne tuttuğuyla uygulanır. Bir çalıştırmanın `git`’i hiçbir kimlik bilgisi tutmaz; `gh`’nin kendi deposu için aldığı token ise yalnızca okur. Her GitHub push’u `cc_server` üzerindeki **ajan çalıştırma ağ geçidine** gider; ağ geçidi push’un hangi ref’leri güncellediğini okur, **Uzak depoya push et** kuralına sorar (böylece “`main`’e push’u reddet” gibi bir kural uygulanır) ve ancak ondan sonra push’u, ajanın asla görmediği bir token ile iletir. Ağ geçidi yalnızca, çalıştırmanın adına hareket ettiği kişinin yazma iznine sahip olduğu bir çalışma alanına bağlı depolara iletir. Reddedilen bir push, git’in kendi çıktısında görünür:
-
-```text
- ! [remote rejected] main -> main (Control Center policy: …)
-```
-
-Getirmeler de GitHub, GitLab ve Bitbucket üzerinde ağ geçidinden geçer; çalıştırmanın hiç görmediği bir kimlik bilgisiyle. Bir getirme kimseye sormaz; yalnızca **Ağa eriş** üzerindeki bir red onu engeller.
-
-Diğer kabuk komutları daha yumuşak bir kapıyla karşılaşır. Yerleşik ajanın `bash` komutundan ve Claude Code’un `Bash` komutundan gelen komut satırları sınıflandırılır ve eşleşen kurala karşı denetlenir: `git commit` ve benzerleri **Commit oluştur**, paket kurulumları **Paket kur**, `curl` ve `wget` ise **Ağa eriş** kuralına girer. Token’ı yalnızca okuyabilen bir çalıştırmada `gh pr` ve `gh issue` yazmaları çalışmaz; ajan, pull request ve takip sistemi kurallarına soran Control Center’ın kendi araçlarına yönlendirilir. Bir komutu gizlemeye kararlı bir ajan (`eval`, bir betik dosyası, ham bir API çağrısı) sınıflandırıcıyı aşabilir. Push’lar buna bağlı değildir.
-
-Bir sandbox’a hiçbir bilet sistemi API anahtarı konmaz. **Ağa eriş** kuralı, çalıştırma başladığında bir kez okunur: red, sandbox’ın ağını kapatır; izin ver ve önce sor ise ağı açık bırakır ve yerleşik ajanın `web_fetch` ve `web_search` araçları yine de her çağrıda sorar.
-
-## Yalnızca okuyabildiği depolar
-
-Bir ajan çalıştırması, yalnızca onun adına hareket ettiği kişinin [yazma izni](/tr-TR/kilavuz/kavramlar/yetkilendirme/#kodu-değiştirmek-yazma-izni-gerektirir) sahip olduğu depoların checkout'larını değiştirebilir. Çalışma alanı yöneticileri bunu bağlı her depoda tutar. Zamanlama ya da başka bir otomasyon gibi kimsenin istemediği bir çalıştırma, otomasyon token'ının bağlı olduğu hesap verebilir kişi tarafından değerlendirilir.
-
-Kişinin yalnızca okuyabildiği bir depo bulunan bir alanda ajan o depoyu hâlâ okuyabilir ve arayabilir, ama dosyalarını değiştiremez. Dosya araçları, `<repo> is read-only for this run` ile başlayan bir mesajla reddeder; sandbox içinde ise checkout her süreç için salt okunurdur, bu yüzden oraya yazan bir kabuk komutu “Operation not permitted” hatasıyla başarısız olur. Buna `git commit` ve çıktısını checkout’un içine yazan bir derleme veya test de dahildir.
-
-Bu karar, çalıştırma başladığında bir kez verilir. Bir izin değişikliği ajanın bir sonraki çalıştırmasında etkili olur; aynı şekilde, bir çalıştırma sırasında alana eklenen bir depo da.
-
-Sunucu sahibi sandbox’ı kapattığında yalnızca ajanın kendi dosya araçları ve Claude Code’un yazma araçları reddedilir; kabuk komutları yine de checkout’u değiştirebilir. Her push yazma iznine karşı denetlendiğinden, iki durumda da yazma izni olmadan hiçbir şey push edilemez.
-
-## Sandbox neyi ekler ve nerede durur
-
-Linux’ta `bubblewrap` bir mount namespace oluşturur; böylece ajan gerçekten yalnızca içine bağlanan şeyleri görür. macOS’te Seatbelt profili “allow” ile başlar ve yasakları oyar; çünkü tamamen varsayılan olarak yasaklayan bir profil, etkileşimli bir kabuğu kullanılamaz hâle getirir. Ajan ana makinenin çoğunu hâlâ _okuyabilir_ ve kayıtlı checkout’larınız görünmezlikle değil, açık yazma ve yeniden adlandırma yasaklarıyla korunur. İkisi de ad alanı düzeyinde yalıtımdır, bir çekirdek güvenlik sınırı değildir. İş bunu gerektirdiğinde bir [rig](/tr-TR/kilavuz/kavramlar/rigler/) kullanın.
-
-Her arka uçta:
-
-- Bir çalıştırma kendi çalışma dizinini, konuşmanın worktree’lerini, ajanının yapılandırmasını (salt okunur) ve alanın eklerini (salt okunur) görür.
-  Başka bir ajanın dizini, sunucunun veri dizini, veritabanları ve gizli bilgileri hiçbir zaman erişilemez.
-- Kayıtlı checkout’larınız, gizli dosyalar (`~/.ssh`, `~/.aws`, bulut ve forge kimlik bilgileri) ve kabuğun başlangıç dosyaları yazılamaz.
-- Bir çalıştırma, sunucunun programları çalıştırdığı klasörlerde bir komut ekleyemez ya da değiştiremez; bu yüzden genel kurulumlar “Operation not permitted” hatasıyla başarısız olur, proje içi kurulumlar ve `npx` tarzı çalıştırmalar ise çalışmaya devam eder. Bkz. [Sunucunun komut klasörleri](/tr-TR/kilavuz/referans/sandbox-arka-uclari/#sunucunun-komut-klasörleri).
-- Ağ yalnızca bir alan adı izin listesine erişir (model sağlayıcıları, git barındırma, paket kayıtları) ve bulut meta veri uç noktalarına asla erişmez.
-- macOS’te ana klasörünüzün altında yalnızca kurulu araç zincirleri, çalıştırmanın kendi worktree’leri ve sizin onayladığınız klasörler çalışır; bir çalıştırmanın derlediği programlar kendi özel geçici dizininden çalışır. Ajanın başka bir klasörden bir programa ilk ihtiyaç duyduğunda bir kart görürsünüz; kararlar [**Ayarlar → Sunucu → Sandbox**](/tr-TR/kilavuz/nasil-yapilir/sandbox-politikalari/#çalıştırılabilir-izinleri-gözden-geçirin-ve-iptal-edin) altında listelenir.
-
-Engellenen bir işlem çalıştırmanın dökümünde görünür; neyin denendiğini ve neyin engellendiğini adıyla belirtir. Bu, bir koruma kuralından değil, sandbox’tan gelir.
-
-Sunucuda barındırılan terminal, ana makine kabuğunu yalnızca sunucunun
-[sahibi](/tr-TR/kilavuz/kavramlar/yetkilendirme/#sunucu-sahibi) için açar. Diğer herkes,
-çalışma alanının kendi dizinlerinde, bir ajanın sınırlarıyla sandbox'lı bir terminal
-alır. Bir terminale yalnızca onu açan kişi yazabilir, okuyabilir veya kapatabilir.
-
-## Kod modundaki betikler
-
-[Kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/#betikler-nasıl-sınırlandırılır) betikleri hiç ajan sandbox’ına bağlı değildir: her biri kendi sürecinde, `cc_codemode` içinde çalışır; bu süreç betiği okumadan önce kendini kilitler.
-
-| Ana makine | Runner'ın kendisine uyguladıkları |
+| Varsayılan | Eylem sınıfları |
 | --- | --- |
-| Linux | Neredeyse yalnızca girdisini okumasına, çıktısını yazmasına, kendi belleğini yönetmesine, saatlerini okumasına ve çıkmasına izin veren bir sistem çağrısı izin listesi (seccomp); yeni ayrıcalık ve yetenek (capabilities) yok; core dump yok; dosya yazma yok, yeni süreç yok ve en fazla üç açık dosya; 3 GiB adres alanı; sert bir işlemci süresi sınırı. Çekirdekte destek varsa Landlock de eklenir. |
-| macOS | Süreç bilgisini, dosya varlık denetimlerini, sistem ve donanım bilgisini ve ilgili çekirdek çağrılarını da reddeden, varsayılan olarak reddeden bir sandbox profili; core dump yok, dosya yazma yok ve sert bir işlemci süresi sınırı. |
-| Windows | Her betik için yeni bir AppContainer; bir süreç, 3 GiB bellek ve kullanıcı arayüzü olmayan bir job içinde; dinamik kod, alt süreçler ve win32k çağrıları kapalı. **Windows'ta henüz çalıştırılmadı.** |
+| **Önce sor** | `fileDelete`, `gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `hostExecution`, `controlPlaneWrite`, `runStart` |
+| **Her zaman sorar** *(`Allow` kullanılamaz)* | `controlPlaneDelete`, `automationChange` |
+| **İzin ver** *(sandbox'a dayanır)* | `fileWriteOutsideWorktree`, `gitCommit`, `networkEgress`, `secretAccess`, `packageInstall`, `processSpawn`, `workspaceMutation`, `enclosureControl` |
 
-Bunun kapsamadıkları: bir betik, çalıştırmanın araçlarının izin verdiği her şeyi yine yapabilir, çünkü tek tek araç çağrıları gerçek araç çağrılarıdır; macOS'ta bir süreç kimliğinin var olup olmadığını yine öğrenebilir; ve JavaScript motorundaki ya da çekirdekteki bir hata, kilitleme tarafından önlenmez, yalnızca sınırlandırılır.
-
-## Onaylar sandbox'tan değil, korumalardan gelir
-
-Sandbox’ın bir onay yolu yoktur. Bir alanda bir onay gördüğünüzde (bu push’u onayla, bu silmeyi onayla), bu, eylem çalışma zamanına _önce_ ulaşmadan koruma motoru veya komut politikası tarafından ortaya çıkarılmıştır. Bu yüzden bağlı bir onaylayıcısı olmayan bir soru da bir reddedilmedir: karar, hiçbir şey çalışmadan önce verilir.
-
-## İlgili kavramlar
-
-- [Kod modu](/tr-TR/kilavuz/kavramlar/kod-modu/): araç çağıran betikler ve bunları sınırlandıran runner
-- [Rig'ler ve yalıtılmış ortamlar](/tr-TR/kilavuz/kavramlar/rigler/): sandbox'ın bir üstündeki adım — iş, sarmalanmış bir süreç değil de çekirdek sınırı olan tek kullanımlık bir makinenin tamamını gerektirdiğinde
-- [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/): işletim sistemi zemininin üzerindeki politika katmanı ve onayların gerçekte nereden geldiği
-- [Ajan gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/): yalıtımın gönderim akışına nerede oturduğu
-- [Modlar](/tr-TR/kilavuz/kavramlar/modlar/): bir modun araç yüzeyini ve komut politikasını nasıl daralttığı
-- [Sandbox arka uçları referansı](/tr-TR/kilavuz/referans/sandbox-arka-uclari/): arka uçlar ve yapılandırmaları
+- **Argüman kısıtlamaları:** kurallar yolları (`repos/**`, `!**/.env`), git ref'lerini (`['**', '!main']`), ana makineleri (`*.internal`), komut öneklerini, tam araçları veya silme sayılarını eşleştirebilir. Aynı kapsamdaki kısıtlı kurallar, kısıtsız olanları geçer.
+- **Kontrol düzlemi sınıfları:** Control Center'ın kendisini değiştiren araçlar, arkasında bir insan gerektirir; yalnızca o kişi (veya bir yönetici) onaylayabilir ve `controlPlaneDelete` / `automationChange` asla **İzin ver** olarak ayarlanamaz.
+- **Kalıcı onaylar (`Approve for 8 hours`):** dar, kapsamlı ve süresi dolan kurallar yazar (ör. bir alanda `feature/**`). Bunlar istemleri atlar, reddetmeleri asla atlamaz.
+- **Özerklik kadranı:** (alan, ajan) başına bir profil (`Propose only`, `Act with approval`, `Act freely`) aynı motorla katmanlanır.
 
 ## İlgili kılavuzlar
 
-- [Sandbox politikalarını yapılandırma](/tr-TR/kilavuz/nasil-yapilir/sandbox-politikalari/): çalışmaların sandbox’lanıp sandbox’lanmadığını denetleyin ve çalıştırılabilir izinleri gözden geçirin
-- [Bir ajanı tanılamak](/tr-TR/kilavuz/nasil-yapilir/ajan-tanilama/): tanılama denetimlerinin neleri kapsadığı
+- [Korumalar ve sandbox politikaları](/tr-TR/kilavuz/nasil-yapilir/korumalari-yapilandirma/)
+- [İzinler, roller ve SSO](/tr-TR/kilavuz/kavramlar/yetkilendirme/)
+
+## İlgili kavramlar
+
+- [Rig'ler (atılabilir makineler)](/tr-TR/kilavuz/kavramlar/rigler/)
+- [Sandbox arka uçları, SSO ve sohbet köprüsü başvurusu](/tr-TR/kilavuz/referans/sandbox-arka-uclari/)

@@ -236,6 +236,12 @@ abstract class AppLocalizations {
   /// **'Restart the app so it picks up the latest server build.'**
   String get agentActivityUnsupportedHint;
 
+  /// No description provided for @agentActivityUnsupportedHintRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the connected server and restart its cc_server process.'**
+  String get agentActivityUnsupportedHintRemote;
+
   /// No description provided for @agentActivityWaiting.
   ///
   /// In en, this message translates to:
@@ -248,11 +254,35 @@ abstract class AppLocalizations {
   /// **'Created'**
   String get created;
 
-  /// No description provided for @dictationStart.
+  /// Tooltip on the microphone button of a text field: starts voice dictation. The shortcut is a platform-formatted key combination.
   ///
   /// In en, this message translates to:
-  /// **'Start dictation'**
-  String get dictationStart;
+  /// **'Start dictation ({shortcut})'**
+  String dictationStart(String shortcut);
+
+  /// Tooltip on the microphone button while a voice dictation is recording: pressing it ends the dictation. The shortcut is a platform-formatted key combination.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop dictation ({shortcut})'**
+  String dictationStop(String shortcut);
+
+  /// Tooltip on the microphone button when dictation is set to hold-to-talk: hold the button or the shortcut to dictate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to talk ({shortcut})'**
+  String dictationHoldToTalkTooltip(String shortcut);
+
+  /// Tooltip on the microphone button while it (or the shortcut) is held to dictate: letting go ends the dictation.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to stop'**
+  String get dictationReleaseToStop;
+
+  /// Shown on the microphone button for a moment after a dictation stops, while the last spoken words are transcribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Finalizing…'**
+  String get dictationFinalizing;
 
   /// No description provided for @dictationListening.
   ///
@@ -3083,7 +3113,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorReportingOnSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Crash, error and performance diagnostics are sent to help fix bugs (release builds only).'**
+  /// **'Crash, error and performance diagnostics are sent to help fix bugs.'**
   String get errorReportingOnSubtitle;
 
   /// No description provided for @errorReportingOffSubtitle.
@@ -3101,7 +3131,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingDiagnosticsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Send crash, error and performance diagnostics so we can fix problems faster (release builds only). You can change this any time in Settings → Privacy.'**
+  /// **'Send crash, error and performance diagnostics so we can fix problems faster. You can change this any time in Settings → Privacy.'**
   String get onboardingDiagnosticsSubtitle;
 
   /// No description provided for @usageAnalyticsTitle.
@@ -3113,7 +3143,7 @@ abstract class AppLocalizations {
   /// No description provided for @usageAnalyticsOnSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Pseudonymous usage events (screens, actions, counts) are sent from every client of this server, release builds only. Never names, message content, file paths or email addresses.'**
+  /// **'Pseudonymous usage events (screens, actions, counts) are sent from every client of this server. Never names, message content, file paths or email addresses.'**
   String get usageAnalyticsOnSubtitle;
 
   /// No description provided for @usageAnalyticsOffSubtitle.
@@ -3137,7 +3167,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingUsageAnalyticsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Send pseudonymous usage events from every client of this server so we learn which features help (release builds only). Never names, message content, file paths or email addresses. You can change this any time in Settings → Privacy.'**
+  /// **'Send pseudonymous usage events from every client of this server so we learn which features help. Never names, message content, file paths or email addresses. You can change this any time in Settings → Privacy.'**
   String get onboardingUsageAnalyticsSubtitle;
 
   /// No description provided for @blocked.
@@ -21531,8 +21561,20 @@ abstract class AppLocalizations {
   /// Shown when the spawned local cc_server build is older than the app build
   ///
   /// In en, this message translates to:
-  /// **'The running cc_server is {serverVersion} while this app is {appVersion}. Restart the app so it picks up the latest bundled server build; in development, rebuild it with `dart build cli` in apps/cc_server.'**
+  /// **'The running cc_server is {serverVersion} while this app is {appVersion}. Restart the app so it picks up the latest bundled server build.'**
   String serverStaleBody(String serverVersion, String appVersion);
+
+  /// No description provided for @serverStaleRemoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The connected server is older than this app'**
+  String get serverStaleRemoteTitle;
+
+  /// Shown when a cc_server running elsewhere (not started by this app) is an older build than the app
+  ///
+  /// In en, this message translates to:
+  /// **'The connected cc_server is {serverVersion} while this app is {appVersion}. Update the server and restart its cc_server process.'**
+  String serverStaleRemoteBody(String serverVersion, String appVersion);
 
   /// No description provided for @updateCheckButton.
   ///
@@ -28575,6 +28617,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on the tray icon to keep Control Center running with its window closed.'**
   String get desktopCloseNeedsTray;
+
+  /// Settings section heading: a system-wide shortcut that starts voice dictation from any app
+  ///
+  /// In en, this message translates to:
+  /// **'Dictate anywhere'**
+  String get desktopSectionDictation;
+
+  /// Label of the row where the dictate-anywhere keyboard shortcut is recorded
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcut'**
+  String get desktopDictationShortcutTitle;
+
+  /// Explains the dictate-anywhere shortcut
+  ///
+  /// In en, this message translates to:
+  /// **'Press it in any app to start dictating, and again to insert the text where your cursor is.'**
+  String get desktopDictationShortcutSubtitle;
+
+  /// Button that starts listening for a key combination
+  ///
+  /// In en, this message translates to:
+  /// **'Record shortcut'**
+  String get desktopDictationRecord;
+
+  /// Button label while waiting for the person to press a key combination
+  ///
+  /// In en, this message translates to:
+  /// **'Press a shortcut…'**
+  String get desktopDictationRecording;
+
+  /// Tooltip of the button that removes the recorded shortcut
+  ///
+  /// In en, this message translates to:
+  /// **'Remove shortcut'**
+  String get desktopDictationClear;
+
+  /// Shown when the pressed key combination cannot be used as a system-wide shortcut
+  ///
+  /// In en, this message translates to:
+  /// **'Combine a modifier key with a letter, a digit or Space, or use a function key.'**
+  String get desktopDictationInvalid;
+
+  /// Shown when the pressed key combination is one the operating system or most apps already use (copy, paste, close window), so it cannot become the dictation shortcut
+  ///
+  /// In en, this message translates to:
+  /// **'The system or most apps already use that combination. Choose another one.'**
+  String get desktopDictationReserved;
+
+  /// Shown when system-wide shortcuts are unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'This system does not let apps hold a shortcut while another app is in front.'**
+  String get desktopDictationUnsupported;
+
+  /// Alert title: macOS Accessibility permission is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Control Center to type into other apps'**
+  String get desktopDictationPermissionTitle;
+
+  /// Alert body. 'Accessibility' is the name of the macOS privacy setting
+  ///
+  /// In en, this message translates to:
+  /// **'macOS asks for the Accessibility permission before one app may type into another. Without it, dictated text is copied and you paste it yourself.'**
+  String get desktopDictationPermissionBody;
+
+  /// Button that opens the macOS permission request
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for permission'**
+  String get desktopDictationPermissionAction;
+
+  /// Note shown where the app cannot type into other apps
+  ///
+  /// In en, this message translates to:
+  /// **'On this system, dictated text is copied to the clipboard for you to paste.'**
+  String get desktopDictationCopyOnly;
+
+  /// Floating dictation window: the dictated text was typed at the cursor
+  ///
+  /// In en, this message translates to:
+  /// **'Inserted'**
+  String get dictationHudInserted;
+
+  /// Floating dictation window: the text could not be typed, it is on the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. Paste it where you need it.'**
+  String get dictationHudCopied;
+
+  /// Floating dictation window: the recording contained no words
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing heard'**
+  String get dictationHudNothingHeard;
+
+  /// Tooltip of the button that discards the dictation
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel dictation'**
+  String get dictationHudCancel;
+
+  /// Tooltip of the button that ends the dictation and inserts the text
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and insert'**
+  String get dictationHudStop;
+
+  /// Warning when the system refused the shortcut. {shortcut} is the key combination, e.g. ⌃⌥D
+  ///
+  /// In en, this message translates to:
+  /// **'{shortcut} is already used by another app or by the system. Record a different one.'**
+  String desktopDictationTaken(String shortcut);
 
   /// Section label for opening the app when the user signs in to the computer
   ///
@@ -36770,7 +36926,7 @@ abstract class AppLocalizations {
   /// **'New document'**
   String get documentsNewDocument;
 
-  /// Button label to create a new Excalidraw-like canvas document
+  /// Button label to create a new canvas document (a whiteboard)
   ///
   /// In en, this message translates to:
   /// **'New canvas'**
@@ -36944,11 +37100,11 @@ abstract class AppLocalizations {
   /// **'Download Markdown (.md)'**
   String get documentDownloadMarkdown;
 
-  /// Export action for Markdraw file
+  /// Export action for a board's JSON Canvas file
   ///
   /// In en, this message translates to:
-  /// **'Download Markdraw (.markdraw)'**
-  String get documentDownloadMarkdraw;
+  /// **'Download JSON Canvas (.canvas)'**
+  String get documentDownloadCanvas;
 
   /// Export action for PNG screenshot
   ///
@@ -37130,6 +37286,72 @@ abstract class AppLocalizations {
   /// **'Laser pointer'**
   String get documentCanvasToolLaser;
 
+  /// Canvas tool: a paint bucket that fills the shape under the pointer with a colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get documentCanvasToolFill;
+
+  /// Canvas tool and toggle: shows a web page inside a frame on the board.
+  ///
+  /// In en, this message translates to:
+  /// **'Embed'**
+  String get documentCanvasToolEmbed;
+
+  /// Toast shown when a file dropped on a canvas board is over the size limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is too large. A canvas takes files up to {megabytes} MB.'**
+  String documentCanvasFileTooLarge(String name, int megabytes);
+
+  /// Title of the list of files a canvas board is uploading; count is how many are not stored yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Uploading 1 file} other{Uploading {count} files}}'**
+  String documentCanvasUploadsTitle(int count);
+
+  /// Title of the canvas upload list once every file in it is stored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file uploaded} other{{count} files uploaded}}'**
+  String documentCanvasUploadsDoneTitle(int count);
+
+  /// How far an upload is, as two file sizes, for example '3 MB of 12 MB'.
+  ///
+  /// In en, this message translates to:
+  /// **'{sent} of {total}'**
+  String documentCanvasUploadProgress(String sent, String total);
+
+  /// Status of a file waiting in line to be uploaded to a canvas board.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get documentCanvasUploadWaiting;
+
+  /// Status of a file upload its owner has paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get documentCanvasUploadPaused;
+
+  /// Tooltip of the button that pauses one file upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause upload'**
+  String get documentCanvasUploadPause;
+
+  /// Tooltip of the button that resumes a paused file upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume upload'**
+  String get documentCanvasUploadResume;
+
+  /// Tooltip of the button that cancels one file upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel upload'**
+  String get documentCanvasUploadCancel;
+
   /// Whiteboard toggle: when on, the drawing tool stays selected after each shape instead of returning to Select
   ///
   /// In en, this message translates to:
@@ -37256,12 +37478,6 @@ abstract class AppLocalizations {
   /// **'Link'**
   String get documentCanvasLink;
 
-  /// Whiteboard menu toggle: edit the individual points of a line or arrow
-  ///
-  /// In en, this message translates to:
-  /// **'Edit points'**
-  String get documentCanvasEditPoints;
-
   /// Whiteboard menu action (verb): lock the selected elements so they cannot be changed
   ///
   /// In en, this message translates to:
@@ -37298,35 +37514,11 @@ abstract class AppLocalizations {
   /// **'Opacity'**
   String get documentCanvasOpacity;
 
-  /// Whiteboard style (noun): how a shape is filled
-  ///
-  /// In en, this message translates to:
-  /// **'Fill'**
-  String get documentCanvasFill;
-
   /// Whiteboard style option: solid fill, or a continuous (not dashed) stroke
   ///
   /// In en, this message translates to:
   /// **'Solid'**
   String get documentCanvasSolid;
-
-  /// Whiteboard fill option: parallel sketched lines
-  ///
-  /// In en, this message translates to:
-  /// **'Hachure'**
-  String get documentCanvasFillHachure;
-
-  /// Whiteboard fill option: crossed sketched lines
-  ///
-  /// In en, this message translates to:
-  /// **'Cross-hatch'**
-  String get documentCanvasFillCrossHatch;
-
-  /// Whiteboard fill option: zigzag sketched lines
-  ///
-  /// In en, this message translates to:
-  /// **'Zigzag'**
-  String get documentCanvasFillZigzag;
 
   /// Whiteboard style: thickness of an outline
   ///
@@ -37376,30 +37568,6 @@ abstract class AppLocalizations {
   /// **'Dotted'**
   String get documentCanvasStrokeDotted;
 
-  /// Whiteboard style: how hand-drawn (rough) the lines look
-  ///
-  /// In en, this message translates to:
-  /// **'Sloppiness'**
-  String get documentCanvasSloppiness;
-
-  /// Whiteboard sloppiness option: precise, clean lines
-  ///
-  /// In en, this message translates to:
-  /// **'Architect'**
-  String get documentCanvasSloppinessArchitect;
-
-  /// Whiteboard sloppiness option: slightly hand-drawn lines
-  ///
-  /// In en, this message translates to:
-  /// **'Artist'**
-  String get documentCanvasSloppinessArtist;
-
-  /// Whiteboard sloppiness option: very rough, sketchy lines
-  ///
-  /// In en, this message translates to:
-  /// **'Cartoonist'**
-  String get documentCanvasSloppinessCartoonist;
-
   /// Whiteboard style: corners of a shape, sharp or round
   ///
   /// In en, this message translates to:
@@ -37418,12 +37586,6 @@ abstract class AppLocalizations {
   /// **'Round'**
   String get documentCanvasRound;
 
-  /// Whiteboard action: open a closed line shape back into a line
-  ///
-  /// In en, this message translates to:
-  /// **'Break polygon'**
-  String get documentCanvasBreakPolygon;
-
   /// Whiteboard style: the path an arrow takes (straight, curved, elbow)
   ///
   /// In en, this message translates to:
@@ -37435,12 +37597,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sharp elbow'**
   String get documentCanvasArrowSharpElbow;
-
-  /// Whiteboard arrow type: right-angle path with rounded corners
-  ///
-  /// In en, this message translates to:
-  /// **'Round elbow'**
-  String get documentCanvasArrowRoundElbow;
 
   /// Whiteboard style: the shape at the start of an arrow
   ///
@@ -37478,59 +37634,11 @@ abstract class AppLocalizations {
   /// **'Triangle'**
   String get documentCanvasArrowheadTriangle;
 
-  /// Whiteboard arrowhead shape: hollow triangle
-  ///
-  /// In en, this message translates to:
-  /// **'Triangle outline'**
-  String get documentCanvasArrowheadTriangleOutline;
-
-  /// Whiteboard arrowhead shape: filled circle
-  ///
-  /// In en, this message translates to:
-  /// **'Circle'**
-  String get documentCanvasArrowheadCircle;
-
-  /// Whiteboard arrowhead shape: hollow circle
-  ///
-  /// In en, this message translates to:
-  /// **'Circle outline'**
-  String get documentCanvasArrowheadCircleOutline;
-
-  /// Whiteboard arrowhead shape: hollow diamond (rhombus)
-  ///
-  /// In en, this message translates to:
-  /// **'Diamond outline'**
-  String get documentCanvasArrowheadDiamondOutline;
-
-  /// Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): exactly one
-  ///
-  /// In en, this message translates to:
-  /// **'Crow\'s foot: one'**
-  String get documentCanvasArrowheadCrowfootOne;
-
-  /// Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): many
-  ///
-  /// In en, this message translates to:
-  /// **'Crow\'s foot: many'**
-  String get documentCanvasArrowheadCrowfootMany;
-
-  /// Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): one or many
-  ///
-  /// In en, this message translates to:
-  /// **'Crow\'s foot: one or many'**
-  String get documentCanvasArrowheadCrowfootOneOrMany;
-
   /// Whiteboard style: font of the selected text
   ///
   /// In en, this message translates to:
   /// **'Font'**
   String get documentCanvasFont;
-
-  /// Whiteboard font option: a handwriting-style font
-  ///
-  /// In en, this message translates to:
-  /// **'Hand-drawn'**
-  String get documentCanvasFontHandDrawn;
 
   /// Whiteboard font option: a regular sans-serif font
   ///
@@ -37592,35 +37700,11 @@ abstract class AppLocalizations {
   /// **'Align middle'**
   String get documentCanvasTextAlignMiddle;
 
-  /// Whiteboard link editor button: link to another element on the board instead of a URL
-  ///
-  /// In en, this message translates to:
-  /// **'Link to element'**
-  String get documentCanvasLinkToElement;
-
-  /// Whiteboard prompt shown while choosing the element a link points to
-  ///
-  /// In en, this message translates to:
-  /// **'Click an element to link to it'**
-  String get documentCanvasLinkPickElement;
-
-  /// Whiteboard link bar: shown in place of a URL when the link points to another element
-  ///
-  /// In en, this message translates to:
-  /// **'Another element on this board'**
-  String get documentCanvasLinkedElement;
-
   /// Whiteboard link bar button
   ///
   /// In en, this message translates to:
   /// **'Edit link'**
   String get documentCanvasLinkEdit;
-
-  /// Whiteboard link bar button
-  ///
-  /// In en, this message translates to:
-  /// **'Remove link'**
-  String get documentCanvasLinkRemove;
 
   /// Whiteboard find bar: placeholder of the search field
   ///

@@ -1,69 +1,20 @@
-import 'dart:math' as math;
-
 import 'package:cc_domain/features/observability/domain/usage_stats.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/observability/presentation/obs_format.dart';
 import 'package:control_center/features/observability/presentation/widgets/obs_widgets.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/widgets/charts/chart_category_axis.dart';
 import 'package:control_center/shared/widgets/charts/chart_hover.dart';
+import 'package:control_center/shared/widgets/charts/chart_value_axis.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 /// Must match [UsageTrendChart] titles: left reservedSize 44, bottom 28.
 ///
 /// RTL carve-out: fl_chart lays axes on the physical left/bottom.
 const _plotPadding = EdgeInsets.only(left: 44, bottom: 28);
-
-/// A y-axis rounded to human steps: the gridline spacing and the ceiling the
-/// plot is scaled to.
-///
-/// Without this the axis ends exactly at the data peak and fl_chart labels
-/// both that peak and its own interval steps, so a run of 25.5M draws "25.5M"
-/// on top of "25M". Snapping the ceiling UP to a whole step means every label
-/// is a round number and the top one is the ceiling itself.
-@immutable
-class _TokenAxis {
-  const _TokenAxis({required this.step, required this.max});
-
-  /// Builds an axis covering zero through `peak`. A peak of zero still yields
-  /// a usable axis, so an idle window renders a flat baseline rather than
-  /// collapsing to nothing.
-  factory _TokenAxis.forPeak(int peak) {
-    if (peak <= 0) {
-      return const _TokenAxis(step: 1, max: 1);
-    }
-    final rough = peak / _targetLines;
-    final magnitude = math
-        .pow(10, (math.log(rough) / math.ln10).floor())
-        .toDouble();
-    final normalized = rough / magnitude;
-    final double multiple;
-    if (normalized <= 1) {
-      multiple = 1;
-    } else if (normalized <= 2) {
-      multiple = 2;
-    } else if (normalized <= 5) {
-      multiple = 5;
-    } else {
-      multiple = 10;
-    }
-    // Never step below a whole token: a fractional step would round two
-    // adjacent labels to the same integer and print "0" twice.
-    final step = math.max(1.0, multiple * magnitude);
-    return _TokenAxis(step: step, max: (peak / step).ceil() * step);
-  }
-
-  /// Roughly this many gridlines, before rounding to a nice step.
-  static const int _targetLines = 4;
-
-  /// Spacing between gridlines, a 1/2/5×10ⁿ value.
-  final double step;
-
-  /// The plot ceiling: the data peak rounded up to a whole [step].
-  final double max;
-}
 
 /// The daily token trend: one line per model over the selected window, drawn
 /// from dense zero-filled series so a quiet day reads as a dip rather than as
@@ -116,7 +67,7 @@ class UsageTrendChart extends StatelessWidget {
         }
       }
     }
-    final axis = _TokenAxis.forPeak(peak);
+    final axis = ChartValueAxis.forPeak(peak, wholeSteps: true);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,7 +106,12 @@ class UsageTrendChart extends StatelessWidget {
                         FlLine(color: t.borderSecondary, strokeWidth: 1),
                   ),
                   borderData: FlBorderData(show: false),
-                  titlesData: _titles(labels, axis, t),
+                  titlesData: _titles(
+                    labels,
+                    axis,
+                    t,
+                    Directionality.of(context),
+                  ),
                   // Hover is owned by [ChartHoverHost]: fl_chart's built-in
                   // tooltip only fires within 10px of a spot, so sweeping
                   // along the line flickered it off between days.
@@ -231,65 +187,27 @@ class UsageTrendChart extends StatelessWidget {
 
   FlTitlesData _titles(
     List<String> labels,
-    _TokenAxis axis,
+    ChartValueAxis axis,
     DesignSystemTokens t,
+    TextDirection textDirection,
   ) {
     final style = CcTypography.caption.copyWith(
       color: t.textTertiary,
       fontSize: 10,
     );
-    // At most ~6 x labels, whatever the window length.
-    final stride = (labels.length / 6).ceil().clamp(1, 1000);
     return FlTitlesData(
       topTitles: const AxisTitles(),
       rightTitles: const AxisTitles(),
-      leftTitles: AxisTitles(
-        sideTitles: SideTitles(
-          showTitles: true,
-          reservedSize: 44,
-          // Pinned to the same round step as the gridlines. Left to itself
-          // fl_chart also emits a title at the DATA max, which lands a
-          // hair above the top gridline — "25.5M" printed over "25M".
-          interval: axis.step,
-          getTitlesWidget: (value, meta) {
-            // The axis maximum is drawn by the grid as a bare line; labelling
-            // it too would collide with nothing here, but a value that is not
-            // an exact step multiple still slips through on some ranges.
-            if (value % axis.step != 0) {
-              return const SizedBox.shrink();
-            }
-            return Text(
-              fmtTokens(value.round()),
-              style: style,
-              // RTL carve-out: fl_chart draws in physical coordinates — the
-              // y-axis gutter is fixed to the plot's left edge, so its labels
-              // align against the axis line; the time x-axis stays LTR per
-              // the chart-canvas policy.
-              textAlign: TextAlign.right,
-            );
-          },
-        ),
+      leftTitles: chartValueAxisTitles(
+        axis: axis,
+        style: style,
+        reservedSize: 44,
+        format: (value) => fmtTokens(value.round()),
       ),
-      bottomTitles: AxisTitles(
-        sideTitles: SideTitles(
-          showTitles: true,
-          reservedSize: 28,
-          getTitlesWidget: (value, _) {
-            final i = value.round();
-            if (i < 0 || i >= labels.length || i % stride != 0) {
-              return const SizedBox.shrink();
-            }
-            return Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Text(
-                labels[i],
-                style: style,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            );
-          },
-        ),
+      bottomTitles: chartCategoryAxisTitles(
+        labels: labels,
+        style: style,
+        textDirection: textDirection,
       ),
     );
   }
@@ -336,4 +254,3 @@ class _UsageFlyoutBody extends StatelessWidget {
     );
   }
 }
-

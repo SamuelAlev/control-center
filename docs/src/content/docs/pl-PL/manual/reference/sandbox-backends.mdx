@@ -1,211 +1,57 @@
 ---
-title: Backendy sandboxa
-description: Backendy sandboxa, miejsca ich stosowania oraz każdy obiekt wartości używany przez runtime sandboxa.
+title: Piaskownice, SSO i most czatu
+description: Backendy piaskownicy systemu operacyjnego, serwerowe terminale, proxy wychodzące, punkty końcowe i błędy SAML/OIDC/SCIM oraz specyfikacje mostu czatu Slack.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/backendy-sandboxa
-sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
+sourceHash: b1810ec7d23c2477bfcf09179e34cdde6202b61b
 ---
 
-Dlaczego istnieje każda warstwa, wyjaśnia [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/). Ta strona opisuje, co robi każdy backend i jak serwer go wybiera.
+## Backendy piaskownicy
 
-## Tryby działania
+Przy starcie `cc_server` wybiera jeden tryb (wypisywany jako `sandbox=<value>`): `native` (opakowany), `off` (`--sandbox off`, bez ograniczeń dla wszystkich) albo `unavailable` (zawsze w Windows, w Linux bez `bwrap`/`socat`; bez ograniczeń tylko dla właściciela serwera, a pozostali dostają `sandbox_unavailable`). Wbudowane narzędzia plików działające w procesie działają poza piaskownicą systemu operacyjnego na każdym hoście.
 
-`cc_server` ustala raz, przy starcie, jak agenci działają na tym hoście, a ta decyzja obowiązuje do ponownego uruchomienia.
-
-| Tryb | Kiedy | Uruchomienia agentów | Wiersz startowy |
-| --- | --- | --- | --- |
-| `native` | Sonda znalazła backend, a `--sandbox` nie jest `off` | Każde uruchomienie jest opakowane: CLI Claude Code oraz procesy `bash` i narzędzi wbudowanego agenta | `agent sandbox ON` wraz z uwagą o backendzie |
-| `off` | Właściciel serwera uruchomił go z `--sandbox off` | Uruchomienia każdego członka startują na tym hoście bez ograniczeń | `agent sandbox DISABLED by --sandbox off` |
-| `unavailable` | Sandbox jest włączony, ale sonda nie znalazła backendu (**zawsze w Windows**, a także Linux lub WSL2 bez `bwrap` i `socat`) | Startują bez ograniczeń tylko uruchomienia, których odpowiedzialną osobą jest [właściciel](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera) serwera; uruchomienia kogokolwiek innego są odrzucane, zanim zostanie wydane poświadczenie albo wystartuje proces. Jeśli nie zapisano właściciela, nie startuje żadne uruchomienie | `no OS-native agent sandbox on this host` wraz z podpowiedzią instalacji |
-
-Wiersz ekspozycji wypisywany przy starcie niesie tę samą decyzję co `sandbox=native`, `sandbox=off` lub `sandbox=unavailable`. `GET /healthz` nie zawiera pola sandbox.
-
-Odrzucone uruchomienie kończy się kodem `sandbox_unavailable`. Aplikacja pokazuje go jako **Agenty potrzebują piaskownicy na tym serwerze**: „Ten serwer nie ma piaskownicy, więc agenty mogą tu uruchamiać tylko jego właściciel. Właściciel może zainstalować piaskownicę albo wyłączyć piaskownicowanie dla wszystkich.”
-
-`--sandbox` / `CC_SERVER_SANDBOX` przyjmuje `on` (domyślnie) lub `off`.
-
-Host nigdy nie jest zapasowym rozwiązaniem dla serwera z sandboxem: jeśli nie ma sandboxa, który mógłby przydzielić uruchomieniu, jego procesy narzędzi i polecenia `bash` zostają odrzucone. Narzędzia plikowe wbudowanego agenta działające w procesie (odczyt, zapis, edycja, zastosowanie poprawki, wyszukiwanie, znajdowanie, search_files) są na każdym hoście poza sandboxem.
-
-## Przegląd backendów
-
-| Backend     | Wartość     | Platforma                                      | Dostępność                                                                                                      |
-| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Zamknięta VM | `microvm` | macOS, Linux, Windows (hypervisor microVM)    | Bramkowane sondą runtime'u microVM; dotyczy interaktywnych terminali — powłoka działa wewnątrz [riga](/pl-PL/podrecznik/koncepcje/rigi/), a nie na hoście |
-| Natywny sandbox      | `native`  | macOS (Seatbelt), Linux i WSL2 (bubblewrap) | Sonduje się przy starcie; Linux odmawia uruchomienia wymagającego zakazów zapisu dla wzorców nazw plików, których bubblewrap nie potrafi wyegzekwować |
-| Bez izolacji      | `none`    | Wszystkie                                           | Domyślna wartość parsowania i domyślna wartość terminala; wysyłanie agentów używa jej przy `--sandbox off` oraz dla własnych uruchomień właściciela, gdy żaden backend nie jest dostępny |
-
-**`microvm` to jedyny backend z granicą jądra** — obciążenie naprawdę nie działa na hoście. Jawne zażądanie go na hoście, który nie potrafi uruchomić VM, kończy się błędem; tylko nieokreślona wartość domyślna schodzi do `native`, z linią w logu, która to komunikuje. Rzeczywisty backend sesji jest oznaczany plakietką, więc terminal nigdy nie twierdzi, że jest zamknięty, gdy działa na hoście. Cykl życia, obrazy i ruch wychodzący samej VM opisuje [dokumentacja referencyjna rigów](/pl-PL/podrecznik/dokumentacja-referencyjna/rigi/).
-
-## Wyniki sondy
-
-Sonda uruchamia się raz, przy starcie serwera.
-
-| Host                                   | `available` | Uwaga / wskazówka                                                               |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
-| macOS                                  | `true`      | `sandbox-exec` (Seatbelt) — izolacja przestrzeni nazw, bez granicy jądra       |
-| Linux lub WSL2 z `bwrap` i `socat` | `true`      | bubblewrap — izolacja przestrzeni nazw, bez granicy jądra                      |
-| Linux lub WSL2 bez któregokolwiek z narzędzi      | `false`     | `requiresInstall: true`, ze wskazówką instalacyjną wymieniającą brakujące pakiety |
-| Każda inna platforma                     | `false`     | Natywny sandbox nie jest oferowany na tej platformie                            |
-
-## Backend natywny
-
-### macOS: Seatbelt
-
-Wygenerowany profil jest **domyślnie permisywny** (`(allow default)`) i wycina z niego odmowy, bo w pełni odmawiający domyślnie profil czyni interaktywną powłokę bezużyteczną. Agent nadal może odczytać większość hosta; Twoje zarejestrowane kopie robocze są chronione jawnymi odmowami zapisu i zmiany nazwy, a nie niewidzialnością.
-
-- **Odczyty systemu plików**: odmawiane dla ścieżek z sekretami (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` i pozostałych ze zbioru zakazu odczytu), katalogu danych serwera i `.env`
-- **Zapisy systemu plików**: resetowane do odmowy, a następnie jawne zezwolenia na podścieżki, przy czym ścieżki objęte obowiązkowym zakazem (pliki rc powłoki, `.git/hooks`, konfiguracja Claude, chronione kopie robocze, globalna konfiguracja Gita) są blokowane nawet wewnątrz korzenia z prawem zapisu. Zmiana nazwy i usuwanie są odmawiane na każdej zabronionej ścieżce i jej przodkach, więc zmiana nazwy nie może ominąć zakazu zapisu
-- **Proces**: programy zawsze niebezpieczne nie mogą się uruchomić, a nic w `$HOME` ani we wspólnych katalogach tymczasowych nie działa, poza znanymi drzewami instalacji narzędzi (corepack, pamięci podręczne npx i `pnpm dlx`, menedżery wersji node, przeglądarki Playwright, rustup i cargo, Go, fvm i pamięć podręczna pub, pyenv, uv i pipx, rbenv, sdkman, mise, asdf oraz `~/.local/bin`), katalogami roboczymi (worktree) danego uruchomienia, folderami zatwierdzonymi w **Ustawienia → Serwer → Sandbox** oraz prywatnym `TMPDIR` sesji pod `/private/tmp`, gdzie mogą działać programy, które ona buduje
-- **Sieć**: ograniczona do portów proxy sesji, do własnego endpointu agenta serwera i DNS; nasłuch TCP jest odrzucany. Gniazda Unix są dozwolone wyłącznie w prywatnym `TMPDIR` sesji, więc agent SSH i inne gniazda pozostają nieosiągalne
-- **Polecenia serwera**: zobacz [Foldery poleceń serwera](#foldery-poleceń-serwera)
-- **Pliki startowe**: każda ścieżka domowa, której profil odmawia odczytu, jest też odmawiana do zapisu, a pliki startowe powłok i sesji użytkownika serwera (`.zshenv`, `.zlogin`, `.bash_login`, konfiguracja fish, jednostki użytkownika systemd, wpisy autostartu i podobne) mają zakaz zapisu w każdym trybie
-
-Wymagania: `/usr/bin/sandbox-exec`, część każdej instalacji macOS.
-
-### Linux: bubblewrap
-
-- **System plików**: przestrzeń nazw montowania, w której widoczne są tylko podmontowane ścieżki; katalog danych serwera jest ukrytym pustym katalogiem
-- **Sieć**: działa w niewspółdzielonej przestrzeni nazw sieci; ruch dociera do proxy hosta przez mostki gniazd Unix `socat`
-- **Procesy**: izolacja przestrzeni nazw PID
-- **Polecenia serwera i pliki startowe**: te same zabezpieczenia co w macOS, wyrażone jako montowania bubblewrap. Nie są jeszcze zweryfikowane w Linuksie, a brakujący folder poleceń może tam nadal zostać utworzony
-
-Wymagania: zainstalowane `bubblewrap` i `socat` (`sudo apt-get install bubblewrap socat` w Debian/Ubuntu) oraz obsługa przestrzeni nazw jądra.
-
-Bubblewrap potrafi przesłonić istniejącą ścieżkę, ale nie potrafi zakazać *nowego* pliku `.env`, `*.key` ani `*.pem` wewnątrz podmontowanego katalogu z prawem zapisu. Standardowa polityka wysyłania wymaga tych zakazów dla wzorców nazw plików, więc natywne wysyłanie agentów obecnie **odmawia działania na Linuksie/WSL2, nawet gdy sonda znajdzie bubblewrap**. Nie działa z cicho osłabioną polityką.
-
-W praktyce serwer Linux lub WSL2 uruchamia dziś agentów na jeden z dwóch sposobów. Uruchomiony z `--sandbox off` uruchamia agentów każdego członka bez ograniczeń. Bez zainstalowanego bubblewrap albo `socat` jest `unavailable` i uruchamia tylko agentów właściciela serwera, bez ograniczeń. Gdy oba narzędzia są zainstalowane, a sandbox włączony, każde uruchomienie kończy się odmową, także uruchomienia właściciela.
-
-## Foldery poleceń serwera
-
-Serwer znajduje przy starcie każdy folder, z którego uruchamia programy: każdy wpis swojego `PATH`, foldery narzędzi użytkownika, które sprawdza (takie jak `~/.local/bin`, `~/.bun/bin` oraz globalne foldery npm, yarn i pnpm), i prawdziwy folder za każdym dowiązaniem po drodze (dowiązania menedżerów wersji, jak `~/fvm/default` albo domyślna wersja fnm). W sandboxie agent nie może dodać, zastąpić, usunąć ani przemianować polecenia w tych folderach, dowiązania prowadzącego do takiego polecenia ani zainstalowanego pakietu, na który wskazuje dowiązane polecenie, i nie może przemianować folderów nad nimi. W przeciwnym razie uruchomienie w sandboxie mogłoby podrzucić program, który serwer lub osoba później uruchomi poza sandboxem.
-
-Co to zmienia dla uruchomienia:
-
-- Globalne instalacje z wnętrza uruchomienia w sandboxie kończą się błędem „Operation not permitted”: `npm i -g`, `pnpm add -g`, `yarn global add`, `bun add -g`, `corepack enable`, `pipx install`, `uv tool install`, a także `cargo install`, `go install` lub `dart pub global activate`, gdy ich folder binarny jest w `PATH` serwera.
-- Przełączanie domyślnej wersji kończy się tak samo (`fnm default`, `nvm alias default`, `fvm global`), podobnie jak samoaktualizacja narzędzia w miejscu.
-- Instalacje lokalne dla projektu (`node_modules/.bin`), `npx`, `pnpm dlx`, menedżery pakietów zarządzane przez corepack, pamięci podręczne SDK i zwykłe buildy nadal działają.
-
-Aby udostępnić agentom globalne narzędzie, zainstaluj je na samym serwerze, jako użytkownik serwera, i uruchom serwer ponownie, aby nowe polecenie też było chronione. Albo zainstaluj je w projekcie. Polecenie zainstalowane po starcie serwera jest w pełni chronione dopiero od następnego startu.
-
-Wymuszane i testowane na macOS. W Linuksie te same reguły są montowaniami bubblewrap, które nie są jeszcze zweryfikowane. Windows nie ma sandboxa.
-
-## Backend bez izolacji
-
-Brak sandboxowania. Proces działa bezpośrednio na hoście, z dostępem hosta do systemu plików, sieci i procesów. Wbudowany agent `bash` nadal otrzymuje zsanityzowane środowisko i politykę poleceń; Claude Code dziedziczy środowisko serwera. Wysyłanie agentów używa go w każdym uruchomieniu przy `--sandbox off`, a na hoście bez dostępnego backendu wyłącznie dla własnych uruchomień właściciela serwera. Dla terminala jest to powłoka hosta, którą może otworzyć tylko właściciel serwera.
-
-## Terminal hostowany na serwerze
-
-Terminal hostowany na serwerze otwiera powłokę hosta tylko dla [właściciela](/pl-PL/podrecznik/koncepcje/autoryzacja/#właściciel-serwera) serwera. Wszyscy inni dostają terminal w sandboxie, z ograniczeniami agenta, w katalogach własnych obszaru roboczego.
-
-Jak wybierany jest backend dla sesji:
-
-| Zażądano | Właściciel serwera | Każdy inny |
+| Backend | Platforma | Uwagi |
 | --- | --- | --- |
-| Nic nie podano | Domyślny backend serwera | Domyślny, z `none` zastąpionym przez `native` |
-| `none` (powłoka hosta) | Powłoka hosta | Odrzucane: powłoka hosta działa na serwerze bez sandboxa |
-| `native` | Natywny sandbox, profil właściciela | Natywny sandbox, profil agenta |
-| `microvm` | Zamknięta VM | Zamknięta VM |
-| Nieznana nazwa | Odrzucane | Odrzucane |
+| `microvm` | macOS, Linux, Windows | Prawdziwa granica jądra (rigi terminala, przeglądarki i komputera) |
+| `native` | macOS (`sandbox-exec` Seatbelt) | Domyślnie przepuszczający, z jawnie zabronionym odczytem sekretów, zabronionym zapisem ścieżek obowiązkowych i oryginalnych kopii roboczych, ograniczonym wykonywaniem pod `$HOME` oraz egressem proxy tylko przez loopback |
+| `native` | Linux / WSL2 (`bubblewrap` + `socat`) | **Obecnie kończy się błędem przy standardowym dispatchu**, ponieważ bwrap nie może zabronić *nowych* globów `.env`/`*.key`/`*.pem` wewnątrz zapisywalnych bindów |
+| `none` | Wszystkie | Brak ograniczeń (używany przy `--sandbox off`, dla właściciela przy `unavailable` albo w powłokach hosta właściciela) |
 
-- **Profil właściciela.** `$HOME` i katalog roboczy sesji są zapisywalne, sieć jest otwarta, a `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` i `~/Library/Keychains` mają zakaz odczytu.
-- **Profil agenta.** Ta sama polityka, pod którą działa agent w tym obszarze roboczym: zapisy zostają w katalogu roboczym, prywatnym katalogu uruchomienia, w `/tmp` i w tych częściach `$HOME`, do których agent może pisać; sekrety mają zakaz odczytu; sieć to lista dozwolonych ruchu wychodzącego agenta; programy uruchamiają się tylko z katalogu roboczego i zainstalowanych toolchainów.
-- Terminal otwiera się tylko w katalogach własnych obszaru roboczego. Katalog roboczy poza nimi jest odrzucany, a nigdy nie zamieniany na inny.
-- Tylko osoba, która otworzyła terminal, może z niego czytać, pisać do niego, zmieniać jego rozmiar albo go zamykać. Dla każdego innego jego identyfikator wygląda jak nieznany.
+- **Ochrona folderów poleceń:** foldery w `PATH` i ścieżki menedżerów narzędzi są zablokowane do zapisu w piaskownicach, więc globalne instalacje (`npm i -g`, `pipx install`, `fnm default`) kończą się niepowodzeniem w uruchomieniach (użyj instalacji lokalnych w projekcie albo zainstaluj na hoście i uruchom ponownie).
+- **Terminale hostowane na serwerze:** tylko właściciel serwera dostaje `none` (powłokę hosta); wszyscy inni dostają profil agenta `native`. Terminale są widoczne tylko dla członka, który je otworzył.
+- **Ruch wychodzący sieci:** sesyjne proxy HTTP/HTTPS i SOCKS5 na `127.0.0.1` egzekwują wyselekcjonowaną bazę oraz listę dozwolonych GitHub (symbole wieloznaczne: `*.example.com` lub jednoetykietowe `bedrock.*.amazonaws.com`; metadane chmury i ujścia telemetrii są zawsze blokowane). Opcja **Odmów** w ustawieniu **Dostęp do sieci** uruchamia proxy z pustą listą dozwolonych.
+- **Kluczowe pola `SandboxSpec`:** `sessionId`, `workspaceId`, `bindMounts`, `networkEnabled`, `egressAllowlist`, `guestWorkdir`, `mode`, `protectedPaths` (zarejestrowane kopie robocze), `runnerStateDirs`, `execGrantRoots`, `toolDirs`, `loopbackPorts`, `environmentScope`, `superviseProcessGroup`. Zdarzenia: `stdout`, `stderr`, `exit`, `starting`, `ready`, `killed`, `violation`.
 
-Tokena forge tylko do odczytu i brama wypychania nie dotyczą terminali.
+## Konfiguracja SSO
 
-## Ruch wychodzący w sieci
+Konfigurowane w **Ustawienia → Serwer → Logowanie jednokrotne** albo operacjami RPC `sso.*` (tylko właściciel serwera).
 
-Gdy sandbox jest uruchamiany, dostęp wychodzący do sieci jest egzekwowany przez proxy działające w procesie `cc_server`, a nie przez reguły firewalla jądra. Uruchomienie, które nie jest w sandboxie, nie dostaje nic z tego: uruchomiony przez nie proces dociera do sieci dokładnie tak, jak zrobiłby to użytkownik serwera.
+- **Pola SAML:** `enabled`, `idpMetadataXml`, `spEntityId`, `emailAttribute` (`email`), `displayNameAttribute` (`displayName`), `groupsAttribute` (`groups`), `clockSkewSeconds` (`90`), `allowIdpInitiated` (`false`), `wantResponseSigned` (`false`), `defaultRole` (`member`), `groupRoleMap` (bez `owner`), `autoMember` (`true`), `allowJit` (`true`).
+- **Pola OIDC:** `enabled`, `issuer` (https lub loopback), `clientId`, `clientSecret` (zapisywany z `0600`), `groupsClaim` (`groups`), plus wspólne pola roli i członkostwa.
+- **Kolejność dopasowania konta:** (1) przypięty `issuer` + NameID/`sub`, (2) zweryfikowany e-mail po *obu* stronach (podpisana asercja SAML liczy się jako zweryfikowana; OIDC wymaga `email_verified: true`; właściciel serwera weryfikuje przez `users.vouchEmail`), (3) utworzenie JIT, jeśli `allowJit` jest włączone.
+- **Punkty końcowe:** `GET /saml/login`, `POST /saml/acs`, `POST /saml/claim`, `GET /saml/metadata`, `GET /oidc/login`, `GET /oidc/callback`, `GET /auth/providers` (CORS `*`), `/scim/v2/Users…` (Bearer), `/scim/v2/Groups` (`501` przy wysyłaniu), `/scim/v2/ServiceProviderConfig`.
+- **Operacje RPC (`sso.*`):** `getConfig`, `saveConfig`, `status`, `testConnection`, `spMetadata`, `setPairingEnabled`, `sessionPolicy`, `setSessionPolicy`, `scimRegenerateToken`.
+- **Kody błędów walidacji SAML:** `signature`, `expired`, `audience`, `destination`, `request_match`, `issuer`, `recipient`, `malformed`, `status`, `invalid`, `internal`.
 
-- Każda sesja w sandboxie dostaje własną parę proxy HTTP/HTTPS i SOCKS5 na `127.0.0.1`, a jej procesy otrzymują `HTTP_PROXY`, `HTTPS_PROXY` i `ALL_PROXY`; git przez SSH idzie przez proxy SOCKS. Na Linuksie proxy są jedyną drogą wyjścia; na macOS profil nie zezwala na nic innego.
-- Docelowy host każdego połączenia jest dopasowywany do listy dozwolonych domen sesji; wszystko inne jest odrzucane. Istnieją dwie formy wieloznaczne, każda z dokładnie jednym `*`: wiodąca `*.example.com` pasuje do dowolnej subdomeny (w tym `a.b.example.com`), ale nie do samej domeny głównej; środkowa etykieta `bedrock.*.amazonaws.com` pasuje do dokładnie jednej etykiety (`bedrock.us-east-1.amazonaws.com`, a nie `bedrock.evil.attacker.amazonaws.com`).
-- Lista dozwolonych to kuratorska baza (dostawcy LLM, hosting git, rejestry pakietów) oraz domeny GitHub. Nie da się jej skonfigurować.
-- Stała lista zakazów (punkty końcowe metadanych chmury, ujścia telemetrii) ma pierwszeństwo przed wszystkimi zezwoleniami.
-- Przy wyłączonej sieci proxy nadal startują, ale nic nie przepuszczają. Wysyłka wyłącza sieć, gdy reguła **Dostęp do sieci** rozstrzyga się na **Odmów** przy starcie uruchomienia; **Zezwól** i **Zapytaj najpierw** zostawiają ją włączoną.
+## Most czatu
 
-## SandboxSpec
+Slack (`slack`) jest jedynym dostawcą: własna aplikacja używa wychodzącego **Socket Mode** (token bota `xoxb-`, token na poziomie aplikacji `xapp-` z `connections:write`, opcjonalny token odświeżania konfiguracji `xoxe-`); współdzielona aplikacja odpytuje Connect metodą long polling.
 
-Specyfikacja przekazywana do `SandboxPort.launch`:
+### Wymagania aplikacji Slack
 
-| Pole                 | Typ      | Opis                                                                |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionId`       | `String`                                    | Stabilny identyfikator sesji (zwykle identyfikator przestrzeni)                                                                                          |
-| `workspaceId`     | `String`                                    | Identyfikator obszaru roboczego będącego właścicielem                                                                                                                         |
-| `agentId`         | `String?`                                   | Agent aktualnie powiązany z sandboxem, jeśli istnieje                                                                                                |
-| `bindMounts`      | `List<SandboxBindMount>`                    | Montowania host→gość; sandbox widzi tylko wymienione tu ścieżki hosta                                                                         |
-| `networkEnabled`  | `bool` (domyślnie `true`)                     | Ustawiane przy wysyłaniu na podstawie reguły ruchu wychodzącego sieci (wyłączone tylko wtedy, gdy rozstrzyga się na odmowę). Gdy wyłączone, proxy dla sesji nadal startują, ale lista dozwolonych jest pusta, więc każde połączenie wychodzące jest odrzucane |
-| `egressAllowlist` | `List<String>` (domyślnie `[]`)               | Dodatkowe dozwolone domeny ruchu wychodzącego; obsługiwane wieloznaczniki (`*.example.com` oraz środkowa forma z jedną etykietą). Wysyłanie nigdy tego nie wypełnia, więc opakowane uruchomienie dostaje wyselekcjonowaną bazę plus domeny GitHub |
-| `guestWorkdir`    | `String?`                                   | Domyślny katalog roboczy wewnątrz sandboxa; pojedyncze wywołania `exec` mogą go nadpisać                                                       |
-| `mode`            | `Mode` (domyślnie `chat`)                     | Wycina reguły zapisu systemu plików: `chat` pozostawia montowania z prawem zapisu; `review`, `plan` i `orchestrate` są tylko do odczytu                      |
-| `protectedPaths`  | `List<String>` (domyślnie `[]`)               | Ścieżki hosta, które nigdy nie mogą mieć prawa zapisu wewnątrz sandboxa, w żadnym trybie                                                                      |
-| `runnerStateDirs` | `List<String>` (domyślnie `[]`)               | Katalogi hosta, w których runner trzyma własny stan, z prawem zapisu w każdym trybie (obecnie zarządzany przez Control Center `CLAUDE_CONFIG_DIR`) |
-| `execGrantRoots`  | `List<String>` (domyślnie `[]`)               | Zatwierdzone przez operatora drzewa katalogów, które ponownie otwierają blokadę wykonywania z katalogu z prawem zapisu w macOS. Linux je ignoruje — bwrap nie ma blokady wykonywania w `$HOME`, którą można by ponownie otworzyć |
-| `toolDirs`        | `List<String>` (domyślnie `[]`)               | Katalogi narzędzi zapisywanych przez serwer dla uruchomienia (jego podpisujący git, jego shimy poleceń środowiska): wykonywalne, nigdy zapisywalne             |
-| `loopbackPorts`   | `List<int>` (domyślnie `[]`)                  | Porty pętli zwrotnej hosta, do których sandbox ma dostęp niezależnie od ustawienia sieci: własny endpoint agenta serwera i brama wypychania                     |
-| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>`, gdy przestrzeń ma definicję środowiska, aby proxy uruchomienia przepuszczało nazwy hostów tego środowiska             |
-| `superviseProcessGroup` | `bool` (domyślnie `false`)              | Uruchamia każdy `exec` we własnej grupie procesów, więc jego zatrzymanie zatrzymuje wszystko, co uruchomił                                                       |
+- **Zakresy bota:** `app_mentions:read`, `assistant:write`, `channels:history`, `chat:write`, `commands`, `groups:history`, `im:history`, `users:read`, `users:read.email`.
+- **Zdarzenia bota:** `app_home_opened`, `app_mention`, `message.channels`, `message.groups`, `message.im`.
+- **Ustawienia:** Socket Mode włączony, puste adresy URL żądań, zapisywalna zakładka **App Home → Messages**, `always_online`, polecenie ukośnikowe (domyślnie `/cc`: `/cc help`, `/cc ticket <title> | <description>`).
 
-`protectedPaths` zawiera oryginalne, zarejestrowane kopie robocze repozytoriów, wyznaczane przy każdym wysłaniu z repozytoriów obszaru roboczego. Agenci pracują wyłącznie w kopiowanych przy zapisie worktree przypadających na rozmowę, więc oryginały nigdy nie mogą mieć prawa zapisu z wnętrza sandboxa — w macOS ogólne zezwolenie Seatbelt na zapis w `$HOME` pozostawiłoby im prawo zapisu przez `bash`. Dołączają do zestawu zakazu zapisu dla sekretów w każdym trybie, w tym w `chat`.
+### Kluczowe specyfikacje, przechowywanie i operacje RPC
 
-Każda ścieżka zakazu odczytu i zakazu zapisu jest emitowana zarówno w dosłownym zapisie, jak i w zapisie po rozwiązaniu dowiązań symbolicznych. Jądro dopasowuje regułę zakazu do rozwiązanej ścieżki, więc reguła zapisana względem ścieżki będącej dowiązaniem symbolicznym nigdy nie zadziała — a w macOS to przypadek częsty, nie egzotyczny, bo `/tmp` rozwiązuje się do `/private/tmp`, a `/var/folders/…` do `/private/var/folders/…`. Wpisy zawierające `*` lub `?` są traktowane jako wzorce i pozostawiane bez zmian; ścieżka, która się nie rozwiązuje, jest zachowywana w zapisanej postaci.
-
-## SandboxBindMount
-
-| Pole                 | Typ      | Opis                                                                |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `hostPath`  | `String`                 | Ścieżka bezwzględna na hoście                                                                               |
-| `guestPath` | `String`                 | Ścieżka wewnątrz sandboxa (w sandboxie natywnym jest równa `hostPath`; zachowana dla symetrii adapterów) |
-| `readOnly`  | `bool` (domyślnie `false`) | Gdy true, montuj tylko do odczytu                                                                               |
-
-## SandboxHandle
-
-Zwracany przez `SandboxPort.launch`:
-
-| Pole                 | Typ      | Opis                                                                |
-| ----------- | ---------------------- | ------------------------------------------------------------------------ |
-| `sessionId` | `String`               | Identyfikator sesji                                                       |
-| `backend`   | `SandboxBackend`       | Który backend działa                                                 |
-| `state`     | `SandboxState`         | Stan cyklu życia                                                          |
-| `error`     | `Object?`              | Ustawiane, gdy `state` ma wartość `error`                                              |
-| `details`   | `Map<String, Object?>` | Wewnętrzna księgowość adaptera (katalog roboczy, PID, ścieżka profilu itd.) |
-
-### SandboxState
-
-| Stan       | Opis                                 |
-| ----------- | ------------------------------------------- |
-| `created`   | Specyfikacja utworzona, ale VM jeszcze nie wystartowała |
-| `warm`      | Działa i jest gotowa do wykonywania poleceń          |
-| `active`    | Wykonuje właśnie polecenie               |
-| `suspended` | Wstrzymana / zapisana na dysk jako punkt kontrolny, aby oszczędzać RAM   |
-| `destroyed` | Rozebrana; uchwyt nie jest już ważny    |
-| `error`     | Uruchomienie nie powiodło się — zobacz `SandboxHandle.error`   |
-
-## Zdarzenia sandboxa
-
-| Typ zdarzenia  | Opis                                                  |
-| ----------- | ------------------------------------------------------------ |
-| `stdout`    | Standardowe wyjście z sandboxa                             |
-| `stderr`    | Standardowe wyjście błędów z sandboxa                              |
-| `exit`      | Proces sandboxa zakończył się (niesie `exitCode`)                  |
-| `starting`  | Sandbox się uruchamia                                       |
-| `ready`     | Sandbox jest gotowy przyjmować wywołania exec                        |
-| `killed`    | Proces zabity przez hosta (OOM, przekroczenie limitu czasu, ręczne zatrzymanie)       |
-| `violation` | Naruszono politykę sandboxa (niesie `SandboxViolation`) |
-
-## SandboxViolation
-
-| Pole                 | Typ      | Opis                                                                |
-| --------------------- | --------- | -------------------------------------------------------------------------- |
-| `action`              | `String`  | Zabronione działanie (np. `file-read*`, `network-outbound`)                    |
-| `target`              | `String`  | Ścieżka lub host będący celem zabronionej operacji                   |
-| `raw`                 | `String?` | Surowa linia logu, przydatna przy debugowaniu                                         |
-| `pid`                 | `int?`    | Proces, któremu odmówiono, jeśli jest znany                                        |
-
-Naruszenia pojawiają się w transkrypcji uruchomienia. macOS odczytuje je z logu systemowego; Linux rozpoznaje komunikaty „Operation not permitted” i „Permission denied” w wyjściu błędów polecenia.
+- **Limity:** `39,000` znaków na wiadomość, `3,800` fragment strumienia, maksymalne opóźnienie ponowienia `30s`, kody linków: `6` znaków / `15 min` / w pamięci / tylko DM, szkice zgłoszeń `24 h` / `200` na obszar roboczy / w pamięci, deduplikacja zdarzeń `512`.
+- **Strona przekierowania:** `GET /open/workspaces/<workspaceId>/(spaces|tickets)/<id>` → `control-center://…`.
+- **Limity profilu bota:** `appName` 1–35, `botDisplayName` 1–80, `description` ≤140, `agentDescription` ≤300, `command` ≤32.
+- **Przechowywanie:** `<dataDir>/<workspaceId>/chat_credentials/<provider>.json` (tylko dla właściciela, wykluczone z kopii zapasowych bazy) oraz tabele obszaru roboczego `chat_space_links` i `chat_user_links`.
+- **Operacje RPC (`chat.*`):** `providers`, `status`, `connect`, `disconnect`, `listUserLinks`, `beginUserLink`, `pendingUserLink`, `confirmUserLink`, `declineUserLink`, `unlinkUser`, `ticketDrafts`, `confirmTicketDraft`, `discardTicketDraft`, `createApp`, `setupLink`, `botProfile`, `updateBotProfile` (reaktywne: `watchUserLinks`, `watchPendingUserLink`, `watchTicketDrafts`).
 
 ## Zobacz też
 
-- [Sandbox i bezpieczeństwo](/pl-PL/podrecznik/koncepcje/sandbox-i-bezpieczenstwo/)
-- [Skonfiguruj polityki sandboxa](/pl-PL/podrecznik/poradniki/polityki-sandboxa/)
-- [Guardraile](/pl-PL/podrecznik/koncepcje/guardraile/)
-- [CLI `cc_server`](/pl-PL/podrecznik/dokumentacja-referencyjna/cc-server-cli/): flaga `--sandbox`
+- [Guardraile i polityki piaskownicy](/pl-PL/podrecznik/poradniki/konfiguracja-guardraili/)
+- [Logowanie jednokrotne (SSO i SCIM)](/pl-PL/podrecznik/poradniki/sso-oidc/)
+- [Slack i mostki czatów](/pl-PL/podrecznik/poradniki/integracja-slack/)

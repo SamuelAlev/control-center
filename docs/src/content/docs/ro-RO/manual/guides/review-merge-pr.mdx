@@ -1,106 +1,78 @@
 ---
-title: Revizuiește și îmbină un PR
-description: Deschide un banc de lucru pentru un PR, citește diff-ul, lasă comentarii inline, trimite o revizuire și îmbină.
+title: Revizuiește și îmbină pull request-urile
+description: Inspectează diff-urile, gestionează stivele de PR-uri, trimite revizuiri, rulează revizuiri de cod cu AI, vorbește cu @usectrl pe GitHub și îmbină.
 slug: ro-RO/manual/ghiduri-practice/revizuieste-si-imbina-pr
-sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
+sourceHash: 95d5d8f527b19db77df0fbcdab6627d9c783be31
 ---
 
-## Deschide bancul de lucru al PR-ului
+Deschide **Pull request-uri** din bara laterală pentru a inspecta, revizui și îmbina PR-urile deschise de pe GitHub, GitLab și Bitbucket, într-un singur spațiu de lucru. Vezi doar PR-urile pe care le poate citi contul tău din forge.
 
-1. Navighează la **Pull request-uri** în bara laterală
-2. Selectează un PR din listă
+Selectează mai multe rânduri de PR-uri pentru a le **Închide** în bloc, a le **Asignează către…**, a **Cere revizuire…** sau (pe GitHub) a **Creează stivă** pentru ramuri înlănțuite.
 
-Lista grupează PR-urile deschise pe depozit: alege unul din bara din stânga și restrânge lista cu butonul de filtrare și cu **Opțiuni de afișare**.
+## Citește diff-ul și trimite o revizuire
 
-Pentru a acționa asupra mai multor pull request-uri deodată, bifează rândurile lor (caseta din antetul coloanei unui repository le bifează pe toate) și alege o acțiune din bara care apare: **Închide**, **Asignează către…** sau **Cere revizuire…**. Pe GitHub, **Creează stivă** grupează două sau mai multe pull request-uri ale aceluiași repository ale căror ramuri se înlănțuie, fiecare bazată pe cea dinaintea ei.
+Deschide un PR și comută la fila **Diff**:
 
-Vezi un pull request doar dacă autentificarea ta în forge poate citi depozitul lui; vezi [Codul urmează forge-ul](/ro-RO/manual/concepte/autorizare/#codul-urmează-forge-ul).
+- `j` / `k` trec între fișiere, `c` restrânge sau extinde, `t` mută focusul pe arborele de fișiere, `v` marchează un fișier ca vizualizat și trece mai departe, iar `Cmd/Ctrl+F` caută în tot diff-ul.
+- Pe GitHub, un scut marchează fișierele pe care le deții prin `CODEOWNERS` (filtrează la **Doar fișierele pentru care sunt code owner**).
+- **Comentarii inline:** dă clic pe marginea unei linii (sau pe `+` din antetul unui fișier). Pe GitHub și GitLab, alege **Adaugă un singur comentariu** (se postează imediat) sau **Pornește o revizuire** / **Adaugă la revizuire** (se grupează până la trimitere). Bitbucket postează imediat.
+- **Trimite o revizuire:** dă clic pe **Revizuire** în panoul lateral (ascuns la PR-urile tale sau la cele închise), scrie un rezumat opțional și dă clic pe **Cere modificări**, **Comentează** sau **Aprobă**. Pentru a aproba fără text, dă clic pe **Aprobă** de pe rândul tău din secțiunea **Recenzenți**. Trimiterea este ireversibilă.
 
-### Deschide un PR dintr-o stivă a spațiului
+## Îmbină și tratează verificările eșuate
 
-Panoul **Control sursă** al unui spațiu listează PR-urile legate și cele potrivite după ramură, sub **Pull request-uri**, grupate pe depozit. Când ramura de bază a unui PR este ramura head a PR-ului anterior, ele apar într-o stivă care poate fi restrânsă, numerotată de la PR-ul de jos (1) spre vârf. **Publică stiva** apare acolo când cel puțin o parte nu are încă un PR.
+Dă clic pe **Fuzionează** în panoul lateral (necesită acces de scriere la un PR deschis, care nu este ciornă), alege **squash**, **merge commit** sau **rebase** (pe Bitbucket, rebase se traduce prin fast-forward), editează mesajul commit-ului, verifică eventualele avertismente și confirmă. Fuzionarea nu poate fi anulată.
 
-Pentru a construi singur o stivă, fă commit la partea curentă, deschide meniul ramurii din antetul repository-ului, în **Control sursă**, și alege **Începe partea următoare**. Noua ramură pornește de la ultimul tău commit, iar commit-urile ulterioare ajung doar pe ea. Același meniu listează părțile sub **Stivă** pentru a comuta între ele; fă commit sau renunță mai întâi la modificările tale. **Publică stiva**, sub `+` de lângă **Pull request-uri**, trimite fiecare parte și deschide un pull request ciornă pentru fiecare parte care nu are unul, fiecare bazat pe partea de sub ea.
+- **Conflicte:** butonul afișează **Rezolvă conflictele** și oferă **Cere AI-ului să rezolve conflictele**.
+- **Reguli de ramură:** **Ocolește și fuzionează** apare când regulile nu sunt îndeplinite (forge-ul impune dacă ai voie să ocolești).
+- **Verificări eșuate:** **Rulează din nou** reîncearcă joburile GitHub Actions eșuate (necesită permisiunea de scriere pentru Actions în aplicația GitHub App); **Repară toate cu agentul** pregătește un prompt în conversația PR-ului.
 
-În antetul PR-ului, insigna stivei (o pictogramă cu straturi și numărul de pull request-uri din stivă) deschide **Pull request-uri stivuite**, un selector al părților publicate ale stivei, cea de jos prima.
+## Deschide PR-uri și construiește stive
 
-### Commit și push din Control sursă
+- **PR nou:** dă clic pe **PR nou** în lista de PR-uri (sau pe **+** → **Creează pull request** în panoul **Control sursă** al unui spațiu).
+- **Stive:** în panoul **Control sursă** al unui spațiu, fă commit la partea 1, deschide meniul ramurii și alege **Începe partea următoare**. Fiecare ramură nouă se construiește pe commit-ul anterior. Comută între părți sub **Stivă** (fă mai întâi commit sau renunță la modificări). **Publică stiva** trimite fiecare parte și deschide PR-uri draft înlănțuite.
+- **Commit-uri și sincronizare:** commit-urile făcute din Control sursă sunt atribuite ție (semnate dacă ai configurat o cheie la **Setări → Tu → Commit-uri**) și omit hook-urile locale Git. **Fă pull la ultimele commit-uri PR** actualizează worktree-ul de revizuire, când este curat.
 
-Commit-urile sunt atribuite ție și semnate dacă ai configurat o cheie de semnare în **Setări → Tu → Commits** (vezi [Configurează creditarea și semnarea commit-urilor](/ro-RO/manual/ghiduri-practice/integrare-github/#configurează-creditarea-și-semnarea-commit-urilor)).
+## Revizuire asistată de AI
 
-Commit-urile făcute aici sar peste hook-urile Git ale depozitului; rulează verificările tale singur sau în CI.
+Deschide meniul PR-ului din bara de titlu, alege **Întreabă AI**, apoi **Luminos**, **Echilibrat** sau **Temeinic** (implicitul spațiului de lucru se setează la **Setări → Spațiu de lucru → General → Politica spațiului de lucru**). Control Center rulează pipeline-ul `pr_review` și deschide fila **Revizuire**.
 
-Modificarea codului necesită [grantul de scriere](/ro-RO/manual/concepte/autorizare/#modificarea-codului-necesită-grantul-de-scriere) pe depozit: salvarea sau anularea fișierelor în editor, **Fă pull la ultimele commit-uri PR**, commit-ul și push-ul, publicarea unui branch și acțiunile de stack care taie, fac checkout sau publică o parte. Cu doar acces de citire sau de revizuire vezi fișierele și diff-urile, iar aceste acțiuni răspund „Poți citi acest depozit, dar nu îl poți modifica. Un administrator al spațiului de lucru poate acorda accesul de scriere.”
+- **Verdict:** **Ship**, **Hold** sau **Block**, calculat din constatări structurate (vezi [Revizuirea AI a pull request-urilor](/ro-RO/manual/concepte/revizuire-ia/)). Dezacordurile dintre revizori apar în partea de sus — citește-le primele.
+- **Acționează asupra constatărilor:** **Trimite *n* constatări agentului** pregătește un prompt de remediere pe ramura PR-ului; **Comentează *n* selectate** postează comentarii inline fără verdict.
+- **Depășit:** după commit-uri noi, dă clic pe **Revizuiește din nou** pentru a verifica doar modificările noi.
+- **Publică pe GitHub:** dă clic pe **Publică pe GitHub** pentru a posta o singură revizuire a botului (**Ship** aprobă, **Block** cere modificări la constatările critice, celelalte doar comentează).
 
-**Fă pull la ultimele commit-uri PR** aduce worktree-ul de revizuire la cele mai noi commit-uri ale pull request-ului. Fă commit sau renunță la modificările tale mai întâi: un worktree cu modificări necommitate nu este sincronizat.
+### Trimite revizori personalizați sau automatizează pe PR-urile noi
 
-### Deschide un pull request nou
+- **Unealtă MCP:** apelează `dispatch_reviewers(space_id, workspace_id, reviewers: [{ role, scope?, prompt_override? }], concurrency?)` într-un spațiu de revizuire. Concurența implicită vine din **Fan-out revizuire** (`3`) de la **Setări → Spațiu de lucru → General**.
+- **Pas de pipeline:** conectează în paralel nodurile **Revizor (prompt)** către un nod **Consolidare (join)**.
+- **Declanșare automată:** trage **PR extern deschis** peste `pr_review` (*nu* folosi **PR publicat** pentru `pr_review`, deoarece nu are `repo_full_name` și `pr_number`).
 
-**PR nou** din lista de pull request-uri sau **Creează pull request** de sub `+` din **Pull request-uri**, din panoul **Control sursă** al unui spațiu, deschide un formular. Alege ramurile de bază și de comparare, scrie un titlu și o descriere și dă clic pe **Creează pull request** sau **Creează ca ciornă**. Dintr-un spațiu compară ramura spațiului; publică întâi ramura dacă forge-ul nu a văzut-o încă. Control sursă o oferă doar pentru un depozit de pe un forge a cărui ramură are modificări sau commit-uri înaintea bazei și încă nu are niciun pull request.
+## Vorbește cu `@usectrl` din PR-urile GitHub
 
-## Citește diff-ul
+Cu aplicația GitHub instalată pe depozit și contul tău GitHub conectat (sunt necesare rolul de scriere și accesul de push; orice alt utilizator este ignorat fără niciun mesaj), poți controla Control Center direct din conversația unui PR, fără webhook:
 
-Deschide tab-ul **Diff** ca să vezi tot diff-ul PR-ului dintr-o dată, cu un
-arbore de fișiere pentru a sări de la un fișier la altul.
+- Adaugă eticheta **`ai-review`** o dată pe PR pentru a declanșa o revizuire (reacție 👀, fără comentariu).
+- Răspunde direct în orice fir inline al botului (nu este nevoie de `@mention` pentru întrebări).
+- Comentează orice comandă:
 
-- Apasă `j` / `k` pentru a trece de la un fișier la altul, `c` pentru a restrânge
-  sau extinde fișierul focalizat, `t` pentru a readuce bara laterală la arborele
-  de fișiere și `⌘F` pentru a căuta în tot diff-ul (`Enter` / `Shift+Enter`
-  parcurg potrivirile).
-- Apasă `v` ca să marchezi fișierul focalizat ca văzut, iar cursorul trece la fișierul următor.
-- Pe GitHub, un scut marchează fișierele pe care le deții prin `CODEOWNERS` depozitului, după login-ul tău sau după una dintre echipele tale. Meniul de filtrare al arborelui de fișiere îl restrânge la **Doar fișierele pentru care sunt code owner**.
-
-## Lasă comentarii inline
-
-1. Atinge marginea din stânga a unei linii de cod pentru a deschide o casetă de
-   comentariu ancorată la acea linie, sau folosește butonul `+` de pe antetul
-   unui fișier pentru un comentariu la nivel de fișier
-2. Scrie-ți observațiile în Markdown
-3. Trimite
-
-Pe GitHub și GitLab, caseta de comentariu oferă două moduri de trimitere: **Adaugă un singur comentariu** publică imediat, iar **Pornește o revizuire** / **Adaugă la revizuire** pune comentariul într-o revizuire în așteptare, care se trimite cu **Aprobă**, **Cere modificări** sau **Comentează**. Bitbucket nu are gruparea în revizuiri în așteptare, așa că acolo fiecare trimitere publică imediat.
-
-Ca să comentezi PR-ul în ansamblu, folosește câmpul **Lasă un comentariu…** de sub cronologia Prezentării.
-
-## Trimite o revizuire
-
-1. Apasă **Revizuire** în bara PR-ului (este ascunsă pe PR-urile tale și pe un PR închis sau îmbinat)
-2. Scrie corpul revizuirii
-3. Apasă **Cere modificări**, **Comentează** sau **Aprobă**
-
-Ca să aprobi fără un corp, folosește **Aprobă** pe rândul tău din **Recenzenți**.
-
-:::caution[Trimiterea este ireversibilă]
-O revizuire trimisă este publicată pe forge. Din Control Center nu există nicio „anulare a trimiterii”.
-:::
-
-## Îmbină
-
-Butonul **Fuzionează** apare când ai acces de scriere, iar PR-ul este deschis și nu este ciornă. Afișează **Rezolvă conflictele** când ramura intră în conflict cu baza ei și **Ocolește și fuzionează** când PR-ul nu îndeplinește regulile ramurii; forge-ul decide dacă contul tău le poate ocoli.
-
-1. Apasă **Fuzionează** pentru a deschide panoul flotant de îmbinare
-2. Alege o metodă de îmbinare: **squash**, **merge commit** sau **rebase**
-   (squash este implicit). Bitbucket nu are o îmbinare reală prin rebase, așa că
-   rebase se mapează pe strategia sa fast-forward și eșuează pe o ramură
-   divergentă
-3. Pentru squash și merge commit, editează titlul și descrierea precompletate ale commit-ului
-4. Citește avertismentele, precum verificările eșuate sau revizuirile în așteptare. Ele nu te blochează
-5. Apasă butonul de îmbinare din panoul flotant pentru a confirma
-
-Fuzionarea este ireversibilă și nu poate fi anulată.
-
-Când ramura intră în conflict, panoul listează fișierele în conflict, iar **Cere AI-ului să rezolve conflictele** le predă unui agent din chatul PR-ului.
-
-## Acționează asupra verificărilor eșuate
-
-**Rulează din nou** pornește din nou o sarcină GitHub Actions eșuată sau anulată din ultimul commit; are nevoie de acces de scriere la depozit și de un GitHub App cu acces de citire și scriere la Actions. **Repară toate cu agentul** scrie în compozitorul PR-ului un prompt despre fiecare verificare eșuată, pe care îl trimiți tu.
-
-## Predă PR-ul agenților revizori
-
-**Întreabă AI** din meniul PR-ului pornește o revizuire AI a unui PR deschis, la nivelul de revizuire pe care îl alegi. Vezi [Folosește revizuirea cu AI](/ro-RO/manual/ghiduri-practice/revizuire-ia/) pentru ce face revizuirea și cum îți publici constatările.
+| Comentariu | Acțiune |
+| --- | --- |
+| `@usectrl review` | Revizuire incrementală a commit-urilor noi (sau revizuire completă, dacă nu există niciuna) |
+| `@usectrl full review` | Revizuiește întregul PR |
+| `@usectrl remember <rule>` | Salvează o regulă de revizuire pentru depozit (`remember src/api/**: <rule>` o limitează la o cale) |
+| `@usectrl ignore [reason]` / `dismiss` | Respinge o constatare din firul ei (👎 pe comentariu o respinge și el) |
+| `@usectrl resolve` | Marchează o constatare ca rezolvată în firul ei |
+| `@usectrl summary` | Rescrie comentariul de rezumat al PR-ului |
+| `@usectrl fix <what>` | Cere agentului să propună o remediere minimă |
+| `@usectrl <question>` | Pune o întrebare; răspunsul apare în spațiul de revizuire al PR-ului și este postat înapoi |
 
 ## Ghiduri conexe
 
-- [Folosește revizuirea bazată pe IA](/ro-RO/manual/ghiduri-practice/revizuire-ia/)
-- [Trimite agenți revizori](/ro-RO/manual/ghiduri-practice/trimite-agenti-revizori/)
-- [Conectează un host de cod](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/)
+- [GitHub, GitLab și Bitbucket](/ro-RO/manual/ghiduri-practice/conecteaza-host-de-cod/)
+- [Cutie de intrare, notificări și flux de noutăți](/ro-RO/manual/ghiduri-practice/triaza-inbox/)
+- [Pipeline-uri și declanșatoare](/ro-RO/manual/ghiduri-practice/creeaza-pipeline/)
+
+## Concepte conexe
+
+- [Revizuire pull request cu IA](/ro-RO/manual/concepte/revizuire-ia/)
+- [Permisiuni, roluri și SSO](/ro-RO/manual/concepte/autorizare/)

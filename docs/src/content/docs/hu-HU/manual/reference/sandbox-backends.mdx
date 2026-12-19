@@ -1,211 +1,57 @@
 ---
-title: Homokozó-háttérrendszerek
-description: A homokozó-háttérrendszerek, alkalmazási helyeik, és minden értékobjektum, amelyet a homokozó-futtatókörnyezet használ.
+title: Homokozók, SSO és csevegőhíd
+description: OS-homokozó-háttérrendszerek, szerveren futtatott terminálok, kimenő proxyk, SAML/OIDC/SCIM végpontok és hibák, valamint a Slack-csevegőhíd specifikációi.
 slug: hu-HU/kezikonyv/referencia/homokozo-hatterrendszerek
-sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
+sourceHash: b1810ec7d23c2477bfcf09179e34cdde6202b61b
 ---
 
-Azt, hogy az egyes rétegek miért léteznek, a [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) oldal magyarázza. Ez az oldal azt sorolja fel, hogy az egyes háttérrendszerek mit csinálnak, és hogy a szerver hogyan választ.
+## Homokozó-háttérrendszerek
 
-## Üzemmódok
+Indításkor a `cc_server` egy működési módot választ (`sandbox=<value>` formában kiírva): `native` (becsomagolva), `off` (`--sandbox off`, mindenkinek korlátozás nélkül) vagy `unavailable` (Windowson mindig, Linuxon `bwrap`/`socat` nélkül; csak a tulajdonos futtathat korlátozás nélkül, másoknak `sandbox_unavailable` a válasz). A beépített, folyamaton belüli fájleszközök minden gazdagépen az operációs rendszer homokozóján kívül futnak.
 
-A `cc_server` indításkor egyszer eldönti, hogyan futnak az ügynökök ezen a gazdagépen, és a döntés az újraindításig érvényes.
-
-| Üzemmód | Mikor | Ügynökfuttatások | Indítási sor |
-| --- | --- | --- | --- |
-| `native` | A vizsgálat talált háttérrendszert, és a `--sandbox` nem `off` | Minden futtatás be van csomagolva: a Claude Code CLI és a beépített ügynök `bash`-je és eszközfolyamatai | `agent sandbox ON` plusz a háttérrendszer megjegyzése |
-| `off` | A szerver tulajdonosa a `--sandbox off` kapcsolóval indította | Minden tag futtatásai korlátozás nélkül indulnak ezen a gazdagépen | `agent sandbox DISABLED by --sandbox off` |
-| `unavailable` | A homokozó be van kapcsolva, de a vizsgálat nem talált háttérrendszert (**Windows esetén mindig**, és Linuxon vagy WSL2-n a `bwrap` és a `socat` nélkül) | Csak azok a futtatások indulnak el korlátozás nélkül, amelyek felelős személye a szerver [tulajdonosa](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa); bárki másé még a hitelesítő adat kiadása vagy folyamat indítása előtt elutasításra kerül. Ha nincs rögzített tulajdonos, senki futtatása nem indul | `no OS-native agent sandbox on this host` plusz a telepítési tipp |
-
-Az indításkor kiírt kitettségi sor ugyanazt a döntést hordozza, mint a `sandbox=native`, `sandbox=off` vagy `sandbox=unavailable`. A `GET /healthz` nem tartalmaz homokozó mezőt.
-
-Az elutasított futtatás a(z) `sandbox_unavailable` kóddal hiúsul meg. Az alkalmazás ezt az **Az ügynökökhöz homokozó kell ezen a szerveren** üzenettel jeleníti meg: „Ezen a szerveren nincs homokozó, ezért itt csak a tulajdonosa futtathat ügynököket. A tulajdonos telepítheti a homokozót, vagy mindenki számára kikapcsolhatja a homokozást.”
-
-A `--sandbox` / `CC_SERVER_SANDBOX` az `on` (alapértelmezett) vagy az `off` értéket fogadja el.
-
-A gazdagép soha nem jelent tartalékot egy homokozóval rendelkező szervernek: ha nincs homokozó, amelyet adhatna egy futtatásnak, eszközfolyamatait és `bash` parancsait elutasítja. A beépített ügynök folyamaton belüli fájleszközei (olvasás, írás, szerkesztés, foltalkalmazás, keresés, fájlkeresés, search_files) minden gazdagépen a homokozón kívül esnek.
-
-## Háttérrendszerek áttekintése
-
-| Háttérrendszer | Érték     | Platform                                     | Elérhetőség                                                                                                                                                                  |
-| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Elszigetelt VM | `microvm` | macOS, Linux, Windows (microVM hypervisor)   | A microVM futásidejének észlelése kapuzza; interaktív terminálokra vonatkozik — a shell egy [állomás](/hu-HU/kezikonyv/fogalmak/allomasok/) belsejében fut, nem a gazdagépen |
-| Natív          | `native`  | macOS (Seatbelt), Linux és WSL2 (bubblewrap) | Indításkor észleljük; a Linux elutasítja azt a futtatást, amely fájlnév-glob írási tiltásokat igényel, mert a bubblewrap ezt nem tudja érvényesíteni                         |
-| Nincs          | `none`    | Mind                                         | A terminál alapértelmezése; az ügynökindítás `--sandbox off` alatt használja, a tulajdonos saját futtatásai pedig akkor, ha nincs elérhető háttérrendszer |
-
-**A `microvm` az egyetlen kernelhatárral rendelkező háttérrendszer** — a munkaterhelés valóban nem a gazdagépen fut. Ha egy VM indítására képtelen gazdagépen kifejezetten kérjük, az meghiúsul; csak a meg nem adott alapértelmezés lép vissza `native` módra, erről pedig naplósor tájékoztat. A munkamenet tényleges háttérrendszere jelvényt kap, így egy terminál soha nem állíthatja, hogy elszigetelt, miközben a gazdagépen fut. A VM-et magát érintő életciklust, lemezképeket és kimenő forgalmat az [állomások referenciája](/hu-HU/kezikonyv/referencia/allomasok/) tárgyalja.
-
-## Az észlelés eredményei
-
-A próba egyszer fut le, a szerver indulásakor.
-
-| Gazdagép                                             | `available` | Megjegyzés / tipp                                                         |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
-| macOS                                                | `true`      | `sandbox-exec` (Seatbelt) — névtér-elszigetelés, kernelhatár nélkül       |
-| Linux vagy WSL2 `bwrap` és `socat` meglétével        | `true`      | bubblewrap — névtér-elszigetelés, kernelhatár nélkül                      |
-| Linux vagy WSL2, amelyből valamelyik eszköz hiányzik | `false`     | `requiresInstall: true`, a hiányzó csomagokat megnevező telepítési tippel |
-| Bármely más platform                                 | `false`     | A natív homokozó ezen a platformon nem érhető el                          |
-
-## Natív háttérrendszer
-
-### macOS: Seatbelt
-
-A generált profil **alapértelmezés szerint megengedő** (`(allow default)`), és tiltásokat vés ki, mert egy teljesen tiltásra épülő profil használhatatlanná tenné az interaktív shellt. Ennek következtében az ügynök továbbra is olvashatja a gazdagép nagy részét; a regisztrált checkoutokat nem a láthatatlanság védi, hanem explicit írási és átnevezési tiltások.
-
-- **Fájlrendszer-olvasás**: tiltott a titkos útvonalakra (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` és az olvasásmegtagadási halmaz többi tagja), a szerver adatkönyvtárára és a `.env`-re
-- **Fájlrendszer-írás**: visszaállítva tiltásra, majd explicit engedélyek; a kötelezően tiltott útvonalak (shell rc-fájlok, `.git/hooks`, Claude-konfiguráció, védett checkoutok, a git globális konfigurációja) egy írható gyökér belsejében is blokkolva. Átnevezés és törlés minden tiltott útvonalon és annak ősein tiltott, így átnevezéssel nem lehet megkerülni az írási tiltást
-- **Folyamat**: a mindig veszélyes binárisok nem futhatnak, és a `$HOME` alatt vagy a megosztott ideiglenes könyvtárakban semmi sem fut, kivéve az ismert eszköztelepítési fákat (corepack-, npx- és `pnpm dlx`-gyorsítótárak, node-verziókezelők, Playwright-böngészők, rustup és cargo, Go, fvm és a pub-gyorsítótár, pyenv, uv és pipx, rbenv, sdkman, mise, asdf és `~/.local/bin`), a futtatás saját worktree-jeit, a **Beállítások → Szerver → Homokozó** alatt jóváhagyott mappákat, valamint a munkamenet `/private/tmp` alatti privát `TMPDIR`-jét, ahol az általa épített programok futhatnak
-- **Hálózat**: a munkamenet proxyportjaira, a szerver saját ügynök-végpontjára és a DNS-re korlátozva; a TCP-figyelés tiltott. Unix-socket csak a munkamenet privát `TMPDIR`-jén belül engedélyezett, így az SSH-ügynök és a többi socket elérhetetlen marad
-- **A szerver saját parancsai**: lásd [A szerver parancsmappái](#a-szerver-parancsmappái)
-- **Indítófájlok**: minden olyan otthoni útvonal, amelynek olvasását a profil tiltja, írását is tiltja, és a szerver felhasználójának shelljeinek és munkameneteinek indítófájljai (`.zshenv`, `.zlogin`, `.bash_login`, a fish-konfiguráció, a systemd-felhasználói unitok, az automatikus indítási bejegyzések és hasonlók) minden módban írásra tiltottak
-
-Követelmény: `/usr/bin/sandbox-exec`, amely minden macOS-telepítés része.
-
-### Linux: bubblewrap
-
-- **Fájlrendszer**: mountnévtér, amelyben csak a becsatolt útvonalak láthatók; a szerver adatkönyvtára rejtett, üres könyvtár
-- **Hálózat**: nem megosztott hálózati névtérben fut; a forgalom `socat` Unix-socket hidakon keresztül éri el a gazdagép proxyit
-- **Folyamat**: PID-névtér-elszigetelés
-- **A szerver saját parancsai és indítófájljai**: ugyanazok a védelmek, mint macOS-en, bubblewrap-csatolásokként kifejezve. Linuxon még nincsenek ellenőrizve, és a hiányzó parancsmappa ott még létrehozható
-
-Követelmények: telepítve legyen a `bubblewrap` és a `socat` (Debian/Ubuntu alatt: `sudo apt-get install bubblewrap socat`), valamint kernel névtér-támogatás.
-
-A bubblewrap el tud fedni egy meglévő útvonalat, de nem tud megtiltani egy *új* `.env`, `*.key` vagy `*.pem` fájlt egy írható bindon belül. A standard indítási szabályzat megköveteli ezeket a fájlnév-glob tiltásokat, ezért a natív ügynökindítás jelenleg **Linuxon/WSL2-n fail-closed módon meghiúsul még akkor is, ha az észlelés megtalálja a bubblewrapet**. Nem fut csendben gyengébb szabályzattal.
-
-A gyakorlatban egy Linux- vagy WSL2-szerver ma kétféleképpen futtat ügynököket. `--sandbox off` kapcsolóval indítva minden tag ügynökét korlátozás nélkül futtatja. Ha a bubblewrap vagy a `socat` nincs telepítve, `unavailable` állapotú, és csak a szerver tulajdonosának ügynökeit futtatja, korlátozás nélkül. Ha mindkét eszköz telepítve van és a homokozó be van kapcsolva, minden futtatás zártan meghiúsul, a tulajdonosé is.
-
-## A szerver parancsmappái
-
-A szerver indításkor egyszer megkeresi az összes mappát, ahonnan programokat futtat: a `PATH` minden bejegyzését, a felhasználónként ellenőrzött eszközmappákat (mint a `~/.local/bin`, a `~/.bun/bin` és az npm, yarn és pnpm globális mappái), valamint minden útközbeni link mögötti valódi mappát (verziókezelő-linkek, mint a `~/fvm/default` vagy egy fnm-alapértelmezés). Homokozón belül egy ügynök nem tud parancsot hozzáadni, lecserélni, törölni vagy átnevezni ezekben a mappákban, nem tud olyan linket létrehozni vagy módosítani, amely egyhez vezet, és nem tudja a linkelt parancs által mutatott telepített csomagot módosítani, és a fölöttük lévő mappákat sem tudja átnevezni. Különben egy homokozós futtatás olyan programot ültethetne el, amelyet a szerver vagy a személy később a homokozón kívül indít el.
-
-Ez a következőket változtatja meg egy futtatás számára:
-
-- A homokozós futtatásból végzett globális telepítések ezzel hiúsulnak meg: „Operation not permitted”: `npm i -g`, `pnpm add -g`, `yarn global add`, `bun add -g`, `corepack enable`, `pipx install`, `uv tool install`, valamint a `cargo install`, `go install` vagy `dart pub global activate`, ha a bin mappájuk a szerver `PATH`-ján van.
-- Az alapértelmezett verzió váltása ugyanígy hiúsul meg (`fnm default`, `nvm alias default`, `fvm global`), ahogy az is, ha egy eszköz helyben frissíti magát.
-- A projekten belüli telepítések (`node_modules/.bin`), az `npx`, a `pnpm dlx`, a corepack által kezelt csomagkezelők, az SDK-gyorsítótárak és a szokásos buildek továbbra is működnek.
-
-Ahhoz, hogy egy globális eszköz elérhető legyen az ügynökök számára, telepítse a szerveren magán, a szerver felhasználójaként, és indítsa újra a szervert, hogy az új parancs is védve legyen. Vagy telepítse a projektbe. A szerver indítása után telepített parancs csak a következő indítástól kap teljes védelmet.
-
-A macOS-en kényszerítve és tesztelve. Linuxon ugyanezek a szabályok bubblewrap-csatolásokként vannak, amelyek még nincsenek ellenőrizve. A Windowsnak nincs homokozója.
-
-## A `none` háttérrendszer
-
-Nincs homokozó. A folyamat közvetlenül a gazdagépen fut, a gazdagép fájlrendszer-, hálózat- és folyamathozzáférésével. A beépített ügynök `bash`-e továbbra is tisztított környezetet és a parancsszabályzatot kapja; a Claude Code a szerver környezetét örökli. Az ügynökindítás minden futtatáshoz ezt használja `--sandbox off` alatt, egy elérhető háttérrendszer nélküli gazdagépen pedig csak a szerver tulajdonosának saját futtatásaihoz. Terminál esetén ez a gazdagép shellje, amelyet csak a szerver tulajdonosa nyithat meg.
-
-## Szerveren hosztolt terminál
-
-A szerveren hosztolt terminál csak a szerver [tulajdonosának](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-szerver-tulajdonosa) nyitja meg a gazdagép shelljét. Mindenki más egy homokozós terminált kap, az ügynökök korlátaival, a munkaterület saját könyvtáraiban.
-
-Hogy egy munkamenethez melyik háttérrendszer készül, az így dől el:
-
-| Kért | A szerver tulajdonosa | Bárki más |
+| Háttérrendszer | Platform | Megjegyzések |
 | --- | --- | --- |
-| Semmit | A szerver alapértelmezett háttérrendszere | Az alapértelmezett, a `none` helyett `native` értékkel |
-| `none` (a gazdagép shellje) | Gazdagép-shell | Elutasítva: a gazdagép shellje homokozó nélkül fut a szerveren |
-| `native` | Natív homokozó, tulajdonosi profil | Natív homokozó, ügynökprofil |
-| `microvm` | Elszigetelt VM | Elszigetelt VM |
-| Ismeretlen név | Elutasítva | Elutasítva |
+| `microvm` | macOS, Linux, Windows | Valódi kernelhatár (terminál-, böngésző- és számítógép-állomások) |
+| `native` | macOS (`sandbox-exec` Seatbelt) | Engedékeny alapértelmezés, explicit titkosfájl-olvasás-tiltással, kötelező írástiltott útvonalakkal és eredeti munkapéldányokkal, korlátozott futtatás a `$HOME` alatt, csak loopback-proxy kimenettel |
+| `native` | Linux / WSL2 (`bubblewrap` + `socat`) | **Jelenleg biztonságosan leáll** standard kiosztásnál, mert a bwrap nem tudja tiltani az *új* `.env`/`*.key`/`*.pem` mintákat az írható csatolásokon belül |
+| `none` | Mind | Nincs korlátozás (`--sandbox off`, a tulajdonos `unavailable` módban, vagy a tulajdonos hoszt-shelljei) |
 
-- **Tulajdonosi profil.** A `$HOME` és a munkamenet munkakönyvtára írható, a hálózat nyitott, a `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` és `~/Library/Keychains` pedig olvasásra tiltott.
-- **Ügynökprofil.** Ugyanaz a szabályzat, mint amelyen egy ügynök az adott munkaterületen fut: az írások a munkakönyvtárban, egy privát futtatási könyvtárban, a `/tmp`-ben és a `$HOME` azon részeiben maradnak, amelyekbe az ügynök írhat; a titkos adatok olvasása tiltott; a hálózat az ügynök kimenő forgalmi engedélylistája; a programok csak a munkakönyvtárból és a telepített eszközláncokból futnak.
-- A terminál csak a munkaterület saját könyvtárain belül nyílik meg. Az azokon kívüli munkakönyvtárat elutasítja, és soha nem cseréli le másikra.
-- Csak az a személy olvashatja, írhatja, átméretezheti vagy zárhatja be a terminált, aki megnyitotta. Mindenki más számára az azonosítója ismeretlennek látszik.
+- **Parancsmappák védelme:** a `PATH`-on lévő mappák és az eszközkezelő-útvonalak írástiltottak a homokozókban, ezért a globális telepítések (`npm i -g`, `pipx install`, `fnm default`) a futtatásokon belül sikertelenek (használjon projekt-helyi telepítést, vagy telepítsen a gazdagépen, majd indítsa újra).
+- **Szerveren futtatott terminálok:** csak a szerver tulajdonosa kapja meg a `none` (hoszt shell) módot; mindenki más a `native` ügynökprofilt kapja. A terminálokat csak az látja, aki megnyitotta őket.
+- **Hálózati kimenet:** munkamenetenként HTTP/HTTPS- és SOCKS5-proxik a `127.0.0.1` címen érvényesítik a válogatott alapkészletet és a GitHub-engedélylistát (helyettesítő karakterek: `*.example.com` vagy egyetlen címkéből álló `bedrock.*.amazonaws.com`; a felhőbeli metaadatok és a telemetriai nyelők mindig tiltottak). A **Tiltás** a **Hálózati hozzáférés** alatt üres engedélylistával indítja a proxikat.
+- **A `SandboxSpec` kulcsmezői:** `sessionId`, `workspaceId`, `bindMounts`, `networkEnabled`, `egressAllowlist`, `guestWorkdir`, `mode`, `protectedPaths` (regisztrált munkapéldányok), `runnerStateDirs`, `execGrantRoots`, `toolDirs`, `loopbackPorts`, `environmentScope`, `superviseProcessGroup`. Események: `stdout`, `stderr`, `exit`, `starting`, `ready`, `killed`, `violation`.
 
-A csak olvasható forge-token és a push-átjáró nem vonatkozik a terminálokra.
+## SSO-konfiguráció
 
-## Hálózati kimenő forgalom
+A **Beállítások → Szerver → Egyszeri bejelentkezés** menüpontban vagy a `sso.*` RPC-műveleteken keresztül állítható be (csak a szerver tulajdonosa).
 
-Amikor egy homokozó elindul, a kimenő hálózati hozzáférést a `cc_server` belsejében futó proxyk érvényesítik, nem kernel tűzfalszabályok. Egy nem homokozott futtatás ezek közül semmit nem kap: az általa indított folyamat pontosan úgy éri el a hálózatot, ahogy a szerver felhasználója tenné.
+- **SAML-mezők:** `enabled`, `idpMetadataXml`, `spEntityId`, `emailAttribute` (`email`), `displayNameAttribute` (`displayName`), `groupsAttribute` (`groups`), `clockSkewSeconds` (`90`), `allowIdpInitiated` (`false`), `wantResponseSigned` (`false`), `defaultRole` (`member`), `groupRoleMap` (nem `owner`), `autoMember` (`true`), `allowJit` (`true`).
+- **OIDC-mezők:** `enabled`, `issuer` (https vagy loopback), `clientId`, `clientSecret` (`0600` jogosultsággal tárolva), `groupsClaim` (`groups`), valamint a közös szerepkör- és tagsági mezők.
+- **Fiókegyeztetési sorrend:** (1) rögzített `issuer` + NameID/`sub`, (2) ellenőrzött e-mail mindkét oldalon (az aláírt SAML-állítás ellenőrzöttnek számít; az OIDC-nél `email_verified: true` szükséges; a szerver tulajdonosa a `users.vouchEmail` révén igazolja), (3) JIT-létrehozás, ha az `allowJit` be van kapcsolva.
+- **Végpontok:** `GET /saml/login`, `POST /saml/acs`, `POST /saml/claim`, `GET /saml/metadata`, `GET /oidc/login`, `GET /oidc/callback`, `GET /auth/providers` (CORS `*`), `/scim/v2/Users…` (Bearer), `/scim/v2/Groups` (`501` push esetén), `/scim/v2/ServiceProviderConfig`.
+- **RPC-műveletek (`sso.*`):** `getConfig`, `saveConfig`, `status`, `testConnection`, `spMetadata`, `setPairingEnabled`, `sessionPolicy`, `setSessionPolicy`, `scimRegenerateToken`.
+- **SAML-validálási hibakódok:** `signature`, `expired`, `audience`, `destination`, `request_match`, `issuer`, `recipient`, `malformed`, `status`, `invalid`, `internal`.
 
-- Minden homokozott munkamenet saját HTTP/HTTPS- és SOCKS5-proxypárt kap a `127.0.0.1`-en, folyamatai pedig a `HTTP_PROXY`, `HTTPS_PROXY` és `ALL_PROXY` változókat kapják; a git SSH-n a SOCKS-proxyn keresztül megy. Linuxon a proxyk az egyetlen kijárat; macOS-en a profil mást nem enged.
-- Minden kapcsolat célhosztját a munkamenet domain-engedélylistájával vetjük össze; minden más elutasításra kerül. Két helyettesítő karakteres forma létezik, mindegyikben pontosan egy `*`: a kezdő `*.example.com` bármely aldomainre illeszkedik (beleértve az `a.b.example.com` címet is), de magára a csúcstartományra nem; a középső címkés `bedrock.*.amazonaws.com` pontosan egy címkére illeszkedik (`bedrock.us-east-1.amazonaws.com`, de nem `bedrock.evil.attacker.amazonaws.com`).
-- Az engedélylista egy kurált alapkészlet (LLM-szolgáltatók, git-tárhelyek, csomagregisztrációk) és a GitHub domainjei. Nem konfigurálható.
-- Egy rögzített tiltólista (felhő-metaadatvégpontok, telemetriai célpontok) elsőbbséget élvez minden engedéllyel szemben.
-- A hálózat kikapcsolása esetén a proxyk ugyan elindulnak, de nem engedélyeznek semmit. Az ügynökindítás a **Hálózati hozzáférés** szabály feloldásakor kapcsolja ki, ha az futtatáskor **Tiltás** lesz; az **Engedélyezés** és az **Előbb kérdezzen** bekapcsolva hagyja.
+## Csevegőhíd
 
-## SandboxSpec
+A Slack (`slack`) az egyetlen szolgáltató: a saját alkalmazás kimenő **Socket Mode**-ot használ (`xoxb-` botjogkivonat, `xapp-` alkalmazásszintű jogkivonat `connections:write` hatókörrel, opcionálisan `xoxe-` konfigurációfrissítő jogkivonat); a megosztott alkalmazás hosszú lekérdezéssel (long-poll) kérdezi a Connectet.
 
-A `SandboxPort.launch` számára átadott specifikáció:
+### Slack-alkalmazás követelményei
 
-| Mező                  | Típus     | Leírás                                                                       |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionId`       | `String`                                    | Stabil munkamenet-azonosító (jellemzően a tér azonosítója)                                                                                                                                                                                                                       |
-| `workspaceId`     | `String`                                    | A tulajdonos munkaterület azonosítója                                                                                                                                                                                                                                            |
-| `agentId`         | `String?`                                   | A homokozóhoz jelenleg kötött ügynök, ha van                                                                                                                                                                                                                                     |
-| `bindMounts`      | `List<SandboxBindMount>`                    | Gazdagép→vendég csatolások; a homokozó csak az itt felsorolt gazdagép-útvonalakat látja                                                                                                                                                                                          |
-| `networkEnabled`  | `bool` (default `true`)                     | Az indítás állítja be a hálózati kimenő forgalom szabálya alapján (csak akkor kikapcsolt, ha tiltásra oldódik fel). Kikapcsolva a munkamenetenkénti proxyk továbbra is elindulnak, de az engedélylista üres, így minden kimenő kapcsolat elutasításra kerül |
-| `egressAllowlist` | `List<String>` (default `[]`)               | További engedélyezett kimenő domainek; a helyettesítő karakterek támogatottak (`*.example.com`, valamint az egycímkés középső forma). Az indítás soha nem tölti ki, így egy becsomagolt futtatás a gondozott alaplistát és a GitHub-domaineket kapja |
-| `guestWorkdir`    | `String?`                                   | Alapértelmezett munkakönyvtár a homokozón belül; az egyes `exec` hívások felülírhatják                                                                                                                                                                                           |
-| `mode`            | `Mode` (default `chat`)                     | Kivési a fájlrendszer-írási szabályokat: a `chat` írhatóan tartja a bind mountokat; a `review`, a `plan` és az `orchestrate` csak olvasható                                                                                                                                      |
-| `protectedPaths`  | `List<String>` (default `[]`)               | Olyan gazdagép-útvonalak, amelyek soha nem lehetnek írhatók a homokozón belül, egyetlen módban sem                                                                                                                                                                               |
-| `runnerStateDirs` | `List<String>` (default `[]`)               | Gazdagép-könyvtárak, amelyekben a futtató a saját állapotát tartja, minden módban írhatók (jelenleg egy Control Center által kezelt `CLAUDE_CONFIG_DIR` az egyetlen)                                                                                                             |
-| `execGrantRoots`  | `List<String>` (default `[]`)               | Operátor által jóváhagyott könyvtárfák, amelyek újra megnyitják az írható könyvtárból való végrehajtás blokkját macOS-en. A Linux figyelmen kívül hagyja őket — a bwrapnak nincs `$HOME`-execblokkja, amelyet újra meg lehetne nyitni                                            |
-| `toolDirs`        | `List<String>` (default `[]`)               | A szerver által a futtatáshoz írt eszközök könyvtárai (git-aláírója, környezeti parancs-shimjei): végrehajthatók, soha nem írhatók             |
-| `loopbackPorts`   | `List<int>` (default `[]`)                  | A gazdagép loopback-portjai, amelyeket a homokozó a hálózati beállítástól függetlenül elér: a szerver saját ügynök-végpontja és a push-átjáró                     |
-| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>`, ha a térnek van környezetdefiníciója, így a futtatás proxyja beengedi az adott környezet gazdagépneveit             |
-| `superviseProcessGroup` | `bool` (default `false`)              | Minden `exec`-et a saját folyamatcsoportjában futtat, így leállítása leállítja mindazt, amit elindított                                                       |
+- **Bot-hatókörök:** `app_mentions:read`, `assistant:write`, `channels:history`, `chat:write`, `commands`, `groups:history`, `im:history`, `users:read`, `users:read.email`.
+- **Bot-események:** `app_home_opened`, `app_mention`, `message.channels`, `message.groups`, `message.im`.
+- **Beállítások:** Socket Mode bekapcsolva, üres kérés-URL-ek, írható **App Home → Messages** lap, `always_online`, perjel-parancs (`/cc` alapértelmezetten: `/cc help`, `/cc ticket <title> | <description>`).
 
-A `protectedPaths` az eredeti, regisztrált repó-checkoutokat tartalmazza, amelyeket indításonként a munkaterület repóiból oldunk fel. Az ügynökök kizárólag beszélgetésenkénti copy-on-write worktree-kben dolgoznak, így az eredeti példányok soha nem lehetnek írhatók a homokozón belülről — macOS-en a Seatbelt általános `$HOME`-írási engedélye egyébként írhatóvá tenné őket a `bash` számára. Minden módban csatlakoznak a titkos fájlok írásmegtagadási halmazához, a `chat` módban is.
+### Fő specifikációk, tárolás és RPC-műveletek
 
-Minden olvasásmegtagadási és írásmegtagadási útvonal kiadásra kerül mind a szó szerinti, mind a symlink-feloldott alakjában. A kernel a tiltási szabályt a feloldott útvonallal veti össze, így egy symlinkelt útvonalra írt szabály soha nem lép életbe — és macOS-en ez a gyakori eset, nem az egzotikus, mivel a `/tmp` a `/private/tmp` útvonalra, a `/var/folders/…` pedig a `/private/var/folders/…` útvonalra oldódik fel. A `*` vagy `?` karaktert tartalmazó bejegyzéseket globként kezeljük, és nem bántjuk; egy fel nem oldható útvonal úgy marad, ahogy leírták.
-
-## SandboxBindMount
-
-| Mező                  | Típus     | Leírás                                                                       |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `hostPath`  | `String`                 | Abszolút útvonal a gazdagépen                                                                                                   |
-| `guestPath` | `String`                 | Útvonal a homokozón belül (a natív homokozónál ez megegyezik a `hostPath` értékkel; az adapterek szimmetriája miatt maradt meg) |
-| `readOnly`  | `bool` (default `false`) | Igaz érték esetén csak olvashatóként csatol                                                                                     |
-
-## SandboxHandle
-
-A `SandboxPort.launch` adja vissza:
-
-| Mező                  | Típus     | Leírás                                                                       |
-| ----------- | ---------------------- | ------------------------------------------------------------------------ |
-| `sessionId` | `String`               | Munkamenet-azonosító                                                        |
-| `backend`   | `SandboxBackend`       | Melyik háttérrendszer fut                                                   |
-| `state`     | `SandboxState`         | Életciklus-állapot                                                          |
-| `error`     | `Object?`              | Akkor van beállítva, amikor a `state` értéke `error`                        |
-| `details`   | `Map<String, Object?>` | Adapteren belüli nyilvántartás (munkakönyvtár, PID, a profil útvonala stb.) |
-
-### SandboxState
-
-| Állapot     | Leírás                                                         |
-| ----------- | ------------------------------------------- |
-| `created`   | A specifikáció elkészült, de a VM még nem indult el            |
-| `warm`      | Fut, és készen áll parancsok végrehajtására                    |
-| `active`    | Éppen egy parancsot hajt végre                                 |
-| `suspended` | Szüneteltetve / lemezre checkpointolva a RAM felszabadításához |
-| `destroyed` | Lebontva; a fogantyú már nem érvényes                          |
-| `error`     | Az indítás meghiúsult — lásd a `SandboxHandle.error` mezőt     |
-
-## Homokozóesemények
-
-| Eseménytípus | Leírás                                                                        |
-| ----------- | ------------------------------------------------------------ |
-| `stdout`     | A homokozó standard kimenete                                                  |
-| `stderr`     | A homokozó standard hibakimenete                                              |
-| `exit`       | A homokozófolyamat kilépett (`exitCode` értéket hordoz)                       |
-| `starting`   | A homokozó indulóban van                                                      |
-| `ready`      | A homokozó készen áll az exec hívások fogadására                              |
-| `killed`     | A folyamatot a gazdagép ölte meg (OOM, időtúllépés, kézi leállítás)           |
-| `violation`  | Egy homokozószabályzat megsértése történt (`SandboxViolation` értéket hordoz) |
-
-## SandboxViolation
-
-| Mező                  | Típus     | Leírás                                                                       |
-| --------------------- | --------- | -------------------------------------------------------------------------- |
-| `action`              | `String`  | A megtagadott művelet (pl. `file-read*`, `network-outbound`)                 |
-| `target`              | `String`  | A megtagadott művelet célpontja, egy útvonal vagy hoszt                      |
-| `raw`                 | `String?` | Nyers naplósor, hibakereséshez hasznos                                       |
-| `pid`                 | `int?`    | A megtagadott folyamat, ha ismert                                        |
-
-A sértések megjelennek a futtatás átiratában. A macOS a rendszernaplóból olvassa őket; Linuxon a parancs hibakimenetében felismeri a „Operation not permitted” és a „Permission denied” üzeneteket.
+- **Korlátok:** `39,000` karakter üzenetenként, `3,800` streamdarab, visszalépés maximum `30s`, összekapcsolási kódok `6` karakter / `15 min` / memóriában / csak DM, jegytervezetek `24 h` / `200` munkaterületenként / memóriában, eseménydeduplikálás `512`.
+- **Átirányító oldal:** `GET /open/workspaces/<workspaceId>/(spaces|tickets)/<id>` → `control-center://…`.
+- **Botprofil-korlátok:** `appName` 1–35, `botDisplayName` 1–80, `description` ≤140, `agentDescription` ≤300, `command` ≤32.
+- **Tárolás:** `<dataDir>/<workspaceId>/chat_credentials/<provider>.json` (csak a tulajdonos olvashatja, kimarad az adatbázis-mentésekből) + munkaterületi táblák: `chat_space_links` és `chat_user_links`.
+- **RPC-műveletek (`chat.*`):** `providers`, `status`, `connect`, `disconnect`, `listUserLinks`, `beginUserLink`, `pendingUserLink`, `confirmUserLink`, `declineUserLink`, `unlinkUser`, `ticketDrafts`, `confirmTicketDraft`, `discardTicketDraft`, `createApp`, `setupLink`, `botProfile`, `updateBotProfile` (reaktív: `watchUserLinks`, `watchPendingUserLink`, `watchTicketDrafts`).
 
 ## Lásd még
 
-- [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)
-- [Homokozószabályzatok](/hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok/)
-- [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/)
-- [cc_server CLI](/hu-HU/kezikonyv/referencia/cc-server-cli/): a `--sandbox` kapcsoló
+- [Korlátok és homokozói szabályzatok](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/)
+- [Egyszeri bejelentkezés (SSO és SCIM)](/hu-HU/kezikonyv/gyakorlati-utmutatok/sso-oidc/)
+- [Slack és csevegőhidak](/hu-HU/kezikonyv/gyakorlati-utmutatok/slack-integracio/)

@@ -56,6 +56,9 @@ void main() {
     await git(['config', 'user.email', 'test@example.com'], root);
     await git(['config', 'user.name', 'Test'], root);
     await git(['config', 'commit.gpgsign', 'false'], root);
+    // A machine that signs its tags makes every tag an annotated one, which
+    // `git tag <name>` cannot write without a message.
+    await git(['config', 'tag.gpgsign', 'false'], root);
   }
 
   /// A second clone that pushes [text] to `origin/main`.

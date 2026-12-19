@@ -8,6 +8,7 @@ import 'package:control_center/features/messaging/presentation/ide/editor/agent_
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/transcript_flow.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/widgets/server_stale_alert.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -178,12 +179,11 @@ class _AgentActivityPaneState extends ConsumerState<AgentActivityPane> {
     // `when` would send that to `loading` — a spinner that never resolves.
     if (transcript.hasError) {
       return transcript.error is RunActivityUnsupportedException
-          // Not "this run recorded nothing": the server has no such op, which
-          // in practice means the app is talking to a stale server binary.
+          // The server has no such op: in practice a stale server binary.
           ? CcEmptyState(
               icon: AppIcons.triangleAlert,
               message: l10n.agentActivityUnsupported,
-              description: l10n.agentActivityUnsupportedHint,
+              description: staleServerHint(l10n, ref),
             )
           : _LoadFailed(
               onRetry: () => ref.invalidate(runTranscriptProvider(key)),

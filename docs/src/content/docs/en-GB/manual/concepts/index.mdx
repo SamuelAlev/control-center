@@ -1,60 +1,30 @@
 ---
 title: Concepts
-description: How Control Center works and why it is built this way — the background reading behind the guides.
+description: Short, plain-English explanations of how Control Center works and why.
 slug: en-GB/manual/concepts
-sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
+sourceHash: 786f19ecb2a96b53d3093533031e70d682e5262b
 ---
 
-These pages explain **how Control Center works and why**. When you want to accomplish a
-specific task, go to the [how-to guides](/en-GB/manual/guides/); when you want to look
-something up, go to the [reference](/en-GB/manual/reference/).
+These pages explain **how Control Center works and why**. For step-by-step tasks, see [How-to guides](/en-GB/manual/guides/); for exact flags and tables, see [Reference](/en-GB/manual/reference/).
 
-## Core model
+## Core ideas
 
-- [Workspaces and isolation](/en-GB/manual/concepts/workspaces/) — the tenant boundary and why it is enforced by the database layout rather than by query discipline
-- [The agent model](/en-GB/manual/concepts/agent-model/): what an agent is, its skills and permissions, and what its adapter can enforce
-- [Agent dispatch lifecycle](/en-GB/manual/concepts/dispatch-lifecycle/): what happens from your message to the end of the run, and how the run is recorded
-- [Modes](/en-GB/manual/concepts/modes/) — how `chat`, `plan`, `review` and `orchestrate` change what an agent may do
-- [Tool context and prompt caching](/en-GB/manual/concepts/tool-context/) — why an agent sees a subset of its tools, how it reaches the rest and what keeps the provider cache warm
-- [Code mode](/en-GB/manual/concepts/code-mode/) — agents writing a short script that calls their tools, the limits it runs under and how the script is confined and recorded
-- [Code intelligence](/en-GB/manual/concepts/code-intelligence/) — the code graph, language server, structural search and debugger
-- [Conversation history](/en-GB/manual/concepts/conversation-history/) — persistence, compaction and forking a transcript
+- [Workspaces and multiplayer](/en-GB/manual/concepts/workspaces/) — per-project databases, co-equal actors, live presence vs saved data, and take-over
+- [How agents work](/en-GB/manual/concepts/agent-model/) — adapters, dispatch lifecycle, modes, compaction, and session trees
+- [Memory and code intelligence](/en-GB/manual/concepts/memory-knowledge/) — facts, policies, code graph, LSP, structural search, and debugging
+- [Meetings and calendar](/en-GB/manual/concepts/meetings/) — local capture/transcription, the cloud summary step, and Google Calendar sync
 
-## Safety and control
+## Directing work and quality
 
-What an agent is allowed to touch and who decides.
+- [Tickets, pipelines, and orchestration](/en-GB/manual/concepts/tickets/) — mirror/overlay tickets, DAG pipelines, and approve-once orchestrations
+- [AI pull-request review](/en-GB/manual/concepts/ai-review/) — review levels, peer consensus, blast-radius cohorts, and webhook-free `@usectrl` polling
+- [Evals and quality](/en-GB/manual/concepts/evals-and-quality/) — eval suites, pinned skill campaigns, and reading evidence conservatively
+- [Tool context and code mode](/en-GB/manual/concepts/code-mode/) — small direct tool sets, prompt caching, and sandboxed `repl` scripts
 
-- [Sandbox and security](/en-GB/manual/concepts/sandbox-security/) — what actually constrains an agent run today
-- [Guardrails](/en-GB/manual/concepts/guardrails/) — one policy engine for every mutating action and how a rule is resolved
-- [Authorization](/en-GB/manual/concepts/authorisation/): roles, repository grants, sharing, the server owner and the audit trail
-- [Rigs and enclosures](/en-GB/manual/concepts/rigs/) — why agents get disposable VMs instead of your machine, and what the boundary actually is
+## Security, architecture, and reach
 
-## Directing the work
-
-Turning intent into work that gets done.
-
-- [Tickets and delegation](/en-GB/manual/concepts/tickets/) — the vendor-neutral unit of work the whole fleet shares
-- [Pipelines and automation](/en-GB/manual/concepts/pipelines/) — DAG workflows, triggers and resumable runs
-- [Orchestration](/en-GB/manual/concepts/orchestration/) — one goal, one approval, a generated pipeline
-- [AI review](/en-GB/manual/concepts/ai-review/) — how a PR becomes a reviewed one: review spaces, peer consensus, axes and the Ship/Hold/Block verdict
-- [PR conversations](/en-GB/manual/concepts/pr-conversations/) — answering a GitHub mention or `ai-review` label from the forge itself
-- [Memory and knowledge](/en-GB/manual/concepts/memory-knowledge/) — facts, policies and what an agent is allowed to know
-- [Evals and quality](/en-GB/manual/concepts/evals-and-quality/): eval suites, skill campaigns and how to read their evidence
-
-## People and reach
-
-Working with other humans and reaching the fleet from elsewhere.
-
-- [Multiplayer and presence](/en-GB/manual/concepts/multiplayer/) — humans and agents as co-equal participants and what gates access
-- [Single sign-on](/en-GB/manual/concepts/sso/) — SAML and OIDC logins
-- [Chat bridges](/en-GB/manual/concepts/chat-bridges/) — why the Slack bridge dials out and what authorises a message from chat
-- [Remote control and mobile](/en-GB/manual/concepts/remote-control/) — how a phone reaches your server and the security model around it
-- [Meetings and transcription](/en-GB/manual/concepts/meetings/): capture and transcription on your own machines, and the summary, the one step that leaves the host
-- [Calendar and scheduling](/en-GB/manual/concepts/calendar/) — Google Calendar sync and meeting alerts
-
-## Under the hood
-
-The shape of the system itself.
-
-- [Architecture](/en-GB/manual/concepts/architecture/): one server and thin clients, where your data and credentials live and what leaves the server
-- [Deployment and clients](/en-GB/manual/concepts/deployment/) — how the desktop, web and phone clients relate to one server
+- [Sandboxes and guardrails](/en-GB/manual/concepts/sandbox-security/) — OS sandboxing, push gateway, 18 action classes, and autonomy
+- [Permissions, roles, and SSO](/en-GB/manual/concepts/authorisation/) — roles, repo grants, the server owner, SAML/OIDC pinning, and audit trails
+- [Rigs (disposable machines)](/en-GB/manual/concepts/rigs/) — microVMs, deny-by-default egress, brokered credentials, and bounded lifecycles
+- [Mobile, chat bridges, and remote access](/en-GB/manual/concepts/remote-control/) — E2E-encrypted pairing, phone limits, and outbound Slack bridges
+- [Architecture and deployment](/en-GB/manual/concepts/architecture/) — one server, thin clients, where data lives, and what leaves the host

@@ -1,67 +1,64 @@
 ---
-title: Spravujte náklady
-description: Podívej se, kolik tvoji agenti utrácí, zastropuj autonomní běh a omez spotřebu tokenů.
+title: Náklady, observabilita a diagnostika
+description: Sleduj a omezuj výdaje agentů, kontroluj živé běhy a logy skriptů a řeš agenty, které se nespustí.
 slug: cs-CZ/prirucka/navody/sprava-nakladu
-sourceHash: 5baf3f766975e5bb6334a4e88ba992f647e35996
+sourceHash: 886ba062518dafa697cc39a5d10faa5f582acd8d
 ---
 
-Každý běh agenta zaznamená své tokeny a odhadované náklady. Ceny pocházejí z katalogu models.dev; model, jehož cenu katalog neumí určit, například lokální model, zaznamená **$0**, ale jeho počty tokenů se zaznamenají dál.
+Otevři **Observabilita** v zápatí postranního panelu a zkontroluj využití, náklady, živé agenty, hodnocení kvality a spuštění režimu kódu (čte nejnovějších 2 000 běhů na serveru). Ceny pocházejí z models.dev (neocenění nebo lokální modely zaznamenávají **$0**).
 
-## Kolik utrácíš
+**Čip využití** v titulkové liště také zobrazuje živá okna plánových kvót a předplacené zůstatky napříč připojenými účty.
 
-### Observabilita
+## Záložky Observability
 
-V zápatí postranního panelu otevři stránku **Observabilita**. Záložka **Využití** ukazuje součty tokenů a aktivitu v čase. Záložka **Přehledy** je hlavní přehled nákladů:
-
-- Grafy aktivity a nákladů a rozdělení nákladů mezi hlavního agenta, jeho podagenty a poradce
-- Agenti s nejvyššími náklady (prvních deset, s přepínačem pro všechny). Vyber jednoho a zbytek záložky se přefiltruje na tohoto agenta
-
-Ostatní záložky a to, které běhy přehled čte, jsou popsané v [Čtěte Observability](/cs-CZ/prirucka/navody/observabilita/).
-
-### Využití tarifu poskytovatele
-
-Čip využití v liště nadpisu ukazuje, kolik z každého připojeného tarifu poskytovatele jsi spotřeboval, nebo zůstatek na předplaceném účtu. Otevři ho a uvidíš okna využití každého účtu a kdy se resetují. Stránka poskytovatele v **Nastavení → Server → Poskytovatelé modelů** a panel v liště ukazují totéž.
-
-### Běhy jednoho agenta
-
-**Nastavení → Pracovní prostor → Agenti** → vyber agenta → **Protokoly** vypíše jeho běhy. Tahle záložka náklady neukazuje; k tomu slouží tabulka podle agentů na záložce **Přehledy**.
-
-## Zastropuj autonomní běh
-
-Tyto běhy mají limit nákladů. Běh, který spustíte odesláním zprávy, ho nemá.
-
-```
-/goal ship the auth refactor --budget 20
-/loop every 1h --budget 10 keep the flaky tests green
-```
-
-| Běh | Limit |
+| Záložka | Co zobrazuje |
 | --- | --- |
-| Segment cíle | 5 dolarů, nebo to, co zbývá z rozpočtu cíle, pokud je to méně |
-| Cíl | 50 dolarů, pokud nepředáte `--budget <dollars>` |
-| Posouzení cíle | 2 dolary, nebo to, co zbývá, účtované cíli |
-| Běh, který spustí plán nebo sledování | 5 dolarů; plán se zastaví na vlastním limitu nákladů (50 dolarů, pokud nepředáte `--budget`, nebo výchozí hodnota pracovního prostoru) |
-| Posouzení po cíli, nebo `/refine` | 1 dolar |
+| **Využití** | Celkový počet tokenů, aktivní série, kalendář aktivity za rok (Denně / Týdně / Kumulativně), trendy za 7 a 30 dní a rozdělení podle modelu |
+| **Přehledy** | Grafy nákladů filtrované podle rozsahu, agenta, modelu, stavu a role, **Náklady podle role** (hlavní / podřízený / poradce), **Model tokenů (5 os)**, nejaktivnější agenti, seznam běhů a lokální počty signálů frustrace |
+| **Živé** | Běžící agenti s živým přepisem a **Ukončit agenta**, flotila **Workeři** a **Úlohy** a lokální jen pro využití **Nastavené limity** / cíle (pouze informativní, nezastavují běhy) |
+| **Kvalita** | Kampaně hodnocení dovedností, benchmark nedávných běhů (míra úspěšnosti, **Náklady / úkol**, pokusy, kopírovatelný Markdown report) a sady testů |
+| **Spuštění kódu** | Tlačítko vpravo nahoře, které vypíše všechny skripty [režimu kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/), filtrovatelné podle výsledku, běhu nebo agenta |
 
-- Běh s limitem se zastaví, jakmile jeho zpoplatněné výdaje dosáhnou limitu.
-- Cíl, který narazí na rozpočet, se zastaví se stavem **Rozpočet vyčerpán** a obnoví se jen s vyšším rozpočtem, který může dát jen osoba, jež cíl spustila.
-- Běh pipeline držený na limitu své orchestrace čeká, dokud jeho žadatel na stránce běhu pipeline nestiskne **Zvýšit limit**.
+## Omezení autonomních výdajů a snížení spotřeby tokenů
 
-## Omez spotřebu tokenů
+Interaktivní chatové tahy nemají pevný limit. Autonomní běhy vynucují tyto limity:
 
-- **Zkrať dlouhou konverzaci.** Napiš `/compact`, aby se starší historie sbalila do shrnutí. Viz [Historie konverzace](/cs-CZ/prirucka/koncepty/historie-konverzaci/).
-- **Vyber úroveň úsilí.** U agenta nabízí **Úsilí uvažování** (**Nastavení → Pracovní prostor → Agenti**) úrovně, které jeho model uvádí.
-- **Vyber model pro každého agenta.** Agent pro třídění může běžet na levném modelu, zatímco architektonický agent běží na drahém.
-- **Hledej běhy s neobvykle vysokými počty tokenů.** Otevři přepis každého neobvyklého běhu v seznamu běhů na záložce **Přehledy**. Mezi časté příčiny patří dlouhý systémový prompt nebo persona, konverzace, která měla být zkrácena, a úkol, který měl být rozdělen na více úkolů.
+| Typ běhu | Výchozí limit |
+| --- | --- |
+| Cíl (`--budget <dollars>`) | 50 $ celkem (5 $ na segment, 2 $ na revizi účtované cíli) |
+| Plán / běh sledování | 5 $ na běh; limit plánu 50 $ (nebo `--budget` / výchozí hodnota pracovního prostoru) |
+| Revize po cíli nebo `/refine` | 1 $ |
+
+Když běh s limitem dosáhne svého stropu, zastaví se (**Rozpočet vyčerpán** u cílů; **Zvýšit limit** u běhů pipeline držených na limitu orchestrace).
+
+**Pro snížení spotřeby tokenů:** spusť `/compact` u dlouhých chatů, sniž **Úsilí uvažování** u každého agenta, pro třídící a syntetizující agenty používej levnější modely a odlehlé přepisy kontroluj v **Přehledy**.
+
+## Diagnostika agenta
+
+Když agent neodpovídá nebo selhává, postupuj shora dolů:
+
+1. **Protokoly běhu:** otevři **Nastavení → Pracovní prostor → Agenti → `<agent>` → Protokoly → Zobrazit** a uvidíš nezpracovaný proud událostí (ovládací prvky **Zastavit** a **Ukončit běžící** řídí běžící běhy).
+   - *Žádné běhy:* zpráva neoznačila agenta správně přes `@`; zkontroluj krok 2.
+   - *Okamžitá chyba:* selhání spuštění, chybějící přihlašovací údaj, nebo *"Tento server nemá sandbox, takže agenty zde může spouštět jen jeho vlastník"* (viz [Pravidla a zásady sandboxu](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)).
+   - *Uvízl v běhu:* zastav ho a zkontroluj **Pokročilé → Časový limit ticha (minuty)**.
+2. **Ověření backendu:** **Nastavení → Server → Poskytovatelé modelů → Zjištěné runnery**. Klikni na **Obnovit**, aby se znovu prohledal `PATH` hostitele serveru. (Aplikace spuštěné z GUI mohou přehlédnout položky `PATH`, které existují jen v shellu.)
+3. **Stav serveru:** **Nastavení → Server → Připojení a stav**, nebo `curl http://localhost:9030/healthz`.
+4. **Diagnostika hostitele:** **Nastavení → Server → Údržba → Diagnostika a soukromí** ukazuje backendy sandboxu, stav embeddingového modelu a **Úroveň protokolu**.
+
+### Časté opravy
+
+- **Nelze odeslat (push) nebo otevřít PR:** `Control Center policy: …` znamená, že pravidlo akci zamítlo nebo vypršelo schválení (**Nastavení → Pracovní prostor → Oprávnění agentů**). Chyby přihlašovacích údajů znamenají, že GitHub není připojen, nebo že GitHub App na daném repozitáři není nainstalována.
+- **Server se nespustí:** chybí nativní knihovna nebo runner režimu kódu (bez záložního režimu). Přeinstaluj aplikaci, nebo spusť `scripts/natives/build_natives.sh && scripts/build_server.sh`.
+- **Režim kódu není dostupný (`repl` chybí):** zkontroluj **Nastavení → Pracovní prostor → Režim kódu**, případně řádek spouštěcího logu `code_mode=…`.
+- **Akce byla tiše zamítnuta:** neodpovězená schválení se po vypršení času automaticky zamítnou.
 
 ## Související návody
 
-- [Čtěte Observability](/cs-CZ/prirucka/navody/observabilita/)
-- [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/)
-- [Spravujte adaptéry a modely](/cs-CZ/prirucka/navody/adaptery/)
-- [Diagnostikujte agenta](/cs-CZ/prirucka/navody/diagnostika-agenta/)
-- [Konfigurace agentů](/cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu/)
+- [Poskytovatelé modelů a adaptéry](/cs-CZ/prirucka/navody/adaptery/)
+- [Dlouhodobé cíle](/cs-CZ/prirucka/navody/usilujte-o-cil/)
+- [Guardraily a zásady sandboxu](/cs-CZ/prirucka/navody/nastaveni-guardrailu/)
 
 ## Související koncepty
 
-- [Životní cyklus odeslání agenta](/cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani/)
+- [Kontext nástrojů a režim kódu](/cs-CZ/prirucka/koncepty/rezim-kodu/)
+- [Evaly a kvalita](/cs-CZ/prirucka/koncepty/evaly-a-kvalita/)

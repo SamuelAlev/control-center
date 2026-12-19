@@ -1,52 +1,44 @@
 ---
-title: Eszköz párosítása
-description: Párosítsa a telefonját (vagy egy második böngészőt vagy asztali alkalmazást) a Control Center szerverével, hogy távolról is követhesse a flottát.
+title: Telefon-alkalmazás és eszközpárosítás
+description: Párosítsa telefonját vagy egy másik klienst QR-kóddal, kapcsolja be az értesítéseket, és útközben hagyjon jóvá műveleteket, csevegjen és nézzen át PR-okat.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Párosítson telefont, második böngészőt vagy másik asztali alkalmazást a szerveréhez. A kapcsolat működését és biztonsági modelljét lásd: [Távoli vezérlés és mobil](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/).
+Párosítsa telefonját, második böngészőjét vagy egy másik asztali gépét a **Beállítások → Ön → Az Ön eszközei** menüpontból (asztali vagy webalkalmazás szükséges; a párosított telefon nem párosíthat és nem vonhat vissza eszközöket).
 
-## Előfeltételek
+A telefonon semmit sem kell telepíteni: a QR-kód megnyitja a **Remote** webalkalmazást ([remote.usectrl.dev](https://remote.usectrl.dev/) vagy az Ön által üzemeltetett `cc-remote`).
 
-- Egy asztali vagy webes kliens, amely csatlakozik az Ön szerveréhez, valamint egy beállított munkaterület. Egy párosított telefon nem tud eszközt párosítani vagy visszavonni.
-- A szervernek elérhetőnek kell lennie abból az eszközből, amelyet párosít. Ugyanazon a hálózaton ez magától működik; távolabbról a relé viszi a forgalmat. Ha a panel QR-kód vagy hitelesítő adatok helyett a **Nem elérhető** választ adja, előbb tegyen közzé egy útvonalat: a **Szerver megosztása** gombot a **Beállítások → Szerver → Kapcsolat és állapot** oldalon, vagy a szerver `--public-url` kapcsolóját (lásd: [Headless szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/)).
-- Telefon esetén nincs mit telepíteni. A QR-kód a **Remote** webalkalmazást nyitja meg ([remote.usectrl.dev](https://remote.usectrl.dev/) alapértelmezés szerint, vagy saját példányát a `cc-remote` lemezképből).
+## Eszköz párosítása
 
-## 1. lépés: A párosítási panel megnyitása
+1. Nyissa meg a **Beállítások → Ön → Az Ön eszközei** menüpontot, és kattintson az **Új kliens párosítása** gombra.
+2. Adjon meg egy címkét (például `My phone`), válassza a **Telefon**, a **Webböngésző** vagy az **Asztali alkalmazás** lehetőséget, majd kattintson a **Párosítás** gombra.
+   - **Telefon:** olvassa be a QR-kódot (vagy másolja le a hivatkozást). Az ujjlenyomat ellenőrzése után erősítse meg a **Csatlakozik ehhez a szerverhez?** kérdést.
+   - **Böngésző / asztali:** nyissa meg a hivatkozást, vagy illessze be a **Párosítási hivatkozás beillesztése** mezőbe (vagy adja meg az eszközazonosítót és a párosítókulcsot).
+3. Ha a panelen a **Nem elérhető** felirat látszik, kapcsolja be a **Szerver megosztása** lehetőséget a **Beállítások → Szerver → Kapcsolat és állapot** menüpontban, vagy állítsa be a `--public-url` kapcsolót a `cc_server` szerveren.
 
-Nyissa meg a **Beállítások → Ön → Az Ön eszközei** menüpontot. Ez azokat a klienseket sorolja fel, amelyek az Ön fiókjához vannak párosítva ezen a szerveren.
-
-## 2. lépés: Új kliens párosítása
-
-Kattintson az oldalfejlécben az **Új kliens párosítása** elemre, adjon neki egy
-címkét (például „A telefonom"), válassza ki a típust — **Webböngésző**, **Asztali
-alkalmazás** vagy **Telefon** —, majd kattintson a **Párosítás** elemre.
-
-- **Telefon** esetén megjelenik egy QR-kód. Olvassa be a telefon kamerájával, vagy másolja ki a hivatkozást, és nyissa meg bármelyik böngészőben. Ez a Remote alkalmazást az Ön szerverére irányítja, és magával viszi a hitelesítő adatot.
-- A **böngésző** vagy **asztali alkalmazás** esetén inkább másolja be az új kliensbe a megjelenített hivatkozást (vagy az eszköz-azonosítót és a párosítási kulcsot). Nyissa meg a hivatkozást böngészőben, vagy illessze be az asztali alkalmazásban a **Párosítási hivatkozás beillesztése** mezőbe.
-
-A telefon a **Csatlakozik ehhez a szerverhez?** kérdést teszi fel, mielőtt bármit tárolna. Mielőtt megerősíti, ellenőrizze a szerver ujjlenyomatát egy megbízható forrással.
-
-:::caution[A beolvasott QR-kód azonnal hozzáférést ad]
-Nincs függőben lévő, majd jóváhagyandó lépés: a kiállított eszköz a létrehozása pillanatától aktív. Kezelje a QR-kódot és a párosítási kulcsot jelszóként, és vonjon vissza mindent, amit nem szándékozott kiadni.
+:::caution[Kezelje a párosítási hivatkozásokat jelszóként]
+A beolvasott QR-kód azonnal, további jóváhagyás nélkül hozzáférést ad. A hitelesítő adatok **30 nap** elteltével lejárnak. Használja az **Átnevezés** vagy a **Visszavonás** műveletet (ez másodperceken belül megszakítja az aktív munkameneteket) a **Beállítások → Ön → Az Ön eszközei** menüpontban.
 :::
 
-A telefon innentől történő használatához lásd: [Control Center használata telefonon](/hu-HU/kezikonyv/gyakorlati-utmutatok/hasznalat-telefonon/).
+## Telefonos alkalmazás használata (Remote)
 
-## A párosított eszközök kezelése
+Adja hozzá az oldalt a telefonja **kezdőképernyőjéhez** a böngésző menüjéből (iOS-en és iPadOS-en az értesítésekhez ez szükséges). A telefon függetlenül vált munkaterületet az asztali gépétől, és nincsenek rajta terminálok, szerkesztők vagy állomások.
 
-A **Beállítások → Ön → Az Ön eszközei** menüpontban az eszközt az **Átnevezés** gombbal nevezheti át, a már nem megbízható eszközt, például az elveszett telefont pedig a **Visszavonás** gombbal vonhatja vissza. A visszavonás másodperceken belül megszakítja az élő munkamenetet, és nem vonható vissza; az eszközt újra párosítva állíthatja vissza.
+Alsó fülek: **Beérkezett**, **Jegyek**, **Csevegés**, **PR-ok**, **Naptár** és **Hírek**.
 
-A hitelesítő adatok attól a pillanattól számított 30 nap után lejárnak, hogy kiadták őket, akár itt készültek, akár a `cc_server pair` paranccsal. Új eszköz kiállításához párosítson újra.
+- **Értesítések bekapcsolása:** koppintson a beállítások ikonra, majd a **Háttérértesítések → Értesítések engedélyezése** menüpontra, és válasszon kategóriákat (**Ügynökök**, **Üzenetek**, **Jegyek**, **Pull requestek**, **Naptár**, **Gépek**). A **Riasztások szüneteltetése ezen az eszközön** lehetőséggel átmenetileg elnémíthatja őket. A riasztások nem tartalmazzák az üzenet szövegét, és HTTPS-t igényelnek.
+- **Beérkezett:** válaszoljon a **Jóváhagyás szükséges** kártyákra (**Jóváhagyás**, **Tiltás** vagy **Jóváhagyás 8 órára**), válaszoljon a **Kérdés Önhöz** kártyákra, javítsa a blokkolt hitelesítő adatokat, és ugorjon a PR-okra.
+- **Csevegés:** beszélgetések olvasása és indítása, mellékletek küldése, üzenetek sorba állítása, átrendezése, szerkesztése és irányítása (**Irányítás most**), valamint a futtatások vezérlése (**Futtatás leállítása**, **Szünet a következő körnél**, **Folytatás**, **Haladás és kontextus**).
+- **Jegyek és PR-ok:** jegyek létrehozása, frissítése és kiosztása; PR-diffek olvasása, soron belüli megjegyzések írása, szálakra válaszolás, módosítás vagy jóváhagyás kérése, valamint összefésülés.
+- **Beállítások menü:** emellett megnyitja a **Tervek** (egész tervek vagy kiválasztott lépések jóváhagyása), a **Felügyelt célok** (**Ismétlés** ütemezések indítása), az **Ütemezések**, az **Engedélyek és naplózás**, a **Kapcsolatok és hitelesítő adatok** és a **Leválasztás ezen eszközről** menüpontokat.
 
 ## Kapcsolódó útmutatók
 
-- [Control Center használata a telefonján](/hu-HU/kezikonyv/gyakorlati-utmutatok/hasznalat-telefonon/)
-- [Headless szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/): hogy a szerver egyáltalán elérhető legyen
-- [Csatlakozás távoli szerverhez](/hu-HU/kezikonyv/gyakorlati-utmutatok/csatlakozas-tavoli-szerverhez/): irányítson rá egy teljes klienst
+- [Szerver és flotta-munkavégzők saját üzemeltetése](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/)
+- [Bejövő üzenetek, értesítések és hírfolyam](/hu-HU/kezikonyv/gyakorlati-utmutatok/beerkezett-uzenetek-triazsolasa/)
 
 ## Kapcsolódó fogalmak
 
-- [Távoli vezérlés és mobil](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/)
-- [Telepítés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/)
+- [Mobil, csevegési hidak és távoli hozzáférés](/hu-HU/kezikonyv/fogalmak/tavoli-vezerles/)
+- [Architektúra és telepítés](/hu-HU/kezikonyv/fogalmak/architektura/)

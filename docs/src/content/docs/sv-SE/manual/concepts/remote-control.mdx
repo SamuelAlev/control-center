@@ -1,48 +1,42 @@
 ---
-title: Fjärrstyrning och mobil
-description: Hur telefonen når din server över direkta eller förmedlade end-to-end-krypterade anslutningar, och den skiktade åtkomstmodell som håller den räckvidden snäv.
+title: Mobil, chattbryggor och fjärråtkomst
+description: Hur kopplade telefoner når din server över end-to-end-krypterade direkta anslutningar eller anslutningar via relä, och hur Slack-bryggor kopplar upp sig utåt utan öppna portar.
 slug: sv-SE/handbok/koncept/fjarrstyrning
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-**Fjärrstyrning** parar din telefon med din `cc_server` via **[Remote](https://remote.usectrl.dev/)**, följeappen på remote.usectrl.dev, så att du kan svara på godkännanden, följa och styra agenter, triagera ärenden och granska pull requests när du är borta från skrivbordet. Vad du kan göra där beskrivs i [Använd Control Center på din telefon](/sv-SE/handbok/how-to-guider/anvand-telefon/). Den här sidan förklarar hur anslutningen fungerar och vad som skyddar den.
+Control Center låter dig arbeta utanför skrivbordet via två fjärrytor, **fjärrtelefonappen** och **Slack-chattbryggan**. Båda är byggda så att din server förblir privat och inte behöver några öppna inkommande portar.
 
-## Så når telefonen servern
+## Fjärrstyrning och mobil
 
-En parkoppling bär en **anslutningsbeskrivning**: varje väg till servern (LAN, tailnet, publik `wss://`, relä) plus serverns identitetsfingeravtryck. Telefonen provar dem och använder den bästa den kan nå. När ingen går att nå går den via ett **relä**: servern ansluter till ett inbjudningsstyrt rum i en reläbroker, och parkopplade klienter ansluter till det med kortlivade inträdestokens.
+När du parar en telefon (**Inställningar → Du → Dina enheter**) innehåller QR-koden ett URL-**fragment** (`https://<pwa-host>/#<payload>`) med varje nåbar sökväg (LAN, tailnet, publik `wss://`, relä), ett enhets-ID, en parningsnyckel och ett utgångsdatum efter 30 dagar. Webbläsare skickar aldrig URL-fragment till värden.
 
-Varje session, direkt eller via relä, är ände-till-ände-krypterad mellan telefonen och servern. Reläet vidarebefordrar poster det inte kan avkryptera, men det ser IP-adresser, storlekar och tidsförlopp och kan släppa eller fördröja trafik. Servern och de tjänster den pratar med ser fortfarande ditt innehåll, och kryptering under transport krypterar inte data som lagras på servern.
+- **Direkt först, relä som reserv:** telefonen väljer den bästa nåbara sökvägen. När ingen är nåbar går båda sidor med i ett inbjudningsstyrt **relärum** som vidarebefordrar **end-to-end-krypterade** ramar (reläet ser IP-adresser, storlekar och tidpunkter, aldrig klartext).
+- **Fingeravtrycksfästning:** telefonen bekräftar och fäster serverns identitet vid första anslutningen och vägrar framtida avvikelser.
+- **Autentiserad ≠ betrodd:**
+  - Varje begäran kontrollerar fortfarande **arbetsytemedlemskap** och **repositoriebehörigheter**.
+  - Telefoner har en **lägre klientnivå**: enhetshantering, säkerhetskopior och exporter, SSO, MCP-servrar, miljöer, flottkontroll och övertagande är blockerade oavsett roll.
+  - MCP-åtkomst från telefon begränsas till en liten tillåtlista för ärenden, agenter och ytor.
+  - **Hastighetsgränser:** 120 anrop per minut (30 mutationer), delat mellan en användares enheter. Att återkalla en enhet avslutar aktiva sessioner inom några sekunder.
+  - Pushaviseringar i bakgrunden innehåller ingen meddelandetext.
 
-## Parkopplingslänken
+*(Obs: QR-länkar för telefon och `cc_server pair --client-url`-länkar för webb och skrivbord har olika format och är inte utbytbara.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Chattbryggor (Slack)
 
-Nyttolasten färdas i URL:ens **fragment**, delen efter `#` som webbläsare inte skickar till sidans värd. Den bär anslutningsbeskrivningen, ett nytt enhets-id, en parkopplingsnyckel och ett utgångsdatum. Telefonen lagrar parkopplingen på enheten och tar bort fragmentet från adressfältet. Appens egen kod kan läsa fragmentet, så använd en betrodd appvärd och behandla länken som en hemlighet.
+Slack-bryggan gör Slack till en levande yta i din arbetsyta utan att någon publik webhook behövs:
 
-Det finns två länkformer och de är **inte utbytbara**. Telefon-QR-koden från **Inställningar → Du → Dina enheter** är hela beskrivningen ovan, för Remote-appen. `cc_server pair --client-url` skriver ut en enklare länk (serverns URL, enhets-id och nyckel) för klienterna **webb** och **skrivbord**. Båda autentiseringsuppgifterna går ut efter 30 dagar, och serverövergripande policyer för enhetsålder och inaktivitetstimeout kan avsluta dem tidigare.
+- **Enbart utgående:** din egen Slack-app använder **Socket Mode**; den delade Control Center-appen dirigerar referenser via Connect och long-pollar dem. Ingenting ansluter sig in till din server.
+- **Identitet och medlemskap i varje händelse:** okopplade användare, icke-medlemmar och roller med bara läsrätt (`viewer`/`guest`) nekas med en förklaring i tråden. Kopplingen sker via en DM med engångskod eller en verifierad e-postmatchning, och ersätter aldrig medlemskap.
+- **Kommandon skapar utkast, personer skapar:** `/cc ticket` skapar bara ett privat utkast under Inställningar tills avsändaren bekräftar det.
+- **Eko och kortdesign:** inkommande meddelanden bär en proveniensmarkering så att de inte skickas tillbaka ut. Ett levande **uppgiftskort** uppdateras på plats ovanför svaret (strömning kräver Slacks betalfunktion Agents & AI Apps; annars postas svar i sin helhet). Bot-autentiseringsuppgifter ligger bredvid arbetsytans databas och utesluts från databassäkerhetskopior.
 
-Vid första användningen ber telefonen dig bekräfta servern, och fäster sedan dess fingeravtryck. En server vars identitet senare ändras nekas; parkoppla om via en betrodd kanal om du verkligen bytt ut den.
+## Relaterade guider
 
-## Åtkomstmodellen
+- [Telefonapp och parkoppling av enhet](/sv-SE/handbok/how-to-guider/para-enhet/)
+- [Slack och chattbryggor](/sv-SE/handbok/how-to-guider/slack-integration/)
 
-En parkopplad enhet är **autentiserad, inte betrodd**. Flera oberoende kontroller hindrar en parkoppling som läckt från att bli full kontroll över servern:
+## Relaterade koncept
 
-- **Medlemskap är gränsen.** Parkopplingen visar vilken enhet du är. Vad du får läsa eller ändra kommer från din roll i arbetsytan som varje förfrågan anger, kontrolleras vid varje anrop, och från dina förrådsbehörigheter för allt som visar kod. En enhet vars användare inte är medlem nekas med ”Inte medlem i den här arbetsytan”.
-- **En telefon är en lägre nivå.** Åtgärder reserverade för fullständiga klienter nekas för en telefon oavsett användarens roll: hantering av parkopplade enheter, säkerhetskopior och exporter, enkel inloggning, MCP-servrar, miljöer, process- och flottstyrning samt övertagande av en körande agent.
-- **Få MCP-verktyg.** Om telefonen anropar MCP-verktyg erbjuds bara en kort tillåtelselista med ärende-, agent-, yt- och meddelandeverktyg.
-- **Hastighetsgränser per person.** Fjärrtrafik begränsas till 120 anrop per minut, varav 30 ändringar, delat mellan alla en persons enheter.
-- **Omedelbar återkallelse.** Om du återkallar en enhet avslutas dess öppna sessioner inom några sekunder.
-
-## Liveuppdateringar
-
-En parkopplad telefon får samma livesuppdateringar som skrivbordet: nya agentmeddelanden, ärenden tilldelade dig, godkännanden som väntar. Servern vidarebefordrar en händelse bara för en arbetsyta där du är medlem. Med bakgrundsaviseringar påslagna får telefonen också notiser när appen är stängd; de bär ingen meddelandetext.
-
-## Se även
-
-- [Använd Control Center på din telefon](/sv-SE/handbok/how-to-guider/anvand-telefon/)
-- [Para en enhet](/sv-SE/handbok/how-to-guider/para-enhet/)
-- [Driftsättning och klienter](/sv-SE/handbok/koncept/driftsattning/): var telefonen hör hemma bland klienterna
-- [Arbetsytor och isolering](/sv-SE/handbok/koncept/arbetsytor/): arbetsyteavgränsningen per anrop som detta vilar på
-- [Multiplayer – identitet, medlemskap och närvaro](/sv-SE/handbok/koncept/multiplayer/): roller, medlemskap och behörigheter per repo
+- [Arkitektur och driftsättning](/sv-SE/handbok/koncept/arkitektur/)
+- [Behörigheter, roller och SSO](/sv-SE/handbok/koncept/auktorisering/)

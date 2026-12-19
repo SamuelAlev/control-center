@@ -1,86 +1,78 @@
 ---
-title: Rakam dan ringkaskan mesyuarat
-description: Rakam panggilan, dapatkan transkrip dan tukarkannya kepada nota, item tindakan dan keputusan.
+title: Mesyuarat dan kalendar
+description: Rakam panggilan dengan transkripsi tempatan dan label pembesar suara, tukarkan item tindakan kepada tiket, dan segerakkan Google Calendar.
 slug: ms-MY/manual-pengguna/panduan-cara/rakam-mesyuarat
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-Lihat [Mesyuarat dan transkripsi](/ms-MY/manual-pengguna/konsep/mesyuarat/) untuk mengetahui cara ia berfungsi.
+Rakam mesyuarat terus dalam Control Center untuk mendapatkan transkrip dengan label pembesar suara, nota berstruktur, item tindakan, dan keputusan. Sambungkan **Google Calendar** untuk melihat jadual anda, RSVP, mencipta atau memindahkan acara, dan sertai-dan-rakam dalam satu klik.
 
-## Sebelum anda bermula
+## Rakam mesyuarat
 
-- **Tunggu model pertuturan, kemudian mulakan semula pelayan.** Pelayan memuat turun model pertuturan yang dipilih pada but pertama, tetapi hanya mengambilnya semasa permulaan.
-  Tanpanya, rakaman gagal dengan `Could not start recording on the host: …`.
-  Untuk memilih model yang berbeza, pergi ke **Tetapan → Pelayan → Model suara & mesyuarat**; itu juga memerlukan permulaan semula.
-- Berikan kebenaran **mikrofon** apabila OS anda memintanya pada rakaman pertama.
-- Pada **macOS 14.4+**, audio sistem tidak memerlukan pemacu, tetapi OS meminta kebenaran _tangkapan audio_ sekali lagi. Menafikannya menyebabkan permulaan gagal dengan `System-audio capture permission denied.` Di bawah macOS 14.4 tiada tangkapan audio sistem.
-- Pada **Linux**, `parecord` (pulseaudio-utils) atau `pw-record` (pipewire) mesti berada pada `PATH`. Tanpa salah satu daripadanya, permulaan gagal dengan `No system-audio capture tool found`.
+### Sebelum rakaman pertama anda
 
-:::caution[Ke mana audio mesyuarat anda pergi]
-Rakaman dan transkripsi berjalan pada hos pelayan, tetapi penulisannya ialah larian ejen biasa: transkrip penuh dan nota anda pergi kepada mana-mana penyedia model yang digunakan oleh ejen peringkas itu. Tunjukkan ejen itu kepada penyedia tempatan jika transkrip tidak boleh meninggalkan mesin.
+- **Model pertuturan:** pelayan memuat turun model pertuturan anda pada permulaan pertama dan memuatkannya semasa permulaan. Pilih model di bawah **Tetapan → Pelayan → Model suara & mesyuarat** (mulakan semula selepas menukar).
+- **Kebenaran OS:** berikan kebenaran mikrofon pada rakaman pertama. Pada **macOS 14.4+**, luluskan gesaan *audio capture* kedua untuk audio sistem. Pada **Linux**, pasang `parecord` (`pulseaudio-utils`) atau `pw-record` (`pipewire`).
+
+:::note[Privasi]
+Rakaman audio dan transkripsi dijalankan secara tempatan pada mesin pelayan. Meringkaskan menghantar transkrip dan nota anda kepada model pembekal ejen yang meringkaskan — tunjuk ejen itu kepada model tempatan jika transkrip mesti kekal di mesin.
 :::
 
-## Mulakan rakaman
+### Rakam dan ringkaskan
 
-1. Buka **Mesyuarat** dalam bar sisi.
-2. Klik **Rakam mesyuarat**.
+1. Buka **Mesyuarat** dalam bar sisi dan klik **Rakam mesyuarat**.
+   - Pada desktop, audio sistem dirakam secara automatik. Dalam pelayar, kongsi tab atau skrin dengan audio didayakan (Safari, Firefox dan perkongsian skrin penuh macOS selalunya tidak menyertakan audio sistem).
+2. Semasa panggilan: tulis nota kasar dalam **Nota anda**, pilih **Templat** untuk membentuk ringkasan, **Jeda/Sambung semula**, atau **Keluarkan** bar alat terapung (desktop). Transkrip langsung melabelkan **Anda** berbanding **Lain-lain**.
+3. Klik **Henti & ringkaskan**. Mesyuarat menunjukkan **Memproses** semasa pembesar suara dipisahkan dan diringkaskan, kemudian bertukar kepada **Selesai**.
 
-Rakaman bermula serta-merta dan menangkap mikrofon anda serta audio sistem, yang membawa peserta lain.
+Dengan **Kesan mesyuarat secara automatik** didayakan (**Tetapan → Anda → Audio**), apl desktop mengesan acara kalendar yang aktif atau aplikasi panggilan yang sedang berjalan (Zoom, Webex) dan menawarkan **Mesyuarat dikesan → Rakam mesyuarat**, serta bertanya apabila panggilan kelihatan sudah tamat.
 
-Dalam pelayar, audio sistem ialah perkongsian skrin yang mesti merangkumi audio. Kongsi tab pelayar (atau seluruh skrin anda) dan hidupkan audio tab atau audio sistem dalam pemilih. Safari, Firefox dan perkongsian skrin penuh pada macOS selalunya tidak dapat membekalkannya.
+### Semak ringkasan
 
-### Benarkan apl menawarkan rakaman
+Buka tab **Nota**, **Transkrip**, **Item tindakan** dan **Keputusan** untuk:
 
-Dengan **Kesan mesyuarat secara automatik** dihidupkan (lalai, dalam **Tetapan → Anda → Audio**), halaman **Mesyuarat** apl desktop menunjukkan **Mesyuarat dikesan** apabila acara dalam kalendar yang disambungkan sedang berlangsung sekarang, atau apl persidangan seperti Zoom atau Webex sedang berjalan. Klik **Rakam mesyuarat** untuk memulakan, atau **Tolak**. Semasa anda merakam, ia bertanya "Mesyuarat ini nampaknya sudah tamat. Hentikan rakaman?" apabila panggilan nampaknya sudah tamat.
+- **Namakan semula pembesar suara** (dan simpan profil suara supaya ia dilabel secara automatik dalam mesyuarat akan datang).
+- **Main** audio, **Sunting** medan, tanda item tindakan, atau klik **Eksport** (fail Markdown atau papan keklir).
+- Klik **Cipta tiket** pada mana-mana item tindakan untuk memfail tiket berpaut yang boleh anda wakilkan kepada ejen.
+- **Pautkan ke acara**, atau **Jalankan semula ringkasan** (khusus desktop, begitu juga membatalkan mesyuarat yang sedang diproses).
 
-## Semasa mesyuarat
+## Sambung Google Calendar
 
-- **Ambil nota kasar** dalam **Nota anda**. Ia diserahkan kepada ejen ringkasan kemudian, jadi catatkan apa-apa sahaja yang mungkin terlepas daripada transkrip.
-- **Pilih templat nota** dalam baris **Templat**. Ia membentuk ringkasan mesyuarat ini, dan larian semula kemudian menggunakan templat yang sama.
-- **Jeda** dan **Sambung**. Audio diabaikan semasa dijeda.
-- **Keluarkan** mengapungkan bar alat rakaman kecil di atas tetingkap anda yang lain (desktop). Ia juga keluar sendiri apabila anda bertukar ke apl lain semasa rakaman. Tahan butang hentinya untuk menamatkan rakaman.
-- Transkrip langsung menanda perkataan anda sebagai **Anda** dan semua orang dalam panggilan sebagai **Lain-lain**.
+Akaun kalendar tergolong dalam satu ruang kerja dan satu ahli, dan disegerakkan setiap dua minit.
 
-:::note[Penutur yang sangat perlahan mungkin tidak ditranskripsikan]
-Audio yang tidak pernah melepasi ambang senyap akan dilangkau, jadi penutur yang samar atau jauh mungkin tidak menghasilkan transkrip. Jika mikrofon kekal senyap semasa orang lain bercakap, skrin memberi amaran bahawa mikrofon anda mungkin dibisukan.
-:::
+1. Buka **Kalendar** dalam bar sisi dan klik **Tambah akaun kalendar** (juga di bawah **Tetapan → Anda → Profil → Google Calendar**).
+2. Klik **Sambung Google Calendar**, pilih akaun anda, dan luluskan akses kalendar.
+3. Jika pelayan anda menggunakan **Control Center Connect**, masukkan kod 8 aksara yang dipaparkan dalam pelayar (atau biarkan pautan `control-center://` melengkapkannya). Dengan aplikasi Google milik pelayan sendiri, dialog ditutup secara automatik.
 
-## Henti dan ringkaskan
+Ulangi untuk menggabungkan berbilang akaun Google; sembunyikan kalendar individu daripada bar sisi.
 
-1. Klik **Henti & ringkaskan**.
-2. Mesyuarat dibuka, ditandakan **Memproses**, semasa penutur diasingkan dan ringkasan ditulis.
-3. Ia bertukar kepada **Selesai** dengan sendirinya apabila ringkasan sudah sedia.
+### Urus acara dan rakam dari Kalendar
 
-## Semak penulisan
+- **Tempah:** seret merentasi grid masa (minggu/hari/bulan) atau klik **+**.
+- **Alih / ubah saiz:** seret acara atau tepi bawahnya (acara yang anda miliki atau anjurkan sahaja).
+- **RSVP / padam:** buka acara untuk klik **Ya / Mungkin / Tidak** atau ikon tong sampah.
+- **Sertai dan rakam (desktop):** buka acara kalendar (atau klik amaran **Mesyuarat akan bermula tidak lama lagi**) dan klik **Sertai dan rakam** untuk membuka pautan panggilan, mula merakam, dan memautkan mesyuarat secara automatik.
 
-Mesyuarat ini mempunyai tab **Nota**, **Transkrip**, **Item tindakan** dan **Keputusan**. Dari sini anda boleh:
+<details>
+<summary>Sambung semula, putuskan, atau bawa klien OAuth Google sendiri</summary>
 
-- **Namakan semula penutur**: tukar `Person 1` kepada nama sebenar, untuk satu baris atau keseluruhan mesyuarat. Simpan profil suara apabila diminta, dan penutur itu akan dinamakan secara automatik dalam mesyuarat akan datang.
-- **Main** rakaman daripada bar main balik.
-- **Sunting** tajuk, nota, item tindakan dan keputusan, dan tandakan item tindakan semasa anda menyelesaikannya.
-- **Cipta tiket** daripada item tindakan: ini memfailkan tiket baharu bertajuk item tindakan itu dan memautkannya semula ke baris tersebut. Berikannya kepada ejen daripada tiket itu sendiri (lihat [Wakilkan kerja kepada ejen](/ms-MY/manual-pengguna/panduan-cara/wakilkan-tiket/)).
-- **Pautkan ke acara** untuk melampirkan mesyuarat itu pada acara kalendar.
-- **Jalankan semula ringkasan** untuk laluan segar, contohnya selepas menamakan semula penutur.
-- **Eksport** mesyuarat sebagai Markdown, ke fail atau papan keratan.
+Jika Google membatalkan akses atau kunci Connect serta klien pelayan berubah, sepanduk **Sambung semula** akan muncul. Klik **Sambung semula** untuk mengesahkan semula. Gunakan **Putuskan** dalam bar sisi kalendar untuk memadam acara yang disegerakkan dan bukti kelayakan yang disimpan.
 
-**Jalankan semula ringkasan** dan menghentikan mesyuarat yang sedang diproses hanya tersedia pada desktop.
+**Bawa klien Google sendiri (pemilik pelayan):**
+1. Dalam [Google Cloud Console](https://console.cloud.google.com/apis/credentials), dayakan **Google Calendar API** dan konfigurasikan OAuth dengan skop `calendar.events`, `calendar.calendarlist.readonly`, `openid`, dan `email` (tambah diri anda sebagai pengguna ujian semasa belum disahkan).
+2. Cipta klien OAuth **Web application** dan salin URI ubah hala tepat daripada **Tetapan → Pelayan → Daftar masuk tunggal → Apl penyedia → Google → URL panggil balik** (`<server origin>/oauth/google/callback`).
+3. Tampal **ID klien** dan **Rahsia klien** di sana, atau letakkan `GOOGLE_OAUTH_CLIENT_ID` dan `GOOGLE_OAUTH_CLIENT_SECRET` dalam fail `.env` pelayan (jangan sekali-kali dieksport dalam persekitaran shell; dalam Docker, lekapkan pada `/app/bin/.env`).
 
-Dalam aplikasi desktop, main balik dan semua bunyi aplikasi lain dihantar ke **Peranti output** yang dipilih dalam **Tetapan → Anda → Audio**.
+**Klien Google sendiri bagi satu ruang kerja (pentadbir ruang kerja):** di bawah **Tetapan → Ruang kerja → Integrasi → Control Center Connect**, pilih **Gunakan aplikasi saya sendiri**, klik **Terapkan**, kemudian isi kad **Aplikasi Google Calendar**. Perhatikan bahawa **Gunakan aplikasi saya sendiri** turut menukar carian GitHub, Linear dan GIF bagi ruang kerja itu juga.
 
-## Rakam terus daripada acara kalendar
-
-Jika anda telah [menyambungkan kalendar](/ms-MY/manual-pengguna/panduan-cara/sambungkan-kalendar/), anda boleh melangkau permulaan manual. Ini hanya tersedia pada desktop.
-
-1. Buka acara itu dari **Kalendar**.
-2. Klik **Sertai dan rakam**. Acara tanpa pautan panggilan memaparkan **Rakam mesyuarat** sebagai gantinya.
-
-Control Center membuka pautan panggilan dalam pelayar anda, memulakan rakaman dan memautkannya ke acara. Pemberitahuan **Mesyuarat akan bermula tidak lama lagi** menawarkan tindakan **Sertai mesyuarat** dan **Sertai dan rakam** yang sama.
+</details>
 
 ## Panduan berkaitan
 
-- [Sambungkan Google Calendar](/ms-MY/manual-pengguna/panduan-cara/sambungkan-kalendar/)
-- [Wakilkan kerja kepada ejen](/ms-MY/manual-pengguna/panduan-cara/wakilkan-tiket/)
+- [Tiket dan projek](/ms-MY/manual-pengguna/panduan-cara/urus-tiket/)
+- [Peti masuk, pemberitahuan, dan suapan berita](/ms-MY/manual-pengguna/panduan-cara/triage-peti-masuk/)
+- [Hoskan Control Center Connect](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-connect/)
 
 ## Konsep berkaitan
 
-- [Mesyuarat dan transkripsi](/ms-MY/manual-pengguna/konsep/mesyuarat/)
+- [Mesyuarat dan kalendar](/ms-MY/manual-pengguna/konsep/mesyuarat/)

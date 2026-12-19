@@ -1,13 +1,13 @@
 ---
 title: 簡介
-description: Control Center 是多代理軟件開發的駕駛艙。
+description: Control Center 將 AI 代理、程式碼審查、工單、文件與會議匯集於同一個工作區。
 slug: zh-HK/手冊
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center 讓你掌控一隊 AI 編程代理。啟動代理、即時觀察它們工作、審查它們的 PR，並管理程式庫、工作區與整合——無論你用的是原生桌面應用程式、瀏覽器還是手機。
+Control Center 是一個讓你與 AI 代理共同交付工作的工作區。與代理聊天、追蹤工單、撰寫文件、錄製會議、審查 pull request，並從桌面、瀏覽器或手機自動化多步驟工作流程。
 
 <div className="docs-start not-content">
   <LinkButton href="/zh-HK/手冊/快速入門/" icon="right-arrow">快速入門</LinkButton>
@@ -16,30 +16,48 @@ Control Center 讓你掌控一隊 AI 編程代理。啟動代理、即時觀察�
 
 ## 你可以做甚麼
 
-- **向代理發訊息**：空間是驅動整隊代理的主要方式。@ 提及代理，它會在自己的程式庫副本中工作，因此多個代理可以並行編寫與審查程式碼，而不會干擾你的檢出副本。
-- **編排大型任務**：給編排器一個目標，一次過核准它提出的全隊計劃，然後由自動產生的[管線](/zh-HK/手冊/概念/管線/)執行
-- **審查並合併 PR**：內建差異檢視器、行內註解與 AI 輔助審查
-- **給代理用完即棄的機器**：[測試機](/zh-HK/手冊/操作指南/使用測試機/)是一部用完即棄的虛擬機（瀏覽器、桌面、手機，或封閉式終端），代理在你即時觀看時操控它，而你隨時可以接手。
-- **自動化工作流程**：以事件或排程觸發的 DAG 管線
-- **管理知識**：工作區範圍的記憶、事實與政策
-- **追蹤工作**：不綁定特定供應商的工單、項目與委派
-- **錄製會議**：在你自己的機器上擷取、轉寫並區分發言人，然後摘要為筆記、行動項目與決定
-- **掌握你的一天**：Google Calendar 同步、回覆邀請、會議提醒與錄製並連結
-- **用手機操作**：[與你的伺服器配對](/zh-HK/手冊/操作指南/配對裝置/)，即可核准代理的請求、追蹤並引導對話、分類工單並審查 PR，並在有事項需要你時收到通知。
-- **從 Slack 驅動代理**：將工作區橋接到聊天應用程式，然後提及機械人、在 Slack 討論串中回覆，或以斜線指令開立工單——經由對外連線進行，因此無需公開端點
-- **整合** GitHub、GitLab、Bitbucket、Linear、Slack 與 Google Calendar，並透過 MCP 讓其他代理存取 Control Center 自身的工具。
+<CardGrid>
+  <LinkCard
+    title="在空間中工作"
+    href="/zh-HK/手冊/操作指南/空間/"
+    description="與隊友和代理就同一主題聊天。程式碼變更會在你程式庫的隔離副本中進行，因此你的本機檔案保持安全。"
+  />
+  <LinkCard
+    title="文件、工單與會議"
+    href="/zh-HK/手冊/操作指南/管理工單/"
+    description="撰寫 Markdown 文件與白板、管理工單、同步 Google 日曆，並以說話人標籤與摘要錄製會議。"
+  />
+  <LinkCard
+    title="審查 pull request"
+    href="/zh-HK/手冊/操作指南/審查並合併-pr/"
+    description="檢視差異、執行 AI 程式碼審查、逐行留言，並無需切換分頁即可合併 GitHub、GitLab 或 Bitbucket 的 PR。"
+  />
+  <LinkCard
+    title="自動化與協調"
+    href="/zh-HK/手冊/操作指南/plan-studio/"
+    description="把大型請求轉為獲批准的計畫、設定長期運行的目標，或運行由事件與排程驅動的管線。"
+  />
+</CardGrid>
 
-## 你不一定要安裝它
+你也可以把一次性虛擬機（**rig**）交給代理，用來即時測試應用程式；透過 **Slack** 驅動代理；在 **手機** 上處理批准；並透過 **MCP** 連接外部工具。
 
-同一個應用程式也可在你的瀏覽器中於 [app.usectrl.dev](https://app.usectrl.dev) 運行。每個用戶端都只是服務於伺服器的薄層呈現，伺服器擁有你的資料並完成工作：桌面版可以替你運行該伺服器，網頁應用程式則連接到你自己運行的伺服器。參見[安裝](/zh-HK/手冊/安裝/#在瀏覽器中使用)與[部署與用戶端](/zh-HK/手冊/概念/部署/)。
+## 依角色開始
 
-## 下一步
+- **剛接觸 Control Center（PM、設計師或其他人）：** 先依循[快速入門](/zh-HK/手冊/快速入門/)，再探索[空間](/zh-HK/手冊/操作指南/空間/)、[文件](/zh-HK/手冊/操作指南/文件/)與[會議](/zh-HK/手冊/操作指南/錄製會議/)。
+- **開發者：** [加入程式庫並搜尋程式碼](/zh-HK/手冊/操作指南/加入程式庫/)、[平行運行代理](/zh-HK/手冊/操作指南/並行代理/)，以及[審查 pull request](/zh-HK/手冊/操作指南/審查並合併-pr/)。
+- **管理員與自架者：** [自架伺服器](/zh-HK/手冊/操作指南/執行無介面伺服器/)、[設定護欄](/zh-HK/手冊/操作指南/設定護欄/)，以及[設定 SSO](/zh-HK/手冊/操作指南/sso-oidc/)。
+
+## 桌面還是瀏覽器？
+
+若想要最簡單的設定，請使用桌面應用程式（它會替你運行伺服器），或在瀏覽器中開啟 [app.usectrl.dev](https://app.usectrl.dev)，並連接到你運行的伺服器。無論哪種方式，你的資料都會留在你的伺服器上。請參見[安裝](/zh-HK/手冊/安裝/)與[架構與部署](/zh-HK/手冊/概念/架構/)。
+
+## 探索手冊
 
 <div className="docs-pathways not-content">
-  <LinkCard title="安裝" href="/zh-HK/手冊/安裝/" description="下載、系統需求，以及伺服器的運行位置。" />
-  <LinkCard title="快速入門" href="/zh-HK/手冊/快速入門/" description="讓代理在你的程式庫上工作，最短而完整的途徑。" />
-  <LinkCard title="教學" href="/zh-HK/手冊/教學/" description="較長的課程，依序進行，由你的第一個工作區開始。" />
-  <LinkCard title="操作指南" href="/zh-HK/手冊/操作指南/" description="一次一項任務的做法：加入程式庫、設定護欄，或配對你的手機。" />
-  <LinkCard title="概念" href="/zh-HK/手冊/概念/" description="產品為何如此運作，由部署與用戶端談起。" />
-  <LinkCard title="參考" href="/zh-HK/手冊/參考/" description="路由、MCP 工具、鍵盤快速鍵與伺服器 CLI 的完整表格。" />
+  <LinkCard title="安裝" href="/zh-HK/手冊/安裝/" description="下載、系統需求，以及首次啟動。" />
+  <LinkCard title="快速入門" href="/zh-HK/手冊/快速入門/" description="在真實程式庫上，五分鐘內運行第一個代理。" />
+  <LinkCard title="教學" href="/zh-HK/手冊/教學/" description="四個簡短的實作課程，依序進行。" />
+  <LinkCard title="操作指南" href="/zh-HK/手冊/操作指南/" description="依工作流程分組的逐步做法。" />
+  <LinkCard title="概念" href="/zh-HK/手冊/概念/" description="Control Center 運作方式的簡短說明。" />
+  <LinkCard title="參考" href="/zh-HK/手冊/參考/" description="指令、工具、設定、快速鍵與術語表。" />
 </div>

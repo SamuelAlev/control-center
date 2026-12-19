@@ -1,52 +1,44 @@
 ---
-title: Koble til en enhet
-description: Koble telefonen din (eller en ekstra nettleser eller skrivebordsapp) til Control Center-serveren din, slik at du kan følge flåten eksternt.
+title: Telefonapp og enhetskobling
+description: Koble telefonen eller en annen klient til med en QR-kode, slå på varsler, og godkjenn handlinger, chat og gjennomgang av PR-er på farten.
 slug: nb-NO/handbok/slik-gjor-du/koble-til-enhet
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Par en telefon, en ekstra nettleser eller en annen skrivebordsapp med serveren din. Se [Fjernstyring og mobil](/nb-NO/handbok/konsepter/fjernstyring/) for hvordan koblingen fungerer og sikkerhetsmodellen dens.
+Koble til telefonen din, en ekstra nettleser eller et annet skrivebord fra **Innstillinger → Deg → Dine enheter** (krever skrivebordsapp eller web-app; en sammenkoblet telefon kan ikke koble til eller tilbakekalle enheter).
 
-## Forutsetninger
+Du trenger ikke installere noe på telefonen: QR-koden åpner web-appen **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) eller din egenhostede `cc-remote`).
 
-- En skrivebords- eller nettklient koblet til serveren din, og et arbeidsområde satt opp. En paret telefon kan ikke pare eller tilbakekalle enheter.
-- Serveren må være tilgjengelig fra enheten du parer. På samme nettverk fungerer dette av seg selv. På lengre avstand bærer reléet trafikken. Hvis panelet svarer **Ikke tilgjengelig** i stedet for en QR-kode eller legitimasjon, må du først publisere en vei: **Del denne serveren** under **Innstillinger → Server → Tilkobling og status**, eller serverens `--public-url` (se [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)).
-- For en telefon: ingenting å installere. QR-koden åpner nettappen **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) som standard, eller din egen kopi fra `cc-remote`-imaget).
+## Koble til en enhet
 
-## Trinn 1: Åpne paringspanelet
+1. Åpne **Innstillinger → Deg → Dine enheter** og klikk **Par en ny klient**.
+2. Skriv inn en etikett (f.eks. `My phone`), velg **Telefon**, **Nettleser** eller **Skrivebordsapp**, og klikk **Par**.
+   - **Telefon:** skann QR-koden (eller kopier lenken). Bekreft **Koble til denne serveren?** etter å ha sjekket fingeravtrykket.
+   - **Nettleser / skrivebord:** åpne lenken, eller lim den inn i **Lim inn en paringslenke** (eller skriv inn enhets-ID og paringsnøkkel).
+3. Hvis panelet viser **Ikke tilgjengelig**, slå på **Del denne serveren** under **Innstillinger → Server → Tilkobling og status**, eller sett `--public-url` på `cc_server`.
 
-Åpne **Innstillinger → Deg → Dine enheter**. Der listes klientene som er paret med kontoen din på denne serveren.
-
-## Trinn 2: Par en ny klient
-
-Klikk **Par en ny klient** i sidehodet, gi den et navn (f.eks. «Min telefon»),
-velg typen — **Nettleser**, **Skrivebordsapp** eller **Telefon** — og klikk
-**Par**.
-
-- For en **telefon** vises en QR-kode. Skann den med telefonens kamera, eller kopier lenken og åpne den i en hvilken som helst nettleser. Den peker Remote-appen mot serveren din og inneholder legitimasjonen.
-- For en **nettleser** eller **skrivebordsapp** kopierer du i stedet den viste lenken (eller enhets-id-en og paringsnøkkelen) inn i den nye klienten. Åpne lenken i en nettleser, eller lim den inn i **Lim inn en paringslenke** i skrivebordsappen.
-
-Telefonen spør **Koble til denne serveren?** før den lagrer noe. Sjekk serverens fingeravtrykk mot en pålitelig kilde før du bekrefter.
-
-:::caution[En skannet QR-kode gir umiddelbar tilgang]
-Det finnes ingen godkjenningssteg: en utstedt enhet er aktiv fra det øyeblikket den opprettes. Behandle QR-koden og paringsnøkkelen som et passord, og tilbakekall alt du ikke mente å dele ut.
+:::caution[Behandle paringslenker som passord]
+En skannet QR gir tilgang med en gang uten ekstra godkjenning. Legitimasjon utløper etter **30 dager**. Bruk **Gi nytt navn** eller **Tilbakekall** (avbryter aktive økter innen sekunder) under **Innstillinger → Deg → Dine enheter**.
 :::
 
-For å bruke telefonen herfra og videre, se [Bruk Control Center på telefonen](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/).
+## Bruk telefonappen (Remote)
 
-## Administrer parede enheter
+Legg siden til på telefonens **hjemskjerm** fra nettleserens meny (kreves på iOS/iPadOS for varsler). Telefonen bytter arbeidsområder uavhengig av skrivebordet og har ingen terminaler, editorer eller rig.
 
-Fra **Innstillinger → Deg → Dine enheter** kan du **Gi nytt navn** til en enhet, eller **Tilbakekalle** en du ikke lenger stoler på, for eksempel en tapt telefon. Tilbakekalling fjerner den aktive økten innen få sekunder og kan ikke angres. Par enheten på nytt for å gjenopprette den.
+Nederste faner: **Innboks**, **Saker**, **Chat**, **PR-er**, **Kalender** og **Nyheter**.
 
-Legitimasjon utløper 30 dager etter at den er utstedt, enten den er laget her eller med `cc_server pair`. Par på nytt for å utstede en ny.
+- **Slå på varsler:** trykk innstillingsikonet → **Bakgrunnsvarsler → Aktiver varsler**, og velg kategorier (**Agenter**, **Meldinger**, **Saker**, **Pull requests**, **Kalender**, **Maskiner**). Bruk **Pause varsler på denne enheten** for å dempe midlertidig. Varsler utelater meldingstekst og krever HTTPS.
+- **Innboks:** svar på kort merket **Godkjenning kreves** (**Godkjenn**, **Nekt** eller **Godkjenn i 8 timer**), svar på kort merket **Spørsmål til deg**, løs blokkerte legitimasjoner, og gå til PR-er.
+- **Chat:** les og start samtaler, send vedlegg, legg i kø, endre rekkefølge, rediger og styr meldinger (**Styr nå**), og kontroller kjøringer (**Stopp kjøring**, **Pause ved neste tur**, **Fortsett**, **Fremdrift og kontekst**).
+- **Saker og PR-er:** opprett, oppdater og tildel saker; les PR-differ, legg igjen innebygde kommentarer, svar i tråder, godkjenn eller be om endringer, og slå sammen.
+- **Innstillingsmenyen:** åpner også **Planer** (godkjenn hele eller utvalgte steg), **Overvåkede mål** (start **Repeat**-tidsplaner), **Tidsplaner**, **Tillatelser og revisjon**, **Tilkoblinger og legitimasjon**, og **Koble fra denne enheten**.
 
 ## Relaterte guider
 
-- [Bruk Control Center på telefonen](/nb-NO/handbok/slik-gjor-du/bruk-telefonen/)
-- [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/): gjør serveren tilgjengelig i utgangspunktet
-- [Koble til en ekstern server](/nb-NO/handbok/slik-gjor-du/koble-til-ekstern-server/): pek en full klient mot den
+- [Driv en server og flåtearbeidere selv](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)
+- [Innboks, varsler og nyhetsstrøm](/nb-NO/handbok/slik-gjor-du/prioriter-innboks/)
 
 ## Relaterte konsepter
 
-- [Fjernstyring og mobil](/nb-NO/handbok/konsepter/fjernstyring/)
-- [Drift og klienter](/nb-NO/handbok/konsepter/drift/)
+- [Mobil, chatbroer og fjerntilgang](/nb-NO/handbok/konsepter/fjernstyring/)
+- [Arkitektur og utrulling](/nb-NO/handbok/konsepter/arkitektur/)

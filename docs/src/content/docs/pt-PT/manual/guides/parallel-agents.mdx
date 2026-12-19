@@ -1,68 +1,71 @@
 ---
-title: Executar agentes em paralelo
-description: Despachar vários agentes ao mesmo tempo e evitar que o trabalho deles colida.
+title: Executar agentes em paralelo e em conjunto
+description: Evite colisões de ficheiros com espaços separados, deixe os agentes perguntarem e delegarem entre si, ou dirija trabalhadores em segundo plano com /vibe.
 slug: pt-PT/manual/guias/agentes-em-paralelo
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## A unidade de isolamento é o espaço, não o agente
+Como cada espaço recebe a sua própria cópia isolada e o seu próprio branch dos seus repositórios, **o espaço é a unidade de isolamento**, e não o agente.
 
-Cada espaço recebe a sua própria cópia copy-on-write dos respetivos repositórios, no seu próprio branch.
+- **Espaços diferentes** = checkouts e branches separados (seguro para edições em paralelo).
+- **Mesmo espaço** = checkout e branch partilhados (bom para colaborar, por exemplo, um edita enquanto outro revê; escritas simultâneas no mesmo ficheiro sobrepõem-se umas às outras).
 
-- Dois agentes em **espaços diferentes** trabalham em checkouts diferentes, em branches diferentes.
-- Dois agentes no **mesmo espaço** trabalham no mesmo checkout, no mesmo branch. Podem escrever os mesmos ficheiros ao mesmo tempo.
+## Escolher o padrão certo
 
-A regra que daí decorre: **um espaço por tarefa em paralelo.**
+| Objetivo | Utilize |
+| --- | --- |
+| Tarefas de programação independentes ao mesmo tempo | **Espaços separados**, um por tarefa |
+| Dois agentes a discutir ou a editar + rever uma alteração | **Um espaço**, mencionando ambos com `@` |
+| Um agente a dirigir várias subtarefas em paralelo | **Modo vibe** (`/vibe`) |
+| Fluxo de trabalho fixo em paralelo (por exemplo, revisão de PR) | Um [pipeline](/pt-PT/manual/guias/criar-pipeline/) ou uma [orquestração](/pt-PT/manual/guias/plan-studio/) |
 
-## Executar tarefas em paralelo — espaços separados
+Acompanhe tudo o que está em execução no espaço de trabalho em **Observabilidade → Ao vivo**, onde pode inspecionar as transcrições e parar execuções individuais.
 
-1. Abra um espaço com o agente A e envie-lhe uma tarefa.
-2. Abra um segundo espaço com o agente B e envie-lhe uma tarefa diferente.
+### Evitar conflitos de merge
 
-## Trabalhar em conjunto num espaço — várias menções
+Atribua a cada agente um módulo ou âmbito de ficheiros distinto e verifique primeiro as dependências com o [grafo de código](/pt-PT/manual/guias/adicionar-repos/#pesquisar-código-com-o-grafo-de-código). As colisões entre espaços aparecem como conflitos de merge normais do Git ao fazer merge do segundo PR.
 
-Num único espaço, mencione com @ mais do que um agente:
+## Agentes a perguntar e a delegar entre si
 
+Os agentes não precisam de consultar periodicamente nem de ficar parados à espera de colegas. Quando um agente precisa de ajuda, chama:
+
+- **`ask_agent`:** aguarda uma resposta (predefinição 600 s, máximo 1.800 s) ou executa **em segundo plano**. Quando terminar (ou falhar/expirar após 24 h), quem pergunta desperta uma vez com o resultado.
+- **`consult_agent`:** adiciona ao espaço o especialista mais adequado pelas competências e envia-lhe uma instrução de tarefa.
+- **`request_peer_review`:** pede uma segunda opinião sobre uma conclusão de revisão.
+- **`send_to_agent`:** envia uma mensagem unidirecional.
+- **`delegate_task`:** cria um ticket filho acompanhado, atribuído a outro agente, e desperta quem delegou quando este ficar resolvido.
+- **`agent_activity`:** inspeciona o que outro agente está a fazer sem o despertar.
+
+Veja e cancele as perguntas pendentes na secção **Geral → Perguntas** da conversa (**Cancelar pergunta** impede que quem perguntou seja despertado; não interrompe a execução de quem respondeu).
+
+**Limites impostos pelo servidor:**
+
+| Limite | Valor |
+| --- | --- |
+| Profundidade máxima da cadeia de perguntas/delegações | 3 |
+| Perguntas pendentes por agente que pergunta / por agente de destino | 10 / 20 |
+| Mensagens entre qualquer par de agentes | 10 por minuto |
+
+A delegação também bloqueia ciclos e nunca concede mais autonomia ou orçamento do que o agente delegante detém.
+
+## Dirigir trabalhadores em segundo plano (`/vibe`)
+
+No **modo vibe** (apenas com o adaptador integrado), o agente da conversa torna-se um **diretor** com ferramentas de apenas leitura e cinco verbos de trabalhador. Ele escreve as instruções e verifica os ficheiros alterados, enquanto até **8 trabalhadores em segundo plano** fazem a edição.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Ambos os agentes são despachados em paralelo e transmitem para o mesmo espaço, etiquetados pelo remetente. Como partilham o checkout do espaço, use isto para colaboração — um a escrever, outro a ler, ou dois agentes a raciocinar sobre a mesma árvore —, e não para duas edições independentes.
-
-## Fazer fan-out a partir de um pipeline
-
-O pipeline `pr_review` integrado é o exemplo incluído de um fan-out: vários nós revisores são executados em simultâneo a partir de um único disparador, e um nó **Consolidate (join)** reúne as respetivas constatações num único relatório. Execute-o a partir do ecrã de pipelines e cada revisor é despachado em paralelo. Consulte [Criar um pipeline](/pt-PT/manual/guias/criar-pipeline/) para desenhar o seu próprio.
-
-:::caution[Atribuir um ticket não despacha nada]
-Atribuir um ticket a um agente regista a propriedade. A única exceção é um ticket atribuído a uma _equipa_, que acorda o líder dessa equipa.
-:::
-
-## Acompanhar a execução
-
-**Observabilidade → Ao vivo** mostra os agentes do espaço de trabalho à medida que são executados, com o que cada um está a fazer, os respetivos tokens e custo, e um controlo para o parar.
-
-## Lidar com conflitos
-
-Entre espaços, cada espaço está no seu próprio branch, pelo que uma colisão surge como um conflito de merge normal do Git quando fizer merge da segunda pull request.
-
-Dentro de um espaço não há fronteira de branch nem bloqueio: os agentes estão a escrever os mesmos ficheiros em direto, e o perdedor é simplesmente sobrescrito.
-
-Para reduzir colisões de qualquer das formas:
-
-- Dê a cada agente um âmbito distinto — ficheiros diferentes, módulos diferentes.
-- Use o grafo de código para verificar o que uma alteração toca antes de despachar. Consulte [Pesquisar código com o grafo de código](/pt-PT/manual/guias/pesquisar-codigo/).
-
-Cada agente em execução gasta tokens do modelo próprios, e um turno interativo normal não tem limite de gastos. Consulte [Gerir custos](/pt-PT/manual/guias/gerir-custos/).
+Os trabalhadores começam sem histórico da conversa, por isso as boas instruções indicam os ficheiros e comandos exatos e o que significa «concluído». Os trabalhadores terminam quando a execução termina e seguem as mesmas barreiras de proteção e pedidos de aprovação. Para passos sequenciais que dependam uns dos outros, use antes um [pipeline](/pt-PT/manual/guias/criar-pipeline/) ou o [Estúdio de planos](/pt-PT/manual/guias/plan-studio/).
 
 ## Guias relacionados
 
-- [Criar e configurar um agente](/pt-PT/manual/guias/criar-agente/)
-- [Formar uma equipa de agentes](/pt-PT/manual/guias/formar-equipa/)
-- [Gerir custos](/pt-PT/manual/guias/gerir-custos/)
-- [Ler a observabilidade](/pt-PT/manual/guias/observabilidade/)
-- [Adicionar repos a um espaço de trabalho](/pt-PT/manual/guias/adicionar-repos/)
+- [Espaços e conversas](/pt-PT/manual/guias/espacos/)
+- [Criar e configurar agentes](/pt-PT/manual/guias/criar-agente/)
+- [Programações e despertares por eventos](/pt-PT/manual/guias/programacoes-despertares/)
+- [Custos, observabilidade e diagnósticos](/pt-PT/manual/guias/gerir-custos/)
 
 ## Conceitos relacionados
 
-- [Ciclo de vida do despacho de agentes](/pt-PT/manual/conceitos/ciclo-de-vida-do-despacho/)
-- [Sandbox e segurança](/pt-PT/manual/conceitos/sandbox-e-seguranca/)
+- [Como funcionam os agentes](/pt-PT/manual/conceitos/modelo-de-agentes/)
+- [Tickets, pipelines e orquestração](/pt-PT/manual/conceitos/tickets/)

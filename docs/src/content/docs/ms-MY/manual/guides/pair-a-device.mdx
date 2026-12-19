@@ -1,52 +1,44 @@
 ---
-title: Gandingkan peranti
-description: Gandingkan telefon anda (atau pelayar atau desktop kedua) dengan pelayan Control Center anda supaya anda boleh mengikuti armada dari jauh.
+title: Apl telefon dan pemasangan peranti
+description: Pasangkan telefon atau klien lain dengan kod QR, dayakan makluman, dan luluskan tindakan, sembang, serta semak PR semasa dalam perjalanan.
 slug: ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Gandingkan telefon, pelayar kedua atau aplikasi desktop lain dengan pelayan anda. Lihat [Kawalan jauh dan mudah alih](/ms-MY/manual-pengguna/konsep/kawalan-jauh/) untuk cara pautan ini berfungsi dan model keselamatannya.
+Pasangkan telefon anda, penyemak imbas kedua, atau desktop lain dari **Tetapan → Anda → Peranti anda** (apl desktop atau web diperlukan; telefon yang dipasangkan tidak boleh memasangkan atau membatalkan peranti).
 
-## Prasyarat
+Tiada apa-apa perlu dipasang pada telefon anda: kod QR membuka apl web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) atau `cc-remote` yang dihoskan sendiri).
 
-- Klien desktop atau web yang bersambung ke pelayan anda dan ruang kerja yang telah disediakan. Telefon yang sudah digandingkan tidak boleh menggandingkan atau menarik balik peranti.
-- Pelayan boleh dicapai dari peranti yang anda gandingkan. Dalam rangkaian yang sama, ia berfungsi begitu sahaja; dari tempat yang lebih jauh, geganti membawa trafik tersebut. Jika panel menunjukkan **Tidak boleh dicapai** dan bukan kod QR atau kelayakan, terbitkan laluan dahulu: **Kongsi pelayan ini** di **Tetapan → Pelayan → Sambungan & status**, atau `--public-url` pelayan (lihat [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)).
-- Untuk telefon: tiada apa-apa untuk dipasang. Kod QR tersebut membuka aplikasi web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) secara lalai, atau salinan anda sendiri daripada imej `cc-remote`).
+## Pasangkan peranti
 
-## Langkah 1: Buka panel penggandingan
+1. Buka **Tetapan → Anda → Peranti anda** dan klik **Pasangkan klien baharu**.
+2. Masukkan label (cth. `My phone`), pilih **Telefon**, **Penyemak imbas web**, atau **Apl desktop**, dan klik **Pasangkan**.
+   - **Telefon:** imbas kod QR (atau salin pautan). Sahkan **Sambung ke pelayan ini?** selepas menyemak cap jari.
+   - **Penyemak imbas / desktop:** buka pautan atau tampalnya ke dalam **Tampal pautan pasangan** (atau masukkan ID peranti + kunci pasangan).
+3. Jika panel memaparkan **Tidak boleh dicapai**, dayakan **Kongsi pelayan ini** di bawah **Tetapan → Pelayan → Sambungan & status** atau tetapkan `--public-url` pada `cc_server`.
 
-Buka **Tetapan → Anda → Peranti anda**. Ia menyenaraikan klien yang digandingkan dengan akaun anda pada pelayan ini.
-
-## Langkah 2: Gandingkan klien baharu
-
-Klik **Pasangkan klien baharu** dalam pengepala halaman, berikannya label (cth.
-"Telefon saya"), pilih jenisnya — **Penyemak imbas web**, **Apl desktop**, atau
-**Telefon** — dan klik **Pasangkan**.
-
-- Untuk **telefon**, kod QR akan muncul. Imbasnya dengan kamera telefon, atau salin pautan itu dan buka dalam mana-mana pelayar. Ia mengarahkan aplikasi Remote ke pelayan anda dan membawa kelayakan tersebut.
-- Untuk **pelayar** atau **desktop**, salin pautan yang dipaparkan (atau id peranti dan kunci penggandingan) ke dalam klien baharu itu. Buka pautan itu dalam pelayar, atau tampalkannya ke dalam **Tampal pautan pasangan** pada aplikasi desktop.
-
-Telefon meminta **Sambung ke pelayan ini?** sebelum ia menyimpan apa-apa. Semak cap jari pelayan dengan sumber yang dipercayai sebelum anda mengesahkan.
-
-:::caution[Kod QR yang diimbas memberikan akses serta-merta]
-Tiada langkah kelulusan: peranti yang dijana aktif sebaik sahaja ia dicipta. Anggap kod QR dan kunci penggandingan seperti kata laluan, dan tarik balik apa-apa yang tidak anda maksudkan untuk diserahkan.
+:::caution[Layan pautan pasangan seperti kata laluan]
+Kod QR yang diimbas memberikan akses serta-merta tanpa kelulusan tambahan. Bukti kelayakan tamat tempoh selepas **30 hari**. Gunakan **Namakan semula** atau **Tarik balik** (menggugurkan sesi aktif dalam beberapa saat) di bawah **Tetapan → Anda → Peranti anda**.
 :::
 
-Untuk menggunakan telefon dari sini, lihat [Gunakan Control Center pada telefon anda](/ms-MY/manual-pengguna/panduan-cara/guna-telefon/).
+## Gunakan apl telefon (Remote)
 
-## Urus peranti yang berganding
+Tambahkan halaman ke **skrin utama** telefon anda dari menu penyemak imbas (diperlukan pada iOS/iPadOS untuk pemberitahuan). Telefon menukar ruang kerja secara bebas daripada desktop anda dan tiada terminal, editor atau stesen.
 
-Dari **Tetapan → Anda → Peranti anda**, anda boleh **Namakan semula** peranti atau **Tarik balik** yang tidak lagi anda percayai, seperti telefon yang hilang. Menarik balik akan menggugurkan sesi langsungnya dalam beberapa saat dan tidak boleh dibatalkan; gandingkan peranti itu semula untuk memulihkannya.
+Tab bawah: **Peti masuk**, **Tiket**, **Sembang**, **PR**, **Kalendar**, dan **Berita**.
 
-Kelayakan tamat tempoh 30 hari selepas dikeluarkan, sama ada dijana di sini atau dengan `cc_server pair`. Gandingkan semula untuk mengeluarkan yang baharu.
+- **Hidupkan pemberitahuan:** ketik ikon tetapan → **Pemberitahuan latar belakang → Dayakan pemberitahuan**, kemudian pilih kategori (**Ejen**, **Mesej**, **Tiket**, **Pull request**, **Kalendar**, **Mesin**). Gunakan **Jeda makluman pada peranti ini** untuk senyapkan buat sementara. Makluman tidak menyertakan teks mesej dan memerlukan HTTPS.
+- **Peti masuk:** jawab kad **Kelulusan diperlukan** (**Luluskan**, **Tolak**, atau **Luluskan selama 8 jam**), balas kad **Soalan untuk anda**, betulkan bukti kelayakan yang disekat, dan lompat ke PR.
+- **Sembang:** baca dan mulakan perbualan, hantar lampiran, beratur, susun semula, sunting dan kemudi mesej (**Kemudi sekarang**), dan kawal larian (**Henti larian**, **Jeda pada giliran seterusnya**, **Sambung**, **Kemajuan dan konteks**).
+- **Tiket & PR:** cipta, kemas kini dan tetapkan tiket; baca diff PR, tinggalkan ulasan sebaris, balas benang, luluskan atau minta perubahan, dan gabungkan.
+- **Menu tetapan:** turut membuka **Rancangan** (luluskan keseluruhan atau langkah terpilih), **Matlamat diselia** (mulakan jadual **Ulang**), **Jadual**, **Kebenaran dan audit**, **Sambungan dan bukti kelayakan**, dan **Putuskan sambungan peranti ini**.
 
 ## Panduan berkaitan
 
-- [Gunakan Control Center pada telefon anda](/ms-MY/manual-pengguna/panduan-cara/guna-telefon/)
-- [Jalankan pelayan tanpa kepala](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/): pastikan pelayan boleh dicapai terlebih dahulu
-- [Sambung ke pelayan jauh](/ms-MY/manual-pengguna/panduan-cara/sambung-ke-pelayan-jauh/): arahkan klien penuh kepadanya
+- [Hoskan sendiri pelayan dan pekerja armada](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/)
+- [Peti masuk, pemberitahuan, dan suapan berita](/ms-MY/manual-pengguna/panduan-cara/triage-peti-masuk/)
 
 ## Konsep berkaitan
 
-- [Kawalan jauh dan mudah alih](/ms-MY/manual-pengguna/konsep/kawalan-jauh/)
-- [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/)
+- [Mudah alih, jambatan sembang, dan akses jauh](/ms-MY/manual-pengguna/konsep/kawalan-jauh/)
+- [Seni bina dan pengerahan](/ms-MY/manual-pengguna/konsep/seni-bina/)

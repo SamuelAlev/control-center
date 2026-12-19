@@ -1,154 +1,75 @@
 ---
-title: Gérer les adaptateurs et les modèles
-description: Connectez des fournisseurs de modèles, choisissez le modèle sur lequel un agent s’exécute et vérifiez quelles CLI d’exécuteur d’agents se trouvent sur l’hôte du serveur.
+title: Fournisseurs de modèles et adaptateurs
+description: Connectez des fournisseurs de LLM, basculez entre l’adaptateur intégré et Claude Code, faites tourner les comptes et réglez le contexte des outils et la mise en cache des prompts.
 slug: fr-FR/manuel/guides/adaptateurs
-sourceHash: 39a738351067c186b5f212dcf6e87cb88d5dc689
+sourceHash: 9e2edf27f729653e64289cf402b532a1330ca724
 ---
 
-Tout ce qui suit tient sur une seule page : **Paramètres → Serveur → Fournisseurs de modèles**.
+Toute la configuration des exécuteurs et des fournisseurs se trouve dans **Paramètres → Serveur → Fournisseurs de modèles**. Les identifiants sont globaux au serveur (partagés entre espaces de travail) et la détection sonde toujours le `PATH` de l’**hôte du serveur**.
 
-## Qu’est-ce qu’un adaptateur ?
+## Adaptateurs et fournisseurs
 
-Un adaptateur est l’_exécuteur_ qui exécute un tour d’agent. Il en existe deux :
+Il existe deux **adaptateurs** (exécuteurs d’agents) :
 
-| Adaptateur                | CLI      | Transport                                                     |
-| ------------------------- | -------- | --------------------------------------------------- |
-| Control Center (built-in) | aucun    | Boucle d’agent en processus, qui communique avec les fournisseurs via HTTP |
-| Claude Code               | `claude` | `claude -p --output-format stream-json`                       |
+| Adaptateur | CLI | Idéal pour |
+| --- | --- | --- |
+| **Control Center (built-in)** | Aucune (s’exécute dans le serveur) | Application complète des modes, pause/reprise, mode code, tous les fournisseurs |
+| **Claude Code** | `claude` (`npm install -g @anthropic-ai/claude-code`) | Utilisation d’un abonnement Claude Pro/Max ou d’une configuration existante de la CLI Claude |
 
-Cursor, Codex, Anthropic, OpenAI et les autres sont des **fournisseurs** de l’adaptateur intégré, et non des CLI distinctes. Ce que vous _pouvez_ ajouter, c’est un autre fournisseur — tout point de terminaison compatible avec OpenAI ou Anthropic.
-
-:::note[La détection sonde le serveur, pas votre machine]
-La carte **Exécuteurs détectés** liste ce que `cc_server` a trouvé dans le `PATH` de l’_hôte du serveur_. Installez la CLI sur la machine qui exécute `cc_server`.
-:::
+Anthropic, OpenAI, Codex, Cursor, Kimi Code, Gemini et d’autres sont des **fournisseurs** branchés sur l’adaptateur intégré.
 
 ## Connecter un fournisseur de modèles
 
-L’adaptateur intégré a besoin d’au moins un fournisseur connecté avant de pouvoir s’exécuter.
+Sous **Fournisseurs et modèles**, cliquez sur une ligne de fournisseur pour vous connecter :
 
-1. Allez dans **Paramètres → Serveur → Fournisseurs de modèles**
-2. Faites défiler jusqu’à **Fournisseurs et modèles**
-3. Trouvez votre fournisseur et connectez-le :
+- **Connexion OAuth / navigateur :** Kimi Code (code d’appareil ; forfait à tarif fixe), ou OpenAI, Codex (ChatGPT Plus/Pro) et Cursor (OAuth ou clé API).
+- **Clé API :** Anthropic (clé API uniquement ; utilisez Claude Code pour Pro/Max), OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (API Kimi).
+- **Fournisseur personnalisé (Ollama, LM Studio, vLLM, privé) :** sous **Fournisseurs personnalisés → Ajouter un fournisseur**, saisissez un nom, un type d’API (compatible OpenAI ou Anthropic), une URL de base (par ex. `http://localhost:11434/v1`) et une clé API facultative.
 
-| Fournisseur                                                                                              | Comment se connecter                                                                                                          |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic                                                                                                | Clé API. Un abonnement Claude Pro/Max n’est pas une connexion à l’API Anthropic — utilisez l’adaptateur Claude Code pour ce forfait |
-| OpenAI, Codex, Cursor                                                                                    | Connexion OAuth dans le navigateur ou clé API. Codex est ChatGPT Plus/Pro via le backend Codex Responses, et non un processus CLI lancé |
-| Kimi Code                                                                                                | OAuth dans le navigateur uniquement — un flux par code d’appareil. C’est un forfait à tarif fixe, donc aucun prix par jeton    |
-| OpenRouter, Google Gemini, DeepSeek, Mistral, xAI, z.ai, z.ai GLM Coding Plan, Moonshot (Kimi API)       | Clé API                                                                                                                       |
+Pour restreindre un fournisseur à un espace de travail, désactivez son interrupteur **autoriser**.
 
-Vérification : le badge de la ligne passe à « connecté » et, en la dépliant,
-elle liste les modèles que ce fournisseur sert, chacun avec son prix par million
-de jetons et sa fenêtre de contexte.
+Attribuez un adaptateur et un modèle par agent sous **Paramètres → Espace de travail → Agents**. Les prix et les fenêtres de contexte proviennent de [models.dev](https://models.dev) (les modèles non répertoriés s’exécutent quand même, à prix inconnu). Les agents des nouveaux espaces de travail démarrent sans configuration et utilisent le modèle Anthropic par défaut intégré jusqu’à leur configuration.
 
-Les identifiants des fournisseurs sont **globaux à l’hôte** : une seule connexion dessert chaque espace de travail de l’installation. Pour en remplacer un, déconnectez-vous ou supprimez la clé sur sa ligne, puis connectez-vous à nouveau.
+## Rotation entre plusieurs comptes
 
-### Ajouter un fournisseur personnalisé
+Ajoutez des connexions supplémentaires avec **Ajouter un compte** (sous **Comptes Claude Code**) ou **Ajouter un autre compte** (fournisseurs OAuth). Dès que deux comptes ou plus existent, choisissez une stratégie de **Rotation** :
 
-Servez-vous-en pour Ollama, LM Studio, vLLM ou un déploiement privé.
+- **Épinglé :** on démarre toujours sur le premier ; les autres servent de secours.
+- **Tour à tour :** avance à chaque envoi.
+- **Un à la fois :** épuiser un compte avant de passer au suivant.
 
-1. Dans **Fournisseurs et modèles**, sous **Fournisseurs personnalisés**, appuyez
-   sur **Ajouter un fournisseur**
-2. Renseignez un **nom**, choisissez le **type d’API** (compatible OpenAI ou
-   compatible Anthropic) et indiquez l’**URL de base** (par exemple
-   `http://localhost:11434/v1`)
-3. Ajoutez une **clé API** si le point de terminaison en exige une, puis appuyez
-   sur **Ajouter un fournisseur**
+Les comptes épuisés affichent **hors quota jusqu’à** la réinitialisation et sont ignorés automatiquement. Remplacez la rotation par agent dans son onglet **Comptes** (**Revenir aux comptes de l'espace de travail** rétablit l’héritage).
 
-## Choisir un modèle pour un agent
+### Comptes Claude Code et compactage
 
-1. Allez dans **Paramètres → Espace de travail → Agents** et sélectionnez l’agent
-2. Dans l’onglet **Paramètres**, choisissez l’**adaptateur**
-3. Choisissez le **modèle** dans la liste déroulante à côté
+Control Center crée des répertoires de configuration isolés pour chaque compte Claude Code et affiche la commande `claude auth login` à exécuter sur le serveur. Sous **Compaction**, définissez **Compacter automatiquement après** (seuil de jetons) et **Compacter les conversations inactives** pour compacter avant l’expiration des caches de prompts.
 
-Pour l’adaptateur intégré, la liste déroulante affiche les modèles de chaque fournisseur connecté ; une liste vide signifie donc qu’aucun fournisseur n’est encore connecté. Les prix et les fenêtres de contexte viennent de [models.dev](https://models.dev) ; un modèle absent de ce site fonctionne tout de même, avec un prix inconnu.
-
-:::note[Un agent sans adaptateur s’exécute sur la boucle intégrée]
-Les agents qu’un nouvel espace de travail amorce n’ont ni adaptateur ni modèle. Ils s’exécutent sur **Control Center (built-in)** avec le modèle par défaut d’Anthropic, et échouent donc avec `No credential for provider "anthropic"` tant que vous ne connectez pas Anthropic ou ne définissez pas leur adaptateur et leur modèle. L’intégration applique l’exécuteur choisi à chaque agent existant à ce moment-là ; les espaces de travail créés plus tard démarrent sans valeur définie.
+:::note[Champs locaux uniquement]
+Les **Arguments supplémentaires** et les **Variables d'environnement** propres à chaque adaptateur restent sur votre appareil et ne sont pas envoyés aux exécutions du serveur. Placez plutôt vos identifiants dans **Fournisseurs de modèles**.
 :::
 
-## Alterner entre plusieurs comptes
+### Synthétiseur de contenu
 
-Rattachez plusieurs comptes à un exécuteur, et Control Center passe au suivant lorsqu’un compte épuise son quota ou que sa connexion échoue.
+L’agent **Synthétiseur de contenu** intégré rédige les titres des conversations, les réponses `/btw`, les documents `/handoff` et les entretiens `/goal`. Donnez-lui un modèle petit et rapide, modifiez sa personnalité pour ajuster le ton et la longueur, ou supprimez-le pour désactiver ces fonctions.
 
-1. Ajoutez les comptes. Pour Claude Code, appuyez sur **Ajouter un compte** sous **Comptes Claude Code** sur l’exécuteur Claude Code, une fois par connexion. Pour un fournisseur dont vous vous connectez dans le navigateur, appuyez sur **Ajouter un autre compte** sur sa ligne
-2. Avec deux comptes ou plus, une commande **Rotation** apparaît sous eux, avec une ligne par compte. Tant que vous ne modifiez rien, chaque compte est utilisé, dans l’ordre affiché. Décochez un compte pour l’exclure, classez les autres avec **Monter** et **Descendre**, puis choisissez :
+## Ajuster le contexte des outils et le cache de prompts
 
-| Rotation | Effet |
-| ----------------- | ----------------------------------------------------------------------------- |
-| **Épinglé** | Démarre toujours sur le premier compte. Les autres restent en secours si celui-ci échoue |
-| **Tour à tour** | Répartit les exécutions entre les comptes, en passant au suivant à chaque lancement |
-| **Un par un** | Épuise le premier compte avant de toucher au suivant |
+Pour comprendre pourquoi les agents ne chargent qu’un sous-ensemble d’outils par requête, consultez [Contexte des outils et mode code](/fr-FR/manuel/concepts/mode-code/).
 
-Il s’agit de la rotation de l’espace de travail. Pour donner à un agent la sienne, ouvrez l’agent dans **Paramètres → Espace de travail → Agents** et utilisez son onglet **Comptes** ; il hérite des comptes de l’espace de travail tant que vous ne modifiez rien, et **Revenir aux comptes de l'espace de travail** rétablit cet héritage.
-
-Un compte qui épuise son quota affiche **Quota épuisé jusqu’à** suivi d’une heure, et il est ignoré jusqu’à cette heure. Les titres, les réponses `/btw` et les entretiens `/goal` utilisent les mêmes comptes que l’agent qui les écrit.
-
-## Personnaliser les titres et les résumés
-
-L’agent **Content synthesizer** rédige le texte que Control Center génère autour d’une conversation : son titre, les réponses de `/btw`, les documents `/handoff` et l’entretien d’objectif de `/goal`. Il exécute à chaque fois une complétion sans outils, sur son propre adaptateur et modèle ; donnez-lui donc un petit modèle rapide.
-
-Modifiez sa **persona** dans **Paramètres → Espace de travail → Agents** pour changer la façon dont ce texte est rédigé : longueur des titres, langue, ton et exemples suivis. Le format de réponse que chaque fonctionnalité analyse (un titre sur une ligne, les sections de l’objectif) est fixe et appliqué après votre persona. Supprimez l’agent pour désactiver ces fonctionnalités ; il n’est pas recréé automatiquement.
-
-## Installer une CLI d’exécuteur
-
-L’adaptateur intégré ne nécessite aucune installation. Pour Claude Code,
-installez sa CLI **sur l’hôte du serveur** avec le gestionnaire de paquets propre
-à cet outil, par exemple :
-
-```bash
-npm install -g @anthropic-ai/claude-code
-```
-
-Appuyez ensuite sur **Actualiser** en haut de la page. Chaque ligne détectée
-affiche la version et le chemin résolus.
-
-Les connexions Claude Code sont listées sous **Comptes Claude Code** sur l’exécuteur Claude Code. Control Center crée le répertoire de configuration de chaque compte sur le serveur et vous donne la commande `claude auth login` à exécuter là-bas ; il ne se connecte jamais à votre place.
-
-Sous **Compaction** sur le même exécuteur, **Compacter automatiquement après** fixe le nombre de jetons à partir duquel Claude Code compacte une conversation (vide utilise la valeur par défaut de Claude Code). **Compacter les conversations inactives** compacte une longue conversation juste avant l’expiration de son cache de prompt, ce qui réduit le coût du retour ; chaque compaction consomme votre forfait.
-
-:::caution[Les arguments supplémentaires et les variables d’environnement restent sur cet appareil]
-Chaque ligne d’adaptateur propose un champ **Arguments supplémentaires** et une boîte de dialogue **Variables d'environnement**. Ces valeurs sont stockées sur votre appareil et ne parviennent jamais au serveur, de sorte que les exécutions ne les utilisent pas. Mettez plutôt les clés de fournisseur sur la page Fournisseurs de modèles.
-:::
-
-## Restreindre les fournisseurs qu’un espace de travail peut utiliser
-
-1. Dans **Fournisseurs et modèles**, désactivez l’interrupteur **Autoriser** d’une
-   ligne de fournisseur
-
-Ses modèles disparaissent du catalogue de l’espace de travail actif. Réactiver l’interrupteur l’autorise à nouveau.
-
-## Dépannage
-
-### Un exécuteur apparaît comme introuvable
-
-- Vérifiez que la CLI se trouve dans le `PATH` de l’**hôte du serveur**, et pas
-  seulement dans le vôtre
-- Une application de bureau lancée par l’interface graphique démarre son serveur
-  avec un `PATH` minimal ; une CLI installée dans un chemin réservé au shell peut
-  lui être invisible
-- Appuyez sur **Actualiser** après l’installation
-
-### La liste déroulante des modèles est vide
-
-- L’adaptateur est celui intégré et aucun fournisseur n’est connecté —
-  connectez-en un dans **Fournisseurs et modèles**
-- Ou bien le fournisseur est connecté, mais refusé par l’interrupteur de
-  gouvernance de cet espace de travail
-
-### Un modèle s’exécute, mais le prix s’affiche comme inconnu
-
-La liste de modèles en direct contient l’identifiant ; le prix et le contexte
-proviennent de models.dev. Un modèle tout nouveau, ou issu d’un fournisseur
-personnalisé, n’a pas encore de fiche au catalogue.
+- **Inspecter le prompt :** cliquez sur l’indicateur d’utilisation du contexte dans l’en-tête d’une conversation → **Voir plus** (ou exécutez `/context`). Vérifiez **Définitions d’outils** / **MCP et outils dynamiques** (ensemble direct) et **Outils chargés à la demande** (index différé ; vide si `--tool-deferral=off`).
+- **Corriger les mauvais choix d’outils :** ouvrez le journal d’exécution (**Agents → Journaux → Afficher**) et recherchez `[harness] loaded N deferred tool(s)` :
+  - *Rien dans le journal, et l’agent a dit que l’outil manquait :* problème de prompt — dites-lui de chercher l’outil.
+  - *Recherche journalisée, rien chargé :* défaut de récupération — ajoutez des mots-clés synonymes plus riches à la description de l’outil MCP.
+  - *Mauvais outil choisi :* les descriptions se ressemblent trop — fusionnez-les ou différenciez-les clairement.
+- **Maintenir des taux de succès du cache élevés :** consultez **Observabilité → Insights → Taux de cache**. Évitez de changer de modèle ou d’effort de raisonnement en cours de conversation, compactez en profondeur plutôt que fréquemment, et gardez les horodatages hors des instructions statiques.
 
 ## Guides connexes
 
-- [Créer et configurer un agent](/fr-FR/manuel/guides/creer-agent/)
-- [Diagnostiquer un agent](/fr-FR/manuel/guides/diagnostiquer-agent/)
-- [Gérer les coûts](/fr-FR/manuel/guides/gerer-couts/)
+- [Créer et configurer des agents](/fr-FR/manuel/guides/creer-agent/)
+- [Coûts, observabilité et diagnostics](/fr-FR/manuel/guides/gerer-couts/)
+- [Connecter les clients et serveurs MCP](/fr-FR/manuel/guides/serveur-mcp/)
 
 ## Concepts connexes
 
-- [Le modèle d’agent](/fr-FR/manuel/concepts/modele-agent/)
-- [Cycle de vie du lancement d’un agent](/fr-FR/manuel/concepts/cycle-de-vie-du-lancement/)
+- [Comment fonctionnent les agents](/fr-FR/manuel/concepts/modele-agent/)
+- [Contexte d’outils et mode code](/fr-FR/manuel/concepts/mode-code/)

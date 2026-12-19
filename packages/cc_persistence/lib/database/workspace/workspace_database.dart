@@ -197,6 +197,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
 part 'workspace_database.g.dart';
+part 'workspace_canvas_format.dart';
 part 'workspace_pipeline_rename.dart';
 
 /// One workspace's DB (`<dataDir>/<workspaceId>/workspace.db`).
@@ -499,7 +500,10 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
   /// Bump it whenever the declared schema changes (a table class, an index,
   /// a constraint): the version differing is what makes an existing file
   /// converge on its next open. There are no migration steps to write.
-  static const int currentSchemaVersion = 55;
+  static const int currentSchemaVersion = 56;
+
+  /// The first schema whose canvas documents are JSON Canvas.
+  static const int jsonCanvasSchemaVersion = 56;
 
   /// `PRAGMA application_id` of a workspace database: "CCWS".
   static const int fileApplicationId = 0x43435753;
@@ -659,6 +663,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
     await _migratePermissionsToRebac();
     await _giveReviewDraftsTheirOwner();
     await _renamePipelineTemplatesToPipelines();
+    await _removeBoardsOfTheFormerFormat();
   }
 
   /// Gives the review drafts of a file that kept one draft per pull request,

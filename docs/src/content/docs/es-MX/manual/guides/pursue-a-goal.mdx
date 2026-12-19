@@ -1,127 +1,71 @@
 ---
-title: Perseguir un objetivo
-description: Dale a un agente un objetivo en el que siga trabajando a lo largo de varias ejecuciones y reinicios, define qué significa terminado y decide cuándo está terminado.
+title: Objetivos de larga duración
+description: Dale a un agente un objetivo que persigue a lo largo de ejecuciones acotadas y reinicios hasta que las verificaciones y una revisión confirmen que está terminado.
 slug: es-MX/manual/guias/perseguir-un-objetivo
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-Un objetivo es un trabajo en el que un agente sigue hasta que se cumpla lo que significa terminado. El agente trabaja en **segmentos**: ejecuciones acotadas que el servidor inicia una tras otra, a través de reinicios, hasta que el objetivo se verifica, una persona lo cierra o alcanza un límite. El agente no puede cerrar un objetivo diciendo que terminó.
+Un **objetivo** es trabajo que un agente sigue persiguiendo a lo largo de ejecuciones acotadas (**segmentos**) y reinicios del servidor, hasta que las verificaciones y una revisión confirmen que está terminado, una persona lo cierre o se alcance un límite. Un agente no puede cerrar un objetivo solo afirmando que ya terminó.
 
 ## Iniciar un objetivo
 
-Escribe `/goal` y el objetivo en el redactor de una conversación:
+Escribe `/goal` en el compositor de una conversación (`/goal` solo abre una entrevista guiada):
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Escribir `/goal` con texto primero abre la entrevista del objetivo. Cada paso se puede omitir.
-
 | Opción | Significado |
 | --- | --- |
-| `--budget <dollars>` | Lo máximo que puede gastar el objetivo en total. 50 dólares por defecto |
-| `--max <N>` | El número máximo de segmentos que puede tomar el objetivo. Sin límite por defecto |
-| `--days <N>` | Una fecha límite, dentro de tantos días desde ahora |
-| `--check "<command>"` | Un comando que debe aprobarse antes de que el objetivo pueda terminar, ejecutado en el worktree. Repite para más, como máximo 5 |
-| `--checker <agent>` | Otro agente que revisa la afirmación de que el objetivo está terminado, por nombre o id |
-| `--fresh` | Empieza cada segmento sin el historial de la conversación, solo desde el objetivo y sus notas |
-| `--unattended wait` or `--unattended assume` | Qué pasa con las preguntas del agente cuando nadie responde (consulta [Cuando nadie responde](#cuando-nadie-responde)) |
+| `--budget <dollars>` | Límite total de gasto (por defecto `$50`) |
+| `--max <N>` | Máximo de segmentos (por defecto, sin límite) |
+| `--days <N>` | Fecha límite en días desde ahora |
+| `--check "<cmd>"` | Comando que debe aprobarse antes de terminar (máximo 5; se ejecuta en el sandbox del worktree) |
+| `--checker <agent>` | Agente independiente que revisa la afirmación de que terminó (nombre o id) |
+| `--fresh` | Inicia cada segmento solo desde las notas del objetivo, sin historial de chat |
+| `--unattended wait` \| `assume` | Si se pausa ante preguntas sin respuesta o se asume tras 10 min |
 
-- Se rechazan una opción desconocida, una opción repetida, un valor incorrecto y más de 5 comprobaciones. Tu borrador se queda, y la línea de arriba indica el motivo.
-- Un agente persigue un objetivo a la vez en un espacio de trabajo. Un segundo `/goal` para el mismo agente se rechaza mientras el primero esté activo.
+Solo puede haber un objetivo activo por agente y por espacio de trabajo. Puedes incluir secciones estructuradas (`## Success criteria` hasta 12, `## Boundaries`, `## Stop conditions` y `## Checks`, hasta 5, con 300 s por defecto y 1,800 s como máximo, o `environment task <name>`).
 
-### Qué significa terminado
+## Cómo avanza un objetivo y cómo termina
 
-El objetivo puede llevar secciones que se convierten en el contrato del objetivo:
+Después de cada segmento, el servidor revisa el progreso:
 
-```text
-/goal make the importer handle files over 2 GB
+- **Hizo progreso:** inicia el siguiente segmento.
+- **Esperando una reactivación configurada** (programación, vigilancia, pregunta o ticket delegado): espera a que se cumpla.
+- **Sin progreso (3 seguidos):** pausa (*Sin progreso en sus últimos segmentos*).
+- **Falló (3 seguidos):** el objetivo falla.
+- **Preguntó a una persona:** pausa (**Necesita a una persona**).
+- **Alcanza un límite de uso del proveedor** (con hora de reinicio dentro de 7 días): pausa sin registrar un fallo y se reanuda 30 s después del reinicio.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+Cuando el agente llama a `complete_goal` con evidencia:
 
-## Boundaries
-- Don't change the public API
+1. **Las verificaciones se ejecutan** dentro de un sandbox (nunca directamente en el host; si no hay sandbox, el objetivo se detiene para una persona).
+2. **Un revisor evalúa** el resultado (el revisor del objetivo, el del espacio o el propio agente; la autorrevisión se marca como **Verificado por sí mismo**). Usar un revisor de otro proveedor evita puntos ciegos.
+3. **Veredicto:** *Hecho* completa el objetivo. *No hecho* devuelve los hallazgos al agente (tras 3 rechazos o un veredicto incierto, el objetivo espera a que tú decidas).
 
-## Stop conditions
-- A migration would drop data
+## Seguimiento, control y reglas sin supervisión
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Sigue el progreso en la tarjeta **Objetivos** del panel **General**, en la pestaña completa **Objetivo** (**Ahora**, **Qué significa terminado**, **Verificación** o **Programaciones y reactivaciones**) o en la **Bandeja de entrada**.
 
-- **Criterios de éxito**: como máximo 12, cada uno de hasta 300 caracteres.
-- **Comprobaciones**: como máximo 5. Una comprobación se ejecuta en el worktree o como una tarea con nombre del [entorno](/es-MX/manual/guias/entornos/) del espacio. Cada una tiene 300 segundos por defecto y 1,800 como máximo.
-
-Un objetivo sin criterios deja que el agente decida cuándo está terminado, y un objetivo sin comprobación depende solo de la revisión.
-
-## Cómo continúa un objetivo
-
-Después de cada segmento, el servidor decide qué sigue según lo que hizo el segmento:
-
-- **Hizo progreso.** Empieza el siguiente segmento.
-- **Espera algo que configuró**: una programación, una vigilancia, una pregunta a otro agente o un ticket delegado. El objetivo espera a ello.
-- **No hizo progreso.** Tras 3 segmentos sin progreso, el objetivo se pausa: **Sin progreso en sus últimos segmentos.**
-- **Falló.** Tras 3 fallos seguidos, el objetivo falla.
-- **Hizo una pregunta a una persona.** El objetivo se mantiene hasta que alguien responda: **Necesita a una persona**.
-
-El objetivo también se detiene en su presupuesto (**Presupuesto agotado**), en su límite de segmentos o en su fecha límite.
-
-## Cuando el agente dice que terminó
-
-El agente afirma que el objetivo está terminado y presenta evidencia para cada criterio. Entonces:
-
-1. **El servidor ejecuta las comprobaciones** en un entorno aislado, nunca directamente en la máquina del servidor. Sin un entorno aislado en el servidor, el objetivo se detiene con **No hay ningún entorno aislado disponible para ejecutar sus comprobaciones.**
-2. **Un revisor analiza el resultado**, cuando todas las comprobaciones pasaron o no hay ninguna. El revisor es el verificador del objetivo; si no hay ninguno, el del espacio; si tampoco, el propio agente del objetivo. Responde que el objetivo está terminado, que no lo está o que no puede determinarlo.
-3. **Terminado**: el objetivo se completa. **No terminado**: el agente recibe los hallazgos del revisor y sigue trabajando. Después de 3 rondas que no están terminadas, o cuando el revisor no puede decidir, el objetivo espera a una persona: **Esperando revisión: dice que está terminado y nada lo confirmó**.
-
-Un verificador de un proveedor distinto al del agente del objetivo es menos probable que comparta sus puntos ciegos. Sin verificador aparte, el agente revisa su propio trabajo, y el objetivo registra **Verificado por sí mismo (sin verificador aparte)**.
-
-## Seguir un objetivo
-
-- **En la conversación**: la tarjeta del objetivo en la sección **Objetivos** del panel **General** muestra la retención, el segmento, el gasto frente al presupuesto, el tiempo restante, qué significa terminado, las comprobaciones y el último veredicto.
-- **La pestaña del objetivo**: abre la tarjeta para ver el objetivo como una pestaña en su espacio, con **Ahora**, **Qué significa terminado**, **Verificación** (la afirmación, cada comprobación con su salida, la revisión por criterio) y **Programaciones y reactivaciones**.
-- **La bandeja de entrada**: aparece ahí un objetivo que espera revisión o que te necesita.
-
-## Cambiar o detener un objetivo
-
-| Acción | Quién puede |
-| --- | --- |
-| **Pausar objetivo**, **Detener objetivo** | Cualquier persona con acceso al espacio |
-| **Reanudar objetivo**, **Subir presupuesto** | Solo la persona que inició el objetivo (un admin del espacio de trabajo, para un objetivo que nadie inició) |
-| **Aprobar finalización** | Cualquier persona con acceso al espacio, mientras el objetivo espera revisión. Un objetivo que inició un pipeline: solo la persona que inició esa ejecución (un admin del espacio de trabajo, cuando nadie lo hizo) |
-
-- **Aprobar finalización** cierra el objetivo como terminado con tu palabra. El objetivo registra **Cerrado por una persona sin una comprobación aprobada**.
-
-## Cuando nadie responde
-
-Cuando un segmento le hace una pregunta a una persona o pide una aprobación y nadie responde, la solicitud espera 72 horas por defecto. Después, una aprobación cuenta como denegada, una pregunta como sin respuesta, y el objetivo se pausa: **Una pregunta o solicitud de aprobación a una persona quedó sin respuesta.** Un admin del espacio de trabajo define el tiempo (de 1 hora a 7 días) en **Ajustes → Espacio de trabajo → Programaciones → Cuando nadie responde**.
-
-Con `--unattended assume`, el agente indica su suposición y sigue después de 10 minutos sin respuesta, cuando sus condiciones de parada lo permiten.
-
-## Límites de uso y reinicios
-
-- **Un límite de uso del proveedor.** Cuando un segmento se detiene en el límite de uso de un proveedor y el proveedor indica cuándo se restablece (dentro de 7 días), el objetivo se pausa sin contar como fallo: **En pausa en el límite de uso · se reanuda** a una hora determinada. Continúa 30 segundos después del restablecimiento.
+- **Pausar / Detener:** cualquier persona con acceso al espacio.
+- **Reanudar / Aumentar presupuesto:** la persona que inició el objetivo (o un administrador del espacio de trabajo, en objetivos sin dueño).
+- **Aprobar la finalización:** cualquier persona con acceso al espacio mientras espera revisión (el solicitante o un administrador en objetivos iniciados por un pipeline). Registra *Cerrado por una persona sin una verificación aprobada*.
+- **Cuando nadie responde:** las ejecuciones iniciadas por el servidor esperan **72 horas** por defecto (el administrador puede definir entre 1h y 7d en **Ajustes → Espacio de trabajo → Programaciones**), y luego se niegan o pausan. Con `--unattended assume`, el agente indica una suposición tras 10 minutos si las condiciones de parada lo permiten.
 
 ## Mejoras después de un objetivo
 
-Después de que un objetivo pasa la verificación, una revisión corta de solo lectura (como máximo 1 dólar) puede proponer mejoras: un dato de memoria, una política, una nota sobre el agente o un cambio a un skill. Escribe `/refine` para pedir la misma revisión del trabajo de la conversación.
+Después de que la verificación pase (o con `/refine`), una revisión breve de solo lectura (máximo `$1`) puede proponer datos de memoria, políticas, notas de agente o ediciones de skills en **Ajustes → Espacio de trabajo → Memoria → Mejoras**. Nada cambia hasta que se acepte (las ediciones de skills y las políticas del espacio requieren un administrador, y las ediciones de skills requieren antes una evaluación).
 
-Las propuestas aparecen en **Ajustes → Espacio de trabajo → Memoria**, en la pestaña **Mejoras**.
+Los objetivos también pueden ejecutarse dentro de pipelines con el paso **Pursue a goal** (`goal.pursue`).
 
-- Una propuesta no cambia nada hasta que alguien la acepta.
-- Un cambio a un skill, o a una política de todo el espacio de trabajo, necesita a un admin del espacio de trabajo (**Decide un admin**).
-- Un cambio de skill necesita antes una evaluación: presiona **Ejecutar evaluación** para compararlo con el skill actual.
+## Guías relacionadas
 
-## En un pipeline
+- [Programaciones y reactivaciones por eventos](/es-MX/manual/guias/programaciones-reactivaciones/)
+- [Skills y memoria del espacio de trabajo](/es-MX/manual/guias/administrar-skills/)
+- [Costos, observabilidad y diagnóstico](/es-MX/manual/guias/administrar-costos/)
 
-Un pipeline puede iniciar un objetivo con el paso **Pursue a goal** (`goal.pursue`). El paso espera hasta que el objetivo termina y transmite su resumen y su veredicto. Consulta [Tipos de pasos de pipeline](/es-MX/manual/referencia/pasos-de-pipeline/).
+## Conceptos relacionados
 
-## Véase también
-
-- [Programaciones y reactivaciones](/es-MX/manual/guias/programaciones-reactivaciones/)
-- [Agentes que trabajan juntos](/es-MX/manual/guias/agentes-juntos/)
-- [Administrar costos](/es-MX/manual/guias/administrar-costos/)
-- [Comandos slash](/es-MX/manual/referencia/comandos-slash/)
+- [Cómo funcionan los agentes](/es-MX/manual/conceptos/modelo-de-agentes/)
+- [Sandboxes y barandillas](/es-MX/manual/conceptos/sandbox-y-seguridad/)

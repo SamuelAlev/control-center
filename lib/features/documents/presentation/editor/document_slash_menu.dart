@@ -117,6 +117,7 @@ class DocumentMarkdownToolbar extends StatelessWidget {
     required this.isSaving,
     this.hasError = false,
     required this.showModeToggle,
+    this.dictation,
   });
 
   /// Active editor mode (`edit`, `split`, `preview`).
@@ -142,6 +143,10 @@ class DocumentMarkdownToolbar extends StatelessWidget {
 
   /// Whether Edit/Split/Preview switcher is interactive (false when read-only).
   final bool showModeToggle;
+
+  /// The editor's microphone button, kept clear of the scrolling format
+  /// group so it never slides out of reach. Null where nothing can be typed.
+  final Widget? dictation;
 
   @override
   Widget build(BuildContext context) {
@@ -208,6 +213,8 @@ class DocumentMarkdownToolbar extends StatelessWidget {
             )
           else
             const Spacer(),
+          // The status reads before the controls, so the record button sits
+          // against the mode toggle and never between a label and its row.
           if (saveStatusLabel case final label?)
             Text(
               label,
@@ -217,6 +224,10 @@ class DocumentMarkdownToolbar extends StatelessWidget {
                     : (isSaving ? t.accent : t.textTertiary),
               ),
             ),
+          if (mode != DocumentEditorViewMode.preview && dictation != null) ...[
+            if (saveStatusLabel != null) const SizedBox(width: AppSpacing.sm),
+            dictation!,
+          ],
           if (showModeToggle) ...[
             const SizedBox(width: AppSpacing.sm),
             CcSegmentedToggle<DocumentEditorViewMode>(

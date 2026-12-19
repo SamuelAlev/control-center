@@ -1,58 +1,30 @@
 ---
 title: Concepts
-description: Comment Control Center fonctionne et pourquoi il est conçu ainsi — les lectures de contexte qui sous-tendent les guides.
+description: Explications brèves et en langage clair sur le fonctionnement de Control Center et les raisons qui le sous-tendent.
 slug: fr-CA/manuel/concepts
-sourceHash: f53a60e3b632662e03680d798cfdc53896076a1d
+sourceHash: 786f19ecb2a96b53d3093533031e70d682e5262b
 ---
 
-Ces pages expliquent **comment Control Center fonctionne et pourquoi**. Lorsque vous voulez accomplir une tâche précise, consultez les [guides pratiques](/fr-CA/manuel/guides/); lorsque vous voulez vérifier un détail, consultez la [référence](/fr-CA/manuel/reference/).
+Ces pages expliquent **comment Control Center fonctionne et pourquoi**. Pour les tâches pas à pas, consultez les [guides pratiques](/fr-CA/manuel/guides/) ; pour les options et tableaux exacts, consultez la [référence](/fr-CA/manuel/reference/).
 
-## Modèle central
+## Idées clés
 
-- [Espaces de travail et isolation](/fr-CA/manuel/concepts/espaces-de-travail/) — la frontière de locataire et pourquoi elle est imposée par la disposition de la base de données plutôt que par la discipline des requêtes
-- [Le modèle d’agent](/fr-CA/manuel/concepts/modele-agent/) : ce qu’est un agent, ses skills et ses permissions, et ce que son adaptateur peut appliquer
-- [Cycle de vie du lancement d’un agent](/fr-CA/manuel/concepts/cycle-de-vie-du-lancement/) : ce qui se passe entre votre message et la fin de l’exécution, et comment l’exécution est consignée
-- [Modes](/fr-CA/manuel/concepts/modes/) — comment `chat`, `plan`, `review` et `orchestrate` modifient ce qu’un agent peut faire
-- [Contexte des outils et cache de prompts](/fr-CA/manuel/concepts/contexte-des-outils/) — pourquoi un agent ne voit qu’un sous-ensemble de ses outils, comment il accède au reste et ce qui garde le cache du fournisseur au chaud
-- [Mode code](/fr-CA/manuel/concepts/mode-code/) — des agents qui écrivent un court script appelant leurs outils, les limites sous lesquelles il tourne et la façon dont le script est confiné et enregistré
-- [Intelligence du code](/fr-CA/manuel/concepts/intelligence-du-code/) — le graphe de code, le serveur de langage, la recherche structurelle et le débogueur
-- [Historique des conversations](/fr-CA/manuel/concepts/historique-des-conversations/) — la persistance, la compaction et le branchement d’une transcription
+- [Espaces de travail et multijoueur](/fr-CA/manuel/concepts/espaces-de-travail/) — bases de données par projet, acteurs égaux, présence en direct face aux données sauvegardées, et prise de contrôle
+- [Comment fonctionnent les agents](/fr-CA/manuel/concepts/modele-agent/) — adaptateurs, cycle de vie de la distribution, modes, compactage et arbres de session
+- [Mémoire et intelligence du code](/fr-CA/manuel/concepts/memoire-et-connaissances/) — faits, politiques, graphe de code, LSP, recherche structurelle et débogage
+- [Réunions et calendrier](/fr-CA/manuel/concepts/reunions/) — capture et transcription locales, étape de résumé dans l’infonuagique, et synchronisation avec Google Agenda
 
-## Sécurité et contrôle
+## Pilotage du travail et qualité
 
-Ce qu’un agent est autorisé à toucher et qui en décide.
+- [Tickets, pipelines et orchestration](/fr-CA/manuel/concepts/tickets/) — tickets miroir et superposés, pipelines DAG et orchestrations approuvées une seule fois
+- [Révision par IA des demandes de tirage](/fr-CA/manuel/concepts/revision-par-ia/) — niveaux de revue, consensus des pairs, cohortes selon le rayon d’impact, et interrogation de `@usectrl` sans webhook
+- [Évaluations et qualité](/fr-CA/manuel/concepts/evaluations-et-qualite/) — suites d’évaluation, campagnes de compétences épinglées et lecture prudente des preuves
+- [Contexte des outils et mode code](/fr-CA/manuel/concepts/mode-code/) — petits ensembles d’outils directs, cache des prompts et scripts `repl` isolés dans un bac à sable
 
-- [Bac à sable et sécurité](/fr-CA/manuel/concepts/bac-a-sable-et-securite/) — ce qui limite réellement une exécution d’agent aujourd’hui
-- [Garde-fous](/fr-CA/manuel/concepts/garde-fous/) — un seul moteur de politiques pour chaque action qui modifie l’état, et comment une règle est résolue
-- [Autorisation](/fr-CA/manuel/concepts/autorisation/) : les rôles, les autorisations de dépôt, le partage, le propriétaire du serveur et la piste de vérification
-- [Rigs et enceintes](/fr-CA/manuel/concepts/rigs/) — pourquoi les agents obtiennent des VM jetables plutôt que votre machine, et ce qu’est réellement la frontière
+## Sécurité, architecture et portée
 
-## Diriger le travail
-
-Transformer une intention en travail qui se réalise.
-
-- [Tickets et délégation](/fr-CA/manuel/concepts/tickets/) — l’unité de travail neutre à l’égard du fournisseur que partage toute la flotte
-- [Pipelines et automatisation](/fr-CA/manuel/concepts/pipelines/) — les flux de travail en DAG, les déclencheurs et les exécutions reprenables
-- [Orchestration](/fr-CA/manuel/concepts/orchestration/) — un objectif, une approbation, un pipeline généré
-- [Révision par IA](/fr-CA/manuel/concepts/revision-par-ia/) — comment une PR devient une PR révisée : espaces de révision, consensus des pairs, axes et le verdict Ship/Hold/Block
-- [Conversations de PR](/fr-CA/manuel/concepts/conversations-de-pr/) — répondre à une mention GitHub ou à l’étiquette `ai-review` depuis la forge elle-même
-- [Mémoire et connaissances](/fr-CA/manuel/concepts/memoire-et-connaissances/) — les faits, les politiques et ce qu’un agent est autorisé à savoir
-- [Évaluations et qualité](/fr-CA/manuel/concepts/evaluations-et-qualite/) : les suites d’évaluation, les campagnes de skills et la façon de lire leurs éléments probants
-
-## Personnes et portée
-
-Travailler avec d’autres personnes et joindre la flotte d’ailleurs.
-
-- [Multijoueur et présence](/fr-CA/manuel/concepts/multijoueur/) — les humains et les agents comme participants à parts égales, et ce qui contrôle l’accès
-- [Ouverture de session unique](/fr-CA/manuel/concepts/sso/) — les connexions SAML et OIDC
-- [Passerelles de clavardage](/fr-CA/manuel/concepts/passerelles-de-clavardage/) — pourquoi la passerelle Slack établit la connexion vers l’extérieur, et ce qui autorise un message provenant du clavardage
-- [Contrôle à distance et mobile](/fr-CA/manuel/concepts/controle-a-distance/) — comment un téléphone joint votre serveur et le modèle de sécurité qui l’entoure
-- [Réunions et transcription](/fr-CA/manuel/concepts/reunions/) : la capture et la transcription sur vos propres machines, et le résumé, la seule étape qui quitte l’hôte
-- [Calendrier et planification](/fr-CA/manuel/concepts/calendrier/) — la synchronisation Google Calendar et les alertes de réunion
-
-## Dans les coulisses
-
-La structure du système lui-même.
-
-- [Architecture](/fr-CA/manuel/concepts/architecture/) : un serveur et des clients légers, l’emplacement de vos données et de vos identifiants, et ce qui quitte le serveur
-- [Déploiement et clients](/fr-CA/manuel/concepts/deploiement/) — comment les clients de bureau, Web et mobile se rapportent à un seul serveur
+- [Bacs à sable et garde-fous](/fr-CA/manuel/concepts/bac-a-sable-et-securite/) — isolation par le système d’exploitation, passerelle de poussée, 18 classes d’action et autonomie
+- [Permissions, rôles et SSO](/fr-CA/manuel/concepts/autorisation/) — rôles, accès aux dépôts, propriétaire du serveur, épinglage SAML/OIDC et pistes d’audit
+- [Rigs (machines jetables)](/fr-CA/manuel/concepts/rigs/) — microVM, sortie réseau refusée par défaut, identifiants délégués par courtier et cycles de vie bornés
+- [Mobile, ponts de discussion et accès à distance](/fr-CA/manuel/concepts/controle-a-distance/) — appairage chiffré de bout en bout, limites du téléphone et ponts Slack sortants
+- [Architecture et déploiement](/fr-CA/manuel/concepts/architecture/) — un seul serveur, clients légers, emplacement des données et ce qui quitte l’hôte

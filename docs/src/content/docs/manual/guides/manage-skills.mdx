@@ -1,143 +1,63 @@
 ---
-title: Install and manage skills
-description: Install and update workspace skills through the scan gate, then compare saved revisions with budgeted skill evaluations.
+title: Skills and workspace memory
+description: Install, scan, and evaluate reusable agent skills, and review or correct the facts, policies, and improvement proposals agents remember.
 ---
 
-Skills live at **Settings → Workspace → Skills**, in two tabs: **Installed**
-(this workspace's skills, including a **New skill** editor) and **Sources**
-(GitHub repositories to install from). Skills you install belong to this
-workspace only.
+**Skills** give agents reusable instructions for specialized tasks. **Memory** stores what agents learn about your workspace as searchable facts, active policies, and working notes.
 
-A source repository is untrusted: its name, description and star count are
-written by whoever owns it. Every install and every save passes the antivirus
-scan before anything reaches disk or an agent prompt. A passing scan is an
-admission check, not proof that a skill is safe or useful. See
-[The agent model](/manual/concepts/agent-model/#skills).
+## Install and manage skills
 
-## Add a skill repository
+Open **Settings → Workspace → Skills** (**Installed** includes **New skill**; **Sources** lists GitHub repositories). Skills are workspace-scoped and every install/save passes a supply-chain scan first (**Passed**, **Warning**, or **Quarantined** — quarantined installs require ticking an explicit override; a passing scan is an admission check, not a guarantee).
 
-1. Open **Settings → Workspace → Skills** and switch to the **Sources** tab.
-2. Press **Add repository**.
-3. Paste a GitHub repository URL, e.g. `https://github.com/anthropics/skills`,
-   and confirm.
+1. On **Sources**, click **Add repository** and paste a GitHub URL (e.g. `https://github.com/anthropics/skills`). Skills are folders containing a `SKILL.md`.
+2. Click a skill card to review its README, **Scan verdict**, and file count, then click **Install** (pins the commit in `skills-lock.json`).
+3. Click **Update** when **Update available** appears (quarantined updates are refused; your current pin stays put).
+4. **Invoke** from any composer with `/skill:<name>` (workspace/agent skill) or `/skill:<repo>:<name>` (repo-scoped skill).
+5. **Uninstall** removes the skill and lock pin. Removing a source repo keeps already-installed skills.
 
-A repository's skills are the directories that contain a `SKILL.md`. If the
-repository shows no skills, no directory in it matches that convention.
-
-## Install a skill
-
-1. Select the repository in the rail and click a skill's card. The detail view
-   shows its README, the **Scan verdict** (**Passed**, **Warning** or
-   **Quarantined**) with the capabilities and findings behind it, and how many
-   files it writes.
-2. Press **Install**.
-3. For a **Quarantined** skill, install stays disabled until you tick
-   **I understand the risk — install anyway**. That override is recorded.
-
-The preview scans the exact files an install would write, so the verdict you
-see is the verdict the install gets. The install pins the skill to the commit
-it came from in `skills-lock.json`. A card marked **Name in use** means a
-different skill already owns that name locally — uninstall that one first.
-
-## Update skills over time
-
-A card shows **Update available** when the repository has moved past the
-commit you pinned. Open the detail view and press **Update**. An update passes
-the same scan; a new version that is quarantined is refused and the version you
-had stays put.
+:::note[Repo-scoped skills]
+Repos can ship skills in `.agents/skills/`, `.agent/skills/`, `.claude/skills/`, `.opencode/skills/`, or `skills/`. Agents automatically load the active repo's skills after passing the same scan (quarantined repo skills are withheld with no override).
+:::
 
 ## Evaluate a skill
 
-1. Open **Settings → Workspace → Skills**, select the installed skill and
-   save any edits. In **Skill evaluation**, check the package hash.
-2. Select **Start evaluation**. Choose a **Task corpus** matching the skill's
-   purpose and an **Adapter**: **Built-in harness** uses a configured provider
-   and tool-capable model; **Claude CLI** uses the default managed Claude
-   account (sign in under **Settings → Server → Model providers → Claude Code
-   accounts** first) and a concrete model identifier.
-3. Choose a **Comparison** from the table below.
-4. Set **Repeats per task** (1–20) and **Budget (US cents)**. For example,
-   `100` means US$1. Select **Start evaluation** to authorize paid provider
-   work.
-5. Follow the campaign in **Observability → Quality**, or return through
-   **Open Quality** in the skill panel.
+Before adopting or updating a skill, measure whether it helps:
 
-| Comparison | Use it to answer |
+1. Open the installed skill (save edits first), check its package hash under **Skill evaluation**, and click **Start evaluation**.
+2. Pick a **Task corpus**, **Adapter** (**Built-in harness** or **Claude CLI**), **Comparison** mode, **Repeats per task** (`1–20`), and **Budget (US cents)**.
+3. Track results in **Observability → Quality**. Click **Cancel run** to stop early or **Copy redacted JSON** to export evidence.
+
+| Comparison | Answers |
 | --- | --- |
-| **Absent vs available** | Does normal discovery and use of this skill improve the result compared with not having it? |
-| **Previous vs current** | Does the update preserve or improve behavior against a previously captured revision? |
-| **Forced load vs absent** | Can the content help when loaded explicitly? This diagnoses loading problems; it does not demonstrate normal discovery. |
-| **Composition** | Does adding the candidate help or conflict with the selected ambient skills? The baseline keeps that same ambient inventory without the candidate. |
+| **Absent vs available** | Does normal discovery of this skill improve results? |
+| **Previous vs current** | Does an edit improve on a previously evaluated revision? |
+| **Forced load vs absent** | Does the content help when explicitly loaded? |
+| **Composition** | Does it help or conflict alongside other ambient skills? |
 
-**Previous vs current** needs a package hash from campaign history. Evaluate
-a revision before replacing it if you want to use it as a baseline;
-arbitrary Git history is not imported.
+On subscription plans, budget is a stopping threshold on API-equivalent usage; API-key providers reserve per-call cost up front. To auto-evaluate future edits (off by default), a workspace admin picks a baseline campaign under **Update policy configuration** and enables **Update evaluations**.
 
-On a Claude or Codex subscription, the budget is a stopping threshold on
-API-equivalent usage, not an invoice limit: a call in flight may exceed it,
-then no further calls start. A small budget can leave the comparison partial.
-API-key providers reserve each call's cost up front and can refuse to start
-when one call needs more than the budget; the error names the model and the
-minimum. Choose a cheaper model or raise the budget.
+## Review and correct workspace memory
 
-Unsaved edits, an unavailable hash and read-only demo mode disable launch.
-The server also checks workspace/repository access, scan quarantine, action
-policy, model support, pricing and execution containment. Resolve a failed
-check rather than bypassing it.
+Open **Settings → Workspace → Memory** (agents write memory; you curate it):
 
-### Read, cancel and export
+- **Facts:** search and filter by type, scope (workspace or repo), **Recent** / **Confidence**, or **Superseded**. Click a fact to **Edit** or **Delete** it.
+- **Policies:** grouped by domain. Use **Deactivate** / **Activate** (only active policies enter prompts), or open one to edit its rule/role or delete it.
+- **Improvements:** review proposals created after a verified goal or `/refine` (facts, policies, agent notes, or skill edits). Click **Accept** or **Reject** (accepting can be **Rolled back** if unchanged since). Skill and workspace-wide policy proposals need a workspace admin; skill edits require **Run evaluation** first.
+- **Knowledge graph:** visual map of domains, topics, facts, and policies; toggle policies directly from the side panel.
 
-Partial, stale and undecided results (**No decision (not enough evidence)**)
-are not recommendations to adopt a revision. Open individual attempts to see skill loads, tool events,
-errors and verifier evidence. **Cancel run** stops queued or active work;
-completed attempts stay and spent usage is not refunded. **Copy redacted JSON**
-copies a bounded evidence export. See
-[Evals and quality](/manual/concepts/evals-and-quality/) for how to read the
-evidence.
+To edit an agent's private working scratchpad, open **Settings → Workspace → Agents → `<agent>` → Memory**.
 
-### Reevaluate after updates
-
-Paid reevaluation is **off by default**. After evaluating the current
-revision, a workspace admin picks a campaign under **Update policy
-configuration** and turns on **Update evaluations**. Each later content change
-then starts a budgeted run with that campaign's settings. Turning it off stops
-future runs; **Cancel run** stops one already started.
-
-## Uninstall a skill, remove a repository
-
-**Uninstall** (on an installed skill's detail view, or delete in the Installed
-tab) removes the skill's directory and its lock pin together.
-
-**Removing a repository** from the rail removes only the catalog: skills you
-installed from it stay installed and still update.
-
-## Invoke a skill
-
-Skills are invoked under their own namespace, so they never collide with
-built-in slash commands (`/plan`, `/goal`, `/loop`, `/compact`):
-
-- `/skill:<name>` — a skill installed in this workspace, or attached to the
-  agent
-- `/skill:<repo>:<name>` — a skill shipped by a repo checked out in this space
-
-## Repo-scoped skills
-
-A checked-out repo can ship skills of its own, in `.agents/skills/`,
-`.agent/skills/`, `.claude/skills/`, `.opencode/skills/` or `skills/`. Those
-are **not** installed through this page. An agent carries only the skills of
-the repo it is currently working in; they swap when it moves. Repo skills pass
-the same scan; a quarantined one is withheld, with no override.
-
-See [Repo-scoped skills](/manual/concepts/agent-model/#repo-scoped-skills) and
-[Slash commands](/manual/reference/slash-commands/).
+:::note[Semantic search]
+Agents call `search_memory` to rank facts by meaning. Install the embedding model under **Settings → Server → Maintenance → Semantic search** *before* agents write memory (earlier facts aren't embedded retroactively).
+:::
 
 ## Related guides
 
-- [Chat with an agent](/manual/guides/chat-with-agent/)
-- [Create and configure an agent](/manual/guides/create-agent/)
-- [Manage workspace memory](/manual/guides/manage-memory/): skill changes agents propose
+- [Create and configure agents](/manual/guides/create-agent/)
+- [Long-running goals](/manual/guides/pursue-a-goal/)
+- [Spaces and conversations](/manual/guides/spaces/)
 
 ## Related concepts
 
-- [The agent model](/manual/concepts/agent-model/)
+- [Memory and code intelligence](/manual/concepts/memory-knowledge/)
 - [Evals and quality](/manual/concepts/evals-and-quality/)

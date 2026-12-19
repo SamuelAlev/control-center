@@ -1,85 +1,78 @@
 ---
-title: Megbeszélés rögzítése és összefoglalása
-description: Vegyen fel egy hívást, kapjon átiratot, és alakítsa jegyzetekké, teendőkké és döntésekké.
+title: Megbeszélések és naptár
+description: Hívások rögzítése helyi átírással és beszélőcímkékkel, a teendők jegyekké alakítása, és a Google Calendar szinkronizálása.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/megbeszeles-rogzitese
-sourceHash: 64936700fdfb6687995701015506f640f405e0ba
+sourceHash: e8417dfa908a8ec66391e746b000a1ebf4199861
 ---
 
-A működését lásd a [Megbeszélések és átírás](/hu-HU/kezikonyv/fogalmak/megbeszelesek/) oldalon.
+Rögzítsen megbeszéléseket közvetlenül a Control Centerben, hogy beszélőcímkékkel ellátott átiratot, strukturált jegyzeteket, teendőket és döntéseket kapjon. Csatlakoztassa a **Google Calendar**-t a menetrendje megtekintéséhez, az RSVP-válaszadáshoz, az események létrehozásához és áthelyezéséhez, valamint az egy kattintással történő csatlakozáshoz és rögzítéshez.
 
-## Mielőtt elkezdené
+## Megbeszélés rögzítése
 
-- **Várja meg a hangmodellt, majd indítsa újra a szervert.** A szerver az első indításkor letölti a kiválasztott hangmodellt, de csak induláskor veszi azt figyelembe. Nélküle a felvétel ezzel hibázik: `Could not start recording on the host: …`. Másik modell kiválasztásához menjen a **Beállítások → Szerver → Hang- és megbeszélésmodellek** helyre; ehhez is újraindítás kell.
-- Az első felvételnél engedélyezze a **mikrofon** hozzáférést, amikor az
-  operációs rendszer kéri.
-- **macOS 14.4+** rendszeren a rendszerhang rögzítéséhez nincs szükség illesztőprogramra, de az operációs rendszer másodszor is kér egy _hangrögzítési_ engedélyt. Ha megtagadja, az indítás ezzel hibázik: `System-audio capture permission denied.` A macOS 14.4 alatti verziókon nincs rendszerhang-rögzítés.
-- **Linux** rendszeren a `parecord` (pulseaudio-utils) vagy a `pw-record` (pipewire) programnak a `PATH`-ban kell lennie. Egyik nélkül az indítás ezzel hibázik: `No system-audio capture tool found`.
+### Az első felvétel előtt
 
-:::caution[Hová kerül a megbeszélés hangja]
-A felvétel és az átírás a szerver gazdagépén fut, de az összefoglaló közönséges ügynökfuttatás: a teljes átirat és a jegyzetei oda kerülnek, bármelyik modellszolgáltatóhoz is, amelyet az összegző ügynök használ. Ha az átiratnak nem szabad elhagynia a gépet, állítsa azt az ügynököt helyi szolgáltatóra.
+- **Beszédmodell:** a szerver az első indításkor letölti a beszédmodellt, és induláskor betölti. Modellt a **Beállítások → Szerver → Hang- és megbeszélésmodellek** alatt választhat (módosítás után indítsa újra).
+- **Operációs rendszer engedélyei:** az első felvételkor engedélyezze a mikrofonhozzáférést. **macOS 14.4+** alatt hagyja jóvá a második *hangrögzítési* kérést a rendszerhang rögzítéséhez. **Linuxon** telepítse a `parecord`-ot (`pulseaudio-utils`) vagy a `pw-record`-ot (`pipewire`).
+
+:::note[Adatvédelem]
+Hangrögzítés és átírás helyben, a szerver gépén fut. Az összefoglaláshoz az átiratot és a jegyzeteit az összefoglaló ügynök modellszolgáltatójának küldi. Ha az átiratnak a gépen kell maradnia, állítsa be az ügynököt úgy, hogy helyi modellt használjon.
 :::
 
-## Felvétel indítása
+### Felvétel és összefoglalás
 
-1. Nyissa meg a **Megbeszélések** elemet az oldalsávban.
-2. Kattintson a **Megbeszélés felvétele** gombra.
+1. Nyissa meg a **Megbeszélések** elemet az oldalsávban, és kattintson a **Megbeszélés felvétele** gombra.
+   - Asztali gépen a rendszerhang automatikusan rögzül. A böngészőben ossza meg a lapot vagy a képernyőt a hanggal együtt (a Safari, a Firefox és a macOS teljes képernyős megosztásai gyakran nem tartalmazzák a rendszerhangot).
+2. Hívás közben vázlatos jegyzeteket írhat az **Az Ön jegyzetei** mezőbe, az összefoglaló formájának alakításához kiválaszthat egy **Sablon**t, használhatja a **Szüneteltetés/Folytatás** gombot, vagy az asztali gépen a **Kiemelés** gombbal kiemelheti a lebegő eszköztárat. Az élő átiratban az **Ön** és a **Mások** címkék jelölik a beszélőket.
+3. Kattintson a **Leállítás és összefoglalás** gombra. A megbeszélés a **Feldolgozás** állapotot mutatja, amíg a beszélőket elkülönítik és összefoglalják, majd **Kész** állapotra vált.
 
-A felvétel azonnal elindul, és rögzíti a mikrofonját és a rendszerhangot, amely a többi résztvevő hangját viszi.
+Ha a **Megbeszélések automatikus észlelése** be van kapcsolva (**Beállítások → Ön → Hang**), az asztali alkalmazás felismeri az aktív naptáresemények vagy a futó hívásalkalmazások (Zoom, Webex) jeleit, felajánlja a **Megbeszélés észlelve → Megbeszélés felvétele** lehetőséget, és rákérdez, ha úgy tűnik, a hívás véget ért.
 
-Böngészőben a rendszerhang egy képernyőmegosztás, amelynek hangot is tartalmaznia kell. Osszon meg egy böngészőlapot (vagy a teljes képernyőt), és a választóban engedélyezze a lap- vagy rendszerhang megosztását. A Safari, a Firefox és a macOS-en a teljes képernyős megosztás gyakran nem tud ilyet adni.
+### Az összefoglaló átnézése
 
-### Hagyja, hogy az alkalmazás felajánlja a felvételt
+Nyissa meg a **Jegyzetek**, **Átirat**, **Teendők** és **Döntések** lapokat, hogy:
 
-Ha a **Megbeszélések automatikus észlelése** be van kapcsolva (ez az alapértelmezés, a **Beállítások → Ön → Hang** alatt), az asztali alkalmazás **Megbeszélések** oldala megjeleníti a **Megbeszélés észlelve** üzenetet, ha a csatlakoztatott naptárában esemény zajlik most, vagy fut egy konferenciaalkalmazás, például a Zoom vagy a Webex. Kattintson a **Megbeszélés felvétele** gombra az indításhoz, vagy az **Elvetés** gombra. Felvétel közben, amint a hívás véget értnek látszik, megkérdezi: „Úgy tűnik, a megbeszélés véget ért. Leállítja a felvételt?”
+- **Beszélők átnevezése** (és hangprofil mentése, hogy a jövőbeli megbeszéléseken automatikusan címkét kapjanak).
+- A **Lejátszás** gombbal hallgathatja meg a hangot, a **Szerkesztés** gombbal szerkesztheti a mezőket, kipipálhatja a teendőket, vagy az **Exportálás** gombra kattintva Markdown-fájlba vagy a vágólapra exportálhat.
+- Kattintson bármelyik teendő **Jegy létrehozása** gombjára, hogy összekapcsolt jegyet hozzon létre, amelyet ügynöknek delegálhat.
+- **Eseményhez kapcsolás**, vagy **Összefoglaló újrafuttatása** (csak asztali gépen, ahogy a feldolgozás alatt álló megbeszélés megszakítása is).
 
-## A megbeszélés alatt
+## Google Calendar csatlakoztatása
 
-- **Vessen fel nyers jegyzeteket** ide: **Az Ön jegyzetei**. Azokat később átadja az összegző ügynöknek, ezért jegyezzen fel mindent, amit az átirat esetleg kihagy.
-- **Válassza ki a jegyzetsablont** a **Sablon** sorban. Ez alakítja a megbeszélés összefoglalóját, és a későbbi újrafuttatás ugyanazt a sablont használja.
-- **Szünet** és **Folytatás**. Szünet alatt a hangot a rendszer figyelmen kívül hagyja.
-- A **Kiemelés** egy kis felvételi eszköztárat lebeg a többi ablak fölé (asztali gépen). Akkor is magától kiemelkedik, ha felvétel közben másik alkalmazásra vált. A felvétel befejezéséhez tartsa lenyomva a leállító gombját.
-- Az élő átirat az Ön szavait **Ön**, a hívás többi résztvevőjének szavait pedig **Mások** címkével jelöli.
+A naptárfiókok egy munkaterülethez és egy taghoz tartoznak, és minden két percben szinkronizálódnak.
 
-:::note[Egy nagyon halk beszélő nem biztos, hogy átíródik]
-A csendküszöb alatt maradó hang kimarad, így egy halk vagy távoli beszélő esetleg nem kap átiratot. Ha a mikrofon csendes marad, miközben mások beszélnek, a képernyő figyelmeztet, hogy a mikrofonja lehet, hogy némítva van.
-:::
+1. Nyissa meg a **Naptár** elemet az oldalsávban, és kattintson a **Naptárfiók hozzáadása** gombra (ugyanez a szakasz a **Beállítások → Ön → Profil → Google Calendar** alatt érhető el).
+2. Kattintson a **Google Calendar csatlakoztatása** gombra, válassza ki a fiókját, és hagyja jóvá a naptárhozzáférést.
+3. Ha a szerver a **Control Center Connect** szolgáltatást használja, írja be a böngészőben megjelenő 8 karakteres kódot (vagy hagyja, hogy a `control-center://` hivatkozás fejezze be). A szerver saját Google-alkalmazásával a párbeszédablak automatikusan bezárul.
 
-## Leállítás és összefoglalás
+Több Google-fiók összevonásához ismételje meg a lépéseket; az egyes naptárakat elrejtheti az oldalsávból.
 
-1. Kattintson a **Leállítás és összefoglalás** gombra.
-2. A megbeszélés megnyílik, **Feldolgozás** jelöléssel, amíg a beszélőket szétválasztják és az összefoglaló készül.
-3. Az összefoglaló elkészültekor magától **Kész** állapotra vált.
+### Események kezelése és rögzítés a Naptárból
 
-## Az összefoglaló átnézése
+- **Foglalás:** húzzon át az idősávos rácson (hét, nap vagy hónap), vagy kattintson a **+** gombra.
+- **Mozgatás / átméretezés:** húzza az eseményt vagy annak alsó szegélyét (csak az Ön által birtokolt vagy szervezett eseményeknél).
+- **RSVP / törlés:** nyisson meg egy eseményt, és kattintson az **Igen / Talán / Nem** gombra, vagy a kuka ikonra.
+- **Csatlakozás és rögzítés (asztali gépen):** nyisson meg egy naptáreseményt (vagy kattintson a **Hamarosan kezdődő megbeszélés** riasztásra), majd kattintson a **Csatlakozás és felvétel** gombra a hívás linkjének megnyitásához, a felvétel indításához és a megbeszélés automatikus összekapcsolásához.
 
-A megbeszélésnek **Jegyzetek**, **Átirat**, **Teendők** és **Döntések** lapjai vannak. Innen a következőket teheti:
+<details>
+<summary>Újracsatlakozás, leválasztás vagy saját Google OAuth-kliens használata</summary>
 
-- **Beszélők átnevezése**: cserélje le a `Person 1` nevet valódi névre, egy sorra vagy az egész megbeszélésre. Kérésre mentse a hangprofilt, és a beszélő a későbbi megbeszéléseken automatikusan ezen a néven szerepel.
-- A **Lejátszás** gombbal indítsa a felvételt a lejátszósávról.
-- **Szerkesztés**: módosítsa a címet, a jegyzeteket, a teendőket és a döntéseket, és pipálja ki a teendőket, ahogy elvégzi őket.
-- **Jegy létrehozása** egy teendőből: ez egy új, hozzárendelés nélküli jegyet hoz létre a teendő címével, és visszahivatkozik rá a sorból. Az ügynökhöz rendelést magából a jegyből végezze (lásd [Munka delegálása ügynököknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-delegalasa/)).
-- **Eseményhez kapcsolás**, hogy a megbeszélést naptáreseményhez csatolja.
-- **Összefoglaló újrafuttatása** új menethez, például a beszélők átnevezése után.
-- **Exportálás** a megbeszélést Markdown formátumban, fájlba vagy a vágólapra.
+Ha a Google visszavonja a hozzáférést, vagy a szerver Google-kliense vagy Connect-kulcsa megváltozik, megjelenik egy **Újracsatlakozás** sáv. Kattintson az **Újracsatlakozás** gombra az újbóli engedélyezéshez. A naptár oldalsávjában a **Leválasztás** gombbal törölheti a szinkronizált eseményeket és a tárolt hitelesítő adatokat.
 
-Az **Összefoglaló újrafuttatása** és a feldolgozás alatt álló megbeszélés leállítása csak asztali gépen érhető el.
+**Saját Google-kliens használata (a szerver tulajdonosa):**
+1. A [Google Cloud Console](https://console.cloud.google.com/apis/credentials) felületén engedélyezze a **Google Calendar API**-t, és állítsa be az OAuth-t a `calendar.events`, `calendar.calendarlist.readonly`, `openid` és `email` hatókörrel (nem ellenőrzött állapotban vegye fel magát tesztfelhasználóként).
+2. Hozzon létre egy **Web application** típusú OAuth-klienst, és másolja ki a pontos átirányítási URI-t a **Beállítások → Szerver → Egyszeri bejelentkezés → Szolgáltatói alkalmazások → Google → Callback URLs** alól (`<server origin>/oauth/google/callback`).
+3. Írja be ide a **Kliens-ID** és a **Kliens titok** értékét, vagy helyezze a `GOOGLE_OAUTH_CLIENT_ID` és `GOOGLE_OAUTH_CLIENT_SECRET` változókat a szerver `.env` fájljába (soha nem a shell környezetében exportálva; Dockerben csatolja a `/app/bin/.env` helyre).
 
-Az asztali alkalmazásban a lejátszás és minden más alkalmazás hangja a **Kimeneti eszköz** mezőben kiválasztott eszközre kerül, a **Beállítások → Ön → Hang** menüpontban.
+**Egy munkaterület saját Google-kliense (munkaterület-adminisztrátor):** a **Beállítások → Munkaterület → Integrációk → Control Center Connect** alatt válassza a **Saját alkalmazások használata** lehetőséget, kattintson az **Alkalmazás** gombra, majd töltse ki a **Google Calendar alkalmazás** kártyát. Vegye figyelembe, hogy a **Saját alkalmazások használata** a GitHubot, a Linear-t és a GIF-keresést is átállítja az adott munkaterületen.
 
-## Felvétel közvetlenül naptáreseményből
-
-Ha már [csatlakoztatta a naptárát](/hu-HU/kezikonyv/gyakorlati-utmutatok/naptar-csatlakoztatasa/), kihagyhatja a kézi indítást. Ez csak asztali környezetben érhető el.
-
-1. Nyissa meg az eseményt a **Naptár** nézetből.
-2. Kattintson a **Csatlakozás és felvétel** gombra. Ha az eseményhez nincs hívási link, helyette a **Megbeszélés felvétele** jelenik meg.
-
-A Control Center megnyitja a hívás linkjét a böngészőben, elindítja a felvételt, és az eseményhez kapcsolja. A **Hamarosan kezdődő megbeszélés** értesítés ugyanazokat a műveleteket kínálja: **Csatlakozás a megbeszéléshez** és **Csatlakozás és felvétel**.
+</details>
 
 ## Kapcsolódó útmutatók
 
-- [Google Calendar csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/naptar-csatlakoztatasa/)
-- [Munka delegálása ügynököknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-delegalasa/)
+- [Jegyek és projektek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese/)
+- [Bejövő üzenetek, értesítések és hírfolyam](/hu-HU/kezikonyv/gyakorlati-utmutatok/beerkezett-uzenetek-triazsolasa/)
+- [Control Center Connect üzemeltetése](/hu-HU/kezikonyv/gyakorlati-utmutatok/connect-szerver-futtatasa/)
 
 ## Kapcsolódó fogalmak
 
-- [Megbeszélések és átírás](/hu-HU/kezikonyv/fogalmak/megbeszelesek/)
+- [Megbeszélések és naptár](/hu-HU/kezikonyv/fogalmak/megbeszelesek/)

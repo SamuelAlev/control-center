@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:cc_domain/features/meetings/domain/value_objects/meeting_live_text.dart';
+
 /// Client-side control channel for a host-run meeting recording.
 ///
 /// A thin client (the web app) captures mic + system audio in the browser,
@@ -31,6 +33,11 @@ abstract interface class MeetingRecordingControlPort {
     required int seq,
     required Uint8List pcm,
   });
+
+  /// What each side of the recording [meetingId] is saying right now, before
+  /// it settles into a segment: pushed several times a second while someone
+  /// speaks, and ended with the recording.
+  Stream<MeetingLiveText> watchLiveText(String meetingId);
 
   /// Stops the recording: the host drains transcription and fires the summary
   /// pipeline. [summaryInstructions] optionally pins the meeting-note template.

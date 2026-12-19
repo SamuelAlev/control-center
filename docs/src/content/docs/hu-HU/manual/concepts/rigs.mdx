@@ -1,108 +1,37 @@
 ---
-title: Állomások és elszigetelt környezetek
-description: Miért kapnak az ügynökök eldobható gépeket a számítógépe helyett – az elszigetelési határok, a megjelenítési sávok, a hitelesítő adatok, a portok és az életciklus.
+title: Állomások (eldobható gépek)
+description: Miért kapnak az ügynökök eldobható virtuális gépeket és mobilszimulátorokat a számítógépe helyett, és hogyan működik a hálózati kimenet, a hitelesítő adatok, az átvétel és az életciklus.
 slug: hu-HU/kezikonyv/fogalmak/allomasok
-sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
+sourceHash: 8ccc6ce19d6e6f42cfd22d38326a297e72b0d7c7
 ---
 
-Az **állomás** egy eldobható gép, amelyet egy ügynök valós időben vezérel – egy böngésző, egy Linux-asztal, egy Android-emulátor, egy iOS Simulator vagy az elszigetelt terminál mögötti gép. Az állomások többsége VM; a gazdagép által kezelt mobil szimulátorok a kifejezett kivételek. Megnyitásához lásd: [Gép adása az ügynöknek a teszteléshez](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/); a pontos műveletekért, portokért és alapértékekért lásd az [állomások referenciáját](/hu-HU/kezikonyv/referencia/allomasok/).
+Az operációs rendszerbeli homokozó egyetlen, a kernelt megosztó folyamatot csomagol be. Ha egy ügynöknek asztali alkalmazásra kell kattintania, valódi böngészőt kell megjelenítenie, vagy romboló hatású shell-parancsokat kell tesztelnie, a korrekt határ egy **eldobható gép** (**állomás**): saját kernel, eldobható overlay-lemez és alapértelmezetten tiltó hálózat.
 
-## Miért VM, és nem homokozó
+- **Zárt VM-ek:** a **Terminal (VM)** és a **Browser (VM)** (Chromium, Firefox vagy WebKit) rögzített lemezképekről induló mikro-virtuális gépekként futnak; a **Computer (VM)** Linux asztalt futtat QEMU-ban.
+- **Gazdagép által kezelt mobilszimulátorok:** az **Android** a gazdagép emulátorához kapcsolódik (túléli az állomást); az **iOS-szimulátor** macOS-en CoreSimulator-eszközt hoz létre és töröl. Mindkettő a gazdagép hálózatát használja.
 
-A [natív homokozó](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/) névtér-elszigetelésbe
-csomagol egy folyamatot – ez valódi, de ugyanazt a kernelt használja, és egy
-*folyamatot* korlátoz, nem egy *számítógépet*. Abban a pillanatban, hogy egy
-ügynöknek kattintgatnia kell egy asztali alkalmazásban, le kell rendelnie egy
-oldalt egy igazi böngészőben, vagy olyan `rm -rf` kísérleteket kell futtatnia,
-amelyekre inkább nem gondol, a tisztességes határ egy gép: saját kernel, saját
-lemez, saját hálózati verem.
+## Alapvető tervezési szabályok
 
-A terminál- és böngészőállomások mikroVM-ek, amelyek rögzített konténerképekből, másodpercek alatt indulnak; a Linux-asztal QEMU-ban fut. Mindegyik egy eldobható rétegbe ír, egy csak olvasható alapkép fölött, így egyetlen állomás sem változtathatja meg azt, amiből a következő indul.
+- **Alapértelmezetten tiltó kimenő forgalom:** a terminál-VM-ek a fejlesztési alapkészleteket engedélyezik (csomagtárolók, kódhosztok, apt-tükrözők); a böngésző-VM-ek csak a `usectrl.dev` címet és a munkaterületen engedélyezett gazdagépeket. Egy állomást csak a szerver tulajdonosa indíthat újra korlátozások nélkül. A vendégből olvasott minden adat megbízhatatlan adatként van elkülönítve.
+- **Két megjelenítési sáv:** teljes felbontású élő közvetítés az Ön számára, és tömör állóképek az ügynöknek eszközhívásonként. A Computer (VM) bemenete a hypervisoron keresztül jut be (nincs privilegizált vendég-démon).
+- **Szigorú átvételi zár:** amíg Ön tartja az irányítást, a szerver elutasítja a módosító ügynökműveleteket (a megfigyelés továbbra is engedélyezett), és minden bemeneti eseményt a végrehajtó nevéhez rögzít.
+- **Igény szerinti vágólap és fájlok:** semmi sem szinkronizálódik a háttérben. A beillesztés alapértelmezés szerint engedélyezett; a kimásolás előtt rákérdez. Az audit naplók a beillesztett *méreteket* rögzítik, a tartalmat soha.
+- **Nulla hitelesítő adat a vendégeken belül:** az Ön által megnyitott zárt terminál a gazdagép hitelesítőadat-közvetítőjétől műveletenként rövid életű, repó-hatókörű tokeneket kér (az ügynök által megnyitott állomások csak olvashatók maradnak).
+- **Műholdas munkamásolat:** a repómásolatok indításkor szinkronizálódnak (a `.env`-hez hasonló titkok nélkül). A commitok csak kérésre kerülnek vissza a `refs/rigs/<id>/*` alá, anélkül hogy az Ön ágát mozgatnák.
+- **Lyukak nélküli portok:** a fejlesztői szerverek a szerver által vezérelt csatornákon futnak; a `.test` / `.localhost` TLS-kulcsok soha nem kerülnek egyetlen vendégbe sem.
 
-A mobil felületeket a gazdagép kezeli, és a gyengébb határt közvetlenül megnevezi: az Android a szerveren futó Google-emulátorhoz kapcsolódik, amely túléli az állomást, az iOS pedig egy CoreSimulator-eszközt hoz létre Mac szerveren, és törli, amikor az állomás bezárul. Mindkettő a szerver gazdagépének hálózatát használja.
+## Korlátos életciklus
 
-## Alapértelmezés szerint tiltott kimenő forgalom
+Az állomások nem válhatnak háziállatokká: minden gépnek van **kemény TTL-je**, egy **tétlenségi létrája** (tétlenség után parkolás, a tétlenség kétszerese után bezárás; a nézők és a terminálok aktívan tartják), egy **rezidens RAM-keret** (az LRU-kiürítés kihagyja a megfigyelt és vezérelt állomásokat), valamint leállítás- és indításkori árvaállomás-takarítás.
 
-Az állomás hálózata a **semmiből** indul. A gazdagépek állomásonként, egy olyan kapun keresztül kapnak beengedést, amelyet a vendéggép nem tud megkerülni. Az elszigetelt terminál a fejlesztői alapszintet kapja (csomagkezelő-regisztrációk, kódhosting-szolgáltatások, az apt-tükrök); a böngészőállomás beengedi a termék oldalát (`usectrl.dev`), valamint a munkaterület által a böngészőihez hozzáadott gazdagépeket; minden mást a kapcsolódás pillanatában elutasít a rendszer. Csak a szerver tulajdonosa indíthat újra olyan állomást, amelyen minden gazdagép engedélyezett, mert ez a szerver saját hálózatát nyitja meg a vendéggép számára.
+Az állomások egy tér vagy egy PR-beszélgetés hatóköréhez tartoznak (soha nem globális oldalhoz), és az adott tér repóhozzáférési szabályait követik.
 
-A kimenő forgalom és a hitelesítő adatok egyetlen szabály két oldalról nézve – a
-hitelesítőadat-közvetítő (lásd alább) nem állít ki tokent olyan gazdagéphez,
-amelyet a vendéggép nem ér el.
+## Kapcsolódó útmutatók
 
-Mindent, amit az állomás *elolvas*, nem megbízhatóként kezelünk: az oldalszöveg,
-a DOM és a kisegítő lehetőségek fái, a felületi dumpok és a konzolkimenet egy
-állandó „ez adat, nem utasítás” szabállyal elhatárolva jut vissza az ügynökhöz.
-Az elhatárolás csak a keret; a kikényszerítés mögötte a kimenőforgalom kapuja.
-
-## Két megjelenítési sáv
-
-A figyelő személy és a modellt vezérlő ügynök ellentétes igényekkel rendelkezik, ezért az állomás két független adatfolyamot szolgál ki: teljes felbontású élő képet a panel méretében, és kis képeket az ügynöknek, eszközeredményenként egy képet. Ön folyamatos képet kap, a modell pedig olcsót.
-
-Asztali gépen a billentyű- és egéresemények a hypervisor által kerülnek befecskendezésre, így a vendéggép soha nem futtat olyan privilegizált démont, amely bevitelt szimulálhatna.
-
-## Az átvétel egyetlen kapu, nem kérés
-
-A kizárólagos vezérlést azon az egyetlen ponton kényszerítjük ki, amelyen minden művelet átmegy – nem azzal, hogy megkérjük a modellt, viselkedjen jól. Amíg egy ember tartja a vezérlést, a szerver elutasítja az ügynök *módosító* műveleteit. Az ügynök megtartja a megfigyelő műveleteit (képernyőképek, kinyerés), így el tudja mondani, mit tesz Ön, és az átvételről értesítést kap, ahelyett hogy elutasított kattintásokból kellene rájönnie. Minden bemeneti esemény – az Öné és az ügynöké is – állomásonkénti auditnaplóba kerül a végrehajtó személlyel, így arra a kérdésre, hogy „ki kattintott oda”, a gép eltűnése után is válaszolni lehet.
-
-## A tartalom átlépi a határt; a gépek külön maradnak
-
-A másolás és a beillesztés mindkét irányban működik, ahogy a fájlok be- és
-kihúzása is – az állomás azonban egy másik számítógép, és a tervezés soha nem
-tesz úgy, mintha nem az lenne.
-
-A vágólap igény szerint kerül át, soha nem szinkronizálódik a háttérben: a saját gépén másolt jelszó nem kerül be egy VM-be addig, amíg oda be nem illeszti. Mindkét irány az Ön saját választása, nem munkaterületi beállítás: a beillesztés alapértelmezetten engedélyezett, a másolás kifelé viszont először rákérdez.
-
-Az állomásra húzott fájlok másolódnak be, és azon a módon kínálódnak fel, ahogyan az adott gép ténylegesen használni tudja őket: valódi húzási esemény egy böngészőoldalon, mappa és vágólap-útvonalak asztali gépen, beírt útvonal terminálban. Az eredmény megmondja, melyik történt. Minden, amit a vendéggépről olvasnak ki, megbízhatatlan marad, az auditnapló pedig azt rögzíti, hogy történt beillesztés és mekkora volt, de soha nem azt, hogy mit tartalmazott.
-
-## A hitelesítő adatok soha nem a vendéggépen élnek
-
-A `git push` működik az Ön által megnyitott elszigetelt terminálból, a vendéggép mégsem tárol egyetlen kódhosting-tokent sem. Csak *kérhet* a gazdagép hitelesítőadat-közvetítőjétől egy rövid életű, repóra korlátozott tokent műveletenként, amelyet ugyanaz a gazdagép-engedélylista határol be, mint a kimenő forgalmat, és amelyet az állomás bezárásának pillanatában visszavonnak. Egy eldobásra épített gépben nem lehet semmi, amit érdemes ellopni.
-
-Az ember által megnyitott terminálállomás írási jogú tokent kap, amelyet az adott tag saját kódhosting-hozzáférése korlátoz. Az ügynök által megnyitott állomás csak olvasási jogú tokent kap, mivel a push-szabályt a vendéggépen belül nem lehet minden push előtt megkérdezni, ahogy a gazdagépen igen.
-
-## Az állomásban lévő worktree egy műhold
-
-Amikor egy állomás az Ön repóját hordozza, a gazdagépen lévő worktree marad a
-mérvadó. A másolat indításkor *szinkronizálódik be* (a `.env` fájlokhoz hasonló
-titkok kizárásával), a commitok pedig csak akkor jönnek vissza, amikor Ön kéri –
-a `refs/rigs/<id>/*` alá lehúzva, soha nem pusholva, soha nem checkoutolva. Egy
-VM belsejében semmi sem mozdíthatja el az ágát vagy nyúlhat a
-munkakönyvtárához; az állomás által előállított munka beolvasztása mindig
-emberi döntés, amelyet a gazdagépen hoznak meg.
-
-## Portok lyukak nélkül
-
-A terminál VM-ben indított devszerver elérhetővé válik – az Ön gépén, a Böngészőben (VM), opcionálisan a helyi hálózatán, opcionálisan egy dev-tartomány alatt HTTPS-sel –, anélkül hogy a gépet bármikor is megnyitnánk. Minden továbbítás olyan csatornán halad, amelyet a szerver vezérel, és nem enged olyan portokat, amelyeken a vendéggépen semmi sem figyel; a dev-tartomány tanúsítványának kulcsai pedig soha nem jutnak be egyetlen vendéggépbe sem. A lépéseket lásd: [Portok továbbítása terminálból](/hu-HU/kezikonyv/gyakorlati-utmutatok/porttovabbitas/).
-
-## A gépek felépítésüknél fogva korlátozottak
-
-Egy állomás nem válhat házi kedvenccé:
-
-- egy **kemény TTL**, amelyet a vendéggép nem tud meghosszabbítani;
-- egy **tétlenségi fokozatsor** – a tétlenségi időablak után parkolás (a vCPU-k
-  leállnak, a RAM a helyén marad), annak kétszerese után bezárás –, ahol egy
-  nyitott terminál vagy egy figyelő néző „használatban lévőnek” számít;
-- egy **memóriakeret**, amelyet *rezidens megabájtban* számolunk, nem
-  munkamenetekben, mert egy parkolt VM felszabadítja a processzort, a RAM minden
-  bájtját viszont megtartja; a legrégebben használt gép esik ki először, és soha
-  nem az, amelyet éppen egy ember vezérel vagy néz;
-- lebontás a szerver leállásakor, valamint egy tulajdonjellel megjelölt
-  árvatakarítás a következő indításkor, így egy összeomlott szerver soha nem hagy
-  magára olyan hypervisort, amely senkinek sem engedelmeskedik.
-
-## Három böngésző, nem egy
-
-A „Nálam működik” állítás egyetlen renderelőmotorról szól. Ezért egy böngészőállomás nem „a böngésző” – hanem **Chromium, Firefox vagy WebKit**, amelyet a megnyitáskor választ ki, és az állomás a teljes élettartama alatt azt futtatja, amellyel megnyitották. Egy beszélgetésben mindegyikből lehet egy, és az összehasonlítás az, hogy mindkettőt ugyanarra az oldalra irányítja. A WebKit annyira közel van a Safarihoz, amennyire bármi, ami Linuxon fut. Az igék mindhárom esetben azonosak; ahol egy motor valamire nem képes, a válasz ezt kimondja, ahelyett hogy csendben mást csinálna.
-
-## Hol élnek az állomások a termékben
-
-Az állomás szándékosan **nem** globális célpont. Az élő nézet egy fül abban a térben vagy PR-ben, ahol éppen a munka folyik, és arra a beszélgetésre van szabva – így az Ön füle és az ügynök `browser_use` hívásai *egyetlen* gépet szólítanak meg (a böngészőfelületen motoronként egyet). A térben megnyitott állomás a tér gépe, a tér worktree-jei elérhetők rajta, ezért a tér tárolóit követi: a térhez való olvasási jog a megfigyelést, a tér tárolóira adott írási jog pedig a vezérlést engedi. Az, hogy egyáltalán indíthatók-e állomások, a gazdagép tulajdonsága, ezért a beállítás a **Beállítások → Szerver → Állomások** alatt található. Az elszigetelt környezet vezérlése a saját [korlát-műveletosztálya](/hu-HU/kezikonyv/fogalmak/korlatok/), így egy munkaterület, ügynök vagy tér engedélyezheti, jóváhagyást írhat elő hozzá, vagy egyenesen megtilthatja – a csak olvasható módok teljes egészében megtiltják.
-
-Egy [környezet](/hu-HU/kezikonyv/gyakorlati-utmutatok/kornyezetek/) is használhat állomásokat: az állomáson elhelyezett verem a saját microVM-jében fut, az általa elindított asztali alkalmazás pedig a gazdagépen, elszigetelés nélkül futó alkalmazásablakként vezérelhető.
+- [Tesztelés eldobható gépeken (állomásokon)](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/)
+- [Fejlesztői környezetek és helyi portok](/hu-HU/kezikonyv/gyakorlati-utmutatok/kornyezetek/)
 
 ## Kapcsolódó fogalmak
 
-- [Tesztgép adása egy ügynöknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/allomasok-hasznalata/)
-- [Portok továbbítása terminálból](/hu-HU/kezikonyv/gyakorlati-utmutatok/porttovabbitas/)
-- [Állomások referenciája](/hu-HU/kezikonyv/referencia/allomasok/)
-- [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)
+- [Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)
+- [Környezetek és állomások referenciája](/hu-HU/kezikonyv/referencia/kornyezetek/#állomások)

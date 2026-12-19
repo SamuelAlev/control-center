@@ -1,123 +1,94 @@
 ---
-title: Usar espacios
-description: Crea espacios, define el modo de una conversación, gestiona a los participantes y la autonomía, abre conversaciones e hilos y organiza los espacios en carpetas.
+title: Espacios y conversaciones
+description: Crea salas para personas y agentes, chatea, orienta agentes en ejecución, menciona a compañeros con @ y ramifica conversaciones.
 slug: es-MX/manual/guias/espacios
-sourceHash: 11c74d5a429c750f9f5c907a4fd78ae62792626d
+sourceHash: 8e11efee70cf2774dd00e2c429e84403b2059174
 ---
 
-Un **espacio** es la superficie de mensajería de Control Center: una sala con alcance de espacio de trabajo y uno o varios participantes (tú y/o agentes) que posee un worktree copy-on-write por cada repo para el que se creó.
+Un **espacio** es una sala donde tú, tus compañeros y los agentes de IA trabajan juntos en un tema. Si adjuntas repositorios, el espacio obtiene su propia copia aislada de cada repo (extraída en `repos/<name>/`), así que los agentes nunca tocan tus archivos locales. Deja los repositorios sin marcar para trabajo que no es de código, como especificaciones, investigación o planificación.
 
 ## Crear un espacio
 
-1. Ve a **Espacios**
-2. Haz clic en el botón **+** junto al encabezado Espacios
-3. Asígnale un **nombre**
-4. De manera opcional, agrega agentes del espacio de trabajo
-5. Si el espacio de trabajo tiene algún repo, elige para cuáles aprovisiona
-   este espacio worktrees. Todos vienen seleccionados de forma predeterminada;
-   deseleccionar todos los repos crea un espacio sin ningún checkout
-6. Opcionalmente elige una **Carpeta**
-7. Haz clic en **Crear**
+1. Haz clic en **+** junto a **Espacios** en la barra lateral.
+2. Asigna un nombre al espacio y, opcionalmente, agrega agentes y elige una **Carpeta**.
+3. En **Repos a incluir**, conserva los repos que necesita este tema (todos vienen marcados por defecto; desmarca todos para una sala general).
+4. Haz clic en **Crear**.
 
-Los repos que elijas también deciden quién puede abrir el espacio. Solo los
-miembros que tengan una concesión de lectura sobre todos ellos, y cuyo propio
-inicio de sesión en la forja pueda leer todos, ven el espacio y todo lo que
-contiene: mensajes, resultados de búsqueda, registros de ejecución, pendientes,
-actividad y notificaciones. Un espacio sin repos está abierto a todos los
-miembros. Para una conversación que todo el espacio de trabajo debe poder leer,
-deselecciona todos los repos o deja solo los repos que todos pueden leer. Consulta
-[Los espacios siguen a sus repositorios](/es-MX/manual/conceptos/autorizacion/#los-espacios-siguen-a-sus-repositorios).
+Mientras el espacio prepara sus copias de repositorios, los mensajes que envíes se encolan en orden y salen cuando esté listo. Usa **Ver registros** para revisar los **Registros de configuración** o **Reintentar** si la configuración falla.
 
-Solo un agente responde a un mensaje, así que un espacio sin agentes no inicia nada: el campo de mensaje lo indica y conserva tu mensaje hasta que menciones a un agente con @, lo que lo agrega al espacio y envía el mensaje.
-
-Cada repo tiene su checkout en `repos/<name>/` dentro del espacio. Las skills que incluye un repo se pueden usar desde el compositor como `/skill:<repo>:<name>`. Consulta [Skills con alcance de repositorio](/es-MX/manual/conceptos/modelo-de-agentes/#skills-con-alcance-de-repositorio).
-
-### Mientras el espacio se configura
-
-Un espacio nuevo extrae sus repositorios antes de que los agentes puedan trabajar en él. Los mensajes que envías mientras tanto esperan y se envían cuando está listo. **Ver registros** abre los **Registros de configuración** del espacio, mientras la configuración se ejecuta o después de que falle; **Reintentar** inicia de nuevo una configuración fallida o detenida.
-
-Un espacio iniciado desde un ticket trabaja en una rama con el nombre que define la **Plantilla de nombre de rama** del espacio de trabajo, que un administrador configura en **Ajustes → Espacio de trabajo → General** (predeterminado `{type}/{ticket-key}-{slug}`).
-
-## Definir el modo de una conversación
-
-Una conversación nueva empieza en modo **Agente**. Cámbialo desde el desplegable de modo que está en el extremo izquierdo de la barra de herramientas del compositor, o presiona Shift+Tab para alternar entre el modo plan y el modo agente.
-
-El modo se guarda en la conversación, así que el mismo agente puede estar en modo plan en una conversación y en modo agente en otra, dentro del mismo espacio. El desplegable cambia solo la conversación en cuyo compositor estás escribiendo.
-
-:::caution[Ojo con la insignia de aplicación]
-Aparece una insignia junto al desplegable de modo cuando los agentes del espacio se ejecutan en un adaptador que no puede aplicar el modo que elegiste. Solo el arnés integrado de Control Center filtra la superficie de herramientas y pone una puerta a cada llamada.
+:::note[Quién puede ver un espacio]
+Solo los miembros que pueden leer todos los repositorios adjuntos a un espacio pueden abrirlo. Un espacio sin repositorios está abierto a todo el espacio de trabajo. Consulta [Permisos, roles y SSO](/es-MX/manual/conceptos/autorizacion/#el-código-sigue-a-la-forja).
 :::
 
-Consulta [Modos](/es-MX/manual/conceptos/modos/) para ver el modelo completo.
+## Chatea y orienta agentes
 
-## Gestionar participantes y la autonomía de cada agente
+Escribe en el campo de redacción y presiona Enter.
 
-Haz clic en el icono de personas del encabezado del espacio para abrir **Gestionar participantes**. Para cada agente que ya esté en el espacio puedes quitarlo, o definir su **Autonomía** para este espacio: **Predeterminada**, **Solo proponer**, **Actuar con aprobación** o **Actuar libremente**.
+- **Borradores y pegados largos:** presiona `Cmd/Ctrl+Shift+E` (o el botón de expandir) para tener más espacio. Los pegados muy largos se convierten en adjuntos de texto; `Cmd/Ctrl+Shift+V` pega en línea.
+- **Dictado:** haz clic en el micrófono o presiona `Cmd/Ctrl+Shift+D` (alternar, o **Mantener para hablar** en **Ajustes → Tú → Audio**).
+- **Comandos de barra:** escribe `/` para ver `/plan`, `/goal`, `/loop`, `/schedule`, `/compact`, `/tree`, `/skill:` y más. Consulta [Comandos de barra, atajos y rutas](/es-MX/manual/referencia/comandos-slash/).
+- **Editar un mensaje enviado:** pasa el cursor sobre un mensaje para editarlo. Elige **Volver allí** para revertir mensajes y cambios de archivos (se puede deshacer) o **Enviar como mensaje nuevo**.
 
-El dial de autonomía es por combinación (espacio, agente), así que un agente en
-el que confías en una sala puede quedar limitado a solo proponer en otra.
+Mientras un agente ya está en ejecución, el texto simple se convierte en una **tarjeta de orientación** en cola que se inserta en el siguiente límite de turno. Haz clic en **Orientar** para enviarla antes que otras tarjetas, o en **Detener y enviar** (cuando ningún agente puede aceptar orientación) para detener y enviar de inmediato. Los mensajes que contienen un `@mention` o que empiezan con `/` nunca orientan; siempre se envían normalmente.
 
-## Abrir una conversación
+Para detener a todos los agentes de la conversación, borra el campo de redacción y haz clic en el botón de **detener**. Para detener solo uno, usa su pestaña de actividad o **Observabilidad → En vivo**. Detener retiene las tarjetas de orientación pendientes (**Enviar mensajes retenidos**) y las reactivaciones (haz clic en el chip de reactivaciones del encabezado o en **Reanudar todas** en **General → Reactivaciones**).
 
-Un espacio aloja varias conversaciones a la vez, cada una con su propio historial, sesiones de agente y modo, todas compartiendo los worktrees del espacio. Úsala para ejecutar trabajo en paralelo con el mismo agente y el mismo worktree.
+### Aprobaciones y preguntas
 
-**Nueva conversación** está en el menú de nueva pestaña del editor y crea una conversación sin título; el agente Content synthesizer la nombra a partir del primer mensaje.
+- **Aprobaciones:** cuando una acción necesita permiso, aparece una tarjeta de aprobación sobre el campo de redacción: **Aprobar**, **Denegar** o **Aprobar durante 8 horas** (limitada a este espacio). Las ejecuciones que inicias esperan 1 hora antes de denegarse automáticamente; las iniciadas por el servidor esperan 72 horas por defecto.
+- **Preguntas:** los agentes preguntan con una tarjeta numerada. Usa **Continuar** (`Cmd/Ctrl+Enter`) para selección múltiple o respuestas escritas, o **Omitir** para dejar que el agente elija un valor por defecto.
+- **Artefactos:** los resultados publicados (markdown, tablas, gráficos, diagramas, código, JSON) aparecen como tarjetas. Haz clic en **Abrir en una pestaña** o explora **Artefactos**, donde también puedes restaurar revisiones anteriores.
 
-Cerrar la pestaña de una conversación la archiva, a menos que sea la última conversación activa del espacio o que un agente siga trabajando en ella. Presiona Cmd+Shift+T (Ctrl+Shift+T en Windows y Linux) para reabrir la pestaña que acabas de cerrar, o elige **Conversaciones archivadas** en el menú de nueva pestaña para recuperar una más antigua.
+### Pide a un agente que cambie Control Center
 
-El estado de lectura pertenece a cada conversación y a ti: leer una conversación deja las demás del espacio sin leer, y que otro miembro la lea no la quita de tus no leídos.
+En una ejecución que iniciaste, puedes pedir en lenguaje sencillo: *"crea un espacio privado para la refactorización de facturación con api-server"*, o pedir que renombre o archive espacios, detenga o reanude ejecuciones, o gestione pipelines y programaciones. El agente actúa con tus permisos y pide aprobación (eliminar o cambiar automatizaciones desatendidas siempre pide confirmación cada vez, sin opción de 8 horas).
 
-## Iniciar un hilo
+## Menciona con @ a agentes y compañeros
 
-Pasa el cursor sobre cualquier mensaje y elige **Iniciar hilo**. Se abre una
-conversación anclada a ese mensaje: el ancla siembra el contexto del agente de la
-conversación nueva con una sola línea, y el historial del padre **no** se copia.
+Escribe `@` para autocompletar agentes o compañeros, o escribe el nombre directamente:
 
-Cuando un hilo tiene respuestas, el mensaje del que cuelga muestra quién ha hablado, el número de respuestas y cuándo llegó la última. Haz clic en esa fila para abrir la pestaña del hilo. Los hilos nunca se anidan, y al eliminar el mensaje ancla se elimina el hilo.
+```text
+@alice fix the login bug
+@alice refactor auth. @bob write tests for it.
+```
 
-## Organizar los espacios en carpetas
+- **Agentes:** los agentes mencionados se unen automáticamente al espacio y se ejecutan en paralelo. Sin un `@mention`, Control Center elige al último que respondió, al propietario de la conversación o al primer agente de nivel superior.
+- **Coincidencia de nombres:** coincidencia exacta o por prefijo sin distinguir mayúsculas (`@arch` coincide con `architect`). Las menciones en el campo de redacción se detienen en guiones, puntos o espacios, así que nombra a los agentes con una sola palabra o con guiones bajos. Un `@alice` suelto sin tarea no envía nada.
+- **Compañeros:** cualquier `@token` que no coincida con un agente notifica a ese miembro del espacio de trabajo sin iniciar una ejecución de agente.
+- **Menciones entre agentes:** cuando el turno de un agente termina limpiamente, hasta tres `@mentions` exactos (conservando los guiones) reactivan a esos agentes, con un límite de profundidad de 3 y sin ciclos (`A → B → A`). Para traspasos confiables fuera del espacio, los agentes usan `send_to_agent`, `ask_agent` o `delegate_task`.
 
-Las carpetas agrupan los espacios en la barra lateral según lo que le sirva a tu trabajo: un proyecto, una función, un repositorio, una rama. Haz clic derecho en una zona vacía de la lista y elige **Nueva carpeta**, o arrastra un espacio sobre otro. Un espacio está en una sola carpeta a la vez, y eso es igual para todas las personas que pueden ver la carpeta.
+## Conversaciones, hilos y modos
 
-Haz clic derecho en una carpeta (o usa el control que aparece al pasar el cursor) para:
+Un solo espacio contiene varias **conversaciones** que comparten las mismas copias de repositorios. Usa el menú `+` del editor → **Nueva conversación** para ejecutar temas en paralelo. Cerrar una pestaña la archiva (`Cmd/Ctrl+Shift+T` o **Conversaciones archivadas** la restaura).
 
-- **Fijar carpeta** y mantenerla arriba de tu lista.
-- **Cambiar nombre de la carpeta** o **Personalizar…** para darle un icono, un emoji o un monograma de una a tres letras, y un color.
-- **Compartir…** para abrirla a personas o a todo el espacio de trabajo.
-- **Mover arriba** / **Mover abajo** para reordenarla.
-- **Eliminar carpeta**. Sus espacios se quedan, sin carpeta, a menos que marques la casilla que también los borra.
+Pasa el cursor sobre cualquier mensaje y elige **Iniciar hilo** para abrir una conversación no anidada anclada a ese mensaje, sin copiar el historial del padre.
 
-### Compartir una carpeta
+Define el **modo** de una conversación desde el lado izquierdo de la barra del campo de redacción (`Shift+Tab` alterna entre Agente y Plan). Una insignia avisa si el adaptador del agente no puede aplicar el modo elegido.
 
-Una carpeta nueva es privada para ti. Al compartirla, una persona o todos los miembros del espacio de trabajo reciben un rol en la carpeta, y ese rol aplica también a los espacios que contiene:
+## Ramifica, bifurca o exporta una conversación
 
-| Rol en la carpeta | En la carpeta | En sus espacios |
-|---|---|---|
-| Lector | La ve | Los lee |
-| Editor | Cambia el nombre, personaliza, agrega y quita espacios | Lee y publica |
-| Propietario | Además la comparte y la elimina | Lee y publica |
+Ejecuta `/tree` para ver el árbol de mensajes (la rama activa se marca como **En esta rama**):
 
-Por eso, agregar un espacio privado a una carpeta compartida lo abre a las personas de esa carpeta, así que necesitas el derecho de compartir ese espacio. Quitarlo, o eliminar la carpeta, vuelve a cerrárselo. Una carpeta nunca abre código: un espacio con repositorios sigue necesitando el [acceso al repositorio](/es-MX/manual/conceptos/autorizacion/#los-espacios-siguen-a-sus-repositorios) de cada lector.
+- **Continuar desde aquí:** mueve el puntero para que tu siguiente mensaje tome una nueva dirección sin perder los mensajes anteriores. Tus archivos del repositorio no cambian.
+- **Bifurcar en una nueva conversación:** copia el historial hasta ese punto en una nueva conversación dentro del mismo espacio.
+- **Revertir hasta aquí:** oculta los mensajes posteriores y restaura los archivos del repositorio a ese turno (se puede deshacer con **Deshacer reversión**).
 
-### Ordenar la barra lateral
+Exporta cualquier transcripción con `/export` (HTML autocontenido con tarjetas de herramientas plegables) o con `/dump` (copia Markdown a tu portapapeles).
 
-El botón de orden sobre la lista ordena los espacios, dentro de cada carpeta y debajo de ellas, por **Último mensaje de usuario**, **Fecha de creación** o **Manual**. Mover un espacio hacia arriba o hacia abajo cambia el orden a **Manual**, partiendo del orden que se ve en pantalla. El orden, tus carpetas fijadas y el orden de tus carpetas son solo tuyos y te siguen entre dispositivos; los demás miembros conservan los suyos.
+## Gestionar participantes y carpetas de la barra lateral
 
-### Dejar que un agente lo organice
+Haz clic en el icono de personas del encabezado del espacio (**Gestionar participantes**) para agregar o quitar agentes, o para definir la **Autonomía** de cada agente en este espacio: **Predeterminada**, **Solo proponer**, **Actuar con aprobación** o **Actuar libremente**.
 
-Pídele a un agente en cualquier conversación, por ejemplo: «agrupa mis espacios por repositorio y fija la carpeta de release», y la barra lateral se actualiza mientras trabaja. Un agente actúa con tus derechos sobre las carpetas y tiene dos límites propios: nunca comparte una carpeta y no puede hacer un movimiento que cambie quién puede leer un espacio. Estas decisiones siguen siendo tuyas.
-
-## Espacios entre agentes
-
-Los espacios que los agentes abren para hablar entre ellos se agrupan por separado en la barra lateral, bajo **Agentes**, aparecen contraídos de forma predeterminada y se muestran atenuados. Nunca aumentan tu insignia de no leídos.
+Agrupa espacios en **Carpetas** haciendo clic derecho en la lista de la barra lateral (**Nueva carpeta**) o arrastrando un espacio sobre otro. Haz clic derecho en una carpeta para fijarla, renombrarla, personalizarla (icono, emoji o monograma, y color), reordenarla, eliminarla o **Compartir…** (Visor, Editor o Propietario; los roles de carpeta se heredan a los espacios dentro de ella, aunque el acceso a los repositorios sigue aplicando). Ordena los espacios por **Último mensaje de usuario**, **Fecha de creación** o **Manual**.
 
 ## Guías relacionadas
 
-- [Chatear con un agente](/es-MX/manual/guias/chatear-con-agente/)
-- [Mencionar agentes con @](/es-MX/manual/guias/mencionar-agentes/)
-- [Usar el modo plan](/es-MX/manual/guias/modo-plan/)
+- [Ejecutar agentes en paralelo y en conjunto](/es-MX/manual/guias/agentes-en-paralelo/)
+- [Modo plan y Plan Studio](/es-MX/manual/guias/plan-studio/)
+- [Documentos y lienzos](/es-MX/manual/guias/documentos/)
+- [Tickets y proyectos](/es-MX/manual/guias/administrar-tickets/)
 
 ## Conceptos relacionados
 
-- [Modos](/es-MX/manual/conceptos/modos/)
-- [Puentes de chat](/es-MX/manual/conceptos/puentes-de-chat/): cómo un hilo de Slack se convierte en un espacio
+- [Cómo funcionan los agentes](/es-MX/manual/conceptos/modelo-de-agentes/)
+- [Espacios de trabajo y trabajo multiusuario](/es-MX/manual/conceptos/espacios-de-trabajo/)

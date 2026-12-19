@@ -1,81 +1,61 @@
 ---
-title: Koble til en OpenID Connect-leverandør
-description: Koble en hvilken som helst OIDC-utsteder — Pocket ID, Keycloak, Auth0, Zitadel — til innloggingen i Control Center.
+title: Enkel pålogging (SSO og SCIM)
+description: Koble til OpenID Connect eller SAML 2.0 (Okta, Keycloak, Auth0, Zitadel, Pocket ID), valider konfigurasjoner i nettleseren din, og provisjoner brukere med SCIM.
 slug: nb-NO/handbok/slik-gjor-du/sso-oidc
-sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
+sourceHash: 139759286499902692087cc3f168f6af2b64dffa
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Enhver OIDC-sertifisert utsteder fungerer: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace og andre følger de samme trinnene.
+Serverens eiere konfigurerer enkel pålogging under **Innstillinger → Server → Enkel pålogging**.
 
-## Forutsetninger
+## Koble til OpenID Connect (OIDC)
 
-- En OIDC-leverandør der du kan opprette en klient. Noter **klient-id-en** og **utsteder-URL-en**
-  (basen dokumentet `.well-known/openid-configuration` ligger under), pluss
-  **klienthemmeligheten** hvis det er en konfidensiell klient. En offentlig klient med PKCE trenger ingen; noen leverandører kaller den «SPA» eller «native»
-- Utsteder-URL-en må være **https** (`http` bare for `localhost`,
-  `127.0.0.1` eller `::1`)
-- Du er **servereieren**
+Fungerer med alle OIDC-utstedere (Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace). Utsteder-URL-en må være `https` (`http` er tillatt på `localhost`/`127.0.0.1`/`::1`).
 
-## Steg
-
-1. Åpne **Innstillinger → Server → Enkel pålogging**, og bytt til
-   **OpenID Connect**.
-2. Fyll inn **Utsteder-URL**, **Client ID**, og **Klienthemmelighet (valgfritt)** når leverandøren har utstedt en.
-3. Hos leverandøren registrerer du redirect-URI-en
-   `https://<your-server>/oidc/callback` på den klienten, og tillater scopene
-   `openid profile email`.
-4. Hvis gruppene dine ligger under et annet claim enn `groups`, angir du
-   navnet i **Gruppeclaim**; koble grupper til roller hvis du vil (SSO kan
-   aldri gi eierrollen).
-5. Hvis folk allerede har kontoer på denne serveren, bekreft adressene deres først: se [Hvordan innlogginger matcher eksisterende kontoer](#slik-matcher-pålogginger-eksisterende-kontoer).
-6. Velg medlemskapspolicyen (**Legg brukere til hvert arbeidsområde ved første innlogging**, eller krev invitasjoner per arbeidsområde), slå på **Bruk OpenID Connect til innlogging** og trykk **Lagre tilkobling**.
-7. Trykk **Test tilkobling**. Den sjekker utstederens discovery-dokument, alt unntatt nettleserrundturen. For også å sjekke klientregistreringen, bruk [sjekkeren nedenfor](#sjekk-konfigurasjonen-din-fra-denne-siden).
-8. Logg inn: koblingsskjermen på nettet viser **Logg inn med OpenID Connect**, eller åpne `https://<your-server>/oidc/login` direkte.
-9. Valgfritt: for å gjøre SSO til den eneste inngangen, slå av **Tillat manuell paring (invitasjonskoder og paringsnøkler)** på kortet **Manuell paring**. Serveren avviser så lenge ingen SSO-tilkobling er aktiv.
-
-Brukernes nettlesere må nå serveren; utstederen kaller den aldri.
-[SCIM-provisjonering](/nb-NO/handbok/slik-gjor-du/sso-scim/) er unntaket.
-
-## Slik matcher pålogginger eksisterende kontoer
-
-Innlogging finner en eksisterende konto ved sin festede SSO-identitet, eller ved en e-postadresse som både leverandøren (`email_verified: true`) og kontoen bekrefter. En adresse noen har skrevet inn i sin egen profil eller på en invitasjon, matcher ingenting, så bekreft disse først: åpne **Innstillinger → Server → Personer** og bruk **Bekreft e-post** på hver rad merket **E-post ikke bekreftet**. Ellers får hver av disse personene en ny konto ved sin første SSO-innlogging, eller blir avvist når **Provisjoner ukjente brukere ved første innlogging** er av. Alle reglene står i [SSO-referansen](/nb-NO/handbok/referanse/sso/#kontomatching).
-
-Noen leverandører utelater `email_verified`; Microsoft Entra ID gjør det som standard. Med en slik leverandør kan en første innlogging aldri finne en eksisterende konto på e-post. Enten lar du første innlogging opprette kontoen, eller så konfigurerer du leverandøren til å sende `email_verified` og bekrefter adressene.
-
-## Sjekk konfigurasjonen din fra denne siden
-
-Sjekkeren nedenfor kjører i nettleseren din. Den henter utstederens
-discovery-dokument direkte, så dette nettstedet ser det aldri, og bruker
-serverens regler: en https-utsteder som samsvarer med dokumentet,
-endepunkter på utstederens egen origin, PKCE S256 og
-token-autentiseringsmetoden klienttypen din trenger. Med en client ID og en
-serveradresse kan den åpne en testinnlogging som viser om klienten og
-redirect-URI-en er registrert. Den spør aldri om klienthemmeligheten.
+1. Under **OpenID Connect** skriver du inn **Utsteder-URL**, **Client ID** og eventuelt **Client secret** (et tomt felt beholder den lagrede hemmeligheten; utelat det for offentlige PKCE-klienter).
+2. Hos leverandøren registrerer du redirect-URI-en `https://<your-server>/oidc/callback` med omfangene `openid profile email`.
+3. Eventuelt sett **Gruppeclaim** (standard `groups`) og koble grupper til arbeidsområderoller (SSO kan aldri gi `owner`).
+4. Bekreft eksisterende brukeres e-post først (**Innstillinger → Server → Personer → Bekreft e-post**), slik at de ikke får dupliserte kontoer (se [Kontomatching](#kontomatching)).
+5. Velg medlemskapspolicyen (**Legg brukere til hvert arbeidsområde ved første innlogging**, eller krev invitasjoner), aktiver **Bruk OpenID Connect til innlogging**, klikk **Lagre tilkobling**, og kjør **Test tilkobling**.
+6. Test en pålogging på `https://<your-server>/oidc/login`. Eventuelt deaktiver **Tillat manuell paring** i kortet **Manuell paring** når SSO er i drift.
 
 <SsoCheck kind="oidc" />
 
-## Feilsøking
+## Koble til SAML 2.0 (f.eks. Okta)
 
-### En innlogging feiler ved tokenutvekslingen
+1. Bli på **SAML** under **Innstillinger → Server → Enkel pålogging**.
+2. Lim inn IdP-ens komplette `EntityDescriptor`-XML i **IdP-metadata XML** og klikk **Test tilkobling**.
+3. Klikk **Kopier SP-metadata** og registrer disse hos IdP-en din:
+   - **ACS URL:** `https://<your-server>/saml/acs`
+   - **Entity ID:** `https://<your-server>/saml` (fest **SP entity ID** hvis brukere får tilgang via flere URL-er)
+4. Velg medlemskaps- og provisjoneringspolicyer, bekreft eksisterende brukeres e-post, slå på **Bruk SAML til innlogging**, og klikk **Lagre tilkobling**.
+5. Test i et privat vindu på `https://<your-server>/saml/login`.
 
-Serverloggen nevner leverandørens feil. `invalid_client` betyr nesten alltid at klienten er konfidensiell og at hemmeligheten mangler eller er feil: lim den inn i **Klienthemmelighet (valgfritt)**, eller gjør klienten offentlig hos leverandøren. Lar du feltet stå tomt ved lagring, beholdes den lagrede hemmeligheten.
+<SsoCheck kind="saml" />
 
-### Noen fikk en ny konto etter at SSO ble slått på
+*(Begge kontrollene kjører helt i nettleseren din og ser aldri klienthemmeligheter.)*
 
-Adressen til deres eksisterende konto var ikke bekreftet, eller leverandøren sendte ikke `email_verified: true`. Den nye kontoen festes til deres SSO-identitet, så det er den som innloggingene deres bruker fra nå av. Bekreft adresser før neste person logger inn.
+## Kontomatching
 
-### Denne kontoen er allerede koblet til en annen SSO-identitet
+En pålogging matcher en eksisterende konto via dens festede SSO-identitet, eller via en e-post som er verifisert av **både** IdP-en (`email_verified: true`) og Control Center (**Innstillinger → Server → Personer → Bekreft e-post**). Leverandører som Microsoft Entra ID utelater `email_verified` som standard. Konfigurer det, eller la første innlogging opprette kontoen.
 
-Innloggingen matchet en konto på dens bekreftede e-post, men kontoen er allerede festet til et annet subject eller en annen utsteder: en annen bruker hos leverandøren, samme person under en ny leverandør, eller en konto SCIM opprettet under sin egen identifikator. Logg inn med identiteten kontoen først ble koblet til.
+## Provisjoner og fjern brukere med SCIM
+
+Bruk SCIM (Okta, Entra ID osv.) slik at offboarding i IdP-en fjerner Control Center-tilgang umiddelbart. Krever en **offentlig tilgjengelig HTTPS**-serveradresse (servere som bare nås via relé, kan ikke ta imot SCIM-push).
+
+1. Under kortet **Brukerprovisjonering (SCIM)** kopierer du **SCIM-endepunkt** (`https://<your-server>/scim/v2/Users`) og klikker **Generer token** (vises én gang; ny generering ugyldiggjør den gamle umiddelbart).
+2. Konfigurer IdP-en med `Authorization: Bearer <token>` og `userName` (e-post) som bruker-ID. Utelat `externalId` hvis mulig. En `externalId`-konflikt utløser *«Denne kontoen er allerede koblet til en annen SSO-identitet»*. Hvis det ikke går an, deaktiver du opprettelse av brukere i IdP-en og la SSO opprette kontoer ved første innlogging.
+3. Send én testbruker og verifiser at deres SSO-pålogging fungerer før utrulling.
+
+**Fjerning (`active: false` / `DELETE`):** avvises hvis brukeren eier et arbeidsområde (overfør eierskapet først). Ellers tilbakekaller den alle enhetsøkter innen sekunder, fjerner alle medlemskap i arbeidsområder og deaktiverer kontoen. Reaktivering gjenoppretter bare innlogging, ikke medlemskap. *(Gruppepush returnerer `501`. Gruppemapping kjøres ved innlogging.)*
 
 ## Relaterte veiledninger
 
-- [Logg teamet ditt inn med SSO](/nb-NO/handbok/veiledninger/sso/)
-- [Provisioner brukere med SCIM](/nb-NO/handbok/slik-gjor-du/sso-scim/)
+- [Medlemmer og tilgang til arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/)
+- [Driv en server og flåtearbeidere selv](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)
 
 ## Beslektede konsepter
 
-- [Enkel pålogging](/nb-NO/handbok/konsepter/sso/)
-- [SSO-konfigurasjonsreferanse](/nb-NO/handbok/referanse/sso/)
+- [Tillatelser, roller og SSO](/nb-NO/handbok/konsepter/autorisasjon/)
+- [Sandkasser, SSO og chat-broer-referanse](/nb-NO/handbok/referanse/sandkasse-backender/#sso-konfigurasjon)

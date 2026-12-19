@@ -1,26 +1,21 @@
 ---
-title: Konfigurera miljöer
-description: Ge varje yta och pull request en egen körande stack, med compose, en egen CLI, övervakade processer eller en skrivbordsapp.
+title: Utvecklingsmiljöer och lokala portar
+description: Definiera en körande stack för varje yta och pull request, och vidarebefordra terminalportar till din dator, webbläsare, Android eller utvecklingsdomäner.
 slug: sv-SE/handbok/how-to-guider/miljoer
-sourceHash: b6c6046392a41669e11d50da8d63e89bfa2acde6
+sourceHash: a335eed94fdfc06cb514cbc1a5af4bb76dc56593
 ---
 
-En **miljö** är den körande stacken för en yta: tjänsterna en gren behöver, isolerade från alla andra ytor, synliga i sidofältet och nåbara för agenter. Pull requests får också en, eftersom en PR redan har en egen yta.
+En **miljö** ger varje yta (och pull request) egna körande tjänster, utvecklingsservrar, uppgifter eller skrivbordsapp. För ad hoc-utvecklingsservrar som startas i en terminal exponerar **portvidarebefordran** dem mot din dator, din inneslutna webbläsare, Android-emulatorn eller LAN utan krockar.
 
-En administratör för arbetsytan skriver en **definition** en gång. Medlemmar klickar sedan på **Starta** i avsnittet **Miljö** i sidofältet för en yta eller PR. Definitioner finns i arbetsytans databas, så en funktionsgren ändrar aldrig vad Control Center kör, även om verktygen fortfarande kör grenens kod.
+Varje fält och gräns i miljödefinitionerna finns i [Miljöer och stationer](/sv-SE/handbok/referens/miljoer/).
 
-Varje fält, komponenttyp och gräns finns i [referensen för miljödefinitioner](/sv-SE/handbok/referens/miljoer/).
+## Konfigurera en miljödefinition
 
-## Innan du börjar
+En arbetsytadministratör skriver definitionen en gång (en serverägare måste spara eller godkänna definitioner som körs på värden; administratörer kan spara definitioner som bara körs i VM:ar).
 
-- Att skriva en definition kräver en administratör för arbetsytan. En definition som kör något på servervärden (värdplacering, en kontroll som kör ett kommando, eller en `provision`- eller `archive`-uppgift) kan bara sparas eller godkännas av [serverägaren](/sv-SE/handbok/koncept/auktorisering/#serverägaren). En administratör kan spara en som helt körs i en VM.
-- Att starta, stoppa eller starta om en miljö kräver skrivåtkomst till varje repo i ytan.
-
-## Skapa en definition
-
-1. Öppna **Inställningar → Arbetsyta → Miljöer**, eller klicka på **Konfigurera miljö** i avsnittet **Miljö** i en yta som saknar en.
-2. Klicka på **Ny definition** och sedan på **Tom definition** eller **Utkast från repo**. Ett utkast söker igenom repot efter compose-filer, en `Procfile` och `package.json`-skript, och du granskar resultatet.
-3. Fyll i formuläret eller använd fliken **JSON**. Ett vanligt compose-repo behöver så här mycket:
+1. Öppna **Inställningar → Arbetsyta → Miljöer** (eller klicka på **Konfigurera miljö** i en ytas sidofält).
+2. Klicka på **Ny definition** → **Tom definition** eller **Utkast från repo** (skannar automatiskt efter compose-filer, `Procfile` och `package.json`-skript).
+3. Redigera formuläret eller fliken **JSON**. En minimal compose-definition ser ut så här:
 
    ```jsonc
    {
@@ -31,70 +26,51 @@ Varje fält, komponenttyp och gräns finns i [referensen för miljödefinitioner
    }
    ```
 
-   Allt annat har ett standardvärde: compose-filen hittas, alla tjänster körs, portar tilldelas, HTTP-slutpunkter upptäcks och miljön får namn efter grenen. Referensen har [exempel](/sv-SE/handbok/referens/miljoer/#exempel) för ett CLI-verktyg, en pnpm-monorepo och en skrivbordsapp.
-4. Spara. Ett fält som editorn inte kan godta listas under **Åtgärda detta innan du sparar**, med sin sökväg.
-5. Klicka på **Kör test**. Det startar en engångsmiljö, väntar tills den är klar och förstör den.
+4. Klicka på **Spara** och sedan på **Kör test** för att starta, verifiera och riva en tillfällig kopia.
 
-Om du vill behålla en definition i ett repo använder du **Länka en repofil**, kopplar var och en av filens roller till ett arbetsytans repo under **Roller i filen** och klickar på **Länka och godkänn**. Control Center läser filen bara från standardgrenen och kör bara den godkända versionen. En nyare version visar **Uppdatering tillgänglig** och ändrar ingenting förrän någon klickar på **Godkänn den här versionen**. **Åsidosättningar för arbetsytan** ändrar rollbindningar eller något annat fält för den här arbetsytan; filens egen text är skrivskyddad där.
+**Behåll definitioner i ditt repo:** klicka på **Länka en repofil**, koppla varje roll i filen till ett arbetsytans repo under **Roller i filen** och klicka på **Länka och godkänn**. Control Center läser bara standardgrenen och kör bara den godkända versionen tills någon klickar på **Godkänn den här versionen**.
 
-### Godkänn en definition som körs på servern
-
-En definition som körs på värden väntar tills den aktuella serverägaren har sparat eller godkänt den. Tills dess ser medlemmar "Serverägaren har inte godkänt den här miljön än, så den kan inte köras på den här servern." Som serverägare ser du "Körs på den här servern. Godkänn den för att låta den starta." under dess rad, med **Godkänn**, och **Granska och godkänn** på en miljö som hålls kvar.
-
-En administratör för arbetsytan som sparar en sådan definition nekas med "Endast serverägaren kan spara eller godkänna en miljö som körs på servervärden. En administratör för arbetsytan kan använda en som körs i en rig."
+:::note[Godkännande för värden, forks och VM:ar]
+- **Värdkörning:** definitioner som körs på servervärden väntar tills den aktuella **serverägaren** klickar på **Godkänn**.
+- **Fork-PR:er:** definitioner med `compose` + `task` kör forkar i en microVM som standard. Andra kräver administratörsgodkännande vid varje start (ange `policy.forkPrs` för att åsidosätta eller `deny`).
+- **VM-placering:** ange `"placement": "rig"` (eller **Placering → I en VM**) för `compose` + `task`-stackar utan Docker-åtkomst på värden (endast publika register).
+:::
 
 ## Starta och använd en miljö
 
-1. I en yta eller PR öppnar du avsnittet **Miljö** i sidofältet och klickar på **Starta**. Om definitionen har alternativ väljer du dem i formuläret.
-2. Följ hur komponenterna startar. En komponent som behöver dig visar **Åtgärd krävs** (se nedan).
-3. Öppna en slutpunkt med **Öppna i flik**, **Kopiera URL** eller **Öppna i Browser (VM)**. URL:er ser ut som `http://web--fix-login--shop.localhost:7355` och behöver inga hosts-poster.
-4. Arbeta med en komponent från dess rad: **Loggar** öppnar dess loggar i en flik, **Starta om** startar om den, **Öppna** öppnar en processes terminal, **Kör** kör en uppgift och **Exec** kör ett kommando i en tjänst.
-5. Klicka på **Stoppa** när du är klar, eller **Förstör** för att ta bort miljön och dess data. **Fler miljöåtgärder** har också **Uppdatera**, **Återställ data** och, för administratörer, **Redigera definition**.
+I ett ytas eller PR:s sidofält öppnar du **Miljö** och klickar på **Starta** (kräver skrivåtkomst till ytans repon).
 
-En inaktiv miljö stoppas efter 4 timmar som standard. Varje terminal i ytan får miljöns portar och URL:er som `CC_ENV_*`-variabler.
+- Endpunkter får automatiska `*.localhost`-URL:er (som `http://web--fix-login--shop.localhost:7355`) med **Öppna i flik**, **Kopiera URL** och **Öppna i Browser (VM)**.
+- Åtgärder per komponent: **Loggar**, **Starta om**, **Öppna** (terminal), **Kör** (uppgift) och **Exec**.
+- Klicka på **Stoppa** eller **Förstör** när du är klar (**Fler miljöåtgärder** har **Uppdatera**, **Återställ data** och **Redigera definition**). Inaktiva miljöer stoppas efter 4 timmar som standard.
+- Terminaler får `CC_ENV_*`-variabler för port och URL. Agenter använder `cc-env`- och `environment_*`-verktygen (värdkommandon omfattas av skyddsreglerna under **Kör kommandon på värden**).
+- **Åtgärd krävs:** om ett verktyg behöver ett installationssvar, en inloggning eller Docker följer du terminalens fråga eller klickar på **Försök igen**. Agentstarter öppnar aldrig interaktiva terminaler.
 
-### När det står Åtgärd krävs
+### Installationsskript och skrivbordsappar
 
-Verktyget väntar på en person, det är inte trasigt:
+- Lägg till en `task` med `"when": ["provision"]` eller `["archive"]` för att köra installation och nedtagning med varje worktree (även utan att starta en miljö). En misslyckad `provision`-uppgift gör att ytans installation misslyckas.
+- Lägg till en `app`-komponent som pekar direkt på en byggd skrivbordsbinär (inte `open -a`; ge macOS **Skärminspelning** och **Tillgänglighet** behörighet en gång; stöds inte på Windows). Använd **Öppna** eller **Bygg om och öppna igen**. Agenter styr den via `app_use`.
 
-- **Det här måste konfigureras på servern**: verktyget behöver ett svar, till exempel ett `sudo`-lösenord. Om definitionen tillåter det öppnas en terminalflik **Miljökonfiguration** för den som tryckte på **Starta**; svara där så fortsätter starten. Annars klickar du på **Kör i terminal**, kör kommandot och sedan på **Försök igen**.
-- **Du behöver logga in**: kör inloggningskommandot som verktyget visar och klicka sedan på **Försök igen**.
-- **Något som behövs är inte tillgängligt**: starta det som saknas, till exempel Docker, och klicka sedan på **Försök igen**.
+## Vidarebefordra portar från en terminal
 
-En start som görs av en agent öppnar aldrig en terminal; den väntar på dig.
+När du startar en utvecklingsserver (`pnpm dev`, `python -m http.server 8000`) i en ytas **Terminal (VM)** eller värdterminal får insticksikonen i terminalens övre högra hörn en prick. Klicka på den för att hantera ytspecifika vidarebefordringar (`3000 → 3000`: gästporten till vänster, lokal port till höger).
 
-## Kör installationsskript för repot
+- **Den här datorn:** klicka på **Kopiera lokal URL** (`http://localhost:<right-hand port>`, endast loopback).
+- **Browser (VM):** öppna `localhost:<left-hand port>` (eller den omappade porten till höger) i samma konversation. Bind aldrig `--host` eller LAN-IP för VM-webbläsaren.
+- **Android-emulator:** när du öppnar ytans **Android**-flik körs `adb reverse` för den porten automatiskt (att byta yta styr om den delade emulatorn). iOS Simulator delar Macens loopback direkt.
+- **Lokalt nätverk:** `…` → **Dela på det lokala nätverket** exponerar `<server-ip>:<random port>` (**Endast lokalt** återställer).
+- **HTTPS-utvecklingsdomän:** `…` → **Ange en webbläsardomän (.test)** mappar ett unikt `.test`- eller `.localhost`-namn i Browser (VM) med ett giltigt certifikat (`https://myapp.test`).
+- **Manuella vidarebefordringar och automatisk vidarebefordran:** stäng av **Vidarebefordra portar automatiskt** eller klicka på **Lägg till port** för att behålla en fast mappning mellan omstarter.
 
-Om du vill köra installation och nedstängning med varje worktree i ett repo, även i ytor där ingen startar en miljö, lägger du till en `task` med `"when": ["provision"]` eller `["archive"]`. En definition som bara innehåller sådana uppgifter behöver ingen ankarroll. En `provision`-uppgift som misslyckas gör att ytans installation misslyckas. Se [worktree-uppgifter](/sv-SE/handbok/referens/miljoer/#utlösare-för-uppgifter).
-
-## Låt agenter använda den
-
-Agenter i ytan kan kontrollera, starta och stoppa dess miljö, läsa loggar och köra uppgifter via `cc-env` eller `environment_*`-verktygen. De agerar bara på sin egen ytas miljö och får aldrig Docker-socketen. Kommandon som körs på värden faller under **Kör kommandon på värden** i [skyddsregler](/sv-SE/handbok/how-to-guider/konfigurera-racken/), som frågar först som standard. Be agenter läsa slutpunkter från `environment_status` i stället för att gissa en URL.
-
-## Kör pull requests från forks
-
-En forks kod är otillförlitlig. Som standard kör en definition med enbart `compose`- och `task`-komponenter en forks stack i en microVM utan fråga, och andra definitioner kräver en admin för varje start. Sätt `policy.forkPrs` för att ändra det, eller till `deny` för att neka forks. [Fork-pull requests](/sv-SE/handbok/referens/miljoer/#pull-requests-från-forkar) listar vad som ändras för en fork.
-
-## Kör stacken i en VM
-
-Sätt `"placement": "rig"` (**Placering → I en VM** i formuläret) för att köra en definition med enbart `compose`- och `task`-komponenter i en dedikerad microVM för varje yta, utan host-Docker-socket. Gäster är arm64 på Apple Silicon, och avbildningar måste komma från ett publikt register. Se [Rigplacering](/sv-SE/handbok/referens/miljoer/#rig-placering).
-
-## Kör en skrivbordsapp
-
-1. Lägg till en `app`-komponent vars `command` är den byggda binären. Starta den direkt: med `open -a` visas appen som misslyckad direkt efter start.
-2. På en macOS-server ger du Control Center **Skärminspelning** och **Hjälpmedel** en gång i Systeminställningar. Servern behöver en grafisk session; skrivbordsappar körs inte på Windows.
-3. Klicka på **Öppna** på appens rad. **Bygg om och öppna igen** kör dess `prepare`-uppgift och öppnar appen igen.
-
-Agenter styr appens fönster med `app_use`, som bara når den här miljöns processer. Agenters start av appar frågar först som standard, och agentens inmatning stoppas medan en person har kontrollen.
+Att ändra vidarebefordringar kräver skrivåtkomst till ytans repon. Skrivskyddade medlemmar kan fortfarande se dem.
 
 ## Relaterade guider
 
-- [Använd ytor](/sv-SE/handbok/how-to-guider/ytor/)
-- [Vidarebefordra portar från en terminal](/sv-SE/handbok/how-to-guider/vm-portar/)
-- [Ge en agent en maskin att testa på](/sv-SE/handbok/how-to-guider/anvand-stationer/)
-- [Konfigurera räcken](/sv-SE/handbok/how-to-guider/konfigurera-racken/)
+- [Testa på engångsmaskiner (stationer)](/sv-SE/handbok/how-to-guider/anvand-stationer/)
+- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
+- [Räcken och sandlådepolicyer](/sv-SE/handbok/how-to-guider/konfigurera-racken/)
 
 ## Relaterade koncept
 
-- [Behörighet](/sv-SE/handbok/koncept/auktorisering/): vem som kan spara, godkänna och starta
-- [Riggar och inneslutningar](/sv-SE/handbok/koncept/stationer/)
+- [Stationer (engångsmaskiner)](/sv-SE/handbok/koncept/stationer/)
+- [Referens för miljöer och stationer](/sv-SE/handbok/referens/miljoer/)

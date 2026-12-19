@@ -1,127 +1,71 @@
 ---
-title: Poursuivre un objectif
-description: Donnez à un agent un objectif sur lequel il continue de travailler à travers les exécutions et les redémarrages, définissez ce que signifie l’achèvement et décidez quand il est terminé.
+title: Objectifs de longue durée
+description: Donnez à un agent un objectif qu’il poursuit au fil d’exécutions bornées et de redémarrages, jusqu’à ce que les vérifications et une révision confirment qu’il est terminé.
 slug: fr-CA/manuel/guides/poursuivre-objectif
-sourceHash: afd411f35c7a9ca218cdc57a59e694575436832a
+sourceHash: b8f39f315c1b605c38b0d2d041cbb05bbb17805e
 ---
 
-Un objectif est un travail auquel un agent continue de s’atteler jusqu’à ce que ses critères d’achèvement soient atteints. L’agent travaille par **segments** : des exécutions bornées que le serveur lance les unes après les autres, à travers les redémarrages, jusqu’à ce que l’objectif soit vérifié, qu’une personne le clôture ou qu’il atteigne une limite. L’agent ne peut pas clore un objectif en disant qu’il est terminé.
+Un **objectif** est un travail qu’un agent continue de poursuivre à travers des exécutions bornées (**segments**) et des redémarrages du serveur, jusqu’à ce que les vérifications et une révision confirment qu’il est terminé, qu’une personne le clôture ou qu’une limite soit atteinte. Un agent ne peut pas clore un objectif en se contentant d’affirmer qu’il est terminé.
 
 ## Démarrer un objectif
 
-Tapez `/goal` et l’objectif dans la zone de saisie d’une conversation :
+Saisissez `/goal` dans le champ de saisie d’une conversation (`/goal` seul ouvre un entretien guidé) :
 
 ```text
 /goal --budget 20 --days 2 --check "make test" make the importer handle files over 2 GB
 ```
 
-Saisir `/goal` suivi d’un texte ouvre d’abord l’entretien d’objectif. Chaque étape peut être ignorée.
-
 | Option | Signification |
 | --- | --- |
-| `--budget <dollars>` | Ce que l’ensemble de l’objectif peut dépenser. 50 dollars par défaut |
-| `--max <N>` | Le nombre maximal de segments que l’objectif peut prendre. Aucune limite par défaut |
-| `--days <N>` | Une échéance, dans ce nombre de jours à partir de maintenant |
-| `--check "<command>"` | Une commande qui doit réussir avant que l’objectif puisse se terminer, exécutée dans le worktree. Répétez pour en ajouter, au maximum 5 |
-| `--checker <agent>` | Un autre agent qui examine l’affirmation que l’objectif est terminé, par nom ou identifiant |
-| `--fresh` | Démarrer chaque segment sans l’historique de la conversation, à partir de l’objectif et de ses notes seulement |
-| `--unattended wait` ou `--unattended assume` | Ce qui arrive aux questions de l’agent quand personne ne répond (voir [Quand personne ne répond](#quand-personne-ne-répond)) |
+| `--budget <dollars>` | Plafond total des dépenses (par défaut `$50`) |
+| `--max <N>` | Nombre maximal de segments (par défaut illimité) |
+| `--days <N>` | Échéance dans ce nombre de jours à partir de maintenant |
+| `--check "<cmd>"` | Commande qui doit réussir avant la fin (5 au maximum ; s’exécute dans le bac à sable du worktree) |
+| `--checker <agent>` | Agent distinct qui examine l’affirmation d’achèvement (nom ou identifiant) |
+| `--fresh` | Démarrer chaque segment à partir des seules notes de l’objectif, sans historique de la conversation |
+| `--unattended wait` \| `assume` | Indique s’il faut suspendre l’exécution en cas de questions sans réponse, ou supposer une réponse après 10 min |
 
-- Une option inconnue, une option répétée, une mauvaise valeur et plus de 5 vérifications sont refusées. Votre brouillon reste en place, et la ligne au-dessus indique pourquoi.
-- Un agent poursuit un seul objectif à la fois dans un espace de travail. Un second `/goal` pour le même agent est refusé tant que le premier est actif.
+Un seul objectif actif par agent et par espace de travail. Vous pouvez inclure des sections structurées (`## Success criteria` jusqu’à 12, `## Boundaries`, `## Stop conditions` et `## Checks` — jusqu’à 5, 300 s par défaut et 1 800 s au maximum, ou `environment task <name>`).
 
-### Critères d’achèvement
+## Progression et achèvement d’un objectif
 
-L’objectif peut contenir des sections qui deviennent le contrat de l’objectif :
+Après chaque segment, le serveur vérifie la progression :
 
-```text
-/goal make the importer handle files over 2 GB
+- **A progressé :** le segment suivant démarre.
+- **En attente d’une relance mise en place** (planification, surveillance, question ou ticket délégué) : l’objectif attend celle-ci.
+- **Aucune progression (3 d’affilée) :** l’objectif se met en pause (*Aucune progression dans ses derniers segments*).
+- **Échec (3 d’affilée) :** l’objectif échoue.
+- **Question posée à une personne :** l’objectif se met en pause (**Attend une personne**).
+- **Limite d’utilisation du fournisseur atteinte** (avec une heure de réinitialisation dans les 7 jours) : l’objectif se met en pause sans compter d’échec et reprend 30 s après la réinitialisation.
 
-## Success criteria
-- A 3 GB fixture imports without running out of memory
-- The progress bar reaches 100%
+Lorsque l’agent appelle `complete_goal` avec des preuves :
 
-## Boundaries
-- Don't change the public API
+1. **Vérifications exécutées** dans un bac à sable (jamais directement sur l’hôte ; si aucun bac à sable n’existe, l’objectif s’arrête en attendant une personne).
+2. **Un relecteur évalue** le résultat (le vérificateur de l’objectif, celui de l’espace ou l’agent lui-même ; une auto-évaluation est signalée **Vérifié par lui-même**). Faire appel à un vérificateur d’un autre fournisseur évite les angles morts.
+3. **Verdict :** *Terminé* clôt l’objectif. *Non terminé* renvoie les constats à l’agent (après 3 rejets ou un verdict incertain, l’objectif attend votre intervention).
 
-## Stop conditions
-- A migration would drop data
+## Suivi, contrôle et règles sans intervention
 
-## Checks
-- `make test` (300 s)
-- environment task `test` (600 s)
-```
+Suivez la progression sur la carte **Objectifs** du panneau **Général**, dans l’onglet complet **Objectif** (**Maintenant**, **Critères d'achèvement**, **Vérification**, **Planifications et relances**), ou dans la **Boîte de réception**.
 
-- **Critères de réussite** : au maximum 12, chacun d’au plus 300 caractères.
-- **Vérifications** : au maximum 5. Une vérification s’exécute dans le worktree ou comme tâche nommée de l’[environnement](/fr-CA/manuel/guides/environnements/) de l’espace. Chacune dispose de 300 secondes par défaut et de 1 800 au maximum.
-
-Un objectif sans critères laisse l’agent décider du moment où il est terminé, et un objectif sans vérification ne repose que sur la révision.
-
-## Comment un objectif se poursuit
-
-Après chaque segment, le serveur décide de la suite à partir de ce que le segment a fait :
-
-- **Il a progressé.** Le segment suivant démarre.
-- **Il attend quelque chose qu’il a mis en place** : une planification, une surveillance, une question à un autre agent ou un ticket délégué. L’objectif attend cela.
-- **Il n’a pas progressé.** Après 3 segments sans progression, l’objectif se met en pause : **Aucune progression dans ses derniers segments.**
-- **Il a échoué.** Après 3 échecs consécutifs, l’objectif échoue.
-- **Il a posé une question à une personne.** L’objectif attend jusqu’à ce que quelqu’un réponde : **Attend une personne**.
-
-L’objectif s’arrête aussi à son budget (**Budget épuisé**), à son plafond de segments ou à son échéance.
-
-## Quand l’agent dit qu’il est terminé
-
-L’agent affirme que l’objectif est terminé en fournissant une preuve pour chaque critère. Ensuite :
-
-1. **Le serveur exécute les vérifications** dans un bac à sable, jamais directement sur la machine du serveur. Sans bac à sable sur le serveur, l’objectif s’arrête avec **Aucun bac à sable n'est disponible pour exécuter ses vérifications.**
-2. **Un réviseur examine le résultat**, lorsque toutes les vérifications ont réussi ou qu’il n’y en a aucune. Le réviseur est le vérificateur de l’objectif, sinon celui de l’espace, sinon l’agent de l’objectif lui-même. Il répond que l’objectif est atteint, qu’il ne l’est pas, ou qu’il ne peut pas le dire.
-3. **Terminé** : l’objectif se clôt. **Pas terminé** : l’agent reçoit les constats du réviseur et continue de travailler. Après 3 tours « pas terminé », ou lorsque le réviseur ne peut pas trancher, l’objectif attend votre décision : **En attente de révision : il affirme être terminé, et rien ne l'a confirmé**.
-
-Un vérificateur d’un autre fournisseur que celui de l’agent de l’objectif est moins susceptible de partager ses angles morts. Sans vérificateur distinct, l’agent examine son propre travail, et l’objectif enregistre **Vérifié par lui-même (aucun vérificateur distinct)**.
-
-## Suivre un objectif
-
-- **Dans la conversation** : la carte de l’objectif dans la section **Objectifs** du panneau **Général** affiche la retenue, le segment, la dépense par rapport au budget, le temps restant, les critères d’achèvement, les vérifications et le dernier verdict.
-- **L’onglet de l’objectif** : ouvrez la carte pour voir l’objectif sous forme d’onglet dans son espace, avec **Maintenant**, **Critères d’achèvement**, **Vérification** (l’affirmation, chaque vérification avec sa sortie, la révision critère par critère) et **Planifications et relances**.
-- **La boîte de réception** : un objectif qui attend une révision ou qui a besoin de vous y apparaît.
-
-## Modifier ou arrêter un objectif
-
-| Action | Qui peut |
-| --- | --- |
-| **Mettre l'objectif en pause**, **Arrêter l'objectif** | Toute personne ayant accès à l’espace |
-| **Reprendre l'objectif**, **Relever le budget** | Seule la personne qui a démarré l’objectif (un admin de l’espace de travail pour un objectif que personne n’a démarré) |
-| **Approuver l'achèvement** | Toute personne ayant accès à l’espace, tant que l’objectif attend une révision. Un objectif lancé par un pipeline : seule la personne qui a lancé cette exécution (un admin de l’espace de travail lorsque personne ne l’a fait) |
-
-- **Approuver l'achèvement** clôt l’objectif comme terminé sur votre parole. L’objectif enregistre **Clos par une personne sans vérification réussie**.
-
-## Quand personne ne répond
-
-Quand un segment pose une question à une personne ou demande une approbation et que personne ne répond, la demande attend 72 heures par défaut. Ensuite, une approbation est considérée comme refusée, une question comme sans réponse, et l’objectif se met en pause : **Une question ou une demande d'approbation adressée à une personne est restée sans réponse.** Un admin de l’espace de travail règle le délai (de 1 heure à 7 jours) sous **Paramètres → Espace de travail → Planifications → Quand personne ne répond**.
-
-Avec `--unattended assume`, l’agent énonce son hypothèse et poursuit après 10 minutes sans réponse, lorsque ses conditions d’arrêt le permettent.
-
-## Limites d’utilisation et redémarrages
-
-- **Une limite d’utilisation du fournisseur.** Quand un segment s’arrête à la limite d’utilisation d’un fournisseur et que le fournisseur indique quand elle se réinitialise (dans les 7 jours), l’objectif se met en pause sans compter comme un échec : **En pause à la limite d’utilisation · reprise à** une heure. Il reprend 30 secondes après la réinitialisation.
+- **Mettre en pause / Arrêter :** toute personne ayant accès à l’espace.
+- **Reprendre / Augmenter le budget :** la personne qui a lancé l’objectif (ou l’administrateur de l’espace de travail pour les objectifs sans propriétaire).
+- **Approuver l’achèvement :** toute personne ayant accès à l’espace pendant l’attente de la révision (demandeur ou administrateur pour les objectifs lancés par un pipeline). Consigne *Fermé par une personne sans vérification réussie*.
+- **Si personne ne répond :** les exécutions lancées par le serveur attendent **72 heures** par défaut (l’administrateur règle de 1 h à 7 j sous **Paramètres → Espace de travail → Planifications**), puis sont refusées ou mises en pause. Avec `--unattended assume`, l’agent énonce une hypothèse après 10 minutes si les conditions d’arrêt le permettent.
 
 ## Améliorations après un objectif
 
-Une fois qu’un objectif a réussi la vérification, une courte révision en lecture seule (au plus 1 dollar) peut proposer des améliorations : un fait de mémoire, une politique, une note sur l’agent, ou une modification d’un skill. Tapez `/refine` pour demander la même révision du travail de la conversation.
+Une fois la vérification réussie (ou avec `/refine`), une courte révision en lecture seule (au maximum `$1`) peut proposer des faits de mémoire, des politiques, des notes d’agent ou des modifications de compétences sous **Paramètres → Espace de travail → Mémoire → Améliorations**. Rien ne change tant que ce n’est pas accepté (les modifications de compétences et les politiques de l’espace de travail exigent un administrateur ; les modifications de compétences exigent d’abord une évaluation).
 
-Les propositions apparaissent sous **Paramètres → Espace de travail → Mémoire**, dans l’onglet **Améliorations**.
+Les objectifs peuvent aussi s’exécuter dans des pipelines, à l’aide de l’étape **Pursue a goal** (`goal.pursue`).
 
-- Une proposition ne change rien tant que quelqu’un ne l’a pas acceptée.
-- Une modification d’un skill, ou d’une politique pour tout l’espace de travail, nécessite un admin de l’espace de travail (**Un admin tranche**).
-- Une modification de skill exige d’abord une évaluation : appuyez sur **Lancer une évaluation** pour la comparer au skill actuel.
+## Guides connexes
 
-## Dans un pipeline
+- [Planifications et relances par événement](/fr-CA/manuel/guides/planifications-relances/)
+- [Compétences et mémoire de l’espace de travail](/fr-CA/manuel/guides/gerer-skills/)
+- [Coûts, observabilité et diagnostics](/fr-CA/manuel/guides/gerer-couts/)
 
-Un pipeline peut démarrer un objectif avec l’étape **Pursue a goal** (`goal.pursue`). L’étape attend la fin de l’objectif et transmet son résumé et son verdict. Voir [Étapes de pipeline](/fr-CA/manuel/reference/etapes-de-pipeline/).
+## Concepts connexes
 
-## Voir aussi
-
-- [Planifications et relances](/fr-CA/manuel/guides/planifications-relances/)
-- [Agents en collaboration](/fr-CA/manuel/guides/agents-en-collaboration/)
-- [Gérer les coûts](/fr-CA/manuel/guides/gerer-couts/)
-- [Commandes slash](/fr-CA/manuel/reference/commandes-slash/)
+- [Comment fonctionnent les agents](/fr-CA/manuel/concepts/modele-agent/)
+- [Bacs à sable et garde-fous](/fr-CA/manuel/concepts/bac-a-sable-et-securite/)

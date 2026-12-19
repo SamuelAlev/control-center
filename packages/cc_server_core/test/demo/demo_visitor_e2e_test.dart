@@ -612,6 +612,10 @@ void main() {
                 },
               ],
               'config': {
+                // A step that asks an agent names the agent and what it
+                // asks, or the save is refused.
+                'agentId': 'demo-agent-triage',
+                'prompt': 'Summarize what changed.',
                 'extras': {'spaceId': reviewSpace['id']},
               },
             },

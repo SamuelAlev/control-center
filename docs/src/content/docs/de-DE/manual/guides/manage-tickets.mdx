@@ -1,108 +1,62 @@
 ---
-title: Tickets erstellen und verwalten
-description: Lege Tickets an, führe sie durch ihren Lebenszyklus, versehe sie mit Labels, verknüpfe sie und halte fest, wer wofür zuständig ist.
+title: Tickets und Projekte
+description: Lege Tickets an und verfolge sie, gruppiere sie in Projekten, weise Verantwortliche zu und delegiere Arbeit an Agenten.
 slug: de-DE/handbuch/anleitungen/tickets-verwalten
-sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
+sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
 ---
 
-Tickets werden beim Ticketing-Anbieter des Arbeitsbereichs angelegt: standardmäßig **Lokal**, oder Linear (siehe [Linear-Integration einrichten](/de-DE/handbuch/anleitungen/linear-integration/)).
+Tickets verfolgen Arbeitseinheiten innerhalb eines Arbeitsbereichs und nutzen standardmäßig den Anbieter **Lokal** (oder Linear; siehe [Linear und externe Tracker](/de-DE/handbuch/anleitungen/linear-integration/)). **Projekte** bündeln Tickets lokal auf ein gemeinsames Ziel hin.
 
 ## Ein Ticket anlegen
 
-### Über die Oberfläche
+- **In der App:** öffne **Tickets** in der Seitenleiste, klicke auf **Neues Ticket**, gib einen **Titel** (Pflichtfeld) sowie optional eine Markdown-**Beschreibung**, den **Status** (`To do` oder `Backlog`), die **Priorität**, **Zugewiesen an** (Person, Agent oder Team) und das **Projekt** ein und klicke dann auf **Erstellen**. Aktiviere **Weitere erstellen** für schnelles Erfassen.
+- **Von einem Agenten:** frage in einem Bereich (z. B. *„Erstelle ein Ticket, um den Login-Timeout bei langsamen Verbindungen zu beheben“*). Der Agent ruft `create_ticket` auf und bittet um Freigabe.
 
-1. Klicke in der Seitenleiste des Arbeitsbereichs auf **Tickets**.
-2. Drücke **Neues Ticket**.
-3. Trag ein:
-   - **Titel** — kurze Zusammenfassung. Das ist das einzige Pflichtfeld.
-   - **Beschreibung** — Markdown, mit einer Formatierungsleiste.
-   - **Status** — **Zu erledigen** (der Standard) oder **Backlog**.
-   - **Priorität** — keine, dringend, hoch, mittel oder niedrig.
-   - **Zugewiesen an** — du selbst oder ein Agent im Arbeitsbereich.
-   - **Projekt** — optionale Gruppierung.
-4. Drücke **Erstellen**, oder aktiviere zuerst **Weitere erstellen**, damit
-   der Dialog für schnelles Anlegen offen bleibt.
+## Tickets aktualisieren, beschriften, verknüpfen und löschen
 
-### Über einen Agenten
+- **Status:** ändere ihn im Eigenschaftenpanel, im Rechtsklick-Menü oder in der schwebenden Leiste bei Mehrfachauswahl. Tickets mit **Erledigt** oder **Cancelled** kannst du jederzeit wieder öffnen. (Nur Agenten setzen **Fehlgeschlagen**; siehe [Agentenkonfiguration und Ticket-Lebenszyklus](/de-DE/handbuch/referenz/agentenkonfiguration/#ticket-lebenszyklus).)
+- **Labels:** wähle eine oder mehrere Zeilen über die Kontrollkästchen in der Ticketliste aus, öffne **Labels** in der schwebenden Leiste und wähle ein Label (oder **Labels entfernen**). Agenten dürfen neue Labels erfinden.
+- **Beziehungen:** auf der Karte **Beziehungen** eines Tickets (oder Rechtsklick → **Verknüpfen mit**) füge **Unteraufgabe von…**, **Übergeordnet zu…**, **Blockiert von…**, **Blockiert…**, **Verwandt mit…** oder **Duplikat von…** hinzu.
+- **Pull Requests:** verknüpfe offene PRs über die Karte **Verknüpfte Pull Requests**.
+- **Mitarbeiter:** füge beteiligte Agenten über **Mitarbeiter hinzufügen** hinzu (das erfasst nur die Mitwirkung und gewährt keinen Zugriff).
+- **Löschen:** verwende **Ticket löschen** im Eigenschaftenpanel, im Rechtsklick-Menü oder in der schwebenden Leiste.
 
-Frag einen Agenten in einem Bereich:
-
-> Lege ein Ticket an, das den Login-Timeout bei langsamen Verbindungen behebt.
-
-Das ruft das Werkzeug `create_ticket` auf, das vor der Ausführung deine Freigabe verlangt.
-
-## Den Ticket-Status ändern
-
-Ändere den Status über die Zeile **Status** in der Eigenschaftsleiste des Tickets, über das Untermenü **Status** im Rechtsklickmenü eines Tickets oder über den Chip **Status** in der schwebenden Leiste, nachdem du mehrere Tickets ausgewählt hast.
-
-Du kannst ein Ticket in jeden Status verschieben, den die Auswahl anbietet, auch ein Ticket mit dem Status **Erledigt** oder **Cancelled** wieder öffnen. Nur Agenten markieren ein Ticket als **Fehlgeschlagen**. Für Agenten gilt der Lebenszyklus aus der [Referenz zum Ticket-Lebenszyklus](/de-DE/handbuch/referenz/ticket-lebenszyklus/).
-
-Statusänderungen senden Domain-Ereignisse, die Pipelines auslösen können. Siehe [Pipeline-Trigger einrichten](/de-DE/handbuch/anleitungen/pipeline-trigger/).
-
-## Ein Ticket zuweisen
-
-1. Öffne das Ticket.
-2. Setze in der Eigenschaftsleiste **Zugewiesen an** auf dich selbst oder auf einen Agenten.
-
-:::caution[Zuweisen startet keine Arbeit]
-Zuweisung hält fest, wer verantwortlich ist. Damit ein Agent arbeitet, schreib ihm in einem Bereich (siehe [Arbeit an Agenten delegieren](/de-DE/handbuch/anleitungen/tickets-delegieren/)), oder gib einer Pipeline einen Trigger **Ticket zugewiesen**.
+:::note[Externe Tracker]
+Das Löschen eines synchronisierten Tickets entfernt es nur lokal; es kann bei der nächsten Synchronisierung wieder erscheinen, sofern es nicht auch im externen Tracker gelöscht wurde.
 :::
 
-## Labels hinzufügen
+## Arbeit an einen Agenten oder ein Team delegieren
 
-Labels setzt du gesammelt aus der Ticketliste, nicht an einem einzelnen Ticket.
+Einem einzelnen Agenten ein Ticket zuzuweisen, hält nur die Zuständigkeit fest. So startest du die Arbeit:
 
-1. Fahre über eine Zeile in der Ticketliste und setze ihr Kontrollkästchen.
-   Setze so viele, wie du brauchst; sobald etwas ausgewählt ist, erscheint
-   eine schwebende Leiste.
-2. Öffne in dieser Leiste den Chip **Labels**.
-3. Wähle ein Label. Es wird jedem ausgewählten Ticket hinzugefügt, dem es fehlt; vorhandene Labels werden nie gelöscht. **Labels entfernen** nimmt alle weg. Die Auswahl listet Labels, die bereits auf einem Ticket im Arbeitsbereich liegen; ein Agent kann einen neuen Namen hinzufügen.
+1. Öffne oder lege einen Bereich an und erwähne den Agenten mit `@`.
+2. Verweise mit `#` auf das Ticket (der Composer vervollständigt Tickets) und beschreibe, was erledigt werden soll.
 
-## Tickets verknüpfen
+Wenn du ein Ticket einem **Team** zuweist, weckt das automatisch die Leitung des Teams, die Teilaufgaben an die Mitglieder delegiert.
 
-Beziehungen liegen auf der Karte **Beziehungen** in der Leiste
-**Eigenschaften** des Tickets oder hinter **Verknüpfen mit** im
-Rechtsklickmenü der Liste.
+Agenten können Arbeit auch selbst mit `delegate_task` aufteilen und dabei ein untergeordnetes Ticket anlegen, das einem anderen Agenten zugewiesen ist. Wenn dieses untergeordnete Ticket abgeschlossen, fehlgeschlagen oder abgebrochen wird, weckt das den übergeordneten Agenten. Der Server erzwingt eine maximale Tiefe von **3**, blockiert Zyklen und begrenzt Autonomie und Budget.
 
-1. Öffne das Ticket und finde die Karte **Beziehungen**.
-2. Drücke die Hinzufügen-Schaltfläche dafür und wähle die Beziehung: **Unteraufgabe von…**, **Übergeordnet zu…**, **Blockiert von…**, **Blockiert…**, **Verwandt mit…** oder **Duplikat von…**.
-3. Wähle das Ziel-Ticket.
+## Arbeit mit Projekten organisieren
 
-Jede aufgelistete Beziehung öffnet das verknüpfte Ticket beim Klicken und lässt sich beim Überfahren entfernen.
+Projekte sind reine Gruppierungen von Control Center (sie werden nicht mit Linear synchronisiert).
 
-## Pull Request verknüpfen
+1. Klappe **Tickets** in der Seitenleiste auf und klicke auf **Neues Projekt**.
+2. Fülle **Projektname**, optional **Beschreibung** aus und wähle eine **Farbe**, dann klicke auf **Projekt erstellen**.
+3. Ordne Tickets einzeln über **Projekt** im Eigenschaftenpanel des Tickets oder im Rechtsklick-Menü zu (ein Ticket gehört höchstens zu einem Projekt), oder klicke in der Projektübersicht auf **Neues Ticket**.
 
-Auf der Karte **Verknüpfte Pull Requests** in der Eigenschaftsleiste drückst du **Pull Request verknüpfen** und wählst einen offenen Pull Request.
+Jede Projektübersicht zeigt einen Fortschrittsbalken (erledigt von gesamt) und Tickets, gruppiert nach Status. Über das Menü `…` kannst du **Als abgeschlossen markieren** / **Als aktiv markieren**, **Archivieren** / **Wiederherstellen**, **Projekt bearbeiten** oder **Projekt löschen** wählen (Tickets bleiben ohne Zuordnung erhalten). Agenten verwalten Tickets, nicht Projekte.
 
-## Mitarbeiter hinzufügen
-
-Mitarbeiter sind eine Besetzungsliste am Ticket: wer beteiligt ist und in welcher Rolle. Sie gewähren keinen Zugriff auf irgendetwas.
-
-1. Öffne das Ticket.
-2. Drücke auf der Karte **Mitarbeiter hinzufügen** das Steuerelement mit
-   Person und Plus.
-3. Wähle einen Agenten.
-
-Um stattdessen einen Agenten in eine Unterhaltung zu holen, füge ihn über die Kopfzeile des Bereichs als Teilnehmer hinzu; siehe [Bereiche](/de-DE/handbuch/anleitungen/bereiche/).
-
-## Ein Ticket löschen
-
-Nutze **Ticket löschen** unten in der Leiste **Eigenschaften**, im
-Rechtsklickmenü oder über die Löschaktion der schwebenden Leiste nach einer
-Mehrfachauswahl.
-
-:::caution[Löschen ist nur lokal]
-Ein Ticket, das von einem externen Tracker kam, wird dort nicht gelöscht und kann bei der nächsten Synchronisierung wieder auftauchen. Seine Unteraufgaben bleiben als Tickets der obersten Ebene erhalten.
+:::note[Orchestrierungen]
+Das Genehmigen eines Plans in [Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/) legt automatisch ein Projekt an und ordnet dort das übergeordnete Ticket zu.
 :::
 
 ## Verwandte Anleitungen
 
-- [Arbeit an Agenten delegieren](/de-DE/handbuch/anleitungen/tickets-delegieren/)
-- [Arbeit mit Projekten organisieren](/de-DE/handbuch/anleitungen/projekte/)
-- [Mit einem Agenten chatten](/de-DE/handbuch/anleitungen/mit-agent-chatten/)
-- [Ticket-Lebenszyklus](/de-DE/handbuch/referenz/ticket-lebenszyklus/)
+- [Bereiche und Unterhaltungen](/de-DE/handbuch/anleitungen/bereiche/)
+- [Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/)
+- [Planungsmodus und Plan Studio](/de-DE/handbuch/anleitungen/plan-studio/)
+- [Linear und externe Tracker](/de-DE/handbuch/anleitungen/linear-integration/)
 
 ## Verwandte Konzepte
 
-- [Tickets und Delegation](/de-DE/handbuch/konzepte/tickets/)
-- [Domain-Ereignisse](/de-DE/handbuch/referenz/domain-ereignisse/#tickets)
+- [Tickets, Pipelines und Orchestrierung](/de-DE/handbuch/konzepte/tickets/)

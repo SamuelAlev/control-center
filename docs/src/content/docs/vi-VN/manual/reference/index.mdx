@@ -1,38 +1,27 @@
 ---
 title: Tham chiếu
-description: Các danh mục đầy đủ, chỉ gồm dữ kiện — tuyến, công cụ, sự kiện, phím tắt, enum và thuật ngữ.
+description: Tra cứu ngắn gọn các lệnh, phím tắt, tuyến, công cụ, cấu hình, cờ CLI, sandbox, Connect, phân tích sử dụng và thuật ngữ.
 slug: vi-VN/so-tay/tham-chieu
-sourceHash: 087595b587788a97d8fc8d4e4d786ce3e3a4c365
+sourceHash: 1d259b45124f71cb81a28444e59b5e01184fd4bb
 ---
 
-Các trang tham chiếu mô tả **những gì hiện có**, đầy đủ và không kèm bình luận. Hãy dùng
-chúng để tra cứu khi bạn đã biết mình cần gì: một tên công cụ chính xác, một loại bước,
-một chuyển đổi trạng thái, một tuyến, một phím tắt.
+Dùng các trang này để tra cứu chính xác một lệnh, cờ, tên công cụ, sự kiện, tuyến hoặc giới hạn. Để xem giải thích, xem [Khái niệm](/vi-VN/so-tay/khai-niem/); để xem hướng dẫn từng bước, xem [Hướng dẫn thực hành](/vi-VN/so-tay/huong-dan-thuc-hanh/).
 
-## Bề mặt sản phẩm
+## Tra cứu hằng ngày
 
-- [Công cụ MCP](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/) — mọi công cụ mà máy chủ MCP đăng ký, theo họ công cụ
-- [Công cụ agent tích hợp](/vi-VN/so-tay/tham-chieu/cong-cu-agent/): các công cụ harness tích hợp cấp cho một agent, với mọi thao tác và đối số của chúng
-- [Lệnh slash](/vi-VN/so-tay/tham-chieu/lenh-slash/) — các lệnh dựng sẵn của composer, `/skill:` và lệnh người dùng
-- [Bản đồ tuyến](/vi-VN/so-tay/tham-chieu/ban-do-tuyen/) — mọi màn hình và URL dẫn tới màn hình đó
-- [Phím tắt](/vi-VN/so-tay/tham-chieu/phim-tat/) — toàn bộ sổ đăng ký tổ hợp phím
-- [Sự kiện miền](/vi-VN/so-tay/tham-chieu/su-kien-mien/) — các sự kiện có thể khởi động một quy trình và mỗi sự kiện mang theo những gì
-- [Rigs](/vi-VN/so-tay/tham-chieu/rigs/) — mọi bề mặt rig, động từ hành động, trạng thái vòng đời, cổng và giá trị mặc định
-- [Định nghĩa môi trường](/vi-VN/so-tay/tham-chieu/moi-truong/) — mọi trường, loại thành phần, mã thoát và giới hạn của một môi trường
+- [Lệnh slash, phím tắt và tuyến](/vi-VN/so-tay/tham-chieu/lenh-slash/) — lệnh của composer, phím tắt, khả năng truy cập và URL của ứng dụng
+- [Thuật ngữ](/vi-VN/so-tay/tham-chieu/thuat-ngu/) — định nghĩa bằng ngôn ngữ đơn giản cho các thuật ngữ của Control Center
 
-## Cấu hình
+## Công cụ và cấu hình
 
-- [Cấu hình agent](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/) — mọi trường trên một agent và những gì đọc chúng
-- [Loại bước quy trình](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/) — các loại bước, khóa body, cấu hình và kết quả
-- [CLI `cc_server`](/vi-VN/so-tay/tham-chieu/cli-cc-server/) — mọi cờ, biến môi trường, lệnh con và đường dẫn thư mục dữ liệu
-- [Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/) — những gì Connect thấy, các chế độ, danh tính cài đặt, niêm phong và mã trạng thái
-- [Sao lưu, xuất và nhập](/vi-VN/so-tay/tham-chieu/sao-luu/) — bố cục ảnh chụp, mọi thao tác sao lưu và tuyến truyền
-- [Backend sandbox](/vi-VN/so-tay/tham-chieu/backend-sandbox/) — các backend thực thi và tính sẵn có của chúng
-- [Cấu hình SSO](/vi-VN/so-tay/tham-chieu/sso/) — điểm cuối, thao tác và mã lỗi
-- [Cầu chat](/vi-VN/so-tay/tham-chieu/cau-chat/) — nhà cung cấp, lệnh, thông tin xác thực và thao tác
-- [Phân tích sử dụng](/vi-VN/so-tay/tham-chieu/phan-tich-su-dung/) — công tắc chọn tham gia, mọi sự kiện và thuộc tính, và những gì không bao giờ được gửi
+- [Công cụ MCP và công cụ agent tích hợp](/vi-VN/so-tay/tham-chieu/cong-cu-mcp/) — toàn bộ registry MCP cùng các công cụ harness tích hợp sẵn
+- [Cấu hình agent và vòng đời phiếu](/vi-VN/so-tay/tham-chieu/cau-hinh-agent/) — các trường của agent, `.agents/harness.json`, trạng thái trực tiếp và chuyển đổi trạng thái phiếu
+- [Bước pipeline và sự kiện miền](/vi-VN/so-tay/tham-chieu/buoc-quy-trinh/) — loại nút, phần thân, điều kiện, trigger và payload của sự kiện
+- [Environment và rig](/vi-VN/so-tay/tham-chieu/moi-truong/) — schema JSON của environment, loại thành phần, biến, bề mặt của rig và cổng
 
-## Mô hình
+## Máy chủ, bảo mật và tích hợp
 
-- [Vòng đời phiếu](/vi-VN/so-tay/tham-chieu/vong-doi-phieu/) — trạng thái, chuyển đổi và engine quy trình
-- [Thuật ngữ](/vi-VN/so-tay/tham-chieu/thuat-ngu/) — từ vựng miền được dùng xuyên suốt tài liệu hướng dẫn
+- [CLI `cc_server` và sao lưu](/vi-VN/so-tay/tham-chieu/cli-cc-server/) — cờ CLI, biến môi trường, lệnh con, bố cục dữ liệu và kiểm tra bản sao lưu
+- [Sandbox, SSO và cầu nối trò chuyện](/vi-VN/so-tay/tham-chieu/backend-sandbox/) — các backend sandbox của hệ điều hành, endpoint SAML/OIDC/SCIM và lỗi, cùng phạm vi ứng dụng Slack
+- [Control Center Connect](/vi-VN/so-tay/tham-chieu/connect/) — kiến trúc Connect, biến cấu hình, niêm phong và sự kiện bảo mật
+- [Phân tích sử dụng](/vi-VN/so-tay/tham-chieu/phan-tich-su-dung/) — công tắc chọn tham gia, sự kiện, thuộc tính và những gì không bao giờ được gửi

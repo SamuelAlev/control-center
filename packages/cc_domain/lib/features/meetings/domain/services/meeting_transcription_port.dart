@@ -12,5 +12,12 @@ import 'package:cc_domain/features/meetings/domain/services/transcribed_window.d
 abstract interface class MeetingTranscriptionPort {
   /// Transcribes [pcm] (16 kHz mono PCM16), emitting one [TranscribedWindow]
   /// per decoded window with offsets measured from the first sample.
-  Stream<TranscribedWindow> transcribe(Stream<Uint8List> pcm);
+  ///
+  /// With [onInterim], the window still being spoken is handed over as
+  /// tentative text while it grows: each call replaces the one before it, the
+  /// next emitted window replaces it for good, and `null` withdraws it.
+  Stream<TranscribedWindow> transcribe(
+    Stream<Uint8List> pcm, {
+    void Function(TranscribedWindow? interim)? onInterim,
+  });
 }

@@ -1,108 +1,96 @@
 ---
 title: Telepítés
-description: Használja a Control Centert böngészőben, vagy telepítse az asztali alkalmazást, állítson be egy ügynök-háttérrendszert, és válassza ki, hol fusson a szervere.
+description: Telepítse a Control Centert macOS-re, Windowsra vagy Linuxra, vagy használja böngészőben.
 slug: hu-HU/kezikonyv/telepites
-sourceHash: c4dfc53a711698a5062a205fed529fa3d0181f7e
+sourceHash: 073543bcd2bf07090a7edf991f702e8b378e4e8f
 ---
 
-A Control Center kétféleképpen fut: **webalkalmazásként** a [app.usectrl.dev](https://app.usectrl.dev) címen, letöltés nélkül, vagy **asztali alkalmazásként**, amelyet Ön telepít. Ugyanaz az alkalmazás. A különbség csak az, hogy hol fut a szerver: az asztali alkalmazás futtathat Önnek egyet, a webalkalmazás nem.
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-## Használat a böngészőben
+A Control Center **asztali alkalmazásként** (amely az Ön helyett üzemeltetheti a szervert) vagy **webalkalmazásként** érhető el az [app.usectrl.dev](https://app.usectrl.dev) címen, egy Ön által futtatott szerverhez csatlakozva. Mindkettő ugyanazt az alkalmazást mutatja.
 
-Nyissa meg az [app.usectrl.dev](https://app.usectrl.dev) oldalt, és csatlakoztassa egy Ön által futtatott szerverhez:
+Töltsön le minden kiadási artefaktumot a [GitHub Releases](https://github.com/SamuelAlev/control-center/releases) oldaláról.
 
-- **Saját gépen**: indítsa el a `cc_server`-t, és csatlakozzon a `ws://localhost:9030` címhez. Nincs szükség tanúsítványra vagy alagútra, és az adatai soha nem hagyják el a gépét.
-- **Másik gépen**: a szervernek elérhetőnek kell lennie `wss://` protokollon, megbízható tanúsítvánnyal. Lásd: [Grafikus felület nélküli szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/).
+<Tabs>
+  <TabItem label="macOS">
+    **Követelmények:** macOS 13+ (Ventura), Apple Silicon (`arm64`), Git, ~200 MB lemezterület (plusz hely a helyi modelleknek és a repómásolatoknak).
 
-Ezután kövesse a [Csatlakozás távoli szerverhez](/hu-HU/kezikonyv/gyakorlati-utmutatok/csatlakozas-tavoli-szerverhez/) útmutatót. Néhány funkcióhoz natív ablak kell, ezek csak asztali gépen érhetők el; lásd: [Üzembe helyezés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/#a-kliensek).
+    Töltse le a `Control-Center-<version>-arm64.dmg` fájlt, nyissa meg, és húzza a Control Centert az **Applications** mappába. Az alkalmazást az Apple aláírta és notarizálta.
 
-## Asztali rendszerkövetelmények
+    Az Intel Mac gépekhez nincs előre elkészített letöltés; lásd lentebb a [Forrásból építés](#build-from-source) részt.
+  </TabItem>
+  <TabItem label="Windows">
+    **Követelmények:** Windows 10+, x64 vagy ARM64, Git, ~200 MB lemezterület.
 
-| Követelmény    | macOS                                                 | Windows     | Linux                                                      |
-| ------------ | ----------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| Operációs rendszer | macOS 13+ (Ventura)                               | Windows 10+ | Ubuntu 22.04+ vagy más disztribúció glibc 2.35+ és GTK 3 verzióval |
-| Architektúra   | Apple Silicon (arm64)                                 | x64, ARM64  | x86_64                                                     |
-| Git            | Szükséges                                             | Szükséges   | Szükséges                                                  |
-| Lemezterület   | ~200 MB az alkalmazásnak, plusz a szerver adatkönyvtára | ~200 MB   | ~200 MB                                                    |
+    - **Telepítő (ajánlott):** `Control-Center-<version>-x64-setup.exe` (vagy `arm64-setup.exe`)
+    - **Hordozható zip:** `Control-Center-<version>-windows-x64.zip` (vagy `windows-arm64.zip`)
+  </TabItem>
+  <TabItem label="Linux">
+    **Követelmények:** Ubuntu 22.04+, Debian 12+, Fedora 36+, vagy bármely x86_64 disztribúció glibc 2.35+ és GTK 3 verzióval, Git, ~200 MB lemezterület.
 
-Az Intel Mac gépekhez nincs előre összeállított letöltés. Ehelyett
-[építsen forrásból](#építés-forrásból).
+    - `Control-Center-<version>-x86_64.AppImage` (támogatja az [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) eszközt)
+    - `Control-Center-<version>-linux-x64.tar.gz`
 
-A szerver adatkönyvtára nagyobb lesz, mint maga az alkalmazás: első indításkor letölti az eszközön futó beágyazási, beszélőazonosító és beszédmodelleket (több száz megabájt), és minden ügynökbeszélgetés saját másolatot kap a rajta dolgozó repókról. A megbeszélések rögzítése és a diktálás a beszédmodell letöltése után, a szerver következő újraindításával kezd működni.
+    A hangokhoz (értekezlet-lejátszás, csengőhangok, hangkörnyezetek, állomás-hang) telepítse a `libmpv` csomagot (`libmpv1` Ubuntu 22.04-en, `libmpv2` újabb Ubuntu/Debian rendszereken, `mpv-libs` Fedorán). Nélküle a hangvezérlők rejtve maradnak.
+  </TabItem>
+  <TabItem label="Böngésző">
+    Nyissa meg az [app.usectrl.dev](https://app.usectrl.dev) oldalt, és csatlakozzon a szerveréhez:
 
-## Letöltés
+    - **Ugyanazon a gépen:** indítsa el a `cc_server` szolgáltatást, és csatlakozzon a `ws://localhost:9030` címhez (nincs szükség tanúsítványra).
+    - **Másik gépen:** tegye elérhetővé a szervert `wss://` protokollon, megbízható tanúsítvánnyal. Lásd: [Saját szerver üzemeltetése](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/).
 
-Az alábbi artefaktok mindegyike a
-[GitHub Releases](https://github.com/SamuelAlev/control-center/releases) oldalról
-származik.
+    Néhány operációs rendszer-szintű funkció csak asztali gépen érhető el; lásd: [Architektúra és telepítés](/hu-HU/kezikonyv/fogalmak/architektura/#asztali-webes-és-telefonos-kliensek).
+  </TabItem>
+  <TabItem label="Önálló szerver">
+    Állandóan futó gépen használja a headless szerver binárisokat vagy a konténerképeket:
 
-### macOS (Apple Silicon)
+    - `cc_server-<version>-macos-arm64.tar.gz`
+    - `cc_server-<version>-linux-x64.tar.gz` (glibc 2.35+ szükséges)
+    - `cc_server-<version>-windows-x64.zip` / `cc_server-<version>-windows-arm64.zip`
+    - GHCR-képek: `cc-server`, `cc-webapp` és `cc-remote`
 
-Töltse le a `Control-Center-<version>-arm64.dmg` fájlt, nyissa meg, és húzza a Control Centert az Applications mappába. Az összeállítást az Apple aláírta és notarizálta, így normálisan megnyílik.
+    Lásd: [Saját szerver és flotta-munkavégzők üzemeltetése](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/).
+  </TabItem>
+</Tabs>
 
-### Windows (x64, ARM64)
-
-- `Control-Center-<version>-x64-setup.exe`: felhasználónkénti telepítő.
-- `Control-Center-<version>-windows-x64.zip`: hordozható zip.
-- `Control-Center-<version>-arm64-setup.exe`: felhasználónkénti telepítő.
-- `Control-Center-<version>-windows-arm64.zip`: hordozható zip.
-
-### Linux (x86_64)
-
-- `Control-Center-<version>-x86_64.AppImage`
-- `Control-Center-<version>-linux-x64.tar.gz`
-
-Mindkettő Ubuntu 22.04-en vagy újabb rendszereken fut (Debian 12, Fedora 36 és újabb). A hang (a megbeszélések lejátszása, a hangtáj, az állomások hangja és az értesítési hangok) a rendszer libmpv-jén keresztül szól (`libmpv1` Ubuntu 22.04-en, `libmpv2` az újabb Ubuntu és Debian rendszereken, `mpv-libs` a Fedora rendszereken); nélküle az alkalmazás úgy indul el, hogy ezek a vezérlők rejtve vannak.
-
-### Önálló szerver
-
-Minden kiadás külön is tartalmazza a headless szervert —
-`cc_server-<version>-macos-arm64.tar.gz`, `cc_server-<version>-linux-x64.tar.gz`, `cc_server-<version>-windows-x64.zip`,
-`cc_server-<version>-windows-arm64.zip` —, a GHCR-en lévő `cc-server`, `cc-webapp` és
-`cc-remote` image-ek mellett. Lásd:
-[Headless szerver futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/headless-szerver-futtatasa/).
-
-A Linux-archívum glibc 2.35-öt vagy újabbat igényel, akárcsak az alkalmazás. Régebbi disztribúción futtassa helyette a `cc-server` konténerképet.
+:::note[Helyi modellletöltések]
+Első indításkor a szerver letölti az eszközön futó beágyazó-, beszélő- és beszédmodelleket (több száz MB). Az értekezletrögzítés és a diktálás a beszédmodell letöltésének befejezése után, a következő újraindításkor aktiválódik.
+:::
 
 ## Első indítás
 
-Első indításkor az asztali alkalmazás az **Üdvözli a Control Center** képernyőt jeleníti meg. A sarokban lévő beállítások gomb módosítja a nyelvet és a témát.
+Az **Üdvözli a Control Center** képernyőn válassza ki, hogyan kezdjen (a sarokban lévő beállítások ikonnal módosíthatja a nyelvet és a témát):
 
-- **Futtatás ebben az alkalmazásban**: az asztali alkalmazás saját szervert indít ezen a gépen. Semmi mást nem kell beállítani. Ezt a beállítást feltételezi a [gyors kezdés](/hu-HU/kezikonyv/gyors-kezdes/).
-- **Csatlakozás szerverhez**: csatlakozzon egy másutt futó `cc_server`-hez annak URL-jével és egy meghívókóddal vagy párosítókulccsal. Lásd: [Csatlakozás távoli szerverhez](/hu-HU/kezikonyv/gyakorlati-utmutatok/csatlakozas-tavoli-szerverhez/).
-- **Párosítási hivatkozás beillesztése**: illesszen be egy meghívó- vagy párosítási
-  hivatkozást. A párbeszédablak megmutatja, melyik szerverhez vezet a hivatkozás, és
-  csak akkor csatlakozik, amikor a **Csatlakozás** elemre kattint.
+- **Futtatás ebben az alkalmazásban:** helyi szervert indít a gépén. Kezdéshez ez a legjobb választás.
+- **Csatlakozás szerverhez:** adjon meg egy távoli `cc_server` URL-t, valamint egy meghívókódot vagy párosítási kulcsot.
+- **Párosítási hivatkozás beillesztése:** előnézetben megmutatja a célszervert, és csak a **Csatlakozás** gombra kattintva csatlakozik.
 
-Amíg a szerver elindul, csatlakozik, vagy letölti a modelljeit, egy lebegő **Szervertevékenység** panel mutatja a haladást. Egy sikertelen lépés itt megtartja a **Műszaki részletek** részt, ahol lehetséges, az **Újrapróbálás** gombbal. Később a **Beállítások → Szerver → Kapcsolat és állapot** alatt adhat hozzá vagy válthat szervereket.
+A lebegő **Szervertevékenység** panel követi az indítást és a modellletöltéseket; ha valami hibázik, megmutatja a **Műszaki részletek** részt és az **Újrapróbálás** gombot. A szervereket később a **Beállítások → Szerver → Kapcsolat és állapot** menüpontban válthatja.
 
-Az oldalsáv alján lévő **Súgó** gomb megnyitja a **Billentyűparancsok**, az **Újdonságok** (a kiadási jegyzetek), a **Diagnosztika és adatvédelem** menüpontot, a **GitHub-hibajegy létrehozása** lehetőséget a probléma jelentéséhez, valamint a verziószámot, amely a **Névjegy** oldalt nyitja meg.
+## Ügynök-háttérrendszer és kódhoszt csatlakoztatása
 
-## Frissítések
-
-macOS-en és Windowson az alkalmazás röviddel az indulása után, majd naponta egyszer ellenőrzi a frissítéseket, és soha nem szakít meg megbeszélés-rögzítést. Az azonnali ellenőrzéshez használja a **Frissítések keresése** gombot a **Beállítások → Szerver → Karbantartás** alatt, a **Névjegy** részben; Linuxon a kiadási oldal nyílik meg, az AppImage pedig helyben frissíthető az [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) segítségével. Egy új verzió első megnyitásakor az **Újdonságok** megmutatja annak kiadási jegyzeteit. Az önálló szerver a `cc_server update` paranccsal frissül; a konténer pedig egy újabb kép lehúzásával.
-
-## Ügynök-háttérrendszer
-
-Az ügynökök két adapter egyikén futnak. A **Control Center (built-in)** nem igényel telepítést: a modellszolgáltatót a **Beállítások → Szerver → Modellszolgáltatók** alatt csatlakoztassa. A **Claude Code** a `claude` CLI-t csomagolja, amelynek a szervert futtató gép `PATH`-jában kell lennie (`npm install -g @anthropic-ai/claude-code`). Lásd: [Adapterek és modellek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/).
-
-## GitHub-hitelesítés
-
-A GitHub-bejelentkezése a szerveren, az Ön fiókjához kötve tárolódik, így minden eszköz, amelyről bejelentkezik, ezt használja. A bevezetés során kéri; később a **Beállítások → Ön → Profil** alatt, a **Kódtárhely** részben érhető el. A GitLab és a Bitbucket ugyanezen a kártyán személyes tokent fogad. Lásd: [GitHub-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/github-integracio/) és [Kódtárhely csatlakoztatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/).
+- **Ügynök-háttérrendszer:** a **Control Center (built-in)** CLI-telepítés nélkül működik; csak jelentkezzen be egy modellszolgáltatóhoz a **Beállítások → Szerver → Modellszolgáltatók** alatt. A **Claude Code** használatához telepítse a CLI-t a szerver gépére (`npm install -g @anthropic-ai/claude-code`), majd nyomja meg a **Frissítés** gombot. Lásd: [Modellszolgáltatók és adapterek](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/).
+- **Kódhoszt:** jelentkezzen be GitHubra az első beállítás során, vagy a **Beállítások → Ön → Profil → Kódtárhely** alatt. A GitLab és a Bitbucket személyes tokent használ ugyanezen a kártyán. Lásd: [GitHub, GitLab és Bitbucket](/hu-HU/kezikonyv/gyakorlati-utmutatok/kodhoszt-csatlakoztatasa/).
 
 ## Ellenőrizze a beállítást
 
-1. A **Beállítások → Szerver → Modellszolgáltatók** mindkét adaptert listázza. A Claude Code akkor mutat megtalálva állapotot, ha a CLI-je a szervergazdagép `PATH`-jában van. Ha hiányzik, nyomja meg a **Frissítés** gombot.
-2. A **Beállítások → Munkaterület → Tárolók** listázza ennek a munkaterületnek a
-   repóit, a **Tároló hozzáadása** pedig a szervergazdagép mappáit böngészi.
-3. A **Beállítások → Munkaterület → Ügynökök** listázza azt a hat ügynököt, amelyet az első munkaterülete létrehozott, és mindegyiknél egy **Adapter** és egy **Modell** látható.
-4. A **Beállítások → Szerver → Karbantartás**, a **Diagnosztika és adatvédelem** részben jelenti azokat a
-   homokozó-háttérrendszereket, amelyeket ez a gazdagép kínál, a beágyazómodell
-   állapotát és a naplózást.
+1. A **Beállítások → Szerver → Modellszolgáltatók** felsorolja az adaptereit (a Claude Code akkor jelenik meg megtalálva állapotban, ha a CLI a szerver `PATH`-jában van).
+2. A **Beállítások → Munkaterület → Tárolók** felsorolja a regisztrált repókat, és lehetővé teszi a szerver mappáinak böngészését.
+3. A **Beállítások → Munkaterület → Ügynökök** felsorolja a hat alapértelmezett ügynököt, mindegyiket az adapterével és modelljével.
+4. A **Beállítások → Szerver → Karbantartás → Diagnosztika és adatvédelem** menüpont megmutatja a homokozó-támogatást, a beágyazómodell állapotát és a naplókat.
 
-## Építés forrásból
+Az oldalsáv alján lévő **Súgó** gombon át elérhetők a **Billentyűparancsok**, az **Újdonságok**, a **Diagnosztika és adatvédelem**, a **GitHub-hibajegy létrehozása** és a **Névjegy** menüpontok.
 
-Minden Flutter- és Dart-parancs a [fvm](https://fvm.app) segítségével fut. A natív könyvtárak szükségesek; enélkül a build nem indul el.
+## Frissítések
+
+- **macOS és Windows:** az indítás után rövid idővel és naponta automatikusan ellenőriz (soha nem szakítja meg a rögzítést). Kézi ellenőrzés: **Beállítások → Szerver → Karbantartás → Névjegy → Frissítések keresése**.
+- **Linux:** megnyitja a kiadási oldalt (vagy frissíti az AppImage-et az AppImageUpdate segítségével).
+- **Önálló szerver / Docker:** futtassa a `cc_server update` parancsot, vagy húzzon le egy újabb képet.
+
+<details>
+<summary>Építés forrásból</summary>
+
+Minden Flutter- és Dart-parancs a [fvm](https://fvm.app) segítségével fut. Az alkalmazás indulásához natív könyvtárakra van szükség.
 
 ```bash
 git clone https://github.com/SamuelAlev/control-center.git
@@ -115,4 +103,6 @@ fvm flutter gen-l10n
 fvm flutter run -d macos  # or -d windows, -d linux
 ```
 
-macOS-en a biztonságos tároláshoz az kell, hogy az alkalmazást egy Apple-csapat írja alá; egy ingyenes Apple ID is elég, ahogy a [helyi fejlesztési aláírás](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos) alatt ismertetjük. A headless szerverhez a natív könyvtárak előkészítése után futtassa a `scripts/build_server.sh` parancsot. A webkliensekhez használja a `scripts/build_web.sh` parancsot (a telefonos alkalmazáshoz a `--target remote` kapcsolóval).
+macOS-en a biztonságos tároláshoz szükséges, hogy az alkalmazást egy Apple-csapat írja alá; egy ingyenes Apple ID is elegendő (lásd: [helyi fejlesztési aláírás](https://github.com/SamuelAlev/control-center/blob/main/RELEASING.md#local-development-signing-macos)). A headless szerverhez használja a `scripts/build_server.sh` szkriptet, a webes buildekhez pedig a `scripts/build_web.sh` szkriptet (a telefonos alkalmazáshoz a `--target remote` kapcsolóval).
+
+</details>

@@ -1,211 +1,57 @@
 ---
-title: Backend sandbox
-description: Các backend sandbox, nơi chúng được áp dụng và mọi value object mà runtime sandbox sử dụng.
+title: Sandbox, SSO và cầu nối trò chuyện
+description: Các backend sandbox của hệ điều hành, terminal do máy chủ lưu trữ, egress proxy, endpoint và lỗi SAML/OIDC/SCIM, cùng đặc tả cầu nối trò chuyện Slack.
 slug: vi-VN/so-tay/tham-chieu/backend-sandbox
-sourceHash: d05acb8cb0acce63980d68d0af4559d76f9cefaf
+sourceHash: b1810ec7d23c2477bfcf09179e34cdde6202b61b
 ---
 
-Lý do mỗi lớp tồn tại được giải thích trong [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/). Trang này liệt kê những gì mỗi backend làm và cách máy chủ chọn.
+## Backend sandbox
 
-## Chế độ hoạt động
+Khi khởi động, `cc_server` chọn một tư thế (in ra dạng `sandbox=<value>`): `native` (được bọc), `off` (`--sandbox off`, không giới hạn cho mọi người), hoặc `unavailable` (luôn là Windows, và Linux khi thiếu `bwrap`/`socat`; chỉ chủ sở hữu được chạy không giới hạn, người khác nhận `sandbox_unavailable`). Các công cụ tệp tích hợp chạy trong tiến trình luôn nằm ngoài sandbox của hệ điều hành trên mọi máy chủ.
 
-`cc_server` quyết định một lần khi khởi động cách các agent chạy trên máy chủ này, và quyết định đó giữ nguyên cho đến khi nó khởi động lại.
-
-| Chế độ | Khi nào | Lượt chạy agent | Dòng khởi động |
-| --- | --- | --- | --- |
-| `native` | Bộ dò tìm tìm thấy một backend và `--sandbox` không phải `off` | Mọi lượt chạy đều được bọc: CLI Claude Code và `bash` cùng các tiến trình công cụ của agent tích hợp sẵn | `agent sandbox ON` cùng ghi chú backend |
-| `off` | Chủ sở hữu máy chủ khởi động với `--sandbox off` | Mọi lượt chạy của mọi thành viên đều khởi chạy không bị giới hạn trên máy này | `agent sandbox DISABLED by --sandbox off` |
-| `unavailable` | Sandbox được bật nhưng bộ dò không tìm thấy backend (**luôn luôn trên Windows**, và Linux hoặc WSL2 không có `bwrap` và `socat`) | Chỉ các lượt chạy mà người chịu trách nhiệm là [chủ sở hữu](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ) của máy chủ mới khởi chạy, không bị giới hạn; lượt chạy của người khác bị từ chối trước khi thông tin xác thực được cấp hoặc tiến trình được khởi động. Khi chưa ghi nhận chủ sở hữu nào, không ai có lượt chạy được khởi động | `no OS-native agent sandbox on this host` cùng gợi ý cài đặt |
-
-Dòng mức độ phơi bày được in khi khởi động mang cùng quyết định như `sandbox=native`, `sandbox=off` hoặc `sandbox=unavailable`. `GET /healthz` không mang trường sandbox nào.
-
-Một lượt chạy bị từ chối sẽ thất bại với mã `sandbox_unavailable`. Ứng dụng hiển thị nó là **Agent cần sandbox trên máy chủ này**: "Máy chủ này không có sandbox, nên chỉ chủ sở hữu của nó mới có thể chạy agent ở đây. Chủ sở hữu có thể cài đặt sandbox hoặc tắt sandboxing cho tất cả mọi người."
-
-`--sandbox` / `CC_SERVER_SANDBOX` nhận `on` (mặc định) hoặc `off`.
-
-Máy chủ không bao giờ là phương án dự phòng cho một lượt chạy có sandbox: nếu nó không có sandbox để cấp cho một lượt chạy, các tiến trình công cụ và lệnh `bash` của nó sẽ bị từ chối. Các công cụ tệp trong tiến trình của agent tích hợp sẵn (đọc, ghi, sửa, áp dụng patch, tìm kiếm, tìm, search_files) nằm ngoài sandbox trên mọi máy chủ.
-
-## Tổng quan backend
-
-| Backend       | Giá trị   | Nền tảng                                      | Khả dụng                                                                                                          |
-| ----------- | --------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| VM khép kín   | `microvm` | macOS, Linux, Windows (hypervisor microVM)    | Được đặt cổng theo bước dò trên runtime microVM; áp dụng cho terminal tương tác — shell chạy bên trong một [rig](/vi-VN/so-tay/khai-niem/rigs/), không phải trên máy chủ |
-| Gốc           | `native`  | macOS (Seatbelt), Linux và WSL2 (bubblewrap)  | Được dò lúc khởi động; Linux từ chối một lượt chạy cần các lệnh từ chối ghi theo mẫu tên tệp mà bubblewrap không thể thực thi |
-| Không cô lập  | `none`    | Tất cả                                        | Mặc định của terminal; việc điều phối agent dùng nó dưới `--sandbox off`, và với các lượt chạy của chính chủ sở hữu khi không có backend nào khả dụng |
-
-**`microvm` là backend duy nhất có ranh giới kernel** — khối lượng công việc thực sự không chạy trên máy chủ. Yêu cầu nó một cách tường minh trên một máy chủ không thể khởi động VM sẽ thất bại; chỉ một mặc định không được chỉ định mới hạ xuống `native`, kèm một dòng log nói rõ điều đó. Backend thực tế của phiên được gắn nhãn, nên một terminal không bao giờ tự nhận là khép kín khi đang chạy trên máy chủ. Vòng đời, image và egress của chính VM được trình bày trong [tham chiếu rigs](/vi-VN/so-tay/tham-chieu/rigs/).
-
-## Kết quả dò
-
-Trình thăm dò chỉ chạy một lần, khi máy chủ khởi động.
-
-| Máy chủ                                | `available` | Ghi chú / gợi ý                                                            |
-| -------------------------------------- | ----------- | ------------------------------------------------------------------------- |
-| macOS                                  | `true`      | `sandbox-exec` (Seatbelt) — cô lập namespace, không có ranh giới kernel    |
-| Linux hoặc WSL2 có `bwrap` và `socat`  | `true`      | bubblewrap — cô lập namespace, không có ranh giới kernel                   |
-| Linux hoặc WSL2 thiếu một trong hai công cụ | `false` | `requiresInstall: true`, kèm một gợi ý cài đặt nêu tên các gói còn thiếu   |
-| Mọi nền tảng khác                      | `false`     | Sandbox gốc không được cung cấp trên nền tảng này                          |
-
-## Backend gốc
-
-### macOS: Seatbelt
-
-Profile được sinh ra **mặc định là dễ dãi** (`(allow default)`) và khoét ra các lệnh từ chối, bởi một profile từ chối-hoàn-toàn-theo-mặc-định sẽ khiến một shell tương tác không dùng được. Agent vẫn có thể đọc phần lớn máy chủ; các bản checkout đã đăng ký của bạn được bảo vệ bằng các lệnh từ chối ghi và rename tường minh, chứ không phải bằng sự vô hình.
-
-- **Đọc hệ thống tệp**: bị từ chối với các đường dẫn bí mật (`~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `~/Library/Keychains` và phần còn lại của nhóm từ chối đọc), thư mục dữ liệu của máy chủ và `.env`
-- **Ghi hệ thống tệp**: được đặt lại thành từ chối, rồi các lệnh cho phép tường minh, với những đường dẫn bắt buộc từ chối (tệp rc của shell, `.git/hooks`, cấu hình Claude, các bản checkout được bảo vệ, cấu hình toàn cục của git) bị chặn ngay cả bên trong một gốc có thể ghi. Việc đổi tên và xóa bị từ chối trên mọi đường dẫn bị từ chối và các tổ tiên của nó, nên một lệnh đổi tên không thể lách qua một lệnh từ chối ghi
-- **Tiến trình**: các tệp nhị phân luôn nguy hiểm không thể chạy, và không có gì dưới `$HOME` hay trong các thư mục tạm dùng chung được chạy, ngoại trừ các cây cài đặt toolchain đã biết (cache của corepack, npx và `pnpm dlx`, trình quản lý phiên bản node, trình duyệt Playwright, rustup và cargo, Go, fvm và pub cache, pyenv, uv và pipx, rbenv, sdkman, mise, asdf và `~/.local/bin`), các worktree của chính lượt chạy, các thư mục được chấp thuận trong **Cài đặt → Máy chủ → Sandbox**, và `TMPDIR` riêng của phiên dưới `/private/tmp`, nơi các chương trình nó build có thể chạy
-- **Mạng**: bị giới hạn ở các cổng proxy của phiên, endpoint agent của chính máy chủ và DNS; việc lắng nghe TCP bị từ chối. Socket Unix chỉ được phép bên trong `TMPDIR` riêng của phiên, nên SSH agent và các socket khác của bạn vẫn không thể truy cập
-- **Lệnh của chính máy chủ**: xem [Các thư mục lệnh của máy chủ](#thư-mục-lệnh-của-máy-chủ)
-- **Tệp khởi động**: mọi đường dẫn home mà profile từ chối đọc cũng bị từ chối ghi, và các tệp khởi động của shell và phiên của người dùng máy chủ (`.zshenv`, `.zlogin`, `.bash_login`, cấu hình fish, unit systemd của người dùng, mục tự khởi động và các thứ tương tự) bị từ chối ghi ở mọi chế độ
-
-Yêu cầu: `/usr/bin/sandbox-exec`, có sẵn trong mọi bản cài đặt macOS.
-
-### Linux: bubblewrap
-
-- **Hệ thống tệp**: một namespace mount chỉ hiển thị các đường dẫn đã được gắn; thư mục dữ liệu của máy chủ là một thư mục rỗng bị ẩn
-- **Mạng**: một namespace mạng không chia sẻ; lưu lượng tới được các proxy của máy chủ qua những cầu socket Unix bằng `socat`
-- **Tiến trình**: cô lập namespace PID
-- **Lệnh của chính máy chủ và tệp khởi động**: các bảo vệ giống như trên macOS, được biểu diễn dưới dạng bind của bubblewrap. Chúng chưa được kiểm chứng trên Linux, và một thư mục lệnh bị thiếu ở đó vẫn có thể được tạo
-
-Yêu cầu: đã cài `bubblewrap` và `socat` (`sudo apt-get install bubblewrap socat` trên Debian/Ubuntu), và hỗ trợ namespace của kernel.
-
-Bubblewrap có thể che khuất một đường dẫn đã tồn tại nhưng không thể cấm một tệp `.env`, `*.key` hay `*.pem` *mới* nằm trong một bind có thể ghi. Chính sách điều phối tiêu chuẩn yêu cầu các lệnh từ chối theo mẫu tên tệp này, nên việc điều phối agent bằng backend gốc hiện **đóng-khi-lỗi trên Linux/WSL2 ngay cả khi bước dò tìm thấy bubblewrap**. Nó không chạy với một chính sách âm thầm yếu hơn.
-
-Trên thực tế, một máy chủ Linux hoặc WSL2 hiện chạy agent theo một trong hai cách. Khởi động với `--sandbox off`, nó chạy mọi agent của thành viên không bị giới hạn. Khi chưa cài bubblewrap hoặc `socat`, nó ở trạng thái `unavailable` và chỉ chạy các agent của chủ sở hữu máy chủ, không bị giới hạn. Khi cả hai công cụ đã được cài và sandbox được bật, mọi lượt chạy đều đóng-khi-lỗi, kể cả của chủ sở hữu.
-
-## Thư mục lệnh của máy chủ
-
-Máy chủ tìm, một lần khi khởi động, mọi thư mục mà nó chạy chương trình từ đó: mỗi mục trong `PATH` của nó, các thư mục công cụ riêng của người dùng mà nó dò (như `~/.local/bin`, `~/.bun/bin` và các thư mục global của npm, yarn và pnpm), và thư mục thật đằng sau mọi liên kết trên đường đi (liên kết của trình quản lý phiên bản như `~/fvm/default` hoặc mặc định của fnm). Bên trong sandbox, một agent không thể thêm, thay thế, xóa hay đổi tên một lệnh trong các thư mục đó, liên kết dẫn tới một lệnh, hoặc gói đã cài mà một lệnh được liên kết trỏ tới, và không đổi tên được các thư mục nằm phía trên chúng. Nếu không, một lượt chạy trong sandbox có thể cài sẵn một chương trình mà máy chủ, hoặc người dùng, sau này khởi động bên ngoài sandbox.
-
-Điều này thay đổi gì với một lượt chạy:
-
-- Cài đặt global từ bên trong một lượt chạy trong sandbox thất bại với "Operation not permitted": `npm i -g`, `pnpm add -g`, `yarn global add`, `bun add -g`, `corepack enable`, `pipx install`, `uv tool install`, và `cargo install`, `go install` hoặc `dart pub global activate` khi thư mục bin của chúng nằm trên `PATH` của máy chủ.
-- Đổi phiên bản mặc định thất bại tương tự (`fnm default`, `nvm alias default`, `fvm global`), cũng như việc một công cụ tự cập nhật tại chỗ.
-- Cài đặt cục bộ của dự án (`node_modules/.bin`), `npx`, `pnpm dlx`, các trình quản lý gói do corepack quản lý, cache SDK và các bản build thông thường vẫn hoạt động.
-
-Để một công cụ global có sẵn cho agent, hãy cài nó trên chính máy chủ, với tư cách người dùng của máy chủ, rồi khởi động lại máy chủ để lệnh mới cũng được bảo vệ. Hoặc cài nó trong dự án. Một lệnh được cài sau khi máy chủ đã khởi động chỉ được bảo vệ đầy đủ từ lần khởi động kế tiếp.
-
-Được thực thi và kiểm thử trên macOS. Trên Linux, các quy tắc tương tự là các bind của bubblewrap chưa được kiểm chứng. Windows không có sandbox.
-
-## Backend không cô lập
-
-Không có sandbox. Tiến trình chạy trực tiếp trên máy chủ với quyền truy cập hệ thống tệp, mạng và tiến trình của máy chủ. Công cụ `bash` của agent tích hợp vẫn nhận một môi trường đã được làm sạch và chính sách lệnh; Claude Code kế thừa môi trường của máy chủ. Việc điều phối agent dùng nó cho mọi lượt chạy dưới `--sandbox off`, và trên một máy chủ không có backend khả dụng chỉ cho các lượt chạy của chính chủ sở hữu máy chủ. Với một terminal, đó là shell của máy chủ, thứ mà chỉ chủ sở hữu máy chủ mới được mở.
-
-## Terminal do máy chủ cung cấp
-
-Terminal do máy chủ lưu trữ chỉ mở shell của máy chủ cho [chủ sở hữu](/vi-VN/so-tay/khai-niem/uy-quyen/#chủ-sở-hữu-máy-chủ) của máy chủ. Mọi người khác nhận một terminal được sandbox, với giới hạn của agent, trong các thư mục riêng của không gian làm việc.
-
-Backend được chọn cho một phiên như sau:
-
-| Được yêu cầu | Chủ sở hữu máy chủ | Những người khác |
+| Backend | Nền tảng | Ghi chú |
 | --- | --- | --- |
-| Không gì | Backend mặc định của máy chủ | Mặc định, với `none` được thay bằng `native` |
-| `none` (shell của máy chủ) | Shell của máy chủ | Bị từ chối: shell của máy chủ chạy trên máy chủ không có sandbox |
-| `native` | Sandbox gốc, profile của chủ sở hữu | Sandbox gốc, profile của agent |
-| `microvm` | VM khép kín | VM khép kín |
-| Một tên không nhận ra | Bị từ chối | Bị từ chối |
+| `microvm` | macOS, Linux, Windows | Ranh giới kernel thật (rig terminal/trình duyệt/máy tính) |
+| `native` | macOS (`sandbox-exec` Seatbelt) | Mặc định cho phép, với các bí mật đọc bị từ chối tường minh, đường dẫn bắt buộc không được ghi và checkout gốc, exec bị hạn chế trong `$HOME`, egress proxy chỉ loopback |
+| `native` | Linux / WSL2 (`bubblewrap` + `socat`) | **Hiện đang đóng khi lỗi** trong dispatch tiêu chuẩn, vì bwrap không thể chặn các glob *mới* `.env`/`*.key`/`*.pem` bên trong các bind có thể ghi |
+| `none` | Tất cả | Không giới hạn (dùng cho `--sandbox off`, chỉ chủ sở hữu khi `unavailable`, hoặc shell host của chủ sở hữu) |
 
-- **Profile của chủ sở hữu.** `$HOME` và thư mục làm việc của phiên có thể ghi, mạng mở, và `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh` và `~/Library/Keychains` bị từ chối đọc.
-- **Profile của agent.** Cùng chính sách mà một agent trong workspace đó chạy theo: ghi chỉ ở thư mục làm việc, một thư mục chạy riêng, `/tmp` và các phần của `$HOME` mà agent được phép ghi; bí mật bị từ chối đọc; mạng là danh sách cho phép egress của agent; chương trình chỉ chạy từ thư mục làm việc và các toolchain đã cài.
-- Một terminal chỉ mở bên trong các thư mục riêng của không gian làm việc. Thư mục làm việc nằm ngoài chúng bị từ chối, không bao giờ bị thay bằng thư mục khác.
-- Chỉ người đã mở một terminal mới đọc, gõ vào, đổi kích thước hoặc đóng nó được. Với bất kỳ ai khác, id của nó trông như không tồn tại.
+- **Bảo vệ thư mục lệnh:** các thư mục trên `PATH` và đường dẫn của trình quản lý công cụ bị chặn ghi trong sandbox, nên cài đặt toàn cục (`npm i -g`, `pipx install`, `fnm default`) sẽ thất bại trong lần chạy (hãy dùng cài đặt cục bộ của dự án, hoặc cài trên host rồi khởi động lại).
+- **Terminal do máy chủ lưu trữ:** chỉ chủ máy chủ nhận `none` (shell host); những người khác nhận hồ sơ agent `native`. Terminal chỉ hiển thị với thành viên đã mở chúng.
+- **Egress mạng:** proxy HTTP/HTTPS + SOCKS5 theo phiên trên `127.0.0.1` áp dụng đường cơ sở đã được tuyển chọn cùng danh sách cho phép GitHub (ký tự đại diện: `*.example.com` hoặc `bedrock.*.amazonaws.com` một nhãn; metadata đám mây và đích telemetry luôn bị từ chối). **Từ chối** trên **Truy cập mạng** khởi động proxy với danh sách cho phép rỗng.
+- **Các trường chính của `SandboxSpec`:** `sessionId`, `workspaceId`, `bindMounts`, `networkEnabled`, `egressAllowlist`, `guestWorkdir`, `mode`, `protectedPaths` (checkout đã đăng ký), `runnerStateDirs`, `execGrantRoots`, `toolDirs`, `loopbackPorts`, `environmentScope`, `superviseProcessGroup`. Sự kiện: `stdout`, `stderr`, `exit`, `starting`, `ready`, `killed`, `violation`.
 
-Token forge chỉ đọc và push gateway không áp dụng cho terminal.
+## Cấu hình SSO
 
-## Egress mạng
+Được cấu hình trong **Cài đặt → Máy chủ → Đăng nhập một lần** hoặc qua các thao tác RPC `sso.*` (chỉ chủ máy chủ).
 
-Khi một sandbox được khởi chạy, quyền truy cập mạng ra ngoài được thực thi bởi các proxy nằm trong `cc_server`, không phải bởi các quy tắc tường lửa của kernel. Một lượt chạy không được sandbox sẽ không nhận được điều nào trong số này: một tiến trình nó spawn tiếp cận mạng đúng như người dùng máy chủ sẽ làm.
+- **Trường SAML:** `enabled`, `idpMetadataXml`, `spEntityId`, `emailAttribute` (`email`), `displayNameAttribute` (`displayName`), `groupsAttribute` (`groups`), `clockSkewSeconds` (`90`), `allowIdpInitiated` (`false`), `wantResponseSigned` (`false`), `defaultRole` (`member`), `groupRoleMap` (không có `owner`), `autoMember` (`true`), `allowJit` (`true`).
+- **Trường OIDC:** `enabled`, `issuer` (https hoặc loopback), `clientId`, `clientSecret` (lưu với quyền `0600`), `groupsClaim` (`groups`), cùng các trường vai trò và thành viên dùng chung.
+- **Thứ tự khớp tài khoản:** (1) `issuer` đã ghim + NameID/`sub`, (2) email đã xác minh ở *cả hai* phía (chữ ký khẳng định SAML được tính là đã xác minh; OIDC yêu cầu `email_verified: true`; chủ máy chủ xác minh qua `users.vouchEmail`), (3) tạo JIT nếu `allowJit` bật.
+- **Endpoint:** `GET /saml/login`, `POST /saml/acs`, `POST /saml/claim`, `GET /saml/metadata`, `GET /oidc/login`, `GET /oidc/callback`, `GET /auth/providers` (CORS `*`), `/scim/v2/Users…` (Bearer), `/scim/v2/Groups` (`501` khi push), `/scim/v2/ServiceProviderConfig`.
+- **Thao tác RPC (`sso.*`):** `getConfig`, `saveConfig`, `status`, `testConnection`, `spMetadata`, `setPairingEnabled`, `sessionPolicy`, `setSessionPolicy`, `scimRegenerateToken`.
+- **Mã lỗi xác thực SAML:** `signature`, `expired`, `audience`, `destination`, `request_match`, `issuer`, `recipient`, `malformed`, `status`, `invalid`, `internal`.
 
-- Mỗi phiên được sandbox có một cặp proxy HTTP/HTTPS và SOCKS5 riêng trên `127.0.0.1`, và các tiến trình của nó nhận `HTTP_PROXY`, `HTTPS_PROXY` và `ALL_PROXY`; git qua SSH đi qua proxy SOCKS. Trên Linux, các proxy là lối ra duy nhất; trên macOS, profile không cho phép thứ gì khác.
-- Máy chủ đích của mỗi kết nối được đối chiếu với danh sách cho phép tên miền của phiên; mọi thứ khác đều bị từ chối. Có hai dạng ký tự đại diện, mỗi dạng có đúng một dấu `*`: dạng đứng đầu `*.example.com` khớp với mọi tên miền con (kể cả `a.b.example.com`) nhưng không khớp với chính tên miền gốc; dạng ở nhãn giữa `bedrock.*.amazonaws.com` khớp với đúng một nhãn (`bedrock.us-east-1.amazonaws.com`, không khớp `bedrock.evil.attacker.amazonaws.com`).
-- Danh sách cho phép là một đường cơ sở được tuyển chọn (nhà cung cấp LLM, dịch vụ git hosting, kho gói) cộng với các tên miền của GitHub. Danh sách này không thể cấu hình.
-- Một danh sách từ chối cố định (các endpoint metadata của cloud, các điểm thu thập telemetry) có quyền ưu tiên hơn mọi lệnh cho phép.
-- Khi mạng tắt, các proxy vẫn khởi động nhưng không cho phép gì. Điều phối tắt nó khi quy tắc **Truy cập mạng** ra **Từ chối** lúc bắt đầu lượt chạy; **Cho phép** và **Hỏi trước** thì giữ nó bật.
+## Cầu nối trò chuyện
 
-## SandboxSpec
+Slack (`slack`) là nhà cung cấp duy nhất: app riêng dùng **Socket Mode** chiều đi ra (token bot `xoxb-`, token cấp ứng dụng `xapp-` với `connections:write`, tùy chọn token làm mới cấu hình `xoxe-`); app dùng chung thực hiện long-poll tới Connect.
 
-Đặc tả được truyền cho `SandboxPort.launch`:
+### Yêu cầu của app Slack
 
-| Trường                | Kiểu      | Mô tả                                                                     |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionId`       | `String`                                    | Mã định danh phiên ổn định (thường là id của space)                                                                                         |
-| `workspaceId`     | `String`                                    | Id của không gian làm việc sở hữu                                                                                                           |
-| `agentId`         | `String?`                                   | Agent hiện đang được gắn với sandbox, nếu có                                                                                                 |
-| `bindMounts`      | `List<SandboxBindMount>`                    | Các mount máy chủ→khách; sandbox chỉ nhìn thấy những đường dẫn máy chủ được liệt kê ở đây                                                    |
-| `networkEnabled`  | `bool` (mặc định `true`)                    | Được đặt lúc điều phối từ quy tắc egress mạng (chỉ tắt khi quy tắc phân giải thành từ chối). Khi tắt, các proxy theo phiên vẫn khởi động nhưng danh sách cho phép rỗng nên mọi kết nối ra ngoài đều bị từ chối |
-| `egressAllowlist` | `List<String>` (mặc định `[]`)              | Các tên miền egress được phép bổ sung; hỗ trợ ký tự đại diện (`*.example.com`, cùng dạng một nhãn ở giữa). Đường điều phối không bao giờ điền vào trường này, nên một lượt chạy được bọc sẽ nhận đường cơ sở được tuyển chọn cộng với các tên miền GitHub |
-| `guestWorkdir`    | `String?`                                   | Thư mục làm việc mặc định bên trong sandbox; từng lệnh gọi `exec` riêng lẻ có thể ghi đè nó                                                 |
-| `mode`            | `Mode` (mặc định `chat`)                    | Khoét ra các quy tắc ghi vào hệ thống tệp: `chat` giữ các bind mount ở chế độ có thể ghi; `review`, `plan` và `orchestrate` chỉ đọc          |
-| `protectedPaths`  | `List<String>` (mặc định `[]`)              | Các đường dẫn máy chủ không bao giờ được phép ghi bên trong sandbox, ở bất kỳ chế độ nào                                                    |
-| `runnerStateDirs` | `List<String>` (mặc định `[]`)              | Các thư mục máy chủ mà runner lưu trạng thái riêng của nó, có thể ghi ở mọi chế độ (hiện tại là một `CLAUDE_CONFIG_DIR` do Control Center quản lý) |
-| `execGrantRoots`  | `List<String>` (mặc định `[]`)              | Các cây thư mục được người vận hành phê duyệt, mở lại lệnh chặn exec trong thư mục có thể ghi trên macOS. Linux bỏ qua chúng — bwrap không có lệnh chặn exec `$HOME` nào để mở lại |
-| `toolDirs`        | `List<String>` (default `[]`)               | Thư mục của các công cụ mà máy chủ ghi cho lượt chạy (signer git của nó, các shim lệnh môi trường): có thể thực thi, không bao giờ ghi được             |
-| `loopbackPorts`   | `List<int>` (default `[]`)                  | Cổng loopback của máy chủ mà sandbox tiếp cận được bất kể cài đặt mạng: endpoint agent của chính máy chủ và push gateway                     |
-| `environmentScope` | `String?`                                  | `<workspaceId>/<spaceId>` khi space có định nghĩa môi trường, để proxy của lượt chạy cho phép các hostname của môi trường đó             |
-| `superviseProcessGroup` | `bool` (default `false`)              | Chạy mỗi `exec` trong nhóm tiến trình riêng, nên dừng nó cũng dừng mọi thứ nó đã khởi động                                                       |
+- **Scope của bot:** `app_mentions:read`, `assistant:write`, `channels:history`, `chat:write`, `commands`, `groups:history`, `im:history`, `users:read`, `users:read.email`.
+- **Sự kiện của bot:** `app_home_opened`, `app_mention`, `message.channels`, `message.groups`, `message.im`.
+- **Cài đặt:** Socket Mode bật, URL yêu cầu để trống, tab **App Home → Messages** có thể ghi, `always_online`, lệnh slash (`/cc` mặc định: `/cc help`, `/cc ticket <title> | <description>`).
 
-`protectedPaths` chứa các bản checkout repo đã đăng ký gốc, được phân giải theo từng lần điều phối từ các repo của không gian làm việc. Agent chỉ làm việc trong các cây làm việc copy-on-write theo từng cuộc hội thoại, nên các bản gốc không bao giờ được phép ghi từ bên trong sandbox — nếu không, trên macOS, lệnh cho phép ghi `$HOME` toàn diện của Seatbelt sẽ để chúng có thể ghi được qua `bash`. Chúng gia nhập nhóm từ chối ghi các thông tin bí mật ở mọi chế độ, kể cả `chat`.
+### Thông số chính, lưu trữ và thao tác RPC
 
-Mọi đường dẫn từ chối đọc và từ chối ghi đều được phát ra theo cả cách viết nguyên văn lẫn cách viết đã phân giải symlink. Kernel so khớp một quy tắc từ chối với đường dẫn đã phân giải, nên một quy tắc viết theo một đường dẫn có symlink sẽ không bao giờ kích hoạt — và trên macOS đó là trường hợp phổ biến chứ không phải ngoại lệ, vì `/tmp` phân giải thành `/private/tmp` và `/var/folders/…` thành `/private/var/folders/…`. Các mục chứa `*` hoặc `?` được coi là glob và để nguyên; một đường dẫn không phân giải được thì được giữ nguyên như đã viết.
-
-## SandboxBindMount
-
-| Trường                | Kiểu      | Mô tả                                                                     |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `hostPath`  | `String`                 | Đường dẫn tuyệt đối trên máy chủ                                                                        |
-| `guestPath` | `String`                 | Đường dẫn bên trong sandbox (với sandbox gốc thì bằng `hostPath`; được giữ lại để các adapter đối xứng nhau) |
-| `readOnly`  | `bool` (mặc định `false`) | Gắn ở chế độ chỉ đọc khi là true                                                                        |
-
-## SandboxHandle
-
-Được trả về bởi `SandboxPort.launch`:
-
-| Trường                | Kiểu      | Mô tả                                                                     |
-| ----------- | ---------------------- | ------------------------------------------------------------------------ |
-| `sessionId` | `String`               | Mã định danh phiên                                                       |
-| `backend`   | `SandboxBackend`       | Backend nào đang chạy                                                    |
-| `state`     | `SandboxState`         | Trạng thái vòng đời                                                      |
-| `error`     | `Object?`              | Được đặt khi `state` là `error`                                          |
-| `details`   | `Map<String, Object?>` | Thông tin ghi chép riêng của adapter (thư mục làm việc, PID, đường dẫn profile, v.v.) |
-
-### SandboxState
-
-| Trạng thái  | Mô tả                                        |
-| ----------- | ------------------------------------------- |
-| `created`   | Đặc tả đã được tạo nhưng VM chưa khởi động   |
-| `warm`      | Đang chạy và sẵn sàng thực thi lệnh          |
-| `active`    | Đang thực thi một lệnh                       |
-| `suspended` | Tạm dừng / được checkpoint xuống đĩa để tiết kiệm RAM |
-| `destroyed` | Đã bị hủy; handle không còn hợp lệ           |
-| `error`     | Khởi chạy thất bại — xem `SandboxHandle.error` |
-
-## Sự kiện sandbox
-
-| Loại sự kiện | Mô tả                                                         |
-| ----------- | ------------------------------------------------------------ |
-| `stdout`     | Đầu ra chuẩn từ sandbox                                       |
-| `stderr`     | Đầu ra lỗi chuẩn từ sandbox                                   |
-| `exit`       | Tiến trình sandbox đã thoát (mang theo `exitCode`)            |
-| `starting`   | Sandbox đang khởi động                                        |
-| `ready`      | Sandbox sẵn sàng nhận các lệnh gọi exec                       |
-| `killed`     | Tiến trình bị máy chủ kill (OOM, hết thời gian chờ, dừng thủ công) |
-| `violation`  | Một chính sách sandbox đã bị vi phạm (mang theo một `SandboxViolation`) |
-
-## SandboxViolation
-
-| Trường                | Kiểu      | Mô tả                                                                     |
-| --------------------- | --------- | -------------------------------------------------------------------------- |
-| `action`              | `String`  | Động từ bị từ chối (ví dụ `file-read*`, `network-outbound`)                |
-| `target`              | `String`  | Đường dẫn hoặc máy chủ là đích của thao tác bị từ chối                     |
-| `raw`                 | `String?` | Dòng log thô, hữu ích khi gỡ lỗi                                           |
-| `pid`                 | `int?`    | Tiến trình bị từ chối, khi biết                                        |
-
-Các vi phạm xuất hiện trên bản ghi hội thoại của lượt chạy. macOS đọc chúng từ nhật ký hệ thống; Linux nhận diện "Operation not permitted" và "Permission denied" trong đầu ra lỗi của một lệnh.
+- **Giới hạn:** `39,000` ký tự/tin nhắn, `3,800` cho mỗi chunk stream, backoff tối đa `30s`, mã liên kết `6` ký tự / `15 min` / trong bộ nhớ / chỉ DM, bản nháp phiếu `24 h` / `200` mỗi không gian làm việc / trong bộ nhớ, khử trùng sự kiện `512`.
+- **Trang chuyển hướng:** `GET /open/workspaces/<workspaceId>/(spaces|tickets)/<id>` → `control-center://…`.
+- **Giới hạn hồ sơ bot:** `appName` 1–35, `botDisplayName` 1–80, `description` ≤140, `agentDescription` ≤300, `command` ≤32.
+- **Lưu trữ:** `<dataDir>/<workspaceId>/chat_credentials/<provider>.json` (chỉ chủ sở hữu đọc, loại khỏi bản sao lưu DB) + các bảng trong không gian làm việc `chat_space_links` và `chat_user_links`.
+- **Thao tác RPC (`chat.*`):** `providers`, `status`, `connect`, `disconnect`, `listUserLinks`, `beginUserLink`, `pendingUserLink`, `confirmUserLink`, `declineUserLink`, `unlinkUser`, `ticketDrafts`, `confirmTicketDraft`, `discardTicketDraft`, `createApp`, `setupLink`, `botProfile`, `updateBotProfile` (phản ứng: `watchUserLinks`, `watchPendingUserLink`, `watchTicketDrafts`).
 
 ## Xem thêm
 
-- [Sandbox và bảo mật](/vi-VN/so-tay/khai-niem/sandbox-va-bao-mat/)
-- [Chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox/)
-- [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/)
-- [CLI cc_server](/vi-VN/so-tay/tham-chieu/cli-cc-server/): cờ `--sandbox`
+- [Rào chắn và chính sách sandbox](/vi-VN/so-tay/huong-dan-thuc-hanh/cau-hinh-rao-chan/)
+- [Đăng nhập một lần (SSO & SCIM)](/vi-VN/so-tay/huong-dan-thuc-hanh/sso-oidc/)
+- [Slack và cầu nối chat](/vi-VN/so-tay/huong-dan-thuc-hanh/tich-hop-slack/)

@@ -1,5 +1,7 @@
 #include "my_application.h"
 
+#include "system_paste.h"
+
 #include <epoxy/egl.h>
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
@@ -74,6 +76,24 @@ static void wrap_engine_renderer() {
 // sitting empty beside them.
 static void first_frame_cb(GtkWidget* window, FlView* view) {
   gtk_widget_show(window);
+}
+
+// Dart -> native calls on the app channel.
+static void app_method_call_cb(FlMethodChannel* channel,
+                               FlMethodCall* method_call,
+                               gpointer user_data) {
+  const gchar* method = fl_method_call_get_name(method_call);
+  g_autoptr(FlMethodResponse) response = nullptr;
+  if (g_strcmp0(method, "pasteAccess") == 0) {
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(
+        fl_value_new_bool(SystemPasteAvailable())));
+  } else if (g_strcmp0(method, "sendPaste") == 0) {
+    response = FL_METHOD_RESPONSE(
+        fl_method_success_response_new(fl_value_new_bool(SystemPasteSend())));
+  } else {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  }
+  fl_method_call_respond(method_call, response, nullptr);
 }
 
 static void app_method_channel_response_cb(GObject* object,
@@ -166,6 +186,8 @@ static void my_application_activate(GApplication* application) {
       g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
       app_method_channel = fl_method_channel_new(
           messenger, "com.controlcenter/app", FL_METHOD_CODEC(codec));
+      fl_method_channel_set_method_call_handler(
+          app_method_channel, app_method_call_cb, nullptr, nullptr);
     }
   }
 

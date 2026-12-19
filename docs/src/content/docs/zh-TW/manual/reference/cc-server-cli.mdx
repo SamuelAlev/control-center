@@ -1,262 +1,78 @@
 ---
-title: cc_server CLI
-description: 無介面伺服器的每一個旗標、環境變數、子指令與資料目錄路徑。
+title: cc_server CLI 與備份
+description: CLI 旗標、環境變數、子指令、結束碼、資料目錄配置、備份快照格式、驗證，以及傳輸路由。
 slug: zh-TW/手冊/參考/cc-server-cli
-sourceHash: 3dc6f24d4878d50543aa20e3952ed9ca091ebe55
+sourceHash: 18c2fe9c7b17e6ee831364cfdc9f3c7471e7152f
 ---
 
-每個行程旗標都接受一個命令列旗標或一個環境變數；旗標優先，其次是環境變數，接著是 `.env` 檔案，最後才是預設值。供應商憑證是例外——見[供應商應用程式與 Connect](#供應商應用程式與-connect)。
+CLI 旗標優先於環境變數，環境變數優先於 `.env`，最後才是預設值。**未知的旗標會被靜默忽略**（無效的 `--code-mode-*` 值除外，這些會以 `78` 結束）。
 
-:::caution[未知的旗標會被無聲忽略]
-引數剖析器是手寫的，會略過任何它不認得的內容，因此打錯字 （`--tls-key-file`、`--bindany`）不會產生錯誤——伺服器只會以預設值啟動。 當某個旗標看似沒有作用時，請檢查啟動日誌的內容。[程式碼模式旗標](#程式碼模式)若帶有它不接受的值，則情況不同：伺服器會拒絕啟動。
-:::
+## CLI 旗標
 
-## 核心
-
-| 旗標                     | 環境變數                        | 預設值                                | 意義                                                                                                          |
-| --------------- | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `--data-dir`    | `CC_SERVER_DATA_DIR`   | 作業系統的每位使用者應用程式資料目錄（見下文）   | 資料庫、密鑰、模型與快取媒體                                                                                   |
+| 旗標 | 環境變數 | 預設值 | 說明 |
+| --- | --- | --- | --- |
+| `--data-dir` | `CC_SERVER_DATA_DIR` | 作業系統的應用程式資料目錄 | 資料庫、密鑰、模型與媒體 |
 | `--port`        | `CC_SERVER_PORT`       | `9030`                                           | TCP 連接埠（`0` = 臨時）                                                                                       |
-| `--bind`        | `CC_SERVER_BIND`       | `loopback`                                       | `loopback`，或 `any`/`all`/`0.0.0.0` 表示所有介面（需要 TLS 或 `--insecure`）                                  |
-| `--repo-roots`  | `CC_SERVER_REPO_ROOTS` | 伺服器使用者的家目錄                             | 用戶端註冊儲存庫時可瀏覽的基準目錄，以逗號分隔。瀏覽某個根目錄之上的路徑會被拒絕                               |
-| `--log-level`   | `CC_SERVER_LOG_LEVEL`  | `warning`                                        | `debug`、`info`、`warning` 或 `error`。啟動與就緒的日誌行一律會印出                                             |
-| `--server-name` | `CC_SERVER_NAME`       | 本機主機名                                       | 顯示在選擇器、探索與配對介面上的名稱                                                                           |
+| `--bind` | `CC_SERVER_BIND` | `loopback` | `loopback` 或 `any`/`all`/`0.0.0.0`（需要 TLS 或 `--insecure`） |
+| `--repo-roots` | `CC_SERVER_REPO_ROOTS` | 伺服器主目錄 | 以逗號分隔、可瀏覽的儲存庫根目錄 |
+| `--log-level` | `CC_SERVER_LOG_LEVEL` | `warning` | `debug`、`info`、`warning`、`error` |
+| `--server-name` | `CC_SERVER_NAME` | 主機名稱 | 顯示在選擇器與探索中的名稱 |
+| `--tls-cert` / `--tls-key` | `CC_SERVER_TLS_CERT` / `_KEY` | 未設定 | 用於行程內 `wss://` 的 PEM 憑證／金鑰 |
+| `--insecure` | `CC_SERVER_INSECURE` | 關閉 | 允許非回送的明文繫結（僅限位於 TLS 代理後方） |
+| `--public-url` | `CC_SERVER_PUBLIC_URL` | 衍生而來 | 對外公告的 RPC URL（位於代理、NAT 或通道後方時設定） |
+| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev` | 允許連線 `/rpc` 的瀏覽器來源 |
+| `--web-client-url` | `CC_SERVER_WEB_CLIENT_URL` | 未設定 | 單一登入回呼會跳回的託管網頁用戶端來源 |
+| `--signaling-url` | `CC_SERVER_SIGNALING_URL` | `wss://signaling.usectrl.dev` | 已配對手機的中繼代理 |
+| `--mdns` | `CC_SERVER_MDNS` | `auto` | 區域網路探索（`auto`、`on`、`off`） |
+| `--tunnel`（`-binary`、`-sha256`、`-args`） | `CC_SERVER_TUNNEL*` | `off` | `off`、`cloudflared`、`ngrok`、`tailscale` |
+| `--sandbox` | `CC_SERVER_SANDBOX` | `on` | `on`（原生或僅限擁有者）\| `off`（全部不受限制） |
+| `--code-index` / `-defer` | `CC_SERVER_CODE_INDEX*` | `on` / `15` | 背景索引與啟動延遲（0–300 秒） |
+| `--tool-deferral` | `CC_SERVER_TOOL_DEFERRAL` | `on` | 延後非直接的內建 harness 工具結構描述 |
+| `--credential-gate` | `CC_SERVER_CREDENTIAL_GATE` | `900` | 等待修復憑證的秒數（0–3600） |
+| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2×cores)` | 同時執行的 `repl` 指令碼數（1–64；設定無效時以 `78` 結束） |
+| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | 單一指令碼可使用的最大記憶體，16–1024 MiB |
 
-## 可觸達性與 TLS
+## 供應商與執行階段環境變數
 
-| 旗標                     | 環境變數                        | 預設值                                | 意義                                                                                                          |
-| ------------------- | --------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--tls-cert`        | `CC_SERVER_TLS_CERT`        | 未設定                        | PEM 憑證鏈。與金鑰一起設定時，會在行程內提供 `wss://`                                                                                                    |
-| `--tls-key`         | `CC_SERVER_TLS_KEY`         | 未設定                        | 與憑證相符的 PEM 私密金鑰                                                                                                                                |
-| `--insecure`        | `CC_SERVER_INSECURE`        | 關閉                          | 允許非回送的明文繫結。僅限在可信任網路上、位於負責終止 TLS 的代理後方使用；設定 TLS 時會被忽略                                                           |
-| `--public-url`      | `CC_SERVER_PUBLIC_URL`      | 由繫結推導                    | 本伺服器向已配對用戶端公告的 RPC URL。**在代理、NAT 或通道後方請明確設定這個值**——預設值只是對本機繫結的猜測                                            |
-| `--allowed-origins` | `CC_SERVER_ALLOWED_ORIGINS` | `https://app.usectrl.dev`     | 允許跨來源撥接 `/rpc` 的瀏覽器來源，以逗號分隔。回送與原生用戶端一律允許                                                                                 |
-| `--web-client-url`  | `CC_SERVER_WEB_CLIENT_URL`  | 未設定                        | 託管網頁用戶端的來源，單一登入回呼會跳轉回該位址                                                                                                         |
-| `--signaling-url`   | `CC_SERVER_SIGNALING_URL`   | `wss://signaling.usectrl.dev` | 本伺服器加入的中繼代理，讓手機在沒有直接路徑時也能觸達它                                                                                                 |
-| `--mdns`            | `CC_SERVER_MDNS`            | `auto`                        | 區域網路公告：`auto`（僅在繫結至回送以外的位址時）、`on`、`off`。探索只公告伺服器的存在——加入仍需要配對                                                   |
-| `--tunnel`          | `CC_SERVER_TUNNEL`          | `off`                         | 受管理的通道供應商：`off`、`cloudflared`、`ngrok`、`tailscale`。對外公開需要主動開啟                                                                     |
-| `--tunnel-binary`   | `CC_SERVER_TUNNEL_BINARY`   | 從 `PATH` 解析                | 明確指定通道二進位檔的路徑                                                                                                                               |
-| `--tunnel-sha256`   | `CC_SERVER_TUNNEL_SHA256`   | 未設定                        | 該二進位檔的預期 SHA-256，每次啟動前都會驗證                                                                                                             |
-| `--tunnel-args`     | `CC_SERVER_TUNNEL_ARGS`     | 空                            | 通道呼叫的額外引數，以逗號分隔                                                                                                                           |
+標示為 **僅限 `.env`** 的密鑰，若在行程環境中匯出，會導致以 `78` 結束（在 Docker 中，請將其掛載至 `/app/bin/.env`）：
 
-## 索引與執行環境
+- **自有供應商應用程式（`.env` / 設定）**：`GITHUB_APP_ID`、`GITHUB_APP_PRIVATE_KEY` *（僅限 `.env`，單行並以 `\n` 分隔）*、`GITHUB_CLIENT_ID`、`GITHUB_CLIENT_SECRET` *（僅限 `.env`）*、`GOOGLE_OAUTH_CLIENT_ID`、`GOOGLE_OAUTH_CLIENT_SECRET` *（僅限 `.env`）*、`LINEAR_CLIENT_ID`、`LINEAR_API_KEY` *（僅限 `.env`）*、`KLIPY_APP_KEY`、`CC_CONNECT_URL`（`hosted`\|`off`\|URL）、`CC_SERVER_CONNECT_HOST=on`。*（任何在環境中匯出的 `SLACK_*SECRET*` 同樣會以 `78` 結束。）*
+- **其他環境變數**：`CC_SERVER_MANAGED_POLICY`（JSON 上限）、`JIRA_BASE_URL`/`JIRA_EMAIL`/`JIRA_API_TOKEN`、`CLICKUP_API_TOKEN`、`DO_NOT_TRACK`、`CC_ANALYTICS_DEBUG=1`、`DART_VM_OPTIONS=--new_gen_semi_max_size=8`、`CC_EXIT_WITH_PARENT=1`、`CC_NATIVE_LIB_DIR`、`CC_MEDIA_TOOLS_DIR`、`CC_CODEMODE_RUNNER`。
 
-| 旗標                     | 環境變數                        | 預設值                                | 意義                                                                                                          |
-| ------------------------ | ------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `--sandbox`              | `CC_SERVER_SANDBOX`             | `on`                                  | `on` 會用作業系統原生沙箱包裹代理執行，而在沒有沙箱的主機上只啟動伺服器擁有者的執行。`off` 會讓該主機上每位成員的代理都不受沙箱限制地執行。見下文            |
-| `--code-index`           | `CC_SERVER_CODE_INDEX`          | `on`                                  | 背景程式碼圖索引的現場終止開關。`off` 能在不需重新建置的情況下乾淨啟動                                        |
-| `--code-index-defer`     | `CC_SERVER_CODE_INDEX_DEFER`    | `15`                                  | 在就緒橫幅出現後延後首次索引掃描的秒數（限制在 0–300 之間）                                                   |
-| `--tool-deferral`        | `CC_SERVER_TOOL_DEFERRAL`       | `on`                                  | 執行環境的執行是否只送出一小組直接工具加上一份名稱索引，其餘工具在首次使用時才載入。見下文                     |
-| `--credential-gate`      | `CC_SERVER_CREDENTIAL_GATE`     | `900`                                 | 執行擱置等待真人修復無法服務它的憑證的秒數（限制在 0–3600 之間）。見下文                                       |
-| `--code-mode-max-processes` | `CC_SERVER_CODE_MODE_MAX_PROCESSES` | `min(16, 2 × cores)` | 此伺服器上同時執行的程式碼模式指令碼數量（不計等待人員的指令碼），1–64。見下文 |
-| `--code-mode-max-heap-mb` | `CC_SERVER_CODE_MODE_MAX_HEAP_MB` | `1024` | 單一指令碼可使用的最大記憶體，16–1024 MiB。工作區較高的記憶體上限會被降低至此值 |
+## 子指令與結束碼
 
-## 供應商應用程式與 Connect
+- `cc_server` — 執行伺服器，直到 `SIGINT`/`SIGTERM`
+- `cc_server pair [--device <id>] [--label <str>] [--host <ip/dns>] [--client-url <url>]` — 產生有效期 30 天的裝置金鑰（執行中也可安全使用；`--client-url` 會印出網頁或桌面 QR Code，*而非*手機 QR Code）
+- `cc_server connect [status|enable [--url <url>]|disable]` — 管理 Connect 的選擇
+- `cc_server update [--apply] [--force] [--allow-downgrade]` — 更新獨立封存檔
+- `cc_server --version` / `--help`（`agent-run` 為內部使用）
 
-沒有任何建置版本會攜帶供應商憑證。開啟 Control Center Connect 時，Connect 會執行每個供應商，伺服器自己的應用程式則保留但不使用。在**使用我自己的應用程式**下，每個供應商在伺服器自己的應用程式設定完整時使用它，否則無法使用。工作區自己的應用程式在兩種情況下都優先。自己的應用程式
-在 **設定 → 伺服器 → 單一登入 → 供應商應用程式** 中設定，或從伺服器的 `.env` 檔案
-提供一次初始值。它們沒有對應的旗標：命令列上的密鑰可透過 `ps` 讀取。
-
-| 變數                           | 意義                                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `GITHUB_APP_ID`                | 伺服器的 GitHub App id                                                                        |
-| `GITHUB_APP_PRIVATE_KEY`       | 它的私鑰，寫成一行並使用 `\n` 跳脫。**僅限 `.env`**                                           |
-| `GITHUB_CLIENT_ID`             | 它的用戶端 id，用於讓人們登入                                                                 |
-| `GITHUB_CLIENT_SECRET`         | 它的用戶端密鑰。**僅限 `.env`**                                                               |
-| `GOOGLE_OAUTH_CLIENT_ID`       | 伺服器的 Google 網頁應用程式用戶端                                                            |
-| `GOOGLE_OAUTH_CLIENT_SECRET`   | 它的密鑰。**僅限 `.env`**                                                                     |
-| `LINEAR_CLIENT_ID`             | 伺服器的 Linear 應用程式（PKCE，無密鑰）                                                      |
-| `LINEAR_API_KEY`               | 供自動化使用的 Linear 服務金鑰。**僅限 `.env`**                                               |
-| `KLIPY_APP_KEY`                | 伺服器自己用於 GIF 搜尋的 Klipy 金鑰，僅在**使用我自己的應用程式**下使用                         |
-| `CC_CONNECT_URL`               | `hosted`、`off` 或一個 Connect 網址。會鎖定 Connect 的選擇；之後設定就無法變更它               |
-| `CC_SERVER_CONNECT_HOST`       | `on` 會在 `<server>/connect` 掛載 Control Center Connect，並以 `CONNECT_*` 變數設定。見[執行 Connect 伺服器](/zh-TW/手冊/操作指南/執行-connect-伺服器/#在-cc_server-內掛載-connect) |
-
-`.env` 檔案會從伺服器的工作目錄、可執行檔旁邊，或其上層的原始碼簽出中讀取；在
-Docker 中，請將它掛載到 `/app/bin/.env`。若 `GITHUB_APP_PRIVATE_KEY`、
-`GITHUB_CLIENT_SECRET`、`GOOGLE_OAUTH_CLIENT_SECRET`、`LINEAR_API_KEY` 或任何
-`SLACK_*SECRET*` 被匯出到伺服器的行程環境中（每個子行程都讀得到），伺服器會
-**拒絕啟動**（結束代碼 `78`）。從 `.env` 提供初始值每個欄位只發生一次，因此之後在
-設定中所做的編輯不會因重新啟動而被復原。空值會被視為未設定。
-
-沒有任何託管平台憑證來自環境變數：GitHub、GitLab 與 Bitbucket 都只會以某位成員自己的登入或權杖行事，或是以受該成員約束的單一儲存庫 GitHub App 權杖行事。
-
-### `--sandbox`
-
-伺服器在啟動時會探測主機一次，只要有可用的後端，就會用作業系統原生沙箱包裹代理
-的命令執行：macOS 上是 `sandbox-exec`（Seatbelt），Linux 與 WSL2 上則是 `bwrap`
-加 `socat`。決定只做一次，並一直維持到伺服器重新啟動為止。共有三種結果，每一種都會顯示在啟動時的暴露行上：
-
-| `sandbox=`    | 何時                                    | 誰的代理執行會啟動                                                               |
-| ------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
-| `native`      | 有可用後端，且 `--sandbox` 為 `on`      | 每個人的執行，皆經包裹                                                           |
-| `off`         | `--sandbox off`                         | 每個人的執行，在此主機上不受限制                                                 |
-| `unavailable` | `--sandbox on` 且沒有後端（Windows，或沒有 `bwrap` 與 `socat` 的 Linux） | 只有伺服器擁有者負責的執行，不受限制。其他人會被拒絕，並顯示「此伺服器沒有沙箱，因此只有其擁有者可以在此執行代理。」 |
-
-對於自動化而言，負責的人是該自動化所綁定的人。若沒有記錄任何伺服器擁有者，在 `unavailable` 主機上就不會啟動任何執行。在安裝了 bubblewrap 的 Linux 與 WSL2 上，原生派送目前會對每一次執行失敗關閉；請見[沙箱後端](/zh-TW/手冊/參考/沙箱後端/#linuxbubblewrap)。
-
-`--sandbox off` 會讓此機器上每位成員的代理都不受限制地執行。當主機上的沙箱設定檔本身行為異常時使用它，或讓成員能在沒有後端的主機上執行代理。伺服器在以此方式執行時會記錄一則警告。
-
-### `--tool-deferral`
-
-內建執行環境的執行會送出一小組直接的工具定義，加上其餘工具的僅含名稱索引；這些工具會在首次使用時載入其結構描述，或由 `repl` 指令碼呼叫。延後載入的工具自始至終都可以按名稱呼叫，而 `search_tools` 會依意圖找到它們。參閱[工具情境與提示快取](/zh-TW/手冊/概念/工具情境/)。
-
-`--tool-deferral off` 會預先送出每個已准入工具的定義，但在有 `repl` 的執行中，指令碼仍會從指令碼中呼叫它可呼叫的工具。請把它用於無法妥善處理兩層式介面的模型。它只影響內建執行環境。
-
-### `--credential-gate`
-
-當某次執行所使用的供應商憑證缺少或已耗盡時，該次執行會被**擱置等待**，而不是直接失敗：操作人員會收到提示去修復，修好後執行便會繼續。預設期限是 900 秒（15 分鐘），限制在 0–3600 之間。期限屆滿時，該次執行會以原本就會出現的那則訊息失敗。
-
-`--credential-gate=0` 會關閉擱置：憑證有問題時，該回合會立即結束。
-
-### 程式碼模式
-
-[程式碼模式](/zh-TW/手冊/概念/程式碼模式/)讓代理執行呼叫其工具的 JavaScript 指令碼。沒有任何旗標能開啟或關閉它：伺服器能執行指令碼時，每次執行都會取得 `repl` 工具，而公開的示範伺服器則不執行任何指令碼。
-
-指令碼在 `bin/codemode/` 中隨伺服器附帶的程式 `cc_codemode` 內執行。沒有它，伺服器無法啟動：它會印出一行說明缺少什麼的訊息，並以結束代碼 `78` 結束。啟動時，伺服器會執行該程式的鎖定自我測試，並印出一行（僅在 `--log-level error` 下會被隱藏）：
-
-```text
-cc_server: code_mode=available (cc_codemode 0.1.0 quickjs-ng 0.16.2 protocol 2; 16 scripts at once, at most 12 per workspace; up to 64 more runners kept for scripts waiting on a person; heap at most 1024 MiB per script)
-cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl tool; scripts never run without full lockdown
-```
-
-`unavailable` 表示該程式無法在此主機上鎖定自己，例如在某個容器的安全設定檔拒絕其中一個步驟的環境中，或該程式並非發行版建置。伺服器仍會正常運行，沒有任何執行會取得 `repl`，而工作區的程式碼模式設定會顯示原因。
-
-如果程式稍後因非腳本本身的原因而無法啟動，伺服器會重新執行自我測試，最多每分鐘一次，並隨結果變化印出 `unavailable` 或 `available` 行；同時的執行不會取得 `repl`（[腳本無法執行的情況](/zh-TW/手冊/概念/程式碼模式/#無法執行指令碼時)）。只有啟動時就失敗的自我測試才需要重新啟動。
-
-`--code-mode-max-processes` 限制所有工作區同時執行的指令碼數量（預設為處理器核心數的兩倍，最多 16；可接受 1–64）。當上限為 2 或以上時，單一工作區最多只能使用上限減去其四分之一。等待人員核准或回答的指令碼會讓出其位置給其他指令碼；此類等待中的指令碼最多保留上限的四倍。`--code-mode-max-heap-mb` 是任一指令碼可使用的最大記憶體。
-
-這些旗標不接受的值（超出範圍的數字，或根本不是數字），會使伺服器在啟動時停止（結束代碼 `78`），並顯示一則訊息說明可接受的值。它絕不會被當作預設值讀取。
-
-## 子指令
-
-| 指令                            | 作用                                                                                                             |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `cc_server`                                   | 執行伺服器，直到收到 `SIGINT`/`SIGTERM`                                                                     |
-| `cc_server pair`                              | 佈建一台裝置，並印出它的 id 與配對金鑰。即使伺服器正在提供某個資料目錄的服務也能安全執行——執行中的伺服器無需重新啟動就會接收該裝置 |
-| `cc_server connect <command>`                 | 顯示或變更這台伺服器使用哪個 Control Center Connect，而不必啟動伺服器                                       |
-| `cc_server update`                            | 檢查、下載並驗證較新的獨立發行版本                                                                          |
-| `cc_server --version`, `-v` | 印出建置版本與 git SHA——與 `/healthz` 及 RPC 交握所公告的身分相同 |
-| `cc_server --help`, `-h` | 印出用法 |
-| `cc_server agent-run` | 內部用途：代理執行的 shim 在該執行的沙箱內啟動的用戶端，不供直接使用 |
-
-### `pair`
-
-| 旗標           | 預設值                                                    | 意義                                                                                                                                                                 |
-| -------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device` | `web-client` | 裝置 id。平台會由此推斷：`desktop` 或 `desktop-…` 會產生一列桌面裝置，`ios`、`ios-…`、`iphone…`、`android` 或 `android-…` 會產生一列手機裝置；其他任何值都視為網頁用戶端 |
-| `--label`      | 平台名稱加上這台機器的主機名                              | 裝置清單中的顯示名稱                                                                                                                                                 |
-| `--host`       | `localhost`，或繫結至所有介面時的 `<this-host>`           | 要嵌入所印出 URL 的主機。請將它設為用戶端實際會撥接的區域網路 IP 或通道主機                                                                                          |
-| `--client-url` | 未設定                                                    | 託管**網頁**用戶端的來源。會額外加上可掃描的深層連結與終端機 QR 碼                                                                                                    |
-
-`pair` 也接受核心的 `--data-dir`、`--port` 與 `--bind` 旗標：它們決定要寫入的資料目錄，並形塑所印出的伺服器 URL（回送時為 `ws`，`--bind any` 時為 `wss`）。此裝置屬於伺服器擁有者；在全新的資料目錄上，`pair` 會記錄擁有者。對同一個 `--device` 重新執行 `pair` 會輪替它的金鑰。在這裡簽發的憑證會在 30 天後過期，與應用程式內配對相同。
-
-:::caution[`--client-url` 的 QR 碼不是手機用的 QR 碼]
-`pair --client-url` 會填寫**網頁**用戶端的連線表單（伺服器 URL、
-裝置 id 與金鑰都放在 URL 片段中）。手機配對用的是從應用程式內配對面板
-簽發的另一種酬載——伺服器完整的連線描述元加上到期時間。兩者不能互換——參閱[配對裝置](/zh-TW/手冊/操作指南/配對裝置/)。
-:::
-
-### `connect`
-
-從資料目錄讀取並寫入與 **設定 → 伺服器 → 單一登入** 中 **Control Center Connect** 卡片相同的設定。執行中的伺服器會在下次使用 Connect 時接收變更。
-
-| 指令                            | 作用                                                                                                             |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `cc_server connect status`      | 印出模式、網址、是否被 `CC_CONNECT_URL` 鎖定、安裝 id、健康狀態，以及每條通道的來源（`own`、`connect` 或 `off`） |
-| `cc_server connect enable`      | 使用 Control Center 代管的 Connect                                                                               |
-| `cc_server connect enable --url <url>` | 使用位於該網址的自訂 Connect（HTTPS，或回送位址上的 `http`）                                              |
-| `cc_server connect disable`     | 停止使用 Connect。只有伺服器自己的應用程式能讓人們登入                                                           |
-
-不帶指令時預設為 `status`。每個指令都接受 `--data-dir`。`CC_CONNECT_URL` 會覆寫這些
-指令所儲存的內容。未知的指令會以 `64` 結束。模式、安裝身分與狀態代碼請參閱
-[Control Center Connect](/zh-TW/手冊/參考/connect/)。
-
-### `update`
-
-`--apply` 會取代目前的安裝；只要設定的連接埠上仍有伺服器在回應，該操作就會遭拒，
-除非你傳入 `--force`。`--allow-downgrade` 允許降級至較舊的發行版本。
-
-對於它並不擁有的安裝，這個指令會直接拒絕，並給出說明而不是錯誤：
-
-| 環境                          | 偵測方式                                    | 顯示的說明                                                   |
-| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
-| 桌面版內嵌的伺服器            | `CC_EMBEDDED=1` 或 `CC_BOOTSTRAP_DEVICE_ID` | 請改為更新應用程式——安裝程式會替換整棵目錄樹                 |
-| 以 `dart run` 執行的原始碼簽出 | 指令碼路徑以 `.dart` 結尾                   | 請用 git 更新                                                |
-| Docker                        | 容器標記                                    | 拉取較新的映像                                               |
-
-## 其他環境變數
-
-這些沒有對應的旗標。前五個也可以來自 `.env` 檔案；其餘的則必須設定在行程環境中。
-
-| 變數                     | 作用                                                                                                                                                                          |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CC_SERVER_MANAGED_POLICY` | 一個 JSON 檔案的路徑，內含無任何工作區可以放寬的[受管動作政策規則](/zh-TW/手冊/概念/護欄/#受管理層級) |
-| `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` | 工單同步所使用的 Jira 站點與帳號 |
-| `CLICKUP_API_TOKEN` | 工單同步所使用的 ClickUp 個人權杖 |
-| `DO_NOT_TRACK` | 只要不是空值、`0` 或 `false`，即使伺服器整體開關已開啟，也會停止伺服器自身的[使用分析](/zh-TW/手冊/參考/使用情況分析/)。用戶端仍會遵循該開關 |
-| `CC_ANALYTICS_DEBUG=1` | 讓除錯與效能分析建置版本傳送使用分析，供測試使用 |
-| `DART_VM_OPTIONS` | 若由手動或服務單元啟動伺服器，請設為 `--new_gen_semi_max_size=8`；可節省約 25 MB 的閒置記憶體。桌面版與容器映像檔已設定此值 |
-| `CC_EXIT_WITH_PARENT=1` | 當父行程關閉其 stdin 管道的寫入端時，伺服器即會結束。桌面版會設定此值，確保應用程式當機時絕不會留下孤兒伺服器；只有在你自行以子行程管理 `cc_server` 時，才需要自行設定 |
-| `CC_NATIVE_LIB_DIR` | 尋找原生函式庫的位置，取代套件內的位置 |
-| `CC_MEDIA_TOOLS_DIR` | 尋找內建媒體工具的位置，取代 `bin/media/` |
-| `CC_CODEMODE_RUNNER` | 程式碼模式執行器的路徑，取代 `bin/codemode/` |
-
-## 結束代碼
-
-| 代碼 | 含義 |
-| ---- | ---------------------------------------------------------------------------------------------------------- |
-| `0` | 正常關閉，或指令成功 |
-| `1` | 連接埠已被占用（另一個 `cc_server`，通常是桌面版自己的）、`connect` 拒絕了某個值，或 `update` 未執行 |
-| `64` | 不明的 `connect` 指令 |
-| `70` | 伺服器就緒前的其他任何錯誤，或失敗的指令 |
-| `78` | 已拒絕：伺服器不接受的值、缺少原生函式庫、已匯出的供應商密鑰，或無法使用的 `CC_CONNECT_URL` 或資料目錄 |
+**結束碼：** `0` 正常，`1` 連接埠被佔用、遭拒絕或略過更新，`64` 未知的 `connect` 子指令，`70` 啟動或指令失敗，`78` 設定無效、缺少原生程式庫或 `cc_codemode`、匯出的密鑰，或資料目錄無效。
 
 ## 資料目錄配置
 
-預設資料目錄在 macOS 上是 `~/Library/Application Support/control-center`，
-在 Windows 上是 `%APPDATA%\control-center`，在其他平台上則是
-`$XDG_DATA_HOME/control-center`（否則為 `~/.local/share/control-center`）。只有
-在無法解析出家目錄或應用程式資料目錄時，才會使用相對於目前工作目錄的
-`.cc_server`。
+預設值：`~/Library/Application Support/control-center`（macOS）、`%APPDATA%\control-center`（Windows）、`$XDG_DATA_HOME/control-center`（Linux）。權限維持為 `0700`。
 
-伺服器會將資料目錄設為僅其自身帳號可存取（`0700`）。當它無法做到這點、`global.db` 已損壞或是由較新版本寫入，或是無法讀取其身分檔時，伺服器會拒絕啟動（結束代碼 `78`）。
+- **核心**：`global.db`、`server_identity.json`、`secrets.json`（`0600`）、`pre_upgrade/`、`logs/`、`models/`、`models_dev/`、`claude-accounts/`、`code-server/`、`_agent_hooks/`、`wip_rescues/`、`media_cache/`、`font_cache/`、`filter_lists/`、`codemode/`、`meetings/<id>/`、`rigs/{images,smolvm,smolvm-packs,tls,run}/`。
+- **每個工作區（`<workspaceId>/`）**：`workspace.db`、`code_index.db` *（會重建）*、`cache.db` *（會重建）*、`blobs/`、`skills/`、`agents/`、`chat_credentials/`、`pre_upgrade/`、`spaces/`、`pr_clones/`。
 
-| 路徑                              | 內容                                                                     |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| `global.db`                       | 工作區註冊表、使用者、已配對裝置、新聞動態與機群佇列                      |
-| `server_identity.json` | 伺服器的身分金鑰，即用戶端所釘選之指紋的依據。遺失後，每個用戶端都必須重新配對 |
-| `<workspaceId>/workspace.db`      | 每個工作區一個資料庫——代理、空間、工單、記憶                    |
-| `<workspaceId>/code_index.db`     | 該工作區的程式碼圖。缺少時會被重建，從不備份 |
-| `<workspaceId>/cache.db` | 該工作區的可拋棄式快取。從不備份 |
-| `<workspaceId>/blobs/` | 上傳的檔案與圖片 |
-| `pre_upgrade/`, `<workspaceId>/pre_upgrade/` | 更新改變格式之前的資料庫副本，最新的兩份 |
-| `<workspaceId>/chat_credentials/` | 聊天機器人權杖，以純文字 JSON 保存，因此會隨工作區一起移動                |
-| `secrets.json`                    | 配對金鑰、Connect 安裝金鑰、供應商應用程式、人們的登入（透過 Connect 建立者為封存形式）、webhook 密鑰、SSO（`0600`） |
-| `backups/<timestamp>/`            | 一份安裝快照——`manifest.json`、`global.db` 以及每個工作區的副本          |
-| `backups/workspace-backups/<workspaceId>/<timestamp>/` | 單一工作區的備份 |
-| `backups/exports/`                | 單一工作區的匯出，`<workspaceId>-<timestamp>.db`                         |
-| `backups/transfer/`               | 備份下載與上傳的暫存區；由寫入它的路由負責清理                           |
-| `models/`                         | 裝置端的嵌入、語者分離與語音模型                                          |
-| `models_dev/` | 快取的模型價格與上下文視窗 |
-| `logs/` | 會輪替的伺服器記錄檔 |
-| `claude-accounts/` | Claude Code 登入資料，每個帳號一個目錄 |
-| `code-server/<workspaceId>/` | 內嵌 code-server 編輯器的狀態 |
-| `_agent_hooks/<workspaceId>/<agent>/` | 伺服器擁有者手動撰寫的代理 shell hook。請參閱[代理設定](/zh-TW/手冊/參考/代理設定/#shell-掛鉤) |
-| `wip_rescues/` | 對話的工作樹被移除前所擷取的未提交工作 |
-| `media_cache/`, `font_cache/`, `filter_lists/` | 缺少時由伺服器重新抓取的快取 |
-| `codemode/` | 由 `scripts/natives/build_codemode.sh` 安裝的程式碼模式執行器開發用副本；發行套件會將其放在 `bin/codemode/` 中 |
-| `meetings/<meetingId>/`           | 保留的會議音訊                                                           |
-| `rigs/images/`                    | 匯入的機台磁碟映像（QEMU 桌面介面）                                       |
-| `rigs/smolvm/<rigId>/`            | 每台機台的 microVM 執行階段狀態（仲介程式的密鑰，`0600`）                  |
-| `rigs/smolvm-packs/`              | 預先解壓縮的機器套件——讓機台重複啟動變快的快取                           |
-| `rigs/tls/`                       | 機台 HTTPS 用的開發網域憑證授權單位（金鑰為 `0600`）                       |
-| `rigs/run/<rigId>/`               | QEMU 疊層、種子映像與每台 VM 的金鑰（`0600`）                              |
+## 備份、匯出與匯入
+
+所有備份都使用即時 SQLite `VACUUM INTO`，且**僅包含未加密的資料庫**（絕不包含 `secrets.json`、`blobs/`、`skills/`、`agents/`、`chat_credentials/` 或 `meetings/`）。
+
+| 項目 | 路徑 | 操作（僅限桌面版與網頁版；手機會被封鎖） |
+| --- | --- | --- |
+| **安裝快照** | `backups/<timestamp>/`（`manifest.json` 格式為 `2`、`global.db`、`<id>/workspace.db`） | `server.backupNow`、`listBackups`、`deleteBackup`、`listOrphanedBackups`、`deleteOrphanedBackup` *（伺服器擁有者）* |
+| **工作區備份** | `backups/workspace-backups/<id>/<timestamp>/workspace.db`（預設每 30 天一次，每週進行） | `workspace.listBackups` *（管理員）*、`deleteBackup` *（擁有者）* |
+| **工作區匯出** | `backups/exports/<id>-<timestamp>.db` | `workspace.export` *（管理員）* |
+| **匯入／保留** | 重新對應至目標工作區；將舊資料庫另存為 `<timestamp>-pre-restore` | `workspace.import`、`importHolds.list`、`importHolds.resolve` *（伺服器擁有者與工作區擁有者）* |
+
+**`import.*` 拒絕原因**：`missing_source`、`damaged`（未通過 `quick_check`）、`checksum_mismatch`、`newer_schema`、`foreign_file`、`schema_mismatch`、`route_conflict`。已接受的匯入會保留主機環境核准、允許或提示的動作規則、執行授權、高於 `read` 的儲存庫授權、高於 `member` 的角色，以及相符的邀請，待擁有者審查。
+
+**加密傳輸路由**（在用戶端通道內簽署；公開 HTTP 上回應 `426`；超過 **8 GiB** 時回應 `413`）：`GET /backup/workspace?w&d&s`、`GET /backup/snapshot?n&d&s`（`.zip`）、`GET /backup/stored?w&n&d&s`、`POST /backup/restore?w&d&s`。
 
 ## 另請參閱
 
-- [執行無介面伺服器](/zh-TW/手冊/操作指南/執行無介面伺服器/)——這些旗標所屬的設定流程
-- [執行機群工作程序](/zh-TW/手冊/操作指南/執行機群工作程序/)——向本伺服器註冊的獨立 `cc_worker` 二進位檔
-- [備份與還原](/zh-TW/手冊/操作指南/備份與還原/)——把這個目錄複製到安全的地方
-- [備份、匯出與匯入](/zh-TW/手冊/參考/備份/)——快照配置與每一種備份操作
-- [連線至遠端伺服器](/zh-TW/手冊/操作指南/連線至遠端伺服器/)——讓用戶端指向某台遠端伺服器
-- [部署與用戶端](/zh-TW/手冊/概念/部署/)——為什麼一切都歸伺服器所有
+- [自行託管伺服器與機群工作者](/zh-TW/手冊/操作指南/執行無介面伺服器/)
+- [備份與還原](/zh-TW/手冊/操作指南/備份與還原/)
+- [Control Center Connect 參考](/zh-TW/手冊/參考/connect/)

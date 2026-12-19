@@ -1,71 +1,58 @@
 ---
-title: Skriv dokument och canvasytor
-description: Skapa Markdown-dokument och canvastavlor, nästla och dela dem, återställ en tidigare version och överlämna ett till en agent.
+title: Dokument och canvasar
+description: Skriv Markdown-dokument, skissa på whiteboard-canvasar, ordna undersidor, dela med personer eller agenter och återställ historik.
 slug: sv-SE/handbok/how-to-guider/dokument
-sourceHash: 151255c6ed91ea75cad46d711e4b469d757e61ec
+sourceHash: 497ca77ab73e7fc3459e03b0bce515ed64b5480f
 ---
 
-**Dokument** i sidofältet innehåller arbetsytans textdokument och canvastavlor. Ett dokument är privat för dig tills du delar det, och en administratör för arbetsytan kan inte öppna det heller. Dokument finns i skrivbords- och webbappen.
+Använd **Dokument** i sidofältet för att skriva specifikationer, anteckningar och planer i Markdown, eller skissa arkitektur och flöden på whiteboard-**canvasar**. Dokument finns i skrivbords- och webbappen.
 
-## Skapa ett dokument
+Nya dokument är privata för dig tills du delar dem (inte ens arbetsytans administratörer kan öppna dem).
+
+## Skapa ett dokument eller en canvas
 
 1. Öppna **Dokument** i sidofältet.
-2. Klicka på **Ny** och välj **Nytt dokument** eller **Ny arbetsyta**.
-3. Klicka på titeln för att byta namn på den, och på ikonen bredvid för att välja en ikon eller en emoji.
+2. Klicka på **Nya** och välj **Nytt dokument** eller **Ny arbetsyta**.
+3. Klicka på titeln för att byta namn på den, och på ikonen bredvid för att välja en ikon eller emoji.
 
-Ändringar sparas medan du skriver. När någon annan ändrar samma dokument samtidigt väljer du mellan **Behåll min version** och **Läs in senaste versionen**.
-
-Dokumentcentrets flikar är **Senaste**, **Mina dokument** och **Delat med mig**. Sökningen matchar titlar och text. **Pin to Documents** i ett dokuments `…`-meny håller det överst i centret för dig; **Favorite** stjärnmärker det.
+Ändringar sparas automatiskt. Om två personer redigerar samtidigt väljer du **Behåll min version** eller **Läs in senaste versionen**. Bläddra via **Senaste**, **Mina dokument** och **Delat med mig**, eller använd **Pin to Documents** och **Favorite** från `…`-menyn.
 
 ## Skriv ett textdokument
 
-- Växla mellan **Redigera**, **Dela** och **Förhandsgranska** i verktygsfältet.
-- Skriv `/` för rubriker, listor, checklistor, kodblock, citat, infoblock, tabeller och avdelare.
-- Lägg till en bild med **Insert image**, genom att släppa en fil på editorn eller, i skrivbordsappen, genom att klistra in den.
+- Byt mellan **Redigera**, **Dela** och **Förhandsgranska** i verktygsfältet.
+- Skriv `/` för att infoga rubriker, listor, checklistor, kodblock, citat, callouts, tabeller och avdelare.
+- Lägg till bilder med **Insert image**, dra och släpp eller klistra in (skrivbord).
 
-## Rita på en canvasyta
+## Skissa på en canvas
 
-En canvasyta är en whiteboard med former, pilar, linjer, text, frihandsritning och bilder. Markera element för att formatera, justera, gruppera, låsa eller länka dem.
+En canvas stöder former, pilar, linjer, text, frihandsritning, färger (**Fyllning**), gruppering, justering, låsning och länkar.
 
-Om du vill exportera en canvastavla öppnar du menyn `…` → **Hämta** och väljer **Export PNG (.png)**, **Export SVG (.svg)**, **Export PDF (.pdf)** eller **Download Markdraw (.markdraw)**. Ett textdokument hämtas som Markdown.
+- Släpp en bild, video eller PDF (upp till 24 MB) direkt på ytan. Videor spelas upp inline och PDF-filer delas upp i sidor på plats.
+- Använd **Inbäddning** för att rama in en levande webbsida.
+- Exportera från `…` → **Hämta** som **PNG**, **SVG**, **PDF** eller **JSON Canvas** (`.canvas`). Textdokument exporteras som Markdown.
 
-## Ordna sidor
+## Ordna, återställ och ta bort
 
-- **Add page** under dokumentets titel, eller **Add document page** i dess `…`-meny, skapar en undersida. Sidor kan nästlas upp till 16 nivåer.
-- **Move to** flyttar ett dokument under ett annat, eller tillbaka till **My documents (top level)**. **Remove from parent document** gör det sistnämnda i ett steg.
-- **Duplicera** kopierar ett dokument.
+- **Undersidor:** klicka på **Add page** under en titel (eller **Add document page** i `…`) för att nästla upp till 16 nivåer. Undersidor ärver visnings- och redigeringsåtkomst från sin överordnade sida, medan delning och borttagning ligger kvar hos deras egna ägare.
+- **Flytta och duplicera:** använd **Move to** (eller **Remove from parent document**) och **Duplicera**.
+- **Versionshistorik:** öppna `…` → **Show document history**, förhandsgranska valfri revision och klicka på **Restore revision** (sparas som en ny revision, ingenting går förlorat).
+- **Ta bort och återställ:** **Ta bort** flyttar ett dokument till **Nyligen raderade** (nås från navmenyn). Återställ det där eller använd **Ta bort permanent**.
 
-En undersida kan öppnas och redigeras av alla som kan öppna och redigera dess överordnade dokument. Delning och borttagning av den ligger kvar hos dess egna ägare.
+## Dela med teammedlemmar och agenter
 
-## Återställ en tidigare version
+1. Klicka på **Dela** på dokumentet.
+2. Lägg till en person, agent eller team som **Visare**, **Redigerare** eller **Ägare** (team kan vara Visare eller Redigerare).
+3. Eller aktivera **Workspace members** (inkluderar arbetsytans agenter) för visnings- eller redigeringsåtkomst.
 
-1. Öppna menyn `…` → **Show document history**.
-2. Välj en revision för att förhandsgranska den, med vem som gjort den.
-3. Klicka på **Restore revision**. Det gamla innehållet kommer tillbaka som en ny revision, så inget går förlorat. Du behöver redigeringsåtkomst.
+Använd **Kopiera länk** för att dela en direktlänk. Endast ägare delar, flyttar eller tar bort ett dokument, och den sista ägaren kan inte tas bort.
 
-## Dela ett dokument
-
-1. Klicka på **Dela** i dokumentet.
-2. Välj en person, en agent eller ett team, välj **Visare**, **Redigerare** eller **Ägare**, och lägg till dem. Ett team kan vara visare eller redigerare, inte ägare.
-3. Om du vill öppna det för alla slår du på **Workspace members** och väljer visa eller redigera. Arbetsytans agenter ingår.
-
-Endast en ägare delar, flyttar eller tar bort ett dokument, och den sista ägaren kan inte tas bort. **Kopiera länk** kopierar en länk som öppnar dokumentet för alla som har åtkomst. Information om vad varje roll tillåter finns i [Delning av dokument, mappar och ytor](/sv-SE/handbok/koncept/auktorisering/#dela-dokument-mappar-och-ytor).
-
-## Ta bort och återställ ett dokument
-
-**Ta bort** i menyn `…` flyttar ett dokument till **Nyligen raderade**, som du når från dokumentcentrets meny (**View recently deleted documents**). Dess ägare kan **Återställ** det därifrån, eller **Ta bort permanent**, vilket också tar bort dess historik och inte kan ångras. En återställd undersida vars överordnade dokument är borta kommer tillbaka på översta nivån.
-
-## Ge ett dokument till en agent
-
-Skriv `@` i skrivrutan och välj ett dokument för att bifoga det till ditt meddelande. Agenten får dess text; en canvasyta skickas som bild till en agent vars modell läser bilder, och annars som källa.
-
-Agenter kan också lista, läsa, skapa, redigera och ta bort dokument själva, men bara sådana som delats med dem. Ett dokument som en agent skapar ägs av den och av personen som startade körningen. Se [Dokumentverktyg](/sv-SE/handbok/referens/mcp-verktyg/#dokumentverktyg).
+För att ge ett dokument till en agent i chatten skriver du `@` i skrivrutan och bifogar det. Textdokument skickar Markdown, medan canvasar skickar en bild om agentens modell läser bilder, annars råkällkod. Agenter kan också läsa, skapa, redigera och ta bort dokument som delats med dem (se [MCP och inbyggda agentverktyg](/sv-SE/handbok/referens/mcp-verktyg/#skills-planer-artefakter-och-dokument)).
 
 ## Relaterade guider
 
-- [Använd ytor](/sv-SE/handbok/how-to-guider/ytor/)
-- [Chatta med en agent](/sv-SE/handbok/how-to-guider/chatta-med-agent/)
+- [Ytor och konversationer](/sv-SE/handbok/how-to-guider/ytor/)
+- [Skills och arbetsytans minne](/sv-SE/handbok/how-to-guider/hantera-skills/)
 
 ## Relaterade koncept
 
-- [Behörighet](/sv-SE/handbok/koncept/auktorisering/)
+- [Behörigheter, roller och SSO](/sv-SE/handbok/koncept/auktorisering/)

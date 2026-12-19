@@ -1,92 +1,72 @@
 ---
-title: Ütemezések és ébresztők
-description: Ébresztsen egy ügynököt később, ütemezés szerint vagy amikor valami történik, nézze meg, mi vár, és mi történik újraindításkor vagy használati korlátnál.
+title: Ütemezések és eseményalapú ébresztők
+description: Ébresszen ügynököket később, időközönként, cron-ütemezés szerint vagy tárolóesemény alapján a lekérdezés helyett, és kezelje a függőben lévő ébresztőket és a korlátokat.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok
-sourceHash: 8ce39d9f450df5b4cdafca7896935956a79a6185
+sourceHash: ec7e89989f32d6b2fe466915bb65527d1becc190
 ---
 
-Az ügynök várakozás közben nem alszik, és nem kérdezgeti folyamatosan az állapotot. Ő vagy Ön beállít egy **ébresztőt**: tartós kérést arra, hogy elindítsa vagy folytassa az ügynök futtatását egy beszélgetésben egy adott időpontban vagy amikor valami történik. Az ébresztőket a munkaterület adatbázisa tárolja, így túlélik az újraindítást.
+Az ügynökök várakozás közben nem alszanak és nem kérdezik le az állapotot. Ehelyett Ön vagy az ügynök egy **ébresztőt** ütemez: ez egy tartós adatbázis-bejegyzés, amely egy megadott időpontban vagy esemény bekövetkeztekor elindít vagy folytat egy futtatást, és túléli a szerver újraindítását.
 
-## Ügynök ütemezése kézzel
+## Ütemezés létrehozása
 
-Írja be ezek egyikét a beszélgetés szerkesztőjébe:
+Írja be a `/loop` (azonnal indul) vagy a `/schedule` (megvárja az időpontját) parancsot bármelyik beviteli mezőben:
 
 ```text
 /loop every 30m --days 3 check the deploy and fix what broke
-/loop keep the flaky tests green
+/loop keep the flaky tests green                          # self-paced (1–60m delay)
 /schedule in 2h look at the overnight benchmark
 /schedule at 09:00 summarize what changed overnight
 /schedule cron "0 9 * * 1-5" --max 20 triage new tickets
 ```
 
-A `/loop` `every` nélkül önütemezett: minden futtatás után az ügynök választja meg a következő késleltetést, 1 és 60 perc között. Minden formát a [Perjel-parancsok](/hu-HU/kezikonyv/referencia/slash-parancsok/) oldalon talál.
+- `--max <N>` korlátozza a futtatásokat; `--days <N>` határozza meg az időtartamot (alapértelmezés 30, legfeljebb 365); `--budget <dollars>` korlátozza a teljes költést (alapértelmezés `$50`, vagy a munkaterület alapértelmezése).
+- A `HH:MM` és a cron a munkaterület időzónáját használja; az eltolás nélküli ISO-időbélyegek UTC szerint értendők. A beviteli mező előnézetben mutatja, mikor fut le, és elküldés előtt ellenőrzi.
 
-- A `--max <N>` korlátozza a futtatásokat, a `--days <N>` ennyi nap után lezárja az ütemezést (alapértelmezés szerint 30, legfeljebb 365), a `--budget <dollars>` pedig korlátozza, mennyit költhet az ütemezés összesen (egyébként a munkaterület alapértelmezése, kezdetben 50 dollár).
-- A `/loop` az első futtatását azonnal elindítja. A `/schedule` a megadott időpontra vár. A `HH:MM` és a cron-időpontokat a munkaterület időzónájában értelmezzük; az eltolás nélküli ISO-időpont UTC-nek számít.
+Vagy hozzon létre egyet vizuálisan a **Beállítások → Munkaterület → Ütemezések → Új ütemezés** alatt (a **telefonon** is szüneteltetheti, folytathatja vagy törölheti őket; az **Ismétlés** egy ismétlődő promptot indít).
 
-A beviteli mező segít megírni őket. A szöveg feletti sor visszaolvassa a parancsot: mikor fut le, mikor ér véget, és mi hiányzik még. Ha olyan parancson nyomja meg az Entert, amelyet nem lehet értelmezni, a sor megmondja, mi a hiba, és a piszkozata megmarad.
+## Ügynökök által beállított eseményfigyelők
 
-Ütemezést a **Beállítások → Munkaterület → Ütemezések** alatt is létrehozhat az **Új ütemezés** gombbal: válassza ki a teret, a beszélgetést és az ügynököt, azt, mikor induljon, hogy minden futtatás miből induljon, egy befejezést, egy futtatási korlátot és egy költségkorlátot.
-
-## Amit az ügynökök beállítanak
-
-Az ügynökök ugyanerre a célra a `wake_me` eszközt használják, valamint figyelőkhöz:
+Az ügynökök a `wake_me` eszközzel ütemeznek (legfeljebb 30 nap, alapértelmezés 7 nap), a **figyelők** segítségével pedig eseményekre reagálnak. A `list_wakes` eszközzel listázzák az ébresztéseket, a `cancel_wake` eszközzel pedig eltávolítják őket:
 
 | Figyelő | Mikor indul |
 | --- | --- |
-| `on:pr_checks` | A tér pull requestjének ellenőrzései befejeződnek |
-| `on:pr_review` | A tér pull requestje átnézést vagy választ kap |
-| `on:pr_merged` | A tér pull requestje beolvad |
+| `on:pr_checks` | PR-ellenőrzések befejeződnek (támogatja az `owner/repo#N` formátumot) |
+| `on:pr_review` | A PR átnézést vagy választ kap |
+| `on:pr_merged` | A PR összefésülődik |
 | `on:environment` | A tér környezetének egyik feladata kilép, vagy a környezet készen áll |
-| `on:ticket:<id>` | Egy jegy lezárul |
+| `on:ticket:<id>` | A jegy lezárul |
 | `on:pipeline_run:<id>` | Egy pipeline-futtatás véget ér |
 
-- Egy pull request-figyelő a tér saját pull requestjét hallja, vagy egy általa megnevezett pull requestet (`on:pr_checks:acme/shop-ui#12`).
-- Az ügynök saját műveletei nem indítják el a figyelőit.
-- Egy ügynök ütemezésének kell futtatási korlátot vagy befejezést megadnia. Alapértelmezés szerint 7 nap után ér véget, legfeljebb 30 napig.
-- Az ügynök a `list_wakes` eszközzel listázza, mi vár rá, és a `cancel_wake` eszközzel törli azokat, amiket maga állított be.
-- A beépített harnesszel az ügynök a [háttérben](/hu-HU/kezikonyv/referencia/ugynokeszkozok/#bash-háttérben) is indíthat parancsot, és a parancs kilépésekor felébresztik.
+Egy ügynök saját műveletei soha nem váltanak ki figyelőt. A beépített harnessben a háttérben futó `bash` parancsok kilépéskor szintén felébresztik az ügynököt.
 
-## Nézze meg, mi vár
+## Ébresztések megtekintése és vezérlése
 
-**A beszélgetésben.** Ha ébresztők várnak egy ügynökre, a térfejléc egy jelzése mutatja, hogy hány (**2 ébresztő**, vagy **1 visszatartva**), és megnyitja a listát; az **Általános** panel **Ébreszti** szakasza ugyanezt a listát mutatja. Minden ébresztő megmondja, honnan jön (**Cél**, **Ütemezés**, **Figyelő**, **Válasz tőle** egy ügynöktől, **Korlát visszaállása**, **Helyreállítás**, …), mikor esedékes, és miért van visszatartva.
+- **Beszélgetésben:** kattintson a térfejléc ébresztésjelvényére (például `2 wakes` / `1 held`), vagy nyissa meg az **Általános → Ébresztések** elemet.
+  - **Kézbesítés most / Folytatás:** csak annak a személynek, akinek az ébresztés szól.
+  - **Ébresztés törlése:** bárki, akinek van térhozzáférése.
+- **Ütemezések oldal** (**Beállítások → Munkaterület → Ütemezések**): az ütemezéseket és figyelőket állapotuk szerint listázza (a következő 3 cron-időponttal). Bárki, akinek van térhozzáférése, a **Szünet** / **Törlés** műveletet végezheti; a **Folytatás** / **Meghosszabbítás** műveletet csak a tulajdonos végezheti (vagy a gazdátlan ügynök-ütemezések esetén az adminisztrátor).
 
-| Gomb | Mit csinál | Ki teheti |
-| --- | --- | --- |
-| **Kézbesítés most** | Azonnal kézbesít egy függőben lévő ébresztőt | Csak az a személy, akinek nevében az ébresztő fut |
-| **Folytatás** | Felold egy visszatartott ébresztőt | Csak az a személy, akinek nevében az ébresztő fut |
-| **Ébresztő törlése** | Törli | Bárki, akinek hozzáférése van a térhez |
+Az ütemezett futtatások soha nem olvadnak bele egy már futó körbe (a foglalt indítások csendben kimaradnak, hacsak nincs beállítva, hogy várjanak), és nem küldenek értesítést, ha tisztán befejeződnek anélkül, hogy valakit megemlítenének.
 
-**Az Ütemezések oldal.** A **Beállítások → Munkaterület → Ütemezések** felsorolja az összes ütemezést és figyelőt, amelyet lát, állapot szerint csoportosítva; a cron-ütemezés a következő három időpontját az Ön időzónájában mutatja.
+## Újraindítások, leállítások és használati korlátok
 
-| Művelet | Ki teheti |
-| --- | --- |
-| **Szünet**, **Törlés** | Bárki, akinek hozzáférése van a térhez |
-| **Folytatás**, **Meghosszabbítás** | Csak a tulajdonosa (olyan ütemezésnél, amelyet ember nélkül egy ügynök hozott létre, munkaterület-adminisztrátor) |
-
-Telefonon a célok képernyőn az **Ismétlés** gomb ismétlődő promptot indít (néhány percenként vagy óránként, vagy önütemezetten), költségkorláttal és befejezéssel; az **Ütemezések** képernyőn az ütemezéseket szüneteltetheti, folytathatja és törölheti.
-
-## Hogyan fut egy ütemezés
-
-- Egy ütemezés futtatása sosem csatlakozik egy már futó futtatáshoz. Ha az ügynök elfoglalt, amikor egy időzített ütemezés indul, azt az indítást csendben kihagyjuk, kivéve ha az ütemezés megvárja, amíg az ügynök szabad lesz.
-- Az ütemezés vagy figyelő által indított futtatás, amely hiba nélkül ér véget, nem értesít, hacsak nem említ valakit.
-
-## Leállítás, újraindítás és használati korlátok
-
-- **Leállítás.** Ha egy ügynök futtatásán a **Leállítás** gombot nyomja, az visszatartja az ügynök függőben lévő ébresztőit (azokat, amelyek nem egy célhoz tartoznak), valamint az Ön által az ügynöknek sorba állított üzeneteket. Ezek a **Folytatás** vagy a **Visszatartott üzenetek küldése** gombra várnak.
-- **A szerver újraindítása.** Az Ön által indított futtatást a rendszer nem indítja újra magától: tartott **Helyreállítás** ébresztés keletkezik, és a **Folytatás** gombbal folytatható.
-- **Szolgáltatói használati korlát.** Ha egy futtatás a szolgáltató használati korlátjánál áll meg, és a szolgáltató megmondja, mikor áll vissza (7 napon belül), a futtatás szüneteltetve van. A szerver által indított futtatás, például egy cél szakasza vagy egy ütemezés futtatása, a visszaállás után 30 másodperccel magától folytatódik. Az Ön által indított futtatás Önre vár: a beszélgetés **Szüneteltetve** a szolgáltató **használati korlátjánál. A korlát ekkor áll vissza:** időponttal, a **Folytatás** (csak Ön) és a **Mégse** (a tér bármelyik tagja) gombbal.
+- **Leállítás gomb:** visszatartja a függőben lévő nem cél-ébresztéseket és a sorban álló irányító üzeneteket, amíg a **Folytatás** / **Visszatartott üzenetek küldése** gombra nem kattint.
+- **Kiszolgáló újraindítása:** a megszakadt, felhasználó által indított futtatások függőben tartott **Helyreállítás** ébresztést hagynak, amely a **Folytatás** gombra vár (soha nem indulnak újra kérés nélkül).
+- **Szolgáltatói használati korlát:** a szerver által indított futtatások a visszaállítás után 30 másodperccel automatikusan folytatódnak (ha a visszaállítás 7 napon belül esedékes); a felhasználó által indított futtatások szüneteltetve maradnak, és a **Folytatás** / **Mégse** gombok jelennek meg.
 
 ## Munkaterületi korlátok
 
-A munkaterület-adminisztrátor a korlátokat ezen az oldalon, a lista alatt állítja be:
+Az adminisztrátorok az alapértelmezéseket a **Beállítások → Munkaterület → Ütemezések** alatt állítják be:
 
-- **Ütemezési korlátok**: hány aktív vagy szüneteltetett ütemezést tarthat egy ügynök egy beszélgetésben (10), a munkaterületen (50), illetve az egész munkaterületen (500); egy ütemezés alapértelmezett költségkorlátja (50 dollár); és az az időzóna, amelyet a cron-ütemezések és a napi összesítő használ (kezdetben UTC).
-- **Ha senki nem válaszol**: meddig vár a szerver által indított futtatás egy személy válaszára vagy jóváhagyására (alapértelmezetten 72 óra), és a napi összefoglaló órája. Lásd: [Ha senki nem válaszol](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/#ha-senki-nem-válaszol).
+- **Ütemezési korlátok:** aktív/szüneteltetett korlátok beszélgetésenként (`10`), ügynökönként (`50`), munkaterületenként (`500`), alapértelmezett költségkorlát (`$50`) és időzóna (`UTC`).
+- **Ha senki nem válaszol:** a jóváhagyási és kérdési időkorlát a szerver által indított futtatásoknál (alapértelmezés szerint **72 óra**, tartomány 1 óra–7 nap), valamint a napi összefoglaló órája.
 
-## Lásd még
+## Kapcsolódó útmutatók
 
-- [Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
-- [Ügynökök együttműködése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokok-egyuttmukodese/)
-- [Slash-parancsok](/hu-HU/kezikonyv/referencia/slash-parancsok/)
-- [Ébresztő- és cél-eszközök](/hu-HU/kezikonyv/referencia/mcp-eszkozok/#ébresztő--és-cél-eszközök)
+- [Hosszú távú célok](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)
+- [Ügynökök párhuzamos és együttes futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
+- [Pipeline-ok és indítók](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-letrehozasa/)
+
+## Kapcsolódó fogalmak
+
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)

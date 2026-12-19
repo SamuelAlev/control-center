@@ -1,230 +1,80 @@
 ---
 title: Sikkerhetskopier og gjenopprett
-description: Ta et øyeblikksbilde av installasjonen, flytt et arbeidsområde mellom maskiner, gjenopprett ett arbeidsområde eller alle, og oppbevar kopier et annet sted.
+description: Ta live-øyeblikksbilder av installasjonen, planlegg sikkerhetskopier av arbeidsområder, flytt arbeidsområder mellom servere og synkroniser kopier utenfor verten.
 slug: nb-NO/handbok/slik-gjor-du/sikkerhetskopier-og-gjenopprett
-sourceHash: dc297342cefe648c84c49e44218d4dc6b9d178c4
+sourceHash: 6673fb48be21cf3f052c3bac43c1d5d173ad0353
 ---
 
-Alt her ligger på **Innstillinger → Server → Vedlikehold**, under **Sikkerhetskopi og gjenoppretting**. Hva hver artefakt inneholder, alle grenser og alle avvisninger står i [sikkerhetskopireferansen](/nb-NO/handbok/referanse/sikkerhetskopi/).
+Administrer øyeblikksbilder og overføringer under **Innstillinger → Server → Vedlikehold → Sikkerhetskopi og gjenoppretting** (skrivebords- eller webappen; ikke tilgjengelig på telefoner). Oppsett, grenser og valideringsregler for øyeblikksbilder finner du i [cc_server CLI og sikkerhetskopireferansen](/nb-NO/handbok/referanse/cc-server-cli/#sikkerhetskopi-eksport-og-import).
 
-## Forutsetninger
+- **Installasjonsøyeblikksbilder:** serverens eier.
+- **Eksport av arbeidsområde / nedlasting av sikkerhetskopier:** arbeidsområdeadministrator (**sletting** krever eier).
+- **Gjenoppretting av arbeidsområde, fra hvilken som helst kilde:** serverens eier, som også må eie det arbeidsområdet.
 
-- Skrivebords- eller nettappen. En telefon som er paret, kan ikke gjøre noe av dette.
-- Installasjonsøyeblikksbilder: [serverens eier](/nb-NO/handbok/konsepter/autorisasjon/#serverens-eier).
-- Eksport av et arbeidsområde og oppføring eller nedlasting av dets planlagte sikkerhetskopier:
-  **admin** for det arbeidsområdet. Sletting av en av sikkerhetskopiene: **eier**.
-- Gjenoppretting av et arbeidsområde, fra hvilken som helst kilde: serverens eier, som også må eie
-  det arbeidsområdet.
-
-:::caution[Sikkerhetskopier inneholder bare databaser, ukryptert]
-En sikkerhetskopi har ingen `secrets.json` (paringsnøkler, leverandørpålogginger, webhook-hemmeligheter, SSO-innstillinger) og ingen av filene ved siden av databasene, for eksempel limte bilder. Ingenting er kryptert i hvile. Behold nedlastede kopier like private som arbeidsområdet, og se [Kopier sikkerhetskopier bort fra maskinen](#kopier-sikkerhetskopier-ut-av-maskinen) for resten.
+:::caution[Bare databaser, ukryptert]
+Sikkerhetskopier inneholder bare SQLite-databaser — **ikke** `secrets.json` (paringsnøkler, leverandørinnlogginger, SSO, webhooks), innlimte bilder (`blobs/`), `chat_credentials/`, `skills/`, `agents/` eller `meetings/`. Oppbevar kopier privat, og kopier disse mappene separat hvis du gjenoppbygger en vert.
 :::
 
-## Ta et øyeblikksbilde av hele installasjonen
+## Ta øyeblikksbilder og planlegg sikkerhetskopier
 
-1. Under **Installasjonsøyeblikksbilder** trykker du **Sikkerhetskopier nå**.
-2. Varselet oppgir katalogen som ble skrevet på serververten, og øyeblikksbildet vises
-   øverst i listen.
+- **Hele installasjonen (live, uten nedetid):** under **Installasjonsøyeblikksbilder** klikker du **Sikkerhetskopier nå** (mapper lagres under `<dataDir>/backups/`). Utvid en rad for å velge **Last ned** (`.zip`) eller **Slett øyeblikksbilde** (rader merket **Siste gode kopi** ber om bekreftelse).
+- **Planlagte sikkerhetskopier av arbeidsområder:** aktiver eller tilpass den innebygde **Workspace backup**-pipelinen under **Innstillinger → Arbeidsområde → Pipelines** (kjører søndager kl. 03:00 UTC, med 30 dagers oppbevaring som standard). Administrer sikkerhetskopier under **Planlagte sikkerhetskopier**.
 
-Serveren kjører videre; det er ikke nødvendig å stoppe agenter. Øyeblikksbilder tas bare når du ber om det. Et øyeblikksbilde som står oppført som **Ikke verifisert**, ble aldri fullført, er eldre enn sjekksummer, eller utelot et arbeidsområde (raden sier da **_n_ arbeidsområder ikke fanget opp**). Arbeidsområdefilene kan fortsatt gjenopprettes én om gangen.
+## Flytt eller gjenopprett et arbeidsområde
 
-## Planlegg sikkerhetskopier av arbeidsområder
+- **Flytt mellom servere:** på kilden velger du **Arbeidsområdedata → Last ned** (`.db`). På målet oppretter eller velger du et arbeidsområde og laster opp under **Gjenopprett fra denne enheten → Velg en fil og last opp** (maks 8 GiB; for større filer kopierer du til serveren og oppgir stien under **Arbeidsområdedatabasefil → Importer**).
+- **Gjenopprett fra øyeblikksbilde:** utvid et øyeblikksbilde under **Installasjonsøyeblikksbilder**, velg arbeidsområdet og klikk **Gjenopprett**. (For et slettet arbeidsområde importerer du `<snapshot>/<old-id>/workspace.db` i et nytt arbeidsområde.)
+- **Skadet arbeidsområde:** et arbeidsområde som feiler integritetssjekken, blir skrivebeskyttet under **Trenger oppmerksomheten din**; gjenopprett fra **Siste gode kopi**.
 
-Åpne **Innstillinger → Arbeidsområde → Pipelines** og finn **Workspace backup**. Planen kjører hver søndag kl. 03:00 UTC: **Back up workspace**, deretter **Delete backups older than** (30 dager som standard). Endre oppbevaringstiden på den noden, eller slå av planen. En kjøring som ble hoppet over, tar igjen seg selv én gang når serveren kommer tilbake.
-
-## Finn og gjenopprett en planlagt sikkerhetskopi
-
-**Planlagte sikkerhetskopier** har én rad per arbeidsområde. Utvid den for å se hver sikkerhetskopi, nyeste først, med **Gjenopprett**, **Last ned**, **Kopier sti** og **Slett**. Sletting ber deg skrive inn arbeidsområdets navn.
-
-Sikkerhetskopier av et slettet arbeidsområde blir liggende til serverens eier sletter dem. De er merket **Arbeidsområdet er slettet** og har ingen **Gjenopprett**. For å få en tilbake laster du den ned, oppretter et arbeidsområde og laster opp filen som beskrevet i [Flytt et arbeidsområde til en annen installasjon](#flytt-et-arbeidsområde-til-en-annen-installasjon).
-
-## Slett et installasjonsøyeblikksbilde
-
-Utvid øyeblikksbildet under **Installasjonsøyeblikksbilder** og bruk **Slett øyeblikksbilde**. Hele katalogen fjernes fra serveren, så last den ned først hvis du trenger en kopi. Et øyeblikksbilde merket **Siste gode kopi** inneholder den eneste gode kopien av et skadet arbeidsområde, og sletting av det ber deg bekrefte.
-
-## Hent en kopi til din egen maskin
-
-Stiene på denne siden ligger på maskinen som kjører `cc_server`. For å få en fil over til maskinen du bruker, trykker du på **Last ned**:
-
-- ved siden av et arbeidsområde under **Arbeidsområdedata**, for én `.db`-fil,
-- ved siden av et øyeblikksbilde under **Installasjonsøyeblikksbilder**, for en `.zip` av
-  øyeblikksbildet,
-- ved siden av en planlagt sikkerhetskopi, for dens `.db`-fil.
-
-På skrivebordet velger du hvor filen havner; på nett går den til nettleserens nedlastinger.
-
-## Flytt et arbeidsområde til en annen installasjon
-
-1. På **kilde**serveren: **Innstillinger → Server → Vedlikehold → Arbeidsområdedata**, utvid arbeidsområdet og trykk **Last ned**.
-2. På **mål**serveren oppretter du (eller velger) arbeidsområdet som skal ta imot det.
-3. Utvid det arbeidsområdet, og trykk **Velg en fil og last opp** under **Gjenopprett fra denne enheten**. Velg `.db`-filen du lastet ned.
-
-Hvis serveren er maskinen du sitter ved, gjør **Lagre på server** på kilden, og **Importer** med filens sti i **Arbeidsområdets databasefil** på målet, det samme uten rundturen.
-
-:::caution[Import erstatter alt]
-Import erstatter alt målarbeidsområdet inneholder nå. Databasen den erstatter beholdes under **Planlagte sikkerhetskopier** med et navn som slutter på `-pre-restore`; gjenopprett den for å gå tilbake.
-:::
-
-Etter importen:
-
-- Gjennomgå **Holdt tilbake fra gjenopprettede kopier** øverst på siden. En gjenopprettet fil kan ikke gi noe på denne serveren på egen hånd: **Godta** gir en tillatelse som ble holdt tilbake, på nytt, og **Avvis** fjerner den.
-- Godkjenn miljødefinisjoner som kjører på verten, på nytt.
-- Sjekk medlemskap på nytt: bruker-id-er fra en annen installasjon løses ikke opp her.
-- Koble til chatboter og leverandører på nytt, og lagre hver webhook-utløser og tilkobling for sakssynkronisering på nytt.
-  Hver får en ny URL som du må gi avsenderen.
-
-## Gjenopprett ett arbeidsområde fra et øyeblikksbilde
-
-1. Under **Installasjonsøyeblikksbilder** utvider du øyeblikksbildet du vil bruke.
-2. Finn raden til arbeidsområdet og trykk **Gjenopprett**.
-3. Bekreft. Alt arbeidsområdet har gjort siden øyeblikksbildet ble tatt, er tapt.
-
-En rad som sier **Ikke lenger på denne serveren** har **Gjenopprett** slått av. Opprett et arbeidsområde, og skriv deretter inn `<snapshot path>/<old workspace id>/workspace.db` i feltet **Arbeidsområdets databasefil** under **Arbeidsområdedata**, og trykk **Importer**. Det utvidede øyeblikksbildet viser **Sti på serveren**, og radens tittel er den gamle arbeidsområde-id-en.
-
-## Gjenopprett et skadet arbeidsområde
-
-Et arbeidsområde der databasen feiler integritetssjekken, blir skrivebeskyttet, og medlemmer ser **Dette arbeidsområdet er skrivebeskyttet**. Serverens eier ser det under **Trenger oppmerksomheten din** på denne siden. Gjenopprett det fra sikkerhetskopien merket **Siste gode kopi**, som over, for å gjøre det skrivbart igjen.
+Hver import lagrer den erstattede databasen under **Planlagte sikkerhetskopier** med endelsen `-pre-restore`. Etter importen bør du gå gjennom **Holdt tilbake fra gjenopprettede kopier** (godkjenn tillatelser og vertsmiljøer på nytt), kontrollere medlemskapene på nytt, og koble til chatboter, leverandører, webhooks og saksynkronisering igjen.
 
 ## Gjenopprett en hel installasjon
 
-Det finnes ingen knapp for dette: den erstatter databasene som den kjørende serveren har åpne.
+Stopp `cc_server` (eller avslutt skrivebordsappen), kopier `global.db` og hver `<id>/workspace.db` fra øyeblikksbildet til `$DATA_DIR`, **slett eventuelle utdaterte `-wal`- og `-shm`-filer**, og start på nytt. På en ny vert gjenoppretter du også `secrets.json`.
 
-1. **Stopp `cc_server`.** Kjører du skrivebordsappen med den innebygde serveren, avslutter du appen.
-2. Kopier innholdet i øyeblikksbildet over datakatalogen. Oppsettet i øyeblikksbildet speiler det kjørende, så dette er en ren kopiering:
+## Kopier sikkerhetskopier utenfor verten
 
-   ```bash
-   # macOS default; see the CLI reference for other platforms
-   DATA_DIR="$HOME/Library/Application Support/control-center"
-   SNAPSHOT="$DATA_DIR/backups/2026-07-28T09-12-33-000Z"
-
-   cp "$SNAPSHOT/global.db" "$DATA_DIR/global.db"
-   for d in "$SNAPSHOT"/*/; do
-     id=$(basename "$d")
-     mkdir -p "$DATA_DIR/$id"
-     cp "$d/workspace.db" "$DATA_DIR/$id/workspace.db"
-   done
-   ```
-
-3. Slett alle `-wal`- og `-shm`-filer som ligger ved siden av databasene du erstattet. De tilhører de gamle filene, og en utdatert fil ved siden av en gjenopprettet database er en risiko for korrupsjon.
-4. Start serveren igjen.
-
-På en **fersk** vert gjenoppretter du også `secrets.json` fra der du lagret den. Uten den må parede enheter, leverandørpålogginger og SSO-innstillinger settes opp på nytt.
-
-## Kopier sikkerhetskopier ut av maskinen
-
-Et øyeblikksbilde på samme disk som databasen det kopierte, beskytter deg mot en dårlig import, ikke mot disken. Ingenting i Control Center lager en kopi andre steder.
-
-### Synkroniser øyeblikksbildene
-
-Øyeblikksbilder endrer seg aldri når de er skrevet, så alle synkroniseringsverktøy takler dem. Utelat `transfer/`, en arbeidsbenk for pågående nedlastinger og opplastinger:
+Synkroniser aldri levende databasefiler direkte — synkroniser uforanderlige øyeblikksbilder (uten `transfer/`):
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/control-center"
 
-# To another host over ssh
-rsync -a --delete --exclude 'transfer/' \
-  "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
-
-# To object storage
-aws s3 sync --exclude 'transfer/*' \
-  "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
-
-# Or with deduplication, encryption and its own retention
+rsync -a --exclude 'transfer/' "$DATA_DIR/backups/" backup-host:/srv/control-center-backups/
+aws s3 sync --exclude 'transfer/*' "$DATA_DIR/backups/" s3://my-bucket/control-center/backups/
 restic backup --exclude 'transfer' "$DATA_DIR/backups"
-```
 
-`--delete` speiler din lokale opprydding til målområdet. La den stå borte hvis du vil at
-målområdet skal beholde øyeblikksbilder lenger enn verten gjør.
-
-:::danger[Synkroniser aldri de aktive databasene direkte]
-Ikke rett rsync, `aws s3 sync` eller et filbasert sikkerhetskopiprogram mot `global.db` eller `<workspaceId>/workspace.db` mens serveren kjører: kopien kan stille mangle nylige skrivinger, eller ikke åpne i det hele tatt. Kopier et **øyeblikksbilde**, eller ta ett med `VACUUM INTO` som nedenfor.
-:::
-
-### Ta med det et øyeblikksbilde utelater
-
-For å kunne bygge installasjonen opp på nytt og ikke bare dataene, kopierer du også disse. De er vanlige filer og trygge å kopiere mens serveren kjører:
-
-```bash
-rsync -a \
-  "$DATA_DIR/secrets.json" \
-  backup-host:/srv/control-center-backups/config/
-
-rsync -a --relative \
-  "$DATA_DIR"/./*/chat_credentials \
-  "$DATA_DIR"/./*/blobs \
-  "$DATA_DIR"/./*/skills \
-  "$DATA_DIR"/./*/agents \
+# Also back up secrets & sidecar files:
+rsync -a "$DATA_DIR/secrets.json" backup-host:/srv/control-center-backups/config/
+rsync -a --relative "$DATA_DIR"/./*/{chat_credentials,blobs,skills,agents} \
   backup-host:/srv/control-center-backups/workspace-files/
 ```
 
-`secrets.json` inneholder hver paringsnøkkel, leverandørlegitimasjon og SSO-innstilling i installasjonen. Lagre den minst like godt beskyttet som serververten. Legg til `meetings/` hvis du beholder møteopptak.
+<details>
+<summary>Cron-øyeblikksbilde på verten med VACUUM INTO og integritetssjekk</summary>
 
-### Planlegg et øyeblikksbilde av hele installasjonen utenfor appen
-
-Det finnes ingen CLI-kommando for et øyeblikksbilde. En tidtaker på verten kan bruke `VACUUM INTO` mot de aktive databasene:
+Skriv utenfor `<dataDir>/backups/` slik at appen ikke lister det som ubekreftet:
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
 DATA_DIR="${CC_SERVER_DATA_DIR:-$HOME/.local/share/control-center}"
 DEST="/srv/control-center-snapshots/$(date -u +%Y-%m-%dT%H-%M-%SZ)"
 mkdir -p "$DEST"
-
 sqlite3 "$DATA_DIR/global.db" "VACUUM INTO '$DEST/global.db'"
-
 for db in "$DATA_DIR"/*/workspace.db; do
   id=$(basename "$(dirname "$db")")
   mkdir -p "$DEST/$id"
   sqlite3 "$db" "VACUUM INTO '$DEST/$id/workspace.db'"
 done
+sqlite3 "$DEST/global.db" 'PRAGMA integrity_check;'  # expects: ok
 ```
 
-Kjør den som samme bruker som eier datakatalogen, fra cron eller en systemd-timer, og synkroniser `DEST` ut av verten etterpå. `VACUUM INTO` krever SQLite 3.27 eller nyere. Skriv den **utenfor** `<dataDir>/backups/`, ellers lister appen den som et ubekreftet øyeblikksbilde.
-
-### Rydd bort gamle øyeblikksbilder av hele installasjonen
-
-For en retensjonspolicy på verten, hopp over katalogene som ikke er installasjonsøyeblikksbilder:
-
-```bash
-find "$DATA_DIR/backups" -mindepth 1 -maxdepth 1 -type d \
-  ! -name exports ! -name transfer ! -name workspace-backups \
-  -mtime +30 -exec rm -rf {} +
-```
-
-Sjekk utdataene fra en kjøring med `-print` før du legger til `-exec`. Behold mer enn én: den siste sikkerhetskopien har ofte også problemet.
-
-## Sjekk at en sikkerhetskopi er god
-
-Rask sjekk: filen åpner seg, og sidene er intakte:
-
-```bash
-sqlite3 "$SNAPSHOT/global.db" 'PRAGMA integrity_check;'   # expects: ok
-```
-
-Ekte sjekk: på en installasjon som ikke er i produksjon, importerer du en arbeidsområdefil i et tomt arbeidsområde, og ser etter områdene, sakene og meldingene du forventer. Gjør dette når du setter opp sikkerhetskopier, og hver gang du endrer hvor de lagres.
-
-## Feilsøking
-
-| Symptom                                                                  | Årsak og løsning                                                                                                         |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| «Serveren nektet. Å laste ned et arbeidsområde krever admin-rollen. Å gjenopprette ett krever serverens eier, som også må eie arbeidsområdet. Et helt øyeblikksbilde krever serverens eier.» | Rollen din er ikke nok; se [Forutsetninger](#forutsetninger) |
-| «Filoverføring er ikke satt opp for denne tilkoblingen ennå. Koble til serveren på nytt for å laste ned eller opp en sikkerhetskopi.» | Koble til serveren på nytt, og prøv igjen |
-| «Bare serverens eier kan gjenopprette sikkerhetskopier. Du kan fortsatt laste dem ned.» | Last ned sikkerhetskopien og be serverens eier om å gjenopprette den |
-| «Denne serveren har ingen funksjon for sikkerhetskopier.» | En demoserver: sikkerhetskopier er ikke tilgjengelig |
-| «Filen er større enn serveren godtar.»                                   | Opplastinger er begrenset til 8 GiB. Legg filen på serververten og skriv inn stien i **Arbeidsområdets databasefil** i stedet |
-| En gjenoppretting avvises, og ingenting erstattes | Meldingen sier hvilken kontroll som feilet ([alle kontroller](/nb-NO/handbok/referanse/sikkerhetskopi/#validering-i-workspaceimport)). Bruk en annen kopi, eller oppdater serveren først |
-| Webhooks slutter å komme inn etter at et arbeidsområde flyttes til en annen server | Lagre hver webhook-utløser og tilkobling for sakssynkronisering på nytt på den nye serveren, og gi deretter avsenderen den nye URL-en |
-| En gjenopprettet installasjon mangler kodevert- eller SSO-påloggingsinformasjon | `secrets.json` ligger ikke i et øyeblikksbilde. Gjenopprett den fra stedet der du oppbevarte den, eller koble til leverandørene på nytt |
-| Et gjenopprettet arbeidsområde mangler innlimte bilder | Kopier `<workspaceId>/blobs/` over også |
+</details>
 
 ## Relaterte guider
 
-- [Kjør en headless server](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/): hvor datakatalogen kommer fra
-- [Koble til en ekstern server](/nb-NO/handbok/slik-gjor-du/koble-til-ekstern-server/): direkte kontra relébaserte tilkoblinger
+- [Driv en server og flåtearbeidere selv](/nb-NO/handbok/slik-gjor-du/kjor-headless-server/)
+- [Medlemmer og tilgang til arbeidsområdet](/nb-NO/handbok/slik-gjor-du/administrer-medlemmer/)
 
-## Relaterte konsepter og referanse
+## Beslektede konsepter
 
-- [Sikkerhetskopi, eksport og import](/nb-NO/handbok/referanse/sikkerhetskopi/): hver operasjon, rute, felt og grense
-- [Arbeidsområder og isolasjon](/nb-NO/handbok/konsepter/arbeidsomrader/): hvorfor ett arbeidsområde er én fil
-- [`cc_server` CLI](/nb-NO/handbok/referanse/cc-server-cli/): oppsettet av datakatalogen
+- [Arbeidsområder og flerbruker](/nb-NO/handbok/konsepter/arbeidsomrader/)
+- [cc_server CLI og sikkerhetskopireferansen](/nb-NO/handbok/referanse/cc-server-cli/#sikkerhetskopi-eksport-og-import)

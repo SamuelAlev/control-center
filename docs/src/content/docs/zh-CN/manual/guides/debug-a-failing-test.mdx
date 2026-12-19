@@ -1,107 +1,58 @@
 ---
-title: 用智能体调试失败的测试
-description: 让智能体设置断点、在调试器下启动程序并读取真实的栈帧，而不是添加打印语句。
+title: 调试代码与探索数据
+description: 让智能体在真实调试器（DAP）下检查缺陷，或运行有状态的 Python/JavaScript 分析并生成内嵌图表。
 slug: zh-CN/手册/操作指南/调试失败测试
-sourceHash: 96204183a718bea29f7e5d0d8ed24c7f54ee4a4b
+sourceHash: 80eb8f97f95b27937fa09727d50ccec66f20ac96
 ---
 
-`debug` 工具驱动一个真实的 Debug Adapter Protocol 会话。被暂停的栈帧会显示每个局部变量、每个调用者，并允许智能体在该栈帧自身的作用域中求值表达式；而打印语句只能回答你在运行前想到要问的那个问题。
+当打印语句不够用时，智能体在内置工具链上有两种交互式运行时工具：**`debug`**（真正的 Debug Adapter Protocol 会话）和 **`eval`**（持久的笔记本式解释器）。
 
-## 开始之前
+## 调试失败的测试或缺陷（`debug`）
 
-只有当检出内容同时具备项目标记**且**适配器的可执行文件能够解析时，适配器才会启动。请让智能体检查：
-
-```
-debug(op: "adapters")
-```
-
-它会回答其发现的内容，或指出缺少哪一部分。
-
-| 语言            | 适配器                       | 标记                                            | 安装                               |
-| --------------- | ---------------------------- | ----------------------------------------------- | ---------------------------------- |
-| Dart / Flutter  | `dart debug_adapter`         | `pubspec.yaml`                                   | 随 SDK 提供——无需额外操作          |
-| Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
-| Rust / C / C++  | `lldb-dap`                   | `Cargo.toml`, `CMakeLists.txt`                   | 随 LLVM 提供                       |
-| Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
-
-在沙箱运行中，`debugpy` 会先在项目的 `.venv/bin` 或 `venv/bin` 中查找，然后才查找 `$PATH`；在无沙箱时，仅在 `$PATH` 中查找。
-
-## 先设置断点，再启动
-
-断点可以在会话**存在之前**设置。你可以这样询问智能体：
+让智能体设置断点并检查实时栈帧，而不是到处添加日志：
 
 > `bin/main.dart` 里的 `compute` 函数返回了错误的值。在给 `product` 赋值的那一行设置一个断点，在调试器下启动它，然后告诉我 `a` 和 `b` 实际上是什么。
 
-它大致会执行：
+### 支持的适配器
 
-```
-debug(op: "breakpoints", file: "bin/main.dart", lines: [7])
-debug(op: "launch", program: "bin/main.dart")
-```
+智能体通过 `debug(op: "adapters")` 检查可用性。项目标记文件和适配器可执行文件都必须存在（对于 Python，沙箱运行会先检查 `.venv/bin` / `venv/bin`，再检查 `$PATH`）。
 
-启动会报告它停在了哪里：
+| 语言            | 适配器                       | 标记                                            | 安装                               |
+| --- | --- | --- | --- |
+| Dart / Flutter | `dart debug_adapter` | `pubspec.yaml` | 随 SDK 提供 |
+| Python          | `python3 -m debugpy.adapter` | `pyproject.toml`, `setup.py`, `requirements.txt` | `pip install debugpy`              |
+| Rust / C / C++ | `lldb-dap` | `Cargo.toml`, `CMakeLists.txt` | 随 LLVM 提供 |
+| Go              | `dlv dap`                    | `go.mod`                                         | `go install github.com/go-delve/delve/cmd/dlv@latest` |
 
-```
-Launched bin/main.dart on dart (session dart-1). Stopped: breakpoint. Use `stack` to see where.
-```
+### 典型工作流程
 
-:::caution[如果它报告的却是程序已退出]
-断点没有绑定。空白行、注释行，或者没有被编译进构建的行都无法承载断点。对一次存活的会话调用 `breakpoints`，会报告你设置的断点里实际落位了多少个。
-:::
+1. **设置断点**（启动前或启动后均可）：`debug(op: "breakpoints", file: "bin/main.dart", lines: [7])`。
+2. **启动应用**（或 `attach` 到该运行的某个已转发端口）：`debug(op: "launch", program: "bin/main.dart")`。如果程序在未停止的情况下退出，说明断点未绑定（该行为空行、注释行或未编译的行）。
+3. **检查：** `stack`、`scopes(frame_id)`、`variables(reference)` 和 `evaluate(expression, frame_id)`。使用 `continue`、`step_over`、`step_in`、`step_out` 或 `pause` 单步执行。
+4. **终止：** 务必调用 `debug(op: "terminate")` 以释放端口和锁。会话会在 30 分钟后或服务器停止时自动关闭（每个对话一个会话）。
 
-## 读取栈帧
+输出上限：每个作用域 50 个子项、每个值 400 个字符、30 个栈帧。
 
-```
-debug(op: "stack")
-→ #1 compute (bin/main.dart:7:3)
-  #2 main (bin/main.dart:2:18)
-```
+## 在持久内核中探索数据（`eval`）
 
-然后走进这个栈帧：
+`eval` 工具会在多次调用之间保留变量、导入项和已加载的 DataFrame，非常适合在无需每次重新加载的情况下分析 CSV、日志或 API 载荷。
 
-```
-debug(op: "scopes", frame_id: 1)
-→ Locals (reference 12)
+> 加载 `data/runs.csv`，然后告诉我每个智能体的 p95 耗时。随后绘制每个智能体的平均耗时图。
 
-debug(op: "variables", reference: 12)
-→ a (int) = 6
-  b (int) = 7
-  product (int) = 42
-```
+- **笔记本行为：** 最后一个表达式会自动回显，pandas DataFrame 会渲染为表格，`matplotlib` 图形会以图片形式内嵌显示（每个单元格最多 4 个）。
+- **Python 3 魔法命令：** `%pip install x`、`%cd path`、`!command`、`%%bash` 和 `%%timeit` 无需安装 Jupyter 即可使用。
+- **重置：** `eval(code: "...", reset: true, description: "Start fresh")` 会丢弃状态并从干净环境重新开始。
+- **运行位置：** 在对话中已有的非推送型 Linux 终端机台内运行，否则在服务器上该运行的沙箱中运行（绝不会启动新机台）。
+- **注意：** `eval` 单元格无法调用 Control Center 工具；需要循环调用工具时，请使用 [`repl`](/zh-CN/手册/概念/代码模式/) 脚本。
 
-带有子项的对象会显示 `[expand: reference N]`。对于不作为局部变量可见的内容：
-
-```
-debug(op: "evaluate", expression: "config.timeout.inSeconds", frame_id: 1)
-```
-
-要继续执行，智能体会使用 `continue`、`step_over`、`step_in`、`step_out` 或 `pause`。
-
-## 附加到已在运行的进程
-
-针对的是一次卡死的进程，而不是你正在启动的那个：
-
-```
-debug(op: "attach", port: 5858)
-```
-
-该端口必须是本次运行自己转发的端口之一；其他端口会被拒绝。
-
-## 结束
-
-```
-debug(op: "terminate")
-```
-
-务必结束会话：已停止的进程会持有它所占用的资源，例如端口、锁或数据库连接。会话会在 30 分钟后或服务器停止时自动结束，并且每个对话只有一个会话：在第一个会话结束之前，第二次 `launch` 会被拒绝。
-
-输出有上限：每个作用域 50 个子项、每个值 400 个字符，以及 30 个栈帧。
-
-## 相关概念
-
-- [代码智能](/zh-CN/手册/概念/代码智能/)
+限制：每个内核一次只能执行一个单元格，输出有上限（保留开头和结尾），并会随运行结束而终止。
 
 ## 相关指南
 
-- [诊断智能体](/zh-CN/手册/操作指南/诊断智能体/)
-- [内置智能体工具](/zh-CN/手册/参考/智能体工具/#debug--驱动调试器)：每个 `debug` 操作及其参数
+- [在一次性机器上测试（机台）](/zh-CN/手册/操作指南/使用机台/)
+- [成本、可观测性与诊断](/zh-CN/手册/操作指南/管理成本/)
+
+## 相关概念
+
+- [记忆与代码智能](/zh-CN/手册/概念/记忆与知识/)
+- [工具上下文与代码模式](/zh-CN/手册/概念/代码模式/)

@@ -1,244 +1,55 @@
 ---
-title: Sandbox and security
-description: What actually constrains an agent in Control Center today, how far the OS sandbox reaches and which boundaries hold on a host that has no backend.
+title: Sandboxes and guardrails
+description: How independent containment layers limit an agent's blast radius, how the unified allow/ask/deny policy engine works, and how pushes go through Control Center.
 ---
 
-An agent reads files, runs shell commands and calls external APIs on your
-behalf. The failure you care about is rarely malice — it is an agent that
-misreads a path and rewrites your working checkout, or one that pushes a branch
-you had not finished reviewing. So the question the product has to answer is not
-"is the agent trustworthy" but "what is the blast radius when it is wrong".
+The security question for AI agents isn't *"is the agent trustworthy?"* — it's *"what is the blast radius when it makes a mistake?"* Control Center answers that with **independent layers**, so if one is unavailable, the others still hold.
 
-Control Center answers that in layers and the layers are independent on
-purpose. If one is missing, the others still hold. That matters, because the
-outermost layer — the OS sandbox — is the only conditional one: it depends on
-the host offering a backend and on Windows no host does. Where it is missing,
-the server does not quietly run everyone's agents without it.
+## OS sandboxing at boot
 
-## Agents on a host without a sandbox
+At startup, `cc_server` picks one mode for the whole server:
 
-The server decides once at boot how agents run on its machine, and keeps that
-decision until it restarts:
+- **Sandboxed (`sandbox=native`):** wraps shell commands and tool processes in the host OS sandbox (Seatbelt on macOS; bubblewrap on Linux/WSL2 — note Linux native dispatch currently fails closed; see [reference](/manual/reference/sandbox-backends/#sandbox-backends)).
+- **Off (`--sandbox off`):** server owner explicitly runs every member's agents unconfined on the host.
+- **Unavailable (`sandbox=unavailable`):** host has no backend (Windows, or Linux missing `bwrap`/`socat`). Only runs accountable to the **server owner** start; everyone else is refused before credentials are minted.
 
-- **Sandboxed.** The host has a backend (Seatbelt on macOS, bubblewrap on
-  Linux and WSL2) and the sandbox is on. Every run is wrapped.
-- **Off.** The server owner started the server with `--sandbox off`. Every
-  member's agents run unconfined on this machine. That is the owner's choice
-  for everyone who uses the server, not a setting for one run.
-- **Unavailable.** The sandbox is on but the host has no backend. A run starts
-  only when the person accountable for it is the server
-  [owner](/manual/concepts/authorization/#the-server-owner): the person who
-  asked for it, or for a schedule, webhook or other automation, the person it
-  is bound to. Anyone else's run is refused before a credential is minted or a
-  process starts, with "This server has no sandbox, so only its owner can run agents here. The owner can install the sandbox or turn sandboxing off for everyone."
+Goal checks run inside a one-shot sandbox (stopping if none exists); goal reviews always run read-only with no `bash`, web, or subagents.
 
-The reason is ownership of the machine. An unconfined agent can do whatever
-the server's user account can do, so only the person who owns that account
-runs one, unless they decide otherwise for everybody. A Windows server is
-always in the unavailable case. Linux has its own wrinkle, covered in the
-[sandbox backends reference](/manual/reference/sandbox-backends/#linux-bubblewrap):
-native dispatch currently fails closed there even with bubblewrap installed.
+## Always-on defense layers
 
-The same rule covers the smaller things that start a process for you:
+Even without an OS sandbox, five boundaries hold on every host:
 
-- **A pull request's visual check**, which runs the pull request's own golden
-  tests, runs in the sandbox, unconfined under `--sandbox off`, and with no
-  sandbox only for requests the server owner is accountable for.
-- **Tool processes and `bash`** in a run never fall back to the host. If the
-  server is set to sandbox agents but has no sandbox to give a run, they are
-  refused.
-- **A goal's checks** run in a one-shot sandbox over the conversation's
-  worktree, confined like the agent's own `bash`. With no sandbox they do not
-  run and the goal stops for a person; under `--sandbox off` they run as the
-  agent's `bash` does.
-- **A goal's review** runs read-only: reads only, worktrees mounted read-only,
-  no `bash`, no subagents, no web.
+1. **Isolated repo copies:** every space works in its own copy-on-write worktree (or `git worktree` on Windows), never your registered checkout.
+2. **File-tool path confinement:** built-in file tools resolve paths (symlinks included) against the worktree and attachments, blocking writes outside them.
+3. **Mode tool surface:** read-only modes (`plan`, `review`, `orchestrate`) strip mutating tools and deny mutating shell commands outright.
+4. **Unified guardrails:** every mutating tool call and script call passes one policy engine (allow / ask first / deny). Unanswered prompts deny automatically.
+5. **Brokered credentials & sanitized env:** per-run read-only GitHub tokens revoked on exit, plus stripped `LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` / `NODE_OPTIONS` / `GIT_SSH_COMMAND`.
 
-## What actually constrains an agent
+## Pushes go through the agent run gateway
 
-Five things bound an agent run on every host, sandbox or no sandbox. None of
-them is a kernel boundary; all of them are real.
+An agent's `git` holds zero credentials, and its `gh` token is read-only. Every GitHub push goes through `cc_server`'s **agent run gateway**, which checks the target refs against **Push to a remote** (so *"deny pushes to `main`"* holds even if a script tries to hide the command) and forwards only with a server-held token for a repo where the accountable member has write access. Refused pushes appear directly in git output: `! [remote rejected] main -> main (Control Center policy: …)`.
 
-**Its own copy-on-write worktree.** Every conversation gets its own checkout of
-each linked repo (a `git worktree` on Windows). The registered repository you
-added to the workspace is not the directory the agent works in. Two
-conversations touching the same repo cannot see each other's edits and neither
-is editing your checkout.
+## Guardrails: one policy engine, 18 action classes
 
-**Path confinement in the built-in agent's file tools.** They resolve every
-path against the run's working directory, the conversation's worktrees and the
-space's attachments, and refuse anything that lands outside, symlinks
-included. This is why an agent cannot `write` to `~/.ssh` even with no sandbox
-in the picture.
+Every mutating tool maps to one or more of 18 closed action classes (evaluated across **Space > Agent > Workspace > Mode preset > Built-in default**; specificity wins first, most-restrictive breaks ties):
 
-**The mode's tool surface.** A conversation's [mode](/manual/concepts/modes/)
-decides which tools are materialized for the run at all. In the read-only modes
-(`plan`, `review`, `orchestrate`) the mutating tools are simply not in the
-registry and the shell command policy for those modes denies every mutating
-command outright — `git commit`, `git push`, `npm install`, `docker` and the
-rest — rather than prompting for them. A tool that is not present cannot be
-called, which is a stronger guarantee than a tool that is present and gated.
-
-**The unified action guardrails.** Every mutating tool declares the effect
-classes it can produce and the policy engine resolves each one to allow,
-prompt, or deny before the call runs. A `prompt` with no approver connected
-resolves to _denied_ — a question nobody can answer is never a yes. See
-[Guardrails](/manual/concepts/guardrails/) for the resolution model.
-
-**Brokered credentials and a sanitized environment.** Credentials are minted
-per launch and revoked when the run ends, and the GitHub token a run holds can
-read but cannot push (see "Pushes go through Control Center" below). The
-built-in agent's `bash`, and Claude Code inside the sandbox, start with an
-environment stripped of the dynamic-linker and interpreter injection variables
-(`LD_PRELOAD`, `DYLD_INSERT_LIBRARIES`, `NODE_OPTIONS`, `GIT_SSH_COMMAND` and
-their kin). Claude Code without a sandbox inherits the server's environment.
-
-### Where those bounds thin out
-
-The built-in agent's file tools run inside the server process, so no sandbox
-can wrap them: only `bash` goes through the sandbox. Their bound is the path
-check above.
-
-Where no backend wraps `bash` (every run under `--sandbox off`, and the
-owner's own runs on a host without one), the command policy is the only thing
-between a shell command and the rest of the disk. In `chat` mode it hard-denies
-privilege escalation, system and disk destruction and container or namespace
-escape, and asks first for history rewrites (`git reset --hard`, `git clean`),
-package installs and publishes, `docker run` and GitHub CLI release, repository,
-secret and workflow changes. Anything on neither list runs. Chains, pipelines
-and subshells are checked one command at a time, and the strictest answer wins.
-
-Claude Code is the case where the sandbox carries the most weight. It is
-launched with `--dangerously-skip-permissions`, because a non-interactive
-`claude -p` would otherwise block forever on its own prompt. Before its `Bash`,
-file-write and web tools run, a hook asks Control Center's rules; its reads are
-never seen. Where a backend exists the whole CLI runs inside the sandbox; where
-none does, nothing confines what it reads.
-
-## Pushes go through Control Center
-
-There are no per-agent permission flags. Whether an agent may commit, push,
-open a pull request, write to a tracker or reach the network is the
-[guardrails'](/manual/concepts/guardrails/) call — allow, ask first or deny —
-and the same rules apply whichever adapter runs the agent.
-
-A push is the action that has to hold even against an agent working around a
-rule, so it is enforced by what the agent holds rather than by what it runs. A
-run's `git` holds no credential, and the token its `gh` gets for its own
-repository only reads. Every GitHub push goes to the **agent run gateway** on
-`cc_server`, which reads which refs the push updates, asks the **Push to a
-remote** rule (so "deny pushes to `main`" applies) and only then forwards the
-push on a token the agent never sees. The gateway forwards only to a repository
-linked to the workspace on which the person the run acts for holds the write
-grant. A refused push shows up in git's own output:
-
-```text
- ! [remote rejected] main -> main (Control Center policy: …)
-```
-
-Fetches go through the gateway too, on GitHub, GitLab and Bitbucket, with a
-credential the run never sees. A fetch asks no one, and only a deny on
-**Access the network** refuses it.
-
-Other shell commands meet a softer gate. Command lines from the built-in
-agent's `bash` and Claude Code's `Bash` are classified and checked against the
-matching rule: `git commit` and its kin are **Create a commit**, package
-installs **Install a package**, `curl` and `wget` **Access the network**.
-`gh pr` and `gh issue` writes do not work in a run, whose token only reads, and
-the agent is pointed to Control Center's own tools, which ask the pull request
-and tracker rules. An agent determined to hide a command (`eval`, a script
-file, a raw API call) can get past the classifier. Pushes do not depend on it.
-
-No ticketing API key is placed in a sandbox. The **Access the network** rule is
-read once, when the run starts: a deny turns the sandbox's network off, while
-allow and ask first leave it on and the built-in agent's `web_fetch` and
-`web_search` still ask per call.
-
-## Repositories an agent can only read
-
-An agent run may change only the checkouts of repositories that the person it acts for holds the [write grant](/manual/concepts/authorization/#changing-code-needs-the-write-grant) on. Workspace admins hold it on every linked repository. A run nobody asked for, such as a schedule or another automation, is judged by the same accountable person its automation token is bounded by.
-
-In a space with a repository that person can only read, the agent can still read and search that repository, but it cannot change its files. Its file tools refuse with a message that starts `<repo> is read-only for this run`, and inside a sandbox the checkout is read-only for every process, so a shell command that writes there fails with "Operation not permitted". That includes `git commit` and a build or test that writes its output inside the checkout.
-
-This is decided once, when the run starts. A grant change takes effect on the agent's next run, and so does a repository added to the space during a run.
-
-Where the server owner has turned the sandbox off, only the agent's own file tools and Claude Code's write tools are refused, and shell commands can still change the checkout. Nothing can be pushed without the write grant either way, because every push is checked against it.
-
-## What the sandbox adds and where it stops
-
-On Linux, `bubblewrap` builds a mount namespace, so the agent genuinely sees
-only what was bound into it. On macOS the Seatbelt profile starts from "allow"
-and carves out denies, because a fully deny-by-default profile makes an
-interactive shell unusable: the agent can still _read_ most of the host, and
-your registered checkouts are protected by explicit write and rename denials
-rather than by invisibility. Both are namespace-level isolation, not a kernel
-security boundary. When the work needs one, use a
-[rig](/manual/concepts/rigs/).
-
-On every backend:
-
-- A run sees its own working directory, the conversation's worktrees, its
-  agent's configuration (read-only) and the space's attachments (read-only).
-  Another agent's directory, the server's data directory, its databases and
-  secrets are never reachable.
-- Your registered checkouts, secret files (`~/.ssh`, `~/.aws`, cloud and
-  forge credentials) and the shell's start-up files cannot be written.
-- A run cannot add or replace a command in the folders the server runs
-  programs from, so global installs fail with "Operation not permitted" while
-  project-local installs and `npx`-style runs keep working. See
-  [The server's command folders](/manual/reference/sandbox-backends/#the-servers-command-folders).
-- The network reaches only an allowlist of domains (model providers, git
-  hosting, package registries), and never cloud metadata endpoints.
-- On macOS, nothing under your home folder runs except installed toolchains,
-  the run's own worktrees and folders you approved, and programs a run builds
-  run from its private temporary directory. The first time an agent needs a
-  program from another folder you get a card; the decisions are listed under
-  [**Settings → Server → Sandbox**](/manual/guides/sandbox-policies/#review-and-revoke-executable-grants).
-
-A blocked operation shows up in the run's transcript, naming what was
-attempted and what was blocked. It comes from the sandbox, not from a
-guardrail rule.
-
-The server-hosted terminal opens the host shell only for the server's
-[owner](/manual/concepts/authorization/#the-server-owner). Everyone else gets a
-sandboxed terminal, with an agent's limits, in the workspace's own directories.
-Only the person who opened a terminal can type into it, read it or close it.
-
-## Scripts in code mode
-
-[Code mode](/manual/concepts/code-mode/#how-scripts-are-confined) scripts do
-not depend on the agent sandbox at all: each runs in its own process,
-`cc_codemode`, which locks itself down before it reads the script.
-
-| Host | What the runner applies to itself |
+| Default | Action classes |
 | --- | --- |
-| Linux | A system call allowlist (seccomp) that leaves it little more than reading its input, writing its output, managing its own memory, reading clocks and exiting; no new privileges and no capabilities; no core dumps; no file writes, no new processes and three open files at most; 3 GiB of address space; a hard processor-time limit. Landlock is added where the kernel has it. |
-| macOS | A deny-by-default sandbox profile that also refuses process information, file existence checks, system and hardware information and the related kernel calls; no core dumps, no file writes and a hard processor-time limit. |
-| Windows | A new AppContainer for every script, in a job that allows one process, 3 GiB of memory and no user interface, with dynamic code, child processes and win32k calls disabled. **Not yet run on Windows.** |
+| **Ask first** | `fileDelete`, `gitPush`, `prCreate`, `prPublish`, `vendorSyncWrite`, `hostExecution`, `controlPlaneWrite`, `runStart` |
+| **Always asks** *(no `Allow` allowed)* | `controlPlaneDelete`, `automationChange` |
+| **Allow** *(relies on sandbox)* | `fileWriteOutsideWorktree`, `gitCommit`, `networkEgress`, `secretAccess`, `packageInstall`, `processSpawn`, `workspaceMutation`, `enclosureControl` |
 
-What this does not cover: a script can still do whatever the run's tools allow,
-because its tool calls are real tool calls; on macOS it can still learn whether
-a process id exists; and a flaw in the JavaScript engine or the kernel is
-contained by the lockdown, not ruled out by it.
-
-## Confirmations come from the guardrails, not the sandbox
-
-The sandbox has no approval path. When you see a confirmation in a space
-(approve this push, approve this delete), it was raised by the guardrail engine
-or the command policy _before_ the action reached the runtime. That is also why
-a question with no approver connected is a denial: the decision is made before
-anything runs.
-
-## Related concepts
-
-- [Code mode](/manual/concepts/code-mode/): scripts that call tools, and the runner that confines them
-- [Rigs and enclosures](/manual/concepts/rigs/): the step above the sandbox — when the work needs a whole disposable machine with a kernel boundary, not a wrapped process
-- [Guardrails](/manual/concepts/guardrails/): the policy layer above the OS floor and where approvals actually come from
-- [Agent dispatch lifecycle](/manual/concepts/dispatch-lifecycle/): where isolation fits in the dispatch flow
-- [Modes](/manual/concepts/modes/): how a mode narrows the tool surface and the command policy
-- [Sandbox backends reference](/manual/reference/sandbox-backends/): the backends and their configuration
+- **Argument constraints:** rules can match paths (`repos/**`, `!**/.env`), git refs (`['**', '!main']`), hosts (`*.internal`), command prefixes, exact tools, or delete counts. Constrained rules beat unconstrained ones in the same scope.
+- **Control-plane classes:** tools that modify Control Center itself require a human behind the run, only that person (or an admin) can approve, and `controlPlaneDelete` / `automationChange` can never be set to **Allow**.
+- **Standing approvals (`Approve for 8 hours`):** write scoped, narrow, expiring rules (e.g. `feature/**` in one space). They skip prompts, never denies.
+- **Autonomy dial:** per-(space, agent) profile (`Propose only`, `Act with approval`, `Act freely`) layered with the same engine.
 
 ## Related guides
 
-- [Configure sandbox policies](/manual/guides/sandbox-policies/): check whether runs are sandboxed and review executable grants
-- [Run agent diagnostics](/manual/guides/agent-diagnostics/): what the diagnostic checks cover
+- [Guardrails and sandbox policies](/manual/guides/configure-guardrails/)
+- [Permissions, roles, and SSO](/manual/concepts/authorization/)
+
+## Related concepts
+
+- [Rigs (disposable machines)](/manual/concepts/rigs/)
+- [Sandboxes, SSO, and chat bridge reference](/manual/reference/sandbox-backends/)

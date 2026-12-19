@@ -1,112 +1,59 @@
 ---
-title: Connect an OpenID Connect provider
-description: Wire any OIDC issuer — Pocket ID, Keycloak, Auth0, Zitadel — to Control Center sign-in.
+title: Single sign-on (SSO & SCIM)
+description: Connect OpenID Connect or SAML 2.0 (Okta, Keycloak, Auth0, Zitadel, Pocket ID), validate configs in your browser, and provision users with SCIM.
 ---
 
 import SsoCheck from "../../../../components/manual/SsoCheck.astro";
 
-Any OIDC-certified issuer works: Pocket ID, Keycloak, Auth0, Zitadel, Google
-Workspace and others follow the same steps.
+Server owners configure single sign-on under **Settings → Server → Single sign-on**.
 
-## Prerequisites
+## Connect OpenID Connect (OIDC)
 
-- An OIDC provider where you can create a client. Note its **client id** and
-  its **issuer URL** (the base the `.well-known/openid-configuration`
-  document lives under), plus its **client secret** if it is a confidential
-  client. A public client with PKCE needs none; some providers call it "SPA"
-  or "native"
-- The issuer URL must be **https** (`http` only for `localhost`,
-  `127.0.0.1` or `::1`)
-- You are the **server owner**
+Works with any OIDC issuer (Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace). The issuer URL must be `https` (`http` allowed on `localhost`/`127.0.0.1`/`::1`).
 
-## Steps
-
-1. Open **Settings → Server → Single sign-on** and switch to
-   **OpenID Connect**.
-2. Fill in the **Issuer URL** and the **Client ID**, and the **Client
-   secret (optional)** when the provider issued one.
-3. At the provider, register the redirect
-   `https://<your-server>/oidc/callback` on that client, and allow the
-   `openid profile email` scopes.
-4. If your groups live under a claim other than `groups`, set the
-   **Groups claim** name; map groups to roles if you want (SSO can never
-   grant the owner role).
-5. If people already have accounts on this server, confirm their addresses
-   first: see [How sign-ins match existing accounts](#how-sign-ins-match-existing-accounts).
-6. Choose the membership policy (**Add users to every workspace on first
-   login**, or require per-workspace invites), turn on **Use OpenID Connect
-   for sign-in** and press **Save connection**.
-7. Press **Test connection**. It checks the issuer's discovery document,
-   everything short of the browser round trip. To check the client
-   registration too, use the [checker below](#check-your-configuration-from-this-page).
-8. Take a login: the web connect screen shows **Sign in with OpenID
-   Connect**, or open `https://<your-server>/oidc/login` directly.
-9. Optional: to make SSO the only way in, turn off **Allow manual pairing
-   (invite codes and pairing keys)** on the **Manual pairing** card. The
-   server refuses while no SSO connection is live.
-
-Users' browsers must reach the server; the issuer never calls it.
-[SCIM provisioning](/manual/guides/sso-scim/) is the exception.
-
-## How sign-ins match existing accounts
-
-A sign-in finds an existing account by its pinned SSO identity, or by an
-email address that both the provider (`email_verified: true`) and the
-account vouch for. An address someone typed in their own profile or on an
-invite matches nothing, so confirm those first: open **Settings → Server →
-People** and use **Confirm email** on each row marked **Email not
-confirmed**. Otherwise each of those people gets a second account on their
-first SSO login, or is refused when **Provision unknown users on first
-login** is off. The full rules are in the
-[SSO reference](/manual/reference/sso/#account-matching).
-
-Some providers leave out `email_verified`; Microsoft Entra ID does by
-default. With such a provider a first login can never find an existing
-account by email. Either let the first login create the account, or
-configure the provider to send `email_verified` and confirm the addresses.
-
-## Check your configuration from this page
-
-The checker below runs in your browser. It fetches your issuer's discovery
-document directly, so this site never sees it, and applies the server's
-rules: an https issuer that matches the document, endpoints on the issuer's
-own origin, PKCE S256 and the token auth method your client type needs. With
-a client ID and server address, it can open a test sign-in that shows
-whether the client and its redirect URI are registered. It never asks for
-the client secret.
+1. Under **OpenID Connect**, enter **Issuer URL**, **Client ID**, and optional **Client secret** (blank keeps the stored secret; omit for public PKCE clients).
+2. At your provider, register redirect `https://<your-server>/oidc/callback` with scopes `openid profile email`.
+3. Optionally set **Groups claim** (default `groups`) and map groups to workspace roles (SSO can never grant `owner`).
+4. Confirm existing users' emails first (**Settings → Server → People → Confirm email**) so they don't get duplicate accounts (see [Account matching](#account-matching)).
+5. Choose the membership policy (**Add users to every workspace on first login**, or require invites), enable **Use OpenID Connect for sign-in**, click **Save connection**, and run **Test connection**.
+6. Test a login at `https://<your-server>/oidc/login`. Optionally disable **Allow manual pairing** on the **Manual pairing** card once SSO is live.
 
 <SsoCheck kind="oidc" />
 
-## Troubleshooting
+## Connect SAML 2.0 (e.g. Okta)
 
-### A login fails at the token exchange
+1. Stay on **SAML** under **Settings → Server → Single sign-on**.
+2. Paste your IdP's complete `EntityDescriptor` XML into **IdP metadata XML** and click **Test connection**.
+3. Click **Copy SP metadata** and register these at your IdP:
+   - **ACS URL:** `https://<your-server>/saml/acs`
+   - **Entity ID:** `https://<your-server>/saml` (pin **SP entity ID** if users access via multiple URLs)
+4. Choose membership/provisioning policies, confirm existing users' emails, turn on **Use SAML for sign-in**, and click **Save connection**.
+5. Test in a private window at `https://<your-server>/saml/login`.
 
-The server log names the provider's error. `invalid_client` almost always
-means the client is confidential and its secret is missing or wrong: paste
-it into **Client secret (optional)**, or make the client public at the
-provider. Leaving the field blank on save keeps the stored secret.
+<SsoCheck kind="saml" />
 
-### Someone got a second account after SSO was turned on
+*(Both checkers run entirely in your browser and never see client secrets.)*
 
-Their existing account's address was not confirmed, or the provider did not
-send `email_verified: true`. The new account is pinned to their SSO identity,
-so it is the one their logins use from now on. Confirm addresses before the
-next person signs in.
+## Account matching
 
-### "This account is already linked to a different SSO identity"
+A sign-in matches an existing account by its pinned SSO identity, or by an email verified by **both** the IdP (`email_verified: true`) and Control Center (**Settings → Server → People → Confirm email**). Providers like Microsoft Entra ID omit `email_verified` by default — configure it or let first login create the account.
 
-The sign-in matched an account by its verified email, but that account is
-already pinned to another subject or another issuer: a different user at the
-provider, the same person under a new provider, or an account SCIM created
-under its own identifier. Sign in with the identity the account was first
-linked to.
+## Provision and deprovision with SCIM
+
+Use SCIM (Okta, Entra ID, etc.) so IdP offboarding revokes Control Center access immediately. Requires a **publicly reachable HTTPS** server URL (relay-only servers cannot receive SCIM pushes).
+
+1. On the **User provisioning (SCIM)** card, copy the **SCIM endpoint** (`https://<your-server>/scim/v2/Users`) and click **Generate token** (shown once; regenerating invalidates the old one immediately).
+2. Configure your IdP with `Authorization: Bearer <token>` and `userName` (email) as user ID. Omit `externalId` if possible (an `externalId` mismatch triggers *"This account is already linked to a different SSO identity"* — if unavoidable, disable IdP user creation and let SSO create accounts on first login).
+3. Push one test user and verify their SSO login before rolling out.
+
+**Deprovisioning (`active: false` / `DELETE`):** refuses if the user owns a workspace (transfer ownership first); otherwise revokes all device sessions within seconds, removes all workspace memberships, and deactivates the account. Reactivating restores login only, not memberships. *(Group push returns `501` — group mapping runs at login.)*
 
 ## Related guides
 
-- [Sign your team in with SSO](/manual/tutorials/sso/)
-- [Provision users with SCIM](/manual/guides/sso-scim/)
+- [Members and workspace access](/manual/guides/manage-members/)
+- [Self-host a server and fleet workers](/manual/guides/run-headless-server/)
 
 ## Related concepts
 
-- [Single sign-on](/manual/concepts/sso/)
-- [SSO configuration reference](/manual/reference/sso/)
+- [Permissions, roles, and SSO](/manual/concepts/authorization/)
+- [Sandboxes, SSO, and chat bridge reference](/manual/reference/sandbox-backends/#sso-configuration)

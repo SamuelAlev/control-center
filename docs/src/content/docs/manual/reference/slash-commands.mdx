@@ -1,147 +1,87 @@
 ---
-title: Slash commands
-description: Every command you can type in the composer, what it does and where it runs.
+title: Slash commands, shortcuts, and routes
+description: Composer slash commands, magic keywords, keyboard shortcuts, accessibility notes, and every app URL route.
 ---
 
-Commands typed in a space's composer. They fall into three groups by where they take effect, and the difference matters: a **local** command never travels as a message, so it neither appears in the transcript nor reaches an agent.
+## Slash commands
 
-| Where it runs | What that means                                                                    |
-| ------------- | ---------------------------------------------------------------------------------- |
-| **Local**     | Handled in the client (or a client-initiated server op). The command never travels as a message, so no agent sees it. |
-| **Side**      | One server-side model call about the conversation. The conversation is not changed. |
-| **Dispatch**  | Sets a mode or directive for the run the message starts.                            |
+**Local** runs in the client (no agent sees it); **Side** runs one read-only model call without altering history; **Dispatch** sets mode/directives for the run.
 
----
+| Command | Scope | What it does |
+| --- | --- | --- |
+| `/plan [request]` | Local → dispatch | Switch conversation to read-only **Plan** mode (optional prompt runs immediately) |
+| `/goal [flags] <objective>` | Dispatch | Start a durable goal (`--budget`, `--max`, `--days`, `--check`, `--checker`, `--fresh`, `--unattended wait\|assume`; bare text opens interview). Pause/stop live on the goal card, not as slash commands |
+| `/loop [every <interval>] [flags] <prompt>` | Dispatch | Schedule recurring wake starting now (min 60s; omits `every` for self-paced 1–60m). Flags: `--max`, `--days` (default 30), `--budget` |
+| `/schedule <when> [flags] <prompt>` | Dispatch | Schedule later wake (`in 2h`, `at 09:00`, `at <ISO>`, `cron "0 9 * * 1-5"`). Same flags as `/loop` |
+| `/refine` | Dispatch | Short read-only review proposing improvements under **Memory → Improvements** (max 1 / 20 min per conversation) |
+| `/vibe [task]` | Dispatch (built-in) | Director mode: read-only tools + 5 worker verbs spawning parallel editors |
+| `/compact` | Local → server | Summarize older history into compacted context (wait until turn finishes) |
+| `/shake [tool_output\|images\|all]` | Local → server | Drop old tool outputs / screenshots with zero model calls (default `tool_output`) |
+| `/context [agent]` | Local | Open context explorer tab (`Context · <name>`) showing token cost per layer |
+| `/handoff [focus]` | Side | Generate a cold-start handoff doc |
+| `/btw <question>` | Side | Answer a side question without adding to transcript |
+| `/tree` | Local | Open branch navigator to continue from or fork an earlier message |
+| `/export` | Local | Save self-contained HTML transcript (`Documents/ControlCenter/exports/` or download) |
+| `/dump` | Local | Copy transcript as Markdown to clipboard (reasoning omitted) |
+| `/todo [subcommand]` | Local | Open or manage checklist (`append`, `start`, `done`, `drop`/`rm`, `edit`, `copy`, `export`, `import`) |
+| `/skill:<name> [args]` | Dispatch (built-in) | Apply an installed workspace skill (or `/skill:<repo>:<name>` for repo skills) |
+| `/<custom> [args]` | Dispatch (built-in) | Run Markdown command under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands`, or `.opencode/commands` (`$1`, `$@`, `$ARGUMENTS`) |
 
-## Directing a run
+**Magic keywords (built-in harness, standalone lowercase outside code blocks):** `ultrathink` (max reasoning effort for turn), `orchestrate` (parallel delegation + verification).
 
-### `/plan`
+## Keyboard shortcuts
 
-**Local → dispatch.** Arms plan mode on the conversation: a fully read-only worktree and a tool surface capped at `read`. A bare `/plan` only flips the mode and never travels as a message; with a prompt, the rest of the line is what starts the run.
+Press `?` in-app for the cheat sheet. `Cmd` = `⌘` on macOS, `Ctrl` on Windows/Linux. *(Web browsers reserve `Cmd/Ctrl` + `T`, `W`, `N`, `1–9`.)*
 
-### `/goal [flags] <objective>`
+| Scope | Shortcut | Action |
+| --- | --- | --- |
+| **Global** | `Cmd/Ctrl+K` / `?` / `Cmd/Ctrl+,` | Command palette / shortcut sheet / Settings |
+| | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` | Undo / redo (outside text fields) |
+| | `Cmd/Ctrl+Shift+T` | Toggle theme (outside space/PR tabs, where it reopens closed tab) |
+| | `Cmd/Ctrl+Shift+Alt+F` | Toggle focus mode |
+| | `Cmd/Ctrl+Shift+W` / `[` / `]` / `Alt+1–9` | Switcher / prev / next / workspace 1–9 |
+| **Inbox & PR list** | `F` / `R` / `Enter` | Filter menu / refresh (PR list) / open focused PR |
+| **PR detail & Space** | `Cmd/Ctrl+P` / `W` / `Shift+T` | Go to file / close tab / reopen closed tab (up to 20) |
+| | `Cmd/Ctrl+T` / `B` / `Shift+D` / `N` | Open editor / toggle sidebar / dictation / new space |
+| | `J` / `K` / `Enter` | Next / prev space or send message (composer) |
+| **Diff viewer** | `J` / `K` / `V` / `C` / `T` / `Cmd/Ctrl+F` | Next / prev file / mark viewed / collapse / file list / find (`Enter`/`Shift+Enter`, `Esc`, `Cmd/Ctrl+C`) |
+| **Workspace picker** | `Cmd/Ctrl+N` / `Enter` | New workspace / open selected |
+| **Settings** | `/` / `J` / `K` / `Cmd/Ctrl+N` / `R` | Search / next / prev page / new agent or repo / rescan adapters |
+| **Newsfeed** | `J` / `K` / `Enter` / `S` / `R` | Next / prev / open / bookmark / refresh |
+| **Profiles** | `R` / `/` / `Cmd/Ctrl+F` | Refresh / focus search |
 
-**Dispatch.** Starts a durable goal: the agent works on the objective in segments, across restarts, until the server verifies it is done, a person closes it, or it reaches a limit. See [Pursue a goal](/manual/guides/pursue-a-goal/).
+**Accessibility:** full keyboard navigation (Tab/arrows/Home/End), `Escape` closes menus/dialogs, `Shift+F10` opens context menus, `F6` focuses newest toast, reduced motion and system text scaling honored, two-finger swipe back/forward on desktop.
 
-Typing `/goal` with text first opens the **objective interview** — a short pass that asks for success criteria an evaluator can settle without judgment, the checks that must pass, scope boundaries and stop conditions, then offers a separate checker, fresh segments and answering its own questions. Every step offers **Skip and run as written**.
+## Route map
 
-Flags may stand anywhere in the message: `--budget <dollars>` (the goal's budget, 50 by default), `--max <N>` (a segment cap), `--days <N>` (a deadline), `--check "<command>"` (up to 5), `--checker <agent>`, `--fresh` and `--unattended wait|assume`; [Start a goal](/manual/guides/pursue-a-goal/#start-a-goal) says what each does. An unknown or repeated flag is refused and the draft stays in the composer. The sections `## Success criteria`, `## Boundaries`, `## Stop conditions` and `## Checks` become the goal's contract.
+**Unprefixed:** `/splash`, `/onboarding`, `/workspaces`, `/workspaces/:workspaceId` (→ `/inbox`).
 
-`/goal pause`, `/goal resume` and `/goal drop` are not slash commands. Pause, resume and stop live on the goal card in the conversation's **General** panel and on the goal's tab.
+**Workspace routes** (under `/workspaces/:workspaceId`):
 
-### `/loop [every <interval>] [flags] <prompt>`
+| Path | Params | Screen |
+| --- | --- | --- |
+| `/inbox` | — | Unified inbox |
+| `/spaces`, `/spaces/:spaceId` | `?m=`, `?tab=` | Spaces and message/tab deep link |
+| `/documents`, `/mine`, `/shared`, `/trash`, `/:documentId` | — | Documents & canvases |
+| `/tickets`, `/tickets/:ticketId`, `/projects/:projectId` | — | Tickets & projects |
+| `/pull-requests`, `/compose`, `/:owner/:repo/:prNumber` | `?repo=`, `?space=`, `?tab=`, `?comment=`, `?commits=`, `?forge=` | PR list, composer, workbench |
+| `/pipelines`, `/run`, `/:runId` | `?pipelineId=`, `?attempt=` | Pipelines list, launcher, run detail |
+| `/plans`, `/plans/:kind/:id` | — | Plan Studio (`orchestration` \| `document`) |
+| `/meetings`, `/record`, `/:meetingId` | — | Meetings list, recorder, writeup |
+| `/calendar`, `/calendar/:eventId` | — | Calendar views and event detail |
+| `/newsfeed`, `/newsfeed/article/:articleId` | — | Feeds & reader |
+| `/observability`, `/code-executions`, `/:executionId` | `?tab=`, `?run=`, `?conversation=`, `?agent=`, `?status=` | Usage, Insights, Live, Quality, scripts |
+| `/users/:login`, `/teams/:organization/:slug` | — | GitHub user/team profiles |
+| `/api-keys` | — | API keys (URL only) |
 
-**Dispatch.** Creates a schedule that wakes the agent with the prompt now and then again: every interval (at least 60 seconds), or, without `every`, after a delay the agent picks each time (1 to 60 minutes). `--max <N>` caps the runs, `--days <N>` ends it (30 days by default), `--budget <dollars>` caps its spend. See [Schedules and wakes](/manual/guides/schedules-and-wakes/).
+**Settings routes** (`/settings` → `/settings/you/profile`):
 
-### `/schedule <when> [flags] <prompt>`
-
-**Dispatch.** Creates a schedule that wakes the agent later: `in 2h`, `at 09:00` (the next such time in the workspace's time zone), `at <ISO time>` or `cron "0 9 * * 1-5"` (the quotes are optional). Takes the same `--max`, `--days` and `--budget` as `/loop`. It waits for its first time.
-
-### `/refine`
-
-**Dispatch.** Asks for a short read-only review of the conversation's work, which may propose improvements to memory, policies, agent notes or skills. Proposals wait on the **Improvements** tab of [**Settings → Workspace → Memory**](/manual/guides/manage-memory/#decide-on-improvements) until someone accepts them. At most one review per conversation every 20 minutes.
-
-`/goal`, `/loop`, `/schedule` and `/refine` act only in a message you type yourself, on either adapter; from an agent, a pipeline or a wake the same text is an ordinary message. A `/goal`, `/loop` or `/schedule` that cannot be read keeps your draft, and a line above the text in the composer says what is wrong.
-
-### `/vibe [task]`
-
-**Dispatch. Built-in harness only.** Turns the session into a **director**: its own tools drop to `read` plus five worker verbs, and background workers do the editing. See [Direct background workers](/manual/guides/direct-background-workers/).
-
----
-
-## Managing context
-
-### `/compact`
-
-**Local → server.** Folds older history into an anchored summary and continues on the compacted context. It takes no argument. While an agent is still working it is refused with "An agent is still working. Compact when the turn finishes."
-
-### `/shake [target]`
-
-**Local → server.** Drops heavy content **without** summarizing: no model call, every word kept, only the bulk nobody was going to re-read is blanked.
-
-| Target        | Drops                             |
-| ------------- | --------------------------------- |
-| `tool_output` | Uneventful older tool results (default) |
-| `images`      | Old screenshots, keeping their text |
-| `all`         | Both                              |
-
-### `/context [agent]`
-
-**Local.** Opens the context explorer for this conversation's agent in a tab of
-its own: every segment and part of its context window — system prompt, skills,
-context files, tool schemas, history and images — with what each is costing and
-the verbatim content behind it.
-
-In a space with **more than one agent**, a bare `/context` opens the window the
-header's context meter is reading — whichever agent last worked here, which is
-the one whose message is at the bottom of the trail — and the tab is labelled
-`Context · <name>` so it says whose it is. Name another to switch: `/context qa` (the `@` is optional). A typed name
-must match exactly.
-
----
-
-## Asking about the conversation
-
-These spend one model call and **never change the conversation**.
-
-### `/handoff [focus]`
-
-**Side.** Writes a handoff document for whoever picks the work up cold: what the task is, what was learned, what remains.
-
-### `/btw <question>`
-
-**Side.** Answers a question about the work so far without adding the question or the answer to the transcript.
-
----
-
-## Navigating and exporting
-
-### `/tree`
-
-**Local.** Opens the branch navigator: where the conversation forked, which path it is currently on, and how to get back to one you left. See [Branch a conversation](/manual/guides/branch-a-conversation/).
-
-### `/export`
-
-**Local.** Writes the conversation to a self-contained HTML file — collapsible tool cards, no stylesheet, no script, no image host. Lands in `Documents/ControlCenter/exports/` on desktop and downloads on web.
-
-### `/dump`
-
-**Local.** Copies the transcript to the clipboard as markdown, with tool calls in collapsible blocks. Reasoning is left out.
-
----
-
-## Everything else
-
-### `/todo [subcommand]`
-
-**Local.** Views and edits the conversation's persisted checklist. A bare `/todo` opens the editor. Subcommands: `append`, `start`, `done`, `drop` (alias `rm`), `edit`, `copy`, `export`, `import`.
-
-### `/skill:<name> [args]`
-
-**Dispatch. Built-in harness only.** Applies an installed skill.
-
-### `/<your-command> [args]`
-
-**Dispatch. Built-in harness only.** Any markdown file under `.agents/commands`, `.agent/commands`, `.claude/commands`, `.codex/commands` or `.opencode/commands` in the repo. A nested `foo/bar.md` is also reachable as `foo:bar`.
-
-Templating: `$1`, `$@`, `$@[start:length]` and `$ARGUMENTS`; with no placeholder, the arguments are appended to the body. The command's body replaces your message; frontmatter such as `allowed-tools` or `model` does not change the run's model or tool surface. Repo commands do not appear in the composer's autocomplete.
-
----
-
-## Magic keywords
-
-Not commands. On the built-in harness, a standalone lowercase word anywhere in a prompt attaches a hidden instruction for that turn.
-
-| Word          | Effect                                                             |
-| ------------- | ------------------------------------------------------------------ |
-| `ultrathink`  | Maximum reasoning effort for the turn                              |
-| `orchestrate` | Delegate independent work in parallel and verify each phase        |
-
-`orchestrate,` matches; `orchestrated`, `orchestrate.ts`, `foo::orchestrate` and `orchestrate()` do not, and words inside fenced code blocks, inline code and XML sections are ignored.
+- **You:** `profile` (`?section=accounts`), `appearance`, `audio`, `notifications`, `commits`, `desktop`, `devices`, `newsfeed`, `labs`.
+- **Workspace:** `profile`, `general`, `integrations`, `meetings`, `members`, `repositories`, `environments` (`/:definitionId`), `agents`, `skills`, `/settings/memory` (`facts/:id`, `policies/:id`, `improvements/:id`), `permissions`, `code-mode`, `schedules` (`/:recordId`), `/settings/pipelines` (`/:pipelineId`).
+- **Server:** `connection`, `sso` *(owner)*, `providers` (`?adapter=`), `mcp` *(owner/admins)*, `voice`, `rigs`, `sandbox`, `people` *(owner)*, `audit` *(owner/admins)*, `maintenance` (`?section=diagnostics\|backup\|about`).
 
 ## See also
 
-- [Chat with an agent](/manual/guides/chat-with-agent/)
-- [Use plan mode](/manual/guides/plan-mode/)
-- [Pursue a goal](/manual/guides/pursue-a-goal/)
-- [Conversation history](/manual/concepts/conversation-history/)
+- [Spaces and conversations](/manual/guides/spaces/)
+- [Personalize the app](/manual/guides/focus-mode/)
+- [Workspaces and multiplayer](/manual/concepts/workspaces/)

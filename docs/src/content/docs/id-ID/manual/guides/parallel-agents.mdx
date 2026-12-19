@@ -1,68 +1,71 @@
 ---
-title: Jalankan agen secara paralel
-description: Kirim beberapa agen sekaligus dan jaga agar pekerjaan mereka tidak saling bertabrakan.
+title: Jalankan agen secara paralel dan bersama-sama
+description: Hindari tabrakan file dengan space terpisah, biarkan agen saling bertanya dan mendelegasikan, atau arahkan worker latar belakang dengan /vibe.
 slug: id-ID/panduan-pengguna/panduan-praktis/agen-paralel
-sourceHash: 0f244dca868d24f7d3e0381bb46fcbd8cbe45ee7
+sourceHash: 61e7c50793166fa4983e7a7cfaac376cd78cb275
 ---
 
-## Unit isolasinya adalah space, bukan agen
+Karena setiap space mendapatkan salinan dan cabang terisolasi sendiri dari repositori Anda, **space adalah unit isolasi**, bukan agen.
 
-Setiap space mendapatkan checkout copy-on-write sendiri dari repositorinya, pada branch-nya sendiri.
+- **Space berbeda** = checkout dan cabang terpisah (aman untuk suntingan paralel).
+- **Space yang sama** = checkout dan cabang bersama (baik untuk berkolaborasi, mis. satu agen menyunting sementara yang lain meninjau; penulisan simultan ke file yang sama saling menimpa).
 
-- Dua agen di **space yang berbeda** bekerja di checkout yang berbeda, pada branch yang berbeda.
-- Dua agen di **space yang sama** bekerja di checkout yang sama, pada branch yang sama. Mereka dapat menulis file yang sama pada saat yang bersamaan.
+## Pilih pola yang tepat
 
-Aturan yang menyusul: **satu space per tugas paralel.**
+| Tujuan | Gunakan |
+| --- | --- |
+| Tugas coding independen pada waktu yang sama | **Space terpisah**, satu per tugas |
+| Dua agen berdiskusi atau menyunting dan meninjau satu perubahan | **Satu space**, dengan `@`-mention keduanya |
+| Satu agen mengarahkan beberapa subtugas paralel | **Mode vibe** (`/vibe`) |
+| Fan-out workflow tetap (mis. tinjauan PR) | [Pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/) atau [orkestrasi](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/) |
 
-## Jalankan tugas secara paralel — space terpisah
+Pantau semua yang berjalan di seluruh ruang kerja di **Observabilitas → Live**, tempat Anda dapat memeriksa transkrip dan menghentikan run satuan.
 
-1. Buka space dengan agen A dan kirimkan sebuah tugas kepadanya.
-2. Buka space kedua dengan agen B dan kirimkan tugas yang berbeda kepadanya.
+### Hindari konflik merge
 
-## Bekerja bersama di satu space — beberapa sebutan
+Berikan setiap agen cakupan modul atau file yang berbeda, dan periksa dependensi dengan [graf kode](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/#cari-kode-dengan-graf-kode) terlebih dahulu. Tabrakan lintas space muncul sebagai konflik merge Git biasa saat menggabungkan PR kedua.
 
-Di satu space, sebut lebih dari satu agen dengan @:
+## Agen saling bertanya dan mendelegasikan
 
+Agen tidak perlu melakukan polling atau menganggur menunggu rekan. Saat satu agen membutuhkan bantuan, ia memanggil:
+
+- **`ask_agent`:** menunggu balasan (default 600 detik, maks 1.800 detik) atau berjalan **di latar belakang**. Saat selesai (atau gagal atau kedaluwarsa setelah 24 jam), penanya dibangunkan sekali dengan hasilnya.
+- **`consult_agent`:** menambahkan spesialis yang paling cocok berdasarkan skill ke space dan mengirimkan brief.
+- **`request_peer_review`:** meminta pendapat kedua atas temuan tinjauan.
+- **`send_to_agent`:** mengirim pesan satu arah.
+- **`delegate_task`:** membuat tiket anak yang dilacak dan ditetapkan kepada agen lain, serta membangunkan pendelegasi saat tiket itu selesai.
+- **`agent_activity`:** memeriksa apa yang sedang dikerjakan agen lain tanpa membangunkannya.
+
+Lihat dan batalkan pertanyaan yang tertunda di bagian **Umum → Pertanyaan** pada percakapan (**Batalkan pertanyaan** mencegah penanya dibangunkan; ini tidak menghentikan run responden).
+
+**Batas yang diterapkan server:**
+
+| Batas | Nilai |
+| --- | --- |
+| Kedalaman rantai maksimum untuk pertanyaan dan delegasi | 3 |
+| Pertanyaan tertunda per agen penanya / agen target | 10 / 20 |
+| Pesan antara pasangan agen mana pun | 10 per menit |
+
+Pendelegasian juga memblokir siklus dan tidak pernah memberikan otonomi atau anggaran yang lebih besar daripada yang dimiliki agen pendelegasi.
+
+## Mengarahkan worker latar belakang (`/vibe`)
+
+Dalam **mode vibe** (hanya adapter bawaan), agen percakapan menjadi **direktur** dengan alat baca-saja plus lima verba worker. Ia menulis brief dan memverifikasi file yang diubah, sementara hingga **8 worker latar belakang** melakukan penyuntingan.
+
+```text
+/vibe migrate the auth module to the new session API
 ```
-@alice refactor the auth module. @bob review what alice lands.
-```
 
-Kedua agen dikirim secara paralel dan mengalir ke space yang sama, dengan penanda pengirimnya. Karena keduanya berbagi checkout space tersebut, gunakan cara ini untuk kolaborasi — satu menulis, satu membaca, atau dua agen bernalar tentang pohon yang sama — bukan untuk dua penyuntingan yang independen.
-
-## Lakukan fan-out dari pipeline
-
-Pipeline `pr_review` bawaan adalah contoh fan-out yang disertakan: beberapa node peninjau berjalan serentak dari satu pemicu, dan node **Consolidate (join)** menggabungkan temuan mereka menjadi satu laporan. Jalankan dari layar pipeline dan setiap peninjau dikirim secara paralel. Lihat [Buat pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/) untuk membuat pipeline Anda sendiri.
-
-:::caution[Menetapkan tiket tidak mengirim apa pun]
-Menetapkan tiket kepada agen mencatat kepemilikan. Satu-satunya pengecualian adalah tiket yang ditetapkan kepada sebuah _tim_, yang membangunkan pemimpin tim tersebut.
-:::
-
-## Pantau mereka berjalan
-
-**Observabilitas → Langsung** menampilkan agen ruang kerja ini saat berjalan, beserta apa yang sedang dilakukan masing-masing, token dan biayanya, serta kontrol untuk menghentikannya.
-
-## Menangani konflik
-
-Antar space, setiap space berada pada branch-nya sendiri, sehingga tabrakan muncul sebagai konflik merge Git biasa saat Anda menggabungkan pull request kedua.
-
-Di dalam satu space tidak ada batas branch dan tidak ada kunci: para agen menulis file yang sama secara langsung, dan yang kalah sekadar ditimpa.
-
-Untuk mengurangi tabrakan pada kedua cara itu:
-
-- Beri setiap agen cakupan yang berbeda — file yang berbeda, modul yang berbeda.
-- Gunakan graf kode untuk memeriksa apa yang tersentuh oleh suatu perubahan sebelum mengirim. Lihat [Cari kode dengan graf kode](/id-ID/panduan-pengguna/panduan-praktis/cari-kode/).
-
-Setiap agen yang berjalan menghabiskan token model miliknya sendiri, dan giliran interaktif yang normal tidak memiliki batas pengeluaran. Lihat [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/).
+Worker dimulai tanpa riwayat percakapan, sehingga brief yang baik menyebutkan file dan perintah yang tepat serta apa yang dimaksud dengan "selesai". Worker berakhir saat run berakhir dan mengikuti guardrail serta prompt persetujuan yang sama. Untuk langkah sekuensial yang saling bergantung, gunakan [pipeline](/id-ID/panduan-pengguna/panduan-praktis/buat-pipeline/) atau [Plan Studio](/id-ID/panduan-pengguna/panduan-praktis/plan-studio/) sebagai gantinya.
 
 ## Panduan terkait
 
+- [Space dan percakapan](/id-ID/panduan-pengguna/panduan-praktis/space/)
 - [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/)
-- [Bangun tim agen](/id-ID/panduan-pengguna/panduan-praktis/bangun-tim-agen/)
-- [Kelola biaya](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
-- [Baca Observabilitas](/id-ID/panduan-pengguna/panduan-praktis/observabilitas/)
-- [Tambahkan repo ke ruang kerja](/id-ID/panduan-pengguna/panduan-praktis/tambah-repo/)
+- [Jadwal dan pengingat peristiwa](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/)
+- [Biaya, observabilitas, dan diagnostik](/id-ID/panduan-pengguna/panduan-praktis/kelola-biaya/)
 
 ## Konsep terkait
 
-- [Siklus hidup pengiriman agen](/id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman/)
-- [Sandbox dan keamanan](/id-ID/panduan-pengguna/konsep/sandbox-dan-keamanan/)
+- [Cara kerja agen](/id-ID/panduan-pengguna/konsep/model-agen/)
+- [Tiket, pipeline, dan orkestrasi](/id-ID/panduan-pengguna/konsep/tiket/)

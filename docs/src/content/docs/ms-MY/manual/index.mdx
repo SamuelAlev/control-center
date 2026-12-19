@@ -1,13 +1,13 @@
 ---
 title: Pengenalan
-description: Control Center ialah kokpit untuk pembangunan perisian berbilang ejen.
+description: Control Center menyatukan ejen AI, semakan kod, tiket, dokumen dan mesyuarat dalam satu ruang kerja.
 slug: ms-MY/manual-pengguna
-sourceHash: 5aaa6764c9e18e5d1127516fcfee18b1e13b5a9e
+sourceHash: 39b1e091dc406386afa46f00d74bbd9b32da09d5
 ---
 
-import { LinkButton, LinkCard } from '@astrojs/starlight/components';
+import { LinkButton, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Control Center memberi anda kawalan penuh ke atas armada ejen pengekodan AI. Lahirkan ejen, saksikan mereka bekerja secara masa nyata, semak PR mereka dan urus repositori, ruang kerja serta integrasi — daripada aplikasi desktop asli, pelayar, atau telefon anda.
+Control Center ialah ruang kerja tempat anda dan ejen AI menyiapkan kerja bersama. Bersembang dengan ejen, menjejak tiket, menulis dokumen, merakam mesyuarat, menyemak pull request, dan mengautomasikan aliran kerja berbilang langkah daripada desktop, penyemak imbas atau telefon anda.
 
 <div className="docs-start not-content">
   <LinkButton href="/ms-MY/manual-pengguna/mula-pantas/" icon="right-arrow">Mula pantas</LinkButton>
@@ -16,30 +16,48 @@ Control Center memberi anda kawalan penuh ke atas armada ejen pengekodan AI. Lah
 
 ## Apa yang boleh anda lakukan
 
-- **Hantar mesej kepada ejen**: ruang ialah cara utama untuk menggerakkan armada. @-sebut ejen dan ia bekerja dalam salinan repositori anda sendiri, jadi beberapa ejen boleh mengekod dan menyemak secara selari tanpa menyentuh checkout anda
-- **Orkestrasi permintaan besar**: beri orkestrator satu matlamat, luluskan pelan seluruh pasukan yang dicadangkannya sekali dan [pipeline](/ms-MY/manual-pengguna/konsep/pipeline/) yang dijana akan menjalankannya
-- **Semak dan cantumkan PR** dengan pemapar diff terbina dalam, ulasan sebaris dan semakan berkuasa AI
-- **Berikan ejen mesin boleh buang**: [stesen](/ms-MY/manual-pengguna/panduan-cara/gunakan-stesen/) ialah VM sekali guna (pelayar, desktop, telefon, atau terminal terkurung) yang dipandu oleh ejen sementara anda menonton secara langsung dan boleh mengambil alih
-- **Automasikan aliran kerja** dengan pipeline berasaskan DAG yang dicetuskan oleh acara atau jadual
-- **Urus pengetahuan** dengan memori, fakta dan polisi berskop ruang kerja
-- **Jejak kerja** dengan tiket, projek dan perwakilan yang tidak terikat pada vendor
-- **Rakam mesyuarat** dengan tangkapan, transkripsi dan diarisasi pada peranti anda sendiri, kemudian diringkaskan menjadi nota, item tindakan dan keputusan
-- **Lihat hari anda** dengan penyegerakan Google Calendar, RSVP, makluman mesyuarat dan rakam-dan-paut
-- **Bertindak daripada telefon anda**: [gandingkan](/ms-MY/manual-pengguna/panduan-cara/gandingkan-peranti/) dengan pelayan anda untuk menjawab kelulusan, mengikuti dan mengemudi perbualan, menapis tiket dan menyemak PR, dengan pemberitahuan apabila sesuatu memerlukan anda
-- **Pandu ejen daripada Slack**: jambatkan ruang kerja ke aplikasi sembang dan sebut bot, balas dalam utas Slack, atau failkan tiket dengan perintah slash — melalui sambungan keluar, jadi tiada titik akhir awam diperlukan
-- **Berintegrasi** dengan GitHub, GitLab, Bitbucket, Linear, Slack dan Google Calendar, dan mencapai alat Control Center sendiri daripada ejen lain melalui MCP
+<CardGrid>
+  <LinkCard
+    title="Bekerja dalam ruang"
+    href="/ms-MY/manual-pengguna/panduan-cara/ruang/"
+    description="Bersembang dengan rakan sepasukan dan ejen pada satu topik. Perubahan kod berlaku dalam salinan terasing repo anda, jadi fail tempatan anda kekal selamat."
+  />
+  <LinkCard
+    title="Dokumen, tiket dan mesyuarat"
+    href="/ms-MY/manual-pengguna/panduan-cara/urus-tiket/"
+    description="Tulis dokumen Markdown dan papan putih, urus tiket, segerakkan dengan Google Calendar, dan rakam mesyuarat dengan label penutur dan ringkasan."
+  />
+  <LinkCard
+    title="Semak pull request"
+    href="/ms-MY/manual-pengguna/panduan-cara/semak-dan-cantumkan-pr/"
+    description="Periksa diff, jalankan semakan kod AI, komen sebaris, dan cantumkan PR GitHub, GitLab atau Bitbucket tanpa bertukar tab."
+  />
+  <LinkCard
+    title="Automasi dan orkestrasi"
+    href="/ms-MY/manual-pengguna/panduan-cara/plan-studio/"
+    description="Tukar permintaan besar kepada pelan yang diluluskan, tetapkan matlamat jangka panjang, atau jalankan pipeline yang dicetuskan oleh peristiwa dan jadual."
+  />
+</CardGrid>
 
-## Anda tidak perlu memasangnya
+Anda juga boleh menyerahkan VM maya boleh buang (**stesen**) kepada ejen untuk menguji aplikasi secara langsung, memandu ejen daripada **Slack**, bertindak ke atas kelulusan daripada **telefon** anda, dan menyambungkan alat luaran melalui **MCP**.
 
-Aplikasi yang sama berjalan dalam pelayar anda di [app.usectrl.dev](https://app.usectrl.dev). Setiap klien ialah perender ringan ke atas pelayan yang memiliki data anda dan melakukan kerja: desktop boleh menjalankan pelayan itu untuk anda, manakala apl web menyambung ke satu yang anda jalankan. Lihat [Pasang](/ms-MY/manual-pengguna/pasang/#gunakan-dalam-penyemak-imbas-anda) dan [Penerapan dan klien](/ms-MY/manual-pengguna/konsep/penerapan/).
+## Mula mengikut peranan
 
-## Langkah seterusnya
+- **Baru dengan Control Center (PM, pereka, atau sesiapa sahaja):** ikuti [Mula pantas](/ms-MY/manual-pengguna/mula-pantas/), kemudian terokai [Ruang](/ms-MY/manual-pengguna/panduan-cara/ruang/), [Dokumen](/ms-MY/manual-pengguna/panduan-cara/dokumen/), dan [Mesyuarat](/ms-MY/manual-pengguna/panduan-cara/rakam-mesyuarat/).
+- **Pembangun:** [Tambah repositori dan cari kod](/ms-MY/manual-pengguna/panduan-cara/tambah-repositori/), [Jalankan ejen secara selari](/ms-MY/manual-pengguna/panduan-cara/ejen-selari/), dan [Semak pull request](/ms-MY/manual-pengguna/panduan-cara/semak-dan-cantumkan-pr/).
+- **Pentadbir dan pengehos sendiri:** [Hoskan pelayan sendiri](/ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-tanpa-kepala/), [Konfigurasikan guardrail](/ms-MY/manual-pengguna/panduan-cara/konfigurasikan-guardrail/), dan [Sediakan SSO](/ms-MY/manual-pengguna/panduan-cara/sso-oidc/).
+
+## Desktop atau penyemak imbas?
+
+Gunakan apl desktop untuk persediaan paling mudah (ia menjalankan pelayan untuk anda), atau buka [app.usectrl.dev](https://app.usectrl.dev) dalam penyemak imbas anda dan sambung ke pelayan yang anda jalankan. Data anda kekal pada pelayan anda sama ada cara sekalipun. Lihat [Pasang](/ms-MY/manual-pengguna/pasang/) dan [Seni bina dan penggunaan](/ms-MY/manual-pengguna/konsep/seni-bina/).
+
+## Terokai manual
 
 <div className="docs-pathways not-content">
-  <LinkCard title="Pasang" href="/ms-MY/manual-pengguna/pasang/" description="Muat turun, keperluan sistem dan tempat pelayan berjalan." />
-  <LinkCard title="Mula pantas" href="/ms-MY/manual-pengguna/mula-pantas/" description="Laluan lengkap terpendek menuju ejen yang bekerja pada repositori anda." />
-  <LinkCard title="Tutorial" href="/ms-MY/manual-pengguna/tutorial/" description="Pelajaran lebih panjang, mengikut urutan, bermula dengan ruang kerja pertama anda." />
-  <LinkCard title="Panduan cara" href="/ms-MY/manual-pengguna/panduan-cara/" description="Resipi untuk satu tugasan pada satu masa: tambah repositori, konfigurasikan guardrail atau gandingkan telefon anda." />
-  <LinkCard title="Konsep" href="/ms-MY/manual-pengguna/konsep/" description="Sebab produk ini berfungsi seperti ini, bermula dengan penerapan dan klien." />
-  <LinkCard title="Rujukan" href="/ms-MY/manual-pengguna/rujukan/" description="Jadual lengkap untuk laluan, alat MCP, pintasan papan kekunci dan CLI pelayan." />
+  <LinkCard title="Pasang" href="/ms-MY/manual-pengguna/pasang/" description="Muat turun, keperluan sistem dan pelancaran pertama." />
+  <LinkCard title="Mula pantas" href="/ms-MY/manual-pengguna/mula-pantas/" description="Jalankan ejen pertama anda pada repo sebenar dalam masa lima minit." />
+  <LinkCard title="Tutorial" href="/ms-MY/manual-pengguna/tutorial/" description="Empat pelajaran praktikal ringkas, mengikut urutan." />
+  <LinkCard title="Panduan cara" href="/ms-MY/manual-pengguna/panduan-cara/" description="Resipi langkah demi langkah, dikumpulkan mengikut aliran kerja." />
+  <LinkCard title="Konsep" href="/ms-MY/manual-pengguna/konsep/" description="Penerangan ringkas tentang cara Control Center berfungsi." />
+  <LinkCard title="Rujukan" href="/ms-MY/manual-pengguna/rujukan/" description="Arahan, alat, tetapan, pintasan dan glosari." />
 </div>

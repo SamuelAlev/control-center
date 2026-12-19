@@ -1,80 +1,40 @@
 ---
-title: Möten och transkription
-description: Hur Control Center spelar in ett samtal, transkriberar och diariserar det på servern – och var det enda steget som lämnar värden finns.
+title: Möten och kalender
+description: Hur lokal inspelning, transkription och talarmärkning av möten fungerar, var data lämnar datorn och hur Google Kalender hålls synkad.
 slug: sv-SE/handbok/koncept/moten
-sourceHash: fdd6117dd1beacea9afcbc95f936f40993ad4c42
+sourceHash: f3ae21876f610a54af79a08abfef34a422bcd072
 ---
 
-Control Center kan spela in ett samtal och ge dig en prydlig sammanställning – en sammanfattning, åtgärdspunkter och beslut – med taligenkänning och talarseparation som körs på din egen hårdvara, i samma arbetsyta som dina agenter lever i.
+Ett **möte** är ett inspelat och transkriberat samtal med anteckningar, åtgärdspunkter och beslut. En **kalenderhändelse** är en schemalagd tid som synkas från Google Kalender. Du kan koppla ihop dem, men de förblir separata poster inom en och samma arbetsyta.
 
-## Vad ett möte är
+## Vad som körs lokalt respektive i molnet
 
-Ett **möte** är en inspelad och transkriberad session. Det är _inte_ samma sak som en [kalenderhändelse](/sv-SE/handbok/koncept/kalender/): en händelse är ett planerat åtagande som synkas från Google, medan ett möte är något du faktiskt har spelat in. De två kan länkas, eftersom du kan starta en inspelning från en händelse eller länka en i efterhand, men de förblir separata poster.
+Ljudinspelning, ekoreducering (skrivbord), tal-till-text, talarseparation (**diarisering**) och röstavtrycksmatchning körs alla **på dina egna maskiner** – ingenting lämnar serverns värd.
 
-Varje möte tillhör en arbetsyta och dyker aldrig upp i en annan.
-
-## Var arbetet utförs
-
-Klienten fångar ljudet och strömmar det till **maskinen som kör `cc_server`**. Den värden lagrar ljudet, transkriberar det och separerar talarna. På en fristående skrivbordsdator är värden samma maskin. Riktad mot en fjärrserver är den inte det, så ”inget lämnar min laptop” stämmer bara när servern är din laptop.
-
-:::caution[Sammanfattningen lämnar värden]
-Transkriptet och dina anteckningar skickas till den modellleverantör som
-sammanfattningsagenten är konfigurerad mot. För alla molnleverantörer innebär det
-att hela transkriptet går till leverantörens API. Om ett transkript inte får
-lämna värden pekar du sammanfattningsagenten mot en lokal slutpunkt (Ollama,
-LM Studio eller en annan lokal server).
+:::caution[Det enda steget som lämnar värden]
+Sammanfattningen skrivs som en vanlig agenttur (`meeting_summary`-pipelinen) och skickar transkriptionen och dina råa anteckningar till den agentens konfigurerade modellleverantör. Använd en lokal leverantör (Ollama, LM Studio, vLLM) om transkriptioner måste stanna offline.
 :::
 
-Allt före sammanfattningen (ljudfångst, transkribering, ekodämpning, diarisering och matchning av röstavtryck) körs på dina egna maskiner: ekodämpning i skrivbordsappen, resten på serverns värd. Ingen extern tjänst anropas.
+- **Inspelning i två kanaler:** din mikrofon (`You`) och systemljudet (`Others`) spelas in var för sig via drivrutinsfria API:er i operativsystemet (Core Audio-taps på macOS, WASAPI-loopback på Windows, PipeWire/PulseAudio på Linux). I webbläsaren delar du en flik eller skärm med ljud påslaget.
+- **Talmodeller:** laddas ner vid första start och läses in när servern startar (starta om efter att du bytt i **Inställningar → Server → Röst- och mötesmodeller**): Parakeet TDT 0.6B v3 (standard, ~600 MB), Parakeet TDT 0.6B v2 (~480 MB), Whisper large-v3-turbo (~626 MB) eller Whisper base.en (~198 MB).
+- **Röstprofiler:** när du byter namn på en talare kan du spara dennes röstavtryck för automatisk igenkänning i framtida arbetsytemöten.
+- **Lagring:** rå ljuddata ligger under `<dataDir>/meetings/<meetingId>/` utan automatisk radering. Agenter har inget verktyg för att läsa möten direkt; beslut når dem bara om de läggs till i minnet.
 
-## Talmodellen
+## Så synkroniseras Google Kalender
 
-Transkribering kräver en talmodell på serverns värd. Servern laddar ner den valda modellen vid första start, som standard Parakeet TDT 0.6B v3 (flerspråkig, cirka 600 MB), men plockar bara upp modellen vid uppstart, så **inspelning och diktering börjar fungera efter nästa omstart av servern**. Välj en annan modell under **Inställningar → Server → Röst- och mötesmodeller**; att byta den kräver också en omstart.
+Kalenderkonton tillhör en arbetsyta och en medlem (flera Google-konton slås samman i samma vyer). Autentiseringsuppgifter lämnar aldrig servern.
 
-| Modell                                | Storlek |
-| ------------------------------------- | ------- |
-| Parakeet TDT 0.6B v3 (flerspråkig)    | ~600 MB |
-| Parakeet TDT 0.6B v2 (engelska)       | ~480 MB |
-| Whisper large-v3-turbo (flerspråkig)  | ~626 MB |
-| Whisper base.en                       | ~198 MB |
+- **Inloggningsväg:** serverns egen Google-klient skickar användaren direkt tillbaka till servern; **Control Center Connect** returnerar en kod på 8 tecken, så att huvudlösa servrar bakom brandväggar inte behöver någon publik URL.
+- **Omfattningar och skrivningar:** begär `calendar.events`, `calendar.calendarlist.readonly` och `openid email`. Du kan bara flytta eller ändra storlek på händelser du äger eller organiserar; Google skickar vanliga gästmejl.
+- **Inkrementell synk:** hämtar var **2 minuter** (och vid behov) och håller ett rullande fönster på ±90 dagar (äldre och kommande månader laddas vid behov).
+- **Aviseringar och länkning:** visar **Mötet börjar snart** en gång per händelse inom din förvarningstid (5–30 min, även när klienterna är stängda). Om du startar en inspelning från en händelse fylls titeln i och båda posterna länkas (endast på skrivbordet). Agenter har inga kalenderverktyg.
 
-## Hur ljudfångsten fungerar
+## Relaterade guider
 
-En mötesinspelning fångar **två ljudkanaler samtidigt**: din mikrofon och mötets ljudutgång, som fångas utan drivrutin (Core Audio-taps på macOS, WASAPI-loopback på Windows, en PipeWire- eller PulseAudio-monitor på Linux). Eftersom kanalerna är åtskilda vet transkriptet från början vilka ord som är dina (**Du**) och vilka som tillhör alla andra (**Andra**).
+- [Möten och kalender](/sv-SE/handbok/how-to-guider/spela-in-mote/)
+- [Inkorg, aviseringar och nyhetsflöde](/sv-SE/handbok/how-to-guider/triagea-inkorg/)
 
-Din egen röst läcker också från högtalarna tillbaka in i mikrofonen. Skrivbordsappen tar bort det ekot innan ljudet skickas, och vägrar starta en inspelning om dess ekodämpare inte kan laddas; servern släpper sedan transkriptrader som upprepar den andra kanalen.
+## Relaterade koncept
 
-Webbappen spelar också in: den tar din mikrofon och ljudet från en delad flik eller skärm. Delningen **måste** innehålla ljud, vilket Safari, Firefox och macOS helskärmsdelning inte kan leverera.
-
-## Transkribering och diarisering
-
-Medan du spelar in transkriberas ljudet i korta fönster, så den levande transkriptionen släpar efter talet en sekund eller två. Ett fönster som aldrig går över en tystnadströskel hoppas över, så en konsekvent mycket tyst talare ger inget transkript.
-
-När du stoppar delar **diariseringen** upp den andra kanalen i enskilda talare (`Person 1`, `Person 2`, …) som du kan byta namn på. Antalet talare härleds, inte anges, så en tyst eller överlappande talare kan slås samman med en granne.
-
-## Röstprofiler
-
-När du namnger en diariserad talare får du frågan om du vill spara hens röstavtryck som en **röstprofil**, så att Control Center känner igen hen med namn i framtida möten. Röstprofiler tillhör arbetsytan; hantera dem under **Inställningar → Arbetsyta → Möten**. Att ta bort en profil lämnar namn som redan tillämpats på tidigare möten intakta.
-
-## Sammanfattningspipelinen
-
-När en inspelning stoppar körs den inbyggda [pipelinen](/sv-SE/handbok/koncept/pipelines/) **`meeting_summary`**. Mötet går från **Spelar in** till **Bearbetar** till **Klar** (eller **Misslyckades**).
-
-Sammanfattningsagenten får titeln, dina grova anteckningar och transkriptet. Arbetsytans **mall för mötesanteckningar**, som väljs när du spelar in och hanteras under **Inställningar → Arbetsyta → Möten**, formar vad den skriver. Den returnerar förbättrade anteckningar, en sammanfattning, åtgärdspunkter (var och en med en valfri ägare) och beslut, som hamnar på varsin flik. Om agenten inte returnerar något användbart behålls transkriptet, så du förlorar aldrig posten.
-
-Agenter har inget verktyg för att läsa möten eller transkript. Beslut når dem indirekt, som minnesfakta.
-
-## Automatisk identifiering
-
-På skrivbordet kan sidan **Möten** märka ett möte i din kalender eller ett körande konferensprogram och erbjuda sig att spela in det. Se [Låt appen erbjuda att spela in](/sv-SE/handbok/how-to-guider/spela-in-mote/#låt-appen-erbjuda-att-spela-in).
-
-## Var ljudet finns
-
-Det inspelade ljudet finns kvar på serverns värd under `<dataDir>/meetings/<meetingId>/`, vilket är vad mötets uppspelningsfält spelar upp. Det finns ingen gräns för hur länge det sparas; att återta den disken är ett manuellt jobb på värden.
-
-## Se även
-
-- [Spela in och sammanfatta ett möte](/sv-SE/handbok/how-to-guider/spela-in-mote/)
-- [Kalender och schemaläggning](/sv-SE/handbok/koncept/kalender/): spela in ett möte direkt från en kalenderhändelse
-- [Pipelines och automatisering](/sv-SE/handbok/koncept/pipelines/): motorn bakom `meeting_summary`
-- [Ärenden och delegering](/sv-SE/handbok/koncept/arenden/): gör ett mötes åtgärdspunkter till ärenden
+- [Arbetsytor och multiplayer](/sv-SE/handbok/koncept/arbetsytor/)
+- [Ärenden, pipelines och orkestrering](/sv-SE/handbok/koncept/arenden/)

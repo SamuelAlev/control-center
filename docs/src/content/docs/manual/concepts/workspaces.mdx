@@ -1,90 +1,47 @@
 ---
-title: Workspaces and isolation
-description: Why a workspace is a hard tenant boundary, what lives inside it, what is shared across the server and how workspaces are created, deleted and moved.
+title: Workspaces and multiplayer
+description: Why each project lives in its own isolated database, how humans and agents collaborate as co-equal actors, and how presence differs from saved data.
 ---
 
-## What is a workspace?
-
-A workspace is the top-level isolation tenant in Control Center. It groups agents, repositories, spaces, tickets, memory, pipelines and members into a bounded context. Everything that happens inside a workspace stays inside it.
-
-A typical workspace maps to one project or one codebase. You might have separate workspaces for "api-service", "frontend-v2" and "infrastructure".
+A **workspace** is the boundary around one project or codebase (for example `api-service` or `frontend-v2`). Everything inside it — agents, repositories, spaces, documents, tickets, memory, pipelines, and members — stays completely separate from every other workspace.
 
 ## One workspace, one database
 
-Each workspace keeps its data in its own database file on the server: agents,
-repositories, spaces and their conversations, tickets and projects, memory,
-pipelines and their runs, pull request state, run logs, members, invites and
-repository grants. Its folder on the server also holds what is not a database
-row, such as space worktrees, agent and skill files and chat bot credentials.
-The code index and a cache of forge data sit beside the database as separate
-files; both are rebuilt when missing and are left out of backups.
+On disk, each workspace has its own SQLite database file and folder on the server. Code indexes and forge caches sit beside the database and rebuild automatically (and are left out of backups).
 
-Because the boundary is a file, isolation is structural rather than a filter
-someone has to remember. Every operation names the workspace it acts on; there
-is no implicit "current workspace" on the server. An id that belongs to another
-workspace is refused, never quietly answered. Agents in one workspace cannot
-message agents in another, read another workspace's memory or see its tickets.
+Because isolation is enforced by separate files rather than a query filter, every server operation requires an explicit `workspace_id`. An agent in one workspace can never read another workspace's memory, message its agents, or see its tickets. Adding the same repo folder to two workspaces creates two independent copies.
 
-Repositories are added per workspace. Registering the same checkout in two
-workspaces creates two independent repositories, each with its own code index
-and grants. See [Add repos to a workspace](/manual/guides/add-repos/).
+**What stays server-wide:** the workspace list, user accounts/preferences/paired devices, your personal newsfeed, the fleet job queue, and install-wide settings (SSO and managed policy ceilings).
 
-## Membership, not the pairing key, is what grants access
+## Creating, exporting, and deleting workspaces
 
-Holding a device credential authenticates a _device_. It does not authorize anything inside a workspace. Every workspace operation checks the caller's role in that workspace, and operations that expose code also check the caller's repository grant. A valid pairing key with no membership gets `Not a member of this workspace`.
+Only the **server owner** creates workspaces (a workspace admin cannot). The creator becomes the workspace **owner**. Every new workspace starts seeded with six agents (`ceo`, `qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`), built-in pipelines, and starter eval suites.
 
-See [Multiplayer](/manual/concepts/multiplayer/) for roles and presence, and
-[Invite and manage members](/manual/guides/manage-members/) for the how-to.
+Because a workspace is a single database file, exporting and moving it is a file copy (databases only — see [Back up and restore](/manual/guides/back-up-and-restore/)). Only the workspace **owner** can delete a workspace.
 
-## What the server shares across workspaces
+## People and agents as co-equal actors
 
-A few things are genuinely server-wide and live outside every workspace:
+Every action (messages, tickets, reviews, plans, audit logs) attributes either a specific person or a specific agent — never a shared generic account.
 
-- the list of workspaces, with each one's name, logo and owner;
-- people, their preferences and paired devices: one person is one account
-  across every workspace;
-- the newsfeed, which is per person, so a feed you add follows you into every
-  workspace;
-- the fleet queue that leases jobs to workers;
-- install-wide settings such as SSO connections and managed action policies,
-  which can only tighten a workspace's guardrails.
+- **Pairing key vs membership:** a pairing key authenticates a *device*; **workspace membership** (and repository grants) authorizes what that user can see and do.
+- **Two collaboration lanes:**
+  - **Live presence (in-memory only):** who is online, where they are, and typing indicators expire after a few missed heartbeats and are never saved to disk. Locations respect repo visibility.
+  - **Durable records (database):** messages, tickets, and notes resolve concurrent edits by **server receipt order** (last-writer-wins; ticket edits merge per field).
 
-Analytics show one workspace at a time; the workspace picker and switcher are
-the only places that list several.
+## Follow, steer, take over, and hand back
 
-## Creating a workspace
+- **Follow:** click a teammate's avatar to ride their view until you navigate away or switch workspaces.
+- **Steer:** sending a message to a running agent queues it for the next turn boundary instead of killing the run. (Steering someone else's run requires repo write access.)
+- **Take over:** pauses every active run in the conversation at its next clean turn boundary (Claude Code runs stop instead) and blocks new runs across restarts so you can edit the worktree safely.
+- **Hand back:** resumes paused runs with a summary of what changed in the worktree (holder or workspace admin).
 
-Only the [server owner](/manual/concepts/authorization/#the-server-owner) can create a workspace. A workspace admin or owner cannot create another one. Someone who is in no workspace yet sees **You are not in a workspace yet**, which asks them to have the server owner create one or a workspace admin invite them.
+## Related guides
 
-The creator becomes the workspace's owner. Every new workspace is then seeded with:
-
-- a **CEO agent** plus five specialists, `qa`, `architect`, `engineer`,
-  `librarian` and `content-synthesizer`, reporting to the CEO;
-- the **built-in pipelines** and their triggers;
-- the **starter eval suites**.
-
-The seeded agents have no adapter or model set. Pick them per agent at
-**Settings → Workspace → Agents**. See [The agent model](/manual/concepts/agent-model/).
-
-## Deleting, exporting and moving
-
-Only the workspace **owner** can delete it. Deleting removes the workspace's
-database and folder at once and cannot be undone. Scheduled backups of the
-workspace stay behind for the server owner to collect or remove.
-
-Because a workspace is one file, moving it is a file operation: an admin
-exports a consistent copy while the server keeps running, and the server owner
-imports it into this install or another one. Backups, exports and imports carry
-the database only, not the rest of the workspace's folder. See
-[Back up and restore](/manual/guides/back-up-and-restore/) and
-[What a backup does not contain](/manual/reference/backup/#what-a-backup-does-not-contain).
+- [Members and workspace access](/manual/guides/manage-members/)
+- [Spaces and conversations](/manual/guides/spaces/)
+- [Back up and restore](/manual/guides/back-up-and-restore/)
 
 ## Related concepts
 
-- [Multiplayer](/manual/concepts/multiplayer/): membership, roles and repo grants — the access half of isolation
-- [The agent model](/manual/concepts/agent-model/): agents belong to exactly one workspace
-- [Memory and knowledge](/manual/concepts/memory-knowledge/): memory is workspace-scoped
-- [Architecture](/manual/concepts/architecture/): where the databases sit in the client/server split
-- [Back up and restore](/manual/guides/back-up-and-restore/): taking a snapshot, moving a workspace, keeping copies elsewhere
-- [Backup, export and import](/manual/reference/backup/): every operation, route, manifest field and limit
-- [Add repositories](/manual/guides/add-repos/): registering a checkout into a workspace
+- [Permissions, roles, and SSO](/manual/concepts/authorization/)
+- [Architecture and deployment](/manual/concepts/architecture/)

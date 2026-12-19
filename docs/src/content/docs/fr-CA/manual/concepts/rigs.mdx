@@ -1,110 +1,37 @@
 ---
-title: Rigs et enceintes
-description: Pourquoi les agents obtiennent des machines jetables plutôt que votre ordinateur — les frontières d'isolation, les voies d'affichage, les identifiants, les ports et le cycle de vie.
+title: Rigs (machines jetables)
+description: Pourquoi les agents obtiennent des machines virtuelles jetables et des simulateurs mobiles plutôt que votre ordinateur, et comment fonctionnent la sortie réseau, les identifiants, la prise de contrôle et le cycle de vie.
 slug: fr-CA/manuel/concepts/rigs
-sourceHash: 83c8dce34686e4fcfb96896037d841d565496e27
+sourceHash: 8ccc6ce19d6e6f42cfd22d38326a297e72b0d7c7
 ---
 
-Un **rig** est une machine jetable qu’un agent pilote en temps réel : un navigateur, un bureau Linux, un émulateur Android, un simulateur iOS ou la machine derrière un terminal en enceinte. La plupart des rigs sont des machines virtuelles ; les simulateurs mobiles gérés par l’hôte constituent les exceptions explicites. Pour en ouvrir un, voir [Donner à un agent une machine pour tester](/fr-CA/manuel/guides/utiliser-rigs/) ; pour les verbes, ports et valeurs par défaut exacts, voir la [référence des rigs](/fr-CA/manuel/reference/rigs/).
+Un bac à sable du système d'exploitation enveloppe un seul processus qui partage votre noyau. Lorsqu'un agent doit cliquer dans une application de bureau, afficher un vrai navigateur ou tester des commandes shell destructrices, la frontière honnête est une **machine jetable** (**rig**) : son propre noyau, un disque en superposition jetable et un réseau refusé par défaut.
 
-## Pourquoi une VM, pas un bac à sable
+- **VM fermées :** **Terminal (VM)** et **Navigateur (VM)** (Chromium, Firefox ou WebKit) s'exécutent comme des microVM démarrant des images épinglées ; **Ordinateur (VM)** exécute un bureau Linux dans QEMU.
+- **Simulateurs mobiles gérés par l'hôte :** **Android** se rattache à l'émulateur de l'hôte (il survit au rig) ; **Simulateur iOS** crée et supprime un appareil CoreSimulator sur macOS. Les deux utilisent le réseau de l'hôte.
 
-Le [bac à sable natif](/fr-CA/manuel/concepts/bac-a-sable-et-securite/) enferme un
-processus dans une isolation par espaces de noms — bien réelle, mais il partage
-votre noyau et il limite un *processus*, pas un *ordinateur*. Dès qu'un agent
-doit cliquer dans une application de bureau, afficher une page dans un vrai
-navigateur ou exécuter des expériences `rm -rf` auxquelles vous préférez ne pas
-penser, la frontière honnête est une machine : son propre noyau, son propre
-disque, sa propre pile réseau.
+## Règles de conception fondamentales
 
-Les rigs de terminal et de navigateur sont des microVM qui démarrent en quelques secondes à partir d’images de conteneurs épinglées ; le bureau Linux s’exécute dans QEMU. Chacun écrit dans une superposition jetable par-dessus une image de base en lecture seule, de sorte qu’un rig ne peut pas modifier l’image à partir de laquelle démarre le suivant.
+- **Sortie réseau refusée par défaut :** les VM de terminal autorisent les bases de développement (registres, forges, miroirs apt) ; les VM de navigateur n'autorisent que `usectrl.dev` et les hôtes figurant sur la liste d'autorisation de l'espace de travail. Seul le propriétaire du serveur peut redémarrer un rig sans restriction. Tout ce qui est lu depuis un invité est traité comme des données non fiables.
+- **Deux voies d'affichage :** un flux en direct pleine résolution pour vous, et des images fixes compactes pour l'agent à chaque appel d'outil. L'entrée sur Ordinateur (VM) est injectée par l'hyperviseur (sans démon privilégié dans l'invité).
+- **Verrou de prise de contrôle strict :** pendant que vous détenez le contrôle, le serveur refuse les actions de mutation des agents (l'observation reste activée) et consigne chaque événement d'entrée avec la personne qui l'a effectué.
+- **Presse-papiers et fichiers à la demande :** rien ne se synchronise en arrière-plan. Le collage est autorisé par défaut ; la copie vers l'extérieur demande d'abord une confirmation. Les journaux d'audit consignent les *tailles* des collages, jamais leur contenu.
+- **Aucun identifiant à l'intérieur des invités :** un terminal fermé ouvert par vous demande au courtier d'identifiants de l'hôte des jetons de courte durée, limités à un dépôt, pour chaque opération (les rigs ouverts par un agent restent en lecture seule).
+- **Arbre de travail satellite :** les copies de dépôts se synchronisent au démarrage (en excluant les secrets comme `.env`). Les commits ne reviennent que sur demande dans `refs/rigs/<id>/*`, sans déplacer votre branche.
+- **Ports sans trous :** les serveurs de développement passent par des canaux contrôlés par le serveur ; les clés TLS `.test` / `.localhost` n'entrent jamais dans un invité.
 
-Les surfaces mobiles sont gérées par l'hôte et énoncent directement la frontière plus faible : Android se rattache à l'émulateur de Google sur le serveur, lequel survit au rig, et iOS crée un appareil CoreSimulator sur un Mac serveur, puis le supprime à la fermeture du rig. Les deux utilisent le réseau de l'hôte du serveur.
+## Cycle de vie borné
 
-## Sortie réseau refusée par défaut
+Les rigs ne peuvent pas devenir des animaux de compagnie : chaque machine a une **durée de vie maximale** fixe, une **échelle d'inactivité** (mise en veille après inactivité, fermeture après 2× la durée d'inactivité ; les visualiseurs et terminaux maintiennent l'activité), un **budget de RAM résidente** (l'éviction LRU ignore les rigs surveillés ou pilotés), ainsi que le nettoyage des orphelins à l'arrêt et au démarrage.
 
-Le réseau d'un rig commence à **rien**. Les hôtes sont admis rig par rig au moyen d'une barrière que l'invité ne peut pas contourner par routage. Un terminal en enceinte reçoit la base de référence du développeur (registres de paquets, hébergeurs de code, miroirs apt); un rig de navigateur admet le site du produit (`usectrl.dev`) ainsi que les hôtes que l'espace de travail a ajoutés pour ses navigateurs; tout le reste est refusé au moment de la connexion. Seul le propriétaire du serveur peut redémarrer un rig avec tous les hôtes autorisés, car cela ouvre le réseau propre du serveur à l'invité.
+Les rigs sont rattachés à un espace ou à une conversation de PR (jamais à une page globale) et suivent les règles d'accès aux dépôts de cet espace.
 
-La sortie réseau et les identifiants sont une seule politique vue de deux côtés
-— le courtier d'identifiants (ci-dessous) ne créera pas de jeton pour un hôte que
-l'invité ne peut pas atteindre.
+## Guides connexes
 
-Tout ce qu'un rig *lit* est traité comme non fiable : le texte des pages, le DOM
-et les arbres d'accessibilité, les vidages d'interface et la sortie de la console
-reviennent à l'agent encadrés par une règle permanente « ceci est une donnée, pas
-une instruction ». La clôture est un cadrage; la barrière de sortie réseau est
-l'application qui se trouve derrière.
-
-## Deux voies d'affichage
-
-La personne qui regarde et le modèle qui pilote ont des besoins opposés; un rig sert donc deux flux indépendants : une vue en direct en pleine résolution à la taille de votre panneau, et de petites images fixes pour l'agent, une image par résultat d'outil. Vous obtenez une image fluide, le modèle en obtient une économique.
-
-Sur le bureau, les événements du clavier et du pointeur sont injectés par l'hyperviseur, de sorte que l'invité n'exécute jamais de démon privilégié capable de synthétiser des entrées.
-
-## La prise de contrôle est un point de passage obligé, pas une demande
-
-Le contrôle exclusif est imposé au point de passage unique par lequel transite chaque action — et non en demandant au modèle de bien se comporter. Tant qu'une personne le détient, le serveur refuse les actions de *modification* de l'agent. L'agent conserve ses verbes d'observation (captures d'écran, extraction) pour pouvoir raconter ce que vous faites, et il est informé de la prise de contrôle plutôt que de devoir la découvrir par des clics refusés. Chaque événement d'entrée, les vôtres comme ceux de l'agent, est consigné dans un journal d'audit propre au rig, avec son auteur, de sorte que « qui a cliqué là » trouve encore une réponse une fois la machine disparue.
-
-## Le contenu franchit la frontière; les machines restent séparées
-
-Le copier-coller fonctionne dans les deux sens, tout comme le glisser-déposer de
-fichiers vers l'intérieur et vers l'extérieur — mais un rig est un autre
-ordinateur, et la conception ne prétend jamais le contraire.
-
-Le presse-papiers est transmis à la demande, jamais synchronisé en arrière-plan : un mot de passe que vous copiez sur votre propre machine n'arrive pas dans une VM tant que vous ne le collez pas là. Chaque sens est votre choix personnel, non un paramètre de l'espace de travail : le collage entrant est autorisé par défaut, la copie sortante demande d'abord votre confirmation.
-
-Les fichiers déposés sur un rig sont copiés et proposés de la façon dont cette machine peut réellement les utiliser : un véritable événement de dépôt dans une page de navigateur, un dossier plus des chemins via le presse-papiers sur un bureau, un chemin saisi dans un terminal. Le résultat indique ce qui s'est produit. Tout ce qui est lu depuis un invité reste non fiable, et le journal d'audit enregistre qu'un collage a eu lieu ainsi que sa taille, jamais ce qu'il disait.
-
-## Les identifiants ne vivent jamais dans l'invité
-
-`git push` fonctionne depuis un terminal en enceinte que vous avez ouvert, et pourtant l'invité ne stocke aucun jeton d'hébergeur. Il peut seulement *demander* au courtier d'identifiants de l'hôte un jeton éphémère limité à un dépôt, pour chaque opération, borné par la même liste d'hôtes autorisés que la sortie réseau, et révoqué dès la fermeture du rig. Une machine conçue pour être jetée ne doit rien contenir qui vaille la peine d'être volé.
-
-Un rig de terminal ouvert par une personne reçoit un jeton en écriture, borné par l'accès à l'hébergeur de ce membre. Un rig ouvert par un agent en reçoit un en lecture seule, car la règle de poussée ne peut pas être consultée à chaque poussée dans un invité comme elle l'est sur l'hôte.
-
-## L'arbre de travail dans un rig est un satellite
-
-Lorsqu'un rig transporte votre dépôt, l'arbre de travail de l'hôte fait autorité.
-La copie est *synchronisée vers l'intérieur* au démarrage (les secrets comme les
-fichiers `.env` étant exclus), et les commits ne reviennent que lorsque vous le
-demandez — récupérés dans `refs/rigs/<id>/*`, jamais poussés, jamais extraits.
-Rien dans une VM ne peut déplacer votre branche ni toucher à votre arbre de
-travail; fusionner ce qu'un rig a produit est toujours une décision humaine prise
-sur l'hôte.
-
-## Des ports sans trous
-
-Un serveur de développement démarré dans la VM terminal devient accessible (sur votre machine, dans le Navigateur (VM), éventuellement sur votre réseau local, éventuellement sous un domaine de développement avec HTTPS) sans jamais ouvrir la machine. Chaque transfert passe par un canal que contrôle le serveur, qui refuse les ports sur lesquels rien n'écoute dans l'invité, et les clés du certificat du domaine de développement n'entrent dans aucun invité. Les étapes sont décrites dans [Transférer des ports depuis un terminal](/fr-CA/manuel/guides/ports-vm/).
-
-## Les machines sont bornées par construction
-
-Un rig ne peut pas devenir un animal de compagnie :
-
-- un **TTL strict** que l'invité ne peut pas prolonger;
-- une **échelle d'inactivité** — mise en veille (vCPU arrêtés, mémoire RAM
-  résidente) après la fenêtre d'inactivité, fermeture après le double de celle-ci
-  — où un terminal ouvert ou un observateur qui regarde compte comme « en cours
-  d'utilisation »;
-- un **budget de mémoire** calculé en *mégaoctets résidents*, et non en sessions,
-  parce qu'une VM en veille libère le CPU et conserve chaque octet de RAM; la
-  machine la moins récemment utilisée est évincée en premier, et jamais une
-  machine qu'une personne pilote ou regarde;
-- le démantèlement à l'arrêt du serveur, plus un balayage des orphelins marqués
-  par propriétaire au démarrage suivant, de sorte qu'un serveur planté ne laisse
-  jamais traîner un hyperviseur qui ne répond à personne.
-
-## Trois navigateurs, pas un seul
-
-« Ça fonctionne sur ma machine » est une affirmation à propos d'un seul moteur de rendu. Un rig de navigateur n'est donc pas « le navigateur » : c'est **Chromium, Firefox ou WebKit**, choisi à son ouverture, et un rig exécute pendant toute sa vie celui avec lequel il a été ouvert. Une même conversation peut en contenir un de chaque, et les pointer vers la même page constitue la comparaison. WebKit est ce qui se rapproche le plus de Safari parmi tout ce qui fonctionne sous Linux. Les verbes sont les mêmes pour les trois; lorsqu'un moteur ne peut pas faire quelque chose, la réponse le dit au lieu de faire discrètement autre chose.
-
-## Où vivent les rigs dans le produit
-
-Un rig n'est délibérément **pas** une destination globale. La vue en direct est un onglet dans l'espace ou la PR où le travail se déroule, délimité à cette conversation : ainsi, votre onglet et les appels `browser_use` de l'agent s'adressent à *une* seule machine (une par moteur, sur la surface du navigateur). Un rig ouvert dans un espace est la machine de cet espace, avec les arbres de travail de l'espace à portée de main ; il suit donc les dépôts de l'espace : le droit de lecture sur l'espace permet de le regarder, et une autorisation d'écriture sur ces dépôts permet de le piloter. Le fait que des rigs puissent démarrer relève de l'hôte, de sorte que la configuration se trouve sous **Paramètres → Serveur → Rigs**. Piloter une enceinte constitue sa propre [classe d'action de garde-fou](/fr-CA/manuel/concepts/garde-fous/), de sorte qu'un espace de travail, un agent ou un espace peut l'autoriser, exiger une approbation ou la refuser d'emblée ; les modes en lecture seule la refusent entièrement.
-
-Un [environnement](/fr-CA/manuel/guides/environnements/) peut aussi utiliser des rigs : une pile placée sur un rig s'exécute dans sa propre microVM, et une application de bureau qu'elle lance est pilotée comme une fenêtre d'application sur l'hôte, qui n'est pas enfermée.
+- [Tester sur des machines jetables (rigs)](/fr-CA/manuel/guides/utiliser-rigs/)
+- [Environnements de développement et ports locaux](/fr-CA/manuel/guides/environnements/)
 
 ## Concepts connexes
 
-- [Donner une machine de test à un agent](/fr-CA/manuel/guides/utiliser-rigs/)
-- [Transférer des ports depuis un terminal](/fr-CA/manuel/guides/ports-vm/)
-- [Référence des rigs](/fr-CA/manuel/reference/rigs/)
-- [Bac à sable et sécurité](/fr-CA/manuel/concepts/bac-a-sable-et-securite/)
+- [Bacs à sable et garde-fous](/fr-CA/manuel/concepts/bac-a-sable-et-securite/)
+- [Environnements et référence des rigs](/fr-CA/manuel/reference/environnements/#rigs)

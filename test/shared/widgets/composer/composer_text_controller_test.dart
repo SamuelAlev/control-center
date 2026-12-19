@@ -74,6 +74,28 @@ void main() {
     );
   });
 
+  testWidgets('text still being dictated is painted muted, and plain again '
+      'once it settles', (tester) async {
+    controller
+      ..text = 'Fix the bug and add'
+      ..pendingRange = (start: 11, end: 19);
+    final span = await spanOf(tester);
+    expect(span.toPlainText(), controller.text);
+    final muted = span.children!.last as TextSpan;
+    expect(muted.text, ' and add');
+    expect(muted.style?.color, DesignSystemTokens.light().textPlaceholder);
+    expect((span.children!.first as TextSpan).style?.color, isNull);
+
+    var repaints = 0;
+    controller
+      ..addListener(() => repaints++)
+      ..pendingRange = null;
+    expect(repaints, 1, reason: 'the same characters must be repainted');
+    final settled = await spanOf(tester);
+    expect(settled.children, isNull);
+    expect(settled.text, controller.text);
+  });
+
   testWidgets('text with no reference is one plain run', (tester) async {
     controller.text = 'just a message';
     final span = await spanOf(tester);

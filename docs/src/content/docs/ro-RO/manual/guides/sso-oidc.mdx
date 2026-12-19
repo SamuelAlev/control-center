@@ -1,87 +1,61 @@
 ---
-title: Conectează un provider OpenID Connect
-description: Leagă orice emitent OIDC — Pocket ID, Keycloak, Auth0, Zitadel — de autentificarea în Control Center.
+title: Autentificare unică (SSO și SCIM)
+description: Conectează OpenID Connect sau SAML 2.0 (Okta, Keycloak, Auth0, Zitadel, Pocket ID), validează configurațiile în browser și provisionează utilizatorii cu SCIM.
 slug: ro-RO/manual/ghiduri-practice/sso-oidc
-sourceHash: 917a34a9fca06b08a49764908ac2a63c58f5fbba
+sourceHash: 139759286499902692087cc3f168f6af2b64dffa
 ---
 
 import SsoCheck from "../../../../../components/manual/SsoCheck.astro";
 
-Orice emitent certificat OIDC funcționează: Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace și alții urmează aceiași pași.
+Proprietarii serverului configurează autentificarea unică din **Setări → Server → Autentificare unică**.
 
-## Cerințe preliminare
+## Conectează OpenID Connect (OIDC)
 
-- Un furnizor OIDC la care poți crea un client. Notează **client id** și
-  **URL-ul emitentului** (baza sub care se află documentul
-  `.well-known/openid-configuration`), plus **client secret** dacă este un client confidențial. Un client public cu PKCE nu are nevoie de niciunul; unii furnizori îl numesc „SPA”
-  sau „native”
-- URL-ul issuer trebuie să fie **https** (`http` doar pentru `localhost`,
-  `127.0.0.1` sau `::1`)
-- Ești **proprietarul serverului**
+Funcționează cu orice emitent OIDC (Pocket ID, Keycloak, Auth0, Zitadel, Google Workspace). URL-ul emitentului trebuie să fie `https` (`http` este permis pe `localhost`/`127.0.0.1`/`::1`).
 
-## Pași
-
-1. Deschide **Setări → Server → Autentificare unică** și comută pe
-   **OpenID Connect**.
-2. Completează **URL issuer** și **Client ID**, iar **Client
-   secret (opțional)** când furnizorul a emis unul.
-3. La furnizor, înregistrează redirectul
-   `https://<your-server>/oidc/callback` pe acel client și permite scope-urile
-   `openid profile email`.
-4. Dacă grupurile tale se află sub altă revendicare decât `groups`, setează
-   numele din **Claim grupuri**; mapează grupurile la roluri dacă vrei
-   (SSO nu poate acorda niciodată rolul de proprietar).
-5. Dacă oamenii au deja conturi pe acest server, confirmă mai întâi adresele lor:
-   vezi [Cum se potrivesc autentificările cu conturile existente](#cum-se-potrivesc-autentificările-cu-conturile-existente).
-6. Alege politica de apartenență (**Adaugă utilizatorii în fiecare spațiu de lucru la prima
-   autentificare**, sau cere invitații per spațiu de lucru), activează **Folosește OpenID Connect pentru autentificare** și apasă **Salvează conexiunea**.
-7. Apasă **Testează conexiunea**. Verifică documentul de discovery al emitentului, tot ce se află înainte de ciclul dus-întors din browser.
-   Ca să verifici și înregistrarea clientului, folosește [verificatorul de mai jos](#verifică-ți-configurația-din-această-pagină).
-8. Fă o autentificare: ecranul de conectare web afișează **Autentifică-te cu OpenID Connect** sau deschide direct `https://<your-server>/oidc/login`.
-9. Opțional: ca SSO să fie singura cale de intrare, dezactivează **Permite asocierea manuală (coduri de invitație și chei de asociere)** din cardul **Asociere manuală**. Serverul refuză atât timp cât nu există nicio conexiune SSO activă.
-
-Browserele utilizatorilor trebuie să ajungă la server; emitentul nu îl apelează niciodată.
-[Provisionarea SCIM](/ro-RO/manual/ghiduri-practice/sso-scim/) este excepția.
-
-## Cum se potrivesc autentificările cu conturile existente
-
-O autentificare găsește un cont existent după identitatea SSO fixată, sau după o adresă de e-mail pe care atât furnizorul (`email_verified: true`), cât și contul o garantează. O adresă pe care cineva a scris-o în propriul profil sau la o invitație nu se potrivește cu nimic, așa că confirm-o mai întâi: deschide **Setări → Server → Persoane** și folosește **Confirmă e-mailul** la fiecare rând marcat **E-mail neconfirmat**. Altfel, fiecare dintre aceste persoane primește un al doilea cont la prima autentificare SSO sau este refuzată când **Provisionare utilizatori necunoscuți la prima autentificare** este dezactivat. Regulile complete sunt în [referința SSO](/ro-RO/manual/referinta/sso/#potrivirea-conturilor).
-
-Unii furnizori omit `email_verified`; Microsoft Entra ID o face implicit. Cu un astfel de furnizor, la prima autentificare nu se poate găsi niciodată un cont existent după e-mail. Fie lași prima autentificare să creeze contul, fie configurezi furnizorul să trimită `email_verified` și confirmi adresele.
-
-## Verifică-ți configurația din această pagină
-
-Verificatorul de mai jos rulează în browserul tău. Preia direct documentul
-de discovery al emitentului tău, așa că acest site nu îl vede niciodată, și
-aplică regulile serverului: un emitent https care corespunde documentului,
-endpoint-uri pe propria origine a emitentului, PKCE S256 și metoda de
-autentificare la token de care are nevoie tipul clientului tău. Cu un
-client ID și o adresă de server, poate deschide o autentificare de test
-care arată dacă clientul și URI-ul lui de redirect sunt înregistrate. Nu
-cere niciodată client secret-ul.
+1. Sub **OpenID Connect**, introdu **URL issuer**, **Client ID** și, opțional, **Client secret** (câmpul gol păstrează secretul salvat; omite-l pentru clienții PKCE publici).
+2. La furnizor, înregistrează redirectul `https://<your-server>/oidc/callback` cu scope-urile `openid profile email`.
+3. Opțional, setează **Claim grupuri** (implicit `groups`) și mapează grupurile la rolurile din spațiul de lucru (SSO nu poate acorda niciodată `owner`).
+4. Confirmă mai întâi adresele de e-mail ale utilizatorilor existenți (**Setări → Server → Persoane → Confirmă e-mailul**), ca aceștia să nu primească conturi duplicate (vezi [Potrivirea conturilor](#potrivirea-conturilor)).
+5. Alege politica de apartenență (**Adaugă utilizatorii în fiecare spațiu de lucru la prima autentificare**, sau cere invitații per spațiu de lucru), activează **Folosește OpenID Connect pentru autentificare**, apasă **Salvează conexiunea** și rulează **Testează conexiunea**.
+6. Testează o autentificare la `https://<your-server>/oidc/login`. Opțional, dezactivează **Permite asocierea manuală** din cardul **Asociere manuală** după ce SSO este activ.
 
 <SsoCheck kind="oidc" />
 
-## Depanare
+## Conectează SAML 2.0 (de ex. Okta)
 
-### O autentificare eșuează la schimbul de tokenuri
+1. Rămâi pe **SAML** sub **Setări → Server → Autentificare unică**.
+2. Lipește XML-ul complet `EntityDescriptor` al IdP-ului tău în **Metadate XML IdP** și dă clic pe **Testează conexiunea**.
+3. Dă clic pe **Copiază metadatele SP** și înregistrează-le la IdP-ul tău:
+   - **URL ACS:** `https://<your-server>/saml/acs`
+   - **Entity ID:** `https://<your-server>/saml` (fixează **SP entity ID** dacă utilizatorii accesează prin mai multe URL-uri)
+4. Alege politicile de apartenență și de provizionare, confirmă adresele de e-mail ale utilizatorilor existenți, activează **Folosește SAML pentru autentificare** și dă clic pe **Salvează conexiunea**.
+5. Testează într-o fereastră privată la `https://<your-server>/saml/login`.
 
-Jurnalul serverului numește eroarea furnizorului. `invalid_client` înseamnă aproape întotdeauna că clientul este confidențial și secretul lui lipsește sau este greșit: lipește-l în **Client secret (opțional)** sau fă clientul public la furnizor. Lăsarea câmpului gol la salvare păstrează secretul stocat.
+<SsoCheck kind="saml" />
 
-### Cineva a primit un al doilea cont după ce SSO a fost activat
+*(Ambele verificatoare rulează integral în browserul tău și nu văd niciodată secretele clientului.)*
 
-Adresa contului lor existent nu a fost confirmată, sau furnizorul nu a trimis `email_verified: true`. Contul nou este fixat de identitatea lor SSO, deci acesta este cel pe care îl folosesc autentificările lor de acum înainte. Confirmă adresele înainte ca următoarea persoană să se autentifice.
+## Potrivirea conturilor
 
-### „Acest cont este deja legat de o altă identitate SSO”
+O autentificare se potrivește cu un cont existent după identitatea SSO fixată sau după un e-mail verificat de **ambele** părți: IdP (`email_verified: true`) și Control Center (**Setări → Server → Persoane → Confirmă e-mailul**). Furnizorii precum Microsoft Entra ID nu includ implicit `email_verified` — configurează această opțiune sau lasă prima autentificare să creeze contul.
 
-Autentificarea a potrivit un cont după e-mailul lui verificat, dar contul este deja fixat de alt subiect sau alt emitent: un alt utilizator la furnizor, aceeași persoană sub un furnizor nou sau un cont creat de SCIM sub propriul identificator. Autentifică-te cu identitatea de care a fost legat contul prima dată.
+## Provisionează și dezactivează utilizatorii cu SCIM
+
+Folosește SCIM (Okta, Entra ID etc.) ca dezactivarea din IdP să revoce imediat accesul la Control Center. Necesită un URL de server HTTPS **accesibil public** (serverele doar prin releu nu pot primi push-uri SCIM).
+
+1. În cardul **Provisionare utilizatori (SCIM)**, copiază **Endpoint SCIM** (`https://<your-server>/scim/v2/Users`) și dă clic pe **Generează token** (se afișează o singură dată; regenerarea invalidează imediat pe cel vechi).
+2. Configurează IdP-ul cu `Authorization: Bearer <token>` și `userName` (e-mail) ca ID de utilizator. Omite `externalId`, dacă se poate (o nepotrivire a `externalId` declanșează *„Acest cont este deja legat de o altă identitate SSO”*; dacă este inevitabil, dezactivează crearea utilizatorilor din IdP și lasă SSO să creeze conturile la prima autentificare).
+3. Trimite un utilizator de test și verifică autentificarea lui SSO înainte de lansare.
+
+**Dezactivarea (`active: false` / `DELETE`):** refuză dacă utilizatorul deține un spațiu de lucru (transferă mai întâi proprietatea); altfel revocă toate sesiunile de dispozitiv în câteva secunde, elimină toate apartenențele la spațiile de lucru și dezactivează contul. Reactivarea restabilește doar autentificarea, nu și apartenențele. *(Push-ul de grupuri returnează `501`; maparea grupurilor rulează la autentificare.)*
 
 ## Ghiduri conexe
 
-- [Autentifică-ți echipa cu SSO](/ro-RO/manual/tutoriale/sso/)
-- [Provisionă utilizatori cu SCIM](/ro-RO/manual/ghiduri-practice/sso-scim/)
+- [Membri și accesul la spațiul de lucru](/ro-RO/manual/ghiduri-practice/gestioneaza-membrii/)
+- [Autogazduiește un server și workerii de flotă](/ro-RO/manual/ghiduri-practice/ruleaza-server-headless/)
 
 ## Concepte conexe
 
-- [Autentificare unică](/ro-RO/manual/concepte/autentificare-unica/)
-- [Referința configurării SSO](/ro-RO/manual/referinta/sso/)
+- [Permisiuni, roluri și SSO](/ro-RO/manual/concepte/autorizare/)
+- [Referința pentru sandbox, SSO și punțile de chat](/ro-RO/manual/referinta/backend-uri-sandbox/#configurarea-sso)

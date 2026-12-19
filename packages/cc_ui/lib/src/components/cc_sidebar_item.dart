@@ -36,6 +36,7 @@ class CcSidebarItem extends StatelessWidget implements CcFluidHoverTarget {
     this.badgeBesideLabel = false,
     this.collapsed = false,
     this.extent = kCcSidebarItemExtent,
+    this.semanticExpanded,
   });
 
   /// The leading nav icon (an [IconData] from the bundled icon font —
@@ -57,6 +58,10 @@ class CcSidebarItem extends StatelessWidget implements CcFluidHoverTarget {
 
   /// Tap handler. When null the row is non-interactive.
   final VoidCallback? onPressed;
+
+  /// Open or closed, for assistive technology, when the row discloses the
+  /// rows under it (a folder). Null for a row that discloses nothing.
+  final bool? semanticExpanded;
 
   /// Optional trailing badge (e.g. a count). Collapses to a dot in rail mode.
   final Widget? badge;
@@ -325,6 +330,7 @@ class CcSidebarItem extends StatelessWidget implements CcFluidHoverTarget {
         // The expanded row's visible label names it; the rail has none.
         semanticLabel: collapsed ? label : null,
         semanticSelected: selected ? true : null,
+        semanticExpanded: semanticExpanded,
         // The brand focus ring would vanish against the selected row's solid
         // brand fill, so on that row the ring is `accentOn` like its ink.
         focusRingColor: selected ? t.accentOn : null,

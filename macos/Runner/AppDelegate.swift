@@ -334,6 +334,20 @@ class AppDelegate: FlutterAppDelegate {
         // The app's own two-finger history swipe follows it
         // (lib/shared/widgets/swipe_between_pages_setting.dart).
         result(NSEvent.isSwipeTrackingFromScrollEventsEnabled)
+      case "pasteAccess":
+        // Dictate anywhere types into the app in front, which macOS allows
+        // only with the Accessibility permission
+        // (lib/app/tray/native_system_dictation_host.dart).
+        result(AXIsProcessTrusted())
+      case "requestPasteAccess":
+        let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+        _ = AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary)
+        result(nil)
+      case "pasteText":
+        let args = call.arguments as? [String: Any]
+        let text = args?["text"] as? String ?? ""
+        let restoreAfterMs = args?["restoreAfterMs"] as? Int ?? 700
+        result(SystemPaste.paste(text, restoreAfterMs: restoreAfterMs))
       default:
         result(FlutterMethodNotImplemented)
       }

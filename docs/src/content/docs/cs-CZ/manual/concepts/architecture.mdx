@@ -1,41 +1,50 @@
 ---
-title: Architektura
-description: Jak je Control Center postaveno, kde jsou tvoje data a přihlašovací údaje a co opouští server.
-dateModified: 2026-09-19
+title: Architektura a nasazení
+description: Jeden server bez grafického rozhraní pohání tenké desktopové, webové a telefonní klienty — kde žijí vaše data, co opouští hostitele a způsoby nasazení.
 slug: cs-CZ/prirucka/koncepty/architektura
-sourceHash: 05d79f200da9688bef36b7755d1a2fe6b7a293c6
+sourceHash: 356f90c883cc25489ad613d550dbfd8b9aa94c76
 ---
 
-## Jeden server, tenké klienty
+Control Center se skládá z jednoho bezhlavého serveru (**`cc_server`**) a tenkých klientů, kteří zobrazují jeho stav a přeposílají akce. Když zavřete všechny klienty, agenti, pipeline a plány běží dál.
 
-Control Center je jeden bezhlavý server, `cc_server`, a klienti, kteří ho zobrazují. Server drží každou databázi, spouští každého agenta, pipeline a plán a uskutečňuje každé volání do GitHubu, Linearu, Google a poskytovatelů modelů. Desktopová aplikace, webová aplikace a telefon jen zobrazují stav serveru a předávají to, co uděláš. Zavři všechny klienty a práce pokračuje; otevřeš jiného a uvidíš stejný stav. [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/) popisuje způsoby, jak ho spustit.
+## Kde žijí vaše data a přihlašovací údaje
 
-## Tvoje data
+- **Databáze pro celý server (`global.db`):** lidé, spárovaná zařízení a seznam pracovních prostorů.
+- **Databáze jednotlivých pracovních prostorů (`<id>/workspace.db`):** agenti, repozitáře, prostory, tickety, dokumenty, paměť, pipeline, logy a oprávnění — zálohují se, exportují nebo mažou jako jeden celek.
+- **Přihlašovací údaje uložené na serveru:** přístupy ke GitHubu, GitLabu, Bitbucketu, Linearu, Google a poskytovatelům modelů zůstávají na serveru (klienti ukládají jen své vlastní párovací údaje zařízení).
+- **Žádný implicitní pracovní prostor:** každý požadavek uvádí svůj `workspace_id` a na místě ověřuje členství.
 
-Server drží malou databázi pro celý server (lidé, spárovaná zařízení, seznam pracovních prostorů) a jednu databázi pro každý [pracovní prostor](/cs-CZ/prirucka/koncepty/pracovni-prostory/), ve vlastní složce spolu s jeho pracovními kopiemi a soubory, takže se pracovní prostor zálohuje, exportuje nebo smaže jako celek.
+## Desktop, web a telefon
 
-Žádná relace nemá „aktuální pracovní prostor“: každý požadavek pojmenuje pracovní prostor, pro který je, a server při každém zkontroluje tvoje členství a roli v něm. Dvě osoby nebo dvě tvoje vlastní zařízení mohou na stejném serveru pracovat současně v různých pracovních prostorech.
+| Klient | Role | Hostuje server? |
+| --- | --- | :---: |
+| **Desktopová aplikace** (macOS, Windows, Linux) | Plná aplikace a oznámení operačního systému, plovoucí štítek fokusu, objevování v LAN, čtečka v aplikaci (macOS/Windows), nahrávání událostí z kalendáře | Volitelně (**Spustit v této aplikaci**) |
+| **Webová aplikace** ([app.usectrl.dev](https://app.usectrl.dev) nebo vlastní hosting) | Stejné UI v prohlížeči (nahrává schůzky přes mikrofon + sdílenou kartu nebo obrazovku se zvukem) | Ne |
+| **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) nebo vlastní hosting) | Instalovatelná aplikace pro telefon: doručená pošta, schvalování, chat, tickety, PR, plány a cíle (bez terminálů, editorů a stanic) | Ne |
+| **Klienti MCP** | Editory a CLI volající `/mcp` a `/sse` | Ne |
+| **Pracovní uzly flotily** (`cc_worker`) | Bezstavové vykonavatele, kteří si pronajímají úlohy (bez sandboxu; běžné běhy agentů zůstávají na `cc_server`) | Ne |
 
-Změny dorazí do každého připojeného klienta hned, jak nastanou. Když dva lidé upravují stejné pole, vyhraje poslední zápis, který server přijme. Kdo je online a kde je, se zobrazuje živě, ale nikdy se neukládá.
+### Způsoby nasazení
 
-## Tvoje přihlašovací údaje
-
-Tvoje přihlášení ke GitHubu, GitLabu, Bitbucketu, Linearu a Googlu jsou uložena na serveru pod tvým účtem, takže je sdílí každé tvoje zařízení a žádný jiný člen je nemůže číst. Uloženy jsou tam i klíče a přihlášení k poskytovatelům modelů. Klient si ukládá jen vlastní přihlašovací údaje zařízení pro každý server, ke kterému se připojuje.
-
-## Běhy agentů
-
-Agenti běží na stroji serveru, uvnitř sandboxu operačního systému, kde nějaký existuje. Každá konverzace pracuje ve vlastní kopii repozitářů pracovního prostoru, takže agenti se nikdy nedotknou tvojí pracovní kopie ani kopií ostatních. Každá akce agenta prochází [ochrannými pravidly](/cs-CZ/prirucka/koncepty/guardraily/) pracovního prostoru. Viz [Sandbox a bezpečnost](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/).
+- **Na vašem počítači:** zvolte **Spustit v této aplikaci** (spustí `cc_server` na loopbacku; zastaví se, když aplikaci ukončíte).
+- **Server běžící nepřetržitě:** spusťte `cc_server` na domácím serveru, VM nebo Docker hostiteli, aby práce běžela 24/7 a spoluhráči ji sdíleli (mimo loopback vyžaduje `wss://` s důvěryhodným TLS).
+- **Obojí:** desktopy si udržují seznam serverů v **Nastavení → Server → Připojení a stav** a přepínají se za běhu bez restartu.
 
 ## Co opouští server
 
-- Volání na hostingy kódu, trackery, kalendáře a poskytovatele modelů, které připojíte.
-- Přihlášení přes [Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/), pokud server místo vlastních aplikací poskytovatelů používá Connect.
-- Šifrovaný provoz přes relay, když telefon nemůže dosáhnout serveru přímo. Relay ho nemůže číst.
-- Stahování, která si server pořizuje sám: modely pro zařízení, editor kódu, ceny modelů, poznámky k vydání a tvoje zdroje zpráv.
-- [Analytika používání](/cs-CZ/prirucka/referencni-prirucka/analytika-pouzivani/), jen pokud ji vlastník serveru zapne.
+- Volání API na hostingy kódu, trackery, kalendáře a poskytovatele modelů, které nastavíte.
+- Přihlášení přes [Control Center Connect](/cs-CZ/prirucka/referencni-prirucka/connect/) (pokud je zapnutý místo vlastních aplikací).
+- Šifrovaný provoz přes relé end-to-end, když se telefon nemůže připojit přímo.
+- Stahování, která si server pořizuje sám: lokální modely ML, prostředky editoru kódu, ceny modelů, poznámky k vydání a vaše zpravodajské kanály RSS.
+- Dobrovolná [analytika používání](/cs-CZ/prirucka/referencni-prirucka/analytika-pouzivani/) (vypnutá, dokud ji vlastník serveru nezapne).
+
+## Související návody
+
+- [Instalace](/cs-CZ/prirucka/instalace/)
+- [Provozujte vlastní server a pracovní uzly flotily](/cs-CZ/prirucka/navody/spusteni-headless-serveru/)
+- [Telefonní aplikace a párování zařízení](/cs-CZ/prirucka/navody/parovani-zarizeni/)
 
 ## Související koncepty
 
-- [Nasazení a klienti](/cs-CZ/prirucka/koncepty/nasazeni/): klienti a kde každá část běží
-- [Pracovní prostory a izolace](/cs-CZ/prirucka/koncepty/pracovni-prostory/): jak se vynucuje izolace
-- [Životní cyklus odeslání agenta](/cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani/): co se stane, když agentovi napíšete zprávu
+- [Pracovní prostory a společná práce](/cs-CZ/prirucka/koncepty/pracovni-prostory/)
+- [Mobil, chatové mosty a vzdálený přístup](/cs-CZ/prirucka/koncepty/vzdalene-ovladani/)

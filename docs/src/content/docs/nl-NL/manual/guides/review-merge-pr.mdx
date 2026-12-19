@@ -1,106 +1,78 @@
 ---
-title: Een PR reviewen en mergen
-description: Open de PR-werkbank, lees de diff, laat inline reacties achter, dien een review in en merge.
+title: Pull requests reviewen en mergen
+description: Bekijk diffs, beheer PR-stacks, dien reviews in, laat AI-codereviews draaien, praat met @usectrl op GitHub en merge.
 slug: nl-NL/handleiding/gidsen/pr-reviewen-en-mergen
-sourceHash: ca15de29c04fdccab21d31821314be8ae4d1fe31
+sourceHash: 95d5d8f527b19db77df0fbcdab6627d9c783be31
 ---
 
-## De PR-werkbank openen
+Open **Pull requests** in de zijbalk om open PR's van GitHub, GitLab en Bitbucket in één werkbank te bekijken, te reviewen en te mergen. Je ziet alleen PR's die je eigen forge-account kan lezen.
 
-1. Ga in de zijbalk naar **Pull requests**
-2. Selecteer een PR in de lijst
+Selecteer meerdere PR-rijen om in bulk **Sluiten**, **Toewijzen aan…**, **Review vragen…** of (GitHub) **Stack maken** voor geketende branches uit te voeren.
 
-De lijst groepeert openstaande pull requests per repository: kies er één in de rail links, en beperk de lijst met de filterknop en **Weergaveopties**.
+## De diff lezen en een review indienen
 
-Om meerdere pull requests tegelijk te behandelen, vink je hun rijen aan (het vakje in de kolomkop van een repository vinkt ze allemaal aan) en kies je een actie in de balk die verschijnt: **Sluiten**, **Toewijzen aan…** of **Review vragen…**. Op GitHub groepeert **Stack maken** twee of meer pull requests van één repository waarvan de branches op elkaar aansluiten, elk gebaseerd op de vorige.
+Open een PR en schakel naar het tabblad **Diff**:
 
-Je ziet een pull request alleen wanneer je eigen forge-aanmelding de repository ervan kan lezen; zie [Code volgt de forge](/nl-NL/handleiding/concepten/autorisatie/#code-volgt-de-codehost).
+- `j` / `k` gaan tussen bestanden, `c` klapt in of uit, `t` zet de focus op de bestandsboom, `v` markeert een bestand als bekeken en gaat door, en `Cmd/Ctrl+F` zoekt in de hele diff.
+- Op GitHub markeert een schildje de bestanden waarvan je code-eigenaar bent via `CODEOWNERS` (filter op **Alleen bestanden waarvan ik code-eigenaar ben**).
+- **Inline-reacties:** klik op de regelgoot (of op `+` op een bestandskop). Op GitHub en GitLab kies je **Losse reactie toevoegen** (wordt meteen geplaatst) of **Review starten** / **Aan review toevoegen** (wordt gebundeld tot je indient). Bitbucket plaatst meteen.
+- **Een review indienen:** klik in de rail op **Review** (verborgen bij je eigen of gesloten PR's), schrijf eventueel een samenvatting en klik op **Wijzigingen aanvragen**, **Reactie** of **Goedkeuren**. Om zonder tekst goed te keuren, klik je op **Goedkeuren** bij je eigen rij onder **Reviewers**. Indienen is onomkeerbaar.
 
-### Een PR openen vanuit de stack van een ruimte
+## Samenvoegen en falende checks afhandelen
 
-Het paneel **Broncodebeheer** van een space toont zijn gekoppelde en op branch overeenkomende PR's onder **Pull requests**, gegroepeerd per repository. Wanneer de basisbranch van een PR de head-branch van de vorige PR is, verschijnen ze in een uitklapbare stack, genummerd vanaf de onderste PR (1) naar de top. **Stapel publiceren** verschijnt daar wanneer ten minste één onderdeel nog geen PR heeft.
+Klik in de rail op **Merge** (vereist schrijfrechten op een open, niet-concept-PR), kies **squash**, **merge commit** of **rebase** (op Bitbucket wordt rebase omgezet naar fast-forward), bewerk het commitbericht, bekijk eventuele waarschuwingen en bevestig. Samenvoegen kan niet ongedaan worden gemaakt.
 
-Om zelf een stapel te bouwen, commit je het huidige deel, open je het branchmenu op de kop van de repository in **Broncodebeheer** en kies je **Volgend deel starten**. De nieuwe branch begint bij je laatste commit, en latere commits komen alleen daarop terecht. Hetzelfde menu toont de delen onder **Stapel** om tussen te wisselen; commit of verwerp eerst je wijzigingen. **Stapel publiceren**, onder de `+` van **Pull requests**, pusht elk deel en opent voor elk deel zonder pull request een concept-pull request, elk gebaseerd op het deel eronder.
+- **Conflicten:** de knop heet **Conflicten oplossen** en biedt **AI de conflicten laten oplossen** aan.
+- **Branchregels:** **Negeren en samenvoegen** verschijnt wanneer regels niet zijn gehaald (de forge bepaalt of je mag negeren).
+- **Falende checks:** **Opnieuw uitvoeren** probeert mislukte GitHub Actions-jobs opnieuw (vereist Actions-schrijfrechten op de GitHub-app); **Alles oplossen met agent** stelt een prompt op in de chat van de PR.
 
-In de header van de PR opent de stapelbadge (een lagenpictogram met het aantal pull requests in de stack) **Gestapelde pull requests**, een kiezer van de gepubliceerde onderdelen van de stack, onderste eerst.
+## PR's openen en stacks bouwen
 
-### Commit en push vanuit Broncodebeheer
+- **Nieuwe PR:** klik op **Nieuwe PR** in de PR-lijst (of op **+** → **Pull request aanmaken** in het paneel **Broncodebeheer** van een ruimte).
+- **Stacks:** in het paneel **Broncodebeheer** van een ruimte commit je deel 1, open je het branchmenu en kies je **Volgend deel starten**. Elke nieuwe branch bouwt voort op de vorige commit. Wissel van deel onder **Stapel** (commit of verwerp wijzigingen eerst). **Stapel publiceren** pusht elk deel en opent geketende concept-PR's.
+- **Commits en sync:** commits die vanuit Broncodebeheer worden gemaakt, zijn van jou (ondertekend als je een sleutel instelde onder **Instellingen → Jij → Commits**) en slaan lokale Git-hooks over. **Nieuwste PR-commits ophalen** werkt de review-worktree bij als die schoon is.
 
-Jij bent de auteur van de commits, en ze zijn ondertekend als je een ondertekeningssleutel instelt in **Instellingen → Jij → Commits** (zie [Commit-credit en ondertekening instellen](/nl-NL/handleiding/gidsen/github-integratie/#commit-vermelding-en-ondertekening-instellen)).
+## AI-ondersteunde review
 
-Commits die je hier maakt, slaan de Git-hooks van de repository over; voer je controles zelf uit of in CI.
+Open het PR-menu in de titelbalk, kies **Ask AI** en kies **Licht**, **Gebalanceerd** of **Grondig** (het standaardniveau van de werkruimte staat onder **Instellingen → Werkruimte → Algemeen → Werkruimtebeleid**). Control Center draait de pipeline `pr_review` en opent het tabblad **Review**.
 
-Het wijzigen van de code vereist de [schrijfgrant](/nl-NL/handleiding/concepten/autorisatie/#code-wijzigen-vereist-de-schrijfgrant) op de repository: bestanden opslaan of terugzetten in de editor, **Nieuwste PR-commits ophalen**, committen en pushen, een branch publiceren, en de stackacties die een deel afsnijden, uitchecken of publiceren. Met alleen lees- of reviewtoegang zie je de bestanden en diffs, en antwoorden die acties met "Je kunt deze repository lezen maar niet wijzigen. Een werkruimtebeheerder kan schrijftoegang toekennen."
+- **Oordeel:** **Ship**, **Hold** of **Block**, berekend uit gestructureerde bevindingen (zie [AI-review van pull requests](/nl-NL/handleiding/concepten/ai-review/)). Verschillen tussen reviewers verschijnen bovenaan; lees die eerst.
+- **Acties op bevindingen:** **Stuur *n* bevindingen naar agent** stelt een fixprompt op de PR-branch op; **Reageer op *n* geselecteerde** plaatst inline-reacties zonder oordeel.
+- **Verouderd:** na nieuwe commits klik je op **Opnieuw reviewen** om alleen de nieuwe wijzigingen te controleren.
+- **Publiceren naar GitHub:** klik op **Publiceren naar GitHub** om één bot-review te plaatsen (**Ship** keurt goed, **Block** vraagt bij kritieke bevindingen wijzigingen aan, de andere reageren).
 
-**Nieuwste PR-commits ophalen** brengt de review-worktree bij naar de nieuwste commits van de pull request. Commit of verwijder eerst je wijzigingen: een worktree met niet-gecommitte wijzigingen wordt niet gesynchroniseerd.
+### Aangepaste reviewers aanroepen of automatiseren op nieuwe PR's
 
-### Een nieuwe pull request openen
+- **MCP-tool:** roep `dispatch_reviewers(space_id, workspace_id, reviewers: [{ role, scope?, prompt_override? }], concurrency?)` aan binnen een reviewruimte. De standaardconcurrency komt van **Reviewers parallel** (`3`) onder **Instellingen → Werkruimte → Algemeen**.
+- **Pipelinestap:** verbind **Reviewer (prompt)**-knooppunten parallel met een **Consolidate (join)**-knooppunt.
+- **Automatisch starten:** sleep **Externe PR geopend** naar `pr_review` (gebruik **PR gepubliceerd** *niet* voor `pr_review`, want dat mist `repo_full_name` en `pr_number`).
 
-**Nieuwe PR** in de lijst met pull requests, of **Pull request aanmaken** onder de `+` naast **Pull requests** in het paneel **Broncodebeheer** van een space, opent een formulier. Kies de basis- en vergelijkbranch, schrijf een titel en beschrijving, en klik op **Pull request aanmaken** of **Als concept aanmaken**. Vanuit een space vergelijkt het de branch van de space; publiceer de branch eerst als de forge hem nog niet kent. Broncodebeheer biedt dit alleen aan voor een repository op een forge waarvan de branch wijzigingen of commits voor op zijn basis heeft en nog geen pull request heeft.
+## Met `@usectrl` praten vanuit GitHub-PR's
 
-## De diff lezen
+Met de GitHub-app op de repo geïnstalleerd en je GitHub-account verbonden (schrijfrol en pushrechten vereist; anderen worden stilzwijgend genegeerd) kun je Control Center rechtstreeks vanuit een PR-gesprek aansturen, zonder webhook:
 
-Open het tabblad **Diff** om de hele diff van de PR in één keer te zien, met een
-bestandsboom om tussen bestanden te springen.
+- Voeg het label **`ai-review`** één keer per PR toe om een review te starten (👀-reactie, geen opmerking).
+- Reageer rechtstreeks in een inline-thread van de bot (geen `@mention` nodig voor vragen).
+- Plaats een reactie met een commando:
 
-- Druk op `j` / `k` om tussen bestanden te stappen, op `c` om het bestand met
-  focus in of uit te klappen, op `t` om de zijbalk terug te zetten op de
-  bestandsboom en op `⌘F` om de hele diff te doorzoeken (`Enter` / `Shift+Enter`
-  lopen door de treffers).
-- Druk op `v` om het gefocuste bestand als bekeken te markeren, en de cursor gaat naar het volgende bestand.
-- Op GitHub markeert een schildje de bestanden waarvan je code-eigenaar bent via de `CODEOWNERS` van de repository, op je login of via een van je teams. Het filtermenu van de bestandsboom beperkt het tot **Alleen bestanden waarvan ik code-eigenaar ben**.
-
-## Inline reacties achterlaten
-
-1. Tik op de kantlijn van een coderegel om een composer te openen die aan die
-   regel verankerd is, of gebruik de `+`-knop op een bestandskop voor een reactie
-   op bestandsniveau
-2. Schrijf je feedback in Markdown
-3. Verzend
-
-Op GitHub en GitLab biedt de composer twee verzendopties: **Losse reactie toevoegen** plaatst de reactie meteen, en **Review starten** / **Aan review toevoegen** zet hem op een openstaande review die pas uitgaat bij **Goedkeuren**, **Wijzigingen aanvragen** of **Reactie**. Bitbucket kent geen batchen van openstaande reviews, dus daar wordt elke inzending meteen geplaatst.
-
-Om als geheel op de PR te reageren, gebruik je het veld **Reactie achterlaten…** onder de tijdlijn van Overzicht.
-
-## Een review indienen
-
-1. Druk op **Review** in de PR-rail (die is verborgen bij je eigen PR's en bij een gesloten of samengevoegde PR)
-2. Schrijf de hoofdtekst van de review
-3. Druk op **Wijzigingen aanvragen**, **Reactie** of **Goedkeuren**
-
-Om zonder tekst goed te keuren, gebruik je **Goedkeuren** op je eigen rij onder **Reviewers**.
-
-:::caution[Indienen is onomkeerbaar]
-Een ingediende review wordt naar de forge gepubliceerd. Vanuit Control Center is er geen manier om een inzending in te trekken.
-:::
-
-## Mergen
-
-De knop **Merge** verschijnt wanneer je schrijftoegang hebt en de PR open is en geen concept. Hij luidt **Conflicten oplossen** wanneer de branch conflicteert met zijn basis, en **Negeren en samenvoegen** wanneer de PR niet voldoet aan de regels van zijn branch; de forge bepaalt of je account die regels mag negeren.
-
-1. Druk op **Merge** om het mergepaneel te openen
-2. Kies een mergemethode: **squash**, **merge commit** of **rebase** (squash is de
-   standaard). Bitbucket heeft geen echte rebase-merge, dus rebase wordt
-   toegewezen aan zijn fast-forwardstrategie en mislukt op een uiteengelopen
-   branch
-3. Bewerk bij squash en merge commit de vooraf ingevulde titel en beschrijving van de commit.
-4. Lees de waarschuwingen, zoals falende controles of openstaande reviews. Ze houden je niet tegen.
-5. Druk op de mergeknop in het paneel om te bevestigen
-
-Samenvoegen is onomkeerbaar en kan niet ongedaan worden gemaakt.
-
-Wanneer de branch conflicteert, toont het zwevende paneel in plaats daarvan de conflicterende bestanden, en **AI de conflicten laten oplossen** geeft ze aan een agent in de chat van de PR.
-
-## Acties op falende controles
-
-**Opnieuw uitvoeren** start een mislukte of geannuleerde GitHub Actions-job van de laatste commit opnieuw; daarvoor heb je schrijftoegang tot de repository nodig en een GitHub-app met lees- en schrijfrechten voor Actions. **Alles oplossen met agent** zet een prompt over elke mislukte controle in het invoerveld van de pull request, zodat jij die kunt versturen.
-
-## De PR aan reviewer-agenten overdragen
-
-**Ask AI** in het menu van de PR start een AI-review van een open PR op het reviewniveau dat je kiest. Zie [AI-review gebruiken](/nl-NL/handleiding/gidsen/ai-review/) voor wat de review doet en hoe je de bevindingen publiceert.
+| Reactie | Actie |
+| --- | --- |
+| `@usectrl review` | Incrementele review van nieuwe commits (of volledige review als er nog geen is) |
+| `@usectrl full review` | Beoordeel de hele PR |
+| `@usectrl remember <rule>` | Slaat een reviewregel voor de repository op (`remember src/api/**: <rule>` beperkt die tot een pad) |
+| `@usectrl ignore [reason]` / `dismiss` | Negeer een bevinding in haar thread (👎 op de reactie negeert die ook) |
+| `@usectrl resolve` | Markeert een bevinding als opgelost in de thread |
+| `@usectrl summary` | Herschrijft de samenvattingsopmerking van de PR |
+| `@usectrl fix <what>` | Vraagt de agent om een minimale oplossing voor te stellen |
+| `@usectrl <question>` | Stel een vraag; die wordt beantwoord in de reviewruimte van de PR en teruggeplaatst |
 
 ## Gerelateerde gidsen
 
-- [AI-gestuurde review gebruiken](/nl-NL/handleiding/gidsen/ai-review/)
-- [Reviewer-agenten starten](/nl-NL/handleiding/gidsen/reviewers-starten/)
-- [Een codehost verbinden](/nl-NL/handleiding/gidsen/codehost-verbinden/)
+- [GitHub, GitLab en Bitbucket](/nl-NL/handleiding/gidsen/codehost-verbinden/)
+- [Postvak, meldingen en nieuwsfeed](/nl-NL/handleiding/gidsen/postvak-in-trieren/)
+- [Pipelines en triggers](/nl-NL/handleiding/gidsen/pipeline-maken/)
+
+## Gerelateerde concepten
+
+- [AI-review van pull requests](/nl-NL/handleiding/concepten/ai-review/)
+- [Rechten, rollen en SSO](/nl-NL/handleiding/concepten/autorisatie/)

@@ -13,7 +13,10 @@ import 'package:control_center/app/tray/main_window_visibility.dart';
 import 'package:control_center/app/window_chrome.dart';
 import 'package:control_center/app/window_placement.dart';
 import 'package:control_center/core/observability/sentry_bootstrap.dart';
+import 'package:control_center/features/desktop_app/presentation/dictation/global_dictation_window.dart';
 import 'package:control_center/features/desktop_app/presentation/tray/tray_presenter.dart';
+import 'package:control_center/features/desktop_app/providers/global_dictation_controller.dart';
+import 'package:control_center/features/desktop_app/providers/global_dictation_hotkey.dart';
 import 'package:control_center/features/focus_mode/presentation/screens/focus_pill_window.dart';
 import 'package:control_center/features/focus_mode/providers/focus_mode_providers.dart';
 import 'package:control_center/features/meetings/presentation/notifiers/meeting_toolbar_controller.dart';
@@ -23,6 +26,7 @@ import 'package:control_center/features/soundscape/presentation/screens/soundsca
 import 'package:control_center/shared/widgets/foreground_ticker_gate.dart';
 import 'package:control_center/shared/widgets/media_proxy_scope.dart';
 import 'package:control_center/shared/widgets/window_caption_buttons.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/src/widgets/_window.dart'
     show Window, WindowController, WindowControllerDelegate;
 import 'package:flutter/src/widgets/_window_macos.dart'
@@ -145,6 +149,18 @@ class _SessionHudWindows extends ConsumerWidget {
     );
     final toolbarOpen = ref.watch(meetingToolbarControllerProvider);
     final soundscapeOpen = ref.watch(soundscapeMiniPlayerControllerProvider);
+    // Watched here so the system-wide shortcut is held for the whole session,
+    // settings page open or not.
+    ref.watch(globalDictationHotkeyProvider);
+    final dictationOpen = ref.watch(
+      globalDictationControllerProvider.select((s) => s.visible),
+    );
+    // The shortcut may arrive while the main window is hidden, when frames
+    // are off and the rebuild that adds the window would never run.
+    ref.listen(
+      globalDictationControllerProvider.select((s) => s.visible),
+      (_, _) => _requestFrame(),
+    );
     // The presenter owns the tray icon for this session and adds the tray
     // panel to these views while it is open.
     return TrayPresenter(
@@ -152,8 +168,18 @@ class _SessionHudWindows extends ConsumerWidget {
         if (focusCompact) const FocusPillWindow(),
         if (toolbarOpen) const MeetingToolbarWindow(),
         if (soundscapeOpen) const SoundscapeMiniPlayerWindow(),
+        if (dictationOpen) const GlobalDictationWindow(),
       ],
     );
+  }
+}
+
+void _requestFrame() {
+  final binding = SchedulerBinding.instance;
+  if (binding.framesEnabled) {
+    binding.ensureVisualUpdate();
+  } else {
+    binding.scheduleForcedFrame();
   }
 }
 

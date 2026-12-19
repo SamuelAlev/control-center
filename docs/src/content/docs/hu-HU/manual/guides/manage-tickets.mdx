@@ -1,105 +1,62 @@
 ---
-title: Jegyek létrehozása és kezelése
-description: Hozzon létre jegyeket, mozgassa őket az életciklusukon keresztül, lássa el őket címkékkel és hivatkozásokkal, és rögzítse, ki miért felel.
+title: Jegyek és projektek
+description: Jegyek létrehozása és nyomon követése, projektekbe csoportosítása, felelősök kijelölése, valamint a munka delegálása ügynököknek.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-kezelese
-sourceHash: 8ed2d00d282b263dcff22f4f7012f9a40ed64460
+sourceHash: 36f002ac3a2e139bc2dd753ddc4638f1e842738e
 ---
 
-A jegyek a munkaterület jegykezelő szolgáltatójában jönnek létre: alapértelmezés szerint a **Helyi**, vagy a Linear (lásd: [Linear-integráció beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/linear-integracio/)).
+A jegyek a munkaterület jegykezelő szolgáltatásában jönnek létre, alapértelmezés szerint a **Helyi** szolgáltatóban, vagy a Linearban (lásd: [Linear és külső követők](/hu-HU/kezikonyv/gyakorlati-utmutatok/linear-integracio/)). A **Projektek** helyben csoportosítják a jegyeket egy közös cél köré.
 
 ## Jegy létrehozása
 
-### A felületen
+- **Az alkalmazásban:** nyissa meg a **Jegyek** menüpontot az oldalsávon, kattintson az **Új jegy** gombra, adja meg a **Cím** mezőt (kötelező), majd opcionálisan a markdown formátumú **Leírás**, az **Állapot** (`To do` vagy `Backlog`), a **Prioritás**, a **Hozzárendelt** (személy, ügynök vagy csapat) és a **Projekt** mezőt, végül kattintson a **Létrehozás** gombra. A gyors rögzítéshez kapcsolja be a **Továbbiak létrehozása** opciót.
+- **Ügynöktől:** kérje egy térben (például: *„Hozz létre jegyet a lassú kapcsolatokon fellépő bejelentkezési időtúllépés javítására”*). Az ügynök meghívja a `create_ticket` eszközt, és jóváhagyást kér.
 
-1. Kattintson a munkaterület oldalsávjában a **Jegyek** elemre.
-2. Nyomja meg az **Új jegy** gombot.
-3. Töltse ki:
-   - **Cím** — rövid összefoglaló. Ez az egyetlen kötelező mező.
-   - **Leírás** — markdown, formázási eszköztárral.
-   - **Állapot** — **Teendő** (az alapértelmezett) vagy **Backlog**.
-   - **Prioritás** — nincs, sürgős, magas, közepes vagy alacsony.
-   - **Hozzárendelt** — Ön vagy a munkaterület bármely ügynöke.
-   - **Projekt** — opcionális csoportosítás.
-4. Nyomja meg a **Létrehozás** gombot, vagy előbb kapcsolja be a **Továbbiak létrehozása**
-   lehetőséget, hogy a párbeszédablak a gyors rögzítéshez nyitva maradjon.
+## Jegyek frissítése, címkézése, összekapcsolása és törlése
 
-### Ügynökkel
+- **Állapot:** módosítsa a tulajdonságsávban, a jobb kattintás menüben vagy a több elemet kijelölő lebegő sávban. A **Kész** vagy **Megszakítva** jegyek bármikor újranyithatók. (A **Sikertelen** állapotot csak az ügynökök állítják be; lásd: [Ügynökkonfiguráció és a jegy életciklusa](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/#jegy-életciklus).)
+- **Címkék:** jelöljön ki egy vagy több sort a jegylistában lévő jelölőnégyzetekkel, nyissa meg a lebegő sávban a **Címkék** elemet, és válasszon egy címkét (vagy a **Címkék törlése** lehetőséget). Az ügynökök új címkéket is létrehozhatnak.
+- **Kapcsolatok:** a jegy **Kapcsolatok** kártyáján (vagy a jobb kattintás menü **Kapcsolás** pontjában) adhatja hozzá: **Alissue-ja…**, **Szülője…**, **Blokkolja…**, **Blokkol…**, **Kapcsolódik…** vagy **Duplikátuma…**.
+- **Pull requestek:** a nyitott PR-okat az **Összekapcsolt pull requestek** kártyáról kapcsolhatja hozzá.
+- **Közreműködők:** az érintett ügynököket a **Közreműködő hozzáadása** menüpontból adhatja hozzá (ez csak a részvételt rögzíti, hozzáférést nem ad).
+- **Törlés:** használja a **Jegy törlése** műveletet a tulajdonságsávban, a jobb kattintás menüben vagy a lebegő sávban.
 
-Kérjen meg egy ügynököt egy térben:
-
-> Hozz létre egy jegyet a lassú kapcsolatokon fellépő bejelentkezési időtúllépés javítására.
-
-A `create_ticket` eszközt hívja, amely a futtatás előtt jóváhagyást kér.
-
-## Jegy állapotának frissítése
-
-Módosítsa a jegy tulajdonságsávjában lévő **Állapot** sorában, a jegy jobb klikkes menüjének **Állapot** almenüjében, vagy több jegy kijelölése után a lebegő sávon lévő **Állapot** jelvényen.
-
-A jegyet bármelyik állapotba áthelyezheti, amelyet a választó felsorol, beleértve a **Kész** vagy **Megszakítva** állapotú jegy újranyitását is. A **Sikertelen** állapotot csak az ügynökök állíthatják be. Az ügynökökre a [Jegyek életciklusa](/hu-HU/kezikonyv/referencia/jegyeletciklus/) hivatkozásban leírt életciklus vonatkozik.
-
-Az állapotváltozások olyan domain-eseményeket hoznak létre, amelyek pipeline-okat indíthatnak. Lásd: [Pipeline-eseményindítók beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-esemenyinditok/).
-
-## Jegy hozzárendelése
-
-1. Nyissa meg a jegyet.
-2. A tulajdonságsávban állítsa be a **Hozzárendelt** mezőt magára vagy egy ügynökre.
-
-:::caution[A hozzárendelés nem indít el munkát]
-A hozzárendelés a tulajdonjogot rögzíti. Ahhoz, hogy egy ügynök dolgozzon, írjon neki egy térben (lásd: [Munka delegálása ügynököknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-delegalasa/)), vagy adjon egy pipeline-nak **Jegy hozzárendelve** eseményindítót.
+:::note[Külső követők]
+A szinkronizált jegy törlése csak helyben távolítja el a jegyet; a következő szinkronizálás során újra megjelenhet, hacsak nincs törölve a külső követőben is.
 :::
 
-## Címkék hozzáadása
+## Munka delegálása ügynöknek vagy csapatnak
 
-A címkéket a jegylistából alkalmazhatja, nem egyetlen jegyből.
+Ha egy jegyet egyedi ügynöknek rendel, az csak a tulajdonjogot rögzíti. A munka elindításához:
 
-1. Vigye az egeret a jegylista egy sora fölé, és jelölje be a jelölőnégyzetét.
-   Jelöljön be annyit, amennyire szüksége van; amint bármi ki van jelölve,
-   megjelenik egy lebegő sáv.
-2. Abban a sávban nyissa meg a **Címkék** chipet.
-3. Válasszon egy címkét. Az minden kijelölt jegyhez hozzáadódik, amelyiknél még nincs; a meglévő címkék soha nem törlődnek. A **Címkék törlése** mindegyiket eltávolítja. A választó a munkaterületen már egy jegyen szereplő címkéket sorolja fel; egy ügynök új nevet is adhat hozzá.
+1. Nyisson meg vagy hozzon létre egy teret, és `@`-említse meg az ügynököt.
+2. Hivatkozzon a jegyre a `#` karakterrel (az üzenetszerkesztő kiegészíti a jegyeket), és írja le, mit szeretne elvégeztetni.
 
-## Jegyek összekapcsolása
+Ha egy jegyet egy **csapat**nak rendel, a csapat vezetője automatikusan felébred, és a részfeladatokat a tagoknak osztja ki.
 
-A kapcsolatok a jegy **Kapcsolatok** kártyáján élnek a tulajdonságsávban, vagy
-a lista jobb gombos menüjében a **Kapcsolás** mögött.
+Az ügynökök a `delegate_task` eszközzel is megoszthatják a munkát: ilyenkor egy másik ügynöknek kiosztott gyermekjegyet hoznak létre. Amikor a gyermekjegy befejeződik, sikertelen lesz vagy megszakad, a szülő ügynök felébred. A szerver legfeljebb **3** mélységet enged meg, megakadályozza a körkörös hivatkozásokat, és korlátozza az autonómiát és a keretet.
 
-1. Nyissa meg a jegyet, és keresse meg a **Kapcsolatok** kártyát.
-2. Nyomja meg a hozzáadás vezérlőjét, és válassza ki a kapcsolatot: **Alissue-ja…**, **Szülője…**, **Blokkolja…**, **Blokkol…**, **Kapcsolódik…** vagy **Duplikátuma…**.
-3. Válassza ki a céljegyet.
+## Munka rendezése projektekkel
 
-Minden felsorolt kapcsolat kattintásra megnyitja a kapcsolt jegyet, és egérrámutatással eltávolítható.
+A projektek kizárólag a Control Centeren belüli csoportosítások (nem szinkronizálódnak a Linearral).
 
-## Pull request összekapcsolása
+1. Bontsa ki a **Jegyek** menüpontot az oldalsávon, és kattintson az **Új projekt** gombra.
+2. Adja meg a **Projekt neve** mezőt, opcionálisan a **Leírás** mezőt, válasszon egy **Szín**t, majd kattintson a **Projekt létrehozása** gombra.
+3. Jegyeket egyesével vehet fel a projektbe a jegy tulajdonságsávjában vagy a jobb kattintás menüjében lévő **Projekt** mezővel (egy jegy legfeljebb egy projekthez tartozhat), vagy kattintson a projekt áttekintésében lévő **Új jegy** gombra.
 
-A tulajdonságsávban lévő **Összekapcsolt pull requestek** kártyán nyomja meg a **Pull request összekapcsolása** gombot, és válasszon egy nyitott pull requestet.
+Minden projekt áttekintése a kész és az összes jegy arányát mutató folyamatjelzőt, valamint az állapot szerint csoportosított jegyeket mutatja. A `…` menüvel **Befejezettnek jelölés** / **Aktívnak jelölés**, **Archiválás** / **Visszaállítás**, **Projekt szerkesztése** vagy **Projekt törlése** műveletet végezhet (a jegyek projekt nélkül maradnak). Az ügynökök jegyeket kezelnek, projekteket nem.
 
-## Közreműködők hozzáadása
-
-A közreműködők a jegyen lévő névsort alkotnak: ki vesz részt benne, milyen minőségben. Nem adnak hozzáférést semmihez.
-
-1. Nyissa meg a jegyet.
-2. Nyomja meg a személy-plusz vezérlőt a **Közreműködő hozzáadása** kártyán.
-3. Válasszon egy ügynököt.
-
-Ha ehelyett egy ügynököt szeretne beszélgetésbe vonni, adja hozzá résztvevőként a tér fejlécéből; lásd: [Terek](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/).
-
-## Jegy törlése
-
-Használja a **Jegy törlése** elemet a tulajdonságsáv alján, a jobb gombos
-menüben vagy a lebegő sáv törlési műveletét, miután több jegyet kijelölt.
-
-:::caution[A törlés csak helyben történik]
-Egy külső követőrendszerből származó jegy ott nem törlődik, így a következő szinkronizáláskor újra megjelenhet. Részfeladatai felső szintű jegyként megmaradnak.
+:::note[Orchestrációk]
+A terv jóváhagyása a [Tervstúdióban](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/) automatikusan létrehoz egy projektet, és oda helyezi a szülőjegyet.
 :::
 
 ## Kapcsolódó útmutatók
 
-- [Munka delegálása ügynököknek](/hu-HU/kezikonyv/gyakorlati-utmutatok/jegyek-delegalasa/)
-- [Munka szervezése projektekkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/projektek/)
-- [Csevegés ügynökkel](/hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel/)
-- [Jegyéletciklus](/hu-HU/kezikonyv/referencia/jegyeletciklus/)
+- [Terek és beszélgetések](/hu-HU/kezikonyv/gyakorlati-utmutatok/terek/)
+- [Ügynök létrehozása és konfigurálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa/)
+- [Tervezési mód és Tervstúdió](/hu-HU/kezikonyv/gyakorlati-utmutatok/plan-studio/)
+- [Linear és külső követők](/hu-HU/kezikonyv/gyakorlati-utmutatok/linear-integracio/)
 
 ## Kapcsolódó fogalmak
 
-- [Jegyek és delegálás](/hu-HU/kezikonyv/fogalmak/jegyek/)
-- [Domainesemények](/hu-HU/kezikonyv/referencia/domainesemenyek/#jegyek)
+- [Jegyek, pipeline-ok és orchestráció](/hu-HU/kezikonyv/fogalmak/jegyek/)

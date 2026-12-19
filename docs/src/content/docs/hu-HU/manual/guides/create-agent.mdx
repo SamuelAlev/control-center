@@ -1,79 +1,63 @@
 ---
-title: Ügynök létrehozása és konfigurálása
-description: Adjon hozzá egy ügynököt egy munkaterülethez, lássa el adapterrel, modellel, készségekkel és jogosultságokkal, és győződjön meg róla, hogy fut.
+title: Ügynökök létrehozása és konfigurálása
+description: Egyéni ügynökök hozzáadása, adapterük és modelljük kiválasztása, képességek csatolása, jogosultságok beállítása, valamint ügynökök csoportosítása csapatokba.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-letrehozasa
-sourceHash: 602a2caa18af53e4a58e2ad597db49207e5013b6
+sourceHash: 11a20a706fbae8aa591449591d0de3d013d20f17
 ---
 
-Minden munkaterület hat ügynökkel indul — egy CEO-val, valamint a `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer` ügynökkel —, így általában már vannak ügynökei, mielőtt bármelyiket beállította volna.
+Minden új munkaterület hat ügynökkel indul: `ceo`, `qa`, `architect`, `engineer`, `librarian` és `content-synthesizer`. Ezeket testreszabhatja, vagy annyi új ügynököt és csapatot hozhat létre, amennyire szüksége van.
 
 ## Mielőtt elkezdi
 
-- Az ügynöknek háttérrendszerre lesz szüksége. Vagy csatlakoztasson szolgáltatót a beépített harnesshez a **Beállítások → Szerver → Modellszolgáltatók** alatt, vagy telepítse a Claude Code CLI-t arra a gépre, amely a `cc_server`-t futtatja.
-- Ha azt szeretné, hogy az ügynök készségeket hordozzon, először telepítse őket a **Beállítások → Munkaterület → Készségek** alatt. Az ügynök űrlapján csak azokat a készségeket tudja be- és kikapcsolni, amelyek már léteznek a munkaterületen.
+- Csatlakoztasson modellszolgáltatót a **Beállítások → Szerver → Modellszolgáltatók** alatt (vagy telepítse a Claude Code CLI-t a szerver gépén).
+- Telepítse a csatolni kívánt munkaterületi készségeket a **Beállítások → Munkaterület → Készségek** alatt.
 
-## Az ügynök hozzáadása
+## Ügynök létrehozása
 
-1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** pontot.
-2. Kattintson a névsor szűrője melletti **Új** gombra.
+1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, és kattintson az **Új** gombra.
+2. Töltse ki a **Beállítások** fület:
+   - **Név:** rövid azonosító, amelyet a `@` után használ (egy szó vagy aláhúzásjelek — a szerkesztőben a megemlítések kötőjelnél, pontnál vagy szóköznél megszakadnak).
+   - **Rendszerprompt:** opcionális többletutasítások, amelyeket az ügynök promptjához fűzünk.
+   - **Felettes:** opcionális szervezeti kapcsolat (nem befolyásolja a csapatszintű delegálást).
+   - **Adapter és modell:** válassza a **Control Center (built-in)** lehetőséget egy csatlakoztatott szolgáltató modelljével, vagy a **Claude Code** adaptert, ha a CLI telepítve van a szerveren.
+   - **Készségek:** kattintson a címkékre a munkaterületi készségek be- és kikapcsolásához. (A repóhoz kötött készségek automatikusan betöltődnek; lásd: [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#repóhoz-kötött-készségek).)
+   - **Speciális → Csend időtúllépés (perc):** állítsa le a beragadt futtatást, ha 1–240 percen át nincs kimenet (ha üresen hagyja, a módonkénti alapértelmezés érvényes).
+3. Kattintson a **Módosítások mentése** gombra.
 
-Létrejön és kijelölésre kerül egy **Névtelen ügynök** nevű ügynök, a részletek paneljének **Beállítások** lapja pedig nyitva van.
+Egy előre beállított ügynöknél a **Visszaállítás az alapértelmezettre** a mentés után visszaállítja az eredeti címet, személyiséget, készségeket és beosztási vonalat. Ügynök törléséhez görgessen a **Veszélyzóna** részhez, és kattintson a **Törlés** gombra.
 
-## Adjon nevet neki
-
-- **Név** — az @-említésekben használt rövid azonosító, például `alice`. Használjon egy szót vagy aláhúzásjeleket: az említés a kötőjelnél, a pontnál vagy a szóköznél véget ér, így az ilyen nevet nem lehet megemlíteni.
-- **Rendszerprompt** — opcionális kiegészítő utasítások, amelyek ügynökutasításokat tartalmazó szakaszként kerülnek be; nem helyettesítik az összeállított prompt többi részét.
-- **Felettese**: másik ügynök. Nem határozza meg, kinek delegál a csapatvezető.
-
-Kattintson az űrlap alján a **Módosítások mentése** gombra. Egy alapból létrehozott ügynöknél a mellette lévő **Visszaállítás az alapértelmezettre** gomb visszaállítja az alapértelmezett megnevezést, személyiséget, készségeket és beosztást; mentésig semmi sem íródik felül.
-
-## Adjon neki adaptert és modellt
-
-Az **Adapter** legördülő lista azokat a futtatókat sorolja fel, amelyek a szerver gazdagépén valóban megvannak: a **Control Center (built-in)** mindig, a **Claude Code** pedig akkor, ha a CLI-jét a gazdagépen észlelték. A modellszolgáltatók, például az Anthropic, az OpenAI vagy a Cursor a beépített adapterhez kapcsolódnak, nem külön futtatóként.
-
-:::note[Az üres adapter a beépített ciklust jelenti]
-Ha modell sincs beállítva sem, az Anthropic alapértelmezett modelljét kéri, ezért egy teljesen beállítatlan ügynök csak akkor fut, ha csatlakoztatott egy Anthropic-fiókot. Az alapból létrehozott szakértők egyikkel sem rendelkeznek; mindkettőt állítsa be minden olyan ügynökön, amelyet használni kíván.
+:::note[Alapértelmezett adapter]
+Az adapter nélküli ügynök a **Control Center (built-in)** adapterre esik vissza, az Anthropic alapértelmezett modelljét használva. A további munkaterületeken lévő előre beállított ügynökök beállítatlanul indulnak — futtatás előtt válasszon adaptert és modellt.
 :::
 
-A beépített adapternél a lista élőben azokból a szolgáltatókból áll össze, amelyeket a **Beállítások → Szerver → Modellszolgáltatók** alatt csatlakoztatott, így egy tárolt hitelesítő adat nélküli szolgáltató nulla modellt ad hozzá.
+## Jogosultságok beállítása
 
-## Készségek hozzáadása
+Az ügynököknek nincs külön jogosultságkapcsolójuk. A commitolásra, push-olásra, PR-ek nyitására, hálózati hozzáférésre és gazdagépparancsokra vonatkozó szabályok a **Beállítások → Munkaterület → Ügynökjogosultságok** alatt találhatók, ahol bármelyik szabályt egyetlen ügynökre szűkítheti. Lásd: [Korlátok és homokozó-szabályzatok](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/).
 
-A **Készségek** alatt kattintson egy címkére a munkaterületen telepített készség be- vagy kikapcsolásához.
+## Ügynökcsapat építése
 
-A repó saját készségeit itt nem választhatja ki. Lásd: [Repóhoz kötött készségek](/hu-HU/kezikonyv/fogalmak/ugynokmodell/#repóhoz-kötött-készségek).
+A **csapat** ügynököket csoportosít egy **vezető** alá, aki koordinálja a munkát és delegálja a részfeladatokat.
 
-## A futtatás hangolása
+1. Nyissa meg a **Beállítások → Munkaterület → Ügynökök** menüpontot, kattintson a fejlécben a **Csapatok** gombra, majd a **Csapat hozzáadása** gombra.
+2. Adja meg a **Csapat neve** mezőt és egy opcionális **Leírás** mezőt, majd kattintson a **Létrehozás** gombra.
+3. Állítsa be a **Vezető** mezőt, és opcionálisan adjon meg **Működési utasítások** szöveget, amelyek minden továbbított feladattal együtt átadódnak. (A **Nincs vezető** beállítású csapat tétlen marad.)
+4. A névsor kezeléséhez használja a **Tag hozzáadása** / **Eltávolítás a csapatból** gombokat.
 
-- A **Haladó** alatt:
-  - **Csend időtúllépés (perc)**: a futtatást megszakítja, ha ennyi ideig nem érkezik kimenet (1–240). Hagyja üresen a módonkénti alapértelmezés használatához.
-
-## Jogosultságok megadása
-
-Az ügynöknek nincsenek saját jogosultságkapcsolói. Hogy mit pusholhat, nyithat meg, fésülhet össze vagy érhet el, azt a **Beállítások → Munkaterület → Ügynökjogosultságok** alatti műveleti szabályok határozzák meg, ahol egy szabály erre az ügynökre korlátozható. Lásd: [Védelmi szabályok beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/korlatok-konfiguralasa/).
+A munkát csapathoz úgy irányíthatja, hogy egy ügynök hívja az `assign_ticket` eszközt a `team_id`-jával, vagy egy pipeline **Csapatkiosztás** csomópontján keresztül (az `allParallel` egyszerre az összes tagnak kiosztja, a `manager` csak a vezetőnek küld). A csapatoknak nincs saját terük — ha közös szobát szeretne, adjon hozzá tagokat egy szokásos térhez.
 
 ## Ellenőrizze, hogy fut
 
-1. Nyissa meg a **Beállítások → Szerver → Modellszolgáltatók** oldalt, és győződjön meg róla, hogy a választott adapter telepített verziót jelez a „Nem található” helyett. Kattintson a **Frissítés** gombra az újrapróbálkozáshoz — a próba a `cc_server`-t futtató gépen fut, nem azon, amelyet éppen néz.
-2. Nyisson meg egy teret az ügynökkel, és küldjön neki üzenetet, vagy @-említse meg egy meglévő térben.
-3. Térjen vissza a **Beállítások → Munkaterület → Ügynökök** oldalra, válassza ki az ügynököt, és nyissa meg a **Naplók** lapot. Meg kell jelennie egy futtatásnak állapotjelvényével, időtartamával, kezdési idejével és a használt adapterrel.
-
-Ha egyáltalán nem jelenik meg futtatás, végezze végig az [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/) útmutatót.
-
-## Ügynök törlése
-
-Válassza ki a névsorban. A **Beállítások** lapon görgessen az űrlap alján lévő **Veszélyzóna** szakaszig, és kattintson a **Törlés** gombra.
+1. Ellenőrizze a **Beállítások → Szerver → Modellszolgáltatók** alatt, hogy az adapter telepített verziót jelez-e (és nem „Nem található”); kattintson a **Frissítés** gombra, hogy újra ellenőrizze a szerver gépét.
+2. Küldjön üzenetet az ügynöknek egy térben, és ellenőrizze a **Naplók** fülét a **Beállítások → Munkaterület → Ügynökök** alatt. Ha nem jelenik meg semmi, lásd: [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/#egy-ügynök-diagnosztizálása).
 
 ## Kapcsolódó útmutatók
 
-- [Ügynökök párhuzamos futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
-- [Ügynökcsapat felépítése](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynokcsapat-felepitese/)
-- [Adapterek és modellek kezelése](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/)
-- [Ügynök diagnosztizálása](/hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa/)
-- [Ügynökkonfiguráció-referencia](/hu-HU/kezikonyv/referencia/ugynokkonfiguracio/)
+- [Ügynökök párhuzamos és együttes futtatása](/hu-HU/kezikonyv/gyakorlati-utmutatok/parhuzamos-ugynokok/)
+- [Modellszolgáltatók és adapterek](/hu-HU/kezikonyv/gyakorlati-utmutatok/adapterek/)
+- [Készségek és munkaterületi memória](/hu-HU/kezikonyv/gyakorlati-utmutatok/keszsegek-kezelese/)
+- [Költségek, megfigyelhetőség és diagnosztika](/hu-HU/kezikonyv/gyakorlati-utmutatok/koltsegek-kezelese/)
 
 ## Kapcsolódó fogalmak
 
-- [Az ügynökmodell](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
-- [Módok](/hu-HU/kezikonyv/fogalmak/modok/)
-- [Homokozó és biztonság](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)
+- [Hogyan működnek az ügynökök](/hu-HU/kezikonyv/fogalmak/ugynokmodell/)
+- [Homokozók és korlátok](/hu-HU/kezikonyv/fogalmak/homokozo-es-biztonsag/)

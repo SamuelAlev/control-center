@@ -1,7 +1,9 @@
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/widgets/pr_sidebar_status.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_pr_card_list.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_pr_subtitle.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_row_prs.dart';
 import 'package:control_center/features/pr_review/providers/pr_space_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -73,6 +75,18 @@ void main() {
       .text
       .toPlainText(includePlaceholders: false);
 
+  String described(WidgetTester tester) => tester
+      .widget<Semantics>(
+        find.descendant(
+          of: find.byType(SpacePrSubtitle),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.label != null,
+          ),
+        ),
+      )
+      .properties
+      .label!;
+
   testWidgets('a space with no PR has no subtitle', (tester) async {
     await pump(tester, const []);
 
@@ -98,10 +112,16 @@ void main() {
     final l10n = AppLocalizations.of(
       tester.element(find.byType(SpacePrSubtitle)),
     );
-    final tooltip = tester.widget<CcTooltip>(find.byType(CcTooltip));
-    expect(tooltip.message, contains('acme/shop-ui#761'));
-    expect(tooltip.message, contains(l10n.openStatus));
-    expect(tooltip.message, contains(l10n.checksPassing));
+    // The glyphs are spelled out for a screen reader; hovering lists the
+    // pull requests in the card's panel.
+    final spoken = described(tester);
+    expect(spoken, contains('acme/shop-ui#761'));
+    expect(spoken, contains(l10n.openStatus));
+    expect(spoken, contains(l10n.checksPassing));
+    expect(
+      tester.widget<CcTooltip>(find.byType(CcTooltip)).tip,
+      isA<SpacePrCardList>(),
+    );
   });
 
   testWidgets('unrelated PRs list in order; finished ones drop checks', (
@@ -159,10 +179,9 @@ void main() {
     // The stack's running layer wins over its passing ones.
     expect(find.byIcon(AppIcons.clock3), findsOneWidget);
     expect(find.byIcon(AppIcons.checkCircle), findsOneWidget);
-    // The tooltip still names every layer.
-    final tooltip = tester.widget<CcTooltip>(find.byType(CcTooltip));
+    // Every layer is still named for a screen reader.
     for (final number in [18318, 18319, 18320]) {
-      expect(tooltip.message, contains('acme/shop-ui#$number'));
+      expect(described(tester), contains('acme/shop-ui#$number'));
     }
   });
 

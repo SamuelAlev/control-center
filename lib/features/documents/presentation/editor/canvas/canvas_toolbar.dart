@@ -1,79 +1,90 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_board.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_chrome.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_keys.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_option_icons.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_tool.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
-import 'package:markdraw/markdraw.dart'
-    show MarkdrawController, ToolType, shortcutForToolType;
 
-/// Tools always on the bar, in order.
+/// Tools that are always on the bar: picking, moving, and the three ways of
+/// putting something down that a board gets used for most.
 const _primaryTools = [
-  ToolType.select,
-  ToolType.hand,
-  ToolType.freedraw,
-  ToolType.eraser,
-  ToolType.arrow,
-  ToolType.text,
+  CanvasToolKind.select,
+  CanvasToolKind.hand,
+  CanvasToolKind.pen,
+  CanvasToolKind.eraser,
+  CanvasToolKind.arrow,
+  CanvasToolKind.text,
 ];
 
-/// Tools behind the "more" flyout. The last one used takes the bar's final
-/// slot.
+/// Tools behind the flyout. Whichever was used last takes the bar's shape
+/// slot, so the bar stays seven tools wide.
 const _extraTools = [
-  ToolType.rectangle,
-  ToolType.ellipse,
-  ToolType.diamond,
-  ToolType.line,
-  ToolType.laser,
+  CanvasToolKind.rectangle,
+  CanvasToolKind.ellipse,
+  CanvasToolKind.diamond,
+  CanvasToolKind.line,
+  CanvasToolKind.frame,
+  CanvasToolKind.fill,
+  CanvasToolKind.embed,
+  CanvasToolKind.laser,
 ];
 
-IconData _toolIcon(ToolType type) => switch (type) {
-  ToolType.select => AppIcons.mousePointer,
-  ToolType.hand => AppIcons.hand,
-  ToolType.freedraw => AppIcons.pencil,
-  ToolType.eraser => AppIcons.eraser,
-  ToolType.arrow => AppIcons.arrowUpRight,
-  ToolType.text => AppIcons.type,
-  ToolType.rectangle => AppIcons.rectangle,
-  ToolType.ellipse => AppIcons.circle,
-  ToolType.diamond => AppIcons.diamond,
-  ToolType.line => AppIcons.lineSegment,
-  ToolType.laser => AppIcons.flashlight,
-  ToolType.frame => AppIcons.square,
+IconData _toolIcon(CanvasToolKind kind) => switch (kind) {
+  CanvasToolKind.select => AppIcons.mousePointer,
+  CanvasToolKind.hand => AppIcons.hand,
+  CanvasToolKind.pen => AppIcons.pencil,
+  CanvasToolKind.eraser => AppIcons.eraser,
+  CanvasToolKind.arrow => AppIcons.arrowUpRight,
+  CanvasToolKind.text => AppIcons.type,
+  CanvasToolKind.rectangle => AppIcons.rectangle,
+  CanvasToolKind.ellipse => AppIcons.circle,
+  CanvasToolKind.diamond => AppIcons.diamond,
+  CanvasToolKind.line => AppIcons.lineSegment,
+  CanvasToolKind.frame => AppIcons.selectionAll,
+  CanvasToolKind.laser => AppIcons.flashlight,
+  // Drawn: the icon set has no bucket.
+  CanvasToolKind.fill => AppIcons.palette,
+  CanvasToolKind.embed => AppIcons.browser,
 };
 
-String _toolLabel(AppLocalizations l10n, ToolType type) => switch (type) {
-  ToolType.select => l10n.documentCanvasToolSelect,
-  ToolType.hand => l10n.documentCanvasToolHand,
-  ToolType.freedraw => l10n.documentCanvasToolDraw,
-  ToolType.eraser => l10n.documentCanvasToolEraser,
-  ToolType.arrow => l10n.documentCanvasToolArrow,
-  ToolType.text => l10n.documentCanvasToolText,
-  ToolType.rectangle => l10n.documentCanvasToolRectangle,
-  ToolType.ellipse => l10n.documentCanvasToolEllipse,
-  ToolType.diamond => l10n.documentCanvasToolDiamond,
-  ToolType.line => l10n.documentCanvasToolLine,
-  ToolType.laser => l10n.documentCanvasToolLaser,
-  ToolType.frame => l10n.documentCanvasToolRectangle,
+String _toolLabel(AppLocalizations l10n, CanvasToolKind kind) => switch (kind) {
+  CanvasToolKind.select => l10n.documentCanvasToolSelect,
+  CanvasToolKind.hand => l10n.documentCanvasToolHand,
+  CanvasToolKind.pen => l10n.documentCanvasToolDraw,
+  CanvasToolKind.eraser => l10n.documentCanvasToolEraser,
+  CanvasToolKind.arrow => l10n.documentCanvasToolArrow,
+  CanvasToolKind.text => l10n.documentCanvasToolText,
+  CanvasToolKind.rectangle => l10n.documentCanvasToolRectangle,
+  CanvasToolKind.ellipse => l10n.documentCanvasToolEllipse,
+  CanvasToolKind.diamond => l10n.documentCanvasToolDiamond,
+  CanvasToolKind.line => l10n.documentCanvasToolLine,
+  CanvasToolKind.frame => l10n.documentCanvasGroup,
+  CanvasToolKind.laser => l10n.documentCanvasToolLaser,
+  CanvasToolKind.fill => l10n.documentCanvasToolFill,
+  CanvasToolKind.embed => l10n.documentCanvasToolEmbed,
 };
 
-/// The tool bar at the bottom of the board: the everyday tools, the last
-/// shape used, and a flyout with the rest.
+/// The canvas tool bar: the tools in daily use, the image picker, and one
+/// slot for the rest of the tools.
 class CanvasToolbar extends StatefulWidget {
   /// Creates a [CanvasToolbar].
   const CanvasToolbar({
     super.key,
-    required this.controller,
+    required this.board,
     required this.compact,
     required this.onImportImage,
   });
 
-  /// The board's controller.
-  final MarkdrawController controller;
+  /// The board whose tool this bar switches.
+  final CanvasBoard board;
 
-  /// Touch layout: larger targets.
+  /// Whether to size the controls for touch.
   final bool compact;
 
-  /// Opens the picker that places images on the board.
+  /// Opens the image picker.
   final VoidCallback onImportImage;
 
   @override
@@ -81,8 +92,8 @@ class CanvasToolbar extends StatefulWidget {
 }
 
 class _CanvasToolbarState extends State<CanvasToolbar> {
-  late final CanvasOverlayFocus _more = CanvasOverlayFocus(widget.controller);
-  ToolType _slot = ToolType.rectangle;
+  late final CanvasOverlayFocus _more = CanvasOverlayFocus(widget.board);
+  CanvasToolKind _slot = CanvasToolKind.rectangle;
 
   @override
   void dispose() {
@@ -90,18 +101,28 @@ class _CanvasToolbarState extends State<CanvasToolbar> {
     super.dispose();
   }
 
-  Widget _tool(AppLocalizations l10n, ToolType type, ToolType active) {
+  Widget _tool(
+    AppLocalizations l10n,
+    CanvasToolKind kind,
+    CanvasToolKind active,
+  ) {
     return CanvasChip(
-      label: _toolLabel(l10n, type),
-      shortcut: shortcutForToolType(type),
-      icon: _toolIcon(type),
-      selected: active == type,
+      label: _toolLabel(l10n, kind),
+      shortcut: canvasToolShortcuts[kind],
+      icon: _toolIcon(kind),
+      glyph: kind == CanvasToolKind.fill
+          ? (color) => CustomPaint(
+              size: const Size.square(18),
+              painter: CanvasBucketIcon(color: color),
+            )
+          : null,
+      selected: active == kind,
       emphasis: CanvasChipEmphasis.solid,
       size: canvasControlSize(compact: widget.compact),
       tooltipPlacement: CcTooltipPlacement.top,
       onPressed: () {
         _more.overlay.hide();
-        widget.controller.switchTool(type);
+        widget.board.switchTool(kind);
       },
     );
   }
@@ -110,8 +131,8 @@ class _CanvasToolbarState extends State<CanvasToolbar> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = context.ds;
-    final controller = widget.controller;
-    final active = controller.editorState.activeToolType;
+    final board = widget.board;
+    final active = board.tool;
     if (_extraTools.contains(active)) {
       _slot = active;
     }
@@ -122,7 +143,7 @@ class _CanvasToolbarState extends State<CanvasToolbar> {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xxs,
         children: [
-          for (final type in _primaryTools) _tool(l10n, type, active),
+          for (final kind in _primaryTools) _tool(l10n, kind, active),
           CanvasChip(
             label: l10n.documentImportImage,
             shortcut: '9',
@@ -144,27 +165,27 @@ class _CanvasToolbarState extends State<CanvasToolbar> {
               child: Icon(AppIcons.chevronUp, size: 16, color: t.textSecondary),
             ),
             overlayBuilder: (context, _) => ListenableBuilder(
-              listenable: controller,
+              listenable: board,
               builder: (context, _) {
-                final active = controller.editorState.activeToolType;
+                final active = board.tool;
                 return Padding(
                   padding: const EdgeInsets.all(AppSpacing.xs),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: AppSpacing.xxs,
                     children: [
-                      for (final type in _extraTools) _tool(l10n, type, active),
+                      for (final kind in _extraTools) _tool(l10n, kind, active),
                       const CanvasBarDivider(),
                       CanvasChip(
                         label: l10n.documentCanvasToolLock,
                         shortcut: 'Q',
-                        icon: controller.toolLocked
+                        icon: board.toolLocked
                             ? AppIcons.lock
                             : AppIcons.lockOpen,
-                        selected: controller.toolLocked,
+                        selected: board.toolLocked,
                         size: size,
                         tooltipPlacement: CcTooltipPlacement.top,
-                        onPressed: controller.toggleToolLocked,
+                        onPressed: board.toggleToolLocked,
                       ),
                     ],
                   ),

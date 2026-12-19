@@ -1,67 +1,44 @@
 ---
 title: Evaly a kvalita
-description: Sady eval a kampaně skillů připnuté k revizím a jak vykládat jejich důkazy.
+description: Jak jednoúlohové sady evalů a kampaně dovedností připnuté k revizím měří chování agentů a jak bezpečně číst jejich důkazy.
 slug: cs-CZ/prirucka/koncepty/evaly-a-kvalita
-sourceHash: 4e672f6d36651db3800451fa5fb98942bd18d40f
+sourceHash: e108a8aa491ddbb3f76f14b2d0c0acca7baf8f7c
 ---
 
-**Observabilita → Kvalita** obsahuje sady eval pro jednu úlohu i párové kampaně
-skillů. Kampaň skillu měří balíček tak, jak ho používá konkrétní model a
-harness, ne kvalitu jeho Markdownu samotného.
+**Observabilita → Kvalita** sleduje dva druhy kontrol kvality: jednoúlohové **sady eval** a párové **kampaně hodnocení dovedností**.
 
 ## Sady eval
 
-**Sada eval** je definice úlohy vázaná na pracovní prostor, která se spouští na
-agentovi: prompt, cílový agent a režim, volitelná příprava, volitelná fixture
-s připnutým SHA a seznam hodnotitelů. Nejdřív přijdou determinističtí
-hodnotitelé; soudce podle rubriky LLM pokryje to, co tyto kontroly neumějí
-vyjádřit.
-
-Pět startovních sad se založí při vytvoření pracovního prostoru. Pokrývají návrhy orchestrace, revizi, která najde zasetou chybu, setrvání režimu plánu jen u čtení, vytvoření plánu v režimu plánu a cestu ticketu tam a zpět. Starší pracovní prostory se zpětně nedoplní.
-
-Záložka Kvalita vypisuje každou sadu s jejími nedávnými běhy. Server sadu spustit nemůže: **Spustit** skončí hláškou „Sadu se nepodařilo spustit“.
+**Sada eval** definuje opakovatelný test vůči agentovi: prompt, cílový agent a režim, volitelný fixture připnutý na SHA a hodnotitele (nejprve deterministické kontroly, pro zbytek soudce LLM podle hodnotící rubriky). Nové pracovní prostory nasazují pět výchozích sad pokrývajících návrhy orchestrace, kontroly chyb, režim plánu jen pro čtení, výstup plánu a přenosy ticketů tam a zpět. *(Poznámka: server teď nedokáže sady spustit přímo — kliknutí na **Spustit** hlásí `"Couldn't run the suite"`.)*
 
 ## Kampaně skillů
 
-Kampaň porovnává dvě ramena za stejné úlohy a konfigurace spouštění. Kandidát
-chybí, je běžně dostupný, výslovně načtený, nebo se porovnává s dřívější revizí
-či pevným inventářem okolních skillů. Ty odpovídají na různé otázky; vynucené
-načtení je diagnostika, ne skóre pro běžné objevování.
-[Průvodce skilly](/cs-CZ/prirucka/navody/sprava-skillu/#vyhodnoť-skill)
-vysvětluje, jak zvolit porovnání a autorizovat běh s rozpočtem.
+**Kampaň dovedností** měří, zda balíček dovednosti skutečně pomáhá konkrétnímu modelu a harnessu v korpusu úloh, připnutá k **hashi celého balíčku** (`SKILL.md`, skripty, reference, assets) plus korpus, adaptér, poskytovatel a model. Změna jakéhokoli souboru dovednosti zruší dřívější důkazy.
 
-Důkazy náleží přesnému **hashe celého balíčku**: `SKILL.md`, metadata, skripty, reference a assety. Server navíc připíná sadu úloh, adaptér, poskytovatele a model. Úprava reference zneplatní aktuální důkazy, i když je `SKILL.md` nezměněný. Alias modelu zaznamenává, co bylo vyžádáno, ne neměnné váhy poskytovatele.
+- **Párovaná ramena:** porovnává kandidáta *chybějící*, *dostupný*, *vynucené načtení* (jen diagnostika), *předchozí vs aktuální* nebo *složení* proti totožné základně s čerstvým kontextem, domovem a fixture pro každý pokus.
+- **Devět dodaných korpusů:** místní pilotní úlohy pokrývající užitečnost, směrování, bezpečnost, přenos a složení (nejde o veřejný benchmark).
+- **Průběh a obnova:** přežívá výpadky spojení; zrušení ponechá částečné výsledky; restart serveru označí nedokončenou práci jako *přerušenou* místo tichého opětovného utracení kreditů.
 
-Každý pokus dostane čerstvý kontext, domov a stav fixture. Párová ramena používají stejné zásady a podmínky úlohy kromě deklarované intervence skillu. Nepřítomnost cíle znamená, že metadata a soubory kandidáta nejsou dostupné, ne že byly odstraněny všechny pokyny na pozadí nebo skilly.
+## Opatrné čtení důkazů
 
-Průběh přežije opětovné připojení; zrušení ponechá částečné výsledky a restart označí nedokončenou práci jako přerušenou, místo aby tiše opakoval placená volání.
+- **Výsledky váží víc než tvrzení:** nezávislí ověřovatelé kontrolují výsledné artefakty a chování, ne sebehodnocení agenta.
+- **Načtení ≠ užitečnost:** přečtení souboru dovednosti nedokazuje, že ho model dodržel.
+- **Opakování ≠ nové úlohy:** malé vzorky, částečné běhy nebo neznámé výdaje vedou k *Bez rozhodnutí (nedostatek důkazů)* — nikdy neberte neprůkazné výsledky jako důkaz bezpečnosti nebo zlepšení.
+- **Kontrolujte jednotlivé regrese:** souhrnné zisky mohou skrývat rozbité úlohy nebo vedlejší účinky. Bezpečnostní skeny, bezpečnost za běhu a užitečnost jsou tři samostatné kontroly.
+- **Nikdy nesdružujte nekompatibilní konfigurace:** výsledky platí jen pro přesný model, harness, zásady, fixture a sadu dovedností, které byly testovány.
 
-## Čti důkazy obezřetně
+## Izolace a limity
 
-- **O výsledku rozhoduje správnost.** Nezávislí ověřovatelé kontrolují artefakty a výsledné chování, ne tvrzení agenta, že uspěl.
-- **Načtení a užitečnost jsou různé věci.** Přečtení souboru nedokazuje, že model dodržel jeho pokyny; nepozorovatelný přístup zůstává neznámý.
-- **Zachovej odpovídající výchozí stav.** Úspěšný běh kandidáta sám o sobě neprokazuje přínos. Započítej ignorované skilly, neúspěšné pokusy a jejich náklady; nenechávej si jen nejlepší opakování.
-- **Opakování nejsou nové úlohy.** Malé vzorky, chybějící pokrytí, posun identity a neznámé výdaje nemohou odůvodnit přijetí revize. Dokončená kampaň může být stále neprůkazná; nepodařené prokázání zlepšení není důkazem ekvivalence ani regrese.
-- **Zkoumej jednotlivé regrese.** Souhrnné zisky nesmí skrýt poškozenou úlohu nebo neautorizovaný vedlejší účinek. Bezpečnostní skeny, bezpečnost za běhu a užitečnost jsou samostatné důkazy.
-- **Neslučuj neslučitelné výsledky.** Jiný model, harness, zásady, fixture nebo kombinace skillů je jiná konfigurace.
+- Podporováno u **vestavěného harnessu** a **Claude CLI** (ne u pracovních uzlů flotily nebo Windows).
+- Každý pokus běží v omezeném guest prostředí bez sítě a bez přístupu mimo svou fixture; chybějící izolace odmítne běh (macOS nevynucuje tvrdou kvótu paměti; Linux vyžaduje bubblewrap).
+- Exporty důkazů jsou redigované a omezené (`256 KiB` na pokus, `16 MiB` na export). Syntetické bezpečnostní kontroly nepřepisují karanténu a nepotvrzují dovednost jako bezpečnou.
 
-Dodávané korpusy úloh tvoří devět lokálně napsaných pilotů, které pokrývají užitečnost, směrování a bezpečnost u několika rodin skillů, a dále přenos z odložené množiny a skládání. Vyber ten, který odpovídá účelu skillu. Nejde o veřejný benchmark ani o důkaz, že kterýkoli nainstalovaný skill je užitečný.
+## Související návody
 
-## Limity spouštění a důkazů
-
-- Podporované jsou adaptéry **vestavěný harness** a **Claude CLI**. Fleet workery a Windows podporované nejsou.
-- Každý pokus běží v omezeném guest prostředí bez sítě a bez přístupu mimo svou fixture; přihlašovací údaje poskytovatelů zůstávají na serveru. Hostitel bez izolace odmítne běh, místo aby přešel na hostitelský shell. macOS **nevynucuje tvrdou kvótu paměti**; Linux vyžaduje bubblewrap.
-- Claude CLI běží s vypnutými vlastními nástroji a okolními skilly a k guestu se dostane jen přes most Control Center. Změněná verze CLI nebo povrch nástrojů pokus zneplatní.
-- Důkazy z pokusů jsou redigované a omezené na 256 KiB; export je omezen na 16 MiB a není úplným přehráním soukromých zdrojů.
-- Syntetické bezpečnostní kontroly neprokazují odolnost vůči skutečné exfiltraci, nepřebíjejí karanténu ani neosvědčují skill jako bezpečný.
+- [Dovednosti a paměť pracovního prostoru](/cs-CZ/prirucka/navody/sprava-skillu/)
+- [Náklady, pozorovatelnost a diagnostika](/cs-CZ/prirucka/navody/sprava-nakladu/)
 
 ## Související koncepty
 
-- [Model agentů](/cs-CZ/prirucka/koncepty/model-agentu/): konfigurace, kterou sada
-  připne
-- [Sandbox a zabezpečení](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/): izolace a
-  hranice oprávnění
-- [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/): ovladač autonomie
-- [Spravujte náklady a rozpočty](/cs-CZ/prirucka/navody/sprava-nakladu/): výdaje
-  zaznamenané spolu s během
-- [Přečti si o observabilitě](/cs-CZ/prirucka/navody/observabilita/): kde je záložka **Kvalita**
+- [Jak fungují agenti](/cs-CZ/prirucka/koncepty/model-agentu/)
+- [Sandboxy a guardraily](/cs-CZ/prirucka/koncepty/sandbox-a-zabezpeceni/)

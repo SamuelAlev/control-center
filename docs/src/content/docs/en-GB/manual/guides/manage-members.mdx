@@ -1,87 +1,50 @@
 ---
-title: Invite and manage members
-description: Invite people to a workspace, set their role and repository access, hand over ownership and remove a member.
+title: Members and workspace access
+description: Invite teammates, set roles and per-repository access, transfer ownership, remove members, and customise your workspace identity.
 slug: en-GB/manual/guides/manage-members
-sourceHash: f206ff7060ef6dcb0fbca4ed9fa52c103936c6db
+sourceHash: a69336659a532bf727ae089631f1053dcf9a6e50
 ---
 
-You need to be a workspace admin for everything on this page except
-**Profile & identity**. Members live at **Settings → Workspace → Members**.
+Manage people under **Settings → Workspace → Members** (requires a workspace admin, except **Profile & identity**).
 
-## Invite someone
+## Invite a teammate
 
-1. Open **Settings → Workspace → Members** and click **Invite member**.
-2. Pick a **Role**: **Member**, **Admin**, **Viewer** or **Guest**.
-3. Pick when the invite **Expires in**: **1 day**, **7 days** or **30 days**.
-4. Under **Repository access**, check each repository to share and pick
-   **Read**, **Review** or **Write**. Repositories you leave unchecked stay
-   hidden from them.
-5. Click **Create invite**.
-6. Send the **Invite link** or the **One-time code**, or let them scan the QR
-   code. The code is shown only once.
+1. Click **Invite member**.
+2. Pick a **Role** (`Member`, `Admin`, `Viewer`, or `Guest`) and expiry (`1 day`, `7 days`, or `30 days`).
+3. Under **Repository access**, check each repo to share and choose **Read**, **Review**, or **Write** (unchecked repos stay hidden).
+4. Click **Create invite** and share the **Invite link**, one-time **Invite code** (shown once), or QR code.
 
-The person opens the link, or pastes the code into **Invite code** when they
-connect to your server. That creates their account and pairs their device.
+Redeeming creates their account and pairs their device. Manage or **Revoke** open invites below the roster. If you see **Invite points at a local address**, expose the server first (see [Self-host a server and fleet workers](/en-GB/manual/guides/run-headless-server/)).
 
-If the dialog says **Invite points at a local address**, people on other
-machines cannot reach your server yet. See
-[Make sure the server is reachable](/en-GB/manual/guides/connect-remote-server/#make-sure-the-server-is-reachable).
+## Roles and repository access
 
-Invites stay listed under the roster with their status. **Revoke** cancels an
-open one.
+Change roles or click **Repo access** on any member's row:
 
-## Change a role or repository access
-
-On a member's row, pick a new role from the role menu, or click **Repo access**
-to set their level per repository.
-
-| Role     | May                                                                                                        |
+| Role | Can do |
 | --- | --- |
-| **Owner** | Everything, including deleting the workspace. One per workspace. |
-| **Admin** | Manage members, invites, settings and destructive operations. |
-| **Member** | Day-to-day work: messages, tickets, agent runs. |
-| **Viewer**, **Guest** | Read only. Files that look like secrets, such as `.env`, are hidden from them. |
+| **Owner** | Everything, including deleting the workspace (one per workspace) |
+| **Admin** | Manage members, invites, settings, and destructive actions |
+| **Member** | Day-to-day work: chat, tickets, agent runs |
+| **Viewer / Guest** | Read-only; secret-like files (`.env`, etc.) are hidden |
 
-Only the owner can change another admin's role. A repository grant opens code
-only if the member's own forge account can read the repository too. If it
-can't, the grant is saved with a warning such as "Saved. Their GitHub account
-can't read this repository yet, so it stays hidden from them." See
-[Authorization](/en-GB/manual/concepts/authorisation/#code-follows-the-forge).
+Only the owner can change another admin's role. A repository grant opens code only when the member's own forge account can also read that repo on GitHub/GitLab/Bitbucket.
 
-## Transfer ownership
+## Transfer ownership or remove a member
 
-The owner hands the workspace to an existing admin: make them **Admin** first,
-then click **Transfer ownership** on their row and confirm. You become an admin.
+- **Transfer ownership:** promote an existing member to **Admin**, then click **Transfer ownership** on their row (you become an admin).
+- **Remove a member:** click **Remove**. Access drops immediately, active runs stop, pending wakes cancel, goals pause, and queued steering messages delete. If they are the sole owner of any documents, pick a **New owner** first. Only the owner can remove an admin; the owner must transfer ownership before leaving.
 
-## Remove a member
+## Workspace profile & identity
 
-Click **Remove** on their row and confirm. They lose access at once, along with
-their repository grants. In this workspace:
-
-- runs acting for them are stopped,
-- their pending wakes are cancelled and their active goals are paused,
-- their queued steering messages are deleted.
-
-If they are the only owner of any documents, the dialog asks you to pick a
-**New owner** for them; without one, the removal is refused.
-
-The owner cannot be removed (transfer ownership first), and only the owner can
-remove an admin.
-
-## Set your profile for this workspace
-
-**Settings → Workspace → Profile & identity** holds your **Display name**,
-**Email**, **Git author name** and **Git author email** in this workspace.
-Empty fields use your account's values. The git author is used for your commits
-only when your forge sign-in does not supply a verified address.
+Open **Settings → Workspace → Profile & identity** to override your **Display name**, **Email**, **Git author name**, and **Git author email** for this workspace (empty uses account defaults; Git author is only used when your forge doesn't supply a verified email).
 
 ## Related guides
 
-- [Pair a device](/en-GB/manual/guides/pair-a-device/)
-- [Add repos to a workspace](/en-GB/manual/guides/add-repos/)
-- [Write documents and canvases](/en-GB/manual/guides/documents/)
+- [Add repositories and search code](/en-GB/manual/guides/add-repos/)
+- [Phone app and device pairing](/en-GB/manual/guides/pair-a-device/)
+- [Single sign-on (SSO & SCIM)](/en-GB/manual/guides/sso-oidc/)
 
 ## Related concepts
 
-- [Authorization](/en-GB/manual/concepts/authorisation/)
-- [Multiplayer](/en-GB/manual/concepts/multiplayer/)
+- [Permissions, roles, and SSO](/en-GB/manual/concepts/authorisation/)
+- [Workspaces and multiplayer](/en-GB/manual/concepts/workspaces/)

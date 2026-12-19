@@ -1,65 +1,63 @@
 ---
-title: Il modello degli agenti
-description: Che cos'è davvero un agente in Control Center, quali dei suoi campi ne cambiano il comportamento e come l'adattatore su cui viene eseguito decide che cosa si può imporre.
+title: Come funzionano gli agenti
+description: Di cosa è composto un agente, cosa succede dal tuo messaggio fino all'esecuzione completata, come funzionano le modalità di conversazione e come la cronologia viene compattata e ramificata.
 slug: it-IT/manuale/concetti/modello-agenti
-sourceHash: a5ce8c8ba509f1b399f0bf8e925f332de3e181e4
+sourceHash: 1e1305200f1f0715b325ea390fcef8d7a5be43db
 ---
 
-## Che cos'è un agente?
+In uno spazio di lavoro, **un agente** è un compagno di lavoro IA con un nome, istruzioni, skill, un **adattatore** (il motore di esecuzione) e **un modello**. Gli agenti non hanno interruttori di permessi separati: i [guardrail](/it-IT/manuale/concetti/sandbox-e-sicurezza/) governano ogni azione di tutti gli adattatori.
 
-Un agente è un attore con un nome, un personaggio, un insieme di skill e un adattatore su cui essere eseguito. Gli agenti sono soggetti esattamente come lo sono le persone: scrivono messaggi, possiedono ticket, lasciano revisioni e compaiono nello stesso elenco. Sono le entità che fanno il lavoro.
+## I due adattatori
 
-Ogni agente appartiene a un solo spazio di lavoro.
+| Adattatore | Impone |
+| --- | --- |
+| **Control Center (built-in)** | Tutto: superficie degli strumenti filtrata per modalità, pausa, ripresa e presa di controllo, contratti di completamento, modalità codice e ogni guardrail |
+| **Claude Code** (`claude` CLI) | Strumenti MCP serviti e hook di shell, scrittura e web attraverso i guardrail. Gli strumenti di lettura aggirano gli hook (limitati solo dalla sandbox del sistema operativo). Viene passato `--dangerously-skip-permissions` perché le esecuzioni non interattive non si blocchino |
 
-L'elenco completo dei campi è nel [riferimento della configurazione dell'agente](/it-IT/manuale/riferimento/configurazione-agenti/).
-
-## Skill
-
-Le skill che installi da un repository GitHub passano una scansione della catena di fornitura prima che arrivino su disco o in un prompt, e sono fissate al commit da cui provengono. Vedi [installare e gestire le skill](/it-IT/manuale/guide/gestisci-skill/).
+Gli agenti senza un adattatore impostato ricadono su **Control Center (built-in)** (che usa il modello predefinito di Anthropic finché non lo configuri).
 
 ### Skill con ambito di repository
 
-Un repository può fornire le proprie skill, in uno qualsiasi dei percorsi convenzionali (`.agents/skills/`, `.claude/skills/`, `.opencode/skills/`). Uno spazio fa il checkout di ogni repository collegato fianco a fianco sotto `repos/<name>/`, ma un agente lavora in un repository alla volta — quindi porta con sé **solo le skill di quel repository**, che cambiano quando si sposta.
+Oltre alle skill installate nello spazio di lavoro, un repository può fornirne di proprie in `.agents/skills/`, `.claude/skills/` o `.opencode/skills/`. Un agente porta con sé solo le skill del repository attivo (cambiandole quando *scrive* in un altro `repos/<name>/`). Puoi invocare manualmente una skill di repository con `/skill:<repo>:<name>`.
 
-Quale repository è attivo si deduce dai file che l'agente tocca: scrivere un file sotto `repos/<name>/` rende quello il repository attivo, mentre limitarsi a leggere attraverso più repository no, così inseguire un simbolo in un servizio affine non fa mai cambiare l'insieme sotto a un'attività in corso.
+## Dal messaggio all'esecuzione completata (ciclo di vita del dispatch)
 
-Nominare tu stesso una skill è diverso: `/skill:<repo>:<name>` raggiunge qualsiasi repository dello spazio.
+Tutta l'esecuzione degli agenti avviene su `cc_server`: i client inviano solo azioni e ricevono eventi in streaming:
 
-Le skill dei repository vengono caricate su entrambi gli adattatori e passano la stessa scansione di una skill installata.
+1. **Assemblaggio del prompt:** compone l'identità dell'agente, il catalogo degli strumenti, il prompt di sistema, persona/brief del team/skill, il contratto della modalità, il contesto del risveglio, il preambolo della memoria e la cronologia recente della conversazione corrente (limitata a 50.000 caratteri; ispezionala con `/context`).
+2. **Preparazione del worktree:** garantisce una copia isolata di ogni repository collegato sul proprio branch (senza mai toccare il tuo checkout locale).
+3. **Identità e sandbox:** i commit del lavoro avviato da una persona sono a nome di quella persona (l'automazione committa come bot). Le esecuzioni avvengono nella sandbox del sistema operativo quando disponibile (altrimenti rifiutano chi non è proprietario).
+4. **Limiti di esecuzione:** non c'è **alcun limite di turni**. Le chat interattive non hanno un tetto di costo: terminano quando il modello finisce, quando le interrompi o quando scatta il watchdog di silenzio (valore predefinito `15 min`; `10 min` nelle modalità di sola lettura; personalizzabile tra `1–240 min`). Le esecuzioni autonome si fermano anche al raggiungimento del tetto di budget.
+5. **Esito:** un'esecuzione che termina correttamente senza un risultato richiesto (`submit_plan`, `propose_orchestration`) viene comunque registrata come `completed`, ma segnala un riepilogo del risultato vuoto o mancante. I riavvii del server non vengono mai contati come errori.
 
-## Permessi
+*(I budget mensili degli agenti mettono in pausa i risvegli pianificati e quelli degli obiettivi quando la spesa supera il tetto; i messaggi interattivi che invii continuano a essere eseguiti.)*
 
-Un agente non porta flag di permesso propri. Se può creare un commit, eseguire un push, aprire una pull request, scrivere su un tracker o raggiungere la rete lo decidono i [guardrail delle azioni](/it-IT/manuale/concetti/guardrail/) — consenti, chiedi prima o nega, nell'ambito dello spazio di lavoro, dell'agente o dello spazio — e le stesse regole valgono qualunque sia l'adapter che lo esegue.
+## Modalità di conversazione
 
-Vedi [Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/) per come funziona, compreso ciò che viene e ciò che non viene imposto a livello di filesystem.
+**Le modalità appartengono a una conversazione, non a un agente.** Due schede nello stesso spazio condividono il codice pur eseguendo modalità diverse:
 
-## L'adattatore decide che cosa si può imporre
+| Modalità | Scrivibile? | Scopo |
+| --- | :---: | --- |
+| **Agente** (`chat`) | Sì | Programmazione normale, debug e domande |
+| **Piano** (`plan`) | No | Ricerca in sola lettura che termina con `submit_plan` |
+| **Orchestra** (`orchestrate`) | No | Pianificazione in sola lettura che termina con `propose_orchestration` |
+| **Revisione** (`review`) | No | Assegnata dal sistema per le conversazioni di revisione delle PR e per i passaggi della pipeline |
 
-Il campo più determinante di un agente è il suo adattatore, perché il trasporto dell'adattatore determina quanta parte delle policy di Control Center è realmente applicabile.
+Le modalità di sola lettura mantengono le impostazioni predefinite per rete e segreti, così la ricerca funziona; eliminano gli strumenti che modificano lo stato sull'harness integrato e non bloccano mai il proprio verbo di risultato. (Su Claude Code, le modalità diverse da chat passano `--permission-mode plan`, che è solo indicativo: un badge lo segnala accanto al menu a tendina.)
 
-| Trasporto        | Adattatori                | Che cosa impone Control Center                                                                                                                                                                                                                                            |
-| ---------------- | ------------------------- | ---------------------------- |
-| Harness integrato | Control Center (built-in) | Tutto. La superficie degli strumenti viene _costruita_ a partire dalla modalità, quindi uno strumento non consentito è invisibile invece che semplicemente negato; ogni chiamata passa dal controllo di approvazione e dai guardrail delle azioni; il contratto di completamento può sollecitare e poi far fallire un'esecuzione che termina senza il suo risultato |
-| Claude CLI       | Claude Code               | Gli strumenti `mcp__*` che gli vengono serviti, più la sua shell, le scritture di file e gli strumenti web, che un hook invia alle regole delle azioni prima che vengano eseguiti. I suoi strumenti di lettura vengono eseguiti senza essere visti, limitati solo dal sandbox del sistema operativo. Viene avviato con `--dangerously-skip-permissions`, perché `claude -p` non interattivo altrimenti si bloccherebbe sul proprio prompt |
+## Cronologia della conversazione, compattazione e ramificazione
 
-Entrambi gli adattatori supportano la guida durante l'esecuzione. **Solo l'harness integrato supporta la pausa e la ripresa (e quindi la presa in carico), l'applicazione strutturale della modalità e il contratto di completamento.**
+- **Compattazione:** quando il contesto si riempie (o con `/compact`), Control Center usa **elisione** a costo zero (scarta il vecchio output degli strumenti senza eventi rilevanti), **eliminazione delle immagini** e **riepiloghi** generati dal modello (ogni messaggio che hai scritto sopravvive alla lettera, con obiettivi e risvegli attivi ricollegati). Gli utenti dell'harness integrato possono attivare `masking` o gli `snapshots` visivi in `.agents/harness.json`.
+- **Ripresa:** le esecuzioni integrate riprendono dalla trascrizione salvata esatta (ragionamento e byte degli strumenti). Due agenti nella stessa conversazione mantengono cronologie separate.
+- **Albero della sessione:** ogni conversazione è un albero di messaggi con un puntatore alla punta del ramo. La **ramificazione** sposta il puntatore (a costo zero, i file restano intatti); la **biforcazione** copia il ramo in una nuova conversazione; **`checkpoint` / `rewind`** annulla un'esplorazione in modo pulito.
 
-Un agente **senza** adattatore ricade su **Control Center (built-in)** — il loop dentro il server, quindi non c'è nessuna CLI da installare — e il suo log di esecuzione registra `cc-harness`. Ogni agente creato dal popolamento iniziale nasce senza adattatore né modello, quindi i sei agenti di uno spazio di lavoro nuovo vengono eseguiti tutti lì, sul modello predefinito di Anthropic, finché non imposti un adattatore e un modello per agente.
+## Guide correlate
 
-## Da dove vengono gli agenti
-
-- **Creati insieme allo spazio di lavoro.** Ogni spazio di lavoro — non solo il primo — riceve un CEO più cinque specialisti (`qa`, `architect`, `engineer`, `librarian`, `content-synthesizer`) che rispondono a lui, creati in modo idempotente in background quando lo spazio di lavoro viene creato. Vedi [Spazi di lavoro e isolamento](/it-IT/manuale/concetti/spazi-di-lavoro/).
-- **Aggiunto a mano** in Impostazioni → Spazio di lavoro → Agenti.
-- **Assunti da un'orchestrazione approvata**, per un ruolo della proposta che nessun agente esistente ricopre. Vedi [Orchestrazione](/it-IT/manuale/concetti/orchestrazione/).
-
-## Stato in tempo reale
-
-Un agente non ha uno stato memorizzato. I valori sono elencati nel [riferimento della configurazione dell'agente](/it-IT/manuale/riferimento/configurazione-agenti/#agentlivestate-derivato).
+- [Crea e configura agenti](/it-IT/manuale/guide/crea-agente/)
+- [Usa gli spazi e le conversazioni](/it-IT/manuale/guide/spazi/)
+- [Provider di modelli e adattatori](/it-IT/manuale/guide/adapter/)
 
 ## Concetti correlati
 
-- [Ciclo di vita dell'invio degli agenti](/it-IT/manuale/concetti/ciclo-di-vita-invio/): che cosa succede quando un agente viene effettivamente eseguito
-- [Modalità](/it-IT/manuale/concetti/modalita/): l'impostazione per conversazione che determina la superficie degli strumenti di un agente
-- [Multigiocatore](/it-IT/manuale/concetti/multigiocatore/): gli agenti come soggetti, la presenza e il quadrante dell'autonomia
-- [Sandbox e sicurezza](/it-IT/manuale/concetti/sandbox-e-sicurezza/): che cosa vincola oggi un'esecuzione
-- [Configurazione degli agenti](/it-IT/manuale/riferimento/configurazione-agenti/): l'elenco completo dei campi
+- [Contesto degli strumenti e modalità codice](/it-IT/manuale/concetti/modalita-codice/)
+- [Sandbox e guardrail](/it-IT/manuale/concetti/sandbox-e-sicurezza/)

@@ -1,52 +1,44 @@
 ---
-title: Emparejar un dispositivo
-description: Empareja tu celular (o un segundo navegador o escritorio) con tu servidor de Control Center para poder seguir la flota de forma remota.
+title: Vinculación de la app de teléfono y de dispositivos
+description: Vincula tu teléfono u otro cliente con un código QR, activa las alertas y aprueba acciones, chatea y revisa PR sobre la marcha.
 slug: es-MX/manual/guias/emparejar-dispositivo
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Empareja un celular, un segundo navegador u otra app de escritorio con tu servidor. Consulta [Control remoto y móvil](/es-MX/manual/conceptos/control-remoto/) para saber cómo funciona el enlace y su modelo de seguridad.
+Vincula tu teléfono, un segundo navegador u otro escritorio desde **Ajustes → Tú → Tus dispositivos** (se requiere la app de escritorio o la web; un teléfono vinculado no puede vincular ni revocar dispositivos).
 
-## Requisitos previos
+No necesitas instalar nada en tu teléfono: el QR abre la app web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) o tu `cc-remote` autoalojado).
 
-- Un cliente de escritorio o web conectado a tu servidor y un espacio de trabajo configurado. Un celular emparejado no puede emparejar ni revocar dispositivos.
-- Que el servidor sea accesible desde el dispositivo que estás emparejando. En la misma red funciona sin más; desde más lejos, el relevo transporta el tráfico. Si el panel responde **No accesible** en lugar de un QR o unas credenciales, publica primero una ruta: **Compartir este servidor** en **Ajustes → Servidor → Conexión y estado**, o el `--public-url` del servidor (consulta [Ejecutar un servidor headless](/es-MX/manual/guias/ejecutar-servidor-headless/)).
-- Para un celular: no hay nada que instalar. El QR abre la app web **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) de forma predeterminada, o tu propia copia desde la imagen `cc-remote`).
+## Vincular un dispositivo
 
-## Paso 1: Abrir el panel de emparejamiento
+1. Abre **Ajustes → Tú → Tus dispositivos** y haz clic en **Vincular un nuevo cliente**.
+2. Escribe una etiqueta (por ejemplo, `My phone`), elige **Teléfono**, **Navegador web** o **Aplicación de escritorio**, y haz clic en **Vincular**.
+   - **Teléfono:** escanea el código QR (o copia el enlace). Confirma **¿Conectar a este servidor?** después de revisar la huella digital.
+   - **Navegador / escritorio:** abre el enlace o pégalo en **Pegar un enlace de emparejamiento** (o introduce el ID del dispositivo y la clave de emparejamiento).
+3. Si el panel muestra **No accesible**, activa **Compartir este servidor** en **Ajustes → Servidor → Conexión y estado** o define `--public-url` en `cc_server`.
 
-Abre **Ajustes → Tú → Tus dispositivos**. Enumera los clientes emparejados con tu cuenta en este servidor.
-
-## Paso 2: Vincular un nuevo cliente
-
-Haz clic en **Vincular un nuevo cliente** en el encabezado de la página, asígnale
-una etiqueta (p. ej. "Mi celular"), elige el tipo —**Navegador web**, **Aplicación
-de escritorio** o **Teléfono**— y haz clic en **Vincular**.
-
-- Para un **celular**, aparece un código QR. Escanéalo con la cámara del celular, o copia el enlace y ábrelo en cualquier navegador. Apunta la app Remote a tu servidor y lleva la credencial.
-- Para un **navegador** o un **escritorio**, copia el enlace que se muestra (o el id del dispositivo y la clave de emparejamiento) en el nuevo cliente. Abre el enlace en un navegador o pégalo en **Pegar un enlace de emparejamiento** en la app de escritorio.
-
-El celular pregunta **¿Conectar a este servidor?** antes de guardar nada. Compara la huella digital del servidor con una fuente de confianza antes de confirmar.
-
-:::caution[Un QR escaneado otorga acceso de inmediato]
-No hay paso de aprobación: un dispositivo emitido está activo desde el momento en que se crea. Trata el QR y la clave de emparejamiento como una contraseña y revoca todo lo que no tuvieras intención de entregar.
+:::caution[Trata los enlaces de vinculación como contraseñas]
+Un QR escaneado concede acceso de inmediato, sin aprobación adicional. Las credenciales caducan a los **30 días**. Usa **Cambiar nombre** o **Revocar** (corta las sesiones activas en segundos) en **Ajustes → Tú → Tus dispositivos**.
 :::
 
-Para usar el teléfono desde aquí en adelante, consulta [Usar Control Center en tu teléfono](/es-MX/manual/guias/usar-telefono/).
+## Usar la app de teléfono (Remote)
 
-## Administrar dispositivos emparejados
+Añade la página a la **pantalla de inicio** de tu teléfono desde el menú del navegador (obligatorio en iOS/iPadOS para las notificaciones). El teléfono cambia de espacio de trabajo de forma independiente a tu escritorio y no tiene terminales, editores ni rigs.
 
-Desde **Ajustes → Tú → Tus dispositivos** puedes **Cambiar nombre** de un dispositivo o **Revocar** uno en el que ya no confíes, como un teléfono perdido. Revocarlo cierra su sesión activa en segundos y no se puede deshacer; empareja el dispositivo de nuevo para restaurarlo.
+Pestañas inferiores: **Bandeja de entrada**, **Tickets**, **Chat**, **PRs**, **Calendario** y **Noticias**.
 
-Las credenciales caducan 30 días después de emitirse, ya sea que se generen aquí o con `cc_server pair`. Empareja de nuevo para emitir una nueva.
+- **Activar notificaciones:** toca el icono de ajustes → **Notificaciones en segundo plano → Activar notificaciones**, luego elige las categorías (**Agentes**, **Mensajes**, **Tickets**, **Pull requests**, **Calendario**, **Máquinas**). Usa **Pausar alertas en este dispositivo** para silenciarlas temporalmente. Las alertas no incluyen el texto de los mensajes y requieren HTTPS.
+- **Bandeja de entrada:** responde a las tarjetas **Aprobación requerida** (**Aprobar**, **Denegar** o **Aprobar durante 8 horas**), responde a las tarjetas **Pregunta para ti**, corrige las credenciales bloqueadas y ve a los PR.
+- **Chat:** lee e inicia conversaciones, envía adjuntos, pone en cola, reordena, edita y dirige mensajes (**Dirigir ahora**), y controla las ejecuciones (**Detener ejecución**, **Pausar en el próximo turno**, **Reanudar**, **Progreso y contexto**).
+- **Tickets y PR:** crea, actualiza y asigna tickets; lee los diffs de los PR, deja comentarios en línea, responde a los hilos, aprueba o solicita cambios, y fusiona.
+- **Menú de ajustes:** también abre **Planes** (aprueba todos los pasos o los seleccionados), **Objetivos supervisados** (inicia programaciones **Repeat**), **Programaciones**, **Permisos y auditoría**, **Conexiones y credenciales** y **Desconectar este dispositivo**.
 
 ## Guías relacionadas
 
-- [Usa Control Center en tu teléfono](/es-MX/manual/guias/usar-telefono/)
-- [Ejecutar un servidor headless](/es-MX/manual/guias/ejecutar-servidor-headless/): para empezar, hacer que el servidor sea accesible
-- [Conectarte a un servidor remoto](/es-MX/manual/guias/conectar-servidor-remoto/): apuntar un cliente completo a él
+- [Autoalojar un servidor y trabajadores de flota](/es-MX/manual/guias/ejecutar-servidor-headless/)
+- [Bandeja de entrada, notificaciones y novedades](/es-MX/manual/guias/clasificar-bandeja-de-entrada/)
 
 ## Conceptos relacionados
 
-- [Control remoto y móvil](/es-MX/manual/conceptos/control-remoto/)
-- [Implementación y clientes](/es-MX/manual/conceptos/implementacion/)
+- [Móvil, puentes de chat y acceso remoto](/es-MX/manual/conceptos/control-remoto/)
+- [Arquitectura y despliegue](/es-MX/manual/conceptos/arquitectura/)

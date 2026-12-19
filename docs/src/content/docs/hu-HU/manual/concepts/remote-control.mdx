@@ -1,48 +1,42 @@
 ---
-title: Távoli vezérlés és mobil
-description: Hogyan éri el a telefon a szervert közvetlen vagy közvetített, végponttól végpontig titkosított kapcsolatokon keresztül, és milyen rétegzett hozzáférési modell tartja szűken ezt az elérést.
+title: Mobil, csevegőhidak és távoli elérés
+description: Hogyan érik el a párosított telefonok a szervert közvetlen vagy közvetített, végponttól végpontig titkosított kapcsolatokon keresztül, és hogyan csatlakoznak a Slack-hidak kimenő kapcsolattal, nyitott portok nélkül.
 slug: hu-HU/kezikonyv/fogalmak/tavoli-vezerles
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-A **távoli vezérlés** párosítja a telefonját a `cc_server`-rel a **[Remote](https://remote.usectrl.dev/)** kísérőalkalmazás segítségével, amely a remote.usectrl.dev címen érhető el, így az íróasztalától távol jóváhagyásokra válaszolhat, ügynököket követhet és irányíthat, jegyeket rendezhet, és pull requesteket nézhet át. Hogy mit tehet ott, azt a [Control Center használata a telefonján](/hu-HU/kezikonyv/gyakorlati-utmutatok/hasznalat-telefonon/) írja le. Ez az oldal azt magyarázza el, hogyan működik a kapcsolat, és mi tartja biztonságban.
+A Control Center két távoli felületen keresztül teszi lehetővé, hogy az asztali géptől távol is dolgozzon: a **Távoli telefonos alkalmazáson** és a **Slack csevegőhídon** keresztül. Mindkettőt úgy építették meg, hogy a szervere privát maradjon, és ne legyenek nyitott bejövő portok.
 
-## Hogyan éri el a telefon a szervert
+## Távoli vezérlés és mobil
 
-A párosítás egy **kapcsolatleírót** hordoz: a szerverhez vezető összes útvonalat (LAN, tailnet, nyilvános `wss://`, átjátszó) és a szerver identitás-ujjlenyomatát. A telefon mindegyiket megpróbálja, és a legjobbat használja, amelyet el tud érni. Ha egyiket sem lehet elérni, egy **átjátszó** szerveren keresztül halad: a szerver egy meghívóhoz kötött szobához csatlakozik az átjátszó-brókeren, a párosított kliensek pedig rövid életű belépési tokenekkel csatlakoznak hozzá.
+Amikor telefont párosít (**Beállítások → Ön → Az Ön eszközei**), a QR-kód egy URL-**töredéket** (`https://<pwa-host>/#<payload>`) ágyaz be, amely minden elérhető útvonalat (LAN, tailnet, nyilvános `wss://`, relé), egy eszközazonosítót, párosítókulcsot és 30 napos lejárati időt tartalmaz. A böngészők soha nem küldik el az URL-töredékeket a gazdagépnek.
 
-Minden munkamenet, akár közvetlen, akár átjátszott, végponttól végpontig titkosított a telefon és a szerver között. Az átjátszó olyan rekordokat továbbít, amelyeket nem tud visszafejteni, bár látja az IP-címeket, a méreteket és az időzítést, és el is ejthet vagy késleltethet forgalmat. A szerver és az általa használt szolgáltatások továbbra is látják a tartalmát, és az átvitel közbeni titkosítás nem titkosítja a szerveren tárolt adatokat.
+- **Először a közvetlen kapcsolat, tartalék a relé:** a telefon a legjobb elérhető útvonalat választja. Ha egyik sem érhető el, mindkét oldal csak meghívóval beléphető **relé**-szobához csatlakozik, amely **végponttól végpontig titkosított** kereteket továbbít (a relé az IP-címeket, a méreteket és az időzítést látja, a nyílt szöveget soha).
+- **Ujjlenyomat-rögzítés:** a telefon az első kapcsolódáskor megerősíti és rögzíti a szerver identitását, a későbbi eltéréseket pedig elutasítja.
+- **Hitelesített ≠ megbízható:**
+  - Minden kérés továbbra is ellenőrzi a **munkaterület-tagságot** és a **repó-jogosultságokat**.
+  - A telefonok **alacsonyabb kliensszintnek** számítanak: az eszközkezelés, a mentések és exportok, az SSO, az MCP-kiszolgálók, a környezetek, a flottavezérlés és az átvétel szerepkörtől függetlenül tiltott.
+  - A telefonos MCP-hozzáférés egy szűk jegy/ügynök/tér engedélyezési listára korlátozott.
+  - **Sebességkorlátok:** percenként 120 hívás (ebből 30 módosítás), amelyet a felhasználó eszközei együtt használnak. Egy eszköz visszavonása másodperceken belül megszakítja az aktív munkameneteket.
+  - A háttérben küldött push-értesítések nem tartalmaznak üzenetszöveget.
 
-## A párosítási hivatkozás
+*(Megjegyzés: a telefonos QR-hivatkozások és a `cc_server pair --client-url` webes/asztali hivatkozásai eltérő formátumúak, és nem cserélhetők fel.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Csevegőhidak (Slack)
 
-A hasznos teher az URL **töredékében** utazik, a `#` utáni részben, amelyet a böngészők nem küldenek el az oldal gazdagépének. Tartalmazza a kapcsolatleírót, egy új eszközazonosítót, egy párosítási kulcsot és egy lejárati időt. A telefon a párosítást az eszközön tárolja, és eltávolítja a töredéket a címsorból. Az alkalmazás saját kódja olvashatja a töredéket, ezért megbízható alkalmazásgazdagépet használjon, és a hivatkozást titokként kezelje.
+A Slack-híd élő felületté teszi a Slacket a munkaterületén anélkül, hogy nyilvános webhookot kellene üzemeltetnie:
 
-Két hivatkozásforma van, és ezek **nem felcserélhetők**. A telefon QR-kódja a **Beállítások → Ön → Az Ön eszközei** menüpontból a fenti teljes leíró, a Remote alkalmazásnak. A `cc_server pair --client-url` egy egyszerűbb hivatkozást ír ki (szerver URL, eszközazonosító és kulcs) a **webes** és az **asztali** kliensekhez. Mindkét hitelesítő adat 30 nap után lejár, a szerverszintű eszköz-életkori és tétlenségi időkorlát-szabályzatok pedig ennél korábban is megszüntethetik őket.
+- **Csak kimenő kapcsolat:** az Ön saját Slack-alkalmazása a **Socket Mode**-ot használja; a megosztott Control Center alkalmazás a hivatkozásokat a Connecten keresztül továbbítja, és hosszú lekérdezéssel (long polling) kéri le őket. Semmi sem csatlakozik a szerveréhez.
+- **Személyazonosság és tagság minden eseménynél:** a nem összekapcsolt felhasználókat, a nem tagokat és a csak olvasható szerepköröket (`viewer`/`guest`) a szálon belüli magyarázattal utasítja el. Az összekapcsolás közvetlen üzenetben kapott egyszer használatos kóddal vagy ellenőrzött e-mail-egyezéssel történik, és soha nem helyettesíti a tagságot.
+- **A parancsok vázlatot készítenek, a létrehozás az embereké:** a `/cc ticket` csak privát vázlatot hoz létre a Beállításokban, amíg a feladó meg nem erősíti.
+- **Visszhang és kártyatervezés:** a bejövő üzenetek eredetjelölőt hordoznak, hogy ne fussanak vissza kifelé. Egy élő **feladatkártya** frissül a válasz fölött (a streaminghez a Slack fizetős Agents & AI Apps funkciója szükséges; különben a válaszok egyben érkeznek). A bot hitelesítő adatai a munkaterület adatbázisa mellett tárolódnak (az adatbázis-mentésekből kimaradnak).
 
-Első használatkor a telefon megkéri, hogy erősítse meg a szervert, majd rögzíti az ujjlenyomatát. Egy szervert, amelynek azonossága később megváltozik, elutasít; csak akkor párosítsa újra megbízható csatornán, ha valóban lecserélte.
+## Kapcsolódó útmutatók
 
-## A hozzáférési modell
+- [Telefonos alkalmazás és eszközpárosítás](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)
+- [Slack és csevegőhidak](/hu-HU/kezikonyv/gyakorlati-utmutatok/slack-integracio/)
 
-Egy párosított eszköz **hitelesített, de nem megbízható**. Több egymástól független ellenőrzés gondoskodik róla, hogy egy kiszivárgott párosítás ne váljon a szerver teljes irányításává:
+## Kapcsolódó fogalmak
 
-- **A tagság a határ.** A párosítás igazolja, melyik eszköz Ön. Hogy mit olvashat vagy módosíthat, azt az a munkaterületi szerepköre dönti el, amelyet minden kérés megnevez, és minden hívásnál ellenőriznek, a tárolóhoz kötött jogosultságai pedig minden kódot mutató dologra vonatkoznak. Az olyan eszközt, amelynek felhasználója nem tag, a „Nem tagja ennek a munkaterületnek” üzenettel utasítjuk el.
-- **A telefon alacsonyabb szintet képvisel.** A teljes kliensek számára fenntartott műveleteket a telefon akkor is elutasítja, bármi is a felhasználója szerepköre: párosított eszközök kezelése, biztonsági mentések és exportok, egyszeri bejelentkezés, MCP-szerverek, környezetek, folyamat- és flottavezérlés, valamint egy futó ügynök átvétele.
-- **Kevés MCP-eszköz.** Ha a telefon MCP-eszközöket hív, csak a jegy-, ügynök-, tér- és üzenetkezelő eszközök rövid engedélylistája jelenik meg.
-- **Személyenkénti sebességkorlát.** A távoli forgalom percenként 120 hívásra korlátozott, ebből 30 módosítás, és ez egy személy összes eszközére közös.
-- **Azonnali visszavonás.** Egy eszköz visszavonása másodperceken belül megszünteti a nyitott munkameneteit.
-
-## Élő frissítések
-
-A párosított telefon ugyanazokat az élő frissítéseket kapja, mint az asztali gép: új ügynöki üzeneteket, Önnek hozzárendelt jegyeket és várakozó jóváhagyásokat. A szerver csak olyan munkaterület eseményét továbbítja, amelynek Ön tagja. Ha a háttérértesítések be vannak kapcsolva, a telefon az alkalmazás bezárt állapotában is kap riasztásokat; ezek nem tartalmaznak üzenetszöveget.
-
-## Lásd még
-
-- [Control Center használata a telefonján](/hu-HU/kezikonyv/gyakorlati-utmutatok/hasznalat-telefonon/)
-- [Eszköz párosítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/eszkoz-parositasa/)
-- [Telepítés és kliensek](/hu-HU/kezikonyv/fogalmak/telepites/): hol helyezkedik el a telefon a kliensek között
-- [Munkaterületek és elszigetelés](/hu-HU/kezikonyv/fogalmak/munkateruletek/): a hívásonkénti hatókör, amelyre ez támaszkodik
-- [Többszereplős mód — identitás, tagság és jelenlét](/hu-HU/kezikonyv/fogalmak/tobbszereplos-mod/): szerepkörök, tagság és repónkénti jogosultságok
+- [Architektúra és telepítés](/hu-HU/kezikonyv/fogalmak/architektura/)
+- [Jogosultságok, szerepkörök és SSO](/hu-HU/kezikonyv/fogalmak/jogosultsag/)

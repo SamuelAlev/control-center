@@ -1,48 +1,42 @@
 ---
-title: Contrôle à distance et mobile
-description: Comment le téléphone atteint votre serveur par des connexions directes ou à courtage chiffrées de bout en bout, et le modèle d’accès en couches qui garde cette portée étroite.
+title: Mobile, passerelles de discussion et accès à distance
+description: Comment les téléphones appairés atteignent votre serveur par des connexions directes ou relayées chiffrées de bout en bout, et comment les passerelles Slack se connectent sans port ouvert.
 slug: fr-FR/manuel/concepts/controle-a-distance
-sourceHash: 2f18e0d0b80a3553855b07562f031ab0244aa074
+sourceHash: 97202a9777f1926a7b04660cfcc1f1775f64dd52
 ---
 
-Le **contrôle à distance** associe votre téléphone à votre `cc_server`, grâce à **[Remote](https://remote.usectrl.dev/)**, l’application compagnon disponible sur remote.usectrl.dev, ce qui vous permet de répondre aux approbations, de suivre et de piloter les agents, de trier les tickets et de relire les demandes de tirage loin de votre bureau. Ce que vous pouvez y faire est décrit dans [Utiliser Control Center sur votre téléphone](/fr-FR/manuel/guides/utiliser-telephone/). Cette page explique comment fonctionne la connexion et ce qui la protège.
+Control Center vous permet de travailler loin de votre bureau par deux surfaces à distance, l’**application téléphone à distance** et la **passerelle de discussion Slack**, toutes deux conçues pour que votre serveur reste privé et n’ait besoin d’aucun port entrant ouvert.
 
-## Comment le téléphone atteint le serveur
+## Contrôle à distance et mobile
 
-Un appairage transporte un **descripteur de connexion** : chaque chemin vers le serveur (LAN, tailnet, `wss://` public, relais) ainsi que l’empreinte d’identité du serveur. Le téléphone les essaie tous et utilise le meilleur qu’il peut atteindre. Lorsqu’aucun n’est joignable, il passe par un **relais** : le serveur rejoint une salle protégée par invitation sur un courtier de relais, et les clients appairés la rejoignent avec des jetons d’admission de courte durée.
+Lorsque vous appairez un téléphone (**Paramètres → Vous → Vos appareils**), le code QR intègre un **fragment** d’URL (`https://<pwa-host>/#<payload>`) contenant chaque chemin joignable (LAN, tailnet, `wss://` publique, relais), un identifiant d’appareil, une clé d’appairage et une expiration à 30 jours. Les navigateurs n’envoient jamais les fragments d’URL à l’hôte.
 
-Chaque session, directe ou relayée, est chiffrée de bout en bout entre le téléphone et le serveur. Le relais transmet des enregistrements qu’il ne peut pas déchiffrer, bien qu’il voie les adresses IP, les tailles et le rythme, et qu’il puisse abandonner ou retarder le trafic. Le serveur et les services avec lesquels il communique voient toujours votre contenu, et le chiffrement en transit ne chiffre pas les données stockées sur le serveur.
+- **Direct d’abord, relais en secours :** le téléphone choisit le meilleur chemin joignable. Si aucun ne l’est, les deux côtés rejoignent une salle **relais** sur invitation qui transmet des trames **chiffrées de bout en bout** (le relais voit les IP, les tailles et le timing, jamais le texte en clair).
+- **Épinglage d’empreinte :** le téléphone confirme et épingle l’identité du serveur à la première connexion, et refuse les différences ultérieures.
+- **Authentifié ≠ digne de confiance :**
+  - Chaque requête vérifie toujours l’**appartenance à l’espace de travail** et les **droits sur le dépôt**.
+  - Les téléphones relèvent d’un **niveau client inférieur** : la gestion des appareils, les sauvegardes et exports, le SSO, les serveurs MCP, les environnements, le contrôle de flotte et la prise de contrôle sont bloqués quel que soit le rôle.
+  - L’accès MCP depuis le téléphone est limité à une petite liste d’autorisation de tickets, d’agents et d’espaces.
+  - **Limites de débit :** 120 appels/min (30 mutations) partagés entre les appareils d’un utilisateur. Révoquer un appareil ferme les sessions actives en quelques secondes.
+  - Les alertes push en arrière-plan ne contiennent aucun texte de message.
 
-## Le lien d’appairage
+*(Remarque : les liens QR du téléphone et les liens web/bureau de `cc_server pair --client-url` ont des formats différents et ne sont pas interchangeables.)*
 
-```
-https://<pwa-host>/#<payload>
-```
+## Passerelles de discussion (Slack)
 
-La charge utile voyage dans le **fragment** de l’URL, la partie après `#` que les navigateurs n’envoient pas à l’hôte de la page. Elle transporte le descripteur de connexion, un nouvel identifiant d’appareil, une clé d’appairage et une date d’expiration. Le téléphone conserve l’appairage sur l’appareil et retire le fragment de la barre d’adresse. Le code propre à l’application peut lire le fragment ; utilisez donc un hôte d’application de confiance et traitez le lien comme un secret.
+La passerelle Slack fait de Slack une surface active de votre espace de travail sans héberger de webhook public :
 
-Il existe deux formes de lien, et elles ne sont **pas interchangeables**. Le code QR du téléphone, depuis **Paramètres → Vous → Vos appareils**, correspond au descripteur complet ci-dessus, pour l’application Remote. `cc_server pair --client-url` affiche un lien plus simple (URL du serveur, identifiant d’appareil et clé) pour les clients **web** et **bureau**. Les deux identifiants expirent au bout de 30 jours, et les politiques globales du serveur, d’âge des appareils et de délai d’inactivité, peuvent y mettre fin plus tôt.
+- **Sortante uniquement :** votre propre application Slack utilise le **Socket Mode** ; l’application Control Center partagée achemine les références via Connect et les interroge en long polling. Rien ne se connecte à votre serveur.
+- **Identité et appartenance à chaque événement :** les utilisateurs non liés, les non-membres et les rôles en lecture seule (`viewer`/`guest`) sont refusés, avec une explication dans le fil. La liaison se fait par code à usage unique en MP ou par correspondance d’e-mail vérifiée, et ne remplace jamais l’appartenance.
+- **Les commandes rédigent, les personnes créent :** `/cc ticket` ne crée qu’un brouillon privé dans les Paramètres tant que l’expéditeur ne l’a pas confirmé.
+- **Écho et conception des cartes :** les messages entrants portent une étiquette de provenance pour ne pas reboucler. Une seule **carte de tâche** vivante se met à jour sur place au-dessus de la réponse (le streaming exige la fonctionnalité payante Agents & AI Apps de Slack ; sinon les réponses sont publiées entières). Les identifiants du bot sont stockés à côté de la base de l’espace de travail (exclus des sauvegardes de base).
 
-À la première utilisation, le téléphone vous demande de confirmer le serveur, puis épingle son empreinte. Un serveur dont l’identité change ensuite est refusé ; réappairez-le par un canal de confiance si vous l’avez réellement remplacé.
+## Guides pratiques
 
-## Le modèle d’accès
+- [Application téléphone et appairage d’appareil](/fr-FR/manuel/guides/associer-appareil/)
+- [Slack et passerelles de discussion](/fr-FR/manuel/guides/integration-slack/)
 
-Un appareil associé est **authentifié mais non fiable**. Plusieurs contrôles indépendants empêchent un appairage divulgué de devenir un contrôle total du serveur :
+## Concepts connexes
 
-- **L’appartenance est la frontière.** L’appairage prouve quel appareil vous êtes. Ce que vous pouvez lire ou modifier dépend du rôle que vous avez dans l’espace de travail nommé par chaque requête, vérifié à chaque appel, et de vos accès aux dépôts pour tout ce qui affiche du code. Un appareil dont l’utilisateur n’est pas membre est refusé avec le message « Vous n’êtes pas membre de cet espace de travail ».
-- **Un téléphone est un niveau inférieur.** Les opérations réservées aux clients complets sont refusées à un téléphone, quel que soit le rôle de son utilisateur : gestion des appareils appairés, sauvegardes et exports, authentification unique, serveurs MCP, environnements, contrôle des processus et de la flotte, et prise de contrôle d’un agent en cours d’exécution.
-- **Peu d’outils MCP.** Si le téléphone appelle des outils MCP, seule une courte liste autorisée d’outils de tickets, d’agents, d’espaces et de messages est proposée.
-- **Limites de débit par personne.** Le trafic à distance est plafonné à 120 appels par minute, dont 30 modifications, partagé entre tous les appareils d’une même personne.
-- **Révocation immédiate.** Révoquer un appareil ferme ses sessions ouvertes en quelques secondes.
-
-## Mises à jour en direct
-
-Un téléphone appairé reçoit les mêmes mises à jour en direct que le bureau : nouveaux messages d’agents, tickets qui vous sont assignés, approbations en attente. Le serveur ne transmet un événement que pour un espace de travail dont vous êtes membre. Si les notifications en arrière-plan sont activées, le téléphone reçoit aussi des alertes lorsque l’application est fermée ; elles ne contiennent aucun texte de message.
-
-## Voir aussi
-
-- [Utiliser Control Center sur votre téléphone](/fr-FR/manuel/guides/utiliser-telephone/)
-- [Associer un appareil](/fr-FR/manuel/guides/associer-appareil/)
-- [Déploiement et clients](/fr-FR/manuel/concepts/deploiement/) : où se situe le téléphone parmi les clients
-- [Espaces de travail et isolation](/fr-FR/manuel/concepts/espaces-de-travail/) : la portée par appel sur laquelle ceci s’appuie
-- [Multijoueur — identité, appartenance et présence](/fr-FR/manuel/concepts/multijoueur/) : rôles, appartenance et attributions par dépôt
+- [Architecture et déploiement](/fr-FR/manuel/concepts/architecture/)
+- [Autorisations, rôles et SSO](/fr-FR/manuel/concepts/autorisation/)

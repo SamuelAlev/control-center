@@ -1,52 +1,44 @@
 ---
-title: Sparuj urządzenie
-description: Sparuj telefon (albo drugą przeglądarkę lub komputer) z serwerem Control Center, aby śledzić flotę zdalnie.
+title: Aplikacja na telefon i parowanie urządzeń
+description: Sparuj telefon lub inny klient kodem QR, włącz alerty i zatwierdzaj działania, czatuj i przeglądaj PR-y w podróży.
 slug: pl-PL/podrecznik/poradniki/parowanie-urzadzenia
-sourceHash: 946f37db790dc92dce5ef6406d00166180f1bdda
+sourceHash: 4c6afa1580f7d83a0e1dcd5ab1dab1918f67fc27
 ---
 
-Sparuj telefon, drugą przeglądarkę lub inną aplikację desktopową z serwerem. Zobacz [Zdalne sterowanie i mobile](/pl-PL/podrecznik/koncepcje/zdalne-sterowanie/), aby poznać działanie połączenia i jego model bezpieczeństwa.
+Sparuj telefon, drugą przeglądarkę lub inny komputer w **Ustawienia → Ty → Twoje urządzenia** (wymagana aplikacja desktopowa lub webowa; sparowany telefon nie może parować ani cofać urządzeń).
 
-## Wymagania wstępne
+Telefon nie wymaga instalacji: kod QR otwiera aplikację webową **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) albo twój samodzielnie hostowany `cc-remote`).
 
-- Klient desktopowy lub webowy połączony z serwerem i skonfigurowany obszar roboczy. Sparowany telefon nie może parować ani cofać urządzeń.
-- Serwer osiągalny z urządzenia, które parujesz. W tej samej sieci działa to od razu; z dalszej odległości ruch przenosi przekaźnik. Jeśli panel zamiast kodu QR lub danych logowania pokazuje **Nieosiągalny**, najpierw opublikuj ścieżkę: **Udostępnij ten serwer** w **Ustawienia → Serwer → Połączenie i status** albo parametr `--public-url` serwera (zob. [Uruchamianie serwera headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)).
-- W przypadku telefonu nic nie trzeba instalować. Kod QR otwiera aplikację webową **Remote** ([remote.usectrl.dev](https://remote.usectrl.dev/) domyślnie albo Twoją kopię z obrazu `cc-remote`).
+## Parowanie urządzenia
 
-## Krok 1: Otwórz panel parowania
+1. Otwórz **Ustawienia → Ty → Twoje urządzenia** i kliknij **Sparuj nowego klienta**.
+2. Wpisz etykietę (np. `My phone`), wybierz **Telefon**, **Przeglądarka internetowa** lub **Aplikacja desktopowa** i kliknij **Sparuj**.
+   - **Telefon:** zeskanuj kod QR (albo skopiuj link). Potwierdź **Połączyć z tym serwerem?** po sprawdzeniu odcisku palca.
+   - **Przeglądarka / komputer:** otwórz link albo wklej go w **Wklej link parowania** (lub wpisz identyfikator urządzenia i klucz parowania).
+3. Jeśli panel pokazuje **Nieosiągalny**, włącz **Udostępnij ten serwer** w **Ustawienia → Serwer → Połączenie i status** albo ustaw `--public-url` w `cc_server`.
 
-Otwórz **Ustawienia → Ty → Twoje urządzenia**. Lista zawiera klientów sparowanych z Twoim kontem na tym serwerze.
-
-## Krok 2: Sparuj nowego klienta
-
-Kliknij **Sparuj nowego klienta** w nagłówku strony, nadaj mu etykietę (np. „Mój
-telefon”), wybierz typ — **Przeglądarka internetowa**, **Aplikacja desktopowa**
-lub **Telefon** — i kliknij **Sparuj**.
-
-- W przypadku **telefonu** pojawia się kod QR. Zeskanuj go aparatem telefonu albo skopiuj link i otwórz go w dowolnej przeglądarce. Wskazuje on aplikacji Remote Twój serwer i zawiera poświadczenie.
-- W przypadku **przeglądarki** lub **aplikacji desktopowej** skopiuj zamiast tego pokazany link (albo identyfikator urządzenia i klucz parowania) do nowego klienta. Otwórz link w przeglądarce albo wklej go w **Wklej link parowania** w aplikacji desktopowej.
-
-Zanim cokolwiek zapisze, telefon wyświetla pytanie **Połączyć się z tym serwerem?**. Przed potwierdzeniem porównaj odcisk palca serwera z zaufanym źródłem.
-
-:::caution[Zeskanowany kod QR przyznaje dostęp od razu]
-Nie ma etapu oczekiwania ani zatwierdzania: utworzone urządzenie jest aktywne od chwili utworzenia. Traktuj kod QR i klucz parowania jak hasło i cofnij wszystko, czego nie chciałeś udostępnić.
+:::caution[Traktuj linki parowania jak hasła]
+Zeskanowany kod QR daje natychmiastowy dostęp bez dodatkowego zatwierdzenia. Poświadczenia wygasają po **30 dniach**. Użyj **Zmień nazwę** lub **Cofnij** (zrywa aktywne sesje w ciągu kilku sekund) w **Ustawienia → Ty → Twoje urządzenia**.
 :::
 
-Aby używać telefonu od teraz, zob. [Korzystanie z Control Center na telefonie](/pl-PL/podrecznik/poradniki/uzywaj-telefonu/).
+## Korzystanie z aplikacji na telefon (Remote)
 
-## Zarządzaj sparowanymi urządzeniami
+Dodaj stronę do **ekranu początkowego** telefonu z menu przeglądarki (wymagane na iOS/iPadOS do powiadomień). Telefon przełącza obszary robocze niezależnie od komputera i nie ma terminali, edytorów ani rigów.
 
-W **Ustawienia → Ty → Twoje urządzenia** możesz **Zmień nazwę** urządzenia albo **Cofnij** dostęp do urządzenia, któremu już nie ufasz, na przykład zgubionego telefonu. Cofnięcie kończy jego bieżącą sesję w ciągu kilku sekund i nie można go cofnąć; aby je przywrócić, sparuj urządzenie ponownie.
+Dolne karty: **Skrzynka**, **Zgłoszenia**, **Czat**, **PR-y**, **Kalendarz** i **Nowości**.
 
-Poświadczenia wygasają 30 dni po wydaniu, niezależnie od tego, czy zostały utworzone tutaj, czy poleceniem `cc_server pair`. Aby uzyskać nowe, sparuj urządzenie ponownie.
+- **Włącz powiadomienia:** dotknij ikony ustawień → **Powiadomienia w tle → Włącz powiadomienia**, a następnie wybierz kategorie (**Agenci**, **Wiadomości**, **Zgłoszenia**, **Pull requesty**, **Kalendarz**, **Maszyny**). Użyj **Wstrzymaj alerty na tym urządzeniu**, aby tymczasowo je wyciszyć. Alerty nie zawierają treści wiadomości i wymagają HTTPS.
+- **Skrzynka:** odpowiadaj na karty **Wymagane zatwierdzenie** (**Zatwierdź**, **Odmów** lub **Zatwierdź na 8 godzin**), odpowiadaj na karty **Pytanie do ciebie**, napraw zablokowane poświadczenia i przechodź do PR-ów.
+- **Czat:** czytaj i rozpoczynaj rozmowy, wysyłaj załączniki, kolejkuj, zmieniaj kolejność, edytuj i steruj wiadomościami (**Steruj teraz**) oraz kontroluj uruchomienia (**Zatrzymaj uruchomienie**, **Wstrzymaj na następnej turze**, **Wznów**, **Postęp i kontekst**).
+- **Zgłoszenia i PR-y:** twórz, aktualizuj i przypisuj zgłoszenia; czytaj różnice w PR-ach, zostawiaj komentarze w linii, odpowiadaj w wątkach, zatwierdzaj lub żądaj zmian i scalaj.
+- **Menu ustawień:** otwiera też **Plany** (zatwierdź cały plan lub wybrane kroki), **Nadzorowane cele** (uruchamiaj harmonogramy **Powtarzaj**), **Harmonogramy**, **Uprawnienia i audyt**, **Połączenia i poświadczenia** oraz **Rozłącz to urządzenie**.
 
 ## Powiązane poradniki
 
-- [Używanie Control Center na telefonie](/pl-PL/podrecznik/poradniki/uzywaj-telefonu/)
-- [Uruchom serwer headless](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/): spraw, by serwer był w ogóle osiągalny
-- [Połącz się ze zdalnym serwerem](/pl-PL/podrecznik/poradniki/laczenie-ze-zdalnym-serwerem/): skieruj na niego pełnego klienta
+- [Samodzielne hostowanie serwera i węzłów floty](/pl-PL/podrecznik/poradniki/uruchamianie-serwera-headless/)
+- [Skrzynka, powiadomienia i kanał aktualności](/pl-PL/podrecznik/poradniki/przeglad-skrzynki/)
 
 ## Powiązane koncepcje
 
-- [Zdalne sterowanie i mobile](/pl-PL/podrecznik/koncepcje/zdalne-sterowanie/)
-- [Wdrażanie i klienci](/pl-PL/podrecznik/koncepcje/wdrazanie/)
+- [Aplikacja mobilna, mostki czatu i zdalny dostęp](/pl-PL/podrecznik/koncepcje/zdalne-sterowanie/)
+- [Architektura i wdrożenie](/pl-PL/podrecznik/koncepcje/architektura/)

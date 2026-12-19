@@ -35,6 +35,13 @@ class _FixedTranscriber implements SpeechTranscriber {
   Future<String> transcribeChunk(Uint8List pcm16) async => text;
 }
 
+class _InitCountingTranscriber extends _FixedTranscriber {
+  _InitCountingTranscriber() : super('unused');
+  int initialized = 0;
+  @override
+  Future<void> initialize() async => initialized++;
+}
+
 void main() {
   DictationService service(String text) => DictationService(
     transcriber: _FixedTranscriber('unused'),
@@ -74,6 +81,50 @@ void main() {
     },
   );
 
+  test(
+    'the words being spoken stream back tentatively before they settle',
+    () async {
+      final s = DictationService(
+        transcriber: _FixedTranscriber('unused'),
+        transcription: MeetingTranscriptionService(
+          _FixedTranscriber('hello world'),
+          detectorFactory: _AlwaysSpeech.new,
+          interimEveryMs: 100,
+        ),
+      );
+      final id = s.start('ws1');
+      final collected = s.watch(id).toList();
+      // Half a second of speech in microphone-sized batches.
+      for (var seq = 0; seq < 4; seq++) {
+        s.ingest(id, seq, Uint8List(16000 * 2 ~/ 8));
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      await s.stop(id);
+
+      final partials = await collected.timeout(const Duration(seconds: 5));
+      final firstSettled = partials.indexWhere((p) => !p.isInterim);
+      expect(partials.first.isInterim, isTrue);
+      expect(partials.first.text, 'hello world');
+      expect(firstSettled, greaterThan(0));
+      expect(partials[firstSettled].text, 'hello world');
+      expect(partials.last.isFinal, isTrue);
+    },
+  );
+
+  test('starting a session loads the model before the first decode', () async {
+    final transcriber = _InitCountingTranscriber();
+    final s = DictationService(
+      transcriber: transcriber,
+      transcription: MeetingTranscriptionService(
+        _FixedTranscriber('x'),
+        detectorFactory: _AlwaysSpeech.new,
+      ),
+    );
+    final id = s.start('ws1');
+    expect(transcriber.initialized, 1);
+    await s.stop(id);
+  });
+
   test('the last session stopping reports idle, not before', () async {
     var idle = 0;
     final s = DictationService(
@@ -104,6 +155,46 @@ void main() {
   test('two sessions get distinct ids', () {
     final s = service('x');
     expect(s.start('ws1'), isNot(s.start('ws1')));
+  });
+
+  test('a low voice is transcribed, not gated out as silence', () async {
+    // A laptop microphone without automatic gain: the voice (RMS 0.006) sits
+    // under the fixed 0.012 gate, which threw seconds of a dictation away.
+    Uint8List level(int chunks, int amplitude) {
+      final out = Uint8List(chunks * 512 * 2);
+      final view = ByteData.sublistView(out);
+      for (var i = 0; i < chunks * 512; i++) {
+        view.setInt16(i * 2, amplitude, Endian.little);
+      }
+      return out;
+    }
+
+    final audio = BytesBuilder()..add(level(16, 20)); // half a second of room
+    for (var i = 0; i < 23; i++) {
+      audio
+        ..add(level(6, 200)) // voice
+        ..add(level(2, 20)); // the gap between two words
+    }
+    final recording = audio.takeBytes();
+
+    final windows = <int>[];
+    final s = DictationService(transcriber: _CountingTranscriber(windows));
+    final id = s.start('ws1');
+    final collected = s.watch(id).toList();
+    var seq = 0;
+    for (var off = 0; off < recording.length; off += 4096) {
+      final end = off + 4096 > recording.length ? recording.length : off + 4096;
+      s.ingest(id, seq++, Uint8List.sublistView(recording, off, end));
+    }
+    await s.stop(id);
+    final partials = await collected.timeout(const Duration(seconds: 5));
+
+    expect(
+      partials.where((p) => !p.isInterim && !p.isFinal).map((p) => p.text),
+      ['x'],
+    );
+    // The window that settled holds the whole utterance (5.9 s of it).
+    expect(windows.reduce((a, b) => a > b ? a : b), greaterThan(5 * 32000));
   });
 
   test('a resent batch is transcribed once', () async {

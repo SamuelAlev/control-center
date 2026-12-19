@@ -1,383 +1,95 @@
 ---
-title: 파이프라인 단계
-description: 파이프라인 단계 종류, 노드 라이브러리, 단계 본문 키, 구성 및 단계 결과에 대한 레퍼런스입니다.
+title: 파이프라인 단계와 도메인 이벤트
+description: 단계 종류, 노드 라이브러리, 본문 키 34개, 실행 상태, 구성 필드, 트리거 이벤트, 페이로드 변수에 대한 레퍼런스입니다.
 slug: ko-KR/매뉴얼/레퍼런스/파이프라인-단계
-sourceHash: c4a8be8d068ed430b23961f1dd10675db0b5b6a3
+sourceHash: a3bbca167848e2c59bd2deda6a97726a0e5541fe
 ---
 
-파이프라인 단계에는 서로 독립적인 두 축이 있습니다:
+## 단계 종류(`StepKind`)
 
-- **종류**(`StepKind`) — 엔진이 트리거를 기준으로 단계를 어떻게 _스케줄링_ 하는지.
-- **본문 키** — 어떤 등록된 본문이 단계의 작업을 _실행_ 하는지.
-
-## 단계 종류
-
-| 종류       | 스케줄링 의미                                                                                                                                                                                                                            |
-| ---------- | -------------------- |
-| `trigger` | 시작 노드로, 트리거마다 하나씩 있습니다(수동, 일정, 웹훅 또는 이벤트). 아무 작업도 하지 않으며, 본문은 아무 일도 하지 않는 `pipeline.trigger`입니다. 실행은 자신을 시작한 것과 일치하는 시작 노드로 들어가며, 다른 시작 노드의 와이어는 무시합니다. |
-| `listen` | 들어오는 모든 단계가 완료되면 실행됩니다. 들어오는 단계가 건너뛰어지거나 라우터가 다른 분기를 선택하면, 이 단계도 건너뜁니다. 편집기에서는 이를 **Start when: Any incoming step finishes**라고 부릅니다. |
-| `join` | 기다리는 모든 단계가 건너뛴 단계를 포함해 종료 상태에 도달하면 실행됩니다. 편집기에서는 이를 **Start when: Every incoming step has finished**라고 부릅니다. |
-| `router` | 조건 분기입니다. 본문이 경로 키를 반환하면 그 키를 가진 나가는 엣지만 발화하고, 나머지 분기는 건너뜁니다. |
-| `forEach` | `listen`처럼 스케줄링됩니다. 실제로 반복하는 것은 `flow.forEach` 본문이며, 엔진이 항목마다 자식 단계를 하나씩 생성하지는 않습니다. |
-| `terminal` | 본문이 없는 스케줄러 센티널입니다. 파이프라인 실행은 완료된 분기를 통해 terminal 단계에 도달하면 완료됩니다. 편집기가 이 단계를 추가하고 연결해 줍니다. |
+| 종류 | 동작 |
+| --- | --- |
+| `trigger` | 시작 노드(`pipeline.trigger`, 아무 작업 없음). 실행은 일치하는 트리거에만 들어갑니다 |
+| `listen` | 들어오는 모든 단계가 완료되면 실행됩니다(상위 단계 중 하나가 건너뛰어졌다면 건너뜁니다) |
+| `join` | 들어오는 모든 단계가 어떤 종료 상태(건너뛴 상태 포함)에 도달하면 실행됩니다 |
+| `router` | 라우트 키를 반환하며, 일치하는 나가는 `routeKey` 간선만 실행하고 나머지는 건너뜁니다 |
+| `forEach` | `listen`과 같은 방식으로 일정이 잡힙니다. `flow.forEach`는 항목 프롬프트를 이어 붙여 한 번에 디스패치합니다 |
+| `terminal` | 완료 센티널(편집기가 자동으로 추가) |
 
 ## 노드 라이브러리
 
-편집기의 **노드 라이브러리**에 있는 항목으로, 각 항목이 추가하는 종류와 본문을 보여 줍니다. 트리거는 별도의 **트리거** 섹션에 있습니다. [파이프라인 트리거 설정](/ko-KR/매뉴얼/사용-가이드/파이프라인-트리거/)을 참고하세요.
-
-| 팔레트 ID | 이름 | 그룹 | 종류 | 본문 키 |
-| ------------------------ | ----------------------------- | ------------ | -------- | -------- |
-| `bash.script` | Bash 스크립트 | 코드 | listen | `pipeline.bashScript` |
-| `bash.clonePr` | PR 브랜치 클론 | PR 리뷰 | listen | `pipeline.bashScript` (프리셋 스크립트: `gh pr view`, 그다음 head 브랜치의 `gh repo clone`) |
-| `messaging.createSpace` | 대화 열기 | 메시징 | listen | `messaging.createSpace` |
-| `prReview.comment` | PR 댓글 게시 | PR 리뷰 | listen | `prReview.comment` |
-| `prompt.reviewer` | 리뷰어(프롬프트) | PR 리뷰 | listen | `conversation.promptAgent` (리뷰어 프롬프트 프리셋) |
-| `prompt.join` | 통합(프롬프트) | 에이전트 | join | `conversation.promptAgent` (통합 프롬프트 프리셋) |
-| `prompt.custom` | 사용자 지정 프롬프트 | 에이전트 | listen | `conversation.promptAgent` |
-| `goal.pursue` | Pursue a goal | 에이전트 | listen | `goal.pursue` |
-| `messaging.postSpace` | 스페이스에 게시 | 메시징 | listen | `messaging.postSpace` |
-| `pipeline.notify` | 알림 보내기 | 메시징 | listen | `pipeline.notify` |
-| `pipeline.condition` | 조건 / 스위치(라우터) | 흐름과 로직 | router | `pipeline.condition` (스위치 프리셋) |
-| `condition.fileExists` | 파일이 있으면(라우터) | 흐름과 로직 | router | `pipeline.condition` (`fileExists` 조건 하나) |
-| `condition.anyOf` | 파일 중 하나라도 있으면(OR 라우터) | 흐름과 로직 | router | `pipeline.condition` (여러 경로에 대한 `fileExists`) |
-| `condition.allOf` | 모든 조건(AND 라우터) | 흐름과 로직 | router | `pipeline.condition` (`fileExists` 조건들의 `and`) |
-| `team.dispatch` | 팀 디스패치 | 에이전트 | listen | `team.dispatch` |
-| `human.gate` | 승인 게이트 | 흐름과 로직 | listen | `human.gate` |
-| `flow.forEach` | 각 항목마다(맵) | 흐름과 로직 | forEach | `flow.forEach` |
-| `flow.callPipeline` | 하위 파이프라인 호출 | 흐름과 로직 | listen | `flow.callPipeline` |
-| `repos.cleanup` | 워크트리 정리 | 흐름과 로직 | listen | `repos.cleanup` |
-| `backup.workspace` | 워크스페이스 백업 | 흐름과 로직 | listen | `backup.workspace` |
-| `backup.deleteOlderThan` | 지정 기간보다 오래된 백업 삭제 | 흐름과 로직 | listen | `backup.deleteOlderThan` |
-
-공개 데모 서버에서는 두 bash 항목이 숨겨집니다. bash 단계가 있는 파이프라인은 워크스페이스 관리자만 저장할 수 있습니다.
-
-## 단계 본문
-
-등록된 본문은 34개이며, 모두 아래에 나열되어 있습니다. 달리 명시하지 않는 한 구성은 단계의 `PipelineNodeConfig`(아래 참고)에서 읽고, "상태 키"는 실행 시점에 파이프라인 상태나 트리거 페이로드에서 읽습니다. 등록되지 않은 본문을 이름으로 사용하는 단계가 있는 파이프라인을 저장하면 다음 오류와 함께 실패합니다: `Step "<id>" uses unknown body "<key>".`
-
-### `pipeline.trigger`
-
-`trigger` 노드의 아무 일도 하지 않는 본문입니다. 즉시 완료되어 엔진이 해당 시작 노드의 리스너로 팬아웃합니다. 구성이 없습니다.
-
-### `pipeline.bashScript`
-
-에이전트가 필요 없는 셸 단계입니다(`bash -c`). 스크립트의 `{{key}}` 플레이스홀더는 상태 + 트리거 페이로드에서 셸 이스케이프된 값으로 치환됩니다.
-
-| 구성 필드           | 설명                                                            |
-| ------------ | ------------------------------------------------ |
-| `script`    | 실행할 셸 명령(필수)                          |
-| `outputKey` | 종료 코드 0일 때 공백이 제거된 stdout을 받는 상태 키 |
-
-호스트의 OS 샌드박스 안에서 cwd `<cc_root>/pipelines/<pipelineRunId>/`(한 실행의 모든 bash 단계가 공유)로 실행됩니다. 샌드박스가 없는 호스트에서는 단계가 실패합니다. 서버의 데이터 디렉터리와 `.env` 파일은 읽을 수 없고, git과 `gh`에는 호스트 구성이 보이지 않으며, `GH_TOKEN` / `GITHUB_TOKEN`에는 `repo_full_name`(상태 또는 트리거 페이로드)이 워크스페이스에 연결된 GitHub 저장소를 가리킬 때만 저장소 하나에 대한 `read` 토큰이 들어갑니다. 이 단계가 있는 파이프라인을 만들거나 편집하려면 워크스페이스 관리자여야 합니다. 또한 `<stepId>_runDir`을 상태에 기록합니다. 0이 아닌 종료 코드는 stderr 마지막 부분과 함께 단계를 실패시킵니다.
-
-### `messaging.createSpace`
-
-에이전트 단계가 작업하는 방을 열고, 그 ID를 `outputKey` 아래에 게시합니다(내장 항목과 팔레트는 `pipeline_space_id`를 사용합니다). 에이전트 단계는 방에 참여할 뿐 방을 열지 않으므로, 방이 없는 에이전트 단계는 디스패치 시 실패합니다.
-
-| 구성 필드 / 추가 항목 | 설명 |
-| ----------------------------- | ----------- |
-| `repoIds` | 체크아웃할 저장소를 `<repoId>` 또는 `<repoId>@<branch>` 형식으로 지정합니다. `{{key}}` 자리 표시자를 사용할 수 있습니다. 비어 있으면 없음을 뜻합니다 |
-| `extras.allRepos` | 워크스페이스의 모든 저장소를 체크아웃합니다 |
-| `extras.agentIds` | 방이 열릴 때 함께 참여하는 에이전트 |
-| `extras.spaceName` | 방 이름(기본값: 노드의 레이블). `{{key}}`를 사용할 수 있습니다 |
-| `extras.mode` | `chat`, `plan` 또는 `review`(기본값 `review`): 방의 기본 대화와, 단계가 이름을 지정하지 않고 그 안에서 여는 모든 스트림의 모드입니다 |
-| `extras.createConversation` | 이름 있는 대화(`extras.conversationTitle`)도 함께 엽니다. `pipeline_conversation_id`로 게시됩니다. 기본값은 꺼짐입니다 |
-| `extras.awaitReady` | 체크아웃이 끝날 때까지 기다린 뒤 `repo_local_path`(저장소 하나)와 `space_repo_paths`를 기록합니다 |
-| `extras.readyTimeoutMs` | 체크아웃을 기다리는 시간(기본값 180초) |
-| `extras.pathOutputKey` | `repo_local_path` 대신 체크아웃 경로를 담을 상태 키 |
-| `extras.spaceId` | 새로 열지 않고 기존 스페이스를 재사용합니다 |
-| `extras.pr` | 트리거 페이로드가 지정한 풀 리퀘스트의 자체 스페이스를 사용합니다 |
-| `extras.hidden` | 방을 사이드바에서 숨깁니다 |
-
-편집기의 **클론할 저장소** 필드는 선택이 비어 있으면 모든 저장소로 취급하지만, 이 본문은 `extras.allRepos`를 설정하지 않으면 아무 저장소도 체크아웃하지 않습니다. 브랜치를 입력하지 않고 모든 저장소를 선택해도 빈 선택이 저장됩니다.
-
-### `conversation.promptAgent`
-
-범용 프롬프트 및 디스패치 노드입니다. 프롬프트를 렌더링하고, 방에 에이전트를 디스패치한 뒤 실행이 끝날 때까지 일시 중단합니다. 에이전트의 `submit_output` 페이로드는 `outputKey` 아래 상태로 수집됩니다. 값이 없는 프롬프트 자리 표시자가 있으면 단계가 실패하며, 빠진 키 이름을 알려 줍니다.
-
-| 구성 필드           | 설명                                                            |
-| -------------------------- | ------------------------------------------------------------ |
-| `agentId`                  | 디스패치할 워크스페이스 범위 에이전트 UUID(필수)             |
-| `prompt`                   | 지시 텍스트이며 `{{key}}` 치환을 지원합니다(필수)            |
-| `outputKey`                | 수집된 출력을 담을 상태 키                                   |
-| `outputSchema`             | 출력이 충족해야 하는 JSON Schema                             |
-| `label`                    | 캔버스에 표시되는 사람이 읽는 레이블                         |
-| `extras.spaceId` | 방입니다. 실행 자체의 방이면 `{{pipeline_space_id}}`, 또는 기존 스페이스 ID(필수) |
-| `extras.conversationTitle` | 그 방 안의 이름 있는 스트림입니다(선택 사항. 없으면 턴이 방의 기본 대화로 들어갑니다) |
-| `extras.mode` | 이 단계가 여는 스트림의 모드(`chat`, `plan` 또는 `review`). 지정하지 않으면 실행 자체의 방이면 방의 모드, 그렇지 않으면 `review` |
-
-### `goal.pursue`
-
-영속적인 목표를 시작하고([목표 추구하기](/ko-KR/매뉴얼/사용-가이드/목표-추구하기/) 참고), 목표가 끝날 때까지 일시 중지됩니다. 편집기에서는 **Pursue a goal**로 표시됩니다.
-
-| 구성 필드           | 설명                                                            |
-| ---------------------- | ----------- |
-| `agentId` | 목표를 추진할 에이전트(필수) |
-| `prompt` | 목표 내용. `{{key}}` 치환을 지원합니다(필수) |
-| `outputKey` | 결과의 상태 키(필수) |
-| `extras.spaceId` | 목표가 작업하는 방(필수, 다른 모든 에이전트 단계와 같음) |
-| `extras.budgetMicros` | 목표의 예산, 마이크로달러 단위, 1~1,000,000,000(필수) |
-| `extras.maxRuns` | 구간 상한, 1~1,000(선택) |
-| `extras.deadlineHours` | 단계가 목표를 시작한 시점부터의 시간, 1~2,160(선택) |
-| `extras.contract` | 완료의 기준: 기준과 검사(선택) |
-
-`outputKey` 아래의 결과는 `{summary, verdict}`이며, 여기서 `verdict`는 리뷰어의 판정과 그 항목 및 우려 사항이고, 없으면 null입니다.
-
-| 목표 | 단계 |
-| -------- | -------- |
-| 완료됨 | 완료됨 |
-| 실패, 취소 또는 예산 소진됨 | 실패함(`retry`와 `continueOnFail`이 적용됨). 재시도된 단계는 새 목표를 시작합니다 |
-| 일시 중지됨, 사람의 리뷰를 기다리는 경우 포함 | 일시 중지 상태를 유지하며, 24시간 활성 점검에서 제외됩니다 |
-
-파이프라인 실행이 시작한 목표는 그 실행의 오케스트레이션에 비용이 부과되며, 리뷰도 포함됩니다. 목표가 진행되는 동안 파이프라인 실행이 취소되거나 실패하거나 완료되면, 목표는 취소됩니다.
-
-### `pipeline.condition`
-
-라우터 본문으로, `config.extras`를 읽고 조건을 평가한 뒤 `StepResult.route(key)`를 반환합니다. 조건은 JavaScript 표현식이 **아닙니다**. 우선순위 순으로 두 가지 작성 형태를 지원합니다:
-
-- **프레디킷 트리**(`extras.predicate`) — `"true"` / `"false"`로 라우팅하는 불리언 트리입니다. 각 노드는 `type`이 있는 맵입니다:
-  - `{"type": "fileExists", "paths": [...], "baseKey": "repo_local_path", "negate": false, "recursive": false}` — 나열된 경로 중 하나라도 디스크에 존재하면 true입니다. `negate`는 이를 뒤집고, `recursive`는 하위 디렉터리도 검색합니다(`.git`, `node_modules`, `build`, `.dart_tool`은 건너뜀). 상대 경로는 `state[baseKey]`(기본값 `repo_local_path`)를 기준으로 해석하며, 그렇지 않으면 실행별 워크스페이스 디렉터리를 기준으로 합니다.
-  - `{"type": "comparison", "left": "{{score}}", "op": "gt", "right": 80}` — 연산자는 `equals`, `notEquals`, `contains`, `exists`, `notExists`, `empty`, `notEmpty`, `gt`, `lt`이며, 파일 시스템이 아니라 파이프라인 상태를 읽습니다.
-  - `{"type": "and" | "or", "of": [<predicate>, ...]}` — 불리언 그룹입니다.
-  - `{"type": "not", "of": <predicate>}` — 부정입니다.
-- **스위치**(`extras.switchKey`) — `{"switchKey": "pr_class", "cases": [...], "default": "standard"}`; 상태 값이 대소문자를 구분하지 않고 처음으로 포함하는 케이스로 라우팅하고, 없으면 `default`로 갑니다.
-
-노드에서 나가는 엣지는 반환된 키와 일치해야 하는 `routeKey`를 가집니다. 선택된 키는 `<stepId>_route`로 상태에도 기록됩니다.
-
-### `prReview.comment`
-
-GitHub PR 클라이언트를 통해 통합된 발견 사항 또는 해당 단계 자체의 `extras.message`를 PR 리뷰 댓글로 게시합니다.
-
-| 키                      | 가져오는 곳     | 설명                                                  |
-| ------------------------- | --------------- | --------------------------------------------------- |
-| `repo_full_name`        | 트리거 페이로드 | `owner/repo`(필수)                                    |
-| `pr_number`             | 트리거 페이로드 | PR 번호 — 양의 int 또는 숫자 문자열(필수)             |
-| `consolidated_findings` | 상태            | 단계에 `message`가 없을 때의 댓글 본문                 |
-
-풀 리퀘스트는 실행의 트리거 페이로드에서만 가져오며, 단계가 실행 중에 다시 쓸 수 있는 상태에서는 가져오지 않습니다. 게시되는 텍스트의 @멘션은 무력화되므로 댓글은 아무에게도 알리지 않습니다.
-
-`message`는 `{{key}}` 플레이스홀더를 다음과 같이 렌더링합니다:
-
-- `repo_full_name`, `repo_owner`, `repo_name`, `pr_number`는 해당 단계가 게시하는 풀 리퀘스트를 렌더링합니다.
-- `author`는 포지에서 유효한 사용자 이름인 경우에만 트리거 페이로드에서 그대로 렌더링됩니다. 그 밖의 경우 단계가 실패합니다.
-- `consolidated_findings`는 원시 마크다운으로 렌더링되며, 그 안의 @멘션은 무력화됩니다.
-- 그 밖의 모든 값은 리터럴 텍스트로 렌더링됩니다. 한 줄로 만들어지고, 마크다운 기호는 이스케이프되며, @멘션은 무력화됩니다.
-- 아무것도 해석되지 않는 플레이스홀더가 있으면 단계가 실패합니다.
-
-상태에 `comment_review_id`와 `commented_at`을 담아 `StepResult.terminal`을 반환합니다.
-
-### `messaging.postSpace`
-
-메시징 스페이스에 메시지를 게시합니다.
-
-| 상태 키      | 설명                          |
-| ----------- | ------------------------------------------------- |
-| `space_id` | 대상 스페이스(필수)                              |
-| `content`  | 메시지 본문이며 상태에서 그대로 읽습니다(필수)   |
-
-`posted_space_id`와 `posted_at`을 상태에 기록합니다.
-
-### `pipeline.notify`
-
-단계가 실행될 때 알림을 보냅니다. 실행을 시작한 사람에게 보내며, 아무도 시작하지 않았다면(이벤트, 일정 또는 웹훅 시작) 워크스페이스에 보냅니다. 편집기에서는 **제목**과 **메시지** 필드가 있는 **Send notification**으로 표시됩니다.
-
-| 구성 필드 / 추가 항목 | 설명 |
-| ----------------------- | ----------- |
-| `extras.title` | 제목. `{{key}}`를 사용할 수 있습니다. 없으면 `label`, 그다음 "Pipeline complete"을 사용합니다 |
-| `extras.body` | 메시지. `{{key}}`를 사용할 수 있습니다. 없으면 `prompt`를 사용합니다 |
-| `extras.prTab` | `repo_owner` / `repo_name`(또는 `repo_full_name`)과 `pr_number`가 지정한 풀 리퀘스트의 이 탭을 엽니다. 실행에 풀 리퀘스트가 있을 때만 적용됩니다 |
-| `extras.includeSpaceId` | 상태의 `review_space_id` 또는 `space_id`로 알림을 연결합니다 |
-
-`notified`, `title`, `body`를 상태에 기록합니다. 드라이 런에서는 아무것도 보내지 않습니다.
-
-### `team.dispatch`
-
-단일 에이전트 대신 팀 전체를 디스패치한 뒤, 멤버들의 실행이 끝날 때까지 일시 중단합니다.
-
-| 구성 필드           | 설명                                                            |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `teamId`                                 | 디스패치할 워크스페이스 범위 팀(필수, `agentId`와 상호 배타적)                                       |
-| `prompt`                                 | 목표 텍스트이며 `{{key}}` 치환을 지원합니다(필수)                                                   |
-| `dispatchMode`                           | `allParallel`(기본값, 멤버마다 작업 하나) 또는 `manager`(조정을 위해 리더만 디스패치)                |
-| `outputKey`                              | 수집된 멤버 출력을 담을 상태 키                                                                     |
-| `outputSchema`, `label`, `extras.spaceId` | `conversation.promptAgent`와 같습니다                                                              |
-
-### `human.gate`
-
-승인 게이트입니다. 게이트 프롬프트와 `{decision, reason}` 출력 계약을 갖춘 승인자 에이전트를 방에 디스패치한 뒤, 승인자가 `submit_output`으로 제출할 때까지 일시 중단합니다.
-
-| 구성 필드           | 설명                                                            |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| `agentId`                  | 승인자 에이전트(필수)                                                          |
-| `prompt`                   | 게이트 프롬프트(선택, 없으면 기본값 사용)                                      |
-| `outputKey` | 수집된 `{decision, reason}` 페이로드를 담을 상태 키(팔레트 기본값 `approval_decision`) |
-| `outputSchema`             | 기본값은 승인 스키마입니다(`decision`: `approved` / `rejected`, `reason`)      |
-| `label`, `extras.spaceId` | `conversation.promptAgent`와 같습니다                                          |
-
-다운스트림 스위치 라우터는 `decision`에 따라 분기할 수 있습니다.
-
-### `flow.forEach`
-
-상태 컬렉션에 대한 맵 / 팬아웃입니다. 항목마다 프롬프트를 한 번씩 렌더링한 뒤, 그 프롬프트들을 (`---` 구분자로) 이어 붙여 에이전트를 **한 번** 디스패치하고 그 실행이 끝날 때까지 일시 중단합니다. 빈 컬렉션은 빈 목록과 함께 즉시 완료됩니다. 항목마다 병렬 디스패치를 하나씩 하는 것이 아닙니다.
-
-| 구성 필드           | 설명                                                            |
-| -------------------- | --------------------------------------------------------------- |
-| `agentId`            | 항목마다 디스패치할 에이전트(필수)                              |
-| `prompt`             | 항목별 프롬프트이며 `{{key}}` 치환을 지원합니다(필수)           |
-| `extras.iterableKey` | 컬렉션을 담은 상태 키(필수)                                     |
-| `extras.itemKey`     | 프롬프트에서 현재 항목이 바인딩되는 키(기본값 `item`)           |
-| `outputKey`          | 수집된 출력을 담을 상태 키(목록이 아니라 디스패치 하나)         |
-| `extras.spaceId`     | `conversation.promptAgent`와 같습니다                                          |
-
-### `flow.callPipeline`
-
-다른 파이프라인을 자식 실행으로 실행합니다. 자식이 종료 상태에 도달할 때까지 단계는 일시 중단되며, 그 뒤 자식의 최종 상태가 `outputKey` 아래로 병합됩니다. 실패하거나 취소된 자식은 이 단계를 실패시킵니다.
-
-| 구성 필드           | 설명                                                            |
-| ------------------- | --------------------------------------------------------------- |
-| `extras.pipelineId` | 실행할 자식 파이프라인(필수, 파이프라인은 자기 자신을 호출할 수 없음) |
-| `inputKeys`         | 자식의 트리거 페이로드로 복사되는 상태 키                       |
-| `extras.inputs`     | 자식 입력을 이름 → 템플릿으로 지정합니다. 단독 `{{key}}`는 값을 그대로 전달합니다. 같은 이름의 `inputKeys`보다 우선합니다 |
-| `outputKey`         | 자식의 병합된 최종 상태를 담을 상태 키(팔레트 기본값 `subflow_result`) |
-
-### `repos.cleanup`
-
-오래된 격리 워크트리를 제거하며, 트리거 페이로드에서 모드를 고릅니다. 실행의 `dryRun` 플래그를 따릅니다.
-
-| 상태 키      | 설명                          |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `ticket_id`                   | 해당 티켓의 워크트리를 해제                                                          |
-| `repo_full_name` + `pr_number` | 임시 PR 편집기 워크트리를 해제                                                      |
-| `space_id`                    | 해당 대화의 워크트리와 폴더를 정리                                                   |
-| (위 어느 것도 아님)           | 워크스페이스를 정리합니다: 사라진 디렉터리, 죽은 스페이스, 고아 대화 폴더            |
-
-`outputKey`(선택)는 요약 문자열을 받습니다.
-
-### `backup.workspace`
-
-현재 워크스페이스를 백업하고 백업 경로를 `outputKey` 아래에 기록합니다. 워크스페이스 백업을 지원하지 않는 호스트에서는 실패합니다.
-
-### `backup.deleteOlderThan`
-
-`extras.retentionDays`(양의 정수, 기본값 30)보다 오래된 이 워크스페이스의 백업을 삭제하고, 삭제한 항목을 `outputKey` 아래에 기록합니다. 다른 워크스페이스의 백업은 결코 건드리지 않습니다.
-
-### `code.index`
-
-백그라운드 tree-sitter 인덱싱입니다. 저장소를 순회하며 심볼과 엣지를 워크스페이스 코드 그래프에 수집하고, 진행 상황을 단계에 스트리밍합니다. 문법을 불러오지 못하면 단계가 실패합니다.
-
-| 상태 키      | 설명                          |
-| ----------------- | ------------------------------------- |
-| `repo_id`         | 인덱싱할 저장소(필수)                 |
-| `repo_local_path` | 체크아웃의 로컬 경로(필수)            |
-
-### `skills.analyze`
-
-워크스페이스에 설치된 스킬을 대상으로 스킬 공급망 검사를 실행하고 각 판정을 기록합니다.
-
-### `meeting.inspect`
-
-회의 녹음이 남긴 내용을 읽고, `meeting_summary` 라우터를 위해 `meeting_has_audio`, `meeting_can_diarize`, `meeting_voice_profiles`를 상태에 기록합니다. 아무것도 변경하지 않습니다.
-
-### `meeting.diarize`
-
-오프라인 화자 분리입니다. 회의의 보관된 오디오를 읽고 화자(`Person 1`, `Person 2`, …)로 클러스터링한 뒤, 전사 세그먼트 레이블을 다시 붙이고 `transcript` 상태를 다시 씁니다. 병렬 `meeting.updateTranscript` 단계를 위해 `diarization_spans`도 내보냅니다. 보관된 오디오가 없거나 모델이 설치되어 있지 않으면 전사를 그대로 통과시킵니다.
-
-| 상태 키      | 설명                          |
-| ------------- | ----------------------------- |
-| `meeting_id` | 화자 분리할 회의(필수)        |
-
-### `meeting.saveNotes`, `meeting.addActionItems`, `meeting.addDecisions`
-
-결정적인 회의 요약 저장 본문입니다. 각각 상태에서 `meeting_id`와 에이전트 단계의 구조화된 `meeting_outcome` 페이로드(`{summary, enhancedNotes, actionItems[], decisions[]}`)를 읽고 자기 부분을 자체 테이블에 기록합니다. 즉 노트, 실행 항목, 결정 사항입니다. 저하된 실행에서 이전에 저장된 행은 절대 지워지지 않습니다.
-
-### 기타 내장 본문
-
-이들은 내장 파이프라인과 생성된 오케스트레이션을 위한 것입니다.
-
-| 본문 키                            | 설명                                                                                                                                                                                                                                                        |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `meeting.identifySpeakers`         | 회의 간 화자 인식입니다. 분리된 화자를 저장된 음성 프로필과 대조하고 신뢰도 높은 일치를 자동 적용합니다. 프로필/임베딩이 없으면 아무 일도 하지 않습니다.                                                                                                    |
-| `meeting.updateTranscript`         | `diarization_spans`의 `Person N` 레이블을 적용하고 창별 조각을 화자별 턴으로 병합한 뒤, 정리된 전사를 영속화합니다. 화자 분리가 아무것도 생성하지 않았으면 아무 일도 하지 않습니다.                                                                          |
-| `meeting.assemblePlayback`         | 보관된 채널별 WAV에서 회의의 믹스된 재생 트랙을 구성합니다. 보관된 오디오가 없으면 아무 일도 하지 않습니다.                                                                                                                                                 |
-| `orchestration.markPhase`          | 작업 DAG의 끝에서 출력이 없는 하위 티켓에 실패 센티널을 기록하고 오케스트레이션을 `synthesizing`으로 전환합니다.                                                                                                                                             |
-| `orchestration.persistDeliverable` | 합성 출력을 상위 티켓에 기록하고, 티켓을 완료한 뒤, 산출물을 게시하고 오케스트레이션을 `completed`로 표시합니다.                                                                                                                                             |
-| `orchestration.awaitApproval`      | 부분 승인 게이트입니다. 단계의 노드 키가 오케스트레이션의 승인 집합에 들어 있으면 즉시 완료하고, 그렇지 않으면 나중 승인이 재개할 때까지 일시 중단합니다. 24시간 일시 중단 단계 타임아웃에서 제외됩니다. |
-| `prReview.prepareContext`          | PR 리뷰의 첫 단계입니다. `REVIEW.md`와 경로 규칙을 불러오고, 이전 검토 대비 diff 범위를 정하며, 정적 diff 규칙을 실행하고 어떤 전문 리뷰어를 실행할지 결정합니다.          |
-| `prReview.coverage`                | 첫 리뷰어가 읽고 찾아낸 것과 아무도 열어 보지 않은 변경 파일을 나열하고, 누락 검토를 실행할지 결정합니다.                                                           |
-| `prReview.collectDismissed`        | 이번 검토에서 기각된 심각 및 주요 발견 사항을 나열하고, 두 번째 확인을 실행할지 결정합니다.                                                                                  |
-| `prReview.collectFindings`         | 검증 담당 리드를 위해 리뷰 스페이스의 열린 발견 사항을 모두 나열합니다.                                                                                                                     |
-| `prReview.finalize`                | PR 리뷰 파이프라인의 마지막 단계입니다. 누적된 리뷰 노드를 합의 버킷으로 분류하고 PR별 판정을 계산합니다.                                                                                                                                                        |
-
-## 실행 및 단계 상태
-
-| 상태           | 의미                                                                             |
-| ------------- | ------- |
-| **대기 중** | 생성되었지만 아직 시작되지 않음                       |
-| **대기 중**    | 실행에만 해당: 파이프라인의 **최대 병렬 실행 수**가 가득 차서 보류됨 |
-| **실행 중** | 실행되고 있음                                       |
-| **일시 중지됨** | 에이전트, 사람, 목표 또는 자식 실행을 기다리는 중입니다. 실행의 경우 오케스트레이션의 비용 상한에 걸려 보류된 상태이기도 합니다 |
-| **완료됨** | 성공적으로 끝남                                     |
-| **실패** | 오류와 함께 종료됨                                  |
-| **건너뜀**   | 단계에만 해당: 라우터가 다른 분기를 택했거나, 상위 단계가 건너뛰어졌거나, `runWhen` 조건이 충족되지 않음 |
-| **취소됨**    | 사람 또는 시스템이 중지함 |
-
-## 단계 결과
-
-단계 본문은 `StepResult`를 반환합니다. 모든 팩터리는 파이프라인 상태로 병합되는 선택적 `mutatedState` 맵을 받으며, `failed`는 예외입니다.
-
-| 팩터리                      | 시그니처                                                        | 설명                                                                      |
-| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `ok`                        | `StepResult.ok({mutatedState})`                                 | 정상 완료이며 하위 리스너가 평가됩니다                                     |
-| `route`                     | `StepResult.route(nextRouterKey, {mutatedState})`               | 라우터 완료이며 `routeKey`가 일치하는 하위 분기를 선택합니다               |
-| `suspendUntilEvent`         | `StepResult.suspendUntilEvent(eventType, {mutatedState})`       | 특정 도메인 이벤트 유형이 발화할 때까지 일시 중단합니다                    |
-| `suspendUntilTasksComplete` | `StepResult.suspendUntilTasksComplete(taskIds, {mutatedState})` | 나열된 모든 작업이 종료 상태에 도달할 때까지 일시 중단합니다               |
-| `terminal`                  | `StepResult.terminal({mutatedState})`                           | 파이프라인 실행이 끝났습니다 — 더 이상 단계가 없습니다                     |
-| `failed`                    | `StepResult.failed(errorMessage)`                               | 단계가 오류 메시지와 함께 실패했습니다                                     |
-
-## StepRetryPolicy
-
-실패하는 노드 본문의 재시도 동작입니다(`PipelineNodeConfig.retryPolicy`, null이면 재시도 비활성화).
-
-| 필드             | 유형                    | 설명                                                                                                                                                                                                   |
-| ---------------- | -------- | ------------------------------------------------------------------------------ |
-| `maxAttempts`    | `int`    | 첫 시도를 포함한 총 시도 횟수(3 = 시도 1회 + 재시도 2회), 1 이상이어야 합니다   |
-| `backoff`        | `String` | `linear` 또는 `exponential`(기본값)                                              |
-| `initialDelayMs` | `int`    | 첫 재시도 전 지연(밀리초), 이후 지연은 `backoff`에 따라 증가합니다              |
-
-## PipelineNodeConfig
-
-단계 정의 안에 담기는 노드별 구성입니다. 내장 노드와 사용자 지정 노드 모두 이 형태를 공유하며, 각 본문은 자기가 관심 있는 필드만 읽습니다.
-
-| 필드             | 유형                    | 설명                                                                                                                                                                                                   |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `prompt`         | `String?`               | `{{key}}` 치환이 있는 프롬프트 템플릿                                                                                                                                                                  |
-| `script`         | `String?`               | `{{key}}` 치환이 있는 Bash 스크립트 본문                                                                                                                                                               |
-| `agentId`        | `String?`               | 디스패치할 워크스페이스 범위 에이전트 UUID                                                                                                                                                             |
-| `inputKeys`      | `List<String>`          | 이 노드가 입력으로 사용하는 상태 키                                                                                                                                                                    |
-| `repoIds`        | `List<String>`          | `messaging.createSpace` 노드가 체크아웃하는 저장소입니다. 에이전트 단계에 저장하면 거부됩니다 |
-| `outputKey`      | `String?`               | 이 노드의 출력이 기록되는 상태 키                                                                                                                                                                      |
-| `label`          | `String?`               | 캔버스에 표시되는 사람이 읽는 레이블(기본값은 단계 ID)                                                                                                                                                 |
-| `outputSchema`   | `Map<String, dynamic>?` | 출력 값이 충족해야 하는 JSON Schema(부분집합)                                                                                                                                                          |
-| `reducer`        | `String?`               | 병렬 분기가 같은 `outputKey`에 쓸 때의 병합 전략: `append`, `mergeLists`, `mergeMaps`, `sum` 또는 `override`(기본값)                                                                                   |
-| `retryPolicy`    | `StepRetryPolicy?`      | 본문 실패 시 재시도 정책, null = 단일 시도                                                                                                                                                            |
-| `continueOnFail` | `bool`                  | true이면 종료 실패가 실행을 실패시키지 않으며, 오류는 `state['_stepErrors'][stepId]` 아래에 보관됩니다                                                                                                 |
-| `timeoutMs`      | `int?`                  | 노드 본문의 실제 시간 기준 타임아웃(밀리초), null = 타임아웃 없음                                                                                                                                      |
-| `teamId`         | `String?`               | 디스패치할 팀(`team.dispatch` 노드), `agentId`와 상호 배타적                                                                                                                                            |
-| `dispatchMode`   | `String?`               | 팀 실행 모드: `allParallel` 또는 `manager`                                                                                                                                                             |
-| `extras`         | `Map<String, dynamic>`  | 본문별 자유 형식 구성(예: `iterableKey`, `pipelineId`, 조건 트리)                                                                                                                                      |
-
-모든 본문이 따르는 extras입니다:
-
-| 키 | 설명 |
-| ---------------------- | ----------- |
-| `extras.runWhen`       | `{"key": "<state key>", "in": [values], "skippedOutput": "...", "skippedReason": "..."}`. 단계는 키의 값이 `in`에 있을 때만 실행됩니다(목록의 `null`은 없는 키와 일치합니다). 그렇지 않으면 건너뜀으로 기록되며, `skippedOutput`은 `outputKey` 아래에 기록되고 `skippedReason`은 실행에 표시됩니다 |
-| `extras.failedOutput`  | `continueOnFail`를 사용하면, 단계가 실패할 때 `{failed: true, error: …}` 대신 `outputKey` 아래에 남는 텍스트 |
-| `extras.idempotent`    | `false`는 부수 효과를 반복하면 안 되는 단계를 표시합니다. 실행 중에 서버가 멈추면, 다시 실행하지 않고 실행이 실패합니다 |
+| 팔레트 ID | 이름 | 종류 | 본문 키 |
+| --- | --- | --- | --- |
+| `bash.script` / `bash.clonePr` | Bash 스크립트 / PR 브랜치 복제 | `listen` | `pipeline.bashScript` *(관리자 전용, 샌드박스 적용)* |
+| `messaging.createSpace` | 대화 열기 | `listen` | `messaging.createSpace` |
+| `prReview.comment` | PR 댓글 게시 | `listen` | `prReview.comment` |
+| `prompt.reviewer` / `prompt.custom` / `prompt.join` | 리뷰어 / 사용자 지정 / 통합 | `listen` / `join` | `conversation.promptAgent` |
+| `goal.pursue` | 목표 추구 | `listen` | `goal.pursue` |
+| `messaging.postSpace` / `pipeline.notify` | 스페이스에 게시 / 알림 보내기 | `listen` | `messaging.postSpace` / `pipeline.notify` |
+| `pipeline.condition` / `condition.fileExists` / `anyOf` / `allOf` | 라우터(switch / fileExists) | `router` | `pipeline.condition` |
+| `team.dispatch` | 팀 디스패치 | `listen` | `team.dispatch` |
+| `human.gate` | 승인 게이트 | `listen` | `human.gate` |
+| `flow.forEach` / `flow.callPipeline` | 항목별 반복 / 하위 파이프라인 호출 | `forEach` / `listen` | `flow.forEach` / `flow.callPipeline` |
+| `repos.cleanup` | 워크트리 정리 | `listen` | `repos.cleanup` |
+| `backup.workspace` / `backup.deleteOlderThan` | 백업 / 오래된 백업 삭제 | `listen` | `backup.workspace` / `backup.deleteOlderThan` |
+
+## 핵심 단계 본문 구성
+
+- **`pipeline.bashScript`:** `script`, `outputKey`. 호스트 OS 샌드박스(`<cc_root>/pipelines/<runId>/`)에서 실행됩니다. `repo_full_name`이 설정되어 있으면 읽기 전용 `GH_TOKEN`을 사용하며, `<stepId>_runDir`에 씁니다.
+- **`messaging.createSpace`:** `repoIds` (`<id>[@<branch>]`), `extras.{allRepos, agentIds, spaceName, mode, createConversation, conversationTitle, awaitReady, readyTimeoutMs, pathOutputKey, spaceId, pr, hidden}`. `pipeline_space_id`를 게시합니다.
+- **`conversation.promptAgent`:** `agentId`, `prompt`, `outputKey`, `outputSchema`, `extras.{spaceId, conversationTitle, mode}`. `submit_output`을 수집하며, 해결되지 않은 `{{key}}`가 있으면 실패합니다.
+- **`goal.pursue`:** `agentId`, `prompt`, `outputKey`, `extras.{spaceId, budgetMicros, maxRuns?, deadlineHours?, contract?}`. 24시간 일시 중지 시간 제한에서 제외됩니다.
+- **`pipeline.condition`:** `extras.predicate` (`fileExists`, `comparison`: `equals`/`notEquals`/`contains`/`exists`/`notExists`/`empty`/`notEmpty`/`gt`/`lt`, `and`/`or`/`not` → `"true"`/`"false"`) 또는 `extras.switchKey` + `cases[]` + `default`.
+- **`prReview.comment`:** `repo_full_name`, `pr_number`(트리거 페이로드에서만), `consolidated_findings` 또는 `extras.message`(`@` 멘션은 무력화됨)를 읽습니다.
+- **`team.dispatch`:** `teamId`, `prompt`, `dispatchMode` (`allParallel` \| `manager`), `outputKey`, `extras.spaceId`.
+- **`human.gate`:** `agentId`, `prompt?`, `outputKey`(기본값 `approval_decision`), `outputSchema`(`{decision, reason}`).
+- **`flow.forEach`:** `agentId`, `prompt`, `extras.{iterableKey, itemKey, spaceId}`, `outputKey`(단일 이어 붙인 디스패치).
+- **`flow.callPipeline`:** `extras.{pipelineId, inputs}`, `inputKeys`, `outputKey`(자기 재귀 불가).
+- **`repos.cleanup` / `backup.*` / `code.index` / `skills.analyze`:** 오래된 워크트리 정리(`ticket_id`, `repo_full_name`+`pr_number`, `space_id`, 또는 전체 스윕), 백업/정리(`extras.retentionDays`, 기본값 30), tree-sitter 인덱스, 스킬 스캔.
+- **내부 본문:** `meeting.{inspect, diarize, identifySpeakers, updateTranscript, assemblePlayback, saveNotes, addActionItems, addDecisions}`, `orchestration.{markPhase, persistDeliverable, awaitApproval}`, `prReview.{prepareContext, coverage, collectDismissed, collectFindings, finalize}`.
+
+## 실행 및 단계 상태, 결과, 구성
+
+- **상태:** `Pending`, `Queued`(동시성 상한), `Running`, `Suspended`(오케스트레이션 승인과 목표를 제외하고 24시간 상한), `Completed`, `Failed`, `Skipped`, `Cancelled`.
+- **`StepResult` 팩토리:** `ok`, `route(key)`, `suspendUntilEvent(type)`, `suspendUntilTasksComplete(ids)`, `terminal`, `failed(msg)`.
+- **`PipelineNodeConfig`:** `prompt`, `script`, `agentId`, `teamId`, `dispatchMode`, `inputKeys`, `repoIds`, `outputKey`, `label`, `outputSchema`, `reducer` (`append`, `mergeLists`, `mergeMaps`, `sum`, `override`), `retryPolicy` (`{maxAttempts, backoff: linear|exponential, initialDelayMs}`), `continueOnFail`, `timeoutMs`, `extras` (`runWhen`, `failedOutput`, `idempotent: false`).
+
+## 트리거 도메인 이벤트(24개)
+
+모든 실행은 `workspace_id`, `pipeline_run_id`, `step_id`, 그리고 (사용자가 시작한 경우) `requested_by_user_id`를 받습니다. 실행이 활성 상태인 동안 발생한 중복 이벤트는 하나로 합쳐집니다(`SpaceDeleted`, `SpaceArchived`, `EnvironmentProcessExited`는 제외).
+
+| 그룹 | 선택기 레이블 | 이벤트 유형 | 페이로드 변수 |
+| --- | --- | --- | --- |
+| **PR** | 외부 PR 열림 | `ExternalPrDetected` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `author` |
+| | PR 게시됨 | `PullRequestPublished` | `pr_id`, `repo_owner`, `repo_name` |
+| | PR 상태 변경됨 *(필터 가능)* | `PullRequestStatusChanged` | `status`; `pr_id`, `repo_full_name`, `pr_number` |
+| | PR 병합됨 | `PrMerged` | `pr_id`, `agent_id` |
+| | PR 헤드 변경됨 | `PrHeadChanged` | `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `previous_head_sha`, `head_sha` |
+| | 리뷰가 오래됨 | `ReviewBecameStale` | `space_id`, `repo_owner`, `repo_name`, `repo_full_name`, `pr_number`, `pr_title`, `reviewed_head_sha`, `head_sha` |
+| **티켓** | 티켓 생성됨 | `TicketCreated` | `ticket_id` |
+| | 티켓 상태 변경됨 | `TicketStatusChanged` | `ticket_id`, `from`, `to` |
+| | 티켓 할당됨 | `TicketAssigned` | `ticket_id`, `ticket_title`, `ticket_body`, `ticket_url` |
+| | 티켓 완료됨 | `TicketCompleted` | `ticket_id` |
+| | 티켓 실패 | `TicketFailed` | `ticket_id`, `error_message` |
+| | 티켓 취소됨 | `TicketCancelled` | `ticket_id` |
+| **스페이스** | 메시지 수신 | `MessageReceived` | `space_id`, `message_id`, `sender_name`, `content_preview`, `is_agent_message` |
+| | 스페이스 삭제 / 보관됨 | `SpaceDeleted` / `SpaceArchived` | `space_id` |
+| | 스페이스 프로비저닝 변경됨 | `SpaceProvisioningChanged` | `space_id`, `status` |
+| **환경** | 환경 상태 변경됨 | `EnvironmentStatusChanged` | `space_id`, `environment_id`, `status` |
+| | 환경 준비됨 | `EnvironmentReady` | `space_id`, `environment_id`, `url` |
+| | 환경 삭제됨 | `EnvironmentDestroyed` | `space_id`, `environment_id` |
+| | 환경 프로세스 종료됨 | `EnvironmentProcessExited` | `space_id`, `environment_id`, `component_id`, `exit_code` |
+| **워크스페이스** | 저장소 추가됨 | `RepoAdded` | `repo_id`, `repo_local_path`, `repo_name`, `analyze_architecture` |
+| | 스킬 업데이트됨 | `SkillUpdated` | `slug`, `origin`, `computed_hash`, `scan_verdict` |
+| | 예산 임계값 초과됨 | `BudgetThresholdCrossed` | `scope_type`, `scope_id`, `spent_micros`, `budget_micros`, `is_hard_stop` |
+| | 회의 녹음 중지됨 | `MeetingRecordingStopped` | `meeting_id`, `title`, `user_notes`, `transcript`, `summary_instructions` |
+
+**그 밖의 시작 방식:** 수동(선언된 입력. 저장소가 `repo_id`, `repo_local_path`, `repo_full_name`, `repo_owner`, `repo_name`을 설정합니다), 일정(`trigger_id`, `planned_at`), 웹훅(`trigger_id`, `raw_body`, `payload`, `eventAction`).
+
+**트리거가 아닌 이벤트(앱/알림/깨우기 전용):** `AgentRunSettled` (`completed`/`error`/`stoppedByUser`/`budget`/`silence`/`usageLimit`/`serverStopped`), `AgentRunCompleted`, `AgentAwaitingInput`, `AgentInputResolved`, `AgentActionBlocked`, `Task*`, `GoalSettled`, `WakeRuleEnded`, `ImprovementProposed`, `WaitingDigest`, `PrReviewRequested`, `PrMentioned`, `ExternalPrMerged`, `PrReminderDue`, `PrWatch*`, `PipelineRun*`, `PipelineNotificationRequested`, `TicketReassigned`, `TicketDetailsUpdated`, `SpaceCreated`, `DocumentChanged`, `RebacTupleChanged`, `Workspace*`, `ImportedAuthorityAccepted`, `CalendarAuthExpired`, `MeetingStartingSoon`, `RigControlChanged`, `RigReaped`, `RigClosedEvent`.
 
 ## 함께 보기
 
-- [파이프라인](/ko-KR/매뉴얼/개념/파이프라인/)
-- [파이프라인 만들기](/ko-KR/매뉴얼/사용-가이드/파이프라인-만들기/)
-- [파이프라인 트리거](/ko-KR/매뉴얼/사용-가이드/파이프라인-트리거/)
-- [파이프라인 실행](/ko-KR/매뉴얼/사용-가이드/파이프라인-실행/)
-- [도메인 이벤트](/ko-KR/매뉴얼/레퍼런스/도메인-이벤트/): 트리거 이벤트와 그것이 보내는 변수
+- [파이프라인과 트리거](/ko-KR/매뉴얼/사용-가이드/파이프라인-만들기/)
+- [티켓, 파이프라인, 오케스트레이션](/ko-KR/매뉴얼/개념/티켓/)
+- [에이전트 구성과 티켓 수명 주기](/ko-KR/매뉴얼/레퍼런스/에이전트-구성/)

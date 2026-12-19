@@ -64,13 +64,35 @@ class AppLocalizationsUr extends AppLocalizations {
       'ایپ دوبارہ شروع کریں تاکہ تازہ ترین سرور بلڈ ملے۔';
 
   @override
+  String get agentActivityUnsupportedHintRemote =>
+      'جڑا ہوا سرور اپ ڈیٹ کریں اور اس کا ⁨cc_server⁩ پروسیس دوبارہ شروع کریں۔';
+
+  @override
   String get agentActivityWaiting => 'سرگرمی کا انتظار…';
 
   @override
   String get created => 'بنایا گیا';
 
   @override
-  String get dictationStart => 'ڈکٹیشن شروع کریں';
+  String dictationStart(String shortcut) {
+    return 'ڈکٹیشن شروع کریں ($shortcut)';
+  }
+
+  @override
+  String dictationStop(String shortcut) {
+    return 'ڈکٹیشن روکیں ($shortcut)';
+  }
+
+  @override
+  String dictationHoldToTalkTooltip(String shortcut) {
+    return 'دبا کر بولیں ($shortcut)';
+  }
+
+  @override
+  String get dictationReleaseToStop => 'چھوڑ کر روکیں';
+
+  @override
+  String get dictationFinalizing => 'مکمل ہو رہا ہے…';
 
   @override
   String get dictationListening => 'سن رہا ہے…';
@@ -1686,7 +1708,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get errorReportingOnSubtitle =>
-      'بگز ٹھیک کرنے میں مدد کے لیے کریش، خرابی اور پرفارمنس تشخیص بھیجے جاتے ہیں (صرف ریلیز بلڈز)۔';
+      'بگز ٹھیک کرنے میں مدد کے لیے کریش، خرابی اور پرفارمنس تشخیص بھیجے جاتے ہیں۔';
 
   @override
   String get errorReportingOffSubtitle =>
@@ -1698,14 +1720,14 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get onboardingDiagnosticsSubtitle =>
-      'کریش، خرابی اور پرفارمنس تشخیص بھیجیں تاکہ مسائل تیزی سے ٹھیک ہوں (صرف ریلیز بلڈز)۔ آپ یہ کسی بھی وقت ترتیبات ← پرائیویسی میں بدل سکتے ہیں۔';
+      'کریش، خرابی اور پرفارمنس تشخیص بھیجیں تاکہ مسائل تیزی سے ٹھیک ہوں۔ آپ یہ کسی بھی وقت ترتیبات ← پرائیویسی میں بدل سکتے ہیں۔';
 
   @override
   String get usageAnalyticsTitle => 'استعمال کے تجزیات شیئر کریں';
 
   @override
   String get usageAnalyticsOnSubtitle =>
-      'اس سرور کے تمام کلائنٹس فرضی شناخت والے استعمال کے واقعات (اسکرینز، کارروائیاں، گنتیاں) بھیجتے ہیں، صرف ریلیز بلڈز میں۔ نام، پیغام کا مواد، فائل پاتھ یا ای میل پتے کبھی نہیں بھیجے جاتے۔';
+      'اس سرور کے تمام کلائنٹس فرضی شناخت والے استعمال کے واقعات (اسکرینز، کارروائیاں، گنتیاں) بھیجتے ہیں۔ نام، پیغام کا مواد، فائل پاتھ یا ای میل پتے کبھی نہیں بھیجے جاتے۔';
 
   @override
   String get usageAnalyticsOffSubtitle =>
@@ -1721,7 +1743,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get onboardingUsageAnalyticsSubtitle =>
-      'اس سرور کے تمام کلائنٹس سے فرضی شناخت والے استعمال کے واقعات بھیجیں تاکہ ہم جان سکیں کہ کون سی خصوصیات مددگار ہیں (صرف ریلیز بلڈز)۔ نام، پیغام کا مواد، فائل پاتھ یا ای میل پتے کبھی نہیں بھیجے جاتے۔ آپ یہ کسی بھی وقت ترتیبات ← پرائیویسی میں بدل سکتے ہیں۔';
+      'اس سرور کے تمام کلائنٹس سے فرضی شناخت والے استعمال کے واقعات بھیجیں تاکہ ہم جان سکیں کہ کون سی خصوصیات مددگار ہیں۔ نام، پیغام کا مواد، فائل پاتھ یا ای میل پتے کبھی نہیں بھیجے جاتے۔ آپ یہ کسی بھی وقت ترتیبات ← پرائیویسی میں بدل سکتے ہیں۔';
 
   @override
   String get blocked => 'بلاک';
@@ -12642,7 +12664,15 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String serverStaleBody(String serverVersion, String appVersion) {
-    return 'چلتا ⁨cc_server⁩ ⁨$serverVersion⁩ ہے جبکہ یہ ایپ ⁨$appVersion⁩ ہے۔ تازہ ترین بنڈل سرور بلڈ لینے کے لیے ایپ دوبارہ شروع کریں؛ ڈیولپمنٹ میں ⁨apps/cc_server⁩ میں ⁨dart build cli⁩ سے دوبارہ بنائیں۔';
+    return 'چلتا ⁨cc_server⁩ ⁨$serverVersion⁩ ہے جبکہ یہ ایپ ⁨$appVersion⁩ ہے۔ تازہ ترین بنڈل سرور بلڈ لینے کے لیے ایپ دوبارہ شروع کریں۔';
+  }
+
+  @override
+  String get serverStaleRemoteTitle => 'جڑا ہوا سرور اس ایپ سے پرانا ہے';
+
+  @override
+  String serverStaleRemoteBody(String serverVersion, String appVersion) {
+    return 'جڑا ہوا ⁨cc_server⁩ ⁨$serverVersion⁩ ہے جبکہ یہ ایپ ⁨$appVersion⁩ ہے۔ سرور اپ ڈیٹ کریں اور اس کا ⁨cc_server⁩ پروسیس دوبارہ شروع کریں۔';
   }
 
   @override
@@ -16937,6 +16967,72 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get desktopCloseNeedsTray =>
       'ونڈو بند ہونے پر بھی Control Center کو چلتا رکھنے کے لیے ٹرے آئیکن آن کریں۔';
+
+  @override
+  String get desktopSectionDictation => 'کہیں بھی ڈکٹیٹ کریں';
+
+  @override
+  String get desktopDictationShortcutTitle => 'شارٹ کٹ';
+
+  @override
+  String get desktopDictationShortcutSubtitle =>
+      'ڈکٹیشن شروع کرنے کے لیے اسے کسی بھی ایپ میں دبائیں، اور متن کو کرسر کی جگہ پر ڈالنے کے لیے دوبارہ دبائیں۔';
+
+  @override
+  String get desktopDictationRecord => 'شارٹ کٹ ریکارڈ کریں';
+
+  @override
+  String get desktopDictationRecording => 'ایک شارٹ کٹ دبائیں…';
+
+  @override
+  String get desktopDictationClear => 'شارٹ کٹ ہٹائیں';
+
+  @override
+  String get desktopDictationInvalid =>
+      'کسی ماڈیفائر کلید کو کسی حرف، ہندسے یا اسپیس بار کے ساتھ ملائیں، یا کوئی فنکشن کلید استعمال کریں۔';
+
+  @override
+  String get desktopDictationReserved =>
+      'یہ مجموعہ پہلے ہی سسٹم یا زیادہ تر ایپس استعمال کرتی ہیں۔ کوئی اور مجموعہ منتخب کریں۔';
+
+  @override
+  String get desktopDictationUnsupported =>
+      'یہ سسٹم اس وقت ایپس کو شارٹ کٹ رکھنے کی اجازت نہیں دیتا جب کوئی دوسری ایپ سامنے ہو۔';
+
+  @override
+  String get desktopDictationPermissionTitle =>
+      'Control Center کو دوسری ایپس میں ٹائپ کرنے کی اجازت دیں';
+
+  @override
+  String get desktopDictationPermissionBody =>
+      'macOS کسی ایک ایپ کو دوسری ایپ میں ٹائپ کرنے سے پہلے رسائی کی اجازت مانگتا ہے۔ اس کے بغیر ڈکٹیٹ کیا گیا متن کاپی ہو جاتا ہے اور آپ اسے خود پیسٹ کرتے ہیں۔';
+
+  @override
+  String get desktopDictationPermissionAction => 'اجازت مانگیں';
+
+  @override
+  String get desktopDictationCopyOnly =>
+      'اس سسٹم پر ڈکٹیٹ کیا گیا متن آپ کے پیسٹ کرنے کے لیے کلپ بورڈ پر کاپی ہو جاتا ہے۔';
+
+  @override
+  String get dictationHudInserted => 'داخل کر دیا گیا';
+
+  @override
+  String get dictationHudCopied => 'کاپی ہو گیا۔ جہاں ضرورت ہو وہاں پیسٹ کریں۔';
+
+  @override
+  String get dictationHudNothingHeard => 'کچھ سنائی نہیں دیا';
+
+  @override
+  String get dictationHudCancel => 'ڈکٹیشن منسوخ کریں';
+
+  @override
+  String get dictationHudStop => 'روکیں اور داخل کریں';
+
+  @override
+  String desktopDictationTaken(String shortcut) {
+    return '$shortcut پہلے ہی کسی اور ایپ یا سسٹم کے زیرِ استعمال ہے۔ کوئی اور شارٹ کٹ ریکارڈ کریں۔';
+  }
 
   @override
   String get desktopSectionLogin => 'اسٹارٹ اپ';
@@ -22406,7 +22502,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentDownloadMarkdown => 'Download Markdown (.md)';
 
   @override
-  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+  String get documentDownloadCanvas => 'Download JSON Canvas (.canvas)';
 
   @override
   String get documentDownloadPng => 'Export PNG (.png)';
@@ -22501,6 +22597,59 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentCanvasToolLaser => 'لیزر پوائنٹر';
 
   @override
+  String get documentCanvasToolFill => 'بھرائی';
+
+  @override
+  String get documentCanvasToolEmbed => 'ایمبیڈ';
+
+  @override
+  String documentCanvasFileTooLarge(String name, int megabytes) {
+    return '$name بہت بڑی ہے۔ کینوس زیادہ سے زیادہ $megabytes MB کی فائلیں قبول کرتا ہے۔';
+  }
+
+  @override
+  String documentCanvasUploadsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فائلیں اپ لوڈ ہو رہی ہیں',
+      one: '$count فائل اپ لوڈ ہو رہی ہے',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadsDoneTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فائلیں اپ لوڈ ہو گئیں',
+      one: '$count فائل اپ لوڈ ہو گئی',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentCanvasUploadProgress(String sent, String total) {
+    return '$sent از $total';
+  }
+
+  @override
+  String get documentCanvasUploadWaiting => 'انتظار میں';
+
+  @override
+  String get documentCanvasUploadPaused => 'موقوف';
+
+  @override
+  String get documentCanvasUploadPause => 'اپ لوڈ موقوف کریں';
+
+  @override
+  String get documentCanvasUploadResume => 'اپ لوڈ دوبارہ شروع کریں';
+
+  @override
+  String get documentCanvasUploadCancel => 'اپ لوڈ منسوخ کریں';
+
+  @override
   String get documentCanvasToolLock => 'ڈرائنگ کے بعد ٹول فعال رکھیں';
 
   @override
@@ -22564,9 +22713,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentCanvasLink => 'لنک';
 
   @override
-  String get documentCanvasEditPoints => 'نکات میں ترمیم';
-
-  @override
   String get documentCanvasLock => 'لاک کریں';
 
   @override
@@ -22585,19 +22731,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentCanvasOpacity => 'شفافیت';
 
   @override
-  String get documentCanvasFill => 'بھرائی';
-
-  @override
   String get documentCanvasSolid => 'ٹھوس';
-
-  @override
-  String get documentCanvasFillHachure => 'ہیچر';
-
-  @override
-  String get documentCanvasFillCrossHatch => 'کراس ہیچ';
-
-  @override
-  String get documentCanvasFillZigzag => 'زگ زیگ';
 
   @override
   String get documentCanvasStrokeWidth => 'لکیر کی موٹائی';
@@ -22624,18 +22758,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentCanvasStrokeDotted => 'نقطہ دار';
 
   @override
-  String get documentCanvasSloppiness => 'ہاتھ سے بنی شکل';
-
-  @override
-  String get documentCanvasSloppinessArchitect => 'معمار';
-
-  @override
-  String get documentCanvasSloppinessArtist => 'فنکار';
-
-  @override
-  String get documentCanvasSloppinessCartoonist => 'کارٹونسٹ';
-
-  @override
   String get documentCanvasEdges => 'کنارے';
 
   @override
@@ -22645,16 +22767,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentCanvasRound => 'گول';
 
   @override
-  String get documentCanvasBreakPolygon => 'کثیرالاضلاع توڑیں';
-
-  @override
   String get documentCanvasArrowType => 'تیر کی قسم';
 
   @override
   String get documentCanvasArrowSharpElbow => 'تیز موڑ';
-
-  @override
-  String get documentCanvasArrowRoundElbow => 'گول موڑ';
 
   @override
   String get documentCanvasArrowheadStart => 'ابتدائی تیر کا سرا';
@@ -22675,32 +22791,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentCanvasArrowheadTriangle => 'تکون';
 
   @override
-  String get documentCanvasArrowheadTriangleOutline => 'تکون کا خاکہ';
-
-  @override
-  String get documentCanvasArrowheadCircle => 'دائرہ';
-
-  @override
-  String get documentCanvasArrowheadCircleOutline => 'دائرے کا خاکہ';
-
-  @override
-  String get documentCanvasArrowheadDiamondOutline => 'لوزی کا خاکہ';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: ایک';
-
-  @override
-  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: کثیر';
-
-  @override
-  String get documentCanvasArrowheadCrowfootOneOrMany =>
-      'Crow\'s foot: ایک یا کثیر';
-
-  @override
   String get documentCanvasFont => 'فونٹ';
-
-  @override
-  String get documentCanvasFontHandDrawn => 'ہاتھ سے لکھا';
 
   @override
   String get documentCanvasFontNormal => 'عام';
@@ -22733,20 +22824,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentCanvasTextAlignMiddle => 'عمودی درمیان';
 
   @override
-  String get documentCanvasLinkToElement => 'عنصر سے لنک';
-
-  @override
-  String get documentCanvasLinkPickElement =>
-      'لنک کرنے کے لیے کسی عنصر پر کلک کریں';
-
-  @override
-  String get documentCanvasLinkedElement => 'اس بورڈ پر ایک اور عنصر';
-
-  @override
   String get documentCanvasLinkEdit => 'لنک میں ترمیم';
-
-  @override
-  String get documentCanvasLinkRemove => 'لنک ہٹائیں';
 
   @override
   String get documentCanvasFindHint => 'کینوس پر تلاش';
